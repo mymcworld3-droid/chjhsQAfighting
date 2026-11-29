@@ -3,7 +3,7 @@ import './weapon-effects.js?v=20261129-mirror-time-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js';
-import './manual-rules.js?v=20261129-mirror-time-v1';
+import './manual-rules.js?v=20261129-prism-reward-v1';
 import './new-weapon-drafts.js';
 import './weapon-special-objects.js?v=20261129-mirror-time-v1';
 import './weave-weapon-rules.js';

@@ -12,7 +12,7 @@ import './contextual-asset-preloader.js';
 import { manualXpDelta, renderManualXpToast, renderManualXpProgress } from './tactical-manual-xp-feedback.js';
 import {manualAnticipation,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 // The trial's original shared manual catalog, animation timing and VFX.
-import './manual-rules.js?v=20261129-mirror-time-v1';
+import './manual-rules.js?v=20261129-prism-reward-v1';
 import './weapon-effects.js?v=20261129-mirror-time-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';

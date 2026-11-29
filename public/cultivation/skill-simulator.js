@@ -1,7 +1,7 @@
-import './manual-rules.js?v=20261129-mirror-time-v1';
+import './manual-rules.js?v=20261129-prism-reward-v1';
 import {skillArt} from './manual-art.js';
 import './tactical-rules.js?v=20261129-core-fist-v2';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261129-chain-pace-v1';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261129-prism-reward-v1';
 
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
 const uid='practice-player',canvas=document.getElementById('battle');

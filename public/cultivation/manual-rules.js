@@ -133,8 +133,8 @@
   return freeze([
     book('sword-prism','折光靈劍','sword','煉氣','以地形碰撞、法線反射與漫射攻擊敵人。',[
       skill('prism-slash','流光斬',2,3,'prism-slash',1.2,'沿指定方向攻擊直線三格，遇障礙停止。'),
-      skill('prism-reflect','折壁穿斬',4,null,'prism-reflect',1.6,'劍氣延伸至碰撞面，再沿法線向可通行側延伸三格。',{unlimited:true,reflectionRange:3,powers:{initial:1.6,reflected:1},maxTargetPower:2.6}),
-      skill('prism-scatter','漫光斬',4,null,'prism-scatter',1,'碰撞後向左右九十度與一百三十五度漫射，最多兩層。',{unlimited:true,branchTurns:[-3,-2,2,3],maxDepth:2,maxRays:21,powers:{initial:1,first:.7,second:.35},maxTargetPower:2.4})
+      skill('prism-reflect','折壁穿斬',4,null,'prism-reflect',1.2,'劍氣延伸至碰撞面，再沿法線向可通行側延伸三格；反射劍氣傷害加倍。',{unlimited:true,reflectionRange:3,powers:{initial:1.2,reflected:2.4},maxTargetPower:3.6}),
+      skill('prism-scatter','漫光斬',4,null,'prism-scatter',.8,'碰撞後向左右九十度與一百三十五度漫射，最多兩層；每次漫射提高劍氣傷害。',{unlimited:true,branchTurns:[-3,-2,2,3],maxDepth:2,maxRays:21,powers:{initial:.8,first:1.2,second:1.6},maxTargetPower:3.2})
     ]),
     book('body-bell','鳴鐘圖騰','body','煉氣','以正方形震波與逐層擊退連續命中。',[
       skill('bell-strike','鳴拳',2,2,'bell-strike',1.3,'攻擊前方直線兩格。'),
@@ -235,7 +235,7 @@
     let suffix='';
     const hit=p=>fmt(Number(attack)*p);
     const special={
-      'prism-reflect':()=> '初段 '+hit(skill.powers.initial)+'、法線反射 '+hit(skill.powers.reflected)+' 傷害。',
+      'prism-reflect':()=> '初段 '+hit(skill.powers.initial)+'、法線反射 '+hit(skill.powers.reflected)+' 傷害（反射為初段兩倍）。',
       'prism-scatter':()=> '初段 '+hit(skill.powers.initial)+'、第一次漫射 '+hit(skill.powers.first)+'、第二次漫射 '+hit(skill.powers.second)+' 傷害；每敵傷害上限 '+hit(skill.maxTargetPower)+'（逐擊取整）。',
       'bell-echo':()=> '每層 '+hit(skill.power)+' 傷害，最多四層；每層擊退後重判。',
       'weave-domain':()=> '兩痕 '+hit(skill.powers.two)+'、三痕共線 '+hit(skill.powers.collinear)+'、三角陣 '+hit(skill.powers.polygon)+' 傷害。',

@@ -26,13 +26,13 @@ test('real private trial simulation emits exactly committed hits, including shie
   const before=JSON.stringify(s),out=R.previewCast(s,s.actors[0],D.skillAtLevel('prism-reflect',1,0),p(3,4));
   const timeline=W.normalize(out.weaponTimeline);assert.ok(timeline);
   const hits=timeline.segments.flatMap(q=>q.hits);
-  assert.deepEqual(hits.filter(h=>h.uid!== 'u').map(h=>[h.damage,h.absorbed]),[[130,30],[100,0]]);
+  assert.deepEqual(hits.filter(h=>h.uid!== 'u').map(h=>[h.damage,h.absorbed]),[[90,30],[240,0]]);
   assert.equal(hits.find(h=>h.uid==='u').damage,10);
   assert.equal(JSON.stringify(s),before);
-  const previous={...s,events:[],revision:1},changes=[{uid:'u',hp:s.actors[0].hp-10},{uid:s.actors[1].uid,hp:770,shield:0}];
+  const previous={...s,events:[],revision:1},changes=[{uid:'u',hp:s.actors[0].hp-10},{uid:s.actors[1].uid,hp:670,shield:0}];
   const next={...previous,revision:2,events:[{id:'1:1',actor:'u',type:'cast',skill:'prism-reflect',animation:{kind:'cast',style:'prism-reflect',weaponGroup:'g',weaponTimeline:timeline,changes}},{id:'1:2',actor:'u',type:'damage',animation:{kind:'damage',weaponGroup:'g',numbers:[]}}]};
   const scenes=A.plan(previous,next,'u');assert.equal(scenes.length,1);assert.equal(scenes[0].duration,440);
-  assert.equal(A.sample(scenes[0],1)[1].hp,770);
+  assert.equal(A.sample(scenes[0],1)[1].hp,670);
 });
 test('realtime resolver publishes version 2 and exact per-ray damage with no cap-created hits',()=>{
   const map={width:9,height:9,tiles:Array(81).fill(1)};map.tiles[4*9+7]=0;

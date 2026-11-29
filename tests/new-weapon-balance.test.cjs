@@ -34,6 +34,6 @@ test('compare complete setup cycles, movement and question budgets without alter
  assert.equal(time.damage,1960);assert.equal(time.stamina,11);assert.equal(time.correctAnswers,3);
  assert.equal(gravity.damage,1900);assert.equal(gravity.stamina,9);assert.equal(gravity.correctAnswers,2);
  assert.ok(time.efficiency>weave.efficiency);assert.ok(gravity.efficiency>time.efficiency);
- assert.equal(s['prism-scatter'].maxTargetPower,2.4);assert.equal(s['gravity-core'].maxTriggers,5);
+ assert.equal(s['prism-scatter'].maxTargetPower,3.2);assert.equal(s['gravity-core'].maxTriggers,5);
  for(const book of books)for(const raw of book.skills)for(const [level,stars] of [[1,0],[5,5]])assert.ok(Number.isFinite(P.estimateMove(attack,M.skillAtLevel(raw,level,stars))),raw.id);
 });
