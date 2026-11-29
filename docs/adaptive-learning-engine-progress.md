@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；開放教材搜尋診斷待實測；合法單題/適齡 AI 驗收未完成）。最新通過完整開發階段：2（不含延後正式驗收）。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過；合法單題/適齡 AI 驗收未完成）。最新通過完整開發階段：2（不含延後正式驗收）。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -69,7 +69,7 @@
 | 2A | passed — 6017cd0 21 checks 全部成功 |
 | 2B | passed — 7ad19d3 22/22 checks 成功；程式層級驗收完成，正式 Firebase/D1/部署/隔離回滾延至第 25 階段、未驗證 |
 | 3A | passed — 798b63a 21/21 checks 成功，13 項新增測試通過 |
-| 3B | blocked — V1.2 provider 條款適用性未通過；固定教育文件擷取歷史成功，Brave 不再必要；合規真實搜尋仍未驗證 |
+| 3B | blocked — Wikimedia 真實搜尋及章節擷取已通過；個別例題原始權利/真人/台灣課綱及適齡 AI 待驗收 |
 | 4–24 | not_started |
 | 25 | not_started — 含延後的正式部署、安全、生命週期、備份與回滾驗收 |
 | 26 | not_started — 全部必要驗收通過後才能發布 |
@@ -200,3 +200,12 @@
 - 依官方 Wikimedia API 使用及授權政策、Tavily 保留與第三方權利說明、OpenAI under-18 指南比較，詳見 V1.2 規格補充。選擇 Wikimedia Action API 先做無 key、低成本小規模真實搜尋診斷；Tavily 為有 key 的候選，未註冊、未花費、未獲本案適用合約。OpenAI 為待安全驗證的獨立生成候選；不接未核准模型、不送玩家資料。
 - 新增 adaptive-learning-engine-beta-wikimedia.cjs、tests/adaptive-learning-engine-beta-wikimedia.test.cjs、scripts/test-adaptive-beta-wikimedia-live.cjs、.github/workflows/adaptive-beta-open-education-live.yml。重用安全 DNS pin/HTTPS/無轉址/限大小傳輸；補 User-Agent 聯絡連結；固定搜尋詞及固定 API，真實搜尋後才允許檢查命中頁章節及鎖 revision 的個別段落，不下載全考卷，不輸出原文，只有雜湊/metadata/關鍵字訊號。最多 8 次、序列請求、限流/錯誤停止；不核准真人/權利/範圍，不寫共用快取或資料庫。無公開路由。新增五個 fixture 測試：固定 query、頁/段落/revision 綁定、限流/配額；命令 node --test tests/adaptive-learning-engine-beta-wikimedia.test.cjs；新 CI 與真實診斷待執行，fixture 不作真實證據。
 - 第 3B blocked：需核對真實搜尋命中的完整單題（不用整卷）、來源許可及真人歸屬、台灣課綱適用性、模型的適齡安全與實際延遲/成本。不得以診斷訊號冒充參考題或自動人工核准，不部署 Render，不改憑證、資料或 release lock，不進第4階段。
+
+
+## 第 3B｜開放教材真實搜尋結果（2026-11-29）
+- 程式提交 `54dc01a2c9cbf15470074f40c9585e349f4abfb3`；[真實網路診斷 46228047851](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46228047851) job 141237420310 completed/success，2026-11-29 05:11:46 UTC（台灣 13:11:46）。實際 searchVerified=true、sectionRetrieved=true、exampleCandidateSignal=true；rightsVerified=false、sourceHumanVerified=false、scopeVerified=false、stage3Approval=false。沒有 secret 或 API 付費請求；不是正式服務延遲測試。
+- 中文查詢「向量 數量積」367ms，5 個候選；第一名 pageId 30944「高中数学/向量与复数/向量的点积与夹角」，revision 139541、section 7「数量积与投影」、13,560 bytes、SHA-256 40cb6deb4f6881026c9e029a257316dc6bf6e0ad27958d43dfdc9ce61041a816，https://zh.wikibooks.org/?oldid=139541 。只取單段落，未下載整卷、未保存原文。英文查詢 1,142ms（含限速等待），5 候選；pageId 98315 MATLAB Programming/Arrays/Basic vector operations，revision 2760058 section 4，501 bytes，SHA-256 e6b97c4cf88541bc4e8f4451bf115789c1ca7fb929ed1a7d9d7317093908a341；有概念訊號但無例題訊號，不視為合格候選。總 7 次 API 請求、上限 8，約 6.8 秒整段 probe；僅單次量測。搜尋結果包括微積分、程式設計等不適用內容，必須按概念/課綱邊界再篩選。
+- 獨立以聊天網路工具核對中文現行頁面（https://zh.wikibooks.org/wiki/高中数学/向量与复数/向量的点积与夹角）：可見相關例題 16，二維座標、內積為零的垂直條件、求一個實參數；只記抽象考點，不抄原題。該工具不能讀取指定 oldid 或 history，故未宣稱現行頁與 139541 逐字一致或原始真人/權利已核准。頁面另有高維、外部來源等內容；不能直接當台灣學習白名單或完整可靠題庫。Wikimedia Terms 第7節要求核對 footer/history/discussion、原著歸屬、適用授權、改作標示及相同方式分享；來源個別例外/第三方內容仍需核查。不得將這些候選匯入 question-references 或給生成器。
+- 另以公開網站查閱台灣教育來源：教育雲 https://market.cloud.edu.tw/resources/web/1809514 、https://market.cloud.edu.tw/resources/web/1809511 （反應速率，權利欄為著作權所有僅供教育使用，不推定允許全服重用）；https://market.cloud.edu.tw/resources/video/1852945 （平面向量內積，CC BY-NC-ND）；https://market.cloud.edu.tw/resources/web/1808115 （平面向量，CC BY-SA，但仍需核對單題與範圍）。皆為後續 discovery 候選，不下載附件、不擅自核准。Tavily 的 cache 許可不替代出版方權利。OpenStax 官網現行 help 顯示 CC BY-NC-SA，與部分舊版前言不同，必須按具體版本核對，不當作全面可商用來源。
+- [完整回歸 46228047825](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46228047825) job 141237420110 已通過：node --test --test-reporter=tap --test-timeout=60000 tests/*.test.cjs；3411 tests、3410 pass、0 fail、1 skipped、0 cancelled。新增五項 TAP 84–88 全部 ok。候選回歸已 success；本次程式提交最後查核 16/22 checks success、0 failure、6 尚未結束；[候選 46228047835](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46228047835)、[瀏覽器 46228047903](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46228047903)。本次證據文件提交不改程式，仍需核對新 CI。
+- 第 3B 仍 blocked，但不再是缺搜尋金鑰：開放教材真實搜尋與局部擷取已通過。尚需同 revision 單題權利與作者證據、台灣課綱審核，並驗證適齡生成/盲解服務及成本。下一步優先在此架構擴充高二數/物/化公開概念案例、權利及來源證據 gate，不重跑已驗證成功的同一測試來冒充進展；需要人工核准的原題仍維持原規定。不得進第4階段或開啟正式 Beta，未部署 Render、未改環境、未匯入資料。

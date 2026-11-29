@@ -65,3 +65,7 @@ Brave 不再是必要依賴，整卷下載不再為驗收前提。既有工作�
 
 ### V1.2 開放教材診斷
 新的 Adaptive Beta open education live diagnostic 不需任何 secret，僅對固定 Wikimedia API 發送公共教材詞，使用具聯絡連結的 User-Agent、序列限額與錯誤即停。手動執行時 ADAPTIVE_LEARNING_ENGINE_LIVE_SEARCH=1 node scripts/test-adaptive-beta-wikimedia-live.cjs --live。禁止輸出原文、寫入題庫或視 keyword signal 為來源權利/真人核准。後續需驗證適用授權及署名、修改標示、同方式分享要求（如適用）、撤回與安全。既有 Brave 歷史診斷不再必要；Tavily/OpenAI 目前僅候選，不需使用者傳任何密鑰至聊天。不部署 Render。
+
+
+### 開放教材真實診斷結果
+2026-11-29 的 run 46228047851 已通過：中文公開查詢 367ms，取得頁 30944 revision 139541 section 7 的 13,560 bytes；共 7 次請求，不需 key。具體結果與 SHA-256 見進度文件。成功僅限 discovery/章節讀取，stage3Approval=false。網站公開不代表每題權利與人類命題已核實，保持既有 gate；不以英文程式設計結果代替台灣高中範圍。後續優先補充不同科目與精確單題證據，適齡 AI 仍未驗證，不要求整卷下載、不部署 Render。
