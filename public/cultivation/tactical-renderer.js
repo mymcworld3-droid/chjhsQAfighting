@@ -12,7 +12,7 @@ import './time-weapon-rules.js';
 import './gravity-weapon-rules.js';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261120-guided-first-stage-v1';
-import './tactical-animation.js?v=20261126-flying-sword-v1';
+import './tactical-animation.js?v=20261129-hitstop-v1';
 import './tactical-skill-effects.js?v=20261126-flying-sword-v1';
 import './tactical-camera.js';
 import './tactical-ambience.js?v=20261118-pve-visual-v2';
@@ -324,7 +324,7 @@ export class TacticalRenderer{
     }
     this.stageKey=stageKey;
     if(!newStage&&!this.reducedMotion.matches){
-      const planned=A.plan(this.state,state,uid);
+      const planned=A.paceScenes(A.plan(this.state,state,uid));
       this.queue.push(...planned);
       if(planned.some(scene=>globalThis.QAWeaponEffects.prismSoundCues(scene.weaponTimeline,scene.skill).length))
         void window.QAGameAudio?.preload?.(globalThis.QAWeaponEffects.PRISM_SOUNDS);
@@ -418,7 +418,7 @@ export class TacticalRenderer{
     }
     if(!this.scene&&this.queue.length){this.scene={...this.queue.shift(),started:now};changed=true;}
     if(changed)this.activity();
-    return this.scene?Math.min(1,(now-this.scene.started)/this.scene.duration):0;
+    return this.scene?A.playbackProgress(this.scene,now-this.scene.started):0;
   }
   setPaused(value){if(this.paused===value)return;this.paused=value;this.draw();}
   focusCameraOn(target){
@@ -739,7 +739,7 @@ export class TacticalRenderer{
     const contact=!reduced&&!this.preview&&s.mode==='pve'?
       Impact.shake(scene,progress,A):0;
     const weight=!reduced&&scene?
-      Math.max(cutImpact?.strength??A.impactPulse(scene,progress),contact):0;
+      Math.max(cutImpact?.strength??A.impactPulse(scene,progress),contact,A.pacedContact(scene,progress)):0;
     if(!this.preview&&s.mode==='pve'&&scene&&!reduced){
       // Once per committed impact beat, while preserving the player's
       // existing sound preferences and the audio manager's own cooldown.

@@ -136,3 +136,35 @@ test('flying sword shares a fast, bounded path with its fading wake',()=>{
   assert.equal(A.flyingSwordPose({...scene,before:[{uid:'hero'}]},.5),null);
   assert.equal(JSON.stringify(scene),original);
 });
+
+test('presentation clock adds real hit stops, faster release and a longer heavy finish without modifying the committed timeline',()=>{
+  const scene={kind:'cast',skill:'sky-sever',actor:'u',duration:600,before:[{uid:'u'}],
+    weaponTimeline:{durationMs:600,segments:[{impact:300,hits:[{uid:'e',damage:100}]}]}};
+  const snapshot=JSON.stringify(scene),paced=A.paceScene(scene);
+  assert.equal(JSON.stringify(scene),snapshot);assert.equal(paced.weaponTimeline,scene.weaponTimeline);
+  assert.ok(paced.duration>=655);assert.ok(paced.pace.knots[1].ms>paced.pace.knots[2].ms-paced.pace.knots[1].ms);
+  const hold=paced.pace.knots.findIndex((k,i)=>i>0&&k.p===paced.pace.knots[i-1].p);
+  assert.ok(hold>0);const a=paced.pace.knots[hold-1],b=paced.pace.knots[hold];
+  assert.equal(b.ms-a.ms,105);assert.ok(a.p>.5);assert.equal(A.playbackProgress(paced,a.ms+10),A.playbackProgress(paced,b.ms-10));
+  assert.ok(A.pacedContact(paced,a.p)>0);assert.equal(A.playbackProgress(paced,0),0);assert.equal(A.playbackProgress(paced,paced.duration),1);
+  let last=0;for(let t=0;t<=paced.duration;t+=5){const p=A.playbackProgress(paced,t);assert.ok(p>=last&&p<=1);last=p;}
+});
+test('light hits stay quick, misses never freeze and simultaneous targets share one hit stop',()=>{
+  const light={kind:'cast',skill:'wind-slash',actor:'u',duration:280,before:[{uid:'u'}],
+    weaponTimeline:{durationMs:280,segments:[{impact:140,hits:[{uid:'a',damage:2},{uid:'b',damage:3}]},{impact:140,hits:[{uid:'c',absorbed:1}]}]}};
+  const p=A.paceScene(light),holds=s=>s.pace.knots.filter((k,i)=>i&&k.p===s.pace.knots[i-1].p);
+  assert.equal(holds(p).length,1);assert.ok(p.duration<500);
+  const miss=A.paceScene({...light,weaponTimeline:{durationMs:280,segments:[{impact:140,hits:[]}]}});
+  assert.equal(holds(miss).length,0);
+  const move={kind:'move',duration:200};assert.equal(A.paceScene(move),move);
+  assert.equal(A.paceScene({...light,before:[{uid:'u',bot:true}]}).pace,undefined);
+});
+test('multihit stops remain chronological and queues have bounded total presentation duration',()=>{
+  const scene={kind:'cast',skill:'sky-cloud',actor:'u',duration:500,before:[{uid:'u'}],impactStart:.25,
+    strikeImpacts:[[{uid:'a',damage:10}],[{uid:'a',damage:10}]]};
+  const paced=A.paceScene(scene);assert.equal(paced.pace.contactTimes.length,2);
+  assert.equal(paced.pace.knots.filter((k,i)=>i&&k.p===paced.pace.knots[i-1].p).length,2);
+  const queue=A.paceScenes(Array.from({length:12},()=>scene));
+  assert.ok(queue.reduce((n,s)=>n+s.duration,0)<=4800.001);
+  for(const s of queue)assert.ok(Math.abs(A.playbackProgress(s,s.duration)-1)<1e-9);
+});

@@ -261,6 +261,74 @@
     const total=scenes.reduce((n,s)=>n+s.duration,0),scale=Math.min(1,4200/total);
     return scenes.map(s=>({...s,duration:s.duration*scale}));
   }
+  // Presentation clock only: map wall-clock milliseconds to the original
+  // authored timeline. Hits, routes, sound markers and event ordering stay intact.
+  const finishers=new Set(['wind-thousand','sky-sever','rock-break','tiger-throw','prism-scatter',
+    'bell-echo','weave-domain','mirror-swap','time-union','gravity-crash']);
+  const weighted=new Set(['wind-step','rock-quake','dragon-guard','tiger-step','prism-reflect',
+    'bell-shock','weave-thread','mirror-summon','time-double','gravity-core','dragon-roar']);
+  const damaging=h=>Number(h?.damage)>0||Number(h?.absorbed)>0;
+  function contactTimes(scene){
+    if(scene?.weaponTimeline){
+      const t=scene.weaponTimeline;
+      return [...new Set(t.segments.filter(s=>s.hits?.some(damaging)).map(s=>s.impact/t.durationMs))].sort((a,b)=>a-b);
+    }
+    if(scene?.strikeImpacts?.some(h=>h?.some(damaging)))return scene.strikeImpacts.flatMap((h,i)=>h?.some(damaging)?[strikeTime(scene,i)]:[]);
+    if(scene?.parallelImpact&&scene.numbers?.some(damaging))return [scene.impactStart??.4];
+    return [];
+  }
+  function paceScene(scene){
+    if(scene.kind!=='cast'||!manuals()?.BY_SKILL?.[scene.skill]||scene.before?.find(a=>a.uid===scene.actor)?.bot)return scene;
+    const move=moveFor(scene.skill),heavy=finishers.has(move),medium=weighted.has(move),chain=move==='dragon-guard';
+    const profile=heavy?{pre:300,hold:105,tail:250}:medium?{pre:205,hold:72,tail:190}:{pre:125,hold:42,tail:145};
+    if(chain)Object.assign(profile,{pre:105,hold:48,tail:115});
+    const original=scene.duration;
+    const hits=contactTimes(scene).filter(p=>p>=0&&p<1);
+    const authored=scene.weaponTimeline?.segments?.[0]?.impact;
+    const nominal=authored!=null?authored/scene.weaponTimeline.durationMs:scene.impactStart??hitTime[move]??.4;
+    const marks=hits.length?hits:[clamp(nominal)];
+    const knots=[{ms:0,p:0}];let elapsed=0,last=0;
+    const append=(ms,p)=>{if(ms>0){elapsed+=ms;knots.push({ms:elapsed,p});}last=p;};
+    for(const [i,at] of marks.entries()){
+      // Freeze a visibly committed frame, not the blank frame before contact.
+      const following=marks[i+1]??1;
+      const stop=hits.length?Math.min(at+Math.min(.055,18/(scene.weaponTimeline?.durationMs||original)),at+(following-at)*.28):at;
+      const span=Math.max(0,stop-last),natural=span*original;
+      const travel=i===0?Math.max(profile.pre,natural*1.04):Math.max(chain?65:85,natural*.92);
+      if(span>0){
+        // Slow anticipation then rapid release. No new motion or hit is invented.
+        if(i===0){const middle=last+span*.43;append(travel*.72,middle);append(travel*.28,stop);}
+        else append(travel,stop);
+      }
+      if(hits.length)append(profile.hold*(hits.length>=4?.72:1),stop);
+    }
+    append(Math.max(profile.tail,(1-last)*original*.9),1);
+    return {...scene,duration:elapsed,pace:{knots,sourceDuration:original,contactTimes:hits}};
+  }
+  function paceScenes(scenes){
+    const paced=scenes.map(paceScene);
+    const total=paced.reduce((sum,s)=>sum+s.duration,0);
+    // Bound long multi-monster queues; the canonical plan still caps at 4200ms.
+    const scale=Math.min(1,4800/Math.max(1,total));
+    return paced.map(s=>scale===1?s:{...s,duration:s.duration*scale,
+      ...(s.pace?{pace:{...s.pace,knots:s.pace.knots.map(k=>({...k,ms:k.ms*scale}))}}:{})});
+  }
+  function playbackProgress(scene,elapsed){
+    if(!scene)return 0;
+    if(!scene.pace)return clamp(elapsed/scene.duration);
+    const knots=scene.pace.knots,t=Math.max(0,elapsed);
+    for(let i=1;i<knots.length;i++){
+      const a=knots[i-1],b=knots[i];
+      if(t<=b.ms)return a.p+(b.p-a.p)*clamp((t-a.ms)/(b.ms-a.ms));
+    }
+    return 1;
+  }
+  function pacedContact(scene,p){
+    if(!scene?.pace||!scene.weaponTimeline)return 0;
+    return Math.max(0,...scene.pace.contactTimes.map(at=>{
+      const age=(p-at)/.16;return age>=0&&age<1?.8*(1-age)**2:0;
+    }));
+  }
   function crossCutImpact(scene,progress){
     if(scene?.kind!=='cast'||moveFor(scene.skill)!=='sky-cloud')return null;
     const index=progress>=strikeTime(scene,1)?1:0;
@@ -354,5 +422,5 @@
     }
     return actors;
   }
-  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose});
+  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,paceScene,paceScenes,playbackProgress,pacedContact});
 });
