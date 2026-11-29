@@ -36,7 +36,7 @@ test('dash and two punches use reflected landing and one resource charge',()=>{
  const a=pair('tiger-step',p(5,6),p(12,6));
  assert.equal(a.actual.result.totalDamage,96);assert.deepEqual(a.actual.result.mirrorSteps.map(s=>s.source),[p(13,6),p(13,6)]);
  assert.deepEqual(a.actual.members.u.position,p(5,6));assert.equal(a.out.hits.length,2);
- const blocked=pair('tiger-step',p(5,6),p(12,6),[p(13,6)]);assert.equal(blocked.actual.result.totalDamage,0);
+ const blocked=pair('tiger-step',p(5,6),p(12,6),[p(13,6)]);assert.equal(blocked.actual.result.totalDamage,45);
 });
 test('four-step chain recomputes reflected origin each beat, skips wall then resumes',()=>{
  const a=pair('dragon-guard',p(4,6),p(11,7),[p(14,6)]);
@@ -45,16 +45,16 @@ test('four-step chain recomputes reflected origin each beat, skips wall then res
  assert.equal(a.actual.result.mirrorSteps[1].suppressed,true);
  assert.equal(a.actual.result.mirrorSteps[2].suppressed,false);
  const b=pair('dragon-guard',p(4,6),p(14,6));
- assert.equal(b.actual.result.totalDamage,144);assert.deepEqual(b.actual.enemies[0].position,p(10,6));
+ assert.equal(b.actual.result.totalDamage,168);assert.deepEqual(b.actual.enemies[0].position,p(10,6));
  assert.deepEqual(b.actual.members.u.position,p(7,6));
 });
 test('reflected throw checks actual landing and echo re-evaluates each ring',()=>{
  const a=pair('tiger-throw',p(4,6),p(14,6));assert.equal(a.actual.result.totalDamage,90);assert.deepEqual(a.actual.enemies[0].position,p(16,6));
  const blocked=pair('tiger-throw',p(4,6),p(14,6),[p(16,6)]);assert.equal(blocked.actual.result.totalDamage,0);
- const b=pair('bell-echo',origin,p(14,6));assert.equal(b.actual.result.totalDamage,80);assert.deepEqual(b.actual.enemies[0].position,p(10,6));
+ const b=pair('bell-echo',origin,p(14,6));assert.equal(b.actual.result.totalDamage,132);assert.deepEqual(b.actual.enemies[0].position,p(10,6));
  assert.deepEqual(b.actual.result.mirrorSteps.map(q=>q.hits.length),[1,1,1,1]);
  const timeline=b.actual.result.weaponTimeline;
- assert.equal(timeline.segments.flatMap(s=>s.hits).reduce((n,h)=>n+h.damage,0),80);
+ assert.equal(timeline.segments.flatMap(s=>s.hits).reduce((n,h)=>n+h.damage,0),132);
 });
 test('special state and swords never replicate; the shadow has no actor or independent energy',()=>{
  for(const id of ['dragon-roar','flight-summon','weave-domain','mirror-summon','mirror-swap','gravity-core','gravity-crash'])assert.equal(M.canCopy(sk(id)),false);

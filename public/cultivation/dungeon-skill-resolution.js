@@ -259,7 +259,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
         return {damage:hit.damage,absorbed:hit.shieldDamage||0};
       },
       push:(enemy,d)=>{if(advance(enemy,d,1))enemy.attack=null;},
-      afterStep:step=>{if(copy)copy(origin,{direction:axis(origin,target),layer:step.layer,power:sk.power});}
+      afterStep:step=>{if(copy)copy(origin,{direction:axis(origin,target),layer:step.layer,power:step.power});}
     });
   }else if(prism()?.supports(sk)){
     if(!prismPlan)throw fail('請選擇未受阻擋的八方向直線',409);
@@ -389,7 +389,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
           if(e.kind==='boss'){apply(e,sk.power);continue;}
           const landing=forward(e.position,d,-2);
           if(!movementTile(landing)||occupied(landing,enemies,e.id)||
-              present(members,landing))continue;
+              present(members,landing)){apply(e,sk.collisionPower??0);continue;}
           e.position={...landing};e.attack=null;
           apply(e,sk.power);
         }else{

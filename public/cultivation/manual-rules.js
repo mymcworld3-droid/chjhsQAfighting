@@ -73,7 +73,7 @@
   // Each book keeps its own unlock and EXP source even for a shared move.
   const shared=(move,id,power)=>({...move,id,moveId:move.id,power});
   const straight=technique('wind-slash','流風斬',2,3,'line',1.2,'選擇一個方向，斬擊前方直線三格。');
-  const breakLine=technique('wind-thousand','遠線破擊',4,null,'line',2,
+  const breakLine=technique('wind-thousand','遠線破擊',4,null,'line',2.4,
     '劍氣沿直線延伸至石障或邊界。命中後將存活敵人推至最遠的可落腳格。',{unlimited:true,pushToEdge:true});
   const straightFist=technique('rock-fist','直拳',2,2,'line',1.3,'攻擊前方直線兩格。');
   const ORIGINAL_BOOKS=Object.freeze([
@@ -96,7 +96,7 @@
       technique('sky-cloud','交叉劍斬',4,3,'sword-array',1.8,
         '選擇三格內的中心，揮出兩道交叉劍氣，各從中心向兩端延伸兩格。中心最多命中兩次。',
         {diagonal:2,centerPower:4}),
-      technique('sky-sever','八方合劍',6,4,'sword-array',2,
+      technique('sky-sever','八方合劍',6,4,'sword-array',2.4,
         '選擇四格內的中心。正向各延伸三格、斜向各延伸兩格，八路劍氣向中心匯聚。',
         {orthogonal:3,diagonal:2,centerPower:6})
     ],'金丹'),
@@ -109,8 +109,8 @@
     ]),
     book('body-dragon','龍象圖騰','body','連步逼退對手，蓄勢後連續出拳。',[
       shared(straightFist,'dragon-strike',2),
-      technique('dragon-guard','四步連推',4,1,'fist-chain',1.2,
-        '最多四段。每段攻擊前方一排並將敵人推退一格，再前進一格。敵人無法被推退時追加撞擊傷害；前路受阻則停止。',{steps:4,collisionPower:.6}),
+      technique('dragon-guard','四步連推',4,1,'fist-chain',1.4,
+        '最多四段。每段攻擊前方一排並將敵人推退一格，再前進一格。敵人無法被推退時追加撞擊傷害；前路受阻則停止。',{steps:4,collisionPower:1}),
       technique('dragon-roar','蓄勢',7,0,'fist-focus',0,
         '立即結束回合。接下來自己的兩個回合各可出手三次，其他拳法體力消耗減半並向上取整。',{cooldown:3})
     ],'金丹'),
@@ -119,7 +119,7 @@
       technique('tiger-step','踏步連拳',4,2,'dash-cleave',3.2,
         '直線踏步最多兩格，再攻擊落點前方橫排三格兩次。',{hits:2}),
       technique('tiger-throw','翻摔',4,1,'fist-throw',3,
-        '將身前橫排三格內的敵人摔到身後的對應格，落地時造成傷害。若對應落點有障礙或被占用，該目標留在原地。')
+        '將身前橫排三格內的敵人摔到身後的對應格，落地時造成傷害。若對應落點有障礙或被占用，該目標留在原地並受到一半傷害。',{collisionPower:1.5})
     ],'築基')
   ]);
   // One authoritative definition of all six new weapons. A release candidate
@@ -139,17 +139,17 @@
     book('body-bell','鳴鐘圖騰','body','煉氣','以正方形震波與逐層擊退連續命中。',[
       skill('bell-strike','鳴拳',2,2,'bell-strike',1.3,'攻擊前方直線兩格。'),
       skill('bell-shock','震鐘',3,0,'bell-shock',1.65,'以自身為中心攻擊二格正方形，不含自己，向外擊退一格。',{radius:2,push:1,excludeCenter:true}),
-      skill('bell-echo','回響',4,0,'bell-echo',.65,'依次攻擊四層正方形外圈，每層結算後擊退一格。',{rings:4,push:1,maxTargetPower:2.6})
+      skill('bell-echo','回響',4,0,'bell-echo',.8,'依次攻擊四層正方形外圈，逐層增強傷害，每層結算後擊退一格。',{rings:4,push:1,powers:{first:.8,second:1,third:1.2,fourth:1.4},maxTargetPower:4.4})
     ]),
     book('sword-weave','織界靈劍','sword','築基','以劍痕、兩點連線及封閉劍陣布置戰場。',[
       skill('weave-mark','刻界',2,3,'weave-mark',1.5,'直線攻擊三格，在有效指定位置留下劍痕。',{maxMarks:3,objectType:'mark'}),
       skill('weave-thread','牽絲',3,null,'weave-thread',2.25,'選取兩道劍痕或本體與一道劍痕，第二端點點擊即施放；靈絲可穿牆。',{endpointCount:2,allowOwnerEndpoint:true}),
-      skill('weave-domain','織界',4,0,'weave-domain',2.4,'至少兩道劍痕；兩點連線、三點共線或三角封閉區域皆可穿牆攻擊有效格。',{minMarks:2,powers:{two:2.4,collinear:2.8,polygon:3.2},maxTargetPower:3.2})
+      skill('weave-domain','織界',4,0,'weave-domain',2.4,'至少兩道劍痕；兩點連線、三點共線或三角封閉區域皆可穿牆攻擊有效格。',{minMarks:2,powers:{two:2.4,collinear:3.4,polygon:4.2},maxTargetPower:4.2})
     ]),
     book('body-mirror','蜃影圖騰','body','築基','以自行布置的對稱中心召喚蜃影，同步複製合法體術。',[
       skill('mirror-strike','虛形拳',2,2,'mirror-strike',1.6,'攻擊前方兩格；已啟用蜃影時同步複製。'),
       skill('mirror-summon','金蟬脫殼',4,3,'mirror-summon',2.8,'選擇曼哈頓距離一至三格的合法對稱中心，召喚或重新布置唯一蜃影，於蜃影位置及周圍八格造成傷害。',{radius:1,objectType:'mirror',noMirrorCopy:true}),
-      skill('mirror-swap','虛實互換',4,0,'mirror-swap',1.6,'與蜃影合法換位，兩處各釋放九格攻擊，交換連線沿途另造成一次傷害。',{radius:1,hits:3,maxTargetPower:4.8,noMirrorCopy:true})
+      skill('mirror-swap','虛實互換',4,0,'mirror-swap',1.6,'與蜃影合法換位，兩處各釋放九格攻擊，交換連線沿途另造成一次強化傷害。',{radius:1,hits:3,powers:{endpoint:1.6,path:2.4},maxTargetPower:5.6,noMirrorCopy:true})
     ],{mirrorCopyFactor:.3}),
     book('sword-time','歲輪天劍','sword','金丹','每次施放均留下新殘影，最多保留三道，與本體多重合擊。',[
       skill('time-slash','刻時斬',2,3,'time-slash',1.9,'攻擊直線三格，於施放原點留下殘影。',{maxEchoes:3,objectType:'echo'}),
@@ -211,7 +211,7 @@
     if(skill.kind==='fist-chain')
       result.note='每一步命中分別計算，最多四段；無法推退目標時額外造成撞擊傷害';
     if(skill.kind==='fist-throw')
-      result.note='只有成功摔到身後空格時才造成傷害';
+      result.note='成功翻摔造成全額傷害；落點受阻時造成部分傷害';
     if(skill.kind==='sword-array'&&skill.centerPower!==undefined){
       const centerPower=Number(skill.centerPower);
       // Crossed sword beams deal centerPower/2 each for up to two sweeps.
@@ -237,10 +237,10 @@
     const special={
       'prism-reflect':()=> '初段 '+hit(skill.powers.initial)+'、法線反射 '+hit(skill.powers.reflected)+' 傷害（反射為初段兩倍）。',
       'prism-scatter':()=> '初段 '+hit(skill.powers.initial)+'、第一次漫射 '+hit(skill.powers.first)+'、第二次漫射 '+hit(skill.powers.second)+' 傷害；每敵傷害上限 '+hit(skill.maxTargetPower)+'（逐擊取整）。',
-      'bell-echo':()=> '每層 '+hit(skill.power)+' 傷害，最多四層；每層擊退後重判。',
+      'bell-echo':()=> '四層依序 '+['first','second','third','fourth'].map(k=>hit(skill.powers[k])).join('／')+' 傷害；每層擊退後重判。',
       'weave-domain':()=> '兩痕 '+hit(skill.powers.two)+'、三痕共線 '+hit(skill.powers.collinear)+'、三角陣 '+hit(skill.powers.polygon)+' 傷害。',
       'mirror-strike':()=> '本體 '+hit(skill.power)+'，已召喚的蜃影另造成 '+hit(skill.power*.3)+' 傷害。',
-      'mirror-swap':()=> '兩端及沿途各 '+hit(skill.power)+' 傷害，重疊最多命中三次。',
+      'mirror-swap':()=> '兩端各 '+hit(skill.powers.endpoint)+'、沿途 '+hit(skill.powers.path)+' 傷害，重疊最多命中三次。',
       'time-double':()=> '每道劍氣 '+hit(skill.power)+' 傷害，最多兩道。',
       'time-union':()=> '每道劍氣 '+hit(skill.power)+' 傷害，最多四道。',
       'gravity-core':()=> '每波 '+hit(skill.power)+' 傷害，最多 '+skill.maxTriggers+' 次。',

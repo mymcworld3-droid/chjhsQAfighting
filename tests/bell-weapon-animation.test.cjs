@@ -14,7 +14,7 @@ test('four committed echo waves drive consecutive motion, numbers and sound with
     assert.equal(W.motionPose(t,'e',(110*(i+1))/600).x,7+i);
     const mid=110*(i+1)+(i===3?80:55);
     assert.ok(W.motionPose(t,'e',mid/600).x>7+i&&W.motionPose(t,'e',mid/600).x<8+i);
-    assert.ok(W.numberFrames(t,(110*(i+1)+1)/600).some(h=>h.uid==='e'&&h.damage===65));
+    assert.ok(W.numberFrames(t,(110*(i+1)+1)/600).some(h=>h.uid==='e'&&h.damage===[80,100,120,140][i]));
   }
   assert.equal(W.motionPose(t,'e',1).x,11);
   assert.deepEqual(W.bellSoundCues(t,'bell-echo').map(c=>c.at),[110,220,330,440]);
@@ -33,12 +33,12 @@ test('trial echo groups damage and displacements without duplicating a counter o
   const t=W.normalize(out.weaponTimeline);assert.ok(t);
   const hits=t.segments.flatMap(s=>s.hits);
   assert.equal(hits.filter(h=>h.uid==='u').length,1);assert.equal(hits.find(h=>h.uid==='u').damage,10);
-  assert.equal(hits.filter(h=>h.uid===enemy.uid).reduce((n,h)=>n+h.damage,0),240);
-  const previous={...s,events:[],revision:1},changes=[{uid:'u',hp:s.actors[0].hp-10},{uid:enemy.uid,hp:760,shield:0,x:11,y:6}];
+  assert.equal(hits.filter(h=>h.uid===enemy.uid).reduce((n,h)=>n+h.damage,0),420);
+  const previous={...s,events:[],revision:1},changes=[{uid:'u',hp:s.actors[0].hp-10},{uid:enemy.uid,hp:580,shield:0,x:11,y:6}];
   const next={...previous,revision:2,events:[{id:'2:1',actor:'u',type:'cast',skill:'bell-echo',animation:{kind:'cast',style:'bell-echo',weaponGroup:'g',weaponTimeline:t,changes}},{id:'2:2',actor:'u',type:'damage',animation:{kind:'damage',weaponGroup:'g'}},{id:'2:3',actor:enemy.uid,type:'displace',path:[p(7,6),p(8,6)],animation:{kind:'move',weaponGroup:'g'}}]};
   const scenes=A.plan(previous,next,'u');assert.equal(scenes.length,1);
   const end=A.sample(scenes[0],1).find(a=>a.uid===enemy.uid);
-  assert.equal(end.x,11);assert.equal(end.hp,760);
+  assert.equal(end.x,11);assert.equal(end.hp,580);
 });
 test('bell render is bounded, finite and read-only in both normal and reduced layers',()=>{
   for(const [id,target,duration] of [['bell-strike',p(7,6),260],['bell-shock',origin,350],['bell-echo',origin,600]]){

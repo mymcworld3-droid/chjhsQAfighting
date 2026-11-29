@@ -424,12 +424,12 @@ test('far break reaches beyond four cells and pushes survivors farthest first up
       lowBeast('near',3,4,500),lowBeast('far',8,4,500),lowBeast('other-row',9,3,500)]);
     battle.blocks=blocks;
     const after=castSword(battle,skill,edge,4);
-    assert.deepEqual(after.actors.slice(1).map(a=>[a.x,a.hp]),[[edge-1,300],[edge,300],[9,500]]);
+    assert.deepEqual(after.actors.slice(1).map(a=>[a.x,a.hp]),[[edge-1,260],[edge,260],[9,500]]);
     assert.deepEqual(after.events.filter(e=>e.animation?.style==='push').map(e=>e.actor),['far','near']);
   }
 });
 
-test('throw damages enemies at their rear landing tiles and leaves blocked lanes unharmed',()=>{
+test('throw damages enemies at their rear landing tiles and deals partial damage in blocked lanes',()=>{
   const id='tiger-throw',battle=swordBattle(id,[
     lowBeast('left',5,3,500),lowBeast('center',5,4,500),
     lowBeast('right',5,5,500),lowBeast('occupied',3,5,500)
@@ -442,9 +442,9 @@ test('throw damages enemies at their rear landing tiles and leaves blocked lanes
   assert.deepEqual(result.actors.map(a=>[a.x,a.y]),[[4,4],[5,3],[3,4],[5,5],[3,5]]);
   assert.equal(result.actors[2].intent.kind,'stagger');
   assert.equal(result.actors[0].stamina,6);
-  assert.deepEqual(result.actors.slice(1).map(a=>a.hp),[500,200,500,500]);
+  assert.deepEqual(result.actors.slice(1).map(a=>a.hp),[350,200,350,500]);
   assert.deepEqual(result.events.filter(e=>e.skill===id&&e.type==='damage').map(e=>[e.target,e.damage,e.x,e.y]),
-    [['center',300,3,4]]);
+    [['left',150,5,3],['center',300,3,4],['right',150,5,5]]);
 });
 
 test('fist advances stop against a wall or an enemy that cannot be pushed',()=>{
@@ -459,14 +459,14 @@ test('fist advances stop against a wall or an enemy that cannot be pushed',()=>{
     const result=castSword(battle,id,2,4);
     assert.equal(result.actors[0].x,1);
     assert.equal(result.actors[1].x,2);
-    assert.equal(result.actors[1].hp,320,'blocked push deals both a 120-point strike and a 60-point collision');
+    assert.equal(result.actors[1].hp,260,'blocked push deals both a 140-point strike and a 100-point collision');
     assert.equal(result.events.filter(e=>e.type==='damage'&&e.target==='front').length,2);
   }
 });
 
 test('four-step fist rechecks enemies and terrain after each step',()=>{
   const id='dragon-guard',battle=swordBattle(id,[
-    lowBeast('center',2,4,500),lowBeast('side',2,5,500)
+    lowBeast('center',2,4,700),lowBeast('side',2,5,700)
   ]);
   const hero=battle.actors[0],preview=R.techniquePreview(battle,hero,Catalog.BY_SKILL[id],{x:2,y:4});
   const result=castSword(battle,id,2,4);
@@ -474,7 +474,7 @@ test('four-step fist rechecks enemies and terrain after each step',()=>{
   assert.equal(preview.path.length,5);
   assert.equal(result.actors[0].attacks,1);
   assert.equal(result.actors[0].stamina,6);
-  assert.deepEqual(result.actors.slice(1).map(a=>a.hp),[20,20]);
+  assert.deepEqual(result.actors.slice(1).map(a=>a.hp),[140,140]);
   assert.equal(result.events.filter(e=>e.type==='cast'&&e.skill===id).length,4);
 });
 

@@ -143,7 +143,7 @@ test('throw moves a beast to vacant rear tile; an occupied landing is safe',()=>
   state.members.b={uid:'b',position:{x:4,y:5},
     battleHealth:100,downed:false};
   const blocked=cast(state,record,'tiger-throw',{x:6,y:5});
-  assert.equal(blocked.result.totalDamage,0);
+  assert.ok(blocked.result.totalDamage>0);assert.equal(blocked.result.totalDamage,Math.round(moved.result.totalDamage/2));
 });
 test('server-only preset switch preserves independent focus, flight sword and sequence',()=>{
   const record=sword(),r=room(record);

@@ -32,12 +32,12 @@ test('actual trial preview and realtime cast settle 4/3/2/1 hits with matching l
     const start=p(6+radius,6),s=trial(start),before=JSON.stringify(s),skill=sk('bell-echo');
     const out=R.previewCast(s,s.actors[0],skill,origin);
     assert.equal(JSON.stringify(s),before);assert.equal(out.cells.length,80);
-    assert.equal(out.hits.length,5-radius);assert.ok(out.hits.every(h=>h.damage===65));
+    assert.equal(out.hits.length,5-radius);assert.deepEqual(out.hits.map(h=>h.damage),[80,100,120,140].slice(radius-1));
     assert.deepEqual(out.bellSteps.map(q=>q.hits.length),Array.from({length:4},(_,i)=>i+1>=radius?1:0));
     assert.deepEqual(out.landings,[p(11,6)]);
     const {room,map}=dungeon(start),saved=JSON.stringify(room);
     const actual=C.resolveCast(room,'u',map,skill,{target:origin,seq:1,base:100});
-    assert.equal(JSON.stringify(room),saved);assert.equal(actual.result.totalDamage,65*(5-radius));
+    assert.equal(JSON.stringify(room),saved);assert.equal(actual.result.totalDamage,[80,100,120,140].slice(radius-1).reduce((a,b)=>a+b,0));
     assert.deepEqual(actual.enemies[0].position,p(11,6));assert.equal(actual.result.effectCells.length,80);
     assert.equal(actual.members.u.explorationStamina,6);
     assert.deepEqual(actual.result.bellSteps.map(q=>q.hits.length),out.bellSteps.map(q=>q.hits.length));
@@ -82,5 +82,5 @@ test('ally occupancy blocks knockback and low-stamina preview remains non-mutati
   assert.equal(JSON.stringify(s),before);
   const {room,map}=dungeon(p(7,6));room.members.ally={uid:'ally',position:p(8,6)};
   const actual=C.resolveCast(room,'u',map,sk('bell-echo'),{target:origin,seq:1,base:100});
-  assert.equal(actual.result.totalDamage,65);assert.deepEqual(actual.enemies[0].position,p(7,6));
+  assert.equal(actual.result.totalDamage,80);assert.deepEqual(actual.enemies[0].position,p(7,6));
 });

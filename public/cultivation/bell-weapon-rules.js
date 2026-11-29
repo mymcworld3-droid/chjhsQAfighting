@@ -27,7 +27,7 @@
     }else if(sk.kind==='bell-shock'){
       add(origin,[{layer:1,cells:G.squareArea(board,origin,sk.radius),power:sk.power,push:true}]);
     }else{
-      add(origin,Array.from({length:sk.rings},(_,i)=>({layer:i+1,cells:G.squareRing(board,origin,i+1),power:sk.power,push:true})));
+      add(origin,Array.from({length:sk.rings},(_,i)=>({layer:i+1,cells:G.squareRing(board,origin,i+1),power:sk.powers?.[['first','second','third','fourth'][i]]??sk.power,push:true})));
     }
     return {aims,byAim,cells:[...union.values()]};
   }
@@ -63,7 +63,7 @@
           if(!same(from,to))moves.push({uid:id(enemy),from,to});
         }
       }
-      const settled={layer:step.layer,cells:step.cells.map(point),hits,moves};steps.push(settled);afterStep(settled);
+      const settled={layer:step.layer,power:step.power,cells:step.cells.map(point),hits,moves};steps.push(settled);afterStep(settled);
     }
     return steps;
   }

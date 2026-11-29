@@ -64,9 +64,9 @@ test('mirror strike uses actual opposite direction, 30 percent and independent o
 test('swap relocates real owner, keeps symmetric avatar, and overlapping nine-cell bursts each damage once',()=>{
  const state=object(),s=trial(p(6,6),[],state),old=JSON.stringify(s);
  const out=R.previewCast(s,s.actors[0],sk('mirror-swap'),origin);
- assert.deepEqual(out.hits.map(h=>h.damage),[160,160,160]);assert.deepEqual(out.finalPositions,[{uid:'u',x:7,y:6}]);assert.equal(JSON.stringify(s),old);
+ assert.deepEqual(out.hits.map(h=>h.damage),[160,160,240]);assert.deepEqual(out.finalPositions,[{uid:'u',x:7,y:6}]);assert.equal(JSON.stringify(s),old);
  const {room,map}=dungeon(p(6,6),[],state),actual=C.resolveCast(room,'u',map,sk('mirror-swap'),{target:origin,seq:1,base:100});
- assert.equal(actual.result.totalDamage,480);assert.deepEqual(actual.members.u.position,p(7,6));assert.equal(actual.members.u.explorationStamina,6);
+ assert.equal(actual.result.totalDamage,560);assert.deepEqual(actual.members.u.position,p(7,6));assert.equal(actual.members.u.explorationStamina,6);
  assert.deepEqual(M.location(board,actual.members.u.position,state,'u'),origin);
 });
 test('missing avatar, occupied landing and wall refuse swap; large enemy deduplicates each burst',()=>{
@@ -85,11 +85,11 @@ test('swap strikes the interior corridor once in both modes, even past an interm
  const from=p(2,6),enemy=p(6,6),walls=[p(4,6)],state=object();
  const s=trial(enemy,walls,state,from),snapshot=JSON.stringify(s);
  const out=R.previewCast(s,s.actors[0],sk('mirror-swap'),from);
- assert.deepEqual(out.hits.map(h=>h.damage),[160]);assert.equal(JSON.stringify(s),snapshot);
+ assert.deepEqual(out.hits.map(h=>h.damage),[240]);assert.equal(JSON.stringify(s),snapshot);
  assert.ok(out.cells.some(q=>q.x===6&&q.y===6));assert.ok(!out.cells.some(q=>q.x===4&&q.y===6));
  const {room,map}=dungeon(enemy,walls,state,from);
  const actual=C.resolveCast(room,'u',map,sk('mirror-swap'),{target:from,seq:1,base:100});
- assert.equal(actual.result.totalDamage,160);assert.deepEqual(actual.members.u.position,p(10,6));
+ assert.equal(actual.result.totalDamage,240);assert.deepEqual(actual.members.u.position,p(10,6));
  assert.equal(actual.members.u.explorationStamina,6);
  const diagonal=M.selected(board,p(2,3),sk('mirror-swap'),state,'u',p(2,3)).plan;
  assert.ok(diagonal.swapPath.length);assert.ok(diagonal.swapPath.every(q=>q.x!==2||q.y!==3));
@@ -100,5 +100,5 @@ test('large enemy intersecting several corridor cells receives only one route hi
  const from=p(2,6),s=trial(p(5,6),[],object(),from);
  s.actors[1].footprint={width:2,height:2};
  const out=R.previewCast(s,s.actors[0],sk('mirror-swap'),from);
- assert.deepEqual(out.hits.map(h=>h.damage),[160]);
+ assert.deepEqual(out.hits.map(h=>h.damage),[240]);
 });

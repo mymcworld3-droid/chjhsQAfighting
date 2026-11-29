@@ -30,10 +30,10 @@ test('all ordered pairs precomputed, no foreign endpoint, reversible paths and i
   assert.equal(W.selected({...board,blocked:q=>q.x===2&&q.y===7},origin,sk('weave-thread'),state,'u',p(2,7),p(2,2)).plan,null);
 });
 test('domain two, collinear and polygon powers include boundary and interior across walls',()=>{
-  for(const [points,power] of [[[p(2,2),p(2,8)],2.4],[[p(2,2),p(2,5),p(2,8)],2.8],[[p(2,2),p(2,8),p(8,2)],3.2]]){
+  for(const [points,power] of [[[p(2,2),p(2,8)],2.4],[[p(2,2),p(2,5),p(2,8)],3.4],[[p(2,2),p(2,8),p(8,2)],4.2]]){
     const state=marks(points),plan=W.selected(board,origin,sk('weave-domain'),state,'u',origin).plan;
     assert.equal(plan.power,power);assert.ok(points.every(q=>plan.cells.some(c=>G.key(c)===G.key(q))));
-    if(power===3.2){assert.ok(plan.cells.some(q=>q.x===4&&q.y===4));
+    if(power===4.2){assert.ok(plan.cells.some(q=>q.x===4&&q.y===4));
       const interior=W.selected({...board,blocked:q=>q.x===4&&q.y===4},origin,sk('weave-domain'),state,'u',origin).plan;
       assert.ok(interior);assert.ok(!interior.cells.some(q=>q.x===4&&q.y===4));}
     const through=W.selected({...board,blocked:q=>q.x===2&&q.y===4},origin,sk('weave-domain'),state,'u',origin).plan;
@@ -47,11 +47,11 @@ test('actual trial preview uses all pairs, does not mutate and matches dungeon d
   Object.assign(s.actors[0],{...origin,atk:100,stamina:10});
   Object.assign(s.actors[1],{x:4,y:4,hp:1000,maxHp:1000,shield:0,guard:0,counter:0,boss:false,footprint:{width:2,height:2}});
   const before=JSON.stringify(s),out=R.previewCast(s,s.actors[0],sk('weave-domain'),origin);
-  assert.equal(out.hits.length,1);assert.equal(out.hits[0].damage,320);assert.equal(JSON.stringify(s),before);
+  assert.equal(out.hits.length,1);assert.equal(out.hits[0].damage,420);assert.equal(JSON.stringify(s),before);
   assert.deepEqual(out.weaponObjects,s.weaponObjects);
   const preview=R.skillPreviewPlan(s,s.actors[0],sk('weave-thread'));assert.equal(preview.pairs.length,12);assert.equal(Object.keys(preview.byPair).length,12);
   const {map,room:r}=room(points,p(4,4)),old=JSON.stringify(r),actual=C.resolveCast(r,'u',map,sk('weave-domain'),{target:origin,seq:1,base:100});
-  assert.equal(actual.result.totalDamage,320);assert.equal(actual.result.hits.length,1);assert.deepEqual(actual.weaponObjects,r.weaponObjects);assert.equal(JSON.stringify(r),old);
+  assert.equal(actual.result.totalDamage,420);assert.equal(actual.result.hits.length,1);assert.deepEqual(actual.weaponObjects,r.weaponObjects);assert.equal(JSON.stringify(r),old);
 });
 test('actual dungeon arbitrary pair and mark persistence, no resource spent by rejected pair',()=>{
   const {map,room:r}=room([p(2,2),p(2,8)],p(2,6),[p(2,4)]),before=JSON.stringify(r);

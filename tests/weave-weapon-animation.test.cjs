@@ -28,7 +28,7 @@ test('three authoritative weave timelines share committed damage, endpoint geome
   for(const [id,target,first,enemy,damage,duration] of [
     ['weave-mark',p(7,6),null,p(8,6),150,300],
     ['weave-thread',p(2,8),p(2,2),p(2,4),225,360],
-    ['weave-domain',origin,null,p(4,4),320,500]]){
+    ['weave-domain',origin,null,p(4,4),420,500]]){
     const s=trial(enemy),before=JSON.stringify(s),out=R.previewCast(s,s.actors[0],sk(id),target,first);
     assert.equal(JSON.stringify(s),before);
     const room={status:'assembled',battleAppliedTick:0,members:{u:{uid:'u',position:origin,battleHealth:1000,explorationStamina:10}},enemies:[{id:'e',kind:'wolf',position:enemy,battleHealth:1000,battleMaxHealth:1000}],weaponObjects:state};

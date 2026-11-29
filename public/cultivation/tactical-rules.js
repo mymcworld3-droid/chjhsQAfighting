@@ -1480,7 +1480,7 @@
           return {damage:dealt,absorbed:shield-(target.shield||0)};
         },
         push:(target,d)=>push(s,a,target,1,d,castEvent.id),
-        afterStep:step=>{if(copy)copy(origin,{direction:attackDirection(origin,p),layer:step.layer,power:sk.power},castEvent.id,records);}
+        afterStep:step=>{if(copy)copy(origin,{direction:attackDirection(origin,p),layer:step.layer,power:step.power},castEvent.id,records);}
       });
       castEvent.animation.bellSteps=steps;
       castEvent.animation.weaponTimeline=bell().timeline(bellPlan,sk,steps,records,mirrorSteps);
@@ -1517,17 +1517,17 @@
     if(sk.kind==='fist-throw'){
       const moves=[],thrown=[],d=attackDirection(a,p);
       for(const target of strikeTargets(s,a,cells)){
-        if(target.boss){thrown.push(target);continue;}
+        if(target.boss){thrown.push({target,power:sk.power});continue;}
         const landing=throwLanding(s,target,d);
-        if(!landing)continue;
+        if(!landing){thrown.push({target,power:sk.collisionPower??0});continue;}
         moves.push({uid:target.uid,path:[point(target),landing]});
-        thrown.push(target);
+        thrown.push({target,power:sk.power});
         Object.assign(target,landing);
         if(target.bot)interruptMonster(target);
       }
       if(moves.length)log(s,a.name+'將敵人翻摔至身後','displace',{
         actor:a.uid,animation:{kind:'move',style:'throw',moves}});
-      for(const target of thrown)damage(s,a,target,a.atk*sk.power,{skill:sk.id,manualId:sk.manualId});
+      for(const {target,power} of thrown)damage(s,a,target,a.atk*power,{skill:sk.id,manualId:sk.manualId});
       if(copy)copy(point(a),{direction:d,power:sk.power,layer:1});
       return;
     }

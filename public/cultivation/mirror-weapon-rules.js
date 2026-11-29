@@ -53,8 +53,8 @@
       // The swap is a teleport, not walking: the connection crosses walls,
       // but only walkable interior tiles can receive route damage.
       const path=G.segment({...board,blocked:()=>false},origin,shadow).cells.slice(1,-1).filter(q=>G.open(board,q));
-      const parts=[part(shadow,area(shadow),sk.power,false),part(origin,area(origin),sk.power,true)];
-      if(path.length)parts.push({...part(origin,path,sk.power,false),swapPath:true,target:p(shadow)});
+      const parts=[part(shadow,area(shadow),sk.powers?.endpoint??sk.power,false),part(origin,area(origin),sk.powers?.endpoint??sk.power,true)];
+      if(path.length)parts.push({...part(origin,path,sk.powers?.path??sk.power,false),swapPath:true,target:p(shadow)});
       add(origin,parts,{landing:p(shadow),swapPath:path});
     }
     out.cells=[...union.values()];return out;
@@ -128,8 +128,8 @@
       if(seen.has(uid)||!alive(enemy))continue;
       seen.add(uid);
       const before=p(pos(enemy));
-      if(sk.kind==='fist-throw'&&!throwTo(enemy,part.direction))continue;
-      const hit=apply(enemy,part.power,cell,part.layer);
+      const blockedThrow=sk.kind==='fist-throw'&&!throwTo(enemy,part.direction);
+      const hit=apply(enemy,blockedThrow?(sk.collisionPower??0)*.3:part.power,cell,part.layer);
       if(hit)hits.push({...hit,uid,cell:p(cell)});
       if(alive(enemy)){
         const bellPush=sk.kind==='bell-shock'||sk.kind==='bell-echo';

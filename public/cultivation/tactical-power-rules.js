@@ -31,11 +31,11 @@
     switch(skill.kind){
       case 'prism-reflect':total=skill.powers.initial+.5*skill.powers.reflected;break;
       case 'prism-scatter':total=Math.min(skill.maxTargetPower,skill.powers.initial+.5*skill.powers.first+.25*skill.powers.second);break;
-      case 'bell-echo':total=skill.power*2;break;
+      case 'bell-echo':total=skill.powers.first+skill.powers.second;break;
       case 'weave-thread':cost+=1;break;
       case 'weave-domain':total=skill.powers.two;cost+=2;break;
       case 'mirror-strike':total=skill.power*1.15;break;
-      case 'mirror-swap':total=skill.power*2;cost+=1;break;
+      case 'mirror-swap':total=skill.power+skill.powers.path;cost+=1;break;
       case 'time-double':total=skill.power*1.5;cost+=1;break;
       case 'time-union':total=skill.power*2.5;cost+=4;break;
       case 'gravity-core':total=skill.power*3;break;
