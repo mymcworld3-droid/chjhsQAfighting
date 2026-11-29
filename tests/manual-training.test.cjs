@@ -861,3 +861,27 @@ test('trial participation freezes empty slots, also tracks solo dungeons, and ex
   const duel={...trial,mode:'pvp'};delete duel.manualClearEligible;
   R.trackTrialWeapons(duel,duel.actors[0]);assert.equal(duel.manualClearEligible,undefined);
 });
+
+test('v3 two-slot accounts persist the actual trial drop state and pity without losing mastery',async()=>{
+  const db=database();
+  await API.chooseSchool(db,'u1',{school:'body'});
+  await API.updateLoadout(db,'u1',{index:0,weaponId:'body-rock'});
+  const ref=API.MANUALS+'/u1';
+  const record=db.records.get(ref);assert.equal(record.version,3);
+  record.dropMisses=3;record.books['body-rock'].exp=40;
+  const started=await API.start(db,'u1',{mode:'pve'},now);
+  const raw=db.records.get(API.ROOMS+'/'+started.id);
+  raw.blocks=[];Object.assign(raw.actors[0],{x:1,y:3,stamina:10,answered:1,correct:1});
+  raw.actors=[raw.actors[0],lowBeast('last',2,3,1)];
+  const req={roomId:started.id,revision:raw.revision,requestId:'growth-v3-drop-0001',type:'manual',skillId:'rock-fist',x:2,y:3};
+  const settled=await API.command(db,'u1',req,now);
+  const drop=settled.manualDrops?.u1;
+  assert.ok(drop?.id&&drop.id!=='body-rock');
+  const after=db.records.get(ref);assert.equal(after.version,3);
+  assert.equal(after.books['body-rock'].exp,100);
+  assert.equal(after.books[drop.id].exp,0);
+  assert.equal(after.dropMisses,0);
+  assert.deepEqual(after.weaponIds,['body-rock',null]);
+  await API.command(db,'u1',req,now);
+  assert.deepEqual(db.records.get(ref),after);
+});

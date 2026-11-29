@@ -498,12 +498,12 @@ async function settle(tx,db,s,userOverrides={}){
     }
     const mastered=applyManualKills(s,a.uid,exists(manualRecords[i]));
     let manualChanged=mastered.changed;
-    const manuals=mastered.state;
+    let manuals=mastered.state;
     if(cleared){
       const next={...campaign,stage:Math.min(1000000,campaign.stage+1),best:Math.max(campaign.best||0,campaign.stage)};
       patch.tacticalTrialV1=next;s.nextStage=next.stage;
       tx.set(db.collection(PLAYERS).doc(a.uid),{...pointer,trial:next});
-      if(reward){const dropped=rollManualDrop(s,a.uid,manuals);manualChanged=manualChanged||dropped.changed;}
+      if(reward){const dropped=rollManualDrop(s,a.uid,manuals);manuals=dropped.state;manualChanged=manualChanged||dropped.changed;}
     }
     if(soloCleared){
       const dungeon=WeaponDungeons.progress(pointer?.weaponDungeonV1,s.updatedAtMs);

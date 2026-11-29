@@ -135,6 +135,7 @@ async function runCampaign(scenario,policy,{maxStage=20,maxAttempts=3,fixedBook=
       earned+=battle.earned;
       await equip(db,first,policy);
       const natural=summary(db,first),previousSpent=spent;
+      if(battle.drop?.id)assert(Object.hasOwn(natural.books,battle.drop.id),'confirmed drop must be saved to the account');
       spent=await spendGold(db,first,policy,earned,spent);
       const after=summary(db,first);
       assert.equal(after.gold,earned-spent,'wallet conservation');
