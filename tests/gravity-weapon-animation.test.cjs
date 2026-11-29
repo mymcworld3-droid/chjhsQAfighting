@@ -73,3 +73,30 @@ test('meteor rises vertically, transfers only at hidden apex, then accelerates v
  assert.ok(W.meteorResidue(paced,1500));assert.equal(W.meteorResidue(paced,1905),null);
  const saved=JSON.stringify(timeline);assert.equal(W.meteorImpactMs(paced),455);assert.equal(JSON.stringify(timeline),saved);
 });
+
+
+test('stellar core birth and automatic pulse retain committed damage and timing',()=>{
+ const A=require('../public/cultivation/tactical-animation.js');
+ const s=trial(p(8,6)),out=R.previewCast(s,s.actors[0],sk('gravity-core'),p(6,6));
+ const birth=W.normalize(out.weaponTimeline);
+ s.weaponObjects=out.weaponObjects;
+ const next=R.apply(s,'u',{type:'end'},2000000000001);
+ const pull=W.normalize(next.events.find(e=>e.animation?.weaponTimeline?.segments.some(q=>q.gravity==='pull')).animation.weaponTimeline);
+ for(const [timeline,duration,impact] of [[birth,690,435],[pull,410,245]]){
+  const scene={kind:'cast',skill:'gravity-core',duration:timeline.durationMs,weaponTimeline:timeline};
+  const paced=A.paceScene(scene);assert.equal(paced.duration,duration);
+  const at=timeline.segments[0].impact/timeline.durationMs;
+  assert.ok(A.playbackProgress(paced,impact-1)<at);assert.equal(A.playbackProgress(paced,impact),at);
+  assert.equal(W.numberFrames(timeline,A.playbackProgress(paced,impact-1)).length,0);
+  assert.deepEqual(W.coreEffectTiles([scene]),[p(6,6)]);
+  assert.equal(A.playbackProgress(paced,impact+15),A.playbackProgress(paced,impact+35));
+  let depth=0,draws=0;
+  const ctx=new Proxy({},{get(o,k){if(k in o)return o[k];return (...args)=>{if(k==='save')depth++;if(k==='restore')depth--;if(k==='stroke'||k==='fill')draws++;for(const n of args)if(typeof n==='number')assert.ok(Number.isFinite(n));}},set(o,k,v){if(typeof v==='number')assert.ok(Number.isFinite(v));o[k]=v;return true;}});
+  const saved=JSON.stringify([timeline,s.weaponObjects]),view={ox:0,oy:0,cell:32,width:13,height:13};
+  for(const reduced of [true,false])for(let i=0;i<=20;i++){
+   W.drawObjects(ctx,s.weaponObjects,s.actors,view,i*20,{reduced,coreEffects:W.coreEffectTiles([scene])});
+   W.draw(ctx,timeline,i/20,view,false,{reduced});W.draw(ctx,timeline,i/20,view,true,{reduced});assert.equal(depth,0);
+  }
+  assert.ok(draws>0);assert.equal(JSON.stringify([timeline,s.weaponObjects]),saved);
+ }
+});

@@ -154,6 +154,86 @@
     }
     ctx.restore();
   }
+  // The core is a compact, dark stellar body, with a gold accretion rim and
+  // violet orbit streams. It lives in the ground layer, never over HP bars.
+  function coreSegment(timeline){return timeline?.segments?.find(s=>['birth','pull'].includes(s.gravity)&&s.origin);}
+  function coreClock(scene){
+    const s=coreSegment(scene?.weaponTimeline);if(!s)return null;
+    const duration=scene.weaponTimeline.durationMs,at=s.impact/duration,begin=s.start/duration;
+    const birth=s.gravity==='birth',stop=at+Math.min(.035,(1-at)*.18);
+    const contact=birth?435:245,hold=birth?70:40,end=birth?690:410;
+    const knots=[{ms:0,p:0}];
+    if(begin>0)knots.push({ms:65,p:begin});
+    knots.push({ms:birth?270:140,p:begin+(at-begin)*.52},{ms:contact,p:at},
+      {ms:contact+10,p:stop},{ms:contact+10+hold,p:stop},{ms:end,p:1});
+    return {duration:end,pace:{sourceDuration:duration,contactTimes:[at],knots}};
+  }
+  function coreEffectTiles(scenes){
+    return scenes.flatMap(scene=>{const s=coreSegment(scene?.weaponTimeline);return s?[s.origin]:[];});
+  }
+  function drawCoreBody(ctx,a,size,phase,{strength=1,scale=1,alpha=1,reduced=false}={}){
+    const r=size*.24*scale,spin=reduced?0:phase;
+    ctx.save();ctx.translate(a.x,a.y);ctx.lineCap='round';
+    const disk=(radius,color,opacity)=>{ctx.globalAlpha=alpha*opacity;ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,Math.max(.1,radius),0,Math.PI*2);ctx.fill();};
+    disk(r*1.75,'#7a4db4',.15);disk(r*1.34,'#a77de2',.18);
+    ctx.strokeStyle='#a77bea';ctx.globalAlpha=alpha*.55;ctx.lineWidth=Math.max(1,size*.035);
+    ctx.beginPath();ctx.ellipse(0,0,r*2.15,r*.87,-.38+Math.sin(spin*.3)*.16,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#e5b76d';ctx.globalAlpha=alpha*.8;
+    ctx.beginPath();ctx.ellipse(0,0,r*1.78,r*.69,.42,spin,spin+Math.PI*1.55);ctx.stroke();
+    ctx.shadowColor='#c18dff';ctx.shadowBlur=size*.18*strength;
+    disk(r,'#130d23',.98);
+    ctx.shadowBlur=0;ctx.strokeStyle='#dcb9fa';ctx.globalAlpha=alpha*.9;ctx.lineWidth=Math.max(1,size*.03);ring(ctx,{x:0,y:0},r);
+    disk(r*.68,'#2e1a46',.8);disk(r*.28,'#f0bf80',.95);
+    if(!reduced)for(let i=0;i<8;i++){
+      const angle=spin+i*Math.PI/4,rr=r*(1.28+(i%3)*.29);
+      const x=Math.cos(angle)*rr,y=Math.sin(angle)*rr*.68;
+      ctx.fillStyle=i%2?'#d6aaff':'#ffda96';ctx.globalAlpha=alpha*(.45+(i%3)*.22);
+      ctx.beginPath();ctx.arc(x,y,Math.max(.8,size*.023),0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawCorePulse(ctx,s,v,above,reduced){
+    const a=center(v,s.origin),size=v.cell,q=s.travel,b=s.impactProgress,birth=s.gravity==='birth';
+    ctx.save();ctx.lineCap='round';
+    if(!above){
+      // Clip the broad field to committed affected cells. Keep the actual
+      // core itself legible even when there is no enemy on the field.
+      ctx.save();ctx.beginPath();for(const p of s.cells)ctx.rect(v.ox+p.x*size,v.oy+p.y*size,size,size);ctx.clip();
+      const contraction=b<0?1-q:0,fade=b<0?.8:Math.max(0,1-b);
+      for(let i=0;i<3;i++){
+        const radius=size*(.38+(2.6-i*.67)*contraction+(b>=0?b*.22:0));
+        ctx.globalAlpha=fade*(.35-i*.055);ctx.strokeStyle=i===1?'#edbd79':'#9c75e2';ctx.lineWidth=Math.max(1,size*(i===0?.055:.027));ring(ctx,a,radius);
+      }
+      if(!reduced&&b<0)for(let i=0;i<12;i++){
+        const angle=i*Math.PI/6+q*1.7,radius=size*(.45+(1-q)*(1.45+(i%4)*.38));
+        const tail=radius+size*(.28+.38*q);
+        ctx.globalAlpha=.35+.45*q;ctx.strokeStyle=i%3?'#b78af7':'#f6c57f';ctx.lineWidth=Math.max(1,size*.032);
+        ctx.beginPath();ctx.moveTo(a.x+Math.cos(angle-.35)*tail,a.y+Math.sin(angle-.35)*tail);
+        ctx.quadraticCurveTo(a.x+Math.cos(angle)*tail*.85,a.y+Math.sin(angle)*tail*.85,a.x+Math.cos(angle+.24)*radius,a.y+Math.sin(angle+.24)*radius);ctx.stroke();
+      }
+      // Each tether follows only an actual server-confirmed displacement.
+      if(b<0)for(const move of s.moves){
+        if(move.style!=='gravity')continue;
+        const pos=center(v,routePose(move.path,q,move.style));
+        const dx=a.x-pos.x,dy=a.y-pos.y;
+        ctx.strokeStyle='#b58be9';ctx.globalAlpha=.32+.38*q;ctx.lineWidth=Math.max(1,size*.04);
+        ctx.beginPath();ctx.moveTo(pos.x,pos.y);ctx.quadraticCurveTo(pos.x+dx*.53-dy*.15,pos.y+dy*.53+dx*.15,a.x,a.y);ctx.stroke();
+      }
+      if(b>=0){ctx.strokeStyle='#f9d9a2';ctx.lineWidth=Math.max(1,size*.045);ctx.globalAlpha=(1-b)**2*.85;ring(ctx,a,size*(.30+.52*b));}
+      ctx.restore();
+      const scale=birth&&b<0?.25+.75*clamp(q*2.2):1;
+      drawCoreBody(ctx,a,size,q*4,{strength:b<0?.8+q*.5:1.25*(1-b),scale,alpha:birth&&b<0?.45+.55*q:1,reduced});
+    }else if(b>=0){
+      // A compact collapse flash and small hit sparks, not a second attack.
+      ctx.globalAlpha=(1-b)**3*.72;ctx.fillStyle='#fff0c8';ctx.beginPath();ctx.arc(a.x,a.y,size*(.14+.14*b),0,Math.PI*2);ctx.fill();
+      if(!reduced)for(const hit of s.hits.slice(0,16)){
+        if(!hit.cell||!(hit.damage||hit.absorbed))continue;
+        const pos=center(v,hit.cell);
+        ctx.globalAlpha=(1-b)**2*.72;ctx.strokeStyle='#ddbcfa';ctx.lineWidth=Math.max(1,size*.035);ring(ctx,pos,size*(.12+.25*b));
+      }
+    }
+    ctx.restore();
+  }
   function motionPose(timeline,id,p){
     const t=clamp(p)*timeline.durationMs;let pose=null;
     for(const s of timeline.segments)for(const m of s.moves){
@@ -282,6 +362,7 @@
     for(const s of active(timeline,p)){
       if(drawSegment?.(s)===true)continue;
       if(s.gravity==='crash'&&s.origin&&s.target){drawMeteor(ctx,s,v,above,reduced);continue;}
+      if(['birth','pull'].includes(s.gravity)&&s.origin){drawCorePulse(ctx,s,v,above,reduced);continue;}
       const q=s.progress,b=s.impactProgress,origin=s.origin&&at(s.origin),target=s.target&&at(s.target),color=ink(s.tone);
       ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=Math.max(1,size*.045);
       if(!above){
@@ -434,7 +515,7 @@
     }
     ctx.restore();
   }
-  function drawObjects(ctx,state,actors,v,now=0,{reduced=false,blocked=()=>false,summoningOwners=[],timeBirths=[]}={}){
+  function drawObjects(ctx,state,actors,v,now=0,{reduced=false,blocked=()=>false,summoningOwners=[],timeBirths=[],coreEffects=[]}={}){
     if(state?.version!==1||!Array.isArray(state.objects))return false;
     const clock=reduced?0:now/1000;
     ctx.save();ctx.lineWidth=Math.max(1,v.cell*.035);
@@ -461,9 +542,12 @@
         if(timeBirths.some(q=>q.uid===o.ownerUid&&q.x===pos.x&&q.y===pos.y))continue;
         silhouette(ctx,a,v.cell,color,.32);clockRing(ctx,a,r*1.2,-clock*.65,color,.57);
       }
-      else if(o.type==='core'){clockRing(ctx,a,r*1.35,clock*1.3,'#ebcb8b',.67);ring(ctx,a,r);ctx.globalAlpha=.35;ring(ctx,a,r*.65);ctx.beginPath();ctx.arc(a.x,a.y,r*.42,0,Math.PI*2);ctx.fill();for(let i=0;i<6;i++){const t=i*Math.PI/3+clock;ctx.beginPath();ctx.arc(a.x+Math.cos(t)*r,a.y+Math.sin(t)*r,Math.max(1,r*.1),0,Math.PI*2);ctx.fill();}}
+      else if(o.type==='core'){
+        if(coreEffects.some(p=>p.x===pos.x&&p.y===pos.y))continue;
+        drawCoreBody(ctx,a,v.cell,clock*2.2,{strength:.8,alpha:o.remainingTriggers===0?.65:1,reduced});
+      }
     }
     ctx.restore();return state.objects.length>0;
   }
-  return Object.freeze({normalize,active,numberFrames,motionPose,sample,draw,drawNumbers,drawObjects,meteorPose,meteorClock,meteorImpactMs,meteorResidue,drawMeteorCrater,CRATER_MS,PRISM_SOUNDS,prismSoundCues,advancePrismSound,BELL_SOUNDS,bellSoundCues,advanceBellSound,WEAVE_SOUNDS,weaveSoundCues,advanceWeaveSound,TIME_SOUNDS,timeSoundCues,advanceTimeSound});
+  return Object.freeze({normalize,active,numberFrames,motionPose,sample,draw,drawNumbers,drawObjects,meteorPose,meteorClock,meteorImpactMs,meteorResidue,drawMeteorCrater,CRATER_MS,coreClock,coreEffectTiles,PRISM_SOUNDS,prismSoundCues,advancePrismSound,BELL_SOUNDS,bellSoundCues,advanceBellSound,WEAVE_SOUNDS,weaveSoundCues,advanceWeaveSound,TIME_SOUNDS,timeSoundCues,advanceTimeSound});
 });

@@ -279,6 +279,7 @@
   }
   function paceScene(scene){
     const meteor=weaponEffects()?.meteorClock(scene);if(meteor)return {...scene,...meteor};
+    const core=weaponEffects()?.coreClock?.(scene);if(core)return {...scene,...core};
     if(scene.kind!=='cast'||!manuals()?.BY_SKILL?.[scene.skill]||scene.before?.find(a=>a.uid===scene.actor)?.bot)return scene;
     const move=moveFor(scene.skill),heavy=finishers.has(move),medium=weighted.has(move),chain=move==='dragon-guard';
     const profile=heavy?{pre:300,hold:105,tail:250}:medium?{pre:205,hold:72,tail:190}:{pre:125,hold:42,tail:145};

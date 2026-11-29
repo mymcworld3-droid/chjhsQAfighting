@@ -1,5 +1,5 @@
 import './battle-presentation.js';
-import './weapon-effects.js?v=20261129-meteor-v1';
+import './weapon-effects.js?v=20261129-stellar-core-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js';
@@ -12,7 +12,7 @@ import './time-weapon-rules.js';
 import './gravity-weapon-rules.js?v=20261129-meteor-v1';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261129-mirror-center-v1';
-import './tactical-animation.js?v=20261129-meteor-v1';
+import './tactical-animation.js?v=20261129-stellar-core-v1';
 import './tactical-skill-effects.js?v=20261129-legacy-v1';
 import './tactical-camera.js';
 import './tactical-ambience.js?v=20261118-pve-visual-v2';
@@ -984,7 +984,7 @@ export class TacticalRenderer{
     Compass.draw(c,this.compassMarkers,{width:w,height:h});
     const actors=scene?A.sample(scene,progress):s.actors;
     for(const crater of craters)W?.drawMeteorCrater?.(c,crater,{ox,oy,cell,width:s.width,height:s.height});
-    globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,blocked:p=>R.blocked(s,p),summoningOwners:scene?.skill==='mirror-summon'?[scene.actor]:[],timeBirths:scene?.skill==='time-slash'?scene.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...q.origin}))||[]:[]});
+    globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,coreEffects:W?.coreEffectTiles?.(scene?[scene]:[])||[],blocked:p=>R.blocked(s,p),summoningOwners:scene?.skill==='mirror-summon'?[scene.actor]:[],timeBirths:scene?.skill==='time-slash'?scene.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...q.origin}))||[]:[]});
     if(scene)this.drawEffect(scene,progress,false);
     // A dedicated guardian altar replaces the old '守' circle in v4 defense.
     // The same authoritative objective.hp/maxHp controls sprite damage state
@@ -1162,7 +1162,7 @@ export class TacticalRenderer{
     if(!this.preview&&(animating||craters.length)){
       // Combat animations keep their original smooth frame timing.
       this.frame=requestAnimationFrame(()=>this.draw());
-    }else if(!this.preview&&!reduced&&(objectiveFxActive||ambienceActive||
+    }else if(!this.preview&&!reduced&&(objectiveFxActive||ambienceActive||s.weaponObjects?.objects?.some(o=>o.active&&o.type==='core')||
       myTurn&&this.mode==='move'&&this.range.length)){
       // Lightweight, capped ambient refresh; no perpetual 60fps idle redraw.
       this.ambientTimer=setTimeout(()=>this.draw(),w*h>1350000?100:66);

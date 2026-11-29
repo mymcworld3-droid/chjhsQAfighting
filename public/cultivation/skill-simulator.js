@@ -1,7 +1,7 @@
 import './manual-rules.js?v=20261129-mirror-center-v1';
 import {skillArt} from './manual-art.js';
 import './tactical-rules.js?v=20261129-mirror-center-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261129-meteor-v1';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261129-stellar-core-v1';
 
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
 const uid='practice-player',canvas=document.getElementById('battle');
@@ -196,5 +196,10 @@ function start(){
     catch(error){announce(error.message);}
   });
   updateSkillOptions();
+  // Shareable preset URLs use the real demo rather than a second VFX renderer.
+  if(globalThis.location?.search){
+    const params=new URLSearchParams(globalThis.location.search),preset=techniques.find(sk=>sk.id===params.get('skill'));
+    if(preset){$('#school').value=preset.school;updateSkillOptions();$('#skill').value=preset.id;setSkill(preset.id);if(params.get('demo')==='1')demonstrate();}
+  }
 }
 start();
