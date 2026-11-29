@@ -1,0 +1,51 @@
+name: Weapon realm numerical acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/accept-weapon-realm-growth.cjs'
+      - 'scripts/accept-new-weapon-balance.cjs'
+      - 'public/cultivation/manual-rules.js'
+      - 'public/cultivation/tactical-rules.js'
+      - 'public/cultivation/answer-cultivation-bonus.js'
+      - '.github/workflows/weapon-realm-growth.yml'
+  workflow_dispatch:
+jobs:
+  combat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/accept-weapon-realm-growth.cjs ${{ matrix.shard }} /tmp/realm-balance-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: realm-balance-${{ matrix.shard }}
+          path: /tmp/realm-balance-${{ matrix.shard }}.json
+          if-no-files-found: error
+  summary:
+    runs-on: ubuntu-latest
+    needs: combat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: realm-balance-*
+          path: /tmp/realm-balance-shards
+      - run: node scripts/accept-weapon-realm-growth.cjs summary /tmp/realm-balance-shards
+      - uses: actions/upload-artifact@v4
+        with:
+          name: realm-balance-summary
+          path: /tmp/realm-balance-summary.json
+          if-no-files-found: error

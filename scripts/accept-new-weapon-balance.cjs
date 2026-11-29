@@ -20,13 +20,13 @@ const seeds=[{seed:'stage19-a',accuracy:1},{seed:'stage19-b',accuracy:.7}];
 function interruptedWarning(before,after){
  return Boolean(before.intent?.cells?.length&&after.hp>0&&after.intent?.kind==='stagger'&&R.dist(before,after)>0);
 }
-function runBattle(books,scenario,{seed,accuracy},level,stars,{flightPolicy=false}={}){
- const weaponIds=books.map(b=>b.id),skills=books.flatMap(b=>b.skills.map(s=>s.id));
- const record={books:Object.fromEntries(books.map(b=>[b.id,{exp:M.totalExpForLevel(10),refinement:stars}])),
+function runBattle(books,scenario,{seed,accuracy},level,stars,{flightPolicy=false,masteryLevel=10,attack=200,enemyScaleAttack=attack,maxHp=1000}={}){
+ const weaponIds=books.map(b=>b.id),skills=books.flatMap(b=>b.skills.filter(s=>s.levelRequired<=masteryLevel).map(s=>s.id));
+ const record={books:Object.fromEntries(books.map(b=>[b.id,{exp:M.totalExpForLevel(masteryLevel),refinement:stars}])),
   weaponIds,skillLevels:Object.fromEntries(skills.map(id=>[id,level]))};
  const equipped=M.normalize(record).equipped;
  assert.deepEqual([...equipped].sort(),[...skills].sort());
- const raw={uid:'seat0',atk:200,maxHp:1000,manualSkills:equipped,manualSkillLevels:record.skillLevels,
+ const raw={uid:'seat0',atk:attack,enemyScaleAttack,maxHp,manualSkills:equipped,manualSkillLevels:record.skillLevels,
   manualRefinements:Object.fromEntries(weaponIds.map(id=>[id,stars])),manualWeaponMode:true,manualWeaponIds:weaponIds};
  const trial=scenario.mode==='trial'?{seed,stage:scenario.stage,layoutVersion:4}:{seed,weaponDungeon:{id:scenario.dungeonId||D.ID,difficulty:scenario.difficulty}};
  let s=R.create({id:'stage19',mode:'pve',players:[raw],trial,now:S.NOW});
@@ -70,7 +70,7 @@ function runBattle(books,scenario,{seed,accuracy},level,stars,{flightPolicy=fals
  const a=s.actors[0],m=s.pveMetrics;
  assert.ok(s.turn<=R.LIMITS.turns+1);assert.equal(answers,a.answered);assert.equal(correct,a.correct);
  assert.equal(m.answers,answers);assert.ok(m.staminaSpent>=0);assert.equal(m.outcome,s.winner==='player'?'win':'loss');
- return {weaponIds,level,stars,attack:raw.atk,maxHp:raw.maxHp,...scenario,seed,accuracy,...initial,
+ return {weaponIds,level,stars,masteryLevel,enemyScaleAttack,attack:raw.atk,maxHp:raw.maxHp,...scenario,seed,accuracy,...initial,
   outcome:m.outcome,reason:s.finishReason,turns:m.turns,answers,correct,wrong:answers-correct,
   answersToClear:m.outcome==='win'?answers:null,staminaSpent:m.staminaSpent,movementSpent,setupSpent,
   enemyHpDamage,damagePerStamina:m.staminaSpent?enemyHpDamage/m.staminaSpent:null,forcedMoves,interrupts,
