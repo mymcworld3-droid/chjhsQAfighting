@@ -20,3 +20,14 @@
 - 3393 tests：3372 pass、20 fail、1 skipped；一般及候選版回歸同樣失敗。戰場瀏覽器、12 組候選平衡、合作副本與參考題審核成功。
 - 18 項延伸／訂正 VM 測試缺少 questionOriginText；1 項知識點歷史測試缺少 historyText；1 項新增歷史測試的 import 移除與換行轉義錯誤。修正測試載入真實函式及引擎，不改原斷言。新增長圖表快取復原與訂正請求測試。
 - 不執行 Render 部署，不改正式設定。真實 AI／帳號全玩法驗收仍未執行。
+
+## 2026-11-29 自動化最終驗收（不含正式環境）
+- 507227b：21/21 commit checks success。一般回歸 46219580513：3395 tests、3394 pass、0 fail、1 skipped；候選驗收 46219580529 全部15 jobs 成功，含12組平衡及兩個瀏覽器工作。
+- c812429：一般回歸 46219712296 再次 3394 pass、0 fail、1 skipped（既有 Poppler 合成證據測試）。Chromium 46219712297 所有步驟成功，含手機平板共用圖表放大與作答防護。Brave provider 46219712331 因 search-provider-unconfigured 失敗，公開文件診斷成功。此憑證缺失非圖表系統缺陷，不更改正式設定或降低測試門檻。
+- 共用 JSON 圖表契約、按需生成提示詞、二維繪圖、共用渲染與資料驗證已實作並通過現有自動化回歸；歷史寫入及渲染、長圖快取往返、訂正請求、簽章防竄改均有通過證據。
+- 自動化驗收結案不等同於正式驗收：十科真實 AI provider 出題及所有玩法真實帳號逐一端到端尚未執行；保留 opt-in scripts/test-question-visual-live.cjs。手機平板為 Chromium 模擬視窗，非實體裝置全覆蓋。舊資料已完全遺失的圖表無法自行還原。
+- 不觸發 Render 部署，不修改正式後端設定、不強制圖表、不設定比例、不新增科目模板、不刪減測試。此次僅補記驗收證據，不重做功能；原有 GitHub 自動工作流程不修改。
+- 證據：https://github.com/mymcworld3-droid/chjhsQAfighting/commit/507227bd9c8040bfc1a18bdae6c7366008838c3e/checks
+- https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46219712296
+- https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46219712297
+- https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46219580529
