@@ -4,7 +4,11 @@
 // reference publishing. Content-license/attribution and human review are separate.
 const {createHash}=require('node:crypto');
 const T=require('./adaptive-learning-engine-beta-fetch.cjs');
+const F=require('./adaptive-learning-engine-beta-example-evidence.cjs');
 const CASES=Object.freeze({
+  'gravity-zh':Object.freeze({host:'zh.wikibooks.org',query:'萬有引力',concept:/萬有引力|万有引力|克[卜普]勒|開普勒|开普勒/u,example:/例[題题]|示例|範例|[習习]題|[練练][習习]/u}),
+  'kinetics-en':Object.freeze({host:'en.wikibooks.org',query:'"rate equations" kinetics',concept:/rate equations?|reaction orders?|rate laws?|kinetics/iu,example:/\bexamples?\b|\bexercises?\b|\bquestions?\b|\bproblems?\b/iu}),
+  'kinetics-zh':Object.freeze({host:'zh.wikibooks.org',query:'化學 反應速率',concept:/反[應应]速率|速率方程|反[應应][級级][數数]/u,example:/例[題题]|示例|範例|[習习]題|[練练][習习]/u}),
   'plane-dot-zh':Object.freeze({host:'zh.wikibooks.org',query:'向量 數量積',concept:/向量|內積|内积|数量积|數量積/u,example:/例[題题]|示例|範例|习题|習題|练习|練習/u}),
   'plane-dot-en':Object.freeze({host:'en.wikibooks.org',query:'"dot product" vectors',concept:/dot product|scalar product/iu,example:/\bexamples?\b|\bexercises?\b|\bproblems?\b/iu}),
 });
@@ -15,7 +19,7 @@ function sectionId(s){return typeof s==='string'&&/^[1-9]\d{0,3}$/.test(s);}
 function createProvider({transport=T.requestBytes,timeoutMs=10000,maxCalls=8,pause=ms=>new Promise(r=>setTimeout(r,ms)),now=Date.now}={}){
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<100||timeoutMs>30000||!Number.isSafeInteger(maxCalls)||maxCalls<1||maxCalls>8)T.fail('invalid-diagnostic-limits',400);
   let calls=0,active=false,stopped=false,lastAt=null;
-  const discovered=new Map(),sections=new Map();
+  const discovered=new Map(),sections=new Map(),inspected=new Map();
   async function api(c,params){
     if(stopped||calls>=maxCalls||active)T.fail('diagnostic-budget-exhausted',429);
     active=true;
@@ -71,11 +75,24 @@ function createProvider({transport=T.requestBytes,timeoutMs=10000,maxCalls=8,pau
       if(p?.pageid!==pageId||p?.revid!==s.revisionId||typeof w!=='string'||!w.trim()||w.length>100000)T.fail('provider-invalid-response');
       // A lexical signal is not proof that a complete, human-authored,
       // in-scope example exists. Never return or persist raw wikitext.
-      return Object.freeze({pageId,revisionId:s.revisionId,section:s.section,heading:s.heading,
+      const sectionHash=createHash('sha256').update(w).digest('hex');
+      const candidates=F.extractCandidates(key,w,s.heading).map(q=>Object.freeze({...q,key,host:c.host,pageId,revisionId:s.revisionId,section:s.section,sectionHash,sourceURL:'https://'+c.host+'/?oldid='+s.revisionId}));
+      inspected.set(key+':'+pageId+':'+section,s.revisionId);
+      return Object.freeze({pageId,revisionId:s.revisionId,section:s.section,heading:s.heading,candidates,
         url:'https://'+c.host+'/?oldid='+s.revisionId,
-        sectionHash:createHash('sha256').update(w).digest('hex'),
+        sectionHash,
         bytes:Buffer.byteLength(w),conceptSignal:c.concept.test(w)||s.conceptHeading,exampleSignal:c.example.test(w)||s.exampleHeading,
         humanProvenanceStatus:'unverified',rightsStatus:'unknown',scopeStatus:'unverified',stage3Approval:false});
+    },
+    async rightsMetadata(key,pageId,section){
+      const c=getCase(key),s=sections.get(key+':'+pageId+':'+section);
+      if(!s||inspected.get(key+':'+pageId+':'+section)!==s.revisionId)T.fail('uninspected-section',403);
+      const d=await api(c,{action:'query',prop:'revisions',revids:s.revisionId,rvprop:'ids|timestamp',meta:'siteinfo',siprop:'rightsinfo'});
+      const p=d?.query?.pages?.find(x=>x.pageid===pageId),r=p?.revisions?.find(x=>x.revid===s.revisionId);
+      if(!r||typeof r.timestamp!=='string'||!Number.isFinite(Date.parse(r.timestamp)))T.fail('provider-invalid-response');
+      const license=d?.query?.rightsinfo||{};
+      const url=typeof license.url==='string'&&/^https?:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\/?$/.test(license.url)?license.url:null;
+      return Object.freeze({pageId,revisionId:s.revisionId,revisionTimestamp:r.timestamp,siteLicenseURL:url,siteLicenseSignal:Boolean(url),historyURL:'https://'+c.host+'/w/index.php?curid='+pageId+'&action=history',rightsStatus:'unknown',humanProvenanceStatus:'unverified',stage3Approval:false});
     },
     usage:()=>({calls,maxCalls,stopped})
   });

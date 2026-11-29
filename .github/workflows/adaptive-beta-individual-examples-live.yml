@@ -1,0 +1,35 @@
+name: Adaptive Beta individual example live diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/adaptive-beta-individual-examples-live.yml'
+      - 'scripts/test-adaptive-beta-individual-example-live.cjs'
+      - 'adaptive-learning-engine-beta-example-evidence.cjs'
+permissions:
+  contents: read
+concurrency:
+  group: adaptive-beta-individual-examples-live
+  cancel-in-progress: false
+jobs:
+  individual-example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        concept: [plane-dot-zh, gravity-zh, kinetics-en, kinetics-zh]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Real individual example discovery and site license metadata
+        env:
+          ADAPTIVE_LEARNING_ENGINE_LIVE_SEARCH: '1'
+          CONCEPT: ${{ matrix.concept }}
+        run: node scripts/test-adaptive-beta-individual-example-live.cjs --live "$CONCEPT"

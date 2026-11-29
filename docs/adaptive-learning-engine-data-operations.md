@@ -69,3 +69,7 @@ Brave 不再是必要依賴，整卷下載不再為驗收前提。既有工作�
 
 ### 開放教材真實診斷結果
 2026-11-29 的 run 46228047851 已通過：中文公開查詢 367ms，取得頁 30944 revision 139541 section 7 的 13,560 bytes；共 7 次請求，不需 key。具體結果與 SHA-256 見進度文件。成功僅限 discovery/章節讀取，stage3Approval=false。網站公開不代表每題權利與人類命題已核實，保持既有 gate；不以英文程式設計結果代替台灣高中範圍。後續優先補充不同科目與精確單題證據，適齡 AI 仍未驗證，不要求整卷下載、不部署 Render。
+
+
+### 三科真實個別例題診斷
+Adaptive Beta individual example live diagnostic，單科命令 ADAPTIVE_LEARNING_ENGINE_LIVE_SEARCH=1 node scripts/test-adaptive-beta-individual-example-live.cjs --live plane-dot-zh（或 gravity-zh、kinetics-en、kinetics-zh）。只讀、無金鑰、無玩家資料，最大8請求，結果只含候選定位/hash/站點權利訊號；無個別合法題就 exit 2，stage3Approval 永遠 false。人工證據必須核對原始作者、答案、課綱、來源權利與共享條件，不能由診斷自動核准。適齡 AI 需確認實際帳戶及合法設定，store:false 不替代 ZDR。不部署 Render。
