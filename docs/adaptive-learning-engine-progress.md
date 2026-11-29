@@ -69,7 +69,7 @@
 | 2A | passed — 6017cd0 21 checks 全部成功 |
 | 2B | passed — 7ad19d3 22/22 checks 成功；程式層級驗收完成，正式 Firebase/D1/部署/隔離回滾延至第 25 階段、未驗證 |
 | 3A | passed — 798b63a 21/21 checks 成功，13 項新增測試通過 |
-| 3B | blocked — 46219712331 真實公開文件擷取通過（教育 PDF/HTML、RFC、SHA-256）；Brave search-provider-unconfigured |
+| 3B | blocked — V1.2 provider 條款適用性未通過；固定教育文件擷取歷史成功，Brave 不再必要；合規真實搜尋仍未驗證 |
 | 4–24 | not_started |
 | 25 | not_started — 含延後的正式部署、安全、生命週期、備份與回滾驗收 |
 | 26 | not_started — 全部必要驗收通過後才能發布 |
@@ -191,3 +191,5 @@
 - 使用者要求改 Gemini 自找同觀念範例，取消 Brave 必要依賴與整卷下載。核對官方 Gemini Developer API terms（https://ai.google.dev/gemini-api/terms）及 Cloud terms（https://cloud.google.com/terms/service-terms）：標準 Grounding 不允許分析/共用資料庫等需求；Developer API 另有限制未成年應用。未取得專案適用的書面許可，不呼叫該服務作此用途，不提供假真實結果。原 Brave 工作流程/安全測試保留作可選歷史診斷；其缺 key 不再是必要阻塞，真實合規搜尋仍未驗收。
 - 本次新增 adaptive-learning-engine-beta-supply-policy.cjs 及 tests/adaptive-learning-engine-beta-supply-policy.test.cjs：純策略，保守拒絕 Google Grounding 及未知/無權利來源；依 ready/inFlight、答題速度、準備耗時、全域槽位、剩餘預算規劃首題/補題並行數；不接現行遊戲路由、資料庫、模型或 worker。不是已完成共用快取、真正並行出題、盲解或第19/20階段。測試命令 node --test tests/adaptive-learning-engine-beta-supply-policy.test.cjs；完整 CI glob 納入，提交前尚未取得新 CI。
 - 不部署 Render、不改正式環境、憑證、玩家資料或發布鎖。第 3B blocked；下一步取得明確適用合約或另選符合用途與年齡要求的 provider，執行真實搜尋及單題來源核對。不得跳到第 4 階段；第 25/26 階段安全與發布門檻不變。
+
+- 提交 `0efddcb593665985cbb818c3d62d72010d293bd3` 已實際更新 main，兩個新檔以 git hash-object 核對與 GitHub blob 完全相同；本地 Node v22.16.0 執行 node --test tests/adaptive-learning-engine-beta-supply-policy.test.cjs，6 tests / 6 pass / 0 fail / 0 skipped。非全庫測試、非真實網路驗收。提交 CI 已觸發：[完整回歸 46226112069](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46226112069)、[瀏覽器 46226112045](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46226112045)、[候選 46226112121](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46226112121)、[Pages 46226111573](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46226111573)。查核時 3/21 checks success、18 in_progress，尚未確認全綠；不得因本地六項通過而進入下一階段。此後續提交只更新進度證據，仍須查其 CI。
