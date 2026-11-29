@@ -151,7 +151,7 @@ export function renderManualGrowth(before,after,earnings,uid,{esc}={}){
     seen.level=Math.max(seen.level,book.level);
     for(const s of unlocks)seen.skills.add(s.id);
     shownGrowth.set(key,seen);
-    rows.push(`<div class="tc-manual-growth-row"><strong>${escape(book.name)}</strong>${levelUp?`<span>Lv. ${previous.level} → ${book.level}</span>`:''}${unlocks.map(s=>`<small>第 ${s.levelRequired===5?'二':'三'} 招領悟 · ${escape(s.name)}</small>`).join('')}</div>`);
+    rows.push(`<div class="tc-manual-growth-row"><strong>${escape(book.name)}</strong>${levelUp?`<span>Lv. ${previous.level} → ${book.level}</span>`:''}${unlocks.map(s=>`<small>第${s.levelRequired===5?'二':'三'}招領悟 · ${escape(s.name)}</small>`).join('')}</div>`);
   }
   if(shownGrowth.size>256)shownGrowth.delete(shownGrowth.keys().next().value);
   return rows.length?`<div class="tc-manual-growth" data-manual-growth role="status" aria-live="polite"><b>✦ 武器突破</b>${rows.join('')}</div>`:'';

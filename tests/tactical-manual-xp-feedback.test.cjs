@@ -187,8 +187,8 @@ test('confirmed growth reveals both weapons and both skill milestones once, neve
   const html=renderManualGrowth(before,after,delta,'growth-user',{esc:escape});
   assert.match(html,/Lv\. 4 → 5/);
   assert.match(html,/Lv\. 9 → 10/);
-  assert.match(html,/第二 招領悟/);
-  assert.match(html,/第三 招領悟/);
+  assert.match(html,/第二招領悟/);
+  assert.match(html,/第三招領悟/);
   assert.equal(renderManualGrowth(before,after,delta,'growth-user',{esc:escape}),'');
   assert.equal(battleGrowthAlreadyShown('growth-user',{kind:'unlock',bookId:'sword-wind',skillId:'wind-step'}),true);
   assert.equal(battleGrowthAlreadyShown('other-user',{kind:'manual-upgrade',bookId:'sword-wind',level:5}),false);
