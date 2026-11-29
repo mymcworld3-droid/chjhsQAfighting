@@ -197,6 +197,7 @@ test('lord defeat immediately settles weapon dungeon, unlocks next difficulty an
  assert.equal(settled.actors.find(a=>a.weaponDungeonLord).hp,0);
  assert.equal(settled.actors.filter(a=>a.bot&&!a.weaponDungeonLord&&a.hp>0).length,guardsAlive);
  assert.equal(settled.actors[0].answered,0);
+ assert.equal(settled.manualExp.u1['body-rock'],105,'35 lord kill + 70 clear');
  assert.equal(settled.weaponDungeonResult.cleared,true);
  assert.equal(settled.weaponDungeonResult.newlyUnlocked,1);
  const progress=await API.weaponDungeonState(db,'u1',NOW);

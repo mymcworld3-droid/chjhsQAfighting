@@ -892,7 +892,7 @@
   // A trial clear rewards the weapons worn from the first accepted action
   // or answer onward. The set may shrink, never grow, after participation.
   function trackTrialWeapons(s,a){
-    if(s.mode!=='pve'||!s.trial||s.weaponDungeon||!a||a.bot)return;
+    if(s.mode!=='pve'||!s.trial||!a||a.bot)return;
     const equipped=equippedWeaponIds(a);
     s.manualClearEligible||={};
     const prior=s.manualClearEligible[a.uid];

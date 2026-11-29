@@ -1,5 +1,5 @@
 'use strict';
-// Only a server-calculated martial-skill killing blow can earn manuscript XP.
+// Only server-calculated PvE deaths and verified victory transitions earn XP.
 // Firebase C owns the kill ledger; Firebase A credits it with an idempotent
 // high-water receipt. A crash between databases is recovered by claiming again.
 const crypto=require('node:crypto');
@@ -9,25 +9,53 @@ const RECEIPTS='dungeonManualExpReceipts',MANUALS='tacticalManuals';
 const limit=value=>Number.isSafeInteger(value)&&value>=0?
   Math.min(1000000,value):0;
 const fail=(message,status=409)=>Object.assign(new Error(message),{status});
+// Modern two-slot equipment is authoritative, including empty slots.
+function equipped(member){
+  const ids=Array.isArray(member?.dungeonWeaponIds)&&member.dungeonWeaponIds.length===2?
+    member.dungeonWeaponIds:(member?.dungeonSkillIds||[]).map(id=>Manuals.BY_SKILL[id]?.manualId);
+  return [...new Set(ids.filter(id=>typeof id==='string'&&Object.hasOwn(Manuals.BY_BOOK,id)))].slice(0,2);
+}
+function eligible(member){
+  const worn=equipped(member);
+  return Array.isArray(member?.manualClearWeaponIds)?
+    [...new Set(member.manualClearWeaponIds)].filter(id=>worn.includes(id)):worn;
+}
 function recordKills(room,outcome,uid,skillId){
-  const skill=Manuals.BY_SKILL[skillId],bookId=skill?.manualId;
-  if(!bookId||!outcome||outcome.duplicate||
-      !Array.isArray(room?.enemies)||!Array.isArray(outcome.enemies))
-    return null;
+  const bookId=Manuals.BY_SKILL[skillId]?.manualId;
+  if((skillId!==null&&!bookId)||!outcome||outcome.duplicate||
+      !Array.isArray(room?.enemies)||!Array.isArray(outcome.enemies))return null;
   const remaining=new Set(outcome.enemies.map(enemy=>enemy.id));
-  const hitIds=new Set(outcome.result?.hits?.filter(hit=>hit.defeated)
-    .map(hit=>hit.enemyId)||[]);
-  const killed=room.enemies.filter(enemy=>!remaining.has(enemy.id)&&
-    hitIds.has(enemy.id));
+  const hitIds=new Set((outcome.result?.hits||outcome.hit?.hits||[]).filter(hit=>hit.defeated).map(hit=>hit.enemyId));
+  const killed=room.enemies.filter(enemy=>!remaining.has(enemy.id)&&hitIds.has(enemy.id));
   if(!killed.length)return null;
-  const exp=killed.length*Manuals.expForBeast(STAGE);
-  const prior=room.manualExp?.[uid]?.[bookId]||0;
-  const total=limit(prior+exp);
-  const ledger={...(room.manualExp||{}),
-    [uid]:{...(room.manualExp?.[uid]||{}),[bookId]:total}};
-  return {ledger,award:{bookId,bookName:Manuals.BY_BOOK[bookId]?.name||'功法',
-    realm:REALM,kills:killed.length,exp:total-limit(prior),
-    enemyIds:killed.map(e=>e.id)}};
+  const worn=equipped(room.members?.[uid]),totals={...(room.manualExp?.[uid]||{})},awards={};
+  for(const enemy of killed){
+    for(const [id,exp] of Object.entries(Manuals.killExpAwards(enemy.realmStage||STAGE,worn,bookId))){
+      const prior=limit(totals[id]),next=limit(prior+exp);
+      totals[id]=next;awards[id]=(awards[id]||0)+next-prior;
+    }
+  }
+  if(!Object.keys(awards).length)return null;
+  const primary=bookId||Object.keys(awards)[0];
+  return {ledger:{...(room.manualExp||{}),[uid]:totals},award:{
+    bookId:primary,bookName:Manuals.BY_BOOK[primary].name,realm:REALM,kills:killed.length,
+    exp:awards[primary]||0,enemyIds:killed.map(e=>e.id),awards}};
+}
+// Only invoked during the committed fighting -> defeated transition.
+function finalizeClear(room){
+  if(room.manualClearAwarded||room.bossEncounter?.status!=='defeated')return;
+  const ledger={...(room.manualExp||{})};
+  for(const [uid,m] of Object.entries(room.members||{})){
+    // Verified quiz credit and a combat/support action; no damage ranking.
+    if(!(m.quizCreditSeq>0&&(m.skillSeq>0||m.strikeSeq>0||m.guardSeq>0||m.rescueSeq>0)))continue;
+    const ids=eligible(m);
+    if(!ids.length)continue;
+    const totals={...(ledger[uid]||{})};
+    for(const id of ids)totals[id]=limit(limit(totals[id])+2*Manuals.expForBeast(STAGE));
+    ledger[uid]=totals;
+  }
+  room.manualExp=ledger;
+  room.manualClearAwarded=true;
 }
 const receiptId=(roomId,session,uid)=>crypto.createHash('sha256')
   .update(['dungeon-manual-exp-v1',roomId,session,uid].join('\n'))
@@ -69,4 +97,4 @@ async function claim(db,roomId,room,uid){
     return {credited,pending:false};
   });
 }
-module.exports={STAGE,REALM,RECEIPTS,MANUALS,recordKills,receiptId,claim};
+module.exports={STAGE,REALM,RECEIPTS,MANUALS,equipped,eligible,recordKills,finalizeClear,receiptId,claim};

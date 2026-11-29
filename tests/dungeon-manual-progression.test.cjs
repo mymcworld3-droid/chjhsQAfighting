@@ -216,3 +216,28 @@ test('client basic attack preview matches 2-cell authoritative ray and wall',()=
   assert.ok(!fn(map,center,{kind:'attack',range:2})
     .some(p=>p.x===4&&p.y===3));
 });
+
+
+test('co-op shared kills use trusted current equipment and retain persistent source',()=>{
+  const source={members:{a:{dungeonWeaponIds:['body-rock','sword-wind']}},enemies:[{id:'beast-1',realmStage:5}]};
+  const hit={enemies:[],result:{hits:[{enemyId:'beast-1',defeated:true},{enemyId:'beast-1',defeated:true}]}};
+  assert.deepEqual(Progress.recordKills(source,hit,'a','wind-slash').ledger.a,{'body-rock':17,'sword-wind':35});
+  assert.deepEqual(Progress.recordKills(source,hit,'a','flight-summon').ledger.a,{'body-rock':17,'sword-wind':17,'sword-flight':35});
+  assert.deepEqual(Progress.recordKills(source,{enemies:[],hit:{hits:hit.result.hits}},'a',null).ledger.a,{'body-rock':17,'sword-wind':17});
+});
+
+test('co-op clear is personal, supports non-killers and survives archived reclaims without duplication',async()=>{
+  const witness=defeatedWitness();
+  witness.members={a:{uid:'a',dungeonWeaponIds:['sword-wind',null],quizCreditSeq:1,skillSeq:2},
+    b:{uid:'b',dungeonWeaponIds:['sword-wind',null],quizCreditSeq:1,guardSeq:1},
+    c:{uid:'c',dungeonWeaponIds:['sword-wind',null],quizCreditSeq:0,skillSeq:0},
+    d:{uid:'d',dungeonWeaponIds:['sword-wind',null],quizCreditSeq:1,skillSeq:1,manualClearWeaponIds:[]}};
+  Progress.finalizeClear(witness);Progress.finalizeClear(witness);
+  assert.deepEqual(witness.manualExp,{a:{[key]:140},b:{[key]:70}});
+  const archived=Victory.makeArchive('dungroomA123456',witness);
+  const db=store({'tacticalManuals/a':book(),'tacticalManuals/b':book(),'tacticalManuals/c':book()});
+  await Promise.all([Progress.claim(db,'dungroomA123456',archived,'b'),Progress.claim(db,'dungroomA123456',archived,'b')]);
+  assert.equal(db.records.get('tacticalManuals/b').books[key].exp,70);
+  assert.deepEqual((await Progress.claim(db,'dungroomA123456',archived,'c')).credited,{});
+  assert.equal(db.records.get('tacticalManuals/c').books[key].exp,0);
+});

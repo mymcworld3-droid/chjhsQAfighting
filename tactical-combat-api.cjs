@@ -480,10 +480,14 @@ async function settle(tx,db,s,userOverrides={}){
     // Award only the current campaign clear, in the same transaction as the
     // stage advance and existing EXP receipts. The old objective-only bonus
     // is replaced, not added. A completed answer counts even when incorrect.
-    if(cleared&&a.answered>0){
+    const soloCleared=!!(s.mode==='pve'&&s.weaponDungeon&&s.winner===a.team&&['hp','objective'].includes(s.finishReason)&&
+       currentRoomId(pointer,'weapon-dungeon')===s.id&&
+       s.actors.some(enemy=>enemy.bot&&enemy.weaponDungeonLord&&!Rules.alive(enemy)));
+    // Solo weapon dungeons already allow a real lord kill without answering.
+    if((cleared&&a.answered>0)||soloCleared){
       const worn=Rules.equippedWeaponIds(a),owned=Manuals.normalize(exists(manualRecords[i])).books;
       const eligible=Array.isArray(s.manualClearEligible?.[a.uid])?s.manualClearEligible[a.uid]:[];
-      const exp=2*Manuals.expForBeast(s.trial.stage);
+      const exp=2*Manuals.expForBeast(soloCleared?WeaponDungeons.DIFFICULTIES[s.weaponDungeon.difficulty]?.stage:s.trial.stage);
       for(const id of [...new Set(eligible)].filter(id=>worn.includes(id)&&Object.hasOwn(owned,id)).slice(0,2)){
         s.manualExp||={};s.manualExp[a.uid]||={};
         s.manualExp[a.uid][id]=(s.manualExp[a.uid][id]||0)+exp;
@@ -498,9 +502,7 @@ async function settle(tx,db,s,userOverrides={}){
       tx.set(db.collection(PLAYERS).doc(a.uid),{...pointer,trial:next});
       if(reward){const dropped=rollManualDrop(s,a.uid,manuals);manualChanged=manualChanged||dropped.changed;}
     }
-    if(s.weaponDungeon&&s.winner===a.team&&['hp','objective'].includes(s.finishReason)&&
-       currentRoomId(pointer,'weapon-dungeon')===s.id&&
-       s.actors.some(enemy=>enemy.bot&&enemy.weaponDungeonLord&&!Rules.alive(enemy))){
+    if(soloCleared){
       const dungeon=WeaponDungeons.progress(pointer?.weaponDungeonV1,s.updatedAtMs);
       const index=s.weaponDungeon.difficulty;
       const before=WeaponDungeons.progressFor(dungeon,s.weaponDungeon.id||WeaponDungeons.ID).unlocked;

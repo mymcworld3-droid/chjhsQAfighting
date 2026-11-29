@@ -54,11 +54,13 @@ function attackPower(record,member=null){
     member.battleAttack>0?member.battleAttack:30;
   return trusted+Math.min(200,Manuals.manualAttackBonus(record));
 }
+const ManualProgress=require('./dungeon-manual-progression.cjs');
 function initialCombatLoadout(member,raw){
   const record=Manuals.normalize(raw),score=member.accessScore||0;
-  return {...loadout(record,score,record.activeLoadout,member),
+  const setting=loadout(record,score,record.activeLoadout,member);
+  return {...setting,manualClearWeaponIds:ManualProgress.equipped(setting),
     dungeonAttack:attackPower(record,member),flyingSword:null,focusCharges:0,
-    skillSeq:0,lastSkill:null};
+    skillSeq:0,lastSkill:null,guardSeq:0,lastGuard:null};
 }
 function switchLoadout(room,uid,raw,index){
   if(Array.isArray(raw?.weaponIds))
@@ -70,7 +72,7 @@ function switchLoadout(room,uid,raw,index){
     JSON.stringify(member.dungeonSkillIds||[])===JSON.stringify(setting.dungeonSkillIds))
     return {duplicate:true,members:room.members};
   return {duplicate:false,members:{...room.members,
-    [uid]:{...member,...setting,dungeonAttack:attackPower(raw,member)}},
+    [uid]:{...member,...setting,manualClearWeaponIds:ManualProgress.eligible(member).filter(id=>ManualProgress.equipped(setting).includes(id)),dungeonAttack:attackPower(raw,member)}},
     ...(room.weaponObjects?{weaponObjects:WeaponObjects.reconcileEquipment(room.weaponObjects,uid,setting.dungeonSkillIds.map(id=>Manuals.BY_SKILL[id]?.manualId).filter(Boolean))}:{})};
 }
 function castSkill(room,uid,map,raw,{skillId,target,seq,moveSword=false,first=null}={}){

@@ -848,7 +848,7 @@ test('trial clear excludes late swaps and re-equipped weapons but keeps kill sha
   assert.equal(bookRecord(db).books['sword-flight'].exp,0);
 });
 
-test('trial participation freezes empty slots, and excludes non-trial modes',()=>{
+test('trial participation freezes empty slots, also tracks solo dungeons, and excludes PvP',()=>{
   const player={uid:'u1',manualWeaponMode:true,manualWeaponIds:[null,null],manualSkills:[]};
   const trial=R.create({id:'arena-test-clear',mode:'pve',players:[player],trial:{seed:'x',stage:5,layoutVersion:4},now});
   R.trackTrialWeapons(trial,trial.actors[0]);
@@ -856,7 +856,7 @@ test('trial participation freezes empty slots, and excludes non-trial modes',()=
   R.trackTrialWeapons(trial,trial.actors[0]);
   assert.deepEqual(trial.manualClearEligible.u1,[]);
   const dungeon={...trial,weaponDungeon:{id:'peak-stone'}};delete dungeon.manualClearEligible;
-  R.trackTrialWeapons(dungeon,dungeon.actors[0]);assert.equal(dungeon.manualClearEligible,undefined);
+  R.trackTrialWeapons(dungeon,dungeon.actors[0]);assert.deepEqual(dungeon.manualClearEligible.u1,['sword-wind','body-rock']);
   const duel={...trial,mode:'pvp'};delete duel.manualClearEligible;
   R.trackTrialWeapons(duel,duel.actors[0]);assert.equal(duel.manualClearEligible,undefined);
 });

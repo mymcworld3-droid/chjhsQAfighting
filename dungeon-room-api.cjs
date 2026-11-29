@@ -105,7 +105,7 @@ async function commitClockVictory(tx,db,roomRef,roomId,current,delta,at){
   if(current.bossEncounter?.status!=='fighting'||delta?.bossEncounter?.status!=='defeated')return null;
   const next={...current,...delta,revision:current.revision+1};
   const save=await Victory.prepareArchive(tx,db,roomId,next,at);
-  tx.update(roomRef,{...delta,revision:next.revision});save();
+  tx.update(roomRef,{...delta,manualExp:next.manualExp,manualClearAwarded:next.manualClearAwarded,revision:next.revision});save();
   return next;
 }
 const safeName=(value,uid)=>{
@@ -528,7 +528,9 @@ function createHandler({
             Objectives.combatProgress(evolved,outcome.enemies,uid);
           const bossEncounter=outcome.duplicate?evolved.bossEncounter:
             Boss.onDefeat(evolved,outcome.enemies,uid);
+          const mastery=ManualProgress.recordKills(evolved,outcome,uid,null);
           const next={...evolved,members:outcome.members,enemies:outcome.enemies,
+            ...(mastery?{manualExp:mastery.ledger,manualProgressSession:evolved.manualProgressSession||evolved.assembledAtMs}:{}),
             ...(progress?{dungeonProgress:progress}:{}),
             ...(bossEncounter?{bossEncounter}:{}),
             revision:current.revision+1};
@@ -538,6 +540,8 @@ function createHandler({
             await Victory.prepareArchive(tx,db,roomId,next,at):null;
           tx.update(roomRef,{...(battleDelta||{}),members:next.members,
             enemies:next.enemies,
+            ...(next.manualExp!==evolved.manualExp?{manualExp:next.manualExp,manualProgressSession:next.manualProgressSession||next.assembledAtMs}:{}),
+            ...(saveVictory?{manualClearAwarded:next.manualClearAwarded}:{}),
             ...(next.weaponObjects!==evolved.weaponObjects?{weaponObjects:next.weaponObjects}:{}),
             ...(progress!==evolved.dungeonProgress?{dungeonProgress:progress}:{}),
             ...(bossEncounter!==evolved.bossEncounter?{bossEncounter}:{}),
@@ -545,6 +549,10 @@ function createHandler({
           saveVictory?.();
           return next;
         });
+        if(updated.manualExp?.[uid]){
+          try{await ManualProgress.claim(resolveA().db,roomId,updated,uid);}
+          catch(error){logger.warn?.('[Dungeon manual XP pending retry]',error.message);}
+        }
         return respond(roomId,updated);
       }
       if(action==='skill'||action==='loadout'){
@@ -605,8 +613,9 @@ function createHandler({
             await Victory.prepareArchive(tx,db,roomId,next,at):null;
           tx.update(roomRef,{...(battleDelta||{}),members:next.members,
             ...(next.weaponObjects!==evolved.weaponObjects?{weaponObjects:next.weaponObjects}:{}),
-            ...(mastery?{manualExp:next.manualExp,
-              manualProgressSession:next.manualProgressSession}:{}),
+            ...(next.manualExp!==evolved.manualExp?{manualExp:next.manualExp,
+              manualProgressSession:next.manualProgressSession||next.assembledAtMs}:{}),
+            ...(saveVictory?{manualClearAwarded:next.manualClearAwarded}:{}),
             ...(action==='skill'?{enemies:next.enemies}:{}),
             ...(progress!==evolved.dungeonProgress?{dungeonProgress:progress}:{}),
             ...(bossEncounter!==evolved.bossEncounter?{bossEncounter}:{}),
@@ -901,13 +910,13 @@ function createHandler({
               dungeonArena:'exploration',bossEncounter:null,
               bossPortalReady:{version:Portal.VERSION,votes:{}},
               ...clockState,...enemyState,members:startingMembers,
-              manualProgressSession:at,manualExp:{},
+              manualProgressSession:at,manualExp:{},manualClearAwarded:false,
               revision:room.revision+1};
             tx.update(roomRef,{status:next.status,assembledAtMs:at,
               dungeonArena:'exploration',bossEncounter:null,
               bossPortalReady:next.bossPortalReady,
               ...clockState,...enemyState,members:startingMembers,
-              manualProgressSession:at,manualExp:{},
+              manualProgressSession:at,manualExp:{},manualClearAwarded:false,
               revision:next.revision});
             return next;
           }

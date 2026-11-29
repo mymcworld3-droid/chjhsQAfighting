@@ -5,6 +5,7 @@
 const crypto=require('node:crypto');
 const Boss=require('./dungeon-boss-battle.cjs');
 const ManualDrops=require('./manual-reward-rules.cjs');
+const ManualProgress=require('./dungeon-manual-progression.cjs');
 const GOLD=120,CULTIVATION=3,RECEIPTS='dungeonVictoryClaims';
 const ARCHIVES='dungeonVictoryRecords',INBOXES='dungeonVictoryInbox',MAX_RECENT=16;
 const fail=(msg,status=409)=>Object.assign(new Error(msg),{status});
@@ -71,6 +72,8 @@ function verifiedArchive(roomId,record,uid){
 // Called ONLY on fighting -> defeated transition in a C room transaction.
 // Collect all reads before making any writes (Firestore requirement).
 async function prepareArchive(tx,db,roomId,room,at=Date.now()){
+  validate(roomId,room,room.bossEncounter?.defeatedByUid);
+  ManualProgress.finalizeClear(room);
   const record=makeArchive(roomId,room,at),uids=Object.keys(record.members);
   const refs=uids.map(uid=>db.collection(INBOXES).doc(uid));
   const snapshots=await Promise.all(refs.map(ref=>tx.get(ref)));
