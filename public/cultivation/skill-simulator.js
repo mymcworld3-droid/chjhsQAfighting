@@ -1,7 +1,7 @@
 import './manual-rules.js?v=20261116-loadout-presets-v1';
 import {skillArt} from './manual-art.js';
 import './tactical-rules.js?v=20261116-pve-v4';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261116-pve-v4';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261129-simulator-assets-v1';
 
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
 const uid='practice-player',canvas=document.getElementById('battle');
@@ -50,7 +50,7 @@ function refreshControls(){
   $('#next-turn').disabled=busy||state.status!=='active';
   const glyph=$('#glyph'),art=skillArt(chosen);
   glyph.textContent=art?'':chosen.school==='sword'?'劍':'拳';
-  glyph.style.backgroundImage=art?'url("'+art+'")':'';
+  glyph.style.backgroundImage=art?'url(".'+art+'")':'';
   glyph.classList.toggle('has-art',!!art);
   $('#skill-name').textContent=chosen.name;
   $('#skill-stats').textContent=`${chosen.cost} 體力 · ${chosen.unlimited?'無固定射程':chosen.range===0?'自身':chosen.kind==='weave-thread'?'兩端點':chosen.range+' 格'}`;
@@ -181,7 +181,7 @@ function onTile(point){
 }
 function start(){
   state=newBattle();
-  renderer=new TacticalRenderer(canvas,onTile,refreshControls);
+  renderer=new TacticalRenderer(canvas,onTile,refreshControls,undefined,undefined,'.');
   $('#school').addEventListener('change',updateSkillOptions);
   $('#skill').addEventListener('change',event=>setSkill(event.target.value));
   document.querySelectorAll('[data-tool]').forEach(button=>button.addEventListener('click',()=>setTool(button.dataset.tool)));

@@ -44,8 +44,8 @@ const SOURCES={ground:'/assets/world-map/ai/ground-atlas.webp',props:'/assets/wo
   monsters:'/assets/world-map/ai/creatures-atlas.webp',male:'/assets/world-map/players/player-male.webp',female:'/assets/world-map/players/player-female.webp'};
 
 export class TacticalRenderer{
-  constructor(canvas,onSelect,onActivity=()=>{},onInspect=()=>{},onSealPeek=()=>{}){
-    this.canvas=canvas;this.ctx=canvas.getContext('2d');this.onSelect=onSelect;this.onActivity=onActivity;this.onInspect=onInspect;this.onSealPeek=onSealPeek;this.images={};this.frame=0;this.gestureFrame=0;this.ambientTimer=null;this.ambience=null;this.ambienceLayer=null;this.stageKey=null;this.destroyed=false;this.paused=false;this.range=[];this.threatPlan=null;this.targetPlan=null;this.hoverSelection=null;this.hoverPlan=null;this.compassMarkers=[];this.focusBeastIndex=0;this.queue=[];this.scene=null;this.focusAuras=new Map();this.heldAt=null;this.camera=Camera.create();this.touches=new Map();this.dragging=false;this.suppressClickUntil=0;this.pinch=null;this.hoverUid=null;this.inspectedUid=null;this.longPressTimer=null;this.longPressTriggered=false;this.sealRangePlan={seals:[]};this.sealRangeMode='all';this.sealRangeFocusId=null;this.sealTargetPlan={seals:[]};this.objectiveCues=[];
+  constructor(canvas,onSelect,onActivity=()=>{},onInspect=()=>{},onSealPeek=()=>{},assetRoot=''){
+    this.assetRoot=assetRoot;this.canvas=canvas;this.ctx=canvas.getContext('2d');this.onSelect=onSelect;this.onActivity=onActivity;this.onInspect=onInspect;this.onSealPeek=onSealPeek;this.images={};this.frame=0;this.gestureFrame=0;this.ambientTimer=null;this.ambience=null;this.ambienceLayer=null;this.stageKey=null;this.destroyed=false;this.paused=false;this.range=[];this.threatPlan=null;this.targetPlan=null;this.hoverSelection=null;this.hoverPlan=null;this.compassMarkers=[];this.focusBeastIndex=0;this.queue=[];this.scene=null;this.focusAuras=new Map();this.heldAt=null;this.camera=Camera.create();this.touches=new Map();this.dragging=false;this.suppressClickUntil=0;this.pinch=null;this.hoverUid=null;this.inspectedUid=null;this.longPressTimer=null;this.longPressTriggered=false;this.sealRangePlan={seals:[]};this.sealRangeMode='all';this.sealRangeFocusId=null;this.sealTargetPlan={seals:[]};this.objectiveCues=[];
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion:reduce)');
     this.refresh=()=>this.draw();document.addEventListener('visibilitychange',this.refresh);this.reducedMotion.addEventListener('change',this.refresh);
     // Only terrain and monsters are universal to every arena. Character
@@ -54,7 +54,7 @@ export class TacticalRenderer{
       const img=new Image();img.decoding='async';
       img.onload=()=>{if(!this.destroyed)this.requestDraw();};
       img.onerror=()=>{if(!this.destroyed)this.requestDraw();};
-      img.src=SOURCES[id];this.images[id]=img;
+      img.src=this.assetRoot+SOURCES[id];this.images[id]=img;
     }
     this.resize=new ResizeObserver(()=>this.requestDraw());this.resize.observe(canvas);
 
@@ -291,7 +291,7 @@ export class TacticalRenderer{
       const img=new Image();img.decoding='async';
       img.onload=()=>{if(!this.destroyed)this.requestDraw();};
       img.onerror=()=>{if(!this.destroyed)this.requestDraw();};
-      img.src=SOURCES[id];this.images[id]=img;
+      img.src=this.assetRoot+SOURCES[id];this.images[id]=img;
     }
   }
   update(state,uid,mode,selection){
@@ -453,14 +453,14 @@ export class TacticalRenderer{
     img.decoding='async';
     img.onload=()=>{if(!this.destroyed)this.requestDraw();};
     img.onerror=()=>{if(!this.destroyed)this.requestDraw();};
-    img.src=SEAL_ATLAS;
+    img.src=this.assetRoot+SEAL_ATLAS;
   }
   ensureGuardianAtlas(){
     if(this.images.guardian||this.destroyed)return;
     const img=new Image();this.images.guardian=img;img.decoding='async';
     img.onload=()=>{if(!this.destroyed)this.requestDraw();};
     img.onerror=()=>{if(!this.destroyed)this.requestDraw();};
-    img.src=GUARDIAN_ATLAS;
+    img.src=this.assetRoot+GUARDIAN_ATLAS;
   }
   drawFlyingSword(p,color,opacity=1,angle=Math.PI/5){
     const c=this.ctx,cell=this.cell,x=this.ox+(p.x+.5)*cell,y=this.oy+(p.y+.28)*cell;
