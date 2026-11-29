@@ -258,3 +258,9 @@
 - 基準 514e1e44f268d47484c53e2bc86e776c4c0b54e2；查核 5/6 success，mobile-battle 尚在執行；化學程式提交 5c82e1f 最終22/23 success，唯一 failure 為 BCcampus robots-denied。原真實三科搜尋成功證據保留，初速率例題與真人/權利核准仍未完成。
 - 依使用者要求自行驗收，修訂 V1.2 為工程與外部服務兩條 gate。新增5項隔離測試：2,304對二維向量正/錯答案（4,608次判定）及邊界；429/壞 JSON/超 token 拒絕；盲解與品質審核實際並行且不帶答案；錯答案/品質拒絕/多餘欄位拒絕；超大與截斷回應拒絕。修正既有隔離 probe 要求兩種審核 JSON 嚴格單鍵，不改正式路由。測試使用 fixture，不是假稱模型請求；所有 stage3Approval/ageSafetyAcceptance 仍 false。新 CI 待查。
 - 第3B-E 必要程式 CI 全綠後可進入第4階段隔離開發；第3B-X 的初速率/反應級數與權利/人評仍移交第9–12及24，合規實際 AI 移交第24–25。無額外 API 依賴或費用，不以 AI 代替真人簽核，不重新跑已成功搜尋，不更改正式環境、Beta 開關或 Render。第26發布條件不減。
+
+
+## 第3B-E｜Gemini-only 與最後集中實戰驗收（2026-11-29）
+- 基準 01166a761e40d4b9759d692b69b12e4542bfeef9；[完整回歸 46232123331](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46232123331) job 141250026036 success，3430 tests、3429 pass、0 fail、1 skipped，前輪5項新增測試全部通過；基準 checks 21/21 success，failed=[]，pending=[]。不再重跑已成功的真人範例搜尋。
+- 依使用者要求，開發只做必要程式正確性及 CI；真正 Gemini 搜尋/生成、三科答題品質、連續答題、速度與成本驗收集中第24–25階段。既有外部阻塞如實保留，不當作每階段工程門檻；第26發布門檻及每題 runtime 獨立審核不減。
+- 新增 adaptive-learning-engine-beta-gemini-contract.cjs 與 tests/adaptive-learning-engine-beta-gemini-contract.test.cjs：全模型角色固定 Gemini，搜尋指定 Google Search Grounding，要求教育與 grounding 適用許可；ai-router.js 新增可選 geminiOnly 避免缺 Gemini key 時 fallback 到其他供應商。沒有接入 live search 或正式路由；既有遊戲預設不變。新測試與CI待查，沒有實際模型呼叫、付費、修改憑證或部署Render。Google官方條款限制仍未解除，最後驗收前須確認適用合約，不以 fixture 或聊天測試冒充 API 成功。第3B-E 工程驗收等必要CI完成後接第4階段。

@@ -78,7 +78,7 @@ function geminiKeys() {
 // Flash requests, even when all Flash models are configured on the same key.
 function buildTaskProviders(task = 'general', options = {}) {
   const keys = geminiKeys();
-  if (!keys.length) return buildOpenAICompatProviders();
+  if (!keys.length) return options.geminiOnly === true ? [] : buildOpenAICompatProviders();
   const excluded = new Set(options.excludeModels || []);
   const models = (TASK_MODELS[task] || TASK_MODELS.general).filter(model => !excluded.has(model));
   const first = taskCursor++ % keys.length;

@@ -89,3 +89,7 @@ Adaptive Beta isolated AI readiness 只檢查隔離專用 Actions secret ADAPTIV
 
 ### 無額外 API 的工程驗收與正式驗收分離
 第3B-E 可由自動化工程測試與既有真實搜尋證據驗收；第3B-X 外部來源、人工證據及實際適齡模型配置仍需在第9–12、24–25階段完成，詳 V1.2 最新修訂。OpenAI 專用 key 是可選測試途徑，非開發必須；沒有合規模型配置時，正式 Beta 維持禁用，不讀正式 key 或玩家資料。禁止將 fixture 成功作為真實 API 成功。保留原失敗日誌及安全門檻，不部署 Render。
+
+
+### Gemini-only／最後集中實際答題驗收
+現行優先條款：只用 Gemini 進行 Beta 模型任務，不新增其他 AI 或搜尋 API 金鑰。既有 OpenAI/Brave/Wikimedia/Chem1 診斷保留歷史，不作每階段門檻。工程期不執行真實模型答題，24–25階段統一做實際 Gemini 搜尋、生成、盲解、品質與效能驗收；先確認適用教育與 Grounding 用途授權，否則不可 live 或發布。正式路由不得跨公司 fallback，所有來源及 runtime 每題審核不減，不部署 Render。
