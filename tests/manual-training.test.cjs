@@ -175,20 +175,27 @@ test('resumed trials retain their skill snapshot and ignore a forged skill level
   assert.equal(attack.actors[0].stamina,8);
 });
 
-test('only equipped manual killing blows grant EXP, once per idempotent request',async()=>{
+test('weapon killing blows retain full EXP, once per idempotent request',async()=>{
   const db=database();await API.chooseSchool(db,'u1',{school:'sword'});
   const state=await API.start(db,'u1',{mode:'pve'},now),raw=db.records.get(API.ROOMS+'/'+state.id);
   raw.blocks=[];Object.assign(raw.actors[0],{x:1,y:3,stamina:10});
   raw.actors=[raw.actors[0],lowBeast('m1',2,3),lowBeast('m2',3,3),lowBeast('m3',4,3),lowBeast('keep',6,6,1000)];
   const request={roomId:state.id,revision:state.revision,requestId:'manual-kill-once-01',
     type:'manual',skillId:'wind-slash',x:2,y:3};
+  // Use a real owned second weapon and the authoritative current room snapshot.
+  bookRecord(db).books['body-rock']={exp:0};
+  Object.assign(raw.actors[0],{manualWeaponIds:['sword-wind','body-rock']});
   const first=await API.command(db,'u1',request,now);
+  assert.equal(first.manualExp.u1['body-rock'],30);
+  assert.equal(bookRecord(db).books['body-rock'].exp,30);
   assert.equal(first.manualExp.u1['sword-wind'],60);
   assert.equal(bookRecord(db).books['sword-wind'].exp,60);
   assert.equal(Catalog.mastery(60).level,2);
   assert.equal(first.actors[0].stamina,8,'first manual technique costs two stamina');
   const again=await API.command(db,'u1',request,now);
   assert.equal(again.manualExp.u1['sword-wind'],60);
+  assert.equal(again.manualExp.u1['body-rock'],30);
+  assert.equal(bookRecord(db).books['body-rock'].exp,30);
   assert.equal(bookRecord(db).books['sword-wind'].exp,60);
   await assert.rejects(API.command(db,'u1',{...request,requestId:'manual-forged-02',
     skillId:'wind-thousand',revision:first.revision},now),/尚未裝備/);
@@ -763,4 +770,37 @@ test('admin gift rechecks privilege in transaction and does not grant after demo
   const state=await API.manualsState(db,'u1');
   assert.equal(state.library.length,0);
   assert.equal(bookRecord(db),undefined);
+});
+
+
+test('shared weapon kill EXP preserves full source, half companions, and old thresholds',()=>{
+  assert.deepEqual(Catalog.killExpAwards(5,['sword-wind','body-rock'],'sword-wind'),{'sword-wind':35,'body-rock':17});
+  assert.deepEqual(Catalog.killExpAwards(5,['body-rock','body-rock',null,'invalid'],null),{'body-rock':17});
+  assert.deepEqual(Catalog.killExpAwards(1,[],null),{});
+  assert.deepEqual(Catalog.killExpAwards(1,['body-rock'],'sword-flight'),{'body-rock':10,'sword-flight':20});
+  assert.equal(Catalog.totalExpForLevel(5),280);
+  assert.equal(Catalog.totalExpForLevel(10),1080);
+  assert.equal(Catalog.totalExpForLevel(20),4180);
+  assert.equal(Catalog.upgradeQuote(0).gold,80);
+});
+
+test('mixed realm AoE rewards each equipped weapon per defeated beast, not per hit',()=>{
+  const s=R.create({id:'arena-0123456789abcdef',mode:'pve',players:[{uid:'u1',atk:200,maxHp:1000,
+    manualWeaponMode:true,manualWeaponIds:['sword-wind','body-rock'],manualSkills:['wind-slash','rock-fist']}],now});
+  s.blocks=[];Object.assign(s.actors[0],{x:1,y:3,stamina:10});
+  s.actors=[s.actors[0],lowBeast('low',2,3,80,1),lowBeast('mid',3,3,80,5),lowBeast('high',4,3,80,20),lowBeast('spare',6,6,1200,20)];
+  const after=R.apply(s,'u1',{type:'manual',skillId:'wind-slash',x:2,y:3},now);
+  assert.deepEqual(after.manualExp.u1,{'sword-wind':140,'body-rock':69});
+  assert.equal(after.events.filter(e=>e.type==='manual-mastery').length,6);
+});
+
+test('non-weapon lethal damage credits only current equipment; empty slots earn nothing',()=>{
+  function run(ids){
+    const s=R.create({id:'arena-0123456789abcdef',mode:'pve',players:[{uid:'u1',atk:200,maxHp:1000,manualWeaponMode:true,manualWeaponIds:ids,manualSkills:[]}],now});
+    s.blocks=[];Object.assign(s.actors[0],{x:1,y:3,stamina:10});
+    s.actors=[s.actors[0],lowBeast('low',2,3,1)];
+    return R.apply(s,'u1',{type:'attack',x:2,y:3},now).manualExp;
+  }
+  assert.deepEqual(run(['sword-wind','body-rock']).u1,{'sword-wind':10,'body-rock':10});
+  assert.equal(run([null,null]),undefined);
 });

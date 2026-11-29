@@ -5,7 +5,7 @@
   else root.QAManuals=api;
 })(globalThis,()=>{
   'use strict';
-  // Each successful manual killing blow earns XP for that scripture.
+  // PvE killing blows reward the source weapon and equipped companions.
   // Lv. 1 -> 2 costs 40 XP; each following level costs 20 XP more.
   const EXP_PER_KILL=50,MAX_LEVEL=20,MAX_GOLD_LEVEL=10,MAX_EXP=10*(MAX_LEVEL-1)*(MAX_LEVEL+2),MAX_SKILL_LEVEL=5;
   // Exactly the existing cultivation score cutoffs, with human-readable realm labels.
@@ -25,6 +25,17 @@
   const realmForScore=score=>REALMS.findLast(realm=>normalizedScore(score)>=realm.score)||{name:'凡人',score:0};
   const realmForStage=stage=>REALMS.findLast(realm=>Math.max(1,Math.floor(Number(stage)||1))>=realm.stage)||REALMS[0];
   const expForBeast=stage=>realmForStage(stage).exp;
+  // Only server-validated equipment/source snapshots may be passed here.
+  // A persistent summon or counter retains its original source even after a swap.
+  function killExpAwards(stage,equippedIds,killingId){
+    const base=expForBeast(stage),awards={};
+    const valid=id=>typeof id==='string'&&Object.hasOwn(BY_BOOK,id);
+    for(const id of new Set(Array.isArray(equippedIds)?equippedIds:[])){
+      if(valid(id))awards[id]=Math.floor(base/2);
+    }
+    if(valid(killingId))awards[killingId]=base;
+    return awards;
+  }
   // Compatibility helper for old callers; techniques have no realm gate.
   const meetsRealm=skill=>!!skill;
   const xpForNextLevel=level=>40+20*(Math.max(1,Math.floor(level))-1);
@@ -419,5 +430,5 @@
     return Object.values(state.books).reduce((sum,row)=>sum+levelForExp(row.exp),0);
   }
   const starterFor=school=>school==='sword'?'sword-wind':school==='body'?'body-rock':null;
-  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
+  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
 });
