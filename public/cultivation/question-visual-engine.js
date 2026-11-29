@@ -21,7 +21,17 @@ function compile(expr, variable='x'){
   if(e==='pi')return ()=>Math.PI;
   if(e==='e')return ()=>Math.E;
   if(!Array.isArray(e)||!Object.hasOwn(ops,e[0])||e.length!==(unary.has(e[0])?2:3))fail('expression operator');
-  const f=ops[e[0]],args=e.slice(1).map(a=>visit(a,d+1));return x=>f(...args.map(g=>g(x)));
+  const op=e[0],f=ops[op],args=e.slice(1).map(a=>visit(a,d+1));
+  return (x,trace)=>{
+   const v=args.map(g=>g(x,trace));
+   if(trace){
+    if(op==='floor'||op==='ceil')trace.push(f(...v));
+    if(op==='/')trace.push(Math.sign(v[1]));
+    if(op==='tan')trace.push(Math.floor(v[0]/Math.PI+.5));
+   }
+   if(op==='tan'&&Math.abs(Math.cos(v[0]))<1e-14)return NaN;
+   return f(...v);
+  };
  }
  return visit(expr,0);
 }
@@ -36,27 +46,41 @@ function render(spec){
  }
  if(spec.type!=='plot')fail('type');
  const [xmin,xmax]=range(spec.x),[ymin,ymax]=range(spec.y);
- const W=640,H=400,L=82,R=602,T=38,B=334;
- const X=x=>L+(x-xmin)/(xmax-xmin)*(R-L),Y=y=>B-(y-ymin)/(ymax-ymin)*(B-T);
+ const W=640,H=400;
+ const layers=arr(spec.layers,1,40);
+ let L=82,R=602,T=38,B=334;
+ if(spec.aspect!==undefined&&!['equal','independent'].includes(spec.aspect))fail('aspect');
+ // Geometry defaults to metric axes; scientific charts retain separate scales.
+ const equal=spec.aspect==='equal'||(spec.aspect===undefined&&layers.some(o=>['ellipse','polygon','arrow','segment','parametric'].includes(o?.type)));
+ if(equal){
+  const scale=Math.min((R-L)/(xmax-xmin),(B-T)/(ymax-ymin));
+  const w=(xmax-xmin)*scale,h=(ymax-ymin)*scale;
+  if(w<2||h<2)fail('equal aspect too narrow; choose suitable ranges or independent axes');
+  L+=(R-L-w)/2;R=L+w;T+=(B-T-h)/2;B=T+h;
+ }
+ const sx=(R-L)/(xmax-xmin),sy=(B-T)/(ymax-ymin);
+ const X=x=>L+(x-xmin)*sx,Y=y=>B-(y-ymin)*sy;
  const cap=n=>Math.max(-1e5,Math.min(1e5,n));
  const f=n=>{if(!Number.isFinite(n))fail('coordinate overflow');return String(Math.round(cap(n)*100)/100)};
  const P=p=>{const [x,y]=pair(p);return [f(X(x)),f(Y(y))]};
  const text=(x,y,s,anchor='middle')=>'<text x="'+f(x)+'" y="'+f(y)+'" text-anchor="'+anchor+'" fill="currentColor" font-size="16">'+esc(label(s))+'</text>';
  const line=(a,b,c,d,extra='')=>'<line x1="'+f(a)+'" y1="'+f(b)+'" x2="'+f(c)+'" y2="'+f(d)+'" '+extra+'/>';
- let grid='',body='',labels='';
+ let grid='',body='',labels='',markers='';
+ const tickText=(v,step)=>{const precision=Math.min(16,Math.max(4,Math.ceil(Math.log10(Math.max(Math.abs(v),step)/step))+2));return String(Number(v.toPrecision(precision)))};
+ const point=(x,y,kind,c)=>{if(!['open','closed'].includes(kind))fail('point kind');if(x<xmin||x>xmax||y<ymin||y>ymax)return '';return '<circle data-qy-point="'+kind+'" cx="'+f(X(x))+'" cy="'+f(Y(y))+'" r="4.5" fill="'+(kind==='open'?'var(--qy-visual-point-background, #192820)':c)+'" stroke="'+c+'" stroke-width="2"/>';};
  if(spec.axes!==false){
   const ticks=spec.ticks===undefined?5:spec.ticks;if(!Number.isInteger(ticks)||ticks<2||ticks>10)fail('ticks');
   for(let i=0;i<=ticks;i++){
    const x=xmin+(xmax-xmin)*i/ticks,y=ymin+(ymax-ymin)*i/ticks;
    grid+=line(X(x),T,X(x),B,'stroke="currentColor" opacity=".16"')+line(L,Y(y),R,Y(y),'stroke="currentColor" opacity=".16"');
-   labels+=text(X(x),B+23,String(Number(x.toPrecision(4))))+text(L-9,Y(y)+5,String(Number(y.toPrecision(4))),'end');
+   labels+=text(X(x),B+23,tickText(x,(xmax-xmin)/ticks))+text(L-9,Y(y)+5,tickText(y,(ymax-ymin)/ticks),'end');
   }
   grid+='<rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'" fill="none" stroke="currentColor"/>';
   if(xmin<0&&xmax>0)grid+=line(X(0),T,X(0),B,'stroke="currentColor" opacity=".65"');
   if(ymin<0&&ymax>0)grid+=line(L,Y(0),R,Y(0),'stroke="currentColor" opacity=".65"');
   labels+=text((L+R)/2,385,spec.xLabel??'')+text(L,23,spec.yLabel??'','start');
  }
- const layers=arr(spec.layers,1,40);let budget=0;
+ let budget=0,evaluations=0;
  for(const o of layers){
   if(!o||typeof o!=='object')fail('layer');
   const c=ink(o.color),dash=o.dashed===true?' stroke-dasharray="7 5"':'',style=' stroke="'+c+'" stroke-width="2.5"'+dash+' fill="none" stroke-linejoin="round"';
@@ -64,15 +88,64 @@ function render(spec){
    const [a,b]=range(o.domain??spec.x),n=o.samples??240;
    if(!Number.isInteger(n)||n<16||n>800||(budget+=n)>6400)fail('sample budget');
    const fx=o.type==='function'?(x=>x):compile(o.xExpr,'t'),fy=compile(o.expr??o.yExpr,o.type==='function'?'x':'t');
-   let d='',prev=null;
-   for(let i=0;i<=n;i++){
-    const t=a+(b-a)*i/n,x=fx(t),y=fy(t);
-    if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e12||Math.abs(y)>1e12){prev=null;continue}
-    const px=X(x),py=Y(y);
-    const connected=prev&&Math.abs(px-prev[0])<W*1.5&&Math.abs(py-prev[1])<H*1.5;
-    d+=(connected?'L':'M')+f(px)+' '+f(py)+' ';prev=[px,py];
+   const ends=o.endpoints===undefined?['none','none']:arr(o.endpoints,2,2);
+   if(ends.some(v=>!['none','open','closed'].includes(v)))fail('endpoints');
+   const breaks=o.breaks===undefined?[]:arr(o.breaks,0,32).map(num);
+   if(breaks.some((v,i)=>v<=a||v>=b||(i>0&&v<=breaks[i-1])))fail('breaks');
+   const get=t=>{
+    if(++evaluations>100000)fail('adaptive sample budget');
+    const trace=[],x=fx(t,trace),y=fy(t,trace);
+    if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e12||Math.abs(y)>1e12)return null;
+    return {x,y,px:X(x),py:Y(y),trace:trace.join(',')};
+   };
+   // Clip accepted segments before rounding, preserving their slope.
+   const clip=(u,v)=>{
+    let t0=0,t1=1;const dx=v.px-u.px,dy=v.py-u.py;
+    for(const [p,q] of [[-dx,u.px-L],[dx,R-u.px],[-dy,u.py-T],[dy,B-u.py]]){
+     if(p===0){if(q<0)return null;continue}
+     const t=q/p;if(p<0)t0=Math.max(t0,t);else t1=Math.min(t1,t);
+     if(t0>t1)return null;
+    }
+    return [[u.px+dx*t0,u.py+dy*t0],[u.px+dx*t1,u.py+dy*t1]].map(p=>p.map(f).join(' '));
+   };
+   let d='',last=null,finiteCount=0;
+   const draw=(u,v)=>{const c=clip(u,v);if(!c){last=null;return}const [start,end]=c;if(start===end)return;d+=(last===start?'':'M'+start+' ')+'L'+end+' ';last=end;};
+   const bounded=(v,lo,hi)=>Math.max(lo-4*H,Math.min(hi+4*H,v));
+   const error=(u,m,v)=>Math.max(Math.abs(bounded(m.px,L,R)-(bounded(u.px,L,R)+bounded(v.px,L,R))/2),Math.abs(bounded(m.py,T,B)-(bounded(u.py,T,B)+bounded(v.py,T,B))/2));
+   function refine(t0,u,t1,v,depth){
+    const tm=(t0+t1)/2;if(tm===t0||tm===t1){last=null;return}
+    const m=get(tm);
+    if(!u&&!m&&!v){last=null;return}
+    const continuous=u&&m&&v&&u.trace===m.trace&&m.trace===v.trace;
+    if(continuous&&error(u,m,v)<=.7){draw(u,m);draw(m,v);return}
+    if(depth>=12){last=null;return}
+    refine(t0,u,tm,m,depth+1);refine(tm,m,t1,v,depth+1);
    }
-   if(!d)fail('no finite samples');body+='<path d="'+d.trim()+'"'+style+'/>';
+   const cuts=[a,...breaks,b];
+   for(let j=0;j<cuts.length-1;j++){
+    const lo=cuts[j],hi=cuts[j+1],eps=(hi-lo)*1e-10;
+    const start=lo+((j>0||(j===0&&ends[0]==='open'))?eps:0),finish=hi-((j<cuts.length-2||(j===cuts.length-2&&ends[1]==='open'))?eps:0);
+    const count=Math.max(2,Math.ceil(n*(hi-lo)/(b-a)));
+    last=null;let t0=start,u=get(start);if(u)finiteCount++;
+    for(let i=1;i<=count;i++){
+     const t1=i===count?finish:start+(finish-start)*i/count,v=get(t1);if(v)finiteCount++;
+     refine(t0,u,t1,v,0);t0=t1;u=v;
+    }
+   }
+   if(!finiteCount)fail('no finite samples');
+   if(d)body+='<path d="'+d.trim()+'"'+style+'/>';
+   for(let i=0;i<2;i++){
+    const t=i?b:a,exact=get(t),near=get(t+(i?-1:1)*(b-a)*1e-9);
+    if(ends[i]==='none'){
+     if(exact&&near&&exact.trace!==near.trace&&Math.hypot(exact.px-near.px,exact.py-near.py)>.7)markers+=point(exact.x,exact.y,'closed',c);
+     continue;
+    }
+    // Open endpoints use the one-sided value rather than the excluded jump.
+    const v=ends[i]==='open'?near:exact;
+    if(!v)fail('endpoint undefined; use explicit point for a finite limit');
+    if(ends[i]==='open'&&exact&&near&&exact.trace===near.trace&&Math.hypot(exact.px-near.px,exact.py-near.py)<.02)markers+=point(exact.x,exact.y,ends[i],c);
+    else markers+=point(v.x,v.y,ends[i],c);
+   }
   }else if(['polyline','polygon','scatter','bars'].includes(o.type)){
    const pts=arr(o.points,o.type==='polygon'?3:o.type==='polyline'?2:1,400);
    if((budget+=pts.length)>6400)fail('point budget');
@@ -83,14 +156,15 @@ function render(spec){
    }else body+='<'+o.type+' points="'+pts.map(p=>P(p).join(',')).join(' ')+'"'+style+(o.type==='polygon'?' fill-opacity=".2"':'')+'/>';
   }else if(o.type==='segment'||o.type==='arrow'){
    const [x1,y1]=P(o.from).map(Number),[x2,y2]=P(o.to).map(Number);body+=line(x1,y1,x2,y2,'stroke="'+c+'" stroke-width="2.5"'+dash);
-   if(o.type==='arrow'){const a=Math.atan2(y2-y1,x2-x1);body+='<path d="M'+f(x2-12*Math.cos(a-.45))+' '+f(y2-12*Math.sin(a-.45))+' L'+f(x2)+' '+f(y2)+' L'+f(x2-12*Math.cos(a+.45))+' '+f(y2-12*Math.sin(a+.45))+'"'+style+'/>'}
+   if(o.type==='arrow'&&(x1!==x2||y1!==y2)){const a=Math.atan2(y2-y1,x2-x1);body+='<path d="M'+f(x2-12*Math.cos(a-.45))+' '+f(y2-12*Math.sin(a-.45))+' L'+f(x2)+' '+f(y2)+' L'+f(x2-12*Math.cos(a+.45))+' '+f(y2-12*Math.sin(a+.45))+'"'+style+'/>'}
   }else if(o.type==='ellipse'){
    const [x,y]=P(o.center),[rx,ry]=pair(o.radii);if(rx<=0||ry<=0)fail('radius');body+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+f(rx/(xmax-xmin)*(R-L))+'" ry="'+f(ry/(ymax-ymin)*(B-T))+'"'+style+'/>';
-  }else if(o.type==='text'){const [x,y]=P(o.at).map(Number);body+=text(x,y,o.text)}
+  }else if(o.type==='point'){const [x,y]=pair(o.at);markers+=point(x,y,o.kind??'closed',c)}
+  else if(o.type==='text'){const [x,y]=P(o.at).map(Number);body+=text(x,y,o.text)}
   else fail('layer type');
  }
  // Nested viewport clips graphical primitives without global IDs or cross-question collisions.
- return '<span class="qy-visual" style="display:block;width:100%;max-width:640px;margin:8px auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="'+esc(label(spec.title??'題目圖形'))+'" style="display:block;width:100%;height:auto;color:inherit"><title>'+esc(label(spec.title??'題目圖形'))+'</title>'+grid+'<svg x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'" viewBox="'+L+' '+T+' '+(R-L)+' '+(B-T)+'" overflow="hidden">'+body+'</svg>'+labels+'</svg></span>';
+ return '<span class="qy-visual" style="display:block;width:100%;max-width:640px;margin:8px auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="'+esc(label(spec.title??'題目圖形'))+'" style="display:block;width:100%;height:auto;color:inherit"><title>'+esc(label(spec.title??'題目圖形'))+'</title>'+grid+'<svg x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'" viewBox="'+L+' '+T+' '+(R-L)+' '+(B-T)+'" overflow="hidden">'+body+'</svg>'+labels+markers+'</svg></span>';
 }
 function inspect(spec){try{render(spec);return {valid:true}}catch(e){return {valid:false,reason:String(e.message)}}}
 function inlineAPI(render,inspect){

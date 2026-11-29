@@ -31,3 +31,9 @@
 - https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46219712296
 - https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46219712297
 - https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46219580529
+
+## 繪圖數學正確性補強
+- 幾何圖層預設等比例座標，普通圖表維持獨立軸；可顯式指定 aspect=equal/independent，數值範圍不變。
+- 有界自適應取樣檢查分支與中點偏差；floor/ceil、除法、tan 的跳點或極點不跨接；無法解析的區間不繪線，已知斷點用 breaks。取樣不是任意函數的符號連續性證明，極窄或高頻特徵須由 API 指定分段及適當取樣。
+- 支援 endpoints 及 point 的空心/實心端點，端點符號不被繪圖區裁切；零向量不畫箭頭方向，細刻度增加精度。所有科目使用同一契約，無強制比例或專屬模板。
+- 新增5組數學回歸測試；直接檢查通過 17 項，完整 CI 待核對。未部署 Render 或修改後端設定。
