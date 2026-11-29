@@ -18,7 +18,7 @@ async function main(){
   const verify=async req=>req.get('x-test-user');
   app.use(express.json());
   registerEditor(app,{env,verify,storeFactory:()=>createStore({db,verify}),editor:createEditor()});
-  app.get('/cultivation/data/project-repository.js',(_,res)=>res.type('text/javascript').send("export const getMainUser=()=>window.fixtureUid?{uid:window.fixtureUid}:null;export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{'x-test-user':window.fixtureUid||''}});"));
+  app.get('/cultivation/data/project-repository.js',(_,res)=>res.type('text/javascript').send("export const getMainUser=()=>window.fixtureUid?{uid:window.fixtureUid}:null;export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{...init.headers,'x-test-user':window.fixtureUid||''}});"));
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),entry=html.match(/<select id="set-source-mode"[\s\S]*?<\/select>\s*<button id="adaptive-learning-beta-entry"[\s\S]*?<\/button>/)[0];
   app.get('/',(_,res)=>res.type('html').send('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/styles/curriculum-studio.css"><style>body{margin:0;background:#0b0f12}button,select{font:inherit}</style><section id="page-settings" class="active-page"><nav id="nav-grid"><button>宗門</button></nav></section><section id="scope-studio"><div class="ss-workspace"><div class="ss-picker"><div class="ss-picker-body"><div class="dongfu-scope-content">'+entry+'<button id="legacy-control">原有範圍</button></div></div></div><div class="ss-cart"></div></div></section><script>window.fixtureUid="u1";window.curriculumStudioReturnPage=()=>"page-settings";window.soloSelectedUnits=[{detail:"原有範圍"}];</script><script type="module">import {openBetaContext} from "/cultivation/adaptive-learning-engine-beta.js";window.openBetaContext=openBetaContext;openBetaContext();</script>'));
   app.use(express.static(root));
@@ -52,6 +52,8 @@ async function main(){
       await dialog.getByLabel('排除觀念',{exact:true}).fill('不考三維');
       await dialog.getByRole('button',{name:'儲存範圍',exact:true}).click();
       await dialog.getByRole('status').filter({hasText:'已儲存版本'}).waitFor();
+      await dialog.getByRole('button',{name:'儲存範圍',exact:true}).waitFor({state:'visible'});
+      await page.waitForFunction(()=>!document.querySelector('[data-beta-editor] select').disabled);
       await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await page.waitForFunction(()=>document.activeElement?.id==='adaptive-learning-beta-entry');
       await entry.click();await dialog.waitFor({state:'visible'});
       env.ADAPTIVE_LEARNING_ENGINE_BETA='0';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await dialog.waitFor({state:'hidden'});await entry.waitFor({state:'hidden'});

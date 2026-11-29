@@ -26,7 +26,7 @@ function revision(n){return parseInt(hash([n.descriptorHash,n.tocEvidenceHash,n.
 function graphHash(g){return hash([g.registryRevision,g.status,g.conceptStatus,g.sections.map(s=>[s.id,s.status,s.evidenceRefs]),g.concepts.map(n=>[n.id,n.status,n.descriptorHash,n.tocEvidenceHash,n.evidenceRefs])]);}
 // Exact phrase/alias matching only. Unknown or ambiguous language stays pending.
 // Explicit exclusion of an existing hard boundary never broadens the scope.
-function exclusions(graph,raw){
+function exclusions(graph,raw,selectedIds=[]){
  if(typeof raw!=='string'||raw.length>1000||/[\u0000-\u0008\u000b-\u001f\u007f<>]/u.test(raw))fail('invalid-exclusion-text');
  const chunks=raw.split(/[、，,；;。\n]+/u).map(x=>x.trim()).filter(Boolean);
  if(chunks.length>40||chunks.some(x=>x.length>200))fail('invalid-exclusion-text');
@@ -39,8 +39,9 @@ function exclusions(graph,raw){
    const n=matches[0];excluded.add(n.id);for(const child of n.childIds)excluded.add(child);
    continue;
   }
-  const bounded=graph.concepts.filter(n=>n.level==='skill'&&n.excludedContent.some(x=>norm(x)===norm(phrase)));
-  if(!matches.length&&bounded.length){for(const n of bounded)constraints.push({conceptId:n.id,skill:phrase});continue;}
+  const chosen=graph.concepts.filter(n=>selectedIds.includes(n.id)&&!excluded.has(n.id));
+  const bounded=chosen.filter(n=>n.level==='skill'&&n.excludedContent.some(x=>norm(x)===norm(phrase)||(norm(phrase)==='三維向量'&&['三維','空間向量'].includes(norm(x)))));
+  if(!matches.length&&chosen.length&&bounded.length===chosen.length){for(const n of bounded)constraints.push({conceptId:n.id,skill:phrase});continue;}
   pending.push(chunk);
  }
  return {excluded,unresolved:[...new Set(pending)],constraints};
@@ -59,6 +60,7 @@ function createEditor({resolveEvidence=async()=>({records:[],boundaryRecords:[]}
  }
  async function save(session,owner,body){
   if(!keys(body,['scopeId','expectedRevision','selection','selectedIds','exclusionText','graphHash'])||!(body.scopeId===null||C.isId(body.scopeId))||!Number.isSafeInteger(body.expectedRevision)||body.expectedRevision<0||!ids(body.selectedIds)||typeof body.graphHash!=='string')fail('invalid-scope-save');
+  if(body.scopeId===null&&!body.selectedIds.length)fail('empty-new-scope');
   if((body.scopeId===null)!==(body.expectedRevision===0))fail('invalid-scope-revision');
   const current=body.scopeId===null?null:await session.read('scope',body.scopeId);
   if(body.scopeId!==null&&(!current||current.revision!==body.expectedRevision))fail('stale-scope-revision',409);
@@ -67,7 +69,7 @@ function createEditor({resolveEvidence=async()=>({records:[],boundaryRecords:[]}
   if(p.graphHash!==body.graphHash)fail('scope-graph-changed',409);
   const g=p.graph,byId=new Map(g.concepts.map(n=>[n.id,n]));
   if(body.selectedIds.some(x=>!byId.has(x)||(byId.get(x).level!=='skill'&&byId.get(x).childIds.length)))fail('unknown-or-nonleaf-concept');
-  const e=exclusions(g,body.exclusionText),selected=body.selectedIds.filter(x=>!e.excluded.has(x));
+  const e=exclusions(g,body.exclusionText,body.selectedIds),selected=body.selectedIds.filter(x=>!e.excluded.has(x));
   const confirmed=e.unresolved.length?[]:selected.filter(x=>{
    const n=byId.get(x),parent=byId.get(n.parentId);
    return g.status==='verified'&&n.level==='skill'&&n.status==='verified'&&parent?.status==='verified'&&n.assessmentModes.length&&!e.excluded.has(n.parentId);

@@ -43,3 +43,26 @@ test('scope editor handler denies disabled gate before identity, client owner or
  a.equal((await run({env,verify:()=>null},{action:'catalog'})).code,401);
  a.equal((await run({env,verify:()=> 'u1'},{action:'catalog'})).body.ok,true);
 });
+
+test('scope editor only treats hard exclusions as resolved if every selected skill excludes it',async()=>{
+ const e=E.createEditor(),p=await e.preview(math),n=p.graph.concepts.find(n=>n.key==='coordinate-dot');
+ a.deepEqual(E.exclusions(p.graph,'不考三維向量',[n.id]).unresolved,[]);
+ const unrelated={...n,id:'unrelated',excludedContent:[]},graph={...p.graph,concepts:[...p.graph.concepts,unrelated]};
+ a.deepEqual(E.exclusions(graph,'不考三維向量',[n.id,'unrelated']).unresolved,['不考三維向量']);
+});
+test('scope editor verifies only explicitly selected evidenced leaves; revocation prevents stale save',async()=>{
+ const crypto=require('node:crypto'),Cur=require('../adaptive-learning-engine-beta-curriculum.cjs');
+ const {one}=await fixture(),b=Cur.findBook(math),sections=Cur.sections(b);
+ const doc=s=>{const bytes=Buffer.from('synthetic '+s);return {canonicalURL:'https://school.edu.tw/'+s,bytes,contentHash:crypto.createHash('sha256').update(bytes).digest('hex'),byteLength:bytes.length,contentType:'text/plain',retrievedAt:100};};
+ const review=(d,extra)=>({canonicalURL:d.canonicalURL,contentHash:d.contentHash,status:'approved',revoked:false,independentSource:true,originalTextMatched:true,rightsVerified:true,allowMetadataReuse:true,reviewer:'test fixture',reviewEvidence:'test fixture',rightsEvidence:'test fixture',locator:'p1',reviewedAt:200,...extra});
+ const toc=doc('toc'),proof={records:[{document:toc,review:review(toc,{kind:'textbook-toc',sourceKind:'publisher-toc',publisherAuthorityVerified:true,book:Cur.identity(b),sections:sections.map(s=>({...s,locator:'p'+s.ordinal}))})}],boundaryRecords:[]};
+ const editor=E.createEditor({resolveEvidence:async()=>proof,uuid:()=> 'verified-fixture',now:()=>1000});
+ const p=await editor.preview(math),n=p.graph.concepts.find(n=>n.key==='coordinate-dot'),parent=p.graph.concepts.find(x=>x.id===n.parentId),other=p.graph.concepts.find(x=>x.key==='orthogonal');
+ for(const item of [n,parent]){const d=doc(item.id);proof.boundaryRecords.push({document:d,review:review(d,{kind:'concept-boundary',conceptId:item.id,sectionId:item.sectionId,scopeAuthorityVerified:true,descriptorHash:item.descriptorHash,tocEvidenceHash:item.tocEvidenceHash})});}
+ const verified=await editor.preview(math),v=await editor.save(one,'u1',body(verified,[n.id,other.id]));
+ a.equal(v.resolutionStatus,'partial');a.deepEqual(v.confirmedConceptIds,[n.id]);
+ proof.boundaryRecords[0].review.revoked=true;
+ await a.rejects(editor.save(one,'u1',body(verified,[n.id],{scopeId:v.scopeId,expectedRevision:1})),e=>e.code==='scope-graph-changed');
+ const updated=await editor.preview(math),v2=await editor.save(one,'u1',body(updated,[n.id],{scopeId:v.scopeId,expectedRevision:1}));
+ a.equal(v2.resolutionStatus,'draft');a.deepEqual(v2.confirmedConceptIds,[]);
+});

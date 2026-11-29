@@ -293,3 +293,5 @@
 - 第6階段 d206131 最終21/21 CI success；回歸46235364382：3498 tests、3497 pass、0 fail、1 skipped。393b645 基準22/22 success；接續最新 a7496641856a22edf98ae9abe1e96fde52e2b27d，保留其他動畫更新。
 - 新增 scope editor 服務/獨立 preview-only endpoint、現有 dialog 的階層式勾選與部分選取、教材選擇、待確認提示、精確別名排除（無法確定者保留草稿）、私人儲存/重用、撤銷建立新 revision；重用第6階段穩定ID及來源核對。無證據只展示 catalog 候選，不自動確認。既有 D1 A 私有 scope/head、身份驗證、deletion fence 與不可變版本；新增可選 editor metadata、歷史讀取、owner-scoped bounded list、舊 job/queue read 的 revision fence。舊 job 實體不刪除，後續19階段仍須在原子領題/派發/完成時重驗 revision。未修改舊 scope/遊戲記錄。
 - 目前 editor 每個範圍選定一本教材，最多100個細部選取、清單最多50筆；多冊/多科 scope 組合與更自由的 Gemini 排除語意留後續整合，未知語意不放行。可信來源 registry 尚未接實際資料，預設只存 draft，正式模型/答題不測。第7階段新增5項工程測試並擴充既有四尺寸 Chromium fixture（手機/平板、直橫式、選取及儲存）；CI 待查。未新增AI API、未部署Render、未開啟Beta。
+
+- 第7階段補強：排除詞若只符合部分已選考點，須保留未解析，不將其他考點默認安全；可保存既有範圍的全取消選取、載入期間避免競態、檢測來源 graph 變更。修正 Chromium fixture 的 JSON header 保留。新增真實 D1 SQLite fixture 的部分確認/撤回測試及排除詞負面案例（共7項）。

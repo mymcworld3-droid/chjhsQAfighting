@@ -25,9 +25,10 @@ export function mountScopeEditor(dialog){
  }
  function update(){
   counts.textContent='已選 '+selected.size+' 個考點；未核對的觀念只能保存草稿。';
-  saveBtn.disabled=busy||!preview||!selected.size;undoBtn.disabled=busy||!saved||saved.revision<2;
+  saveBtn.disabled=busy||!preview||(!selected.size&&!saved);undoBtn.disabled=busy||!saved||saved.revision<2;
  }
  async function api(body){
+  if(!active())throw Error('closed');
   const r=await authenticatedMainFetch(URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
   const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'scope-editor-unavailable');
   if(!active())throw Error('closed');return data;
@@ -81,9 +82,9 @@ export function mountScopeEditor(dialog){
   grade.value=selection.grade;subjects();subject.value=selection.subject;await loadBooks();if(!active())return;
   book.value=selection.bookId;await loadPreview();if(!preview||preview.selection.bookId!==selection.bookId||!active())return;
   saved=s;selected=new Set(s.editor.selectedIds.filter(id=>preview.graph.concepts.some(n=>n.id===id)));exclusion.value=s.editor.exclusionText;
-  render();status.textContent=s.editor.unresolvedExclusions.length?'仍有未確認排除內容：'+s.editor.unresolvedExclusions.join('、'):'已載入版本 '+s.revision+'，請核對目前範圍。';
+  render();status.textContent=s.editor.graphHash!==preview.graphHash?'教材證據已有變更，請重新核對選取後儲存。':s.editor.unresolvedExclusions.length?'仍有未確認排除內容：'+s.editor.unresolvedExclusions.join('、'):'已載入版本 '+s.revision+'，請核對目前範圍。';
  }
- savedList.addEventListener('change',()=>{const s=scopes.find(x=>x.scopeId===savedList.value);if(s)void restore(s).catch(message);else resetSaved();});
+ savedList.addEventListener('change',()=>{const s=scopes.find(x=>x.scopeId===savedList.value);if(s){setBusy(true);void restore(s).catch(message).finally(()=>{if(active())setBusy(false);});}else resetSaved();});
  function setBusy(v){busy=v;for(const c of [savedList,grade,subject,book,newBtn,exclusion])c.disabled=v;tree.inert=v;update();}
  async function save(){
   if(busy||!preview)return;setBusy(true);
