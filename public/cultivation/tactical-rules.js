@@ -474,7 +474,7 @@
     }
     for(const b of blocks)if(b.kind==='water')ground[b.y*width+b.x]=4;
     const pool=theme.enemies.filter(id=>MONSTERS[id].unlockStage<=stage),enemyCells=[];
-    const count=mode==='elimination'?Math.min(4,1+Math.floor((stage-1)/3)):mode==='transport'?(wantsBreakthrough?6+Math.floor(er()*4):3+Math.floor(er()*4)):mode==='sealing'?2+Math.floor(er()*4):stage===5?1:1+Math.floor(er()*4);
+    const count=mode==='elimination'?Math.min(4,1+Math.floor((stage-1)/3)):mode==='transport'?(wantsBreakthrough?6+Math.floor(er()*4):3+Math.floor(er()*4)):mode==='sealing'?2+Math.floor(er()*4):1+Math.floor(er()*4);
     function routeBetween(start,end){
       const wall=new Set(blocks.map(key)),q=[start],parent=new Map([[key(start),null]]);
       for(let i=0;i<q.length&&!parent.has(key(end));i++)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
@@ -588,7 +588,7 @@
     }
     for(const b of blocks)if(b.kind==='water')ground[b.y*width+b.x]=4;
     const pool=theme.enemies.filter(id=>MONSTERS[id].unlockStage<=stage),enemyCells=[];
-    const count=mode==='elimination'?Math.min(4,1+Math.floor((stage-1)/3)):mode==='defense'?3:mode==='sealing'?2+Math.floor(er()*4):1+Math.floor(er()*4);
+    const count=mode==='elimination'?Math.min(4,1+Math.floor((stage-1)/3)):mode==='defense'?3:mode==='sealing'?2+Math.floor(er()*4):stage===5?1:1+Math.floor(er()*4);
     const spots=shuffle(er,all.filter(p=>dist(p,spawn)>=3&&required.every(q=>key(p)!==key(q))&&!blocks.some(b=>key(b)===key(p))));
     const enemies=[];
     for(let i=0;i<count;i++){
