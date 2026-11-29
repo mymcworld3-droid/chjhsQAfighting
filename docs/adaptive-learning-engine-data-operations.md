@@ -73,3 +73,7 @@ Brave 不再是必要依賴，整卷下載不再為驗收前提。既有工作�
 
 ### 三科真實個別例題診斷
 Adaptive Beta individual example live diagnostic，單科命令 ADAPTIVE_LEARNING_ENGINE_LIVE_SEARCH=1 node scripts/test-adaptive-beta-individual-example-live.cjs --live plane-dot-zh（或 gravity-zh、kinetics-en、kinetics-zh）。只讀、無金鑰、無玩家資料，最大8請求，結果只含候選定位/hash/站點權利訊號；無個別合法題就 exit 2，stage3Approval 永遠 false。人工證據必須核對原始作者、答案、課綱、來源權利與共享條件，不能由診斷自動核准。適齡 AI 需確認實際帳戶及合法設定，store:false 不替代 ZDR。不部署 Render。
+
+
+### 適齡 AI 候選隔離診斷
+Adaptive Beta isolated synthetic AI diagnostic 只可手動 Run workflow，管理員先確認隔離帳戶合法使用、預算、帳戶設定及安全要求，再於 Actions Secrets 設置 ADAPTIVE_BETA_OPENAI_API_KEY 並勾選 approved；不要提供給聊天或寫入 Git。最多3次付費請求，無學習者資料、無原題、無正式資料寫入；只報布林結果與 token/延遲。若沒有權限或 key 則不呼叫。即使通過也不等於未成年產品整體合規或 stage3 通過。正式開放前仍須驗證實際安全、隱私及資料保留。

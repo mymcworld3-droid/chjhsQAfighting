@@ -1,0 +1,30 @@
+name: Adaptive Beta isolated synthetic AI diagnostic
+on:
+  workflow_dispatch:
+    inputs:
+      approved:
+        description: 'Account authorized, isolated API key configured, and up to 3 paid synthetic calls approved; no learner data'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: adaptive-beta-synthetic-ai
+  cancel-in-progress: false
+jobs:
+  synthetic-ai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Bounded synthetic generation and independent review
+        env:
+          ADAPTIVE_BETA_AI_DIAGNOSTIC_APPROVED: ${{ inputs.approved && '1' || '0' }}
+          ADAPTIVE_BETA_OPENAI_API_KEY: ${{ secrets.ADAPTIVE_BETA_OPENAI_API_KEY }}
+        run: node scripts/test-adaptive-beta-ai-live.cjs --live

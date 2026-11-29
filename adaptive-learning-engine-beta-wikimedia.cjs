@@ -91,8 +91,9 @@ function createProvider({transport=T.requestBytes,timeoutMs=10000,maxCalls=8,pau
       const p=d?.query?.pages?.find(x=>x.pageid===pageId),r=p?.revisions?.find(x=>x.revid===s.revisionId);
       if(!r||typeof r.timestamp!=='string'||!Number.isFinite(Date.parse(r.timestamp)))T.fail('provider-invalid-response');
       const license=d?.query?.rightsinfo||{};
-      const url=typeof license.url==='string'&&/^https?:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\/?$/.test(license.url)?license.url:null;
-      return Object.freeze({pageId,revisionId:s.revisionId,revisionTimestamp:r.timestamp,siteLicenseURL:url,siteLicenseSignal:Boolean(url),historyURL:'https://'+c.host+'/w/index.php?curid='+pageId+'&action=history',rightsStatus:'unknown',humanProvenanceStatus:'unverified',stage3Approval:false});
+      const claim=typeof license.url==='string'&&/^(?:https?:)?\/\/creativecommons\.org\/licenses\/by-sa\/(?:3\.0|4\.0)(?:\/(?:deed\.[a-zA-Z-]{1,20}|legalcode))?\/?$/.test(license.url)?license.url:null;
+      const url=claim&&/\/4\.0(?:\/|$)/.test(claim)?'https://creativecommons.org/licenses/by-sa/4.0/':null;
+      return Object.freeze({pageId,revisionId:s.revisionId,revisionTimestamp:r.timestamp,siteLicenseURL:url,siteLicenseSignal:Boolean(url),siteLicenseReportedURL:claim,siteLicenseLabel:safeText(license.text,160)||null,historyURL:'https://'+c.host+'/w/index.php?curid='+pageId+'&action=history',rightsStatus:'unknown',humanProvenanceStatus:'unverified',stage3Approval:false});
     },
     usage:()=>({calls,maxCalls,stopped})
   });

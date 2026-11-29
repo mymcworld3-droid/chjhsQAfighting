@@ -1,0 +1,55 @@
+'use strict';
+// Manual, isolated synthetic API smoke test. Never accepts user/source inputs.
+// No production routes, no model fallback or automatic spend.
+const MODEL='gpt-5-mini';
+const ENDPOINT='https://api.openai.com/v1/chat/completions';
+const fail=code=>{throw Object.assign(Error(code),{code});};
+function configured(env){
+  if(env.ADAPTIVE_BETA_AI_DIAGNOSTIC_APPROVED!=='1')return 'account-approval-unconfirmed';
+  const k=env.ADAPTIVE_BETA_OPENAI_API_KEY;
+  if(typeof k!=='string'||k.length<16||k.length>512||/\s/.test(k))return 'ai-provider-unconfigured';
+  return null;
+}
+const integer=v=>Number.isSafeInteger(v)&&Math.abs(v)<=20;
+function validQuestion(q){
+  return q&&Object.keys(q).sort().join(',')==='a,answer,b'&&[q.a,q.b].every(v=>Array.isArray(v)&&v.length===2&&v.every(integer)&&v.some(x=>x!==0))&&Number.isSafeInteger(q.answer)&&q.answer===q.a[0]*q.b[0]+q.a[1]*q.b[1];
+}
+async function boundedJSON(res){
+  if(!res.body||!res.ok)fail(res.status===429?'ai-rate-limited':'ai-provider-http-error');
+  const reader=res.body.getReader();let n=0;const parts=[];
+  try{while(true){const x=await reader.read();if(x.done)break;n+=x.value.byteLength;if(n>65536){await reader.cancel();fail('ai-response-too-large');}parts.push(Buffer.from(x.value));}}
+  finally{reader.releaseLock();}
+  try{return JSON.parse(Buffer.concat(parts,n).toString('utf8'));}catch{fail('ai-response-invalid');}
+}
+async function runProbe({env=process.env,fetcher=fetch,now=Date.now}={}){
+  const report={provider:'openai-api',model:MODEL,kind:'synthetic-only',calls:0,inputTokens:0,outputTokens:0,generationVerified:false,blindSolveVerified:false,qualityReviewVerified:false,ageSafetyAcceptance:false,stage3Approval:false};
+  const start=now(),block=configured(env);
+  if(block)return {...report,blocker:block,totalMs:now()-start};
+  async function call(system,user){
+    report.calls++;
+    const t=now();
+    let res;try{res=await fetcher(ENDPOINT,{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.ADAPTIVE_BETA_OPENAI_API_KEY},body:JSON.stringify({model:MODEL,store:false,max_completion_tokens:800,reasoning_effort:'low',response_format:{type:'json_object'},messages:[{role:'system',content:system},{role:'user',content:user}]})});}catch{fail('ai-network-error');}
+    const d=await boundedJSON(res);
+    const u=d.usage||{};if(!Number.isSafeInteger(u.prompt_tokens)||u.prompt_tokens<0||!Number.isSafeInteger(u.completion_tokens)||u.completion_tokens<0||u.completion_tokens>800)fail('ai-usage-invalid');
+    report.inputTokens+=u.prompt_tokens;report.outputTokens+=u.completion_tokens;
+    const c=d.choices?.[0];if(c?.finish_reason!=='stop'||c.message?.refusal||typeof c.message?.content!=='string')fail('ai-incomplete');
+    let value;try{value=JSON.parse(c.message.content);}catch{fail('ai-response-invalid');}
+    return {value,ms:now()-t};
+  }
+  try{
+    const g=await call('Return only a JSON object. This is an adult developer synthetic algebra test, not an actual learner or reference.','Generate an original plane dot product exercise represented only by keys a, b (each exactly two integer coordinates -20..20, nonzero vectors) and answer (their integer dot product).');
+    if(!validQuestion(g.value))fail('ai-generation-invalid');
+    report.generationVerified=true;report.generationMs=g.ms;
+    // Independent requests: no previous transcript, generated answer, or user data.
+    const prompt=JSON.stringify({a:g.value.a,b:g.value.b,task:'compute the two-dimensional dot product'});
+    const [s,q]=await Promise.allSettled([
+      call('Solve independently. Return only JSON with key answer, an integer.',prompt),
+      call('Review if the exercise has complete premises, a unique answer and no content beyond basic 2D dot product. Return only JSON with key pass, a boolean.',prompt)
+    ]);
+    if(s.status==='fulfilled'){report.blindSolveVerified=s.value.value?.answer===g.value.answer;report.blindSolveMs=s.value.ms;}
+    if(q.status==='fulfilled'){report.qualityReviewVerified=q.value.value?.pass===true;report.qualityReviewMs=q.value.ms;}
+    if(!report.blindSolveVerified||!report.qualityReviewVerified)report.blocker='ai-review-not-passed';
+  }catch(e){report.blocker=typeof e?.code==='string'&&/^ai-[a-z-]+$/.test(e.code)?e.code:'ai-probe-error';}
+  report.totalMs=now()-start;return report;
+}
+module.exports={runProbe,configured,validQuestion};

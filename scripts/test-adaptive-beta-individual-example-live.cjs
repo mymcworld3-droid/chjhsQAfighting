@@ -9,10 +9,12 @@ const safe=e=>typeof e?.code==='string'&&/^[a-z][a-z0-9-]{1,60}$/.test(e.code)?e
 (async()=>{
  try{
   const r=await p.search(key);report.searchVerified=true;report.searchMs=Date.now()-t;report.hits=r.hits;
-  for(const h of r.hits.slice(0,2)){
+  // Skip broad tables of contents/print editions before bounded inspection.
+  const relevant=r.hits.filter(h=>!/(?:print(?:able)? version|\/目录$|\/目錄$|\/内容$|\/內容$)/iu.test(h.title));
+  for(const h of relevant.slice(0,2)){
    if(p.usage().calls>=6)break;
    const rows=await p.listSections(key,h.pageId);
-   const picks=[...rows.filter(s=>s.exampleHeading&&s.conceptHeading),...rows.filter(s=>s.exampleHeading&&!s.conceptHeading),...rows.filter(s=>s.conceptHeading&&!s.exampleHeading)].slice(0,3);
+   const picks=[...rows.filter(s=>s.exampleHeading&&s.conceptHeading),...rows.filter(s=>s.exampleHeading&&!s.conceptHeading),...rows.filter(s=>s.conceptHeading&&!s.exampleHeading)].slice(0,key==='plane-dot-zh'?3:2);
    for(const row of picks){
     if(p.usage().calls>=7)break;
     const s=await p.inspectSection(key,h.pageId,row.section);

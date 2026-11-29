@@ -24,10 +24,10 @@ test('rights metadata alone cannot unlock; trusted evidence must bind the exact 
  a.equal(F.verifyEvidence(c,{siteLicenseSignal:true}),false);
 });
 test('rights lookup requires inspected search hit and returns site claim only',async()=>{
- const replies=[{query:{search:[{ns:0,pageid:7,title:'Gravitation'}]}},{parse:{pageid:7,revid:19,sections:[{index:'1',line:'習題'}]}},{parse:{pageid:7,revid:19,wikitext:'# 已知行星質量與距離，計算萬有引力。'}},{query:{pages:[{pageid:7,revisions:[{revid:19,timestamp:'2020-01-01T00:00:00Z'}]}],rightsinfo:{url:'https://creativecommons.org/licenses/by-sa/4.0/'}}}];
+ const replies=[{query:{search:[{ns:0,pageid:7,title:'Gravitation'}]}},{parse:{pageid:7,revid:19,sections:[{index:'1',line:'習題'}]}},{parse:{pageid:7,revid:19,wikitext:'# 已知行星質量與距離，計算萬有引力。'}},{query:{pages:[{pageid:7,revisions:[{revid:19,timestamp:'2020-01-01T00:00:00Z'}]}],rightsinfo:{url:'//creativecommons.org/licenses/by-sa/4.0/deed.zh-hant',text:'CC BY-SA 4.0'}}}];
  let i=0;const p=createProvider({pause:async()=>{},now:()=>100,transport:async()=>({status:200,headers:{'content-type':'application/json'},bytes:Buffer.from(JSON.stringify(replies[i++]))})});
  await p.search('gravity-zh');await p.listSections('gravity-zh',7);
  await a.rejects(p.rightsMetadata('gravity-zh',7,'1'),e=>e.code==='uninspected-section');
  const s=await p.inspectSection('gravity-zh',7,'1');a.equal(s.candidates.length,1);
- const r=await p.rightsMetadata('gravity-zh',7,'1');a.equal(r.siteLicenseSignal,true);a.equal(r.rightsStatus,'unknown');a.equal(r.stage3Approval,false);
+ const r=await p.rightsMetadata('gravity-zh',7,'1');a.equal(r.siteLicenseSignal,true);a.equal(r.siteLicenseURL,'https://creativecommons.org/licenses/by-sa/4.0/');a.equal(r.rightsStatus,'unknown');a.equal(r.stage3Approval,false);
 });
