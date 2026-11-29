@@ -50,7 +50,7 @@ function longGrowth(){
  for(let room=1;room<=720;room++){
   const stage=realms[Math.min(realms.length-1,Math.floor((room-1)/80))];
   const ordered=M.BOOKS.filter(b=>M.levelForExp(raw.books[b.id].exp)<M.MAX_LEVEL);
-  const pair=(ordered.length>=2?ordered:M.BOOKS).slice(0,2).map(b=>b.id);
+  const pair=[...ordered,...M.BOOKS.filter(b=>!ordered.includes(b))].slice(0,2).map(b=>b.id);
   raw=M.weaponize({...raw,weaponIds:pair});
   const exp={};
   for(let k=0;k<3;k++)for(const [id,n] of Object.entries(M.killExpAwards(stage,pair,pair[k%2])))exp[id]=(exp[id]||0)+n;
