@@ -151,10 +151,10 @@
       skill('mirror-summon','金蟬脫殼',4,3,'mirror-summon',2.8,'選擇曼哈頓距離一至三格的合法對稱中心，召喚或重新布置唯一蜃影，於蜃影位置及周圍八格造成傷害。',{radius:1,objectType:'mirror',noMirrorCopy:true}),
       skill('mirror-swap','虛實互換',4,0,'mirror-swap',1.6,'與蜃影合法換位，兩處各釋放九格攻擊，交換連線沿途另造成一次傷害。',{radius:1,hits:3,maxTargetPower:4.8,noMirrorCopy:true})
     ],{mirrorCopyFactor:.3}),
-    book('sword-time','歲輪天劍','sword','金丹','保留施放位置的時間殘影，與本體多重合擊。',[
-      skill('time-slash','刻時斬',2,3,'time-slash',1.9,'攻擊直線三格，於施放原點留下殘影。',{maxEchoes:2,objectType:'echo'}),
-      skill('time-double','昔影重斬',4,4,'time-double',2,'本體與最新殘影各自向同一目標出劍。',{minEchoes:1,maxSources:2,maxTargetPower:4}),
-      skill('time-union','三世歸一',6,4,'time-union',2,'本體與所有殘影合擊，之後消耗所有殘影。',{minEchoes:1,maxSources:3,maxTargetPower:6,consumeEchoes:true})
+    book('sword-time','歲輪天劍','sword','金丹','每次施放均留下新殘影，最多保留三道，與本體多重合擊。',[
+      skill('time-slash','刻時斬',2,3,'time-slash',1.9,'攻擊直線三格，於施放原點留下殘影。',{maxEchoes:3,objectType:'echo'}),
+      skill('time-double','昔影重斬',4,4,'time-double',2,'本體與最新殘影各自向同一目標出劍，施放後於目標留下新殘影。',{minEchoes:1,maxSources:2,maxTargetPower:4}),
+      skill('time-union','三世歸一',6,4,'time-union',2,'本體與所有舊殘影合擊，消耗舊殘影後於目標留下新殘影。',{minEchoes:1,maxSources:4,maxTargetPower:8,consumeEchoes:true})
     ]),
     book('body-gravity','星隕圖騰','body','金丹','以持續右旋吸引的星核布置高傷害墜擊。',[
       skill('gravity-strike','沉星拳',2,2,'gravity-strike',2,'攻擊前方直線兩格。'),
@@ -242,7 +242,7 @@
       'mirror-strike':()=> '本體 '+hit(skill.power)+'，已召喚的蜃影另造成 '+hit(skill.power*.3)+' 傷害。',
       'mirror-swap':()=> '兩端及沿途各 '+hit(skill.power)+' 傷害，重疊最多命中三次。',
       'time-double':()=> '每道劍氣 '+hit(skill.power)+' 傷害，最多兩道。',
-      'time-union':()=> '每道劍氣 '+hit(skill.power)+' 傷害，最多三道。',
+      'time-union':()=> '每道劍氣 '+hit(skill.power)+' 傷害，最多四道。',
       'gravity-core':()=> '每波 '+hit(skill.power)+' 傷害，最多 '+skill.maxTriggers+' 次。',
       'gravity-crash':()=> '中心及相鄰 '+hit(skill.powers.near)+'、距離二 '+hit(skill.powers.middle)+'、距離三 '+hit(skill.powers.outer)+' 傷害。'
     };

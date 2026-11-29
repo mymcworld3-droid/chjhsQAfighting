@@ -71,7 +71,7 @@ for(const id of [D.ID,D.WILD_ID]){
    if(e?.animation.timePlan?.rays?.length>=2&&next.actors.some(t=>t.bot&&t.hp<find(s,t.uid).hp)){chosen=next;break;}
   }
   assert.ok(chosen,'no legal damaging time union after actual mark and echo casts');
-  assert.equal(O.owned(chosen.weaponObjects,'u','echo').length,0);
+  assert.equal(O.owned(chosen.weaponObjects,'u','echo').length,1);
   assert.deepEqual(O.owned(chosen.weaponObjects,'u','mark'),O.owned(s.weaponObjects,'u','mark'));
   assert.equal(chosen.pveMetrics.manualCasts['weave-mark'],1);
   assert.equal(chosen.pveMetrics.manualCasts['time-union'],1);

@@ -168,7 +168,7 @@
     const shadow=plan.shadow?{source:shadowPart?.source||plan.shadow,cells:shadowPart?.cells||[],hits:byAvatar(true),moves:[],suppressed:plan.suppressed===true}:null;
     const route=plan.parts.find(q=>q.swapPath);
     const path=route?{source:route.source,target:route.target,cells:route.cells,hits:hits.filter(h=>plan.parts[h.part]?.swapPath),moves:[]}:null;
-    return [{body,shadow,path}];
+    return [{body,shadow,path,center:plan.center||null}];
   }
   function timeline(sk,beats){
     const count=Math.max(1,beats.length),chain=sk.kind==='fist-chain',strike=sk.kind==='mirror-strike'||sk.kind==='line'||sk.kind==='gravity-strike';
@@ -183,7 +183,7 @@
         const radial=sk.kind==='mirror-summon'||sk.kind==='mirror-swap';
         const cells=part.cells||[];
         segments.push({kind:strike?'ray':radial?'shock':'domain',tone:avatar?'violet':'ice',mirror:true,mirrorAvatar:avatar,
-          ...(sk.kind==='gravity-strike'?{gravity:'strike'}:{}),mirrorSummon:sk.kind==='mirror-summon',mirrorSuppressed:part.suppressed===true,
+          ...(sk.kind==='gravity-strike'?{gravity:'strike'}:{}),mirrorSummon:sk.kind==='mirror-summon',...(beat.center?{mirrorCenter:p(beat.center)}:{}),mirrorSuppressed:part.suppressed===true,
           start,impact,end,origin:p(part.source),target:p(cells.at(-1)||part.source),radius:radial?1:0,cells:cells.map(p),
           ...(strike&&cells.length?{rays:[{cells:[p(part.source),...cells.map(p)],tone:avatar?'violet':'ice'}]}:{}),
           hits:(part.hits||[]).map(h=>({uid:h.uid,damage:h.damage,absorbed:h.absorbed||0,cell:p(h.cell||part.source)})),
@@ -191,7 +191,7 @@
       }
       // One shared corridor strike, not two overlapping teleport rays. The
       // impact coincides with arrival and the two existing endpoint bursts.
-      if(beat.path){const route=beat.path;segments.push({kind:'ray',tone:'violet',start,impact,end,
+      if(beat.path){const route=beat.path;segments.push({kind:'ray',tone:'violet',mirrorRoute:true,start,impact,end,
         origin:p(route.source),target:p(route.target),cells:route.cells.map(p),
         rays:[{cells:[p(route.source),p(route.target)],tone:'violet'}],
         hits:route.hits.map(h=>({uid:h.uid,damage:h.damage,absorbed:h.absorbed||0,cell:p(h.cell||route.source)})),moves:[]});}

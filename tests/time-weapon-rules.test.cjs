@@ -15,9 +15,9 @@ function dungeon(enemy,blocks=[],state,from=origin){
  return {map,room:{status:'assembled',battleAppliedTick:1,members:{u:{uid:'u',position:from,battleHealth:10000,explorationStamina:10}},enemies:[{id:'e',kind:'wolf',position:enemy,battleHealth:1000,battleMaxHealth:1000}],...(state?{weaponObjects:state}:{})}};
 }
 
-test('slash saves its original tile, keeps two newest echoes and never follows the player',()=>{
+test('slash saves its original tile, keeps three newest echoes and never follows the player',()=>{
  let state;
- for(const [from,aim] of [[p(2,2),p(3,2)],[p(4,2),p(5,2)],[p(6,2),p(7,2)]]){
+ for(const [from,aim] of [[p(2,2),p(3,2)],[p(4,2),p(5,2)],[p(6,2),p(7,2)],[p(8,2),p(9,2)]]){
   const s=trial(p(8,2),[],state,from),before=JSON.stringify(s);
   const out=R.previewCast(s,s.actors[0],sk('time-slash'),aim);
   assert.equal(JSON.stringify(s),before);
@@ -26,11 +26,11 @@ test('slash saves its original tile, keeps two newest echoes and never follows t
   state=actual.weaponObjects;
   assert.deepEqual(O.owned(state,'u','echo').map(e=>e.position),O.owned(out.weaponObjects,'u','echo').map(e=>e.position));
  }
- assert.deepEqual(O.owned(state,'u','echo').map(e=>e.position),[p(4,2),p(6,2)]);
+ assert.deepEqual(O.owned(state,'u','echo').map(e=>e.position),[p(4,2),p(6,2),p(8,2)]);
 });
 test('double uses newest echo only, union uses all three independent rays and consumes own echoes',()=>{
  const state=echo(echo(echo(undefined,p(5,3)),p(8,6)),p(1,1),'v');
- for(const [id,damage,count] of [['time-double',400,2],['time-union',600,0]]){
+ for(const [id,damage,count] of [['time-double',400,3],['time-union',600,1]]){
   const s=trial(p(6,6),[],state),before=JSON.stringify(s);
   const out=R.previewCast(s,s.actors[0],sk(id),p(6,6));
   assert.equal(out.hits.reduce((n,h)=>n+h.damage,0),damage);assert.equal(JSON.stringify(s),before);
@@ -66,4 +66,17 @@ test('large footprints deduplicate within each ray and equipment cleanup preserv
  assert.equal(R.previewCast(s,s.actors[0],sk('time-union'),p(6,6)).hits.length,3);
  assert.equal(O.owned(O.reconcileEquipment(state,'u',['body-mirror']),'u','echo').length,0);
  assert.equal(O.owned(O.reconcileEquipment(state,'u',['body-mirror']),'v','echo').length,1);
+});
+
+test('each successful temporal skill creates exactly one new identity, including misses and four-source union',()=>{
+ let state=echo(echo(echo(undefined,p(4,6)),p(6,5)),p(6,7));
+ for(const id of ['time-slash','time-double','time-union']){
+  const aim=p(6,6),s=trial(p(12,12),[],state),out=R.previewCast(s,s.actors[0],sk(id),aim);
+  const previous=O.owned(state,'u','echo'),after=O.owned(out.weaponObjects,'u','echo');
+  assert.equal(after.filter(e=>!previous.some(q=>q.id===e.id)).length,1,id);
+  assert.deepEqual(after.at(-1).position,id==='time-slash'?origin:aim);
+  assert.equal(after.length,id==='time-union'?1:3);assert.equal(out.hits.length,0);
+  if(id==='time-union')assert.equal(out.timePlan.rays.length,4);
+  state=out.weaponObjects;
+ }
 });

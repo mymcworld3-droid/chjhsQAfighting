@@ -49,10 +49,12 @@
     const geometry=plans(board,origin,sk,state,uid);
     return {plan:geometry.byAim[key(aim)]||null,reason:geometry.reason||'目標超出射程或受到障礙阻擋'};
   }
+  const birthPosition=(plan,sk)=>point(sk.kind==='time-slash'?plan.origin:plan.aim);
   function update(state,plan,sk,{uid,board,clock,level,refinement}){
-    if(sk.kind==='time-slash')return O.add(state,{type:'echo',ownerUid:uid,position:plan.origin,board,generatedAt:clock,level,refinement});
-    if(sk.consumeEchoes)return O.clear(state,uid,'echo');
-    return O.normalize(state);
+    // The old echoes participate in this cast; the new one is created only
+    // after their attack intents are determined, including on an empty hit.
+    const next=sk.consumeEchoes?O.clear(state,uid,'echo'):state;
+    return O.add(next,{type:'echo',ownerUid:uid,position:birthPosition(plan,sk),board,generatedAt:clock,level,refinement});
   }
   function resolve(plan,enemies,covers,alive,apply,canContinue=()=>true){
     for(const ray of plan.rays)for(const enemy of enemies){
@@ -65,9 +67,11 @@
   function timeline(plan,sk,hits){
     const union=sk.kind==='time-union',slash=sk.kind==='time-slash';
     const durationMs=union?550:slash?280:350,start=union?180:slash?45:95,impact=union?300:slash?145:220;
-    const segments=plan.rays.map(ray=>({kind:'ray',time:true,timeEcho:!!ray.echoId,timeConsume:union&&!!ray.echoId,timeBirth:slash,start,impact,end:durationMs,chargeMs:start,
+    const segments=plan.rays.map(ray=>({kind:'ray',time:true,timeEcho:!!ray.echoId,timeConsume:union&&!!ray.echoId,timeBirth:false,start,impact,end:durationMs,chargeMs:start,
       tone:ray.echoId?'gold':'violet',origin:point(ray.origin),cells:ray.cells.map(point),rays:[{cells:[point(ray.origin),...ray.cells.map(point)],tone:ray.echoId?'gold':'violet'}],
       hits:hits.filter(h=>h.rayId===ray.id).map(h=>({uid:h.uid??h.enemyId,damage:h.damage,absorbed:h.absorbed??h.shieldDamage??0,...(h.cell?{cell:point(h.cell)}:{})}))}));
+    // Exactly one birth marker, independent of the number of attacking rays.
+    segments[0].timeBirth=true;segments[0].timeBirthAt=birthPosition(plan,sk);
     // A consumed but obstructed echo fades in place, without fabricating a ray.
     if(union)for(const echo of plan.echoes)if(!plan.rays.some(r=>r.echoId===echo.id))
       segments.push({kind:'echo',time:true,timeEcho:true,timeConsume:true,start,impact,end:durationMs,chargeMs:start,tone:'gold',origin:point(echo.position),hits:[],rays:[]});

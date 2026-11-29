@@ -1,14 +1,14 @@
 import './battle-presentation.js';
-import './weapon-effects.js?v=20261129-core-fist-v2';
+import './weapon-effects.js?v=20261129-mirror-time-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js';
-import './manual-rules.js?v=20261129-mirror-center-v1';
+import './manual-rules.js?v=20261129-mirror-time-v1';
 import './new-weapon-drafts.js';
-import './weapon-special-objects.js?v=20261129-mirror-center-v1';
+import './weapon-special-objects.js?v=20261129-mirror-time-v1';
 import './weave-weapon-rules.js';
-import './mirror-weapon-rules.js?v=20261129-mirror-center-v1';
-import './time-weapon-rules.js';
+import './mirror-weapon-rules.js?v=20261129-mirror-time-v1';
+import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261129-core-fist-v2';
@@ -984,7 +984,7 @@ export class TacticalRenderer{
     Compass.draw(c,this.compassMarkers,{width:w,height:h});
     const actors=scene?A.sample(scene,progress):s.actors;
     for(const crater of craters)W?.drawMeteorCrater?.(c,crater,{ox,oy,cell,width:s.width,height:s.height});
-    globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,coreEffects:W?.coreEffectTiles?.(scene?[scene]:[])||[],blocked:p=>R.blocked(s,p),summoningOwners:scene?.skill==='mirror-summon'?[scene.actor]:[],timeBirths:scene?.skill==='time-slash'?scene.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...q.origin}))||[]:[]});
+    globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,coreEffects:W?.coreEffectTiles?.(scene?[scene]:[])||[],blocked:p=>R.blocked(s,p),summoningOwners:scene?.skill==='mirror-summon'?[scene.actor]:[],timeBirths:scene?.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...(q.timeBirthAt||q.origin)}))||[]});
     if(scene)this.drawEffect(scene,progress,false);
     // A dedicated guardian altar replaces the old '守' circle in v4 defense.
     // The same authoritative objective.hp/maxHp controls sprite damage state

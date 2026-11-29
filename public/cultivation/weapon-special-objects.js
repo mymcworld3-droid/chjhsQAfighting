@@ -9,7 +9,7 @@
   const definitions=Object.freeze({
     mark:Object.freeze({weaponId:'sword-weave',skillId:'weave-mark',limit:3,positionMode:'fixed'}),
     mirror:Object.freeze({weaponId:'body-mirror',skillId:'mirror-summon',limit:1,positionMode:'point-symmetric'}),
-    echo:Object.freeze({weaponId:'sword-time',skillId:'time-slash',limit:2,positionMode:'fixed'}),
+    echo:Object.freeze({weaponId:'sword-time',skillId:'time-slash',limit:3,positionMode:'fixed'}),
     core:Object.freeze({weaponId:'body-gravity',skillId:'gravity-core',limit:1,positionMode:'fixed'})
   });
   const integer=n=>Number.isSafeInteger(n)&&n>=0;

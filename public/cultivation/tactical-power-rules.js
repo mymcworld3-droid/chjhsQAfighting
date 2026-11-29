@@ -37,7 +37,7 @@
       case 'mirror-strike':total=skill.power*1.15;break;
       case 'mirror-swap':total=skill.power*2;cost+=1;break;
       case 'time-double':total=skill.power*1.5;cost+=1;break;
-      case 'time-union':total=skill.power*2;cost+=4;break;
+      case 'time-union':total=skill.power*2.5;cost+=4;break;
       case 'gravity-core':total=skill.power*3;break;
       case 'gravity-crash':total=skill.powers.middle;cost+=4;break;
     }

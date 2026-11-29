@@ -1,7 +1,7 @@
-import './manual-rules.js?v=20261129-mirror-center-v1';
+import './manual-rules.js?v=20261129-mirror-time-v1';
 import {skillArt} from './manual-art.js';
 import './tactical-rules.js?v=20261129-core-fist-v2';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261129-core-fist-v2';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261129-mirror-time-v1';
 
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
 const uid='practice-player',canvas=document.getElementById('battle');
@@ -115,6 +115,7 @@ function demoBattle(){
   if(chosen.kind==='mirror-swap'||chosen.kind==='mirror-strike')battle.weaponObjects=globalThis.QAWeaponObjects.add(battle.weaponObjects,{type:'mirror',center:{x:5,y:4},board,ownerUid:uid,generatedAt:0});
   if(['time-double','time-union'].includes(chosen.kind)){
     add('echo',{x:3,y:2});add('echo',{x:3,y:6});
+    if(chosen.kind==='time-union')add('echo',{x:6,y:4});
   }
   if(chosen.kind==='gravity-crash')add('core',{x:4,y:4});
   R.prepareIntents(battle);

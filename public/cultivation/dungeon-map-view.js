@@ -12,16 +12,16 @@ import './contextual-asset-preloader.js';
 import { manualXpDelta, renderManualXpToast, renderManualXpProgress } from './tactical-manual-xp-feedback.js';
 import {manualAnticipation,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 // The trial's original shared manual catalog, animation timing and VFX.
-import './manual-rules.js?v=20261129-mirror-center-v1';
-import './weapon-effects.js?v=20261129-core-fist-v2';
+import './manual-rules.js?v=20261129-mirror-time-v1';
+import './weapon-effects.js?v=20261129-mirror-time-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js';
 import './new-weapon-drafts.js';
-import './weapon-special-objects.js?v=20261129-mirror-center-v1';
+import './weapon-special-objects.js?v=20261129-mirror-time-v1';
 import './weave-weapon-rules.js';
-import './mirror-weapon-rules.js?v=20261129-mirror-center-v1';
-import './time-weapon-rules.js';
+import './mirror-weapon-rules.js?v=20261129-mirror-time-v1';
+import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './dungeon-boss-hit.js';
 import './dungeon-skill-resolution.js?v=20261129-core-fist-v2';
@@ -2240,7 +2240,7 @@ class DungeonMapView{
     const paintEffects=(context,view,above)=>{
       const renderer=globalThis.QATacticalSkillEffects;
       if(!above)for(const crater of craters)W?.drawMeteorCrater?.(context,crater,view);
-      if(!above)globalThis.QAWeaponEffects?.drawObjects(context,this.room?.weaponObjects,visualMembers.map(m=>({uid:m.uid,...m.position})),{...view,width:m.width,height:m.height},now,{reduced:reduceMotion,coreEffects:W?.coreEffectTiles?.(scenes.map(q=>q.scene))||[],blocked:p=>m.tiles[p.y*m.width+p.x]===0,summoningOwners:scenes.filter(q=>q.scene.skill==='mirror-summon').map(q=>q.scene.actor),timeBirths:scenes.flatMap(q=>q.scene.skill==='time-slash'?q.scene.weaponTimeline?.segments.filter(s=>s.timeBirth).map(s=>({uid:q.scene.actor,...s.origin}))||[]:[])});
+      if(!above)globalThis.QAWeaponEffects?.drawObjects(context,this.room?.weaponObjects,visualMembers.map(m=>({uid:m.uid,...m.position})),{...view,width:m.width,height:m.height},now,{reduced:reduceMotion,coreEffects:W?.coreEffectTiles?.(scenes.map(q=>q.scene))||[],blocked:p=>m.tiles[p.y*m.width+p.x]===0,summoningOwners:scenes.filter(q=>q.scene.skill==='mirror-summon').map(q=>q.scene.actor),timeBirths:scenes.flatMap(q=>q.scene.weaponTimeline?.segments.filter(s=>s.timeBirth).map(s=>({uid:q.scene.actor,...(s.timeBirthAt||s.origin)}))||[])});
       for(const {scene,p} of scenes){
         try{
           paintDungeonScene(context,scene.weaponTimeline?{...scene,reducedMotion:reduceMotion}:scene,p,view,above,renderer);
