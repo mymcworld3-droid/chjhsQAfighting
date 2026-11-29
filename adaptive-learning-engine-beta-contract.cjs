@@ -46,11 +46,22 @@ const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 function validate(kind,value){
   const schema=Object.hasOwn(schemas,kind)?schemas[kind]:null;
   if(!schema||!obj(value))invalid(kind);
-  if(Object.keys(value).some(k=>!Object.hasOwn(schema,k)&&!(kind==='scope'&&k==='editor')))invalid(kind+'.unknown-field');
+  if(Object.keys(value).some(k=>!Object.hasOwn(schema,k)&&!(kind==='scope'&&['editor','bundle'].includes(k))))invalid(kind+'.unknown-field');
   for(const [k,check] of Object.entries(schema))if(!Object.hasOwn(value,k)||!check(value[k]))invalid(kind+'.'+k);
   if(['edition','section','concept'].includes(kind)&&value.status==='verified'&&!value.evidenceRefs.length)invalid(kind+'.evidenceRefs');
   if(kind==='concept'&&value.allowedSkills.some(x=>value.excludedSkills.includes(x)))invalid('concept.skill-conflict');
   if(kind==='scope'){
+    if(Object.hasOwn(value,'bundle')){
+      const b=value.bundle,parts=b?.parts;
+      if(Object.hasOwn(value,'editor')||!obj(b)||Object.keys(b).length!==3||!Array.isArray(parts)||!parts.length||parts.length>8||value.resolutionStatus!=='draft'||value.confirmedConceptIds.length||value.conceptVersions.length||value.assessmentModes.length||value.editionIds.length||value.personalExclusions.length||!unique(text(200),100)(b.teacherUnresolved))invalid('scope.bundle');
+      const idsSeen=new Set(),booksSeen=new Set();let count=0;
+      for(const e of parts){
+        const s=e?.selection;
+        if(!obj(e)||Object.keys(e).length!==5||!obj(s)||Object.keys(s).length!==3||!text(80)(s.grade)||!text(80)(s.subject)||!id(s.bookId)||booksSeen.has(s.bookId)||!ids(e.selectedIds)||!hash(e.graphHash)||typeof e.exclusionText!=='string'||e.exclusionText.length>1000||!unique(text(200),40)(e.unresolvedExclusions))invalid('scope.bundle-part');
+        booksSeen.add(s.bookId);for(const i of e.selectedIds){if(idsSeen.has(i))invalid('scope.bundle-duplicate');idsSeen.add(i);count++;}
+      }
+      if(count>100||!(b.teacher===null||obj(b.teacher)&&Object.keys(b.teacher).length===3&&id(b.teacher.classId)&&id(b.teacher.assignmentId)&&rev(b.teacher.version)))invalid('scope.bundle-teacher');
+    }
     if(Object.hasOwn(value,'editor')){
       const e=value.editor,s=e?.selection;
       if(!obj(e)||Object.keys(e).length!==5||!obj(s)||Object.keys(s).length!==3||!text(80)(s.grade)||!text(80)(s.subject)||!id(s.bookId)||!ids(e.selectedIds)||!hash(e.graphHash)||typeof e.exclusionText!=='string'||e.exclusionText.length>1000||!unique(text(200),40)(e.unresolvedExclusions))invalid('scope.editor');

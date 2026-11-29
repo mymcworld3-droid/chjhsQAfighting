@@ -1,3 +1,4 @@
+import {mountExtraInputs} from './adaptive-learning-beta-extra-inputs.js';
 // Stage 7 preview editor, no browser persistence or model calls.
 // All authoritative selection/evidence/version checks are on the server.
 import {getMainUser,authenticatedMainFetch} from './data/project-repository.js';
@@ -27,9 +28,9 @@ export function mountScopeEditor(dialog){
   counts.textContent='已選 '+selected.size+' 個考點；未核對的觀念只能保存草稿。';
   saveBtn.disabled=busy||!preview||(!selected.size&&!saved);undoBtn.disabled=busy||!saved||saved.revision<2;
  }
- async function api(body){
+ async function api(body,url=URL){
   if(!active())throw Error('closed');
-  const r=await authenticatedMainFetch(URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
+  const r=await authenticatedMainFetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
   const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'scope-editor-unavailable');
   if(!active())throw Error('closed');return data;
  }
@@ -100,5 +101,14 @@ export function mountScopeEditor(dialog){
  }
  update();
  void (async()=>{try{const r=await api({action:'catalog'});pairs=r.pairs;opts(grade,[...new Set(pairs.map(x=>x.grade))].map(x=>[x,x]),'選擇年級');subjects();await refreshList();}catch(e){message(e);}})();
- return ()=>{closed=true;++serial;abort.abort();root.replaceChildren();};
+ const disposeExtra=mountExtraInputs(root,{
+  api,active,getSaved:()=>saved,currentPart:()=>preview&&selected.size?{selection:preview.selection,selectedIds:[...selected],exclusionText:exclusion.value,graphHash:preview.graphHash}:null,
+  loadPart:async p=>{
+   resetSaved();grade.value=p.selection.grade;subjects();subject.value=p.selection.subject;await loadBooks();if(!active())return;
+   book.value=p.selection.bookId;await loadPreview();if(!active()||preview?.selection.bookId!==p.selection.bookId)return;
+   if(preview.graphHash!==p.graphHash)throw Error('scope-graph-changed');
+   selected=new Set(p.selectedIds.filter(id=>preview.graph.concepts.some(n=>n.id===id)));exclusion.value=p.exclusionText;render();
+  }
+ });
+ return ()=>{closed=true;++serial;abort.abort();disposeExtra();root.replaceChildren();};
 }

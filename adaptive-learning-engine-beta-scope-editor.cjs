@@ -63,7 +63,7 @@ function createEditor({resolveEvidence=async()=>({records:[],boundaryRecords:[]}
   if(body.scopeId===null&&!body.selectedIds.length)fail('empty-new-scope');
   if((body.scopeId===null)!==(body.expectedRevision===0))fail('invalid-scope-revision');
   const current=body.scopeId===null?null:await session.read('scope',body.scopeId);
-  if(body.scopeId!==null&&(!current||current.revision!==body.expectedRevision))fail('stale-scope-revision',409);
+  if(body.scopeId!==null&&(!current?.editor||current.revision!==body.expectedRevision))fail('stale-scope-revision',409);
   if(current?.editor&&current.editor.selection.bookId!==body.selection?.bookId)fail('use-new-scope-for-other-book',409);
   const p=await preview(body.selection);
   if(p.graphHash!==body.graphHash)fail('scope-graph-changed',409);

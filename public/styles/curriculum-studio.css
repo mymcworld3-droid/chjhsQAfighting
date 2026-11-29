@@ -232,3 +232,14 @@ body:not(:has(#newbie-tutorial-layer)) #scope-studio:not(.fv-scope) .cs-stage-ti
 #scope-studio .beta-scope-controls button{min-height:44px;padding:8px 10px;border:1px solid rgba(143,212,200,.28);border-radius:9px;color:#d8ede1;background:rgba(93,163,144,.09);font:inherit;cursor:pointer}
 #scope-studio .beta-scope-controls button:disabled{opacity:.45;cursor:default}
 @media(max-width:480px){#scope-studio .beta-scope-pickers{grid-template-columns:1fr 1fr}#scope-studio .beta-scope-pickers select:last-child{grid-column:1/-1}#scope-studio .adaptive-beta-dialog{padding:11px}}
+
+#scope-studio .beta-scope-extra{display:grid;gap:8px;border:1px solid rgba(143,212,200,.23);border-radius:10px;padding:9px;min-width:0}
+#scope-studio .beta-scope-extra:not([open])>*:not(summary){display:none}
+#scope-studio .beta-scope-extra summary{min-height:36px;cursor:pointer;color:#d8ede1}
+#scope-studio .beta-scope-extra :is(button,input:not([type=checkbox])){box-sizing:border-box;min-width:0;min-height:44px;width:100%;font:inherit;font-size:16px;border:1px solid rgba(143,212,200,.28);border-radius:9px;background:#091315;color:#eee1c8;padding:7px}
+#scope-studio .beta-scope-extra button{font-size:13px;cursor:pointer}
+#scope-studio .beta-scope-extra button:disabled{opacity:.45}
+#scope-studio .beta-scope-extra img{max-width:100%;max-height:200px;object-fit:contain}
+#scope-studio .beta-scope-extra img[hidden],#scope-studio .beta-scope-proposal[hidden]{display:none}
+#scope-studio .beta-scope-extra-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;align-items:center;font-size:12px;overflow-wrap:anywhere}
+#scope-studio .beta-scope-proposal{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:180px;overflow:auto}

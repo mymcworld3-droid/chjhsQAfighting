@@ -90,6 +90,25 @@ function createStore({db,verify,testFixture=false}){
           return {scopes:values.sort((a,b)=>b.createdAt-a.createdAt),truncated:page.docs.length>50};
         });
       },
+      async wrongConcepts(id,revision){
+        await reverify();requireKind(privateKinds,'scope',id);
+        if(!Number.isSafeInteger(revision)||revision<1)fail(400,'Invalid scope revision');
+        return db.runTransaction(async tx=>{
+          await requirePlayer(tx,owner);
+          const head=read(await tx.get(scopeHead(owner,id)));
+          if(!head||head.ownerId!==owner||head.scopeId!==id||head.schemaVersion!==C.VERSION||head.revision!==revision)fail(409,'Stale scope revision');
+          const scope=checked('scope',await tx.get(doc('scope',owner,id+':'+revision)),owner,id);
+          if(!scope||scope.revision!==revision)fail(409,'Invalid scope revision');
+          const page=await tx.get(db.collection(collection('attempt')).where('ownerId','==',owner).where('scopeId','==',id).where('result','==','incorrect').orderBy('createdAt','desc').limit(101));
+          const ids=new Set();
+          for(const row of page.docs.slice(0,100)){
+            const v=C.validate('attempt',row.data());
+            if(v.ownerId!==owner||v.scopeId!==id||v.result!=='incorrect')fail(403,'Attempt owner mismatch');
+            for(const x of v.conceptIds)if(scope.confirmedConceptIds.includes(x))ids.add(x);
+          }
+          return {conceptIds:[...ids],truncated:page.docs.length>100,requiresConfirmation:true};
+        });
+      },
       async append(kind,input){
         await reverify();
         if(!privateKinds.has(kind))fail(403,'Not a private record');

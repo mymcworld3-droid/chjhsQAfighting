@@ -295,3 +295,9 @@
 - 目前 editor 每個範圍選定一本教材，最多100個細部選取、清單最多50筆；多冊/多科 scope 組合與更自由的 Gemini 排除語意留後續整合，未知語意不放行。可信來源 registry 尚未接實際資料，預設只存 draft，正式模型/答題不測。第7階段新增5項工程測試並擴充既有四尺寸 Chromium fixture（手機/平板、直橫式、選取及儲存）；CI 待查。未新增AI API、未部署Render、未開啟Beta。
 
 - 第7階段補強：排除詞若只符合部分已選考點，須保留未解析，不將其他考點默認安全；可保存既有範圍的全取消選取、載入期間避免競態、檢測來源 graph 變更。修正 Chromium fixture 的 JSON header 保留。新增真實 D1 SQLite fixture 的部分確認/撤回測試及排除詞負面案例（共7項）。
+
+
+## 第8階段｜圖片、教師範圍及增量解析（2026-11-29）
+- 第7階段 e544839 回歸3511 tests／3510 pass／0 fail／1 skipped，四尺寸 Chromium 360×640、640×360、768×1024、1024×768 全部成功；基準 CI 21/21 success，其他候選武器 CI [] 未結束。接續最新 f2061c60002d38a3fbf209fee869d3a98047abbb，保留並行技能動畫提交。
+- 新增私人 scope-inputs route 與圖片模組、原有 dialog 的進階輸入區：瀏覽器先縮圖/Canvas PNG，server 驗證 PNG CRC、像素/尺寸/壓縮上限、重編碼去 metadata、明示同意、Gemini-only requestGeminiHigh、25秒 timeout，教育及私人影像授權預設拒絕；無公開搜尋/照片持久化、無原始錯誤日誌。OCR 僅教材文字候選、低信心標示、手動核對；照片可見個資仍須使用者先裁切，不能宣稱完整匿名或供應商零保留。實際 Gemini 留24–25。
+- 多冊多科組合最多8本100考點，重用第7階段逐冊證據及排除，單一原子 immutable scope revision、私人儲存/重用/撤銷，禁止舊單冊編輯器覆寫。跨冊是明確各冊選取聯集，不猜中間冊次。現階段組合一律 draft：正式 per-part 供題/teacher 版本 gate 尚未接19階段派發，不能排程或繞過審核。精確別名增量預覽、歧義保留、手動套用；Gemini 複雜解析沿用第4階段授權，預設不 live。教師範圍採既有已發布作業 knowledge_points，交易核對現行班級成員、教師權限、作業版本及科目；只准精確單一 leaf，不傳題幹、答案或名單；UI 目前手動輸入班級/作業代碼及版本，未做教師端獨立範圍設定。錯題入口只讀 owner/current scope 的最多100筆已記錄 incorrect attempt 並交集 confirmed IDs，尚未有正式作答寫入。7項 fixture 測試新增，CI 待查。未新增外部 API、未部署Render、未開啟Beta。

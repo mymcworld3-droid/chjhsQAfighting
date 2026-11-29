@@ -403,3 +403,7 @@ ScopeParser 輸出為 schemaVersion 1 的非持久 draft，與第2階段正式 s
 
 ### 第7階段實作界線（2026-11-29）
 獨立 Beta scope editor 使用章節收合、細部考點及部分勾選，現有私有 D1 A scope/head 保存 editor 選取與排除、revision 不可變。未核對證據只能草稿；精確排除及未知語意阻止確認，撤銷新增版本並核對現行 graph hash。舊 job/queue 讀取按 head revision 邏輯失效，19階段原子派發仍需重驗。現在一個範圍一本教材、100個選取、50筆列表；多冊/多科及更完整自然語言解析待整合。無真實來源 registry 或 live Gemini，不開放正式 Beta。
+
+
+### 第8階段實作界線（2026-11-29）
+私人照片經本地縮圖及 server PNG 結構/像素上限與 metadata 清除，僅授權後送既有 Gemini 私人 generateContent；不進 Grounding，不保存原圖，文字及低信心須人工確認。多冊多科是獨立選取的版本化組合（8冊／100考點），使用既有 D1 owner/head；現階段 bundle 僅 draft，供題前仍需 per-part/teacher live revalidation。教師指定範圍採現行班級已發布作業的 knowledge_points 及版本，精確交集限制，沒有標籤不自動推斷；獨立教師範圍管理及更便利作業選取待整合。增量精確別名只提供手動確認計畫，Gemini 複雜文字依第4階段授權；錯題讀取僅本人已確認考點及 incorrect attempt，無正式答題寫入。第24–25實際辨識、授權、供題與效能驗收保留；不公開Beta、不部署Render。
