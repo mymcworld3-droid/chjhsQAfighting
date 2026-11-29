@@ -85,3 +85,7 @@ Adaptive Beta chemistry open textbook diagnostic 只讀 BCcampus / Chem1 原站�
 
 ### 無費用 AI 設定前置檢查
 Adaptive Beta isolated AI readiness 只檢查隔離專用 Actions secret ADAPTIVE_BETA_OPENAI_API_KEY 是否存在且基本格式符合，輸出布林與 blocker；完全不呼叫 AI 端點，不讀任何正式憑證或玩家資料，不輸出 secret 值、長度或雜湊。預檢成功不代表 API key 有效、帳戶許可、年齡安全或 ZDR 通過。缺少隔離 secret 時保留 blocker，不擅自使用既有 Gemini 或其他正式 API key。真正模型診斷仍由獲授權管理員手動批准執行。
+
+
+### 無額外 API 的工程驗收與正式驗收分離
+第3B-E 可由自動化工程測試與既有真實搜尋證據驗收；第3B-X 外部來源、人工證據及實際適齡模型配置仍需在第9–12、24–25階段完成，詳 V1.2 最新修訂。OpenAI 專用 key 是可選測試途徑，非開發必須；沒有合規模型配置時，正式 Beta 維持禁用，不讀正式 key 或玩家資料。禁止將 fixture 成功作為真實 API 成功。保留原失敗日誌及安全門檻，不部署 Render。

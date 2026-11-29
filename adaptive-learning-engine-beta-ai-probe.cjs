@@ -11,6 +11,7 @@ function configured(env){
   return null;
 }
 const integer=v=>Number.isSafeInteger(v)&&Math.abs(v)<=20;
+const exactKey=(v,key)=>Boolean(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===1&&Object.hasOwn(v,key));
 function validQuestion(q){
   return q&&Object.keys(q).sort().join(',')==='a,answer,b'&&[q.a,q.b].every(v=>Array.isArray(v)&&v.length===2&&v.every(integer)&&v.some(x=>x!==0))&&Number.isSafeInteger(q.answer)&&q.answer===q.a[0]*q.b[0]+q.a[1]*q.b[1];
 }
@@ -46,8 +47,8 @@ async function runProbe({env=process.env,fetcher=fetch,now=Date.now}={}){
       call('Solve independently. Return only JSON with key answer, an integer.',prompt),
       call('Review if the exercise has complete premises, a unique answer and no content beyond basic 2D dot product. Return only JSON with key pass, a boolean.',prompt)
     ]);
-    if(s.status==='fulfilled'){report.blindSolveVerified=s.value.value?.answer===g.value.answer;report.blindSolveMs=s.value.ms;}
-    if(q.status==='fulfilled'){report.qualityReviewVerified=q.value.value?.pass===true;report.qualityReviewMs=q.value.ms;}
+    if(s.status==='fulfilled'){report.blindSolveVerified=exactKey(s.value.value,'answer')&&Number.isSafeInteger(s.value.value.answer)&&s.value.value.answer===g.value.answer;report.blindSolveMs=s.value.ms;}
+    if(q.status==='fulfilled'){report.qualityReviewVerified=exactKey(q.value.value,'pass')&&q.value.value.pass===true;report.qualityReviewMs=q.value.ms;}
     if(!report.blindSolveVerified||!report.qualityReviewVerified)report.blocker='ai-review-not-passed';
   }catch(e){report.blocker=typeof e?.code==='string'&&/^ai-[a-z-]+$/.test(e.code)?e.code:'ai-probe-error';}
   report.totalMs=now()-start;return report;

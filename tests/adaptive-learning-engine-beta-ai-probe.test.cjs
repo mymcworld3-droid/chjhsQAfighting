@@ -23,3 +23,41 @@ test('wrong or out-of-scope synthetic generation never proceeds to review',async
  const r=await runProbe({env,fetcher:async()=>new Response(JSON.stringify({usage:{prompt_tokens:10,completion_tokens:8},choices:[{finish_reason:'stop',message:{content:'{"a":[1,2],"b":[3,4],"answer":99}'}}]}))});
  a.equal(r.calls,1);a.equal(r.blocker,'ai-generation-invalid');a.equal(r.stage3Approval,false);
 });
+
+const synthetic={a:[-4,3],b:[2,-5],answer:-23};
+const reply=(value,patch={})=>new Response(JSON.stringify({usage:{prompt_tokens:10,completion_tokens:8},choices:[{finish_reason:'stop',message:{content:JSON.stringify(value)}}],...patch}));
+test('deterministic validation covers signs, zero dot product, range and incorrect answers',()=>{
+ const vectors=[];for(let x=-3;x<=3;x++)for(let y=-3;y<=3;y++)if(x||y)vectors.push([x,y]);
+ let n=0;for(const x of vectors)for(const y of vectors){
+  const expected=x[0]*y[0]+x[1]*y[1];a.equal(validQuestion({a:x,b:y,answer:expected}),true);
+  a.equal(validQuestion({a:x,b:y,answer:expected+1}),false);n++;
+ }a.equal(n,2304);
+ for(const q of [{a:[0,0],b:[1,2],answer:0},{a:[21,1],b:[1,2],answer:23},{a:[1,2],b:[1,2],answer:'5'},{a:[1,2],b:[1,2],answer:5,extra:true}])a.equal(validQuestion(q),false);
+});
+test('rate limiting and malformed generation fail closed without retries',async()=>{
+ for(const [fetcher,blocker] of [[async()=>new Response('',{status:429}),'ai-rate-limited'],[async()=>new Response('not json'),'ai-response-invalid'],[async()=>reply(synthetic,{usage:{prompt_tokens:10,completion_tokens:801}}),'ai-usage-invalid']]){
+  const r=await runProbe({env,fetcher});a.equal(r.calls,1);a.equal(r.blocker,blocker);a.equal(r.generationVerified,false);a.equal(r.stage3Approval,false);
+ }
+});
+test('blind solve and quality review actually overlap and never see the answer',async()=>{
+ let calls=0;const pending=[];let bothStarted;const started=new Promise(resolve=>{bothStarted=resolve;});
+ const work=runProbe({env,fetcher:async(url,opts)=>{
+  calls++;const b=JSON.parse(opts.body);if(calls===1)return reply(synthetic);
+  a.equal(JSON.parse(b.messages[1].content).answer,undefined);
+  return new Promise(resolve=>{pending.push({resolve,role:b.messages[0].content});if(pending.length===2)bothStarted();});
+ }});
+ await started;
+ a.equal(calls,3);for(const p of pending)p.resolve(reply(p.role.startsWith('Solve')?{answer:-23}:{pass:true}));
+ const r=await work;a.equal(r.blindSolveVerified,true);a.equal(r.qualityReviewVerified,true);a.equal(r.stage3Approval,false);a.equal(r.ageSafetyAcceptance,false);
+});
+test('either review rejecting or returning extra fields blocks acceptance',async()=>{
+ for(const [solve,review] of [[{answer:-22},{pass:true}],[{answer:-23},{pass:false}],[{answer:-23,extra:true},{pass:true}],[{answer:-23},{pass:true,extra:true}]]){
+  let n=0;const r=await runProbe({env,fetcher:async()=>reply([synthetic,solve,review][n++])});
+  a.equal(r.calls,3);a.equal(r.generationVerified,true);a.equal(r.blocker,'ai-review-not-passed');a.equal(r.stage3Approval,false);
+ }
+});
+test('missing or oversized provider responses cannot enter review',async()=>{
+ for(const [fetcher,blocker] of [[async()=>new Response('x'.repeat(65537)),'ai-response-too-large'],[async()=>reply(synthetic,{choices:[{finish_reason:'length',message:{content:JSON.stringify(synthetic)}}]}),'ai-incomplete']]){
+  const r=await runProbe({env,fetcher});a.equal(r.calls,1);a.equal(r.blocker,blocker);a.equal(r.stage3Approval,false);
+ }
+});

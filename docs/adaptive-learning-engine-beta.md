@@ -374,3 +374,10 @@ CI：實際狀態及連結（如可取得）
 - 保留已通過 Wikimedia 數學、物理診斷，化學改新增獨立開放教材目錄檢索 provider。只接受固定公開目錄的已核對主機/章節連結及來源內的明確例題標記、必要表格與解析，重用 3A HTTPS/DNS/robots/限額，不下載整卷或整本書。每來源最多8次 HTTP 請求（含 robots/redirect）、每文件最多1MiB，不傳個資、模型或保存原文。狹義來源格式解析，非通用網頁/表格/完整答案驗證。只輸出 URL/題目及解答區塊雜湊、權利聲明、範圍訊號及未核准狀態。
 - BCcampus Introductory Chemistry 1st Canadian Edition（https://opentextbc.ca/introductorychemistry/）全書 NC-SA，但其版權資訊明示 Jessie A. Key 2014 年新增 Chapter 17 的 Reaction Rates、Rate Laws 等為 CC BY 4.0。兩章頁級聲明（https://opentextbc.ca/introductorychemistry/chapter/reaction-rates/、https://opentextbc.ca/introductorychemistry/chapter/rate-laws/）例17.1 為速率計量、例17.3 為初速率/反應級數/速率常數；例17.2 依外部圖不選。Chem1 作者 Stephen Lower，原章 https://www.chem1.com/acad/webtext/dynamics/dynamics-1.html 頁級 CC BY-SA 3.0；例1 為速率計量，例4 初速率資料但原解說比較實驗4與6時另一反應物分壓也變動，標記 knownIssue 並禁止核准；不自行改原題或原解。兩來源均大學基礎教材，須以台灣已確認範圍另行審查。國教院愛學網 https://stv.naer.edu.tw/watch/343754 標示 CJe-Va-1，涵蓋速率式、速率常數與級數；其影片 NC-ND 只作課綱索引，不匯入模型/快取。
 - HTML 來源需人工證據與頁/題/解答雜湊、題號、作者及精確授權匹配，另確認第三方素材、署名、使用範圍與答案，SA 3.0 需審核相同方式分享計畫。若頁面授權或 robots 不允許即拒絕。網站授權訊號不等於單題核准，不改動既有 question-references 政策，不建立假人審核記錄。AI 仍只允許已獲授權隔離帳戶手動 synthetic probe；不以 ChatGPT 聊天當 API 實測。正式 Beta 保持關閉。
+
+
+### V1.2 開發驗收順序修訂：無額外 API 的工程驗收（2026-11-29）
+- 依使用者「你可以自己驗收啊」的要求，將工程驗收與外部服務/人評/上線驗收拆開，避免為開發新增付費 API。此為驗收順序決策，不是放寬來源、適齡或發布規則；以下優先於舊第3B禁止前進條款。
+- 第3B-E（工程）：須有實際、非 fixture 的搜尋及個別候選定位證據（已有 Wikimedia 數學/物理與 Chem1 化學速率計量），保留安全擷取、授權不明拒絕、配額、獨立審核與相關自動化回歸。工程驗收可以由 AI 執行測試/查核，不使用付費模型。必要程式 CI 全綠後可開始第4階段隔離開發；保留歷史外部診斷失敗，不將它們重標成功。
+- 第3B-X（外部）：初速率/反應級數的真實個別範例覆蓋、原始作者與單題權利、課綱及人工核准仍未通過，移交第9–12階段及第24階段驗收；未核准來源永不得進正式快取或提示。適齡模型實際 API 連線、生成/盲解品質、真實耗時與成本移交第24–25階段。在此之前只能使用合成 fixture、確定性測試及已合法核准資料進行隔離開發；不得將聊天模型/fixture 當真實供應商或真人證據。外部搜尋必須有真實驗收，不以固定檔案或聊天搜尋替代。原 AGENTS.md、human-reference-policy 及人類審核保留。
+- 不指定 OpenAI 為必要供應商，不要求新增 API Key、購買方案或更換現有 AI。現有 Gemini 或其他模型只有在確認本用途及未成年條款適用後方可用於 Beta；Google Grounding 及其衍生資料依舊不得分析/共用。現有 OpenAI 隔離診斷與 readiness 工作流程為可選候選，不刪測試，不掩蓋缺憑證；不需反覆執行缺 key 的檢查。第26階段仍須實際適齡服務、全部來源及安全/品質門檻通過，保持 release lock=false，不部署 Render，不改正式玩法。

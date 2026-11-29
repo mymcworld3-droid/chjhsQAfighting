@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過完整開發階段：2（不含延後正式驗收）。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**工程驗收 in_progress；外部驗收 blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過完整開發階段：2（不含延後正式驗收）。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -252,3 +252,9 @@
 ## 第3B｜隔離 AI 預檢確切阻塞（2026-11-29）
 - [AI readiness 46231686435](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46231686435) job 141248661826 completed/failure，實際輸出 keyConfigured=false、realRequest=false、paidCalls=0、accountApprovalVerified=false、ageSafetyAcceptance=false、stage3Approval=false、blocker=ai-provider-unconfigured。只表示 dedicated Actions secret 未提供符合基本格式的值，不推定任何既有正式帳戶/密鑰存在與否；無請求、無費用、未讀取或輸出 secret 值。不得使用正式環境金鑰替代。需要獲授權管理員於 repository Actions Secrets 安全設定 ADAPTIVE_BETA_OPENAI_API_KEY，確認適用帳戶、預算與安全要求，再手動運行 Adaptive Beta isolated synthetic AI diagnostic；不得在聊天貼 key。
 - 化學實作提交 5c82e1f 最後查核：{"total":23,"success":20,"failed":["chemistry-example (bccampus)"],"pending":["candidate-balance (5)","candidate-balance (6)"]}；預檢文件提交 1524ef5 查核：{"total":7,"success":3,"failed":["no-spend-preflight"],"pending":["deploy","Workers Builds: qingyun-d1-gateway","mobile-battle"]}。回歸 3424 pass 已確認，外部 robots 拒絕與缺少憑證不得改成綠燈。下一輪優先找獨立合法初速率/級數來源，針對 BCcampus 正規授權/明確許可的 API 查證（不繞過 robots），整理三科既有候選原始證據供真人審核。若無可用權利與真人核准，僅保留未核准候選。第3B仍 blocked，不進第4階段。未部署Render、未啟用Beta、未改正式資料。此文件提交再觸發一般 CI，尚未核對最終結果。
+
+
+## 第3B-E｜無額外 API 的自動化工程驗收（2026-11-29）
+- 基準 514e1e44f268d47484c53e2bc86e776c4c0b54e2；查核 5/6 success，mobile-battle 尚在執行；化學程式提交 5c82e1f 最終22/23 success，唯一 failure 為 BCcampus robots-denied。原真實三科搜尋成功證據保留，初速率例題與真人/權利核准仍未完成。
+- 依使用者要求自行驗收，修訂 V1.2 為工程與外部服務兩條 gate。新增5項隔離測試：2,304對二維向量正/錯答案（4,608次判定）及邊界；429/壞 JSON/超 token 拒絕；盲解與品質審核實際並行且不帶答案；錯答案/品質拒絕/多餘欄位拒絕；超大與截斷回應拒絕。修正既有隔離 probe 要求兩種審核 JSON 嚴格單鍵，不改正式路由。測試使用 fixture，不是假稱模型請求；所有 stage3Approval/ageSafetyAcceptance 仍 false。新 CI 待查。
+- 第3B-E 必要程式 CI 全綠後可進入第4階段隔離開發；第3B-X 的初速率/反應級數與權利/人評仍移交第9–12及24，合規實際 AI 移交第24–25。無額外 API 依賴或費用，不以 AI 代替真人簽核，不重新跑已成功搜尋，不更改正式環境、Beta 開關或 Render。第26發布條件不減。
