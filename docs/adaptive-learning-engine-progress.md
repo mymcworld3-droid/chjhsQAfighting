@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：4（不含延後外部驗收）；當前第 5 階段：**in_progress**。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：5（不含延後外部驗收）；當前第 6 階段：**in_progress**。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -279,3 +279,9 @@
 - 新增9項 fixture 測試：實際本地目錄、hash/權利/版本、來源衝突、跨冊、同名/逆序、grounding 工具證據、拒絕未授權/無 fallback、原生 REST mock、安全獨立 reader。命令 node --test tests/adaptive-learning-engine-beta-curriculum.test.cjs；提交後 CI 待核對。未建立可信 review registry 或通用 PDF/HTML 語意解析，未新增未收錄教材目錄；此階段只解析已選 catalog 候選，目錄外及實際來源核對須後續接入。未呼叫真實 Gemini、未答題、未部署Render、未啟用Beta，所有第24–25外部與安全驗收保留。
 
 - 第5階段補強整章範圍：只依已核對目次的實際章名/明確章標識定位，不猜章號，整章取首尾節；同出版社/同年仍不得混合不同版別，未知課綱字串與不明結束冊保留 uncertain。新增一項回歸測試（累計10項）。
+
+
+## 第6階段｜階層式知識點與邊界（2026-11-29）
+- 第5階段 047b7e2d701b30c46487a39aaa16c591ce26f446 21/21 checks success；[回歸 46234371054](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46234371054) 3486 tests、3485 pass、0 fail、1 skipped，整章補強測試通過。最新基準 3f0491ea911782a20fa281eb0a3e38604ed4e410，保留 1 個技能動畫/模擬器等不重疊提交，未回退。
+- 新增 adaptive-learning-engine-beta-knowledge.cjs 與 tests/adaptive-learning-engine-beta-knowledge.test.cjs。重用第5階段 range resolver、實際教材目錄、scope-reviewed concept-registry mapping、grade11-section-guidance。章/節/主觀念/細部考點、精確別名、穩定 scoped hash ID，保留既有 canonical ID；編輯性細分平面/空間內積、投影、化學速率/級數/初速率、物理引力/圓軌道/克卜勒。先備 ID/notes 不等於可獨立出題。未核對細分全部 uncertain，不冒充出版社證據，不自動擴張。
+- 觀念證據須獨立可信 review、原文件 hash、descriptor hash、TOC evidence hash、section ID、scope 權威及權利；缺失/撤回 uncertain，衝突 conflict。每次重算證據，僅公開編輯模板 TTL/LRU cache，無玩家或已核准結果。結構 guard 需已確認且核對 parent/leaf、考查方式、排除限制，區分平面/三維、投影、積分速率律；不代替語意審核。Gemini-only analyze proposal 僅公開 metadata、教育授權預設拒絕，輸出 uncertain，無來源與自動核准。未接持久 registry、UI 或實際 scope 確認。新增8項 fixture 回歸，CI 待查；未真實 Gemini、未答題、未新增 API、未部署Render、未啟用Beta，第24–25驗收不減。

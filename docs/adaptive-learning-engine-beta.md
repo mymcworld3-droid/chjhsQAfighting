@@ -395,3 +395,7 @@ ScopeParser 輸出為 schemaVersion 1 的非持久 draft，與第2階段正式 s
 
 ### 第5階段實作界線（2026-11-29）
 教材搜尋只由已選 catalog bookId 導出公開目錄 metadata；Gemini Interactions/google_search 以既有憑證/配額及可信服務端教育與 Grounding 授權 gate 產生未核准候選，無其他 AI provider。獨立來源 reader 沿用安全擷取；可信 review registry 的 evidence 須綁原站 bytes hash、URL、權利、實際定位及完整章節順序，衝突阻擋。跨冊需已核對連續冊序、明確冊標及相容版本；輸出始終 draft，不確認觀念。實際 registry/解析與目錄外教材接入、正式 Gemini/搜尋合約及實戰驗收仍未完成；第6–8階段完成細觀念/確認，第24–25實際驗收，不部署 Render。
+
+
+### 第6階段實作界線（2026-11-29）
+章→節→主觀念→細部考點，既有 canonical ID 與版本 scoped ID 分開；精確別名，不跨版本合併。以已有 registry/guidance 形成編輯候選，不將其當作經獨立核對的深度證據。可信原始文件/權利及 descriptor/TOC hash 核對才可 verified；缺失與衝突不得供題。先備不等於考點。結構 guard 需要已核對且確認的細部技能，保留後續語意審核。只快取公開編輯模板，Gemini analyze 只產生 uncertain proposal。第7階段再接正式範圍確認與持久版本；實際來源、服務及答題驗收集中24–25，不開啟Beta、不部署Render。
