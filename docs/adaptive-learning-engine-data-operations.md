@@ -77,3 +77,7 @@ Adaptive Beta individual example live diagnostic，單科命令 ADAPTIVE_LEARNIN
 
 ### 適齡 AI 候選隔離診斷
 Adaptive Beta isolated synthetic AI diagnostic 只可手動 Run workflow，管理員先確認隔離帳戶合法使用、預算、帳戶設定及安全要求，再於 Actions Secrets 設置 ADAPTIVE_BETA_OPENAI_API_KEY 並勾選 approved；不要提供給聊天或寫入 Git。最多3次付費請求，無學習者資料、無原題、無正式資料寫入；只報布林結果與 token/延遲。若沒有權限或 key 則不呼叫。即使通過也不等於未成年產品整體合規或 stage3 通過。正式開放前仍須驗證實際安全、隱私及資料保留。
+
+
+### 化學開放教材單題診斷
+Adaptive Beta chemistry open textbook diagnostic 只讀 BCcampus / Chem1 原站固定目錄與命中章節，命令 ADAPTIVE_LEARNING_ENGINE_LIVE_SEARCH=1 node scripts/test-adaptive-beta-chemistry-oer-live.cjs --live bccampus（或 chem1）。每來源最多8次 HTTP、每文件1MiB，robots/DNS 限制不放寬。章節只取例題與解答區塊 hash/權利宣告，不保存原文；頁級 license、已知答案問題和人類核准分開。CC BY-SA 3.0 必須獨立審查 SA，不能將站點授權自動視為單題權利證明。無 key，不部署 Render。

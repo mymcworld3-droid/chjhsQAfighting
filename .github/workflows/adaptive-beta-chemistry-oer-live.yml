@@ -1,0 +1,35 @@
+name: Adaptive Beta chemistry open textbook diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/adaptive-beta-chemistry-oer-live.yml'
+      - 'adaptive-learning-engine-beta-chemistry-oer.cjs'
+      - 'scripts/test-adaptive-beta-chemistry-oer-live.cjs'
+permissions:
+  contents: read
+concurrency:
+  group: adaptive-beta-chemistry-oer
+  cancel-in-progress: false
+jobs:
+  chemistry-example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        source: [bccampus, chem1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Discover exact chapter links and individual worked examples
+        env:
+          ADAPTIVE_LEARNING_ENGINE_LIVE_SEARCH: '1'
+          SOURCE: ${{ matrix.source }}
+        run: node scripts/test-adaptive-beta-chemistry-oer-live.cjs --live "$SOURCE"
