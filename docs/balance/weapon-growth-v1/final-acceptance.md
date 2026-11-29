@@ -15,3 +15,20 @@
 - 試煉與武器副本採受控低血量結算場景；合作部分使用正式技能結算及可信勝利存檔函式，勝利證明為測試fixture；不是18場自然戰鬥通關率。另由既有完整實戰、合作副本API及瀏覽器測試驗證真實流程。
 - 合作副本瀏覽器在實際勝利面板變更五組手機/平板直橫視窗，驗證領取控制可操作；既有試煉、修煉、武器副本瀏覽器驗收維持。
 - 本次CI待結果；未確認前不宣稱完整通過。無真人設備、正式Firebase或Render驗收。
+
+## 實測結果（程式驗收提交 0efb0d1）
+
+| CI | 結果 |
+|---|---|
+| [New weapon release candidate acceptance](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46277794400) | in_progress（14/15 jobs通過） |
+| [Cultivation regression tests](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46277794318) | 通過 |
+| [Dungeon co-op browser acceptance](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46277794339) | 通過 |
+| [Weapon realm numerical acceptance](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46277794367) | 通過 |
+| [Tactical browser acceptance](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46277794354) | 通過 |
+| [Weapon mastery growth acceptance](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46277794290) | 通過 |
+| [pages build and deployment](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46277793772) | 通過 |
+
+- 完整回歸及十二武器候選版回歸各3573項通過、0失敗；候選版1項既有跳過。靜態資源版本檢查通過。合作副本及戰鬥瀏覽器通過，包含實際獎勵按鈕的320×568、390×844、844×390、768×1024、1180×820五組視窗；兩玩家流程及重送領獎成功。
+- 18組受控結算場景、6組雙武器：舊版擊殺8/3轉1080/280 EXP；強化與精煉保留；前4組分別+270/+224，織界與蜃影+315/+261，歲輪與星隕因滿級上限各實收10；隊友非擊殺者+420，未參與者0；基礎攻擊200不變。完整紀錄見 [final-cross-mode-0efb0d1.json](final-cross-mode-0efb0d1.json)。
+- 本次重跑前20關72條路徑：8/8一般情境第3關Lv5、平均330靈石；48條正常路徑723場嘗試、107場失敗，最高永久攻擊+41，結果與凍結前相同。重跑360場334勝、144場144勝、48場晚期對照全勝；720場長期帳本於240場全12把滿級，此後+240攻擊封頂。正式技能與玩家數值未變更。
+- 目前已確認的CI與未完成項如上；不宣告全部驗收通過，須核對剩餘CI。 報告提交僅更動文件，可能觸發例行CI。瀏覽器為Chromium測試視窗及測試資料庫，未直接驗證真機Safari、正式線上資料庫或真實玩家長期行為。

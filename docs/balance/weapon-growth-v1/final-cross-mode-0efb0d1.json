@@ -1,0 +1,111 @@
+{
+  "rows": [
+    {
+      "pair": [
+        "sword-wind",
+        "sword-flight"
+      ],
+      "stage": 1,
+      "earned": {
+        "sword-wind": 270,
+        "sword-flight": 224
+      },
+      "applied": {
+        "sword-wind": 270,
+        "sword-flight": 224
+      }
+    },
+    {
+      "pair": [
+        "sword-sky",
+        "body-rock"
+      ],
+      "stage": 2,
+      "earned": {
+        "sword-sky": 270,
+        "body-rock": 224
+      },
+      "applied": {
+        "sword-sky": 270,
+        "body-rock": 224
+      }
+    },
+    {
+      "pair": [
+        "body-dragon",
+        "body-tiger"
+      ],
+      "stage": 3,
+      "earned": {
+        "body-dragon": 270,
+        "body-tiger": 224
+      },
+      "applied": {
+        "body-dragon": 270,
+        "body-tiger": 224
+      }
+    },
+    {
+      "pair": [
+        "sword-prism",
+        "body-bell"
+      ],
+      "stage": 4,
+      "earned": {
+        "sword-prism": 270,
+        "body-bell": 224
+      },
+      "applied": {
+        "sword-prism": 270,
+        "body-bell": 224
+      }
+    },
+    {
+      "pair": [
+        "sword-weave",
+        "body-mirror"
+      ],
+      "stage": 5,
+      "earned": {
+        "sword-weave": 315,
+        "body-mirror": 261
+      },
+      "applied": {
+        "sword-weave": 315,
+        "body-mirror": 261
+      }
+    },
+    {
+      "pair": [
+        "sword-time",
+        "body-gravity"
+      ],
+      "stage": 6,
+      "earned": {
+        "sword-time": 315,
+        "body-gravity": 261
+      },
+      "applied": {
+        "sword-time": 10,
+        "body-gravity": 10
+      }
+    }
+  ],
+  "finalXp": {
+    "sword-wind": 1350,
+    "sword-flight": 224,
+    "sword-sky": 270,
+    "body-rock": 504,
+    "body-dragon": 270,
+    "body-tiger": 224,
+    "sword-prism": 270,
+    "body-bell": 224,
+    "sword-weave": 315,
+    "body-mirror": 261,
+    "sword-time": 4180,
+    "body-gravity": 4180
+  },
+  "attackBonus": 90,
+  "cooperatorExp": 420,
+  "baseAttack": 200
+}
