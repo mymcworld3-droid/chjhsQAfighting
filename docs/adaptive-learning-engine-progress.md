@@ -2,7 +2,7 @@
 
 規格：V1.1，`docs/adaptive-learning-engine-beta.md`（保留 V1.0 原文，末尾附使用者授權的驗收順序修訂）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。當前第 3A 階段：**in_progress**，待新增 CI 及第 3B 真實網路驗收。最新通過完整開發階段：2（不含延後正式驗收）。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（Brave 憑證未配置；教育 PDF 超限，替代實測待確認）。最新通過完整開發階段：2（不含延後正式驗收）。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -68,8 +68,8 @@
 | 1 | passed — 917be25 全部 23 項 CI checks 成功，四種 Chromium 尺寸通過 |
 | 2A | passed — 6017cd0 21 checks 全部成功 |
 | 2B | passed — 7ad19d3 22/22 checks 成功；程式層級驗收完成，正式 Firebase/D1/部署/隔離回滾延至第 25 階段、未驗證 |
-| 3A | in_progress — 真實搜尋介面及安全擷取、測試待 CI |
-| 3B | blocked — 真實 API 憑證/核准來源與實際網路驗收未確認 |
+| 3A | passed — 798b63a 21/21 checks 成功，13 項新增測試通過 |
+| 3B | blocked — 真實 RFC 擷取成功；教育 PDF 超限，Brave 憑證未配置；替代文件待實測 |
 | 4–24 | not_started |
 | 25 | not_started — 含延後的正式部署、安全、生命週期、備份與回滾驗收 |
 | 26 | not_started — 全部必要驗收通過後才能發布 |
@@ -167,3 +167,10 @@
 - 核對 Brave 官方 https://api-dashboard.search.brave.com/api-reference/web/search/get 與 https://api-dashboard.search.brave.com/documentation/guides/authentication，真實 GET Web API 需 X-Subscription-Token，既有 adapter 使用該接口。不能用聊天的網路搜尋結果冒充 Provider API 回應。
 - 新增 `scripts/test-adaptive-beta-fetch-live.cjs --live`：不依賴搜尋憑證，使用既有 FetchProvider 真實下載兩個固定公開來源（技術控制 RFC 9309，https://www.rfc-editor.org/rfc/rfc9309.txt；課綱 PDF，https://stv.naer.edu.tw/data/course_outline/pta_18538_240851_60502.pdf）。兩者只作傳輸診斷、記錄 URL、時間、bytes、MIME、SHA-256，重新核對雜湊；不保存或輸出原文、不匯入題庫、不核准真人來源。RFC robots https://www.rfc-editor.org/robots.txt 可公開查閱，權利 https://trustee.ietf.org/license-info；愛學網授權 https://stv.naer.edu.tw/about/copyright.jsp 有使用限制，公開課綱僅作閱覽/傳輸測試，不宣稱取得重製或商用授權；每次皆由原有 robots/DNS 政策檢查，任何拒絕即停止，不繞過。技術控制成功不等於教育文件或搜尋成功。
 - 新增 `.github/workflows/adaptive-beta-live-network.yml`，僅變更 workflow 或固定擷取腳本時觸發 main 的一次獨立實測，亦可手動 dispatch；不是 Render 部署。只讀 checkout、不保存 git credentials、不寫入玩家/題庫、不讀正式環境變數。public-document job 真實 HTTPS；brave-provider job 僅使用已存在的 GitHub Actions secret BRAVE_SEARCH_API_KEY（不新增/修改 secret、無則現有 CLI 明確 exit 2），最多 1 次搜尋及 2 次候選擷取，核准教育網域限 stv.naer.edu.tw,www.naer.edu.tw。無憑證/robots 不許/空結果/外站錯誤會明確標記未驗證，不以 workflow 綠燈或固定文件下載替代真實搜尋。真實測試未完成前 3B 不通過，不開始第 4 階段。正式 Beta 維持關閉，正式部署驗收保留第 25 階段。
+
+## 第 3B 實際網路結果與跨功能回歸查核（2026-11-29）
+- 3A 基準 798b63ae9bd95a5fe21b6b42db3ef714545aa923 最終 21/21 checks completed/success，13 項搜尋安全測試與完整回歸 3390 pass、0 fail、1 skipped。第 3A 通過。第 3 階段整體仍未通過。
+- [真實網路診斷 46166636064](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46166636064)：public-document job 141045514412 實際 HTTPS 成功擷取 https://www.rfc-editor.org/rfc/rfc9309.txt，25265 bytes，SHA-256 f633915daaa15b943cae56545d333bcf3ba4d156599e4555499686d6699fb207，transportVerified=true。此為真實公開技術文件，非搜尋結果或教育題庫。原國教院自然科學 PDF 實際回報 too-large；curriculumFetchVerified=false，job exit 2。brave-provider job 141045514537 回報 search-provider-unconfigured、searchVerified=false、fetchVerified=false、exit 2；未成功呼叫 Brave。未取得憑證，不猜測、不偽造，也不降低安全限制。
+- 保留原 PDF 與 4 MiB 上限，追加國教院公開綜合型高中數學領域 PDF（https://stv.naer.edu.tw/data/course_outline/pta_18541_2882726_61833.pdf）及課綱索引 HTML（https://stv.naer.edu.tw/teaching/course_outline.jsp）作有限獨立測試。來源在公開官方網站查得；實際檔案大小、robots、HTTP 結果仍由既有 FetchProvider 判定，不假定可下載。索引 HTML 另報 curriculumIndexFetchVerified，不算 PDF 擷取成功。所有 raw bytes 僅於記憶體作雜湊，未匯入題庫或傳給模型；權利與適用年級另待驗證，不將綜高文件當普高教材。既有固定 RFC 成功不等於真實搜尋成功，原 oversized 診斷保留。
+- 最新 main 其他功能提交 2e578cd2d71c49d768b68cde5ff8459e6f51d8aa [回歸 46166700764](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46166700764) 3393 tests、3372 pass、20 fail、1 skipped；候選回歸 46166700784 同樣失敗。18 個 deferred-extension-practice 測試因 VM 缺 questionOriginText helper（含衍生錯誤），knowledge-points 缺 historyText，question-visual-transport 的 import/換行 escape 錯誤。接續 main 已含另一聊天室提交 `507227bd9c8040bfc1a18bdae6c7366008838c3e`，核對其修正：載入實際 questionOriginText、historyText、正確 import 移除與換行，並新增圖像 round-trip 測試。保留該提交，不重複修改或放寬既有測試；實際新 CI 待確認。
+- 本次只改獨立擷取診斷與兩份文件；原 live workflow 因腳本變更自動重新執行。缺憑證仍需使用者於 Actions Secrets 安全配置 BRAVE_SEARCH_API_KEY（或隔離環境執行），不得向聊天提供密鑰。不觸發 Render 部署，不改正式環境/玩家資料，release lock 保持 false。第 3B 仍 blocked，待新 CI、至少一份教育 PDF 實際擷取成功與真實 Brave 搜尋及候選來源擷取證據。不得先進第 4 階段。

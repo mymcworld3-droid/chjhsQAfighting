@@ -49,3 +49,7 @@ node scripts/audit-adaptive-beta-deployment.cjs --read-only
 
 ### 第 3B 真實網路驗收（獨立 CI）
 在 GitHub Actions 的 Adaptive Beta live network diagnostics 工作流程執行公開文件診斷和 Brave 真實搜尋診斷。若需搜尋憑證，使用者自行於 GitHub repository Settings → Secrets and variables → Actions 設定 `BRAVE_SEARCH_API_KEY`（不要貼到聊天、repo、日誌）；或於獨立開發環境以既有安全憑證執行 CLI。此操作不需 Render 部署、不改正式玩家資料。工作流程只讀，單次搜尋可能消耗 provider 配額；無 key 不送出搜尋。固定來源成功僅證明擷取傳輸，不能代替搜尋到的來源、版權/真人審核。工作流程缺憑證或網路錯誤時需保留 blocked 證據，不要刪除或放寬安全測試。正式網路及部署驗收在第 25 階段仍必須重做。
+
+
+### 第 3B 實測紀錄（2026-11-29）
+真實診斷 46166636064：RFC 9309 25265 bytes 與 SHA-256 驗證成功；國教院自然科學課綱 PDF too-large，Brave search-provider-unconfigured。保留 4 MiB 上限及原來源，追加官方綜高數學課綱 PDF 和課綱索引 HTML，索引成功不能替代 PDF 或搜尋成功；所有內容只做傳輸診斷，不保存/交給模型。僅在隔離測試配置合法 GitHub secret BRAVE_SEARCH_API_KEY 後重跑。不部署 Render、不調整正式環境、不以 3A 全綠替代 3B 真實搜尋驗收。
