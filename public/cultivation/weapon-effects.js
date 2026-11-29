@@ -349,7 +349,9 @@
     ctx.save();ctx.lineWidth=Math.max(1,v.cell*.035);
     for(const o of state.objects.slice(0,64)){
       if(!o?.active)continue;
-      const owner=actors.find(a=>a.uid===o.ownerUid),pos=o.positionMode==='point-symmetric'&&owner?{x:v.width-1-owner.x,y:v.height-1-owner.y}:o.position;
+      const owner=actors.find(a=>a.uid===o.ownerUid),centerPoint=o.type==='mirror'&&valid(o.center)?o.center:null;
+      if(centerPoint&&owner&&owner.hp!==0){const pivot=center(v,centerPoint),r=v.cell*.19;ctx.strokeStyle='#c3a1ff';ctx.globalAlpha=.72;ring(ctx,pivot,r);line(ctx,[{x:pivot.x-r,y:pivot.y},{x:pivot.x+r,y:pivot.y}]);line(ctx,[{x:pivot.x,y:pivot.y-r},{x:pivot.x,y:pivot.y+r}]);}
+      const pos=o.positionMode==='point-symmetric'&&owner?(centerPoint?{x:2*centerPoint.x-owner.x,y:2*centerPoint.y-owner.y}:{x:v.width-1-owner.x,y:v.height-1-owner.y}):o.position;
       if(!pos||!Number.isFinite(pos.x)||!Number.isFinite(pos.y)||pos.x<0||pos.y<0||pos.x>=v.width||pos.y>=v.height)continue;
       const a=center(v,pos),r=v.cell*.31,color=ink(o.type==='mark'?'jade':o.type==='echo'?'gold':'violet');
       ctx.strokeStyle=color;ctx.fillStyle=color;ctx.globalAlpha=.6;

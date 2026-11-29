@@ -17,11 +17,11 @@ function dungeon(enemy,blocks=[],state,from=origin){
 test('mirror is absent until summoned, uniquely owned and point symmetric on odd and even maps',()=>{
  for(const b of [board,{...board,width:12,height:8}]){
   assert.equal(M.location(b,p(1,2),undefined,'u'),null);
-  const plan=M.selected(b,p(1,2),sk('mirror-summon'),undefined,'u',p(1,2)).plan;
+  const plan=M.selected(b,p(1,2),sk('mirror-summon'),undefined,'u',p(3,2)).plan;
   let state=M.activate(undefined,plan,{uid:'u',board:b,clock:1});
   assert.equal(O.owned(state,'u','mirror').length,1);
   for(let y=0;y<b.height;y++)for(let x=0;x<b.width;x++){
-   assert.deepEqual(M.location(b,p(x,y),state,'u'),p(b.width-1-x,b.height-1-y));
+   assert.deepEqual(M.location(b,p(x,y),state,'u'),p(6-x,4-y));
   }
   assert.equal(M.location(b,p(1,2),state,'other'),null);
   assert.deepEqual(M.activate(state,plan,{uid:'u',board:b,clock:2}),state);
@@ -29,16 +29,24 @@ test('mirror is absent until summoned, uniquely owned and point symmetric on odd
   assert.equal(M.location(b,p(1,2),M.finish(state),'u'),null);
  }
 });
-test('summon activates even in a wall, attacks nine cells only when legal, and preserves owner position',()=>{
- for(const blocked of [false,true]){
-  const walls=blocked?[p(7,6)]:[],enemy=p(8,6),s=trial(enemy,walls),before=JSON.stringify(s);
-  const out=R.previewCast(s,s.actors[0],sk('mirror-summon'),origin);
-  assert.equal(out.cells.length,blocked?0:9);assert.equal(out.hits.length,blocked?0:1);
-  assert.equal(O.owned(out.weaponObjects,'u','mirror').length,1);assert.equal(JSON.stringify(s),before);assert.equal(out.finalPositions.length,0);
-  const {room,map}=dungeon(enemy,walls),actual=C.resolveCast(room,'u',map,sk('mirror-summon'),{target:origin,seq:1,base:100});
-  assert.equal(actual.result.totalDamage,blocked?0:280);assert.deepEqual(actual.members.u.position,origin);
-  assert.equal(actual.members.u.explorationStamina,6);assert.equal(O.owned(actual.weaponObjects,'u','mirror').length,1);
- }
+test('selected center summons a nine-cell attack, rejects blocked or distant positions and can be replaced',()=>{
+ const aim=p(6,6),enemy=p(8,6),s=trial(enemy),before=JSON.stringify(s);
+ const out=R.previewCast(s,s.actors[0],sk('mirror-summon'),aim);
+ assert.equal(out.cells.length,9);assert.equal(out.hits[0].damage,280);
+ assert.deepEqual(O.owned(out.weaponObjects,'u','mirror')[0].center,aim);
+ assert.equal(JSON.stringify(s),before);assert.equal(out.finalPositions.length,0);
+ assert.deepEqual(M.location(board,p(4,6),out.weaponObjects,'u'),p(8,6));
+ const {room,map}=dungeon(enemy),actual=C.resolveCast(room,'u',map,sk('mirror-summon'),{target:aim,seq:1,base:100});
+ assert.equal(actual.result.totalDamage,280);assert.deepEqual(actual.members.u.position,origin);
+ assert.equal(actual.members.u.explorationStamina,6);
+ assert.deepEqual(O.owned(actual.weaponObjects,'u','mirror')[0].center,aim);
+ const plan=M.selected(board,origin,sk('mirror-summon'),out.weaponObjects,'u',p(5,7)).plan;
+ const next=M.activate(out.weaponObjects,plan,{uid:'u',board,clock:2});
+ assert.equal(O.owned(next,'u','mirror').length,1);assert.deepEqual(O.owned(next,'u','mirror')[0].center,p(5,7));
+ const blocked={...board,blocked:q=>q.x===7&&q.y===6};
+ for(const [b,target] of [[blocked,aim],[board,p(9,6)],[board,origin]])assert.equal(M.selected(b,origin,sk('mirror-summon'),undefined,'u',target).plan,null);
+ const part=M.copyGeometry(board,origin,sk('mirror-strike'),{direction:p(1,0),power:1.6},O.owned(next,'u','mirror')[0]);
+ assert.deepEqual(part.source,p(5,8));
 });
 test('mirror strike uses actual opposite direction, 30 percent and independent obstacle checks',()=>{
  const state=object(),from=p(3,6),aim=p(4,6),shadow=p(9,6),enemy=p(8,6);

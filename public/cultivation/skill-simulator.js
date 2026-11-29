@@ -42,7 +42,7 @@ function refreshControls(){
   $('#actor-status').textContent=`體力 ${player.stamina} / ${R.LIMITS.stamina} · 出手 ${player.attacks} / ${R.attackLimit(player)}`+
     (focus?` · 蓄勢 ${focus} 回合`:'');
   $('#battle-status').textContent=state.status==='finished'?'本場演武已結束，請重置戰場':hints[tool];
-  $('#tool-hint').textContent=tool==='cast'&&chosen.kind==='weave-thread'?'點選第一端點，再點第二端點施放':hints[tool];
+  $('#tool-hint').textContent=tool==='cast'&&chosen.kind==='mirror-summon'?'選擇一至三格內的對稱中心，蜃影將出現在對側':tool==='cast'&&chosen.kind==='weave-thread'?'點選第一端點，再點第二端點施放':hints[tool];
   $('#cast-self').hidden=chosen.range!==0||tool!=='cast';
   $('#cast-self').textContent='施放'+chosen.name;
   $('#weapon-name').textContent=Manuals.BY_BOOK[chosen.manualId].name;
@@ -112,7 +112,7 @@ function demoBattle(){
   if(['weave-thread','weave-domain'].includes(chosen.kind)){
     add('mark',{x:4,y:2});add('mark',{x:7,y:5});add('mark',{x:5,y:6});
   }
-  if(chosen.kind==='mirror-swap'||chosen.kind==='mirror-strike')add('mirror');
+  if(chosen.kind==='mirror-swap'||chosen.kind==='mirror-strike')battle.weaponObjects=globalThis.QAWeaponObjects.add(battle.weaponObjects,{type:'mirror',center:{x:5,y:4},board,ownerUid:uid,generatedAt:0});
   if(['time-double','time-union'].includes(chosen.kind)){
     add('echo',{x:3,y:2});add('echo',{x:3,y:6});
   }

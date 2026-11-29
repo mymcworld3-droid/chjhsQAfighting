@@ -146,9 +146,9 @@
       skill('weave-thread','牽絲',3,null,'weave-thread',2.25,'選取兩道劍痕或本體與一道劍痕，第二端點點擊即施放；靈絲可穿牆。',{endpointCount:2,allowOwnerEndpoint:true}),
       skill('weave-domain','織界',4,0,'weave-domain',2.4,'至少兩道劍痕；兩點連線、三點共線或三角封閉區域皆可穿牆攻擊有效格。',{minMarks:2,powers:{two:2.4,collinear:2.8,polygon:3.2},maxTargetPower:3.2})
     ]),
-    book('body-mirror','蜃影圖騰','body','築基','以地圖中心點對稱蜃影同步複製合法體術。',[
+    book('body-mirror','蜃影圖騰','body','築基','以自行布置的對稱中心召喚蜃影，同步複製合法體術。',[
       skill('mirror-strike','虛形拳',2,2,'mirror-strike',1.6,'攻擊前方兩格；已啟用蜃影時同步複製。'),
-      skill('mirror-summon','金蟬脫殼',4,0,'mirror-summon',2.8,'啟用唯一蜃影，於點對稱位置釋放九格攻擊。',{radius:1,objectType:'mirror',noMirrorCopy:true}),
+      skill('mirror-summon','金蟬脫殼',4,3,'mirror-summon',2.8,'選擇曼哈頓距離一至三格的合法對稱中心，召喚或重新布置唯一蜃影，於蜃影位置及周圍八格造成傷害。',{radius:1,objectType:'mirror',noMirrorCopy:true}),
       skill('mirror-swap','虛實互換',4,0,'mirror-swap',1.6,'與蜃影合法換位，兩處各釋放九格攻擊，交換連線沿途另造成一次傷害。',{radius:1,hits:3,maxTargetPower:4.8,noMirrorCopy:true})
     ],{mirrorCopyFactor:.3}),
     book('sword-time','歲輪天劍','sword','金丹','保留施放位置的時間殘影，與本體多重合擊。',[

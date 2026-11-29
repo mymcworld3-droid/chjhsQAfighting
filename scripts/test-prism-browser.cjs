@@ -92,7 +92,7 @@ const mirrorBoard={width:15,height:15,blocked:()=>false};
 const mirrorState=O.add(undefined,{type:'mirror',ownerUid:'u',board:mirrorBoard,generatedAt:1});
 for(const [id,from,aim,enemy,hasMirror] of [
   ['mirror-strike',p(4,7),p(5,7),p(9,7),true],
-  ['mirror-summon',p(4,7),p(4,7),p(10,6),false],
+  ['mirror-summon',p(4,7),p(7,7),p(10,6),false],
   ['mirror-swap',p(6,7),p(6,7),p(7,7),true],
   ['tiger-step',p(4,7),p(6,7),p(7,7),true],
   ['dragon-guard',p(2,7),p(3,7),p(11,7),true],

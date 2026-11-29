@@ -22,8 +22,8 @@ const find=(s,uid)=>s.actors.find(a=>a.uid===uid);
 for(const id of [D.ID,D.WILD_ID]){
  test(id+' actual bell echo four sequential hits and mirror copies on one resource charge',{skip:!M.RELEASE_NEW_WEAPONS},()=>{
   let s=scene(id,['body-mirror','body-bell']);const a=s.actors[0],b=s.actors[1],c=s.actors[2],bId=b.uid,cId=c.uid;
-  Object.assign(b,p(4,5));Object.assign(c,p(s.width-2-3,s.height-1-5));
-  s=cast(s,'mirror-summon',pos(a));
+  Object.assign(b,p(4,5));Object.assign(c,p(8,5));
+  s=cast(s,'mirror-summon',p(5,5));
   assert.equal(O.owned(s.weaponObjects,'u','mirror').length,1);
   const before=s,sk=R.manualSkillFor(before.actors[0],'bell-echo');
   s=cast(s,'bell-echo',pos(before.actors[0]));

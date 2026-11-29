@@ -1385,7 +1385,7 @@
     const copy=mirror()?.canCopy(sk)&&mirror().active(s.weaponObjects,a.uid)?(from,beat,group=null,records=null)=>{
       const frame=mirrorFrames.get(s);if(frame)frame.avatar=true;
       const result=mirror().copyBeat(prism().boardForTrial(s),from,sk,beat,{
-        targets:()=>s.actors.filter(t=>t.team!==a.team),alive,covers,canContinue:()=>alive(a),
+        avatar:mirror().active(s.weaponObjects,a.uid),targets:()=>s.actors.filter(t=>t.team!==a.team),alive,covers,canContinue:()=>alive(a),
         apply:(target,power,cell,layer)=>{
           const shield=target.shield;
           const dealt=damage(s,a,target,a.atk*power,{skill:sk.id,manualId:sk.manualId,strike:layer,

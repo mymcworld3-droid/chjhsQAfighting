@@ -15,7 +15,7 @@
   function plans(board,origin,sk,state,uid,canSwap=()=>true){
     const out={aims:[],cells:[],byAim:{},reason:''},union=new Map();
     if(!supports(sk)||!G.open(board,origin))return out;
-    const shadow=location(board,origin,state,uid),reflected=G.mirror(board,origin);
+    const shadow=location(board,origin,state,uid);
     const part=(source,cells,power,avatar)=>({source:p(source),cells:cells.map(p),power,avatar});
     const area=q=>G.open(board,q)?G.squareArea(board,q,sk.radius,{includeCenter:true}).filter(c=>G.segment(board,q,c).valid):[];
     function add(aim,parts,extra={}){
@@ -37,8 +37,16 @@
       }
       if(!out.aims.length)out.reason='沒有合法出拳方向';
     }else if(sk.kind==='mirror-summon'){
-      const cells=area(reflected);
-      add(origin,cells.length?[part(reflected,cells,sk.power,true)]:[],{summon:true,shadow:p(reflected),suppressed:!cells.length});
+      for(let dy=-sk.range;dy<=sk.range;dy++)for(let dx=-sk.range;dx<=sk.range;dx++){
+        const distance=Math.abs(dx)+Math.abs(dy);if(distance<1||distance>sk.range)continue;
+        const center={x:origin.x+dx,y:origin.y+dy};
+        const reflected={x:2*center.x-origin.x,y:2*center.y-origin.y};
+        if(!G.open(board,center)||!G.inside(board,reflected))continue;
+        const cells=area(reflected);
+        if(!cells.length)continue;
+        add(center,[part(reflected,cells,sk.power,true)],{summon:true,center:p(center),shadow:p(reflected)});
+      }
+      if(!out.aims.length)out.reason='三格內沒有可召喚蜃影的合法對稱中心';
     }else if(!shadow)out.reason='尚未召喚蜃影';
     else if(!G.open(board,shadow)||!canSwap(shadow))out.reason='蜃影位置被障礙或其他角色占用，不能換位';
     else {
@@ -54,11 +62,12 @@
   function selected(board,origin,sk,state,uid,aim,canSwap){
     const all=plans(board,origin,sk,state,uid,canSwap);
     const plan=G.open(board,aim)?all.byAim[G.key(aim)]:null;
-    return {plan:plan||null,reason:plan?'':all.reason||'請選擇合法出拳方向或自身格'};
+    return {plan:plan||null,reason:plan?'':all.reason||(sk.kind==='mirror-summon'?'請選擇三格內的合法對稱中心':'請選擇合法出拳方向或自身格')};
   }
   function activate(state,plan,{uid,board,clock,level,refinement}){
-    if(!plan.summon||active(state,uid))return O.normalize(state);
-    return O.add(state,{type:'mirror',ownerUid:uid,board,generatedAt:clock,level,refinement});
+    if(!plan.summon)return O.normalize(state);
+    if(same(active(state,uid)?.center,plan.center))return O.normalize(state);
+    return O.add(state,{type:'mirror',ownerUid:uid,board,center:plan.center,generatedAt:clock,level,refinement});
   }
   // Per-origin hits deduplicate footprints. Overlap between the two distinct
   // attack parts is intentional and never re-enters skill resolution.
@@ -85,8 +94,8 @@
   const copyKinds=new Set(['line','dash-cleave','fist-sweep','fist-throw','fist-chain','bell-strike','bell-shock','bell-echo','gravity-strike']);
   const canCopy=sk=>sk?.school==='body'&&!sk.noMirrorCopy&&copyKinds.has(sk.kind);
   const opposite=d=>d?{x:-d.x||0,y:-d.y||0}:null;
-  function copyGeometry(board,origin,sk,beat){
-    const source=G.mirror(board,origin),d=opposite(beat.direction);
+  function copyGeometry(board,origin,sk,beat,avatar){
+    const source=avatar?O.location(avatar,board,origin):G.mirror(board,origin),d=opposite(beat.direction);
     const part={source,cells:[],direction:d,layer:beat.layer||1,power:beat.power*.3,suppressed:!G.open(board,source)};
     if(part.suppressed)return part;
     if(['line','bell-strike','gravity-strike'].includes(sk.kind)){
@@ -107,8 +116,8 @@
   // All mutations use callbacks to authoritative owner/target state. A copy
   // never invokes cast, spends resources, creates objects or changes owner
   // position. Fixed bosses preserve the existing displacement exceptions.
-  function copyBeat(board,origin,sk,beat,{targets,alive,covers,apply,push,throwTo,outward,canContinue=()=>true}){
-    const part=copyGeometry(board,origin,sk,beat),hits=[],moves=[],seen=new Set();
+  function copyBeat(board,origin,sk,beat,{targets,alive,covers,apply,push,throwTo,outward,avatar,canContinue=()=>true}){
+    const part=copyGeometry(board,origin,sk,beat,avatar),hits=[],moves=[],seen=new Set();
     const pos=e=>e.position||e,id=e=>String(e.uid??e.id);
     const candidates=targets().filter(alive).map(enemy=>({enemy,cell:part.cells.find(q=>covers(enemy,q))})).filter(h=>h.cell);
     if(sk.push||sk.kind==='fist-chain'||sk.kind.startsWith('bell-')&&sk.kind!=='bell-strike')

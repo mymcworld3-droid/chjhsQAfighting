@@ -106,14 +106,14 @@ function dualBattle(ids){
   {uid:'v',atk:100,maxHp:10000}],now});
  Object.assign(s,{width:19,height:13,blocks:[]});
  Object.assign(s.actors[0],p(3,6),{stamina:10});
- Object.assign(s.actors[1],p(14,6),{hp:10000,maxHp:10000});
+ Object.assign(s.actors[1],p(8,6),{hp:10000,maxHp:10000});
  return s;
 }
 const dualCast=(s,id,x,y)=>R.apply(s,'u',{type:'manual',skillId:id,x,y},now);
 const dualEnd=(s,uid)=>R.apply(s,uid,{type:'end'},now);
 test('authorized mirror plus dragon focus: three discounted attacks, no extra shadow action',()=>{
  let s=dualBattle(['body-mirror','body-dragon']);
- s=dualCast(s,'mirror-summon',3,6);
+ s=dualCast(s,'mirror-summon',6,6);
  assert.equal(s.actors[1].hp,9720);assert.equal(s.actors[0].stamina,6);
  s=R.answer(s,'u',true,now);s=dualCast(s,'dragon-roar',3,6);
  assert.equal(s.turnUid,'v');assert.equal(O.owned(s.weaponObjects,'u').length,1);
@@ -128,7 +128,7 @@ test('authorized mirror plus dragon focus: three discounted attacks, no extra sh
 });
 test('authorized mirror plus gravity: summon one core, clock advances once per side, strike copies only damage',()=>{
  let s=dualBattle(['body-mirror','body-gravity']);
- s=dualCast(s,'mirror-summon',3,6);s=dualCast(s,'gravity-core',4,6);
+ s=dualCast(s,'mirror-summon',6,6);s=dualCast(s,'gravity-core',4,6);
  const owned=()=>O.owned(s.weaponObjects,'u'),core=()=>owned().find(o=>o.type==='core');
  assert.equal(s.actors[0].stamina,2);assert.equal(owned().length,2);assert.equal(core().remainingTriggers,4);
  s=dualEnd(s,'u');s=dualEnd(s,'v');s=R.answer(s,'u',true,now);

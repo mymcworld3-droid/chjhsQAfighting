@@ -180,7 +180,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     const body={source:{...from},cells:(beat.cells||cells).map(q=>({...q})),hits:hits.slice(bodyHitStart).map(asHit),moves:movesSince(bodyPositions)};
     const prior=members[uid];members[uid]={...player,position:{...from}};
     const result=mirror().copyBeat(prism().boardForDungeon(map),from,sk,beat,{
-      targets:()=>enemies,alive:e=>healthy(e)>0,covers:Boss.occupies,
+      avatar:mirror().active(room.weaponObjects,uid),targets:()=>enemies,alive:e=>healthy(e)>0,covers:Boss.occupies,
       apply:(enemy,power,cell,layer)=>{
         apply(enemy,power);const hit=hits.at(-1);Object.assign(hit,{avatar:true,layer,cell});
         return {damage:hit.damage,absorbed:hit.shieldDamage||0};

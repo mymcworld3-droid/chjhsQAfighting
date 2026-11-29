@@ -22,8 +22,7 @@ function fixture(id,from,target,enemy,walls=[],state=object){
 test('mirror strike, summon and swap share synchronized attack times and preserve damage',()=>{
  for(const [id,from,target,enemy,walls,state] of [
   ['mirror-strike',origin,p(4,6),p(14,6),[],object],
-  ['mirror-summon',origin,origin,p(14,6),[],O.empty()],
-  ['mirror-summon',origin,origin,p(14,6),[p(15,6)],O.empty()],
+  ['mirror-summon',origin,p(6,6),p(8,6),[],O.empty()],
   ['mirror-swap',p(8,6),p(8,6),p(9,6),[],object]]){
   const a=fixture(id,from,target,enemy,walls,state);
   for(const t of [a.trial,a.dungeon]){
@@ -57,7 +56,7 @@ test('copied two-hit dash and four-step chain synchronize every distinct beat an
  }
 });
 test('mirror effects and blocked persistent avatar are bounded and read-only',()=>{
- const a=fixture('mirror-summon',origin,origin,p(14,6),[p(15,6)],O.empty()),t=a.trial,view={ox:0,oy:0,cell:32,width:19,height:13};
+ const a=fixture('mirror-summon',origin,p(6,6),p(8,6),[],O.empty()),t=a.trial,view={ox:0,oy:0,cell:32,width:19,height:13};
  const saved=JSON.stringify([t,object]);
  for(const reduced of [false,true]){
   let depth=0,draws=0;
