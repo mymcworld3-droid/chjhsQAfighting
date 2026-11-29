@@ -13,7 +13,7 @@ import { manualXpDelta, renderManualXpToast, renderManualXpProgress } from './ta
 import {manualAnticipation,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 // The trial's original shared manual catalog, animation timing and VFX.
 import './manual-rules.js?v=20261129-mirror-center-v1';
-import './weapon-effects.js?v=20261129-mirror-center-v1';
+import './weapon-effects.js?v=20261129-meteor-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js';
@@ -22,10 +22,10 @@ import './weapon-special-objects.js?v=20261129-mirror-center-v1';
 import './weave-weapon-rules.js';
 import './mirror-weapon-rules.js?v=20261129-mirror-center-v1';
 import './time-weapon-rules.js';
-import './gravity-weapon-rules.js';
+import './gravity-weapon-rules.js?v=20261129-meteor-v1';
 import './dungeon-boss-hit.js';
 import './dungeon-skill-resolution.js?v=20261129-mirror-center-v1';
-import './tactical-animation.js';
+import './tactical-animation.js?v=20261129-meteor-v1';
 import './tactical-skill-effects.js?v=20261129-legacy-v1';
 import './tactical-ambience.js';
 // Ongoing cooperative rooms created before weapon slots existed must display
@@ -43,7 +43,7 @@ import {dungeonEnvironmentPlan} from './dungeon-environment-effects.js';
 import {dungeonBossTransition} from './dungeon-boss-visuals.js';
 import './tactical-threat-visuals.js';
 import {dungeonThreatPlan,dungeonIncomingDamage} from './dungeon-threat-plan.js';
-import {dungeonAnimationEvents,paintDungeonScene,drawDungeonHitNumbers} from './dungeon-skill-animation.js';
+import {dungeonAnimationEvents,paintDungeonScene,drawDungeonHitNumbers} from './dungeon-skill-animation.js?v=20261129-meteor-v1';
 import {dungeonMovementEvents,sampleDungeonMovement,continueDungeonMovement,previewDungeonMovement} from './dungeon-movement-animation.js';
 import {dungeonEnemyReactionEvents} from './dungeon-enemy-animation.js';
 
@@ -2131,7 +2131,8 @@ class DungeonMapView{
     const ctx=this.ctx,m=this.map,w=this.width,h=this.height;
     ctx.fillStyle='#0b1915';ctx.fillRect(0,0,w,h);
     if(!m)return;
-    const now=performance.now(),scenes=[];
+    const now=performance.now(),scenes=[],craters=[];
+    const W=globalThis.QAWeaponEffects,A=globalThis.QATacticalAnimation;
     const reduceMotion=typeof window!=='undefined'&&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let travelActive=false,heroTravelActive=false;
@@ -2143,12 +2144,12 @@ class DungeonMapView{
         if(entry.scene.bellBeforeEnemies?.some(e=>e.id===uid)){
           const before=entry.scene.before.find(e=>e.uid===uid);
           if(before){
-            const sample=globalThis.QAWeaponEffects.sample(timeline,[before],[],elapsed/entry.scene.duration)[0];
+            const sample=globalThis.QAWeaponEffects.sample(timeline,[before],[],A.playbackProgress(entry.scene,elapsed))[0];
             travelActive=true;
             return {...actor,position:{x:sample.x,y:sample.y},battleHealth:Math.ceil(sample.hp),visualLift:sample.lift,attack:null};
           }
         }
-        const pose=globalThis.QAWeaponEffects.motionPose(timeline,uid,elapsed/entry.scene.duration);
+        const pose=globalThis.QAWeaponEffects.motionPose(timeline,uid,A.playbackProgress(entry.scene,elapsed));
         if(pose){travelActive=true;if(key==='member:'+this.uid)heroTravelActive=true;return {...actor,position:{x:pose.x,y:pose.y},visualLift:pose.lift};}
       }
       const entry=this.travelScenes.get(key);
@@ -2197,11 +2198,11 @@ class DungeonMapView{
     for(const [key,entry] of this.visualScenes||[]){
       const elapsed=now-entry.startedAt;
       if(elapsed<0){queuedScenes=true;continue;}
+      const crater=!reduceMotion&&W?.meteorResidue?.(entry.scene,elapsed);if(crater)craters.push(crater);
       if(elapsed>=entry.scene.duration){
-        this.visualScenes.delete(key);continue;
+        if(!crater)this.visualScenes.delete(key);continue;
       }
-      const p=reduceMotion ? .77 : Math.max(0,Math.min(1,
-        elapsed/Math.max(1,entry.scene.duration)));
+      const p=reduceMotion ? .77 : A.playbackProgress(entry.scene,elapsed);
       const firstImpact=entry.scene.weaponTimeline?.segments.find(s=>s.hits.some(h=>h.damage||h.absorbed))?.impact;
       const prismPlayed=entry.scene.weaponTimeline&&globalThis.QAWeaponEffects.advancePrismSound(entry.scene.weaponTimeline,entry.scene.skill,
         elapsed,entry.playedPrismCues||=new Set(),(id,opts)=>{try{window.QAGameAudio?.play(id,opts);}catch(_){}},this.room?.id+':'+key);
@@ -2238,6 +2239,7 @@ class DungeonMapView{
     }
     const paintEffects=(context,view,above)=>{
       const renderer=globalThis.QATacticalSkillEffects;
+      if(!above)for(const crater of craters)W?.drawMeteorCrater?.(context,crater,view);
       if(!above)globalThis.QAWeaponEffects?.drawObjects(context,this.room?.weaponObjects,visualMembers.map(m=>({uid:m.uid,...m.position})),{...view,width:m.width,height:m.height},now,{reduced:reduceMotion,blocked:p=>m.tiles[p.y*m.width+p.x]===0,summoningOwners:scenes.filter(q=>q.scene.skill==='mirror-summon').map(q=>q.scene.actor),timeBirths:scenes.flatMap(q=>q.scene.skill==='time-slash'?q.scene.weaponTimeline?.segments.filter(s=>s.timeBirth).map(s=>({uid:q.scene.actor,...s.origin}))||[]:[])});
       for(const {scene,p} of scenes){
         try{
@@ -2339,7 +2341,7 @@ class DungeonMapView{
       this.canvas.removeAttribute('data-visual-hero');
     if((scenes.length||queuedScenes||phasePulse||enemyImpactScenes.length)&&!reduceMotion)
       this.drawSoon();
-    if(travelActive&&!reduceMotion)this.drawSoon();
+    if((travelActive||craters.length)&&!reduceMotion)this.drawSoon();
     // 20fps atmosphere refresh (not a 60fps polling loop). Pause entirely
     // when hidden or reduced motion is requested; C-room clock continues.
     if(!reduceMotion&&!document.hidden&&!this.ambientTimer){

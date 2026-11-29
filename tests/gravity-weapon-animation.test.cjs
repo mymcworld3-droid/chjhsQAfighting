@@ -58,3 +58,18 @@ test('gravity timeline paints finite coordinates, arcs and reduced motion withou
  }
  assert.equal(JSON.stringify([s,t]),saved);
 });
+
+test('meteor rises vertically, transfers only at hidden apex, then accelerates vertically into committed landing',()=>{
+ const s=trial(p(7,6),[],makeCore()),timeline=W.normalize(R.previewCast(s,s.actors[0],sk('gravity-crash'),p(6,6)).weaponTimeline);
+ const A=require('../public/cultivation/tactical-animation.js'),scene={kind:'cast',skill:'gravity-crash',weaponTimeline:timeline,duration:600};
+ const paced=A.paceScene(scene);assert.equal(paced.duration,850);
+ const pose=q=>W.motionPose(timeline,'u',q*.5);
+ assert.deepEqual(p(pose(.2).x,pose(.2).y),origin);assert.ok(pose(.4).lift>pose(.2).lift);
+ assert.ok(pose(.535).opacity<1e-9);assert.deepEqual(p(pose(.7).x,pose(.7).y),p(6,6));
+ assert.ok(pose(.8).lift-pose(.9).lift>pose(.7).lift-pose(.8).lift);
+ assert.equal(pose(1).lift,0);
+ assert.equal(A.playbackProgress(paced,480),A.playbackProgress(paced,570));
+ assert.equal(W.meteorResidue(paced,454),null);assert.equal(W.meteorResidue(paced,455).age,0);
+ assert.ok(W.meteorResidue(paced,1500));assert.equal(W.meteorResidue(paced,1905),null);
+ const saved=JSON.stringify(timeline);assert.equal(W.meteorImpactMs(paced),455);assert.equal(JSON.stringify(timeline),saved);
+});

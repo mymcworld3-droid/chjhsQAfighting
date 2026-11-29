@@ -1,5 +1,5 @@
 import './battle-presentation.js';
-import './weapon-effects.js?v=20261129-mirror-center-v1';
+import './weapon-effects.js?v=20261129-meteor-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js';
@@ -9,10 +9,10 @@ import './weapon-special-objects.js?v=20261129-mirror-center-v1';
 import './weave-weapon-rules.js';
 import './mirror-weapon-rules.js?v=20261129-mirror-center-v1';
 import './time-weapon-rules.js';
-import './gravity-weapon-rules.js';
+import './gravity-weapon-rules.js?v=20261129-meteor-v1';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261129-mirror-center-v1';
-import './tactical-animation.js?v=20261129-legacy-v1';
+import './tactical-animation.js?v=20261129-meteor-v1';
 import './tactical-skill-effects.js?v=20261129-legacy-v1';
 import './tactical-camera.js';
 import './tactical-ambience.js?v=20261118-pve-visual-v2';
@@ -45,7 +45,7 @@ const SOURCES={ground:'/assets/world-map/ai/ground-atlas.webp',props:'/assets/wo
 
 export class TacticalRenderer{
   constructor(canvas,onSelect,onActivity=()=>{},onInspect=()=>{},onSealPeek=()=>{},assetRoot=''){
-    this.assetRoot=assetRoot;this.canvas=canvas;this.ctx=canvas.getContext('2d');this.onSelect=onSelect;this.onActivity=onActivity;this.onInspect=onInspect;this.onSealPeek=onSealPeek;this.images={};this.frame=0;this.gestureFrame=0;this.ambientTimer=null;this.ambience=null;this.ambienceLayer=null;this.stageKey=null;this.destroyed=false;this.paused=false;this.range=[];this.threatPlan=null;this.targetPlan=null;this.hoverSelection=null;this.hoverPlan=null;this.compassMarkers=[];this.focusBeastIndex=0;this.queue=[];this.scene=null;this.focusAuras=new Map();this.heldAt=null;this.camera=Camera.create();this.touches=new Map();this.dragging=false;this.suppressClickUntil=0;this.pinch=null;this.hoverUid=null;this.inspectedUid=null;this.longPressTimer=null;this.longPressTriggered=false;this.sealRangePlan={seals:[]};this.sealRangeMode='all';this.sealRangeFocusId=null;this.sealTargetPlan={seals:[]};this.objectiveCues=[];
+    this.assetRoot=assetRoot;this.canvas=canvas;this.ctx=canvas.getContext('2d');this.onSelect=onSelect;this.onActivity=onActivity;this.onInspect=onInspect;this.onSealPeek=onSealPeek;this.images={};this.frame=0;this.gestureFrame=0;this.ambientTimer=null;this.ambience=null;this.ambienceLayer=null;this.stageKey=null;this.destroyed=false;this.paused=false;this.range=[];this.threatPlan=null;this.targetPlan=null;this.hoverSelection=null;this.hoverPlan=null;this.compassMarkers=[];this.focusBeastIndex=0;this.queue=[];this.scene=null;this.focusAuras=new Map();this.heldAt=null;this.camera=Camera.create();this.touches=new Map();this.dragging=false;this.suppressClickUntil=0;this.pinch=null;this.hoverUid=null;this.inspectedUid=null;this.longPressTimer=null;this.longPressTriggered=false;this.sealRangePlan={seals:[]};this.sealRangeMode='all';this.sealRangeFocusId=null;this.sealTargetPlan={seals:[]};this.objectiveCues=[];this.meteorCraterScenes=[];
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion:reduce)');
     this.refresh=()=>this.draw();document.addEventListener('visibilitychange',this.refresh);this.reducedMotion.addEventListener('change',this.refresh);
     // Only terrain and monsters are universal to every arena. Character
@@ -307,7 +307,7 @@ export class TacticalRenderer{
     }else if(state.mode!=='pve'){this.ambience=null;this.ambienceLayer=null;}
     this.canvas.dataset.ambientTheme=this.ambience?.theme||'none';
     if(newStage||this.state?.width!==state.width||this.state?.height!==state.height){
-      this.compassMarkers=[];this.focusBeastIndex=0;this.objectiveCues=[];
+      this.compassMarkers=[];this.focusBeastIndex=0;this.objectiveCues=[];this.meteorCraterScenes=[];
       delete this.canvas.dataset.hoverPreviewCost;
       delete this.canvas.dataset.hoverPreviewValid;
       delete this.canvas.dataset.hoverPreviewTargets;
@@ -409,6 +409,7 @@ export class TacticalRenderer{
     let changed=false;
     while(this.scene&&now-this.scene.started>=this.scene.duration){
       const ended=this.scene,next=this.queue[0];
+      if(globalThis.QAWeaponEffects?.meteorImpactMs?.(ended)!=null){this.meteorCraterScenes||=[];this.meteorCraterScenes.push(ended);this.meteorCraterScenes=this.meteorCraterScenes.slice(-8);}
       // Carry leftover frame time into the next strike instead of inserting a
       // fresh frame of waiting between otherwise continuous chain movements.
       const linked=ended.style==='fist-chain'&&next?.kind==='cast'&&next.style==='fist-chain'&&
@@ -720,6 +721,7 @@ export class TacticalRenderer{
     if(this.paused||document.hidden){this.heldAt??=now;return;}
     if(this.heldAt!==null){const pausedFor=now-this.heldAt;if(this.scene)this.scene.started+=pausedFor;
       for(const cue of this.objectiveCues||[])if(cue.started!=null)cue.started+=pausedFor;
+      for(const crater of this.meteorCraterScenes||[])crater.started+=pausedFor;
       this.heldAt=null;}
     if(this.reducedMotion.matches&&this.isAnimating){this.queue=[];this.scene=null;this.activity();}
     const progress=this.preview?this.preview.progress:this.advance(now),scene=this.preview?this.preview.scene:this.scene,animating=!!scene||this.isAnimating;
@@ -735,6 +737,10 @@ export class TacticalRenderer{
     const g=Camera.geometry(this.camera,w,h,view);this.camera=Camera.normalize(this.camera,w,h,view);
     const cell=this.cell=g.cell,ox=this.ox=g.ox,oy=this.oy=g.oy;
     const mine=s.actors.find(a=>a.uid===this.uid),myTurn=!animating&&s.status==='active'&&s.turnUid===this.uid&&(!s.quizRound||s.phase==='action'),reduced=this.reducedMotion.matches;
+    const W=globalThis.QAWeaponEffects;
+    this.meteorCraterScenes=(this.meteorCraterScenes||[]).filter(q=>!reduced&&W?.meteorResidue?.(q,now-q.started));
+    const activeCrater=!reduced&&scene?W?.meteorResidue?.(scene,this.preview?progress*scene.duration:now-scene.started):null;
+    const craters=[...this.meteorCraterScenes.map(q=>W?.meteorResidue?.(q,now-q.started)),activeCrater].filter(Boolean);
     const cutImpact=reduced?null:A.crossCutImpact(scene,progress);
     const contact=!reduced&&!this.preview&&s.mode==='pve'?
       Impact.shake(scene,progress,A):0;
@@ -771,6 +777,8 @@ export class TacticalRenderer{
         const direction=cutImpact.index===0?1:-1;
         const kick=Math.cos(cutImpact.phase*Math.PI*2)*Math.min(4.5,cell*.085)*weight;
         c.translate(direction*kick,kick*.55);
+      }else if(scene.skill==='gravity-crash'){
+        const age=activeCrater?.age??0,kick=Math.min(8,cell*.15)*Math.max(0,1-age/250);c.translate(Math.sin(age*.12)*kick,Math.cos(age*.15)*kick*.65);
       }else{
         const q=(progress-(scene.impactStart??(scene.kind==='damage'?.12:.40)))/.22,amount=Math.min(2.5,cell*.05)*weight;
         c.translate(Math.sin(q*Math.PI*4)*amount,Math.cos(q*Math.PI*4)*amount*.45);
@@ -975,6 +983,7 @@ export class TacticalRenderer{
       [m.kind,Math.round(m.screenX),Math.round(m.screenY)]));
     Compass.draw(c,this.compassMarkers,{width:w,height:h});
     const actors=scene?A.sample(scene,progress):s.actors;
+    for(const crater of craters)W?.drawMeteorCrater?.(c,crater,{ox,oy,cell,width:s.width,height:s.height});
     globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,blocked:p=>R.blocked(s,p),summoningOwners:scene?.skill==='mirror-summon'?[scene.actor]:[],timeBirths:scene?.skill==='time-slash'?scene.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...q.origin}))||[]:[]});
     if(scene)this.drawEffect(scene,progress,false);
     // A dedicated guardian altar replaces the old '守' circle in v4 defense.
@@ -1088,7 +1097,7 @@ export class TacticalRenderer{
     for(const a of positions){
       const {x,y}=a;
       const sizeFactor=a.boss?2:1;
-      const px=ox+(x+sizeFactor/2+(a.sway||0))*cell,groundY=oy+(y+sizeFactor/2)*cell,py=Math.max(cell*.82,groundY-(a.lift||0)*cell),own=a.uid===this.uid,enemy=a.team!==mine?.team;
+      const px=ox+(x+sizeFactor/2+(a.sway||0))*cell,groundY=oy+(y+sizeFactor/2)*cell,py=a.meteor?groundY-(a.lift||0)*cell:Math.max(cell*.82,groundY-(a.lift||0)*cell),own=a.uid===this.uid,enemy=a.team!==mine?.team;
       const pose=Ambience.idlePose(a,now,!ambienceActive||reduced||animating);
       const actorPx=px+pose.dx*cell,actorPy=py+pose.dy*cell;
       c.save();c.globalAlpha=a.opacity??1;
@@ -1150,7 +1159,7 @@ export class TacticalRenderer{
     if(!frameless){c.strokeStyle='#d9c69380';c.lineWidth=1.5;c.strokeRect(ox+view.x*cell,oy+view.y*cell,cell*view.width,cell*view.height);}
     if(weight)c.restore();
     this.updateFocusAuras(g,positions,now);
-    if(!this.preview&&animating){
+    if(!this.preview&&(animating||craters.length)){
       // Combat animations keep their original smooth frame timing.
       this.frame=requestAnimationFrame(()=>this.draw());
     }else if(!this.preview&&!reduced&&(objectiveFxActive||ambienceActive||

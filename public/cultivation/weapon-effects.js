@@ -65,6 +65,95 @@
     if(style==='gravity'){const a=path[i],b=path[i+1],arc=.12*Math.sin(Math.PI*(n-i));pos.x-=(b.y-a.y)*arc;pos.y+=(b.x-a.x)*arc;}
     return {...pos,lift:style==='fall'?Math.sin(Math.PI*q)*1.15:style==='arc'?Math.sin(Math.PI*q)*.16:0,opacity:style==='swap'?.35+.65*Math.abs(2*q-1):1};
   }
+  // Meteor motion is vertical at both ends. The overhead transfer is hidden
+  // at the apex, never a visible diagonal jump across the board.
+  function meteorPose(origin,target,q){
+    q=clamp(q);const height=2.65;
+    if(q<.45){const u=q/.45;return {...origin,lift:height*(1-(1-u)**2),opacity:1,meteor:true};}
+    if(q<.62){const u=(q-.45)/.17;return {...(u<.5?origin:target),lift:height,opacity:Math.abs(2*u-1),meteor:true};}
+    const u=(q-.62)/.38;
+    return {...target,lift:height*(1-u*u*u),opacity:1,meteor:true};
+  }
+  const CRATER_MS=1450;
+  function meteorSegment(timeline){return timeline?.segments?.find(s=>s.gravity==='crash'&&s.origin&&s.target);}
+  function meteorClock(scene){
+    const s=meteorSegment(scene?.weaponTimeline);if(!s)return null;
+    const duration=scene.weaponTimeline.durationMs,at=s.impact/duration;
+    const stop=at+Math.min(.035,(1-at)*.12);
+    return {duration:850,pace:{sourceDuration:duration,contactTimes:[at],knots:[
+      {ms:0,p:0},{ms:230,p:at*.45},{ms:295,p:at*.62},{ms:455,p:at},
+      {ms:470,p:stop},{ms:585,p:stop},{ms:850,p:1}]}};
+  }
+  function meteorImpactMs(scene){
+    const s=meteorSegment(scene?.weaponTimeline);if(!s)return null;
+    const at=s.impact/scene.weaponTimeline.durationMs,knots=scene.pace?.knots;
+    if(!knots)return scene.duration*at;
+    for(let i=1;i<knots.length;i++){const a=knots[i-1],b=knots[i];if(b.p>=at&&b.p>a.p)return a.ms+(b.ms-a.ms)*(at-a.p)/(b.p-a.p);}
+    return scene.duration;
+  }
+  function meteorResidue(scene,elapsed){
+    const s=meteorSegment(scene?.weaponTimeline),impact=meteorImpactMs(scene);
+    if(!s||impact===null||elapsed<impact||elapsed>=impact+CRATER_MS)return null;
+    return {target:s.target,cells:s.cells,age:elapsed-impact};
+  }
+  function drawMeteorCrater(ctx,residue,v){
+    if(!residue||residue.age<0||residue.age>=CRATER_MS)return false;
+    const at=center(v,residue.target),size=v.cell,age=residue.age;
+    const fade=1-clamp((age-570)/(CRATER_MS-570)),radius=size*(.78+.14*clamp(age/100));
+    const poly=(scale,offset=0)=>Array.from({length:15},(_,i)=>{
+      const t=i*Math.PI*2/15+offset,r=radius*scale*(.89+.12*Math.sin(i*7.31));
+      return {x:at.x+Math.cos(t)*r,y:at.y+Math.sin(t)*r*.72};});
+    const shape=pts=>{ctx.beginPath();pts.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](p.x,p.y));ctx.closePath();};
+    ctx.save();ctx.beginPath();for(const tile of residue.cells||[])ctx.rect(v.ox+tile.x*size,v.oy+tile.y*size,size,size);ctx.clip();
+    ctx.globalAlpha=fade*.76;ctx.fillStyle='#513427';shape(poly(1.16));ctx.fill();
+    ctx.fillStyle='#201d22';shape(poly(.84,.14));ctx.fill();
+    ctx.fillStyle='#121319';shape(poly(.55));ctx.fill();
+    ctx.strokeStyle='#b07c57';ctx.lineWidth=Math.max(1,size*.052);shape(poly(.93));ctx.stroke();
+    for(let i=0;i<11;i++){
+      const t=i*Math.PI*2/11+.2,r=radius*(1.14+(i%4)*.24);
+      const a={x:at.x+Math.cos(t)*radius*.62,y:at.y+Math.sin(t)*radius*.48};
+      const b={x:at.x+Math.cos(t+.13)*r*.75,y:at.y+Math.sin(t+.13)*r*.52};
+      const c={x:at.x+Math.cos(t)*r,y:at.y+Math.sin(t)*r*.74};
+      ctx.strokeStyle='#241b21';ctx.globalAlpha=fade*.88;ctx.lineWidth=Math.max(1,size*.042);line(ctx,[a,b,c]);
+      ctx.strokeStyle='#e7a86c';ctx.globalAlpha=fade*.43*(1-clamp(age/850));ctx.lineWidth=Math.max(1,size*.018);line(ctx,[a,b]);
+    }
+    ctx.restore();return true;
+  }
+  function drawMeteor(ctx,s,v,above,reduced){
+    const size=v.cell,origin=center(v,s.origin),target=center(v,s.target),q=s.travel,b=s.impactProgress;
+    ctx.save();ctx.lineCap='round';
+    if(b<0){
+      const pose=meteorPose(s.origin,s.target,q),ground=center(v,pose),head={x:ground.x,y:ground.y-pose.lift*size};
+      if(!above){
+        ctx.strokeStyle='#b99aee';ctx.lineWidth=Math.max(1,size*.035);ctx.globalAlpha=.5;ring(ctx,target,size*(.7-.35*q));
+        ctx.strokeStyle='#e9bb78';ctx.globalAlpha=.6;ring(ctx,origin,size*(.38+.25*(1-q)));
+      }else if(!reduced){
+        const fall=q>=.62,tail=size*(fall?(.65+1.55*((q-.62)/.38)**2):.85);
+        ctx.translate(head.x,head.y);ctx.globalAlpha=.76*pose.opacity;
+        for(const [color,width,alpha] of [['#7351bd',.5,.3],['#d5a1ff',.27,.65],['#ffd090',.12,.95]]){
+          ctx.strokeStyle=color;ctx.lineWidth=size*width;ctx.globalAlpha=alpha*pose.opacity;
+          line(ctx,[{x:0,y:fall?-tail:tail*.8},{x:0,y:0}]);
+        }
+        if(fall){ctx.fillStyle='#fff0b3';ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(0,0,size*.18,0,Math.PI*2);ctx.fill();}
+      }
+    }else if(!above){
+      const shock=1-(1-b)**3;
+      ctx.beginPath();for(const tile of s.cells)ctx.rect(v.ox+tile.x*size,v.oy+tile.y*size,size,size);ctx.clip();
+      for(const [color,width,alpha] of [['#7b50a8',.17,.36],['#efad64',.075,.86],['#fff0bf',.025,.9]]){
+        ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,size*width);ctx.globalAlpha=(1-b)**1.4*alpha;
+        ctx.beginPath();ctx.ellipse(target.x,target.y,size*(.24+shock*3.25),size*(.16+shock*2.35),0,0,Math.PI*2);ctx.stroke();
+      }
+    }else{
+      const burst=1-(1-b)**2;
+      ctx.globalAlpha=(1-b)**3*.9;ctx.fillStyle='#fff1c9';ctx.beginPath();ctx.ellipse(target.x,target.y,size*(.2+burst*.7),size*(.16+burst*.52),0,0,Math.PI*2);ctx.fill();
+      if(!reduced)for(let i=0;i<18;i++){
+        const t=i*2.399963,dist=size*(.25+burst*(.7+i%5*.29)),x=target.x+Math.cos(t)*dist,y=target.y+Math.sin(t)*dist*.72-size*Math.sin(Math.PI*b)*(.25+i%4*.19);
+        ctx.globalAlpha=(1-b)**1.4;ctx.fillStyle=i%3===0?'#ffd798':'#9c694a';
+        ctx.beginPath();ctx.moveTo(x,y-size*.09);ctx.lineTo(x+size*.07,y+size*.06);ctx.lineTo(x-size*.06,y+size*.035);ctx.closePath();ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
   function motionPose(timeline,id,p){
     const t=clamp(p)*timeline.durationMs;let pose=null;
     for(const s of timeline.segments)for(const m of s.moves){
@@ -72,7 +161,8 @@
       const start=approach||['fall','swap'].includes(m.style)?s.start:s.impact;
       if(m.uid!==id)continue;
       if(t<start){if(!pose)pose={...m.path[0],lift:0,opacity:1};continue;}
-      pose=routePose(m.path,(t-start)/Math.max(1,(approach?s.impact:s.end)-start),m.style);
+      const q=(t-start)/Math.max(1,(approach?s.impact:s.end)-start);
+      pose=s.gravity==='crash'&&m.style==='fall'?meteorPose(m.path[0],m.path.at(-1),q):routePose(m.path,q,m.style);
     }
     return pose;
   }
@@ -191,6 +281,7 @@
     }
     for(const s of active(timeline,p)){
       if(drawSegment?.(s)===true)continue;
+      if(s.gravity==='crash'&&s.origin&&s.target){drawMeteor(ctx,s,v,above,reduced);continue;}
       const q=s.progress,b=s.impactProgress,origin=s.origin&&at(s.origin),target=s.target&&at(s.target),color=ink(s.tone);
       ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=Math.max(1,size*.045);
       if(!above){
@@ -374,5 +465,5 @@
     }
     ctx.restore();return state.objects.length>0;
   }
-  return Object.freeze({normalize,active,numberFrames,motionPose,sample,draw,drawNumbers,drawObjects,PRISM_SOUNDS,prismSoundCues,advancePrismSound,BELL_SOUNDS,bellSoundCues,advanceBellSound,WEAVE_SOUNDS,weaveSoundCues,advanceWeaveSound,TIME_SOUNDS,timeSoundCues,advanceTimeSound});
+  return Object.freeze({normalize,active,numberFrames,motionPose,sample,draw,drawNumbers,drawObjects,meteorPose,meteorClock,meteorImpactMs,meteorResidue,drawMeteorCrater,CRATER_MS,PRISM_SOUNDS,prismSoundCues,advancePrismSound,BELL_SOUNDS,bellSoundCues,advanceBellSound,WEAVE_SOUNDS,weaveSoundCues,advanceWeaveSound,TIME_SOUNDS,timeSoundCues,advanceTimeSound});
 });
