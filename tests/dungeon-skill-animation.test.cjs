@@ -158,10 +158,10 @@ test('four-step shove replays four distinct impacts in time order, never one com
   const events=fx.dungeonAnimationEvents(previous,next);
   assert.equal(events.length,4);
   assert.deepStrictEqual(events.map(e=>e.scene.step),[1,2,3,4]);
-  assert.deepStrictEqual(events.map(e=>e.scene.delayMs),[0,360,720,1080]);
+  assert.deepStrictEqual(events.map(e=>e.scene.delayMs),[0,680,1360,2040]);
   assert.deepStrictEqual(events.map(e=>e.scene.origin.x),[8,9,10,11]);
   assert.deepStrictEqual(events.map(e=>e.scene.target.x),[9,10,11,12]);
-  assert.ok(events.every(e=>e.scene.duration===360));
+  assert.ok(events.every(e=>e.scene.duration===680));
   assert.ok(events.every(e=>e.scene.moves.some(m=>m.timing==='chain-advance')));
   assert.deepStrictEqual(events.map(e=>e.scene.moves.find(m=>
     m.uid==='beast-1').path[1].x),[10,11,12,13]);

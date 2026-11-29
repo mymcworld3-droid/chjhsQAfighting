@@ -123,13 +123,13 @@ test('four-step chain samples one smoothed step per beat, including beast pushes
   const beast=events.find(e=>e.key==='enemy:beast-1');
   assert.ok(hero);assert.ok(beast);
   assert.equal(hero.scene.style,'chain');
-  assert.equal(hero.scene.duration,4*360);
+  assert.equal(hero.scene.duration,4*680);
   assert.deepStrictEqual(hero.scene.moves[0].path.map(p=>p.x),[2,3,4,5,6]);
   assert.deepStrictEqual(beast.scene.moves[0].path.map(p=>p.x),[6,7,8,9,10]);
   for(let i=0;i<4;i++){
-    near(sampleDungeonMovement({...hero,startedAt:0},i*360+180,A).position.x,
+    near(sampleDungeonMovement({...hero,startedAt:0},i*680+400,A).position.x,
       2+i+.5);
-    near(sampleDungeonMovement({...beast,startedAt:0},i*360+180,A).position.x,
+    near(sampleDungeonMovement({...beast,startedAt:0},i*680+442,A).position.x,
       6+i+.5);
   }
   assert.deepStrictEqual(sample({...hero},1).position,{x:6,y:2});

@@ -53,10 +53,10 @@ const actorsFor=room=>{
   return [...party,...enemies];
 };
 // Align each punch with one server-confirmed step and movement sample.
-const CHAIN_BEAT_MS=360;
+const CHAIN_BEAT_MS=680;
 const durationFor=id=>{
   const move=dungeonVisualMove(id);
-  return move==='dragon-guard'?460:
+  return move==='dragon-guard'?CHAIN_BEAT_MS:
     move==='sky-cloud'||move==='sky-sever'?500:
     move==='tiger-throw'?520:420;
 };
@@ -119,7 +119,7 @@ function buildSkill(uid,result,previous,next){
   const timeline=globalThis.QAWeaponEffects?.normalize(result.weaponTimeline);
   if(timeline){
     scene.weaponTimeline=timeline;scene.duration=timeline.durationMs;
-    const timing=globalThis.QAWeaponEffects.meteorClock?.(scene)||globalThis.QAWeaponEffects.coreClock?.(scene);if(timing)Object.assign(scene,timing);
+    const timing=result.skillId==='dragon-guard'?globalThis.QATacticalAnimation?.chainPace?.(scene):globalThis.QAWeaponEffects.meteorClock?.(scene)||globalThis.QAWeaponEffects.coreClock?.(scene);if(timing)Object.assign(scene,timing);
     if(timeline.segments.some(s=>s.bell||s.weave||s.mirror||s.time||s.gravity)){
       const hitIds=new Set(timeline.segments.flatMap(s=>s.hits.map(h=>h.uid)));
       scene.bellBeforeEnemies=(previous?.enemies||[]).filter(e=>hitIds.has(e.id)).map(e=>({...e,position:{...e.position}}));
@@ -147,6 +147,7 @@ function buildChain(uid,result,previous,next){
     scene.before=before.map(a=>({...a}));
     scene.step=step.step;
     scene.duration=CHAIN_BEAT_MS;
+    if(globalThis.QATacticalAnimation?.chainPace)Object.assign(scene,globalThis.QATacticalAnimation.chainPace(scene));
     scene.delayMs=index*CHAIN_BEAT_MS;
     events.push({key:uid+':skill:'+result.seq+':step:'+step.step,scene});
     before=before.map(a=>{

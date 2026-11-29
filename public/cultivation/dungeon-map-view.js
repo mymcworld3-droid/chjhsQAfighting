@@ -25,7 +25,7 @@ import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './dungeon-boss-hit.js';
 import './dungeon-skill-resolution.js?v=20261129-core-fist-v2';
-import './tactical-animation.js?v=20261129-stellar-core-v1';
+import './tactical-animation.js?v=20261129-chain-pace-v1';
 import './tactical-skill-effects.js?v=20261129-core-fist-v2';
 import './tactical-ambience.js';
 // Ongoing cooperative rooms created before weapon slots existed must display
@@ -43,8 +43,8 @@ import {dungeonEnvironmentPlan} from './dungeon-environment-effects.js';
 import {dungeonBossTransition} from './dungeon-boss-visuals.js';
 import './tactical-threat-visuals.js';
 import {dungeonThreatPlan,dungeonIncomingDamage} from './dungeon-threat-plan.js';
-import {dungeonAnimationEvents,paintDungeonScene,drawDungeonHitNumbers} from './dungeon-skill-animation.js?v=20261129-stellar-core-v1';
-import {dungeonMovementEvents,sampleDungeonMovement,continueDungeonMovement,previewDungeonMovement} from './dungeon-movement-animation.js';
+import {dungeonAnimationEvents,paintDungeonScene,drawDungeonHitNumbers} from './dungeon-skill-animation.js?v=20261129-chain-pace-v1';
+import {dungeonMovementEvents,sampleDungeonMovement,continueDungeonMovement,previewDungeonMovement} from './dungeon-movement-animation.js?v=20261129-chain-pace-v1';
 import {dungeonEnemyReactionEvents} from './dungeon-enemy-animation.js';
 
 // The dungeon shares the trial's fullscreen quarter-dial presentation;

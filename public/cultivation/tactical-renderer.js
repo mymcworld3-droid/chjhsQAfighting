@@ -12,7 +12,7 @@ import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261129-core-fist-v2';
-import './tactical-animation.js?v=20261129-stellar-core-v1';
+import './tactical-animation.js?v=20261129-chain-pace-v1';
 import './tactical-skill-effects.js?v=20261129-core-fist-v2';
 import './tactical-camera.js';
 import './tactical-ambience.js?v=20261118-pve-visual-v2';

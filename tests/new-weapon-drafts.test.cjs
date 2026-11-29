@@ -45,7 +45,8 @@ test('mark FIFO, duplicate marks, blocked placement, per-owner separation and pu
 });
 test('echo FIFO allows distinct timestamps at the same location; mirror is unique and derived',()=>{
   let s=O.empty();s=put(s,'echo',p(1,1));s=put(s,'echo',p(2,2),1);s=put(s,'echo',p(2,2),2);
-  assert.deepEqual(O.owned(s,'u','echo').map(o=>o.generatedAt),[1,2]);
+  assert.deepEqual(O.owned(s,'u','echo').map(o=>o.generatedAt),[0,1,2]);
+  s=put(s,'echo',p(2,2),3);assert.deepEqual(O.owned(s,'u','echo').map(o=>o.generatedAt),[1,2,3]);
   s=put(s,'mirror',null);s=put(s,'mirror',null,1);
   const mirrors=O.owned(s,'u','mirror');assert.equal(mirrors.length,1);
   assert.equal(Object.hasOwn(mirrors[0],'position'),false);

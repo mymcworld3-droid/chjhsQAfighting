@@ -169,11 +169,25 @@ test('multihit stops remain chronological and queues have bounded total presenta
   for(const s of queue)assert.ok(Math.abs(A.playbackProgress(s,s.duration)-1)<1e-9);
 });
 
-test('all 18 original slots preserve their native clock, including shared aliases',()=>{
+test('original slots other than deliberately paced four-step shove preserve their native clock',()=>{
   const manuals=require('../public/cultivation/manual-rules.js');
   for(const book of manuals.BOOKS.filter(b=>!b.release))for(const sk of book.skills){
     const scene={kind:'cast',skill:sk.id,actor:'u',duration:600,before:[{uid:'u'}],parallelImpact:true,impactStart:.4,numbers:[{uid:'e',damage:1}]};
+    if(sk.id==='dragon-guard'){assert.equal(A.paceScenes([scene])[0].duration,680);continue;}
     const input=[scene];assert.equal(A.paceScenes(input),input,sk.id);
     assert.equal(A.playbackProgress(scene,300),.5);
   }
+});
+
+
+test('four-step shove preserves authored contacts and slows each committed beat, including V2 mirror copies',()=>{
+ const scene={kind:'cast',skill:'dragon-guard',actor:'u',duration:460,before:[{uid:'u'}],impactStart:.15,numbers:[{uid:'e',damage:10}],parallelImpact:true};
+ const queue=A.paceScenes(Array.from({length:4},()=>({...scene})));
+ assert.equal(queue.reduce((n,s)=>n+s.duration,0),2720);
+ for(const s of queue){assert.equal(A.playbackProgress(s,160),.15);assert.equal(A.playbackProgress(s,190),A.playbackProgress(s,255));assert.equal(A.playbackProgress(s,680),1);}
+ const timeline={durationMs:600,segments:Array.from({length:4},(_,i)=>({start:i*150,impact:i*150+75,end:(i+1)*150,hits:[{uid:'e',damage:10}]})).flatMap(s=>[s,{...s,mirrorAvatar:true}])};
+ const v2=A.paceScene({...scene,weaponTimeline:timeline});assert.equal(v2.duration,2720);
+ assert.equal(v2.pace.contactTimes.length,4);
+ for(let i=0;i<4;i++){assert.equal(A.playbackProgress(v2,i*680+160),(i*150+75)/600);assert.equal(A.playbackProgress(v2,i*680+195),A.playbackProgress(v2,i*680+250));}
+ const miss=A.paceScene({...scene,numbers:[]});assert.equal(miss.pace.contactTimes.length,0);assert.equal(miss.pace.knots.filter((k,i)=>i&&k.p===miss.pace.knots[i-1].p).length,0);
 });

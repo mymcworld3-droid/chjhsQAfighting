@@ -277,7 +277,30 @@
     if(scene?.parallelImpact&&scene.numbers?.some(damaging))return [scene.impactStart??.4];
     return [];
   }
+  // Four-step shove uses a deliberate rhythm rather than the generic short
+  // cast clock. The original fist artwork and every committed route remain.
+  const CHAIN_BEAT_MS=680;
+  function chainPace(scene){
+    const original=scene.duration,segments=scene.weaponTimeline?.segments;
+    const beats=segments?Array.from(new Map(segments.map(s=>[s.start,s])).keys()).sort((x,y)=>x-y).map(start=>{
+      const group=segments.filter(s=>s.start===start),first=group[0],total=scene.weaponTimeline.durationMs;
+      return {start:start/total,at:first.impact/total,end:Math.max(...group.map(s=>s.end))/total,hit:group.some(s=>s.hits?.some(damaging))};
+    }):[{start:0,at:scene.impactStart??.15,end:1,hit:!!scene.numbers?.some(damaging)}];
+    const knots=[{ms:0,p:0}],contactTimes=[];
+    for(const [i,beat] of beats.entries()){
+      const offset=i*CHAIN_BEAT_MS,stop=beat.at+(beat.end-beat.start)*.10;
+      if(beat.start>knots.at(-1).p)knots.push({ms:offset,p:beat.start});
+      knots.push({ms:offset+160,p:beat.at},{ms:offset+185,p:Math.min(stop,beat.end)});
+      if(beat.hit){contactTimes.push(beat.at);knots.push({ms:offset+260,p:Math.min(stop,beat.end)});}
+      knots.push({ms:offset+CHAIN_BEAT_MS,p:beat.end});
+    }
+    return {...scene,duration:beats.length*CHAIN_BEAT_MS,pace:{knots,sourceDuration:original,contactTimes}};
+  }
+  function chainBeatProgress(elapsed,hit=true){
+    return playbackProgress(chainPace({duration:CHAIN_BEAT_MS,impactStart:.15,numbers:hit?[{damage:1}]:[]}),elapsed);
+  }
   function paceScene(scene){
+    if(scene.kind==='cast'&&moveFor(scene.skill)==='dragon-guard')return chainPace(scene);
     const meteor=weaponEffects()?.meteorClock(scene);if(meteor)return {...scene,...meteor};
     const core=weaponEffects()?.coreClock?.(scene);if(core)return {...scene,...core};
     if(scene.kind!=='cast'||!manuals()?.BY_SKILL?.[scene.skill]||scene.before?.find(a=>a.uid===scene.actor)?.bot)return scene;
@@ -309,7 +332,7 @@
   }
   function paceScenes(scenes){
     // Standalone original weapons keep the original V1 animation clock.
-    const paced=scenes.map(s=>s.kind==='cast'&&!s.weaponTimeline&&manuals()?.BY_SKILL?.[s.skill]&&!manuals().BY_BOOK[manuals().BY_SKILL[s.skill].manualId]?.release?s:paceScene(s));
+    const paced=scenes.map(s=>s.kind==='cast'&&moveFor(s.skill)==='dragon-guard'?chainPace(s):s.kind==='cast'&&!s.weaponTimeline&&manuals()?.BY_SKILL?.[s.skill]&&!manuals().BY_BOOK[manuals().BY_SKILL[s.skill].manualId]?.release?s:paceScene(s));
     if(paced.every((s,i)=>s===scenes[i]))return scenes;
     const total=paced.reduce((sum,s)=>sum+s.duration,0);
     // Bound long multi-monster queues; the canonical plan still caps at 4200ms.
@@ -426,5 +449,5 @@
     }
     return actors;
   }
-  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,paceScene,paceScenes,playbackProgress,pacedContact});
+  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,playbackProgress,pacedContact});
 });

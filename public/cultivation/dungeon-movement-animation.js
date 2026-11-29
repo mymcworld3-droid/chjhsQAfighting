@@ -8,7 +8,7 @@ const step=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y)===1;
 const onMap=(map,p)=>point(p)&&p.x>=0&&p.y>=0&&
   p.x<map?.width&&p.y<map?.height&&map.tiles?.[p.y*map.width+p.x]>0;
 const clamp=n=>Math.max(0,Math.min(1,n));
-const CHAIN_BEAT_MS=360;
+const CHAIN_BEAT_MS=680;
 function routeFor(oldMember,newMember,map){
   const from=oldMember?.position,to=newMember?.position;
   if(!onMap(map,from)||!onMap(map,to)||same(from,to))return null;
@@ -39,7 +39,7 @@ function routeFor(oldMember,newMember,map){
     return [copy(from),copy(to)];
   return null; // Missed revisions: snap instead of inventing a route through walls.
 }
-const travel=(key,path,style='walk',bot=false)=>{
+const travel=(key,path,style='walk',bot=false,chainHits=null)=>{
   // Trial timing and easing are provided by the trial's shared sampler.
   const duration=style==='chain'?(path.length-1)*CHAIN_BEAT_MS:
     style==='dash'||style==='push'?300:
@@ -48,7 +48,7 @@ const travel=(key,path,style='walk',bot=false)=>{
   return {key,scene:{kind:'move',style,actor:uid,visualVersion:1,
     before:[{uid,x:path[0].x,y:path[0].y,bot,hp:100,shield:0}],
     after:[{uid,x:path.at(-1).x,y:path.at(-1).y,bot,hp:100,shield:0}],
-    moves:[{uid,path}],numbers:[],duration}};
+    moves:[{uid,path}],numbers:[],duration,...(chainHits?{chainHits}:{})}};
 };
 // Presentation only; every tile is validated again by the C-room.
 export function previewDungeonMovement(path,map,uid){
@@ -88,7 +88,7 @@ export function dungeonMovementEvents(previous,next,map){
       if(path.length===chain.length+1&&
           same(path.at(-1),member.position)&&
           path.some(p=>!same(p,path[0]))){
-        events.push(travel('member:'+uid,path,'chain'));
+        events.push(travel('member:'+uid,path,'chain',false,chain.map(beat=>beat.hits?.some(h=>h.damage>0||h.shieldDamage>0)??!!beat.visualMoves?.length)));
         continue;
       }
     }
@@ -128,7 +128,7 @@ export function dungeonMovementEvents(previous,next,map){
       }
       if(path.length===chain.chainSteps.length+1&&
           same(path.at(-1),enemy.position)){
-        events.push(travel('enemy:'+enemy.id,path,'chain',true));
+        events.push(travel('enemy:'+enemy.id,path,'chain',true,chain.chainSteps.map(beat=>beat.hits?.some(h=>h.damage>0||h.shieldDamage>0)??!!beat.visualMoves?.length)));
         continue;
       }
     }
@@ -154,7 +154,9 @@ export function sampleDungeonMovement(entry,now,shared=globalThis.QATacticalAnim
   if(scene.style==='chain'){
     const path=scene.moves[0].path,beats=path.length-1;
     const index=Math.min(beats-1,Math.floor(elapsed/CHAIN_BEAT_MS));
-    local=clamp((elapsed-index*CHAIN_BEAT_MS)/CHAIN_BEAT_MS);
+    const ms=elapsed-index*CHAIN_BEAT_MS;
+    local=shared?.chainBeatProgress?.(ms,scene.chainHits?.[index]??true)??clamp(ms/CHAIN_BEAT_MS);
+    if(scene.before[0].bot)local=clamp((local-.15)/.85);
     pose={...scene,style:'walk',
       before:[{...scene.before[0],x:path[index].x,y:path[index].y}],
       moves:[{uid:scene.actor,path:[path[index],path[index+1]]}]};
