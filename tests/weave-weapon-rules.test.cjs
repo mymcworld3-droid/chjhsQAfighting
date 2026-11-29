@@ -68,7 +68,7 @@ test('weave through-wall hits agree in trial and dungeon while mark still stops 
   Object.assign(s,{width:13,height:13,blocks:[wall],objective:null,actors:s.actors.slice(0,2),weaponObjects:marks(points)});
   Object.assign(s.actors[0],{...origin,atk:100,stamina:10});
   Object.assign(s.actors[1],{...enemy,hp:1000,maxHp:1000,shield:0,guard:0,counter:0,boss:false,footprint:{width:1,height:1}});
-  for(const [id,aim,first,damage] of [['weave-thread',p(2,8),p(2,2),225],['weave-domain',origin,null,320]]){
+  for(const [id,aim,first,damage] of [['weave-thread',p(2,8),p(2,2),225],['weave-domain',origin,null,420]]){
     const out=R.previewCast(s,s.actors[0],sk(id),aim,first),{map,room:r}=room(points,enemy,[wall]);
     assert.equal(out.hits[0].damage,damage);assert.ok(!out.cells.some(q=>G.key(q)===G.key(wall)));
     const actual=C.resolveCast(r,'u',map,sk(id),{target:aim,first,seq:1,base:100});

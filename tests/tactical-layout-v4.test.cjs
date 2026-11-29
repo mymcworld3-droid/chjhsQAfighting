@@ -10,17 +10,17 @@ function scene(stage){
   return s;
 }
 test('v4 schedule and seeded layouts are stable and retain v3 compatibility',()=>{
-  const modes=['elimination','elimination','elimination','elimination','elimination','defense','elimination','sealing','elimination','boss','defense','sealing','elimination','defense','boss','elimination','sealing','elimination','defense','boss'];
+  const modes=['elimination','elimination','elimination','elimination','boss','defense','elimination','sealing','elimination','boss','defense','sealing','elimination','defense','boss','elimination','sealing','elimination','defense','boss'];
   for(let stage=1;stage<=35;stage++){
     const l=R.stageLayout('schedule',stage,4);assert.deepEqual(l,R.stageLayout('schedule',stage,4));
     if(stage<=20)assert.equal(l.mode,modes[stage-1]);
     if(stage>20&&stage%5===0){assert.equal(l.mode,'boss');assert.deepEqual(Array.from({length:4},(_,i)=>R.stageLayout('schedule',stage-4+i,4).mode).sort(),['defense','elimination','elimination','sealing']);}
   }
   assert.equal(R.stageLayout('schedule',6,3).mode,'transport');
-  assert.deepEqual([10,15,20].map(n=>R.stageLayout('schedule',n,4).enemies[0].bossKind),['rock','vine','flame']);
+  assert.deepEqual([5,10,15,20].map(n=>R.stageLayout('schedule',n,4).enemies[0].bossKind),['rock','rock','vine','flame']);
 });
 test('v4 generated objectives are connected and boss has room to move',()=>{
-  for(let seed=0;seed<100;seed++)for(const stage of [6,8,10,11,12,14,15,17,19,20,24,25]){
+  for(let seed=0;seed<100;seed++)for(const stage of [5,6,8,10,11,12,14,15,17,19,20,24,25]){
     const l=R.stageLayout('seed-'+seed,stage,4),walls=new Set(l.blocks.map(R.key)),seen=new Set([R.key(l.spawn)]),q=[l.spawn];
     for(let i=0;i<q.length;i++)for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){const p={x:q[i].x+dx,y:q[i].y+dy},k=R.key(p);if(p.x>=0&&p.x<l.width&&p.y>=0&&p.y<l.height&&!walls.has(k)&&!seen.has(k)){seen.add(k);q.push(p);}}
     assert.equal(seen.size,l.width*l.height-l.blocks.length,`${seed}/${stage}`);
@@ -98,4 +98,15 @@ test('defense completion and rewards are settled only once on a retried request'
   const win=await api.command(db,'u1',req,now),again=await api.command(db,'u1',req,now);
   assert.equal(win.winner,'player');assert.equal(win.nextStage,2);assert.equal(again.nextStage,2);
   assert.equal(db.records.get(api.PLAYERS+'/u1').trial.stage,2);assert.equal(db.records.get('users/u1').stats.gold,150);
+});
+
+test('stage five introduces a single valid rock boss, preserves legacy stage five and clears by defeating the boss',()=>{
+  for(let seed=0;seed<50;seed++){
+    const l=R.stageLayout('early-boss-'+seed,5,4);
+    assert.equal(l.mode,'boss');assert.equal(l.enemies.length,1);assert.equal(l.enemies[0].species,8);assert.equal(l.enemies[0].bossKind,'rock');
+    assert.deepEqual(l.enemies[0].footprint,{width:2,height:2});assert.equal(l.objective.bossUid,'monster-0');
+    assert.equal(R.stageLayout('early-boss-'+seed,5,3).mode,'elimination');
+  }
+  let s=scene(5);Object.assign(s.actors[0],{x:2,y:3,stamina:10});Object.assign(s.actors[1],{x:4,y:3,hp:1});
+  s=R.apply(s,'u',{type:'attack',x:4,y:3},now);assert.equal(s.winner,'player');assert.equal(s.status,'finished');
 });

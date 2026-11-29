@@ -474,7 +474,7 @@
     }
     for(const b of blocks)if(b.kind==='water')ground[b.y*width+b.x]=4;
     const pool=theme.enemies.filter(id=>MONSTERS[id].unlockStage<=stage),enemyCells=[];
-    const count=mode==='elimination'?Math.min(4,1+Math.floor((stage-1)/3)):mode==='transport'?(wantsBreakthrough?6+Math.floor(er()*4):3+Math.floor(er()*4)):mode==='sealing'?2+Math.floor(er()*4):1+Math.floor(er()*4);
+    const count=mode==='elimination'?Math.min(4,1+Math.floor((stage-1)/3)):mode==='transport'?(wantsBreakthrough?6+Math.floor(er()*4):3+Math.floor(er()*4)):mode==='sealing'?2+Math.floor(er()*4):stage===5?1:1+Math.floor(er()*4);
     function routeBetween(start,end){
       const wall=new Set(blocks.map(key)),q=[start],parent=new Map([[key(start),null]]);
       for(let i=0;i<q.length&&!parent.has(key(end));i++)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
@@ -531,7 +531,7 @@
     const stream=name=>seeded(String(seed)+':stage:'+stage+':v4:'+name);
     const pick=(r,items)=>items[Math.floor(r()*items.length)];
     const shuffle=(r,items)=>{items=items.slice();for(let i=items.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;};
-    const schedule=['elimination','elimination','elimination','elimination','elimination','defense','elimination','sealing','elimination','boss','defense','sealing','elimination','defense','boss','elimination','sealing','elimination','defense','boss'];
+    const schedule=['elimination','elimination','elimination','elimination','boss','defense','elimination','sealing','elimination','boss','defense','sealing','elimination','defense','boss','elimination','sealing','elimination','defense','boss'];
     let mode;
     if(stage<=20)mode=schedule[stage-1];
     else {
@@ -603,12 +603,15 @@
         const index=spots.findIndex(candidate=>!enemyCells.some(c=>key(c)===key(candidate))&&connected([...enemyCells,candidate].filter(c=>!bossCells.some(b=>key(b)===key(c)))));
         if(index<0)break;p=spots.splice(index,1)[0];
       }
-      const bossSpecies=[8,5,10][(Math.floor(stage/5)-2)%3];
+      // Stage five introduces the rock boss alone; keep the established
+      // rotation from stage ten onward, including the original seed draws.
+      const bossIndex=stage===5?0:(Math.floor(stage/5)-2)%3;
+      const bossSpecies=[8,5,10][bossIndex];
       const species=mode==='boss'&&i===0?bossSpecies:i===0&&introduced?introduced.species:pick(er,pool);
       const boss=mode==='boss'&&i===0;
       enemyCells.push(...(boss?bossCells:[p]));
       const role=mode==='defense'?'assault':mode==='sealing'&&i%2?'guard':mode==='boss'&&!boss?'guard':'chase';
-      enemies.push({...p,species,name:boss?['巖甲巨獸','巨型妖藤','赤焰巨獸'][(Math.floor(stage/5)-2)%3]:TRIAL_ENEMIES[species],role,home:{...p},...(boss?{boss:true,bossKind:['rock','vine','flame'][(Math.floor(stage/5)-2)%3],footprint:{width:2,height:2}}:{}),
+      enemies.push({...p,species,name:boss?['巖甲巨獸','巨型妖藤','赤焰巨獸'][bossIndex]:TRIAL_ENEMIES[species],role,home:{...p},...(boss?{boss:true,bossKind:['rock','vine','flame'][bossIndex],footprint:{width:2,height:2}}:{}),
         hpFactor:(species===8||species===18?3.8:2.8+er()*.6)*(1+Math.min(stage-1,30)*.035),
         attackFactor:(species===18?.7:.48+er()*.15)*(1+Math.min(stage-1,30)*.025),
         intentRange:[3,6,12,18].includes(species)?3:2,intentRadius:species===18?1:0,moveSteps:species===8||species===18?1:2,level:stage});
