@@ -56,7 +56,7 @@ function longGrowth(){
   for(let k=0;k<3;k++)for(const [id,n] of Object.entries(M.killExpAwards(stage,pair,pair[k%2])))exp[id]=(exp[id]||0)+n;
   for(const id of pair)exp[id]=(exp[id]||0)+2*M.expForBeast(stage);
   const s={manualExp:{u:exp}};
-  raw=API.applyManualKills(s,'u',raw).state;
+  raw=M.weaponize(API.applyManualKills(s,'u',raw).state);
   const replay=API.applyManualKills(s,'u',raw);
   assert.equal(replay.changed,false,'duplicate ledger');
   assert.deepEqual(replay.state,raw);
