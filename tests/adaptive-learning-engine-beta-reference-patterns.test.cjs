@@ -1,0 +1,113 @@
+'use strict';
+const test=require('node:test'),a=require('node:assert/strict'),{createHash}=require('node:crypto');
+const E=require('../adaptive-learning-engine-beta-document-evidence.cjs');
+const S=require('../adaptive-learning-engine-beta-reference-search.cjs');
+const hash=b=>createHash('sha256').update(b).digest('hex');
+const url='https://school.edu.tw/example-1';
+const source={allowGeminiProcessing:true,sourceId:'s1',revision:1,url,revoked:false,independentSource:true,fetchPermission:true,allowTemporaryExtraction:true,fetchRightsEvidence:'synthetic fixture only',pageKind:'individual-example',noFullExam:true};
+const target={book:{bookId:'book1'},node:{id:'c1'},graphHash:'a'.repeat(64),mode:'計算',revision:1};
+function doc(text,mime='text/plain'){const bytes=Buffer.from(text);return {requestedURL:url,canonicalURL:url,redirects:[],bytes,byteLength:bytes.length,contentHash:hash(bytes),contentType:mime};}
+const text='Question: Synthetic fixture: calculate the result.\nAnswer: fixture answer\nAuthor: Fixture author\nLicense: CC BY 4.0';
+const review=x=>({allowGeminiProcessing:true,publicContentPrivacyVerified:true,fingerprint:x.fingerprint,status:'approved',method:'human-original-source-comparison',authorship:'human-original',revoked:false,originalTextMatched:true,questionComplete:true,answerVerified:true,scopeVerified:true,rightsVerified:true,thirdPartyChecked:true,attributionReady:true,allowAnalysis:true,allowGeneration:true,allowSharedReuse:true,license:'CC-BY-4.0',reviewer:'synthetic fixture',reviewEvidence:'fixture only',rightsEvidenceId:'fixture only',answerEvidence:'fixture only',scopeEvidence:'fixture only',attribution:'fixture only',authorOrInstitution:'Fixture author',reviewedAt:'2026-01-01T00:00:00Z'});
+
+const Editor=require('../adaptive-learning-engine-beta-scope-editor.cjs'),Cur=require('../adaptive-learning-engine-beta-curriculum.cjs');
+const selection={grade:'高中二年級',subject:'數學A',bookId:'hanlin-115-math-3a'};
+const permission=()=>({education:true,grounding:true,referenceDiscovery:true});
+const scopeHash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+async function fixture(sel=selection,skill='coordinate-dot'){
+ const b=Cur.findBook(sel),sections=Cur.sections(b);
+ const document=s=>{const bytes=Buffer.from('synthetic '+s);return {canonicalURL:'https://school.edu.tw/'+s,bytes,contentHash:createHash('sha256').update(bytes).digest('hex'),byteLength:bytes.length,contentType:'text/plain',retrievedAt:100};};
+ const review=(d,x)=>({canonicalURL:d.canonicalURL,contentHash:d.contentHash,status:'approved',revoked:false,independentSource:true,originalTextMatched:true,rightsVerified:true,allowMetadataReuse:true,reviewer:'test fixture',reviewEvidence:'test fixture',rightsEvidence:'test fixture',locator:'p1',reviewedAt:200,...x});
+ const d=document('toc'),proof={records:[{document:d,review:review(d,{kind:'textbook-toc',sourceKind:'publisher-toc',publisherAuthorityVerified:true,book:Cur.identity(b),sections:sections.map(s=>({...s,locator:'p'+s.ordinal}))})}],boundaryRecords:[]};
+ const editor=Editor.createEditor({resolveEvidence:async()=>proof,uuid:()=> 's1',now:()=>1000});
+ const p=await editor.preview(sel),n=p.graph.concepts.find(x=>x.key===skill),parent=p.graph.concepts.find(x=>x.id===n.parentId);
+ for(const x of [n,parent]){const d=document(x.id);proof.boundaryRecords.push({document:d,review:review(d,{kind:'concept-boundary',conceptId:x.id,sectionId:x.sectionId,scopeAuthorityVerified:true,descriptorHash:x.descriptorHash,tocEvidenceHash:x.tocEvidenceHash})});}
+ const verified=await editor.preview(sel);
+ let scope=await editor.save({append:async(k,v)=>v},'u1',{scopeId:null,expectedRevision:0,selection:sel,selectedIds:[n.id],exclusionText:'',graphHash:verified.graphHash});
+ scope.rawInput='私人資料 PRIVATE 0912345678';
+ const session={read:async()=>structuredClone(scope)},request={scopeId:scope.scopeId,scopeRevision:1,conceptId:n.id,assessmentMode:n.assessmentModes[0]};
+ return {editor,proof,request,session,n,parent,get scope(){return scope;},change:x=>{scope=x;}};
+}
+const hit=(url,title)=>({url,title,type:'url_citation',start_index:0,end_index:2});
+function payload(hits,queries=['public search']){
+ return {status:'completed',steps:[{type:'google_search_call',arguments:{queries}},{type:'google_search_result',result:[]},{type:'model_output',content:[{type:'text',text:'example',annotations:hits}]}]};
+}
+function fakeRouter(invoke){
+ return {buildTaskProviders:(task,o)=>{a.equal(o.geminiOnly,true);return [{type:'gemini',model:'gemini-3.6-flash'}];},requestGeminiGrounding:invoke};
+}
+
+const fullPermission=()=>({...permission(),referenceExtraction:true});
+function serviceOptions(f,extra={}){
+ return {editor:f.editor,authorize:fullPermission,searchBudget:S.createSearchBudget(),fetchBudget:require('../adaptive-learning-engine-beta-search.cjs').quota(),
+ router:fakeRouter(async(p,q)=>{a.ok(!q.includes('PRIVATE'));return payload([hit(url,'二維坐標內積計算 例題')]);}),...extra};
+}
+
+const A=require('../adaptive-learning-engine-beta-reference-patterns.cjs');
+const valid={scopeFit:true,purpose:'calculate',stemStructure:'direct',dataPresentation:'numeric',reasoningSteps:['select-relation','substitute','compute'],distractorMisconceptions:['wrong-relation'],difficulty:2};
+const auth=()=>({...fullPermission(),referenceAnalysis:true,referenceContentProcessing:true});
+const q=()=>require('../adaptive-learning-engine-beta-search.cjs').quota();
+const pattern=(d=valid,s=source,t=target,body=text,kind='human-attributed')=>{const x=E.extract(doc(body),s,t);return A.patternFor({...x,license:'CC-BY-4.0',sourceType:kind},d);};
+const rankingTarget={bookId:target.book.bookId,conceptId:target.node.id,graphHash:target.graphHash,assessmentMode:target.mode};
+function response(u,body=text){return u.pathname==='/robots.txt'?{status:404,headers:{},bytes:Buffer.alloc(0)}:{status:200,headers:{'content-type':'text/plain'},bytes:Buffer.from(body)};}
+test('pattern schema rejects freeform, unknown fields, invented approvals, wrong scope and difficulty',()=>{
+ for(const x of [{...valid,scopeFit:false},{...valid,sourceApproved:true},{...valid,difficulty:6},{...valid,reasoningSteps:['copy source answer']},{...valid,distractorMisconceptions:['wrong-sign','wrong-sign']},{...valid,secondaryConceptIds:['other']}])a.equal(A.normalize(x),null);
+ const p=pattern();a.equal(p.difficultyEvidence,'estimated');a.equal(p.difficultySampleSize,null);a.equal(p.qualityStatus,'candidate');a.equal(p.usableForGeneration,false);a.ok(!JSON.stringify(p).includes('calculate the result'));
+});
+test('retrieval selects two to three genuinely distinct patterns, not cosmetic variants or cross-scope rows',()=>{
+ const p=pattern(),copy=pattern({...valid,dataPresentation:'symbolic'},source,target,text.replace('result','value')),
+ second=pattern({...valid,purpose:'compare',stemStructure:'comparison',reasoningSteps:['compare','infer-condition']},source,target,text.replace('result','comparison')),
+ third=pattern({...valid,purpose:'justify',stemStructure:'conditional',reasoningSteps:['evaluate-claim','justify-conclusion']},source,target,text.replace('result','claim')),
+ cross=pattern({...valid,purpose:'design'},source,{...target,node:{id:'other'}},text.replace('result','experiment'));
+ a.equal(p.structureFingerprint,copy.structureFingerprint);
+ const r=A.rankPatterns([p,copy,second,third,cross],rankingTarget);a.equal(r.actual,3);a.equal(new Set(r.patterns.map(x=>x.structureFingerprint)).size,3);a.ok(r.patterns.every(x=>x.primaryConceptId==='c1'));
+ a.equal(A.rankPatterns([p,copy],rankingTarget).status,'reference-insufficient');a.equal(A.rankPatterns([],rankingTarget).status,'no-reference');
+});
+test('ranking favors verified official source and unused structures; invalid fingerprints are dropped',()=>{
+ const p=pattern(),official=pattern({...valid,purpose:'compare',reasoningSteps:['compare']},source,target,text.replace('result','comparison'),'official');
+ const r=A.rankPatterns([p,official,{...p,structureFingerprint:'f'.repeat(64)}],rankingTarget,{limit:2,recentFingerprints:[p.structureFingerprint]});a.equal(r.patterns[0].sourceType,'official');a.equal(r.actual,2);
+});
+async function options(f,{row=source,reviewOverride,invoke,body=text,permission=auth}={}){
+ const t=await S.resolveTarget(f.session,'u1',f.request,{editor:f.editor}),x=E.extract(doc(body),row,t);
+ const rv=reviewOverride??(x?review(x):null);
+ return {...serviceOptions(f),authorize:permission,analysisBudget:q(),lookupSource:async()=>row,lookupReview:async()=>rv,
+ transport:async u=>response(u,body),router:{...fakeRouter(async()=>payload([hit(url,'二維坐標內積計算 例題')])),requestGeminiHigh:invoke??(async()=>JSON.stringify(valid))}};
+}
+test('stage 10 to 11 Gemini-only analysis: exact approved excerpt and public scope, no learner data or raw output',async()=>{
+ const f=await fixture();let calls=0;
+ const opts=await options(f,{invoke:async(p,prompt,images,o)=>{
+  calls++;a.equal(p.type,'gemini');a.deepEqual(images,[]);a.equal(o.maxOutputTokens,1024);a.ok(o.signal);a.match(prompt,/calculate the result/);a.ok(!/PRIVATE|0912345678|Fixture author|synthetic fixture only|https:\/\/school/.test(prompt));return JSON.stringify(valid);
+ }});
+ const out=await A.createPatternService(opts)(f.session,'u1',f.request);a.equal(calls,1);a.equal(out.actual,1);a.equal(out.status,'reference-insufficient');a.deepEqual(out.approvedReferences,[]);a.ok(!JSON.stringify(out).includes('calculate the result'));
+});
+test('no source or Gemini transfer authorization means no model analysis; no invented fallback',async()=>{
+ const f=await fixture();let calls=0;const invoke=async()=>{calls++;return JSON.stringify(valid);};
+ for(const row of [{...source,allowGeminiProcessing:false},{...source,revoked:true}]){
+  const opts=await options(f,{row,invoke});a.equal((await A.createPatternService(opts)(f.session,'u1',f.request)).actual,0);
+ }
+ const opts=await options(f,{invoke});const original=await opts.lookupReview();
+ for(const patch of [{answerVerified:false},{allowGeminiProcessing:false},{publicContentPrivacyVerified:false},{scopeVerified:false},{rightsVerified:false}]){
+  a.equal((await A.createPatternService({...opts,analysisBudget:q(),searchBudget:S.createSearchBudget(),lookupReview:async()=>({...original,...patch})})(f.session,'u1',f.request)).actual,0);
+ }
+ await a.rejects(A.createPatternService({...opts,authorize:fullPermission})(f.session,'u1',f.request),e=>e.code==='reference-analysis-not-authorized');a.equal(calls,0);
+});
+test('privacy, malformed output and model scope mismatch fail closed',async()=>{
+ const f=await fixture();let calls=0;
+ const opts=await options(f,{body:text.replace('result','result 0912345678'),invoke:async()=>{calls++;return JSON.stringify(valid);}});
+ a.equal((await A.createPatternService(opts)(f.session,'u1',f.request)).actual,0);a.equal(calls,0);
+ for(const raw of ['not-json',JSON.stringify({...valid,scopeFit:false}),JSON.stringify({...valid,reasoningSteps:['raw answer']})]){
+  const o=await options(f,{invoke:async()=>raw});a.equal((await A.createPatternService(o)(f.session,'u1',f.request)).actual,0);
+ }
+});
+test('source or review withdrawal during model call discards results; scope revision is rechecked',async()=>{
+ const f=await fixture();let withdrawn=false;const opts=await options(f,{invoke:async()=>{withdrawn=true;return JSON.stringify(valid);}});
+ const rv=await opts.lookupReview();
+ await a.rejects(A.createPatternService({...opts,lookupReview:async()=>({...rv,revoked:withdrawn})})(f.session,'u1',f.request),e=>e.code==='example-source-withdrawn');
+ const g=await fixture(),o=await options(g,{invoke:async()=>{g.change({...g.scope,revision:2});return JSON.stringify(valid);}});
+ await a.rejects(A.createPatternService(o)(g.session,'u1',g.request),e=>e.code==='stale-scope-revision');
+});
+test('analysis quota counts failure and bounds model calls, 429 cooldown never retries',async()=>{
+ const f=await fixture();let calls=0;
+ const opts=await options(f,{invoke:async()=>{calls++;throw Object.assign(Error('upstream'),{httpStatus:429});}});
+ await a.rejects(A.createPatternService(opts)(f.session,'u1',f.request),e=>e.code==='reference-analysis-rate-limited');a.equal(calls,1);
+ await a.rejects(A.createPatternService(opts)(f.session,'u1',f.request),e=>e.code==='provider-cooldown');a.equal(calls,1);
+});

@@ -86,7 +86,7 @@ function metadata(x,review){
   eligibleForAnalysis:approved,usableForGeneration:false,cacheEligible:false};
 }
 const sharedBudget=quota({maxConcurrent:3,fetchDaily:120,ownerFetchDaily:12,fetchPerMinute:20});
-function createExampleEvidenceService({authorize=()=>false,lookupSource=async()=>null,lookupReview=async()=>null,editor,teacherReader,router,searchBudget,fetchBudget=sharedBudget,transport=T.requestBytes}={}){
+function createExampleEvidenceService({authorize=()=>false,lookupSource=async()=>null,lookupReview=async()=>null,editor,teacherReader,router,searchBudget,fetchBudget=sharedBudget,transport=T.requestBytes,consumeApproved=null}={}){
  const deps={editor,teacherReader},search=S.createReferenceSearch({...deps,authorize,router,budget:searchBudget});
  return async(session,owner,request)=>{
   if(!permitted(await authorize()))T.fail('example-extraction-not-authorized',503);
@@ -120,19 +120,51 @@ function createExampleEvidenceService({authorize=()=>false,lookupSource=async()=
     // Re-read review after scope and source checks. Nothing is persisted.
     const latest=await lookupReview(x.fingerprint);
     const reviewed=review&&latest&&digest(review)===digest(latest)&&reviewMatches(x,latest)?digest(latest):null;
-    results.push({x,recordHash,reviewed});
+    results.push({x,recordHash,reviewed,document:consumeApproved&&reviewed?document:null});
    }
    await current();
-   // Final withdrawal recheck across all results, including earlier entries.
-   const final=[];
-   for(const item of results){
+   // A consumer is server-owned, never a player-provided argument. It may
+   // inspect only the exact approved excerpt with additional AI transfer rights.
+   async function live(item){
+    await current();
     const b=item.x.binding,r=await lookupSource(b.sourceURL);
-    if(!sourceValid(r,b.sourceURL)||digest(r)!==item.recordHash)continue;
+    if(!sourceValid(r,b.sourceURL)||digest(r)!==item.recordHash)return null;
     const v=item.reviewed?await lookupReview(item.x.fingerprint):null;
-    if(item.reviewed&&(!v||digest(v)!==item.reviewed||!reviewMatches(item.x,v)))continue;
+    if(item.reviewed&&(!v||digest(v)!==item.reviewed||!reviewMatches(item.x,v)))return null;
     const last=await lookupSource(b.sourceURL);
-    if(!sourceValid(last,b.sourceURL)||digest(last)!==item.recordHash)continue;
-    final.push(metadata(item.x,v));
+    if(!sourceValid(last,b.sourceURL)||digest(last)!==item.recordHash)return null;
+    return {source:last,review:v};
+   }
+   const processed=[];
+   for(const item of results){
+    const state=await live(item);if(!state)continue;
+    let analysis=null;
+    if(consumeApproved&&item.document&&state.source.allowGeminiProcessing===true&&state.review?.allowGeminiProcessing===true&&state.review.publicContentPrivacyVerified===true){
+     const excerpt={};
+     for(const k of ['question','answer','support']){
+      const loc=item.x.binding.locator[k];if(!loc)continue;
+      const p=range(item.document.bytes,loc);
+      if(!p||p.hash!==item.x.binding.hashes[k])T.fail('example-content-changed',409);
+      excerpt[k]=p.text;
+     }
+     const assertFresh=async()=>{
+      const v=await live(item);
+      if(!v||v.source.allowGeminiProcessing!==true||v.review?.allowGeminiProcessing!==true||v.review.publicContentPrivacyVerified!==true)T.fail('example-source-withdrawn',409);
+     };
+     await assertFresh();
+     analysis=await consumeApproved({excerpt,target,binding:item.x.binding,fingerprint:item.x.fingerprint,license:state.review.license,sourceType:state.review.officialSourceVerified===true?'official':'human-attributed',assertFresh});
+     await assertFresh();
+    }
+    processed.push({item,analysis});
+   }
+   // Revalidate all earlier results again after any later model calls. No
+   // persistent writes or promotion; future consumers must revalidate again.
+   const final=[];
+   for(const {item,analysis} of processed){
+    const state=await live(item);if(!state)continue;
+    const row=metadata(item.x,state.review);
+    if(consumeApproved&&analysis!==null)row.analysis=analysis;
+    final.push(row);
    }
    await current();
    return {status:final.length?'evidence-candidates':'insufficient',candidates:final,fetchAttempts:attempts,httpCalls,approvedReferences:[],usableForGeneration:false};
