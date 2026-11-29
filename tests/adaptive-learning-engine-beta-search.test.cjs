@@ -166,3 +166,10 @@ test('provider and public fetch have bounded deadlines even when upstream does n
   const fetcher=T.createFetchProvider({allowedHosts:[H],transport:delayed,timeoutMs:100});
   await assert.rejects(fetcher.fetchDocument(BASE+'/exam.pdf'),code('timeout'));
 });
+
+test('text-only transport rejects PDF content type before collecting response body',async()=>{
+ let destroyed=false;
+ const request=(u,o,cb)=>{const req=new EventEmitter();req.end=()=>{const res=new EventEmitter();Object.assign(res,{statusCode:200,headers:{'content-type':'application/pdf'},destroy(){destroyed=true;}});cb(res);assert.equal(res.listenerCount('data'),0);};return req;};
+ await assert.rejects(T.requestBytes(new URL(BASE+'/unknown'),{resolve:async()=>[{family:4,address:'8.8.8.8'}],maxBytes:1024,signal:AbortSignal.timeout(1000),acceptedContentTypes:['text/plain','text/html'],request}),code('unsupported-document'));
+ assert.equal(destroyed,true);
+});

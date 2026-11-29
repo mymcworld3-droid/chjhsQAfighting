@@ -43,7 +43,7 @@ async function pin(host,{resolve=dns.lookup,signal}){
 }
 // All sockets are opened with a validated address pinned to DNS lookup.
 // TLS still verifies the original hostname. No agent, proxy or automatic redirect.
-async function requestBytes(u,{headers={},maxBytes,signal,resolve=dns.lookup,request=https.request}){
+async function requestBytes(u,{headers={},maxBytes,signal,resolve=dns.lookup,request=https.request,acceptedContentTypes=null}){
   u=safeURL(u.href,{query:true});
   for(const key of Object.keys(headers)){
     if(key==='Accept')continue;
@@ -51,11 +51,12 @@ async function requestBytes(u,{headers={},maxBytes,signal,resolve=dns.lookup,req
     fail('unsafe-header',400);
   }
   if(!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>8*1024*1024)fail('invalid-byte-limit',400);
+  if(acceptedContentTypes!==null&&(!Array.isArray(acceptedContentTypes)||!acceptedContentTypes.length||acceptedContentTypes.some(x=>!['text/plain','text/html'].includes(x))))fail('invalid-content-types',400);
   const address=await pin(u.hostname,{resolve,signal});
   if(signal.aborted)fail('timeout',504);
   return new Promise((resolveResult,reject)=>{
     let req;
-    const bad=e=>reject(signal.aborted?error('timeout',504):e?.code&&['too-large','unsupported-encoding','invalid-length','truncated-response','timeout'].includes(e.code)?e:error('network-failure'));
+    const bad=e=>reject(signal.aborted?error('timeout',504):e?.code&&['too-large','unsupported-encoding','invalid-length','truncated-response','timeout','unsupported-document'].includes(e.code)?e:error('network-failure'));
     try{
       req=request(u,{method:'GET',agent:false,family:4,autoSelectFamily:false,servername:u.hostname,rejectUnauthorized:true,
         lookup(host,options,callback){
@@ -65,6 +66,7 @@ async function requestBytes(u,{headers={},maxBytes,signal,resolve=dns.lookup,req
         },headers:{'User-Agent':AGENT,'Accept-Encoding':'identity',...headers},signal},res=>{
           const status=res.statusCode,head=res.headers;
           if(status!==200){res.destroy();return resolveResult({status,headers:head,bytes:Buffer.alloc(0)});}
+          if(acceptedContentTypes&&!acceptedContentTypes.includes(String(head['content-type']||'').split(';')[0].trim().toLowerCase())){res.destroy();return bad(error('unsupported-document'));}
           const encoding=String(head['content-encoding']||'identity').toLowerCase();
           if(encoding!=='identity'){res.destroy();return bad(error('unsupported-encoding'));}
           const length=head['content-length'];

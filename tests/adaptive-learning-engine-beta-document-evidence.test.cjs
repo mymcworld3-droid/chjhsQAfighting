@@ -50,3 +50,65 @@ test('internal evidence service denies missing extra authorization before search
  let count=0;const f=E.createExampleEvidenceService({authorize:()=>({education:true,grounding:true,referenceDiscovery:true}),lookupSource:()=>{count++;},transport:()=>{count++;}});
  await a.rejects(f(null,'u1',{}),e=>e.code==='example-extraction-not-authorized');a.equal(count,0);
 });
+
+const Editor=require('../adaptive-learning-engine-beta-scope-editor.cjs'),Cur=require('../adaptive-learning-engine-beta-curriculum.cjs');
+const selection={grade:'高中二年級',subject:'數學A',bookId:'hanlin-115-math-3a'};
+const permission=()=>({education:true,grounding:true,referenceDiscovery:true});
+const scopeHash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+async function fixture(sel=selection,skill='coordinate-dot'){
+ const b=Cur.findBook(sel),sections=Cur.sections(b);
+ const document=s=>{const bytes=Buffer.from('synthetic '+s);return {canonicalURL:'https://school.edu.tw/'+s,bytes,contentHash:createHash('sha256').update(bytes).digest('hex'),byteLength:bytes.length,contentType:'text/plain',retrievedAt:100};};
+ const review=(d,x)=>({canonicalURL:d.canonicalURL,contentHash:d.contentHash,status:'approved',revoked:false,independentSource:true,originalTextMatched:true,rightsVerified:true,allowMetadataReuse:true,reviewer:'test fixture',reviewEvidence:'test fixture',rightsEvidence:'test fixture',locator:'p1',reviewedAt:200,...x});
+ const d=document('toc'),proof={records:[{document:d,review:review(d,{kind:'textbook-toc',sourceKind:'publisher-toc',publisherAuthorityVerified:true,book:Cur.identity(b),sections:sections.map(s=>({...s,locator:'p'+s.ordinal}))})}],boundaryRecords:[]};
+ const editor=Editor.createEditor({resolveEvidence:async()=>proof,uuid:()=> 's1',now:()=>1000});
+ const p=await editor.preview(sel),n=p.graph.concepts.find(x=>x.key===skill),parent=p.graph.concepts.find(x=>x.id===n.parentId);
+ for(const x of [n,parent]){const d=document(x.id);proof.boundaryRecords.push({document:d,review:review(d,{kind:'concept-boundary',conceptId:x.id,sectionId:x.sectionId,scopeAuthorityVerified:true,descriptorHash:x.descriptorHash,tocEvidenceHash:x.tocEvidenceHash})});}
+ const verified=await editor.preview(sel);
+ let scope=await editor.save({append:async(k,v)=>v},'u1',{scopeId:null,expectedRevision:0,selection:sel,selectedIds:[n.id],exclusionText:'',graphHash:verified.graphHash});
+ scope.rawInput='私人資料 PRIVATE 0912345678';
+ const session={read:async()=>structuredClone(scope)},request={scopeId:scope.scopeId,scopeRevision:1,conceptId:n.id,assessmentMode:n.assessmentModes[0]};
+ return {editor,proof,request,session,n,parent,get scope(){return scope;},change:x=>{scope=x;}};
+}
+const hit=(url,title)=>({url,title,type:'url_citation',start_index:0,end_index:2});
+function payload(hits,queries=['public search']){
+ return {status:'completed',steps:[{type:'google_search_call',arguments:{queries}},{type:'google_search_result',result:[]},{type:'model_output',content:[{type:'text',text:'example',annotations:hits}]}]};
+}
+function fakeRouter(invoke){
+ return {buildTaskProviders:(task,o)=>{a.equal(o.geminiOnly,true);return [{type:'gemini',model:'gemini-3.6-flash'}];},requestGeminiGrounding:invoke};
+}
+
+const fullPermission=()=>({...permission(),referenceExtraction:true});
+function serviceOptions(f,extra={}){
+ return {editor:f.editor,authorize:fullPermission,searchBudget:S.createSearchBudget(),fetchBudget:require('../adaptive-learning-engine-beta-search.cjs').quota(),
+ router:fakeRouter(async(p,q)=>{a.ok(!q.includes('PRIVATE'));return payload([hit(url,'二維坐標內積計算 例題')]);}),...extra};
+}
+test('stage 9 discovery to stage 10 evidence: only independently authorized URL, bounded transport, no approval or raw text',async()=>{
+ const f=await fixture();let calls=[];
+ const run=E.createExampleEvidenceService(serviceOptions(f,{lookupSource:async u=>u===url?source:null,transport:async(u,o)=>{
+  calls.push(u.href);a.ok(!o.headers.Authorization);a.ok(!o.headers.Cookie);a.ok(o.maxBytes<=512*1024);
+  if(u.pathname==='/robots.txt')return {status:404,headers:{},bytes:Buffer.alloc(0)};
+  a.deepEqual(o.acceptedContentTypes,['text/plain','text/html']);
+  return {status:200,headers:{'content-type':'text/plain'},bytes:Buffer.from(text)};
+ }}));
+ const result=await run(f.session,'u1',f.request);
+ a.equal(result.httpCalls,2);a.equal(result.fetchAttempts,1);a.equal(calls.length,2);a.equal(result.candidates.length,1);
+ a.equal(result.candidates[0].eligibleForAnalysis,false);a.deepEqual(result.approvedReferences,[]);a.ok(!JSON.stringify(result).includes('calculate the result'));
+});
+test('unapproved or withdrawn source never fetches or survives a race; scope revision remains authoritative',async()=>{
+ const f=await fixture();
+ let calls=0;
+ const unapproved=E.createExampleEvidenceService(serviceOptions(f,{transport:async()=>{calls++;a.fail('unapproved fetch');}}));
+ a.equal((await unapproved(f.session,'u1',f.request)).candidates.length,0);a.equal(calls,0);
+ let row={...source};
+ const withdrawn=E.createExampleEvidenceService(serviceOptions(f,{lookupSource:async()=>row,transport:async u=>{
+  calls++;if(u.pathname==='/robots.txt')return {status:404,headers:{},bytes:Buffer.alloc(0)};
+  row={...row,revoked:true};return {status:200,headers:{'content-type':'text/plain'},bytes:Buffer.from(text)};
+ }}));
+ a.equal((await withdrawn(f.session,'u1',f.request)).candidates.length,0);a.equal(calls,2);
+});
+test('review changed without a revision bump cannot retain approved analysis eligibility',async()=>{
+ const f=await fixture(),t=await S.resolveTarget(f.session,'u1',f.request,{editor:f.editor}),x=E.extract(doc(text),source,t);
+ let count=0;
+ const run=E.createExampleEvidenceService(serviceOptions(f,{lookupSource:async()=>source,lookupReview:async()=>({...review(x),answerVerified:++count<3}),transport:async u=>u.pathname==='/robots.txt'?{status:404,headers:{},bytes:Buffer.alloc(0)}:{status:200,headers:{'content-type':'text/plain'},bytes:Buffer.from(text)}}));
+ a.equal((await run(f.session,'u1',f.request)).candidates.length,0);a.equal(count,3);
+});

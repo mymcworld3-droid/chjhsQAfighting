@@ -110,7 +110,7 @@ function createExampleEvidenceService({authorize=()=>false,lookupSource=async()=
      if(httpCalls>=4)T.fail('example-fetch-budget',429);
      await current();if(!await fresh())T.fail('example-source-withdrawn',403);
      spend('fetch');httpCalls++;
-     return transport(u,{...o,headers:{Accept:u.pathname==='/robots.txt'?'text/plain':'text/plain,text/html'}});
+     return transport(u,{...o,acceptedContentTypes:u.pathname==='/robots.txt'?['text/plain']:['text/plain','text/html'],headers:{Accept:u.pathname==='/robots.txt'?'text/plain':'text/plain,text/html'}});
     }});
     let document;try{document=await fetcher.fetchDocument(record.url);}catch(e){if([409,429,503].includes(e?.status))throw e;continue;}
     await current();if(!await fresh())continue;
@@ -119,19 +119,20 @@ function createExampleEvidenceService({authorize=()=>false,lookupSource=async()=
     await current();if(!await fresh())continue;
     // Re-read review after scope and source checks. Nothing is persisted.
     const latest=await lookupReview(x.fingerprint);
-    results.push(metadata(x,review&&latest&&digest(review)===digest(latest)?latest:null));
+    const reviewed=review&&latest&&digest(review)===digest(latest)&&reviewMatches(x,latest)?digest(latest):null;
+    results.push({x,recordHash,reviewed});
    }
    await current();
    // Final withdrawal recheck across all results, including earlier entries.
    const final=[];
    for(const item of results){
-    const b=item.binding,r=await lookupSource(b.sourceURL);
-    if(!sourceValid(r,b.sourceURL)||r.sourceId!==b.sourceId||r.revision!==b.sourceRevision)continue;
-    if(item.eligibleForAnalysis){
-     const v=await lookupReview(item.fingerprint);
-     if(!v||v.status!=='approved'||v.revoked!==false||v.fingerprint!==item.fingerprint)continue;
-    }
-    final.push(item);
+    const b=item.x.binding,r=await lookupSource(b.sourceURL);
+    if(!sourceValid(r,b.sourceURL)||digest(r)!==item.recordHash)continue;
+    const v=item.reviewed?await lookupReview(item.x.fingerprint):null;
+    if(item.reviewed&&(!v||digest(v)!==item.reviewed||!reviewMatches(item.x,v)))continue;
+    const last=await lookupSource(b.sourceURL);
+    if(!sourceValid(last,b.sourceURL)||digest(last)!==item.recordHash)continue;
+    final.push(metadata(item.x,v));
    }
    await current();
    return {status:final.length?'evidence-candidates':'insufficient',candidates:final,fetchAttempts:attempts,httpCalls,approvedReferences:[],usableForGeneration:false};

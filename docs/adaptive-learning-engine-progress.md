@@ -320,3 +320,5 @@
 - 新增 server-only adaptive-learning-engine-beta-document-evidence.cjs：重用第9階段 Gemini discovery 與 scope 重驗，需額外 referenceExtraction 授權及獨立可信來源 registry 明示暫時擷取權；預設拒絕。只接受單題/必要片段頁，重用安全 HTTPS、robots、DNS pin、無憑證與上限；每輪最多2頁／4次 HTTP、256KiB、10秒/頁，沿用每人/全域配額。拒絕 PDF、轉址、整卷及使用限制，不送私人資料或原文給 Gemini。
 - 以原始 bytes SHA-256、精確 UTF-8 byte range、題幹/答案/作者/授權/文字資料各 hash、教材 book/leaf/graph/assessment mode 綁定 fingerprint。純文字單題標籤可自動定位；HTML 僅允許可信來源 registry 提供的 literal 文字定位。複雜公式、圖片、外部表格及未支援版面需後續安全 extractor／人工核對；缺答案、作者或必要資料不核准。搜尋摘要不是原題；站點權利訊號不是題目權利。只有可信人工 review registry 以 fingerprint 核對真人、完整性、答案、範圍、權利、歸屬、第三方與 share-alike 才可標為分析候選，仍禁止生成/共享快取；來源及 review 撤回在讀取期間重驗。沒有填入實際人工核准或修改題庫。
 - 新增7項隔離 fixture 測試，非真實來源或人工審核；CI待查。實際 registry、rich material 擷取、人評及 Gemini 合約/搜尋/出題留第24–25階段；第11階段只能使用經可信 gate 的候選，無則不足。無額外 API、無正式資料寫入、不部署Render、不開啟Beta。
+
+- 後續安全補強：真實傳輸在 HTTP headers 即拒絕非文字 MIME（不收集 PDF body），最終核對完整 source/review snapshot 及 fingerprint，不以同 revision 或 approved 字串代替；新增3項第9→10整合 fixture（授權、撤回及 review race）和1項 MIME 回歸。實際 CI 尚待查。
