@@ -306,7 +306,9 @@
     return {...scene,duration:elapsed,pace:{knots,sourceDuration:original,contactTimes:hits}};
   }
   function paceScenes(scenes){
-    const paced=scenes.map(paceScene);
+    // Standalone original weapons keep the original V1 animation clock.
+    const paced=scenes.map(s=>s.kind==='cast'&&!s.weaponTimeline&&manuals()?.BY_SKILL?.[s.skill]&&!manuals().BY_BOOK[manuals().BY_SKILL[s.skill].manualId]?.release?s:paceScene(s));
+    if(paced.every((s,i)=>s===scenes[i]))return scenes;
     const total=paced.reduce((sum,s)=>sum+s.duration,0);
     // Bound long multi-monster queues; the canonical plan still caps at 4200ms.
     const scale=Math.min(1,4800/Math.max(1,total));

@@ -164,7 +164,16 @@ test('multihit stops remain chronological and queues have bounded total presenta
     strikeImpacts:[[{uid:'a',damage:10}],[{uid:'a',damage:10}]]};
   const paced=A.paceScene(scene);assert.equal(paced.pace.contactTimes.length,2);
   assert.equal(paced.pace.knots.filter((k,i)=>i&&k.p===paced.pace.knots[i-1].p).length,2);
-  const queue=A.paceScenes(Array.from({length:12},()=>scene));
+  const queue=A.paceScenes(Array.from({length:12},()=>({...scene,weaponTimeline:{durationMs:500,segments:[{impact:125,hits:[{uid:'a',damage:10}]},{impact:285,hits:[{uid:'a',damage:10}]}]}})));
   assert.ok(queue.reduce((n,s)=>n+s.duration,0)<=4800.001);
   for(const s of queue)assert.ok(Math.abs(A.playbackProgress(s,s.duration)-1)<1e-9);
+});
+
+test('all 18 original slots preserve their native clock, including shared aliases',()=>{
+  const manuals=require('../public/cultivation/manual-rules.js');
+  for(const book of manuals.BOOKS.filter(b=>!b.release))for(const sk of book.skills){
+    const scene={kind:'cast',skill:sk.id,actor:'u',duration:600,before:[{uid:'u'}],parallelImpact:true,impactStart:.4,numbers:[{uid:'e',damage:1}]};
+    const input=[scene];assert.equal(A.paceScenes(input),input,sk.id);
+    assert.equal(A.playbackProgress(scene,300),.5);
+  }
 });

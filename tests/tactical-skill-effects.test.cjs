@@ -516,3 +516,23 @@ test('far-line break retains its beam through 90 percent and fades cleanly',()=>
     assert(after.events.some(e=>e.type==='damage'),id+' should still deal damage');
   }
 });
+
+test('original golden fist polygon is retained on V1 and V2 mirror body',()=>{
+  const view={cell:48,ox:0,oy:0,width:12,height:9},before=[{uid:'hero',x:4,y:4},{uid:'e',x:5,y:4}];
+  const base={kind:'cast',skill:'rock-fist',actor:'hero',origin:{x:4,y:4},target:{x:5,y:4},cells:[{x:5,y:4},{x:6,y:4}],before,numbers:[{uid:'e',damage:130}],parallelImpact:true,impactStart:.46,moves:[]};
+  const normal=context();Effects.draw(normal,base,.46,view,true);
+  const outline=c=>c.calls.some(([name,x,y])=>name==='moveTo'&&Math.abs(x+48*.25*.95)<1e-9&&Math.abs(y+48*.20*.95)<1e-9);
+  assert.ok(outline(normal));
+  const W=require('../public/cultivation/weapon-effects.js');
+  const timeline=W.normalize({version:2,durationMs:350,segments:[
+    {kind:'ray',tone:'ice',mirror:true,start:0,impact:175,end:350,origin:base.origin,target:base.cells[1],cells:base.cells,hits:[{uid:'e',damage:130,cell:{x:5,y:4}}]},
+    {kind:'ray',tone:'violet',mirror:true,mirrorAvatar:true,start:0,impact:175,end:350,origin:{x:7,y:4},target:{x:5,y:4},cells:[{x:6,y:4},{x:5,y:4}],hits:[]}
+  ]});
+  const scene={...base,weaponTimeline:timeline},snapshot=JSON.stringify(scene),mixed=context();
+  assert(Effects.draw(mixed,scene,.5,view,true));assert(outline(mixed));
+  assert.equal(JSON.stringify(scene),snapshot);
+  assert.equal(W.numberFrames(timeline,.5).reduce((sum,h)=>sum+h.damage,0),130);
+});
+test('original weapon dispatch recognizes all slots without replacing new weapons',()=>{
+  for(const b of Manuals.BOOKS)for(const sk of b.skills)assert.equal(Effects.isLegacySkill(sk.id),!b.release,sk.id);
+});

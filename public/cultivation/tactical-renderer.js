@@ -1,5 +1,5 @@
 import './battle-presentation.js';
-import './weapon-effects.js';
+import './weapon-effects.js?v=20261129-legacy-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js';
@@ -12,8 +12,8 @@ import './time-weapon-rules.js';
 import './gravity-weapon-rules.js';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261120-guided-first-stage-v1';
-import './tactical-animation.js?v=20261129-hitstop-v1';
-import './tactical-skill-effects.js?v=20261126-flying-sword-v1';
+import './tactical-animation.js?v=20261129-legacy-v1';
+import './tactical-skill-effects.js?v=20261129-legacy-v1';
 import './tactical-camera.js';
 import './tactical-ambience.js?v=20261118-pve-visual-v2';
 import './tactical-impact-presentation.js?v=20261118-combat-phase3-v1';

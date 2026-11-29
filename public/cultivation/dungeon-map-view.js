@@ -13,7 +13,7 @@ import { manualXpDelta, renderManualXpToast, renderManualXpProgress } from './ta
 import {manualAnticipation,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 // The trial's original shared manual catalog, animation timing and VFX.
 import './manual-rules.js';
-import './weapon-effects.js';
+import './weapon-effects.js?v=20261129-legacy-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js';
@@ -26,7 +26,7 @@ import './gravity-weapon-rules.js';
 import './dungeon-boss-hit.js';
 import './dungeon-skill-resolution.js';
 import './tactical-animation.js';
-import './tactical-skill-effects.js';
+import './tactical-skill-effects.js?v=20261129-legacy-v1';
 import './tactical-ambience.js';
 // Ongoing cooperative rooms created before weapon slots existed must display
 // the same right wheel as freshly created rooms. Infer from authorized moves

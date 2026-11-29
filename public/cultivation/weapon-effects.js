@@ -173,7 +173,7 @@
     if(due&&elapsed-due.at<=100)play(due.id,{volume:due.volume,key:key+':weave:'+due.index});
     return true;
   }
-  function draw(ctx,timeline,p,v,above,{reduced=false}={}){
+  function draw(ctx,timeline,p,v,above,{reduced=false,drawSegment}={}){
     if(!timeline)return false;
     const size=v.cell,at=p=>center(v,p);
     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
@@ -190,6 +190,7 @@
       ring(ctx,a,r);line(ctx,[{x:a.x-r*1.7,y:a.y},{x:a.x,y:a.y-r*1.7},{x:a.x+r*1.7,y:a.y},{x:a.x,y:a.y+r*1.7},{x:a.x-r*1.7,y:a.y}]);
     }
     for(const s of active(timeline,p)){
+      if(drawSegment?.(s)===true)continue;
       const q=s.progress,b=s.impactProgress,origin=s.origin&&at(s.origin),target=s.target&&at(s.target),color=ink(s.tone);
       ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=Math.max(1,size*.045);
       if(!above){

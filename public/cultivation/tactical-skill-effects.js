@@ -25,11 +25,49 @@
     const move=manuals()?.BY_SKILL?.[skill]?.moveId||skill;
     return moves.has(move)?move:null;
   }
+  // Keep the original weapon brush, including its golden fist polygon.
+  const legacyMoves=new Set(['wind-slash','wind-step','wind-thousand','flight-summon','sky-cloud','sky-sever',
+    'rock-fist','rock-quake','rock-break','dragon-guard','dragon-roar','tiger-step','tiger-throw']);
+  function isLegacySkill(id){return legacyMoves.has(moveFor(id));}
+  // Mixed V2 mirror casts retain their authoritative clock and motion. Only
+  // the body artwork is delegated to V1; the shadow remains a V2 effect.
+  function drawLegacySegment(ctx,scene,segment,timeline,view,above){
+    if(!isLegacySkill(scene.skill)||!segment.mirror||segment.mirrorAvatar||segment.mirrorSuppressed||
+      !segment.origin||!segment.cells?.length)return false;
+    const move=moveFor(scene.skill),origin=segment.origin,cells=segment.cells;
+    const bodies=timeline.segments.filter(s=>s.mirror&&!s.mirrorAvatar);
+    const index=bodies.findIndex(s=>s.start===segment.start&&s.impact===segment.impact);
+    const dx=cells.reduce((sum,p)=>sum+p.x-origin.x,0),dy=cells.reduce((sum,p)=>sum+p.y-origin.y,0);
+    const axisX=Math.abs(dx)>=Math.abs(dy)?Math.sign(dx):0,axisY=axisX?0:Math.sign(dy);
+    const centered=cells.filter(p=>axisX?p.y===origin.y&&Math.sign(p.x-origin.x)===axisX:axisY?p.x===origin.x&&Math.sign(p.y-origin.y)===axisY:false);
+    const target=centered.at(-1)||segment.target||cells[0];
+    const hitIds=new Set(segment.hits.map(h=>h.uid));
+    const moves=segment.moves.filter(m=>m.uid===scene.actor||hitIds.has(m.uid)).map(m=>({...m,
+      timing:m.uid===scene.actor&&move==='dragon-guard'?'chain-advance':move==='tiger-throw'?'manual-throw':'push'}));
+    const before=(scene.before||[]).map(a=>{
+      const path=moves.find(m=>m.uid===a.uid)?.path,contact=segment.hits.find(h=>h.uid===a.uid)?.cell;
+      return {...a,...(a.uid===scene.actor?origin:path?.[0]||contact||{})};
+    });
+    const impactStart=move==='dragon-guard'?.15:move==='tiger-throw'?.72:move==='rock-fist'?.46:move==='rock-quake'||move==='tiger-step'?.32:.40;
+    const beat={...scene,weaponTimeline:undefined,kind:'cast',origin,target,cells,moves,before,
+      numbers:segment.hits,parallelImpact:segment.hits.length>0,impactStart,
+      step:index+1,throwImpact:move==='tiger-throw',legacyBeatIndex:move==='tiger-step'?index:undefined};
+    const at=move==='tiger-step'?animation().strikeTime(beat,index):impactStart;
+    const start=move==='tiger-step'?Math.max(0,at-.15):0,end=move==='tiger-step'?Math.min(1,at+.15):1;
+    const p=segment.impactProgress<0?start+(at-start)*segment.travel:at+(end-at)*segment.impactProgress;
+    return drawLegacy(ctx,beat,p,view,above);
+  }
   function draw(ctx,scene,progress,view,above){
     if(scene.weaponTimeline){
       const engine=typeof module==='object'&&module.exports?require('./weapon-effects.js'):globalThis.QAWeaponEffects;
-      if(engine)return engine.draw(ctx,scene.weaponTimeline,progress,view,above,{reduced:scene.reducedMotion===true});
+      if(engine)return engine.draw(ctx,scene.weaponTimeline,progress,view,above,{
+        reduced:scene.reducedMotion===true,
+        drawSegment:isLegacySkill(scene.skill)?segment=>drawLegacySegment(ctx,scene,segment,scene.weaponTimeline,view,above):undefined
+      });
     }
+    return drawLegacy(ctx,scene,progress,view,above);
+  }
+  function drawLegacy(ctx,scene,progress,view,above){
     const move=moveFor(scene.skill);
     if(!move||scene.kind!=='cast')return false;
     const p=clamp(progress),beat=pulse(p),{cell:size,ox,oy,width,height}=view;
@@ -420,6 +458,7 @@
     }else if(move==='tiger-step'){
       const at=hit.length?hit[Math.floor(hit.length/2)]:to,angle=Math.atan2(dy,dx);
       for(const [i,offset] of [-.32,.32].entries()){
+        if(Number.isInteger(scene.legacyBeatIndex)&&scene.legacyBeatIndex!==i)continue;
         const when=strikeTime(i),q=phase(p,when-.15,when+.15);
         fist({x:at.x+side.x*size*offset,y:at.y+side.y*size*offset},angle,q,.9);
         for(const cell of hit)impact(cell,q,gold);
@@ -486,5 +525,5 @@
     }
     c.restore();return true;
   }
-  return Object.freeze({moveFor,draw,drawMotion});
+  return Object.freeze({moveFor,isLegacySkill,draw,drawMotion});
 });
