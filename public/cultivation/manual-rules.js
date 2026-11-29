@@ -149,7 +149,7 @@
     book('body-mirror','蜃影圖騰','body','築基','以地圖中心點對稱蜃影同步複製合法體術。',[
       skill('mirror-strike','虛形拳',2,2,'mirror-strike',1.6,'攻擊前方兩格；已啟用蜃影時同步複製。'),
       skill('mirror-summon','金蟬脫殼',4,0,'mirror-summon',2.8,'啟用唯一蜃影，於點對稱位置釋放九格攻擊。',{radius:1,objectType:'mirror',noMirrorCopy:true}),
-      skill('mirror-swap','虛實互換',4,0,'mirror-swap',1.6,'與蜃影合法換位，兩處各釋放九格攻擊。',{radius:1,hits:2,maxTargetPower:3.2,noMirrorCopy:true})
+      skill('mirror-swap','虛實互換',4,0,'mirror-swap',1.6,'與蜃影合法換位，兩處各釋放九格攻擊，交換連線沿途另造成一次傷害。',{radius:1,hits:3,maxTargetPower:4.8,noMirrorCopy:true})
     ],{mirrorCopyFactor:.3}),
     book('sword-time','歲輪天劍','sword','金丹','保留施放位置的時間殘影，與本體多重合擊。',[
       skill('time-slash','刻時斬',2,3,'time-slash',1.9,'攻擊直線三格，於施放原點留下殘影。',{maxEchoes:2,objectType:'echo'}),
@@ -240,7 +240,7 @@
       'bell-echo':()=> '每層 '+hit(skill.power)+' 傷害，最多四層；每層擊退後重判。',
       'weave-domain':()=> '兩痕 '+hit(skill.powers.two)+'、三痕共線 '+hit(skill.powers.collinear)+'、三角陣 '+hit(skill.powers.polygon)+' 傷害。',
       'mirror-strike':()=> '本體 '+hit(skill.power)+'，已召喚的蜃影另造成 '+hit(skill.power*.3)+' 傷害。',
-      'mirror-swap':()=> '兩處各 '+hit(skill.power)+' 傷害，重疊可命中兩次。',
+      'mirror-swap':()=> '兩端及沿途各 '+hit(skill.power)+' 傷害，重疊最多命中三次。',
       'time-double':()=> '每道劍氣 '+hit(skill.power)+' 傷害，最多兩道。',
       'time-union':()=> '每道劍氣 '+hit(skill.power)+' 傷害，最多三道。',
       'gravity-core':()=> '每波 '+hit(skill.power)+' 傷害，最多 '+skill.maxTriggers+' 次。',

@@ -27,7 +27,8 @@ test('mirror strike, summon and swap share synchronized attack times and preserv
   ['mirror-swap',p(8,6),p(8,6),p(9,6),[],object]]){
   const a=fixture(id,from,target,enemy,walls,state);
   for(const t of [a.trial,a.dungeon]){
-   assert.equal(t.segments.length,2);assert.equal(t.segments[0].impact,t.segments[1].impact);
+   assert.equal(t.segments.length,id==='mirror-swap'?3:2);assert.equal(t.segments[0].impact,t.segments[1].impact);
+   if(id==='mirror-swap'){assert.equal(t.segments[2].kind,'ray');assert.equal(t.segments[2].impact,t.segments[0].impact);assert.deepEqual(t.segments[2].cells,[p(9,6)]);}
    assert.equal(t.segments[1].tone,'violet');assert.equal(W.numberFrames(t,(t.segments[0].impact-1)/t.durationMs).length,0);
    if(walls.length){assert.equal(t.segments[1].mirrorSuppressed,true);assert.equal(t.segments[1].hits.length,0);}
    if(id==='mirror-swap'){

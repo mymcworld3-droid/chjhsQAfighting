@@ -41,7 +41,14 @@
       add(origin,cells.length?[part(reflected,cells,sk.power,true)]:[],{summon:true,shadow:p(reflected),suppressed:!cells.length});
     }else if(!shadow)out.reason='尚未召喚蜃影';
     else if(!G.open(board,shadow)||!canSwap(shadow))out.reason='蜃影位置被障礙或其他角色占用，不能換位';
-    else add(origin,[part(shadow,area(shadow),sk.power,false),part(origin,area(origin),sk.power,true)],{landing:p(shadow)});
+    else {
+      // The swap is a teleport, not walking: the connection crosses walls,
+      // but only walkable interior tiles can receive route damage.
+      const path=G.segment({...board,blocked:()=>false},origin,shadow).cells.slice(1,-1).filter(q=>G.open(board,q));
+      const parts=[part(shadow,area(shadow),sk.power,false),part(origin,area(origin),sk.power,true)];
+      if(path.length)parts.push({...part(origin,path,sk.power,false),swapPath:true,target:p(shadow)});
+      add(origin,parts,{landing:p(shadow),swapPath:path});
+    }
     out.cells=[...union.values()];return out;
   }
   function selected(board,origin,sk,state,uid,aim,canSwap){
@@ -146,11 +153,13 @@
     return [...byUid.values()];
   }
   function baseBeats(plan,sk,uid,hits,moves=[]){
-    const bodyPart=plan.parts.find(q=>!q.avatar),shadowPart=plan.parts.find(q=>q.avatar);
-    const byAvatar=avatar=>hits.filter(h=>Boolean(plan.parts[h.part]?.avatar)===avatar);
+    const bodyPart=plan.parts.find(q=>!q.avatar&&!q.swapPath),shadowPart=plan.parts.find(q=>q.avatar);
+    const byAvatar=avatar=>hits.filter(h=>!plan.parts[h.part]?.swapPath&&Boolean(plan.parts[h.part]?.avatar)===avatar);
     const body={source:bodyPart?.source||plan.origin,cells:bodyPart?.cells||[],hits:byAvatar(false),moves};
     const shadow=plan.shadow?{source:shadowPart?.source||plan.shadow,cells:shadowPart?.cells||[],hits:byAvatar(true),moves:[],suppressed:plan.suppressed===true}:null;
-    return [{body,shadow}];
+    const route=plan.parts.find(q=>q.swapPath);
+    const path=route?{source:route.source,target:route.target,cells:route.cells,hits:hits.filter(h=>plan.parts[h.part]?.swapPath),moves:[]}:null;
+    return [{body,shadow,path}];
   }
   function timeline(sk,beats){
     const count=Math.max(1,beats.length),chain=sk.kind==='fist-chain',strike=sk.kind==='mirror-strike'||sk.kind==='line'||sk.kind==='gravity-strike';
@@ -171,6 +180,12 @@
           hits:(part.hits||[]).map(h=>({uid:h.uid,damage:h.damage,absorbed:h.absorbed||0,cell:p(h.cell||part.source)})),
           moves:avatar?[]:moveList});
       }
+      // One shared corridor strike, not two overlapping teleport rays. The
+      // impact coincides with arrival and the two existing endpoint bursts.
+      if(beat.path){const route=beat.path;segments.push({kind:'ray',tone:'violet',start,impact,end,
+        origin:p(route.source),target:p(route.target),cells:route.cells.map(p),
+        rays:[{cells:[p(route.source),p(route.target)],tone:'violet'}],
+        hits:route.hits.map(h=>({uid:h.uid,damage:h.damage,absorbed:h.absorbed||0,cell:p(h.cell||route.source)})),moves:[]});}
     }
     return {version:2,durationMs,segments};
   }
