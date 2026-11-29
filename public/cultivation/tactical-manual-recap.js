@@ -6,9 +6,10 @@ const count = value => Number.isFinite(Number(value))
 const format = value => count(value).toLocaleString('zh-TW');
 
 export function manualBattleEarnings(battle,uid,manuals) {
-  if(!battle||battle.mode!=='pve'||battle.status!=='finished'
-    ||typeof uid!=='string'||!uid||!Array.isArray(battle.rewarded)
-    ||!battle.rewarded.includes(uid))return null;
+  if(!battle||typeof uid!=='string'||!uid)return null;
+  const trial=battle.mode==='pve'&&battle.status==='finished'&&Array.isArray(battle.rewarded)&&battle.rewarded.includes(uid);
+  const coop=battle.mode==='dungeon'&&battle.status==='assembled'&&battle.bossEncounter?.status==='defeated'&&Object.prototype.hasOwnProperty.call(battle.members||{},uid);
+  if(!trial&&!coop)return null;
   const modern=battle.manualExp?.[uid]||{};
   const legacy=battle.manualKills?.[uid]||{};
   const permitted=manuals?.BY_BOOK||{};
@@ -17,7 +18,7 @@ export function manualBattleEarnings(battle,uid,manuals) {
   const books=ids.map(id=>{
     const earned=count(modern[id])+count(legacy[id])*count(manuals?.EXP_PER_KILL||50);
     const info=permitted[id];
-    return {id,name:info.name,school:info.school,earned,...(info.weaponType?{weaponType:info.weaponType}:{})};
+    return {id,name:info.name,school:info.school,earned,...(battle.manualClearExp?{clear:Math.min(earned,count(battle.manualClearExp[uid]?.[id]))}:{}),...(info.weaponType?{weaponType:info.weaponType}:{})};
   }).filter(row=>row.earned>0).sort((a,b)=>b.earned-a.earned||a.id.localeCompare(b.id));
   return {books,total:books.reduce((sum,row)=>sum+row.earned,0),roomId:String(battle.id||'')};
 }
@@ -55,7 +56,7 @@ export function renderManualBattleRecap(battle,uid,manuals,manualState=null,{esc
     return `<section class="tc-manual-recap tc-manual-recap--empty" data-manual-recap
       aria-label="本場功法修煉紀錄">
       <div class="tc-manual-recap-title"><span>功法修煉</span><small>本場紀錄</small></div>
-      <p>本場沒有記錄功法 EXP。使用功法完成擊殺，或達成指定關卡的功法參與條件，才能累積經驗。</p>
+      <p>本場沒有記錄功法 EXP。裝備武器並完成擊殺或符合通關參與條件，即可累積經驗。</p>
     </section>`;
   }
   const weaponMode=result.books.some(row=>row.weaponType);
@@ -92,9 +93,11 @@ export function renderManualBattleRecap(battle,uid,manuals,manualState=null,{esc
           <small>${row.school==='body'?'體修':'劍修'}${kind} · 本場累積</small></span>
         <span class="tc-manual-recap-exp">+${format(row.earned)} <small>EXP</small></span>
       </div>
+      ${row.clear!==undefined?`<small class="tc-manual-exp-sources">擊殺 +${format(row.earned-row.clear)} EXP · 通關 +${format(row.clear)} EXP</small>`:'<small class="tc-manual-exp-sources">舊紀錄 · 未區分經驗來源</small>'}
       ${levelMarkup}
       ${server?.weaponType&&globalThis.QAWeaponPresentation.copiesText(server)?'<small>持有：'+escape(globalThis.QAWeaponPresentation.copiesText(server))+'</small>':''}
       ${progress}
+      ${server?.upgrade&&Number.isSafeInteger(server.upgrade.gold)&&server.upgrade.gold>0&&server.upgrade.targetLevel===server.level+1&&server.upgrade.targetLevel<=10?`<small class="tc-manual-gold-hint">兵器閣 · ${format(server.upgrade.gold)} 靈石可升至 Lv. ${server.upgrade.targetLevel}</small>`:''}
     </article>`;
   }).join('');
   return `<section class="tc-manual-recap" data-manual-recap
@@ -106,4 +109,13 @@ export function renderManualBattleRecap(battle,uid,manuals,manualState=null,{esc
     <div class="tc-manual-recap-list">${details}</div>
     <p class="tc-manual-recap-note">本場 EXP 依戰鬥紀錄計算；${kind}等級與下一招進度以最新資料確認。${manualState?'':'同步期間可先查看本場紀錄。'}</p>
   </section>`;
+}
+
+
+// A compact victory summary for the cooperative HUD, without a second modal.
+export function renderManualEarningsSummary(result,esc=v=>String(v??'')){
+  if(!result?.books?.length)return '';
+  return '<div class="tc-manual-earnings-summary" data-manual-earnings-summary><b>武器熟練度 +'+format(result.total)+' EXP</b>'+
+    result.books.map(row=>'<small>'+esc(row.name)+' +'+format(row.earned)+' EXP'+
+      (row.clear!==undefined?' · 擊殺 +'+format(row.earned-row.clear)+' / 通關 +'+format(row.clear):' · 舊紀錄')+'</small>').join('')+'</div>';
 }

@@ -9,6 +9,7 @@ const finiteCount=value=>{
 export function manualXpDelta(previous,next,uid,catalog){
   if(!previous||!next||!uid||previous.id!==next.id||
     previous.mode!==next.mode||!['pve','dungeon'].includes(next.mode)||
+    (next.mode==='pve'&&(previous.createdAtMs!==next.createdAtMs||previous.trial?.stage!==next.trial?.stage))||
     !(next.mode==='dungeon'?next.status==='assembled':
       ['active','finished'].includes(next.status))||
     (next.mode==='dungeon'&&
@@ -32,7 +33,8 @@ export function manualXpDelta(previous,next,uid,catalog){
   const books=[...perBook.entries()].map(([id,earned])=>({
     id,name:ownedCatalog[id].name,school:ownedCatalog[id].school,
     ...(ownedCatalog[id].weaponType?{weaponType:ownedCatalog[id].weaponType}:{}),
-    earned:Math.min(100000000,earned)
+    earned:Math.min(100000000,earned),
+    ...(next.manualClearExp?{clear:Math.min(earned,Math.max(0,finiteCount(next.manualClearExp?.[uid]?.[id])-finiteCount(previous.manualClearExp?.[uid]?.[id])))}:{})
   })).filter(row=>row.earned>0).sort((a,b)=>b.earned-a.earned||a.id.localeCompare(b.id));
   if(!books.length)return null;
   return {books,total:books.reduce((sum,row)=>sum+row.earned,0),roomId:next.id};
@@ -50,7 +52,7 @@ export function renderManualXpToast(delta,{esc,bookArt}={}){
       '<i class="fa-solid fa-book" aria-hidden="true"></i>');
     return `<div class="tc-manual-xp-entry tc-manual-xp-entry--${book.school==='body'?'body':'sword'}">
       <span class="tc-manual-xp-art">${art}</span>
-      <span class="tc-manual-xp-name">${escape(book.name)}</span>
+      <span class="tc-manual-xp-name">${escape(book.name)}${book.clear>0?`<small>通關 +${book.clear.toLocaleString('zh-TW')} · 擊殺 +${(book.earned-book.clear).toLocaleString('zh-TW')}</small>`:''}</span>
       <b class="tc-manual-xp-value">+${book.earned.toLocaleString('zh-TW')} EXP</b>
     </div>`;
   }).join('');
@@ -59,7 +61,7 @@ export function renderManualXpToast(delta,{esc,bookArt}={}){
   return `<div class="tc-manual-xp-toast" data-manual-xp-toast
     aria-label="本場${kind}經驗增加">
     <div class="tc-manual-xp-top"><span><i class="fa-solid fa-sparkles" aria-hidden="true"></i>
-      ${kind}修煉</span><strong>+${delta.total.toLocaleString('zh-TW')} EXP</strong></div>
+      ${delta.books.some(book=>book.clear>0)?'通關 · ':''}${kind}修煉</span><strong>+${delta.total.toLocaleString('zh-TW')} EXP</strong></div>
     <div class="tc-manual-xp-entries">${lines}</div>
     ${extra}
   </div>`;
@@ -76,7 +78,7 @@ export function renderManualXpProgress(delta,manualState,catalog,{esc}={}){
   const list=delta.books.slice(0,3).map(row=>{
     const book=owned.get(row.id);
     if(!book)return '';
-    if(book.weaponType)return `<div class="tc-manual-xp-progress-item" data-manual-xp-progress="${escape(row.id)}"><strong>${escape(book.name)}</strong>${globalThis.QAWeaponPresentation.masteryMarkup(book)}</div>`;
+    if(book.weaponType)return `<div class="tc-manual-xp-progress-item" data-manual-xp-progress="${escape(row.id)}"><strong>${escape(book.name)}</strong>${globalThis.QAWeaponPresentation.masteryMarkup(book)}${renderManualGoldHint(book,catalog)}</div>`;
     const mastery=catalog.mastery(book.totalExp??book.exp);
     if(!Number.isInteger(mastery.level)||mastery.level<1)return '';
     const capped=mastery.level>=catalog.MAX_LEVEL;
@@ -108,4 +110,49 @@ export function renderManualXpProgress(delta,manualState,catalog,{esc}={}){
     data-manual-progress-confirmed aria-label="功法等級進度，已依角色帳號確認">
     ${list.join('')}
   </div>`:'';
+}
+
+
+// Use only the server's next-level quote. This is advice, never a purchase.
+export function renderManualGoldHint(book,catalog){
+  const quote=book?.upgrade;
+  if(!quote||!Number.isSafeInteger(quote.gold)||quote.gold<=0||
+      !Number.isInteger(quote.targetLevel)||quote.targetLevel!==Number(book.level)+1||
+      quote.targetLevel>(catalog?.MAX_GOLD_LEVEL||10))return '';
+  return `<small class="tc-manual-gold-hint">兵器閣 · ${quote.gold.toLocaleString('zh-TW')} 靈石可升至 Lv. ${quote.targetLevel}</small>`;
+}
+
+// One compact inline celebration for every genuinely confirmed transition.
+// Never infer a prior level by subtracting room EXP (caps and other sessions
+// make that unreliable). No initial snapshot, no celebration.
+const shownGrowth=new Map();
+export function battleGrowthAlreadyShown(uid,reward){
+  if(!uid||!reward)return false;
+  const key=JSON.stringify([uid,reward.bookId]);
+  const prior=shownGrowth.get(key);
+  return reward.kind==='unlock'?!!prior?.skills.has(reward.skillId):
+    reward.kind==='manual-upgrade'&&Number(reward.level)<=Number(prior?.level||0);
+}
+export function renderManualGrowth(before,after,earnings,uid,{esc}={}){
+  if(!uid||!Array.isArray(before?.library)||!Array.isArray(after?.library)||!earnings?.books?.length)return '';
+  const escape=typeof esc==='function'?esc:v=>String(v??'');
+  const old=new Map(before.library.filter(b=>b?.owned).map(b=>[b.id,b]));
+  const ids=new Set(earnings.books.map(b=>b.id));
+  const rows=[];
+  for(const book of after.library.filter(b=>b?.owned&&ids.has(b.id))){
+    const previous=old.get(book.id);
+    if(!previous||!Number.isInteger(book.level)||!Number.isInteger(previous.level))continue;
+    const key=JSON.stringify([uid,book.id]);
+    const seen=shownGrowth.get(key)||{level:0,skills:new Set()};
+    const oldSkills=new Map((previous.skills||[]).map(s=>[s.id,s]));
+    const unlocks=(book.skills||[]).filter(s=>[5,10].includes(s.levelRequired)&&s.unlocked===true&&oldSkills.get(s.id)?.unlocked===false&&!seen.skills.has(s.id));
+    const levelUp=book.level>previous.level&&book.level>seen.level;
+    if(!levelUp&&!unlocks.length)continue;
+    seen.level=Math.max(seen.level,book.level);
+    for(const s of unlocks)seen.skills.add(s.id);
+    shownGrowth.set(key,seen);
+    rows.push(`<div class="tc-manual-growth-row"><strong>${escape(book.name)}</strong>${levelUp?`<span>Lv. ${previous.level} → ${book.level}</span>`:''}${unlocks.map(s=>`<small>第 ${s.levelRequired===5?'二':'三'} 招領悟 · ${escape(s.name)}</small>`).join('')}</div>`);
+  }
+  if(shownGrowth.size>256)shownGrowth.delete(shownGrowth.keys().next().value);
+  return rows.length?`<div class="tc-manual-growth" data-manual-growth role="status" aria-live="polite"><b>✦ 武器突破</b>${rows.join('')}</div>`:'';
 }

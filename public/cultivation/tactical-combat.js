@@ -8,7 +8,7 @@ import './weapon-dungeon-rules.js?v=20261125-weapon-lord-cleared-v1';
 import './contextual-asset-preloader.js';
 import {skillArt,bookArt} from './manual-art.js';
 import {manualBattleEarnings,renderManualBattleRecap} from './tactical-manual-recap.js';
-import {manualXpDelta,renderManualXpToast} from './tactical-manual-xp-feedback.js';
+import {manualXpDelta,renderManualXpToast,renderManualXpProgress,renderManualGrowth} from './tactical-manual-xp-feedback.js';
 import {manualRoomExp,battleBreakthroughEstimate,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261129-stage5-boss-v1';
@@ -42,6 +42,7 @@ let sealPeekPosition=null,sealGuideForced=false;
 const sealGuideSeenLocally=new Set();
 let battleLoadouts=null,loadoutFetchedFor='',loadoutFetchingFor='',loadoutMenuOpen=false;
 let manualRecapCache=null,manualRecapLoadingKey='',manualXpTimer=null,battleMasteryBaseline=null;
+let manualGrowthState=null,manualGrowthFreshKey='',manualXpRequest=0;
 const battlefieldMode=()=>action==='manual'?'manual:'+selectedManualSkill:action;
 let opened=false,busy=false,epoch=0,uid='',poll=null,clock=null,retryMs=4000,op=0,appliedOp=0;
 let freshRewardReceipt='';
@@ -168,6 +169,21 @@ function showLiveManualXp(delta){
     manualXpTimer=null;
   },2150);
 }
+// The confirmed account snapshot is presentation-only, not a combat loadout.
+async function confirmLiveManualXp(delta){
+  const room=state?.id,account=uid,e=epoch,request=++manualXpRequest;
+  if(!room||state?.status!=='active'||!$('[data-manual-xp-toast]'))return;
+  try{
+    const result=(await api('/api/tactical/manuals')).state;
+    if(request!==manualXpRequest||!valid(e,account)||state?.id!==room||state.status!=='active'||!Array.isArray(result?.library))return;
+    const toast=$('[data-manual-xp-toast]');
+    if(!toast)return;
+    const progress=renderManualXpProgress(delta,result,Manuals,{esc});
+    const growth=renderManualGrowth(manualGrowthState,result,delta,account,{esc});
+    manualGrowthState=result;
+    if(progress||growth)toast.insertAdjacentHTML('beforeend',progress+growth);
+  }catch(_){/* The room ledger remains visible; no guessed level-up. */}
+}
 // The menu stays outside the battle canvas so the quarter-circle controls are unchanged.
 function renderBattleLoadouts(){
   const toggle=$('[data-loadout-toggle]'),menu=$('[data-loadout-menu]');
@@ -213,6 +229,7 @@ async function refreshBattleLoadouts(){
     const result=(await api('/api/tactical/manuals')).state;
     if(!valid(e,account)||state?.id!==room)return;
     battleLoadouts=result;loadoutFetchedFor=account;
+    if(!manualGrowthState)manualGrowthState=result;
     // Snapshot the room tally at the SAME moment we retrieve authoritative
     // permanent mastery. The later difference is only a provisional estimate.
     battleMasteryBaseline={
@@ -253,6 +270,7 @@ async function editBattleWeapon(slot,weaponId){
     const result=await api('/api/tactical/manuals/loadout',{index:slot,weaponId});
     if(!valid(session,account)||state?.id!==roomId)return;
     battleLoadouts=result.state;loadoutFetchedFor=account;
+    if(!manualGrowthState)manualGrowthState=result.state;
     loadoutMenuOpen=false;selectedWeaponSlot=-1;selectedWeaponId='';
     // Refresh directly: task()/sync() would refuse while this edit is busy.
     const live=await api('/api/tactical/state?mode='+battleChannel);
@@ -1574,7 +1592,14 @@ async function refreshManualRecap({force=false}={}){
     if(manualRecapLoadingKey===key)manualRecapLoadingKey='';
     if(valid(e,account)&&state?.id===roomId){
       const host=$('[data-manual-battle-result]');
-      if(host?.dataset.roomId===roomId)host.outerHTML=manualRecapMarkup(room,account);
+      if(host?.dataset.roomId===roomId){
+        host.outerHTML=manualRecapMarkup(room,account);
+        if(manualGrowthFreshKey===key&&manualRecapCache?.state){
+          const growth=renderManualGrowth(manualGrowthState,manualRecapCache.state,earnings,account,{esc});
+          manualGrowthState=manualRecapCache.state;manualGrowthFreshKey='';
+          if(growth)$('[data-manual-battle-result]')?.insertAdjacentHTML('beforeend',growth);
+        }
+      }
     }
   }
 }
@@ -1651,8 +1676,10 @@ function leaveDialog(){
   showModal(`<h2>${state?.status==='waiting'?'取消配對':'收法離場'}</h2><p>${state?.status==='waiting'?'取消後可以重新選擇戰場與技能分支。':'離場將結束這場戰鬥。按「收起」則能保留進度；雙人鬥法的行動時間仍會繼續。'}</p><button type="button" class="tc-primary" data-forfeit>${state?.status==='waiting'?'取消配對':'認輸並離開'}</button><button type="button" data-dismiss>繼續留在戰場</button>`);
 }
 function markFreshReward(next){
-  if(next?.status==='finished'&&state?.id===next.id&&state?.status==='active'&&next.rewarded?.includes(uid))
+  if(next?.status==='finished'&&state?.id===next.id&&state?.status==='active'&&next.rewarded?.includes(uid)){
     freshRewardReceipt=JSON.stringify([uid,next.id,next.trial?.stage??null,next.weaponDungeon?.difficulty??null,next.createdAtMs??null]);
+    manualGrowthFreshKey=manualRecapKey(next,uid);
+  }
 }
 function accept(next,serial){
   if(serial<appliedOp)return;appliedOp=serial;
@@ -1674,7 +1701,7 @@ function accept(next,serial){
     beastInspector?.dismiss();sealInspector?.dismiss();
     battleLoadouts=null;loadoutFetchedFor='';loadoutMenuOpen=false;
     selectedWeaponSlot=-1;selectedWeaponId='';
-    battleMasteryBaseline=null;
+    battleMasteryBaseline=null;manualGrowthState=null;manualGrowthFreshKey='';++manualXpRequest;
     clearLiveManualXp();
   }
   if(bossTransition)bossTransitionPending={roomId:next.id,...bossTransition};
@@ -1698,7 +1725,7 @@ function accept(next,serial){
   }
   if(next?.mode==='pvp'&&modalOpen&&$('[data-choice]')&&oldQuestion&&!next?.question){hideModal();pairQuestions=[];pairChoices=[];notice('本輪答題已結束，請查看戰場。');}
   paint({preserveModal:modalOpen});
-  if(expDelta)showLiveManualXp(expDelta);
+  if(expDelta){showLiveManualXp(expDelta);if(next?.status==='active')void confirmLiveManualXp(expDelta);}
 }
 function applyProgress(next){
   if(!next?.progress||getMainUser()?.uid!==uid)return;const local=localUser();local.stats||={};
@@ -2436,7 +2463,7 @@ async function open(nextMode='pve',options={}){
   sealPeekPosition=null;sealGuideForced=false;
   const accountUid=getMainUser()?.uid||'';if(uid!==accountUid||state?.mode!==nextMode)state=null;uid=accountUid;
   if(!uid){window.showToast?.('請先登入後進入戰場');return;}
-  clearLiveManualXp();battleMasteryBaseline=null;
+  clearLiveManualXp();battleMasteryBaseline=null;manualGrowthState=null;manualGrowthFreshKey='';++manualXpRequest;
   epoch++;opened=true;busy=true;op=0;appliedOp=0;manualRecapCache=null;manualRecapLoadingKey='';document.body.classList.add('tactical-open');
   clearInterval(clock);clock=setInterval(updateClock,1000);
   const e=epoch,account=uid;

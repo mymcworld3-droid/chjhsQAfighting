@@ -58,6 +58,7 @@ function makeArchive(roomId,room,at=Date.now()){
     // so a player can recover uncredited EXP after the room has expired.
     manualProgressSession:room.manualProgressSession||room.assembledAtMs,
     manualExp:room.manualExp||{},
+    ...(room.manualClearExp?{manualClearExp:room.manualClearExp}:{}),
     members:Object.fromEntries(Object.keys(room.members).map(uid=>
       [uid,{uid}]))
   };

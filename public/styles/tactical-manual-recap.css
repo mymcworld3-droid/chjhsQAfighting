@@ -165,3 +165,5 @@
     animation:none!important;transition:none!important;
   }
 }
+
+#tactical-combat .tc-manual-exp-sources{color:#d7c79e;font-size:11px;overflow-wrap:anywhere}

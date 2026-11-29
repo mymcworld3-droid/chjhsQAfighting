@@ -6,8 +6,8 @@ const path=require('node:path');
 const vm=require('node:vm');
 
 const source=fs.readFileSync(path.join(__dirname,'../public/cultivation/tactical-manual-recap.js'),'utf8');
-const {manualBattleEarnings,renderManualBattleRecap}=vm.runInNewContext(
-  source.replace(/^import .*;\n/gm,'').replaceAll('export function ','function ')+'\n({manualBattleEarnings,renderManualBattleRecap})',
+const {manualBattleEarnings,renderManualBattleRecap,renderManualEarningsSummary}=vm.runInNewContext(
+  source.replace(/^import .*;\n/gm,'').replaceAll('export function ','function ')+'\n({manualBattleEarnings,renderManualBattleRecap,renderManualEarningsSummary})',
   require('./helpers/presentations.cjs'),{filename:'tactical-manual-recap.js'}
 );
 const manuals={
@@ -137,4 +137,16 @@ test('only level 20 is shown as full mastery in post-battle recap',()=>{
   assert.match(h,/Lv. 20/);
   assert.match(h,/功法已達最高等級/);
   assert.match(h,/aria-valuenow="100"/);
+});
+
+
+test('recap displays separate authoritative clear and kill XP without double-counting or guessing legacy',()=>{
+  const r=room({manualExp:{u1:{'sword-wind':60}},manualKills:{},manualClearExp:{u1:{'sword-wind':40}}});
+  assert.equal(manualBattleEarnings(r,'u1',manuals).total,60);
+  assert.match(renderManualBattleRecap(r,'u1',manuals,null,options),/擊殺 \+20 EXP · 通關 \+40 EXP/);
+  assert.match(renderManualBattleRecap(room(),'u1',manuals,null,options),/未區分經驗來源/);
+  const coop={...r,mode:'dungeon',status:'assembled',bossEncounter:{status:'defeated'},members:{u1:{uid:'u1'}}};
+  assert.match(renderManualEarningsSummary(manualBattleEarnings(coop,'u1',manuals),esc),/擊殺 \+20 \/ 通關 \+40/);
+  assert.equal(manualBattleEarnings({...coop,bossEncounter:{status:'fighting'}},'u1',manuals),null);
+  assert.equal(manualBattleEarnings(coop,'u2',manuals),null);
 });

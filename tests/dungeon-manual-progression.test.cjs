@@ -234,6 +234,7 @@ test('co-op clear is personal, supports non-killers and survives archived reclai
     d:{uid:'d',dungeonWeaponIds:['sword-wind',null],quizCreditSeq:1,skillSeq:1,manualClearWeaponIds:[]}};
   Progress.finalizeClear(witness);Progress.finalizeClear(witness);
   assert.deepEqual(witness.manualExp,{a:{[key]:140},b:{[key]:70}});
+  assert.deepEqual(witness.manualClearExp,{a:{[key]:70},b:{[key]:70}});
   const archived=Victory.makeArchive('dungroomA123456',witness);
   const db=store({'tacticalManuals/a':book(),'tacticalManuals/b':book(),'tacticalManuals/c':book()});
   await Promise.all([Progress.claim(db,'dungroomA123456',archived,'b'),Progress.claim(db,'dungroomA123456',archived,'b')]);

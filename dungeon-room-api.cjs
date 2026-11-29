@@ -62,7 +62,8 @@ const publicRoom=(roomId,room,at=Date.now(),viewerUid='')=>({
   // losing XP animations; other teammates' mastery stays private.
   ...(viewerUid&&hasMember(room,viewerUid)?{
     manualProgressSession:room.manualProgressSession||room.assembledAtMs||0,
-    manualExp:{[viewerUid]:room.manualExp?.[viewerUid]||{}}
+    manualExp:{[viewerUid]:room.manualExp?.[viewerUid]||{}},
+    ...(room.manualClearExp?{manualClearExp:{[viewerUid]:room.manualClearExp[viewerUid]||{}}}:{})
   }:{}),
   expiresAtMs:room.expiresAtMs,maxMembers:MAX_MEMBERS,
   battleClock:projectClock(room,at),
@@ -105,7 +106,7 @@ async function commitClockVictory(tx,db,roomRef,roomId,current,delta,at){
   if(current.bossEncounter?.status!=='fighting'||delta?.bossEncounter?.status!=='defeated')return null;
   const next={...current,...delta,revision:current.revision+1};
   const save=await Victory.prepareArchive(tx,db,roomId,next,at);
-  tx.update(roomRef,{...delta,manualExp:next.manualExp,manualClearAwarded:next.manualClearAwarded,revision:next.revision});save();
+  tx.update(roomRef,{...delta,manualExp:next.manualExp,manualClearExp:next.manualClearExp,manualClearAwarded:next.manualClearAwarded,revision:next.revision});save();
   return next;
 }
 const safeName=(value,uid)=>{
@@ -541,7 +542,7 @@ function createHandler({
           tx.update(roomRef,{...(battleDelta||{}),members:next.members,
             enemies:next.enemies,
             ...(next.manualExp!==evolved.manualExp?{manualExp:next.manualExp,manualProgressSession:next.manualProgressSession||next.assembledAtMs}:{}),
-            ...(saveVictory?{manualClearAwarded:next.manualClearAwarded}:{}),
+            ...(saveVictory?{manualClearAwarded:next.manualClearAwarded,manualClearExp:next.manualClearExp}:{}),
             ...(next.weaponObjects!==evolved.weaponObjects?{weaponObjects:next.weaponObjects}:{}),
             ...(progress!==evolved.dungeonProgress?{dungeonProgress:progress}:{}),
             ...(bossEncounter!==evolved.bossEncounter?{bossEncounter}:{}),
@@ -615,7 +616,7 @@ function createHandler({
             ...(next.weaponObjects!==evolved.weaponObjects?{weaponObjects:next.weaponObjects}:{}),
             ...(next.manualExp!==evolved.manualExp?{manualExp:next.manualExp,
               manualProgressSession:next.manualProgressSession||next.assembledAtMs}:{}),
-            ...(saveVictory?{manualClearAwarded:next.manualClearAwarded}:{}),
+            ...(saveVictory?{manualClearAwarded:next.manualClearAwarded,manualClearExp:next.manualClearExp}:{}),
             ...(action==='skill'?{enemies:next.enemies}:{}),
             ...(progress!==evolved.dungeonProgress?{dungeonProgress:progress}:{}),
             ...(bossEncounter!==evolved.bossEncounter?{bossEncounter}:{}),
@@ -910,13 +911,13 @@ function createHandler({
               dungeonArena:'exploration',bossEncounter:null,
               bossPortalReady:{version:Portal.VERSION,votes:{}},
               ...clockState,...enemyState,members:startingMembers,
-              manualProgressSession:at,manualExp:{},manualClearAwarded:false,
+              manualProgressSession:at,manualExp:{},manualClearExp:{},manualClearAwarded:false,
               revision:room.revision+1};
             tx.update(roomRef,{status:next.status,assembledAtMs:at,
               dungeonArena:'exploration',bossEncounter:null,
               bossPortalReady:next.bossPortalReady,
               ...clockState,...enemyState,members:startingMembers,
-              manualProgressSession:at,manualExp:{},manualClearAwarded:false,
+              manualProgressSession:at,manualExp:{},manualClearExp:{},manualClearAwarded:false,
               revision:next.revision});
             return next;
           }

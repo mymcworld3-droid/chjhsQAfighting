@@ -9,7 +9,8 @@ import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import { dungeonRoute, dungeonReachableTiles, dungeonAttackTiles, dungeonSwordRoute, dungeonSwordTiles } from './dungeon-map-actions.js';
 import { skillArt, bookArt } from './manual-art.js';
 import './contextual-asset-preloader.js';
-import { manualXpDelta, renderManualXpToast, renderManualXpProgress } from './tactical-manual-xp-feedback.js';
+import { manualXpDelta, renderManualXpToast, renderManualXpProgress, renderManualGrowth } from './tactical-manual-xp-feedback.js';
+import {manualBattleEarnings,renderManualEarningsSummary} from './tactical-manual-recap.js';
 import {manualAnticipation,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 // The trial's original shared manual catalog, animation timing and VFX.
 import './manual-rules.js?v=20261129-skill-balance-v2';
@@ -68,7 +69,7 @@ class DungeonMapView{
   constructor(){
     this.root=null;this.stage=null;this.canvas=null;this.ctx=null;
     this.quiz=null;
-    this.map=null;this.room=null;this.roomId='';this.uid='';
+    this.map=null;this.room=null;this.roomId='';this.uid='';this.manualGrowthState=null;
     this.camera=Camera.initialCamera();this.follow=false;
     this.opened=false;this.seq=0;this.pointers=new Map();this.movePending=false;
     this.strikePending=false;this.skillPending=false;this.loadoutPending=false;
@@ -173,6 +174,7 @@ class DungeonMapView{
       <strong>✦ 玄炎鎮殿 · 全隊勝利</strong>
       <p>首領已擊敗！每位參戰隊員可領取 120 靈石與 3 修為。</p>
       <button type="button" data-dm="claim-victory" data-dm-claim>領取本場獎勵</button>
+      <div data-dm-manual-earnings></div>
       <small data-dm-reward-status role="status" aria-live="polite">每場每人限領一次；現在或離隊後，都能從副本入口領取。</small>
     </div>
     <div class="dm-tactical-actions" data-dm-movement hidden>
@@ -335,7 +337,7 @@ class DungeonMapView{
     }
     this.close();
     this.previousFocus=document.activeElement;
-    this.room=room;this.roomId=room.id;this.uid=playerUid;
+    this.room=room;this.roomId=room.id;this.uid=playerUid;this.manualGrowthState=null;
     this.quiz?.attach(room.id,playerUid,
       room.members[playerUid]?.dungeonAdmin===true,room.mapVersion===2);
     // Passive regen does not need questions: only prepare AI quizzes on demand.
@@ -370,6 +372,7 @@ class DungeonMapView{
     this.clockTimer=setInterval(()=>this.renderClock(),250);
     this.syncClockAnchor(room);
     this.resize();this.updateStatus();
+    void this.loadManualGrowthBaseline();
     await this.load();
   }
   async load(){
@@ -764,6 +767,11 @@ class DungeonMapView{
     const button=this.$('[data-dm-claim]');
     const status=this.$('[data-dm-reward-status]');
     const award=this.rewardResult;
+    const earnings=this.$('[data-dm-manual-earnings]');
+    if(earnings){
+      const markup=renderManualEarningsSummary(manualBattleEarnings(this.room,this.uid,globalThis.QAManuals),escapeHtml);
+      if(earnings.dataset.signature!==markup){earnings.dataset.signature=markup;earnings.innerHTML=markup;}
+    }
     button.disabled=this.rewardPending||!!award;
     button.textContent=this.rewardPending?'正在驗證勝利並入帳…':
       award?'✓ 已領取本場獎勵':'領取 120 靈石 ＋ 3 修為';
@@ -1800,6 +1808,17 @@ class DungeonMapView{
     this.scheduleManualXpClear(generation,6500);
     void this.confirmManualXpProgress(delta,generation,roomId,uid);
   }
+  async loadManualGrowthBaseline(){
+    const roomId=this.roomId,uid=this.uid,generation=this.manualXpGeneration;
+    try{
+      const response=await authenticatedMainFetch('/api/tactical/manuals',{method:'GET'});
+      if(!response.ok)return;
+      const data=await response.json();
+      if(this.isCurrent()&&this.roomId===roomId&&this.uid===uid&&
+          generation===this.manualXpGeneration&&!this.manualGrowthState&&Array.isArray(data?.state?.library))
+        this.manualGrowthState=data.state;
+    }catch(_){/* Missing baseline means no speculative breakthrough. */}
+  }
   async confirmManualXpProgress(delta,generation,roomId,uid){
     const active=()=>this.isCurrent()&&this.roomId===roomId&&
       this.uid===uid&&this.manualXpGeneration===generation;
@@ -1832,8 +1851,10 @@ class DungeonMapView{
           confirmed:true
         }):'';
       const toast=this.$('[data-manual-xp-toast]');
-      if(toast&&(progress||breakthrough)){
-        toast.insertAdjacentHTML('beforeend',progress+breakthrough);
+      if(toast){
+        const growth=renderManualGrowth(this.manualGrowthState,data.state,delta,uid,{esc:escapeHtml});
+        this.manualGrowthState=data.state;
+        if(progress||breakthrough||growth)toast.insertAdjacentHTML('beforeend',progress+breakthrough+growth);
       }
       this.scheduleManualXpClear(generation,2750);
     }catch(error){
@@ -1884,7 +1905,7 @@ class DungeonMapView{
     this.frame=0;
     this.clearLiveManualXp();
     if(this.root)this.root.hidden=true;
-    this.map=null;this.room=null;this.roomId='';this.uid='';
+    this.map=null;this.room=null;this.roomId='';this.uid='';this.manualGrowthState=null;
     const focus=this.previousFocus;this.previousFocus=null;
     if(focus?.isConnected)focus.focus({preventScroll:true});
   }

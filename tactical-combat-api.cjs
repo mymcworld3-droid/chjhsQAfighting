@@ -77,6 +77,7 @@ function snapshot(s,uid){
   // Only the requesting player's manual progress and loot are public.
   delete out.manualApplied;delete out.manualAppliedExp;delete out.manualClearEligible;
   if(out.manualExp)out.manualExp=out.manualExp[uid]?{[uid]:out.manualExp[uid]}:{};
+  if(out.manualClearExp)out.manualClearExp=out.manualClearExp[uid]?{[uid]:out.manualClearExp[uid]}:{};
   if(out.manualKills)out.manualKills=out.manualKills[uid]?{[uid]:out.manualKills[uid]}:{};
   if(out.manualDrops)out.manualDrops=out.manualDrops[uid]?{[uid]:out.manualDrops[uid]}:{};
   out.newEnemies=s.mode==='pve'?[...(s.pendingIntroductions?.[uid]||[])]:[];delete out.pendingIntroductions;
@@ -491,6 +492,8 @@ async function settle(tx,db,s,userOverrides={}){
       for(const id of [...new Set(eligible)].filter(id=>worn.includes(id)&&Object.hasOwn(owned,id)).slice(0,2)){
         s.manualExp||={};s.manualExp[a.uid]||={};
         s.manualExp[a.uid][id]=(s.manualExp[a.uid][id]||0)+exp;
+        s.manualClearExp||={};s.manualClearExp[a.uid]||={};
+        s.manualClearExp[a.uid][id]=(s.manualClearExp[a.uid][id]||0)+exp;
       }
     }
     const mastered=applyManualKills(s,a.uid,exists(manualRecords[i]));

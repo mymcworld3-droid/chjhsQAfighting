@@ -265,6 +265,7 @@ test('server room projection reveals only each authenticated member mastery ledg
     mode:'dungeon',version:1,revision:12,status:'assembled',
     expiresAtMs:1800000004000,assembledAtMs:1800000001000,
     manualProgressSession:1800000001000,
+    manualClearExp:{a:{'sword-wind':40},b:{'body-rock':70}},
     manualExp:{
       a:{'sword-wind':70},
       b:{'body-rock':140}
@@ -277,6 +278,7 @@ test('server room projection reveals only each authenticated member mastery ledg
   assert.deepEqual(own.manualExp,{a:{'sword-wind':70}});
   assert.equal(own.manualProgressSession,room.manualProgressSession);
   assert.equal(own.manualExp.b,undefined);
+  assert.deepEqual(own.manualClearExp,{a:{'sword-wind':40}});
   const other=API.publicRoom('dungroom000001',room,1800000002000,'b');
   assert.deepEqual(other.manualExp,{b:{'body-rock':140}});
   const anonymous=API.publicRoom('dungroom000001',room,1800000002000);

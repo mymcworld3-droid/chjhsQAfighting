@@ -138,3 +138,19 @@
     top:55px;width:min(294px,calc(100% - 28px));
   }
 }
+
+/* Compact non-blocking growth cue, shared by all PvE painters. */
+.tc-manual-xp-name>small{display:block;color:#decfa8;font-size:10px;font-weight:500;line-height:1.25}
+.tc-manual-growth{display:grid;gap:4px;padding:6px 8px;margin-top:6px;border:1px solid #caa66a88;border-radius:8px;color:#f5dfac;background:#18352c;animation:tc-manual-growth-reveal .45s ease-out both}
+.tc-manual-growth>b{font-size:12px;color:#f5d88e}
+.tc-manual-growth-row{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:11px;align-items:baseline}
+.tc-manual-growth-row>span{color:#b3f2ca;font-weight:800}
+.tc-manual-growth-row>small{flex-basis:100%;font-size:11px;color:#ffe0a0;overflow-wrap:anywhere}
+.tc-manual-gold-hint{font-size:10px;color:#e8cc92;overflow-wrap:anywhere}
+.tc-manual-earnings-summary{display:grid;gap:3px;margin:5px 0;text-align:left;color:#c6efd3;font-size:12px}
+.tc-manual-earnings-summary>small{font-size:10px;overflow-wrap:anywhere}
+@keyframes tc-manual-growth-reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.tc-manual-growth{animation:none!important}}
+@media(orientation:landscape) and (max-height:620px){
+  :is(#tactical-combat,#dungeon-map-view) .tc-manual-xp-host .tc-manual-xp-progress{display:none}
+}

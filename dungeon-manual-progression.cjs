@@ -44,17 +44,22 @@ function recordKills(room,outcome,uid,skillId){
 // Only invoked during the committed fighting -> defeated transition.
 function finalizeClear(room){
   if(room.manualClearAwarded||room.bossEncounter?.status!=='defeated')return;
-  const ledger={...(room.manualExp||{})};
+  const ledger={...(room.manualExp||{})},clear={...(room.manualClearExp||{})};
   for(const [uid,m] of Object.entries(room.members||{})){
     // Verified quiz credit and a combat/support action; no damage ranking.
     if(!(m.quizCreditSeq>0&&(m.skillSeq>0||m.strikeSeq>0||m.guardSeq>0||m.rescueSeq>0)))continue;
     const ids=eligible(m);
     if(!ids.length)continue;
     const totals={...(ledger[uid]||{})};
-    for(const id of ids)totals[id]=limit(limit(totals[id])+2*Manuals.expForBeast(STAGE));
+    const clearTotals={...(clear[uid]||{})};
+    for(const id of ids){
+      const before=limit(totals[id]);totals[id]=limit(before+2*Manuals.expForBeast(STAGE));
+      clearTotals[id]=limit(clearTotals[id])+totals[id]-before;
+    }
+    clear[uid]=clearTotals;
     ledger[uid]=totals;
   }
-  room.manualExp=ledger;
+  room.manualExp=ledger;room.manualClearExp=clear;
   room.manualClearAwarded=true;
 }
 const receiptId=(roomId,session,uid)=>crypto.createHash('sha256')

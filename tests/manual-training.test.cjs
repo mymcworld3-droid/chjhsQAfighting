@@ -820,6 +820,7 @@ test('trial clear awards both continuously worn weapons, even without using the 
   const win=await API.command(db,'u1',req,now);
   assert.equal(win.status,'finished');
   assert.deepEqual(win.manualExp.u1,{'body-rock':60,'sword-wind':50});
+  assert.deepEqual(win.manualClearExp.u1,{'body-rock':40,'sword-wind':40});
   assert.equal(bookRecord(db).books['body-rock'].exp,60);
   assert.equal(bookRecord(db).books['sword-wind'].exp,50);
   await API.command(db,'u1',req,now);

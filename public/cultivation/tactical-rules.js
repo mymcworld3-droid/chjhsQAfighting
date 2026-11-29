@@ -790,6 +790,7 @@
         {x:m.width-2,y:mid+(i===1?-2:i===2?2:0)}));
       }
     }
+    if(mode==='pve'&&s.trial)s.manualClearExp={};
     current(s).turns=1;
     if(mode==='pvp'&&simultaneous){s.quizRound=0;questionRound(s,now);s.actors.forEach(a=>a.turns=0);}
     prepareIntents(s);return s;

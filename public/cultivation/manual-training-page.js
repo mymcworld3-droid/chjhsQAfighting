@@ -8,6 +8,7 @@ import {renderManualLoadout,selectSkillForSlot} from './manual-loadout-view.js?v
 import './contextual-asset-preloader.js';
 import {filterOwnedManuals,renderManualCollectionHeader,renderManualCollectionSummary} from './manual-library-view.js?v=20261126-realm-plaque';
 import {detectManualCelebration,renderManualCelebration} from './manual-celebration.js';
+import {battleGrowthAlreadyShown} from './tactical-manual-xp-feedback.js';
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
 import {reconnectDungeonRoom,leaveDungeonRoom} from './dungeon-room.js';
 
@@ -356,7 +357,7 @@ async function load({force=false}={}){
     // unowned manuals and unrelated skill icons are never requested here.
     if(visible())void globalThis.QAContextualAssets?.warmImages(
       globalThis.QAContextualAssets.manualImages(result),{max:3});
-    showManualCelebration(reward);
+    if(typeof battleGrowthAlreadyShown!=='function'||!battleGrowthAlreadyShown(uid,reward))showManualCelebration(reward);
   }catch(error){
     if(token!==sequence)return;
     paint(error.message,{kind:'error'});

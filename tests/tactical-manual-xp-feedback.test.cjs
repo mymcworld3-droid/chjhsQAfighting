@@ -5,9 +5,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../public/cultivation/tactical-manual-xp-feedback.js'),'utf8');
-const {manualXpDelta,renderManualXpToast,renderManualXpProgress}=vm.runInNewContext(
+const {manualXpDelta,renderManualXpToast,renderManualXpProgress,renderManualGrowth,battleGrowthAlreadyShown,renderManualGoldHint}=vm.runInNewContext(
   source.replace(/^import .*;\n/gm,'').replaceAll('export function ','function ')+
-    '\n({manualXpDelta,renderManualXpToast,renderManualXpProgress})',require('./helpers/presentations.cjs'),
+    '\n({manualXpDelta,renderManualXpToast,renderManualXpProgress,renderManualGrowth,battleGrowthAlreadyShown,renderManualGoldHint})',require('./helpers/presentations.cjs'),
   {filename:'tactical-manual-xp-feedback.js'});
 const catalog={
   BY_BOOK:{
@@ -167,4 +167,31 @@ test('live EXP renders during play but cannot cover a finished battle result',()
   `);
   assert.match(render('active'),/\+35 EXP/);
   assert.equal(render('finished'),'');
+});
+
+
+test('clear delta is a subset of total and a reused room cannot replay another stage',()=>{
+  const a=room({trial:{stage:3},manualClearExp:{},manualExp:{u1:{'sword-wind':20}}});
+  const b={...a,revision:11,manualExp:{u1:{'sword-wind':80,'body-rock':50}},manualClearExp:{u1:{'sword-wind':40,'body-rock':40}}};
+  const delta=manualXpDelta(a,b,'u1',catalog);
+  assert.deepEqual(Array.from(delta.books.map(x=>[x.id,x.earned,x.clear])),[['sword-wind',60,40],['body-rock',50,40]]);
+  assert.match(renderManualXpToast(delta,opts),/通關 \+40 · 擊殺 \+20/);
+  assert.equal(manualXpDelta(a,{...b,trial:{stage:4}},'u1',catalog),null);
+  assert.equal(manualXpDelta(b,b,'u1',catalog),null);
+});
+test('confirmed growth reveals both weapons and both skill milestones once, never on initial sync',()=>{
+  const Manuals=require('../public/cultivation/manual-rules.js');
+  const state=(a,b)=>Manuals.publicState({books:{'sword-wind':{exp:a},'body-rock':{exp:b}}});
+  const before=state(270,1070),after=state(280,1080),delta={books:[{id:'sword-wind'},{id:'body-rock'}]};
+  assert.equal(renderManualGrowth(null,after,delta,'growth-user',{esc:escape}),'');
+  const html=renderManualGrowth(before,after,delta,'growth-user',{esc:escape});
+  assert.match(html,/Lv\. 4 → 5/);
+  assert.match(html,/Lv\. 9 → 10/);
+  assert.match(html,/第二 招領悟/);
+  assert.match(html,/第三 招領悟/);
+  assert.equal(renderManualGrowth(before,after,delta,'growth-user',{esc:escape}),'');
+  assert.equal(battleGrowthAlreadyShown('growth-user',{kind:'unlock',bookId:'sword-wind',skillId:'wind-step'}),true);
+  assert.equal(battleGrowthAlreadyShown('other-user',{kind:'manual-upgrade',bookId:'sword-wind',level:5}),false);
+  assert.match(renderManualGoldHint(before.library.find(b=>b.id==='sword-wind'),Manuals),/20 靈石可升至 Lv\. 5/);
+  assert.equal(renderManualGoldHint(after.library.find(b=>b.id==='body-rock'),Manuals),'');
 });
