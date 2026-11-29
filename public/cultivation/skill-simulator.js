@@ -6,22 +6,20 @@ import {TacticalRenderer} from './tactical-renderer.js?v=20261116-pve-v4';
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
 const uid='practice-player',canvas=document.getElementById('battle');
 const $=selector=>document.querySelector(selector);
-const controls=['#school','#skill','#reset','#reset-view','#next-turn','#cast-self','#free-cast'];
+const controls=['#school','#skill','#reset','#reset-view','#next-turn','#cast-self','#free-cast','#demo'];
 const hints={
   cast:'點擊紅色或金色格子施放招式。飛劍可再次施放來移動。',
   hero:'點擊空格放置角色。',
   monster:'點擊空格放置靈獸，再點靈獸可移除。',
   block:'點擊空格放置障礙，再點障礙可移除。'
 };
-const techniques=[];
-for(const book of Manuals.BOOKS)for(const skill of book.skills){
-  if(!techniques.some(item=>item.moveId===skill.moveId))techniques.push(skill);
-}
-let chosen=techniques[0],tool='cast',state,renderer,nextBeast=0,selection=null;
+// Keep every weapon-specific skill ID, including shared moves with different power.
+const techniques=Manuals.BOOKS.flatMap(book=>book.skills);
+let chosen=techniques[0],tool='cast',state,renderer,nextBeast=0,selection=null,battleSerial=0;
 const hero=()=>state.actors.find(actor=>actor.uid===uid);
 const announce=text=>{$('#message').textContent=text;};
 function newBattle(){
-  const battle=R.create({id:'manual-practice-'+Date.now(),mode:'pve',players:[{
+  const battle=R.create({id:'manual-practice-'+Date.now()+'-'+(++battleSerial),mode:'pve',players:[{
     uid,name:'修士',atk:200,maxHp:20000,trainingAccessScore:1868,manualSkills:[chosen.id]
   }]});
   battle.width=11;battle.height=9;battle.ground=Array(99).fill(0);battle.blocks=[];
@@ -46,6 +44,8 @@ function refreshControls(){
   $('#battle-status').textContent=state.status==='finished'?'本場演武已結束，請重置戰場':hints[tool];
   $('#tool-hint').textContent=tool==='cast'&&chosen.kind==='weave-thread'?'點選第一端點，再點第二端點施放':hints[tool];
   $('#cast-self').hidden=chosen.range!==0||tool!=='cast';
+  $('#cast-self').textContent='施放'+chosen.name;
+  $('#weapon-name').textContent=Manuals.BY_BOOK[chosen.manualId].name;
   $('#cast-self').disabled=busy||state.status!=='active';
   $('#next-turn').disabled=busy||state.status!=='active';
   const glyph=$('#glyph'),art=skillArt(chosen);
@@ -77,7 +77,7 @@ function updateSkillOptions(){
   const school=$('#school').value,select=$('#skill');
   const available=techniques.filter(item=>item.school===school);
   select.replaceChildren(...available.map(skill=>{
-    const option=document.createElement('option');option.value=skill.id;option.textContent=skill.name;return option;
+    const option=document.createElement('option');option.value=skill.id;option.textContent=Manuals.BY_BOOK[skill.manualId].name+' · '+skill.name;return option;
   }));
   $('#skill-count').textContent=available.length+' 招';
   setSkill(available[0].id);
@@ -92,6 +92,51 @@ function prepareCast(){
     player.stamina=R.LIMITS.stamina;player.attacks=0;player.actions=0;player.cooldowns={};
   }
   return current;
+}
+// A separate, disposable practice fixture. No gameplay save or combat rule is changed.
+function demoBattle(){
+  const battle=newBattle(),player=battle.actors[0];
+  const positions=[[4,4],[5,3],[6,5],[7,4],[5,4],[7,3],[3,6]];
+  if(chosen.kind==='flying-sword')positions.splice(0,1);
+  if(chosen.kind==='mirror-swap')positions.splice(3,1); // keep symmetric landing free
+  if(chosen.kind==='gravity-crash'||chosen.kind==='gravity-core')positions.splice(0,1);
+  battle.actors=[player,...positions.map(([x,y],i)=>R.actor({
+    uid:'demo-beast-'+i,name:'演武靈獸',team:'monster',bot:true,species:i%2?8:0,
+    atk:50,maxHp:5000,level:1},{x,y}))];
+  if(['prism-reflect','prism-scatter'].includes(chosen.kind))battle.blocks=[{x:8,y:4,kind:'stone'}];
+  const board={width:battle.width,height:battle.height,blocked:p=>R.blocked(battle,p)};
+  const add=(type,position)=>{
+    battle.weaponObjects=globalThis.QAWeaponObjects.add(battle.weaponObjects,{
+      type,position,board,ownerUid:uid,generatedAt:0,occupied:p=>!!R.at(battle,p)});
+  };
+  if(['weave-thread','weave-domain'].includes(chosen.kind)){
+    add('mark',{x:4,y:2});add('mark',{x:7,y:5});add('mark',{x:5,y:6});
+  }
+  if(chosen.kind==='mirror-swap'||chosen.kind==='mirror-strike')add('mirror');
+  if(['time-double','time-union'].includes(chosen.kind)){
+    add('echo',{x:3,y:2});add('echo',{x:3,y:6});
+  }
+  if(chosen.kind==='gravity-crash')add('core',{x:4,y:4});
+  R.prepareIntents(battle);
+  return battle;
+}
+function demonstrate(){
+  if(renderer.isAnimating)return;
+  try{
+    state=demoBattle();selection=null;tool='cast';render();
+    const player=hero(),plan=R.skillPreviewPlan(state,player,R.manualSkillFor(player,chosen.id));
+    const choices=Object.values(chosen.kind==='weave-thread'?plan.byPair||{}:plan.byAim)
+      .filter(p=>p.valid);
+    const hitScore=p=>p.hits.reduce((sum,h)=>sum+h.damage,0);
+    // Prefer the wall-facing ray in reflection/scatter demos; otherwise use
+    // the real preview's highest-hit legal aim, with area as a tie breaker.
+    const wallAim=['prism-reflect','prism-scatter'].includes(chosen.kind)&&
+      choices.find(p=>p.aim.x===4&&p.aim.y===4);
+    const best=wallAim||choices.sort((a,b)=>hitScore(b)-hitScore(a)||b.cells.length-a.cells.length)[0];
+    if(!best)throw new Error(plan.reason||'目前沒有合法的演示目標');
+    state=R.apply(state,uid,{type:'manual',skillId:chosen.id,...best.aim,...(best.first?{first:best.first}:{})});
+    render();announce('已演示 '+chosen.name+'，可再次演示或自由配置戰場。');
+  }catch(error){announce(error.message);}
 }
 function castAt(point){
   if(state.status!=='active'){announce('請先重置戰場。');return;}
@@ -140,6 +185,7 @@ function start(){
   $('#school').addEventListener('change',updateSkillOptions);
   $('#skill').addEventListener('change',event=>setSkill(event.target.value));
   document.querySelectorAll('[data-tool]').forEach(button=>button.addEventListener('click',()=>setTool(button.dataset.tool)));
+  $('#demo').addEventListener('click',demonstrate);
   $('#cast-self').addEventListener('click',()=>castAt({x:hero().x,y:hero().y}));
   $('#reset').addEventListener('click',()=>{
     state=newBattle();selection=null;announce('');render();

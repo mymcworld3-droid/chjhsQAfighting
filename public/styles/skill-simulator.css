@@ -60,3 +60,5 @@ select{display:block;width:100%;margin-top:7px;padding:10px 9px;border:1px solid
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 
 .skill-glyph.has-art{background-size:cover;background-position:center;background-repeat:no-repeat;border-color:#bcdaaa}
+
+#weapon-name{color:var(--gold);font-size:12px}

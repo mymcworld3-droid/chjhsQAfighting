@@ -13,7 +13,7 @@ function boot(){
     fire(name='click'){return this.listeners[name]?.({target:this});}
   }
   const ids=['battle','school','skill','reset','reset-view','next-turn','cast-self','free-cast',
-    'message','actor-status','battle-status','tool-hint','glyph','skill-name','skill-stats','skill-description','skill-count'];
+    'message','actor-status','battle-status','tool-hint','glyph','skill-name','skill-stats','skill-description','skill-count','weapon-name','demo'];
   const els=Object.fromEntries(ids.map(id=>[id,new Element()]));
   els.school.value='sword';els['free-cast'].checked=true;
   const tools=['cast','hero','monster','block'].map(tool=>{const b=new Element();b.dataset.tool=tool;return b;});
@@ -30,12 +30,14 @@ function boot(){
   };
   const context={document,TacticalRenderer,structuredClone,console,skillArt};
   context.globalThis=context;context.QATactical=R;context.QAManuals=Manuals;
+  context.QAWeaponObjects=require('../public/cultivation/weapon-special-objects.js');
+  context.QAWeaveRules=require('../public/cultivation/weave-weapon-rules.js');
   vm.runInNewContext(source.replace(/^import .*;$/gm,''),context);
   return {els,tools,get renderer(){return render;}};
 }
-test('simulator offers all distinct techniques, casts against the real rules and places pieces',()=>{
+test('simulator offers all weapon-specific techniques, casts against the real rules and places pieces',()=>{
   const app=boot(),{els,tools}=app;
-  assert.equal(els.skill.children.length,Manuals.RELEASE_NEW_WEAPONS?15:6);
+  assert.equal(els.skill.children.length,Manuals.RELEASE_NEW_WEAPONS?18:9);
   assert.equal(app.renderer.mode,'manual:wind-slash');
   const before=app.renderer.state.actors.find(actor=>actor.uid==='practice-beast-1').hp;
   app.renderer.select({x:4,y:4});
@@ -52,7 +54,7 @@ test('simulator offers all distinct techniques, casts against the real rules and
   app.renderer.select({x:2,y:4});
   assert.equal(app.renderer.state.actors[0].x,2);
   els.school.value='body';els.school.fire('change');
-  assert.equal(els.skill.children.length,Manuals.RELEASE_NEW_WEAPONS?16:7);
+  assert.equal(els.skill.children.length,Manuals.RELEASE_NEW_WEAPONS?18:9);
   assert.equal(app.renderer.mode,'manual:rock-fist');
   els.skill.value='dragon-roar';els.skill.fire('change');
   assert.equal(els['cast-self'].hidden,false);
@@ -72,4 +74,15 @@ test('summoned sword can be moved through a second cast in free mode',()=>{
   assert.match(els.message.textContent,/距離玩家兩格內/);
   app.renderer.select({x:5,y:4});
   assert.equal(app.renderer.state.actors[0].flyingSword.x,5);
+});
+
+for(const book of Manuals.BOOKS)for(const skill of book.skills)test('simulator demo: '+skill.id,()=>{
+  const app=boot(),{els}=app;
+  els.school.value=book.school;els.school.fire('change');
+  assert.ok(els.skill.children.some(o=>o.value===skill.id&&o.textContent.includes(book.name)));
+  els.skill.value=skill.id;els.skill.fire('change');
+  assert.equal(els['weapon-name'].textContent,book.name);
+  els.demo.fire();
+  assert.match(els.message.textContent,/已演示/);
+  assert.ok(app.renderer.state.events.some(e=>e.type==='cast'&&e.actor==='practice-player'),skill.id);
 });
