@@ -111,3 +111,64 @@ test('analysis quota counts failure and bounds model calls, 429 cooldown never r
  await a.rejects(A.createPatternService(opts)(f.session,'u1',f.request),e=>e.code==='reference-analysis-rate-limited');a.equal(calls,1);
  await a.rejects(A.createPatternService(opts)(f.session,'u1',f.request),e=>e.code==='provider-cooldown');a.equal(calls,1);
 });
+
+// Stage 12 isolated synthetic registry; never a real human approval.
+const Cache=require('../adaptive-learning-engine-beta-reference-cache.cjs');
+async function cacheFixture(f,{empty=false,partial=false,patch={},clock=()=>1000,loadHook}={}){
+ const t=await S.resolveTarget(f.session,'u1',f.request,{editor:f.editor});
+ const s={...source,allowIndependentPatternCache:true,cacheValidUntil:1000000000};
+ const x=E.extract(doc(text),s,t);
+ const rv={...review(x),allowIndependentPatternCache:true,cacheValidUntil:1000000000};
+ const p=A.patternFor({...x,license:rv.license,sourceType:'human-attributed'},valid);
+ const semantic={status:'approved',revoked:false,method:'human-pattern-review',origin:'independently-licensed-example',groundingDerived:false,semanticVerified:true,scopeVerified:true,privacyVerified:true,allowSharedPatternCache:true,sourceFingerprint:x.fingerprint,patternHash:scopeHash(p),sourceSnapshotHash:scopeHash(s),reviewSnapshotHash:scopeHash(rv),reviewEvidenceId:'synthetic fixture only',cacheValidUntil:1000000000,...patch};
+ const state={revision:1,s,rv,semantic,loads:0,empty,partial,grounding:false};
+ const svc=Cache.createReferenceCacheService({editor:f.editor,authorize:()=>({...auth(),referenceCache:true}),now:clock,positiveTTL:100,negativeTTL:20,
+  readRevision:async pub=>{a.ok(!JSON.stringify(pub).includes('PRIVATE'));return state.revision;},
+  loadApproved:async(pub,revision)=>{state.loads++;a.equal(revision,state.revision);a.ok(!/PRIVATE|ownerId|scopeId|rawInput|0912345678/.test(JSON.stringify(pub)));if(loadHook)await loadHook();return {revision,complete:!state.partial,rows:state.empty?[]:[{sourceId:s.sourceId,origin:'independently-licensed-example',groundingDerived:state.grounding,document:doc(text),classification:valid}]};},
+  lookupSource:async()=>state.s,lookupReview:async()=>state.rv,lookupPatternReview:async()=>state.semantic});
+ return {svc,state};
+}
+test('stage12 cold/warm reuse is private-free and returns isolated copies',async()=>{
+ const f=await fixture(),{svc,state}=await cacheFixture(f);
+ const first=await svc.get(f.session,'u1',f.request);a.equal(first.cacheStatus,'cold');a.equal(first.actual,1);a.equal(first.cacheEligible,true);a.equal(first.usableForGeneration,false);
+ a.ok(!JSON.stringify(first).includes('calculate the result'));first.patterns[0].purpose='design';
+ const second=await svc.get(f.session,'u1',f.request);a.equal(second.cacheStatus,'warm');a.equal(second.patterns[0].purpose,'calculate');a.equal(state.loads,1);
+});
+test('stage12 TTL and catalog version invalidate; confirmed empty only gets short negative cache',async()=>{
+ const f=await fixture();let now=1000;const {svc,state}=await cacheFixture(f,{clock:()=>now});
+ await svc.get(f.session,'u1',f.request);now+=101;await svc.get(f.session,'u1',f.request);a.equal(state.loads,2);
+ state.revision++;state.empty=true;let result=await svc.get(f.session,'u1',f.request);a.equal(result.negative,true);a.equal(state.loads,3);
+ result=await svc.get(f.session,'u1',f.request);a.equal(result.cacheStatus,'negative-hit');now+=21;await svc.get(f.session,'u1',f.request);a.equal(state.loads,4);
+ state.revision++;state.partial=true;await svc.get(f.session,'u1',f.request);await svc.get(f.session,'u1',f.request);a.equal(state.loads,6);
+});
+test('stage12 no caching of Grounding lineage, unreviewed classification, revoked rights or failed catalog',async()=>{
+ const f=await fixture(),{svc,state}=await cacheFixture(f);
+ state.grounding=true;for(let i=0;i<2;i++)a.equal((await svc.get(f.session,'u1',f.request)).actual,0);a.equal(state.loads,2);
+ state.grounding=false;state.semantic={...state.semantic,semanticVerified:false};a.equal((await svc.get(f.session,'u1',f.request)).cacheEligible,false);
+ state.semantic={...state.semantic,semanticVerified:true};a.equal((await svc.get(f.session,'u1',f.request)).actual,1);
+ state.rv={...state.rv,revoked:true};a.equal((await svc.get(f.session,'u1',f.request)).actual,0);a.equal(svc.inspect().entries,0);
+ const bad=await cacheFixture(f,{loadHook:()=>{throw Error('registry offline');}});for(let i=0;i<2;i++)await a.rejects(bad.svc.get(f.session,'u1',f.request),/registry offline/);a.equal(bad.state.loads,2);a.equal(bad.svc.inspect().entries,0);
+});
+test('stage12 cross-player single-flight without inherited scope or identity',async()=>{
+ const f=await fixture();let entered,release;const started=new Promise(r=>entered=r),gate=new Promise(r=>release=r);
+ const {svc,state}=await cacheFixture(f,{loadHook:async()=>{entered();await gate;}});
+ const secondScope={...f.scope,ownerId:'u2'},secondSession={read:async()=>structuredClone(secondScope)};
+ const first=svc.get(f.session,'u1',f.request);await started;
+ const second=svc.get(secondSession,'u2',f.request);
+ // Wait for the actual second join, not a timing-dependent sleep.
+ for(let i=0;i<1000&&svc.inspect().joined===0;i++)await new Promise(r=>setImmediate(r));
+ a.equal(svc.inspect().joined,1);release();const results=await Promise.all([first,second]);a.equal(state.loads,1);a.equal(results[1].cacheStatus,'joined');a.equal(results[1].actual,1);
+});
+test('stage12 withdrawal during flight and stale caller fail closed',async()=>{
+ const f=await fixture();let entered,release;const started=new Promise(r=>entered=r),gate=new Promise(r=>release=r);
+ const {svc}=await cacheFixture(f,{loadHook:async()=>{entered();await gate;}});
+ const pending=svc.get(f.session,'u1',f.request);await started;svc.invalidateSource(source.sourceId);release();
+ await a.rejects(pending,e=>e.code==='reference-cache-invalidated');a.equal(svc.inspect().entries,0);
+ const g=await fixture(),o=await cacheFixture(g,{loadHook:async()=>g.change({...g.scope,revision:2})});
+ await a.rejects(o.svc.get(g.session,'u1',g.request),e=>e.code==='stale-scope-revision');
+});
+test('stage12 rights expiry and change of semantic review snapshot discard warm entry',async()=>{
+ const f=await fixture();let now=1000;const {svc,state}=await cacheFixture(f,{clock:()=>now});
+ await svc.get(f.session,'u1',f.request);state.semantic={...state.semantic,cacheValidUntil:1000};a.equal((await svc.get(f.session,'u1',f.request)).actual,0);
+ a.equal(svc.inspect().entries,0);
+});

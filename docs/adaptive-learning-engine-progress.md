@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：10（不含延後外部驗收）；當前第 11 階段：**in_progress，程式提交後待 CI**。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：11（不含延後外部驗收）；當前第 12 階段：**in_progress，程式提交後待 CI**。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -330,3 +330,10 @@
 - 新增 server-only adaptive-learning-engine-beta-reference-patterns.cjs，沿用第10階段可信 source/review snapshot、原始 bytes locator/hash 和 scope/head 重驗。只有真人、題目完整、答案、範圍、合法權利全核准且獨立明示 Gemini processing 與公開內容隱私核對的片段才可進分析；額外 referenceAnalysis/referenceContentProcessing 用途 gate 預設拒絕。原文暫時在記憶體內使用，不傳使用者 ID、scope 原文、教師/學習紀錄、作者／reviewer 名稱、來源網址；額外個資訊號拒絕。無新增 API 或正式路由。
 - 既有 Gemini analyze/quiz-review routing，單題最多1次呼叫、20秒、1024 output tokens，另獨立 process-local 分析請求限額全域60/日、單人6/日、10/分、3併發；429 冷卻、不重試。保留第9–10階段搜尋與擷取額度。分析輸出使用固定代碼、主考點由可信 scope 綁定，不能新增次要考點或自由文字；難度1–5只標估計、結構/推理/干擾觀念待語意審核，禁止自動核准或供生成。模型處理授權與來源/審核/範圍前後重新核對，撤回不保留結果。
 - 依教材、細考點、graph、考查方式精確篩選，題文 hash、來源及抽象結構指紋去重，僅換資料呈現不算不同結構；優先可信官方標記、未近期使用、合法授權與來源多樣性。排序器支援2–3個，現行第10階段每輪最多2頁，因此 cold round 至多2個，第三個與近期使用資料可於第12階段合法快取與第19階段派發時接入；不足如實回報，不擴張範圍或補造來源。模型分類候選尚未語意審核，禁止生成和共用快取。8項新增 fixture 測試，非真實 Gemini 或真人核准，CI待查。未部署Render、未公開Beta、未做第24–25階段實戰驗收。
+
+
+## 第12階段｜獨立授權來源快取與自動累積（2026-11-29）
+- 第11階段 b9fea30ab1877bf696fde7b24bcb0bd0ebe06766 全部21/21 checks success；[完整回歸 46244826278](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46244826278) 3553 tests、3552 pass、0 fail、1 skipped。最新 main 94150032772ca3e9431fe8f5f1e6b4bacbeb9559 6/6 checks success，保留並行武器成長與其他更新。
+- 新增 server-only adaptive-learning-engine-beta-reference-cache.cjs：只從可信獨立授權 catalog 取得原始 bytes、精確 locator、真人來源/答案/課綱/權利 review，另需獨立真人抽象結構審核與公開內容隱私、Gemini processing、共享快取許可；全數綁定 source/review/semantic snapshots、原始 fingerprint 及結構 hash。禁止 Grounding 或其衍生資料入快取，禁止任何模型自動核准。未核准、缺證據、撤回皆不供生成。
+- 快取鍵含 schema/教材/細考點/graph/考查方式/descriptor/TOC hash/獨立 catalog revision；每筆含來源與授權 snapshot hash、最短 rights TTL。預設正快取7日、負快取15分鐘（僅完整且空的獨立 catalog，拒絕把 API 錯誤、來源不合格或私人排除當成負快取）；256項 LRU、8個同時載入、每 catalog 最多24筆，單 process single-flight。冷載入經第10/11階段驗證，自動累積已獨立核准的結構；暖讀逐筆重查 source/review/semantic 和 catalog revision，每位 waiter 各自重驗私有 scope/教師權限。撤回失效、全清除及 in-flight epoch fence；內部統計無身份/原文/URL。快取為 process-local，重啟後依獨立 registry 重建，跨實例持久佇列/原子發題重驗待第19階段；未接正式獨立 registry、管理端寫入或實際 Gemini，無自動人工審核；未開路由。此階段不快取搜尋摘要/原始題文/玩家資料，不允許生成。
+- 擴充 tests/adaptive-learning-engine-beta-reference-patterns.test.cjs 六項隔離 fixture（冷暖、TTL/版本/負快取、未核准/撤回/錯誤、兩玩家 single-flight、競態、權利期限）。命令 node --test tests/adaptive-learning-engine-beta-reference-patterns.test.cjs；完整 CI 待查。實際搜尋、答題、授權與效能集中24–25，不部署Render、不公開Beta。
