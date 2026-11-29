@@ -833,7 +833,7 @@ test('trial clear excludes late swaps and re-equipped weapons but keeps kill sha
   await API.updateLoadout(db,'u1',{index:1,weaponId:'sword-wind'});
   const start=await API.start(db,'u1',{mode:'pve'},now);
   let raw=db.records.get(API.ROOMS+'/'+start.id);
-  raw.blocks=[];Object.assign(raw.actors[0],{x:1,y:3,stamina:10});
+  raw.blocks=[];Object.assign(raw.actors[0],{x:1,y:3,stamina:2});
   raw.actors=[raw.actors[0],lowBeast('last',3,3,1)];
   const expected=await API.prepareQuestion(db,'u1',start.id,now);
   const q=await API.commitQuestion(db,'u1',expected,{q:'計算 2 加 3 的結果為何？',correct:'5',wrong:['1','2','3'],exp:'二加三等於五。'},now);
