@@ -41,6 +41,7 @@ function setup() {
         showToast: text => toasts.push(text)
     };
     const context = vm.createContext({
+        QAQuestionVisualEngine:require('../public/cultivation/question-visual-engine.js'),
         QAQuestionPresentation:require('../public/cultivation/question-presentation.js'),
         window: w, auth, answeredSoloQuizzes: answered,
         document: { getElementById: get, querySelectorAll: () => buttons },
@@ -72,7 +73,7 @@ function setup() {
     context.cache.append(buffered);
     context.soloQuestionCache = context.cache;
     vm.runInContext('let pendingQuizScopeExclusions = null, trialQuestionSession = null, soloQuizOpenSerial = 0, soloCacheRevision = 0, soloDraws = new WeakMap(), quizBuffer = [], isFetchingBuffer = false; const soloSession = { active:true, mode:"infinite", correctCount:0, wrongCount:0 };'
-        + section('const extendedPracticeState =', 'const quizHelperState =')
+        + section('function questionOriginText(', 'const quizHelperState =')
         + section('let soloNextBusy = false;', 'async function handleAnswer(')
         + section('async function fetchExtendedPracticeQuestion(', 'const quizWhiteboardState =')
         + section('function pendingSoloChallenge(', 'async function fillBuffer(')
@@ -364,4 +365,13 @@ test('correction finishing during a cold normal request is selected first and ke
     releaseNormal(h.buffered); await next;
     assert.equal(h.w.currentActiveQuiz.recoveryOrigin, h.normal.data.q);
     assert.equal(h.cache.getQueue()[0].data.q, h.buffered.data.q);
+});
+
+test('deferred correction preserves a long original visual through the generation request',async()=>{
+ const h=setup();
+ const graph='[[QYVISUAL:'+JSON.stringify({type:'table',headers:['觀測'],rows:Array.from({length:25},()=>['數據'.repeat(40)])})+':QYVISUAL]]';
+ h.normal.data.q='依表判斷'+graph;h.complete();
+ await h.w.startQuizExtendedPractice('功與動能',{correction:true});
+ assert.equal(h.generated.length,1);
+ assert.equal(h.generated[0].correctionPractice.sourceQuestion,h.normal.data.q);
 });

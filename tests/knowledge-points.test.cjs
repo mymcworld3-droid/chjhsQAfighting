@@ -130,7 +130,7 @@ test('combat history transaction counts a tagged answer once and leaves old unta
   const source=fs.readFileSync(require.resolve('../public/cultivation/data/player-repository.js'),'utf8');
   const a=source.indexOf('  async saveExamAnswer('),b=source.indexOf('  async shareCurriculum(',a);
   const rows=new Map([['users/u',{stats:{knowledgePointMapV1:{}}}]]);
-  const context={globalThis:{QAKnowledgePoints:Knowledge},getMainUser:()=>({uid:'u'}),services:async()=>({db:{}}),
+  const context={globalThis:{QAKnowledgePoints:Knowledge,QAQuestionVisualEngine:require('../public/cultivation/question-visual-engine.js')},getMainUser:()=>({uid:'u'}),services:async()=>({db:{}}),
     COLLECTION:'users',doc:(_,collection,id)=>collection+'/'+id,serverTimestamp:()=>1,
     runTransaction:async(_,worker)=>{
       const writes=[];const result=await worker({get:async ref=>{assert.equal(writes.length,0,'all reads precede writes');return {exists:()=>rows.has(ref),data:()=>rows.get(ref)};},
@@ -138,7 +138,9 @@ test('combat history transaction counts a tagged answer once and leaves old unta
         update:(ref,patch)=>writes.push(()=>{rows.get(ref).stats.knowledgePointMapV1=patch['stats.knowledgePointMapV1'];})});
       writes.forEach(fn=>fn());return result;
     }};
-  vm.runInNewContext('this.save=({'+source.slice(a,b)+'}).saveExamAnswer;',context);
+  const helper=source.split('\n').find(line=>line.startsWith('const historyText='));
+  assert.ok(helper);
+  vm.runInNewContext(helper+'\nthis.save=({'+source.slice(a,b)+'}).saveExamAnswer;',context);
   const input={...math,knowledge_points:[{subject:'數學',id:'math-3',name:'方程與不等式'},{subject:'數學',id:'math-4',name:'函數與圖形'}],mode:'duel',question:'原題',subTopic:'七上第三章',isCorrect:true};
   assert.equal(await context.save('duel_u_round1',input),true);
   assert.equal(await context.save('duel_u_round1',input),false);

@@ -11,9 +11,9 @@ test('all subjects share the exact same safe graph language, no forced template'
 test('long graph fields survive real history writer, including options and explanation',async()=>{
  const fs=require('node:fs'),vm=require('node:vm');
  const source=fs.readFileSync(require('node:path').join(__dirname,'../public/cultivation/data/player-repository.js'),'utf8');
- const code=source.replace(/^import\\s+[\\s\\S]*?;\\s*$/gm,'').replace('export const playerRepository','const playerRepository');
+ const code=source.replace(/^import\s+[\s\S]*?;\s*$/gm,'').replace('export const playerRepository','const playerRepository');
  let saved;const ctx={QAQuestionVisualEngine:E,QAKnowledgePoints:{label:()=>null,labels:()=>[]},getMainUser:()=>({uid:'u'}),getProjectServices:async()=>({db:{}}),doc:()=>({}),serverTimestamp:()=>0,runTransaction:async(db,fn)=>fn({get:async()=>({exists:()=>false}),set:(ref,row)=>{saved=row;}})};
- vm.runInNewContext(code+'\\n;globalThis.repo=playerRepository;',ctx);
+ vm.runInNewContext(code+'\n;globalThis.repo=playerRepository;',ctx);
  await ctx.repo.saveExamAnswer('graph-history-test',{question:long,options:[long,'B','C','D'],explanation:long,correctIdx:0,userIdx:0});
  assert.equal(saved.question,long);assert.equal(saved.options[0],long);assert.equal(saved.explanation,long);
  const History=require('../public/cultivation/quiz-history-view.js');const rendered=History.normalize(saved,'--',s=>E.renderInline(s)??s).html;

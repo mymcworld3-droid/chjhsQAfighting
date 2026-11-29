@@ -29,7 +29,7 @@ function createMemoryStorage() {
   };
 }
 function cacheAPI() {
-  const context = { JSON, Number, Array, String, Object };
+  const context = { JSON, Number, Array, String, Object, QAQuestionVisualEngine:require('../public/cultivation/question-visual-engine.js') };
   vm.createContext(context);
   vm.runInContext(cacheSource.replaceAll('export const ', 'const ')
     .replaceAll('export function ', 'function ')
@@ -321,4 +321,18 @@ test('the shared refill reserves a challenge even when five ordinary questions a
   assert.equal(cache.pendingCount(),6);
   assert.equal(await sandbox.flow.takeSoloQuestion(),challenge);
   assert.equal(calls.length,1);
+});
+
+test('visual question cache round trip retains complete stem, options and explanation and rejects damaged entries',()=>{
+ const {createSoloQuestionCache,SOLO_QUESTION_CACHE_KEY}=cacheAPI();
+ const storage=createMemoryStorage();
+ const visual='[[QYVISUAL:'+JSON.stringify({type:'table',headers:['項目','數值'],rows:Array.from({length:60},(_,i)=>['資料'+i+'x'.repeat(80),i])})+':QYVISUAL]]';
+ const item=makeQuiz('依表判讀'+visual);item.data.opts=[visual,'B'];item.data.exp='解析'+visual;
+ const cache=createSoloQuestionCache(storage);cache.activate('u-visual',scope());assert.equal(cache.setActive(item),true);
+ const next=createSoloQuestionCache(storage);next.activate('u-visual',scope());
+ assert.equal(next.getActive().data.q,item.data.q);assert.equal(next.getActive().data.opts[0],visual);assert.equal(next.getActive().data.exp,item.data.exp);
+ const damaged=makeQuiz('壞題'+visual.slice(0,-4));assert.equal(next.append(damaged),false);
+ const brokenChoice=makeQuiz('另一題');brokenChoice.data.opts=[visual.slice(0,-4),'B'];assert.equal(next.append(brokenChoice),false);
+ const record=JSON.parse(storage.getItem(SOLO_QUESTION_CACHE_KEY));record.queue.push(damaged);storage.setItem(SOLO_QUESTION_CACHE_KEY,JSON.stringify(record));
+ const again=createSoloQuestionCache(storage);again.activate('u-visual',scope());assert.equal(again.getQueue().length,0);
 });
