@@ -30,7 +30,7 @@ test('slash saves its original tile, keeps three newest echoes and never follows
 });
 test('double uses newest echo only, union uses all three independent rays and consumes own echoes',()=>{
  const state=echo(echo(echo(undefined,p(5,3)),p(8,6)),p(1,1),'v');
- for(const [id,damage,count] of [['time-double',400,3],['time-union',600,1]]){
+ for(const [id,damage,count] of [['time-double',400,3],['time-union',690,1]]){
   const s=trial(p(6,6),[],state),before=JSON.stringify(s);
   const out=R.previewCast(s,s.actors[0],sk(id),p(6,6));
   assert.equal(out.hits.reduce((n,h)=>n+h.damage,0),damage);assert.equal(JSON.stringify(s),before);

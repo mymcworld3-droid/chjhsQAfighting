@@ -30,7 +30,7 @@ test('all ordered pairs precomputed, no foreign endpoint, reversible paths and i
   assert.equal(W.selected({...board,blocked:q=>q.x===2&&q.y===7},origin,sk('weave-thread'),state,'u',p(2,7),p(2,2)).plan,null);
 });
 test('domain two, collinear and polygon powers include boundary and interior across walls',()=>{
-  for(const [points,power] of [[[p(2,2),p(2,8)],2.4],[[p(2,2),p(2,5),p(2,8)],3.4],[[p(2,2),p(2,8),p(8,2)],4.2]]){
+  for(const [points,power] of [[[p(2,2),p(2,8)],3],[[p(2,2),p(2,5),p(2,8)],3.4],[[p(2,2),p(2,8),p(8,2)],4.2]]){
     const state=marks(points),plan=W.selected(board,origin,sk('weave-domain'),state,'u',origin).plan;
     assert.equal(plan.power,power);assert.ok(points.every(q=>plan.cells.some(c=>G.key(c)===G.key(q))));
     if(power===4.2){assert.ok(plan.cells.some(q=>q.x===4&&q.y===4));

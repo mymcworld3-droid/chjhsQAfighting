@@ -30,8 +30,8 @@ test('compare complete setup cycles, movement and question budgets without alter
  const weave=cycle(['weave-mark','weave-mark','weave-domain'],hit('weave-mark',2)+attack*s['weave-domain'].powers.two);
  const time=cycle(['time-slash','time-slash','time-union'],hit('time-slash',2)+hit('time-union',3),1);
  const gravity=cycle(['gravity-core','gravity-crash'],hit('gravity-core',5)+attack*s['gravity-crash'].powers.near);
- assert.deepEqual(weave,{damage:1080,stamina:8,efficiency:135,correctAnswers:2});
- assert.equal(time.damage,1960);assert.equal(time.stamina,11);assert.equal(time.correctAnswers,3);
+ assert.deepEqual(weave,{damage:1200,stamina:8,efficiency:150,correctAnswers:2});
+ assert.equal(time.damage,2140);assert.equal(time.stamina,11);assert.equal(time.correctAnswers,3);
  assert.equal(gravity.damage,1900);assert.equal(gravity.stamina,9);assert.equal(gravity.correctAnswers,2);
  assert.ok(time.efficiency>weave.efficiency);assert.ok(gravity.efficiency>time.efficiency);
  assert.equal(s['prism-scatter'].maxTargetPower,3.2);assert.equal(s['gravity-core'].maxTriggers,5);

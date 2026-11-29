@@ -19,3 +19,15 @@ test('long-growth sensitivity caps mastery and preserves XP receipts and flat li
  const {rows}=longGrowth();assert.equal(rows.at(-1).maxed,12);assert.equal(rows.at(-1).current,240);assert.equal(rows.at(-1).proposed,308);
  const one={books:{'sword-time':{exp:M.MAX_EXP}}};assert.equal(M.manualAttackBonus(one),20);assert.equal(weighted(one),32);
 });
+
+test('matched advanced source and paid setup cycles meet realm efficiency references',()=>{
+ if(M.BOOKS.length!==12)return;
+ const rows=profiles();
+ const wind=M.BY_SKILL['wind-thousand'],flight=M.BY_SKILL['flight-break'];
+ assert.equal(flight.cost,wind.cost);assert.equal(flight.power/wind.power,1.25);
+ const weave=rows.find(r=>r.id==='sword-weave'),time=rows.find(r=>r.id==='sword-time');
+ assert.equal(weave.cycles[1].efficiency,.75);
+ assert(time.cycles[1].efficiency>=time.target);
+ assert.equal(M.BY_SKILL['time-union'].maxTargetPower,4*M.BY_SKILL['time-union'].power);
+ assert.equal(M.BY_SKILL['weave-domain'].powers.polygon,4.2);
+});

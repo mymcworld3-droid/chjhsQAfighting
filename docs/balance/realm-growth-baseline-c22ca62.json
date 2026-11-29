@@ -1,0 +1,1152 @@
+{
+  "schema": 1,
+  "profiles": [
+    {
+      "id": "sword-wind",
+      "name": "流風靈劍",
+      "tier": "煉氣",
+      "school": "sword",
+      "base": 0.6,
+      "target": 0.6,
+      "advanced": [
+        {
+          "id": "wind-step",
+          "kind": "dash-cleave",
+          "cost": 4,
+          "power": 2.4,
+          "hits": 2
+        },
+        {
+          "id": "wind-thousand",
+          "kind": "line",
+          "cost": 4,
+          "power": 2.4
+        }
+      ],
+      "cycles": [
+        {
+          "name": "突進橫斬",
+          "skills": [
+            "wind-step"
+          ],
+          "power": 2.4,
+          "stamina": 4,
+          "efficiency": 0.6,
+          "notes": ""
+        },
+        {
+          "name": "遠線破擊",
+          "skills": [
+            "wind-thousand"
+          ],
+          "power": 2.4,
+          "stamina": 4,
+          "efficiency": 0.6,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "sword-flight",
+      "name": "御靈飛劍",
+      "tier": "築基",
+      "school": "sword",
+      "base": 0.75,
+      "target": 0.75,
+      "advanced": [
+        {
+          "id": "flight-summon",
+          "kind": "flying-sword",
+          "cost": 3,
+          "power": 2.4,
+          "movePower": 0.85
+        },
+        {
+          "id": "flight-break",
+          "kind": "line",
+          "cost": 4,
+          "power": 2.8
+        }
+      ],
+      "cycles": [
+        {
+          "name": "召喚＋回擊",
+          "skills": [
+            "flight-summon",
+            "flight-summon"
+          ],
+          "power": 2.4,
+          "stamina": 6,
+          "efficiency": 0.4,
+          "notes": "首次召喚零傷害"
+        },
+        {
+          "name": "召喚＋回擊＋兩格移劍",
+          "skills": [
+            "flight-summon",
+            "flight-summon"
+          ],
+          "power": 3.25,
+          "stamina": 7,
+          "efficiency": 0.4643,
+          "notes": "兩次路徑均命中"
+        },
+        {
+          "name": "遠線破擊",
+          "skills": [
+            "flight-break"
+          ],
+          "power": 2.8,
+          "stamina": 4,
+          "efficiency": 0.7,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "sword-time",
+      "name": "歲輪天劍",
+      "tier": "金丹",
+      "school": "sword",
+      "base": 0.95,
+      "target": 0.96,
+      "advanced": [
+        {
+          "id": "time-double",
+          "kind": "time-double",
+          "cost": 4,
+          "power": 2,
+          "maxTargetPower": 4
+        },
+        {
+          "id": "time-union",
+          "kind": "time-union",
+          "cost": 6,
+          "power": 2,
+          "maxTargetPower": 8
+        }
+      ],
+      "cycles": [
+        {
+          "name": "刻時＋昔影",
+          "skills": [
+            "time-slash",
+            "time-double"
+          ],
+          "power": 5.9,
+          "stamina": 6,
+          "efficiency": 0.9833,
+          "notes": ""
+        },
+        {
+          "name": "兩次刻時＋三世",
+          "skills": [
+            "time-slash",
+            "time-slash",
+            "time-union"
+          ],
+          "power": 9.8,
+          "stamina": 11,
+          "efficiency": 0.8909,
+          "notes": "兩次布置均命中，額外走一格"
+        }
+      ]
+    },
+    {
+      "id": "body-gravity",
+      "name": "星隕圖騰",
+      "tier": "金丹",
+      "school": "body",
+      "base": 1,
+      "target": 1.04,
+      "advanced": [
+        {
+          "id": "gravity-core",
+          "kind": "gravity-core",
+          "cost": 4,
+          "power": 0.8,
+          "maxTargetPower": 4
+        },
+        {
+          "id": "gravity-crash",
+          "kind": "gravity-crash",
+          "cost": 5,
+          "power": 5.5,
+          "powers": {
+            "near": 5.5,
+            "middle": 3,
+            "outer": 1.5
+          },
+          "maxTargetPower": 5.5
+        }
+      ],
+      "cycles": [
+        {
+          "name": "兩波＋中距墜擊",
+          "skills": [
+            "gravity-core",
+            "gravity-crash"
+          ],
+          "power": 4.6,
+          "stamina": 9,
+          "efficiency": 0.5111,
+          "notes": ""
+        },
+        {
+          "name": "五波＋近距墜擊",
+          "skills": [
+            "gravity-core",
+            "gravity-crash"
+          ],
+          "power": 9.5,
+          "stamina": 9,
+          "efficiency": 1.0556,
+          "notes": "理想五波皆中"
+        }
+      ]
+    },
+    {
+      "id": "sword-sky",
+      "name": "八方天劍",
+      "tier": "金丹",
+      "school": "sword",
+      "base": 0.95,
+      "target": 0.96,
+      "advanced": [
+        {
+          "id": "sky-cloud",
+          "kind": "sword-array",
+          "cost": 4,
+          "power": 1.8,
+          "centerPower": 4
+        },
+        {
+          "id": "sky-sever",
+          "kind": "sword-array",
+          "cost": 6,
+          "power": 2.4,
+          "centerPower": 6
+        }
+      ],
+      "cycles": [
+        {
+          "name": "交叉中心",
+          "skills": [
+            "sky-cloud"
+          ],
+          "power": 4,
+          "stamina": 4,
+          "efficiency": 1,
+          "notes": ""
+        },
+        {
+          "name": "八方中心",
+          "skills": [
+            "sky-sever"
+          ],
+          "power": 6,
+          "stamina": 6,
+          "efficiency": 1,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "body-rock",
+      "name": "玄嶽圖騰",
+      "tier": "煉氣",
+      "school": "body",
+      "base": 0.65,
+      "target": 0.65,
+      "advanced": [
+        {
+          "id": "rock-quake",
+          "kind": "dash-cleave",
+          "cost": 3,
+          "power": 1.8
+        },
+        {
+          "id": "rock-break",
+          "kind": "fist-sweep",
+          "cost": 3,
+          "power": 1.95
+        }
+      ],
+      "cycles": [
+        {
+          "name": "突進震拳",
+          "skills": [
+            "rock-quake"
+          ],
+          "power": 1.8,
+          "stamina": 3,
+          "efficiency": 0.6,
+          "notes": ""
+        },
+        {
+          "name": "崩山拳",
+          "skills": [
+            "rock-break"
+          ],
+          "power": 1.95,
+          "stamina": 3,
+          "efficiency": 0.65,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "body-dragon",
+      "name": "龍象圖騰",
+      "tier": "金丹",
+      "school": "body",
+      "base": 1,
+      "target": 1.04,
+      "advanced": [
+        {
+          "id": "dragon-guard",
+          "kind": "fist-chain",
+          "cost": 4,
+          "power": 1.4,
+          "collisionPower": 1,
+          "steps": 4
+        },
+        {
+          "id": "dragon-roar",
+          "kind": "fist-focus",
+          "cost": 7,
+          "power": 0
+        }
+      ],
+      "cycles": [
+        {
+          "name": "四步連推兩段",
+          "skills": [
+            "dragon-guard"
+          ],
+          "power": 2.8,
+          "stamina": 4,
+          "efficiency": 0.7,
+          "notes": ""
+        },
+        {
+          "name": "四步全中",
+          "skills": [
+            "dragon-guard"
+          ],
+          "power": 5.6,
+          "stamina": 4,
+          "efficiency": 1.4,
+          "notes": ""
+        },
+        {
+          "name": "蓄勢後六次直拳",
+          "skills": [
+            "dragon-roar"
+          ],
+          "power": 12,
+          "stamina": 13,
+          "efficiency": 0.9231,
+          "notes": "理想兩回合各三擊；蓄勢成本全計"
+        }
+      ]
+    },
+    {
+      "id": "body-tiger",
+      "name": "伏虎圖騰",
+      "tier": "築基",
+      "school": "body",
+      "base": 0.8,
+      "target": 0.8125,
+      "advanced": [
+        {
+          "id": "tiger-step",
+          "kind": "dash-cleave",
+          "cost": 4,
+          "power": 3.2,
+          "hits": 2
+        },
+        {
+          "id": "tiger-throw",
+          "kind": "fist-throw",
+          "cost": 4,
+          "power": 3,
+          "collisionPower": 1.5
+        }
+      ],
+      "cycles": [
+        {
+          "name": "踏步連拳",
+          "skills": [
+            "tiger-step"
+          ],
+          "power": 3.2,
+          "stamina": 4,
+          "efficiency": 0.8,
+          "notes": ""
+        },
+        {
+          "name": "翻摔",
+          "skills": [
+            "tiger-throw"
+          ],
+          "power": 3,
+          "stamina": 4,
+          "efficiency": 0.75,
+          "notes": ""
+        },
+        {
+          "name": "翻摔落點受阻",
+          "skills": [
+            "tiger-throw"
+          ],
+          "power": 1.5,
+          "stamina": 4,
+          "efficiency": 0.375,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "sword-prism",
+      "name": "折光靈劍",
+      "tier": "煉氣",
+      "school": "sword",
+      "base": 0.6,
+      "target": 0.6,
+      "advanced": [
+        {
+          "id": "prism-reflect",
+          "kind": "prism-reflect",
+          "cost": 4,
+          "power": 1.2,
+          "powers": {
+            "initial": 1.2,
+            "reflected": 2.4
+          },
+          "maxTargetPower": 3.6
+        },
+        {
+          "id": "prism-scatter",
+          "kind": "prism-scatter",
+          "cost": 4,
+          "power": 0.8,
+          "powers": {
+            "initial": 0.8,
+            "first": 1.2,
+            "second": 1.6
+          },
+          "maxTargetPower": 3.2
+        }
+      ],
+      "cycles": [
+        {
+          "name": "初段＋法線反射",
+          "skills": [
+            "prism-reflect"
+          ],
+          "power": 3.6,
+          "stamina": 4,
+          "efficiency": 0.9,
+          "notes": ""
+        },
+        {
+          "name": "漫射單體上限",
+          "skills": [
+            "prism-scatter"
+          ],
+          "power": 3.2,
+          "stamina": 4,
+          "efficiency": 0.8,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "body-bell",
+      "name": "鳴鐘圖騰",
+      "tier": "煉氣",
+      "school": "body",
+      "base": 0.65,
+      "target": 0.65,
+      "advanced": [
+        {
+          "id": "bell-shock",
+          "kind": "bell-shock",
+          "cost": 3,
+          "power": 1.65
+        },
+        {
+          "id": "bell-echo",
+          "kind": "bell-echo",
+          "cost": 4,
+          "power": 0.8,
+          "powers": {
+            "first": 0.8,
+            "second": 1,
+            "third": 1.2,
+            "fourth": 1.4
+          },
+          "maxTargetPower": 4.4
+        }
+      ],
+      "cycles": [
+        {
+          "name": "震鐘",
+          "skills": [
+            "bell-shock"
+          ],
+          "power": 1.65,
+          "stamina": 3,
+          "efficiency": 0.55,
+          "notes": ""
+        },
+        {
+          "name": "回響兩層",
+          "skills": [
+            "bell-echo"
+          ],
+          "power": 1.8,
+          "stamina": 4,
+          "efficiency": 0.45,
+          "notes": ""
+        },
+        {
+          "name": "回響四層",
+          "skills": [
+            "bell-echo"
+          ],
+          "power": 4.4,
+          "stamina": 4,
+          "efficiency": 1.1,
+          "notes": "非固定目標且每次擊退後仍命中"
+        }
+      ]
+    },
+    {
+      "id": "sword-weave",
+      "name": "織界靈劍",
+      "tier": "築基",
+      "school": "sword",
+      "base": 0.75,
+      "target": 0.75,
+      "advanced": [
+        {
+          "id": "weave-thread",
+          "kind": "weave-thread",
+          "cost": 3,
+          "power": 2.25
+        },
+        {
+          "id": "weave-domain",
+          "kind": "weave-domain",
+          "cost": 4,
+          "power": 2.4,
+          "powers": {
+            "two": 2.4,
+            "collinear": 3.4,
+            "polygon": 4.2
+          },
+          "maxTargetPower": 4.2
+        }
+      ],
+      "cycles": [
+        {
+          "name": "刻界兩次＋牽絲",
+          "skills": [
+            "weave-mark",
+            "weave-mark",
+            "weave-thread"
+          ],
+          "power": 5.25,
+          "stamina": 7,
+          "efficiency": 0.75,
+          "notes": ""
+        },
+        {
+          "name": "刻界兩次＋兩痕織界",
+          "skills": [
+            "weave-mark",
+            "weave-mark",
+            "weave-domain"
+          ],
+          "power": 5.4,
+          "stamina": 8,
+          "efficiency": 0.675,
+          "notes": ""
+        },
+        {
+          "name": "刻界三次＋三角織界",
+          "skills": [
+            "weave-mark",
+            "weave-mark",
+            "weave-mark",
+            "weave-domain"
+          ],
+          "power": 8.7,
+          "stamina": 10,
+          "efficiency": 0.87,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "body-mirror",
+      "name": "蜃影圖騰",
+      "tier": "築基",
+      "school": "body",
+      "base": 0.8,
+      "target": 0.8125,
+      "advanced": [
+        {
+          "id": "mirror-summon",
+          "kind": "mirror-summon",
+          "cost": 4,
+          "power": 2.8
+        },
+        {
+          "id": "mirror-swap",
+          "kind": "mirror-swap",
+          "cost": 4,
+          "power": 1.6,
+          "powers": {
+            "endpoint": 1.6,
+            "path": 2.4
+          },
+          "maxTargetPower": 5.6,
+          "hits": 3
+        }
+      ],
+      "cycles": [
+        {
+          "name": "召影＋本體與蜃影拳",
+          "skills": [
+            "mirror-summon",
+            "mirror-strike"
+          ],
+          "power": 4.88,
+          "stamina": 6,
+          "efficiency": 0.8133,
+          "notes": ""
+        },
+        {
+          "name": "召影＋虛實互換",
+          "skills": [
+            "mirror-summon",
+            "mirror-swap"
+          ],
+          "power": 8.4,
+          "stamina": 8,
+          "efficiency": 1.05,
+          "notes": "三段全中"
+        }
+      ]
+    }
+  ],
+  "byTier": {
+    "sword:1:煉氣": {
+      "battles": 20,
+      "wins": 15,
+      "answers": 236,
+      "stamina": 814,
+      "damage": 50216,
+      "damagePerStamina": 61.6904,
+      "setupSpent": 0,
+      "movementSpent": 428,
+      "winAnswerMean": 10.2667
+    },
+    "sword:1:築基": {
+      "battles": 20,
+      "wins": 18,
+      "answers": 209,
+      "stamina": 705,
+      "damage": 51466,
+      "damagePerStamina": 73.0014,
+      "setupSpent": 192,
+      "movementSpent": 351,
+      "winAnswerMean": 9.9444
+    },
+    "sword:1:金丹": {
+      "battles": 20,
+      "wins": 19,
+      "answers": 183,
+      "stamina": 635,
+      "damage": 55478,
+      "damagePerStamina": 87.3669,
+      "setupSpent": 168,
+      "movementSpent": 321,
+      "winAnswerMean": 9.2105
+    },
+    "sword:5:煉氣": {
+      "battles": 20,
+      "wins": 15,
+      "answers": 158,
+      "stamina": 577,
+      "damage": 49836,
+      "damagePerStamina": 86.3709,
+      "setupSpent": 0,
+      "movementSpent": 239,
+      "winAnswerMean": 5.7333
+    },
+    "sword:5:築基": {
+      "battles": 20,
+      "wins": 17,
+      "answers": 183,
+      "stamina": 669,
+      "damage": 52376,
+      "damagePerStamina": 78.29,
+      "setupSpent": 185,
+      "movementSpent": 349,
+      "winAnswerMean": 8.8824
+    },
+    "sword:5:金丹": {
+      "battles": 20,
+      "wins": 20,
+      "answers": 165,
+      "stamina": 605,
+      "damage": 62552,
+      "damagePerStamina": 103.3917,
+      "setupSpent": 98,
+      "movementSpent": 235,
+      "winAnswerMean": 8.25
+    },
+    "sword:10:煉氣": {
+      "battles": 20,
+      "wins": 20,
+      "answers": 132,
+      "stamina": 478,
+      "damage": 61592,
+      "damagePerStamina": 128.8536,
+      "setupSpent": 0,
+      "movementSpent": 134,
+      "winAnswerMean": 6.6
+    },
+    "sword:10:築基": {
+      "battles": 20,
+      "wins": 19,
+      "answers": 173,
+      "stamina": 609,
+      "damage": 55831,
+      "damagePerStamina": 91.6765,
+      "setupSpent": 186,
+      "movementSpent": 287,
+      "winAnswerMean": 8.4737
+    },
+    "sword:10:金丹": {
+      "battles": 20,
+      "wins": 19,
+      "answers": 165,
+      "stamina": 600,
+      "damage": 62018,
+      "damagePerStamina": 103.3633,
+      "setupSpent": 88,
+      "movementSpent": 176,
+      "winAnswerMean": 8.0526
+    },
+    "body:1:煉氣": {
+      "battles": 20,
+      "wins": 16,
+      "answers": 196,
+      "stamina": 676,
+      "damage": 44536,
+      "damagePerStamina": 65.8817,
+      "setupSpent": 0,
+      "movementSpent": 328,
+      "winAnswerMean": 10
+    },
+    "body:1:築基": {
+      "battles": 20,
+      "wins": 20,
+      "answers": 220,
+      "stamina": 760,
+      "damage": 60630,
+      "damagePerStamina": 79.7763,
+      "setupSpent": 0,
+      "movementSpent": 360,
+      "winAnswerMean": 11
+    },
+    "body:1:金丹": {
+      "battles": 20,
+      "wins": 20,
+      "answers": 228,
+      "stamina": 798,
+      "damage": 65906,
+      "damagePerStamina": 82.589,
+      "setupSpent": 0,
+      "movementSpent": 414,
+      "winAnswerMean": 11.4
+    },
+    "body:5:煉氣": {
+      "battles": 20,
+      "wins": 17,
+      "answers": 210,
+      "stamina": 752,
+      "damage": 64082,
+      "damagePerStamina": 85.2154,
+      "setupSpent": 0,
+      "movementSpent": 340,
+      "winAnswerMean": 10
+    },
+    "body:5:築基": {
+      "battles": 20,
+      "wins": 20,
+      "answers": 157,
+      "stamina": 573,
+      "damage": 63079,
+      "damagePerStamina": 110.0855,
+      "setupSpent": 160,
+      "movementSpent": 199,
+      "winAnswerMean": 7.85
+    },
+    "body:5:金丹": {
+      "battles": 20,
+      "wins": 20,
+      "answers": 133,
+      "stamina": 465,
+      "damage": 58421,
+      "damagePerStamina": 125.6366,
+      "setupSpent": 108,
+      "movementSpent": 159,
+      "winAnswerMean": 6.65
+    },
+    "body:10:煉氣": {
+      "battles": 20,
+      "wins": 20,
+      "answers": 164,
+      "stamina": 621,
+      "damage": 65441,
+      "damagePerStamina": 105.38,
+      "setupSpent": 0,
+      "movementSpent": 245,
+      "winAnswerMean": 8.2
+    },
+    "body:10:築基": {
+      "battles": 20,
+      "wins": 19,
+      "answers": 133,
+      "stamina": 486,
+      "damage": 58239,
+      "damagePerStamina": 119.8333,
+      "setupSpent": 124,
+      "movementSpent": 142,
+      "winAnswerMean": 6.5789
+    },
+    "body:10:金丹": {
+      "battles": 20,
+      "wins": 20,
+      "answers": 134,
+      "stamina": 481,
+      "damage": 57062,
+      "damagePerStamina": 118.632,
+      "setupSpent": 115,
+      "movementSpent": 161,
+      "winAnswerMean": 6.7
+    }
+  },
+  "byWeapon": {
+    "sword-wind": {
+      "battles": 30,
+      "wins": 23,
+      "answers": 302,
+      "stamina": 1070,
+      "damage": 78384,
+      "damagePerStamina": 73.2561,
+      "setupSpent": 0,
+      "movementSpent": 470,
+      "winAnswerMean": 8.4348
+    },
+    "sword-flight": {
+      "battles": 30,
+      "wins": 28,
+      "answers": 284,
+      "stamina": 1013,
+      "damage": 81154,
+      "damagePerStamina": 80.1125,
+      "setupSpent": 171,
+      "movementSpent": 552,
+      "winAnswerMean": 9.4286
+    },
+    "sword-time": {
+      "battles": 30,
+      "wins": 30,
+      "answers": 287,
+      "stamina": 1007,
+      "damage": 90001,
+      "damagePerStamina": 89.3754,
+      "setupSpent": 354,
+      "movementSpent": 383,
+      "winAnswerMean": 9.5667
+    },
+    "body-gravity": {
+      "battles": 30,
+      "wins": 30,
+      "answers": 279,
+      "stamina": 976,
+      "damage": 95788,
+      "damagePerStamina": 98.1434,
+      "setupSpent": 216,
+      "movementSpent": 397,
+      "winAnswerMean": 9.3
+    },
+    "sword-sky": {
+      "battles": 30,
+      "wins": 28,
+      "answers": 226,
+      "stamina": 833,
+      "damage": 90047,
+      "damagePerStamina": 108.0996,
+      "setupSpent": 0,
+      "movementSpent": 349,
+      "winAnswerMean": 7.3571
+    },
+    "body-rock": {
+      "battles": 30,
+      "wins": 25,
+      "answers": 302,
+      "stamina": 1083,
+      "damage": 84730,
+      "damagePerStamina": 78.2364,
+      "setupSpent": 0,
+      "movementSpent": 456,
+      "winAnswerMean": 9.76
+    },
+    "body-dragon": {
+      "battles": 30,
+      "wins": 30,
+      "answers": 216,
+      "stamina": 768,
+      "damage": 85601,
+      "damagePerStamina": 111.4596,
+      "setupSpent": 7,
+      "movementSpent": 337,
+      "winAnswerMean": 7.2
+    },
+    "body-tiger": {
+      "battles": 30,
+      "wins": 29,
+      "answers": 266,
+      "stamina": 957,
+      "damage": 91601,
+      "damagePerStamina": 95.7168,
+      "setupSpent": 0,
+      "movementSpent": 387,
+      "winAnswerMean": 8.8966
+    },
+    "sword-prism": {
+      "battles": 30,
+      "wins": 27,
+      "answers": 224,
+      "stamina": 799,
+      "damage": 83260,
+      "damagePerStamina": 104.2053,
+      "setupSpent": 0,
+      "movementSpent": 331,
+      "winAnswerMean": 6.5926
+    },
+    "body-bell": {
+      "battles": 30,
+      "wins": 28,
+      "answers": 268,
+      "stamina": 966,
+      "damage": 89329,
+      "damagePerStamina": 92.4731,
+      "setupSpent": 0,
+      "movementSpent": 457,
+      "winAnswerMean": 8.9286
+    },
+    "sword-weave": {
+      "battles": 30,
+      "wins": 26,
+      "answers": 281,
+      "stamina": 970,
+      "damage": 78519,
+      "damagePerStamina": 80.9474,
+      "setupSpent": 392,
+      "movementSpent": 435,
+      "winAnswerMean": 8.7308
+    },
+    "body-mirror": {
+      "battles": 30,
+      "wins": 30,
+      "answers": 244,
+      "stamina": 862,
+      "damage": 90347,
+      "damagePerStamina": 104.8109,
+      "setupSpent": 284,
+      "movementSpent": 314,
+      "winAnswerMean": 8.1333
+    }
+  },
+  "late": {
+    "current": {
+      "battles": 24,
+      "wins": 24,
+      "answers": 200,
+      "stamina": 460,
+      "damage": 143920,
+      "damagePerStamina": 312.8696,
+      "setupSpent": 108,
+      "movementSpent": 146,
+      "winAnswerMean": 8.3333
+    },
+    "proposed": {
+      "battles": 24,
+      "wins": 24,
+      "answers": 192,
+      "stamina": 443,
+      "damage": 144251,
+      "damagePerStamina": 325.623,
+      "setupSpent": 112,
+      "movementSpent": 136,
+      "winAnswerMean": 8
+    }
+  },
+  "longGrowth": {
+    "rows": [
+      {
+        "room": 1,
+        "stage": 1,
+        "answers": 8,
+        "answerCultivation": 12,
+        "maxed": 0,
+        "current": 14,
+        "proposed": 18,
+        "attackCurrent": 214,
+        "attackProposed": 218
+      },
+      {
+        "room": 20,
+        "stage": 1,
+        "answers": 160,
+        "answerCultivation": 294,
+        "maxed": 0,
+        "current": 35,
+        "proposed": 41,
+        "attackCurrent": 235,
+        "attackProposed": 241
+      },
+      {
+        "room": 40,
+        "stage": 1,
+        "answers": 320,
+        "answerCultivation": 588,
+        "maxed": 0,
+        "current": 45,
+        "proposed": 52,
+        "attackCurrent": 245,
+        "attackProposed": 252
+      },
+      {
+        "room": 80,
+        "stage": 1,
+        "answers": 640,
+        "answerCultivation": 1406,
+        "maxed": 2,
+        "current": 78,
+        "proposed": 95,
+        "attackCurrent": 278,
+        "attackProposed": 295
+      },
+      {
+        "room": 160,
+        "stage": 5,
+        "answers": 1280,
+        "answerCultivation": 4037,
+        "maxed": 8,
+        "current": 184,
+        "proposed": 225,
+        "attackCurrent": 384,
+        "attackProposed": 425
+      },
+      {
+        "room": 240,
+        "stage": 10,
+        "answers": 1920,
+        "answerCultivation": 8382,
+        "maxed": 12,
+        "current": 240,
+        "proposed": 308,
+        "attackCurrent": 440,
+        "attackProposed": 508
+      },
+      {
+        "room": 320,
+        "stage": 20,
+        "answers": 2560,
+        "answerCultivation": 13020,
+        "maxed": 12,
+        "current": 240,
+        "proposed": 308,
+        "attackCurrent": 440,
+        "attackProposed": 508
+      },
+      {
+        "room": 400,
+        "stage": 35,
+        "answers": 3200,
+        "answerCultivation": 17658,
+        "maxed": 12,
+        "current": 240,
+        "proposed": 308,
+        "attackCurrent": 440,
+        "attackProposed": 508
+      },
+      {
+        "room": 480,
+        "stage": 55,
+        "answers": 3840,
+        "answerCultivation": 22296,
+        "maxed": 12,
+        "current": 240,
+        "proposed": 308,
+        "attackCurrent": 440,
+        "attackProposed": 508
+      },
+      {
+        "room": 560,
+        "stage": 80,
+        "answers": 4480,
+        "answerCultivation": 26934,
+        "maxed": 12,
+        "current": 240,
+        "proposed": 308,
+        "attackCurrent": 440,
+        "attackProposed": 508
+      },
+      {
+        "room": 640,
+        "stage": 110,
+        "answers": 5120,
+        "answerCultivation": 31572,
+        "maxed": 12,
+        "current": 240,
+        "proposed": 308,
+        "attackCurrent": 440,
+        "attackProposed": 508
+      },
+      {
+        "room": 720,
+        "stage": 150,
+        "answers": 5760,
+        "answerCultivation": 36210,
+        "maxed": 12,
+        "current": 240,
+        "proposed": 308,
+        "attackCurrent": 440,
+        "attackProposed": 508
+      }
+    ],
+    "assumptions": "all weapons owned at start, 3 kills and one clear per room; rotate unfinished pair, 8 answers per room (75% correct), base reward 2, no realm gate in this ledger sensitivity"
+  },
+  "overall": {
+    "battles": 360,
+    "wins": 334,
+    "answers": 3179,
+    "stamina": 11304,
+    "damage": 1038761,
+    "damagePerStamina": 91.8932,
+    "setupSpent": 1424,
+    "movementSpent": 4868,
+    "winAnswerMean": 8.524
+  }
+}

@@ -99,7 +99,7 @@
       technique('flight-summon','召劍',3,2,'flying-sword',2.4,
         '在自身曼哈頓距離兩格內的空地召劍。場上已有飛劍時，飛劍沿優先經過靈獸的最短路徑回到所選位置，沿途造成傷害。另可在移動選項中以每兩格一體力移動飛劍（移動傷害低於召劍回擊）。',
         {travel:4,cooldown:0,movePower:.85}),
-      shared(breakLine,'flight-break',2.8)
+      shared(breakLine,'flight-break',3)
     ],'築基'),
     // Preserve the former 青霄劍典 book and slot IDs in existing saves.
     book('sword-sky','八方天劍','sword','以多路劍氣交擊一點，兼及周圍敵人。',[
@@ -155,7 +155,7 @@
     book('sword-weave','織界靈劍','sword','築基','以劍痕、兩點連線及封閉劍陣布置戰場。',[
       skill('weave-mark','刻界',2,3,'weave-mark',1.5,'直線攻擊三格，在有效指定位置留下劍痕。',{maxMarks:3,objectType:'mark'}),
       skill('weave-thread','牽絲',3,null,'weave-thread',2.25,'選取兩道劍痕或本體與一道劍痕，第二端點點擊即施放；靈絲可穿牆。',{endpointCount:2,allowOwnerEndpoint:true}),
-      skill('weave-domain','織界',4,0,'weave-domain',2.4,'至少兩道劍痕；兩點連線、三點共線或三角封閉區域皆可穿牆攻擊有效格。',{minMarks:2,powers:{two:2.4,collinear:3.4,polygon:4.2},maxTargetPower:4.2})
+      skill('weave-domain','織界',4,0,'weave-domain',3,'至少兩道劍痕；兩點連線、三點共線或三角封閉區域皆可穿牆攻擊有效格。',{minMarks:2,powers:{two:3,collinear:3.4,polygon:4.2},maxTargetPower:4.2})
     ]),
     book('body-mirror','蜃影圖騰','body','築基','以自行布置的對稱中心召喚蜃影，同步複製合法體術。',[
       skill('mirror-strike','虛形拳',2,2,'mirror-strike',1.6,'攻擊前方兩格；已啟用蜃影時同步複製。'),
@@ -165,7 +165,7 @@
     book('sword-time','歲輪天劍','sword','金丹','每次施放均留下新殘影，最多保留三道，與本體多重合擊。',[
       skill('time-slash','刻時斬',2,3,'time-slash',1.9,'攻擊直線三格，於施放原點留下殘影。',{maxEchoes:3,objectType:'echo'}),
       skill('time-double','昔影重斬',4,4,'time-double',2,'本體與最新殘影各自向同一目標出劍，施放後於目標留下新殘影。',{minEchoes:1,maxSources:2,maxTargetPower:4}),
-      skill('time-union','三世歸一',6,4,'time-union',2,'本體與所有舊殘影合擊，消耗舊殘影後於目標留下新殘影。',{minEchoes:1,maxSources:4,maxTargetPower:8,consumeEchoes:true})
+      skill('time-union','三世歸一',6,4,'time-union',2.3,'本體與所有舊殘影合擊，消耗舊殘影後於目標留下新殘影。',{minEchoes:1,maxSources:4,maxTargetPower:9.2,consumeEchoes:true})
     ]),
     book('body-gravity','星隕圖騰','body','金丹','以持續右旋吸引的星核布置高傷害墜擊。',[
       skill('gravity-strike','沉星拳',2,2,'gravity-strike',2,'攻擊前方直線兩格。'),
