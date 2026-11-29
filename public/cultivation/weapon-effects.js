@@ -343,7 +343,32 @@
     if(due&&elapsed-due.at<=100)play(due.id,{volume:due.volume,key:key+':weave:'+due.index});
     return true;
   }
-  function draw(ctx,timeline,p,v,above,{reduced=false,drawSegment}={}){
+  // Same six-point knuckle silhouette and three knuckle grooves as V1.
+  // Only palette and energy trail vary; V2 impact markers remain authoritative.
+  const fistPalettes={
+    'bell-strike':{fill:'#5b321e',edge:'#ffc77b',bright:'#fff2c9',glow:'#e8a45e'},
+    'mirror-strike':{fill:'#34294e',edge:'#c8b9ff',bright:'#f5eaff',glow:'#a884ed'},
+    'gravity-strike':{fill:'#31213f',edge:'#e7bd83',bright:'#fff2ca',glow:'#a27be9'}
+  };
+  function drawWeaponFist(ctx,s,v,skill,reduced){
+    const colors=fistPalettes[skill];if(!colors||s.kind!=='ray'||s.mirrorSuppressed||!s.origin||!s.cells.length)return false;
+    const start=center(v,s.origin),end=center(v,s.rays[0]?.cells.at(-1)||s.target||s.cells.at(-1));
+    const size=v.cell,angle=Math.atan2(end.y-start.y,end.x-start.x);
+    const q=s.travel,b=s.impactProgress,at=lerp(start,end,q*q),alpha=b<0?Math.min(1,.25+q*2.8):Math.max(0,1-b*1.7);
+    const scale=skill==='gravity-strike'?1.24:skill==='bell-strike'?1.12:1.02;
+    ctx.save();ctx.translate(at.x,at.y);ctx.rotate(angle);ctx.lineCap='round';
+    if(!reduced){for(let i=3;i>=1;i--){ctx.globalAlpha=alpha*.15/i;ctx.strokeStyle=colors.glow;ctx.lineWidth=size*.07;line(ctx,[{x:-size*(.28+i*.19),y:0},{x:-size*.18,y:0}]);}}
+    ctx.globalAlpha=alpha*(s.mirrorAvatar?.72:1);ctx.fillStyle=s.mirrorAvatar?'#3a2458':colors.fill;
+    ctx.strokeStyle=s.mirrorAvatar?'#cbb0ff':colors.edge;ctx.shadowColor=colors.glow;ctx.shadowBlur=reduced?0:size*.18;
+    ctx.lineWidth=Math.max(1,size*.035);
+    const u=size*scale;ctx.beginPath();ctx.moveTo(-u*.25,-u*.20);
+    ctx.lineTo(u*.10,-u*.20);ctx.lineTo(u*.24,-u*.12);ctx.lineTo(u*.24,u*.12);
+    ctx.lineTo(u*.10,u*.20);ctx.lineTo(-u*.25,u*.20);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.shadowBlur=0;ctx.strokeStyle=colors.bright;ctx.lineWidth=Math.max(1,size*.018);
+    for(let i=-1;i<=1;i++)line(ctx,[{x:-u*.05,y:i*u*.095},{x:u*.17,y:i*u*.095}]);
+    ctx.restore();return true;
+  }
+  function draw(ctx,timeline,p,v,above,{reduced=false,drawSegment,skill}={}){
     if(!timeline)return false;
     const size=v.cell,at=p=>center(v,p);
     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
@@ -364,6 +389,7 @@
       if(s.gravity==='crash'&&s.origin&&s.target){drawMeteor(ctx,s,v,above,reduced);continue;}
       if(['birth','pull'].includes(s.gravity)&&s.origin){drawCorePulse(ctx,s,v,above,reduced);continue;}
       const q=s.progress,b=s.impactProgress,origin=s.origin&&at(s.origin),target=s.target&&at(s.target),color=ink(s.tone);
+      if(above)drawWeaponFist(ctx,s,v,skill,reduced);
       ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=Math.max(1,size*.045);
       if(!above){
         if(s.gravity&&origin){

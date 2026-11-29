@@ -9,6 +9,16 @@
   const uid=a=>String(a.uid??a.id),position=a=>a.position||a;
   const living=a=>a.hp!==0&&a.battleHealth!==0&&!a.downed;
   const core=(state,owner)=>O.owned(state,owner,'core')[0]||null;
+  // Occupancy is independent of damage geometry. Exhausted active cores
+  // still block their tile until removed by the existing lifecycle.
+  const blocks=(state,q,ignoreOwner=null)=>!!state?.objects?.some(o=>o.type==='core'&&o.active===true&&o.ownerUid!==ignoreOwner&&o.position?.x===q.x&&o.position?.y===q.y);
+  function obstacleMap(map,state){
+    if(!map||!Array.isArray(map.tiles))return map;
+    const cores=(state?.objects||[]).filter(o=>o.type==='core'&&o.active===true&&G.inside(map,o.position));
+    if(!cores.length)return map;
+    const tiles=map.tiles.slice();for(const o of cores)tiles[o.position.y*map.width+o.position.x]=0;
+    return {...map,tiles};
+  }
   const skillFor=o=>D.skillAtLevel('gravity-core',o.level,o.refinement);
   function area(board,center,radius){
     const cells=[];
@@ -83,5 +93,5 @@
       tone:crash?'gold':'violet',origin,target,start,impact,end:durationMs,cells:plan.cells,radius:pull||crash?3:0,moves,hits:records,
       ...(!pull&&!crash?{rays:[{cells:[origin,...plan.cells],tone:'gold'}]}:{})}]};
   }
-  return Object.freeze({supports,core,skillFor,area,plans,selected,place,trigger,attack,timeline,clear:O.clear,endOwnerWindow:O.endOwnerWindow});
+  return Object.freeze({supports,core,blocks,obstacleMap,skillFor,area,plans,selected,place,trigger,attack,timeline,clear:O.clear,endOwnerWindow:O.endOwnerWindow});
 });

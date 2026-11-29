@@ -116,10 +116,11 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
   const member=room.members[uid],skillId=sk.id;
   const empowered=isFocusEmpowered(member,sk);
   const origin=member.position;
+  const movementTile=p=>tile(map,p)&&!gravity()?.blocks?.(room.weaponObjects,p);
   if(!tile(map,target))throw fail('目標不能位於牆壁或界外',409);
   const swordPath=sk.kind==='flying-sword'&&member.flyingSword?
     SwordPath.route({from:member.flyingSword,to:target,
-      walkable:p=>tile(map,p),enemies:room.enemies||[]}):null;
+      walkable:movementTile,enemies:room.enemies||[]}):null;
   const swordSteps=swordPath?swordPath.length-1:0;
   if(moveSword&&(!swordSteps||swordSteps%2))
     throw fail('飛劍必須沿最短路徑移動正偶數格',409);
@@ -167,7 +168,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     let total=0;
     for(let n=0;n<steps&&total<maxDistance;n++){
       const p=forward(object.position,d,1);
-      if(!tile(map,p)||occupied(p,enemies,object.id)||present(members,p))break;
+      if(!movementTile(p)||occupied(p,enemies,object.id)||present(members,p))break;
       object.position={...p};total++;
     }
     return total;
@@ -189,7 +190,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
       throwTo:(enemy,d)=>{
         if(enemy.kind==='boss')return true;
         const landing=forward(enemy.position,d,-2);
-        if(!tile(map,landing)||occupied(landing,enemies,enemy.id)||present(members,landing))return false;
+        if(!movementTile(landing)||occupied(landing,enemies,enemy.id)||present(members,landing))return false;
         enemy.position={...landing};enemy.attack=null;return true;
       },outward:bell().outward
     });
@@ -197,7 +198,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     mirrorBeats.push({body,shadow:{...result,moves:result.moves.map(m=>({uid:m.uid,path:[m.from,m.to],style:sk.kind==='fist-throw'?'arc':'slide'}))}});
     bodyHitStart=hits.length;bodyPositions=new Map(enemies.map(e=>[e.id,{...e.position}]));return result;
   }:null;
-  const mirrorCanSwap=q=>tile(map,q)&&!occupied(q,enemies)&&!Object.entries(members).some(([id,m])=>id!==uid&&same(m.position,q));
+  const mirrorCanSwap=q=>movementTile(q)&&!occupied(q,enemies)&&!Object.entries(members).some(([id,m])=>id!==uid&&same(m.position,q));
   const gravityActors=[...enemies,...Object.entries(members).map(([id,m])=>({...m,uid:id}))];
   const gravitySelection=gravity()?.supports(sk)?gravity().selected(prism().boardForDungeon(map),origin,sk,room.weaponObjects,uid,gravityActors,target):null;
   const gravityPlan=gravitySelection?.plan;
@@ -310,7 +311,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
       }
     }
   }else if(sk.kind==='flying-sword'){
-    if(occupied(target,enemies)||present(members,target))
+    if(!movementTile(target)||occupied(target,enemies)||present(members,target))
       throw fail('飛劍落點必須是空地',409);
     if(!moveSword&&(distance(origin,target)<1||distance(origin,target)>2))
       throw fail('召劍只能指定玩家曼哈頓距離兩格內的空地',409);
@@ -328,7 +329,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     if(!moveSword){player.flyingSwordPower=sk.movePower;player.flyingSwordBalanceVersion=2;}
   }else if(sk.kind==='dash-cleave'){
     const path=rayTo(map,origin,target,sk.range);
-    if(!path||path.some(p=>occupied(p,enemies)||present(members,p)))
+    if(!path||path.some(p=>!movementTile(p)||occupied(p,enemies)||present(members,p)))
       throw fail('突進路線必須是連續直線空地',409);
     const d=axis(origin,target);
     player.position={...target};position={...target};
@@ -368,7 +369,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
         }
         if(copy)copy(current,{direction:d,power:sk.power,layer:n+1,cells:row});
         const ahead=forward(current,d,1);
-        const canStep=tile(map,ahead)&&!occupied(ahead,enemies)&&
+        const canStep=movementTile(ahead)&&!occupied(ahead,enemies)&&
           !present(members,ahead);
         if(canStep)current=ahead;
         chainSteps.push({step:n+1,origin:from,target:forward(from,d,1),
@@ -387,7 +388,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
         if(sk.kind==='fist-throw'){
           if(e.kind==='boss'){apply(e,sk.power);continue;}
           const landing=forward(e.position,d,-2);
-          if(!tile(map,landing)||occupied(landing,enemies,e.id)||
+          if(!movementTile(landing)||occupied(landing,enemies,e.id)||
               present(members,landing))continue;
           e.position={...landing};e.attack=null;
           apply(e,sk.power);
@@ -479,7 +480,7 @@ function previewPlan(room,uid,map,skill){
     const geometry=time().plans(prism().boardForDungeon(map),from,sk,room.weaponObjects,uid);
     candidates.push(...geometry.aims);plan.reason=geometry.reason;
   }else if(mirror()?.supports(sk)){
-    const geometry=mirror().plans(prism().boardForDungeon(map),from,sk,room.weaponObjects,uid,q=>tile(map,q)&&!occupied(q,room.enemies||[])&&!Object.entries(room.members).some(([id,m])=>id!==uid&&same(m.position,q)));
+    const geometry=mirror().plans(prism().boardForDungeon(map),from,sk,room.weaponObjects,uid,q=>tile(map,q)&&!gravity()?.blocks?.(room.weaponObjects,q)&&!occupied(q,room.enemies||[])&&!Object.entries(room.members).some(([id,m])=>id!==uid&&same(m.position,q)));
     candidates.push(...geometry.aims);plan.reason=geometry.reason;
   }else if(bell()?.supports(sk))candidates.push(...bell().plans(prism().boardForDungeon(map),from,sk).aims);
   else if(prismGeometry)candidates.push(...Object.values(prismGeometry.byDirection).map(p=>p.aims[0]));

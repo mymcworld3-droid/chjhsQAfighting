@@ -13,7 +13,7 @@ import { manualXpDelta, renderManualXpToast, renderManualXpProgress } from './ta
 import {manualAnticipation,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 // The trial's original shared manual catalog, animation timing and VFX.
 import './manual-rules.js?v=20261129-mirror-center-v1';
-import './weapon-effects.js?v=20261129-stellar-core-v1';
+import './weapon-effects.js?v=20261129-core-fist-v2';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js';
@@ -22,11 +22,11 @@ import './weapon-special-objects.js?v=20261129-mirror-center-v1';
 import './weave-weapon-rules.js';
 import './mirror-weapon-rules.js?v=20261129-mirror-center-v1';
 import './time-weapon-rules.js';
-import './gravity-weapon-rules.js?v=20261129-meteor-v1';
+import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './dungeon-boss-hit.js';
-import './dungeon-skill-resolution.js?v=20261129-mirror-center-v1';
+import './dungeon-skill-resolution.js?v=20261129-core-fist-v2';
 import './tactical-animation.js?v=20261129-stellar-core-v1';
-import './tactical-skill-effects.js?v=20261129-legacy-v1';
+import './tactical-skill-effects.js?v=20261129-core-fist-v2';
 import './tactical-ambience.js';
 // Ongoing cooperative rooms created before weapon slots existed must display
 // the same right wheel as freshly created rooms. Infer from authorized moves
@@ -1190,7 +1190,7 @@ class DungeonMapView{
     const own=this.room?.members?.[this.uid];
     if(!own||own.downed||Number(own.battleHealth)===0)return;
     const from=this.selfPad();
-    const route=dungeonRoute(this.map,from,tile,this.creatures());
+    const route=dungeonRoute(globalThis.QAGravityRules?.obstacleMap(this.map,this.room.weaponObjects)||this.map,from,tile,this.creatures());
     if(!route){
       this.actionFeedback('此地格無法抵達：請選擇可通行位置');return;
     }
@@ -2092,19 +2092,19 @@ class DungeonMapView{
     if(this.rangeSignature===key)return;
     this.rangeSignature=key;
     this.skillPreview=null;
-    const from=this.selfPad(),enemies=this.creatures();
+    const from=this.selfPad(),enemies=this.creatures(),navigationMap=globalThis.QAGravityRules?.obstacleMap(this.map,this.room.weaponObjects)||this.map;
     if(member&&this.weaponWheelSlot>=0&&this.wheelMode!=='attack'){
       this.rangeKind='move';this.rangeTiles=[];return;
     }
     if(this.wheelMode==='move'){
       if(this.moveTarget==='sword'&&member.flyingSword){
         this.rangeKind='sword';
-        this.rangeTiles=dungeonSwordTiles(this.map,from,member.flyingSword,
+        this.rangeTiles=dungeonSwordTiles(navigationMap,from,member.flyingSword,
           enemies,this.members(),member.dungeonAdmin===true?10:
             Math.max(0,Math.min(10,member.explorationStamina||0)),true);
       }else{
         this.rangeKind='move';
-        this.rangeTiles=dungeonReachableTiles(this.map,from,enemies,
+        this.rangeTiles=dungeonReachableTiles(navigationMap,from,enemies,
           member.dungeonAdmin===true?48:
           Math.max(0,Math.min(10,member.explorationStamina||0)));
       }
@@ -2113,7 +2113,7 @@ class DungeonMapView{
         {kind:'attack',range:2};
       this.rangeKind=skill.kind==='dash-cleave'?'dash':'attack';
       this.rangeTiles=skill.kind==='flying-sword'?
-        dungeonSwordTiles(this.map,from,member.flyingSword,enemies,this.members()):
+        dungeonSwordTiles(navigationMap,from,member.flyingSword,enemies,this.members()):
         dungeonAttackTiles(this.map,from,skill,enemies);
       if(globalThis.QADungeonSkillResolution){
         this.skillPreview=skill.id?globalThis.QADungeonSkillResolution.previewPlan(this.room,this.uid,this.map,skill):
@@ -2292,7 +2292,7 @@ class DungeonMapView{
       this.wheelMode==='attack'&&this.selectedSkillId==='flight-summon');
     const swordPreviewRoute=previewSword&&this.rangeTiles.some(p=>
       p.x===aim.x&&p.y===aim.y)?
-      dungeonSwordRoute(m,own.flyingSword,aim,this.creatures()):null;
+      dungeonSwordRoute(globalThis.QAGravityRules?.obstacleMap(m,this.room.weaponObjects)||m,own.flyingSword,aim,this.creatures()):null;
     const skill=own?.dungeonSkills?.find(s=>s.id===this.selectedSkillId);
     const selectedAim=skill&&this.wheelMode==='attack'?this.targetFor(skill):null;
     const displayPlan=globalThis.QAWeaveRules.selectionPlan(this.skillPreview,this.selectedSkillId==='weave-thread'?this.weaveSelection:null);

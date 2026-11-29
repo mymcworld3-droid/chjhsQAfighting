@@ -71,6 +71,6 @@ function create(room,map){
       ...(encounter!==room.bossEncounter?{bossEncounter:encounter}:{}),
       ...(manualExp!==room.manualExp?{manualExp,manualProgressSession:room.manualProgressSession||room.assembledAtMs}:{})};
   }
-  return {beforeTick,patch};
+  return {beforeTick,patch,state:()=>state};
 }
 module.exports={PULSE_TICKS,MAX_EVENTS,create};

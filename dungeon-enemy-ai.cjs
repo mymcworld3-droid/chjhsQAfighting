@@ -9,6 +9,7 @@ const {maxHealth}=require('./dungeon-player-combat.cjs');
 const {replenishMembers}=require('./dungeon-stamina-rules.cjs');
 const {STAGE,REALM}=require('./dungeon-manual-progression.cjs');
 const GravityClock=require('./dungeon-gravity-clock.cjs');
+const Gravity=require('./public/cultivation/gravity-weapon-rules.js');
 const ENEMY_AI_VERSION=1;
 const MAX_CATCHUP_TICKS=24;
 const DIRECTIONS=Object.freeze([[0,-1],[1,0],[0,1],[-1,0]]);
@@ -154,7 +155,7 @@ function simulate(map,enemies,members,startTick,endTick){
 }
 
 function simulateCombat(map,enemies,members,startTick,endTick,
-  {safeCatchup=false,committedTick=startTick-1,beforeTick=null}={}){
+  {safeCatchup=false,committedTick=startTick-1,beforeTick=null,movementMap=()=>map}={}){
   let currentMembers=members;
   let next=enemies.map(enemy=>({
     ...enemy,position:{...enemy.position},
@@ -164,6 +165,7 @@ function simulateCombat(map,enemies,members,startTick,endTick,
   }));
   for(let tick=startTick;tick<=endTick;tick++){
     if(beforeTick&&(!safeCatchup||tick===endTick))next=beforeTick(next,currentMembers,tick);
+    const navigationMap=movementMap();
     const occupied=new Set(next.map(e=>key(e.position)));
     const updated=[];
     for(const enemy of next){
@@ -174,7 +176,7 @@ function simulateCombat(map,enemies,members,startTick,endTick,
       // replay tick a new telegraph may begin, but no retroactive hits occur.
       if(enemy.gravityStaggerTick===tick){out=enemy;}
       else if(safeCatchup&&tick<endTick){
-        out=nextEnemy(map,enemy,currentMembers,tick,occupied);
+        out=nextEnemy(navigationMap,enemy,currentMembers,tick,occupied);
       }else if(attack&&tick>=attack.resolvesAtTick){
         if(attack.startedAtTick>committedTick){
           // A lagged transaction may simulate several historical ticks.
@@ -200,7 +202,7 @@ function simulateCombat(map,enemies,members,startTick,endTick,
           out={...enemy,attack:planned,intent:'windup',
             targetUid:planned.targetUid,lastActionTick:tick};
         }else{
-          out=nextEnemy(map,enemy,currentMembers,tick,occupied);
+          out=nextEnemy(navigationMap,enemy,currentMembers,tick,occupied);
           // Re-evaluate from the committed landing tile, with a full future windup.
           const afterMove=Combat.planAttack(map,out,currentMembers,tick);
           if(afterMove)out={...out,attack:afterMove,intent:'windup',targetUid:afterMove.targetUid};
@@ -243,7 +245,7 @@ function advanceWorld(room,map,now){
   const safeCatchup=due-applied>Combat.SAFE_CATCHUP_TICKS;
   const outcome=due>applied?
     simulateCombat(map,base,room.members,start,due,{
-      safeCatchup,committedTick:applied,beforeTick:gravity?.beforeTick
+      safeCatchup,committedTick:applied,beforeTick:gravity?.beforeTick,movementMap:()=>Gravity.obstacleMap(map,gravity?.state()||room.weaponObjects)
     }):
     {enemies:base,members:room.members};
   const members=replenishMembers(room,outcome.members,due-applied);

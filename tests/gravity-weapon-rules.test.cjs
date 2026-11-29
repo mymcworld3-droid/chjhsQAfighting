@@ -70,3 +70,22 @@ test('mirror can copy gravity strike only; invalid placement or landing rejected
  assert.throws(()=>R.previewCast(s,s.actors[0],sk('gravity-core'),p(3,6)),/空地/);
  const occupied=trial(p(6,6),[],makeCore());assert.throws(()=>R.previewCast(occupied,occupied.actors[0],sk('gravity-crash'),p(6,6)),/落點/);
 });
+
+test('active core blocks both owners and opponents, movement paths and forced landing; crash consumes it',()=>{
+ const state=makeCore(),s=trial(p(8,6),[],state),a=s.actors[0],tile=p(6,6);
+ assert.equal(G.blocks(state,tile),true);assert.equal(R.movementBlocked(s,tile),true);
+ assert.equal(R.canOccupy(s,a,tile),false);assert.equal(R.canOccupy(s,s.actors[1],tile),false);
+ assert.equal(R.path(s,a,tile,a.uid),null);assert.ok(!R.moveCells(s,a).some(q=>Geo.key(q)===Geo.key(tile)));
+ assert.ok(R.path(s,a,p(7,6),a.uid).every(q=>Geo.key(q)!==Geo.key(tile)));
+ assert.throws(()=>R.apply(s,'u',{type:'move',...tile},2000000000001),/無法到達/);
+ const {room,map}=dungeon(p(8,6),[],state);
+ const M=require('../dungeon-movement.cjs');
+ assert.throws(()=>M.moveOnMap(room,'u',map,{dx:1,dy:0,step:1}),/星核/);
+ assert.throws(()=>M.moveRouteOnMap(room,'u',map,{vectors:[{dx:1,dy:0}],step:1}),/星核/);
+ const nav=G.obstacleMap(map,state);assert.equal(nav.tiles[6*13+6],0);assert.equal(map.tiles[6*13+6],1);
+ const crash=C.resolveCast(room,'u',map,sk('gravity-crash'),{target:tile,seq:1,base:100});
+ assert.deepEqual(crash.members.u.position,tile);assert.equal(G.blocks(crash.weaponObjects,tile),false);
+ assert.ok(R.previewCast(s,a,sk('gravity-crash'),tile).finalPositions.some(q=>q.uid==='u'&&q.x===6&&q.y===6));
+ const exhausted={...state,objects:state.objects.map(o=>({...o,remainingTriggers:0,exhaustedAt:5}))};
+ assert.ok(G.blocks(exhausted,tile));assert.ok(!G.blocks(G.endOwnerWindow(exhausted,'u',5),tile));
+});

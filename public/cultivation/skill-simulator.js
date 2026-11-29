@@ -1,7 +1,7 @@
 import './manual-rules.js?v=20261129-mirror-center-v1';
 import {skillArt} from './manual-art.js';
-import './tactical-rules.js?v=20261129-mirror-center-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261129-stellar-core-v1';
+import './tactical-rules.js?v=20261129-core-fist-v2';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261129-core-fist-v2';
 
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
 const uid='practice-player',canvas=document.getElementById('battle');
@@ -158,6 +158,7 @@ function castAt(point){
 function editAt(point){
   const copy=structuredClone(state),player=copy.actors.find(actor=>actor.uid===uid);
   const actor=R.at(copy,point),block=copy.blocks.find(item=>R.key(item)===R.key(point));
+  if(globalThis.QAGravityRules?.blocks(copy.weaponObjects,point)){announce('此格已有引力星核，無法放置。');return;}
   if(tool==='hero'){
     if(block||actor&&actor.uid!==uid){announce('此格已有靈獸或障礙。');return;}
     Object.assign(player,point);

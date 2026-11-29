@@ -13,9 +13,9 @@
   const weaponDungeons=()=>typeof module==='object'&&module.exports
     ?require('./weapon-dungeon-rules.js'):globalThis.QAWeaponDungeons;
   const gravity=()=>typeof module==='object'&&module.exports?require('./gravity-weapon-rules.js'):globalThis.QAGravityRules;
-  const gravityLanding=(s,a,p)=>canOccupy(s,a,p)&&!a.immobilized&&!sealAt(s,p)&&!(s.objective?.shrine&&key(s.objective.shrine)===key(p));
-  const gravityGeometry=(s,a,sk)=>gravity().plans(prism().boardForTrial(s),a,sk,s.weaponObjects,a.uid,s.actors,p=>gravityLanding(s,a,p));
-  const gravitySelection=(s,a,sk,p)=>gravity().selected(prism().boardForTrial(s),a,sk,s.weaponObjects,a.uid,s.actors,p,q=>gravityLanding(s,a,q));
+  const gravityLanding=(s,a,p,sk)=>canOccupy(s,a,p,sk.kind==='gravity-crash'||sk.kind==='gravity-core'?a.uid:null)&&!a.immobilized&&!sealAt(s,p)&&!(s.objective?.shrine&&key(s.objective.shrine)===key(p));
+  const gravityGeometry=(s,a,sk)=>gravity().plans(prism().boardForTrial(s),a,sk,s.weaponObjects,a.uid,s.actors,p=>gravityLanding(s,a,p,sk));
+  const gravitySelection=(s,a,sk,p)=>gravity().selected(prism().boardForTrial(s),a,sk,s.weaponObjects,a.uid,s.actors,p,q=>gravityLanding(s,a,q,sk));
   const time=()=>typeof module==='object'&&module.exports?require('./time-weapon-rules.js'):globalThis.QATimeRules;
   const timeGeometry=(s,a,sk)=>time().plans(prism().boardForTrial(s),a,sk,s.weaponObjects,a.uid);
   const timeSelection=(s,a,sk,p)=>time().selected(prism().boardForTrial(s),a,sk,s.weaponObjects,a.uid,p);
@@ -283,7 +283,7 @@
       let anchor=point(m);
       for(let step=0;step<Math.min(sk.range,Math.max(s.width,s.height));step++){
         const next={x:anchor.x+dx,y:anchor.y+dy},body=footprint({...m,...next});
-        if(body.some(q=>blocked(s,q)||s.actors.some(a=>alive(a)&&a.uid!==m.uid&&a.uid!==hero.uid&&covers(a,q))))break;
+        if(body.some(q=>movementBlocked(s,q)||s.actors.some(a=>alive(a)&&a.uid!==m.uid&&a.uid!==hero.uid&&covers(a,q))))break;
         path.push(next);anchor=next;
         for(const q of body)if(!covers(m,q))cells.set(key(q),q);
       }
@@ -661,15 +661,16 @@
   function branchFor(a){const c=CORES[a.core]||CORES.none;return c.branches.find(b=>b.id===a.branch)||c.branches[0];}
   function inside(s,p){return Number.isInteger(p?.x)&&Number.isInteger(p?.y)&&p.x>=0&&p.y>=0&&p.x<s.width&&p.y<s.height;}
   function blocked(s,p){return !inside(s,p)||s.blocks.some(b=>b.x===p.x&&b.y===p.y);}
+  function movementBlocked(s,p,ignoreCoreOwner=null){return blocked(s,p)||Boolean(gravity()?.blocks?.(s.weaponObjects,p,ignoreCoreOwner));}
   function footprint(a){const w=a.footprint?.width||1,h=a.footprint?.height||1,cells=[];
     for(let y=0;y<h;y++)for(let x=0;x<w;x++)cells.push({x:a.x+x,y:a.y+y});return cells;}
   function covers(a,p){return p.x>=a.x&&p.y>=a.y&&p.x<a.x+(a.footprint?.width||1)&&p.y<a.y+(a.footprint?.height||1);}
   function intersects(a,cells){return cells.some(p=>covers(a,p));}
   function at(s,p){return s.actors.find(a=>alive(a)&&covers(a,p));}
-  function canOccupy(s,a,p){return footprint({...a,...p}).every(c=>!blocked(s,c)&&(!at(s,c)||at(s,c).uid===a.uid));}
-  function neighbours(s,p){return [{x:p.x+1,y:p.y},{x:p.x-1,y:p.y},{x:p.x,y:p.y+1},{x:p.x,y:p.y-1}].filter(n=>!blocked(s,n));}
+  function canOccupy(s,a,p,ignoreCoreOwner=null){return footprint({...a,...p}).every(c=>!movementBlocked(s,c,ignoreCoreOwner)&&(!at(s,c)||at(s,c).uid===a.uid));}
+  function neighbours(s,p){return [{x:p.x+1,y:p.y},{x:p.x-1,y:p.y},{x:p.x,y:p.y+1},{x:p.x,y:p.y-1}].filter(n=>!movementBlocked(s,n));}
   function path(s,from,to,ignoreUid=''){
-    if(blocked(s,to)||(at(s,to)&&at(s,to).uid!==ignoreUid))return null;
+    if(movementBlocked(s,to)||(at(s,to)&&at(s,to).uid!==ignoreUid))return null;
     const queue=[{x:from.x,y:from.y}],seen=new Map([[key(from),null]]);
     for(let i=0;i<queue.length;i++){
       const p=queue[i];if(key(p)===key(to)){
@@ -997,22 +998,22 @@
     const route=[point(a)];
     const range=a.slow?Math.min(sk.range,2):sk.range;
     for(const cell of line(s,a,p,Math.min(range,dist(a,p)))){
-      if(at(s,cell))break;
+      if(movementBlocked(s,cell)||at(s,cell))break;
       route.push(cell);
     }
     return route;
   }
   function swordRoute(s,a,p){
-    if(!a?.flyingSword||blocked(s,p))return null;
+    if(!a?.flyingSword||movementBlocked(s,p))return null;
     return swordPaths().route({from:a.flyingSword,to:p,
-      walkable:q=>!blocked(s,q),
+      walkable:q=>!movementBlocked(s,q),
       enemies:s.actors.filter(t=>alive(t)&&t.team!==a.team)
         .map(t=>({...t,position:point(t)}))});
   }
   function swordMoveCells(s,a){
     if(!a?.flyingSword||!alive(a)||a.actions>=LIMITS.actions)return [];
     const limit=a.stamina*2,paths=swordPaths();
-    const distances=paths.distances(a.flyingSword,p=>!blocked(s,p),limit);
+    const distances=paths.distances(a.flyingSword,p=>!movementBlocked(s,p),limit);
     const cells=[];
     for(const [where,length] of distances){
       if(length<2||length%2||at(s,(()=>{const [x,y]=where.split(',').map(Number);return {x,y};})()))continue;
@@ -1030,7 +1031,7 @@
   }
   function validPathTarget(s,a,sk,p){
     if(sk.kind==='flying-sword'){
-      if(!p||blocked(s,p)||at(s,p)||dist(a,p)<1||dist(a,p)>2)return false;
+      if(!p||movementBlocked(s,p)||at(s,p)||dist(a,p)<1||dist(a,p)>2)return false;
       return !a.flyingSword||Boolean(swordRoute(s,a,p)?.length>1);
     }
     const route=techniquePath(s,a,sk,p);
@@ -1051,7 +1052,7 @@
   }
   function throwLanding(s,target,d){
     const p=offset(target,d,-2);
-    return !blocked(s,p)&&!at(s,p)?p:null;
+    return !movementBlocked(s,p)&&!at(s,p)?p:null;
   }
   function strikeTargets(s,a,cells){
     return [...new Map(cells.map(cell=>at(s,cell)).filter(target=>target&&target.team!==a.team).map(target=>[target.uid,target])).values()];
@@ -1082,7 +1083,7 @@
       }
       if(copy)copy(point(a),{direction:d,power:sk.power,layer:step+1});
       const next=offset(a,d,1);
-      if(!alive(a)||blocked(s,next)||at(s,next))break;
+      if(!alive(a)||movementBlocked(s,next)||at(s,next))break;
       const from=point(a);
       Object.assign(a,next);path.push(next);
       if(animate)motion(s,a,[from,next],'dash',a.name+'向前一步');
@@ -1198,7 +1199,7 @@
     if(sk.kind==='line'&&!line(s,a,p,lineRange(s,sk)).length)fail('請選擇同一行或同一列');
     const t=at(s,p);
     if(['hit','lunge','swap'].includes(sk.kind)&&(!t||t.team===a.team)&&!sealAt(s,p))fail('請選擇敵人');
-    if(sk.kind==='blink'&&t)fail('落點必須是空地');
+    if(sk.kind==='blink'&&(t||movementBlocked(s,p)))fail('落點必須是空地');
     if(sk.kind==='lunge'&&t){
       const routes=neighbours(s,t).map(n=>path(s,a,n,a.uid)).filter(r=>r&&r.length-1<=sk.range);
       if(!routes.length)fail('無法突進至敵人身旁');
@@ -1653,7 +1654,7 @@
     const profile=monsterProfileFor(m),move=profile.move,budget=Math.floor(move.steps/(1+(m.slow||0))),origin={x:m.x,y:m.y};
     if(!budget||move.kind==='rooted')return [origin];
     const jumping=['leap','hop','fly','teleport'].includes(move.kind),parents=new Map([[key(origin),null]]),queue=[origin];
-    const open=p=>!blocked(s,p)&&(!at(s,p)||at(s,p).uid===m.uid);
+    const open=p=>!movementBlocked(s,p)&&(!at(s,p)||at(s,p).uid===m.uid);
     function next(p){
       if(jumping){const result=[];
         for(let y=Math.max(0,p.y-budget);y<=Math.min(s.height-1,p.y+budget);y++)for(let x=Math.max(0,p.x-budget);x<=Math.min(s.width-1,p.x+budget);x++){
@@ -1663,7 +1664,7 @@
       }
       let result=neighbours(s,p).filter(open);
       if(move.kind==='weave'&&(s.turn+m.species)%2)result.sort((a,b)=>Math.abs(b.y-p.y)-Math.abs(a.y-p.y));
-      if(move.kind==='diagonal')result=[...[[1,1],[1,-1],[-1,1],[-1,-1]].map(([x,y])=>({x:p.x+x,y:p.y+y})).filter(n=>open(n)&&!blocked(s,{x:n.x,y:p.y})&&!blocked(s,{x:p.x,y:n.y})),...result];
+      if(move.kind==='diagonal')result=[...[[1,1],[1,-1],[-1,1],[-1,-1]].map(([x,y])=>({x:p.x+x,y:p.y+y})).filter(n=>open(n)&&!movementBlocked(s,{x:n.x,y:p.y})&&!movementBlocked(s,{x:p.x,y:n.y})),...result];
       return result;
     }
     for(let i=0;i<queue.length;i++)for(const n of next(queue[i]))if(!parents.has(key(n))){parents.set(key(n),queue[i]);queue.push(n);}
@@ -1798,7 +1799,7 @@
     for(const next of (intent.path||[]).slice(0,Math.max(0,Math.min(intent.maxDistance||0,Math.max(s.width,s.height))))){
       if(s.status!=='active'||!alive(m)||!alive(hero)||next.x!==m.x+dx||next.y!==m.y+dy)break;
       const body=footprint({...m,...next});
-      if(body.some(q=>blocked(s,q)||(!covers(m,q)&&!advertised.has(key(q)))||
+      if(body.some(q=>movementBlocked(s,q)||(!covers(m,q)&&!advertised.has(key(q)))||
         s.actors.some(a=>alive(a)&&a.uid!==m.uid&&a.uid!==hero.uid&&covers(a,q))))break;
       const touching=body.some(q=>covers(hero,q)),moves=[];
       if(touching){
@@ -1973,7 +1974,7 @@
       log(s,m.name+'施展「'+profile.attackName+'」','monster-attack',{actor:m.uid,animation:{kind:'cast',style:shape,origin:point(m),target:intent.target,cells:intent.cells,color:profile.attack.slow?'#b8ca82':['cone','line'].includes(shape)?'#e4a06d':'#d9a080'}});
       let hit=intent.cells.some(p=>key(p)===key(hero));
       if(intent.shape==='charge'){
-        const route=[point(m)];hit=false;for(const p of intent.cells){if(blocked(s,p))break;const occupant=at(s,p);
+        const route=[point(m)];hit=false;for(const p of intent.cells){if(movementBlocked(s,p))break;const occupant=at(s,p);
           if(occupant){hit=occupant.uid===hero.uid;break;}m.x=p.x;m.y=p.y;route.push(point(m));
         }
         motion(s,m,route,'dash',m.name+'衝撞');
@@ -1984,7 +1985,7 @@
         if(alive(hero)&&intent.push)push(s,m,hero,intent.push);
       }else log(s,hero.name+'避開了'+m.name+'的攻擊','dodge',{actor:hero.uid,animation:{kind:'dodge'}});
       if(alive(m)&&['pounce','dive'].includes(intent.shape)){
-        const spots=area(s,intent.target,1).filter(p=>!at(s,p)).sort((a,b)=>dist(a,intent.target)-dist(b,intent.target)||dist(m,a)-dist(m,b));
+        const spots=area(s,intent.target,1).filter(p=>!movementBlocked(s,p)&&!at(s,p)).sort((a,b)=>dist(a,intent.target)-dist(b,intent.target)||dist(m,a)-dist(m,b));
         if(spots[0]){const origin=point(m);m.x=spots[0].x;m.y=spots[0].y;motion(s,m,[origin,point(m)],intent.shape==='dive'?'fly':'leap');}
       }
       return;
@@ -2073,7 +2074,7 @@
           const entries=[{x:0,y:Math.floor(s.height/2)},{x:s.width-1,y:Math.floor(s.height/2)},{x:Math.floor(s.width/2),y:0},{x:Math.floor(s.width/2),y:s.height-1}];
           const entry=entries[o.spawnIndex%entries.length],options=[];
           for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){
-            const p={x,y};if(!blocked(s,p)&&!at(s,p)&&dist(p,o.shrine)>=3)options.push(p);
+            const p={x,y};if(!movementBlocked(s,p)&&!at(s,p)&&dist(p,o.shrine)>=3)options.push(p);
           }
           options.sort((a,b)=>dist(a,entry)-dist(b,entry)||a.y-b.y||a.x-b.x);
           const originals=s.actors.filter(a=>a.bot&&/^monster-[0-9]+$/.test(a.uid)),template=originals[o.spawnIndex%originals.length];
@@ -2212,5 +2213,5 @@
     if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
     log(s,s.actors.find(a=>a.uid===uid).name+'收法離場','forfeit',{actor:uid,animation:{kind:'withdraw'}});return s;
   }
-  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,answer,expire,forfeit});
+  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,answer,expire,forfeit});
 });

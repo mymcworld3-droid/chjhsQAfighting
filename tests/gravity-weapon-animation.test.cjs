@@ -100,3 +100,15 @@ test('stellar core birth and automatic pulse retain committed damage and timing'
   assert.ok(draws>0);assert.equal(JSON.stringify([timeline,s.weaponObjects]),saved);
  }
 });
+
+test('three new fist skills draw the original knuckle outline without changing committed hit timing',()=>{
+ const view={ox:0,oy:0,cell:40,width:13,height:13};
+ for(const id of ['bell-strike','mirror-strike','gravity-strike']){
+  const s=trial(p(7,6)),out=R.previewCast(s,s.actors[0],sk(id),p(6,6)),timeline=W.normalize(out.weaponTimeline);
+  const calls=[],ctx=new Proxy({},{get(o,k){if(k in o)return o[k];return (...args)=>calls.push([k,...args]);},set(o,k,v){o[k]=v;return true;}});
+  const segment=timeline.segments.find(q=>q.kind==='ray'&&q.cells.length);
+  assert.ok(segment,id);const at=(segment.start+segment.impact)/2/timeline.durationMs;
+  W.draw(ctx,timeline,at,view,true,{skill:id});assert.ok(calls.some(([k,x,y])=>k==='moveTo'&&x<0&&y<0&&Math.abs(x/y-1.25)<1e-8),id);
+  assert.equal(W.numberFrames(timeline,at).length,0);
+ }
+});

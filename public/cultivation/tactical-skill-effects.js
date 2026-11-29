@@ -61,7 +61,7 @@
     if(scene.weaponTimeline){
       const engine=typeof module==='object'&&module.exports?require('./weapon-effects.js'):globalThis.QAWeaponEffects;
       if(engine)return engine.draw(ctx,scene.weaponTimeline,progress,view,above,{
-        reduced:scene.reducedMotion===true,
+        reduced:scene.reducedMotion===true,skill:scene.skill,
         drawSegment:isLegacySkill(scene.skill)?segment=>drawLegacySegment(ctx,scene,segment,scene.weaponTimeline,view,above):undefined
       });
     }
