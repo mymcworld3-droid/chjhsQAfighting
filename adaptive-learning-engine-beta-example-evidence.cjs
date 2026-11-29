@@ -14,7 +14,7 @@ const exampleHeading=/例[題题]|範例|示例|[習习]題|[練练][習习]|exa
 const label=/^\s*(?:'{2,3})?(?:(?:相關|相关)?例[題题]|範例|示例|[習习]題|[練练][習习]|(?:worked\s+)?example|exercise|question|problem)\s*([0-9一二三四五六七八九十]{0,4})\s*(?:'{2,3})?\s*[:：.、)]?\s*/iu;
 const numbering=/^\s*(?:#(?![#*:;])\s*|[0-9]{1,3}[.、)]\s+)/u;
 const solution=/\b(?:answer|solution|worked solution)\s*[:：]|(?:[參参]考答案|答案|解析|解答|[詳详]解|解)\s*[:：]/iu;
-const external=/\[\[(?:file|image|文件|檔案|档案|图像|圖像):|<gallery|<ref\b|\b(?:figure|diagram|graph|table)\s+(?:above|below|shown|[0-9])|如[圖图]|下[圖图]|上[圖图]|附[圖图]|[圖图]中|下表|上表|{{|https?:\/\//iu;
+const external=/\[\[(?:file|image|文件|檔案|档案|图像|圖像):|<gallery|<ref\b|\b(?:figure|diagram|graph|table)\s+(?:above|below|shown|[0-9])|如[圖图]|下[圖图]|上[圖图]|附[圖图]|[圖图]中|下表|上表|\{\{|https?:\/\//iu;
 function screen(key,text){
   const r=rules[key];if(!r||typeof text!=='string'||text.length>1800)return 'unsupported';
   if(external.test(text))return 'external-or-complex-material';
