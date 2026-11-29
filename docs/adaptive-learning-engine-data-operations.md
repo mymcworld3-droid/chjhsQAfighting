@@ -53,3 +53,7 @@ node scripts/audit-adaptive-beta-deployment.cjs --read-only
 
 ### 第 3B 實測紀錄（2026-11-29）
 真實診斷 46166636064：RFC 9309 25265 bytes 與 SHA-256 驗證成功；國教院自然科學課綱 PDF too-large，Brave search-provider-unconfigured。保留 4 MiB 上限及原來源，追加官方綜高數學課綱 PDF 和課綱索引 HTML，索引成功不能替代 PDF 或搜尋成功；所有內容只做傳輸診斷，不保存/交給模型。僅在隔離測試配置合法 GitHub secret BRAVE_SEARCH_API_KEY 後重跑。不部署 Render、不調整正式環境、不以 3A 全綠替代 3B 真實搜尋驗收。
+
+
+### 第 3B 真實教育文件擷取驗收更新（2026-11-29）
+46219712331 public-document 成功：綜高數學課綱 PDF 817386 bytes、課綱索引 HTML 67228 bytes、RFC 9309 25265 bytes，實際 SHA-256 與 URL/時間詳見進度文件；原超限 PDF 仍拒絕，未放寬安全政策。這是傳輸驗收，不是搜尋、教材解析或授權審核。brave-provider 仍 search-provider-unconfigured，未成功搜尋。請於 GitHub Actions Secrets 安全配置合法 BRAVE_SEARCH_API_KEY 後手動 Run workflow，先確認搜尋及其候選擷取結果；不需 Render 部署。正式驗收仍延至第 25 階段。

@@ -2,7 +2,7 @@
 
 規格：V1.1，`docs/adaptive-learning-engine-beta.md`（保留 V1.0 原文，末尾附使用者授權的驗收順序修訂）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（Brave 憑證未配置；教育 PDF 超限，替代實測待確認）。最新通過完整開發階段：2（不含延後正式驗收）。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（獨立真實教育 PDF/HTML 擷取及 SHA-256 已驗證；Brave 憑證不可用，搜尋及其候選來源擷取未驗證）。最新通過完整開發階段：2（不含延後正式驗收）。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -69,7 +69,7 @@
 | 2A | passed — 6017cd0 21 checks 全部成功 |
 | 2B | passed — 7ad19d3 22/22 checks 成功；程式層級驗收完成，正式 Firebase/D1/部署/隔離回滾延至第 25 階段、未驗證 |
 | 3A | passed — 798b63a 21/21 checks 成功，13 項新增測試通過 |
-| 3B | blocked — 真實 RFC 擷取成功；教育 PDF 超限，Brave 憑證未配置；替代文件待實測 |
+| 3B | blocked — 46219712331 真實公開文件擷取通過（教育 PDF/HTML、RFC、SHA-256）；Brave search-provider-unconfigured |
 | 4–24 | not_started |
 | 25 | not_started — 含延後的正式部署、安全、生命週期、備份與回滾驗收 |
 | 26 | not_started — 全部必要驗收通過後才能發布 |
@@ -174,3 +174,13 @@
 - 保留原 PDF 與 4 MiB 上限，追加國教院公開綜合型高中數學領域 PDF（https://stv.naer.edu.tw/data/course_outline/pta_18541_2882726_61833.pdf）及課綱索引 HTML（https://stv.naer.edu.tw/teaching/course_outline.jsp）作有限獨立測試。來源在公開官方網站查得；實際檔案大小、robots、HTTP 結果仍由既有 FetchProvider 判定，不假定可下載。索引 HTML 另報 curriculumIndexFetchVerified，不算 PDF 擷取成功。所有 raw bytes 僅於記憶體作雜湊，未匯入題庫或傳給模型；權利與適用年級另待驗證，不將綜高文件當普高教材。既有固定 RFC 成功不等於真實搜尋成功，原 oversized 診斷保留。
 - 最新 main 其他功能提交 2e578cd2d71c49d768b68cde5ff8459e6f51d8aa [回歸 46166700764](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46166700764) 3393 tests、3372 pass、20 fail、1 skipped；候選回歸 46166700784 同樣失敗。18 個 deferred-extension-practice 測試因 VM 缺 questionOriginText helper（含衍生錯誤），knowledge-points 缺 historyText，question-visual-transport 的 import/換行 escape 錯誤。接續 main 已含另一聊天室提交 `507227bd9c8040bfc1a18bdae6c7366008838c3e`，核對其修正：載入實際 questionOriginText、historyText、正確 import 移除與換行，並新增圖像 round-trip 測試。保留該提交，不重複修改或放寬既有測試；實際新 CI 待確認。
 - 本次只改獨立擷取診斷與兩份文件；原 live workflow 因腳本變更自動重新執行。缺憑證仍需使用者於 Actions Secrets 安全配置 BRAVE_SEARCH_API_KEY（或隔離環境執行），不得向聊天提供密鑰。不觸發 Render 部署，不改正式環境/玩家資料，release lock 保持 false。第 3B 仍 blocked，待新 CI、至少一份教育 PDF 實際擷取成功與真實 Brave 搜尋及候選來源擷取證據。不得先進第 4 階段。
+
+## 第 3B 教育文件實際擷取通過、搜尋憑證阻塞（2026-11-29）
+- 基準 `c8124298c703383504cc3947b3987472598ff59c` 全部 8 checks 結束：7 success、1 failure（僅 brave-provider）。[完整回歸 46219712296](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46219712296) job 141211477114，`node --test --test-reporter=tap --test-timeout=60000 tests/*.test.cjs`，3395 tests、3394 pass、0 fail、1 skipped、0 cancelled；[瀏覽器 46219712297](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46219712297)、[Pages 46219711938](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46219711938)、Worker 均 success。前一修復提交 507227bd9c8040bfc1a18bdae6c7366008838c3e 最終 21/21 checks success，包含武器候選完整驗收。先前 20 項失敗已解除，沒有已知程式回歸失敗，不重寫已修復功能。
+- [真實網路診斷 46219712331](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46219712331) public-document job 141211477328 completed/success，2026-11-29T03:18:12Z 日誌 transportVerified=true、curriculumFetchVerified=true、curriculumIndexFetchVerified=true。實際原始 bytes 重新雜湊相符：
+  - https://www.rfc-editor.org/rfc/rfc9309.txt — text/plain，25265 bytes，retrievedAt=1795922286269，SHA-256 `f633915daaa15b943cae56545d333bcf3ba4d156599e4555499686d6699fb207`。
+  - https://stv.naer.edu.tw/data/course_outline/pta_18541_2882726_61833.pdf — application/pdf，817386 bytes，retrievedAt=1795922290338，SHA-256 `650d47df3edb1e23c35feb8143f2337bcd276f5a768d022680e8fcfa3c89b01e`。
+  - https://stv.naer.edu.tw/teaching/course_outline.jsp — text/html，67228 bytes，retrievedAt=1795922292916，SHA-256 `9064fcbf03d1bba14cf0111a4e779b5701121b7fe0a3e463c664760cc093f7ec`。
+  - 原自然科學 PDF https://stv.naer.edu.tw/data/course_outline/pta_18538_240851_60502.pdf 仍 too-large，4 MiB 安全限制未改。以上固定來源只證明傳輸及內容追蹤；humanProvenanceStatus=unverified、usePolicy=unknown、extractionQuality=partial，未驗證教材版本、解析全文、答案或使用權；不匯入原題庫。
+- 同一真實診斷 brave-provider job 141211477186 completed/failure，exit 2，search-provider-unconfigured、searchVerified=false、fetchVerified=false、stage3Approval=false。表示 runner 未取得符合 adapter 要求的憑證，不能推斷帳戶是否存在、不能宣稱已送出 Brave 搜尋或成功擷取搜尋結果。無權限或可用 key 時不重複猜測、不繞過認證、不修改正式環境。
+- 本次僅記錄上述新證據並更新進度/維運文件，未新增程式或測試；提交後仍須核對該文件提交的 CI。第 3A passed，第 3B blocked；下一步唯一必要外部輸入為合法可用的 Brave Search API key（在 GitHub Actions Secrets 安全配置 BRAVE_SEARCH_API_KEY，勿貼聊天或原始碼），然後以既有 workflow 的 Run workflow 重做真實搜尋及搜尋候選文件擷取。若尚未設定 key，反覆提交文件或重跑無法解除阻塞。第 4 階段不得開始，直至必要驗收全數通過。未觸發 Render 部署、未改正式環境或玩家資料，release lock 仍 false；正式部署驗收仍列第 25 階段。
