@@ -49,7 +49,7 @@ test('answering after reaching delivery settles and advances atomically even on 
   assert.equal(db.records.get('users/u1').stats.totalScore,result.progress.stats.totalScore);
   assert.equal(db.records.get('users/u1').stats.totalAnswered,1);
 });
-test('non-kill mission rewards only used manuals, once after victory',async()=>{
+test('non-kill mission replaces old participation bonus with one clear award',async()=>{
   const db=database();await api.chooseSchool(db,'u1',{school:'body'});
   const start=await api.start(db,'u1',{mode:'pve'},now),raw=db.records.get(api.ROOMS+'/'+start.id);
   raw.blocks=[];Object.assign(raw.actors[0],{x:1,y:1,stamina:10,answered:1,correct:1});
@@ -58,6 +58,6 @@ test('non-kill mission rewards only used manuals, once after victory',async()=>{
   const cast=await api.command(db,'u1',{roomId:start.id,revision:start.revision,requestId:'objective-manual-cast',type:'manual',skillId:'rock-fist',x:2,y:1},now);
   const request={roomId:start.id,revision:cast.revision,requestId:'objective-manual-win',type:'move',x:2,y:1};
   const win=await api.command(db,'u1',request,now);assert.equal(win.status,'finished');
-  const exp=db.records.get(api.MANUALS+'/u1').books['body-rock'].exp;assert.equal(exp,4);
+  const exp=db.records.get(api.MANUALS+'/u1').books['body-rock'].exp;assert.equal(exp,40);
   await api.command(db,'u1',request,now);assert.equal(db.records.get(api.MANUALS+'/u1').books['body-rock'].exp,exp);
 });

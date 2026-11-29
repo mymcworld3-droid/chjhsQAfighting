@@ -325,6 +325,7 @@ test('trial clear awards a fresh manual with zero EXP, once, in the same transac
   assert.ok(drop.id!=='body-rock'&&Catalog.BY_BOOK[drop.id].tierRealm==='煉氣','missing 煉氣 weapon after body starter');
   if(!Catalog.RELEASE_NEW_WEAPONS)assert.equal(drop.id,'sword-wind');
   assert.equal(bookRecord(db).books[drop.id].exp,0);
+  assert.equal(bookRecord(db).books['body-rock'].exp,60,'20 kill + 40 clear');
   const count=Object.keys(bookRecord(db).books).length;
   const replay=await API.command(db,'u1',request,now);
   assert.equal(replay.manualDrops?.u1?.id,drop.id);
@@ -803,4 +804,59 @@ test('non-weapon lethal damage credits only current equipment; empty slots earn 
   }
   assert.deepEqual(run(['sword-wind','body-rock']).u1,{'sword-wind':10,'body-rock':10});
   assert.equal(run([null,null]),undefined);
+});
+
+
+test('trial clear awards both continuously worn weapons, even without using the second',async()=>{
+  const db=database();await API.chooseSchool(db,'u1',{school:'body'});
+  bookRecord(db).books['sword-wind']={exp:0};
+  const start=await API.start(db,'u1',{mode:'pve'},now);
+  // Before any action, adding the second weapon is unrestricted.
+  await API.updateLoadout(db,'u1',{index:1,weaponId:'sword-wind'});
+  const raw=db.records.get(API.ROOMS+'/'+start.id);
+  raw.blocks=[];Object.assign(raw.actors[0],{x:1,y:3,stamina:10,answered:1,correct:1});
+  raw.actors=[raw.actors[0],lowBeast('last',2,3,1)];
+  const req={roomId:start.id,revision:raw.revision,requestId:'dual-clear-mastery-01',type:'manual',skillId:'rock-fist',x:2,y:3};
+  const win=await API.command(db,'u1',req,now);
+  assert.equal(win.status,'finished');
+  assert.deepEqual(win.manualExp.u1,{'body-rock':60,'sword-wind':50});
+  assert.equal(bookRecord(db).books['body-rock'].exp,60);
+  assert.equal(bookRecord(db).books['sword-wind'].exp,50);
+  await API.command(db,'u1',req,now);
+  assert.equal(bookRecord(db).books['body-rock'].exp,60);
+  assert.equal(bookRecord(db).books['sword-wind'].exp,50);
+});
+
+test('trial clear excludes late swaps and re-equipped weapons but keeps kill sharing',async()=>{
+  const db=database();await API.chooseSchool(db,'u1',{school:'body'});
+  bookRecord(db).books['sword-wind']={exp:0};bookRecord(db).books['sword-flight']={exp:0};
+  await API.updateLoadout(db,'u1',{index:1,weaponId:'sword-wind'});
+  const start=await API.start(db,'u1',{mode:'pve'},now);
+  let raw=db.records.get(API.ROOMS+'/'+start.id);
+  raw.blocks=[];Object.assign(raw.actors[0],{x:1,y:3,stamina:10});
+  raw.actors=[raw.actors[0],lowBeast('last',3,3,1)];
+  const expected=await API.prepareQuestion(db,'u1',start.id,now);
+  const q=await API.commitQuestion(db,'u1',expected,{q:'計算 2 加 3 的結果為何？',correct:'5',wrong:['1','2','3'],exp:'二加三等於五。'},now);
+  await API.answer(db,'u1',{roomId:start.id,questionId:q.id,choice:db.records.get(API.ROOMS+'/'+start.id).pending.u1.answerIndex},now);
+  await API.updateLoadout(db,'u1',{index:1,weaponId:'sword-flight'});
+  await API.updateLoadout(db,'u1',{index:1,weaponId:'sword-wind'});
+  raw=db.records.get(API.ROOMS+'/'+start.id);raw.actors[1].x=2;
+  assert.deepEqual(raw.manualClearEligible.u1,['body-rock']);
+  const win=await API.command(db,'u1',{roomId:start.id,revision:raw.revision,requestId:'late-swap-clear-01',type:'manual',skillId:'rock-fist',x:2,y:3},now);
+  assert.equal(win.status,'finished');
+  assert.deepEqual(win.manualExp.u1,{'body-rock':60,'sword-wind':10});
+  assert.equal(bookRecord(db).books['sword-flight'].exp,0);
+});
+
+test('trial participation freezes empty slots, and excludes non-trial modes',()=>{
+  const player={uid:'u1',manualWeaponMode:true,manualWeaponIds:[null,null],manualSkills:[]};
+  const trial=R.create({id:'arena-test-clear',mode:'pve',players:[player],trial:{seed:'x',stage:5,layoutVersion:4},now});
+  R.trackTrialWeapons(trial,trial.actors[0]);
+  trial.actors[0].manualWeaponIds=['sword-wind','body-rock'];
+  R.trackTrialWeapons(trial,trial.actors[0]);
+  assert.deepEqual(trial.manualClearEligible.u1,[]);
+  const dungeon={...trial,weaponDungeon:{id:'peak-stone'}};delete dungeon.manualClearEligible;
+  R.trackTrialWeapons(dungeon,dungeon.actors[0]);assert.equal(dungeon.manualClearEligible,undefined);
+  const duel={...trial,mode:'pvp'};delete duel.manualClearEligible;
+  R.trackTrialWeapons(duel,duel.actors[0]);assert.equal(duel.manualClearEligible,undefined);
 });

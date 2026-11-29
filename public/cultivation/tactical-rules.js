@@ -882,6 +882,22 @@
     if(id==='beast-wilds'&&weaponType==='bow')return dungeon.bowDamageMultiplier??1.15;
     return 1;
   }
+  function equippedWeaponIds(a){
+    const Manuals=manuals();
+    if(!Manuals||!a||a.bot)return [];
+    const ids=Array.isArray(a.manualWeaponIds)?a.manualWeaponIds.slice(0,2):
+      (a.manualSkills||[]).map(id=>Manuals.BY_SKILL[id]?.manualId);
+    return [...new Set(ids.filter(id=>typeof id==='string'&&Object.hasOwn(Manuals.BY_BOOK,id)))].slice(0,2);
+  }
+  // A trial clear rewards the weapons worn from the first accepted action
+  // or answer onward. The set may shrink, never grow, after participation.
+  function trackTrialWeapons(s,a){
+    if(s.mode!=='pve'||!s.trial||s.weaponDungeon||!a||a.bot)return;
+    const equipped=equippedWeaponIds(a);
+    s.manualClearEligible||={};
+    const prior=s.manualClearEligible[a.uid];
+    s.manualClearEligible[a.uid]=Array.isArray(prior)?prior.filter(id=>equipped.includes(id)):equipped;
+  }
   function damage(s,source,target,raw,opts={}){
     if(!alive(source)||!alive(target))return 0;
     const manual=manuals()?.BY_BOOK?.[opts.manualId||manuals()?.BY_SKILL?.[opts.skill]?.manualId];
@@ -905,8 +921,7 @@
       const beastRealm=Manuals.realmForStage(target.level);
       // Modern empty slots are authoritative; never infer equipment from stale
       // skills in that case. Old rooms still carry validated skill snapshots.
-      const equipped=Array.isArray(source.manualWeaponIds)?source.manualWeaponIds.slice(0,2):
-        (source.manualSkills||[]).map(id=>Manuals.BY_SKILL[id]?.manualId);
+      const equipped=equippedWeaponIds(source);
       const killingId=opts.manualId||Manuals.BY_SKILL[opts.skill]?.manualId;
       for(const [manualId,exp] of Object.entries(Manuals.killExpAwards(target.level,equipped,killingId))){
         s.manualExp||={};s.manualExp[source.uid]||={};
@@ -1363,7 +1378,6 @@
     validateSkill(s,a,sk,p,{geometryOnly:preview,first});const cost=techniqueCost(a,sk);a.stamina-=cost;a.attacks++;
     if(s.pveMetrics){s.pveMetrics.staminaSpent+=cost;if(sk.manualId)s.pveMetrics.manualCasts[sk.id]=(s.pveMetrics.manualCasts[sk.id]||0)+1;}
     const fixedTarget=sealAt(s,p);
-    if(s.mode==='pve'&&s.trial?.layoutVersion>=3&&sk.manualId){s.manualUsed||={};s.manualUsed[a.uid]||={};s.manualUsed[a.uid][sk.manualId]=true;}
     const gravityPlan=gravity()?.supports(sk)?gravitySelection(s,a,sk,p).plan:null;
     const timePlan=time()?.supports(sk)?timeSelection(s,a,sk,p).plan:null;
     const mirrorPlan=mirror()?.supports(sk)?mirrorSelection(s,a,sk,p).plan:null;
@@ -2156,6 +2170,7 @@
       validateAttackLimit(a);a.guard=Math.max(.4,a.guard);a.attacks++;log(s,a.name+'凝神護身，下次自身回合前減傷 40%','guard',{actor:a.uid,animation:{kind:'guard',changes:[appearance(a)]}});
     }else if(!endsTurn)fail('未知的戰場行動');
     if(command.type!=='end')retargetTrackingIntents(s);
+    trackTrialWeapons(s,a);
     a.actions++;(s.turnTimeouts||={})[uid]=0;
     // A displacement or the last hit can finish an objective before enemies act.
     if(s.mode==='pve'&&s.trial?.layoutVersion>=3)checkFinished(s);
@@ -2172,6 +2187,7 @@
     if(state.quizRound&&timed.quizRound!==state.quizRound)fail('本輪答題時間已結束');
     const s=clone(timed),a=canAnswer(s,uid,now);
     const before=a.stamina;a.stamina=Math.min(LIMITS.stamina,a.stamina+(correct?LIMITS.correct:LIMITS.wrong));
+    trackTrialWeapons(s,a);
     a.questions++;a.answered++;if(correct)a.correct++;
     if(s.pveMetrics)s.pveMetrics.answers++;
     log(s,a.name+(correct?'答對':'訂正')+'，體力 +'+(a.stamina-before),'answer',{actor:uid,correct,gain:a.stamina-before,
@@ -2225,5 +2241,5 @@
     if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
     log(s,s.actors.find(a=>a.uid===uid).name+'收法離場','forfeit',{actor:uid,animation:{kind:'withdraw'}});return s;
   }
-  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,answer,expire,forfeit});
+  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,answer,expire,forfeit});
 });

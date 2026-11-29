@@ -75,7 +75,7 @@ function snapshot(s,uid){
   if(!s)return null;member(s,uid);
   const out=disarm(copy(s));delete out.pending;delete out.reviews;delete out.receipts;delete out.answerStamina;delete out.questionRefunds;
   // Only the requesting player's manual progress and loot are public.
-  delete out.manualApplied;delete out.manualAppliedExp;
+  delete out.manualApplied;delete out.manualAppliedExp;delete out.manualClearEligible;
   if(out.manualExp)out.manualExp=out.manualExp[uid]?{[uid]:out.manualExp[uid]}:{};
   if(out.manualKills)out.manualKills=out.manualKills[uid]?{[uid]:out.manualKills[uid]}:{};
   if(out.manualDrops)out.manualDrops=out.manualDrops[uid]?{[uid]:out.manualDrops[uid]}:{};
@@ -142,11 +142,16 @@ function upgradeLegacyRoomWeapons(room,uid,user,manualRecord){
   ]:loadout.manualWeaponIds;
   const available=preserveLegacy?oldSkills:loadout.manualSkills;
   const levels=preserveLegacy?actor.manualSkillLevels||{}:loadout.manualSkillLevels;
+  // Legacy active rooms are not backfilled; freeze the old equipment if
+  // participation already happened before migration changes the snapshot.
+  if(actor.answered||actor.actions||actor.attacks||actor.turns>1||Array.isArray(room.manualClearEligible?.[uid]))
+    Rules.trackTrialWeapons(room,actor);
   actor.manualWeaponMode=true;actor.manualRulesVersion=2;
   actor.manualWeaponIds=[...equipped];
   actor.manualSkills=[...available];
   actor.manualSkillLevels={...levels};
   actor.manualRefinements={...loadout.manualRefinements};
+  if(Array.isArray(room.manualClearEligible?.[uid]))Rules.trackTrialWeapons(room,actor);
   actor.trainingAccessScore=loadout.trainingAccessScore;
   delete actor.manualLoadoutName;
   delete actor.manualLoadoutIndex;
@@ -371,10 +376,15 @@ async function updateLoadout(db,uid,input){
       for(const room of editableRooms){
         const actor=room.actors.find(a=>a.uid===uid);
         if(!actor)continue;
+        // Switching before any participation is unrestricted. Otherwise record
+        // the pre-swap snapshot (including old rooms) before pruning it.
+        if(actor.answered||actor.actions||actor.attacks||actor.turns>1||Array.isArray(room.manualClearEligible?.[uid]))
+          Rules.trackTrialWeapons(room,actor);
         actor.manualSkills=[...projection.manualSkills];
         actor.manualSkillLevels={...projection.manualSkillLevels};
         actor.manualRefinements={...projection.manualRefinements};
         actor.manualWeaponIds=[...projection.manualWeaponIds];
+        if(Array.isArray(room.manualClearEligible?.[uid]))Rules.trackTrialWeapons(room,actor);
         if(room.weaponObjects)room.weaponObjects=WeaponObjects.reconcileEquipment(room.weaponObjects,uid,actor.manualWeaponIds);
         actor.manualWeaponMode=true;actor.manualRulesVersion=2;
         delete actor.manualLoadoutIndex;
@@ -465,15 +475,23 @@ async function settle(tx,db,s,userOverrides={}){
     const pointer=exists(pointers[i]),campaign=pointer?.trial;
     let gatePointer=pointer,weaponCleared=false;
     const manualRef=db.collection(MANUALS).doc(a.uid);
-    if(s.mode==='pve'&&s.trial?.layoutVersion>=3&&s.winner===a.team&&s.finishReason==='objective'&&['transport','sealing','defense'].includes(s.objective?.type)){
-      const used=Object.keys(s.manualUsed?.[a.uid]||{}).filter(id=>Manuals.BY_BOOK[id]).slice(0,3);
-      if(used.length){s.manualExp||={};s.manualExp[a.uid]||={};for(const id of used)s.manualExp[a.uid][id]=(s.manualExp[a.uid][id]||0)+Math.max(1,Math.floor(Manuals.expForBeast(s.trial.stage)/5));}
+    const cleared=s.mode==='pve'&&!s.weaponDungeon&&s.trial&&s.winner===a.team&&['hp','objective'].includes(s.finishReason)&&currentRoomId(pointer,'pve')===s.id&&
+       campaign?.seed===s.trial.seed&&campaign.stage===s.trial.stage;
+    // Award only the current campaign clear, in the same transaction as the
+    // stage advance and existing EXP receipts. The old objective-only bonus
+    // is replaced, not added. A completed answer counts even when incorrect.
+    if(cleared&&a.answered>0){
+      const worn=Rules.equippedWeaponIds(a),owned=Manuals.normalize(exists(manualRecords[i])).books;
+      const eligible=Array.isArray(s.manualClearEligible?.[a.uid])?s.manualClearEligible[a.uid]:[];
+      const exp=2*Manuals.expForBeast(s.trial.stage);
+      for(const id of [...new Set(eligible)].filter(id=>worn.includes(id)&&Object.hasOwn(owned,id)).slice(0,2)){
+        s.manualExp||={};s.manualExp[a.uid]||={};
+        s.manualExp[a.uid][id]=(s.manualExp[a.uid][id]||0)+exp;
+      }
     }
     const mastered=applyManualKills(s,a.uid,exists(manualRecords[i]));
     let manualChanged=mastered.changed;
     const manuals=mastered.state;
-    const cleared=s.mode==='pve'&&!s.weaponDungeon&&s.trial&&s.winner===a.team&&['hp','objective'].includes(s.finishReason)&&currentRoomId(pointer,'pve')===s.id&&
-       campaign?.seed===s.trial.seed&&campaign.stage===s.trial.stage;
     if(cleared){
       const next={...campaign,stage:Math.min(1000000,campaign.stage+1),best:Math.max(campaign.best||0,campaign.stage)};
       patch.tacticalTrialV1=next;s.nextStage=next.stage;
