@@ -104,10 +104,10 @@ export function mountScopeEditor(dialog){
  const disposeExtra=mountExtraInputs(root,{
   api,active,getSaved:()=>saved,currentPart:()=>preview&&selected.size?{selection:preview.selection,selectedIds:[...selected],exclusionText:exclusion.value,graphHash:preview.graphHash}:null,
   loadPart:async p=>{
-   resetSaved();grade.value=p.selection.grade;subjects();subject.value=p.selection.subject;await loadBooks();if(!active())return;
+   setBusy(true);try{resetSaved();grade.value=p.selection.grade;subjects();subject.value=p.selection.subject;await loadBooks();if(!active())return;
    book.value=p.selection.bookId;await loadPreview();if(!active()||preview?.selection.bookId!==p.selection.bookId)return;
    if(preview.graphHash!==p.graphHash)throw Error('scope-graph-changed');
-   selected=new Set(p.selectedIds.filter(id=>preview.graph.concepts.some(n=>n.id===id)));exclusion.value=p.exclusionText;render();
+   selected=new Set(p.selectedIds.filter(id=>preview.graph.concepts.some(n=>n.id===id)));exclusion.value=p.exclusionText;render();}finally{if(active())setBusy(false);}
   }
  });
  return ()=>{closed=true;++serial;abort.abort();disposeExtra();root.replaceChildren();};

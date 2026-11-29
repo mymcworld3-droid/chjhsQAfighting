@@ -5,6 +5,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),express=require('express');
 const {register}=require('../adaptive-learning-engine-beta-api.cjs');
 const {register:registerEditor,createEditor}=require('../adaptive-learning-engine-beta-scope-editor.cjs');
+const {register:registerInputs,createInputs}=require('../adaptive-learning-engine-beta-scope-inputs.cjs');
 const {createStore}=require('../adaptive-learning-engine-beta-store.cjs');
 const {setup}=require('../tests/helpers/d1-db.cjs');
 const {chromium}=require('playwright');
@@ -18,6 +19,7 @@ async function main(){
   const verify=async req=>req.get('x-test-user');
   app.use(express.json());
   registerEditor(app,{env,verify,storeFactory:()=>createStore({db,verify}),editor:createEditor()});
+  registerInputs(app,{env,verify,storeFactory:()=>createStore({db,verify}),inputs:createInputs({resolveClassroom:()=>db})});
   app.get('/cultivation/data/project-repository.js',(_,res)=>res.type('text/javascript').send("export const getMainUser=()=>window.fixtureUid?{uid:window.fixtureUid}:null;export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{...init.headers,'x-test-user':window.fixtureUid||''}});"));
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),entry=html.match(/<select id="set-source-mode"[\s\S]*?<\/select>\s*<button id="adaptive-learning-beta-entry"[\s\S]*?<\/button>/)[0];
   app.get('/',(_,res)=>res.type('html').send('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/styles/curriculum-studio.css"><style>body{margin:0;background:#0b0f12}button,select{font:inherit}</style><section id="page-settings" class="active-page"><nav id="nav-grid"><button>宗門</button></nav></section><section id="scope-studio"><div class="ss-workspace"><div class="ss-picker"><div class="ss-picker-body"><div class="dongfu-scope-content">'+entry+'<button id="legacy-control">原有範圍</button></div></div></div><div class="ss-cart"></div></div></section><script>window.fixtureUid="u1";window.curriculumStudioReturnPage=()=>"page-settings";window.soloSelectedUnits=[{detail:"原有範圍"}];</script><script type="module">import {openBetaContext} from "/cultivation/adaptive-learning-engine-beta.js";window.openBetaContext=openBetaContext;openBetaContext();</script>'));
@@ -54,6 +56,11 @@ async function main(){
       await dialog.getByRole('status').filter({hasText:'已儲存版本'}).waitFor();
       await dialog.getByRole('button',{name:'儲存範圍',exact:true}).waitFor({state:'visible'});
       await page.waitForFunction(()=>!document.querySelector('[data-beta-editor] select').disabled);
+      const extra=dialog.locator('.beta-scope-extra');
+      await extra.locator('summary').click();
+      await extra.getByRole('button',{name:'加入／更新目前教材',exact:true}).click();
+      await extra.getByRole('button',{name:'儲存多科範圍',exact:true}).click();
+      await extra.locator('p').filter({hasText:'已儲存多科範圍 v1'}).waitFor();
       await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await page.waitForFunction(()=>document.activeElement?.id==='adaptive-learning-beta-entry');
       await entry.click();await dialog.waitFor({state:'visible'});
       env.ADAPTIVE_LEARNING_ENGINE_BETA='0';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await dialog.waitFor({state:'hidden'});await entry.waitFor({state:'hidden'});

@@ -407,3 +407,5 @@ ScopeParser 輸出為 schemaVersion 1 的非持久 draft，與第2階段正式 s
 
 ### 第8階段實作界線（2026-11-29）
 私人照片經本地縮圖及 server PNG 結構/像素上限與 metadata 清除，僅授權後送既有 Gemini 私人 generateContent；不進 Grounding，不保存原圖，文字及低信心須人工確認。多冊多科是獨立選取的版本化組合（8冊／100考點），使用既有 D1 owner/head；現階段 bundle 僅 draft，供題前仍需 per-part/teacher live revalidation。教師指定範圍採現行班級已發布作業的 knowledge_points 及版本，精確交集限制，沒有標籤不自動推斷；獨立教師範圍管理及更便利作業選取待整合。增量精確別名只提供手動確認計畫，Gemini 複雜文字依第4階段授權；錯題讀取僅本人已確認考點及 incorrect attempt，無正式答題寫入。第24–25實際辨識、授權、供題與效能驗收保留；不公開Beta、不部署Render。
+
+第8階段後續修訂：以上述教師明確指定已選考點及現行作業版本為優先，既有廣泛分類不直接當細部考點。組合可依逐冊完整證據形成 confirmed/partial，無證據仍 draft；19階段完成 per-part 及教師權限版本原子派發前一律不允許 bundle 建 job。錯題只讀目前 revision。班級作業選取與教師指定僅開發 preview，未發布。

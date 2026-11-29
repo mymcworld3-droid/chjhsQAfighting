@@ -99,11 +99,11 @@ function createStore({db,verify,testFixture=false}){
           if(!head||head.ownerId!==owner||head.scopeId!==id||head.schemaVersion!==C.VERSION||head.revision!==revision)fail(409,'Stale scope revision');
           const scope=checked('scope',await tx.get(doc('scope',owner,id+':'+revision)),owner,id);
           if(!scope||scope.revision!==revision)fail(409,'Invalid scope revision');
-          const page=await tx.get(db.collection(collection('attempt')).where('ownerId','==',owner).where('scopeId','==',id).where('result','==','incorrect').orderBy('createdAt','desc').limit(101));
+          const page=await tx.get(db.collection(collection('attempt')).where('ownerId','==',owner).where('scopeId','==',id).where('scopeRevision','==',revision).where('result','==','incorrect').orderBy('createdAt','desc').limit(101));
           const ids=new Set();
           for(const row of page.docs.slice(0,100)){
             const v=C.validate('attempt',row.data());
-            if(v.ownerId!==owner||v.scopeId!==id||v.result!=='incorrect')fail(403,'Attempt owner mismatch');
+            if(v.ownerId!==owner||v.scopeId!==id||v.scopeRevision!==revision||v.result!=='incorrect')fail(403,'Attempt owner mismatch');
             for(const x of v.conceptIds)if(scope.confirmedConceptIds.includes(x))ids.add(x);
           }
           return {conceptIds:[...ids],truncated:page.docs.length>100,requiresConfirmation:true};
@@ -130,7 +130,7 @@ function createStore({db,verify,testFixture=false}){
           const head=read(await tx.get(scopeHead(owner,value.scopeId)));
           if(!head||head.ownerId!==owner||head.scopeId!==value.scopeId||head.revision!==value.scopeRevision||head.schemaVersion!==C.VERSION)fail(409,'Stale scope revision');
           const scope=checked('scope',await tx.get(doc('scope',owner,value.scopeId+':'+value.scopeRevision)),owner,value.scopeId);
-          if(!scope||scope.resolutionStatus==='draft'||!value.conceptIds.every(x=>scope.confirmedConceptIds.includes(x))||!scope.assessmentModes.includes(value.assessmentMode))fail(409,'Job outside confirmed scope');
+          if(!scope||scope.bundle||scope.resolutionStatus==='draft'||!value.conceptIds.every(x=>scope.confirmedConceptIds.includes(x))||!scope.assessmentModes.includes(value.assessmentMode))fail(409,'Job outside confirmed scope');
           const ref=doc(kind,owner,id);
           if((await tx.get(ref)).exists)fail(409,'Immutable record');
           tx.set(ref,value);return value;

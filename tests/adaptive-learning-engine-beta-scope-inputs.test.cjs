@@ -24,7 +24,7 @@ async function fixture(){
  const p=await editor.preview(math),q=await editor.preview(chem),n=p.graph.concepts.find(x=>x.key==='coordinate-dot'),m=q.graph.concepts.find(x=>x.key==='initial-rate');
  const part=(p,n)=>({selection:p.selection,selectedIds:[n.id],exclusionText:'',graphHash:p.graphHash});
  const parts=[part(p,n),part(q,m)];
- return {db,one,two,editor,p,q,n,m,parts,inputs:I.createInputs({editor,teacherReader:I.createTeacherReader({resolve:()=>db,now:()=>10})})};
+ return {db,one,two,editor,p,q,n,m,parts,inputs:I.createInputs({editor,resolveClassroom:()=>db,teacherReader:I.createTeacherReader({resolve:()=>db,now:()=>10})})};
 }
 test('stage8 multi-subject composite commits one immutable draft and isolates accounts',async()=>{
  const {one,two,inputs,parts}=await fixture(),b={scopeId:null,expectedRevision:0,parts,teacher:null};
@@ -67,4 +67,39 @@ test('stage8 route is release-locked before any auth or image operation',async()
  const res={code:200,set(){},status(n){this.code=n;return this;},json(x){this.body=x;return this;}};
  await I.createHandler({env:{NODE_ENV:'production',ADAPTIVE_LEARNING_ENGINE_BETA:'1'},verify:()=>a.fail('auth invoked'),vision:()=>a.fail('image invoked')})({body:{action:'image',image:png(),consent:true}},res);
  a.equal(res.code,404);
+});
+
+test('stage8 teacher explicitly designates precise catalog selections without trusting broad classroom classifications',async()=>{
+ const {db,one,inputs,parts,n}=await fixture();
+ await db.doc('classrooms/class1').set({id:'class1',name:'fixture',ownerUid:'teacher',status:'active',members:[{uid:'u1'}],assignmentIds:['a1']});
+ await db.doc('classroomProfiles/u1').set({classIds:['class1']});await db.doc('classroomProfiles/teacher').set({classIds:['class1']});
+ await db.doc('classroomTeacherAccounts/teacher').set({status:'approved'});
+ const questions=[{question:'private',answerIndex:1,knowledge_points:[{id:'math-5',subject:'數學',name:'幾何與向量'}]}];
+ await db.doc('classroomAssignments/a1').set({id:'a1',title:'fixture',classId:'class1',teacherUid:'teacher',status:'published',subject:'數學',version:1,questions});
+ const ref={classId:'class1',assignmentId:'a1',version:1};
+ a.deepEqual((await inputs.teacher('u1',ref)).points,['幾何與向量']);
+ a.equal((await inputs.classes('u1'))[0].role,'student');a.equal((await inputs.classes('teacher'))[0].role,'teacher');a.equal((await inputs.assignments('u1','class1')).assignments[0].assignmentId,'a1');
+ await a.rejects(inputs.designate('u1',ref,[parts[0]]),e=>e.status===403);
+ await a.rejects(inputs.designate('teacher',ref,parts),e=>e.code==='teacher-subject-mismatch');
+ const d=await inputs.designate('teacher',ref,[parts[0]]);a.equal(d.version,2);
+ a.deepEqual((await db.doc('classroomAssignments/a1').get()).data().questions,questions);
+ const next={...ref,version:2};const teacher=await inputs.teacher('u1',next);a.deepEqual(teacher.parts[0].selectedIds,[n.id]);
+ const v=await inputs.save(one,'u1',{scopeId:null,expectedRevision:0,parts:[parts[0]],teacher:next});
+ a.deepEqual(v.bundle.teacherUnresolved,[]);a.equal(v.resolutionStatus,'draft');
+ await a.rejects(inputs.teacher('u1',ref),e=>e.status===409);
+});
+test('stage8 verified composite confirmation preserves per-book evidence and blocks premature job dispatch',async()=>{
+ const {db,one,editor,parts,p,q}=await fixture();
+ // Synthetic Stage 7 boundary result: this test checks aggregate contracts,
+ // not publisher evidence (the actual stage7 evidence verifier is separately tested).
+ const synthetic={preview:editor.preview,save:async(session,owner,b)=>{
+  const v=await editor.save(session,owner,b);
+  return {...v,confirmedConceptIds:[...v.editor.selectedIds],conceptVersions:v.editor.selectedIds.map(conceptId=>({conceptId,revision:1})),assessmentModes:['計算'],editionIds:[b.selection.bookId],resolutionStatus:'confirmed'};
+ }};
+ const inputs=I.createInputs({editor:synthetic});
+ const v=await inputs.save(one,'u1',{scopeId:null,expectedRevision:0,parts,teacher:null});
+ a.equal(v.resolutionStatus,'confirmed');a.equal(v.confirmedConceptIds.length,2);a.equal(v.editionIds.length,2);
+ const job={schemaVersion:1,createdAt:1,ownerId:'u1',id:'j1',scopeId:v.scopeId,scopeRevision:1,sessionId:'ss',conceptIds:[v.confirmedConceptIds[0]],assessmentMode:'計算',difficulty:1,state:'queued',idempotencyKey:'j1',traceId:'t1',priority:1,retryCount:0,leaseUntil:null,updatedAt:1};
+ await a.rejects(one.append('job',job),e=>e.status===409);
+ a.throws(()=>C.validate('scope',{...v,confirmedConceptIds:['forged'],conceptVersions:[{conceptId:'forged',revision:1}]}));
 });
