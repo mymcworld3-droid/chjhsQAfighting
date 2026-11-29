@@ -39,15 +39,17 @@ function split(b,c,g){
  if(b.subject==='物理'&&has('克卜勒三定律'))return ['kepler','限本節',[['laws','克卜勒三定律','觀念辨識'],['period','行星軌道與週期關係','比例推理'],['link','萬有引力和行星運動的關聯','觀念辨識']],[]];
  return ['general','深度待核對',a.map(x=>['editorial-'+hash(norm(x)).slice(0,16),x,null]),[]];
 }
+const toolsByKind=Object.freeze({'plane-dot':['平面向量坐標','向量長度','三角比'],'space-dot':['空間向量坐標','向量長度','三角比'],'plane-projection':['平面向量內積','向量長度'],'rate-law':['比例與比值','實驗資料表判讀','基本代數'],'rate-basic':['反應式係數','濃度與時間單位'],'gravity':['平方反比','基本代數'],'orbit':['向心力','圓周運動'],'kepler':['比例關係']});
+const aliasesByKind=Object.freeze({'rate-law':{'initial-rate':['初速法'],'order':['反應的級數'],'constant':['速率常數 k']},'plane-dot':{'coordinate-dot':['二維向量內積計算'],'orthogonal':['垂直判定'],'angle':['平面向量夾角']},'gravity':{'ratio':['平方反比關係']}});
 function template(b,s){
  const c=mapped(b,s),g=guidance(b,s),[kind,depth,rows,extra]=split(b,c,g);
  const sectionId=id('section',b.bookId,s.chapterOrdinal,s.sectionOrdinal,norm(s.name));
  const mainId=id('concept',sectionId,c?.conceptId||sectionLabel(s.name));
  const common={sectionId,bookId:b.bookId,kind,excludedContent:unique([...(c?.excludedContent||[]),...(g?.excludedContent||[]),...extra]),
-  prerequisiteConceptIds:[...(c?.prerequisites||[])],prerequisiteNotes:c?.prerequisiteNotes||null,
+  prerequisiteConceptIds:[...(c?.prerequisites||[])],prerequisiteNotes:c?.prerequisiteNotes||null,prerequisiteTools:[...(toolsByKind[kind]||[])],
   sourceLabels:[...(c?.sourceIds||[]),...(g?['curriculum-data/grade11-section-guidance.json']:[])]};
- const skills=rows.map(([key,name,mode])=>({...common,id:id('skill',mainId,key),key,parentId:mainId,canonicalConceptId:null,level:'skill',name,aliases:[],allowedContent:[name],assessmentModes:mode?[mode]:[],depthLimit:depth,childIds:[]}));
- const main={...common,id:mainId,parentId:sectionId,canonicalConceptId:c?.conceptId||null,level:'main',name:c?.name||Catalog.sectionName(s.name),aliases:unique(c?.aliases||[]),allowedContent:unique(g?.allowedContent||c?.allowedContent||[]),assessmentModes:[],depthLimit:depth,childIds:skills.map(x=>x.id)};
+ const skills=rows.map(([key,name,mode])=>({...common,id:id('skill',mainId,key),key,parentId:mainId,canonicalConceptId:null,level:'skill',name,aliases:[...(aliasesByKind[kind]?.[key]||[])],allowedContent:[name],assessmentModes:mode?[mode]:[],depthLimit:depth,childIds:[]}));
+ const main={...common,id:mainId,parentId:sectionId,canonicalConceptId:c?.conceptId||null,level:'main',name:c?.name||Catalog.sectionName(s.name),aliases:unique([...(c?.aliases||[]),...(g?.labels||[])].filter(x=>norm(x)!==norm(c?.name||Catalog.sectionName(s.name)))),allowedContent:unique(g?.allowedContent||c?.allowedContent||[]),assessmentModes:[],depthLimit:depth,childIds:skills.map(x=>x.id)};
  return {sectionId,main,skills};
 }
 // Only deterministic editorial templates cached. Independent evidence is
@@ -77,6 +79,7 @@ function createKnowledgeBuilder({cache=createTemplateCache(),deps=depsDefault}={
  return (rangeInput,records=[])=>{
   if(!Array.isArray(records)||records.length>500)fail('invalid-boundary-records');
   const range=C.resolveRange(rangeInput,deps),out={schemaVersion:VERSION,registryRevision:Catalog.revision,status:range.status,reason:range.reason,chapters:[],sections:[],concepts:[],confirmedConceptIds:[],requiresConfirmation:true};
+  out.conceptStatus='unresolved';
   if(range.status!=='verified')return out;
   const chapters=new Map();
   for(const s of range.sections){
@@ -87,7 +90,7 @@ function createKnowledgeBuilder({cache=createTemplateCache(),deps=depsDefault}={
    out.sections.push({id:t.sectionId,parentId:chapterId,bookId:b.bookId,name:s.name,ordinal:s.ordinal,status:'verified',evidenceRefs:structuredClone(s.evidenceRefs),conceptIds:[t.main.id]});
    for(const n of [t.main,...t.skills])out.concepts.push(evidence(n,s.evidenceRefs,records));
   }
-  out.chapters=[...chapters.values()];return out;
+  out.chapters=[...chapters.values()];out.conceptStatus=out.concepts.some(n=>n.status==='conflict')?'conflict':out.concepts.length&&out.concepts.every(n=>n.status==='verified')?'verified':'uncertain';return out;
  };
 }
 function resolveAlias(graph,name){

@@ -53,3 +53,14 @@ test('knowledge Gemini proposals deny by default, use existing router and cannot
  const r=await K.createConceptProposer({router,authorize:()=>({education:true})})({...math,rawInput:'private'},s.ordinal);a.equal(calls,1);a.equal(r.concepts[0].status,'uncertain');a.deepEqual(r.concepts[0].evidenceRefs,[]);a.deepEqual(r.confirmedConceptIds,[]);
  a.throws(()=>K.normalizeProposals({concepts:[{...n,status:'verified'}]}));a.throws(()=>K.normalizeProposals({concepts:[{...n,excludedContent:['二維運算']}]}));
 });
+
+test('knowledge separate real plane and space placements, aliases, and prerequisite tools',()=>{
+ const build=K.createKnowledgeBuilder(),p=build(mathInput());
+ const s=build(fixture({grade,subject:'數學A',bookId:'hanlin-114-math-4a'},x=>x.name.includes('空間向量的內積')));
+ const aRoot=p.concepts[0],bRoot=s.concepts[0];
+ a.equal(aRoot.canonicalConceptId,'math-plane-vector-dot-product');a.equal(bRoot.canonicalConceptId,'math-space-vector-dot-product');
+ a.notEqual(aRoot.id,bRoot.id);a.ok(bRoot.prerequisiteConceptIds.includes(aRoot.canonicalConceptId));a.ok(!s.concepts.some(n=>n.canonicalConceptId===aRoot.canonicalConceptId));a.equal(s.conceptStatus,'uncertain');
+ a.ok(aRoot.prerequisiteTools.includes('三角比'));a.equal(K.resolveAlias(p,'垂直判定').status,'matched');
+ const c=build(fixture(chem,x=>x.name.includes('反應速率定律')));
+ a.equal(K.resolveAlias(c,'初速法').ids[0],c.concepts.find(n=>n.key==='initial-rate').id);
+});

@@ -285,3 +285,5 @@
 - 第5階段 047b7e2d701b30c46487a39aaa16c591ce26f446 21/21 checks success；[回歸 46234371054](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46234371054) 3486 tests、3485 pass、0 fail、1 skipped，整章補強測試通過。最新基準 3f0491ea911782a20fa281eb0a3e38604ed4e410，保留 1 個技能動畫/模擬器等不重疊提交，未回退。
 - 新增 adaptive-learning-engine-beta-knowledge.cjs 與 tests/adaptive-learning-engine-beta-knowledge.test.cjs。重用第5階段 range resolver、實際教材目錄、scope-reviewed concept-registry mapping、grade11-section-guidance。章/節/主觀念/細部考點、精確別名、穩定 scoped hash ID，保留既有 canonical ID；編輯性細分平面/空間內積、投影、化學速率/級數/初速率、物理引力/圓軌道/克卜勒。先備 ID/notes 不等於可獨立出題。未核對細分全部 uncertain，不冒充出版社證據，不自動擴張。
 - 觀念證據須獨立可信 review、原文件 hash、descriptor hash、TOC evidence hash、section ID、scope 權威及權利；缺失/撤回 uncertain，衝突 conflict。每次重算證據，僅公開編輯模板 TTL/LRU cache，無玩家或已核准結果。結構 guard 需已確認且核對 parent/leaf、考查方式、排除限制，區分平面/三維、投影、積分速率律；不代替語意審核。Gemini-only analyze proposal 僅公開 metadata、教育授權預設拒絕，輸出 uncertain，無來源與自動核准。未接持久 registry、UI 或實際 scope 確認。新增8項 fixture 回歸，CI 待查；未真實 Gemini、未答題、未新增 API、未部署Render、未啟用Beta，第24–25驗收不減。
+
+- 第6階段補強：三科細部考點的精確別名與先備工具候選；先備仍不是已選考點，無獨立證據不核准。分開 range status 與 conceptStatus，避免僅章節通過被誤解為觀念已通過。新增實際平面/空間向量不同冊的 ID、先備、別名回歸（累計9項）。
