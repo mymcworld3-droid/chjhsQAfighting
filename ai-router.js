@@ -298,16 +298,17 @@ async function requestGeminiHigh(provider, prompt, images = [], options = {}) {
 
 // Beta native Gemini search, isolated from existing quiz generation.
 // Trusted server authorization is required; no cross-provider fallback.
-async function requestGeminiGrounding(provider,query,{authorize=()=>false,fetcher=fetch}={}){
+async function requestGeminiGrounding(provider,query,{authorize=()=>false,fetcher=fetch,purpose='curriculum'}={}){
  const permission=await authorize();
- if(permission?.education!==true||permission?.grounding!==true)throw Object.assign(Error('Gemini Grounding authorization unverified'),{code:'gemini-grounding-authorization-unverified',status:503});
+ if(!['curriculum','reference'].includes(purpose))throw Object.assign(Error('Invalid Gemini search purpose'),{code:'invalid-gemini-search',status:400});
+ if(permission?.education!==true||permission?.grounding!==true||(purpose==='reference'&&permission?.referenceDiscovery!==true))throw Object.assign(Error('Gemini Grounding authorization unverified'),{code:'gemini-grounding-authorization-unverified',status:503});
  if(provider?.type!=='gemini'||provider.model!=='gemini-3.6-flash'||typeof provider.key!=='string'||!provider.key||typeof query!=='string'||!query.trim()||query.length>600)throw Object.assign(Error('Invalid Gemini curriculum search'),{code:'invalid-gemini-search',status:400});
  reserveGeminiRequest(provider);
  try{
   const response=await fetcher('https://generativelanguage.googleapis.com/v1beta/interactions',{
    method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
    headers:{'Content-Type':'application/json','x-goog-api-key':provider.key},
-   body:JSON.stringify({model:provider.model,input:'搜尋下列公開教材目次。只提供可核對教材資訊與引用；不要猜版本，不輸出試題或學生資料。\n'+query,tools:[{type:'google_search'}],store:false,generation_config:{thinking_level:'high',max_output_tokens:4096}})
+   body:JSON.stringify({model:provider.model,input:(purpose==='reference'?'只搜尋指定公開教材觀念的個別人類命題範例。優先原始作者或機構及明確開放授權的單題頁；不要搜尋或下載整份考卷，不猜作者、授權、答案或版本，不擴張考點；只提供來源引用，不重製題文。請盡量使用一次搜尋，勿多輪擴張。':'搜尋下列公開教材目次。只提供可核對教材資訊與引用；不要猜版本，不輸出試題或學生資料。')+'\n'+query,tools:[{type:'google_search'}],store:false,generation_config:{thinking_level:'high',max_output_tokens:4096}})
   });
   if(!response.ok)throw Object.assign(Error('HTTP '+response.status),{httpStatus:response.status});
   if(!response.body)throw Error('Gemini search response missing');

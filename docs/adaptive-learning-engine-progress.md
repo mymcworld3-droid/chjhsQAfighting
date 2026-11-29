@@ -303,3 +303,11 @@
 - 多冊多科組合最多8本100考點，重用第7階段逐冊證據及排除，單一原子 immutable scope revision、私人儲存/重用/撤銷，禁止舊單冊編輯器覆寫。跨冊是明確各冊選取聯集，不猜中間冊次。現階段組合一律 draft：正式 per-part 供題/teacher 版本 gate 尚未接19階段派發，不能排程或繞過審核。精確別名增量預覽、歧義保留、手動套用；Gemini 複雜解析沿用第4階段授權，預設不 live。教師範圍採既有已發布作業 knowledge_points，交易核對現行班級成員、教師權限、作業版本及科目；只准精確單一 leaf，不傳題幹、答案或名單；UI 目前手動輸入班級/作業代碼及版本，未做教師端獨立範圍設定。錯題入口只讀 owner/current scope 的最多100筆已記錄 incorrect attempt 並交集 confirmed IDs，尚未有正式作答寫入。7項 fixture 測試新增，CI 待查。未新增外部 API、未部署Render、未開啟Beta。
 
 - 第8階段首提交 5a5fe85 完整回歸 3519 tests／3518 pass／0 fail／1 skipped，7項新增皆過；第7階段最終21/21 checks success。第二次補強使用真實 classroom knowledge_points 的物件結構（廣泛分類不視為細考點），新增班級／作業下拉及教師正式指定已選冊/考點的 preview-only 寫入服務：只允許現行核准班級教師、已發布且版本一致之作業、D1 A，保留題幹、答案及學生提交，增加作業版本；學生綁定精確考點/教材 graph hash，繼承教師排除，不放寬。多冊可依逐冊真實證據形成 partial/confirmed，未核對仍 draft；19階段前所有 bundle job 維持禁止。錯題限當前 revision。新增2項程式測試與四尺寸隔離多科 UI 儲存測試，CI待查。沒有真實教師/學生資料寫入或 Gemini 請求。
+
+
+## 第9階段｜知識點查詢規劃與並行搜尋（2026-11-29）
+- 第8階段 4cf3193 回歸3521 tests／3520 pass／0 fail／1 skipped；9項新增全過，四尺寸 Beta Chromium 步驟與 mobile-battle success。當次查核 21/21 success，其他武器 CI [] 尚未結束。最新 main b9be1903b7f7b66a9795eb314b4a6c24046303e2，保留 1 個非重疊戰鬥改動。
+- 新增 adaptive-learning-engine-beta-reference-search.cjs：僅內部 server service，不接玩家路由；重新讀本人 scope head、版本、逐冊 graph hash、leaf/parent 獨立證據、concept revision、assessment mode、個人排除與教師現行權限，前後重驗。查詢只從本地 catalog 與已核對公開細考點名稱、主觀念、學年/出版社/冊別、考查方式和公開深度限制生成；第一路優先同教材、第二路僅放寬來源出版社，不放寬觀念。沒有 rawInput、照片、姓名、學習紀錄、任意網址或個人排除文字；私人邊界不能以公開限制表示時拒絕。
+- 重用 ai-router.js requestGeminiGrounding 及 Gemini-only 模型、既有憑證與 per-model 配額，新增 reference purpose 與額外用途許可 gate（教育+Grounding+範例 discovery，預設拒絕）。最多2路並行，沿用 request quota（每人/每日/每分鐘），新增 process-local 全域3槽／單人2槽、預估每次3 query units、全域日300／每人日30、失敗亦扣預留、實測 queryCount 超估即當日停止，429 冷卻；不代表可約束供應商內部 query 次數或實際金額，跨實例持久配額與 token/費用預算第19–20、24–25完成。不重試、不跨供應商、不占生成工作槽（尚未整合實際 worker，既有 Gemini 模型總配額仍共享）。
+- 只接受既有 Grounding tool evidence 與 URL annotation，候選 metadata 在當次請求暫存；按細考點/主觀念名稱、例題訊號及教育機構域名啟發式排序，URL 去重、域名多樣性、排除明顯超綱與整卷／PDF 連結。無原文擷取、不下載任何檔案、不從網址／標題推定真人、權利、答案或範圍；結果一律 candidate-unverified、cacheEligible=false、usableForGeneration=false、approvedReferences=[]，不能進共用快取或生成提示。實際單題定位、合法來源、真人與結構差異驗證留10–12；此階段不宣稱已有2–3種合格結構。
+- 9項工程 fixture 測試涵蓋真實本地三科教材、範圍/撤回/身份、查詢隱私、候選排名、並行、revision race、用途授權、成本與限流。提交後 CI 待查，沒有實際付費搜尋、生成或答題；不新增外部API、不部署Render、不開Beta。

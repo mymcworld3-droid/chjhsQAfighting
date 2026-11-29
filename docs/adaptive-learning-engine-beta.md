@@ -409,3 +409,7 @@ ScopeParser 輸出為 schemaVersion 1 的非持久 draft，與第2階段正式 s
 私人照片經本地縮圖及 server PNG 結構/像素上限與 metadata 清除，僅授權後送既有 Gemini 私人 generateContent；不進 Grounding，不保存原圖，文字及低信心須人工確認。多冊多科是獨立選取的版本化組合（8冊／100考點），使用既有 D1 owner/head；現階段 bundle 僅 draft，供題前仍需 per-part/teacher live revalidation。教師指定範圍採現行班級已發布作業的 knowledge_points 及版本，精確交集限制，沒有標籤不自動推斷；獨立教師範圍管理及更便利作業選取待整合。增量精確別名只提供手動確認計畫，Gemini 複雜文字依第4階段授權；錯題讀取僅本人已確認考點及 incorrect attempt，無正式答題寫入。第24–25實際辨識、授權、供題與效能驗收保留；不公開Beta、不部署Render。
 
 第8階段後續修訂：以上述教師明確指定已選考點及現行作業版本為優先，既有廣泛分類不直接當細部考點。組合可依逐冊完整證據形成 confirmed/partial，無證據仍 draft；19階段完成 per-part 及教師權限版本原子派發前一律不允許 bundle 建 job。錯題只讀目前 revision。班級作業選取與教師指定僅開發 preview，未發布。
+
+
+### 第9階段實作界線（2026-11-29）
+已確認 scope head＋逐冊證據＋leaf revision＋考查方式才能建立查詢；教師及私人排除限制重驗。兩路 Gemini Grounding 搜尋僅放寬來源出版社，不能變更考點/深度。查詢由公開 catalog 與已核對公開細觀念衍生，不送私人文字/照片。reference purpose 需明確合法教育及 Grounding/範例 discovery 授權，預設禁止。最多2路並行、全域3/單人2 process-local 請求槽，估計 query units/失敗預留/429 cooldown，超估當日熔斷；不宣稱硬性供應商查詢或金額上限。僅當次未核准引用候選、排序與去重，不下載原始檔或整卷、不儲存 Grounding 或衍生資料、不供生成。10–12再驗證單題與權利，19–20持久調度，24–25實際搜尋與成本驗收，release lock不變。
