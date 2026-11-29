@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'tests/weapon-final-acceptance.test.cjs'
       - 'scripts/accept-weapon-growth.cjs'
       - 'scripts/summarize-weapon-growth.cjs'
       - 'scripts/lib/tactical-balance.cjs'

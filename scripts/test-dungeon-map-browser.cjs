@@ -1076,6 +1076,17 @@ async function main(){
     await clickTile(a.page,{x:11,y:8},{x:11,y:7},bossMap);
     await a.page.locator('[data-dm-victory]:not([hidden])').waitFor({timeout:9000});
     await b.page.locator('[data-dm-victory]:not([hidden])').waitFor({timeout:9000});
+    // Resize the actual victory UI before the reward claim, not a static mockup.
+    for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:768,height:1024},{width:1180,height:820}]){
+      await a.page.setViewportSize(viewport);
+      const claim=a.page.locator('[data-dm="claim-victory"]:not([disabled])');
+      await claim.waitFor();await claim.scrollIntoViewIfNeeded();
+      const rect=await claim.boundingBox();
+      assert(rect&&rect.width>0&&rect.height>0&&rect.x>=-1&&rect.x+rect.width<=viewport.width+1&&rect.y>=-1&&rect.y+rect.height<=viewport.height+1,'co-op reward control reachable '+viewport.width+'x'+viewport.height);
+      await claim.click({trial:true});
+      console.log('Phase6 co-op victory viewport passed',viewport.width+'x'+viewport.height);
+    }
+    await a.page.setViewportSize({width:390,height:844});
     assert.equal(room.bossEncounter.status,'defeated');
     assert.equal(room.enemies.length,0);
     assert.equal(victoryArchives.size,1,'one permanent victory proof for the room');

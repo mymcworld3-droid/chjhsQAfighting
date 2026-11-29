@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'tests/weapon-final-acceptance.test.cjs'
       - 'scripts/accept-weapon-realm-growth.cjs'
       - 'scripts/accept-new-weapon-balance.cjs'
       - 'public/cultivation/manual-rules.js'
