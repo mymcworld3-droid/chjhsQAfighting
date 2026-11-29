@@ -20,7 +20,7 @@
 
 | CI | 結果 |
 |---|---|
-| [New weapon release candidate acceptance](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46277794400) | in_progress（14/15 jobs通過） |
+| [New weapon release candidate acceptance](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46277794400) | 通過（15/15 jobs通過） |
 | [Cultivation regression tests](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46277794318) | 通過 |
 | [Dungeon co-op browser acceptance](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46277794339) | 通過 |
 | [Weapon realm numerical acceptance](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46277794367) | 通過 |
@@ -31,4 +31,6 @@
 - 完整回歸及十二武器候選版回歸各3573項通過、0失敗；候選版1項既有跳過。靜態資源版本檢查通過。合作副本及戰鬥瀏覽器通過，包含實際獎勵按鈕的320×568、390×844、844×390、768×1024、1180×820五組視窗；兩玩家流程及重送領獎成功。
 - 18組受控結算場景、6組雙武器：舊版擊殺8/3轉1080/280 EXP；強化與精煉保留；前4組分別+270/+224，織界與蜃影+315/+261，歲輪與星隕因滿級上限各實收10；隊友非擊殺者+420，未參與者0；基礎攻擊200不變。完整紀錄見 [final-cross-mode-0efb0d1.json](final-cross-mode-0efb0d1.json)。
 - 本次重跑前20關72條路徑：8/8一般情境第3關Lv5、平均330靈石；48條正常路徑723場嘗試、107場失敗，最高永久攻擊+41，結果與凍結前相同。重跑360場334勝、144場144勝、48場晚期對照全勝；720場長期帳本於240場全12把滿級，此後+240攻擊封頂。正式技能與玩家數值未變更。
-- 目前已確認的CI與未完成項如上；不宣告全部驗收通過，須核對剩餘CI。 報告提交僅更動文件，可能觸發例行CI。瀏覽器為Chromium測試視窗及測試資料庫，未直接驗證真機Safari、正式線上資料庫或真實玩家長期行為。
+- 全部必要七項CI已通過，完成本次程式層面最終驗收。 報告提交僅更動文件，可能觸發例行CI。瀏覽器為Chromium測試視窗及測試資料庫，未直接驗證真機Safari、正式線上資料庫或真實玩家長期行為。
+
+結案確認：程式驗收提交 0efb0d1 的七個工作流程全部完成且成功；候選版十五個jobs全數通過。後續僅文件存檔，不再修改遊戲平衡或執行程式。
