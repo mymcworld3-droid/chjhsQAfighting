@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過；合法單題/適齡 AI 驗收未完成）。最新通過完整開發階段：2（不含延後正式驗收）。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理單題候選及站點授權訊號通過；化學及單題人工證據/適齡 AI 驗收未完成）。最新通過完整開發階段：2（不含延後正式驗收）。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -225,5 +225,10 @@
 
 ## 第3B｜數學單題及站點權利 metadata 通過、剩餘科目（2026-11-29）
 - 39f5060 [完整回歸 46230658180](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46230658180) 3418 tests、3417 pass、0 fail、1 skipped，AI 診斷三項 fixture 通過，非真實模型呼叫。
-- [單題實測 46230658189](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46230658189) 數學 job 141245478202 success，搜尋237ms、整段5658ms、6次 API 請求，兩個原候選 hash 相同。站點授權實際回傳 https://creativecommons.org/licenses/by-sa/4.0/deed.zh，已正規化為 CC BY-SA 4.0 URL；siteLicenseSignal=true，但單題權利、真人與課綱仍未核准。物理 job 141245478515 375ms、5次請求、4565ms，未找到單題；英文化學 job 141245478481 206ms、6次請求、5617ms，無單題；中文化學尚待查。查核物理漏掉簡體「习题」因 regexp 只接受繁體題字，修正兩模組並新增回歸測試，維持 scope/權利門檻。原合法單題 gate 不放寬。
+- [單題實測 46230658189](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46230658189) 數學 job 141245478202 success，搜尋237ms、整段5658ms、6次 API 請求，兩個原候選 hash 相同。站點授權實際回傳 https://creativecommons.org/licenses/by-sa/4.0/deed.zh，已正規化為 CC BY-SA 4.0 URL；siteLicenseSignal=true，但單題權利、真人與課綱仍未核准。物理 job 141245478515 375ms、5次請求、4565ms，未找到單題；英文化學 job 141245478481 206ms、6次請求、5617ms，無單題；中文化學 job 141245478484 已完成，250ms、4次請求、3453ms，無單題。查核物理漏掉簡體「习题」因 regexp 只接受繁體題字，修正兩模組並新增回歸測試，維持 scope/權利門檻。原合法單題 gate 不放寬。
 - Pages run 46230657759 build failure：進度 Markdown 直接寫出雙左大括號被 Jekyll Liquid 當成未閉合變數；改為文字/HTML entity，不更改 Pages 設定。此提交後重新執行 CI；新結果未確認。保持 3B blocked，不部署 Render、不啟用 Beta。AI key/適齡設定仍未獲驗證；沒有執行付費診斷。
+
+
+## 第3B｜物理單題診斷通過與最新 CI 查核（2026-11-29）
+- 程式提交 59771b509c8ab1aca97523deadda73fbe38a1776，簡體「习题」辨識修正已實測。真實單題 workflow [46230840502](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46230840502) 數學 job 141246045279 success，物理 job 141246045577 success：搜尋125ms，整段4459ms、5次請求，revision 187252（2026-09-11T14:15:10Z）、section 8「习题」、line:2、questionHash 1b5e361a9d352a36df754124e4ad1c73a24bbebb3a3948b58d12aaa31f58947e、sectionHash c63e9ee72f0e875b7b2cd79e0fc200cea6488c7d5377cf475bc4e0d8ae147086，https://zh.wikibooks.org/?oldid=187252 。站點 CC BY-SA 4.0 訊號 true，單題權利/真人/台灣課綱仍未核准。沒有整卷下載、沒有原文入庫。化學案例最新查核：[["individual-example (kinetics-en)","completed","failure"],["individual-example (kinetics-zh)","in_progress",null]]；已完成日誌摘要：[{"name":"individual-example (kinetics-en)","lines":["  \"searchVerified\": true,","  \"sectionRetrieved\": true,","  \"individualCandidate\": false,","  \"siteLicenseSignal\": false,","  \"searchMs\": 273,","  \"blocker\": \"no-individual-candidate\",","    \"calls\": 6,","  \"totalMs\": 5697","##[error]Process completed with exit code 2."]}]。沒有合格單題不得以章節或生成題代替。
+- [完整回歸 46230840595](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46230840595) job 141246045506 已通過：3419 tests、3418 pass、0 fail、1 skipped；新增簡體回歸測試 TAP59 ok。 [Pages 46230840427](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46230840427) build 已 success，修復先前 Liquid 文件語法錯誤。程式提交最後查核 14/26 success、2 failure、10 pending；本文件證據提交另觸發 CI，不能宣稱全部通過。第3B blocked，待化學個別合法來源、人類證據及適齡 AI 實際授權測試；不部署 Render、不啟用 Beta、不進第4階段。
