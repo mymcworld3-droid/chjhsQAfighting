@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；尚無符合用途的真實 provider 驗收）。最新通過完整開發階段：2（不含延後正式驗收）。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；開放教材搜尋診斷待實測；合法單題/適齡 AI 驗收未完成）。最新通過完整開發階段：2（不含延後正式驗收）。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -193,3 +193,10 @@
 - 不部署 Render、不改正式環境、憑證、玩家資料或發布鎖。第 3B blocked；下一步取得明確適用合約或另選符合用途與年齡要求的 provider，執行真實搜尋及單題來源核對。不得跳到第 4 階段；第 25/26 階段安全與發布門檻不變。
 
 - 提交 `0efddcb593665985cbb818c3d62d72010d293bd3` 已實際更新 main，兩個新檔以 git hash-object 核對與 GitHub blob 完全相同；本地 Node v22.16.0 執行 node --test tests/adaptive-learning-engine-beta-supply-policy.test.cjs，6 tests / 6 pass / 0 fail / 0 skipped。非全庫測試、非真實網路驗收。提交 CI 已觸發：[完整回歸 46226112069](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46226112069)、[瀏覽器 46226112045](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46226112045)、[候選 46226112121](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46226112121)、[Pages 46226111573](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46226111573)。查核時 3/21 checks success、18 in_progress，尚未確認全綠；不得因本地六項通過而進入下一階段。此後續提交只更新進度證據，仍須查其 CI。
+
+
+## 第 3B｜無金鑰開放教材 discovery 與供應商比較（2026-11-29）
+- 基準 `9cc2e5cba98b99a80bafa795fe94e9ad7920be05`：6/6 checks completed/success；前程式提交 0efddcb 最終 21/21 全綠，含完整回歸 https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46226112069 。保留所有舊測試。
+- 依官方 Wikimedia API 使用及授權政策、Tavily 保留與第三方權利說明、OpenAI under-18 指南比較，詳見 V1.2 規格補充。選擇 Wikimedia Action API 先做無 key、低成本小規模真實搜尋診斷；Tavily 為有 key 的候選，未註冊、未花費、未獲本案適用合約。OpenAI 為待安全驗證的獨立生成候選；不接未核准模型、不送玩家資料。
+- 新增 adaptive-learning-engine-beta-wikimedia.cjs、tests/adaptive-learning-engine-beta-wikimedia.test.cjs、scripts/test-adaptive-beta-wikimedia-live.cjs、.github/workflows/adaptive-beta-open-education-live.yml。重用安全 DNS pin/HTTPS/無轉址/限大小傳輸；補 User-Agent 聯絡連結；固定搜尋詞及固定 API，真實搜尋後才允許檢查命中頁章節及鎖 revision 的個別段落，不下載全考卷，不輸出原文，只有雜湊/metadata/關鍵字訊號。最多 8 次、序列請求、限流/錯誤停止；不核准真人/權利/範圍，不寫共用快取或資料庫。無公開路由。新增五個 fixture 測試：固定 query、頁/段落/revision 綁定、限流/配額；命令 node --test tests/adaptive-learning-engine-beta-wikimedia.test.cjs；新 CI 與真實診斷待執行，fixture 不作真實證據。
+- 第 3B blocked：需核對真實搜尋命中的完整單題（不用整卷）、來源許可及真人歸屬、台灣課綱適用性、模型的適齡安全與實際延遲/成本。不得以診斷訊號冒充參考題或自動人工核准，不部署 Render，不改憑證、資料或 release lock，不進第4階段。

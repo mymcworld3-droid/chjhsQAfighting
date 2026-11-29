@@ -1,0 +1,29 @@
+name: Adaptive Beta open education live diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/adaptive-beta-open-education-live.yml'
+      - 'scripts/test-adaptive-beta-wikimedia-live.cjs'
+      - 'adaptive-learning-engine-beta-wikimedia.cjs'
+permissions:
+  contents: read
+concurrency:
+  group: adaptive-beta-open-education-live
+  cancel-in-progress: false
+jobs:
+  wikimedia-example-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Real public API search and bounded individual section retrieval
+        env:
+          ADAPTIVE_LEARNING_ENGINE_LIVE_SEARCH: '1'
+        run: node scripts/test-adaptive-beta-wikimedia-live.cjs --live

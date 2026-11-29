@@ -356,3 +356,10 @@ CI：實際狀態及連結（如可取得）
 24/25：新增冷/暖範圍、快速/慢速玩家、多玩家公平、跨 revision、零合法範例、供應商限流/成本耗盡、來源撤回、未成年適用性及合約審核。暖取題 P95 ≤200ms；快取生成含審核 5–15 秒及正常下一題免等待 ≥99% 為初始目標，均未實測。不得用未審核題達標。26 仍須全部驗收（包括實際合規搜尋）後才可公開。
 
 官方依據：https://ai.google.dev/gemini-api/docs/google-search 、https://ai.google.dev/gemini-api/terms 、https://cloud.google.com/terms/service-terms 、https://ai.google.dev/gemini-api/docs/pricing 。本次不構成供應商授權或法律意見；正式上線前需確認實際合約。
+
+
+### V1.2 第 3B 補充：開放教材搜尋與 AI 供應商分離（2026-11-29）
+- Wikimedia 官方 Action API（https://www.mediawiki.org/wiki/API:Search_and_discovery/en）允許在 API 使用政策及內容授權條件下使用。無需搜尋 API 金鑰，作為低成本的有限開放教材 discovery；不是全網搜尋，不保證台灣高二各觀念覆蓋或真人命題。遵循 https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines 、https://www.mediawiki.org/wiki/Wikimedia_APIs/Access_policy 與 https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use 。依適用 CC BY-SA 條款、來源個別例外、版本與歸屬進行另行審核，不能把社群網站頁面等同已確認人類命題。診斷只取公開 API 搜尋 metadata、章節清單及被搜尋命中的個別段落（舊版 revision 鎖定），不整卷下載、不保存原文。僅關鍵字訊號非完整題目證據。Stage 3B 仍需實際人工可核對的同觀念單題與來源權利證據；原人工審核 gate 不變。
+- Tavily 可作全網候選：官方 https://help.tavily.com/articles/1612400809-storing-caching-retaining-output 明列可保留輸出及分析資料，https://help.tavily.com/articles/4716869118-attribution-third-party-content-rights 不授予第三方內容權利；https://www.tavily.com/terms 與 AUP 仍適用。https://www.tavily.com/pricing 公布每月 1,000 免費 credits；基本搜尋 1 credit。尚未確認本專案帳戶/適齡情境/授權、未取得可用 key，不開通或購買。所有搜尋只用伺服器公共概念，不傳玩家資料。
+- 生成/盲解另選適齡 AI：OpenAI API 官方 under-18 指南 https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance 明確提供未成年服務額外安全措施；需完成適齡安全、個資最小化、必要的未滿13歲或適用數位同意年齡資料零保留設定等，尚未驗證本專案合約/key/模型成本。既有 Gemini 不自動套用；不修改舊玩法或部署。可評估自管開源模型，但須驗證模型授權、資源、品質及延遲。
+- 新開放教材 API probe 僅允許兩個固定公開概念案例（繁中向量數量積與英文 dot product），固定 Wikimedia 主機與 API，最多 8 次請求、間隔至少約 1.1 秒、拒絕錯誤/限流並停止，不自動重試，不用模型生成來源；不建立路由或共用快取。其測試綠燈僅代表搜尋及局部內容訊號，不代表正式來源、版權、真人、範圍或 stage3Approval 已通過。實際高二化學/物理/數學搜尋覆蓋及真實合法單題核對仍需完成。

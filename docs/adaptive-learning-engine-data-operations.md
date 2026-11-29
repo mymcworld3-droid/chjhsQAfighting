@@ -61,3 +61,7 @@ node scripts/audit-adaptive-beta-deployment.cjs --read-only
 
 ### V1.2 現行搜尋驗收（優先於上述 Brave 歷史操作）
 Brave 不再是必要依賴，整卷下載不再為驗收前提。既有工作流程僅保留可選歷史傳輸診斷，勿因其缺 key 要求重新配置。標準 Gemini Developer API 的年齡限制及 Google Search Grounding 的分析/共享限制與本案用途不符；未取得明確適用合約前不呼叫該服務作此用途。Google Grounding 結果及衍生資料不得進入共用快取、出題提示或題庫。需另行核對適齡服務與可合法分析、共享的來源，才可接入並實測；目前第 3B blocked，不能以 fixture、聊天搜尋或舊傳輸診斷取代。保持正式 Beta 關閉，不部署 Render。
+
+
+### V1.2 開放教材診斷
+新的 Adaptive Beta open education live diagnostic 不需任何 secret，僅對固定 Wikimedia API 發送公共教材詞，使用具聯絡連結的 User-Agent、序列限額與錯誤即停。手動執行時 ADAPTIVE_LEARNING_ENGINE_LIVE_SEARCH=1 node scripts/test-adaptive-beta-wikimedia-live.cjs --live。禁止輸出原文、寫入題庫或視 keyword signal 為來源權利/真人核准。後續需驗證適用授權及署名、修改標示、同方式分享要求（如適用）、撤回與安全。既有 Brave 歷史診斷不再必要；Tavily/OpenAI 目前僅候選，不需使用者傳任何密鑰至聊天。不部署 Render。

@@ -5,7 +5,7 @@ const https=require('node:https');
 const dns=require('node:dns').promises;
 const net=require('node:net');
 const {createHash}=require('node:crypto');
-const AGENT='QingyunLearningBot/1.0';
+const AGENT='QingyunLearningBot/1.1 (https://github.com/mymcworld3-droid/chjhsQAfighting)';
 const error=(code,status=502)=>Object.assign(Error(code),{code,status});
 const fail=(code,status)=>{throw error(code,status);};
 function safeURL(input,{query=false}={}){
