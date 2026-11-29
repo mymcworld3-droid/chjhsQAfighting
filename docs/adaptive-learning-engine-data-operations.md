@@ -57,3 +57,7 @@ node scripts/audit-adaptive-beta-deployment.cjs --read-only
 
 ### 第 3B 真實教育文件擷取驗收更新（2026-11-29）
 46219712331 public-document 成功：綜高數學課綱 PDF 817386 bytes、課綱索引 HTML 67228 bytes、RFC 9309 25265 bytes，實際 SHA-256 與 URL/時間詳見進度文件；原超限 PDF 仍拒絕，未放寬安全政策。這是傳輸驗收，不是搜尋、教材解析或授權審核。brave-provider 仍 search-provider-unconfigured，未成功搜尋。請於 GitHub Actions Secrets 安全配置合法 BRAVE_SEARCH_API_KEY 後手動 Run workflow，先確認搜尋及其候選擷取結果；不需 Render 部署。正式驗收仍延至第 25 階段。
+
+
+### V1.2 現行搜尋驗收（優先於上述 Brave 歷史操作）
+Brave 不再是必要依賴，整卷下載不再為驗收前提。既有工作流程僅保留可選歷史傳輸診斷，勿因其缺 key 要求重新配置。標準 Gemini Developer API 的年齡限制及 Google Search Grounding 的分析/共享限制與本案用途不符；未取得明確適用合約前不呼叫該服務作此用途。Google Grounding 結果及衍生資料不得進入共用快取、出題提示或題庫。需另行核對適齡服務與可合法分析、共享的來源，才可接入並實測；目前第 3B blocked，不能以 fixture、聊天搜尋或舊傳輸診斷取代。保持正式 Beta 關閉，不部署 Render。

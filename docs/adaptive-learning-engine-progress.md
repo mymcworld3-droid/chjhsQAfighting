@@ -1,8 +1,8 @@
 # 自適應學習引擎 Beta — 開發進度與架構基線
 
-規格：V1.1，`docs/adaptive-learning-engine-beta.md`（保留 V1.0 原文，末尾附使用者授權的驗收順序修訂）。
+規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（獨立真實教育 PDF/HTML 擷取及 SHA-256 已驗證；Brave 憑證不可用，搜尋及其候選來源擷取未驗證）。最新通過完整開發階段：2（不含延後正式驗收）。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；尚無符合用途的真實 provider 驗收）。最新通過完整開發階段：2（不含延後正式驗收）。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -184,3 +184,10 @@
   - 原自然科學 PDF https://stv.naer.edu.tw/data/course_outline/pta_18538_240851_60502.pdf 仍 too-large，4 MiB 安全限制未改。以上固定來源只證明傳輸及內容追蹤；humanProvenanceStatus=unverified、usePolicy=unknown、extractionQuality=partial，未驗證教材版本、解析全文、答案或使用權；不匯入原題庫。
 - 同一真實診斷 brave-provider job 141211477186 completed/failure，exit 2，search-provider-unconfigured、searchVerified=false、fetchVerified=false、stage3Approval=false。表示 runner 未取得符合 adapter 要求的憑證，不能推斷帳戶是否存在、不能宣稱已送出 Brave 搜尋或成功擷取搜尋結果。無權限或可用 key 時不重複猜測、不繞過認證、不修改正式環境。
 - 本次僅記錄上述新證據並更新進度/維運文件，未新增程式或測試；提交後仍須核對該文件提交的 CI。第 3A passed，第 3B blocked；下一步唯一必要外部輸入為合法可用的 Brave Search API key（在 GitHub Actions Secrets 安全配置 BRAVE_SEARCH_API_KEY，勿貼聊天或原始碼），然後以既有 workflow 的 Run workflow 重做真實搜尋及搜尋候選文件擷取。若尚未設定 key，反覆提交文件或重跑無法解除阻塞。第 4 階段不得開始，直至必要驗收全數通過。未觸發 Render 部署、未改正式環境或玩家資料，release lock 仍 false；正式部署驗收仍列第 25 階段。
+
+
+## 第 3B｜V1.2 效率及搜尋策略修訂（2026-11-29）
+- 基準 `6273221e1f1b2cbae0ee80780ba3feb62f69fa9b`；提交前核對 21/21 checks completed/success（以此次讀到的 6273221 為準），回歸 https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46224995686 。
+- 使用者要求改 Gemini 自找同觀念範例，取消 Brave 必要依賴與整卷下載。核對官方 Gemini Developer API terms（https://ai.google.dev/gemini-api/terms）及 Cloud terms（https://cloud.google.com/terms/service-terms）：標準 Grounding 不允許分析/共用資料庫等需求；Developer API 另有限制未成年應用。未取得專案適用的書面許可，不呼叫該服務作此用途，不提供假真實結果。原 Brave 工作流程/安全測試保留作可選歷史診斷；其缺 key 不再是必要阻塞，真實合規搜尋仍未驗收。
+- 本次新增 adaptive-learning-engine-beta-supply-policy.cjs 及 tests/adaptive-learning-engine-beta-supply-policy.test.cjs：純策略，保守拒絕 Google Grounding 及未知/無權利來源；依 ready/inFlight、答題速度、準備耗時、全域槽位、剩餘預算規劃首題/補題並行數；不接現行遊戲路由、資料庫、模型或 worker。不是已完成共用快取、真正並行出題、盲解或第19/20階段。測試命令 node --test tests/adaptive-learning-engine-beta-supply-policy.test.cjs；完整 CI glob 納入，提交前尚未取得新 CI。
+- 不部署 Render、不改正式環境、憑證、玩家資料或發布鎖。第 3B blocked；下一步取得明確適用合約或另選符合用途與年齡要求的 provider，執行真實搜尋及單題來源核對。不得跳到第 4 階段；第 25/26 階段安全與發布門檻不變。
