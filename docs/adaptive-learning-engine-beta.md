@@ -413,3 +413,7 @@ ScopeParser 輸出為 schemaVersion 1 的非持久 draft，與第2階段正式 s
 
 ### 第9階段實作界線（2026-11-29）
 已確認 scope head＋逐冊證據＋leaf revision＋考查方式才能建立查詢；教師及私人排除限制重驗。兩路 Gemini Grounding 搜尋僅放寬來源出版社，不能變更考點/深度。查詢由公開 catalog 與已核對公開細觀念衍生，不送私人文字/照片。reference purpose 需明確合法教育及 Grounding/範例 discovery 授權，預設禁止。最多2路並行、全域3/單人2 process-local 請求槽，估計 query units/失敗預留/429 cooldown，超估當日熔斷；不宣稱硬性供應商查詢或金額上限。僅當次未核准引用候選、排序與去重，不下載原始檔或整卷、不儲存 Grounding 或衍生資料、不供生成。10–12再驗證單題與權利，19–20持久調度，24–25實際搜尋與成本驗收，release lock不變。
+
+
+### 第10階段實作界線（2026-11-29）
+第9階段 discovery 後僅可向獨立授權 registry 核准的單題/片段頁安全擷取；額外用途授權預設拒絕。原始 byte hash 與各段精確 locator/hash、教材版本/leaf/graph/考查方式組合 fingerprint；可信真人核對、完整性、答案、範圍、個別權利與撤回 gate 才能列為分析候選，仍不供生成/共用快取。HTML 僅可信精確文字定位，純文字標籤單題自動定位，複雜公式/圖表及不明授權保守拒絕或待核對。每輪最多2頁、4 HTTP、256KiB/頁、10秒/頁，禁止整卷/PDF、重導向、私人資料轉送及新 API。真實來源與人工、Gemini、實際答題驗收依 V1.2 保留24–25，發布鎖不變。
