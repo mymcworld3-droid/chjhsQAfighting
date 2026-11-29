@@ -107,6 +107,15 @@ function matchSection(rows,value){
  if(!label(value))return [];
  return rows.filter(x=>norm(x.name)===norm(value)||norm(/^\d+\s*[-－–]\s*\d+(?=\s|$)/u.exec(x.name)?.[0])===norm(value));
 }
+function matchBoundary(rows,value,end=false){
+ const direct=matchSection(rows,value);
+ if(direct.length)return direct;
+ if(!label(value))return [];
+ const n=norm(value);
+ const chapterRows=rows.filter(x=>norm(x.chapter)===n||norm(/^第\s*[一二三四五六七八九十\d]+\s*章(?=\s|$)/u.exec(x.chapter)?.[0])===n);
+ if(!chapterRows.length||new Set(chapterRows.map(x=>x.chapterOrdinal)).size!==1)return [];
+ return [end?chapterRows.at(-1):chapterRows[0]];
+}
 function bookMatches(meta,requested){return !requested||[meta.bookLabel,meta.term].some(x=>x&&norm(x)===norm(requested));}
 function sequenceValid(record,books,scheme){
  const r=record?.review,d=record?.document;
@@ -121,18 +130,20 @@ function resolveRange({target,selection,records=[],sequence=null}={},deps=depsDe
  const result=(status,reason,sections=[])=>({status,reason,books:states,sections,requiresConfirmation:true,requiresConceptResolution:true,resolutionStatus:'draft',confirmedConceptIds:[]});
  const year=/^(\d{3})學年度$/.exec(target.curriculumEdition||'');
  if(books.some(b=>(target.publisher&&target.publisher!==b.publisher&&target.publisher!==b.edition)||(year&&b.schoolYear!==Number(year[1]))))return result('conflict','requested-edition-mismatch');
- if(books.some(b=>b.publisher!==books[0].publisher||b.schoolYear!==books[0].schoolYear||b.subject!==books[0].subject||b.grade!==books[0].grade))return result('conflict','mixed-editions');
+ if(books.some(b=>b.publisher!==books[0].publisher||b.edition!==books[0].edition||b.schoolYear!==books[0].schoolYear||b.subject!==books[0].subject||b.grade!==books[0].grade))return result('conflict','mixed-editions');
+ if(target.curriculumEdition&&!year&&!books.every(b=>[b.curriculumEdition,b.edition].some(x=>x&&norm(x)===norm(target.curriculumEdition))))return result('uncertain','requested-curriculum-edition-unresolved');
  if(states.some(b=>b.status==='conflict'))return result('conflict','source-conflict');
  if(states.some(b=>b.status!=='verified'))return result('uncertain','missing-independent-toc-evidence');
  if(books.length>1&&!sequenceValid(sequence,states,target.bookScheme))return result('uncertain','book-order-unverified');
+ if(books.length>1&&target.start?.book&&!target.end?.book)return result('uncertain','requested-end-book-unresolved');
  if(!bookMatches(states[0].book,target.start?.book)||!bookMatches(states.at(-1).book,target.end?.book))return result('uncertain','requested-book-label-unresolved');
  const first=states[0].sections,last=states.at(-1).sections;
- const start=selection.startSection===null?first.slice(0,1):matchSection(first,selection.startSection);
- const end=selection.endSection===null?last.slice(-1):matchSection(last,selection.endSection);
+ const start=selection.startSection===null?first.slice(0,1):matchBoundary(first,selection.startSection);
+ const end=selection.endSection===null?last.slice(-1):matchBoundary(last,selection.endSection,true);
  if(start.length!==1||end.length!==1)return result('uncertain','ambiguous-section');
- if(target.start?.section&&matchSection(first,target.start.section).every(s=>s.ordinal!==start[0].ordinal))return result('conflict','start-section-mismatch');
+ if(target.start?.section&&matchBoundary(first,target.start.section).every(s=>s.ordinal!==start[0].ordinal))return result('conflict','start-section-mismatch');
  const requestedEnd=target.end?.section??(books.length===1?target.start?.section:null);
- if(requestedEnd&&matchSection(last,requestedEnd).every(s=>s.ordinal!==end[0].ordinal))return result('conflict','end-section-mismatch');
+ if(requestedEnd&&matchBoundary(last,requestedEnd,true).every(s=>s.ordinal!==end[0].ordinal))return result('conflict','end-section-mismatch');
  if(books.length===1&&start[0].ordinal>end[0].ordinal)return result('conflict','reversed-section-range');
  const selected=states.flatMap((b,i)=>b.sections.filter(s=>(i!==0||s.ordinal>=start[0].ordinal)&&(i!==states.length-1||s.ordinal<=end[0].ordinal)).map(s=>({...s,bookId:b.book.bookId})));
  return result('verified','independent-evidence-matched',selected);

@@ -67,3 +67,14 @@ test('curriculum evidence reader rejects unapproved discovery URL before network
  await a.rejects(reader('src1'),e=>e.code==='curriculum-source-unapproved');
  await a.rejects(reader('https://school.edu.tw/toc'),e=>e.code==='invalid-source-id');
 });
+
+test('curriculum entire chapter preserves both verified boundaries and unknown curriculum labels stay unresolved',()=>{
+ const target={grade,subject,start:{section:'章1'},end:null};
+ const selection={bookIds:[b1.bookId],startSection:'章1',endSection:'章1'};
+ const r=C.resolveRange({target,selection,records:[record(b1)]},deps);
+ a.equal(r.status,'verified');a.deepEqual(r.sections.map(s=>s.name),['1-1 觀念甲','1-2 觀念乙']);
+ a.equal(C.resolveRange({target:{...target,curriculumEdition:'未核對課綱'},selection,records:[record(b1)]},deps).reason,'requested-curriculum-edition-unresolved');
+ const other={...b2,edition:'不同版'};
+ const otherDeps={...deps,catalog:()=>({books:[b1,other]})};
+ a.equal(C.resolveRange({...base,records:[record(b1),record(other)]},otherDeps).reason,'mixed-editions');
+});
