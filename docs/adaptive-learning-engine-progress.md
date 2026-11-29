@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**工程驗收 in_progress；外部驗收 blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過完整開發階段：2（不含延後正式驗收）。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：3B-E（不含延後外部驗收）；當前第 4 階段：**in_progress**。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -264,3 +264,9 @@
 - 基準 01166a761e40d4b9759d692b69b12e4542bfeef9；[完整回歸 46232123331](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46232123331) job 141250026036 success，3430 tests、3429 pass、0 fail、1 skipped，前輪5項新增測試全部通過；基準 checks 21/21 success，failed=[]，pending=[]。不再重跑已成功的真人範例搜尋。
 - 依使用者要求，開發只做必要程式正確性及 CI；真正 Gemini 搜尋/生成、三科答題品質、連續答題、速度與成本驗收集中第24–25階段。既有外部阻塞如實保留，不當作每階段工程門檻；第26發布門檻及每題 runtime 獨立審核不減。
 - 新增 adaptive-learning-engine-beta-gemini-contract.cjs 與 tests/adaptive-learning-engine-beta-gemini-contract.test.cjs：全模型角色固定 Gemini，搜尋指定 Google Search Grounding，要求教育與 grounding 適用許可；ai-router.js 新增可選 geminiOnly 避免缺 Gemini key 時 fallback 到其他供應商。沒有接入 live search 或正式路由；既有遊戲預設不變。新測試與CI待查，沒有實際模型呼叫、付費、修改憑證或部署Render。Google官方條款限制仍未解除，最後驗收前須確認適用合約，不以 fixture 或聊天測試冒充 API 成功。第3B-E 工程驗收等必要CI完成後接第4階段。
+
+
+## 第4階段｜自然語言與版本解析（2026-11-29）
+- 基準 2f4b4a98e8151050959316cca33df1a0f07eed9b 的 21/21 checks 已全綠，第三階段工程門檻通過。外部授權/真實 Gemini 搜尋等未驗收保留至24–25，原歷史診斷不重跑。
+- 新增 adaptive-learning-engine-beta-scope-parser.cjs、tests/adaptive-learning-engine-beta-scope-parser.test.cjs。沿用 Gemini scope/general 任務及 geminiOnly、CurriculumCatalog/catalog 與 selectableBook。以嚴格 schema 擷取原文片段：年級、科目、出版社、課綱版本、冊序、起訖章節、多科、觀念、否定、增量/複習與難度。不得從冊號推定選修或學期；實際教材目錄提供未核准候選，缺失/衝突保持 draft，所有 confirmedConceptIds 為空。保留原始輸入；未解析否定及除了歧義標示待澄清；不接入公共搜尋、不建立 scope revision/持久資料、不派發題目。模型輸出非可信資料，逐欄驗證原文、schema、來源角色，禁止捏造版本、額外欄位及跨公司 fallback。
+- createScopeParser 預設拒絕 live Gemini；只有可信 server construction 的教育用途許可才能注入既有 generateJSON，現無 live route，fixture 只測試契約。正式授權、真實模型與教材證據核對依最新開發順序延至24–25，不擅自呼叫 API。新增8項測試，覆蓋數物化、跨冊、不同冊序、單/多科、增量排除、歧義、垃圾/幻覺、實際目錄候選及 Gemini-only 注入；命令 node --test tests/adaptive-learning-engine-beta-scope-parser.test.cjs；完整 CI 待查。未部署Render、未啟用Beta、未改舊遊戲或真人題庫。
