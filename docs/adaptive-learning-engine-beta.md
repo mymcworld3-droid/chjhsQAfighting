@@ -391,3 +391,7 @@ CI：實際狀態及連結（如可取得）
 
 ### 第4階段實作界線（2026-11-29）
 ScopeParser 輸出為 schemaVersion 1 的非持久 draft，與第2階段正式 scope 契約分離；每個 target 保存原文 grade/subject/publisher/curriculumEdition/bookScheme/start/end/explicitIncludes，整體保存否定原文、intent、difficulty、unresolved。只允許原文片段，未知為 null；模型漏掉明顯否定時保留待確認警告。版本候選重用 curriculum-catalog.cjs 及既有 selectableBook，不將第三冊直接映射選修III、不把候選當 verified，不建立 concept ID 或確認範圍；正式教材證據與 revision 在第5–7階段。第4階段採 fixture 驗證 Gemini-only schema/路由及候選，不呼叫真實模型，不進行答題測試；正式上線條款與安全鎖不變。
+
+
+### 第5階段實作界線（2026-11-29）
+教材搜尋只由已選 catalog bookId 導出公開目錄 metadata；Gemini Interactions/google_search 以既有憑證/配額及可信服務端教育與 Grounding 授權 gate 產生未核准候選，無其他 AI provider。獨立來源 reader 沿用安全擷取；可信 review registry 的 evidence 須綁原站 bytes hash、URL、權利、實際定位及完整章節順序，衝突阻擋。跨冊需已核對連續冊序、明確冊標及相容版本；輸出始終 draft，不確認觀念。實際 registry/解析與目錄外教材接入、正式 Gemini/搜尋合約及實戰驗收仍未完成；第6–8階段完成細觀念/確認，第24–25實際驗收，不部署 Render。

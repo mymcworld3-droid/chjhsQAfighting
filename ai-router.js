@@ -295,6 +295,30 @@ async function requestGeminiHigh(provider, prompt, images = [], options = {}) {
   return output;
 }
 
+
+// Beta native Gemini search, isolated from existing quiz generation.
+// Trusted server authorization is required; no cross-provider fallback.
+async function requestGeminiGrounding(provider,query,{authorize=()=>false,fetcher=fetch}={}){
+ const permission=await authorize();
+ if(permission?.education!==true||permission?.grounding!==true)throw Object.assign(Error('Gemini Grounding authorization unverified'),{code:'gemini-grounding-authorization-unverified',status:503});
+ if(provider?.type!=='gemini'||provider.model!=='gemini-3.6-flash'||typeof provider.key!=='string'||!provider.key||typeof query!=='string'||!query.trim()||query.length>600)throw Object.assign(Error('Invalid Gemini curriculum search'),{code:'invalid-gemini-search',status:400});
+ reserveGeminiRequest(provider);
+ try{
+  const response=await fetcher('https://generativelanguage.googleapis.com/v1beta/interactions',{
+   method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
+   headers:{'Content-Type':'application/json','x-goog-api-key':provider.key},
+   body:JSON.stringify({model:provider.model,input:'搜尋下列公開教材目次。只提供可核對教材資訊與引用；不要猜版本，不輸出試題或學生資料。\n'+query,tools:[{type:'google_search'}],store:false,generation_config:{thinking_level:'high',max_output_tokens:4096}})
+  });
+  if(!response.ok)throw Object.assign(Error('HTTP '+response.status),{httpStatus:response.status});
+  if(!response.body)throw Error('Gemini search response missing');
+  const reader=response.body.getReader(),parts=[];let n=0;
+  try{while(true){const x=await reader.read();if(x.done)break;n+=x.value.byteLength;if(n>512*1024){await reader.cancel();throw Error('Gemini search response too large');}parts.push(Buffer.from(x.value));}}
+  finally{reader.releaseLock();}
+  const payload=JSON.parse(Buffer.concat(parts,n).toString('utf8'));
+  recordAttempt(provider,'success');return payload;
+ }catch(e){recordAttempt(provider,'failed',e);throw Object.assign(Error('Gemini curriculum search failed'),{code:'gemini-search-failed',httpStatus:Number(e?.httpStatus)||null,status:502});}
+}
+
 async function callGemini(provider, prompt, signal) {
   return requestGeminiHigh(provider, prompt, [], { signal });
 }
@@ -476,6 +500,7 @@ module.exports = {
   safeProviderError,
   withDeadline,
   requestGeminiHigh,
+  requestGeminiGrounding,
   geminiThinkingConfig,
   buildTaskProviders,
   getGeminiRequestUsage,

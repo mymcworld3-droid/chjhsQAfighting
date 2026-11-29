@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：3B-E（不含延後外部驗收）；當前第 4 階段：**in_progress**。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：4（不含延後外部驗收）；當前第 5 階段：**in_progress**。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -270,3 +270,10 @@
 - 基準 2f4b4a98e8151050959316cca33df1a0f07eed9b 的 21/21 checks 已全綠，第三階段工程門檻通過。外部授權/真實 Gemini 搜尋等未驗收保留至24–25，原歷史診斷不重跑。
 - 新增 adaptive-learning-engine-beta-scope-parser.cjs、tests/adaptive-learning-engine-beta-scope-parser.test.cjs。沿用 Gemini scope/general 任務及 geminiOnly、CurriculumCatalog/catalog 與 selectableBook。以嚴格 schema 擷取原文片段：年級、科目、出版社、課綱版本、冊序、起訖章節、多科、觀念、否定、增量/複習與難度。不得從冊號推定選修或學期；實際教材目錄提供未核准候選，缺失/衝突保持 draft，所有 confirmedConceptIds 為空。保留原始輸入；未解析否定及除了歧義標示待澄清；不接入公共搜尋、不建立 scope revision/持久資料、不派發題目。模型輸出非可信資料，逐欄驗證原文、schema、來源角色，禁止捏造版本、額外欄位及跨公司 fallback。
 - createScopeParser 預設拒絕 live Gemini；只有可信 server construction 的教育用途許可才能注入既有 generateJSON，現無 live route，fixture 只測試契約。正式授權、真實模型與教材證據核對依最新開發順序延至24–25，不擅自呼叫 API。新增8項測試，覆蓋數物化、跨冊、不同冊序、單/多科、增量排除、歧義、垃圾/幻覺、實際目錄候選及 Gemini-only 注入；命令 node --test tests/adaptive-learning-engine-beta-scope-parser.test.cjs；完整 CI 待查。未部署Render、未啟用Beta、未改舊遊戲或真人題庫。
+
+
+## 第5階段｜教材搜尋與章節驗證（2026-11-29）
+- 第4階段 552c37b 的21/21 checks 全部 success；[完整回歸 46233381976](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46233381976) 3440 tests、3439 pass、0 fail、1 skipped；8項新增測試皆通過。最新 main 基準 9187702bbd1f99a258f1510d3cc66d7d4070bd41，已比對中間 2 個提交均為不重疊的技能模擬器相關變更，保留，不回退。最新基準其他玩法 CI 仍以實際結果為準。
+- 新增 adaptive-learning-engine-beta-curriculum.cjs 與 tests/adaptive-learning-engine-beta-curriculum.test.cjs。沿用既有 catalog/selectableBook、Gemini-only contract、3A 安全 URL/fetch 與 quota。搜尋詞只由已選的公開目錄 metadata 形成，不送玩家原文、身分、照片、歷史或排除。ai-router.js 新增 requestGeminiGrounding（既有 Gemini 憑證、單次 gemini-3.6-flash Interactions / google_search、store:false、30秒 timeout、512KiB response limit、既有模型 request reservation）；無第二供應商、無重試切 key。預設拒絕，兩種許可需可信服務端確認。Google 官方 REST/annotation 文件 https://ai.google.dev/gemini-api/docs/google-search 與 https://ai.google.dev/gemini-api/docs/interactions-overview 。實際 API 相容、授權、搜尋 query 計費待24–25。store:false 不等於零保留。
+- 搜尋候選需真實工具 call/result 及 URL annotation（fixture 測試，不宣稱 live），只保留未核准 metadata，禁止把模型文字當證據。獨立文件 reader 只接受可信 registry 的已授權 sourceId，使用既有 DNS/robots/SSRF/fetch 限制。證據核對綁實際 bytes SHA-256、URL、原文比對、權利、獨立來源、定位、精確教材 identity 和完整章節順序；課綱不代替出版社目次，矛盾一律 conflict。跨冊須獨立連續冊序證據、同出版社/分流/學年度、起訖明確，未確認冊標不自動映射。結果始終 draft、confirmedConceptIds=[]，不接正式路由或持久化、不發題。
+- 新增9項 fixture 測試：實際本地目錄、hash/權利/版本、來源衝突、跨冊、同名/逆序、grounding 工具證據、拒絕未授權/無 fallback、原生 REST mock、安全獨立 reader。命令 node --test tests/adaptive-learning-engine-beta-curriculum.test.cjs；提交後 CI 待核對。未建立可信 review registry 或通用 PDF/HTML 語意解析，未新增未收錄教材目錄；此階段只解析已選 catalog 候選，目錄外及實際來源核對須後續接入。未呼叫真實 Gemini、未答題、未部署Render、未啟用Beta，所有第24–25外部與安全驗收保留。
