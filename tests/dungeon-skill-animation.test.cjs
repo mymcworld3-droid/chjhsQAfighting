@@ -130,7 +130,7 @@ test('basic attack uses readable slash and damage number animation',()=>{
 test('only the trial skill engine is imported; old square-flash VFX are removed',()=>{
   const view=read('public/cultivation/dungeon-map-view.js');
   const painter=read('public/cultivation/dungeon-map-painter.js');
-  assert.match(view,/import '\.\/tactical-skill-effects\.js'/);
+  assert.match(view,/import '\.\/tactical-skill-effects\.js(?:\?v=[\w-]+)?'/);
   assert.match(view,/dungeonAnimationEvents\(previous,room\)/);
   assert.match(view,/paintDungeonScene\(context,scene\.weaponTimeline\?\{\.\.\.scene,reducedMotion:reduceMotion\}:scene,p,view,above,renderer\)/);
   assert.match(view,/if\(\(scenes\.length\|\|queuedScenes\|\|phasePulse\|\|enemyImpactScenes\.length\)\&\&!reduceMotion\)\s*this\.drawSoon\(\)/);
