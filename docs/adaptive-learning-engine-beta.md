@@ -399,3 +399,7 @@ ScopeParser 輸出為 schemaVersion 1 的非持久 draft，與第2階段正式 s
 
 ### 第6階段實作界線（2026-11-29）
 章→節→主觀念→細部考點，既有 canonical ID 與版本 scoped ID 分開；精確別名，不跨版本合併。以已有 registry/guidance 形成編輯候選，不將其當作經獨立核對的深度證據。可信原始文件/權利及 descriptor/TOC hash 核對才可 verified；缺失與衝突不得供題。先備不等於考點。結構 guard 需要已核對且確認的細部技能，保留後續語意審核。只快取公開編輯模板，Gemini analyze 只產生 uncertain proposal。第7階段再接正式範圍確認與持久版本；實際來源、服務及答題驗收集中24–25，不開啟Beta、不部署Render。
+
+
+### 第7階段實作界線（2026-11-29）
+獨立 Beta scope editor 使用章節收合、細部考點及部分勾選，現有私有 D1 A scope/head 保存 editor 選取與排除、revision 不可變。未核對證據只能草稿；精確排除及未知語意阻止確認，撤銷新增版本並核對現行 graph hash。舊 job/queue 讀取按 head revision 邏輯失效，19階段原子派發仍需重驗。現在一個範圍一本教材、100個選取、50筆列表；多冊/多科及更完整自然語言解析待整合。無真實來源 registry 或 live Gemini，不開放正式 Beta。

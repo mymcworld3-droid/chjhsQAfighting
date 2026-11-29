@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：5（不含延後外部驗收）；當前第 6 階段：**in_progress**。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：6（不含延後外部驗收）；當前第 7 階段：**in_progress**。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -287,3 +287,9 @@
 - 觀念證據須獨立可信 review、原文件 hash、descriptor hash、TOC evidence hash、section ID、scope 權威及權利；缺失/撤回 uncertain，衝突 conflict。每次重算證據，僅公開編輯模板 TTL/LRU cache，無玩家或已核准結果。結構 guard 需已確認且核對 parent/leaf、考查方式、排除限制，區分平面/三維、投影、積分速率律；不代替語意審核。Gemini-only analyze proposal 僅公開 metadata、教育授權預設拒絕，輸出 uncertain，無來源與自動核准。未接持久 registry、UI 或實際 scope 確認。新增8項 fixture 回歸，CI 待查；未真實 Gemini、未答題、未新增 API、未部署Render、未啟用Beta，第24–25驗收不減。
 
 - 第6階段補強：三科細部考點的精確別名與先備工具候選；先備仍不是已選考點，無獨立證據不核准。分開 range status 與 conceptStatus，避免僅章節通過被誤解為觀念已通過。新增實際平面/空間向量不同冊的 ID、先備、別名回歸（累計9項）。
+
+
+## 第7階段｜範圍確認介面與持久版本（2026-11-29）
+- 第6階段 d206131 最終21/21 CI success；回歸46235364382：3498 tests、3497 pass、0 fail、1 skipped。393b645 基準22/22 success；接續最新 a7496641856a22edf98ae9abe1e96fde52e2b27d，保留其他動畫更新。
+- 新增 scope editor 服務/獨立 preview-only endpoint、現有 dialog 的階層式勾選與部分選取、教材選擇、待確認提示、精確別名排除（無法確定者保留草稿）、私人儲存/重用、撤銷建立新 revision；重用第6階段穩定ID及來源核對。無證據只展示 catalog 候選，不自動確認。既有 D1 A 私有 scope/head、身份驗證、deletion fence 與不可變版本；新增可選 editor metadata、歷史讀取、owner-scoped bounded list、舊 job/queue read 的 revision fence。舊 job 實體不刪除，後續19階段仍須在原子領題/派發/完成時重驗 revision。未修改舊 scope/遊戲記錄。
+- 目前 editor 每個範圍選定一本教材，最多100個細部選取、清單最多50筆；多冊/多科 scope 組合與更自由的 Gemini 排除語意留後續整合，未知語意不放行。可信來源 registry 尚未接實際資料，預設只存 draft，正式模型/答題不測。第7階段新增5項工程測試並擴充既有四尺寸 Chromium fixture（手機/平板、直橫式、選取及儲存）；CI 待查。未新增AI API、未部署Render、未開啟Beta。

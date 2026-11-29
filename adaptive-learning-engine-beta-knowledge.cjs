@@ -93,6 +93,19 @@ function createKnowledgeBuilder({cache=createTemplateCache(),deps=depsDefault}={
   out.chapters=[...chapters.values()];out.conceptStatus=out.concepts.some(n=>n.status==='conflict')?'conflict':out.concepts.length&&out.concepts.every(n=>n.status==='verified')?'verified':'uncertain';return out;
  };
 }
+// Public catalog preview only. The same stable IDs, but no verified claims.
+function previewKnowledge(selection,{cache=createTemplateCache(),deps=depsDefault}={}){
+ const b=C.findBook(selection,deps),out={schemaVersion:VERSION,registryRevision:Catalog.revision,status:'uncertain',conceptStatus:'uncertain',reason:'missing-independent-toc-evidence',chapters:[],sections:[],concepts:[],confirmedConceptIds:[],requiresConfirmation:true};
+ const chapters=new Map();
+ for(const s of C.sections(b)){
+  const t=cache.get(b,s),chapterId=id('chapter',b.bookId,s.chapterOrdinal,norm(s.chapter));
+  if(!chapters.has(chapterId))chapters.set(chapterId,{id:chapterId,bookId:b.bookId,name:s.chapter,ordinal:s.chapterOrdinal,sectionIds:[]});
+  chapters.get(chapterId).sectionIds.push(t.sectionId);
+  out.sections.push({id:t.sectionId,parentId:chapterId,bookId:b.bookId,name:s.name,ordinal:s.ordinal,status:'uncertain',evidenceRefs:[],conceptIds:[t.main.id]});
+  for(const n of [t.main,...t.skills])out.concepts.push(evidence(n,[],[]));
+ }
+ out.chapters=[...chapters.values()];return out;
+}
 function resolveAlias(graph,name){
  const ids=label(name)?graph.concepts.filter(n=>[n.name,...n.aliases].some(x=>norm(x)===norm(name))).map(n=>n.id):[];
  return {status:ids.length===1?'matched':ids.length?'ambiguous':'unresolved',ids};
@@ -134,4 +147,4 @@ function createConceptProposer({authorize=()=>false,router=require('./ai-router.
   return {provider:'gemini',status:'uncertain',concepts:normalizeProposals(r.data).map(n=>({...n,id:id('proposal',b.bookId,s.ordinal,norm(n.name))})),confirmedConceptIds:[]};
  };
 }
-module.exports={VERSION,createTemplateCache,createKnowledgeBuilder,resolveAlias,checkBoundary,normalizeProposals,createConceptProposer};
+module.exports={VERSION,previewKnowledge,createTemplateCache,createKnowledgeBuilder,resolveAlias,checkBoundary,normalizeProposals,createConceptProposer};

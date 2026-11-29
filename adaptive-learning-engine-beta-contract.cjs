@@ -46,11 +46,16 @@ const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 function validate(kind,value){
   const schema=Object.hasOwn(schemas,kind)?schemas[kind]:null;
   if(!schema||!obj(value))invalid(kind);
-  if(Object.keys(value).some(k=>!Object.hasOwn(schema,k)))invalid(kind+'.unknown-field');
+  if(Object.keys(value).some(k=>!Object.hasOwn(schema,k)&&!(kind==='scope'&&k==='editor')))invalid(kind+'.unknown-field');
   for(const [k,check] of Object.entries(schema))if(!Object.hasOwn(value,k)||!check(value[k]))invalid(kind+'.'+k);
   if(['edition','section','concept'].includes(kind)&&value.status==='verified'&&!value.evidenceRefs.length)invalid(kind+'.evidenceRefs');
   if(kind==='concept'&&value.allowedSkills.some(x=>value.excludedSkills.includes(x)))invalid('concept.skill-conflict');
   if(kind==='scope'){
+    if(Object.hasOwn(value,'editor')){
+      const e=value.editor,s=e?.selection;
+      if(!obj(e)||Object.keys(e).length!==5||!obj(s)||Object.keys(s).length!==3||!text(80)(s.grade)||!text(80)(s.subject)||!id(s.bookId)||!ids(e.selectedIds)||!hash(e.graphHash)||typeof e.exclusionText!=='string'||e.exclusionText.length>1000||!unique(text(200),40)(e.unresolvedExclusions))invalid('scope.editor');
+      if(value.confirmedConceptIds.some(x=>!e.selectedIds.includes(x))||(e.unresolvedExclusions.length&&value.resolutionStatus!=='draft'))invalid('scope.editor-confirmation');
+    }
     if(!sameSet(value.confirmedConceptIds,value.conceptVersions.map(x=>x.conceptId))||new Set(value.conceptVersions.map(x=>x.conceptId)).size!==value.conceptVersions.length)invalid('scope.conceptVersions');
     if(value.resolutionStatus!=='draft'&&(!value.confirmedConceptIds.length||!value.assessmentModes.length))invalid('scope.empty');
     if(value.resolutionStatus==='confirmed'&&!value.editionIds.length)invalid('scope.editionIds');

@@ -52,7 +52,42 @@ function createStore({db,verify,testFixture=false}){
             if(!value||value.revision!==head.revision)fail(409,'Invalid scope revision');
             return value;
           }
-          return checked(kind,await tx.get(doc(kind,owner,id)),owner,id);
+          const value=checked(kind,await tx.get(doc(kind,owner,id)),owner,id);
+          if(value&&['job','queue'].includes(kind)){
+            const head=read(await tx.get(scopeHead(owner,value.scopeId)));
+            if(!head||head.ownerId!==owner||head.scopeId!==value.scopeId||head.schemaVersion!==C.VERSION||head.revision!==value.scopeRevision)return null;
+          }
+          return value;
+        });
+      },
+      async readScopeRevision(id,revision){
+        await reverify();requireKind(privateKinds,'scope',id);
+        if(!Number.isSafeInteger(revision)||revision<1)fail(400,'Invalid scope revision');
+        return db.runTransaction(async tx=>{
+          await requirePlayer(tx,owner);
+          const head=read(await tx.get(scopeHead(owner,id)));
+          if(!head)return null;
+          if(head.ownerId!==owner||head.scopeId!==id||head.schemaVersion!==C.VERSION||!Number.isSafeInteger(head.revision)||head.revision<1)fail(403,'Invalid scope head');
+          if(revision>head.revision)return null;
+          const v=checked('scope',await tx.get(doc('scope',owner,id+':'+revision)),owner,id);
+          if(!v||v.revision!==revision)fail(409,'Invalid scope revision');
+          return v;
+        });
+      },
+      async listScopes(){
+        await reverify();
+        return db.runTransaction(async tx=>{
+          await requirePlayer(tx,owner);
+          const page=await tx.get(db.collection(collection('scopeHead')).where('ownerId','==',owner).limit(51));
+          const values=[];
+          for(const row of page.docs.slice(0,50)){
+            const head=row.data();
+            if(head.ownerId!==owner||!C.isId(head.scopeId)||head.schemaVersion!==C.VERSION||!Number.isSafeInteger(head.revision)||head.revision<1)fail(403,'Invalid scope head');
+            const v=checked('scope',await tx.get(doc('scope',owner,head.scopeId+':'+head.revision)),owner,head.scopeId);
+            if(!v||v.revision!==head.revision)fail(409,'Invalid scope revision');
+            values.push(v);
+          }
+          return {scopes:values.sort((a,b)=>b.createdAt-a.createdAt),truncated:page.docs.length>50};
         });
       },
       async append(kind,input){

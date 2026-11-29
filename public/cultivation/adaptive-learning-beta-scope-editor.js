@@ -1,0 +1,103 @@
+// Stage 7 preview editor, no browser persistence or model calls.
+// All authoritative selection/evidence/version checks are on the server.
+import {getMainUser,authenticatedMainFetch} from './data/project-repository.js';
+const URL='/api/adaptive-learning-engine-beta/scope-editor';
+const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
+const button=(txt,action)=>{const b=el('button',txt);b.type='button';b.addEventListener('click',action);return b;};
+export function mountScopeEditor(dialog){
+ const root=dialog.querySelector('[data-beta-editor]');if(!root)return ()=>{};
+ const owner=getMainUser()?.uid,abort=new AbortController();let closed=false,serial=0,preview=null,selected=new Set(),saved=null,busy=false;
+ const active=()=>!closed&&dialog.open&&getMainUser()?.uid===owner;
+ const status=el('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ const savedList=el('select');savedList.setAttribute('aria-label','已儲存範圍');
+ const grade=el('select'),subject=el('select'),book=el('select');
+ grade.setAttribute('aria-label','年級');subject.setAttribute('aria-label','科目');book.setAttribute('aria-label','教材');
+ const picker=el('div');picker.className='beta-scope-pickers';picker.append(grade,subject,book);
+ const tree=el('div');tree.className='beta-scope-tree';
+ const exclusion=el('textarea');exclusion.maxLength=1000;exclusion.rows=2;exclusion.placeholder='例如：不考三維向量、排除初速法';exclusion.setAttribute('aria-label','排除觀念');
+ const counts=el('p'),controls=el('div');controls.className='beta-scope-controls';
+ const newBtn=button('新增範圍',()=>{saved=null;selected.clear();exclusion.value='';savedList.value='';render();});
+ const saveBtn=button('儲存範圍',()=>void save()),undoBtn=button('撤銷上次修改',()=>void undo());
+ controls.append(newBtn,saveBtn,undoBtn);
+ root.replaceChildren(savedList,picker,counts,tree,el('label','不考／尚未學習的內容'),exclusion,controls,status);
+ function opts(node,rows,placeholder){
+  node.replaceChildren(new Option(placeholder,''));for(const [value,label] of rows)node.add(new Option(label,value));
+ }
+ function update(){
+  counts.textContent='已選 '+selected.size+' 個考點；未核對的觀念只能保存草稿。';
+  saveBtn.disabled=busy||!preview||!selected.size;undoBtn.disabled=busy||!saved||saved.revision<2;
+ }
+ async function api(body){
+  const r=await authenticatedMainFetch(URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
+  const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'scope-editor-unavailable');
+  if(!active())throw Error('closed');return data;
+ }
+ const message=e=>{if(active())status.textContent=e.message==='scope-graph-changed'?'教材證據已變更，請重新載入並確認。':e.message==='stale-scope-revision'||e.message==='conflict'?'範圍已在其他裝置修改，請重新載入。':'暫時無法完成操作，請重試。';};
+ function render(){
+  tree.replaceChildren();if(!preview){update();return;}
+  const g=preview.graph,map=new Map(g.concepts.map(n=>[n.id,n])),sec=new Map(g.sections.map(n=>[n.id,n])),checks=[];
+  const leaves=n=>n.childIds.length?n.childIds:[n.id];
+  function checkbox(name,ids,container,detail){
+   const l=el('label');l.className='beta-scope-check';const input=el('input');input.type='checkbox';input.disabled=!ids.length;input.setAttribute('aria-label',name);
+   const span=el('span',name);l.append(input,span);if(detail)span.append(el('small',detail));container.append(l);
+   checks.push({input,ids});
+   input.addEventListener('change',()=>{for(const id of ids)if(input.checked){if(selected.size<100)selected.add(id);}else selected.delete(id);sync();});
+  }
+  function sync(){for(const {input,ids} of checks){const n=ids.filter(x=>selected.has(x)).length;input.checked=ids.length>0&&n===ids.length;input.indeterminate=n>0&&n<ids.length;}update();}
+  for(const ch of g.chapters){
+   const d=el('details');const s=el('summary',ch.name);d.append(s);const children=ch.sectionIds.flatMap(x=>sec.get(x)?.conceptIds||[]).map(x=>map.get(x)).filter(Boolean);
+   checkbox('整章選取',children.flatMap(leaves),d);
+   for(const n of children){
+    const sd=el('details');sd.className='beta-scope-section';sd.append(el('summary',sec.get(n.sectionId)?.name||n.name));
+    checkbox(n.name,leaves(n),sd,n.status==='verified'?'已核對':'待確認');
+    for(const cid of n.childIds){const c=map.get(cid);if(c)checkbox(c.name,[cid],sd,(c.status==='verified'?'已核對':'待確認')+' · '+c.depthLimit);}
+    d.append(sd);
+   }tree.append(d);
+  }sync();
+ }
+ let pairs=[],scopes=[];
+ function subjects(){opts(subject,pairs.filter(x=>x.grade===grade.value).map(x=>[x.subject,x.subject]),'選擇科目');opts(book,[],'選擇教材');}
+ async function loadBooks(){
+  const n=++serial;preview=null;selected.clear();render();opts(book,[],'選擇教材');
+  if(!grade.value||!subject.value)return;
+  const data=await api({action:'books',grade:grade.value,subject:subject.value});if(n!==serial||!active())return;
+  opts(book,data.books.map(b=>[b.bookId,[b.publisher,b.bookLabel||b.term,b.schoolYear?b.schoolYear+'學年度':''].filter(Boolean).join(' · ')]),'選擇教材');
+ }
+ async function loadPreview(){
+  const n=++serial;preview=null;selected.clear();render();if(!book.value)return;
+  const p=await api({action:'preview',selection:{grade:grade.value,subject:subject.value,bookId:book.value}});if(n!==serial||!active())return;preview=p;render();
+ }
+ function resetSaved(){saved=null;savedList.value='';exclusion.value='';}
+ grade.addEventListener('change',()=>{++serial;resetSaved();subjects();preview=null;selected.clear();render();});
+ subject.addEventListener('change',()=>{resetSaved();void loadBooks().catch(message);});
+ book.addEventListener('change',()=>{resetSaved();void loadPreview().catch(message);});
+ async function refreshList(){
+  const r=await api({action:'list'});scopes=r.scopes.filter(s=>s.editor);
+  opts(savedList,scopes.map(s=>[s.scopeId,s.rawInput+' · v'+s.revision]),'重用已儲存範圍');
+  if(saved)savedList.value=saved.scopeId;
+ }
+ async function restore(s){
+  if(!s?.editor)return;const selection=s.editor.selection;
+  grade.value=selection.grade;subjects();subject.value=selection.subject;await loadBooks();if(!active())return;
+  book.value=selection.bookId;await loadPreview();if(!preview||preview.selection.bookId!==selection.bookId||!active())return;
+  saved=s;selected=new Set(s.editor.selectedIds.filter(id=>preview.graph.concepts.some(n=>n.id===id)));exclusion.value=s.editor.exclusionText;
+  render();status.textContent=s.editor.unresolvedExclusions.length?'仍有未確認排除內容：'+s.editor.unresolvedExclusions.join('、'):'已載入版本 '+s.revision+'，請核對目前範圍。';
+ }
+ savedList.addEventListener('change',()=>{const s=scopes.find(x=>x.scopeId===savedList.value);if(s)void restore(s).catch(message);else resetSaved();});
+ function setBusy(v){busy=v;for(const c of [savedList,grade,subject,book,newBtn,exclusion])c.disabled=v;tree.inert=v;update();}
+ async function save(){
+  if(busy||!preview)return;setBusy(true);
+  try{
+   const r=await api({action:'save',scope:{scopeId:saved?.scopeId||null,expectedRevision:saved?.revision||0,selection:preview.selection,selectedIds:[...selected],exclusionText:exclusion.value,graphHash:preview.graphHash}});
+   saved=r.scope;selected=new Set(saved.editor.selectedIds);render();status.textContent='已儲存版本 '+saved.revision+' · '+(saved.resolutionStatus==='draft'?'待確認草稿':saved.resolutionStatus==='partial'?'部分確認':'已確認')+(saved.editor.unresolvedExclusions.length?' · 未解析排除：'+saved.editor.unresolvedExclusions.join('、'):'');
+   await refreshList();
+  }catch(e){message(e);}finally{if(active())setBusy(false);}
+ }
+ async function undo(){
+  if(busy||!saved||saved.revision<2)return;setBusy(true);
+  try{const r=await api({action:'undo',scopeId:saved.scopeId,expectedRevision:saved.revision});await restore(r.scope);await refreshList();if(active())status.textContent='已撤銷至新版本 '+r.scope.revision;}catch(e){message(e);}finally{if(active())setBusy(false);}
+ }
+ update();
+ void (async()=>{try{const r=await api({action:'catalog'});pairs=r.pairs;opts(grade,[...new Set(pairs.map(x=>x.grade))].map(x=>[x,x]),'選擇年級');subjects();await refreshList();}catch(e){message(e);}})();
+ return ()=>{closed=true;++serial;abort.abort();root.replaceChildren();};
+}

@@ -4,6 +4,9 @@
 // Only identity and host page are simulated; no production accounts/data or AI.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),express=require('express');
 const {register}=require('../adaptive-learning-engine-beta-api.cjs');
+const {register:registerEditor,createEditor}=require('../adaptive-learning-engine-beta-scope-editor.cjs');
+const {createStore}=require('../adaptive-learning-engine-beta-store.cjs');
+const {setup}=require('../tests/helpers/d1-db.cjs');
 const {chromium}=require('playwright');
 const root=path.join(__dirname,'../public');
 async function main(){
@@ -11,6 +14,10 @@ async function main(){
   let rejectIdentity=false,delay=0,requests=0;
   app.use('/api/adaptive-learning-engine-beta/status',(req,res,next)=>{requests++;next();});
   register(app,{env,verify:async req=>{const uid=req.get('x-test-user');if(delay)await new Promise(r=>setTimeout(r,delay));if(rejectIdentity||!uid)throw Object.assign(Error('fixture auth'),{status:401});return uid;}});
+  const {db}=setup();await db.doc('users/u1').set({uid:'u1'});await db.doc('users/u2').set({uid:'u2'});
+  const verify=async req=>req.get('x-test-user');
+  app.use(express.json());
+  registerEditor(app,{env,verify,storeFactory:()=>createStore({db,verify}),editor:createEditor()});
   app.get('/cultivation/data/project-repository.js',(_,res)=>res.type('text/javascript').send("export const getMainUser=()=>window.fixtureUid?{uid:window.fixtureUid}:null;export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{'x-test-user':window.fixtureUid||''}});"));
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),entry=html.match(/<select id="set-source-mode"[\s\S]*?<\/select>\s*<button id="adaptive-learning-beta-entry"[\s\S]*?<\/button>/)[0];
   app.get('/',(_,res)=>res.type('html').send('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/styles/curriculum-studio.css"><style>body{margin:0;background:#0b0f12}button,select{font:inherit}</style><section id="page-settings" class="active-page"><nav id="nav-grid"><button>宗門</button></nav></section><section id="scope-studio"><div class="ss-workspace"><div class="ss-picker"><div class="ss-picker-body"><div class="dongfu-scope-content">'+entry+'<button id="legacy-control">原有範圍</button></div></div></div><div class="ss-cart"></div></div></section><script>window.fixtureUid="u1";window.curriculumStudioReturnPage=()=>"page-settings";window.soloSelectedUnits=[{detail:"原有範圍"}];</script><script type="module">import {openBetaContext} from "/cultivation/adaptive-learning-engine-beta.js";window.openBetaContext=openBetaContext;openBetaContext();</script>'));
@@ -32,6 +39,19 @@ async function main(){
       assert.equal(await page.locator('#set-source-mode').inputValue(),'focused');
       await entry.click();await dialog.waitFor({state:'visible'});
       const bounds=await dialog.boundingBox();assert.ok(bounds&&bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=viewport.width+1&&bounds.y+bounds.height<=viewport.height+1);
+      await dialog.getByLabel('年級',{exact:true}).selectOption('高中二年級');
+      await dialog.getByLabel('科目',{exact:true}).selectOption('數學A');
+      await dialog.getByLabel('教材',{exact:true}).selectOption('hanlin-115-math-3a');
+      await dialog.locator('.beta-scope-tree details').first().waitFor();
+      const chapter=dialog.locator('.beta-scope-tree > details').filter({hasText:'平面向量'}).first();
+      await chapter.locator(':scope > summary').click();
+      const section=chapter.locator('.beta-scope-section').filter({hasText:'平面向量的內積'}).first();
+      await section.locator('summary').click();
+      const leaf=section.getByLabel('二維坐標內積計算',{exact:true});await leaf.check();
+      assert.equal(await chapter.getByLabel('整章選取',{exact:true}).evaluate(n=>n.indeterminate),true);
+      await dialog.getByLabel('排除觀念',{exact:true}).fill('不考三維');
+      await dialog.getByRole('button',{name:'儲存範圍',exact:true}).click();
+      await dialog.getByRole('status').filter({hasText:'已儲存版本'}).waitFor();
       await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await page.waitForFunction(()=>document.activeElement?.id==='adaptive-learning-beta-entry');
       await entry.click();await dialog.waitFor({state:'visible'});
       env.ADAPTIVE_LEARNING_ENGINE_BETA='0';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await dialog.waitFor({state:'hidden'});await entry.waitFor({state:'hidden'});
