@@ -31,3 +31,13 @@ test('matched advanced source and paid setup cycles meet realm efficiency refere
  assert.equal(M.BY_SKILL['time-union'].maxTargetPower,4*M.BY_SKILL['time-union'].power);
  assert.equal(M.BY_SKILL['weave-domain'].powers.polygon,4.2);
 });
+
+test('neutral controlled single-target battle uses real engine and attributes all spent stamina',()=>{
+ const {runBattle}=require('../scripts/accept-new-weapon-balance.cjs');
+ const row=runBattle([M.BY_BOOK['sword-wind']],{mode:'single-target',terrain:'open'},{seed:'realm-smoke',accuracy:.9},1,0,{masteryLevel:10});
+ assert.equal(row.initialEnemyHp,2400);
+ assert(row.enemyHpDamage<=2400);
+ assert.equal(Object.values(row.actionStats).reduce((n,v)=>n+v.stamina,0),row.staminaSpent);
+ assert.equal(Object.values(row.actionStats).reduce((n,v)=>n+v.damage,0),row.enemyHpDamage);
+ assert(row.actions>0);
+});

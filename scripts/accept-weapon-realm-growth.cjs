@@ -89,11 +89,18 @@ function runShard(shard){
   const row=runBattle([book],scenario,{seed:'realm-late',accuracy:.7},5,5,{masteryLevel:20,flightPolicy:true,attack,enemyScaleAttack:200,maxHp:1700});
   late.push(row);
  }
- return {schema:1,shard,profile,rows,late,longGrowth:shard===0?longGrowth():null};
+ const single=[];
+ for(const masteryLevel of [1,5,10])for(const terrain of ['open','wall'])for(const [seed,accuracy] of [['realm-a',.7],['realm-b',.9]]){
+  const row=runBattle([book],{mode:'single-target',terrain},{seed,accuracy},1,0,{masteryLevel,flightPolicy:true});
+  assert(row.enemyHpDamage<=2400&&row.initialEnemyHp===2400);
+  single.push(row);
+ }
+ return {schema:2,shard,profile,rows,late,single,longGrowth:shard===0?longGrowth():null};
 }
 function aggregate(shards){
  assert.equal(shards.length,12);assert.equal(new Set(shards.map(s=>s.shard)).size,12);
- const rows=shards.flatMap(s=>s.rows),late=shards.flatMap(s=>s.late);
+ const rows=shards.flatMap(s=>s.rows),late=shards.flatMap(s=>s.late),single=shards.flatMap(s=>s.single);
+ assert.equal(single.length,144);
  assert.equal(rows.length,360);assert.equal(late.length,48);
  function group(xs){
   const wins=xs.filter(x=>x.outcome==='win'),spent=xs.reduce((n,x)=>n+x.staminaSpent,0);
@@ -108,7 +115,26 @@ function aggregate(shards){
   const ids=profiles.filter(p=>p.school===school&&p.tier===tier).map(p=>p.id);
   byTier[[school,masteryLevel,tier].join(':')]=group(rows.filter(r=>ids.includes(r.weaponIds[0])&&r.masteryLevel===masteryLevel));
  }
- return {schema:1,profiles,byTier,byWeapon:Object.fromEntries(profiles.map(p=>[p.id,group(rows.filter(r=>r.weaponIds[0]===p.id))])),
+ const singleByTier={},singleByWeapon={},byWeaponMastery={};
+ for(const p of profiles){
+  singleByWeapon[p.id]=group(single.filter(r=>r.weaponIds[0]===p.id));
+  for(const masteryLevel of [1,5,10]){
+   byWeaponMastery[p.id+':'+masteryLevel]=group(rows.filter(r=>r.weaponIds[0]===p.id&&r.masteryLevel===masteryLevel));
+  }
+ }
+ for(const school of ['sword','body'])for(const masteryLevel of [1,5,10])for(const tier of tiers){
+  const ids=profiles.filter(p=>p.school===school&&p.tier===tier).map(p=>p.id);
+  singleByTier[[school,masteryLevel,tier].join(':')]=group(single.filter(r=>ids.includes(r.weaponIds[0])&&r.masteryLevel===masteryLevel));
+ }
+ const actionStatsByWeapon=Object.fromEntries(profiles.map(p=>{
+  const totals={};
+  for(const r of rows.filter(r=>r.weaponIds[0]===p.id))for(const [id,v] of Object.entries(r.actionStats)){
+   const t=totals[id]||={casts:0,damage:0,stamina:0,hitActions:0};
+   for(const k of Object.keys(t))t[k]+=v[k];
+  }
+  return [p.id,totals];
+ }));
+ return {schema:2,profiles,byTier,singleByTier,singleByWeapon,byWeaponMastery,actionStatsByWeapon,singleOverall:group(single),byWeapon:Object.fromEntries(profiles.map(p=>[p.id,group(rows.filter(r=>r.weaponIds[0]===p.id))])),
    late:{current:group(late.filter(r=>r.attack===440)),proposed:group(late.filter(r=>r.attack===508))},
    longGrowth:shards.find(s=>s.longGrowth).longGrowth,overall:group(rows)};
 }
@@ -119,7 +145,7 @@ if(require.main===module){
   const shards=fs.readdirSync(dir,{recursive:true}).filter(p=>/^realm-balance-\d+\.json$/.test(path.basename(p))).map(p=>JSON.parse(fs.readFileSync(path.join(dir,p),'utf8')));
   const report=aggregate(shards);fs.writeFileSync('/tmp/realm-balance-summary.json',JSON.stringify(report,null,2)+'\n');console.log('REALM_SUMMARY '+JSON.stringify(report));
  }else{
-  const result=runShard(Number(mode));fs.writeFileSync(dest,JSON.stringify(result,null,2)+'\n');console.log('REALM_SHARD '+JSON.stringify({...result,rows:result.rows.map(r=>({weaponIds:r.weaponIds,masteryLevel:r.masteryLevel,stage:r.stage,mode:r.mode,outcome:r.outcome,damagePerStamina:r.damagePerStamina,answers:r.answers})),late:result.late.map(r=>({attack:r.attack,mode:r.mode,outcome:r.outcome,answers:r.answers,damagePerStamina:r.damagePerStamina}))}));
+  const result=runShard(Number(mode));fs.writeFileSync(dest,JSON.stringify(result,null,2)+'\n');console.log('REALM_SHARD '+JSON.stringify({...result,single:result.single.map(r=>({weaponIds:r.weaponIds,masteryLevel:r.masteryLevel,terrain:r.terrain,outcome:r.outcome,damagePerStamina:r.damagePerStamina})),rows:result.rows.map(r=>({weaponIds:r.weaponIds,masteryLevel:r.masteryLevel,stage:r.stage,mode:r.mode,outcome:r.outcome,damagePerStamina:r.damagePerStamina,answers:r.answers})),late:result.late.map(r=>({attack:r.attack,mode:r.mode,outcome:r.outcome,answers:r.answers,damagePerStamina:r.damagePerStamina}))}));
  }
 }
 module.exports={profiles,weighted,longGrowth,aggregate,runShard};

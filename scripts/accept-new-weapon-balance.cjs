@@ -29,11 +29,23 @@ function runBattle(books,scenario,{seed,accuracy},level,stars,{flightPolicy=fals
  const raw={uid:'seat0',atk:attack,enemyScaleAttack,maxHp,manualSkills:equipped,manualSkillLevels:record.skillLevels,
   manualRefinements:Object.fromEntries(weaponIds.map(id=>[id,stars])),manualWeaponMode:true,manualWeaponIds:weaponIds};
  const trial=scenario.mode==='trial'?{seed,stage:scenario.stage,layoutVersion:4}:{seed,weaponDungeon:{id:scenario.dungeonId||D.ID,difficulty:scenario.difficulty}};
- let s=R.create({id:'stage19',mode:'pve',players:[raw],trial,now:S.NOW});
- const initial={map:s.map,structure:s.trial.structure,layoutHash:s.trial.layoutHash,objective:s.objective.type,
+ // Controlled diagnostic only: one equal-HP opponent and no mode-specific
+ // damage bonus. Keep the production movement, AI, attacks and turn rules.
+ const single=scenario.mode==='single-target';
+ let s=R.create({id:'stage19',mode:'pve',players:[raw],trial:single?null:trial,now:S.NOW});
+ if(single){
+  assert.equal(s.actors.length,2);
+  Object.assign(s,{width:11,height:9,blocks:scenario.terrain==='wall'?[{x:5,y:3},{x:5,y:4},{x:5,y:5}]:[]});
+  Object.assign(s.actors[0],{x:2,y:4});
+  Object.assign(s.actors[1],{x:scenario.terrain==='wall'?6:4,y:4,hp:2400,maxHp:2400,atk:100});
+  s.pveMetrics={mode:'single-target',answers:0,staminaSpent:0,manualCasts:{},loadout:equipped};
+  R.prepareIntents(s);
+ }
+ const initial={map:s.map,structure:s.trial?.structure,layoutHash:s.trial?.layoutHash,objective:s.objective?.type,
   initialEnemyHp:s.actors.filter(a=>a.bot).reduce((n,a)=>n+a.hp,0)};
  let movementSpent=0,setupSpent=0,enemyHpDamage=0,forcedMoves=0,interrupts=0,answers=0,correct=0,actions=0,hitActions=0,multiTargetActions=0;
  let swordMoves=0,swordMovementSpent=0,swordMoveHitActions=0;
+ const actionStats={};
  let observedHpLoss=0,observedHpRecovery=0,warningExits=0,warningEndTurns=0,warningEndTurnsWithReachableSafeCell=0,warningEndTurnsWithoutReachableSafeCell=0;
  const warningKeys=(state)=>new Set(state.actors.filter(t=>t.bot&&R.alive(t)).flatMap(t=>t.intent?.cells||[]).map(R.key));
  const audit=e=>{
@@ -54,16 +66,19 @@ function runBattle(books,scenario,{seed,accuracy},level,stars,{flightPolicy=fals
   if(e.command.type==='move'||e.command.type==='sword-move')movementSpent+=a.stamina-b.stamina;
   if(e.command.type==='sword-move'){swordMoves++;swordMovementSpent+=a.stamina-b.stamina;}
   if(e.command.type==='manual'&&setupIds.has(e.command.skillId))setupSpent+=R.techniqueCost(a,R.manualSkillFor(a,e.command.skillId));
-  let targets=0;
+  let targets=0,actionDamage=0;
   for(const enemy of e.before.actors.filter(t=>t.bot)){
    const after=e.after.actors.find(t=>t.uid===enemy.uid);if(!after)continue;
-   const damage=Math.max(0,enemy.hp-after.hp);enemyHpDamage+=damage;
+   const damage=Math.max(0,enemy.hp-after.hp);enemyHpDamage+=damage;actionDamage+=damage;
    if(damage)targets++;
    if(e.command.type==='manual'&&e.after.turn===e.before.turn){
     if(R.dist(enemy,after)>0)forcedMoves++;
     if(interruptedWarning(enemy,after))interrupts++;
    }
   }
+  const actionId=e.command.skillId||e.command.type;
+  const stat=actionStats[actionId]||={casts:0,damage:0,stamina:0,hitActions:0};
+  stat.casts++;stat.damage+=actionDamage;stat.stamina+=e.after.pveMetrics.staminaSpent-e.before.pveMetrics.staminaSpent;if(targets)stat.hitActions++;
   if(targets){hitActions++;if(e.command.type==='sword-move')swordMoveHitActions++;}if(targets>1)multiTargetActions++;
  };
  while(s.status==='active')s=S.playTurn(s,'seat0',{accuracy,seed,audit,flightPolicy});
@@ -73,7 +88,7 @@ function runBattle(books,scenario,{seed,accuracy},level,stars,{flightPolicy=fals
  return {weaponIds,level,stars,masteryLevel,enemyScaleAttack,attack:raw.atk,maxHp:raw.maxHp,...scenario,seed,accuracy,...initial,
   outcome:m.outcome,reason:s.finishReason,turns:m.turns,answers,correct,wrong:answers-correct,
   answersToClear:m.outcome==='win'?answers:null,staminaSpent:m.staminaSpent,movementSpent,setupSpent,
-  enemyHpDamage,damagePerStamina:m.staminaSpent?enemyHpDamage/m.staminaSpent:null,forcedMoves,interrupts,
+  enemyHpDamage,actionStats,damagePerStamina:m.staminaSpent?enemyHpDamage/m.staminaSpent:null,forcedMoves,interrupts,
   actions,hitActions,multiTargetActions,manualCasts:m.manualCasts,remainingHp:a.hp,
   observedHpLoss,observedHpRecovery,warningExits,warningEndTurns,warningEndTurnsWithReachableSafeCell,warningEndTurnsWithoutReachableSafeCell,
   flightPolicy,swordMoves,swordMovementSpent,swordMoveHitActions,
