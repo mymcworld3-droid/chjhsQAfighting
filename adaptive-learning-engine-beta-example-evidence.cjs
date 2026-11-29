@@ -10,8 +10,8 @@ const rules=Object.freeze({
   'kinetics-zh':{core:/反[應应]速率|速率[式方程]|反[應应][級级]數|反[應应][級级]数|初速率|速率常[數数]/u,positive:/濃度|浓度|反[應应]物|實驗|实验/u,deny:/積分速率|积分速率|微分方程|阿瑞尼士|阿伦尼乌斯|酵素|酶|活化能|半衰期|對數|对数/u}
 });
 const task=/[?？]|求(?:出|得|其|下列|此|該|该|[a-zA-Z])|[計计]算|[判证證]明|推[導导]|解[釋释]|[試试]求|何者|多少|[選选]出|\b(?:calculate|determine|find|explain|derive|what|which|how|show|state)\b/iu;
-const exampleHeading=/例[題题]|範例|示例|[習习]題|[練练][習习]|examples?|exercises?|practice questions?|problems?/iu;
-const label=/^\s*(?:'{2,3})?(?:(?:相關|相关)?例[題题]|範例|示例|[習习]題|[練练][習习]|(?:worked\s+)?example|exercise|question|problem)\s*([0-9一二三四五六七八九十]{0,4})\s*(?:'{2,3})?\s*[:：.、)]?\s*/iu;
+const exampleHeading=/例[題题]|範例|示例|[習习][題题]|[練练][習习]|examples?|exercises?|practice questions?|problems?/iu;
+const label=/^\s*(?:'{2,3})?(?:(?:相關|相关)?例[題题]|範例|示例|[習习][題题]|[練练][習习]|(?:worked\s+)?example|exercise|question|problem)\s*([0-9一二三四五六七八九十]{0,4})\s*(?:'{2,3})?\s*[:：.、)]?\s*/iu;
 const numbering=/^\s*(?:#(?![#*:;])\s*|[0-9]{1,3}[.、)]\s+)/u;
 const solution=/\b(?:answer|solution|worked solution)\s*[:：]|(?:[參参]考答案|答案|解析|解答|[詳详]解|解)\s*[:：]/iu;
 const external=/\[\[(?:file|image|文件|檔案|档案|图像|圖像):|<gallery|<ref\b|\b(?:figure|diagram|graph|table)\s+(?:above|below|shown|[0-9])|如[圖图]|下[圖图]|上[圖图]|附[圖图]|[圖图]中|下表|上表|\{\{|https?:\/\//iu;

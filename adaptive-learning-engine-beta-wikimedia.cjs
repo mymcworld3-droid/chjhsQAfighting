@@ -6,9 +6,9 @@ const {createHash}=require('node:crypto');
 const T=require('./adaptive-learning-engine-beta-fetch.cjs');
 const F=require('./adaptive-learning-engine-beta-example-evidence.cjs');
 const CASES=Object.freeze({
-  'gravity-zh':Object.freeze({host:'zh.wikibooks.org',query:'萬有引力',concept:/萬有引力|万有引力|克[卜普]勒|開普勒|开普勒/u,example:/例[題题]|示例|範例|[習习]題|[練练][習习]/u}),
+  'gravity-zh':Object.freeze({host:'zh.wikibooks.org',query:'萬有引力',concept:/萬有引力|万有引力|克[卜普]勒|開普勒|开普勒/u,example:/例[題题]|示例|範例|[習习][題题]|[練练][習习]/u}),
   'kinetics-en':Object.freeze({host:'en.wikibooks.org',query:'"rate equations" kinetics',concept:/rate equations?|reaction orders?|rate laws?|kinetics/iu,example:/\bexamples?\b|\bexercises?\b|\bquestions?\b|\bproblems?\b/iu}),
-  'kinetics-zh':Object.freeze({host:'zh.wikibooks.org',query:'化學 反應速率',concept:/反[應应]速率|速率方程|反[應应][級级][數数]/u,example:/例[題题]|示例|範例|[習习]題|[練练][習习]/u}),
+  'kinetics-zh':Object.freeze({host:'zh.wikibooks.org',query:'化學 反應速率',concept:/反[應应]速率|速率方程|反[應应][級级][數数]/u,example:/例[題题]|示例|範例|[習习][題题]|[練练][習习]/u}),
   'plane-dot-zh':Object.freeze({host:'zh.wikibooks.org',query:'向量 數量積',concept:/向量|內積|内积|数量积|數量積/u,example:/例[題题]|示例|範例|习题|習題|练习|練習/u}),
   'plane-dot-en':Object.freeze({host:'en.wikibooks.org',query:'"dot product" vectors',concept:/dot product|scalar product/iu,example:/\bexamples?\b|\bexercises?\b|\bproblems?\b/iu}),
 });

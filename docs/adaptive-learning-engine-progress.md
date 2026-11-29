@@ -218,6 +218,12 @@
 
 
 ## 第3B｜單題篩選實測與修正（2026-11-29）
-- 初次程式提交 47fad92：Unicode regex 未轉義 literal {{，導致新舊搜尋測試載入失敗，回歸 run 46230318040 有2項失敗；已於 ef7484f 修正，不刪測試。修正後 [回歸 46230370336](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46230370336) 3415 tests、3414 pass、0 fail、1 skipped，新增4項全通過。原真實搜尋的 54dc01a 22/22 仍為既有證據。
+- 初次程式提交 47fad92：Unicode regex 未轉義 literal 雙左大括號，導致新舊搜尋測試載入失敗，回歸 run 46230318040 有2項失敗；已於 ef7484f 修正，不刪測試。修正後 [回歸 46230370336](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46230370336) 3415 tests、3414 pass、0 fail、1 skipped，新增4項全通過。原真實搜尋的 54dc01a 22/22 仍為既有證據。
 - [單題實測 46230370302](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46230370302) 4個案例皆真實搜尋及章節擷取成功；未通過完整單題診斷。數學 275ms，revision 139541「数量积的坐标计算公式」段落 hash 3fd988e8fb13f21694c727bbdf56afe0126ba3d1f15b699a5a840ca2e72b2995，兩個候選 line:81 (9072f4173a64a9019d6ac827f005478c93764b8d65155c044fefb974f92addef)、line:96 (b3bb746ebc7eae3947118d60e08f20c185302096d7fcd61eaac223135a05dbda)。revision timestamp 2021-01-12T23:30:24Z；siteLicenseURL=null，不能宣稱授權確認。物理 190ms，化學英文251ms、中文322ms，三者只找到相關章節，未找到符合保守篩選的單題。所有 stage3Approval=false。中文化學搜尋命中目錄等；物理優先頁消耗3次段落額度導致未檢查第二個候選。改為非數學每頁最多2段、排除目錄/印刷全書、辨識 CC BY-SA 4.0 localized deed URL、只記公開站點宣告，不放寬單題門檻。不新增假題或人工簽核。修正後 CI 尚待執行。
 - 新增 adaptive-learning-engine-beta-ai-probe.cjs、tests/adaptive-learning-engine-beta-ai-probe.test.cjs、scripts/test-adaptive-beta-ai-live.cjs 及手動 workflow .github/workflows/adaptive-beta-ai-live.yml。僅隔離 synthetic 平面向量數值生成、一個獨立盲解與一個獨立品質審核並行，最多3請求、每次最多800 completion tokens、固定 OpenAI endpoint、store:false、timeout/拒絕轉址/不輸出內容或密鑰、統計 token/耗時。此為診斷，不是真實學習者安全、全科題目品質或正式端點驗收；不自動呼叫付費 API。需已獲授權的隔離帳戶、顯式 ADAPTIVE_BETA_AI_DIAGNOSTIC_APPROVED=1 與 ADAPTIVE_BETA_OPENAI_API_KEY；本地僅查環境變數存在性，未配置，未讀取值、未請求供應商。三個 fixture 測試待 CI，禁止將 fixture 當真正模型結果。OpenAI under-18/data controls 仍需實際帳戶與安全措施核對，ageSafetyAcceptance 永遠 false。保持 Beta 關閉、不部署Render。
+
+
+## 第3B｜數學單題及站點權利 metadata 通過、剩餘科目（2026-11-29）
+- 39f5060 [完整回歸 46230658180](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46230658180) 3418 tests、3417 pass、0 fail、1 skipped，AI 診斷三項 fixture 通過，非真實模型呼叫。
+- [單題實測 46230658189](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46230658189) 數學 job 141245478202 success，搜尋237ms、整段5658ms、6次 API 請求，兩個原候選 hash 相同。站點授權實際回傳 https://creativecommons.org/licenses/by-sa/4.0/deed.zh，已正規化為 CC BY-SA 4.0 URL；siteLicenseSignal=true，但單題權利、真人與課綱仍未核准。物理 job 141245478515 375ms、5次請求、4565ms，未找到單題；英文化學 job 141245478481 206ms、6次請求、5617ms，無單題；中文化學尚待查。查核物理漏掉簡體「习题」因 regexp 只接受繁體題字，修正兩模組並新增回歸測試，維持 scope/權利門檻。原合法單題 gate 不放寬。
+- Pages run 46230657759 build failure：進度 Markdown 直接寫出雙左大括號被 Jekyll Liquid 當成未閉合變數；改為文字/HTML entity，不更改 Pages 設定。此提交後重新執行 CI；新結果未確認。保持 3B blocked，不部署 Render、不啟用 Beta。AI key/適齡設定仍未獲驗證；沒有執行付費診斷。

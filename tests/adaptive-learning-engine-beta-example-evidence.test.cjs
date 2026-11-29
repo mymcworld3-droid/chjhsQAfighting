@@ -31,3 +31,8 @@ test('rights lookup requires inspected search hit and returns site claim only',a
  const s=await p.inspectSection('gravity-zh',7,'1');a.equal(s.candidates.length,1);
  const r=await p.rightsMetadata('gravity-zh',7,'1');a.equal(r.siteLicenseSignal,true);a.equal(r.siteLicenseURL,'https://creativecommons.org/licenses/by-sa/4.0/');a.equal(r.rightsStatus,'unknown');a.equal(r.stage3Approval,false);
 });
+
+test('simplified Chinese exercise headings do not hide otherwise relevant candidates',()=>{
+ const list=F.extractCandidates('gravity-zh','== 习题 ==\n# 已知行星质量和距离，计算万有引力。');
+ a.equal(list.length,1);a.equal(list[0].approved,false);
+});
