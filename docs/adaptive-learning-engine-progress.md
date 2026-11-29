@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理單題候選及站點授權訊號通過；化學及單題人工證據/適齡 AI 驗收未完成）。最新通過完整開發階段：2（不含延後正式驗收）。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。當前第 3B 階段：**blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過完整開發階段：2（不含延後正式驗收）。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -239,3 +239,11 @@
 - 以網路查閱原始教材章節與授權（詳規格），確認 BCcampus 例17.1、17.3 的原題和解答可見，頁級 Jessie A. Key 2014 CC BY 4.0；全書 NC-SA 不自動延伸到各頁，須核對例題本身的第三方權利。Chem1 例1 可見，例4 原解說有比較控制變因不一致疑點，不列合格。國教院愛學網 CJe-Va-1 觀念對照只作範圍線索，未核准台灣出版社/冊別。這些是人工可核查候選，不是人工核准、不是遊戲 API 實測。
 - 新增 adaptive-learning-engine-beta-chemistry-oer.cjs、tests/adaptive-learning-engine-beta-chemistry-oer.test.cjs、scripts/test-adaptive-beta-chemistry-oer-live.cjs、.github/workflows/adaptive-beta-chemistry-oer-live.yml。固定來源目錄搜尋章節連結，逐題解析題幹、同頁資料表及解答區塊，保留題號/hash/頁權利宣告不保存原文。上限 8 HTTP/source、1MiB/document，安全傳輸及 robots 沿用；範圍保守拒絕外部圖、積分等。不視站點 license 為原題權利核准；HTML 來源 gate 綁定原頁/題目/解答 hash 及真人證據，無人工審核記錄。新增六個測試，待 CI；真實來源工作流程只針對化學、不依賴 key、不下載整卷、不部署 Render。
 - 適齡 AI 隔離診斷維持 manual workflow，僅 synthetic 題、最多3次模型呼叫。沒有可核實帳戶授權或 key 的證據，未讀秘密、未觸發付費測試；需驗證實際帳戶 under-18 安全條件及預算。第3B blocked，保留發版鎖及全部必要審核。
+
+
+## 第3B｜化學真實診斷結果、AI 零費用前置檢查（2026-11-29）
+- 基準 87c85c7 最後查核 6/6 success；59771b5 最終24/26 success，僅 Wikimedia 兩個化學個別例題診斷失敗，其他程式、瀏覽器、武器、Pages、數學物理全部成功。無需重跑數學及物理真實搜尋。
+- 化學程式提交 5c82e1f197eeb0aba396a95ff58355717aa90335；[獨立真實診斷 46231377863](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46231377863)。BCcampus job 141247727611 failure：1次 HTTP、301ms、robots-denied，未讀取目錄/例題，未放寬安全策略或改走代理。BCcampus 兩題仍是已透過普通公開網頁核查的候選，不能算遊戲 provider 擷取成功。Chem1 job 141247727757 success：4次 HTTP、469ms、catalogVerified=true，真實從原站目錄取得章節 https://www.chem1.com/acad/webtext/dynamics/dynamics-1.html，32356 bytes；indexHash f19af9f013c45e829c791eba91647578baa528e8f66a3ad1dbadcf8b2de73b7e、documentHash 2235c1a54bbfc2c83c8bc23cf3aa9273b3954a1ac84aaa09204630ab554e200a；example:1、questionHash 7c895f270d85ea7f1dbd79e813652bdaae3b711eda144a47ec2a0e2c9da80e97、answerBlockHash 6a6e29c6f3960a3c3c4b92ec3c90131b52f675728cb14a4e117f8a552b3afc58、頁作者 Stephen Lower、CC-BY-SA-3.0 訊號 true。例4 不得核准（原解說控制變因比較疑點）；初速率法/級數實際個別例題仍缺，不能將一般教材表格改成真人命題。所有 rightsVerified/sourceHumanVerified/scopeVerified/stage3Approval 仍 false，未寫入原題庫。
+- [完整回歸 46231377890](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46231377890) job 141247727660 success：3425 tests、3424 pass、0 fail、1 skipped；新增6項 TAP32–37 全通過。程式提交當前 19/23 success、1 failure、3 pending；失敗為 BCcampus robots 政策拒絕，不是程式回歸，不將其改成假通過。
+- 其他來源抽查：Wikibooks A-level Chemistry/AQA/Module 4/Kinetics 的表格屬教學說明，並非獨立原始問題，且文字數值有不一致；不改寫入庫。Peverati 新版 Physical Chemistry 1 (https://peverati.github.io/pchem1/new/index.html) 明示 AI 協作撰寫部分例題且 NC-SA，不能當已核實人類原題；現行 GitHub LICENSE 也為 NC-SA。繼續尋找獨立且明確許可的來源或取得 BCcampus 正規 API/授權，不繞過 robots，不要求完整考卷。
+- 新增 .github/workflows/adaptive-beta-ai-readiness.yml，使用隔離專用 secret ADAPTIVE_BETA_OPENAI_API_KEY 僅判斷是否存在符合基本格式的值，不輸出密鑰、長度、雜湊，不傳輸到外部、不花費、不設定批准。即使配置存在也不等於有效、具合法使用權或符合未成年安全條件；實際最多3次呼叫的手動診斷仍需明確批准及預算。此 workflow 結果待查。第3B blocked，不部署 Render、不開啟 Beta。

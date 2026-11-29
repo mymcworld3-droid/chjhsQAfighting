@@ -1,0 +1,22 @@
+name: Adaptive Beta isolated AI readiness
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/adaptive-beta-ai-readiness.yml'
+permissions:
+  contents: read
+jobs:
+  no-spend-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check dedicated isolated credential configuration without API requests
+        env:
+          ADAPTIVE_BETA_OPENAI_API_KEY: ${{ secrets.ADAPTIVE_BETA_OPENAI_API_KEY }}
+        run: |
+          node -e 'const k=process.env.ADAPTIVE_BETA_OPENAI_API_KEY; const configured=typeof k==="string"&&k.length>=16&&k.length<=512&&!/\s/.test(k); console.log(JSON.stringify({keyConfigured:configured,realRequest:false,paidCalls:0,accountApprovalVerified:false,ageSafetyAcceptance:false,stage3Approval:false,blocker:configured?"account-approval-unconfirmed":"ai-provider-unconfigured"})); if(!configured)process.exitCode=2'

@@ -81,3 +81,7 @@ Adaptive Beta isolated synthetic AI diagnostic 只可手動 Run workflow，管�
 
 ### 化學開放教材單題診斷
 Adaptive Beta chemistry open textbook diagnostic 只讀 BCcampus / Chem1 原站固定目錄與命中章節，命令 ADAPTIVE_LEARNING_ENGINE_LIVE_SEARCH=1 node scripts/test-adaptive-beta-chemistry-oer-live.cjs --live bccampus（或 chem1）。每來源最多8次 HTTP、每文件1MiB，robots/DNS 限制不放寬。章節只取例題與解答區塊 hash/權利宣告，不保存原文；頁級 license、已知答案問題和人類核准分開。CC BY-SA 3.0 必須獨立審查 SA，不能將站點授權自動視為單題權利證明。無 key，不部署 Render。
+
+
+### 無費用 AI 設定前置檢查
+Adaptive Beta isolated AI readiness 只檢查隔離專用 Actions secret ADAPTIVE_BETA_OPENAI_API_KEY 是否存在且基本格式符合，輸出布林與 blocker；完全不呼叫 AI 端點，不讀任何正式憑證或玩家資料，不輸出 secret 值、長度或雜湊。預檢成功不代表 API key 有效、帳戶許可、年齡安全或 ZDR 通過。缺少隔離 secret 時保留 blocker，不擅自使用既有 Gemini 或其他正式 API key。真正模型診斷仍由獲授權管理員手動批准執行。
