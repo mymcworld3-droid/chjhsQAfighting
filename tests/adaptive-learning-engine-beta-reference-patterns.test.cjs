@@ -284,7 +284,7 @@ test('stage15 same template structure and same normalized stem cannot fill recen
  const other=await g.run({difficultyMin:3,difficultyMax:3});a.equal(other.status,'pending-validation');a.notEqual(other.question.structureFingerprint,out.question.structureFingerprint);
 });
 test('stage15 actual physics and chemistry catalog evidence gates, pending template and exact units',async()=>{
- for(const [sel,skill,unit] of [[{grade:'高中二年級',subject:'物理',bookId:'chwa-115-physics-i'},'force',''],[{grade:'高中二年級',subject:'化學',bookId:'longteng-108-chemistry-ii'},'ratio','mol/(L·s)']]){
+ for(const [sel,skill,unit] of [[{grade:'高中二年級',subject:'物理',bookId:'chwa-115-physics-i'},'force',''],[{grade:'高中二年級',subject:'化學',bookId:'hanlin-115-chemistry-ii'},'ratio','mol/(L·s)']]){
   const f=await fixture(sel,skill),g=await supplyFixture(f),out=await g.run({difficultyMin:2,difficultyMax:2});
   a.equal(out.status,'pending-validation');a.equal(out.question.answer.unit,unit);a.deepEqual(out.question.conceptIds,[f.n.id]);a.deepEqual(out.requiredReviews,['deterministic','blind-solve','quality']);
  }
