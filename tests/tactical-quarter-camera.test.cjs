@@ -118,8 +118,8 @@ test('quarter-wheel battlefield shows why an action is unavailable without anoth
 });
 
 test('shared jade ResourceOrb retains live segments, numeric stamina and charging',()=>{
-  const orb=read('cultivation/battle-resource-orb.js');
-  const style=read('styles/battle-shell.css');
+  const orb=read('public/cultivation/battle-resource-orb.js');
+  const style=read('public/styles/battle-shell.css');
   assert.match(ui,/mountResourceOrb\(energy,quiz/);
   assert.match(ui,/updateResourceOrb\(/);
   assert.match(orb,/dungeonEnergySegments\(max\)/);
@@ -140,7 +140,7 @@ test('ready-to-answer pulse is controlled by live quiz availability and respects
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
   assert.match(css,/animation:none!important/);
   assert.match(css,/\.tc-energy-number\{/);
-  assert.match(read('styles/battle-shell.css'),/qa-resource-value/);
+  assert.match(read('public/styles/battle-shell.css'),/qa-resource-value/);
   assert.match(ui,/data-close data-qy-nav-action="collapse" aria-label="收起戰場">收起<\/button>/);
   assert.match(css,/\.tc-top\{[\s\S]*?display:flex!important/);
 });
