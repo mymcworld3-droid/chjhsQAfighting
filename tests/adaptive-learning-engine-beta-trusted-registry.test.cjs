@@ -116,3 +116,25 @@ test('synthetic externally signed supply uses existing governance/rights and wit
   a.equal((await lookup('rights',q.questionId)).revoked,true);
  }finally{sql.close();}
 });
+
+test('production Lite router and signed model receipt bind a dedicated key, never fall back to legacy pool',async()=>{
+ const {db,sql}=setup();try{
+  const isolated='fixture-isolated-key-123456789',legacy='fixture-legacy-key-123456789',digest=crypto.createHash('sha256').update(isolated).digest('hex');
+  const env={ADAPTIVE_BETA_TRUSTED_REGISTRY_ENABLED:'1',ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY:key,GAME_DATA_BACKEND:'d1',ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED:'1',ADAPTIVE_BETA_GEMINI_AUTHORIZED:'1',ADAPTIVE_BETA_GEMINI_AUTHORIZATION_ID:'fixture-account',GEMINI_API_KEY:legacy};
+  let calls=0;const base={buildTaskProviders:()=>a.fail('legacy key pool'),requestGeminiHigh:async(p)=>{a.equal(p.key,isolated);calls++;return 'fixture';}};
+  a.deepEqual(T.productionModelRouter(env,base).buildTaskProviders('quiz-generate'),[]);
+  const p={provider:'gemini',accountBinding:'fixture-account',credentialHash:digest,evidenceId:'fixture-receipt',educationContractVerified:true,minorSafetyVerified:true,privacyVerified:true,permissions:{education:true,questionGeneration:true,questionValidation:true,blindSolve:true,qualityReview:true,referenceGeneration:false}};
+  // Pure isolated D1 fixture with deterministic clock; no real credentials.
+  const r=T.createTrustedRegistry({db,key,now,accountBinding:p.accountBinding,credentialHash:digest,modelEnabled:true});
+  await a.rejects(r.importPacket(sign('model','current',{...p,credentialHash:'0'.repeat(64)}),{apply:true}));
+  await r.importPacket(sign('model','current',p),{apply:true});
+  a.equal((await r.modelAuthorize({operation:'prefetch-model'})).education,true);
+  a.equal(await T.createTrustedRegistry({db,key,now,accountBinding:p.accountBinding,credentialHash:'0'.repeat(64),modelEnabled:true}).modelAuthorize({operation:'prefetch-model'}),false);
+  const router=T.productionModelRouter({...env,ADAPTIVE_BETA_GEMINI_API_KEY:isolated},base),providers=router.buildTaskProviders('quiz-review');
+  a.deepEqual(providers.map(x=>x.model),['gemini-3.1-flash-lite','gemini-3.5-flash-lite']);
+  await a.rejects(router.requestGeminiHigh({...providers[0],key:legacy},'fixture',[],{}));
+  await a.rejects(router.requestGeminiHigh({...providers[0],model:'gemini-non-lite'},'fixture',[],{}));
+  await a.rejects(router.requestGeminiHigh(providers[0],'fixture',[{}],{}));
+  a.equal(calls,0);await router.requestGeminiHigh(providers[0],'fixture',[],{});a.equal(calls,1);
+ }finally{sql.close();}
+});

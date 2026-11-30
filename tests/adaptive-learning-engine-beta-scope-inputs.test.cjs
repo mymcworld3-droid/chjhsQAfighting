@@ -103,3 +103,15 @@ test('stage8 verified composite confirmation preserves per-book evidence and blo
  await a.rejects(one.append('job',job),e=>e.status===409);
  a.throws(()=>C.validate('scope',{...v,confirmedConceptIds:['forged'],conceptVersions:[{conceptId:'forged',revision:1}]}));
 });
+
+test('teacher assignment reader reuses the caller transaction and denies changed membership, version or teacher approval',async()=>{
+ const {db,n}=await fixture();
+ await db.doc('classrooms/class1').set({id:'class1',ownerUid:'teacher',status:'active',members:[{uid:'u1'}],assignmentIds:['a1']});
+ await db.doc('classroomTeacherAccounts/teacher').set({status:'approved'});
+ await db.doc('classroomAssignments/a1').set({id:'a1',classId:'class1',teacherUid:'teacher',status:'published',subject:'數學A',version:1,questions:[{question:'private fixture',answerIndex:0,knowledge_points:[n.name]}]});
+ const ref={classId:'class1',assignmentId:'a1',version:1},reader=I.createTransactionalTeacherReader({db,now:()=>10});
+ const run=(owner,r=ref)=>db.runTransaction(async tx=>{const result=await reader(tx,owner,r);await tx.assertReadVersions();return result;});
+ a.deepEqual((await run('u1')).points,[n.name]);a.ok(!JSON.stringify(await run('u1')).includes('private fixture'));
+ await a.rejects(run('u2'),e=>e.status===403);await a.rejects(run('u1',{...ref,version:2}),e=>e.status===409);
+ await db.doc('classroomTeacherAccounts/teacher').set({status:'revoked'});await a.rejects(run('u1'),e=>e.status===403);
+});

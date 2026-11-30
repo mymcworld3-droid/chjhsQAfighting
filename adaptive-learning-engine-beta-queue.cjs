@@ -13,7 +13,7 @@ const {grade}=require('./adaptive-learning-engine-beta-grading.cjs');
 const Ledger=require('./adaptive-learning-engine-beta-study-ledger.cjs');
 const Reports=require('./adaptive-learning-engine-beta-report.cjs');
 const {betaCompensation}=require('./question-report-api.cjs');
-const withdrawn=e=>['queue-governance-unavailable','queue-rights-unavailable','queue-evidence-changed','queue-reference-withdrawn','queue-source-withdrawn','queue-question-boundary-mismatch','queue-question-scope-mismatch','queue-signed-evidence-unavailable','scope-graph-changed','reference-evidence-changed','reference-personal-boundary','reference-concept-unconfirmed','reference-concept-unresolved','teacher-scope-changed'].includes(e?.code);
+const withdrawn=e=>['queue-governance-unavailable','queue-rights-unavailable','queue-evidence-changed','queue-reference-withdrawn','queue-source-withdrawn','queue-question-boundary-mismatch','queue-question-scope-mismatch','queue-signed-evidence-unavailable','scope-graph-changed','reference-evidence-changed','reference-personal-boundary','reference-concept-unconfirmed','reference-concept-unresolved','teacher-scope-changed','teacher-scope-forbidden','teacher-scope-unavailable'].includes(e?.code);
 const VERSION='beta-queue-v1',LEASE_MS=60000,MAX_RETRIES=3,MAX_ACTIVE=10;
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const studySessionId=(scopeId,revision)=>'study:'+hash([scopeId,revision]);

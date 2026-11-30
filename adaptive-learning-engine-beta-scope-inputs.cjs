@@ -33,11 +33,9 @@ function validateParts(parts){
 // metadata only. No question, answer, roster or personal name leaves this reader.
 // Active membership, room ownership, teacher approval and assignment version
 // are checked in one database transaction. Legacy untagged points remain unknown.
-function createTeacherReader({resolve=()=>playerRepository.resolve().db,now=Date.now}={}){
- return async(owner,ref)=>{
+function createTransactionalTeacherReader({db,now=Date.now}={}){
+ return async(tx,owner,ref)=>{
   if(!keys(ref,['classId','assignmentId','version'])||!validClassId(ref.classId)||!validClassId(ref.assignmentId)||!Number.isSafeInteger(ref.version)||ref.version<1)fail('invalid-teacher-assignment');
-  const db=resolve();
-  return db.runTransaction(async tx=>{
    const room=(await tx.get(db.collection('classrooms').doc(ref.classId))).data();
    if(!room||room.id!==ref.classId||room.status!=='active'||!room.members?.some(m=>m.uid===owner)||!room.assignmentIds?.includes(ref.assignmentId)||!C.isUid(room.ownerUid))fail('teacher-scope-forbidden',403);
    const assignment=(await tx.get(db.collection('classroomAssignments').doc(ref.assignmentId))).data();
@@ -52,8 +50,10 @@ function createTeacherReader({resolve=()=>playerRepository.resolve().db,now=Date
     parts=validateParts(explicit.parts);
    }
    return {classId:ref.classId,assignmentId:ref.assignmentId,version:assignment.version,subject:assignment.subject,points,parts};
-  });
  };
+}
+function createTeacherReader({resolve=()=>playerRepository.resolve().db,now=Date.now}={}){
+ return async(owner,ref)=>{const db=resolve();return db.runTransaction(tx=>createTransactionalTeacherReader({db,now})(tx,owner,ref));};
 }
 function teacherAllowed(previews,teacher){
  if(teacher.parts){
@@ -235,4 +235,4 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
  };
 }
 function register(app,options){app.post(PATH,createHandler(options));}
-module.exports={PATH,validateParts,createTeacherReader,teacherAllowed,incrementPlan,createInputs,createHandler,register};
+module.exports={PATH,validateParts,createTeacherReader,createTransactionalTeacherReader,teacherAllowed,incrementPlan,createInputs,createHandler,register};

@@ -116,3 +116,6 @@ Adaptive Beta isolated AI readiness 只檢查隔離專用 Actions secret ADAPTIV
 正式 Stage25 read-only workflow 已限定手動觸發（workflow_dispatch），不再因改稽核腳本而自動接觸正式服務。既有 fixture regression 仍正常執行。具備合法證據及完整秘密後，人工配置 repository variable ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY（Ed25519 公鑰，不是私鑰），確認環境與書面授權再執行；缺憑證/空 registry 均 blocked，不豁免正式驗收。
 
 Lite-only 政策：Beta 隔離診斷改用專用 Gemini Flash-Lite 憑證，原有 OpenAI 專用憑證不再讀取。Grounding 若目前 Lite 不支援，回傳不可用，不切換非 Lite 模型。此變更不代表任何適齡或部署驗收已通過。
+
+### 正式模型獨立憑證與教師範圍（最後工程）
+正式 Beta 的模型 worker 只讀 server-side ADAPTIVE_BETA_GEMINI_API_KEY，固定 Gemini 3.5/3.1 Flash-Lite，不使用一般遊戲 GEMINI_API_KEY(S)。獨立 model 簽署 payload 需增加 credentialHash=SHA256(專用 key 的原始 UTF-8 bytes)，由具合法授權的保管者私下計算並簽署；不得把 key 或 digest 放到公開 repo、聊天或稽核輸出。更換 key 必須重新簽署授權，舊收據不能使用。未配置 dedicated key 不允許模型；已核准供應不依賴模型。實際模型合約、適齡、保存政策及 key 所屬帳戶仍由管理者驗證。教師範圍的 membership、assignment、teacher role 與版號使用正式 D1 A 同一派發交易；不跨資料庫推定教師授權。正式 Beta gate 須有有效 Ed25519 公鑰及 registry enable；仍保持硬鎖 false。

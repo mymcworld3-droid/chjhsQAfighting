@@ -522,3 +522,8 @@
 - 注意：修改稽核腳本意外由既有 push path 規則排入正式唯讀稽核 46424794844（非手動 rerun，工具無取消能力，已完成 exit 2）。實查仍 closed-confirmed、empty-registry、gateway/Firebase credentials missing、paidCalls=0、productionWrites=0、releaseApproved=false。不得當作驗收通過。將該正式 workflow 改為 workflow_dispatch only，保留全部驗收，新增獨立公鑰 repo variable 接線；後續普通工程 commit 不再自動打正式服務。只有在具備完整憑證、獨立證據並明確授權後才啟動。第24/25仍 blocked，26硬鎖不變，未部署Render。
 
 - 12c4e27 最終 6 workflows / 24 checks 全成功。81bbf95 完整 regression 46425196267 成功（3743 passed / 0 failed / 1 skipped；完整 signed lifecycle 再次通過）、Pages 成功；正式稽核不再自動觸發。並行 a5b93da WebKit shared-hud 46424590690 在固定低血量首領案例等待勝利 UI 逾時；原測試暫停計時器但 /clock 仍可推進 AI。僅對既有確定性四格與低血量首領 fixture 凍結 world（其他真實 AI/時鐘/警告驗收不變），等待實際 hero motion idle、明確選取 wind-slash、檢查真實 skill API response 及伺服器勝利後再等待雙人 UI；未修改正式遊戲程式，不跳過勝利、獎勵或跨裝置驗收。最新 cross-browser CI 待查。
+
+### 第24–26階段｜最後工程門檻（2026-11-30）
+- b2a3eab shared browser 46425901718 / co-op 46425901695 / tactical 46425901882 成功；後續 main 544f327 4 workflows / 21 checks 全成功，regression 46435485153：3750 pass / 0 fail / 1 skipped，signed lifecycle 再次通過。保留後續 Lite-only 更新。
+- 補強兩個正式接線缺口：教師指定 scope 使用正式 D1 A 的同一派發交易讀取 membership/assignment/version/teacher；撤回及離班等轉現有 invalid 路徑。正式 Beta worker 使用獨立 ADAPTIVE_BETA_GEMINI_API_KEY，固定 Lite allowlist，不使用一般遊戲 GEMINI_API_KEY(S)，signed model receipt 新增 credentialHash 綁定獨立 key；正式 production gate 另檢查明確 registry flag 及 Ed25519 公鑰。新增隔離測試，CI待驗收。未設定 key、未呼叫模型、未跑正式稽核、未部署 Render。
+- 第24仍 skipped（使用者指定），真人搜尋、出題、獨立驗題及實際答題不能記 passed；25仍 blocked：正式 D1/Gateway/Firebase 權限與實際 runtime、合法獨立簽署教材/來源/供應、適齡模型合約/實際帳戶及限額、正式備份保留與隔離恢復、實際性能及成本、人工驗收均未通過；26 hard lock=false。管理者依 release checklist 分項驗收，不得以 CI 取代。

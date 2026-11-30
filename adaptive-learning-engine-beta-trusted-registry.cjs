@@ -49,9 +49,9 @@ function curriculum(b){
  return {records,boundaryRecords};
 }
 const roles=['education','questionGeneration','questionValidation','blindSolve','qualityReview','referenceGeneration'];
-function model(b,binding){
+function model(b,binding,credentialHash=null){
  const p=b.payload;
- if(b.id!=='current'||!exact(p,['provider','accountBinding','evidenceId','educationContractVerified','minorSafetyVerified','privacyVerified','permissions'])||p.provider!=='gemini'||!C.isId(p.accountBinding)||p.accountBinding!==binding||!C.isId(p.evidenceId)||p.educationContractVerified!==true||p.minorSafetyVerified!==true||p.privacyVerified!==true||!exact(p.permissions,roles)||!roles.every(k=>typeof p.permissions[k]==='boolean')||p.permissions.education!==true)fail();
+ if(b.id!=='current'||!exact(p,['provider','accountBinding','evidenceId','educationContractVerified','minorSafetyVerified','privacyVerified','permissions',...(credentialHash?['credentialHash']:[])])||(credentialHash&&p.credentialHash!==credentialHash)||p.provider!=='gemini'||!C.isId(p.accountBinding)||p.accountBinding!==binding||!C.isId(p.evidenceId)||p.educationContractVerified!==true||p.minorSafetyVerified!==true||p.privacyVerified!==true||!exact(p.permissions,roles)||!roles.every(k=>typeof p.permissions[k]==='boolean')||p.permissions.education!==true)fail();
  return {...p.permissions};
 }
 function candidate(b){
@@ -110,7 +110,7 @@ async function verifySignedRegistry(lookup,c,ch,at,key){
  }
  return {...v,evidenceHash:hash([v.evidenceHash,digests])};
 }
-function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Date.now}={}){
+function createTrustedRegistry({db,key,accountBinding,credentialHash=null,modelEnabled=false,now=Date.now}={}){
  requireD1(db);
  const ref=(k,id)=>Q.registryRef(db,k,id);
  const read=async(k,id)=>(await ref(k,id).get()).data()??null;
@@ -125,12 +125,12 @@ function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Dat
  }
  async function modelAuthorize({operation}={}){
   if(!key||!modelEnabled||!accountBinding||operation!=='prefetch-model')return false;
-  try{const b=decode(await read('trustedModel','current'),key,now());return b.kind==='model'&&!b.revoked?model(b,accountBinding):false;}catch{return false;}
+  try{const b=decode(await read('trustedModel','current'),key,now());return b.kind==='model'&&!b.revoked?model(b,accountBinding,credentialHash):false;}catch{return false;}
  }
  async function importPacket(packet,{apply=false}={}){
   const b=decode(packet,key,now());
   if(b.kind==='curriculum'&&!b.revoked)curriculum(b);
-  if(b.kind==='model'&&!b.revoked)model(b,accountBinding);
+  if(b.kind==='model'&&!b.revoked)model(b,accountBinding,credentialHash);
   if(b.kind==='candidate')candidate(b);
   if(b.kind==='policy'&&!b.revoked)policy(b);
   if(b.kind==='study-reviewer'){if(!hex(b.id))fail();if(!b.revoked)reviewer(b);}
@@ -180,15 +180,38 @@ function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Dat
  const lookupRights=async id=>{try{const e=await read('question',id);if(!e||e.question?.questionId!==id)return null;const c={question:e.pendingQuestion,templateProof:e.templateProof,referenceProofs:e.referenceProofs};await verifyDelivery(read,c,hash([c.question,c.templateProof,c.referenceProofs]),now());return read('rights',id);}catch{return null;}};
  return {resolveEvidence,modelAuthorize,importPacket,verifyDelivery,editorForTransaction,readPolicy,lookupRights,reviewerAuthorize,referenceRegistry:References.readers({read,decode,key,now})};
 }
+// Dedicated key only. No legacy game keys, no alternate providers, and no
+// fallback to non-Lite models. Receipt must bind the exact credential bytes.
+const LITE_MODELS=Object.freeze(['gemini-3.5-flash-lite','gemini-3.1-flash-lite']);
+function dedicatedCredential(env){
+ const key=env.ADAPTIVE_BETA_GEMINI_API_KEY;
+ if(typeof key!=='string'||key.length<16||key.length>512||/\s/.test(key))return null;
+ return {key,digest:createHash('sha256').update(key).digest('hex')};
+}
+function productionModelRouter(env=process.env,base=require('./ai-router.js')){
+ return Object.freeze({
+  buildTaskProviders(task,options={}){
+   const c=dedicatedCredential(env);if(!c)return [];
+   const models=task==='quiz-review'?[...LITE_MODELS].reverse():LITE_MODELS;
+   return models.filter(model=>!(options.excludeModels||[]).includes(model)).map(model=>({type:'gemini',name:'adaptive-beta-'+model,model,key:c.key}));
+  },
+  async requestGeminiHigh(provider,prompt,images,options){
+   const c=dedicatedCredential(env);
+   if(!c||provider?.type!=='gemini'||!LITE_MODELS.includes(provider.model)||provider.key!==c.key||images?.length!==0)fail();
+   return base.requestGeminiHigh(provider,prompt,images,options);
+  }
+ });
+}
 function productionRegistry(env=process.env,db){
  const key=env.ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY;
  if(!key||env.ADAPTIVE_BETA_TRUSTED_REGISTRY_ENABLED!=='1')return null;
  if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1')fail();
  db??=require('./adaptive-learning-engine-beta-privacy.cjs').resolveCleanupStore(env);
- return createTrustedRegistry({db,key,accountBinding:env.ADAPTIVE_BETA_GEMINI_AUTHORIZATION_ID,modelEnabled:env.ADAPTIVE_BETA_GEMINI_AUTHORIZED==='1'});
+ const credential=dedicatedCredential(env);
+ return createTrustedRegistry({db,key,accountBinding:env.ADAPTIVE_BETA_GEMINI_AUTHORIZATION_ID,credentialHash:credential?.digest??null,modelEnabled:!!credential&&env.ADAPTIVE_BETA_GEMINI_AUTHORIZED==='1'});
 }
 function productionEditor(env=process.env){
  // Lazy resolution: disabled deployments/catalog previews never need D1.
  return require('./adaptive-learning-engine-beta-scope-editor.cjs').createEditor({resolveEvidence:async selection=>{const r=productionRegistry(env);return r?r.resolveEvidence(selection):{records:[],boundaryRecords:[]};}});
 }
-module.exports={decode,verifySignedRegistry,createTrustedRegistry,productionRegistry,productionEditor};
+module.exports={decode,verifySignedRegistry,createTrustedRegistry,productionRegistry,productionEditor,productionModelRouter};

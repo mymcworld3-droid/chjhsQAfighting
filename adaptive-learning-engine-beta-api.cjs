@@ -12,10 +12,14 @@ function productionStorageConfigured(env){
     return true;
   }catch{return false;}
 }
+function productionTrustConfigured(env){
+  if(env.ADAPTIVE_BETA_TRUSTED_REGISTRY_ENABLED!=='1'||typeof env.ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY!=='string')return false;
+  try{return require('node:crypto').createPublicKey(env.ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY).asymmetricKeyType==='ed25519';}catch{return false;}
+}
 function betaEnabled(env=process.env){
   if(env.ADAPTIVE_LEARNING_ENGINE_BETA!=='1')return false;
   if(['development','test'].includes(env.NODE_ENV))return true;
-  return RELEASE_ADAPTIVE_LEARNING_ENGINE_BETA&&env.NODE_ENV==='production'&&productionStorageConfigured(env);
+  return RELEASE_ADAPTIVE_LEARNING_ENGINE_BETA&&env.NODE_ENV==='production'&&productionStorageConfigured(env)&&productionTrustConfigured(env);
 }
 function createStatusHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req)}={}){
   return async (req,res)=>{
@@ -35,4 +39,4 @@ function register(app,options){
   app.get('/api/adaptive-learning-engine-beta/status',createStatusHandler(options));
   require('./adaptive-learning-engine-beta-study.cjs').register(app,options);
 }
-module.exports={register,betaEnabled,createStatusHandler,productionStorageConfigured};
+module.exports={register,betaEnabled,createStatusHandler,productionStorageConfigured,productionTrustConfigured};

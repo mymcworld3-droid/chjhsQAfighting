@@ -38,3 +38,12 @@ test('stage26 production storage guard cannot override release lock, preview and
  assert.equal(betaEnabled(full),false);
  for(const patch of [{GAME_DATA_BACKEND:'firestore'},{ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED:'0'},{ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED:'0'},{D1_WORKER_URL:'https://user:pass@gateway.example.invalid'},{D1_SERVICE_TOKEN:'short'},{FIREBASE_A_SERVICE_ACCOUNT_JSON:'{}'}])assert.equal(productionStorageConfigured({...full,...patch}),false);
 });
+
+test('eventual production trust guard requires an Ed25519 public key and explicit enable, never opens hard lock',()=>{
+ const {productionTrustConfigured}=require('../adaptive-learning-engine-beta-api.cjs');
+ const {generateKeyPairSync}=require('node:crypto'),key=generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'pem'});
+ const env={ADAPTIVE_BETA_TRUSTED_REGISTRY_ENABLED:'1',ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY:key,NODE_ENV:'production',ADAPTIVE_LEARNING_ENGINE_BETA:'1'};
+ assert.equal(productionTrustConfigured(env),true);assert.equal(betaEnabled(env),false);
+ assert.equal(productionTrustConfigured({...env,ADAPTIVE_BETA_TRUSTED_REGISTRY_ENABLED:'0'}),false);
+ assert.equal(productionTrustConfigured({...env,ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY:'invalid'}),false);
+});

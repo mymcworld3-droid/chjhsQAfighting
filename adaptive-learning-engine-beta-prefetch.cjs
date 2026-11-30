@@ -208,7 +208,7 @@ function createWorker({db,verify,authorize=()=>false,modelAuthorize=()=>false,ed
    // Already verified pool or a recovered, newly approved candidate can become
    // ready with zero model calls. Stage19 rechecks authoritative registry.
    try{await api.advance(work.id,token,'ready');return {status:'ready',ready:ready+1,target:plan.target,workId:work.id};}
-   catch(e){if(e.code!=='queue-governance-unavailable')throw e;}
+   catch(e){if(!['queue-governance-unavailable','queue-signed-evidence-unavailable'].includes(e.code))throw e;}
    if(claim.reviewEvidence){await api.advance(work.id,token,'defer');return finish('awaiting-governance');}
    if(route==='verified-pool'){await api.advance(work.id,token,'reject');return finish('pool-changed');}
    if(!attemptedModel){try{await admission.reserve(x.req,owner,scope,slot,['blind','quality']);}catch(e){if(e.code!=='prefetch-model-budget')throw e;await api.advance(work.id,token,'defer');return finish('busy-or-budget');}}
@@ -222,7 +222,7 @@ function createWorker({db,verify,authorize=()=>false,modelAuthorize=()=>false,ed
    }
    await api.advance(work.id,token,'review',result);
    try{await api.advance(work.id,token,'ready');return {status:'ready',ready:ready+1,target:plan.target,workId:work.id};}
-   catch(e){if(e.code!=='queue-governance-unavailable')throw e;}
+   catch(e){if(!['queue-governance-unavailable','queue-signed-evidence-unavailable'].includes(e.code))throw e;}
    await api.advance(work.id,token,'defer');return finish('awaiting-governance');
   }catch(e){
    if(work&&token)await api.advance(work.id,token,e.code==='queue-prefetch-duplicate'?'reject':'retry').catch(()=>{});

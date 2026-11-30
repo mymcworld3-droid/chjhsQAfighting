@@ -14,7 +14,7 @@ const exact=(o,k)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).len
 const err=(code,status)=>Object.assign(Error(code),{code,status});
 // Preview uses real registry only. Do not mint approvals or enable paid model calls.
 // Full governed reference/model repository injection remains a trusted server task.
-function createPreviewService({db,verify,editor=createEditor(),workerFactory=createWorker,referenceRegistry=null,signedStudySupply=null,trustedRegistry=null,strictProduction=false,modelAuthorize=()=>false,teacherReader,transactionalTeacherReader}){
+function createPreviewService({db,verify,editor=createEditor(),workerFactory=createWorker,referenceRegistry=null,signedStudySupply=null,trustedRegistry=null,strictProduction=false,modelAuthorize=()=>false,router,teacherReader,transactionalTeacherReader}){
  const authorize=async({operation})=>['dispatch','enqueue','worker','prefetch'].includes(operation);
  const registryVerifier=strictProduction?(trustedRegistry?.verifyDelivery??(()=>{throw err('queue-signed-evidence-unavailable',409);})):undefined;
  const editorForTransaction=strictProduction?trustedRegistry?.editorForTransaction:undefined;
@@ -55,15 +55,18 @@ function createPreviewService({db,verify,editor=createEditor(),workerFactory=cre
    return {answerMs:times.length?times[Math.floor(times.length/2)]:15000,prepareMs:15000};
   }
  };
- const worker=workerFactory({db,verify,authorize,editor,editorForTransaction,registryVerifier,teacherReader,transactionalTeacherReader,cache,repo,modelAuthorize});
+ const worker=workerFactory({db,verify,authorize,editor,editorForTransaction,registryVerifier,teacherReader,transactionalTeacherReader,cache,repo,modelAuthorize,router});
  return {queue,worker};
 }
 function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),serviceFactory=()=>{
  if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1'||(env.NODE_ENV==='production'&&env.ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED!=='1'))throw err('study-storage-unavailable',503);
  const db=resolveCleanupStore(env),trusted=require('./adaptive-learning-engine-beta-trusted-registry.cjs');
  const registry=trusted.productionRegistry(env,db);
+ const {createTeacherReader,createTransactionalTeacherReader}=require('./adaptive-learning-engine-beta-scope-inputs.cjs');
+ const teacherReader=createTeacherReader({resolve:()=>db}),transactionalTeacherReader=createTransactionalTeacherReader({db});
+ const router=trusted.productionModelRouter(env);
  const referenceRegistry=registry?.referenceRegistry??{authorize:()=>false,readRevision:()=>null,loadApproved:()=>null,lookupSource:()=>null,lookupReview:()=>null,lookupPatternReview:()=>null};
- return createPreviewService({db,verify,editor:trusted.productionEditor(env),referenceRegistry,trustedRegistry:registry,strictProduction:true,signedStudySupply:registry?.referenceRegistry.loadStudySupply??(()=>[]),modelAuthorize:registry?registry.modelAuthorize:()=>false});
+ return createPreviewService({db,verify,editor:trusted.productionEditor(env),referenceRegistry,trustedRegistry:registry,strictProduction:true,router,teacherReader,transactionalTeacherReader,signedStudySupply:registry?.referenceRegistry.loadStudySupply??(()=>[]),modelAuthorize:registry?registry.modelAuthorize:()=>false});
 }}={}){
  return async(req,res)=>{
   res.set('Cache-Control','private, no-store');
