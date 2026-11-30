@@ -31,5 +31,5 @@ test('pre-existing attained realms survive a later loss and are not retroactivel
 test('only recorded successful clear counts matter, including future dungeon catalog entries',()=>{
  assert.equal(R.dungeonClearCount({weaponDungeonV1:{tickets:100,unlocked:5,clears:[1,2],byDungeon:{other:{clears:[3]}}}}),6);
  const a=G.apply({totalScore:79,weaponDungeonV1:{clears:[999]}},80,{});
- assert.equal(a.score,27);
+ assert.equal(a.score,79);
 });
