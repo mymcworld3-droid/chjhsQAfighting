@@ -111,7 +111,7 @@ function manualLoadout(manualRecord,trainingAccessScore){
   const {equipped,weaponIds}=normalized;
   const manualSkills=[...equipped];
   const manualSkillLevels=Object.fromEntries(manualSkills.map(id=>
-    [id,Manuals.levelForExp(normalized.books[Manuals.BY_SKILL[id].manualId]?.exp)]));
+    [id,Manuals.levelForExp(normalized.books[Manuals.BY_SKILL[id].manualId]?.exp)]).filter(([,level])=>level>1));
   const manualRefinements=Object.fromEntries(Object.entries(normalized.books).map(([id,row])=>[id,Manuals.refinementFor(row)]).filter(([,n])=>n));
   return {trainingAccessScore,manualSkills,manualSkillLevels,manualRefinements,
     manualWeaponIds:[...weaponIds],manualWeaponMode:true,manualRulesVersion:3};
@@ -150,7 +150,7 @@ function upgradeLegacyRoomWeapons(room,uid,user,manualRecord){
   actor.manualWeaponIds=[...equipped];
   actor.manualSkills=[...available];
   actor.manualSkillLevels=Object.fromEntries(available.map(id=>[id,
-    Manuals.levelForExp(manualRecord?.books?.[Manuals.BY_SKILL[id].manualId]?.exp)]));
+    Manuals.levelForExp(manualRecord?.books?.[Manuals.BY_SKILL[id].manualId]?.exp)]).filter(([,level])=>level>1));
   actor.manualRefinements={...loadout.manualRefinements};
   if(Array.isArray(room.manualClearEligible?.[uid]))Rules.trackTrialWeapons(room,actor);
   actor.trainingAccessScore=loadout.trainingAccessScore;
@@ -179,7 +179,7 @@ function refreshWeaponGrowth(room,uid,raw){
   }
   actor.manualSkills=[...ids].filter(id=>Manuals.BY_SKILL[id]);
   actor.manualSkillLevels=Object.fromEntries(actor.manualSkills.map(id=>[id,
-    Manuals.levelForExp(state.books[Manuals.BY_SKILL[id].manualId]?.exp)]));
+    Manuals.levelForExp(state.books[Manuals.BY_SKILL[id].manualId]?.exp)]).filter(([,level])=>level>1));
   actor.manualRefinements=Object.fromEntries(Object.entries(state.books)
     .map(([id,row])=>[id,Manuals.refinementFor(row)]).filter(([,stars])=>stars));
   if(actor.flyingSword){

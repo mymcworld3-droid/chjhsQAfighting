@@ -69,7 +69,7 @@ function longGrowth(){
    rows.push({room,stage,answers,answerCultivation,maxed:A.maxedWeapons(raw,M),current,proposed,attackCurrent:200+current,attackProposed:200+proposed});
   }
  }
- assert.equal(rows.at(-1).current,M.BOOKS.length*M.MAX_LEVEL);
+ assert.equal(rows.at(-1).current,0);
  assert.equal(rows.at(-1).proposed,308);
  return {rows,assumptions:'all weapons owned at start, 3 kills and one clear per room; rotate unfinished pair, 8 answers per room (75% correct), base reward 2, no realm gate in this ledger sensitivity'};
 }

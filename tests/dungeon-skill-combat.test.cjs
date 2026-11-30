@@ -250,14 +250,18 @@ test('stage 13: realtime dungeon skill labels never describe turn cooldowns',()=
   assert.ok(flying.description.includes('沒有回合或冷卻'));
   assert.ok(flying.singleHitDamage>0);
 });
-test('stage 13: server recomputes live attack after scripture mastery changes',()=>{
+test('stage 13: own weapon mastery changes skill damage without collection attack',()=>{
   const record=body(),battle=room(record,beast(7,5,'beast-1',9000));
   const original=cast(battle,record,'dragon-strike',{x:7,y:5});
   const stronger=structuredClone(record);
   stronger.books['body-rock']={exp:M.MAX_EXP};
   const changed=cast(battle,stronger,'dragon-strike',{x:7,y:5});
-  assert.ok(changed.result.totalDamage>original.result.totalDamage);
-  assert.ok(changed.members.a.dungeonAttack>original.members.a.dungeonAttack);
+  assert.equal(changed.result.totalDamage,original.result.totalDamage);
+  assert.equal(changed.members.a.dungeonAttack,original.members.a.dungeonAttack);
+  stronger.books['body-dragon'].exp=M.MAX_EXP;
+  const mastered=cast(battle,stronger,'dragon-strike',{x:7,y:5});
+  assert.ok(mastered.result.totalDamage>original.result.totalDamage);
+  assert.equal(mastered.members.a.dungeonAttack,original.members.a.dungeonAttack);
 });
 
 test('four-step shove follows four consecutive server-confirmed impacts, not a single push',()=>{

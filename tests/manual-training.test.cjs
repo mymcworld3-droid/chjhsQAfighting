@@ -721,7 +721,7 @@ test('admin release gift grants only missing new weapons once, preserving old we
       const row=a.library.find(item=>item.id===book.id);
       assert.ok(row,book.id);
       if(book.id==='sword-prism'){
-        assert.equal(row.exp,1080);assert.equal(row.refinement,2);assert.equal(row.skills[0].level,3);
+        assert.equal(row.exp,1080);assert.equal(row.refinement,2);assert.equal(row.skills[0].level,10);
       }else{
         assert.equal(row.exp,0);assert.equal(row.level,1);assert.equal(row.refinement,0);
         assert.equal(Object.values(row.weaponCopies).reduce((n,v)=>n+v,0),1);

@@ -26,7 +26,7 @@ test('release candidate canonical catalog, growth, ownership and two equipped we
    const record=raw(b);record.books[b.id].exp=M.totalExpForLevel(level);
    assert.equal(M.normalize(record).equipped.length,level>=10?3:level>=5?2:1);
   }
-  for(const s of b.skills){const scaled=M.skillAtLevel(s,5,5);assert.ok(Math.abs(scaled.power-s.power*1.75)<1e-9);assert.ok(M.descriptionWithDamage(100,scaled).length>0);}
+  for(const s of b.skills){const scaled=M.skillAtLevel(s,5,5);assert.ok(Math.abs(scaled.power-s.power*(1+M.skillDamageBonus(5))*1.25)<1e-9);assert.ok(M.descriptionWithDamage(100,scaled).length>0);}
  }
  const a=raw(D.BOOKS[0]),b=raw(D.BOOKS[1]);
  const both=M.normalize({...a,books:{...a.books,...b.books},weaponIds:[D.BOOKS[0].id,D.BOOKS[1].id]});

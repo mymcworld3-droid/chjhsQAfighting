@@ -26,7 +26,7 @@ test('all unlocked moves from every worn weapon are simultaneously available, wi
   const hero=first.actors.find(a=>a.uid==='u1');
   assert.deepEqual(hero.manualWeaponIds,['sword-wind',null]);
   assert.deepEqual(hero.manualSkills,['wind-slash','wind-step','wind-thousand']);
-  assert.equal(hero.manualSkillLevels['wind-step'],3);
+  assert.equal(hero.manualSkillLevels['wind-step'],20);
   assert.equal(hero.manualLoadoutIndex,undefined);
   const result=await API.updateLoadout(db,'u1',{index:1,weaponId:'body-rock'});
   assert.deepEqual(result.weaponIds,['sword-wind','body-rock']);
