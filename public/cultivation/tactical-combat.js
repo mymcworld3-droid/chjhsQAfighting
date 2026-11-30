@@ -1,5 +1,5 @@
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
-import {mountBattleShell,unmountBattleShell,setBattleHeaderContext} from './battle-shell.js?v=20261130-stations-v3';
+import {mountBattleShell,unmountBattleShell,setBattleHeaderContext,registerBattleOverlay,describeBattleSkill} from './battle-shell.js?v=20261130-overlay-v1';
 import './weapon-presentation.js';
 import './battle-presentation.js';
 import './question-presentation.js';
@@ -674,6 +674,7 @@ function renderModernWeaponWheel(hero,locked,mine){
       entry.name+'：尚未達到武器 Lv.'+entry.skill.levelRequired+' 解鎖'):
       entry.name+' · '+price;
     button.setAttribute('aria-label',button.title);
+    describeBattleSkill(button,entry.skill?.description);
   });
 
   empty.hidden=true;
@@ -1130,7 +1131,11 @@ function buildGame(){
     header:$('.tc-top'),title:$('[data-title]'),status:$('[data-turn]'),
     headerActions:$('.tc-top-right'),stage:$('[data-main]'),
     resource:$('.tc-quarter-energy'),actions:$('.tc-quarter-action'),
-    objective:$('[data-objective]'),boss:$('[data-boss-hud]'),overlay:$('[data-modal]')
+    objective:$('[data-objective]'),boss:$('[data-boss-hud]'),overlay:$('[data-modal]'),
+    overlays:{objective:$('[data-objective]'),boss:$('[data-boss-hud]'),notice:$('[data-notice]'),warning:$('[data-boss-announcement]'),
+      inspector:[$('[data-beast-roster]'),$('[data-beast-panel]'),$('[data-seal-inspector-roster]'),$('[data-seal-inspector-panel]')],
+      peek:$('[data-beast-peek]'),scrim:[$('[data-beast-dismiss]'),$('[data-seal-inspector-dismiss]')],
+      loadout:$('[data-loadout-menu]'),skill:$('.tc-skill-info'),dialog:$('[data-modal]')}
   });
   else unmountBattleShell(root);
   renderer=new TacticalRenderer($('canvas'),p=>{if(!busy){
@@ -1466,7 +1471,7 @@ function updateClock(){
   const answerExpired=state.answerDeadlineMs&&now>=state.answerDeadlineMs&&state.actors.some(a=>a.questions<2&&!a.quizExpired);
   if(state.status==='active'&&(state.deadlineMs&&now>=state.deadlineMs||answerExpired)&&!busy&&Date.now()>=deadlineSyncAt){deadlineSyncAt=Date.now()+retryMs;void sync();}
 }
-function showModal(html,{quiz=false,encounter=false,dungeonResult=false}={}){
+function showModal(html,{quiz=false,encounter=false,dungeonResult=false,settlement=false}={}){
   hideBossBanner();beastInspector?.dismiss();sealInspector?.dismiss();
   loadoutMenuOpen=false;renderBattleLoadouts();
   introDemo?.destroy();introDemo=null;
@@ -1475,6 +1480,7 @@ function showModal(html,{quiz=false,encounter=false,dungeonResult=false}={}){
   beastInspector?.refresh();
   $('[data-modal] .tc-dialog').focus({preventScroll:true});
   const modal=$('[data-modal]');
+  registerBattleOverlay(root,quiz?'quiz':(dungeonResult||settlement)?'settlement':'dialog',modal);
   const mathFields=[...modal.querySelectorAll('[data-question-text], .quiz-rich-option, .tc-feedback-text')];
   window.quizMathTypeset?.(mathFields.length?mathFields:modal);
 }
@@ -1619,7 +1625,7 @@ function resultDialog(){
     const rewardSection=presentation.renderSettlement(settlementReward,{emptyText:'本次無額外獎勵；答題紀錄已保存。'});
     const guideCollapse=win&&stage===1&&tutorialStep()>=7&&tutorialStep()<=9
       ?'<button type="button" class="tc-primary" data-tutorial-collapse>收起戰場</button>':'';
-    showModal(`<small>問道試煉 · 第 ${stage} 關</small><h2>${win?'此關已破':'整裝再戰'}</h2><p>${win?'已完成本關目標，前方還有新的地勢與挑戰。':'調整走位與體力分配，再次挑戰本關。'}</p>${globalThis.QABattlePresentation.resultMetrics(me,globalThis.QAQuestionPresentation)}${rewardSection}${manualRecap}${drop?.duplicate&&Number.isInteger(drop.refinement)?`<div class="tc-refinement-result" role="status"><strong>${drop.refinement>drop.previousRefinement?'武器精煉成功':'武器已達滿星'}</strong>${globalThis.QAWeaponPresentation.refinementStars(drop,{previous:celebrateFresh?drop.previousRefinement:drop.refinement})}<small>${esc(drop.name)} · ${drop.refinement>drop.previousRefinement?'精煉 '+drop.previousRefinement+' → '+drop.refinement+' 星':'額外武器已保留'}</small></div>`:drop?.duplicate?'<p>重複武器已收入收藏。</p>':''}${drop&&!drop.duplicate?'<p class="tc-manual-loot">'+(weaponDrop&&settlementReward?'已獲得上述武器，前往修煉查看。':'獲得功法：《'+esc(drop.name)+'》！前往修煉查看。')+'</p>':''}${me.manualLoadoutName?'<p>本場配置：'+esc(me.manualLoadoutName)+'</p>':''}${guideCollapse}<button type="button" class="${guideCollapse?'':'tc-primary'}" data-next-stage>${win?'前往第 '+next+' 關 →':'重試第 '+stage+' 關'}</button><button type="button" data-manual-training>前往功法閣</button><button type="button" data-exit>返回宗門</button>`);
+    showModal(`<small>問道試煉 · 第 ${stage} 關</small><h2>${win?'此關已破':'整裝再戰'}</h2><p>${win?'已完成本關目標，前方還有新的地勢與挑戰。':'調整走位與體力分配，再次挑戰本關。'}</p>${globalThis.QABattlePresentation.resultMetrics(me,globalThis.QAQuestionPresentation)}${rewardSection}${manualRecap}${drop?.duplicate&&Number.isInteger(drop.refinement)?`<div class="tc-refinement-result" role="status"><strong>${drop.refinement>drop.previousRefinement?'武器精煉成功':'武器已達滿星'}</strong>${globalThis.QAWeaponPresentation.refinementStars(drop,{previous:celebrateFresh?drop.previousRefinement:drop.refinement})}<small>${esc(drop.name)} · ${drop.refinement>drop.previousRefinement?'精煉 '+drop.previousRefinement+' → '+drop.refinement+' 星':'額外武器已保留'}</small></div>`:drop?.duplicate?'<p>重複武器已收入收藏。</p>':''}${drop&&!drop.duplicate?'<p class="tc-manual-loot">'+(weaponDrop&&settlementReward?'已獲得上述武器，前往修煉查看。':'獲得功法：《'+esc(drop.name)+'》！前往修煉查看。')+'</p>':''}${me.manualLoadoutName?'<p>本場配置：'+esc(me.manualLoadoutName)+'</p>':''}${guideCollapse}<button type="button" class="${guideCollapse?'':'tc-primary'}" data-next-stage>${win?'前往第 '+next+' 關 →':'重試第 '+stage+' 關'}</button><button type="button" data-manual-training>前往功法閣</button><button type="button" data-exit>返回宗門</button>`,{settlement:true});
     const receiptRoom=state,receiptUid=uid,receiptEpoch=epoch;
     if(celebrateFresh&&$('[data-trial-reward-list]'))presentation.animateInline($('[data-trial-reward-list]'),{
       uid:receiptUid,receiptId:JSON.stringify(['trial',receiptRoom.id,stage,receiptRoom.createdAtMs??null]),reward:settlementReward,

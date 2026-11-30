@@ -342,3 +342,38 @@
 :is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--inner .tc-wheel-name{
   box-sizing:border-box;max-width:100%;font-size:clamp(7px,calc(var(--tc-dial)*.034),13px)!important;
 }
+
+/* Stage 5: shared visual tokens, preserving original overlay geometry. */
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout{
+  --battle-panel-bg:linear-gradient(135deg,#34443a,#24332b 62%,#202d27);
+  --battle-panel-line:#a59168;--battle-panel-paper:#e6d8b8;
+  --battle-panel-shadow:0 12px 32px #101913a8,inset 0 0 0 1px #d2bd7926;
+  --battle-quiz-bg:linear-gradient(115deg,#263b32,#192c26 80%);
+  --battle-quiz-parchment:linear-gradient(110deg,#efe7cf,#e0d6b9);
+  --battle-layer-modal:12;--battle-layer-quiz:30;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout :is([data-battle-overlay="inspector"],[data-battle-overlay="peek"],[data-battle-overlay="loadout"],.tc-modal[data-battle-overlay="dialog"]>.tc-dialog,.tc-modal[data-battle-overlay="settlement"]>.tc-dialog:not(.tc-dungeon-settlement),.dm-victory-panel[data-battle-overlay="settlement"]){
+  background:var(--battle-panel-bg)!important;border-color:var(--battle-panel-line)!important;
+  color:var(--battle-panel-paper);box-shadow:var(--battle-panel-shadow)!important;border-radius:8px!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout :is([data-battle-overlay="inspector"],[data-battle-overlay="loadout"],.dm-victory-panel[data-battle-overlay="settlement"]){overscroll-behavior:contain;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout :is([data-battle-overlay="inspector"],[data-battle-overlay="loadout"],[data-battle-overlay="settlement"],[data-battle-overlay="dialog"]) :is(h2,h3){color:var(--battle-panel-paper);}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-overlay="scrim"]{background:#10191345!important;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-overlay="peek"]{pointer-events:none;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-overlay="notice"]{background:#423a2a;color:#f1dfb6;border-color:#a59168;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-overlay="warning"]{border-color:#d29b72;color:#ffe3bc;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout :is([data-battle-overlay="objective"],[data-battle-overlay="boss"]){pointer-events:none;}
+/* Keep the established full-screen weapon settlement layer (7). */
+#tactical-combat.qa-battle-shell.tc-quarter-layout .tc-modal:is([data-battle-overlay="dialog"],[data-battle-overlay="quiz"],[data-battle-overlay="settlement"]):not(:has(.tc-dungeon-settlement)){z-index:var(--battle-layer-modal)!important;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-overlay="quiz"]{background:var(--battle-quiz-bg)!important;}
+#dungeon-map-view.qa-battle-shell.tc-quarter-layout [data-battle-overlay="quiz"]{z-index:var(--battle-layer-quiz)!important;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-overlay="quiz"] :is(.tc-question-sheet.glass-panel,.dm-quiz-question-sheet.tc-question-sheet){
+  background:var(--battle-quiz-parchment)!important;border-color:#c5b480!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-overlay="quiz"] :is(.tc-dialog-heading,.dm-quiz-top) small{color:#c6b99c!important;}
+#tactical-combat.qa-battle-shell.tc-quarter-layout .tc-dungeon-settlement{
+  background:radial-gradient(ellipse at 50% 12%,#495c50,#2b3a32 45%,#222e28 85%)!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout :is([data-battle-overlay="inspector"],[data-battle-overlay="loadout"],[data-battle-overlay="dialog"],[data-battle-overlay="quiz"],[data-battle-overlay="settlement"]) button:focus-visible{
+  outline:2px solid #b4d8bc;outline-offset:2px;
+}

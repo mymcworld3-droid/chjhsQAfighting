@@ -1,3 +1,4 @@
+import {describeBattleSkill} from './battle-shell.js?v=20261130-overlay-v1';
 import {skillArt} from './manual-art.js';
 import { dungeonEnergySegments } from './dungeon-quarter-controls.js';
 import { weaponRailOptions, createActionWheel, placeActionStation, actionStationGlyph, setActionStationCost, installActionStations } from './tactical-wheel-rails.js?v=20261130-stations-v3';
@@ -201,6 +202,7 @@ function renderDungeonModernWheel(wheel,{weaponIds,selectedWeaponSlot=-1,options
     setActionStationCost(button,price);
     button.title=item.locked?'尚未達到武器熟練等級':item.name+' · '+price+(typeof item.cost==='number'&&item.cost>stamina?' · 體力不足，還需要 '+(item.cost-stamina)+' 點':'');
     button.setAttribute('aria-label',button.title);
+    describeBattleSkill(button,item.description);
   }
 
   empty.hidden=true;

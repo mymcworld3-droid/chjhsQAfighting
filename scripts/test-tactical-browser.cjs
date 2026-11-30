@@ -1107,6 +1107,7 @@ async function main(){
           assert.match(await quick.locator('[data-seal-inspector-roster]').textContent(),/護靈陣眼/);
           await quick.locator('[data-seal-inspector-select]').first().click();
           await quick.locator('[data-seal-inspector-panel]').waitFor({state:'visible'});
+          assert.equal(await quick.locator('[data-seal-inspector-panel]').getAttribute('data-battle-overlay'),'inspector');
           assert.ok((await quick.locator('[data-seal-inspector-panel]').textContent()).includes('2 / 2'));
           await quick.screenshot({path:path.join(output,'seal-inspector-landscape.png')});
           await quick.locator('[data-seal-inspector-range]').click();
@@ -1171,6 +1172,7 @@ async function main(){
         await quick.evaluate(()=>document.querySelector('#tactical-combat [data-sync]').click());
         await quick.waitForFunction(()=>document.querySelector('[data-boss-phase]')?.textContent==='第二階段');
         assert.equal(await quick.locator('[data-boss-hud]').getAttribute('data-phase'),'2');
+        assert.equal(await quick.locator('[data-boss-hud]').getAttribute('data-battle-overlay'),'boss');
         assert.equal(await quick.locator('[data-boss-health]').getAttribute('aria-valuenow'),String(boss.hp));
         assert.match(await quick.locator('[data-boss-intent]').textContent(),/第二階段攻擊/);
         await quick.locator('[data-boss-announcement]').waitFor({state:'visible'});

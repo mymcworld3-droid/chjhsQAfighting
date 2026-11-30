@@ -1112,6 +1112,8 @@ async function main(){
         return n&&{art:getComputedStyle(n).backgroundImage,end:n.querySelectorAll('[data-end]').length,sliders:n.querySelectorAll('.tc-rightwheel-v3 .tc-rw-slider').length,stations:n.querySelectorAll('[data-station-kind]').length};
       });
       assert(action&&action.art.includes('battle-action-jade.svg')&&action.end===0&&action.sliders===0&&action.stations>0,'real-time co-op shares material without adding end-turn');
+      assert.equal(await a.page.locator('[data-dm-victory]').getAttribute('data-battle-overlay'),'settlement');
+      assert.equal(await a.page.locator('.dm-quiz-panel').getAttribute('data-battle-overlay'),'quiz');
       const claim=a.page.locator('[data-dm="claim-victory"]:not([disabled])');
       await claim.waitFor();await claim.scrollIntoViewIfNeeded();
       const rect=await claim.boundingBox();

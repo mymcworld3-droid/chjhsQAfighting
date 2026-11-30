@@ -66,3 +66,23 @@ test('shared header preserves nodes and restores legacy layout',async()=>{
   unmountBattleHeader(root);
   assert.deepEqual(header.children,[title,headerActions]);assert.deepEqual(headerActions.children,[button,status]);assert.deepEqual(stage.children,[canvas,objective,boss]);
 });
+
+test('overlay manager registers existing nodes, changes kind and restores metadata without changing visibility',async()=>{
+  const {mountBattleOverlays,registerBattleOverlay,unmountBattleOverlays}=await load();
+  const panel={dataset:{},hidden:true},quiz={dataset:{battleOverlay:'previous'},hidden:false},outside={dataset:{}};
+  const root={contains:n=>n===panel||n===quiz};
+  const manager=mountBattleOverlays(root,{inspector:panel,quiz,notice:outside});
+  assert.equal(panel.dataset.battleOverlay,'inspector');assert.equal(outside.dataset.battleOverlay,undefined);
+  assert.deepEqual(manager.visible(),['quiz']);
+  assert(registerBattleOverlay(root,'settlement',panel));assert.equal(panel.hidden,true);
+  panel.hidden=false;assert.deepEqual(manager.visible(),['settlement','quiz']);
+  assert.equal(registerBattleOverlay(root,'invalid',panel),false);
+  unmountBattleOverlays(root);assert.equal(panel.dataset.battleOverlay,undefined);assert.equal(quiz.dataset.battleOverlay,'previous');
+  assert.equal(panel.hidden,false);assert.equal(quiz.hidden,false);
+});
+test('skill description retains accessible name and exact cost',async()=>{
+  const {describeBattleSkill}=await load();const attrs={'aria-label':'直拳 · 2 體力'};
+  const button={title:'',getAttribute:k=>attrs[k],setAttribute:(k,v)=>attrs[k]=v,removeAttribute:k=>delete attrs[k]};
+  describeBattleSkill(button,'向前攻擊');assert.equal(button.title,'直拳 · 2 體力 · 向前攻擊');assert.equal(attrs['aria-label'],'直拳 · 2 體力');
+  describeBattleSkill(button,'');assert.equal(button.title,'直拳 · 2 體力');assert.equal(attrs['aria-description'],undefined);
+});
