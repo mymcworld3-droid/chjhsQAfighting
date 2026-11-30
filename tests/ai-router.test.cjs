@@ -199,3 +199,23 @@ test('no Lite key means fail closed even if legacy provider credentials are conf
     assert.deepEqual(router.buildTaskProviders('quiz-escalate'),[]);
   });
 });
+
+test('Lite REST sends requested reasoning level and image payload without invoking another provider', async t=>{
+  const names=['GEMINI_API_KEY','GEMINI_API_KEYS','GEMINI_MODELS','GEMINI_MODEL'];
+  const old=Object.fromEntries(names.map(k=>[k,process.env[k]]));
+  t.after(()=>{for(const k of names)old[k]===undefined?delete process.env[k]:process.env[k]=old[k];});
+  process.env.GEMINI_API_KEY='thinking-fixture-key';delete process.env.GEMINI_API_KEYS;process.env.GEMINI_MODELS='gemini-3.1-flash-lite';
+  const seen=[];
+  t.mock.method(global,'fetch',async(url,init)=>{
+    assert.match(url,/\/models\/gemini-3\.[15]-flash-lite:generateContent$/);
+    seen.push(JSON.parse(init.body));
+    return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:'{"ok":true}'}]}}]})};
+  });
+  for(const thinkingLevel of ['MINIMAL','LOW','MEDIUM','HIGH']) {
+    const answer=await router.generateJSON('mock exercise',{task:'quiz-generate',thinkingLevel});
+    assert.equal(answer.data.ok,true);
+  }
+  await router.requestGeminiHigh({type:'gemini',name:'fixture',model:'gemini-3.1-flash-lite',key:'thinking-fixture-key'},'image fixture',[{mimeType:'image/png',data:'fixture'}],{thinkingLevel:'MEDIUM'});
+  assert.deepEqual(seen.map(x=>x.generationConfig.thinkingConfig.thinkingLevel),['MINIMAL','LOW','MEDIUM','HIGH','MEDIUM']);
+  assert.deepEqual(seen[4].contents[0].parts[1].inlineData,{mimeType:'image/png',data:'fixture'});
+});

@@ -77,7 +77,7 @@ test('enhanced body-technique selectors, marker and persistent badge are wired t
   assert.match(modern,/button\.classList\.toggle\('is-focus-empowered',empowered\)/);
   assert.match(style,/\.tc-rw-sector--inner\.is-focus-empowered \.tc-rw-sector-label/);
   assert.match(ui,/focusBadge\.hidden=!active/);
-  assert.match(ui,/金身蓄勢 '\+focusTurns\+'\/2 回合/);
+  assert.match(ui,/金身蓄勢 '\+\(isDemonDomain\(\)\?focusTurns\*8\+' 秒週期':focusTurns\+'\/2 回合'\)/);
   assert.match(ui,/tactical-focus-effects\.css\?v=/);
   assert.match(style,/\.tc-wheel-options>\.tc-sector\[data-wheel-choice\]\.is-focus-empowered\[aria-pressed\]/);
   assert.match(style,/background:linear-gradient\(115deg,#fff3c1/);

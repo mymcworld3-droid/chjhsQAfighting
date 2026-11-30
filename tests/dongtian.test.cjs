@@ -386,11 +386,13 @@ test('Dongtian scripts are syntactically valid', () => {
   execFileSync(process.execPath, ['--check', join(root, 'public/cultivation/dongtian.js')]);
 });
 
-test('Dongtian API supports multimodal Gemini and OpenAI-compatible payloads', () => {
-  assert.match(apiSource, /inlineData/);
-  assert.match(apiSource, /type: 'image_url'/);
+test('Dongtian multimodal images use the shared Lite-only REST transport', () => {
+  const routerSource=readFileSync(join(root,'ai-router.js'),'utf8');
+  assert.match(apiSource, /aiRouter\.requestGeminiHigh\(provider, prompt, images/);
+  assert.match(routerSource, /inlineData: \{ mimeType: image\.mimeType, data: image\.data \}/);
+  assert.doesNotMatch(apiSource, /chat\/completions|type: 'image_url'/);
   assert.match(apiSource, /MAX_IMAGES = 8/);
-  assert.match(apiSource, /maxOutputTokens: 16384/);
+  assert.match(apiSource, /maxOutputTokens:\s*16384/);
 });
 
 
