@@ -9,7 +9,7 @@ const P=require('./adaptive-learning-engine-beta-scheduler.cjs');
 const Cache=require('./adaptive-learning-engine-beta-reference-cache.cjs');
 const A=require('./adaptive-learning-engine-beta-reference-patterns.cjs');
 const T=require('./adaptive-learning-engine-beta-fetch.cjs');
-const {describeTask}=require('./adaptive-learning-engine-beta-gemini-contract.cjs');
+const {describeTask,thinkingForDifficulty}=require('./adaptive-learning-engine-beta-gemini-contract.cjs');
 const {quota}=require('./adaptive-learning-engine-beta-search.cjs');
 const GENERATOR_VERSION='beta-generator-v1';
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -136,7 +136,7 @@ function createGenerator({authorize=()=>false,router=require('./ai-router.js'),c
    if(!provider)fail('generation-provider-unconfigured',503);
    await fresh();spend('search');
    const signal=AbortSignal.timeout(30000);
-   let raw;try{raw=await T.abortable(Promise.resolve().then(()=>router.requestGeminiHigh(provider,prompt,[],{signal,maxOutputTokens:4096})),signal);}
+   let raw;try{raw=await T.abortable(Promise.resolve().then(()=>router.requestGeminiHigh(provider,prompt,[],{signal,maxOutputTokens:4096,thinkingLevel:thinkingForDifficulty(p.difficulty)})),signal);}
    catch(e){if(e?.httpStatus===429){budget.coolDown(60000);fail('generation-rate-limited',429);}fail('generation-provider-failed',503);}
    await fresh();
    const candidate=validateDraft(raw,p,targets,tools,refs,{uuid,now});

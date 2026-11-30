@@ -20,6 +20,12 @@ test('random quizzes ignore saved custom ranges while focused quizzes still hono
   assert.equal(requests[0].specificTopic, undefined);
   assert.equal(requests[0].level, '國中一年級');
   assert.ok(requests[0].subject);
+  assert.equal(requests[0].difficulty,'medium');
+  await context.fetchQuiz(undefined,{slot:0,warmup:true});
+  assert.equal(requests[1].difficulty,'easy');
+  assert.equal(requests[1].specificTopic,undefined);
+  await context.fetchQuiz(undefined,{slot:1,warmup:false});
+  assert.equal(requests[2].difficulty,'medium');
   const cacheSource = legacy.slice(legacy.indexOf('function soloQuestionScope() {'), legacy.indexOf('function syncSoloQuestionCache() {'));
   vm.runInContext(cacheSource + '\nthis.scope = soloQuestionScope;', context);
   const first = context.scope();
@@ -28,8 +34,8 @@ test('random quizzes ignore saved custom ranges while focused quizzes still hono
   assert.equal(context.scope(), first, 'obsolete ranges no longer change the random cache identity');
   player.gameSettings.sourceMode = 'focused';
   await context.fetchQuiz();
-  assert.equal(requests[1].subject, '歷史');
-  assert.match(requests[1].specificTopic, /歷史章節/);
+  assert.equal(requests[3].subject, '歷史');
+  assert.match(requests[3].specificTopic, /歷史章節/);
   assert.notEqual(context.scope(), first);
 });
 

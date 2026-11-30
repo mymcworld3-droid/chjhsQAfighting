@@ -2621,8 +2621,8 @@ async function fillBuffer({ firstReady = false } = {}) {
     const uid = auth.currentUser?.uid || '';
     const revision = soloCacheRevision;
     if (isFetchingBuffer) return firstReady ? bufferNextQuestionPromise : bufferFillPromise;
-    const focused = currentUserData?.gameSettings?.sourceMode === 'focused';
-    const bufferSize = focused ? 10 : BUFFER_SIZE;
+    const aiStudy = currentUserData?.gameSettings?.sourceMode !== 'bank';
+    const bufferSize = aiStudy ? 10 : BUFFER_SIZE;
     const challenge = pendingSoloChallenge();
     const needsChallenge = () => challenge && soloQuestionCache.pendingCount() <= bufferSize &&
         ![soloQuestionCache.getActive(), ...soloQuestionCache.getQueue()].some(quiz => matchesSoloChallenge(quiz, challenge));
@@ -2638,19 +2638,19 @@ async function fillBuffer({ firstReady = false } = {}) {
         try {
             while ((soloQuestionCache.pendingCount() < bufferSize || needsChallenge()) && current()) {
                 const target = needsChallenge() ? challenge : null;
-                const cold = focused && !target && soloQuestionCache.pendingCount() === 0;
+                const cold = aiStudy && !target && soloQuestionCache.pendingCount() === 0;
                 // Prioritize the first question; subsequent independent slots can run concurrently.
-                const width = focused && !cold && !target ? Math.min(3,bufferSize-soloQuestionCache.pendingCount()) : 1;
+                const width = aiStudy && !cold && !target ? Math.min(3,bufferSize-soloQuestionCache.pendingCount()) : 1;
                 let added = 0, challengeMiss = false;
                 await Promise.all(Array.from({length:width},(_,slot)=>(async()=>{
                     try {
-                        const question = await fetchOneQuestion(target?.unit, focused ? {slot,warmup:cold} : undefined);
+                        const question = await fetchOneQuestion(target?.unit, aiStudy ? {slot,warmup:cold} : undefined);
                         // Do not insert old-account/range results, or duplicate solving skeletons from a concurrent wave.
                         if (!soloQuestionCache.isCurrent(uid, scope) || auth.currentUser?.uid !== uid ||
                             soloQuestionScope() !== scope || soloCacheRevision !== revision) return;
                         const template = question?.meta?.template_id;
                         const recent = [...soloQuestionCache.getQueue(),soloQuestionCache.getActive(),...soloQuestionCache.getHistory().slice(-18)];
-                        if (focused && template && recent.some(q=>(q?.meta?.template_id||q?.template_id)===template)) return;
+                        if (aiStudy && template && recent.some(q=>(q?.meta?.template_id||q?.template_id)===template)) return;
                         if (!soloQuestionCache.append(question)) return;
                         added++;
                         quizBuffer = soloQuestionCache.getQueue();
@@ -2706,7 +2706,7 @@ async function takeSoloQuestion({ isCurrent = () => true, onEmpty = () => {} } =
         }
     }
     if (!quiz) {
-        const generated = await fetchOneQuestion(challenge?.unit);
+        const generated = await fetchOneQuestion(challenge?.unit, {slot:0,warmup:!challenge});
         if (!current()) return null;
         quiz = takeNext();
         if (quiz) soloQuestionCache.append(generated);
@@ -3172,6 +3172,8 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
         const allSubjects = ["國文", "英文", "數學", "公民", "歷史", "地理", "物理", "化學", "生物"];
         let targetSubject = allSubjects[Math.floor(Math.random() * allSubjects.length)];
         finalDifficulty = getSmartDifficulty(targetSubject);
+        // One cold-start basic question, then resume the comprehensive difficulty policy unchanged.
+        if (prefetch?.warmup === true && prefetch.slot === 0) finalDifficulty = 'easy';
         
         try {
             const response = await (typeof authenticatedMainFetch === "function" ? authenticatedMainFetch : fetch)("/api/generate-quiz", {

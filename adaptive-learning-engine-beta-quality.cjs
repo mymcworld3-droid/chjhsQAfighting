@@ -3,7 +3,7 @@
 const A=require('./adaptive-learning-engine-beta-reference-patterns.cjs');
 const T=require('./adaptive-learning-engine-beta-fetch.cjs');
 const {quota}=require('./adaptive-learning-engine-beta-search.cjs');
-const {describeTask}=require('./adaptive-learning-engine-beta-gemini-contract.cjs');
+const {describeTask,thinkingForDifficulty}=require('./adaptive-learning-engine-beta-gemini-contract.cjs');
 const VERSION='beta-quality-gemini-v1';
 const DIMENSIONS=Object.freeze(['clarity','completeness','concision','scope','reasoningValidity','answerUniqueness','distractorQuality','contextAuthenticity','challenge','referenceRelevance']);
 const FATAL=Object.freeze(['out-of-scope','unverified-prerequisite','wrong-reasoning','wrong-answer','ambiguous','missing-conditions','multiple-answers','no-answer','invalid-unit','misleading-distractor','fake-literacy','unverified-real-world','unsafe-or-private','difficulty-mismatch']);
@@ -74,7 +74,7 @@ function createQualityReviewer({authorize=()=>false,router=require('./ai-router.
    spend('search');
    const signal=AbortSignal.timeout(timeoutMs);
    try{
-    const raw=await T.abortable(Promise.resolve().then(()=>router.requestGeminiHigh(provider,prompt,[],{signal,maxOutputTokens:3072})),signal);
+    const raw=await T.abortable(Promise.resolve().then(()=>router.requestGeminiHigh(provider,prompt,[],{signal,maxOutputTokens:3072,thinkingLevel:thinkingForDifficulty(question.difficulty,true)})),signal);
     if(!permitted(await authorize()))return uncertain('quality-not-authorized');
     return evaluate(question,input,raw);
    }catch(e){if(e?.httpStatus===429)budget.coolDown(60000);return uncertain(signal.aborted?'quality-timeout':e?.httpStatus===429?'quality-rate-limited':'quality-provider-failed');}

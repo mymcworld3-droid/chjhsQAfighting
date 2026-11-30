@@ -26,8 +26,8 @@ function planSupply({ready,inFlight,answerMs,prepareMs,globalSlots,remainingCall
   positive(answerMs,'answerMs'); positive(prepareMs,'prepareMs');
   if(ready+inFlight>10) throw new RangeError('queue capacity');
   const ratio=prepareMs/answerMs;
-  const target=Math.min(8,Math.max(5,Math.ceil(ratio)+4));
-  const concurrency=Math.min(4,Math.max(1,Math.ceil(ratio)+1));
+  const target=Math.min(10,Math.max(5,Math.ceil(ratio)+4));
+  const concurrency=Math.min(3,Math.max(1,Math.ceil(ratio)+1));
   // Each generated question reserves one generation and two independent reviews.
   // Retries and provider-specific costs require separate reservation in durable scheduler.
   const slots=Math.max(0,Math.min(concurrency-inFlight,globalSlots,Math.floor(remainingCalls/3),target-ready-inFlight,10-ready-inFlight));

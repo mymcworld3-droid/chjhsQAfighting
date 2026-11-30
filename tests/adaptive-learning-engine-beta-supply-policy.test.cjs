@@ -8,7 +8,7 @@ test('cold first question is urgent, generation reserves both reviews',()=>{
 });
 test('fast answering raises bounded target and concurrency',()=>{
  const fast=planSupply({...base,answerMs:1000});const slow=planSupply({...base,answerMs:60000});
- assert.ok(fast.target>slow.target);assert.ok(fast.generate>slow.generate);assert.equal(fast.concurrency,4);
+ assert.ok(fast.target>slow.target);assert.ok(fast.generate>slow.generate);assert.equal(fast.concurrency,3);assert.equal(fast.target,10);
 });
 test('in-flight tasks, global capacity, and review budget cap new work',()=>{
  assert.equal(planSupply({...base,ready:6,inFlight:4}).generate,0);
@@ -30,4 +30,13 @@ test('only separately authorized reference metadata is eligible',()=>{
  assert.equal(referenceEligible(licensed),true);
  for(const patch of [{origin:'google-grounding'},{origin:'google-grounding-derived'},{origin:'unknown'},{rightsStatus:'unknown'},{allowSharedReuse:false},{allowGeneration:false},{allowAnalysis:false},{revoked:true},{rightsEvidenceId:''}])assert.equal(referenceEligible({...licensed,...patch}),false);
  assert.equal(referenceEligible(null),false);
+});
+
+test('Beta maps five difficulty levels to Lite strengths without dropping review stages',()=>{
+ const {thinkingForDifficulty}=require('../adaptive-learning-engine-beta-gemini-contract.cjs');
+ assert.deepEqual([1,2,3,4,5].map(d=>thinkingForDifficulty(d)),['MINIMAL','LOW','MEDIUM','HIGH','HIGH']);
+ assert.deepEqual([1,2,3,4,5].map(d=>thinkingForDifficulty(d,true)),['MEDIUM','MEDIUM','HIGH','HIGH','HIGH']);
+ assert.throws(()=>thinkingForDifficulty(0));
+ const p=planSupply({...base,ready:1,inFlight:2,answerMs:1000,prepareMs:30000});
+ assert.equal(p.target,10);assert.equal(p.concurrency,3);assert.equal(p.generate,1);assert.equal(p.reserveCalls,3);
 });

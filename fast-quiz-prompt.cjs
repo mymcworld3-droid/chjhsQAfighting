@@ -1,6 +1,6 @@
 'use strict';
 // Compact generation instruction. Existing server validation is always retained.
-const MODES = new Set(['raid-quick-simple', 'raid-standard', 'battle-fast', 'immortal-fast', 'immortal-avatar', 'meditation-literacy','tactical','focused-fast']);
+const MODES = new Set(['raid-quick-simple', 'raid-standard', 'battle-fast', 'immortal-fast', 'immortal-avatar', 'meditation-literacy','tactical','focused-fast','comprehensive-fast']);
 const { ANSWER_AND_EXPLANATION_RULES, subjectReliabilityPrompt } = require('./quiz-answer-prompt.cjs');
 const {COMPACT_VISUAL_PROMPT}=require('./question-visual-prompt.cjs');
 const Knowledge = require('./public/cultivation/knowledge-points.js');
@@ -9,7 +9,7 @@ function quickQuizPrompt({ mode, subject, level, topic, rank, difficulty, previo
   if (!MODES.has(mode)) throw new Error('Unsupported fast quiz mode');
   const safe = (value, n=140) => String(value ?? '').slice(0,n);
   const quick = mode === 'raid-quick-simple';
-  const topicLimit = ['tactical','focused-fast'].includes(mode) ? 240 : 180;
+  const topicLimit = ['tactical','focused-fast','comprehensive-fast'].includes(mode) ? 240 : 180;
   const previous = previousQuestions.slice(-10).map(value => safe(value,140));
   const previousForms = previousMeta.slice(-7).map(item => [safe(item.concept_id,45),safe(item.template_id,60),safe(item.question_form,35)]);
   const spec = {
@@ -26,7 +26,7 @@ function quickQuizPrompt({ mode, subject, level, topic, rank, difficulty, previo
   return [
     '你是台灣國教專業教師。只出一道高品質繁體中文單選題，回傳純 JSON。',
     ANSWER_AND_EXPLANATION_RULES,
-    mode==='focused-fast' ? '快速題必須使用完整純文字及 TeX，不依賴圖形、圖表或外部資料；只考一步基本觀念或計算。' : COMPACT_VISUAL_PROMPT,
+    ['focused-fast','comprehensive-fast'].includes(mode) ? '快速題必須使用完整純文字及 TeX，不依賴圖形、圖表或外部資料；只考一步基本觀念或計算。' : COMPACT_VISUAL_PROMPT,
     subjectReliabilityPrompt(subject),
     '科目='+safe(subject,40)+'；程度='+safe(level,32)+'；指定範圍='+safe(topic,topicLimit)+'；難度='+
       (quick?'easy':safe(difficulty,16))+'；段位='+Number(rank||0)+'；隨機種子='+safe(randomSeed,24),

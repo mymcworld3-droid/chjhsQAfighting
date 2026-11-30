@@ -1051,14 +1051,14 @@ async function generateQuiz(req, res) {
                 const facet=adaptiveContext?.target(index),taskDifficulty=facet?.difficulty||difficulty;
                 const taskQuality=adaptiveContext?qualityPolicy(subject,taskDifficulty):quality;
                 const adaptiveFields=adaptiveContext?{adaptive_scope_id:adaptiveContext.scope.scopeId,adaptive_facet_id:facet.id,adaptive_difficulty:taskDifficulty}:null;
-                const focusedFast = !!adaptiveContext && (!quizMode || quizMode === 'solo') && !correction && taskDifficulty === 'easy';
-                const base = (combatFastMode || focusedFast) ? quickQuizPrompt({
-                    mode: focusedFast ? 'focused-fast' : String(quizMode), subject, level, topic: targetTopic, rank, difficulty:taskDifficulty,
+                const studyFast = (!quizMode || quizMode === 'solo') && !correction && !req.body?.soloExtension && taskDifficulty === 'easy';
+                const base = (combatFastMode || studyFast) ? quickQuizPrompt({
+                    mode: studyFast ? (adaptiveContext ? 'focused-fast' : 'comprehensive-fast') : String(quizMode), subject, level, topic: targetTopic, rank, difficulty:taskDifficulty,
                     previousQuestions, previousMeta, targetForm:task.form, quality:taskQuality,adaptiveFields,
                     knowledgePointId: targetKnowledgePointId, generationTaskId:task.id,
                     retryIssue: lastGenerationIssue, randomSeed
                 }) : generationPrompt(task.form, task.id,{difficulty:taskDifficulty,quality:taskQuality,adaptiveFields}) + retryCorrection;
-                return taskPlan.prompt(base, index)+(useReferences?referencePrompt(referencesFor(facet)):'')+curriculumInstruction+(adaptiveContext?adaptiveLearning.prompt(adaptiveContext,index):'')+exclusionInstruction+
+                return taskPlan.prompt(base, index)+(studyFast ? '\n'+topicDescription+'\n'+diagnosticInfo : '')+(useReferences?referencePrompt(referencesFor(facet)):'')+curriculumInstruction+(adaptiveContext?adaptiveLearning.prompt(adaptiveContext,index):'')+exclusionInstruction+
                     (meditationMode?'\n'+MeditationLiteracy.prompt(meditationContext):'')+
                     (correctionScope?'\n'+correctionScope:'');
             };
@@ -1134,8 +1134,8 @@ async function generateQuiz(req, res) {
                 } catch (error) {
                     if (!correction || !Array.isArray(error.attempts)) throw error;
                     // The router could not obtain a valid verdict from Lite. Use
-                    // the reserved Flash review without regenerating the candidate.
-                    checked = await aiRouter.generateJSON(reviewPrompt, {...reviewOptions, task:'quiz-escalate'});
+                    // higher-thinking Lite review without regenerating the candidate.
+                    checked = await aiRouter.generateJSON(reviewPrompt, {...reviewOptions, task:'quiz-escalate', thinkingLevel:'HIGH'});
                 }
                 if (scopeExclusions.length && checked.data.excluded !== false)
                     throw Object.assign(new Error('題目涉及玩家已排除的考法'),{code:'quiz-review-rejected'});
@@ -1277,9 +1277,9 @@ async function generateQuiz(req, res) {
             // Legacy OpenAI-only deployments retain their existing semantics.
             const deliveredFacet = adaptiveContext?.plan.facets.find(f=>f.id===parsed.adaptive?.facetId);
             const tacticalArchiveTarget = useReferences ? bankTargetFor(deliveredFacet, deliveredDifficulty) : bankTarget;
-            // Only ordinary focused one-step questions may use the fast, unreviewed delivery path.
+            // Only ordinary learning-mode one-step questions may use fast, unreviewed delivery.
             // Exclusions, visual evidence, corrections and extensions retain independent review.
-            const fastUnreviewed = !!adaptiveContext && (!quizMode || quizMode === 'solo') &&
+            const fastUnreviewed = (!quizMode || quizMode === 'solo') &&
                 !correction && !req.body?.soloExtension && deliveredDifficulty === 'easy' &&
                 parsed.reasoning_steps === 1 && ['direct-application','comparison','error-analysis'].includes(parsed.question_form) &&
                 !VisualEngine.hasQuestion(parsed) && !scopeExclusions.length;

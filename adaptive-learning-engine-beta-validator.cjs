@@ -6,7 +6,7 @@ const S=require('./adaptive-learning-engine-beta-reference-search.cjs');
 const K=require('./adaptive-learning-engine-beta-knowledge.cjs');
 const Supply=require('./adaptive-learning-engine-beta-supply.cjs');
 const T=require('./adaptive-learning-engine-beta-fetch.cjs');
-const {describeTask}=require('./adaptive-learning-engine-beta-gemini-contract.cjs');
+const {describeTask,thinkingForDifficulty}=require('./adaptive-learning-engine-beta-gemini-contract.cjs');
 const {quota}=require('./adaptive-learning-engine-beta-search.cjs');
 const VERSION='beta-validator-v1',DETERMINISTIC='beta-deterministic-v1',BLIND='beta-blind-gemini-v1';
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -183,7 +183,7 @@ function createValidator({authorize=()=>false,router=require('./ai-router.js'),e
    const qualityJob=qualityReviewer?Promise.resolve().then(()=>qualityReviewer({owner,question:q,targets,tools,referencePatterns})).catch(()=>({decision:'uncertain',reason:'quality-provider-failed',assessment:null})):Promise.resolve(null);
    const signal=AbortSignal.timeout(timeoutMs);
    let result;try{
-    const raw=await T.abortable(Promise.resolve().then(()=>router.requestGeminiHigh(provider,prompt,[],{signal,maxOutputTokens:2048})),signal);
+    const raw=await T.abortable(Promise.resolve().then(()=>router.requestGeminiHigh(provider,prompt,[],{signal,maxOutputTokens:2048,thinkingLevel:thinkingForDifficulty(q.difficulty,true)})),signal);
     result=compareBlind(q,raw);
    }catch(e){
     if(e?.httpStatus===429)budget.coolDown(60000);

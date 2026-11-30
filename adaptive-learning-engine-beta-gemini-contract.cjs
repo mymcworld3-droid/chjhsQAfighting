@@ -17,4 +17,9 @@ function describeTask(role){
 // This contract has no executable live search or inference path. The existing
 // router will be integrated at the relevant development stages; any live
 // authorization must be checked server-side, never taken from model/player data.
-module.exports={describeTask};
+// Translate the Beta scheduler's existing five levels without changing its selection.
+function thinkingForDifficulty(difficulty, review=false){
+  if(!Number.isInteger(difficulty)||difficulty<1||difficulty>5)throw new RangeError('invalid-beta-difficulty');
+  return review ? (difficulty<=2?'MEDIUM':'HIGH') : ['MINIMAL','LOW','MEDIUM','HIGH','HIGH'][difficulty-1];
+}
+module.exports={describeTask,thinkingForDifficulty};

@@ -11,7 +11,7 @@ const Generator=require('./adaptive-learning-engine-beta-generator.cjs');
 const Quality=require('./adaptive-learning-engine-beta-quality.cjs');
 const {planSupply}=require('./adaptive-learning-engine-beta-supply-policy.cjs');
 const VERSION='beta-prefetch-v1', SLOT_MS=180000;
-const DEFAULTS=Object.freeze({globalSlots:8,ownerSlots:4,globalCalls:400,ownerCalls:40,globalMinute:20,ownerMinute:6,globalOutput:1600000,ownerOutput:160000,globalInputBytes:24000000,ownerInputBytes:2400000});
+const DEFAULTS=Object.freeze({globalSlots:8,ownerSlots:3,globalCalls:400,ownerCalls:40,globalMinute:20,ownerMinute:6,globalOutput:1600000,ownerOutput:160000,globalInputBytes:24000000,ownerInputBytes:2400000});
 const CAPS={generate:4096,blind:2048,quality:3072};
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const int=(x,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
@@ -57,7 +57,7 @@ function createAdmission({db,verify,authorize=()=>false,now=Date.now,uuid=random
   return change(req,owner,scope,(g,o,at)=>({available:Math.max(0,Math.min(L.globalSlots-g.leases.length,L.ownerSlots-o.leases.length)),remainingCalls:remaining(g,o,at),blockedUntil:g.blockedUntil,lastServedAt:o.lastServedAt,globalCalls:g.dayCalls,ownerCalls:o.dayCalls,globalOutput:g.dayOutput,globalInputBytes:g.dayInputBytes}));
  }
  async function acquire(req,owner,scope,ownerCap=L.ownerSlots){
-  if(!int(ownerCap,1,4))fail('prefetch-concurrency-invalid');
+  if(!int(ownerCap,1,3))fail('prefetch-concurrency-invalid');
   const id='slot:'+uuid();if(!C.isId(id))fail('prefetch-slot-invalid');
   return change(req,owner,scope,(g,o,at)=>{
    if(g.leases.length>=L.globalSlots||o.leases.length>=Math.min(ownerCap,L.ownerSlots))fail('prefetch-capacity',429);

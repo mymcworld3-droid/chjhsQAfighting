@@ -714,7 +714,7 @@ test('stage20 cached legal reference uses actual Gemini-only generator then inde
 });
 test('stage20 fair owner pass, dynamic watermarks, scope fence and privacy inventory',async()=>{
  const f=await fixture(),d=await durableFixture(f),req=pfRequest(d),worker=Prefetch.createWorker({...d.config,repo:prefetchRepo(d,{timing:{answerMs:1000,prepareMs:30000}}),modelAuthorize:()=>false,router:{buildTaskProviders:()=>a.fail('no model')}});
- const results=await worker.tick([req,{...req,sessionId:'other'},pfRequest(d,'u2')]);a.equal(results[0].target,8);a.equal(results[1].status,'fairness-deferred');a.equal(results[0].status,'ready');a.equal(results[2].status,'ready');
+ const results=await worker.tick([req,{...req,sessionId:'other'},pfRequest(d,'u2')]);a.equal(results[0].target,10);a.equal(results[1].status,'fairness-deferred');a.equal(results[0].status,'ready');a.equal(results[2].status,'ready');
  await d.sc.append('scope',{...f.scope,revision:2});a.equal((await worker.tick([req]))[0].status,'unavailable');
  a.ok(BetaStore.PRIVATE_COLLECTIONS.includes('adaptiveEngineBetaV1_prefetchControl'));await BetaStore.purgeOwnerBatch(d.db,'u1');
  a.equal((await d.db.collection('adaptiveEngineBetaV1_prefetchControl').where('ownerId','==','u1').get()).size,0);a.equal((await worker.tick([req]))[0].status,'unavailable');
