@@ -10,10 +10,11 @@ export const BATTLE_MODE_ADAPTERS=Object.freeze({
   trial:Object.freeze({timing:'turn',questions:'per-turn',target:'direct',center:'end-turn',guard:false}),
   'weapon-dungeon':Object.freeze({timing:'turn',questions:'per-turn',target:'direct',center:'end-turn',guard:false}),
   pvp:Object.freeze({timing:'turn',questions:'paired',target:'confirm',center:'end-turn',guard:true}),
-  dungeon:Object.freeze({timing:'real-time',questions:'mode-owned',target:'direct',center:null,guard:false})
+  dungeon:Object.freeze({timing:'real-time',questions:'mode-owned',target:'direct',center:null,guard:false}),
+  'demon-domain':Object.freeze({timing:'real-time',questions:'none',target:'direct',center:null,guard:false})
 });
 export function battleModeAdapter(mode){return Object.hasOwn(BATTLE_MODE_ADAPTERS,mode)?BATTLE_MODE_ADAPTERS[mode]:null;}
-export function tacticalBattleMode(state){return state?.mode==='pvp'?'pvp':state?.mode==='pve'?(state.weaponDungeon?'weapon-dungeon':'trial'):null;}
+export function tacticalBattleMode(state){return state?.demonDomain?'demon-domain':state?.mode==='pvp'?'pvp':state?.mode==='pve'?(state.weaponDungeon?'weapon-dungeon':'trial'):null;}
 
 // Adapters supply existing elements; interactive controls and Canvas retain identity and parent.
 // Reapplying after a trial rebuild is safe, and preserves Canvas/event identity.

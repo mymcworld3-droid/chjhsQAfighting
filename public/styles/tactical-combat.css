@@ -333,3 +333,7 @@
 #tactical-combat .wd-result-body{min-width:0}
 @media(orientation:landscape) and (min-width:480px){#tactical-combat .wd-result{grid-template-rows:minmax(min-content,1fr) auto}}
 @media(orientation:landscape) and (max-height:450px){#tactical-combat .wd-result-hero{align-self:start}}
+
+/* Magic domain uses the trial HUD, but its resource is passive and enemies act automatically. */
+#tactical-combat[data-battle-shell-mode="demon-domain"] [data-end]{display:none!important}
+#tactical-combat[data-battle-shell-mode="demon-domain"] [data-quiz]{cursor:default!important;opacity:1!important;pointer-events:none!important}

@@ -1227,3 +1227,24 @@ body.ui-cleanup #page-home .home-shortcut-column .home-wide-actions>.home-shortc
 }
 
 .home-answer-bonus{font-size:11px;line-height:1.4;color:#bfa979;text-align:center;margin:2px 0 5px;overflow-wrap:anywhere}.home-answer-bonus[hidden]{display:none!important}.home-answer-bonus.is-awake{color:#f3d28a;text-shadow:0 0 8px #d8b15d44}
+
+/* 魔域 stays immediately below 學習 in both home layouts. */
+@media (orientation:landscape){
+  body.ui-cleanup #page-home .home-shortcut-column{
+    --home-wide-height:clamp(42px,7.6dvh,72px);
+    grid-template-areas:"stones stones" "path quest" "rank store" ". ." "meditation meditation" "learning learning" "demon demon"!important;
+    grid-template-rows:auto var(--home-diamond-size) var(--home-diamond-size) minmax(0,1fr) repeat(3,var(--home-wide-height))!important;
+    height:max(var(--home-scene-size),calc(50px + 2 * var(--home-diamond-size) + 3 * var(--home-wide-height)))!important;
+  }
+  body.ui-cleanup #page-home .home-shortcut-column [data-home-action="demon-domain"]{grid-area:demon!important}
+}
+@media (orientation:landscape) and (min-width:900px){
+  body.ui-cleanup #page-home .home-shortcut-column{
+    grid-template-areas:"stones stones stones stones" "path rank quest store" ". . . ." "meditation meditation meditation meditation" "learning learning learning learning" "demon demon demon demon"!important;
+    grid-template-rows:auto var(--home-diamond-size) minmax(0,1fr) repeat(3,var(--home-wide-height))!important;
+    height:max(var(--home-scene-size),calc(55px + var(--home-diamond-size) + 3 * var(--home-wide-height)))!important;
+  }
+}
+@media (orientation:portrait){
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-wireframe-shortcut{min-height:clamp(46px,7.3dvh,64px)!important}
+}

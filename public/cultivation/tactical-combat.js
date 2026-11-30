@@ -1,3 +1,4 @@
+import './demon-domain-rules.js';
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
 import {mountBattleShell,unmountBattleShell,setBattleHeaderContext,registerBattleOverlay,describeBattleSkill,syncBattleFeedback,syncBattleSelection,tacticalBattleMode,battleModeAdapter} from './battle-shell.js?v=20261130-final-hud-v1';
 import './weapon-presentation.js';
@@ -34,6 +35,8 @@ const rich=v=>window.quizMathRichText?.(String(v||''))||esc(v);
 const id=()=>globalThis.crypto.randomUUID();
 const localUser=()=>window.getCurrentUserData?.()||{};
 let battleChannel='pve',weaponDungeonSelection=null;
+const isDemonDomain=()=>battleChannel==='demon-domain';
+let demonClock=null;
 let root=null,keyboardGuard=null,renderer=null,beastInspector=null,sealInspector=null,state=null,mode='pve',map='courtyard',action='move',selection=null,trialEntry=null;
 let attackChoice='attack',selectedManualSkill='',wheelIgnoreClickUntil=0;
 // Selection only: every equipped weapon is equally usable, never a main weapon.
@@ -99,7 +102,7 @@ function syncEquippedAttack(hero=myActor()){
   return skills;
 }
 const myAction=()=>state?.status==='active'&&state.turnUid===uid&&(!state.quizRound||state.phase==='action');
-function canQuestion(){try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
+function canQuestion(){if(isDemonDomain())return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
 
 async function api(path,body,signal){
   // Same full solo prompt/adaptive analysis can need more time than the old
@@ -144,7 +147,7 @@ function tutorialStep(){
     ? (window.firstAnswerGuideStep?.(uid)??-1) : -1;
 }
 function tutorialEvent(kind,details={}){
-  if(mode==='pve'&&uid)window.dispatchEvent(new CustomEvent('qingyun:tactical-tutorial',{
+  if(mode==='pve'&&uid&&!isDemonDomain())window.dispatchEvent(new CustomEvent('qingyun:tactical-tutorial',{
     detail:{uid,kind,roomId:state?.id,stage:state?.trial?.stage,...details}
   }));
 }
@@ -190,7 +193,7 @@ async function confirmLiveManualXp(delta){
 function renderBattleLoadouts(){
   const toggle=$('[data-loadout-toggle]'),menu=$('[data-loadout-menu]');
   if(!toggle||!menu)return;
-  const active=state?.status==='active'&&state.mode==='pve',actor=myActor();
+  const active=!isDemonDomain()&&state?.status==='active'&&state.mode==='pve',actor=myActor();
   const index=Number.isInteger(actor?.manualLoadoutIndex)?actor.manualLoadoutIndex:
     (battleLoadouts?.activeLoadout??0);
   toggle.hidden=!active;toggle.disabled=busy;
@@ -223,6 +226,7 @@ function renderBattleLoadouts(){
     }).join('');
 }
 async function refreshBattleLoadouts(){
+  if(isDemonDomain())return;
   const account=uid,room=state?.id,e=epoch;
   if(!room||!valid(e,account)||state.status!=='active'||state.mode!=='pve'||loadoutFetchedFor===account||
     loadoutFetchingFor===account+':'+room)return;
@@ -419,7 +423,7 @@ function ensure(){
     else if(b.hasAttribute('data-manual-recap-retry')){manualRecapCache=null;void refreshManualRecap({force:true});}
     else if(b.hasAttribute('data-exit'))close();
     else if(b.hasAttribute('data-sync'))void sync();
-    else if(b.hasAttribute('data-reset-view'))renderer?.resetView();
+    else if(b.hasAttribute('data-reset-view')){if(isDemonDomain())renderer?.focusCameraOn(myActor());else renderer?.resetView();}
     else if(b.hasAttribute('data-seal-range-toggle'))cycleSealRangeMode();
     else if(b.hasAttribute('data-seal-range-next'))nextSealRangeFocus();
     else if(b.hasAttribute('data-seal-guide-dismiss'))ackSealGuide();
@@ -1005,6 +1009,7 @@ function buildGame(){
     end.className='tc-sector tc-sector-end';end.style.clipPath='none';
     end.innerHTML='<span><b>結束</b><b>回合</b></span>';
     end.setAttribute('aria-label','結束回合');
+    if(isDemonDomain()){end.hidden=true;quiz.disabled=true;quiz.setAttribute('aria-label','體力每秒自動回復 1 點');}
     actions.append(tabs,end);
     if(adapter.target==='confirm'){
       // The same existing guard/confirm/leave/sync/history controls are
@@ -1121,7 +1126,7 @@ function paint({preserveModal=false}={}){
   if(!state)return renderHub();syncEquippedAttack();if(!preserveModal)hideModal();
   renderBattleLoadouts();
   if(state.status==='active')void refreshBattleLoadouts();
-  $('[data-title]').textContent=state.weaponDungeon?state.trial.title:state.mode==='pve'?'問道試煉':'鬥法論道';
+  $('[data-title]').textContent=isDemonDomain()?'魔域':state.weaponDungeon?state.trial.title:state.mode==='pve'?'問道試煉':'鬥法論道';
   if(state.status==='waiting'){
     destroyRenderer();root.classList.remove('tc-quarter-layout');unmountBattleShell(root);$('[data-main]').className='tc-main tc-waiting';
     $('[data-main]').innerHTML=`<div><h2>配對中…</h2><p>也可將代碼傳給道友加入。</p><code>${esc(state.id.replace('arena-',''))}</code><button type="button" data-copy>複製代碼</button><button type="button" data-leave>取消配對</button></div>`;return;
@@ -1131,9 +1136,9 @@ function paint({preserveModal=false}={}){
     void window.QAGameAudio?.preload(['combat-impact','spirit-pulse','reward-chime']);
   }
   if(!renderer||!$('canvas'))buildGame();
-  if(tacticalBattleMode(state))setBattleHeaderContext(root,state.mode==='pvp'?R.mapFor(state.map).name:state.weaponDungeon?'武器副本 · '+state.weaponDungeon.realm:state.trial?'第 '+state.trial.stage+' 關':'');
+  if(tacticalBattleMode(state))setBattleHeaderContext(root,isDemonDomain()?'自由探索 · 36 × 26':state.mode==='pvp'?R.mapFor(state.map).name:state.weaponDungeon?'武器副本 · '+state.weaponDungeon.realm:state.trial?'第 '+state.trial.stage+' 關':'');
   const me=myActor(),myTurn=myAction();
-  $('[data-map-name]').textContent=state.weaponDungeon?state.trial.title:state.trial?'第 '+state.trial.stage+' 關 · '+state.trial.title:R.mapFor(state.map).name;
+  $('[data-map-name]').textContent=isDemonDomain()?'魔域 · 36 × 26':state.weaponDungeon?state.trial.title:state.trial?'第 '+state.trial.stage+' 關 · '+state.trial.title:R.mapFor(state.map).name;
   const objective=state.objective,objectiveNode=$('[data-objective]');
   objectiveNode.hidden=!objective;
   if(objective){
@@ -1152,15 +1157,15 @@ function paint({preserveModal=false}={}){
       objective.type==='boss'?'首領 · 擊敗大型靈獸':`討伐 · 剩餘 ${living} 隻靈獸`;
     objectiveNode.textContent=objective.completed&&!state.weaponDungeon&&!me.answered?'目標完成 · 請先作答一題':text;
   }
-  $('[data-actors]').innerHTML=state.actors.map(a=>`<div class="tc-actor ${a.uid===uid?'is-self':''} ${a.hp<=0?'is-down':''}" aria-label="${esc(a.name)}，生命 ${a.hp} / ${a.maxHp}"><div><b>${esc(a.name)}</b><span>${globalThis.QABattlePresentation.health(a).text}</span></div>${globalThis.QABattlePresentation.healthMarkup(a)}${a.bot?`<small>${Manuals.realmForStage(a.level).name}境 · 功法 +${Manuals.expForBeast(a.level)} EXP</small>`:''}${a.shield||a.slow?`<small>${[a.shield?'護盾 '+a.shield:'',a.slow?'緩速':''].filter(Boolean).join(' · ')}</small>`:''}</div>`).join('');
+  $('[data-actors]').innerHTML=state.actors.map(a=>`<div class="tc-actor ${a.uid===uid?'is-self':''} ${a.hp<=0?'is-down':''}" aria-label="${esc(a.name)}，生命 ${a.hp} / ${a.maxHp}"><div><b>${esc(a.name)}</b><span>${globalThis.QABattlePresentation.health(a).text}</span></div>${globalThis.QABattlePresentation.healthMarkup(a)}${a.bot&&!isDemonDomain()?`<small>${Manuals.realmForStage(a.level).name}境 · 功法 +${Manuals.expForBeast(a.level)} EXP</small>`:''}${a.shield||a.slow?`<small>${[a.shield?'護盾 '+a.shield:'',a.slow?'緩速':''].filter(Boolean).join(' · ')}</small>`:''}</div>`).join('');
   $('[data-combat-info]').innerHTML=state.actors.filter(a=>a.hp>0&&a.intent).map(a=>'<p><b>'+esc(a.name)+'</b><span>'+esc(a.intent.text)+'</span></p>').join('');
   $('[data-stamina]').innerHTML=`<b>體力 <strong>${me.stamina}</strong><span> / ${R.LIMITS.stamina}</span></b><div>${Array.from({length:10},(_,i)=>`<i class="${i<me.stamina?'filled':''}"></i>`).join('')}</div><small>出手 ${me.attacks}/${R.attackLimit(me)}</small>`;
   if(root.classList.contains('tc-quarter-layout')){
     const amount=Math.max(0,Math.min(R.LIMITS.stamina,me.stamina));
-    updateResourceOrb($('.tc-quarter-energy'),{value:amount,maximum:R.LIMITS.stamina,label:state.mode==='pvp'?`雙方答題（${me.questions}/${R.LIMITS.questions}）`:`答題充能（${me.questions}/${R.LIMITS.questions}）`});
+    updateResourceOrb($('.tc-quarter-energy'),{value:amount,maximum:R.LIMITS.stamina,label:isDemonDomain()?'每秒 +1 體力':state.mode==='pvp'?`雙方答題（${me.questions}/${R.LIMITS.questions}）`:`答題充能（${me.questions}/${R.LIMITS.questions}）`});
     const quizButton=$('[data-quiz]');
-    quizButton.title=`本回合充能 ${me.questions} / ${R.LIMITS.questions} 次`;
-    quizButton.setAttribute('aria-label',state.mode==='pvp'?`雙方限時答題，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}`:`答題充能，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}，答對增加 4，答錯增加 1`);
+    quizButton.title=isDemonDomain()?'每秒自動回復 1 點體力':`本回合充能 ${me.questions} / ${R.LIMITS.questions} 次`;
+    quizButton.setAttribute('aria-label',isDemonDomain()?`自動回復體力，目前 ${amount} / ${R.LIMITS.stamina}`:state.mode==='pvp'?`雙方限時答題，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}`:`答題充能，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}，答對增加 4，答錯增加 1`);
   }else $('[data-quiz]').textContent=canQuestion()?`答題 ${me.questions}/2`:state.quizRound&&me.questions>=2?'答題完成':myTurn?'無法再答題':'等待對手';
   $('[data-log]').innerHTML=state.events.slice(-5).map(e=>`<p class="is-${esc(e.type)}">${esc(e.text)}</p>`).join('');
   // Scene-specific warmup: only current players, objective art and the
@@ -1202,7 +1207,7 @@ function updateControls(){
   if(root.classList.contains('tc-quarter-layout')){
     const ready=!quizButton.disabled&&!modalOpen;
     quizButton.classList.toggle('is-charge-ready',ready);
-    quizButton.setAttribute('aria-description',ready?
+    quizButton.setAttribute('aria-description',isDemonDomain()?'每秒自動回復 1 點，無須答題':ready?
       '可以答題充能，按下開始答題':'目前無法答題充能');
   }
   $('[data-guard]').disabled=!mine||locked||me.attacks>=R.attackLimit(me);
@@ -1279,10 +1284,10 @@ function updateControls(){
       state.quizRound&&state.phase!=='action'?'請先完成本輪答題，或等待行動階段':'尚未輪到你的行動回合';
     else if(animating)reason='招式動畫播放中，演出結束後可繼續操作';
     else if(busy)reason='上一個行動處理中，請稍候';
-    else if(me.actions>=R.LIMITS.actions)reason='本回合行動次數已滿，請結束回合';
-    else if(attackMode&&me.attacks>=R.attackLimit(me))reason='本回合出手次數已滿（'+R.attackLimit(me)+' 次），請結束回合';
+    else if(me.actions>=R.LIMITS.actions)reason=isDemonDomain()?'等待下一次靈獸行動':'本回合行動次數已滿，請結束回合';
+    else if(attackMode&&me.attacks>=R.attackLimit(me))reason=isDemonDomain()?'等待下一次靈獸行動':'本回合出手次數已滿（'+R.attackLimit(me)+' 次），請結束回合';
     else if(attackMode&&action==='manual'&&!chosenSkill)reason='尚未裝備或解鎖此武器技能';
-    else if(attackMode&&me.stamina<cost)reason='體力不足：需要 '+cost+' 點，目前 '+me.stamina+' 點，請答題充能';
+    else if(attackMode&&me.stamina<cost)reason='體力不足：需要 '+cost+' 點，目前 '+me.stamina+' 點，'+(isDemonDomain()?'等待自動回復':'請答題充能');
     else if(selection&&error)reason=error;
     else if(attackMode&&shown&&!R.aimCells(state,me,shown).length)reason=renderer?.skillPreview?.reason||'目前沒有可指定的攻擊地格，請移動或改用其他招式';
     feedback.textContent=reason?(attackMode?'無法攻擊：':'無法移動：')+reason:'';
@@ -1332,6 +1337,7 @@ function updateControls(){
 function updateClock(){
   if(!opened||!state)return;
   if(getMainUser()?.uid!==uid){state=null;close();return;}
+  if(isDemonDomain()){$('[data-turn]').textContent=state.status==='finished'?'探索結束':`靈獸行動 ${Math.max(0,Math.ceil(((demonClock?.enemyAt||performance.now())-performance.now())/1000))} 秒 · 自動回體`;return;}
   const mine=state.turnUid===uid,now=Date.now()+clockOffset;
   const answerLeft=state.answerDeadlineMs?Math.max(0,Math.ceil((state.answerDeadlineMs-now)/1000)):null;
   const quizPending=state.quizRound&&myActor().questions<2&&!myActor().quizExpired;
@@ -1471,6 +1477,7 @@ async function retryWeaponDungeon(){
 }
 function resultDialog(){
   clearLiveManualXp();
+  if(isDemonDomain()){showModal(`<small>魔域 · 自由探索</small><h2>${state.winner==='player'?'魔域已清除':'探索結束'}</h2><p>擊敗 ${state.actors.filter(a=>a.bot&&!R.alive(a)).length} 隻靈獸。本模式不發放正式成長獎勵。</p><button type="button" class="tc-primary" data-next-stage>重新探索</button><button type="button" data-exit>返回宗門</button>`,{settlement:true});return;}
   const me=state.actors.find(a=>a.uid===uid),win=state.winner===me.team,draw=state.winner==='draw',reward=state.rewards?.[uid];
   const drop=state.manualDrops?.[uid];
   const manualRecap=state.mode==='pve'?manualRecapMarkup(state,uid):'';
@@ -1511,6 +1518,7 @@ function resultDialog(){
   showModal(`<small>此戰已結算</small><h2>${draw?'平分秋色':win?'克敵制勝':'整裝再戰'}</h2><p>${state.finishReason==='timeout'?'連續兩次行動逾時，戰鬥結束。':state.finishReason==='forfeit'?'一方收法離場。':state.finishReason==='turn-limit'?'達到回合上限，以剩餘生命比例判定。':win?'你以走位與招式取得勝利。':'複習這次的攻擊範圍與體力分配，再次挑戰。'}</p>${globalThis.QABattlePresentation.resultMetrics(me,globalThis.QAQuestionPresentation)}<p>${reward?.gold?'獲得 '+stoneCostMarkup('+'+reward.gold)+' · '+cultivationMarkup('+'+reward.cultivation,{showName:true}):'本場沒有額外通關獎勵；答題紀錄已保存。'}</p><button type="button" class="tc-primary" data-hub>返回演武司</button>`);
 }
 function leaveDialog(){
+  if(isDemonDomain()){showModal('<h2>離開魔域？</h2><p>本次探索不會儲存進度。</p><button type="button" class="tc-primary" data-exit>離開</button><button type="button" data-dismiss>繼續探索</button>');return;}
   if(state?.status==='finished')return state.mode==='pve'?resultDialog():renderHub();
   showModal(`<h2>${state?.status==='waiting'?'取消配對':'收法離場'}</h2><p>${state?.status==='waiting'?'取消後可以重新選擇戰場與技能分支。':'離場將結束這場戰鬥。按「收起」則能保留進度；雙人鬥法的行動時間仍會繼續。'}</p><button type="button" class="tc-primary" data-forfeit>${state?.status==='waiting'?'取消配對':'認輸並離開'}</button><button type="button" data-dismiss>繼續留在戰場</button>`);
 }
@@ -1584,9 +1592,15 @@ async function task(work,{render=true}={}){
 async function start(code=''){
   await task(async()=>{const result=await api('/api/tactical/start',{mode,map,...(battleChannel==='weapon-dungeon'?{activity:'weapon-dungeon',...weaponDungeonSelection}:{}),...(code?{code}:{})});return result.state;});
 }
-async function sync(){await task(async()=>{const result=await api('/api/tactical/state?mode='+battleChannel);return result.state;});}
+async function sync(){if(isDemonDomain())return;await task(async()=>{const result=await api('/api/tactical/state?mode='+battleChannel);return result.state;});}
 async function send(command){
   if(!state||renderer?.isAnimating&&command.type!=='leave')return;
+  if(isDemonDomain()){
+    if(command.type==='leave'){close();return;}
+    try{const previous=state;state=R.apply(state,uid,command,Date.now());selection=null;notice('');paint();if(command.type==='move'||previous.actors[0].x!==myActor().x||previous.actors[0].y!==myActor().y)renderer?.focusCameraOn(myActor());}
+    catch(error){notice(error.message);}
+    return;
+  }
   // Retrying the same command uses the same idempotency key after a lost response.
   const request={...command,roomId:state.id,revision:state.revision,actionRevision:state.actionRevision,requestId:id()};
   const committed=await task(async()=>{
@@ -2229,7 +2243,7 @@ async function submitPair(){
   }
 }
 function schedule(){
-  clearTimeout(poll);if(!opened||document.hidden||!state||state.status==='finished')return;
+  clearTimeout(poll);if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
   const key=state.id+':'+state.quizRound;
   if(state.quizRound&&!busy&&!modalOpen&&!renderer?.isAnimating&&canQuestion()&&autoQuizKey!==key){autoQuizKey=key;void question();return;}
   if(state.status==='waiting')poll=setTimeout(()=>{if(!busy)void start();else schedule();},Math.max(6000,retryMs));
@@ -2288,6 +2302,39 @@ async function enterTrial(e,account){
     if(valid(e,account)){busy=false;if($('canvas'))paint();schedule();}
   }
 }
+async function enterDemonDomain(e,account){
+  try{
+    const payload=await api('/api/tactical/manuals');
+    if(!valid(e,account))return;
+    const local=localUser(),stats=window.getCombatStats?.()||local.stats||{};
+    state=globalThis.QADemonDomain.create(R,Manuals,{uid:account,name:local.profile?.name||local.name||'修士',gender:local.profile?.gender,stats,manualState:payload.state,id:'demon-'+id()});
+    demonClock={last:performance.now(),enemyAt:performance.now()+8000};
+    root.hidden=false;busy=false;selection=null;paint();
+    if(renderer){renderer.camera={zoom:3.2,panX:0,panY:0};renderer.focusCameraOn(myActor());}
+    $('[data-close]').focus();
+  }catch(error){
+    if(!valid(e,account))return;
+    root.hidden=false;busy=false;state=null;destroyRenderer();unmountBattleShell(root);root.classList.remove('tc-quarter-layout');
+    $('[data-title]').textContent='魔域';$('[data-turn]').textContent='';
+    $('[data-main]').className='tc-main tc-waiting';$('[data-main]').innerHTML='<div><h2>暫時無法進入魔域</h2><p>'+esc(error.message)+'</p><button type="button" data-retry-entry>重新進入</button><button type="button" data-exit>返回宗門</button></div>';
+  }
+}
+function tickDemonDomain(){
+  if(!isDemonDomain()||!opened||!state||state.status!=='active'||!demonClock)return;
+  if(getMainUser()?.uid!==uid){state=null;close();return;}
+  const now=performance.now();
+  if(document.hidden||root.hidden||modalOpen){demonClock.last=now;demonClock.enemyAt=now+8000;return;}
+  const ticks=Math.max(0,Math.floor((now-demonClock.last)/1000));
+  if(ticks)demonClock.last+=ticks*1000;
+  const next=globalThis.QADemonDomain.replenish(state,ticks);
+  let changed=next!==state;state=next;
+  if(!busy&&!renderer?.isAnimating&&now>=demonClock.enemyAt){
+    demonClock.enemyAt=now+8000;
+    try{state=R.apply(state,uid,{type:'end'},Date.now());selection=null;changed=true;}
+    catch(error){notice(error.message);}
+  }
+  if(changed)paint({preserveModal:true});else updateClock();
+}
 async function open(nextMode='pve',options={}){
   const requestedChannel=nextMode;
   nextMode=requestedChannel==='pvp'?'pvp':'pve';
@@ -2304,8 +2351,9 @@ async function open(nextMode='pve',options={}){
   if(!uid){window.showToast?.('請先登入後進入戰場');return;}
   clearLiveManualXp();battleMasteryBaseline=null;manualGrowthState=null;manualGrowthFreshKey='';++manualXpRequest;
   epoch++;opened=true;busy=true;op=0;appliedOp=0;manualRecapCache=null;manualRecapLoadingKey='';document.body.classList.add('tactical-open');
-  clearInterval(clock);clock=setInterval(updateClock,1000);
+  clearInterval(clock);clock=setInterval(()=>isDemonDomain()?tickDemonDomain():updateClock(),1000);
   const e=epoch,account=uid;
+  if(isDemonDomain()){await enterDemonDomain(e,account);return;}
   if(nextMode==='pve'){
     const promise=enterTrial(e,account);trialEntry={uid:account,promise};
     try{await promise;}finally{if(trialEntry?.promise===promise)trialEntry=null;}
@@ -2330,6 +2378,7 @@ function close(){
   window.QATrialQuestion?.close();keyboardGuard?.blur();quizContext?.abort.abort();quizContext=null;window.currentTacticalQuiz=null;pairGeneration++;preloadedTacticalQuestions=null;pairQuestions=[];pairChoices=[];pairReviews=[];pairDisplayIndex=0;pairFollowupPromise=null;pairFollowupError='';pairWhiteboardInk.clear();closePairWhiteboard();autoQuizKey='';epoch++;opened=false;busy=false;manualRecapCache=null;manualRecapLoadingKey='';battleMasteryBaseline=null;clearLiveManualXp();clearTimeout(poll);clearInterval(clock);hideModal();destroyRenderer();
   root.hidden=true;root.classList.remove('tc-quarter-layout');unmountBattleShell(root);document.body.classList.remove('tactical-open');lastTrigger?.focus?.();
   if(completedFirstStage)tutorialEvent('battle-closed');
+  if(isDemonDomain()){demonClock=null;state=null;}
   if(battleChannel==='weapon-dungeon')window.dispatchEvent(new CustomEvent('xiuxian:weapon-dungeon-closed'));
 }
 window.openTacticalCombat=open;
@@ -2337,5 +2386,5 @@ window.startQuizFlow=()=>open('pve');
 window.startBattleMatchmaking=()=>open('pvp');
 window.joinBattleRoomV2=code=>{void open('pvp').then(()=>{if(valid(epoch,uid))void start(String(code||''));});};
 window.addEventListener('xiuxian:user-data-ready',()=>{if(opened&&getMainUser()?.uid!==uid){state=null;close();}});
-document.addEventListener('visibilitychange',()=>{if(!opened||root.hidden)return;if(document.hidden)clearTimeout(poll);else void sync();});
+document.addEventListener('visibilitychange',()=>{if(!opened||root.hidden)return;if(isDemonDomain()){if(demonClock){demonClock.last=performance.now();demonClock.enemyAt=performance.now()+8000;}return;}if(document.hidden)clearTimeout(poll);else void sync();});
 export {open as openTacticalCombat};

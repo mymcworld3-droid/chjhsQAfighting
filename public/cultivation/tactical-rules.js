@@ -862,7 +862,7 @@
         else if(o.completed&&!o.awaitingAnswer){o.awaitingAnswer=true;log(s,'目標已完成，請先完成一題作答','objective');}
       }
     }else if(teams.length<2){s.status='finished';s.winner=teams[0]||'draw';s.finishReason='hp';}
-    if(s.status==='active'&&s.turn>LIMITS.turns){
+    if(s.status==='active'&&!s.demonDomain&&s.turn>LIMITS.turns){
       s.status='finished';s.finishReason='turn-limit';
       if(s.mode==='pve')s.winner='monster';else{
         const [a,b]=human,delta=a.hp/a.maxHp-b.hp/b.maxHp;s.winner=Math.abs(delta)<1e-9?'draw':delta>0?a.team:b.team;
@@ -1752,6 +1752,7 @@
       s.objective.hazards=active&&s.turn%SEAL_TYPES.hazard.triggerEveryTurns===0?[point(hero)]:[];
     }
     for(const m of s.actors.filter(a=>a.bot&&alive(a))){
+      if(s.demonDomain&&dist(m,hero)>9){m.intent={kind:'wait',cells:[],text:'尚未察覺修士'};continue;}
       if(soloDungeonBeast(s,m)){
         // The preceding action (or start-of-window interruption) owns this warning.
         if(!preserveDungeonIntents||!m.intent)m.intent=dungeonIntent(s,m,hero);
@@ -2091,6 +2092,7 @@
       gravityRound(s,2*s.turn+1);
       if(s.weaponDungeon){checkFinished(s);if(s.status!=='active')return;}
       for(const m of s.actors.filter(a=>a.bot&&alive(a))){
+        if(s.demonDomain&&dist(m,hero)>9)continue;
         if(!alive(hero)||s.objective?.type==='defense'&&s.objective.hp<=0)break;
         if(s.weaponDungeon&&!alive(m))continue;
         monsterTurn(s,m,hero);

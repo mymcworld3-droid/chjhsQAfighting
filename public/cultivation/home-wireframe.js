@@ -102,6 +102,7 @@ function activate(action){
     case 'quest':return forward('quest-open');
     case 'meditation':return forward('xiuxian-meditate');
     case 'learning':return window.switchToPage?.('page-learning');
+    case 'demon-domain':return typeof window.openTacticalCombat==='function'?window.openTacticalCombat('demon-domain'):window.showToast?.('戰場正在載入，請稍後再試。');
     case 'rank':
       window.switchToPage?.('page-rank');window.loadLeaderboard?.();return;
     case 'store':
