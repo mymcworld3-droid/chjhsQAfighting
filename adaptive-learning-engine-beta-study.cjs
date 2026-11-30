@@ -59,7 +59,8 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
  if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1'||(env.NODE_ENV==='production'&&env.ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED!=='1'))throw err('study-storage-unavailable',503);
  const db=resolveCleanupStore(env),trusted=require('./adaptive-learning-engine-beta-trusted-registry.cjs');
  const registry=trusted.productionRegistry(env,db);
- return createPreviewService({db,verify,editor:trusted.productionEditor(env),modelAuthorize:registry?registry.modelAuthorize:()=>false});
+ const referenceRegistry=registry?.referenceRegistry??{authorize:()=>false,readRevision:()=>null,loadApproved:()=>null,lookupSource:()=>null,lookupReview:()=>null,lookupPatternReview:()=>null};
+ return createPreviewService({db,verify,editor:trusted.productionEditor(env),referenceRegistry,modelAuthorize:registry?registry.modelAuthorize:()=>false});
 }}={}){
  return async(req,res)=>{
   res.set('Cache-Control','private, no-store');

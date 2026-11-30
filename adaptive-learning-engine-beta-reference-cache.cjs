@@ -10,7 +10,7 @@ const VERSION=1,DAY=86400000;
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const fail=(code,status=409)=>{throw Object.assign(Error(code),{code,status});};
-const authorized=p=>['education','grounding','referenceDiscovery','referenceExtraction','referenceAnalysis','referenceContentProcessing','referenceCache'].every(k=>p?.[k]===true);
+const authorized=p=>(p?.independentReferenceCache===true||p?.grounding===true)&&['education','referenceDiscovery','referenceExtraction','referenceAnalysis','referenceContentProcessing','referenceCache'].every(k=>p?.[k]===true);
 // Normalized exact and number-only variation guard. No original text retained.
 const canonicalStem=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\p{P}\p{Z}\s]/gu,'');
 function stemFingerprints(s){

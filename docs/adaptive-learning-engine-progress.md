@@ -499,3 +499,8 @@
 - 本輪僅工程與合成 fixture，不匯入任何真實文件/核准、不配置信任金鑰、不呼叫模型、不部署 Render；新增 CI 待查。未完成真實授權來源、候選獨立審核、實際模型設定、正式資料權限/備份/生命週期及24–25驗收；第26階段發布鎖不變。
 
 - 第一輪 e0a5298 regression 46410314039 與 Pages 46410312614 成功；其他 CI 查核中。後續加強原始證據保存授權、精確供應權利欄位、單題權利原子撤回與正向/負向合成匯入測試。無真實核准、資料或憑證寫入；正式 release lock 不變。
+
+
+### 第25階段｜來源級合法證據接線（2026-11-30）
+- 最新 4ad272d：24 checks，20 success / 4 failure。regression 46419007515、candidate-regression 46419007786 同一舊繪製標記斷言失敗；核實光圈仍在 actors / HP 前，測試改用實際繪製區塊。shared-hud 46419007526 兩瀏覽器選項新增狀態文字導致舊整顆按鈕 regex 失敗，改以實際 option content 選取；WebKit 動畫驗收保留四格路徑與三個中間格，改以實際非整數影格而非固定更新頻率判定。新CI待查。
+- 新增外部簽署 reference-catalog、reference-access、source-withdraw；沿用單題原始來源、答案、作者、權利、語意審核及固定代碼 pattern，原始文件另須合法保存及隱私確認。原子寫入 canonical source / patternReview / patternSemantic / reference 與 catalog；snapshotHash 與現有 cache 相同；撤回來源使快取與既有供應的 dispatch 失效。移除 catalog 的 reference 永久撤回，不允許重播復活。正式 study 使用簽署來源讀取，停用時不 fallback；只允許獨立來源 cache，不因 cache 啟用而允許 Google Grounding。未匯入真實資料、未呼叫模型、未部署 Render、未重跑缺憑證稽核。第24/25正式驗收與26 release lock 維持阻塞。

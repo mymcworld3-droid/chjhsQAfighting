@@ -265,14 +265,14 @@ async function main(){
     }
     const orientation=await page.evaluate(()=>innerWidth<innerHeight?'portrait':'landscape');
     await page.screenshot({path:path.join(output,'question-'+orientation+'.png')});
-    await page.locator('[data-choice]').filter({hasText:/^\w?3$/}).click();await page.locator('[data-continue]').waitFor();await originalQuizStyle(page);await mathMatchesField(page,true);
+    await page.locator('[data-choice]:enabled [data-qy-option-content]').filter({hasText:/^3$/}).click();await page.locator('[data-continue]').waitFor();await originalQuizStyle(page);await mathMatchesField(page,true);
     await page.locator('[data-continue]').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(output,'question-review-'+orientation+'.png')});
     await page.locator('[data-continue]').click();await page.waitForFunction(()=>!document.querySelector('[data-end]').disabled);
   }
   async function completeRound(view){
     for(let i=0;i<2;i++){
       await view.locator('[data-choice]').first().waitFor();
-      await view.locator('[data-choice]').filter({hasText:/^\w?3$/}).click();await view.locator('[data-continue]').waitFor();
+      await view.locator('[data-choice]:enabled [data-qy-option-content]').filter({hasText:/^3$/}).click();await view.locator('[data-continue]').waitFor();
       await view.locator('[data-continue]').click();
     }
     await view.locator('[data-modal]').waitFor({state:'hidden'});

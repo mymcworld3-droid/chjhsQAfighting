@@ -967,7 +967,7 @@ async function main(){
     assert.match(reported,/前進 4 格/);
     assert.equal(room.enemies.length,0);
     const visualPoints=await a.page.evaluate(()=>window.__chainVisualPoints);
-    assert.ok(visualPoints.length>=12,'real Chromium must paint intermediate frames');
+    assert.ok(visualPoints.length>=5,'browser must paint the committed stages and intermediate frames');
     const vx=lane.target.x-lane.from.x,vy=lane.target.y-lane.from.y;
     const progress=visualPoints.map(([x,y])=>
       (x-lane.from.x)*vx+(y-lane.from.y)*vy);
@@ -976,6 +976,8 @@ async function main(){
     for(let step=1;step<=3;step++)
       assert.ok(progress.some(value=>Math.abs(value-step)<.16),
         'animation must pass through committed stage '+step);
+    assert.ok(progress.some(value=>value>0.2&&value<3.8&&Math.abs(value-Math.round(value))>.16),
+      'browser must paint fractional motion, not only committed tile jumps');
     // Restore the exploration scenario before the guardian/boss suite.
     activeManual=manualRecord;
     room.members=savedParty;room.enemies=savedBeasts;
