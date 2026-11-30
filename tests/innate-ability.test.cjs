@@ -11,7 +11,7 @@ const legacyRuleFighter=require('./helpers/legacy-fighter.cjs');
 const read=name=>fs.readFileSync(require('node:path').join(__dirname,'..',name),'utf8');
 const clean=source=>source.replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
 function account(type='ocean',branch=Innate.branches(type)[0].id,rank=10) {
-  return {stats:{totalScore:188,attack:200,maxHp:3000},cultivationTraining:{coreEnabled:true,equippedCore:{type,grade:9,createdAt:10}},
+  return {stats:{totalScore:240,attack:200,maxHp:3000},cultivationTraining:{coreEnabled:true,equippedCore:{type,grade:9,createdAt:10}},
     nascentSoulGrowth:{version:1,branches:{}},materialSystem:{inventory:{[Growth.ITEM_ID]:1000}},
     innateAbilityGrowth:{version:1,paths:{[type]:{branch,level:rank}}}};
 }
@@ -29,7 +29,7 @@ function engine() {
 function duel(host,guest,extra={}) {
   const e=engine();
   return e.settle({roomId:'divine-test',round:1,host:{answer:{correct:true,atMs:10},...host},
-    guest:{uid:'g',totalScore:68,hp:3000,maxHp:3000,atk:200,answer:{correct:false,atMs:20},...guest},
+    guest:{uid:'g',totalScore:120,hp:3000,maxHp:3000,atk:200,answer:{correct:false,atMs:20},...guest},
     resolveEquipmentHit:e.window.resolveArtifactBattleHit,resolveGuardedFollowup:e.window.resolveArtifactGuardedFollowup,
     resolveTalentDefense:e.window.resolveArtifactBattleDefense,resolveGuardAbsorption:e.window.resolveArtifactGuardAbsorption,...extra});
 }
@@ -38,8 +38,8 @@ test('all nine cores have two exclusive ten-rank variations and awakening is fre
   for(const type of Object.keys(Innate.TYPES)) {
     assert.equal(Innate.branches(type).length,2);
     const p=account(type);delete p.innateAbilityGrowth;
-    p.stats.totalScore=187;assert.equal(Innate.select(p,Innate.branches(type)[0].id).ok,false);
-    p.stats.totalScore=188;
+    p.stats.totalScore=239;assert.equal(Innate.select(p,Innate.branches(type)[0].id).ok,false);
+    p.stats.totalScore=240;
     const chosen=Innate.select(p,Innate.branches(type)[0].id);Innate.apply(p,chosen);
     assert.equal(Innate.snapshot(p).level,1);assert.equal(p.materialSystem.inventory[Growth.ITEM_ID],1000);
     assert.equal(Object.keys(chosen.growth.paths).length,1);
@@ -64,11 +64,11 @@ test('insufficient resources, disabled cores and forged/mismatched powers do not
   p.cultivationTraining.coreEnabled=false;assert.equal(Innate.snapshot(p),null);
   const f=fighter('ocean','tide');
   assert.equal(Innate.active({...f,goldenCore:{type:'sword'}}),null);
-  assert.equal(Innate.active({...f,totalScore:187,trainingAccessScore:187}),null);
+  assert.equal(Innate.active({...f,totalScore:239,trainingAccessScore:239}),null);
   assert.equal(Innate.active({...f,innateAbility:{...f.innateAbility,branch:'bad'}}),null);
   assert.equal(Innate.normalize({version:1,paths:{ocean:{branch:'tide',level:999}}}).paths.ocean.level,10);
   assert.deepEqual(Innate.normalize({version:1,paths:{ocean:{branch:'bad',level:10}}}).paths,{});
-  p.cultivationTraining.coreEnabled=true;p.trainingAccess={version:1,highestRealmScore:188};p.stats.totalScore=187;
+  p.cultivationTraining.coreEnabled=true;p.trainingAccess={version:1,highestRealmScore:188};p.stats.totalScore=239;
   assert.equal(Innate.snapshot(p).level,1);
 });
 test('browser and Node share identical ranks, previews and snapshots',()=>{
@@ -132,7 +132,7 @@ test('Yin-Yang low-HP damage reduction is shared across both paths, ranked and l
   assert.equal(Innate.damageReduction(fighter('ocean','tide',{hp:1200})),0);
 });
 test('all eighteen powers are completely suppressed against golden core and below, including without a nascent snapshot',()=>{
-  for(const type of Object.keys(Innate.TYPES))for(const branch of Innate.branches(type))for(const score of [0,27,28,67]) {
+  for(const type of Object.keys(Innate.TYPES))for(const branch of Innate.branches(type))for(const score of [0,79,80,119]) {
     let host=fighter(type,branch.id);host=advance(advance(host,false),true);
     host.innateAbilityState={...host.innateAbilityState,correctCount:2,streak:2};host.nascentSoul=null;
     const powered=duel(host,{totalScore:score,answer:{correct:true,atMs:20}});
@@ -142,7 +142,7 @@ test('all eighteen powers are completely suppressed against golden core and belo
     assert.equal(powered.hostInnateAbilityState,null);
     assert.ok(!powered.activations.some(x=>x.type==='innate-ability'));
   }
-  for(const score of [68,187,188]) {
+  for(const score of [120,239,240]) {
     const h=fighter('ocean','tide');h.nascentSoul=null;
     assert.equal(duel(h,{totalScore:score}).guestHp,duel({...h,innateAbility:null},{totalScore:score}).guestHp-60);
   }
@@ -239,7 +239,7 @@ test('the actual training markup offers two choices, rank previews, disabled upg
   assert.match(ctx.innateAbilityMarkup(p),/data-ia-upgrade disabled>碎精不足/);
   p.innateAbilityGrowth.paths.sword.level=10;
   markup=ctx.innateAbilityMarkup(p);assert.match(markup,/十階圓滿/);assert.doesNotMatch(markup,/下一階/);
-  p.stats.totalScore=187;assert.equal(ctx.innateAbilityMarkup(p),'');
+  p.stats.totalScore=239;assert.equal(ctx.innateAbilityMarkup(p),'');
 });
 test('UI transactions serialize double taps, recompute costs after retry and do not spend on failure or changed core',async()=>{
   const r=uiRuntime({retry:true});await Promise.all([r.ctx.save(),r.ctx.save()]);
@@ -311,7 +311,7 @@ test('healing conversion excludes overkill and is completely suppressed against 
   const h=healingFighter();
   const last=duel(h,{hp:50,maxHp:3000});assert.equal(last.hostHp,1225);
   assert.ok(!last.steps.some(x=>x.innateEffect==='vital-orb'));
-  for(const score of [0,28,67]) {
+  for(const score of [0,80,119]) {
     const pvp=duel(h,{totalScore:score});const base=duel({...h,innateAbility:null},{totalScore:score});
     assert.equal(pvp.hostHp,base.hostHp);assert.equal(pvp.guestHp,base.guestHp);
     assert.ok(!pvp.steps.some(x=>x.innateEffect));
@@ -377,7 +377,7 @@ test('WuChen returns shield-absorbed normal damage as true damage, excluding inc
   assert.equal(light.length,1);assert.equal(light[0].damage,40);
   const raid=Raid.resolveBossDefense(h,{bossAction:{damage:200},bossHp:3000});
   assert.equal(raid.damage,0);assert.equal(raid.shieldDamage,20);assert.equal(raid.reflectedDamage,0);
-  const suppressed=duel(h,{...opponent,totalScore:67});
+  const suppressed=duel(h,{...opponent,totalScore:119});
   assert.ok(!suppressed.steps.some(x=>x.skill==='本命神通・無塵神光'));
 });
 test('new recovery branches retain exact rank scaling and two-correct streak cadence',()=>{

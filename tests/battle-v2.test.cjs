@@ -456,13 +456,13 @@ test('guarded opening attack still receives a second combo hit, but no third shi
 
 test('All Golden Core battle effects apply their own attack or healing rules', () => {
   const e=loadEngine();
-  const support=(type,previous=0,score=40,correct=true,grade=1)=>e.resolveDeterministicCoreSupport({
+  const support=(type,previous=0,score=90,correct=true,grade=1)=>e.resolveDeterministicCoreSupport({
     goldenCore:{type,grade,name:type},coreCorrectStreak:previous,totalScore:score,
     answer:{correct}
   },'fixed-seed');
   assert.equal(support('taichu',1).heal,100);
-  assert.equal(support('pojing',0,67).bonusDamage,100);
-  assert.equal(support('pojing',0,40).bonusDamage,0);
+  assert.equal(support('pojing',0,119).bonusDamage,100);
+  assert.equal(support('pojing',0,90).bonusDamage,0);
   assert.equal(support('xingchen',1).bonusDamage,80);
   assert.equal(support('reverse',1).bonusDamage,120);
   assert.equal(support('taichu',0).heal,0);

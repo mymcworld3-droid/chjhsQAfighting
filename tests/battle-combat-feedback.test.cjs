@@ -75,7 +75,7 @@ test('core proc metadata follows the real ocean, sword and support skills', () =
   for (const type of ['ocean', 'sword', 'pojing', 'xingchen', 'reverse']) {
     let outcome;
     for (let index = 0; index < 1000; index++) {
-      const host = player('h', { goldenCore: { type, grade: 1 }, coreCorrectStreak: type === 'reverse' ? 1 : 2, totalScore: type === 'pojing' ? 60 : 100 });
+      const host = player('h', { goldenCore: { type, grade: 1 }, coreCorrectStreak: type === 'reverse' ? 1 : 2, totalScore: type === 'pojing' ? 115 : 150 });
       const candidate = runtime.settle({ roomId: 'core-room-' + index, round: 1, host, guest: player('g') });
       if (candidate.steps[0].coreEffect) { outcome = candidate; break; }
     }

@@ -4,7 +4,7 @@
   const node = typeof module === 'object' && module.exports;
   const Growth = node ? require('./nascent-growth.js') : root.QANascentGrowth;
   const Access = node ? require('./training-access-rules.js') : null;
-  const THRESHOLD = 188, DUEL_THRESHOLD = 68, CAP = 10;
+  const THRESHOLD = 240, DUEL_THRESHOLD = 120, CAP = 10;
   const count = value => Number.isFinite(Number(value)) ? Math.max(0, Math.floor(Number(value))) : 0;
   const level = value => Math.min(CAP, count(value));
   const TYPES = Object.freeze({

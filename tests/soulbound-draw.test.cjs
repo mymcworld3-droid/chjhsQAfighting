@@ -8,7 +8,7 @@ const { transaction, createHandler } = require('../soulbound-draw-api.cjs').__te
 const { PROJECT_IDS } = require('../firebase-admin-projects.cjs');
 const generation = require('../artifact-generation-api.js');
 const { fakeDb } = require('./helpers/inventory-db.cjs');
-const sample = () => ({ uid: 'u1', stats: { gold: 10000, totalScore: 28 },
+const sample = () => ({ uid: 'u1', stats: { gold: 10000, totalScore: 80 },
   artifactSystem: { inventory: { 'void-sword': 1 }, equipped: { '本命法寶': 'void-sword' }, buffs: {} } });
 const request = (index, count = 1) => ({ requestId: `draw-request-${String(index).padStart(6, '0')}`, count, poolVersion:pool.VERSION });
 const low = () => .5;
@@ -141,7 +141,7 @@ test('promotion preserves the consecutive counter and server verifies immortal c
  const user=sample();user.stats.totalScore=1;user.trainingAccess={version:1,highestRealmScore:68};
  const r=await transaction(fakeDb(user,{draws:19,misses:19,poolVersion:pool.VERSION}),'u1','draw',request(1),()=>0);
  assert.equal(r.realm,'元嬰');assert.equal(r.result.results[0].realm,'化神');assert.equal(r.untilPity,20);
- const high=sample();high.stats.totalScore=1868;high.profile={educationLevel:'國中'};
+ const high=sample();high.stats.totalScore=1920;high.profile={educationLevel:'國中'};
  const db=fakeDb(high);assert.equal((await transaction(db,'u1')).realm,'半仙');
  db.docs.set('worldImmortals/elementary__ru-xian',{uid:'u1',cohort:'elementary'});assert.equal((await transaction(db,'u1')).realm,'半仙');
  db.docs.set('worldImmortals/junior__ru-xian',{uid:'u1',cohort:'junior'});assert.equal((await transaction(db,'u1')).realm,'真仙');
@@ -279,7 +279,7 @@ test('server raid snapshots ignore fixed soulbound inventory and cannot trigger 
   assert.equal(miss.member.coreCorrectStreak,0);
 });
 test('a stale displayed quote cannot charge a higher amount after a realm promotion', async () => {
-  const user = sample();user.stats.totalScore=68;
+  const user = sample();user.stats.totalScore=120;
   const db=fakeDb(user,{draws:1,lots:{}});
   await assert.rejects(transaction(db,'u1','draw',{...request(1),expectedCost:500}),/價格已更新/);
   assert.deepEqual(db.docs.get('users/u1'),user);
@@ -304,7 +304,7 @@ test('insufficient tickets never fall back to gold and failures do not consume t
   assert.equal(db.docs.get('users/u1').soulboundDrawTickets,1);assert.equal(db.docs.has('soulboundDrawStates/u1'),false);
 });
 test('pre-Golden players keep their vouchers, and unrecognized payment types are rejected',async()=>{
-  const p=sample();p.stats.totalScore=27;p.soulboundDrawTickets=3;const db=fakeDb(p);
+  const p=sample();p.stats.totalScore=79;p.soulboundDrawTickets=3;const db=fakeDb(p);
   await assert.rejects(transaction(db,'u1','draw',{...request(903),payment:'ticket'}),/金丹境/);
   await assert.rejects(transaction(db,'u1','draw',{...request(904),payment:'free'}),/抽取方式/);
   assert.equal(db.docs.get('users/u1').soulboundDrawTickets,3);

@@ -26,19 +26,19 @@ test('all nine golden cores map to separate nascent souls with a talent', () => 
 
 test('spirit increases only for eligible correct solo answers and full daily meditation', () => {
   const gain = nascentSoulSpiritReward;
-  assert.equal(gain({source:'solo',score:67,isCorrect:true}),0);
-  assert.equal(gain({source:'solo',score:68,isCorrect:true}),1);
+  assert.equal(gain({source:'solo',score:119,isCorrect:true}),0);
+  assert.equal(gain({source:'solo',score:120,isCorrect:true}),1);
   assert.equal(gain({source:'solo',score:128,isCorrect:false}),0);
-  assert.equal(gain({source:'daily-meditation',score:68,correct:3,total:3}),3);
-  assert.equal(gain({source:'daily-meditation',score:68,correct:2,total:3}),0);
-  assert.equal(gain({source:'daily-meditation',score:28,correct:3,total:3}),0);
+  assert.equal(gain({source:'daily-meditation',score:120,correct:3,total:3}),3);
+  assert.equal(gain({source:'daily-meditation',score:120,correct:2,total:3}),0);
+  assert.equal(gain({source:'daily-meditation',score:80,correct:3,total:3}),0);
 });
 
 test('each cave completion awards number of correct answers; stage thresholds are monotone', () => {
   const gain = nascentSoulSpiritReward;
-  assert.equal(gain({source:'dongtian',score:68,correct:7,total:10}),7);
-  assert.equal(gain({source:'dongtian',score:68,correct:999,total:10}),10);
-  assert.equal(gain({source:'dongtian',score:67,correct:7,total:10}),0);
+  assert.equal(gain({source:'dongtian',score:120,correct:7,total:10}),7);
+  assert.equal(gain({source:'dongtian',score:120,correct:999,total:10}),10);
+  assert.equal(gain({source:'dongtian',score:119,correct:7,total:10}),0);
   assert.equal(nascentSoulStage(29).name,'初生');
   assert.equal(nascentSoulStage(30).name,'凝神');
   assert.equal(nascentSoulStage(250).name,'圓滿');
@@ -167,7 +167,7 @@ test('duel bonus damage from nascent soul is fixed in the match and applies only
   const context = vm.createContext({ console, Math, Number, String, Object, Array,QACombatCombo:globalThis.QACombatCombo });
   vm.runInContext(source + '\nthis.settle=settleBattleRound;', context);
   const player = (id, correct, withSoul) => ({
-    uid: id, name: id, totalScore: 68, hp: 1000, maxHp: 1000, atk: 200, goldenCore: null,
+    uid: id, name: id, totalScore: 120, hp: 1000, maxHp: 1000, atk: 200, goldenCore: null,
     nascentSoul: withSoul ? {type:'sword', bonusDamage: 45} : null,
     answer: { correct, atMs: 1000 }
   });
@@ -187,14 +187,14 @@ test('nascent soul combat attributes are sealed against Golden Core or lower opp
   vm.runInContext(source + '\nthis.settle=settleBattleRound;this.applyRule=applyNascentSoulDuelRule;', context);
 
   const soulHost = {
-    uid:'nascent', name:'nascent', totalScore:68,
+    uid:'nascent', name:'nascent', totalScore:120,
     baseAtk:200, baseMaxHp:1000, atk:320, hp:1700, maxHp:1700, combatPower:9000,
     goldenCore:null,
     nascentSoul:{type:'sword',attackFlat:120,maxHpFlat:700,bonusDamage:45,reductionFlat:30,coreHeal:24},
     answer:{correct:true,atMs:1000}
   };
   const goldenGuest = {
-    uid:'golden', name:'golden', totalScore:28,
+    uid:'golden', name:'golden', totalScore:80,
     baseAtk:200, baseMaxHp:1000, atk:200, hp:1000, maxHp:1000, combatPower:5000,
     goldenCore:null, nascentSoul:null, answer:{correct:false,atMs:1200}
   };
@@ -213,7 +213,7 @@ test('nascent soul combat attributes are sealed against Golden Core or lower opp
   assert.equal(sealedHit.baseDamage, 200);
   assert.equal(sealedHit.extraDamage, 0);
 
-  const nascentGuest = {...goldenGuest, uid:'nascent-guest', totalScore:68};
+  const nascentGuest = {...goldenGuest, uid:'nascent-guest', totalScore:120};
   const active = context.settle({roomId:'seal-nascent',round:1,host:soulHost,guest:nascentGuest});
   assert.equal(active.guestHp, 635);
   assert.equal(active.startHostHp, 1700);
@@ -239,13 +239,13 @@ function renderGrowthMap(type, branches = {}, fragments = 20, soulBusy = false, 
   const start = source.indexOf('  function branchDisplayValue(');
   const end = source.indexOf('  async function saveSoulBranch', start);
   const core = {type, grade};
-  const player = {stats:{totalScore:68}, cultivationTraining:{equippedCore:core},
+  const player = {stats:{totalScore:120}, cultivationTraining:{equippedCore:core},
     nascentSoulGrowth:{version:1, branches}, materialSystem:{inventory:{'nascent-soul-essence':fragments}}};
   return new Function('state', 'Growth', 'currentScore', 'NASCENT_SOUL_THRESHOLD', 'window',
     'clampGrade', 'coreType', 'coreVisualMarkup', 'soulBusy', 'nascentUnlocked', 'Innate', 'soulView', 'getAuth', 'getApp', 'innateBusy', 'busy',
     source.slice(start, end) + '\nreturn nascentSoulTabMarkup();')(
       {equippedCore:core, core:{type:'thunder', grade:9}}, globalThis.QANascentGrowth,
-      () => 68, 68, {getCurrentUserData:() => player}, grade => grade,
+      () => 120, 120, {getCurrentUserData:() => player}, grade => grade,
       type => ({name:type}), core => `<div data-test-core="${core.type}" data-test-grade="${core.grade}"></div>`, soulBusy, () => true,require('../public/cultivation/innate-ability.js'),
       {owner:`h:${type}:${grade}:0`,selected,choosing:false},()=>({currentUser:{uid:'h'}}),()=>({}),false,false);
 }
@@ -311,7 +311,7 @@ test('radial branch labels show the equipped core ability and its actual bonus',
 
 
 test('growth status previews rising fragment costs and caps directly',()=>{
- const Growth=globalThis.QANascentGrowth,p={stats:{totalScore:68},cultivationTraining:{equippedCore:{type:'ocean'}},nascentSoulGrowth:{version:1,branches:{attack:3}},materialSystem:{inventory:{[Growth.ITEM_ID]:4}}};const ready=Growth.status(p,'attack');assert.equal(ready.cost,4);assert.equal(ready.ok,true);p.nascentSoulGrowth.branches.attack=10;assert.equal(Growth.status(p,'attack').reason,'已圓滿');
+ const Growth=globalThis.QANascentGrowth,p={stats:{totalScore:120},cultivationTraining:{equippedCore:{type:'ocean'}},nascentSoulGrowth:{version:1,branches:{attack:3}},materialSystem:{inventory:{[Growth.ITEM_ID]:4}}};const ready=Growth.status(p,'attack');assert.equal(ready.cost,4);assert.equal(ready.ok,true);p.nascentSoulGrowth.branches.attack=10;assert.equal(Growth.status(p,'attack').reason,'已圓滿');
 });
 
 
@@ -331,10 +331,10 @@ test('node costs rise with distance and cultivation nodes are minority', () => {
   assert.equal(r.cost,5);assert.equal(soulCultivationBonuses(r.tree,'sword').daily,5);
   assert.equal(soulCultivationBonuses(r.tree,'sword').cave,1);
   assert.equal(soulCombatBonuses(r.tree,'sword').maxHpFlat,350);
-  assert.equal(soulCultivationBonusForPlayer({stats:{totalScore:68},
+  assert.equal(soulCultivationBonusForPlayer({stats:{totalScore:120},
     cultivationTraining:{equippedCore:{type:'sword'},coreEnabled:true},
     nascentSoulTree:r.tree},'daily'),0);
-  assert.equal(soulCultivationBonusForPlayer({stats:{totalScore:68},
+  assert.equal(soulCultivationBonusForPlayer({stats:{totalScore:120},
     cultivationTraining:{equippedCore:{type:'sword'},coreEnabled:false},
     nascentSoulTree:r.tree},'daily'),0);
 });
@@ -372,7 +372,7 @@ test('previous v3 allocations preserve paid costs', () => {
 test('duel survival reduction and core-linked correct-answer healing', () => {
   const code=read('public/cultivation/battle-engine-v2.js').replace(/^import \{\} from .*;\n/gm,'').replace(/^export /gm,'');
   const settle=new Function(code+'\nreturn settleBattleRound;')();
-  const p=(uid,correct,hp,ns)=>({uid,hp,maxHp:1000,atk:200,totalScore:68,goldenCore:null,nascentSoul:ns,answer:{correct,atMs:1000}});
+  const p=(uid,correct,hp,ns)=>({uid,hp,maxHp:1000,atk:200,totalScore:120,goldenCore:null,nascentSoul:ns,answer:{correct,atMs:1000}});
   const host=p('host',true,700,{bonusDamage:30,reductionFlat:15,coreHeal:24});
   const guest=p('guest',false,1000,{reductionFlat:25});
   const result=settle({roomId:'soul-survival',round:1,host,guest});

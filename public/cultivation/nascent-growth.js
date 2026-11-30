@@ -4,7 +4,7 @@
   const talents = typeof module === 'object' && module.exports ? require('./soul-talents.js') : root.QASoulTalents;
   const access = typeof module === 'object' && module.exports ? require('./training-access-rules.js') : null;
   const accessScore = player => (access || root.QATrainingAccessRules)?.score(player) ?? count(player?.stats?.totalScore);
-  const THRESHOLD = 68, CAP = 10, ITEM_ID = 'nascent-soul-essence';
+  const THRESHOLD = 120, CAP = 10, ITEM_ID = 'nascent-soul-essence';
   const ITEM = Object.freeze({id:ITEM_ID,name:'元嬰碎精',icon:'嬰',realm:'元嬰',category:'元嬰養成',
     description:'溫養元嬰各分支及化神本命神通的碎精。元嬰境界團本答對每題 +1、每日閉關全對 +3。不可交易或用於煉器。',nascentMaterial:true,buyGold:0,sellGold:0});
   const BRANCHES = Object.freeze([

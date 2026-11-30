@@ -5,7 +5,7 @@ const talents=require('../public/cultivation/soul-talents.js');
 const authority=require('../raid-authority.cjs');
 const engine=new Function(fs.readFileSync(require('node:path').join(__dirname,'../public/cultivation/battle-engine-v2.js'),'utf8').replace(/^import \{\} from .*;\n/gm,'').replace(/^export /gm,'')+'\nreturn settleBattleRound;')();
 const p=(type,grade=1,levels={leftTop:10,leftFarBottom:10,leftFinal:10})=>({
- uid:type,totalScore:68,hp:1000,maxHp:1000,atk:200,coreCorrectStreak:0,goldenCore:null,
+ uid:type,totalScore:120,hp:1000,maxHp:1000,atk:200,coreCorrectStreak:0,goldenCore:null,
  nascentSoul:{talent:talents.snapshot(type,grade,levels)},answer:{correct:true,atMs:1000}
 });
 test('nine distinct identities use a bounded 28–32% budget with preserved node investment',()=>{
@@ -183,7 +183,7 @@ test('critical expected bonus matches its budget over deterministic seeds',()=>{
  assert.ok(damage/20000>43&&damage/20000<53,damage/20000);
 });
 test('nascent talents are suppressed against Golden Core or lower players',()=>{
- const host=p('wugou'),guest=p('ocean');guest.totalScore=28;guest.answer.correct=false;guest.coreShield=true;guest.goldenCore={type:"wugou",grade:9};
+ const host=p('wugou'),guest=p('ocean');guest.totalScore=80;guest.answer.correct=false;guest.coreShield=true;guest.goldenCore={type:"wugou",grade:9};
  assert.equal(engine({roomId:'sealed-true',round:1,host,guest,soulTalents:talents}).guestHp,1000);
 });
 test('raid server applies fixed true damage, charge, reflection and real Boss HP conditions',()=>{
@@ -211,7 +211,7 @@ test('real artifact defense preserves true damage through Dao but still absorbs 
 test('active raid snapshots suppress every retired core even though standalone growth rules remain available',()=>{
  const Growth=globalThis.QANascentGrowth;
  for(const type of Object.keys(talents.TYPES)){
-  const p={stats:{totalScore:68},cultivationTraining:{equippedCore:{type,grade:1}},nascentSoulGrowth:{version:1,branches:{attack:10,vitality:10,core:10,coreChance:10,coreDamage:10}}};
+  const p={stats:{totalScore:120},cultivationTraining:{equippedCore:{type,grade:1}},nascentSoulGrowth:{version:1,branches:{attack:10,vitality:10,core:10,coreChance:10,coreDamage:10}}};
   const client=Growth.bonuses(p,p.cultivationTraining.equippedCore);
   const server=authority.trustedRaidPlayerSnapshot(p,'u',{items:[]});
   assert.equal(server.nascentSoul,null);assert.equal(server.goldenCore,null);

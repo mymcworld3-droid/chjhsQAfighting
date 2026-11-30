@@ -10,10 +10,10 @@ const { resolvePlayerAction } = require('../raid-authority.cjs');
 const legacyRuleFighter = require('./helpers/legacy-fighter.cjs');
 const read = path => fs.readFileSync(require('node:path').join(__dirname,'..',path),'utf8');
 const clean = source => source.replace(/^import \{\} from .*;\n/gm,'').replace(/^export /gm,'');
-function player(type='sword',levels={}) { return {uid:'h',stats:{totalScore:68,attack:200,maxHp:1000},cultivationTraining:{coreEnabled:true,equippedCore:{type,grade:1,createdAt:100}},nascentSoulGrowth:{version:1,branches:levels},materialSystem:{inventory:{[Growth.ITEM_ID]:1000}}}; }
+function player(type='sword',levels={}) { return {uid:'h',stats:{totalScore:120,attack:200,maxHp:1000},cultivationTraining:{coreEnabled:true,equippedCore:{type,grade:1,createdAt:100}},nascentSoulGrowth:{version:1,branches:levels},materialSystem:{inventory:{[Growth.ITEM_ID]:1000}}}; }
 function combat() {const context={window:{},QACombatCombo:Combo,QASoulTalents:Talents};vm.createContext(context);vm.runInContext(clean(read('public/cultivation/artifact-battle-effects.js')),context);vm.runInContext(clean(read('public/cultivation/battle-engine-v2.js'))+'\nthis.settle=settleBattleRound;',context);return context;}
 function seedWithHits(chance,count) {for(let i=0;i<100000;i++){const room='chain-room-'+i;if(Combo.chain({damage:200,chance,seed:room+':1:h:artifact',remainingHp:2000}).length===count)return room;}throw Error('No combo seed');}
-function fighters(extra={}){return {host:{uid:'h',totalScore:68,hp:3000,maxHp:3000,atk:200,answer:{correct:true,atMs:100},...extra},guest:{uid:'g',totalScore:68,hp:3000,maxHp:3000,atk:200,answer:{correct:false,atMs:200}}};}
+function fighters(extra={}){return {host:{uid:'h',totalScore:120,hp:3000,maxHp:3000,atk:200,answer:{correct:true,atMs:100},...extra},guest:{uid:'g',totalScore:120,hp:3000,maxHp:3000,atk:200,answer:{correct:false,atMs:200}}};}
 test('four ordinary branches and five critical/combo branches replace prerequisite nodes',()=>{
  for(const type of ['ocean','taichu','pojing','xingchen','wugou','thunder','reverse'])assert.deepEqual(Growth.branches({type}).map(x=>x.id),['cultivation','attack','vitality','core']);
  for(const type of ['ningxin','sword']){assert.deepEqual(Growth.branches({type}).map(x=>x.id),['cultivation','attack','vitality','coreChance','coreDamage']);assert.equal(Growth.upgrade(player(type),'core').ok,false);assert.equal(Growth.upgrade(player(type),'coreDamage').ok,true);}
@@ -69,7 +69,7 @@ test('legacy earned spirit including investments migrates once without preservin
  const next=Growth.prepare(p);assert.equal(next.converted,123);assert.equal(next.fragments,1123);assert.equal(Growth.bonuses(p,p.cultivationTraining.equippedCore).attackFlat,0);Growth.apply(p,next);assert.equal(p.stats.nascentSoulSpirit,0);assert.equal(Growth.prepare(p).converted,0);assert.equal(Growth.prepare(p).fragments,1123);
 });
 test('pre-nascent realm, disabled core and insufficient fragments cannot activate or upgrade branches',()=>{
- const p=player('ocean',{attack:10});p.stats.totalScore=67;assert.equal(Growth.upgrade(p,'attack').ok,false);assert.equal(Growth.bonuses(p,p.cultivationTraining.equippedCore),null);p.stats.totalScore=68;p.cultivationTraining.coreEnabled=false;assert.equal(Growth.cultivation(p,'solo'),0);p.materialSystem.inventory[Growth.ITEM_ID]=0;assert.equal(Growth.upgrade(p,'core').ok,false);
+ const p=player('ocean',{attack:10});p.stats.totalScore=119;assert.equal(Growth.upgrade(p,'attack').ok,false);assert.equal(Growth.bonuses(p,p.cultivationTraining.equippedCore),null);p.stats.totalScore=120;p.cultivationTraining.coreEnabled=false;assert.equal(Growth.cultivation(p,'solo'),0);p.materialSystem.inventory[Growth.ITEM_ID]=0;assert.equal(Growth.upgrade(p,'core').ok,false);
 });
 test('critical and combo chance and damage grow independently and do not inherit old guaranteed pursuits',()=>{
  const p=player('sword',{coreChance:10,coreDamage:10}),b=Growth.bonuses(p,p.cultivationTraining.equippedCore);assert.ok(Math.abs(b.comboChance-.075)<1e-9);assert.equal(b.comboDamageBonus,.15);assert.equal(Talents.attack({atk:270,hp:1500,maxHp:1500,nascentSoul:b},{hp:5000,maxHp:5000}).followup,0);
@@ -99,7 +99,7 @@ test('legacy raid rules record critical and combo metadata from explicit soul in
 function branchRuntime({fail=false,retry=false,changeCore=false,reset=false}={}) {
  const remote=player('ocean',{attack:2}),local=structuredClone(remote),writes=[],messages=[];let uid='h';
  const training=read('public/cultivation/cultivation-training-v4.js');const start=training.indexOf('  async function saveSoulBranch('),end=training.indexOf('  async function migrateSoulResources',start);
- const context={Growth,state:remote.cultivationTraining,soulBusy:false,busy:false,innateBusy:false,NASCENT_SOUL_THRESHOLD:68,getApp:()=>({}),getAuth:()=>({currentUser:{uid}}),getFirestore:()=>({}),doc:()=>({}),sameGoldenCore:(a,b)=>a?.type===b?.type&&a?.grade===b?.grade&&a?.createdAt===b?.createdAt,renderTrainingPage(){},toast:m=>messages.push(m),CustomEvent:class{},window:{getCurrentUserData:()=>local,dispatchEvent(){},openConfirm:async()=>true},
+ const context={Growth,state:remote.cultivationTraining,soulBusy:false,busy:false,innateBusy:false,NASCENT_SOUL_THRESHOLD:120,getApp:()=>({}),getAuth:()=>({currentUser:{uid}}),getFirestore:()=>({}),doc:()=>({}),sameGoldenCore:(a,b)=>a?.type===b?.type&&a?.grade===b?.grade&&a?.createdAt===b?.createdAt,renderTrainingPage(){},toast:m=>messages.push(m),CustomEvent:class{},window:{getCurrentUserData:()=>local,dispatchEvent(){},openConfirm:async()=>true},
  runTransaction:async(_,worker)=>{let pending=[];const tx={get:async()=>({exists:()=>true,data:()=>structuredClone(remote)}),update:(_,patch)=>pending.push(patch)};if(retry){await worker(tx);pending=[];Growth.apply(remote,Growth.upgrade(remote,'attack'));}if(changeCore)remote.cultivationTraining.equippedCore={type:'sword',grade:1};const result=await worker(tx);if(fail)throw Error('offline');for(const patch of pending){writes.push(patch);for(const [key,value] of Object.entries(patch)){const path=key.split('.');let target=remote;for(const part of path.slice(0,-1))target=target[part]||={};target[path.at(-1)]=value;}}return result;}};
  vm.createContext(context);vm.runInContext(training.slice(start,end)+'\nthis.save=saveSoulBranch;',context);return {remote,local,writes,messages,context};
 }
@@ -114,7 +114,7 @@ test('failed branch persistence leaves local fragments unchanged and reset refun
 test('server daily settlement awards perfect-answer fragments with saved soul bonus and cannot replay',async()=>{
  const {fakeDb}=require('./helpers/inventory-db.cjs');
  const {createService,SESSIONS,dayId}=require('../daily-meditation-api.cjs').__test;
- for(const [score,correct,earned] of [[68,3,3],[68,2,0],[67,3,0]]){
+ for(const [score,correct,earned] of [[120,3,3],[120,2,0],[119,3,0]]){
   const remote=player('ocean',{cultivation:10});remote.uid='u1';remote.stats.totalScore=score;remote.stats.gold=0;
   const db=fakeDb(remote),date='2026-10-10';
   db.docs.set(SESSIONS+'/'+dayId('u1',date),{uid:'u1',date,index:2,questions:[{},{},{}],answers:Array.from({length:3},(_,i)=>({isCorrect:i<correct,activeMs:1000})),issuedAtMs:0});
@@ -123,7 +123,7 @@ test('server daily settlement awards perfect-answer fragments with saved soul bo
   assert.equal(db.docs.get('users/u1').materialSystem.inventory[Growth.ITEM_ID],1000+earned);
   assert.equal(result.economy.growthState.fragments,1000+earned);
   assert.equal(result.record.lastResult.fragments,earned);
-  assert.equal(result.record.lastResult.soulCultivation,score>=68&&correct===3?5:0);
+  assert.equal(result.record.lastResult.soulCultivation,score>=120&&correct===3?5:0);
   assert.equal(db.docs.get('users/u1').stats.nascentSoulSpirit,0);
   const before=structuredClone(db.docs.get('users/u1'));await service.finish('u1');assert.deepEqual(db.docs.get('users/u1'),before);
  }
