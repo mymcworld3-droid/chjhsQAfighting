@@ -1285,8 +1285,8 @@ function updateControls(){
       state.quizRound&&state.phase!=='action'?'請先完成本輪答題，或等待行動階段':'尚未輪到你的行動回合';
     else if(animating)reason='招式動畫播放中，演出結束後可繼續操作';
     else if(busy)reason='上一個行動處理中，請稍候';
-    else if(me.actions>=R.LIMITS.actions)reason=isDemonDomain()?'等待下一次靈獸行動':'本回合行動次數已滿，請結束回合';
-    else if(attackMode&&me.attacks>=R.attackLimit(me))reason=isDemonDomain()?'等待下一次靈獸行動':'本回合出手次數已滿（'+R.attackLimit(me)+' 次），請結束回合';
+    else if(!isDemonDomain()&&me.actions>=R.LIMITS.actions)reason='本回合行動次數已滿，請結束回合';
+    else if(!isDemonDomain()&&attackMode&&me.attacks>=R.attackLimit(me))reason='本回合出手次數已滿（'+R.attackLimit(me)+' 次），請結束回合';
     else if(attackMode&&action==='manual'&&!chosenSkill)reason='尚未裝備或解鎖此武器技能';
     else if(attackMode&&me.stamina<cost)reason='體力不足：需要 '+cost+' 點，目前 '+me.stamina+' 點，'+(isDemonDomain()?'等待自動回復':'請答題充能');
     else if(selection&&error)reason=error;
@@ -1338,7 +1338,7 @@ function updateControls(){
 function updateClock(){
   if(!opened||!state)return;
   if(getMainUser()?.uid!==uid){state=null;close();return;}
-  if(isDemonDomain()){$('[data-turn]').textContent=state.status==='finished'?'探索結束':globalThis.QADemonDomain.inSafeZone(state,myActor())?'安全區 · 重生點':`靈獸行動 ${Math.max(0,Math.ceil(((demonClock?.enemyAt||performance.now())-performance.now())/1000))} 秒 · 自動回體`;return;}
+  if(isDemonDomain()){$('[data-turn]').textContent=state.status==='finished'?'探索結束':globalThis.QADemonDomain.inSafeZone(state,myActor())?'安全區 · 重生點':'即時戰鬥 · 靈獸獨立行動 · 自動回體';return;}
   const mine=state.turnUid===uid,now=Date.now()+clockOffset;
   const answerLeft=state.answerDeadlineMs?Math.max(0,Math.ceil((state.answerDeadlineMs-now)/1000)):null;
   const quizPending=state.quizRound&&myActor().questions<2&&!myActor().quizExpired;
@@ -1483,7 +1483,7 @@ function resultDialog(){
     queueMicrotask(()=>{
       if(!opened||!isDemonDomain()||state!==fallen)return;
       state=globalThis.QADemonDomain.respawn(R,state);selection=null;action='move';selectedWeaponSlot=-1;selectedWeaponId='';
-      demonClock={last:performance.now(),enemyAt:performance.now()+8000};
+      demonClock=globalThis.QADemonDomain.createClock(state,performance.now());
       hideModal();destroyRenderer();paint();
       if(renderer){renderer.camera={zoom:3.2,panX:0,panY:0};renderer.focusCameraOn(myActor());}
       notice('已在安全區重生，生命與體力已恢復。');
@@ -2320,7 +2320,7 @@ async function enterDemonDomain(e,account){
     if(!valid(e,account))return;
     const local=localUser(),stats=window.getCombatStats?.()||local.stats||{};
     state=globalThis.QADemonDomain.create(R,Manuals,{uid:account,name:local.profile?.name||local.name||'修士',gender:local.profile?.gender,stats,manualState:payload.state,id:'demon-'+id()});
-    demonClock={last:performance.now(),enemyAt:performance.now()+8000};
+    demonClock=globalThis.QADemonDomain.createClock(state,performance.now());
     root.hidden=false;busy=false;selection=null;paint();
     if(renderer){renderer.camera={zoom:3.2,panX:0,panY:0};renderer.focusCameraOn(myActor());}
     $('[data-close]').focus();
@@ -2335,17 +2335,10 @@ function tickDemonDomain(){
   if(!isDemonDomain()||!opened||!state||state.status!=='active'||!demonClock)return;
   if(getMainUser()?.uid!==uid){state=null;close();return;}
   const now=performance.now();
-  if(document.hidden||root.hidden||modalOpen){demonClock.last=now;demonClock.enemyAt=now+8000;return;}
-  const ticks=Math.max(0,Math.floor((now-demonClock.last)/1000));
-  if(ticks)demonClock.last+=ticks*1000;
-  const next=globalThis.QADemonDomain.replenish(state,ticks);
-  let changed=next!==state;state=next;
-  if(!busy&&!renderer?.isAnimating&&now>=demonClock.enemyAt){
-    demonClock.enemyAt=now+8000;
-    try{state=R.apply(state,uid,{type:'end'},Date.now());selection=null;changed=true;}
-    catch(error){notice(error.message);}
-  }
-  if(changed)paint({preserveModal:true});else updateClock();
+  if(document.hidden||root.hidden||modalOpen){globalThis.QADemonDomain.pauseClock(demonClock,now);return;}
+  try{const next=globalThis.QADemonDomain.advance(R,state,demonClock,now),changed=next!==state;state=next;
+    if(changed)paint({preserveModal:true});else updateClock();
+  }catch(error){notice(error.message);}
 }
 async function open(nextMode='pve',options={}){
   const requestedChannel=nextMode;
@@ -2363,7 +2356,7 @@ async function open(nextMode='pve',options={}){
   if(!uid){window.showToast?.('請先登入後進入戰場');return;}
   clearLiveManualXp();battleMasteryBaseline=null;manualGrowthState=null;manualGrowthFreshKey='';++manualXpRequest;
   epoch++;opened=true;busy=true;op=0;appliedOp=0;manualRecapCache=null;manualRecapLoadingKey='';document.body.classList.add('tactical-open');
-  clearInterval(clock);clock=setInterval(()=>isDemonDomain()?tickDemonDomain():updateClock(),1000);
+  clearInterval(clock);clock=setInterval(()=>isDemonDomain()?tickDemonDomain():updateClock(),isDemonDomain()?100:1000);
   const e=epoch,account=uid;
   if(isDemonDomain()){await enterDemonDomain(e,account);return;}
   if(nextMode==='pve'){
@@ -2398,5 +2391,5 @@ window.startQuizFlow=()=>open('pve');
 window.startBattleMatchmaking=()=>open('pvp');
 window.joinBattleRoomV2=code=>{void open('pvp').then(()=>{if(valid(epoch,uid))void start(String(code||''));});};
 window.addEventListener('xiuxian:user-data-ready',()=>{if(opened&&getMainUser()?.uid!==uid){state=null;close();}});
-document.addEventListener('visibilitychange',()=>{if(!opened||root.hidden)return;if(isDemonDomain()){if(demonClock){demonClock.last=performance.now();demonClock.enemyAt=performance.now()+8000;}return;}if(document.hidden)clearTimeout(poll);else void sync();});
+document.addEventListener('visibilitychange',()=>{if(!opened||root.hidden)return;if(isDemonDomain()){if(demonClock)globalThis.QADemonDomain.pauseClock(demonClock,performance.now());return;}if(document.hidden)clearTimeout(poll);else void sync();});
 export {open as openTacticalCombat};

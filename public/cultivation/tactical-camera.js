@@ -21,13 +21,14 @@
     // at the default fully fitted zoom.
     const limitX=Math.max(24,(cell*vx-width)/2+24);
     const limitY=Math.max(24,(cell*vy-height)/2+24);
-    const panX=clamp(finite(camera?.panX),-limitX,limitX);
-    const panY=clamp(finite(camera?.panY),-limitY,limitY);
+    const follow=camera?.follow;
+    const panX=follow?width/2-centerX-(follow.x+.5)*cell:clamp(finite(camera?.panX),-limitX,limitX);
+    const panY=follow?height/2-centerY-(follow.y+.5)*cell:clamp(finite(camera?.panY),-limitY,limitY);
     return {cell,ox:centerX+panX,oy:centerY+panY,width,height,zoom,panX,panY,limitX,limitY};
   }
   function normalize(camera,w,h,view){
     const g=geometry(camera,w,h,view);
-    return {zoom:g.zoom,panX:g.panX,panY:g.panY};
+    return {zoom:g.zoom,panX:g.panX,panY:g.panY,...(camera?.follow?{follow:{...camera.follow}}:{})};
   }
   function pan(camera,dx,dy,w,h,view){
     return normalize({...camera,panX:finite(camera?.panX)+finite(dx),
@@ -38,7 +39,7 @@
     const worldX=(finite(x,w/2)-before.ox)/before.cell;
     const worldY=(finite(y,h/2)-before.oy)/before.cell;
     const next=geometry({zoom:clamp(finite(newZoom,1),MIN_ZOOM,MAX_ZOOM)},w,h,view);
-    return normalize({zoom:next.zoom,
+    return normalize({zoom:next.zoom,...(camera?.follow?{follow:camera.follow}:{}),
       panX:finite(x,w/2)-worldX*next.cell-next.ox,
       panY:finite(y,h/2)-worldY*next.cell-next.oy},w,h,view);
   }

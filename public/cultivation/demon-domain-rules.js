@@ -21,7 +21,7 @@
       manualSkillLevels:Object.fromEntries(manualSkills.map(k=>[k,M.levelForExp(normalized.books[M.BY_SKILL[k].manualId]?.exp)])),
       manualRefinements:Object.fromEntries(Object.entries(normalized.books).map(([k,v])=>[k,M.refinementFor(v)]))};
     const s=R.create({id,players:[player]});
-    s.demonDomain=true;s.width=WIDTH;s.height=HEIGHT;s.safeZone={...SAFE_ZONE};s.respawnPoint={...SPAWN};s.deaths=0;
+    s.demonDomain=true;s.demonRealtime=true;s.width=WIDTH;s.height=HEIGHT;s.safeZone={...SAFE_ZONE};s.respawnPoint={...SPAWN};s.deaths=0;
     s.blocks=[];s.actors=[s.actors[0]];
     Object.assign(s.actors[0],{...SPAWN,stamina:MAX_STAMINA});
     // Sparse broken walls leave multiple open routes in every region.
@@ -53,5 +53,42 @@
     s.deaths=(s.deaths||0)+1;s.revision++;
     R.prepareIntents(s);return s;
   }
-  return Object.freeze({WIDTH,HEIGHT,MAX_STAMINA,SAFE_ZONE,SPAWN,inSafeZone,create,replenish,respawn});
+  // Each beast owns an independent deadline. The player clock drives only
+  // existing turn-duration skill effects, never enemy actions or input locks.
+  const PLAYER_PULSE_MS=8000;
+  const intervalFor=m=>({0:4000,8:6000,18:8000}[m.species]||6000);
+  function createClock(state,now){
+    return {last:now,playerAt:now+PLAYER_PULSE_MS,beasts:Object.fromEntries(
+      state.actors.filter(a=>a.bot).map((a,i)=>[a.uid,now+intervalFor(a)+(i%5)*350])),
+      safe:inSafeZone(state,state.actors[0])};
+  }
+  function pauseClock(clock,now){
+    if(!clock)return;
+    const delta=Math.max(0,now-clock.last);clock.last=now;
+    clock.playerAt+=delta;for(const uid of Object.keys(clock.beasts))clock.beasts[uid]+=delta;
+  }
+  function advance(R,state,clock,now){
+    if(!state?.demonDomain||state.status!=='active'||!clock)return state;
+    const seconds=Math.max(0,Math.floor((now-clock.last)/1000));
+    if(seconds)clock.last+=seconds*1000;
+    let s=replenish(state,seconds);
+    const safe=inSafeZone(s,s.actors[0]);
+    if(clock.safe!==safe){
+      clock.safe=safe;
+      s.actors.filter(a=>a.bot).forEach((a,i)=>{clock.beasts[a.uid]=now+intervalFor(a)+(i%5)*350;});
+    }
+    if(now>=clock.playerAt){
+      clock.playerAt=now+PLAYER_PULSE_MS;s=R.demonPlayerPulse(s,now);
+    }
+    if(s.status!=='active'||safe)return s;
+    const due=s.actors.filter(a=>a.bot&&R.alive(a)&&now>=clock.beasts[a.uid])
+      .sort((a,b)=>clock.beasts[a.uid]-clock.beasts[b.uid]||a.uid.localeCompare(b.uid));
+    for(const m of due){
+      clock.beasts[m.uid]=now+intervalFor(m);
+      if(s.status!=='active')break;
+      s=R.demonBeastStep(s,m.uid,now);
+    }
+    return s;
+  }
+  return Object.freeze({WIDTH,HEIGHT,MAX_STAMINA,SAFE_ZONE,SPAWN,inSafeZone,create,replenish,respawn,PLAYER_PULSE_MS,intervalFor,createClock,pauseClock,advance});
 });

@@ -1748,13 +1748,13 @@
     }
     return {phase,cells:[...new Map(cells.map(p=>[key(p),p])).values()],name,slow};
   }
-  function prepareIntents(s,preserveDungeonIntents=false){
+  function prepareIntents(s,preserveDungeonIntents=false,onlyUid=null){
     if(s.mode!=='pve')return;const hero=s.actors[0];
     if(s.trial?.layoutVersion===4&&s.objective?.type==='sealing'){
       const active=s.objective.points.some(p=>!p.activated&&p.kind==='hazard');
       s.objective.hazards=active&&s.turn%SEAL_TYPES.hazard.triggerEveryTurns===0?[point(hero)]:[];
     }
-    for(const m of s.actors.filter(a=>a.bot&&alive(a))){
+    for(const m of s.actors.filter(a=>a.bot&&alive(a)&&(!onlyUid||a.uid===onlyUid))){
       if(s.demonDomain&&(demonSafe(s,hero)||dist(m,hero)>9)){m.intent={kind:'wait',cells:[],text:demonSafe(s,hero)?'安全區外等待':'尚未察覺修士'};continue;}
       if(soloDungeonBeast(s,m)){
         // The preceding action (or start-of-window interruption) owns this warning.
@@ -2069,7 +2069,7 @@
       for(const t of s.actors.filter(t=>alive(t)&&t.team!==a.team&&intersects(t,e.cells)))damage(s,a,t,e.power,{skill:e.skill});
     }
     checkFinished(s);
-    if(s.status==='active')log(s,a.name+'的行動回合','turn',{actor:a.uid,animation:{kind:'turn',changes:[appearance(a)]}});
+    if(s.status==='active'&&!s.demonRealtime)log(s,a.name+'的行動回合','turn',{actor:a.uid,animation:{kind:'turn',changes:[appearance(a)]}});
   }
   function questionRound(s,now){
     s.quizRound++;s.phase='answer';s.initiativeUid='';s.actedUids=[];s.answerDeadlineMs=0;s.deadlineMs=0;
@@ -2126,8 +2126,32 @@
       const next=s.actors.find(a=>a.uid!==s.turnUid);s.turn++;checkFinished(s);if(s.status==='active')begin(s,next,now);
     }
   }
+  function demonBeastStep(state,uid,now=Date.now()){
+    if(!state.demonRealtime||state.status!=='active')return state;
+    const hero=state.actors[0],beast=state.actors.find(a=>a.uid===uid&&a.bot&&alive(a));
+    if(!beast||demonSafe(state,hero)||dist(beast,hero)>9)return state;
+    const s=clone(state),m=s.actors.find(a=>a.uid===uid),h=s.actors[0];
+    // An unalerted beast first telegraphs; a prepared beast executes only
+    // its own warning, then prepares the next one without rewriting others.
+    if(m.intent?.kind!=='wait'||!['尚未察覺修士','安全區外等待'].includes(m.intent.text))
+      monsterTurn(s,m,h);
+    checkFinished(s);
+    if(s.status==='active')prepareIntents(s,false,uid);
+    s.revision++;s.updatedAtMs=now;return s;
+  }
+  function demonPlayerPulse(state,now=Date.now()){
+    if(!state.demonRealtime||state.status!=='active')return state;
+    const s=clone(state),a=s.actors[0];
+    if(s.weaponObjects)s.weaponObjects=gravity().endOwnerWindow(s.weaponObjects,a.uid,2*s.turn);
+    gravityRound(s,2*s.turn+1);
+    s.turn++;checkFinished(s);
+    if(s.status==='active')begin(s,a,now);
+    s.revision++;s.updatedAtMs=now;return s;
+  }
   function apply(state,uid,command,now=Date.now()){
+    if(state.demonRealtime&&command.type==='end'){canAct(state,uid);return demonPlayerPulse(state,now);}
     const s=clone(state);canAct(s,uid);const a=current(s),wasSafe=demonSafe(s,a);
+    if(s.demonRealtime){a.actions=0;a.attacks=0;}
     if(wasSafe&&!['move','end'].includes(command.type))fail('安全區內不可攻擊，請先離開安全區');
     if(s.mode==='pvp'&&now>=s.deadlineMs)fail('行動時間已結束，請同步戰場');
     if(a.actions>=LIMITS.actions&&command.type!=='end')fail('本回合行動已達上限，請結束回合');
@@ -2185,7 +2209,7 @@
     }
     if(command.type!=='end')retargetTrackingIntents(s);
     trackTrialWeapons(s,a);
-    a.actions++;(s.turnTimeouts||={})[uid]=0;
+    a.actions++;if(s.demonRealtime){a.actions=0;a.attacks=0;endsTurn=false;}(s.turnTimeouts||={})[uid]=0;
     // A displacement or the last hit can finish an objective before enemies act.
     if(s.mode==='pve'&&s.trial?.layoutVersion>=3)checkFinished(s);
     if(endsTurn&&s.status==='active'){
@@ -2255,5 +2279,5 @@
     if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
     log(s,s.actors.find(a=>a.uid===uid).name+'收法離場','forfeit',{actor:uid,animation:{kind:'withdraw'}});return s;
   }
-  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,answer,expire,forfeit});
+  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit});
 });
