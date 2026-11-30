@@ -235,3 +235,21 @@ test('timeline lethal hit at impact remains visible with zero hp while effect fi
  const scene={kind:'cast',actor:'hero',skill:'gravity-crash',started:0,duration:600,weaponTimeline:timeline,before:[b],after:[after],moves:[],numbers:[]};
  const pose=A.actorTrackPose([scene],'b',450);assert.equal(pose.hp,0);assert.ok(pose.visualDying);assert.ok(A.visibleActor(pose));assert.equal(A.actorTrackPose([scene],'b',600),null);
 });
+
+test('incoming damage presentation is independent from the player movement and holds until the damage beat',()=>{
+ const hero={uid:'hero',x:2,y:0,hp:100,maxHp:100,shield:0},hurt={...hero,hp:60};
+ const hit={kind:'damage',actor:'beast',duration:400,started:1200,before:[hero],after:[hurt],moves:[],numbers:[{uid:'hero',damage:40}]};
+ assert.equal(A.pendingHealth([hit],hurt,1100).hp,100);
+ assert.equal(A.pendingHealth([hit],hurt,1400).hp,80);
+ assert.equal(A.pendingHealth([hit],hurt,1600).hp,60);
+ const next={...hurt,hp:30};
+ const another={...hit,actor:'beast2',started:1400,before:[hurt],after:[next],numbers:[{uid:'hero',damage:30}]};
+ assert.equal(A.pendingHealth([hit,another],next,1100).hp,100);
+ assert.equal(A.pendingHealth([hit,another],next,1800).hp,30);
+});
+test('dying player is retained until lethal hit animation ends',()=>{
+ const hero={uid:'hero',hp:100,shield:0,x:2,y:0},dead={...hero,hp:0};
+ const hit={kind:'damage',actor:'beast',duration:400,before:[hero],after:[dead],moves:[],numbers:[{uid:'hero',damage:100}]};
+ assert.ok(A.visibleActor(A.sample(hit,.95)[0]));
+ assert.equal(!!A.visibleActor(A.sample(hit,1)[0]),false);
+});

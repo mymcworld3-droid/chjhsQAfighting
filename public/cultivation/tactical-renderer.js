@@ -101,7 +101,7 @@ export class TacticalRenderer{
       if(e.pointerType==='mouse'&&!this.touches.has(e.pointerId)){
         const p=point(e),marker=Compass.pick(this.compassMarkers,p.x,p.y);
         canvas.style.cursor=marker?'pointer':'';
-        if(marker)canvas.title='點選定位：'+marker.name;
+        if(marker)canvas.title=(this.state?.demonRealtime?'方向：':'點選定位：')+marker.name;
         else{
           const tile=this.tileAtClient(e.clientX,e.clientY);
           const seal=tile?R.sealInfo(this.state,tile):null;
@@ -182,11 +182,11 @@ export class TacticalRenderer{
       if(!this.state||this.preview||this.isAnimating||this.paused||Date.now()<this.suppressClickUntil)return;
       const rect=canvas.getBoundingClientRect();
       const x=event.clientX-rect.left,y=event.clientY-rect.top;
-      if(this.state.mode==='pve'&&!this.state.demonRealtime){
+      if(this.state.mode==='pve'){
         // Use exactly the displayed markers, including collision avoidance.
         const marker=Compass.pick(this.compassMarkers,x,y);
         if(marker){
-          this.focusCameraOn(marker.target);
+          if(!this.state.demonRealtime)this.focusCameraOn(marker.target);
           this.suppressClickUntil=Date.now()+160;
           return;
         }
@@ -414,6 +414,7 @@ export class TacticalRenderer{
     this.ambience=null;this.ambienceLayer=null;this.stageKey=null;this.canvas.dataset.ambientTheme='none';this.queue=[];this.scene=null;this.preview={scene,progress,view};this.state=state;this.uid=uid;this.mode='demo';this.selection=null;this.range=[];this.threatPlan=null;this.targetPlan=null;this.hoverSelection=null;this.hoverPlan=null;this.compassMarkers=[];this.sealRangePlan={seals:[]};this.sealTargetPlan={seals:[]};this.objectiveCues=[];this.canvas.removeAttribute('aria-description');this.canvas.removeAttribute('aria-keyshortcuts');this.draw();
   }
   get isAnimating(){return !this.state?.demonRealtime&&(!!this.scene||this.queue.length>0);}
+  get isSettling(){return this.isAnimating||!!(this.state?.demonRealtime&&this.state.status==='finished'&&this.realtimeScenes?.length&&!this.reducedMotion.matches);}
   realtimePosition(a,now){
     const m=this.realtimeMotion?.get(a.uid);if(!m)return a;
     const pose=A.actorTrackPose(m.scenes,a.uid,now);
@@ -751,9 +752,11 @@ export class TacticalRenderer{
     if(this.reducedMotion.matches&&this.isAnimating){this.queue=[];this.scene=null;this.activity();}
     const realtime=!!this.state?.demonRealtime&&!this.preview;
     if(realtime){
+      const hadScenes=this.realtimeScenes?.length||0;
       if(!this.reducedMotion.matches)for(const q of this.realtimeScenes||[])if(now>=q.started+q.duration&&globalThis.QAWeaponEffects?.meteorImpactMs?.(q)!=null){this.meteorCraterScenes||=[];this.meteorCraterScenes.push(q);}
       this.realtimeScenes=(this.realtimeScenes||[]).filter(q=>!this.reducedMotion.matches&&now<q.started+q.duration);
       if(this.reducedMotion.matches)this.realtimeMotion?.clear();
+      if(hadScenes&&!this.realtimeScenes.length)this.activity();
     }
     const concurrent=realtime?this.realtimeScenes.filter(q=>q.started<=now):[];
     const scene=realtime?concurrent.at(-1):this.preview?this.preview.scene:(this.advance(now),this.scene);
@@ -792,7 +795,9 @@ export class TacticalRenderer{
       Impact.shake(scene,progress,A):0;
     const weight=!realtime&&!reduced&&scene?
       Math.max(cutImpact?.strength??A.impactPulse(scene,progress),contact,A.pacedContact(scene,progress)):0;
-    if(!this.preview&&s.mode==='pve'&&scene&&!reduced){
+    const activeScenes=realtime?concurrent:scene?[scene]:[];
+    if(!this.preview&&s.mode==='pve'&&!reduced)for(const scene of activeScenes){
+      const progress=realtime?A.playbackProgress(scene,now-scene.started):this.preview?this.preview.progress:A.playbackProgress(scene,now-scene.started);
       // Once per committed impact beat, while preserving the player's
       // existing sound preferences and the audio manager's own cooldown.
       const prismPlayed=scene.weaponTimeline&&globalThis.QAWeaponEffects.advancePrismSound(scene.weaponTimeline,scene.skill,
@@ -1030,9 +1035,15 @@ export class TacticalRenderer{
       c.fillRect(x+cell*.14,y+cell*.14,cell*.72,cell*.72);
       c.restore();
     }
-    const actors=realtime?s.actors.map(a=>reduced?a:this.realtimePosition(a,now)):scene?A.sample(scene,progress):s.actors;
+    const actors=realtime?s.actors.map(a=>{
+      if(reduced)return a;
+      const pose=this.realtimePosition(a,now);
+      if(a.bot)return pose;
+      const health=A.pendingHealth(this.realtimeScenes,a,now);
+      return {...pose,...health,visualDying:a.hp<=0&&this.isSettling,opacity:a.hp<=0&&health.hp<=0?.65:pose.opacity};
+    }):scene?A.sample(scene,progress):s.actors;
     for(const crater of craters)W?.drawMeteorCrater?.(c,crater,{ox,oy,cell,width:s.width,height:s.height});
-    globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,coreEffects:W?.coreEffectTiles?.(scene?[scene]:[])||[],blocked:p=>R.blocked(s,p),summoningOwners:scene?.skill==='mirror-summon'?[scene.actor]:[],timeBirths:scene?.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...(q.timeBirthAt||q.origin)}))||[]});
+    globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,coreEffects:W?.coreEffectTiles?.(activeScenes)||[],blocked:p=>R.blocked(s,p),summoningOwners:activeScenes.filter(q=>q.skill==='mirror-summon').map(q=>q.actor),timeBirths:activeScenes.flatMap(scene=>scene.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...(q.timeBirthAt||q.origin)}))||[])});
     if(realtime){for(const q of concurrent)this.drawEffect(q,A.playbackProgress(q,now-q.started),false);}
     else if(scene)this.drawEffect(scene,progress,false);
     // A dedicated guardian altar replaces the old '守' circle in v4 defense.
@@ -1148,7 +1159,7 @@ export class TacticalRenderer{
       const {x,y}=a;
       const sizeFactor=a.boss?2:1;
       const px=ox+(x+sizeFactor/2+(a.sway||0))*cell,groundY=oy+(y+sizeFactor/2)*cell,py=groundY-(a.lift||0)*cell,own=a.uid===this.uid,enemy=a.team!==mine?.team;
-      const pose=Ambience.idlePose(a,now,!ambienceActive||reduced||animating);
+      const pose=Ambience.idlePose(a,now,!ambienceActive||reduced||animating||realtime&&this.realtimeMotion?.has(a.uid));
       const actorPx=px+pose.dx*cell,actorPy=py+pose.dy*cell;
       c.save();c.globalAlpha=a.opacity??1;
       c.beginPath();c.ellipse(px,groundY+cell*.18,cell*.28*sizeFactor,cell*.12*sizeFactor,0,0,Math.PI*2);c.fillStyle='#0005';c.fill();
@@ -1186,28 +1197,30 @@ export class TacticalRenderer{
       const hpX=px,hpY=barY+5;
       c.strokeStyle='#15241b';c.strokeText(hpText,hpX,hpY,available);
       c.fillStyle='#fff4de';c.fillText(hpText,hpX,hpY,available);
-      if(!animating&&s.turnUid===a.uid){c.fillStyle='#f9e6ad';c.beginPath();c.moveTo(px-4,py-cell*.6);c.lineTo(px+4,py-cell*.6);c.lineTo(px,py-cell*.48);c.fill();}
+      if(!realtime&&!animating&&s.turnUid===a.uid){c.fillStyle='#f9e6ad';c.beginPath();c.moveTo(px-4,py-cell*.6);c.lineTo(px+4,py-cell*.6);c.lineTo(px,py-cell*.48);c.fill();}
       c.restore();
     }
     for(const a of positions){
       const sword=a.flyingSword;
       const own=a.uid===this.uid;
-      if(scene?.style==='flying-sword'&&scene.actor===a.uid){
-        const flight=A.flyingSwordPose(scene,progress);
+      const flightScene=activeScenes.find(q=>q.style==='flying-sword'&&q.actor===a.uid);
+      if(flightScene){
+        const progress=realtime?A.playbackProgress(flightScene,now-flightScene.started):this.preview?this.preview.progress:A.playbackProgress(flightScene,now-flightScene.started);
+        const scene=flightScene,flight=A.flyingSwordPose(scene,progress);
         const color=own?'#d1efe1':'#f6c8a9';
         if(flight)this.drawFlyingSword(flight.position,color,1,flight.angle);
         else if(scene.target)this.drawFlyingSword(scene.target,color,Math.min(1,progress*3));
       }else if(sword)this.drawFlyingSword(sword,own?'#d1efe1':'#f6c8a9');
     }
-    if(scene){
+    for(const scene of activeScenes){
+      const progress=realtime?A.playbackProgress(scene,now-scene.started):this.preview?this.preview.progress:A.playbackProgress(scene,now-scene.started);
       if(s.mode==='pve'&&!this.preview&&!reduced){
         const viewport={ox,oy,cell,width:s.width,height:s.height};
         Impact.drawHitEffects(c,scene,progress,viewport,A);
         Impact.drawPhaseWave(c,scene,progress,viewport);
       }
-      if(!realtime)this.drawEffect(scene,progress,true);
+      this.drawEffect(scene,progress,true);
     }
-    if(realtime)for(const q of concurrent)this.drawEffect(q,A.playbackProgress(q,now-q.started),true);
     if(!frameless){c.strokeStyle='#d9c69380';c.lineWidth=1.5;c.strokeRect(ox+view.x*cell,oy+view.y*cell,cell*view.width,cell*view.height);}
     if(weight)c.restore();
     c.restore();

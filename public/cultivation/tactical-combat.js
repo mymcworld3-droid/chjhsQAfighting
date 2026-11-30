@@ -1070,7 +1070,7 @@ function buildGame(){
       !$('[data-execute]').disabled)void execute();
   }},()=>{
     if(!opened||!state||!renderer)return;updateControls();
-    if(!renderer.isAnimating&&state.status==='finished'&&!modalOpen)resultDialog();
+    if(!renderer.isSettling&&state.status==='finished'&&!modalOpen)resultDialog();
     else if(!renderer.isAnimating&&!modalOpen&&state.quizRound)schedule();
   },(actorUid,kind)=>beastInspector?.inspect(actorUid,kind),seal=>peekSealTarget(seal));
 }
@@ -1180,12 +1180,12 @@ function paint({preserveModal=false}={}){
       objective.hp,objective.points?.filter(p=>p.activated).length,state.actors.filter(a=>a.bot&&a.hp>0).length]):'';
     syncBattleFeedback(root,trialFeedbackContext(),'state',{
       stamina:me.stamina,hp:me.hp,maxHp:me.maxHp,
-      turn:JSON.stringify([state.turn,state.turnUid,state.quizRound,state.phase]),objective:progress,bossPhase:boss?.alive?boss.phase:null
+      turn:isDemonDomain()?'':JSON.stringify([state.turn,state.turnUid,state.quizRound,state.phase]),objective:progress,bossPhase:boss?.alive?boss.phase:null
     });
   }
   // Resume/open through room-state polling also prefetches before any click.
   if(!modalOpen)preloadTacticalQuestions();
-  if(state.status==='finished'&&!renderer.isAnimating&&!modalOpen)resultDialog();
+  if(state.status==='finished'&&!renderer.isSettling&&!modalOpen)resultDialog();
   else if(state.mode==='pve'&&state.newEnemies?.length)showEnemyIntro();
   else maybeAnnounceBoss();
 }
@@ -1201,8 +1201,8 @@ function updateControls(){
     const active=state.mode==='pve'&&state.status==='active'&&
       R.alive(me)&&focusTurns>0;
     focusBadge.hidden=!active;
-    focusBadge.textContent=active?'✦ 金身蓄勢 '+focusTurns+'/2 回合':'';
-    focusBadge.title=active?'體術技能體力減半；每回合最多施放三次技能':'';
+    focusBadge.textContent=active?'✦ 金身蓄勢 '+(isDemonDomain()?focusTurns*8+' 秒週期':focusTurns+'/2 回合'):'';
+    focusBadge.title=active?(isDemonDomain()?'體術技能體力減半；效果依 8 秒週期更新':'體術技能體力減半；每回合最多施放三次技能'):'';
   }
   quizButton.disabled=!canQuestion()||locked;
   if(root.classList.contains('tc-quarter-layout')){
@@ -1479,12 +1479,14 @@ async function retryWeaponDungeon(){
 function resultDialog(){
   clearLiveManualXp();
   if(isDemonDomain()&&!R.alive(myActor())){
+    if(renderer?.isSettling)return;
     const fallen=state;
     queueMicrotask(()=>{
       if(!opened||!isDemonDomain()||state!==fallen)return;
       state=globalThis.QADemonDomain.respawn(R,state);selection=null;action='move';selectedWeaponSlot=-1;selectedWeaponId='';
       // Keep each beast's existing respawn deadline after a player death.
       if(!demonClock)demonClock=globalThis.QADemonDomain.createClock(state,performance.now());
+      else globalThis.QADemonDomain.pauseClock(demonClock,performance.now());
       globalThis.QADemonDomain.observeDeaths(R.alive,state,demonClock,performance.now());
       hideModal();destroyRenderer();paint();
       if(renderer){renderer.camera={zoom:3.2,panX:0,panY:0};renderer.focusCameraOn(myActor());}

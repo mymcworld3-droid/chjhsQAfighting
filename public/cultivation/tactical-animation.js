@@ -396,6 +396,20 @@
     return null;
   }
   function visibleActor(a){return a&&(a.hp>0||a.visualDying)&&((a.opacity??1)>0);}
+  // Incoming damage is visual-only and independent of the player's movement.
+  // Reconstruct the pending portion of each committed HP/shield change,
+  // rather than overwriting the player's current position with a stale pose.
+  function pendingHealth(scenes,actor,now){
+    let hp=actor.hp,shield=actor.shield||0;
+    for(const s of scenes){
+      if(now>=s.started+s.duration)continue;
+      const before=s.before?.find(a=>a.uid===actor.uid),after=s.after?.find(a=>a.uid===actor.uid);
+      if(!before||!after||before.hp===after.hp&&(before.shield||0)===(after.shield||0))continue;
+      const pose=sample(s,playbackProgress(s,Math.max(0,now-s.started))).find(a=>a.uid===actor.uid);
+      if(pose){hp+=pose.hp-after.hp;shield+=(pose.shield||0)-(after.shield||0);}
+    }
+    return {hp:Math.max(0,Math.min(actor.maxHp||Infinity,hp)),shield:Math.max(0,shield)};
+  }
   function scheduleRealtimeScenes(existing,planned,now){
     const pending=existing.filter(s=>s.started+s.duration>now),ends=new Map(),batch=[];
     const participants=s=>[...new Set([s.actor,...visualUids(s)].filter(Boolean))];
@@ -456,7 +470,7 @@
       const before=scene.before?.find(b=>b.uid===a.uid),after=scene.after?.find(b=>b.uid===a.uid);
       // A lethal hit keeps its sprite on the committed path until the final
       // beat. HP can reach zero before the visual death fade completes.
-      if(a.bot&&before?.hp>0&&(after?.hp<=0||a.hp<=0)&&p<1){
+      if(before?.hp>0&&(after?.hp<=0||a.hp<=0)&&p<1){
         a.visualDying=true;
         a.opacity=Math.min(1,Math.max(0,(1-p)/.18));
       }
@@ -538,5 +552,5 @@
     }
     return actors;
   }
-  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,visualUids,actorTrackPose,visibleActor,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
+  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,visualUids,actorTrackPose,visibleActor,pendingHealth,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
 });
