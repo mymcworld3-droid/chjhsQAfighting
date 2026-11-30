@@ -409,3 +409,36 @@
   color:#f3e5c3!important;text-shadow:0 1px 3px #101b17,0 0 4px #101b17;
 }
 :is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-weapon-art-station]:focus-visible{outline-offset:1px!important;}
+
+/* PvP extension: original confirmation, guard and match management remain
+   available; the rest uses the same HUD and board renderer. */
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .tc-actors{
+  position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:2;
+  width:min(58%,460px);display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;padding:4px 7px;pointer-events:none;max-height:none;
+  background:#24332bcc;border:1px solid #a5916866;border-radius:6px;
+}
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .tc-actor{grid-column:auto!important;min-width:0;}
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .tc-actor b{overflow-wrap:anywhere;font-size:clamp(10px,1.3vw,14px);}
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-dock{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:4;
+  width:min(calc(100% - 2 * var(--tc-dial) - 8px),360px);min-width:0;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;
+  background:#24332bf2;border:1px solid #a5916877;border-radius:6px 6px 0 0;
+}
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-dock>button{
+  display:block!important;min-width:0;min-height:32px;padding:4px!important;
+  font-size:clamp(10px,1.3vw,13px)!important;white-space:normal;overflow-wrap:anywhere;
+}
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-dock>[data-execute]{grid-column:1/-1;}
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-extra{min-width:0;color:#e6d8b8;font-size:11px;}
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-extra>summary{cursor:pointer;min-height:32px;display:grid;place-items:center;text-align:center;}
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-extra[open]{
+  position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
+  width:min(280px,85vw);max-height:45vh;overflow:auto;padding:8px;
+  background:#24332bf5;border:1px solid #a59168;border-radius:7px;
+}
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-extra .tc-skill-info,
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-extra .tc-game-footer{display:block!important;}
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-extra .tc-game-footer>button{margin:3px;}
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .tc-action-feedback{top:70px;}

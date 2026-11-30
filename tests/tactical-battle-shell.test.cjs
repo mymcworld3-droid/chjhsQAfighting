@@ -30,7 +30,7 @@ test('both live adapters share shell, with scoped header styling',()=>{
   const trial=read('public/cultivation/tactical-combat.js');
   const dungeon=read('public/cultivation/dungeon-map-view.js');
   const css=read('public/styles/battle-shell.css');
-  assert.match(trial,/mountBattleShell\(root,'trial'/);
+  assert.match(trial,/mountBattleShell\(root,battleMode/);
   assert.match(dungeon,/mountBattleShell\(root,'dungeon'/);
   assert.match(trial,/unmountBattleShell\(root\)/);
   assert.match(css,/\[data-battle-region="header"\]/);
@@ -125,4 +125,18 @@ test('both modes use committed state and selection feedback, not clock text',()=
   assert.match(coop,/resetBattleFeedback\(this.root\)/);
   const css=read('public/styles/battle-shell.css');
   assert.match(css,/data-battle-low-health="true"/);assert.match(css,/inset:0;z-index:2;pointer-events:none/);
+});
+
+test('live mode capabilities preserve explicit PvP confirmation and real-time co-op',async()=>{
+ const {battleModeAdapter:adapter,tacticalBattleMode:mode}=await load();
+ assert.equal(mode({mode:'pve'}),'trial');
+ assert.equal(mode({mode:'pve',weaponDungeon:{id:'peak-stone'}}),'weapon-dungeon');
+ assert.equal(mode({mode:'pvp'}),'pvp');assert.equal(mode({mode:'unknown'}),null);
+ assert.equal(adapter('pvp').target,'confirm');assert.equal(adapter('pvp').questions,'paired');
+ assert.equal(adapter('pvp').guard,true);assert.equal(adapter('dungeon').center,null);
+ assert.equal(adapter('trial').target,'direct');assert.equal(adapter('__proto__'),null);
+ const trial=read('public/cultivation/tactical-combat.js');
+ assert.match(trial,/if\(adapter\?\.target==='direct'&&/);
+ assert.match(trial,/dock.append\(command.querySelector\('\[data-execute\]'\),command.querySelector\('\[data-guard\]'\)\)/);
+ assert.doesNotMatch(trial,/actions.addEventListener\('pointerdown'/);
 });

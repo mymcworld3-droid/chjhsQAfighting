@@ -1,5 +1,5 @@
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
-import {mountBattleShell,unmountBattleShell,setBattleHeaderContext,registerBattleOverlay,describeBattleSkill,syncBattleFeedback,syncBattleSelection} from './battle-shell.js?v=20261130-weapon-art-v1';
+import {mountBattleShell,unmountBattleShell,setBattleHeaderContext,registerBattleOverlay,describeBattleSkill,syncBattleFeedback,syncBattleSelection,tacticalBattleMode,battleModeAdapter} from './battle-shell.js?v=20261130-all-modes-v1';
 import './weapon-presentation.js';
 import './battle-presentation.js';
 import './question-presentation.js';
@@ -15,7 +15,7 @@ import {manualRoomExp,battleBreakthroughEstimate,renderBattleBreakthroughEstimat
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261129-stage5-boss-v1';
 import './tactical-seal-targeting.js?v=20261119-seal-target-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261130-background-v1';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261130-all-modes-v1';
 import './tactical-impact-presentation.js?v=20261125-weapon-lord-unprotected-v1';
 import {EnemyDemo} from './tactical-enemy-demo.js?v=20261116-pve-v4';
 import {BeastInspector} from './tactical-beast-inspector.js?v=20261118-phase4-focus-v1';
@@ -66,16 +66,16 @@ const equippedTechniques=hero=>(hero?.manualSkills||[]).map(id=>R.manualSkillFor
 function currentWeaponIds(hero){
   if(Array.isArray(hero?.manualWeaponIds))
     return Array.from({length:2},(_,i)=>hero.manualWeaponIds[i]||null);
-  if(Array.isArray(battleLoadouts?.weaponIds))
+  if(state?.mode==='pve'&&Array.isArray(battleLoadouts?.weaponIds))
     return Array.from({length:2},(_,i)=>battleLoadouts.weaponIds[i]||null);
   const known=[...new Set((hero?.manualSkills||[])
     .map(skillId=>Manuals.BY_SKILL[skillId]?.manualId).filter(Boolean))];
   return [known[0]||null,known[1]||null];
 }
-function modernPveWheel(){return state?.mode==='pve';}
+function modernBattleWheel(){return !!tacticalBattleMode(state);}
 function syncEquippedAttack(hero=myActor()){
   const skills=equippedTechniques(hero);
-  if(hero?.manualWeaponMode||modernPveWheel()){
+  if(hero?.manualWeaponMode||modernBattleWheel()){
     const worn=currentWeaponIds(hero);
     if(action==='attack'&&worn.some(Boolean)){action='move';selection=null;}
     if(selectedWeaponId&&!worn.includes(selectedWeaponId)){selectedWeaponId='';selectedWeaponSlot=-1;}
@@ -809,7 +809,7 @@ function selectWheel(value,tutorialAutomatic=false){
   const pressedAttack=value==='attack-ring'||value==='attack';
   syncEquippedAttack();
   const hero=myActor();
-  if(hero?.manualWeaponMode||modernPveWheel()){
+  if(hero?.manualWeaponMode||modernBattleWheel()){
     const worn=currentWeaponIds(hero);
     if(value==='attack-ring'){
       const first=worn.findIndex(Boolean);
@@ -862,7 +862,7 @@ function selectWheel(value,tutorialAutomatic=false){
     action='attack';attackChoice='attack';
   }else if(value.startsWith('manual:')&&R.manualSkillFor(myActor(),value.slice(7))){
     action='manual';selectedManualSkill=value.slice(7);
-    if(myActor()?.manualWeaponMode||modernPveWheel()){
+    if(myActor()?.manualWeaponMode||modernBattleWheel()){
       selectedWeaponId=Manuals.BY_SKILL[selectedManualSkill]?.manualId||'';
       selectedWeaponSlot=currentWeaponIds(myActor()).indexOf(selectedWeaponId);
     }
@@ -965,7 +965,8 @@ function nextSealRangeFocus(){
 }
 function buildGame(){
   destroyRenderer();$('[data-main]').className='tc-main tc-game';
-  root.classList.toggle('tc-quarter-layout',state?.mode==='pve');
+  const battleMode=tacticalBattleMode(state),adapter=battleModeAdapter(battleMode);
+  root.classList.toggle('tc-quarter-layout',!!adapter);
   $('[data-main]').innerHTML=`<section class="tc-arena"><div class="tc-arena-heading"><span data-map-name></span><span data-range-legend></span></div><div class="tc-seal-range-toolbar" data-seal-range-toolbar role="group" aria-label="陣眼效果範圍" hidden><button type="button" data-seal-range-toggle aria-pressed="true" title="切換陣眼效果範圍">陣眼範圍：全部</button><button type="button" data-seal-range-next hidden title="查看下一座陣眼的範圍">下一座</button><button type="button" data-seal-guide-help title="再看一次陣眼攻擊教學" aria-label="陣眼攻擊教學">？</button><span data-seal-range-note aria-live="polite"></span></div><canvas tabindex="0" aria-label="方格戰場；點選灰格移動或紅格攻擊，也可使用方向鍵選擇目標"></canvas><div class="tc-focus-layer" data-focus-layer aria-hidden="true"></div><span class="tc-focus-indicator" data-focus-indicator role="status" aria-live="polite" hidden></span><span data-threat-a11y class="tc-threat-a11y" role="status" aria-live="polite" aria-atomic="true"></span><div class="tc-seal-guide" data-seal-guide hidden role="note"><strong>封印關卡 · 攻擊陣眼</strong><p>發光的懸浮晶核是可破壞的目標。先選擇普通攻擊或有效功法，再點選紅色射程內的陣眼；通常命中兩次就能破除。體力不足可先答題充能。</p><button type="button" data-seal-guide-dismiss>知道了</button></div><div class="tc-seal-target-hint" data-seal-target-hint hidden role="status" aria-live="polite"></div><div class="tc-objective" data-objective role="status" aria-live="polite" hidden></div>
       <section class="tc-boss-hud" data-boss-hud data-phase="1" data-boss-kind="rock" aria-label="首領生命與攻擊預告" hidden>
         <div class="tc-boss-line"><strong class="tc-boss-name" data-boss-name></strong><span class="tc-boss-phase" data-boss-phase>第一階段</span></div>
@@ -978,9 +979,8 @@ function buildGame(){
       <div class="tc-selection" data-selection role="status" aria-live="polite" aria-atomic="true">點選地格，預覽路線與體力消耗</div><div class="tc-action-feedback" data-action-feedback role="status" aria-live="polite" aria-atomic="true" hidden></div></section>
     <aside class="tc-sidebar"><div class="tc-actors" data-actors></div><section class="tc-command"><div class="tc-stamina" data-stamina></div><button type="button" data-quiz>答題</button><div class="tc-action-tabs"><button type="button" data-action="move">移動</button><button type="button" data-action="attack">普通攻擊 · 2</button></div><button type="button" class="tc-confirm" data-execute>選擇目標</button><details class="tc-skill-info"><summary data-skill-title>操作說明</summary><div data-skill></div></details><div class="tc-turn-buttons"><button type="button" data-guard>護身</button><button type="button" data-end>結束回合</button></div></section>
     <div class="tc-game-footer"><details class="tc-history"><summary>戰況與詳情</summary><div class="tc-combat-info" data-combat-info></div><div class="tc-log" data-log role="log" aria-label="戰況紀錄"></div></details><button type="button" data-sync>同步</button><button type="button" data-leave>離開</button></div></aside>`;
-  if(state?.mode==='pvp')syncPvpSkillTabs();
-  if(state?.mode==='pve'){
-    // PvE puts charging on the left and actions with their choices on the right.
+  if(adapter){
+    // Shared battle controls, retaining each mode's original server actions.
     const command=$('.tc-command');
     const energy=document.createElement('section');
     energy.className='tc-quarter tc-quarter-energy';
@@ -992,142 +992,29 @@ function buildGame(){
     const actions=document.createElement('section');
     actions.className='tc-quarter tc-quarter-action';
     actions.setAttribute('aria-label','選擇行動與技能');
-    actions.innerHTML='<svg class="tc-action-lines" viewBox="0 0 100 100" aria-hidden="true">'
-      +'<path d="M 100 0 A 100 100 0 0 0 0 100"/>'
-      +'<path d="M 100 26 A 74 74 0 0 0 26 100"/>'
-      +'<path d="M 100 51 A 49 49 0 0 0 51 100"/>'
-      // Thin rails surround the shorter/narrower coloured moving slices.
-      +'<path class="tc-wheel-lane-guide" d="M 100 5 A 95 95 0 0 0 5 100"/>'
-      +'<path class="tc-wheel-lane-guide" d="M 100 21 A 79 79 0 0 0 21 100"/>'
-      +'<path class="tc-wheel-lane-guide" d="M 100 30 A 70 70 0 0 0 30 100"/>'
-      +'<path class="tc-wheel-lane-guide" d="M 100 46 A 54 54 0 0 0 46 100"/></svg>';
     const tabs=command.querySelector('.tc-action-tabs');
     const attack=tabs.querySelector('[data-action="attack"]');
     const move=tabs.querySelector('[data-action="move"]');
+    attack.dataset.wheelAction='attack-ring';move.dataset.wheelAction='move';
     const end=command.querySelector('[data-end]');
-    attack.className='tc-sector tc-sector-attack';
-    attack.dataset.wheelAction='attack-ring';
-    attack.style.clipPath=wheelWedge(-90,-135,74,49);
-    attack.innerHTML='<span>攻擊</span>';
-    move.className='tc-sector tc-sector-move';move.dataset.wheelAction='move';
-    move.style.clipPath=wheelWedge(-135,-180,74,49);
-    move.innerHTML='<span>移動</span>';
-    end.className='tc-sector tc-sector-end';
-    end.style.clipPath='none';
+    end.className='tc-sector tc-sector-end';end.style.clipPath='none';
     end.innerHTML='<span><b>結束</b><b>回合</b></span>';
     end.setAttribute('aria-label','結束回合');
-    const choices=document.createElement('div');
-    choices.className='tc-wheel-options';
-    choices.setAttribute('role','group');
-    choices.setAttribute('aria-label','選擇攻擊技能');
-    // Narrow curved selection pieces glide *inside* each ring. The visible
-    // arc angle is driven by the number of choices, not hard-coded to 45°.
-    const makeSlider=(kind,choicesCount)=>{
-      const ns='http://www.w3.org/2000/svg';
-      const svg=document.createElementNS(ns,'svg');
-      svg.classList.add('tc-wheel-slider','tc-wheel-slider-'+kind);
-      svg.setAttribute('viewBox','0 0 100 100');
-      svg.setAttribute('aria-hidden','true');
-      svg.setAttribute('focusable','false');
-      const rotor=document.createElementNS(ns,'g');
-      rotor.classList.add('tc-wheel-slider-rotor');
-      const shape=document.createElementNS(ns,'path');
-      shape.classList.add('tc-wheel-slider-shape');
-      rotor.append(shape);svg.append(rotor);
-      wheelSliderShape(svg,choicesCount);
-      return svg;
-    };
-    const actionSlider=makeSlider('action',2);
-    const detailSlider=makeSlider('detail',1);
-    const actionMarker=document.createElement('span');
-    actionMarker.className='tc-wheel-marker tc-wheel-action-marker';
-    actionMarker.setAttribute('aria-hidden','true');
-    actionMarker.textContent='移動';
-    const detailMarker=document.createElement('span');
-    detailMarker.className='tc-wheel-marker tc-wheel-detail-marker';
-    detailMarker.setAttribute('aria-hidden','true');
-    detailMarker.textContent='玩家';
-    actions.append(tabs,choices,end,actionSlider,detailSlider,actionMarker,detailMarker);
-    // Both rings are independently draggable. A click selects a fixed
-    // station; the labelled slider smoothly glides to that station.
-    let pointer=null;
-    const pointerAngle=e=>{
-      const bounds=actions.getBoundingClientRect();
-      return Math.max(-180,Math.min(-90,Math.atan2(e.clientY-bounds.bottom,e.clientX-bounds.right)*180/Math.PI));
-    };
-    actions.addEventListener('pointerdown',e=>{
-      if(modernPveWheel())return;
-      if(pointer||e.target.closest('[data-end]'))return;
-      const b=e.target.closest('button[data-wheel-action],button[data-wheel-choice]');
-      if(!b||b.disabled)return;
-      pointer={id:e.pointerId,x:e.clientX,y:e.clientY,ring:b.dataset.wheelChoice?'detail':'action',moved:false};
-    });
-    actions.addEventListener('pointermove',e=>{
-      if(modernPveWheel())return;
-      if(!pointer||pointer.id!==e.pointerId)return;
-      if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>8){
-        if(!pointer.moved){
-          pointer.moved=true;
-          try{actions.setPointerCapture(e.pointerId);}catch(_){}
-          // Drag follows the finger instantly; releasing snaps to a station.
-          (pointer.ring==='detail'?detailMarker:actionMarker).classList.add('is-dragging');
-          (pointer.ring==='detail'?detailSlider:actionSlider).classList.add('is-dragging');
-        }
-        const angle=pointerAngle(e);
-        wheelMarker(pointer.ring==='detail'?detailMarker:actionMarker,
-          angle,WHEEL_RADII[pointer.ring]);
-        wheelSliderAngle(pointer.ring==='detail'?detailSlider:actionSlider,angle);
-        e.preventDefault();
-      }
-    });
-    const endPointer=e=>{
-      if(!pointer||pointer.id!==e.pointerId)return;
-      const gesture=pointer;pointer=null;
-      const marker=gesture.ring==='detail'?detailMarker:actionMarker;
-      marker.classList.remove('is-dragging');
-      (gesture.ring==='detail'?detailSlider:actionSlider).classList.remove('is-dragging');
-      if(actions.hasPointerCapture?.(e.pointerId))actions.releasePointerCapture(e.pointerId);
-      if(e.type==='pointercancel'){updateControls();return;}
-      if(!gesture.moved)return;
-      wheelIgnoreClickUntil=Date.now()+350;
-      const next=gesture.ring==='action'?
-        (pointerAngle(e)>WHEEL_ANGLES.center?'attack-ring':'move'):
-        choices.children[detailIndex(pointerAngle(e),choices.childElementCount)]?.dataset.wheelChoice;
-      if(next)selectWheel(next);
-      updateControls(); // also snaps back if the turn became locked
-    };
-    actions.addEventListener('pointerup',endPointer);
-    actions.addEventListener('pointercancel',endPointer);
-    actions.addEventListener('lostpointercapture',e=>{
-      if(pointer&&pointer.id===e.pointerId){
-        pointer=null;
-        actionMarker.classList.remove('is-dragging');
-        detailMarker.classList.remove('is-dragging');
-        actionSlider.classList.remove('is-dragging');
-        detailSlider.classList.remove('is-dragging');
-        updateControls();
-      }
-    });
-    actions.addEventListener('keydown',e=>{
-      if(modernPveWheel())return;
-      const b=e.target.closest('button[data-wheel-action],button[data-wheel-choice]');
-      if(!b||!['ArrowLeft','ArrowRight'].includes(e.key))return;
-      e.preventDefault();
-      const upper=e.key==='ArrowRight';
-      if(b.dataset.wheelAction){
-        const next=upper?'attack-ring':'move';
-        selectWheel(next);
-        (upper?attack:move).focus();
-      }else{
-        const buttons=[...choices.children];
-        const index=Math.max(0,Math.min(buttons.length-1,buttons.indexOf(b)+(upper?-1:1)));
-        const next=buttons[index];
-        if(next){selectWheel(next.dataset.wheelChoice);next.focus();}
-      }
-    });
+    actions.append(tabs,end);
+    if(adapter.target==='confirm'){
+      // The same existing guard/confirm/leave/sync/history controls are
+      // retained in a compact PvP-only dock; no tap-to-cast conversion.
+      const dock=document.createElement('section');dock.className='qa-pvp-dock';
+      dock.setAttribute('aria-label','鬥法操作');
+      dock.append(command.querySelector('[data-execute]'),command.querySelector('[data-guard]'));
+      const extra=document.createElement('details');extra.className='qa-pvp-extra';
+      const summary=document.createElement('summary');summary.textContent='戰況與操作';
+      extra.append(summary,command.querySelector('.tc-skill-info'),$('.tc-game-footer'));
+      dock.append(extra);$('[data-main]').append(dock);
+    }
     command.prepend(energy,actions);
   }
-  if(state?.mode==='pve')mountBattleShell(root,'trial',{
+  if(adapter)mountBattleShell(root,battleMode,{
     header:$('.tc-top'),title:$('[data-title]'),status:$('[data-turn]'),
     headerActions:$('.tc-top-right'),stage:$('[data-main]'),
     resource:$('.tc-quarter-energy'),actions:$('.tc-quarter-action'),
@@ -1151,7 +1038,7 @@ function buildGame(){
     // In move mode a live seal is an information target, not a walk tile.
     // Attack mode retains its existing tap-to-cast and direction handling.
     if((action==='move'||action==='sword-move')&&R.sealInfo(state,p)?.active&&sealInspector?.inspect(p))return;
-    if(modernPveWheel()&&selectedWeaponSlot>=0&&action==='move'){
+    if(modernBattleWheel()&&selectedWeaponSlot>=0&&action==='move'){
       notice('請先選擇這把武器內圈的技能');return;
     }
     if(action==='manual'&&selectedManualSkill==='weave-thread'){
@@ -1167,7 +1054,7 @@ function buildGame(){
     // The sketch has no extra confirm button: choosing a valid map tile
     // directly executes the selected move or directional attack.
     const selectedSeal=R.sealInfo(state,p);
-    if(root.classList.contains('tc-quarter-layout')&&
+    if(adapter?.target==='direct'&&
       ['move','sword-move','attack','skill','manual'].includes(action)&&
       !(selectedSeal?.active&&(action==='move'||action==='sword-move'))&&
       !$('[data-execute]').disabled)void execute();
@@ -1223,7 +1110,7 @@ function maybeAnnounceBoss(){
   }
 }
 function trialFeedbackContext(){
-  return state?.mode==='pve'?JSON.stringify([state.id,state.trial?.stage,state.trial?.layoutHash,state.weaponDungeon?.id]):'';
+  return tacticalBattleMode(state)?JSON.stringify([state.id,state.trial?.stage,state.trial?.layoutHash,state.weaponDungeon?.id]):'';
 }
 function paint({preserveModal=false}={}){
   if(!state)return renderHub();syncEquippedAttack();if(!preserveModal)hideModal();
@@ -1239,8 +1126,7 @@ function paint({preserveModal=false}={}){
     void window.QAGameAudio?.preload(['combat-impact','spirit-pulse','reward-chime']);
   }
   if(!renderer||!$('canvas'))buildGame();
-  if(state.mode==='pve')setBattleHeaderContext(root,state.weaponDungeon?'武器副本 · '+state.weaponDungeon.realm:state.trial?'第 '+state.trial.stage+' 關':'');
-  if(state.mode==='pvp')syncPvpSkillTabs();
+  if(tacticalBattleMode(state))setBattleHeaderContext(root,state.mode==='pvp'?R.mapFor(state.map).name:state.weaponDungeon?'武器副本 · '+state.weaponDungeon.realm:state.trial?'第 '+state.trial.stage+' 關':'');
   const me=myActor(),myTurn=myAction();
   $('[data-map-name]').textContent=state.weaponDungeon?state.trial.title:state.trial?'第 '+state.trial.stage+' 關 · '+state.trial.title:R.mapFor(state.map).name;
   const objective=state.objective,objectiveNode=$('[data-objective]');
@@ -1266,10 +1152,10 @@ function paint({preserveModal=false}={}){
   $('[data-stamina]').innerHTML=`<b>體力 <strong>${me.stamina}</strong><span> / ${R.LIMITS.stamina}</span></b><div>${Array.from({length:10},(_,i)=>`<i class="${i<me.stamina?'filled':''}"></i>`).join('')}</div><small>出手 ${me.attacks}/${R.attackLimit(me)}</small>`;
   if(root.classList.contains('tc-quarter-layout')){
     const amount=Math.max(0,Math.min(R.LIMITS.stamina,me.stamina));
-    updateResourceOrb($('.tc-quarter-energy'),{value:amount,maximum:R.LIMITS.stamina,label:`答題充能（${me.questions}/${R.LIMITS.questions}）`});
+    updateResourceOrb($('.tc-quarter-energy'),{value:amount,maximum:R.LIMITS.stamina,label:state.mode==='pvp'?`雙方答題（${me.questions}/${R.LIMITS.questions}）`:`答題充能（${me.questions}/${R.LIMITS.questions}）`});
     const quizButton=$('[data-quiz]');
     quizButton.title=`本回合充能 ${me.questions} / ${R.LIMITS.questions} 次`;
-    quizButton.setAttribute('aria-label',`答題充能，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}，答對增加 4，答錯增加 1`);
+    quizButton.setAttribute('aria-label',state.mode==='pvp'?`雙方限時答題，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}`:`答題充能，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}，答對增加 4，答錯增加 1`);
   }else $('[data-quiz]').textContent=canQuestion()?`答題 ${me.questions}/2`:state.quizRound&&me.questions>=2?'答題完成':myTurn?'無法再答題':'等待對手';
   $('[data-log]').innerHTML=state.events.slice(-5).map(e=>`<p class="is-${esc(e.type)}">${esc(e.text)}</p>`).join('');
   // Scene-specific warmup: only current players, objective art and the
@@ -1277,13 +1163,13 @@ function paint({preserveModal=false}={}){
   void AssetWarmup.warmImages(AssetWarmup.trialImages(state,uid),{max:8});
   renderer.update(state,uid,battlefieldMode(),selection);refreshSealRangeControls();updateControls();refreshSealTargetGuidance();updateClock();
   beastInspector?.refresh();sealInspector?.refresh();updateBossHud();
-  if(state.mode==='pve'){
+  if(tacticalBattleMode(state)){
     const boss=CombatImpact.bossStatus(state);
     const progress=objective?JSON.stringify([objective.type,objective.completed,objective.carrying,objective.completedRounds,
       objective.hp,objective.points?.filter(p=>p.activated).length,state.actors.filter(a=>a.bot&&a.hp>0).length]):'';
     syncBattleFeedback(root,trialFeedbackContext(),'state',{
       stamina:me.stamina,hp:me.hp,maxHp:me.maxHp,
-      turn:JSON.stringify([state.turn,state.turnUid]),objective:progress,bossPhase:boss?.alive?boss.phase:null
+      turn:JSON.stringify([state.turn,state.turnUid,state.quizRound,state.phase]),objective:progress,bossPhase:boss?.alive?boss.phase:null
     });
   }
   // Resume/open through room-state polling also prefetches before any click.
@@ -1413,37 +1299,7 @@ function updateControls(){
   });
   if(quarter){
     renderModernWeaponWheel(me,locked,mine);
-    if(state.mode==='pve')syncBattleSelection(root,trialFeedbackContext());
-  }else if(quarter){
-    root.classList.remove('tc-modern-weapon-wheel');
-    const attacking=action!=='move'&&action!=='sword-move';
-    const chosenCost=cost+' 體力',moveCostLabel=moveStamina===null?'1 體力/格':moveStamina+' 體力';
-    const ring=$('.tc-quarter-action'),choices=ring.querySelector('.tc-wheel-options');
-    const options=wheelDetailOptions(me,!attacking),selected=attacking?attackChoice:(action==='sword-move'?'sword':'player');
-    updateWheelChoices(choices,options,selected,moveCostLabel,me,!mine||locked);
-    ring.classList.toggle('has-focus',focusTurns>0);
-    choices.setAttribute('aria-label',attacking?'選擇攻擊技能':'移動目標');
-    const targetName=attacking?shown.name:action==='sword-move'?'飛劍':'角色',targetCost=attacking?chosenCost:moveCostLabel;
-    const detailSelection=Math.max(0,options.findIndex(option=>option.value===selected));
-    const selectedAngle=detailAngle(detailSelection,options.length);
-    ring.setAttribute('aria-label',attacking?
-      '行動：攻擊；'+targetName+'，'+targetCost:
-      '行動：移動；目標：'+targetName+'，'+moveCostLabel);
-    const actionThumb=$('.tc-wheel-action-marker'),detailThumb=$('.tc-wheel-detail-marker');
-    actionThumb.textContent=attacking?'攻擊':'移動';
-    wheelText(detailThumb,targetName,targetCost,attacking?skillArt(shown):'');
-    const chosenEmpowered=attacking&&focusTurns>0&&shown.school==='body'&&
-      shown.kind!=='fist-focus';
-    detailThumb.classList.toggle('is-focus-empowered',chosenEmpowered);
-    detailThumb.title=(chosenEmpowered?'✦ 金身蓄勢強化 · ':'')+
-      targetName+' · '+targetCost+(attacking?' · '+description:'');
-    const actionAngle=attacking?WHEEL_ANGLES.upper:WHEEL_ANGLES.lower;
-    wheelMarker(actionThumb,actionAngle,WHEEL_RADII.action);
-    wheelMarker(detailThumb,selectedAngle,WHEEL_RADII.detail);
-    wheelSliderShape($('.tc-wheel-slider-action'),ring.querySelectorAll('[data-wheel-action]').length);
-    wheelSliderShape($('.tc-wheel-slider-detail'),options.length);
-    wheelSliderAngle($('.tc-wheel-slider-action'),actionAngle);
-    wheelSliderAngle($('.tc-wheel-slider-detail'),selectedAngle);
+    syncBattleSelection(root,trialFeedbackContext());
   }
   $('[data-range-legend]').textContent=(action==='move'?'灰格可走':
     action==='sword-move'?'青格可飛':

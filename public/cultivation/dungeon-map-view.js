@@ -1,5 +1,5 @@
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
-import {mountBattleShell,registerBattleOverlay,syncBattleFeedback,syncBattleSelection,resetBattleFeedback} from './battle-shell.js?v=20261130-weapon-art-v1';
+import {mountBattleShell,registerBattleOverlay,syncBattleFeedback,syncBattleSelection,resetBattleFeedback} from './battle-shell.js?v=20261130-all-modes-v1';
 import * as Camera from './dungeon-map-camera.js';
 import { BIOMES, drawWorld } from './dungeon-map-painter.js?v=20261130-background-v1';
 import { getDungeonMap, moveDungeonMember, strikeDungeonBeast, castDungeonSkill, switchDungeonLoadout, moveDungeonMemberRoute, getDungeonRoom, activateDungeonPortal, enterDungeonBoss, setDungeonBossReady, rescueDungeonTeammate, guardDungeonTeammate, claimDungeonBossReward, claimDungeonManualExp } from './dungeon-room.js';

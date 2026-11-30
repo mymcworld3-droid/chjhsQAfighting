@@ -737,7 +737,7 @@ export class TacticalRenderer{
     const frameless=!this.preview&&!!canvas.closest('#tactical-combat.tc-quarter-layout');
     const g=Camera.geometry(this.camera,w,h,view);this.camera=Camera.normalize(this.camera,w,h,view);
     const cell=this.cell=g.cell,ox=this.ox=g.ox,oy=this.oy=g.oy;
-    if(frameless&&s.mode==='pve'){
+    if(frameless&&(s.mode==='pve'||s.mode==='pvp')){
       const background=drawBattleBackground(c,w,h,{x:ox+view.x*cell,y:oy+view.y*cell,width:view.width*cell,height:view.height*cell},
         this.ambience?.theme||Ambience.themeFor(s),s.actors.some(a=>a.boss===true));
       canvas.dataset.battleBackground=background.theme+(background.boss?'-boss':'');

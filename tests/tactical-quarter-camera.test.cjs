@@ -95,7 +95,7 @@ test('PvE uses tap-to-act, retaining server-authoritative quiz and turn actions'
     "send({type:'guard'})","send({type:'end'})",
     "renderer?.resetView()",'void question()','void execute()',
     "['move','sword-move','attack','skill','manual'].includes(action)",
-    "root.classList.toggle('tc-quarter-layout',state?.mode==='pve')",
+    "root.classList.toggle('tc-quarter-layout',!!adapter)",
     "root.classList.remove('tc-quarter-layout')"
   ])assert.ok(ui.includes(marker),marker);
   assert.doesNotMatch(ui,/LIMITS\.stamina\s*=/);

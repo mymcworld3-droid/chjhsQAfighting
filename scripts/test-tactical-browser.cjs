@@ -1366,6 +1366,15 @@ async function main(){
     await p2.locator('[data-code]').fill(waiting.id.replace('arena-',''));await p2.locator('[data-join]').click();await p2.locator('.tc-arena canvas').waitFor();
     await mobile.locator('.tc-arena canvas').waitFor({timeout:15000});assert.equal((await read(p2)).id,waiting.id);
     await ratio(mobile);await ratio(p2);
+    for(const player of [mobile,p2]){
+      assert.equal(await player.locator('#tactical-combat').getAttribute('data-battle-shell-mode'),'pvp');
+      assert.equal(await player.locator('#tactical-combat').getAttribute('data-battle-target'),'confirm');
+      assert.equal(await player.locator('.qa-resource-orb').count(),1);
+      assert.equal(await player.locator('.qa-action-stations').count(),1);
+      assert.equal(await player.locator('.qa-action-stations .tc-rw-slider').count(),0);
+      assert.equal(await player.locator('.qa-pvp-dock [data-guard]').count(),1);
+      assert.equal(await player.locator('.qa-pvp-dock [data-execute]').count(),1);
+    }
     await mobile.locator('[data-choice]').first().waitFor();await p2.locator('[data-choice]').first().waitFor();
     await completeRound(mobile);await mobile.waitForFunction(()=>!document.querySelector('[data-end]').disabled);
     const firstReady=await read(mobile);assert.equal(firstReady.turnUid,'u1');assert.equal(firstReady.deadlineMs-firstReady.turnStartedAtMs,30000);
@@ -1373,6 +1382,12 @@ async function main(){
     await p2.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
     await p2.waitForFunction(()=>document.querySelector('[data-quiz-clock]').textContent.includes('秒'));
     assert.equal(await p2.locator('[data-choice]').count(),4,'opponent sync preserves the unanswered sheet');
+    const beforeAim=await read(mobile);
+    await clickWheelSector(mobile.locator('.qa-action-stations [data-wheel-action="move-menu"]'));
+    const hero=beforeAim.actors.find(a=>a.uid==='u1'),target=Rules.moveCells(beforeAim,hero).find(p=>p.x!==hero.x||p.y!==hero.y);
+    if(target){await cell(mobile,target.x,target.y);assert.equal((await read(mobile)).revision,beforeAim.revision,'PvP aiming must not send an action');}
+    assert(await mobile.locator('[data-guard]').isVisible());
+    assert(await mobile.locator('[data-execute]').isVisible());
     await mobile.locator('[data-end]').click();assert.equal((await read(mobile)).phase,'waiting-answer');
     await completeRound(p2);await p2.waitForFunction(()=>!document.querySelector('[data-end]').disabled);
     assert.equal((await read(p2)).actors.find(a=>a.uid==='u2').stamina,10);

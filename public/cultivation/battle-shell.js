@@ -4,19 +4,32 @@ export const BATTLE_SHELL_REGIONS=Object.freeze([
   'header','title','status','headerActions','stage','resource','actions','objective','boss','overlay'
 ]);
 
+// Presentation capabilities only. Unknown modes must supply a deliberate
+// adapter instead of inheriting a fictitious turn or question policy.
+export const BATTLE_MODE_ADAPTERS=Object.freeze({
+  trial:Object.freeze({timing:'turn',questions:'per-turn',target:'direct',center:'end-turn',guard:false}),
+  'weapon-dungeon':Object.freeze({timing:'turn',questions:'per-turn',target:'direct',center:'end-turn',guard:false}),
+  pvp:Object.freeze({timing:'turn',questions:'paired',target:'confirm',center:'end-turn',guard:true}),
+  dungeon:Object.freeze({timing:'real-time',questions:'mode-owned',target:'direct',center:null,guard:false})
+});
+export function battleModeAdapter(mode){return Object.hasOwn(BATTLE_MODE_ADAPTERS,mode)?BATTLE_MODE_ADAPTERS[mode]:null;}
+export function tacticalBattleMode(state){return state?.mode==='pvp'?'pvp':state?.mode==='pve'?(state.weaponDungeon?'weapon-dungeon':'trial'):null;}
+
 // Adapters supply existing elements; interactive controls and Canvas retain identity and parent.
 // Reapplying after a trial rebuild is safe, and preserves Canvas/event identity.
 export function mountBattleShell(root,mode,regions){
-  if(!root||!mode||!regions?.header||!regions?.stage)return false;
+  const adapter=battleModeAdapter(mode);
+  if(!root||!adapter||!regions?.header||!regions?.stage)return false;
   const doc=root.ownerDocument;
   if(!doc.getElementById(STYLE_ID)){
     const link=doc.createElement('link');
     link.id=STYLE_ID;link.rel='stylesheet';
-    link.href='/styles/battle-shell.css?v=20261130-weapon-art-v1';
+    link.href='/styles/battle-shell.css?v=20261130-all-modes-v1';
     doc.head.append(link);
   }
   root.classList.add('qa-battle-shell');
   root.dataset.battleShellMode=mode;
+  root.dataset.battleTiming=adapter.timing;root.dataset.battleTarget=adapter.target;
   for(const name of BATTLE_SHELL_REGIONS){
     const element=regions[name];
     if(element&&root.contains(element))element.dataset.battleRegion=name;
@@ -32,7 +45,7 @@ export function unmountBattleShell(root){
   unmountBattleOverlays(root);
   unmountBattleFeedback(root);
   root.classList.remove('qa-battle-shell');
-  delete root.dataset.battleShellMode;
+  delete root.dataset.battleShellMode;delete root.dataset.battleTiming;delete root.dataset.battleTarget;
 }
 
 /* BattleHeader: shared presentation only, no mode-specific combat logic. */
