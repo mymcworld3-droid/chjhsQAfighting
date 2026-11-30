@@ -484,3 +484,9 @@
 - 實際檢查 curriculum-data/human-reference-provenance.json：approvals=[]；不能把現有真人題候選或教材證據等同合法核准。沿用 stage19 派發 registry 驗證，抽取共用唯讀 evidence verifier，新增正式 Cloudflare A shared registry 供應稽核（最多256題、固定 SELECT、hash 綁定、到期、撤回、獨立審核及 rights/source 複核；不查私有 collection、不輸出題文/答案/證據 ID、不寫入）。即使 registry evidence confirmed 仍不等同完整個人 scope、合法參考快取、適齡模型、效能或發布驗收。未建立真人核准、未啟用模型、未部署 Render，24 skipped、25 blocked、26 release lock=false。CI 待查。
 
 - f6fafc8 Tactical 46395266348 已成功（重複宣告已修正），co-op 46395266241、Pages 46395264646 通過；regression 46395266317 的 stage21 跨裝置 next 偶發 queue-idempotency-conflict：D1 非快照多次讀取可在 CAS 前遇到舊 work 與新 receipt。新增只讀版本驗證，僅在實際版本變動時重試 domain error / read-only return，真實冪等衝突仍拒絕；維持原寫入CAS。新增雙 D1Store 確定性插入並行 dispatch 測試（合成資料），CI待查。
+
+### 第25階段｜工程續接與正式阻塞（2026-11-30）
+- 1d5ac70 regression 46396223796（3711 passed / 0 failed / 1 skipped，確定性跨裝置 race test 成功）、Tactical 46396223707、新武器 46396223753、Pages 46396223155 全部通過。544d43a 新武器 46397637159、Tactical 46397637176、Pages 46397635150 成功；regression 46397637348 在 module-versions 預檢失敗，未執行 tests。依最新 Git tree 3c774ba 同步過期 blob 指紋：cultivation/manual-loadout-view.js、cultivation/manual-training-page.js、styles/manual-training-layout.css，不改武器收藏程式。
+- 不重跑已知缺秘密的正式稽核 46395901764。正式核准題0、repo human approvals 0，既有教材 catalog 不等於獨立 TOC/leaf 證據。實查 scope editor、inputs 預設 resolveEvidence 回空，study service modelAuthorize 預設 false，仍無受信任教材證據/模型授權的正式注入，不能因已有模板而開放。保持原有 fail-closed。
+- 重用六個原生參數化模板及現有高中教材 catalog preview，新增離線審核候選工具（blind/custodian 分離，sampleHash，課綱候選標記不確定，無真人來源宣稱、不寫核准、不調模型、不操作正式 D1）。僅為待審候選準備，不是第24階段真人端到端測試，不是獨立盲解結果。執行 node scripts/prepare-adaptive-beta-template-review.cjs blind|custodian <batch-id>；batch-id 由持有者保密，不共享 custodian 檔/seed；樣本仍須既有驗證、合法權利和治理程序，不得以 sampleHash 代替 approval hash。
+- 正式下一步：配置 CI gateway URL/token 及 Firebase A 稽核服務帳號（勿在聊天或日誌公開），配置真實已授權 TOC/邊界證據與適齡模型權限、獨立審核及權利憑證，再接正式受信任 repo/authorization；確認備份保留、實際 lifecycle、效能與服務版本。第24 skipped、第25 blocked、第26 release locked。此次不部署 Render、不修改正式資料、不重跑正式稽核。新增工程 CI 待確認。
