@@ -449,5 +449,5 @@ ScopeParser 輸出為 schemaVersion 1 的非持久 draft，與第2階段正式 s
 
 ### 第18階段治理實作補充（V1.2）
 - 以可信 server-only registry receipt 綁定原始 pending 題目全量 hash、candidate hash（含模板／參考 proof）、三個獨立 review hash、rubric hash、approved 投影全量 hash、policy revision、有效期及最新治理狀態。只允許 validationStatus/validatorVersion 改動，所有其他內容與 revision 必須相同；未具完整 receipt 一律拒絕，不替舊 approved 記錄補造證據。既有 licensed_original 須待獨立審核流程支援才可供應。
-- 近20題正規化題幹、排序不敏感選項、數字替換與同考點同模式文字三字元 shingle Jaccard≥0.85；近5題另驗解題結構及已審核推理碼/情境。僅保存有界 hash 指紋，不將歷史寫入共享池。相似度是保守詞面近似，非真正語意模型；錯題例外僅可信歷史中同版本同hash未解決錯題且到期，仍須完整權利、審核與範圍。無合格候選不降級放行。
+- 近20題正規化題幹、排序不敏感選項、數字替換與同考點同模式文字三字元 shingle Jaccard≥0.80（兩題各至少12個不同 shingle，先限制同考點／模式／題型）；近5題另驗解題結構及已審核推理碼/情境。僅保存有界 hash 指紋，不將歷史寫入共享池。相似度是保守詞面近似，非真正語意模型；錯題例外僅可信歷史中同版本同hash未解決錯題且到期，仍須完整權利、審核與範圍。無合格候選不降級放行。
 - 錯題隔離、來源撤回、版本取代為終止狀態，純狀態轉換拒絕 stale revision，不能復活；持久 CAS、管理端授權、跨實例撤回、原子派發與歷史更新於19/23完成。本階段未寫正式 registry、未發題、未自動核准，不呼叫模型；實際語意及人工校準留24–25。

@@ -469,6 +469,11 @@ test('stage18 pending bytes, actual rubric hash and independent review receipt b
  const candidate=pending(f),validator=await qualityFixture(f,{candidate}),result=await validator.run();
  a.equal(result.status,'pending-governance');a.equal(result.candidateHash,scopeHash([candidate.question,null,[]]));
  a.equal(result.usableForDelivery,false);a.equal(Object.hasOwn(result,'approval'),false);
+ // Use the actual validator result rather than hand-crafted review records.
+ const checked={...e,pendingQuestion:candidate.question,reviews:result.reviews,qualityAssessment:result.qualityAssessment};
+ checked.approval={...e.approval,pendingQuestionHash:result.questionHash,candidateHash:result.candidateHash,qualityAssessmentHash:result.qualityAssessmentHash,reviewHashes:result.reviews.map(scopeHash)};
+ checked.governance={...e.governance,approvalHash:scopeHash(checked.approval)};
+ a.equal(Governance.verifyEntry(checked,g.state.policy,1000),true);
 });
 test('stage18 exact, shuffled options, fullwidth text, number variants and distinct structures',async()=>{
  const f=await fixture(),q={...approvedFixture(f).question,type:'single',stem:'求平面向量（２，３）的內積。',options:['6','12','20'],answer:{indices:[0]}};
@@ -494,6 +499,9 @@ test('stage18 20 exact and 5 structure windows, lexical similarity and invalid h
  const long={...q,stem:'已知兩個平面向量的座標，請依照已給條件計算兩個向量內積，並核對每一項乘積以及最後的加總結果。'};
  const near={...long,questionId:'near',stem:long.stem.replace('核對','檢查'),structureFingerprint:scopeHash('new')};
  a.equal(Governance.recentDecision(near,null,{recent:[{...row,fingerprints:Governance.fingerprints(long)}]},1000).reason,'lexical-near-repeat');
+ const distinct={...near,stem:'判斷三個平面向量是否可以形成閉合三角形，並寫出各個向量的方向。'};
+ a.equal(Governance.recentDecision(distinct,null,{recent:[{...row,fingerprints:Governance.fingerprints(long)}]},1000).allowed,true);
+ a.notEqual(Governance.fingerprints({...q,stem:'求 1.2 的平方。'}).exact,Governance.fingerprints({...q,stem:'求 12 的平方。'}).exact);
 });
 test('stage18 wrong review exception requires exact approved bytes and trusted due incorrect history',async()=>{
  const f=await fixture(),e=approvedFixture(f),q=e.question,h={recent:[{questionId:q.questionId,questionRevision:q.revision,questionHash:Supply.questionHash(q),outcome:'incorrect',structureFingerprint:q.structureFingerprint,stemHashes:Cache.stemFingerprints(q.stem),fingerprints:Governance.fingerprints(q,e.qualityAssessment)}],reviewIntent:{status:'unresolved',questionId:q.questionId,questionRevision:q.revision,questionHash:Supply.questionHash(q),dueAt:999}};

@@ -12,7 +12,7 @@ const int=(x,min=0)=>Number.isSafeInteger(x)&&x>=min;
 const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));
 const same=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&new Set(a).size===a.length&&a.every(x=>b.includes(x));
 const stages=['deterministic','blind-solve','quality'];
-const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[−–—]/gu,'-').replace(/[×∙⋅]/gu,'*').replace(/[\p{Z}\s，。！？、；：,.!?;:「」『』“”‘’]/gu,'');
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[−–—]/gu,'-').replace(/[×∙⋅]/gu,'*').replace(/[\p{Z}\s。！？、；：!?;:「」『』“”‘’]/gu,'').replace(/(?<!\d)\.|\.(?!\d)/gu,'');
 const numeric=s=>norm(s.normalize('NFKC').replace(/[−–—]/gu,'-').replace(/[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/gu,'#'));
 function fingerprints(q,assessment=null){
  const stem=norm(q.stem),shape=numeric(q.stem),opts=q.options.map(norm).sort(),numberOpts=q.options.map(numeric).sort();
@@ -46,7 +46,7 @@ function recentDecision(q,assessment,h,now){
   if(x){
    if(f.exact===x.exact||f.stem===x.stem)reason='exact-repeat';
    else if(f.numbers===x.numbers||f.numberStem===x.numberStem)reason='number-variant';
-   else if(f.semanticGroup===x.semanticGroup&&similarity(f.grams,x.grams)>=.85)reason='lexical-near-repeat';
+   else if(f.semanticGroup===x.semanticGroup&&Math.min(f.grams.length,x.grams.length)>=12&&similarity(f.grams,x.grams)>=.80)reason='lexical-near-repeat';
    else if(near&&f.reasoning&&f.reasoning===x.reasoning)reason='reasoning-repeat';
   }
   if(!reason&&near&&row.structureFingerprint===f.structure)reason='structure-repeat';

@@ -143,7 +143,7 @@ function createSupplyService({editor,teacherReader,loadPool,readPolicy,lookupRig
     if(targets.length!==q.conceptIds.length||new Set(targets.map(t=>t.book.bookId)).size!==1||!q.scopeCompatibility.some(c=>c.editionId===targets[0].book.bookId&&c.concepts.length===targets.length&&c.concepts.every(x=>q.conceptIds.includes(x.conceptId)&&linkMap.get(x.conceptId)?.revision===x.revision)))continue;
     const tools=[];
     for(const id of q.prerequisiteSkills){for(const mode of initial.assessmentModes){const t=await target(linkMap.get(id),mode,fresh);if(t){tools.push(t);break;}}}
-    if(tools.length!==q.prerequisiteSkills.length)continue;
+    if(tools.length!==q.prerequisiteSkills.length||!e.qualityAssessment.prerequisiteTools.every(x=>[...targets,...tools].some(t=>t.node.prerequisiteTools.includes(x))))continue;
     const concepts=[...new Map([...targets,...tools].flatMap(t=>[t.node,t.parent]).map(x=>[x.id,x])).values()],text=[q.stem,...q.options,q.solution].join('\n');
     if(!targets.every(t=>K.checkBoundary({concepts},{skillId:t.node.id,confirmedIds:[...q.conceptIds,...q.prerequisiteSkills],assessmentMode:q.assessmentMode,requiredConceptIds:[...q.conceptIds,...q.prerequisiteSkills],text}).allowed))continue;
     const proof=await rights(e,targets);if(!proof)continue;
