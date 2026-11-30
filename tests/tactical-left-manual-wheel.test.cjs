@@ -35,44 +35,44 @@ test('the right outer ring offers only the attacks available in attack mode',()=
     assert.equal(detailIndex(detailAngle(index,count),count),index);
   }
   assert.equal(detailIndex(-180,3),2);
-  assert.match(ui,/actions\.append\(tabs,choices,end/);
+  assert.match(ui,/actions\.append\(tabs,end\)/);
+  assert.match(ui,/const outerOptions=weaponRailOptions\(equipped,Manuals\.BY_BOOK\)/);
+  assert.match(ui,/button\.dataset\.wheelChoice=entry\.value/);
   assert.doesNotMatch(ui,/leftAttack|tc-left-technique|攻擊目標；使用左側/);
   assert.doesNotMatch(css,/tc-left-technique/);
   assert.match(css,/\.tc-energy-ring\{/);
   assert.match(css,/\.tc-quarter-energy>\[data-quiz\]/);
 });
 
-test('attack choice is automatically replaced by equipped techniques and keeps the chosen slot on move',()=>{
+// Execute the actual shared mode adapter and selection logic; only DOM and
+// nonessential artwork warm-up are replaced by test doubles.
+function selectionFixture(rules,hero){
   const start=ui.indexOf('const equippedTechniques='),end=ui.indexOf('const myAction=',start);
-  assert(start>=0&&end>start);
-  const factory=new Function('R',`
-    let attackChoice='attack',selectedManualSkill='',action='move',selection=null;
-    const myActor=()=>null;
-    const state={mode:'pvp'};
+  const pick=ui.slice(ui.indexOf('function selectWheel('),ui.indexOf('function buildGame('));
+  const shell=fs.readFileSync(path.join(folder,'cultivation/battle-shell.js'),'utf8');
+  const mode=shell.match(/export function tacticalBattleMode\(state\)\{[^\n]+\}/)[0].replace('export ','');
+  return new Function('R','Manuals','initial',`
+    let attackChoice='attack',selectedManualSkill='',action='move',selection=null,selectedWeaponId='',selectedWeaponSlot=-1,sealPeekPosition=null,hero=initial;
+    const myActor=()=>hero,myAction=()=>true,updateControls=()=>{};
+    const state={mode:'pvp'},busy=false,renderer=null,uid='u1';
+    const tutorialStep=()=>-1,tutorialEvent=()=>{},battlefieldMode=()=>action;
+    const AssetWarmup={warmImages:async()=>{},chosenSkills:()=>[]},skillArt=()=>'',battleLoadouts=null;
+    ${mode}
     ${ui.slice(start,end)}
-    return {
-      sync:syncEquippedAttack,
-      changeAction:value=>{action=value;},
-      setManual:value=>{selectedManualSkill=value;},
-      state:()=>({attackChoice,action,selectedManualSkill})
-    };
-  `);
-  const chooser=factory(R);
-  chooser.sync(makeActor([]));
-  assert.equal(chooser.state().attackChoice,'attack');
-  chooser.sync(makeActor(['wind-slash','wind-step'],6));
-  assert.equal(chooser.state().attackChoice,'manual:wind-slash');
-  assert.equal(chooser.state().action,'move');
-  chooser.changeAction('attack');
-  chooser.sync(makeActor(['wind-slash','wind-step'],6));
-  assert.equal(chooser.state().action,'manual');
-  chooser.setManual('wind-step');
-  chooser.changeAction('move');
-  chooser.sync(makeActor(['wind-slash','wind-step'],6));
-  assert.equal(chooser.state().attackChoice,'manual:wind-step');
-  chooser.sync(makeActor([]));
-  assert.equal(chooser.state().attackChoice,'attack');
-  assert.equal(chooser.state().action,'move');
+    ${pick}
+    return {equip:value=>{hero=value;syncEquippedAttack();},select:selectWheel,state:()=>({attackChoice,action,selectedManualSkill,selectedWeaponSlot,selectedWeaponId})};
+  `)(rules,Manuals,hero);
+}
+test('shared weapon wheel requires an equipped slot before casting and preserves explicit skill selection',()=>{
+  const chooser=selectionFixture(R,makeActor([]));
+  chooser.select('attack-ring');assert.equal(chooser.state().action,'attack');
+  chooser.equip(makeActor(['wind-slash','wind-step'],6));assert.equal(chooser.state().action,'move');
+  chooser.select('manual:wind-slash');assert.equal(chooser.state().action,'move');
+  chooser.select('attack-ring');assert.equal(chooser.state().selectedWeaponSlot,0);
+  chooser.select('manual:wind-step');assert.equal(chooser.state().action,'manual');assert.equal(chooser.state().selectedManualSkill,'wind-step');
+  chooser.select('move');assert.equal(chooser.state().action,'move');
+  chooser.equip(makeActor([]));assert.equal(chooser.state().selectedWeaponSlot,-1);
+  chooser.select('attack-ring');assert.equal(chooser.state().action,'attack');
 });
 
 test('server permits basic attack only with no equipped manual, blocks golden-core abilities',()=>{
@@ -127,17 +127,10 @@ test('browser rules imported before the manual catalog still resolve the equippe
   const hero=makeActor(['wind-slash'],6);
   assert.equal(browser.QATactical.manualSkillFor(hero,'wind-slash')?.id,'wind-slash');
 
-  const start=ui.indexOf('const equippedTechniques='),end=ui.indexOf('const myAction=',start);
-  const pick=ui.slice(ui.indexOf('function selectWheel('),ui.indexOf('function buildGame('));
-  const factory=new Function('R','hero',`
-    let attackChoice='attack',selectedManualSkill='',action='move',selection=null;
-    const myActor=()=>hero,myAction=()=>true,updateControls=()=>{};
-    const state={mode:'pvp'},busy=false,renderer=null,uid='u1';
-    const tutorialStep=()=>-1,tutorialEvent=()=>{},battlefieldMode=()=>action;
-    ${ui.slice(start,end)}
-    ${pick}
-    selectWheel('attack-ring');
-    return {action,selectedManualSkill};
-  `);
-  assert.deepEqual(factory(browser.QATactical,hero),{action:'manual',selectedManualSkill:'wind-slash'});
+  const chooser=selectionFixture(browser.QATactical,hero);
+  chooser.select('attack-ring');
+  assert.equal(chooser.state().selectedWeaponSlot,0);
+  chooser.select('manual:wind-slash');
+  assert.equal(chooser.state().action,'manual');
+  assert.equal(chooser.state().selectedManualSkill,'wind-slash');
 });

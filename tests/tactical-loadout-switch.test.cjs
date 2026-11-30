@@ -117,7 +117,7 @@ test('client does not gate the PvE right ring on a legacy manualWeaponMode flag'
   const src=fs.readFileSync(path.join(__dirname,
     '../public/cultivation/tactical-combat.js'),'utf8');
   assert.match(src,/if\(quarter\)\{\s*renderModernWeaponWheel\(me,locked,mine\)/);
-  assert.match(src,/if\(hero\?\.manualWeaponMode\|\|modernPveWheel\(\)\)/);
+  assert.match(src,/if\(hero\?\.manualWeaponMode\|\|modernBattleWheel\(\)\)/);
   assert.match(src,/function currentWeaponIds\(hero\)/);
   assert.match(src,/rightWheel='two-weapons-v4'/);
 });

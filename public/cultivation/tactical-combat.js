@@ -565,6 +565,8 @@ function renderModernWeaponWheel(hero,locked,mine){
   const ring=$('.tc-quarter-action');
   if(!ring)return;
   root.classList.add('tc-modern-weapon-wheel');
+  const focusTurns=R.focusTurns(hero);
+  ring.classList.toggle('has-focus',focusTurns>0);
   const equipped=currentWeaponIds(hero);
   if(action==='manual'&&selectedWeaponSlot<0){
     selectedWeaponSlot=equipped.indexOf(Manuals.BY_SKILL[selectedManualSkill]?.manualId);
@@ -670,9 +672,12 @@ function renderModernWeaponWheel(hero,locked,mine){
     button.classList.toggle('is-unavailable',!!unavailable);
     button.setAttribute('aria-pressed',String(selected));
     setActionStationCost(button,price);
+    const empowered=!!available&&focusTurns>0&&available.school==='body'&&available.kind!=='fist-focus';
+    button.classList.toggle('is-focus-empowered',empowered);
     button.title=entry.skill?(unlocked?entry.name+' · '+price+(unavailable?' · '+unavailable:''):
       entry.name+'：尚未達到武器 Lv.'+entry.skill.levelRequired+' 解鎖'):
       entry.name+' · '+price;
+    if(empowered)button.title='✦ 金身蓄勢強化 · 體力減半 · '+button.title;
     button.setAttribute('aria-label',button.title);
     describeBattleSkill(button,entry.skill?.description);
   });

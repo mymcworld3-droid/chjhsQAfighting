@@ -196,3 +196,14 @@
 }
 
 
+
+/* Shared direct-station wheel retains the authoritative focus state. */
+#tactical-combat.tc-quarter-layout .tc-rw-sector--inner.is-focus-empowered .tc-rw-sector-label{
+  color:#302009!important;background:linear-gradient(115deg,#fff3c1,#f6d278,#e2a444)!important;
+  border-color:#fff0b9!important;box-shadow:0 0 12px #ffca65b0!important;
+  animation:tcFocusGoldSkill 1.65s ease-in-out infinite;
+}
+#tactical-combat.tc-quarter-layout .tc-rw-sector--inner.is-focus-empowered .tc-wheel-cost{color:#51310f!important}
+@media(prefers-reduced-motion:reduce){
+  #tactical-combat.tc-quarter-layout .tc-rw-sector--inner.is-focus-empowered .tc-rw-sector-label{animation:none!important}
+}

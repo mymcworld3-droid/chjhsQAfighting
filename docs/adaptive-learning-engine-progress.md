@@ -476,3 +476,5 @@
 - 70bf530 完整回歸 46392689583：3705 passed / 0 failed / 1 skipped；新增並行配額、429熔斷、隔離SQLite還原、唯讀稽核單元測試均通過。Tactical 46392689538、Pages 46392688095 通過；新武器 46392689546 於本次初查尚有1個 balance job 執行中。
 - 正式唯讀稽核 46392689316：實際 GET 正式服務 Beta status 為 404 且 JSON 確認關閉；Cloudflare D1 固定 SELECT 成功，A/BD/C Beta documents 均0。Gateway URL、service token、Firebase A service account 在 GitHub Actions runner 中均未配置，gateway 與 Firestore rules unavailable，exit 2 為正確 fail-closed，不將其改成成功。Runner backend 預設並非 Render 實際配置；新稽核明確分隔兩者並輸出非敏感 blocker、跨讀取計數一致性、合法供應缺口。未使用正式付費模型、未修改正式資料或 Render。
 - 第26階段 release locked（未發布）：正式 D1 為空，無合法已核准供應的證據；仍需以現有秘密管理配置 CI 專用審核憑證（D1_WORKER_URL、D1_SERVICE_TOKEN、FIREBASE_A_SERVICE_ACCOUNT_JSON；不在聊天/程式碼/日誌分享值），核對現行規則、Auth lifecycle、實際 runtime、備份保留及隔離還原、真實模型適齡與合法供應及負載。不得以跳過24豁免。新增 eventual production guard：D1 backend、sticky storage/lifecycle、HTTPS gateway、有效長度 token、正確 Firebase A service account 形狀；不可越過硬鎖，不改開發預覽及獨立資料清理。不部署Render，不開放Beta。最新補強CI待驗收。
+
+- 最新並行戰鬥整合 c289bdf 的回歸 46393574247 出現8項舊 tactical wheel 測試失敗（已移除 detail marker／改用共用兩武器 station、舊 fixture 缺少 mode adapter）。依現行 PvP/PvE 共用介面更新測試，保留伺服器權威、槽位與技能選擇驗收；補回 modern inner rail 金身蓄勢強化視覺及減少動態效果；非重做戰鬥功能。新 CI 待驗收。

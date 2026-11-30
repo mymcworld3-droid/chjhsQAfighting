@@ -72,7 +72,10 @@ test('focus visuals match all dungeon aura parts and respect reduced motion',()=
 test('enhanced body-technique selectors, marker and persistent badge are wired to trial',()=>{
   assert.match(ui,/button\.classList\.toggle\('is-focus-empowered',empowered\)/);
   assert.match(ui,/ring\.classList\.toggle\('has-focus',focusTurns>0\)/);
-  assert.match(ui,/detailThumb\.classList\.toggle\('is-focus-empowered',chosenEmpowered\)/);
+  const modern=ui.slice(ui.indexOf('function renderModernWeaponWheel'),ui.indexOf('function wheelWedge'));
+  assert.match(modern,/available\.school==='body'&&available\.kind!=='fist-focus'/);
+  assert.match(modern,/button\.classList\.toggle\('is-focus-empowered',empowered\)/);
+  assert.match(style,/\.tc-rw-sector--inner\.is-focus-empowered \.tc-rw-sector-label/);
   assert.match(ui,/focusBadge\.hidden=!active/);
   assert.match(ui,/金身蓄勢 '\+focusTurns\+'\/2 回合/);
   assert.match(ui,/tactical-focus-effects\.css\?v=/);

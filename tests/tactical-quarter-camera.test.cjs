@@ -61,11 +61,11 @@ test('PvE follows the sketch: central map, left energy and right three actions o
   for(const marker of [
     "className='tc-quarter tc-quarter-energy'",
     "className='tc-quarter tc-quarter-action'",
-    "className='tc-sector tc-sector-attack'",
-    "className='tc-sector tc-sector-move'",
+    "className='tc-rw-sector tc-rw-sector--outer'",
+    "className='tc-rw-sector tc-rw-sector--inner'",
     "className='tc-sector tc-sector-end'",
-    "attack.innerHTML='<span>攻擊</span>'",
-    "move.innerHTML='<span>移動</span>'",
+    "attack.dataset.wheelAction='attack-ring';move.dataset.wheelAction='move'",
+    "button.dataset.wheelAction=entry.value==='move'?'move-menu':'attack'",
     "mountResourceOrb(energy,quiz","updateResourceOrb(" ,
     "querySelector('[data-stamina]')",
     "querySelector('[data-quiz]')"
@@ -87,13 +87,14 @@ test('PvE follows the sketch: central map, left energy and right three actions o
 });
 
 test('PvE uses tap-to-act, retaining server-authoritative quiz and turn actions',()=>{
-  for(const marker of ['data-action="move"','data-action="attack"','data-wheel-choice',
+  for(const marker of ['data-action="move"','data-action="attack"','button.dataset.wheelChoice',
     'data-guard','data-end','data-execute','data-quiz']){
     assert.ok(ui.includes(marker),marker);
   }
   for(const marker of [
     "send({type:'guard'})","send({type:'end'})",
     "renderer?.resetView()",'void question()','void execute()',
+    "adapter?.target==='direct'",
     "['move','sword-move','attack','skill','manual'].includes(action)",
     "root.classList.toggle('tc-quarter-layout',!!adapter)",
     "root.classList.remove('tc-quarter-layout')"
