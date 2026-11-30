@@ -1,12 +1,12 @@
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
-import {mountBattleShell} from './battle-shell.js?v=20261130-action-v1';
+import {mountBattleShell} from './battle-shell.js?v=20261130-stations-v2';
 import * as Camera from './dungeon-map-camera.js';
 import { BIOMES, drawWorld } from './dungeon-map-painter.js';
 import { getDungeonMap, moveDungeonMember, strikeDungeonBeast, castDungeonSkill, switchDungeonLoadout, moveDungeonMemberRoute, getDungeonRoom, activateDungeonPortal, enterDungeonBoss, setDungeonBossReady, rescueDungeonTeammate, guardDungeonTeammate, claimDungeonBossReward, claimDungeonManualExp } from './dungeon-room.js';
 import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
 import { DungeonQuizPanel } from './dungeon-quiz-panel.js';
 import { dungeonFocusCharges, dungeonFocusEmpowers } from './dungeon-quarter-controls.js';
-import { dungeonTrialWheelHTML, bindDungeonTrialWheel, renderDungeonTrialWheel } from './dungeon-trial-wheel.js?v=20261130-action-v1';
+import { dungeonTrialWheelHTML, bindDungeonTrialWheel, renderDungeonTrialWheel } from './dungeon-trial-wheel.js?v=20261130-stations-v2';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import { dungeonRoute, dungeonReachableTiles, dungeonAttackTiles, dungeonSwordRoute, dungeonSwordTiles } from './dungeon-map-actions.js';
 import { skillArt, bookArt } from './manual-art.js';

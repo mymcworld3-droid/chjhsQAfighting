@@ -1,6 +1,6 @@
 import {skillArt} from './manual-art.js';
 import { dungeonEnergySegments } from './dungeon-quarter-controls.js';
-import { weaponRailOptions, railAngle, syncRail, syncRailLabels, installWheelRails, createActionWheel } from './tactical-wheel-rails.js?v=20261130-action-v1';
+import { weaponRailOptions, createActionWheel, placeActionStation, actionStationGlyph, setActionStationCost, installActionStations } from './tactical-wheel-rails.js?v=20261130-stations-v2';
 
 // This is the same two-ring control geometry used by 問道試煉.
 // Its actions are supplied by the dungeon view, never by the turn-based engine.
@@ -152,11 +152,12 @@ function renderDungeonModernWheel(wheel,{weaponIds,selectedWeaponSlot=-1,options
       button.type='button';button.className='tc-rw-sector tc-rw-sector--outer';
       button.dataset.dm='wheel-choice';
       button.dataset.skillId=entry.value;
-      button.style.clipPath=dungeonWheelWedge(-180+90*i/count+.6,-180+90*(i+1)/count-.6,99.5,75.5);
+
       const label=document.createElement('span');label.className='tc-rw-sector-label';
-      setMarker(label,railAngle(i,count),87.5);
+      placeActionStation(button,label,i,count,'outer');
+      const glyph=document.createElement('span');glyph.className='qa-weapon-glyph';glyph.textContent=actionStationGlyph(entry);glyph.setAttribute('aria-hidden','true');
       const title=document.createElement('strong');title.textContent=entry.name;
-      label.append(title);
+      label.append(glyph,title);
       button.append(label);
       button.title=i===0?'選擇移動對象':entry.name+(entry.value==='attack'?'：普通攻擊':'：選擇技能');
       button.setAttribute('aria-label',button.title);
@@ -179,10 +180,9 @@ function renderDungeonModernWheel(wheel,{weaponIds,selectedWeaponSlot=-1,options
       const button=document.createElement('button');
       button.type='button';button.className='tc-rw-sector tc-rw-sector--inner';
       button.dataset.dm='wheel-choice';button.dataset.skillId=item.value;
-      button.style.clipPath=dungeonWheelWedge(
-        -180+90*i/count+.6,-180+90*(i+1)/count-.6,73.5,49.5);
+
       const label=document.createElement('span');label.className='tc-rw-sector-label';
-      setMarker(label,railAngle(i,count),61.5);
+      placeActionStation(button,label,i,count,'inner');
       wheelText(label,item.name,'',item.art||skillArt(item.value));
       label.querySelector('.tc-wheel-cost').classList.add('tc-rw-price');
       button.append(label);return button;
@@ -198,15 +198,11 @@ function renderDungeonModernWheel(wheel,{weaponIds,selectedWeaponSlot=-1,options
       typeof item.cost==='number'&&item.cost>stamina);
     button.setAttribute('aria-pressed',String(item.value===selected));
     button.querySelector('.tc-wheel-name').textContent=item.name;
-    button.querySelector('.tc-rw-price').textContent=price;
+    setActionStationCost(button,price);
     button.title=item.locked?'尚未達到武器熟練等級':item.name+' · '+price+(typeof item.cost==='number'&&item.cost>stamina?' · 體力不足，還需要 '+(item.cost-stamina)+' 點':'');
     button.setAttribute('aria-label',button.title);
   }
-  syncRail(component.querySelector('[data-rail="outer"]'),
-    outerOptions.findIndex(entry=>entry.value===outerValue),outerOptions.length);
-  syncRail(component.querySelector('[data-rail="inner"]'),
-    detail.findIndex(item=>item.value===selected),detail.length);
-  syncRailLabels(component,'outer');syncRailLabels(component,'inner');
+
   empty.hidden=true;
   wheel.classList.toggle('has-focus',focusCharges>0);
   wheel.setAttribute('aria-label',basicSelected?'右圈：攻擊，點選戰場方向進行普通攻擊':
@@ -290,10 +286,9 @@ export function renderDungeonTrialWheel(wheel,{mode='attack',options=[],moveOpti
   return selection.value;
 }
 export function bindDungeonTrialWheel(wheel,{select,refresh,ignoreClick,allowClick}={}){
-  installWheelRails(wheel,{
-    select:choice=>select?.(choice),restore:()=>refresh?.(),
-    isLocked:()=>!wheel.classList.contains('dm-modern-weapon-wheel')||wheel.dataset.railLocked==='true',
-    suppressClick:()=>ignoreClick?.(),allowClick:()=>allowClick?.()
+  installActionStations(wheel,{
+    select:choice=>select?.(choice),
+    isLocked:()=>!wheel.classList.contains('dm-modern-weapon-wheel')||wheel.dataset.railLocked==='true'
   });
   let pointer=null,dragClickUntil=0;
   const angle=e=>{

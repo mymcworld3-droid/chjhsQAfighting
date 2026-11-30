@@ -228,3 +228,97 @@
   :is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"] :is(.tc-rw-slider,.tc-wheel-slider) g,
   :is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"] :is(.tc-sector,.tc-rw-sector){transition:none!important;}
 }
+
+/* Stage 4 revision: reference artwork uses discrete stations, not sliders.
+   Existing tc-rw classes/data attributes remain action and test contracts. */
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations{overflow:visible!important;pointer-events:none;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-guides{z-index:0!important;pointer-events:none;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-guides path{fill:none;stroke:#ad9366;stroke-width:.8;opacity:.8;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations :is(.tc-rw-outer,.tc-rw-inner){z-index:1!important;pointer-events:none;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-station-kind]{
+  position:absolute!important;inset:auto;right:auto!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+  width:23%!important;height:23%!important;min-width:0!important;min-height:0!important;
+  clip-path:none!important;overflow:visible!important;
+  border:2px solid #b39b70!important;border-radius:50%!important;
+  background:#34483d!important;box-shadow:inset 0 1px 4px #d2bd7920,0 2px 5px #101c18a0!important;
+  cursor:pointer;pointer-events:auto;touch-action:manipulation;
+  filter:none!important;transition:box-shadow .15s ease,border-color .15s ease,background .15s ease;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-station-kind="inner"]{
+  width:19%!important;height:19%!important;border-radius:15%!important;
+  background:#504733!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-station-kind]>.tc-rw-sector-label{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;transform:none!important;
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  padding:0!important;border:0!important;background:transparent!important;
+  box-shadow:none!important;opacity:1!important;pointer-events:none;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .qa-weapon-glyph{
+  font:500 clamp(13px,calc(var(--tc-dial)*.095),39px)/1 "Noto Serif TC","Songti TC",serif;
+  color:#e6d8b8;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--outer strong{
+  position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  width:max-content;max-width:135%;padding-top:2px;
+  color:#e6d8b8!important;font:500 clamp(8px,calc(var(--tc-dial)*.045),17px)/1.12 "Noto Serif TC",serif!important;
+  white-space:normal!important;text-align:center;text-shadow:0 1px 3px #101b17;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--inner .tc-wheel-skill-art{
+  position:absolute;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;border:0!important;
+  border-radius:12%!important;object-fit:cover!important;background:#203229;
+  box-shadow:none!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--inner .tc-wheel-copy{
+  position:absolute;inset:0!important;display:flex!important;justify-content:flex-end!important;
+  align-items:center!important;gap:0!important;pointer-events:none;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--inner .tc-wheel-name{
+  width:100%!important;min-width:0;padding:2px 0;
+  color:#f2e6ca!important;font:600 clamp(7px,calc(var(--tc-dial)*.037),14px)/1.05 system-ui,sans-serif!important;
+  text-shadow:0 1px 3px #000;background:#111e18b0;
+  border-radius:0 0 10% 10%;white-space:nowrap;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--inner .tc-rw-price.qa-numeric-cost{
+  position:absolute;right:-12%;bottom:-12%;width:46%!important;height:46%;
+  display:grid;place-items:center;border-radius:50%;border:1px solid #b39b70;
+  background:#283c31;color:#e6d8b8;
+  font:600 clamp(8px,calc(var(--tc-dial)*.052),19px)/1 system-ui,sans-serif!important;
+  text-shadow:0 1px 2px #101b17;z-index:2;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--inner .tc-rw-price:not(.qa-numeric-cost){
+  font-size:clamp(6px,calc(var(--tc-dial)*.03),10px)!important;
+  white-space:normal!important;color:#e6d8b8;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-station-kind][aria-pressed="true"]{
+  border-color:#e8cf91!important;background:#496050!important;
+  box-shadow:0 0 8px #d8bd8277,inset 0 0 0 1px #f0d6a333!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--inner[data-station-kind][aria-pressed="true"]{
+  border-color:#a6dfc2!important;box-shadow:0 0 8px #a6dfc277!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-station-kind].is-unavailable .qa-numeric-cost{
+  border-color:#d0a77f;background:#5e3f30;color:#ffe0b7!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-station-kind].is-unavailable .tc-wheel-skill-art{filter:saturate(.45);}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-station-kind]:disabled{opacity:.55!important;cursor:default;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-station-kind]:focus-visible{outline:2px solid #e6d8b8!important;outline-offset:2px!important;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .tc-sector-end{
+  position:absolute!important;inset:auto!important;left:80%!important;top:80%!important;
+  width:36%!important;height:36%!important;min-width:0!important;min-height:0!important;
+  transform:translate(-50%,-50%)!important;clip-path:none!important;overflow:hidden;
+  border:3px solid #b39b70!important;border-radius:50%!important;
+  background:#34483d!important;box-shadow:inset 0 0 0 3px #34483d,inset 0 0 0 5px #8c7b56!important;
+  z-index:20!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .tc-sector-end>span{
+  position:absolute!important;inset:0!important;transform:none!important;
+  display:flex!important;align-items:center;justify-content:center;flex-direction:column;
+  width:100%!important;height:100%!important;
+  color:#e6d8b8!important;font:500 clamp(12px,calc(var(--tc-dial)*.073),28px)/1.3 "Noto Serif TC",serif!important;
+  letter-spacing:0!important;text-align:center;
+}
+@media(prefers-reduced-motion:reduce){:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-station-kind]{transition:none!important;}}

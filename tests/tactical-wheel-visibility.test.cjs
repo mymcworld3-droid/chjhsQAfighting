@@ -32,15 +32,15 @@ for(const [name,file,prefix]of [
     assert.equal(style('.tc-rw-slider[hidden]').display,'none!important','absent choices still hide their thumb');
   });
 }
-test('both modes mount one shared ActionWheel with all seven guides',()=>{
+test('both modes mount independent ActionWheel stations with static arcs',()=>{
   const source=read('cultivation/tactical-wheel-rails.js');
   const create=new Function(source.replace(/^export /gm,'')+';return createActionWheel;')();
-  const children=[],ring={ownerDocument:{createElement:()=>({})},append:node=>children.push(node)};
+  const children=[],ring={dataset:{},ownerDocument:{createElement:()=>({})},append:node=>children.push(node)};
   const wheel=create(ring);assert.equal(children[0],wheel);assert.equal(wheel.className,'tc-rightwheel-v3');
   const svg=wheel.innerHTML.slice(0,wheel.innerHTML.indexOf('</svg>'));
-  assert.equal((svg.match(/<path /g)||[]).length,7);
-  for(const radius of [95,79,70,54])assert(svg.includes('A '+radius+' '+radius));
-  assert.equal((wheel.innerHTML.match(/data-rail=/g)||[]).length,2);
+  assert.equal((svg.match(/<path /g)||[]).length,3);
+  for(const radius of [99,84,57])assert(svg.includes('A '+radius+' '+radius));
+  assert.equal((wheel.innerHTML.match(/data-rail=/g)||[]).length,0);assert.equal(ring.dataset.interaction,'direct-stations');
   assert.doesNotMatch(wheel.innerHTML,/data-end|結束回合/);
   for(const name of ['tactical-combat.js','dungeon-trial-wheel.js']){
     const src=read('cultivation/'+name);assert.match(src,/createActionWheel\(/);
@@ -74,4 +74,18 @@ test('actual cloned label overlays never acquire sector classes or their opaque 
   }
   for(const css of ['styles/tactical-quarter-weapons.css','styles/dungeon-trial-wheel.css'])
     assert.doesNotMatch(read(css),/\.tc-rw-label-layer\.tc-rw-sector--/);
+});
+
+test('stations are bottom to top, independent and fit inside the quarter',()=>{
+  const source=read('cultivation/tactical-wheel-rails.js');
+  const {actionStationPosition,actionStationGlyph}=new Function(source.replace(/^export /gm,'')+';return {actionStationPosition,actionStationGlyph};')();
+  for(const kind of ['outer','inner'])for(const count of [1,2,3]){
+    const points=Array.from({length:count},(_,i)=>actionStationPosition(i,count,kind));
+    const half=kind==='outer'?11.5:9.5;
+    for(const p of points)assert(p.x-half>=0&&p.y-half>=0&&p.x+half<=100&&p.y+half<=100);
+    for(let i=1;i<points.length;i++){assert(points[i].y<points[i-1].y);assert(Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y)>2*half);}
+  }
+  assert.equal(actionStationGlyph({value:'move',name:'移動'}),'↗');
+  assert.equal(actionStationGlyph({value:'weapon:0',name:'伏虎圖騰'}),'虎');
+  const css=read('styles/battle-shell.css');assert.match(css,/\.qa-numeric-cost/);assert.match(css,/clip-path:none!important/);
 });

@@ -1094,9 +1094,9 @@ async function main(){
       assert(orb&&orb.count===10&&orb.filled===orb.value&&orb.buttons===1&&!orb.bolt&&orb.art.includes('battle-resource-jade.svg'),'co-op shared ResourceOrb contract');
       const action=await a.page.evaluate(()=>{
         const n=document.querySelector('#dungeon-map-view [data-battle-region="actions"]');
-        return n&&{art:getComputedStyle(n).backgroundImage,end:n.querySelectorAll('[data-end]').length};
+        return n&&{art:getComputedStyle(n).backgroundImage,end:n.querySelectorAll('[data-end]').length,sliders:n.querySelectorAll('.tc-rightwheel-v3 .tc-rw-slider').length,stations:n.querySelectorAll('[data-station-kind]').length};
       });
-      assert(action&&action.art.includes('battle-action-jade.svg')&&action.end===0,'real-time co-op shares material without adding end-turn');
+      assert(action&&action.art.includes('battle-action-jade.svg')&&action.end===0&&action.sliders===0&&action.stations>0,'real-time co-op shares material without adding end-turn');
       const claim=a.page.locator('[data-dm="claim-victory"]:not([disabled])');
       await claim.waitFor();await claim.scrollIntoViewIfNeeded();
       const rect=await claim.boundingBox();

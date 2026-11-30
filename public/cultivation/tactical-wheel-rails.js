@@ -126,23 +126,61 @@ export function installWheelRails(wheel,{select,restore,isLocked,suppressClick,a
   });
 }
 
-// Shared ActionWheel visual structure; mode adapters retain their own action dispatch.
+// The shared ActionWheel uses independent physical buttons, not annular hit areas.
+// Legacy rail helpers above are retained for compatibility, never mounted here.
+export function actionStationPosition(index,count,kind){
+  const angle=railAngle(index,count)*Math.PI/180;
+  const radius=kind==='outer'?85:57;
+  return {x:100+radius*Math.cos(angle),y:100+radius*Math.sin(angle)};
+}
+export function placeActionStation(button,label,index,count,kind){
+  const {x,y}=actionStationPosition(index,count,kind);
+  button.style.left=x.toFixed(3)+'%';button.style.top=y.toFixed(3)+'%';
+  button.dataset.stationKind=kind;
+  label.style.left='50%';label.style.top='50%';
+}
+export function actionStationGlyph(entry){
+  if(entry.value==='move')return '↗';
+  if(entry.value==='attack')return '攻';
+  const name=String(entry.name||'').replace(/(?:圖騰|靈劍|長劍|法杖|拳套|雙刃)$/,'');
+  return Array.from(name).pop()||'武';
+}
+export function setActionStationCost(button,price){
+  const fee=button.querySelector('.tc-rw-price');
+  const match=String(price).match(/^(\d+) 體力$/);
+  fee.textContent=match?match[1]:price;
+  fee.classList.toggle('qa-numeric-cost',!!match);
+}
+export function installActionStations(wheel,{select,isLocked}){
+  // Native click remains the single pointer action; keyboard navigation uses
+  // the same selection callback. No pointer capture, drag or slider.
+  wheel.addEventListener('keydown',event=>{
+    const direction={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[event.key];
+    if(!direction&&!['Home','End'].includes(event.key))return;
+    const button=event.target.closest('button[data-station-kind]');
+    if(!button||button.disabled||isLocked())return;
+    const group=button.closest('.tc-rw-outer,.tc-rw-inner');
+    const buttons=[...group.querySelectorAll('button[data-station-kind]')].filter(n=>!n.disabled);
+    const index=event.key==='Home'?0:event.key==='End'?buttons.length-1:
+      Math.max(0,Math.min(buttons.length-1,buttons.indexOf(button)+direction));
+    const next=buttons[index];if(!next)return;
+    event.preventDefault();event.stopPropagation();
+    select(next.dataset.weaponChoice!==undefined?'weapon:'+next.dataset.weaponChoice:
+      next.dataset.wheelChoice||next.dataset.wheelAction||next.dataset.skillId);
+    next.focus({preventScroll:true});
+  });
+}
 export function createActionWheel(ring){
   const wheel=ring.ownerDocument.createElement('div');
-    wheel.className='tc-rightwheel-v3';
-    wheel.innerHTML='<svg class="tc-rw-guides" viewBox="0 0 100 100" aria-hidden="true" focusable="false">'+
-      '<path d="M 100 0 A 100 100 0 0 0 0 100"/>'+
-      '<path d="M 100 26 A 74 74 0 0 0 26 100"/>'+
-      '<path d="M 100 51 A 49 49 0 0 0 51 100"/>'+
-      '<path class="tc-wheel-lane-guide" d="M 100 5 A 95 95 0 0 0 5 100"/>'+
-      '<path class="tc-wheel-lane-guide" d="M 100 21 A 79 79 0 0 0 21 100"/>'+
-      '<path class="tc-wheel-lane-guide" d="M 100 30 A 70 70 0 0 0 30 100"/>'+
-      '<path class="tc-wheel-lane-guide" d="M 100 46 A 54 54 0 0 0 46 100"/></svg>'+
-      ['outer','inner'].map(kind=>'<svg class="tc-rw-slider" data-rail="'+kind+'" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g><path /></g></svg>').join('')+
-      '<div class="tc-rw-outer" role="group" aria-label="右圈外圈行動"></div>'+
-      '<div class="tc-rw-inner" role="group" aria-label="右圈內圈選項"></div>'+
-      '<span class="tc-rw-empty" role="status" hidden></span>';
-  ring.append(wheel);
-  return wheel;
-
+  wheel.className='tc-rightwheel-v3 qa-action-stations';
+  ring.dataset.interaction='direct-stations';
+  wheel.innerHTML='<svg class="tc-rw-guides" viewBox="0 0 100 100" aria-hidden="true" focusable="false">'+
+    '<path d="M 100 1 A 99 99 0 0 0 1 100"/>'+
+    '<path d="M 100 16 A 84 84 0 0 0 16 100"/>'+
+    '<path d="M 100 43 A 57 57 0 0 0 43 100"/>'+
+    '</svg>'+
+    '<div class="tc-rw-outer" role="group" aria-label="武器與移動"></div>'+
+    '<div class="tc-rw-inner" role="group" aria-label="技能與移動對象"></div>'+
+    '<span class="tc-rw-empty" role="status" hidden></span>';
+  ring.append(wheel);return wheel;
 }

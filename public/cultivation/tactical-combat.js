@@ -1,5 +1,5 @@
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
-import {mountBattleShell,unmountBattleShell,setBattleHeaderContext} from './battle-shell.js?v=20261130-action-v1';
+import {mountBattleShell,unmountBattleShell,setBattleHeaderContext} from './battle-shell.js?v=20261130-stations-v2';
 import './weapon-presentation.js';
 import './battle-presentation.js';
 import './question-presentation.js';
@@ -22,7 +22,7 @@ import {BeastInspector} from './tactical-beast-inspector.js?v=20261118-phase4-fo
 import {SealInspector} from './tactical-seal-inspector.js?v=20261119-seal-inspector-v2';
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
 import {installTacticalKeyboardGuard} from './tactical-keyboard-guard.js';
-import {weaponRailOptions,railAngle,syncRail,syncRailLabels,installWheelRails,createActionWheel} from './tactical-wheel-rails.js?v=20261130-action-v1';
+import {weaponRailOptions,createActionWheel,placeActionStation,actionStationGlyph,setActionStationCost,installActionStations} from './tactical-wheel-rails.js?v=20261130-stations-v2';
 
 const R=globalThis.QATactical;
 const SealTargets=globalThis.QATacticalSealTargeting;
@@ -579,16 +579,13 @@ function renderModernWeaponWheel(hero,locked,mine){
   ring.querySelector('[data-wheel-action="attack-ring"]')?.setAttribute('hidden','');
   ring.querySelector('[data-wheel-action="move"]')?.setAttribute('hidden','');
   root.dataset.rightWheel='two-weapons-v4';
-  ring.dataset.interaction='sliding-rails';
+  ring.dataset.interaction='direct-stations';
 
   let wheel=ring.querySelector('.tc-rightwheel-v3');
   if(!wheel){
     wheel=createActionWheel(ring);
-    installWheelRails(wheel,{
-      select:selectWheel,restore:updateControls,
-      isLocked:()=>busy||renderer?.isAnimating||!myAction()||modalOpen,
-      allowClick:()=>{wheelIgnoreClickUntil=0;},
-      suppressClick:()=>{wheelIgnoreClickUntil=Date.now()+350;}
+    installActionStations(wheel,{
+      select:selectWheel,isLocked:()=>busy||renderer?.isAnimating||!myAction()||modalOpen
     });
   }
   const outer=wheel.querySelector('.tc-rw-outer');
@@ -605,15 +602,13 @@ function renderModernWeaponWheel(hero,locked,mine){
       const button=document.createElement('button');
       button.type='button';
       button.className='tc-rw-sector tc-rw-sector--outer';
-      button.style.clipPath=wheelWedge(-180+90*i/count+.6,-180+90*(i+1)/count-.6,99.5,75.5);
+
       if(entry.slot!==undefined)button.dataset.weaponChoice=String(entry.slot);
       else button.dataset.wheelAction=entry.value==='move'?'move-menu':'attack';
       const label=document.createElement('span');
       label.className='tc-rw-sector-label';
-      wheelMarker(label,railAngle(i,count),87.5);
-      const art=i===0?'<i class="fa-solid fa-person-walking" aria-hidden="true"></i>':
-        '<i class="fa-solid fa-khanda" aria-hidden="true"></i>';
-      label.innerHTML=art+'<strong>'+esc(entry.name)+'</strong>';
+      placeActionStation(button,label,i,count,'outer');
+      label.innerHTML='<span class="qa-weapon-glyph" aria-hidden="true">'+esc(actionStationGlyph(entry))+'</span><strong>'+esc(entry.name)+'</strong>';
       button.append(label);
       button.title=i===0?'移動：選擇角色或飛劍':
         entry.name+(entry.value==='attack'?'：普通攻擊':'：選擇技能');
@@ -649,11 +644,10 @@ function renderModernWeaponWheel(hero,locked,mine){
       const button=document.createElement('button');button.type='button';
       button.className='tc-rw-sector tc-rw-sector--inner';
       button.dataset.wheelChoice=entry.value;
-      button.style.clipPath=wheelWedge(
-        -180+90*i/count+.6,-180+90*(i+1)/count-.6,73.5,49.5);
+
       const label=document.createElement('span');
       label.className='tc-rw-sector-label';
-      wheelMarker(label,railAngle(i,count),61.5);
+      placeActionStation(button,label,i,count,'inner');
       wheelText(label,entry.name,'',entry.skill?skillArt(entry.skill):'');
       label.querySelector('.tc-wheel-cost').classList.add('tc-rw-price');
       button.append(label);
@@ -675,22 +669,18 @@ function renderModernWeaponWheel(hero,locked,mine){
     button.classList.toggle('is-locked',!unlocked);
     button.classList.toggle('is-unavailable',!!unavailable);
     button.setAttribute('aria-pressed',String(selected));
-    button.querySelector('.tc-rw-price').textContent=price;
+    setActionStationCost(button,price);
     button.title=entry.skill?(unlocked?entry.name+' · '+price+(unavailable?' · '+unavailable:''):
       entry.name+'：尚未達到武器 Lv.'+entry.skill.levelRequired+' 解鎖'):
       entry.name+' · '+price;
     button.setAttribute('aria-label',button.title);
   });
-  syncRail(wheel.querySelector('[data-rail="outer"]'),
-    outerOptions.findIndex(entry=>entry.value===outerValue),outerOptions.length);
-  const detailSelected=[...inner.children].findIndex(button=>button.getAttribute('aria-pressed')==='true');
-  syncRail(wheel.querySelector('[data-rail="inner"]'),detailSelected,detail.length);
-  syncRailLabels(wheel,'outer');syncRailLabels(wheel,'inner');
+
   empty.hidden=true;
   ring.setAttribute('aria-label',basicSelected?'右圈：攻擊，點選戰場方向進行普通攻擊':
     selectedWeaponSlot<0?'右圈：移動，選擇內圈移動對象':
       '右圈：'+(book?.name||selectedWeaponId)+'，選擇內圈技能');
-  ring.setAttribute('aria-description','兩圈皆可點選或沿滑軌拖曳，放開後選定；移動與第一招位於下方。');
+  ring.setAttribute('aria-description','直接點選武器與技能；移動與第一招位於下方。');
 }
 function wheelWedge(start,end,outer,inner){
   const points=[];
@@ -1022,7 +1012,7 @@ function buildGame(){
     move.style.clipPath=wheelWedge(-135,-180,74,49);
     move.innerHTML='<span>移動</span>';
     end.className='tc-sector tc-sector-end';
-    end.style.clipPath=wheelWedge(-90,-180,49,0);
+    end.style.clipPath='none';
     end.innerHTML='<span><b>結束</b><b>回合</b></span>';
     end.setAttribute('aria-label','結束回合');
     const choices=document.createElement('div');
