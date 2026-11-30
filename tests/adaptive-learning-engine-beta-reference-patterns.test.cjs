@@ -366,3 +366,78 @@ test('stage16 timeout, provider failure, rate limit and non-Gemini never pass or
  const other=await verifierFixture(f,{providers:[{type:'openai',model:'gpt'}]});a.equal((await other.run()).reason,'blind-provider-unconfigured');a.equal(other.state.calls,0);
  const denied=await verifierFixture(f,{permission:()=>({education:true})});await a.rejects(denied.run(),e=>e.code==='validation-not-authorized');a.equal(denied.state.calls,0);
 });
+
+
+// Stage 17: synthetic model replies; no live provider.
+const Quality=require('../adaptive-learning-engine-beta-quality.cjs');
+function qualityReply(q,patch={}){
+ return {status:'reviewed',scores:Object.fromEntries(Quality.DIMENSIONS.map(k=>[k,k==='distractorQuality'&&q.type==='numeric'||k==='referenceRelevance'&&q.sourceKind!=='reference_guided_original'?null:4])),actualConcepts:q.conceptIds.map(conceptId=>({conceptId,reasoningSteps:['select-relation','compute']})),prerequisiteConceptIds:q.prerequisiteSkills,prerequisiteTools:[],assessmentMode:q.assessmentMode,difficulty:q.difficulty,contextKind:'abstract',fatalIssues:[],optionChecks:q.options.map((_,index)=>({index,correct:q.answer.indices.includes(index),misconception:q.answer.indices.includes(index)?null:'arithmetic-error',quality:4})),...patch};
+}
+async function qualityFixture(f,{candidate=pending(f),qualityReplyFn,blindReplyFn,permission=()=>({education:true,questionValidation:true,blindSolve:true,qualityReview:true,referenceGeneration:true}),qualityTimeoutMs=30000,cache}={}){
+ const state={candidate,blindCalls:0,qualityCalls:0};
+ const run=Quality.createQualityValidator({editor:f.editor,authorize:permission,cache,budget:q(),qualityBudget:q(),now:()=>1000,qualityTimeoutMs,loadCandidate:async()=>structuredClone(state.candidate),
+ router:{buildTaskProviders:(task,o)=>{a.equal(task,'quiz-review');a.equal(o.geminiOnly,true);return [{type:'gemini',model:'gemini-3.6-flash'}];},requestGeminiHigh:async(p,prompt,images,o)=>{
+  a.equal(p.type,'gemini');a.deepEqual(images,[]);a.ok(o.signal);a.ok(!/PRIVATE|0912345678|approved-fixture|fixture-rights/.test(prompt));
+  const input=JSON.parse(prompt.slice(prompt.lastIndexOf('資料：\n')+4));
+  if(o.maxOutputTokens===2048){state.blindCalls++;a.deepEqual(Object.keys(input),['type','stem','options']);a.ok(!JSON.stringify(input).includes('原作者解析專屬標記'));return blindReplyFn?blindReplyFn(input):solved(candidate.question.type==='numeric'?{value:candidate.question.answer.value,unit:candidate.question.answer.unit}:candidate.question.answer,candidate.question.options.map((_,i)=>candidate.question.answer.indices.includes(i)));}
+  a.equal(o.maxOutputTokens,3072);state.qualityCalls++;a.deepEqual(Object.keys(input),['question','boundary','referencePatterns']);a.ok(!Object.hasOwn(input,'blindResult'));a.ok(!Object.hasOwn(input,'difficulty'));a.ok(!Object.hasOwn(input.question,'conceptIds'));a.ok(!Object.hasOwn(input.question,'assessmentMode'));return qualityReplyFn?qualityReplyFn(input):JSON.stringify(qualityReply(candidate.question));
+ }}});
+ return {state,run:()=>run(f.session,'u1',{scopeId:f.scope.scopeId,scopeRevision:1,questionId:candidate.question.questionId})};
+}
+test('stage17 concurrent independent Gemini requests and hash-bound quality report still pending governance',async()=>{
+ const f=await fixture(),c=pending(f,{solution:'原作者解析專屬標記：23。'});
+ let arriveBlind,arriveQuality;const b=new Promise(r=>arriveBlind=r),v=new Promise(r=>arriveQuality=r);
+ const g=await qualityFixture(f,{candidate:c,blindReplyFn:async()=>{arriveBlind();await v;return solved({value:23,unit:''});},qualityReplyFn:async(input)=>{a.equal(input.question.authorSolution,c.question.solution);a.equal(input.boundary.targets[0].id,c.question.primaryConceptId);arriveQuality();await b;return JSON.stringify(qualityReply(c.question));}});
+ const out=await g.run();a.equal(g.state.blindCalls,1);a.equal(g.state.qualityCalls,1);a.equal(out.status,'pending-governance');a.equal(out.requiredGovernance,true);a.equal(out.usableForDelivery,false);a.equal(out.usableForGeneration,false);a.equal(out.reviews.length,3);a.ok(out.reviews.every(r=>r.decision==='passed'&&r.questionHash===Supply.questionHash(c.question)));a.equal(out.qualityAssessmentHash,scopeHash(out.qualityAssessment));a.ok(out.reviews[2].reason.endsWith(out.qualityAssessmentHash));a.equal(c.question.validationStatus,'pending');
+});
+test('stage17 each applicable rubric dimension independently vetoes despite high scores elsewhere',async()=>{
+ const f=await fixture(),c=pending(f);
+ for(const k of Quality.DIMENSIONS.filter(k=>!['distractorQuality','referenceRelevance'].includes(k))){
+  const data=qualityReply(c.question);for(const n of Quality.DIMENSIONS)if(data.scores[n]!==null)data.scores[n]=5;data.scores[k]=3;
+  const g=await qualityFixture(f,{candidate:c,qualityReplyFn:()=>JSON.stringify(data)});
+  const out=await g.run();a.equal(out.reason,'quality-score-below-threshold:'+k);a.equal(out.status,'quarantined');a.equal(out.reviews[1].decision,'passed');a.equal(out.reviews[2].decision,'rejected');
+ }
+});
+test('stage17 serious errors ambiguity missing conditions and fake literacy veto',async()=>{
+ const f=await fixture(),c=pending(f);
+ for(const flag of ['wrong-answer','out-of-scope','ambiguous','missing-conditions','fake-literacy','unverified-real-world']){
+  const g=await qualityFixture(f,{candidate:c,qualityReplyFn:()=>JSON.stringify(qualityReply(c.question,{fatalIssues:[flag]}))});a.equal((await g.run()).reason,'quality-fatal:'+flag);
+ }
+ for(const contextKind of ['reading-only','decorative-story','unverified-real-world']){
+  const g=await qualityFixture(f,{candidate:c,qualityReplyFn:()=>JSON.stringify(qualityReply(c.question,{contextKind}))});a.equal((await g.run()).reason,'quality-fake-literacy');
+ }
+});
+test('stage17 inferred concepts prerequisites mode and five difficulty levels checked against trusted plan',async()=>{
+ const f=await fixture(),c=pending(f);
+ for(const [patch,reason] of [[{actualConcepts:[]},'quality-actual-concept-mismatch'],[{actualConcepts:[{conceptId:'unconfirmed',reasoningSteps:['compute']}]},'quality-actual-concept-mismatch'],[{prerequisiteConceptIds:['unconfirmed']},'quality-prerequisite-mismatch'],[{prerequisiteTools:['未核准工具']},'quality-prerequisite-mismatch'],[{assessmentMode:'不相容方式'},'quality-assessment-mode-mismatch'],[{difficulty:c.question.difficulty===5?1:5},'quality-difficulty-mismatch']]){
+  const g=await qualityFixture(f,{candidate:c,qualityReplyFn:()=>JSON.stringify(qualityReply(c.question,patch))});a.equal((await g.run()).reason,reason);
+ }
+ for(let difficulty=1;difficulty<=5;difficulty++){const candidate=pending(f,{difficulty});const g=await qualityFixture(f,{candidate});a.equal((await g.run()).status,'pending-governance');}
+});
+test('stage17 complete option evidence and each distractor quality required',async()=>{
+ const f=await fixture(),c=pending(f,{type:'multiple',options:['甲','乙','丙','丁'],answer:{indices:[0,2]},stem:'選出符合條件的選項。'});
+ const ok=await qualityFixture(f,{candidate:c});a.equal((await ok.run()).status,'pending-governance');
+ for(const [modify,reason] of [[d=>{d.scores.distractorQuality=3;},'quality-score-below-threshold:distractorQuality'],[d=>{d.optionChecks[1].quality=3;},'quality-option-below-threshold'],[d=>{d.optionChecks.pop();},'quality-invalid-option-evidence'],[d=>{d.optionChecks[1].misconception=null;},'quality-invalid-option-evidence'],[d=>{d.optionChecks[1].correct=true;d.optionChecks[1].misconception=null;},'quality-answer-disagreement']]){
+  const d=qualityReply(c.question);modify(d);const g=await qualityFixture(f,{candidate:c,qualityReplyFn:()=>JSON.stringify(d)});a.equal((await g.run()).reason,reason);
+ }
+});
+test('stage17 legal reference relevance and withdrawal invalidate reviews',async()=>{
+ const f=await fixture(),{svc,state}=await cacheFixture(f,{generation:true}),gen=await generatorFixture(f,{route:'reference-guided',cache:svc}),candidate=await gen.run();
+ const g=await qualityFixture(f,{candidate,cache:svc,qualityReplyFn:input=>{a.ok(input.referencePatterns.length>0);a.ok(!/sourceFingerprint|sourceId|questionHash|contentHash|license|snapshotHash/.test(JSON.stringify(input.referencePatterns)));const d=qualityReply(candidate.question);d.scores.referenceRelevance=3;return JSON.stringify(d);}});
+ a.equal((await g.run()).reason,'quality-score-below-threshold:referenceRelevance');
+ const h=await qualityFixture(f,{candidate,cache:svc,qualityReplyFn:()=>{state.rv={...state.rv,revoked:true};return JSON.stringify(qualityReply(candidate.question));}});
+ await a.rejects(h.run(),e=>e.code==='validation-reference-withdrawn');
+});
+test('stage17 malformed uncertain errors timeout and blind veto',async()=>{
+ const f=await fixture(),c=pending(f);
+ for(const [fn,reason] of [[()=>JSON.stringify(qualityReply(c.question,{status:'uncertain'})),'quality-uncertain'],[()=>'{','quality-invalid-json'],[()=>JSON.stringify({...qualityReply(c.question),approved:true}),'quality-invalid-schema'],[()=>{throw Error('upstream private detail');},'quality-provider-failed']]){
+  const g=await qualityFixture(f,{candidate:c,qualityReplyFn:fn});a.equal((await g.run()).reason,reason);
+ }
+ const timeout=await qualityFixture(f,{candidate:c,qualityTimeoutMs:5,qualityReplyFn:async()=>{await new Promise(r=>setTimeout(r,25));return JSON.stringify(qualityReply(c.question));}});a.equal((await timeout.run()).reason,'quality-timeout');
+ const disagreement=await qualityFixture(f,{candidate:c,blindReplyFn:()=>solved({value:22,unit:''})});const out=await disagreement.run();a.equal(out.reason,'blind-numeric-mismatch');a.equal(out.reviews[2].decision,'passed');a.equal(out.usableForDelivery,false);
+});
+test('stage17 authorization scope mutation and deterministic rejection fail closed',async()=>{
+ const f=await fixture(),denied=await qualityFixture(f,{permission:()=>({education:true,questionValidation:true,blindSolve:true})});await a.rejects(denied.run(),e=>e.code==='validation-not-authorized');a.equal(denied.state.qualityCalls,0);a.equal(denied.state.blindCalls,0);
+ const bad=await qualityFixture(f,{candidate:pending(f,{answer:{value:23,tolerance:99,unit:''}})});a.equal((await bad.run()).reason,'excessive-answer-tolerance');a.equal(bad.state.qualityCalls,0);
+ const changed=await qualityFixture(f,{qualityReplyFn:()=>{f.change({...f.scope,revision:2});return JSON.stringify(qualityReply(changed.state.candidate.question));}});await a.rejects(changed.run(),e=>e.code==='stale-scope-revision');
+});

@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：15（不含延後外部驗收）；當前第 16 階段：**in_progress，程式提交後待 CI**。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：16（不含延後外部驗收）；當前第 17 階段：**in_progress，程式提交後待 CI**。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -371,3 +371,11 @@
 - Gemini-only quiz-review 獨立請求，無搜尋、原始答案/解析、來源/玩家ID、模型原輸出或私人 scope 進 prompt；只題幹/選項/題型。獨立解答及逐選項布林判斷，單選唯一、多選完整集合、數值單位容差比較。歧義/缺條件拒絕，不確定/格式錯/逾時/429/供應失敗隔離；不重試、不切 provider。30秒/2048 tokens、process-local 4併發/400日/每人40日/20分，額外 education/questionValidation/blindSolve 授權預設拒絕。未呼叫真實 API，模型一致不是正確性證明。
 - 回傳固定原因及兩個獨立 review（pending question 全量 hash、revision、validator/reviewer version），不回傳盲解原文、不寫核准。即使兩者通過仍 pending-quality/usableForDelivery=false；17語意品質、18治理必須重驗 pending immutable hash 與可信批准狀態轉換，不能直接把 pending review 當成 approved pool 的完整 hash。19–23持久與發題待整合。
 - 九項隔離測試（盲解隔離、錯答案/缺條件/歧義、完整選項、數值單位/容差、公式/等價選項、參數重播與竄改、授權撤回、候選/範圍競態、逾時/限流/供應失敗）。CI待查。真實搜尋/答題24–25，不部署 Render、不開Beta、不改真人題庫。
+
+
+## 第17階段｜人類可讀性、範圍及挑戰性審核（2026-11-30）
+- 第16階段 551aaa4865295e5f204947cd74d74179944223e8 21/21 checks success；[完整回歸 46330381343](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46330381343) 3618 tests／3617 pass／0 fail／1 skipped。main 隨後含兩筆獨立境界門檻修訂，完整保留，無本階段檔案衝突。
+- 新增 server-only adaptive-learning-engine-beta-quality.cjs，Gemini-only quiz-review 獨立品質請求與第16階段盲解於 deterministic gate 通過後並行，無彼此輸出、原作者模型狀態或玩家資訊；品質可看原作者答案/解析以獨立核對，不傳給盲解。沿用第16階段可信候選、scope/head、教師、來源權利、版本前後重驗；參考僅傳合法抽象代碼，不傳原題。額外 education/questionValidation/qualityReview 授權預設拒絕，30秒/3072 tokens，獨立 process-local 4併發／400日／每人40日／20分，429冷卻、不重試、不切 provider。實際 API 延24–25。
+- 十維 rubric：清楚、完整、簡潔、範圍、推理正確、正解唯一、干擾項、情境真實性、挑戰性、參考相關性；每必要維度至少4/5，數值題干擾項、無參考題相關性為明確 null（非自動滿分）；各選項亦須至少4分、完整正誤集合一致、錯項具固定迷思碼。重大錯誤一票否決，純閱讀、裝飾故事、未驗證時事不當素養。五級實際難度與排程精確一致；未知/不匹配考查方式、實際考點（含推理代碼）、先備考點或工具拒絕，不信任原出題標籤。模型提取與 rubric 仍屬 AI 判斷，非證明或真人評審。
+- 獨立報告只保留固定代碼、公共白名單ID、分數，不保留自由文本；passed quality review reason 綁定 assessment hash、pending question hash/revision/validator/reviewer versions。三關都通過僅 pending-governance/usableForDelivery=false；18須驗證 immutable pending hash、rubric hash、治理與撤回及可信批准狀態轉換；不寫 approved、不入正式題池/佇列。保留16原獨立介面。人工抽樣未執行，不偽造人評；24–25需按科目/難度/模式分層記錄真人評分、分歧、採納/拒絕原因、延遲/成本、校準門檻。
+- 新增八項 fixture：並行資訊隔離及 hash、逐維低分、重大錯誤/假素養、實際考點及先備/考查方式/五級難度、干擾項、合法參考相關及撤回、逾時/格式/盲解否決、授權與 scope 競態。CI 待查。未呼叫真實 Gemini、不部署 Render、不公開 Beta、不修改真人題庫。

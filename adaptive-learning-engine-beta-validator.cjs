@@ -116,12 +116,14 @@ function compareBlind(q,raw){
  return {decision:'passed',reason:'blind-agreement-not-approval'};
 }
 const quarantined=(reason,reviews=[])=>({status:'quarantined',reason,reviews,requiredReviews:['deterministic','blind-solve','quality'],usableForDelivery:false,usableForGeneration:false});
-function createValidator({authorize=()=>false,router=require('./ai-router.js'),editor,teacherReader,loadCandidate,cache,budget=defaultBudget,now=Date.now,timeoutMs=30000}={}){
+function createValidator({authorize=()=>false,router=require('./ai-router.js'),editor,teacherReader,loadCandidate,cache,budget=defaultBudget,now=Date.now,timeoutMs=30000,enableQuality=false,qualityBudget,qualityTimeoutMs=30000}={}){
  if(typeof loadCandidate!=='function'||typeof now!=='function'||!int(timeoutMs,1,30000))throw TypeError('trusted validator dependencies required');
  const deps={editor,teacherReader};
+ const qualityModule=enableQuality?require('./adaptive-learning-engine-beta-quality.cjs'):null;
+ const qualityReviewer=qualityModule?.createQualityReviewer({authorize,router,budget:qualityBudget,timeoutMs:qualityTimeoutMs});
  return async(session,owner,request)=>{
   if(!C.isUid(owner)||!exact(request,['scopeId','scopeRevision','questionId'])||!C.isId(request.scopeId)||!int(request.scopeRevision,1)||!C.isId(request.questionId))fail('invalid-validation-request',400);
-  async function permission(reference=false){const a=await authorize();if(!permitted(a)||(reference&&a.referenceGeneration!==true))fail('validation-not-authorized',503);}
+  async function permission(reference=false){const a=await authorize();if(!permitted(a)||(enableQuality&&a.qualityReview!==true)||(reference&&a.referenceGeneration!==true))fail('validation-not-authorized',503);}
   const clock=()=>{const n=now();if(!int(n))fail('invalid-validation-clock',503);return n;};
   await permission();
   async function readScope(){
@@ -147,25 +149,26 @@ function createValidator({authorize=()=>false,router=require('./ai-router.js'),e
     let t=null;for(const mode of s.assessmentModes){try{t=await lookup(id,mode);break;}catch(e){if(!['reference-concept-unconfirmed','reference-personal-boundary','reference-concept-unresolved'].includes(e?.code))throw e;}}
     if(!t)fail('validation-prerequisite-changed');tools.push(t);
    }
-   const proofs=original.referenceProofs??[];
+   const proofs=original.referenceProofs??[],referencePatterns=[];
    if(reference){
     await permission(true);
     if(typeof cache?.getForGeneration!=='function'||!Array.isArray(proofs)||!sameSet(proofs.map(x=>x.referenceId),q.referenceIds)||!proofs.every(x=>hex(x.referenceId)&&hex(x.snapshotHash)))fail('validation-reference-proof-missing');
     const refs=[];for(const t of targets){const v=await cache.getForGeneration(session,owner,{scopeId:request.scopeId,scopeRevision:request.scopeRevision,conceptId:t.node.id,assessmentMode:q.assessmentMode});refs.push(...v.references);}
     if(!proofs.every(p=>refs.some(r=>r.referenceId===p.referenceId&&r.snapshotHash===p.snapshotHash)))fail('validation-reference-withdrawn');
+    if(enableQuality)for(const p of proofs)referencePatterns.push(refs.find(r=>r.referenceId===p.referenceId&&r.snapshotHash===p.snapshotHash).pattern);
    }else if(q.referenceIds.length||!Array.isArray(proofs)||proofs.length)fail('validation-unexpected-reference');
-   return {targets,tools};
+   return {targets,tools,referencePatterns};
   }
-  const {targets,tools}=await evidence(),evidenceKey=hash([targets,tools]);
+  const {targets,tools,referencePatterns}=await evidence(),evidenceKey=hash([targets,tools,referencePatterns]);
   async function fresh(){
    await permission(reference);
    const latest=await loadCandidate(session,owner,{...request});
    if(hash([latest?.question,latest?.templateProof??null,latest?.referenceProofs??[]])!==candidateKey)fail('validation-candidate-changed');
-   const e=await evidence();if(hash([e.targets,e.tools])!==evidenceKey||hash(await readScope())!==scopeKey)fail('validation-evidence-changed');
+   const e=await evidence();if(hash([e.targets,e.tools,e.referencePatterns])!==evidenceKey||hash(await readScope())!==scopeKey)fail('validation-evidence-changed');
    await permission(reference);
   }
   const questionHash=Supply.questionHash(q);
-  const review=(stage,decision,reason)=>C.validate('review',{schemaVersion:C.VERSION,createdAt:clock(),id:'review:'+hash([VERSION,questionHash,stage,decision,reason]),questionId:q.questionId,questionRevision:q.revision,questionHash,validatorVersion:VERSION,stage,decision,reason,reviewerVersion:stage==='deterministic'?DETERMINISTIC:BLIND});
+  const review=(stage,decision,reason)=>C.validate('review',{schemaVersion:C.VERSION,createdAt:clock(),id:'review:'+hash([VERSION,questionHash,stage,decision,reason]),questionId:q.questionId,questionRevision:q.revision,questionHash,validatorVersion:VERSION,stage,decision,reason,reviewerVersion:stage==='deterministic'?DETERMINISTIC:stage==='quality'?qualityModule.VERSION:BLIND});
   const issue=checkQuestion(q,targets,tools,original.templateProof);
   await fresh();
   if(issue)return quarantined(issue,[review('deterministic','rejected',issue)]);
@@ -176,6 +179,8 @@ function createValidator({authorize=()=>false,router=require('./ai-router.js'),e
    const prompt=blindPrompt(q);
    if(prompt.length>20000)return quarantined('blind-prompt-too-large',[deterministic,review('blind-solve','uncertain','blind-prompt-too-large')]);
    await fresh();spend('search');
+   // Separate requests; neither receives the other result.
+   const qualityJob=qualityReviewer?Promise.resolve().then(()=>qualityReviewer({owner,question:q,targets,tools,referencePatterns})).catch(()=>({decision:'uncertain',reason:'quality-provider-failed',assessment:null})):Promise.resolve(null);
    const signal=AbortSignal.timeout(timeoutMs);
    let result;try{
     const raw=await T.abortable(Promise.resolve().then(()=>router.requestGeminiHigh(provider,prompt,[],{signal,maxOutputTokens:2048})),signal);
@@ -184,8 +189,15 @@ function createValidator({authorize=()=>false,router=require('./ai-router.js'),e
     if(e?.httpStatus===429)budget.coolDown(60000);
     result={decision:'uncertain',reason:signal.aborted?'blind-timeout':e?.httpStatus===429?'blind-rate-limited':'blind-provider-failed'};
    }
+   const quality=await qualityJob;
    await fresh();
    const reviews=[deterministic,review('blind-solve',result.decision,result.reason)];
+   if(quality){
+    const assessmentHash=quality.assessment?hash(quality.assessment):null;
+    reviews.push(review('quality',quality.decision,quality.reason+(assessmentHash?':'+assessmentHash:'')));
+    if(result.decision!=='passed'||quality.decision!=='passed')return quarantined(result.decision!=='passed'?result.reason:quality.reason,reviews);
+    return {status:'pending-governance',questionHash,reviews,qualityAssessment:quality.assessment,qualityAssessmentHash:assessmentHash,requiredReviews:[],requiredGovernance:true,usableForDelivery:false,usableForGeneration:false};
+   }
    if(result.decision!=='passed')return quarantined(result.reason,reviews);
    return {status:'pending-quality',questionHash,reviews,requiredReviews:['quality'],usableForDelivery:false,usableForGeneration:false};
   });
