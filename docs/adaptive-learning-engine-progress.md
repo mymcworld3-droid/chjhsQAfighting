@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：14（不含延後外部驗收）；當前第 15 階段：**in_progress，程式提交後待 CI**。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：15（不含延後外部驗收）；當前第 16 階段：**in_progress，程式提交後待 CI**。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -362,3 +362,12 @@
 - 六項新增隔離測試：6模板×2000種子共12000次確定性及獨立算式模擬、題池版本/權利/審核、近期重複、三科教材 evidence、撤回與版本競態。命令 node --test tests/adaptive-learning-engine-beta-reference-patterns.test.cjs；CI待查。未呼叫 Gemini、不部署 Render、不開Beta、不改真人題庫。實際搜尋/答題與品質驗收留24–25。
 
 - 第15階段初次 CI 98f7395：完整回歸與 candidate-regression 同一失敗，3609 tests／3607 pass／1 fail／1 skipped；12000 種子模擬本身通過。教材整合 fixture 誤選龍騰選修化學II（3-1 反應速率定律，rate-law），不存在 rate-basic ratio leaf；依現行 catalog 與 section guidance 改用翰林選修化學II（3-1 反應速率）。保留所有驗證與六模板，不強行新增未核對考點。修正後全量 CI 待查。
+
+
+## 第16階段｜獨立盲解及程式驗證（2026-11-30）
+- 第15階段修正提交 8f2f0d206088dc76590a5c90be04e5dfc6368f3b 21/21 checks success；[完整回歸 46329560736](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46329560736) 3609 tests／3608 pass／0 fail／1 skipped，全部六項第15階段測試與12000種子通過。
+- 新增 server-only adaptive-learning-engine-beta-validator.cjs，可信私有候選 reader、scope/head、教材/教師/私人排除及先備、來源快取 evidence 前後重驗；只接受目前 revision 的 pending 原創、獨立合法參考引導及參數化候選。reference-guided 必須第12階段 cache 即時核對所有 snapshot；不送授權原題或 Grounding 衍生內容。無 player supplied candidate、無正式 API/DB 寫入或自動批准。
+- 重用 contract、結構超綱 guard；有界公式 delimiter/brace 語法、不安全 TeX、外部連結及個資訊號拒絕，不是完整渲染或語意證明。數值選項額外檢查同尺度數字/簡單分數等價。數值容差暫定最多答案絕對值1%（零值1e-8）；已知單位白名單和同尺度別名，未知或不同尺度不擅自換算。參數模板版本/seed/ID/題幹/答案/解析/結構全重播及獨立算式/單位/零容差；不執行任意程式碼。一般 AI 題 deterministic 通過僅結構 gate，非證明答案。
+- Gemini-only quiz-review 獨立請求，無搜尋、原始答案/解析、來源/玩家ID、模型原輸出或私人 scope 進 prompt；只題幹/選項/題型。獨立解答及逐選項布林判斷，單選唯一、多選完整集合、數值單位容差比較。歧義/缺條件拒絕，不確定/格式錯/逾時/429/供應失敗隔離；不重試、不切 provider。30秒/2048 tokens、process-local 4併發/400日/每人40日/20分，額外 education/questionValidation/blindSolve 授權預設拒絕。未呼叫真實 API，模型一致不是正確性證明。
+- 回傳固定原因及兩個獨立 review（pending question 全量 hash、revision、validator/reviewer version），不回傳盲解原文、不寫核准。即使兩者通過仍 pending-quality/usableForDelivery=false；17語意品質、18治理必須重驗 pending immutable hash 與可信批准狀態轉換，不能直接把 pending review 當成 approved pool 的完整 hash。19–23持久與發題待整合。
+- 九項隔離測試（盲解隔離、錯答案/缺條件/歧義、完整選項、數值單位/容差、公式/等價選項、參數重播與竄改、授權撤回、候選/範圍競態、逾時/限流/供應失敗）。CI待查。真實搜尋/答題24–25，不部署 Render、不開Beta、不改真人題庫。

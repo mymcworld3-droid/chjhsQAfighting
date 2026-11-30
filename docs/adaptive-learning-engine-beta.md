@@ -437,3 +437,7 @@ ScopeParser 輸出為 schemaVersion 1 的非持久 draft，與第2階段正式 s
 
 ### 第15階段實作界線（2026-11-30）
 內部供應服務重用第13階段排程，可信既有題需現行版本、精確題目 hash、三層獨立審核、獨立批准及權利 receipt，reference-guided 題額外即時第12階段證據快取核對。禁 Grounding 衍生、未授權原題與不合範圍；前後重查 registry、個人歷史及 scope。固定6個三科示範數值模板、可重現種子及整數解；模板 pending 且需三層審核，不冒充真人或自動批准。近20次精確/數字正規化指紋，近5次結構去重；不足不強行供題。未接正式持久 registry/歷史/工作佇列或實際發題，跨冊綜合暫拒；正式驗證/治理/派發及實戰留16–25。不部署 Render、不公開 Beta。
+
+
+### 第16階段實作界線（2026-11-30）
+可信 pending 候選及現行 scope/head/教師/來源快取前後重驗；contract、結構 guard、公式 delimiter/brace 與不安全命令、同尺度數值選項等價、單位白名單及保守數值容差（相對1%、零值1e-8），固定模板完整重播及獨立算式。Gemini-only quiz-review 單獨請求只送題幹/選項/題型，不送答案、解析、私人資料或來源；逐選項、唯一/完整集合及數值單位比對，歧義/缺條件拒絕，錯誤/不確定/逾時隔離。30秒/2048 tokens、4併發/400日/每人40日/20分，額外用途授權預設拒絕。僅回傳綁定 pending 題目 hash 的 deterministic/blind-solve review；兩關通過仍 pending-quality，不核准或發題。非通用求解器、完整 TeX 渲染器或人類正確性證明；17–18另需語意品質、近似去重、可信批准及 pending→approved hash 綁定，19持久派發。正式 API/registry/實戰24–25未接入，不部署 Render、不公開 Beta。

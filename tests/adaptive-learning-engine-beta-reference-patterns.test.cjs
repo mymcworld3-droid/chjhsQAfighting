@@ -295,3 +295,74 @@ test('stage15 pool revision, rights withdrawal and scope race discard candidates
  const y=await supplyFixture(f,{entry,onPool:s=>{if(s.calls===2)s.rightsPatch={revoked:true};}});await a.rejects(y.run(),e=>e.code==='supply-evidence-changed');
  const z=await supplyFixture(f,{onPool:s=>{if(s.calls===2)f.change({...f.scope,revision:2});}});await a.rejects(z.run(),e=>e.code==='stale-scope-revision');
 });
+
+
+// Stage 16: synthetic controlled Gemini replies, not real model calls.
+const Verify=require('../adaptive-learning-engine-beta-validator.cjs');
+const solved=(answer,optionTruth=[])=>JSON.stringify({status:'solved',answer,optionTruth,reasoning:['獨立計算並核對條件。']});
+function pending(f,patch={}){return {question:{...approvedFixture(f).question,validationStatus:'pending',validatorVersion:null,...patch}};}
+async function verifierFixture(f,{candidate=pending(f),invoke,permission=()=>({education:true,questionValidation:true,blindSolve:true,referenceGeneration:true}),providers=[{type:'gemini',model:'gemini-3.6-flash'}],timeoutMs=30000,cache}={}){
+ const state={candidate,calls:0};
+ const run=Verify.createValidator({editor:f.editor,authorize:permission,cache,budget:q(),now:()=>1000,timeoutMs,loadCandidate:async()=>structuredClone(state.candidate),
+ router:{buildTaskProviders:(task,o)=>{a.equal(task,'quiz-review');a.equal(o.geminiOnly,true);return providers;},requestGeminiHigh:async(p,prompt,images,o)=>{state.calls++;a.equal(p.type,'gemini');a.deepEqual(images,[]);a.equal(o.maxOutputTokens,2048);a.ok(o.signal);const data=JSON.parse(prompt.slice(prompt.lastIndexOf('資料：\n')+4));a.deepEqual(Object.keys(data),['type','stem','options']);a.ok(!/PRIVATE|0912345678|approved-fixture|fixture-rights/.test(prompt));return invoke?invoke(data,o):solved({value:23,unit:''});}}});
+ return {state,run:()=>run(f.session,'u1',{scopeId:f.scope.scopeId,scopeRevision:1,questionId:candidate.question.questionId})};
+}
+test('stage16 true blind input, exact comparison and two hash-bound reviews never approve',async()=>{
+ const f=await fixture(),c=pending(f,{solution:'原作者解析專屬標記：23。'}),g=await verifierFixture(f,{candidate:c,invoke:data=>{a.deepEqual(data,{type:c.question.type,stem:c.question.stem,options:[]});a.ok(!JSON.stringify(data).includes('原作者解析專屬標記'));return solved({value:23,unit:''});}});
+ const out=await g.run();a.equal(out.status,'pending-quality');a.equal(g.state.calls,1);a.deepEqual(out.requiredReviews,['quality']);a.equal(out.usableForDelivery,false);a.equal(out.reviews.length,2);a.ok(out.reviews.every(x=>x.decision==='passed'&&x.questionHash===Supply.questionHash(c.question)));a.equal(c.question.validationStatus,'pending');
+});
+test('stage16 wrong answer, missing conditions, ambiguity and uncertainty isolated',async()=>{
+ const f=await fixture();
+ for(const [raw,reason] of [[solved({value:22,unit:''}),'blind-numeric-mismatch'],...['ambiguous','insufficient','uncertain'].map(status=>[JSON.stringify({status,answer:null,optionTruth:[],reasoning:['條件不足或解不唯一。']}),'blind-'+status]),['bad JSON','blind-invalid-json']]){
+  const g=await verifierFixture(f,{invoke:()=>raw});const out=await g.run();a.equal(out.status,'quarantined');a.equal(out.reason,reason);a.notEqual(out.reviews[1].decision,'passed');a.equal(out.usableForDelivery,false);
+ }
+});
+test('stage16 single and multiple options require complete independent truth set',async()=>{
+ const f=await fixture(),c=pending(f,{type:'multiple',options:['甲','乙','丙','丁'],answer:{indices:[0,2]},stem:'選出所有符合條件的選項。'});
+ for(const [answer,truth,ok] of [[{indices:[2,0]},[true,false,true,false],true],[{indices:[0]},[true,false,false,false],false],[{indices:[0,2]},[true,false,false,false],false],[{indices:[0,2]},[true,false],false]]){
+  const g=await verifierFixture(f,{candidate:c,invoke:()=>solved(answer,truth)});a.equal((await g.run()).status,ok?'pending-quality':'quarantined');
+ }
+ const s=pending(f,{type:'single',options:['甲','乙','丙'],answer:{indices:[0]}});
+ const g=await verifierFixture(f,{candidate:s,invoke:()=>solved({indices:[0,1]},[true,true,false])});a.equal((await g.run()).reason,'blind-nonunique-answer');
+});
+test('stage16 numeric tolerance, same-scale units and unit errors',async()=>{
+ const f=await fixture(),c=pending(f,{answer:{value:23,tolerance:.1,unit:'m/s²'}});
+ for(const [answer,ok] of [[{value:23.05,unit:'m/s^2'},true],[{value:23.1,unit:'m/s²'},true],[{value:23.2,unit:'m/s²'},false],[{value:23,unit:'m/s'},false],[{value:23,unit:'cm/s²'},false]]){
+  const g=await verifierFixture(f,{candidate:c,invoke:()=>solved(answer)});a.equal((await g.run()).status,ok?'pending-quality':'quarantined');
+ }
+});
+test('stage16 invalid schema, equivalent options, unsafe TeX and excessive tolerance stop before provider',async()=>{
+ const f=await fixture();
+ for(const [patch,reason] of [[{answer:{value:23,tolerance:10,unit:''}},'excessive-answer-tolerance'],[{answer:{value:23,tolerance:0,unit:'made-up-unit'}},'unsupported-answer-unit'],[{type:'single',options:['1/2','0.5','1'],answer:{indices:[0]}},'equivalent-numeric-options'],[{stem:'求 $\\frac{1}{2 的值。'},'invalid-or-unsafe-formula'],[{stem:'求 \\href{bad}{x}。'},'invalid-or-unsafe-formula'],[{type:'single',options:['A','Ａ'],answer:{indices:[0]}},'invalid-question-schema']]){
+  const g=await verifierFixture(f,{candidate:pending(f,patch)});const out=await g.run();a.equal(out.reason,reason);a.equal(g.state.calls,0);
+ }
+ a.equal(Verify.safeFormulaText('計算 \\(\\frac{1}{2}\\)。'),true);
+});
+test('stage16 stage15 actual parametric candidate replay and arithmetic reject tampering',async()=>{
+ const f=await fixture(),s=await supplyFixture(f),candidate=await s.run({difficultyMin:2,difficultyMax:2});
+ const g=await verifierFixture(f,{candidate,invoke:()=>solved({value:candidate.question.answer.value,unit:candidate.question.answer.unit})});
+ a.equal((await g.run()).status,'pending-quality');
+ const bad={...candidate,question:{...candidate.question,answer:{...candidate.question.answer,value:candidate.question.answer.value+1}}};
+ const h=await verifierFixture(f,{candidate:bad});a.equal((await h.run()).reason,'template-replay-mismatch');a.equal(h.state.calls,0);
+});
+test('stage16 current legal reference proof required before and after blind solve',async()=>{
+ const f=await fixture(),{svc,state}=await cacheFixture(f,{generation:true}),g=await generatorFixture(f,{route:'reference-guided',cache:svc}),candidate=await g.run();
+ const bad=await verifierFixture(f,{candidate,cache:svc,invoke:()=>{state.rv={...state.rv,revoked:true};return solved({indices:[0]},[true,false,false,false]);}});
+ await a.rejects(bad.run(),e=>e.code==='validation-reference-withdrawn');
+ const h=await verifierFixture(f,{candidate,cache:svc});await a.rejects(h.run(),e=>e.code==='validation-reference-withdrawn');a.equal(h.state.calls,0);
+});
+test('stage16 candidate mutation and scope change during blind call discard all passes',async()=>{
+ const f=await fixture(),g=await verifierFixture(f,{invoke:()=>{g.state.candidate.question.answer.value=99;return solved({value:23,unit:''});}});
+ await a.rejects(g.run(),e=>e.code==='validation-candidate-changed');
+ const f2=await fixture(),h=await verifierFixture(f2,{invoke:()=>{f2.change({...f2.scope,revision:2});return solved({value:23,unit:''});}});
+ await a.rejects(h.run(),e=>e.code==='stale-scope-revision');
+});
+test('stage16 timeout, provider failure, rate limit and non-Gemini never pass or retry',async()=>{
+ const f=await fixture();
+ const slow=await verifierFixture(f,{timeoutMs:5,invoke:async()=>{await new Promise(r=>setTimeout(r,25));return solved({value:23,unit:''});}});
+ a.equal((await slow.run()).reason,'blind-timeout');a.equal(slow.state.calls,1);
+ const error=await verifierFixture(f,{invoke:()=>{throw Error('private upstream failure');}});a.equal((await error.run()).reason,'blind-provider-failed');a.equal(error.state.calls,1);
+ const limited=await verifierFixture(f,{invoke:()=>{throw Object.assign(Error('429'),{httpStatus:429});}});a.equal((await limited.run()).reason,'blind-rate-limited');await a.rejects(limited.run(),e=>e.code==='provider-cooldown');a.equal(limited.state.calls,1);
+ const other=await verifierFixture(f,{providers:[{type:'openai',model:'gpt'}]});a.equal((await other.run()).reason,'blind-provider-unconfigured');a.equal(other.state.calls,0);
+ const denied=await verifierFixture(f,{permission:()=>({education:true})});await a.rejects(denied.run(),e=>e.code==='validation-not-authorized');a.equal(denied.state.calls,0);
+});

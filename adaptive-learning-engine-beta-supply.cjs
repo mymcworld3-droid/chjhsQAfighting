@@ -194,4 +194,5 @@ function createSupplyService({editor,teacherReader,loadPool,readPolicy,lookupRig
   return {status:'pending-validation',selection:result.selection,question,templateProof:{templateId:d.templateId,templateVersion:VERSION,seed:d.seed},requiredReviews:[...stages],usableForDelivery:false};
  };
 }
-module.exports={VERSION,templateIds:Object.freeze(templates.map(t=>t.id)),instantiate,questionHash,createSupplyService};
+function describeTemplate(id){const t=getTemplate(id);if(!t)fail('invalid-parametric-template-or-seed',400);const {kind,key,mode,difficulty}=t;return {kind,key,mode,difficulty};}
+module.exports={VERSION,templateIds:Object.freeze(templates.map(t=>t.id)),instantiate,describeTemplate,questionHash,createSupplyService};
