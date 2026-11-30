@@ -1,0 +1,52 @@
+name: Shared battle final cross-browser acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/cultivation/battle-shell.js'
+      - 'public/cultivation/tactical-*.js'
+      - 'public/cultivation/dungeon-*.js'
+      - 'public/styles/battle-shell.css'
+      - 'scripts/test-tactical-browser.cjs'
+      - 'scripts/test-dungeon-map-browser.cjs'
+      - 'scripts/test-weapon-dungeons-browser.cjs'
+      - '.github/workflows/shared-battle-final.yml'
+  workflow_dispatch:
+jobs:
+  shared-hud:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      BATTLE_BROWSER_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Active two-player PvP and four viewports
+        run: TACTICAL_PVP_ONLY=1 node scripts/test-tactical-browser.cjs
+      - name: Full trial HUD and six viewports
+        if: ${{ !cancelled() }}
+        run: TACTICAL_SKETCH_ONLY=1 node scripts/test-tactical-browser.cjs
+      - name: Weapon dungeon and five viewports
+        if: ${{ !cancelled() }}
+        run: node scripts/test-weapon-dungeons-browser.cjs
+      - name: Real-time co-op and five viewports
+        if: ${{ !cancelled() }}
+        run: node scripts/test-dungeon-map-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared-hud-${{ matrix.engine }}-screenshots
+          path: |
+            /tmp/tactical-browser/*.png
+            /tmp/weapon-dungeon-browser/*.png
+            /tmp/dungeon-map-browser/*.png
+          if-no-files-found: error

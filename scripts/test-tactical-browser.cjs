@@ -55,7 +55,8 @@ async function main(){
   const server=await new Promise(resolve=>{const server=app.listen(0,'127.0.0.1',()=>resolve(server));});
   const base='http://127.0.0.1:'+server.address().port;
   let browser;
-  try{browser=await playwright.chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.TACTICAL_CHROMIUM?{executablePath:process.env.TACTICAL_CHROMIUM}:{})});}
+  const engine=process.env.BATTLE_BROWSER_ENGINE||'chromium';
+  try{browser=await playwright[engine].launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.TACTICAL_CHROMIUM?{executablePath:process.env.TACTICAL_CHROMIUM}:{})}:{})});}
   catch(e){server.close();throw e;}
   const errors=[];
   async function make(uid,viewport){const context=await browser.newContext({viewport,deviceScaleFactor:2});await context.addInitScript(uid=>sessionStorage.testUid=uid,uid);
@@ -919,7 +920,54 @@ async function main(){
       db.records.clear();for(const [k,v]of checkpoint)db.records.set(k,v);
     }
   }
+  async function sharedPvpChecks(){
+    const a=await make('u1',{width:393,height:852}),b=await make('u2',{width:1280,height:720});
+    try{
+      await a.locator('#duel-entry').click();await a.locator('[data-start]:enabled').click();
+      await a.locator('.tc-waiting').waitFor();const waiting=await read(a);
+      await b.locator('#duel-entry').click();await b.locator('[data-code]').fill(waiting.id.replace('arena-',''));
+      await b.locator('[data-join]').click();
+      await a.locator('.qa-action-stations').waitFor();await b.locator('.qa-action-stations').waitFor();
+      for(const player of [a,b]){
+        assert.equal(await player.locator('#tactical-combat').getAttribute('data-battle-shell-mode'),'pvp');
+        assert.equal(await player.locator('.qa-resource-orb').count(),1);
+        assert.equal(await player.locator('.qa-action-stations .tc-rw-slider').count(),0);
+        assert.equal(await player.locator('.qa-pvp-dock [data-execute]').count(),1);
+        assert.equal(await player.locator('.qa-pvp-dock [data-guard]').count(),1);
+        await player.locator('[data-choice]').first().waitFor();
+      }
+      await completeRound(a);await a.waitForFunction(()=>!document.querySelector('[data-end]').disabled);
+      assert.equal((await read(a)).turnUid,'u1');
+      for(const [width,height] of [[320,568],[844,390],[768,1024],[1280,720]]){
+        await a.setViewportSize({width,height});
+        const check=await a.evaluate(()=>{
+          const root=document.querySelector('#tactical-combat'),dock=root.querySelector('.qa-pvp-dock');
+          const items=[dock,...dock.querySelectorAll(':scope>button'),...root.querySelectorAll('.qa-action-stations button'),root.querySelector('[data-end]')];
+          return items.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;})&&
+            root.querySelector('canvas').dataset.battleBackground&&root.dataset.battleTarget==='confirm';
+        });
+        assert(check,'PvP shared HUD bounds '+width+'x'+height);
+        await a.screenshot({path:path.join(output,'shared-pvp-'+width+'x'+height+'.png')});
+      }
+      await clickWheelSector(a.locator('.qa-action-stations [data-wheel-action="move-menu"]'));
+      const before=await read(a),hero=before.actors.find(n=>n.uid==='u1');
+      const target=Rules.moveCells(before,hero).find(p=>p.x!==hero.x||p.y!==hero.y);
+      assert(target,'PvP fixture needs a reachable cell');
+      await cell(a,target.x,target.y);
+      assert.equal((await read(a)).revision,before.revision,'aim alone must not execute in PvP');
+      assert(await a.locator('[data-execute]').isEnabled(),'valid PvP target can be confirmed');
+      assert(await a.locator('[data-guard]').isVisible());
+      loseMoveResponse=false;await a.locator('[data-execute]').click();
+      await a.waitForFunction(()=>!document.querySelector('[data-end]').disabled);
+      const after=await read(a);assert.equal(after.actors.find(n=>n.uid==='u1').x,target.x);assert.equal(after.actors.find(n=>n.uid==='u1').y,target.y);
+      await a.locator('[data-end]').click();assert.equal((await read(a)).phase,'waiting-answer');
+      await completeRound(b);await b.waitForFunction(()=>!document.querySelector('[data-end]').disabled);
+      assert.equal((await read(b)).turnUid,'u2');assert.equal((await read(b)).actors.find(n=>n.uid==='u2').stamina,10);
+      console.log('Shared PvP four viewport, paired quiz and confirmation verified',engine);
+    }finally{await a.page.context().close();await b.page.context().close();}
+  }
   try{
+    if(process.env.TACTICAL_PVP_ONLY){await sharedPvpChecks();assert.deepEqual(errors,[]);return;}
     // The focused battle-layout job does not run the separate legacy
     // navigation/quiz harness, which has its own entry mode and fixtures.
     if(!process.env.TACTICAL_SKETCH_ONLY)await modeEntryChecks();
@@ -1384,8 +1432,8 @@ async function main(){
     assert.equal(await p2.locator('[data-choice]').count(),4,'opponent sync preserves the unanswered sheet');
     const beforeAim=await read(mobile);
     await clickWheelSector(mobile.locator('.qa-action-stations [data-wheel-action="move-menu"]'));
-    const hero=beforeAim.actors.find(a=>a.uid==='u1'),target=Rules.moveCells(beforeAim,hero).find(p=>p.x!==hero.x||p.y!==hero.y);
-    if(target){await cell(mobile,target.x,target.y);assert.equal((await read(mobile)).revision,beforeAim.revision,'PvP aiming must not send an action');}
+    const duelHero=beforeAim.actors.find(a=>a.uid==='u1'),duelTarget=Rules.moveCells(beforeAim,duelHero).find(p=>p.x!==duelHero.x||p.y!==duelHero.y);
+    if(duelTarget){await cell(mobile,duelTarget.x,duelTarget.y);assert.equal((await read(mobile)).revision,beforeAim.revision,'PvP aiming must not send an action');}
     assert(await mobile.locator('[data-guard]').isVisible());
     assert(await mobile.locator('[data-execute]').isVisible());
     await mobile.locator('[data-end]').click();assert.equal((await read(mobile)).phase,'waiting-answer');

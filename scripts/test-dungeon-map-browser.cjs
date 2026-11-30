@@ -2,7 +2,8 @@
 'use strict';
 // Local-only Chromium acceptance. No production Firebase, tickets or AI.
 const assert=require('node:assert/strict');
-const path=require('node:path');
+const path=require('node:path'),fs=require('node:fs');
+const output=path.resolve(process.argv[2]||'/tmp/dungeon-map-browser');fs.mkdirSync(output,{recursive:true});
 const express=require('express');
 const {generateDungeonLayout}=require('../dungeon-map-generator.cjs');
 const AI=require('../dungeon-enemy-ai.cjs');
@@ -467,7 +468,8 @@ async function main(){
   });
   let browser;
   try{
-    browser=await playwright.chromium.launch({headless:true,args:['--no-sandbox']});
+    const engine=process.env.BATTLE_BROWSER_ENGINE||'chromium';
+    browser=await playwright[engine].launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox']}:{})});
     const errors=[];
     async function client(uid,viewport){
       const context=await browser.newContext({viewport,deviceScaleFactor:2});
@@ -918,6 +920,7 @@ async function main(){
         });
       });
       assert(stationCheck,'co-op three skill independent station layout '+viewport.width+'x'+viewport.height);
+      await a.page.screenshot({path:path.join(output,'shared-coop-'+viewport.width+'x'+viewport.height+'.png')});
     }
     await a.page.setViewportSize(originalSize);
     const guardChoice=a.page.locator('[data-dm-wheel] [data-skill-id="dragon-guard"]');

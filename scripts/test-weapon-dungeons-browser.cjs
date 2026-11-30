@@ -2,7 +2,7 @@
 'use strict';
 // Isolated browser acceptance: fixture identity, signed quiz receipts, real combat API.
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
-const express=require('express'),{chromium}=require('playwright');
+const express=require('express'),playwright=require('playwright');
 const register=require('../tactical-combat-api.cjs'),API=register.__test;
 const M=require('../public/cultivation/manual-rules.js'),R=require('../public/cultivation/tactical-rules.js');
 const Rewards=require('../weapon-dungeon-rewards.cjs');
@@ -44,7 +44,8 @@ async function main(){
  app.use(express.static(path.join(__dirname,'../public')));
  const server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});let browser,page;
  try{
-  browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.TACTICAL_CHROMIUM?{executablePath:process.env.TACTICAL_CHROMIUM}:{})});
+  const engine=process.env.BATTLE_BROWSER_ENGINE||'chromium';
+  browser=await playwright[engine].launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.TACTICAL_CHROMIUM?{executablePath:process.env.TACTICAL_CHROMIUM}:{})}:{})});
   page=await browser.newPage({viewport:{width:393,height:852}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:'+server.address().port+'/test');
   await page.locator('#gameplay-weapon-dungeon-entry').click();
@@ -140,6 +141,14 @@ async function main(){
   await clickSector('[data-weapon-choice="1"]');
   assert.equal(await page.locator('[data-wheel-choice^="manual:"]').count(),1,'locked sword techniques are absent');
   assert.equal(await page.locator('[data-wheel-choice="manual:wind-step"]').count(),0);
+  assert.equal(await page.locator('#tactical-combat').getAttribute('data-battle-shell-mode'),'weapon-dungeon');
+  await page.waitForFunction(()=>[...document.querySelectorAll('.qa-wheel-weapon-art')].length===2&&[...document.querySelectorAll('.qa-wheel-weapon-art')].every(i=>i.complete&&i.naturalWidth>0));
+  for(const viewport of [{width:320,height:568},{width:393,height:852},{width:844,height:390},{width:768,height:1024},{width:1280,height:720}]){
+   await page.setViewportSize(viewport);
+   assert(await page.locator('.qa-action-stations').evaluate(w=>[...w.querySelectorAll('button')].every(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&(hit===n||n.contains(hit));})));
+   await page.screenshot({path:path.join(output,'shared-weapon-dungeon-'+viewport.width+'x'+viewport.height+'.png')});
+  }
+  await page.setViewportSize({width:393,height:852});
   for(let i=1;i<=2;i++){
    await page.locator('[data-quiz]').click();await page.locator('#fixture-answer').click();
    await page.waitForFunction(()=>document.getElementById('fixture-explanation').textContent==='二加三等於五。');

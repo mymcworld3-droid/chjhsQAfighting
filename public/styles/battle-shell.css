@@ -442,3 +442,20 @@
 #tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-extra .tc-game-footer{display:block!important;}
 #tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-extra .tc-game-footer>button{margin:3px;}
 #tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .tc-action-feedback{top:70px;}
+
+/* Final HUD: larger artwork, clear costs, no new hit regions. */
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-weapon-art-station] .qa-wheel-weapon-art{width:108%;height:108%;max-width:none;max-height:none;flex:none;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-weapon-art-station][aria-pressed="true"] strong{top:98%;font-size:clamp(10px,calc(var(--tc-dial)*.047),16px)!important;line-height:1.08;max-width:140%;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--inner .tc-wheel-name{font-size:clamp(8.5px,calc(var(--tc-dial)*.04),14px)!important;font-weight:700!important;line-height:1.08!important;background:#101b17d9;overflow-wrap:anywhere;white-space:normal!important;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--inner .tc-rw-price.qa-numeric-cost{font:700 clamp(10px,calc(var(--tc-dial)*.058),20px)/1 system-ui,sans-serif!important;border-color:#c6af80;color:#fff3d8;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--inner.is-focus-empowered{border-color:#edcd82!important;box-shadow:0 0 6px #f1ce8066!important;}
+/* Portrait has no reliable gap between the two dials. Use the top
+   margin for the existing confirmation/guard controls instead. */
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-dock{left:8px;bottom:calc(var(--tc-dial) + 7px);transform:none;width:min(21%,200px);box-sizing:border-box;}
+#tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-extra[open]{left:0;transform:none;width:min(280px,85vw);}
+@media(orientation:portrait){
+  #tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-dock{top:66px;bottom:auto;left:50%;transform:translateX(-50%);width:min(90%,260px);grid-template-columns:2fr 1fr 1fr;}
+  #tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-dock>[data-execute]{grid-column:auto;}
+  #tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-extra[open]{left:0;top:100%;bottom:auto;}
+  #tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .tc-action-feedback{top:110px;}
+}
