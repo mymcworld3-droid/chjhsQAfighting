@@ -272,8 +272,10 @@ async function main(){
   async function completeRound(view){
     for(let i=0;i<2;i++){
       await view.locator('[data-choice]').first().waitFor();
-      await view.locator('[data-choice]:enabled [data-qy-option-content]').filter({hasText:/^3$/}).click();await view.locator('[data-continue]').waitFor();
-      await view.locator('[data-continue]').click();
+      await view.locator('[data-choice]:enabled [data-qy-option-content]').filter({hasText:/^3$/}).click();
+      await view.locator('[data-qy-verdict="correct"]').waitFor();
+      const next=view.locator(i===0?'[data-next-pair-question]':'.tc-pair-reviewed-actions [data-dismiss]');
+      await next.waitFor();await next.click();
     }
     await view.locator('[data-modal]').waitFor({state:'hidden'});
   }

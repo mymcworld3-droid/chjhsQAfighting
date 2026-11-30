@@ -1041,7 +1041,10 @@ test('signed independent source catalog and scheduler descriptors are fail-close
   const withdraw=sign('source-withdraw',s.sourceId,{expectedSourceRevision:1,evidenceId:'fixture-withdraw'},2);
   await reg.importPacket(withdraw,{apply:true});
   a.equal((await read('source',s.sourceId)).revoked,true);
-  a.equal((await cache.getForGeneration(f.session,'u1',f.request)).references.length,0);
+  await a.rejects(cache.getForGeneration(f.session,'u1',f.request),e=>e.code==='reference-cache-registry-unavailable');
+  const tombstone=await read('trustedReferenceCatalog',id);
+  a.equal(tombstone.withdrawn,true);a.equal(Object.hasOwn(tombstone,'body'),false);
+  a.equal((await read('trustedReferenceHead',id)).inactive,true);
   await a.rejects(reg.importPacket(sign('reference-catalog',id,payload,2),{apply:true}));
   a.equal((await reg.importPacket(packet,{apply:true})).status,'already-imported');
   a.equal((await read('source',s.sourceId)).revoked,true);

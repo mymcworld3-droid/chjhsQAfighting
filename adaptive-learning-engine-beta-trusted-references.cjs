@@ -58,6 +58,9 @@ function withdrawal(b){
  if(!exact(p,['expectedSourceRevision','evidenceId'])||!int(p.expectedSourceRevision)||b.revision!==p.expectedSourceRevision+1||!C.isId(p.evidenceId))fail();
  return p;
 }
+function indexOK(index,id){
+ return index&&index.sourceId===id&&Array.isArray(index.catalogIds)&&index.catalogIds.length<=32&&new Set(index.catalogIds).size===index.catalogIds.length&&index.catalogIds.every(hex);
+}
 async function prepare(b,packet,get,ref,at,decode){
  if(b.kind==='reference-access'){
   if(b.id!=='current')fail();
@@ -71,14 +74,32 @@ async function prepare(b,packet,get,ref,at,decode){
  if(b.kind==='source-withdraw'){
   const p=withdrawal(b),s=await get('source',b.id);
   if(!s||s.sourceId!==b.id||s.revision!==p.expectedSourceRevision||s.revoked!==false)fail();
-  return [[ref('source',b.id),{...s,revision:b.revision,revoked:true,withdrawalEvidenceId:p.evidenceId}]];
+  const index=await get('trustedSourceIndex',b.id);
+  const writes=[[ref('source',b.id),{...s,revision:b.revision,revoked:true,withdrawalEvidenceId:p.evidenceId}]];
+  // A legacy source without the new index is disabled immediately, but its
+  // historical storage needs independent retention review. New imports always
+  // build the bounded index in the same transaction as the source.
+  if(!indexOK(index,b.id)){
+   if(index||s.allowEvidenceStorage===true)fail();
+   writes.push([ref('trustedSourceWithdrawal',b.id),{storageCleanupPending:true,evidenceId:p.evidenceId}]);
+   return writes;
+  }
+  for(const id of index.catalogIds){
+   const head=await get('trustedReferenceHead',id);
+   if(!head||!int(head.revision)||!Array.isArray(head.sourceIds)||!head.sourceIds.includes(b.id))fail();
+   // Remove the signed document bytes as a unit. Never forge a modified
+   // signature. Unaffected examples need a fresh independent catalog packet.
+   writes.push([ref('trustedReferenceCatalog',id),{withdrawn:true,revision:head.revision,evidenceId:p.evidenceId}],
+    [ref('trustedReferenceHead',id),{...head,inactive:true}]);
+  }
+  return writes;
  }
  if(b.kind!=='reference-catalog')fail();
  if(Buffer.byteLength(packet.body)>900000)fail();
  const next=catalog(b,at),old=await get('trustedReferenceCatalog',b.id),writes=[];
  // A durable index survives expiry; removed references stay withdrawn.
  const head=await get('trustedReferenceHead',b.id);
- if(Boolean(old)!==Boolean(head)||head&&(!int(head.revision)||head.revision>=b.revision||!Array.isArray(head.ids)||head.ids.length>24))fail();
+ if(Boolean(old)!==Boolean(head)||head&&(!int(head.revision)||head.revision>=b.revision||!Array.isArray(head.ids)||head.ids.length>24||!Array.isArray(head.sourceIds)||head.sourceIds.length>24))fail();
  const ids=next.rows.map(x=>x.reference.referenceId);
  for(const id of head?.ids??[]){
   if(ids.includes(id))continue;
@@ -96,14 +117,23 @@ async function prepare(b,packet,get,ref,at,decode){
   }
   writes.push([ref('reference',id),x.reference]);
  }
- writes.push([ref('trustedReferenceCatalog',b.id),packet],[ref('trustedReferenceHead',b.id),{revision:b.revision,ids}]);
+ const sourceIds=[...new Set(next.rows.map(x=>x.source.sourceId))];
+ for(const id of new Set([...(head?.sourceIds??[]),...sourceIds])){
+  const index=await get('trustedSourceIndex',id),present=sourceIds.includes(id);
+  if(index&&!indexOK(index,id)||head?.sourceIds.includes(id)&&!index?.catalogIds.includes(b.id))fail();
+  const catalogIds=(index?.catalogIds??[]).filter(x=>x!==b.id);
+  if(present)catalogIds.push(b.id);
+  if(catalogIds.length>32)fail();
+  writes.push([ref('trustedSourceIndex',id),{sourceId:id,catalogIds}]);
+ }
+ writes.push([ref('trustedReferenceCatalog',b.id),packet],[ref('trustedReferenceHead',b.id),{revision:b.revision,ids,sourceIds,inactive:false}]);
  return writes;
 }
 function readers({read,decode,key,now}){
  async function current(t){
-  const id=hash(target(t)),packet=await read('trustedReferenceCatalog',id);
-  if(!key||!packet)return null;
-  try{const b=decode(packet,key,now());if(b.kind!=='reference-catalog'||b.id!==id)return null;return {revision:b.revision,...catalog(b,now())};}catch{return null;}
+  const id=hash(target(t)),packet=await read('trustedReferenceCatalog',id),head=await read('trustedReferenceHead',id);
+  if(!key||!packet||head?.inactive!==false)return null;
+  try{const b=decode(packet,key,now());if(b.kind!=='reference-catalog'||b.id!==id||b.revision!==head.revision)return null;return {revision:b.revision,...catalog(b,now())};}catch{return null;}
  }
  return {
   authorize:async()=>{if(!key)return false;try{const b=decode(await read('trustedReferenceAccess','current'),key,now());return b.kind==='reference-access'&&!b.revoked?access(b):false;}catch{return false;}},

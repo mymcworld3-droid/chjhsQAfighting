@@ -506,3 +506,5 @@
 - 新增外部簽署 reference-catalog、reference-access、source-withdraw；沿用單題原始來源、答案、作者、權利、語意審核及固定代碼 pattern，原始文件另須合法保存及隱私確認。原子寫入 canonical source / patternReview / patternSemantic / reference 與 catalog；snapshotHash 與現有 cache 相同；撤回來源使快取與既有供應的 dispatch 失效。移除 catalog 的 reference 永久撤回，不允許重播復活。正式 study 使用簽署來源讀取，停用時不 fallback；只允許獨立來源 cache，不因 cache 啟用而允許 Google Grounding。未匯入真實資料、未呼叫模型、未部署 Render、未重跑缺憑證稽核。第24/25正式驗收與26 release lock 維持阻塞。
 
 - 補強正式 signed study-supply：僅抽象 scheduler descriptor，禁止題文及額外欄位；scope/graph/revision 綁定，未簽署不 fallback。dispatch 和唯讀 supply audit 對新來源另查 catalog head / patternReview / patternSemantic / snapshot hash；撤回、過期、指紋變更拒絕。新增合成整合測試（簽署匯入、dry run、權利不足、Grounding、語意 hash、快取、撤回、重播、descriptor 範圍）。
+
+- 291eccc regression 46421163412 成功；shared-hud Chromium 仍在 PvP 舊 data-continue 等待失敗（新 UI 已逐題批改），修正為明確答對 verdict + 下一題/返回戰場，維持兩題真實作答。ef44e78 regression 46421516228 成功。來源撤回補上 bounded source→catalog index（每來源最多32份），原子停用 affected catalog 並移除目前 D1 signed packet 原文，未受影響來源須取得新簽章 catalog；不修改玩家成績。正式備份/歷史資料保留清除仍需另行授權稽核。最新CI待查。
