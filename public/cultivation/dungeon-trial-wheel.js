@@ -1,7 +1,7 @@
-import {describeBattleSkill} from './battle-shell.js?v=20261130-overlay-v1';
-import {skillArt} from './manual-art.js';
+import {describeBattleSkill} from './battle-shell.js?v=20261130-weapon-art-v1';
+import {skillArt,bookArt} from './manual-art.js';
 import { dungeonEnergySegments } from './dungeon-quarter-controls.js';
-import { weaponRailOptions, createActionWheel, placeActionStation, actionStationGlyph, setActionStationCost, installActionStations } from './tactical-wheel-rails.js?v=20261130-stations-v3';
+import { weaponRailOptions, createActionWheel, placeActionStation, renderWeaponStationLabel, setActionStationCost, installActionStations } from './tactical-wheel-rails.js?v=20261130-weapon-art-v1';
 
 // This is the same two-ring control geometry used by 問道試煉.
 // Its actions are supplied by the dungeon view, never by the turn-based engine.
@@ -156,9 +156,7 @@ function renderDungeonModernWheel(wheel,{weaponIds,selectedWeaponSlot=-1,options
 
       const label=document.createElement('span');label.className='tc-rw-sector-label';
       placeActionStation(button,label,i,count,'outer');
-      const glyph=document.createElement('span');glyph.className='qa-weapon-glyph';glyph.textContent=actionStationGlyph(entry);glyph.setAttribute('aria-hidden','true');
-      const title=document.createElement('strong');title.textContent=entry.name;
-      label.append(glyph,title);
+      renderWeaponStationLabel(button,label,entry,weaponIds[entry.slot],id=>globalThis.QAWeaponPresentation?.art(id)||bookArt(id));
       button.append(label);
       button.title=i===0?'選擇移動對象':entry.name+(entry.value==='attack'?'：普通攻擊':'：選擇技能');
       button.setAttribute('aria-label',button.title);

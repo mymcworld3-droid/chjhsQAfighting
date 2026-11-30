@@ -1,5 +1,5 @@
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
-import {mountBattleShell,unmountBattleShell,setBattleHeaderContext,registerBattleOverlay,describeBattleSkill,syncBattleFeedback,syncBattleSelection} from './battle-shell.js?v=20261130-feedback-v1';
+import {mountBattleShell,unmountBattleShell,setBattleHeaderContext,registerBattleOverlay,describeBattleSkill,syncBattleFeedback,syncBattleSelection} from './battle-shell.js?v=20261130-weapon-art-v1';
 import './weapon-presentation.js';
 import './battle-presentation.js';
 import './question-presentation.js';
@@ -22,7 +22,7 @@ import {BeastInspector} from './tactical-beast-inspector.js?v=20261118-phase4-fo
 import {SealInspector} from './tactical-seal-inspector.js?v=20261119-seal-inspector-v2';
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
 import {installTacticalKeyboardGuard} from './tactical-keyboard-guard.js';
-import {weaponRailOptions,createActionWheel,placeActionStation,actionStationGlyph,setActionStationCost,installActionStations} from './tactical-wheel-rails.js?v=20261130-stations-v3';
+import {weaponRailOptions,createActionWheel,placeActionStation,renderWeaponStationLabel,setActionStationCost,installActionStations} from './tactical-wheel-rails.js?v=20261130-weapon-art-v1';
 
 const R=globalThis.QATactical;
 const SealTargets=globalThis.QATacticalSealTargeting;
@@ -608,7 +608,7 @@ function renderModernWeaponWheel(hero,locked,mine){
       const label=document.createElement('span');
       label.className='tc-rw-sector-label';
       placeActionStation(button,label,i,count,'outer');
-      label.innerHTML='<span class="qa-weapon-glyph" aria-hidden="true">'+esc(actionStationGlyph(entry))+'</span><strong>'+esc(entry.name)+'</strong>';
+      renderWeaponStationLabel(button,label,entry,equipped[entry.slot],id=>globalThis.QAWeaponPresentation?.art(id)||bookArt(id));
       button.append(label);
       button.title=i===0?'移動：選擇角色或飛劍':
         entry.name+(entry.value==='attack'?'：普通攻擊':'：選擇技能');

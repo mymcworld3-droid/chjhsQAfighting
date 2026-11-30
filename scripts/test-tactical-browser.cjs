@@ -975,7 +975,7 @@ async function main(){
             const b=n.getBoundingClientRect(),css=getComputedStyle(n),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
             const round=parseFloat(css.borderRadius);
             return b.width>0&&b.width<actionWheel.clientWidth*.3&&Math.abs(b.width-b.height)<2&&contained(b)&&css.clipPath==='none'&&
-              (n.dataset.stationKind==='outer'?round>=49:round>0&&round<49)&&(!n.disabled?hit===n||n.contains(hit):true);
+              (n.hasAttribute('data-weapon-art-station')?round===0&&parseFloat(css.borderTopWidth)===0:n.dataset.stationKind==='outer'?round>=49:round>0&&round<49)&&(!n.disabled?hit===n||n.contains(hit):true);
           });
           const eb=end.getBoundingClientRect(),endStyle=getComputedStyle(end);
           const endRound=contained(eb)&&Math.abs(eb.width-eb.height)<2&&parseFloat(endStyle.borderRadius)>=49&&endStyle.clipPath==='none';
@@ -1253,22 +1253,25 @@ async function main(){
           await quick.waitForFunction(()=>document.querySelectorAll('.qa-action-stations .tc-rw-sector--inner').length===3);
           await quick.waitForFunction(()=>[...document.querySelectorAll('.qa-action-stations .tc-wheel-skill-art')].length===3&&
             [...document.querySelectorAll('.qa-action-stations .tc-wheel-skill-art')].every(img=>img.complete&&img.naturalWidth>0));
+          await quick.waitForFunction(()=>{const art=[...document.querySelectorAll('.qa-wheel-weapon-art')];return art.length===2&&art.every(img=>img.complete&&img.naturalWidth>0&&!img.hidden);});
           const geometry=await quick.evaluate(()=>{
             const wheel=document.querySelector('[data-interaction="direct-stations"]');
             const outer=[...wheel.querySelectorAll('.tc-rw-sector--outer')],inner=[...wheel.querySelectorAll('.tc-rw-sector--inner')];
             const end=wheel.querySelector('[data-end]'),all=[...outer,...inner,end],rects=all.map(n=>n.getBoundingClientRect());
             const center=r=>[r.left+r.width/2,r.top+r.height/2],hit=(n,r)=>{const [x,y]=center(r),h=document.elementFromPoint(x,y);return n===h||n.contains(h);};
             const bounds=wheel.getBoundingClientRect(),contained=r=>r.left>=bounds.left-1&&r.top>=bounds.top-1&&r.right<=bounds.right+1&&r.bottom<=bounds.bottom+1;
-            const labelChecks=outer.map(n=>{const label=n.querySelector('strong'),r=label.getBoundingClientRect();return {name:label.textContent,visible:contained(r)&&r.width>0&&r.height>0&&getComputedStyle(label).visibility!=='hidden'};});
+            const labelChecks=outer.map(n=>{const label=n.querySelector('strong'),r=label.getBoundingClientRect(),weapon=n.hasAttribute('data-weapon-art-station'),selected=n.getAttribute('aria-pressed')==='true',art=n.querySelector('.qa-wheel-weapon-art');return {name:label.textContent,weapon,selected,art:art?.getAttribute('src'),visible:contained(r)&&r.width>0&&r.height>0&&getComputedStyle(label).visibility!=='hidden',hidden:getComputedStyle(label).display==='none'};});
             const badges=inner.map(n=>{const b=n.querySelector('.qa-numeric-cost'),r=b?.getBoundingClientRect();return {text:b?.textContent,visible:!!r&&contained(r)&&Math.abs(r.width-r.height)<2&&parseFloat(getComputedStyle(b).borderRadius)>=49};});
             return {outer:outer.length,inner:inner.length,ids:inner.map(n=>n.dataset.wheelChoice),
-              hit:all.every((n,i)=>!n.disabled&&hit(n,rects[i])),shape:all.every((n,i)=>{const r=rects[i],c=getComputedStyle(n),round=parseFloat(c.borderRadius);return contained(r)&&Math.abs(r.width-r.height)<2&&c.clipPath==='none'&&(n.dataset.stationKind==='inner'?round>0&&round<49:round>=49);}),
+              hit:all.every((n,i)=>!n.disabled&&hit(n,rects[i])),shape:all.every((n,i)=>{const r=rects[i],c=getComputedStyle(n),round=parseFloat(c.borderRadius);return contained(r)&&Math.abs(r.width-r.height)<2&&c.clipPath==='none'&&(n.hasAttribute('data-weapon-art-station')?round===0&&parseFloat(c.borderTopWidth)===0&&c.backgroundColor==='rgba(0, 0, 0, 0)'&&c.boxShadow==='none':n.dataset.stationKind==='inner'?round>0&&round<49:round>=49);}),
               order:[outer,inner].every(g=>g.every((n,i)=>!i||n.getBoundingClientRect().top<g[i-1].getBoundingClientRect().top)),
               labelChecks,badges,sliders:wheel.querySelectorAll('.qa-action-stations .tc-rw-slider').length};
           });
           assert.deepEqual(geometry.ids,['manual:tiger-fist','manual:tiger-step','manual:tiger-throw']);
           assert(geometry.outer===3&&geometry.inner===3&&geometry.hit&&geometry.shape&&geometry.order&&geometry.sliders===0,JSON.stringify({width,height,geometry}));
-          assert(geometry.labelChecks.every(x=>x.visible),JSON.stringify(geometry.labelChecks));
+          assert.equal(geometry.labelChecks.filter(x=>x.weapon).length,2);
+          assert.equal(geometry.labelChecks.filter(x=>x.weapon&&x.selected).length,1);
+          assert(geometry.labelChecks.every(x=>!x.weapon?x.visible:x.art?.includes('/assets/weapons/')&&(x.selected?x.visible:x.hidden)),JSON.stringify(geometry.labelChecks));
           assert(geometry.badges.every(x=>x.visible&&/^\d+$/.test(x.text)),JSON.stringify(geometry.badges));
           const before=await read(quick);
           for(const id of geometry.ids)await clickWheelSector(quick.locator('[data-wheel-choice="'+id+'"]'));

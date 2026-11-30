@@ -101,3 +101,22 @@ test('skill station and badge clear the central end-turn circle',()=>{
     assert(Math.hypot(82.5-x-badgeOffset,82.5-y-badgeOffset)>16+19*.46/2,'cost badge is not covered by end turn');
   }
 });
+
+test('weapon stations use canonical artwork without a frame; only selected name visible',()=>{
+  const source=read('cultivation/tactical-wheel-rails.js');
+  const {renderWeaponStationLabel}=new Function(source.replace(/^export /gm,'')+';return {renderWeaponStationLabel};')();
+  const doc={createElement:tag=>({tag,hidden:false,setAttribute(){},addEventListener(event,fn){this[event]=fn;}})};
+  const label={ownerDocument:doc,children:[],append(...nodes){this.children.push(...nodes);}};
+  const button={dataset:{}};
+  renderWeaponStationLabel(button,label,{value:'weapon:0',name:'伏虎圖騰'},'body-tiger',id=>'/assets/weapons/'+id+'-hd.webp');
+  assert.equal(button.dataset.weaponArtStation,'body-tiger');
+  assert.equal(label.children[0].src,'/assets/weapons/body-tiger-hd.webp');
+  assert.equal(label.children[1].hidden,true);
+  assert.equal(label.children[2].textContent,'伏虎圖騰');
+  label.children[0].error();assert.equal(label.children[0].hidden,true);assert.equal(label.children[1].hidden,false);
+  for(const name of ['tactical-combat.js','dungeon-trial-wheel.js'])assert.match(read('cultivation/'+name),/renderWeaponStationLabel\(/);
+  const css=read('styles/battle-shell.css');
+  assert.match(css,/\[data-weapon-art-station\]\[data-station-kind="outer"\]\{\s*border:0!important;border-radius:0!important;background:transparent!important/);
+  assert.match(css,/\[data-weapon-art-station\] strong\{display:none!important/);
+  assert.match(css,/\[data-weapon-art-station\]\[aria-pressed="true"\] strong\{\s*display:block!important/);
+});

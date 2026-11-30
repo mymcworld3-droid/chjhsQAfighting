@@ -145,6 +145,26 @@ export function actionStationGlyph(entry){
   const name=String(entry.name||'').replace(/(?:圖騰|靈劍|長劍|法杖|拳套|雙刃)$/,'');
   return Array.from(name).pop()||'武';
 }
+// Only equipped weapon stations use the canonical artwork. Movement and
+// unarmed attacks retain their existing readable action glyphs.
+export function renderWeaponStationLabel(button,label,entry,weaponId,art){
+  const doc=label.ownerDocument;
+  const glyph=doc.createElement('span');glyph.className='qa-weapon-glyph';
+  glyph.textContent=actionStationGlyph(entry);glyph.setAttribute('aria-hidden','true');
+  if(weaponId){
+    button.dataset.weaponArtStation=weaponId;
+    const url=art(weaponId);
+    if(url){
+      const image=doc.createElement('img');image.className='qa-wheel-weapon-art';
+      image.alt='';image.draggable=false;image.decoding='async';
+      glyph.hidden=true;
+      image.addEventListener('error',()=>{image.hidden=true;glyph.hidden=false;},{once:true});
+      image.src=url;label.append(image);
+    }
+  }
+  const title=doc.createElement('strong');title.textContent=entry.name;
+  label.append(glyph,title);
+}
 export function setActionStationCost(button,price){
   const fee=button.querySelector('.tc-rw-price');
   const match=String(price).match(/^(\d+) 體力$/);

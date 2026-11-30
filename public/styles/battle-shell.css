@@ -387,3 +387,25 @@
 @media(prefers-reduced-motion:reduce){
   :is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="resource"] [data-energy-segment]{transition:none!important;}
 }
+
+/* Weapon artwork stations: no visible container, same physical hit area. */
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-weapon-art-station][data-station-kind="outer"]{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;padding:0!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-weapon-art-station] .qa-wheel-weapon-art{
+  display:block;width:100%;height:100%;max-width:none;max-height:none;
+  object-fit:contain;object-position:center;pointer-events:none;
+  filter:drop-shadow(0 2px 3px #101a15a0);
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-weapon-art-station] .qa-wheel-weapon-art[hidden],
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-weapon-art-station] .qa-weapon-glyph[hidden]{display:none!important;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-weapon-art-station][aria-pressed="true"] .qa-wheel-weapon-art{
+  filter:drop-shadow(0 0 4px #e4c88ca0) drop-shadow(0 2px 3px #101a15a0);
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-weapon-art-station] strong{display:none!important;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-weapon-art-station][aria-pressed="true"] strong{
+  display:block!important;top:96%;max-width:135%;
+  color:#f3e5c3!important;text-shadow:0 1px 3px #101b17,0 0 4px #101b17;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-weapon-art-station]:focus-visible{outline-offset:1px!important;}
