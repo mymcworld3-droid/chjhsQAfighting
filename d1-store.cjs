@@ -153,6 +153,24 @@ class Transaction {
     const snap=await ref.get();this._read(snap);return snap;
   }
   _read(snap){const prev=this.reads.get(snap.ref.path);if(prev&&prev.version!==snap.version)throw conflict();this.reads.set(snap.ref.path,snap);}
+  // A callback can encounter mixed-version reads before its write CAS is
+  // reached. Validate rejected and read-only decisions against one SQL
+  // snapshot; retry only an actual version change, never business conflicts.
+  async assertReadVersions(){
+    if(!this.reads.size&&!this.collections.size)return;
+    const role=this.db.role,statements=[];
+    if(this.reads.size)statements.push({sql:`SELECT CASE WHEN EXISTS (
+      SELECT 1 FROM json_each(?) r LEFT JOIN document_versions v ON v.namespace=? AND v.path=json_extract(r.value,'$.path')
+      WHERE COALESCE(v.version,0)<>json_extract(r.value,'$.version')) THEN 0 ELSE 1 END AS valid`,
+      params:[JSON.stringify([...this.reads].map(([path,snap])=>({path,version:snap.version}))),role]});
+    if(this.collections.size)statements.push({sql:`SELECT CASE WHEN EXISTS (
+      SELECT 1 FROM json_each(?) r LEFT JOIN collection_versions v ON v.namespace=? AND v.path=json_extract(r.value,'$.path')
+      WHERE COALESCE(v.version,0)<>json_extract(r.value,'$.version')) THEN 0 ELSE 1 END AS valid`,
+      params:[JSON.stringify([...this.collections].map(([path,version])=>({path,version}))),role]});
+    const rows=await this.db.gateway(statements);
+    if(!Array.isArray(rows)||rows.length!==statements.length||rows.some(r=>r.results?.length!==1||![0,1].includes(r.results[0].valid)))throw Error('D1 read validation unavailable');
+    if(rows.some(r=>r.results[0].valid===0))throw conflict();
+  }
   set(ref,data,options){this.writes.push({ref,type:'set',data,options});return this;}
   update(ref,data){this.writes.push({ref,type:'update',data});return this;}
   create(ref,data){this.writes.push({ref,type:'create',data});return this;}

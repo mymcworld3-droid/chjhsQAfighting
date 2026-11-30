@@ -964,3 +964,30 @@ test('stage25 shared registry evidence audit reuses delivery rights, expires and
  await d.reg('question',d.entry.question.questionId).set({...d.entry,question:{...d.entry.question,stem:'changed'}});
  a.equal((await run()).registryVerified,0);
 });
+
+test('stage25 cross-device dispatch retries a mixed ready-work and committed receipt snapshot',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId;
+ await d.prepare('mixed-snapshot',Queue.studySessionId(id,1));
+ await d.api.studyHistory(id,1);
+ const {D1Store}=require('../d1-store.cjs'),gateway=d.db.gateway;
+ const independent=new D1Store('A',{gateway,pollMs:50});
+ const second=await Queue.createQueue({...d.config,db:independent}).forRequest({uid:'u1'});
+ let interleaved=false,winner;
+ d.db.gateway=async statements=>{
+  const result=await gateway(statements);
+  // Capture the first device's ready query snapshot before the second commits.
+  if(!interleaved&&statements.some(x=>x.sql.startsWith('SELECT path,id,data,version FROM documents')&&x.params.includes('adaptiveEngineBetaV1_work')&&x.params.includes('ready'))){
+   interleaved=true;winner=await second.nextStudy(id,1);
+  }
+  return result;
+ };
+ try{
+  const first=await d.api.nextStudy(id,1);a.equal(interleaved,true);a.deepEqual(first,winner);
+  a.equal(first.status,'presented');
+  a.equal((await independent.collection('adaptiveEngineBetaV1_studyEvent').where('ownerId','==','u1').get()).size,1);
+  const {value,unit}=d.entry.question.answer;
+  a.equal((await second.finishStudy(id,1,first.question.presentationId,'answer',{value,unit})).result,'correct');
+  a.equal((await d.api.studyHistory(id,1)).progress.validAnswers,1);
+  await a.rejects(d.api.finishStudy(id,1,first.question.presentationId,'skip'),e=>e.code==='study-idempotency-conflict');
+ }finally{d.db.gateway=gateway;}
+});

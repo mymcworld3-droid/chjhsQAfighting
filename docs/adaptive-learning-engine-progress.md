@@ -482,3 +482,5 @@
 ### 第25階段正式阻塞追蹤（2026-11-30）
 - 8841e47 regression 46394332669：3708 passed / 0 failed / 1 skipped；Tactical 46394332886 與新武器 46394332769 失敗源於 scripts/test-tactical-browser.cjs 重複宣告 hero；後續 f6fafc8 已將該測試改用 duelHero/duelTarget，保留其共享戰鬥及跨瀏覽器更新，待最新 CI。fc598a3 稽核 46393984835 仍因缺 gateway/Firebase runner secrets blocked，正式入口仍關閉、Cloudflare aggregate read confirmed，無正式寫入。
 - 實際檢查 curriculum-data/human-reference-provenance.json：approvals=[]；不能把現有真人題候選或教材證據等同合法核准。沿用 stage19 派發 registry 驗證，抽取共用唯讀 evidence verifier，新增正式 Cloudflare A shared registry 供應稽核（最多256題、固定 SELECT、hash 綁定、到期、撤回、獨立審核及 rights/source 複核；不查私有 collection、不輸出題文/答案/證據 ID、不寫入）。即使 registry evidence confirmed 仍不等同完整個人 scope、合法參考快取、適齡模型、效能或發布驗收。未建立真人核准、未啟用模型、未部署 Render，24 skipped、25 blocked、26 release lock=false。CI 待查。
+
+- f6fafc8 Tactical 46395266348 已成功（重複宣告已修正），co-op 46395266241、Pages 46395264646 通過；regression 46395266317 的 stage21 跨裝置 next 偶發 queue-idempotency-conflict：D1 非快照多次讀取可在 CAS 前遇到舊 work 與新 receipt。新增只讀版本驗證，僅在實際版本變動時重試 domain error / read-only return，真實冪等衝突仍拒絕；維持原寫入CAS。新增雙 D1Store 確定性插入並行 dispatch 測試（合成資料），CI待查。

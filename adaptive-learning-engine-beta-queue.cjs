@@ -103,7 +103,19 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
  async function forRequest(req){
   const owner=await verify(req);if(!C.isUid(owner))fail('queue-not-authorized',403);
   // Verify on every transaction retry; no model/network side effects in callbacks.
-  const run=(operation,fn)=>db.runTransaction(async tx=>{await permission(req,owner,operation);await player(tx,owner);return fn(tx);});
+  const run=(operation,fn)=>db.runTransaction(async tx=>{
+   await permission(req,owner,operation);await player(tx,owner);
+   let result;
+   try{result=await fn(tx);}
+   catch(e){
+    if(e?.code!=='aborted')await tx.assertReadVersions();
+    throw e;
+   }
+   // A no-write return must also describe a consistent snapshot. In
+   // particular an empty ready queue can race with another device's dispatch.
+   if(!tx.writes.length)await tx.assertReadVersions();
+   return result;
+  });
   const reportRef=id=>ref('report',owner,id);
   const metaRef=id=>ref('studyReportMeta',owner,id);
   const correctionRef=id=>ref('studyCorrection',owner,id);
