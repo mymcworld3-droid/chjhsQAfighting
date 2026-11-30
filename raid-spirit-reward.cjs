@@ -6,7 +6,7 @@ const Gold = require('./public/cultivation/answer-gold-rules.js');
 const COLLECTION = 'raidSpiritClaims';
 function count(value) { const n = Number(value); return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0; }
 function eligibleCorrect(member) {
-  return count(member?.totalScore) >= 68
+  return count(member?.totalScore) >= Growth.THRESHOLD
     ? Math.min(count(member?.spiritCorrect), count(member?.correct), count(member?.attempts)) : 0;
 }
 

@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
-function database(){
-  const records=new Map(['u1','u2','u3'].map(uid=>['users/'+uid,{uid,displayName:uid,stats:{attack:200,maxHp:1000,totalScore:30,gold:0},profile:{educationLevel:'國中一年級'},cultivationTraining:{equippedCore:{type:'thunder',grade:9}}}]));
+function database({totalScore=30}={}){
+  const records=new Map(['u1','u2','u3'].map(uid=>['users/'+uid,{uid,displayName:uid,stats:{attack:200,maxHp:1000,totalScore,gold:0},profile:{educationLevel:'國中一年級'},cultivationTraining:{equippedCore:{type:'thunder',grade:9}}}]));
   const snap=k=>({id:k.split('/').at(-1),exists:records.has(k),data:()=>structuredClone(records.get(k))});
   const ref=k=>({key:k,get:async()=>snap(k)});let queue=Promise.resolve();
   const db={records,collection(name){return {

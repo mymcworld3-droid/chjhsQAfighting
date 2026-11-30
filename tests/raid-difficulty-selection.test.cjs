@@ -39,7 +39,7 @@ test('difficulty previews move the existing selection and update rewards and the
   }
 });
 test('locked tiers remain previewable but cannot start a room; returning to an unlocked tier restores entry', () => {
-  const app = runtime({ score: 6 });
+  const app = runtime({ score: 20 });
   app.select('extreme'); assert.equal(app.card.dataset.raidTheme, 'extreme');
   assert.ok(app.actions.every(button => button.disabled));
   assert.ok(app.card.classList.values.has('locked'));

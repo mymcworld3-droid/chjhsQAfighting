@@ -30,9 +30,9 @@ function store(initial={}) {
     });chain=p.catch(()=>{});return p;
   }};
 }
-const profile=(uid,score=68)=>({uid,displayName:'修士'+uid,stats:{totalScore:score,attack:180,maxHp:900},
+const profile=(uid,score=120)=>({uid,displayName:'修士'+uid,stats:{totalScore:score,attack:180,maxHp:900},
  raidTickets:{count:5,lastGrantDate:'2099-01-01'}});
-function fixture(scores={a:68,b:68,c:68,d:68,e:68}) {
+function fixture(scores={a:120,b:120,c:120,d:120,e:120}) {
   const users=Object.fromEntries(Object.entries(scores).map(([uid,score])=>['users/'+uid,profile(uid,score)]));
   const a=store(users),c=store();
   const handler=createHandler({
@@ -69,7 +69,7 @@ test('private rooms are not discoverable, while public list exposes no invite co
   assert.equal((await call('c','join-code',{roomCode:privateRoom.body.room.code})).status,200);
 });
 test('public joins enforce full state, official difficulty unlock and transactional concurrency',async()=>{
-  const {c,call}=fixture({a:68,b:10,c:68,d:68,e:68,f:68});
+  const {c,call}=fixture({a:120,b:40,c:120,d:120,e:120,f:120});
   const result=await call('a','create',{difficulty:'extreme',visibility:'public'});
   const roomId=result.body.roomId;
   const noAccess=await call('b','join-public',{roomId});

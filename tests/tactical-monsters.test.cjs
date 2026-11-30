@@ -112,7 +112,7 @@ test('multiple new species are queued once each and interrupted introductions su
 });
 test('retrying old and v4 battles preserves their map before upgrading on a later stage',async()=>{
   for(const version of [0,1,3,4]){
-    const db=database(),first=await api.start(db,'u1',{mode:'pve'},now),pointer=db.records.get(api.PLAYERS+'/u1');
+    const db=database({totalScore:82}),first=await api.start(db,'u1',{mode:'pve'},now),pointer=db.records.get(api.PLAYERS+'/u1');
     const old=R.create({id:first.id,mode:'pve',map:'bamboo',players:[{uid:'u1',atk:200,maxHp:1100}],trial:{...pointer.trial,layoutVersion:version},now});
     db.records.set(api.ROOMS+'/'+first.id,old);await api.command(db,'u1',{type:'leave',roomId:first.id,requestId:'old-layout-leave-'+version},now);
     const retry=await api.start(db,'u1',{mode:'pve',map:'ruins'},now);

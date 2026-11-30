@@ -201,7 +201,7 @@ test('server directional hits and stamina are idempotent and ignore forged range
   assert.deepEqual(retry.actors,first.actors);assert.equal(retry.actors[0].stamina,6);assert.equal(retry.actors[0].attacks,1);
 });
 test('server hides pending answers, rejects out-of-turn generation and credits retried answers only once',async()=>{
-  const db=database(),s=await api.start(db,'u1',{mode:'pve'},fixed);
+  const db=database({totalScore:82}),s=await api.start(db,'u1',{mode:'pve'},fixed);
   const expected=await api.prepareQuestion(db,'u1',s.id,fixed);
   const q=await api.commitQuestion(db,'u1',expected,{q:'計算 2 加 3 的結果為何？',correct:'5',wrong:['1','2','3'],exp:'二加三等於五。'},fixed);
   assert.equal('answerIndex'in q,false);
@@ -210,14 +210,14 @@ test('server hides pending answers, rejects out-of-turn generation and credits r
   const request={roomId:s.id,questionId:q.id,choice:answerIndex};
   const [a,b]=await Promise.all([api.answer(db,'u1',request,fixed+1),api.answer(db,'u1',request,fixed+1)]);
   assert.equal(a.actors[0].stamina,6);assert.equal(b.actors[0].stamina,6);
-  assert.equal(db.records.get('users/u1').stats.totalAnswered,1);assert.equal(db.records.get('users/u1').stats.totalScore,32);
+  assert.equal(db.records.get('users/u1').stats.totalAnswered,1);assert.equal(db.records.get('users/u1').stats.totalScore,84);
   assert.equal(a.progress.stats.gold,0);assert.equal(b.progress.stats.gold,0);
   assert.equal([...db.records.keys()].filter(k=>k.startsWith('exam_logs/')).length,1);
   await assert.rejects(api.prepareQuestion(db,'u2',s.id,fixed),/參戰/);
   assert.equal((await api.state(db,'u1',fixed)).question,null);
 });
 test('tactical answers retain solo learning progress while reserving gold for the stage clear',async()=>{
-  const db=database(),user=db.records.get('users/u1');
+  const db=database({totalScore:82}),user=db.records.get('users/u1');
   user.gameSettings={sourceMode:'focused',focusedUnits:[
     {path:'數學/高中二年級/第一學期/數學A',detail:'二項分布'}
   ]};
@@ -249,7 +249,7 @@ test('tactical answers retain solo learning progress while reserving gold for th
   const stats=db.records.get('users/u1').stats;
   assert.equal(stats.totalAnswered,1);
   assert.equal(stats.totalCorrect,1);
-  assert.equal(stats.totalScore,34,'main base +2, hard +1, weak subject +1');
+  assert.equal(stats.totalScore,86,'main base +2, hard +1, weak subject +1');
   assert.equal(stats.gold,0);assert.equal(result.review.reward.gold,0);
   assert.equal(stats.soloLearningV1.version,1);
   assert.equal(stats.knowledgePointMapV1.數學['math-7'].total,1);
@@ -270,7 +270,7 @@ test('tactical answers retain solo learning progress while reserving gold for th
   assert.equal(db.records.get('users/u1').stats.adaptiveLearningV1.scopes['0123456789abcdef01234567'].answered,1,'replay must not duplicate footprint');
 });
 test('tactical wrong answer uses main solo mistake ledger and records the last penalized answer',async()=>{
-  const db=database(),s=await api.start(db,'u1',{mode:'pve'},fixed);
+  const db=database({totalScore:82}),s=await api.start(db,'u1',{mode:'pve'},fixed);
   const scope=await api.prepareQuestion(db,'u1',s.id,fixed);
   const q=await api.commitQuestion(db,'u1',scope,{
     q:'下列何者等於 2+3？',correct:'5',
@@ -279,7 +279,7 @@ test('tactical wrong answer uses main solo mistake ledger and records the last p
   const answer=db.records.get(api.ROOMS+'/'+s.id).pending.u1.answerIndex;
   await api.answer(db,'u1',{roomId:s.id,questionId:q.id,choice:(answer+1)%4},fixed+1000);
   const stats=db.records.get('users/u1').stats;
-  assert.equal(stats.totalScore,29);
+  assert.equal(stats.totalScore,81);
   assert.equal(stats.soloLearningV1.mistakes[require('../public/cultivation/solo-learning-rules.js').key(q.q)].recovered,false);
   assert.equal(stats.lastQuizAnswer.penalty,1);
   assert.equal(stats.currentStreak,0);
@@ -452,7 +452,7 @@ test('a generation finishing after turn change is discarded; the new turn cannot
   assert.equal((await api.state(db,'u1',fixed)).question,null);
 });
 test('player base stats come from the account and neither request nor retired core can add a spirit branch',async()=>{
-  const db=database(),s=await api.start(db,'u1',{mode:'pve',core:'sword',atk:999999,maxHp:999999,branch:'lunge'},fixed);
+  const db=database({totalScore:82}),s=await api.start(db,'u1',{mode:'pve',core:'sword',atk:999999,maxHp:999999,branch:'lunge'},fixed);
   assert.equal(s.actors[0].core,'none');assert.equal(s.actors[0].atk,200);assert.equal(s.actors[0].maxHp,1100);
   assert.equal(s.actors[0].branch,'breath');
 });

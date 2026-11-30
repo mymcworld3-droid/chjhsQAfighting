@@ -8,7 +8,7 @@ const confirmed={status:'confirmed',reason:'題目條件互相矛盾，應作廢
 const fieldValue={increment:amount=>({refundTestIncrement:amount}),serverTimestamp:()=>now};
 
 function fixtureDb(){
-  const db=database(),run=db.runTransaction.bind(db);
+  const db=database({totalScore:82}),run=db.runTransaction.bind(db);
   db.runTransaction=callback=>run(tx=>{
     const set=tx.set,update=tx.update;
     tx.create=(ref,value)=>{assert.equal(db.records.has(ref.key),false);set(ref,value);};
@@ -50,7 +50,7 @@ test('confirmed wrong answers receive only missing stamina, with authoritative p
   assert.equal(out.cultivationRefund,1);assert.equal(out.cultivationBonus,1);
   assert.equal(out.cultivationAdded,2);
   assert.equal(out.questionSkipped,false);assert.equal(out.battle.actors[0].stamina,6);
-  assert.equal(out.battle.progress.stats.gold,0);assert.equal(out.battle.progress.stats.totalScore,31);
+  assert.equal(out.battle.progress.stats.gold,0);assert.equal(out.battle.progress.stats.totalScore,83);
   assert.equal(raw(f).actors[0].questions,1);assert.equal(raw(f).actors[0].answered,1);
   assert.equal(raw(f).actors[0].correct,0,'invalid questions do not mint correct-answer credit');
   assert.equal(raw(f).events.at(-1).animation.kind,'answer');
@@ -80,7 +80,7 @@ test('concurrent reports and response-loss replays cannot duplicate stamina, com
   const f=await setup(),[a,b]=await Promise.all([report(f),report(f)]);
   assert.equal(a.staminaAdded+b.staminaAdded,4);assert.equal(raw(f).actors[0].stamina,6);
   assert.equal(raw(f).actors[0].questions,1);assert.equal(f.db.records.get('users/u1').stats.gold,0);
-  assert.equal(f.db.records.get('users/u1').stats.totalScore,31);
+  assert.equal(f.db.records.get('users/u1').stats.totalScore,83);
   const revision=raw(f).revision,events=raw(f).events.length;
   const replay=await api.reportQuestion(f.db,'u1',input(f),{review:()=>{throw Error('must not review again');}});
   assert.equal(replay.staminaAdded,0);assert.equal(replay.staminaRefunded,4);assert.equal(replay.battle.actors[0].stamina,6);

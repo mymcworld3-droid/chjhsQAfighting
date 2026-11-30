@@ -70,7 +70,7 @@ test('a team member refreshes spent tickets once when a room push announces the 
 test('sect, training navigation and map indicators share authenticated unlocked ticket state',()=>{
   const source=read('training-scene-map.js');
   const start=source.indexOf('function updateTicketIndicators()'),end=source.indexOf('\nfunction fit()',start);
-  let uid='a',player={uid,stats:{totalScore:5},raidTickets:{count:3}};
+  let uid='a',player={uid,stats:{totalScore:19},raidTickets:{count:3}};
   const makeHost=()=>({dot:null,querySelector(){return this.dot;},appendChild(dot){this.dot=dot;},setAttribute(){},removeAttribute(){}});
   const hostA=makeHost(),hostB=makeHost(),home=makeHost();
   const button=host=>({querySelector:()=>host,setAttribute(){},removeAttribute(){}});
@@ -81,7 +81,7 @@ test('sect, training navigation and map indicators share authenticated unlocked 
     window:{getCurrentUserData:()=>player}};
   vm.runInNewContext(source.slice(start,end)+'\nthis.update=updateTicketIndicators;',context);
   const check=visible=>{context.update();assert.equal(hostA.dot.hidden,!visible);assert.equal(hostB.dot.hidden,!visible);assert.equal(home.dot.hidden,!visible);};
-  check(false);player.stats.totalScore=6;check(true);
+  check(false);player.stats.totalScore=20;check(true);
   player.raidTickets.count=0;check(false);player.raidTickets.count=1;check(true);
   player.trainingAccess=Rules.record(player);player.stats.totalScore=0;check(true);
   uid='b';check(false);uid=null;check(false);
@@ -119,7 +119,7 @@ test('upgrade reminders use real branch costs, caps, core types and current acco
   const check=(grow,raid=false)=>{const before=JSON.stringify(player);context.update();assert.equal(JSON.stringify(player),before,'checking badges never spends or migrates resources');assert.equal(!navHost.querySelector('.raid-ticket-dot').hidden,grow||raid);assert.equal(!roomHost.querySelector('.nascent-upgrade-dot').hidden,grow);assert.equal(!soulTab.querySelector('.nascent-upgrade-dot').hidden,grow);assert.equal(!secretHost.querySelector('.raid-ticket-dot').hidden,raid);};
   for(const type of ['ocean','taichu','ningxin','pojing','xingchen','wugou','thunder','reverse','sword']){
     const core={type,grade:5},branches=Growth.branches(core);
-    player={uid,stats:{totalScore:68},cultivationTraining:{equippedCore:core},nascentSoulGrowth:{version:1,branches:Object.fromEntries(branches.map(branch=>[branch.id,10]))},materialSystem:{inventory:{[Growth.ITEM_ID]:100}}};
+    player={uid,stats:{totalScore:120},cultivationTraining:{equippedCore:core},nascentSoulGrowth:{version:1,branches:Object.fromEntries(branches.map(branch=>[branch.id,10]))},materialSystem:{inventory:{[Growth.ITEM_ID]:100}}};
     check(false);
     const last=branches.at(-1).id;player.nascentSoulGrowth.branches[last]=5;
     player.materialSystem.inventory[Growth.ITEM_ID]=5;check(false);
@@ -128,8 +128,8 @@ test('upgrade reminders use real branch costs, caps, core types and current acco
     Growth.apply(player,Growth.reset(player));check(true);
   }
   delete player.cultivationTraining.equippedCore;check(false);
-  player.cultivationTraining.equippedCore={type:'sword',grade:5};player.stats.totalScore=67;check(false);
-  player.stats.totalScore=68;player.materialSystem.inventory[Growth.ITEM_ID]=0;check(false);
+  player.cultivationTraining.equippedCore={type:'sword',grade:5};player.stats.totalScore=119;check(false);
+  player.stats.totalScore=120;player.materialSystem.inventory[Growth.ITEM_ID]=0;check(false);
   player.raidTickets={count:1};check(false,true);
   player.materialSystem.inventory[Growth.ITEM_ID]=1;check(true,true);
   uid='other';check(false);uid=null;check(false);
