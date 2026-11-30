@@ -896,7 +896,7 @@ async function main(){
       skillSeq:0,lastSkill:null};
     room.revision++;publish();
     // The new wheel has a fixed OUTER weapon station and an INNER
-    // three-skill submenu. Exercise both physical clip-path hit areas.
+    // three-skill submenu. Exercise actual independent button hit areas.
     const outerChoice=a.page.locator('[data-dm-wheel] [data-skill-id="weapon:0"]');
     await outerChoice.waitFor({timeout:9000});
     const clickSector=async locator=>{
@@ -904,6 +904,22 @@ async function main(){
       await locator.click();
     };
     await clickSector(outerChoice);
+    await a.page.waitForFunction(()=>document.querySelectorAll('#dungeon-map-view .qa-action-stations .tc-rw-sector--inner').length===3);
+    await a.page.waitForFunction(()=>[...document.querySelectorAll('#dungeon-map-view .qa-action-stations .tc-wheel-skill-art')].length===3&&
+      [...document.querySelectorAll('#dungeon-map-view .qa-action-stations .tc-wheel-skill-art')].every(img=>img.complete&&img.naturalWidth>0));
+    const originalSize=a.page.viewportSize();
+    for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:768,height:1024},{width:1180,height:820}]){
+      await a.page.setViewportSize(viewport);
+      const stationCheck=await a.page.evaluate(()=>{
+        const w=document.querySelector('#dungeon-map-view .qa-action-stations'),buttons=[...w.querySelectorAll('.tc-rw-sector--inner')];
+        return buttons.length===3&&!w.querySelector('.tc-rw-slider')&&buttons.every(n=>{
+          const r=n.getBoundingClientRect(),b=n.querySelector('.qa-numeric-cost'),br=b?.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+          return r.width>0&&Math.abs(r.width-r.height)<2&&getComputedStyle(n).clipPath==='none'&&!!br&&Math.abs(br.width-br.height)<2&&/^\d+$/.test(b.textContent)&&(hit===n||n.contains(hit));
+        });
+      });
+      assert(stationCheck,'co-op three skill independent station layout '+viewport.width+'x'+viewport.height);
+    }
+    await a.page.setViewportSize(originalSize);
     const guardChoice=a.page.locator('[data-dm-wheel] [data-skill-id="dragon-guard"]');
     await guardChoice.waitFor({timeout:9000});
     await clickSector(guardChoice);

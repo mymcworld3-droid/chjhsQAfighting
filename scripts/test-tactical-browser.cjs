@@ -1227,6 +1227,51 @@ async function main(){
           'boss effects never commit a battle action');
         assert.equal((await read(quick)).actors[0].stamina,current.actors[0].stamina);
       }
+      // Reference drawing requires the densest case: movement, two owned
+      // weapons and all three unlocked techniques. Use normal server loadout
+      // transactions in the local fixture, after all original battle tests.
+      {
+        const Manuals=require('../public/cultivation/manual-rules.js');
+        const exp=Manuals.totalExpForLevel(20);
+        db.records.set(service.MANUALS+'/u1',{version:3,school:'body',
+          books:{'body-tiger':{exp},'body-dragon':{exp}},weaponIds:['body-dragon','body-tiger']});
+        await service.updateLoadout(db,'u1',{index:0,weaponId:'body-dragon'});
+        await service.updateLoadout(db,'u1',{index:1,weaponId:'body-tiger'});
+        await quick.evaluate(()=>document.querySelector('#tactical-combat [data-sync]').click());
+        await quick.waitForFunction(()=>document.querySelectorAll('.qa-action-stations .tc-rw-sector--outer').length===3);
+        const sizes=[[1280,720],[393,852],[844,390],[320,568],[768,1024],[1180,820]];
+        for(const [width,height] of sizes){
+          await quick.setViewportSize({width,height});
+          await clickWheelSector(quick.locator('[data-weapon-choice="1"]'));
+          await quick.waitForFunction(()=>document.querySelectorAll('.qa-action-stations .tc-rw-sector--inner').length===3);
+          await quick.waitForFunction(()=>[...document.querySelectorAll('.qa-action-stations .tc-wheel-skill-art')].length===3&&
+            [...document.querySelectorAll('.qa-action-stations .tc-wheel-skill-art')].every(img=>img.complete&&img.naturalWidth>0));
+          const geometry=await quick.evaluate(()=>{
+            const wheel=document.querySelector('[data-interaction="direct-stations"]');
+            const outer=[...wheel.querySelectorAll('.tc-rw-sector--outer')],inner=[...wheel.querySelectorAll('.tc-rw-sector--inner')];
+            const end=wheel.querySelector('[data-end]'),all=[...outer,...inner,end],rects=all.map(n=>n.getBoundingClientRect());
+            const center=r=>[r.left+r.width/2,r.top+r.height/2],hit=(n,r)=>{const [x,y]=center(r),h=document.elementFromPoint(x,y);return n===h||n.contains(h);};
+            const bounds=wheel.getBoundingClientRect(),contained=r=>r.left>=bounds.left-1&&r.top>=bounds.top-1&&r.right<=bounds.right+1&&r.bottom<=bounds.bottom+1;
+            const labelChecks=outer.map(n=>{const label=n.querySelector('strong'),r=label.getBoundingClientRect();return {name:label.textContent,visible:contained(r)&&r.width>0&&r.height>0&&getComputedStyle(label).visibility!=='hidden'};});
+            const badges=inner.map(n=>{const b=n.querySelector('.qa-numeric-cost'),r=b?.getBoundingClientRect();return {text:b?.textContent,visible:!!r&&contained(r)&&Math.abs(r.width-r.height)<2&&parseFloat(getComputedStyle(b).borderRadius)>=49};});
+            return {outer:outer.length,inner:inner.length,ids:inner.map(n=>n.dataset.wheelChoice),
+              hit:all.every((n,i)=>!n.disabled&&hit(n,rects[i])),shape:all.every((n,i)=>{const r=rects[i],c=getComputedStyle(n),round=parseFloat(c.borderRadius);return contained(r)&&Math.abs(r.width-r.height)<2&&c.clipPath==='none'&&(n.dataset.stationKind==='inner'?round>0&&round<49:round>=49);}),
+              order:[outer,inner].every(g=>g.every((n,i)=>!i||n.getBoundingClientRect().top<g[i-1].getBoundingClientRect().top)),
+              labelChecks,badges,sliders:wheel.querySelectorAll('.qa-action-stations .tc-rw-slider').length};
+          });
+          assert.deepEqual(geometry.ids,['manual:tiger-fist','manual:tiger-step','manual:tiger-throw']);
+          assert(geometry.outer===3&&geometry.inner===3&&geometry.hit&&geometry.shape&&geometry.order&&geometry.sliders===0,JSON.stringify({width,height,geometry}));
+          assert(geometry.labelChecks.every(x=>x.visible),JSON.stringify(geometry.labelChecks));
+          assert(geometry.badges.every(x=>x.visible&&/^\d+$/.test(x.text)),JSON.stringify(geometry.badges));
+          const before=await read(quick);
+          for(const id of geometry.ids)await clickWheelSector(quick.locator('[data-wheel-choice="'+id+'"]'));
+          const after=await read(quick);
+          assert.equal(after.revision,before.revision,'selecting a skill is not a battle action');
+          assert.equal(after.actors.find(a=>a.uid==='u1').stamina,before.actors.find(a=>a.uid==='u1').stamina);
+          await quick.screenshot({path:path.join(output,'actionwheel-full-'+width+'x'+height+'.png')});
+          console.log('Full ActionWheel reference layout verified',width+'x'+height,JSON.stringify(geometry));
+        }
+      }
       assert.deepEqual(errors,[]);
       console.log('Tactical browser layout, creature inspector, boss phases and real server attacks passed.');
       return;
