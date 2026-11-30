@@ -436,3 +436,5 @@
 - 第21階段修正（72bac18 CI 3658 pass／1 fail／1 skipped）：測試時鐘 4100 超出獨立核准 fixture 有效期 2000，改成 1400（400ms），新增過期題目撤回測試而非放寬核准。D1 studyScheduler 接既有第13階段 observe，原子呈現／答題／跳題／無效事件，同 scope 版次及跨裝置共享；預取保留可信選擇 role/route，舊呈現缺 sequence 時不偽造歷史。來源撤回／核准過期後清理 active 與 ready，不外洩解析、不增有效作答。獨立參考 registry adapter 只讀現有 source/review/semantic 及版本 catalog、授權憑證；缺資料 fail closed；預設不啟用付費模型，未寫入或偽造真人 receipt。新增手機／平板三題型 Playwright fixture（真實 UI/HTTP gate，合成服務），沿用既有 browser CI。新增 D1 清除集合與排程重啟測試。第21階段仍 in_progress，待全部必要 CI；第22階段不得在此修正未驗收前宣告完成。
 
 - 第21階段 f95d706 CI：3671 pass／2 fail／1 skipped；新武器公版回歸同樣兩項失敗，手機平板練習按鈕因預設無教材證據與排除未解析而停用。修正工程 fixture：提交只帶 value/unit、不帶正解 tolerance；瀏覽器使用經實際 editor 驗證的合成目錄與觀念邊界，先保留原排除儲存測試，再清除未解析排除並儲存確認版後作答。正式核准與範圍 gate 不變。保留 main 的並行戰鬥介面變更，CI 待重新驗收，未開始22。
+
+- 第21階段 0e91ccb 與最新 a2a7d33：完整 regression、新武器 acceptance、Pages 都通過（a2a7d33 runs 46361327729/46361327734/46361327500）；Tactical browser 46361327715 剩多科儲存失敗，三題型已走完。原因為單科 fixture 使用核准證據 editor，但多科 inputs 另建無證據 editor，graphHash 不一致；多科改共用同一 test-only editor，等待展開時非同步班級清單刷新，新增 HTTP 200、confirmed、revision 1 與畫面斷言。保留全部測試與正式 gate。修正後 CI 待確認，未開第22階段。

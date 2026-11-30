@@ -32,7 +32,7 @@ async function main(){
   const preview=await editor.preview(selection),node=preview.graph.concepts.find(x=>x.key==='coordinate-dot'),parent=preview.graph.concepts.find(x=>x.id===node.parentId);
   for(const x of [node,parent]){const doc=document(x.id);proof.boundaryRecords.push({document:doc,review:review(doc,{kind:'concept-boundary',conceptId:x.id,sectionId:x.sectionId,scopeAuthorityVerified:true,descriptorHash:x.descriptorHash,tocEvidenceHash:x.tocEvidenceHash})});}
   registerEditor(app,{env,verify,storeFactory:()=>createStore({db,verify}),editor});
-  registerInputs(app,{env,verify,storeFactory:()=>createStore({db,verify}),inputs:createInputs({resolveClassroom:()=>db})});
+  registerInputs(app,{env,verify,storeFactory:()=>createStore({db,verify}),inputs:createInputs({editor,resolveClassroom:()=>db})});
   app.get('/cultivation/data/project-repository.js',(_,res)=>res.type('text/javascript').send("export const getMainUser=()=>window.fixtureUid?{uid:window.fixtureUid}:null;export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{...init.headers,'x-test-user':window.fixtureUid||''}});"));
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),entry=html.match(/<select id="set-source-mode"[\s\S]*?<\/select>\s*<button id="adaptive-learning-beta-entry"[\s\S]*?<\/button>/)[0];
   app.get('/',(_,res)=>res.type('html').send('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/styles/curriculum-studio.css"><style>body{margin:0;background:#0b0f12}button,select{font:inherit}</style><section id="page-settings" class="active-page"><nav id="nav-grid"><button>宗門</button></nav></section><section id="scope-studio"><div class="ss-workspace"><div class="ss-picker"><div class="ss-picker-body"><div class="dongfu-scope-content">'+entry+'<button id="legacy-control">原有範圍</button></div></div></div><div class="ss-cart"></div></div></section><script>window.fixtureUid="u1";window.curriculumStudioReturnPage=()=>"page-settings";window.soloSelectedUnits=[{detail:"原有範圍"}];</script><script type="module">import {openBetaContext} from "/cultivation/adaptive-learning-engine-beta.js";window.openBetaContext=openBetaContext;openBetaContext();</script>'));
@@ -95,9 +95,18 @@ async function main(){
       const extra=dialog.locator('.beta-scope-extra');
       await dialog.getByRole('button',{name:'返回範圍',exact:true}).click();
       await extra.locator('summary').click();
+      // Opening the section refreshes lists and classroom metadata asynchronously.
+      // Wait for that cycle before modifying the bundle (do not race the busy guard).
+      await page.waitForFunction(()=>document.querySelector('.beta-scope-extra select[aria-label="班級"]')?.options[0]?.textContent==='選擇班級'&&!document.querySelector('.beta-scope-extra select[aria-label="班級"]').disabled);
       await extra.getByRole('button',{name:'加入／更新目前教材',exact:true}).click();
+      await extra.locator('.beta-scope-extra-row').filter({hasText:'1 個考點'}).waitFor();
+      const bundleSaved=page.waitForResponse(r=>r.url().endsWith('/api/adaptive-learning-engine-beta/scope-inputs')&&r.request().postDataJSON()?.action==='save');
       await extra.getByRole('button',{name:'儲存多科範圍',exact:true}).click();
-      await extra.locator('p').filter({hasText:'已儲存多科範圍 v1'}).waitFor();
+      const bundleResponse=await bundleSaved,bundleData=await bundleResponse.json();
+      assert.equal(bundleResponse.status(),200,JSON.stringify(bundleData));
+      assert.equal(bundleData.scope.resolutionStatus,'confirmed');
+      assert.equal(bundleData.scope.revision,1);
+      await extra.locator('p').filter({hasText:'已儲存多科範圍 v1 · 已確認'}).waitFor();
       await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await page.waitForFunction(()=>document.activeElement?.id==='adaptive-learning-beta-entry');
       await entry.click();await dialog.waitFor({state:'visible'});
       env.ADAPTIVE_LEARNING_ENGINE_BETA='0';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await dialog.waitFor({state:'hidden'});await entry.waitFor({state:'hidden'});
