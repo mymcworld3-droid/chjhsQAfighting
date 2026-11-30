@@ -411,3 +411,5 @@
 - 工作 queued→fetching→generating→validating→ready→presented；retry/reject/cancel/fail，60秒租約（可續租）、最多3次重試、每 owner/scope revision最多10個活動工作；候選與 template/reference proof hash 不可變，重啟可恢復 validating，scope 更新拒舊工作並可分批回收。交易只做資料與本地教材核對，不執行模型。真實教師 scope 必須有使用同一 D1 交易的可信 teacherReader；未接入時拒絕，不走非交易外部讀取。
 - ready 和 dispatch 均核對原始候選、三層審核、批准和治理 head、policy、權利、參考與來源 snapshots及有效期，重新解析已核對教材範圍及先備；派發以同一交易寫 presented、唯一 receipt、owner全域最近20題去重歷史，版本衝突回滾重試，重播同 receipt不重複計數且重驗最新授權，不返回答案／解析。權利改變使 ready receipt失效；跨伺服器共享 D1 版本 guard，而非記憶體鎖。可信管理端隔離 CAS 不可復活。未建立真實批准 registry、正式 worker 排程、教師交易 adapter、答題／錯題歷史寫入或公開API；20–23整合，24–25真實端到端及部署驗收。
 - 七項新增 SQLite 實際 D1 adapter fixture：並行 enqueue/claim/dispatch、跨帳號、lease續租/重啟/重試/取消、scope 競態回收、治理／權利／版本、來源撤回競態、資料刪除 fence；只使用合成測試 registry，不寫正式 D1，不部署 Render、不公開Beta。CI待查。
+
+- 第19階段 59a71f9 初輪完整回歸 3648 tests／3646 pass／1 fail／1 skipped，七項19新增D1測試全通過。唯一失敗為既有 lifecycle 全種類清除測試固定30次掃描上限，新增3個私有種類後不足以掃完整輪。依每種類3筆fixture加1空頁推導4×PRIVATE_COLLECTIONS.length上限，保留完整cycle、每種類刪除及保留live/disabled/shared斷言，不修改正式清除邏輯、不跳過測試。修正後必要CI待查。

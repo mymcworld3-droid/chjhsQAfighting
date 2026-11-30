@@ -18,7 +18,9 @@ test('external Auth deletion is reconciled across all personal kinds without tou
   const {db,sql}=setup();
   try{
     await fixtures(db);let done=false;
-    for(let i=0;i<30&&!done;i++)done=(await L.reconcileStep({db,auth,pageSize:1})).cycleComplete;
+    // At most three fixture records plus one empty page per private collection.
+    // A complete cycle must still terminate within this explicit bound.
+    for(let i=0;i<4*S.PRIVATE_COLLECTIONS.length&&!done;i++)done=(await L.reconcileStep({db,auth,pageSize:1})).cycleComplete;
     assert.equal(done,true);
     for(const col of S.PRIVATE_COLLECTIONS){
       assert.equal((await db.collection(col).where('ownerId','==','gone').get()).size,0);
