@@ -529,3 +529,6 @@
 - 第24仍 skipped（使用者指定），真人搜尋、出題、獨立驗題及實際答題不能記 passed；25仍 blocked：正式 D1/Gateway/Firebase 權限與實際 runtime、合法獨立簽署教材/來源/供應、適齡模型合約/實際帳戶及限額、正式備份保留與隔離恢復、實際性能及成本、人工驗收均未通過；26 hard lock=false。管理者依 release checklist 分項驗收，不得以 CI 取代。
 
 - 4df331c regression 46445875339 成功：3753 pass / 0 fail / 1 skipped；新增教師 transaction、隔離 Lite key、正式 trust guard 測試皆通過。Pages 46445873829 通過；其餘 CI 初查尚執行中。再補強專用 key 不得等於任何一般遊戲 key、執行期間換 key 不得沿用舊 router、正式未配置專用 key 時禁止匯入未綁定 model 授權。正式 gate 不變。新增 docs/adaptive-learning-engine-release-checklist.md，區分程式驗收、正式憑證、合法證據、人工驗收；24 skipped 不變，25 blocked，26 release locked。沒有重跑正式稽核或部署 Render。
+
+### 搶先體驗（使用者允許先公開，2026-11-30）
+- 25919c6 四個 workflow、21 checks 全部成功。使用者同意先將尚未公開的專案內 Beta 介面開放；正式派發硬鎖不變。新增獨立登入後 catalog-preview 狀態與只讀 scope-editor 三項 action，僅可瀏覽教材、查看觀念、暫時勾選，不讀取正式證據/個人資料、不寫入、不呼叫 AI；正式 status、study、scope-inputs 及保存仍封鎖。可用 ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW=0 緊急關閉。新增 server 與 browser 合成測試；CI 待查。未修改 repo 可見性、未部署 Render、未重跑正式稽核；24 skipped、25 blocked、26正式發布 locked。

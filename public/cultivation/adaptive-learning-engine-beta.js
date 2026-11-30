@@ -5,12 +5,12 @@ import {getMainUser,authenticatedMainFetch} from './data/project-repository.js';
 const $=id=>document.getElementById(id);
 const ENTRY='adaptive-learning-beta-entry', DIALOG='adaptive-learning-beta-dialog';
 const endpoint='/api/adaptive-learning-engine-beta/status';
-let generation=0,context=false,timer=null,allowedUid='',bound=false;
+let generation=0,context=false,timer=null,allowedUid='',allowedPhase='',bound=false;
 let controller=null,disposeEditor=null;
 const uid=()=>getMainUser()?.uid||'';
 const studioOpen=()=>context&&$('scope-studio')?.hidden===false&&$('page-settings')?.classList.contains('active-page');
 function hide(){
-  allowedUid='';disposeEditor?.();disposeEditor=null;
+  allowedUid='';allowedPhase='';disposeEditor?.();disposeEditor=null;
   const entry=$(ENTRY);if(entry)entry.hidden=true;
   const dialog=$(DIALOG);if(dialog?.open)dialog.close();
 }
@@ -41,18 +41,28 @@ async function refresh({open=false}={}){
   if(allowedUid!==requestUid)hide();
   const request=new AbortController();controller=request;
   const timeout=setTimeout(()=>request.abort(),5000);
-  let allowed=false;
+  let phase='';
   try{
-    const response=await authenticatedMainFetch(endpoint,{signal:request.signal,cache:'no-store'});
-    if(response.ok){const data=await response.json();allowed=data?.ok===true&&data?.enabled===true&&data?.phase==='preview-shell';}
+    const options={signal:request.signal,cache:'no-store'};
+    const response=await authenticatedMainFetch(endpoint,options);
+    if(response.ok){const data=await response.json();if(data?.ok===true&&data?.enabled===true&&data?.phase==='preview-shell')phase=data.phase;}
+    else if(response.status===404){
+      const preview=await authenticatedMainFetch('/api/adaptive-learning-engine-beta/preview-status',options);
+      if(preview.ok){const data=await preview.json();if(data?.ok===true&&data?.enabled===true&&data?.phase==='catalog-preview')phase=data.phase;}
+    }
   }catch(_){}
   finally{clearTimeout(timeout);if(controller===request)controller=null;}
   if(n!==generation)return false;
-  if(!studioOpen()||uid()!==requestUid||!allowed){hide();return false;}
-  allowedUid=requestUid;entry.hidden=false;
+  if(!studioOpen()||uid()!==requestUid||!phase){hide();return false;}
+  if(allowedPhase&&allowedPhase!==phase)hide();
+  allowedUid=requestUid;allowedPhase=phase;entry.hidden=false;
   if(open){
     const dialog=dialogFor();
-    if(dialog&&!dialog.open)try{dialog.showModal();disposeEditor?.();disposeEditor=mountScopeEditor(dialog);}catch(_){hide();return false;}
+    if(dialog&&!dialog.open)try{
+      const previewOnly=phase==='catalog-preview';
+      dialog.querySelector('.ss-transfer-body > p').textContent=previewOnly?'搶先體驗 · 可瀏覽教材與勾選範圍；暫不儲存資料或提供正式 AI 題目。':'開發驗收版本 · 範圍確認與答題預覽。';
+      dialog.showModal();disposeEditor?.();disposeEditor=mountScopeEditor(dialog,{previewOnly});
+    }catch(_){hide();return false;}
   }
   return true;
 }

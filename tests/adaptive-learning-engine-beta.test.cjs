@@ -21,7 +21,7 @@ test('a flag disabled during identity verification cannot authorize entry',async
   const mutable={...env};const r=await check({env:mutable,verify:async()=>{mutable.ADAPTIVE_LEARNING_ENGINE_BETA='0';return 'u1';}});assert.equal(r.code,404);
 });
 test('independent route and hidden adjacent entry preserve old source-mode values and navigation',()=>{
-  const routes=[];register({get:(route,handler)=>routes.push([route,handler]),post:(route,handler)=>routes.push([route,handler])});assert.deepEqual(routes.map(r=>r[0]),['/api/adaptive-learning-engine-beta/status','/api/adaptive-learning-engine-beta/study']);
+  const routes=[];register({get:(route,handler)=>routes.push([route,handler]),post:(route,handler)=>routes.push([route,handler])});assert.deepEqual(routes.map(r=>r[0]),['/api/adaptive-learning-engine-beta/status','/api/adaptive-learning-engine-beta/preview-status','/api/adaptive-learning-engine-beta/study']);
   const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
   const html=read('public/index.html'),select=html.match(/<select id="set-source-mode"[\s\S]*?<\/select>/)[0];
   assert.deepEqual([...select.matchAll(/<option value="([^"]+)"/g)].map(m=>m[1]),['random','focused','bank']);
@@ -46,4 +46,16 @@ test('eventual production trust guard requires an Ed25519 public key and explici
  assert.equal(productionTrustConfigured(env),true);assert.equal(betaEnabled(env),false);
  assert.equal(productionTrustConfigured({...env,ADAPTIVE_BETA_TRUSTED_REGISTRY_ENABLED:'0'}),false);
  assert.equal(productionTrustConfigured({...env,ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY:'invalid'}),false);
+});
+
+test('production early access is authenticated, separately reversible and does not unlock formal Beta',async()=>{
+ const {earlyPreviewEnabled,createPreviewStatusHandler}=require('../adaptive-learning-engine-beta-api.cjs');
+ const env={NODE_ENV:'production'};
+ assert.equal(earlyPreviewEnabled(env),true);assert.equal(betaEnabled(env),false);
+ const run=async(verify,e=env)=>{const r=response();await createPreviewStatusHandler({env:e,verify})({},r);assert.equal(r.headers['Cache-Control'],'private, no-store');return r;};
+ assert.equal((await run(()=>null)).code,401);
+ assert.deepEqual((await run(()=> 'u1')).body,{ok:true,enabled:true,phase:'catalog-preview'});
+ assert.equal((await run(()=>assert.fail('disabled'),{...env,ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW:'0'})).code,404);
+ assert.equal((await run(()=>{env.ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW='0';return 'u1';})).code,404);
+ assert.equal((await check({env:{NODE_ENV:'production'},verify:()=>assert.fail('formal gate remains locked')})).code,404);
 });

@@ -21,6 +21,22 @@ function betaEnabled(env=process.env){
   if(['development','test'].includes(env.NODE_ENV))return true;
   return RELEASE_ADAPTIVE_LEARNING_ENGINE_BETA&&env.NODE_ENV==='production'&&productionStorageConfigured(env)&&productionTrustConfigured(env);
 }
+// Early access is a separate authenticated, non-persistent catalog preview.
+function earlyPreviewEnabled(env=process.env){
+  return env.NODE_ENV==='production'&&env.ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW!=='0';
+}
+function createPreviewStatusHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req)}={}){
+  return async(req,res)=>{
+    res.set('Cache-Control','private, no-store');
+    if(!earlyPreviewEnabled(env))return res.status(404).json({ok:false,enabled:false});
+    try{
+      const uid=await verify(req);
+      if(!require('./adaptive-learning-engine-beta-contract.cjs').isUid(uid))return res.status(401).json({ok:false,enabled:false});
+      if(!earlyPreviewEnabled(env))return res.status(404).json({ok:false,enabled:false});
+      return res.json({ok:true,enabled:true,phase:'catalog-preview'});
+    }catch(e){return res.status([401,403].includes(e?.status)?e.status:503).json({ok:false,enabled:false});}
+  };
+}
 function createStatusHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req)}={}){
   return async (req,res)=>{
     res.set('Cache-Control','private, no-store');
@@ -37,6 +53,7 @@ function createStatusHandler({env=process.env,verify=req=>require('./raid-questi
 }
 function register(app,options){
   app.get('/api/adaptive-learning-engine-beta/status',createStatusHandler(options));
+  app.get('/api/adaptive-learning-engine-beta/preview-status',createPreviewStatusHandler(options));
   require('./adaptive-learning-engine-beta-study.cjs').register(app,options);
 }
-module.exports={register,betaEnabled,createStatusHandler,productionStorageConfigured,productionTrustConfigured};
+module.exports={register,betaEnabled,earlyPreviewEnabled,createPreviewStatusHandler,createStatusHandler,productionStorageConfigured,productionTrustConfigured};

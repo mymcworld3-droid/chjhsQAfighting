@@ -6,7 +6,7 @@ import {getMainUser,authenticatedMainFetch} from './data/project-repository.js';
 const URL='/api/adaptive-learning-engine-beta/scope-editor';
 const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
 const button=(txt,action)=>{const b=el('button',txt);b.type='button';b.addEventListener('click',action);return b;};
-export function mountScopeEditor(dialog){
+export function mountScopeEditor(dialog,{previewOnly=false}={}){
  const root=dialog.querySelector('[data-beta-editor]');if(!root)return ()=>{};
  const owner=getMainUser()?.uid,abort=new AbortController();let closed=false,serial=0,preview=null,selected=new Set(),saved=null,busy=false;
  const active=()=>!closed&&dialog.open&&getMainUser()?.uid===owner;
@@ -31,18 +31,20 @@ export function mountScopeEditor(dialog){
  practiceRoot.hidden=true;
  controls.append(newBtn,saveBtn,undoBtn,undoReportBtn,startPractice);
  root.replaceChildren(savedList,picker,counts,tree,el('label','不考／尚未學習的內容'),exclusion,personal,controls,status,practiceRoot);
+ if(previewOnly){savedList.hidden=true;for(const b of [saveBtn,undoBtn,undoReportBtn,startPractice])b.hidden=true;status.textContent='此預覽僅供選取與查看，關閉後不保留範圍。';}
  function opts(node,rows,placeholder){
   node.replaceChildren(new Option(placeholder,''));for(const [value,label] of rows)node.add(new Option(label,value));
  }
  function update(){
-  counts.textContent='已選 '+selected.size+' 個考點；未核對的觀念只能保存草稿。';
+  counts.textContent='已選 '+selected.size+' 個考點；'+(previewOnly?'僅供預覽，尚未核對的內容不能出題。':'未核對的觀念只能保存草稿。');
   if(practiceBinding&&practiceBinding!==saved?.scopeId+':'+saved?.revision)closePractice();
-  startPractice.disabled=busy||!saved||!['confirmed','partial'].includes(saved.resolutionStatus);
-  saveBtn.disabled=busy||!preview||(!selected.size&&!saved);undoBtn.disabled=busy||!saved||saved.revision<2;undoReportBtn.disabled=busy||!saved||saved.revision<2;
+  startPractice.disabled=previewOnly||busy||!saved||!['confirmed','partial'].includes(saved.resolutionStatus);
+  saveBtn.disabled=previewOnly||busy||!preview||(!selected.size&&!saved);undoBtn.disabled=previewOnly||busy||!saved||saved.revision<2;undoReportBtn.disabled=previewOnly||busy||!saved||saved.revision<2;
   personal.textContent=saved?.personalExclusions?.length?'目前已生效排除：'+saved.personalExclusions.map(x=>x.skill).join('、'):'';
  }
  async function api(body,url=URL){
   if(!active())throw Error('closed');
+  if(previewOnly&&(url!==URL||!['catalog','books','preview'].includes(body.action)))throw Error('beta-preview-read-only');
   const r=await authenticatedMainFetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort.signal});
   const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'scope-editor-unavailable');
   if(!active())throw Error('closed');return data;
@@ -117,8 +119,8 @@ export function mountScopeEditor(dialog){
   try{const r=await api({action:'undo',scopeId:saved.scopeId,expectedRevision:saved.revision});await restore(r.scope);await refreshList();if(active())status.textContent='已撤銷至新版本 '+r.scope.revision;}catch(e){message(e);}finally{if(active())setBusy(false);}
  }
  update();
- void (async()=>{try{const r=await api({action:'catalog'});pairs=r.pairs;opts(grade,[...new Set(pairs.map(x=>x.grade))].map(x=>[x,x]),'選擇年級');subjects();await refreshList();}catch(e){message(e);}})();
- const disposeExtra=mountExtraInputs(root,{
+ void (async()=>{try{const r=await api({action:'catalog'});pairs=r.pairs;opts(grade,[...new Set(pairs.map(x=>x.grade))].map(x=>[x,x]),'選擇年級');subjects();if(!previewOnly)await refreshList();}catch(e){message(e);}})();
+ const disposeExtra=previewOnly?()=>{}:mountExtraInputs(root,{
   api,active,getSaved:()=>saved,currentPart:()=>preview&&selected.size?{selection:preview.selection,selectedIds:[...selected],exclusionText:exclusion.value,graphHash:preview.graphHash}:null,
   loadPart:async p=>{
    setBusy(true);try{resetSaved();grade.value=p.selection.grade;subjects();subject.value=p.selection.subject;await loadBooks();if(!active())return;

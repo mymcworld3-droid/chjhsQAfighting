@@ -6,7 +6,7 @@ const C=require('./adaptive-learning-engine-beta-contract.cjs');
 const Cur=require('./adaptive-learning-engine-beta-curriculum.cjs');
 const K=require('./adaptive-learning-engine-beta-knowledge.cjs');
 const {selectableBook}=require('./public/cultivation/curriculum-range-rules.js');
-const {betaEnabled}=require('./adaptive-learning-engine-beta-api.cjs');
+const {betaEnabled,earlyPreviewEnabled}=require('./adaptive-learning-engine-beta-api.cjs');
 const {createProductionStore}=require('./adaptive-learning-engine-beta-privacy.cjs');
 const path='/api/adaptive-learning-engine-beta/scope-editor';
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -97,25 +97,29 @@ function createEditor({resolveEvidence=async()=>({records:[],boundaryRecords:[]}
  return {preview,save,undo};
 }
 function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),storeFactory=()=>createProductionStore({env,verify}),editor=require('./adaptive-learning-engine-beta-trusted-registry.cjs').productionEditor(env)}={}){
+ const publicEditor=createEditor();
  return async(req,res)=>{
   res.set('Cache-Control','private, no-store');
-  if(!betaEnabled(env))return res.status(404).json({ok:false,error:'beta-disabled'});
+  const full=betaEnabled(env),previewOnly=!full&&earlyPreviewEnabled(env);
+  const stillAllowed=()=>full?betaEnabled(env):earlyPreviewEnabled(env);
+  if(!full&&!previewOnly)return res.status(404).json({ok:false,error:'beta-disabled'});
   try{
    const owner=await verify(req);if(!C.isUid(owner))fail('authentication-required',401);
-   if(!betaEnabled(env))fail('beta-disabled',404);
+   if(!stillAllowed())fail('beta-disabled',404);
    const b=req.body;if(!b||typeof b!=='object'||Array.isArray(b)||JSON.stringify(b).length>16000)fail('invalid-request');
    let result;
    if(keys(b,['action'])&&b.action==='catalog')result={pairs};
    else if(keys(b,['action','grade','subject'])&&b.action==='books')result={books:books(b.grade,b.subject)};
-   else if(keys(b,['action','selection'])&&b.action==='preview')result=await editor.preview(b.selection);
+   else if(keys(b,['action','selection'])&&b.action==='preview')result=await (previewOnly?publicEditor:editor).preview(b.selection);
    else{
+    if(previewOnly)fail('beta-preview-read-only',403);
     const session=await storeFactory().forRequest(req);
     if(keys(b,['action'])&&b.action==='list')result=await session.listScopes();
     else if(keys(b,['action','scope'])&&b.action==='save')result={scope:await editor.save(session,owner,b.scope)};
     else if(keys(b,['action','scopeId','expectedRevision'])&&b.action==='undo')result={scope:await editor.undo(session,owner,b)};
     else fail('invalid-request');
    }
-   if(await verify(req)!==owner||!betaEnabled(env))fail('identity-or-gate-changed',403);
+   if(await verify(req)!==owner||!stillAllowed())fail('identity-or-gate-changed',403);
    return res.json({ok:true,...result});
   }catch(e){
    const status=[400,401,403,404,409,429,503].includes(e?.status)?e.status:503;

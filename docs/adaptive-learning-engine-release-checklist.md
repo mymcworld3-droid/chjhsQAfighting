@@ -56,3 +56,6 @@
 5. 所有必要門檻完成後由管理者另行作第26階段決策。此輪不部署 Render，不改正式資料，不呼叫模型，不發佈 Beta。
 
 目前 **RELEASE_ADAPTIVE_LEARNING_ENGINE_BETA = false**。不得因本文件、測試或任何單一 gate 成功自動開鎖。
+
+## 6. 搶先體驗與正式發布分離（2026-11-30）
+使用者允許先開放專案內的登入後教材目錄預覽。獨立 /preview-status 與 scope-editor read-only catalog/books/preview 不使用私有儲存庫、正式來源或模型。勾選僅存在於目前開啟的畫面；不得儲存、作答或修改教師範圍。ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW=0 可關閉此入口。正式 status/派發、正式題庫及第26階段硬鎖完全不變。這不是正式合規或品質驗收；部署仍需另行操作。

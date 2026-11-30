@@ -131,6 +131,25 @@ async function main(){
       await page.evaluate(()=>{document.getElementById('scope-studio').hidden=true;window.dispatchEvent(new Event('qingyun:scope-studio-closed'));});assert.equal(await entry.isVisible(),false);
       assert.deepEqual(errors,[]);assert.ok(requests>before);console.log('Adaptive Beta preview passed '+viewport.width+'x'+viewport.height);await page.close();
     }
+    // Production early access: real UI, read-only scope route, no fixture answers or private writes.
+    env.NODE_ENV='production';env.ADAPTIVE_LEARNING_ENGINE_BETA='0';rejectIdentity=false;delay=0;
+    const page=await browser.newPage({viewport:{width:390,height:844}});
+    const calls=[];page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/adaptive-learning-engine-beta/'))calls.push(r.postDataJSON()?.action);});
+    await page.goto('http://127.0.0.1:'+server.address().port);
+    const entry=page.locator('#adaptive-learning-beta-entry'),dialog=page.locator('#adaptive-learning-beta-dialog');
+    await entry.waitFor({state:'visible'});await entry.click();await dialog.waitFor({state:'visible'});
+    await dialog.getByText(/搶先體驗/).waitFor();
+    await dialog.getByLabel('年級',{exact:true}).selectOption(selection.grade);
+    await dialog.getByLabel('科目',{exact:true}).selectOption(selection.subject);
+    await dialog.getByLabel('教材',{exact:true}).selectOption(selection.bookId);
+    const chapter=dialog.locator('.beta-scope-tree > details').first();await chapter.locator('summary').first().click();
+    await chapter.getByLabel('整章選取',{exact:true}).check();
+    assert.equal(await dialog.getByRole('button',{name:'儲存範圍',exact:true}).count(),0);
+    assert.equal(await dialog.getByRole('button',{name:'開始自適應練習',exact:true}).count(),0);
+    assert.equal(await dialog.locator('.beta-scope-extra').count(),0);
+    assert.ok(calls.includes('preview')&&calls.every(x=>['catalog','books','preview'].includes(x)));
+    env.ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW='0';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await entry.waitFor({state:'hidden'});await dialog.waitFor({state:'hidden'});await page.close();
+    console.log('Adaptive Beta authenticated production catalog early access passed');
   }finally{await browser?.close();await new Promise(r=>server.close(r));}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

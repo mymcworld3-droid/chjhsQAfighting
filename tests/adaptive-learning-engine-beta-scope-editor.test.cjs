@@ -66,3 +66,15 @@ test('scope editor verifies only explicitly selected evidenced leaves; revocatio
  const updated=await editor.preview(math),v2=await editor.save(one,'u1',body(updated,[n.id],{scopeId:v.scopeId,expectedRevision:1}));
  a.equal(v2.resolutionStatus,'draft');a.deepEqual(v2.confirmedConceptIds,[]);
 });
+
+test('early catalog access never reads trusted evidence or private store, never persists or confirms scopes',async()=>{
+ const env={NODE_ENV:'production'},response=()=>({code:200,set(){},status(n){this.code=n;return this;},json(v){this.body=v;return this;}});
+ const run=async(body,verify=()=> 'u1')=>{const r=response();await E.createHandler({env,verify,storeFactory:()=>a.fail('private store touched'),editor:{preview:()=>a.fail('trusted evidence touched')}})({body},r);return r;};
+ a.equal((await run({action:'catalog'},()=>null)).code,401);
+ a.equal((await run({action:'catalog'})).body.ok,true);
+ a.equal((await run({action:'books',grade:math.grade,subject:math.subject})).body.ok,true);
+ const p=await run({action:'preview',selection:math});a.equal(p.body.ok,true);a.notEqual(p.body.graph.status,'verified');
+ for(const action of ['list','save','undo','anything'])a.equal((await run({action})).code,403);
+ const changed=await run({action:'catalog'},()=>{env.ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW='0';return 'u1';});a.equal(changed.code,404);
+ a.equal((await run({action:'catalog'},()=>a.fail('auth while off'))).code,404);
+});
