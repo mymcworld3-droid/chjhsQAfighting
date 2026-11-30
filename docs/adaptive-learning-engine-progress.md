@@ -423,3 +423,12 @@
 - 新增六組SQLite/D1工程測試：全域配額重啟與熔斷、已驗證池離線、參數審核待治理/重啟、真人參考引導與雙審核並行、多人公平/動態水位/隱私、API故障降級。合成receipt僅test fixture。CI待查。
 
 - 第20階段首輪CI 14dd76e 的回歸有一個測試模組載入失敗（3592個已載入測試／3590 pass／1 fail／1 skipped）：供應服務新增目標篩選的區域變數 target 與原有 target resolver 同名。重新命名 selectionTarget，保留完整測試和篩選邏輯；修正後CI待查，未視為第20階段通過。
+
+
+### 第21階段｜答題介面與學習足跡（in_progress，CI 待查）
+- 第20階段修正 e7785e8：Cultivation regression tests 46356491119、Tactical browser acceptance 46356491079、Pages build 46356490743 全部成功；未另行部署 Render。
+- 新增 D1 同 scope revision 跨裝置唯一 active presentation、既有原子派發重用、伺服器單選/多選/數值批改、終結 receipt 與 attempt、presented/terminal 知識點事件、答題耗時（伺服器 wall clock）、跳題不揭答案、最近50筆學習足跡、清除資料集合。以 presentationId + canonical submission hash 防重送，衝突不重複寫入。無舊模式遊戲獎勵寫入；後續如接獎勵必須以同一終結 receipt 為唯一鍵。
+- Beta-only 介面採既有範圍工作室/按鈕樣式，正式 release lock 保持 false。預取呼叫重用第20階段工作器；預設只讀 D1 實際核准 registry pool，無付費模型權限、無假造核准、無搜尋；合法參考 cache / 教師交易授權 / 正式完整供應 repo 尚待連接。範圍版次切換後不得續答舊題。
+- 新增工程測試（SQLite/D1 並發、重送、隔離、跳題、清除與批改）；無本地 checkout 網路，透過 GitHub CI 驗證。需補本階段專屬手機瀏覽器、撤回後 active 清理、完整排程 state 消費與治理供應接線，尚未宣告第21階段通過。真人搜尋/答題/效能/人工評估仍留24–25。
+
+- 實作期間 main 並行更新至 e8ef653；以該提交為父提交，只帶入 Beta 相關變更與靜態資源版號，保留戰鬥介面及既有 CI。更新 route regression fixture，CI 尚未通過前不得進入第22階段。

@@ -1,3 +1,4 @@
+import {mountPractice} from './adaptive-learning-beta-practice.js';
 import {mountExtraInputs} from './adaptive-learning-beta-extra-inputs.js';
 // Stage 7 preview editor, no browser persistence or model calls.
 // All authoritative selection/evidence/version checks are on the server.
@@ -19,13 +20,23 @@ export function mountScopeEditor(dialog){
  const counts=el('p'),controls=el('div');controls.className='beta-scope-controls';
  const newBtn=button('新增範圍',()=>{saved=null;selected.clear();exclusion.value='';savedList.value='';render();});
  const saveBtn=button('儲存範圍',()=>void save()),undoBtn=button('撤銷上次修改',()=>void undo());
- controls.append(newBtn,saveBtn,undoBtn);
- root.replaceChildren(savedList,picker,counts,tree,el('label','不考／尚未學習的內容'),exclusion,controls,status);
+ const practiceRoot=el('div');let disposePractice=null,practiceBinding=null;
+ const closePractice=()=>{disposePractice?.();disposePractice=null;practiceBinding=null;practiceRoot.hidden=true;};
+ const startPractice=button('開始自適應練習',()=>{
+  if(!active()||busy||!saved||!['confirmed','partial'].includes(saved.resolutionStatus))return;
+  closePractice();const scope=saved;practiceBinding=scope.scopeId+':'+scope.revision;practiceRoot.hidden=false;
+  disposePractice=mountPractice(practiceRoot,{api,scope,active:()=>active()&&saved?.scopeId===scope.scopeId&&saved?.revision===scope.revision,onClose:closePractice});
+ });
+ practiceRoot.hidden=true;
+ controls.append(newBtn,saveBtn,undoBtn,startPractice);
+ root.replaceChildren(savedList,picker,counts,tree,el('label','不考／尚未學習的內容'),exclusion,controls,status,practiceRoot);
  function opts(node,rows,placeholder){
   node.replaceChildren(new Option(placeholder,''));for(const [value,label] of rows)node.add(new Option(label,value));
  }
  function update(){
   counts.textContent='已選 '+selected.size+' 個考點；未核對的觀念只能保存草稿。';
+  if(practiceBinding&&practiceBinding!==saved?.scopeId+':'+saved?.revision)closePractice();
+  startPractice.disabled=busy||!saved||!['confirmed','partial'].includes(saved.resolutionStatus);
   saveBtn.disabled=busy||!preview||(!selected.size&&!saved);undoBtn.disabled=busy||!saved||saved.revision<2;
  }
  async function api(body,url=URL){
@@ -69,7 +80,7 @@ export function mountScopeEditor(dialog){
   const n=++serial;preview=null;selected.clear();render();if(!book.value)return;
   const p=await api({action:'preview',selection:{grade:grade.value,subject:subject.value,bookId:book.value}});if(n!==serial||!active())return;preview=p;render();
  }
- function resetSaved(){saved=null;savedList.value='';exclusion.value='';}
+ function resetSaved(){closePractice();saved=null;savedList.value='';exclusion.value='';}
  grade.addEventListener('change',()=>{++serial;resetSaved();subjects();preview=null;selected.clear();render();});
  subject.addEventListener('change',()=>{resetSaved();void loadBooks().catch(message);});
  book.addEventListener('change',()=>{resetSaved();void loadPreview().catch(message);});
@@ -110,5 +121,5 @@ export function mountScopeEditor(dialog){
    selected=new Set(p.selectedIds.filter(id=>preview.graph.concepts.some(n=>n.id===id)));exclusion.value=p.exclusionText;render();}finally{if(active())setBusy(false);}
   }
  });
- return ()=>{closed=true;++serial;abort.abort();disposeExtra();root.replaceChildren();};
+ return ()=>{closed=true;++serial;abort.abort();closePractice();disposeExtra();root.replaceChildren();};
 }

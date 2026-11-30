@@ -26,7 +26,7 @@ function dialogFor(){
   dialog.className='ss-transfer-panel adaptive-beta-dialog';
   dialog.setAttribute('aria-labelledby','adaptive-beta-title');
   dialog.innerHTML='<div class="ss-transfer-head"><strong id="adaptive-beta-title">自適應學習引擎 <small>Beta</small></strong></div>'+
-    '<div class="ss-transfer-body"><p role="status">開發驗收版本 · 範圍確認預覽，正式出題尚未開放。</p><div data-beta-editor></div></div>'+
+    '<div class="ss-transfer-body"><p role="status">開發驗收版本 · 範圍確認與答題預覽，正式 Beta 尚未開放。</p><div data-beta-editor></div></div>'+
     '<div class="ss-transfer-actions"><button type="button" data-beta-close autofocus>返回範圍選擇</button></div>';
   dialog.querySelector('[data-beta-close]').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});

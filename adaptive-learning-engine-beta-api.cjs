@@ -21,5 +21,6 @@ function createStatusHandler({env=process.env,verify=req=>require('./raid-questi
 }
 function register(app,options){
   app.get('/api/adaptive-learning-engine-beta/status',createStatusHandler(options));
+  require('./adaptive-learning-engine-beta-study.cjs').register(app,options);
 }
 module.exports={register,betaEnabled,createStatusHandler};

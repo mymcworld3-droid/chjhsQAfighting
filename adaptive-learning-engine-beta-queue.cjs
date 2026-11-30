@@ -8,8 +8,10 @@ const G=require('./adaptive-learning-engine-beta-governance.cjs');
 const S=require('./adaptive-learning-engine-beta-reference-search.cjs');
 const K=require('./adaptive-learning-engine-beta-knowledge.cjs');
 const Cache=require('./adaptive-learning-engine-beta-reference-cache.cjs');
+const {grade}=require('./adaptive-learning-engine-beta-grading.cjs');
 const VERSION='beta-queue-v1',LEASE_MS=60000,MAX_RETRIES=3,MAX_ACTIVE=10;
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const studySessionId=(scopeId,revision)=>'study:'+hash([scopeId,revision]);
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const int=(x,min=0)=>Number.isSafeInteger(x)&&x>=min;
 const exact=(x,k)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===k.length&&k.every(i=>Object.hasOwn(x,i));
@@ -110,6 +112,30 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
   const owner=await verify(req);if(!C.isUid(owner))fail('queue-not-authorized',403);
   // Verify on every transaction retry; no model/network side effects in callbacks.
   const run=(operation,fn)=>db.runTransaction(async tx=>{await permission(req,owner,operation);await player(tx,owner);return fn(tx);});
+  async function dispatchTx(tx,id,key){
+     const w=await work(tx,owner,id),s=await scope(tx,owner,w.scopeId,w.scopeRevision),at=clock();
+     if(!['ready','presented'].includes(w.state))fail('queue-not-ready');
+     const verified=await registry(tx,w,at),q=verified.question;
+     if(w.readyEvidence!==verified.evidenceHash)fail('queue-evidence-changed');
+     await checkScope(tx,owner,s,w,q,verified.e.qualityAssessment);
+     const receiptId='dispatch:'+hash([owner,w.scopeId,w.scopeRevision,w.sessionId,key]),receiptRef=ref('delivery',owner,receiptId),previous=await read(tx,receiptRef);
+     const historyRef=ref('dispatchState',owner,'recent'),h=await read(tx,historyRef)??{version:VERSION,ownerId:owner,revision:0,recent:[]};
+     if(h.ownerId!==owner||h.version!==VERSION||!int(h.revision)||!Array.isArray(h.recent)||h.recent.length>20||h.recent.some(x=>!C.isId(x.questionId)||!int(x.questionRevision,1)||!hex(x.questionHash)||!G.validFingerprint(x.fingerprints)))fail('queue-history-invalid');
+     const output={presentationId:receiptId,questionId:q.questionId,questionRevision:q.revision,type:q.type,stem:q.stem,options:[...q.options]};
+     if(previous){
+      if(previous.ownerId!==owner||previous.id!==receiptId||previous.workId!==w.id||previous.questionHash!==verified.questionHash||previous.evidenceHash!==verified.evidenceHash||w.state!=='presented'||w.dispatchKey!==receiptId)fail('queue-idempotency-conflict');
+      tx.set(receiptRef,previous);return output;
+     }
+     if(w.state!=='ready'||w.dispatchKey!==null)fail('queue-already-presented');
+     if(!G.recentDecision(q,verified.e.qualityAssessment,h,at).allowed)fail('queue-recent-duplicate');
+     const row={questionId:q.questionId,questionRevision:q.revision,questionHash:verified.questionHash,structureFingerprint:q.structureFingerprint,stemHashes:Cache.stemFingerprints(q.stem),fingerprints:G.fingerprints(q,verified.e.qualityAssessment),outcome:'presented',presentationId:receiptId,scopeId:w.scopeId,scopeRevision:w.scopeRevision,sessionId:w.sessionId,at};
+     const next={...h,revision:h.revision+1,recent:[...h.recent,row].slice(-20)};
+     if(h.reviewIntent?.questionHash===verified.questionHash)delete next.reviewIntent;
+     tx.set(historyRef,next);
+     tx.set(receiptRef,{version:VERSION,ownerId:owner,id:receiptId,workId:w.id,scopeId:w.scopeId,scopeRevision:w.scopeRevision,sessionId:w.sessionId,questionId:q.questionId,questionRevision:q.revision,questionHash:verified.questionHash,evidenceHash:verified.evidenceHash,createdAt:at});
+     tx.set(ref('work',owner,id),{...w,state:'presented',dispatchKey:receiptId,updatedAt:at});
+     return output;
+  }
   return Object.freeze({
    async enqueue(input){
     if(!exact(input,['scopeId','scopeRevision','sessionId','conceptIds','assessmentMode','difficulty','idempotencyKey'])||![input.scopeId,input.sessionId,input.idempotencyKey].every(C.isId)||!int(input.scopeRevision,1)||!int(input.difficulty,1)||input.difficulty>5||!Array.isArray(input.conceptIds)||input.conceptIds.length<1||input.conceptIds.length>4||!input.conceptIds.every(C.isId)||new Set(input.conceptIds).size!==input.conceptIds.length||typeof input.assessmentMode!=='string'||input.assessmentMode.length>200)fail('queue-enqueue-invalid',400);
@@ -213,29 +239,83 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
    },
    async dispatch(id,key){
     if(!C.isId(key))fail('queue-dispatch-invalid',400);
+    return run('dispatch',tx=>dispatchTx(tx,id,key));
+   },
+   // One server-selected active presentation per owner and immutable scope version.
+   async nextStudy(scopeId,revision){
+    if(!C.isId(scopeId)||!int(revision,1))fail('study-scope-invalid',400);
+    const sessionId=studySessionId(scopeId,revision);
     return run('dispatch',async tx=>{
-     const w=await work(tx,owner,id),s=await scope(tx,owner,w.scopeId,w.scopeRevision),at=clock();
-     if(!['ready','presented'].includes(w.state))fail('queue-not-ready');
-     const verified=await registry(tx,w,at),q=verified.question;
-     if(w.readyEvidence!==verified.evidenceHash)fail('queue-evidence-changed');
-     await checkScope(tx,owner,s,w,q,verified.e.qualityAssessment);
-     const receiptId='dispatch:'+hash([owner,w.scopeId,w.scopeRevision,w.sessionId,key]),receiptRef=ref('delivery',owner,receiptId),previous=await read(tx,receiptRef);
-     const historyRef=ref('dispatchState',owner,'recent'),h=await read(tx,historyRef)??{version:VERSION,ownerId:owner,revision:0,recent:[]};
-     if(h.ownerId!==owner||h.version!==VERSION||!int(h.revision)||!Array.isArray(h.recent)||h.recent.length>20||h.recent.some(x=>!C.isId(x.questionId)||!int(x.questionRevision,1)||!hex(x.questionHash)||!G.validFingerprint(x.fingerprints)))fail('queue-history-invalid');
-     const output={presentationId:receiptId,questionId:q.questionId,questionRevision:q.revision,type:q.type,stem:q.stem,options:[...q.options]};
-     if(previous){
-      if(previous.ownerId!==owner||previous.id!==receiptId||previous.workId!==w.id||previous.questionHash!==verified.questionHash||previous.evidenceHash!==verified.evidenceHash||w.state!=='presented'||w.dispatchKey!==receiptId)fail('queue-idempotency-conflict');
-      tx.set(receiptRef,previous);return output;
+     await scope(tx,owner,scopeId,revision);
+     const headRef=ref('studyHead',owner,sessionId),head=await read(tx,headRef);
+     if(head){
+      if(head.ownerId!==owner||head.scopeId!==scopeId||head.scopeRevision!==revision||head.sessionId!==sessionId)fail('study-head-invalid');
+      if(head.active){
+       const w=await work(tx,owner,head.active.workId);
+       if(w.scopeId!==scopeId||w.scopeRevision!==revision||w.sessionId!==sessionId||w.dispatchKey!==head.active.presentationId||w.state!=='presented')fail('study-head-invalid');
+       const question=await dispatchTx(tx,w.id,w.id);
+       tx.set(headRef,head);return {status:'presented',question};
+      }
      }
-     if(w.state!=='ready'||w.dispatchKey!==null)fail('queue-already-presented');
-     if(!G.recentDecision(q,verified.e.qualityAssessment,h,at).allowed)fail('queue-recent-duplicate');
-     const row={questionId:q.questionId,questionRevision:q.revision,questionHash:verified.questionHash,structureFingerprint:q.structureFingerprint,stemHashes:Cache.stemFingerprints(q.stem),fingerprints:G.fingerprints(q,verified.e.qualityAssessment),outcome:'presented',presentationId:receiptId,scopeId:w.scopeId,scopeRevision:w.scopeRevision,sessionId:w.sessionId,at};
-     const next={...h,revision:h.revision+1,recent:[...h.recent,row].slice(-20)};
-     if(h.reviewIntent?.questionHash===verified.questionHash)delete next.reviewIntent;
-     tx.set(historyRef,next);
-     tx.set(receiptRef,{version:VERSION,ownerId:owner,id:receiptId,workId:w.id,scopeId:w.scopeId,scopeRevision:w.scopeRevision,sessionId:w.sessionId,questionId:q.questionId,questionRevision:q.revision,questionHash:verified.questionHash,evidenceHash:verified.evidenceHash,createdAt:at});
-     tx.set(ref('work',owner,id),{...w,state:'presented',dispatchKey:receiptId,updatedAt:at});
-     return output;
+     const rows=await tx.get(db.collection(col('work')).where('ownerId','==',owner).where('scopeId','==',scopeId).where('scopeRevision','==',revision).where('state','==','ready').limit(MAX_ACTIVE+1));
+     const candidates=rows.docs.map(x=>x.data()).filter(w=>w.sessionId===sessionId).sort((a,b)=>a.createdAt-b.createdAt||a.id.localeCompare(b.id));
+     for(const w of candidates){
+      let question;
+      try{question=await dispatchTx(tx,w.id,w.id);}
+      catch(e){if(['queue-recent-duplicate','queue-governance-unavailable','queue-rights-unavailable','queue-evidence-changed','queue-reference-withdrawn','queue-source-withdrawn'].includes(e.code))continue;throw e;}
+      const at=clock(),eventId=question.presentationId+':presented';
+      const event={version:1,ownerId:owner,id:eventId,kind:'presented',scopeId,scopeRevision:revision,sessionId,presentationId:question.presentationId,questionId:question.questionId,questionRevision:question.questionRevision,conceptIds:w.conceptIds,assessmentMode:w.assessmentMode,difficulty:w.difficulty,questionType:question.type,at};
+      tx.set(ref('studyEvent',owner,eventId),event);
+      tx.set(headRef,{version:1,ownerId:owner,scopeId,scopeRevision:revision,sessionId,active:{workId:w.id,presentationId:question.presentationId}});
+      return {status:'presented',question};
+     }
+     return {status:'preparing'};
+    });
+   },
+   async finishStudy(scopeId,revision,presentationId,action,submission=null){
+    if(!C.isId(scopeId)||!int(revision,1)||!C.isId(presentationId)||!['answer','skip'].includes(action)||(action==='skip'&&submission!==null))fail('study-request-invalid',400);
+    const sessionId=studySessionId(scopeId,revision);
+    return run('dispatch',async tx=>{
+     const s=await scope(tx,owner,scopeId,revision),at=clock(),receiptRef=ref('delivery',owner,presentationId),receipt=await read(tx,receiptRef);
+     if(!receipt||receipt.ownerId!==owner||receipt.scopeId!==scopeId||receipt.scopeRevision!==revision||receipt.sessionId!==sessionId||receipt.id!==presentationId)fail('study-presentation-unavailable',404);
+     const w=await work(tx,owner,receipt.workId);
+     if(w.scopeId!==scopeId||w.scopeRevision!==revision||w.sessionId!==sessionId||w.dispatchKey!==presentationId||!['presented','answered','skipped'].includes(w.state))fail('study-presentation-unavailable',404);
+     const v=await registry(tx,w,at),q=v.question;
+     if(receipt.questionHash!==v.questionHash||receipt.evidenceHash!==v.evidenceHash||w.readyEvidence!==v.evidenceHash)fail('queue-evidence-changed');
+     await checkScope(tx,owner,s,w,q,v.e.qualityAssessment);
+     const g=action==='answer'?grade(q,submission):null,operationHash=hash([action,g?.normalized??null]);
+     const result=action==='skip'?'skipped':g.correct?'correct':'incorrect';
+     const output=a=>({presentationId,result:a.result,durationMs:a.durationMs,...(a.result==='skipped'?{}:{answer:q.answer,solution:q.solution})});
+     if(receipt.terminal){
+      if(receipt.terminal.operationHash!==operationHash)fail('study-idempotency-conflict');
+      tx.set(receiptRef,receipt);return output(receipt.terminal);
+     }
+     const headRef=ref('studyHead',owner,sessionId),head=await read(tx,headRef);
+     if(!head||head.ownerId!==owner||head.scopeId!==scopeId||head.scopeRevision!==revision||head.sessionId!==sessionId||head.active?.presentationId!==presentationId||head.active?.workId!==w.id||w.state!=='presented')fail('study-not-active');
+     const durationMs=Math.max(0,at-receipt.createdAt),attempt=C.validate('attempt',{schemaVersion:C.VERSION,createdAt:at,ownerId:owner,id:presentationId,scopeId,scopeRevision:revision,sessionId,questionId:q.questionId,questionRevision:q.revision,idempotencyKey:presentationId,conceptIds:q.conceptIds,difficulty:q.difficulty,result,hintCount:0,durationMs});
+     const attemptRef=ref('attempt',owner,presentationId);
+     if(await read(tx,attemptRef))fail('study-attempt-conflict');
+     const eventId=presentationId+':terminal',eventRef=ref('studyEvent',owner,eventId);
+     if(await read(tx,eventRef))fail('study-event-conflict');
+     const historyRef=ref('dispatchState',owner,'recent'),history=await read(tx,historyRef);
+     const terminal={operationHash,result,durationMs,at};
+     tx.set(attemptRef,attempt);
+     tx.set(eventRef,{version:1,ownerId:owner,id:eventId,kind:action==='skip'?'skipped':'answered',scopeId,scopeRevision:revision,sessionId,presentationId,questionId:q.questionId,questionRevision:q.revision,conceptIds:q.conceptIds,assessmentMode:q.assessmentMode,difficulty:q.difficulty,questionType:q.type,at,result,durationMs,results:action==='skip'?[]:q.conceptIds.map(conceptId=>({conceptId,correct:g.correct}))});
+     tx.set(receiptRef,{...receipt,terminal});
+     tx.set(ref('work',owner,w.id),{...w,state:action==='skip'?'skipped':'answered',updatedAt:at});
+     tx.set(headRef,{...head,active:null});
+     if(history?.ownerId===owner&&Array.isArray(history.recent))tx.set(historyRef,{...history,revision:history.revision+1,recent:history.recent.map(x=>x.presentationId===presentationId?{...x,outcome:result}:x)});
+     // No legacy score/currency/reward writes. Any future reward consumer must use this unique terminal receipt.
+     return output(terminal);
+    });
+   },
+   async studyHistory(scopeId,revision){
+    if(!C.isId(scopeId)||!int(revision,1))fail('study-scope-invalid',400);
+    return run('dispatch',async tx=>{
+     await scope(tx,owner,scopeId,revision);
+     const page=await tx.get(db.collection(col('attempt')).where('ownerId','==',owner).where('scopeId','==',scopeId).where('scopeRevision','==',revision).orderBy('createdAt','desc').limit(51));
+     const attempts=page.docs.slice(0,50).map(row=>{const a=C.validate('attempt',row.data());if(a.ownerId!==owner||a.scopeId!==scopeId||a.scopeRevision!==revision)fail('study-history-invalid');return {presentationId:a.id,questionId:a.questionId,conceptIds:a.conceptIds,difficulty:a.difficulty,result:a.result,durationMs:a.durationMs,createdAt:a.createdAt};});
+     return {attempts,truncated:page.docs.length>50};
     });
    }
   });
@@ -253,4 +333,4 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
  }
  return Object.freeze({forRequest,isolate});
 }
-module.exports={VERSION,LEASE_MS,MAX_RETRIES,MAX_ACTIVE,createQueue,registryRef};
+module.exports={VERSION,LEASE_MS,MAX_RETRIES,MAX_ACTIVE,createQueue,registryRef,studySessionId};
