@@ -14,10 +14,14 @@ async function main(){
   const app=express(),env={NODE_ENV:'test',ADAPTIVE_LEARNING_ENGINE_BETA:'0'};
   let rejectIdentity=false,delay=0,requests=0;
   app.use('/api/adaptive-learning-engine-beta/status',(req,res,next)=>{requests++;next();});
-  register(app,{env,verify:async req=>{const uid=req.get('x-test-user');if(delay)await new Promise(r=>setTimeout(r,delay));if(rejectIdentity||!uid)throw Object.assign(Error('fixture auth'),{status:401});return uid;}});
+  app.use(express.json());
+  const browserQuestions=[{presentationId:'fixture-single',questionId:'fixture1',questionRevision:1,type:'single',stem:'單選測試題',options:['A','B']},{presentationId:'fixture-multiple',questionId:'fixture2',questionRevision:1,type:'multiple',stem:'多選測試題',options:['A','B','C']},{presentationId:'fixture-numeric',questionId:'fixture3',questionRevision:1,type:'numeric',stem:'數值測試題',options:[]}];
+  const states=new Map();
+  // Only the answer-service fixture is synthetic; real UI, route gate and auth are exercised.
+  const serviceFactory=()=>({queue:{forRequest:async req=>{const k=req.get('x-test-user'),state=states.get(k)??{index:0,attempts:[]};states.set(k,state);return {nextStudy:async()=>state.index<browserQuestions.length?{status:'presented',question:browserQuestions[state.index]}:{status:'preparing'},finishStudy:async(_id,_rev,pid,action,submission)=>{const q=browserQuestions[state.index];assert.equal(pid,q.presentationId);const answer=[{indices:[1]},{indices:[0,2]},{value:23,unit:''}][state.index];if(action==='answer')assert.deepEqual(submission,answer);const result=action==='skip'?'skipped':'correct';state.index++;state.attempts.push({result,createdAt:Date.now(),durationMs:1000,difficulty:2,conceptIds:['fixture']});return {presentationId:pid,result,durationMs:1000,...(action==='answer'?{answer,solution:'測試解析'}:{})};},studyHistory:async()=>({attempts:state.attempts})};}},worker:{tick:async()=>[]}});
+  register(app,{env,serviceFactory,verify:async req=>{const uid=req.get('x-test-user');if(delay)await new Promise(r=>setTimeout(r,delay));if(rejectIdentity||!uid)throw Object.assign(Error('fixture auth'),{status:401});return uid;}});
   const {db}=setup();await db.doc('users/u1').set({uid:'u1'});await db.doc('users/u2').set({uid:'u2'});
   const verify=async req=>req.get('x-test-user');
-  app.use(express.json());
   registerEditor(app,{env,verify,storeFactory:()=>createStore({db,verify}),editor:createEditor()});
   registerInputs(app,{env,verify,storeFactory:()=>createStore({db,verify}),inputs:createInputs({resolveClassroom:()=>db})});
   app.get('/cultivation/data/project-repository.js',(_,res)=>res.type('text/javascript').send("export const getMainUser=()=>window.fixtureUid?{uid:window.fixtureUid}:null;export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{...init.headers,'x-test-user':window.fixtureUid||''}});"));
@@ -28,7 +32,7 @@ async function main(){
   let browser;try{
     browser=await chromium.launch({headless:true,args:['--no-sandbox']});
     for(const viewport of [{width:360,height:640},{width:640,height:360},{width:768,height:1024},{width:1024,height:768}]){
-      env.ADAPTIVE_LEARNING_ENGINE_BETA='0';rejectIdentity=false;delay=0;
+      states.clear();env.ADAPTIVE_LEARNING_ENGINE_BETA='0';rejectIdentity=false;delay=0;
       const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
       await page.goto('http://127.0.0.1:'+server.address().port);
       await page.waitForFunction(()=>typeof window.openBetaContext==='function');
@@ -56,7 +60,26 @@ async function main(){
       await dialog.getByRole('status').filter({hasText:'已儲存版本'}).waitFor();
       await dialog.getByRole('button',{name:'儲存範圍',exact:true}).waitFor({state:'visible'});
       await page.waitForFunction(()=>!document.querySelector('[data-beta-editor] select').disabled);
+      const practice=dialog.getByRole('button',{name:'開始自適應練習',exact:true});
+      await practice.click();
+      await dialog.getByText('單選測試題',{exact:true}).waitFor();
+      assert.equal(await dialog.getByText('測試解析',{exact:true}).count(),0);
+      await dialog.getByRole('radio').last().check();
+      await dialog.getByRole('button',{name:'提交答案',exact:true}).click();
+      await dialog.getByText('測試解析',{exact:true}).waitFor();
+      await dialog.getByRole('button',{name:'下一題',exact:true}).click();
+      await dialog.getByText('多選測試題',{exact:true}).waitFor();
+      const answers=dialog.locator('fieldset input[type=checkbox]');
+      await answers.nth(0).check();await answers.nth(2).check();
+      await dialog.getByRole('button',{name:'提交答案',exact:true}).click();
+      await dialog.getByText('測試解析',{exact:true}).waitFor();
+      await dialog.getByRole('button',{name:'下一題',exact:true}).click();
+      await dialog.getByLabel('數值答案',{exact:true}).fill('23');
+      await dialog.getByRole('button',{name:'提交答案',exact:true}).click();
+      await dialog.getByText('測試解析',{exact:true}).waitFor();
+      await dialog.getByText('學習足跡（最近 50 筆）',{exact:true}).waitFor();
       const extra=dialog.locator('.beta-scope-extra');
+      await dialog.getByRole('button',{name:'返回範圍',exact:true}).click();
       await extra.locator('summary').click();
       await extra.getByRole('button',{name:'加入／更新目前教材',exact:true}).click();
       await extra.getByRole('button',{name:'儲存多科範圍',exact:true}).click();

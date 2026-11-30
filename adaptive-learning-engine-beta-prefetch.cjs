@@ -190,7 +190,7 @@ function createWorker({db,verify,authorize=()=>false,modelAuthorize=()=>false,ed
      }
     }
     if(!selection)return finish('supply-insufficient');
-    work=due??await api.enqueue({...scope,sessionId:x.sessionId,conceptIds:selection.conceptIds,assessmentMode:selection.assessmentMode,difficulty:selection.difficulty,idempotencyKey:'prefetch:'+uuid()});
+    work=due??await api.enqueue({...scope,sessionId:x.sessionId,conceptIds:selection.conceptIds,assessmentMode:selection.assessmentMode,difficulty:selection.difficulty,idempotencyKey:'prefetch:'+uuid()},selection);
    }
    const claim=await api.claim(work.id,'prefetch:'+uuid());token=claim.lease;
    if(!token)return finish('preparing');

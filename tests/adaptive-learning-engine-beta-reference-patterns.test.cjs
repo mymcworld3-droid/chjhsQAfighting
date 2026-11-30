@@ -735,10 +735,10 @@ test('stage21 cross-device next and submit are atomic, terminal replay and priva
  const other=await d.restart().forRequest({uid:'u1'});
  const [p,q]=await Promise.all([d.api.nextStudy(scopeId,1),other.nextStudy(scopeId,1)]);
  a.deepEqual(p,q);a.equal(p.status,'presented');a.ok(!('answer' in p.question)&&!('solution' in p.question));
- const id=p.question.presentationId;d.setTime(4100);
+ const id=p.question.presentationId;d.setTime(1400);
  const input=d.entry.question.answer;
  const results=await Promise.all([d.api.finishStudy(scopeId,1,id,'answer',input),other.finishStudy(scopeId,1,id,'answer',input)]);
- a.deepEqual(results[0],results[1]);a.equal(results[0].result,'correct');a.equal(results[0].durationMs,3100);
+ a.deepEqual(results[0],results[1]);a.equal(results[0].result,'correct');a.equal(results[0].durationMs,400);
  a.deepEqual(results[0].answer,input);a.ok(results[0].solution);
  a.equal((await d.api.studyHistory(scopeId,1)).attempts.length,1);
  a.equal((await d.db.collection('adaptiveEngineBetaV1_studyEvent').where('ownerId','==','u1').get()).size,2);
@@ -761,4 +761,31 @@ test('stage21 skip terminal receipt does not reveal answer, count twice or write
  const history=await d.api.studyHistory(id,1);a.equal(history.attempts.length,1);a.equal(history.attempts[0].result,'skipped');
  await BetaStore.purgeOwnerBatch(d.db,'u1');
  for(const k of ['studyHead','studyEvent','attempt','delivery'])a.equal((await d.db.collection('adaptiveEngineBetaV1_'+k).where('ownerId','==','u1').get()).size,0);
+});
+
+test('stage21 withdrawn active question terminates exactly once without answer or valid scheduler count',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId;
+ await d.prepare('withdraw-study',Queue.studySessionId(id,1));
+ const p=(await d.api.nextStudy(id,1)).question;
+ const rows=()=>d.db.collection('adaptiveEngineBetaV1_studyScheduler').where('ownerId','==','u1').get();
+ let state=(await rows()).docs[0].data().state;a.equal(state.active.length,1);
+ d.setTime(2001);
+ const r=await d.api.finishStudy(id,1,p.presentationId,'answer',d.entry.question.answer);
+ a.equal(r.result,'invalid');a.ok(!('answer' in r)&&!('solution' in r));
+ a.deepEqual(await d.api.finishStudy(id,1,p.presentationId,'skip'),r);
+ state=(await rows()).docs[0].data().state;a.equal(state.active.length,0);a.equal(state.validAnswers,0);
+ a.equal((await d.api.studyHistory(id,1)).attempts[0].result,'invalid');
+ a.equal((await d.api.nextStudy(id,1)).status,'preparing');
+});
+test('stage21 scheduler state survives restart and consumes the terminal event once',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId;
+ await d.prepare('scheduler-study',Queue.studySessionId(id,1));
+ const p=(await d.api.nextStudy(id,1)).question;
+ const other=await d.restart().forRequest({uid:'u1'});
+ await other.finishStudy(id,1,p.presentationId,'answer',d.entry.question.answer);
+ await d.api.finishStudy(id,1,p.presentationId,'answer',d.entry.question.answer);
+ const rows=await d.db.collection('adaptiveEngineBetaV1_studyScheduler').where('ownerId','==','u1').get();
+ const state=rows.docs[0].data().state;
+ a.equal(state.validAnswers,1);a.equal(state.active.length,0);
+ for(const conceptId of d.entry.question.conceptIds){a.equal(state.rows[conceptId].presentedCount,1);a.equal(state.rows[conceptId].attemptedCount,1);a.equal(state.rows[conceptId].correctCount,1);}
 });

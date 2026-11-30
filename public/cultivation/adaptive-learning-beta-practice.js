@@ -49,7 +49,7 @@ export function mountPractice(root,{api,active,scope,onClose}){
    const q=current,r=await call(action,{presentationId:q.presentationId,...(action==='answer'?{submission:value}:{})});
    if(!alive())return;
    current=null;controls=[];submission=null;body.replaceChildren(el('p',q.stem));
-   const label=r.result==='correct'?'答對！':r.result==='incorrect'?'答錯':'已跳題';
+   const label=r.result==='correct'?'答對！':r.result==='incorrect'?'答錯':r.result==='invalid'?'此題已撤回，不計入有效作答':'已跳題';
    status.textContent=label+' · '+Math.round(r.durationMs/1000)+' 秒';
    if(r.answer){
     const answer=q.type==='numeric'?String(r.answer.value)+' '+r.answer.unit:r.answer.indices.map(i=>String.fromCharCode(65+i)+'. '+q.options[i]).join('、');

@@ -196,4 +196,4 @@ function createScheduler({editor,teacherReader,loadSupply,loadState,loadMetrics}
   return out;
  };
 }
-module.exports={VERSION,PROFILES,WINDOW,CAPACITY,newState,plan,reserve,observe,createScheduler};
+module.exports={VERSION,PROFILES,WINDOW,CAPACITY,newState,plan,reserve,observe,createScheduler,scopeBinding};

@@ -432,3 +432,5 @@
 - 新增工程測試（SQLite/D1 並發、重送、隔離、跳題、清除與批改）；無本地 checkout 網路，透過 GitHub CI 驗證。需補本階段專屬手機瀏覽器、撤回後 active 清理、完整排程 state 消費與治理供應接線，尚未宣告第21階段通過。真人搜尋/答題/效能/人工評估仍留24–25。
 
 - 實作期間 main 並行更新至 e8ef653；以該提交為父提交，只帶入 Beta 相關變更與靜態資源版號，保留戰鬥介面及既有 CI。更新 route regression fixture，CI 尚未通過前不得進入第22階段。
+
+- 第21階段修正（72bac18 CI 3658 pass／1 fail／1 skipped）：測試時鐘 4100 超出獨立核准 fixture 有效期 2000，改成 1400（400ms），新增過期題目撤回測試而非放寬核准。D1 studyScheduler 接既有第13階段 observe，原子呈現／答題／跳題／無效事件，同 scope 版次及跨裝置共享；預取保留可信選擇 role/route，舊呈現缺 sequence 時不偽造歷史。來源撤回／核准過期後清理 active 與 ready，不外洩解析、不增有效作答。獨立參考 registry adapter 只讀現有 source/review/semantic 及版本 catalog、授權憑證；缺資料 fail closed；預設不啟用付費模型，未寫入或偽造真人 receipt。新增手機／平板三題型 Playwright fixture（真實 UI/HTTP gate，合成服務），沿用既有 browser CI。新增 D1 清除集合與排程重啟測試。第21階段仍 in_progress，待全部必要 CI；第22階段不得在此修正未驗收前宣告完成。
