@@ -85,8 +85,17 @@ async function playAttempt(db,stage,attempt,scenario){
   let serial=0,turns=0;
   while(db.records.get(key).status==='active'){
     const raw=db.records.get(key),events=[];
+    let projectedManual=structuredClone(db.records.get(manualKey));
     S.playTurn(raw,UID,{accuracy:scenario.accuracy,seed:scenario.seed+':'+stage+':'+attempt,flightPolicy:true,
-      audit:event=>events.push(event)});
+      audit:event=>{
+        // Production commits kill XP and refreshes mastery between commands.
+        // Apply the same pure helpers before planning the next offline action.
+        if(event.type==='action'&&event.after.status==='active'){
+          projectedManual=API.applyManualKills(event.after,UID,projectedManual).state;
+          API.refreshWeaponGrowth(event.after,UID,projectedManual);
+        }
+        events.push(event);
+      }});
     assert(events.length>0,'policy must advance');
     assert(++turns<=R.LIMITS.turns+2,'bounded campaign attempt');
     for(const event of events){
