@@ -326,15 +326,17 @@ export class TacticalRenderer{
       if(state.demonRealtime){
         const now=performance.now();this.realtimeScenes||=[];this.realtimeMotion||=new Map();
         // Separate action batches run concurrently, never in the global scene queue.
-        const starts=new Map();
+        const starts=new Map(),batch=[];
         for(const q of planned.filter(q=>q.kind!=='turn')){
           const key=q.actor||'field',start=starts.get(key)||now;
-          this.realtimeScenes.push({...q,started:start});starts.set(key,start+q.duration);
+          const scheduled={...q,started:start};batch.push(scheduled);this.realtimeScenes.push(scheduled);starts.set(key,start+q.duration);
         }
         this.realtimeScenes=this.realtimeScenes.filter(q=>q.started+q.duration>now).slice(-48);
+        const chainTracks=A.chainMotionTracks(batch);
         for(const a of state.actors){
           const old=this.state?.actors.find(t=>t.uid===a.uid);
           if(!old||!R.alive(old)&&R.alive(a)){this.realtimeMotion.delete(a.uid);continue;}
+          if(chainTracks.has(a.uid)){this.realtimeMotion.set(a.uid,{chain:chainTracks.get(a.uid)});continue;}
           if(old.x===a.x&&old.y===a.y)continue;
           const prior=this.realtimePosition(old,now);
           const route=planned.flatMap(q=>q.moves||[]).filter(m=>m.uid===a.uid).flatMap(m=>m.path||[]);
@@ -417,6 +419,7 @@ export class TacticalRenderer{
   get isAnimating(){return !this.state?.demonRealtime&&(!!this.scene||this.queue.length>0);}
   realtimePosition(a,now){
     const m=this.realtimeMotion?.get(a.uid);if(!m)return a;
+    if(m.chain){const pose=A.chainMotionPose(m.chain,a.uid,now);if(pose)return {...a,...pose};this.realtimeMotion.delete(a.uid);return a;}
     const q=Math.max(0,Math.min(1,(now-m.started)/m.duration));if(q>=1){this.realtimeMotion.delete(a.uid);return a;}
     const step=q*(m.path.length-1),i=Math.min(m.path.length-2,Math.floor(step)),t=step-i,p=m.path[i],n=m.path[i+1];
     return {...a,x:p.x+(n.x-p.x)*t,y:p.y+(n.y-p.y)*t};
@@ -743,6 +746,8 @@ export class TacticalRenderer{
     const now=performance.now();
     if(this.paused||document.hidden){this.heldAt??=now;return;}
     if(this.heldAt!==null){const pausedFor=now-this.heldAt;if(this.scene)this.scene.started+=pausedFor;
+      for(const q of this.realtimeScenes||[])q.started+=pausedFor;
+      for(const m of this.realtimeMotion?.values()||[]){if(m.chain)m.chain.endsAt+=pausedFor;else m.started+=pausedFor;}
       for(const cue of this.objectiveCues||[])if(cue.started!=null)cue.started+=pausedFor;
       for(const crater of this.meteorCraterScenes||[])crater.started+=pausedFor;
       this.heldAt=null;}

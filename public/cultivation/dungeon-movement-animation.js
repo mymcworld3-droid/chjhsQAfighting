@@ -159,7 +159,9 @@ export function sampleDungeonMovement(entry,now,shared=globalThis.QATacticalAnim
     if(scene.before[0].bot)local=clamp((local-.15)/.85);
     pose={...scene,style:'walk',
       before:[{...scene.before[0],x:path[index].x,y:path[index].y}],
-      moves:[{uid:scene.actor,path:[path[index],path[index+1]]}]};
+      // The chain cast sampler uses linear progress within a beat; the
+      // generic walk easing must not lead or lag the corresponding punch.
+      moves:[{uid:scene.actor,path:[path[index],path[index+1]],timing:'chain-advance'}]};
   }
   const actor=shared?.sample?.(pose,local)?.[0];
   if(!actor||!Number.isFinite(actor.x)||!Number.isFinite(actor.y))return null;

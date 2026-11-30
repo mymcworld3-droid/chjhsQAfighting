@@ -350,6 +350,28 @@
     }
     return 1;
   }
+  // A real-time chain must use the same paced scenes as its punch VFX.
+  // Hold the previous beat's endpoint between beats; never interpolate the
+  // entire committed route on a separate, shorter movement clock.
+  function chainMotionTracks(scenes){
+    const chains=scenes.filter(s=>s.kind==='cast'&&(s.style==='fist-chain'||moveFor(s.skill)==='dragon-guard'));
+    const tracks=new Map();
+    for(const scene of chains){
+      const group=chains.filter(s=>s.actor===scene.actor&&s.eventRevision===scene.eventRevision);
+      const ids=new Set(group.flatMap(s=>[s.actor,...(s.moves||[]).map(m=>m.uid),
+        ...(s.after||[]).filter(a=>{const b=s.before?.find(t=>t.uid===a.uid);return b&&(b.x!==a.x||b.y!==a.y);}).map(a=>a.uid)]));
+      for(const uid of ids)tracks.set(uid,{scenes:group,endsAt:Math.max(...group.map(s=>s.started+s.duration))});
+    }
+    return tracks;
+  }
+  function chainMotionPose(track,uid,now){
+    if(!track?.scenes?.length||now>=track.endsAt)return null;
+    const scene=track.scenes.find(s=>now<s.started+s.duration);
+    if(!scene)return null;
+    const p=playbackProgress(scene,Math.max(0,now-scene.started));
+    const actor=sample(scene,p).find(a=>a.uid===uid);
+    return actor?{x:actor.x,y:actor.y,lift:actor.lift||0,sway:actor.sway||0,scaleX:actor.scaleX||1,scaleY:actor.scaleY||1}:null;
+  }
   function pacedContact(scene,p){
     if(!scene?.pace||!scene.weaponTimeline)return 0;
     return Math.max(0,...scene.pace.contactTimes.map(at=>{
@@ -449,5 +471,5 @@
     }
     return actors;
   }
-  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,playbackProgress,pacedContact});
+  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,playbackProgress,pacedContact,chainMotionTracks,chainMotionPose});
 });

@@ -191,3 +191,15 @@ test('four-step shove preserves authored contacts and slows each committed beat,
  for(let i=0;i<4;i++){assert.equal(A.playbackProgress(v2,i*680+160),(i*150+75)/600);assert.equal(A.playbackProgress(v2,i*680+195),A.playbackProgress(v2,i*680+250));}
  const miss=A.paceScene({...scene,numbers:[]});assert.equal(miss.pace.contactTimes.length,0);assert.equal(miss.pace.knots.filter((k,i)=>i&&k.p===miss.pace.knots[i-1].p).length,0);
 });
+
+test('realtime four-step chain shares the paced punch clock instead of rushing to the endpoint',()=>{
+  const A=require('../public/cultivation/tactical-animation.js');
+  const beats=Array.from({length:4},(_,i)=>A.chainPace({kind:'cast',style:'fist-chain',skill:'dragon-guard',actor:'hero',eventRevision:'1',duration:460,impactStart:.15,parallelImpact:true,numbers:[{uid:'beast',damage:10}],before:[{uid:'hero',x:i,y:0,hp:100,shield:0},{uid:'beast',x:i+1,y:0,hp:100-i*10,shield:0,bot:true}],after:[{uid:'hero',x:i+1,y:0,hp:100,shield:0},{uid:'beast',x:i+2,y:0,hp:90-i*10,shield:0,bot:true}],moves:[{uid:'hero',path:[{x:i,y:0},{x:i+1,y:0}],timing:'chain-advance'},{uid:'beast',path:[{x:i+1,y:0},{x:i+2,y:0}]}]})).map((s,i)=>({...s,started:1000+i*680}));
+  const tracks=A.chainMotionTracks(beats);
+  for(const [index,scene] of beats.entries())for(const ms of [0,160,260,500,679]){
+    const t=scene.started+ms,p=A.playbackProgress(scene,ms),sample=A.sample(scene,p);
+    for(const uid of ['hero','beast']){const pose=A.chainMotionPose(tracks.get(uid),uid,t);assert.ok(pose);assert.equal(pose.x,sample.find(a=>a.uid===uid).x);}
+    if(index===0)assert.ok(A.chainMotionPose(tracks.get('hero'),'hero',t).x<=1);
+  }
+  assert.equal(A.chainMotionPose(tracks.get('hero'),'hero',3720),null);
+});
