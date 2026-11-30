@@ -16,7 +16,7 @@ import { getFirestore, doc, updateDoc, runTransaction } from '../data-store.js';
 (function () {
   'use strict';
 
-  const GOLDEN_CORE_SCORE = 28;
+  const GOLDEN_CORE_SCORE = 80;
   const WASH_COST = 100;
   const Pity = globalThis.QAGoldenCorePity;
   const WASH_FIELD = 'goldenCoreWashV1';
@@ -28,7 +28,7 @@ import { getFirestore, doc, updateDoc, runTransaction } from '../data-store.js';
   ];
   const CSS_HREF = 'cultivation-training-v3.css';
   const REMOTE_FIELD = 'cultivationTraining';
-  const REALM_THRESHOLDS = [68, 188, 428, 788, 1268, 1868];
+  const REALM_THRESHOLDS = [120, 240, 480, 840, 1320, 1920];
 
   const GRADE_WEIGHTS = [
     { grade: 9, chance: 25 },
@@ -539,7 +539,7 @@ import { getFirestore, doc, updateDoc, runTransaction } from '../data-store.js';
   }
 
   function nascentSoulTabMarkup() {
-    if (!nascentUnlocked()) return '<section class="ns-panel"><h3>元嬰未成</h3><p>修為達到 68 後，方可凝聚本命元嬰。</p></section>';
+    if (!nascentUnlocked()) return '<section class="ns-panel"><h3>元嬰未成</h3><p>修為達到 120 後，方可凝聚本命元嬰。</p></section>';
     const getFragmentsButton = '<button type="button" class="ns-get-fragments-btn" data-ns-get-fragments><i class="fa-solid fa-gem" aria-hidden="true"></i><span>去獲取元嬰碎精</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>';
     if (!state.equippedCore) return `<section class="ns-panel"><h3>尚未調御金丹</h3><p>請先在金丹頁調御丹相，再溫養元嬰。</p>${getFragmentsButton}</section>`;
     const player = window.getCurrentUserData?.() || {};

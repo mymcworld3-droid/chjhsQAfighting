@@ -137,7 +137,7 @@ async function start(db,uid,body={},now=Date.now()){
  return db.runTransaction(async tx=>{
   const [p,s,c]=await Promise.all([tx.get(db.collection('users').doc(uid)),tx.get(ref(db,uid)),tx.get(db.collection('gameConfig').doc('artifactCatalogV1'))]);
   if(!p.exists)throw fail('玩家資料不存在',404);
-  const user=p.data();if(Access.score(user)<28)throw fail('金丹境開放試煉之塔',403);
+  const user=p.data();if(Access.score(user)<80)throw fail('金丹境開放試煉之塔',403);
   const record=s.exists?s.data():{version:1,uid,bestFloor:0,totalWins:0,run:null};
   const repeated=replay(record,'start',body,now);if(repeated)return {...repeated,economy:economy(user)};
   if(record.run?.version===2&&record.run?.expiresAtMs>now&&['active','cleared'].includes(record.run.status))return result(record,user,now);

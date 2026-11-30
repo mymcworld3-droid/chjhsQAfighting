@@ -12,8 +12,8 @@
   {stage:'path-qi-five',name:'武器修煉',icon:'book-open',threshold:0},
   {stage:'path-qi-five',name:'武器副本',icon:'mountain',threshold:0},
   {stage:'path-qi-five',name:'每日閉關',icon:'yin-yang',threshold:0},
-  {stage:'path-foundation',name:'鬥法論道',icon:'shield-halved',threshold:6},
-  {stage:'path-mahayana',name:'五仙問鼎',icon:'crown',threshold:1268,currentScoreOnly:true}
+  {stage:'path-foundation',name:'鬥法論道',icon:'shield-halved',threshold:20},
+  {stage:'path-mahayana',name:'五仙問鼎',icon:'crown',threshold:1320,currentScoreOnly:true}
  ].map(Object.freeze));
  function unlocks(stage,{score=0,accessScore=score}={}){
   return modes.filter(m=>m.stage===stage).map(m=>({...m,unlocked:Number(m.currentScoreOnly?score:accessScore)>=m.threshold}));

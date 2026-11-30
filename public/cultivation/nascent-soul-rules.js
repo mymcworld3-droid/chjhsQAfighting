@@ -1,6 +1,6 @@
 import {} from './nascent-growth.js';
 // 元嬰規則純函式：九種丹性皆有唯一對應元嬰；神識與原修為分開儲存。
-export const NASCENT_SOUL_THRESHOLD = 68;
+export const NASCENT_SOUL_THRESHOLD = 120;
 export const NASCENT_SOUL_TYPES = Object.freeze({
   ocean: Object.freeze({ name: '滄海元嬰', trait: '滄海鎮岳', description: '以水勢護身，感悟滄海之力。', tone: 'ocean', icon: '≈' }),
   taichu: Object.freeze({ name: '太初元嬰', trait: '太初還神', description: '調息回元，溫養神魂。', tone: 'gold', icon: '☀' }),

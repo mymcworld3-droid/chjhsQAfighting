@@ -3,7 +3,7 @@ import {} from './innate-ability.js';
 // Battle v2 pure engine: deterministic, replay-safe PvP settlement.
 // No Firebase / DOM dependencies so round rules can be regression-tested independently.
 
-export const NASCENT_SOUL_SCORE = 68;
+export const NASCENT_SOUL_SCORE = 120;
 
 export const BATTLE_V2 = Object.freeze({
   modeVersion: 2,
@@ -157,12 +157,12 @@ export function applyNascentSoulDuelRule(host, guest) {
   };
 }
 
-const NEXT_REALM_THRESHOLDS = [28, 68, 188, 428, 788, 1268, 1868];
+const NEXT_REALM_THRESHOLDS = [80, 120, 240, 480, 840, 1320, 1920];
 function nearBreakthrough(score, grade) {
   const current = Math.max(0, Number(score) || 0);
   const next = NEXT_REALM_THRESHOLDS.find((need) => need > current);
   if (!next) return false;
-  const previous = NEXT_REALM_THRESHOLDS.filter((need) => need <= current).at(-1) || 28;
+  const previous = NEXT_REALM_THRESHOLDS.filter((need) => need <= current).at(-1) || 80;
   const span = Math.max(1, next - previous);
   return current >= next - span * ((20 + (9 - clampGrade(grade)) * 5) / 100);
 }

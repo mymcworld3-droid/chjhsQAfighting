@@ -1,7 +1,7 @@
 // 團本共用設定與顯示時間軸；戰鬥結算由 raid-authority.cjs 負責。
 export const RAID_MVP = Object.freeze({
   modeVersion: 1,
-  minimumScore: 6,
+  minimumScore: 20,
   minimumRealm: '築基期',
   // 每位玩家獨立出題；答完可立刻進入下一題，不等待隊友。
   minQuestionCycleMs: 0,

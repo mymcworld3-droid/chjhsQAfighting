@@ -179,7 +179,7 @@ class Transaction {
       data.stats.totalScore=result.score;
       if(result.state)data.stats.realmDungeonGateV1=result.state;
       if(result.score<Number(desired)&&Number.isFinite(Number(data.stats.rankLevel))){
-        const thresholds=[0,1,2,3,4,5,6,16,22,28,68,188,428,788,1268,1868];
+        const thresholds=[0,1,5,9,13,17,20,40,60,80,120,240,480,840,1320,1920];
         data.stats.rankLevel=Math.min(Number(data.stats.rankLevel),thresholds.findLastIndex(x=>x<=result.score));
       }
     }

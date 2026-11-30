@@ -7,9 +7,9 @@
   // A deliberate choice of archetype costs roughly twenty average fragment drops.
   const redemptionCost = rank => 600 + Math.max(0, rank) * 120;
   const REALMS = Object.freeze([
-    ['golden-core', '金丹', 28], ['nascent-soul', '元嬰', 68], ['spirit', '化神', 188],
-    ['void', '煉虛', 428], ['fusion', '合體', 788], ['mahayana', '渡劫', 1268],
-    ['tribulation', '半仙', 1868], ['immortal', '真仙', 1868]
+    ['golden-core', '金丹', 80], ['nascent-soul', '元嬰', 120], ['spirit', '化神', 240],
+    ['void', '煉虛', 480], ['fusion', '合體', 840], ['mahayana', '渡劫', 1320],
+    ['tribulation', '半仙', 1920], ['immortal', '真仙', 1920]
   ].map(([id, name, need]) => Object.freeze({ id, name, need })));
   const TYPES = Object.freeze([
     ['sword', '逐風飛劍', '飛劍', '劍', 'equip_combo_chance', .03, .007, '連擊率', '劍心', '#7dd3fc'],
@@ -42,10 +42,10 @@
   }))));
   const get = id => ITEMS.find(item => item.id === id) || null;
   function rankFor(score, immortal = false) {
-    if (Number(score) < 28) return -1;
+    if (Number(score) < 80) return -1;
     let rank = 0;
     for (let i = 0; i < REALMS.length - 1; i++) if (Number(score) >= REALMS[i].need) rank = i;
-    return immortal && Number(score) >= 1868 ? 7 : rank;
+    return immortal && Number(score) >= 1920 ? 7 : rank;
   }
   const price = rank => 500 + Math.max(0, rank) * 100;
   const cost = (rank, draws, count) => price(rank) * count - (draws === 0 ? price(rank) - 250 : 0);

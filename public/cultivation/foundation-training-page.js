@@ -1,11 +1,11 @@
 import { equipmentShellMarkup, refineryShellMarkup } from './training-shared-shells.js';
-// 築基期修煉頁：6～27 修為開放背包與煉器，並開放尋器；踏入金丹後交棒給完整修煉模組。
+// 築基期修煉頁：20～79 修為開放背包與煉器，並開放尋器；踏入金丹後交棒給完整修煉模組。
 (function () {
   'use strict';
 
   const CSS_HREF = 'cultivation-training-v3.css';
-  const FOUNDATION_SCORE = 6;
-  const GOLDEN_CORE_SCORE = 28;
+  const FOUNDATION_SCORE = 20;
+  const GOLDEN_CORE_SCORE = 80;
   let lastStage = null;
 
   function score() {

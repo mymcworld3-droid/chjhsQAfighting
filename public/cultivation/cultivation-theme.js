@@ -2,25 +2,25 @@
 (function () {
   'use strict';
 
-  // 煉氣最高五層，修為達 6 即築基；元嬰以後可點亮問道／閉關／洞天修為加成，後期門檻按新成長速度拉長。
+  // 煉氣最高五層，修為達 20 即築基；元嬰以後可點亮問道／閉關／洞天修為加成，後期門檻按新成長速度拉長。
   const REALMS = [
     { name: '凡人', sub: '初入仙途', need: 0 },
     { name: '煉氣', sub: '一層', need: 1 },
-    { name: '煉氣', sub: '二層', need: 2 },
-    { name: '煉氣', sub: '三層', need: 3 },
-    { name: '煉氣', sub: '四層', need: 4 },
-    { name: '煉氣', sub: '五層', need: 5 },
-    { name: '築基', sub: '初期', need: 6 },
-    { name: '築基', sub: '中期', need: 16 },
-    { name: '築基', sub: '後期', need: 22 },
-    { name: '金丹', sub: '丹成一品', need: 28 },
-    { name: '元嬰', sub: '元嬰出竅', need: 68 },
-    { name: '化神', sub: '神念通天', need: 188 },
-    { name: '煉虛', sub: '虛空悟道', need: 428 },
-    { name: '合體', sub: '天地合一', need: 788 },
-    { name: '渡劫', sub: '雷劫問道', need: 1268 },
-    { name: '半仙', sub: '仙門在望', need: 1868 },
-    { name: '真仙', sub: '榜上仙位', need: 1868 }
+    { name: '煉氣', sub: '二層', need: 5 },
+    { name: '煉氣', sub: '三層', need: 9 },
+    { name: '煉氣', sub: '四層', need: 13 },
+    { name: '煉氣', sub: '五層', need: 17 },
+    { name: '築基', sub: '初期', need: 20 },
+    { name: '築基', sub: '中期', need: 40 },
+    { name: '築基', sub: '後期', need: 60 },
+    { name: '金丹', sub: '丹成一品', need: 80 },
+    { name: '元嬰', sub: '元嬰出竅', need: 120 },
+    { name: '化神', sub: '神念通天', need: 240 },
+    { name: '煉虛', sub: '虛空悟道', need: 480 },
+    { name: '合體', sub: '天地合一', need: 840 },
+    { name: '渡劫', sub: '雷劫問道', need: 1320 },
+    { name: '半仙', sub: '仙門在望', need: 1920 },
+    { name: '真仙', sub: '榜上仙位', need: 1920 }
   ];
 
   window.XIUXIAN_REALMS = REALMS.map((realm) => ({ ...realm }));
@@ -89,7 +89,7 @@
           ${grouped.map(realm => {
             const subtitle = realm.name === '煉氣' ? '一至五層' :
               realm.name === '築基' ? '初期 · 中期 · 後期' : realm.sub;
-            const requirement = realm.name === '真仙' ? '1868 修為＋榜上仙位' : `${realm.need} 修為起`;
+            const requirement = realm.name === '真仙' ? '1920 修為＋榜上仙位' : `${realm.need} 修為起`;
             return `<li class="xiuxian-realm-atlas-item" data-current="${current.name === realm.name}">
               ${window.getRealmIconMarkup?.(realm.name) || ''}
               <span class="xiuxian-realm-atlas-name"><strong>${realm.name}</strong><small>${subtitle}</small></span>

@@ -40,11 +40,11 @@ test('login core is isolated from optional cultivation module failures', () => {
   assert.match(main, /\.\/cultivation\/cultivation-theme\.js/);
 });
 
-test('legacy progression gates retain their thresholds while the active registry uses native training', () => {
-  assert.match(progression, /const FOUNDATION_SCORE = 6;/);
-  assert.match(progression, /const GOLDEN_CORE_SCORE = 28;/);
-  assert.match(guard, /const FOUNDATION_SCORE = 6;/);
-  assert.match(guard, /const GOLDEN_CORE_SCORE = 28;/);
+test('progression gates share the updated thresholds while the active registry uses native training', () => {
+  assert.match(progression, /const FOUNDATION_SCORE = 20;/);
+  assert.match(progression, /const GOLDEN_CORE_SCORE = 80;/);
+  assert.match(guard, /const FOUNDATION_SCORE = 20;/);
+  assert.match(guard, /const GOLDEN_CORE_SCORE = 80;/);
   assert.match(guard, /return !!data\(\)\?\.stats;/);
   assert.match(guard, /html:not\(\.training-access-ready\) #nav-training/);
   assert.doesNotMatch(guard, /html:not\(\.golden-core-access-ready\) #training-status-tab/);
@@ -56,7 +56,7 @@ test('legacy progression gates retain their thresholds while the active registry
   assert.match(statusPanel, /className = 'page-section hidden px-4 training-page training-page-v3 initial-status-page'/);
   assert.match(statusPanel, /if \(initialShell && button && !statusActive\) activateStatus\(\)/);
 
-  assert.match(foundationTraining, /const GOLDEN_CORE_SCORE = 28;/);
+  assert.match(foundationTraining, /const GOLDEN_CORE_SCORE = 80;/);
   assert.match(foundationTraining, /value >= FOUNDATION_SCORE && value < GOLDEN_CORE_SCORE/);
   assert.doesNotMatch(foundationTraining, /return migrationReady\(\) && value >= FOUNDATION_SCORE/);
   assert.match(foundationTraining, /data-training-tab="bag"/);
@@ -75,8 +75,8 @@ test('legacy progression gates retain their thresholds while the active registry
   assert.ok(main.indexOf("'./cultivation/manual-training-page.js'") > inventoryIndex);
 });
 
-test('Golden Core UI and effects remain gated behind migration and 28 cultivation', () => {
-  assert.match(training, /const GOLDEN_CORE_SCORE = 28;/);
+test('Golden Core UI and effects remain gated behind migration and 80 cultivation', () => {
+  assert.match(training, /const GOLDEN_CORE_SCORE = 80;/);
   assert.match(guard, /function coreAllowed\(\)/);
   assert.match(guard, /if \(!coreAllowed\(\)\)/);
   assert.match(guard, /resolveGoldenCoreCultivationReward/);

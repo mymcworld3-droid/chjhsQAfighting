@@ -1,6 +1,6 @@
 // 修為與答題統計由主流程一次儲存，避免另一次讀寫扣回獎勵。
 // 築基期以前答對 +1；金丹期起答對 +2、答錯 -1。
-const GOLDEN_CORE_SCORE = 28;
+const GOLDEN_CORE_SCORE = 80;
 const PRE_GOLDEN_CORE_GAIN = 1;
 const GOLDEN_CORE_GAIN = 2;
 
@@ -36,7 +36,7 @@ export function applyCultivationReward(stats, isCorrect, { soulBonusGain: suppli
   // 左脈「悟道」以主流程的玩家存檔為準，不依賴技能樹介面的載入或快取。
   // 未提供存檔加成的舊呼叫仍可使用介面 getter；存檔 helper 已驗證金丹啟用狀態。
   const hasSavedSoulBonus = suppliedSoulBonusGain !== undefined;
-  const soulBonusGain = isCorrect && (hasSavedSoulBonus || goldenCoreEnabled) && scoreBeforeAnswer >= 68
+  const soulBonusGain = isCorrect && (hasSavedSoulBonus || goldenCoreEnabled) && scoreBeforeAnswer >= 120
     ? Math.max(0, Math.min(10, Math.floor(Number(hasSavedSoulBonus
       ? suppliedSoulBonusGain : window.getNascentSoulCultivationBonuses?.()?.solo) || 0)))
     : 0;

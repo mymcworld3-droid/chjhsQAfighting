@@ -12,7 +12,7 @@
   }
   function answerCultivation(player) {
     const score = Number(player?.totalScore);
-    const base = Number.isFinite(score) && score >= 28 ? 2 : 1;
+    const base = Number.isFinite(score) && score >= 80 ? 2 : 1;
     const bonus = Number(player?.cultivationBonus);
     return base + (Number.isFinite(bonus) ? Math.min(10, Math.max(0, Math.floor(bonus))) : 0);
   }

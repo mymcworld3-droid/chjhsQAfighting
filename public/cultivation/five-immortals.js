@@ -4,7 +4,7 @@ import { playerRepository } from './data/player-repository.js';
 (function () {
   'use strict';
 
-  const TRIBULATION_SCORE = 1268;
+  const TRIBULATION_SCORE = 1320;
   const QUIZ_LEVEL = '國中三年級';
   const ELEMENTARY_QUIZ_LEVEL = '國小高年級';
   const QUIZ_DIFFICULTY = 'medium';
@@ -413,7 +413,7 @@ import { playerRepository } from './data/player-repository.js';
       box = document.createElement('section');
       box.id = 'five-immortals';
       box.className = 'five-immortals';
-      box.innerHTML = `<div class="five-immortals-head"><h3>九州五大仙</h3><button id="five-immortals-help" class="five-immortals-help" type="button" aria-label="查看五大仙遊戲方式" aria-expanded="false" title="遊戲方式">!</button></div><div id="five-immortals-guide" class="five-immortal-guide" hidden><p>渡劫以上方可問鼎 · 依學制出題 · 一錯即止 · 1868 修為先入半仙 · 榜上五席方為真仙</p><div class="five-immortal-rule"><div><span>境界門檻</span><b>渡劫 · 1268 修為</b></div><div><span>問鼎方式</span><b>連續答對直到答錯</b></div><div><span>挑戰限制</span><b>無限次嘗試</b></div></div><p class="five-immortal-extra">每一仙位對應固定科目；挑戰沒有總題數，也沒有次數限制。一路答到第一次答錯為止，只有嚴格超過目前紀錄才能奪位，同分不換榜；每名修士同時只能據有一席仙位。真仙境界須同時達到 1868 修為並在榜；掉榜後恢復半仙，修為保留。</p></div><div id="five-immortal-list" class="podium-container"></div><div id="five-immortal-lock" class="five-locked"></div>`;
+      box.innerHTML = `<div class="five-immortals-head"><h3>九州五大仙</h3><button id="five-immortals-help" class="five-immortals-help" type="button" aria-label="查看五大仙遊戲方式" aria-expanded="false" title="遊戲方式">!</button></div><div id="five-immortals-guide" class="five-immortal-guide" hidden><p>渡劫以上方可問鼎 · 依學制出題 · 一錯即止 · 1920 修為先入半仙 · 榜上五席方為真仙</p><div class="five-immortal-rule"><div><span>境界門檻</span><b>渡劫 · 1320 修為</b></div><div><span>問鼎方式</span><b>連續答對直到答錯</b></div><div><span>挑戰限制</span><b>無限次嘗試</b></div></div><p class="five-immortal-extra">每一仙位對應固定科目；挑戰沒有總題數，也沒有次數限制。一路答到第一次答錯為止，只有嚴格超過目前紀錄才能奪位，同分不換榜；每名修士同時只能據有一席仙位。真仙境界須同時達到 1920 修為並在榜；掉榜後恢復半仙，修為保留。</p></div><div id="five-immortal-list" class="podium-container"></div><div id="five-immortal-lock" class="five-locked"></div>`;
       const anchor = rank.querySelector('.glass-panel') || rank.firstElementChild;
       if (anchor) anchor.before(box); else rank.prepend(box);
     }

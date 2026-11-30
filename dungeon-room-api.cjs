@@ -115,7 +115,7 @@ const safeName=(value,uid)=>{
 };
 const REALM_TIERS=Object.freeze([
   [1868,'渡劫'],[1268,'大乘'],[788,'合體'],[428,'煉虛'],
-  [188,'化神'],[68,'元嬰'],[28,'金丹'],[6,'築基'],[0,'凡人']
+  [240,'化神'],[120,'元嬰'],[80,'金丹'],[20,'築基'],[0,'凡人']
 ]);
 const dungeonTrialVitals=(player,uid)=>{
   // Identical trusted HP calculation and artifact exclusion as tactical PvE.

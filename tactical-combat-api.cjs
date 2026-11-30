@@ -620,12 +620,12 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
     const target=candidate?exists(await tx.get(db.collection(ROOMS).doc(candidate))):null;
     if(wanted&&(!target||target.mode!=='pvp'||target.status!=='waiting'||target.createdAtMs<now-15*60000))throw error('此戰場已開始或已失效');
     const a=playerActor(user,uid,selection,exists(catalogSnap)||{},exists(manualSnap));
-    if(mode==='pvp'&&a.trainingAccessScore<6)throw error('築基期解鎖鬥法論道');
+    if(mode==='pvp'&&a.trainingAccessScore<20)throw error('築基期解鎖鬥法論道');
     let s;
     if(target&&target.status==='waiting'&&!target.actors.some(p=>p.uid===uid)&&target.createdAtMs>now-15*60000){
       s=Rules.join(target,a,now);s.actors.find(p=>p.uid===uid).knowledgeScope=a.knowledgeScope;
       // Keep the existing lower-realm nascent-soul suppression rule.
-      for(const p of s.actors){const other=s.actors.find(o=>o.uid!==p.uid);if((other.trainingAccessScore||other.totalScore||0)<68){
+      for(const p of s.actors){const other=s.actors.find(o=>o.uid!==p.uid);if((other.trainingAccessScore||other.totalScore||0)<120){
         if(p.baseAtk)p.atk=p.baseAtk;if(p.baseMaxHp){p.hp=p.maxHp=p.baseMaxHp;}
       }}
     }else if(prior?.status==='waiting')return snapshot(prior,uid);
@@ -956,8 +956,8 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt){
       // Main progression awards +1 before 金丹, +2 from 金丹 onward;
       // learning bonuses use the exact main solo rule, not tactical guesses.
       // Existing server-authoritative battle tally remains separate.
-      cultivation=correct?(previousScore>=28?2:1)+Growth.cultivation(user,'solo')+learningReward.gain
-        :previousScore>=28?-1:0;
+      cultivation=correct?(previousScore>=80?2:1)+Growth.cultivation(user,'solo')+learningReward.gain
+        :previousScore>=80?-1:0;
       if(correct){
         const manual=exists(await tx.get(db.collection(MANUALS).doc(uid)));
         answerBonus=AnswerBonus.award(stats.answerCultivationV1,cultivation,true,AnswerBonus.maxedWeapons(manual,Manuals));

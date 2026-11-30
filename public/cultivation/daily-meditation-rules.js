@@ -1,15 +1,15 @@
 // 每日閉關數值表。獎勵由境界與連續天數決定，不套用一般答題／法寶倍率。
 const DAILY_MEDITATION_REALMS = Object.freeze([
   { min: 0, name: '煉氣', cultivation: 1, gold: 10 },
-  { min: 6, name: '築基', cultivation: 2, gold: 20 },
-  { min: 28, name: '金丹', cultivation: 3, gold: 30 },
-  { min: 68, name: '元嬰', cultivation: 4, gold: 45 },
-  { min: 188, name: '化神', cultivation: 5, gold: 60 },
-  { min: 428, name: '煉虛', cultivation: 6, gold: 80 },
-  { min: 642, name: '合體', cultivation: 7, gold: 100 },
-  { min: 1268, name: '渡劫', cultivation: 8, gold: 130 },
-  { min: 1868, name: '半仙', cultivation: 9, gold: 160 },
-  { min: 2588, name: '仙道精進', cultivation: 10, gold: 200 }
+  { min: 20, name: '築基', cultivation: 2, gold: 20 },
+  { min: 80, name: '金丹', cultivation: 3, gold: 30 },
+  { min: 120, name: '元嬰', cultivation: 4, gold: 45 },
+  { min: 240, name: '化神', cultivation: 5, gold: 60 },
+  { min: 480, name: '煉虛', cultivation: 6, gold: 80 },
+  { min: 840, name: '合體', cultivation: 7, gold: 100 },
+  { min: 1320, name: '渡劫', cultivation: 8, gold: 130 },
+  { min: 1920, name: '半仙', cultivation: 9, gold: 160 },
+  { min: 2640, name: '仙道精進', cultivation: 10, gold: 200 }
 ]);
 const DAILY_MEDITATION_STREAKS = Object.freeze([
   { min: 1, cultivation: 0, gold: 0 },

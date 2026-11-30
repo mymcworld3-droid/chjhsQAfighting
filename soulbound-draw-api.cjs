@@ -42,7 +42,7 @@ async function transaction(db, uid, action = 'view', body = {}, random = () => c
     if (user.uid && user.uid !== uid) throw fail('玩家身分不符', 403);
     state.draws = number(state.draws);
     const group = educationCohort(user.profile?.educationLevel);
-    const seats = group && access.score(user) >= 1868 ? await Promise.all([...ROLE_IDS].map(role =>
+    const seats = group && access.score(user) >= 1920 ? await Promise.all([...ROLE_IDS].map(role =>
       tx.get(db.collection('worldImmortals').doc(group + '__' + role)))) : [];
     const immortal = seats.some(s => s.exists && s.data()?.uid === uid && s.data()?.cohort === group);
     const rank = pool.rankFor(access.score(user), immortal);

@@ -2,13 +2,13 @@ import { getApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.j
 import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import { getFirestore, doc, updateDoc } from '../data-store.js';
 
-// 築基開鬥法、金丹 28 開內丹；仙盟與班級不受境界限制。
+// 築基開鬥法、金丹 80 開內丹；仙盟與班級不受境界限制。
 (function () {
   'use strict';
 
-  const FOUNDATION_SCORE = 6;
+  const FOUNDATION_SCORE = 20;
   const LEGACY_HIGH_REALM_SCORE = 150;
-  const GOLDEN_CORE_SCORE = 28;
+  const GOLDEN_CORE_SCORE = 80;
   const MIGRATION_FIELD = 'progressionMigrationV2';
   const MIGRATION_VERSION = 2;
   const PILL_FIELD = 'revivalPills';
@@ -17,21 +17,21 @@ import { getFirestore, doc, updateDoc } from '../data-store.js';
   const FALLBACK_REALMS = [
     { name: '凡人', sub: '初入仙途', need: 0 },
     { name: '煉氣', sub: '一層', need: 1 },
-    { name: '煉氣', sub: '二層', need: 2 },
-    { name: '煉氣', sub: '三層', need: 3 },
-    { name: '煉氣', sub: '四層', need: 4 },
-    { name: '煉氣', sub: '五層', need: 5 },
-    { name: '築基', sub: '初期', need: 6 },
-    { name: '築基', sub: '中期', need: 16 },
-    { name: '築基', sub: '後期', need: 22 },
-    { name: '金丹', sub: '丹成一品', need: 28 },
-    { name: '元嬰', sub: '元嬰出竅', need: 68 },
-    { name: '化神', sub: '神念通天', need: 188 },
-    { name: '煉虛', sub: '虛空悟道', need: 428 },
-    { name: '合體', sub: '天地合一', need: 788 },
-    { name: '渡劫', sub: '雷劫問道', need: 1268 },
-    { name: '半仙', sub: '仙門在望', need: 1868 },
-    { name: '真仙', sub: '榜上仙位', need: 1868 }
+    { name: '煉氣', sub: '二層', need: 5 },
+    { name: '煉氣', sub: '三層', need: 9 },
+    { name: '煉氣', sub: '四層', need: 13 },
+    { name: '煉氣', sub: '五層', need: 17 },
+    { name: '築基', sub: '初期', need: 20 },
+    { name: '築基', sub: '中期', need: 40 },
+    { name: '築基', sub: '後期', need: 60 },
+    { name: '金丹', sub: '丹成一品', need: 80 },
+    { name: '元嬰', sub: '元嬰出竅', need: 120 },
+    { name: '化神', sub: '神念通天', need: 240 },
+    { name: '煉虛', sub: '虛空悟道', need: 480 },
+    { name: '合體', sub: '天地合一', need: 840 },
+    { name: '渡劫', sub: '雷劫問道', need: 1320 },
+    { name: '半仙', sub: '仙門在望', need: 1920 },
+    { name: '真仙', sub: '榜上仙位', need: 1920 }
   ];
 
   let migrating = false;
@@ -151,7 +151,7 @@ import { getFirestore, doc, updateDoc } from '../data-store.js';
         return;
       }
 
-      const deducted = Math.max(0, originalScore - FOUNDATION_SCORE);
+      const deducted = Math.max(0, originalScore - 6);
       const grantedPills = Math.ceil((deducted / 2) / PILL_GAIN);
       const spiritStones = Math.round((deducted / 2) * 2);
       const newGold = Math.max(0, Number(data.stats.gold) || 0) + spiritStones;

@@ -86,7 +86,7 @@ export const STORY_CHAPTERS = Object.freeze([
   Object.freeze({
     id: 'qi-five-dongtian',
     order: 2,
-    minScore: 5,
+    minScore: 17,
     realm: '煉氣五層',
     title: '第二章 · 竹簡天尊',
     subtitle: '一場讓人不敢荒廢功課的夢',

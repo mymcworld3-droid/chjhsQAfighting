@@ -18,7 +18,7 @@ const seatId=(cohort,role)=>cohort+'__'+role;
 function eligible(user,cohort){return !!user&&count(user.stats?.totalScore)>=TRIBULATION_SCORE&&educationCohort(user.profile?.educationLevel)===cohort;}
 function checkPlayer(user,cohort){
   if(!user)throw fail('玩家資料不存在',404);
-  if(count(user.stats?.totalScore)<TRIBULATION_SCORE)throw fail('渡劫境（1268 修為）以上才能問鼎仙位',403);
+  if(count(user.stats?.totalScore)<TRIBULATION_SCORE)throw fail('渡劫境（1320 修為）以上才能問鼎仙位',403);
   if(!cohort||educationCohort(user.profile?.educationLevel)!==cohort)throw fail('年級已變更，請返回自己的仙榜',409);
 }
 function revision(seat){return seat?clean(seat.avatarRevision,100)||crypto.createHash('sha256').update(JSON.stringify([seat.uid,seat.claimedAt||null,seat.challengeScore||0])).digest('hex'):'';}
@@ -58,7 +58,7 @@ async function start(db,uid,body={},now=Date.now()){
     const config=configSnap.data()||{},challenger=Combat.snapshot(uid,user,config);
     let defender=target?.avatarVersion===2&&target.avatar?structuredClone(target.avatar):
       target?Combat.snapshot(target.uid,ownerSnap.data(),config):
-        Combat.snapshot('npc-'+role,{displayName:ROLES[role].name+'鎮殿化身',stats:{attack:160,maxHp:1000,totalScore:1268}},config);
+        Combat.snapshot('npc-'+role,{displayName:ROLES[role].name+'鎮殿化身',stats:{attack:160,maxHp:1000,totalScore:1320}},config);
     // Defending against your own snapshot is practice. Distinct IDs are required
     // for combat seeds and winner selection even when both builds share an owner.
     defender.uid='avatar-'+(target?.uid||role);defender.hp=defender.maxHp;

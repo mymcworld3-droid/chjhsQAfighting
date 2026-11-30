@@ -1,7 +1,7 @@
 // 煉虛返璞重修：累積修為不歸零，顯示與下一境進度改走半程重修。
 (function (root) {
   'use strict';
-  const START=428, REQUIRED=214, FUSION=START+REQUIRED;
+  const START=480, REQUIRED=214, FUSION=START+REQUIRED;
   const PHASES=Object.freeze([
     {baseName:'煉氣',sub:'返璞重修',need:START},
     {baseName:'築基',sub:'重修築基',need:START+6/2},

@@ -1,4 +1,4 @@
-// 1868 修為且持有自己學制的有效五大仙仙位，才能晉入真仙。
+// 1920 修為且持有自己學制的有效五大仙仙位，才能晉入真仙。
 (function () {
   const roles = new Set(['ru-xian', 'fa-xian', 'suan-xian', 'xuan-xian', 'wai-xian']);
   const cohorts = ['elementary', 'junior'];
@@ -17,7 +17,7 @@
     window.dispatchEvent(new Event('xiuxian:immortals-updated'));
   };
   window.isTrueImmortal = (score, uid = window.getRealmUserUid?.()) => {
-    if (!window.trueImmortalBoardReady || Number(score) < 1868 || !uid) return false;
+    if (!window.trueImmortalBoardReady || Number(score) < 1920 || !uid) return false;
     const owned = members.get(uid);
     if (!owned?.size) return false;
     if (uid !== window.getRealmUserUid?.()) return true;

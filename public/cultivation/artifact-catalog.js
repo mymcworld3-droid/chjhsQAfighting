@@ -36,15 +36,15 @@ import {} from './soulbound-pool.js';
 export const ARTIFACT_REALMS = Object.freeze([
   { id: 'mortal', name: '凡人', order: 0, need: 0 },
   { id: 'qi', name: '煉氣', order: 1, need: 1 },
-  { id: 'foundation', name: '築基', order: 2, need: 6 },
-  { id: 'golden-core', name: '金丹', order: 3, need: 28 },
-  { id: 'nascent-soul', name: '元嬰', order: 4, need: 68 },
-  { id: 'spirit', name: '化神', order: 5, need: 188 },
-  { id: 'void', name: '煉虛', order: 6, need: 428 },
-  { id: 'fusion', name: '合體', order: 7, need: 788 },
-  { id: 'mahayana', name: '渡劫', order: 8, need: 1268 },
-  { id: 'tribulation', name: '半仙', order: 9, need: 1868 },
-  { id: 'immortal', name: '真仙', order: 10, need: 1868 }
+  { id: 'foundation', name: '築基', order: 2, need: 20 },
+  { id: 'golden-core', name: '金丹', order: 3, need: 80 },
+  { id: 'nascent-soul', name: '元嬰', order: 4, need: 120 },
+  { id: 'spirit', name: '化神', order: 5, need: 240 },
+  { id: 'void', name: '煉虛', order: 6, need: 480 },
+  { id: 'fusion', name: '合體', order: 7, need: 840 },
+  { id: 'mahayana', name: '渡劫', order: 8, need: 1320 },
+  { id: 'tribulation', name: '半仙', order: 9, need: 1920 },
+  { id: 'immortal', name: '真仙', order: 10, need: 1920 }
 ]);
 
 export const ARTIFACT_EQUIP_SLOTS = Object.freeze(['本命法寶', '護身法寶', '佩飾法寶', '輔助法寶']);

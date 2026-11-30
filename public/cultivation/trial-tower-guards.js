@@ -3,7 +3,7 @@
  'use strict';
  const MAX_FLOOR=100;
  const VERSION='novel-projections-v2-varied';
- const REALMS=[['煉氣期',0],['築基期',6],['金丹期',28],['元嬰期',68],['化神期',188],['合體期',642],['大乘期',1000],['半仙',1268],['真仙',1868],['超脫',2800]];
+ const REALMS=[['煉氣期',0],['築基期',20],['金丹期',80],['元嬰期',120],['化神期',240],['煉虛期',480],['合體期',840],['渡劫期',1320],['半仙',1920],['真仙',1920],['超脫',2800]];
  // Tower realms describe scaled projections, not the characters' novel cultivation.
  const ROSTER=Object.freeze([
   ['tiger-demon','虎妖','山林妖患','以山神之名盤踞山林的虎妖。'],

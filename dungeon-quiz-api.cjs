@@ -221,8 +221,8 @@ async function answer(dbA,dbC,uid,input,now=Date.now()){
         id:q.adaptive.questionId||q.id,correct,skipped:false,help,at:now
       });
     const beforeScore=countOf(stats.totalScore);
-    let cultivation=correct?(beforeScore>=28?2:1)+Growth.cultivation(user,'solo')+learningReward.gain:
-      beforeScore>=28?-1:0;
+    let cultivation=correct?(beforeScore>=80?2:1)+Growth.cultivation(user,'solo')+learningReward.gain:
+      beforeScore>=80?-1:0;
     let answerBonus=null;
     if(correct){
       const manualSnap=await tx.get(dbA.collection('tacticalManuals').doc(uid));

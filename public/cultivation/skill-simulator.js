@@ -20,7 +20,7 @@ const hero=()=>state.actors.find(actor=>actor.uid===uid);
 const announce=text=>{$('#message').textContent=text;};
 function newBattle(){
   const battle=R.create({id:'manual-practice-'+Date.now()+'-'+(++battleSerial),mode:'pve',players:[{
-    uid,name:'修士',atk:200,maxHp:20000,trainingAccessScore:1868,manualSkills:[chosen.id]
+    uid,name:'修士',atk:200,maxHp:20000,trainingAccessScore:1920,manualSkills:[chosen.id]
   }]});
   battle.width=11;battle.height=9;battle.ground=Array(99).fill(0);battle.blocks=[];
   const player=battle.actors[0];Object.assign(player,{x:3,y:4,stamina:10});

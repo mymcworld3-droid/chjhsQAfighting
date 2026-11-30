@@ -12,11 +12,11 @@ const SVG = 'http://www.w3.org/2000/svg';
 const PAGE = 'page-training';
 const tabPlace = { core: 'meditation', 'nascent-soul': 'meditation', refinery: 'forge', bag: 'vault', equipment: 'vault', status: 'status' };
 const DETAIL_TABS = [
-  { id: 'core', name: '金丹', icon: 'fa-circle-dot', threshold: 28, unlock: '金丹境解鎖' },
-  { id: 'nascent-soul', name: '元嬰', icon: 'fa-child-reaching', threshold: 68, unlock: '元嬰境解鎖' },
-  { id: 'refinery', name: '煉器', icon: 'fa-hammer', threshold: 6, unlock: '築基期解鎖' },
-  { id: 'equipment', name: '裝備', icon: 'fa-shield-halved', threshold: 6, unlock: '築基期解鎖' },
-  { id: 'bag', name: '背包', icon: 'fa-box-open', threshold: 6, unlock: '築基期解鎖' }
+  { id: 'core', name: '金丹', icon: 'fa-circle-dot', threshold: 80, unlock: '金丹境解鎖' },
+  { id: 'nascent-soul', name: '元嬰', icon: 'fa-child-reaching', threshold: 120, unlock: '元嬰境解鎖' },
+  { id: 'refinery', name: '煉器', icon: 'fa-hammer', threshold: 20, unlock: '築基期解鎖' },
+  { id: 'equipment', name: '裝備', icon: 'fa-shield-halved', threshold: 20, unlock: '築基期解鎖' },
+  { id: 'bag', name: '背包', icon: 'fa-box-open', threshold: 20, unlock: '築基期解鎖' }
 ];
 let page, map, scenery, plane, bar, background, resizeObserver, pageObserver;
 let orientation = '', scheduled = false, running = false, navigation = null;
@@ -78,11 +78,11 @@ function updateDetailTabs() {
     button.classList.toggle('is-locked', locked);
     if(def.id==='nascent-soul') {
       const label=button.querySelector('span');
-      if(label)label.textContent=score>=188?'元神':'元嬰';
+      if(label)label.textContent=score>=240?'元神':'元嬰';
     }
     button.setAttribute('role', 'tab');
     button.setAttribute('aria-disabled', String(locked));
-    const displayName=def.id==='nascent-soul'&&score>=188?'元神':def.name;
+    const displayName=def.id==='nascent-soul'&&score>=240?'元神':def.name;
     button.setAttribute('aria-label', locked ? `${displayName}，${def.unlock}` : displayName);
     button.title = locked ? def.unlock : '';
     return button;

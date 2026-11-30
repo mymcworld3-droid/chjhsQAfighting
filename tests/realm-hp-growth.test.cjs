@@ -9,12 +9,12 @@ const Access=require('../public/cultivation/training-access-rules.js');
 const Raid=require('../raid-authority.cjs');
 
 test('each breakthrough after Foundation adds 100 max HP, once per realm',()=>{
-  for(const [cultivation,bonus] of [[0,0],[5,0],[6,0],[27,0],[28,100],[67,100],
-    [68,200],[187,200],[188,300],[427,300],[428,400],[788,500],
-    [1268,600],[1868,700],[99999,700]]) {
+  for(const [cultivation,bonus] of [[0,0],[17,0],[20,0],[79,0],[80,100],[119,100],
+    [120,200],[239,200],[240,300],[479,300],[480,400],[840,500],
+    [1320,600],[1920,700],[99999,700]]) {
     assert.equal(Access.hpBonus({stats:{totalScore:cultivation}}),bonus,`score ${cultivation}`);
   }
-  const attained={stats:{totalScore:30},trainingAccess:{version:1,highestRealmScore:188}};
+  const attained={stats:{totalScore:82},trainingAccess:{version:2,highestRealmScore:240}};
   assert.equal(Access.hpBonus(attained),300,'previously earned realm HP remains after score deduction');
   const legacy={stats:{totalScore:2},cultivationTraining:{
     announced:true,equippedCore:{type:'sword'}},nascentSoulGrowth:{version:1,branches:{attack:1}}};
@@ -22,7 +22,7 @@ test('each breakthrough after Foundation adds 100 max HP, once per realm',()=>{
 });
 
 test('browser combat applies earned realm HP and ignores retired nascent wrappers without saving it',()=>{
-  const user={stats:{attack:200,hp:900,maxHp:1000,totalScore:188}};
+  const user={stats:{attack:200,hp:900,maxHp:1000,totalScore:240}};
   const window={QATrainingAccessRules:Access,getCurrentUserData:()=>user,getNascentSoulBattleSnapshot:()=>null,
     addEventListener:()=>{}};
   const document={readyState:'loading',addEventListener:()=>{}};
@@ -33,12 +33,12 @@ test('browser combat applies earned realm HP and ignores retired nascent wrapper
   window.getNascentSoulBattleSnapshot=()=>({attackFlat:35,maxHpFlat:250});
   assert.deepEqual(JSON.parse(JSON.stringify(window.getCombatStats())),{attack:200,maxHp:1300,hp:1170});
   assert.equal(user.stats.maxHp,1000,'stored base maxHp must not be inflated');
-  user.stats.totalScore=27;
+  user.stats.totalScore=79;
   assert.equal(window.getCombatStats().maxHp,1000,'below Golden Core has no realm or retired soul bonus');
 });
 
 test('server trusted raid HP matches the browser even with retired growth saved on the account',()=>{
-  const user={stats:{attack:200,maxHp:1000,totalScore:188}};
+  const user={stats:{attack:200,maxHp:1000,totalScore:240}};
   const plain=Raid.trustedRaidPlayerSnapshot(user,'h');
   assert.equal(plain.maxHp,1300);
   assert.equal(plain.baseMaxHp,1300);
@@ -53,7 +53,7 @@ test('server trusted raid HP matches the browser even with retired growth saved 
 });
 
 test('combat power UI explicitly includes realm HP, without counting it as an equipped artifact',()=>{
-  const user={stats:{attack:200,maxHp:1000,totalScore:188}};
+  const user={stats:{attack:200,maxHp:1000,totalScore:240}};
   const window={getCurrentUserData:()=>user,
     getEquippedGoldenCoreBattleSnapshot:()=>null,getNascentSoulBattleSnapshot:()=>null};
   const context={window,QATrainingAccessRules:Access,QASoulboundPool:require('../public/cultivation/soulbound-pool.js'),

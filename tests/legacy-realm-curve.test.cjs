@@ -7,14 +7,14 @@ const legacy = readFileSync(join(__dirname, '../public/main-legacy.js'), 'utf8')
 
 test('legacy login core uses the same cultivation realm curve', () => {
   const expected = [
-    ['金丹', 28],
-    ['元嬰', 68],
-    ['化神', 188],
-    ['煉虛', 428],
-    ['合體', 788],
-    ['渡劫', 1268],
-    ['半仙', 1868],
-    ['真仙', 1868]
+    ['金丹', 80],
+    ['元嬰', 120],
+    ['化神', 240],
+    ['煉虛', 480],
+    ['合體', 840],
+    ['渡劫', 1320],
+    ['半仙', 1920],
+    ['真仙', 1920]
   ];
 
   for (const [name, need] of expected) {

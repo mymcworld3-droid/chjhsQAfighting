@@ -6,7 +6,7 @@ import { doc, runTransaction } from '../data-store.js';
 // changes stats.totalScore, battle matchmaking or the cultivation reward curve.
 const Rules = globalThis.QATrainingAccessRules;
 const accounts = new Map();
-const cacheKey = uid => `qa-training-access-v1:${uid}`;
+const cacheKey = uid => `qa-training-access-v2:${uid}`;
 const data = () => window.getCurrentUserData?.();
 function account() {
   const uid = getMainUser()?.uid, player = data();
@@ -41,7 +41,7 @@ async function persist(state) {
       if (!snapshot.exists()) throw new Error('玩家資料尚未準備完成');
       const remote = snapshot.data();
       const next = Rules.record(remote, observed);
-      if (remote.trainingAccess?.version !== 1 || Rules.savedScore(remote) < next.highestRealmScore) {
+      if (remote.trainingAccess?.version !== 2 || Rules.savedScore(remote) < next.highestRealmScore) {
         tx.update(ref, { trainingAccess: next });
       }
       return next;

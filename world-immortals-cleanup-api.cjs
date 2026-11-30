@@ -3,7 +3,7 @@
 // and delete invalid placements, using an authenticated server transaction.
 const { playerRepository } = require('./server-repositories.cjs');
 const { PROJECT_IDS } = require('./firebase-admin-projects.cjs');
-const TRIBULATION_SCORE = 1268;
+const TRIBULATION_SCORE = 1320;
 const ROLE_IDS = new Set(['ru-xian','fa-xian','suan-xian','xuan-xian','wai-xian']);
 const COHORTS = ['elementary','junior'];
 

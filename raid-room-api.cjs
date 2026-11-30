@@ -667,7 +667,7 @@ function createHandler({
             correct,
             cultivationGain: correct ? 1 : 0,
             goldGain: correct ? answerGold.perCorrect(me.totalScore) : 0,
-            spiritGain: correct && finite(me.totalScore) >= 68 ? 1 : 0,
+            spiritGain: correct && finite(me.totalScore) >= 120 ? 1 : 0,
             correctIndex: question.answerIndex,
             explanation: cleanString(question.explanation || '', 3000),
             damage: dealt,

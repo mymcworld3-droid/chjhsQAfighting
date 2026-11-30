@@ -11,14 +11,14 @@
   // Exactly the existing cultivation score cutoffs, with human-readable realm labels.
   const REALMS=Object.freeze([
     {name:'煉氣',score:1,stage:1,exp:20},
-    {name:'築基',score:6,stage:5,exp:35},
-    {name:'金丹',score:28,stage:10,exp:55},
-    {name:'元嬰',score:68,stage:20,exp:85},
-    {name:'化神',score:188,stage:35,exp:120},
-    {name:'煉虛',score:428,stage:55,exp:170},
-    {name:'合體',score:788,stage:80,exp:235},
-    {name:'渡劫',score:1268,stage:110,exp:320},
-    {name:'真仙',score:1868,stage:150,exp:430}
+    {name:'築基',score:20,stage:5,exp:35},
+    {name:'金丹',score:80,stage:10,exp:55},
+    {name:'元嬰',score:120,stage:20,exp:85},
+    {name:'化神',score:240,stage:35,exp:120},
+    {name:'煉虛',score:480,stage:55,exp:170},
+    {name:'合體',score:840,stage:80,exp:235},
+    {name:'渡劫',score:1320,stage:110,exp:320},
+    {name:'真仙',score:1920,stage:150,exp:430}
   ].map(Object.freeze));
   const normalizedScore=value=>Number.isFinite(Number(value))?
     Math.max(0,Math.floor(Number(value))):0;

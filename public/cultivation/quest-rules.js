@@ -25,25 +25,25 @@
   const LEGACY_PATH = [
     quest('path-scope', '立下修習卷', '在設定的範圍設定選擇至少一項學習範圍，並儲存出題範圍。', 'scope', 1, 30, 0, 'scope'),
     quest('path-first-answer', '初次問道', '問道答對 1 題，踏出修行第一步。', 'solo', 1, 30, 0, 'solo'),
-    quest('path-qi-five', '引氣入體', '修為達 5，晉至煉氣五層。', 'score', 5, 50, 0, 'solo'),
+    quest('path-qi-five', '引氣入體', '修為達 17，晉至煉氣五層。', 'score', 17, 50, 0, 'solo'),
     quest('path-meditation', '靜心一日', '完成 1 次每日閉關，不要求全對。', 'meditation', 1, 40, 0, 'meditation'),
-    quest('path-foundation', '築基立道', '修為達 6，晉至築基初期。', 'score', 6, 100, 0, 'solo'),
-    quest('path-duel', '以武會友', '完成 1 場正式鬥法，勝負皆計。', 'battle', 1, 100, 1, 'battle', 6),
+    quest('path-foundation', '築基立道', '修為達 20，晉至築基初期。', 'score', 20, 100, 0, 'solo'),
+    quest('path-duel', '以武會友', '完成 1 場正式鬥法，勝負皆計。', 'battle', 1, 100, 1, 'battle', 20),
     quest('path-cave', '尋訪洞天', '完成 1 次洞天答題並結算。', 'dongtian', 1, 100, 1, 'dongtian'),
     quest('path-solo-ten', '十問明心', '累計問道答對 10 題。', 'solo', 10, 120, 1, 'solo'),
-    quest('path-golden', '丹成大道', '修為達 28，晉至金丹。', 'score', 28, 200, 0, 'solo'),
-    quest('path-raid-one', '同門共戰', '成功通關團本 1 次。', 'raid', 1, 150, 2, 'raid', 6, { 'raid-refine-key-ii': 1 }),
-    quest('path-raid-three', '並肩破敵', '累計成功通關團本 3 次。', 'raid', 3, 250, 2, 'raid', 6, { 'raid-refine-key-iii': 1 }),
-    quest('path-nascent', '元嬰出竅', '修為達 68，晉至元嬰。', 'score', 68, 350, 0, 'solo'),
-    quest('path-duel-five', '鬥法磨心', '累計完成 5 場正式鬥法。', 'battle', 5, 250, 2, 'battle', 6),
-    quest('path-raid-ten', '護宗十戰', '累計成功通關團本 10 次。', 'raid', 10, 350, 3, 'raid', 6, { 'raid-refine-key-iii': 2 }),
-    quest('path-spirit', '神念通天', '修為達 188，晉至化神。', 'score', 188, 500, 0, 'solo'),
+    quest('path-golden', '丹成大道', '修為達 80，晉至金丹。', 'score', 80, 200, 0, 'solo'),
+    quest('path-raid-one', '同門共戰', '成功通關團本 1 次。', 'raid', 1, 150, 2, 'raid', 20, { 'raid-refine-key-ii': 1 }),
+    quest('path-raid-three', '並肩破敵', '累計成功通關團本 3 次。', 'raid', 3, 250, 2, 'raid', 20, { 'raid-refine-key-iii': 1 }),
+    quest('path-nascent', '元嬰出竅', '修為達 120，晉至元嬰。', 'score', 120, 350, 0, 'solo'),
+    quest('path-duel-five', '鬥法磨心', '累計完成 5 場正式鬥法。', 'battle', 5, 250, 2, 'battle', 20),
+    quest('path-raid-ten', '護宗十戰', '累計成功通關團本 10 次。', 'raid', 10, 350, 3, 'raid', 20, { 'raid-refine-key-iii': 2 }),
+    quest('path-spirit', '神念通天', '修為達 240，晉至化神。', 'score', 240, 500, 0, 'solo'),
     quest('path-solo-hundred', '百問悟道', '累計問道答對 100 題。', 'solo', 100, 400, 3, 'solo'),
-    quest('path-void', '虛空悟道', '修為達 428，晉至煉虛。', 'score', 428, 700, 0, 'solo'),
-    quest('path-union', '天地合一', '修為達 788，晉至合體。', 'score', 788, 900, 0, 'solo'),
-    quest('path-mahayana', '雷劫問道', '修為達 1268，晉至渡劫。', 'score', 1268, 1200, 0, 'solo'),
-    quest('path-tribulation', '仙門在望', '修為達 1868，晉至半仙。', 'score', 1868, 1500, 0, 'solo'),
-    quest('path-immortal', '仙道精進', '修為達 2588，繼續精進仙道。', 'score', 2588, 2000, 0, 'solo')
+    quest('path-void', '虛空悟道', '修為達 480，晉至煉虛。', 'score', 480, 700, 0, 'solo'),
+    quest('path-union', '天地合一', '修為達 840，晉至合體。', 'score', 840, 900, 0, 'solo'),
+    quest('path-mahayana', '雷劫問道', '修為達 1320，晉至渡劫。', 'score', 1320, 1200, 0, 'solo'),
+    quest('path-tribulation', '仙門在望', '修為達 1920，晉至半仙。', 'score', 1920, 1500, 0, 'solo'),
+    quest('path-immortal', '仙道精進', '修為達 2640，繼續精進仙道。', 'score', 2640, 2000, 0, 'solo')
   ];
   const storyQuest = (chapterId, chapterTitle, minScore) => ({
     ...quest('path-story-' + chapterId, '觀看劇情 · ' + chapterTitle,
@@ -51,19 +51,19 @@
     chapterId
   });
   const STORY_AFTER = {
-    'path-qi-five': [storyQuest('qi-five-dongtian', '第二章 · 竹簡天尊', 5)]
+    'path-qi-five': [storyQuest('qi-five-dongtian', '第二章 · 竹簡天尊', 17)]
   };
   // Legacy IDs remain in the migration catalog, never in the new active chain.
   const RETIRED_PATH = new Set(['path-raid-one','path-raid-three','path-raid-ten','path-duel-five','path-cave']);
   // Lifetime successful weapon-dungeon clears, not attempts or ticket consumption.
   const DUNGEON_GATES = Object.freeze([
-    {id:'path-weapon-dungeon-first',realm:'金丹',score:28,clears:1,before:'path-golden',gold:250},
-    {id:'path-gate-nascent',realm:'元嬰',score:68,clears:3,before:'path-nascent',gold:250},
-    {id:'path-gate-spirit',realm:'化神',score:188,clears:6,before:'path-spirit',gold:350},
-    {id:'path-gate-void',realm:'煉虛',score:428,clears:10,before:'path-void',gold:450},
-    {id:'path-gate-union',realm:'合體',score:788,clears:15,before:'path-union',gold:600},
-    {id:'path-gate-tribulation',realm:'渡劫',score:1268,clears:21,before:'path-mahayana',gold:800},
-    {id:'path-gate-half-immortal',realm:'半仙',score:1868,clears:28,before:'path-tribulation',gold:1000}
+    {id:'path-weapon-dungeon-first',realm:'金丹',score:80,clears:1,before:'path-golden',gold:250},
+    {id:'path-gate-nascent',realm:'元嬰',score:120,clears:3,before:'path-nascent',gold:250},
+    {id:'path-gate-spirit',realm:'化神',score:240,clears:6,before:'path-spirit',gold:350},
+    {id:'path-gate-void',realm:'煉虛',score:480,clears:10,before:'path-void',gold:450},
+    {id:'path-gate-union',realm:'合體',score:840,clears:15,before:'path-union',gold:600},
+    {id:'path-gate-tribulation',realm:'渡劫',score:1320,clears:21,before:'path-mahayana',gold:800},
+    {id:'path-gate-half-immortal',realm:'半仙',score:1920,clears:28,before:'path-tribulation',gold:1000}
   ].map(Object.freeze));
   const dungeonGateQuest = g=>({...quest(g.id,g.clears===1?'初探秘境':g.realm+'歷劫',
     '累計成功通關武器副本 '+g.clears+' 次，為突破'+g.realm+'的必要條件。',
@@ -91,8 +91,8 @@
     quest('daily-solo-three', '溫故知新', '今日問道答對 3 題。', 'solo', 3, 40, 1, 'solo'),
     quest('daily-solo-ten', '勤學不輟', '今日問道答對 10 題。', 'solo', 10, 80, 1, 'solo'),
     quest('daily-meditation', '靜心閉關', '今日完成每日閉關。', 'meditation', 1, 30, 0, 'meditation'),
-    quest('daily-battle', '論道切磋', '今日完成 1 場正式鬥法，勝負皆計。', 'battle', 1, 80, 0, 'battle', 6),
-    quest('daily-raid', '同門協力', '今日成功通關團本 1 次。', 'raid', 1, 100, 1, 'raid', 6, { 'raid-refine-key-ii': 1 })
+    quest('daily-battle', '論道切磋', '今日完成 1 場正式鬥法，勝負皆計。', 'battle', 1, 80, 0, 'battle', 20),
+    quest('daily-raid', '同門協力', '今日成功通關團本 1 次。', 'raid', 1, 100, 1, 'raid', 20, { 'raid-refine-key-ii': 1 })
   ];
 
   // 固定每日 UID + 臺灣日期種子；候選任務只採用現有可驗證的活動計數，
@@ -102,8 +102,8 @@
     quest('commission-solo-six', '今日誦經・六問', '今日問道答對 6 題。', 'solo', 6, 75, 0, 'solo'),
     quest('commission-solo-eight', '今日誦經・八問', '今日問道答對 8 題。', 'solo', 8, 100, 0, 'solo'),
     quest('commission-meditation', '宗門靜修令', '今日完成一次閉關，無須全對。', 'meditation', 1, 65, 0, 'meditation'),
-    quest('commission-battle', '演武短箋', '今日完成一場正式鬥法，勝負皆可。', 'battle', 1, 100, 0, 'battle', 6),
-    quest('commission-raid', '師門援戰令', '今日通關一次清霜秘境，任何難度均可。', 'raid', 1, 120, 0, 'raid', 6),
+    quest('commission-battle', '演武短箋', '今日完成一場正式鬥法，勝負皆可。', 'battle', 1, 100, 0, 'battle', 20),
+    quest('commission-raid', '師門援戰令', '今日通關一次清霜秘境，任何難度均可。', 'raid', 1, 120, 0, 'raid', 20),
     quest('commission-enlightenment', '弱項研修令', '今日完成一次悟道試煉，依能力圖譜的弱項單元補強。', 'enlightenment', 1, 90, 0, 'enlightenment')
   ]);
   function seedNumber(value) {
