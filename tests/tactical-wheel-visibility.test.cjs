@@ -36,7 +36,7 @@ test('both modes mount independent ActionWheel stations with static arcs',()=>{
   const source=read('cultivation/tactical-wheel-rails.js');
   const create=new Function(source.replace(/^export /gm,'')+';return createActionWheel;')();
   const children=[],ring={dataset:{},ownerDocument:{createElement:()=>({})},append:node=>children.push(node)};
-  const wheel=create(ring);assert.equal(children[0],wheel);assert.equal(wheel.className,'tc-rightwheel-v3');
+  const wheel=create(ring);assert.equal(children[0],wheel);assert.equal(wheel.className,'tc-rightwheel-v3 qa-action-stations');
   const svg=wheel.innerHTML.slice(0,wheel.innerHTML.indexOf('</svg>'));
   assert.equal((svg.match(/<path /g)||[]).length,3);
   for(const radius of [99,84,57])assert(svg.includes('A '+radius+' '+radius));
