@@ -72,8 +72,8 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
  async function load(){
   if(!alive()||busy||current)return;busy=true;sync();status.textContent='正在準備題目…';
   try{const r=await call('next');if(!alive())return;
-   if(r.status==='presented'&&r.question)show(r.question);else status.textContent='已核准的題目準備中或供應不足，請稍後重試。';
-  }catch(e){if(alive())status.textContent=e.message==='study-correction-pending'?'正在分批更正學習紀錄，請再次領題。':'領題失敗，請重新載入範圍或重試。';}finally{busy=false;if(alive())sync();}
+   if(r.status==='presented'&&r.question)show(r.question);else{const reason={'awaiting-governance':'題目已完成程式驗證，仍等待獨立治理核准。','busy-or-budget':'出題配額或並行容量暫時不足。','supply-insufficient':'目前沒有符合範圍且已核准的供應題。','candidate-rejected':'候選題未通過品質驗證，未派發。','retry-later':'題目驗證暫未完成，請稍後重試。'}[r.preparationStatus]||'已核准的題目準備中或供應不足，請稍後重試。';const config={'trusted-registry-not-configured':'尚未配置獨立來源及題目核准儲存庫。','model-configuration-missing':'AI 專用設定或授權尚未配置。'}[r.configurationNotice];status.textContent=[reason,config].filter(Boolean).join(' ');}
+  }catch(e){if(alive())status.textContent=e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存。':e.message==='study-correction-pending'?'正在分批更正學習紀錄，請再次領題。':'領題失敗，請重新載入範圍或重試。';}finally{busy=false;if(alive())sync();}
  }
  async function finish(action){
   if(!alive()||busy||!current)return;const value=submission?.();if(action==='answer'&&!value)return;

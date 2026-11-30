@@ -49,7 +49,7 @@ export function mountScopeEditor(dialog,{previewOnly=false}={}){
   const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'scope-editor-unavailable');
   if(!active())throw Error('closed');return data;
  }
- const message=e=>{if(active())status.textContent=e.message==='scope-graph-changed'?'教材證據已變更，請重新載入並確認。':e.message==='stale-scope-revision'||e.message==='conflict'?'範圍已在其他裝置修改，請重新載入。':'暫時無法完成操作，請重試。';};
+ const message=e=>{if(active())status.textContent=e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存（D1 A 與刪除生命週期），目前仍可選取教材。':e.message==='scope-graph-changed'?'教材證據已變更，請重新載入並確認。':e.message==='stale-scope-revision'||e.message==='conflict'?'範圍已在其他裝置修改，請重新載入。':'暫時無法完成操作，請重試。';};
  function render(){
   tree.replaceChildren();if(!preview){update();return;}
   const g=preview.graph,map=new Map(g.concepts.map(n=>[n.id,n])),sec=new Map(g.sections.map(n=>[n.id,n])),checks=[];
@@ -106,7 +106,7 @@ export function mountScopeEditor(dialog,{previewOnly=false}={}){
   if(busy||!preview)return;setBusy(true);
   try{
    const r=await api({action:'save',scope:{scopeId:saved?.scopeId||null,expectedRevision:saved?.revision||0,selection:preview.selection,selectedIds:[...selected],exclusionText:exclusion.value,graphHash:preview.graphHash}});
-   saved=r.scope;selected=new Set(saved.editor.selectedIds);render();status.textContent='已儲存版本 '+saved.revision+' · '+(saved.resolutionStatus==='draft'?'待確認草稿':saved.resolutionStatus==='partial'?'部分確認':'已確認')+(saved.editor.unresolvedExclusions.length?' · 未解析排除：'+saved.editor.unresolvedExclusions.join('、'):'');
+   saved=r.scope;selected=new Set(saved.editor.selectedIds);render();status.textContent='已儲存版本 '+saved.revision+' · '+(saved.resolutionStatus==='draft'?'待確認草稿（教材證據或排除內容未核對，暫不能出題）':saved.resolutionStatus==='partial'?'部分確認':'已確認')+(saved.editor.unresolvedExclusions.length?' · 未解析排除：'+saved.editor.unresolvedExclusions.join('、'):'');
    await refreshList();
   }catch(e){message(e);}finally{if(active())setBusy(false);}
  }

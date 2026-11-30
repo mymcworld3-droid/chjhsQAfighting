@@ -535,3 +535,5 @@
 
 ### 完整開發測試版（使用者明確授權，2026-11-30）
 - 最新基準 80f0722：5 workflows / 22 checks 全成功。依使用者要求解除整體發布硬鎖，production 預設啟用完整登入後 Beta；ADAPTIVE_LEARNING_ENGINE_BETA=0 可退回唯讀目錄，另設 PREVIEW=0 可全部隱藏。這不是正式驗收通過。保留 D1 A、sticky storage、lifecycle、身分、教師權限、獨立 signed source/curriculum/supply/rights/model、審核、配額及撤回；缺憑證／合法證據只限制該功能，不隱藏整體入口，不生成假核准。新增設定訊息、實際 worker preparation 狀態。私人照片與複雜文字外送仍須另行適齡／隱私授權；無正式資料或模型呼叫。本輪不部署 Render，不觸發正式稽核；24 skipped、25正式驗收 blocked、26僅開發測試開放、正式驗收未批准。CI待確認。
+
+- 前端同步完整開發測試版：登入後設定提示（無秘密）、個別儲存錯誤、待核准/供應不足/容量/品質狀態提示，保留原有題型與學習進度 UI；補上多科範圍的自適應練習入口，使用同一 scope revision/作答服務。新增正式模式隔離瀏覽器 fixture，不呼叫真實模型或存正式資料。CI待查。

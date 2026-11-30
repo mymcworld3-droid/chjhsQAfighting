@@ -41,11 +41,11 @@ async function refresh({open=false}={}){
   if(allowedUid!==requestUid)hide();
   const request=new AbortController();controller=request;
   const timeout=setTimeout(()=>request.abort(),5000);
-  let phase='';
+  let phase='',configuration=null;
   try{
     const options={signal:request.signal,cache:'no-store'};
     const response=await authenticatedMainFetch(endpoint,options);
-    if(response.ok){const data=await response.json();if(data?.ok===true&&data?.enabled===true&&data?.phase==='preview-shell')phase=data.phase;}
+    if(response.ok){const data=await response.json();if(data?.ok===true&&data?.enabled===true&&data?.phase==='preview-shell'){phase=data.phase;configuration=data.configuration??null;}}
     else if(response.status===404){
       const preview=await authenticatedMainFetch('/api/adaptive-learning-engine-beta/preview-status',options);
       if(preview.ok){const data=await preview.json();if(data?.ok===true&&data?.enabled===true&&data?.phase==='catalog-preview')phase=data.phase;}
@@ -60,7 +60,8 @@ async function refresh({open=false}={}){
     const dialog=dialogFor();
     if(dialog&&!dialog.open)try{
       const previewOnly=phase==='catalog-preview';
-      dialog.querySelector('.ss-transfer-body > p').textContent=previewOnly?'搶先體驗 · 可瀏覽教材與勾選範圍；暫不儲存資料或提供正式 AI 題目。':'開發驗收版本 · 範圍確認與答題預覽。';
+      const notices=configuration?[!configuration.storage?'尚未配置安全學習資料儲存，儲存與教師功能暫不可用。':'',!configuration.trust?'尚未配置獨立教材及題目證據，未核對範圍只能存草稿。':'',!configuration.modelConfigured?'AI 專用設定或授權尚未配置；合法已核准題目不受影響。':''].filter(Boolean):[];
+      dialog.querySelector('.ss-transfer-body > p').textContent=previewOnly?'搶先體驗 · 可瀏覽教材與勾選範圍；暫不儲存資料或提供正式 AI 題目。':['開發測試版 · 可使用已配置的學習功能；題目須通過驗證。',...notices].join(' ');
       dialog.showModal();disposeEditor?.();disposeEditor=mountScopeEditor(dialog,{previewOnly});
     }catch(_){hide();return false;}
   }

@@ -119,6 +119,8 @@ async function main(){
       assert.equal(bundleData.scope.resolutionStatus,'confirmed');
       assert.equal(bundleData.scope.revision,1);
       await extra.locator('p').filter({hasText:'已儲存多科範圍 v1 · 已確認'}).waitFor();
+      await extra.getByRole('button',{name:'開始多科自適應練習',exact:true}).click();
+      await extra.getByText(/自適應練習 · 範圍 v1/).waitFor();await extra.getByRole('button',{name:'返回範圍',exact:true}).click();
       await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await page.waitForFunction(()=>document.activeElement?.id==='adaptive-learning-beta-entry');
       await entry.click();await dialog.waitFor({state:'visible'});
       env.ADAPTIVE_LEARNING_ENGINE_BETA='0';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await dialog.waitFor({state:'hidden'});await entry.waitFor({state:'hidden'});
@@ -150,6 +152,14 @@ async function main(){
     assert.ok(calls.includes('preview')&&calls.every(x=>['catalog','books','preview'].includes(x)));
     env.ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW='0';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await entry.waitFor({state:'hidden'});await dialog.waitFor({state:'hidden'});await page.close();
     console.log('Adaptive Beta authenticated production catalog early access passed');
+    env.ADAPTIVE_LEARNING_ENGINE_BETA='1';
+    const fullPage=await browser.newPage({viewport:{width:390,height:844}});await fullPage.goto('http://127.0.0.1:'+server.address().port);
+    const fullEntry=fullPage.locator('#adaptive-learning-beta-entry'),fullDialog=fullPage.locator('#adaptive-learning-beta-dialog');
+    await fullEntry.waitFor({state:'visible'});await fullEntry.click();await fullDialog.getByText(/開發測試版/).waitFor();
+    await fullDialog.getByRole('button',{name:'儲存範圍',exact:true}).waitFor({state:'visible'});
+    await fullDialog.getByText(/尚未配置安全學習資料儲存/).waitFor();
+    await fullDialog.locator('.beta-scope-extra').waitFor({state:'visible'});await fullPage.close();
+    console.log('Adaptive Beta production development entry and configuration hints passed');
   }finally{await browser?.close();await new Promise(r=>server.close(r));}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
