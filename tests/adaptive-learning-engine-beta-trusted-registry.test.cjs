@@ -130,11 +130,19 @@ test('production Lite router and signed model receipt bind a dedicated key, neve
   await r.importPacket(sign('model','current',p),{apply:true});
   a.equal((await r.modelAuthorize({operation:'prefetch-model'})).education,true);
   a.equal(await T.createTrustedRegistry({db,key,now,accountBinding:p.accountBinding,credentialHash:'0'.repeat(64),modelEnabled:true}).modelAuthorize({operation:'prefetch-model'}),false);
-  const router=T.productionModelRouter({...env,ADAPTIVE_BETA_GEMINI_API_KEY:isolated},base),providers=router.buildTaskProviders('quiz-review');
+  a.deepEqual(T.productionModelRouter({...env,ADAPTIVE_BETA_GEMINI_API_KEY:legacy},base).buildTaskProviders('quiz-review'),[]);
+  a.deepEqual(T.productionModelRouter({...env,GEMINI_API_KEYS:'other,'+isolated,ADAPTIVE_BETA_GEMINI_API_KEY:isolated},base).buildTaskProviders('quiz-review'),[]);
+  const productionEnv={...env,ADAPTIVE_BETA_GEMINI_API_KEY:isolated};
+  const router=T.productionModelRouter(productionEnv,base),providers=router.buildTaskProviders('quiz-review');
   a.deepEqual(providers.map(x=>x.model),['gemini-3.1-flash-lite','gemini-3.5-flash-lite']);
   await a.rejects(router.requestGeminiHigh({...providers[0],key:legacy},'fixture',[],{}));
   await a.rejects(router.requestGeminiHigh({...providers[0],model:'gemini-non-lite'},'fixture',[],{}));
   await a.rejects(router.requestGeminiHigh(providers[0],'fixture',[{}],{}));
   a.equal(calls,0);await router.requestGeminiHigh(providers[0],'fixture',[],{});a.equal(calls,1);
+  productionEnv.ADAPTIVE_BETA_GEMINI_API_KEY='rotated-fixture-key-123456789';
+  a.deepEqual(router.buildTaskProviders('quiz-review'),[]);await a.rejects(router.requestGeminiHigh(providers[0],'fixture',[],{}));a.equal(calls,1);
+  const noCredential=T.createTrustedRegistry({db,key,now,accountBinding:p.accountBinding,requireCredentialBinding:true});
+  const {credentialHash,...legacyReceipt}=p;
+  await a.rejects(noCredential.importPacket(sign('model','current',legacyReceipt,2),{apply:true}));
  }finally{sql.close();}
 });

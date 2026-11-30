@@ -110,7 +110,7 @@ async function verifySignedRegistry(lookup,c,ch,at,key){
  }
  return {...v,evidenceHash:hash([v.evidenceHash,digests])};
 }
-function createTrustedRegistry({db,key,accountBinding,credentialHash=null,modelEnabled=false,now=Date.now}={}){
+function createTrustedRegistry({db,key,accountBinding,credentialHash=null,requireCredentialBinding=false,modelEnabled=false,now=Date.now}={}){
  requireD1(db);
  const ref=(k,id)=>Q.registryRef(db,k,id);
  const read=async(k,id)=>(await ref(k,id).get()).data()??null;
@@ -130,7 +130,7 @@ function createTrustedRegistry({db,key,accountBinding,credentialHash=null,modelE
  async function importPacket(packet,{apply=false}={}){
   const b=decode(packet,key,now());
   if(b.kind==='curriculum'&&!b.revoked)curriculum(b);
-  if(b.kind==='model'&&!b.revoked)model(b,accountBinding,credentialHash);
+  if(b.kind==='model'&&!b.revoked){if(requireCredentialBinding&&!credentialHash)fail();model(b,accountBinding,credentialHash);}
   if(b.kind==='candidate')candidate(b);
   if(b.kind==='policy'&&!b.revoked)policy(b);
   if(b.kind==='study-reviewer'){if(!hex(b.id))fail();if(!b.revoked)reviewer(b);}
@@ -186,17 +186,20 @@ const LITE_MODELS=Object.freeze(['gemini-3.5-flash-lite','gemini-3.1-flash-lite'
 function dedicatedCredential(env){
  const key=env.ADAPTIVE_BETA_GEMINI_API_KEY;
  if(typeof key!=='string'||key.length<16||key.length>512||/\s/.test(key))return null;
+ const general=[env.GEMINI_API_KEY,env.GEMINI_API_KEYS].flatMap(v=>String(v||'').split(',').map(x=>x.trim()));
+ if(general.includes(key))return null;
  return {key,digest:createHash('sha256').update(key).digest('hex')};
 }
 function productionModelRouter(env=process.env,base=require('./ai-router.js')){
+ const initial=dedicatedCredential(env),current=()=>{const c=dedicatedCredential(env);return c&&initial&&c.digest===initial.digest?c:null;};
  return Object.freeze({
   buildTaskProviders(task,options={}){
-   const c=dedicatedCredential(env);if(!c)return [];
+   const c=current();if(!c)return [];
    const models=task==='quiz-review'?[...LITE_MODELS].reverse():LITE_MODELS;
    return models.filter(model=>!(options.excludeModels||[]).includes(model)).map(model=>({type:'gemini',name:'adaptive-beta-'+model,model,key:c.key}));
   },
   async requestGeminiHigh(provider,prompt,images,options){
-   const c=dedicatedCredential(env);
+   const c=current();
    if(!c||provider?.type!=='gemini'||!LITE_MODELS.includes(provider.model)||provider.key!==c.key||images?.length!==0)fail();
    return base.requestGeminiHigh(provider,prompt,images,options);
   }
@@ -208,7 +211,7 @@ function productionRegistry(env=process.env,db){
  if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1')fail();
  db??=require('./adaptive-learning-engine-beta-privacy.cjs').resolveCleanupStore(env);
  const credential=dedicatedCredential(env);
- return createTrustedRegistry({db,key,accountBinding:env.ADAPTIVE_BETA_GEMINI_AUTHORIZATION_ID,credentialHash:credential?.digest??null,modelEnabled:!!credential&&env.ADAPTIVE_BETA_GEMINI_AUTHORIZED==='1'});
+ return createTrustedRegistry({db,key,accountBinding:env.ADAPTIVE_BETA_GEMINI_AUTHORIZATION_ID,credentialHash:credential?.digest??null,requireCredentialBinding:true,modelEnabled:!!credential&&env.ADAPTIVE_BETA_GEMINI_AUTHORIZED==='1'});
 }
 function productionEditor(env=process.env){
  // Lazy resolution: disabled deployments/catalog previews never need D1.

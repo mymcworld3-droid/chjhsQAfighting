@@ -527,3 +527,5 @@
 - b2a3eab shared browser 46425901718 / co-op 46425901695 / tactical 46425901882 成功；後續 main 544f327 4 workflows / 21 checks 全成功，regression 46435485153：3750 pass / 0 fail / 1 skipped，signed lifecycle 再次通過。保留後續 Lite-only 更新。
 - 補強兩個正式接線缺口：教師指定 scope 使用正式 D1 A 的同一派發交易讀取 membership/assignment/version/teacher；撤回及離班等轉現有 invalid 路徑。正式 Beta worker 使用獨立 ADAPTIVE_BETA_GEMINI_API_KEY，固定 Lite allowlist，不使用一般遊戲 GEMINI_API_KEY(S)，signed model receipt 新增 credentialHash 綁定獨立 key；正式 production gate 另檢查明確 registry flag 及 Ed25519 公鑰。新增隔離測試，CI待驗收。未設定 key、未呼叫模型、未跑正式稽核、未部署 Render。
 - 第24仍 skipped（使用者指定），真人搜尋、出題、獨立驗題及實際答題不能記 passed；25仍 blocked：正式 D1/Gateway/Firebase 權限與實際 runtime、合法獨立簽署教材/來源/供應、適齡模型合約/實際帳戶及限額、正式備份保留與隔離恢復、實際性能及成本、人工驗收均未通過；26 hard lock=false。管理者依 release checklist 分項驗收，不得以 CI 取代。
+
+- 4df331c regression 46445875339 成功：3753 pass / 0 fail / 1 skipped；新增教師 transaction、隔離 Lite key、正式 trust guard 測試皆通過。Pages 46445873829 通過；其餘 CI 初查尚執行中。再補強專用 key 不得等於任何一般遊戲 key、執行期間換 key 不得沿用舊 router、正式未配置專用 key 時禁止匯入未綁定 model 授權。正式 gate 不變。新增 docs/adaptive-learning-engine-release-checklist.md，區分程式驗收、正式憑證、合法證據、人工驗收；24 skipped 不變，25 blocked，26 release locked。沒有重跑正式稽核或部署 Render。
