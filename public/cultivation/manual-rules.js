@@ -84,7 +84,7 @@
   // Each book keeps its own unlock and EXP source even for a shared move.
   const shared=(move,id,power)=>({...move,id,moveId:move.id,power});
   const straight=technique('wind-slash','流風斬',2,3,'line',1.2,'選擇一個方向，斬擊前方直線三格。');
-  const breakLine=technique('wind-thousand','遠線破擊',4,null,'line',2.4,
+  const breakLine=technique('wind-thousand','遠線破擊',4,null,'line',2.6,
     '劍氣沿直線延伸至石障或邊界。命中後將存活敵人推至最遠的可落腳格。',{unlimited:true,pushToEdge:true});
   const straightFist=technique('rock-fist','直拳',2,2,'line',1.3,'攻擊前方直線兩格。');
   const ORIGINAL_BOOKS=Object.freeze([
@@ -145,7 +145,7 @@
     book('sword-prism','折光靈劍','sword','煉氣','以地形碰撞、法線反射與漫射攻擊敵人。',[
       skill('prism-slash','流光斬',2,3,'prism-slash',1.2,'沿指定方向攻擊直線三格，遇障礙停止。'),
       skill('prism-reflect','折壁穿斬',4,null,'prism-reflect',1.2,'劍氣延伸至碰撞面，再沿法線向可通行側延伸三格；反射劍氣傷害加倍。',{unlimited:true,reflectionRange:3,powers:{initial:1.2,reflected:2.4},maxTargetPower:3.6}),
-      skill('prism-scatter','漫光斬',4,null,'prism-scatter',.8,'碰撞後向左右九十度與一百三十五度漫射，最多兩層；每次漫射提高劍氣傷害。',{unlimited:true,branchTurns:[-3,-2,2,3],maxDepth:2,maxRays:21,powers:{initial:.8,first:1.2,second:1.6},maxTargetPower:3.2})
+      skill('prism-scatter','漫光斬',4,null,'prism-scatter',.8,'碰撞後向左右九十度與一百三十五度漫射，最多兩層；每次漫射提高劍氣傷害。',{unlimited:true,branchTurns:[-3,-2,2,3],maxDepth:2,maxRays:21,powers:{initial:.8,first:1.2,second:2},maxTargetPower:4})
     ]),
     book('body-bell','鳴鐘圖騰','body','煉氣','以正方形震波與逐層擊退連續命中。',[
       skill('bell-strike','鳴拳',2,2,'bell-strike',1.3,'攻擊前方直線兩格。'),

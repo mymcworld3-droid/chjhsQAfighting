@@ -412,7 +412,7 @@ test('far break reaches beyond four cells and pushes survivors farthest first up
       lowBeast('near',3,4,500),lowBeast('far',8,4,500),lowBeast('other-row',9,3,500)]);
     battle.blocks=blocks;
     const after=castSword(battle,skill,edge,4);
-    assert.deepEqual(after.actors.slice(1).map(a=>[a.x,a.hp]),[[edge-1,260],[edge,260],[9,500]]);
+    assert.deepEqual(after.actors.slice(1).map(a=>[a.x,a.hp]),[[edge-1,240],[edge,240],[9,500]]);
     assert.deepEqual(after.events.filter(e=>e.animation?.style==='push').map(e=>e.actor),['far','near']);
   }
 });

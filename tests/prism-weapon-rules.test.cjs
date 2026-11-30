@@ -48,7 +48,7 @@ test('scatter cap is applied independently, including partial last ray',()=>{
   const enemies=[{uid:'a'},{uid:'b'}],hits=P.hitIntents(plan,s,enemies,()=>true);
   for(const enemy of enemies){
     const list=hits.filter(h=>h.uid===enemy.uid);
-    assert.ok(Math.abs(list.reduce((n,h)=>n+h.power,0)-3.2)<1e-9);
+    assert.ok(Math.abs(list.reduce((n,h)=>n+h.power,0)-4)<1e-9);
     assert.ok(list.every(h=>h.power>0));
   }
   assert.equal(plan.rays.length<=21,true);
@@ -87,7 +87,7 @@ test('prism rewards actual wall reflection instead of direct-only hits, with dep
   assert.deepEqual(hits.filter(h=>h.uid==='return').map(h=>h.power),[1.2,2.4]);
   const scatter=sk('prism-scatter'),tree=P.build(board(9,9),p(4,4),scatter,p(1,0));
   assert.ok(tree.rays.some(r=>r.depth===2));
-  for(const ray of tree.rays){assert.equal(ray.power,[.8,1.2,1.6][ray.depth]);
+  for(const ray of tree.rays){assert.equal(ray.power,[.8,1.2,2][ray.depth]);
     const hit=P.hitIntents({rays:[ray]},scatter,[{uid:'e',...ray.cells[0]}]);assert.equal(hit[0].power,ray.power);}
   assert.equal(reflect.cost,4);assert.equal(scatter.cost,4);assert.equal(sk('prism-slash').power,1.2);
   const upgraded=sk('prism-reflect',5,3);assert.ok(Math.abs(upgraded.powers.reflected/upgraded.powers.initial-2)<1e-9);

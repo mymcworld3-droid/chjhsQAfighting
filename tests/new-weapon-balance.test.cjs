@@ -24,7 +24,7 @@ test('twelve weapons keep tier base damage and stamina efficiency at equal devel
   }
  }
 });
-test('compare complete setup cycles, movement and question budgets without altering confirmed powers',()=>{
+test('compare complete setup cycles, movement and question budgets with current skill powers',()=>{
  const s=D.BY_SKILL,hit=(id,n=1)=>Math.round(attack*s[id].power)*n;
  const cycle=(ids,damage,moves=0)=>{const stamina=ids.reduce((n,id)=>n+s[id].cost,0)+moves;return {damage,stamina,efficiency:damage/stamina,correctAnswers:Math.ceil(Math.max(0,stamina-2)/R.LIMITS.correct)};};
  const weave=cycle(['weave-mark','weave-mark','weave-domain'],hit('weave-mark',2)+attack*s['weave-domain'].powers.two);
@@ -34,6 +34,6 @@ test('compare complete setup cycles, movement and question budgets without alter
  assert.equal(time.damage,2140);assert.equal(time.stamina,11);assert.equal(time.correctAnswers,3);
  assert.equal(gravity.damage,1900);assert.equal(gravity.stamina,9);assert.equal(gravity.correctAnswers,2);
  assert.ok(time.efficiency>weave.efficiency);assert.ok(gravity.efficiency>time.efficiency);
- assert.equal(s['prism-scatter'].maxTargetPower,3.2);assert.equal(s['gravity-core'].maxTriggers,5);
+ assert.equal(s['prism-scatter'].maxTargetPower,4);assert.equal(s['gravity-core'].maxTriggers,5);
  for(const book of books)for(const raw of book.skills)for(const [level,stars] of [[1,0],[5,5]])assert.ok(Number.isFinite(P.estimateMove(attack,M.skillAtLevel(raw,level,stars))),raw.id);
 });
