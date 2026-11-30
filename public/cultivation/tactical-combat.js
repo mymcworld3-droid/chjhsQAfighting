@@ -1314,7 +1314,7 @@ function updateControls(){
   }
   $('[data-range-legend]').textContent=(action==='move'?'灰格可走':
     action==='sword-move'?'青格可飛':
-    ['dash-cleave','flying-sword'].includes(shown.kind)?'金格為落點':'紅格射程')+' · 紅框預告';
+    ['dash-cleave','flying-sword'].includes(shown.kind)?'金格為落點':'紅格射程')+(isDemonDomain()?'':' · 紅框預告');
   const hint=action==='move'?'點選灰格移動':
     action==='sword-move'?'點選青格讓飛劍沿最短路徑移動':
     action==='attack'?(directional?'點選紅格，選擇攻擊方向':'點選紅格內的敵人'):

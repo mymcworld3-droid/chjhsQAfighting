@@ -72,7 +72,7 @@ test('renderer range overlay paints below attack warnings, beasts and HP text',(
  const props=draw.indexOf('for(const p of s.blocks){');
  const detail=draw.indexOf('SealRanges.details(c,this.sealRangePlan');
  const threat=draw.indexOf('Threats.drawContours(c,this.threatPlan,viewport);');
- const actors=draw.indexOf('const actors=scene?A.sample(scene,progress):s.actors;');
+ const actors=draw.indexOf('const actors=realtime?s.actors.map(');
  assert(ground>=0&&hazard>ground&&aim>ground&&props>aim);
  assert(detail>props&&detail<threat&&threat<actors);
  assert.equal(draw.indexOf('SealRanges.details(c,this.sealRangePlan',actors),-1);

@@ -1142,10 +1142,11 @@ export class TacticalRenderer{
       }
     }
 
-    const positions=actors.filter(a=>R.alive(a)&&(!realtime||(ox+(a.x+2)*cell>=0&&ox+(a.x-1)*cell<=w&&oy+(a.y+2)*cell>=0&&oy+(a.y-1)*cell<=h))).sort((a,b)=>a.y-b.y);
+    const positions=actors.filter(R.alive).sort((a,b)=>a.y-b.y);
     const focusedIds=new Set(s.mode==='pve'&&s.status==='active'?
       s.actors.filter(a=>R.alive(a)&&!a.bot&&R.focusTurns(a)>0).map(a=>a.uid):[]);
     for(const a of positions){
+      if(realtime&&(ox+(a.x+2)*cell<0||ox+(a.x-1)*cell>w||oy+(a.y+2)*cell<0||oy+(a.y-1)*cell>h))continue;
       const {x,y}=a;
       const sizeFactor=a.boss?2:1;
       const px=ox+(x+sizeFactor/2+(a.sway||0))*cell,groundY=oy+(y+sizeFactor/2)*cell,py=a.meteor?groundY-(a.lift||0)*cell:Math.max(cell*.82,groundY-(a.lift||0)*cell),own=a.uid===this.uid,enemy=a.team!==mine?.team;
