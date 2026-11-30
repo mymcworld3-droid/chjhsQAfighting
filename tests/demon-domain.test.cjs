@@ -87,8 +87,18 @@ test('player-centered camera stays centered at map edges and after zoom',()=>{
   const C=require('../public/cultivation/tactical-camera.js'),view={x:0,y:0,width:36,height:26};
   for(const hero of [{x:0,y:0},{x:35,y:25},{x:2,y:13}]){
     const cam=C.normalize({zoom:3.2,follow:hero},800,500,view);
-    const g=C.geometry(cam,800,500,view);assert.equal(g.ox+(hero.x+.5)*g.cell,400);assert.equal(g.oy+(hero.y+.5)*g.cell,250);
+    const g=C.geometry(cam,800,500,view);assert.ok(Math.abs(g.ox+(hero.x+.5)*g.cell-400)<1e-8);assert.ok(Math.abs(g.oy+(hero.y+.5)*g.cell-250)<1e-8);
     assert.deepEqual(C.tileAt(cam,400,250,800,500,view),hero);
     assert.deepEqual(C.tileAt(C.zoomAt(cam,2,120,80,800,500,view),400,250,800,500,view),hero);
   }
+});
+
+test('movement and attacks are not limited by enemy actions; safety holds for real-time steps',()=>{
+  const s=create(),h=s.actors[0];
+  h.x=5;h.y=13;h.actions=R.LIMITS.actions;h.attacks=R.attackLimit(h);
+  const moved=R.apply(s,h.uid,{type:'move',x:5,y:14});
+  assert.equal(moved.actors[0].actions,0);assert.equal(moved.actors[0].attacks,0);
+  const again=R.apply(moved,h.uid,{type:'move',x:4,y:14});
+  assert.equal(D.inSafeZone(again,again.actors[0]),true);
+  assert.equal(R.demonBeastStep(again,again.actors[1].uid),again);
 });

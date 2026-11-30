@@ -171,12 +171,12 @@ test('landscape centerline uses equal side tracks and shared shortcut grid',()=>
   assert.match(css,/\.home-shortcut-column\{display:contents\}/);
   const rail=html.match(/<div class="home-shortcut-column">([\s\S]*?)<\/div>/)?.[1];
   assert.ok(rail);
-  assert.equal((rail.match(/data-home-action="/g)||[]).length,6);
+  assert.equal((rail.match(/data-home-action="/g)||[]).length,7);
 });
 
 
-test('the four secondary homepage actions are diamonds and meditation/learning are wide rectangles',()=>{
-  const diamonds=['path','rank','store','quest'],wide=['meditation','learning'];
+test('the four secondary homepage actions are diamonds and meditation/learning/demon domain are wide rectangles',()=>{
+  const diamonds=['path','rank','store','quest'],wide=['meditation','learning','demon-domain'];
   for(const action of diamonds){
     const markup=html.match(new RegExp('<button class="home-wireframe-shortcut ([^"]+)"[^>]*data-home-action="'+action+'"'));
     assert.ok(markup,'shortcut '+action+' exists');
@@ -189,7 +189,7 @@ test('the four secondary homepage actions are diamonds and meditation/learning a
     assert.equal(markup[1],'home-shortcut--wide',action+' is a wide rectangle');
   }
   assert.equal((html.match(/home-shortcut--diamond"/g)||[]).length,4);
-  assert.equal((html.match(/home-shortcut--wide"/g)||[]).length,2);
+  assert.equal((html.match(/home-shortcut--wide"/g)||[]).length,3);
   assert.match(css,/\.home-shortcut--diamond::before\s*\{[^}]*transform:rotate\(45deg\)/s);
   assert.match(css,/\.home-shortcut--wide\s*\{[^}]*width:100%!important/s);
   assert.match(css,/\.home-shortcut--wide\s*\{[^}]*max-width:175px!important/s);
@@ -201,7 +201,7 @@ test('the four secondary homepage actions are diamonds and meditation/learning a
 });
 
 
-test('landscape has four utility diamonds and two full-width stacked learning and meditation buttons',()=>{
+test('landscape has four utility diamonds and three full-width stacked meditation, learning and demon domain buttons',()=>{
   assert.match(html,/<output id="home-spirit-stones"[^>]*aria-live="polite"/);
   assert.match(html,/<strong id="home-spirit-stones-count">—<\/strong>/);
   assert.doesNotMatch(html,/class="home-wide-actions"/);
@@ -209,11 +209,13 @@ test('landscape has four utility diamonds and two full-width stacked learning an
   const right=html.match(/<aside class="home-wireframe-rail is-right"[^>]*>([\s\S]*?)<\/aside>/)?.[1];
   assert.ok(left&&right);
   assert.deepEqual([...left.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['path','rank','store']);
-  assert.deepEqual([...right.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['quest','meditation','learning']);
+  assert.deepEqual([...right.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['quest','meditation','learning','demon-domain']);
   const v7=css.slice(css.indexOf('/* v7 FINAL orientation-specific overrides.'));
   const landscape=v7.slice(v7.indexOf('@media (orientation:landscape){'));
   assert.match(landscape,/"stones stones"\s*"path quest"\s*"rank store"\s*"\. \."\s*"meditation meditation"\s*"learning learning"/);
   assert.match(landscape,/"stones stones stones stones"\s*"path rank quest store"\s*"\. \. \. \."\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"/);
+  assert.match(landscape,/"learning learning"\s*"demon demon"/);
+  assert.match(landscape,/"learning learning learning learning"\s*"demon demon demon demon"/);
   assert.match(landscape,/\.home-shortcut--wide\{\s*width:100%!important;\s*max-width:none!important/);
   assert.match(landscape,/\.home-shortcut--wide\{[^}]*flex-direction:row!important/s);
   assert.match(landscape,/\.home-shortcut-column>\.home-wireframe-rail\{\s*display:contents!important/);

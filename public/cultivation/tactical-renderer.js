@@ -329,9 +329,10 @@ export class TacticalRenderer{
       if(state.demonRealtime){
         const now=performance.now();this.realtimeScenes||=[];this.realtimeMotion||=new Map();
         // Separate action batches run concurrently, never in the global scene queue.
-        let start=now;
+        const starts=new Map();
         for(const q of planned.filter(q=>q.kind!=='turn')){
-          this.realtimeScenes.push({...q,started:start});start+=q.duration;
+          const key=q.actor||'field',start=starts.get(key)||now;
+          this.realtimeScenes.push({...q,started:start});starts.set(key,start+q.duration);
         }
         this.realtimeScenes=this.realtimeScenes.filter(q=>q.started+q.duration>now).slice(-48);
         for(const a of state.actors){
@@ -749,7 +750,7 @@ export class TacticalRenderer{
       this.heldAt=null;}
     if(this.reducedMotion.matches&&this.isAnimating){this.queue=[];this.scene=null;this.activity();}
     const realtime=!!this.state?.demonRealtime&&!this.preview;
-    if(realtime)this.realtimeScenes=(this.realtimeScenes||[]).filter(q=>!this.reducedMotion.matches&&now<q.started+q.duration);
+    if(realtime){this.realtimeScenes=(this.realtimeScenes||[]).filter(q=>!this.reducedMotion.matches&&now<q.started+q.duration);if(this.reducedMotion.matches)this.realtimeMotion?.clear();}
     const concurrent=realtime?this.realtimeScenes.filter(q=>q.started<=now):[];
     const scene=realtime?concurrent.at(-1):this.preview?this.preview.scene:(this.advance(now),this.scene);
     const progress=realtime?(scene?A.playbackProgress(scene,now-scene.started):0):this.preview?this.preview.progress:scene?A.playbackProgress(scene,now-scene.started):0;
@@ -1141,7 +1142,7 @@ export class TacticalRenderer{
       }
     }
 
-    const positions=actors.filter(R.alive).sort((a,b)=>a.y-b.y);
+    const positions=actors.filter(a=>R.alive(a)&&(!realtime||(ox+(a.x+2)*cell>=0&&ox+(a.x-1)*cell<=w&&oy+(a.y+2)*cell>=0&&oy+(a.y-1)*cell<=h))).sort((a,b)=>a.y-b.y);
     const focusedIds=new Set(s.mode==='pve'&&s.status==='active'?
       s.actors.filter(a=>R.alive(a)&&!a.bot&&R.focusTurns(a)>0).map(a=>a.uid):[]);
     for(const a of positions){
