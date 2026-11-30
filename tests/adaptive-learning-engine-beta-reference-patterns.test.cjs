@@ -736,10 +736,10 @@ test('stage21 cross-device next and submit are atomic, terminal replay and priva
  const [p,q]=await Promise.all([d.api.nextStudy(scopeId,1),other.nextStudy(scopeId,1)]);
  a.deepEqual(p,q);a.equal(p.status,'presented');a.ok(!('answer' in p.question)&&!('solution' in p.question));
  const id=p.question.presentationId;d.setTime(1400);
- const input=d.entry.question.answer;
+ const {value,unit}=d.entry.question.answer,input={value,unit};
  const results=await Promise.all([d.api.finishStudy(scopeId,1,id,'answer',input),other.finishStudy(scopeId,1,id,'answer',input)]);
  a.deepEqual(results[0],results[1]);a.equal(results[0].result,'correct');a.equal(results[0].durationMs,400);
- a.deepEqual(results[0].answer,input);a.ok(results[0].solution);
+ a.deepEqual(results[0].answer,d.entry.question.answer);a.ok(results[0].solution);
  a.equal((await d.api.studyHistory(scopeId,1)).attempts.length,1);
  a.equal((await d.db.collection('adaptiveEngineBetaV1_studyEvent').where('ownerId','==','u1').get()).size,2);
  await a.rejects(other.finishStudy(scopeId,1,id,'skip'),e=>e.code==='study-idempotency-conflict');
@@ -770,7 +770,8 @@ test('stage21 withdrawn active question terminates exactly once without answer o
  const rows=()=>d.db.collection('adaptiveEngineBetaV1_studyScheduler').where('ownerId','==','u1').get();
  let state=(await rows()).docs[0].data().state;a.equal(state.active.length,1);
  d.setTime(2001);
- const r=await d.api.finishStudy(id,1,p.presentationId,'answer',d.entry.question.answer);
+ const {value,unit}=d.entry.question.answer;
+ const r=await d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit});
  a.equal(r.result,'invalid');a.ok(!('answer' in r)&&!('solution' in r));
  a.deepEqual(await d.api.finishStudy(id,1,p.presentationId,'skip'),r);
  state=(await rows()).docs[0].data().state;a.equal(state.active.length,0);a.equal(state.validAnswers,0);
@@ -782,8 +783,9 @@ test('stage21 scheduler state survives restart and consumes the terminal event o
  await d.prepare('scheduler-study',Queue.studySessionId(id,1));
  const p=(await d.api.nextStudy(id,1)).question;
  const other=await d.restart().forRequest({uid:'u1'});
- await other.finishStudy(id,1,p.presentationId,'answer',d.entry.question.answer);
- await d.api.finishStudy(id,1,p.presentationId,'answer',d.entry.question.answer);
+ const {value,unit}=d.entry.question.answer;
+ await other.finishStudy(id,1,p.presentationId,'answer',{value,unit});
+ await d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit});
  const rows=await d.db.collection('adaptiveEngineBetaV1_studyScheduler').where('ownerId','==','u1').get();
  const state=rows.docs[0].data().state;
  a.equal(state.validAnswers,1);a.equal(state.active.length,0);

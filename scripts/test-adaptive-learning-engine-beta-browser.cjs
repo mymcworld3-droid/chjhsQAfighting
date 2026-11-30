@@ -22,7 +22,16 @@ async function main(){
   register(app,{env,serviceFactory,verify:async req=>{const uid=req.get('x-test-user');if(delay)await new Promise(r=>setTimeout(r,delay));if(rejectIdentity||!uid)throw Object.assign(Error('fixture auth'),{status:401});return uid;}});
   const {db}=setup();await db.doc('users/u1').set({uid:'u1'});await db.doc('users/u2').set({uid:'u2'});
   const verify=async req=>req.get('x-test-user');
-  registerEditor(app,{env,verify,storeFactory:()=>createStore({db,verify}),editor:createEditor()});
+  // Test-only textbook and concept evidence, validated by the actual editor.
+  const Cur=require('../adaptive-learning-engine-beta-curriculum.cjs'),{createHash}=require('node:crypto');
+  const selection={grade:'高中二年級',subject:'數學A',bookId:'hanlin-115-math-3a'},book=Cur.findBook(selection);
+  const document=id=>{const bytes=Buffer.from('synthetic browser '+id);return {canonicalURL:'https://school.edu.tw/'+id,bytes,contentHash:createHash('sha256').update(bytes).digest('hex'),byteLength:bytes.length,contentType:'text/plain',retrievedAt:100};};
+  const review=(doc,fields)=>({canonicalURL:doc.canonicalURL,contentHash:doc.contentHash,status:'approved',revoked:false,independentSource:true,originalTextMatched:true,rightsVerified:true,allowMetadataReuse:true,reviewer:'browser test fixture',reviewEvidence:'test only',rightsEvidence:'test only',locator:'p1',reviewedAt:200,...fields});
+  const toc=document('toc'),proof={records:[{document:toc,review:review(toc,{kind:'textbook-toc',sourceKind:'publisher-toc',publisherAuthorityVerified:true,book:Cur.identity(book),sections:Cur.sections(book).map(s=>({...s,locator:'p'+s.ordinal}))})}],boundaryRecords:[]};
+  const editor=createEditor({resolveEvidence:async()=>proof});
+  const preview=await editor.preview(selection),node=preview.graph.concepts.find(x=>x.key==='coordinate-dot'),parent=preview.graph.concepts.find(x=>x.id===node.parentId);
+  for(const x of [node,parent]){const doc=document(x.id);proof.boundaryRecords.push({document:doc,review:review(doc,{kind:'concept-boundary',conceptId:x.id,sectionId:x.sectionId,scopeAuthorityVerified:true,descriptorHash:x.descriptorHash,tocEvidenceHash:x.tocEvidenceHash})});}
+  registerEditor(app,{env,verify,storeFactory:()=>createStore({db,verify}),editor});
   registerInputs(app,{env,verify,storeFactory:()=>createStore({db,verify}),inputs:createInputs({resolveClassroom:()=>db})});
   app.get('/cultivation/data/project-repository.js',(_,res)=>res.type('text/javascript').send("export const getMainUser=()=>window.fixtureUid?{uid:window.fixtureUid}:null;export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{...init.headers,'x-test-user':window.fixtureUid||''}});"));
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),entry=html.match(/<select id="set-source-mode"[\s\S]*?<\/select>\s*<button id="adaptive-learning-beta-entry"[\s\S]*?<\/button>/)[0];
@@ -61,10 +70,15 @@ async function main(){
       await dialog.getByRole('button',{name:'儲存範圍',exact:true}).waitFor({state:'visible'});
       await page.waitForFunction(()=>!document.querySelector('[data-beta-editor] select').disabled);
       const practice=dialog.getByRole('button',{name:'開始自適應練習',exact:true});
+      // An unresolved exclusion must still block practice. Save a separately
+      // confirmed version, with the fixture's verified two-dimensional boundary.
+      await dialog.getByLabel('排除觀念',{exact:true}).fill('');
+      await dialog.getByRole('button',{name:'儲存範圍',exact:true}).click();
+      await dialog.getByRole('status').filter({hasText:'已儲存版本 2 · 已確認'}).waitFor();
       await practice.click();
       await dialog.getByText('單選測試題',{exact:true}).waitFor();
       assert.equal(await dialog.getByText('測試解析',{exact:true}).count(),0);
-      await dialog.getByRole('radio').last().check();
+      await dialog.locator('fieldset input[type=radio]').nth(1).check();
       await dialog.getByRole('button',{name:'提交答案',exact:true}).click();
       await dialog.getByText('測試解析',{exact:true}).waitFor();
       await dialog.getByRole('button',{name:'下一題',exact:true}).click();
