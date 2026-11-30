@@ -112,3 +112,18 @@ test('three new fist skills draw the original knuckle outline without changing c
   assert.equal(W.numberFrames(timeline,at).length,0);
  }
 });
+
+test('realtime meteor actor uses authored vertical ascent, hidden transfer and landing clock',()=>{
+ const s=trial(p(7,6),[],makeCore()),timeline=W.normalize(R.previewCast(s,s.actors[0],sk('gravity-crash'),p(6,6)).weaponTimeline);
+ const A=require('../public/cultivation/tactical-animation.js');
+ const scene=A.paceScene({kind:'cast',actor:'u',skill:'gravity-crash',weaponTimeline:timeline,duration:600});
+ const {scenes}=A.scheduleRealtimeScenes([], [scene],1000);
+ for(const ms of [0,80,230,260,295,380,455,600,849]){
+   const pose=A.motionTrackPose(scenes,'u',1000+ms),expected=W.motionPose(timeline,'u',A.playbackProgress(scene,ms));
+   assert.deepEqual(pose,expected);
+ }
+ assert.equal(A.motionTrackPose(scenes,'u',1000+850),null);
+ assert.deepEqual(p(A.motionTrackPose(scenes,'u',1200).x,A.motionTrackPose(scenes,'u',1200).y),origin);
+ assert.ok(A.motionTrackPose(scenes,'u',1200).lift>0);
+ assert.equal(A.motionTrackPose(scenes,'u',1455).lift,0);
+});

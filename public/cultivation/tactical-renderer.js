@@ -325,23 +325,20 @@ export class TacticalRenderer{
       const planned=A.paceScenes(A.plan(this.state,state,uid));
       if(state.demonRealtime){
         const now=performance.now();this.realtimeScenes||=[];this.realtimeMotion||=new Map();
-        // Separate action batches run concurrently, never in the global scene queue.
-        const starts=new Map(),batch=[];
-        for(const q of planned.filter(q=>q.kind!=='turn')){
-          const key=q.actor||'field',start=starts.get(key)||now;
-          const scheduled={...q,started:start};batch.push(scheduled);this.realtimeScenes.push(scheduled);starts.set(key,start+q.duration);
-        }
-        this.realtimeScenes=this.realtimeScenes.filter(q=>q.started+q.duration>now).slice(-48);
-        const chainTracks=A.chainMotionTracks(batch);
+        // Only scenes sharing an actor or a displaced unit serialize.
+        // Every independent beast can continue its own action animations.
+        const scheduled=A.scheduleRealtimeScenes(this.realtimeScenes,planned,now);
+        this.realtimeScenes=scheduled.scenes;
         for(const a of state.actors){
           const old=this.state?.actors.find(t=>t.uid===a.uid);
           if(!old||!R.alive(old)&&R.alive(a)){this.realtimeMotion.delete(a.uid);continue;}
-          if(chainTracks.has(a.uid)){this.realtimeMotion.set(a.uid,{chain:chainTracks.get(a.uid)});continue;}
-          if(old.x===a.x&&old.y===a.y)continue;
-          const prior=this.realtimePosition(old,now);
-          const route=planned.flatMap(q=>q.moves||[]).filter(m=>m.uid===a.uid).flatMap(m=>m.path||[]);
-          const path=[{x:prior.x,y:prior.y},...route.slice(1),{x:a.x,y:a.y}];
-          this.realtimeMotion.set(a.uid,{path,started:now,duration:Math.min(520,Math.max(130,90*(path.length-1)))});
+          const added=scheduled.batch.filter(q=>A.motionUids(q).includes(a.uid));
+          if(!added.length){
+            if(old.x!==a.x||old.y!==a.y)this.realtimeMotion.delete(a.uid);
+            continue;
+          }
+          const prior=this.realtimeMotion.get(a.uid)?.scenes||[];
+          this.realtimeMotion.set(a.uid,{scenes:[...prior.filter(q=>q.started+q.duration>now),...added]});
         }
       }else this.queue.push(...planned);
       if(planned.some(scene=>globalThis.QAWeaponEffects.prismSoundCues(scene.weaponTimeline,scene.skill).length))
@@ -419,10 +416,9 @@ export class TacticalRenderer{
   get isAnimating(){return !this.state?.demonRealtime&&(!!this.scene||this.queue.length>0);}
   realtimePosition(a,now){
     const m=this.realtimeMotion?.get(a.uid);if(!m)return a;
-    if(m.chain){const pose=A.chainMotionPose(m.chain,a.uid,now);if(pose)return {...a,...pose};this.realtimeMotion.delete(a.uid);return a;}
-    const q=Math.max(0,Math.min(1,(now-m.started)/m.duration));if(q>=1){this.realtimeMotion.delete(a.uid);return a;}
-    const step=q*(m.path.length-1),i=Math.min(m.path.length-2,Math.floor(step)),t=step-i,p=m.path[i],n=m.path[i+1];
-    return {...a,x:p.x+(n.x-p.x)*t,y:p.y+(n.y-p.y)*t};
+    const pose=A.motionTrackPose(m.scenes,a.uid,now);
+    if(pose)return {...a,...pose};
+    this.realtimeMotion.delete(a.uid);return a;
   }
   get currentAction(){return (this.scene||this.queue[0])?.label||'';}
   get currentKind(){return (this.scene||this.queue[0])?.kind||'';}
@@ -746,14 +742,18 @@ export class TacticalRenderer{
     const now=performance.now();
     if(this.paused||document.hidden){this.heldAt??=now;return;}
     if(this.heldAt!==null){const pausedFor=now-this.heldAt;if(this.scene)this.scene.started+=pausedFor;
-      for(const q of this.realtimeScenes||[])q.started+=pausedFor;
-      for(const m of this.realtimeMotion?.values()||[]){if(m.chain)m.chain.endsAt+=pausedFor;else m.started+=pausedFor;}
+      const heldScenes=new Set([...(this.realtimeScenes||[]),...[...(this.realtimeMotion?.values()||[])].flatMap(m=>m.scenes)]);
+      for(const q of heldScenes)q.started+=pausedFor;
       for(const cue of this.objectiveCues||[])if(cue.started!=null)cue.started+=pausedFor;
       for(const crater of this.meteorCraterScenes||[])crater.started+=pausedFor;
       this.heldAt=null;}
     if(this.reducedMotion.matches&&this.isAnimating){this.queue=[];this.scene=null;this.activity();}
     const realtime=!!this.state?.demonRealtime&&!this.preview;
-    if(realtime){this.realtimeScenes=(this.realtimeScenes||[]).filter(q=>!this.reducedMotion.matches&&now<q.started+q.duration);if(this.reducedMotion.matches)this.realtimeMotion?.clear();}
+    if(realtime){
+      if(!this.reducedMotion.matches)for(const q of this.realtimeScenes||[])if(now>=q.started+q.duration&&globalThis.QAWeaponEffects?.meteorImpactMs?.(q)!=null){this.meteorCraterScenes||=[];this.meteorCraterScenes.push(q);}
+      this.realtimeScenes=(this.realtimeScenes||[]).filter(q=>!this.reducedMotion.matches&&now<q.started+q.duration);
+      if(this.reducedMotion.matches)this.realtimeMotion?.clear();
+    }
     const concurrent=realtime?this.realtimeScenes.filter(q=>q.started<=now):[];
     const scene=realtime?concurrent.at(-1):this.preview?this.preview.scene:(this.advance(now),this.scene);
     const progress=realtime?(scene?A.playbackProgress(scene,now-scene.started):0):this.preview?this.preview.progress:scene?A.playbackProgress(scene,now-scene.started):0;
@@ -783,8 +783,9 @@ export class TacticalRenderer{
     const mine=s.actors.find(a=>a.uid===this.uid),myTurn=!animating&&s.status==='active'&&s.turnUid===this.uid&&(!s.quizRound||s.phase==='action'),reduced=this.reducedMotion.matches;
     const W=globalThis.QAWeaponEffects;
     this.meteorCraterScenes=(this.meteorCraterScenes||[]).filter(q=>!reduced&&W?.meteorResidue?.(q,now-q.started));
-    const activeCrater=!reduced&&scene?W?.meteorResidue?.(scene,this.preview?progress*scene.duration:now-scene.started):null;
-    const craters=[...this.meteorCraterScenes.map(q=>W?.meteorResidue?.(q,now-q.started)),activeCrater].filter(Boolean);
+    const activeCraters=reduced?[]:(realtime?concurrent:scene?[scene]:[]).map(q=>W?.meteorResidue?.(q,this.preview?progress*q.duration:now-q.started));
+    const activeCrater=activeCraters.find(Boolean);
+    const craters=[...this.meteorCraterScenes.map(q=>W?.meteorResidue?.(q,now-q.started)),...activeCraters].filter(Boolean);
     const cutImpact=reduced?null:A.crossCutImpact(scene,progress);
     const contact=!reduced&&!this.preview&&s.mode==='pve'?
       Impact.shake(scene,progress,A):0;

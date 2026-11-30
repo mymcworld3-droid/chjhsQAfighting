@@ -422,6 +422,7 @@ export function drawWorld(ctx,map,camera,width,height,
     const playerArt=sex==='female'?art?.female:art?.male;
     const visible=g.ox+(point.x+.5)*cell>=0&&g.ox+(point.x+.5)*cell<width&&g.oy+(point.y+.5)*cell>=0&&g.oy+(point.y+.5)*cell<height;
     if(!visible)return;
+    ctx.save();ctx.globalAlpha=member.visualOpacity??1;
     const painted=cell>=10&&atlas(ctx,playerArt,0,0,112,
       sx-cell*.55,sy-cell*.77,cell*1.10,cell*1.10);
     // No legacy circular player token, even if an avatar is still loading.
@@ -448,7 +449,7 @@ export function drawWorld(ctx,map,camera,width,height,
     // Canvas-level fallback for the CSS-animated 金身蓄勢 halo. The gold
     // outline stays visible even on browsers that suppress animations or
     // compositor effects; all rings are outside the player sprite.
-    if(Number.isSafeInteger(member.focusCharges)&&member.focusCharges>0&&
+    if((member.visualOpacity??1)>.01&&Number.isSafeInteger(member.focusCharges)&&member.focusCharges>0&&
         !member.downed&&hp>0){
       const radius=clamp(cell*.56,10,31);
       ctx.save();ctx.strokeStyle='#ffe097';
@@ -499,6 +500,7 @@ export function drawWorld(ctx,map,camera,width,height,
       }
       ctx.restore();
     }
+    ctx.restore();
     // Flying swords are persistent independent friendly units, owned by a
     // member but never attached to that member's rendering coordinates.
     const sword=swordVisuals?.[member.uid]||member.flyingSword;

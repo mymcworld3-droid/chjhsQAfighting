@@ -203,3 +203,19 @@ test('realtime four-step chain shares the paced punch clock instead of rushing t
   }
   assert.equal(A.chainMotionPose(tracks.get('hero'),'hero',3720),null);
 });
+
+test('shared realtime scheduling serializes conflicting movement but not independent beasts',()=>{
+ const move=(actor,from,to)=>({kind:'move',style:'walk',actor,duration:300,moves:[{uid:actor,path:[{x:from,y:0},{x:to,y:0}]}],before:[{uid:actor,x:from,y:0,hp:100}],after:[{uid:actor,x:to,y:0,hp:100}],numbers:[]});
+ const first=A.scheduleRealtimeScenes([], [move('hero',0,1)],1000);
+ const second=A.scheduleRealtimeScenes(first.scenes,[move('hero',1,2),move('beast',4,5)],1100);
+ assert.equal(second.batch[0].started,1300);assert.equal(second.batch[1].started,1100);
+ assert.ok(A.motionTrackPose(second.scenes,'hero',1200).x<1);
+ assert.equal(A.motionTrackPose(second.scenes,'hero',1300).x,1);
+ assert.ok(A.motionTrackPose(second.scenes,'beast',1200).x>4);
+ assert.equal(A.motionTrackPose(second.scenes,'hero',1600),null);
+});
+test('shared motion tracks hold origin until delayed authored animation begins',()=>{
+ const s={kind:'move',style:'teleport',actor:'hero',started:1500,duration:300,moves:[{uid:'hero',path:[{x:1,y:0},{x:7,y:0}]}],before:[{uid:'hero',x:1,y:0,hp:100}],after:[{uid:'hero',x:7,y:0,hp:100}],numbers:[]};
+ assert.equal(A.motionTrackPose([s],'hero',1000).x,1);
+ const middle=A.motionTrackPose([s],'hero',1650);assert.equal(middle.x,7);assert.equal(middle.opacity,0);
+});

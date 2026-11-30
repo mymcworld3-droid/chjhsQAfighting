@@ -2160,6 +2160,11 @@ class DungeonMapView{
     let travelActive=false,heroTravelActive=false;
     const visualActor=(actor,key)=>{
       const uid=actor.uid||actor.id;
+      if(!reduceMotion){
+        const authored=[...this.visualScenes.values()].map(e=>({...e.scene,started:e.startedAt}));
+        const pose=A.motionTrackPose(authored,uid,now);
+        if(pose){travelActive=true;if(key==='member:'+this.uid)heroTravelActive=true;return {...actor,position:{x:pose.x,y:pose.y},visualLift:pose.lift,visualOpacity:pose.opacity??1};}
+      }
       if(!reduceMotion)for(const entry of [...this.visualScenes.values()].reverse()){
         const timeline=entry.scene.weaponTimeline,elapsed=now-entry.startedAt;
         if(!timeline||elapsed<0||elapsed>=entry.scene.duration)continue;
@@ -2171,8 +2176,7 @@ class DungeonMapView{
             return {...actor,position:{x:sample.x,y:sample.y},battleHealth:Math.ceil(sample.hp),visualLift:sample.lift,attack:null};
           }
         }
-        const pose=globalThis.QAWeaponEffects.motionPose(timeline,uid,A.playbackProgress(entry.scene,elapsed));
-        if(pose){travelActive=true;if(key==='member:'+this.uid)heroTravelActive=true;return {...actor,position:{x:pose.x,y:pose.y},visualLift:pose.lift};}
+        // Displacement is sampled exclusively by the authored scene track above.
       }
       const entry=this.travelScenes.get(key);
       if(!entry||reduceMotion){

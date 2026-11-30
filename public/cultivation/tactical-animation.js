@@ -353,6 +353,43 @@
   // A real-time chain must use the same paced scenes as its punch VFX.
   // Hold the previous beat's endpoint between beats; never interpolate the
   // entire committed route on a separate, shorter movement clock.
+  // All skill and ordinary movement use their authored scene clock.
+  // V2 timelines store moves in segments (not scene.moves).
+  function motionUids(scene){
+    return [...new Set(scene.weaponTimeline
+      ?scene.weaponTimeline.segments.flatMap(s=>s.moves.map(m=>m.uid))
+      :(scene.moves||[]).map(m=>m.uid))];
+  }
+  function sceneMotionPose(scene,uid,p){
+    if(!motionUids(scene).includes(uid))return null;
+    if(scene.weaponTimeline)return weaponEffects()?.motionPose(scene.weaponTimeline,uid,p)||null;
+    // Legacy dungeon scenes may not have a complete after/HP snapshot.
+    // The shared sampler still supplies the exact displacement and lift.
+    const actor=sample({...scene,numbers:[],after:scene.after||scene.before},p).find(a=>a.uid===uid);
+    return actor?{x:actor.x,y:actor.y,lift:actor.lift||0,sway:actor.sway||0,scaleX:actor.scaleX||1,scaleY:actor.scaleY||1,opacity:actor.opacity??1}:null;
+  }
+  function motionTrackPose(scenes,uid,now){
+    const track=scenes.filter(s=>motionUids(s).includes(uid)).sort((a,b)=>a.started-b.started);
+    if(!track.length||now>=track.at(-1).started+track.at(-1).duration)return null;
+    let previous=null;
+    for(const scene of track){
+      if(now<scene.started)return previous?sceneMotionPose(previous,uid,1):sceneMotionPose(scene,uid,0);
+      if(now<scene.started+scene.duration)return sceneMotionPose(scene,uid,playbackProgress(scene,now-scene.started));
+      previous=scene;
+    }
+    return null;
+  }
+  function scheduleRealtimeScenes(existing,planned,now){
+    const pending=existing.filter(s=>s.started+s.duration>now),ends=new Map(),batch=[];
+    const participants=s=>[...new Set([s.actor,...motionUids(s)].filter(Boolean))];
+    for(const s of pending)for(const uid of participants(s))ends.set(uid,Math.max(ends.get(uid)||now,s.started+s.duration));
+    for(const q of planned.filter(s=>s.kind!=='turn')){
+      const ids=participants(q),start=Math.max(now,...ids.map(uid=>ends.get(uid)||now));
+      const s={...q,started:start};batch.push(s);
+      for(const uid of ids)ends.set(uid,start+s.duration);
+    }
+    return {scenes:[...pending,...batch],batch};
+  }
   function chainMotionTracks(scenes){
     const chains=scenes.filter(s=>s.kind==='cast'&&(s.style==='fist-chain'||moveFor(s.skill)==='dragon-guard'));
     const tracks=new Map();
@@ -471,5 +508,5 @@
     }
     return actors;
   }
-  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,playbackProgress,pacedContact,chainMotionTracks,chainMotionPose});
+  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
 });
