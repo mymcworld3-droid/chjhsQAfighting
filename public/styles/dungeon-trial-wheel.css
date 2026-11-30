@@ -1593,3 +1593,44 @@ html body.ui-cleanup #dungeon-map-view.tc-quarter-layout .tc-quiz .tc-options>.b
 
 /* Label overlays never inherit the opaque annular button finish. */
 #dungeon-map-view.tc-quarter-layout .dm-modern-weapon-wheel .tc-rw-label-layer{background:transparent!important;box-shadow:none!important;pointer-events:none}
+
+/* Right-wheel selection feedback: enlarge the visual overlay, never the hit sector. */
+#dungeon-map-view.tc-quarter-layout .dm-modern-weapon-wheel .tc-rw-label-layer .tc-rw-sector-label{
+  transform:translate(-50%,-50%) scale(1);
+  transition:transform .18s cubic-bezier(.22,.8,.28,1),background-color .18s ease,box-shadow .18s ease;
+}
+#dungeon-map-view.tc-quarter-layout .dm-modern-weapon-wheel .tc-rw-label-layer.tc-rw-label-layer--outer .tc-rw-sector-label.is-selected,
+#dungeon-map-view.tc-quarter-layout .dm-modern-weapon-wheel .tc-rw-label-layer.tc-rw-label-layer--inner .tc-rw-sector-label.is-selected{
+  transform:translate(-50%,-50%) scale(1.18);
+  font-size:clamp(12px,1.65vw,24px);
+  background:#294538f5;
+  box-shadow:0 2px 8px #07110db0,0 0 5px #d3bc8766;
+  border-color:#e3c98e;
+  color:#fff4d6;
+}
+#dungeon-map-view.tc-quarter-layout .dm-modern-weapon-wheel .tc-rw-label-layer.tc-rw-label-layer--inner .tc-rw-sector-label.is-selected{
+  border-color:#b5e0b9;
+  color:#f0ffea;
+  box-shadow:0 2px 8px #07110db0,0 0 5px #a7cfac66;
+}
+#dungeon-map-view.tc-quarter-layout .dm-modern-weapon-wheel .tc-rw-slider path{
+  transform-box:fill-box;
+  transform-origin:center;
+  transform:scale(1.12);
+  stroke-width:1.2;
+}
+@media(orientation:portrait){
+  #dungeon-map-view.tc-quarter-layout .dm-modern-weapon-wheel .tc-rw-label-layer.tc-rw-label-layer--outer .tc-rw-sector-label.is-selected{
+    font-size:clamp(13px,3.8vw,20px);
+    transform:translate(-50%,-50%) scale(1.12);
+  }
+  #dungeon-map-view.tc-quarter-layout .dm-modern-weapon-wheel .tc-rw-label-layer.tc-rw-label-layer--inner .tc-rw-sector-label.is-selected{
+    font-size:clamp(12px,1.65vw,24px);
+    transform:translate(-50%,-50%) scale(1.12);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #dungeon-map-view.tc-quarter-layout .dm-modern-weapon-wheel .tc-rw-label-layer .tc-rw-sector-label{
+    transition:none!important;
+  }
+}
