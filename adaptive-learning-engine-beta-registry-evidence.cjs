@@ -20,7 +20,12 @@ async function verifyRegistryEvidence(lookup,c,candidateHash,at){
    if(!r||r.referenceId!==x.referenceId||r.snapshotHash!==x.snapshotHash||r.revoked!==false||r.groundingDerived!==false||r.allowGeneration!==true||r.allowSharedReuse!==true||!C.isId(r.sourceId)||!int(r.sourceRevision,1)||!int(r.validUntil,at+1))fail('queue-reference-withdrawn');
    const source=await lookup('source',r.sourceId);
    if(!source||source.sourceId!==r.sourceId||source.revision!==r.sourceRevision||source.revoked!==false||source.groundingDerived!==false||source.rightsVerified!==true||source.allowGeneration!==true||!int(source.validUntil,at+1))fail('queue-source-withdrawn');
-   sourceHashes.push(hash([r,source]));
+   if(r.catalogId!==undefined){
+    if(!C.isId(r.catalogId))fail('queue-reference-withdrawn');
+    const head=await lookup('trustedReferenceHead',r.catalogId),review=await lookup('patternReview',r.referenceId),semantic=await lookup('patternSemantic',r.referenceId);
+    if(!int(head?.revision,1)||!Array.isArray(head.ids)||head.ids.length>24||!head.ids.includes(r.referenceId)||review?.revoked!==false||review?.groundingDerived!==false||review?.allowGeneration!==true||review?.allowSharedReuse!==true||review?.rightsVerified!==true||!int(review.cacheValidUntil,at+1)||semantic?.revoked!==false||semantic?.groundingDerived!==false||semantic?.allowPatternGeneration!==true||semantic?.semanticVerified!==true||!int(semantic.cacheValidUntil,at+1)||!int(source.cacheValidUntil,at+1)||semantic.sourceSnapshotHash!==hash(source)||semantic.reviewSnapshotHash!==hash(review)||r.snapshotHash!==hash([head.revision,hash(source),hash(review),hash(semantic)]))fail('queue-reference-withdrawn');
+    sourceHashes.push(hash([r,source,head,review,semantic]));
+   }else sourceHashes.push(hash([r,source]));
   }
   return {e,question:approved,questionHash:qh,evidenceHash:hash([p,e.approval,e.governance,rights,sourceHashes])};
 }

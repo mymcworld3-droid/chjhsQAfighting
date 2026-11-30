@@ -504,3 +504,5 @@
 ### 第25階段｜來源級合法證據接線（2026-11-30）
 - 最新 4ad272d：24 checks，20 success / 4 failure。regression 46419007515、candidate-regression 46419007786 同一舊繪製標記斷言失敗；核實光圈仍在 actors / HP 前，測試改用實際繪製區塊。shared-hud 46419007526 兩瀏覽器選項新增狀態文字導致舊整顆按鈕 regex 失敗，改以實際 option content 選取；WebKit 動畫驗收保留四格路徑與三個中間格，改以實際非整數影格而非固定更新頻率判定。新CI待查。
 - 新增外部簽署 reference-catalog、reference-access、source-withdraw；沿用單題原始來源、答案、作者、權利、語意審核及固定代碼 pattern，原始文件另須合法保存及隱私確認。原子寫入 canonical source / patternReview / patternSemantic / reference 與 catalog；snapshotHash 與現有 cache 相同；撤回來源使快取與既有供應的 dispatch 失效。移除 catalog 的 reference 永久撤回，不允許重播復活。正式 study 使用簽署來源讀取，停用時不 fallback；只允許獨立來源 cache，不因 cache 啟用而允許 Google Grounding。未匯入真實資料、未呼叫模型、未部署 Render、未重跑缺憑證稽核。第24/25正式驗收與26 release lock 維持阻塞。
+
+- 補強正式 signed study-supply：僅抽象 scheduler descriptor，禁止題文及額外欄位；scope/graph/revision 綁定，未簽署不 fallback。dispatch 和唯讀 supply audit 對新來源另查 catalog head / patternReview / patternSemantic / snapshot hash；撤回、過期、指紋變更拒絕。新增合成整合測試（簽署匯入、dry run、權利不足、Grounding、語意 hash、快取、撤回、重播、descriptor 範圍）。

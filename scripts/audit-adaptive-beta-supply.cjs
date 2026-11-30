@@ -60,6 +60,7 @@ async function cloudflareSupply({query,now=Date.now}){
   const sources=[];
   for(const [kind,id] of keys)if(kind==='reference'){
    const ref=cache.get(pathFor(kind,id));if(C.isId(ref?.sourceId))sources.push(['source',ref.sourceId]);
+   if(C.isId(ref?.catalogId))sources.push(['trustedReferenceHead',ref.catalogId],['patternReview',id],['patternSemantic',id]);
   }
   await batch(sources);
  }

@@ -29,7 +29,7 @@ function catalog(b,at){
  const rows=p.rows.map(row=>{
   if(!exact(row,['source','review','semantic','document','classification']))fail();
   const {source:s,review:r,semantic:a,document:d,classification}=row;
-  if(!exact(d,['requestedURL','canonicalURL','redirects','bytesBase64','byteLength','contentHash','contentType'])||typeof d.bytesBase64!=='string'||!s||!r||!a||!E.sourceValid(s,s.url)||s.groundingDerived!==false||s.rightsVerified!==true||s.allowGeneration!==true||s.allowPatternGeneration!==true||s.allowGeminiProcessing!==true||s.allowIndependentPatternCache!==true||s.allowEvidenceStorage!==true||s.publicContentPrivacyVerified!==true||!C.isId(s.rightsEvidenceId)||!int(s.validUntil,at+1)||s.validUntil>b.validUntil||![s,r,a].every(v=>int(v.cacheValidUntil,at+1)&&v.cacheValidUntil<=b.validUntil))fail();
+  if(!exact(d,['requestedURL','canonicalURL','redirects','bytesBase64','byteLength','contentHash','contentType'])||typeof d.bytesBase64!=='string'||!s||!r||!a||!E.sourceValid(s,s.url)||s.groundingDerived!==false||s.rightsVerified!==true||s.allowGeneration!==true||s.allowPatternGeneration!==true||s.allowGeminiProcessing!==true||s.allowIndependentPatternCache!==true||s.allowEvidenceStorage!==true||s.publicContentPrivacyVerified!==true||!C.isId(s.rightsEvidenceId)||!int(s.validUntil,at+1)||s.validUntil>b.validUntil||s.cacheValidUntil>s.validUntil||![s,r,a].every(v=>int(v.cacheValidUntil,at+1)&&v.cacheValidUntil<=b.validUntil))fail();
   const {bytesBase64,...fields}=d,bytes=Buffer.from(bytesBase64,'base64');
   if(bytes.toString('base64')!==bytesBase64)fail();
   const document={...fields,bytes},x=E.extract(document,s,{book:{bookId:t.bookId},node:{id:t.conceptId},graphHash:t.graphHash,mode:t.assessmentMode});
@@ -43,6 +43,16 @@ function catalog(b,at){
  });
  return {target:t,rows,complete:p.complete};
 }
+function studySupply(b){
+ const p=b.payload;
+ if(b.id!=='current'||!exact(p,['evidenceId','scopeVerified','privacyVerified','candidates'])||!C.isId(p.evidenceId)||p.scopeVerified!==true||p.privacyVerified!==true||!Array.isArray(p.candidates)||p.candidates.length>512)fail();
+ const ids=new Set();
+ for(const c of p.candidates){
+  if(!exact(c,['id','links','primaryConceptId','assessmentMode','difficulty','questionType','prerequisiteConceptIds','integrationVerified','route'])||!C.isId(c.id)||ids.has(c.id)||!['reference-guided','original'].includes(c.route)||!Array.isArray(c.links)||!c.links.length||c.links.length>4||new Set(c.links.map(l=>l.conceptId)).size!==c.links.length||!c.links.every(l=>exact(l,['conceptId','revision','graphHash'])&&C.isId(l.conceptId)&&int(l.revision)&&hex(l.graphHash))||!c.links.some(l=>l.conceptId===c.primaryConceptId)||typeof c.assessmentMode!=='string'||!c.assessmentMode.trim()||c.assessmentMode.length>150||!/^[\p{L}\p{N}（）()、・．－\- /ⅠⅡⅢⅣⅤ]+$/u.test(c.assessmentMode)||/\d{6,}/.test(c.assessmentMode)||!int(c.difficulty)||c.difficulty>5||!['single','multiple','numeric'].includes(c.questionType)||typeof c.integrationVerified!=='boolean'||c.links.length>1&&!c.integrationVerified||!Array.isArray(c.prerequisiteConceptIds)||c.prerequisiteConceptIds.length>12||new Set(c.prerequisiteConceptIds).size!==c.prerequisiteConceptIds.length||!c.prerequisiteConceptIds.every(C.isId))fail();
+  ids.add(c.id);
+ }
+ return p.candidates;
+}
 function withdrawal(b){
  const p=b.payload;
  if(!exact(p,['expectedSourceRevision','evidenceId'])||!int(p.expectedSourceRevision)||b.revision!==p.expectedSourceRevision+1||!C.isId(p.evidenceId))fail();
@@ -50,8 +60,13 @@ function withdrawal(b){
 }
 async function prepare(b,packet,get,ref,at,decode){
  if(b.kind==='reference-access'){
+  if(b.id!=='current')fail();
   if(!b.revoked)access(b);
   return [[ref('trustedReferenceAccess','current'),packet]];
+ }
+ if(b.kind==='study-supply'){
+  if(b.id!=='current')fail();if(!b.revoked)studySupply(b);
+  return [[ref('trustedStudySupply','current'),packet]];
  }
  if(b.kind==='source-withdraw'){
   const p=withdrawal(b),s=await get('source',b.id);
@@ -92,6 +107,12 @@ function readers({read,decode,key,now}){
  }
  return {
   authorize:async()=>{if(!key)return false;try{const b=decode(await read('trustedReferenceAccess','current'),key,now());return b.kind==='reference-access'&&!b.revoked?access(b):false;}catch{return false;}},
+  loadStudySupply:async(targets,modes)=>{
+   if(!key)return [];
+   try{const b=decode(await read('trustedStudySupply','current'),key,now());if(b.kind!=='study-supply'||b.revoked)return [];
+    return studySupply(b).filter(c=>modes.includes(c.assessmentMode)&&c.links.every(l=>targets.some(t=>t.conceptId===l.conceptId&&t.revision===l.revision&&t.graphHash===l.graphHash))&&c.prerequisiteConceptIds.every(id=>targets.some(t=>t.conceptId===id)));
+   }catch{return [];}
+  },
   readRevision:async t=>(await current(t))?.revision,
   loadApproved:async(t,revision)=>{
    const c=await current(t);if(!c||c.revision!==revision)fail();

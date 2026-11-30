@@ -991,3 +991,62 @@ test('stage25 cross-device dispatch retries a mixed ready-work and committed rec
   await a.rejects(d.api.finishStudy(id,1,first.question.presentationId,'skip'),e=>e.code==='study-idempotency-conflict');
  }finally{d.db.gateway=gateway;}
 });
+
+
+test('signed independent source catalog and scheduler descriptors are fail-closed, hash-bound and revocable (synthetic only)',async()=>{
+ const crypto=require('node:crypto'),T=require('../adaptive-learning-engine-beta-trusted-registry.cjs');
+ const {setup}=require('./helpers/d1-db.cjs'),{db,sql}=setup();
+ const keys=crypto.generateKeyPairSync('ed25519'),key=keys.publicKey.export({type:'spki',format:'pem'});
+ let clock=1000;const now=()=>clock,reg=T.createTrustedRegistry({db,key,now});
+ const sign=(kind,id,payload,revision=1,revoked=false)=>{
+  const body=JSON.stringify({schema:1,kind,id,revision,issuedAt:900,validUntil:2000,revoked,payload});
+  return {body,signature:crypto.sign(null,Buffer.from(body),keys.privateKey).toString('base64')};
+ };
+ try{
+  const f=await fixture(),t=await S.resolveTarget(f.session,'u1',f.request,{editor:f.editor}),pub=Cache.publicTarget(t),id=scopeHash(pub);
+  const s={...source,groundingDerived:false,rightsVerified:true,allowGeneration:true,allowPatternGeneration:true,allowEvidenceStorage:true,publicContentPrivacyVerified:true,rightsEvidenceId:'fixture-rights',allowIndependentPatternCache:true,cacheValidUntil:1900,validUntil:1900};
+  const d=doc(text),x=E.extract(d,s,t);
+  const rv={...review(x),groundingDerived:false,reviewedAt:new Date(800).toISOString(),allowIndependentPatternCache:true,cacheValidUntil:1900};
+  const p=A.patternFor({...x,license:rv.license,sourceType:'human-attributed'},valid);
+  const semantic={status:'approved',revoked:false,method:'human-pattern-review',origin:'independently-licensed-example',groundingDerived:false,semanticVerified:true,scopeVerified:true,privacyVerified:true,allowSharedPatternCache:true,allowPatternGeneration:true,sourceFingerprint:x.fingerprint,patternHash:scopeHash(p),sourceSnapshotHash:scopeHash(s),reviewSnapshotHash:scopeHash(rv),reviewEvidenceId:'fixture-only',cacheValidUntil:1900};
+  const {bytes,...fields}=d,row={source:s,review:rv,semantic,document:{...fields,bytesBase64:bytes.toString('base64')},classification:valid};
+  const payload={target:pub,rows:[row],complete:true,allowEvidenceStorage:true,privacyVerified:true},packet=sign('reference-catalog',id,payload);
+  const access={evidenceId:'fixture-access',privacyVerified:true,independentRightsVerified:true,permissions:Object.fromEntries(['education','independentReferenceCache','referenceDiscovery','referenceExtraction','referenceAnalysis','referenceContentProcessing','referenceCache','referenceGeneration'].map(k=>[k,true]))};
+  const cache=Cache.createReferenceCacheService({editor:f.editor,now,...reg.referenceRegistry});
+  await a.rejects(cache.getForGeneration(f.session,'u1',f.request),e=>e.code==='reference-generation-not-authorized');
+  a.equal((await reg.importPacket(packet)).status,'validated-no-write');
+  a.equal(await reg.referenceRegistry.readRevision(pub),undefined);
+  for(const bad of [{...row,source:{...s,groundingDerived:true}},{...row,review:{...rv,answerVerified:false}},{...row,semantic:{...semantic,patternHash:'f'.repeat(64)}},{...row,source:{...s,allowEvidenceStorage:false}}]){
+   await a.rejects(reg.importPacket(sign('reference-catalog',id,{...payload,rows:[bad]}),{apply:true}));
+  }
+  await reg.importPacket(packet,{apply:true});
+  await reg.importPacket(sign('reference-access','current',access),{apply:true});
+  const refs=await cache.getForGeneration(f.session,'u1',f.request);
+  a.equal(refs.references.length,1);a.equal(refs.references[0].referenceId,x.fingerprint);
+  const read=async(k,id)=>(await Queue.registryRef(db,k,id).get()).data();
+  a.equal((await read('reference',x.fingerprint)).snapshotHash,refs.references[0].snapshotHash);
+  a.ok(!JSON.stringify(refs).includes('calculate the result'));
+  const descriptor={id:'fixture-descriptor',links:[{conceptId:pub.conceptId,revision:t.revision,graphHash:pub.graphHash}],primaryConceptId:pub.conceptId,assessmentMode:pub.assessmentMode,difficulty:2,questionType:'numeric',prerequisiteConceptIds:[],integrationVerified:false,route:'reference-guided'};
+  // use the confirmed scope revision of the concept, not the scope's own revision
+  descriptor.links[0].revision=f.scope.conceptVersions.find(x=>x.conceptId===pub.conceptId).revision;
+  const descriptors={evidenceId:'fixture-supply',scopeVerified:true,privacyVerified:true,candidates:[descriptor]};
+  a.deepEqual(await reg.referenceRegistry.loadStudySupply(descriptor.links,[pub.assessmentMode]),[]);
+  await a.rejects(reg.importPacket(sign('study-supply','current',{...descriptors,candidates:[{...descriptor,stem:'not a descriptor'}]}),{apply:true}));
+  await reg.importPacket(sign('study-supply','current',descriptors),{apply:true});
+  a.deepEqual(await reg.referenceRegistry.loadStudySupply(descriptor.links,[pub.assessmentMode]),[descriptor]);
+  a.deepEqual(await reg.referenceRegistry.loadStudySupply([{...descriptor.links[0],revision:1+descriptor.links[0].revision}],[pub.assessmentMode]),[]);
+  await reg.importPacket(sign('study-supply','current',null,2,true),{apply:true});
+  a.deepEqual(await reg.referenceRegistry.loadStudySupply(descriptor.links,[pub.assessmentMode]),[]);
+  // source-level withdrawal immediately defeats the previously warm cache and queue source gate.
+  const withdraw=sign('source-withdraw',s.sourceId,{expectedSourceRevision:1,evidenceId:'fixture-withdraw'},2);
+  await reg.importPacket(withdraw,{apply:true});
+  a.equal((await read('source',s.sourceId)).revoked,true);
+  a.equal((await cache.getForGeneration(f.session,'u1',f.request)).references.length,0);
+  await a.rejects(reg.importPacket(sign('reference-catalog',id,payload,2),{apply:true}));
+  a.equal((await reg.importPacket(packet,{apply:true})).status,'already-imported');
+  a.equal((await read('source',s.sourceId)).revoked,true);
+  await reg.importPacket(sign('reference-access','current',null,2,true),{apply:true});
+  await a.rejects(cache.getForGeneration(f.session,'u1',f.request),e=>e.code==='reference-generation-not-authorized');
+  clock=2001;a.equal(await reg.referenceRegistry.readRevision(pub),undefined);
+ }finally{sql.close();}
+});

@@ -14,7 +14,7 @@ const exact=(o,k)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).len
 const err=(code,status)=>Object.assign(Error(code),{code,status});
 // Preview uses real registry only. Do not mint approvals or enable paid model calls.
 // Full governed reference/model repository injection remains a trusted server task.
-function createPreviewService({db,verify,editor=createEditor(),workerFactory=createWorker,referenceRegistry=null,modelAuthorize=()=>false,teacherReader,transactionalTeacherReader}){
+function createPreviewService({db,verify,editor=createEditor(),workerFactory=createWorker,referenceRegistry=null,signedStudySupply=null,modelAuthorize=()=>false,teacherReader,transactionalTeacherReader}){
  const authorize=async({operation})=>['dispatch','enqueue','worker','prefetch'].includes(operation);
  const queue=Q.createQueue({db,verify,authorize,editor,transactionalTeacherReader});
  const registry=(kind,id)=>Q.registryRef(db,kind,id);
@@ -40,12 +40,12 @@ function createPreviewService({db,verify,editor=createEditor(),workerFactory=cre
    return {revision:1,entries:rows.docs.map(x=>x.data())};
   },
   loadHistory:async(_session,owner)=>(await db.collection('adaptiveEngineBetaV1_dispatchState').doc(hash([owner,'recent'])).get()).data()??{revision:0,recent:[]},
-  loadState:(session,owner,request,binding)=>Ledger.loadState(db,session,owner,request,binding),loadMetrics:(session,owner,request)=>Ledger.loadMetrics(db,session,owner,request),loadSupply:async(targets,modes)=>{
+  loadState:(session,owner,request,binding)=>Ledger.loadState(db,session,owner,request,binding),loadMetrics:(session,owner,request)=>Ledger.loadMetrics(db,session,owner,request),loadSupply:signedStudySupply??(async(targets,modes)=>{
    // A trusted registry supplies abstract scheduler descriptors only, never client-provided or raw reference text.
    const pool=await readRegistry('studySupply','current');
    if(!pool||pool.revoked!==false||!Number.isSafeInteger(pool.validUntil)||pool.validUntil<=Date.now()||!Array.isArray(pool.candidates)||pool.candidates.length>512)return [];
    return pool.candidates.filter(c=>Array.isArray(c?.links)&&c.links.every(l=>targets.some(t=>t.conceptId===l.conceptId&&t.revision===l.revision&&t.graphHash===l.graphHash))&&modes.includes(c.assessmentMode));
-  },
+  }),
   loadTiming:async(_session,owner,scope)=>{
    const page=await db.collection('adaptiveEngineBetaV1_attempt').where('ownerId','==',owner).where('scopeId','==',scope.scopeId).where('scopeRevision','==',scope.scopeRevision).orderBy('createdAt','desc').limit(20).get();
    const times=page.docs.map(x=>x.data()).filter(x=>['correct','incorrect'].includes(x.result)&&Number.isSafeInteger(x.durationMs)&&x.durationMs>0).map(x=>Math.min(120000,x.durationMs)).sort((a,b)=>a-b);
@@ -60,7 +60,7 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
  const db=resolveCleanupStore(env),trusted=require('./adaptive-learning-engine-beta-trusted-registry.cjs');
  const registry=trusted.productionRegistry(env,db);
  const referenceRegistry=registry?.referenceRegistry??{authorize:()=>false,readRevision:()=>null,loadApproved:()=>null,lookupSource:()=>null,lookupReview:()=>null,lookupPatternReview:()=>null};
- return createPreviewService({db,verify,editor:trusted.productionEditor(env),referenceRegistry,modelAuthorize:registry?registry.modelAuthorize:()=>false});
+ return createPreviewService({db,verify,editor:trusted.productionEditor(env),referenceRegistry,signedStudySupply:registry?.referenceRegistry.loadStudySupply??(()=>[]),modelAuthorize:registry?registry.modelAuthorize:()=>false});
 }}={}){
  return async(req,res)=>{
   res.set('Cache-Control','private, no-store');

@@ -15,7 +15,7 @@ const exact=(x,ks)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).le
 const int=(x,min=0)=>Number.isSafeInteger(x)&&x>=min;
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const fail=()=>{throw Object.assign(Error('trusted-evidence-denied'),{code:'trusted-evidence-denied',status:409});};
-const kinds=['curriculum','candidate','policy','supply','model','withdraw','reference-access','reference-catalog','source-withdraw'];
+const kinds=['curriculum','candidate','policy','supply','model','withdraw','reference-access','reference-catalog','source-withdraw','study-supply'];
 const MAX=1350000;
 function decode(packet,key,at=Date.now()){
  if(!exact(packet,['body','signature'])||typeof packet.body!=='string'||Buffer.byteLength(packet.body)>MAX||typeof packet.signature!=='string'||!/^[A-Za-z0-9+/]{86}==$/.test(packet.signature)||!key||!int(at))fail();
@@ -24,7 +24,7 @@ function decode(packet,key,at=Date.now()){
  if(signature.length!==64||signature.toString('base64')!==packet.signature||publicKey.asymmetricKeyType!=='ed25519'||!verify(null,Buffer.from(packet.body),publicKey,signature))fail();
  const b=JSON.parse(packet.body);
  if(!exact(b,['schema','kind','id','revision','issuedAt','validUntil','revoked','payload'])||b.schema!==1||!kinds.includes(b.kind)||!C.isId(b.id)||!int(b.revision,1)||!int(b.issuedAt)||b.issuedAt>at||!int(b.validUntil,at+1)||b.validUntil<=b.issuedAt||typeof b.revoked!=='boolean')fail();
- if(b.revoked&&(!['curriculum','model','reference-access'].includes(b.kind)||b.payload!==null))fail();
+ if(b.revoked&&(!['curriculum','model','reference-access','study-supply'].includes(b.kind)||b.payload!==null))fail();
  return b;
 }
 function curriculum(b){
@@ -100,7 +100,7 @@ function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Dat
    if(previous?.digest===digest)return {status:'already-imported',kind:b.kind,id:b.id,releaseApproved:false};
    if(previous&&(!int(previous.revision,1)||b.revision<=previous.revision))fail();
    const writes=[];
-   if(['reference-access','reference-catalog','source-withdraw'].includes(b.kind))writes.push(...await References.prepare(b,packet,get,ref,now(),decode));
+   if(['reference-access','reference-catalog','source-withdraw','study-supply'].includes(b.kind))writes.push(...await References.prepare(b,packet,get,ref,now(),decode));
    if(b.kind==='curriculum'||b.kind==='model')writes.push([ref(b.kind==='curriculum'?'trustedCurriculum':'trustedModel',b.id),packet]);
    if(b.kind==='candidate')writes.push([ref('independentCandidate',b.id),packet]);
    if(b.kind==='policy'){
