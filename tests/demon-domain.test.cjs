@@ -130,3 +130,52 @@ test('ordinary trials still prepare attack warnings',()=>{
   Object.assign(s.actors[0],{x:5,y:13});Object.assign(s.actors[1],{x:6,y:13});
   R.prepareIntents(s);assert.equal(s.actors[1].intent.kind,'attack');assert.ok(s.actors[1].intent.cells.length);
 });
+
+test('beasts respawn independently at full health, original positions and fresh effects',()=>{
+  const s=create(),a=s.actors[1],b=s.actors[2],clock=D.createClock(s,0);
+  const spawnA={...a.demonSpawn},spawnB={...b.demonSpawn};
+  Object.assign(a,{hp:0,x:8,y:13,shield:7,slow:1,counter:1});
+  D.observeDeaths(R.alive,s,clock,1000);
+  b.hp=0;D.observeDeaths(R.alive,s,clock,6000);
+  let next=D.advance(R,s,clock,30999);
+  assert.equal(next.actors[1].hp,0);assert.equal(next.actors[2].hp,0);
+  next=D.advance(R,next,clock,31000);
+  const revived=next.actors[1];
+  assert.equal(revived.hp,a.maxHp);assert.equal(revived.shield,0);assert.equal(revived.slow,0);assert.equal(revived.counter,0);
+  assert.deepEqual({x:revived.x,y:revived.y},spawnA);assert.equal(next.actors[2].hp,0);
+  next=D.advance(R,next,clock,36000);
+  assert.equal(next.actors[2].hp,b.maxHp);assert.deepEqual({x:next.actors[2].x,y:next.actors[2].y},spawnB);
+});
+test('defeating all beasts never ends exploration; occupied spawn waits until clear',()=>{
+  const s=create(),h=s.actors[0],a=s.actors[1],spawn=a.demonSpawn;
+  for(const m of s.actors.slice(1))m.hp=0;
+  Object.assign(h,spawn);
+  const clock=D.createClock(s,0);
+  const next=D.advance(R,s,clock,D.BEAST_RESPAWN_MS-1);
+  assert.equal(next.status,'active');
+  const due=D.advance(R,next,clock,D.BEAST_RESPAWN_MS);
+  assert.equal(due.actors[1].hp,0);assert.ok(due.actors.slice(2).every(R.alive));
+  const moved=R.apply(due,h.uid,{type:'move',x:5,y:13});
+  const revived=D.advance(R,moved,clock,D.BEAST_RESPAWN_MS+100);
+  assert.equal(revived.actors[1].hp,a.maxHp);assert.equal(revived.status,'active');
+});
+test('fresh entry resets player position and every beast; player death does not reset beast timers',()=>{
+  const s=create(),clock=D.createClock(s,0),a=s.actors[1];
+  a.hp=0;D.observeDeaths(R.alive,s,clock,1000);
+  const fallen={...s,status:'finished',actors:[{...s.actors[0],x:7,y:13,hp:0},...s.actors.slice(1)]};
+  const returned=D.respawn(R,fallen);
+  assert.equal(returned.actors[1].hp,0);
+  assert.equal(clock.respawns[a.uid],31000);
+  assert.ok(R.alive(D.advance(R,returned,clock,31000).actors[1]));
+  const fresh=create();
+  assert.deepEqual({x:fresh.actors[0].x,y:fresh.actors[0].y},D.SPAWN);
+  assert.ok(fresh.actors.slice(1).every(m=>m.hp===m.maxHp));
+});
+test('paused local exploration does not consume respawn time',()=>{
+  const s=create(),a=s.actors[1],clock=D.createClock(s,0);
+  a.hp=0;D.observeDeaths(R.alive,s,clock,0);
+  D.pauseClock(clock,60000);
+  assert.equal(clock.respawns[a.uid],90000);
+  const next=D.advance(R,s,clock,89999);assert.equal(next.actors[1].hp,0);
+  assert.ok(R.alive(D.advance(R,next,clock,90000).actors[1]));
+});

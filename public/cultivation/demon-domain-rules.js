@@ -31,8 +31,9 @@
     const species=[0,8,18,0,8,0,18,8,0,18,8,0,18,0,8,18,8];
     for(let i=0;i<positions.length;i++){
       const [x,y]=positions[i],profile=R.monsterProfile(species[i]);
-      s.actors.push(R.actor({uid:'demon-beast-'+i,name:profile.name,bot:true,team:'monster',species:species[i],
-        atk:Math.round(baseAttack*(.35+.05*(i%3))),maxHp:Math.round(baseAttack*(2.6+.4*(i%3))),level:1},{x,y}));
+      const beast=R.actor({uid:'demon-beast-'+i,name:profile.name,bot:true,team:'monster',species:species[i],
+        atk:Math.round(baseAttack*(.35+.05*(i%3))),maxHp:Math.round(baseAttack*(2.6+.4*(i%3))),level:1},{x,y});
+      beast.demonSpawn={x,y};s.actors.push(beast);
     }
     R.prepareIntents(s);return s;
   }
@@ -55,23 +56,46 @@
   }
   // Each beast owns an independent deadline. The player clock drives only
   // existing turn-duration skill effects, never enemy actions or input locks.
-  const PLAYER_PULSE_MS=8000;
+  const PLAYER_PULSE_MS=8000,BEAST_RESPAWN_MS=30000;
   const intervalFor=m=>({0:4000,8:6000,18:8000}[m.species]||6000);
   function createClock(state,now){
-    return {last:now,playerAt:now+PLAYER_PULSE_MS,beasts:Object.fromEntries(
+    const clock={last:now,observedAt:now,playerAt:now+PLAYER_PULSE_MS,respawns:{},beasts:Object.fromEntries(
       state.actors.filter(a=>a.bot).map((a,i)=>[a.uid,now+intervalFor(a)+(i%5)*350])),
       safe:inSafeZone(state,state.actors[0])};
+    observeDeaths(RAlive,state,clock,now);return clock;
+  }
+  const RAlive=a=>a.hp>0;
+  function observeDeaths(alive,state,clock,now){
+    for(const m of state.actors.filter(a=>a.bot)){
+      if(alive(m))delete clock.respawns[m.uid];
+      else if(!Object.hasOwn(clock.respawns,m.uid))clock.respawns[m.uid]=now+BEAST_RESPAWN_MS;
+    }
+  }
+  function respawnBeasts(R,state,clock,now){
+    let s=state;
+    for(const m of state.actors.filter(a=>a.bot&&!R.alive(a)&&now>=clock.respawns[a.uid])){
+      const pos=m.demonSpawn;
+      if(!pos||inSafeZone(s,pos)||!R.canOccupy(s,m,pos))continue;
+      if(s===state)s={...state,actors:[...state.actors],revision:state.revision+1};
+      const fresh=R.actor({...m,shield:0},pos);
+      fresh.demonSpawn={...pos};fresh.intent={kind:'wait',cells:[],text:'自由行動'};
+      s.actors[s.actors.findIndex(a=>a.uid===m.uid)]=fresh;
+      delete clock.respawns[m.uid];clock.beasts[m.uid]=now+intervalFor(fresh);
+    }
+    return s;
   }
   function pauseClock(clock,now){
     if(!clock)return;
-    const delta=Math.max(0,now-clock.last);clock.last=now;
+    const delta=Math.max(0,now-clock.observedAt);clock.observedAt=now;clock.last+=delta;
     clock.playerAt+=delta;for(const uid of Object.keys(clock.beasts))clock.beasts[uid]+=delta;
+    for(const uid of Object.keys(clock.respawns))clock.respawns[uid]+=delta;
   }
   function advance(R,state,clock,now){
     if(!state?.demonDomain||state.status!=='active'||!clock)return state;
+    clock.observedAt=now;observeDeaths(R.alive,state,clock,now);
     const seconds=Math.max(0,Math.floor((now-clock.last)/1000));
     if(seconds)clock.last+=seconds*1000;
-    let s=replenish(state,seconds);
+    let s=respawnBeasts(R,replenish(state,seconds),clock,now);
     const safe=inSafeZone(s,s.actors[0]);
     if(clock.safe!==safe){
       clock.safe=safe;
@@ -80,6 +104,7 @@
     if(now>=clock.playerAt){
       clock.playerAt=now+PLAYER_PULSE_MS;s=R.demonPlayerPulse(s,now);
     }
+    observeDeaths(R.alive,s,clock,now);
     if(s.status!=='active'||safe)return s;
     const due=s.actors.filter(a=>a.bot&&R.alive(a)&&now>=clock.beasts[a.uid])
       .sort((a,b)=>clock.beasts[a.uid]-clock.beasts[b.uid]||a.uid.localeCompare(b.uid));
@@ -87,8 +112,9 @@
       clock.beasts[m.uid]=now+intervalFor(m);
       if(s.status!=='active')break;
       s=R.demonBeastStep(s,m.uid,now);
+      observeDeaths(R.alive,s,clock,now);
     }
     return s;
   }
-  return Object.freeze({WIDTH,HEIGHT,MAX_STAMINA,SAFE_ZONE,SPAWN,inSafeZone,create,replenish,respawn,PLAYER_PULSE_MS,intervalFor,createClock,pauseClock,advance});
+  return Object.freeze({WIDTH,HEIGHT,MAX_STAMINA,SAFE_ZONE,SPAWN,inSafeZone,create,replenish,respawn,PLAYER_PULSE_MS,BEAST_RESPAWN_MS,intervalFor,createClock,observeDeaths,pauseClock,advance});
 });

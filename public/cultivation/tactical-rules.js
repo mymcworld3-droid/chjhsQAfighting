@@ -834,7 +834,11 @@
   function checkFinished(s){
     const human=s.actors.filter(a=>!a.bot),teams=[...new Set(s.actors.filter(alive).map(a=>a.team))];
     if(s.status!=='active')return;
-    if(s.mode==='pve'&&s.trial?.layoutVersion>=3&&s.objective){
+    if(s.demonRealtime){
+      // The world remains open even when every beast is waiting to respawn.
+      if(alive(human[0]))return;
+      s.status='finished';s.winner='monster';s.finishReason='hp';
+    }else if(s.mode==='pve'&&s.trial?.layoutVersion>=3&&s.objective){
       const hero=human[0],o=s.objective;
       if(!alive(hero)){s.status='finished';s.winner='monster';s.finishReason='hp';}
       else if(o.type==='defense'&&o.hp<=0){s.status='finished';s.winner='monster';s.finishReason='shrine';}

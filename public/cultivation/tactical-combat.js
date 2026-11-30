@@ -1338,7 +1338,7 @@ function updateControls(){
 function updateClock(){
   if(!opened||!state)return;
   if(getMainUser()?.uid!==uid){state=null;close();return;}
-  if(isDemonDomain()){$('[data-turn]').textContent=state.status==='finished'?'探索結束':globalThis.QADemonDomain.inSafeZone(state,myActor())?'安全區 · 重生點':'即時戰鬥 · 靈獸獨立行動 · 自動回體';return;}
+  if(isDemonDomain()){$('[data-turn]').textContent=state.status==='finished'?'探索結束':globalThis.QADemonDomain.inSafeZone(state,myActor())?'安全區 · 重生點':'自由探索 · 靈獸會重生 · 自動回體';return;}
   const mine=state.turnUid===uid,now=Date.now()+clockOffset;
   const answerLeft=state.answerDeadlineMs?Math.max(0,Math.ceil((state.answerDeadlineMs-now)/1000)):null;
   const quizPending=state.quizRound&&myActor().questions<2&&!myActor().quizExpired;
@@ -1483,7 +1483,9 @@ function resultDialog(){
     queueMicrotask(()=>{
       if(!opened||!isDemonDomain()||state!==fallen)return;
       state=globalThis.QADemonDomain.respawn(R,state);selection=null;action='move';selectedWeaponSlot=-1;selectedWeaponId='';
-      demonClock=globalThis.QADemonDomain.createClock(state,performance.now());
+      // Keep each beast's existing respawn deadline after a player death.
+      if(!demonClock)demonClock=globalThis.QADemonDomain.createClock(state,performance.now());
+      globalThis.QADemonDomain.observeDeaths(R.alive,state,demonClock,performance.now());
       hideModal();destroyRenderer();paint();
       if(renderer){renderer.camera={zoom:3.2,panX:0,panY:0};renderer.focusCameraOn(myActor());}
       notice('已在安全區重生，生命與體力已恢復。');
@@ -1530,7 +1532,7 @@ function resultDialog(){
   showModal(`<small>此戰已結算</small><h2>${draw?'平分秋色':win?'克敵制勝':'整裝再戰'}</h2><p>${state.finishReason==='timeout'?'連續兩次行動逾時，戰鬥結束。':state.finishReason==='forfeit'?'一方收法離場。':state.finishReason==='turn-limit'?'達到回合上限，以剩餘生命比例判定。':win?'你以走位與招式取得勝利。':'複習這次的攻擊範圍與體力分配，再次挑戰。'}</p>${globalThis.QABattlePresentation.resultMetrics(me,globalThis.QAQuestionPresentation)}<p>${reward?.gold?'獲得 '+stoneCostMarkup('+'+reward.gold)+' · '+cultivationMarkup('+'+reward.cultivation,{showName:true}):'本場沒有額外通關獎勵；答題紀錄已保存。'}</p><button type="button" class="tc-primary" data-hub>返回演武司</button>`);
 }
 function leaveDialog(){
-  if(isDemonDomain()){showModal('<h2>離開魔域？</h2><p>本次探索不會儲存進度。</p><button type="button" class="tc-primary" data-exit>離開</button><button type="button" data-dismiss>繼續探索</button>');return;}
+  if(isDemonDomain()){showModal('<h2>離開魔域？</h2><p>魔域不儲存玩家位置、生命、體力或靈獸狀態。再次進入時會從安全區重新開始。</p><button type="button" class="tc-primary" data-exit>離開</button><button type="button" data-dismiss>繼續探索</button>');return;}
   if(state?.status==='finished')return state.mode==='pve'?resultDialog():renderHub();
   showModal(`<h2>${state?.status==='waiting'?'取消配對':'收法離場'}</h2><p>${state?.status==='waiting'?'取消後可以重新選擇戰場與技能分支。':'離場將結束這場戰鬥。按「收起」則能保留進度；雙人鬥法的行動時間仍會繼續。'}</p><button type="button" class="tc-primary" data-forfeit>${state?.status==='waiting'?'取消配對':'認輸並離開'}</button><button type="button" data-dismiss>繼續留在戰場</button>`);
 }
@@ -1609,7 +1611,7 @@ async function send(command){
   if(!state||renderer?.isAnimating&&command.type!=='leave')return;
   if(isDemonDomain()){
     if(command.type==='leave'){close();return;}
-    try{const previous=state;state=R.apply(state,uid,command,Date.now());selection=null;notice('');paint();if(command.type==='move'||previous.actors[0].x!==myActor().x||previous.actors[0].y!==myActor().y)renderer?.focusCameraOn(myActor());}
+    try{const previous=state;state=R.apply(state,uid,command,Date.now());globalThis.QADemonDomain.observeDeaths(R.alive,state,demonClock,performance.now());selection=null;notice('');paint();if(command.type==='move'||previous.actors[0].x!==myActor().x||previous.actors[0].y!==myActor().y)renderer?.focusCameraOn(myActor());}
     catch(error){notice(error.message);}
     return;
   }

@@ -337,7 +337,8 @@ export class TacticalRenderer{
         this.realtimeScenes=this.realtimeScenes.filter(q=>q.started+q.duration>now).slice(-48);
         for(const a of state.actors){
           const old=this.state?.actors.find(t=>t.uid===a.uid);
-          if(!old||old.x===a.x&&old.y===a.y)continue;
+          if(!old||!R.alive(old)&&R.alive(a)){this.realtimeMotion.delete(a.uid);continue;}
+          if(old.x===a.x&&old.y===a.y)continue;
           const prior=this.realtimePosition(old,now);
           const route=planned.flatMap(q=>q.moves||[]).filter(m=>m.uid===a.uid).flatMap(m=>m.path||[]);
           const path=[{x:prior.x,y:prior.y},...route.slice(1),{x:a.x,y:a.y}];
