@@ -110,6 +110,8 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
               <span class="manual-hero-stage-badge">${esc(visual.label)}</span>
               <span class="manual-hero-mastery-status">${progressLabel}</span>
             </div>
+            ${book.equipmentStats?`<small class="manual-hero-equipment-stats">裝備時：攻擊 +${fmt(book.equipmentStats.attack)} · 生命 +${fmt(book.equipmentStats.maxHp)}${state.weaponIds?.includes(book.id)?' · 已生效':' · 未裝備'}</small>`:''}
+            ${state.battleMaxHp?`<small class="manual-hero-combat-total">目前裝備總攻擊 ${fmt(attack)} · 總生命 ${fmt(state.battleMaxHp)}</small>`:''}
             <small class="manual-hero-attack-bonus">技能傷害 +${bonusText}% · Lv.20 +50%</small>
             ${weaponMode&&book.refinement?`<small class="manual-hero-weapon-copies">精煉 ${book.refinement} 星 · 本武器傷害 +${globalThis.QAManuals?.refinementPercent(book.refinement)??book.refinement*5}%</small>`:''}
             ${weaponMode?globalThis.QAWeaponPresentation.masteryMarkup(book):''}

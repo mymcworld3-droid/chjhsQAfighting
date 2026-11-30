@@ -25,7 +25,7 @@ const clampHealth=member=>{
   return Math.max(0,Math.min(max,n));
 };
 const scaledDamage=(base,member)=>
-  Math.max(1,Math.round(Math.max(0,base)*maxHealth(member)/HEALTH_MAX));
+  Math.max(1,Math.round(Math.max(0,base)*(Number.isSafeInteger(member?.battleBaseMaxHealth)&&member.battleBaseMaxHealth>0?member.battleBaseMaxHealth:maxHealth(member))/HEALTH_MAX));
 const isAlive=member=>member?.downed!==true&&clampHealth(member)>0;
 const attackRule=enemy=>ATTACK_RULES[enemy?.kind]||null;
 function directionToward(from,to){

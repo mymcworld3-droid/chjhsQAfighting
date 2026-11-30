@@ -19,7 +19,7 @@
     const tiles=map.tiles.slice();for(const o of cores)tiles[o.position.y*map.width+o.position.x]=0;
     return {...map,tiles};
   }
-  const skillFor=o=>D.skillAtLevel('gravity-core',o.level,o.refinement);
+  const skillFor=o=>D.skillAtLevel('gravity-core',o.level,o.refinement,o.combatVersion);
   function area(board,center,radius){
     const cells=[];
     for(let y=center.y-radius;y<=center.y+radius;y++)for(let x=center.x-radius;x<=center.x+radius;x++){
@@ -53,8 +53,8 @@
     const g=plans(board,origin,sk,state,owner,actors,canLand);
     return {plan:g.byAim[key(aim)]||null,reason:g.reason||'請選擇合法出拳方向或星核'};
   }
-  function place(state,plan,{uid,board,clock,level,refinement}){
-    return O.add(state,{type:'core',ownerUid:uid,position:plan.core,board,generatedAt:clock,level,refinement});
+  function place(state,plan,{uid,board,clock,level,refinement,combatVersion}){
+    return O.add(state,{type:'core',ownerUid:uid,position:plan.core,board,generatedAt:clock,level,refinement,combatVersion});
   }
   function trigger(state,owner,step,{board,actors,targets,alive,move,apply,canMove=()=>true,forbidden=[]}){
     const result=O.triggerCore(state,owner,step);

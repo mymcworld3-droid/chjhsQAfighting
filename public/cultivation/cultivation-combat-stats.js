@@ -1,4 +1,5 @@
 import './training-access-rules.js';
+import './manual-rules.js';
 import { getApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
 import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import { getFirestore, doc, updateDoc } from '../data-store.js';
@@ -47,9 +48,12 @@ import { getFirestore, doc, updateDoc } from '../data-store.js';
     const base = normalized(data?.stats || {});
     const realmHp = window.QATrainingAccessRules?.hpBonus(data) || 0;
     // Realm bonus remains; retired 元嬰/化神 talent bonuses no longer apply.
-    const projectedMaxHp = base.maxHp + realmHp;
+    const totals=window.QA_MANUAL_TRAINING_ONLY===true?globalThis.QAManuals.weaponCombatStats(
+      {attack:base.attack,maxHp:base.maxHp+realmHp},window.getCurrentTacticalManualState?.()):
+      {attack:base.attack,maxHp:base.maxHp+realmHp};
+    const projectedMaxHp = totals.maxHp;
     return {
-      ...base,
+      ...base,...totals,
       maxHp: projectedMaxHp,
       hp: Math.round(projectedMaxHp * (base.hp / base.maxHp))
     };

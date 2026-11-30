@@ -85,7 +85,7 @@
   function manualSkillFor(actor,id){
     if(!actor||!Array.isArray(actor.manualSkills)||!actor.manualSkills.includes(id))return null;
     const Manuals=manuals(),skill=Manuals?.BY_SKILL?.[id];
-    return skill?Manuals.skillAtLevel(skill,actor.manualSkillLevels?.[id],actor.manualRefinements?.[skill.manualId]):null;
+    return skill?(actor.manualRulesVersion>=4?Manuals.combatSkillAtLevel:Manuals.skillAtLevel)(skill,actor.manualSkillLevels?.[id],actor.manualRefinements?.[skill.manualId]):null;
   }
   // The existing spirit page remains the single branch-selection surface.
   const SPIRIT_BRANCHES=Object.freeze({ocean:{tide:'tide',surge:'surge'},taichu:{renew:'renew',devour:'drain'},
@@ -736,7 +736,9 @@
       maxHp,hp:maxHp,stamina:2,shield:num(raw.shield),
       ...(Array.isArray(raw.manualSkills)&&!raw.bot?{manualSkills,manualSkillLevels,manualRefinements:Object.fromEntries(Object.entries(raw.manualRefinements||{}).filter(([id])=>catalog?.BY_BOOK?.[id]).map(([id,n])=>[id,catalog.refinement(n)]).filter(([,n])=>n))}:{}),
       ...(!raw.bot&&raw.manualWeaponMode?{manualWeaponMode:true,
-        manualRulesVersion:raw.manualRulesVersion===3?3:2,manualWeaponIds:Array.from({length:2},(_,i)=>{
+        manualRulesVersion:raw.manualRulesVersion>=4?4:raw.manualRulesVersion===3?3:2,
+        ...(raw.manualRulesVersion>=4?{manualBaseAttack:num(raw.manualBaseAttack)||num(raw.enemyScaleAttack)||num(raw.atk),
+          manualBaseMaxHp:num(raw.manualBaseMaxHp)||maxHp,manualEquipmentAttack:num(raw.manualEquipmentAttack),manualEquipmentMaxHp:num(raw.manualEquipmentMaxHp)}:{}),manualWeaponIds:Array.from({length:2},(_,i)=>{
           const id=raw.manualWeaponIds?.[i];
           return typeof id==='string'&&catalog?.BY_BOOK?.[id]?id:null;
         })}:{}),
@@ -1440,7 +1442,7 @@
     if(gravityPlan){
       castEvent.animation.gravityPlan=gravityPlan;
       if(sk.kind==='gravity-core'){
-        s.weaponObjects=gravity().place(s.weaponObjects,gravityPlan,{uid:a.uid,board:prism().boardForTrial(s),clock:2*s.turn,level:sk.level,refinement:a.manualRefinements?.[sk.manualId]||0});
+        s.weaponObjects=gravity().place(s.weaponObjects,gravityPlan,{uid:a.uid,board:prism().boardForTrial(s),clock:2*s.turn,level:sk.level,refinement:a.manualRefinements?.[sk.manualId]||0,combatVersion:sk.combatVersion});
         castEvent.animation.gravityBeat=gravityTrigger(s,a,2*s.turn,castEvent);
       }else{
         const records=[];

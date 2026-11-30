@@ -18,9 +18,18 @@ const techniques=Manuals.BOOKS.flatMap(book=>book.skills);
 let chosen=techniques[0],tool='cast',state,renderer,nextBeast=0,selection=null,battleSerial=0;
 const hero=()=>state.actors.find(actor=>actor.uid===uid);
 const announce=text=>{$('#message').textContent=text;};
+function previewStats(){
+  const host=typeof window==='object'?window:globalThis;
+  for(const context of [host,host.parent,host.opener]){
+    try{const stats=context?.getCombatStats?.();if(stats)return stats;}catch(_){}
+  }
+  return {attack:200,maxHp:20000};
+}
 function newBattle(){
+  const stats=previewStats();
   const battle=R.create({id:'manual-practice-'+Date.now()+'-'+(++battleSerial),mode:'pve',players:[{
-    uid,name:'修士',atk:200,maxHp:20000,trainingAccessScore:1920,manualSkills:[chosen.id]
+    uid,name:'修士',atk:stats.attack,maxHp:stats.maxHp,trainingAccessScore:1920,manualSkills:[chosen.id],
+    manualWeaponMode:true,manualRulesVersion:4,manualWeaponIds:[null,null]
   }]});
   battle.width=11;battle.height=9;battle.ground=Array(99).fill(0);battle.blocks=[];
   const player=battle.actors[0];Object.assign(player,{x:3,y:4,stamina:10});
@@ -54,7 +63,7 @@ function refreshControls(){
   glyph.classList.toggle('has-art',!!art);
   $('#skill-name').textContent=chosen.name;
   $('#skill-stats').textContent=`${chosen.cost} 體力 · ${chosen.unlimited?'無固定射程':chosen.range===0?'自身':chosen.kind==='weave-thread'?'兩端點':chosen.range+' 格'}`;
-  $('#skill-description').textContent=Manuals.descriptionWithDamage(player.atk,chosen,
+  $('#skill-description').textContent=Manuals.descriptionWithDamage(player.atk,R.manualSkillFor(player,chosen.id),
     {flyingSwordReady:!!player.flyingSword});
 }
 function render(selected=selection){

@@ -192,10 +192,16 @@ function createHandler({
           (!Number.isSafeInteger(member.battleMaxHealth)||
            member.battleMaxHealth===100)?
           dungeonTrialVitals(user.data(),uid):null;
+        const manualSnap=room.status==='assembled'&&user.exists?
+          await resolveA().db.collection('tacticalManuals').doc(uid).get():null;
+        const manual=manualSnap?.exists?manualSnap.data():null;
+        const projected=manualSnap?Skills.refreshCombatState({...member,...(migration||{})},manual):null;
+        const projectedObjects=manualSnap?Skills.refreshWeaponObjects(room.weaponObjects,uid,manual):room.weaponObjects;
+        const needEquipment=Boolean(projected&&(Object.entries(projected).some(([key,value])=>JSON.stringify(member[key])!==JSON.stringify(value))||JSON.stringify(projectedObjects)!==JSON.stringify(room.weaponObjects)));
         const needVitals=Boolean(migration&&migration.battleMaxHealth!==
           (member.battleMaxHealth||100));
         if(member.dungeonAdmin===privileged&&
-            (!privileged||member.explorationStamina===10)&&!needVitals)
+            (!privileged||member.explorationStamina===10)&&!needVitals&&!needEquipment)
           return room;
         const ref=db.collection(ROOMS).doc(roomId);
         return db.runTransaction(async tx=>{
@@ -208,7 +214,7 @@ function createHandler({
             migration.battleMaxHealth!==(existing.battleMaxHealth||100)?
             migration:null;
           if(existing.dungeonAdmin===privileged&&
-              (!privileged||existing.explorationStamina===10)&&!vitals)
+              (!privileged||existing.explorationStamina===10)&&!vitals&&!needEquipment)
             return current;
           const previousMax=Math.max(1,existing.battleMaxHealth||100);
           const previousHp=Math.max(0,Math.min(previousMax,
@@ -217,10 +223,15 @@ function createHandler({
             explorationStamina:privileged?10:clampStamina(existing.explorationStamina),
             ...(vitals?{...vitals,battleHealth:Math.round(
               previousHp/previousMax*vitals.battleMaxHealth)}:{})};
+          if(projected){
+            const growth=Skills.refreshCombatState(nextMember,manual);
+            Object.assign(nextMember,growth);
+          }
           const members={...current.members,[uid]:nextMember};
           const revision=current.revision+1;
-          tx.update(ref,{members,revision});
-          return {...current,members,revision};
+          const weaponObjects=projected?Skills.refreshWeaponObjects(current.weaponObjects,uid,manual):current.weaponObjects;
+          tx.update(ref,{members,revision,...(weaponObjects?{weaponObjects}:{})});
+          return {...current,members,revision,...(weaponObjects?{weaponObjects}:{})};
         });
       };
       const addMember=async(tx,roomId,room,name,player,{reuseExisting=false}={})=>{
@@ -893,15 +904,15 @@ function createHandler({
             // room; neither client-side changes nor another player's inputs
             // can inject an equipped skill into the shared room.
             for(const id of Object.keys(startingMembers)){
-              startingMembers[id]={...startingMembers[id],
+              const trustedMember={...startingMembers[id],
                 // Refresh A-side admin privilege at departure. A client cannot
                 // grant this by setting any field in a dungeon HTTP request.
                 dungeonAdmin:manualByUid[id].isAdmin,
                 ...(manualByUid[id].vitals?{
                   ...manualByUid[id].vitals,
                   battleHealth:manualByUid[id].vitals.battleMaxHealth
-                }:{}),
-                ...Skills.initialCombatLoadout(startingMembers[id],manualByUid[id].manual)};
+                }:{})};
+              startingMembers[id]={...trustedMember,...Skills.initialCombatLoadout(trustedMember,manualByUid[id].manual)};
             }
             const clockState={...initialClock(at),...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} )};
             const objectives=Objectives.spawn(map,initialEnemies(map));

@@ -171,7 +171,7 @@ export function getCurrentCombatPower() {
     // projection as the tactical room. Never add equipment twice.
     const live=window.getCombatStats?.();
     const score=globalThis.QATrainingAccessRules?.score(data)??positive(data.stats?.totalScore);
-    const stats=live?{attack:live.attack,maxHp:live.maxHp}:
+    const stats=live?{attack:live.attack,maxHp:live.maxHp,baseAttack:live.baseAttack,baseMaxHp:live.baseMaxHp}:
       {attack:positive(data.stats?.attack??200),
         maxHp:Math.max(1,finite(data.stats?.maxHp,1000))
           +positive(globalThis.QATrainingAccessRules?.hpBonus(data))};

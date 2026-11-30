@@ -26,7 +26,7 @@
   function identityMarkup(book,{size='small',slot}={}){
     if(!book)return '';
     const variant=['full','small','drop'].includes(size)?size:'small';
-    return '<span class="qy-weapon-identity" data-qy-weapon-size="'+variant+'">'+artMarkup(book)+'<span><strong>'+esc(book.name||'武器')+'</strong><small>'+esc(book.school==='body'?'體修':book.school==='sword'?'劍修':book.weaponType||'武器')+' · '+realmMarkup(book.tierRealm)+'</small>'+(book.level!=null?'<small>'+levelText(book)+'</small>':'')+(slot===0||slot===1?'<small data-qy-weapon-slot="'+slot+'">武器'+(slot===0?'一':'二')+'</small>':'')+'</span></span>';
+    return '<span class="qy-weapon-identity" data-qy-weapon-size="'+variant+'">'+artMarkup(book)+'<span><strong>'+esc(book.name||'武器')+'</strong><small>'+esc(book.school==='body'?'體修':book.school==='sword'?'劍修':book.weaponType||'武器')+' · '+realmMarkup(book.tierRealm)+'</small>'+(book.level!=null?'<small>'+levelText(book)+'</small>':'')+(book.equipmentStats?'<small>攻擊 +'+fmt(book.equipmentStats.attack)+' · 生命 +'+fmt(book.equipmentStats.maxHp)+'</small>':'')+(slot===0||slot===1?'<small data-qy-weapon-slot="'+slot+'">武器'+(slot===0?'一':'二')+'</small>':'')+'</span></span>';
   }
   function mastery(book){
     const level=Math.max(1,Math.min(20,count(book?.level)||1)),current=count(book?.expInLevel),max=count(book?.expToNext);

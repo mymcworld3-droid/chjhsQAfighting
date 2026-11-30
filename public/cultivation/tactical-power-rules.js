@@ -52,8 +52,11 @@
     return Math.round(attack*clamp(damage+reach+utility+focus,0,6));
   }
   function calculate({stats={},manualState=null,realmScore=0}={}){
-    const attack=clamp(finite(stats.attack,200),1,MAX_ATTACK);
-    const maxHp=clamp(finite(stats.maxHp,1000),1,MAX_HP);
+    const totals=Catalog.weaponCombatStats({
+      attack:clamp(finite(stats.baseAttack??stats.attack,200),1,MAX_ATTACK),
+      maxHp:clamp(finite(stats.baseMaxHp??stats.maxHp,1000),1,MAX_HP)},manualState);
+    const attack=clamp(totals.attack,1,MAX_ATTACK);
+    const maxHp=clamp(totals.maxHp,1,MAX_HP);
     const base=Math.round(attack*2+maxHp*.2);
     const complete=manualState!==null&&manualState!==undefined;
     const normalized=Catalog.normalize(complete?manualState:{});
@@ -75,7 +78,7 @@
     });
     const skills=items.reduce((sum,item)=>sum+item.power,0);
     return {mode:'tactical',complete,total:base+skills,base,skills,
-      attack,maxHp,items,core:0,equipment:0};
+      attack,maxHp,baseAttack:totals.baseAttack,baseMaxHp:totals.baseMaxHp,weaponStats:totals.equipment,items,core:0,equipment:0};
   }
   return Object.freeze({calculate,estimateMove,WEIGHTS});
 });

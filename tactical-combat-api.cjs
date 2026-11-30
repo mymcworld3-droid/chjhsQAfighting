@@ -114,7 +114,7 @@ function manualLoadout(manualRecord,trainingAccessScore){
     [id,Manuals.levelForExp(normalized.books[Manuals.BY_SKILL[id].manualId]?.exp)]).filter(([,level])=>level>1));
   const manualRefinements=Object.fromEntries(Object.entries(normalized.books).map(([id,row])=>[id,Manuals.refinementFor(row)]).filter(([,n])=>n));
   return {trainingAccessScore,manualSkills,manualSkillLevels,manualRefinements,
-    manualWeaponIds:[...weaponIds],manualWeaponMode:true,manualRulesVersion:3};
+    manualWeaponIds:[...weaponIds],manualWeaponMode:true,manualRulesVersion:4};
 }
 // Previously running PvE rooms survive deployments. A pre-weapon actor
 // lacks manualWeaponMode, so the client would keep drawing the obsolete
@@ -122,7 +122,7 @@ function manualLoadout(manualRecord,trainingAccessScore){
 // Upgrade only its weapon metadata; never recreate the actor or reset progress.
 function needsWeaponSlotUpgrade(actor){
   return actor&&(!actor.manualWeaponMode||
-    !Array.isArray(actor.manualWeaponIds)||actor.manualWeaponIds.length!==2||actor.manualRulesVersion!==3);
+    !Array.isArray(actor.manualWeaponIds)||actor.manualWeaponIds.length!==2||actor.manualRulesVersion!==4);
 }
 function upgradeLegacyRoomWeapons(room,uid,user,manualRecord){
   if(!['active','waiting'].includes(room?.status)||!user)return false;
@@ -146,7 +146,7 @@ function upgradeLegacyRoomWeapons(room,uid,user,manualRecord){
   // participation already happened before migration changes the snapshot.
   if(actor.answered||actor.actions||actor.attacks||actor.turns>1||Array.isArray(room.manualClearEligible?.[uid]))
     Rules.trackTrialWeapons(room,actor);
-  actor.manualWeaponMode=true;actor.manualRulesVersion=3;
+  actor.manualWeaponMode=true;actor.manualRulesVersion=4;
   actor.manualWeaponIds=[...equipped];
   actor.manualSkills=[...available];
   actor.manualSkillLevels=Object.fromEntries(available.map(id=>[id,
@@ -156,7 +156,8 @@ function upgradeLegacyRoomWeapons(room,uid,user,manualRecord){
   actor.trainingAccessScore=loadout.trainingAccessScore;
   const trustedAttack=actor.enemyScaleAttack||trustedRaidPlayerSnapshot({...user,
     artifactSystem:{...(user.artifactSystem||{}),equipped:{}}},uid,{}).atk;
-  actor.atk=actor.baseAtk=trustedAttack;
+  actor.manualBaseAttack=actor.manualBaseAttack||trustedAttack;
+  actor.manualBaseMaxHp=actor.manualBaseMaxHp||actor.baseMaxHp||actor.maxHp;
   delete actor.manualAttackBonus;
   refreshWeaponGrowth(room,uid,manualRecord);
   delete actor.manualLoadoutName;
@@ -170,7 +171,7 @@ function refreshWeaponGrowth(room,uid,raw){
   const actor=room.actors?.find(a=>a.uid===uid&&!a.bot);
   if(!actor)return false;
   const state=Manuals.normalize(raw),before=JSON.stringify([actor.manualSkills,
-    actor.manualSkillLevels,actor.manualRefinements,actor.flyingSwordPower,room.weaponObjects]);
+    actor.manualSkillLevels,actor.manualRefinements,actor.flyingSwordPower,room.weaponObjects,actor.atk,actor.maxHp]);
   const ids=new Set(actor.manualSkills||[]);
   if(actor.manualWeaponMode)for(const id of actor.manualWeaponIds||[]){
     if(!state.books[id])continue;
@@ -182,17 +183,31 @@ function refreshWeaponGrowth(room,uid,raw){
     Manuals.levelForExp(state.books[Manuals.BY_SKILL[id].manualId]?.exp)]).filter(([,level])=>level>1));
   actor.manualRefinements=Object.fromEntries(Object.entries(state.books)
     .map(([id,row])=>[id,Manuals.refinementFor(row)]).filter(([,stars])=>stars));
+  const selected={...state,weaponIds:(actor.manualWeaponIds||[]).slice(0,2)};
+  const totals=Manuals.weaponCombatStats({
+    attack:actor.manualBaseAttack||actor.enemyScaleAttack||actor.baseAtk||actor.atk,
+    maxHp:actor.manualBaseMaxHp||actor.baseMaxHp||actor.maxHp},selected);
+  actor.manualBaseAttack=totals.baseAttack;actor.manualBaseMaxHp=totals.baseMaxHp;
+  actor.manualEquipmentAttack=totals.equipment.attack;
+  actor.manualEquipmentMaxHp=totals.equipment.maxHp;
+  if(actor.maxHp!==totals.maxHp){
+    const ratio=Math.max(0,Math.min(1,actor.hp/Math.max(1,actor.maxHp)));
+    actor.hp=ratio>0?Math.max(1,Math.floor(totals.maxHp*ratio)):0;
+  }
+  actor.atk=actor.baseAtk=totals.attack;
+  actor.maxHp=actor.baseMaxHp=totals.maxHp;
   if(actor.flyingSword){
     const skill=Manuals.BY_SKILL['flight-summon'];
-    actor.flyingSwordPower=Manuals.skillForWeapon(skill,state).movePower;
+    actor.flyingSwordPower=Manuals.combatSkillAtLevel(skill,Manuals.levelForExp(state.books[skill.manualId]?.exp),Manuals.refinementFor(state.books[skill.manualId])).movePower;
     actor.flyingSwordBalanceVersion=2;
   }
   for(const object of room.weaponObjects?.objects||[])if(object.ownerUid===uid){
     object.level=Manuals.levelForExp(state.books[object.weaponId]?.exp);
     object.refinement=Manuals.refinementFor(state.books[object.weaponId]);
+    object.combatVersion=4;
   }
   return before!==JSON.stringify([actor.manualSkills,actor.manualSkillLevels,
-    actor.manualRefinements,actor.flyingSwordPower,room.weaponObjects]);
+    actor.manualRefinements,actor.flyingSwordPower,room.weaponObjects,actor.atk,actor.maxHp]);
 }
 async function syncRoomWeaponGrowth(tx,db,room,uid){
   if(!['active','waiting'].includes(room.status))return false;
@@ -210,9 +225,11 @@ async function syncRoomWeaponGrowth(tx,db,room,uid){
 function playerActor(user,uid,selection,catalog,manualRecord){
   const trusted=trustedRaidPlayerSnapshot({...user,artifactSystem:{...(user.artifactSystem||{}),equipped:{}}},uid,catalog),type=trusted.goldenCore?.type||'none';
   const branch=Rules.savedBranch(user,type).id;
+  const totals=Manuals.weaponCombatStats({attack:trusted.atk,maxHp:trusted.maxHp},manualRecord);
   return {...trusted,...manualLoadout(manualRecord,TrainingAccess.score(user)),
-    atk:trusted.atk,
-    baseAtk:trusted.baseAtk,
+    atk:totals.attack,baseAtk:totals.attack,maxHp:totals.maxHp,hp:totals.maxHp,baseMaxHp:totals.maxHp,
+    manualBaseAttack:totals.baseAttack,manualBaseMaxHp:totals.baseMaxHp,
+    manualEquipmentAttack:totals.equipment.attack,manualEquipmentMaxHp:totals.equipment.maxHp,
     // Weapon mastery scales skill damage, independently of enemy scaling.
     enemyScaleAttack:trusted.atk,core:type,branch,gender:user.storyProgressV1?.gender==='female'?'female':'male',shield:0};
 }
@@ -271,12 +288,14 @@ function manualResponse(record,user,gold=Rules.num(user.stats?.gold)){
   // Use the same authoritative, artifact-free attack snapshot as a new
   // tactical trial. Browser projections may omit timed attack modifiers.
   const combatUser={...user,artifactSystem:{...(user.artifactSystem||{}),equipped:{}}};
-  const battleAttack=trustedRaidPlayerSnapshot(combatUser,String(user.uid||''),{}).atk;
+  const trusted=trustedRaidPlayerSnapshot(combatUser,String(user.uid||''),{});
+  const totals=Manuals.weaponCombatStats({attack:trusted.atk,maxHp:trusted.maxHp},record);
+  const battleAttack=totals.attack;
   // The existing PvE progression automatically determines the NEXT stage.
   // Reveal only this numeric stage, not room seeds or selectable difficulties.
   const trialStage=Math.max(1,Math.min(1000000,Rules.num(user.tacticalTrialV1?.stage)||1));
   const state=Manuals.publicState(record,TrainingAccess.score(user));
-  return {...state,library:Manuals.sortedOwnedWeapons(state.library,state.weaponIds),gold,battleAttack,trialStage};
+  return {...state,library:Manuals.sortedOwnedWeapons(state.library,state.weaponIds),gold,battleAttack,battleMaxHp:totals.maxHp,baseAttack:totals.baseAttack,baseMaxHp:totals.baseMaxHp,trialStage};
 }
 // Release gift: ensure each authoritative admin owns one of the six new
 // weapons. Never add copies/refinement to an existing weapon. Ordinary GETs
@@ -433,11 +452,12 @@ async function updateLoadout(db,uid,input){
         actor.manualWeaponIds=[...projection.manualWeaponIds];
         if(Array.isArray(room.manualClearEligible?.[uid]))Rules.trackTrialWeapons(room,actor);
         if(room.weaponObjects)room.weaponObjects=WeaponObjects.reconcileEquipment(room.weaponObjects,uid,actor.manualWeaponIds);
-        actor.manualWeaponMode=true;actor.manualRulesVersion=3;
+        actor.manualWeaponMode=true;actor.manualRulesVersion=4;
         delete actor.manualLoadoutIndex;
         delete actor.manualLoadoutName;
         if(room.mode==='pve'&&room.pveMetrics)
           room.pveMetrics.loadout=[...projection.manualSkills];
+        refreshWeaponGrowth(room,uid,saved);
         room.revision++;room.updatedAtMs=Date.now();
         tx.set(db.collection(ROOMS).doc(room.id),room);
       }

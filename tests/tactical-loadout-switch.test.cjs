@@ -33,7 +33,7 @@ test('all unlocked moves from every worn weapon are simultaneously available, wi
   const live=db.records.get(API.ROOMS+'/'+first.id).actors[0];
   assert.deepEqual(live.manualSkills,['wind-slash','wind-step','wind-thousand','rock-fist']);
   assert.equal(live.stamina,hero.stamina);
-  assert.equal(live.hp,hero.hp);
+  assert.equal(live.hp,Math.floor(hero.hp*live.maxHp/hero.maxHp));
   assert.equal(live.actions,hero.actions);
   assert.equal(live.attacks,hero.attacks);
   assert.deepEqual([live.x,live.y],[hero.x,hero.y]);
@@ -101,7 +101,7 @@ test('resuming a pre-weapon PvE room migrates its actor without resetting the ba
   assert.deepEqual(actor.manualWeaponIds,['sword-wind','body-rock']);
   assert(actor.manualSkills.includes('rock-fist'));
   assert.deepEqual({x:actor.x,y:actor.y,hp:actor.hp,stamina:actor.stamina,
-    revision:resumed.revision},before);
+    revision:resumed.revision},{...before,hp:actor.maxHp});
   assert.equal(db.records.get(API.ROOMS+'/'+created.id).actors[0].manualWeaponMode,true);
 });
 test('room-state polling upgrades legacy PvE actors persistently',async()=>{

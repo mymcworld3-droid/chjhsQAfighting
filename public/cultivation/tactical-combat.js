@@ -755,7 +755,7 @@ function updateWheelChoices(container,options,selected,moveCost,hero,locked){
     button.disabled=locked;
     button.setAttribute('aria-pressed',String(option.value===selected));
     const description=option.skill?Manuals.descriptionWithDamage(hero.atk*R.dungeonDamageMultiplier(state?.weaponDungeon,Manuals.BY_BOOK[option.skill?.manualId]?.weaponType),option.skill,
-      {flyingSwordReady:!!hero.flyingSword}):'';
+      {flyingSwordReady:!!hero.flyingSword,sourceAttack:hero.atk}):'';
     button.setAttribute('aria-label',option.name+'，'+price+
       (description?'。'+description:'')+(unavailable?'，'+unavailable:''));
     button.title=unavailable||option.name+' · '+price+(description?' · '+description:'');
@@ -1401,7 +1401,7 @@ function updateControls(){
       error='此招式不會命中所選陣眼，請改選能覆蓋陣眼的攻擊方向';
   }
   const description=Manuals.descriptionWithDamage(me.atk*R.dungeonDamageMultiplier(state?.weaponDungeon,Manuals.BY_BOOK[shown?.manualId]?.weaponType),shown,
-    {flyingSwordReady:!!me.flyingSword});
+    {flyingSwordReady:!!me.flyingSword,sourceAttack:me.atk});
   $('[data-skill-title]').textContent=action==='move'||action==='sword-move'?'移動說明':
     `${shown.name} · ${cost} 體力`;
   $('[data-skill]').innerHTML=action==='move'?

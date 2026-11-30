@@ -26,9 +26,10 @@ function summary(db,first){
     exp:b.exp,level:M.levelForExp(b.exp),stars:M.refinementFor(b)
   }]));
   const bonus=M.manualAttackBonus(record);
+  const combat=API.playerActor(db.records.get(userKey),UID,{}, {},record),equipmentStats=M.equippedWeaponStats(record);
   return {gold:stats.gold,score:stats.totalScore,realm:M.realmForScore(stats.totalScore).name,
     reserve:stats.realmDungeonGateV1?.reserve||0,
-    bonus,baseAttack:stats.attack,attack:stats.attack+bonus,owned:Object.keys(books).length,
+    bonus,baseAttack:stats.attack,attack:combat.atk,maxHp:combat.maxHp,equipmentStats,owned:Object.keys(books).length,
     maxed:Object.values(books).filter(b=>b.level===M.MAX_LEVEL).length,
     firstLevel:books[first]?.level||null,firstExp:books[first]?.exp??null,
     equipped:record.weaponIds,books};
@@ -149,7 +150,7 @@ async function runCampaign(scenario,policy,{maxStage=20,maxAttempts=3,fixedBook=
       const after=summary(db,first);
       assert.equal(after.gold,earned-spent,'wallet conservation');
       assert(after.gold>=0&&after.bonus<=M.BOOKS.length*M.MAX_LEVEL);
-      assert.equal(after.attack,after.baseAttack+after.bonus);
+      assert.equal(after.attack,after.baseAttack+after.equipmentStats.attack);
       for(const [id,old] of Object.entries(before.books)){
         const next=natural.books[id],gain=battle.exp[id]||0;
         assert.equal(next.exp,Math.min(M.MAX_EXP,old.exp+gain),'server EXP ledger applied exactly once');

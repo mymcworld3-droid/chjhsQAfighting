@@ -177,11 +177,59 @@
   const BOOKS=Object.freeze(RELEASE_NEW_WEAPONS?[...ORIGINAL_BOOKS,...DEVELOPMENT_BOOKS]:[...ORIGINAL_BOOKS]);
   const BY_BOOK=Object.freeze(Object.fromEntries(BOOKS.map(book=>[book.id,book])));
   const BY_SKILL=Object.freeze(Object.fromEntries(BOOKS.flatMap(book=>book.skills.map(skill=>[skill.id,skill]))));
+  // Equipment is a fixed, per-realm contribution, independent of mastery.
+  const WEAPON_STATS=Object.freeze({
+    '煉氣':Object.freeze({attack:5,maxHp:25}),
+    '築基':Object.freeze({attack:8,maxHp:40}),
+    '金丹':Object.freeze({attack:12,maxHp:60})
+  });
+  const WEAPON_STAT_REFERENCE_ATTACK=200;
+  function weaponStats(id,stars=0){
+    const book=BY_BOOK[id]||DEVELOPMENT_BOOKS.find(book=>book.id===id);
+    const base=WEAPON_STATS[book?.tierRealm],factor=1+refinementPercent(stars)/100;
+    return {attack:base?Math.round(base.attack*factor):0,
+      maxHp:base?Math.round(base.maxHp*factor):0};
+  }
+  function equippedWeaponStats(raw){
+    const state=weaponize(raw),items=[];
+    for(const id of state.weaponIds){
+      if(!id||!state.books[id])continue;
+      const stars=refinementFor(state.books[id]);
+      items.push({id,refinement:stars,...weaponStats(id,stars)});
+    }
+    return {attack:items.reduce((n,item)=>n+item.attack,0),
+      maxHp:items.reduce((n,item)=>n+item.maxHp,0),items};
+  }
+  function weaponCombatStats(base={},raw){
+    const equipment=equippedWeaponStats(raw);
+    const safe=(value,fallback)=>Number.isFinite(Number(value))?Math.max(1,Math.round(Number(value))):fallback;
+    const baseAttack=safe(base.baseAttack??base.attack,200);
+    const baseMaxHp=safe(base.baseMaxHp??base.maxHp,1000);
+    return {attack:baseAttack+equipment.attack,maxHp:baseMaxHp+equipment.maxHp,
+      baseAttack,baseMaxHp,equipment};
+  }
+  // Stable skill percentages are calibrated at base ATK 200 with two
+  // same-realm zero-star weapons. Do not cancel equipment using live stats.
+  function skillAttackCalibration(skill){
+    const stats=weaponStats(skill?.manualId);
+    return WEAPON_STAT_REFERENCE_ATTACK/(WEAPON_STAT_REFERENCE_ATTACK+2*stats.attack);
+  }
+  function combatSkillAtLevel(skill,level,stars=0){
+    const legacy=skillAtLevel(skill,level,stars);
+    if(skill.kind==='fist-focus')return {...legacy,combatVersion:4};
+    const factor=skillAttackCalibration(skill),scaled=value=>value*factor;
+    return {...legacy,combatVersion:4,power:scaled(legacy.power),
+      ...(legacy.centerPower!==undefined?{centerPower:scaled(legacy.centerPower)}:{}),
+      ...(legacy.collisionPower!==undefined?{collisionPower:scaled(legacy.collisionPower)}:{}),
+      ...(legacy.movePower!==undefined?{movePower:scaled(legacy.movePower)}:{}),
+      ...(legacy.powers?{powers:Object.fromEntries(Object.entries(legacy.powers).map(([key,p])=>[key,scaled(p)]))}:{}),
+      ...(legacy.maxTargetPower!==undefined?{maxTargetPower:scaled(legacy.maxTargetPower)}:{})};
+  }
   const skillLevel=raw=>Number.isFinite(raw)?Math.max(1,Math.min(MAX_LEVEL,Math.floor(raw))):1;
   // Skills share their weapon's mastery level. EXP inside a level does not
   // change damage until the next level boundary; Lv.20 grants exactly +50%.
   const skillDamageBonus=level=>.5*totalExpForLevel(skillLevel(level))/MAX_EXP;
-  const skillForWeapon=(skill,record)=>skillAtLevel(skill,
+  const skillForWeapon=(skill,record)=>combatSkillAtLevel(skill,
     levelForExp(record?.books?.[skill.manualId]?.exp),refinementFor(record?.books?.[skill.manualId]));
   const skillUpgradeQuote=()=>null; // Independent skill upgrades are retired.
   const MAX_REFINEMENT=5, REFINEMENT_PERCENT=5;
@@ -244,7 +292,7 @@
   // Present the actual raw per-hit amount in the technique description,
   // rather than adding another visible badge to narrow combat controls.
   // Target guard/shields and remaining HP can reduce damage actually dealt.
-  function descriptionWithDamage(attack,skill,options={}){
+  function rawDescriptionWithDamage(attack,skill,options={}){
     if(!skill)return '';
     const description=String(skill.description||'').trim();
     const value=singleHitDamage(attack,skill,options);
@@ -304,9 +352,34 @@
     }
     return description+suffix;
   }
+  function skillAttackPercentText(skill){
+    if(!skill||skill.kind==='fist-focus')return '無直接傷害';
+    const percent=n=>Number((n*100).toFixed(2)).toLocaleString('zh-TW')+'%';
+    if(skill.powers){
+      const labels={initial:'初段',reflected:'反射',first:'第一段',second:'第二段',third:'第三段',fourth:'第四段',
+        two:'兩痕',collinear:'共線',polygon:'三角陣',endpoint:'端點',path:'沿途',near:'近距',middle:'中距',outer:'外圈'};
+      return Object.entries(skill.powers).map(([k,p])=>(labels[k]||k)+' '+percent(p)).join('、');
+    }
+    const split=skill.hits===2&&skill.kind!=='mirror-swap';
+    let text=(split?'每擊 ':'')+percent(skill.power/(split?2:1));
+    if(skill.centerPower!==undefined)text+='、中心每擊 '+percent(skill.centerPower/(skill.orthogonal?8:2));
+    if(skill.movePower!==undefined)text+='、移劍 '+percent(skill.movePower);
+    if(skill.collisionPower!==undefined)text+='、撞擊 '+percent(skill.collisionPower);
+    return text;
+  }
+  function descriptionWithDamage(attack,skill,options={}){
+    const text=rawDescriptionWithDamage(attack,skill,options);
+    if(skill?.combatVersion!==4)return text;
+    const source=Math.max(1,Math.round(Number(options.sourceAttack??attack)||200));
+    const formula=skill.kind==='fist-focus'?'無直接傷害':
+      '攻擊倍率約 '+skillAttackPercentText(skill);
+    const scene=Number(attack)/source;
+    const modifier=Number.isFinite(scene)&&Math.abs(scene-1)>.001?'；本場傷害倍率 ×'+Number(scene.toFixed(3)):'';
+    return '目前裝備總攻擊 '+source.toLocaleString('zh-TW')+'；'+formula+modifier+'。'+text;
+  }
   const publicSkill=(skill,masteryLevel,score,stars)=>{
     const mastered=masteryLevel>=skill.levelRequired;
-    const unlocked=mastered,stats=skillAtLevel(skill,masteryLevel,stars);
+    const unlocked=mastered,stats=combatSkillAtLevel(skill,masteryLevel,stars);
     return {...stats,mastered,realmReady:true,
       unlocked,upgrade:null};
   };
@@ -424,13 +497,13 @@
     const library=BOOKS.filter(book=>!!s.books[book.id]).map(book=>{
       const levelInfo=mastery(s.books[book.id].exp);
       return {id:book.id,name:book.name,school:book.school,weaponType:book.weaponType,tierRealm:book.tierRealm,weaponCopies:s.books[book.id].copies||{[book.tierRealm]:1},refinement:refinementFor(s.books[book.id]),description:book.description,
-        owned:true,...levelInfo,upgrade:upgradeQuote(levelInfo.exp),skills:book.skills.map(skill=>publicSkill(skill,levelInfo.level,score,refinementFor(s.books[book.id])))};
+        owned:true,equipmentStats:weaponStats(book.id,refinementFor(s.books[book.id])),...levelInfo,upgrade:upgradeQuote(levelInfo.exp),skills:book.skills.map(skill=>publicSkill(skill,levelInfo.level,score,refinementFor(s.books[book.id])))};
     });
     return {...s,weaponIds,realmScore:score,realmName:realmForScore(score).name,
-      attackBonus:manualAttackBonus(s),cultivationBonusPercent:library.filter(book=>book.level>=MAX_LEVEL).length*30,maxManualLevel:MAX_LEVEL,library};
+      attackBonus:manualAttackBonus(s),equipmentStats:equippedWeaponStats(s),cultivationBonusPercent:library.filter(book=>book.level>=MAX_LEVEL).length*30,maxManualLevel:MAX_LEVEL,library};
   }
   // Compatibility field for older clients. Ownership and collection grant no attack.
   function manualAttackBonus(){return 0;}
   const starterFor=school=>school==='sword'?'sword-wind':school==='body'?'body-rock':null;
-  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillDamageBonus,skillForWeapon,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
+  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,WEAPON_STATS,WEAPON_STAT_REFERENCE_ATTACK,weaponStats,equippedWeaponStats,weaponCombatStats,skillAttackCalibration,combatSkillAtLevel,skillAttackPercentText,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillDamageBonus,skillForWeapon,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
 });

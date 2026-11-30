@@ -217,7 +217,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     if(!gravityPlan)throw fail(gravitySelection.reason,409);
     cells=gravityPlan.cells;
     if(sk.kind==='gravity-core'){
-      weaponObjects=gravity().place(room.weaponObjects,gravityPlan,{uid,board:prism().boardForDungeon(map),clock:tick,level:sk.level,refinement});
+      weaponObjects=gravity().place(room.weaponObjects,gravityPlan,{uid,board:prism().boardForDungeon(map),clock:tick,level:sk.level,refinement,combatVersion:sk.combatVersion});
       const out=gravity().trigger(weaponObjects,uid,tick,{board:prism().boardForDungeon(map),actors:gravityActors,targets:enemies,alive:e=>healthy(e)>0,
         canMove:e=>e.kind!=='boss',move:(e,to)=>{e.position={...to};e.attack=null;},
         apply:(e,power,cell)=>{apply(e,power);const hit=hits.at(-1);hit.cell=cell;return {damage:hit.damage,absorbed:hit.shieldDamage||0};}
@@ -457,7 +457,7 @@ function previewPlan(room,uid,map,skill){
   if(!catalog||!member.dungeonSkillIds?.includes(skill.id))return plan;
   // Older room snapshots omit refinement. Do not pretend their damage
   // is exact; fresh snapshots include the authoritative refinement level.
-  const sk=Manuals.skillAtLevel(catalog,skill.level,skill.refinement||0);
+  const sk=(skill.combatVersion===4?Manuals.combatSkillAtLevel:Manuals.skillAtLevel)(catalog,skill.level,skill.refinement||0);
   const base=Number.isSafeInteger(member.dungeonAttack)&&member.dungeonAttack>0?member.dungeonAttack:member.battleAttack||30;
   plan.exact=Number.isInteger(skill.refinement)&&Number.isSafeInteger(member.dungeonAttack)&&member.dungeonAttack>0;
   if(weave()?.supports(sk)){

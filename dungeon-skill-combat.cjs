@@ -38,11 +38,11 @@ const loadout=(record,score,index,member=null)=>{
       const skill=skillOf(id,s,score);
       const preview=Manuals.singleHitDamage(attackPower(s,member),skill);
       return {id,weaponId:skill.manualId,name:skill.name,kind:skill.kind,school:skill.school,
-        cost:skill.cost,range:skill.range,level:skill.level,
+        cost:skill.cost,range:skill.range,level:skill.level,combatVersion:4,
         refinement:Manuals.refinementFor(s.books[skill.manualId]),
         singleHitDamage:preview.damage||preview.potential||0,
         ...(preview.center!==undefined?{centerHitDamage:preview.center}:{}),
-        description:Manuals.DEVELOPMENT_BOOKS?.some(b=>b.id===skill.manualId)?Manuals.descriptionWithDamage(attackPower(s,member),skill):describeDungeonSkill(skill)};
+        description:Manuals.descriptionWithDamage(attackPower(s,member),{...skill,description:describeDungeonSkill(skill)})};
     })};
 };
 function attackPower(record,member=null){
@@ -51,13 +51,36 @@ function attackPower(record,member=null){
   // Weapon mastery changes skill damage, never the member's base attack.
   const trusted=Number.isSafeInteger(member?.battleAttack)&&
     member.battleAttack>0?member.battleAttack:30;
-  return trusted;
+  return Manuals.weaponCombatStats({attack:trusted,maxHp:1000},record).attack;
 }
 const ManualProgress=require('./dungeon-manual-progression.cjs');
+function refreshWeaponObjects(raw,uid,record){
+  if(!raw)return raw;
+  const state=WeaponObjects.normalize(raw),manual=Manuals.normalize(record);
+  for(const object of state.objects)if(object.ownerUid===uid){
+    object.combatVersion=4;
+    object.level=Manuals.levelForExp(manual.books[object.weaponId]?.exp);
+    object.refinement=Manuals.refinementFor(manual.books[object.weaponId]);
+  }
+  return state;
+}
+function combatVitals(member,raw){
+  const baseMax=member.battleBaseMaxHealth||member.battleMaxHealth||1000;
+  const total=Manuals.weaponCombatStats({attack:member.battleAttack||30,maxHp:baseMax},raw);
+  const previousMax=member.battleMaxHealth||baseMax,previousHp=Math.max(0,Math.min(previousMax,member.battleHealth??previousMax));
+  const ratio=Math.max(0,Math.min(1,previousHp/previousMax));
+  return {weaponStatsVersion:1,battleBaseMaxHealth:baseMax,battleMaxHealth:total.maxHp,
+    battleHealth:total.maxHp===previousMax?previousHp:ratio>0?Math.max(1,Math.floor(total.maxHp*ratio)):0,
+    dungeonAttack:total.attack};
+}
+function refreshCombatState(member,raw){
+  const record=Manuals.normalize(raw);
+  return {...loadout(record,member.accessScore||0,record.activeLoadout,member),...combatVitals(member,record)};
+}
 function initialCombatLoadout(member,raw){
   const record=Manuals.normalize(raw),score=member.accessScore||0;
   const setting=loadout(record,score,record.activeLoadout,member);
-  return {...setting,manualClearWeaponIds:ManualProgress.equipped(setting),
+  return {...setting,...combatVitals(member,record),manualClearWeaponIds:ManualProgress.equipped(setting),
     dungeonAttack:attackPower(record,member),flyingSword:null,focusCharges:0,
     skillSeq:0,lastSkill:null,guardSeq:0,lastGuard:null};
 }
@@ -102,5 +125,5 @@ function castSkill(room,uid,map,raw,{skillId,target,seq,moveSword=false,first=nu
     target,seq,moveSword,first,refinement:Manuals.refinementFor(normalized.books?.[sk.manualId]),base:attackPower(normalized,member)
   });
 }
-module.exports={attackPower,initialCombatLoadout,loadout,switchLoadout,
+module.exports={attackPower,refreshWeaponObjects,combatVitals,refreshCombatState,initialCombatLoadout,loadout,switchLoadout,
   isFocusEmpowered,focusCost,ray,rayTo,visible,beamArray,castSkill};

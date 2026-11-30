@@ -150,7 +150,7 @@ test('resumed trials use weapon mastery and ignore forged or obsolete independen
   room.actors=[room.actors[0],lowBeast('target',2,3,500),lowBeast('keep',6,6,1000)];
   const attack=await API.command(db,'u1',{roomId:resumed.id,revision:current.revision,
     requestId:'upgraded-skill-test-01',type:'manual',skillId:id,skillLevel:1,x:2,y:3},now);
-  assert.equal(attack.actors[1].hp,140);
+  assert.equal(attack.actors[1].hp,149);
   assert.equal(attack.actors[0].stamina,8);
 });
 
@@ -641,8 +641,8 @@ test('server excludes collection attack from combat and preserves existing enemy
   assert.equal(snapshot.library.find(b=>b.id==='sword-sky').tierRealm,'金丹');
   const actor=API.playerActor(user,'u1',{}, {},record);
   const baseline=API.playerActor(user,'u1',{}, {},null);
-  assert.equal(actor.atk-baseline.atk,0);
-  assert.equal(actor.baseAtk-baseline.baseAtk,0);
+  assert.equal(actor.atk-baseline.atk,Catalog.weaponStats('sword-wind').attack);
+  assert.equal(actor.baseAtk-baseline.baseAtk,Catalog.weaponStats('sword-wind').attack);
   assert.equal(actor.enemyScaleAttack,baseline.enemyScaleAttack);
   assert.equal(snapshot.battleAttack,actor.atk);
   const started=await API.start(db,'u1',{mode:'pve'},now);

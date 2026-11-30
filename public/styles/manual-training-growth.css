@@ -312,6 +312,8 @@
   #manual-training-root .manual-growth-mark.is-milestone-10{width:32px;height:32px}
   #manual-training-root .manual-hero-path-grid::before{display:none}
 }
+#manual-training-root .manual-hero-equipment-stats,
+#manual-training-root .manual-hero-combat-total,
 #manual-training-root .manual-hero-attack-bonus{
   display:block;color:#d9e4cc;font-size:11px;line-height:1.45;
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere;

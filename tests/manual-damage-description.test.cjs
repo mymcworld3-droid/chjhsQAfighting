@@ -44,7 +44,7 @@ test('all surfaces put damage in description and remove wheel/card damage badges
   assert.match(library,/descriptionWithDamage:Catalog\.descriptionWithDamage/);
   assert.match(battle,/Manuals\.descriptionWithDamage\(me\.atk\*R\.dungeonDamageMultiplier\(state\?\.weaponDungeon,Manuals\.BY_BOOK\[shown\?\.manualId\]\?\.weaponType\),shown/);
   assert.match(battle,/Manuals\.descriptionWithDamage\(hero\.atk\*R\.dungeonDamageMultiplier\(state\?\.weaponDungeon,Manuals\.BY_BOOK\[option\.skill\?\.manualId\]\?\.weaponType\),option\.skill/);
-  assert.match(simulator,/Manuals\.descriptionWithDamage\(player\.atk,chosen/);
+  assert.match(simulator,/Manuals\.descriptionWithDamage\(player\.atk,R\.manualSkillFor\(player,chosen\.id\)/);
   assert.doesNotMatch(library,/manual-skill-damage|damageDetails/);
   assert.doesNotMatch(battle,/tc-single-damage|tc-pvp-skill-damage|單次攻擊力/);
   assert.doesNotMatch(read('styles/manual-training.css'),/\.manual-skill-damage/);

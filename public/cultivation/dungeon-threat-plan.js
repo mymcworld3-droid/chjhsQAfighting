@@ -5,8 +5,8 @@
 export function dungeonIncomingDamage(attack,member){
   const base=attack?.damage;
   if(!Number.isFinite(base)||base<0)return null;
-  const max=Number.isSafeInteger(member?.battleMaxHealth)&&
-    member.battleMaxHealth>0?member.battleMaxHealth:100;
+  const max=Number.isSafeInteger(member?.battleBaseMaxHealth)&&member.battleBaseMaxHealth>0?member.battleBaseMaxHealth:
+    Number.isSafeInteger(member?.battleMaxHealth)&&member.battleMaxHealth>0?member.battleMaxHealth:100;
   return Math.max(1,Math.round(base*max/100));
 }
 const key=p=>p.x+','+p.y;
