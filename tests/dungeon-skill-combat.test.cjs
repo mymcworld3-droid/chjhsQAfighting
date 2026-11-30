@@ -134,7 +134,7 @@ test('body focus grants six reduced-cost casts and expires without turn limits',
   assert.equal(normal.result.cost,2);
 });
 test('throw moves a beast to vacant rear tile; an occupied landing is safe',()=>{
-  const record=body(),r=room(record,beast(6,5));
+  const record=body(),r=room(record,beast(6,5,'beast-1',5000));
   const equipped=S.switchLoadout(r,'a',record,1);
   const state={...r,members:equipped.members};
   const moved=cast(state,record,'tiger-throw',{x:6,y:5});

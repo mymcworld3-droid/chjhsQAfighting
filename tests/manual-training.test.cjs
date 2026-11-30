@@ -150,7 +150,7 @@ test('resumed trials use weapon mastery and ignore forged or obsolete independen
   room.actors=[room.actors[0],lowBeast('target',2,3,500),lowBeast('keep',6,6,1000)];
   const attack=await API.command(db,'u1',{roomId:resumed.id,revision:current.revision,
     requestId:'upgraded-skill-test-01',type:'manual',skillId:id,skillLevel:1,x:2,y:3},now);
-  assert.equal(attack.actors[1].hp,149);
+  assert.equal(attack.actors[1].hp,230);
   assert.equal(attack.actors[0].stamina,8);
 });
 

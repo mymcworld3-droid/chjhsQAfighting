@@ -21,10 +21,10 @@ test('same native realm grants identical fixed stats for every weapon, capped by
    assert.deepEqual(stats,{attack:Math.round(base.attack*(1+stars*.05)),maxHp:Math.round(base.maxHp*(1+stars*.05))});
   }
  }
- assert.deepEqual(M.weaponStats('sword-wind'),{attack:5,maxHp:25});
- assert.deepEqual(M.weaponStats('sword-flight'),{attack:8,maxHp:40});
- assert.deepEqual(M.weaponStats('sword-sky'),{attack:12,maxHp:60});
- assert.deepEqual(M.weaponStats('sword-sky',500),{attack:15,maxHp:75});
+ assert.deepEqual(M.weaponStats('sword-wind'),{attack:100,maxHp:25});
+ assert.deepEqual(M.weaponStats('sword-flight'),{attack:100,maxHp:40});
+ assert.deepEqual(M.weaponStats('sword-sky'),{attack:100,maxHp:60});
+ assert.deepEqual(M.weaponStats('sword-sky',500),{attack:125,maxHp:75});
  assert.deepEqual(M.weaponStats('invented',5),{attack:0,maxHp:0});
 });
 test('only unique owned and equipped weapons contribute; mastery and collection cannot grant passive stats',()=>{
@@ -46,7 +46,7 @@ test('same-realm zero-star pairs preserve every original damage channel at base 
   for(const [key,value]of Object.entries(fields(old)))near(fields(next)[key]*total.attack,value*200);
  }
 });
-test('all single and mixed dual loadouts stay within six percent of old damage at the official base attack',()=>{
+test('dual zero-star damage stays calibrated while one-slot and star contributions follow the 200 plus 100 plus 100 model',()=>{
  let low=Infinity,high=0,count=0;
  for(const book of M.BOOKS)for(const other of [null,...M.BOOKS.filter(b=>b.id!==book.id)])
  for(const stars of [0,2,5])for(const otherStars of [0,2,5]){
@@ -59,7 +59,8 @@ test('all single and mixed dual loadouts stay within six percent of old damage a
    const before=fields(M.skillAtLevel(raw,20,stars)),after=fields(M.skillForWeapon(raw,state));
    for(const [key,value]of Object.entries(before))if(value>0){
     const ratio=total.attack*after[key]/(200*value);low=Math.min(low,ratio);high=Math.max(high,ratio);count++;
-    assert(ratio>=.94&&ratio<=1.06,raw.id+' '+ratio);
+    assert(ratio>=.75-1e-10&&ratio<=1.125+1e-10,raw.id+' '+ratio);
+    near(ratio,(200+100*(1+stars*.05)+(other?100*(1+otherStars*.05):0))/400);
    }
   }
  }
@@ -69,14 +70,14 @@ test('public descriptions use current equipped attack even when inspecting an un
  const db=database();await API.chooseSchool(db,UID,{school:'sword'});
  own(db).books['sword-sky']={exp:4180};
  const state=await API.manualsState(db,UID);
- assert.equal(state.battleAttack,205);assert.equal(state.battleMaxHp,1025);
+ assert.equal(state.battleAttack,300);assert.equal(state.battleMaxHp,1025);
  const sky=state.library.find(b=>b.id==='sword-sky');
- assert.deepEqual(sky.equipmentStats,{attack:12,maxHp:60});
+ assert.deepEqual(sky.equipmentStats,{attack:100,maxHp:60});
  const text=M.descriptionWithDamage(state.battleAttack,sky.skills[0]);
- assert.match(text,/目前裝備總攻擊 205/);assert.doesNotMatch(text,/目前裝備總攻擊 212/);
- assert.match(text,new RegExp('造成 '+M.singleHitDamage(205,sky.skills[0]).damage+' 傷害'));
- const scene=M.descriptionWithDamage(205*1.15,sky.skills[0],{sourceAttack:205});
- assert.match(scene,/目前裝備總攻擊 205/);assert.match(scene,/本場傷害倍率 ×1.15/);
+ assert.match(text,/目前裝備總攻擊 300/);assert.doesNotMatch(text,/目前裝備總攻擊 400/);
+ assert.match(text,new RegExp('造成 '+M.singleHitDamage(300,sky.skills[0]).damage+' 傷害'));
+ const scene=M.descriptionWithDamage(300*1.15,sky.skills[0],{sourceAttack:300});
+ assert.match(scene,/目前裝備總攻擊 300/);assert.match(scene,/本場傷害倍率 ×1.15/);
 });
 test('server, client combat stats and power rating agree without adding equipment twice',async()=>{
  const db=database();await API.chooseSchool(db,UID,{school:'sword'});
@@ -98,7 +99,7 @@ test('dual-weapon skill casts use the full equipped attack and preview the same 
  const first=await API.start(db,UID,{mode:'pve'},NOW),room=db.records.get(API.ROOMS+'/'+first.id),a=room.actors[0];
  room.blocks=[];Object.assign(a,{x:1,y:3,stamina:10});
  room.actors=[a,R.actor({uid:'target',bot:true,team:'monster',maxHp:500,atk:5},{x:2,y:3}),R.actor({uid:'keep',bot:true,team:'monster',maxHp:5000,atk:5},{x:6,y:6})];
- assert.equal(a.atk,210);assert.equal(a.maxHp,1050);assert.equal(a.enemyScaleAttack,200);
+ assert.equal(a.atk,400);assert.equal(a.maxHp,1050);assert.equal(a.enemyScaleAttack,200);
  const before=await API.manualsState(db,UID),sk=before.library.find(b=>b.id==='sword-wind').skills[0];
  const expected=M.singleHitDamage(before.battleAttack,sk).damage;
  const out=await API.command(db,UID,{roomId:first.id,revision:first.revision,requestId:'unified-stats-cast-01',type:'manual',skillId:'wind-slash',x:2,y:3},NOW);
@@ -115,7 +116,7 @@ test('swapping equipment preserves remaining HP ratio and cannot refill health b
   const a=db.records.get(roomKey).actors[0];assert(a.hp/a.maxHp<=ratio+1e-9);
   await API.updateLoadout(db,UID,{index:1,weaponId:null});
  }
- const after=db.records.get(roomKey).actors[0];assert(after.hp<=500);assert.equal(after.atk,205);assert.equal(after.maxHp,1025);
+ const after=db.records.get(roomKey).actors[0];assert(after.hp<=500);assert.equal(after.atk,300);assert.equal(after.maxHp,1025);
  assert.equal(db.records.get('users/'+UID).stats.attack,200);
 });
 test('legacy rooms migrate once while preserving resources and persistent-object calibration',async()=>{
@@ -127,7 +128,7 @@ test('legacy rooms migrate once while preserving resources and persistent-object
  const board={width:room.width,height:room.height,blocked:()=>false};
  room.weaponObjects=Objects.add(null,{type:'core',ownerUid:UID,position:{x:2,y:2},generatedAt:0,board,level:20});
  const next=await API.state(db,UID,NOW),actor=next.actors[0];
- assert.equal(actor.manualRulesVersion,4);assert.equal(actor.atk,212);assert.equal(actor.maxHp,1060);assert.equal(actor.hp,530);assert.equal(actor.stamina,6);
+ assert.equal(actor.manualRulesVersion,4);assert.equal(actor.atk,300);assert.equal(actor.maxHp,1060);assert.equal(actor.hp,530);assert.equal(actor.stamina,6);
  const core=next.weaponObjects.objects[0];assert.equal(core.combatVersion,4);near(Gravity.skillFor(core).power,.8*1.5*M.skillAttackCalibration(M.BY_SKILL['gravity-core']));
  const again=await API.state(db,UID,NOW);assert.deepEqual(again.actors,next.actors);
 });
@@ -155,4 +156,15 @@ test('cooperative equipment HP does not increase incoming monster damage and old
  const migrated=D.refreshWeaponObjects(raw,UID,state),object=migrated.objects[0];
  assert.equal(object.remainingTriggers,5);assert.equal(object.level,20);assert.equal(object.combatVersion,4);
  near(Gravity.skillFor(object).power,M.skillForWeapon(M.BY_SKILL['gravity-core'],state).power);
+});
+
+test('equipment contribution is visibly 200 base plus 100 per zero-star weapon',()=>{
+ const base={attack:200,maxHp:1000};
+ assert.equal(M.weaponCombatStats(base,null).attack,200);
+ assert.equal(M.weaponCombatStats(base,record(['sword-wind'])).attack,300);
+ assert.equal(M.weaponCombatStats(base,record(['sword-wind','body-rock'])).attack,400);
+ assert.equal(M.weaponCombatStats(base,record(['sword-wind','body-rock'],5)).attack,450);
+ const skill=M.combatSkillAtLevel(M.BY_SKILL['wind-slash'],1,0);
+ assert.equal(skill.power,.6);assert.equal(M.singleHitDamage(400,skill).damage,240);
+ assert.equal(M.singleHitDamage(300,skill).damage,180);
 });

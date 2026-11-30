@@ -179,9 +179,9 @@
   const BY_SKILL=Object.freeze(Object.fromEntries(BOOKS.flatMap(book=>book.skills.map(skill=>[skill.id,skill]))));
   // Equipment is a fixed, per-realm contribution, independent of mastery.
   const WEAPON_STATS=Object.freeze({
-    '煉氣':Object.freeze({attack:5,maxHp:25}),
-    '築基':Object.freeze({attack:8,maxHp:40}),
-    '金丹':Object.freeze({attack:12,maxHp:60})
+    '煉氣':Object.freeze({attack:100,maxHp:25}),
+    '築基':Object.freeze({attack:100,maxHp:40}),
+    '金丹':Object.freeze({attack:100,maxHp:60})
   });
   const WEAPON_STAT_REFERENCE_ATTACK=200;
   function weaponStats(id,stars=0){

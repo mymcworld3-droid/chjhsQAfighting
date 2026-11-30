@@ -41,7 +41,7 @@ test('old independent skill ranks are ignored and all skills inherit their own w
     assert.equal(skill.weaponLevel,book.level);
   }
   assert.equal(b.attackBonus,0);
-  assert.equal(M.singleHitDamage(200,b.library.find(x=>x.id==='sword-flight').skills[0]).damage,417);
+  assert.equal(M.singleHitDamage(200,b.library.find(x=>x.id==='sword-flight').skills[0]).damage,225);
 });
 test('collection cannot change either tactical or dungeon base attack',async()=>{
   const db=database();await API.chooseSchool(db,'u1',{school:'sword'});
@@ -50,7 +50,7 @@ test('collection cannot change either tactical or dungeon base attack',async()=>
   const after=await API.manualsState(db,'u1');
   assert.equal(before.battleAttack,after.battleAttack);assert.equal(after.attackBonus,0);
   const D=require('../dungeon-skill-combat.cjs');
-  assert.equal(D.attackPower(saved(db),{battleAttack:200}),205);
+  assert.equal(D.attackPower(saved(db),{battleAttack:200}),300);
 });
 test('legacy active trial removes collection attack and refreshes an existing flying sword without resetting play',async()=>{
   const db=database();await API.chooseSchool(db,'u1',{school:'sword'});
@@ -64,12 +64,12 @@ test('legacy active trial removes collection attack and refreshes an existing fl
   room.pending={u1:{id:'keep-question',q:'keep',opts:['a','b']}};
   const position={x:a.x,y:a.y},revision=room.revision;
   const next=await API.state(db,'u1',NOW),hero=next.actors[0];
-  assert.equal(hero.manualRulesVersion,4);assert.equal(hero.atk,208);assert.equal(hero.baseAtk,208);
+  assert.equal(hero.manualRulesVersion,4);assert.equal(hero.atk,300);assert.equal(hero.baseAtk,300);
   assert.equal(hero.hp,703);assert.equal(hero.stamina,6);assert.equal(next.revision,revision);
   assert.deepEqual({x:hero.x,y:hero.y},position);assert.deepEqual(hero.flyingSword,{x:2,y:2});
   assert.equal(next.question.id,'keep-question');close(hero.flyingSwordPower,.85*1.5*M.skillAttackCalibration(M.BY_SKILL['flight-summon']));
   assert.equal(R.manualSkillFor(hero,'flight-summon').level,20);
-  const again=await API.state(db,'u1',NOW);assert.equal(again.actors[0].atk,208);
+  const again=await API.state(db,'u1',NOW);assert.equal(again.actors[0].atk,300);
 });
 test('kill EXP refreshes skill damage in the same authoritative battle response',async()=>{
   const db=database();await API.chooseSchool(db,'u1',{school:'sword'});
@@ -84,7 +84,7 @@ test('kill EXP refreshes skill damage in the same authoritative battle response'
   assert.equal(M.levelForExp(saved(db).books['sword-wind'].exp),2);
   const skill=R.manualSkillFor(result.actors[0],'wind-slash');
   assert.equal(skill.level,2);close(skill.power,1.2*(1+20/4180)*M.skillAttackCalibration(M.BY_SKILL['wind-slash']));
-  assert.equal(result.actors[0].atk,205);
+  assert.equal(result.actors[0].atk,300);
 });
 test('legacy PvP snapshots of both participants lose collection attack',async()=>{
   const db=database();
@@ -94,5 +94,5 @@ test('legacy PvP snapshots of both participants lose collection attack',async()=
   const room=db.records.get(API.ROOMS+'/'+joined.id);
   for(const actor of room.actors)Object.assign(actor,{manualRulesVersion:2,atk:217,baseAtk:217,enemyScaleAttack:200});
   const next=await API.state(db,'u1',NOW);
-  for(const actor of next.actors){assert.equal(actor.atk,205);assert.equal(actor.baseAtk,205);assert.equal(actor.manualRulesVersion,4);}
+  for(const actor of next.actors){assert.equal(actor.atk,300);assert.equal(actor.baseAtk,300);assert.equal(actor.manualRulesVersion,4);}
 });

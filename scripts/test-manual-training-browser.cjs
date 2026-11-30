@@ -144,7 +144,7 @@ async function main(){
     };
     await mastery();
     const combatState=await service.manualsState(db,'u1');
-    assert.match(await page.locator('.manual-hero-equipment-stats').innerText(),/攻擊 \+5.*生命 \+25.*已生效/);
+    assert.match(await page.locator('.manual-hero-equipment-stats').innerText(),/攻擊 \+100.*生命 \+25.*已生效/);
     assert.match(await page.locator('.manual-hero-combat-total').innerText(),new RegExp('總攻擊 '+combatState.battleAttack));
     await page.locator('[data-manual-browse-weapon="next"]').click();
     await mastery();
