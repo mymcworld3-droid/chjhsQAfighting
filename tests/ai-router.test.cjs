@@ -26,7 +26,7 @@ test('AI router supports multiple Gemini keys without duplicating the legacy key
   withEnv({
     GEMINI_API_KEY: 'key-a',
     GEMINI_API_KEYS: 'key-a,key-b,key-c',
-    GEMINI_MODEL: 'gemini-test',
+    GEMINI_MODEL: 'gemini-3.5-flash-lite',
     GEMINI_MODELS: undefined,
     AI_PROVIDERS_JSON: '[]',
     OPENAI_API_KEY: undefined,
@@ -35,7 +35,7 @@ test('AI router supports multiple Gemini keys without duplicating the legacy key
     const providers = router.buildProviders();
     assert.equal(providers.length, 3);
     assert.deepEqual(providers.map(p => p.name), ['gemini-1', 'gemini-2', 'gemini-3']);
-    assert.ok(providers.every(p => p.model === 'gemini-test'));
+    assert.ok(providers.every(p => p.model === 'gemini-3.5-flash-lite'));
   });
 });
 
@@ -105,11 +105,11 @@ test('multiple keys share both models and duplicate model IDs are deduplicated',
   });
 });
 
-test('AI router mixes Gemini and arbitrary OpenAI-compatible providers', () => {
+test('AI router ignores all configured non-Lite and OpenAI-compatible providers', () => {
   withEnv({
     GEMINI_API_KEY: 'gemini-key',
     GEMINI_API_KEYS: '',
-    GEMINI_MODEL: 'gemini-test',
+    GEMINI_MODEL: 'gemini-3.5-flash-lite',
     GEMINI_MODELS: undefined,
     OPENAI_API_KEY: 'openai-key',
     OPENAI_MODEL: 'openai-test',
@@ -120,8 +120,8 @@ test('AI router mixes Gemini and arbitrary OpenAI-compatible providers', () => {
     ])
   }, () => {
     const providers = router.buildProviders();
-    assert.deepEqual(providers.map(p => p.name), ['gemini-1', 'fast-a', 'fast-b', 'openai']);
-    assert.equal(providers.at(-1).baseUrl, 'https://api.example.com/v1');
+    assert.deepEqual(providers.map(p => p.name), ['gemini-1']);
+    assert.ok(providers.every(p => router.isLiteModel(p.model)));
   });
 });
 
@@ -182,4 +182,20 @@ test('all server AI features use the shared router and expose safe status metada
   assert.match(report, /generate = aiRouter\.generateJSON/);
   assert.doesNotMatch(server, /model\.generateContent\(/);
   assert.doesNotMatch(server, /GoogleGenerativeAI/);
+});
+
+test('all task routes are Lite-only, and direct calls reject non-Lite before network', async () => {
+  withEnv({GEMINI_API_KEY:'lite-policy-key',GEMINI_API_KEYS:undefined,GEMINI_MODELS:'gemini-3.6-flash,gemini-3.1-flash-lite',AI_PROVIDERS_JSON:'[]'},()=>{
+    assert.deepEqual(router.buildProviders().map(p=>p.model),['gemini-3.1-flash-lite']);
+    for(const task of Object.keys(router.TASK_MODELS)) assert(router.buildTaskProviders(task).every(p=>router.isLiteModel(p.model)));
+  });
+  assert.deepEqual(router.geminiThinkingConfig('gemini-3.1-flash-lite','MINIMAL'),{thinkingLevel:'MINIMAL'});
+  assert.throws(()=>router.geminiThinkingConfig('gemini-3.6-flash'),/Only Gemini Flash-Lite/);
+  await assert.rejects(router.requestGeminiHigh({type:'gemini',model:'gemini-3.6-flash',key:'blocked'},'test'),/Only Gemini Flash-Lite/);
+});
+test('no Lite key means fail closed even if legacy provider credentials are configured',()=>{
+  withEnv({GEMINI_API_KEY:undefined,GEMINI_API_KEYS:undefined,OPENAI_API_KEY:'legacy',OPENAI_MODEL:'gpt-test'},()=>{
+    assert.deepEqual(router.buildProviders(),[]);
+    assert.deepEqual(router.buildTaskProviders('quiz-escalate'),[]);
+  });
 });

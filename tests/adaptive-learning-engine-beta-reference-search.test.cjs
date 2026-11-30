@@ -24,7 +24,7 @@ function payload(hits,queries=['public search']){
  return {status:'completed',steps:[{type:'google_search_call',arguments:{queries}},{type:'google_search_result',result:[]},{type:'model_output',content:[{type:'text',text:'example',annotations:hits}]}]};
 }
 function fakeRouter(invoke){
- return {buildTaskProviders:(task,o)=>{a.equal(o.geminiOnly,true);return [{type:'gemini',model:'gemini-3.6-flash'}];},requestGeminiGrounding:invoke};
+ return {buildTaskProviders:(task,o)=>{a.equal(o.geminiOnly,true);return [{type:'gemini',model:'gemini-3.1-flash-lite'}];},requestGeminiGrounding:invoke};
 }
 test('reference search plans exact verified public leaf, edition and depth with no learner data',async()=>{
  const f=await fixture(),t=await S.resolveTarget(f.session,'u1',f.request,{editor:f.editor}),q=S.planQueries(t);
@@ -69,7 +69,7 @@ test('reference search discards results after scope revision changes while searc
 test('reference search defaults deny and reference-specific grounding permission required',async()=>{
  const f=await fixture();let calls=0;const router=fakeRouter(async()=>{calls++;return payload([]);});
  await a.rejects(S.createReferenceSearch({editor:f.editor,router})(f.session,'u1',f.request),e=>e.code==='gemini-reference-authorization-unverified');
- await a.rejects(requestGeminiGrounding({type:'gemini',model:'gemini-3.6-flash',key:'fixture'},'public query',{purpose:'reference',authorize:()=>({education:true,grounding:true}),fetcher:()=>a.fail('network')}));
+ await a.rejects(requestGeminiGrounding({type:'gemini',model:'gemini-3.1-flash-lite',key:'fixture'},'public query',{purpose:'reference',authorize:()=>({education:true,grounding:true}),fetcher:()=>a.fail('network')}));
  a.equal(calls,0);
 });
 test('reference budget reserves estimates, limits owner/global slots and stops overrun without retry',async()=>{

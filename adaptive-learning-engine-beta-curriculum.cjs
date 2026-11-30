@@ -154,7 +154,7 @@ function createCurriculumSearch({authorize=()=>false,router=require('./ai-router
   if(permission?.education!==true||permission?.grounding!==true)fail('gemini-grounding-authorization-unverified',503);
   return budget.run(ownerId,async spend=>{
    spend('search');
-   const provider=router.buildTaskProviders('quiz-escalate',{geminiOnly:true}).find(p=>p.type==='gemini'&&p.model==='gemini-3.6-flash');
+   const provider=router.buildTaskProviders('quiz-escalate',{geminiOnly:true}).find(p=>p.type==='gemini'&&['gemini-3.5-flash-lite','gemini-3.1-flash-lite'].includes(p.model));
    if(!provider)fail('gemini-search-provider-unconfigured',503);
    const payload=await router.requestGeminiGrounding(provider,plan.query,{authorize});
    const current=await authorize();

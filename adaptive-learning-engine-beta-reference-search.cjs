@@ -154,7 +154,7 @@ function createReferenceSearch({editor=E.createEditor(),teacherReader=I.createTe
   return budget.run(owner,async reserve=>{
    const outcomes=await Promise.allSettled(queries.map(q=>reserve(async()=>{
     await assertCurrent();
-    const provider=router.buildTaskProviders('quiz-escalate',{geminiOnly:true}).find(p=>p.type==='gemini'&&p.model==='gemini-3.6-flash');
+    const provider=router.buildTaskProviders('quiz-escalate',{geminiOnly:true}).find(p=>p.type==='gemini'&&['gemini-3.5-flash-lite','gemini-3.1-flash-lite'].includes(p.model));
     if(!provider)fail('gemini-search-provider-unconfigured',503);
     const payload=await router.requestGeminiGrounding(provider,q.query,{authorize,purpose:'reference'});
     const result=Cur.discoveryCandidates(payload);

@@ -1,12 +1,12 @@
 'use strict';
 // Manual, isolated synthetic API smoke test. Never accepts user/source inputs.
 // No production routes, no model fallback or automatic spend.
-const MODEL='gpt-5-mini';
-const ENDPOINT='https://api.openai.com/v1/chat/completions';
+const MODEL='gemini-3.1-flash-lite';
+const ENDPOINT='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent';
 const fail=code=>{throw Object.assign(Error(code),{code});};
 function configured(env){
   if(env.ADAPTIVE_BETA_AI_DIAGNOSTIC_APPROVED!=='1')return 'account-approval-unconfirmed';
-  const k=env.ADAPTIVE_BETA_OPENAI_API_KEY;
+  const k=env.ADAPTIVE_BETA_GEMINI_API_KEY;
   if(typeof k!=='string'||k.length<16||k.length>512||/\s/.test(k))return 'ai-provider-unconfigured';
   return null;
 }
@@ -23,18 +23,18 @@ async function boundedJSON(res){
   try{return JSON.parse(Buffer.concat(parts,n).toString('utf8'));}catch{fail('ai-response-invalid');}
 }
 async function runProbe({env=process.env,fetcher=fetch,now=Date.now}={}){
-  const report={provider:'openai-api',model:MODEL,kind:'synthetic-only',calls:0,inputTokens:0,outputTokens:0,generationVerified:false,blindSolveVerified:false,qualityReviewVerified:false,ageSafetyAcceptance:false,stage3Approval:false};
+  const report={provider:'gemini-api',model:MODEL,kind:'synthetic-only',calls:0,inputTokens:0,outputTokens:0,generationVerified:false,blindSolveVerified:false,qualityReviewVerified:false,ageSafetyAcceptance:false,stage3Approval:false};
   const start=now(),block=configured(env);
   if(block)return {...report,blocker:block,totalMs:now()-start};
   async function call(system,user){
     report.calls++;
     const t=now();
-    let res;try{res=await fetcher(ENDPOINT,{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.ADAPTIVE_BETA_OPENAI_API_KEY},body:JSON.stringify({model:MODEL,store:false,max_completion_tokens:800,reasoning_effort:'low',response_format:{type:'json_object'},messages:[{role:'system',content:system},{role:'user',content:user}]})});}catch{fail('ai-network-error');}
+    let res;try{res=await fetcher(ENDPOINT,{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),headers:{'Content-Type':'application/json','x-goog-api-key':env.ADAPTIVE_BETA_GEMINI_API_KEY},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{maxOutputTokens:800,thinkingConfig:{thinkingLevel:'LOW'},responseMimeType:'application/json'}})});}catch{fail('ai-network-error');}
     const d=await boundedJSON(res);
-    const u=d.usage||{};if(!Number.isSafeInteger(u.prompt_tokens)||u.prompt_tokens<0||!Number.isSafeInteger(u.completion_tokens)||u.completion_tokens<0||u.completion_tokens>800)fail('ai-usage-invalid');
-    report.inputTokens+=u.prompt_tokens;report.outputTokens+=u.completion_tokens;
-    const c=d.choices?.[0];if(c?.finish_reason!=='stop'||c.message?.refusal||typeof c.message?.content!=='string')fail('ai-incomplete');
-    let value;try{value=JSON.parse(c.message.content);}catch{fail('ai-response-invalid');}
+    const u=d.usageMetadata||{}, output=(u.candidatesTokenCount??0)+(u.thoughtsTokenCount??0);if(!Number.isSafeInteger(u.promptTokenCount)||u.promptTokenCount<0||!Number.isSafeInteger(output)||output<0||output>800)fail('ai-usage-invalid');
+    report.inputTokens+=u.promptTokenCount;report.outputTokens+=output;
+    const c=d.candidates?.[0], content=(c?.content?.parts||[]).filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('');if(c?.finishReason!=='STOP'||!content)fail('ai-incomplete');
+    let value;try{value=JSON.parse(content);}catch{fail('ai-response-invalid');}
     return {value,ms:now()-t};
   }
   try{

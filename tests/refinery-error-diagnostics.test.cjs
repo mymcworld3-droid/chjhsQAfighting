@@ -100,11 +100,9 @@ test('AI fallback preserves distinct provider errors and does not leak upstream 
   const saved = Object.fromEntries(names.map(name => [name, process.env[name]]));
   const fetch = global.fetch, warn = console.warn;
   for (const name of names) delete process.env[name];
-  process.env.AI_PROVIDERS_JSON = JSON.stringify([
-    { name: 'auth', baseUrl: 'https://auth.test/v1', apiKey: 'private-auth-key', model: 'a' },
-    { name: 'quota', baseUrl: 'https://quota.test/v1', apiKey: 'private-quota-key', model: 'q' }
-  ]);
-  global.fetch = async url => ({ ok: false, status: url.includes('auth.test') ? 401 : 429, text: async () => 'Bearer secret-token private-auth-key private-quota-key' });
+  process.env.GEMINI_API_KEYS = 'private-auth-key,private-quota-key';
+  const previousModels=process.env.GEMINI_MODELS;process.env.GEMINI_MODELS='gemini-3.1-flash-lite';
+  global.fetch = async (_url,init) => ({ ok: false, status: init.headers['x-goog-api-key'].includes('auth') ? 401 : 429, text: async () => 'Bearer secret-token private-auth-key private-quota-key' });
   console.warn = () => {};
   try {
     await assert.rejects(router.generateJSON('TEST PROMPT MUST NOT BE LOGGED'), error => {
@@ -115,6 +113,7 @@ test('AI fallback preserves distinct provider errors and does not leak upstream 
     });
   } finally {
     global.fetch = fetch; console.warn = warn;
+    if(previousModels===undefined)delete process.env.GEMINI_MODELS;else process.env.GEMINI_MODELS=previousModels;
     for (const name of names) { if (saved[name] === undefined) delete process.env[name]; else process.env[name] = saved[name]; }
   }
 });

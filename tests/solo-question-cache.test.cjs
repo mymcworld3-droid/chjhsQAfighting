@@ -300,7 +300,7 @@ test('the shared refill reserves a challenge even when five ordinary questions a
   const {createSoloQuestionCache}=cacheAPI();
   const cache=createSoloQuestionCache(createMemoryStorage());
   cache.activate('player','range');
-  for(const stem of ['三角形','正方形','圓形','角度','面積'])assert(cache.append(makeQuiz(stem)));
+  for(const stem of ['三角形','正方形','圓形','角度','面積','梯形','平行四邊形','菱形','矩形','多邊形'])assert(cache.append(makeQuiz(stem)));
   const challenge={...makeQuiz('跨圖形推理'),adaptive:{scopeId,conceptId,scope:unit,role:'challenge',difficulty:'hard'}};
   const calls=[];
   const sandbox={
@@ -318,7 +318,7 @@ test('the shared refill reserves a challenge even when five ordinary questions a
   `,sandbox);
   await sandbox.flow.fillBuffer();
   assert.deepEqual(calls,[unit]);
-  assert.equal(cache.pendingCount(),6);
+  assert.equal(cache.pendingCount(),11);
   assert.equal(await sandbox.flow.takeSoloQuestion(),challenge);
   assert.equal(calls.length,1);
 });
@@ -335,4 +335,29 @@ test('visual question cache round trip retains complete stem, options and explan
  const brokenChoice=makeQuiz('另一題');brokenChoice.data.opts=[visual.slice(0,-4),'B'];assert.equal(next.append(brokenChoice),false);
  const record=JSON.parse(storage.getItem(SOLO_QUESTION_CACHE_KEY));record.queue.push(damaged);storage.setItem(SOLO_QUESTION_CACHE_KEY,JSON.stringify(record));
  const again=createSoloQuestionCache(storage);again.activate('u-visual',scope());assert.equal(again.getQueue().length,0);
+});
+
+test('focused cold stock releases one easy warmup, then refills in waves of at most three to ten',async()=>{
+  const {createSoloQuestionCache}=cacheAPI();
+  const cache=createSoloQuestionCache(createMemoryStorage());
+  cache.activate('player','range');
+  let inFlight=0,maxInFlight=0,serial=0;const calls=[];
+  const sandbox={auth:{currentUser:{uid:'player'}},currentUserData:{stats:{},gameSettings:{sourceMode:'focused',focusedUnits:[]}},
+    window:{},soloQuestionCache:cache,adaptiveSoloUnits:new Map(),syncSoloQuestionCache:()=> 'range',soloQuestionScope:()=> 'range',soloDraws:new WeakMap(),console,
+    fetchOneQuestion:async(_target,option)=>{const id=serial++;calls.push(option);inFlight++;maxInFlight=Math.max(maxInFlight,inFlight);
+      await new Promise(resolve=>setImmediate(resolve));inFlight--;return {...makeQuiz('題型'+String.fromCharCode(65+id)),meta:{template_id:'distinct-'+id}};}
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(`let isFetchingBuffer=false, bufferNextQuestionPromise=null, bufferFillPromise=null;
+    let quizBuffer=[], soloCacheRevision=1;
+    const BUFFER_SIZE=5;
+    ${legacy.slice(legacy.indexOf('function pendingSoloChallenge('),legacy.indexOf('window.QASoloQuestionQueue ='))}
+    globalThis.flow={fillBuffer,takeSoloQuestion};
+  `,sandbox);
+  const first=sandbox.flow.fillBuffer({firstReady:true});
+  assert.equal(calls.length,1);assert.equal(calls[0].warmup,true);
+  await first;assert(cache.pendingCount()>=1);
+  await sandbox.flow.fillBuffer();
+  assert.equal(cache.pendingCount(),10);assert.equal(calls.length,10);assert.equal(maxInFlight,3);
+  assert(calls.slice(1).every(x=>!x.warmup));
 });

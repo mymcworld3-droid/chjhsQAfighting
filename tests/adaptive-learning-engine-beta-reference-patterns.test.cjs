@@ -33,7 +33,7 @@ function payload(hits,queries=['public search']){
  return {status:'completed',steps:[{type:'google_search_call',arguments:{queries}},{type:'google_search_result',result:[]},{type:'model_output',content:[{type:'text',text:'example',annotations:hits}]}]};
 }
 function fakeRouter(invoke){
- return {buildTaskProviders:(task,o)=>{a.equal(o.geminiOnly,true);return [{type:'gemini',model:'gemini-3.6-flash'}];},requestGeminiGrounding:invoke};
+ return {buildTaskProviders:(task,o)=>{a.equal(o.geminiOnly,true);return [{type:'gemini',model:'gemini-3.1-flash-lite'}];},requestGeminiGrounding:invoke};
 }
 
 const fullPermission=()=>({...permission(),referenceExtraction:true});
@@ -176,7 +176,7 @@ test('stage12 rights expiry and change of semantic review snapshot discard warm 
 
 // Stage 14: synthetic fixtures only, never actual Gemini calls or human approval.
 const Generator=require('../adaptive-learning-engine-beta-generator.cjs');
-async function generatorFixture(f,{route='original',cache,permission=()=>({education:true,questionGeneration:true,referenceGeneration:true}),invoke,providers=[{type:'gemini',model:'gemini-3.6-flash'}],difficulty=2,type='single'}={}){
+async function generatorFixture(f,{route='original',cache,permission=()=>({education:true,questionGeneration:true,referenceGeneration:true}),invoke,providers=[{type:'gemini',model:'gemini-3.1-flash-lite'}],difficulty=2,type='single'}={}){
  const scope=f.scope,link=scope.conceptVersions.find(x=>x.conceptId===f.n.id),mode=f.request.assessmentMode;
  const candidate={id:'fixture-plan',links:[{...link,graphHash:scope.editor.graphHash}],primaryConceptId:link.conceptId,assessmentMode:mode,difficulty,questionType:type,prerequisiteConceptIds:[],integrationVerified:false,route};
  const draft={scopeFit:true,stem:'求兩個平面向量 (1,2) 與 (2,1) 的內積。',options:type==='numeric'?[]:['4','5','6','7'],answer:type==='numeric'?{value:4,tolerance:0,unit:''}:type==='multiple'?{indices:[0,1]}:{indices:[0]},solution:'分量相乘後相加，得到 4。',conceptIds:[f.n.id],difficulty,type,assessmentMode:mode,reasoningSteps:['select-relation','compute'],stemStructure:'direct',dataPresentation:'numeric'};
@@ -309,7 +309,7 @@ test('stage15 pool revision, rights withdrawal and scope race discard candidates
 const Verify=require('../adaptive-learning-engine-beta-validator.cjs');
 const solved=(answer,optionTruth=[])=>JSON.stringify({status:'solved',answer,optionTruth,reasoning:['獨立計算並核對條件。']});
 function pending(f,patch={}){return {question:{...approvedFixture(f).question,validationStatus:'pending',validatorVersion:null,...patch}};}
-async function verifierFixture(f,{candidate=pending(f),invoke,permission=()=>({education:true,questionValidation:true,blindSolve:true,referenceGeneration:true}),providers=[{type:'gemini',model:'gemini-3.6-flash'}],timeoutMs=30000,cache}={}){
+async function verifierFixture(f,{candidate=pending(f),invoke,permission=()=>({education:true,questionValidation:true,blindSolve:true,referenceGeneration:true}),providers=[{type:'gemini',model:'gemini-3.1-flash-lite'}],timeoutMs=30000,cache}={}){
  const state={candidate,calls:0};
  const run=Verify.createValidator({editor:f.editor,authorize:permission,cache,budget:q(),now:()=>1000,timeoutMs,loadCandidate:async()=>structuredClone(state.candidate),
  router:{buildTaskProviders:(task,o)=>{a.equal(task,'quiz-review');a.equal(o.geminiOnly,true);return providers;},requestGeminiHigh:async(p,prompt,images,o)=>{state.calls++;a.equal(p.type,'gemini');a.deepEqual(images,[]);a.equal(o.maxOutputTokens,2048);a.ok(o.signal);const data=JSON.parse(prompt.slice(prompt.lastIndexOf('資料：\n')+4));a.deepEqual(Object.keys(data),['type','stem','options']);a.ok(!/PRIVATE|0912345678|approved-fixture|fixture-rights/.test(prompt));return invoke?invoke(data,o):solved({value:23,unit:''});}}});
@@ -384,7 +384,7 @@ function qualityReply(q,patch={}){
 async function qualityFixture(f,{candidate=pending(f),qualityReplyFn,blindReplyFn,permission=()=>({education:true,questionValidation:true,blindSolve:true,qualityReview:true,referenceGeneration:true}),qualityTimeoutMs=30000,cache}={}){
  const state={candidate,blindCalls:0,qualityCalls:0};
  const run=Quality.createQualityValidator({editor:f.editor,authorize:permission,cache,budget:q(),qualityBudget:q(),now:()=>1000,qualityTimeoutMs,loadCandidate:async()=>structuredClone(state.candidate),
- router:{buildTaskProviders:(task,o)=>{a.equal(task,'quiz-review');a.equal(o.geminiOnly,true);return [{type:'gemini',model:'gemini-3.6-flash'}];},requestGeminiHigh:async(p,prompt,images,o)=>{
+ router:{buildTaskProviders:(task,o)=>{a.equal(task,'quiz-review');a.equal(o.geminiOnly,true);return [{type:'gemini',model:'gemini-3.1-flash-lite'}];},requestGeminiHigh:async(p,prompt,images,o)=>{
   a.equal(p.type,'gemini');a.deepEqual(images,[]);a.ok(o.signal);a.ok(!/PRIVATE|0912345678|approved-fixture|fixture-rights/.test(prompt));
   const input=JSON.parse(prompt.slice(prompt.lastIndexOf('資料：\n')+4));
   if(o.maxOutputTokens===2048){state.blindCalls++;a.deepEqual(Object.keys(input),['type','stem','options']);a.ok(!JSON.stringify(input).includes('原作者解析專屬標記'));return blindReplyFn?blindReplyFn(input):solved(candidate.question.type==='numeric'?{value:candidate.question.answer.value,unit:candidate.question.answer.unit}:candidate.question.answer,candidate.question.options.map((_,i)=>candidate.question.answer.indices.includes(i)));}
@@ -682,7 +682,7 @@ test('stage20 real parameterized pipeline persists independent reviews but canno
  const f=await fixture(),d=await durableFixture(f),req=pfRequest(d),scope={scopeId:req.scopeId,scopeRevision:1},repo=prefetchRepo(d,{entries:[]});
  const expected=await Supply.createSupplyService({...repo,editor:f.editor,now:d.config.now})(d.sc,'u1',scope,{difficultyMin:2,difficultyMax:2,routes:['parametric']});
  a.equal(expected.status,'pending-validation');const q0=expected.question;let calls=[];
- const router={buildTaskProviders:(task,opt)=>{a.equal(opt.geminiOnly,true);return [{type:'gemini',model:'gemini-3.6-flash'}];},requestGeminiHigh:async(p,prompt,images,opt)=>{calls.push(opt.maxOutputTokens);return opt.maxOutputTokens===2048?solved({value:q0.answer.value,unit:q0.answer.unit}):JSON.stringify(qualityReply(q0));}};
+ const router={buildTaskProviders:(task,opt)=>{a.equal(opt.geminiOnly,true);return [{type:'gemini',model:'gemini-3.1-flash-lite'}];},requestGeminiHigh:async(p,prompt,images,opt)=>{calls.push(opt.maxOutputTokens);return opt.maxOutputTokens===2048?solved({value:q0.answer.value,unit:q0.answer.unit}):JSON.stringify(qualityReply(q0));}};
  const config={...d.config,repo,router,modelAuthorize:prefetchPermission};
  const result=(await Prefetch.createWorker(config).tick([req]))[0];
  a.equal(result.status,'awaiting-governance');a.deepEqual(calls.sort(),[2048,3072]);
@@ -701,7 +701,7 @@ test('stage20 cached legal reference uses actual Gemini-only generator then inde
  const f=await fixture(),d=await durableFixture(f),{svc}=await cacheFixture(f,{generation:true}),req=pfRequest(d),gf=await generatorFixture(f,{route:'reference-guided',cache:svc,type:'numeric'});
  const target={id:'prefetch-reference-fixture',links:[{...f.scope.conceptVersions[0],graphHash:f.scope.editor.graphHash}],primaryConceptId:f.n.id,assessmentMode:f.request.assessmentMode,difficulty:2,questionType:'numeric',prerequisiteConceptIds:[],integrationVerified:false,route:'reference-guided'};
  let roles=[],releaseBlind,releaseQuality;const blind=new Promise(r=>releaseBlind=r),quality=new Promise(r=>releaseQuality=r);
- const router={buildTaskProviders:(task,opt)=>{a.equal(opt.geminiOnly,true);return [{type:'gemini',model:'gemini-3.6-flash'}];},requestGeminiHigh:async(p,prompt,images,opt)=>{
+ const router={buildTaskProviders:(task,opt)=>{a.equal(opt.geminiOnly,true);return [{type:'gemini',model:'gemini-3.1-flash-lite'}];},requestGeminiHigh:async(p,prompt,images,opt)=>{
   roles.push(opt.maxOutputTokens);
   if(opt.maxOutputTokens===4096)return JSON.stringify(gf.draft);
   if(opt.maxOutputTokens===2048){releaseBlind();await quality;return solved({value:4,unit:''});}
@@ -721,7 +721,7 @@ test('stage20 fair owner pass, dynamic watermarks, scope fence and privacy inven
 });
 test('stage20 provider failure never releases candidate; subsequent approved pool works despite circuit',async()=>{
  const f=await fixture(),d=await durableFixture(f),req=pfRequest(d),entries=[],repo=prefetchRepo(d,{entries});let calls=0;
- const worker=Prefetch.createWorker({...d.config,repo,modelAuthorize:prefetchPermission,router:{buildTaskProviders:()=>[{type:'gemini',model:'gemini-3.6-flash'}],requestGeminiHigh:async()=>{calls++;throw Object.assign(Error('fixture rate limit'),{httpStatus:429});}}});
+ const worker=Prefetch.createWorker({...d.config,repo,modelAuthorize:prefetchPermission,router:{buildTaskProviders:()=>[{type:'gemini',model:'gemini-3.1-flash-lite'}],requestGeminiHigh:async()=>{calls++;throw Object.assign(Error('fixture rate limit'),{httpStatus:429});}}});
  const first=(await worker.tick([req]))[0];a.notEqual(first.status,'ready');a.ok(calls>=1);
  a.equal((await d.db.collection('adaptiveEngineBetaV1_delivery').get()).size,0);
  entries.push(d.entry);const next=(await worker.tick([req]))[0];a.equal(next.status,'ready');a.equal((await d.api.dispatch(next.workId,'pool')).questionId,d.entry.question.questionId);

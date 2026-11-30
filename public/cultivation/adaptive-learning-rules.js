@@ -75,7 +75,7 @@
     return challenge||r.level>=2?'hard':'medium';
   }
   function decide(plan,raw,{now=Date.now(),pending=[],conceptId=''}={}){
-    const state=scopeState(raw,plan.scopeId),active=pending.filter(x=>x.scopeId===plan.scopeId).slice(0,8);
+    const state=scopeState(raw,plan.scopeId),active=pending.filter(x=>x.scopeId===plan.scopeId).slice(0,10);
     const targetCount=diagnosticTarget(plan.concepts.length),slot=state.answered+active.length;
     const eligible=earlyChallenge(state);
     const early=active.some(x=>x.role==='challenge'&&eligible.includes(x.conceptId))?[]:eligible;

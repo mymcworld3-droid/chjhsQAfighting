@@ -2620,35 +2620,51 @@ async function fillBuffer({ firstReady = false } = {}) {
     const scope = syncSoloQuestionCache();
     const uid = auth.currentUser?.uid || '';
     const revision = soloCacheRevision;
-    // When the player opens the quiz during prefetch, share that existing request.
     if (isFetchingBuffer) return firstReady ? bufferNextQuestionPromise : bufferFillPromise;
+    const focused = currentUserData?.gameSettings?.sourceMode === 'focused';
+    const bufferSize = focused ? 10 : BUFFER_SIZE;
     const challenge = pendingSoloChallenge();
-    const needsChallenge = () => challenge && soloQuestionCache.pendingCount() <= BUFFER_SIZE &&
+    const needsChallenge = () => challenge && soloQuestionCache.pendingCount() <= bufferSize &&
         ![soloQuestionCache.getActive(), ...soloQuestionCache.getQueue()].some(quiz => matchesSoloChallenge(quiz, challenge));
-    if (!scope || !uid || (soloQuestionCache.pendingCount() >= BUFFER_SIZE && !needsChallenge())) return;
+    const current = () => soloQuestionCache.isCurrent(uid, scope) && auth.currentUser?.uid === uid &&
+        soloQuestionScope() === scope && soloCacheRevision === revision;
+    if (!scope || !uid || (soloQuestionCache.pendingCount() >= bufferSize && !needsChallenge())) return;
     isFetchingBuffer = true;
+    let ready;
+    const renew = () => { bufferNextQuestionPromise = new Promise(resolve => { ready = resolve; }); };
+    const signalNext = () => { const previous = ready; renew(); previous?.(); };
+    renew();
     bufferFillPromise = (async () => {
         try {
-            while ((soloQuestionCache.pendingCount() < BUFFER_SIZE || needsChallenge()) && soloQuestionCache.isCurrent(uid, scope) &&
-                auth.currentUser?.uid === uid && soloCacheRevision === revision) {
-                let ready;
-                bufferNextQuestionPromise = new Promise(resolve => { ready = resolve; });
-                try {
-                    const target = needsChallenge() ? challenge : null;
-                    const question = await fetchOneQuestion(target?.unit);
-                    // Reject an API response from a previous account or range.
-                    if (!soloQuestionCache.isCurrent(uid, scope) || auth.currentUser?.uid !== uid ||
-                        soloQuestionScope() !== scope || soloCacheRevision !== revision) break;
-                    if (!soloQuestionCache.append(question)) break;
-                    quizBuffer = soloQuestionCache.getQueue();
-                    if (target && !matchesSoloChallenge(question, target)) break;
-                } finally { ready(); }
+            while ((soloQuestionCache.pendingCount() < bufferSize || needsChallenge()) && current()) {
+                const target = needsChallenge() ? challenge : null;
+                const cold = focused && !target && soloQuestionCache.pendingCount() === 0;
+                // Prioritize the first question; subsequent independent slots can run concurrently.
+                const width = focused && !cold && !target ? Math.min(3,bufferSize-soloQuestionCache.pendingCount()) : 1;
+                let added = 0, challengeMiss = false;
+                await Promise.all(Array.from({length:width},(_,slot)=>(async()=>{
+                    try {
+                        const question = await fetchOneQuestion(target?.unit, focused ? {slot,warmup:cold} : undefined);
+                        // Do not insert old-account/range results, or duplicate solving skeletons from a concurrent wave.
+                        if (!soloQuestionCache.isCurrent(uid, scope) || auth.currentUser?.uid !== uid ||
+                            soloQuestionScope() !== scope || soloCacheRevision !== revision) return;
+                        const template = question?.meta?.template_id;
+                        const recent = [...soloQuestionCache.getQueue(),soloQuestionCache.getActive(),...soloQuestionCache.getHistory().slice(-18)];
+                        if (focused && template && recent.some(q=>(q?.meta?.template_id||q?.template_id)===template)) return;
+                        if (!soloQuestionCache.append(question)) return;
+                        added++;
+                        quizBuffer = soloQuestionCache.getQueue();
+                        if (target && !matchesSoloChallenge(question, target)) challengeMiss = true;
+                        signalNext();
+                    } catch(e) { console.warn('Background fetch failed',e); }
+                })()));
+                if (!added || challengeMiss) break;
             }
-        } catch (e) { console.warn("Background fetch failed", e); }
-        finally {
+        } finally {
             isFetchingBuffer = false;
             bufferFillPromise = null;
             bufferNextQuestionPromise = null;
+            ready?.();
             if (auth.currentUser?.uid && currentUserData &&
                 (soloCacheRevision !== revision || soloQuestionScope() !== scope)) {
                 syncSoloQuestionCache();
@@ -2683,9 +2699,11 @@ async function takeSoloQuestion({ isCurrent = () => true, onEmpty = () => {} } =
     let quiz = takeNext();
     if (!quiz) onEmpty();
     if (!quiz && isFetchingBuffer) {
-        await fillBuffer({ firstReady: true });
-        if (!current()) return null;
-        quiz = takeNext();
+        while (!quiz && isFetchingBuffer) {
+            await fillBuffer({ firstReady: true });
+            if (!current()) return null;
+            quiz = takeNext();
+        }
     }
     if (!quiz) {
         const generated = await fetchOneQuestion(challenge?.unit);
@@ -3025,7 +3043,7 @@ window.renderSelectedUnitsList = () => {
     });
 };
 
-async function fetchOneQuestion(preferredUnit) {
+async function fetchOneQuestion(preferredUnit, prefetch) {
     const settings = currentUserData.gameSettings || { sourceMode: 'random', source: 'ai', difficulty: 'auto', focusedUnits: [] };
     const rankName = getRankName(currentUserData.stats.rankLevel || 0);
     let finalDifficulty = getSmartDifficulty();
@@ -3077,7 +3095,8 @@ async function fetchOneQuestion(preferredUnit) {
                     knowledgeMap: currentUserData.stats.knowledgeMap || {},
                     quizSessionId: (globalThis.__xiuxianQuizBatchSession || (globalThis.__xiuxianQuizBatchSession = (globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2) + Date.now().toString(36)))) + '-' + (currentUserData?.uid || 'guest'),
                     ...recentSoloQuestionContext(),
-                    ...adaptiveQuestionContext(randomUnit)
+                    ...adaptiveQuestionContext(randomUnit),
+                    ...(prefetch ? {focusedPrefetchSlot:prefetch.slot,focusedWarmup:prefetch.warmup===true} : {})
                 })
             });
             if (!response.ok) throw new Error(`Server Error: ${response.status}`);

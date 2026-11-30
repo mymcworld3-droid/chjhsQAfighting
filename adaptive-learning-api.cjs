@@ -108,8 +108,19 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
     const c=await context(req,body);
     const conceptId=clean(body.adaptiveConceptId,40);
     if(conceptId&&!c.plan.concepts.some(x=>x.id===conceptId))throw fail('訂正觀念不在目前範圍內');
-    const decision=Rules.decide(c.plan,c.user.stats?.adaptiveLearningV1,{now:now(),pending:Array.isArray(body.adaptivePending)?body.adaptivePending.slice(0,8):[],conceptId});
-    return {...c,decision,target:index=>decision.targets[index%decision.targets.length]};
+    const pending=Array.isArray(body.adaptivePending)?body.adaptivePending.slice(0,10):[];
+    const decision=Rules.decide(c.plan,c.user.stats?.adaptiveLearningV1,{now:now(),pending,conceptId});
+    // A client slot is only an ordering hint for already eligible server targets.
+    // It cannot specify its own facet, curriculum or arbitrary difficulty.
+    const focused=c.user.gameSettings?.sourceMode==='focused' && (!body.quizMode||body.quizMode==='solo') && !conceptId && !body.correctionPractice;
+    const slot=focused&&Number.isInteger(body.focusedPrefetchSlot)&&body.focusedPrefetchSlot>=0&&body.focusedPrefetchSlot<3 ? body.focusedPrefetchSlot : 0;
+    const state=Rules.scopeState(c.user.stats?.adaptiveLearningV1,c.scope.scopeId);
+    if(focused&&body.focusedWarmup===true&&slot===0&&decision.role==='diagnostic'&&state.answered===0&&!pending.some(x=>x?.scopeId===c.scope.scopeId)){
+      const simple=['direct-application','comparison','error-analysis'];
+      const candidates=decision.targets.filter(f=>f.forms.some(form=>simple.includes(form)));
+      if(candidates.length)decision.targets=candidates.map(f=>({...f,difficulty:'easy',forms:f.forms.filter(form=>simple.includes(form))}));
+    }
+    return {...c,decision,target:index=>decision.targets[(index+slot)%decision.targets.length]};
   }
   function validate(c,data,index){const f=c.target(index);if(data.adaptive_scope_id!==c.scope.scopeId||data.adaptive_facet_id!==f.id||data.adaptive_difficulty!==f.difficulty)throw fail('題目不符合分派的範圍細觀念、考法或難度');return true;}
   function prompt(c,index){const f=c.target(index),state=Rules.scopeState(c.user.stats?.adaptiveLearningV1,c.scope.scopeId);return '\n[範圍細觀念與考法]\n'+JSON.stringify({scope:c.scope,concept:f.concept,method:f.name,role:c.decision.role,adaptive_scope_id:c.scope.scopeId,adaptive_facet_id:f.id,adaptive_difficulty:f.difficulty})+

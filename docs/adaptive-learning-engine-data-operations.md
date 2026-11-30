@@ -76,7 +76,7 @@ Adaptive Beta individual example live diagnostic，單科命令 ADAPTIVE_LEARNIN
 
 
 ### 適齡 AI 候選隔離診斷
-Adaptive Beta isolated synthetic AI diagnostic 只可手動 Run workflow，管理員先確認隔離帳戶合法使用、預算、帳戶設定及安全要求，再於 Actions Secrets 設置 ADAPTIVE_BETA_OPENAI_API_KEY 並勾選 approved；不要提供給聊天或寫入 Git。最多3次付費請求，無學習者資料、無原題、無正式資料寫入；只報布林結果與 token/延遲。若沒有權限或 key 則不呼叫。即使通過也不等於未成年產品整體合規或 stage3 通過。正式開放前仍須驗證實際安全、隱私及資料保留。
+Adaptive Beta isolated synthetic AI diagnostic 只可手動 Run workflow，管理員先確認隔離帳戶合法使用、預算、帳戶設定及安全要求，再於 Actions Secrets 設置 ADAPTIVE_BETA_GEMINI_API_KEY 並勾選 approved；不要提供給聊天或寫入 Git。最多3次付費請求，無學習者資料、無原題、無正式資料寫入；只報布林結果與 token/延遲。若沒有權限或 key 則不呼叫。即使通過也不等於未成年產品整體合規或 stage3 通過。正式開放前仍須驗證實際安全、隱私及資料保留。
 
 
 ### 化學開放教材單題診斷
@@ -84,7 +84,7 @@ Adaptive Beta chemistry open textbook diagnostic 只讀 BCcampus / Chem1 原站�
 
 
 ### 無費用 AI 設定前置檢查
-Adaptive Beta isolated AI readiness 只檢查隔離專用 Actions secret ADAPTIVE_BETA_OPENAI_API_KEY 是否存在且基本格式符合，輸出布林與 blocker；完全不呼叫 AI 端點，不讀任何正式憑證或玩家資料，不輸出 secret 值、長度或雜湊。預檢成功不代表 API key 有效、帳戶許可、年齡安全或 ZDR 通過。缺少隔離 secret 時保留 blocker，不擅自使用既有 Gemini 或其他正式 API key。真正模型診斷仍由獲授權管理員手動批准執行。
+Adaptive Beta isolated AI readiness 只檢查隔離專用 Actions secret ADAPTIVE_BETA_GEMINI_API_KEY 是否存在且基本格式符合，輸出布林與 blocker；完全不呼叫 AI 端點，不讀任何正式憑證或玩家資料，不輸出 secret 值、長度或雜湊。預檢成功不代表 API key 有效、帳戶許可、年齡安全或 ZDR 通過。缺少隔離 secret 時保留 blocker，不擅自使用既有 Gemini 或其他正式 API key。真正模型診斷仍由獲授權管理員手動批准執行。
 
 
 ### 無額外 API 的工程驗收與正式驗收分離
@@ -114,3 +114,5 @@ Adaptive Beta isolated AI readiness 只檢查隔離專用 Actions secret ADAPTIV
 正式 review 角色新增 study-reviewer envelope（id=SHA256(JSON.stringify(ownerId))、payload={ownerId,evidenceId,independenceVerified,privacyVerified,allowReview}；三個布林均 true；高 revision revoked=true/null 立即撤回）。正式 review endpoint 不讀取未簽署 studyReviewer allowlist，雙票須仍與投票時的簽署收據 hash 一致；不能自行補簽、不能查看本人已派發題目或回報人資料。policy/current 支援更高 revision revoked=true/null 緊急停止。未配置公鑰且正式 registry 非空時，唯讀供應稽核 status=signature-key-not-configured；空 registry 仍明確 empty-registry，絕非核准。原文匯入沿用分析前保守個資檢查，不能取代人工隱私核驗。
 
 正式 Stage25 read-only workflow 已限定手動觸發（workflow_dispatch），不再因改稽核腳本而自動接觸正式服務。既有 fixture regression 仍正常執行。具備合法證據及完整秘密後，人工配置 repository variable ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY（Ed25519 公鑰，不是私鑰），確認環境與書面授權再執行；缺憑證/空 registry 均 blocked，不豁免正式驗收。
+
+Lite-only 政策：Beta 隔離診斷改用專用 Gemini Flash-Lite 憑證，原有 OpenAI 專用憑證不再讀取。Grounding 若目前 Lite 不支援，回傳不可用，不切換非 Lite 模型。此變更不代表任何適齡或部署驗收已通過。

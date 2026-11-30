@@ -517,7 +517,7 @@ async function generateQuiz(req, res) {
             try {
                 const uid = adaptiveContext?.uid || soloIdentity || await verifyMainIdentity(req);
                 soloProof = soloQuestionReceipt.issue(uid, parsed, {
-                    difficulty,
+                    difficulty: parsed.adaptive?.difficulty || difficulty,
                     recoveryOrigin: correction?.sourceQuestion,
                     practiceTopic: correction?.knowledgePoint || (req.body?.soloExtension ? String(specificTopic || '').slice(0, 60) : '')
                 });
@@ -1051,8 +1051,9 @@ async function generateQuiz(req, res) {
                 const facet=adaptiveContext?.target(index),taskDifficulty=facet?.difficulty||difficulty;
                 const taskQuality=adaptiveContext?qualityPolicy(subject,taskDifficulty):quality;
                 const adaptiveFields=adaptiveContext?{adaptive_scope_id:adaptiveContext.scope.scopeId,adaptive_facet_id:facet.id,adaptive_difficulty:taskDifficulty}:null;
-                const base = combatFastMode ? quickQuizPrompt({
-                    mode: String(quizMode), subject, level, topic: targetTopic, rank, difficulty:taskDifficulty,
+                const focusedFast = !!adaptiveContext && (!quizMode || quizMode === 'solo') && !correction && taskDifficulty === 'easy';
+                const base = (combatFastMode || focusedFast) ? quickQuizPrompt({
+                    mode: focusedFast ? 'focused-fast' : String(quizMode), subject, level, topic: targetTopic, rank, difficulty:taskDifficulty,
                     previousQuestions, previousMeta, targetForm:task.form, quality:taskQuality,adaptiveFields,
                     knowledgePointId: targetKnowledgePointId, generationTaskId:task.id,
                     retryIssue: lastGenerationIssue, randomSeed
@@ -1117,6 +1118,7 @@ async function generateQuiz(req, res) {
                 ].join('\n');
                 const reviewOptions = {
                     excludeModels:sourceModel ? [sourceModel] : [],
+                    thinkingLevel:(target?.difficulty || difficulty) === 'hard' ? 'HIGH' : 'MEDIUM',
                     timeoutMs:90000,
                     validate:data=>{
                         if (typeof data?.approved !== 'boolean' || (meditationMode && typeof data?.applicationValid !== 'boolean') || typeof data?.reason !== 'string' ||
@@ -1174,6 +1176,7 @@ async function generateQuiz(req, res) {
                         aiQuestionBank.schedule(bankTarget, async ()=>{
                             const more = await aiRouter.generateJSON(promptForTask(0), {
                                 task:'quiz-generate',parallel:false,timeoutMs:90000,
+                                thinkingLevel: difficulty === 'easy' ? 'MINIMAL' : difficulty === 'hard' ? 'HIGH' : 'LOW',
                                 validate:(data)=>{
                                     validateCandidate(data);
                                     taskPlan.validate(data,0);
@@ -1213,6 +1216,11 @@ async function generateQuiz(req, res) {
             const saved = attempts === 0 ? (adaptiveContext?quizSparePool.takeMatching(spareKey,validateCandidate,data=>adaptiveContext.decision.targets.findIndex(f=>f.id===data.adaptive_facet_id&&f.difficulty===data.adaptive_difficulty)):quizSparePool.take(spareKey, validateCandidate)) : null;
             const routed = saved || await aiRouter.generateJSON(prompt, {
                 task:'quiz-generate',
+                thinkingLevelForAttempt:index=>{
+                    const d=adaptiveContext?.target(index)?.difficulty||difficulty;
+                    const levels=['MINIMAL','LOW','MEDIUM','HIGH'];
+                    return levels[Math.min(3,(d==='easy'?0:d==='hard'?2:1)+attempts)];
+                },
                 ...(combatFastMode ? { timeoutMs: 90000 } : {}),
                 parallel: true,
                 validate: (parsed, context = {index:0}) => {
@@ -1269,7 +1277,15 @@ async function generateQuiz(req, res) {
             // Legacy OpenAI-only deployments retain their existing semantics.
             const deliveredFacet = adaptiveContext?.plan.facets.find(f=>f.id===parsed.adaptive?.facetId);
             const tacticalArchiveTarget = useReferences ? bankTargetFor(deliveredFacet, deliveredDifficulty) : bankTarget;
-            const independentReview = (VisualEngine.hasQuestion(parsed) || referencesFor(deliveredFacet).length || scopeExclusions.length || correction || (typeof process !== 'undefined' && (process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY)))
+            // Only ordinary focused one-step questions may use the fast, unreviewed delivery path.
+            // Exclusions, visual evidence, corrections and extensions retain independent review.
+            const fastUnreviewed = !!adaptiveContext && (!quizMode || quizMode === 'solo') &&
+                !correction && !req.body?.soloExtension && deliveredDifficulty === 'easy' &&
+                parsed.reasoning_steps === 1 && ['direct-application','comparison','error-analysis'].includes(parsed.question_form) &&
+                !VisualEngine.hasQuestion(parsed) && !scopeExclusions.length;
+            if (fastUnreviewed && isTooSimilarQuestion(parsed.q, referencesFor(deliveredFacet).map(entry=>entry.question.q)))
+                throw new Error('題目與命題參考例過度相似');
+            const independentReview = !fastUnreviewed && (VisualEngine.hasQuestion(parsed) || referencesFor(deliveredFacet).length || scopeExclusions.length || correction || (typeof process !== 'undefined' && (process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY)))
                 ? await reviewCandidate(parsed, tacticalArchiveTarget, routed.model, deliveredFacet)
                 : null;
 
@@ -1390,11 +1406,12 @@ async function generateQuiz(req, res) {
                 } : bankTarget;
                 const archive = {...parsed};
                 delete archive.adaptive;
-                aiQuestionBank.schedule(archiveTarget, () => independentReview
+                // Unreviewed fast questions are personal-use only, never durable approved stock.
+                if (!fastUnreviewed) aiQuestionBank.schedule(archiveTarget, () => independentReview
                     ? aiQuestionBank.publish(archiveTarget, archive, independentReview)
                     : verifyAndArchive(archive,archiveTarget));
             }
-            return soloResponse(parsed, { provider: routed.provider, model: routed.model });
+            return soloResponse(parsed, { provider: routed.provider, model: routed.model, ...(fastUnreviewed ? {reviewStatus:'not-reviewed'} : {}) });
 
         } catch (error) {
             // Parallel slot-1 generation can legitimately become stale when

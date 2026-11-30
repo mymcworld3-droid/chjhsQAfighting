@@ -56,7 +56,7 @@ async function flush(uid = getMainUser()?.uid) {
 }
 function request(scope, questions = []) {
   return { adaptiveScope: scope, adaptivePending: questions.filter(Boolean).map(q => q.adaptive).filter(Boolean)
-    .slice(0, 8).map(x => ({ scopeId: x.scopeId, conceptId: x.conceptId, facetId: x.facetId, role: x.role })) };
+    .slice(0, 10).map(x => ({ scopeId: x.scopeId, conceptId: x.conceptId, facetId: x.facetId, role: x.role })) };
 }
 async function fetchQuiz(input, init) {
   const uid = getMainUser()?.uid;

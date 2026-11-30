@@ -52,7 +52,7 @@ test('old history invalidates saved candidates on reuse and expiration discards 
 });
 
 test('every model result is useful: first valid answer returned, slow two collected for later without a second billable request',async()=>{
-  const envKeys=['GEMINI_API_KEYS','GEMINI_API_KEY','OPENAI_API_KEY','OPENAI_MODEL','AI_PROVIDERS_JSON','AI_PROVIDER_STRATEGY'];
+  const envKeys=['GEMINI_API_KEYS','GEMINI_API_KEY','OPENAI_API_KEY','OPENAI_MODEL','AI_PROVIDERS_JSON','AI_PROVIDER_STRATEGY','GEMINI_MODELS','GEMINI_MODEL'];
   const original=Object.fromEntries(envKeys.map(k=>[k,process.env[k]]));
   const fetchBefore=global.fetch;
   const results=[],calls=[];
@@ -60,14 +60,13 @@ test('every model result is useful: first valid answer returned, slow two collec
     delete process.env.GEMINI_API_KEYS;delete process.env.GEMINI_API_KEY;
     delete process.env.OPENAI_API_KEY;delete process.env.OPENAI_MODEL;
     process.env.AI_PROVIDER_STRATEGY='round-robin';
-    process.env.AI_PROVIDERS_JSON=JSON.stringify(['first','second','third'].map(name=>({
-      name,baseUrl:'https://'+name+'.test/v1',type:'openai-compatible',apiKey:'key-'+name,model:'quiz'
-    })));
-    global.fetch=async(url)=>{
-      const name=new URL(url).hostname.split('.')[0];
+    process.env.GEMINI_API_KEYS='key-first,key-second,key-third';
+    process.env.GEMINI_MODELS='gemini-3.1-flash-lite';
+    global.fetch=async(url,init)=>{
+      const name=init.headers['x-goog-api-key'].slice(4);
       calls.push(name);
       await new Promise(resolve=>setTimeout(resolve,name==='first'?5:name==='second'?20:35));
-      return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({q:name+' question with full stem',correct:'1',wrong:['2','3','4'],exp:'完整解析正確步驟'})}}]})};
+      return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify({q:name+' question with full stem',correct:'1',wrong:['2','3','4'],exp:'完整解析正確步驟'})}]}}]})};
     };
     let delivered='';
     const routed=await router.generateJSON('new quiz',{

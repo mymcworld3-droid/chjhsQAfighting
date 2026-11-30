@@ -6,19 +6,20 @@ const recentAttempts = [];
 const MAX_RECENT_ATTEMPTS = 24;
 
 const GEMINI_LITE_MODELS = Object.freeze(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']);
-const GEMINI_FLASH_MODELS = Object.freeze(['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash', 'gemini-2.5-flash']);
+const isLiteModel = model => GEMINI_LITE_MODELS.includes(model);
+const TASK_THINKING = Object.freeze({'quiz-generate':'LOW','quiz-review':'MEDIUM','quiz-escalate':'HIGH','question-helper':'MEDIUM','appeal-review':'MEDIUM','appeal-confirm':'HIGH','dongtian-plan':'MEDIUM','dongtian-generate':'MEDIUM','dongtian-review':'MEDIUM','dongtian-repair':'MEDIUM','dongtian-escalate':'HIGH',general:'MEDIUM'});
 const TASK_MODELS = Object.freeze({
   'quiz-generate': GEMINI_LITE_MODELS,
   'quiz-review': [...GEMINI_LITE_MODELS].reverse(),
-  'quiz-escalate': GEMINI_FLASH_MODELS,
+  'quiz-escalate': GEMINI_LITE_MODELS,
   'question-helper': GEMINI_LITE_MODELS,
   'appeal-review': [...GEMINI_LITE_MODELS].reverse(),
-  'appeal-confirm': GEMINI_FLASH_MODELS,
+  'appeal-confirm': GEMINI_LITE_MODELS,
   'dongtian-plan': GEMINI_LITE_MODELS,
   'dongtian-generate': GEMINI_LITE_MODELS,
   'dongtian-review': [...GEMINI_LITE_MODELS].reverse(),
   'dongtian-repair': GEMINI_LITE_MODELS,
-  'dongtian-escalate': GEMINI_FLASH_MODELS,
+  'dongtian-escalate': GEMINI_LITE_MODELS,
   general: GEMINI_LITE_MODELS
 });
 let taskCursor = 0;
@@ -72,13 +73,10 @@ function geminiKeys() {
   return [...new Set([...splitCsv(process.env.GEMINI_API_KEYS), ...splitCsv(process.env.GEMINI_API_KEY)])];
 }
 
-// Every configured Gemini key has the six known models. Task routing intentionally
-// does NOT depend on the legacy GEMINI_MODELS list; otherwise an old Render setting
-// would prevent access to the Flash review reserve. Ordinary work never consumes
-// Flash requests, even when all Flash models are configured on the same key.
+// The fixed Lite allowlist applies to every task, independent of stale environment model settings.
 function buildTaskProviders(task = 'general', options = {}) {
   const keys = geminiKeys();
-  if (!keys.length) return options.geminiOnly === true ? [] : buildOpenAICompatProviders();
+  if (!keys.length) return [];
   const excluded = new Set(options.excludeModels || []);
   const models = (TASK_MODELS[task] || TASK_MODELS.general).filter(model => !excluded.has(model));
   const first = taskCursor++ % keys.length;
@@ -168,7 +166,9 @@ function buildGeminiProviders() {
   const legacyModels = splitCsv(process.env.GEMINI_MODEL);
   const activeModels = [...new Set(configuredModels.length
     ? configuredModels
-    : legacyModels.length ? legacyModels : ['gemini-3.5-flash-lite'])];
+    : legacyModels.length ? legacyModels : ['gemini-3.5-flash-lite'])].filter(isLiteModel);
+  // Ignore stale non-Lite configuration; use a supported Lite when none remain.
+  if (!activeModels.length) activeModels.push(GEMINI_LITE_MODELS[0]);
 
   return uniqueKeys.flatMap((key, index) => activeModels.map((model, modelIndex) => ({
     type: 'gemini',
@@ -180,50 +180,8 @@ function buildGeminiProviders() {
   })));
 }
 
-function buildOpenAICompatProviders() {
-  const providers = [];
-
-  // Generic JSON config. Example:
-  // AI_PROVIDERS_JSON=[{"name":"groq","type":"openai-compatible","baseUrl":"https://.../v1","apiKey":"...","model":"..."}]
-  const configured = safeJsonParse(process.env.AI_PROVIDERS_JSON || '[]', []);
-  if (Array.isArray(configured)) {
-    for (const item of configured) {
-      if (!item || typeof item !== 'object') continue;
-      const type = String(item.type || 'openai-compatible').toLowerCase();
-      if (!['openai', 'openai-compatible', 'chat-completions'].includes(type)) continue;
-      const key = item.apiKey || item.key;
-      const baseUrl = normalizeBaseUrl(item.baseUrl || item.baseURL);
-      const model = item.model;
-      if (!key || !baseUrl || !model) continue;
-      providers.push({
-        type: 'openai-compatible',
-        name: maskName(item.name, `openai-compatible-${providers.length + 1}`),
-        key: String(key),
-        baseUrl,
-        model: String(model),
-        headers: item.headers && typeof item.headers === 'object' ? item.headers : {}
-      });
-    }
-  }
-
-  // Convenience single OpenAI-compatible slot. OPENAI_MODEL is required intentionally,
-  // so a key alone never silently selects a possibly outdated model name.
-  if (process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL) {
-    providers.push({
-      type: 'openai-compatible',
-      name: 'openai',
-      key: process.env.OPENAI_API_KEY,
-      baseUrl: normalizeBaseUrl(process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1'),
-      model: process.env.OPENAI_MODEL,
-      headers: {}
-    });
-  }
-
-  return providers;
-}
-
 function buildProviders() {
-  return [...buildGeminiProviders(), ...buildOpenAICompatProviders()];
+  return buildGeminiProviders();
 }
 
 async function withTimeout(factory, timeoutMs = DEFAULT_TIMEOUT_MS) {
@@ -236,25 +194,22 @@ async function withTimeout(factory, timeoutMs = DEFAULT_TIMEOUT_MS) {
   }
 }
 
-// Use Google's generateContent REST endpoint rather than the legacy JS SDK
-// (pinned to 0.2.1), so the HIGH thinking setting is actually sent on every
-// Gemini request, including the Dongtian multimodal requests.
-function geminiThinkingConfig(model) {
-  if (/^gemini-3(?:[.-]|$)/i.test(model)) return { thinkingLevel: 'HIGH' };
-  // Gemini 2.5 does not support thinkingLevel. Explicitly select its maximum
-  // supported thinking budget rather than silently falling back to its default.
-  if (/^gemini-2\.5-pro(?:-|$)/i.test(model)) return { thinkingBudget: 32768 };
-  if (/^gemini-2\.5-flash(?:-|$)/i.test(model)) return { thinkingBudget: 24576 };
-  throw new Error('Gemini model does not support the enforced HIGH thinking configuration: ' + model);
+// REST supports explicit thinking levels and multimodal requests.
+function geminiThinkingConfig(model, level = 'HIGH') {
+  if (!isLiteModel(model)) throw new Error('Only Gemini Flash-Lite models are permitted: ' + model);
+  const thinkingLevel = String(level).toUpperCase();
+  if (!['MINIMAL','LOW','MEDIUM','HIGH'].includes(thinkingLevel)) throw new Error('Invalid Lite thinking level');
+  return { thinkingLevel };
 }
 
 async function requestGeminiHigh(provider, prompt, images = [], options = {}) {
   const model = String(provider.model || '').trim();
-  geminiThinkingConfig(model); // Reject unsupported models before spending any requests.
+  if (provider.type !== 'gemini') throw new Error('Only Gemini Flash-Lite providers are permitted');
+  const thinkingConfig = geminiThinkingConfig(model, options.thinkingLevel);
   reserveGeminiRequest(provider);
   const generationConfig = {
     responseMimeType: 'application/json',
-    thinkingConfig: geminiThinkingConfig(model)
+    thinkingConfig
   };
   if (Number.isInteger(options.maxOutputTokens) && options.maxOutputTokens > 0) {
     generationConfig.maxOutputTokens = options.maxOutputTokens;
@@ -302,7 +257,7 @@ async function requestGeminiGrounding(provider,query,{authorize=()=>false,fetche
  const permission=await authorize();
  if(!['curriculum','reference'].includes(purpose))throw Object.assign(Error('Invalid Gemini search purpose'),{code:'invalid-gemini-search',status:400});
  if(permission?.education!==true||permission?.grounding!==true||(purpose==='reference'&&permission?.referenceDiscovery!==true))throw Object.assign(Error('Gemini Grounding authorization unverified'),{code:'gemini-grounding-authorization-unverified',status:503});
- if(provider?.type!=='gemini'||provider.model!=='gemini-3.6-flash'||typeof provider.key!=='string'||!provider.key||typeof query!=='string'||!query.trim()||query.length>600)throw Object.assign(Error('Invalid Gemini curriculum search'),{code:'invalid-gemini-search',status:400});
+ if(provider?.type!=='gemini'||!isLiteModel(provider.model)||typeof provider.key!=='string'||!provider.key||typeof query!=='string'||!query.trim()||query.length>600)throw Object.assign(Error('Invalid Gemini curriculum search'),{code:'invalid-gemini-search',status:400});
  reserveGeminiRequest(provider);
  try{
   const response=await fetcher('https://generativelanguage.googleapis.com/v1beta/interactions',{
@@ -320,44 +275,10 @@ async function requestGeminiGrounding(provider,query,{authorize=()=>false,fetche
  }catch(e){recordAttempt(provider,'failed',e);throw Object.assign(Error('Gemini curriculum search failed'),{code:'gemini-search-failed',httpStatus:Number(e?.httpStatus)||null,status:502});}
 }
 
-async function callGemini(provider, prompt, signal) {
-  return requestGeminiHigh(provider, prompt, [], { signal });
-}
-
-async function callOpenAICompatible(provider, prompt, signal) {
-  const response = await fetch(`${provider.baseUrl}/chat/completions`, {
-    method: 'POST',
-    signal,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${provider.key}`,
-      ...provider.headers
-    },
-    body: JSON.stringify({
-      model: provider.model,
-      messages: [
-        { role: 'system', content: 'Return valid JSON only. Do not wrap the response in markdown.' },
-        { role: 'user', content: prompt }
-      ]
-    })
-  });
-
-  if (!response.ok) {
-    const detail = (await response.text().catch(() => '')).slice(0, 300);
-    throw Object.assign(new Error(`HTTP ${response.status}${detail ? `: ${detail}` : ''}`), { httpStatus: response.status });
-  }
-
-  const payload = await response.json();
-  const content = payload?.choices?.[0]?.message?.content;
-  if (!content) throw new Error('OpenAI-compatible API returned no message content');
-  return content;
-}
-
-async function callProvider(provider, prompt, timeoutMs) {
-  if (provider.type === 'gemini') {
-    return withTimeout(signal => callGemini(provider, prompt, signal), timeoutMs);
-  }
-  return withTimeout((signal) => callOpenAICompatible(provider, prompt, signal), timeoutMs);
+async function callProvider(provider, prompt, timeoutMs, thinkingLevel) {
+  if (provider.type !== 'gemini' || !isLiteModel(provider.model))
+    throw new Error('Only Gemini Flash-Lite providers are permitted');
+  return withTimeout(signal => requestGeminiHigh(provider, prompt, [], {signal, thinkingLevel}), timeoutMs);
 }
 
 function orderedProviders(providers) {
@@ -395,7 +316,7 @@ async function withDeadline(promise,timeoutMs) {
 async function generateJSON(prompt, options = {}) {
   const providers = options.task ? buildTaskProviders(options.task, options) : buildProviders();
   if (!providers.length) {
-    throw Object.assign(new Error('No AI provider configured. Set GEMINI_API_KEY(S) or AI_PROVIDERS_JSON.'), { code: 'refinery-ai-config', attempts: [] });
+    throw Object.assign(new Error('No AI provider configured. Set GEMINI_API_KEY(S) for Gemini Flash-Lite.'), { code: 'refinery-ai-config', attempts: [] });
   }
   const timeoutMs = Math.max(3000, Number(options.timeoutMs) || DEFAULT_TIMEOUT_MS);
   const taskIsGemini = Boolean(options.task && providers[0]?.type === 'gemini');
@@ -408,7 +329,11 @@ async function generateJSON(prompt, options = {}) {
     const started = Date.now();
     try {
       const candidatePrompt = typeof options.promptForProvider === 'function' ? options.promptForProvider(prompt, index) : prompt;
-      const raw = await callProvider(provider, candidatePrompt, timeoutMs);
+      const levels = ['MINIMAL','LOW','MEDIUM','HIGH'];
+      const initial = String(typeof options.thinkingLevelForAttempt === 'function'
+        ? options.thinkingLevelForAttempt(index) : options.thinkingLevel || TASK_THINKING[options.task] || TASK_THINKING.general).toUpperCase();
+      const thinkingLevel = levels[Math.min(3, Math.max(0, levels.indexOf(initial)) + (index > 0 ? 1 : 0))];
+      const raw = await callProvider(provider, candidatePrompt, timeoutMs, thinkingLevel);
       const text = extractJsonText(raw);
       const data = JSON.parse(text);
       if (typeof options.validate === 'function') options.validate(data, {index, provider:provider.name, model:provider.model});
@@ -479,10 +404,10 @@ async function generateJSON(prompt, options = {}) {
 
 function getStatus() {
   const hasExplicitModelList = splitCsv(process.env.GEMINI_MODELS).length || splitCsv(process.env.GEMINI_MODEL).length;
-  // Display all six automatically routed models when Render only has keys.
+  // Display only allowed models when the deployment only has keys.
   const keys = geminiKeys();
   if (keys.length && !hasExplicitModelList) {
-    const models = [...GEMINI_LITE_MODELS, ...GEMINI_FLASH_MODELS];
+    const models = GEMINI_LITE_MODELS;
     return keys.flatMap((_, index) => models.map(model => ({
       name: 'gemini-' + (index + 1) + '-' + model, type: 'gemini', model
     })));
@@ -505,5 +430,6 @@ module.exports = {
   geminiThinkingConfig,
   buildTaskProviders,
   getGeminiRequestUsage,
-  TASK_MODELS
+  TASK_MODELS,
+  isLiteModel
 };

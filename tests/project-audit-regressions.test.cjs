@@ -71,7 +71,7 @@ test('AI provider errors redact raw and URL-encoded keys before returning or log
   const old=Object.fromEntries(names.map(name=>[name,process.env[name]]));
   t.after(()=>{for(const name of names)if(old[name]===undefined)delete process.env[name];else process.env[name]=old[name];});
   const key='private-key+/audit';for(const name of names)delete process.env[name];
-  process.env.AI_PROVIDERS_JSON=JSON.stringify([{name:'test',type:'openai-compatible',model:'m',baseUrl:'https://example.test/v1',apiKey:key}]);
+  process.env.GEMINI_API_KEY=key;
   const logged=[];t.mock.method(console,'warn',message=>logged.push(message));
   t.mock.method(global,'fetch',async()=>{throw Error('HTTP 403 ?key='+encodeURIComponent(key)+' Authorization: Bearer '+key+' JSON '+key);});
   await assert.rejects(router.generateJSON('test'),error=>{

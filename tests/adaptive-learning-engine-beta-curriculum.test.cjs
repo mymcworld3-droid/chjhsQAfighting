@@ -49,7 +49,7 @@ test('curriculum grounding requires actual tool steps and citations, not model t
  a.throws(()=>C.discoveryCandidates({...grounded,status:'in_progress'}),e=>e.code==='grounding-response-invalid');
 });
 test('curriculum search denies by default, no fallback and no learner identity in search',async()=>{
- let calls=0;const router={buildTaskProviders:(task,opts)=>{a.equal(opts.geminiOnly,true);return [{type:'gemini',model:'gemini-3.6-flash'}];},requestGeminiGrounding:async(p,q)=>{calls++;a.ok(!q.includes('player'));return grounded;}};
+ let calls=0;const router={buildTaskProviders:(task,opts)=>{a.equal(opts.geminiOnly,true);return [{type:'gemini',model:'gemini-3.1-flash-lite'}];},requestGeminiGrounding:async(p,q)=>{calls++;a.ok(!q.includes('player'));return grounded;}};
  const selection={grade,subject,bookId:b1.bookId};
  await a.rejects(C.createCurriculumSearch({router,deps})('player',selection),e=>e.code==='gemini-grounding-authorization-unverified');a.equal(calls,0);
  const r=await C.createCurriculumSearch({router,deps,authorize:()=>({education:true,grounding:true})})('player',selection);
@@ -57,7 +57,7 @@ test('curriculum search denies by default, no fallback and no learner identity i
  await a.rejects(C.createCurriculumSearch({router:{buildTaskProviders:()=>[]},deps,authorize:()=>({education:true,grounding:true})})('player',selection),e=>e.code==='gemini-search-provider-unconfigured');
 });
 test('curriculum native Gemini REST fixture is bounded stateless and permission-gated',async()=>{
- const provider={type:'gemini',name:'gemini-fixture',model:'gemini-3.6-flash',key:'not-a-real-secret'};
+ const provider={type:'gemini',name:'gemini-fixture',model:'gemini-3.1-flash-lite',key:'not-a-real-secret'};
  let calls=0;const fetcher=async(url,o)=>{calls++;a.equal(url,'https://generativelanguage.googleapis.com/v1beta/interactions');a.equal(o.redirect,'error');const b=JSON.parse(o.body);a.equal(b.store,false);a.deepEqual(b.tools,[{type:'google_search'}]);a.equal(b.generation_config.thinking_level,'high');return new Response(JSON.stringify(grounded));};
  await a.rejects(requestGeminiGrounding(provider,'public curriculum',{fetcher}),e=>e.code==='gemini-grounding-authorization-unverified');a.equal(calls,0);
  const r=await requestGeminiGrounding(provider,'public curriculum',{fetcher,authorize:()=>({education:true,grounding:true})});a.equal(r.status,'completed');a.equal(calls,1);

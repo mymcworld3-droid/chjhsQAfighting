@@ -26,5 +26,5 @@ jobs:
       - name: Bounded synthetic generation and independent review
         env:
           ADAPTIVE_BETA_AI_DIAGNOSTIC_APPROVED: ${{ inputs.approved && '1' || '0' }}
-          ADAPTIVE_BETA_OPENAI_API_KEY: ${{ secrets.ADAPTIVE_BETA_OPENAI_API_KEY }}
+          ADAPTIVE_BETA_GEMINI_API_KEY: ${{ secrets.ADAPTIVE_BETA_GEMINI_API_KEY }}
         run: node scripts/test-adaptive-beta-ai-live.cjs --live

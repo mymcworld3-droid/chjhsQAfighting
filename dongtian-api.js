@@ -1,4 +1,4 @@
-const { GoogleGenerativeAI } = require('@google/generative-ai');
+
 const aiRouter = require('./ai-router');
 const { questionIntegrityIssue } = require('./question-answer-integrity.cjs');
 const Visual=require('./public/cultivation/question-visual-engine.js');
@@ -350,52 +350,9 @@ function buildPrompt(text, creatorLevel, imageCount, questionAmount = 'medium') 
 }
 
 async function callGemini(provider, prompt, images) {
-  const genAI = new GoogleGenerativeAI(provider.key);
-  const model = genAI.getGenerativeModel({
-    model: provider.model,
-    generationConfig: {
-      responseMimeType: 'application/json',
-      maxOutputTokens: 16384
-    }
+  return aiRouter.requestGeminiHigh(provider, prompt, images, {
+    thinkingLevel:'MEDIUM', maxOutputTokens:16384, signal:AbortSignal.timeout(70000)
   });
-  const parts = [{ text: prompt }, ...images.map((image) => ({ inlineData: { mimeType: image.mimeType, data: image.data } }))];
-  const result = await model.generateContent(parts);
-  return result.response.text();
-}
-
-async function callOpenAICompatible(provider, prompt, images) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 70000);
-  try {
-    const content = [
-      { type: 'text', text: prompt },
-      ...images.map((image) => ({ type: 'image_url', image_url: { url: `data:${image.mimeType};base64,${image.data}` } }))
-    ];
-    const response = await fetch(`${String(provider.baseUrl).replace(/\/+$/, '')}/chat/completions`, {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${provider.key}`,
-        ...(provider.headers || {})
-      },
-      body: JSON.stringify({
-        model: provider.model,
-        messages: [
-          { role: 'system', content: 'Return valid JSON only. Analyze every supplied image and the text together.' },
-          { role: 'user', content }
-        ],
-        max_tokens: 12000
-      })
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}: ${(await response.text().catch(() => '')).slice(0, 220)}`);
-    const payload = await response.json();
-    const raw = payload?.choices?.[0]?.message?.content;
-    if (!raw) throw new Error('Vision provider returned no content');
-    return raw;
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 async function generateMultimodalJSON(prompt, images) {
@@ -406,9 +363,7 @@ async function generateMultimodalJSON(prompt, images) {
   const errors = [];
   for (const provider of providers) {
     try {
-      const raw = provider.type === 'gemini'
-        ? await aiRouter.withDeadline(callGemini(provider, prompt, images), 70000)
-        : await callOpenAICompatible(provider, prompt, images);
+      const raw = await aiRouter.withDeadline(callGemini(provider, prompt, images), 70000);
       const text = aiRouter.extractJsonText(raw);
       const data = JSON.parse(text);
       aiRouter.recordAttempt(provider, 'success');
