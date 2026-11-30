@@ -14,3 +14,17 @@ test('stage25 live status probe never authenticates and does not equate generic 
  a.equal((await serviceGate(async()=>response(404,{}))).status,'unverified-or-open');
  a.equal((await serviceGate(async()=>response(200,{enabled:true}))).status,'unverified-or-open');
 });
+
+test('stage25 separates runner credentials from live runtime and preserves blocking evidence',()=>{
+ const {readiness}=require('../scripts/audit-adaptive-beta-stage25.cjs');
+ const service={status:'closed-confirmed'},cloudflare={status:'read-confirmed',counts:{A:0,BD:0,C:0}};
+ const gatewayAndRules={d1:{status:'unavailable'},firestore:{status:'unavailable'},readOnlyChecksPassed:false};
+ const x=readiness({service,cloudflare,gatewayAndRules});
+ a.equal(x.readOnlyPassed,false);a.equal(x.supply,'empty-registry');a.equal(x.productionRuntimeVerified,false);a.equal(x.releaseApproved,false);
+ a.ok(x.blockers.includes('gateway-audit-credentials-missing'));a.ok(x.blockers.includes('firebase-audit-credentials-missing'));
+ const env={D1_WORKER_URL:'https://fixture.invalid',D1_SERVICE_TOKEN:'x'.repeat(32),FIREBASE_A_SERVICE_ACCOUNT_JSON:'fixture-private'};
+ const good={d1:{status:'read-confirmed',reservedDocumentCounts:cloudflare.counts},firestore:{status:'read-confirmed'},readOnlyChecksPassed:true};
+ const y=readiness({env,service,cloudflare,gatewayAndRules:good});a.equal(y.readOnlyPassed,true);a.equal(y.releaseApproved,false);a.ok(y.blockers.includes('empty-registry'));a.ok(!JSON.stringify(y).includes('fixture-private'));
+ const z=readiness({env,service,cloudflare,gatewayAndRules:{...good,d1:{...good.d1,reservedDocumentCounts:{A:1,BD:0,C:0}}}});
+ a.equal(z.readOnlyPassed,false);a.ok(z.blockers.includes('database-counts-disagree-recheck'));
+});

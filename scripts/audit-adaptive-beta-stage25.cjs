@@ -25,15 +25,35 @@ async function serviceGate(fetchFn=fetch){
  return {httpStatus:r.status,status:r.status===404&&body?.enabled===false&&body?.ok===false?'closed-confirmed':'unverified-or-open'};
  }catch{return {status:'unavailable'};}
 }
+// CI environment is not the live Render environment. Never infer live
+// backend, storage flags or lifecycle settings from the runner defaults.
+function readiness({env={},service,cloudflare,gatewayAndRules}){
+ const credentials={gatewayURL:typeof env.D1_WORKER_URL==='string'&&!!env.D1_WORKER_URL.trim(),gatewayToken:typeof env.D1_SERVICE_TOKEN==='string'&&env.D1_SERVICE_TOKEN.length>=32,firebase:typeof env.FIREBASE_A_SERVICE_ACCOUNT_JSON==='string'&&!!env.FIREBASE_A_SERVICE_ACCOUNT_JSON.trim()};
+ const blockers=[];
+ if(service?.status!=='closed-confirmed')blockers.push('production-gate-not-confirmed-closed');
+ if(cloudflare?.status!=='read-confirmed')blockers.push('cloudflare-read-not-confirmed');
+ if(!credentials.gatewayURL||!credentials.gatewayToken)blockers.push('gateway-audit-credentials-missing');
+ if(!credentials.firebase)blockers.push('firebase-audit-credentials-missing');
+ if(gatewayAndRules?.d1?.status!=='read-confirmed')blockers.push('gateway-authentication-not-verified');
+ if(gatewayAndRules?.firestore?.status!=='read-confirmed')blockers.push('firebase-rules-read-not-verified');
+ const counts=cloudflare?.counts,viaGateway=gatewayAndRules?.d1?.reservedDocumentCounts;
+ if(counts&&viaGateway&&['A','BD','C'].some(k=>counts[k]!==viaGateway[k]))blockers.push('database-counts-disagree-recheck');
+ const supply=cloudflare?.status==='read-confirmed'&&counts?.A===0?'empty-registry': 'legal-supply-not-verified';
+ // Even nonempty namespace counts do not prove valid rights, approved
+ // questions or a working provider. This audit is deliberately read-only.
+ const readOnlyPassed=blockers.length===0&&gatewayAndRules?.readOnlyChecksPassed===true;
+ return {credentials,readOnlyPassed,blockers:[...blockers,supply,'live-runtime-config-unverified','effective-rules-and-auth-lifecycle-unverified','production-backup-retention-and-restore-unverified','actual-beta-load-and-provider-safety-unverified'],supply,productionRuntimeVerified:false,releaseApproved:false};
+}
 async function main(){
  if(process.argv.slice(2).join(' ')!=='--read-only'){process.exitCode=2;return;}
- const result={mode:'read-only',service:await serviceGate(),cloudflare:await cloudflareRead(),gatewayAndRules:await audit(),releaseApproved:false,paidCalls:0,productionWrites:0};
+ const service=await serviceGate(),cloudflare=await cloudflareRead(),raw=await audit();
+ const {backend,productionBetaEnabled,storageRequired,lifecycleEnabled,...gatewayAndRules}=raw;
+ const result={mode:'read-only',service,cloudflare,gatewayAndRules,runnerConfiguration:{backend,productionBetaEnabled,storageRequired,lifecycleEnabled,scope:'audit-process-only-not-live-render'},readiness:readiness({env:process.env,service,cloudflare,gatewayAndRules}),releaseApproved:false,paidCalls:0,productionWrites:0};
  console.log(JSON.stringify(result,null,2));
- // Absence of credentials is not a pass, but not a source-code test failure.
- // Deployment acceptance must read this explicit result before release.
- const passed=result.service.status==='closed-confirmed'&&result.cloudflare.status==='read-confirmed'&&result.gatewayAndRules.readOnlyChecksPassed;
+ // Never downgrade a missing credential into a passing deployment check.
+ const passed=result.readiness.readOnlyPassed;
  console.log('LIVE_READ_ONLY_ACCEPTANCE='+ (passed?'READS_CONFIRMED_NOT_RELEASE_APPROVAL':'BLOCKED'));
  if(!passed)process.exitCode=2;
 }
 if(require.main===module)main().catch(()=>{console.error('Read-only audit unavailable');process.exitCode=2;});
-module.exports={cloudflareRead,serviceGate};
+module.exports={cloudflareRead,serviceGate,readiness};

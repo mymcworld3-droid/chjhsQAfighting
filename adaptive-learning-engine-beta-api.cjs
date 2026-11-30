@@ -1,9 +1,21 @@
 'use strict';
 // Separate preview gate; production release is deliberately locked until stage 26.
 const RELEASE_ADAPTIVE_LEARNING_ENGINE_BETA = false;
+// Defense in depth for the eventual separately authorized release. The
+// immutable release lock still wins, even with all environment flags set.
+function productionStorageConfigured(env){
+  if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1'||env.ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED!=='1'||typeof env.D1_SERVICE_TOKEN!=='string'||env.D1_SERVICE_TOKEN.length<32)return false;
+  try{
+    const url=new URL(env.D1_WORKER_URL);
+    if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||url.pathname!=='/')return false;
+    require('./firebase-admin-projects.cjs').parseServiceAccount('A',env);
+    return true;
+  }catch{return false;}
+}
 function betaEnabled(env=process.env){
-  return env.ADAPTIVE_LEARNING_ENGINE_BETA==='1' &&
-    (RELEASE_ADAPTIVE_LEARNING_ENGINE_BETA || ['development','test'].includes(env.NODE_ENV));
+  if(env.ADAPTIVE_LEARNING_ENGINE_BETA!=='1')return false;
+  if(['development','test'].includes(env.NODE_ENV))return true;
+  return RELEASE_ADAPTIVE_LEARNING_ENGINE_BETA&&env.NODE_ENV==='production'&&productionStorageConfigured(env);
 }
 function createStatusHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req)}={}){
   return async (req,res)=>{
@@ -23,4 +35,4 @@ function register(app,options){
   app.get('/api/adaptive-learning-engine-beta/status',createStatusHandler(options));
   require('./adaptive-learning-engine-beta-study.cjs').register(app,options);
 }
-module.exports={register,betaEnabled,createStatusHandler};
+module.exports={register,betaEnabled,createStatusHandler,productionStorageConfigured};

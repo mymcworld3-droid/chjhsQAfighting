@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：23；第24階段依使用者指定 skipped，未宣稱真人驗收；當前第25階段 **in_progress**，工程與正式唯讀驗收分開。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：23；第24階段依使用者指定 skipped，未宣稱真人驗收；當前第25階段 **blocked（正式服務）**；工程測試已通過但發布必需條件未齊全，第26階段發布鎖保持關閉。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -471,3 +471,8 @@
 ### 第25階段｜in_progress（2026-11-30）
 - Render 唯讀：同 repo main 的 chjhsQAfighting-2 運行 c04d285（deploy dep-dc6i6lp5efls738uuvb0 live，手動，2026-11-30 07:19:44 UTC），autoDeploy=no，free、not_suspended、HTTP healthCheckPath 空；舊 stamina-battle 服務 suspended。CPU、memory、request count、p95 metrics 無資料，不能判定實際延遲/負載；本次未改設定/觸發部署。當前 main 更新較新，不能以舊正式服務代表新版驗收。
 - 新增受限並行 quota/429/circuit 的 D1 fixture；SQLite 隔離備份/復原及重新套用最新 deletion fence，再清理舊備份資料，非正式 D1 Time Travel 操作。新增固定正式入口 GET、Cloudflare aggregate SELECT、既有 D1 gateway/Firestore 規則唯讀稽核工作流（無 mutation、無 paid calls、無私有資料輸出）；憑證不足或入口未證明關閉即 blocked，不能假稱通過。容器 DNS 無法查詢正式入口，改用 GitHub runner；正式備份保留及還原演練、真實 Auth lifecycle、規則人工核對及適齡/合法真人供應仍未驗證。CI 待驗收，發布鎖保持關閉。正式回滾流程：先停用 Beta、保留 storage-required/lifecycle 設定、禁止舊備份復活已刪除帳號，隔離還原後重套最新 fence 並重新驗證再服務；禁止未經核准對正式庫執行還原。
+
+### 第25階段｜blocked（2026-11-30）
+- 70bf530 完整回歸 46392689583：3705 passed / 0 failed / 1 skipped；新增並行配額、429熔斷、隔離SQLite還原、唯讀稽核單元測試均通過。Tactical 46392689538、Pages 46392688095 通過；新武器 46392689546 於本次初查尚有1個 balance job 執行中。
+- 正式唯讀稽核 46392689316：實際 GET 正式服務 Beta status 為 404 且 JSON 確認關閉；Cloudflare D1 固定 SELECT 成功，A/BD/C Beta documents 均0。Gateway URL、service token、Firebase A service account 在 GitHub Actions runner 中均未配置，gateway 與 Firestore rules unavailable，exit 2 為正確 fail-closed，不將其改成成功。Runner backend 預設並非 Render 實際配置；新稽核明確分隔兩者並輸出非敏感 blocker、跨讀取計數一致性、合法供應缺口。未使用正式付費模型、未修改正式資料或 Render。
+- 第26階段 release locked（未發布）：正式 D1 為空，無合法已核准供應的證據；仍需以現有秘密管理配置 CI 專用審核憑證（D1_WORKER_URL、D1_SERVICE_TOKEN、FIREBASE_A_SERVICE_ACCOUNT_JSON；不在聊天/程式碼/日誌分享值），核對現行規則、Auth lifecycle、實際 runtime、備份保留及隔離還原、真實模型適齡與合法供應及負載。不得以跳過24豁免。新增 eventual production guard：D1 backend、sticky storage/lifecycle、HTTPS gateway、有效長度 token、正確 Firebase A service account 形狀；不可越過硬鎖，不改開發預覽及獨立資料清理。不部署Render，不開放Beta。最新補強CI待驗收。
