@@ -66,7 +66,7 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
    const owner=await verify(req);if(!C.isUid(owner))throw err('study-unauthenticated',401);
    const b=req.body,common=['action','scopeId','scopeRevision'];
    if(!b||!C.isId(b.scopeId)||!Number.isSafeInteger(b.scopeRevision)||b.scopeRevision<1)throw err('study-request-invalid',400);
-   if(!((['next','prefetch','history'].includes(b.action)&&exact(b,common))||(b.action==='answer'&&exact(b,[...common,'presentationId','submission']))||(['skip','hint'].includes(b.action)&&exact(b,[...common,'presentationId']))))throw err('study-request-invalid',400);
+   if(!((['next','prefetch','history','undo-exclusion'].includes(b.action)&&exact(b,common))||(b.action==='report'&&exact(b,[...common,'presentationId','issueType','description']))||(b.action==='report-status'&&exact(b,[...common,'reportId']))||(b.action==='exclude'&&exact(b,[...common,'reportId','conceptId','phrase']))||(b.action==='answer'&&exact(b,[...common,'presentationId','submission']))||(['skip','hint'].includes(b.action)&&exact(b,[...common,'presentationId']))))throw err('study-request-invalid',400);
    const {queue,worker}=await serviceFactory(),session=await queue.forRequest(req);
    let result;
    if(b.action==='next'){
@@ -80,6 +80,10 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
     result={status:'requested'};
    }else if(b.action==='history')result=await session.studyHistory(b.scopeId,b.scopeRevision);
    else if(b.action==='hint')result=await session.studyHint(b.scopeId,b.scopeRevision,b.presentationId);
+   else if(b.action==='report')result=await session.studyReport(b.scopeId,b.scopeRevision,b.presentationId,b.issueType,b.description);
+   else if(b.action==='report-status')result=await session.studyReportStatus(b.scopeId,b.scopeRevision,b.reportId);
+   else if(b.action==='exclude')result=await session.studyExclude(b.scopeId,b.scopeRevision,b.reportId,b.conceptId,b.phrase);
+   else if(b.action==='undo-exclusion')result=await session.studyUndoScope(b.scopeId,b.scopeRevision);
    else result=await session.finishStudy(b.scopeId,b.scopeRevision,b.presentationId,b.action,b.action==='answer'?b.submission:null);
    if(!betaEnabled(env)||await verify(req)!==owner)throw err('study-unauthenticated',403);
    return res.json({ok:true,...result});

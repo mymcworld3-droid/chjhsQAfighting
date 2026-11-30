@@ -63,4 +63,24 @@ async function admissible(tx,db,owner,scope,q,quality){
  // rolling dedup window has elapsed. Only the selected scope's evidence is used.
  return q.conceptIds.every(id=>Mastery.distinct(state.rows[id]?.learning?.wrongVariant,{questionId:q.questionId,structure:fp.structure,reasoning:fp.reasoning}));
 }
-module.exports={presented,terminal,loadState,loadMetrics,progress,admissible};
+// Replay valid terminal evidence only. Exposure and in-flight reservations
+// stay intact. Do not fabricate pre-stage22 evidence or subtract a posterior
+// delta from the difficulty/review state machine.
+async function correct(tx,db,owner,scope,events,invalidIds){
+ const {target,state}=await read(tx,db,owner,scope);
+ const next=structuredClone(state);next.validAnswers=0;next.recentRoles=[];
+ for(const row of Object.values(next.rows)){row.attemptedCount=0;row.correctCount=0;row.lastAttemptAt=null;row.lastAttemptIndex=0;delete row.learning;}
+ for(const ev of events){
+  if(ev.kind!=='answered'||invalidIds.has(ev.presentationId))continue;
+  if(!Array.isArray(ev.results)||!ev.results.length||ev.results.some(x=>!next.rows[x.conceptId]||typeof x.correct!=='boolean'))fail();
+  next.validAnswers++;next.recentRoles=[...next.recentRoles,ev.role??'coverage'].slice(-40);
+  for(const x of ev.results){
+   const row=next.rows[x.conceptId];row.attemptedCount++;row.correctCount+=Number(x.correct);row.lastAttemptAt=ev.at;row.lastAttemptIndex=next.validAnswers;
+   if(ev.structureFingerprint)row.learning=Mastery.update(row.learning,{correct:x.correct,conceptCount:ev.results.length,hintCount:ev.hintCount??0,difficulty:ev.difficulty,at:ev.at,index:next.validAnswers,questionId:ev.questionId,structure:ev.structureFingerprint,reasoning:ev.reasoningFingerprint??null});
+  }
+ }
+ if(Object.values(next.rows).some(r=>r.attemptedCount>r.presentedCount))fail();
+ write(tx,target,owner,scope,next);
+ return next;
+}
+module.exports={presented,terminal,loadState,loadMetrics,progress,admissible,correct};

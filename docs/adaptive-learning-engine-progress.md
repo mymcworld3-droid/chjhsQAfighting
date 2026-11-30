@@ -448,3 +448,9 @@
 - history 附 scope 版本個人進度：曝光/有效練習/掌握、有效樣本權重、信心、弱點、到期/變式及難度；練習區以可展開學習進度顯示，同現有樣式與人類可讀考點名。新增純模型、原子D1提示/答題/重送/範圍隔離與手機平板UI工程測試；未驗證正式來源供應狀態、未部署Render、發布鎖不變。已判定有誤的歷史作答撤銷與補償留23，不宣告22通過直至CI。
 
 - 第22階段補強：供應端讀取 scope-bound 私有 wrongVariant 指紋，對已驗證池及模板候選提早排除相同題或相同解題結構，避免滾動去重視窗結束後重複入列／取消；派發交易再次檢查。新增超過近期視窗的工程回歸。CI待查。
+
+### 第22階段｜passed（2026-11-30）
+- e82a946 regression 46373023572、tactical 46373023554、co-op 46373023587、new weapons 46373023540、Pages 46373022879 全部通過；31ad484 regression 46374977392、tactical 46374977306、co-op 46374977366、Pages 46374976527 全部通過。
+
+### 第23階段｜in_progress（2026-11-30）
+- 私有回報依 presentation/issue 固定鍵，七種分流；只有答案、題意、顯示錯誤可由治理授權的兩名不同獨立 reviewer 憑證確認，客戶端不能提交核准。未有可信證據維持 pending，不自動寫全服 registry。明確 globalIsolation 才透過既有 G.isolate 隔離，已確認全域錯題以私有原始作答憑證精確比對修正，來源到期不等於題目錯誤。保留原始 terminal event，重播剩餘有效事件（上限512 attempts/1024 events，超過 fail closed；長歷史需分段重播驗收），同D1交易將錯誤 attempt 標 invalid、保存 correction receipt 並重算掌握度、難度、複習；每帳號分別更正，無重複獎勵。沿用 question-report-api 的題目補償鍵；Beta 無遊戲資源扣除，零修為/靈石/體力，拒絕虛構 dungeon room refund receipt。既有副本退款不改。精確個人排除限本題確認考點與已核對邊界，新的 scope revision 原子取消舊 active/ready/worker；撤銷新版本重新核對教材與教師證據，不復活舊題。新增私有刪除集合與工程測試；獨立人工審核 receipt 生產端、真實模型審核、長歷史與效能驗收留24–25，發布鎖仍關閉。

@@ -2,8 +2,8 @@
 const URL='/api/adaptive-learning-engine-beta/study';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 const button=(label,fn)=>{const b=el('button',label);b.type='button';b.addEventListener('click',fn);return b;};
-export function mountPractice(root,{api,active,scope,onClose,conceptNames={}}){
- let disposed=false,busy=false,current=null,submission=null,controls=[];
+export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conceptNames={}}){
+ let disposed=false,busy=false,current=null,last=null,submission=null,controls=[];
  const alive=()=>!disposed&&active();
  const call=(action,extra={})=>api({action,scopeId:scope.scopeId,scopeRevision:scope.revision,...extra},URL);
  const status=el('p'),body=el('div'),history=el('div'),actions=el('div'),progress=el('details'),progressBody=el('div'),hintText=el('p');
@@ -13,9 +13,29 @@ export function mountPractice(root,{api,active,scope,onClose,conceptNames={}}){
  const title=el('strong','自適應練習 · 範圍 v'+scope.revision);
  const next=button('領取題目',()=>void load()),submit=button('提交答案',()=>void finish('answer')),skip=button('跳題',()=>void finish('skip')),back=button('返回範圍',onClose);
  const hint=button('提示',()=>void revealHint());
- actions.append(next,submit,hint,skip,back);root.replaceChildren(title,status,body,hintText,actions,progress,history);
+ const reportPanel=el('details'),issue=el('select'),description=el('textarea'),reportStatus=el('p'),reportRows=el('div'),exclusionPanel=el('div');
+ reportPanel.append(el('summary','題目回報'));issue.setAttribute('aria-label','回報類型');description.setAttribute('aria-label','回報說明');description.maxLength=1200;description.placeholder='請具體描述問題';
+ for(const [key,label] of [['answer','本題有誤'],['scope','本題超過學習範圍'],['wording','題意不清'],['render','公式或圖表異常'],['too-easy','太簡單'],['too-hard','太難'],['duplicate','題目重複']])issue.add(new Option(label,key));
+ const reportButton=button('送出回報',()=>void sendReport());reportStatus.setAttribute('role','status');
+ reportPanel.append(issue,description,reportButton,reportStatus,exclusionPanel,reportRows);
+ actions.append(next,submit,hint,skip,back);root.replaceChildren(title,status,body,hintText,actions,reportPanel,progress,history);
+ async function reportAction(fn){if(!alive()||busy)return;busy=true;sync();try{await fn();}catch(e){if(alive())reportStatus.textContent='操作未完成：'+e.message;}finally{busy=false;if(alive())sync();}}
+ function showReport(r){
+  if(!alive())return;
+  const labels={pending:'待獨立審核／回饋已記錄',confirmed:'已確認',rejected:'未確認',withdrawn:'已撤回'};
+  reportStatus.textContent=labels[r.report.status]+(r.compensation?' · '+r.compensation.reason:'');
+  exclusionPanel.replaceChildren();
+  if(r.report.issueType==='scope'&&r.report.status==='pending'){
+   const concept=el('select'),phrase=el('input');concept.setAttribute('aria-label','精確排除觀念');phrase.setAttribute('aria-label','排除內容');phrase.placeholder='完整觀念名稱或已知邊界，例如三維向量';
+   for(const id of scope.confirmedConceptIds)concept.add(new Option(conceptNames[id]??id,id));
+   exclusionPanel.append(el('p','只修改你的範圍。請選定觀念及精確排除內容；未能核對時不會修改。'),concept,phrase,button('確認排除',()=>void reportAction(async()=>{const v=await call('exclude',{reportId:r.report.id,conceptId:concept.value,phrase:phrase.value});if(alive())onScopeChanged?.(v.scope);})));
+  }
+ }
+ async function sendReport(){const q=current??last;if(!q)return;await reportAction(async()=>{const r=await call('report',{presentationId:q.presentationId,issueType:issue.value,description:description.value});showReport(r);void list();});}
+ function renderReports(rows=[]){reportRows.replaceChildren();for(const r of rows){const row=el('p');row.append(el('span',r.issueType+' · '+r.status+' '),button('查看回報',()=>void reportAction(async()=>{showReport(await call('report-status',{reportId:r.id}));void list();})));reportRows.append(row);}}
+
  function sync(){
-  next.disabled=busy||Boolean(current);submit.disabled=busy||!current||!submission?.();skip.disabled=busy||!current;hint.disabled=busy||!current;controls.forEach(c=>c.disabled=busy);
+  reportButton.disabled=busy||!(current??last);next.disabled=busy||Boolean(current);submit.disabled=busy||!current||!submission?.();skip.disabled=busy||!current;hint.disabled=busy||!current;controls.forEach(c=>c.disabled=busy);
  }
  async function list(){
   try{const r=await call('history');if(!alive())return;
@@ -23,7 +43,7 @@ export function mountPractice(root,{api,active,scope,onClose,conceptNames={}}){
    history.replaceChildren(el('strong','學習足跡（最近 50 筆）'));
    const ul=el('ul');for(const a of r.attempts)ul.append(el('li',labels[a.result]+' · '+new Date(a.createdAt).toLocaleString('zh-TW')+' · '+Math.round(a.durationMs/1000)+' 秒 · 難度 '+a.difficulty+' · '+a.conceptIds.join('、')));history.append(ul);
    if(!r.attempts.length)history.append(el('p','尚無答題紀錄。'));
-   renderProgress(r.progress);
+   renderProgress(r.progress);renderReports(r.reports);
   }catch{if(alive())history.replaceChildren(el('p','暫時無法讀取學習足跡。'));}
  }
  function renderProgress(p){
@@ -35,7 +55,7 @@ export function mountPractice(root,{api,active,scope,onClose,conceptNames={}}){
   if(!alive()||busy||!current)return;busy=true;sync();try{const r=await call('hint',{presentationId:current.presentationId});if(alive())hintText.textContent=r.hint+'（使用提示後將降低本題掌握度更新權重）';}catch{if(alive())hintText.textContent='提示暫時無法提供。';}finally{busy=false;if(alive())sync();}
  }
  function show(q){
-  current=q;controls=[];hintText.textContent='';body.replaceChildren(el('p',q.stem));body.style.whiteSpace='pre-wrap';
+  current=q;last=q;controls=[];hintText.textContent='';body.replaceChildren(el('p',q.stem));body.style.whiteSpace='pre-wrap';
   if(q.type==='numeric'){
    const n=el('input');n.type='number';n.step='any';n.placeholder='輸入數值';n.setAttribute('aria-label','數值答案');
    const unit=el('input');unit.placeholder='單位（若題目需要）';unit.maxLength=80;unit.setAttribute('aria-label','單位');

@@ -823,3 +823,42 @@ test('stage22 supply excludes unresolved wrong structures beyond the recent disp
  const r=await pick(f.session,'u1',{scopeId:f.scope.scopeId,scopeRevision:1},{routes:['verified-pool']});
  a.equal(r.status,'no-supply');
 });
+
+test('stage23 private report, independent review receipt, atomic correction, no economy debit or duplicate reward',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId;
+ await d.prepare('report-study',Queue.studySessionId(id,1));
+ const p=(await d.api.nextStudy(id,1)).question,{value,unit}=d.entry.question.answer;
+ await d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit});
+ const player=(await d.db.doc('users/u1').get()).data();
+ const x=await d.api.studyReport(id,1,p.presentationId,'answer','原本的標示答案需要核對');
+ const y=await d.api.studyReport(id,1,p.presentationId,'answer','不同說明仍然是同一回報');
+ a.deepEqual(x,y);a.equal(x.report.status,'pending');
+ a.equal((await d.api.studyReportStatus(id,1,x.report.id)).report.status,'pending');
+ const proof={version:1,id:'review-proof',questionHash:Supply.questionHash(d.entry.question),issueType:'answer',revoked:false,reviewedAt:1000,status:'confirmed',globalIsolation:true,reviews:[{reviewerId:'r1',evidenceId:'e1',decision:'confirmed',reason:'fixture only'},{reviewerId:'r2',evidenceId:'e2',decision:'confirmed',reason:'fixture only'}]};
+ const foreign=await d.service.forRequest({uid:'u2'});
+ await a.rejects(foreign.studyReportStatus(id,1,x.report.id),e=>e.code==='study-report-unavailable');
+ await a.rejects(d.service.registerStudyReview({uid:'u2'},proof),e=>e.code==='queue-not-authorized');
+ await a.rejects(d.service.registerStudyReview({uid:'u1'},{...proof,reviews:[proof.reviews[0],proof.reviews[0]]}),e=>e.code==='study-review-evidence');
+ await d.service.registerStudyReview({uid:'u1'},proof);
+ const [one,two]=await Promise.all([d.api.studyReportStatus(id,1,x.report.id),d.api.studyReportStatus(id,1,x.report.id)]);
+ a.deepEqual(one,two);a.equal(one.report.status,'confirmed');a.equal(one.compensation.compensated,false);
+ const hist=await d.api.studyHistory(id,1);a.equal(hist.attempts[0].result,'invalid');a.equal(hist.progress.validAnswers,0);a.equal(hist.progress.concepts[0].mastery,.5);a.equal(hist.progress.concepts[0].dueAt,null);a.equal(hist.progress.coverage,0);
+ a.equal((await d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit})).result,'invalid');
+ a.equal((await d.reg('question',p.questionId).get()).data().governance.status,'quarantined');
+ a.deepEqual((await d.db.doc('users/u1').get()).data(),player);
+ a.equal((await d.db.collection('adaptiveEngineBetaV1_studyCorrection').get()).size,1);
+});
+test('stage23 exact personal three-dimensional exclusion retains plane dot, clears pending and undo creates new revision',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId;
+ await d.prepare('scope-report-study',Queue.studySessionId(id,1));
+ const p=(await d.api.nextStudy(id,1)).question;
+ const {report}=await d.api.studyReport(id,1,p.presentationId,'scope','不要考三維向量的內積');
+ await a.rejects(d.api.studyExclude(id,1,report.id,f.n.id,'不明觀念'),e=>e.code==='study-exclusion-unresolved');
+ const {scope}=await d.api.studyExclude(id,1,report.id,f.n.id,'三維向量');
+ a.equal(scope.revision,2);a.deepEqual(scope.confirmedConceptIds,f.scope.confirmedConceptIds);
+ a.ok(scope.personalExclusions.some(x=>x.conceptId===f.n.id&&x.skill==='三維向量'));
+ await a.rejects(d.api.nextStudy(id,1),e=>e.code==='queue-stale-scope');
+ const other=await d.service.forRequest({uid:'u2'});a.equal((await other.studyHistory(id,1)).progress.scopeRevision,1);
+ const undone=await d.api.studyUndoScope(id,2);a.equal(undone.scope.revision,3);a.deepEqual(undone.scope.personalExclusions,f.scope.personalExclusions);
+ a.equal((await d.api.studyHistory(id,3)).progress.validAnswers,0);
+});

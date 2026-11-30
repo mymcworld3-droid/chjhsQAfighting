@@ -250,4 +250,8 @@ function createHandler({ resolve = () => adminProject('A'), review = reviewQuest
 module.exports = function registerQuestionReportApi(app) {
   app.post('/api/verify-report', createHandler());
 };
+// Beta practice has no economy debit or battle stamina credit. Keep the same
+// normalized question key and report review policy, but never synthesize a
+// legacy loss or invoke dungeon refund without its signed room receipt.
+module.exports.betaCompensation = (uid,question) => ({key:reportKey(uid,question),compensated:false,goldAdded:0,cultivationAdded:0,staminaAdded:0,reason:'自適應練習未扣除遊戲資源，僅更正學習紀錄。'});
 module.exports.__test = { REWARD_GOLD, BONUS_CULTIVATION, DAILY_LIMIT, dateInTaiwan, validateReport, reportKey, normalizeReview, actualCultivationRefund, reviewQuestion, awardOnce, createHandler };
