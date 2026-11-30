@@ -1,5 +1,5 @@
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
-import {mountBattleShell,unmountBattleShell,setBattleHeaderContext,registerBattleOverlay,describeBattleSkill} from './battle-shell.js?v=20261130-overlay-v1';
+import {mountBattleShell,unmountBattleShell,setBattleHeaderContext,registerBattleOverlay,describeBattleSkill,syncBattleFeedback,syncBattleSelection} from './battle-shell.js?v=20261130-feedback-v1';
 import './weapon-presentation.js';
 import './battle-presentation.js';
 import './question-presentation.js';
@@ -1222,6 +1222,9 @@ function maybeAnnounceBoss(){
     bossIntroSeenRoom=state.id;showBossBanner('entry',boss.name);
   }
 }
+function trialFeedbackContext(){
+  return state?.mode==='pve'?JSON.stringify([state.id,state.trial?.stage,state.trial?.layoutHash,state.weaponDungeon?.id]):'';
+}
 function paint({preserveModal=false}={}){
   if(!state)return renderHub();syncEquippedAttack();if(!preserveModal)hideModal();
   renderBattleLoadouts();
@@ -1274,6 +1277,15 @@ function paint({preserveModal=false}={}){
   void AssetWarmup.warmImages(AssetWarmup.trialImages(state,uid),{max:8});
   renderer.update(state,uid,battlefieldMode(),selection);refreshSealRangeControls();updateControls();refreshSealTargetGuidance();updateClock();
   beastInspector?.refresh();sealInspector?.refresh();updateBossHud();
+  if(state.mode==='pve'){
+    const boss=CombatImpact.bossStatus(state);
+    const progress=objective?JSON.stringify([objective.type,objective.completed,objective.carrying,objective.completedRounds,
+      objective.hp,objective.points?.filter(p=>p.activated).length,state.actors.filter(a=>a.bot&&a.hp>0).length]):'';
+    syncBattleFeedback(root,trialFeedbackContext(),'state',{
+      stamina:me.stamina,hp:me.hp,maxHp:me.maxHp,
+      turn:JSON.stringify([state.turn,state.turnUid]),objective:progress,bossPhase:boss?.alive?boss.phase:null
+    });
+  }
   // Resume/open through room-state polling also prefetches before any click.
   if(!modalOpen)preloadTacticalQuestions();
   if(state.status==='finished'&&!renderer.isAnimating&&!modalOpen)resultDialog();
@@ -1401,6 +1413,7 @@ function updateControls(){
   });
   if(quarter){
     renderModernWeaponWheel(me,locked,mine);
+    if(state.mode==='pve')syncBattleSelection(root,trialFeedbackContext());
   }else if(quarter){
     root.classList.remove('tc-modern-weapon-wheel');
     const attacking=action!=='move'&&action!=='sword-move';

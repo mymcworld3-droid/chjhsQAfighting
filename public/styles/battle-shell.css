@@ -377,3 +377,13 @@
 :is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout :is([data-battle-overlay="inspector"],[data-battle-overlay="loadout"],[data-battle-overlay="dialog"],[data-battle-overlay="quiz"],[data-battle-overlay="settlement"]) button:focus-visible{
   outline:2px solid #b4d8bc;outline-offset:2px;
 }
+
+/* Stage 7: non-interactive critical health cue, no layout or animation. */
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout[data-battle-low-health="true"] [data-battle-region="stage"]::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  box-shadow:inset 0 0 0 2px #bd776d99,inset 0 0 22px #9f514c42;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout[data-battle-low-health="true"] .qa-resource-title{color:#f1b9a5;}
+@media(prefers-reduced-motion:reduce){
+  :is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="resource"] [data-energy-segment]{transition:none!important;}
+}

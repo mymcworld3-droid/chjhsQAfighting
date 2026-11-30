@@ -1103,6 +1103,7 @@ async function main(){
         return boxes.every(r=>r.width>0&&r.left>=-1&&r.right<=innerWidth+1)&&boxes[0].right<=boxes[1].left+1&&boxes[1].right<=boxes[2].left+1&&getComputedStyle(stack).pointerEvents==='none'&&(objective.hidden||boss.hidden||objective.getBoundingClientRect().bottom<=boss.getBoundingClientRect().top+1);
       });
       assert(sharedHeader,'co-op shared header and objective stack do not overlap '+viewport.width+'x'+viewport.height);
+      assert.match(await a.page.locator('#dungeon-map-view').getAttribute('data-battle-low-health'),/^(true|false)$/);
       const orb=await a.page.evaluate(()=>{
         const n=document.querySelector('#dungeon-map-view .qa-resource-orb');
         return n&&{count:n.querySelectorAll('[data-energy-segment]').length,filled:n.querySelectorAll('[data-energy-segment].is-filled').length,value:Number(n.querySelector('[data-energy-number]').textContent),buttons:n.querySelectorAll('[data-quiz]').length,bolt:!!n.querySelector('.tc-bolt-fill'),art:getComputedStyle(n).backgroundImage};

@@ -86,3 +86,43 @@ test('skill description retains accessible name and exact cost',async()=>{
   describeBattleSkill(button,'向前攻擊');assert.equal(button.title,'直拳 · 2 體力 · 向前攻擊');assert.equal(attrs['aria-label'],'直拳 · 2 體力');
   describeBattleSkill(button,'');assert.equal(button.title,'直拳 · 2 體力');assert.equal(attrs['aria-description'],undefined);
 });
+
+test('feedback deltas ignore initial, identical and unrelated snapshots',async()=>{
+  const {battleFeedbackDelta:delta}=await load();
+  const before={stamina:2,turn:'1:u',objective:'sealed',bossPhase:1,weapon:'move',skill:'player'};
+  assert.deepEqual(delta(null,before),[]);
+  assert.deepEqual(delta(before,{...before,revision:9,hp:40}),[]);
+  assert.deepEqual(delta(before,{...before,stamina:6}),['charge']);
+  assert.deepEqual(delta(before,{...before,stamina:3,autoRegen:true}),['regen']);
+  assert.deepEqual(delta(before,{...before,stamina:0,turn:'2:u',objective:'ready',bossPhase:2,weapon:'tiger',skill:'throw'}),['spend','turn','objective','boss','weapon','skill']);
+});
+test('feedback manager is scoped, skips replay and reduced motion, resets on new battle',async()=>{
+  const {BattleFeedbackManager}=await load();
+  let count=0,cancelled=0;
+  const motion={matches:false,addEventListener(){},removeEventListener(){}};
+  const node={animate(){count++;return {cancel(){cancelled++;}};}};
+  const root={dataset:{},ownerDocument:{defaultView:{matchMedia:()=>motion}},querySelector:()=>node,querySelectorAll:()=>[]};
+  const manager=new BattleFeedbackManager(root);
+  const snapshot={stamina:2,hp:100,maxHp:100,turn:'1'};
+  assert.deepEqual(manager.sync('room1','state',snapshot),[]);
+  assert.equal(count,0);
+  assert.deepEqual(manager.sync('room1','state',{...snapshot,stamina:6,hp:25}),['charge']);
+  assert.equal(count,1);assert.equal(root.dataset.battleLowHealth,'true');
+  manager.sync('room1','state',{...snapshot,stamina:6,hp:25});assert.equal(count,1);
+  motion.matches=true;manager.onMotion();assert.equal(cancelled,1);
+  manager.sync('room1','state',{...snapshot,stamina:3});assert.equal(count,1);
+  assert.equal(root.dataset.battleLowHealth,'false');
+  motion.matches=false;
+  manager.sync('room2','state',{...snapshot,stamina:1});assert.equal(count,1);
+  manager.destroy();assert.equal(root.dataset.battleLowHealth,undefined);
+});
+test('both modes use committed state and selection feedback, not clock text',()=>{
+  const trial=read('public/cultivation/tactical-combat.js'),coop=read('public/cultivation/dungeon-map-view.js');
+  assert.match(trial,/syncBattleFeedback\(root,trialFeedbackContext\(\),'state'/);
+  assert.match(trial,/syncBattleSelection\(root,trialFeedbackContext\(\)\)/);
+  assert.match(coop,/syncBattleFeedback\(this.root,this.feedbackContext\(\),'resource'/);
+  assert.match(coop,/syncBattleSelection\(this.root,this.feedbackContext\(\)\)/);
+  assert.match(coop,/resetBattleFeedback\(this.root\)/);
+  const css=read('public/styles/battle-shell.css');
+  assert.match(css,/data-battle-low-health="true"/);assert.match(css,/inset:0;z-index:2;pointer-events:none/);
+});

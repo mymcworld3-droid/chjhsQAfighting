@@ -12,7 +12,7 @@ export function mountBattleShell(root,mode,regions){
   if(!doc.getElementById(STYLE_ID)){
     const link=doc.createElement('link');
     link.id=STYLE_ID;link.rel='stylesheet';
-    link.href='/styles/battle-shell.css?v=20261130-overlay-v1';
+    link.href='/styles/battle-shell.css?v=20261130-feedback-v1';
     doc.head.append(link);
   }
   root.classList.add('qa-battle-shell');
@@ -23,12 +23,14 @@ export function mountBattleShell(root,mode,regions){
   }
   mountBattleHeader(root,regions);
   mountBattleOverlays(root,regions.overlays);
+  mountBattleFeedback(root);
   return true;
 }
 export function unmountBattleShell(root){
   if(!root)return;
   unmountBattleHeader(root);
   unmountBattleOverlays(root);
+  unmountBattleFeedback(root);
   root.classList.remove('qa-battle-shell');
   delete root.dataset.battleShellMode;
 }
@@ -98,4 +100,83 @@ export function describeBattleSkill(button,description){
   if(text)button.setAttribute('aria-description',text);else button.removeAttribute('aria-description');
   const base=button.getAttribute('aria-label')||button.title;
   if(base)button.title=text?base+' · '+text:base;
+}
+
+/* Stage 7: presentation deltas only. A first snapshot, replay, room/stage
+ * transition or reconnect baseline never produces a synthetic reward. */
+const feedbackManagers=new WeakMap();
+export function battleFeedbackDelta(previous,next){
+  if(!previous)return [];
+  const events=[];
+  if(Number.isFinite(previous.stamina)&&Number.isFinite(next.stamina)&&previous.stamina!==next.stamina)
+    events.push(next.stamina>previous.stamina?(next.autoRegen?'regen':'charge'):'spend');
+  for(const [key,event] of [['turn','turn'],['objective','objective'],['bossPhase','boss'],['weapon','weapon'],['skill','skill']]){
+    if(previous[key]!=null&&next[key]!=null&&previous[key]!==next[key]&&next[key]!=='')events.push(event);
+  }
+  return events;
+}
+export class BattleFeedbackManager{
+  constructor(root){
+    this.root=root;this.context=null;this.snapshots=new Map();this.animations=new Map();
+    this.motion=root.ownerDocument?.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
+    this.onMotion=()=>{if(this.motion?.matches)this.cancel();};
+    this.motion?.addEventListener?.('change',this.onMotion);
+  }
+  cancel(){for(const animation of this.animations.values())animation.cancel();this.animations.clear();}
+  reset(){this.cancel();this.context=null;this.snapshots.clear();delete this.root.dataset.battleLowHealth;}
+  destroy(){this.reset();this.motion?.removeEventListener?.('change',this.onMotion);}
+  pulse(node,kind){
+    if(!node||node.hidden||node.disabled||this.root.hidden||this.motion?.matches||
+      this.root.ownerDocument?.hidden||typeof node.animate!=='function')return;
+    // Opacity and modest brightness only; no movement, hitbox or layout changes.
+    const frames=kind==='spend'?[{opacity:1},{opacity:.73},{opacity:1}]:
+      kind==='regen'?[{opacity:.88},{opacity:1}]:
+      [{filter:'brightness(1)',opacity:.9},{filter:'brightness(1.24)',opacity:1},{filter:'brightness(1)',opacity:1}];
+    this.animations.get(node)?.cancel();
+    const animation=node.animate(frames,{duration:kind==='regen'?160:kind==='boss'?420:260,easing:'ease-out'});
+    this.animations.set(node,animation);
+    const clear=()=>{if(this.animations.get(node)===animation)this.animations.delete(node);};
+    animation.onfinish=clear;animation.oncancel=clear;
+  }
+  sync(context,channel,next){
+    if(!context||this.root.hidden)return [];
+    if(this.context!==context){this.reset();this.context=context;}
+    const previous=this.snapshots.get(channel),events=battleFeedbackDelta(previous,next);
+    this.snapshots.set(channel,{...next});
+    if(Number.isFinite(next.hp)&&Number.isFinite(next.maxHp)&&next.maxHp>0)
+      this.root.dataset.battleLowHealth=String(next.hp>0&&next.hp/next.maxHp<=.25);
+    const find=selector=>this.root.querySelector?.(selector);
+    for(const event of events){
+      if(event==='charge'||event==='regen'||event==='spend'){
+        this.pulse(find('.qa-resource-value'),event);
+        const before=Math.floor(previous.stamina),after=Math.floor(next.stamina);
+        const low=Math.min(before,after),high=Math.max(before,after);
+        for(const n of this.root.querySelectorAll?.('[data-energy-segment]')||[]){
+          const i=Number(n.dataset.energySegment);
+          if(i>=low&&i<high)this.pulse(n,event);
+        }
+      }else if(event==='weapon'||event==='skill'){
+        const kind=event==='weapon'?'outer':'inner';
+        this.pulse(find('.qa-action-stations [data-station-kind="'+kind+'"][aria-pressed="true"] .tc-rw-sector-label'),event);
+      }else{
+        const region=event==='turn'?'status':event==='objective'?'objective':'boss';
+        this.pulse(find('[data-battle-region="'+region+'"]'),event);
+      }
+    }
+    return events;
+  }
+}
+export function mountBattleFeedback(root){
+  unmountBattleFeedback(root);const manager=new BattleFeedbackManager(root);feedbackManagers.set(root,manager);return manager;
+}
+export function resetBattleFeedback(root){feedbackManagers.get(root)?.reset();}
+export function unmountBattleFeedback(root){feedbackManagers.get(root)?.destroy();feedbackManagers.delete(root);}
+export function syncBattleFeedback(root,context,channel,next){return feedbackManagers.get(root)?.sync(context,channel,next)||[];}
+export function syncBattleSelection(root,context){
+  const selected=kind=>{
+    const node=root.querySelector?.('.qa-action-stations [data-station-kind="'+kind+'"][aria-pressed="true"]');
+    if(!node)return '';
+    return [node.dataset.weaponChoice??node.dataset.wheelChoice??node.dataset.wheelAction??node.dataset.skillId??'',kind==='outer'?node.querySelector('strong')?.textContent||'':''].join('|');
+  };
+  return syncBattleFeedback(root,context,'selection',{weapon:selected('outer'),skill:selected('inner')});
 }

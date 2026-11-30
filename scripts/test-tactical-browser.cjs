@@ -990,6 +990,7 @@ async function main(){
         });
         assert.equal(layout.titleDisplay,'flex','title/turn/收起 header remains visible');
         assert(layout.validHeader,'three shared header islands must not overlap or overflow');
+        assert.match(await quick.locator('#tactical-combat').getAttribute('data-battle-low-health'),/^(true|false)$/);
         assert.match(layout.background.theme,/^(stone|bamboo|desert|snow|water|ruins)(-boss)?$/);
         assert.equal(layout.background.painted,String(layout.background.bands>0),'visible non-grid margins are painted');
         assert.match(layout.actionArt,/battle-action-jade\.svg/);assert.equal(layout.actionRails,0);assert.equal(layout.endButtons,1);assert(layout.discrete,'real independent button hit areas and shape');assert(layout.endRound,'end turn is an independent round button');assert(layout.costs,'numeric cost badges remain circular and inside wheel');

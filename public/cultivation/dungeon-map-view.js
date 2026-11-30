@@ -1,5 +1,5 @@
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
-import {mountBattleShell,registerBattleOverlay} from './battle-shell.js?v=20261130-overlay-v1';
+import {mountBattleShell,registerBattleOverlay,syncBattleFeedback,syncBattleSelection,resetBattleFeedback} from './battle-shell.js?v=20261130-feedback-v1';
 import * as Camera from './dungeon-map-camera.js';
 import { BIOMES, drawWorld } from './dungeon-map-painter.js?v=20261130-background-v1';
 import { getDungeonMap, moveDungeonMember, strikeDungeonBeast, castDungeonSkill, switchDungeonLoadout, moveDungeonMemberRoute, getDungeonRoom, activateDungeonPortal, enterDungeonBoss, setDungeonBossReady, rescueDungeonTeammate, guardDungeonTeammate, claimDungeonBossReward, claimDungeonManualExp } from './dungeon-room.js';
@@ -420,6 +420,7 @@ class DungeonMapView{
     const index=Math.max(0,this.members().findIndex(m=>m.uid===this.uid));
     return this.map.spawnPads[index]||this.map.spawn;
   }
+  feedbackContext(){return this.map&&this.room?.status==='assembled'?JSON.stringify([this.roomId,this.room.dungeonArena||'exploration',this.map.layoutId||this.map.seed||'']):'';}
   updateMovementHUD(){
     const active=this.room?.status==='assembled';
     const holder=this.$('[data-dm-movement]');
@@ -445,6 +446,7 @@ class DungeonMapView{
     const hp=Number.isSafeInteger(own?.battleHealth)?
       Math.max(0,Math.min(maximum,own.battleHealth)):maximum;
     const downed=own?.downed===true||hp===0;
+    if(own&&active)syncBattleFeedback(this.root,this.feedbackContext(),'resource',{stamina,hp,maxHp:maximum,autoRegen:autoRegeneration});
     const health=this.$('[data-dm-health]');
     if(health){
       health.textContent=downed?'倒地 · 等待救援':'生命 '+hp+'/'+maximum;
@@ -626,6 +628,7 @@ class DungeonMapView{
         this.loadoutPending||this.strikePending||
         own?.downed===true||Number(own?.battleHealth)===0
     });
+    if(active)syncBattleSelection(this.root,this.feedbackContext());
     const toggle=this.$('[data-dm="loadouts"]');
     if(toggle){
       toggle.hidden=!active||!own?.dungeonLoadoutNames?.length;
@@ -1569,6 +1572,9 @@ class DungeonMapView{
         ' · 全體在線隊員各自走近確認後共同傳送':
       stage==='ready'?'🔑 已取得全隊共享密鑰 · 前往深處傳送陣':
       '◆ 前往地圖最深處，擊敗鎮鑰玄甲獸取得密鑰';
+    if(active)syncBattleFeedback(this.root,this.feedbackContext(),'objective',{
+      objective:JSON.stringify([stage,readyCount,requiredCount,encounter?.status]),bossPhase:bossFight&&boss?boss.phase||1:null
+    });
     node.classList.toggle('is-ready',stage==='ready');
     node.classList.toggle('is-open',stage==='open');
     button.hidden=bossFight||!active||!progress||stage==='sealed';
@@ -1899,7 +1905,7 @@ class DungeonMapView{
     if(this.frame)cancelAnimationFrame(this.frame);
     this.frame=0;
     this.clearLiveManualXp();
-    if(this.root)this.root.hidden=true;
+    if(this.root){resetBattleFeedback(this.root);this.root.hidden=true;}
     this.map=null;this.room=null;this.roomId='';this.uid='';this.manualGrowthState=null;
     const focus=this.previousFocus;this.previousFocus=null;
     if(focus?.isConnected)focus.focus({preventScroll:true});
