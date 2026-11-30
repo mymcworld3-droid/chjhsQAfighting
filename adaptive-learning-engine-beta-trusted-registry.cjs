@@ -207,7 +207,7 @@ function productionModelRouter(env=process.env,base=require('./ai-router.js')){
 }
 function productionRegistry(env=process.env,db){
  const key=env.ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY;
- if(!key||env.ADAPTIVE_BETA_TRUSTED_REGISTRY_ENABLED!=='1')return null;
+ if(!require('./adaptive-learning-engine-beta-api.cjs').productionTrustConfigured(env))return null;
  if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1')fail();
  db??=require('./adaptive-learning-engine-beta-privacy.cjs').resolveCleanupStore(env);
  const credential=dedicatedCredential(env);
@@ -215,6 +215,6 @@ function productionRegistry(env=process.env,db){
 }
 function productionEditor(env=process.env){
  // Lazy resolution: disabled deployments/catalog previews never need D1.
- return require('./adaptive-learning-engine-beta-scope-editor.cjs').createEditor({resolveEvidence:async selection=>{const r=productionRegistry(env);return r?r.resolveEvidence(selection):{records:[],boundaryRecords:[]};}});
+ return require('./adaptive-learning-engine-beta-scope-editor.cjs').createEditor({resolveEvidence:async selection=>{if(env.NODE_ENV==='production'&&!require('./adaptive-learning-engine-beta-api.cjs').productionStorageConfigured(env))return {records:[],boundaryRecords:[]};const r=productionRegistry(env);return r?r.resolveEvidence(selection):{records:[],boundaryRecords:[]};}});
 }
 module.exports={decode,verifySignedRegistry,createTrustedRegistry,productionRegistry,productionEditor,productionModelRouter};

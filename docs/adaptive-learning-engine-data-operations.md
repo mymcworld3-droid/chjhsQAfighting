@@ -121,3 +121,5 @@ Lite-only 政策：Beta 隔離診斷改用專用 Gemini Flash-Lite 憑證，原�
 正式 Beta 的模型 worker 只讀 server-side ADAPTIVE_BETA_GEMINI_API_KEY，固定 Gemini 3.5/3.1 Flash-Lite，不使用一般遊戲 GEMINI_API_KEY(S)。獨立 model 簽署 payload 需增加 credentialHash=SHA256(專用 key 的原始 UTF-8 bytes)，由具合法授權的保管者私下計算並簽署；不得把 key 或 digest 放到公開 repo、聊天或稽核輸出。更換 key 必須重新簽署授權，舊收據不能使用。未配置 dedicated key 不允許模型；已核准供應不依賴模型。實際模型合約、適齡、保存政策及 key 所屬帳戶仍由管理者驗證。教師範圍的 membership、assignment、teacher role 與版號使用正式 D1 A 同一派發交易；不跨資料庫推定教師授權。正式 Beta gate 須有有效 Ed25519 公鑰及 registry enable；仍保持硬鎖 false。
 
 專用 key 若與一般遊戲 key 池相同，視為未配置；既有 router 期間更換 key 立即拒絕並須重新建立服務與簽署授權。正式匯入 model 授權若無專用 key 或未綁定 credentialHash 拒絕（撤回收據除外）。發布前順序、管理者設定及人工證據見 [release checklist](adaptive-learning-engine-release-checklist.md)。
+
+最新：使用者允許完整開發測試版，取代前述全域硬鎖與唯讀預覽限制。production 預設啟用，保留個別權限與資料防護，不因此啟用未授權 AI 或未核准題目。設定 ADAPTIVE_LEARNING_ENGINE_BETA=0 回退目錄，PREVIEW=0 同時關閉目錄。儲存與教師功能需要正式 D1 A 安全配置；未核對教材可保存草稿，不可確認或發題。正式審核清單仍未通過，無 Render 部署。

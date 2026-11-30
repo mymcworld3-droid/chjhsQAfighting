@@ -68,7 +68,7 @@ test('scope editor verifies only explicitly selected evidenced leaves; revocatio
 });
 
 test('early catalog access never reads trusted evidence or private store, never persists or confirms scopes',async()=>{
- const env={NODE_ENV:'production'},response=()=>({code:200,set(){},status(n){this.code=n;return this;},json(v){this.body=v;return this;}});
+ const env={NODE_ENV:'production',ADAPTIVE_LEARNING_ENGINE_BETA:'0'},response=()=>({code:200,set(){},status(n){this.code=n;return this;},json(v){this.body=v;return this;}});
  const run=async(body,verify=()=> 'u1')=>{const r=response();await E.createHandler({env,verify,storeFactory:()=>a.fail('private store touched'),editor:{preview:()=>a.fail('trusted evidence touched')}})({body},r);return r;};
  a.equal((await run({action:'catalog'},()=>null)).code,401);
  a.equal((await run({action:'catalog'})).body.ok,true);

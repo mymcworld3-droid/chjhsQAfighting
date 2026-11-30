@@ -532,3 +532,6 @@
 
 ### 搶先體驗（使用者允許先公開，2026-11-30）
 - 25919c6 四個 workflow、21 checks 全部成功。使用者同意先將尚未公開的專案內 Beta 介面開放；正式派發硬鎖不變。新增獨立登入後 catalog-preview 狀態與只讀 scope-editor 三項 action，僅可瀏覽教材、查看觀念、暫時勾選，不讀取正式證據/個人資料、不寫入、不呼叫 AI；正式 status、study、scope-inputs 及保存仍封鎖。可用 ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW=0 緊急關閉。新增 server 與 browser 合成測試；CI 待查。未修改 repo 可見性、未部署 Render、未重跑正式稽核；24 skipped、25 blocked、26正式發布 locked。
+
+### 完整開發測試版（使用者明確授權，2026-11-30）
+- 最新基準 80f0722：5 workflows / 22 checks 全成功。依使用者要求解除整體發布硬鎖，production 預設啟用完整登入後 Beta；ADAPTIVE_LEARNING_ENGINE_BETA=0 可退回唯讀目錄，另設 PREVIEW=0 可全部隱藏。這不是正式驗收通過。保留 D1 A、sticky storage、lifecycle、身分、教師權限、獨立 signed source/curriculum/supply/rights/model、審核、配額及撤回；缺憑證／合法證據只限制該功能，不隱藏整體入口，不生成假核准。新增設定訊息、實際 worker preparation 狀態。私人照片與複雜文字外送仍須另行適齡／隱私授權；無正式資料或模型呼叫。本輪不部署 Render，不觸發正式稽核；24 skipped、25正式驗收 blocked、26僅開發測試開放、正式驗收未批准。CI待確認。

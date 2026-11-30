@@ -5,7 +5,7 @@ const {createWorker}=require('./adaptive-learning-engine-beta-prefetch.cjs');
 const {createEditor}=require('./adaptive-learning-engine-beta-scope-editor.cjs');
 const Ledger=require('./adaptive-learning-engine-beta-study-ledger.cjs');
 const {createReferenceCacheService}=require('./adaptive-learning-engine-beta-reference-cache.cjs');
-const {betaEnabled}=require('./adaptive-learning-engine-beta-api.cjs');
+const {betaEnabled,betaConfiguration,productionStorageConfigured}=require('./adaptive-learning-engine-beta-api.cjs');
 const {resolveCleanupStore}=require('./adaptive-learning-engine-beta-privacy.cjs');
 const {createHash}=require('node:crypto');
 const path='/api/adaptive-learning-engine-beta/study';
@@ -59,7 +59,7 @@ function createPreviewService({db,verify,editor=createEditor(),workerFactory=cre
  return {queue,worker};
 }
 function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),serviceFactory=()=>{
- if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1'||(env.NODE_ENV==='production'&&env.ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED!=='1'))throw err('study-storage-unavailable',503);
+ if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1'||(env.NODE_ENV==='production'&&!productionStorageConfigured(env)))throw err('beta-storage-not-configured',503);
  const db=resolveCleanupStore(env),trusted=require('./adaptive-learning-engine-beta-trusted-registry.cjs');
  const registry=trusted.productionRegistry(env,db);
  const {createTeacherReader,createTransactionalTeacherReader}=require('./adaptive-learning-engine-beta-scope-inputs.cjs');
@@ -84,11 +84,13 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
    if(!((['next','prefetch','history','undo-exclusion'].includes(b.action)&&exact(b,common))||(b.action==='report'&&exact(b,[...common,'presentationId','issueType','description']))||(b.action==='report-status'&&exact(b,[...common,'reportId']))||(b.action==='exclude'&&exact(b,[...common,'reportId','conceptId','phrase']))||(b.action==='answer'&&exact(b,[...common,'presentationId','submission']))||(['skip','hint'].includes(b.action)&&exact(b,[...common,'presentationId']))))throw err('study-request-invalid',400);
    const {queue,worker}=await serviceFactory(),session=await queue.forRequest(req);
    let result;
+   const preparationReason=()=>{const configuration=betaConfiguration(env);return !configuration.trust?'trusted-registry-not-configured':!configuration.modelConfigured?'model-configuration-missing':null;};
    if(b.action==='next'){
     result=await session.nextStudy(b.scopeId,b.scopeRevision);
     if(result.status==='preparing'){
-     await worker.tick([{req,scopeId:b.scopeId,scopeRevision:b.scopeRevision,sessionId:Q.studySessionId(b.scopeId,b.scopeRevision)}]);
+     const prepared=await worker.tick([{req,scopeId:b.scopeId,scopeRevision:b.scopeRevision,sessionId:Q.studySessionId(b.scopeId,b.scopeRevision)}]);
      result=await session.nextStudy(b.scopeId,b.scopeRevision);
+     if(result.status==='preparing')result={...result,preparationStatus:prepared?.[0]?.status??'preparing',...(env.NODE_ENV==='production'?{configurationNotice:preparationReason()}:{})};
     }
    }else if(b.action==='prefetch'){
     await worker.tick([{req,scopeId:b.scopeId,scopeRevision:b.scopeRevision,sessionId:Q.studySessionId(b.scopeId,b.scopeRevision)}]);
@@ -104,7 +106,7 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
    return res.json({ok:true,...result});
   }catch(e){
    const status=[400,401,403,404,409,429].includes(e?.status)?e.status:503;
-   return res.status(status).json({ok:false,error:status===503?'study-unavailable':typeof e?.code==='string'?e.code:'study-request-failed'});
+   return res.status(status).json({ok:false,error:status===503?(e?.code==='beta-storage-not-configured'?e.code:'study-unavailable'):typeof e?.code==='string'?e.code:'study-request-failed'});
   }
  };
 }

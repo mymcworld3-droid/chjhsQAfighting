@@ -4,7 +4,7 @@ const {PROJECT_IDS,adminProject}=require('./firebase-admin-projects.cjs');
 const {getD1Store}=require('./d1-store.cjs');
 const {purgeOwnerBatch,requireD1,createStore}=require('./adaptive-learning-engine-beta-store.cjs');
 const {isUid}=require('./adaptive-learning-engine-beta-contract.cjs');
-const {betaEnabled}=require('./adaptive-learning-engine-beta-api.cjs');
+const {betaEnabled,productionStorageConfigured}=require('./adaptive-learning-engine-beta-api.cjs');
 const error=(status)=>Object.assign(Error('Beta cleanup unavailable'),{status});
 async function verifyDeletionIdentity(req,{resolve=()=>adminProject('A'),now=Date.now}={}){
   const bearer=/^Bearer ([A-Za-z0-9_.-]+)$/.exec(String(req.get?.('authorization')||''));
@@ -33,8 +33,8 @@ function resolveCleanupStore(env=process.env,store=getD1Store){
 }
 function createProductionStore({env=process.env,verify,store=getD1Store}={}){
   // Do not write to Firestore A even if the old game still uses it.
-  if(!betaEnabled(env)||env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1')throw error(503);
-  if(env.NODE_ENV==='production'&&env.ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED!=='1')throw error(503);
+  if(!betaEnabled(env)||env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1')throw Object.assign(error(503),{code:'beta-storage-not-configured'});
+  if(env.NODE_ENV==='production'&&!productionStorageConfigured(env))throw Object.assign(error(503),{code:'beta-storage-not-configured'});
   const db=resolveCleanupStore(env,store);
   return createStore({db,verify});
 }

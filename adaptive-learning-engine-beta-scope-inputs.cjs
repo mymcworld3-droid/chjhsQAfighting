@@ -6,7 +6,7 @@ const {randomUUID,createHash}=require('node:crypto');
 const C=require('./adaptive-learning-engine-beta-contract.cjs');
 const E=require('./adaptive-learning-engine-beta-scope-editor.cjs');
 const V=require('./adaptive-learning-engine-beta-scope-image.cjs');
-const {betaEnabled}=require('./adaptive-learning-engine-beta-api.cjs');
+const {betaEnabled,productionStorageConfigured}=require('./adaptive-learning-engine-beta-api.cjs');
 const {createProductionStore}=require('./adaptive-learning-engine-beta-privacy.cjs');
 const {createScopeParser}=require('./adaptive-learning-engine-beta-scope-parser.cjs');
 const {playerRepository}=require('./server-repositories.cjs');
@@ -203,7 +203,7 @@ function createInputs({editor=E.createEditor(),resolveClassroom=()=>playerReposi
  }
  return {save,undo,previews,classes,assignments,designate,increment:async(parts,raw)=>incrementPlan(await previews(parts),parts,raw),teacher:teacherReader};
 }
-function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),storeFactory=()=>createProductionStore({env,verify}),inputs=createInputs({editor:require('./adaptive-learning-engine-beta-trusted-registry.cjs').productionEditor(env)}),vision=V.createVision(),parse=createScopeParser()}={}){
+function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),storeFactory=()=>createProductionStore({env,verify}),inputs=createInputs({editor:require('./adaptive-learning-engine-beta-trusted-registry.cjs').productionEditor(env),resolveClassroom:()=>require('./server-repositories.cjs').playerRepository.resolve({env}).db}),vision=V.createVision(),parse=createScopeParser()}={}){
  return async(req,res)=>{
   res.set('Cache-Control','private, no-store');
   if(!betaEnabled(env))return res.status(404).json({ok:false,error:'beta-disabled'});
@@ -212,6 +212,7 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
    if(!betaEnabled(env))fail('beta-disabled',404);
    const b=req.body;if(!b||typeof b!=='object'||Array.isArray(b)||JSON.stringify(b).length>(b.action==='image'?2800000:35000))fail('invalid-request');
    let result;
+   if(env.NODE_ENV==='production'&&['classes','assignments','designate','teacher'].includes(b.action)&&!productionStorageConfigured(env))fail('beta-storage-not-configured',503);
    if(keys(b,['action','image','consent'])&&b.action==='image')result={draft:await vision({image:b.image,consent:b.consent})};
    else if(keys(b,['action','text'])&&b.action==='parse')result={draft:await parse(b.text)};
    else if(keys(b,['action','parts','text'])&&b.action==='increment')result={plan:await inputs.increment(b.parts,b.text)};

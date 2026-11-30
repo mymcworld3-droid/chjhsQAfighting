@@ -63,9 +63,9 @@ test('stage8 wrong question lookup owner-scoped and intersects current confirmed
  a.deepEqual((await one.wrongConcepts('s1',1)).conceptIds,['c1']);await a.rejects(two.wrongConcepts('s1',1),e=>e.status===409);
  await one.append('scope',{...s,revision:2});await a.rejects(one.wrongConcepts('s1',1),e=>e.status===409);
 });
-test('stage8 route is release-locked before any auth or image operation',async()=>{
+test('stage8 explicitly disabled route blocks auth and image operation',async()=>{
  const res={code:200,set(){},status(n){this.code=n;return this;},json(x){this.body=x;return this;}};
- await I.createHandler({env:{NODE_ENV:'production',ADAPTIVE_LEARNING_ENGINE_BETA:'1'},verify:()=>a.fail('auth invoked'),vision:()=>a.fail('image invoked')})({body:{action:'image',image:png(),consent:true}},res);
+ await I.createHandler({env:{NODE_ENV:'production',ADAPTIVE_LEARNING_ENGINE_BETA:'0'},verify:()=>a.fail('auth invoked'),vision:()=>a.fail('image invoked')})({body:{action:'image',image:png(),consent:true}},res);
  a.equal(res.code,404);
 });
 
@@ -114,4 +114,11 @@ test('teacher assignment reader reuses the caller transaction and denies changed
  a.deepEqual((await run('u1')).points,[n.name]);a.ok(!JSON.stringify(await run('u1')).includes('private fixture'));
  await a.rejects(run('u2'),e=>e.status===403);await a.rejects(run('u1',{...ref,version:2}),e=>e.status===409);
  await db.doc('classroomTeacherAccounts/teacher').set({status:'revoked'});await a.rejects(run('u1'),e=>e.status===403);
+});
+
+test('open production scope inputs keep teacher data and photo processing individually guarded',async()=>{
+ const env={NODE_ENV:'production'},r={code:200,set(){},status(n){this.code=n;return this;},json(v){this.body=v;return this;}};
+ const handler=I.createHandler({env,verify:()=> 'u1',inputs:{classes:()=>a.fail('teacher storage touched')},storeFactory:()=>a.fail('private store touched')});
+ await handler({body:{action:'classes'}},r);a.equal(r.code,503);a.equal(r.body.error,'beta-storage-not-configured');
+ await handler({body:{action:'image',image:png(),consent:true}},r);a.equal(r.code,503);a.equal(r.body.error,'gemini-private-image-unverified');
 });

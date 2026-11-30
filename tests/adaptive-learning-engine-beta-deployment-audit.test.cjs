@@ -2,7 +2,7 @@
 // Fixture responses only; the audit CLI is not run against production by CI.
 const test=require('node:test'),assert=require('node:assert/strict');
 const {audit,d1Probe,rulesProbe}=require('../scripts/audit-adaptive-beta-deployment.cjs');
-const env={GAME_DATA_BACKEND:'d1',D1_WORKER_URL:'https://gateway.example.invalid',D1_SERVICE_TOKEN:'private-token-'.repeat(3),ADAPTIVE_LEARNING_ENGINE_BETA:'1'};
+const env={GAME_DATA_BACKEND:'d1',D1_WORKER_URL:'https://gateway.example.invalid',D1_SERVICE_TOKEN:'private-token-'.repeat(3),ADAPTIVE_LEARNING_ENGINE_BETA:'0'};
 const ruleToken='secret-fixture-token',project='question-learning',name='projects/'+project+'/rulesets/fixture',release='projects/'+project+'/releases/cloud.firestore';
 const resolve=()=>({app:{options:{projectId:project,credential:{getAccessToken:async()=>({access_token:ruleToken})}}},db:{listCollections:async()=>[{id:'users'}]}});
 const response=(status,body)=>({status,ok:status>=200&&status<300,json:async()=>body});
@@ -47,4 +47,9 @@ test('wrong ruleset project or gateway credentials never cause unsafe outbound r
   }
   const result=await audit({env:{},resolve:()=>{throw Error('private-secret');},fetchFn:()=>assert.fail('missing credentials')});
   assert.equal(result.readOnlyChecksPassed,false);assert.ok(!JSON.stringify(result).includes('private-secret'));
+});
+
+test('read-only audit does not mistake intentionally open development Beta for closed formal acceptance',async()=>{
+ const result=await audit({env:{...env,ADAPTIVE_LEARNING_ENGINE_BETA:'1'},resolve,fetchFn:fixture([])});
+ assert.equal(result.productionBetaEnabled,true);assert.equal(result.readOnlyChecksPassed,false);assert.equal(result.stage2Approval,false);
 });

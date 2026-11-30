@@ -59,3 +59,6 @@
 
 ## 6. 搶先體驗與正式發布分離（2026-11-30）
 使用者允許先開放專案內的登入後教材目錄預覽。獨立 /preview-status 與 scope-editor read-only catalog/books/preview 不使用私有儲存庫、正式來源或模型。勾選僅存在於目前開啟的畫面；不得儲存、作答或修改教師範圍。ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW=0 可關閉此入口。正式 status/派發、正式題庫及第26階段硬鎖完全不變。這不是正式合規或品質驗收；部署仍需另行操作。
+
+## 7. 最新使用者決策：完整開發測試版（取代本文件前述全域硬鎖條款）
+正式服務程式中的整體硬鎖移除，production 預設開放登入後完整開發測試介面；不代表第24–25實測通過或正式產品批准。ADAPTIVE_LEARNING_ENGINE_BETA=0 退回 catalog-only；同時 ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW=0 全部隱藏。資料保存與教師功能仍須安全 D1 A / lifecycle；確認 scope 與派發仍須合法獨立簽署教材及題目；模型仍須獨立 Lite 憑證、授權、配額。設定不足顯示狀態、不得冒充核准。上述正式驗收證據及管理者事項不取消。人工稽核仍維持手動，不在本輪執行。未部署 Render。
