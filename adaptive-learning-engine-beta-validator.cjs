@@ -196,7 +196,7 @@ function createValidator({authorize=()=>false,router=require('./ai-router.js'),e
     const assessmentHash=quality.assessment?hash(quality.assessment):null;
     reviews.push(review('quality',quality.decision,quality.reason+(assessmentHash?':'+assessmentHash:'')));
     if(result.decision!=='passed'||quality.decision!=='passed')return quarantined(result.decision!=='passed'?result.reason:quality.reason,reviews);
-    return {status:'pending-governance',questionHash,reviews,qualityAssessment:quality.assessment,qualityAssessmentHash:assessmentHash,requiredReviews:[],requiredGovernance:true,usableForDelivery:false,usableForGeneration:false};
+    return {status:'pending-governance',questionHash,candidateHash:candidateKey,reviews,qualityAssessment:quality.assessment,qualityAssessmentHash:assessmentHash,requiredReviews:[],requiredGovernance:true,usableForDelivery:false,usableForGeneration:false};
    }
    if(result.decision!=='passed')return quarantined(result.reason,reviews);
    return {status:'pending-quality',questionHash,reviews,requiredReviews:['quality'],usableForDelivery:false,usableForGeneration:false};

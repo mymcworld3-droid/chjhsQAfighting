@@ -254,16 +254,24 @@ test('stage15 12000 deterministic seeds, exact arithmetic and fixed structures a
  a.equal(structures.size,6);a.throws(()=>Supply.instantiate('eval',scopeHash('x')));a.throws(()=>Supply.instantiate('dot-direct','arbitrary code'));
 });
 async function supplyFixture(f,{entry=null,rightsPatch={},historyRows=[],onPool,policyPatch={}}={}){
- const policy={revision:1,validatorVersion:'validator-v1',generatorVersions:['fixture-gen',Supply.VERSION],reviewerVersions:{deterministic:'det-v1','blind-solve':'blind-v1',quality:'quality-v1'},...policyPatch};
+ const policy={revision:1,validatorVersion:Verify.VERSION,generatorVersions:['fixture-gen',Supply.VERSION],reviewerVersions:{deterministic:Verify.DETERMINISTIC,'blind-solve':Verify.BLIND,quality:Quality.VERSION},...policyPatch};
  const state={poolRevision:1,entries:entry?[entry]:[],history:{revision:1,recent:historyRows},policy,rightsPatch,calls:0};
  const run=Supply.createSupplyService({editor:f.editor,loadPool:async(targets,modes)=>{state.calls++;a.ok(!/PRIVATE|0912345678|ownerId|scopeId|rawInput/.test(JSON.stringify([targets,modes])));if(onPool)await onPool(state);return {revision:state.poolRevision,entries:structuredClone(state.entries)};},readPolicy:async()=>state.policy,loadHistory:async()=>state.history,loadState:async()=>null,loadMetrics:async()=>[],now:()=>1000,
  lookupRights:async()=>{const q=state.entries[0]?.question;return q?{questionHash:Supply.questionHash(q),sourceKind:q.sourceKind,revoked:false,groundingDerived:false,rightsVerified:true,allowDelivery:true,evidenceId:'fixture-rights',validUntil:2000,referenceIds:q.referenceIds,...state.rightsPatch}:null;}});
  return {state,run:(opt={})=>run(f.session,'u1',{scopeId:f.scope.scopeId,scopeRevision:1},opt)};
 }
 function approvedFixture(f){
- const q={schemaVersion:1,createdAt:100,questionId:'approved-fixture',language:'zh-TW',type:'numeric',stem:'平面向量 (2,3) 與 (4,5) 的內積為何？',options:[],answer:{value:23,tolerance:0,unit:''},solution:'2×4+3×5=23。',conceptIds:[f.n.id],primaryConceptId:f.n.id,assessmentMode:f.request.assessmentMode,difficulty:2,prerequisiteSkills:[],sourceKind:'verified_original_no_reference',referenceIds:[],structureFingerprint:scopeHash('approved'),validationStatus:'approved',generatorVersion:'fixture-gen',validatorVersion:'validator-v1',scopeCompatibility:[{editionId:f.scope.editionIds[0],concepts:[{...f.scope.conceptVersions[0]}]}],revision:1};
- const h=Supply.questionHash(q),reviews=['deterministic','blind-solve','quality'].map((stage,i)=>({schemaVersion:1,createdAt:110,id:'review'+i,questionId:q.questionId,questionRevision:1,questionHash:h,validatorVersion:q.validatorVersion,stage,decision:'passed',reason:'synthetic fixture only',reviewerVersion:['det-v1','blind-v1','quality-v1'][i]}));
- return {question:q,reviews,approval:{status:'approved',revoked:false,questionHash:h,questionId:q.questionId,questionRevision:1,validatorVersion:q.validatorVersion,independentReviewsVerified:true,privacyVerified:true,scopeVerified:true,validUntil:2000,reviewHashes:reviews.map(scopeHash)}};
+ const q={schemaVersion:1,createdAt:100,questionId:'approved-fixture',language:'zh-TW',type:'numeric',stem:'平面向量 (2,3) 與 (4,5) 的內積為何？',options:[],answer:{value:23,tolerance:0,unit:''},solution:'2×4+3×5=23。',conceptIds:[f.n.id],primaryConceptId:f.n.id,assessmentMode:f.request.assessmentMode,difficulty:2,prerequisiteSkills:[],sourceKind:'verified_original_no_reference',referenceIds:[],structureFingerprint:scopeHash('approved'),validationStatus:'approved',generatorVersion:'fixture-gen',validatorVersion:Verify.VERSION,scopeCompatibility:[{editionId:f.scope.editionIds[0],concepts:[{...f.scope.conceptVersions[0]}]}],revision:1};
+ const pendingQuestion={...q,validationStatus:'pending',validatorVersion:null};
+ const h=Supply.questionHash(q),ph=Supply.questionHash(pendingQuestion),raw=qualityReply(pendingQuestion);
+ const qualityAssessment={rubricVersion:Quality.VERSION,scores:raw.scores,actualConcepts:raw.actualConcepts,prerequisiteConceptIds:raw.prerequisiteConceptIds,prerequisiteTools:raw.prerequisiteTools,assessmentMode:raw.assessmentMode,difficulty:raw.difficulty,contextKind:raw.contextKind,optionChecks:raw.optionChecks};
+ const rh=scopeHash(qualityAssessment),reviews=['deterministic','blind-solve','quality'].map((stage,i)=>{
+  const reason=['structure-only-passed','blind-agreement-not-approval','quality-rubric-passed-not-approval:'+rh][i];
+  return {schemaVersion:1,createdAt:110,id:'review:'+scopeHash([q.validatorVersion,ph,stage,'passed',reason]),questionId:q.questionId,questionRevision:1,questionHash:ph,validatorVersion:q.validatorVersion,stage,decision:'passed',reason,reviewerVersion:[Verify.DETERMINISTIC,Verify.BLIND,Quality.VERSION][i]};
+ });
+ // Synthetic test-only independent registry receipt, never written to a live store.
+ const approval={status:'approved',revoked:false,evidenceId:'fixture-governance',independentAuthorizationVerified:true,questionHash:h,pendingQuestionHash:ph,candidateHash:scopeHash([pendingQuestion,null,[]]),qualityAssessmentHash:rh,questionId:q.questionId,questionRevision:1,validatorVersion:q.validatorVersion,policyRevision:1,independentReviewsVerified:true,privacyVerified:true,scopeVerified:true,validUntil:2000,reviewHashes:reviews.map(scopeHash)};
+ return {question:q,pendingQuestion,reviews,qualityAssessment,approval,governance:{version:Governance.VERSION,status:'active',revision:1,questionId:q.questionId,questionRevision:1,questionHash:h,approvalHash:scopeHash(approval)}};
 }
 test('stage15 actual stage13 scheduler reuses reviewed versioned pool, never delivers directly',async()=>{
  const f=await fixture(),entry=approvedFixture(f),g=await supplyFixture(f,{entry});
@@ -440,4 +448,69 @@ test('stage17 authorization scope mutation and deterministic rejection fail clos
  const f=await fixture(),denied=await qualityFixture(f,{permission:()=>({education:true,questionValidation:true,blindSolve:true})});await a.rejects(denied.run(),e=>e.code==='validation-not-authorized');a.equal(denied.state.qualityCalls,0);a.equal(denied.state.blindCalls,0);
  const bad=await qualityFixture(f,{candidate:pending(f,{answer:{value:23,tolerance:99,unit:''}})});a.equal((await bad.run()).reason,'excessive-answer-tolerance');a.equal(bad.state.qualityCalls,0);
  const changed=await qualityFixture(f,{qualityReplyFn:()=>{f.change({...f.scope,revision:2});return JSON.stringify(qualityReply(changed.state.candidate.question));}});await a.rejects(changed.run(),e=>e.code==='stale-scope-revision');
+});
+
+
+// Stage 18: controlled registry fixtures, never a real approval.
+const Governance=require('../adaptive-learning-engine-beta-governance.cjs');
+test('stage18 pending bytes, actual rubric hash and independent review receipt bind approved projection',async()=>{
+ const f=await fixture(),e=approvedFixture(f),g=await supplyFixture(f,{entry:e});
+ a.equal(Governance.verifyEntry(e,g.state.policy,1000),true);
+ for(const mutate of [
+  x=>delete x.pendingQuestion,x=>x.pendingQuestion.stem+='另有條件',x=>x.question.solution+='竄改',
+  x=>x.qualityAssessment.scores.clarity=3,x=>x.qualityAssessment.actualConcepts[0].reasoningSteps=['compute'],
+  x=>x.reviews[0].questionHash=x.approval.questionHash,x=>x.reviews[1].decision='uncertain',x=>x.reviews[2].reviewerVersion='stale',
+  x=>x.reviews[2]=x.reviews[1],x=>x.approval.independentAuthorizationVerified=false,x=>x.approval.validUntil=1000,
+  x=>x.approval.candidateHash='0'.repeat(64),x=>x.governance.questionRevision++,x=>x.approval.revoked=true,
+  x=>x.governance.status='quarantined',x=>x.governance.status='withdrawn',x=>x.governance.status='superseded']){
+  const copy=structuredClone(e);mutate(copy);a.equal(Governance.verifyEntry(copy,g.state.policy,1000),false);
+ }
+ a.equal(Governance.verifyEntry(e,{...g.state.policy,revision:2},1000),false);
+ const candidate=pending(f),validator=await qualityFixture(f,{candidate}),result=await validator.run();
+ a.equal(result.status,'pending-governance');a.equal(result.candidateHash,scopeHash([candidate.question,null,[]]));
+ a.equal(result.usableForDelivery,false);a.equal(Object.hasOwn(result,'approval'),false);
+});
+test('stage18 exact, shuffled options, fullwidth text, number variants and distinct structures',async()=>{
+ const f=await fixture(),q={...approvedFixture(f).question,type:'single',stem:'求平面向量（２，３）的內積。',options:['6','12','20'],answer:{indices:[0]}};
+ const other={...q,questionId:'different',stem:'求平面向量(2,3)的內積!',options:['20','6','12'],answer:{indices:[1]}};
+ const a1=Governance.fingerprints(q),a2=Governance.fingerprints(other);
+ a.equal(a1.exact,a2.exact);
+ const changed={...other,stem:'求平面向量(7,8)的內積!',options:['56','14','20']};
+ a.equal(Governance.fingerprints(changed).numbers,a1.numbers);
+ const h={recent:[{questionId:q.questionId,structureFingerprint:q.structureFingerprint,fingerprints:a1}]};
+ a.equal(Governance.recentDecision(other,null,h,1000).allowed,false);
+ a.equal(Governance.recentDecision(changed,null,h,1000).reason,'number-variant');
+ const distinct={...other,stem:'比較兩個向量的方向是否一致',options:['平行','垂直','相反'],structureFingerprint:scopeHash('new')};
+ a.equal(Governance.recentDecision(distinct,null,h,1000).allowed,true);
+});
+test('stage18 20 exact and 5 structure windows, lexical similarity and invalid history',async()=>{
+ const f=await fixture(),q=approvedFixture(f).question,fp=Governance.fingerprints(q);
+ const row={questionId:'old-id',structureFingerprint:q.structureFingerprint};
+ const fill=Array.from({length:19},(_,i)=>({questionId:'old-'+i,structureFingerprint:scopeHash('other'+i)}));
+ a.equal(Governance.recentDecision(q,null,{recent:[row,...fill]},1000).allowed,true);
+ a.equal(Governance.recentDecision(q,null,{recent:[...fill.slice(0,15),row,...fill.slice(15)]},1000).reason,'structure-repeat');
+ a.equal(Governance.recentDecision(q,null,{recent:[{...row,fingerprints:fp},...fill]},1000).allowed,false);
+ a.equal(Governance.recentDecision(q,null,{recent:[row,...fill,row]},1000).reason,'invalid-history');
+ const long={...q,stem:'已知兩個平面向量的座標，請依照已給條件計算兩個向量內積，並核對每一項乘積以及最後的加總結果。'};
+ const near={...long,questionId:'near',stem:long.stem.replace('核對','檢查'),structureFingerprint:scopeHash('new')};
+ a.equal(Governance.recentDecision(near,null,{recent:[{...row,fingerprints:Governance.fingerprints(long)}]},1000).reason,'lexical-near-repeat');
+});
+test('stage18 wrong review exception requires exact approved bytes and trusted due incorrect history',async()=>{
+ const f=await fixture(),e=approvedFixture(f),q=e.question,h={recent:[{questionId:q.questionId,questionRevision:q.revision,questionHash:Supply.questionHash(q),outcome:'incorrect',structureFingerprint:q.structureFingerprint,stemHashes:Cache.stemFingerprints(q.stem),fingerprints:Governance.fingerprints(q,e.qualityAssessment)}],reviewIntent:{status:'unresolved',questionId:q.questionId,questionRevision:q.revision,questionHash:Supply.questionHash(q),dueAt:999}};
+ a.equal(Governance.recentDecision(q,e.qualityAssessment,h,1000).reason,'due-wrong-review');
+ for(const bad of [{...h,reviewIntent:{...h.reviewIntent,dueAt:1001}},{...h,reviewIntent:{...h.reviewIntent,questionHash:'0'.repeat(64)}},{...h,recent:[{...h.recent[0],outcome:'correct'}]}])a.equal(Governance.recentDecision(q,e.qualityAssessment,bad,1000).allowed,false);
+ a.equal(Governance.recentDecision({...q,questionId:'other'},e.qualityAssessment,h,1000).allowed,false);
+ const g=await supplyFixture(f,{entry:e,historyRows:h.recent});g.state.history.reviewIntent=h.reviewIntent;
+ a.equal((await g.run({difficultyMin:2,difficultyMax:2})).status,'verified-candidate');
+ g.state.rightsPatch={revoked:true};a.notEqual((await g.run({difficultyMin:2,difficultyMax:2})).status,'verified-candidate');
+});
+test('stage18 governance terminal states, stale revision and source withdrawal never supply',async()=>{
+ const f=await fixture(),e=approvedFixture(f),g=await supplyFixture(f,{entry:e});
+ for(const kind of ['wrong-question','source-withdrawn','superseded']){
+  const event={expectedRevision:1,questionHash:e.governance.questionHash,kind,evidenceId:'fixture-event'};
+  const next=Governance.isolate(e.governance,event);a.equal(next.revision,2);a.equal(e.governance.status,'active');
+  a.throws(()=>Governance.isolate(next,event));a.throws(()=>Governance.isolate(e.governance,{...event,expectedRevision:0}));
+  g.state.entries=[{...e,governance:next}];a.notEqual((await g.run({difficultyMin:2,difficultyMax:2})).status,'verified-candidate');
+ }
+ g.state.entries=[e,{...e,question:{...e.question,revision:2}}];await a.rejects(g.run(),x=>x.code==='duplicate-pool-question');
 });

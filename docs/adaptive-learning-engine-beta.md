@@ -445,3 +445,9 @@ ScopeParser 輸出為 schemaVersion 1 的非持久 draft，與第2階段正式 s
 
 ### 第17階段實作界線（2026-11-30）
 獨立品質審核與盲解在確定性 gate 通過後並行，互不看對方輸出；品質可核對作者答案/解析，盲解仍只看題目。重用現行 scope/head/教師與來源證據前後重驗，只傳抽象合法參考及公開教材邊界。十維 rubric 必要各≥4/5、逐選項≥4，數值/無參考適用維度明確 null；重大錯誤否決，純閱讀/裝飾情境/未證時事隔離。實際考點及推理碼、先備工具、考查方式、五級難度須與已核對計畫相容。Gemini-only 30秒/3072 tokens、獨立 process-local 配額4併發/400日/每人40日/20分、額外品質用途授權預設拒絕。三關通過仍 pending-governance，不自動批准或發題；18須核對 pending hash 與 rubric hash 及治理、合法撤回。AI rubric 不等於人評，真實人工分層抽樣及門檻校準留24–25；無正式路由/持久寫入，不部署 Render、不開 Beta。
+
+
+### 第18階段治理實作補充（V1.2）
+- 以可信 server-only registry receipt 綁定原始 pending 題目全量 hash、candidate hash（含模板／參考 proof）、三個獨立 review hash、rubric hash、approved 投影全量 hash、policy revision、有效期及最新治理狀態。只允許 validationStatus/validatorVersion 改動，所有其他內容與 revision 必須相同；未具完整 receipt 一律拒絕，不替舊 approved 記錄補造證據。既有 licensed_original 須待獨立審核流程支援才可供應。
+- 近20題正規化題幹、排序不敏感選項、數字替換與同考點同模式文字三字元 shingle Jaccard≥0.85；近5題另驗解題結構及已審核推理碼/情境。僅保存有界 hash 指紋，不將歷史寫入共享池。相似度是保守詞面近似，非真正語意模型；錯題例外僅可信歷史中同版本同hash未解決錯題且到期，仍須完整權利、審核與範圍。無合格候選不降級放行。
+- 錯題隔離、來源撤回、版本取代為終止狀態，純狀態轉換拒絕 stale revision，不能復活；持久 CAS、管理端授權、跨實例撤回、原子派發與歷史更新於19/23完成。本階段未寫正式 registry、未發題、未自動核准，不呼叫模型；實際語意及人工校準留24–25。

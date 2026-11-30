@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：16（不含延後外部驗收）；當前第 17 階段：**in_progress，程式提交後待 CI**。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：17（不含延後外部驗收）；當前第 18 階段：**in_progress，程式提交後待 CI**。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -394,3 +394,10 @@
 - 第五批修正團本碎精結算 eligibility 引用 Growth.THRESHOLD，與 raid-room-api 當前120入場快照一致；團本公開招募、入場、票券、難度及碎精測試同步新座標；戰棋專用 fixture 可選修為，僅在已明確依賴金丹獎懲/生命的案例使用82，預設30及其他測試不變。未更動傷害/獎勵數值；舊活動房間未實際資料遷移，正式遷移仍依既有維護規範獨立驗證。第四/五批CI待查。
 
 - 第四批 ae98a0f 回歸 3629／3606 pass／22 fail／1 skipped；第五批 c71d29e 回歸 3629／3627 pass／1 fail／1 skipped。剩餘唯一失敗為 nascent-soul 靜態斷言仍要求舊68門檻，修正為要求正式 Growth.THRESHOLD 引用且實際值120（額外數值斷言），保留原碎精獎勵規則；完整 CI 仍待查。
+
+
+## 第18階段｜題目結構去重及審核題治理（2026-11-30）
+- 第17階段最終境界修正 1b728b0：21/21 CI，3629 tests／3628 pass／0 fail／1 skipped；最新 main 346648a：19/19 CI（包含新 campaign matrix）、3636 tests／3635 pass／0 fail／1 skipped。保留其間所有獨立改版。
+- 新增治理模組並接入15供應服務，17結果增加 candidateHash。可信 registry receipt 必須綁定 pending/approved 全量 hash、proof、三個獨立 review、rubric、policy revision、有效期與治理頭；只允許狀態/validatorVersion 變換，不自行生成批准或重寫舊 review。缺證據、撤回、過期、版本變動、低分及重複 head 均拒絕，權利及範圍前後重驗。
+- 20/5窗口、排序不敏感與換數字、結構及推理碼、保守詞面 Jaccard 門檻0.85；故意錯題例外限定可信到期未解決同hash題，仍受完整審核及權利 gate。舊歷史保留原指紋防護，後續持久歷史需記新版 hash。治理 terminal 事件無持久寫入；19/23接持久 CAS、授權、派發、撤回。語意近似為文字代理，不宣稱實測語意品質。
+- 新增5項工程測試（真實17輸出綁定、竄改/版本、選項/數字、20/5窗口、到期錯題及來源撤回、終止狀態）。測試 fixture 合成獨立批准只在測試內；沒有真人核准記錄、真實API、Render部署或公開Beta。CI待查。

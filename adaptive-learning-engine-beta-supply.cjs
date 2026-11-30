@@ -7,6 +7,7 @@ const S=require('./adaptive-learning-engine-beta-reference-search.cjs');
 const K=require('./adaptive-learning-engine-beta-knowledge.cjs');
 const P=require('./adaptive-learning-engine-beta-scheduler.cjs');
 const Cache=require('./adaptive-learning-engine-beta-reference-cache.cjs');
+const Governance=require('./adaptive-learning-engine-beta-governance.cjs');
 const VERSION='beta-parametric-v1';
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -59,20 +60,8 @@ function instantiate(id,seed){
 const questionHash=q=>hash(C.validate('question',q));
 // No self-approval: require existing trusted immutable independent reviews,
 // exact current hash and versions plus an independently authorized receipt.
-function reviewed(entry,policy,now){
- try{
-  const q=C.validate('question',entry.question);
-  if(q.validationStatus!=='approved'||!allowedOrigins.includes(q.sourceKind)||q.validatorVersion!==policy.validatorVersion||!policy.generatorVersions.includes(q.generatorVersion)||!Array.isArray(entry.reviews)||entry.reviews.length!==3)return false;
-  const h=questionHash(q),seen=new Set(),reviewers=new Set();
-  for(const raw of entry.reviews){
-   const v=C.validate('review',raw);
-   if(v.decision!=='passed'||v.questionId!==q.questionId||v.questionRevision!==q.revision||v.questionHash!==h||v.validatorVersion!==policy.validatorVersion||v.reviewerVersion!==policy.reviewerVersions[v.stage]||seen.has(v.stage)||reviewers.has(v.id))return false;
-   seen.add(v.stage);reviewers.add(v.id);
-  }
-  const a=entry.approval;
-  return stages.every(x=>seen.has(x))&&a?.status==='approved'&&a.revoked===false&&a.questionHash===h&&a.questionId===q.questionId&&a.questionRevision===q.revision&&a.validatorVersion===policy.validatorVersion&&a.independentReviewsVerified===true&&a.privacyVerified===true&&a.scopeVerified===true&&int(a.validUntil,now+1)&&eq(a.reviewHashes,entry.reviews.map(hash));
- }catch{return false;}
-}
+function reviewed(entry,policy,now){return Governance.verifyEntry(entry,policy,now);}
+
 function createSupplyService({editor,teacherReader,loadPool,readPolicy,lookupRights,loadHistory,loadState,loadMetrics,cache,now=Date.now}={}){
  if(![loadPool,readPolicy,lookupRights,loadHistory,loadState,loadMetrics,now].every(x=>typeof x==='function'))throw TypeError('trusted stage15 repositories required');
  const deps={editor,teacherReader};
@@ -109,7 +98,7 @@ function createSupplyService({editor,teacherReader,loadPool,readPolicy,lookupRig
   }
   async function history(){
    const h=await loadHistory(session,owner,request);
-   if(!h||!int(h.revision)||!Array.isArray(h.recent)||h.recent.length>20||h.recent.some(x=>!C.isId(x.questionId)||!hex(x.structureFingerprint)||!Array.isArray(x.stemHashes)||x.stemHashes.length!==2||!x.stemHashes.every(hex)))fail('supply-history-unavailable',503);
+   if(!h||!int(h.revision)||!Array.isArray(h.recent)||h.recent.length>20||h.recent.some(x=>!C.isId(x.questionId)||!hex(x.structureFingerprint)||!Array.isArray(x.stemHashes)||x.stemHashes.length!==2||!x.stemHashes.every(hex)||(x.fingerprints!=null&&!Governance.validFingerprint(x.fingerprints))))fail('supply-history-unavailable',503);
    return structuredClone(h);
   }
   async function snapshot(){
@@ -141,11 +130,14 @@ function createSupplyService({editor,teacherReader,loadPool,readPolicy,lookupRig
   }
   async function inventory(snap,fresh=false){
    const {p,h,rows}=snap,out=[],seen=new Set(),byId=new Map();
+   // Current trusted registry must not expose competing heads for one identity.
+   const heads=new Map();for(const e of rows.entries){const q=e?.question;if(C.isId(q?.questionId)){if(heads.has(q.questionId))fail('duplicate-pool-question');heads.set(q.questionId,q.revision);}}
    const linkMap=new Map(links.map(x=>[x.conceptId,x]));
    for(const e of rows.entries){
     if(!reviewed(e,p,clock()))continue;
-    const q=e.question;
-    if(q.conceptIds.length>4||q.prerequisiteSkills.length>12||!q.conceptIds.every(id=>linkMap.has(id))||!q.prerequisiteSkills.every(id=>linkMap.has(id))||!initial.assessmentModes.includes(q.assessmentMode)||recentQuestion(h,q)||recentStructure(h,q.structureFingerprint))continue;
+    const q=e.question,duplicate=Governance.recentDecision(q,e.qualityAssessment,h,clock());
+    if(!duplicate.allowed)continue;
+    if(q.conceptIds.length>4||q.prerequisiteSkills.length>12||!q.conceptIds.every(id=>linkMap.has(id))||!q.prerequisiteSkills.every(id=>linkMap.has(id))||!initial.assessmentModes.includes(q.assessmentMode)||(duplicate.reason!=='due-wrong-review'&&(recentQuestion(h,q)||recentStructure(h,q.structureFingerprint))))continue;
     const targets=[];
     for(const id of q.conceptIds){const t=await target(linkMap.get(id),q.assessmentMode,fresh);if(t)targets.push(t);}
     if(targets.length!==q.conceptIds.length||new Set(targets.map(t=>t.book.bookId)).size!==1||!q.scopeCompatibility.some(c=>c.editionId===targets[0].book.bookId&&c.concepts.length===targets.length&&c.concepts.every(x=>q.conceptIds.includes(x.conceptId)&&linkMap.get(x.conceptId)?.revision===x.revision)))continue;
@@ -164,7 +156,8 @@ function createSupplyService({editor,teacherReader,loadPool,readPolicy,lookupRig
     const t=await target(l,mode,fresh);if(!t)continue;
     for(const z of templates.filter(x=>x.kind===t.node.kind&&x.key===t.node.key&&x.mode===mode)){
      const seed=hash([VERSION,l.conceptId,l.revision,h.revision,z.id]),d=instantiate(z.id,seed);
-     if(recentStructure(h,d.structureFingerprint)||h.recent.some(x=>x.stemHashes.some((v,i)=>v===Cache.stemFingerprints(d.stem)[i])))continue;
+     const preview={...d,questionId:'param:'+hash([d.templateId,d.seed,l.conceptId,l.revision]),conceptIds:[l.conceptId],assessmentMode:mode,validationStatus:'pending'};
+     if(!Governance.recentDecision(preview,null,h,clock()).allowed||recentStructure(h,d.structureFingerprint)||h.recent.some(x=>x.stemHashes.some((v,i)=>v===Cache.stemFingerprints(d.stem)[i])))continue;
      if(!K.checkBoundary({concepts:[t.node,t.parent]},{skillId:t.node.id,confirmedIds:[l.conceptId],assessmentMode:mode,text:d.stem+'\n'+d.solution}).allowed)continue;
      const id='template:'+hash([z.id,l.conceptId,l.revision]);
      if(seen.has(id))fail('duplicate-template');seen.add(id);
