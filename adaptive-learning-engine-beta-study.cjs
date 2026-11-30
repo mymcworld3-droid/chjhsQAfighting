@@ -14,9 +14,11 @@ const exact=(o,k)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).len
 const err=(code,status)=>Object.assign(Error(code),{code,status});
 // Preview uses real registry only. Do not mint approvals or enable paid model calls.
 // Full governed reference/model repository injection remains a trusted server task.
-function createPreviewService({db,verify,editor=createEditor(),workerFactory=createWorker,referenceRegistry=null,signedStudySupply=null,modelAuthorize=()=>false,teacherReader,transactionalTeacherReader}){
+function createPreviewService({db,verify,editor=createEditor(),workerFactory=createWorker,referenceRegistry=null,signedStudySupply=null,trustedRegistry=null,strictProduction=false,modelAuthorize=()=>false,teacherReader,transactionalTeacherReader}){
  const authorize=async({operation})=>['dispatch','enqueue','worker','prefetch'].includes(operation);
- const queue=Q.createQueue({db,verify,authorize,editor,transactionalTeacherReader});
+ const registryVerifier=strictProduction?(trustedRegistry?.verifyDelivery??(()=>{throw err('queue-signed-evidence-unavailable',409);})):undefined;
+ const editorForTransaction=strictProduction?trustedRegistry?.editorForTransaction:undefined;
+ const queue=Q.createQueue({db,verify,authorize,editor,editorForTransaction,registryVerifier,transactionalTeacherReader});
  const registry=(kind,id)=>Q.registryRef(db,kind,id);
  const readRegistry=async(kind,id)=>(await registry(kind,id).get()).data();
  // Independent, server-authored reference registry only; missing receipts deny access.
@@ -32,8 +34,8 @@ function createPreviewService({db,verify,editor=createEditor(),workerFactory=cre
  };
  const cache=createReferenceCacheService({editor,teacherReader,...references});
  const repo={
-  readPolicy:async()=>(await registry('policy','current').get()).data(),
-  lookupRights:async(id)=>(await registry('rights',id).get()).data(),
+  readPolicy:strictProduction?(trustedRegistry?.readPolicy??(()=>null)):async()=>(await registry('policy','current').get()).data(),
+  lookupRights:strictProduction?(trustedRegistry?.lookupRights??(()=>null)):async(id)=>(await registry('rights',id).get()).data(),
   loadPool:async()=>{
    const rows=await db.collection('adaptiveEngineBetaV1_registry').where('question.validationStatus','==','approved').limit(257).get();
    if(rows.size>256)throw err('study-pool-capacity',503);
@@ -52,7 +54,7 @@ function createPreviewService({db,verify,editor=createEditor(),workerFactory=cre
    return {answerMs:times.length?times[Math.floor(times.length/2)]:15000,prepareMs:15000};
   }
  };
- const worker=workerFactory({db,verify,authorize,editor,teacherReader,transactionalTeacherReader,cache,repo,modelAuthorize});
+ const worker=workerFactory({db,verify,authorize,editor,editorForTransaction,registryVerifier,teacherReader,transactionalTeacherReader,cache,repo,modelAuthorize});
  return {queue,worker};
 }
 function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),serviceFactory=()=>{
@@ -60,7 +62,7 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
  const db=resolveCleanupStore(env),trusted=require('./adaptive-learning-engine-beta-trusted-registry.cjs');
  const registry=trusted.productionRegistry(env,db);
  const referenceRegistry=registry?.referenceRegistry??{authorize:()=>false,readRevision:()=>null,loadApproved:()=>null,lookupSource:()=>null,lookupReview:()=>null,lookupPatternReview:()=>null};
- return createPreviewService({db,verify,editor:trusted.productionEditor(env),referenceRegistry,signedStudySupply:registry?.referenceRegistry.loadStudySupply??(()=>[]),modelAuthorize:registry?registry.modelAuthorize:()=>false});
+ return createPreviewService({db,verify,editor:trusted.productionEditor(env),referenceRegistry,trustedRegistry:registry,strictProduction:true,signedStudySupply:registry?.referenceRegistry.loadStudySupply??(()=>[]),modelAuthorize:registry?registry.modelAuthorize:()=>false});
 }}={}){
  return async(req,res)=>{
   res.set('Cache-Control','private, no-store');

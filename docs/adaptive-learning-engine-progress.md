@@ -508,3 +508,9 @@
 - 補強正式 signed study-supply：僅抽象 scheduler descriptor，禁止題文及額外欄位；scope/graph/revision 綁定，未簽署不 fallback。dispatch 和唯讀 supply audit 對新來源另查 catalog head / patternReview / patternSemantic / snapshot hash；撤回、過期、指紋變更拒絕。新增合成整合測試（簽署匯入、dry run、權利不足、Grounding、語意 hash、快取、撤回、重播、descriptor 範圍）。
 
 - 291eccc regression 46421163412 成功；shared-hud Chromium 仍在 PvP 舊 data-continue 等待失敗（新 UI 已逐題批改），修正為明確答對 verdict + 下一題/返回戰場，維持兩題真實作答。ef44e78 regression 46421516228 成功。來源撤回補上 bounded source→catalog index（每來源最多32份），原子停用 affected catalog 並移除目前 D1 signed packet 原文，未受影響來源須取得新簽章 catalog；不修改玩家成績。正式備份/歷史資料保留清除仍需另行授權稽核。最新CI待查。
+
+
+### 第25階段｜正式派發簽章及交易一致性（2026-11-30）
+- 基準 b3a99c7 regression 46422179333、Tactical 46422179433、co-op 46422179239、Chromium shared-hud 通過；WebKit 46422181818 在暫停副本時鐘後等待武器槽逾時。測試保持伺服器權威，暫停時持續推送同 revision 真實房間快照至 UI 收到，不注入瀏覽器狀態、不跳過武器選擇。新 CI 待查。
+- 新增 production strict signed verifier：canonical question / rights / policy 不是信任來源，需每次核對 Ed25519 policy、candidate、supply envelope 與既有治理，所有參考須重新核對簽署 access/catalog、canonical reference/source/review/semantic，且持久撤回收據不得存在。新的 policy/supply 匯入保存簽署封包；匯入也使用同一 strict verifier。正式 queue / worker 共用 verifier，ready→dispatch→resume→hint→answer 皆驗證，供應選擇讀取也拒絕未簽署。教材證據改由 queue 的同一 D1 transaction 讀取；scope/教師/來源撤回錯誤轉入現有失效流程。舊開發 fixture 不受正式嚴格模式影響。
+- 合成測試覆蓋簽章竄改、權利修改、缺少 policy、撤回後 canonical 回復仍拒絕；未匯入真實資料、不呼叫模型、不重跑正式缺憑證稽核、不部署 Render。24/25 真實驗收尚未完成，26 硬鎖不變。

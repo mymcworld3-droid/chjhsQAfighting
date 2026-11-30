@@ -13,7 +13,7 @@ const {grade}=require('./adaptive-learning-engine-beta-grading.cjs');
 const Ledger=require('./adaptive-learning-engine-beta-study-ledger.cjs');
 const Reports=require('./adaptive-learning-engine-beta-report.cjs');
 const {betaCompensation}=require('./question-report-api.cjs');
-const withdrawn=e=>['queue-governance-unavailable','queue-rights-unavailable','queue-evidence-changed','queue-reference-withdrawn','queue-source-withdrawn','queue-question-boundary-mismatch','queue-question-scope-mismatch'].includes(e?.code);
+const withdrawn=e=>['queue-governance-unavailable','queue-rights-unavailable','queue-evidence-changed','queue-reference-withdrawn','queue-source-withdrawn','queue-question-boundary-mismatch','queue-question-scope-mismatch','queue-signed-evidence-unavailable','scope-graph-changed','reference-evidence-changed','reference-personal-boundary','reference-concept-unconfirmed','reference-concept-unresolved','teacher-scope-changed'].includes(e?.code);
 const VERSION='beta-queue-v1',LEASE_MS=60000,MAX_RETRIES=3,MAX_ACTIVE=10;
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const studySessionId=(scopeId,revision)=>'study:'+hash([scopeId,revision]);
@@ -35,11 +35,12 @@ function reset(w,at,reason){
  const retry=w.retryCount<MAX_RETRIES;
  return {...w,state:retry?'queued':'failed',retryCount:retry?w.retryCount+1:w.retryCount,lease:null,leaseUntil:null,claimKey:null,lastOp:null,updatedAt:at,failure:reason};
 }
-function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherReader,now=Date.now,uuid=randomUUID}={}){
+function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,registryVerifier=verifyRegistryEvidence,transactionalTeacherReader,now=Date.now,uuid=randomUUID}={}){
  requireD1(db);
  if(typeof verify!=='function'||typeof authorize!=='function'||typeof now!=='function'||typeof uuid!=='function')throw TypeError('trusted queue dependencies required');
  const clock=()=>{const t=now();if(!int(t)||t>Number.MAX_SAFE_INTEGER-LEASE_MS)fail('queue-clock-invalid',503);return t;};
  const ref=(k,o,id)=>privateRef(db,k,o,id);
+ const currentEditor=tx=>editorForTransaction?editorForTransaction(tx):editor;
  async function permission(req,owner,operation){
   if(await verify(req)!==owner||await authorize({operation,owner})!==true)fail('queue-not-authorized',403);
  }
@@ -67,7 +68,7 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
    return transactionalTeacherReader(tx,o,assignment);
   };
   const values=[];
-  for(const conceptId of ids)values.push(await S.resolveTarget(session,owner,{scopeId:s.scopeId,scopeRevision:s.revision,conceptId,assessmentMode:mode},{editor,teacherReader}));
+  for(const conceptId of ids)values.push(await S.resolveTarget(session,owner,{scopeId:s.scopeId,scopeRevision:s.revision,conceptId,assessmentMode:mode},{editor:currentEditor(tx),teacherReader}));
   return values;
  }
  async function checkScope(tx,owner,s,w,q=null,quality=null){
@@ -95,7 +96,7 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
  async function registry(tx,w,at){
   const c=w.candidate;
   if(!c||candidateHash(candidate(c))!==w.candidateHash)fail('queue-candidate-corrupt');
-  return verifyRegistryEvidence((kind,id)=>read(tx,registryRef(db,kind,id)),c,w.candidateHash,at);
+  return registryVerifier((kind,id)=>read(tx,registryRef(db,kind,id)),c,w.candidateHash,at);
  }
  function assertLease(w,token,at){
   if(!leased.includes(w.state)||w.lease!==token||!C.isId(token)||!int(w.leaseUntil,at+1))fail('queue-lease-lost');
@@ -530,7 +531,7 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
      if(!report||!meta||report.ownerId!==owner||meta.ownerId!==owner||report.scopeId!==scopeId||report.scopeRevision!==revision||report.issueType!=='scope'||!meta.conceptIds.includes(conceptId))fail('study-exclusion-invalid',403);
      const {w}=await studyReceipt(tx,scopeId,revision,meta.presentationId);
      await targets(tx,owner,s,[conceptId],w.assessmentMode);
-     const next=await Reports.revise(s,editor,conceptId,phrase,clock());
+     const next=await Reports.revise(s,currentEditor(tx),conceptId,phrase,clock());
      await replaceScope(tx,s,next);tx.set(reportRef(id),{...report,status:'confirmed'});tx.set(metaRef(id),{...meta,scopeRevisionCreated:next.revision});
      return {scope:next};
     });
@@ -546,7 +547,7 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
      // Only undo a report-driven scope change here. General editor undo is unchanged.
      const reports=await tx.get(db.collection(col('studyReportMeta')).where('ownerId','==',owner).where('scopeId','==',scopeId).where('scopeRevisionCreated','==',revision).limit(2));
      if(reports.size!==1)fail('study-exclusion-undo-unavailable');
-     for(const part of old.bundle?.parts??[old.editor]){if(!part|| (await editor.preview(part.selection)).graphHash!==part.graphHash)fail('study-exclusion-evidence');}
+     for(const part of old.bundle?.parts??[old.editor]){if(!part|| (await currentEditor(tx).preview(part.selection)).graphHash!==part.graphHash)fail('study-exclusion-evidence');}
      for(const id of old.confirmedConceptIds){let ok=false;for(const mode of old.assessmentModes){try{await targets(tx,owner,old,[id],mode);ok=true;break;}catch(e){if(!['reference-concept-unconfirmed','reference-personal-boundary','reference-concept-unresolved'].includes(e.code))throw e;}}if(!ok)fail('study-exclusion-evidence');}
      const next=C.validate('scope',{...old,revision:revision+1,createdAt:clock()});await replaceScope(tx,s,next);return {scope:next};
     });

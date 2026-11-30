@@ -93,11 +93,25 @@ test('synthetic externally signed supply uses existing governance/rights and wit
   await r.importPacket(supply,{apply:true});
   const c={question:q,templateProof:null,referenceProofs:[]};
   a.equal((await verifyRegistryEvidence(lookup,c,candidateHash,now())).questionHash,approvedHash);
+  const strict=()=>r.verifyDelivery(lookup,c,candidateHash,now());
+  a.equal((await strict()).questionHash,approvedHash);
+  const saved=await lookup('trustedSupply',q.questionId),ref=Q.registryRef(db,'trustedSupply',q.questionId);
+  await ref.set({...saved,signature:'A'.repeat(86)+'=='});await a.rejects(strict,e=>e.code==='queue-signed-evidence-unavailable');
+  await ref.set(saved);
+  const policyRef=Q.registryRef(db,'trustedPolicy','current'),signedPolicy=await lookup('trustedPolicy','current');
+  await policyRef.set({});await a.rejects(strict,e=>e.code==='queue-signed-evidence-unavailable');await policyRef.set(signedPolicy);
+  await Q.registryRef(db,'rights',q.questionId).set({...rights,evidenceId:'altered-rights'});await a.rejects(strict,e=>e.code==='queue-signed-evidence-unavailable');
+  await Q.registryRef(db,'rights',q.questionId).set(rights);
+  a.equal((await strict()).questionHash,approvedHash);
   const withdrawal=sign('withdraw',q.questionId,{questionRevision:1,questionHash:approvedHash,expectedGovernanceRevision:1,evidenceId:'fixture-withdrawal'},2);
   await r.importPacket(withdrawal,{apply:true});
   await a.rejects(verifyRegistryEvidence(lookup,c,candidateHash,now()));
   a.equal((await lookup('rights',q.questionId)).revoked,true);
   a.equal((await lookup('question',q.questionId)).governance.status,'withdrawn');
+  // Even restoring the old canonical rows cannot bypass the durable withdrawal receipt.
+  await Q.registryRef(db,'question',q.questionId).set(entry);await Q.registryRef(db,'rights',q.questionId).set(rights);
+  await a.rejects(strict,e=>e.code==='queue-signed-evidence-unavailable');
+  await Q.registryRef(db,'rights',q.questionId).set({...rights,revoked:true});
   a.equal((await r.importPacket(supply,{apply:true})).status,'already-imported');
   a.equal((await lookup('rights',q.questionId)).revoked,true);
  }finally{sql.close();}

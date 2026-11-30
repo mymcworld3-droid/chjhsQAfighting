@@ -900,7 +900,12 @@ async function main(){
     // The new wheel has a fixed OUTER weapon station and an INNER
     // three-skill submenu. Exercise actual independent button hit areas.
     const outerChoice=a.page.locator('[data-dm-wheel] [data-skill-id="weapon:0"]');
-    await outerChoice.waitFor({timeout:9000});
+    assert.ok(room.members.a.dungeonSkills.some(skill=>skill.id==='dragon-guard'),'authoritative fixture must equip dragon guard');
+    // The live clock is paused for this deterministic lane. Keep sending the
+    // exact same authoritative snapshot until the browser receives it, including
+    // WebKit reconnects; no extra ticks, actions or client state injection.
+    const snapshotPulse=setInterval(publish,500);
+    try{await outerChoice.waitFor({timeout:15000});}finally{clearInterval(snapshotPulse);}
     const clickSector=async locator=>{
       assert(await locator.evaluate(button=>{const r=button.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===button||button.contains(hit);}));
       await locator.click();

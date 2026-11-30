@@ -68,13 +68,50 @@ function policy(b){
  if(b.id!=='current'||!exact(p,['revision','validatorVersion','generatorVersions','reviewerVersions'])||p.revision!==b.revision||!C.isId(p.validatorVersion)||!Array.isArray(p.generatorVersions)||!p.generatorVersions.length||p.generatorVersions.length>50||!p.generatorVersions.every(C.isId)||!exact(p.reviewerVersions,['deterministic','blind-solve','quality'])||!Object.values(p.reviewerVersions).every(C.isId)||new Set(Object.values(p.reviewerVersions)).size!==3)fail();
  return p;
 }
+// Strict production dispatch: canonical data is an index, not authority.
+// Re-read all externally signed evidence through the SAME transaction lookup.
+async function verifySignedRegistry(lookup,c,ch,at,key){
+ const v=await verifyRegistryEvidence(lookup,c,ch,at),id=v.question.questionId;
+ const deny=()=>{throw Object.assign(Error('queue-signed-evidence-unavailable'),{code:'queue-signed-evidence-unavailable',status:409});};
+ const envelope=async(kind,storage,id)=>{
+  try{const packet=await lookup(storage,id),b=decode(packet,key,at);
+   if(b.kind!==kind||b.id!==id||b.revoked)deny();
+   return {b,digest:hash(packet)};
+  }catch{deny();}
+ };
+ const pp=await envelope('policy','trustedPolicy','current'),sp=await envelope('supply','trustedSupply',id),cp=await envelope('candidate','independentCandidate',id);
+ try{
+  if(await lookup('trustedImport','withdraw:'+id)||hash(policy(pp.b))!==hash(await lookup('policy','current'))||sp.b.revision!==v.question.revision||cp.b.revision!==v.question.revision||hash(sp.b.payload?.entry)!==hash(v.e)||hash(sp.b.payload?.rights)!==hash(await lookup('rights',id)))deny();
+  const p=candidate(cp.b);
+  if(!['pendingQuestion','templateProof','referenceProofs','reviews','qualityAssessment'].every(k=>hash(p[k])===hash(v.e[k]))||sp.b.payload.entry.approval.validUntil>sp.b.validUntil||sp.b.payload.rights.validUntil>sp.b.validUntil)deny();
+ }catch{deny();}
+ const digests=[pp.digest,sp.digest,cp.digest];
+ if(c.referenceProofs.length){
+  const ap=await envelope('reference-access','trustedReferenceAccess','current');
+  try{if(References.access(ap.b).referenceGeneration!==true)deny();}catch{deny();}
+  digests.push(ap.digest);
+  const catalogs=new Map();
+  for(const proof of c.referenceProofs){
+   const r=await lookup('reference',proof.referenceId);
+   if(!hex(r?.catalogId)||await lookup('trustedImport','source-withdraw:'+r.sourceId))deny();
+   if(!catalogs.has(r.catalogId)){
+    const ep=await envelope('reference-catalog','trustedReferenceCatalog',r.catalogId);
+    try{catalogs.set(r.catalogId,References.catalog(ep.b,at));}catch{deny();}
+    digests.push(ep.digest);
+   }
+   const row=catalogs.get(r.catalogId).rows.find(x=>x.reference.referenceId===proof.referenceId);
+   if(!row||hash(row.reference)!==hash(r)||hash(row.source)!==hash(await lookup('source',r.sourceId))||hash(row.review)!==hash(await lookup('patternReview',proof.referenceId))||hash(row.semantic)!==hash(await lookup('patternSemantic',proof.referenceId)))deny();
+  }
+ }
+ return {...v,evidenceHash:hash([v.evidenceHash,digests])};
+}
 function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Date.now}={}){
  requireD1(db);
  const ref=(k,id)=>Q.registryRef(db,k,id);
  const read=async(k,id)=>(await ref(k,id).get()).data()??null;
- async function resolveEvidence(selection){
+ async function resolveEvidence(selection,lookup=read){
   if(!key)return {records:[],boundaryRecords:[]};
-  const packet=await read('trustedCurriculum',selection.bookId);
+  const packet=await lookup('trustedCurriculum',selection.bookId);
   if(!packet)return {records:[],boundaryRecords:[]};
   try{const b=decode(packet,key,now());if(b.kind!=='curriculum'||b.id!==selection.bookId||b.revoked)return {records:[],boundaryRecords:[]};
    const a=Cur.identity(Cur.findBook(selection)),s=Cur.identity(Cur.findBook(b.payload.selection));
@@ -105,7 +142,7 @@ function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Dat
    if(b.kind==='candidate')writes.push([ref('independentCandidate',b.id),packet]);
    if(b.kind==='policy'){
     const old=await get('policy','current');if(old&&(!int(old.revision,1)||old.revision>=b.revision))fail();
-    writes.push([ref('policy','current'),b.payload]);
+    writes.push([ref('policy','current'),b.payload],[ref('trustedPolicy','current'),packet]);
    }
    if(b.kind==='supply'){
     const {entry,rights}=b.payload,prior=decode(await get('independentCandidate',b.id),key,now());
@@ -115,8 +152,8 @@ function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Dat
     // Never replace/revive a canonical head; withdrawal uses existing governance.
     if(await get('question',b.id)||await get('rights',b.id))fail();
     const c={question:p.pendingQuestion,templateProof:p.templateProof,referenceProofs:p.referenceProofs};
-    await verifyRegistryEvidence((k,id)=>k==='question'&&id===b.id?entry:k==='rights'&&id===b.id?rights:get(k,id),c,hash([c.question,c.templateProof,c.referenceProofs]),now());
-    writes.push([ref('question',b.id),entry],[ref('rights',b.id),rights]);
+    await verifySignedRegistry((k,id)=>k==='question'&&id===b.id?entry:k==='rights'&&id===b.id?rights:k==='trustedSupply'&&id===b.id?packet:get(k,id),c,hash([c.question,c.templateProof,c.referenceProofs]),now(),key);
+    writes.push([ref('question',b.id),entry],[ref('rights',b.id),rights],[ref('trustedSupply',b.id),packet]);
    }
    if(b.kind==='withdraw'){
     const p=b.payload,e=await get('question',b.id),rights=await get('rights',b.id);
@@ -128,7 +165,11 @@ function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Dat
    return {status:apply===true?'imported':'validated-no-write',kind:b.kind,id:b.id,releaseApproved:false};
   });
  }
- return {resolveEvidence,modelAuthorize,importPacket,referenceRegistry:References.readers({read,decode,key,now})};
+ const verifyDelivery=(lookup,c,ch,at)=>verifySignedRegistry(lookup,c,ch,at,key);
+ const editorForTransaction=tx=>require('./adaptive-learning-engine-beta-scope-editor.cjs').createEditor({resolveEvidence:selection=>resolveEvidence(selection,async(k,id)=>(await tx.get(ref(k,id))).data()??null),now});
+ const readPolicy=async()=>{try{const b=decode(await read('trustedPolicy','current'),key,now()),p=await read('policy','current');return b.kind==='policy'&&b.id==='current'&&hash(policy(b))===hash(p)?p:null;}catch{return null;}};
+ const lookupRights=async id=>{try{const e=await read('question',id);if(!e||e.question?.questionId!==id)return null;const c={question:e.pendingQuestion,templateProof:e.templateProof,referenceProofs:e.referenceProofs};await verifyDelivery(read,c,hash([c.question,c.templateProof,c.referenceProofs]),now());return read('rights',id);}catch{return null;}};
+ return {resolveEvidence,modelAuthorize,importPacket,verifyDelivery,editorForTransaction,readPolicy,lookupRights,referenceRegistry:References.readers({read,decode,key,now})};
 }
 function productionRegistry(env=process.env,db){
  const key=env.ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY;
@@ -141,4 +182,4 @@ function productionEditor(env=process.env){
  // Lazy resolution: disabled deployments/catalog previews never need D1.
  return require('./adaptive-learning-engine-beta-scope-editor.cjs').createEditor({resolveEvidence:async selection=>{const r=productionRegistry(env);return r?r.resolveEvidence(selection):{records:[],boundaryRecords:[]};}});
 }
-module.exports={decode,createTrustedRegistry,productionRegistry,productionEditor};
+module.exports={decode,verifySignedRegistry,createTrustedRegistry,productionRegistry,productionEditor};

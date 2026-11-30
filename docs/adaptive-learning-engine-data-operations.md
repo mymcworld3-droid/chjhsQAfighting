@@ -108,3 +108,5 @@ Adaptive Beta isolated AI readiness 只檢查隔離專用 Actions secret ADAPTIV
 另支援 study-supply（id=current、payload={evidenceId,scopeVerified,privacyVerified,candidates}；candidates 最多512個既有 scheduler descriptor，僅 original/reference-guided；撤回高 revision revoked=true/null）。它只提供候選規劃，不核准或直接派發題目；正式 study 不回退舊未簽署 studySupply。新來源的派發及唯讀稽核同步核對 canonical head、獨立 review/semantic 及 snapshot 指紋；來源級撤回維持 fail-closed。
 
 來源撤回同時透過受信任 source→catalog index（最多32份/來源，與匯入原子寫入）將受影響 catalog head 標 inactive 並以不含原文的 tombstone 替代目前簽署封包。不可自行修改原簽章。其他合法例題可由獨立保管者重新簽署較高 revision 的 catalog；已撤回來源不能復活。未確認的歷史/備份副本清除仍屬正式維運門檻，不能聲稱已刪除。若舊 source 缺索引且沒有新型原文保存標誌，先停用並記錄 storageCleanupPending；異常新型索引拒絕操作，需人工修復。
+
+正式派發需保存原始簽署 policy（trustedPolicy/current）及 supply（trustedSupply/questionId）封包，與獨立 candidate 相符。未簽署的舊 canonical head 不得用於正式供應；不得擅自補簽或從 canonical 產生核准，舊資料需保管者重新獨立驗證及另行授權遷移。簽章、期限、權利、撤回、catalog 與語意證據在同一 D1 queue transaction 重讀；教材證據亦由同一 transaction editor 讀取，避免讀取競態。授權失效使待派發及未完成題目拒絕服務，已完成紀錄不因一般來源撤回自動改分。實際備份、效能、正式憑證及獨立資料權利仍需正式驗收。

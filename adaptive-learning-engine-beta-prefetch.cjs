@@ -116,9 +116,9 @@ function createAdmission({db,verify,authorize=()=>false,now=Date.now,uuid=random
  return Object.freeze({inspect,acquire,reserve,spend,report,release,guardedRouter});
 }
 const scopedBudget=owner=>Object.freeze({async run(o,fn){if(o!==owner)fail('prefetch-owner-mismatch',403);return fn(k=>{if(k!=='search')fail('prefetch-role-invalid');});},coolDown(){}});
-function createWorker({db,verify,authorize=()=>false,modelAuthorize=()=>false,editor,teacherReader,transactionalTeacherReader,cache,repo,router=require('./ai-router.js'),now=Date.now,uuid=randomUUID,limits}={}){
+function createWorker({db,verify,authorize=()=>false,modelAuthorize=()=>false,editor,editorForTransaction,registryVerifier,teacherReader,transactionalTeacherReader,cache,repo,router=require('./ai-router.js'),now=Date.now,uuid=randomUUID,limits}={}){
  if(!repo||!['loadPool','readPolicy','lookupRights','loadHistory','loadState','loadMetrics','loadSupply','loadTiming'].every(k=>typeof repo[k]==='function'))throw TypeError('trusted prefetch repositories required');
- const queue=Queue.createQueue({db,verify,authorize,editor,transactionalTeacherReader,now,uuid}),store=Store.createStore({db,verify});
+ const queue=Queue.createQueue({db,verify,authorize,editor,editorForTransaction,registryVerifier,transactionalTeacherReader,now,uuid}),store=Store.createStore({db,verify});
  const admission=createAdmission({db,verify,authorize,now,uuid,limits});
  const deps={editor,teacherReader,cache,now,loadState:repo.loadState,loadMetrics:repo.loadMetrics};
  const scopeOf=x=>({scopeId:x.scopeId,scopeRevision:x.scopeRevision});
