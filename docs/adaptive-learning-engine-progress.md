@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：17（不含延後外部驗收）；當前第 18 階段：**in_progress，程式提交後待 CI**。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：18（不含延後外部驗收）；當前第 19 階段：**in_progress，程式提交後待 CI**。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -403,3 +403,11 @@
 - 新增5項工程測試（真實17輸出綁定、竄改/版本、選項/數字、20/5窗口、到期錯題及來源撤回、終止狀態）。測試 fixture 合成獨立批准只在測試內；沒有真人核准記錄、真實API、Render部署或公開Beta。CI待查。
 
 - 第18階段 ea44afc 首輪完整回歸 3641 tests／3639 pass／1 fail／1 skipped，4/5新增測試通過；近似改寫案例實際 Jaccard 約0.822 未達初設0.85。調整為同考點／考查模式／題型且每題至少12個不同 shingle 的0.80門檻，保留原失敗測試，新增不同推理情境反例及小數點區分、實際17輸出轉接可信測試 receipt、先備工具重新核對。此為保守工程預設，24–25以真實題目校準，並非實測語意模型。修正後CI待查。
+
+
+## 第19階段｜D1持久工作佇列與版本隔離（2026-11-30）
+- 第18階段 becdab1 完整回歸 3641 tests／3640 pass／0 fail／1 skipped，五項新增測試均通過；全部21項 CI success。
+- 新增 server-only adaptive-learning-engine-beta-queue.cjs。使用現有 D1 A document store 和 optimistic SQL version guard，不新增正式資料表或啟用外部路由。work/delivery/dispatchState 私有 collection 納入刪除與 lifecycle，registry 為可信 server-only policy/question/rights/reference/source current heads；不提供核准寫入或假造人工 receipt。原 stage2 append job/queue 禁止直接派發不變。
+- 工作 queued→fetching→generating→validating→ready→presented；retry/reject/cancel/fail，60秒租約（可續租）、最多3次重試、每 owner/scope revision最多10個活動工作；候選與 template/reference proof hash 不可變，重啟可恢復 validating，scope 更新拒舊工作並可分批回收。交易只做資料與本地教材核對，不執行模型。真實教師 scope 必須有使用同一 D1 交易的可信 teacherReader；未接入時拒絕，不走非交易外部讀取。
+- ready 和 dispatch 均核對原始候選、三層審核、批准和治理 head、policy、權利、參考與來源 snapshots及有效期，重新解析已核對教材範圍及先備；派發以同一交易寫 presented、唯一 receipt、owner全域最近20題去重歷史，版本衝突回滾重試，重播同 receipt不重複計數且重驗最新授權，不返回答案／解析。權利改變使 ready receipt失效；跨伺服器共享 D1 版本 guard，而非記憶體鎖。可信管理端隔離 CAS 不可復活。未建立真實批准 registry、正式 worker 排程、教師交易 adapter、答題／錯題歷史寫入或公開API；20–23整合，24–25真實端到端及部署驗收。
+- 七項新增 SQLite 實際 D1 adapter fixture：並行 enqueue/claim/dispatch、跨帳號、lease續租/重啟/重試/取消、scope 競態回收、治理／權利／版本、來源撤回競態、資料刪除 fence；只使用合成測試 registry，不寫正式 D1，不部署 Render、不公開Beta。CI待查。

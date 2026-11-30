@@ -522,3 +522,123 @@ test('stage18 governance terminal states, stale revision and source withdrawal n
  }
  g.state.entries=[e,{...e,question:{...e.question,revision:2}}];await a.rejects(g.run(),x=>x.code==='duplicate-pool-question');
 });
+
+
+// Stage19: real D1 adapter against SQLite; synthetic registry only, no live approvals.
+const Queue=require('../adaptive-learning-engine-beta-queue.cjs');
+const BetaStore=require('../adaptive-learning-engine-beta-store.cjs');
+const {setup:queueDb}=require('./helpers/d1-db.cjs');
+async function durableFixture(f,{candidate=null,entry=null}={}){
+ const {db}=queueDb();await db.doc('users/u1').set({uid:'u1'});await db.doc('users/u2').set({uid:'u2'});
+ const verify=async req=>req.uid;
+ const store=BetaStore.createStore({db,verify}),sc=await store.forRequest({uid:'u1'});
+ await sc.append('scope',f.scope);const second=await store.forRequest({uid:'u2'});await second.append('scope',{...f.scope,ownerId:'u2'});
+ const sf=await supplyFixture(f),policy=sf.state.policy;
+ const e=entry??approvedFixture(f);
+ const c=candidate??{question:e.pendingQuestion,templateProof:e.templateProof??null,referenceProofs:e.referenceProofs??[]};
+ const reg=(kind,id)=>Queue.registryRef(db,kind,id);
+ const rights={questionId:e.question.questionId,questionRevision:e.question.revision,questionHash:Supply.questionHash(e.question),sourceKind:e.question.sourceKind,revoked:false,groundingDerived:false,rightsVerified:true,allowDelivery:true,evidenceId:'fixture-rights',validUntil:9999999,referenceIds:e.question.referenceIds};
+ // These receipts exist exclusively in the test SQLite fixture.
+ await reg('policy','current').set(policy);await reg('question',e.question.questionId).set(e);await reg('rights',e.question.questionId).set(rights);
+ let at=1000;const config={db,verify,authorize:async({operation,owner})=>owner==='u1'||(owner==='u2'&&operation!=='governance'),editor:f.editor,now:()=>at};
+ const restart=()=>Queue.createQueue(config),service=restart(),api=await service.forRequest({uid:'u1'});
+ const input={scopeId:f.scope.scopeId,scopeRevision:1,sessionId:'session1',conceptIds:e.question.conceptIds,assessmentMode:e.question.assessmentMode,difficulty:e.question.difficulty,idempotencyKey:'enqueue1'};
+ const enqueue=(key='enqueue1',sessionId='session1')=>api.enqueue({...input,idempotencyKey:key,sessionId});
+ async function prepare(key='enqueue1',sessionId='session1'){
+  const w=await api.enqueue({...input,idempotencyKey:key,sessionId}),claim=await api.claim(w.id,'claim-'+key);
+  await api.advance(w.id,claim.lease,'generate');await api.advance(w.id,claim.lease,'validate',c);await api.advance(w.id,claim.lease,'ready');return w.id;
+ }
+ return {db,reg,rights,policy,entry:e,candidate:c,api,service,config,restart,sc,input,prepare,enqueue,setTime:t=>{at=t;}};
+}
+test('stage19 D1 atomic enqueue and concurrent lease, owner isolation, retry idempotency and no answer leakage',async()=>{
+ const f=await fixture(),d=await durableFixture(f);
+ const [x,y]=await Promise.all([d.api.enqueue(d.input),d.api.enqueue(d.input)]);a.equal(x.id,y.id);
+ const b=await d.service.forRequest({uid:'u2'});await a.rejects(b.claim(x.id,'foreign'),e=>e.code==='queue-work-unavailable');
+ await a.rejects(d.api.enqueue({...d.input,difficulty:3}),e=>e.code==='queue-idempotency-conflict');
+ const claims=await Promise.allSettled([d.api.claim(x.id,'worker-a'),d.api.claim(x.id,'worker-b')]);
+ a.equal(claims.filter(x=>x.status==='fulfilled').length,1);const c=claims.find(x=>x.status==='fulfilled').value;
+ const winner=claims[0].status==='fulfilled'?'worker-a':'worker-b';
+ a.equal((await d.api.claim(x.id,winner)).lease,c.lease);
+ await a.rejects(d.api.dispatch(x.id,'present1'),e=>e.code==='queue-not-ready');
+ await d.api.advance(x.id,c.lease,'generate');await d.api.advance(x.id,c.lease,'validate',d.candidate);
+ await d.api.advance(x.id,c.lease,'ready');
+ const [p,q]=await Promise.all([d.api.dispatch(x.id,'present1'),d.api.dispatch(x.id,'present1')]);
+ a.deepEqual(p,q);a.deepEqual(Object.keys(p),['presentationId','questionId','questionRevision','type','stem','options']);
+ a.ok(!Object.hasOwn(p,'answer')&&!Object.hasOwn(p,'solution'));
+ const recent=await d.db.collection('adaptiveEngineBetaV1_dispatchState').where('ownerId','==','u1').get();a.equal(recent.size,1);a.equal(recent.docs[0].data().recent.length,1);
+ await a.rejects(d.api.dispatch(x.id,'present2'),e=>e.code==='queue-already-presented');
+});
+test('stage19 D1 worker restart resumes immutable candidate, expiry fences old lease, bounded retry and cancel',async()=>{
+ const f=await fixture(),d=await durableFixture(f),w=await d.api.enqueue(d.input),c=await d.api.claim(w.id,'first');
+ await d.api.advance(w.id,c.lease,'validate',d.candidate);
+ d.setTime(1000+Queue.LEASE_MS+1);
+ const fresh=await d.restart().forRequest({uid:'u1'}),recover=await fresh.recover(f.scope.scopeId);
+ a.equal(recover.recovered,1);a.equal(recover.queued[0].retryCount,1);
+ const next=await fresh.claim(w.id,'second');a.equal(next.state,'validating');a.deepEqual(next.candidate,d.candidate);a.notEqual(next.lease,c.lease);
+ await a.rejects(d.api.advance(w.id,c.lease,'ready'),e=>e.code==='queue-lease-lost');
+ d.setTime(1000+Queue.LEASE_MS+100);const extended=await fresh.advance(w.id,next.lease,'renew');d.setTime(1000+Queue.LEASE_MS+200);a.ok((await fresh.advance(w.id,next.lease,'renew')).leaseUntil>extended.leaseUntil);
+ await fresh.advance(w.id,next.lease,'retry');const third=await fresh.claim(w.id,'third');await fresh.advance(w.id,third.lease,'retry');const fourth=await fresh.claim(w.id,'fourth');a.equal((await fresh.advance(w.id,fourth.lease,'retry')).state,'failed');
+ a.equal((await fresh.claim(w.id,'fifth')).state,'failed');
+ const cancelled=await fresh.enqueue({...d.input,idempotencyKey:'cancel'});a.equal((await fresh.cancel(cancelled.id)).state,'cancelled');await a.rejects(fresh.claim(cancelled.id,'worker'),e=>e.code==='queue-not-claimable');
+});
+test('stage19 concurrent devices atomically deduplicate and idempotency key cannot dispatch another work',async()=>{
+ const f=await fixture(),d=await durableFixture(f),x=await d.prepare('a'),y=await d.prepare('b');
+ const results=await Promise.allSettled([d.api.dispatch(x,'same'),d.api.dispatch(y,'same')]);
+ a.equal(results.filter(x=>x.status==='fulfilled').length,1);
+ const loser=results[0].status==='fulfilled'?y:x;
+ await a.rejects(d.api.dispatch(loser,'different'),e=>e.code==='queue-recent-duplicate');
+ a.equal((await d.db.collection('adaptiveEngineBetaV1_delivery').get()).size,1);
+});
+test('stage19 scope revision fence blocks stale dispatch and worker; recovery cancels old jobs',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=await d.prepare(),second=await d.api.enqueue({...d.input,idempotencyKey:'next'}),lease=await d.api.claim(second.id,'worker');
+ await d.sc.append('scope',{...f.scope,revision:2});
+ await a.rejects(d.api.dispatch(id,'stale'),e=>e.code==='queue-stale-scope');
+ await a.rejects(d.api.advance(second.id,lease.lease,'generate'),e=>e.code==='queue-stale-scope');
+ const result=await d.api.recover(f.scope.scopeId);a.equal(result.cancelled,2);
+ a.equal((await d.db.collection('adaptiveEngineBetaV1_work').where('state','==','cancelled').get()).size,2);
+ a.equal((await d.db.collection('adaptiveEngineBetaV1_delivery').get()).size,0);
+});
+test('stage19 missing approval, wrong candidate hash, policy changes and revocation block all dispatch',async()=>{
+ const f=await fixture(),d=await durableFixture(f),w=await d.api.enqueue(d.input),c=await d.api.claim(w.id,'worker');
+ await d.api.advance(w.id,c.lease,'validate',d.candidate);
+ await d.reg('question',d.entry.question.questionId).delete();
+ await a.rejects(d.api.advance(w.id,c.lease,'ready'),e=>e.code==='queue-governance-unavailable');
+ await d.reg('question',d.entry.question.questionId).set({...d.entry,approval:{...d.entry.approval,candidateHash:'0'.repeat(64)}});
+ await a.rejects(d.api.advance(w.id,c.lease,'ready'),e=>e.code==='queue-governance-unavailable');
+ await d.reg('question',d.entry.question.questionId).set(d.entry);await d.api.advance(w.id,c.lease,'ready');
+ await d.reg('policy','current').set({...d.policy,revision:2});await a.rejects(d.api.dispatch(w.id,'a'),e=>e.code==='queue-governance-unavailable');
+ await d.reg('policy','current').set(d.policy);
+ await d.reg('rights',d.entry.question.questionId).set({...d.rights,revoked:true});await a.rejects(d.api.dispatch(w.id,'a'),e=>e.code==='queue-rights-unavailable');
+ await d.reg('rights',d.entry.question.questionId).set(d.rights);
+ const event={expectedRevision:1,questionHash:d.entry.governance.questionHash,kind:'wrong-question',evidenceId:'test-only'};
+ await a.rejects(d.service.isolate({uid:'u2'},d.entry.question.questionId,event),e=>e.code==='queue-not-authorized');
+ a.equal((await d.service.isolate({uid:'u1'},d.entry.question.questionId,event)).status,'quarantined');
+ await a.rejects(d.api.dispatch(w.id,'a'),e=>e.code==='queue-governance-unavailable');
+ a.equal((await d.db.collection('adaptiveEngineBetaV1_delivery').get()).size,0);
+});
+test('stage19 source rights snapshots and revocation during D1 commit are atomically fenced',async()=>{
+ const f=await fixture(),{svc}=await cacheFixture(f,{generation:true}),gen=await generatorFixture(f,{route:'reference-guided',cache:svc}),raw=await gen.run();
+ const candidate={question:raw.question,templateProof:null,referenceProofs:raw.referenceProofs};
+ const vr=await qualityFixture(f,{candidate,cache:svc}),result=await vr.run();a.equal(result.status,'pending-governance');
+ const question={...candidate.question,validationStatus:'approved',validatorVersion:Verify.VERSION},qh=Supply.questionHash(question);
+ const approval={status:'approved',revoked:false,evidenceId:'fixture-only',independentAuthorizationVerified:true,questionHash:qh,pendingQuestionHash:result.questionHash,candidateHash:result.candidateHash,qualityAssessmentHash:result.qualityAssessmentHash,questionId:question.questionId,questionRevision:question.revision,validatorVersion:Verify.VERSION,policyRevision:1,independentReviewsVerified:true,privacyVerified:true,scopeVerified:true,validUntil:9999999,reviewHashes:result.reviews.map(scopeHash)};
+ const entry={question,pendingQuestion:candidate.question,referenceProofs:candidate.referenceProofs,reviews:result.reviews,qualityAssessment:result.qualityAssessment,approval,governance:{version:Governance.VERSION,status:'active',revision:1,questionId:question.questionId,questionRevision:question.revision,questionHash:qh,approvalHash:scopeHash(approval)}};
+ const d=await durableFixture(f,{candidate,entry});await d.reg('policy','current').set({...d.policy,generatorVersions:[...d.policy.generatorVersions,question.generatorVersion]});
+ const source={sourceId:'source-fixture',revision:1,revoked:false,groundingDerived:false,rightsVerified:true,allowGeneration:true,validUntil:9999999};
+ await d.reg('source',source.sourceId).set(source);
+ for(const p of candidate.referenceProofs)await d.reg('reference',p.referenceId).set({...p,sourceId:source.sourceId,sourceRevision:1,revoked:false,groundingDerived:false,allowGeneration:true,allowSharedReuse:true,validUntil:9999999});
+ const id=await d.prepare();
+ // Revoke after the transaction reads source, before the D1 guarded commit.
+ let fired=false;const editor={...f.editor,preview:async(...args)=>{if(!fired){fired=true;await d.reg('source',source.sourceId).set({...source,revoked:true});}return f.editor.preview(...args);}};
+ const restarted=await Queue.createQueue({...d.config,editor}).forRequest({uid:'u1'});
+ await a.rejects(restarted.dispatch(id,'race'),e=>e.code==='queue-source-withdrawn');a.equal(fired,true);
+ a.equal((await d.db.collection('adaptiveEngineBetaV1_delivery').get()).size,0);
+});
+test('stage19 D1 privacy purge covers work/history/receipt and fenced owner cannot resurrect data',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=await d.prepare();await d.api.dispatch(id,'present');
+ for(const k of ['work','delivery','dispatchState'])a.ok(BetaStore.PRIVATE_COLLECTIONS.includes('adaptiveEngineBetaV1_'+k));
+ const result=await BetaStore.purgeOwnerBatch(d.db,'u1');a.equal(result.complete,true);
+ for(const k of ['work','delivery','dispatchState'])a.equal((await d.db.collection('adaptiveEngineBetaV1_'+k).where('ownerId','==','u1').get()).size,0);
+ await a.rejects(d.api.enqueue(d.input),e=>e.code==='queue-owner-unavailable');
+ a.equal((await d.db.collection('adaptiveEngineBetaV1_scope').where('ownerId','==','u2').get()).size,1);
+});

@@ -1,0 +1,232 @@
+'use strict';
+// Stage19: D1 A document transactions; internal API, no provider calls,
+// no approval producer, no client route. All inputs are trusted orchestration.
+const {createHash,randomUUID}=require('node:crypto');
+const C=require('./adaptive-learning-engine-beta-contract.cjs');
+const {requireD1}=require('./adaptive-learning-engine-beta-store.cjs');
+const G=require('./adaptive-learning-engine-beta-governance.cjs');
+const S=require('./adaptive-learning-engine-beta-reference-search.cjs');
+const K=require('./adaptive-learning-engine-beta-knowledge.cjs');
+const Cache=require('./adaptive-learning-engine-beta-reference-cache.cjs');
+const VERSION='beta-queue-v1',LEASE_MS=60000,MAX_RETRIES=3,MAX_ACTIVE=10;
+const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const int=(x,min=0)=>Number.isSafeInteger(x)&&x>=min;
+const exact=(x,k)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===k.length&&k.every(i=>Object.hasOwn(x,i));
+const same=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&new Set(a).size===a.length&&a.every(x=>b.includes(x));
+const fail=(code,status=409)=>{throw Object.assign(Error(code),{code,status});};
+const col=k=>'adaptiveEngineBetaV1_'+k;
+const privateRef=(db,k,owner,id)=>db.collection(col(k)).doc(hash([owner,id]));
+// Fixed server-owned registry heads; missing/unverified/expired records deny.
+// Writers for real approved receipts are NOT implemented by this module.
+const registryRef=(db,k,id)=>db.collection(col('registry')).doc(hash([k,id]));
+const active=['queued','fetching','generating','validating','ready'];
+const leased=['fetching','generating','validating'];
+const read=async(tx,ref)=>(await tx.get(ref)).data()??null;
+const meta=w=>({id:w.id,state:w.state,scopeId:w.scopeId,scopeRevision:w.scopeRevision,sessionId:w.sessionId,retryCount:w.retryCount,leaseUntil:w.leaseUntil,updatedAt:w.updatedAt});
+function reset(w,at,reason){
+ const retry=w.retryCount<MAX_RETRIES;
+ return {...w,state:retry?'queued':'failed',retryCount:retry?w.retryCount+1:w.retryCount,lease:null,leaseUntil:null,claimKey:null,lastOp:null,updatedAt:at,failure:reason};
+}
+function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherReader,now=Date.now,uuid=randomUUID}={}){
+ requireD1(db);
+ if(typeof verify!=='function'||typeof authorize!=='function'||typeof now!=='function'||typeof uuid!=='function')throw TypeError('trusted queue dependencies required');
+ const clock=()=>{const t=now();if(!int(t)||t>Number.MAX_SAFE_INTEGER-LEASE_MS)fail('queue-clock-invalid',503);return t;};
+ const ref=(k,o,id)=>privateRef(db,k,o,id);
+ async function permission(req,owner,operation){
+  if(await verify(req)!==owner||await authorize({operation,owner})!==true)fail('queue-not-authorized',403);
+ }
+ async function player(tx,owner){
+  if(!(await tx.get(db.collection('users').doc(owner))).exists||(await tx.get(db.collection(col('deletionFence')).doc(hash(['delete',owner])))).exists)fail('queue-owner-unavailable',403);
+ }
+ async function scope(tx,owner,id,revision){
+  const h=await read(tx,ref('scopeHead',owner,id));
+  if(h?.schemaVersion!==C.VERSION||h.ownerId!==owner||h.scopeId!==id||!int(h.revision,1)||(revision!=null&&h.revision!==revision))fail('queue-stale-scope');
+  const s=C.validate('scope',await read(tx,ref('scope',owner,id+':'+h.revision)));
+  if(s.ownerId!==owner||s.scopeId!==id||s.revision!==h.revision||!['confirmed','partial'].includes(s.resolutionStatus))fail('queue-scope-invalid');
+  return s;
+ }
+ async function work(tx,owner,id){
+  if(!C.isId(id))fail('queue-invalid-id',400);
+  const w=await read(tx,ref('work',owner,id));
+  if(!w||w.ownerId!==owner||w.id!==id||w.version!==VERSION||!C.isId(w.scopeId)||!int(w.scopeRevision,1)||!C.isId(w.sessionId))fail('queue-work-unavailable',404);
+  return w;
+ }
+ async function targets(tx,owner,s,ids,mode){
+  const session={read:async(k,id)=>k==='scope'&&id===s.scopeId?structuredClone(s):null};
+  const teacherReader=async(o,assignment)=>{
+   if(o!==owner||typeof transactionalTeacherReader!=='function')fail('queue-teacher-evidence-unavailable',503);
+   // Must use tx reads against authoritative D1 A records, never external API.
+   return transactionalTeacherReader(tx,o,assignment);
+  };
+  const values=[];
+  for(const conceptId of ids)values.push(await S.resolveTarget(session,owner,{scopeId:s.scopeId,scopeRevision:s.revision,conceptId,assessmentMode:mode},{editor,teacherReader}));
+  return values;
+ }
+ async function checkScope(tx,owner,s,w,q=null,quality=null){
+  if(!Array.isArray(w.conceptIds)||new Set(w.conceptIds).size!==w.conceptIds.length||w.conceptIds.length<1||w.conceptIds.length>4||!w.conceptIds.every(i=>s.confirmedConceptIds.includes(i))||!s.assessmentModes.includes(w.assessmentMode))fail('queue-outside-scope');
+  const ts=await targets(tx,owner,s,w.conceptIds,w.assessmentMode);
+  if(!q)return;
+  if(!same(q.conceptIds,w.conceptIds)||q.assessmentMode!==w.assessmentMode||q.difficulty!==w.difficulty||q.prerequisiteSkills.length>12||new Set(ts.map(t=>t.book.bookId)).size!==1||!q.scopeCompatibility.some(c=>c.editionId===ts[0].book.bookId&&c.concepts.length===ts.length&&c.concepts.every(x=>q.conceptIds.includes(x.conceptId)&&s.conceptVersions.some(v=>v.conceptId===x.conceptId&&v.revision===x.revision))))fail('queue-question-scope-mismatch');
+  const tools=[];
+  for(const id of q.prerequisiteSkills){
+   let found=null;
+   for(const mode of s.assessmentModes){try{found=(await targets(tx,owner,s,[id],mode))[0];break;}catch(e){if(!['reference-concept-unconfirmed','reference-personal-boundary','reference-concept-unresolved'].includes(e?.code))throw e;}}
+   if(!found)fail('queue-prerequisite-mismatch');tools.push(found);
+  }
+  const nodes=[...new Map([...ts,...tools].flatMap(t=>[t.node,t.parent]).map(n=>[n.id,n])).values()];
+  if(!ts.every(t=>K.checkBoundary({concepts:nodes},{skillId:t.node.id,confirmedIds:[...q.conceptIds,...q.prerequisiteSkills],assessmentMode:q.assessmentMode,requiredConceptIds:[...q.conceptIds,...q.prerequisiteSkills],text:[q.stem,...q.options,q.solution].join('\n')}).allowed))fail('queue-question-boundary-mismatch');
+  if(quality&&!quality.prerequisiteTools.every(x=>[...ts,...tools].some(t=>t.node.prerequisiteTools.includes(x))))fail('queue-prerequisite-mismatch');
+ }
+ function candidate(input){
+  if(!exact(input,['question','templateProof','referenceProofs']))fail('queue-candidate-invalid',400);
+  const q=C.validate('question',input.question),t=input.templateProof,r=input.referenceProofs;
+  if(q.validationStatus!=='pending'||q.validatorVersion!==null||!['reference_guided_original','parametric_verified','verified_original_no_reference'].includes(q.sourceKind)||!Array.isArray(r)||r.length>3||!same(r.map(x=>x?.referenceId),q.referenceIds)||!r.every(x=>exact(x,['referenceId','snapshotHash'])&&hex(x.referenceId)&&hex(x.snapshotHash))||(q.sourceKind==='parametric_verified'?!(exact(t,['templateId','templateVersion','seed'])&&C.isId(t.templateId)&&t.templateVersion===q.generatorVersion&&hex(t.seed)):t!==null))fail('queue-candidate-invalid',400);
+  return {question:q,templateProof:structuredClone(t),referenceProofs:structuredClone(r)};
+ }
+ const candidateHash=c=>hash([c.question,c.templateProof,c.referenceProofs]);
+ async function registry(tx,w,at){
+  const c=w.candidate;
+  if(!c||candidateHash(candidate(c))!==w.candidateHash)fail('queue-candidate-corrupt');
+  const p=await read(tx,registryRef(db,'policy','current')),q=c.question;
+  const e=await read(tx,registryRef(db,'question',q.questionId));
+  if(!G.verifyEntry(e,p,at)||e.question.revision!==q.revision||e.approval.candidateHash!==w.candidateHash||hash(e.pendingQuestion)!==hash(q))fail('queue-governance-unavailable');
+  const approved=e.question,qh=hash(approved),rights=await read(tx,registryRef(db,'rights',q.questionId));
+  if(!rights||rights.questionId!==q.questionId||rights.questionRevision!==q.revision||rights.questionHash!==qh||rights.sourceKind!==q.sourceKind||rights.revoked!==false||rights.groundingDerived!==false||rights.rightsVerified!==true||rights.allowDelivery!==true||!C.isId(rights.evidenceId)||!int(rights.validUntil,at+1)||!same(rights.referenceIds,q.referenceIds))fail('queue-rights-unavailable');
+  const sourceHashes=[];
+  for(const x of c.referenceProofs){
+   const r=await read(tx,registryRef(db,'reference',x.referenceId));
+   if(!r||r.referenceId!==x.referenceId||r.snapshotHash!==x.snapshotHash||r.revoked!==false||r.groundingDerived!==false||r.allowGeneration!==true||r.allowSharedReuse!==true||!C.isId(r.sourceId)||!int(r.sourceRevision,1)||!int(r.validUntil,at+1))fail('queue-reference-withdrawn');
+   const source=await read(tx,registryRef(db,'source',r.sourceId));
+   if(!source||source.sourceId!==r.sourceId||source.revision!==r.sourceRevision||source.revoked!==false||source.groundingDerived!==false||source.rightsVerified!==true||source.allowGeneration!==true||!int(source.validUntil,at+1))fail('queue-source-withdrawn');
+   sourceHashes.push(hash([r,source]));
+  }
+  return {e,question:approved,questionHash:qh,evidenceHash:hash([p,e.approval,e.governance,rights,sourceHashes])};
+ }
+ function assertLease(w,token,at){
+  if(!leased.includes(w.state)||w.lease!==token||!C.isId(token)||!int(w.leaseUntil,at+1))fail('queue-lease-lost');
+ }
+ async function forRequest(req){
+  const owner=await verify(req);if(!C.isUid(owner))fail('queue-not-authorized',403);
+  // Verify on every transaction retry; no model/network side effects in callbacks.
+  const run=(operation,fn)=>db.runTransaction(async tx=>{await permission(req,owner,operation);await player(tx,owner);return fn(tx);});
+  return Object.freeze({
+   async enqueue(input){
+    if(!exact(input,['scopeId','scopeRevision','sessionId','conceptIds','assessmentMode','difficulty','idempotencyKey'])||![input.scopeId,input.sessionId,input.idempotencyKey].every(C.isId)||!int(input.scopeRevision,1)||!int(input.difficulty,1)||input.difficulty>5||!Array.isArray(input.conceptIds)||input.conceptIds.length<1||input.conceptIds.length>4||!input.conceptIds.every(C.isId)||new Set(input.conceptIds).size!==input.conceptIds.length||typeof input.assessmentMode!=='string'||input.assessmentMode.length>200)fail('queue-enqueue-invalid',400);
+    const spec=structuredClone(input),id='work:'+hash([owner,spec.scopeId,spec.scopeRevision,spec.sessionId,spec.idempotencyKey]);
+    return run('enqueue',async tx=>{
+     const s=await scope(tx,owner,spec.scopeId,spec.scopeRevision);await checkScope(tx,owner,s,spec);
+     const target=ref('work',owner,id),prior=await read(tx,target);
+     if(prior){if(prior.ownerId!==owner||prior.id!==id||prior.specHash!==hash(spec))fail('queue-idempotency-conflict');return meta(prior);}
+     const jobs=await tx.get(db.collection(col('work')).where('ownerId','==',owner).where('scopeId','==',spec.scopeId).where('scopeRevision','==',spec.scopeRevision).where('state','in',active).limit(MAX_ACTIVE));
+     if(jobs.size>=MAX_ACTIVE)fail('queue-capacity',429);
+     const at=clock(),w={version:VERSION,ownerId:owner,id,...spec,specHash:hash(spec),state:'queued',retryCount:0,lease:null,leaseUntil:null,claimKey:null,lastOp:null,candidate:null,candidateHash:null,readyEvidence:null,dispatchKey:null,createdAt:at,updatedAt:at,failure:null};
+     tx.set(target,w);return meta(w);
+    });
+   },
+   async claim(id,claimKey){
+    if(!C.isId(claimKey))fail('queue-claim-invalid',400);
+    const token=uuid();if(!C.isId(token))fail('queue-token-invalid',503);
+    return run('worker',async tx=>{
+     let w=await work(tx,owner,id);const s=await scope(tx,owner,w.scopeId,w.scopeRevision);await checkScope(tx,owner,s,w);
+     const at=clock(),target=ref('work',owner,id);
+     if(leased.includes(w.state)&&w.leaseUntil>at){
+      if(w.claimKey!==claimKey)fail('queue-already-leased');
+      // Write guard on replay: D1 read-only transactions have no commit fence.
+      tx.set(target,w);return {...meta(w),lease:w.lease,candidate:w.candidate};
+     }
+     if(leased.includes(w.state))w=reset(w,at,'lease-expired');
+     if(w.state==='failed'){tx.set(target,w);return meta(w);}
+     if(w.state!=='queued')fail('queue-not-claimable');
+     w={...w,state:w.candidate?'validating':'fetching',lease:token,leaseUntil:at+LEASE_MS,claimKey,lastOp:null,updatedAt:at};
+     tx.set(target,w);return {...meta(w),lease:token,candidate:w.candidate};
+    });
+   },
+   async advance(id,token,action,input=null){
+    if(!['generate','validate','renew','retry','reject','ready'].includes(action))fail('queue-action-invalid',400);
+    if(action!=='validate'&&input!==null)fail('queue-action-invalid',400);
+    const c=action==='validate'?candidate(input):null,op=hash([token,action,c]);
+    return run('worker',async tx=>{
+     let w=await work(tx,owner,id);const s=await scope(tx,owner,w.scopeId,w.scopeRevision),target=ref('work',owner,id),at=clock();
+     if(action!=='renew'&&w.lastOp===op){tx.set(target,w);return meta(w);}
+     assertLease(w,token,at);
+     if(action==='generate'&&w.state==='fetching')w={...w,state:'generating'};
+     else if(action==='validate'&&['fetching','generating'].includes(w.state)){
+      await checkScope(tx,owner,s,w,c.question);
+      if(w.candidate&&w.candidateHash!==candidateHash(c))fail('queue-candidate-immutable');
+      w={...w,state:'validating',candidate:c,candidateHash:candidateHash(c)};
+     }else if(action==='renew')w={...w,leaseUntil:at+LEASE_MS};
+     else if(action==='retry')w=reset(w,at,'worker-retry');
+     else if(action==='reject')w={...w,state:'rejected',lease:null,leaseUntil:null,claimKey:null,failure:'validation-rejected'};
+     else if(action==='ready'&&w.state==='validating'){
+      const verified=await registry(tx,w,at);await checkScope(tx,owner,s,w,verified.question,verified.e.qualityAssessment);
+      w={...w,state:'ready',readyEvidence:verified.evidenceHash,lease:null,leaseUntil:null,claimKey:null};
+     }else fail('queue-transition-invalid');
+     w={...w,lastOp:op,updatedAt:at};tx.set(target,w);return meta(w);
+    });
+   },
+   async cancel(id){
+    return run('enqueue',async tx=>{
+     const w=await work(tx,owner,id);await scope(tx,owner,w.scopeId,w.scopeRevision);
+     if(w.state==='cancelled')return meta(w);
+     if(!active.includes(w.state))fail('queue-not-cancellable');
+     const next={...w,state:'cancelled',lease:null,leaseUntil:null,claimKey:null,lastOp:null,updatedAt:clock()};tx.set(ref('work',owner,id),next);return meta(next);
+    });
+   },
+   async recover(scopeId){
+    if(!C.isId(scopeId))fail('queue-scope-invalid',400);
+    return run('worker',async tx=>{
+     const s=await scope(tx,owner,scopeId,null),at=clock();
+     // Bounded stale and expired scans. Current live jobs cannot hide old work.
+     const collection=db.collection(col('work')).where('ownerId','==',owner).where('scopeId','==',scopeId);
+     const stale=await tx.get(collection.where('scopeRevision','<',s.revision).where('state','in',active).limit(20));
+     const expired=await tx.get(collection.where('scopeRevision','==',s.revision).where('state','in',leased).where('leaseUntil','<=',at).limit(20));
+     for(const row of stale.docs){const w=row.data();if(w.ownerId!==owner||w.scopeId!==scopeId)fail('queue-owner-mismatch');tx.set(row.ref,{...w,state:'cancelled',lease:null,leaseUntil:null,claimKey:null,lastOp:null,updatedAt:at,failure:'stale-scope'});}
+     for(const row of expired.docs){const w=row.data();if(w.ownerId!==owner||w.scopeId!==scopeId)fail('queue-owner-mismatch');tx.set(row.ref,reset(w,at,'lease-expired'));}
+     const queued=await tx.get(collection.where('scopeRevision','==',s.revision).where('state','==','queued').limit(MAX_ACTIVE));
+     return {cancelled:stale.size,recovered:expired.size,queued:[...queued.docs.map(x=>meta(x.data())),...expired.docs.map(x=>reset(x.data(),at,'lease-expired')).filter(x=>x.state==='queued').map(meta)],more:stale.size===20||expired.size===20};
+    });
+   },
+   async dispatch(id,key){
+    if(!C.isId(key))fail('queue-dispatch-invalid',400);
+    return run('dispatch',async tx=>{
+     const w=await work(tx,owner,id),s=await scope(tx,owner,w.scopeId,w.scopeRevision),at=clock();
+     if(!['ready','presented'].includes(w.state))fail('queue-not-ready');
+     const verified=await registry(tx,w,at),q=verified.question;
+     if(w.readyEvidence!==verified.evidenceHash)fail('queue-evidence-changed');
+     await checkScope(tx,owner,s,w,q,verified.e.qualityAssessment);
+     const receiptId='dispatch:'+hash([owner,w.scopeId,w.scopeRevision,w.sessionId,key]),receiptRef=ref('delivery',owner,receiptId),previous=await read(tx,receiptRef);
+     const historyRef=ref('dispatchState',owner,'recent'),h=await read(tx,historyRef)??{version:VERSION,ownerId:owner,revision:0,recent:[]};
+     if(h.ownerId!==owner||h.version!==VERSION||!int(h.revision)||!Array.isArray(h.recent)||h.recent.length>20||h.recent.some(x=>!C.isId(x.questionId)||!int(x.questionRevision,1)||!hex(x.questionHash)||!G.validFingerprint(x.fingerprints)))fail('queue-history-invalid');
+     const output={presentationId:receiptId,questionId:q.questionId,questionRevision:q.revision,type:q.type,stem:q.stem,options:[...q.options]};
+     if(previous){
+      if(previous.ownerId!==owner||previous.id!==receiptId||previous.workId!==w.id||previous.questionHash!==verified.questionHash||previous.evidenceHash!==verified.evidenceHash||w.state!=='presented'||w.dispatchKey!==receiptId)fail('queue-idempotency-conflict');
+      tx.set(receiptRef,previous);return output;
+     }
+     if(w.state!=='ready'||w.dispatchKey!==null)fail('queue-already-presented');
+     if(!G.recentDecision(q,verified.e.qualityAssessment,h,at).allowed)fail('queue-recent-duplicate');
+     const row={questionId:q.questionId,questionRevision:q.revision,questionHash:verified.questionHash,structureFingerprint:q.structureFingerprint,stemHashes:Cache.stemFingerprints(q.stem),fingerprints:G.fingerprints(q,verified.e.qualityAssessment),outcome:'presented',presentationId:receiptId,scopeId:w.scopeId,scopeRevision:w.scopeRevision,sessionId:w.sessionId,at};
+     const next={...h,revision:h.revision+1,recent:[...h.recent,row].slice(-20)};
+     if(h.reviewIntent?.questionHash===verified.questionHash)delete next.reviewIntent;
+     tx.set(historyRef,next);
+     tx.set(receiptRef,{version:VERSION,ownerId:owner,id:receiptId,workId:w.id,scopeId:w.scopeId,scopeRevision:w.scopeRevision,sessionId:w.sessionId,questionId:q.questionId,questionRevision:q.revision,questionHash:verified.questionHash,evidenceHash:verified.evidenceHash,createdAt:at});
+     tx.set(ref('work',owner,id),{...w,state:'presented',dispatchKey:receiptId,updatedAt:at});
+     return output;
+    });
+   }
+  });
+ }
+ // Durable CAS for trusted admin withdrawal; no reactivation or approval writer.
+ async function isolate(req,questionId,event){
+  const owner=await verify(req);
+  if(!C.isUid(owner)||!C.isId(questionId))fail('queue-not-authorized',403);
+  return db.runTransaction(async tx=>{
+   await permission(req,owner,'governance');await player(tx,owner);
+   const target=registryRef(db,'question',questionId),e=await read(tx,target);
+   if(!e||e.question?.questionId!==questionId||hash(e.question)!==e.governance?.questionHash)fail('queue-governance-unavailable');
+   const next=G.isolate(e.governance,event);tx.set(target,{...e,governance:next});return {status:next.status,revision:next.revision};
+  });
+ }
+ return Object.freeze({forRequest,isolate});
+}
+module.exports={VERSION,LEASE_MS,MAX_RETRIES,MAX_ACTIVE,createQueue,registryRef};
