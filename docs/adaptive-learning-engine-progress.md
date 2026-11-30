@@ -517,3 +517,6 @@
 
 - 正式 reviewer 權限由獨立簽署 study-reviewer 收據取代未簽署 allowlist，綁定使用者 hash、隱私與獨立性；共同審核重查兩份原始權限指紋，撤回後不可發布。正式 reviewer 不可查看本人已派發題目，不回傳回報人/敘述；開啟題目須再驗證合法供應。政策允許獨立簽署高版本緊急撤回。來源原文匯入加上既有保守 PII screen。正式唯讀稽核改用同一簽章驗證器，缺 key 明確 blocked，不重跑已知缺憑證工作流。
 - 擴充隔離 SQLite 整合測試：簽署教材→來源→候選→治理→正式 queue→派發→跨帳號拒絕→reviewer 授權/撤回→派發交易中來源撤回→未完成題目 invalid 無答案或有效計數→刪除使用者隔離；無真實核准或付費呼叫。CI待驗收。
+
+- 12c4e27 regression 46424061843 成功：3741 passed / 0 failed / 1 skipped；Chromium/WebKit shared-hud 46424061885、co-op、Pages 成功。111344e 的完整簽署來源→實際 D1 queue→跨帳號與 reviewer 隔離→撤回競態→失效及清除整合測試（ok 197）已成功；整體 regression 46424794921 因並行戰鬥更新將 actor filter 從 R.alive 改 A.visibleActor，4 個舊渲染順序字串斷言失敗（3739 pass / 4 fail / 1 skipped）。已核實 actor/HP 繪製仍在 guardian、seal、threat、target overlay 後；更新四項斷言以現行 actor pass 為準，不刪除驗收。
+- 注意：修改稽核腳本意外由既有 push path 規則排入正式唯讀稽核 46424794844（非手動 rerun，工具無取消能力，已完成 exit 2）。實查仍 closed-confirmed、empty-registry、gateway/Firebase credentials missing、paidCalls=0、productionWrites=0、releaseApproved=false。不得當作驗收通過。將該正式 workflow 改為 workflow_dispatch only，保留全部驗收，新增獨立公鑰 repo variable 接線；後續普通工程 commit 不再自動打正式服務。只有在具備完整憑證、獨立證據並明確授權後才啟動。第24/25仍 blocked，26硬鎖不變，未部署Render。

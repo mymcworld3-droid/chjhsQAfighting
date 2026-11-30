@@ -1,11 +1,8 @@
 name: Adaptive Beta stage 25 read-only audit
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/adaptive-beta-stage25-readonly.yml'
-      - 'scripts/audit-adaptive-beta-stage25.cjs'
+  # Formal audit is intentionally manual. Engineering CI covers fixture tests
+  # without contacting production while credentials and legal evidence are missing.
 permissions:
   contents: read
 jobs:
@@ -25,4 +22,5 @@ jobs:
           D1_WORKER_URL: ${{ secrets.D1_WORKER_URL }}
           D1_SERVICE_TOKEN: ${{ secrets.D1_SERVICE_TOKEN }}
           FIREBASE_A_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_A_SERVICE_ACCOUNT_JSON }}
+          ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY: ${{ vars.ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY }}
         run: node scripts/audit-adaptive-beta-stage25.cjs --read-only

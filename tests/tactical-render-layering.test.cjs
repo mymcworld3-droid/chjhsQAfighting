@@ -7,7 +7,7 @@ const path=require('node:path');
 test('attack range outlines, selected target frames and danger hints paint below all actor sprites and HP bars',()=>{
   const source=fs.readFileSync(path.resolve(__dirname,'../public/cultivation/tactical-renderer.js'),'utf8');
   const draw=source.slice(source.indexOf('  draw(){'));
-  const actorStart=draw.indexOf('    const positions=actors.filter(R.alive).sort((a,b)=>a.y-b.y);');
+  const actorStart=draw.indexOf('    const positions=actors.filter(A.visibleActor).sort((a,b)=>a.y-b.y);');
   const actorDraw=draw.indexOf('    for(const a of positions){');
   const actorEnd=draw.indexOf('    for(const a of positions){',actorDraw+10);
   assert.ok(actorStart>0&&actorDraw>actorStart&&actorEnd>actorDraw);
@@ -30,7 +30,8 @@ test('attack range outlines, selected target frames and danger hints paint below
     assert.equal(draw.indexOf(item,actorStart),-1,
       'never repaint tactical frames on top of sprites: '+item);
   }
-  assert.ok(draw.indexOf("if(scene)this.drawEffect(scene,progress,false);")<actorStart,
+  const underEffect=draw.indexOf("if(scene)this.drawEffect(scene,progress,false);");
+  assert.ok(underEffect>0&&underEffect<actorStart,
     'under-sprite effect pass is retained');
   assert.ok(draw.indexOf('const drawn=a.bot?this.sprite(',actorDraw)>actorDraw,
     'hero and beast atlas sprites still paint after all range frames');

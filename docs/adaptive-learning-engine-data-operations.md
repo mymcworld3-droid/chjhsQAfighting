@@ -112,3 +112,5 @@ Adaptive Beta isolated AI readiness 只檢查隔離專用 Actions secret ADAPTIV
 正式派發需保存原始簽署 policy（trustedPolicy/current）及 supply（trustedSupply/questionId）封包，與獨立 candidate 相符。未簽署的舊 canonical head 不得用於正式供應；不得擅自補簽或從 canonical 產生核准，舊資料需保管者重新獨立驗證及另行授權遷移。簽章、期限、權利、撤回、catalog 與語意證據在同一 D1 queue transaction 重讀；教材證據亦由同一 transaction editor 讀取，避免讀取競態。授權失效使待派發及未完成題目拒絕服務，已完成紀錄不因一般來源撤回自動改分。實際備份、效能、正式憑證及獨立資料權利仍需正式驗收。
 
 正式 review 角色新增 study-reviewer envelope（id=SHA256(JSON.stringify(ownerId))、payload={ownerId,evidenceId,independenceVerified,privacyVerified,allowReview}；三個布林均 true；高 revision revoked=true/null 立即撤回）。正式 review endpoint 不讀取未簽署 studyReviewer allowlist，雙票須仍與投票時的簽署收據 hash 一致；不能自行補簽、不能查看本人已派發題目或回報人資料。policy/current 支援更高 revision revoked=true/null 緊急停止。未配置公鑰且正式 registry 非空時，唯讀供應稽核 status=signature-key-not-configured；空 registry 仍明確 empty-registry，絕非核准。原文匯入沿用分析前保守個資檢查，不能取代人工隱私核驗。
+
+正式 Stage25 read-only workflow 已限定手動觸發（workflow_dispatch），不再因改稽核腳本而自動接觸正式服務。既有 fixture regression 仍正常執行。具備合法證據及完整秘密後，人工配置 repository variable ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY（Ed25519 公鑰，不是私鑰），確認環境與書面授權再執行；缺憑證/空 registry 均 blocked，不豁免正式驗收。
