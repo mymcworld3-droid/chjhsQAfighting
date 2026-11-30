@@ -7,7 +7,7 @@
   --battle-text:#e9dfc7;
   --battle-muted:#c6b99c;
   --battle-layer-controls:3;
-  --battle-layer-header:11;
+  --battle-layer-header:6;
   background:var(--battle-surface)!important;
 }
 :is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="header"]{
@@ -29,3 +29,5 @@
 }
 /* No decorative layer may intercept a board gesture. The actual scene
    atmosphere and independent header groups are later, separately tested work. */
+
+#dungeon-map-view.qa-battle-shell.tc-quarter-layout{--battle-layer-header:11;}

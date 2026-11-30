@@ -36,3 +36,10 @@ test('both live adapters share shell, with scoped header styling',()=>{
   assert.match(css,/\[data-battle-region="header"\]/);
   assert.match(css,/border-bottom:0!important/);
 });
+
+test('trial header remains below weapon dungeon settlement',()=>{
+  const css=read('public/styles/battle-shell.css');
+  const legacy=read('public/styles/tactical-combat.css');
+  assert(Number(css.match(/--battle-layer-header:(\d+)/)[1])<Number(legacy.match(/\.tc-modal:has\(\.tc-dungeon-settlement\)\{z-index:(\d+)/)[1]));
+  assert.match(css,/#dungeon-map-view\.qa-battle-shell\.tc-quarter-layout\{--battle-layer-header:11;/);
+});

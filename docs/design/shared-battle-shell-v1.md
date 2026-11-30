@@ -52,3 +52,6 @@
 - tactical-combat.js 在 PvE buildGame 掛載，離開、等待及大廳移除外殼狀態；dungeon-map-view.js 在 mount 掛載。武器副本沿用 tactical PvE；既有 PvP 暫不改版。
 - 頂部只先移除通欄底色、分隔線與陰影；仍保留原高度及資訊位置，以免干擾座標與 Boss HUD。獨立三組頂部布局、左右法器素材與氛圍等留下一階段。
 - 已新增共用合約測試；CI 與真機驗收需確認，未標記通過。本階段不改伺服器及渲染器。
+
+### 第一階段 CI 修正
+- b0e4037 回歸、合作副本、Pages 通過；Tactical browser acceptance 的 320×568 武器副本結算被 header 遮擋。恢復試煉原 header 層級 6（結算為 7），合作副本維持 11；待重新驗證。
