@@ -862,3 +862,36 @@ test('stage23 exact personal three-dimensional exclusion retains plane dot, clea
  const undone=await d.api.studyUndoScope(id,2);a.equal(undone.scope.revision,3);a.deepEqual(undone.scope.personalExclusions,f.scope.personalExclusions);
  a.equal((await d.api.studyHistory(id,3)).progress.validAnswers,0);
 });
+
+test('stage23 two authenticated reviewer votes only, private task and immediate quarantine',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId;
+ await d.prepare('votes-study',Queue.studySessionId(id,1));
+ const p=(await d.api.nextStudy(id,1)).question;
+ const {report}=await d.api.studyReport(id,1,p.presentationId,'answer','標示答案需要獨立核對');
+ const task={action:'review-task',questionHash:Supply.questionHash(d.entry.question),issueType:'answer'};
+ await a.rejects(d.service.reviewStudy({uid:'u1'},task),e=>e.code==='queue-not-authorized');
+ for(const uid of ['u1','u2'])await d.reg('studyReviewer',uid).set({ownerId:uid,revoked:false,allowReview:true,validUntil:3000});
+ const result=await d.service.reviewStudy({uid:'u1'},task);
+ a.ok(result.question.answer);a.ok(!('ownerId' in result)&&!('description' in result));
+ const vote={...task,action:'review-vote',decision:'confirmed',globalIsolation:true,reason:'獨立核對測試用憑證'};
+ a.equal((await d.service.reviewStudy({uid:'u1'},vote)).status,'submitted');
+ a.equal((await d.service.reviewStudy({uid:'u1'},vote)).status,'submitted');
+ a.equal((await d.reg('question',p.questionId).get()).data().governance.status,'active');
+ a.equal((await d.service.reviewStudy({uid:'u2'},vote)).status,'confirmed');
+ a.equal((await d.reg('question',p.questionId).get()).data().governance.status,'quarantined');
+ a.equal((await d.api.studyReportStatus(id,1,report.id)).report.status,'confirmed');
+});
+test('stage23 subjective feedback is bounded, non-mastery and private',async()=>{
+ const L=require('../adaptive-learning-engine-beta-study-ledger.cjs');
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId;
+ await d.prepare('feedback-study',Queue.studySessionId(id,1));const p=(await d.api.nextStudy(id,1)).question;
+ await d.api.studyReport(id,1,p.presentationId,'too-hard','本題偏難希望稍簡單');
+ await d.api.studyReport(id,1,p.presentationId,'too-hard','重送同一題難度回饋');
+ await d.api.studyReport(id,1,p.presentationId,'duplicate','重複的解題結構太多');
+ const row=(await d.db.collection('adaptiveEngineBetaV1_studyFeedback').get()).docs[0].data();
+ a.equal(row.entries.length,2);a.equal(L.preference(row.entries,f.n.id).preferenceOffset,0);
+ a.equal(L.preference(row.entries,f.n.id).duplicateStructures.length,1);
+ a.equal(L.preference([...row.entries,{...row.entries[0],questionHash:'other'}],f.n.id).preferenceOffset,-1);
+ a.equal((await d.api.studyHistory(id,1)).progress.concepts[0].samples,0);
+ const foreign=await d.service.forRequest({uid:'u2'});a.equal((await foreign.studyHistory(id,1)).reports.length,0);
+});

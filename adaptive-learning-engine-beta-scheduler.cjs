@@ -51,7 +51,7 @@ function metricsFor(ctx,m){
  if(!Array.isArray(ctx.metrics)||ctx.metrics.length>100||!uniq(ctx.metrics.map(x=>x?.conceptId)))fail('invalid-scheduler-metrics');
  for(const x of ctx.metrics){
   const t=m.get(x?.conceptId);
-  if(t&&x.conceptRevision===t.revision&&unit(x.mastery)&&unit(x.confidence)&&(x.dueAt===null||int(x.dueAt)))out.set(x.conceptId,{mastery:x.mastery,confidence:x.confidence,dueAt:x.dueAt,...(int(x.recommendedDifficulty,1,5)?{recommendedDifficulty:x.recommendedDifficulty}:{}),...(int(x.variantDueIndex)?{variantDueIndex:x.variantDueIndex}:{}),...(typeof x.weak==='boolean'?{weak:x.weak}:{}),...(int(x.independentSamples)?{independentSamples:x.independentSamples}:{})});
+  if(t&&x.conceptRevision===t.revision&&unit(x.mastery)&&unit(x.confidence)&&(x.dueAt===null||int(x.dueAt)))out.set(x.conceptId,{mastery:x.mastery,confidence:x.confidence,dueAt:x.dueAt,...(int(x.recommendedDifficulty,1,5)?{recommendedDifficulty:x.recommendedDifficulty}:{}),...(int(x.variantDueIndex)?{variantDueIndex:x.variantDueIndex}:{}),...(typeof x.weak==='boolean'?{weak:x.weak}:{}),...(int(x.independentSamples)?{independentSamples:x.independentSamples}:{}),...([-1,0,1].includes(x.preferenceOffset)?{preferenceOffset:x.preferenceOffset}:{})});
  }
  return id=>out.get(id)??{mastery:.5,confidence:0,dueAt:null};
 }
@@ -102,7 +102,7 @@ function plan(ctx,state,opt){
  const role=possible.sort((a,b)=>deficits[b]-deficits[a]||ROLES.indexOf(a)-ROLES.indexOf(b))[0];
  const desired=id=>{
   const v=metric(id);
-  if(v.recommendedDifficulty!=null)return v.recommendedDifficulty;
+  if(v.recommendedDifficulty!=null)return Math.max(1,Math.min(5,v.recommendedDifficulty+(v.preferenceOffset??0)));
   if(role==='challenge')return v.mastery>=.85&&v.confidence>=.7?5:4;
   if(role==='weakness')return v.mastery<.4?1:2;
   if(v.confidence<.25)return 2;

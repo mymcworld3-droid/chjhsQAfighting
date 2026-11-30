@@ -56,7 +56,7 @@ function createPreviewService({db,verify,editor=createEditor(),workerFactory=cre
  return {queue,worker};
 }
 function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),serviceFactory=()=>{
- if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1')throw err('study-storage-unavailable',503);
+ if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1'||(env.NODE_ENV==='production'&&env.ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED!=='1'))throw err('study-storage-unavailable',503);
  return createPreviewService({db:resolveCleanupStore(env),verify});
 }}={}){
  return async(req,res)=>{
@@ -65,6 +65,12 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
   try{
    const owner=await verify(req);if(!C.isUid(owner))throw err('study-unauthenticated',401);
    const b=req.body,common=['action','scopeId','scopeRevision'];
+   if(['review-task','review-vote'].includes(b?.action)){
+    const fields=['action','questionHash','issueType'];if(!exact(b,b.action==='review-vote'?[...fields,'decision','reason','globalIsolation']:fields))throw err('study-request-invalid',400);
+    const {queue}=await serviceFactory(),result=await queue.reviewStudy(req,b);
+    if(!betaEnabled(env)||await verify(req)!==owner)throw err('study-unauthenticated',403);
+    return res.json({ok:true,...result});
+   }
    if(!b||!C.isId(b.scopeId)||!Number.isSafeInteger(b.scopeRevision)||b.scopeRevision<1)throw err('study-request-invalid',400);
    if(!((['next','prefetch','history','undo-exclusion'].includes(b.action)&&exact(b,common))||(b.action==='report'&&exact(b,[...common,'presentationId','issueType','description']))||(b.action==='report-status'&&exact(b,[...common,'reportId']))||(b.action==='exclude'&&exact(b,[...common,'reportId','conceptId','phrase']))||(b.action==='answer'&&exact(b,[...common,'presentationId','submission']))||(['skip','hint'].includes(b.action)&&exact(b,[...common,'presentationId']))))throw err('study-request-invalid',400);
    const {queue,worker}=await serviceFactory(),session=await queue.forRequest(req);

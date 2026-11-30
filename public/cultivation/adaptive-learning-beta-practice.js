@@ -19,7 +19,7 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
  const reportButton=button('送出回報',()=>void sendReport());reportStatus.setAttribute('role','status');
  reportPanel.append(issue,description,reportButton,reportStatus,exclusionPanel,reportRows);
  actions.append(next,submit,hint,skip,back);root.replaceChildren(title,status,body,hintText,actions,reportPanel,progress,history);
- async function reportAction(fn){if(!alive()||busy)return;busy=true;sync();try{await fn();}catch(e){if(alive())reportStatus.textContent='操作未完成：'+e.message;}finally{busy=false;if(alive())sync();}}
+ async function reportAction(fn){if(!alive()||busy)return;busy=true;sync();try{await fn();}catch(e){if(alive())reportStatus.textContent=e.message==='study-correction-pending'?'正在分批更正學習紀錄，請重試。':'操作未完成：'+e.message;}finally{busy=false;if(alive())sync();}}
  function showReport(r){
   if(!alive())return;
   const labels={pending:'待獨立審核／回饋已記錄',confirmed:'已確認',rejected:'未確認',withdrawn:'已撤回'};
@@ -73,7 +73,7 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
   if(!alive()||busy||current)return;busy=true;sync();status.textContent='正在準備題目…';
   try{const r=await call('next');if(!alive())return;
    if(r.status==='presented'&&r.question)show(r.question);else status.textContent='已核准的題目準備中或供應不足，請稍後重試。';
-  }catch{if(alive())status.textContent='領題失敗，請重新載入範圍或重試。';}finally{busy=false;if(alive())sync();}
+  }catch(e){if(alive())status.textContent=e.message==='study-correction-pending'?'正在分批更正學習紀錄，請再次領題。':'領題失敗，請重新載入範圍或重試。';}finally{busy=false;if(alive())sync();}
  }
  async function finish(action){
   if(!alive()||busy||!current)return;const value=submission?.();if(action==='answer'&&!value)return;

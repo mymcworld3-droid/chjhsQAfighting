@@ -107,7 +107,9 @@ function createSupplyService({editor,teacherReader,loadPool,readPolicy,lookupRig
    if(!rows||!int(rows.revision,1)||!Array.isArray(rows.entries)||rows.entries.length>256)fail('supply-pool-unavailable',503);
    const state=await loadState(session,owner,request,P.scopeBinding(initial));
    const variants=Object.fromEntries(links.map(l=>[l.conceptId,state?.rows?.[l.conceptId]?.learning?.wrongVariant??null]));
-   return {p,h,rows,variants};
+   const metrics=await loadMetrics(session,owner,request);
+   const duplicates=Object.fromEntries(links.map(l=>[l.conceptId,metrics.find(x=>x.conceptId===l.conceptId&&x.conceptRevision===l.revision)?.duplicateStructures??[]]));
+   return {p,h,rows,variants,duplicates};
   }
   const recentStructure=(h,k)=>h.recent.slice(-5).some(x=>x.structureFingerprint===k);
   const recentQuestion=(h,q)=>h.recent.some(x=>x.questionId===q.questionId||x.stemHashes.some((v,i)=>v===Cache.stemFingerprints(q.stem)[i]));
@@ -132,8 +134,8 @@ function createSupplyService({editor,teacherReader,loadPool,readPolicy,lookupRig
    return hash(proof);
   }
   async function inventory(snap,fresh=false){
-   const {p,h,rows,variants}=snap,out=[],seen=new Set(),byId=new Map();
-   const novel=(q,assessment)=>{const fp=Governance.fingerprints(q,assessment);return q.conceptIds.every(id=>Mastery.distinct(variants[id],{questionId:q.questionId,structure:fp.structure,reasoning:fp.reasoning}));};
+   const {p,h,rows,variants,duplicates}=snap,out=[],seen=new Set(),byId=new Map();
+   const novel=(q,assessment)=>{const fp=Governance.fingerprints(q,assessment);return q.conceptIds.every(id=>!duplicates[id]?.includes(fp.structure)&&Mastery.distinct(variants[id],{questionId:q.questionId,structure:fp.structure,reasoning:fp.reasoning}));};
    // Current trusted registry must not expose competing heads for one identity.
    const heads=new Map();for(const e of rows.entries){const q=e?.question;if(C.isId(q?.questionId)){if(heads.has(q.questionId))fail('duplicate-pool-question');heads.set(q.questionId,q.revision);}}
    const linkMap=new Map(links.map(x=>[x.conceptId,x]));

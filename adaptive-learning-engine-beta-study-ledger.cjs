@@ -49,7 +49,9 @@ async function loadMetrics(db,session,owner,request){
  const scope=await session.read('scope',request.scopeId);
  if(!scope||scope.ownerId!==owner||scope.revision!==request.scopeRevision)fail();
  const state=await loadState(db,session,owner,request,P.scopeBinding(scope))??fresh(scope);
- return Mastery.progress(scope,state,0).concepts;
+ const row=(await feedbackRef(db,owner,scope).get()).data();
+ if(row&&(row.ownerId!==owner||row.scopeId!==scope.scopeId||row.scopeRevision!==scope.revision||!Array.isArray(row.entries)||row.entries.length>40))fail();
+ return Mastery.progress(scope,state,0).concepts.map(x=>({...x,...preference(row?.entries??[],x.conceptId)}));
 }
 async function progress(tx,db,owner,scope,at){
  const {state}=await read(tx,db,owner,scope);
@@ -58,7 +60,9 @@ async function progress(tx,db,owner,scope,at){
 async function admissible(tx,db,owner,scope,q,quality){
  const {state}=await read(tx,db,owner,scope),row=state.rows[q.primaryConceptId],v=Mastery.metric(row?.learning);
  if(Math.abs(q.difficulty-v.recommendedDifficulty)>1)return false;
- const fp=Governance.fingerprints(q,quality);
+ const fp=Governance.fingerprints(q,quality),feedbackRow=(await tx.get(feedbackRef(db,owner,scope))).data();
+ if(feedbackRow&&(feedbackRow.ownerId!==owner||feedbackRow.scopeId!==scope.scopeId||feedbackRow.scopeRevision!==scope.revision||!Array.isArray(feedbackRow.entries)||feedbackRow.entries.length>40))fail();
+ if(q.conceptIds.some(id=>preference(feedbackRow?.entries??[],id).duplicateStructures.includes(fp.structure)))return false;
  // Never serve a cosmetic variant of an unresolved mistake, even after the
  // rolling dedup window has elapsed. Only the selected scope's evidence is used.
  return q.conceptIds.every(id=>Mastery.distinct(state.rows[id]?.learning?.wrongVariant,{questionId:q.questionId,structure:fp.structure,reasoning:fp.reasoning}));
@@ -66,10 +70,13 @@ async function admissible(tx,db,owner,scope,q,quality){
 // Replay valid terminal evidence only. Exposure and in-flight reservations
 // stay intact. Do not fabricate pre-stage22 evidence or subtract a posterior
 // delta from the difficulty/review state machine.
-async function correct(tx,db,owner,scope,events,invalidIds){
- const {target,state}=await read(tx,db,owner,scope);
+async function beginCorrection(tx,db,owner,scope){
+ const {state}=await read(tx,db,owner,scope);
  const next=structuredClone(state);next.validAnswers=0;next.recentRoles=[];
  for(const row of Object.values(next.rows)){row.attemptedCount=0;row.correctCount=0;row.lastAttemptAt=null;row.lastAttemptIndex=0;delete row.learning;}
+ return next;
+}
+function replay(next,events,invalidIds){
  for(const ev of events){
   if(ev.kind!=='answered'||invalidIds.has(ev.presentationId))continue;
   if(!Array.isArray(ev.results)||!ev.results.length||ev.results.some(x=>!next.rows[x.conceptId]||typeof x.correct!=='boolean'))fail();
@@ -80,7 +87,26 @@ async function correct(tx,db,owner,scope,events,invalidIds){
   }
  }
  if(Object.values(next.rows).some(r=>r.attemptedCount>r.presentedCount))fail();
- write(tx,target,owner,scope,next);
  return next;
 }
-module.exports={presented,terminal,loadState,loadMetrics,progress,admissible,correct};
+async function finishCorrection(tx,db,owner,scope,next){
+ const {target,state}=await read(tx,db,owner,scope);
+ if(next.binding!==state.binding||next.nextSequence!==state.nextSequence||JSON.stringify(next.active)!==JSON.stringify(state.active))fail();
+ write(tx,target,owner,scope,next);return next;
+}
+const feedbackRef=(db,owner,s)=>db.collection('adaptiveEngineBetaV1_studyFeedback').doc(hash([owner,s.scopeId+':'+s.revision]));
+async function feedback(tx,db,owner,s,{issue,questionHash,conceptIds,structure}){
+ const target=feedbackRef(db,owner,s),row=(await tx.get(target)).data()??{ownerId:owner,scopeId:s.scopeId,scopeRevision:s.revision,entries:[]};
+ if(row.ownerId!==owner||row.scopeId!==s.scopeId||row.scopeRevision!==s.revision||!Array.isArray(row.entries)||row.entries.length>40)fail();
+ if(!row.entries.some(x=>x.questionHash===questionHash&&x.issue===issue))tx.set(target,{...row,entries:[...row.entries,{issue,questionHash,conceptIds,structure}].slice(-40)});
+}
+function preference(entries,id){
+ const rows=entries.filter(x=>x.conceptIds.includes(id)),votes=new Map();
+ for(const x of rows)if(x.issue==='too-easy'||x.issue==='too-hard'){
+  const old=votes.get(x.questionHash),sign=x.issue==='too-easy'?1:-1;
+  votes.set(x.questionHash,old===undefined?sign:old===sign?old:0);
+ }
+ const net=[...votes.values()].reduce((a,b)=>a+b,0);
+ return {preferenceOffset:net>=2?1:net<=-2?-1:0,duplicateStructures:[...new Set(rows.filter(x=>x.issue==='duplicate').map(x=>x.structure))]};
+}
+module.exports={presented,terminal,loadState,loadMetrics,progress,admissible,beginCorrection,replay,finishCorrection,feedback,preference};
