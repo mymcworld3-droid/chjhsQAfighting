@@ -114,15 +114,15 @@ test('analysis quota counts failure and bounds model calls, 429 cooldown never r
 
 // Stage 12 isolated synthetic registry; never a real human approval.
 const Cache=require('../adaptive-learning-engine-beta-reference-cache.cjs');
-async function cacheFixture(f,{empty=false,partial=false,patch={},clock=()=>1000,loadHook}={}){
+async function cacheFixture(f,{empty=false,partial=false,patch={},clock=()=>1000,loadHook,generation=false}={}){
  const t=await S.resolveTarget(f.session,'u1',f.request,{editor:f.editor});
- const s={...source,allowIndependentPatternCache:true,cacheValidUntil:1000000000};
+ const s={...source,allowIndependentPatternCache:true,cacheValidUntil:1000000000,...(generation?{allowPatternGeneration:true}:{})};
  const x=E.extract(doc(text),s,t);
  const rv={...review(x),allowIndependentPatternCache:true,cacheValidUntil:1000000000};
  const p=A.patternFor({...x,license:rv.license,sourceType:'human-attributed'},valid);
- const semantic={status:'approved',revoked:false,method:'human-pattern-review',origin:'independently-licensed-example',groundingDerived:false,semanticVerified:true,scopeVerified:true,privacyVerified:true,allowSharedPatternCache:true,sourceFingerprint:x.fingerprint,patternHash:scopeHash(p),sourceSnapshotHash:scopeHash(s),reviewSnapshotHash:scopeHash(rv),reviewEvidenceId:'synthetic fixture only',cacheValidUntil:1000000000,...patch};
+ const semantic={status:'approved',revoked:false,method:'human-pattern-review',origin:'independently-licensed-example',groundingDerived:false,semanticVerified:true,scopeVerified:true,privacyVerified:true,allowSharedPatternCache:true,sourceFingerprint:x.fingerprint,patternHash:scopeHash(p),sourceSnapshotHash:scopeHash(s),reviewSnapshotHash:scopeHash(rv),reviewEvidenceId:'synthetic fixture only',cacheValidUntil:1000000000,...(generation?{allowPatternGeneration:true}:{}),...patch};
  const state={revision:1,s,rv,semantic,loads:0,empty,partial,grounding:false};
- const svc=Cache.createReferenceCacheService({editor:f.editor,authorize:()=>({...auth(),referenceCache:true}),now:clock,positiveTTL:100,negativeTTL:20,
+ const svc=Cache.createReferenceCacheService({editor:f.editor,authorize:()=>({...auth(),referenceCache:true,referenceGeneration:generation}),now:clock,positiveTTL:100,negativeTTL:20,
   readRevision:async pub=>{a.ok(!JSON.stringify(pub).includes('PRIVATE'));return state.revision;},
   loadApproved:async(pub,revision)=>{state.loads++;a.equal(revision,state.revision);a.ok(!/PRIVATE|ownerId|scopeId|rawInput|0912345678/.test(JSON.stringify(pub)));if(loadHook)await loadHook();return {revision,complete:!state.partial,rows:state.empty?[]:[{sourceId:s.sourceId,origin:'independently-licensed-example',groundingDerived:state.grounding,document:doc(text),classification:valid}]};},
   lookupSource:async()=>state.s,lookupReview:async()=>state.rv,lookupPatternReview:async()=>state.semantic});
@@ -171,4 +171,58 @@ test('stage12 rights expiry and change of semantic review snapshot discard warm 
  const f=await fixture();let now=1000;const {svc,state}=await cacheFixture(f,{clock:()=>now});
  await svc.get(f.session,'u1',f.request);state.semantic={...state.semantic,cacheValidUntil:1000};a.equal((await svc.get(f.session,'u1',f.request)).actual,0);
  a.equal(svc.inspect().entries,0);
+});
+
+
+// Stage 14: synthetic fixtures only, never actual Gemini calls or human approval.
+const Generator=require('../adaptive-learning-engine-beta-generator.cjs');
+async function generatorFixture(f,{route='original',cache,permission=()=>({education:true,questionGeneration:true,referenceGeneration:true}),invoke,providers=[{type:'gemini',model:'gemini-3.6-flash'}],difficulty=2,type='single'}={}){
+ const scope=f.scope,link=scope.conceptVersions.find(x=>x.conceptId===f.n.id),mode=f.request.assessmentMode;
+ const candidate={id:'fixture-plan',links:[{...link,graphHash:scope.editor.graphHash}],primaryConceptId:link.conceptId,assessmentMode:mode,difficulty,questionType:type,prerequisiteConceptIds:[],integrationVerified:false,route};
+ const draft={scopeFit:true,stem:'求兩個平面向量 (1,2) 與 (2,1) 的內積。',options:type==='numeric'?[]:['4','5','6','7'],answer:type==='numeric'?{value:4,tolerance:0,unit:''}:type==='multiple'?{indices:[0,1]}:{indices:[0]},solution:'分量相乘後相加，得到 4。',conceptIds:[f.n.id],difficulty,type,assessmentMode:mode,reasoningSteps:['select-relation','compute'],stemStructure:'direct',dataPresentation:'numeric'};
+ let calls=0;
+ const run=Generator.createGenerator({editor:f.editor,loadSupply:async()=>[candidate],loadState:async()=>null,loadMetrics:async()=>[],cache,authorize:permission,budget:q(),now:()=>1000,uuid:()=> 'fixture-question',
+  router:{buildTaskProviders:(task,o)=>{a.equal(task,'quiz-generate');a.equal(o.geminiOnly,true);return providers;},requestGeminiHigh:async(p,prompt,images,o)=>{calls++;a.equal(p.type,'gemini');a.deepEqual(images,[]);a.equal(o.maxOutputTokens,4096);a.ok(o.signal);a.ok(!/PRIVATE|0912345678|Fixture author|school\.edu|calculate the result/.test(prompt));return invoke?invoke(draft,prompt):JSON.stringify(draft);}}});
+ return {run:()=>run(f.session,'u1',{scopeId:scope.scopeId,scopeRevision:scope.revision}),calls:()=>calls,draft};
+}
+test('stage14 original uses actual stage13 scheduler, Gemini-only and pending contract; no source invented',async()=>{
+ const f=await fixture(),g=await generatorFixture(f);
+ const result=await g.run();a.equal(g.calls(),1);a.equal(result.status,'pending-validation');a.equal(result.question.validationStatus,'pending');a.equal(result.question.validatorVersion,null);a.deepEqual(result.question.referenceIds,[]);a.equal(result.question.sourceKind,'verified_original_no_reference');a.deepEqual(result.requiredReviews,['deterministic','blind-solve','quality']);a.equal(result.usableForDelivery,false);
+});
+test('stage14 legal reference cache passes abstract codes only and server-bound provenance',async()=>{
+ const f=await fixture(),{svc}=await cacheFixture(f,{generation:true});
+ const g=await generatorFixture(f,{route:'reference-guided',cache:svc,invoke:(d,prompt)=>{a.match(prompt,/"referencePatterns":\[\{"purpose":"calculate"/);return JSON.stringify(d);}});
+ const result=await g.run();a.equal(result.question.sourceKind,'reference_guided_original');a.equal(result.question.referenceIds.length,1);a.equal(result.referenceProofs[0].referenceId,result.question.referenceIds[0]);a.equal(result.referenceStatus,'insufficient');a.equal(result.usableForDelivery,false);
+});
+test('stage14 absent or unapproved refs never trigger reference-guided generation',async()=>{
+ const f=await fixture(),{svc}=await cacheFixture(f,{generation:true,empty:true}),g=await generatorFixture(f,{route:'reference-guided',cache:svc});
+ a.equal((await g.run()).status,'reference-insufficient');a.equal(g.calls(),0);
+ const denied=await cacheFixture(f);const x=await generatorFixture(f,{route:'reference-guided',cache:denied.svc});await a.rejects(x.run(),e=>e.code==='reference-generation-not-authorized');a.equal(x.calls(),0);
+ const z=await cacheFixture(f,{generation:true,patch:{allowPatternGeneration:false}});const h=await generatorFixture(f,{route:'reference-guided',cache:z.svc});a.equal((await h.run()).status,'reference-insufficient');a.equal(h.calls(),0);
+});
+test('stage14 rejects invented metadata, incorrect scope/type/difficulty and malformed answers',async()=>{
+ const f=await fixture();
+ for(const change of [{scopeFit:false},{sourceKind:'web_grounded_original'},{referenceIds:['fake']},{validationStatus:'approved'},{conceptIds:['outside']},{difficulty:5},{type:'numeric'},{stem:'計算三維向量 (1,2,3) 的內積。'},{answer:{indices:[9]}},{options:['A','Ａ','B','C']},{solution:'參考 https://invalid.example/'},{reasoningSteps:['unknown']}]){const g=await generatorFixture(f,{invoke:d=>JSON.stringify({...d,...change})});await a.rejects(g.run());}
+});
+test('stage14 reference copy and only-number-change guard uses normalized source fingerprints',async()=>{
+ a.deepEqual(Cache.stemFingerprints('  Ａ，12。')[1],Cache.stemFingerprints('a 99')[1]);
+ const f=await fixture(),{svc}=await cacheFixture(f,{generation:true});
+ const g=await generatorFixture(f,{route:'reference-guided',cache:svc,invoke:d=>JSON.stringify({...d,stem:'Synthetic fixture: calculate the result.'})});
+ await a.rejects(g.run(),e=>e.code==='generation-source-copy');
+});
+test('stage14 rechecks withdrawn reference and stale scope after model returns',async()=>{
+ const f=await fixture(),{svc,state}=await cacheFixture(f,{generation:true});
+ const g=await generatorFixture(f,{route:'reference-guided',cache:svc,invoke:d=>{state.rv={...state.rv,revoked:true};return JSON.stringify(d);}});
+ await a.rejects(g.run(),e=>e.code==='generation-evidence-changed');
+ const f2=await fixture(),h=await generatorFixture(f2,{invoke:d=>{f2.change({...f2.scope,revision:2});return JSON.stringify(d);}});
+ await a.rejects(h.run(),e=>e.code==='stale-scope-revision');
+});
+test('stage14 authorization and provider fail closed; 429 no retry and no fallback',async()=>{
+ const f=await fixture(),denied=await generatorFixture(f,{permission:()=>({education:true})});await a.rejects(denied.run(),e=>e.code==='generation-not-authorized');a.equal(denied.calls(),0);
+ const other=await generatorFixture(f,{providers:[{type:'openai',model:'gpt'}]});await a.rejects(other.run(),e=>e.code==='generation-provider-unconfigured');a.equal(other.calls(),0);
+ const g=await generatorFixture(f,{invoke:()=>{throw Object.assign(Error('secret upstream details'),{httpStatus:429});}});await a.rejects(g.run(),e=>e.code==='generation-rate-limited');await a.rejects(g.run(),e=>e.code==='provider-cooldown');a.equal(g.calls(),1);
+});
+test('stage14 numeric and multiple candidates remain pending with contract validation',async()=>{
+ const f=await fixture();
+ for(const type of ['multiple','numeric']){const g=await generatorFixture(f,{type});const result=await g.run();a.equal(result.question.type,type);a.equal(result.question.validationStatus,'pending');}
 });

@@ -11,6 +11,12 @@ const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const fail=(code,status=409)=>{throw Object.assign(Error(code),{code,status});};
 const authorized=p=>['education','grounding','referenceDiscovery','referenceExtraction','referenceAnalysis','referenceContentProcessing','referenceCache'].every(k=>p?.[k]===true);
+// Normalized exact and number-only variation guard. No original text retained.
+const canonicalStem=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\p{P}\p{Z}\s]/gu,'');
+function stemFingerprints(s){
+ const v=canonicalStem(s);
+ return [hash(v),hash(v.replace(/\d+/g,'#'))];
+}
 const revisionOK=x=>Number.isSafeInteger(x)&&x>0;
 const classificationKeys=['scopeFit','purpose','stemStructure','dataPresentation','reasoningSteps','distractorMisconceptions','difficulty'];
 function publicTarget(t){
@@ -64,7 +70,9 @@ function createPublicCache({authorize=()=>false,readRevision,loadApproved,lookup
    const a=await lookupPatternReview(x.fingerprint),n=time();
    if(!semanticOK(a,pattern,s,r,n))continue;
    const until=Math.min(n+positiveTTL,expiry(s,n),expiry(r,n),expiry(a,n));
-   const row={pattern,sourceHash:hash(s),reviewHash:hash(r),semanticHash:hash(a),until};
+   const generationAllowed=s.allowPatternGeneration===true&&r.allowGeneration===true&&a.allowPatternGeneration===true;
+   const stemHashes=generationAllowed?stemFingerprints(new TextDecoder('utf-8',{fatal:true}).decode(item.document.bytes.subarray(...x.binding.locator.question))):null;
+   const row={pattern,sourceHash:hash(s),reviewHash:hash(r),semanticHash:hash(a),until,generationAllowed,stemHashes};
    if(!await revalidate(row))continue;
    seen.add(x.fingerprint);rows.push(row);
   }
@@ -77,7 +85,7 @@ function createPublicCache({authorize=()=>false,readRevision,loadApproved,lookup
   if(rows.length||negative)put(cacheKey(p,v),e);
   return e;
  }
- async function read(p,assertCaller){
+ async function read(p,assertCaller,generation=false){
   if(typeof assertCaller!=='function')throw TypeError('caller scope check required');
   await assertCaller();await permit();const start=epoch,v=await revision(p),k=cacheKey(p,v);
   sweep();let e=cache.get(k),status='cold';
@@ -101,7 +109,14 @@ function createPublicCache({authorize=()=>false,readRevision,loadApproved,lookup
   // Every waiter checks their own authorization and current private revision;
   // the public single-flight never inherits a leader's scope or identity.
   await assertCaller();if(!await current(e,p,v,start)){cache.delete(k);fail('reference-cache-invalidated');}
-  const ranked=A.rankPatterns(e.rows.map(x=>x.pattern),p);
+  const ranked=A.rankPatterns(e.rows.filter(x=>!generation||x.generationAllowed).map(x=>x.pattern),p);
+  if(generation){
+   const chosen=ranked.patterns.map(pattern=>{
+    const row=e.rows.find(x=>x.pattern.sourceFingerprint===pattern.sourceFingerprint);
+    return {referenceId:pattern.sourceFingerprint,pattern:structuredClone(pattern),snapshotHash:hash([v,row.sourceHash,row.reviewHash,row.semanticHash]),stemHashes:[...row.stemHashes]};
+   });
+   return {references:chosen,usableForGeneration:false};
+  }
   // No promotion to generation here; stage 14 must revalidate rights and
   // semantic evidence again before consuming the abstract pattern.
   return {...structuredClone(ranked),cacheStatus:status,cacheEligible:e.rows.length>0,negative:e.negative,approvedReferences:[],usableForGeneration:false};
@@ -126,7 +141,16 @@ function createReferenceCacheService({editor,teacherReader,...options}={}){
    const assertCaller=async()=>{const next=publicTarget(await S.resolveTarget(session,owner,request,deps));if(hash(next)!==hash(p))fail('reference-cache-scope-changed');};
    return cache.read(p,assertCaller);
   },
+  // Internal only: generation still needs separate education/purpose approval,
+  // scope and source rechecks, and independent question validation.
+  async getForGeneration(session,owner,request){
+   const allowed=async()=>{const p=await (options.authorize??(()=>false))();if(!authorized(p)||p.referenceGeneration!==true)fail('reference-generation-not-authorized',503);};
+   await allowed();
+   const p=publicTarget(await S.resolveTarget(session,owner,request,deps));
+   const assertCaller=async()=>{await allowed();const next=publicTarget(await S.resolveTarget(session,owner,request,deps));if(hash(next)!==hash(p))fail('reference-cache-scope-changed');};
+   return cache.read(p,assertCaller,true);
+  },
   invalidateSource:cache.invalidateSource,invalidateAll:cache.invalidateAll,inspect:cache.inspect
  });
 }
-module.exports={VERSION,publicTarget,cacheKey,createReferenceCacheService};
+module.exports={VERSION,publicTarget,cacheKey,stemFingerprints,createReferenceCacheService};

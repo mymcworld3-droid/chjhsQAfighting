@@ -22,7 +22,7 @@ const exclusions=v=>obj(v)&&Object.keys(v).length===2&&id(v.conceptId)&&text(200
 const compatibility=v=>obj(v)&&Object.keys(v).length===2&&id(v.editionId)&&list(conceptLink,100,1)(v.concepts)&&new Set(v.concepts.map(c=>c.conceptId)).size===v.concepts.length;
 const difficulty=int(1,5);
 const states=['queued','fetching','generating','validating','ready','rejected','failed','cancelled'];
-const kinds=['web_grounded_original','verified_original_no_reference','parametric_verified','licensed_original'];
+const kinds=['reference_guided_original','web_grounded_original','verified_original_no_reference','parametric_verified','licensed_original'];
 const base={schemaVersion:one(VERSION),createdAt:time};
 const owned={ownerId:uid};
 const schemas={
@@ -76,7 +76,7 @@ function validate(kind,value){
   if(kind==='reference'&&(value.secondaryConceptIds.includes(value.primaryConceptId)||(value.difficultyEvidence==='observed'&&!value.difficultySampleSize)))invalid('reference.evidence');
   if(kind==='question'){
     if(!value.conceptIds.includes(value.primaryConceptId))invalid('question.primaryConceptId');
-    if(['web_grounded_original','licensed_original'].includes(value.sourceKind)&&!value.referenceIds.length)invalid('question.referenceIds');
+    if(['reference_guided_original','web_grounded_original','licensed_original'].includes(value.sourceKind)&&!value.referenceIds.length)invalid('question.referenceIds');
     if(value.sourceKind==='verified_original_no_reference'&&value.referenceIds.length)invalid('question.referenceIds');
     if(value.validationStatus==='approved'&&(!value.validatorVersion||!value.scopeCompatibility.length))invalid('question.approval');
     const a=value.answer;
