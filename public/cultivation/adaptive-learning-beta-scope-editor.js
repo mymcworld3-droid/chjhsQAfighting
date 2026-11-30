@@ -25,7 +25,7 @@ export function mountScopeEditor(dialog){
  const startPractice=button('開始自適應練習',()=>{
   if(!active()||busy||!saved||!['confirmed','partial'].includes(saved.resolutionStatus))return;
   closePractice();const scope=saved;practiceBinding=scope.scopeId+':'+scope.revision;practiceRoot.hidden=false;
-  disposePractice=mountPractice(practiceRoot,{api,scope,active:()=>active()&&saved?.scopeId===scope.scopeId&&saved?.revision===scope.revision,onClose:closePractice});
+  disposePractice=mountPractice(practiceRoot,{api,scope,conceptNames:Object.fromEntries((preview?.graph?.concepts??[]).map(n=>[n.id,n.name])),active:()=>active()&&saved?.scopeId===scope.scopeId&&saved?.revision===scope.revision,onClose:closePractice});
  });
  practiceRoot.hidden=true;
  controls.append(newBtn,saveBtn,undoBtn,startPractice);

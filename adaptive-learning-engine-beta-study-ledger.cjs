@@ -1,7 +1,9 @@
 'use strict';
 // Durable stage21 adapter. Scope binding matches the existing stage13 planner.
-// No mastery inference here: stage22 consumes the same terminal evidence.
+// Stage22 learning evidence is folded into the same durable ledger atomically.
 const P=require('./adaptive-learning-engine-beta-scheduler.cjs');
+const Mastery=require('./adaptive-learning-engine-beta-mastery.cjs');
+const Governance=require('./adaptive-learning-engine-beta-governance.cjs');
 const {createHash}=require('node:crypto');
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const fail=()=>{throw Object.assign(Error('study-scheduler-invalid'),{code:'study-scheduler-invalid',status:409});};
@@ -29,11 +31,11 @@ async function presented(tx,db,owner,scope,work,question,at){
  const value=P.observe(next,{binding:next.binding,sequence,kind:'presented',at});
  write(tx,target,owner,scope,value);return sequence;
 }
-async function terminal(tx,db,owner,scope,sequence,kind,at,results){
+async function terminal(tx,db,owner,scope,sequence,kind,at,results,evidence){
  if(sequence==null)return; // active receipts from the previous deployment can finish, but were not reserved
  const {target,state}=await read(tx,db,owner,scope);
  if(!state.active.some(x=>x.sequence===sequence))fail();
- write(tx,target,owner,scope,P.observe(state,{binding:state.binding,sequence,kind,at,results}));
+ write(tx,target,owner,scope,P.observe(state,{binding:state.binding,sequence,kind,at,results,evidence}));
 }
 async function loadState(db,session,owner,request,binding){
  const scope=await session.read('scope',request.scopeId);
@@ -43,4 +45,22 @@ async function loadState(db,session,owner,request,binding){
  if(row.ownerId!==owner||row.scopeId!==request.scopeId||row.scopeRevision!==request.scopeRevision||row.state?.binding!==binding||row.state?.version!==P.VERSION)fail();
  return row.state;
 }
-module.exports={presented,terminal,loadState};
+async function loadMetrics(db,session,owner,request){
+ const scope=await session.read('scope',request.scopeId);
+ if(!scope||scope.ownerId!==owner||scope.revision!==request.scopeRevision)fail();
+ const state=await loadState(db,session,owner,request,P.scopeBinding(scope))??fresh(scope);
+ return Mastery.progress(scope,state,0).concepts;
+}
+async function progress(tx,db,owner,scope,at){
+ const {state}=await read(tx,db,owner,scope);
+ return Mastery.progress(scope,state,at);
+}
+async function admissible(tx,db,owner,scope,q,quality){
+ const {state}=await read(tx,db,owner,scope),row=state.rows[q.primaryConceptId],v=Mastery.metric(row?.learning);
+ if(Math.abs(q.difficulty-v.recommendedDifficulty)>1)return false;
+ const fp=Governance.fingerprints(q,quality);
+ // Never serve a cosmetic variant of an unresolved mistake, even after the
+ // rolling dedup window has elapsed. Only the selected scope's evidence is used.
+ return q.conceptIds.every(id=>Mastery.distinct(state.rows[id]?.learning?.wrongVariant,{questionId:q.questionId,structure:fp.structure,reasoning:fp.reasoning}));
+}
+module.exports={presented,terminal,loadState,loadMetrics,progress,admissible};

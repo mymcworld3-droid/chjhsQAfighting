@@ -791,3 +791,22 @@ test('stage21 scheduler state survives restart and consumes the terminal event o
  a.equal(state.validAnswers,1);a.equal(state.active.length,0);
  for(const conceptId of d.entry.question.conceptIds){a.equal(state.rows[conceptId].presentedCount,1);a.equal(state.rows[conceptId].attemptedCount,1);a.equal(state.rows[conceptId].correctCount,1);}
 });
+
+test('stage22 durable mastery follows the atomic answer and server hint receipt across devices',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId,sessionId=Queue.studySessionId(id,1);
+ await d.prepare('mastery-study',sessionId);
+ const p=(await d.api.nextStudy(id,1)).question,other=await d.restart().forRequest({uid:'u1'});
+ const hints=await Promise.all([d.api.studyHint(id,1,p.presentationId),other.studyHint(id,1,p.presentationId)]);
+ a.deepEqual(hints[0],hints[1]);a.equal(hints[0].hintCount,1);a.ok(!('answer' in hints[0])&&!('solution' in hints[0]));
+ const {value,unit}=d.entry.question.answer;
+ await Promise.all([d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit}),other.finishStudy(id,1,p.presentationId,'answer',{value,unit})]);
+ const history=await other.studyHistory(id,1),c=history.progress.concepts[0];
+ a.equal(history.attempts[0].hintCount,1);a.equal(history.progress.validAnswers,1);a.equal(history.progress.coverage,1);
+ a.equal(c.samples,1);a.equal(c.effectiveSamples,.5);a.equal(c.independentSamples,0);a.equal(c.mastery,2.5/4.5);
+ a.equal(c.recommendedDifficulty,2);a.equal(c.dueAt,1000+86400000);
+ const foreign=await d.service.forRequest({uid:'u2'});a.equal((await foreign.studyHistory(id,1)).progress.validAnswers,0);
+ await d.sc.append('scope',{...f.scope,revision:2});
+ a.equal((await other.studyHistory(id,2)).progress.concepts[0].samples,0);
+ await a.rejects(other.studyHint(id,1,p.presentationId),e=>e.code==='queue-stale-scope');
+ await BetaStore.purgeOwnerBatch(d.db,'u1');a.equal((await d.db.collection('adaptiveEngineBetaV1_studyScheduler').where('ownerId','==','u1').get()).size,0);
+});

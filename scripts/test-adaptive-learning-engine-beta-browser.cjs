@@ -18,7 +18,7 @@ async function main(){
   const browserQuestions=[{presentationId:'fixture-single',questionId:'fixture1',questionRevision:1,type:'single',stem:'單選測試題',options:['A','B']},{presentationId:'fixture-multiple',questionId:'fixture2',questionRevision:1,type:'multiple',stem:'多選測試題',options:['A','B','C']},{presentationId:'fixture-numeric',questionId:'fixture3',questionRevision:1,type:'numeric',stem:'數值測試題',options:[]}];
   const states=new Map();
   // Only the answer-service fixture is synthetic; real UI, route gate and auth are exercised.
-  const serviceFactory=()=>({queue:{forRequest:async req=>{const k=req.get('x-test-user'),state=states.get(k)??{index:0,attempts:[]};states.set(k,state);return {nextStudy:async()=>state.index<browserQuestions.length?{status:'presented',question:browserQuestions[state.index]}:{status:'preparing'},finishStudy:async(_id,_rev,pid,action,submission)=>{const q=browserQuestions[state.index];assert.equal(pid,q.presentationId);const answer=[{indices:[1]},{indices:[0,2]},{value:23,unit:''}][state.index];if(action==='answer')assert.deepEqual(submission,answer);const result=action==='skip'?'skipped':'correct';state.index++;state.attempts.push({result,createdAt:Date.now(),durationMs:1000,difficulty:2,conceptIds:['fixture']});return {presentationId:pid,result,durationMs:1000,...(action==='answer'?{answer,solution:'測試解析'}:{})};},studyHistory:async()=>({attempts:state.attempts})};}},worker:{tick:async()=>[]}});
+  const serviceFactory=()=>({queue:{forRequest:async req=>{const k=req.get('x-test-user'),state=states.get(k)??{index:0,attempts:[]};states.set(k,state);return {nextStudy:async()=>state.index<browserQuestions.length?{status:'presented',question:browserQuestions[state.index]}:{status:'preparing'},finishStudy:async(_id,_rev,pid,action,submission)=>{const q=browserQuestions[state.index];assert.equal(pid,q.presentationId);const answer=[{indices:[1]},{indices:[0,2]},{value:23,unit:''}][state.index];if(action==='answer')assert.deepEqual(submission,answer);const result=action==='skip'?'skipped':'correct';state.index++;state.attempts.push({result,createdAt:Date.now(),durationMs:1000,difficulty:2,conceptIds:['fixture']});return {presentationId:pid,result,durationMs:1000,...(action==='answer'?{answer,solution:'測試解析'}:{})};},studyHint:async(_id,_rev,pid)=>({presentationId:pid,hint:'測試作答策略',hintCount:1}),studyHistory:async(id,rev)=>({attempts:state.attempts,progress:{scopeId:id,scopeRevision:rev,total:1,practiced:state.index?1:0,exposed:1,mastered:0,weakCount:0,dueCount:0,coverage:state.index?1:0,concepts:[{conceptId:'fixture',mastery:.6,confidence:.2,effectiveSamples:state.index,samples:state.index,recommendedDifficulty:2}]}})};}},worker:{tick:async()=>[]}});
   register(app,{env,serviceFactory,verify:async req=>{const uid=req.get('x-test-user');if(delay)await new Promise(r=>setTimeout(r,delay));if(rejectIdentity||!uid)throw Object.assign(Error('fixture auth'),{status:401});return uid;}});
   const {db}=setup();await db.doc('users/u1').set({uid:'u1'});await db.doc('users/u2').set({uid:'u2'});
   const verify=async req=>req.get('x-test-user');
@@ -77,6 +77,8 @@ async function main(){
       await dialog.getByRole('status').filter({hasText:'已儲存版本 2 · 已確認'}).waitFor();
       await practice.click();
       await dialog.getByText('單選測試題',{exact:true}).waitFor();
+      await dialog.getByRole('button',{name:'提示',exact:true}).click();
+      await dialog.getByText(/測試作答策略/).waitFor();
       assert.equal(await dialog.getByText('測試解析',{exact:true}).count(),0);
       await dialog.locator('fieldset input[type=radio]').nth(1).check();
       await dialog.getByRole('button',{name:'提交答案',exact:true}).click();
@@ -92,6 +94,8 @@ async function main(){
       await dialog.getByRole('button',{name:'提交答案',exact:true}).click();
       await dialog.getByText('測試解析',{exact:true}).waitFor();
       await dialog.getByText('學習足跡（最近 50 筆）',{exact:true}).waitFor();
+      await dialog.getByText('學習進度',{exact:true}).click();
+      await dialog.getByText(/已練習 1\/1 個觀念/).waitFor();
       const extra=dialog.locator('.beta-scope-extra');
       await dialog.getByRole('button',{name:'返回範圍',exact:true}).click();
       await extra.locator('summary').click();

@@ -114,7 +114,7 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
   const owner=await verify(req);if(!C.isUid(owner))fail('queue-not-authorized',403);
   // Verify on every transaction retry; no model/network side effects in callbacks.
   const run=(operation,fn)=>db.runTransaction(async tx=>{await permission(req,owner,operation);await player(tx,owner);return fn(tx);});
-  async function dispatchTx(tx,id,key){
+  async function dispatchTx(tx,id,key,study=false){
      const w=await work(tx,owner,id),s=await scope(tx,owner,w.scopeId,w.scopeRevision),at=clock();
      if(!['ready','presented'].includes(w.state))fail('queue-not-ready');
      const verified=await registry(tx,w,at),q=verified.question;
@@ -129,6 +129,7 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
       tx.set(receiptRef,previous);return output;
      }
      if(w.state!=='ready'||w.dispatchKey!==null)fail('queue-already-presented');
+     if(study&&!await Ledger.admissible(tx,db,owner,s,q,verified.e.qualityAssessment))fail('study-replan-needed');
      if(!G.recentDecision(q,verified.e.qualityAssessment,h,at).allowed)fail('queue-recent-duplicate');
      const row={questionId:q.questionId,questionRevision:q.revision,questionHash:verified.questionHash,structureFingerprint:q.structureFingerprint,stemHashes:Cache.stemFingerprints(q.stem),fingerprints:G.fingerprints(q,verified.e.qualityAssessment),outcome:'presented',presentationId:receiptId,scopeId:w.scopeId,scopeRevision:w.scopeRevision,sessionId:w.sessionId,at};
      const next={...h,revision:h.revision+1,recent:[...h.recent,row].slice(-20)};
@@ -291,8 +292,8 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
      const candidates=rows.docs.map(x=>x.data()).filter(w=>w.sessionId===sessionId).sort((a,b)=>a.createdAt-b.createdAt||a.id.localeCompare(b.id));
      for(const w of candidates){
       let question;
-      try{question=await dispatchTx(tx,w.id,w.id);}
-      catch(e){if(withdrawn(e)||e.code==='queue-recent-duplicate'){tx.set(ref('work',owner,w.id),{...w,state:'cancelled',failure:e.code,updatedAt:clock()});continue;}throw e;}
+      try{question=await dispatchTx(tx,w.id,w.id,true);}
+      catch(e){if(withdrawn(e)||['queue-recent-duplicate','study-replan-needed'].includes(e.code)){tx.set(ref('work',owner,w.id),{...w,state:'cancelled',failure:e.code,updatedAt:clock()});continue;}throw e;}
       const at=clock(),eventId=question.presentationId+':presented',sequence=await Ledger.presented(tx,db,owner,s,w,question,at);
       const event={version:1,ownerId:owner,id:eventId,kind:'presented',scopeId,scopeRevision:revision,sessionId,presentationId:question.presentationId,questionId:question.questionId,questionRevision:question.questionRevision,conceptIds:w.conceptIds,assessmentMode:w.assessmentMode,difficulty:w.difficulty,questionType:question.type,at};
       tx.set(ref('studyEvent',owner,eventId),event);
@@ -300,6 +301,24 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
       return {status:'presented',question};
      }
      return {status:'preparing'};
+    });
+   },
+   async studyHint(scopeId,revision,presentationId){
+    if(!C.isId(scopeId)||!int(revision,1)||!C.isId(presentationId))fail('study-request-invalid',400);
+    const sessionId=studySessionId(scopeId,revision);
+    return run('dispatch',async tx=>{
+     const s=await scope(tx,owner,scopeId,revision),at=clock(),receiptRef=ref('delivery',owner,presentationId),receipt=await read(tx,receiptRef);
+     if(!receipt||receipt.ownerId!==owner||receipt.scopeId!==scopeId||receipt.scopeRevision!==revision||receipt.sessionId!==sessionId||receipt.id!==presentationId||receipt.terminal)fail('study-presentation-unavailable',404);
+     const w=await work(tx,owner,receipt.workId),head=await read(tx,ref('studyHead',owner,sessionId));
+     if(head?.ownerId!==owner||head.active?.workId!==w.id||head.active?.presentationId!==presentationId||w.state!=='presented'||w.dispatchKey!==presentationId)fail('study-not-active');
+     const v=await registry(tx,w,at),question=v.question;
+     if(receipt.questionHash!==v.questionHash||receipt.evidenceHash!==v.evidenceHash||w.readyEvidence!==v.evidenceHash)fail('queue-evidence-changed');
+     await checkScope(tx,owner,s,w,question,v.e.qualityAssessment);
+     // Generic, question-type strategy only. Never use the solution, answer,
+     // options or external model for a hint. One receipt across all devices.
+     const hints={single:'先確認題目問的是正確或錯誤的敘述，再逐一排除不符合條件的選項。',multiple:'每個選項獨立判斷，逐一核對題目條件；不要假設正確選項的數量。',numeric:'先列出已知量與要求量，確認關係式及單位，再代入計算。'};
+     tx.set(receiptRef,{...receipt,hintCount:1});
+     return {presentationId,hint:hints[question.type],hintCount:1};
     });
    },
    async finishStudy(scopeId,revision,presentationId,action,submission=null){
@@ -335,16 +354,17 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
      }
      const headRef=ref('studyHead',owner,sessionId),head=await read(tx,headRef);
      if(!head||head.ownerId!==owner||head.scopeId!==scopeId||head.scopeRevision!==revision||head.sessionId!==sessionId||head.active?.presentationId!==presentationId||head.active?.workId!==w.id||w.state!=='presented')fail('study-not-active');
-     const durationMs=Math.max(0,at-receipt.createdAt),attempt=C.validate('attempt',{schemaVersion:C.VERSION,createdAt:at,ownerId:owner,id:presentationId,scopeId,scopeRevision:revision,sessionId,questionId:q.questionId,questionRevision:q.revision,idempotencyKey:presentationId,conceptIds:q.conceptIds,difficulty:q.difficulty,result,hintCount:0,durationMs});
+     const durationMs=Math.max(0,at-receipt.createdAt),attempt=C.validate('attempt',{schemaVersion:C.VERSION,createdAt:at,ownerId:owner,id:presentationId,scopeId,scopeRevision:revision,sessionId,questionId:q.questionId,questionRevision:q.revision,idempotencyKey:presentationId,conceptIds:q.conceptIds,difficulty:q.difficulty,result,hintCount:receipt.hintCount??0,durationMs});
      const attemptRef=ref('attempt',owner,presentationId);
      if(await read(tx,attemptRef))fail('study-attempt-conflict');
      const eventId=presentationId+':terminal',eventRef=ref('studyEvent',owner,eventId);
      if(await read(tx,eventRef))fail('study-event-conflict');
      const historyRef=ref('dispatchState',owner,'recent'),history=await read(tx,historyRef);
-     await Ledger.terminal(tx,db,owner,s,head.active.sequence,action==='skip'?'skipped':'answered',at,action==='skip'?[]:q.conceptIds.map(conceptId=>({conceptId,correct:g.correct})));
+     const fp=G.fingerprints(q,v.e.qualityAssessment),hintCount=receipt.hintCount??0;
+     await Ledger.terminal(tx,db,owner,s,head.active.sequence,action==='skip'?'skipped':'answered',at,action==='skip'?[]:q.conceptIds.map(conceptId=>({conceptId,correct:g.correct})),{difficulty:q.difficulty,hintCount,questionId:q.questionId,structure:fp.structure,reasoning:fp.reasoning});
      const terminal={operationHash,result,durationMs,at};
      tx.set(attemptRef,attempt);
-     tx.set(eventRef,{version:1,ownerId:owner,id:eventId,kind:action==='skip'?'skipped':'answered',scopeId,scopeRevision:revision,sessionId,presentationId,questionId:q.questionId,questionRevision:q.revision,conceptIds:q.conceptIds,assessmentMode:q.assessmentMode,difficulty:q.difficulty,questionType:q.type,at,result,durationMs,results:action==='skip'?[]:q.conceptIds.map(conceptId=>({conceptId,correct:g.correct}))});
+     tx.set(eventRef,{version:1,ownerId:owner,id:eventId,kind:action==='skip'?'skipped':'answered',scopeId,scopeRevision:revision,sessionId,presentationId,questionId:q.questionId,questionRevision:q.revision,conceptIds:q.conceptIds,assessmentMode:q.assessmentMode,difficulty:q.difficulty,questionType:q.type,at,result,durationMs,hintCount,structureFingerprint:fp.structure,reasoningFingerprint:fp.reasoning,results:action==='skip'?[]:q.conceptIds.map(conceptId=>({conceptId,correct:g.correct}))});
      tx.set(receiptRef,{...receipt,terminal});
      tx.set(ref('work',owner,w.id),{...w,state:action==='skip'?'skipped':'answered',updatedAt:at});
      tx.set(headRef,{...head,active:null});
@@ -356,10 +376,10 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
    async studyHistory(scopeId,revision){
     if(!C.isId(scopeId)||!int(revision,1))fail('study-scope-invalid',400);
     return run('dispatch',async tx=>{
-     await scope(tx,owner,scopeId,revision);
+     const s=await scope(tx,owner,scopeId,revision);
      const page=await tx.get(db.collection(col('attempt')).where('ownerId','==',owner).where('scopeId','==',scopeId).where('scopeRevision','==',revision).orderBy('createdAt','desc').limit(51));
-     const attempts=page.docs.slice(0,50).map(row=>{const a=C.validate('attempt',row.data());if(a.ownerId!==owner||a.scopeId!==scopeId||a.scopeRevision!==revision)fail('study-history-invalid');return {presentationId:a.id,questionId:a.questionId,conceptIds:a.conceptIds,difficulty:a.difficulty,result:a.result,durationMs:a.durationMs,createdAt:a.createdAt};});
-     return {attempts,truncated:page.docs.length>50};
+     const attempts=page.docs.slice(0,50).map(row=>{const a=C.validate('attempt',row.data());if(a.ownerId!==owner||a.scopeId!==scopeId||a.scopeRevision!==revision)fail('study-history-invalid');return {presentationId:a.id,questionId:a.questionId,conceptIds:a.conceptIds,difficulty:a.difficulty,result:a.result,durationMs:a.durationMs,hintCount:a.hintCount,createdAt:a.createdAt};});
+     return {attempts,truncated:page.docs.length>50,progress:await Ledger.progress(tx,db,owner,s,clock())};
     });
    }
   });
