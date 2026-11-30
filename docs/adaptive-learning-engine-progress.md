@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：22；當前第23階段補強 **in_progress**，第24階段依使用者指定 skipped，未宣稱真人驗收；第25階段待第23階段工程驗收。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：23；第24階段依使用者指定 skipped，未宣稱真人驗收；當前第25階段 **in_progress**，工程與正式唯讀驗收分開。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -464,3 +464,10 @@
 - 使用者明確要求跳過第24階段完整真人/真實搜尋與出題答題驗收；不是 passed，沒有生成任何真人樣本、核准或測試結果。第25階段仍需服務、安全、效能、成本與資料隔離驗收，26發布鎖不能因跳過而自動放行。
 
 - 補強續：獨立審核者不得是該題回報者，新增受權限保護的審核任務列表；修正重算順序（舊無sequence事件時間順序，stage23+依sequence），重播期間拒絕過時排程，避免並行投票、排除、重送造成不一致。新增520筆隔離SQLite/D1工程長歷史重啟測試，跨請求續接、無截斷、只修正指定錯誤題。CI待確認。
+
+### 第23階段｜passed（2026-11-30）
+- f986281 全部必要 CI 成功：regression 46390436568（3697 passed/1 skipped/0 failed；520筆分段重播），tactical 46390436657，新武器 46390436557，Pages 46390435465。保留所有修正。第24階段 skipped（使用者指定）。
+
+### 第25階段｜in_progress（2026-11-30）
+- Render 唯讀：同 repo main 的 chjhsQAfighting-2 運行 c04d285（deploy dep-dc6i6lp5efls738uuvb0 live，手動，2026-11-30 07:19:44 UTC），autoDeploy=no，free、not_suspended、HTTP healthCheckPath 空；舊 stamina-battle 服務 suspended。CPU、memory、request count、p95 metrics 無資料，不能判定實際延遲/負載；本次未改設定/觸發部署。當前 main 更新較新，不能以舊正式服務代表新版驗收。
+- 新增受限並行 quota/429/circuit 的 D1 fixture；SQLite 隔離備份/復原及重新套用最新 deletion fence，再清理舊備份資料，非正式 D1 Time Travel 操作。新增固定正式入口 GET、Cloudflare aggregate SELECT、既有 D1 gateway/Firestore 規則唯讀稽核工作流（無 mutation、無 paid calls、無私有資料輸出）；憑證不足或入口未證明關閉即 blocked，不能假稱通過。容器 DNS 無法查詢正式入口，改用 GitHub runner；正式備份保留及還原演練、真實 Auth lifecycle、規則人工核對及適齡/合法真人供應仍未驗證。CI 待驗收，發布鎖保持關閉。正式回滾流程：先停用 Beta、保留 storage-required/lifecycle 設定、禁止舊備份復活已刪除帳號，隔離還原後重套最新 fence 並重新驗證再服務；禁止未經核准對正式庫執行還原。

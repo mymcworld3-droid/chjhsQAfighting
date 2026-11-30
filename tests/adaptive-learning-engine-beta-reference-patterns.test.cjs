@@ -934,3 +934,18 @@ test('stage23 durable correction resumes over 512 historical answers without tru
  a.equal((await db.collection('adaptiveEngineBetaV1_studyCorrection').get()).size,1);
  a.equal((await d.api.studyHistory(id,1)).progress.validAnswers,count);
 });
+
+test('stage25 bounded concurrent admission, quota reservation and circuit survive restart without provider spend',async()=>{
+ const f=await fixture(),d=await durableFixture(f),scope={scopeId:d.input.scopeId,scopeRevision:1},config={...d.config,limits:{globalSlots:2,ownerSlots:1,globalCalls:6,ownerCalls:3,globalMinute:3,ownerMinute:3}};
+ const b=Prefetch.createAdmission(config),one=await b.acquire({uid:'u1'},'u1',scope),two=await b.acquire({uid:'u2'},'u2',scope);
+ await Promise.all([b.reserve({uid:'u1'},'u1',scope,one,['generate','blind','quality']),b.reserve({uid:'u2'},'u2',scope,two,['generate','blind','quality'])]);
+ for(const role of ['generate','blind','quality'])await b.spend({uid:'u1'},'u1',scope,one,role,100);
+ await a.rejects(b.spend({uid:'u2'},'u2',scope,two,'generate',100),e=>e.status===429);
+ await b.report({uid:'u1'},'u1',one,{httpStatus:429});
+ const again=Prefetch.createAdmission(config);
+ await a.rejects(again.spend({uid:'u2'},'u2',scope,two,'generate',100),e=>e.status===429);
+ const state=await again.inspect({uid:'u2'},'u2',scope);
+ a.equal(state.globalCalls,6);a.equal(state.globalInputBytes,300);a.equal(state.remainingCalls,0);a.ok(state.blockedUntil>1000);
+ await Promise.all([again.release({uid:'u1'},'u1',one),again.release({uid:'u2'},'u2',two)]);
+ a.equal((await again.inspect({uid:'u1'},'u1',scope)).globalCalls,6);
+});
