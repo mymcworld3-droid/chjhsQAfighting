@@ -433,3 +433,7 @@ ScopeParser 輸出為 schemaVersion 1 的非持久 draft，與第2階段正式 s
 
 ### 第14階段實作界線（2026-11-30）
 內部 Gemini-only generator 使用第13階段排程選擇與第9階段 scope/head/teacher/evidence 重驗，禁止自行增加考點或改難度；單冊跨觀念、先備核對，跨冊綜合因現有 compatibility 契約暫拒。第12階段獨立合法快取另需 source/semantic 明示生成權與服務端授權；只傳公開教材欄位及最多3種抽象結構代碼，來源/快取 snapshot 前後重驗，無合格參考不自動降級。新增 reference_guided_original（非 Grounding 衍生），原創無參考保持既有來源類別且 pending。題目、解析與答案嚴格 schema、結構 guard、正規化及換數字重複指紋，仍須後續獨立盲解、品質及近似去重；不宣稱原創已證明。單次 Gemini 30秒/4096 tokens、process-local 限額4併發/400日/每人40日/20分，429冷卻，不重試。所有結果 pending、未發題、未寫入真人題庫。正式 registry、持久派發、真實合約/搜尋/答題與品質驗收未完成，不部署 Render、不公開 Beta。
+
+
+### 第15階段實作界線（2026-11-30）
+內部供應服務重用第13階段排程，可信既有題需現行版本、精確題目 hash、三層獨立審核、獨立批准及權利 receipt，reference-guided 題額外即時第12階段證據快取核對。禁 Grounding 衍生、未授權原題與不合範圍；前後重查 registry、個人歷史及 scope。固定6個三科示範數值模板、可重現種子及整數解；模板 pending 且需三層審核，不冒充真人或自動批准。近20次精確/數字正規化指紋，近5次結構去重；不足不強行供題。未接正式持久 registry/歷史/工作佇列或實際發題，跨冊綜合暫拒；正式驗證/治理/派發及實戰留16–25。不部署 Render、不公開 Beta。

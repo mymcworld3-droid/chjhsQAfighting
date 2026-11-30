@@ -226,3 +226,72 @@ test('stage14 numeric and multiple candidates remain pending with contract valid
  const f=await fixture();
  for(const type of ['multiple','numeric']){const g=await generatorFixture(f,{type});const result=await g.run();a.equal(result.question.type,type);a.equal(result.question.validationStatus,'pending');}
 });
+
+
+// Stage15 independent synthetic registry and fixed-code seed simulations.
+const Supply=require('../adaptive-learning-engine-beta-supply.cjs');
+test('stage15 12000 deterministic seeds, exact arithmetic and fixed structures across six templates',()=>{
+ const structures=new Set();
+ for(const id of Supply.templateIds){
+  const unique=new Set();
+  for(let i=0;i<2000;i++){
+   const seed=scopeHash([id,i]),d=Supply.instantiate(id,seed);
+   a.deepEqual(d,Supply.instantiate(id,seed));a.equal(d.type,'numeric');a.equal(d.options.length,0);a.ok(Number.isSafeInteger(d.answer.value));a.equal(d.answer.tolerance,0);
+   const nums=[...d.stem.matchAll(/-?\d+/g)].map(x=>Number(x[0]));
+   switch(id){
+    case 'dot-direct':a.equal(d.answer.value,nums[0]*nums[2]+nums[1]*nums[3]);break;
+    case 'dot-inverse':a.equal(d.answer.value,(nums[3]-nums[1]*nums[2])/nums[0]);break;
+    case 'gravity-force':a.equal(d.answer.value,nums[0]*nums[1]/nums[2]**2);break;
+    case 'gravity-ratio':a.equal(d.answer.value,nums[0]*nums[1]/nums[2]**2);break;
+    case 'rate-stoichiometry':a.equal(d.answer.value,3*nums[2]);break;
+    case 'rate-inverse':a.equal(d.answer.value,nums[2]/2);break;
+    default:a.fail('unrecognized template');
+   }
+   unique.add(d.stem);structures.add(d.structureFingerprint);
+  }
+  a.ok(unique.size>5);
+ }
+ a.equal(structures.size,6);a.throws(()=>Supply.instantiate('eval',scopeHash('x')));a.throws(()=>Supply.instantiate('dot-direct','arbitrary code'));
+});
+async function supplyFixture(f,{entry=null,rightsPatch={},historyRows=[],onPool,policyPatch={}}={}){
+ const policy={revision:1,validatorVersion:'validator-v1',generatorVersions:['fixture-gen',Supply.VERSION],reviewerVersions:{deterministic:'det-v1','blind-solve':'blind-v1',quality:'quality-v1'},...policyPatch};
+ const state={poolRevision:1,entries:entry?[entry]:[],history:{revision:1,recent:historyRows},policy,rightsPatch,calls:0};
+ const run=Supply.createSupplyService({editor:f.editor,loadPool:async(targets,modes)=>{state.calls++;a.ok(!/PRIVATE|0912345678|ownerId|scopeId|rawInput/.test(JSON.stringify([targets,modes])));if(onPool)await onPool(state);return {revision:state.poolRevision,entries:structuredClone(state.entries)};},readPolicy:async()=>state.policy,loadHistory:async()=>state.history,loadState:async()=>null,loadMetrics:async()=>[],now:()=>1000,
+ lookupRights:async()=>{const q=state.entries[0]?.question;return q?{questionHash:Supply.questionHash(q),sourceKind:q.sourceKind,revoked:false,groundingDerived:false,rightsVerified:true,allowDelivery:true,evidenceId:'fixture-rights',validUntil:2000,referenceIds:q.referenceIds,...state.rightsPatch}:null;}});
+ return {state,run:(opt={})=>run(f.session,'u1',{scopeId:f.scope.scopeId,scopeRevision:1},opt)};
+}
+function approvedFixture(f){
+ const q={schemaVersion:1,createdAt:100,questionId:'approved-fixture',language:'zh-TW',type:'numeric',stem:'平面向量 (2,3) 與 (4,5) 的內積為何？',options:[],answer:{value:23,tolerance:0,unit:''},solution:'2×4+3×5=23。',conceptIds:[f.n.id],primaryConceptId:f.n.id,assessmentMode:f.request.assessmentMode,difficulty:2,prerequisiteSkills:[],sourceKind:'verified_original_no_reference',referenceIds:[],structureFingerprint:scopeHash('approved'),validationStatus:'approved',generatorVersion:'fixture-gen',validatorVersion:'validator-v1',scopeCompatibility:[{editionId:f.scope.editionIds[0],concepts:[{...f.scope.conceptVersions[0]}]}],revision:1};
+ const h=Supply.questionHash(q),reviews=['deterministic','blind-solve','quality'].map((stage,i)=>({schemaVersion:1,createdAt:110,id:'review'+i,questionId:q.questionId,questionRevision:1,questionHash:h,validatorVersion:q.validatorVersion,stage,decision:'passed',reason:'synthetic fixture only',reviewerVersion:['det-v1','blind-v1','quality-v1'][i]}));
+ return {question:q,reviews,approval:{status:'approved',revoked:false,questionHash:h,questionId:q.questionId,questionRevision:1,validatorVersion:q.validatorVersion,independentReviewsVerified:true,privacyVerified:true,scopeVerified:true,validUntil:2000,reviewHashes:reviews.map(scopeHash)}};
+}
+test('stage15 actual stage13 scheduler reuses reviewed versioned pool, never delivers directly',async()=>{
+ const f=await fixture(),entry=approvedFixture(f),g=await supplyFixture(f,{entry});
+ const out=await g.run({difficultyMin:2,difficultyMax:2});a.equal(out.status,'verified-candidate');a.equal(out.question.questionId,entry.question.questionId);a.equal(out.usableForDelivery,false);a.equal(out.poolRevision,1);
+});
+test('stage15 revoked rights, stale validator, changed bytes, missing independent review and unverified candidates fall back only to pending template',async()=>{
+ const f=await fixture();
+ for(const [change,patch,policy] of [[e=>e,{revoked:true},{}],[e=>e,{}, {validatorVersion:'new-v2'}],[e=>({...e,question:{...e.question,answer:{value:0,tolerance:0,unit:''}}}),{},{}],[e=>({...e,reviews:e.reviews.slice(0,2)}),{},{}],[e=>({...e,question:{...e.question,validationStatus:'pending',validatorVersion:null}}),{},{}]]){
+  const g=await supplyFixture(f,{entry:change(approvedFixture(f)),rightsPatch:patch,policyPatch:policy});
+  const out=await g.run({difficultyMin:2,difficultyMax:2});a.equal(out.status,'pending-validation');a.equal(out.question.validationStatus,'pending');a.equal(out.question.sourceKind,'parametric_verified');a.equal(out.usableForDelivery,false);
+ }
+});
+test('stage15 same template structure and same normalized stem cannot fill recent practice, missing supply stays missing',async()=>{
+ const f=await fixture(),g=await supplyFixture(f),out=await g.run({difficultyMin:2,difficultyMax:2});
+ const recent={questionId:out.question.questionId,structureFingerprint:out.question.structureFingerprint,stemHashes:Cache.stemFingerprints(out.question.stem)};
+ g.state.history={revision:2,recent:[recent]};
+ a.equal((await g.run({difficultyMin:2,difficultyMax:2})).status,'no-supply');
+ const other=await g.run({difficultyMin:3,difficultyMax:3});a.equal(other.status,'pending-validation');a.notEqual(other.question.structureFingerprint,out.question.structureFingerprint);
+});
+test('stage15 actual physics and chemistry catalog evidence gates, pending template and exact units',async()=>{
+ for(const [sel,skill,unit] of [[{grade:'高中二年級',subject:'物理',bookId:'chwa-115-physics-i'},'force',''],[{grade:'高中二年級',subject:'化學',bookId:'longteng-108-chemistry-ii'},'ratio','mol/(L·s)']]){
+  const f=await fixture(sel,skill),g=await supplyFixture(f),out=await g.run({difficultyMin:2,difficultyMax:2});
+  a.equal(out.status,'pending-validation');a.equal(out.question.answer.unit,unit);a.deepEqual(out.question.conceptIds,[f.n.id]);a.deepEqual(out.requiredReviews,['deterministic','blind-solve','quality']);
+ }
+});
+test('stage15 pool revision, rights withdrawal and scope race discard candidates',async()=>{
+ const f=await fixture(),entry=approvedFixture(f);
+ const x=await supplyFixture(f,{entry,onPool:s=>{if(s.calls===2)s.poolRevision++;}});await a.rejects(x.run(),e=>e.code==='supply-snapshot-changed');
+ const y=await supplyFixture(f,{entry,onPool:s=>{if(s.calls===2)s.rightsPatch={revoked:true};}});await a.rejects(y.run(),e=>e.code==='supply-evidence-changed');
+ const z=await supplyFixture(f,{onPool:s=>{if(s.calls===2)f.change({...f.scope,revision:2});}});await a.rejects(z.run(),e=>e.code==='stale-scope-revision');
+});
