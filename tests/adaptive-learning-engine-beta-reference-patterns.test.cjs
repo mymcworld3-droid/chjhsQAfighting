@@ -870,14 +870,17 @@ test('stage23 two authenticated reviewer votes only, private task and immediate 
  const {report}=await d.api.studyReport(id,1,p.presentationId,'answer','標示答案需要獨立核對');
  const task={action:'review-task',questionHash:Supply.questionHash(d.entry.question),issueType:'answer'};
  await a.rejects(d.service.reviewStudy({uid:'u1'},task),e=>e.code==='queue-not-authorized');
- for(const uid of ['u1','u2'])await d.reg('studyReviewer',uid).set({ownerId:uid,revoked:false,allowReview:true,validUntil:3000});
- const result=await d.service.reviewStudy({uid:'u1'},task);
+ await d.db.doc('users/u3').set({uid:'u3'});
+ for(const uid of ['u1','u2','u3'])await d.reg('studyReviewer',uid).set({ownerId:uid,revoked:false,allowReview:true,validUntil:3000});
+ await a.rejects(d.service.reviewStudy({uid:'u1'},task),e=>e.code==='queue-not-authorized');
+ a.equal((await d.service.reviewStudy({uid:'u2'},{action:'review-list'})).tasks.length,1);
+ const result=await d.service.reviewStudy({uid:'u2'},task);
  a.ok(result.question.answer);a.ok(!('ownerId' in result)&&!('description' in result));
  const vote={...task,action:'review-vote',decision:'confirmed',globalIsolation:true,reason:'獨立核對測試用憑證'};
- a.equal((await d.service.reviewStudy({uid:'u1'},vote)).status,'submitted');
- a.equal((await d.service.reviewStudy({uid:'u1'},vote)).status,'submitted');
+ a.equal((await d.service.reviewStudy({uid:'u2'},vote)).status,'submitted');
+ a.equal((await d.service.reviewStudy({uid:'u2'},vote)).status,'submitted');
  a.equal((await d.reg('question',p.questionId).get()).data().governance.status,'active');
- a.equal((await d.service.reviewStudy({uid:'u2'},vote)).status,'confirmed');
+ a.equal((await d.service.reviewStudy({uid:'u3'},vote)).status,'confirmed');
  a.equal((await d.reg('question',p.questionId).get()).data().governance.status,'quarantined');
  a.equal((await d.api.studyReportStatus(id,1,report.id)).report.status,'confirmed');
 });
@@ -894,4 +897,40 @@ test('stage23 subjective feedback is bounded, non-mastery and private',async()=>
  a.equal(L.preference([...row.entries,{...row.entries[0],questionHash:'other'}],f.n.id).preferenceOffset,-1);
  a.equal((await d.api.studyHistory(id,1)).progress.concepts[0].samples,0);
  const foreign=await d.service.forRequest({uid:'u2'});a.equal((await foreign.studyHistory(id,1)).reports.length,0);
+});
+
+test('stage23 durable correction resumes over 512 historical answers without truncation',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId,sessionId=Queue.studySessionId(id,1);
+ await d.prepare('long-study',sessionId);
+ const p=(await d.api.nextStudy(id,1)).question,{value,unit}=d.entry.question.answer;
+ await d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit});
+ const db=d.db,owner='u1',key=(k,i)=>db.collection('adaptiveEngineBetaV1_'+k).doc(scopeHash([owner,i]));
+ const original=(await key('attempt',p.presentationId).get()).data(),receipt=(await key('delivery',p.presentationId).get()).data(),event=(await key('studyEvent',p.presentationId+':terminal').get()).data();
+ // Synthetic independent history fixtures; no fake production approval. All
+ // clone records use another question hash, so only the first real receipt is corrected.
+ const count=520,otherHash='f'.repeat(64);
+ for(let from=0;from<count;from+=80)await db.runTransaction(async tx=>{
+  for(let j=from;j<Math.min(count,from+80);j++){
+   const pid='fixture-history:'+j,qid='fixture-question:'+j,at=1001+j;
+   tx.set(key('attempt',pid),{...original,id:pid,idempotencyKey:pid,questionId:qid,createdAt:at});
+   tx.set(key('delivery',pid),{...receipt,id:pid,questionId:qid,questionHash:otherHash,createdAt:at,terminal:{...receipt.terminal,at}});
+   tx.set(key('studyEvent',pid+':terminal'),{...event,id:pid+':terminal',presentationId:pid,questionId:qid,at,sequence:j+2,role:'coverage'});
+  }
+ });
+ const row=(await db.collection('adaptiveEngineBetaV1_studyScheduler').where('ownerId','==',owner).get()).docs[0],state=row.data();
+ state.state.nextSequence=count+2;state.state.validAnswers=count+1;
+ for(const c of original.conceptIds){state.state.rows[c].presentedCount=count+1;state.state.rows[c].attemptedCount=count+1;state.state.rows[c].correctCount=count+1;state.state.rows[c].lastAttemptIndex=count+1;}
+ await row.ref.set(state);
+ const proof={version:1,id:'long-review',questionHash:Supply.questionHash(d.entry.question),issueType:'answer',revoked:false,reviewedAt:1000,status:'confirmed',globalIsolation:true,reviews:[{reviewerId:'r1',evidenceId:'e1',decision:'confirmed',reason:'fixture only'},{reviewerId:'r2',evidenceId:'e2',decision:'confirmed',reason:'fixture only'}]};
+ await d.service.registerStudyReview({uid:owner},proof);
+ await a.rejects(d.api.studyHistory(id,1),e=>e.code==='study-correction-pending');
+ const checkpoint=(await key('studyRebuild',id+':1').get()).data();a.equal(checkpoint.complete,false);a.ok(checkpoint.cursor);
+ await a.rejects((await d.restart().forRequest({uid:owner})).studyHistory(id,1),e=>e.code==='study-correction-pending');
+ const hist=await (await d.restart().forRequest({uid:owner})).studyHistory(id,1);
+ a.equal(hist.progress.validAnswers,count);a.equal(hist.progress.concepts[0].samples,count);
+ a.equal(hist.progress.concepts[0].presentedCount,count+1);
+ a.equal((await key('studyRebuild',id+':1').get()).data().complete,true);
+ a.equal((await key('attempt',p.presentationId).get()).data().result,'invalid');
+ a.equal((await db.collection('adaptiveEngineBetaV1_studyCorrection').get()).size,1);
+ a.equal((await d.api.studyHistory(id,1)).progress.validAnswers,count);
 });

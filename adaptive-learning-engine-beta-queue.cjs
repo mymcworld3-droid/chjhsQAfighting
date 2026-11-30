@@ -156,7 +156,10 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
    if(row?.complete&&!row.dirty&&row.epoch===revision)return true;
    const resume=row&&!row.dirty&&!row.complete&&row.epoch===revision;
    const next=resume?structuredClone(row.partial):await Ledger.beginCorrection(tx,db,owner,s);
-   let query=db.collection(col('studyEvent')).where('ownerId','==',owner).where('scopeId','==',s.scopeId).where('scopeRevision','==',s.revision).where('kind','==','answered').orderBy('at').orderBy('__name__').limit(PAGE);
+   const phase=resume?(row.phase??'legacy'):'legacy',order=phase==='legacy'?'at':'sequence';
+   // Stage22 did not persist sequence; its events predate stage23. Preserve
+   // deterministic legacy time ordering, then use true ledger sequence.
+   let query=db.collection(col('studyEvent')).where('ownerId','==',owner).where('scopeId','==',s.scopeId).where('scopeRevision','==',s.revision).where('kind','==','answered').where('sequence',phase==='legacy'?'==':'>',phase==='legacy'?null:0).orderBy(order).orderBy('__name__').limit(PAGE);
    if(resume&&row.cursor)query=query.startAfter(...row.cursor);
    const page=await tx.get(query),invalidIds=new Set(),events=[];
    for(const doc of page.docs){
@@ -182,9 +185,9 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
    Ledger.replay(next,events,invalidIds);
    const hr=ref('dispatchState',owner,'recent'),history=await read(tx,hr);
    if(invalidIds.size&&history?.ownerId===owner&&Array.isArray(history.recent)&&history.recent.some(x=>invalidIds.has(x.presentationId)&&x.outcome!=='invalid'))tx.set(hr,{...history,revision:history.revision+1,recent:history.recent.map(x=>invalidIds.has(x.presentationId)?{...x,outcome:'invalid'}:x)});
-   const complete=page.size<PAGE,last=page.docs.at(-1);
+   const exhausted=page.size<PAGE,complete=exhausted&&phase==='sequenced',last=page.docs.at(-1);
    if(complete)await Ledger.finishCorrection(tx,db,owner,s,next);
-   tx.set(target,{ownerId:owner,scopeId:s.scopeId,scopeRevision:s.revision,epoch:revision,complete,dirty:false,cursor:complete?null:[last.data().at,last.id],partial:complete?null:next});
+   tx.set(target,{ownerId:owner,scopeId:s.scopeId,scopeRevision:s.revision,epoch:revision,complete,dirty:false,phase:exhausted?'sequenced':phase,cursor:exhausted?null:[last.data()[order],last.id],partial:complete?null:next});
    return complete;
   }
   async function reconcileCurrent(id,revision,historical=false){
@@ -487,12 +490,13 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
      const value=C.validate('report',{schemaVersion:C.VERSION,createdAt:clock(),ownerId:owner,id,scopeId,scopeRevision:revision,questionId:receipt.questionId,questionRevision:receipt.questionRevision,issueType,description:reason,status:'pending'});
      tx.set(target,value);tx.set(metaRef(id),{version:1,ownerId:owner,id,scopeId,scopeRevision:revision,presentationId,questionHash:receipt.questionHash,conceptIds:w.conceptIds,createdAt:clock()});
      if(['too-easy','too-hard','duplicate'].includes(issueType))await Ledger.feedback(tx,db,owner,s,{issue:issueType,questionHash:receipt.questionHash,conceptIds:w.conceptIds,structure:w.candidate.question.structureFingerprint});
-     if(Reports.quality.has(issueType)){const task=registryRef(db,'studyReviewTask',hash([receipt.questionHash,issueType]));if(!await read(tx,task))tx.set(task,{version:1,questionId:receipt.questionId,questionRevision:receipt.questionRevision,questionHash:receipt.questionHash,issueType,createdAt:clock()});}
+     if(Reports.quality.has(issueType)){const task=registryRef(db,'studyReviewTask',hash([receipt.questionHash,issueType]));if(!await read(tx,task))tx.set(task,{version:1,recordKind:'studyReviewTask',questionId:receipt.questionId,questionRevision:receipt.questionRevision,questionHash:receipt.questionHash,issueType,createdAt:clock()});}
      return {report:value,conceptIds:w.conceptIds};
     });
    },
    async studyReportStatus(scopeId,revision,id){
     if(!C.isId(scopeId)||!int(revision,1)||!C.isId(id))fail('study-report-invalid',400);
+    if(!await reconcileCurrent(scopeId,revision,true))fail('study-correction-pending');
     const result=await run('dispatch',async tx=>{
      const s=await historicalScope(tx,scopeId,revision),target=reportRef(id),report=await read(tx,target),meta=await read(tx,metaRef(id));
      if(!report||!meta||report.ownerId!==owner||meta.ownerId!==owner||report.scopeId!==scopeId||report.scopeRevision!==revision||meta.scopeId!==scopeId||meta.scopeRevision!==revision)fail('study-report-unavailable',404);
@@ -508,6 +512,7 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
       else{
        const headRef=ref('studyHead',owner,receipt.sessionId),head=await read(tx,headRef);
        if(head?.active?.presentationId!==receipt.id)fail('study-not-active');
+       await ensureReconciled(tx,s);
        await invalidateStudy(tx,s,w,head,headRef,receipt,receiptRef,clock());
       }
      }
@@ -601,12 +606,18 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
  // Voters never see each other's reasons or reporter identity/description.
  async function reviewStudy(req,input){
   const owner=await verify(req);if(!C.isUid(owner))fail('queue-not-authorized',403);
-  if(!input||!Reports.validHash(input.questionHash)||!Reports.quality.has(input.issueType)||!['review-task','review-vote'].includes(input.action))fail('study-review-evidence',400);
+  if(!input||!['review-list','review-task','review-vote'].includes(input.action)||(input.action!=='review-list'&&(!Reports.validHash(input.questionHash)||!Reports.quality.has(input.issueType))))fail('study-review-evidence',400);
   return db.runTransaction(async tx=>{
    if(await verify(req)!==owner)fail('queue-not-authorized',403);
    await player(tx,owner);
    const role=await read(tx,registryRef(db,'studyReviewer',owner)),at=clock();
    if(role?.ownerId!==owner||role.revoked!==false||!int(role.validUntil,at+1)||role.allowReview!==true)fail('queue-not-authorized',403);
+   if(input.action==='review-list'){
+    const rows=await tx.get(db.collection(col('registry')).where('recordKind','==','studyReviewTask').orderBy('createdAt','desc').limit(50));
+    return {tasks:rows.docs.map(x=>{const v=x.data();return {questionHash:v.questionHash,issueType:v.issueType,createdAt:v.createdAt};})};
+   }
+   const reported=await tx.get(db.collection(col('studyReportMeta')).where('ownerId','==',owner).where('questionHash','==',input.questionHash).limit(1));
+   if(reported.size)fail('queue-not-authorized',403);
    const key=hash([input.questionHash,input.issueType]),task=await read(tx,registryRef(db,'studyReviewTask',key));
    if(!task||task.questionHash!==input.questionHash||task.issueType!==input.issueType)fail('study-review-question-unavailable',404);
    const entry=await read(tx,registryRef(db,'question',task.questionId)),question=entry?.question;

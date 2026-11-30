@@ -40,6 +40,9 @@ async function terminal(tx,db,owner,scope,sequence,kind,at,results,evidence){
 async function loadState(db,session,owner,request,binding){
  const scope=await session.read('scope',request.scopeId);
  if(!scope||scope.ownerId!==owner||scope.revision!==request.scopeRevision||P.scopeBinding(scope)!==binding)fail();
+ const marker=(await db.collection('adaptiveEngineBetaV1_studyRebuild').doc(hash([owner,request.scopeId+':'+request.scopeRevision])).get()).data();
+ const epoch=(await db.collection('adaptiveEngineBetaV1_registry').doc(hash(['studyWrongEpoch','current'])).get()).data()?.revision??0;
+ if(marker&&(marker.ownerId!==owner||marker.scopeId!==request.scopeId||marker.scopeRevision!==request.scopeRevision||marker.dirty||!marker.complete||marker.epoch!==epoch)||!marker&&epoch>0)throw Object.assign(Error('study-correction-pending'),{code:'study-correction-pending',status:409});
  const row=(await ref(db,owner,request.scopeId,request.scopeRevision).get()).data();
  if(!row)return null;
  if(row.ownerId!==owner||row.scopeId!==request.scopeId||row.scopeRevision!==request.scopeRevision||row.state?.binding!==binding||row.state?.version!==P.VERSION)fail();

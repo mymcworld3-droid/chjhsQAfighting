@@ -65,8 +65,8 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
   try{
    const owner=await verify(req);if(!C.isUid(owner))throw err('study-unauthenticated',401);
    const b=req.body,common=['action','scopeId','scopeRevision'];
-   if(['review-task','review-vote'].includes(b?.action)){
-    const fields=['action','questionHash','issueType'];if(!exact(b,b.action==='review-vote'?[...fields,'decision','reason','globalIsolation']:fields))throw err('study-request-invalid',400);
+   if(['review-list','review-task','review-vote'].includes(b?.action)){
+    const fields=['action','questionHash','issueType'];if(!exact(b,b.action==='review-vote'?[...fields,'decision','reason','globalIsolation']:b.action==='review-list'?['action']:fields))throw err('study-request-invalid',400);
     const {queue}=await serviceFactory(),result=await queue.reviewStudy(req,b);
     if(!betaEnabled(env)||await verify(req)!==owner)throw err('study-unauthenticated',403);
     return res.json({ok:true,...result});
