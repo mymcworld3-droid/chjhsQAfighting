@@ -6,6 +6,7 @@ const C=require('./adaptive-learning-engine-beta-contract.cjs');
 const S=require('./adaptive-learning-engine-beta-reference-search.cjs');
 const K=require('./adaptive-learning-engine-beta-knowledge.cjs');
 const P=require('./adaptive-learning-engine-beta-scheduler.cjs');
+const Mastery=require('./adaptive-learning-engine-beta-mastery.cjs');
 const Cache=require('./adaptive-learning-engine-beta-reference-cache.cjs');
 const Governance=require('./adaptive-learning-engine-beta-governance.cjs');
 const VERSION='beta-parametric-v1';
@@ -104,7 +105,9 @@ function createSupplyService({editor,teacherReader,loadPool,readPolicy,lookupRig
   async function snapshot(){
    const p=await policy(),h=await history(),rows=await loadPool(links.map(x=>({...x})),[...initial.assessmentModes]);
    if(!rows||!int(rows.revision,1)||!Array.isArray(rows.entries)||rows.entries.length>256)fail('supply-pool-unavailable',503);
-   return {p,h,rows};
+   const state=await loadState(session,owner,request,P.scopeBinding(initial));
+   const variants=Object.fromEntries(links.map(l=>[l.conceptId,state?.rows?.[l.conceptId]?.learning?.wrongVariant??null]));
+   return {p,h,rows,variants};
   }
   const recentStructure=(h,k)=>h.recent.slice(-5).some(x=>x.structureFingerprint===k);
   const recentQuestion=(h,q)=>h.recent.some(x=>x.questionId===q.questionId||x.stemHashes.some((v,i)=>v===Cache.stemFingerprints(q.stem)[i]));
@@ -129,14 +132,15 @@ function createSupplyService({editor,teacherReader,loadPool,readPolicy,lookupRig
    return hash(proof);
   }
   async function inventory(snap,fresh=false){
-   const {p,h,rows}=snap,out=[],seen=new Set(),byId=new Map();
+   const {p,h,rows,variants}=snap,out=[],seen=new Set(),byId=new Map();
+   const novel=(q,assessment)=>{const fp=Governance.fingerprints(q,assessment);return q.conceptIds.every(id=>Mastery.distinct(variants[id],{questionId:q.questionId,structure:fp.structure,reasoning:fp.reasoning}));};
    // Current trusted registry must not expose competing heads for one identity.
    const heads=new Map();for(const e of rows.entries){const q=e?.question;if(C.isId(q?.questionId)){if(heads.has(q.questionId))fail('duplicate-pool-question');heads.set(q.questionId,q.revision);}}
    const linkMap=new Map(links.map(x=>[x.conceptId,x]));
    for(const e of rows.entries){
     if(!reviewed(e,p,clock()))continue;
     const q=e.question,duplicate=Governance.recentDecision(q,e.qualityAssessment,h,clock());
-    if(!duplicate.allowed)continue;
+    if(!duplicate.allowed||!novel(q,e.qualityAssessment))continue;
     if(q.conceptIds.length>4||q.prerequisiteSkills.length>12||!q.conceptIds.every(id=>linkMap.has(id))||!q.prerequisiteSkills.every(id=>linkMap.has(id))||!initial.assessmentModes.includes(q.assessmentMode)||(duplicate.reason!=='due-wrong-review'&&(recentQuestion(h,q)||recentStructure(h,q.structureFingerprint))))continue;
     const targets=[];
     for(const id of q.conceptIds){const t=await target(linkMap.get(id),q.assessmentMode,fresh);if(t)targets.push(t);}
@@ -157,7 +161,7 @@ function createSupplyService({editor,teacherReader,loadPool,readPolicy,lookupRig
     for(const z of templates.filter(x=>x.kind===t.node.kind&&x.key===t.node.key&&x.mode===mode)){
      const seed=hash([VERSION,l.conceptId,l.revision,h.revision,z.id]),d=instantiate(z.id,seed);
      const preview={...d,questionId:'param:'+hash([d.templateId,d.seed,l.conceptId,l.revision]),conceptIds:[l.conceptId],assessmentMode:mode,validationStatus:'pending'};
-     if(!Governance.recentDecision(preview,null,h,clock()).allowed||recentStructure(h,d.structureFingerprint)||h.recent.some(x=>x.stemHashes.some((v,i)=>v===Cache.stemFingerprints(d.stem)[i])))continue;
+     if(!novel(preview,null)||!Governance.recentDecision(preview,null,h,clock()).allowed||recentStructure(h,d.structureFingerprint)||h.recent.some(x=>x.stemHashes.some((v,i)=>v===Cache.stemFingerprints(d.stem)[i])))continue;
      if(!K.checkBoundary({concepts:[t.node,t.parent]},{skillId:t.node.id,confirmedIds:[l.conceptId],assessmentMode:mode,text:d.stem+'\n'+d.solution}).allowed)continue;
      const id='template:'+hash([z.id,l.conceptId,l.revision]);
      if(seen.has(id))fail('duplicate-template');seen.add(id);

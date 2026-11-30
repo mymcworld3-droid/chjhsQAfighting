@@ -810,3 +810,16 @@ test('stage22 durable mastery follows the atomic answer and server hint receipt 
  await a.rejects(other.studyHint(id,1,p.presentationId),e=>e.code==='queue-stale-scope');
  await BetaStore.purgeOwnerBatch(d.db,'u1');a.equal((await d.db.collection('adaptiveEngineBetaV1_studyScheduler').where('ownerId','==','u1').get()).size,0);
 });
+
+test('stage22 supply excludes unresolved wrong structures beyond the recent dispatch window',async()=>{
+ const f=await fixture(),entry=approvedFixture(f),g=await supplyFixture(f,{entry});
+ const fp=Governance.fingerprints(entry.question,entry.qualityAssessment);
+ const P=require('../adaptive-learning-engine-beta-scheduler.cjs');
+ const state=P.newState({binding:P.scopeBinding(f.scope),targets:f.scope.conceptVersions.map(x=>({...x,graphHash:f.scope.editor.graphHash,modes:f.scope.assessmentModes}))});
+ state.rows[f.n.id].learning={wrongVariant:{questionId:'old-wrong-question',structure:fp.structure,reasoning:fp.reasoning,afterIndex:3}};
+ const pick=Supply.createSupplyService({editor:f.editor,loadPool:async()=>({revision:1,entries:[entry]}),readPolicy:async()=>g.state.policy,loadHistory:async()=>({revision:1,recent:[]}),loadState:async()=>state,loadMetrics:async()=>[],lookupRights:async()=>({questionHash:Supply.questionHash(entry.question),sourceKind:entry.question.sourceKind,revoked:false,groundingDerived:false,rightsVerified:true,allowDelivery:true,evidenceId:'fixture-rights',validUntil:2000,referenceIds:[]}),now:()=>1000});
+ // Supply performs the private fingerprint exclusion before invoking scheduler.
+ // With an empty pool route it returns no supply rather than enqueueing a loop.
+ const r=await pick(f.session,'u1',{scopeId:f.scope.scopeId,scopeRevision:1},{routes:['verified-pool']});
+ a.equal(r.status,'no-supply');
+});
