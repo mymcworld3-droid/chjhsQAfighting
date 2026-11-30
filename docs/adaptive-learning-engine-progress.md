@@ -497,3 +497,5 @@
 - 新增 D1 A server-only 受信任匯入與教材證據讀取，外部 Ed25519 簽署原始 envelope，教材 TOC/leaf 繼續由現有 curriculum/knowledge 檢驗；缺失、撤回或無效證據不確認。scope editor、inputs、study 使用同一正式 resolver。
 - 獨立審核候選進隔離 registry key，不是供應題；只有另行簽署的正式 supply packet 與既有 policy、candidate、三項獨立審核、治理及 rights/reference/source 驗證一致才能建立 canonical head；不生成任何人工核准，不覆蓋已存在的題。模型僅 Gemini，獨立適齡/隱私/合約收據及明確環境授權前拒絕。
 - 本輪僅工程與合成 fixture，不匯入任何真實文件/核准、不配置信任金鑰、不呼叫模型、不部署 Render；新增 CI 待查。未完成真實授權來源、候選獨立審核、實際模型設定、正式資料權限/備份/生命週期及24–25驗收；第26階段發布鎖不變。
+
+- 第一輪 e0a5298 regression 46410314039 與 Pages 46410312614 成功；其他 CI 查核中。後續加強原始證據保存授權、精確供應權利欄位、單題權利原子撤回與正向/負向合成匯入測試。無真實核准、資料或憑證寫入；正式 release lock 不變。

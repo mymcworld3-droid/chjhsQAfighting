@@ -8,17 +8,19 @@ const K=require('./adaptive-learning-engine-beta-knowledge.cjs');
 const Q=require('./adaptive-learning-engine-beta-queue.cjs');
 const {requireD1}=require('./adaptive-learning-engine-beta-store.cjs');
 const {verifyRegistryEvidence}=require('./adaptive-learning-engine-beta-registry-evidence.cjs');
+const G=require('./adaptive-learning-engine-beta-governance.cjs');
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const exact=(x,ks)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
 const int=(x,min=0)=>Number.isSafeInteger(x)&&x>=min;
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const fail=()=>{throw Object.assign(Error('trusted-evidence-denied'),{code:'trusted-evidence-denied',status:409});};
-const kinds=['curriculum','candidate','policy','supply','model'];
+const kinds=['curriculum','candidate','policy','supply','model','withdraw'];
 const MAX=1350000;
 function decode(packet,key,at=Date.now()){
  if(!exact(packet,['body','signature'])||typeof packet.body!=='string'||Buffer.byteLength(packet.body)>MAX||typeof packet.signature!=='string'||!/^[A-Za-z0-9+/]{86}==$/.test(packet.signature)||!key||!int(at))fail();
  const publicKey=createPublicKey(key);
- if(publicKey.asymmetricKeyType!=='ed25519'||!verify(null,Buffer.from(packet.body),publicKey,Buffer.from(packet.signature,'base64')))fail();
+ const signature=Buffer.from(packet.signature,'base64');
+ if(signature.length!==64||signature.toString('base64')!==packet.signature||publicKey.asymmetricKeyType!=='ed25519'||!verify(null,Buffer.from(packet.body),publicKey,signature))fail();
  const b=JSON.parse(packet.body);
  if(!exact(b,['schema','kind','id','revision','issuedAt','validUntil','revoked','payload'])||b.schema!==1||!kinds.includes(b.kind)||!C.isId(b.id)||!int(b.revision,1)||!int(b.issuedAt)||b.issuedAt>at||!int(b.validUntil,at+1)||b.validUntil<=b.issuedAt||typeof b.revoked!=='boolean')fail();
  if(b.revoked&&(!['curriculum','model'].includes(b.kind)||b.payload!==null))fail();
@@ -26,7 +28,7 @@ function decode(packet,key,at=Date.now()){
 }
 function curriculum(b){
  const p=b.payload;
- if(!exact(p,['selection','documents','records','boundaryRecords'])||!exact(p.selection,['grade','subject','bookId'])||p.selection.bookId!==b.id||!Array.isArray(p.documents)||!p.documents.length||p.documents.length>64||!Array.isArray(p.records)||p.records.length>20||!Array.isArray(p.boundaryRecords)||p.boundaryRecords.length>500)fail();
+ if(!exact(p,['selection','documents','records','boundaryRecords','allowEvidenceStorage','privacyVerified'])||p.allowEvidenceStorage!==true||p.privacyVerified!==true||!exact(p.selection,['grade','subject','bookId'])||p.selection.bookId!==b.id||!Array.isArray(p.documents)||!p.documents.length||p.documents.length>64||!Array.isArray(p.records)||p.records.length>20||!Array.isArray(p.boundaryRecords)||p.boundaryRecords.length>500)fail();
  const book=Cur.findBook(p.selection),docs=new Map();
  for(const x of p.documents){
   if(!exact(x,['documentId','canonicalURL','bytesBase64','contentHash','byteLength','contentType','retrievedAt'])||!hex(x.documentId)||docs.has(x.documentId)||typeof x.bytesBase64!=='string')fail();
@@ -88,8 +90,10 @@ function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Dat
   if(b.kind==='model'&&!b.revoked)model(b,accountBinding);
   if(b.kind==='candidate')candidate(b);
   if(b.kind==='policy')policy(b);
-  if(b.kind==='supply'&&(!exact(b.payload,['entry','rights'])||b.payload.entry?.question?.questionId!==b.id||b.payload.entry.question.revision!==b.revision||!int(b.payload.entry.approval?.validUntil)||b.payload.entry.approval.validUntil>b.validUntil||!int(b.payload.rights?.validUntil)||b.payload.rights.validUntil>b.validUntil))fail();
+  if(b.kind==='supply'&&(!exact(b.payload,['entry','rights'])||!exact(b.payload.entry,['question','pendingQuestion','templateProof','referenceProofs','reviews','qualityAssessment','approval','governance'])||!exact(b.payload.rights,['questionId','questionRevision','questionHash','sourceKind','revoked','groundingDerived','rightsVerified','allowDelivery','evidenceId','validUntil','referenceIds'])||b.payload.entry?.question?.questionId!==b.id||b.payload.entry.question.revision!==b.revision||!int(b.payload.entry.approval?.validUntil)||b.payload.entry.approval.validUntil>b.validUntil||!int(b.payload.rights?.validUntil)||b.payload.rights.validUntil>b.validUntil))fail();
+  if(b.kind==='withdraw'&&(!exact(b.payload,['questionRevision','questionHash','expectedGovernanceRevision','evidenceId'])||!int(b.payload.questionRevision,1)||!hex(b.payload.questionHash)||!int(b.payload.expectedGovernanceRevision,1)||b.revision!==b.payload.expectedGovernanceRevision+1||!C.isId(b.payload.evidenceId)))fail();
   return db.runTransaction(async tx=>{
+   if(!int(b.validUntil,now()+1))fail();
    const get=async(k,id)=>(await tx.get(ref(k,id))).data()??null;
    const receipt=ref('trustedImport',b.kind+':'+b.id),previous=(await tx.get(receipt)).data()??null,digest=hash(packet);
    if(previous?.digest===digest)return {status:'already-imported',kind:b.kind,id:b.id,releaseApproved:false};
@@ -111,6 +115,12 @@ function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Dat
     const c={question:p.pendingQuestion,templateProof:p.templateProof,referenceProofs:p.referenceProofs};
     await verifyRegistryEvidence((k,id)=>k==='question'&&id===b.id?entry:k==='rights'&&id===b.id?rights:get(k,id),c,hash([c.question,c.templateProof,c.referenceProofs]),now());
     writes.push([ref('question',b.id),entry],[ref('rights',b.id),rights]);
+   }
+   if(b.kind==='withdraw'){
+    const p=b.payload,e=await get('question',b.id),rights=await get('rights',b.id);
+    if(!e||!rights||e.question?.revision!==p.questionRevision||hash(e.question)!==p.questionHash||rights.questionHash!==p.questionHash||rights.revoked!==false)fail();
+    const governance=G.isolate(e.governance,{expectedRevision:p.expectedGovernanceRevision,questionHash:p.questionHash,kind:'source-withdrawn',evidenceId:p.evidenceId});
+    writes.push([ref('question',b.id),{...e,governance}],[ref('rights',b.id),{...rights,revoked:true}]);
    }
    if(apply===true){for(const [r,v] of writes)tx.set(r,v);tx.set(receipt,{revision:b.revision,digest,kind:b.kind,id:b.id,issuedAt:b.issuedAt});}
    return {status:apply===true?'imported':'validated-no-write',kind:b.kind,id:b.id,releaseApproved:false};
