@@ -219,3 +219,19 @@ test('shared motion tracks hold origin until delayed authored animation begins',
  assert.equal(A.motionTrackPose([s],'hero',1000).x,1);
  const middle=A.motionTrackPose([s],'hero',1650);assert.equal(middle.x,7);assert.equal(middle.opacity,0);
 });
+
+test('lethal hits keep beasts on their authored movement until the final death fade',()=>{
+ const beast={uid:'beast',bot:true,x:2,y:2,hp:100,shield:0},dead={...beast,x:4,hp:0};
+ const s={kind:'cast',style:'fist-chain',actor:'hero',duration:680,started:1000,parallelImpact:true,impactStart:.15,before:[beast],after:[dead],moves:[{uid:'beast',path:[{x:2,y:2},{x:4,y:2}]}],numbers:[{uid:'beast',damage:100}]};
+ assert.equal(A.actorTrackPose([s],'beast',1000).hp,100);
+ const mid=A.actorTrackPose([s],'beast',1340);assert.ok(mid.hp>0&&mid.hp<100);assert.ok(mid.x>2&&mid.x<4);
+ const near=A.actorTrackPose([s],'beast',1679);assert.ok(A.visibleActor(near));assert.ok(near.opacity>0&&near.opacity<1);assert.ok(near.x>3.9);
+ assert.equal(A.actorTrackPose([s],'beast',1680),null);
+ const hit={...s,moves:[],after:[{...beast,hp:0}]};assert.ok(A.visualUids(hit).includes('beast'));assert.equal(A.actorTrackPose([hit],'beast',1000).hp,100);
+});
+test('timeline lethal hit at impact remains visible with zero hp while effect finishes',()=>{
+ const b={uid:'b',bot:true,x:2,y:2,hp:100,shield:0},after={...b,hp:0};
+ const timeline={version:2,durationMs:600,segments:[{kind:'crash',start:0,impact:300,end:600,hits:[{uid:'b',damage:100}],moves:[]}]};
+ const scene={kind:'cast',actor:'hero',skill:'gravity-crash',started:0,duration:600,weaponTimeline:timeline,before:[b],after:[after],moves:[],numbers:[]};
+ const pose=A.actorTrackPose([scene],'b',450);assert.equal(pose.hp,0);assert.ok(pose.visualDying);assert.ok(A.visibleActor(pose));assert.equal(A.actorTrackPose([scene],'b',600),null);
+});

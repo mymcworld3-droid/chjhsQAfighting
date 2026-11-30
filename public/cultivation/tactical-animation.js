@@ -379,9 +379,26 @@
     }
     return null;
   }
+  function visualUids(scene){
+    const hits=scene.weaponTimeline?scene.weaponTimeline.segments.flatMap(s=>s.hits.map(h=>h.uid)):(scene.numbers||[]).map(h=>h.uid);
+    const bots=new Set((scene.before||[]).filter(a=>a.bot).map(a=>a.uid));
+    return [...new Set([...motionUids(scene),...hits.filter(uid=>bots.has(uid)),...(scene.kind==='cast'&&bots.has(scene.actor)?[scene.actor]:[])])];
+  }
+  function actorTrackPose(scenes,uid,now){
+    const track=scenes.filter(s=>visualUids(s).includes(uid)).sort((a,b)=>a.started-b.started);
+    if(!track.length||now>=track.at(-1).started+track.at(-1).duration)return null;
+    let previous=null;
+    for(const s of track){
+      if(now<s.started&&previous)return sample(previous,1).find(a=>a.uid===uid)||null;
+      if(now<s.started+s.duration)return sample(s,playbackProgress(s,Math.max(0,now-s.started))).find(a=>a.uid===uid)||null;
+      previous=s;
+    }
+    return null;
+  }
+  function visibleActor(a){return a&&(a.hp>0||a.visualDying)&&((a.opacity??1)>0);}
   function scheduleRealtimeScenes(existing,planned,now){
     const pending=existing.filter(s=>s.started+s.duration>now),ends=new Map(),batch=[];
-    const participants=s=>[...new Set([s.actor,...motionUids(s)].filter(Boolean))];
+    const participants=s=>[...new Set([s.actor,...visualUids(s)].filter(Boolean))];
     for(const s of pending)for(const uid of participants(s))ends.set(uid,Math.max(ends.get(uid)||now,s.started+s.duration));
     for(const q of planned.filter(s=>s.kind!=='turn')){
       const ids=participants(q),start=Math.max(now,...ids.map(uid=>ends.get(uid)||now));
@@ -434,14 +451,27 @@
     return q>0&&q<1?Math.sin(Math.PI*q)*(1-q*.2):0;
   }
   function sample(scene,progress){
-    if(scene.weaponTimeline&&weaponEffects())return weaponEffects().sample(scene.weaponTimeline,scene.before,scene.after,clamp(progress));
+    const p=clamp(progress),actors=sampleRaw(scene,p);
+    for(const a of actors){
+      const before=scene.before?.find(b=>b.uid===a.uid),after=scene.after?.find(b=>b.uid===a.uid);
+      // A lethal hit keeps its sprite on the committed path until the final
+      // beat. HP can reach zero before the visual death fade completes.
+      if(a.bot&&before?.hp>0&&(after?.hp<=0||a.hp<=0)&&p<1){
+        a.visualDying=true;
+        a.opacity=Math.min(1,Math.max(0,(1-p)/.18));
+      }
+    }
+    return actors;
+  }
+  function sampleRaw(scene,progress){
+    if(scene.weaponTimeline&&weaponEffects())return weaponEffects().sample(scene.weaponTimeline,scene.before,scene.after||[],clamp(progress));
     const p=clamp(progress),beat=Math.sin(Math.PI*p),actors=copy(scene.before);
     const impact=scene.parallelImpact?clamp((p-scene.impactStart)/(1-scene.impactStart)):p;
     const crossed=moveFor(scene.skill)==='sky-cloud',cutImpact=crossed?crossCutImpact(scene,p):null;
     const weight=crossed?(cutImpact?.strength||0):impactPulse(scene,p);
     for(const a of actors){
       a.opacity=1;a.lift=0;a.scaleX=1;a.scaleY=1;a.flash=0;
-      const move=scene.moves.find(m=>m.uid===a.uid);
+      const move=(scene.moves||[]).find(m=>m.uid===a.uid);
       if(move){
         const advance=move.timing==='chain-advance',throwing=move.timing==='manual-throw';
         const route=move.path,style=advance?'dash':throwing?'throw':scene.parallelImpact?'push':scene.style;
@@ -467,7 +497,7 @@
         if(['wild-shock','wild-echo'].includes(scene.skill)){a.scaleY*=1-.18*beat;a.lift=.10*Math.sin(Math.PI*Math.min(1,p*2));}
         if(weight){a.scaleX*=1+weight*.10;a.scaleY*=1-weight*.08;}
       }
-      const number=scene.numbers.find(n=>n.uid===a.uid);
+      const number=(scene.numbers||[]).find(n=>n.uid===a.uid);
       if(weight&&move?.timing==='manual-throw'&&!number){
         if(a.bot){a.scaleX*=1+weight*.18;a.scaleY*=1-weight*.16;}
         a.flash=weight*.6;
@@ -508,5 +538,5 @@
     }
     return actors;
   }
-  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
+  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,visualUids,actorTrackPose,visibleActor,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
 });

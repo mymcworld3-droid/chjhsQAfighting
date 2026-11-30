@@ -332,7 +332,7 @@ export class TacticalRenderer{
         for(const a of state.actors){
           const old=this.state?.actors.find(t=>t.uid===a.uid);
           if(!old||!R.alive(old)&&R.alive(a)){this.realtimeMotion.delete(a.uid);continue;}
-          const added=scheduled.batch.filter(q=>A.motionUids(q).includes(a.uid));
+          const added=scheduled.batch.filter(q=>A.visualUids(q).includes(a.uid));
           if(!added.length){
             if(old.x!==a.x||old.y!==a.y)this.realtimeMotion.delete(a.uid);
             continue;
@@ -416,8 +416,9 @@ export class TacticalRenderer{
   get isAnimating(){return !this.state?.demonRealtime&&(!!this.scene||this.queue.length>0);}
   realtimePosition(a,now){
     const m=this.realtimeMotion?.get(a.uid);if(!m)return a;
-    const pose=A.motionTrackPose(m.scenes,a.uid,now);
-    if(pose)return {...a,...pose};
+    const pose=A.actorTrackPose(m.scenes,a.uid,now);
+    if(pose){const {x,y,lift,opacity,scaleX,scaleY,sway,flash,meteor,visualDying,hp,shield}=pose;
+      return {...a,x,y,lift,opacity,scaleX,scaleY,sway,flash,meteor,visualDying,...(a.bot?{hp,shield}:{})};}
     this.realtimeMotion.delete(a.uid);return a;
   }
   get currentAction(){return (this.scene||this.queue[0])?.label||'';}
@@ -1139,7 +1140,7 @@ export class TacticalRenderer{
       }
     }
 
-    const positions=actors.filter(R.alive).sort((a,b)=>a.y-b.y);
+    const positions=actors.filter(A.visibleActor).sort((a,b)=>a.y-b.y);
     const focusedIds=new Set(s.mode==='pve'&&s.status==='active'?
       s.actors.filter(a=>R.alive(a)&&!a.bot&&R.focusTurns(a)>0).map(a=>a.uid):[]);
     for(const a of positions){

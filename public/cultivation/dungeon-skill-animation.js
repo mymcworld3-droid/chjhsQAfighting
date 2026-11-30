@@ -108,10 +108,14 @@ function buildSkill(uid,result,previous,next){
   const numbers=hits.filter(hit=>Number.isFinite(hit.damage)&&hit.damage>0)
     .map(hit=>({uid:hit.enemyId,damage:hit.damage,
       absorbed:hit.shieldDamage||0,combo:hit.combo===true}));
+  const after=before.map(a=>{
+    const motion=moves.find(m=>m.uid===a.uid),damage=numbers.filter(n=>n.uid===a.uid).reduce((sum,n)=>sum+n.damage,0);
+    return {...a,...(motion?motion.path.at(-1):{}),hp:Math.max(0,a.hp-damage)};
+  });
   const scene={kind:'cast',style:skill.kind,actor:uid,
     skill:result.skillId,origin:copyPoint(origin),target:copyPoint(target),
     ...(Array.isArray(result.path)?{path:result.path.filter(validPoint).slice(0,1024).map(copyPoint)}:{}),
-    cells,moves,numbers,hits,before,focusEmpowered:result.focusEmpowered===true,
+    cells,moves,numbers,hits,before,after,focusEmpowered:result.focusEmpowered===true,
     focusActivated:result.focusActivated===true,
     parallelImpact:numbers.length>0,impactStart:skill.kind==='fist-chain'?.15:.45,
     duration:durationFor(result.skillId),
@@ -120,11 +124,13 @@ function buildSkill(uid,result,previous,next){
   if(timeline){
     scene.weaponTimeline=timeline;scene.duration=timeline.durationMs;
     const timing=result.skillId==='dragon-guard'?globalThis.QATacticalAnimation?.chainPace?.(scene):globalThis.QAWeaponEffects.meteorClock?.(scene)||globalThis.QAWeaponEffects.coreClock?.(scene);if(timing)Object.assign(scene,timing);
-    if(timeline.segments.some(s=>s.bell||s.weave||s.mirror||s.time||s.gravity)){
+    {
       const hitIds=new Set(timeline.segments.flatMap(s=>s.hits.map(h=>h.uid)));
       scene.bellBeforeEnemies=(previous?.enemies||[]).filter(e=>hitIds.has(e.id)).map(e=>({...e,position:{...e.position}}));
     }
   }
+  const affected=new Set([...numbers.map(n=>n.uid),...moves.map(m=>m.uid),...(timeline?.segments.flatMap(s=>[...s.hits.map(h=>h.uid),...s.moves.map(m=>m.uid)])||[])]);
+  scene.beforeEnemies=(previous?.enemies||[]).filter(e=>affected.has(e.id)).map(e=>({...e,position:{...e.position}}));
   if(move==='sky-cloud')scene.cuts=skyCuts(cells,target);
   if(move==='sky-sever')scene.rays=skyRays(cells,target);
   return scene;
@@ -145,16 +151,14 @@ function buildChain(uid,result,previous,next){
     const scene=buildSkill(uid,beat,previous,next);
     if(!scene)break;
     scene.before=before.map(a=>({...a}));
+    scene.after=scene.before.map(a=>{const motion=scene.moves.find(m=>m.uid===a.uid),damage=scene.numbers.filter(n=>n.uid===a.uid).reduce((sum,n)=>sum+n.damage,0);return {...a,...(motion?motion.path.at(-1):{}),hp:Math.max(0,a.hp-damage)};});
+    scene.beforeEnemies=scene.beforeEnemies.filter(e=>scene.before.some(a=>a.uid===e.id&&a.hp>0));
     scene.step=step.step;
     scene.duration=CHAIN_BEAT_MS;
     if(globalThis.QATacticalAnimation?.chainPace)Object.assign(scene,globalThis.QATacticalAnimation.chainPace(scene));
     scene.delayMs=index*CHAIN_BEAT_MS;
     events.push({key:uid+':skill:'+result.seq+':step:'+step.step,scene});
-    before=before.map(a=>{
-      const changed=step.visualMoves?.find(m=>m.enemyId===a.uid);
-      const p=a.uid===uid?step.position:changed?.to;
-      return p?{...a,x:p.x,y:p.y}:a;
-    });
+    before=scene.after.map(a=>({...a}));
   }
   return events;
 }
@@ -163,10 +167,13 @@ function buildStrike(uid,result,previous){
   const oldEnemy=previous?.enemies?.find(e=>e.id===result.enemyId);
   const target=result.target||oldEnemy?.position;
   if(!validPoint(origin)||!validPoint(target))return null;
+  const before=actorsFor(previous),damage=Math.max(0,Number(result.damage)||0);
+  const after=before.map(a=>a.uid===result.enemyId?{...a,hp:Math.max(0,a.hp-damage)}:{...a});
   return {kind:'basic',actor:uid,origin:copyPoint(origin),
     target:copyPoint(target),hits:[{enemyId:result.enemyId,
       damage:result.damage,combo:result.combo,shieldDamage:result.shieldDamage}],
-    before:actorsFor(previous),duration:360,visualVersion:1};
+    before,after,moves:[],numbers:[{uid:result.enemyId,damage}],parallelImpact:true,impactStart:.30,
+    beforeEnemies:oldEnemy?[{...oldEnemy,position:{...oldEnemy.position}}]:[],duration:360,visualVersion:1};
 }
 // Compare committed room revisions. A room's lastSkill/lastStrike is a
 // single last-result record, not a request to replay on every SSE refresh.

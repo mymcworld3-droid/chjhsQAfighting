@@ -2158,25 +2158,15 @@ class DungeonMapView{
     const reduceMotion=typeof window!=='undefined'&&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let travelActive=false,heroTravelActive=false;
+    const authored=[...this.visualScenes.values()].map(e=>({...e.scene,started:e.startedAt}));
     const visualActor=(actor,key)=>{
       const uid=actor.uid||actor.id;
       if(!reduceMotion){
-        const authored=[...this.visualScenes.values()].map(e=>({...e.scene,started:e.startedAt}));
-        const pose=A.motionTrackPose(authored,uid,now);
-        if(pose){travelActive=true;if(key==='member:'+this.uid)heroTravelActive=true;return {...actor,position:{x:pose.x,y:pose.y},visualLift:pose.lift,visualOpacity:pose.opacity??1};}
-      }
-      if(!reduceMotion)for(const entry of [...this.visualScenes.values()].reverse()){
-        const timeline=entry.scene.weaponTimeline,elapsed=now-entry.startedAt;
-        if(!timeline||elapsed<0||elapsed>=entry.scene.duration)continue;
-        if(entry.scene.bellBeforeEnemies?.some(e=>e.id===uid)){
-          const before=entry.scene.before.find(e=>e.uid===uid);
-          if(before){
-            const sample=globalThis.QAWeaponEffects.sample(timeline,[before],[],A.playbackProgress(entry.scene,elapsed))[0];
-            travelActive=true;
-            return {...actor,position:{x:sample.x,y:sample.y},battleHealth:Math.ceil(sample.hp),visualLift:sample.lift,attack:null};
-          }
+        const pose=A.actorTrackPose(authored,uid,now);
+        if(pose){travelActive=true;if(key==='member:'+this.uid)heroTravelActive=true;
+          return {...actor,position:{x:pose.x,y:pose.y},visualLift:pose.lift,visualOpacity:pose.opacity??1,
+            ...(key.startsWith('enemy:')?{battleHealth:Math.ceil(Math.max(0,pose.hp)),visualDying:!!pose.visualDying,attack:pose.visualDying?null:actor.attack}:{})};
         }
-        // Displacement is sampled exclusively by the authored scene track above.
       }
       const entry=this.travelScenes.get(key);
       if(!entry||reduceMotion){
@@ -2209,12 +2199,12 @@ class DungeonMapView{
     const liveEnemies=this.creatures(),shownEnemies=new Map(liveEnemies.map(e=>[e.id,e]));
     if(!reduceMotion)for(const entry of [...this.visualScenes.values()].reverse()){
       const elapsed=now-entry.startedAt;
-      if(elapsed<0||elapsed>=entry.scene.duration)continue;
-      for(const enemy of entry.scene.bellBeforeEnemies||[])if(!shownEnemies.has(enemy.id))
+      if(elapsed>=entry.scene.duration)continue;
+      for(const enemy of entry.scene.beforeEnemies||entry.scene.bellBeforeEnemies||[])if(!shownEnemies.has(enemy.id))
         shownEnemies.set(enemy.id,enemy);
     }
     const visualEnemies=[...shownEnemies.values()].map(enemy=>
-      visualActor(enemy,'enemy:'+enemy.id)).filter(enemy=>enemy.battleHealth!==0);
+      visualActor(enemy,'enemy:'+enemy.id)).filter(enemy=>(enemy.battleHealth!==0||enemy.visualDying)&&(enemy.visualOpacity??1)>0);
     // Follow the same interpolated hero position, not the already-committed
     // server endpoint. The player remains screen-centered while terrain glides.
     const visualHero=visualMembers.find(member=>member.uid===this.uid)?.position||this.selfPad();

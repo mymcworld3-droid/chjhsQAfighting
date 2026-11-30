@@ -329,10 +329,11 @@ export function drawWorld(ctx,map,camera,width,height,
         top=g.oy+pos.y*cell-(Number(enemy.visualLift)||0)*cell;
       const w=cell*2,ratio=clamp((enemy.battleHealth||0)/
         Math.max(1,enemy.battleMaxHealth||900),0,1);
+      const alpha=enemy.visualOpacity??1;
       ctx.save();
-      ctx.fillStyle='#e9645d';ctx.globalAlpha=.16;
+      ctx.fillStyle='#e9645d';ctx.globalAlpha=.16*alpha;
       ctx.fillRect(left-cell*.2,top-cell*.2,w+cell*.4,w+cell*.4);
-      ctx.globalAlpha=1;
+      ctx.globalAlpha=alpha;
       ctx.fillStyle='#301a1e';ctx.strokeStyle='#e8b86b';
       ctx.lineWidth=clamp(cell*.10,2,5);
       ctx.fillRect(left+2,top+2,w-4,w-4);
@@ -363,10 +364,11 @@ export function drawWorld(ctx,map,camera,width,height,
     const alerted=enemy.intent==='pursuit'||enemy.intent==='alert';
     const guardian=enemy.kind==='guardian';
     const r=clamp(cell*(guardian?.47:.35),guardian?6:4,guardian?17:12);
+    const alpha=enemy.visualOpacity??1;
     ctx.save();
     ctx.beginPath();ctx.arc(x,y,r*1.55,0,Math.PI*2);
-    ctx.globalAlpha=alerted?.25:.14;
-    ctx.fillStyle=alerted?'#f47b76':color;ctx.fill();ctx.globalAlpha=1;
+    ctx.globalAlpha=(alerted?.25:.14)*alpha;
+    ctx.fillStyle=alerted?'#f47b76':color;ctx.fill();ctx.globalAlpha=alpha;
     ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
     ctx.fillStyle='#231d19';ctx.strokeStyle=alerted?'#ff8f78':color;
     ctx.lineWidth=alerted?2.6:1.8;ctx.fill();ctx.stroke();
