@@ -31,7 +31,7 @@ function profileModule() {
       calculateArtifactPower: item => item?.id==='sword'?900:0
     },
     ARTIFACT_EQUIP_SLOTS:slots, getArtifactById: id=>items[id] || null,
-    realmForScore: score=>({name:score>=868?'真仙':score>=28?'金丹':'築基'}),
+    realmForScore: score=>({name:score>=868?'真仙':score>=80?'金丹':'築基'}),
     Number, String, Math, Set, Object
   };
   vm.runInNewContext(read('public/cultivation/profile-avatar.js').replace(/^export /gm, ''), context);
@@ -54,7 +54,7 @@ test('ranking, friends and chat avatars and names open the same UID-backed read-
 test('remote profiles expose current combat and accuracy without retired core or equipment data', () => {
   const {projectProfile, profileMarkup} = profileModule();
   const raw = {displayName:'道友',equipped:{avatar:'assets/avatar.png'},
-    stats:{totalScore:45,totalCorrect:7,totalAnswered:10,attack:200,maxHp:1000},
+    stats:{totalScore:97,totalCorrect:7,totalAnswered:10,attack:200,maxHp:1000},
     cultivationTraining:{core:{type:'sword',grade:1},equippedCore:{type:'taichu',grade:3}},
     artifactSystem:{equipped:{'本命法寶':'sword'},inventory:{sword:1}}};
   const before=structuredClone(raw),p=projectProfile('other-user',raw,false);

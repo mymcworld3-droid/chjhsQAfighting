@@ -11,7 +11,7 @@ const tickets = require('../raid-question-ticket.cjs');
 test('trusted raid snapshot uses account base and realm HP while ignoring the retired equipped catalog', () => {
   const user = {
     displayName:'Server Player',
-    stats:{attack:200,maxHp:1000,totalScore:68,rankLevel:3},
+    stats:{attack:200,maxHp:1000,totalScore:120,rankLevel:3},
     cultivationTraining:{coreEnabled:true,equippedCore:{type:'sword',grade:5}},
     nascentSoulTree:{version:4,paths:{sword:{nodes:{leftMain:2,rightMain:3,leftTop:1},baselineNodes:{},legacySpent:0}}},
     artifactSystem:{

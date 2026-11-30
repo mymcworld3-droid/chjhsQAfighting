@@ -31,7 +31,7 @@ test('progress fills the previous realm before carrying excess cultivation into 
 
 test('realm observers defer breakthroughs until absorption ends, including the explicit first-answer path', async () => {
   const listeners = new Map(), events = [], overlays = new Map();
-  let score = 27, active = false, resolveAbsorption;
+  let score = 79, active = false, resolveAbsorption;
   const window = {
     getCurrentUserData: () => ({stats:{totalScore:score}}), limitImmortalRank: i => i,
     isSoloCultivationFeedbackActive: () => active,
@@ -47,7 +47,7 @@ test('realm observers defer breakthroughs until absorption ends, including the e
       addEventListener(){},removeEventListener(){},body:{appendChild:el=>overlays.set(el.id,el)}},
     setTimeout(){},clearTimeout(){},setInterval(){},requestAnimationFrame:fn=>fn()
   });
-  active = true; score = 31;
+  active = true; score = 83;
   listeners.get('xiuxian:stats-updated')();
   assert.equal(events.length, 0);
   active = false;

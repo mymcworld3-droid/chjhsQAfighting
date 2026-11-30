@@ -15,7 +15,7 @@ const css = read('public/cultivation-status-panel.css');
 function runtime() {
   const store = new Map();
   const remote = [];
-  const data = { stats: { totalScore: 35, gold: 300 } };
+  const data = { stats: { totalScore: 87, gold: 300 } };
   const fakeElement = () => ({
     id: '', className: '', textContent: '',
     classList: { add() {}, remove() {} }, remove() {}
@@ -94,7 +94,7 @@ test('runtime and downstream snapshots do not expose a disabled core as active',
 });
 
 test('dormant core shield is suspended without being consumed by a wrong answer', () => {
-  const stats = { totalScore: 42, goldenCoreShield: true };
+  const stats = { totalScore: 94, goldenCoreShield: true };
   const window = { isGoldenCoreEnabled: () => false, resolveGoldenCoreCultivationReward: () => {
     throw Error('disabled core reward must never run');
   } };
@@ -105,5 +105,5 @@ test('dormant core shield is suspended without being consumed by a wrong answer'
   assert.equal(result.penalty, 1);
   assert.equal(result.shieldBlockedPenalty, false);
   assert.equal(stats.goldenCoreShield, true);
-  assert.equal(stats.totalScore, 41);
+  assert.equal(stats.totalScore, 93);
 });

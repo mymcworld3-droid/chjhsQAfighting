@@ -8,7 +8,7 @@ const {generated,ready,seedLegacySession}=require('./helpers/meditation-literacy
 const INITIAL=Date.parse('2026-11-04T04:00:00Z');
 function fixture(level='國中二年級'){
   let time=INITIAL;
-  const db=fakeDb({uid:'u1',displayName:'修士',profile:{educationLevel:level},stats:{gold:100,totalScore:68}});
+  const db=fakeDb({uid:'u1',displayName:'修士',profile:{educationLevel:level},stats:{gold:100,totalScore:120}});
   // Existing v2 sessions are retained during rollout; the shared v3 daily sets
   // have their own multi-player/background-job regression coverage.
   seedLegacySession(db,Rules.meditationDateKey(new Date(INITIAL)),level);
@@ -102,9 +102,9 @@ test('five-star friends contribute their full result while the cooperative pool 
 });
 test('five-question rewards use a three-correct threshold, full reward only on five, and retain legacy amounts',()=>{
   assert.equal(Rules.MEDITATION_QUESTION_COUNT,5);
-  for(const correct of [0,1,2]){assert.equal(Rules.meditationReward(68,1,correct).gold,5);assert.equal(Rules.meditationReward(68,1,correct).cultivation,0);}
-  for(const correct of [3,4]){assert.equal(Rules.meditationReward(68,1,correct).gold,23);assert.equal(Rules.meditationReward(68,1,correct).cultivation,2);}
-  assert.equal(Rules.meditationReward(68,1,5).gold,45);assert.equal(Rules.meditationReward(68,1,3,3).gold,45);
+  for(const correct of [0,1,2]){assert.equal(Rules.meditationReward(120,1,correct).gold,5);assert.equal(Rules.meditationReward(120,1,correct).cultivation,0);}
+  for(const correct of [3,4]){assert.equal(Rules.meditationReward(120,1,correct).gold,23);assert.equal(Rules.meditationReward(120,1,correct).cultivation,2);}
+  assert.equal(Rules.meditationReward(120,1,5).gold,45);assert.equal(Rules.meditationReward(120,1,3,3).gold,45);
 });
 test('generation pipeline authenticates, fixes grade and subject, restricts forms, validates literacy and shares spare candidates',()=>{
   const source=fs.readFileSync('server.js','utf8');

@@ -26,20 +26,20 @@ test('streak advances across month boundaries, breaks after missed day', () => {
 });
 
 test('early streak rewards start on day two, cultivation bonus on day three', () => {
-  assert.equal(meditationReward(28, 1, 5).cultivation, 3);
-  assert.equal(meditationReward(28, 1, 5).gold, 30);
-  assert.equal(meditationReward(28, 2, 5).gold, 40);
-  assert.equal(meditationReward(28, 3, 5).cultivation, 4);
-  assert.equal(meditationReward(28, 3, 5).gold, 45);
-  assert.equal(meditationReward(28, 7, 5).cultivation, 5);
-  assert.equal(meditationReward(28, 7, 5).gold, 70);
+  assert.equal(meditationReward(80, 1, 5).cultivation, 3);
+  assert.equal(meditationReward(80, 1, 5).gold, 30);
+  assert.equal(meditationReward(80, 2, 5).gold, 40);
+  assert.equal(meditationReward(80, 3, 5).cultivation, 4);
+  assert.equal(meditationReward(80, 3, 5).gold, 45);
+  assert.equal(meditationReward(80, 7, 5).cultivation, 5);
+  assert.equal(meditationReward(80, 7, 5).gold, 70);
 });
 
 test('every realm uses its own reward threshold', () => {
   const expected = [
-    [0, 1, 10], [5, 1, 10], [6, 2, 20], [9, 2, 20], [10, 2, 20], [27, 2, 20],
-    [28, 3, 30], [68, 4, 45], [188, 5, 60], [428, 6, 80],
-    [788, 7, 100], [1268, 8, 130], [1868, 9, 160], [2588, 10, 200]
+    [0, 1, 10], [19, 1, 10], [20, 2, 20], [39, 2, 20], [40, 2, 20], [79, 2, 20],
+    [80, 3, 30], [120, 4, 45], [240, 5, 60], [480, 6, 80],
+    [840, 7, 100], [1320, 8, 130], [1920, 9, 160], [2640, 10, 200]
   ];
   for (const [score, cultivation, gold] of expected) {
     const reward = meditationReward(score, 1, 5);
@@ -49,21 +49,21 @@ test('every realm uses its own reward threshold', () => {
 });
 
 test('three or four of five correct answers grant half base plus full streak; poor results grant only five stones', () => {
-  const partial = meditationReward(28, 7, 3);
+  const partial = meditationReward(80, 7, 3);
   assert.equal(partial.cultivation, 4);
   assert.equal(partial.gold, 55);
   for (const count of [0, 1, 2]) {
-    const reward = meditationReward(2588, 90, count);
+    const reward = meditationReward(2640, 90, count);
     assert.equal(reward.cultivation, 0);
     assert.equal(reward.gold, 5);
   }
 });
 
 test('streak bonus is capped from day ninety onwards', () => {
-  assert.equal(meditationReward(2588, 90, 5).cultivation, 16);
-  assert.equal(meditationReward(2588, 90, 5).gold, 400);
-  assert.equal(meditationReward(2588, 10000, 5).cultivation, 16);
-  assert.equal(meditationReward(2588, 10000, 5).gold, 400);
+  assert.equal(meditationReward(2640, 90, 5).cultivation, 16);
+  assert.equal(meditationReward(2640, 90, 5).gold, 400);
+  assert.equal(meditationReward(2640, 10000, 5).cultivation, 16);
+  assert.equal(meditationReward(2640, 10000, 5).gold, 400);
 });
 
 test('meditation challenge is registered and local check-in is no longer used', () => {

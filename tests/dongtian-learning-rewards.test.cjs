@@ -16,7 +16,7 @@ function fakeDb(seed={}) {
    update(ref,v){writing=true;assert.ok(docs.has(ref.key));staged.set(ref.key,merge(docs.get(ref.key),v));}};
   const output=await worker(tx);for(const[k,v]of staged)docs.set(k,v);return output;});queue=result.catch(()=>{});return result;}};
 }
-const player=()=>({uid:'u',stats:{gold:0,totalScore:28}});
+const player=()=>({uid:'u',stats:{gold:0,totalScore:80}});
 const pack=()=>({status:'active',ownerUid:'owner',questions:Array.from({length:4},(_,i)=>({id:'Q'+i,q:'Question '+i,correct:'A',wrong:['B','C','D'],exp:'清楚說明原題考查的概念以及各個選項的理由。'.repeat(8)}))});
 const entry=(run,correctIndices,owner='owner')=>({id:run,uid:'u',dongtianId:'c',runId:run,ownerUid:owner,...api.verifyAnswers(pack(),pack().questions.map((q,i)=>({id:q.id,selected:correctIndices.includes(i)?'A':'B'})))});
 const db=()=>fakeDb({'users/u':player(),'users/owner':{stats:{gold:0,totalScore:0}}});
@@ -26,7 +26,7 @@ test('all-wrong first completion gives only 30 stones, then correction pays newl
  r=await api.awardProgress(d,'u',entry('r3',[1,2]));assert.equal(r.goldAdded,40);assert.equal(r.newCorrect,1);
  r=await api.awardProgress(d,'u',entry('r4',[0,1,2,3]));assert.equal(r.goldAdded,40);assert.equal(r.newCorrect,1);assert.equal(r.ownerRewarded,true);
  r=await api.awardProgress(d,'u',entry('r5',[0,1,2,3]));assert.equal(r.goldAdded,0);assert.equal(r.cultivationAdded,0);assert.equal(r.ownerRewarded,false);
- assert.equal(d.docs.get('users/u').stats.gold,190);assert.equal(d.docs.get('users/u').stats.totalScore,32);
+ assert.equal(d.docs.get('users/u').stats.gold,190);assert.equal(d.docs.get('users/u').stats.totalScore,84);
  assert.equal(d.docs.get('users/owner').stats.gold,5);
 });
 test('concurrent replays and duplicate receipts cannot award an overlapping question twice',async()=>{
@@ -35,14 +35,14 @@ test('concurrent replays and duplicate receipts cannot award an overlapping ques
  const repeat=await api.awardProgress(d,'u',entry('a',[0,1,2]));assert.equal(repeat.applied,false);assert.equal(d.docs.get('users/u').stats.gold,190);
 });
 test('promotion increases gold for newly mastered questions without repricing previously paid mastery',async()=>{
- const d=db(),p=d.docs.get('users/u');p.stats.totalScore=67;
+ const d=db(),p=d.docs.get('users/u');p.stats.totalScore=119;
  const first=await api.awardProgress(d,'u',entry('realm-first',[0]));
  assert.equal(first.goldAdded,70);assert.equal(first.realmGoldAdded,10);
- assert.equal(d.docs.get('users/u').stats.totalScore,68);
+ assert.equal(d.docs.get('users/u').stats.totalScore,120);
  assert.equal((await api.awardProgress(d,'u',entry('same-after-promotion',[0]))).goldAdded,0);
  const second=await api.awardProgress(d,'u',entry('realm-second',[0,1]));
  assert.equal(second.goldAdded,50);assert.equal(second.realmGoldAdded,20);
- d.docs.get('users/u').stats.totalScore=188;
+ d.docs.get('users/u').stats.totalScore=240;
  const third=await api.awardProgress(d,'u',entry('realm-third',[0,1,2]));
  assert.equal(third.goldAdded,60);assert.equal(third.realmGoldAdded,30);
  const paid=d.docs.get('users/u').stats.gold;
@@ -54,7 +54,7 @@ test('promotion increases gold for newly mastered questions without repricing pr
  assert.equal(ledger.goldPaid,120);assert.equal(ledger.realmGoldPaid,60);
 });
 test('old mastery ledgers do not grant retroactive realm bonuses or repeat them after promotion',async()=>{
- const d=db();d.docs.get('users/u').stats.totalScore=188;
+ const d=db();d.docs.get('users/u').stats.totalScore=240;
  d.docs.set('dongtianPlays/u__c',{completed:true,learningRewardV2:{version:2,
   masteredKeys:entry('old',[0,1]).masteredKeys,creditedCorrect:2,goldPaid:90,soulClaimed:true,ownerRewardClaimed:true}});
  assert.equal((await api.awardProgress(d,'u',entry('repeat-old',[0,1]))).goldAdded,0);
@@ -76,7 +76,7 @@ test('owner reward requires quality and meaningful accuracy, excludes self-play,
  const q=pack();q.questions[0].exp='short';assert.equal(api.verifyAnswers(q,q.questions.map(q=>({id:q.id,selected:'A'}))).qualityEligible,false);
 });
 test('nascent bonus is paid once, and reordering choices cannot recreate mastery',async()=>{
- const d=db(),p=d.docs.get('users/u');p.stats.totalScore=68;p.cultivationTraining={equippedCore:{type:'sword'}};p.nascentSoulGrowth={version:1,branches:{cultivation:4}};
+ const d=db(),p=d.docs.get('users/u');p.stats.totalScore=120;p.cultivationTraining={equippedCore:{type:'sword'}};p.nascentSoulGrowth={version:1,branches:{cultivation:4}};
  const first=await api.awardProgress(d,'u',entry('first',[0]));assert.equal(first.cultivationAdded,3);
  const next=await api.awardProgress(d,'u',entry('next',[0,1]));assert.equal(next.cultivationAdded,1);assert.equal(next.soulCultivationAdded,0);
  const q=pack().questions[0];assert.equal(api.questionKey(q),api.questionKey({...q,wrong:q.wrong.slice().reverse()}));

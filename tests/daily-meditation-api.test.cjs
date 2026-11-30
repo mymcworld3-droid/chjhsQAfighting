@@ -10,7 +10,7 @@ const {transaction:draw}=require('../soulbound-draw-api.cjs').__test;
 const date='2026-10-16',initialTime=Date.parse('2026-10-16T04:00:00Z');
 function fixture(extra={}) {
   let time=initialTime,queries=0;
-  const db=fakeDb({uid:'u1',displayName:'你',stats:{totalScore:28,gold:0},friends:[],...extra});
+  const db=fakeDb({uid:'u1',displayName:'你',stats:{totalScore:80,gold:0},friends:[],...extra});
   const collection=db.collection.bind(db);
   db.collection=name=>{
     const original=collection(name);let filters=[],maximum=250;
@@ -25,8 +25,8 @@ function fixture(extra={}) {
 }
 function friend(f,id,stars,time=1000,{mutual=true,completed=true}={}) {
   f.user().friends.push(id);
-  f.db.docs.set('users/'+id,{uid:id,displayName:'好友 '+id,friends:mutual?['u1']:[],stats:{totalScore:28}});
-  if(completed)f.db.docs.set(RESULTS+'/'+dayId(id,date),{uid:id,date,completed:true,stars,answerTimeMs:time,rewardScore:28,claimed:[]});
+  f.db.docs.set('users/'+id,{uid:id,displayName:'好友 '+id,friends:mutual?['u1']:[],stats:{totalScore:80}});
+  if(completed)f.db.docs.set(RESULTS+'/'+dayId(id,date),{uid:id,date,completed:true,stars,answerTimeMs:time,rewardScore:80,claimed:[]});
 }
 async function complete(f,correct=5) {
   let {session}=await f.service.start('u1');
@@ -146,7 +146,7 @@ test('Taiwan midnight creates a new day and rejects stale questions and stale re
 });
 test('unattained and invalid nodes are rejected and reward base is frozen at personal completion',async()=>{
   const f=fixture();await complete(f);await assert.rejects(f.service.claim('u1',{stars:4}),/節點/);await assert.rejects(f.service.claim('u1',{stars:6}),/尚未達到/);
-  f.user().stats.totalScore=2588;const result=await f.service.claim('u1',{stars:3,date});assert.equal(result.reward.gold,30);
+  f.user().stats.totalScore=2640;const result=await f.service.claim('u1',{stars:3,date});assert.equal(result.reward.gold,30);
 });
 test('ranking prioritizes accuracy, then active time, with shared ranks for exact ties',()=>{
   const rows=Rules.rankMeditators([{uid:'a',stars:2,answerTimeMs:100},{uid:'b',stars:3,answerTimeMs:2000},{uid:'c',stars:3,answerTimeMs:2000},{uid:'d',stars:3,answerTimeMs:null}]);
