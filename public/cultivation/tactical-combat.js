@@ -1,4 +1,4 @@
-import {mountBattleShell,unmountBattleShell} from './battle-shell.js?v=20261130-shell-v1';
+import {mountBattleShell,unmountBattleShell,setBattleHeaderContext} from './battle-shell.js?v=20261130-header-v2';
 import './weapon-presentation.js';
 import './battle-presentation.js';
 import './question-presentation.js';
@@ -1177,7 +1177,7 @@ function buildGame(){
     header:$('.tc-top'),title:$('[data-title]'),status:$('[data-turn]'),
     headerActions:$('.tc-top-right'),stage:$('[data-main]'),
     resource:$('.tc-quarter-energy'),actions:$('.tc-quarter-action'),
-    objective:$('[data-objective]'),overlay:$('[data-modal]')
+    objective:$('[data-objective]'),boss:$('[data-boss-hud]'),overlay:$('[data-modal]')
   });
   else unmountBattleShell(root);
   renderer=new TacticalRenderer($('canvas'),p=>{if(!busy){
@@ -1278,6 +1278,7 @@ function paint({preserveModal=false}={}){
     void window.QAGameAudio?.preload(['combat-impact','spirit-pulse','reward-chime']);
   }
   if(!renderer||!$('canvas'))buildGame();
+  if(state.mode==='pve')setBattleHeaderContext(root,state.weaponDungeon?'武器副本 · '+state.weaponDungeon.realm:state.trial?'第 '+state.trial.stage+' 關':'');
   if(state.mode==='pvp')syncPvpSkillTabs();
   const me=myActor(),myTurn=myAction();
   $('[data-map-name]').textContent=state.weaponDungeon?state.trial.title:state.trial?'第 '+state.trial.stage+' 關 · '+state.trial.title:R.mapFor(state.map).name;
@@ -1508,7 +1509,7 @@ function updateClock(){
   const quizLabel=quizPending?`答題 ${myActor().questions}/2${answerLeft!==null?' · 剩 '+answerLeft+' 秒':' · 雙方同時作答'}`:'';
   $('[data-turn]').textContent=state.status==='waiting'?'等待配對':state.status==='finished'?'戰鬥結束':state.quizRound?
     `第 ${state.quizRound} 輪 · ${quizLabel||state.phase==='answer'&&'雙方答題'||state.phase==='waiting-answer'&&'等待對手完成答題'||(mine?'你的行動':'對手行動')}${state.phase==='action'?' · 行動 '+Math.max(0,Math.ceil((state.deadlineMs-now)/1000))+' 秒':''}`:
-    `${state.weaponDungeon?state.weaponDungeon.realm+' · ':state.trial?'第 '+state.trial.stage+' 關 · ':''}第 ${state.turn} 回合 · ${mine?'你的行動':'對手行動'}${state.deadlineMs?' · '+Math.max(0,Math.ceil((state.deadlineMs-now)/1000))+' 秒':''}`;
+    `${root.classList.contains('qa-battle-shell')?'':state.weaponDungeon?state.weaponDungeon.realm+' · ':state.trial?'第 '+state.trial.stage+' 關 · ':''}第 ${state.turn} 回合 · ${mine?'你的行動':state.mode==='pve'?'靈獸行動':'對手行動'}${state.deadlineMs?' · '+Math.max(0,Math.ceil((state.deadlineMs-now)/1000))+' 秒':''}`;
   const fighter=myActor(),focus=fighter?R.focusTurns(fighter):0;
   if(state.status==='active'&&mine&&focus)$('[data-turn]').textContent+=` · 蓄勢 ${focus} 回合 · 出手 ${fighter.attacks}/${R.attackLimit(fighter)}`;
   $('[data-quiz-clock]')?.replaceChildren(document.createTextNode(quizLabel||'兩題已完成'));

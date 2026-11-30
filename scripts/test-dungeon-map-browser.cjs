@@ -1079,6 +1079,14 @@ async function main(){
     // Resize the actual victory UI before the reward claim, not a static mockup.
     for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:768,height:1024},{width:1180,height:820}]){
       await a.page.setViewportSize(viewport);
+      const sharedHeader=await a.page.evaluate(()=>{
+        const root=document.querySelector('#dungeon-map-view'),header=root.querySelector('[data-battle-region="header"]');
+        const boxes=[header.querySelector('.qa-battle-title-group'),header.querySelector('[data-battle-region="status"]'),header.querySelector('[data-battle-region="headerActions"]')].map(n=>n.getBoundingClientRect());
+        const stack=root.querySelector('.qa-battle-objective-stack');
+        const objective=stack.querySelector('[data-battle-region="objective"]'),boss=stack.querySelector('[data-battle-region="boss"]');
+        return boxes.every(r=>r.width>0&&r.left>=-1&&r.right<=innerWidth+1)&&boxes[0].right<=boxes[1].left+1&&boxes[1].right<=boxes[2].left+1&&getComputedStyle(stack).pointerEvents==='none'&&(objective.hidden||boss.hidden||objective.getBoundingClientRect().bottom<=boss.getBoundingClientRect().top+1);
+      });
+      assert(sharedHeader,'co-op shared header and objective stack do not overlap '+viewport.width+'x'+viewport.height);
       const claim=a.page.locator('[data-dm="claim-victory"]:not([disabled])');
       await claim.waitFor();await claim.scrollIntoViewIfNeeded();
       const rect=await claim.boundingBox();

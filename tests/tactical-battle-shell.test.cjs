@@ -43,3 +43,26 @@ test('trial header remains below weapon dungeon settlement',()=>{
   assert(Number(css.match(/--battle-layer-header:(\d+)/)[1])<Number(legacy.match(/\.tc-modal:has\(\.tc-dungeon-settlement\)\{z-index:(\d+)/)[1]));
   assert.match(css,/#dungeon-map-view\.qa-battle-shell\.tc-quarter-layout\{--battle-layer-header:11;/);
 });
+
+test('shared header preserves nodes and restores legacy layout',async()=>{
+  const {mountBattleHeader,unmountBattleHeader,setBattleHeaderContext}=await load();
+  class Node{
+    constructor(){this.children=[];this.dataset={};this.textContent='';}
+    get nextSibling(){return this.parentNode?.children[this.parentNode.children.indexOf(this)+1]||null;}
+    insertBefore(n,next){n.remove();const i=next?this.children.indexOf(next):this.children.length;assert(i>=0);this.children.splice(i,0,n);n.parentNode=this;}
+    append(...nodes){for(const n of nodes)this.insertBefore(n,null);}
+    remove(){if(this.parentNode){const a=this.parentNode.children;a.splice(a.indexOf(this),1);this.parentNode=null;}}
+    contains(n){return this===n||this.children.some(c=>c.contains(n));}
+  }
+  const root=new Node(),header=new Node(),title=new Node(),status=new Node(),headerActions=new Node(),button=new Node(),stage=new Node(),objective=new Node(),boss=new Node(),canvas=new Node();
+  root.ownerDocument={createElement:()=>new Node()};
+  root.append(header,stage);header.append(title,headerActions);headerActions.append(button,status);stage.append(canvas,objective,boss);
+  for(let i=0;i<2;i++){
+    assert(mountBattleHeader(root,{header,title,status,headerActions,objective,boss,context:'第 39 關'}));
+    assert.equal(header.children[1],status);assert.equal(headerActions.children[0],button);
+    assert.equal(stage.children[0],canvas);assert.deepEqual(stage.children[1].children,[objective,boss]);
+    setBattleHeaderContext(root,'即時戰鬥');assert.equal(header.children[0].children[0].textContent,'即時戰鬥');
+  }
+  unmountBattleHeader(root);
+  assert.deepEqual(header.children,[title,headerActions]);assert.deepEqual(headerActions.children,[button,status]);assert.deepEqual(stage.children,[canvas,objective,boss]);
+});

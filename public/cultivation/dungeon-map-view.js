@@ -1,4 +1,4 @@
-import {mountBattleShell} from './battle-shell.js?v=20261130-shell-v1';
+import {mountBattleShell} from './battle-shell.js?v=20261130-header-v2';
 import * as Camera from './dungeon-map-camera.js';
 import { BIOMES, drawWorld } from './dungeon-map-painter.js';
 import { getDungeonMap, moveDungeonMember, strikeDungeonBeast, castDungeonSkill, switchDungeonLoadout, moveDungeonMemberRoute, getDungeonRoom, activateDungeonPortal, enterDungeonBoss, setDungeonBossReady, rescueDungeonTeammate, guardDungeonTeammate, claimDungeonBossReward, claimDungeonManualExp } from './dungeon-room.js';
@@ -254,6 +254,7 @@ class DungeonMapView{
       status:root.querySelector('[data-dm-clock]'),headerActions:root.querySelector('.dm-head-actions'),
       stage,resource:root.querySelector('[data-dm-quarter-energy]'),
       actions:root.querySelector('[data-dm-wheel]'),objective:root.querySelector('[data-dm-objective]'),
+      boss:root.querySelector('[data-dm-boss-health]'),context:'即時戰鬥',
       overlay:root.querySelector('[data-dm-inspector]')
     });
     document.body.append(root);
