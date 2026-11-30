@@ -8,7 +8,7 @@ const Growth = require('../public/cultivation/nascent-growth.js');
 const api = require('../battle-reward-api.cjs').__test;
 const room = (patch = {}) => ({ modeVersion: 2, battleCultivationVersion: 1, battleCultivationLedger: {},
   status: 'finished', winner: 'h', round: 1, maxRounds: 15,
-  host: { uid: 'h', totalScore: 10 }, guest: { uid: 'g', totalScore: 28 }, ...patch });
+  host: { uid: 'h', totalScore: 10 }, guest: { uid: 'g', totalScore: 80 }, ...patch });
 
 test('both correct answers contribute even when the second player dies before attacking', () => {
   const r = room({ battleCultivationLedger: { 1: { host: true, guest: true } }, battleLog: [{ actorRole: 'host' }] });
@@ -121,11 +121,11 @@ test('concurrent winner/loser claims and retries deposit their pooled amounts on
 });
 
 function nascentUser(uid,level,patch={}) {
-  return {uid,stats:{totalScore:68,gold:0},cultivationTraining:{coreEnabled:true,equippedCore:{type:'sword',grade:1}},
+  return {uid,stats:{totalScore:120,gold:0},cultivationTraining:{coreEnabled:true,equippedCore:{type:'sword',grade:1}},
     nascentSoulGrowth:{version:1,branches:{cultivation:level}},...patch};
 }
 function nascentRoom(patch={}) {
-  return room({round:2,host:{uid:'h',totalScore:68,cultivationBonus:999},guest:{uid:'g',totalScore:68,cultivationBonus:999},
+  return room({round:2,host:{uid:'h',totalScore:120,cultivationBonus:999},guest:{uid:'g',totalScore:120,cultivationBonus:999},
     battleCultivationSummary:{host:99999,guest:99999,pool:199998},
     battleCultivationLedger:{1:{host:true,guest:true},2:{host:true,guest:true}},...patch});
 }
@@ -140,8 +140,8 @@ test('server pays trusted nascent contributions for wins, losses and draws, once
       assert.equal(award.cultivationPool,14);assert.equal(award.hostCultivation,8);assert.equal(award.guestCultivation,6);
       assert.equal(award.cultivationAdded,award.outcome==='win'?14:7);
     }
-    assert.equal(docs.get('users/h').stats.totalScore,winner==='h'?82:75);
-    assert.equal(docs.get('users/g').stats.totalScore,75);
+    assert.equal(docs.get('users/h').stats.totalScore,winner==='h'?134:127);
+    assert.equal(docs.get('users/g').stats.totalScore,127);
   }
 });
 
@@ -157,12 +157,12 @@ test('either player can claim first; later upgrades, resets and retries retain t
     assert.equal(award.cultivationAdded,second==='h'?14:7);
     const retry=await api.awardBattle(db,first,'room12345',api.battleReward(r,first),r);
     assert.equal(retry.awarded,false);assert.equal(retry.cultivationPool,14);
-    assert.equal(docs.get('users/h').stats.totalScore,82);assert.equal(docs.get('users/g').stats.totalScore,75);
+    assert.equal(docs.get('users/h').stats.totalScore,134);assert.equal(docs.get('users/g').stats.totalScore,127);
   }
 });
 
 test('server enforces nascent unlock, equipped core and enabled conditions; zero correct grants zero', async () => {
-  for(const user of [nascentUser('h',10,{stats:{totalScore:67,gold:0}}),
+  for(const user of [nascentUser('h',10,{stats:{totalScore:119,gold:0}}),
     nascentUser('h',10,{cultivationTraining:{coreEnabled:false,equippedCore:{type:'sword'}}}),
     nascentUser('h',10,{cultivationTraining:{}})]) {
     const {db,docs}=memoryDb(),r=nascentRoom();docs.set('users/h',user);
@@ -172,7 +172,7 @@ test('server enforces nascent unlock, equipped core and enabled conditions; zero
   const {db,docs}=memoryDb(),r=nascentRoom({battleCultivationLedger:{1:{host:false,guest:false},2:{host:false,guest:false}}});
   docs.set('users/h',nascentUser('h',10));docs.set('users/g',nascentUser('g',10));
   const award=await api.awardBattle(db,'h','room12345',api.battleReward(r,'h'),r);
-  assert.equal(award.cultivationAdded,0);assert.equal(docs.get('users/h').stats.totalScore,68);
+  assert.equal(award.cultivationAdded,0);assert.equal(docs.get('users/h').stats.totalScore,120);
   assert.equal(Growth.cultivation(nascentUser('h',10),'battle'),5);
 });
 
@@ -188,7 +188,7 @@ test('reward endpoint publishes the authoritative pool and ignores room and requ
     {set(){},status(){return this;},json:data=>{payload=data;}});
   assert.equal(payload.ok,true);assert.equal(payload.cultivationAdded,14);
   assert.deepEqual(marker.battleCultivationSummary,{host:8,guest:6,pool:14});
-  assert.equal(docs.get('users/h').stats.totalScore,82);
+  assert.equal(docs.get('users/h').stats.totalScore,134);
 });
 
 test('browser applies the actual server reward and settled pool instead of adding the preview bonus again', async () => {
@@ -200,8 +200,8 @@ test('browser applies the actual server reward and settled pool instead of addin
   vm.runInNewContext(source.slice(start,end)+'\nthis.record=recordBattleResult;',context);
   const award=await context.record(state.room);
   assert.equal(award.cultivationSummary.pool,16);assert.equal(state.room.battleCultivationSummary.pool,16);
-  assert.equal(local.stats.totalScore,84);assert.equal(local.stats.gold,500);
-  await context.record(state.room);assert.equal(calls,1);assert.equal(local.stats.totalScore,84);
+  assert.equal(local.stats.totalScore,136);assert.equal(local.stats.gold,500);
+  await context.record(state.room);assert.equal(calls,1);assert.equal(local.stats.totalScore,136);
 });
 
 test('actual browser submit transaction preserves both players and rejects replayed answers', async () => {

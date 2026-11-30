@@ -15,12 +15,12 @@ function setup() {
   return {window,user};
 }
 const realms=[{name:'凡人'},{name:'渡劫'},{name:'半仙'},{name:'真仙'}];
-test('a school-cohort seat and 1868 score are both required for True Immortal',()=>{
+test('a school-cohort seat and 1920 score are both required for True Immortal',()=>{
  const {window:w}=setup();
  for(const listed of [false,true]) {
   w.setTrueImmortalBoard(listed?[{id:'junior__ru-xian',cohort:'junior',uid:'alice'}]:[]);
-  for(const score of [0,1268,1867,1868,2588,9999])
-    assert.equal(w.isTrueImmortal(score),listed && score>=1868);
+  for(const score of [0,1320,1919,1920,2588,9999])
+    assert.equal(w.isTrueImmortal(score),listed && score>=1920);
  }
 });
 test('a different school cohort never grants the current player True Immortal',()=>{

@@ -379,3 +379,8 @@
 - 十維 rubric：清楚、完整、簡潔、範圍、推理正確、正解唯一、干擾項、情境真實性、挑戰性、參考相關性；每必要維度至少4/5，數值題干擾項、無參考題相關性為明確 null（非自動滿分）；各選項亦須至少4分、完整正誤集合一致、錯項具固定迷思碼。重大錯誤一票否決，純閱讀、裝飾故事、未驗證時事不當素養。五級實際難度與排程精確一致；未知/不匹配考查方式、實際考點（含推理代碼）、先備考點或工具拒絕，不信任原出題標籤。模型提取與 rubric 仍屬 AI 判斷，非證明或真人評審。
 - 獨立報告只保留固定代碼、公共白名單ID、分數，不保留自由文本；passed quality review reason 綁定 assessment hash、pending question hash/revision/validator/reviewer versions。三關都通過僅 pending-governance/usableForDelivery=false；18須驗證 immutable pending hash、rubric hash、治理與撤回及可信批准狀態轉換；不寫 approved、不入正式題池/佇列。保留16原獨立介面。人工抽樣未執行，不偽造人評；24–25需按科目/難度/模式分層記錄真人評分、分歧、採納/拒絕原因、延遲/成本、校準門檻。
 - 新增八項 fixture：並行資訊隔離及 hash、逐維低分、重大錯誤/假素養、實際考點及先備/考查方式/五級難度、干擾項、合法參考相關及撤回、逾時/格式/盲解否決、授權與 scope 競態。CI 待查。未呼叫真實 Gemini、不部署 Render、不公開 Beta、不修改真人題庫。
+
+
+### 第17階段 CI 阻礙及第一批跨功能測試修正（2026-11-30）
+- 967813e 完整回歸 3629 tests／3478 pass／150 fail／1 skipped，第17階段8項全部通過；前一境界門檻提交 3f0740b 的失敗測試名稱集合與本提交完全一致（150項，無新增或消失）。不能視為全綠或跳過第17驗收。
+- 依 docs/early-progression-v3.md 與現行 realm-threshold-migration.cjs／training-access-rules.js，第一批調整答題靈石、真仙、修煉場景、鬥法修為池、團本入場 fixture 的境界座標；保留獎勵、交易、權限、舊版遷移及重播斷言，不改正式門檻與遊戲程式。其餘失敗仍需逐項釐清，未刪除/跳過測試。修正後CI待查；第18階段尚未開始。

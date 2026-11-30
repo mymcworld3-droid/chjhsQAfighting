@@ -39,12 +39,12 @@ test('reduced-motion training navigation stays synchronous and inside the docume
   assert.equal(calls, 50);
 });
 
-test('new accounts see Status; existing Foundation and Golden Core gates are at 6 and 28', () => {
+test('new accounts see Status; existing Foundation and Golden Core gates are at 20 and 80', () => {
   const player = { stats: { totalScore: 0 } };
   assert.deepEqual(Rules.PLACES.filter(place => Rules.allows(player, place.threshold)).map(place => place.id), ['status', 'rank']);
-  player.stats.totalScore = 6;
+  player.stats.totalScore = 20;
   assert.deepEqual(Rules.PLACES.filter(place => Rules.allows(player, place.threshold)).map(place => place.id), ['forge', 'vault', 'secret', 'status', 'rank']);
-  player.stats.totalScore = 28;
+  player.stats.totalScore = 80;
   assert.equal(Rules.PLACES.every(place => Rules.allows(player, place.threshold)), true);
 });
 
@@ -57,24 +57,24 @@ test('weapon-draw altar is removed but normal artifact forge is preserved',()=>{
   }
 });
 test('entrance unlocks are monotonic through deductions and remote account restores', () => {
-  const player = { stats: { totalScore: 68, gold: 500 } };
+  const player = { stats: { totalScore: 120, gold: 500 } };
   player.trainingAccess = Rules.record(player);
   player.stats.totalScore = 0;
   const restored = JSON.parse(JSON.stringify(player));
-  assert.equal(Rules.score(restored), 68);
+  assert.equal(Rules.score(restored), 120);
   assert.equal(Rules.PLACES.every(place => Rules.allows(restored, place.threshold)), true);
   assert.equal(restored.stats.totalScore, 0);
   assert.equal(restored.stats.gold, 500);
-  assert.deepEqual(Rules.record(restored, 10), { version: 1, highestRealmScore: 68 });
+  assert.deepEqual(Rules.record(restored, 10), { version: 2, highestRealmScore: 120 });
 });
 
 test('legacy access requires an announced saved core, not a generated default preview', () => {
   const player = { stats: { totalScore: 0 }, cultivationTraining: { core: { type: 'taichu' }, equippedCore: { type: 'taichu' } } };
   assert.equal(Rules.score(player), 0);
   player.cultivationTraining.announced = true;
-  assert.equal(Rules.score(player), 28);
+  assert.equal(Rules.score(player), 80);
   player.nascentSoulGrowth = { version: 1, branches: { attack: 1 } };
-  assert.equal(Rules.score(player), 68);
+  assert.equal(Rules.score(player), 120);
   assert.equal(Rules.realmScore(Infinity), 0);
   assert.equal(Rules.savedScore({ trainingAccess: { version: 9, highestRealmScore: 68 } }), 0);
 });
@@ -230,12 +230,12 @@ function accessRuntime() {
 test('live unlocks persist observed realms even if cultivation drops before the transaction reads', async () => {
   const runtime = accessRuntime();
   await runtime.flush();
-  runtime.current().stats.totalScore = 68;
+  runtime.current().stats.totalScore = 120;
   runtime.emit();
   runtime.current().stats.totalScore = 0;
   await runtime.flush();
-  assert.equal(runtime.remote.get('u1').trainingAccess.highestRealmScore, 68);
-  assert.equal(runtime.context.getTrainingAccessScore(), 68);
+  assert.equal(runtime.remote.get('u1').trainingAccess.highestRealmScore, 120);
+  assert.equal(runtime.context.getTrainingAccessScore(), 120);
   const count = runtime.operations();
   runtime.emit();
   await runtime.flush();
@@ -246,7 +246,7 @@ test('a new device merges a higher remote unlock and account switching never bor
   const runtime = accessRuntime();
   runtime.remote.get('u1').trainingAccess = { version: 1, highestRealmScore: 188 };
   await runtime.flush();
-  assert.equal(runtime.context.getTrainingAccessScore(), 188);
+  assert.equal(runtime.context.getTrainingAccessScore(), 240);
   runtime.switchAccount('u2', { uid: 'u2', stats: { totalScore: 0 } });
   runtime.emit();
   await runtime.flush();

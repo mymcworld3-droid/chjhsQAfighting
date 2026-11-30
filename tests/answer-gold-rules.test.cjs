@@ -7,7 +7,7 @@ const Gold = require('../public/cultivation/answer-gold-rules.js');
 const Learning = require('../public/cultivation/solo-learning-rules.js');
 
 test('realm answer gold rises at each major threshold and never uses a stale saved rank', () => {
-  const rows = [[0,20],[6,25],[28,30],[68,40],[188,50],[428,60],[788,70],[1268,80],[1868,100]];
+  const rows = [[0,20],[20,25],[80,30],[120,40],[240,50],[480,60],[840,70],[1320,80],[1920,100]];
   for (let i=0;i<rows.length;i++) {
     const [score,gold] = rows[i];
     assert.equal(Gold.perCorrect(score),gold);
@@ -21,7 +21,7 @@ test('realm answer gold rises at each major threshold and never uses a stale sav
 test('browser and server share identical realm gold values', () => {
   const context = {};
   vm.runInNewContext(fs.readFileSync(require.resolve('../public/cultivation/answer-gold-rules.js'),'utf8'),context);
-  for(const score of [0,5,6,9,10,27,28,67,68,187,188,428,788,1268,1868])
+  for(const score of [0,19,20,39,40,79,80,119,120,239,240,480,840,1320,1920])
     assert.equal(context.QAAnswerGoldRules.perCorrect(score),Gold.perCorrect(score));
 });
 
@@ -31,7 +31,7 @@ test('solo transaction rechecks realm before the answer and displays the amount 
   const end = source.indexOf('    try {\n        const p1 = shouldSaveAnswer',start);
   assert.ok(start>=0&&end>start);
   for(const correct of [true,false]) {
-    const stats = {gold:100,totalScore:67,adaptiveLearningV1:{version:1,scopes:{stale:{answered:1}}}},remote = {stats:{gold:100,totalScore:68,adaptiveLearningV1:{version:1,scopes:{latest:{answered:2}}}}};
+    const stats = {gold:100,totalScore:119,adaptiveLearningV1:{version:1,scopes:{stale:{answered:1}}}},remote = {stats:{gold:100,totalScore:120,adaptiveLearningV1:{version:1,scopes:{latest:{answered:2}}}}};
     const q = {data:{q:'test'},answerSelectedIndex:0,learningSubject:'數學',learningDifficulty:'hard'};
     const learningReward = Learning.reward(stats,q,correct);
     const title = {innerHTML:''};let patch;
@@ -44,7 +44,7 @@ test('solo transaction rechecks realm before the answer and displays the amount 
     vm.runInNewContext(source.slice(start,end)+'\nthis.persist=persistAnswer;',context);
     await context.persist();
     assert.equal(patch.stats.gold,correct?150:100,'元嬰 40 plus hard-question 10; wrong answers earn zero');
-    assert.equal(patch.stats.totalScore,correct?70:68);
+    assert.equal(patch.stats.totalScore,correct?122:120);
     if(correct)assert.ok(title.innerHTML.includes(require('./helpers/resource-ui.cjs').stoneCostMarkup('+50')));
     assert.equal(stats.gold,patch.stats.gold);
     assert.equal(patch.stats.adaptiveLearningV1,remote.stats.adaptiveLearningV1,'ordinary answers preserve the latest background observations');

@@ -56,10 +56,10 @@ function fixture(profile, partner) {
 
 test('below Foundation the server rejects all entry routes, ready and legacy-room start without consuming tickets', async()=>{
   for (const action of ['create','quick','join-code','ready','start']) {
-    const f=fixture({stats:{totalScore:5}}), beforeA=structuredClone([...f.a.docs]), beforeC=structuredClone([...f.c.docs]);
-    const result=await f.request(action,{ready:true,totalScore:68,trainingAccessScore:68,player:{stats:{totalScore:68}}});
+    const f=fixture({stats:{totalScore:19}}), beforeA=structuredClone([...f.a.docs]), beforeC=structuredClone([...f.c.docs]);
+    const result=await f.request(action,{ready:true,totalScore:120,trainingAccessScore:68,player:{stats:{totalScore:120}}});
     assert.equal(result.status,403,action);
-    assert.match(result.body.error,/築基期（6 修為）/);
+    assert.match(result.body.error,/築基期（20 修為）/);
     assert.deepEqual([...f.a.docs],beforeA,action+' cannot update or deduct ticket balances');
     assert.deepEqual([...f.c.docs],beforeC,action+' cannot create or change a party');
   }
@@ -67,10 +67,10 @@ test('below Foundation the server rejects all entry routes, ready and legacy-roo
 
 test('exactly Foundation permits create, quick join and code join with the trusted player snapshot', async()=>{
   for (const action of ['create','quick','join-code']) {
-    const f=fixture({stats:{totalScore:6}}), result=await f.request(action);
+    const f=fixture({stats:{totalScore:20}}), result=await f.request(action);
     assert.equal(result.status,200,JSON.stringify(result.body));
-    assert.equal(result.body.room.members.a.trainingAccessScore,6);
-    assert.equal(result.body.room.members.a.totalScore,6);
+    assert.equal(result.body.room.members.a.trainingAccessScore,20);
+    assert.equal(result.body.room.members.a.totalScore,20);
     assert.equal(f.a.docs.get('users/a').raidTickets.count,3,'joining a party does not spend tickets');
   }
 });
@@ -88,7 +88,7 @@ test('permanent Foundation unlock survives a deduction in entry, readiness and b
 });
 
 test('an ineligible teammate prevents battle start before any party ticket is deducted', async()=>{
-  const f=fixture({stats:{totalScore:6}},{stats:{totalScore:5}});
+  const f=fixture({stats:{totalScore:20}},{stats:{totalScore:19}});
   const result=await f.request('start');
   assert.equal(result.status,403);assert.match(result.body.error,/築基期/);
   assert.equal(f.a.docs.get('users/a').raidTickets.count,3);
@@ -103,24 +103,24 @@ test('the trial catalog, raid engine and training map agree on the Foundation un
     read('raid-catalog.js').replace(/^import .*;\n/gm,'').replace(/^export /gm,'')+
     '\nthis.engine=RAID_MVP;this.trial=RAID_TRIALS[0];',context);
   const secret=Rules.PLACES.find(place=>place.id==='secret');
-  assert.equal(context.engine.minimumScore,6);
+  assert.equal(context.engine.minimumScore,20);
   assert.equal(context.trial.minimumScore,secret.threshold);
   assert.equal(context.trial.minimumRealm,secret.realm);
 });
 
 test('hard/extreme rooms require their own trusted realm and quick matchmaking never downgrades tier',async()=>{
-  const tooLow=fixture({stats:{totalScore:28}});
+  const tooLow=fixture({stats:{totalScore:80}});
   const rejected=await tooLow.request('create',{difficulty:'extreme'});
   assert.equal(rejected.status,403);
   assert.match(rejected.body.error,/元嬰/);
 
-  const eligible=fixture({stats:{totalScore:68}});
+  const eligible=fixture({stats:{totalScore:120}});
   const created=await eligible.request('quick',{difficulty:'extreme'});
   assert.equal(created.status,200);
   assert.notEqual(created.body.roomId,'room12345','normal waiting rooms are excluded');
   assert.equal(created.body.room.difficulty,'extreme');
 
-  const invited=fixture({stats:{totalScore:6}});
+  const invited=fixture({stats:{totalScore:20}});
   const old=invited.c.docs.get('raidRooms/room12345');
   invited.c.docs.set('raidRooms/room12345',{...old,difficulty:'hard'});
   const mismatch=await invited.request('join-code');
