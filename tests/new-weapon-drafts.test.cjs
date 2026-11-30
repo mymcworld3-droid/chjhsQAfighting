@@ -22,7 +22,7 @@ test('six new weapons have eighteen unique private skills and unchanged existing
   }
 });
 test('all alternate damage coefficients use existing level and refinement scaling',()=>{
-  const factor=1.4*1.25,close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10);
+  const factor=(1+M.skillDamageBonus(5))*1.25,close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10);
   for(const raw of Object.values(D.BY_SKILL)){
     const scaled=D.skillAtLevel(raw.id,5,5);close(scaled.power,raw.power*factor);
     for(const [id,power] of Object.entries(raw.powers||{}))close(scaled.powers[id],power*factor);

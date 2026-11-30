@@ -108,13 +108,13 @@ function patchedUser(user,patch){
 }
 function manualLoadout(manualRecord,trainingAccessScore){
   const normalized=Manuals.weaponize(manualRecord);
-  const {equipped,skillLevels,weaponIds}=normalized;
+  const {equipped,weaponIds}=normalized;
   const manualSkills=[...equipped];
-  const manualSkillLevels=Object.fromEntries(manualSkills.filter(id=>skillLevels[id])
-    .map(id=>[id,skillLevels[id]]));
+  const manualSkillLevels=Object.fromEntries(manualSkills.map(id=>
+    [id,Manuals.levelForExp(normalized.books[Manuals.BY_SKILL[id].manualId]?.exp)]));
   const manualRefinements=Object.fromEntries(Object.entries(normalized.books).map(([id,row])=>[id,Manuals.refinementFor(row)]).filter(([,n])=>n));
   return {trainingAccessScore,manualSkills,manualSkillLevels,manualRefinements,
-    manualWeaponIds:[...weaponIds],manualWeaponMode:true,manualRulesVersion:2};
+    manualWeaponIds:[...weaponIds],manualWeaponMode:true,manualRulesVersion:3};
 }
 // Previously running PvE rooms survive deployments. A pre-weapon actor
 // lacks manualWeaponMode, so the client would keep drawing the obsolete
@@ -122,10 +122,10 @@ function manualLoadout(manualRecord,trainingAccessScore){
 // Upgrade only its weapon metadata; never recreate the actor or reset progress.
 function needsWeaponSlotUpgrade(actor){
   return actor&&(!actor.manualWeaponMode||
-    !Array.isArray(actor.manualWeaponIds)||actor.manualWeaponIds.length!==2||actor.manualRulesVersion!==2);
+    !Array.isArray(actor.manualWeaponIds)||actor.manualWeaponIds.length!==2||actor.manualRulesVersion!==3);
 }
 function upgradeLegacyRoomWeapons(room,uid,user,manualRecord){
-  if(room?.mode!=='pve'||room.status!=='active'||!user)return false;
+  if(!['active','waiting'].includes(room?.status)||!user)return false;
   const actor=room.actors?.find(a=>a.uid===uid&&!a.bot);
   if(!needsWeaponSlotUpgrade(actor))
     return false;
@@ -142,32 +142,78 @@ function upgradeLegacyRoomWeapons(room,uid,user,manualRecord){
     ...legacyBooks,...Array.from({length:2-legacyBooks.length},()=>null)
   ]:loadout.manualWeaponIds;
   const available=preserveLegacy?oldSkills:loadout.manualSkills;
-  const levels=preserveLegacy?actor.manualSkillLevels||{}:loadout.manualSkillLevels;
   // Legacy active rooms are not backfilled; freeze the old equipment if
   // participation already happened before migration changes the snapshot.
   if(actor.answered||actor.actions||actor.attacks||actor.turns>1||Array.isArray(room.manualClearEligible?.[uid]))
     Rules.trackTrialWeapons(room,actor);
-  actor.manualWeaponMode=true;actor.manualRulesVersion=2;
+  actor.manualWeaponMode=true;actor.manualRulesVersion=3;
   actor.manualWeaponIds=[...equipped];
   actor.manualSkills=[...available];
-  actor.manualSkillLevels={...levels};
+  actor.manualSkillLevels=Object.fromEntries(available.map(id=>[id,
+    Manuals.levelForExp(manualRecord?.books?.[Manuals.BY_SKILL[id].manualId]?.exp)]));
   actor.manualRefinements={...loadout.manualRefinements};
   if(Array.isArray(room.manualClearEligible?.[uid]))Rules.trackTrialWeapons(room,actor);
   actor.trainingAccessScore=loadout.trainingAccessScore;
+  const trustedAttack=actor.enemyScaleAttack||trustedRaidPlayerSnapshot({...user,
+    artifactSystem:{...(user.artifactSystem||{}),equipped:{}}},uid,{}).atk;
+  actor.atk=actor.baseAtk=trustedAttack;
+  delete actor.manualAttackBonus;
+  refreshWeaponGrowth(room,uid,manualRecord);
   delete actor.manualLoadoutName;
   delete actor.manualLoadoutIndex;
   if(room.pveMetrics)room.pveMetrics.loadout=[...available];
   return true;
 }
+// Refresh only weapon-derived combat fields; positions, resources and
+// object lifetimes survive both migration and a mastery level gained in combat.
+function refreshWeaponGrowth(room,uid,raw){
+  const actor=room.actors?.find(a=>a.uid===uid&&!a.bot);
+  if(!actor)return false;
+  const state=Manuals.normalize(raw),before=JSON.stringify([actor.manualSkills,
+    actor.manualSkillLevels,actor.manualRefinements,actor.flyingSwordPower,room.weaponObjects]);
+  const ids=new Set(actor.manualSkills||[]);
+  if(actor.manualWeaponMode)for(const id of actor.manualWeaponIds||[]){
+    if(!state.books[id])continue;
+    for(const skill of Manuals.BY_BOOK[id]?.skills||[])
+      if(Manuals.unlocked(state,skill.id))ids.add(skill.id);
+  }
+  actor.manualSkills=[...ids].filter(id=>Manuals.BY_SKILL[id]);
+  actor.manualSkillLevels=Object.fromEntries(actor.manualSkills.map(id=>[id,
+    Manuals.levelForExp(state.books[Manuals.BY_SKILL[id].manualId]?.exp)]));
+  actor.manualRefinements=Object.fromEntries(Object.entries(state.books)
+    .map(([id,row])=>[id,Manuals.refinementFor(row)]).filter(([,stars])=>stars));
+  if(actor.flyingSword){
+    const skill=Manuals.BY_SKILL['flight-summon'];
+    actor.flyingSwordPower=Manuals.skillForWeapon(skill,state).movePower;
+    actor.flyingSwordBalanceVersion=2;
+  }
+  for(const object of room.weaponObjects?.objects||[])if(object.ownerUid===uid){
+    object.level=Manuals.levelForExp(state.books[object.weaponId]?.exp);
+    object.refinement=Manuals.refinementFor(state.books[object.weaponId]);
+  }
+  return before!==JSON.stringify([actor.manualSkills,actor.manualSkillLevels,
+    actor.manualRefinements,actor.flyingSwordPower,room.weaponObjects]);
+}
+async function syncRoomWeaponGrowth(tx,db,room,uid){
+  if(!['active','waiting'].includes(room.status))return false;
+  let changed=false;
+  for(const actor of room.actors.filter(a=>!a.bot&&
+      (a.uid===uid||needsWeaponSlotUpgrade(a)))){
+    const manual=exists(await tx.get(db.collection(MANUALS).doc(actor.uid)));
+    if(needsWeaponSlotUpgrade(actor)){
+      const user=exists(await tx.get(db.collection('users').doc(actor.uid)));
+      changed=upgradeLegacyRoomWeapons(room,actor.uid,user,manual)||changed;
+    }else changed=refreshWeaponGrowth(room,actor.uid,manual)||changed;
+  }
+  return changed;
+}
 function playerActor(user,uid,selection,catalog,manualRecord){
   const trusted=trustedRaidPlayerSnapshot({...user,artifactSystem:{...(user.artifactSystem||{}),equipped:{}}},uid,catalog),type=trusted.goldenCore?.type||'none';
   const branch=Rules.savedBranch(user,type).id;
-  const manualAttackBonus=Manuals.manualAttackBonus(manualRecord);
   return {...trusted,...manualLoadout(manualRecord,TrainingAccess.score(user)),
-    atk:trusted.atk+manualAttackBonus,
-    baseAtk:trusted.baseAtk+manualAttackBonus,
-    manualAttackBonus,
-    // Do not raise enemy scaling along with the new manuscript attack bonus.
+    atk:trusted.atk,
+    baseAtk:trusted.baseAtk,
+    // Weapon mastery scales skill damage, independently of enemy scaling.
     enemyScaleAttack:trusted.atk,core:type,branch,gender:user.storyProgressV1?.gender==='female'?'female':'male',shield:0};
 }
 function trialProgress(raw,seed){
@@ -218,15 +264,14 @@ async function saveManualKills(tx,db,s,uid){
   if(!s.manualKills?.[uid]&&!s.manualExp?.[uid])return;
   const ref=db.collection(MANUALS).doc(uid);
   const applied=applyManualKills(s,uid,exists(await tx.get(ref)));
-  if(applied.changed)tx.set(ref,applied.state);
+  if(applied.changed){tx.set(ref,applied.state);refreshWeaponGrowth(s,uid,applied.state);}
 }
 const rollManualDrop=require('./manual-reward-rules.cjs').roll;
 function manualResponse(record,user,gold=Rules.num(user.stats?.gold)){
   // Use the same authoritative, artifact-free attack snapshot as a new
   // tactical trial. Browser projections may omit timed attack modifiers.
   const combatUser={...user,artifactSystem:{...(user.artifactSystem||{}),equipped:{}}};
-  const battleAttack=trustedRaidPlayerSnapshot(combatUser,String(user.uid||''),{}).atk+
-    Manuals.manualAttackBonus(record);
+  const battleAttack=trustedRaidPlayerSnapshot(combatUser,String(user.uid||''),{}).atk;
   // The existing PvE progression automatically determines the NEXT stage.
   // Reveal only this numeric stage, not room seeds or selectable difficulties.
   const trialStage=Math.max(1,Math.min(1000000,Rules.num(user.tacticalTrialV1?.stage)||1));
@@ -381,13 +426,14 @@ async function updateLoadout(db,uid,input){
         // the pre-swap snapshot (including old rooms) before pruning it.
         if(actor.answered||actor.actions||actor.attacks||actor.turns>1||Array.isArray(room.manualClearEligible?.[uid]))
           Rules.trackTrialWeapons(room,actor);
+        if(needsWeaponSlotUpgrade(actor))upgradeLegacyRoomWeapons(room,uid,user,saved);
         actor.manualSkills=[...projection.manualSkills];
         actor.manualSkillLevels={...projection.manualSkillLevels};
         actor.manualRefinements={...projection.manualRefinements};
         actor.manualWeaponIds=[...projection.manualWeaponIds];
         if(Array.isArray(room.manualClearEligible?.[uid]))Rules.trackTrialWeapons(room,actor);
         if(room.weaponObjects)room.weaponObjects=WeaponObjects.reconcileEquipment(room.weaponObjects,uid,actor.manualWeaponIds);
-        actor.manualWeaponMode=true;actor.manualRulesVersion=2;
+        actor.manualWeaponMode=true;actor.manualRulesVersion=3;
         delete actor.manualLoadoutIndex;
         delete actor.manualLoadoutName;
         if(room.mode==='pve'&&room.pveMetrics)
@@ -437,28 +483,8 @@ async function upgradeManual(db,uid,input){
   });
 }
 
-async function upgradeSkill(db,uid,input){
-  const {skillId,targetLevel,expectedGold}=input||{};
-  if(typeof skillId!=='string'||!Object.hasOwn(Manuals.BY_SKILL,skillId)||
-    !Number.isInteger(targetLevel)||targetLevel<2||targetLevel>Manuals.MAX_SKILL_LEVEL)
-    throw error('技能升級資料無效',400);
-  const userRef=db.collection('users').doc(uid),manualRef=db.collection(MANUALS).doc(uid);
-  return db.runTransaction(async tx=>{
-    const [userSnap,record]=await Promise.all([tx.get(userRef),tx.get(manualRef)]);
-    const user=exists(userSnap);if(!user)throw error('玩家資料不存在',404);
-    const state=Manuals.normalize(exists(record)),skill=Manuals.BY_SKILL[skillId];
-    if(!Manuals.unlocked(state,skillId))throw error('尚未解鎖此功法技能',403);
-    const level=Manuals.skillLevel(state.skillLevels[skillId]);
-    if(level>=targetLevel)return manualResponse(state,user);
-    const quote=Manuals.skillUpgradeQuote(level),gold=Rules.num(user.stats?.gold);
-    if(quote.targetLevel!==targetLevel)throw error('請先提升至下一級');
-    if(expectedGold===undefined)throw error('升級介面已更新，請重新整理頁面',409);
-    if(expectedGold!==quote.gold)throw error('升級費用已更新，請先同步功法',409);
-    if(gold<quote.gold)throw error('靈石不足');
-    state.skillLevels[skillId]=targetLevel;
-    tx.set(manualRef,state);tx.update(userRef,{'stats.gold':gold-quote.gold});
-    return manualResponse(state,user,gold-quote.gold);
-  });
+async function upgradeSkill(){
+  throw error('技能隨武器等級自動成長，已取消獨立升級',410);
 }
 
 async function settle(tx,db,s,userOverrides={}){
@@ -533,7 +559,7 @@ async function settle(tx,db,s,userOverrides={}){
 }
 async function readRoom(tx,db,id,uid){
   if(!roomId(id))throw error('戰場代碼無效',400);
-  const s=disarm(exists(await tx.get(db.collection(ROOMS).doc(id))));if(!s)throw error('戰場不存在',404);member(s,uid);return s;
+  const s=disarm(exists(await tx.get(db.collection(ROOMS).doc(id))));if(!s)throw error('戰場不存在',404);member(s,uid);await syncRoomWeaponGrowth(tx,db,s,uid);return s;
 }
 async function weaponDungeonState(db,uid,now=Date.now(),{allowHidden=false}={}){
   return db.runTransaction(async tx=>{
@@ -612,6 +638,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
         changed=true;tx.set(pointerRef,{...pointer,trial:campaign});
       }
       changed=upgradeLegacyRoomWeapons(prior,uid,user,exists(manualSnap))||changed;
+      changed=refreshWeaponGrowth(prior,uid,exists(manualSnap))||changed;
       changed=ensureIntroductions(prior,uid,pointer)||changed;
       if(changed)tx.set(db.collection(ROOMS).doc(prior.id),prior);
       return snapshot(prior,uid);
@@ -623,6 +650,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
     if(mode==='pvp'&&a.trainingAccessScore<20)throw error('築基期解鎖鬥法論道');
     let s;
     if(target&&target.status==='waiting'&&!target.actors.some(p=>p.uid===uid)&&target.createdAtMs>now-15*60000){
+      await syncRoomWeaponGrowth(tx,db,target,uid);
       s=Rules.join(target,a,now);s.actors.find(p=>p.uid===uid).knowledgeScope=a.knowledgeScope;
       // Keep the existing lower-realm nascent-soul suppression rule.
       for(const p of s.actors){const other=s.actors.find(o=>o.uid!==p.uid);if((other.trainingAccessScore||other.totalScore||0)<120){
@@ -656,17 +684,13 @@ async function state(db,uid,now=Date.now(),mode=''){
   member(stored,uid);
   // Persist the two-weapon projection before returning a resumed old room.
   // A display-only conversion would fail as soon as the player casts a skill.
-  if(stored.status==='active'&&stored.mode==='pve'&&
-      needsWeaponSlotUpgrade(member(stored,uid))){
-    return db.runTransaction(async tx=>{
+  if(['active','waiting'].includes(stored.status)){
+    const manual=exists(await db.collection(MANUALS).doc(uid).get());
+    const old=stored.actors.some(a=>!a.bot&&needsWeaponSlotUpgrade(a));
+    if(old||refreshWeaponGrowth(stored,uid,manual))return db.runTransaction(async tx=>{
       const current=await readRoom(tx,db,stored.id,uid);
-      const [userSnap,manualSnap]=await Promise.all([
-        tx.get(db.collection('users').doc(uid)),
-        tx.get(db.collection(MANUALS).doc(uid))]);
-      const upgraded=upgradeLegacyRoomWeapons(current,uid,
-        exists(userSnap),exists(manualSnap));
       ensureIntroductions(current,uid,pointer);
-      if(upgraded)tx.set(db.collection(ROOMS).doc(current.id),current);
+      tx.set(db.collection(ROOMS).doc(current.id),current);
       return snapshot(current,uid);
     });
   }
@@ -699,13 +723,6 @@ async function command(db,uid,input,now=Date.now()){
   const id=requestId(input.requestId);if(!id)throw error('行動識別碼無效',400);
   return db.runTransaction(async tx=>{
     const raw=await readRoom(tx,db,input.roomId,uid);
-    if(raw.mode==='pve'&&raw.status==='active'&&
-        needsWeaponSlotUpgrade(member(raw,uid))){
-      const [userSnap,manualSnap]=await Promise.all([
-        tx.get(db.collection('users').doc(uid)),
-        tx.get(db.collection(MANUALS).doc(uid))]);
-      upgradeLegacyRoomWeapons(raw,uid,exists(userSnap),exists(manualSnap));
-    }
     if(raw.receipts?.some(r=>r.uid===uid&&r.id===id))return raw.status==='finished'?withProgress(raw,uid,exists(await tx.get(db.collection('users').doc(uid)))):snapshot(raw,uid);
     const expired=input.type==='leave'?raw:Rules.expire(raw,now);
     if(expired!==raw){const updates=await settle(tx,db,expired);tx.set(db.collection(ROOMS).doc(expired.id),expired);return withProgress(expired,uid,updates[uid]);}
@@ -739,8 +756,8 @@ async function switchBattleLoadout(db,uid,input,now=Date.now()){
     if(new Set(ids.map(skillId=>Manuals.BY_SKILL[skillId].moveId)).size!==ids.length)
       throw error('同一招式不可重複裝備',400);
     const actor=member(s,uid);
-    const levels=Object.fromEntries(ids.filter(skillId=>manuals.skillLevels[skillId])
-      .map(skillId=>[skillId,manuals.skillLevels[skillId]]));
+    const levels=Object.fromEntries(ids.map(skillId=>[skillId,
+      Manuals.levelForExp(manuals.books[Manuals.BY_SKILL[skillId].manualId]?.exp)]));
     actor.manualSkills=[...ids];actor.manualSkillLevels=levels;
     if(s.weaponObjects)s.weaponObjects=WeaponObjects.reconcileEquipment(s.weaponObjects,uid,ids.map(id=>Manuals.BY_SKILL[id]?.manualId).filter(Boolean));
     actor.manualRefinements=manualLoadout(manuals,TrainingAccess.score(user)).manualRefinements;

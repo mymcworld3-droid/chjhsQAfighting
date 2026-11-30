@@ -4,7 +4,7 @@ const M=require('../public/cultivation/manual-rules.js');
 const {POLICIES,runCampaign,theoreticalCeiling}=require('../scripts/accept-weapon-growth.cjs');
 test('growth ceiling reflects every distinct owned weapon, not copies or equipment slots',()=>{
   const ceiling=theoreticalCeiling();
-  assert.equal(ceiling.attackBonus,M.BOOKS.length*M.MAX_LEVEL);
+  assert.equal(ceiling.attackBonus,0);
   assert.equal(ceiling.cultivationPercent,30*M.BOOKS.length);
   assert.equal(ceiling.attackAt200,200+ceiling.attackBonus);
 });

@@ -228,11 +228,12 @@ test('all six difficulties unlock through actual winning commands and repeat set
    assert.equal(progress.tickets,2-difficulty%3);
  }
 });
-test('zero-cultivation players may upgrade mastered weapon techniques and saved tier copies preserve XP',async()=>{
+test('zero-cultivation players receive automatic mastered skill growth and copies preserve XP',async()=>{
  const db=database();own(db);const user=db.records.get('users/u1');user.stats.totalScore=0;user.stats.gold=1000;
- const quote=M.skillUpgradeQuote(1);
- const result=await API.upgradeSkill(db,'u1',{skillId:'rock-break',targetLevel:2,expectedGold:quote.gold});
- assert.equal(result.skillLevels['rock-break'],2);
+ await assert.rejects(API.upgradeSkill(db,'u1',{skillId:'rock-break',targetLevel:2,expectedGold:200}),e=>e.status===410);
+ const result=await API.manualsState(db,'u1');
+ assert.equal(result.library.find(b=>b.id==='body-rock').skills[2].level,10);
+ assert.equal(user.stats.gold,1000);
  assert.equal(result.library.find(b=>b.id==='body-rock').level,10);
  const record=M.normalize(db.records.get(API.MANUALS+'/u1'));
  Rewards.roll({weaponDungeon:W.selection({dungeonId:W.ID,difficulty:0})},'u1',record,()=>0);

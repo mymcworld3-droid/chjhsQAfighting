@@ -12,7 +12,7 @@ test('twelve weapons keep tier base damage and stamina efficiency at equal devel
     const group=books.filter(b=>b.school===school&&b.tierRealm===tier);
     assert.equal(group.length,2);
     const expected=(school==='sword'?[1.2,1.5,1.9]:[1.3,1.6,2])[i];
-    const scaled=expected*(1+(level-1)*.1)*(1+stars*.05);
+    const scaled=expected*(1+M.skillDamageBonus(level))*(1+stars*.05);
     for(const book of group){
      const skill=M.skillAtLevel(book.skills[0],level,stars);
      assert.equal(skill.cost,2);assert.ok(Math.abs(skill.power-scaled)<1e-9);

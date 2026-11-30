@@ -10,14 +10,14 @@ const desc=(id,attack=200,level=1,options)=>
 test('direct attacks insert numeric damage into existing description',()=>{
   assert.match(desc('wind-slash'),/三格，造成 240 傷害。$/);
   assert.match(desc('rock-fist'),/兩格，造成 260 傷害。$/);
-  assert.match(desc('wind-slash',200,5),/造成 336 傷害。$/);
+  assert.match(desc('wind-slash',200,5),/造成 248 傷害。$/);
   assert.match(desc('tiger-throw'),/落地時造成 600 傷害/);
   assert.doesNotMatch(desc('tiger-throw'),/落地時造成傷害。/);
 });
 test('repeated hits use explicit number of strikes and individual damage, not a combined total',()=>{
   assert.match(desc('wind-step'),/造成 2 次 240 的傷害/);
-  assert.match(desc('wind-step',200,5),/造成 2 次 336 的傷害/);
-  assert.match(desc('wind-step',426,5),/造成 2 次 716 的傷害（戰場攻擊力 426 × 每擊倍率 1.68/);
+  assert.match(desc('wind-step',200,5),/造成 2 次 248 的傷害/);
+  assert.match(desc('wind-step',426,5),/造成 2 次 528 的傷害（戰場攻擊力 426 × 每擊倍率 1.24/);
   assert.match(desc('tiger-step'),/造成 2 次 320 的傷害/);
   assert.match(desc('dragon-guard'),/最多造成 4 次 280 的傷害/);
   assert.match(desc('dragon-guard'),/額外造成 200 撞擊傷害/);

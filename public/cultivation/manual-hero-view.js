@@ -51,10 +51,8 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
   const next=book.skills.find(skill=>!skill.unlocked);
   const progressLabel=maxed?'靈紋完整':
     `${fmt(book.expInLevel)} / ${fmt(book.expToNext)} EXP`;
-  const ownAttack=Math.max(1,Number(book.level)||1);
-  const allAttack=Number.isFinite(Number(state.attackBonus))?
-    Math.max(0,Number(state.attackBonus)):
-    owned.reduce((sum,item)=>sum+Math.max(1,Number(item.level)||1),0);
+  const damageBonus=globalThis.QAManuals.skillDamageBonus(book.level)*100;
+  const bonusText=Number(damageBonus.toFixed(2)).toLocaleString('zh-TW');
   const cover=bookArt(book.id);
   const coverMarkup=weaponMode?
     globalThis.QAWeaponPresentation.artMarkup(book,{className:'manual-hero-cover'}):
@@ -67,7 +65,7 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
       !skill.mastered?`${weaponMode?'武器':'功法'} Lv. ${skill.levelRequired}`:null
     ].filter(Boolean).join(' · ');
     const detail=unlocked?
-      `招式 Lv. ${fmt(skill.level)} · ${fmt(skill.cost)} 體力`:
+      `隨武器 Lv. ${fmt(book.level)} · ${fmt(skill.cost)} 體力`:
       (missing||'尚未符合解鎖條件');
     const art=skillArt(skill);
     const artMarkup=art
@@ -112,7 +110,7 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
               <span class="manual-hero-stage-badge">${esc(visual.label)}</span>
               <span class="manual-hero-mastery-status">${progressLabel}</span>
             </div>
-            <small class="manual-hero-attack-bonus">${weaponMode?'本武器':'本功法'}攻擊 +${fmt(ownAttack)} · 已獲${weaponMode?'武器':'功法'}合計 +${fmt(allAttack)}</small>
+            <small class="manual-hero-attack-bonus">技能傷害 +${bonusText}% · Lv.20 +50%</small>
             ${weaponMode&&book.refinement?`<small class="manual-hero-weapon-copies">精煉 ${book.refinement} 星 · 本武器傷害 +${globalThis.QAManuals?.refinementPercent(book.refinement)??book.refinement*5}%</small>`:''}
             ${weaponMode?globalThis.QAWeaponPresentation.masteryMarkup(book):''}
             ${growth}
@@ -146,7 +144,7 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
       </div>
       <div class="manual-hero-path">
         ${weaponMode?'<div class="manual-native-skills-panel">':''}
-        <div class="manual-hero-path-heading"><strong>${weaponMode?'武器技能（'+book.skills.filter(s=>s.unlocked).length+'/'+book.skills.length+'）':'三招修行路線'}</strong><small>點選招式查看詳細效果與強化選項</small></div>
+        <div class="manual-hero-path-heading"><strong>${weaponMode?'武器技能（'+book.skills.filter(s=>s.unlocked).length+'/'+book.skills.length+'）':'三招修行路線'}</strong><small>技能隨武器等級成長，點選查看效果</small></div>
         <div class="manual-hero-path-grid">${steps}</div>
         ${weaponMode?'</div>':''}
         ${weaponMode?`<div class="manual-shared-detail" data-manual-detail-mode="${skillMarkup?'skill':'mastery'}">${skillMarkup||masteryMarkup}</div>`:skillMarkup}

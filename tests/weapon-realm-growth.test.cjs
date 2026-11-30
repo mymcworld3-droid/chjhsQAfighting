@@ -16,8 +16,8 @@ test('all tier basics have equal-cost numeric advantage and all special cycles c
 });
 test('long-growth sensitivity caps mastery and preserves XP receipts and flat live attack rule',()=>{
  if(M.BOOKS.length!==12)return;
- const {rows}=longGrowth();assert.equal(rows.at(-1).maxed,12);assert.equal(rows.at(-1).current,240);assert.equal(rows.at(-1).proposed,308);
- const one={books:{'sword-time':{exp:M.MAX_EXP}}};assert.equal(M.manualAttackBonus(one),20);assert.equal(weighted(one),32);
+ const {rows}=longGrowth();assert.equal(rows.at(-1).maxed,12);assert.equal(rows.at(-1).current,0);assert.equal(rows.at(-1).proposed,308);
+ const one={books:{'sword-time':{exp:M.MAX_EXP}}};assert.equal(M.manualAttackBonus(one),0);assert.equal(weighted(one),32);
 });
 
 test('matched advanced source and paid setup cycles meet realm efficiency references',()=>{

@@ -736,7 +736,7 @@
       maxHp,hp:maxHp,stamina:2,shield:num(raw.shield),
       ...(Array.isArray(raw.manualSkills)&&!raw.bot?{manualSkills,manualSkillLevels,manualRefinements:Object.fromEntries(Object.entries(raw.manualRefinements||{}).filter(([id])=>catalog?.BY_BOOK?.[id]).map(([id,n])=>[id,catalog.refinement(n)]).filter(([,n])=>n))}:{}),
       ...(!raw.bot&&raw.manualWeaponMode?{manualWeaponMode:true,
-        manualRulesVersion:2,manualWeaponIds:Array.from({length:2},(_,i)=>{
+        manualRulesVersion:raw.manualRulesVersion===3?3:2,manualWeaponIds:Array.from({length:2},(_,i)=>{
           const id=raw.manualWeaponIds?.[i];
           return typeof id==='string'&&catalog?.BY_BOOK?.[id]?id:null;
         })}:{}),

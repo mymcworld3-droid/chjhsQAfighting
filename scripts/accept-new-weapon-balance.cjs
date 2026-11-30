@@ -26,7 +26,7 @@ function runBattle(books,scenario,{seed,accuracy},level,stars,{flightPolicy=fals
   weaponIds,skillLevels:Object.fromEntries(skills.map(id=>[id,level]))};
  const equipped=M.normalize(record).equipped;
  assert.deepEqual([...equipped].sort(),[...skills].sort());
- const raw={uid:'seat0',atk:attack,enemyScaleAttack,maxHp,manualSkills:equipped,manualSkillLevels:record.skillLevels,
+ const raw={uid:'seat0',atk:attack,enemyScaleAttack,maxHp,manualSkills:equipped,manualSkillLevels:Object.fromEntries(equipped.map(id=>[id,masteryLevel])),
   manualRefinements:Object.fromEntries(weaponIds.map(id=>[id,stars])),manualWeaponMode:true,manualWeaponIds:weaponIds};
  const trial=scenario.mode==='trial'?{seed,stage:scenario.stage,layoutVersion:4}:{seed,weaponDungeon:{id:scenario.dungeonId||D.ID,difficulty:scenario.difficulty}};
  // Controlled diagnostic only: one equal-HP opponent and no mode-specific

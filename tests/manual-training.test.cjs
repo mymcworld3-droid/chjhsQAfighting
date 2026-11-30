@@ -111,7 +111,7 @@ test('manual mastery charges two gold per missing EXP and honors the quoted pric
   for(const result of outcomes){
     assert.equal(result.gold,7);
     assert.equal(result.library[0].level,2);
-    assert.equal(result.library[0].skills[0].level,1);
+    assert.equal(result.library[0].skills[0].level,2);
   }
   assert.equal(db.records.get(userRef).stats.gold,7);
   assert.equal(bookRecord(db).books['sword-wind'].exp,40);
@@ -123,57 +123,37 @@ test('manual mastery charges two gold per missing EXP and honors the quoted pric
   assert.equal(Catalog.upgradeQuote(Catalog.totalExpForLevel(20)),null);
 });
 
-test('skill upgrades preserve manual XP and other skills and charge concurrent retries once',async()=>{
-  const db=database(),user=db.records.get('users/u1');
-  await API.chooseSchool(db,'u1',{school:'sword'});
-  const input={skillId:'wind-slash',targetLevel:2,expectedGold:200};
-  await assert.rejects(API.upgradeSkill(db,'u1',input),/靈石不足/);
-  await assert.rejects(API.upgradeSkill(db,'u1',{...input,skillId:'rock-fist'}),/尚未解鎖/);
-  await assert.rejects(API.upgradeSkill(db,'u1',{...input,skillId:'wind-step'}),/尚未解鎖/);
-  await assert.rejects(API.upgradeSkill(db,'u1',{...input,targetLevel:3}),/下一級/);
-  bookRecord(db).books['sword-flight']={exp:0};
-  user.stats.totalScore=5;
-  await assert.rejects(API.upgradeSkill(db,'u1',{...input,skillId:'flight-slash'}),/靈石不足/);
-  user.stats.totalScore=30;user.stats.gold=2000;
-  await assert.rejects(API.upgradeSkill(db,'u1',{skillId:'wind-slash',targetLevel:2}),/重新整理頁面/);
-  await assert.rejects(API.upgradeSkill(db,'u1',{...input,expectedGold:20}),/費用已更新/);
-  const buy=()=>API.upgradeSkill(db,'u1',input);
-  const outcomes=await Promise.all([buy(),buy()]);
-  for(const result of outcomes){
-    assert.equal(result.gold,1800);
-    assert.equal(result.library[0].exp,0);
-    assert.equal(result.library[0].level,1);
-    assert.equal(result.library[0].skills[0].level,2);
-    assert.equal(result.library[1].skills[0].level,1,'the shared move from another book keeps its own rank');
-    assert.equal(result.library[0].skills[1].upgrade,null);
-  }
-  for(const targetLevel of [3,4,5])
-    await API.upgradeSkill(db,'u1',{...input,targetLevel,expectedGold:(targetLevel-1)*200});
-  const maxed=await API.manualsState(db,'u1');
-  assert.equal(maxed.gold,0);
-  assert.equal(maxed.library[0].skills[0].upgrade,null);
-  assert.equal(maxed.library[0].skills[0].level,5);
-  await assert.rejects(API.upgradeSkill(db,'u1',{...input,targetLevel:6}),/升級資料無效/);
+test('independent skill upgrades reject stale clients without spending gold or changing saves',async()=>{
+  const db=database();await API.chooseSchool(db,'u1',{school:'sword'});
+  db.records.get('users/u1').stats.gold=2000;
+  const before=JSON.stringify([...db.records]);
+  for(const skillId of ['wind-slash','wind-step','rock-fist'])
+    await assert.rejects(API.upgradeSkill(db,'u1',{skillId,targetLevel:2,expectedGold:200}),
+      e=>e.status===410&&/隨武器等級自動成長/.test(e.message));
+  assert.equal(JSON.stringify([...db.records]),before);
+  assert.equal(Catalog.skillUpgradeQuote(1),null);
 });
 
-test('resumed trials retain their skill snapshot and ignore a forged skill level on the action',async()=>{
+
+test('resumed trials use weapon mastery and ignore forged or obsolete independent skill levels',async()=>{
   const db=database(),id='wind-slash';
   await API.chooseSchool(db,'u1',{school:'sword'});
-  db.records.get('users/u1').stats.gold=200;
   const original=await API.start(db,'u1',{mode:'pve'},now);
-  assert.equal(R.manualSkillFor(original.actors[0],id).level,1);
-  await API.upgradeSkill(db,'u1',{skillId:id,targetLevel:2,expectedGold:200});
+  bookRecord(db).books['sword-wind'].exp=Catalog.totalExpForLevel(20);
+  bookRecord(db).skillLevels={[id]:5};
   const resumed=await API.start(db,'u1',{mode:'pve'},now);
   assert.equal(original.id,resumed.id);
-  assert.equal(R.manualSkillFor(resumed.actors[0],id).level,1);
+  const current=await API.state(db,'u1',now);
+  assert.equal(R.manualSkillFor(current.actors[0],id).level,20);
   const room=db.records.get(API.ROOMS+'/'+resumed.id);
   room.blocks=[];Object.assign(room.actors[0],{x:1,y:3,atk:200,stamina:10});
-  room.actors=[room.actors[0],lowBeast('target',2,3,500)];
-  const attack=await API.command(db,'u1',{roomId:resumed.id,revision:resumed.revision,
-    requestId:'upgraded-skill-test-01',type:'manual',skillId:id,skillLevel:5,x:2,y:3},now);
-  assert.equal(attack.actors[1].hp,260);
+  room.actors=[room.actors[0],lowBeast('target',2,3,500),lowBeast('keep',6,6,1000)];
+  const attack=await API.command(db,'u1',{roomId:resumed.id,revision:current.revision,
+    requestId:'upgraded-skill-test-01',type:'manual',skillId:id,skillLevel:1,x:2,y:3},now);
+  assert.equal(attack.actors[1].hp,140);
   assert.equal(attack.actors[0].stamina,8);
 });
+
 
 test('weapon killing blows retain full EXP, once per idempotent request',async()=>{
   const db=database();await API.chooseSchool(db,'u1',{school:'sword'});
@@ -402,7 +382,7 @@ test('dash cleave previews a clear landing and strikes the next row in two hits'
   hero.manualSkillLevels={[skill]:5};
   const upgraded=castSword(battle,skill,5,4);
   assert.equal(upgraded.actors[0].stamina,0);
-  assert.equal(upgraded.actors[1].hp,164);
+  assert.equal(upgraded.actors[1].hp,252);
   assert.deepEqual([after.actors[0].x,after.actors[0].y,after.actors[0].stamina],[5,4,0]);
   assert.deepEqual(after.actors.slice(1).map(a=>a.hp),[260,260,500]);
   assert.deepEqual(after.events.filter(e=>e.type==='damage'&&e.target==='center').map(e=>e.damage),[120,120]);
@@ -516,7 +496,7 @@ test('the server treats focus as ending the turn, clears pending questions and s
   const result=await API.command(db,'u1',input,now);
   const retry=await API.command(db,'u1',input,now);
   assert.equal(result.turn,state.turn+1);
-  assert.equal(result.actors[0].stamina,4);
+  assert.equal(result.actors[0].stamina,3);
   assert.equal(result.actors[0].actions,0);
   assert.equal(R.focusTurns(result.actors[0]),2);
   assert.equal(result.question,null);
@@ -536,7 +516,7 @@ test('scripture skill damage previews use the same trusted PvE attack as the ser
   assert.equal(manual.battleAttack,expected);
   assert.match(Catalog.descriptionWithDamage(manual.battleAttack,
     Catalog.skillAtLevel(Catalog.BY_SKILL['wind-step'],5)),
-    /造成 2 次 716 的傷害（戰場攻擊力 426 × 每擊倍率 1\.68/);
+    /造成 2 次 528 的傷害（戰場攻擊力 426 × 每擊倍率 1\.24/);
 });
 
 test('four-step chain writes only serializable combat events and survives server retries',async()=>{
@@ -634,40 +614,40 @@ test('manual realm tiers are explicit and independent of original skill/possessi
   assert.equal(publicBook.skills[0].unlocked,true);
 });
 
-test('every owned manual level grants exactly one attack; no unowned or double-counted bonus',()=>{
+test('owned and collected weapons grant no flat attack at any mastery level',()=>{
   const record={books:{
     'sword-wind':{exp:0},
     'body-rock':{exp:Catalog.totalExpForLevel(7)},
     'sword-sky':{exp:Catalog.totalExpForLevel(20)},
     unknown:{exp:99999}
   }};
-  assert.equal(Catalog.manualAttackBonus(record),28);
-  assert.equal(Catalog.manualAttackBonus(record),28,'read-only recomputation is idempotent');
-  assert.equal(Catalog.publicState(record).attackBonus,28);
+  assert.equal(Catalog.manualAttackBonus(record),0);
+  assert.equal(Catalog.manualAttackBonus(record),0,'read-only recomputation is idempotent');
+  assert.equal(Catalog.publicState(record).attackBonus,0);
   assert.equal(Catalog.manualAttackBonus(null),0);
   const raw=JSON.stringify(record);
   Catalog.manualAttackBonus(record);
   assert.equal(JSON.stringify(record),raw);
 });
 
-test('server adds the manuscript bonus to actual battle attack and keeps existing enemy scaling',async()=>{
+test('server excludes collection attack from combat and preserves existing enemy scaling',async()=>{
   const db=database(),user=db.records.get('users/u1');
   await API.chooseSchool(db,'u1',{school:'sword'});
   const record=bookRecord(db);
   record.books['sword-wind'].exp=Catalog.totalExpForLevel(10);
   record.books['sword-sky']={exp:Catalog.totalExpForLevel(20)};
   const snapshot=await API.manualsState(db,'u1');
-  assert.equal(snapshot.attackBonus,30);
+  assert.equal(snapshot.attackBonus,0);
   assert.equal(snapshot.library.find(b=>b.id==='sword-sky').tierRealm,'金丹');
   const actor=API.playerActor(user,'u1',{}, {},record);
   const baseline=API.playerActor(user,'u1',{}, {},null);
-  assert.equal(actor.atk-baseline.atk,30);
-  assert.equal(actor.baseAtk-baseline.baseAtk,30);
+  assert.equal(actor.atk-baseline.atk,0);
+  assert.equal(actor.baseAtk-baseline.baseAtk,0);
   assert.equal(actor.enemyScaleAttack,baseline.enemyScaleAttack);
   assert.equal(snapshot.battleAttack,actor.atk);
   const started=await API.start(db,'u1',{mode:'pve'},now);
   assert.equal(started.actors[0].atk,actor.atk,
-    'actual PvE actor must include all owned-manual levels');
+    'owned weapon levels must not increase the actor attack');
   assert.equal(user.stats.attack,db.records.get('users/u1').stats.attack,
     'raw player attack is not modified');
 });
@@ -702,7 +682,7 @@ test('gold upgrades stop at Lv10, but PvE mastery XP still reaches Lv20',async()
     initial=await API.manualsState(db,'u1');
     assert.equal(initial.library[0].level,level);
     assert.equal(initial.library[0].upgrade,null);
-    assert.equal(initial.attackBonus,level);
+    assert.equal(initial.attackBonus,0);
     assert.equal(initial.gold,4600);
   }
   assert.equal(bookRecord(db).books['sword-wind'].exp,4180);

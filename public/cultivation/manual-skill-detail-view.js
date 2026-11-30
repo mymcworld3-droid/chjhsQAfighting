@@ -1,7 +1,6 @@
 import './weapon-presentation.js';
-import {stoneCostMarkup} from './spirit-stone-ui.js?v=20261125-stone-price-art-v1';
 // A single skill-details surface for the selected, already-owned manual.
-// The same server-validated equip/upgrade handlers are used by the main page.
+// Weapon mastery automatically determines skill damage.
 export function renderManualSkillDetail(book,skillId,{esc,skillArt,descriptionWithDamage,attack=200,gold=0,equipped=[],moveIdOf,weaponIds=null}={}){
   const skill=book?.skills?.find(item=>item.id===skillId);
   if(!book?.owned||!skill)return '';
@@ -13,11 +12,9 @@ export function renderManualSkillDetail(book,skillId,{esc,skillArt,descriptionWi
   const missing=[
     !skill.mastered?'功法 Lv. '+skill.levelRequired:null
   ].filter(Boolean);
-  const upgrade=skill.upgrade;
-  const gain=skill.kind==='fist-focus'?'每級降低 1 體力':'每級提高 10% 基礎傷害';
-  const upgradeAction=!locked&&upgrade?
-    `<button type="button" class="manual-upgrade" data-skill-upgrade="${esc(skill.id)}" title="強化至 Lv. ${fmt(upgrade.targetLevel)}，消耗 ${fmt(upgrade.gold)} 靈石" ${Number(gold)<Number(upgrade.gold)?'disabled':''}>
-      ${Number(gold)<Number(upgrade.gold)?'靈石不足 · ':''}強化 ${stoneCostMarkup(upgrade.gold)}</button>`:'';
+  const bonus=globalThis.QAManuals.skillDamageBonus(book.level)*100;
+  const gain=skill.kind==='fist-focus'?'強化效果與體力消耗依招式說明':
+    '隨武器 Lv. '+fmt(book.level)+' 自動成長 · 技能傷害 +'+Number(bonus.toFixed(2))+'% · Lv.20 +50%';
   const weaponMode=Array.isArray(weaponIds);
   const worn=weaponMode&&weaponIds.includes(book.id);
   const equipment=weaponMode?
@@ -41,8 +38,6 @@ export function renderManualSkillDetail(book,skillId,{esc,skillArt,descriptionWi
     ${globalThis.QAWeaponPresentation.skillMarkup(skill,{icon:art,description:descriptionWithDamage(attack,skill)})}
     ${!locked?`<small class="manual-focus-skill-benefit">${esc(gain)}</small>`:''}
     <div class="manual-focus-skill-actions">${equipment}
-      ${upgradeAction}
-      ${!locked&&!upgrade?'<span class="manual-focus-skill-max">招式已滿級</span>':''}
     </div>
   </section>`;
 }

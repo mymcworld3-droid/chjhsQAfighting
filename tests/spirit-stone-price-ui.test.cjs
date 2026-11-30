@@ -12,14 +12,12 @@ test('original stamina spirit-stone artwork is reused on the main branch',()=>{
  assert.match(html,/styles\/spirit-stone-ui\.css\?v=20261125-stone-reward-icon-v2/);
  assert.match(read('public/main.js'),/import '\.\/cultivation\/spirit-stone-ui\.js\?v=20261125-stone-reward-icon-v2'/);
 });
-test('skill and weapon upgrades show label, image, and live server-quoted gold amount',()=>{
+test('only weapon mastery upgrades quote gold; skills grow automatically',()=>{
  const skill=read('public/cultivation/manual-skill-detail-view.js');
  const hero=read('public/cultivation/manual-hero-view.js');
- assert.match(skill,/強化 \$\{stoneCostMarkup\(upgrade\.gold\)\}/);
+ assert.doesNotMatch(skill,/stoneCostMarkup|data-skill-upgrade/);
  assert.match(hero,/升級 \$\{stoneCostMarkup\(upgrade\.gold\)\}/);
- assert.match(skill,/data-skill-upgrade/);
  assert.match(hero,/data-manual-upgrade/);
- assert.match(skill,/Number\(gold\)<Number\(upgrade\.gold\)/);
  assert.match(hero,/Number\(state\.gold\|\|0\)<Number\(upgrade\.gold\|\|0\)/);
 });
 test('price formatting uses thousand separators and shows unknown prices safely',()=>{

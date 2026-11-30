@@ -104,7 +104,7 @@ test('phase6: same legacy account rotates all twelve weapons across three PvE mo
   const actual=xp(db),earned=Object.fromEntries(pair.map(id=>[id,trial.expected[id]+solo.expected[id]+shared[id]]));
   assert.deepEqual(actual,delta(before,earned));
   assert.equal(db.records.get('users/'+UID).stats.attack,200,'permanent bonus is derived, not written into base attack');
-  assert.equal(M.manualAttackBonus(db.records.get(KEY)),Object.values(actual).reduce((n,x)=>n+M.levelForExp(x),0));
+  assert.equal(M.manualAttackBonus(db.records.get(KEY)),0);
   rows.push({pair,stage:trial.stage,earned,applied:Object.fromEntries(pair.map(id=>[id,actual[id]-before[id]]))});
  }
  assert.equal(xp(db)['sword-time'],M.MAX_EXP);assert.equal(xp(db)['body-gravity'],M.MAX_EXP);

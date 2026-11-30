@@ -40,7 +40,7 @@
   }
   function skillMarkup(skill,{description='',icon='',showLevel=true,cost=skill?.cost}={}){
     if(!skill)return '';
-    return '<div class="manual-focus-skill-main qy-skill-details" data-qy-skill-details="'+esc(skill.id||'')+'">'+(icon?'<img class="manual-skill-art" src="'+esc(icon)+'" alt="" loading="lazy" decoding="async">':'')+'<div class="manual-focus-skill-info"><strong>'+esc(skill.name)+(showLevel&&skill.unlocked?' · Lv. '+fmt(skill.level):'')+'</strong><small>'+fmt(cost)+' 體力 · '+(skill.unlimited?'無固定射程':fmt(skill.range)+' 格')+'</small><p>'+esc(description)+'</p></div></div>';
+    return '<div class="manual-focus-skill-main qy-skill-details" data-qy-skill-details="'+esc(skill.id||'')+'">'+(icon?'<img class="manual-skill-art" src="'+esc(icon)+'" alt="" loading="lazy" decoding="async">':'')+'<div class="manual-focus-skill-info"><strong>'+esc(skill.name)+(showLevel&&skill.unlocked?' · 武器 Lv. '+fmt(skill.weaponLevel??skill.level):'')+'</strong><small>'+fmt(cost)+' 體力 · '+(skill.unlimited?'無固定射程':fmt(skill.range)+' 格')+'</small><p>'+esc(description)+'</p></div></div>';
   }
   function difficultyState({locked=false,clears=0,resume=false}={}){
     return resume?{key:'active',label:'進行中'}:locked?{key:'locked',label:'未解鎖'}:count(clears)?{key:'complete',label:'通關 '+fmt(clears)+' 次'}:{key:'ready',label:'可挑戰'};

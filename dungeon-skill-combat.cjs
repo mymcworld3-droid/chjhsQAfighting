@@ -16,7 +16,7 @@ const same=(a,b)=>a?.x===b?.x&&a?.y===b?.y;
 const skillOf=(id,record,score)=>{
   const s=Manuals.BY_SKILL[id];
   if(!s||!Manuals.unlocked(record,id))return null;
-  return Manuals.skillAtLevel(s,record.skillLevels?.[id],Manuals.refinementFor(record.books?.[s.manualId]));
+  return Manuals.skillForWeapon(s,record);
 };
 const describeDungeonSkill=skill=>{
   if(skill.kind==='fist-focus')
@@ -48,11 +48,10 @@ const loadout=(record,score,index,member=null)=>{
 function attackPower(record,member=null){
   // A dungeon is a 築基 trial: the server's trusted combat attack should
   // match the real trial, not the obsolete fixed 30-point dungeon scale.
-  // Manuscript bonuses are re-read from A before each cast; any legacy
-  // member without a trusted snapshot keeps its original fallback.
+  // Weapon mastery changes skill damage, never the member's base attack.
   const trusted=Number.isSafeInteger(member?.battleAttack)&&
     member.battleAttack>0?member.battleAttack:30;
-  return trusted+Math.min(200,Manuals.manualAttackBonus(record));
+  return trusted;
 }
 const ManualProgress=require('./dungeon-manual-progression.cjs');
 function initialCombatLoadout(member,raw){

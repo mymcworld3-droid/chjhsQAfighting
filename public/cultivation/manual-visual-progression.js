@@ -1,5 +1,5 @@
 // These visible stages are cultivation presentation, not extra combat modifiers.
-// Battle attack comes only from the server-derived sum of owned manual levels.
+// Weapon mastery changes skill damage; collection grants no base attack.
 export function manualVisualState(book) {
   const supplied=Number(book?.level);
   const level=Number.isFinite(supplied)
@@ -10,7 +10,7 @@ export function manualVisualState(book) {
     seed:{label:'初息',description:'靈息初聚，逐步打通招式脈絡',light:0.30},
     inscribed:{label:'凝紋',description:'靈紋凝成，靈息沿經脈流轉',light:0.55},
     surge:{label:'盛氣',description:'靈氣充盈，功法威勢更加鮮明',light:0.76},
-    refined:{label:'大成',description:'三招等級門檻已達，可繼續淬鍊攻擊力',light:0.9},
+    refined:{label:'大成',description:'三招等級門檻已達，可繼續淬鍊技能傷害',light:0.9},
     complete:{label:'圓滿',description:'功法修至 Lv.20，靈紋完整',light:1}
   };
   return {level,stage,...descriptors[stage]};

@@ -8,11 +8,11 @@ const src=fs.readFileSync(path.join(__dirname,'../public/cultivation/manual-skil
 const resource=fs.readFileSync(path.join(__dirname,'../public/cultivation/spirit-stone-ui.js'),'utf8');
 const stoneCostMarkup=vm.runInNewContext(resource.replace(/^export /gm,'')+'\nstoneCostMarkup');
 const render=vm.runInNewContext(src.replace(/^import .*;\n/gm,'').replace('export function renderManualSkillDetail','function renderManualSkillDetail')+
-  '\nrenderManualSkillDetail',{...require('./helpers/presentations.cjs'),stoneCostMarkup});
+  '\nrenderManualSkillDetail',{...require('./helpers/presentations.cjs'),stoneCostMarkup,QAManuals:require('../public/cultivation/manual-rules.js')});
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 })[c]);
-const book={id:'sword-wind',name:'流風劍訣',owned:true,skills:[
+const book={id:'sword-wind',name:'流風劍訣',owned:true,level:1,skills:[
   {id:'a',name:'流風斬',cost:2,range:3,unlocked:true,level:1,
     mastered:true,realmReady:true,realmName:'煉氣',
     upgrade:{gold:20,targetLevel:2},kind:'attack'},
@@ -33,11 +33,12 @@ test('one learned skill displays description and server-confirmed action buttons
   const html=render(book,'a',opts);
   assert.match(html,/data-manual-skill="a"/);
   assert.match(html,/data-manual-equip="a"/);
-  assert.match(html,/data-skill-upgrade="a"/);
+  assert.doesNotMatch(html,/data-skill-upgrade=/);
   assert.match(html,/data-manual-close-skill/);
   assert.match(html,/流風斬 傷害 230/);
-  assert.match(html,/Lv. 2/);
-  assert.ok(html.includes(stoneCostMarkup(20)));
+  assert.match(html,/隨武器 Lv. 1 自動成長/);
+  assert.match(html,/技能傷害 \+0%/);
+  assert.ok(!html.includes(stoneCostMarkup(20)));
 });
 test('already equipped technique does not offer duplicate equip operation',()=>{
   const html=render(book,'a',{...opts,equipped:['a']});
@@ -49,10 +50,10 @@ test('full deck cannot exceed three techniques',()=>{
   assert.match(html,/配置已滿/);
   assert.match(html,/data-manual-equip="a" disabled/);
 });
-test('insufficient currency disables upgrade but does not invent resources',()=>{
+test('skill growth is automatic even with insufficient currency',()=>{
   const html=render(book,'a',{...opts,gold:4});
-  assert.match(html,/<button[^>]*data-skill-upgrade="a"[^>]* disabled/);
-  assert.match(html,/靈石不足/);
+  assert.doesNotMatch(html,/data-skill-upgrade=|靈石不足/);
+  assert.match(html,/自動成長/);
 });
 test('mastery locked skills have no action buttons or cultivation gate',()=>{
   const html=render(book,'b',opts);

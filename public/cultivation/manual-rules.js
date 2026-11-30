@@ -7,7 +7,7 @@
   'use strict';
   // PvE killing blows reward the source weapon and equipped companions.
   // Lv. 1 -> 2 costs 40 XP; each following level costs 20 XP more.
-  const EXP_PER_KILL=50,MAX_LEVEL=20,MAX_GOLD_LEVEL=10,MAX_EXP=10*(MAX_LEVEL-1)*(MAX_LEVEL+2),MAX_SKILL_LEVEL=5;
+  const EXP_PER_KILL=50,MAX_LEVEL=20,MAX_GOLD_LEVEL=10,MAX_EXP=10*(MAX_LEVEL-1)*(MAX_LEVEL+2),MAX_SKILL_LEVEL=MAX_LEVEL;
   // Exactly the existing cultivation score cutoffs, with human-readable realm labels.
   const REALMS=Object.freeze([
     {name:'煉氣',score:1,stage:1,exp:20},
@@ -177,19 +177,25 @@
   const BOOKS=Object.freeze(RELEASE_NEW_WEAPONS?[...ORIGINAL_BOOKS,...DEVELOPMENT_BOOKS]:[...ORIGINAL_BOOKS]);
   const BY_BOOK=Object.freeze(Object.fromEntries(BOOKS.map(book=>[book.id,book])));
   const BY_SKILL=Object.freeze(Object.fromEntries(BOOKS.flatMap(book=>book.skills.map(skill=>[skill.id,skill]))));
-  const skillLevel=raw=>Number.isInteger(raw)&&raw>=1&&raw<=MAX_SKILL_LEVEL?raw:1;
-  const skillUpgradeQuote=level=>level<MAX_SKILL_LEVEL?{targetLevel:level+1,gold:200*level}:null;
+  const skillLevel=raw=>Number.isFinite(raw)?Math.max(1,Math.min(MAX_LEVEL,Math.floor(raw))):1;
+  // Skills share their weapon's mastery level. EXP inside a level does not
+  // change damage until the next level boundary; Lv.20 grants exactly +50%.
+  const skillDamageBonus=level=>.5*totalExpForLevel(skillLevel(level))/MAX_EXP;
+  const skillForWeapon=(skill,record)=>skillAtLevel(skill,
+    levelForExp(record?.books?.[skill.manualId]?.exp),refinementFor(record?.books?.[skill.manualId]));
+  const skillUpgradeQuote=()=>null; // Independent skill upgrades are retired.
   const MAX_REFINEMENT=5, REFINEMENT_PERCENT=5;
   const refinement=raw=>Math.max(0,Math.min(MAX_REFINEMENT,Math.trunc(Number(raw)||0)));
   const copyCount=record=>Math.max(1,Object.values(record?.copies||{}).reduce((sum,n)=>sum+Math.max(0,Math.trunc(Number(n)||0)),0));
   const refinementFor=record=>record?Math.max(refinement(record.refinement),refinement(copyCount(record)-1)):0;
   const refinementPercent=stars=>refinement(stars)*REFINEMENT_PERCENT;
   function skillAtLevel(skill,raw,stars=0){
-    const level=skillLevel(raw),upgrades=level-1;
-    if(skill.kind==='fist-focus')return {...skill,level,cost:Math.max(5,skill.cost-Math.ceil(upgrades/2))};
-    const refine=refinement(stars),factor=1+refinementPercent(refine)/100;
-    const scaled=power=>{const base=upgrades?power*(10+upgrades)/10:power;return refine?base*factor:base;};
-    return {...skill,level,power:scaled(skill.power),
+    const level=skillLevel(raw),damageBonusPercent=skillDamageBonus(level)*100;
+    const growth={level,weaponLevel:level,damageBonusPercent};
+    if(skill.kind==='fist-focus')return {...skill,...growth};
+    const factor=(1+skillDamageBonus(level))*(1+refinementPercent(stars)/100);
+    const scaled=power=>power*factor;
+    return {...skill,...growth,power:scaled(skill.power),
       ...(skill.centerPower!==undefined?{centerPower:scaled(skill.centerPower)}:{}),
       ...(skill.collisionPower!==undefined?{collisionPower:scaled(skill.collisionPower)}:{}),
       ...(skill.movePower!==undefined?{movePower:scaled(skill.movePower)}:{}),
@@ -298,11 +304,11 @@
     }
     return description+suffix;
   }
-  const publicSkill=(skill,masteryLevel,score,rank,stars)=>{
+  const publicSkill=(skill,masteryLevel,score,stars)=>{
     const mastered=masteryLevel>=skill.levelRequired;
-    const unlocked=mastered,stats=skillAtLevel(skill,rank,stars);
+    const unlocked=mastered,stats=skillAtLevel(skill,masteryLevel,stars);
     return {...stats,mastered,realmReady:true,
-      unlocked,upgrade:unlocked?skillUpgradeQuote(stats.level):null};
+      unlocked,upgrade:null};
   };
   function normalizeLegacy(raw){
     const books={};
@@ -418,17 +424,13 @@
     const library=BOOKS.filter(book=>!!s.books[book.id]).map(book=>{
       const levelInfo=mastery(s.books[book.id].exp);
       return {id:book.id,name:book.name,school:book.school,weaponType:book.weaponType,tierRealm:book.tierRealm,weaponCopies:s.books[book.id].copies||{[book.tierRealm]:1},refinement:refinementFor(s.books[book.id]),description:book.description,
-        owned:true,...levelInfo,upgrade:upgradeQuote(levelInfo.exp),skills:book.skills.map(skill=>publicSkill(skill,levelInfo.level,score,s.skillLevels[skill.id],refinementFor(s.books[book.id])))};
+        owned:true,...levelInfo,upgrade:upgradeQuote(levelInfo.exp),skills:book.skills.map(skill=>publicSkill(skill,levelInfo.level,score,refinementFor(s.books[book.id])))};
     });
     return {...s,weaponIds,realmScore:score,realmName:realmForScore(score).name,
       attackBonus:manualAttackBonus(s),cultivationBonusPercent:library.filter(book=>book.level>=MAX_LEVEL).length*30,maxManualLevel:MAX_LEVEL,library};
   }
-  // Sum all owned manuscript levels, including a Lv.1 manuscript (+1).
-  // This is derived from the owned books; never increment the saved user attack.
-  function manualAttackBonus(raw){
-    const state=normalize(raw);
-    return Object.values(state.books).reduce((sum,row)=>sum+levelForExp(row.exp),0);
-  }
+  // Compatibility field for older clients. Ownership and collection grant no attack.
+  function manualAttackBonus(){return 0;}
   const starterFor=school=>school==='sword'?'sword-wind':school==='body'?'body-rock':null;
-  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
+  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillDamageBonus,skillForWeapon,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
 });

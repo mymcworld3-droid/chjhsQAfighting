@@ -13,7 +13,7 @@ const auxiliary=['manual-visual-progression.js','manual-anticipation.js','manual
 const resource=fs.readFileSync(path.join(__dirname,'../public/cultivation/spirit-stone-ui.js'),'utf8');
 const stoneCostMarkup=vm.runInNewContext(resource.replace(/^export /gm,'')+'\nstoneCostMarkup');
 const render=vm.runInNewContext([...auxiliary,strip(source),'renderManualHero'].join('\n'),
-  {...require('./helpers/presentations.cjs'),stoneCostMarkup}, {filename:'manual-hero-view.js'});
+  {...require('./helpers/presentations.cjs'),stoneCostMarkup,QAManuals:require('../public/cultivation/manual-rules.js')}, {filename:'manual-hero-view.js'});
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 })[c]);
@@ -110,7 +110,7 @@ test('clicking one skill reveals a single authoritative detail with equipment an
   });
   assert.match(view.html,/data-manual-skill="first"/);
   assert.match(view.html,/data-manual-equip="first"/);
-  assert.match(view.html,/data-skill-upgrade="first"/);
+  assert.doesNotMatch(view.html,/data-skill-upgrade=/);
   assert.match(view.html,/data-manual-close-skill/);
   assert.match(view.html,/aria-expanded="true"/);
   assert.match(view.html,/直拳 的傷害說明/);
@@ -143,7 +143,7 @@ test('Lv10 is a third-technique milestone, not max level; Lv20 is the new cap',(
   assert.match(mid.html,/Lv.10 後需以武器技能擊殺靈獸累積 EXP/);
   assert.match(mid.html,/元嬰功法/);
   assert.match(mid.html,/manual-hero-tier-badge is-tier-nascent/);
-  assert.match(mid.html,/本功法攻擊 \+10/);
+  assert.match(mid.html,/技能傷害 \+12\.92%/);
   assert.doesNotMatch(mid.html,/功法已達最高等級/);
   const end=draw([makeBook('body-rock',{level:20,upgrade:null,progress:100})]);
   assert.match(end.html,/Lv. 20/);
@@ -151,12 +151,12 @@ test('Lv10 is a third-technique milestone, not max level; Lv20 is the new cap',(
   assert.match(end.html,/靈紋完整/);
 });
 
-test('attack total from server and owned book tier are displayed without fabricating higher rank',()=>{
+test('weapon skill growth is displayed and stale collection attack is hidden',()=>{
   const book=makeBook('body-rock',{level:8,tierRealm:'築基'});
   const view=draw([book],book.id,{attackBonus:28});
   assert.match(view.html,/築基功法/);
-  assert.match(view.html,/本功法攻擊 \+8/);
-  assert.match(view.html,/已獲功法合計 \+28/);
+  assert.match(view.html,/技能傷害 \+8\.37%/);
+  assert.doesNotMatch(view.html,/本功法攻擊|已獲功法合計/);
 });
 
 test('Lv14 shows one uncluttered level, and never offers paid upgrading or extra nodes',()=>{
@@ -186,7 +186,7 @@ test('weapon mastery and skill details share one exclusive slot below skills',()
   const skill=drawSkill('first');
   assert.match(skill,/data-manual-detail-mode="skill"><section class="manual-focus-skill /);
   assert.doesNotMatch(skill,/修煉熟練度|data-manual-upgrade=/);
-  assert.match(skill,/data-skill-upgrade="first"/);
+  assert.doesNotMatch(skill,/data-skill-upgrade=/);
   assert.match(skill,/data-manual-close-skill/);
   assert.match(skill,/data-manual-jump-skill="first" aria-expanded="true"/);
   const locked=drawSkill('second');

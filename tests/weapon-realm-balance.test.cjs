@@ -22,8 +22,8 @@ test('movement damage separate from summon and scaled by mastery; focus cannot d
   const s=M.BY_SKILL['flight-summon'];
   assert.equal(s.movePower,.85);
   assert.equal(s.power,2.4);
-  assert(Math.abs(M.skillAtLevel(s,5,5).movePower-.85*1.4*1.25)<1e-9);
-  assert.equal(M.skillAtLevel(M.BY_SKILL['dragon-roar'],5).cost,5);
+  assert(Math.abs(M.skillAtLevel(s,5,5).movePower-.85*(1+M.skillDamageBonus(5))*1.25)<1e-9);
+  assert.equal(M.skillAtLevel(M.BY_SKILL['dragon-roar'],20).cost,7);
 });
 test('Peak Stone has a separate smoothly increasing health budget and no boss double multiplier',()=>{
   let previous=null;

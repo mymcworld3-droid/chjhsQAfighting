@@ -45,7 +45,7 @@ test('verified player attack, not fixed 30, drives skill previews and hits',()=>
   assert.equal(starting.dungeonAttack,Skills.attackPower(record,foundation));
   assert.ok(starting.dungeonAttack>=foundation.battleAttack);
   assert.equal(starting.dungeonSkills.length,1);
-  const move=Manuals.skillAtLevel(Manuals.BY_SKILL['wind-slash']);
+  const move=Manuals.skillForWeapon(Manuals.BY_SKILL['wind-slash'],record);
   const expected=Manuals.singleHitDamage(starting.dungeonAttack,move).damage;
   assert.equal(starting.dungeonSkills[0].singleHitDamage,expected);
   const wolf={id:'beast-1',kind:'wolf',position:{x:6,y:5},

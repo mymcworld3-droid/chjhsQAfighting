@@ -446,7 +446,7 @@ async function mutate(url,body){
     if(!confirmed||busy||getMainUser()?.uid!==uid||current!==before||!visible())return;
   }
   ++sequence;busy=true;
-  const pendingText=body.skillId?'正在升級招式…':upgrading?'正在升級武器…':'';
+  const pendingText=upgrading?'正在升級武器…':'';
   paint(pendingText,pendingText?{kind:'pending'}:{});
   let message='',successful=false,reward=null;
   const equippedSlot=pickerSlot;
@@ -726,13 +726,6 @@ function boot(){
       const book=current?.library.find(item=>item.id===button.dataset.manualUpgrade);
       if(book?.upgrade)void mutate('/api/tactical/manuals/upgrade',{
         bookId:book.id,targetLevel:book.upgrade.targetLevel,expectedGold:book.upgrade.gold
-      });
-      return;
-    }
-    if(button.dataset.skillUpgrade){
-      const skill=skillDetails(button.dataset.skillUpgrade);
-      if(skill?.upgrade)void mutate('/api/tactical/manuals/skills/upgrade',{
-        skillId:skill.id,targetLevel:skill.upgrade.targetLevel,expectedGold:skill.upgrade.gold
       });
       return;
     }

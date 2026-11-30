@@ -35,16 +35,16 @@ test('only equipped, owned and mastered moves increase strength regardless of pl
   assert(unlocked.skills>0);
   assert.equal(wrongRealm.skills,unlocked.skills);
 });
-test('moving a skill from level 1 to level 5 improves rating without changing the base',()=>{
+test('weapon mastery improves skill rating while legacy skill ranks have no effect',()=>{
   const early=Rules.calculate({...base,manualState:own('wind-slash',0,1),realmScore:1});
-  const upgraded=Rules.calculate({...base,manualState:own('wind-slash',0,5),realmScore:1});
+  const upgraded=Rules.calculate({...base,manualState:own('wind-slash',Manual.totalExpForLevel(5),5),realmScore:1});
   assert.equal(early.base,upgraded.base);
   assert(upgraded.skills>early.skills);
   const focus={books:{'body-dragon':{exp:1080}},equipped:['dragon-roar'],skillLevels:{}};
   const a=Rules.calculate({...base,manualState:focus,realmScore:68});
   focus.skillLevels['dragon-roar']=5;
   const b=Rules.calculate({...base,manualState:focus,realmScore:68});
-  assert(b.skills>a.skills);
+  assert.equal(b.skills,a.skills);
 });
 test('additional distinct equipped techniques give diminishing, never negative returns',()=>{
   const manuals={books:{'sword-wind':{exp:1080},'sword-flight':{exp:1080},'sword-sky':{exp:1080}},
@@ -59,10 +59,10 @@ test('additional distinct equipped techniques give diminishing, never negative r
     equipped:['wind-slash','flight-slash'],skillLevels:{}},realmScore:1868});
   assert.equal(duplicate.items.length,1);
 });
-test('changing owned but unequipped books and acquired XP does not inflate combat strength',()=>{
+test('unequipped weapon mastery does not inflate combat strength',()=>{
   const old=Rules.calculate({...base,manualState:own('wind-slash',0),realmScore:1868});
   const later=Rules.calculate({...base,manualState:{
-    ...own('wind-slash',10000),books:{'sword-wind':{exp:10000},'body-dragon':{exp:10000}}
+    ...own('wind-slash',0),books:{'sword-wind':{exp:0},'body-dragon':{exp:10000}}
   },realmScore:1868});
   assert.equal(old.total,later.total);
 });
