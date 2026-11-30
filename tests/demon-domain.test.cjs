@@ -35,3 +35,36 @@ test('home shortcut follows learning and passive mode has no question adapter',(
   const shell=fs.readFileSync('public/cultivation/battle-shell.js','utf8');
   assert.match(shell,/'demon-domain':Object.freeze\(\{timing:'real-time',questions:'none'/);
 });
+
+test('safe zone protects spawn and prevents combat inside',()=>{
+  const s=create(),hero=s.actors[0],beast=s.actors[1];
+  assert.deepEqual(s.safeZone,{x:0,y:11,width:5,height:5});
+  assert.deepEqual(s.respawnPoint,{x:2,y:13});
+  assert.equal(D.inSafeZone(s,hero),true);
+  assert.equal(R.canOccupy(s,beast,{x:4,y:13}),false);
+  assert.throws(()=>R.apply(s,hero.uid,{type:'attack',x:6,y:13}),/安全區/);
+  beast.intent={kind:'attack',cells:[{x:hero.x,y:hero.y}],origin:{x:beast.x,y:beast.y},shape:'line',power:100};
+  const next=R.apply(s,hero.uid,{type:'end'});
+  assert.equal(next.actors[0].hp,hero.maxHp);
+  assert.equal(next.actors[1].x,beast.x);
+  assert.equal(next.actors[1].intent.kind,'wait');
+  const outside=R.apply(s,hero.uid,{type:'move',x:5,y:13});
+  assert.equal(D.inSafeZone(outside,outside.actors[0]),false);
+  const back=R.apply(outside,hero.uid,{type:'move',x:4,y:13});
+  assert.ok(back.actors.filter(a=>a.bot&&R.alive(a)).every(a=>a.intent.kind==='wait'));
+});
+test('death respawns player but preserves map and enemy progress',()=>{
+  const s=create(),h=s.actors[0];
+  Object.assign(h,{x:5,y:13,hp:1,stamina:0,slow:1});
+  s.actors[2].hp=0;s.actors[1].hp=12;
+  s.actors[1].intent={kind:'attack',cells:[{x:5,y:13}],origin:{x:6,y:13},shape:'line',power:1};
+  const dead=R.apply(s,h.uid,{type:'end'});
+  assert.equal(dead.status,'finished');assert.equal(dead.actors[0].hp,0);
+  const respawned=D.respawn(R,dead,123456);
+  assert.equal(respawned.status,'active');assert.equal(respawned.deaths,1);
+  assert.deepEqual({x:respawned.actors[0].x,y:respawned.actors[0].y},s.respawnPoint);
+  assert.equal(respawned.actors[0].hp,h.maxHp);assert.equal(respawned.actors[0].stamina,10);
+  assert.equal(respawned.actors[0].slow,0);assert.equal(respawned.actors[2].hp,0);
+  assert.equal(respawned.actors[1].hp,12);assert.deepEqual(respawned.blocks,s.blocks);
+  assert.equal(D.respawn(R,respawned),respawned);
+});

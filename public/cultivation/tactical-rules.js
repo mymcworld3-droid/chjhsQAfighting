@@ -663,6 +663,7 @@
   }
   function branchFor(a){const c=CORES[a.core]||CORES.none;return c.branches.find(b=>b.id===a.branch)||c.branches[0];}
   function inside(s,p){return Number.isInteger(p?.x)&&Number.isInteger(p?.y)&&p.x>=0&&p.y>=0&&p.x<s.width&&p.y<s.height;}
+  function demonSafe(s,p){const z=s.demonDomain&&s.safeZone;return !!(z&&p&&p.x>=z.x&&p.x<z.x+z.width&&p.y>=z.y&&p.y<z.y+z.height);}
   function blocked(s,p){return !inside(s,p)||s.blocks.some(b=>b.x===p.x&&b.y===p.y);}
   function movementBlocked(s,p,ignoreCoreOwner=null){return blocked(s,p)||Boolean(gravity()?.blocks?.(s.weaponObjects,p,ignoreCoreOwner));}
   function footprint(a){const w=a.footprint?.width||1,h=a.footprint?.height||1,cells=[];
@@ -670,7 +671,7 @@
   function covers(a,p){return p.x>=a.x&&p.y>=a.y&&p.x<a.x+(a.footprint?.width||1)&&p.y<a.y+(a.footprint?.height||1);}
   function intersects(a,cells){return cells.some(p=>covers(a,p));}
   function at(s,p){return s.actors.find(a=>alive(a)&&covers(a,p));}
-  function canOccupy(s,a,p,ignoreCoreOwner=null){return footprint({...a,...p}).every(c=>!movementBlocked(s,c,ignoreCoreOwner)&&(!at(s,c)||at(s,c).uid===a.uid));}
+  function canOccupy(s,a,p,ignoreCoreOwner=null){return footprint({...a,...p}).every(c=>!(a.bot&&demonSafe(s,c))&&!movementBlocked(s,c,ignoreCoreOwner)&&(!at(s,c)||at(s,c).uid===a.uid));}
   function neighbours(s,p){return [{x:p.x+1,y:p.y},{x:p.x-1,y:p.y},{x:p.x,y:p.y+1},{x:p.x,y:p.y-1}].filter(n=>!movementBlocked(s,n));}
   function path(s,from,to,ignoreUid=''){
     if(movementBlocked(s,to)||(at(s,to)&&at(s,to).uid!==ignoreUid))return null;
@@ -903,6 +904,7 @@
   }
   function damage(s,source,target,raw,opts={}){
     if(!alive(source)||!alive(target))return 0;
+    if(demonSafe(s,source)||demonSafe(s,target))return 0;
     const manual=manuals()?.BY_BOOK?.[opts.manualId||manuals()?.BY_SKILL?.[opts.skill]?.manualId];
     if(s.weaponDungeon&&!source.bot&&target.bot)raw*=dungeonDamageMultiplier(s.weaponDungeon,manual?.weaponType);
     const active=s.trial?.layoutVersion===4&&s.objective?.type==='sealing'?s.objective.points.filter(p=>!p.activated):[];
@@ -920,7 +922,7 @@
     const Manuals=manuals();
     // damage() only accepts living targets; the lethal HP transition is
     // therefore awarded once even for multi-hit, AoE and persistent objects.
-    if(dealt>0&&target.hp<=0&&target.bot&&!source.bot&&s.mode==='pve'&&Manuals){
+    if(dealt>0&&target.hp<=0&&target.bot&&!source.bot&&s.mode==='pve'&&!s.demonDomain&&Manuals){
       const beastRealm=Manuals.realmForStage(target.level);
       // Modern empty slots are authoritative; never infer equipment from stale
       // skills in that case. Old rooms still carry validated skill snapshots.
@@ -1133,7 +1135,7 @@
     return {cells,path:techniquePath(s,a,sk,p),landings};
   }
   function aimCells(s,a,sk){
-    if(!a||!alive(a))return [];
+    if(!a||!alive(a)||demonSafe(s,a))return [];
     if(gravity()?.supports(sk))return gravityGeometry(s,a,sk).aims;
     if(time()?.supports(sk))return timeGeometry(s,a,sk).aims;
     if(mirror()?.supports(sk))return mirrorGeometry(s,a,sk).aims;
@@ -1187,6 +1189,7 @@
     return ['area','meteor'].includes(sk.kind)||sk.kind==='blink'&&sk.burst?area(s,p,sk.radius||1):[p];
   }
   function validateSkill(s,a,sk,p,{geometryOnly=false,first=null}={}){
+    if(demonSafe(s,a))fail('安全區內不可攻擊，請先離開安全區');
     if(!geometryOnly){
       if(a.stamina<techniqueCost(a,sk))fail('體力不足，先答題補充');
       validateAttackLimit(a);
@@ -1683,7 +1686,7 @@
     const profile=monsterProfileFor(m),move=profile.move,budget=Math.floor(move.steps/(1+(m.slow||0))),origin={x:m.x,y:m.y};
     if(!budget||move.kind==='rooted')return [origin];
     const jumping=['leap','hop','fly','teleport'].includes(move.kind),parents=new Map([[key(origin),null]]),queue=[origin];
-    const open=p=>!movementBlocked(s,p)&&(!at(s,p)||at(s,p).uid===m.uid);
+    const open=p=>!demonSafe(s,p)&&!movementBlocked(s,p)&&(!at(s,p)||at(s,p).uid===m.uid);
     function next(p){
       if(jumping){const result=[];
         for(let y=Math.max(0,p.y-budget);y<=Math.min(s.height-1,p.y+budget);y++)for(let x=Math.max(0,p.x-budget);x<=Math.min(s.width-1,p.x+budget);x++){
@@ -1752,7 +1755,7 @@
       s.objective.hazards=active&&s.turn%SEAL_TYPES.hazard.triggerEveryTurns===0?[point(hero)]:[];
     }
     for(const m of s.actors.filter(a=>a.bot&&alive(a))){
-      if(s.demonDomain&&dist(m,hero)>9){m.intent={kind:'wait',cells:[],text:'尚未察覺修士'};continue;}
+      if(s.demonDomain&&(demonSafe(s,hero)||dist(m,hero)>9)){m.intent={kind:'wait',cells:[],text:demonSafe(s,hero)?'安全區外等待':'尚未察覺修士'};continue;}
       if(soloDungeonBeast(s,m)){
         // The preceding action (or start-of-window interruption) owns this warning.
         if(!preserveDungeonIntents||!m.intent)m.intent=dungeonIntent(s,m,hero);
@@ -1786,7 +1789,7 @@
           power:1,text:ready?(radius===2?'下次：靈獸震地（第二階段）':'下次：靈獸爪擊'):'下次：大型靈獸逼近'};
         continue;
       }
-      const profile=monsterProfileFor(m),cells=monsterCells(s,m,hero,profile),ready=dist(m,hero)>=(profile.move.minDistance||0)&&cells.some(p=>key(p)===key(hero));
+      const profile=monsterProfileFor(m),cells=monsterCells(s,m,hero,profile).filter(p=>!demonSafe(s,p)),ready=dist(m,hero)>=(profile.move.minDistance||0)&&cells.some(p=>key(p)===key(hero));
       const name=profile.attack.shape==='guardian'?(s.turn%2===0?'天樞十字':'落石鎮壓'):profile.attackName;
       m.intent={version:2,kind:ready?'attack':profile.move.steps?'advance':'wait',cells:ready?cells:[],
         origin:{x:m.x,y:m.y},target:{x:hero.x,y:hero.y},shape:profile.attack.shape,
@@ -1947,6 +1950,7 @@
     m.intent=dungeonIntent(s,m,hero);
   }
   function monsterTurn(s,m,hero){
+    if(demonSafe(s,hero))return;
     if(soloDungeonBeast(s,m))return weaponDungeonMonsterTurn(s,m,hero);
     const intent=m.trackingAttack&&m.intent?.kind==='attack'?trackingIntent(s,m,hero,true):
       m.weaponDungeonLord&&m.intent?.kind==='wait'?trackingIntent(s,m,hero):m.intent;
@@ -2004,7 +2008,7 @@
       log(s,m.name+'施展「'+profile.attackName+'」','monster-attack',{actor:m.uid,animation:{kind:'cast',style:shape,origin:point(m),target:intent.target,cells:intent.cells,color:profile.attack.slow?'#b8ca82':['cone','line'].includes(shape)?'#e4a06d':'#d9a080'}});
       let hit=intent.cells.some(p=>key(p)===key(hero));
       if(intent.shape==='charge'){
-        const route=[point(m)];hit=false;for(const p of intent.cells){if(movementBlocked(s,p))break;const occupant=at(s,p);
+        const route=[point(m)];hit=false;for(const p of intent.cells){if(demonSafe(s,p)||movementBlocked(s,p))break;const occupant=at(s,p);
           if(occupant){hit=occupant.uid===hero.uid;break;}m.x=p.x;m.y=p.y;route.push(point(m));
         }
         motion(s,m,route,'dash',m.name+'衝撞');
@@ -2015,7 +2019,7 @@
         if(alive(hero)&&intent.push)push(s,m,hero,intent.push);
       }else log(s,hero.name+'避開了'+m.name+'的攻擊','dodge',{actor:hero.uid,animation:{kind:'dodge'}});
       if(alive(m)&&['pounce','dive'].includes(intent.shape)){
-        const spots=area(s,intent.target,1).filter(p=>!movementBlocked(s,p)&&!at(s,p)).sort((a,b)=>dist(a,intent.target)-dist(b,intent.target)||dist(m,a)-dist(m,b));
+        const spots=area(s,intent.target,1).filter(p=>!demonSafe(s,p)&&!movementBlocked(s,p)&&!at(s,p)).sort((a,b)=>dist(a,intent.target)-dist(b,intent.target)||dist(m,a)-dist(m,b));
         if(spots[0]){const origin=point(m);m.x=spots[0].x;m.y=spots[0].y;motion(s,m,[origin,point(m)],intent.shape==='dive'?'fly':'leap');}
       }
       return;
@@ -2035,7 +2039,7 @@
     const records=[];
     const out=gravity().trigger(s.weaponObjects,a.uid,step,{
       board:prism().boardForTrial(s),actors:s.actors,targets:s.actors.filter(t=>t.team!==a.team),alive,
-      forbidden:[...(s.objective?.shrine?[s.objective.shrine]:[]),...(s.objective?.points||[]).filter(q=>!q.activated)],
+      forbidden:[...(s.objective?.shrine?[s.objective.shrine]:[]),...(s.objective?.points||[]).filter(q=>!q.activated),...(s.demonDomain&&s.safeZone?Array.from({length:s.safeZone.width*s.safeZone.height},(_,i)=>({x:s.safeZone.x+i%s.safeZone.width,y:s.safeZone.y+Math.floor(i/s.safeZone.width)})):[])],
       canMove:t=>!t.boss||!!t.trackingAttack||soloDungeonBeast(s,t),
       move:(t,to,from)=>{Object.assign(t,to);motion(s,t,[from,to],'push',t.name+'受到引力牽引',event.id);if(t.bot)interruptMonster(t);},
       apply:(t,power,cell)=>{const shield=t.shield;const dealt=damage(s,a,t,a.atk*power,{skill:'gravity-core',manualId:'body-gravity',weaponHit:{group:event.id,rayId:0,cell,records}});return {damage:dealt,absorbed:shield-t.shield};}
@@ -2092,7 +2096,7 @@
       gravityRound(s,2*s.turn+1);
       if(s.weaponDungeon){checkFinished(s);if(s.status!=='active')return;}
       for(const m of s.actors.filter(a=>a.bot&&alive(a))){
-        if(s.demonDomain&&dist(m,hero)>9)continue;
+        if(s.demonDomain&&(demonSafe(s,hero)||dist(m,hero)>9))continue;
         if(!alive(hero)||s.objective?.type==='defense'&&s.objective.hp<=0)break;
         if(s.weaponDungeon&&!alive(m))continue;
         monsterTurn(s,m,hero);
@@ -2123,7 +2127,8 @@
     }
   }
   function apply(state,uid,command,now=Date.now()){
-    const s=clone(state);canAct(s,uid);const a=current(s);
+    const s=clone(state);canAct(s,uid);const a=current(s),wasSafe=demonSafe(s,a);
+    if(wasSafe&&!['move','end'].includes(command.type))fail('安全區內不可攻擊，請先離開安全區');
     if(s.mode==='pvp'&&now>=s.deadlineMs)fail('行動時間已結束，請同步戰場');
     if(a.actions>=LIMITS.actions&&command.type!=='end')fail('本回合行動已達上限，請結束回合');
     const p={x:command.x,y:command.y};
@@ -2174,6 +2179,10 @@
     }else if(command.type==='guard'){
       validateAttackLimit(a);a.guard=Math.max(.4,a.guard);a.attacks++;log(s,a.name+'凝神護身，下次自身回合前減傷 40%','guard',{actor:a.uid,animation:{kind:'guard',changes:[appearance(a)]}});
     }else if(!endsTurn)fail('未知的戰場行動');
+    if(s.demonDomain&&wasSafe!==demonSafe(s,a)){
+      if(demonSafe(s,a)){s.effects=[];delete s.weaponObjects;delete a.flyingSword;}
+      prepareIntents(s);
+    }
     if(command.type!=='end')retargetTrackingIntents(s);
     trackTrialWeapons(s,a);
     a.actions++;(s.turnTimeouts||={})[uid]=0;

@@ -6,6 +6,9 @@
 })(globalThis,()=>{
   'use strict';
   const WIDTH=36,HEIGHT=26,MAX_STAMINA=10;
+  const SAFE_ZONE=Object.freeze({x:0,y:11,width:5,height:5});
+  const SPAWN=Object.freeze({x:2,y:13});
+  const inSafeZone=(s,p)=>!!(s?.demonDomain&&s.safeZone&&p&&p.x>=s.safeZone.x&&p.x<s.safeZone.x+s.safeZone.width&&p.y>=s.safeZone.y&&p.y<s.safeZone.y+s.safeZone.height);
   function create(R,M,{uid,name,gender,stats={},manualState,id}){
     const normalized=M.weaponize(manualState);
     const manualSkills=[...normalized.equipped];
@@ -18,9 +21,9 @@
       manualSkillLevels:Object.fromEntries(manualSkills.map(k=>[k,M.levelForExp(normalized.books[M.BY_SKILL[k].manualId]?.exp)])),
       manualRefinements:Object.fromEntries(Object.entries(normalized.books).map(([k,v])=>[k,M.refinementFor(v)]))};
     const s=R.create({id,players:[player]});
-    s.demonDomain=true;s.width=WIDTH;s.height=HEIGHT;
+    s.demonDomain=true;s.width=WIDTH;s.height=HEIGHT;s.safeZone={...SAFE_ZONE};s.respawnPoint={...SPAWN};s.deaths=0;
     s.blocks=[];s.actors=[s.actors[0]];
-    Object.assign(s.actors[0],{x:2,y:13,stamina:MAX_STAMINA});
+    Object.assign(s.actors[0],{...SPAWN,stamina:MAX_STAMINA});
     // Sparse broken walls leave multiple open routes in every region.
     for(const x of [9,18,27])for(let y=2;y<HEIGHT-2;y++)
       if(y%7!==2&&y%7!==3&&y!==13&&y!==14)s.blocks.push({x,y,kind:'rock'});
@@ -39,5 +42,16 @@
     if(stamina===hero.stamina)return state;
     return {...state,actors:[{...hero,stamina},...state.actors.slice(1)]};
   }
-  return Object.freeze({WIDTH,HEIGHT,MAX_STAMINA,create,replenish});
+  function respawn(R,state,now=Date.now()){
+    if(!state?.demonDomain||state.status!=='finished'||R.alive(state.actors[0]))return state;
+    const s=JSON.parse(JSON.stringify(state)),old=s.actors[0];
+    s.actors[0]=R.actor({...old,shield:0},s.respawnPoint);
+    Object.assign(s.actors[0],{stamina:MAX_STAMINA,turns:old.turns});
+    s.effects=[];delete s.weaponObjects;
+    s.status='active';s.winner=null;s.finishReason='';s.turnUid=old.uid;
+    s.turnStartedAtMs=now;s.updatedAtMs=now;s.deadlineMs=0;
+    s.deaths=(s.deaths||0)+1;s.revision++;
+    R.prepareIntents(s);return s;
+  }
+  return Object.freeze({WIDTH,HEIGHT,MAX_STAMINA,SAFE_ZONE,SPAWN,inSafeZone,create,replenish,respawn});
 });

@@ -826,6 +826,16 @@ export class TacticalRenderer{
     if(s.mode==='pve'&&!this.preview){
       Impact.drawBossPresence(c,Impact.bossFor(s),{ox,oy,cell,width:s.width,height:s.height},now,reduced);
     }
+    if(s.demonDomain&&s.safeZone&&!this.preview){
+      const z=s.safeZone,x=ox+z.x*cell,y=oy+z.y*cell,zw=z.width*cell,zh=z.height*cell;
+      c.save();c.fillStyle='rgba(49,204,166,.22)';c.fillRect(x,y,zw,zh);
+      c.strokeStyle='#91f7d3';c.lineWidth=Math.max(2,cell*.07);c.strokeRect(x+1,y+1,zw-2,zh-2);
+      const spawn=s.respawnPoint||{x:z.x+2,y:z.y+2},cx=ox+(spawn.x+.5)*cell,cy=oy+(spawn.y+.5)*cell;
+      c.strokeStyle='#e0ffe9';c.lineWidth=Math.max(1.4,cell*.045);
+      for(const r of [.36,.46]){c.beginPath();c.arc(cx,cy,cell*r,0,Math.PI*2);c.stroke();}
+      c.textAlign='center';c.textBaseline='middle';c.font='bold '+Math.max(11,Math.min(20,cell*.52))+'px sans-serif';
+      c.lineWidth=3;c.strokeStyle='#183b31';c.strokeText('安全區 · 重生點',x+zw/2,y+cell*.55);c.fillStyle='#d3ffec';c.fillText('安全區 · 重生點',x+zw/2,y+cell*.55);c.restore();
+    }
     const objective=s.objective,markers=[];
     // Field auras are ground markings, below red telegraphs and target previews.
     if(!this.preview&&objective?.type==='sealing'&&s.trial?.layoutVersion===4)

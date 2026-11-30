@@ -1141,6 +1141,7 @@ function paint({preserveModal=false}={}){
   $('[data-map-name]').textContent=isDemonDomain()?'魔域 · 36 × 26':state.weaponDungeon?state.trial.title:state.trial?'第 '+state.trial.stage+' 關 · '+state.trial.title:R.mapFor(state.map).name;
   const objective=state.objective,objectiveNode=$('[data-objective]');
   objectiveNode.hidden=!objective;
+  if(isDemonDomain()&&globalThis.QADemonDomain.inSafeZone(state,me)){objectiveNode.hidden=false;objectiveNode.textContent='安全區 · 靈獸無法進入 · 重生點';}
   if(objective){
     const living=state.actors.filter(a=>a.bot&&a.hp>0).length;
     const weaponLord=state.weaponDungeon?state.actors.find(a=>a.bot&&a.weaponDungeonLord):null;
@@ -1337,7 +1338,7 @@ function updateControls(){
 function updateClock(){
   if(!opened||!state)return;
   if(getMainUser()?.uid!==uid){state=null;close();return;}
-  if(isDemonDomain()){$('[data-turn]').textContent=state.status==='finished'?'探索結束':`靈獸行動 ${Math.max(0,Math.ceil(((demonClock?.enemyAt||performance.now())-performance.now())/1000))} 秒 · 自動回體`;return;}
+  if(isDemonDomain()){$('[data-turn]').textContent=state.status==='finished'?'探索結束':globalThis.QADemonDomain.inSafeZone(state,myActor())?'安全區 · 重生點':`靈獸行動 ${Math.max(0,Math.ceil(((demonClock?.enemyAt||performance.now())-performance.now())/1000))} 秒 · 自動回體`;return;}
   const mine=state.turnUid===uid,now=Date.now()+clockOffset;
   const answerLeft=state.answerDeadlineMs?Math.max(0,Math.ceil((state.answerDeadlineMs-now)/1000)):null;
   const quizPending=state.quizRound&&myActor().questions<2&&!myActor().quizExpired;
@@ -1477,6 +1478,17 @@ async function retryWeaponDungeon(){
 }
 function resultDialog(){
   clearLiveManualXp();
+  if(isDemonDomain()&&!R.alive(myActor())){
+    const fallen=state;
+    queueMicrotask(()=>{
+      if(!opened||!isDemonDomain()||state!==fallen)return;
+      state=globalThis.QADemonDomain.respawn(R,state);selection=null;action='move';selectedWeaponSlot=-1;selectedWeaponId='';
+      demonClock={last:performance.now(),enemyAt:performance.now()+8000};
+      hideModal();destroyRenderer();paint();
+      if(renderer){renderer.camera={zoom:3.2,panX:0,panY:0};renderer.focusCameraOn(myActor());}
+      notice('已在安全區重生，生命與體力已恢復。');
+    });return;
+  }
   if(isDemonDomain()){showModal(`<small>魔域 · 自由探索</small><h2>${state.winner==='player'?'魔域已清除':'探索結束'}</h2><p>擊敗 ${state.actors.filter(a=>a.bot&&!R.alive(a)).length} 隻靈獸。本模式不發放正式成長獎勵。</p><button type="button" class="tc-primary" data-next-stage>重新探索</button><button type="button" data-exit>返回宗門</button>`,{settlement:true});return;}
   const me=state.actors.find(a=>a.uid===uid),win=state.winner===me.team,draw=state.winner==='draw',reward=state.rewards?.[uid];
   const drop=state.manualDrops?.[uid];
