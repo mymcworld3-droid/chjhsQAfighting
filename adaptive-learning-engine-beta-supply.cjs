@@ -172,9 +172,9 @@ function createSupplyService({editor,teacherReader,loadPool,readPolicy,lookupRig
   // Reuse stage13 policy, not a competing concept/difficulty scheduler.
   const routes=opt.routes??['verified-pool','parametric'];
   if(!Array.isArray(routes)||!routes.length||routes.some(x=>!['verified-pool','parametric'].includes(x)))fail('invalid-supply-route',400);
-  const target=opt.target;
-  if(target!=null&&(!Array.isArray(target.conceptIds)||!int(target.difficulty,1,5)||typeof target.assessmentMode!=='string'))fail('invalid-supply-target',400);
-  const scheduler=P.createScheduler({...deps,loadState,loadMetrics,loadSupply:async()=>inv.out.filter(x=>routes.includes(x.route)&&(!target||x.difficulty===target.difficulty&&x.assessmentMode===target.assessmentMode&&sameSet(x.links.map(l=>l.conceptId),target.conceptIds)))});
+  const selectionTarget=opt.target;
+  if(selectionTarget!=null&&(!Array.isArray(selectionTarget.conceptIds)||!int(selectionTarget.difficulty,1,5)||typeof selectionTarget.assessmentMode!=='string'))fail('invalid-supply-selectionTarget',400);
+  const scheduler=P.createScheduler({...deps,loadState,loadMetrics,loadSupply:async()=>inv.out.filter(x=>routes.includes(x.route)&&(!selectionTarget||x.difficulty===selectionTarget.difficulty&&x.assessmentMode===selectionTarget.assessmentMode&&sameSet(x.links.map(l=>l.conceptId),selectionTarget.conceptIds)))});
   const result=await scheduler(session,owner,request,{...opt,now:clock()});
   if(!result.selection)return {...result,question:null,usableForDelivery:false};
   const selected=inv.byId.get(result.selection.candidateId);
