@@ -981,7 +981,8 @@ async function main(){
           const endRound=contained(eb)&&Math.abs(eb.width-eb.height)<2&&parseFloat(endStyle.borderRadius)>=49&&endStyle.clipPath==='none';
           const costs=[...actionWheel.querySelectorAll('.qa-numeric-cost')].every(n=>{const b=n.getBoundingClientRect();return /^\d+$/.test(n.textContent)&&b.width>0&&Math.abs(b.width-b.height)<2&&contained(b)&&parseFloat(getComputedStyle(n).borderRadius)>=49;});
           
-          return {actionArt,actionRails,endButtons,discrete,endRound,costs,validHeader,charging,map:rect('.tc-arena>canvas'),energy:rect('.tc-quarter-energy'),
+          const board=root.querySelector('.tc-arena>canvas'),background={theme:board.dataset.battleBackground,bands:Number(board.dataset.battleBackgroundBands),painted:board.dataset.battleBackgroundPainted};
+          return {background,actionArt,actionRails,endButtons,discrete,endRound,costs,validHeader,charging,map:rect('.tc-arena>canvas'),energy:rect('.tc-quarter-energy'),
             actions:rect('.tc-quarter-action'),visible,
             titleDisplay:getComputedStyle(root.querySelector('.tc-top')).display,
             actorDisplay:getComputedStyle(root.querySelector('.tc-actors')).display,
@@ -989,6 +990,8 @@ async function main(){
         });
         assert.equal(layout.titleDisplay,'flex','title/turn/收起 header remains visible');
         assert(layout.validHeader,'three shared header islands must not overlap or overflow');
+        assert.match(layout.background.theme,/^(stone|bamboo|desert|snow|water|ruins)(-boss)?$/);
+        assert.equal(layout.background.painted,String(layout.background.bands>0),'visible non-grid margins are painted');
         assert.match(layout.actionArt,/battle-action-jade\.svg/);assert.equal(layout.actionRails,0);assert.equal(layout.endButtons,1);assert(layout.discrete,'real independent button hit areas and shape');assert(layout.endRound,'end turn is an independent round button');assert(layout.costs,'numeric cost badges remain circular and inside wheel');
         assert.equal(await quick.locator('[data-close]').isVisible(),true,'收起 stays visible');
         assert.equal(layout.actorDisplay,'none');
@@ -1161,6 +1164,7 @@ async function main(){
         await quick.locator('.tc-arena canvas').waitFor();
         await quick.locator('#startup-cloud-curtain').waitFor({state:'detached'});
         await quick.locator('[data-boss-hud]').waitFor({state:'visible'});
+        await quick.waitForFunction(()=>document.querySelector('.tc-arena canvas')?.dataset.battleBackground?.endsWith('-boss'));
         assert.ok((await quick.locator('[data-boss-name]').textContent()).includes(boss.name));
         assert.equal(await quick.locator('[data-boss-phase]').textContent(),'第一階段');
         assert.equal(await quick.locator('[data-boss-health]').getAttribute('aria-valuenow'),String(boss.hp));

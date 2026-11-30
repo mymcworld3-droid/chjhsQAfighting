@@ -1,3 +1,4 @@
+import {drawBattleBackground} from './battle-background.js?v=20261130-background-v1';
 import * as Camera from './dungeon-map-camera.js';
 import {dungeonBossVisualPlan,drawBossTelegraph,drawBossAura,drawBossTransition} from './dungeon-boss-visuals.js';
 import {drawDungeonEnvironment,drawDungeonCastWindup} from './dungeon-environment-effects.js';
@@ -42,12 +43,14 @@ export function drawWorld(ctx,map,camera,width,height,
     dangerPlan=null,showDangerGuidance=false,ambiencePlan=null,
     environmentPlan=null,bossTransition=null,displayTick=currentTick,
     windupTick=displayTick,enemyImpactScenes=[],
-    reducedMotion=false,pendingAction=null}={}){
+    reducedMotion=false,pendingAction=null,onBackground=null}={}){
   const palette=BIOMES[map.biome]||BIOMES.ruins;
   const g=Camera.geometry(camera,map,width,height);
   const v=Camera.visibleTiles(camera,map,width,height);
   const cell=g.cell;
   ctx.fillStyle=palette.void;ctx.fillRect(0,0,width,height);
+  const background=drawBattleBackground(ctx,width,height,{x:g.ox,y:g.oy,width:map.width*cell,height:map.height*cell},map.biome,map.arena==='boss'||enemies.some(e=>e?.kind==='boss'));
+  onBackground?.(background);
   const walk=(x,y)=>x>=0&&x<map.width&&y>=0&&y<map.height&&
     map.tiles[y*map.width+x]!==0;
   for(let y=v.y0;y<=v.y1;y++)for(let x=v.x0;x<=v.x1;x++){

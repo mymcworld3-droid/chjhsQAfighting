@@ -1,3 +1,4 @@
+import {drawBattleBackground} from './battle-background.js?v=20261130-background-v1';
 import './battle-presentation.js';
 import './weapon-effects.js?v=20261129-mirror-time-v1';
 import './weapon-geometry.js';
@@ -736,6 +737,15 @@ export class TacticalRenderer{
     const frameless=!this.preview&&!!canvas.closest('#tactical-combat.tc-quarter-layout');
     const g=Camera.geometry(this.camera,w,h,view);this.camera=Camera.normalize(this.camera,w,h,view);
     const cell=this.cell=g.cell,ox=this.ox=g.ox,oy=this.oy=g.oy;
+    if(frameless&&s.mode==='pve'){
+      const background=drawBattleBackground(c,w,h,{x:ox+view.x*cell,y:oy+view.y*cell,width:view.width*cell,height:view.height*cell},
+        this.ambience?.theme||Ambience.themeFor(s),s.actors.some(a=>a.boss===true));
+      canvas.dataset.battleBackground=background.theme+(background.boss?'-boss':'');
+      canvas.dataset.battleBackgroundBands=String(background.bands);
+      canvas.dataset.battleBackgroundPainted=String(background.painted);
+    }else{
+      delete canvas.dataset.battleBackground;delete canvas.dataset.battleBackgroundBands;delete canvas.dataset.battleBackgroundPainted;
+    }
     const mine=s.actors.find(a=>a.uid===this.uid),myTurn=!animating&&s.status==='active'&&s.turnUid===this.uid&&(!s.quizRound||s.phase==='action'),reduced=this.reducedMotion.matches;
     const W=globalThis.QAWeaponEffects;
     this.meteorCraterScenes=(this.meteorCraterScenes||[]).filter(q=>!reduced&&W?.meteorResidue?.(q,now-q.started));
@@ -787,7 +797,7 @@ export class TacticalRenderer{
     const fill=(p,color,stroke)=>{const x=ox+p.x*cell,y=oy+p.y*cell;c.fillStyle=color;c.fillRect(x+1,y+1,cell-2,cell-2);if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.strokeRect(x+2,y+2,cell-4,cell-4);}};
     c.imageSmoothingEnabled=true;c.imageSmoothingQuality=w*h*dpr*dpr>2800000?'medium':'high';
     // Finite map: show only tiles within the actual battlefield dimensions.
-    // The surrounding canvas stays empty for drag/zoom without fake terrain.
+    // The surrounding canvas has passive scenery only, never fake terrain.
     for(let y=view.y;y<view.y+view.height;y++)for(let x=view.x;x<view.x+view.width;x++){
       const px=Math.round(ox+x*cell),py=Math.round(oy+y*cell),edgeX=Math.round(ox+(x+1)*cell),edgeY=Math.round(oy+(y+1)*cell),t=s.ground?.[y*s.width+x]??s.terrain;
       if(!this.sprite('ground',t%4*128,Math.floor(t/4)*128,128,128,px,py,edgeX-px,edgeY-py)){c.fillStyle=s.weaponDungeon?.id==='beast-wilds'&&t===13?((x+y)%2?'#a76242':'#b8734c'):t===16&&s.weaponDungeon&&(s.weaponDungeon.id||'peak-stone')==='peak-stone'?((x+y)%2?'#93999b':'#9da1a3'):((x+y)%2?'#5b6650':'#5f6b53');c.fillRect(px,py,edgeX-px,edgeY-py);}

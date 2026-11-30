@@ -1,7 +1,7 @@
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
 import {mountBattleShell,registerBattleOverlay} from './battle-shell.js?v=20261130-overlay-v1';
 import * as Camera from './dungeon-map-camera.js';
-import { BIOMES, drawWorld } from './dungeon-map-painter.js';
+import { BIOMES, drawWorld } from './dungeon-map-painter.js?v=20261130-background-v1';
 import { getDungeonMap, moveDungeonMember, strikeDungeonBeast, castDungeonSkill, switchDungeonLoadout, moveDungeonMemberRoute, getDungeonRoom, activateDungeonPortal, enterDungeonBoss, setDungeonBossReady, rescueDungeonTeammate, guardDungeonTeammate, claimDungeonBossReward, claimDungeonManualExp } from './dungeon-room.js';
 import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
 import { DungeonQuizPanel } from './dungeon-quiz-panel.js';
@@ -2322,6 +2322,7 @@ class DungeonMapView{
       aimTile:this.currentAim(),art:this.sprites,
       dangerPlan:warning,showDangerGuidance:this.wheelMode==='move',
       ambiencePlan:this.ambiencePlan,
+      onBackground:background=>{this.canvas.dataset.battleBackground=background.theme+(background.boss?'-boss':'');this.canvas.dataset.battleBackgroundBands=String(background.bands);this.canvas.dataset.battleBackgroundPainted=String(background.painted);},
       environmentPlan:this.environmentPlan,
       bossTransition:phasePulse,displayTick,
       windupTick,enemyImpactScenes,
