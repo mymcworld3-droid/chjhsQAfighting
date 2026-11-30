@@ -12,7 +12,7 @@ export function mountBattleShell(root,mode,regions){
   if(!doc.getElementById(STYLE_ID)){
     const link=doc.createElement('link');
     link.id=STYLE_ID;link.rel='stylesheet';
-    link.href='/styles/battle-shell.css?v=20261130-jade-v1';
+    link.href='/styles/battle-shell.css?v=20261130-action-v1';
     doc.head.append(link);
   }
   root.classList.add('qa-battle-shell');

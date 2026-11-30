@@ -1,6 +1,6 @@
 import {skillArt} from './manual-art.js';
 import { dungeonEnergySegments } from './dungeon-quarter-controls.js';
-import { weaponRailOptions, railAngle, syncRail, syncRailLabels, installWheelRails } from './tactical-wheel-rails.js';
+import { weaponRailOptions, railAngle, syncRail, syncRailLabels, installWheelRails, createActionWheel } from './tactical-wheel-rails.js?v=20261130-action-v1';
 
 // This is the same two-ring control geometry used by 問道試煉.
 // Its actions are supplied by the dungeon view, never by the turn-based engine.
@@ -138,21 +138,7 @@ function renderDungeonModernWheel(wheel,{weaponIds,selectedWeaponSlot=-1,options
   wheel.querySelector('[data-dm="wheel-move"]')?.setAttribute('hidden','');
   let component=wheel.querySelector('.tc-rightwheel-v3');
   if(!component){
-    component=document.createElement('div');
-    component.className='tc-rightwheel-v3';
-    component.innerHTML='<svg class="tc-rw-guides" viewBox="0 0 100 100" aria-hidden="true" focusable="false">'+
-      '<path d="M 100 0 A 100 100 0 0 0 0 100"/>'+
-      '<path d="M 100 26 A 74 74 0 0 0 26 100"/>'+
-      '<path d="M 100 51 A 49 49 0 0 0 51 100"/>'+
-      '<path class="tc-wheel-lane-guide" d="M 100 5 A 95 95 0 0 0 5 100"/>'+
-      '<path class="tc-wheel-lane-guide" d="M 100 21 A 79 79 0 0 0 21 100"/>'+
-      '<path class="tc-wheel-lane-guide" d="M 100 30 A 70 70 0 0 0 30 100"/>'+
-      '<path class="tc-wheel-lane-guide" d="M 100 46 A 54 54 0 0 0 46 100"/></svg>'+
-      ['outer','inner'].map(kind=>'<svg class="tc-rw-slider" data-rail="'+kind+'" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g><path /></g></svg>').join('')+
-      '<div class="tc-rw-outer" role="group" aria-label="右圈外圈行動"></div>'+
-      '<div class="tc-rw-inner" role="group" aria-label="右圈內圈選項"></div>'+
-      '<span class="tc-rw-empty" role="status" hidden></span>';
-    wheel.append(component);
+    component=createActionWheel(wheel);
   }
   const outer=component.querySelector('.tc-rw-outer');
   const inner=component.querySelector('.tc-rw-inner');
@@ -213,7 +199,7 @@ function renderDungeonModernWheel(wheel,{weaponIds,selectedWeaponSlot=-1,options
     button.setAttribute('aria-pressed',String(item.value===selected));
     button.querySelector('.tc-wheel-name').textContent=item.name;
     button.querySelector('.tc-rw-price').textContent=price;
-    button.title=item.locked?'尚未達到武器熟練等級':item.name+' · '+price;
+    button.title=item.locked?'尚未達到武器熟練等級':item.name+' · '+price+(typeof item.cost==='number'&&item.cost>stamina?' · 體力不足，還需要 '+(item.cost-stamina)+' 點':'');
     button.setAttribute('aria-label',button.title);
   }
   syncRail(component.querySelector('[data-rail="outer"]'),

@@ -125,3 +125,24 @@ export function installWheelRails(wheel,{select,restore,isLocked,suppressClick,a
     select(valueFor(buttons[index]));buttons[index].focus({preventScroll:true});
   });
 }
+
+// Shared ActionWheel visual structure; mode adapters retain their own action dispatch.
+export function createActionWheel(ring){
+  const wheel=ring.ownerDocument.createElement('div');
+    wheel.className='tc-rightwheel-v3';
+    wheel.innerHTML='<svg class="tc-rw-guides" viewBox="0 0 100 100" aria-hidden="true" focusable="false">'+
+      '<path d="M 100 0 A 100 100 0 0 0 0 100"/>'+
+      '<path d="M 100 26 A 74 74 0 0 0 26 100"/>'+
+      '<path d="M 100 51 A 49 49 0 0 0 51 100"/>'+
+      '<path class="tc-wheel-lane-guide" d="M 100 5 A 95 95 0 0 0 5 100"/>'+
+      '<path class="tc-wheel-lane-guide" d="M 100 21 A 79 79 0 0 0 21 100"/>'+
+      '<path class="tc-wheel-lane-guide" d="M 100 30 A 70 70 0 0 0 30 100"/>'+
+      '<path class="tc-wheel-lane-guide" d="M 100 46 A 54 54 0 0 0 46 100"/></svg>'+
+      ['outer','inner'].map(kind=>'<svg class="tc-rw-slider" data-rail="'+kind+'" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g><path /></g></svg>').join('')+
+      '<div class="tc-rw-outer" role="group" aria-label="右圈外圈行動"></div>'+
+      '<div class="tc-rw-inner" role="group" aria-label="右圈內圈選項"></div>'+
+      '<span class="tc-rw-empty" role="status" hidden></span>';
+  ring.append(wheel);
+  return wheel;
+
+}

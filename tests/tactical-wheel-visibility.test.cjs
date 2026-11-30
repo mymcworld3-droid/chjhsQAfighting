@@ -32,16 +32,24 @@ for(const [name,file,prefix]of [
     assert.equal(style('.tc-rw-slider[hidden]').display,'none!important','absent choices still hide their thumb');
   });
 }
-for(const name of ['tactical-combat.js','dungeon-trial-wheel.js']){
-  test(name+': both inset lanes are rendered inside the modern component',()=>{
-    const src=read('cultivation/'+name),start=src.indexOf('innerHTML=\'<svg class="tc-rw-guides"');
-    assert(start>=0);
-    const svg=src.slice(start,src.indexOf('</svg>',start));
-    assert.equal((svg.match(/<path /g)||[]).length,7,'three ring edges plus four lane edges');
-    for(const radius of [95,79,70,54])
-      assert(svg.includes('A '+radius+' '+radius),'missing inset lane edge '+radius);
-  });
-}
+test('both modes mount one shared ActionWheel with all seven guides',()=>{
+  const source=read('cultivation/tactical-wheel-rails.js');
+  const create=new Function(source.replace(/^export /gm,'')+';return createActionWheel;')();
+  const children=[],ring={ownerDocument:{createElement:()=>({})},append:node=>children.push(node)};
+  const wheel=create(ring);assert.equal(children[0],wheel);assert.equal(wheel.className,'tc-rightwheel-v3');
+  const svg=wheel.innerHTML.slice(0,wheel.innerHTML.indexOf('</svg>'));
+  assert.equal((svg.match(/<path /g)||[]).length,7);
+  for(const radius of [95,79,70,54])assert(svg.includes('A '+radius+' '+radius));
+  assert.equal((wheel.innerHTML.match(/data-rail=/g)||[]).length,2);
+  assert.doesNotMatch(wheel.innerHTML,/data-end|結束回合/);
+  for(const name of ['tactical-combat.js','dungeon-trial-wheel.js']){
+    const src=read('cultivation/'+name);assert.match(src,/createActionWheel\(/);
+    assert.doesNotMatch(src,/innerHTML='<svg class="tc-rw-guides"/);
+  }
+  const css=read('styles/battle-shell.css');
+  assert.match(css,/battle-action-jade\.svg/);assert.match(css,/\.tc-wheel-skill-art/);
+  assert.match(css,/\.tc-sector-end:disabled/);assert.match(css,/prefers-reduced-motion:reduce/);
+});
 
 test('actual cloned label overlays never acquire sector classes or their opaque backgrounds',()=>{
   const source=read('cultivation/tactical-wheel-rails.js');

@@ -966,7 +966,11 @@ async function main(){
           const boxes=[header.querySelector('.qa-battle-title-group'),header.querySelector('[data-battle-region="status"]'),header.querySelector('[data-battle-region="headerActions"]')].map(n=>n.getBoundingClientRect());
           const stack=root.querySelector('.qa-battle-objective-stack');
           const validHeader=boxes.every(r=>r.width>0&&r.left>=-1&&r.right<=innerWidth+1)&&boxes[0].right<=boxes[1].left+1&&boxes[1].right<=boxes[2].left+1&&!!stack&&getComputedStyle(stack).pointerEvents==='none';
-          return {validHeader,charging,map:rect('.tc-arena>canvas'),energy:rect('.tc-quarter-energy'),
+          const actionWheel=root.querySelector('[data-battle-region="actions"]');
+          const actionArt=getComputedStyle(actionWheel).backgroundImage;
+          const actionRails=actionWheel.querySelectorAll('.tc-rightwheel-v3 .tc-rw-slider').length;
+          const endButtons=actionWheel.querySelectorAll('[data-end]').length;
+          return {actionArt,actionRails,endButtons,validHeader,charging,map:rect('.tc-arena>canvas'),energy:rect('.tc-quarter-energy'),
             actions:rect('.tc-quarter-action'),visible,
             titleDisplay:getComputedStyle(root.querySelector('.tc-top')).display,
             actorDisplay:getComputedStyle(root.querySelector('.tc-actors')).display,
@@ -974,6 +978,7 @@ async function main(){
         });
         assert.equal(layout.titleDisplay,'flex','title/turn/收起 header remains visible');
         assert(layout.validHeader,'three shared header islands must not overlap or overflow');
+        assert.match(layout.actionArt,/battle-action-jade\.svg/);assert.equal(layout.actionRails,2);assert.equal(layout.endButtons,1);
         assert.equal(await quick.locator('[data-close]').isVisible(),true,'收起 stays visible');
         assert.equal(layout.actorDisplay,'none');
         assert.equal(layout.charging.total,10,'green energy bar has ten visible segments');
