@@ -961,7 +961,7 @@ async function main(){
             disabled:button.disabled,
             animation:getComputedStyle(button).animationName,
             background:getComputedStyle(button).backgroundImage,
-            lightning:root.querySelector('.tc-bolt-fill')?.getAttribute('d')};
+            lightning:!!root.querySelector('.tc-bolt-fill'),jade:getComputedStyle(root.querySelector('.qa-resource-orb')).backgroundImage,max:root.querySelector('.qa-resource-limit')?.textContent,quizCount:root.querySelectorAll('.qa-resource-orb [data-quiz]').length};
           const header=root.querySelector('[data-battle-region="header"]');
           const boxes=[header.querySelector('.qa-battle-title-group'),header.querySelector('[data-battle-region="status"]'),header.querySelector('[data-battle-region="headerActions"]')].map(n=>n.getBoundingClientRect());
           const stack=root.querySelector('.qa-battle-objective-stack');
@@ -978,10 +978,12 @@ async function main(){
         assert.equal(layout.actorDisplay,'none');
         assert.equal(layout.charging.total,10,'green energy bar has ten visible segments');
         assert.equal(layout.charging.filled,layout.charging.number,'live stamina number matches illuminated segments');
-        assert.ok(layout.charging.lightning?.includes('L 63 37'),'vector lightning path is present');
+        assert.equal(layout.charging.lightning,false,'retired lightning is absent');
+        assert.match(layout.charging.jade,/battle-resource-jade\.svg/);
+        assert.equal(layout.charging.max,'/ 10');assert.equal(layout.charging.quizCount,1);
         assert.match(layout.charging.background,/gradient/,'charging surface is a green gradient');
         assert.equal(layout.charging.ready,!layout.charging.disabled,'pulse only appears when quiz is actionable');
-        if(layout.charging.ready)assert.equal(layout.charging.animation,'tc-charge-ready-pulse');
+        if(layout.charging.ready)assert.equal(layout.charging.animation,'qa-jade-charge');
         for(const required of ['beastToggle','close','end','loadoutToggle','quiz'])
           assert(layout.visible.includes(required),'missing '+required+' control');
         assert.equal(await quick.locator('.tc-quarter-energy .tc-left-move').count(),0,'left dial is for charging only');

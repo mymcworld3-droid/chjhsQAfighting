@@ -1,9 +1,11 @@
 // Shared numeric interpreters for the only visible quarter circle:
 // the live trial wheel, not the retired dungeon-specific wheel layout.
-export function dungeonEnergySegments(){
-  return Array.from({length:10},(_,index)=>{
-    const from=(-90+index*9+1.35)*Math.PI/180;
-    const to=(-90+(index+1)*9-1.35)*Math.PI/180;
+export function dungeonEnergySegments(maximum=10){
+  const count=Number.isSafeInteger(maximum)&&maximum>0?maximum:10;
+  const step=90/count,gap=step*.15;
+  return Array.from({length:count},(_,index)=>{
+    const from=(-90+index*step+gap)*Math.PI/180;
+    const to=(-90+(index+1)*step-gap)*Math.PI/180;
     const point=angle=>[(Math.cos(angle)*90).toFixed(3),
       (100+Math.sin(angle)*90).toFixed(3)];
     const a=point(from),b=point(to);

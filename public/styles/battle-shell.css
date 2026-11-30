@@ -92,3 +92,55 @@
   :is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-battle-objective-stack{width:min(78%,340px);gap:4px;}
   :is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-battle-objective-stack [data-battle-region="objective"]{font-size:10px!important;padding:3px 7px!important;}
 }
+
+/* Stage 3 shared ResourceOrb. Artwork is an independent passive SVG asset. */
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb{
+  background:#253a32 url('/assets/interface/battle-resource-jade.svg') center/100% 100% no-repeat!important;
+  border-color:#ab956b!important;
+  box-shadow:0 -3px 14px #0c1713a8,inset 0 0 0 2px #78694d!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb::after{border-color:#d0b98555!important;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb .tc-energy-track{stroke:#15251e;stroke-width:7;opacity:1;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb [data-energy-segment]{stroke:#65736a;stroke-width:5.5;opacity:.8;stroke-linecap:butt;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb [data-energy-segment].is-filled{
+  stroke:#a6dfc2;stroke-width:5.5;opacity:1;filter:drop-shadow(0 0 2px #9ce3c1a0);
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb>[data-quiz]{
+  background:radial-gradient(circle at 22% 80%,#526e5745,#263b3150 58%,#14241c88)!important;
+  border-color:#ba9e6b80!important;
+  box-shadow:inset 0 0 0 2px #c2ac7730,inset 0 0 18px #101e1690!important;
+  color:#f2e6cc!important;animation:none!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb>[data-quiz].is-charge-ready:not(:disabled){
+  background:radial-gradient(circle at 22% 80%,#688e6a65,#344f3d55 58%,#14241c66)!important;
+  border-color:#c2d6a1!important;
+  animation:qa-jade-charge 2.4s ease-in-out infinite!important;
+}
+@keyframes qa-jade-charge{
+  0%,100%{box-shadow:inset 0 0 0 2px #bda87830,inset 0 0 15px #8ccba729;}
+  50%{box-shadow:inset 0 0 0 2px #bda87870,inset 0 0 22px #8ccba755;}
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb>[data-quiz]:disabled{filter:saturate(.66);cursor:default;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb>[data-quiz]:focus-visible{outline:2px solid #e6d8b8!important;outline-offset:-4px!important;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb .qa-resource-value{
+  position:absolute;left:7%;bottom:27%;width:64%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;pointer-events:none;
+  color:#e6d8b8;text-shadow:0 2px 5px #13251d;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb .qa-resource-title{font:600 clamp(10px,calc(var(--tc-dial)*.065),17px)/1.2 "Noto Serif TC",serif;letter-spacing:.15em;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb .qa-resource-line{display:flex;align-items:baseline;gap:3px;white-space:nowrap;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb>[data-quiz] .tc-energy-number{
+  position:static!important;inset:auto!important;min-width:0!important;width:auto!important;
+  font:600 clamp(25px,calc(var(--tc-dial)*.19),64px)/1 system-ui,sans-serif!important;
+  color:#f3ebd6!important;text-shadow:0 0 9px #a4e1be65;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb .qa-resource-limit{font:500 clamp(10px,calc(var(--tc-dial)*.075),20px)/1 system-ui,sans-serif;color:#c4cbb8;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb .tc-charge-label{
+  left:5%!important;bottom:7%!important;width:80%!important;
+  font:600 clamp(9px,calc(var(--tc-dial)*.061),15px)/1.2 system-ui,sans-serif!important;
+  color:#e6d8b8!important;
+}
+@media(prefers-reduced-motion:reduce){
+  :is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb>[data-quiz].is-charge-ready:not(:disabled){animation:none!important;}
+  :is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .qa-resource-orb [data-energy-segment]{transition:none!important;}
+}

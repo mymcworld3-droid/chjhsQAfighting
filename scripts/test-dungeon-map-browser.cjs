@@ -1087,6 +1087,11 @@ async function main(){
         return boxes.every(r=>r.width>0&&r.left>=-1&&r.right<=innerWidth+1)&&boxes[0].right<=boxes[1].left+1&&boxes[1].right<=boxes[2].left+1&&getComputedStyle(stack).pointerEvents==='none'&&(objective.hidden||boss.hidden||objective.getBoundingClientRect().bottom<=boss.getBoundingClientRect().top+1);
       });
       assert(sharedHeader,'co-op shared header and objective stack do not overlap '+viewport.width+'x'+viewport.height);
+      const orb=await a.page.evaluate(()=>{
+        const n=document.querySelector('#dungeon-map-view .qa-resource-orb');
+        return n&&{count:n.querySelectorAll('[data-energy-segment]').length,filled:n.querySelectorAll('[data-energy-segment].is-filled').length,value:Number(n.querySelector('[data-energy-number]').textContent),buttons:n.querySelectorAll('[data-quiz]').length,bolt:!!n.querySelector('.tc-bolt-fill'),art:getComputedStyle(n).backgroundImage};
+      });
+      assert(orb&&orb.count===10&&orb.filled===orb.value&&orb.buttons===1&&!orb.bolt&&orb.art.includes('battle-resource-jade.svg'),'co-op shared ResourceOrb contract');
       const claim=a.page.locator('[data-dm="claim-victory"]:not([disabled])');
       await claim.waitFor();await claim.scrollIntoViewIfNeeded();
       const rect=await claim.boundingBox();

@@ -1,10 +1,11 @@
-import {mountBattleShell} from './battle-shell.js?v=20261130-header-v2';
+import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
+import {mountBattleShell} from './battle-shell.js?v=20261130-jade-v1';
 import * as Camera from './dungeon-map-camera.js';
 import { BIOMES, drawWorld } from './dungeon-map-painter.js';
 import { getDungeonMap, moveDungeonMember, strikeDungeonBeast, castDungeonSkill, switchDungeonLoadout, moveDungeonMemberRoute, getDungeonRoom, activateDungeonPortal, enterDungeonBoss, setDungeonBossReady, rescueDungeonTeammate, guardDungeonTeammate, claimDungeonBossReward, claimDungeonManualExp } from './dungeon-room.js';
 import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
 import { DungeonQuizPanel } from './dungeon-quiz-panel.js';
-import { energyRingFill, dungeonFocusCharges, dungeonFocusEmpowers } from './dungeon-quarter-controls.js';
+import { dungeonFocusCharges, dungeonFocusEmpowers } from './dungeon-quarter-controls.js';
 import { dungeonTrialWheelHTML, bindDungeonTrialWheel, renderDungeonTrialWheel } from './dungeon-trial-wheel.js?v=20261122-rightwheel-rails-v5';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import { dungeonRoute, dungeonReachableTiles, dungeonAttackTiles, dungeonSwordRoute, dungeonSwordTiles } from './dungeon-map-actions.js';
@@ -230,22 +231,8 @@ class DungeonMapView{
     // second quiz/attack/move button with a duplicate event handler.
     const charge=root.querySelector('[data-dm="quiz"]');
     const stamina=root.querySelector('[data-dm-energy]');
-    root.querySelector('[data-dm-quarter-energy]').append(charge);
     charge.setAttribute('data-quiz','');
-    charge.replaceChildren();
-    charge.innerHTML='<svg class="tc-energy-bolt" viewBox="0 0 72 100" aria-hidden="true" focusable="false">'+
-      '<defs><linearGradient id="dm-trial-bolt-gradient" x1="0" y1="0" x2="0.95" y2="1">'+
-      '<stop offset="0%" stop-color="#fcffe5"/><stop offset="48%" stop-color="#d9ffd4"/>'+
-      '<stop offset="100%" stop-color="#8cffb4"/></linearGradient></defs>'+
-      '<path class="tc-bolt-outline" d="M 43 6 L 16 50 Q 14 54 20 54 H 37 L 26 94 L 63 37 H 43 L 50 6 Z"></path>'+
-      '<path class="tc-bolt-fill" d="M 43 6 L 16 50 Q 14 54 20 54 H 37 L 26 94 L 63 37 H 43 L 50 6 Z"></path>'+
-      '<path class="tc-bolt-glint" d="M 42 17 L 27 46 H 40"></path></svg>';
-    charge.querySelector('.tc-bolt-fill')?.setAttribute('fill','url(#dm-trial-bolt-gradient)');
-    stamina.className='tc-energy-number';stamina.setAttribute('aria-hidden','true');
-    const label=document.createElement('span');
-    label.className='tc-charge-label';label.textContent='答題充能';
-    label.setAttribute('aria-hidden','true');
-    charge.append(stamina,label);
+    mountResourceOrb(root.querySelector('[data-dm-quarter-energy]'),charge,{number:stamina,maximum:10});
     charge.setAttribute('aria-label','答題充能，可無限次個別作答');
     root.querySelector('[data-dm-strike-slot]').append(
       root.querySelector('[data-dm="strike"]'));
@@ -436,13 +423,10 @@ class DungeonMapView{
     const own=this.room?.members?.[this.uid];
     const stamina=own?.dungeonAdmin===true?10:
       Number.isSafeInteger(own?.explorationStamina)?own.explorationStamina:10;
-    const energy=this.$('[data-dm-energy]');
-    if(energy)energy.textContent=String(Math.max(0,Math.min(10,stamina)));
     const chargeLabel=this.$('[data-dm="quiz"]');
     const autoRegeneration=this.room?.mapVersion===2;
+    updateResourceOrb(this.$('[data-dm-quarter-energy]'),{value:stamina,maximum:10,label:autoRegeneration?'自由答題':'答題充能'});
     if(chargeLabel){
-      const label=chargeLabel.querySelector('.tc-charge-label');
-      if(label)label.textContent=autoRegeneration?'自由答題':'答題充能';
       chargeLabel.setAttribute('aria-label',
         (autoRegeneration?'自由答題':'答題充能')+'，能量 '+
         Math.max(0,Math.min(10,stamina))+' / 10，'+
@@ -451,8 +435,6 @@ class DungeonMapView{
           '答對增加 4 點、答錯增加 1 點，無作答次數限制'));
     }
     this.$('[data-dm-quarter-energy]').hidden=!active||!this.map;
-    this.root.querySelectorAll('[data-dm-energy-segment]').forEach((segment,index)=>
-      segment.classList.toggle('is-filled',index<energyRingFill(stamina)));
     const p=this.selfPad();
     const maximum=Number.isSafeInteger(own?.battleMaxHealth)&&
       own.battleMaxHealth>0?own.battleMaxHealth:100;

@@ -48,7 +48,7 @@ test('old onscreen panels, D-pad, map tools and legacy HUD are not in mounted HT
   assert.match(html,/dm-tactical-loadout/);
   assert.match(html,/data-dm-health/); // only hidden live-announcement node
   assert.match(html,/dm-hidden-contract/);
-  assert.match(view,/charge\.append\(stamina,label\)/);
+  assert.match(view,/mountResourceOrb\(root\.querySelector\('\[data-dm-quarter-energy\]'\),charge,\{number:stamina,maximum:10\}\)/);
   assert.doesNotMatch(view,/drawMinimap\(/);
 });
 test('the trial wheel is still operational without duplicate cast or quiz controls',()=>{

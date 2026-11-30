@@ -66,7 +66,7 @@ test('PvE follows the sketch: central map, left energy and right three actions o
     "className='tc-sector tc-sector-end'",
     "attack.innerHTML='<span>攻擊</span>'",
     "move.innerHTML='<span>移動</span>'",
-    "data-energy-number","data-energy-segment",
+    "mountResourceOrb(energy,quiz","updateResourceOrb(" ,
     "querySelector('[data-stamina]')",
     "querySelector('[data-quiz]')"
   ])assert.ok(ui.includes(marker),marker);
@@ -117,24 +117,18 @@ test('quarter-wheel battlefield shows why an action is unavailable without anoth
   assert.match(css,/background:rgba\(20,29,23,\.66\)/);
 });
 
-test('green arc has ten live curved segments and the charging button uses a crisp lightning SVG',()=>{
-  assert.match(ui,/const energySegment=i=>/);
-  assert.match(ui,/A 90 90 0 0 1/);
-  assert.match(ui,/Array\.from\(\{length:10\},\(_,i\)=>energySegment\(i\)\)/);
-  assert.match(ui,/data-energy-segment/);
-  assert.match(ui,/Number\(segment\.dataset\.energySegment\)<amount/);
-  assert.match(ui,/viewBox="0 0 72 100"/);
-  assert.match(ui,/tc-bolt-gradient/);
-  assert.match(ui,/tc-bolt-fill/);
-  assert.match(ui,/tc-bolt-glint/);
-  assert.doesNotMatch(ui,/>ϟ</);
-  assert.match(css,/\.tc-energy-ring\{/);
-  assert.match(css,/\.tc-energy-track\{/);
-  assert.match(css,/\[data-energy-segment\]\.is-filled\{/);
-  assert.match(css,/stroke:#45f48e/);
-  assert.match(css,/\.tc-quarter-energy\>\[data-quiz\]\.is-charge-ready\{/);
-  assert.match(css,/@keyframes tc-charge-ready-pulse/);
-  assert.match(css,/radial-gradient\(circle at 38% 46%,#2bb964/);
+test('shared jade ResourceOrb retains live segments, numeric stamina and charging',()=>{
+  const orb=read('cultivation/battle-resource-orb.js');
+  const style=read('styles/battle-shell.css');
+  assert.match(ui,/mountResourceOrb\(energy,quiz/);
+  assert.match(ui,/updateResourceOrb\(/);
+  assert.match(orb,/dungeonEnergySegments\(max\)/);
+  assert.match(orb,/data-energy-number/);
+  assert.match(orb,/Number\(segment\.dataset\.energySegment\)<filled/);
+  assert.doesNotMatch(ui,/tc-bolt-fill|tc-bolt-gradient/);
+  assert.match(style,/battle-resource-jade\.svg/);
+  assert.match(style,/\[data-energy-segment\]\.is-filled/);
+  assert.match(style,/qa-jade-charge/);
 });
 
 test('ready-to-answer pulse is controlled by live quiz availability and respects reduced motion',()=>{
@@ -146,7 +140,7 @@ test('ready-to-answer pulse is controlled by live quiz availability and respects
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
   assert.match(css,/animation:none!important/);
   assert.match(css,/\.tc-energy-number\{/);
-  assert.match(css,/\.tc-energy-bolt\{/);
+  assert.match(read('styles/battle-shell.css'),/qa-resource-value/);
   assert.match(ui,/data-close data-qy-nav-action="collapse" aria-label="收起戰場">收起<\/button>/);
   assert.match(css,/\.tc-top\{[\s\S]*?display:flex!important/);
 });
