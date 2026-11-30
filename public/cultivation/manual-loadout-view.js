@@ -171,6 +171,7 @@ export function renderManualLoadout(state,selectedIndex,pickerSlot,{esc,bookArt,
     '<i class="fa-solid fa-plus" aria-hidden="true"></i>';
   const cards=Array.from({length:2},(_,i)=>{
     const book=books.get(slots[i]),chosen=i===selected;
+    const mastery=book?globalThis.QAWeaponPresentation.mastery(book):null;
     const names=(book?.skills||[]).map((skill,index)=>{
       const icon=skillArt?.(skill);
       return '<span class="manual-weapon-skill '+(skill.unlocked?'is-learned':'is-locked')+
@@ -185,9 +186,14 @@ export function renderManualLoadout(state,selectedIndex,pickerSlot,{esc,bookArt,
       (book?'● 已裝備':'○ 空欄')+'</span></div>'+
       '<button type="button" class="manual-weapon-slot-picker" data-manual-pick-slot="'+i+
       '" aria-expanded="'+(pickerSlot===i)+'" aria-label="'+(book?'更換':'裝備')+'第'+(i+1)+'格武器">'+
-      '<span class="manual-weapon-slot-art">'+art(book)+'</span>'+
+      '<span class="manual-weapon-slot-art"><span class="manual-dais-ring" aria-hidden="true"></span>'+art(book)+'</span>'+
       '<span class="manual-weapon-slot-info"><strong>'+esc(book?.name||'尚未裝備武器')+'</strong>'+
-      '<small class="manual-native-school" data-weapon-realm="'+esc(book?.tierRealm||'')+'">'+esc(book?[({sword:'劍修',body:'體修'})[book.school]||'武器',book.tierRealm].filter(Boolean).join(' · '):'空欄')+'</small><span class="manual-native-level">'+esc(book?globalThis.QAWeaponPresentation.levelText(book)+'/20':'選擇武器')+'</span></span>'+
+      '<small class="manual-native-school" data-weapon-realm="'+esc(book?.tierRealm||'')+'">'+esc(book?[({sword:'劍修',body:'體修'})[book.school]||'武器',book.tierRealm].filter(Boolean).join(' · '):'空欄')+'</small>'+
+      (book?'<span class="manual-dais-stars">'+globalThis.QAWeaponPresentation.refinementStars(book)+'</span>'+
+      '<span class="manual-dais-mastery"><span>'+esc(globalThis.QAWeaponPresentation.levelText(book))+'/20</span>'+
+      (mastery.percent===null?'':'<span role="progressbar" aria-label="武器熟練度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+mastery.percent+'"><i style="width:'+mastery.percent+'%"></i></span>')+'</span>'+
+      (book.equipmentStats&&Number.isFinite(book.equipmentStats.attack)&&Number.isFinite(book.equipmentStats.maxHp)?
+        '<span class="manual-dais-stats"><span>攻擊加成 <b>+'+esc(book.equipmentStats.attack.toLocaleString('zh-TW'))+'</b></span><span>生命加成 <b>+'+esc(book.equipmentStats.maxHp.toLocaleString('zh-TW'))+'</b></span></span>':''):'<span class="manual-native-level">選擇武器</span>')+'</span>'+
       '<i class="fa-solid fa-rotate" aria-hidden="true"></i></button>'+
       (book?'<div class="manual-weapon-skill-list">'+names+'</div>':
        '<div class="manual-weapon-slot-hint">每件武器有三招，隨武器熟練度自動解鎖</div>')+

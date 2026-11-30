@@ -121,3 +121,15 @@ test('server-provided player names and skill names remain escaped',()=>{
   assert.match(view,/&lt;svg/);
   assert.match(view,/&lt;img/);
 });
+
+
+test('armory uses authoritative flat equipment bonuses, stars and mastery; empty slot invents no stats',()=>{
+  const owned={...library[0],id:'sword-wind',weaponType:'sword',level:5,refinement:2,expInLevel:25,expToNext:100,equipmentStats:{attack:125,maxHp:40}};
+  const view=ui(0,null,state({weaponIds:['sword-wind',null],library:[owned]}));
+  assert.match(view,/攻擊加成 <b>\+125<\/b>/);
+  assert.match(view,/生命加成 <b>\+40<\/b>/);
+  assert.match(view,/aria-valuenow="25"/);
+  assert.match(view,/精煉 2 星/);
+  assert.equal((view.match(/class="manual-dais-stats"/g)||[]).length,1);
+  assert.equal((view.match(/class="manual-dais-ring"/g)||[]).length,2);
+});

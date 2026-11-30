@@ -17,12 +17,15 @@ jobs:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
       - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - name: Portrait and landscape battle acceptance
         run: TACTICAL_SKETCH_ONLY=1 node scripts/test-tactical-browser.cjs
       - name: Manual training artwork stability
         if: ${{ !cancelled() }}
         run: node scripts/test-manual-training-browser.cjs
+      - name: Manual training WebKit cross-device acceptance
+        if: ${{ !cancelled() }}
+        run: MANUAL_BROWSER_ENGINE=webkit node scripts/test-manual-training-browser.cjs
       - name: Weapon dungeon entry, signed quiz, resume and victory
         if: ${{ !cancelled() }}
         run: node scripts/test-weapon-dungeons-browser.cjs
@@ -44,6 +47,7 @@ jobs:
             /tmp/tactical-browser/*.png
             /tmp/weapon-dungeon-browser/*.png
             /tmp/prism-browser/*.png
+            /tmp/manual-armory-browser/*.png
           if-no-files-found: ignore
       # Co-op dungeon map has an independent path-scoped browser workflow:
       # .github/workflows/dungeon-browser.yml. Keep battle UI failures separate.

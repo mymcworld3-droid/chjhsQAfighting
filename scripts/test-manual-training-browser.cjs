@@ -5,7 +5,8 @@
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const express=require('express');
-const {chromium}=require('playwright');
+const {chromium,webkit}=require('playwright');
+const fs=require('node:fs');
 const {database}=require('../tests/helpers/tactical-db.cjs');
 const register=require('../tactical-combat-api.cjs');
 const service=register.__test;
@@ -35,8 +36,9 @@ async function main(){
   });
   let browser;
   try{
-    browser=await chromium.launch({headless:true,args:['--no-sandbox'],
-      ...(process.env.TACTICAL_CHROMIUM?{executablePath:process.env.TACTICAL_CHROMIUM}:{})});
+    const isWebKit=process.env.MANUAL_BROWSER_ENGINE==='webkit';
+    browser=await (isWebKit?webkit:chromium).launch({headless:true,...(isWebKit?{}:{args:['--no-sandbox']}),
+      ...(!isWebKit&&process.env.TACTICAL_CHROMIUM?{executablePath:process.env.TACTICAL_CHROMIUM}:{})});
     const page=await browser.newPage({viewport:{width:393,height:852}}),errors=[];
     const requestedWeaponArt=[];
     page.on('pageerror',error=>errors.push(error.message));
@@ -246,7 +248,7 @@ async function main(){
     }
     // The main branch uses one exact card ratio in both orientations.
     // Only the collection shelf grows to occupy unused vertical space.
-    for(const [width,height] of [[393,680],[393,852],[768,1100],[1180,820],[1440,900],[844,390]]){
+    for(const [width,height] of [[393,680],[393,852],[768,1100],[1024,768],[1180,820],[1440,900],[844,390]]){
       await page.setViewportSize({width,height});
       await page.evaluate(()=>{document.querySelector('main').scrollTop=0;});
       // ResizeObserver and visualViewport resize handlers run asynchronously.
@@ -267,7 +269,7 @@ async function main(){
         return {ratio:card.width/card.height,cardWidth:card.width,cardHeight:card.height,
           gap:bottom-Math.max(equipment.bottom,library.bottom),
           rows:[...document.querySelectorAll('.manual-weapon-slot')].map(slot=>{
-            const picker=slot.querySelector('.manual-weapon-slot-picker').getBoundingClientRect();
+            const picker=slot.querySelector('.manual-weapon-slot-art').getBoundingClientRect();
             const skills=slot.querySelector('.manual-weapon-skill-list').getBoundingClientRect();
             return Math.min(picker.bottom,skills.bottom)>Math.max(picker.top,skills.top);
           })};
@@ -276,7 +278,11 @@ async function main(){
         'card aspect must match in portrait and landscape: '+width+'x'+height+': '+JSON.stringify(geometry));
       assert(geometry.gap<16,
         'collection leaves no empty space below: '+width+'x'+height+': '+geometry.gap);
-      assert(geometry.rows.every(Boolean),'equipment and skills share the same row');
+      assert(geometry.rows.every(Boolean),'large weapon art sits beside the skills');
+      const scene=await page.locator('.manual-weapon-slot').first().evaluate(slot=>{const art=slot.querySelector('.manual-weapon-slot-art').getBoundingClientRect(),info=slot.querySelector('.manual-weapon-slot-info').getBoundingClientRect();return {art:art.width,info:info.width,overlap:art.right-info.left};});
+      assert(scene.art>50&&scene.info>50&&scene.overlap<=3,'weapon art and information must not overlap: '+JSON.stringify(scene));
+      fs.mkdirSync('/tmp/manual-armory-browser',{recursive:true});
+      await page.screenshot({path:'/tmp/manual-armory-browser/'+(isWebKit?'webkit':'chromium')+'-'+width+'x'+height+'.png',animations:'disabled'});
     }
     await page.setViewportSize({width:1180,height:820});
     const outer=await page.locator('#page-training').evaluate(node=>{const s=getComputedStyle(node);return {background:s.backgroundColor,image:s.backgroundImage,shadow:s.boxShadow,radius:s.borderRadius,maxWidth:s.maxWidth};});
@@ -284,6 +290,8 @@ async function main(){
     const columns=await page.locator('.manual-weapon-grid').evaluate(node=>
       getComputedStyle(node).gridTemplateColumns.split(' ').length);
     assert.equal(columns,2,'wide landscape shows two peer weapon stages');
+    assert.equal(await page.locator('.manual-dais-ring').count(),2);
+    assert.equal(await page.locator('.manual-dais-stats').count(),2);
     assert.equal(await page.locator('.manual-weapon-slot-top').first().isVisible(),true);
     // Returning from battle always fetches fresh authoritative weapon XP.
     const refreshed=page.waitForResponse(res=>res.url().endsWith('/api/tactical/manuals')

@@ -4,7 +4,7 @@ import './manual-rules.js?v=20261125-native-main-cultivation-v1';
 import {bookArt,skillArt} from './manual-art.js';
 import {renderManualHero} from './manual-hero-view.js?v=20261126-refinement-v1';
 import {nextManualExpedition,renderManualExpedition} from './manual-expedition-guide.js';
-import {renderManualLoadout,selectSkillForSlot} from './manual-loadout-view.js?v=20261126-realm-plaque';
+import {renderManualLoadout,selectSkillForSlot} from './manual-loadout-view.js?v=20261130-moonlit-armory-v2';
 import './contextual-asset-preloader.js';
 import {filterOwnedManuals,renderManualCollectionHeader,renderManualCollectionSummary} from './manual-library-view.js?v=20261126-realm-plaque';
 import {detectManualCelebration,renderManualCelebration} from './manual-celebration.js';
@@ -97,7 +97,7 @@ function ensure(){
   }
   if(!document.getElementById('manual-training-layout-style')){
     const link=document.createElement('link');link.rel='stylesheet';
-    link.id='manual-training-layout-style';link.href='/styles/manual-training-layout.css?v=20261130-armory-stage-v1';
+    link.id='manual-training-layout-style';link.href='/styles/manual-training-layout.css?v=20261130-moonlit-armory-v2';
     document.head.append(link);
   }
   return root;
@@ -195,6 +195,7 @@ function markup(){
     </article>`
   ).join('');
   return `
+    <h2 class="manual-armory-title">修煉</h2>
     <section class="manual-library" aria-label="武器收藏">
       ${renderManualCollectionHeader(current,libraryFilter,{esc})}
       <div class="manual-book-grid" role="region" aria-label="武器收藏，可左右滑動" tabindex="0">${cards||'<p class="manual-empty">尚無此流派已取得的武器，請切換篩選查看。</p>'}</div>
