@@ -642,3 +642,87 @@ test('stage19 D1 privacy purge covers work/history/receipt and fenced owner cann
  await a.rejects(d.api.enqueue(d.input),e=>e.code==='queue-owner-unavailable');
  a.equal((await d.db.collection('adaptiveEngineBetaV1_scope').where('ownerId','==','u2').get()).size,1);
 });
+
+
+// Stage20: real D1 adapter + existing scheduler/supply/validator; no live API.
+const Prefetch=require('../adaptive-learning-engine-beta-prefetch.cjs');
+function prefetchRepo(d,{entries=[d.entry],ai=[],timing={answerMs:15000,prepareMs:15000}}={}){
+ return {loadPool:async()=>({revision:1,entries:structuredClone(entries)}),readPolicy:async()=>(await d.reg('policy','current').get()).data(),lookupRights:async(id)=>(await d.reg('rights',id).get()).data(),
+ loadHistory:async(session,owner)=>{const rows=await d.db.collection('adaptiveEngineBetaV1_dispatchState').where('ownerId','==',owner).get();return rows.docs[0]?.data()??{revision:0,recent:[]};},loadState:async()=>null,loadMetrics:async()=>[],loadSupply:async()=>structuredClone(ai),loadTiming:async()=>timing};
+}
+const prefetchPermission=()=>({education:true,questionGeneration:true,referenceGeneration:true,questionValidation:true,blindSolve:true,qualityReview:true});
+function pfRequest(d,uid='u1',sessionId='session1'){return {req:{uid},scopeId:d.input.scopeId,scopeRevision:1,sessionId,difficultyMin:2,difficultyMax:2};}
+test('stage20 persistent global and owner admission, reserve all review calls, restart and circuit expiry',async()=>{
+ const f=await fixture(),d=await durableFixture(f),scope={scopeId:d.input.scopeId,scopeRevision:1},config={...d.config,limits:{globalSlots:2,ownerSlots:1,globalCalls:3,ownerCalls:3}};
+ const b=Prefetch.createAdmission(config),one=await b.acquire({uid:'u1'},'u1',scope);
+ await a.rejects(b.acquire({uid:'u1'},'u1',scope),e=>e.code==='prefetch-capacity');
+ const two=await b.acquire({uid:'u2'},'u2',scope);
+ await b.reserve({uid:'u1'},'u1',scope,one,['generate','blind','quality']);
+ await a.rejects(b.reserve({uid:'u2'},'u2',scope,two,['blind']),e=>e.code==='prefetch-model-budget');
+ await b.spend({uid:'u1'},'u1',scope,one,'generate',100);
+ await a.rejects(b.spend({uid:'u1'},'u1',scope,one,'generate',100),e=>e.code==='prefetch-model-budget');
+ await b.report({uid:'u1'},'u1',one,{httpStatus:429});
+ const restarted=Prefetch.createAdmission(config),state=await restarted.inspect({uid:'u1'},'u1',scope);
+ a.equal(state.globalCalls,3);a.equal(state.globalInputBytes,100);a.equal(state.remainingCalls,0);a.ok(state.blockedUntil>1000);
+ await restarted.release({uid:'u1'},'u1',one);await restarted.release({uid:'u2'},'u2',two);
+ d.setTime(Prefetch.SLOT_MS+2000);a.equal((await restarted.inspect({uid:'u1'},'u1',scope)).available,1);
+ a.equal((await restarted.inspect({uid:'u1'},'u1',scope)).globalCalls,3);
+ d.setTime(86400000+1000);a.equal((await restarted.inspect({uid:'u1'},'u1',scope)).remainingCalls,3);
+});
+test('stage20 verified pool survives model outage and first question is independently ready; dispatch remains stage19',async()=>{
+ const f=await fixture(),d=await durableFixture(f),req=pfRequest(d),scope={scopeId:req.scopeId,scopeRevision:1};
+ const admission=Prefetch.createAdmission(d.config),slot=await admission.acquire(req.req,'u1',scope);
+ await admission.report(req.req,'u1',slot,{httpStatus:429});await admission.release(req.req,'u1',slot);
+ const worker=Prefetch.createWorker({...d.config,repo:prefetchRepo(d),modelAuthorize:()=>false,router:{buildTaskProviders:()=>a.fail('no model'),requestGeminiHigh:()=>a.fail('no model')}});
+ const out=await worker.tick([req]);a.equal(out[0].status,'ready');a.equal(out[0].ready,1);
+ const presented=await d.api.dispatch(out[0].workId,'prefetch-first');a.equal(presented.questionId,d.entry.question.questionId);a.equal(Object.hasOwn(presented,'answer'),false);
+ a.notEqual((await worker.tick([req]))[0].status,'ready');
+});
+test('stage20 real parameterized pipeline persists independent reviews but cannot self-approve; restart picks up real test receipt',async()=>{
+ const f=await fixture(),d=await durableFixture(f),req=pfRequest(d),scope={scopeId:req.scopeId,scopeRevision:1},repo=prefetchRepo(d,{entries:[]});
+ const expected=await Supply.createSupplyService({...repo,editor:f.editor,now:d.config.now})(d.sc,'u1',scope,{difficultyMin:2,difficultyMax:2,routes:['parametric']});
+ a.equal(expected.status,'pending-validation');const q0=expected.question;let calls=[];
+ const router={buildTaskProviders:(task,opt)=>{a.equal(opt.geminiOnly,true);return [{type:'gemini',model:'gemini-3.6-flash'}];},requestGeminiHigh:async(p,prompt,images,opt)=>{calls.push(opt.maxOutputTokens);return opt.maxOutputTokens===2048?solved({value:q0.answer.value,unit:q0.answer.unit}):JSON.stringify(qualityReply(q0));}};
+ const config={...d.config,repo,router,modelAuthorize:prefetchPermission};
+ const result=(await Prefetch.createWorker(config).tick([req]))[0];
+ a.equal(result.status,'awaiting-governance');a.deepEqual(calls.sort(),[2048,3072]);
+ const rows=await d.db.collection('adaptiveEngineBetaV1_work').where('ownerId','==','u1').get(),w=rows.docs[0].data();a.equal(w.state,'queued');a.ok(w.reviewEvidence);a.equal(w.candidate.question.validationStatus,'pending');
+ await a.rejects(d.api.dispatch(w.id,'unapproved'),e=>e.code==='queue-not-ready');
+ // Synthetic independent receipt only inside SQLite test; the worker never writes it.
+ const pending=w.candidate.question,question={...pending,validationStatus:'approved',validatorVersion:Verify.VERSION},v=w.reviewEvidence,qh=Supply.questionHash(question);
+ const approval={status:'approved',revoked:false,evidenceId:'stage20-test-only',independentAuthorizationVerified:true,questionHash:qh,pendingQuestionHash:v.questionHash,candidateHash:v.candidateHash,qualityAssessmentHash:v.qualityAssessmentHash,questionId:question.questionId,questionRevision:question.revision,validatorVersion:Verify.VERSION,policyRevision:1,independentReviewsVerified:true,privacyVerified:true,scopeVerified:true,validUntil:9999999,reviewHashes:v.reviews.map(scopeHash)};
+ const e={question,pendingQuestion:pending,templateProof:w.candidate.templateProof,referenceProofs:[],reviews:v.reviews,qualityAssessment:v.qualityAssessment,approval,governance:{version:Governance.VERSION,status:'active',revision:1,questionId:question.questionId,questionRevision:question.revision,questionHash:qh,approvalHash:scopeHash(approval)}};
+ await d.reg('question',question.questionId).set(e);await d.reg('rights',question.questionId).set({...d.rights,questionId:question.questionId,questionHash:qh,sourceKind:question.sourceKind,validUntil:9999999});
+ d.setTime(62000);const resumed=(await Prefetch.createWorker({...config,modelAuthorize:()=>false}).tick([req]))[0];
+ a.equal(resumed.status,'ready');a.equal(resumed.workId,w.id);a.equal(calls.length,2);
+ a.equal((await d.api.dispatch(w.id,'approved')).questionId,question.questionId);
+});
+test('stage20 cached legal reference uses actual Gemini-only generator then independent parallel reviews; no unapproved dispatch',async()=>{
+ const f=await fixture(),d=await durableFixture(f),{svc}=await cacheFixture(f,{generation:true}),req=pfRequest(d),gf=await generatorFixture(f,{route:'reference-guided',cache:svc,type:'numeric'});
+ const target={id:'prefetch-reference-fixture',links:[{...f.scope.conceptVersions[0],graphHash:f.scope.editor.graphHash}],primaryConceptId:f.n.id,assessmentMode:f.request.assessmentMode,difficulty:2,questionType:'numeric',prerequisiteConceptIds:[],integrationVerified:false,route:'reference-guided'};
+ let roles=[],releaseBlind,releaseQuality;const blind=new Promise(r=>releaseBlind=r),quality=new Promise(r=>releaseQuality=r);
+ const router={buildTaskProviders:(task,opt)=>{a.equal(opt.geminiOnly,true);return [{type:'gemini',model:'gemini-3.6-flash'}];},requestGeminiHigh:async(p,prompt,images,opt)=>{
+  roles.push(opt.maxOutputTokens);
+  if(opt.maxOutputTokens===4096)return JSON.stringify(gf.draft);
+  if(opt.maxOutputTokens===2048){releaseBlind();await quality;return solved({value:4,unit:''});}
+  releaseQuality();await blind;
+  return JSON.stringify(qualityReply({...gf.draft,sourceKind:'reference_guided_original',prerequisiteSkills:[]}));
+ }};
+ const worker=Prefetch.createWorker({...d.config,cache:svc,repo:prefetchRepo(d,{entries:[],ai:[target]}),router,modelAuthorize:prefetchPermission});
+ const out=(await worker.tick([req]))[0];a.equal(out.status,'awaiting-governance');a.deepEqual(roles.sort(),[2048,3072,4096]);
+ const work=(await d.db.collection('adaptiveEngineBetaV1_work').get()).docs[0].data();a.equal(work.candidate.question.sourceKind,'reference_guided_original');a.ok(work.candidate.referenceProofs.length);await a.rejects(d.api.dispatch(work.id,'no'),e=>e.code==='queue-not-ready');
+});
+test('stage20 fair owner pass, dynamic watermarks, scope fence and privacy inventory',async()=>{
+ const f=await fixture(),d=await durableFixture(f),req=pfRequest(d),worker=Prefetch.createWorker({...d.config,repo:prefetchRepo(d,{timing:{answerMs:1000,prepareMs:30000}}),modelAuthorize:()=>false,router:{buildTaskProviders:()=>a.fail('no model')}});
+ const results=await worker.tick([req,{...req,sessionId:'other'},pfRequest(d,'u2')]);a.equal(results[0].target,8);a.equal(results[1].status,'fairness-deferred');a.equal(results[0].status,'ready');a.equal(results[2].status,'ready');
+ await d.sc.append('scope',{...f.scope,revision:2});a.equal((await worker.tick([req]))[0].status,'unavailable');
+ a.ok(BetaStore.PRIVATE_COLLECTIONS.includes('adaptiveEngineBetaV1_prefetchControl'));await BetaStore.purgeOwnerBatch(d.db,'u1');
+ a.equal((await d.db.collection('adaptiveEngineBetaV1_prefetchControl').where('ownerId','==','u1').get()).size,0);a.equal((await worker.tick([req]))[0].status,'unavailable');
+});
+test('stage20 provider failure never releases candidate; subsequent approved pool works despite circuit',async()=>{
+ const f=await fixture(),d=await durableFixture(f),req=pfRequest(d),entries=[],repo=prefetchRepo(d,{entries});let calls=0;
+ const worker=Prefetch.createWorker({...d.config,repo,modelAuthorize:prefetchPermission,router:{buildTaskProviders:()=>[{type:'gemini',model:'gemini-3.6-flash'}],requestGeminiHigh:async()=>{calls++;throw Object.assign(Error('fixture rate limit'),{httpStatus:429});}}});
+ const first=(await worker.tick([req]))[0];a.notEqual(first.status,'ready');a.ok(calls>=1);
+ a.equal((await d.db.collection('adaptiveEngineBetaV1_delivery').get()).size,0);
+ entries.push(d.entry);const next=(await worker.tick([req]))[0];a.equal(next.status,'ready');a.equal((await d.api.dispatch(next.workId,'pool')).questionId,d.entry.question.questionId);
+});

@@ -12,7 +12,7 @@ const digest=(...values)=>crypto.createHash('sha256').update(JSON.stringify(valu
 const collection=kind=>PREFIX+'V1_'+kind;
 const key=(kind,v)=>kind==='scope'?v.scopeId:kind==='question'?v.questionId:kind==='source'?v.sourceId:v.id;
 const isBetaPath=path=>typeof path==='string'&&path.split('/')[0].startsWith(PREFIX);
-const PRIVATE_COLLECTIONS=Object.freeze([...privateKinds,'scopeHead','work','delivery','dispatchState'].map(collection));
+const PRIVATE_COLLECTIONS=Object.freeze([...privateKinds,'scopeHead','work','delivery','dispatchState','prefetchControl'].map(collection));
 function requireD1(db){if(!(db instanceof D1Store)||db.role!=='A')fail(403,'Beta persistence requires server-only D1 A');}
 const fenceRef=(db,owner)=>db.collection(collection('deletionFence')).doc(digest('delete',owner));
 function createStore({db,verify,testFixture=false}){

@@ -455,3 +455,6 @@ ScopeParser 輸出為 schemaVersion 1 的非持久 draft，與第2階段正式 s
 
 ### 第19階段實作界線（2026-11-30）
 重用 D1 A document store 版本 guard，server-only work/delivery/dispatchState、可信 registry current heads；所有領題同一交易重驗 scope/head/教材/先備、三審核與批准、治理/政策、來源權利與撤回、候選 hash，原子寫 presented、唯一派發 receipt 及 owner 最近20題；重播僅同 receipt 且最新證據仍有效，無答案解析。60秒 lease/3次重試/10活動工作，重啟恢復、過期與舊版本回收、可信隔離 CAS；私有資料納入刪除與 lifecycle。教師 scope 若無同交易可信 reader 預設拒絕。無批准寫入或正式 registry 初始化、公開路由、worker排程、答題或真實資料操作，20–23整合、24–25真實驗收。錯題例外仍依第18階段可信到期歷史，答題事件寫入留21–23。
+
+### 第20階段實作界線（2026-11-30）
+重用既有 planSupply 與 server-only D1 queue，tick先恢復工作，首題/低水位優先、同級依持久服務時間、每批每owner先處理一項；多owner並行，跨tick共用全域/個人槽。已驗證池優先，其次合法快取引導、固定模板與無參考原創；新候選必經三審核及獨立治理receipt，保存reviewEvidence待核准，不發未審題。D1持久配額（180秒槽、8全域/4個人且動態收緊、日400/40預留模型請求、分鐘20/6實際呼叫、output token上限預留與prompt bytes成本代理）、有限重試、429/錯誤退避與熔斷。真實搜尋、token/金額、延遲與壓力實測留24–25；不執行Grounding、不開放公開路由、未接正式啟動排程與答題資料，不部署Render、不公開Beta。

@@ -124,6 +124,16 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
      tx.set(target,w);return meta(w);
     });
    },
+   // Trusted worker inventory: metadata only, never candidate text or answers.
+   async inventory(scopeId,revision,sessionId){
+    if(!C.isId(scopeId)||!int(revision,1)||!C.isId(sessionId))fail('queue-inventory-invalid',400);
+    return run('worker',async tx=>{
+     await scope(tx,owner,scopeId,revision);
+     const rows=await tx.get(db.collection(col('work')).where('ownerId','==',owner).where('scopeId','==',scopeId).where('scopeRevision','==',revision).where('state','in',active).limit(MAX_ACTIVE+1));
+     if(rows.size>MAX_ACTIVE)fail('queue-capacity');
+     return rows.docs.map(row=>row.data()).filter(w=>w.sessionId===sessionId).map(w=>({...meta(w),notBefore:w.notBefore??0,conceptIds:w.conceptIds,assessmentMode:w.assessmentMode,difficulty:w.difficulty,questionId:w.candidate?.question.questionId??null,hasCandidate:Boolean(w.candidate),awaitingGovernance:Boolean(w.reviewEvidence)}));
+    });
+   },
    async claim(id,claimKey){
     if(!C.isId(claimKey))fail('queue-claim-invalid',400);
     const token=uuid();if(!C.isId(token))fail('queue-token-invalid',503);
@@ -133,19 +143,19 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
      if(leased.includes(w.state)&&w.leaseUntil>at){
       if(w.claimKey!==claimKey)fail('queue-already-leased');
       // Write guard on replay: D1 read-only transactions have no commit fence.
-      tx.set(target,w);return {...meta(w),lease:w.lease,candidate:w.candidate};
+      tx.set(target,w);return {...meta(w),lease:w.lease,candidate:w.candidate,reviewEvidence:w.reviewEvidence??null};
      }
      if(leased.includes(w.state))w=reset(w,at,'lease-expired');
      if(w.state==='failed'){tx.set(target,w);return meta(w);}
-     if(w.state!=='queued')fail('queue-not-claimable');
+     if(w.state!=='queued'||(w.notBefore??0)>at)fail('queue-not-claimable');
      w={...w,state:w.candidate?'validating':'fetching',lease:token,leaseUntil:at+LEASE_MS,claimKey,lastOp:null,updatedAt:at};
-     tx.set(target,w);return {...meta(w),lease:token,candidate:w.candidate};
+     tx.set(target,w);return {...meta(w),lease:token,candidate:w.candidate,reviewEvidence:w.reviewEvidence??null};
     });
    },
    async advance(id,token,action,input=null){
-    if(!['generate','validate','renew','retry','reject','ready'].includes(action))fail('queue-action-invalid',400);
-    if(action!=='validate'&&input!==null)fail('queue-action-invalid',400);
-    const c=action==='validate'?candidate(input):null,op=hash([token,action,c]);
+    if(!['generate','validate','renew','retry','reject','ready','review','defer'].includes(action))fail('queue-action-invalid',400);
+    if(!['validate','review'].includes(action)&&input!==null)fail('queue-action-invalid',400);
+    const c=action==='validate'?candidate(input):null,op=hash([token,action,c,action==='review'?input:null]);
     return run('worker',async tx=>{
      let w=await work(tx,owner,id);const s=await scope(tx,owner,w.scopeId,w.scopeRevision),target=ref('work',owner,id),at=clock();
      if(action!=='renew'&&w.lastOp===op){tx.set(target,w);return meta(w);}
@@ -154,9 +164,23 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
      else if(action==='validate'&&['fetching','generating'].includes(w.state)){
       await checkScope(tx,owner,s,w,c.question);
       if(w.candidate&&w.candidateHash!==candidateHash(c))fail('queue-candidate-immutable');
+      // Concurrent preparations cannot reserve equivalent pending content.
+      const others=await tx.get(db.collection(col('work')).where('ownerId','==',owner).where('scopeId','==',w.scopeId).where('scopeRevision','==',w.scopeRevision).where('state','in',active).limit(MAX_ACTIVE+1));
+      const recent=others.docs.map(x=>x.data()).filter(x=>x.id!==w.id&&x.candidate).map(x=>({questionId:x.candidate.question.questionId,structureFingerprint:x.candidate.question.structureFingerprint,fingerprints:G.fingerprints(x.candidate.question)}));
+      // The queue may have two identical verified pool reservations under the
+      // existing stage19 contract; dispatch remains the final atomic dedup gate.
+      if(w.idempotencyKey.startsWith('prefetch:')&&!G.recentDecision(c.question,null,{recent},at).allowed)fail('queue-prefetch-duplicate');
       w={...w,state:'validating',candidate:c,candidateHash:candidateHash(c)};
+     }else if(action==='review'&&w.state==='validating'){
+      if(!input||input.status!=='pending-governance'||input.candidateHash!==w.candidateHash||input.questionHash!==hash(w.candidate.question)||input.usableForDelivery!==false||!Array.isArray(input.reviews)||input.reviews.length!==3||!same(input.reviews.map(x=>x.stage),['deterministic','blind-solve','quality'])||!input.reviews.every(x=>C.validate('review',x).decision==='passed'&&x.questionHash===input.questionHash)||hash(input.qualityAssessment)!==input.qualityAssessmentHash)fail('queue-review-invalid');
+      // A review is NOT an approval. Preserve only the known result fields.
+      const evidence={status:input.status,candidateHash:input.candidateHash,questionHash:input.questionHash,reviews:input.reviews,qualityAssessment:input.qualityAssessment,qualityAssessmentHash:input.qualityAssessmentHash,usableForDelivery:false};
+      if(w.reviewEvidence&&hash(w.reviewEvidence)!==hash(evidence))fail('queue-review-immutable');
+      w={...w,reviewEvidence:evidence};
+     }else if(action==='defer'&&w.idempotencyKey.startsWith('prefetch:')){
+      w={...w,state:'queued',lease:null,leaseUntil:null,claimKey:null,notBefore:at+60000};
      }else if(action==='renew')w={...w,leaseUntil:at+LEASE_MS};
-     else if(action==='retry')w=reset(w,at,'worker-retry');
+     else if(action==='retry'){w=reset(w,at,'worker-retry');if(w.idempotencyKey.startsWith('prefetch:'))w.notBefore=at+Math.min(60000,1000*2**w.retryCount);}
      else if(action==='reject')w={...w,state:'rejected',lease:null,leaseUntil:null,claimKey:null,failure:'validation-rejected'};
      else if(action==='ready'&&w.state==='validating'){
       const verified=await registry(tx,w,at);await checkScope(tx,owner,s,w,verified.question,verified.e.qualityAssessment);

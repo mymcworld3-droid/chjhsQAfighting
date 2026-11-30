@@ -2,7 +2,7 @@
 
 規格：V1.2，docs/adaptive-learning-engine-beta.md（文末 V1.2 優先條款）。
 目標分支：main。基準提交：`8614dff06518962901e123a010dbfddc5d37a453`（2026-11-28）。
-階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：18（不含延後外部驗收）；當前第 19 階段：**in_progress，程式提交後待 CI**。
+階段 0｜最新 main 盤點與架構基線：**passed**。階段 1｜Beta 入口及功能開關：**passed**。階段 2A｜共用資料契約與隔離基礎：**passed**。階段 2B｜程式層級隱私清除、資料層及回滾：**passed**（正式部署驗收依使用者指示延至第 25 階段，仍未驗證）。第 3A 階段：**passed**（798b63a 的 21/21 CI 全綠）。第 3B 階段：**工程驗收 passed；外部驗收 deferred/blocked**（標準 Gemini Google Search Grounding 的使用與年齡條款不符本案分析/共享目的；Brave 不再是必要依賴；Wikimedia 真實搜尋及章節擷取通過，數學/物理及化學速率計量單題候選與頁級授權訊號通過；初速率法、單題人工證據及適齡 AI 待驗收）。最新通過工程開發階段：19（不含延後外部驗收）；當前第 20 階段：**in_progress，程式提交後待 CI**。
 本文件與測試修正為同一提交；提交 SHA 由 `git log -1 --format=%H -- docs/adaptive-learning-engine-progress.md` 或 GitHub 檔案歷史取得，不在提交內容內自我引用雜湊。Beta 僅完成獨立開發預覽入口；正式環境未啟用。
 
 ## 0A. 實際程式盤點與重用清單
@@ -413,3 +413,11 @@
 - 七項新增 SQLite 實際 D1 adapter fixture：並行 enqueue/claim/dispatch、跨帳號、lease續租/重啟/重試/取消、scope 競態回收、治理／權利／版本、來源撤回競態、資料刪除 fence；只使用合成測試 registry，不寫正式 D1，不部署 Render、不公開Beta。CI待查。
 
 - 第19階段 59a71f9 初輪完整回歸 3648 tests／3646 pass／1 fail／1 skipped，七項19新增D1測試全通過。唯一失敗為既有 lifecycle 全種類清除測試固定30次掃描上限，新增3個私有種類後不足以掃完整輪。依每種類3筆fixture加1空頁推導4×PRIVATE_COLLECTIONS.length上限，保留完整cycle、每種類刪除及保留live/disabled/shared斷言，不修改正式清除邏輯、不跳過測試。修正後必要CI待查。
+
+
+## 第20階段｜並行預取與安全降級（2026-11-30）
+- 第19階段修正7746da9：21/21 CI success，3648 tests／3647 pass／0 fail／1 skipped，新增七組D1及既有 lifecycle 均通過。
+- 新增 server-only createWorker/tick，沿用 planSupply（低4、目標5–8、上限10、動態最多4），首題優先、缺題優先、同級依持久 lastServedAt，每批每owner先處理一項以公平；多owner工作並行，重複tick可使用全域/個人槽。每次先回收過期舊scope與租約，重啟優先處理持久候選或同目標重新規劃，審核全通過但無獨立receipt保留reviewEvidence、延後60秒再查；不重做審核、不自行批准。第19階段原子dispatch gate不變，並行候選增加工作內去重。
+- 依序已驗證池→合法參考快取引導→固定參數模板→無參考原創。生成與審核透過實際14/16/17模組，Gemini-only且各自授權，雙審核並行；參數題也需雙審核和獨立receipt。模型熔斷可選既有合法已驗證池；缺合法來源/配額/審核時顯示準備中、供應不足、稍後重試，不派發替代未審題。無實際搜尋或Grounding請求，搜尋與實際供應商費用驗證留24–25。
+- D1共用預取 admission 180秒槽、全域8/每人最多4，依planSupply收緊；UTC日全域400/每人40模型請求預留、每分鐘20/6實際呼叫、output上限預留1600000/160000、prompt bytes日限24000000/2400000（均可向下配置），生成完整預留3角色、模板2角色，角色一次性消耗、未用不退還以防重啟繞限；429及連續錯誤持久退避/jitter與熔斷，成功不清未到期冷卻。這些為保守工程成本代理，非實際計費金額或token用量。個人quota記錄加入刪除清單，全域只存不含UID的限時槽及總量。每次付費請求前核對身份、scope head、授權及持久配額。正式啟動排程與授權repo、作答速度實測及管理介面未接，tick是可信server orchestration入口；21–23接用戶答題與持久掌握資料，24–25實測效能/真人/供應商合約，不部署Render、不開Beta。
+- 新增六組SQLite/D1工程測試：全域配額重啟與熔斷、已驗證池離線、參數審核待治理/重啟、真人參考引導與雙審核並行、多人公平/動態水位/隱私、API故障降級。合成receipt僅test fixture。CI待查。
