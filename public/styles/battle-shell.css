@@ -1,0 +1,31 @@
+/* Shared battle shell V1, stage 1.
+   The legacy renderer owns board size, controls, safe-area geometry and modal
+   stacking. These rules intentionally do not resize or cover the Canvas.
+   The header retains its layout reservation until stage 2 validates all sizes. */
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout{
+  --battle-surface:#222c25;
+  --battle-text:#e9dfc7;
+  --battle-muted:#c6b99c;
+  --battle-layer-controls:3;
+  --battle-layer-header:11;
+  background:var(--battle-surface)!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="header"]{
+  background:transparent!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+  z-index:var(--battle-layer-header)!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="title"]{
+  color:var(--battle-text)!important;
+  text-shadow:0 2px 8px #0009;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="status"]{
+  color:var(--battle-muted)!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="stage"],
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout .dm-shell{
+  background:var(--battle-surface)!important;
+}
+/* No decorative layer may intercept a board gesture. The actual scene
+   atmosphere and independent header groups are later, separately tested work. */

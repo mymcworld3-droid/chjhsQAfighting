@@ -1,3 +1,4 @@
+import {mountBattleShell} from './battle-shell.js?v=20261130-shell-v1';
 import * as Camera from './dungeon-map-camera.js';
 import { BIOMES, drawWorld } from './dungeon-map-painter.js';
 import { getDungeonMap, moveDungeonMember, strikeDungeonBeast, castDungeonSkill, switchDungeonLoadout, moveDungeonMemberRoute, getDungeonRoom, activateDungeonPortal, enterDungeonBoss, setDungeonBossReady, rescueDungeonTeammate, guardDungeonTeammate, claimDungeonBossReward, claimDungeonManualExp } from './dungeon-room.js';
@@ -248,6 +249,13 @@ class DungeonMapView{
     charge.setAttribute('aria-label','答題充能，可無限次個別作答');
     root.querySelector('[data-dm-strike-slot]').append(
       root.querySelector('[data-dm="strike"]'));
+    mountBattleShell(root,'dungeon',{
+      header:root.querySelector('.dm-head'),title:root.querySelector('[data-dm-title]'),
+      status:root.querySelector('[data-dm-clock]'),headerActions:root.querySelector('.dm-head-actions'),
+      stage,resource:root.querySelector('[data-dm-quarter-energy]'),
+      actions:root.querySelector('[data-dm-wheel]'),objective:root.querySelector('[data-dm-objective]'),
+      overlay:root.querySelector('[data-dm-inspector]')
+    });
     document.body.append(root);
     this.root=root;this.stage=stage;
     this.canvas=root.querySelector('[data-dm-world]');

@@ -1,3 +1,4 @@
+import {mountBattleShell,unmountBattleShell} from './battle-shell.js?v=20261130-shell-v1';
 import './weapon-presentation.js';
 import './battle-presentation.js';
 import './question-presentation.js';
@@ -499,7 +500,7 @@ function ensure(){
 function destroyRenderer(){renderer?.destroy();renderer=null;}
 function renderHub(){
   hideBossBanner();bossTransitionPending=null;
-  destroyRenderer();beastInspector?.reset();sealInspector?.reset();root.classList.remove('tc-quarter-layout');
+  destroyRenderer();beastInspector?.reset();sealInspector?.reset();root.classList.remove('tc-quarter-layout');unmountBattleShell(root);
   $('[data-title]').textContent='鬥法論道';$('[data-turn]').textContent='';
   $('[data-main]').className='tc-main tc-hub';
   $('[data-main]').innerHTML=`<div class="tc-hub-config">
@@ -1172,6 +1173,13 @@ function buildGame(){
     });
     command.prepend(energy,actions);
   }
+  if(state?.mode==='pve')mountBattleShell(root,'trial',{
+    header:$('.tc-top'),title:$('[data-title]'),status:$('[data-turn]'),
+    headerActions:$('.tc-top-right'),stage:$('[data-main]'),
+    resource:$('.tc-quarter-energy'),actions:$('.tc-quarter-action'),
+    objective:$('[data-objective]'),overlay:$('[data-modal]')
+  });
+  else unmountBattleShell(root);
   renderer=new TacticalRenderer($('canvas'),p=>{if(!busy){
     const step=tutorialStep(),target=R.TUTORIAL_STAGE1;
     if(step===4||step===6){notice('請先點選右環外圈的武器名稱或「攻擊」。');return;}
@@ -1262,7 +1270,7 @@ function paint({preserveModal=false}={}){
   if(state.status==='active')void refreshBattleLoadouts();
   $('[data-title]').textContent=state.weaponDungeon?state.trial.title:state.mode==='pve'?'問道試煉':'鬥法論道';
   if(state.status==='waiting'){
-    destroyRenderer();root.classList.remove('tc-quarter-layout');$('[data-main]').className='tc-main tc-waiting';
+    destroyRenderer();root.classList.remove('tc-quarter-layout');unmountBattleShell(root);$('[data-main]').className='tc-main tc-waiting';
     $('[data-main]').innerHTML=`<div><h2>配對中…</h2><p>也可將代碼傳給道友加入。</p><code>${esc(state.id.replace('arena-',''))}</code><button type="button" data-copy>複製代碼</button><button type="button" data-leave>取消配對</button></div>`;return;
   }
   if(state.status==='active'&&warmedCombatAudioRoomId!==state.id){
@@ -2489,7 +2497,7 @@ function close(){
   sealPeekPosition=null;sealGuideForced=false;
   beastInspector?.dismiss();sealInspector?.reset();
   window.QATrialQuestion?.close();keyboardGuard?.blur();quizContext?.abort.abort();quizContext=null;window.currentTacticalQuiz=null;pairGeneration++;preloadedTacticalQuestions=null;pairQuestions=[];pairChoices=[];pairReviews=[];pairDisplayIndex=0;pairFollowupPromise=null;pairFollowupError='';pairWhiteboardInk.clear();closePairWhiteboard();autoQuizKey='';epoch++;opened=false;busy=false;manualRecapCache=null;manualRecapLoadingKey='';battleMasteryBaseline=null;clearLiveManualXp();clearTimeout(poll);clearInterval(clock);hideModal();destroyRenderer();
-  root.hidden=true;root.classList.remove('tc-quarter-layout');document.body.classList.remove('tactical-open');lastTrigger?.focus?.();
+  root.hidden=true;root.classList.remove('tc-quarter-layout');unmountBattleShell(root);document.body.classList.remove('tactical-open');lastTrigger?.focus?.();
   if(completedFirstStage)tutorialEvent('battle-closed');
   if(battleChannel==='weapon-dungeon')window.dispatchEvent(new CustomEvent('xiuxian:weapon-dungeon-closed'));
 }
