@@ -39,7 +39,7 @@ let playwright;try{playwright=require('playwright');}
 catch(_){playwright=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');}
 const app=express();app.use(express.json());
 const map=generateDungeonLayout('stage6-browser-visual-1');
-let room=null,clockLoop=null;const watchers=new Set(),requests=[];
+let room=null,clockLoop=null,fixtureFrozen=false;const watchers=new Set(),requests=[];
 const victoryReceipts=new Set(),playerRewards={a:{gold:0,cultivation:0},b:{gold:0,cultivation:0}};
 const victoryArchives=new Map(),victoryInbox={a:[],b:[]};
 function archiveVictory(){
@@ -99,7 +99,7 @@ const publish=()=>{
   for(const res of watchers)res.write(payload);
 };
 const advanceWorld=()=>{
-  if(room?.status!=='assembled')return;
+  if(fixtureFrozen||room?.status!=='assembled')return;
   const patch=AI.advanceWorld(room,currentMap(),Date.now());
   if(!patch)return;
   room={...room,...patch,revision:room.revision+1};
@@ -888,7 +888,7 @@ async function main(){
     })();
     assert.ok(lane,'the generated dungeon must contain five contiguous open squares');
     const savedParty=clone(room.members),savedBeasts=clone(room.enemies);
-    clearInterval(clockLoop);clockLoop=null;
+    clearInterval(clockLoop);clockLoop=null;fixtureFrozen=true;
     activeManual=dragonRecord;
     room.enemies=[];
     room.members.a={...room.members.a,accessScore:200,
@@ -992,6 +992,7 @@ async function main(){
     room.members.a={...room.members.a,
       ...SkillCombat.initialCombatLoadout(room.members.a,manualRecord)};
     room.revision++;publish();
+    fixtureFrozen=false;
     clockLoop=setInterval(()=>{if(room?.status==='assembled')advanceWorld();},1000);
     clockLoop.unref?.();
 
@@ -1091,15 +1092,38 @@ async function main(){
     },null,{timeout:7000});
     room.enemies[0].attack=null;room.revision++;publish();
 
-    // A server-authorized basic attack resolves on the 2x2 boss footprint,
-    // archives one victory, then both players can claim their own prize.
+    // The realtime clock/telegraph checks above already exercise autonomous
+    // combat. Freeze only this deliberately low-HP fixture, including /clock,
+    // to avoid racing the real input against another world update.
+    fixtureFrozen=true;
+    const bossPosition=room.enemies[0].position;
+    const bossTarget={x:bossPosition.x,y:bossPosition.y+1};
+    const bossFrom={x:bossPosition.x,y:bossPosition.y+2};
+    assert.ok(bossFrom.y<bossMap.height&&bossMap.tiles[bossFrom.y*bossMap.width+bossFrom.x]);
     room.enemies[0].battleHealth=20;
-    room.members.a.position={x:11,y:8};
+    room.members.a.position=bossFrom;
     room.revision++;publish();
-    await a.page.waitForFunction(()=>document.querySelector('[data-dm-boss-progress]')
-      ?.getAttribute('aria-valuenow')==='20',null,{timeout:8000});
-    await clickTile(a.page,{x:11,y:8},{x:11,y:7},bossMap);
-    await a.page.locator('[data-dm-victory]:not([hidden])').waitFor({timeout:9000});
+    const bossPulse=setInterval(publish,500);
+    try{
+      await a.page.waitForFunction(()=>document.querySelector('[data-dm-boss-progress]')
+        ?.getAttribute('aria-valuenow')==='20',null,{timeout:15000});
+      await a.page.waitForFunction(from=>{
+        const canvas=document.querySelector('[data-dm-world]');
+        const visual=canvas?.dataset.visualHero?.split(',').map(Number);
+        return canvas?.dataset.motion==='idle'&&(!visual||(Math.abs(visual[0]-from.x)<.01&&Math.abs(visual[1]-from.y)<.01));
+      },bossFrom,{timeout:15000});
+      await clickSector(windOuter);await windInner.waitFor();await clickSector(windInner);
+      await a.page.waitForFunction(()=>document.querySelector('[data-dm-wheel] [data-skill-id="wind-slash"]')?.getAttribute('aria-pressed')==='true');
+      const attackResponse=a.page.waitForResponse(response=>{
+        if(!response.url().endsWith('/api/dungeon/room')||response.request().method()!=='POST')return false;
+        try{return response.request().postDataJSON().action==='skill';}catch{return false;}
+      },{timeout:15000});
+      await clickTile(a.page,bossFrom,bossTarget,bossMap);
+      const attack=await attackResponse,body=await attack.json();
+      assert.equal(body.ok,true,'boss skill must be accepted: '+(body.error||''));
+      assert.equal(room.bossEncounter.status,'defeated','real server skill must defeat the boss before showing victory');
+      await a.page.locator('[data-dm-victory]:not([hidden])').waitFor({timeout:15000});
+    }finally{clearInterval(bossPulse);fixtureFrozen=false;}
     await b.page.locator('[data-dm-victory]:not([hidden])').waitFor({timeout:9000});
     await a.page.waitForFunction(()=>document.querySelector('[data-dm-world]')?.dataset.battleBackground?.endsWith('-boss'));
     // Resize the actual victory UI before the reward claim, not a static mockup.
