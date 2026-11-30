@@ -1159,8 +1159,8 @@ function paint({preserveModal=false}={}){
     objectiveNode.textContent=objective.completed&&!state.weaponDungeon&&!me.answered?'目標完成 · 請先作答一題':text;
   }
   $('[data-actors]').innerHTML=state.actors.map(a=>`<div class="tc-actor ${a.uid===uid?'is-self':''} ${a.hp<=0?'is-down':''}" aria-label="${esc(a.name)}，生命 ${a.hp} / ${a.maxHp}"><div><b>${esc(a.name)}</b><span>${globalThis.QABattlePresentation.health(a).text}</span></div>${globalThis.QABattlePresentation.healthMarkup(a)}${a.bot&&!isDemonDomain()?`<small>${Manuals.realmForStage(a.level).name}境 · 功法 +${Manuals.expForBeast(a.level)} EXP</small>`:''}${a.shield||a.slow?`<small>${[a.shield?'護盾 '+a.shield:'',a.slow?'緩速':''].filter(Boolean).join(' · ')}</small>`:''}</div>`).join('');
-  $('[data-combat-info]').innerHTML=state.actors.filter(a=>a.hp>0&&a.intent).map(a=>'<p><b>'+esc(a.name)+'</b><span>'+esc(a.intent.text)+'</span></p>').join('');
-  $('[data-stamina]').innerHTML=`<b>體力 <strong>${me.stamina}</strong><span> / ${R.LIMITS.stamina}</span></b><div>${Array.from({length:10},(_,i)=>`<i class="${i<me.stamina?'filled':''}"></i>`).join('')}</div><small>出手 ${me.attacks}/${R.attackLimit(me)}</small>`;
+  $('[data-combat-info]').innerHTML=isDemonDomain()?'':state.actors.filter(a=>a.hp>0&&a.intent).map(a=>'<p><b>'+esc(a.name)+'</b><span>'+esc(a.intent.text)+'</span></p>').join('');
+  $('[data-stamina]').innerHTML=`<b>體力 <strong>${me.stamina}</strong><span> / ${R.LIMITS.stamina}</span></b><div>${Array.from({length:10},(_,i)=>`<i class="${i<me.stamina?'filled':''}"></i>`).join('')}</div><small>${isDemonDomain()?'每秒 +1 體力':`出手 ${me.attacks}/${R.attackLimit(me)}`}</small>`;
   if(root.classList.contains('tc-quarter-layout')){
     const amount=Math.max(0,Math.min(R.LIMITS.stamina,me.stamina));
     updateResourceOrb($('.tc-quarter-energy'),{value:amount,maximum:R.LIMITS.stamina,label:isDemonDomain()?'每秒 +1 體力':state.mode==='pvp'?`雙方答題（${me.questions}/${R.LIMITS.questions}）`:`答題充能（${me.questions}/${R.LIMITS.questions}）`});

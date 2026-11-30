@@ -44,10 +44,11 @@ test('safe zone protects spawn and prevents combat inside',()=>{
   assert.equal(R.canOccupy(s,beast,{x:4,y:13}),false);
   assert.throws(()=>R.apply(s,hero.uid,{type:'attack',x:6,y:13}),/安全區/);
   beast.intent={kind:'attack',cells:[{x:hero.x,y:hero.y}],origin:{x:beast.x,y:beast.y},shape:'line',power:100};
-  const next=R.apply(s,hero.uid,{type:'end'});
+  const next=R.demonBeastStep(s,beast.uid);
   assert.equal(next.actors[0].hp,hero.maxHp);
   assert.equal(next.actors[1].x,beast.x);
-  assert.equal(next.actors[1].intent.kind,'wait');
+  assert.equal(next,s);
+  R.prepareIntents(s);assert.equal(s.actors[1].intent.kind,'wait');
   const outside=R.apply(s,hero.uid,{type:'move',x:5,y:13});
   assert.equal(D.inSafeZone(outside,outside.actors[0]),false);
   const back=R.apply(outside,hero.uid,{type:'move',x:4,y:13});
@@ -101,4 +102,31 @@ test('movement and attacks are not limited by enemy actions; safety holds for re
   const again=R.apply(moved,h.uid,{type:'move',x:4,y:14});
   assert.equal(D.inSafeZone(again,again.actors[0]),true);
   assert.equal(R.demonBeastStep(again,again.actors[1].uid),again);
+});
+
+test('a beast moves into range and attacks immediately on its first action without telegraphs',()=>{
+  const s=create(),h=s.actors[0],m=s.actors[1];
+  Object.assign(h,{x:5,y:13});Object.assign(m,{x:8,y:13});
+  R.prepareIntents(s);
+  assert.ok(s.actors.filter(a=>a.bot).every(a=>a.intent?.cells.length===0));
+  const beforeHp=h.hp;
+  const next=R.demonBeastStep(s,m.uid,1000),beast=next.actors[1];
+  assert.notEqual(beast.x,m.x);assert.ok(next.actors[0].hp<beforeHp);
+  assert.ok(next.events.some(e=>e.type==='monster-move'&&e.actor===m.uid));
+  assert.ok(next.events.some(e=>e.type==='monster-attack'&&e.actor===m.uid));
+  assert.ok(next.actors.filter(a=>a.bot).every(a=>!a.intent?.cells.length));
+});
+test('a beast that cannot reach attack range moves but does not deal damage',()=>{
+  const s=create(),h=s.actors[0],m=s.actors[1];
+  Object.assign(h,{x:5,y:13});Object.assign(m,{x:13,y:13});
+  R.prepareIntents(s);
+  const next=R.demonBeastStep(s,m.uid,1000);
+  assert.equal(next.actors[0].hp,h.hp);
+  assert.notEqual(next.actors[1].x,m.x);
+  assert.ok(!next.actors[1].intent.cells.length);
+});
+test('ordinary trials still prepare attack warnings',()=>{
+  const s=create();s.demonDomain=false;s.demonRealtime=false;
+  Object.assign(s.actors[0],{x:5,y:13});Object.assign(s.actors[1],{x:6,y:13});
+  R.prepareIntents(s);assert.equal(s.actors[1].intent.kind,'attack');assert.ok(s.actors[1].intent.cells.length);
 });

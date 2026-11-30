@@ -1755,6 +1755,7 @@
       s.objective.hazards=active&&s.turn%SEAL_TYPES.hazard.triggerEveryTurns===0?[point(hero)]:[];
     }
     for(const m of s.actors.filter(a=>a.bot&&alive(a)&&(!onlyUid||a.uid===onlyUid))){
+      if(s.demonRealtime){m.intent={kind:'wait',cells:[],text:demonSafe(s,hero)?'安全區外等待':dist(m,hero)>9?'尚未察覺修士':'自由行動'};continue;}
       if(s.demonDomain&&(demonSafe(s,hero)||dist(m,hero)>9)){m.intent={kind:'wait',cells:[],text:demonSafe(s,hero)?'安全區外等待':'尚未察覺修士'};continue;}
       if(soloDungeonBeast(s,m)){
         // The preceding action (or start-of-window interruption) owns this warning.
@@ -2131,12 +2132,24 @@
     const hero=state.actors[0],beast=state.actors.find(a=>a.uid===uid&&a.bot&&alive(a));
     if(!beast||demonSafe(state,hero)||dist(beast,hero)>9)return state;
     const s=clone(state),m=s.actors.find(a=>a.uid===uid),h=s.actors[0];
-    // An unalerted beast first telegraphs; a prepared beast executes only
-    // its own warning, then prepares the next one without rewriting others.
-    if(m.intent?.kind!=='wait'||!['尚未察覺修士','安全區外等待'].includes(m.intent.text))
+    // The world clock triggers a complete move + immediate attack. No
+    // committed telegraph exists; attack geometry is evaluated after movement.
+    const profile=monsterProfileFor(m),attack=profile.attack;
+    const route=monsterRoute(s,m,h),destination=route.at(-1);
+    m.slow=0;
+    if(route.length>1){
+      m.x=destination.x;m.y=destination.y;
+      log(s,m.name+'以'+profile.moveName+'移動','monster-move',{actor:m.uid,path:route,animation:{kind:'move',style:profile.move.kind}});
+    }
+    const cells=monsterCells(s,m,h,profile).filter(p=>!demonSafe(s,p));
+    if(alive(h)&&dist(m,h)>=(profile.move.minDistance||0)&&cells.some(p=>key(p)===key(h))){
+      // The shared attack executor preserves damage, knockback, slow and VFX.
+      // Its intent is transient within this atomic action, not a warning.
+      m.intent={kind:'attack',origin:point(m),target:point(h),cells,shape:attack.shape,power:attack.power||1,slow:!!attack.slow,push:attack.push||0};
       monsterTurn(s,m,h);
+    }
+    m.intent={kind:'wait',cells:[],text:demonSafe(s,h)?'安全區外等待':'自由行動'};
     checkFinished(s);
-    if(s.status==='active')prepareIntents(s,false,uid);
     s.revision++;s.updatedAtMs=now;return s;
   }
   function demonPlayerPulse(state,now=Date.now()){

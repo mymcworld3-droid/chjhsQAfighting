@@ -381,7 +381,7 @@ export class TacticalRenderer{
       Targets.derive(state,uid,mode,selection?.first?{...this.hoverSelection,first:selection.first}:this.hoverSelection,R,this.threatPlan,this.displaySkillPreview):null;
     const alert=this.canvas.parentElement?.querySelector('[data-threat-a11y]');
     if(state.mode==='pve'){
-      const message=this.threatPlan.description+
+      const message=state.demonRealtime?'靈獸接近後即時攻擊，沒有攻擊預警。':this.threatPlan.description+
         '。紅色斜紋框為目前預告範圍，青綠標記只能避開目前已標示的危險格。';
       this.canvas.setAttribute('aria-description',message+
         (this.targetPlan?'。選取目標：'+this.targetPlan.label+'。'+this.targetPlan.hint:'')+
@@ -398,8 +398,8 @@ export class TacticalRenderer{
       }
       this.canvas.dataset.threatCells=String(this.threatPlan.cells.length);
       this.canvas.dataset.threatened=String(this.threatPlan.playerThreatened);
-      if(alert&&alert.textContent!==this.threatPlan.description)
-        alert.textContent=this.threatPlan.description;
+      const threatMessage=state.demonRealtime?'':this.threatPlan.description;
+      if(alert&&alert.textContent!==threatMessage)alert.textContent=threatMessage;
     }else{
       this.canvas.removeAttribute('aria-description');
       this.canvas.removeAttribute('aria-keyshortcuts');
@@ -945,9 +945,9 @@ export class TacticalRenderer{
     }
     if(!animating){
       for(const e of s.effects)for(const p of e.cells)fill(p,'#9b7aec55','#d5b8ff');
-      if(s.mode==='pve')Threats.drawGround(c,this.threatPlan,
+      if(s.mode==='pve'&&!s.demonRealtime)Threats.drawGround(c,this.threatPlan,
         {ox,oy,cell,width:s.width,height:s.height});
-      else{
+      else if(!s.demonRealtime){
         c.setLineDash([3,3]);
         for(const a of s.actors.filter(a=>a.bot&&R.alive(a)))
           for(const p of a.intent?.cells||[])fill(p,'#e2564518','#ff8871');
@@ -998,7 +998,7 @@ export class TacticalRenderer{
     if(this.selection&&!animating)fill(this.selection,'#fff0','#fff1ba');
     if(myTurn&&s.mode==='pve'&&!animating)
       Targets.drawFocus(c,this.hoverPlan||this.targetPlan,{ox,oy,cell,width:s.width,height:s.height});
-    if(!animating&&s.mode==='pve'){
+    if(!animating&&s.mode==='pve'&&!s.demonRealtime){
       const viewport={ox,oy,cell,width:s.width,height:s.height};
       Threats.drawContours(c,this.threatPlan,viewport);
       if(myTurn&&this.mode==='move')
