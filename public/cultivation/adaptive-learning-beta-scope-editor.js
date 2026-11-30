@@ -19,17 +19,18 @@ export function mountScopeEditor(dialog){
  const exclusion=el('textarea');exclusion.maxLength=1000;exclusion.rows=2;exclusion.placeholder='例如：不考三維向量、排除初速法';exclusion.setAttribute('aria-label','排除觀念');
  const counts=el('p'),controls=el('div');controls.className='beta-scope-controls';
  const newBtn=button('新增範圍',()=>{saved=null;selected.clear();exclusion.value='';savedList.value='';render();});
- const saveBtn=button('儲存範圍',()=>void save()),undoBtn=button('撤銷上次修改',()=>void undo());
+ const saveBtn=button('儲存範圍',()=>void save()),undoBtn=button('撤銷上次修改',()=>void undo()),undoReportBtn=button('撤銷回報排除',()=>void undoReport());
+ const personal=el('p');
  const practiceRoot=el('div');let disposePractice=null,practiceBinding=null;
  const closePractice=()=>{disposePractice?.();disposePractice=null;practiceBinding=null;practiceRoot.hidden=true;};
  const startPractice=button('開始自適應練習',()=>{
   if(!active()||busy||!saved||!['confirmed','partial'].includes(saved.resolutionStatus))return;
   closePractice();const scope=saved;practiceBinding=scope.scopeId+':'+scope.revision;practiceRoot.hidden=false;
-  disposePractice=mountPractice(practiceRoot,{api,scope,conceptNames:Object.fromEntries((preview?.graph?.concepts??[]).map(n=>[n.id,n.name])),active:()=>active()&&saved?.scopeId===scope.scopeId&&saved?.revision===scope.revision,onClose:closePractice,onScopeChanged:value=>{closePractice();saved=value;selected=new Set(value.editor.selectedIds);exclusion.value=value.editor.exclusionText;render();status.textContent='範圍已更新至 v'+value.revision+'；舊待答已清理。';}});
+  disposePractice=mountPractice(practiceRoot,{api,scope,conceptNames:Object.fromEntries((preview?.graph?.concepts??[]).map(n=>[n.id,n.name])),active:()=>active()&&saved?.scopeId===scope.scopeId&&saved?.revision===scope.revision,onClose:closePractice,onScopeChanged:value=>{closePractice();saved=value;selected=new Set(value.editor.selectedIds);exclusion.value=value.editor.exclusionText;render();status.textContent='範圍已更新至 v'+value.revision+'；舊待答已清理。';void refreshList().catch(message);}});
  });
  practiceRoot.hidden=true;
- controls.append(newBtn,saveBtn,undoBtn,startPractice);
- root.replaceChildren(savedList,picker,counts,tree,el('label','不考／尚未學習的內容'),exclusion,controls,status,practiceRoot);
+ controls.append(newBtn,saveBtn,undoBtn,undoReportBtn,startPractice);
+ root.replaceChildren(savedList,picker,counts,tree,el('label','不考／尚未學習的內容'),exclusion,personal,controls,status,practiceRoot);
  function opts(node,rows,placeholder){
   node.replaceChildren(new Option(placeholder,''));for(const [value,label] of rows)node.add(new Option(label,value));
  }
@@ -37,7 +38,8 @@ export function mountScopeEditor(dialog){
   counts.textContent='已選 '+selected.size+' 個考點；未核對的觀念只能保存草稿。';
   if(practiceBinding&&practiceBinding!==saved?.scopeId+':'+saved?.revision)closePractice();
   startPractice.disabled=busy||!saved||!['confirmed','partial'].includes(saved.resolutionStatus);
-  saveBtn.disabled=busy||!preview||(!selected.size&&!saved);undoBtn.disabled=busy||!saved||saved.revision<2;
+  saveBtn.disabled=busy||!preview||(!selected.size&&!saved);undoBtn.disabled=busy||!saved||saved.revision<2;undoReportBtn.disabled=busy||!saved||saved.revision<2;
+  personal.textContent=saved?.personalExclusions?.length?'目前已生效排除：'+saved.personalExclusions.map(x=>x.skill).join('、'):'';
  }
  async function api(body,url=URL){
   if(!active())throw Error('closed');
@@ -105,6 +107,10 @@ export function mountScopeEditor(dialog){
    saved=r.scope;selected=new Set(saved.editor.selectedIds);render();status.textContent='已儲存版本 '+saved.revision+' · '+(saved.resolutionStatus==='draft'?'待確認草稿':saved.resolutionStatus==='partial'?'部分確認':'已確認')+(saved.editor.unresolvedExclusions.length?' · 未解析排除：'+saved.editor.unresolvedExclusions.join('、'):'');
    await refreshList();
   }catch(e){message(e);}finally{if(active())setBusy(false);}
+ }
+ async function undoReport(){
+  if(busy||!saved||saved.revision<2)return;setBusy(true);
+  try{const r=await api({action:'undo-exclusion',scopeId:saved.scopeId,scopeRevision:saved.revision},'/api/adaptive-learning-engine-beta/study');await restore(r.scope);await refreshList();if(active())status.textContent='已撤銷回報排除，新版本 '+r.scope.revision;}catch(err){if(active())status.textContent=err.message==='study-exclusion-undo-unavailable'?'最近一次變更不是回報排除；可使用撤銷上次修改。':'撤銷未完成，請重新核對範圍。';}finally{if(active())setBusy(false);}
  }
  async function undo(){
   if(busy||!saved||saved.revision<2)return;setBusy(true);

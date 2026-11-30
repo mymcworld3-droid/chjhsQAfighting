@@ -24,10 +24,11 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
   if(!alive())return;
   const labels={pending:'待獨立審核／回饋已記錄',confirmed:'已確認',rejected:'未確認',withdrawn:'已撤回'};
   reportStatus.textContent=labels[r.report.status]+(r.compensation?' · '+r.compensation.reason:'');
+  if(r.report.status==='confirmed'&&['answer','wording','render'].includes(r.report.issueType)&&current?.questionId===r.report.questionId&&current?.questionRevision===r.report.questionRevision){current=null;submission=null;controls=[];body.replaceChildren(el('p','此題已確認有誤，不計入學習紀錄。'));hintText.textContent='';next.textContent='下一題';}
   exclusionPanel.replaceChildren();
   if(r.report.issueType==='scope'&&r.report.status==='pending'){
    const concept=el('select'),phrase=el('input');concept.setAttribute('aria-label','精確排除觀念');phrase.setAttribute('aria-label','排除內容');phrase.placeholder='完整觀念名稱或已知邊界，例如三維向量';
-   for(const id of scope.confirmedConceptIds)concept.add(new Option(conceptNames[id]??id,id));
+   for(const id of (r.conceptIds??[]).filter(id=>scope.confirmedConceptIds.includes(id)))concept.add(new Option(conceptNames[id]??id,id));
    exclusionPanel.append(el('p','只修改你的範圍。請選定觀念及精確排除內容；未能核對時不會修改。'),concept,phrase,button('確認排除',()=>void reportAction(async()=>{const v=await call('exclude',{reportId:r.report.id,conceptId:concept.value,phrase:phrase.value});if(alive())onScopeChanged?.(v.scope);})));
   }
  }

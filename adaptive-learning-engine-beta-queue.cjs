@@ -455,10 +455,10 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
     return run('dispatch',async tx=>{
      await historicalScope(tx,scopeId,revision);
      const {receipt,w}=await studyReceipt(tx,scopeId,revision,presentationId),target=reportRef(id),old=await read(tx,target);
-     if(old){if(old.ownerId!==owner||old.scopeId!==scopeId||old.scopeRevision!==revision)fail('study-report-invalid');return {report:old};}
+     if(old){if(old.ownerId!==owner||old.scopeId!==scopeId||old.scopeRevision!==revision)fail('study-report-invalid');return {report:old,conceptIds:w.conceptIds};}
      const value=C.validate('report',{schemaVersion:C.VERSION,createdAt:clock(),ownerId:owner,id,scopeId,scopeRevision:revision,questionId:receipt.questionId,questionRevision:receipt.questionRevision,issueType,description:reason,status:'pending'});
      tx.set(target,value);tx.set(metaRef(id),{version:1,ownerId:owner,id,scopeId,scopeRevision:revision,presentationId,questionHash:receipt.questionHash,conceptIds:w.conceptIds,createdAt:clock()});
-     return {report:value};
+     return {report:value,conceptIds:w.conceptIds};
     });
    },
    async studyReportStatus(scopeId,revision,id){
@@ -468,16 +468,12 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
      if(!report||!meta||report.ownerId!==owner||meta.ownerId!==owner||report.scopeId!==scopeId||report.scopeRevision!==revision||meta.scopeId!==scopeId||meta.scopeRevision!==revision)fail('study-report-unavailable',404);
      const {receipt,w,target:receiptRef}=await studyReceipt(tx,scopeId,revision,meta.presentationId);
      if(receipt.questionHash!==meta.questionHash||receipt.questionId!==report.questionId||receipt.questionRevision!==report.questionRevision)fail('study-report-invalid');
-     if(report.status!=='pending'||!Reports.quality.has(report.issueType))return {report,compensation:meta.compensation??null};
+     if(report.status!=='pending'||!Reports.quality.has(report.issueType))return {report,compensation:meta.compensation??null,conceptIds:meta.conceptIds};
      const proof=Reports.reviewEvidence(await read(tx,registryRef(db,'studyReportReview',hash([receipt.questionHash,report.issueType]))),receipt.questionHash,report.issueType,clock());
-     if(!proof)return {report,compensation:null};
+     if(!proof)return {report,compensation:null,conceptIds:meta.conceptIds};
      const next={...report,status:proof.status},compensation=proof.status==='confirmed'?betaCompensation(owner,w.candidate.question.stem):null;
      if(proof.status==='confirmed'){
-      if(proof.globalIsolation){
-       const eRef=registryRef(db,'question',receipt.questionId),entry=await read(tx,eRef);
-       if(entry?.question?.revision===receipt.questionRevision&&hash(entry.question)===receipt.questionHash&&entry.governance?.status==='active')tx.set(eRef,{...entry,governance:G.isolate(entry.governance,{expectedRevision:entry.governance.revision,questionHash:receipt.questionHash,kind:'wrong-question',evidenceId:proof.id})});
-       tx.set(wrongRef(receipt.questionHash),{questionHash:receipt.questionHash,questionId:receipt.questionId,questionRevision:receipt.questionRevision,evidence:proof});
-      }
+      if(proof.globalIsolation&&!await confirmedWrong(tx,receipt))fail('study-review-evidence');
       if(receipt.terminal)await reconcile(tx,s,receipt.id);
       else{
        const headRef=ref('studyHead',owner,receipt.sessionId),head=await read(tx,headRef);
@@ -486,7 +482,7 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
       }
      }
      tx.set(target,next);tx.set(metaRef(id),{...meta,reviewId:proof.id,compensation});
-     return {report:next,compensation};
+     return {report:next,compensation,conceptIds:meta.conceptIds};
     });
    },
    async studyExclude(scopeId,revision,id,conceptId,phrase){
@@ -549,6 +545,14 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
    if(!proof||!Reports.validHash(proof.questionHash))fail('study-review-evidence',400);
    const target=registryRef(db,'studyReportReview',hash([proof.questionHash,proof.issueType])),old=await read(tx,target);
    if(old){if(hash(old)!==hash(proof))fail('study-review-conflict');return {status:old.status};}
+   if(proof.globalIsolation){
+    const entries=await tx.get(db.collection(col('registry')).where('governance.questionHash','==',proof.questionHash).limit(2));
+    if(entries.size!==1)fail('study-review-question-unavailable');
+    const row=entries.docs[0],entry=row.data(),question=entry.question;
+    if(!question||hash(question)!==proof.questionHash||entry.governance?.questionHash!==proof.questionHash)fail('study-review-question-unavailable');
+    if(entry.governance.status==='active')tx.set(row.ref,{...entry,governance:G.isolate(entry.governance,{expectedRevision:entry.governance.revision,questionHash:proof.questionHash,kind:'wrong-question',evidenceId:proof.id})});
+    tx.set(registryRef(db,'studyWrongQuestion',proof.questionHash),{questionHash:proof.questionHash,questionId:question.questionId,questionRevision:question.revision,evidence:proof});
+   }
    tx.set(target,proof);return {status:proof.status};
   });
  }

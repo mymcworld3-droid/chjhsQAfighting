@@ -454,3 +454,5 @@
 
 ### 第23階段｜in_progress（2026-11-30）
 - 私有回報依 presentation/issue 固定鍵，七種分流；只有答案、題意、顯示錯誤可由治理授權的兩名不同獨立 reviewer 憑證確認，客戶端不能提交核准。未有可信證據維持 pending，不自動寫全服 registry。明確 globalIsolation 才透過既有 G.isolate 隔離，已確認全域錯題以私有原始作答憑證精確比對修正，來源到期不等於題目錯誤。保留原始 terminal event，重播剩餘有效事件（上限512 attempts/1024 events，超過 fail closed；長歷史需分段重播驗收），同D1交易將錯誤 attempt 標 invalid、保存 correction receipt 並重算掌握度、難度、複習；每帳號分別更正，無重複獎勵。沿用 question-report-api 的題目補償鍵；Beta 無遊戲資源扣除，零修為/靈石/體力，拒絕虛構 dungeon room refund receipt。既有副本退款不改。精確個人排除限本題確認考點與已核對邊界，新的 scope revision 原子取消舊 active/ready/worker；撤銷新版本重新核對教材與教師證據，不復活舊題。新增私有刪除集合與工程測試；獨立人工審核 receipt 生產端、真實模型審核、長歷史與效能驗收留24–25，發布鎖仍關閉。
+
+- 第23階段補強：治理授權且兩位獨立審核者確認的全域隔離在登記時立即生效，不依賴玩家輪詢；UI 僅顯示原題考點作精確排除，並提供回報排除專用撤銷與已生效排除清單。確認錯題後清除當前錯題介面。CI待驗收。
