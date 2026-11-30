@@ -34,6 +34,10 @@ function catalog(b,at){
   if(bytes.toString('base64')!==bytesBase64)fail();
   const document={...fields,bytes},x=E.extract(document,s,{book:{bookId:t.bookId},node:{id:t.conceptId},graphHash:t.graphHash,mode:t.assessmentMode});
   if(!x||seen.has(x.fingerprint)||!E.reviewMatches(x,r)||r.allowGeminiProcessing!==true||r.publicContentPrivacyVerified!==true||r.allowIndependentPatternCache!==true||r.groundingDerived!==false||Date.parse(r.reviewedAt)>b.issuedAt)fail();
+  // Same conservative PII screen used before model analysis. The external
+  // privacy approval remains mandatory; this is not an anonymizer.
+  const excerpt=Object.fromEntries(['question','answer','support'].filter(k=>x.binding.locator[k]).map(k=>[k,new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(...x.binding.locator[k])).trim()]));
+  if(!A.safeExcerpt(excerpt))fail();
   const pattern=A.patternFor({...x,license:r.license,sourceType:r.officialSourceVerified===true?'official':'human-attributed'},classification);
   if(!pattern||a.status!=='approved'||a.revoked!==false||a.method!=='human-pattern-review'||a.origin!=='independently-licensed-example'||a.groundingDerived!==false||a.semanticVerified!==true||a.scopeVerified!==true||a.privacyVerified!==true||a.allowSharedPatternCache!==true||a.allowPatternGeneration!==true||a.sourceFingerprint!==x.fingerprint||a.patternHash!==hash(pattern)||a.sourceSnapshotHash!==hash(s)||a.reviewSnapshotHash!==hash(r)||typeof a.reviewEvidenceId!=='string'||!a.reviewEvidenceId.trim())fail();
   if(sources.has(s.sourceId)&&hash(sources.get(s.sourceId))!==hash(s))fail();

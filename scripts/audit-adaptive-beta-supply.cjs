@@ -4,15 +4,17 @@
 // in the existing delivery path. Only approved question records are inspected.
 const {createHash}=require('node:crypto');
 const {verifyRegistryEvidence}=require('../adaptive-learning-engine-beta-registry-evidence.cjs');
+const {verifySignedRegistry}=require('../adaptive-learning-engine-beta-trusted-registry.cjs');
 const C=require('../adaptive-learning-engine-beta-contract.cjs');
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const COLLECTION='adaptiveEngineBetaV1_registry',MAX=256;
 const pathFor=(kind,id)=>COLLECTION+'/'+hash([kind,id]);
-async function inspectSupply({list,lookup,now=Date.now}){
+async function inspectSupply({list,lookup,now=Date.now,requireSignatures=false,key}){
  const rows=await list();
  if(!Array.isArray(rows)||rows.length>MAX)return {status:'capacity-or-invalid',approvedRecords:0,registryVerified:0};
  const out={status:'empty-registry',approvedRecords:rows.length,registryVerified:0,invalid:0,duplicateHeads:0,byOrigin:{parametric_verified:0,verified_original_no_reference:0,reference_guided_original:0},scopeCompatibilityVerified:false,releaseApproved:false};
  if(!rows.length)return out;
+ if(requireSignatures&&!key)return {...out,status:'signature-key-not-configured',invalid:rows.length};
  const seen=new Set();const at=now();
  if(!Number.isSafeInteger(at)||at<0)throw Error('invalid-audit-clock');
  for(const entry of rows){
@@ -24,7 +26,8 @@ async function inspectSupply({list,lookup,now=Date.now}){
    const current=await lookup('question',id);
    if(!current||hash(current)!==hash(entry))throw Error('head-mismatch');
    const c={question:entry.pendingQuestion,templateProof:entry.templateProof??null,referenceProofs:entry.referenceProofs??[]};
-   const verified=await verifyRegistryEvidence(lookup,c,hash([c.question,c.templateProof,c.referenceProofs]),at);
+   const ch=hash([c.question,c.templateProof,c.referenceProofs]);
+   const verified=requireSignatures?await verifySignedRegistry(lookup,c,ch,at,key):await verifyRegistryEvidence(lookup,c,ch,at);
    const origin=verified.question.sourceKind;
    if(!Object.hasOwn(out.byOrigin,origin))throw Error('unsupported-origin');
    out.byOrigin[origin]++;out.registryVerified++;
@@ -35,7 +38,7 @@ async function inspectSupply({list,lookup,now=Date.now}){
 }
 // The query function is fixed to the exact shared registry collection in A.
 // Only linked, hashed policy/question/rights/reference/source keys are read.
-async function cloudflareSupply({query,now=Date.now}){
+async function cloudflareSupply({query,now=Date.now,requireSignatures=false,key}){
  const raw=await query("SELECT path,data FROM documents WHERE namespace='A' AND collection_path=? AND json_extract(data,'$.question.validationStatus')='approved' LIMIT 257",[COLLECTION]);
  if(!Array.isArray(raw)||raw.length>MAX)return {status:'capacity-or-invalid',approvedRecords:0,registryVerified:0};
  const entries=raw.map(x=>{const v=JSON.parse(x.data);if(!C.isId(v?.question?.questionId)||x.path!==pathFor('question',v.question.questionId))throw Error('noncanonical-head');return v;});
@@ -50,7 +53,7 @@ async function cloudflareSupply({query,now=Date.now}){
    for(const x of rows)cache.set(x.path,JSON.parse(x.data));
   }
  }
- if(entries.length){
+ if(entries.length&&(!requireSignatures||key)){
   const keys=[['policy','current']];
   for(const e of entries){
    keys.push(['rights',e.question.questionId]);
@@ -63,7 +66,14 @@ async function cloudflareSupply({query,now=Date.now}){
    if(C.isId(ref?.catalogId))sources.push(['trustedReferenceHead',ref.catalogId],['patternReview',id],['patternSemantic',id]);
   }
   await batch(sources);
+  if(requireSignatures){
+   const signed=[['trustedPolicy','current'],['trustedReferenceAccess','current']];
+   for(const e of entries){const id=e.question.questionId;signed.push(['trustedSupply',id],['independentCandidate',id],['trustedImport','withdraw:'+id]);}
+   for(const [kind,id] of keys)if(kind==='reference'){const r=cache.get(pathFor(kind,id));if(C.isId(r?.catalogId))signed.push(['trustedReferenceCatalog',r.catalogId]);if(C.isId(r?.sourceId))signed.push(['trustedImport','source-withdraw:'+r.sourceId]);}
+   // Large signed envelopes: smaller batches bound the readonly response.
+   for(let i=0;i<signed.length;i+=4)await batch(signed.slice(i,i+4));
+  }
  }
- return inspectSupply({list:async()=>entries,lookup:async(kind,id)=>cache.get(pathFor(kind,id))??null,now});
+ return inspectSupply({list:async()=>entries,lookup:async(kind,id)=>cache.get(pathFor(kind,id))??null,now,requireSignatures,key});
 }
 module.exports={inspectSupply,cloudflareSupply,pathFor};

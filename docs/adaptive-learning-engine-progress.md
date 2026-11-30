@@ -514,3 +514,6 @@
 - 基準 b3a99c7 regression 46422179333、Tactical 46422179433、co-op 46422179239、Chromium shared-hud 通過；WebKit 46422181818 在暫停副本時鐘後等待武器槽逾時。測試保持伺服器權威，暫停時持續推送同 revision 真實房間快照至 UI 收到，不注入瀏覽器狀態、不跳過武器選擇。新 CI 待查。
 - 新增 production strict signed verifier：canonical question / rights / policy 不是信任來源，需每次核對 Ed25519 policy、candidate、supply envelope 與既有治理，所有參考須重新核對簽署 access/catalog、canonical reference/source/review/semantic，且持久撤回收據不得存在。新的 policy/supply 匯入保存簽署封包；匯入也使用同一 strict verifier。正式 queue / worker 共用 verifier，ready→dispatch→resume→hint→answer 皆驗證，供應選擇讀取也拒絕未簽署。教材證據改由 queue 的同一 D1 transaction 讀取；scope/教師/來源撤回錯誤轉入現有失效流程。舊開發 fixture 不受正式嚴格模式影響。
 - 合成測試覆蓋簽章竄改、權利修改、缺少 policy、撤回後 canonical 回復仍拒絕；未匯入真實資料、不呼叫模型、不重跑正式缺憑證稽核、不部署 Render。24/25 真實驗收尚未完成，26 硬鎖不變。
+
+- 正式 reviewer 權限由獨立簽署 study-reviewer 收據取代未簽署 allowlist，綁定使用者 hash、隱私與獨立性；共同審核重查兩份原始權限指紋，撤回後不可發布。正式 reviewer 不可查看本人已派發題目，不回傳回報人/敘述；開啟題目須再驗證合法供應。政策允許獨立簽署高版本緊急撤回。來源原文匯入加上既有保守 PII screen。正式唯讀稽核改用同一簽章驗證器，缺 key 明確 blocked，不重跑已知缺憑證工作流。
+- 擴充隔離 SQLite 整合測試：簽署教材→來源→候選→治理→正式 queue→派發→跨帳號拒絕→reviewer 授權/撤回→派發交易中來源撤回→未完成題目 invalid 無答案或有效計數→刪除使用者隔離；無真實核准或付費呼叫。CI待驗收。

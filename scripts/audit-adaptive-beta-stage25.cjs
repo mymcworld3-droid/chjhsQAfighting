@@ -31,7 +31,7 @@ async function supplyRead({env=process.env,fetchFn=fetch}={}){
   const v=await r.json();if(v.success!==true||!Array.isArray(v.result?.[0]?.results))throw Error('registry-read-invalid');
   return v.result[0].results;
  };
- try{return await cloudflareSupply({query});}catch{return {status:'unavailable'};}
+ try{return await cloudflareSupply({query,requireSignatures:true,key:env.ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY});}catch{return {status:'unavailable'};}
 }
 async function serviceGate(fetchFn=fetch){
  try{const r=await fetchFn(ENDPOINT,{method:'GET',redirect:'error',signal:AbortSignal.timeout(20000),headers:{Accept:'application/json'}});

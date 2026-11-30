@@ -15,7 +15,7 @@ const exact=(x,ks)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).le
 const int=(x,min=0)=>Number.isSafeInteger(x)&&x>=min;
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const fail=()=>{throw Object.assign(Error('trusted-evidence-denied'),{code:'trusted-evidence-denied',status:409});};
-const kinds=['curriculum','candidate','policy','supply','model','withdraw','reference-access','reference-catalog','source-withdraw','study-supply'];
+const kinds=['curriculum','candidate','policy','supply','model','withdraw','reference-access','reference-catalog','source-withdraw','study-supply','study-reviewer'];
 const MAX=1350000;
 function decode(packet,key,at=Date.now()){
  if(!exact(packet,['body','signature'])||typeof packet.body!=='string'||Buffer.byteLength(packet.body)>MAX||typeof packet.signature!=='string'||!/^[A-Za-z0-9+/]{86}==$/.test(packet.signature)||!key||!int(at))fail();
@@ -24,7 +24,7 @@ function decode(packet,key,at=Date.now()){
  if(signature.length!==64||signature.toString('base64')!==packet.signature||publicKey.asymmetricKeyType!=='ed25519'||!verify(null,Buffer.from(packet.body),publicKey,signature))fail();
  const b=JSON.parse(packet.body);
  if(!exact(b,['schema','kind','id','revision','issuedAt','validUntil','revoked','payload'])||b.schema!==1||!kinds.includes(b.kind)||!C.isId(b.id)||!int(b.revision,1)||!int(b.issuedAt)||b.issuedAt>at||!int(b.validUntil,at+1)||b.validUntil<=b.issuedAt||typeof b.revoked!=='boolean')fail();
- if(b.revoked&&(!['curriculum','model','reference-access','study-supply'].includes(b.kind)||b.payload!==null))fail();
+ if(b.revoked&&(!['curriculum','model','reference-access','study-supply','study-reviewer','policy'].includes(b.kind)||b.payload!==null))fail();
  return b;
 }
 function curriculum(b){
@@ -61,6 +61,11 @@ function candidate(b){
  if(q.validationStatus!=='pending'||q.validatorVersion!==null||!['parametric_verified','verified_original_no_reference','reference_guided_original'].includes(q.sourceKind)||b.id!==q.questionId||b.revision!==q.revision||!Array.isArray(p.referenceProofs)||p.referenceProofs.length!==q.referenceIds.length||new Set(p.referenceProofs.map(x=>x.referenceId)).size!==q.referenceIds.length||!p.referenceProofs.every(x=>exact(x,['referenceId','snapshotHash'])&&q.referenceIds.includes(x.referenceId)&&hex(x.snapshotHash))||!Array.isArray(p.reviews)||p.reviews.length>3||new Set(p.reviews.map(x=>x.stage)).size!==p.reviews.length)fail();
  if(q.sourceKind==='parametric_verified'?!(exact(p.templateProof,['templateId','templateVersion','seed'])&&C.isId(p.templateProof.templateId)&&p.templateProof.templateVersion===q.generatorVersion&&hex(p.templateProof.seed)):p.templateProof!==null)fail();
  for(const r of p.reviews){C.validate('review',r);if(r.questionId!==q.questionId||r.questionRevision!==q.revision||r.questionHash!==hash(q))fail();}
+ return p;
+}
+function reviewer(b){
+ const p=b.payload;
+ if(!hex(b.id)||!exact(p,['ownerId','evidenceId','independenceVerified','privacyVerified','allowReview'])||!C.isUid(p.ownerId)||hash(p.ownerId)!==b.id||!C.isId(p.evidenceId)||p.independenceVerified!==true||p.privacyVerified!==true||p.allowReview!==true)fail();
  return p;
 }
 function policy(b){
@@ -127,7 +132,8 @@ function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Dat
   if(b.kind==='curriculum'&&!b.revoked)curriculum(b);
   if(b.kind==='model'&&!b.revoked)model(b,accountBinding);
   if(b.kind==='candidate')candidate(b);
-  if(b.kind==='policy')policy(b);
+  if(b.kind==='policy'&&!b.revoked)policy(b);
+  if(b.kind==='study-reviewer'){if(!hex(b.id))fail();if(!b.revoked)reviewer(b);}
   if(b.kind==='supply'&&(!exact(b.payload,['entry','rights'])||!exact(b.payload.entry,['question','pendingQuestion','templateProof','referenceProofs','reviews','qualityAssessment','approval','governance'])||!exact(b.payload.rights,['questionId','questionRevision','questionHash','sourceKind','revoked','groundingDerived','rightsVerified','allowDelivery','evidenceId','validUntil','referenceIds'])||b.payload.entry?.question?.questionId!==b.id||b.payload.entry.question.revision!==b.revision||!int(b.payload.entry.approval?.validUntil)||b.payload.entry.approval.validUntil>b.validUntil||!int(b.payload.rights?.validUntil)||b.payload.rights.validUntil>b.validUntil))fail();
   if(b.kind==='withdraw'&&(!exact(b.payload,['questionRevision','questionHash','expectedGovernanceRevision','evidenceId'])||!int(b.payload.questionRevision,1)||!hex(b.payload.questionHash)||!int(b.payload.expectedGovernanceRevision,1)||b.revision!==b.payload.expectedGovernanceRevision+1||!C.isId(b.payload.evidenceId)))fail();
   return db.runTransaction(async tx=>{
@@ -142,8 +148,10 @@ function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Dat
    if(b.kind==='candidate')writes.push([ref('independentCandidate',b.id),packet]);
    if(b.kind==='policy'){
     const old=await get('policy','current');if(old&&(!int(old.revision,1)||old.revision>=b.revision))fail();
-    writes.push([ref('policy','current'),b.payload],[ref('trustedPolicy','current'),packet]);
+    if(b.id!=='current')fail();
+    writes.push([ref('policy','current'),b.revoked?{revision:b.revision,revoked:true}:b.payload],[ref('trustedPolicy','current'),packet]);
    }
+   if(b.kind==='study-reviewer')writes.push([ref('trustedReviewer',b.id),packet]);
    if(b.kind==='supply'){
     const {entry,rights}=b.payload,prior=decode(await get('independentCandidate',b.id),key,now());
     if(prior.kind!=='candidate'||prior.revoked||prior.revision!==b.revision)fail();
@@ -166,10 +174,11 @@ function createTrustedRegistry({db,key,accountBinding,modelEnabled=false,now=Dat
   });
  }
  const verifyDelivery=(lookup,c,ch,at)=>verifySignedRegistry(lookup,c,ch,at,key);
+ const reviewerAuthorize=async(lookup,owner,at)=>{try{const packet=await lookup('trustedReviewer',hash(owner)),b=decode(packet,key,at);return b.kind==='study-reviewer'&&!b.revoked&&reviewer(b).ownerId===owner?hash(packet):null;}catch{return null;}};
  const editorForTransaction=tx=>require('./adaptive-learning-engine-beta-scope-editor.cjs').createEditor({resolveEvidence:selection=>resolveEvidence(selection,async(k,id)=>(await tx.get(ref(k,id))).data()??null),now});
  const readPolicy=async()=>{try{const b=decode(await read('trustedPolicy','current'),key,now()),p=await read('policy','current');return b.kind==='policy'&&b.id==='current'&&hash(policy(b))===hash(p)?p:null;}catch{return null;}};
  const lookupRights=async id=>{try{const e=await read('question',id);if(!e||e.question?.questionId!==id)return null;const c={question:e.pendingQuestion,templateProof:e.templateProof,referenceProofs:e.referenceProofs};await verifyDelivery(read,c,hash([c.question,c.templateProof,c.referenceProofs]),now());return read('rights',id);}catch{return null;}};
- return {resolveEvidence,modelAuthorize,importPacket,verifyDelivery,editorForTransaction,readPolicy,lookupRights,referenceRegistry:References.readers({read,decode,key,now})};
+ return {resolveEvidence,modelAuthorize,importPacket,verifyDelivery,editorForTransaction,readPolicy,lookupRights,reviewerAuthorize,referenceRegistry:References.readers({read,decode,key,now})};
 }
 function productionRegistry(env=process.env,db){
  const key=env.ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY;

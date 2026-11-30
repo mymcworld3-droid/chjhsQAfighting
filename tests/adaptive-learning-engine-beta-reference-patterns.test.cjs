@@ -1037,9 +1037,73 @@ test('signed independent source catalog and scheduler descriptors are fail-close
   a.deepEqual(await reg.referenceRegistry.loadStudySupply([{...descriptor.links[0],revision:1+descriptor.links[0].revision}],[pub.assessmentMode]),[]);
   await reg.importPacket(sign('study-supply','current',null,2,true),{apply:true});
   a.deepEqual(await reg.referenceRegistry.loadStudySupply(descriptor.links,[pub.assessmentMode]),[]);
-  // source-level withdrawal immediately defeats the previously warm cache and queue source gate.
+  // Full production-style flow through signed curriculum, source, candidate,
+  // policy, supply, reviewer and D1 queue. The provider/reviewer are fixtures.
+  const docs=[],materialize=records=>records.map(({document,review})=>{
+   const {bytes,...fields}=document,documentId=scopeHash([fields.canonicalURL,fields.contentHash]);
+   docs.push({documentId,...fields,bytesBase64:bytes.toString('base64')});return {documentId,review};
+  });
+  const curriculumRecords=materialize(f.proof.records),boundaryRecords=materialize(f.proof.boundaryRecords);
+  await reg.importPacket(sign('curriculum',selection.bookId,{selection,documents:docs,records:curriculumRecords,boundaryRecords,allowEvidenceStorage:true,privacyVerified:true}),{apply:true});
+  const strictEditor=require('../adaptive-learning-engine-beta-scope-editor.cjs').createEditor({resolveEvidence:reg.resolveEvidence,now});
+  a.equal((await strictEditor.preview(selection)).graphHash,f.scope.editor.graphHash);
+  const gen=await generatorFixture(f,{route:'reference-guided',cache,type:'numeric'}),raw=await gen.run();
+  const cand={question:raw.question,templateProof:null,referenceProofs:raw.referenceProofs};
+  const validation=await qualityFixture(f,{candidate:cand,cache}),verified=await validation.run();
+  a.equal(verified.status,'pending-governance');
+  const question={...cand.question,validationStatus:'approved',validatorVersion:Verify.VERSION},qh=scopeHash(question),qid=question.questionId;
+  const policy={revision:1,validatorVersion:Verify.VERSION,generatorVersions:[question.generatorVersion],reviewerVersions:Object.fromEntries(verified.reviews.map(r=>[r.stage,r.reviewerVersion]))};
+  await reg.importPacket(sign('policy','current',policy),{apply:true});
+  const approval={status:'approved',revoked:false,evidenceId:'fixture-approval',independentAuthorizationVerified:true,independentReviewsVerified:true,privacyVerified:true,scopeVerified:true,questionHash:qh,pendingQuestionHash:verified.questionHash,candidateHash:verified.candidateHash,qualityAssessmentHash:verified.qualityAssessmentHash,questionId:qid,questionRevision:question.revision,validatorVersion:Verify.VERSION,policyRevision:1,validUntil:1800,reviewHashes:verified.reviews.map(scopeHash)};
+  const entry={question,pendingQuestion:cand.question,templateProof:null,referenceProofs:cand.referenceProofs,reviews:verified.reviews,qualityAssessment:verified.qualityAssessment,approval,governance:{version:Governance.VERSION,status:'active',revision:1,questionId:qid,questionRevision:question.revision,questionHash:qh,approvalHash:scopeHash(approval)}};
+  const rights={questionId:qid,questionRevision:question.revision,questionHash:qh,sourceKind:question.sourceKind,revoked:false,groundingDerived:false,rightsVerified:true,allowDelivery:true,evidenceId:'fixture-rights',validUntil:1800,referenceIds:question.referenceIds};
+  await reg.importPacket(sign('candidate',qid,{pendingQuestion:cand.question,templateProof:null,referenceProofs:cand.referenceProofs,reviews:verified.reviews,qualityAssessment:verified.qualityAssessment,independentReviewEvidenceId:'fixture-independent',privacyVerified:true}),{apply:true});
+  await reg.importPacket(sign('supply',qid,{entry,rights}),{apply:true});
+  const audit=require('../scripts/audit-adaptive-beta-supply.cjs').inspectSupply;
+  const report=await audit({list:async()=>[entry],lookup:read,now,requireSignatures:true,key});
+  a.equal(report.registryVerified,1);a.equal(report.releaseApproved,false);a.ok(!JSON.stringify(report).includes(question.stem));
+  a.equal((await audit({list:async()=>[entry],lookup:read,now,requireSignatures:true})).status,'signature-key-not-configured');
+  const verify=async req=>req.uid,store=BetaStore.createStore({db,verify});
+  for(const owner of ['u1','u2']){await db.doc('users/'+owner).set({uid:owner});await (await store.forRequest({uid:owner})).append('scope',{...f.scope,ownerId:owner});}
+  const config={db,verify,authorize:async()=>true,editor:strictEditor,editorForTransaction:reg.editorForTransaction,registryVerifier:reg.verifyDelivery,reviewerAuthorize:reg.reviewerAuthorize,now};
+  const queue=Queue.createQueue(config),one=await queue.forRequest({uid:'u1'}),two=await queue.forRequest({uid:'u2'}),scopeId=f.scope.scopeId,sessionId=Queue.studySessionId(scopeId,1);
+  const input={scopeId,scopeRevision:1,sessionId,conceptIds:question.conceptIds,assessmentMode:question.assessmentMode,difficulty:question.difficulty,idempotencyKey:'strict-enqueue'};
+  const prepare=async(api)=>{const w=await api.enqueue(input),claim=await api.claim(w.id,'strict-claim');await api.advance(w.id,claim.lease,'generate');await api.advance(w.id,claim.lease,'validate',cand);await api.advance(w.id,claim.lease,'ready');return w.id;};
+  await prepare(one);const secondWork=await prepare(two);
+  const presentation=(await one.nextStudy(scopeId,1)).question;
+  a.equal(presentation.questionId,qid);a.ok(!('answer' in presentation)&&!('solution' in presentation));a.ok(!JSON.stringify(presentation).includes('Fixture author'));
+  await a.rejects(two.studyHint(scopeId,1,presentation.presentationId),e=>e.code==='study-presentation-unavailable');
+  const reportInput=await one.studyReport(scopeId,1,presentation.presentationId,'answer','測試用獨立核對');
+  a.equal(reportInput.report.status,'pending');
+  await Queue.registryRef(db,'studyReviewer','u2').set({ownerId:'u2',revoked:false,allowReview:true,validUntil:1900});
+  await a.rejects(queue.reviewStudy({uid:'u2'},{action:'review-list'}),e=>e.code==='queue-not-authorized');
+  const roleId=scopeHash('u2'),role=sign('study-reviewer',roleId,{ownerId:'u2',evidenceId:'fixture-role',independenceVerified:true,privacyVerified:true,allowReview:true});
+  await reg.importPacket(role,{apply:true});
+  const task=await queue.reviewStudy({uid:'u2'},{action:'review-task',questionHash:qh,issueType:'answer'});
+  a.ok(task.question.answer);a.ok(!('ownerId' in task)&&!('description' in task));
+  await reg.importPacket(sign('study-reviewer',roleId,null,2,true),{apply:true});
+  await a.rejects(queue.reviewStudy({uid:'u2'},{action:'review-list'}),e=>e.code==='queue-not-authorized');
+  // Revoke a source after the second transaction has read its signed evidence,
+  // but before it commits. The first user's active receipt must also invalidate.
   const withdraw=sign('source-withdraw',s.sourceId,{expectedSourceRevision:1,evidenceId:'fixture-withdraw'},2);
-  await reg.importPacket(withdraw,{apply:true});
+  let raced=false;
+  const raceQueue=Queue.createQueue({...config,editorForTransaction:tx=>{
+   const editor=reg.editorForTransaction(tx);return {...editor,preview:async(...args)=>{const p=await editor.preview(...args);if(!raced){raced=true;await reg.importPacket(withdraw,{apply:true});}return p;}};
+  }});
+  const racer=await raceQueue.forRequest({uid:'u2'});
+  await a.rejects(racer.dispatch(secondWork,'race'),e=>['queue-source-withdrawn','queue-reference-withdrawn','queue-signed-evidence-unavailable'].includes(e.code));
+  a.equal(raced,true);
+  a.equal((await db.collection('adaptiveEngineBetaV1_delivery').where('ownerId','==','u2').get()).size,0);
+  const finished=await one.finishStudy(scopeId,1,presentation.presentationId,'answer',{value:4,unit:''});
+  a.equal(finished.result,'invalid');a.ok(!('answer' in finished)&&!('solution' in finished));
+  a.equal((await one.studyHistory(scopeId,1)).progress.validAnswers,0);
+  a.equal((await audit({list:async()=>[entry],lookup:read,now,requireSignatures:true,key})).registryVerified,0);
+  await BetaStore.purgeOwnerBatch(db,'u1');
+  a.equal((await db.collection('adaptiveEngineBetaV1_delivery').where('ownerId','==','u1').get()).size,0);
+  a.equal((await db.collection('adaptiveEngineBetaV1_scope').where('ownerId','==','u2').get()).size,1);
+  await a.rejects(one.enqueue(input),e=>e.code==='queue-owner-unavailable');
+  // The same signed source withdrawal defeats the previously warm cache.
+  a.equal((await reg.importPacket(withdraw,{apply:true})).status,'already-imported');
   a.equal((await read('source',s.sourceId)).revoked,true);
   await a.rejects(cache.getForGeneration(f.session,'u1',f.request),e=>e.code==='reference-cache-registry-unavailable');
   const tombstone=await read('trustedReferenceCatalog',id);

@@ -107,4 +107,4 @@ function createPatternService({authorize=()=>false,router=require('./ai-router.j
   });
  };
 }
-module.exports={vocabulary,normalize,patternFor,different,rankPatterns,createPatternService};
+module.exports={vocabulary,normalize,patternFor,different,rankPatterns,safeExcerpt,createPatternService};

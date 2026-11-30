@@ -35,7 +35,7 @@ function reset(w,at,reason){
  const retry=w.retryCount<MAX_RETRIES;
  return {...w,state:retry?'queued':'failed',retryCount:retry?w.retryCount+1:w.retryCount,lease:null,leaseUntil:null,claimKey:null,lastOp:null,updatedAt:at,failure:reason};
 }
-function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,registryVerifier=verifyRegistryEvidence,transactionalTeacherReader,now=Date.now,uuid=randomUUID}={}){
+function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,registryVerifier=verifyRegistryEvidence,reviewerAuthorize,transactionalTeacherReader,now=Date.now,uuid=randomUUID}={}){
  requireD1(db);
  if(typeof verify!=='function'||typeof authorize!=='function'||typeof now!=='function'||typeof uuid!=='function')throw TypeError('trusted queue dependencies required');
  const clock=()=>{const t=now();if(!int(t)||t>Number.MAX_SAFE_INTEGER-LEASE_MS)fail('queue-clock-invalid',503);return t;};
@@ -611,34 +611,45 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
   return db.runTransaction(async tx=>{
    if(await verify(req)!==owner)fail('queue-not-authorized',403);
    await player(tx,owner);
-   const role=await read(tx,registryRef(db,'studyReviewer',owner)),at=clock();
-   if(role?.ownerId!==owner||role.revoked!==false||!int(role.validUntil,at+1)||role.allowReview!==true)fail('queue-not-authorized',403);
+   const at=clock(),lookup=(kind,id)=>read(tx,registryRef(db,kind,id));
+   const roleFor=async uid=>{
+    if(reviewerAuthorize)return reviewerAuthorize(lookup,uid,at);
+    const r=await lookup('studyReviewer',uid);
+    return r?.ownerId===uid&&r.revoked===false&&int(r.validUntil,at+1)&&r.allowReview===true?hash(r):null;
+   };
+   const authorizationHash=await roleFor(owner);
+   if(!authorizationHash)fail('queue-not-authorized',403);
    if(input.action==='review-list'){
     const rows=await tx.get(db.collection(col('registry')).where('recordKind','==','studyReviewTask').orderBy('createdAt','desc').limit(50));
     return {tasks:rows.docs.map(x=>{const v=x.data();return {questionHash:v.questionHash,issueType:v.issueType,createdAt:v.createdAt};})};
    }
    const reported=await tx.get(db.collection(col('studyReportMeta')).where('ownerId','==',owner).where('questionHash','==',input.questionHash).limit(1));
    if(reported.size)fail('queue-not-authorized',403);
+   if(reviewerAuthorize&&(await tx.get(db.collection(col('delivery')).where('ownerId','==',owner).where('questionHash','==',input.questionHash).limit(1))).size)fail('queue-not-authorized',403);
    const key=hash([input.questionHash,input.issueType]),task=await read(tx,registryRef(db,'studyReviewTask',key));
    if(!task||task.questionHash!==input.questionHash||task.issueType!==input.issueType)fail('study-review-question-unavailable',404);
    const entry=await read(tx,registryRef(db,'question',task.questionId)),question=entry?.question;
    if(!question||question.revision!==task.questionRevision||hash(question)!==task.questionHash)fail('study-review-question-unavailable',404);
    const proof=await read(tx,registryRef(db,'studyReportReview',key));
    if(proof)return {status:proof.status};
+   if(reviewerAuthorize){
+    const c=candidate({question:entry.pendingQuestion,templateProof:entry.templateProof,referenceProofs:entry.referenceProofs});
+    await registryVerifier(lookup,c,candidateHash(c),at);
+   }
    const voteRef=registryRef(db,'studyReviewVotes',key),record=await read(tx,voteRef)??{votes:[]};
    if(!Array.isArray(record.votes)||record.votes.length>2)fail('study-review-evidence');
    const own=record.votes.find(x=>x.reviewerId===owner);
    if(input.action==='review-task')return {status:own?'submitted':record.votes.length===2?'disputed':'pending',question:{questionId:question.questionId,revision:question.revision,type:question.type,stem:question.stem,options:question.options,answer:question.answer,solution:question.solution},issueType:task.issueType};
    if(!['confirmed','rejected'].includes(input.decision)||typeof input.globalIsolation!=='boolean'||input.globalIsolation&&input.decision!=='confirmed')fail('study-review-evidence',400);
    const reason=Reports.description(input.reason);
-   const vote={reviewerId:owner,evidenceId:'vote:'+hash([key,owner]),decision:input.decision,reason,globalIsolation:input.globalIsolation};
+   const vote={reviewerId:owner,evidenceId:'vote:'+hash([key,owner]),decision:input.decision,reason,globalIsolation:input.globalIsolation,authorizationHash};
    if(own){if(hash(own)!==hash(vote))fail('study-review-conflict');return {status:record.votes.length===2?'disputed':'submitted'};}
    if(record.votes.length===2)fail('study-review-disputed');
    const votes=[...record.votes,vote];
    if(votes.length===2&&votes[0].decision===votes[1].decision){
     // Recheck both authorizations before publishing a joint result.
-    for(const v of votes){const r=await read(tx,registryRef(db,'studyReviewer',v.reviewerId));if(r?.ownerId!==v.reviewerId||r.revoked!==false||r.allowReview!==true||!int(r.validUntil,at+1))fail('queue-not-authorized',403);}
-    const result={version:1,id:'review:'+key,questionHash:task.questionHash,issueType:task.issueType,revoked:false,reviewedAt:at,status:vote.decision,globalIsolation:votes.every(v=>v.globalIsolation),reviews:votes.map(({globalIsolation,...v})=>v)};
+    for(const v of votes){const digest=await roleFor(v.reviewerId);if(!digest||digest!==v.authorizationHash)fail('queue-not-authorized',403);}
+    const result={version:1,id:'review:'+key,questionHash:task.questionHash,issueType:task.issueType,revoked:false,reviewedAt:at,status:vote.decision,globalIsolation:votes.every(v=>v.globalIsolation),reviews:votes.map(({globalIsolation,authorizationHash,...v})=>v)};
     if(!Reports.reviewEvidence(result,task.questionHash,task.issueType,at))fail('study-review-evidence');
     await publishReview(tx,result);
    }

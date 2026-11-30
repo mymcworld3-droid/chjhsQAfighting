@@ -18,7 +18,8 @@ function createPreviewService({db,verify,editor=createEditor(),workerFactory=cre
  const authorize=async({operation})=>['dispatch','enqueue','worker','prefetch'].includes(operation);
  const registryVerifier=strictProduction?(trustedRegistry?.verifyDelivery??(()=>{throw err('queue-signed-evidence-unavailable',409);})):undefined;
  const editorForTransaction=strictProduction?trustedRegistry?.editorForTransaction:undefined;
- const queue=Q.createQueue({db,verify,authorize,editor,editorForTransaction,registryVerifier,transactionalTeacherReader});
+ const reviewerAuthorize=strictProduction?(trustedRegistry?.reviewerAuthorize??(()=>null)):undefined;
+ const queue=Q.createQueue({db,verify,authorize,editor,editorForTransaction,registryVerifier,reviewerAuthorize,transactionalTeacherReader});
  const registry=(kind,id)=>Q.registryRef(db,kind,id);
  const readRegistry=async(kind,id)=>(await registry(kind,id).get()).data();
  // Independent, server-authored reference registry only; missing receipts deny access.
