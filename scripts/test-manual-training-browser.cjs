@@ -283,7 +283,8 @@ async function main(){
     assert.deepEqual(outer,{background:'rgba(0, 0, 0, 0)',image:'none',shadow:'none',radius:'0px',maxWidth:'none'});
     const columns=await page.locator('.manual-weapon-grid').evaluate(node=>
       getComputedStyle(node).gridTemplateColumns.split(' ').length);
-    assert.equal(columns,1);
+    assert.equal(columns,2,'wide landscape shows two peer weapon stages');
+    assert.equal(await page.locator('.manual-weapon-slot-top').first().isVisible(),true);
     // Returning from battle always fetches fresh authoritative weapon XP.
     const refreshed=page.waitForResponse(res=>res.url().endsWith('/api/tactical/manuals')
       &&res.request().method()==='GET');

@@ -97,7 +97,7 @@ function ensure(){
   }
   if(!document.getElementById('manual-training-layout-style')){
     const link=document.createElement('link');link.rel='stylesheet';
-    link.id='manual-training-layout-style';link.href='/styles/manual-training-layout.css?v=20261126-realm-plaque';
+    link.id='manual-training-layout-style';link.href='/styles/manual-training-layout.css?v=20261130-armory-stage-v1';
     document.head.append(link);
   }
   return root;

@@ -1043,3 +1043,95 @@ body:has(>#bottom-nav:not(.hidden)) #manual-training-root .manual-training-scree
 #manual-training-root .manual-native-school[data-weapon-realm="渡劫"]{--weapon-plaque-edge:#b97771;--weapon-plaque-light:#f2c0b8;--weapon-plaque-line:#e4aaa0;--weapon-plaque-ink:#4e2724}
 #manual-training-root .manual-native-school[data-weapon-realm="半仙"]{--weapon-plaque-edge:#b4a48a;--weapon-plaque-light:#f3e4c5;--weapon-plaque-line:#e0d0b0;--weapon-plaque-ink:#41372b}
 #manual-training-root .manual-native-school[data-weapon-realm="真仙"]{--weapon-plaque-edge:#bb974c;--weapon-plaque-light:#fff0b5;--weapon-plaque-line:#f8da8b;--weapon-plaque-ink:#412b12}
+
+/* Armory encounter stage: two equal battle-ready weapons, not inventory rows.
+   All ornaments are CSS-only and the existing artwork, controls and scroll
+   geometry remain authoritative. */
+#manual-training-root:not(.manual-detail-active)>:is(.manual-library,.manual-weapons){
+  background:radial-gradient(ellipse at 50% 105%,#a68a4220,transparent 58%),
+    linear-gradient(150deg,#343025,var(--mt-ink) 75%);
+  border-color:#b79b635e;
+  box-shadow:inset 0 0 36px #08070566,0 5px 15px #0004;
+}
+#manual-training-root:not(.manual-detail-active) .manual-library-heading,
+#manual-training-root:not(.manual-detail-active) .manual-weapons .manual-deck-heading{
+  border-bottom:1px solid #bda36e38;padding-bottom:8px;
+}
+#manual-training-root:not(.manual-detail-active) .manual-native-card.manual-library-choice{
+  background:radial-gradient(ellipse at 50% 30%,var(--qi-glow),transparent 75%),
+    linear-gradient(180deg,#29241b,var(--mt-ink));
+  border-width:1px;border-radius:9px;
+  box-shadow:inset 0 0 0 1px #d2b37426,0 3px 7px #0005;
+}
+#manual-training-root:not(.manual-detail-active) .manual-native-card.manual-library-choice::before,
+#manual-training-root:not(.manual-detail-active) .manual-native-card.manual-library-choice::after{
+  width:22px;height:22px;border-width:2px 0 0 2px;border-radius:7px 0 0 0;
+}
+#manual-training-root:not(.manual-detail-active) .manual-native-card.manual-library-choice[aria-pressed="true"]{
+  border-color:#ffe0a0;
+  box-shadow:inset 0 0 0 1px #fff0bd,0 0 10px #dfb35c80;
+}
+#manual-training-root:not(.manual-detail-active) .manual-native-card .manual-native-level{
+  background:linear-gradient(90deg,#1b1812,#342a1b,#1b1812);
+}
+#manual-training-root:not(.manual-detail-active) .manual-armory-exp{height:3px}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-slot{
+  position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 15% 50%,var(--qi-glow,#b9954533),transparent 55%),
+    linear-gradient(135deg,#332a1e,#171611 80%);
+  border:1px solid #b89a6266;border-radius:10px;
+  box-shadow:inset 0 0 15px #0005;
+}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-slot.is-selected{border-color:#b89a6288}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-slot::before{
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  width:190px;aspect-ratio:1;left:-38px;top:50%;
+  transform:translateY(-50%);border-radius:50%;
+  background:repeating-radial-gradient(circle,transparent 0 20px,#d4b47718 21px 22px,transparent 23px 29px);
+  mask-image:radial-gradient(circle,#000 45%,transparent 76%);
+}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-slot-top{
+  display:flex;grid-column:1/-1;grid-row:1;align-items:center;justify-content:space-between;
+  color:#e5c78c;letter-spacing:.08em;font-size:11px;line-height:1.3;
+  border-bottom:1px solid #c6ab6333;padding:0 3px 5px;
+}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-slot-top>span:last-child{color:#c2d5b6;font-size:10px;letter-spacing:.02em}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-slot.is-empty .manual-weapon-slot-top>span:last-child{color:var(--mt-muted)}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-slot-picker,
+#manual-training-root:not(.manual-detail-active) .manual-weapon-skill-list,
+#manual-training-root:not(.manual-detail-active) .manual-weapon-slot-hint,
+#manual-training-root:not(.manual-detail-active) .manual-weapon-slot-actions{grid-row:2}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-slot-art{
+  position:relative;border:2px solid var(--qi,#d9b574);border-radius:50%;
+  box-shadow:0 0 0 3px #d3b16c25,0 0 13px var(--qi-glow,#c9a36344);
+}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-slot-art .manual-weapon-art{border-radius:50%}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-skill-list::before{
+  height:2px;background:linear-gradient(90deg,transparent,#d8ba7980,var(--qi,#e3c584),#d8ba7980,transparent);
+}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-skill.is-learned .manual-native-skill-icon{
+  border:2px solid #e4c683;
+  box-shadow:0 0 0 3px #c4a56829,0 0 12px var(--qi-glow,#c9a36344);
+}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-skill.is-locked .manual-native-skill-icon{filter:saturate(.5)}
+#manual-training-root:not(.manual-detail-active) .manual-weapon-slot-actions button:active:not(:disabled){transform:scale(.97)}
+@media(orientation:landscape) and (min-width:1000px) and (min-height:521px){
+  #manual-training-root:not(.manual-detail-active) .manual-weapon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #manual-training-root:not(.manual-detail-active) .manual-weapon-slot{
+    --mt-slot-art:clamp(72px,7vw,104px);
+    --mt-skill-size:clamp(40px,4vw,62px);
+    grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+    grid-template-rows:auto minmax(0,1fr) auto;gap:9px;padding:10px;
+  }
+  #manual-training-root:not(.manual-detail-active) .manual-weapon-slot-picker{grid-template-columns:var(--mt-slot-art) minmax(0,1fr);gap:10px}
+  #manual-training-root:not(.manual-detail-active) .manual-weapon-skill-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-left:7px}
+  #manual-training-root:not(.manual-detail-active) .manual-weapon-skill strong{font-size:clamp(10px,1vw,14px)}
+  #manual-training-root:not(.manual-detail-active) .manual-weapon-slot-actions{grid-column:1/-1;grid-row:3;flex-direction:row;gap:8px}
+  #manual-training-root:not(.manual-detail-active) .manual-weapon-slot-actions button{min-height:32px}
+}
+@media(max-width:640px){
+  #manual-training-root:not(.manual-detail-active) .manual-weapon-slot-top{font-size:10px;padding-bottom:3px}
+}
+@media(prefers-reduced-motion:reduce){
+  #manual-training-root:not(.manual-detail-active) .manual-weapon-slot-actions button:active:not(:disabled){transform:none}
+}
