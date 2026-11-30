@@ -490,3 +490,10 @@
 - 不重跑已知缺秘密的正式稽核 46395901764。正式核准題0、repo human approvals 0，既有教材 catalog 不等於獨立 TOC/leaf 證據。實查 scope editor、inputs 預設 resolveEvidence 回空，study service modelAuthorize 預設 false，仍無受信任教材證據/模型授權的正式注入，不能因已有模板而開放。保持原有 fail-closed。
 - 重用六個原生參數化模板及現有高中教材 catalog preview，新增離線審核候選工具（blind/custodian 分離，sampleHash，課綱候選標記不確定，無真人來源宣稱、不寫核准、不調模型、不操作正式 D1）。僅為待審候選準備，不是第24階段真人端到端測試，不是獨立盲解結果。執行 node scripts/prepare-adaptive-beta-template-review.cjs blind|custodian <batch-id>；batch-id 由持有者保密，不共享 custodian 檔/seed；樣本仍須既有驗證、合法權利和治理程序，不得以 sampleHash 代替 approval hash。
 - 正式下一步：配置 CI gateway URL/token 及 Firebase A 稽核服務帳號（勿在聊天或日誌公開），配置真實已授權 TOC/邊界證據與適齡模型權限、獨立審核及權利憑證，再接正式受信任 repo/authorization；確認備份保留、實際 lifecycle、效能與服務版本。第24 skipped、第25 blocked、第26 release locked。此次不部署 Render、不修改正式資料、不重跑正式稽核。新增工程 CI 待確認。
+
+
+### 第25階段｜正式受信任接線（2026-11-30）
+- 基準 74c86d1：4 workflows、21 checks 全數成功（46395901764 缺憑證正式稽核保留，不重跑）。
+- 新增 D1 A server-only 受信任匯入與教材證據讀取，外部 Ed25519 簽署原始 envelope，教材 TOC/leaf 繼續由現有 curriculum/knowledge 檢驗；缺失、撤回或無效證據不確認。scope editor、inputs、study 使用同一正式 resolver。
+- 獨立審核候選進隔離 registry key，不是供應題；只有另行簽署的正式 supply packet 與既有 policy、candidate、三項獨立審核、治理及 rights/reference/source 驗證一致才能建立 canonical head；不生成任何人工核准，不覆蓋已存在的題。模型僅 Gemini，獨立適齡/隱私/合約收據及明確環境授權前拒絕。
+- 本輪僅工程與合成 fixture，不匯入任何真實文件/核准、不配置信任金鑰、不呼叫模型、不部署 Render；新增 CI 待查。未完成真實授權來源、候選獨立審核、實際模型設定、正式資料權限/備份/生命週期及24–25驗收；第26階段發布鎖不變。

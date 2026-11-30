@@ -57,7 +57,9 @@ function createPreviewService({db,verify,editor=createEditor(),workerFactory=cre
 }
 function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),serviceFactory=()=>{
  if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1'||(env.NODE_ENV==='production'&&env.ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED!=='1'))throw err('study-storage-unavailable',503);
- return createPreviewService({db:resolveCleanupStore(env),verify});
+ const db=resolveCleanupStore(env),trusted=require('./adaptive-learning-engine-beta-trusted-registry.cjs');
+ const registry=trusted.productionRegistry(env,db);
+ return createPreviewService({db,verify,editor:trusted.productionEditor(env),modelAuthorize:registry?registry.modelAuthorize:()=>false});
 }}={}){
  return async(req,res)=>{
   res.set('Cache-Control','private, no-store');

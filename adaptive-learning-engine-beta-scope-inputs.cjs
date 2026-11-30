@@ -203,7 +203,7 @@ function createInputs({editor=E.createEditor(),resolveClassroom=()=>playerReposi
  }
  return {save,undo,previews,classes,assignments,designate,increment:async(parts,raw)=>incrementPlan(await previews(parts),parts,raw),teacher:teacherReader};
 }
-function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),storeFactory=()=>createProductionStore({env,verify}),inputs=createInputs(),vision=V.createVision(),parse=createScopeParser()}={}){
+function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),storeFactory=()=>createProductionStore({env,verify}),inputs=createInputs({editor:require('./adaptive-learning-engine-beta-trusted-registry.cjs').productionEditor(env)}),vision=V.createVision(),parse=createScopeParser()}={}){
  return async(req,res)=>{
   res.set('Cache-Control','private, no-store');
   if(!betaEnabled(env))return res.status(404).json({ok:false,error:'beta-disabled'});

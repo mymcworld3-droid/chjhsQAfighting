@@ -93,3 +93,8 @@ Adaptive Beta isolated AI readiness 只檢查隔離專用 Actions secret ADAPTIV
 
 ### Gemini-only／最後集中實際答題驗收
 現行優先條款：只用 Gemini 進行 Beta 模型任務，不新增其他 AI 或搜尋 API 金鑰。既有 OpenAI/Brave/Wikimedia/Chem1 診斷保留歷史，不作每階段門檻。工程期不執行真實模型答題，24–25階段統一做實際 Gemini 搜尋、生成、盲解、品質與效能驗收；先確認適用教育與 Grounding 用途授權，否則不可 live 或發布。正式路由不得跨公司 fallback，所有來源及 runtime 每題審核不減，不部署 Render。
+
+
+### 受信任匯入接線（第25階段）
+預設停用；僅外部獨立審核保管者持有 Ed25519 私鑰，正式 server-only 配置 ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY（PEM 公鑰）、ADAPTIVE_BETA_TRUSTED_REGISTRY_ENABLED=1 及既有 D1 A sticky 設定。不可在 repo 內生成/保存簽署私鑰或假核准。原始 JSON body 字串以 Ed25519 簽署（base64 signature），外層僅 body、signature；body 欄位 schema=1、kind、id、revision、issuedAt、validUntil（毫秒）、revoked、payload。signed body 上限 1,350,000 bytes，過大拒絕；同一教材的文件以 documentId（SHA256(JSON.stringify([canonicalURL,contentHash]))）去重。原始文件只能在確有合法保存權且無個資時由獨立保管者輸入。現有 curriculum/knowledge 規格仍適用。curriculum/model 可用更高 revision 的 revoked=true、payload=null 收據撤回；過期或不可驗證不啟用。
+匯入工具 node scripts/import-adaptive-beta-trusted-registry.cjs <signed-file> 預設 dry run（仍需授權 D1 A 讀取）；另行授權後才使用 --apply。candidate payload 包含 pendingQuestion、templateProof、referenceProofs、reviews、qualityAssessment、independentReviewEvidenceId、privacyVerified；只存隔離候選。policy payload 為既有 governance policy；supply payload 為 entry、rights，必須與已獨立匯入的 candidate 完整一致，沿用現有 verifyRegistryEvidence，reference/source 必須已存在合法可信 registry，不由此工具自行核准或抓取。不能覆寫已存在的 question/rights，既有治理撤回機制保留。model 另需 ADAPTIVE_BETA_GEMINI_AUTHORIZATION_ID 對應獨立收據 accountBinding、ADAPTIVE_BETA_GEMINI_AUTHORIZED=1、provider=gemini、合約/適齡/隱私證據及明確權限；這不取代實際帳戶驗收。禁止共享個資、Google Grounding 衍生資料或未知權利文件。未獲獨立簽署證據時不要執行 apply。此工程不更動第26階段硬發布鎖。

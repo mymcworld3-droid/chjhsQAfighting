@@ -96,7 +96,7 @@ function createEditor({resolveEvidence=async()=>({records:[],boundaryRecords:[]}
  }
  return {preview,save,undo};
 }
-function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),storeFactory=()=>createProductionStore({env,verify}),editor=createEditor()}={}){
+function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),storeFactory=()=>createProductionStore({env,verify}),editor=require('./adaptive-learning-engine-beta-trusted-registry.cjs').productionEditor(env)}={}){
  return async(req,res)=>{
   res.set('Cache-Control','private, no-store');
   if(!betaEnabled(env))return res.status(404).json({ok:false,error:'beta-disabled'});
