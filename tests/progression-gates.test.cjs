@@ -115,15 +115,15 @@ test('multiplayer unlock remains Foundation Establishment at 6 cultivation', () 
 
 test('post-Golden-Core realm curve is consistent across active realm renderers', () => {
   const expected = [
-    ['金丹', 28], ['元嬰', 68], ['化神', 188], ['煉虛', 428],
-    ['合體', 788], ['渡劫', 1268], ['半仙', 1868], ['真仙', 1868]
+    ['金丹', 80], ['元嬰', 120], ['化神', 240], ['煉虛', 480],
+    ['合體', 840], ['渡劫', 1320], ['半仙', 1920], ['真仙', 1920]
   ];
   for (const source of [theme, liveSync, breakthrough]) {
     for (const [name, need] of expected) {
       assert.match(source, new RegExp(`name: '${name}'.*need: ${need}`), `${name} threshold ${need} is synchronized`);
     }
   }
-  assert.match(training, /const REALM_THRESHOLDS = \[68, 188, 428, 788, 1268, 1868\];/);
+  assert.match(training, /const REALM_THRESHOLDS = \[120, 240, 480, 840, 1320, 1920\];/);
 });
 
 test('legacy compensation formula and item are preserved', () => {
@@ -314,9 +314,9 @@ test('grade and subject preferences are optional Dongfu settings, and navigation
 
 
 test('Foundation refinery access does not depend on the legacy migration marker', () => {
-  assert.match(foundationTraining, /築基期修煉頁：6～27 修為開放背包與煉器/);
+  assert.match(foundationTraining, /築基期修煉頁：20～79 修為開放背包與煉器/);
   assert.match(foundationTraining, /return !!window\.getCurrentUserData\?\.\(\)\?\.stats[\s\S]*value >= FOUNDATION_SCORE && value < GOLDEN_CORE_SCORE/);
-  assert.match(guard, /築基 6 開背包、煉器/);
+  assert.match(guard, /築基 20 開背包、煉器/);
   assert.doesNotMatch(guard, /function trainingAllowed\(\) \{\s*return migrationReady\(\)/);
   assert.match(guard, /function coreAllowed\(\) \{\s*return migrationReady\(\) && \(score\(\) >= GOLDEN_CORE_SCORE \|\| window\.getTrainingAccessScore\?\.\(\) >= GOLDEN_CORE_SCORE\)/);
 });

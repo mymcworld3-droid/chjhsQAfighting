@@ -141,7 +141,7 @@ function setup(totalScore = 0) {
 }
 
 test('solo answers aggregate explicit knowledge tags against saved totals without replacing curriculum scope', async () => {
-  const h=setup(28),point={knowledge_subject:'國文',knowledge_point_id:'chinese-2',knowledge_point:'文言文'};
+  const h=setup(80),point={knowledge_subject:'國文',knowledge_point_id:'chinese-2',knowledge_point:'文言文'};
   h.context.window.QASoloLearningRules=require('../public/cultivation/solo-learning-rules.js');
   h.setRemoteStats({knowledgePointMapV1:{國文:{'chinese-2':{total:7,correct:4}}}});
   const tag=()=>Object.assign(h.context.window.currentActiveQuiz,{meta:{...point},learningSubject:'國文',learningTopic:'七上第一課'});
@@ -154,12 +154,12 @@ test('solo answers aggregate explicit knowledge tags against saved totals withou
 
 
 test('failed answer persistence releases cultivation feedback and wrong answers create none', async () => {
-  const h = setup(28);
+  const h = setup(80);
   h.context.runTransaction = async () => { throw new Error('offline'); };
   await h.answer();
   assert.equal(h.feedback.at(-1).type, 'cancel');
   assert.equal(h.feedback.some(item => item.type === 'play'), false);
-  const miss = setup(28);
+  const miss = setup(80);
   await miss.answer(1, 0);
   assert.equal(miss.feedback.length, 0);
 });
@@ -172,7 +172,7 @@ test('correct answer updates saved stats and the top panel immediately', async (
   assert.equal(h.nodes.get('xiuxian-realm').textContent, '煉氣');
   assert.equal(h.nodes.get('xiuxian-sub').textContent, '一層');
   assert.equal(h.nodes.get('xiuxian-progress').style.width, '0%');
-  assert.equal(h.nodes.get('xiuxian-next').textContent, '1 修為');
+  assert.equal(h.nodes.get('xiuxian-next').textContent, '4 修為');
   await pending;
   assert.equal(h.writes.length, 1);
   assert.equal(h.writes[0].data.stats.totalScore, 1);
@@ -204,7 +204,7 @@ test('each new quiz awards once, including a repeated question', async () => {
   assert.equal(h.context.currentUserData.stats.goldenCoreShield, undefined);
   h.context.render();
   assert.equal(h.nodes.get('xiuxian-score').textContent, '4 修為');
-  assert.equal(h.nodes.get('xiuxian-progress').style.width, '0%');
+  assert.equal(h.nodes.get('xiuxian-progress').style.width, '75%');
 });
 
 test('wrong and skipped answers preserve cultivation below Golden Core and reset the streak', async () => {
@@ -241,50 +241,50 @@ test('ordinary streaks never create Dao-heart shields or bonus cultivation', asy
 });
 
 test('Golden Core realm gives +2 correct, deducts one for mistakes and leaves skips unpenalized', async () => {
-  const h = setup(27);
+  const h = setup(79);
 
   await h.answer();
-  assert.equal(h.context.currentUserData.stats.totalScore, 28);
+  assert.equal(h.context.currentUserData.stats.totalScore, 80);
   assert.equal(h.context.currentUserData.stats.gold, 25, 'the breakthrough answer uses the realm before this answer');
 
   h.newQuiz();
   await h.answer();
-  assert.equal(h.context.currentUserData.stats.totalScore, 30);
+  assert.equal(h.context.currentUserData.stats.totalScore, 82);
   assert.equal(h.context.currentUserData.stats.gold, 55, 'the next answer receives Golden Core gold');
 
   h.newQuiz();
   await h.answer(1, 0);
-  assert.equal(h.context.currentUserData.stats.totalScore, 29);
+  assert.equal(h.context.currentUserData.stats.totalScore, 81);
 
   h.newQuiz();
   await h.answer(-1, -2);
-  assert.equal(h.context.currentUserData.stats.totalScore, 29);
+  assert.equal(h.context.currentUserData.stats.totalScore, 81);
 
   h.newQuiz();
   await h.answer(1, 0);
-  assert.equal(h.context.currentUserData.stats.totalScore, 28);
+  assert.equal(h.context.currentUserData.stats.totalScore, 80);
 });
 
 test('Ningxin Dao-heart preserves one streak on a mistake and is consumed', async () => {
-  const h = setup(28);
+  const h = setup(80);
   h.context.currentUserData.stats.goldenCoreShield = true;
   h.context.currentUserData.stats.currentStreak = 5;
   h.context.window.resolveGoldenCoreCultivationReward = ({stats,isCorrect}) =>
     ({preserveStreak:!isCorrect && stats.goldenCoreShield && stats.currentStreak>0});
   await h.answer(1,0);
-  assert.equal(h.context.currentUserData.stats.totalScore,27);
+  assert.equal(h.context.currentUserData.stats.totalScore,79);
   assert.equal(h.context.currentUserData.stats.currentStreak,5);
   assert.equal(h.context.currentUserData.stats.goldenCoreShield,false);
   h.newQuiz(); await h.answer(1,0);
-  assert.equal(h.context.currentUserData.stats.totalScore,27);
+  assert.equal(h.context.currentUserData.stats.totalScore,79);
   assert.equal(h.context.currentUserData.stats.currentStreak,0);
 });
 
 test('Golden Core alone may create its own Dao-heart state and cultivation bonus', async () => {
-  const h = setup(28);
+  const h = setup(80);
   h.context.window.resolveGoldenCoreCultivationReward = () => ({ bonusGain: 2, forceShield: true, message: '金丹生效' });
   await h.answer();
-  assert.equal(h.context.currentUserData.stats.totalScore, 32);
+  assert.equal(h.context.currentUserData.stats.totalScore, 84);
   assert.equal(h.context.currentUserData.stats.goldenCoreShield, true);
   assert.equal(Object.prototype.hasOwnProperty.call(h.context.currentUserData.stats, 'cultivationShield'), false);
 });
@@ -300,31 +300,31 @@ test('legacy missing or string scores become numeric cultivation totals', async 
 });
 
 test('wrong-answer Golden Core Dao-heart still forms while one cultivation is deducted', async () => {
-  const h = setup(28);
+  const h = setup(80);
   h.context.window.resolveGoldenCoreCultivationReward = () => ({ forceShield: true, message: '清心護體' });
   await h.answer(1, 0);
-  assert.equal(h.context.currentUserData.stats.totalScore, 27);
+  assert.equal(h.context.currentUserData.stats.totalScore, 79);
   assert.equal(h.context.currentUserData.stats.goldenCoreShield, true);
 });
 
 
 test('saved soul cultivation is applied by ordinary answer flow and persisted once', async () => {
-  const h=setup(68);
+  const h=setup(120);
   h.context.currentUserData.cultivationTraining={coreEnabled:true,equippedCore:{type:'sword'}};
   h.context.currentUserData.nascentSoulGrowth={version:1,branches:{cultivation:5}};
   await Promise.all([h.answer(),h.answer()]);
   assert.equal(h.writes.length,1);
-  assert.equal(h.writes[0].data.stats.totalScore,73);
+  assert.equal(h.writes[0].data.stats.totalScore,125);
   assert.equal(h.writes[0].data.stats.nascentSoulSpirit,undefined);
-  assert.equal(h.nodes.get('xiuxian-score').textContent,'73 修為');
+  assert.equal(h.nodes.get('xiuxian-score').textContent,'125 修為');
 });
 
 test('saved disabled core suppresses soul cultivation in the real answer flow', async () => {
-  const h=setup(68);
+  const h=setup(120);
   h.context.currentUserData.cultivationTraining={coreEnabled:false,equippedCore:{type:'sword'}};
   h.context.currentUserData.nascentSoulGrowth={version:1,branches:{cultivation:5}};
   await h.answer();
-  assert.equal(h.writes[0].data.stats.totalScore,70);
+  assert.equal(h.writes[0].data.stats.totalScore,122);
 });
 
 
@@ -340,34 +340,34 @@ test('ordinary correct answers atomically update quest progress; duplicate click
 });
 
 test('ordinary answer transactions preserve server quest rewards arriving before persistence', async () => {
-  const h = setup(10);
-  h.setRemoteStats({ totalScore: 12, gold: 80 });
+  const h = setup(40);
+  h.setRemoteStats({ totalScore: 42, gold: 80 });
   await h.answer();
-  assert.equal(h.writes[0].data.stats.totalScore, 13);
+  assert.equal(h.writes[0].data.stats.totalScore, 43);
   assert.equal(h.writes[0].data.stats.gold, 105, '保留遠端 80 靈石並加上築基每題 25 靈石');
   assert.equal(h.context.currentUserData.stats.gold, 105);
-  assert.equal(h.context.currentUserData.stats.totalScore, 13);
+  assert.equal(h.context.currentUserData.stats.totalScore, 43);
 });
 
 test('real answer flow persists mistakes and awards correction variants exactly once',async()=>{
- const h=setup(28);h.context.window.QASoloLearningRules=require('../public/cultivation/solo-learning-rules.js');
+ const h=setup(80);h.context.window.QASoloLearningRules=require('../public/cultivation/solo-learning-rules.js');
  const origin=h.context.window.currentActiveQuiz.data.q;
- await h.answer(1,0);assert.equal(h.writes.length,1);assert.equal(h.context.currentUserData.stats.totalScore,27);
+ await h.answer(1,0);assert.equal(h.writes.length,1);assert.equal(h.context.currentUserData.stats.totalScore,79);
  assert.equal(h.context.currentUserData.stats.lastQuizAnswer.penalty,1);
- assert.equal(h.context.currentUserData.stats.lastQuizAnswer.scoreBefore,28);
- assert.equal(h.context.currentUserData.stats.lastQuizAnswer.scoreAfter,27);
+ assert.equal(h.context.currentUserData.stats.lastQuizAnswer.scoreBefore,80);
+ assert.equal(h.context.currentUserData.stats.lastQuizAnswer.scoreAfter,79);
  assert.ok(h.nodes.get('feedback-title').innerHTML.includes(require('./helpers/resource-ui.cjs').cultivationMarkup('-1',{showName:true})));
  h.newQuiz();h.context.window.currentActiveQuiz.data.q='A new variation';h.context.window.currentActiveQuiz.recoveryOrigin=origin;
- await h.answer();assert.equal(h.context.currentUserData.stats.totalScore,29);assert.equal(h.context.currentUserData.stats.gold,35);
+ await h.answer();assert.equal(h.context.currentUserData.stats.totalScore,81);assert.equal(h.context.currentUserData.stats.gold,35);
  h.newQuiz();h.context.window.currentActiveQuiz.data.q='Another variation';h.context.window.currentActiveQuiz.recoveryOrigin=origin;
- await h.answer();assert.equal(h.context.currentUserData.stats.totalScore,31);assert.equal(h.context.currentUserData.stats.gold,65);
+ await h.answer();assert.equal(h.context.currentUserData.stats.totalScore,83);assert.equal(h.context.currentUserData.stats.gold,65);
 });
 test('a second tab cannot claim an already corrected origin again',async()=>{
- const h=setup(28),rules=require('../public/cultivation/solo-learning-rules.js');h.context.window.QASoloLearningRules=rules;
+ const h=setup(80),rules=require('../public/cultivation/solo-learning-rules.js');h.context.window.QASoloLearningRules=rules;
  const origin='Old mistake',key=rules.key(origin);
  h.context.currentUserData.stats.soloLearningV1={version:1,mistakes:{[key]:{recovered:false}}};
  h.setRemoteStats({soloLearningV1:{version:1,mistakes:{[key]:{recovered:true}}}});
  h.context.window.currentActiveQuiz.recoveryOrigin=origin;
- await h.answer();assert.equal(h.context.currentUserData.stats.totalScore,30);assert.equal(h.context.currentUserData.stats.gold,30);
+ await h.answer();assert.equal(h.context.currentUserData.stats.totalScore,82);assert.equal(h.context.currentUserData.stats.gold,30);
  assert.ok(h.nodes.get('feedback-title').innerHTML.includes(require('./helpers/resource-ui.cjs').cultivationMarkup('+2',{showName:true})));
 });

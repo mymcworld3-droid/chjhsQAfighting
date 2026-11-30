@@ -15,6 +15,6 @@ test('Dongtian answers are recomputed from trusted BD questions',()=>{
 });
 test('Dongtian reward formulas remain deterministic',()=>{
  assert.equal(cave.firstCompletionGold(1),60);assert.equal(cave.firstCompletionGold(24),750);
- const p={stats:{totalScore:80},cultivationTraining:{coreEnabled:true,equippedCore:{type:'sword'}},nascentSoulGrowth:{version:1,branches:{cultivation:7}}};
- assert.equal(cave.caveSoulBonus(p),4);assert.equal(cave.caveSoulBonus({...p,stats:{totalScore:67}}),0);
+ const p={stats:{totalScore:120},cultivationTraining:{coreEnabled:true,equippedCore:{type:'sword'}},nascentSoulGrowth:{version:1,branches:{cultivation:7}}};
+ assert.equal(cave.caveSoulBonus(p),4);assert.equal(cave.caveSoulBonus({...p,stats:{totalScore:119}}),0);
 });

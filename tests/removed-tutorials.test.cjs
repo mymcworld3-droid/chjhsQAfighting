@@ -13,7 +13,7 @@ const quests = require('../public/cultivation/quest-rules.js');
 
 test('only the complete first and second chapters remain accessible, including administrator lookups', () => {
   assert.deepEqual(Array.from(STORY_CHAPTERS, chapter => chapter.id), ['prologue-enter-sect', 'qi-five-dongtian']);
-  assert.deepEqual(Array.from(STORY_CHAPTERS, chapter => chapter.minScore), [0, 5]);
+  assert.deepEqual(Array.from(STORY_CHAPTERS, chapter => chapter.minScore), [0, 17]);
   assert.ok(STORY_CHAPTERS.every(chapter => chapter.lines.length >= 20));
   for (const id of ['qi-one-ask-dao', 'foundation-first-battle', 'golden-core-truth', 'true-immortal-epilogue']) {
     assert.equal(storyChapterById(id), null);
@@ -68,7 +68,7 @@ test('quest migration removes retired lessons and chapters while preserving curr
   assert.ok(quests.PATH.every(q => q.metric !== 'dongtian-tutorial'));
   const claimed = quests.PATH.slice(0, quests.PATH.findIndex(q => q.chapterId === 'qi-five-dongtian')).map(q => q.id);
   claimed.push('path-dongtian-tutorial');
-  const player = { stats: { totalScore: 6 }, storyProgressV1: { seen: { 'qi-five-dongtian': true } } };
+  const player = { stats: { totalScore: 20 }, storyProgressV1: { seen: { 'qi-five-dongtian': true } } };
   let view = quests.view(player, { pathClaimed: claimed }, date);
   assert.equal(view.path.chapterId, 'qi-five-dongtian'); assert.equal(view.path.claimable, true);
   view = quests.view(player, { pathClaimed: [...claimed, view.path.id] }, date);

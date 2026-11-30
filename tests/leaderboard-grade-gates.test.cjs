@@ -37,7 +37,7 @@ test('Alliance entry with missing education level still offers a clickable setti
 });
 
 test('two scoped Five Immortals sets, with score and grade verified before writing', () => {
-  assert.equal(cleanup.TRIBULATION_SCORE,1268);
+  assert.equal(cleanup.TRIBULATION_SCORE,1320);
   assert.equal(cleanup.seatId('elementary','ru-xian'),'elementary__ru-xian');
   assert.equal(cleanup.seatId('junior','ru-xian'),'junior__ru-xian');
   assert.match(five,/seatId\(cohort, item\.id\)/);
@@ -59,9 +59,9 @@ test('historical shared seats migrate to the correct cohort and ineligible seats
     ['unrelated',{uid:'low'}]
   ]);
   const users = new Map([
-    ['valid',{stats:{totalScore:1268},profile:{educationLevel:'國中一年級'}}],
+    ['valid',{stats:{totalScore:1320},profile:{educationLevel:'國中一年級'}}],
     ['other',{stats:{totalScore:9000},profile:{educationLevel:'國中三年級'}}],
-    ['low',{stats:{totalScore:1267},profile:{educationLevel:'國小高年級'}}]
+    ['low',{stats:{totalScore:1319},profile:{educationLevel:'國小高年級'}}]
   ]);
   const db = {
     collection(name) { return {

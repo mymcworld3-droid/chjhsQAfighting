@@ -76,7 +76,7 @@ test('complete new chain grants eight tickets, retains existing draw tickets and
 });
 test('concurrent milestone claims award exactly once',async()=>{
   const {fakeDb:inventoryDb}=require('./helpers/inventory-db.cjs');
-  const db=inventoryDb(sample());db.docs.set('questStates/u1',beforeQuest('path-golden'));seedTickets(db);db.retryNextTransaction();
+  const player=sample();player.stats.totalScore=80;const db=inventoryDb(player);db.docs.set('questStates/u1',beforeQuest('path-golden'));seedTickets(db);db.retryNextTransaction();
   const results=await Promise.all(Array.from({length:5},()=>questTransaction(db,'u1',{kind:'path',id:'path-golden'},now)));
   assert.equal(results.filter(r=>r.awarded).length,1);assert.equal(tickets(db),1);
   assert.equal(db.docs.get('users/u1').stats.gold,220);
@@ -114,7 +114,7 @@ test('new battle objectives require server-owned clears, not client counters or 
 });
 test('failed dungeon ticket deposits roll back the quest claim; spent tickets cannot be reclaimed', async () => {
   const { fakeDb: inventoryDb } = require('./helpers/inventory-db.cjs');
-  const db = inventoryDb(sample()); const state = beforeQuest('path-golden'); db.docs.set('questStates/u1', state);
+  const player=sample();player.stats.totalScore=80;const db = inventoryDb(player); const state = beforeQuest('path-golden'); db.docs.set('questStates/u1', state);
   seedTickets(db);
   const run = db.runTransaction;
   db.runTransaction = worker => run(tx => worker({ ...tx, set() { throw Error('database unavailable'); } }));
@@ -130,7 +130,7 @@ test('failed dungeon ticket deposits roll back the quest claim; spent tickets ca
 });
 
 test('unfinished and out-of-order ticket quests cannot be claimed with caller-selected ticket amounts', async () => {
-  const user = sample(); user.stats.totalScore = 27;
+  const user = sample(); user.stats.totalScore = 79;
   const db = fakeDb(user, beforeQuest('path-golden'));
   await assert.rejects(questTransaction(db, 'u1', { kind: 'path', id: 'path-golden', weaponDungeonTicket: 999 }, now), /尚未完成/);
   await assert.rejects(questTransaction(db, 'u1', { kind: 'path', id: 'path-nascent', weaponDungeonTicket: 999 }, now), /尚未完成/);
@@ -327,7 +327,7 @@ test('saved previews below a chapter threshold cannot earn viewing rewards', asy
   const id = 'path-story-qi-five-dongtian';
   const index = rules.PATH.findIndex(q => q.id === id);
   const user = sample();
-  user.stats.totalScore = 4;
+  user.stats.totalScore = 16;
   user.storyProgressV1 = { seen: { 'qi-five-dongtian': { completedAtMs: 1 } } };
   const state = { version: 2, pathClaimed: rules.PATH.slice(0, index).map(q => q.id) };
   const db = fakeDb(user, state);
@@ -336,10 +336,10 @@ test('saved previews below a chapter threshold cannot earn viewing rewards', asy
   assert.equal(q.locked, true);
   assert.equal(q.claimable, false);
   await assert.rejects(questTransaction(db, 'u1', { kind: 'path', id }, now), /尚未完成/);
-  db.docs.get('users/u1').stats.totalScore = 5;
+  db.docs.get('users/u1').stats.totalScore = 17;
   const earned = await questTransaction(db, 'u1', { kind: 'path', id }, now);
   assert.equal(earned.awarded, true);
-  assert.equal(earned.balances.totalScore, 5);
+  assert.equal(earned.balances.totalScore, 17);
 });
 
  test('optional Dongtian activity never appears as an active quest or grants quest rewards',async()=>{

@@ -38,7 +38,7 @@ function store(initial={}){
 }
 function fixture(){
   const users=Object.fromEntries('abcdefghij'.split('').map(uid=>['users/'+uid,
-    {uid,displayName:'修士'+uid,stats:{totalScore:30},raidTickets:{count:5}}]));
+    {uid,displayName:'修士'+uid,stats:{totalScore:82},raidTickets:{count:5}}]));
   const a=store(users),c=store(),at=1800000000000;
   const handler=API.createHandler({resolveA:()=>({db:a,auth:{
     verifyIdToken:async token=>({uid:token,aud:PROJECT_IDS.A,

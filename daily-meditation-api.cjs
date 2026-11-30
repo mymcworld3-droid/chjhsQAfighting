@@ -185,7 +185,7 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
       const streak=Rules.nextMeditationStreak(old.lastDate,old.streak,date),score=count(user.stats?.totalScore);
       const reward=Rules.meditationReward(score,streak,correct,total);
       const soulCultivation=full?Growth.cultivation(user,'daily'):0;
-      const fragments=score>=68 && full?3:0;
+      const fragments=score>=Growth.THRESHOLD && full?3:0;
       const growth=Growth.award(user,fragments),answerTimeMs=answers.reduce((sum,row)=>sum+row.activeMs,0);
       const record={lastDate:date,streak,totalDays:count(old.totalDays)+1,bestStreak:Math.max(streak,count(old.bestStreak)),
         lastResult:{correct,total,mode:c.session.version>=2?'literacy':'review',stars:correct,answerTimeMs,cultivation:reward.cultivation+soulCultivation,
