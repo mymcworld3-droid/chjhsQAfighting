@@ -22,9 +22,9 @@ test('same native realm grants identical fixed stats for every weapon, capped by
   }
  }
  assert.deepEqual(M.weaponStats('sword-wind'),{attack:100,maxHp:25});
- assert.deepEqual(M.weaponStats('sword-flight'),{attack:100,maxHp:40});
- assert.deepEqual(M.weaponStats('sword-sky'),{attack:100,maxHp:60});
- assert.deepEqual(M.weaponStats('sword-sky',500),{attack:125,maxHp:75});
+ assert.deepEqual(M.weaponStats('sword-flight'),{attack:125,maxHp:40});
+ assert.deepEqual(M.weaponStats('sword-sky'),{attack:160,maxHp:60});
+ assert.deepEqual(M.weaponStats('sword-sky',500),{attack:200,maxHp:75});
  assert.deepEqual(M.weaponStats('invented',5),{attack:0,maxHp:0});
 });
 test('only unique owned and equipped weapons contribute; mastery and collection cannot grant passive stats',()=>{
@@ -46,7 +46,7 @@ test('same-realm zero-star pairs preserve every original damage channel at base 
   for(const [key,value]of Object.entries(fields(old)))near(fields(next)[key]*total.attack,value*200);
  }
 });
-test('dual zero-star damage stays calibrated while one-slot and star contributions follow the 200 plus 100 plus 100 model',()=>{
+test('same-realm pairs stay calibrated and mixed gear retains each realm attack contribution',()=>{
  let low=Infinity,high=0,count=0;
  for(const book of M.BOOKS)for(const other of [null,...M.BOOKS.filter(b=>b.id!==book.id)])
  for(const stars of [0,2,5])for(const otherStars of [0,2,5]){
@@ -59,8 +59,9 @@ test('dual zero-star damage stays calibrated while one-slot and star contributio
    const before=fields(M.skillAtLevel(raw,20,stars)),after=fields(M.skillForWeapon(raw,state));
    for(const [key,value]of Object.entries(before))if(value>0){
     const ratio=total.attack*after[key]/(200*value);low=Math.min(low,ratio);high=Math.max(high,ratio);count++;
-    assert(ratio>=.75-1e-10&&ratio<=1.125+1e-10,raw.id+' '+ratio);
-    near(ratio,(200+100*(1+stars*.05)+(other?100*(1+otherStars*.05):0))/400);
+    assert(ratio>=.69&&ratio<=1.313,raw.id+' '+ratio);
+    const ownAttack=M.weaponStats(book.id,stars).attack,otherAttack=other?M.weaponStats(other.id,otherStars).attack:0;
+    near(ratio,(200+ownAttack+otherAttack)/(200+2*M.WEAPON_STATS[book.tierRealm].attack));
    }
   }
  }
@@ -72,9 +73,9 @@ test('public descriptions use current equipped attack even when inspecting an un
  const state=await API.manualsState(db,UID);
  assert.equal(state.battleAttack,300);assert.equal(state.battleMaxHp,1025);
  const sky=state.library.find(b=>b.id==='sword-sky');
- assert.deepEqual(sky.equipmentStats,{attack:100,maxHp:60});
+ assert.deepEqual(sky.equipmentStats,{attack:160,maxHp:60});
  const text=M.descriptionWithDamage(state.battleAttack,sky.skills[0]);
- assert.match(text,/目前裝備總攻擊 300/);assert.doesNotMatch(text,/目前裝備總攻擊 400/);
+ assert.match(text,/目前裝備總攻擊 300/);assert.doesNotMatch(text,/目前裝備總攻擊 460/);
  assert.match(text,new RegExp('造成 '+M.singleHitDamage(300,sky.skills[0]).damage+' 傷害'));
  const scene=M.descriptionWithDamage(300*1.15,sky.skills[0],{sourceAttack:300});
  assert.match(scene,/目前裝備總攻擊 300/);assert.match(scene,/本場傷害倍率 ×1.15/);
@@ -128,7 +129,7 @@ test('legacy rooms migrate once while preserving resources and persistent-object
  const board={width:room.width,height:room.height,blocked:()=>false};
  room.weaponObjects=Objects.add(null,{type:'core',ownerUid:UID,position:{x:2,y:2},generatedAt:0,board,level:20});
  const next=await API.state(db,UID,NOW),actor=next.actors[0];
- assert.equal(actor.manualRulesVersion,4);assert.equal(actor.atk,300);assert.equal(actor.maxHp,1060);assert.equal(actor.hp,530);assert.equal(actor.stamina,6);
+ assert.equal(actor.manualRulesVersion,4);assert.equal(actor.atk,360);assert.equal(actor.maxHp,1060);assert.equal(actor.hp,530);assert.equal(actor.stamina,6);
  const core=next.weaponObjects.objects[0];assert.equal(core.combatVersion,4);near(Gravity.skillFor(core).power,.8*1.5*M.skillAttackCalibration(M.BY_SKILL['gravity-core']));
  const again=await API.state(db,UID,NOW);assert.deepEqual(again.actors,next.actors);
 });
@@ -158,7 +159,7 @@ test('cooperative equipment HP does not increase incoming monster damage and old
  near(Gravity.skillFor(object).power,M.skillForWeapon(M.BY_SKILL['gravity-core'],state).power);
 });
 
-test('equipment contribution is visibly 200 base plus 100 per zero-star weapon',()=>{
+test('two zero-star Qi weapons contribute 100 each on top of base attack 200',()=>{
  const base={attack:200,maxHp:1000};
  assert.equal(M.weaponCombatStats(base,null).attack,200);
  assert.equal(M.weaponCombatStats(base,record(['sword-wind'])).attack,300);
@@ -167,4 +168,18 @@ test('equipment contribution is visibly 200 base plus 100 per zero-star weapon',
  const skill=M.combatSkillAtLevel(M.BY_SKILL['wind-slash'],1,0);
  assert.equal(skill.power,.6);assert.equal(M.singleHitDamage(400,skill).damage,240);
  assert.equal(M.singleHitDamage(300,skill).damage,180);
+});
+
+test('mixed-realm authoritative total is 425 for Qi plus Foundation and 460 for Qi plus Golden Core',async()=>{
+ const db=database();await API.chooseSchool(db,UID,{school:'sword'});
+ own(db).books['sword-flight']={exp:0};own(db).books['sword-sky']={exp:0};
+ await API.updateLoadout(db,UID,{index:1,weaponId:'sword-flight'});
+ const state=await API.manualsState(db,UID);assert.equal(state.baseAttack,200);assert.equal(state.battleAttack,425);
+ const room=await API.start(db,UID,{mode:'pve'},NOW);assert.equal(room.actors[0].atk,425);
+ assert.equal(room.actors[0].enemyScaleAttack,200);
+ await API.updateLoadout(db,UID,{index:1,weaponId:'sword-sky'});
+ assert.equal((await API.manualsState(db,UID)).battleAttack,460);
+ assert.equal(db.records.get(API.ROOMS+'/'+room.id).actors[0].atk,460);
+ const total=M.weaponCombatStats({attack:200,maxHp:1000},record(['sword-sky','body-dragon']));assert.equal(total.attack,520);
+ assert.equal(M.weaponCombatStats({attack:200,maxHp:1000},record(['sword-sky','body-dragon'],5)).attack,600);
 });

@@ -180,8 +180,8 @@
   // Equipment is a fixed, per-realm contribution, independent of mastery.
   const WEAPON_STATS=Object.freeze({
     '煉氣':Object.freeze({attack:100,maxHp:25}),
-    '築基':Object.freeze({attack:100,maxHp:40}),
-    '金丹':Object.freeze({attack:100,maxHp:60})
+    '築基':Object.freeze({attack:125,maxHp:40}),
+    '金丹':Object.freeze({attack:160,maxHp:60})
   });
   const WEAPON_STAT_REFERENCE_ATTACK=200;
   function weaponStats(id,stars=0){

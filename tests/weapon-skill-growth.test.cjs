@@ -41,7 +41,7 @@ test('old independent skill ranks are ignored and all skills inherit their own w
     assert.equal(skill.weaponLevel,book.level);
   }
   assert.equal(b.attackBonus,0);
-  assert.equal(M.singleHitDamage(200,b.library.find(x=>x.id==='sword-flight').skills[0]).damage,225);
+  assert.equal(M.singleHitDamage(200,b.library.find(x=>x.id==='sword-flight').skills[0]).damage,200);
 });
 test('collection cannot change either tactical or dungeon base attack',async()=>{
   const db=database();await API.chooseSchool(db,'u1',{school:'sword'});
@@ -64,12 +64,12 @@ test('legacy active trial removes collection attack and refreshes an existing fl
   room.pending={u1:{id:'keep-question',q:'keep',opts:['a','b']}};
   const position={x:a.x,y:a.y},revision=room.revision;
   const next=await API.state(db,'u1',NOW),hero=next.actors[0];
-  assert.equal(hero.manualRulesVersion,4);assert.equal(hero.atk,300);assert.equal(hero.baseAtk,300);
+  assert.equal(hero.manualRulesVersion,4);assert.equal(hero.atk,325);assert.equal(hero.baseAtk,325);
   assert.equal(hero.hp,703);assert.equal(hero.stamina,6);assert.equal(next.revision,revision);
   assert.deepEqual({x:hero.x,y:hero.y},position);assert.deepEqual(hero.flyingSword,{x:2,y:2});
   assert.equal(next.question.id,'keep-question');close(hero.flyingSwordPower,.85*1.5*M.skillAttackCalibration(M.BY_SKILL['flight-summon']));
   assert.equal(R.manualSkillFor(hero,'flight-summon').level,20);
-  const again=await API.state(db,'u1',NOW);assert.equal(again.actors[0].atk,300);
+  const again=await API.state(db,'u1',NOW);assert.equal(again.actors[0].atk,325);
 });
 test('kill EXP refreshes skill damage in the same authoritative battle response',async()=>{
   const db=database();await API.chooseSchool(db,'u1',{school:'sword'});
