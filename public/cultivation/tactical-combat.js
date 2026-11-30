@@ -1489,7 +1489,7 @@ function resultDialog(){
       else globalThis.QADemonDomain.pauseClock(demonClock,performance.now());
       globalThis.QADemonDomain.observeDeaths(R.alive,state,demonClock,performance.now());
       hideModal();destroyRenderer();paint();
-      if(renderer){renderer.camera={zoom:3.2,panX:0,panY:0};renderer.focusCameraOn(myActor());}
+      if(renderer){renderer.resetView();renderer.focusCameraOn(myActor());}
       notice('已在安全區重生，生命與體力已恢復。');
     });return;
   }
@@ -2326,7 +2326,7 @@ async function enterDemonDomain(e,account){
     state=globalThis.QADemonDomain.create(R,Manuals,{uid:account,name:local.profile?.name||local.name||'修士',gender:local.profile?.gender,stats,manualState:payload.state,id:'demon-'+id()});
     demonClock=globalThis.QADemonDomain.createClock(state,performance.now());
     root.hidden=false;busy=false;selection=null;paint();
-    if(renderer){renderer.camera={zoom:3.2,panX:0,panY:0};renderer.focusCameraOn(myActor());}
+    if(renderer){renderer.resetView();renderer.focusCameraOn(myActor());}
     $('[data-close]').focus();
   }catch(error){
     if(!valid(e,account))return;

@@ -125,7 +125,7 @@ export class TacticalRenderer{
         const next=midpoint();
         if(this.pinch&&next){
           if(!this.state?.demonRealtime)this.camera=Camera.pan(this.camera,next.x-this.pinch.x,next.y-this.pinch.y,w,h,v);
-          this.camera=Camera.zoomAt(this.camera,this.camera.zoom*next.gap/this.pinch.gap,next.x,next.y,w,h,v);
+          if(!this.state?.demonRealtime)this.camera=Camera.zoomAt(this.camera,this.camera.zoom*next.gap/this.pinch.gap,next.x,next.y,w,h,v);
           this.pinch=next;this.dragging=true;
           this.requestDraw();e.preventDefault();
         }
@@ -158,6 +158,7 @@ export class TacticalRenderer{
     this.onWheel=e=>{
       if(!this.state||this.preview||this.paused)return;
       e.preventDefault();
+      if(this.state.demonRealtime)return;
       const p=point(e),{w,h}=size();
       this.camera=Camera.zoomAt(this.camera,this.camera.zoom*Math.exp(-e.deltaY*.0013),p.x,p.y,w,h,view());
       this.requestDraw();
@@ -382,7 +383,7 @@ export class TacticalRenderer{
         '。紅色斜紋框為目前預告範圍，青綠標記只能避開目前已標示的危險格。';
       this.canvas.setAttribute('aria-description',message+
         (this.targetPlan?'。選取目標：'+this.targetPlan.label+'。'+this.targetPlan.hint:'')+
-        (state.demonRealtime?'。鏡頭持續鎖定玩家，縮放不改變中心。':'。視野外方向標記可點選定位。Home定位自己，B定位首領，N切換靈獸，0重設鏡頭。'));
+        (state.demonRealtime?'。鏡頭持續鎖定玩家，視野比例固定，不可縮放。':'。視野外方向標記可點選定位。Home定位自己，B定位首領，N切換靈獸，0重設鏡頭。'));
       this.canvas.setAttribute('aria-keyshortcuts',state.demonRealtime?'ArrowUp ArrowDown ArrowLeft ArrowRight':'Home B N 0');
       if(this.targetPlan){
         this.canvas.dataset.previewValid=String(this.targetPlan.valid);
@@ -464,7 +465,7 @@ export class TacticalRenderer{
     this.setHoverPreview(null);
     this.draw();return true;
   }
-  resetView(){this.camera=this.state?.demonRealtime?{zoom:3.2}:Camera.create();this.focusBeastIndex=0;this.setHoverPreview(null);this.draw();}
+  resetView(){this.camera=this.state?.demonRealtime?{zoom:Camera.DEMON_ZOOM,fixedZoom:true}:Camera.create();this.focusBeastIndex=0;this.setHoverPreview(null);this.draw();}
   destroy(){this.destroyed=true;for(const aura of this.focusAuras.values())aura.remove();this.focusAuras.clear();this.canvas.removeEventListener('click',this.onCanvasClick);this.canvas.removeEventListener('keydown',this.onCanvasKeyDown);this.queue=[];this.scene=null;this.ambienceLayer=null;this.ambience=null;this.stageKey=null;clearTimeout(this.ambientTimer);this.ambientTimer=null;this.clearLongPress();this.canvas.removeEventListener('pointerleave',this.onPointerLeave);this.canvas.removeEventListener('contextmenu',this.onContextMenu);this.resize.disconnect();cancelAnimationFrame(this.frame);cancelAnimationFrame(this.gestureFrame);this.gestureFrame=0;document.removeEventListener('visibilitychange',this.refresh);this.reducedMotion.removeEventListener('change',this.refresh);for(const img of Object.values(this.images)){img.onload=null;img.onerror=null;}for(const [name,fn]of [['pointerdown',this.onPointerDown],['pointermove',this.onPointerMove],['pointerup',this.onPointerEnd],['pointercancel',this.onPointerEnd],['lostpointercapture',this.onPointerEnd],['wheel',this.onWheel]])this.canvas.removeEventListener(name,fn);}
   sprite(id,sx,sy,sw,sh,x,y,w,h){
     const img=this.images[id];if(!img?.complete||!img.naturalWidth)return false;
@@ -772,7 +773,7 @@ export class TacticalRenderer{
     // The canvas fills the available area, but only actual map tiles are
     // painted: never mirror or repeat terrain outside the server's grid.
     const frameless=!this.preview&&!!canvas.closest('#tactical-combat.tc-quarter-layout');
-    if(realtime){const hero=s.actors.find(a=>a.uid===this.uid);if(hero){const at=this.reducedMotion.matches?hero:this.realtimePosition(hero,now);this.camera={...this.camera,follow:{x:at.x,y:at.y}};}}
+    if(realtime){const hero=s.actors.find(a=>a.uid===this.uid);if(hero){const at=this.reducedMotion.matches?hero:this.realtimePosition(hero,now);this.camera={...this.camera,zoom:Camera.DEMON_ZOOM,fixedZoom:true,follow:{x:at.x,y:at.y}};}}
     const g=Camera.geometry(this.camera,w,h,view);this.camera=Camera.normalize(this.camera,w,h,view);
     const cell=this.cell=g.cell,ox=this.ox=g.ox,oy=this.oy=g.oy;
     if(frameless&&(s.mode==='pve'||s.mode==='pvp')){

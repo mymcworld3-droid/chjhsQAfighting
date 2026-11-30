@@ -179,3 +179,19 @@ test('paused local exploration does not consume respawn time',()=>{
   const next=D.advance(R,s,clock,89999);assert.equal(next.actors[1].hp,0);
   assert.ok(R.alive(D.advance(R,next,clock,90000).actors[1]));
 });
+
+test('Demon Domain fixed camera ignores zoom while ordinary trial cameras still zoom',()=>{
+  const C=require('../public/cultivation/tactical-camera.js'),view={x:0,y:0,width:36,height:26};
+  for(const [w,h] of [[800,500],[390,844]])for(const follow of [{x:0,y:0},{x:35,y:25},{x:2,y:13}]){
+    const cam=C.normalize({zoom:1,fixedZoom:true,follow},w,h,view);
+    const initial=C.geometry(cam,w,h,view);
+    assert.equal(initial.zoom,C.DEMON_ZOOM);
+    for(const z of [.75,1,2,8]){
+      const next=C.zoomAt(cam,z,10,20,w,h,view);
+      assert.equal(next.fixedZoom,true);
+      assert.equal(C.geometry(next,w,h,view).cell,initial.cell);
+      assert.deepEqual(C.tileAt(next,w/2,h/2,w,h,view),follow);
+    }
+    assert.equal(C.zoomAt(C.create(),2,w/2,h/2,w,h,view).zoom,2);
+  }
+});
