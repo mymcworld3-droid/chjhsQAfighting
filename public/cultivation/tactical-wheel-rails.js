@@ -130,7 +130,7 @@ export function installWheelRails(wheel,{select,restore,isLocked,suppressClick,a
 // Legacy rail helpers above are retained for compatibility, never mounted here.
 export function actionStationPosition(index,count,kind){
   const angle=railAngle(index,count)*Math.PI/180;
-  const radius=kind==='outer'?85:57;
+  const radius=kind==='outer'?87:57;
   return {x:100+radius*Math.cos(angle),y:100+radius*Math.sin(angle)};
 }
 export function placeActionStation(button,label,index,count,kind){

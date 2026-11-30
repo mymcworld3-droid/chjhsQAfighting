@@ -1,6 +1,6 @@
 import {skillArt} from './manual-art.js';
 import { dungeonEnergySegments } from './dungeon-quarter-controls.js';
-import { weaponRailOptions, createActionWheel, placeActionStation, actionStationGlyph, setActionStationCost, installActionStations } from './tactical-wheel-rails.js?v=20261130-stations-v2';
+import { weaponRailOptions, createActionWheel, placeActionStation, actionStationGlyph, setActionStationCost, installActionStations } from './tactical-wheel-rails.js?v=20261130-stations-v3';
 
 // This is the same two-ring control geometry used by 問道試煉.
 // Its actions are supplied by the dungeon view, never by the turn-based engine.

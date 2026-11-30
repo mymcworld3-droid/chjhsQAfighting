@@ -133,9 +133,10 @@ async function main(){
   const read=()=>API.state(db,'u1',Date.now(),'weapon-dungeon');
   let room=await read();assert(room.weaponDungeon);assert.equal((await API.state(db,'u1',Date.now(),'pve')).id,ordinary.id);
   assert.equal((await API.weaponDungeonState(db,'u1')).tickets,2);
-  const clickSector=async selector=>{const target=page.locator(selector);await target.click({position:await target.evaluate(button=>{
-   const label=button.querySelector('.tc-rw-sector-label');return {x:button.clientWidth*parseFloat(label.style.left)/100,y:button.clientHeight*parseFloat(label.style.top)/100};
-  })});};
+  const clickSector=async selector=>{const target=page.locator(selector);
+   assert(await target.evaluate(button=>{const r=button.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===button||button.contains(hit);}));
+   await target.click();
+  };
   await clickSector('[data-weapon-choice="1"]');
   assert.equal(await page.locator('[data-wheel-choice^="manual:"]').count(),1,'locked sword techniques are absent');
   assert.equal(await page.locator('[data-wheel-choice="manual:wind-step"]').count(),0);

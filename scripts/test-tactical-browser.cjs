@@ -92,15 +92,9 @@ async function main(){
   // the inner ring; click the visible sector label instead.
   async function clickWheelSector(locator){
     for(let attempt=0;attempt<2;attempt++){
-      const position=await locator.evaluate(button=>{
-        const label=button.querySelector('.tc-rw-sector-label');
-        if(!label)throw Error('The right-wheel sector has no visible label');
-        // Coordinates are local to the button; the stage applies its own scale.
-        return {x:button.clientWidth*parseFloat(label.style.left)/100,
-          y:button.clientHeight*parseFloat(label.style.top)/100};
-      });
-      await locator.hover({position});
-      await locator.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      await locator.waitFor({state:'visible'});
+      // Resolve the target in the live iframe, not Playwright's cached hover
+      // offset after a stage resize. Verify a real hit before physical click.
       await locator.evaluate(button=>{
         window.__wheelProbe=[];window.__wheelProbeNode=button;
         for(const type of ['pointerdown','pointerup','click'])button.addEventListener(type,event=>{
@@ -111,13 +105,16 @@ async function main(){
       // outer game-stage scale. Locator.click can retain stale frame offsets
       // after the camera-focused iframe is resized to another orientation.
       const local=await locator.evaluate(button=>{
-        const rect=button.getBoundingClientRect(),label=button.querySelector('.tc-rw-sector-label');
-        return {x:rect.left+rect.width*parseFloat(label.style.left)/100,
-          y:rect.top+rect.height*parseFloat(label.style.top)/100,disabled:button.disabled};
+        const rect=button.getBoundingClientRect();
+        const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+        const hit=document.elementFromPoint(x,y);
+        return {x,y,disabled:button.disabled,hit:hit===button||button.contains(hit),target:hit?.outerHTML?.slice(0,240)};
       });
       assert.equal(local.disabled,false);
+      assert(local.hit,'station center must hit the actual button: '+JSON.stringify(local));
       const page=locator.page(),frame=await page.locator('#game-frame').boundingBox();
       const scale=await page.evaluate(()=>window.QAGameStage.getState().scale);
+      await page.mouse.move(frame.x+local.x*scale,frame.y+local.y*scale);
       await page.mouse.click(frame.x+local.x*scale,frame.y+local.y*scale);
       const selected=await locator.evaluate(button=>({weapon:button.dataset.weaponChoice,pressed:button.getAttribute('aria-pressed'),
         choices:[...document.querySelectorAll('[data-wheel-choice]')].map(node=>node.dataset.wheelChoice),
@@ -971,8 +968,20 @@ async function main(){
           const actionRails=actionWheel.querySelectorAll('.tc-rightwheel-v3 .tc-rw-slider').length;
           const endButtons=actionWheel.querySelectorAll('[data-end]').length;
           const stations=[...actionWheel.querySelectorAll('[data-station-kind]')];
-          const discrete=stations.length>0&&stations.every(n=>{const b=n.getBoundingClientRect();return b.width>0&&b.width<actionWheel.clientWidth*.3&&getComputedStyle(n).clipPath==='none';});
-          return {actionArt,actionRails,endButtons,discrete,validHeader,charging,map:rect('.tc-arena>canvas'),energy:rect('.tc-quarter-energy'),
+          const end=actionWheel.querySelector('[data-end]');
+          const bounds=actionWheel.getBoundingClientRect();
+          const contained=r=>r.left>=bounds.left-1&&r.top>=bounds.top-1&&r.right<=bounds.right+1&&r.bottom<=bounds.bottom+1;
+          const discrete=stations.length>0&&stations.every(n=>{
+            const b=n.getBoundingClientRect(),css=getComputedStyle(n),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+            const round=parseFloat(css.borderRadius);
+            return b.width>0&&b.width<actionWheel.clientWidth*.3&&Math.abs(b.width-b.height)<2&&contained(b)&&css.clipPath==='none'&&
+              (n.dataset.stationKind==='outer'?round>=49:round>0&&round<49)&&(!n.disabled?hit===n||n.contains(hit):true);
+          });
+          const eb=end.getBoundingClientRect(),endStyle=getComputedStyle(end);
+          const endRound=contained(eb)&&Math.abs(eb.width-eb.height)<2&&parseFloat(endStyle.borderRadius)>=49&&endStyle.clipPath==='none';
+          const costs=[...actionWheel.querySelectorAll('.qa-numeric-cost')].every(n=>{const b=n.getBoundingClientRect();return /^\d+$/.test(n.textContent)&&b.width>0&&Math.abs(b.width-b.height)<2&&contained(b)&&parseFloat(getComputedStyle(n).borderRadius)>=49;});
+          
+          return {actionArt,actionRails,endButtons,discrete,endRound,costs,validHeader,charging,map:rect('.tc-arena>canvas'),energy:rect('.tc-quarter-energy'),
             actions:rect('.tc-quarter-action'),visible,
             titleDisplay:getComputedStyle(root.querySelector('.tc-top')).display,
             actorDisplay:getComputedStyle(root.querySelector('.tc-actors')).display,
@@ -980,7 +989,7 @@ async function main(){
         });
         assert.equal(layout.titleDisplay,'flex','title/turn/收起 header remains visible');
         assert(layout.validHeader,'three shared header islands must not overlap or overflow');
-        assert.match(layout.actionArt,/battle-action-jade\.svg/);assert.equal(layout.actionRails,0);assert.equal(layout.endButtons,1);assert(layout.discrete,'real independent button hit areas');
+        assert.match(layout.actionArt,/battle-action-jade\.svg/);assert.equal(layout.actionRails,0);assert.equal(layout.endButtons,1);assert(layout.discrete,'real independent button hit areas and shape');assert(layout.endRound,'end turn is an independent round button');assert(layout.costs,'numeric cost badges remain circular and inside wheel');
         assert.equal(await quick.locator('[data-close]').isVisible(),true,'收起 stays visible');
         assert.equal(layout.actorDisplay,'none');
         assert.equal(layout.charging.total,10,'green energy bar has ten visible segments');

@@ -322,3 +322,23 @@
   letter-spacing:0!important;text-align:center;
 }
 @media(prefers-reduced-motion:reduce){:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-station-kind]{transition:none!important;}}
+
+/* Independent stations: a decorative quarter must never own a pointer hit.
+   Explicit dimensions, border box and pointer-events override legacy wheel rules. */
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"]{pointer-events:none!important;overflow:visible!important;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-station-kind]{
+  box-sizing:border-box!important;pointer-events:auto!important;
+  -webkit-tap-highlight-color:transparent;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector[data-station-kind] *{pointer-events:none!important;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .tc-sector-end{
+  box-sizing:border-box!important;pointer-events:auto!important;
+  left:82.5%!important;top:82.5%!important;width:32%!important;height:32%!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .tc-sector-end *{pointer-events:none!important;}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--outer strong{
+  max-width:125%;font-size:clamp(8px,calc(var(--tc-dial)*.041),15px)!important;
+}
+:is(#tactical-combat,#dungeon-map-view).qa-battle-shell.tc-quarter-layout [data-battle-region="actions"][data-interaction="direct-stations"] .qa-action-stations .tc-rw-sector--inner .tc-wheel-name{
+  box-sizing:border-box;max-width:100%;font-size:clamp(7px,calc(var(--tc-dial)*.034),13px)!important;
+}

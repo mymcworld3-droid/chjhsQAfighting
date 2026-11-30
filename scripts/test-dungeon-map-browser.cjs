@@ -899,11 +899,10 @@ async function main(){
     // three-skill submenu. Exercise both physical clip-path hit areas.
     const outerChoice=a.page.locator('[data-dm-wheel] [data-skill-id="weapon:0"]');
     await outerChoice.waitFor({timeout:9000});
-    const clickSector=async locator=>locator.click({position:await locator.evaluate(button=>{
-      const label=button.querySelector('.tc-rw-sector-label');
-      return {x:button.clientWidth*parseFloat(label.style.left)/100,
-        y:button.clientHeight*parseFloat(label.style.top)/100};
-    })});
+    const clickSector=async locator=>{
+      assert(await locator.evaluate(button=>{const r=button.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===button||button.contains(hit);}));
+      await locator.click();
+    };
     await clickSector(outerChoice);
     const guardChoice=a.page.locator('[data-dm-wheel] [data-skill-id="dragon-guard"]');
     await guardChoice.waitFor({timeout:9000});

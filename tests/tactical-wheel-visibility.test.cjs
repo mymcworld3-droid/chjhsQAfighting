@@ -89,3 +89,15 @@ test('stations are bottom to top, independent and fit inside the quarter',()=>{
   assert.equal(actionStationGlyph({value:'weapon:0',name:'伏虎圖騰'}),'虎');
   const css=read('styles/battle-shell.css');assert.match(css,/\.qa-numeric-cost/);assert.match(css,/clip-path:none!important/);
 });
+
+test('skill station and badge clear the central end-turn circle',()=>{
+  const source=read('cultivation/tactical-wheel-rails.js');
+  const {actionStationPosition}=new Function(source.replace(/^export /gm,'')+';return {actionStationPosition};')();
+  for(const count of [1,2,3])for(let i=0;i<count;i++){
+    const {x,y}=actionStationPosition(i,count,'inner');
+    const dx=Math.max(0,Math.abs(82.5-x)-9.5),dy=Math.max(0,Math.abs(82.5-y)-9.5);
+    assert(Math.hypot(dx,dy)>16,'skill square and center circle do not intersect');
+    const badgeOffset=9.5+19*.12-19*.46/2;
+    assert(Math.hypot(82.5-x-badgeOffset,82.5-y-badgeOffset)>16+19*.46/2,'cost badge is not covered by end turn');
+  }
+});

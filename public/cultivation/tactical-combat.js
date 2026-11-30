@@ -1,5 +1,5 @@
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
-import {mountBattleShell,unmountBattleShell,setBattleHeaderContext} from './battle-shell.js?v=20261130-stations-v2';
+import {mountBattleShell,unmountBattleShell,setBattleHeaderContext} from './battle-shell.js?v=20261130-stations-v3';
 import './weapon-presentation.js';
 import './battle-presentation.js';
 import './question-presentation.js';
@@ -22,7 +22,7 @@ import {BeastInspector} from './tactical-beast-inspector.js?v=20261118-phase4-fo
 import {SealInspector} from './tactical-seal-inspector.js?v=20261119-seal-inspector-v2';
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
 import {installTacticalKeyboardGuard} from './tactical-keyboard-guard.js';
-import {weaponRailOptions,createActionWheel,placeActionStation,actionStationGlyph,setActionStationCost,installActionStations} from './tactical-wheel-rails.js?v=20261130-stations-v2';
+import {weaponRailOptions,createActionWheel,placeActionStation,actionStationGlyph,setActionStationCost,installActionStations} from './tactical-wheel-rails.js?v=20261130-stations-v3';
 
 const R=globalThis.QATactical;
 const SealTargets=globalThis.QATacticalSealTargeting;
