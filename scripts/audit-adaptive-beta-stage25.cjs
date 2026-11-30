@@ -3,6 +3,8 @@
 // Fixed read-only queries and aggregate results only. No deployment, writes,
 // real question generation or credentials in logs.
 const {audit}=require('./audit-adaptive-beta-deployment.cjs');
+const {cloudflareSupply}=require('./audit-adaptive-beta-supply.cjs');
+const human=require('../curriculum-data/human-reference-provenance.json');
 const ENDPOINT='https://chjhsqafighting-2.onrender.com/api/adaptive-learning-engine-beta/status';
 const DB_ID='7e2dfc78-22e6-40cb-8803-a85a0df12896';
 async function cloudflareRead({env=process.env,fetchFn=fetch}={}){
@@ -18,6 +20,18 @@ async function cloudflareRead({env=process.env,fetchFn=fetch}={}){
   const counts={A:0,BD:0,C:0};for(const row of rows)counts[row.namespace]=row.count;
   return {status:counts.BD||counts.C?'unexpected-beta-namespace':'read-confirmed',counts};
  }catch{return {status:'unavailable'};}
+}
+async function supplyRead({env=process.env,fetchFn=fetch}={}){
+ const account=env.CLOUDFLARE_ACCOUNT_ID,token=env.CLOUDFLARE_API_TOKEN;
+ if(!/^[a-f0-9]{32}$/i.test(account??'')||!token)return {status:'not-configured'};
+ const url='https://api.cloudflare.com/client/v4/accounts/'+account+'/d1/database/'+DB_ID+'/query';
+ const query=async(sql,params)=>{
+  const r=await fetchFn(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({sql,params}),redirect:'error',signal:AbortSignal.timeout(20000)});
+  if(!r.ok)throw Error('registry-read-unavailable');
+  const v=await r.json();if(v.success!==true||!Array.isArray(v.result?.[0]?.results))throw Error('registry-read-invalid');
+  return v.result[0].results;
+ };
+ try{return await cloudflareSupply({query});}catch{return {status:'unavailable'};}
 }
 async function serviceGate(fetchFn=fetch){
  try{const r=await fetchFn(ENDPOINT,{method:'GET',redirect:'error',signal:AbortSignal.timeout(20000),headers:{Accept:'application/json'}});
@@ -47,8 +61,9 @@ function readiness({env={},service,cloudflare,gatewayAndRules}){
 async function main(){
  if(process.argv.slice(2).join(' ')!=='--read-only'){process.exitCode=2;return;}
  const service=await serviceGate(),cloudflare=await cloudflareRead(),raw=await audit();
+ const supply=await supplyRead();
  const {backend,productionBetaEnabled,storageRequired,lifecycleEnabled,...gatewayAndRules}=raw;
- const result={mode:'read-only',service,cloudflare,gatewayAndRules,runnerConfiguration:{backend,productionBetaEnabled,storageRequired,lifecycleEnabled,scope:'audit-process-only-not-live-render'},readiness:readiness({env:process.env,service,cloudflare,gatewayAndRules}),releaseApproved:false,paidCalls:0,productionWrites:0};
+ const result={mode:'read-only',service,cloudflare,legalSupply:{...supply,repositoryHumanApprovalRecords:human.schema===1&&Array.isArray(human.approvals)?human.approvals.length:null},gatewayAndRules,runnerConfiguration:{backend,productionBetaEnabled,storageRequired,lifecycleEnabled,scope:'audit-process-only-not-live-render'},readiness:readiness({env:process.env,service,cloudflare,gatewayAndRules}),releaseApproved:false,paidCalls:0,productionWrites:0};
  console.log(JSON.stringify(result,null,2));
  // Never downgrade a missing credential into a passing deployment check.
  const passed=result.readiness.readOnlyPassed;
@@ -56,4 +71,4 @@ async function main(){
  if(!passed)process.exitCode=2;
 }
 if(require.main===module)main().catch(()=>{console.error('Read-only audit unavailable');process.exitCode=2;});
-module.exports={cloudflareRead,serviceGate,readiness};
+module.exports={cloudflareRead,serviceGate,readiness,supplyRead};

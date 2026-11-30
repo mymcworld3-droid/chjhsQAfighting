@@ -949,3 +949,18 @@ test('stage25 bounded concurrent admission, quota reservation and circuit surviv
  await Promise.all([again.release({uid:'u1'},'u1',one),again.release({uid:'u2'},'u2',two)]);
  a.equal((await again.inspect({uid:'u1'},'u1',scope)).globalCalls,6);
 });
+
+test('stage25 shared registry evidence audit reuses delivery rights, expires and rejects altered or withdrawn heads',async()=>{
+ const {inspectSupply}=require('../scripts/audit-adaptive-beta-supply.cjs');
+ const f=await fixture(),d=await durableFixture(f),lookup=async(k,id)=>(await d.reg(k,id).get()).data();
+ const run=(entries=[d.entry],now=1000)=>inspectSupply({list:async()=>entries,lookup,now:()=>now});
+ const ok=await run();a.equal(ok.registryVerified,1);a.equal(ok.status,'registry-evidence-confirmed-not-release-approval');a.equal(ok.releaseApproved,false);a.equal(ok.scopeCompatibilityVerified,false);
+ a.ok(!JSON.stringify(ok).includes(d.entry.question.stem));a.ok(!JSON.stringify(ok).includes('fixture-rights'));
+ a.equal((await run([],1000)).status,'empty-registry');
+ a.equal((await run([d.entry,d.entry])).duplicateHeads,1);
+ a.equal((await run([d.entry],2001)).registryVerified,0);
+ await d.reg('rights',d.entry.question.questionId).set({...d.rights,revoked:true});a.equal((await run()).registryVerified,0);
+ await d.reg('rights',d.entry.question.questionId).set(d.rights);
+ await d.reg('question',d.entry.question.questionId).set({...d.entry,question:{...d.entry.question,stem:'changed'}});
+ a.equal((await run()).registryVerified,0);
+});

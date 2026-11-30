@@ -5,6 +5,7 @@ const {createHash,randomUUID}=require('node:crypto');
 const C=require('./adaptive-learning-engine-beta-contract.cjs');
 const {requireD1}=require('./adaptive-learning-engine-beta-store.cjs');
 const G=require('./adaptive-learning-engine-beta-governance.cjs');
+const {verifyRegistryEvidence}=require('./adaptive-learning-engine-beta-registry-evidence.cjs');
 const S=require('./adaptive-learning-engine-beta-reference-search.cjs');
 const K=require('./adaptive-learning-engine-beta-knowledge.cjs');
 const Cache=require('./adaptive-learning-engine-beta-reference-cache.cjs');
@@ -94,20 +95,7 @@ function createQueue({db,verify,authorize=()=>false,editor,transactionalTeacherR
  async function registry(tx,w,at){
   const c=w.candidate;
   if(!c||candidateHash(candidate(c))!==w.candidateHash)fail('queue-candidate-corrupt');
-  const p=await read(tx,registryRef(db,'policy','current')),q=c.question;
-  const e=await read(tx,registryRef(db,'question',q.questionId));
-  if(!G.verifyEntry(e,p,at)||e.question.revision!==q.revision||e.approval.candidateHash!==w.candidateHash||hash(e.pendingQuestion)!==hash(q))fail('queue-governance-unavailable');
-  const approved=e.question,qh=hash(approved),rights=await read(tx,registryRef(db,'rights',q.questionId));
-  if(!rights||rights.questionId!==q.questionId||rights.questionRevision!==q.revision||rights.questionHash!==qh||rights.sourceKind!==q.sourceKind||rights.revoked!==false||rights.groundingDerived!==false||rights.rightsVerified!==true||rights.allowDelivery!==true||!C.isId(rights.evidenceId)||!int(rights.validUntil,at+1)||!same(rights.referenceIds,q.referenceIds))fail('queue-rights-unavailable');
-  const sourceHashes=[];
-  for(const x of c.referenceProofs){
-   const r=await read(tx,registryRef(db,'reference',x.referenceId));
-   if(!r||r.referenceId!==x.referenceId||r.snapshotHash!==x.snapshotHash||r.revoked!==false||r.groundingDerived!==false||r.allowGeneration!==true||r.allowSharedReuse!==true||!C.isId(r.sourceId)||!int(r.sourceRevision,1)||!int(r.validUntil,at+1))fail('queue-reference-withdrawn');
-   const source=await read(tx,registryRef(db,'source',r.sourceId));
-   if(!source||source.sourceId!==r.sourceId||source.revision!==r.sourceRevision||source.revoked!==false||source.groundingDerived!==false||source.rightsVerified!==true||source.allowGeneration!==true||!int(source.validUntil,at+1))fail('queue-source-withdrawn');
-   sourceHashes.push(hash([r,source]));
-  }
-  return {e,question:approved,questionHash:qh,evidenceHash:hash([p,e.approval,e.governance,rights,sourceHashes])};
+  return verifyRegistryEvidence((kind,id)=>read(tx,registryRef(db,kind,id)),c,w.candidateHash,at);
  }
  function assertLease(w,token,at){
   if(!leased.includes(w.state)||w.lease!==token||!C.isId(token)||!int(w.leaseUntil,at+1))fail('queue-lease-lost');
