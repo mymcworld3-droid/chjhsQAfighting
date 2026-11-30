@@ -183,11 +183,8 @@ export class TacticalRenderer{
       const rect=canvas.getBoundingClientRect();
       const x=event.clientX-rect.left,y=event.clientY-rect.top;
       if(this.state.mode==='pve'&&!this.state.demonRealtime){
-        const view={x:0,y:0,width:this.state.width,height:this.state.height};
-        const g=Camera.geometry(this.camera,rect.width,rect.height,view);
-        const marks=Compass.derive(this.state,this.uid,{ox:g.ox,oy:g.oy,
-          cell:g.cell,width:rect.width,height:rect.height});
-        const marker=Compass.pick(marks,x,y);
+        // Use exactly the displayed markers, including collision avoidance.
+        const marker=Compass.pick(this.compassMarkers,x,y);
         if(marker){
           this.focusCameraOn(marker.target);
           this.suppressClickUntil=Date.now()+160;
@@ -703,9 +700,9 @@ export class TacticalRenderer{
           !this.ambience||this.reducedMotion.matches||this.isAnimating);
         const x=geometry.ox+(actor.x+.5+(actor.sway||0))*cell+(pose?.dx||0)*cell;
         const groundY=geometry.oy+(actor.y+.5)*cell;
-        const y=Math.max(cell*.82,groundY-(actor.lift||0)*cell)+(pose?.dy||0)*cell;
+        const y=groundY-(actor.lift||0)*cell+(pose?.dy||0)*cell;
         const bounds=this.canvas.getBoundingClientRect();
-        if(x< -80||y< -80||x>bounds.width+80||y>bounds.height+80)continue;
+        if(Compass.outside(Compass.pointFor(actor),{...geometry,width:bounds.width,height:bounds.height}))continue;
         present.add(actor.uid);
         let aura=this.focusAuras.get(actor.uid);
         if(!aura){
@@ -761,6 +758,7 @@ export class TacticalRenderer{
     const dpr=Ambience.pixelRatioFor(w,h,window.devicePixelRatio||1,navigator.deviceMemory);
     if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
     c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+    c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
     const view=this.preview?.view||{x:0,y:0,width:s.width,height:s.height};
     // The canvas fills the available area, but only actual map tiles are
     // painted: never mirror or repeat terrain outside the server's grid.
@@ -1025,14 +1023,6 @@ export class TacticalRenderer{
       c.fillRect(x+cell*.14,y+cell*.14,cell*.72,cell*.72);
       c.restore();
     }
-    // Edge navigation badges are drawn below all characters and HP text.
-    // They do not affect the threat, skill range or grid hit-testing rules.
-    this.compassMarkers=!animating&&!this.preview?
-      Compass.derive(s,this.uid,{ox,oy,cell,width:w,height:h}):[];
-    canvas.dataset.compassCount=String(this.compassMarkers.length);
-    canvas.dataset.compassMarkers=JSON.stringify(this.compassMarkers.map(m=>
-      [m.kind,Math.round(m.screenX),Math.round(m.screenY)]));
-    Compass.draw(c,this.compassMarkers,{width:w,height:h});
     const actors=realtime?s.actors.map(a=>reduced?a:this.realtimePosition(a,now)):scene?A.sample(scene,progress):s.actors;
     for(const crater of craters)W?.drawMeteorCrater?.(c,crater,{ox,oy,cell,width:s.width,height:s.height});
     globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,coreEffects:W?.coreEffectTiles?.(scene?[scene]:[])||[],blocked:p=>R.blocked(s,p),summoningOwners:scene?.skill==='mirror-summon'?[scene.actor]:[],timeBirths:scene?.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...(q.timeBirthAt||q.origin)}))||[]});
@@ -1147,10 +1137,10 @@ export class TacticalRenderer{
     const focusedIds=new Set(s.mode==='pve'&&s.status==='active'?
       s.actors.filter(a=>R.alive(a)&&!a.bot&&R.focusTurns(a)>0).map(a=>a.uid):[]);
     for(const a of positions){
-      if(realtime&&(ox+(a.x+2)*cell<0||ox+(a.x-1)*cell>w||oy+(a.y+2)*cell<0||oy+(a.y-1)*cell>h))continue;
+      if(Compass.outside(Compass.pointFor(a),g))continue;
       const {x,y}=a;
       const sizeFactor=a.boss?2:1;
-      const px=ox+(x+sizeFactor/2+(a.sway||0))*cell,groundY=oy+(y+sizeFactor/2)*cell,py=a.meteor?groundY-(a.lift||0)*cell:Math.max(cell*.82,groundY-(a.lift||0)*cell),own=a.uid===this.uid,enemy=a.team!==mine?.team;
+      const px=ox+(x+sizeFactor/2+(a.sway||0))*cell,groundY=oy+(y+sizeFactor/2)*cell,py=groundY-(a.lift||0)*cell,own=a.uid===this.uid,enemy=a.team!==mine?.team;
       const pose=Ambience.idlePose(a,now,!ambienceActive||reduced||animating);
       const actorPx=px+pose.dx*cell,actorPy=py+pose.dy*cell;
       c.save();c.globalAlpha=a.opacity??1;
@@ -1185,7 +1175,8 @@ export class TacticalRenderer{
       const fontSize=Math.max(9,Math.min(14,cell*.23));
       c.font='700 '+fontSize+'px system-ui,sans-serif';
       c.textAlign='center';c.textBaseline='top';c.lineJoin='round';c.lineWidth=2.8;
-      const hpX=Math.max(available/2,Math.min(w-available/2,px)),hpY=Math.min(h-fontSize-1,barY+5);
+      // HP follows the sprite in world space. Canvas clips it naturally.
+      const hpX=px,hpY=barY+5;
       c.strokeStyle='#15241b';c.strokeText(hpText,hpX,hpY,available);
       c.fillStyle='#fff4de';c.fillText(hpText,hpX,hpY,available);
       if(!animating&&s.turnUid===a.uid){c.fillStyle='#f9e6ad';c.beginPath();c.moveTo(px-4,py-cell*.6);c.lineTo(px+4,py-cell*.6);c.lineTo(px,py-cell*.48);c.fill();}
@@ -1212,6 +1203,15 @@ export class TacticalRenderer{
     if(realtime)for(const q of concurrent)this.drawEffect(q,A.playbackProgress(q,now-q.started),true);
     if(!frameless){c.strokeStyle='#d9c69380';c.lineWidth=1.5;c.strokeRect(ox+view.x*cell,oy+view.y*cell,cell*view.width,cell*view.height);}
     if(weight)c.restore();
+    c.restore();
+    // Screen-space markers are painted after world effects and camera shake.
+    // Derive from the same interpolated actor positions used by the sprites.
+    const wheel=frameless?canvas.closest('#tactical-combat')?.querySelector('.tc-quarter-energy'):null;
+    const dial=wheel?wheel.getBoundingClientRect().width:0;
+    this.compassMarkers=!this.preview?Compass.derive({...s,actors},this.uid,{ox,oy,cell,width:w,height:h,dial}):[];
+    canvas.dataset.compassCount=String(this.compassMarkers.length);
+    canvas.dataset.compassMarkers=JSON.stringify(this.compassMarkers.map(m=>[m.kind,Math.round(m.screenX),Math.round(m.screenY)]));
+    Compass.draw(c,this.compassMarkers,{width:w,height:h});
     this.updateFocusAuras(g,positions,now);
     if(!this.preview&&(animating||craters.length||realtime&&(this.realtimeScenes.length||this.realtimeMotion?.size))){
       // Combat animations keep their original smooth frame timing.

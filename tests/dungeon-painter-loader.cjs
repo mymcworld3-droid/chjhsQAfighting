@@ -14,6 +14,7 @@ const enemyVfx=new Function(
   '\nreturn {dungeonWindupPose,dungeonHitPose,drawDungeonBeastWindup,drawDungeonEnemyImpacts};')();
 const {drawBattleBackground}=new Function(read('battle-background.js').replace(/^export /gm,'')+'\nreturn {drawBattleBackground};')();
 function loadDungeonPainter(Camera){
+  globalThis.QATacticalCompass=require('../public/cultivation/tactical-compass.js');
   const source=read('dungeon-map-painter.js')
     .replace(/^import .*$/gm,'').replace(/^export /gm,'');
   return new Function('Camera','dungeonBossVisualPlan','drawBossTelegraph',

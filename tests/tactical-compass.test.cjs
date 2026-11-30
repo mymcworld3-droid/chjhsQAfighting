@@ -16,7 +16,7 @@ function room(){
 const portrait={ox:0,oy:0,cell:75,width:360,height:510};
 const landscape={ox:0,oy:0,cell:75,width:844,height:350};
 
-test('only fully offscreen living actors and objectives become edge markers',()=>{
+test('only living actors and objectives with offscreen anchors become edge markers',()=>{
   const state=room(),before=JSON.stringify(state);
   const out=Compass.derive(state,'u1',portrait);
   assert.ok(out.find(m=>m.kind==='boss'));
@@ -59,7 +59,7 @@ test('goal markers use currently active objective type without inventing targets
   assert.deepEqual(Compass.derive(s,'u1',portrait),[],'onscreen destination has no indicator');
 });
 
-test('portrait and landscape directions stay above the two action wheels',()=>{
+test('portrait and landscape directions stay on the perimeter and avoid the two action wheels',()=>{
   for(const g of [portrait,landscape,{ox:-180,oy:-200,cell:90,width:320,height:490},
     {ox:-40,oy:-30,cell:90,width:844,height:320}]){
     const points=Compass.derive(room(),'u1',g);
@@ -68,9 +68,9 @@ test('portrait and landscape directions stay above the two action wheels',()=>{
     for(const p of points){
       assert.ok(Number.isFinite(p.screenX)&&Number.isFinite(p.screenY)&&Number.isFinite(p.angle));
       assert.ok(p.screenX>=27&&p.screenX<=g.width-27);
-      assert.ok(p.screenY<=g.height-dial-12+.1,
-        'direction marker cannot be concealed behind a lower corner dial');
-      assert.ok(p.screenY>=29);
+      assert.ok(p.screenY>=27&&p.screenY<=g.height-27);
+      assert.ok([p.screenX-27,p.screenX-(g.width-27),p.screenY-27,p.screenY-(g.height-27)].some(n=>Math.abs(n)<1e-7),'marker stays on the edge');
+      assert.ok(Math.min(Math.hypot(p.screenX,g.height-p.screenY),Math.hypot(g.width-p.screenX,g.height-p.screenY))>=dial+24,'marker avoids corner controls');
     }
     assert.equal(new Set(points.map(x=>x.uid)).size,points.length);
     for(let i=0;i<points.length;i++)for(let j=0;j<i;j++)
@@ -111,4 +111,29 @@ test('small locator drawings stay within the visible canvas and accept reduced m
   const blank=[];
   Compass.draw(ctx,blank,portrait);
   assert.ok(marks.length>0);
+});
+
+test('left, right, top and bottom anchors project to the actual viewport edges',()=>{
+  const g={ox:0,oy:0,cell:1,width:800,height:500,dial:0};
+  for(const [x,y,edge,at] of [[-10,250,'left',27],[810,250,'right',773],[400,-10,'top',27],[400,510,'bottom',473]]){
+    const q={x,y,width:1,height:1};
+    assert.equal(Compass.outside(q,g),true);
+    const p=Compass.placement(q,g);assert.equal(p.edge,edge);
+    assert.equal(edge==='left'||edge==='right'?p.screenX:p.screenY,at);
+  }
+  assert.equal(Compass.outside({x:-.1,y:200,width:30,height:30},g),true);
+  assert.equal(Compass.outside({x:.1,y:200,width:30,height:30},g),false);
+});
+test('colliding markers at the bottom remain on the bottom or side edge, never inside',()=>{
+  const s=room();s.actors=[{uid:'u1',hp:100,x:4,y:2},...Array.from({length:5},(_,i)=>({uid:'b'+i,bot:true,hp:100,x:4+i*.01,y:20}))];
+  const g={ox:0,oy:0,cell:60,width:540,height:400,dial:100};
+  const marks=Compass.derive(s,'u1',g);assert.equal(marks.length,3);
+  assert.ok(marks.every(p=>p.screenY===373||p.screenX===27||p.screenX===513||p.screenY===27));
+  assert.ok(marks.some(p=>p.screenY===373));
+});
+test('shared tactical actor renderer never clamps world health labels onto the viewport',()=>{
+  const source=require('node:fs').readFileSync('public/cultivation/tactical-renderer.js','utf8');
+  assert.match(source,/if\(Compass\.outside\(Compass\.pointFor\(a\),g\)\)continue;/);
+  assert.match(source,/const hpX=px,hpY=barY\+5;/);
+  assert.doesNotMatch(source,/Math\.max\(available\/2,Math\.min\(w-available\/2,px\)\)/);
 });

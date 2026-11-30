@@ -18,31 +18,49 @@
     return {x:actor.x+sizeX*.5,y:actor.y+sizeY*.5,
       width:sizeX,height:sizeY};
   }
+  // The actor's actual world anchor owns visibility, not a clamped
+  // health label or an animation sprite that extends outside its tile.
   function outside(q,g){
     const x=g.ox+q.x*g.cell,y=g.oy+q.y*g.cell;
-    const halfX=g.cell*q.width*.47,halfY=g.cell*q.height*.47;
-    // Only fully offscreen actors receive a compass marker. A creature
-    // partially visible on the edge should not get a second symbol.
-    return x+halfX<0||x-halfX>g.width||y+halfY<0||y-halfY>g.height;
+    return x<0||x>=g.width||y<0||y>=g.height;
+  }
+  function viewportBounds(g){
+    const margin=27;
+    return {minX:margin,maxX:g.width-margin,minY:margin,maxY:g.height-margin};
   }
   function placement(q,g){
     const x=g.ox+q.x*g.cell,y=g.oy+q.y*g.cell;
-    const centerX=g.width/2,centerY=g.height/2;
-    const dx=x-centerX,dy=y-centerY;
-    const minX=27,maxX=Math.max(27,g.width-27);
-    const minY=Math.min(66,Math.max(29,g.height*.18));
-    // Keep beacons entirely above the quarter-circle controls on portrait
-    // AND short landscape screens; a beacon hidden by a wheel is unclickable.
-    const dial=g.width<g.height?
-      Math.min(g.width*.50,g.height*.34):
-      Math.min(g.width*.30,g.height*.50);
-    const maxY=Math.max(minY+10,Math.min(g.height-dial-12,g.height*.69));
+    const centerX=g.width/2,centerY=g.height/2,dx=x-centerX,dy=y-centerY;
+    const {minX,maxX,minY,maxY}=viewportBounds(g);
     const tx=dx<0?(minX-centerX)/dx:dx>0?(maxX-centerX)/dx:Infinity;
     const ty=dy<0?(minY-centerY)/dy:dy>0?(maxY-centerY)/dy:Infinity;
-    const t=Math.min(Math.max(0,tx),Math.max(0,ty));
-    return {screenX:clamp(centerX+dx*t,minX,maxX),
-      screenY:clamp(centerY+dy*t,minY,maxY),
-      angle:Math.atan2(dy,dx),minY,maxY};
+    const t=Math.min(tx,ty);
+    return {screenX:clamp(centerX+dx*t,minX,maxX),screenY:clamp(centerY+dy*t,minY,maxY),
+      angle:Math.atan2(dy,dx),edge:tx<=ty?(dx<0?'left':'right'):(dy<0?'top':'bottom'),
+      minX,maxX,minY,maxY};
+  }
+  function clearOfControls(p,g){
+    // Wheel size is measured by the renderer when possible. A circular
+    // exclusion leaves the bottom-center edge available, unlike the old
+    // shortened rectangle which placed direction badges in the map interior.
+    const dial=g.dial??(g.width<g.height?Math.min(g.width*.50,g.height*.34):Math.min(g.width*.30,g.height*.50));
+    return !dial||Math.min(Math.hypot(p.screenX,g.height-p.screenY),
+      Math.hypot(g.width-p.screenX,g.height-p.screenY))>=dial+24;
+  }
+  function separatedPlacement(p,g,shown){
+    const {minX,maxX,minY,maxY}=p;
+    const points=[p];
+    // Search the perimeter only, even when several beasts share a direction
+    // or the direct ray enters one of the two corner controls.
+    for(const edge of ['left','right','top','bottom']){
+      const vertical=edge==='left'||edge==='right',lo=vertical?minY:minX,hi=vertical?maxY:maxX;
+      const fixed=edge==='left'?minX:edge==='right'?maxX:edge==='top'?minY:maxY;
+      const desired=clamp(vertical?p.screenY:p.screenX,lo,hi);
+      for(const v of [desired,lo,hi,...Array.from({length:Math.ceil((hi-lo)/8)+1},(_,i)=>Math.min(hi,lo+i*8))])
+        points.push({...p,edge,screenX:vertical?fixed:v,screenY:vertical?v:fixed});
+    }
+    return points.filter(q=>clearOfControls(q,g)&&shown.every(m=>Math.hypot(m.screenX-q.screenX,m.screenY-q.screenY)>=37))
+      .sort((a,b)=>Math.hypot(a.screenX-p.screenX,a.screenY-p.screenY)-Math.hypot(b.screenX-p.screenX,b.screenY-p.screenY))[0]||null;
   }
   function derive(state,uid,g){
     if(state?.mode!=='pve'||state?.status!=='active'||!g||
@@ -78,15 +96,9 @@
       if(shown.length>=max)break;
       const q=pointFor(c.actor);
       if(!outside(q,g))continue;
-      const p=placement(q,g);
-      // Keep badges separated instead of stacking three on the same edge.
-      if(shown.some(a=>Math.hypot(a.screenX-p.screenX,a.screenY-p.screenY)<37)){
-        const shift=[-42,42,-84,84].map(delta=>({...p,screenY:clamp(p.screenY+delta,p.minY,
-          p.maxY)})).find(test=>
-          shown.every(a=>Math.hypot(a.screenX-test.screenX,a.screenY-test.screenY)>=36));
-        if(!shift)continue;
-        Object.assign(p,shift);
-      }
+      const p=separatedPlacement(placement(q,g),g,shown);
+      if(!p)continue;
+      p.angle=Math.atan2(g.oy+q.y*g.cell-p.screenY,g.ox+q.x*g.cell-p.screenX);
       shown.push({...p,kind:c.kind,uid:c.actor.uid,
         label:icons[c.kind],color:colors[c.kind],
         target:{x:q.x,y:q.y},name:String(c.actor.name||({
@@ -118,5 +130,5 @@
     }
     ctx.restore();
   }
-  return Object.freeze({pointFor,outside,placement,derive,pick,draw});
+  return Object.freeze({pointFor,outside,viewportBounds,placement,clearOfControls,derive,pick,draw});
 });

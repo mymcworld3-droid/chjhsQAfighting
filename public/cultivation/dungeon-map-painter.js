@@ -1,5 +1,6 @@
 import {drawBattleBackground} from './battle-background.js?v=20261130-background-v1';
 import * as Camera from './dungeon-map-camera.js';
+import './tactical-compass.js';
 import {dungeonBossVisualPlan,drawBossTelegraph,drawBossAura,drawBossTransition} from './dungeon-boss-visuals.js';
 import {drawDungeonEnvironment,drawDungeonCastWindup} from './dungeon-environment-effects.js';
 import {dungeonWindupPose,dungeonHitPose,drawDungeonBeastWindup,drawDungeonEnemyImpacts} from './dungeon-enemy-animation.js';
@@ -43,7 +44,7 @@ export function drawWorld(ctx,map,camera,width,height,
     dangerPlan=null,showDangerGuidance=false,ambiencePlan=null,
     environmentPlan=null,bossTransition=null,displayTick=currentTick,
     windupTick=displayTick,enemyImpactScenes=[],
-    reducedMotion=false,pendingAction=null,onBackground=null}={}){
+    reducedMotion=false,pendingAction=null,onBackground=null,compassDial}={}){
   const palette=BIOMES[map.biome]||BIOMES.ruins;
   const g=Camera.geometry(camera,map,width,height);
   const v=Camera.visibleTiles(camera,map,width,height);
@@ -312,7 +313,9 @@ export function drawWorld(ctx,map,camera,width,height,
     const x=g.ox+(pos.x+.5+(pose?.dx||0))*cell,
       y=g.oy+(pos.y+.5+(pose?.dy||0))*cell-
         (Number(enemy.visualLift)||0)*cell;
-    if(x<-35||y<-35||x>width+35||y>height+35)continue;
+    const center=enemy.kind==='boss'?1:.5;
+    const worldX=g.ox+(pos.x+center)*cell,worldY=g.oy+(pos.y+center)*cell;
+    if(worldX<0||worldX>=width||worldY<0||worldY>=height)continue;
     const color=BEAST_COLORS[enemy.kind]||'#e5bc9e';
     // Draw a subtle server-telegraph-linked charge around ordinary beasts
     // before their sprites; strike results remain separate committed events.
@@ -417,6 +420,8 @@ export function drawWorld(ctx,map,camera,width,height,
     const sex=String(member?.gender||member?.avatarGender||
       member?.appearance?.gender||'male').toLowerCase();
     const playerArt=sex==='female'?art?.female:art?.male;
+    const visible=g.ox+(point.x+.5)*cell>=0&&g.ox+(point.x+.5)*cell<width&&g.oy+(point.y+.5)*cell>=0&&g.oy+(point.y+.5)*cell<height;
+    if(!visible)return;
     const painted=cell>=10&&atlas(ctx,playerArt,0,0,112,
       sx-cell*.55,sy-cell*.77,cell*1.10,cell*1.10);
     // No legacy circular player token, even if an avatar is still loading.
@@ -526,6 +531,12 @@ export function drawWorld(ctx,map,camera,width,height,
     width/2,height/2,Math.max(width,height)*.78);
   shadow.addColorStop(0,'rgba(0,0,0,0)');shadow.addColorStop(1,'rgba(0,0,0,.43)');
   ctx.fillStyle=shadow;ctx.fillRect(0,0,width,height);
+  const compass=globalThis.QATacticalCompass;
+  if(compass&&typeof ctx.rotate==='function'&&typeof ctx.clip==='function'){
+    const actors=enemies.filter(e=>e.position&&e.battleHealth!==0).map(e=>({uid:e.id,name:e.name,hp:e.battleHealth??1,bot:true,boss:e.kind==='boss',...e.position,...(e.kind==='boss'?{footprint:{width:2,height:2}}:{})}));
+    const marks=compass.derive({mode:'pve',status:'active',actors},selfUid,{ox:g.ox,oy:g.oy,cell,width,height,dial:compassDial});
+    compass.draw(ctx,marks,{width,height});
+  }
   return g;
 }
 export function drawMinimap(ctx,map,geometry,width,height,
