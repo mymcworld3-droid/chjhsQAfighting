@@ -1684,7 +1684,7 @@ body.ui-cleanup #page-home.active-page:not(.hidden){
 }
 body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{
   padding:5px 10px;
-  background:linear-gradient(90deg,transparent,#171511e8 15%,#171511e8 85%,transparent);
+  background:linear-gradient(90deg,#171511d9,#171511f0 15%,#171511f0 85%,#171511d9);
   text-shadow:0 2px 4px #171511,0 0 7px #171511;
 }
 body.ui-cleanup #page-home .home-realm-emblem .home-disc-caption{
@@ -1697,6 +1697,7 @@ body.ui-cleanup #page-home .home-practice .home-answer-bonus:not([hidden]){
   background:#171511d9;
   border-radius:3px;
 }
+body.ui-cleanup #page-home .home-practice #btn-home-start .font-mono{color:#2a2014!important}
 body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{
   padding-inline:14px;
   background:#171511d9;
