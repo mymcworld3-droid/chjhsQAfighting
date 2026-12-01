@@ -180,7 +180,7 @@ async function commitQuestion(dbA,uid,expected,parsed,now=Date.now()){
     return publicQuestion(q);
   });
 }
-async function answer(dbA,dbC,uid,input,now=Date.now()){
+async function answer(dbA,dbC,uid,input,now=Date.now(),betaGame=BetaGame){
   const roomId=safeRoom(input?.roomId);
   if(!roomId)throw fail('副本房間代碼無效',400);
   const choice=input?.choice;
@@ -208,7 +208,7 @@ async function answer(dbA,dbC,uid,input,now=Date.now()){
       crypto.createHash('sha256').update('dungeon-quiz\n'+uid+'\n'+q.id).digest('hex'));
     const logSnap=await tx.get(logRef);
     if(logSnap.exists)throw fail('此題已結算，請同步最新答題狀態',409);
-    if(q.beta)q=await BetaGame.finish(dbA,tx,uid,q,choice,BetaGame.binding(uid,'dungeon',roomId,sessionKey,index));
+    if(q.beta)q=await betaGame.finish(dbA,tx,uid,q,choice,BetaGame.binding(uid,'dungeon',roomId,sessionKey,index));
     const correct=choice===q.answerIndex,amount=correct?4:1;
     const stats=user.stats||{},learningQuiz={
       data:{q:q.q},learningSubject:q.subject,

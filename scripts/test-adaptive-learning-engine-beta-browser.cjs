@@ -183,7 +183,7 @@ async function main(){
     const saved=(await store.listScopes()).scopes.find(s=>['confirmed','partial'].includes(s.resolutionStatus));
     assert.ok(saved);await store.activeMode(saved.scopeId,saved.revision);
     const activeRequest=play.waitForResponse(r=>r.url().endsWith('/scope-editor')&&r.request().method()==='POST'&&r.request().postDataJSON()?.action==='active');
-    await play.evaluate(async()=>{document.getElementById('page-settings').classList.remove('active-page');document.getElementById('page-quiz').classList.add('active-page');const m=await import('/cultivation/adaptive-learning-game-mode.js');await m.openAdaptiveSolo();});
+    await play.evaluate(async()=>{document.getElementById('scope-studio').hidden=true;window.dispatchEvent(new Event('qingyun:scope-studio-closed'));document.getElementById('page-settings').classList.remove('active-page');document.getElementById('page-quiz').classList.add('active-page');const m=await import('/cultivation/adaptive-learning-game-mode.js');await m.openAdaptiveSolo();});
     const response=await activeRequest;assert.equal(response.status(),200);const selected=await response.json();assert.equal(selected.mode,'adaptive');assert.equal(selected.scope.scopeId,saved.scopeId);assert.equal(selected.scope.revision,saved.revision);
     const game=play.locator('#adaptive-game-practice');
     await game.waitFor({state:'visible'});

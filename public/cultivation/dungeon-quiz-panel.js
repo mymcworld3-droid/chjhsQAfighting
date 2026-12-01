@@ -205,7 +205,7 @@ export class DungeonQuizPanel{
     const epoch=this.epoch;
     try{
       const data=await getDungeonQuizState(this.roomId);
-      if(!this.valid(epoch))return;
+      if(!this.valid(epoch)||data.state.adaptiveMode)return;
       if(data.state.stock<PREFETCH_STOCK){
         if(!data.state.question)await generateDungeonQuestion(this.roomId,0);
         if(this.valid(epoch))await this.prefetch(epoch);
@@ -670,7 +670,10 @@ export class DungeonQuizPanel{
       await this.retryCredits();
       if(this.valid(epoch))await this.retryErrorRefunds();
     }catch(error){
-      if(this.valid(epoch))this.errorMessage=error?.message||'批改失敗，請重試';
+      if(this.valid(epoch)){
+        this.errorMessage=error?.message||'批改失敗，請重試';
+        if(q.adaptiveMode&&/已失效|已變更|重新取得題目/.test(this.errorMessage))this.question=null;
+      }
     }finally{
       this.answering=false;
       if(this.valid(epoch))this.paint();
