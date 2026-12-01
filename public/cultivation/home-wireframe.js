@@ -33,8 +33,13 @@ function display(preview){
   const image=$('home-trial-ecology-image'),name=$('home-trial-ecology-name');
   const stage=$('home-trial-ecology-stage');
   if(disc)disc.dataset.ecology=preview.id;
+  const backdrop=document.querySelector('#page-home .home-scene-backdrop');
+  if(backdrop)backdrop.dataset.ecology=preview.id;
   if(image){
-    if(image.getAttribute('src')!==preview.image)image.setAttribute('src',preview.image);
+    if(image.getAttribute('src')!==preview.image){
+      image.hidden=false;
+      image.setAttribute('src',preview.image);
+    }
     image.alt=preview.stage
       ? '問道試煉第 '+preview.stage+' 關，'+preview.name+'的生態場景圖片'
       : '問道試煉場地生態預覽圖片';
@@ -117,9 +122,17 @@ function mirrorAlert(sourceId,action){
   sync();
   new MutationObserver(sync).observe(source,{attributes:true,attributeFilter:['hidden','aria-hidden']});
 }
+function bindSceneImage(){
+  const image=$('home-trial-ecology-image');
+  if(!image)return;
+  image.addEventListener('error',()=>{image.hidden=true;});
+  image.addEventListener('load',()=>{image.hidden=false;});
+  if(image.complete)image.hidden=!image.naturalWidth;
+}
 function init(){
   if(initialized||!$('home-realm-emblem'))return;
   initialized=true;
+  bindSceneImage();
   const root=$('page-home');
   root.addEventListener('click',event=>{
     const button=event.target.closest?.('[data-home-action]');
