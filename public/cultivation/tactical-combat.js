@@ -105,7 +105,7 @@ function syncEquippedAttack(hero=myActor()){
   return skills;
 }
 const myAction=()=>state?.status==='active'&&state.turnUid===uid&&(!state.quizRound||state.phase==='action');
-function canQuestion(){if(isSparring()&&(!state||state.status!=='active'))return false;if(state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
+function canQuestion(){if(state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
 
 async function api(path,body,signal){
   // Same full solo prompt/adaptive analysis can need more time than the old
@@ -406,7 +406,7 @@ function ensure(){
     if(b.closest('.tc-quarter-action')&&Date.now()<wheelIgnoreClickUntil)return;
     if(isSparring()&&b.dataset.choice!==undefined){void sparringAnswer(Number(b.dataset.choice));return;}
     if(isSparring()&&b.hasAttribute('data-next-pair-question')){hideModal();void question();return;}
-    if(isSparring()&&b.hasAttribute('data-submit-pair'))return;
+    if(isSparring()&&b.matches('[data-submit-pair],[data-question-helper-for],[data-question-report-for],[data-pair-whiteboard-for],[data-loadout-toggle],[data-loadout-index],[data-battle-unequip],[data-battle-equip],[data-battle-weapon-picker],[data-forfeit]'))return;
     if(b.hasAttribute('data-beast-toggle')){sealInspector?.dismiss();loadoutMenuOpen=false;renderBattleLoadouts();}
     if(sealInspector?.handleButton(b))return;
     if(beastInspector?.handleButton(b))return;
@@ -1076,7 +1076,7 @@ function buildGame(){
       !$('[data-execute]').disabled)void execute();
   }},()=>{
     if(!opened||!state||!renderer)return;updateControls();
-    if(!renderer.isSettling&&state.status==='finished'&&!modalOpen)resultDialog();
+    if(!renderer.isSettling&&state.status==='finished'&&!modalOpen&&!isSparring())resultDialog();
     else if(!renderer.isAnimating&&!modalOpen&&state.quizRound)schedule();
   },(actorUid,kind)=>beastInspector?.inspect(actorUid,kind),seal=>peekSealTarget(seal));
 }
@@ -1679,7 +1679,8 @@ function tacticalPreloadKey(){
   return [epoch,uid,state.id,state.turn,state.quizRound||0,me.questions,me.answered,selected].join(':');
 }
 function preloadTacticalQuestions(){
-  if(isSparring()||!opened||state?.mode!=='pvp'||state.status!=='active'||!canQuestion())return null;
+  if(!opened||state?.mode!=='pvp'||state.status!=='active'||!canQuestion())return null;
+  if(isSparring())return null;
   if(modalOpen&&pairQuestions.length)return null;
   const key=tacticalPreloadKey();
   if(!key)return null;
@@ -2277,7 +2278,7 @@ async function submitPair(){
   }
 }
 function schedule(){
-  clearTimeout(poll);if(isSparring()){if(opened&&!document.hidden&&state?.status==='active')poll=setTimeout(()=>void refreshSparring(),5000);return;}if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
+  clearTimeout(poll);if(isSparring()){if(opened&&!document.hidden&&state?.status==='active')poll=setTimeout(()=>void refreshSparring(),Math.min(30000,5000*2**Math.min(sparringFailures,3)));return;}if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
   const key=state.id+':'+state.quizRound;
   if(state.quizRound&&!busy&&!modalOpen&&!renderer?.isAnimating&&canQuestion()&&autoQuizKey!==key){autoQuizKey=key;void question();return;}
   if(state.status==='waiting')poll=setTimeout(()=>{if(!busy)void start();else schedule();},Math.max(6000,retryMs));
@@ -2395,8 +2396,8 @@ async function open(nextMode='pve',options={}){
 }
 function close(){
   if(!root)return;
-  if(isSparring()){sparringAbort?.abort();sparringAbort=null;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
   clearWeaponToast();
+  if(isSparring()){sparringAbort?.abort();sparringAbort=null;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
   removeDungeonPortal();
   warmedCombatAudioRoomId='';
   const completedFirstStage=mode==='pve'&&state?.trial?.stage===1&&state.status==='finished'&&
@@ -2437,7 +2438,7 @@ function applySparring(next,e,account){
   const sameRound=state?.quizRound===b.quizRound;
   if(!sameRound||state?.turnUid!==b.turnUid||state?.phase!==b.phase)selection=null;
   state=b;clockOffset=b.serverNowMs-Date.now();
-  if(modalOpen&&sparringQuestion&&(!sameRound||(!b.question&&b.review?.questionId!==sparringQuestion.id))){hideModal();sparringQuestion=null;}
+  if(modalOpen&&sparringQuestion&&(!sameRound||(b.question?.id!==sparringQuestion.id&&b.review?.questionId!==sparringQuestion.id))){hideModal();sparringQuestion=null;}
   paint({preserveModal:modalOpen});return true;
 }
 async function refreshSparring(){
