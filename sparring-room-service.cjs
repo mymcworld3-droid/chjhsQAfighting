@@ -4,6 +4,7 @@
 const crypto=require('node:crypto');
 const S=require('./sparring-contract.cjs');
 const Power=require('./sparring-power-snapshot.cjs');
+const Realtime=require('./sparring-realtime-rules.cjs'),RealtimeService=require('./sparring-realtime-service.cjs');
 const C=Object.freeze({...S.COLLECTIONS,lobbyReceipts:'sparringLobbyReceipts',discovery:'sparringDiscovery',inviteIndex:'sparringInviteIndex',limits:'sparringRateLimits'});
 const TTL_MS=2*60*60*1000,INVITE_TTL_MS=2*60*1000,MAX_PUBLIC=32,MAX_INVITES=20;
 const BUCKETS=['turnBased-fair','turnBased-free','realtime-fair','realtime-free'];
@@ -85,7 +86,7 @@ function view(room,uid,now){
   // Code is deliberately visible only to authenticated current members.
   return {...S.memberRoomView(room,uid),code:room.code,expiresAtMs:room.expiresAtMs,
     seatId:room.members.find(m=>m.uid===uid).seatId,settingsVersion:settingsVersion(room),
-    readyVersion:readyVersion(room.members.find(m=>m.uid===uid)),...(room.matchId?{matchStatus:room.status==='finished'?'finished':'pending',powerCaptured:room.powerSnapshotVersion===Power.VERSION}:{})};
+    readyVersion:readyVersion(room.members.find(m=>m.uid===uid)),...(room.matchId?{matchStatus:room.status==='finished'?'finished':room.realtimeVersion===Realtime.VERSION?'active':'pending',powerCaptured:room.powerSnapshotVersion===Power.VERSION}:{})};
 }
 function validPointer(p,uid){
   return p?.mode===S.MODE&&p.rulesVersion===S.VERSION&&p.uid===uid&&safeRoom(p.roomId)&&safeSeat(p.seatId);
@@ -157,6 +158,15 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
         return {room:!['leave','decline','revoke','invite'].includes(previous.action)&&live?.id===previous.roomId&&own.seatId===previous.seatId?view(live,uid,at):null,replayed:true,...(previous.inviteId?{inviteId:previous.inviteId}: {})};
       }
       if(p.action==='status'){
+        // Reconcile the realtime absolute deadline even if the room TTL has
+        // already elapsed. No recurring server timer or heartbeat write.
+        if(current?.mode===S.MODE&&current.status==='active'&&current.realtimeVersion===Realtime.VERSION&&
+          safeMatch(current.matchId)&&current.members?.some(m=>m.uid===uid&&m.seatId===own?.seatId)){
+          const match=await read(tx,ref(db,C.matches,current.matchId));
+          if(!match||match.status!=='active')fail('即時切磋場次狀態異常',409);
+          const done=await RealtimeService.finalizeIfDue(tx,db,match,current,at);
+          if(done){if(!live)tx.set(memberRef,pointer(uid,null));return {room:view(done.room,uid,at)};}
+        }
         if(!live&&current?.mode===S.MODE&&current.status==='active'&&safeMatch(current.matchId)&&current.expiresAtMs<=at&&current.members?.some(m=>m.uid===uid&&m.seatId===own?.seatId)){
           const mr=ref(db,C.matches,current.matchId),draft=await read(tx,mr);
           if(draft?.status==='pending'&&draft.roomId===current.id){
@@ -326,6 +336,11 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
             draft={...draft,expiresAtMs:live.expiresAtMs,settingsVersion:settingsVersion(live),
               powerSnapshotVersion:Power.VERSION,powerSnapshots,powerCapturedAtMs:at};
             next={...next,status:'active',matchId:draft.id,powerSnapshotVersion:Power.VERSION};
+            if(draft.settings.battleMode==='realtime'){
+              const timeline=Realtime.initial(draft,at);
+              draft={...draft,status:'active',realtime:timeline};
+              next.realtimeVersion=Realtime.VERSION;
+            }
             if(live.visibility==='public')oldIndex=await discovery(tx,db,live.settings,at);
           }
         }
@@ -359,7 +374,12 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
       const publicIndex=live.visibility==='public'?await discovery(tx,db,live.settings,at):null;
       const matchRef=live.matchId?ref(db,C.matches,live.matchId):null;
       const draft=matchRef?await read(tx,matchRef):null;
-      if(matchRef&&(!draft||draft.status!=='pending'||draft.roomId!==live.id))fail('場次狀態異常，請重新整理',409);
+      const realtime=draft?.status==='active'&&draft.settings?.battleMode==='realtime'&&live.realtimeVersion===Realtime.VERSION;
+      if(matchRef&&(!draft||(!realtime&&draft.status!=='pending')||draft.roomId!==live.id))fail('場次狀態異常，請重新整理',409);
+      if(realtime){
+        const done=await RealtimeService.finalizeIfDue(tx,db,draft,live,at,{returnUid:uid});
+        if(done){tx.set(memberRef,pointer(uid,null));saveReceipt(live.id);writeDiscovery(tx,publicIndex,done.room,at);return {room:null};}
+      }
       // A leave racing the final clock must not turn a completed duel into a
       // cancellation. Evaluate the same server clock within this transaction.
       if(draft?.settings?.battleMode==='turnBased'&&draft.quiz?.board?.sparringCombat===true){
@@ -379,7 +399,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
       const next={...live,status:closing?'closed':'waiting',
         members:(closing?live.members:live.members.filter(m=>m.uid!==uid)).map(resetReady),
         revision:live.revision+1,updatedAtMs:at,...(closing?{closedAtMs:at}:{})};
-      if(draft)tx.set(matchRef,{...draft,status:'cancelled',revision:draft.revision+1,updatedAtMs:at});
+      if(draft)tx.set(matchRef,{...draft,status:'cancelled',...(realtime?{realtime:Realtime.cancel(draft,at)}:{}),revision:draft.revision+1,updatedAtMs:at});
       tx.set(ref(db,C.rooms,live.id),next);tx.set(memberRef,pointer(uid,null));
       for(const peer of peers)if(validPointer(peer.p,peer.uid)&&peer.p.roomId===live.id)tx.set(peer.r,pointer(peer.uid,null));
       saveReceipt(live.id);writeDiscovery(tx,publicIndex,next,at);return {room:null};

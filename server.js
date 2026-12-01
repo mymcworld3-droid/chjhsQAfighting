@@ -121,6 +121,7 @@ registerImmortalsCleanupApi(app);
 const invitationHub = registerInvitationApi(app);
 require('./sparring-room-api.cjs')(app,{hub:invitationHub});
 require('./sparring-quiz-api.cjs')(app);
+require('./sparring-realtime-api.cjs')(app);
 registerFriendRequestsApi(app, { hub: invitationHub });
 registerQuestApi(app);
 registerEnlightenmentTrialApi(app);
