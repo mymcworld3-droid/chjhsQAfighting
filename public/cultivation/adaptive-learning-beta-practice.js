@@ -1,4 +1,5 @@
 // Beta-only UI: server owns presentation, grading, timing and attempt identity.
+import {recordQualityAnswer} from './learning-quality-survey.mjs';
 const URL='/api/adaptive-learning-engine-beta/study';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 const button=(label,fn)=>{const b=el('button',label);b.type='button';b.addEventListener('click',fn);return b;};
@@ -89,6 +90,7 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
     body.append(el('strong','正確答案：'+answer),el('p',r.solution));
    }
    next.textContent='下一題';void list();
+   if(action==='answer'&&['correct','incorrect'].includes(r.result))recordQualityAnswer('adaptive',q.presentationId);
   }catch(e){if(alive())status.textContent=e.message==='study-idempotency-conflict'?'此題已在另一裝置處理，請重新開啟練習。':'提交未確認，請用同一答案重試。';}
   finally{busy=false;if(alive())sync();}
  }

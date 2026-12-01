@@ -1,4 +1,5 @@
 import './cultivation/community-presentation.js';
+import {recordQualityAnswer} from './cultivation/learning-quality-survey.mjs';
 import './cultivation/question-visual-engine.js';
 import './cultivation/question-presentation.js';
 import {stoneCostMarkup,cultivationMarkup,formatResourceAmount} from './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
@@ -3113,6 +3114,7 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
                 meta: quizMetaFromRaw(rawData),
                 adaptive: rawData.adaptive,
                 rank: rankName,
+                sourceMode:'focused',
                 badge: `🎯 ${subject} | ${rawData.sub_topic || '精選'}`,
                 learningSubject:subject, learningTopic:rawData.sub_topic || '精選', learningDifficulty:rawData.adaptive?.difficulty || finalDifficulty
             };
@@ -3398,6 +3400,7 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
         next.onclick = window.nextQuestion;
         const eventId = quiz.analyticsAnswerEventId ||= window.newPlayerAnalyticsEventId?.();
         void window.trackPlayerAnalytics?.('answer_completed', { mode: 'solo', eventId });
+        if(userIdx>=0&&quiz.sourceMode==='focused'&&quiz.mode!=='trial-tower')recordQualityAnswer('focused',eventId|| (quiz.surveyAnswerId ||= crypto.randomUUID()),auth.currentUser?.uid);
         return;
     }
 
@@ -3599,6 +3602,7 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
     if (answerSaved && userIdx >= 0) {
         const eventId = quiz ? (quiz.analyticsAnswerEventId ||= window.newPlayerAnalyticsEventId?.()) : window.newPlayerAnalyticsEventId?.();
         void window.trackPlayerAnalytics?.('answer_completed', { mode: 'solo', eventId });
+        if(quiz?.sourceMode==='focused'&&quiz.mode!=='trial-tower')recordQualityAnswer('focused',eventId||(quiz.surveyAnswerId ||= crypto.randomUUID()),answerUser.uid);
     }
 
 }

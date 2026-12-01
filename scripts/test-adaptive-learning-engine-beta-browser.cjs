@@ -16,7 +16,8 @@ async function main(){
   app.use('/api/adaptive-learning-engine-beta/status',(req,res,next)=>{requests++;next();});
   app.use(express.json());
   const browserQuestions=[{presentationId:'fixture-single',questionId:'fixture1',questionRevision:1,type:'single',stem:'單選測試題',options:['A','B']},{presentationId:'fixture-multiple',questionId:'fixture2',questionRevision:1,type:'multiple',stem:'多選測試題',options:['A','B','C']},{presentationId:'fixture-numeric',questionId:'fixture3',questionRevision:1,type:'numeric',stem:'數值測試題',options:[]}];
-  const states=new Map();
+  const states=new Map(),surveyReports=[];
+  app.post('/api/game-issues',(req,res)=>{surveyReports.push(req.body);res.json({ok:true,reportId:'survey-fixture'});});
   // Only the answer-service fixture is synthetic; real UI, route gate and auth are exercised.
   const serviceFactory=()=>({queue:{forRequest:async req=>{const k=req.get('x-test-user'),state=states.get(k)??{index:0,attempts:[],reports:[]};states.set(k,state);return {nextStudy:async()=>state.index<browserQuestions.length?{status:'presented',question:browserQuestions[state.index]}:{status:'preparing'},finishStudy:async(_id,_rev,pid,action,submission)=>{const q=browserQuestions[state.index];assert.equal(pid,q.presentationId);const answer=[{indices:[1]},{indices:[0,2]},{value:23,unit:''}][state.index];if(action==='answer')assert.deepEqual(submission,answer);const result=action==='skip'?'skipped':'correct';state.index++;state.attempts.push({result,createdAt:Date.now(),durationMs:1000,difficulty:2,conceptIds:['fixture']});return {presentationId:pid,result,durationMs:1000,...(action==='answer'?{answer,solution:'測試解析'}:{})};},studyHint:async(_id,_rev,pid)=>({presentationId:pid,hint:'測試作答策略',hintCount:1}),studyReport:async(id,rev,pid,issueType,description)=>{assert.ok(browserQuestions.some(q=>q.presentationId===pid));const r={id:'fixture-report',scopeId:id,scopeRevision:rev,questionId:'fixture1',questionRevision:1,issueType,description,status:'pending'};state.reports=[r];return {report:r,conceptIds:['fixture']};},studyReportStatus:async()=>({report:state.reports[0]}),studyHistory:async(id,rev)=>({attempts:state.attempts,reports:state.reports,progress:{scopeId:id,scopeRevision:rev,total:1,practiced:state.index?1:0,exposed:1,mastered:0,weakCount:0,dueCount:0,coverage:state.index?1:0,concepts:[{conceptId:'fixture',mastery:.6,confidence:.2,effectiveSamples:state.index,samples:state.index,recommendedDifficulty:2}]}})};}},worker:{tick:async()=>[]}});
   register(app,{env,serviceFactory,verify:async req=>{const uid=req.get('x-test-user');if(delay)await new Promise(r=>setTimeout(r,delay));if(rejectIdentity||!uid)throw Object.assign(Error('fixture auth'),{status:401});return uid;}});
@@ -160,6 +161,20 @@ async function main(){
     await fullDialog.getByText(/尚未配置安全學習資料儲存/).waitFor();
     await fullDialog.locator('.beta-scope-extra').waitFor({state:'visible'});await fullPage.close();
     console.log('Adaptive Beta production development entry and configuration hints passed');
+    const surveyPage=await browser.newPage({viewport:{width:390,height:844}});await surveyPage.goto('http://127.0.0.1:'+server.address().port);
+    const record=async(mode,start,end)=>surveyPage.evaluate(async({mode,start,end})=>{const {recordQualityAnswer}=await import('/cultivation/learning-quality-survey.mjs');for(let i=start;i<=end;i++)recordQualityAnswer(mode,mode+'-fixture-'+i);},{mode,start,end});
+    const survey=surveyPage.locator('#learning-quality-dialog');
+    await record('focused',1,9);assert.equal(await survey.count(),0);
+    await record('adaptive',1,9);assert.equal(await survey.count(),0);
+    await record('focused',10,10);await survey.getByRole('heading',{name:'專注練習品質調查'}).waitFor();
+    for(const field of await survey.locator('fieldset').all())await field.locator('input[value="4"]').check();
+    await survey.getByRole('button',{name:'送出回饋'}).click();await survey.waitFor({state:'detached'});
+    assert.equal(surveyReports.at(-1).category,'專注品質調查');assert.deepEqual(surveyReports.at(-1).ratings,[4,4,4,4,4]);
+    await record('adaptive',10,10);await survey.getByRole('heading',{name:'自適應練習品質調查'}).waitFor();
+    await survey.getByRole('button',{name:'略過調查'}).click();await survey.waitFor({state:'detached'});
+    await record('adaptive',10,39);assert.equal(await survey.count(),0);await record('adaptive',40,40);await survey.waitFor({state:'visible'});
+    await survey.getByRole('button',{name:'略過調查'}).click();await surveyPage.close();
+    console.log('Separate adaptive/focused quality surveys and optional dismissal passed');
   }finally{await browser?.close();await new Promise(r=>server.close(r));}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
