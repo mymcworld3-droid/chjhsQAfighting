@@ -55,3 +55,10 @@
 - 最終程式提交 771338197ea2c7ee5f5772ccc2706ace6b435622：[Cultivation regression tests 46608342666](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46608342666) 靜態版本驗證通過；3784 項／3780 通過／3 失敗／1 跳過；home-wireframe 24/24 通過。失敗仍為 daily-meditation-rewards.test.cjs:110、quest-entry-split.test.cjs:50、weekly-quest.test.cjs:94，未改原規則或斷言。首輪 Tactical browser acceptance 46607787449 通過。
 - 最終 [Sect home browser acceptance 46608343170](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46608343170) 與 [Tactical browser acceptance 46608342838](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46608342838) 已觸發，截至本紀錄查核尚執行中；以對應程式提交的最終 workflow 結論為準，不宣稱全綠。
 - 效能限制：原竹林 PNG 本輪 Chromium fixture 解碼 1672×941、encodedBodySize 2,418,049 bytes，未更動素材或重壓縮；抽樣僅本地瀏覽器，不等同生產網路 LCP、實機耗電或正式帳號端到端驗收。實體 iPad/iPhone Safari、正式登入及角色權限、全頁逐像素/無障礙驗證未取得。階段實作完成，最終驗收仍受上述限制及既有回歸失敗阻擋；未合併 main、未部署 Render。
+
+### 第 5 階段最終主頁驗收結果
+- 程式提交 771338197ea2c7ee5f5772ccc2706ace6b435622 的 [Sect home browser acceptance 46608343170](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46608343170) 已確認 success；Chromium、WebKit 各 9/9，總計 18/18。先前 WebKit iPad 直式末列遮擋未再發生。
+- [完整驗收 artifact 15467286663](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46608343170/artifacts/15467286663)：72 張 PNG（第4階段同裝置基準、最終直接視窗、展開紀錄、真實固定畫布）及 geometry.json。解析實際資料：18 組皆無水平溢出；代表性文字對比 198/198、最低 5.04:1；許可修改的九個控制×18 共162次縮放後寬、高量測均≥44px，最小寬44.375px、最小高44px。兩引擎 844×390 主入口與自由問道等高度44.4px；原四快捷鍵約35.2×36.7px，不調整。
+- 對18組 before/after PNG 另做 RGB 逐像素比較：頂端30px與底端58px固定區段均零差異；這是第4至第5階段同 fixture 的比較，並非基準 main 至最終全導覽區逐像素或真實帳號證明。全改版原 header/nav/四快捷按鈕 HTML 不變；第5階段受保護項計算樣式及 header/dock 幾何均通過。
+- 效能抽樣：原場景 encodedBodySize 2,418,049 bytes，未重新壓縮；18組動畫期間均無額外場景請求、主按鈕幾何不變。Chromium 9組 rAF 間隔中位數前後皆16.7ms；WebKit 最終各組中位數17–23ms（基準16–45ms），最大間隔受 CI 排程、前景狀態及抽樣影響，不能視為正式效能提升百分比或實機 FPS 保證。資源載入為本地 fixture，不代表正式網路速度。
+- 最終主頁程式與雙引擎 fixture 驗收通過；全專案 regression 仍有上述3項既有失敗，最後一次 Tactical workflow 46608342838 查核尚在進行中。未取得正式登入、實體 Safari、完整無障礙及正式網路效能驗收，故不宣告全專案驗收全綠。不合併 main、不部署 Render；本次追加紀錄不變更正式程式或資源。
