@@ -120,6 +120,7 @@ registerDongtianSettlementApi(app);
 registerImmortalsCleanupApi(app);
 const invitationHub = registerInvitationApi(app);
 require('./sparring-room-api.cjs')(app,{hub:invitationHub});
+require('./sparring-quiz-api.cjs')(app);
 registerFriendRequestsApi(app, { hub: invitationHub });
 registerQuestApi(app);
 registerEnlightenmentTrialApi(app);
@@ -505,7 +506,18 @@ const AdaptiveDifficulty = require('./public/cultivation/adaptive-learning-rules
 const { createSparePool } = require('./quiz-spare-pool.cjs');
 const quizSparePool = createSparePool({ similar: (a, b) => isTooSimilarQuestion(a, [b]) });
 
+const sparringQuiz=require('./sparring-quiz-service.cjs');
 async function generateQuiz(req, res) {
+    const sparringMode=req.body?.quizMode==='sparring';
+    if(sparringMode){
+        if(!require('./sparring-contract.cjs').ENABLED)return res.status(404).json({error:'玩家切磋尚未開放'});
+        if(Object.keys(req.body).some(k=>!['quizMode','matchId','seatId'].includes(k)))return res.status(400).json({error:'切磋出題請求格式錯誤'});
+    }
+    const tacticalProvider=sparringMode?{
+        prepareQuestion:(db,uid)=>sparringQuiz.prepare(db,uid,{matchId:req.body.matchId,seatId:req.body.seatId}),
+        commitQuestion:(db,uid,context,parsed)=>sparringQuiz.commit(db,uid,context,parsed),
+        commitAdaptiveQuestion:(db,uid,context,q)=>sparringQuiz.commit(db,uid,context,q,{adaptive:true})
+    }:tacticalCombat;
     // 兼容前端可能傳來的 specificTopic 或 topic
     let { subject, level, rank, difficulty, knowledgeMap, specificTopic, topic, avoidQuestions, avoidQuestionMeta, quizMode, quizSessionId } = req.body || {};
     subject = String(subject || '').trim().slice(0, 40);
@@ -553,7 +565,7 @@ async function generateQuiz(req, res) {
     const raidQuickSimple = String(quizMode || '') === 'raid-quick-simple';
     const raidTicketMode = raidQuickSimple || String(quizMode || '') === 'raid-standard';
     const enlightenmentMode = String(quizMode || '') === 'enlightenment-trial';
-    const tacticalMode = String(quizMode || '') === 'tactical';
+    const tacticalMode = String(quizMode || '') === 'tactical' || sparringMode;
     const dungeonMode = String(quizMode || '') === 'dungeon';
     // This mode is reachable only from an in-process authenticated prewarm job.
     const tacticalBankFill = String(quizMode || '') === 'tactical-bank-fill';
@@ -588,10 +600,11 @@ async function generateQuiz(req, res) {
     if (tacticalMode) {
         try {
             const uid = await verifyMainIdentity(req), db = playerRepository.resolve().db;
-            tacticalContext = {uid,db,...await tacticalCombat.prepareQuestion(db,uid,String(req.body?.roomId||''),Date.now(),req.body?.batchSlot===1?1:0)};
+            tacticalContext = {uid,db,...await tacticalProvider.prepareQuestion(db,uid,String(req.body?.roomId||''),Date.now(),req.body?.batchSlot===1?1:0)};
+            if(sparringMode&&tacticalContext.leaseId)req.__sparringQuizLease=tacticalContext;
             if(tacticalContext.adaptiveGame){
                 const q=await require('./adaptive-learning-engine-beta-game-bridge.cjs').prepare(db,uid,req,tacticalContext);
-                return res.json({tacticalQuestion:await tacticalCombat.commitAdaptiveQuestion(db,uid,tacticalContext,q),provider:'adaptive-beta'});
+                return res.json({tacticalQuestion:await tacticalProvider.commitAdaptiveQuestion(db,uid,tacticalContext,q),provider:'adaptive-beta'});
             }
             if (tacticalContext.pending) return res.json({tacticalQuestion:tacticalContext.pending});
             if (tacticalContext.bankSource) {
@@ -613,11 +626,12 @@ async function generateQuiz(req, res) {
                 const available=matching.length?matching:usable;
                 const fresh=available.filter(q=>!tacticalContext.history.some(
                     old=>isTooSimilarQuestion(q.q,[old])));
+                if(sparringMode&&!fresh.length)return res.status(409).json({error:'所選題庫暫無未重複題目'});
                 const pool=fresh.length?fresh:available;
                 const parsed=pool[crypto.randomInt(pool.length)];
                 if(!tacticalContext.subject)
                     tacticalContext.subject=String(parsed.subject||'題庫').slice(0,40);
-                const question=await tacticalCombat.commitQuestion(
+                const question=await tacticalProvider.commitQuestion(
                     tacticalContext.db,tacticalContext.uid,tacticalContext,parsed);
                 return res.json({tacticalQuestion:question,provider:'selected-bank'});
             }
@@ -978,7 +992,7 @@ async function generateQuiz(req, res) {
     // never share saved candidates. Do not store question tickets or credentials.
     const requestedSession = String(quizSessionId || '');
     const sessionOwner = raidTicketMode ? `raid:${raidIdentity}:${raidRoomId}`
-        : tacticalMode ? `tactical:${tacticalContext.uid}:${tacticalContext.roomId}`
+        : tacticalMode ? `${sparringMode?'sparring':'tactical'}:${tacticalContext.uid}:${tacticalContext.roomId}`
         : dungeonMode ? `dungeon:${dungeonContext.uid}:${dungeonContext.sessionKey}`
         : tacticalBankFill ? `tactical-bank:${aiQuestionBank.scopeCode(req.__trustedTacticalBankTarget)}`
         : enlightenmentMode ? `trial:${enlightenmentContext.uid}`
@@ -1204,8 +1218,8 @@ async function generateQuiz(req, res) {
                         });
                     }
                     if (tacticalMode) {
-                        const question=await tacticalCombat.commitQuestion(tacticalContext.db,tacticalContext.uid,tacticalContext,bankQuestion);
-                        await questionQualityAnalytics.recordGenerated(playerRepository.resolve().db, bankQuestion.q, difficulty)
+                        const question=await tacticalProvider.commitQuestion(tacticalContext.db,tacticalContext.uid,tacticalContext,bankQuestion);
+                        if(!sparringMode)await questionQualityAnalytics.recordGenerated(playerRepository.resolve().db, bankQuestion.q, difficulty)
                             .catch(()=>{});
                         return res.json({tacticalQuestion:question,provider:'ai-bank',model:'approved',fromAiBank:true});
                     }
@@ -1313,8 +1327,8 @@ async function generateQuiz(req, res) {
                 return res.json({bankFilled:true,stored,q:parsed.q});
             }
             if (tacticalMode) {
-                const question=await tacticalCombat.commitQuestion(tacticalContext.db,tacticalContext.uid,tacticalContext,parsed);
-                await trackDelivered();
+                const question=await tacticalProvider.commitQuestion(tacticalContext.db,tacticalContext.uid,tacticalContext,parsed);
+                if(!sparringMode)await trackDelivered();
                 if (tacticalArchiveTarget) {
                     const archive={...parsed};
                     aiQuestionBank.schedule(tacticalArchiveTarget,async()=>{
@@ -1451,6 +1465,9 @@ app.post('/api/generate-quiz', (req, res) => {
             error: '出題服務暫時無法使用，請稍後重試。',
             code: req.body?.correctionPractice ? 'CORRECTION_UNAVAILABLE' : 'QUIZ_UNAVAILABLE'
         });
+    }).finally(async()=>{
+        const lease=req.__sparringQuizLease;
+        if(lease)await sparringQuiz.release(lease.db,lease.uid,lease);
     });
 });
 
