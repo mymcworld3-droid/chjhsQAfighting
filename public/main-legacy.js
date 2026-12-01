@@ -1,6 +1,7 @@
 import './cultivation/community-presentation.js';
 import {recordQualityAnswer} from './cultivation/learning-quality-survey.mjs';
 import {openAdaptiveSolo,closeAdaptiveSolo} from './cultivation/adaptive-learning-game-mode.js';
+window.QAAdaptiveGameMode=Object.freeze({open:openAdaptiveSolo,close:closeAdaptiveSolo});
 import './cultivation/question-visual-engine.js';
 import './cultivation/question-presentation.js';
 import {stoneCostMarkup,cultivationMarkup,formatResourceAmount} from './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
@@ -1549,7 +1550,7 @@ onAuthStateChanged(auth, async (user) => {
         syncAccountBindingUI(null);
         window.__xiuxianMigrationApproved = false;
         checkAdminRole(false);
-        closeAdaptiveSolo();
+        window.QAAdaptiveGameMode?.close();
         currentUserData = null;
         window.QAFriendRequests?.reset();
         soloCacheIdentity = '';
@@ -2098,7 +2099,7 @@ window.switchToPage = (pageId, {preserveTrialTower = false} = {}) => {
 
     const nextPage = document.getElementById(pageId);
     if (!nextPage) return;
-    if (pageId !== 'page-quiz') closeAdaptiveSolo();
+    if (pageId !== 'page-quiz') window.QAAdaptiveGameMode?.close();
     if (pageId !== 'page-quiz' && trialQuestionSession) trialQuestionSession.leave();
     const finishTransition = beginSceneTransition(document.querySelector('.page-section.active-page'), nextPage, sceneTheme(pageId));
 
@@ -2775,9 +2776,9 @@ window.QASoloQuestionQueue = Object.freeze({
 window.startQuizFlow = async function startSoloQuizFlow(isNewSession = false) {
     if(currentUserData?.gameSettings?.sourceMode==='adaptive'){
         if(trialQuestionSession){switchToPage('page-quiz');showTrialQuestionStatus('自適應戰鬥題尚未接入回合驗證；請返回並改用其他出題模式。',()=>trialQuestionSession?.back());return;}
-        switchToPage('page-quiz');await openAdaptiveSolo();return;
+        switchToPage('page-quiz');await window.QAAdaptiveGameMode.open();return;
     }
-    closeAdaptiveSolo();
+    window.QAAdaptiveGameMode?.close();
     if (!soloSession.active && !isNewSession) {
         // 直接默認啟動無限模式
         soloSession = {
