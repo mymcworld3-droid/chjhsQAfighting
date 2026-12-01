@@ -40,7 +40,7 @@ test('A2 concurrent guest joins never exceed two seats; losing guest remains iso
   const host=(await status(db,'u1')).room;assert.equal(host.members.length,2);assert.equal(host.revision,1);
   const winner=host.members[1].uid,loser=winner==='u2'?'u3':'u2';
   const joined=(await status(db,winner)).room;assert.notEqual(joined.seatId,host.seatId);
-  assert.deepEqual({...joined,seatId:host.seatId},host);assert.ok(joined.members.every(m=>!Object.hasOwn(m,'seatId')));assert.deepEqual(await status(db,loser),{room:null});
+  assert.deepEqual({...joined,seatId:host.seatId,readyVersion:host.readyVersion},host);assert.ok(joined.members.every(m=>!Object.hasOwn(m,'seatId')));assert.deepEqual(await status(db,loser),{room:null});
   await assert.rejects(create(db,winner,'othercreate'));
 });
 test('A2 duplicate requests and payload conflicts; no replay after leave',async()=>{

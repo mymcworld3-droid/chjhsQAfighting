@@ -1,6 +1,6 @@
 'use strict';
-// A3: server-authoritative private/public/friends lobby. All mutations and receipts commit in
-// one transaction in project A. No battle, reward, friend or cross-project writes.
+// A4: server-authoritative lobby and pending match reservation. All mutations and receipts commit in
+// one transaction in project A. Pending match only; no combat or reward writes.
 const crypto=require('node:crypto');
 const S=require('./sparring-contract.cjs');
 const C=Object.freeze({...S.COLLECTIONS,lobbyReceipts:'sparringLobbyReceipts',discovery:'sparringDiscovery',inviteIndex:'sparringInviteIndex',limits:'sparringRateLimits'});
@@ -10,6 +10,11 @@ const READ_ACTIONS=new Set(['status','list-public','list-invites','list-friends'
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
 const safeUid=v=>typeof v==='string'&&/^[^/\x00-\x1f\x7f]{1,128}$/.test(v)&&!['.','..'].includes(v);
 const safeRoom=v=>typeof v==='string'&&/^sparring-room-[a-f0-9]{32}$/.test(v);
+const safeMatch=v=>typeof v==='string'&&/^sparring-match-[a-f0-9]{32}$/.test(v);
+const safeVersion=v=>Number.isSafeInteger(v)&&v>=0;
+const settingsVersion=r=>r.settingsVersion??0;
+const readyVersion=m=>m.readyVersion??0;
+const resetReady=m=>({...m,ready:false,readyVersion:readyVersion(m)+1});
 const safeCode=v=>typeof v==='string'&&/^[A-F0-9]{16}$/.test(v);
 const safeSeat=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const safeOp=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{8,100}$/.test(v);
@@ -26,7 +31,10 @@ function parse(body){
     join:['action','operationId','code'],leave:['action','operationId','roomId','seatId'],
     'list-public':['action'],'join-public':['action','operationId','roomId'],quick:['action','operationId','settings'],
     'list-invites':['action'],'list-friends':['action'],invite:['action','operationId','roomId','targetUid'],
-    accept:['action','operationId','inviteId'],decline:['action','operationId','inviteId'],revoke:['action','operationId','inviteId']};
+    accept:['action','operationId','inviteId'],decline:['action','operationId','inviteId'],revoke:['action','operationId','inviteId'],
+    'set-settings':['action','operationId','roomId','seatId','expectedRevision','settings'],
+    ready:['action','operationId','roomId','seatId','settingsVersion','readyVersion','ready'],
+    start:['action','operationId','roomId','seatId','expectedRevision']};
   if(!Object.hasOwn(fields,action)||Object.keys(body).some(k=>!fields[action].includes(k)))fail('切磋操作不支援');
   if(READ_ACTIONS.has(action))return {action};
   if(!safeOp(body.operationId))fail('切磋操作代碼錯誤');
@@ -49,14 +57,25 @@ function parse(body){
     if(!safeRoom(body.roomId))fail('房間編號無效');
     if(!safeSeat(body.seatId))fail('席位識別碼無效');
     p.roomId=body.roomId;p.seatId=body.seatId;
+    if(action==='set-settings'||action==='start'){
+      if(!safeVersion(body.expectedRevision))fail('房間版本無效');p.expectedRevision=body.expectedRevision;
+      if(action==='set-settings'){
+        if(!body.settings||!Object.keys(S.DEFAULT_SETTINGS).every(k=>Object.hasOwn(body.settings,k)))fail('必須提供完整房間設定');
+        p.settings=S.normalizeSettings(body.settings);
+      }
+    }else if(action==='ready'){
+      if(!safeVersion(body.settingsVersion)||!safeVersion(body.readyVersion)||typeof body.ready!=='boolean')fail('準備資料無效');
+      p.settingsVersion=body.settingsVersion;p.readyVersion=body.readyVersion;p.ready=body.ready;
+    }
   }
   return p;
 }
 function active(room,now){
   return room?.mode===S.MODE&&room.rulesVersion===S.VERSION&&safeRoom(room.id)&&
-    ['private','public','friends'].includes(room.visibility)&&room.status==='waiting'&&room.matchId===null&&
+    ['private','public','friends'].includes(room.visibility)&&((['waiting','ready'].includes(room.status)&&room.matchId===null)||(room.status==='active'&&safeMatch(room.matchId)))&&
     safeCode(room.code)&&Number.isSafeInteger(room.expiresAtMs)&&room.expiresAtMs>now;
 }
+const assembling=(room,at)=>active(room,at)&&room.matchId===null&&['waiting','ready'].includes(room.status);
 function belongs(room,uid,now){
   return active(room,now)&&Array.isArray(room.members)&&room.members.some(m=>m.uid===uid);
 }
@@ -64,7 +83,8 @@ function view(room,uid,now){
   if(!belongs(room,uid,now))return null;
   // Code is deliberately visible only to authenticated current members.
   return {...S.memberRoomView(room,uid),code:room.code,expiresAtMs:room.expiresAtMs,
-    seatId:room.members.find(m=>m.uid===uid).seatId};
+    seatId:room.members.find(m=>m.uid===uid).seatId,settingsVersion:settingsVersion(room),
+    readyVersion:readyVersion(room.members.find(m=>m.uid===uid)),...(room.matchId?{matchStatus:'pending'}:{})};
 }
 function validPointer(p,uid){
   return p?.mode===S.MODE&&p.rulesVersion===S.VERSION&&p.uid===uid&&safeRoom(p.roomId)&&safeSeat(p.seatId);
@@ -76,7 +96,7 @@ function newCandidate(){
 const mutual=(a,b,uid,peer)=>Array.isArray(a?.friends)&&a.friends.includes(peer)&&Array.isArray(b?.friends)&&b.friends.includes(uid);
 const bucket=settings=>settings.battleMode+'-'+settings.powerMode;
 const publicView=room=>({id:room.id,settings:S.normalizeSettings(room.settings),memberCount:room.members.length,expiresAtMs:room.expiresAtMs});
-const openPublic=(room,at)=>active(room,at)&&room.visibility==='public'&&room.members.length===1;
+const openPublic=(room,at)=>assembling(room,at)&&room.visibility==='public'&&room.members.length===1;
 const validIndex=(data,at)=>Array.isArray(data?.entries)?data.entries.filter(x=>safeRoom(x?.id)&&Number.isSafeInteger(x.expiresAtMs)&&x.expiresAtMs>at).slice(0,MAX_PUBLIC):[];
 async function discovery(tx,db,settings,at){
   const r=ref(db,C.discovery,bucket(settings)),data=await read(tx,r);
@@ -85,7 +105,7 @@ async function discovery(tx,db,settings,at){
 function writeDiscovery(tx,index,room,at){
   if(!index)return;
   const entries=index.entries.filter(x=>x.id!==room.id);
-  if(active(room,at)&&room.visibility==='public'){
+  if(assembling(room,at)&&room.visibility==='public'){
     if(entries.length>=MAX_PUBLIC)fail('公開房間目前已滿，請稍後再試',429);
     entries.push({id:room.id,expiresAtMs:room.expiresAtMs});
   }
@@ -107,7 +127,8 @@ async function rateLimit(db,uid,action,at){
     tx.set(r,{window,count:count+1});
   });
 }
-async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate}={}){
+const newMatch=()=>({matchId:'sparring-match-'+crypto.randomBytes(16).toString('hex'),seed:crypto.randomBytes(16).toString('hex')});
+async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,makeMatch=newMatch}={}){
   if(!safeUid(uid))fail('登入身分無效',401);
   const p=parse(body),at=now();
   if(!Number.isSafeInteger(at)||at<0||at>Number.MAX_SAFE_INTEGER-TTL_MS)fail('伺服器時間異常',500);
@@ -118,6 +139,8 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate}={})
   for(let attempt=0;attempt<8;attempt++){
     const candidate=['create','quick'].includes(p.action)?makeCandidate():null;
     if(candidate&&(!safeRoom(candidate.roomId)||!safeCode(candidate.code)))fail('房間識別碼異常',500);
+    const matchCandidate=p.action==='start'?makeMatch():null;
+    if(matchCandidate&&(!safeMatch(matchCandidate.matchId)||!(/^[a-f0-9]{32}$/).test(matchCandidate.seed)))fail('場次識別碼異常',500);
     const result=await db.runTransaction(async tx=>{
       const user=await read(tx,userRef);
       if(!user)fail('找不到玩家資料',404);
@@ -133,6 +156,13 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate}={})
         return {room:!['leave','decline','revoke','invite'].includes(previous.action)&&live?.id===previous.roomId&&own.seatId===previous.seatId?view(live,uid,at):null,replayed:true,...(previous.inviteId?{inviteId:previous.inviteId}: {})};
       }
       if(p.action==='status'){
+        if(!live&&current?.mode===S.MODE&&current.status==='active'&&safeMatch(current.matchId)&&current.expiresAtMs<=at&&current.members?.some(m=>m.uid===uid&&m.seatId===own?.seatId)){
+          const mr=ref(db,C.matches,current.matchId),draft=await read(tx,mr);
+          if(draft?.status==='pending'&&draft.roomId===current.id){
+            tx.set(mr,{...draft,status:'expired',revision:draft.revision+1,updatedAtMs:at});
+            tx.set(ref(db,C.rooms,current.id),{...current,status:'expired',revision:current.revision+1,updatedAtMs:at});
+          }
+        }
         if(own&&!live)tx.set(memberRef,pointer(uid,null));
         return {room:view(live,uid,at)};
       }
@@ -156,27 +186,28 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate}={})
         for(const i of items){
           if(!i||i.status!=='pending'||i.expiresAtMs<=at||![i.fromUid,i.toUid].includes(uid))continue;
           const [r,peer]=await Promise.all([read(tx,ref(db,C.rooms,i.roomId)),read(tx,ref(db,'users',i.fromUid===uid?i.toUid:i.fromUid))]);
-          if(active(r,at)&&r.hostUid===i.fromUid&&r.members.length===1&&mutual(user,peer,uid,i.fromUid===uid?i.toUid:i.fromUid))invites.push(inviteView(i,uid));
+          if(assembling(r,at)&&settingsVersion(r)===(i.settingsVersion??0)&&r.hostUid===i.fromUid&&r.members.length===1&&mutual(user,peer,uid,i.fromUid===uid?i.toUid:i.fromUid))invites.push(inviteView(i,uid));
         }
         return {invites};
       }
       if(p.action==='invite'){
-        if(!live||live.id!==p.roomId||live.hostUid!==uid||live.members.length!==1||p.targetUid===uid)fail('僅未滿房間的房主可邀請好友',409);
+        if(!assembling(live,at)||live.id!==p.roomId||live.hostUid!==uid||live.members.length!==1||p.targetUid===uid)fail('僅未滿房間的房主可邀請好友',409);
         const peer=await read(tx,ref(db,'users',p.targetUid));
         if(!mutual(user,peer,uid,p.targetUid))fail('僅可邀請雙方已確認的好友',403);
         const pairRef=ref(db,C.invitations,hash(['sparring-invite-pair',live.id,uid,p.targetUid]));
         const pair=await read(tx,pairRef),existing=pair?.id?await read(tx,ref(db,C.invitations,pair.id)):null;
         const id=hash(['sparring-invite',live.id,uid,p.targetUid,p.operationId]),r=ref(db,C.invitations,id);
-        if(existing&&existing.expiresAtMs>at){
+        if(existing&&existing.expiresAtMs>at&&(existing.settingsVersion??0)===settingsVersion(live)){
           if(existing.status!=='pending')fail('此邀請已處理，請稍後再試',409);
           saveReceipt(live.id,own.seatId,existing.id);return {inviteId:existing.id,replayed:true};
         }
         const [from,to]=await Promise.all([inviteIndex(tx,db,uid,at),inviteIndex(tx,db,p.targetUid,at)]);
-        if(from.entries.length>=MAX_INVITES||to.entries.length>=MAX_INVITES)fail('待處理邀請已達上限',429);
+        if(from.entries.filter(x=>x.id!==existing?.id).length>=MAX_INVITES||to.entries.filter(x=>x.id!==existing?.id).length>=MAX_INVITES)fail('待處理邀請已達上限',429);
         const expiresAtMs=Math.min(at+INVITE_TTL_MS,live.expiresAtMs);
         const i={id,fromUid:uid,toUid:p.targetUid,fromName:name(user),toName:name(peer),roomId:live.id,
-          settings:live.settings,status:'pending',createdAtMs:at,expiresAtMs};
-        tx.set(r,i);tx.set(pairRef,{id,expiresAtMs});for(const index of [from,to])tx.set(index.r,{entries:[...index.entries.filter(x=>x.id!==id),{id,expiresAtMs}]});
+          settings:live.settings,settingsVersion:settingsVersion(live),status:'pending',createdAtMs:at,expiresAtMs};
+        if(existing?.status==='pending')tx.set(ref(db,C.invitations,existing.id),{...existing,status:'revoked',resolvedAtMs:at});
+        tx.set(r,i);tx.set(pairRef,{id,expiresAtMs});for(const index of [from,to])tx.set(index.r,{entries:[...index.entries.filter(x=>x.id!==id&&x.id!==existing?.id),{id,expiresAtMs}]});
         saveReceipt(live.id,own.seatId,id);
         return {inviteId:id,notifyUids:[p.targetUid]};
       }
@@ -190,7 +221,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate}={})
           const peer=await read(tx,ref(db,'users',invitation.fromUid));
           if(!mutual(user,peer,uid,invitation.fromUid))fail('好友關係已變更',403);
           invitedRoom=await read(tx,ref(db,C.rooms,invitation.roomId));
-          if(!active(invitedRoom,at)||invitedRoom.hostUid!==invitation.fromUid||invitedRoom.members.length!==1)fail('房間已失效或已滿',409);
+          if(!assembling(invitedRoom,at)||settingsVersion(invitedRoom)!==(invitation.settingsVersion??0)||invitedRoom.hostUid!==invitation.fromUid||invitedRoom.members.length!==1)fail('房間已失效或已滿',409);
         }
       }
       function finishInvite(status){
@@ -235,7 +266,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate}={})
         }else if(p.action==='accept'){room=invitedRoom;roomId=invitation.roomId;}
         else if(p.action==='quick'){room=quickRoom;roomId=room.id;}
         else{roomId=p.roomId;room=await read(tx,ref(db,C.rooms,roomId));}
-        if(!active(room,at)||room.id!==roomId||(p.action==='join-public'&&room.visibility!=='public'))fail('房間不存在或已過期',404);
+        if(!assembling(room,at)||room.id!==roomId||(p.action==='join-public'&&room.visibility!=='public'))fail('房間不存在或已過期',404);
         if(room.visibility==='friends'&&p.action!=='accept'){
           const host=await read(tx,ref(db,'users',room.hostUid));
           if(!mutual(user,host,uid,room.hostUid))fail('房間不存在或已過期',404);
@@ -244,11 +275,59 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate}={})
         // Validate the complete existing membership shape before updating it.
         S.memberRoomView(room,room.hostUid);
         if(room.members.length!==1||room.members.some(m=>m.uid===uid))fail('房間已滿或無法加入',409);
-        const next={...room,members:[{...room.members[0],ready:false},{uid,team:1,ready:false,seatId}],
+        const next={...room,members:[resetReady(room.members[0]),{uid,team:1,ready:false,seatId,readyVersion:0}],status:'waiting',
           revision:room.revision+1,updatedAtMs:at};
         tx.set(roomRef,next);tx.set(memberRef,{...S.membership(next,uid),seatId});saveReceipt(next.id,seatId,invitation?.id);writeDiscovery(tx,publicIndex,next,at);
         if(invitation)finishInvite('accepted');
         return {room:view(next,uid,at),...(invitation?{inviteId:invitation.id,notifyUids:[invitation.fromUid]}:{})};
+      }
+      // Lobby mutations are bound to the current seat, not just the UID.
+      if(['set-settings','ready','start'].includes(p.action)){
+        if(!live||live.id!==p.roomId||own.seatId!==p.seatId)fail('房間或席位已變更，請重新整理',409);
+        S.memberRoomView(live,uid);
+        if(p.action!=='ready'&&live.hostUid!==uid)fail('僅房主可執行此操作',403);
+        if(!assembling(live,at))fail('場次已建立，不能修改設定或準備',409);
+        const me=live.members.find(m=>m.uid===uid);
+        let next={...live,revision:live.revision+1,updatedAtMs:at};
+        let oldIndex=null,newIndex=null,draft=null,matchRef=null;
+        if(p.action==='ready'){
+          if(settingsVersion(live)!==p.settingsVersion||readyVersion(me)!==p.readyVersion)fail('設定或準備狀態已變更，請重新整理',409);
+          if(live.members.length!==2)fail('需有兩位玩家才能準備',409);
+          if(me.ready===p.ready){saveReceipt(live.id,own.seatId);return {room:view(live,uid,at)};}
+          next.members=live.members.map(m=>m.uid===uid?{...m,ready:p.ready,readyVersion:readyVersion(m)+1}:m);
+          next.status=next.members.every(m=>m.ready)?'ready':'waiting';
+        }else{
+          if(live.revision!==p.expectedRevision)fail('房間版本已變更，請重新整理',409);
+          if(p.action==='set-settings'){
+            if(JSON.stringify(S.normalizeSettings(live.settings))===JSON.stringify(p.settings)){
+              saveReceipt(live.id,own.seatId);return {room:view(live,uid,at)};
+            }
+            next={...next,settings:p.settings,settingsVersion:settingsVersion(live)+1,status:'waiting',members:live.members.map(resetReady)};
+            if(live.visibility==='public'&&bucket(live.settings)!==bucket(next.settings)){
+              oldIndex=await discovery(tx,db,live.settings,at);newIndex=await discovery(tx,db,next.settings,at);
+            }
+          }else{
+            // Only reserve a draft. B6 must attach server-authored snapshots
+            // and revalidate membership/expiry before any combat can start.
+            draft=S.createMatchDraft(live,{...matchCandidate,now:at});
+            matchRef=ref(db,C.matches,draft.id);
+            const existing=await read(tx,matchRef);
+            if(existing)return {collision:true};
+            for(const m of live.members){
+              const ptr=await read(tx,ref(db,C.memberships,m.uid));
+              if(!validPointer(ptr,m.uid)||ptr.roomId!==live.id||ptr.seatId!==m.seatId)fail('成員席位已變更',409);
+            }
+            draft={...draft,expiresAtMs:live.expiresAtMs,settingsVersion:settingsVersion(live)};
+            next={...next,status:'active',matchId:draft.id};
+            if(live.visibility==='public')oldIndex=await discovery(tx,db,live.settings,at);
+          }
+        }
+        tx.set(ref(db,C.rooms,live.id),next);
+        if(oldIndex)writeDiscovery(tx,oldIndex,{...live,status:'closed'},at);
+        if(newIndex)writeDiscovery(tx,newIndex,next,at);
+        if(draft)tx.set(matchRef,draft);
+        saveReceipt(live.id,own.seatId);
+        return {room:view(next,uid,at)};
       }
       // Leave is scoped to the expected room; a delayed request cannot leave a
       // different room. A host closes the room instead of transferring power.
@@ -258,20 +337,24 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate}={})
       }
       if(live.id!==p.roomId||own.seatId!==p.seatId)fail('房間或席位已變更，請重新整理',409);
       S.memberRoomView(live,uid);
-      const host=live.hostUid===uid;
-      const peers=host?await Promise.all(live.members.filter(m=>m.uid!==uid).map(async m=>{
+      const host=live.hostUid===uid,closing=host||live.matchId!==null;
+      const peers=closing?await Promise.all(live.members.filter(m=>m.uid!==uid).map(async m=>{
         const r=ref(db,C.memberships,m.uid);return {r,uid:m.uid,p:await read(tx,r)};
       })):[];
       const publicIndex=live.visibility==='public'?await discovery(tx,db,live.settings,at):null;
-      const next={...live,status:host?'closed':'waiting',
-        members:host?live.members:live.members.filter(m=>m.uid!==uid).map(m=>({...m,ready:false})),
-        revision:live.revision+1,updatedAtMs:at,...(host?{closedAtMs:at}:{})};
+      const matchRef=live.matchId?ref(db,C.matches,live.matchId):null;
+      const draft=matchRef?await read(tx,matchRef):null;
+      if(matchRef&&(!draft||draft.status!=='pending'||draft.roomId!==live.id))fail('場次狀態異常，請重新整理',409);
+      const next={...live,status:closing?'closed':'waiting',
+        members:(closing?live.members:live.members.filter(m=>m.uid!==uid)).map(resetReady),
+        revision:live.revision+1,updatedAtMs:at,...(closing?{closedAtMs:at}:{})};
+      if(draft)tx.set(matchRef,{...draft,status:'cancelled',revision:draft.revision+1,updatedAtMs:at});
       tx.set(ref(db,C.rooms,live.id),next);tx.set(memberRef,pointer(uid,null));
       for(const peer of peers)if(validPointer(peer.p,peer.uid)&&peer.p.roomId===live.id)tx.set(peer.r,pointer(peer.uid,null));
       saveReceipt(live.id);writeDiscovery(tx,publicIndex,next,at);return {room:null};
     });
     if(!result.collision)return result;
   }
-  fail('房間代碼配置失敗，請重試',503);
+  fail('房間或場次識別碼配置失敗，請重試',503);
 }
 module.exports={COLLECTIONS:C,TTL_MS,INVITE_TTL_MS,MAX_PUBLIC,MAX_INVITES,perform,parse,newCandidate,codeKey,receiptKey};

@@ -49,3 +49,6 @@
 #sparring-lobby .sp-discovery-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px;border:1px solid #87745170;border-radius:8px;margin-top:6px}
 #sparring-lobby .sp-discovery-row>p{flex:1 1 130px}
 #gameplay-sparring-entry[data-sp-unread]::after{content:'';width:8px;height:8px;border-radius:50%;background:#c66046;flex:none}
+
+#sparring-lobby [data-sp-members]>p[data-ready="true"]{color:#b9d6a2;border-color:#7f9c69}
+#sparring-lobby [data-sp-room-phase]{color:#d6c39b;font-size:12px}
