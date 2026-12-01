@@ -1772,3 +1772,48 @@ body.ui-cleanup #page-home .home-scene-backdrop::after{z-index:2}
     transition:none!important;animation:none!important;transform:none!important;
   }
 }
+
+/* Sect home redesign V1.0 — stage 5: finish the scene and compensate
+   permitted touch targets for the existing logical canvas scale. */
+body.ui-cleanup #page-home>.home-layout>.home-scene-backdrop{
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 14%,#000 74%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 14%,#000 74%,transparent 100%);
+}
+body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{
+  box-sizing:border-box;
+  padding:5px 16px;
+  background:linear-gradient(90deg,transparent,#171511e8 12px,#171511f0 calc(100% - 12px),transparent);
+}
+body.ui-cleanup #page-home .home-realm-emblem .home-disc-caption{
+  max-width:100%;box-sizing:border-box;
+  background:linear-gradient(90deg,#171511d9,#171511e8,#171511d9);
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start{
+  min-height:max(var(--home-touch-min,44px),clamp(52px,9dvh,82px))!important;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{
+  min-width:var(--home-touch-min,44px);
+  min-height:var(--home-touch-min,44px)!important;
+}
+body.ui-cleanup #page-home .home-profile-column .home-daily-progress #quest-spotlight,
+body.ui-cleanup #page-home .home-profile-column>.home-records>summary,
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress .growth-learning>summary,
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress [data-growth-trial]{
+  min-height:var(--home-touch-min,44px)!important;
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="meditation"],
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="learning"],
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="demon-domain"]{
+  min-height:var(--home-touch-min,44px)!important;
+}
+@media(orientation:landscape){
+  body.ui-cleanup #page-home .home-shortcut-column{
+    --home-wide-height:max(clamp(42px,7.6dvh,72px),var(--home-touch-min,44px));
+  }
+}
+@media(orientation:portrait){
+  body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{padding-inline:12px}
+}
+body.ui-cleanup #page-home[data-home-motion-paused="true"] .home-scene-backdrop::before{
+  animation-play-state:paused!important;
+}
