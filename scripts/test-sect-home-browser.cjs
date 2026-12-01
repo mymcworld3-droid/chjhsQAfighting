@@ -10,9 +10,14 @@ const root=path.resolve(__dirname,'../public');
 const out=process.env.HOME_BROWSER_OUTPUT||'/tmp/sect-home-browser';
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const homeCSS=fs.readFileSync(path.join(root,'styles/home-wireframe.css'),'utf8');
-const marker='/* Sect home redesign V1.0 — stage 4:';
+const marker='/* Sect home redesign V1.0 — stage 5:';
 assert(homeCSS.includes(marker));
 const beforeCSS=homeCSS.slice(0,homeCSS.indexOf(marker));
+const homeJS=fs.readFileSync(path.join(root,'cultivation/home-wireframe.js'),'utf8');
+// Exercise the actual presentation binder without running auth, API, or other game modules.
+const binder=homeJS.slice(homeJS.indexOf('function homeTouchMinimum('),homeJS.indexOf('function init(){'));
+assert(binder.includes('function bindHomePresentation('));
+const runBinder='(()=>{'+binder+';bindHomePresentation(document.getElementById("page-home"));})()';
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff'};
 const fa=path.dirname(require.resolve('@fortawesome/fontawesome-free/package.json'));
 const fixture=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
@@ -27,7 +32,8 @@ const devices=[
  ['phone-small',320,568,true],['phone-landscape',844,390,true]
 ];
 const protectedSelectors=['#brand-home','#brand-home .app-brand-wordmark','#user-info','#bottom-nav .glass-capsule','#nav-grid>button[data-target="page-home"]',
- ...['path','rank','quest','store'].flatMap(a=>['[data-home-action="'+a+'"]','[data-home-action="'+a+'"]::before'])];
+ ...Array.from({length:7},(_,i)=>'#nav-grid>button:nth-child('+(i+1)+')').flatMap(s=>[s,s+' i',s+' > span']),
+ ...['path','rank','quest','store'].flatMap(a=>['[data-home-action="'+a+'"]','[data-home-action="'+a+'"]::before','[data-home-action="'+a+'"] i','[data-home-action="'+a+'"] > span'])];
 const controls=['#btn-home-start','#btn-home-free-quiz','#quest-spotlight','.home-records>summary','.growth-learning>summary',
  '[data-home-action="meditation"]','[data-home-action="learning"]','[data-home-action="demon-domain"]'];
 const snapshots=[];
@@ -68,6 +74,7 @@ async function boot(frame){
    });
  });
  await frame.evaluate(()=>document.fonts.ready);
+ await frame.evaluate(runBinder);
 }
 async function styles(frame){
  return frame.evaluate(selectors=>selectors.map(selector=>{
@@ -77,7 +84,7 @@ async function styles(frame){
    function assertElement(el,s){if(!el)throw Error('Missing protected '+s);}
  }),protectedSelectors);
 }
-async function reach(frame,selector){
+async function reach(frame,selector,minimum=true){
  const loc=frame.locator(selector);
  await loc.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
  const m=await loc.evaluate(el=>{
@@ -87,9 +94,39 @@ async function reach(frame,selector){
      viewport:[innerWidth,innerHeight],hit:!!hit&&(el===hit||el.contains(hit))};
  });
  assert(m.x>=-1&&m.x+m.width<=m.viewport[0]+1,selector+' horizontal '+JSON.stringify(m));
- assert(m.height>=43.5,selector+' logical touch height '+JSON.stringify(m));
+ if(minimum)assert(m.height>=43.5,selector+' logical touch height '+JSON.stringify(m));
  assert(m.y>=-1&&m.bottom<=m.navTop+1&&m.hit,selector+' must be reachable above rail '+JSON.stringify(m));
  return m;
+}
+async function protectedPositions(frame){
+ return frame.evaluate(()=>['#brand-home','#user-info','#bottom-nav .glass-capsule',...Array.from({length:7},(_,i)=>'#nav-grid>button:nth-child('+(i+1)+')')].map(s=>{
+   const r=document.querySelector(s).getBoundingClientRect();
+   return [s,...[r.x,r.y,r.width,r.height].map(v=>Math.round(v*100)/100)];
+ }));
+}
+async function sceneMetrics(page){
+ return page.evaluate(async()=>{
+   const img=document.getElementById('home-trial-ecology-image'),bg=document.querySelector('.home-scene-backdrop'),button=document.getElementById('btn-home-start');
+   const path=new URL(img.currentSrc,location.href).pathname;
+   const entries=()=>performance.getEntriesByType('resource').filter(e=>e.name===img.currentSrc&&e.initiatorType==='img');
+   const loaded=entries(),before=button.getBoundingClientRect().toJSON();
+   const times=await new Promise(resolve=>{
+     const samples=[];let handle,done=false;
+     const finish=()=>{if(done)return;done=true;cancelAnimationFrame(handle);clearTimeout(timeout);resolve(samples);};
+     const tick=t=>{samples.push(t);if(samples.length>=25)finish();else handle=requestAnimationFrame(tick);};
+     const timeout=setTimeout(finish,1800);handle=requestAnimationFrame(tick);
+   });
+   const intervals=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b);
+   const after=button.getBoundingClientRect().toJSON();
+   return {path,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,loading:img.loading,decoding:img.decoding,
+     resourceEntries:loaded.length,resourceMs:loaded.map(e=>Math.round(e.duration*100)/100),
+     encodedBytes:loaded.map(e=>e.encodedBodySize??null),transferBytes:loaded.map(e=>e.transferSize??null),
+     additionalSceneRequests:entries().length-loaded.length,
+     stableButtonGeometry:JSON.stringify(before)===JSON.stringify(after),frameSamples:intervals.length,
+     medianFrameMs:intervals.length?Math.round(intervals[Math.floor(intervals.length/2)]*100)/100:null,
+     maxFrameMs:intervals.length?Math.round(intervals.at(-1)*100)/100:null,
+     mask:getComputedStyle(bg).maskImage||getComputedStyle(bg).webkitMaskImage};
+ });
 }
 async function checkContrast(page){
  const pairs=[
@@ -152,6 +189,8 @@ async function main(){
          await before.goto(origin+'/app.html?baseline=1');await boot(before);
          await page.goto(origin+'/app.html');await boot(page);
          assert.deepEqual(await styles(page),await styles(before),engine+' '+device+' protected computed styles');
+         assert.deepEqual(await protectedPositions(page),await protectedPositions(before),engine+' '+device+' header/dock geometry');
+         await before.screenshot({path:path.join(out,engine+'-'+device+'-before.png'),animations:'disabled'});
          await before.close();
          const scene=page.locator('#home-trial-ecology-image');
          await page.waitForFunction(()=>{const img=document.getElementById('home-trial-ecology-image');return img?.complete&&img.naturalWidth>0;});
@@ -161,6 +200,13 @@ async function main(){
          const motion=()=>page.locator('.home-scene-backdrop').evaluate(el=>getComputedStyle(el,'::before').animationName);
          assert.equal(await motion(),'none');
          await page.emulateMedia({reducedMotion:'no-preference'});assert.equal(await motion(),'qy-home-mist-drift');
+         const performance=await sceneMetrics(page);
+         assert(performance.stableButtonGeometry,'decorative motion must not move the control layout');
+         assert.equal(performance.additionalSceneRequests,0,'motion must not request scene assets');
+         assert.match(performance.mask,/linear-gradient/);
+         await page.locator('#page-home').evaluate(el=>el.dataset.homeMotionPaused='true');
+         assert.equal(await page.locator('.home-scene-backdrop').evaluate(el=>getComputedStyle(el,'::before').animationPlayState),'paused');
+         await page.locator('#page-home').evaluate(el=>el.dataset.homeMotionPaused='false');
          await page.locator('#page-home').evaluate(el=>el.classList.remove('active-page'));
          assert.equal(await motion(),'none');
          await page.locator('#page-home').evaluate(el=>el.classList.add('active-page'));
@@ -173,6 +219,12 @@ async function main(){
          const contrast=await checkContrast(page);
          await page.screenshot({path:path.join(out,engine+'-'+device+'.png'),animations:'disabled'});
          for(const selector of controls)await reach(page,selector);
+         for(const action of ['path','rank','quest','store']){
+           const selector='[data-home-action="'+action+'"]';
+           await reach(page,selector,false);
+           await page.locator(selector).click();
+           assert.equal(await page.evaluate(()=>window.__homeClicks.at(-1)),action);
+         }
          await page.locator('.home-records>summary').click();assert.equal(await page.locator('.home-records').getAttribute('open'),'');
          await page.locator('.growth-learning>summary').click();assert.equal(await page.locator('.growth-learning').getAttribute('open'),'');
          await reach(page,'[data-growth-trial]');
@@ -190,12 +242,29 @@ async function main(){
          await frame.waitForSelector('#page-home',{state:'attached'});await boot(frame);
          const fit=await page.evaluate(()=>window.QAGameStage.getState());
          assert(fit.width<=width+1&&fit.height<=height+1);
-         await reach(frame,'#btn-home-start');
+         const touch=[];
+         const logicalMinimum=await frame.locator('#page-home').evaluate(el=>parseFloat(el.style.getPropertyValue('--home-touch-min')));
+         assert.equal(logicalMinimum,Math.ceil(44/Math.min(1,Math.max(.25,fit.scale))),engine+' '+device+' physical compensation');
+         for(const selector of controls){
+           const m=await reach(frame,selector),physicalWidth=m.width*fit.scale,physicalHeight=m.height*fit.scale;
+           assert(physicalHeight>=43.5&&physicalWidth>=43.5,selector+' physical dimensions '+JSON.stringify({physicalWidth,physicalHeight,fit}));
+           touch.push({selector,logicalWidth:m.width,logicalHeight:m.height,physicalWidth,physicalHeight,protected:false});
+         }
+         await frame.locator('.growth-learning>summary').click();
+         const growth=await reach(frame,'[data-growth-trial]');
+         assert(growth.width*fit.scale>=43.5&&growth.height*fit.scale>=43.5,'growth challenge physical dimensions');
+         touch.push({selector:'[data-growth-trial]',logicalWidth:growth.width,logicalHeight:growth.height,physicalWidth:growth.width*fit.scale,physicalHeight:growth.height*fit.scale,protected:false});
+         await frame.locator('.growth-learning>summary').click();
+         for(const action of ['path','rank','quest','store']){
+           const selector='[data-home-action="'+action+'"]',m=await reach(frame,selector,false);
+           touch.push({selector,logicalWidth:m.width,logicalHeight:m.height,physicalWidth:m.width*fit.scale,physicalHeight:m.height*fit.scale,protected:true});
+         }
+         // Report protected dimensions; never enlarge or restyle these buttons.
          await frame.locator('main').evaluate(el=>el.scrollTop=0);
          await page.locator('#game-stage').screenshot({path:path.join(out,engine+'-'+device+'-stage.png'),animations:'disabled'});
-         snapshots.push({engine,device,geometry,fit,contrast});
+         snapshots.push({engine,device,geometry,fit,contrast,touch,performance});
          fs.writeFileSync(path.join(out,'geometry.json'),JSON.stringify(snapshots,null,2));
-         console.log('PASS '+engine+' '+device+' protected styles, geometry, representative contrast, motion, fixture clicks and stage fit');
+         console.log('PASS '+engine+' '+device+' protected styles/geometry, contrast, motion/performance sample, fixture clicks and scaled touch targets');
          await ctx.close();
        }
      }finally{await browser.close();}
