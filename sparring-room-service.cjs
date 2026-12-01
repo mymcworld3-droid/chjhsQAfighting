@@ -3,6 +3,7 @@
 // one transaction in project A. Pending match only; no combat or reward writes.
 const crypto=require('node:crypto');
 const S=require('./sparring-contract.cjs');
+const Power=require('./sparring-power-snapshot.cjs');
 const C=Object.freeze({...S.COLLECTIONS,lobbyReceipts:'sparringLobbyReceipts',discovery:'sparringDiscovery',inviteIndex:'sparringInviteIndex',limits:'sparringRateLimits'});
 const TTL_MS=2*60*60*1000,INVITE_TTL_MS=2*60*1000,MAX_PUBLIC=32,MAX_INVITES=20;
 const BUCKETS=['turnBased-fair','turnBased-free','realtime-fair','realtime-free'];
@@ -307,17 +308,23 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
               oldIndex=await discovery(tx,db,live.settings,at);newIndex=await discovery(tx,db,next.settings,at);
             }
           }else{
-            // Only reserve a draft. B6 must attach server-authored snapshots
-            // and revalidate membership/expiry before any combat can start.
+            // Reserve the match and freeze both players' validated equipment
+            // and power in the same transaction. No actors/clocks start yet.
             draft=S.createMatchDraft(live,{...matchCandidate,now:at});
             matchRef=ref(db,C.matches,draft.id);
             const existing=await read(tx,matchRef);
             if(existing)return {collision:true};
+            const records=[];
             for(const m of live.members){
               const ptr=await read(tx,ref(db,C.memberships,m.uid));
               if(!validPointer(ptr,m.uid)||ptr.roomId!==live.id||ptr.seatId!==m.seatId)fail('成員席位已變更',409);
+              const player=m.uid===uid?user:await read(tx,ref(db,'users',m.uid));
+              const manual=await read(tx,ref(db,'tacticalManuals',m.uid));
+              records.push({uid:m.uid,seatId:ptr.seatId,user:player,manual});
             }
-            draft={...draft,expiresAtMs:live.expiresAtMs,settingsVersion:settingsVersion(live)};
+            const powerSnapshots=Power.createPair(live,records);
+            draft={...draft,expiresAtMs:live.expiresAtMs,settingsVersion:settingsVersion(live),
+              powerSnapshotVersion:Power.VERSION,powerSnapshots,powerCapturedAtMs:at};
             next={...next,status:'active',matchId:draft.id};
             if(live.visibility==='public')oldIndex=await discovery(tx,db,live.settings,at);
           }
