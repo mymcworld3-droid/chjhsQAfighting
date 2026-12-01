@@ -20,12 +20,13 @@ test('enabled preview requires a verified main identity, fails closed on errors 
 test('a flag disabled during identity verification cannot authorize entry',async()=>{
   const mutable={...env};const r=await check({env:mutable,verify:async()=>{mutable.ADAPTIVE_LEARNING_ENGINE_BETA='0';return 'u1';}});assert.equal(r.code,404);
 });
-test('independent route and hidden adjacent entry preserve old source-mode values and navigation',()=>{
+test('independent route and authorized menu option preserve old source-mode navigation',()=>{
   const routes=[];register({get:(route,handler)=>routes.push([route,handler]),post:(route,handler)=>routes.push([route,handler])});assert.deepEqual(routes.map(r=>r[0]),['/api/adaptive-learning-engine-beta/status','/api/adaptive-learning-engine-beta/preview-status','/api/adaptive-learning-engine-beta/study']);
   const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
   const html=read('public/index.html'),select=html.match(/<select id="set-source-mode"[\s\S]*?<\/select>/)[0];
-  assert.deepEqual([...select.matchAll(/<option value="([^"]+)"/g)].map(m=>m[1]),['random','focused','bank']);
-  assert.match(html,/<\/select>\s*<button id="adaptive-learning-beta-entry"[^>]*type="button" hidden/);
+  assert.deepEqual([...select.matchAll(/<option[^>]*value="([^"]+)"/g)].map(m=>m[1]),['random','focused','bank','adaptive']);
+  assert.match(select,/<option id="adaptive-learning-beta-entry" value="adaptive" hidden disabled/);
+  assert.doesNotMatch(html,/<button id="adaptive-learning-beta-entry"/);
   assert.match(read('server.js'),/require\('\.\/adaptive-learning-engine-beta-api\.cjs'\)\.register\(app\)/);
   assert.match(read('public/cultivation/scope-fullscreen.js'),/if \(returnPage === 'page-settings'\) \{\s*void import\('\.\/adaptive-learning-engine-beta\.js'\)/);
   assert.match(read('public/styles/curriculum-studio.css'),/#adaptive-learning-beta-entry\[hidden\]\{display:none!important\}/);

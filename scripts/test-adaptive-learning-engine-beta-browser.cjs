@@ -34,7 +34,7 @@ async function main(){
   registerEditor(app,{env,verify,storeFactory:()=>createStore({db,verify}),editor});
   registerInputs(app,{env,verify,storeFactory:()=>createStore({db,verify}),inputs:createInputs({editor,resolveClassroom:()=>db})});
   app.get('/cultivation/data/project-repository.js',(_,res)=>res.type('text/javascript').send("export const getMainUser=()=>window.fixtureUid?{uid:window.fixtureUid}:null;export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{...init.headers,'x-test-user':window.fixtureUid||''}});"));
-  const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),entry=html.match(/<select id="set-source-mode"[\s\S]*?<\/select>\s*<button id="adaptive-learning-beta-entry"[\s\S]*?<\/button>/)[0];
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),entry=html.match(/<select id="set-source-mode"[\s\S]*?<\/select>/)[0];
   app.get('/',(_,res)=>res.type('html').send('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/styles/curriculum-studio.css"><style>body{margin:0;background:#0b0f12}button,select{font:inherit}</style><section id="page-settings" class="active-page"><nav id="nav-grid"><button>宗門</button></nav></section><section id="scope-studio"><div class="ss-workspace"><div class="ss-picker"><div class="ss-picker-body"><div class="dongfu-scope-content">'+entry+'<button id="legacy-control">原有範圍</button></div></div></div><div class="ss-cart"></div></div></section><script>window.fixtureUid="u1";window.curriculumStudioReturnPage=()=>"page-settings";window.soloSelectedUnits=[{detail:"原有範圍"}];</script><script type="module">import {openBetaContext} from "/cultivation/adaptive-learning-engine-beta.js";window.openBetaContext=openBetaContext;openBetaContext();</script>'));
   app.use(express.static(root));
   const server=await new Promise(r=>{const s=app.listen(0,'127.0.0.1',()=>r(s));});
@@ -48,11 +48,11 @@ async function main(){
       const entry=page.locator('#adaptive-learning-beta-entry'),dialog=page.locator('#adaptive-learning-beta-dialog');
       const before=requests;
       await page.waitForFunction(()=>document.getElementById('adaptive-learning-beta-entry').hidden);
-      assert.equal(await entry.isVisible(),false);
-      env.ADAPTIVE_LEARNING_ENGINE_BETA='1';await page.evaluate(()=>window.openBetaContext());await entry.waitFor({state:'visible'});
-      const rect=await entry.boundingBox();assert.ok(rect&&rect.width<=viewport.width&&rect.x>=0&&rect.x+rect.width<=viewport.width+1);
+      assert.equal(await entry.evaluate(n=>n.hidden&&n.disabled),true);
+      env.ADAPTIVE_LEARNING_ENGINE_BETA='1';await page.evaluate(()=>window.openBetaContext());await page.waitForFunction(()=>!document.getElementById('adaptive-learning-beta-entry').hidden&&!document.getElementById('adaptive-learning-beta-entry').disabled);
+      const rect=await page.locator('#set-source-mode').boundingBox();assert.ok(rect&&rect.width<=viewport.width&&rect.x>=0&&rect.x+rect.width<=viewport.width+1);
       assert.equal(await page.locator('#set-source-mode').inputValue(),'focused');
-      await entry.click();await dialog.waitFor({state:'visible'});
+      await page.locator('#set-source-mode').selectOption('adaptive');await dialog.waitFor({state:'visible'});
       const bounds=await dialog.boundingBox();assert.ok(bounds&&bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=viewport.width+1&&bounds.y+bounds.height<=viewport.height+1);
       await dialog.getByLabel('年級',{exact:true}).selectOption('高中二年級');
       await dialog.getByLabel('科目',{exact:true}).selectOption('數學A');
@@ -121,16 +121,16 @@ async function main(){
       await extra.locator('p').filter({hasText:'已儲存多科範圍 v1 · 已確認'}).waitFor();
       await extra.getByRole('button',{name:'開始多科自適應練習',exact:true}).click();
       await extra.getByText(/自適應練習 · 範圍 v1/).waitFor();await extra.getByRole('button',{name:'返回範圍',exact:true}).click();
-      await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await page.waitForFunction(()=>document.activeElement?.id==='adaptive-learning-beta-entry');
-      await entry.click();await dialog.waitFor({state:'visible'});
-      env.ADAPTIVE_LEARNING_ENGINE_BETA='0';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await dialog.waitFor({state:'hidden'});await entry.waitFor({state:'hidden'});
-      env.ADAPTIVE_LEARNING_ENGINE_BETA='1';rejectIdentity=true;await page.evaluate(()=>window.openBetaContext());await page.waitForTimeout(200);assert.equal(await entry.isVisible(),false);
-      rejectIdentity=false;delay=200;await page.evaluate(()=>{window.openBetaContext();setTimeout(()=>{window.fixtureUid='';window.dispatchEvent(new Event('focus'));},20);});await page.waitForTimeout(350);assert.equal(await entry.isVisible(),false);
-      await page.evaluate(()=>{window.fixtureUid='u1';window.openBetaContext();});await entry.waitFor({state:'visible'});
-      await entry.click();await dialog.waitFor({state:'visible'});await dialog.locator('[data-beta-close]').click();await dialog.waitFor({state:'hidden'});
+      await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await page.waitForFunction(()=>document.activeElement?.id==='set-source-mode');
+      await page.locator('#set-source-mode').selectOption('adaptive');await dialog.waitFor({state:'visible'});
+      env.ADAPTIVE_LEARNING_ENGINE_BETA='0';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await dialog.waitFor({state:'hidden'});await page.waitForFunction(()=>document.getElementById('adaptive-learning-beta-entry').hidden&&document.getElementById('adaptive-learning-beta-entry').disabled);
+      env.ADAPTIVE_LEARNING_ENGINE_BETA='1';rejectIdentity=true;await page.evaluate(()=>window.openBetaContext());await page.waitForTimeout(200);assert.equal(await entry.evaluate(n=>n.hidden&&n.disabled),true);
+      rejectIdentity=false;delay=200;await page.evaluate(()=>{window.openBetaContext();setTimeout(()=>{window.fixtureUid='';window.dispatchEvent(new Event('focus'));},20);});await page.waitForTimeout(350);assert.equal(await entry.evaluate(n=>n.hidden&&n.disabled),true);
+      await page.evaluate(()=>{window.fixtureUid='u1';window.openBetaContext();});await page.waitForFunction(()=>!document.getElementById('adaptive-learning-beta-entry').hidden&&!document.getElementById('adaptive-learning-beta-entry').disabled);
+      await page.locator('#set-source-mode').selectOption('adaptive');await dialog.waitFor({state:'visible'});await dialog.locator('[data-beta-close]').click();await dialog.waitFor({state:'hidden'});
       assert.deepEqual(await page.evaluate(()=>window.soloSelectedUnits),[{detail:'原有範圍'}]);assert.equal(await page.locator('#set-source-mode').inputValue(),'focused');
       assert.equal(await page.locator('#nav-grid button').count(),1);assert.equal(await page.locator('#legacy-control').isVisible(),true);
-      await page.evaluate(()=>{document.getElementById('scope-studio').hidden=true;window.dispatchEvent(new Event('qingyun:scope-studio-closed'));});assert.equal(await entry.isVisible(),false);
+      await page.evaluate(()=>{document.getElementById('scope-studio').hidden=true;window.dispatchEvent(new Event('qingyun:scope-studio-closed'));});assert.equal(await entry.evaluate(n=>n.hidden&&n.disabled),true);
       assert.deepEqual(errors,[]);assert.ok(requests>before);console.log('Adaptive Beta preview passed '+viewport.width+'x'+viewport.height);await page.close();
     }
     // Production early access: real UI, read-only scope route, no fixture answers or private writes.
@@ -139,7 +139,7 @@ async function main(){
     const calls=[];page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/adaptive-learning-engine-beta/'))calls.push(r.postDataJSON()?.action);});
     await page.goto('http://127.0.0.1:'+server.address().port);
     const entry=page.locator('#adaptive-learning-beta-entry'),dialog=page.locator('#adaptive-learning-beta-dialog');
-    await entry.waitFor({state:'visible'});await entry.click();await dialog.waitFor({state:'visible'});
+    await page.waitForFunction(()=>!document.getElementById('adaptive-learning-beta-entry').hidden&&!document.getElementById('adaptive-learning-beta-entry').disabled);await page.locator('#set-source-mode').selectOption('adaptive');await dialog.waitFor({state:'visible'});
     await dialog.getByText(/搶先體驗/).waitFor();
     await dialog.getByLabel('年級',{exact:true}).selectOption(selection.grade);
     await dialog.getByLabel('科目',{exact:true}).selectOption(selection.subject);
@@ -150,12 +150,12 @@ async function main(){
     assert.equal(await dialog.getByRole('button',{name:'開始自適應練習',exact:true}).count(),0);
     assert.equal(await dialog.locator('.beta-scope-extra').count(),0);
     assert.ok(calls.includes('preview')&&calls.every(x=>['catalog','books','preview'].includes(x)));
-    env.ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW='0';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await entry.waitFor({state:'hidden'});await dialog.waitFor({state:'hidden'});await page.close();
+    env.ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW='0';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.waitForFunction(()=>document.getElementById('adaptive-learning-beta-entry').hidden&&document.getElementById('adaptive-learning-beta-entry').disabled);await dialog.waitFor({state:'hidden'});await page.close();
     console.log('Adaptive Beta authenticated production catalog early access passed');
     env.ADAPTIVE_LEARNING_ENGINE_BETA='1';
     const fullPage=await browser.newPage({viewport:{width:390,height:844}});await fullPage.goto('http://127.0.0.1:'+server.address().port);
     const fullEntry=fullPage.locator('#adaptive-learning-beta-entry'),fullDialog=fullPage.locator('#adaptive-learning-beta-dialog');
-    await fullEntry.waitFor({state:'visible'});await fullEntry.click();await fullDialog.getByText(/開發測試版/).waitFor();
+    await fullPage.waitForFunction(()=>!document.getElementById('adaptive-learning-beta-entry').hidden&&!document.getElementById('adaptive-learning-beta-entry').disabled);await fullPage.locator('#set-source-mode').selectOption('adaptive');await fullDialog.getByText(/開發測試版/).waitFor();
     await fullDialog.getByRole('button',{name:'儲存範圍',exact:true}).waitFor({state:'visible'});
     await fullDialog.getByText(/尚未配置安全學習資料儲存/).waitFor();
     await fullDialog.locator('.beta-scope-extra').waitFor({state:'visible'});await fullPage.close();

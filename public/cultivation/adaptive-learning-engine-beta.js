@@ -6,12 +6,15 @@ const $=id=>document.getElementById(id);
 const ENTRY='adaptive-learning-beta-entry', DIALOG='adaptive-learning-beta-dialog';
 const endpoint='/api/adaptive-learning-engine-beta/status';
 let generation=0,context=false,timer=null,allowedUid='',allowedPhase='',bound=false;
-let controller=null,disposeEditor=null;
+let controller=null,disposeEditor=null,previousMode='focused';
+const modeSelect=()=>$('set-source-mode');
+const legacyMode=value=>['random','focused','bank'].includes(value)?value:'focused';
 const uid=()=>getMainUser()?.uid||'';
 const studioOpen=()=>context&&$('scope-studio')?.hidden===false&&$('page-settings')?.classList.contains('active-page');
 function hide(){
   allowedUid='';allowedPhase='';disposeEditor?.();disposeEditor=null;
-  const entry=$(ENTRY);if(entry)entry.hidden=true;
+  const entry=$(ENTRY);if(entry){entry.hidden=true;entry.disabled=true;}
+  if(modeSelect()?.value==='adaptive')modeSelect().value=previousMode;
   const dialog=$(DIALOG);if(dialog?.open)dialog.close();
 }
 function reset(){
@@ -31,7 +34,7 @@ function dialogFor(){
   dialog.querySelector('[data-beta-close]').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
   dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close();});
-  dialog.addEventListener('close',()=>{disposeEditor?.();disposeEditor=null;const entry=$(ENTRY);if(studioOpen()&&entry&&!entry.hidden)entry.focus({preventScroll:true});});
+  dialog.addEventListener('close',()=>{disposeEditor?.();disposeEditor=null;const entry=$(ENTRY);if(studioOpen()&&entry&&!entry.hidden){const select=modeSelect();const control=select?.previousElementSibling; (control?.matches?.('button')?control:select)?.focus({preventScroll:true});}});
   studio.append(dialog);return dialog;
 }
 async function refresh({open=false}={}){
@@ -55,7 +58,7 @@ async function refresh({open=false}={}){
   if(n!==generation)return false;
   if(!studioOpen()||uid()!==requestUid||!phase){hide();return false;}
   if(allowedPhase&&allowedPhase!==phase)hide();
-  allowedUid=requestUid;allowedPhase=phase;entry.hidden=false;
+  allowedUid=requestUid;allowedPhase=phase;entry.hidden=false;entry.disabled=false;
   if(open){
     const dialog=dialogFor();
     if(dialog&&!dialog.open)try{
@@ -69,7 +72,16 @@ async function refresh({open=false}={}){
 }
 function bind(){
   if(bound)return;bound=true;
-  $(ENTRY)?.addEventListener('click',()=>{if(!$(ENTRY).hidden&&studioOpen())void refresh({open:true});});
+  // The menu item launches the separate Beta editor. Never persist an
+  // unsupported sourceMode to the legacy question generator.
+  const select=modeSelect();previousMode=legacyMode(select?.value);
+  select?.addEventListener('focus',()=>{if(select.value!=='adaptive')previousMode=legacyMode(select.value);});
+  select?.addEventListener('pointerdown',()=>{if(select.value!=='adaptive')previousMode=legacyMode(select.value);});
+  select?.addEventListener('change',()=>{
+    if(select.value!=='adaptive'){previousMode=legacyMode(select.value);return;}
+    select.value=previousMode;
+    if(!$(ENTRY).hidden&&!$(ENTRY).disabled&&studioOpen())void refresh({open:true});
+  },true);
   window.addEventListener('qingyun:scope-studio-closed',reset);
   window.addEventListener('focus',()=>{if(context)void refresh();});
   window.addEventListener('xiuxian:user-ready',()=>{if(context)void refresh();});
@@ -78,7 +90,7 @@ function bind(){
 export function openBetaContext(){
   // An import resolved after the original overlay closed cannot reopen it.
   if($('scope-studio')?.hidden!==false||window.curriculumStudioReturnPage?.()!=='page-settings'||!$('page-settings')?.classList.contains('active-page'))return;
-  bind();reset();context=true;
+  bind();reset();previousMode=legacyMode(modeSelect()?.value);context=true;
   void refresh();
   timer=setInterval(()=>{if(!studioOpen()){reset();return;}if(!document.hidden&&!controller)void refresh();},15000);
 }
