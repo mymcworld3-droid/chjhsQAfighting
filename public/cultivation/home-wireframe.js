@@ -86,8 +86,12 @@ function renderAnswerBonus(){
   node.hidden=!uid||!player||(player.uid&&player.uid!==uid);
   if(node.hidden)return;
   const state=rules.normalize(player.stats?.answerCultivationV1),manual=window.getCurrentTacticalManualState?.();
-  const percent=rules.maxedWeapons(manual,globalThis.QAManuals)*rules.PER_WEAPON;
-  node.textContent=(manual?'武器精通 +'+percent+'%':'武器精通同步中')+' · '+(state.remaining?'頓悟 +100% · 剩餘 '+state.remaining+' 題':'悟道值 '+state.progress+' / 10');
+  const parts=[];
+  // Show only known mastery data; fetching it must not become a visible status.
+  if(manual)parts.push('武器精通 +'+(rules.maxedWeapons(manual,globalThis.QAManuals)*rules.PER_WEAPON)+'%');
+  parts.push(state.remaining?'頓悟 +100% · 剩餘 '+state.remaining+' 題':'悟道值 '+state.progress+' / 10');
+  const label=parts.join(' · ');
+  if(node.textContent!==label)node.textContent=label;
   node.classList.toggle('is-awake',!!state.remaining);
 }
 function update(){
