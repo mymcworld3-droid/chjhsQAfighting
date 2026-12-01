@@ -43,6 +43,8 @@ window.QA_WEAPON_SYSTEM_ENABLED = false;
 window.QA_MANUAL_TRAINING_ONLY = true;
 // Temporarily hide cooperative dungeons without removing their code or saved rooms.
 window.QA_COOP_DUNGEON_ENABLED = false;
+// A1 preview is not a released feature; do not load it for ordinary accounts.
+const SPARRING_PUBLIC_ENABLED = false;
 // Player trading is suspended; retain listings and code for a future reopening.
 window.QA_PLAYER_MARKET_ENABLED = false;
 // Retired cultivation and equipment systems must not activate.
@@ -76,6 +78,7 @@ const XIUXIAN_FEATURE_MODULES = [
   './cultivation/battle-mode-v2.js',
   './cultivation/tactical-combat.js',
   './cultivation/gameplay-page.js',
+  ...(SPARRING_PUBLIC_ENABLED ? ['./cultivation/sparring-lobby.js'] : []),
   './cultivation/weapon-dungeons-page.js',
   ...(window.QA_COOP_DUNGEON_ENABLED ? ['./cultivation/dungeon-lobby.js'] : []),
   './cultivation/manual-training-page.js',
@@ -187,6 +190,9 @@ async function loadXiuxianFeaturesSafely() {
         loadedModule = await import(`${modulePath}?v=20261125-stone-price-art-v1`);
       } else {
         loadedModule = await import(`${modulePath}?v=${XIUXIAN_FEATURE_BUILD}`);
+      }
+      if (SPARRING_PUBLIC_ENABLED && modulePath === './cultivation/sparring-lobby.js') {
+        loadedModule.mountSparringPreview(document);
       }
       if (loadedModule?.featureReady && typeof loadedModule.featureReady.then === 'function') {
         await loadedModule.featureReady;

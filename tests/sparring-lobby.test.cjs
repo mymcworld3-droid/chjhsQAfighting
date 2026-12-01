@@ -1,0 +1,29 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const S=require('../sparring-contract.cjs');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const src=read('public/cultivation/sparring-lobby.js');
+const load=()=>import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
+test('A1 public loading gate is false, preview has no boot side effects or transport',async()=>{
+  const main=read('public/main.js');assert.match(main,/const SPARRING_PUBLIC_ENABLED = false;/);
+  assert.match(main,/SPARRING_PUBLIC_ENABLED \? \['\.\/cultivation\/sparring-lobby\.js'\] : \[\]/);
+  assert.doesNotMatch(src,/\b(fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage|setInterval)\b/);
+  const ui=await load();assert.equal(ui.mountSparringPreview(undefined),null);assert.equal(S.ENABLED,false);
+});
+test('A1 preview settings align with A0 server contract and reject unreleased maps/modes',async()=>{
+  const ui=await load();
+  const s=ui.previewSettings();const {visibility,...settings}=s;
+  assert.equal(visibility,'private');assert.deepEqual(S.normalizeSettings(settings),S.DEFAULT_SETTINGS);
+  assert.equal(ui.previewSettings({battleMode:'realtime',mapId:'ruins'}).mapId,'ruins');
+  assert.throws(()=>ui.previewSettings({mapId:'unknown'}));assert.throws(()=>ui.previewSettings({battleMode:'pvp'}));
+  assert.throws(()=>ui.previewSettings({visibility:'admin'}));
+});
+test('A1 preview reuses existing entry class and does not expose active controls or fake rooms',()=>{
+  assert.match(src,/#page-gameplay \.gameplay-entries/);assert.match(src,/gameplay-dungeon-entry/);
+  assert.match(src,/root\.showModal\(\)/);assert.match(src,/尚未建立房間/);
+  assert.match(src,/雙方同時各答兩題/);assert.match(src,/不會發送通知/);
+  assert.match(read('public/cultivation/player-profile.js'),/if \(alreadyFriend\) window\.dispatchEvent\(new CustomEvent\('xiuxian:sparring-friend-profile'/);
+  const css=read('public/styles/sparring-lobby.css');
+  assert.match(css,/@media\(orientation:landscape\)/);assert.match(css,/@media\(orientation:portrait\)/);
+  assert.doesNotMatch(css,/nav-grid|tc-quarter|\.gameplay-atlas/);
+});

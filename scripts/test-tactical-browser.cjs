@@ -972,6 +972,7 @@ async function main(){
     if(process.env.TACTICAL_PVP_ONLY){await sharedPvpChecks();assert.deepEqual(errors,[]);return;}
     // The focused battle-layout job does not run the separate legacy
     // navigation/quiz harness, which has its own entry mode and fixtures.
+    await require('./test-sparring-lobby-browser.cjs')({browser,base,output,assert,path});
     if(!process.env.TACTICAL_SKETCH_ONLY)await modeEntryChecks();
     if(process.env.TACTICAL_NAV_ONLY){assert.deepEqual(errors,[]);return;}
     if(process.env.TACTICAL_SKETCH_ONLY){
