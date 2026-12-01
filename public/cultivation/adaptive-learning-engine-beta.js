@@ -34,7 +34,7 @@ function dialogFor(){
   dialog.querySelector('[data-beta-close]').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
   dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close();});
-  dialog.addEventListener('close',()=>{disposeEditor?.();disposeEditor=null;const entry=$(ENTRY);if(studioOpen()&&entry&&!entry.hidden){const select=modeSelect();const control=select?.previousElementSibling; (control?.matches?.('button')?control:select)?.focus({preventScroll:true});}});
+  dialog.addEventListener('close',()=>{disposeEditor?.();disposeEditor=null;const entry=$(ENTRY);if(studioOpen()&&entry&&!entry.hidden){const select=modeSelect();const control=select?.nextElementSibling; (control?.matches?.('.app-select-trigger')?control:select)?.focus({preventScroll:true});}});
   studio.append(dialog);return dialog;
 }
 async function refresh({open=false}={}){
