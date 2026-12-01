@@ -18,6 +18,7 @@ const Growth=require('./public/cultivation/nascent-growth.js');
 const Manuals=require('./public/cultivation/manual-rules.js');
 const AnswerBonus=require('./public/cultivation/answer-cultivation-bonus.js');
 const Quest=require('./public/cultivation/quest-rules.js');
+const RealmGate=require('./realm-dungeon-gate.cjs');
 const withdrawn=e=>['queue-governance-unavailable','queue-rights-unavailable','queue-evidence-changed','queue-reference-withdrawn','queue-source-withdrawn','queue-question-boundary-mismatch','queue-question-scope-mismatch','queue-signed-evidence-unavailable','scope-graph-changed','reference-evidence-changed','reference-personal-boundary','reference-concept-unconfirmed','reference-concept-unresolved','teacher-scope-changed','teacher-scope-forbidden','teacher-scope-unavailable'].includes(e?.code);
 const VERSION='beta-queue-v1',LEASE_MS=60000,MAX_RETRIES=3,MAX_ACTIVE=10;
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -507,10 +508,17 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
         patch['stats.answerCultivationV1']=bonus.state;
         patch.questProgress=Quest.recordEvent(user.questProgress,'solo',Quest.dateKey(new Date(at)));
        }
+       // Do not bypass the existing weapon-dungeon realm gate through a
+       // different question mode. Excess cultivation remains in its reserve.
+       const desired=score+cultivation;
+       if(g.correct){
+        const pointer=RealmGate.needsRead(stats,desired)?await read(tx,db.collection('tacticalBattlePlayers').doc(owner)):null;
+        Object.assign(patch,RealmGate.patch(stats,desired,pointer));
+       }else patch['stats.totalScore']=score;
        reward={cultivation,gold};
        // Incorrect adaptive answers still do not deduct resources. Mastery
        // lives in the adaptive ledger, not a duplicate legacy learning ledger.
-       tx.update(userRef,{...patch,'stats.totalScore':score+cultivation,'stats.gold':number(stats.gold)+gold,
+       tx.update(userRef,{...patch,'stats.gold':number(stats.gold)+gold,
         'stats.totalAnswered':number(stats.totalAnswered)+1,'stats.totalCorrect':number(stats.totalCorrect)+(g.correct?1:0)});
       }
      }

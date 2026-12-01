@@ -1169,3 +1169,15 @@ test('adaptive game settlement consumes shared insight once; mode switch never c
  const switched=(await d2.db.doc('users/u1').get()).data();
  a.deepEqual(switched.stats,{totalScore:80,gold:7,totalAnswered:4,totalCorrect:3});a.equal(switched.questProgress,undefined);
 });
+
+test('adaptive cultivation respects the existing weapon dungeon realm gate and reserves earned points once',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId;
+ await d.db.doc('users/u1').update({stats:{totalScore:79,gold:0}});
+ await d.sc.activeMode(id,1);await d.prepare('realm-gate-study',Queue.studySessionId(id,1));
+ const p=(await d.api.nextStudy(id,1)).question,other=await d.restart().forRequest({uid:'u1'});
+ const {value,unit}=d.entry.question.answer;
+ const results=await Promise.all([d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit}),other.finishStudy(id,1,p.presentationId,'answer',{value,unit})]);
+ a.deepEqual(results[0],results[1]);a.equal(results[0].reward.cultivation,1);
+ const stats=(await d.db.doc('users/u1').get()).data().stats;
+ a.equal(stats.totalScore,79);a.equal(stats.realmDungeonGateV1.reserve,1);a.equal(stats.totalAnswered,1);
+});
