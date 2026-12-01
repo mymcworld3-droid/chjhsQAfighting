@@ -23,3 +23,14 @@
 - 第 2 階段 Tactical browser acceptance [46601602554](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46601602554)：截至本次查核仍執行中；已通過橫直式戰鬥、修煉美術、修煉 WebKit 跨裝置、武器副本入口與結算步驟。以最終 workflow 結論為準。
 - 檔案差異核對：相對第 1 階段，除 CSS 版本字串外，主頁外的 HTML 完全相同，四個快捷按鈕 HTML 完全相同；原 CSS 完整保留，僅追加主頁作用域場景規則；activate(action) 行為完全相同。仍須實機與計算樣式驗收，不能把靜態差異核對視作像素驗收。
 - 本段追加為文件紀錄，不改已測試程式與資源；若另觸發文件提交 CI，以對應 SHA 區分。
+
+## 第 3 階段（2026-12-01）
+- 起點：26c3219a9d2114a4ce062eb59571aeb528345137，繼續同一分支與 PR #275；先完成實作再確認 CI。
+- 30630d9：追加主頁限定 CSS。境界採橫向頭像、暖黑褐卡面與古金修為條；今日進度保留真實任務、領獎狀態與收據；修行紀錄及動態訂正面板統一細框與展開樣式；靈石維持原權限及橫直式顯示條件。試煉為唯一亮金主入口，閉關／學習／魔域採深褐次級樣式，魔域以低飽和紅銅區別；不改四個工具快捷鍵與導覽，不改背景圖、布局責任或遊戲規則。
+- 608f093：僅調整 renderAnswerBonus 顯示，尚無武器資料時只顯示已有悟道／頓悟數值，不呈現「武器精通同步中」或假造 0%；已有資料時原計算不變，保留原帳號隔離及事件。
+- 66be308：index.html 僅變更 CSS 版本；0cbf032：更新被替代的舊境界卡視覺斷言，限定前兩階段 CSS 測試範圍，新增第三階段樣式作用域、唯一真實資料節點及精通標籤 VM 測試。70c564a：更新三項資源 Git blob SHA 與 build。
+- 差異核對：HTML 僅 CSS 版本字串變動；舊 CSS 全部原樣保留，新增規則僅主頁指定面板與三個明確 data-home-action；JS 除 renderAnswerBonus 外完全相同。無新增圖片、API、資料庫、權限、領獎邏輯、同步提示或部署。
+- 第 2 階段 Tactical browser acceptance [46601602554](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46601602554) 最終通過。
+- 第 3 階段程式提交 70c564ab515a98d960536534e7d4129912cac2de：Cultivation regression tests [46603546565](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46603546565) 3781 項／3777 通過／3 失敗／1 跳過；靜態版本清單通過；home-wireframe 21/21 通過（1751–1771）。三項失敗與前兩階段相同，仍是 daily-meditation-rewards.test.cjs:110、quest-entry-split.test.cjs:50、weekly-quest.test.cjs:94；不改任務或放寬既有非主頁測試。
+- 第 3 階段 Tactical browser acceptance [46603546612](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46603546612) 截至查核執行中，未宣告通過。尚無主頁真實瀏覽器截圖、iPad Safari 實機結果、全尺寸像素對照與對比驗收；以上為程式及靜態/VM 測試證據，非實機視覺驗收。第 4 階段再做動效、跨裝置、效能驗證；保持未合併 main、未部署 Render。
+- 本文件提交不改任何已測試資源；CI 依程式 SHA 與文件 SHA 區分。
