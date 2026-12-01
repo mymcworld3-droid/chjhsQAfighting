@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const Ecology=globalThis.QAHomeTrialEcology;
 const Tactical=globalThis.QATactical;
 let initialized=false,selectedUid='',loadedPreview=null,query=null,lastQueryAt=0;
-let previewImageKey='',previewImageRequest=0;
+let previewImageKey='',previewImageRequest=0,previewImageFallback=false,previewAccountEpoch=0;
 
 function currentUid(){return getMainUser?.()?.uid||'';}
 function visible(){return $('page-home')?.classList.contains('active-page')===true;}
@@ -31,17 +31,17 @@ function refreshSpiritStones(){
 // rejects old decodes, including account changes and rapid trial transitions.
 const previewSizes='(orientation: portrait) 220px, 360px';
 function clearPreviewImage(){
-  previewImageRequest++;previewImageKey='';
+  previewImageRequest++;previewAccountEpoch++;previewImageKey='';previewImageFallback=false;
   const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
   if(disc)disc.dataset.imageState='loading';
 }
-function renderPreviewImage(preview){
+function renderPreviewImage(preview,fallbackOnly=false){
   const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
   const image=$('home-trial-ecology-image');
   if(!disc||!image||!visible())return;
   const key=preview.image;
-  if(previewImageKey===key)return;
-  previewImageKey=key;
+  if(previewImageKey===key&&!fallbackOnly)return;
+  previewImageKey=key;previewImageFallback=fallbackOnly;
   const request=++previewImageRequest,uid=currentUid();
   disc.dataset.imageState='loading';
   const isCurrent=()=>request===previewImageRequest&&uid===currentUid();
@@ -60,11 +60,12 @@ function renderPreviewImage(preview){
     disc.dataset.imageState='ready';
   };
   void (async()=>{
-    try{await load(preview);}
+    try{await load(fallbackOnly?Ecology.DEFAULT:preview);}
     catch(_){
       if(!isCurrent())return;
       try{
-        if(preview.image===Ecology.DEFAULT.image)throw Error('preview art unavailable');
+        if(fallbackOnly||preview.image===Ecology.DEFAULT.image)throw Error('preview art unavailable');
+        previewImageFallback=true;
         await load(Ecology.DEFAULT);
       }catch(_){
         if(isCurrent())disc.dataset.imageState='failed';
@@ -111,18 +112,20 @@ async function syncTrialState(){
   const uid=currentUid();
   if(!uid||!visible()||query||Date.now()-lastQueryAt<30000)return;
   lastQueryAt=Date.now();
-  query=(async()=>{
+  const accountEpoch=previewAccountEpoch;
+  const task=(async()=>{
     try{
       const response=await authenticatedMainFetch('/api/tactical/state?mode=pve');
       if(!response.ok)return;
       const data=await response.json().catch(()=>({}));
-      if(currentUid()!==uid)return;
+      if(currentUid()!==uid||previewAccountEpoch!==accountEpoch)return;
       // An active server battle outranks the next-stage approximation.
       const scene=Ecology.fromBattle(data.state);
       if(scene && (!loadedPreview?.stage || scene.stage>=loadedPreview.stage))display(scene);
     }catch(_){/* Preview must not interrupt navigation or question generation. */}
-  })().finally(()=>{query=null;});
-  await query;
+  })();
+  query=task;
+  try{await task;}finally{if(query===task)query=null;}
 }
 function renderAnswerBonus(){
   const node=$('home-answer-bonus'),rules=globalThis.QAAnswerCultivationBonus;
@@ -195,8 +198,11 @@ function init(){
   $('home-trial-ecology-image')?.addEventListener('error',()=>{
     // A late browser image failure must not hide the real stage or actions.
     const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
-    if(disc&&disc.dataset.imageState==='ready'){
-      disc.dataset.imageState='failed';
+    const image=$('home-trial-ecology-image');
+    if(disc&&disc.dataset.imageState==='ready'&&image?.complete&&!image.naturalWidth){
+      if(loadedPreview&&!previewImageFallback&&loadedPreview.image!==Ecology.DEFAULT.image){
+        renderPreviewImage(loadedPreview,true);
+      }else disc.dataset.imageState='failed';
     }
   });
   mirrorAlert('quest-ready-dot','quest');

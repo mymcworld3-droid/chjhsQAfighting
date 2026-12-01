@@ -16,6 +16,69 @@ const server=createServer(async(req,res)=>{try{
  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'}).end(body);
 }catch{res.writeHead(404).end()}});
 const sizes=[[1280,720],[390,844],[844,390],[1440,900],[768,1024],[430,932],[320,568],[568,320],[1024,768]];
+// The real homepage module runs with an isolated account/data adapter, not
+// the production auth or API. Only the browser's own image loader is exercised.
+async function auditPortalRuntime(page,frame,out){
+ await page.route('**/cultivation/data/project-repository.js*',r=>r.fulfill({contentType:'text/javascript',body:
+   "export const getMainUser=()=>window.__auditHomeUid?{uid:window.__auditHomeUid}:null; export const authenticatedMainFetch=async()=>({ok:false});"}));
+ await frame.evaluate(async()=>{
+   window.__auditHomeUid='';
+   window.getCurrentUserData=()=>({uid:window.__auditHomeUid});
+   await import('./cultivation/home-wireframe.js?audit=stage2');
+ });
+ const ready=async(id,kind,asset)=>{
+   await frame.waitForFunction(({id,kind,asset})=>{
+     const d=document.querySelector('.home-realm-disc'),im=document.getElementById('home-trial-ecology-image');
+     return d.dataset.ecology===id&&d.dataset.trialKind===kind&&d.dataset.imageState==='ready'&&im.naturalWidth>0&&im.currentSrc.includes(asset);
+   },{id,kind,asset},{timeout:10000});
+ };
+ await ready('preview','','portal-bamboo');
+ const dispatch=async(terrain,stage,mode,title,uid='audit-a')=>frame.evaluate(({terrain,stage,mode,title,uid})=>{
+   window.__auditHomeUid='audit-a';
+   window.dispatchEvent(new CustomEvent('xiuxian:tactical-trial-updated',{detail:{uid,trial:{terrain,stage,mode,title},map:'unknown'}}));
+ },{terrain,stage,mode,title,uid});
+ const scenes=[[0,'bamboo','竹影溪谷'],[13,'desert','荒漠殘垣'],[14,'snow','雪嶺險徑'],[2,'water','碧水庭苑'],[16,'ruins','古陣遺墟']];
+ const bounds=()=>frame.locator('.home-realm-disc').boundingBox();
+ const original=await bounds();
+ // First-request 404 forces the real browser decode to fail; retain stage/name.
+ const rejectDesert=r=>r.fulfill({status:404,body:'audit only',headers:{'cache-control':'no-store'}});
+ await page.route('**/assets/home-v2/portal-desert*.webp',rejectDesert);
+ await dispatch(13,7,'elimination','荒漠殘垣');
+ await ready('desert','elimination','portal-bamboo');
+ assert.equal(await frame.locator('#home-trial-ecology-stage').textContent(),'問道試煉 · 第 7 關 · 討伐');
+ assert.equal(await frame.locator('#home-trial-ecology-name').textContent(),'荒漠殘垣');
+ await page.unroute('**/assets/home-v2/portal-desert*.webp',rejectDesert);
+ for(const [terrain,id,title] of scenes){
+   const kind=id==='snow'?'boss':'';
+   await dispatch(terrain,12,kind||undefined,title);
+   await ready(id,kind,'portal-'+id);
+   const b=await bounds();
+   assert.ok(Math.abs(b.width-original.width)<1&&Math.abs(b.height-original.height)<1,'fixed portal geometry during scene swaps');
+   assert.equal(await frame.locator('#home-trial-ecology-name').textContent(),title);
+   assert.equal(await frame.locator('#home-trial-ecology-stage').textContent(),'問道試煉 · 第 12 關'+(kind?' · 首領':''));
+   await page.screenshot({path:path.join(out,'scene-'+id+'.png'),animations:'disabled'});
+ }
+ await dispatch(13,99,'boss','wrong account','other');
+ assert.equal(await frame.locator('#home-trial-ecology-name').textContent(),'古陣遺墟');
+ await dispatch(999,undefined,undefined,undefined);
+ await ready('preview','','portal-bamboo');
+ assert.equal(await frame.locator('#home-trial-ecology-stage').textContent(),'進入試煉後顯示目前關卡');
+ await frame.evaluate(()=>{
+   window.__auditHomeUid='';
+   window.dispatchEvent(new Event('xiuxian:user-data-ready'));
+ });
+ await ready('preview','','portal-bamboo');
+ // No art or decorative overlay remains visible on another page.
+ const hidden=await frame.evaluate(()=>{
+   const home=document.querySelector('#page-home');home.classList.remove('active-page');home.classList.add('hidden');
+   return getComputedStyle(home.querySelector('.home-v2-background')).display==='none';
+ });
+ assert.equal(hidden,true);
+ const result={scenes:5,decoded404Fallback:true,explicitBoss:true,wrongAccountIgnored:true,unknownPreview:true,stablePortalGeometry:true,homeArtHiddenOnExit:true,fixture:'isolated module, real Chromium image decode, no production authentication'};
+ await fs.writeFile(path.join(out,'portal-runtime.json'),JSON.stringify(result,null,2));
+ console.log('Stage 2 runtime:',JSON.stringify(result));
+}
+
 (async()=>{
  await fs.mkdir(out,{recursive:true}); await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -73,6 +136,7 @@ const sizes=[[1280,720],[390,844],[844,390],[1440,900],[768,1024],[430,932],[320
  const shellState=await page.evaluate(()=>window.QAGameStage?.getState());
  results.push({width,height,shellState,...measurement,externalFailures:[...new Set(externalFailures)]});
  await page.screenshot({path:path.join(out,width+'x'+height+'.png'),animations:'disabled'});
+ if(mode!=='baseline'&&width===1280&&height===720&&measurement.stage2Art)await auditPortalRuntime(page,frame,out);
  await ctx.close();
  }
  await fs.writeFile(path.join(out,'measurements.json'),JSON.stringify({mode,fixture:'static original markup and sample values; no authenticated gameplay',results},null,2));

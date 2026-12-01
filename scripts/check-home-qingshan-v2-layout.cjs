@@ -19,6 +19,9 @@ for(const r of now){
  check(r.stage2Art?.loaded,name+' approved portal image loaded');
  check(r.stage2Art?.background?.includes(portrait?'sect-portrait':'sect-landscape'),name+' correct direction background');
  check(r.stage2Art?.ring?.includes('portal-ring.svg'),name+' approved ring');
+ check(r.stage2Art?.assets?.some(x=>x.includes(portrait?'sect-portrait':'sect-landscape')),name+' direction background requested');
+ check(r.stage2Art?.assets?.some(x=>x.includes('portal-ring.svg')),name+' ring requested');
+ check(r.stage2Art?.assets?.every(x=>!x.includes(portrait?'sect-landscape':'sect-portrait')),name+' no opposite direction background requested');
  check(r.stage2Art?.decorative,name+' decorative layers do not intercept pointer');
  check(r.stage2Art?.assets?.every(x=>!/portal-(desert|snow|water|ruins)/.test(x)),name+' no inactive terrain loaded');
  check(r.actions.length===7&&Object.keys(actions).length===7,name+' exactly seven shortcuts');
