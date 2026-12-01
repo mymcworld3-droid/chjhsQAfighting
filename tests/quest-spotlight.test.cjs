@@ -20,7 +20,7 @@ function fixture() {
     authenticatedMainFetch() { throw Error('rendering must never fetch'); } });
   vm.runInContext(source.slice(source.indexOf('  let snapshot'), source.indexOf('  function mount()')) + `
     this.load = value => { snapshot = value; account = 'u1'; };
-    this.setBusy = value => { busy = value; };
+    this.setBusy = value => { busy = value; };\n    this.claimKey = claimKey;
   `, ctx);
   const data = { date: day, weeklyKey: week, path: null, daily: [], commissions: [], weekly: [], pathTicketRewards: [] };
   ctx.load(data);
@@ -66,7 +66,7 @@ test('rollover and account changes cannot expose expired rewards or another play
   assert.equal(elements.get('quest-spotlight-slot').hidden, true);
 });
 
-test('home rendering reuses data, shows tickets first and disables claims while existing requests run', () => {
+test('home rendering reuses data, shows tickets first and keeps claims enabled while existing requests run', () => {
   const { ctx, data, elements } = fixture();
   data.daily = [quest('<任務>', 8)];
   ctx.renderSpotlight();
@@ -79,7 +79,8 @@ test('home rendering reuses data, shows tickets first and disables claims while 
   assert.equal(elements.get('quest-spotlight-action').textContent, '領取獎勵 →');
   assert.ok(elements.get('quest-spotlight').classes.has('quest-spotlight-ready'));
   ctx.setBusy(true); ctx.renderSpotlight();
-  assert.equal(elements.get('quest-spotlight').disabled, true);
+  assert.equal(elements.get('quest-spotlight').disabled, false);
+  assert.equal(elements.get('quest-spotlight-action').textContent, '領取獎勵 →');
   ctx.status('獎勵已領取');
   assert.equal(elements.get('quest-spotlight-status').textContent, '獎勵已領取');
 });
@@ -105,4 +106,28 @@ test('home daily shortcut never substitutes a path or weekly mission when daily 
   assert.equal(ctx.recommendedDailyQuest(),null);
   ctx.renderSpotlight();
   assert.equal(elements.get('quest-spotlight-title').textContent,'今日任務皆已完成');
+});
+
+
+test('optimistic receipts only mark matching task periods and leave the source snapshot untouched', () => {
+  const {ctx,data}=fixture();
+  const q=quest('daily',10,10,{claimable:true});
+  data.daily=[q,quest('other',10,10,{claimable:true})];
+  const pending=new Map([[ctx.claimKey('daily',q,data.date),{}]]);
+  const view=ctx.optimisticSnapshot(data,pending);
+  assert.equal(view.daily[0].claimed,true);
+  assert.equal(view.daily[0].claimable,false);
+  assert.equal(view.daily[1].claimable,true);
+  assert.equal(data.daily[0].claimed,undefined);
+  assert.equal(ctx.optimisticSnapshot({...data,date:'2026-10-18'},pending).daily[0].claimable,true);
+});
+test('optimistic path advances only in the projected view, not server state',()=>{
+  const {ctx,data}=fixture();
+  const q=quest('first',10,10,{claimable:true,complete:true});
+  const next=quest('next',10,10,{complete:true,sequenceLocked:true,claimable:false});
+  data.path=q;data.pathRows=[q,next];
+  const view=ctx.optimisticSnapshot(data,new Map([[ctx.claimKey('path',q,'path'),{}]]));
+  assert.equal(view.path.id,'next');
+  assert.equal(view.path.claimable,true);
+  assert.equal(data.path.id,'first');
 });

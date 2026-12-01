@@ -10,6 +10,33 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   'use strict';
   let snapshot = null, account = '', tab = 'daily', busy = false, dirty = true, timer = null, revision = 0, applyingReward = false, loadError = '';
   let selectedStage = null, previousActiveStage = null;
+  // Only the server commits balances. Optimistic task receipts must never be
+  // written into the legacy player document (which is also saved by gameplay).
+  let serverSnapshot = null;
+  const pendingClaims = new Map();
+  const claimKey = (kind,q,period) => JSON.stringify([kind,q.id,period,!!q.supplemental]);
+  function optimisticSnapshot(base, pending) {
+    if (!base) return null;
+    const view = {...base};
+    const paid = (q,kind,period) => q && pending.has(claimKey(kind,q,period));
+    const mark = (q,kind,period) => paid(q,kind,period) ? {...q,claimed:true,claimable:false} : q;
+    for (const [field,kind,period] of [['daily','daily',base.date],['commissions','commission',base.date],['weekly','weekly',base.weeklyKey]]) {
+      view[field]=(base[field]||[]).map(q=>mark(q,kind,period));
+    }
+    view.pathTicketRewards=(base.pathTicketRewards||[]).filter(q=>!paid(q,'path','path'));
+    const rows=base.pathRows||[base.path].filter(Boolean);
+    if(rows.some(q=>!q.claimed&&paid(q,'path','path'))){
+      const updated=rows.map(q=>mark(q,'path','path'));
+      const next=updated.findIndex(q=>!q.claimed);
+      view.pathRows=updated.map((q,index)=>({...q,sequenceLocked:!q.claimed&&index!==next,
+        claimable:!q.claimed&&!q.locked&&q.complete&&index===next}));
+      view.path=view.pathRows[next]||null;
+      view.pathIndex=next<0?updated.length:next;
+      view.pathCompleted=updated.filter(q=>q.claimed).length;
+    }
+    return view;
+  }
+  function projectClaims(){snapshot=optimisticSnapshot(serverSnapshot,pendingClaims);}
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pathVisible = () => !!$('page-path')?.classList.contains('active-page');
@@ -81,7 +108,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       enlightenment: '悟道試煉', battle: '前往鬥法', dongtian: '前往洞天',
       trial: '前往試煉', weaponDungeon: '前往武器副本', story: '觀看劇情' };
     const action = ready ? (q.supplemental ? '補領副本券' : '領取獎勵') : labels[q?.destination] || '查看任務';
-    const title = q?.title || (current?.date === window.XianxiaQuestRules.dateKey() ? '今日任務皆已完成' : busy ? '正在同步今日任務…' : '查看今日任務');
+    const title = q?.title || (current?.date === window.XianxiaQuestRules.dateKey() ? '今日任務皆已完成' : '查看今日任務');
     const reward = q ? [q.reward.weaponDungeonTicket ? `副本券 ×${q.reward.weaponDungeonTicket}` : '',
       rewardText({ ...q.reward, weaponDungeonTicket: 0 })].filter(Boolean).join(' · ') : '查看完整任務與獎勵';
     const progressLabel = { solo: '答對', score: '修為', battle: '鬥法', raid: '通關',
@@ -91,8 +118,8 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     $('quest-spotlight-progress').textContent = q ? (ready ? '✓ 已完成' : `${progressLabel} ${q.current}／${q.target}`) : '';
     $('quest-spotlight-reward').textContent = reward;
     $('quest-spotlight-reward').title = reward;
-    $('quest-spotlight-action').textContent = busy ? '同步中…' : `${action} →`;
-    button.disabled = busy;
+    $('quest-spotlight-action').textContent = `${action} →`;
+    button.disabled = false;
     button.classList.toggle('quest-spotlight-ready', ready);
     button.setAttribute('aria-label', `${title}${q ? `，進度 ${q.current}／${q.target}` : ''}，${reward}，${action}`);
   }
@@ -125,7 +152,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       <div class="quest-progress-label"><span>${q.locked ? `需 ${q.minScore} 修為 · 先繼續問道修行` : '任務進度'}</span><b>${q.current} / ${q.target}</b></div>
       <div class="quest-progress" data-qy-progress="linear" role="progressbar" aria-label="${esc(q.title)}" aria-valuemin="0" aria-valuemax="${q.target}" aria-valuenow="${q.current}"><i style="width:${Math.round(q.current / q.target * 100)}%"></i></div>
       <div class="quest-reward"><i class="fa-solid fa-gift" aria-hidden="true"></i> ${globalThis.QARewardPresentation.renderStatus(q.claimed?'claimed':q.claimable?'pending':'obtainable')} ${rewardMarkup(q.reward)}</div>
-      <button type="button" data-quest-id="${esc(q.id)}" data-quest-kind="${kind}" ${busy || q.claimed || q.locked ? 'disabled' : ''} class="quest-action ${q.claimable ? 'quest-claim' : ''}">${busy ? '正在同步…' : label}</button>
+      <button type="button" data-quest-id="${esc(q.id)}" data-quest-kind="${kind}" ${q.claimed || q.locked ? 'disabled' : ''} class="quest-action ${q.claimable ? 'quest-claim' : ''}">${label}</button>
     </article>`;
   }
   function pathMarkup(s) {
@@ -153,7 +180,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
         <div class="path-task-copy"><h4>${esc(q.title)}</h4><p>${esc(q.description)}</p>
         <div class="path-task-progress"><span class="path-task-track" role="progressbar" aria-label="${esc(q.title)}" aria-valuemin="0" aria-valuemax="${q.target}" aria-valuenow="${q.current}"><i style="width:${progress}%"></i></span><small>${q.current} / ${q.target}</small></div>
         <div class="path-task-rewards">${rewardMarkup(q.reward)}</div></div>
-        <button class="path-task-action${q.claimable?' is-claim':''}" type="button" data-quest-kind="path" data-quest-id="${esc(q.id)}" ${busy||q.claimed||locked?'disabled':''}>${q.claimed?'<i class="fa-solid fa-check" aria-hidden="true"></i> ':locked?'<i class="fa-solid fa-lock" aria-hidden="true"></i> ':''}${label}</button></article>`;
+        <button class="path-task-action${q.claimable?' is-claim':''}" type="button" data-quest-kind="path" data-quest-id="${esc(q.id)}" ${q.claimed||locked?'disabled':''}>${q.claimed?'<i class="fa-solid fa-check" aria-hidden="true"></i> ':locked?'<i class="fa-solid fa-lock" aria-hidden="true"></i> ':''}${label}</button></article>`;
     }).join('');
     return `<div class="path-journey"><nav class="path-stage-rail" aria-label="仙道境界進程">${rail}</nav>
       <div class="path-stage-detail">
@@ -176,10 +203,11 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       button.tabIndex = tab === key ? 0 : -1;
     });
     $('quest-content').setAttribute('aria-labelledby', tab === 'path' ? 'quest-title' : 'quest-tab-' + tab);
-    $('quest-refresh').disabled = busy;
+    $('quest-refresh').disabled = false;
+    $('quest-refresh').hidden = !loadError;
     $('quest-content').classList.toggle('quest-path-layout',tab === 'path');
     if (!snapshot) {
-      $('quest-content').innerHTML = '<p class="quest-empty" data-qy-state="'+(busy?'loading':loadError?'error':'empty')+'">'+(busy?'正在讀取修行任務…':loadError?'任務同步未完成，請按「重新同步」重試。':'尚未同步修行任務，請按「重新同步」。')+'</p>';
+      $('quest-content').innerHTML = loadError ? '<p class="quest-empty" data-qy-state="error">任務讀取失敗，請重試。</p>' : '';
       return;
     }
     $('quest-path-count').textContent = `${snapshot.pathCompleted ?? snapshot.pathIndex} / ${snapshot.pathTotal}`;
@@ -240,24 +268,26 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   }
   function reconcileAccount() {
     const uid = getMainUser()?.uid || '';
-    if (uid !== account) { account = uid; snapshot = null; selectedStage=null; previousActiveStage=null; loadError = ''; dirty = true; status(''); render(); }
+    if (uid !== account) { account = uid; snapshot = null; serverSnapshot = null; pendingClaims.clear(); selectedStage=null; previousActiveStage=null; loadError = ''; dirty = true; status(''); render(); }
     return uid;
   }
   async function refresh(force = false) {
     const uid = reconcileAccount();
     if (!uid || busy || (!force && (!dirty || !visible()))) return;
     const startedRevision = revision;
-    busy = true; loadError = ''; dirty = false; render();
+    busy = true; dirty = false;
     try {
       const result = await request('/api/quests');
       if (getMainUser()?.uid !== uid) return;
-      snapshot = result.quests;
-      status('');
+      serverSnapshot = result.quests;
+      projectClaims();
+      if(loadError){loadError=''; status('');}
     } catch (e) {
       dirty = true;
-      if (getMainUser()?.uid === uid) { loadError = e.message || '同步失敗'; status(`${e.message}，可按「重新同步」重試。`); }
+      if (getMainUser()?.uid === uid) { loadError = e.message || '同步失敗'; status(`${e.message}，請重試。`); }
     } finally {
       busy = false; reconcileAccount(); render();
+      void drainClaims();
       if ((revision !== startedRevision || getMainUser()?.uid !== uid) && visible()) invalidate();
     }
   }
@@ -267,59 +297,65 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     clearTimeout(timer);
     timer = setTimeout(() => { void refresh(); }, 350);
   }
-  async function claim(q, kind) {
-    if (busy) return;
+  function claim(q, kind) {
     const uid = reconcileAccount();
-    if (!uid) return;
-    busy = true; render(); status('正在領取獎勵…',null,'','settling');
+    if (!uid || !snapshot || !q?.claimable || q.claimed || q.locked || q.sequenceLocked) return;
+    const date=snapshot.date, weeklyKey=snapshot.weeklyKey;
+    const period=kind==='weekly'?weeklyKey:kind==='path'?'path':date;
+    if((kind==='daily'||kind==='commission')&&date!==window.XianxiaQuestRules.dateKey())return void refresh(true);
+    if(kind==='weekly'&&weeklyKey!==window.XianxiaQuestRules.weekKey())return void refresh(true);
+    const key=claimKey(kind,q,period);
+    if(pendingClaims.has(key))return;
+    // Lock only this receipt, never the whole page. Independent claims queue
+    // behind the current network request without blocking navigation.
+    if(!serverSnapshot)serverSnapshot=snapshot;
+    pendingClaims.set(key,{uid,q,kind,date,weeklyKey,period});
+    projectClaims();
+    render();
+    status('已獲得 '+rewardText(q.reward)+'。',q.reward,'。','claimed');
+    const presentation=globalThis.QARewardPresentation;
+    const options={uid,receiptId:JSON.stringify(['quest',kind,q.id,period,!!q.supplemental]),
+      reward:q.reward,important:false,isCurrent:()=>getMainUser()?.uid===uid};
     try {
-      const result = await request('/api/quests/claim', { kind, id: q.id,
-        date: snapshot.date, weeklyKey:snapshot.weeklyKey });
-      if (getMainUser()?.uid !== uid) return;
-      snapshot = result.quests;
-      const data = window.getCurrentUserData?.();
-      if (data?.stats) {
-        Object.assign(data.stats, result.balances);
-        const rank = window.getXiuxianRealmIndex?.(data.stats.totalScore);
-        if (Number.isFinite(rank)) data.stats.rankLevel = rank;
-        data.materialSystem = { ...(data.materialSystem || {}), inventory: { ...(data.materialSystem?.inventory || {}), ...result.materials } };
-        window.dispatchEvent(new CustomEvent('material-system-updated', { detail: { ...data.materialSystem, questReward: true } }));
-        applyingReward = true;
-        try {
-          window.updateUIStats?.();
-          window.refreshCultivationRealmUI?.();
-        } finally { applyingReward = false; }
-        window.dispatchEvent(new CustomEvent('xiuxian:stats-updated', { detail: { source: 'quest-reward', ...result.balances } }));
+      const host=($('quest-dialog')?.open||pathVisible())?$('quest-reward-receipt'):null;
+      if(!presentation.animateInline(host,options))presentation.celebrate(options);
+    }catch(error){console.warn('[Quest] reward presentation unavailable:',error);}
+    void drainClaims();
+  }
+  async function drainClaims(){
+    if(busy||!pendingClaims.size)return;
+    const [key,job]=pendingClaims.entries().next().value;
+    const {uid,q,kind,date,weeklyKey}=job;
+    if(uid!==getMainUser()?.uid){reconcileAccount();return;}
+    busy=true;
+    try{
+      const result=await request('/api/quests/claim',{kind,id:q.id,date,weeklyKey});
+      if(getMainUser()?.uid!==uid||pendingClaims.get(key)!==job)return;
+      pendingClaims.delete(key);
+      serverSnapshot=result.quests;projectClaims();
+      const data=window.getCurrentUserData?.();
+      if(data?.stats){
+        Object.assign(data.stats,result.balances);
+        const rank=window.getXiuxianRealmIndex?.(data.stats.totalScore);
+        if(Number.isFinite(rank))data.stats.rankLevel=rank;
+        data.materialSystem={...(data.materialSystem||{}),inventory:{...(data.materialSystem?.inventory||{}),...result.materials}};
+        window.dispatchEvent(new CustomEvent('material-system-updated',{detail:{...data.materialSystem,questReward:true}}));
+        applyingReward=true;
+        try{window.updateUIStats?.();window.refreshCultivationRealmUI?.();}
+        finally{applyingReward=false;}
+        window.dispatchEvent(new CustomEvent('xiuxian:stats-updated',{detail:{source:'quest-reward',...result.balances}}));
       }
-      const suffix=kind === 'path' && !q.supplemental && snapshot.path ? '，下一個仙道任務已開啟。' : '。';
-      const pathAwarded=kind==='path'&&result.awarded;
-      // Path rewards use the shared modal, not a second card underneath the journey.
-      if(pathAwarded)status('');
-      else status(result.awarded ? '已獲得 '+rewardText(result.reward)+suffix : '此任務已領取過，進度已同步。',
-        result.awarded?result.reward:null,suffix,'claimed');
-      if (result.awarded) {
-        const period=kind==='weekly'?snapshot.weeklyKey:kind==='path'?'path':snapshot.date;
-        const presentation=globalThis.QARewardPresentation;
-        const options={uid,receiptId:JSON.stringify(['quest',kind,q.id,period,!!q.supplemental]),reward:result.reward,important:false,isCurrent:()=>getMainUser()?.uid===uid};
-        if(kind==='path'){
-          // The server has already credited the resources; closing the modal is cosmetic.
-          let shown=false;
-          try{
-            shown=presentation.show({...options,important:true,kicker:'仙道',title:'仙道任務完成',subtitle:q.title,
-              note:!q.supplemental&&snapshot.path?'下一個仙道任務已開啟。':'獎勵已入帳。',
-              focusTarget:()=>$('quest-close')});
-          }catch(error){console.warn('[Quest] reward presentation unavailable:',error);}
-          if(!shown)status('已獲得 '+rewardText(result.reward)+suffix);
-        }else{
-          const host=($('quest-dialog')?.open||pathVisible())?$('quest-reward-receipt'):null;
-          if(!presentation.animateInline(host,options))presentation.celebrate(options);
-        }
+      // The same receipt was already presented; never animate or credit twice.
+    }catch(e){
+      if(getMainUser()?.uid===uid&&pendingClaims.get(key)===job){
+        pendingClaims.delete(key);projectClaims();
+        loadError=e.message||'任務領獎失敗';dirty=true;
+        status(loadError+'，請重試。',null,'','unconfirmed');
       }
-    } catch (e) {
-      if (getMainUser()?.uid === uid) { status(`${e.message}，請重新同步後重試。`,null,'','unconfirmed'); dirty = true; }
-    } finally {
-      busy = false; reconcileAccount(); render();
-      if (getMainUser()?.uid !== uid && visible()) invalidate();
+    }finally{
+      busy=false;reconcileAccount();render();
+      if(pendingClaims.size)void drainClaims();
+      else if(dirty&&visible()&&!loadError)void refresh();
     }
   }
   function go(destination, q = {}) {
@@ -346,7 +382,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = '/styles/quest-system.css?v=20261126-path-single-heading'; document.head.append(link);
     const dialog = document.createElement('dialog'); dialog.id = 'quest-dialog'; dialog.className = 'quest-dialog'; dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); dialog.setAttribute('aria-labelledby', 'quest-title');
     const panel = document.createElement('section'); panel.id = 'quest-panel'; panel.className = 'quest-panel'; panel.setAttribute('aria-label', '修行任務');
-    panel.innerHTML = `<header class="quest-heading"><div><small id="quest-heading-kicker">宗門手札</small><h3 id="quest-title">修行任務</h3></div><div class="quest-heading-actions"><button type="button" id="quest-atlas-open" class="quest-atlas-open" hidden><i class="fa-solid fa-book-open" aria-hidden="true"></i> 境界圖錄</button><button type="button" id="quest-refresh" aria-label="重新同步任務">重新同步</button><button type="button" id="quest-close" aria-label="關閉任務">✕</button></div></header>
+    panel.innerHTML = `<header class="quest-heading"><div><small id="quest-heading-kicker">宗門手札</small><h3 id="quest-title">修行任務</h3></div><div class="quest-heading-actions"><button type="button" id="quest-atlas-open" class="quest-atlas-open" hidden><i class="fa-solid fa-book-open" aria-hidden="true"></i> 境界圖錄</button><button type="button" id="quest-refresh" hidden aria-label="重試任務">重試</button><button type="button" id="quest-close" aria-label="關閉任務">✕</button></div></header>
       <div class="quest-tabs" role="tablist" aria-label="任務類別"><button id="quest-tab-path" type="button" role="tab" aria-controls="quest-content" aria-selected="false" tabindex="-1" hidden>仙道 <span id="quest-path-count"></span><span id="quest-path-dot" class="quest-tab-dot" hidden aria-hidden="true"></span></button><button id="quest-tab-daily" type="button" role="tab" aria-controls="quest-content" aria-selected="true">日常 <span id="quest-daily-count"></span><span id="quest-daily-dot" class="quest-tab-dot" hidden aria-hidden="true"></span></button><button id="quest-tab-weekly" type="button" role="tab" aria-controls="quest-content" aria-selected="false" tabindex="-1">每週 <span id="quest-weekly-count"></span><span id="quest-weekly-dot" class="quest-tab-dot" hidden aria-hidden="true"></span></button></div>
       <div class="quest-scroll" tabindex="0" role="region" aria-label="任務清單，可捲動"><p id="quest-note" class="quest-note"></p><div id="quest-content" role="tabpanel" aria-labelledby="quest-tab-daily"></div><p id="quest-status" role="status" aria-live="polite"></p><div id="quest-reward-receipt" hidden></div></div>`;
     dialog.append(panel); document.body.append(dialog);
@@ -393,7 +429,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       $('xiuxian-path')?.click();
     });
     $('quest-spotlight')?.addEventListener('click', () => {
-      if (busy || !reconcileAccount()) return;
+      if (!reconcileAccount()) return;
       const item = recommendedDailyQuest();
       if (!item) { entry.click(); return; }
       status('');
@@ -420,7 +456,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       const stage=e.target.closest('[data-path-stage]');
       if(stage&&tab==='path'&&snapshot){selectedStage=stage.dataset.pathStage;render();$('quest-content').querySelector('[data-path-stage][aria-pressed="true"]')?.focus({preventScroll:true});return;}
       const b = e.target.closest('[data-quest-id]');
-      if (!b || b.disabled || busy || !snapshot) return;
+      if (!b || b.disabled || !snapshot) return;
       const kind = b.dataset.questKind;
       const q = kind === 'path' ? [snapshot.path, ...(snapshot.pathTicketRewards || [])].find(q => q?.id === b.dataset.questId)
         : kind === 'commission' ? (snapshot.commissions||[]).find(q=>q.id===b.dataset.questId)
