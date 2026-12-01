@@ -66,12 +66,12 @@ test('cultivation card uses the exact current main scenic background treatment',
   assert.doesNotMatch(css,/xiuxian-panel::before\{background:none/);
 });
 
-test('large circle displays current question-trial terrain image instead of a realm emblem',()=>{
+test('full-width scene displays current question-trial terrain image instead of a realm emblem',()=>{
   assert.match(html,/id="home-trial-ecology-image"/);
   assert.match(html,/id="home-trial-ecology-name"/);
   assert.match(html,/id="home-trial-ecology-stage"/);
   assert.doesNotMatch(html,/home-disc-symbol|走入宗門|生態觀景/);
-  assert.match(css,/\.home-realm-disc img\{/);
+  assert.match(css,/\.home-scene-backdrop>img\{/);
   assert.match(css,/object-fit:cover/);
   assert.match(js,/Ecology\.fromBattle\(data\.state\)/);
   assert.match(js,/Ecology\.fromProgress\(info,Tactical\)/);
@@ -149,7 +149,7 @@ test('portrait keeps the full-width realm and places all learning records below 
   assert.match(portrait,/\.home-shortcut-column>\.home-wireframe-rail \.home-wireframe-shortcut:first-child\{\s*border-radius:12px 12px 0 0!important/);
   assert.doesNotMatch(v7,/position:fixed!important/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage1/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage2/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -219,7 +219,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(landscape,/\.home-shortcut--wide\{\s*width:100%!important;\s*max-width:none!important/);
   assert.match(landscape,/\.home-shortcut--wide\{[^}]*flex-direction:row!important/s);
   assert.match(landscape,/\.home-shortcut-column>\.home-wireframe-rail\{\s*display:contents!important/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage1/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage2/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -258,7 +258,7 @@ test('reference: landscape uses two wide rows, portrait retains scene and places
 });
 
 test('stage one defines scoped responsive content geometry without replacing the existing shortcut skin',()=>{
-  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0'));
+  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 1:'),css.indexOf('/* Sect home redesign V1.0 — stage 2:'));
   assert.ok(stage.startsWith('/* Sect home redesign V1.0'));
   assert.match(stage,/min-width:1100px/);
   assert.match(stage,/grid-template-columns:minmax\(0,1fr\) minmax\(0,2fr\) minmax\(0,1fr\)!important/);
@@ -281,4 +281,67 @@ test('stage one defines scoped responsive content geometry without replacing the
     }
   }
   assert.doesNotMatch(stage,/position:fixed|z-index|pointer-events|background:|border-radius:/);
+});
+
+test('stage two uses exactly one live image in an isolated decorative backdrop with no circle clipping',()=>{
+  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 2:'));
+  const home=html.slice(html.indexOf('<div id="page-home"'),html.indexOf('<section id="page-learning"'));
+  assert.equal((html.match(/id="home-trial-ecology-image"/g)||[]).length,1);
+  assert.match(home,/<div class="home-layout">\s*<div class="home-scene-backdrop"[^>]*aria-hidden="true">\s*<img id="home-trial-ecology-image"/);
+  assert.match(home,/<div class="home-realm-disc"[^>]*>\s*<span id="home-trial-ecology-name"/);
+  assert.match(stage,/\.home-layout\{\s*position:relative;\s*isolation:isolate;/);
+  assert.match(stage,/\.home-scene-backdrop\{[^}]*position:absolute;[^}]*width:100%;[^}]*z-index:-1;[^}]*pointer-events:none;/s);
+  assert.match(stage,/mask-image:linear-gradient/);
+  assert.match(stage,/\.home-scene-backdrop::after\{[^}]*pointer-events:none;[^}]*linear-gradient\(90deg/s);
+  assert.match(stage,/\.home-realm-disc\{[^}]*aspect-ratio:auto!important;[^}]*background:transparent!important;[^}]*border:0!important;[^}]*border-radius:0!important/s);
+  assert.match(stage,/\.home-realm-disc::after\{\s*content:none!important;\s*display:none!important/);
+  assert.match(stage,/\.home-scene-backdrop>img\[hidden\]\{display:none!important\}/);
+  assert.match(stage,/orientation:portrait/);
+  assert.match(stage,/max-height:460px/);
+  assert.doesNotMatch(stage,/position:fixed|animation:|backdrop-filter:|url\(/);
+  const clean=stage.replace(/\/\*[\s\S]*?\*\//g,'');
+  for(const match of clean.matchAll(/([^{}]+)\{/g)){
+    const selectors=match[1].trim();
+    if(selectors.startsWith('@media'))continue;
+    for(const selector of selectors.split(',')){
+      assert.ok(selector.trim().startsWith('body.ui-cleanup #page-home'),selector);
+      assert.doesNotMatch(selector,/\b(?:nav|header|footer)\b|home-shortcut|home-wireframe-rail|data-home-action/);
+    }
+  }
+});
+
+test('full-width scene follows every real biome and falls back without blocking the action',()=>{
+  const listeners={};
+  const attrs={src:Ecology.DEFAULT.image};
+  const image={hidden:false,complete:true,naturalWidth:0,
+    getAttribute:key=>attrs[key],setAttribute:(key,value)=>{attrs[key]=value;},
+    addEventListener:(name,fn)=>{listeners[name]=fn;}};
+  const disc={dataset:{}},backdrop={dataset:{}},name={},stage={};
+  const elements={'home-trial-ecology-image':image,'home-trial-ecology-name':name,'home-trial-ecology-stage':stage};
+  const document={readyState:'loading',addEventListener(){},
+    getElementById:id=>elements[id],
+    querySelector:selector=>selector.includes('home-scene-backdrop')?backdrop:disc};
+  const context=vm.createContext({document,window:{},globalThis:{QAHomeTrialEcology:Ecology,QATactical:Rules}});
+  vm.runInContext(js.replace(/^import .*$/gm,''),context);
+  vm.runInContext('bindSceneImage()',context);
+  assert.equal(image.hidden,true);
+  listeners.load();assert.equal(image.hidden,false);
+  for(const terrain of [0,13,14,2,16]){
+    context.preview=Ecology.fromBattle({mode:'pve',terrain,trial:{stage:42,title:'真實關卡 '+terrain}});
+    vm.runInContext('display(preview)',context);
+    assert.equal(attrs.src,context.preview.image);
+    assert.equal(backdrop.dataset.ecology,context.preview.id);
+    assert.equal(disc.dataset.ecology,context.preview.id);
+    assert.equal(name.textContent,context.preview.name);
+    assert.equal(stage.textContent,'問道試煉 · 第 42 關');
+    listeners.load();assert.equal(image.hidden,false);
+    listeners.error();assert.equal(image.hidden,true);
+    assert.equal(stage.textContent,'問道試煉 · 第 42 關');
+  }
+  context.preview=Ecology.DEFAULT;
+  vm.runInContext('display(preview)',context);
+  assert.equal(image.hidden,false);
+  assert.equal(attrs.src,Ecology.DEFAULT.image);
+  assert.equal(name.textContent,'問道試煉');
+  assert.equal(stage.textContent,'進入試煉後顯示目前關卡');
 });
