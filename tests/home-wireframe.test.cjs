@@ -149,7 +149,7 @@ test('portrait keeps the full-width realm and places all learning records below 
   assert.match(portrait,/\.home-shortcut-column>\.home-wireframe-rail \.home-wireframe-shortcut:first-child\{\s*border-radius:12px 12px 0 0!important/);
   assert.doesNotMatch(v7,/position:fixed!important/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-v11/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-v12/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -219,7 +219,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(landscape,/\.home-shortcut--wide\{\s*width:100%!important;\s*max-width:none!important/);
   assert.match(landscape,/\.home-shortcut--wide\{[^}]*flex-direction:row!important/s);
   assert.match(landscape,/\.home-shortcut-column>\.home-wireframe-rail\{\s*display:contents!important/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-v11/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-v12/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -459,7 +459,7 @@ test('all seven home shortcut routes preserve the original action owners',()=>{
 });
 
 test('v1.1 keeps the live scene bright, differentiates three activities and shares one portrait tile skin',()=>{
-  const style=css.slice(css.indexOf('/* Sect home art direction V1.1'));
+  const style=css.slice(css.indexOf('/* Sect home art direction V1.1'),css.indexOf('/* Sect home reference V1.2'));
   assert.match(style,/filter:brightness\(1\.20\) saturate\(1\.15\)/);
   assert.match(style,/data-ecology="snow"/);
   assert.match(style,/data-home-action="learning"[^}]*--home-tile-border:#93b9c4/s);
@@ -471,4 +471,19 @@ test('v1.1 keeps the live scene bright, differentiates three activities and shar
   for(const [title,subtitle] of [['閉關','靜心悟道'],['學習','以學入道'],['魔域','踏入禁地']]){
     assert.ok(html.includes('<span>'+title+'</span><small class="home-activity-subtitle" aria-hidden="true">'+subtitle+'</small>'));
   }
+});
+
+test('v1.2 uses live calligraphic text, an ornamental plaque and activity artwork without changing navigation',()=>{
+  const style=css.slice(css.indexOf('/* Sect home reference V1.2'));
+  assert.match(style,/font-family:"Qingyun Home Calligraphy"/);
+  assert.match(style,/#btn-home-start \.font-sci\{[^}]*color:#43250f!important/s);
+  assert.match(style,/#btn-home-start>div:first-child\{display:none!important\}/);
+  assert.match(style,/data:image\/svg\+xml,/);
+  assert.match(style,/meditation-ai\.webp/);
+  assert.match(style,/--home-activity-art:/);
+  assert.match(style,/--home-corner-art:/);
+  assert.doesNotMatch(style,/#bottom-nav|#nav-grid|#brand-home|position:fixed/);
+  assert.equal(Ecology.SCENES[0].image,'assets/story/backgrounds/story-bg-01-sect-courtyard.png');
+  assert.match(html,/id="home-trial-ecology-image" src="assets\/story\/backgrounds\/story-bg-01-sect-courtyard\.png"/);
+  assert.match(html,/id="btn-home-start"[^>]*onclick="startQuizFlow\(\)"/);
 });
