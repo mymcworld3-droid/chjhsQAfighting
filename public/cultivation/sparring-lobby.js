@@ -141,7 +141,9 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     }
     const reserved=!!room.matchId;
     $('[data-sp-room-phase]').textContent=reserved?(room.powerCaptured?'場次已建立，雙方戰力已鎖定；尚未開放實戰。':'場次已建立（待戰力快照與戰鬥引擎接入），尚未開放實戰。'):room.status==='ready'?'雙方已準備，等待房主開始。':'雙方準備後可建立場次；修改設定會取消雙方準備。';
-    $('[data-sp="leave"]').textContent=reserved?'取消場次並退出':'退出房間';
+    if(room.status==='finished')$('[data-sp-room-phase]').textContent='本場已結算，可重新查看結果。';
+    $('[data-sp="battle-preview"]').textContent=room.status==='finished'?'查看切磋結果':'進入切磋戰場';
+    $('[data-sp="leave"]').textContent=room.status==='finished'?'返回大廳':reserved?'取消場次並退出':'退出房間';
     if(!background||!same||room.matchId&&!prior?.matchId){editing=null;show('room');}
     updateBusy();syncStream();
   }
@@ -246,6 +248,8 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   }
   function close(){if(root.open)root.close();}
   entry.addEventListener('click',()=>open());
+  const returnLobby=()=>{renderRoom(null);open();};
+  win.addEventListener('xiuxian:sparring-return-lobby',returnLobby);
   root.addEventListener('close',()=>{stopSync();restoreAgain=false;editing=null;form.elements.namedItem('visibility').disabled=false;peerUid='';$('[data-sp="invite-peer"]').hidden=true;announce();$('[data-sp-peer]').textContent='';form.reset();$('[data-sp-join]').reset();show('lobby',false);if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});focusBefore=null;});
   root.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button||!root.contains(button))return;
@@ -304,6 +308,6 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   const pageHide=()=>stopSync();
   const pageShow=()=>{if(root.open&&sameOwner()){void restore();syncStream();}};
   doc.addEventListener('visibilitychange',visibility);win.addEventListener('pagehide',pageHide);win.addEventListener('pageshow',pageShow);
-  const controller={entry,root,open,close,destroy(){reset();doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pageHide);win.removeEventListener('pageshow',pageShow);win.removeEventListener('xiuxian:sparring-friend-profile',friend);win.removeEventListener('xiuxian:sparring-invite',onInvite);win.removeEventListener('xiuxian:page-switched',pageSwitch);win.removeEventListener('xiuxian:user-data-ready',reset);win.removeEventListener('xiuxian:sparring-auth-changed',authChanged);root.remove();entry.remove();link.remove();mounted.delete(doc);}};
+  const controller={entry,root,open,close,destroy(){reset();win.removeEventListener('xiuxian:sparring-return-lobby',returnLobby);doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pageHide);win.removeEventListener('pageshow',pageShow);win.removeEventListener('xiuxian:sparring-friend-profile',friend);win.removeEventListener('xiuxian:sparring-invite',onInvite);win.removeEventListener('xiuxian:page-switched',pageSwitch);win.removeEventListener('xiuxian:user-data-ready',reset);win.removeEventListener('xiuxian:sparring-auth-changed',authChanged);root.remove();entry.remove();link.remove();mounted.delete(doc);}};
   mounted.set(doc,controller);return controller;
 }

@@ -8,6 +8,6 @@ function project(match,quiz,uid,now){
   // board contains no quiz bodies; B7 private data stays in quiz.players.
   const {pending,pendingFollowup,receipts,rewarded,...battle}=board;
   return {...own,battle:{...battle,sparringPreview:true,viewerUid:uid,revision:quiz.revision,
-    serverNowMs:now,question:own.question,review:own.review}};
+    serverNowMs:now,question:own.question,review:own.review,...(match.status==='finished'?{settlement:match.result}:{})}};
 }
 module.exports={project};

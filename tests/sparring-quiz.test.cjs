@@ -204,3 +204,55 @@ test('B9 D1 transaction prevents racing distinct commands and exact duplicate do
   assert.equal(replay.players[0].stamina,latest.players[0].stamina);
   assert.equal((await h.state('u1')).battle.actors[0].x,winning.x);
 });
+
+test('B10 simultaneous settlement persists one receipt and isolates all non-sparring records',async()=>{
+  const h=await setup(),before=structuredClone([...h.db.records].filter(([k])=>!k.startsWith('sparring')));
+  await h.state('u1');h.set(at+7000000);
+  const [a,b]=await Promise.all([h.state('u1'),h.state('u2')]);
+  assert.equal(a.battle.settlement.winner,'draw');assert.deepEqual(a.battle.settlement,b.battle.settlement);
+  assert.equal(a.battle.settlement.windows,60);
+  const key=S.COLLECTIONS.operations+'/'+a.battle.settlement.receiptId;
+  assert.equal(h.db.records.get(key).kind,'settlement');
+  assert.equal(h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId).status,'finished');
+  assert.equal(h.db.records.get(S.COLLECTIONS.rooms+'/'+h.room.id).status,'finished');
+  const snapshot=structuredClone([...h.db.records]);
+  assert.deepEqual((await h.state('u1')).battle.settlement,a.battle.settlement);
+  assert.deepEqual([...h.db.records],snapshot);
+  assert.ok(!JSON.stringify(a).includes(h.inputs.u2.seatId));
+  await assert.rejects(V.state(h.db,'u3',h.inputs.u1,h.opts));
+  await assert.rejects(V.state(h.db,'u2',h.inputs.u1,h.opts));
+  assert.deepEqual([...h.db.records].filter(([k])=>!k.startsWith('sparring')),before);
+  await h.run('u1','leave',{roomId:h.room.id,seatId:h.inputs.u1.seatId});
+  assert.equal((await h.run('u1','status')).room,null);
+  assert.equal((await h.run('u2','status')).room.status,'finished');
+  assert.deepEqual((await h.state('u2')).battle.settlement,a.battle.settlement);
+  await h.run('u2','leave',{roomId:h.room.id,seatId:h.inputs.u2.seatId});
+  assert.equal((await h.run('u2','status')).room,null);
+  assert.equal(h.db.records.get(S.COLLECTIONS.rooms+'/'+h.room.id).status,'closed');
+  assert.deepEqual((await h.state('u1')).battle.settlement,a.battle.settlement);
+});
+test('B10 D1 cross-instance settlement and replay share a single immutable receipt',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,stats:{attack:200,maxHp:1000,totalScore:10,gold:123},profile:{educationLevel:'高中一年級'},questProgress:{test:1}});
+  const h=await setup(db),before=await Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data()));
+  await h.state('u1');h.set(at+7000000);
+  const [a,b]=await Promise.all([V.state(db,'u1',h.inputs.u1,h.opts),V.state(other,'u2',h.inputs.u2,h.opts)]);
+  assert.deepEqual(a.battle.settlement,b.battle.settlement);
+  const receipt=(await other.doc(S.COLLECTIONS.operations+'/'+a.battle.settlement.receiptId).get()).data();
+  assert.deepEqual(receipt.result,a.battle.settlement);
+  assert.deepEqual((await V.state(other,'u1',h.inputs.u1,h.opts)).battle.settlement,receipt.result);
+  assert.deepEqual(await Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data())),before);
+});
+test('B9/B10 no retired healing or shield skills may be granted by client',async()=>{
+  const h=await setup(),s=await charge(h,'u1');
+  const record=h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId);
+  record.quiz.board.actors[0].hp=1000;
+  for(const skillId of ['breath','renew','drain','barrier','cleanse']){
+    const current=await h.state('u1');
+    await assert.rejects(act(h,'u1',current,{type:'manual',skillId,x:current.battle.actors[0].x,y:current.battle.actors[0].y}));
+  }
+  const after=await h.state('u1');
+  assert.equal(after.battle.actors[0].hp,1000);assert.equal(after.battle.actors[0].shield,0);
+  assert.equal(after.players[0].stamina,s.players[0].stamina);
+});

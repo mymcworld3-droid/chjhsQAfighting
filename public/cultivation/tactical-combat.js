@@ -435,7 +435,7 @@ function ensure(){
       window.dispatchEvent(new CustomEvent('xiuxian:manual-battle-settled',{detail:{uid:account}}));
     }
     else if(b.hasAttribute('data-manual-recap-retry')){manualRecapCache=null;void refreshManualRecap({force:true});}
-    else if(b.hasAttribute('data-exit'))close();
+    else if(b.hasAttribute('data-exit')){if(isSparring()&&state?.status==='finished')void returnFromSparring();else close();}
     else if(b.hasAttribute('data-sync'))void sync();
     else if(b.hasAttribute('data-reset-view')){if(isDemonDomain())renderer?.focusCameraOn(myActor());else renderer?.resetView();}
     else if(b.hasAttribute('data-seal-range-toggle'))cycleSealRangeMode();
@@ -2432,7 +2432,19 @@ export {open as openTacticalCombat};
    Never invokes formal tactical actions, settlement or permanent rewards. */
 function sparringResult(){
   if(!isSparring()||modalOpen||state?.status!=='finished')return;
-  showModal('<small>玩家切磋 · 練習結果</small><h2>'+esc(state.winner==='draw'?'平分秋色':state.winner===uid?'切磋勝利':'切磋結束')+'</h2><p>'+esc(state.finishReason==='turn-limit'?'達到回合上限，依剩餘生命比例判定。':'本場切磋已結束。')+'</p><p>本場不發放永久資源獎勵。</p><button type="button" class="tc-primary" data-exit>返回大廳</button>');
+  const result=state.settlement;
+  if(!result||result.matchId!==state.id)return;
+  showModal('<small>玩家切磋 · 練習結果</small><h2>'+esc(result.winner==='draw'?'平分秋色':result.winner===uid?'切磋勝利':'切磋落敗')+'</h2><p>'+esc(result.reason==='turn-limit'?'達到回合上限，依剩餘生命比例判定。':'本場切磋已結束。')+'</p><p>本場不發放永久資源獎勵。</p><button type="button" class="tc-primary" data-exit>返回大廳</button>');
+}
+async function returnFromSparring(){
+  const result=state?.settlement;
+  if(busy||!isSparring()||!result||!sparringInput)return;
+  const e=epoch,account=uid;busy=true;
+  try{
+    await api('/api/sparring/room',{action:'leave',roomId:result.roomId,seatId:sparringInput.seatId,operationId:'return-'+result.receiptId},sparringAbort.signal);
+    if(valid(e,account)&&isSparring()){close();window.dispatchEvent(new Event('xiuxian:sparring-return-lobby'));}
+  }catch(error){if(valid(e,account)&&isSparring())window.showToast?.(error.message||'返回大廳失敗，請重試');}
+  finally{if(valid(e,account)&&isSparring())busy=false;}
 }
 function renderSparringVitals(){
   let hud=$('[data-sparring-vitals]');

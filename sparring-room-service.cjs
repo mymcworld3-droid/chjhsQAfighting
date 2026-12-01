@@ -73,19 +73,19 @@ function parse(body){
 }
 function active(room,now){
   return room?.mode===S.MODE&&room.rulesVersion===S.VERSION&&safeRoom(room.id)&&
-    ['private','public','friends'].includes(room.visibility)&&((['waiting','ready'].includes(room.status)&&room.matchId===null)||(room.status==='active'&&safeMatch(room.matchId)))&&
+    ['private','public','friends'].includes(room.visibility)&&((['waiting','ready'].includes(room.status)&&room.matchId===null)||(['active','finished'].includes(room.status)&&safeMatch(room.matchId)))&&
     safeCode(room.code)&&Number.isSafeInteger(room.expiresAtMs)&&room.expiresAtMs>now;
 }
 const assembling=(room,at)=>active(room,at)&&room.matchId===null&&['waiting','ready'].includes(room.status);
 function belongs(room,uid,now){
-  return active(room,now)&&Array.isArray(room.members)&&room.members.some(m=>m.uid===uid);
+  return active(room,now)&&Array.isArray(room.members)&&room.members.some(m=>m.uid===uid)&&!(room.returnedUids||[]).includes(uid);
 }
 function view(room,uid,now){
   if(!belongs(room,uid,now))return null;
   // Code is deliberately visible only to authenticated current members.
   return {...S.memberRoomView(room,uid),code:room.code,expiresAtMs:room.expiresAtMs,
     seatId:room.members.find(m=>m.uid===uid).seatId,settingsVersion:settingsVersion(room),
-    readyVersion:readyVersion(room.members.find(m=>m.uid===uid)),...(room.matchId?{matchStatus:'pending',powerCaptured:room.powerSnapshotVersion===Power.VERSION}:{})};
+    readyVersion:readyVersion(room.members.find(m=>m.uid===uid)),...(room.matchId?{matchStatus:room.status==='finished'?'finished':'pending',powerCaptured:room.powerSnapshotVersion===Power.VERSION}:{})};
 }
 function validPointer(p,uid){
   return p?.mode===S.MODE&&p.rulesVersion===S.VERSION&&p.uid===uid&&safeRoom(p.roomId)&&safeSeat(p.seatId);
@@ -344,6 +344,14 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
       }
       if(live.id!==p.roomId||own.seatId!==p.seatId)fail('房間或席位已變更，請重新整理',409);
       S.memberRoomView(live,uid);
+      if(live.status==='finished'){
+        const completed=await read(tx,ref(db,C.matches,live.matchId));
+        if(completed?.status!=='finished'||completed.roomId!==live.id||!completed.result)fail('結算資料不一致',409);
+        const returnedUids=[...new Set([...(live.returnedUids||[]),uid])];
+        const closed=live.members.every(m=>returnedUids.includes(m.uid));
+        tx.set(ref(db,C.rooms,live.id),{...live,returnedUids,status:closed?'closed':'finished',revision:live.revision+1,updatedAtMs:at,...(closed?{closedAtMs:at}:{})});
+        tx.set(memberRef,pointer(uid,null));saveReceipt(live.id);return {room:null};
+      }
       const host=live.hostUid===uid,closing=host||live.matchId!==null;
       const peers=closing?await Promise.all(live.members.filter(m=>m.uid!==uid).map(async m=>{
         const r=ref(db,C.memberships,m.uid);return {r,uid:m.uid,p:await read(tx,r)};

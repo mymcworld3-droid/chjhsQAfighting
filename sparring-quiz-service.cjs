@@ -4,6 +4,7 @@ const Scope=require('./trial-tower-scope.cjs'),Visual=require('./public/cultivat
 const Difficulty=require('./public/cultivation/adaptive-learning-rules.js');
 const C=S.COLLECTIONS,fail=Q.fail,clone=x=>JSON.parse(JSON.stringify(x));
 const {project}=require('./sparring-battle-view.cjs');
+const Settlement=require('./sparring-settlement.cjs');
 const ref=(db,c,id)=>db.collection(c).doc(id);
 const get=async(tx,r)=>{const s=await tx.get(r);return s.exists?s.data():null;};
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -16,8 +17,15 @@ function validate(input,fields){
 }
 async function load(tx,db,uid,input,now){
   const mref=ref(db,C.matches,input.matchId),match=await get(tx,mref);
-  if(!match||match.id!==input.matchId||match.mode!==S.MODE||match.rulesVersion!==S.VERSION||match.status!=='pending'||match.settings?.battleMode!=='turnBased'||!(match.expiresAtMs>now))fail('切磋場次已失效',410);
-  const room=await get(tx,ref(db,C.rooms,match.roomId)),user=await get(tx,ref(db,'users',uid));
+  if(!match||match.id!==input.matchId||match.mode!==S.MODE||match.rulesVersion!==S.VERSION||!['pending','finished'].includes(match.status)||match.settings?.battleMode!=='turnBased'||!(match.expiresAtMs>now))fail('切磋場次已失效',410);
+  const roomRef=ref(db,C.rooms,match.roomId),room=await get(tx,roomRef),user=await get(tx,ref(db,'users',uid));
+  const settlementRef=ref(db,C.operations,Settlement.id(match.id)),stored=await get(tx,settlementRef);
+  if(match.status==='finished'){
+    if(!user||(user.uid!==undefined&&user.uid!==uid))fail('登入身分無效',403);
+    Settlement.authorize(match,stored,uid,input.seatId);
+    return {mref,match,user,state:match.quiz,p:Q.player(match.quiz,uid),changed:false,terminal:true};
+  }
+  if(stored)fail('切磋結算資料不一致',409);
   if(!user||(user.uid!==undefined&&user.uid!==uid)||!room||room.status!=='active'||room.matchId!==match.id||room.expiresAtMs<=now||
     room.settingsVersion!==match.settingsVersion&&!(room.settingsVersion===undefined&&match.settingsVersion===0)||
     JSON.stringify(S.normalizeSettings(room.settings))!==JSON.stringify(S.normalizeSettings(match.settings)))fail('切磋場次已失效',410);
@@ -30,9 +38,19 @@ async function load(tx,db,uid,input,now){
   // Validate immutable snapshot shape even on restore. No current equipment read.
   Q.validateMatch(match);
   const state=Q.advance(match.quiz||Q.initial(match,now),now);
-  return {mref,match,user,state,p:Q.player(state,uid),changed:!match.quiz||state.revision!==match.quiz.revision};
+  return {mref,match,user,state,p:Q.player(state,uid),room,roomRef,settlementRef,changed:!match.quiz||state.revision!==match.quiz.revision};
 }
-function save(tx,c,now){tx.set(c.mref,{...c.match,quiz:c.state,revision:c.match.revision+1,updatedAtMs:now});}
+function save(tx,c,now){
+  if(c.terminal)fail('切磋場次已結算',409);
+  const next={...c.match,quiz:c.state,revision:c.match.revision+1,updatedAtMs:now};
+  if(c.state.phase==='finished'){
+    const receipt=Settlement.build(c.match,c.room,c.state,now);
+    next.status='finished';next.result=receipt.result;
+    tx.set(c.settlementRef,receipt);
+    tx.set(c.roomRef,{...c.room,status:'finished',returnedUids:[],revision:c.room.revision+1,updatedAtMs:now});
+  }
+  tx.set(c.mref,next);c.match=next;
+}
 function scopeOf(user){const scope=Scope.snapshot(user);return {scope,scopeKey:Scope.key(scope)};}
 function matching(p,context){return p.lease?.id===context.leaseId&&p.lease.scopeKey===context.scopeKey;}
 async function state(db,uid,input,{clock=Date.now}={}){
@@ -113,7 +131,7 @@ async function answer(db,uid,input,{clock=Date.now,betaFinish}={}){
     const correct=input.choice===q.answerIndex,gain=Q.answer(s,uid,correct,now);
     p.review={questionId:q.id,correct,choice:input.choice,answerIndex:q.answerIndex,explanation:String(q.explanation||''),gain};
     p.history=[...p.history,q.q].slice(-24);p.pending=null;p.lease=null;
-    tx.set(rr,{uid,matchId:c.match.id,round:input.round,questionId:q.id,choice:input.choice,gain,createdAtMs:now});
+    tx.set(rr,{uid,matchId:c.match.id,round:input.round,questionId:q.id,choice:input.choice,gain,correct,learningKind:q.beta?'adaptive-ledger':'sparring-answer',createdAtMs:now});
     save(tx,c,now);return project(c.match,s,uid,now);
   });
 }
