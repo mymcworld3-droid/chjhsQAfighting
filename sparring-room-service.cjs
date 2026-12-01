@@ -85,7 +85,7 @@ function view(room,uid,now){
   // Code is deliberately visible only to authenticated current members.
   return {...S.memberRoomView(room,uid),code:room.code,expiresAtMs:room.expiresAtMs,
     seatId:room.members.find(m=>m.uid===uid).seatId,settingsVersion:settingsVersion(room),
-    readyVersion:readyVersion(room.members.find(m=>m.uid===uid)),...(room.matchId?{matchStatus:'pending'}:{})};
+    readyVersion:readyVersion(room.members.find(m=>m.uid===uid)),...(room.matchId?{matchStatus:'pending',powerCaptured:room.powerSnapshotVersion===Power.VERSION}:{})};
 }
 function validPointer(p,uid){
   return p?.mode===S.MODE&&p.rulesVersion===S.VERSION&&p.uid===uid&&safeRoom(p.roomId)&&safeSeat(p.seatId);
@@ -325,7 +325,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
             const powerSnapshots=Power.createPair(live,records);
             draft={...draft,expiresAtMs:live.expiresAtMs,settingsVersion:settingsVersion(live),
               powerSnapshotVersion:Power.VERSION,powerSnapshots,powerCapturedAtMs:at};
-            next={...next,status:'active',matchId:draft.id};
+            next={...next,status:'active',matchId:draft.id,powerSnapshotVersion:Power.VERSION};
             if(live.visibility==='public')oldIndex=await discovery(tx,db,live.settings,at);
           }
         }

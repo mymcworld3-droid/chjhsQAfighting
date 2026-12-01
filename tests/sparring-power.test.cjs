@@ -63,7 +63,10 @@ test('B6 atomic start freezes both server records, replay never recomputes, room
   const db=database();db.records.set('tacticalManuals/u1',manual());db.records.set('tacticalManuals/u2',manual(1,0));
   const r=await prepare(db),body={...startBody(r),operationId:op()};
   await assert.rejects(run(db,'u1','start',{...body,attack:999999}),e=>e.status===400);
+  const before=structuredClone([...db.records].filter(([k])=>k.startsWith('users/')||k.startsWith('tacticalManuals/')));
   const a=await run(db,'u1','start',body),id=a.room.matchId,key=R.COLLECTIONS.matches+'/'+id;
+  assert.equal(a.room.powerCaptured,true);assert.equal((await status(db,'u2')).powerCaptured,true);
+  assert.deepEqual([...db.records].filter(([k])=>k.startsWith('users/')||k.startsWith('tacticalManuals/')),before);
   const original=structuredClone(db.records.get(key));
   assert.equal(original.powerSnapshotVersion,1);assert.equal(original.powerSnapshots.length,2);
   assert.equal(original.powerSnapshots[0].attack,481);assert.equal(original.powerSnapshots[1].attack,425);

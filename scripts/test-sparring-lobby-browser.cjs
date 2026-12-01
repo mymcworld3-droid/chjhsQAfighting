@@ -165,7 +165,8 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
     await x.root.locator('[data-sp="ready"]').click();await y.root.locator('[data-sp="ready"]').click();
     await x.page.waitForFunction(()=>!document.querySelector('[data-sp="start"]').disabled);
     await x.root.locator('[data-sp="start"]').click();
-    await y.page.waitForFunction(()=>document.querySelector('[data-sp-room-phase]').textContent.includes('場次已建立'));
+    await y.page.waitForFunction(()=>document.querySelector('[data-sp-room-phase]').textContent.includes('雙方戰力已鎖定'));
+    assert.match(await x.root.locator('[data-sp-room-phase]').textContent(),/雙方戰力已鎖定/);
     await y.root.locator('[data-sp="leave"]').click();
     await x.root.locator('[data-sp-view="lobby"]').waitFor();
     await y.root.locator('[data-sp-view="lobby"]').waitFor();
