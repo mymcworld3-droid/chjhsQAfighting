@@ -10,7 +10,7 @@ const root=path.resolve(__dirname,'../public');
 const out=process.env.HOME_BROWSER_OUTPUT||'/tmp/sect-home-browser';
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const homeCSS=fs.readFileSync(path.join(root,'styles/home-wireframe.css'),'utf8');
-const marker='/* Sect home art direction V1.1';
+const marker='/* Sect home reference V1.2';
 assert(homeCSS.includes(marker));
 const beforeCSS=homeCSS.slice(0,homeCSS.indexOf(marker));
 const homeJS=fs.readFileSync(path.join(root,'cultivation/home-wireframe.js'),'utf8');
@@ -141,10 +141,10 @@ async function checkContrast(page){
  const pairs=[
    ['#home-trial-ecology-name','#3a3835'],['#home-trial-ecology-stage','#3a3835'],
    ['#home-answer-bonus','#3a3835'],['#btn-home-free-quiz','#3a3835'],
-   ['#btn-home-start .font-sci','#c69a52'],['#btn-home-start .font-mono','#c69a52'],
+   ['#btn-home-start .font-sci','#dfac55'],['#btn-home-start .font-mono','#dfac55'],
    ['#quest-spotlight-title','#52412a'],['#xiuxian-panel .xiuxian-realm','#30281d'],
-   ['[data-home-action="meditation"]','#796239'],['[data-home-action="learning"]','#385961'],
-   ['[data-home-action="demon-domain"]','#794738']
+   ['[data-home-action="meditation"]','#51432f'],['[data-home-action="learning"]','#36555b'],
+   ['[data-home-action="demon-domain"]','#634239']
  ];
  // Conservative representative backdrops: translucent dark text scrims over white,
  // or the lightest dark / darkest gold stops of the actual CSS gradients.
