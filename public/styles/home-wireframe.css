@@ -1248,3 +1248,714 @@ body.ui-cleanup #page-home .home-shortcut-column .home-wide-actions>.home-shortc
 @media (orientation:portrait){
   body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-wireframe-shortcut{min-height:clamp(46px,7.3dvh,64px)!important}
 }
+
+/* Sect home redesign V1.0 — stage 1: content geometry only.
+   Keep the existing navigation, shortcut skin, DOM and event bindings intact.
+   Scene art/circle and individual panel styling belong to later stages. */
+@media (orientation:landscape) and (min-width:1100px){
+  body.ui-cleanup #page-home>.home-layout,
+  body.ui-cleanup #page-home>.home-layout:has(>#quest-spotlight-slot[hidden]){
+    --home-scene-size:min(520px,48dvh,43vw);
+    grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)!important;
+    grid-template-areas:"realm emblem shortcuts"!important;
+    column-gap:clamp(12px,2vw,28px)!important;
+    align-items:start!important;
+  }
+  body.ui-cleanup #page-home .home-trial-column>.home-practice{
+    max-width:min(100%,520px)!important;
+  }
+}
+/* Mid-width landscape: keep the trial and all seven shortcuts together,
+   moving supporting records below rather than squeezing three tracks. */
+@media (orientation:landscape) and (min-width:768px) and (max-width:1099px){
+  body.ui-cleanup #page-home>.home-layout,
+  body.ui-cleanup #page-home>.home-layout:has(>#quest-spotlight-slot[hidden]){
+    --home-scene-size:min(400px,43dvh,48vw);
+    grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;
+    grid-template-areas:"emblem shortcuts" "realm realm"!important;
+    grid-template-rows:auto auto!important;
+    gap:14px!important;
+  }
+  body.ui-cleanup #page-home .home-trial-column>.home-practice{
+    max-width:min(100%,420px)!important;
+  }
+}
+/* Short, narrow landscape can scroll through content, not under the nav.
+   The shortcut grid keeps its existing action order and button treatment. */
+@media (orientation:landscape) and (max-width:767px){
+  body.ui-cleanup #page-home>.home-layout,
+  body.ui-cleanup #page-home>.home-layout:has(>#quest-spotlight-slot[hidden]){
+    --home-scene-size:min(300px,55vw);
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"emblem" "shortcuts" "realm"!important;
+    grid-template-rows:auto auto auto!important;
+    gap:12px!important;
+  }
+  body.ui-cleanup #page-home .home-trial-column>.home-practice{
+    max-width:min(100%,420px)!important;
+  }
+}
+@media (orientation:landscape){
+  body.ui-cleanup #page-home .home-shortcut-column{
+    height:auto!important;
+    align-content:start!important;
+    grid-template-rows:auto var(--home-diamond-size) var(--home-diamond-size)
+      8px repeat(3,var(--home-wide-height))!important;
+  }
+  body.ui-cleanup #page-home .home-trial-column,
+  body.ui-cleanup #page-home .home-profile-column{
+    gap:clamp(8px,1.4dvh,14px);
+  }
+}
+@media (orientation:landscape) and (min-width:900px){
+  body.ui-cleanup #page-home .home-shortcut-column{
+    grid-template-rows:auto var(--home-diamond-size) 8px repeat(3,var(--home-wide-height))!important;
+  }
+}
+/* Portrait retains the existing flanking shortcut rails. The primary action
+   uses the full content width on small screens; no shortcut restyling. */
+@media (orientation:portrait){
+  body.ui-cleanup #page-home .home-practice{
+    width:min(100%,520px)!important;
+    max-width:100%!important;
+  }
+  body.ui-cleanup #page-home .home-realm-emblem{
+    min-width:0!important;
+    width:100%!important;
+  }
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start{
+  min-height:max(44px,clamp(52px,9dvh,82px))!important;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+body.ui-cleanup #page-home .home-profile-column,
+body.ui-cleanup #page-home .home-trial-column,
+body.ui-cleanup #page-home .home-shortcut-column,
+body.ui-cleanup #page-home .home-daily-progress,
+body.ui-cleanup #page-home .home-records{
+  min-width:0;
+}
+body.ui-cleanup #page-home #xiuxian-score,
+body.ui-cleanup #page-home #xiuxian-next,
+body.ui-cleanup #page-home #home-spirit-stones-count{
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+
+/* Sect home redesign V1.0 — stage 2: one continuous, non-interactive scene.
+   The layout is its own stacking context; neither navigation nor overlays
+   outside the home content are modified. Reuse the existing ecology image. */
+body.ui-cleanup #page-home>.home-layout{
+  position:relative;
+  isolation:isolate;
+}
+body.ui-cleanup #page-home>.home-layout>.home-scene-backdrop{
+  position:absolute;
+  inset:0 0 auto;
+  width:100%;
+  height:min(100%,max(520px,78dvh));
+  overflow:hidden;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 30%,#534632 0%,#30291f 48%,#171511 90%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);
+}
+body.ui-cleanup #page-home .home-scene-backdrop>img{
+  display:block;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 46%;
+  filter:saturate(.75) sepia(.10) contrast(1.04);
+  pointer-events:none;
+}
+body.ui-cleanup #page-home .home-scene-backdrop>img[hidden]{display:none!important}
+body.ui-cleanup #page-home .home-scene-backdrop[data-ecology="desert"]>img{filter:sepia(.27) saturate(.80) contrast(1.04)}
+body.ui-cleanup #page-home .home-scene-backdrop[data-ecology="snow"]>img{filter:grayscale(.18) saturate(.68) contrast(1.04)}
+body.ui-cleanup #page-home .home-scene-backdrop[data-ecology="ruins"]>img{filter:grayscale(.22) sepia(.12) contrast(1.08)}
+body.ui-cleanup #page-home .home-scene-backdrop[data-ecology="water"]>img{filter:saturate(.75) sepia(.06) contrast(1.04)}
+body.ui-cleanup #page-home .home-scene-backdrop::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(23,21,17,.93) 0%,rgba(23,21,17,.69) 22%,rgba(23,21,17,.06) 46%,rgba(23,21,17,.08) 54%,rgba(23,21,17,.72) 80%,rgba(23,21,17,.93) 100%),
+    linear-gradient(180deg,rgba(23,21,17,.28) 0%,transparent 27%,rgba(23,21,17,.16) 44%,rgba(23,21,17,.75) 73%,#171511 100%),
+    radial-gradient(ellipse at 50% 28%,rgba(227,204,160,.13),transparent 61%);
+}
+/* Keep the existing ecology host, but replace the emblem's geometry with
+   a transparent open vista; the name is live text, never baked into art. */
+body.ui-cleanup #page-home .home-realm-disc{
+  display:flex!important;
+  width:100%!important;
+  max-width:none!important;
+  aspect-ratio:auto!important;
+  min-height:clamp(180px,39dvh,440px);
+  justify-content:flex-end;
+  align-items:center;
+  gap:0;
+  padding:0 8px 6px;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:visible;
+}
+body.ui-cleanup #page-home .home-realm-disc::before,
+body.ui-cleanup #page-home .home-realm-disc::after{
+  content:none!important;
+  display:none!important;
+}
+body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{
+  position:static;
+  max-width:100%;
+  font:600 clamp(23px,3.4vw,40px)/1.35 "Noto Serif TC",serif;
+  letter-spacing:.12em;
+  color:#f5e6ca;
+  text-shadow:0 2px 5px #171511,0 4px 18px #171511,0 0 24px #171511;
+  overflow-wrap:anywhere;
+}
+body.ui-cleanup #page-home .home-realm-emblem .home-disc-caption{
+  font-size:clamp(12px,1.25vw,15px);
+  line-height:1.5;
+  letter-spacing:.1em;
+  color:#e8dcc2;
+  text-shadow:0 1px 4px #171511,0 0 10px #171511;
+  overflow-wrap:anywhere;
+}
+@media (orientation:portrait){
+  body.ui-cleanup #page-home>.home-layout>.home-scene-backdrop{
+    height:min(100%,max(560px,80dvh));
+  }
+  body.ui-cleanup #page-home .home-scene-backdrop>img{
+    object-position:50% 43%;
+  }
+  body.ui-cleanup #page-home .home-scene-backdrop::after{
+    background:
+      linear-gradient(90deg,rgba(23,21,17,.82),transparent 36%,transparent 64%,rgba(23,21,17,.82)),
+      linear-gradient(180deg,rgba(23,21,17,.82),rgba(23,21,17,.22) 29%,rgba(23,21,17,.12) 42%,rgba(23,21,17,.76) 76%,#171511),
+      radial-gradient(ellipse at 50% 40%,rgba(227,204,160,.10),transparent 65%);
+  }
+  body.ui-cleanup #page-home .home-realm-disc{
+    min-height:clamp(200px,31dvh,360px);
+  }
+  body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{
+    font-size:clamp(22px,5.7vw,35px);
+    letter-spacing:.08em;
+  }
+}
+@media (orientation:landscape) and (max-height:460px){
+  body.ui-cleanup #page-home .home-realm-disc{
+    min-height:clamp(110px,35dvh,220px);
+  }
+  body.ui-cleanup #page-home>.home-layout>.home-scene-backdrop{
+    height:min(100%,max(320px,95dvh));
+  }
+}
+
+/* Sect home redesign V1.0 — stage 3: warm ink and antique gold panels.
+   Only the named home content elements are styled. No global tokens,
+   navigation, utility shortcuts, red-dot logic or layout ownership changes. */
+body.ui-cleanup #page-home .home-profile-column>#xiuxian-panel{
+  min-height:0!important;
+  padding:clamp(12px,1.6vw,22px)!important;
+  background:linear-gradient(145deg,rgba(48,40,29,.96),rgba(24,21,17,.98))!important;
+  border:1px solid #8d7550!important;
+  border-radius:8px!important;
+  box-shadow:inset 0 0 0 3px #c5a36b0d,0 6px 18px #0003!important;
+}
+body.ui-cleanup #page-home #xiuxian-panel::before{
+  background:radial-gradient(ellipse at 18% 0%,#c4a46b20,transparent 72%)!important;
+  filter:none!important;
+  pointer-events:none;
+}
+body.ui-cleanup #page-home #xiuxian-panel .xiuxian-identity{
+  flex-direction:row!important;
+  align-items:center!important;
+  text-align:left!important;
+  gap:clamp(9px,1.2vw,16px)!important;
+  margin:0 0 13px!important;
+}
+body.ui-cleanup #page-home .home-profile-column #xiuxian-panel #xiuxian-avatar-slot{
+  width:clamp(42px,5vw,66px)!important;
+  height:clamp(42px,5vw,66px)!important;
+  flex:0 0 clamp(42px,5vw,66px)!important;
+}
+body.ui-cleanup #page-home #xiuxian-panel .xiuxian-identity>div:last-child{min-width:0;overflow-wrap:anywhere}
+body.ui-cleanup #page-home .home-profile-column #xiuxian-panel .xiuxian-realm{
+  color:#f3dfb4!important;
+  font-size:clamp(22px,2.3vw,32px)!important;
+  letter-spacing:.08em;
+  line-height:1.3;
+}
+body.ui-cleanup #page-home #xiuxian-panel .xiuxian-sub{
+  color:#cbbda2!important;font-size:12px;letter-spacing:.07em;margin-top:3px;
+}
+body.ui-cleanup #page-home #xiuxian-panel .xiuxian-row{
+  flex-wrap:wrap;gap:5px 10px;line-height:1.45;
+}
+body.ui-cleanup #page-home #xiuxian-panel .xiuxian-label{color:#c9bca5!important;font-size:12px}
+body.ui-cleanup #page-home #xiuxian-panel #xiuxian-score{
+  color:#f0d6a2!important;font-size:clamp(17px,1.8vw,25px)!important;
+  font-variant-numeric:tabular-nums;
+}
+body.ui-cleanup #page-home #xiuxian-panel #xiuxian-next{
+  color:#e0c99e!important;font-size:12px!important;
+}
+body.ui-cleanup #page-home #xiuxian-panel .xiuxian-bar{
+  height:6px!important;background:#171511!important;
+  border:1px solid #bba16c44!important;border-radius:2px!important;
+}
+body.ui-cleanup #page-home #xiuxian-panel .xiuxian-bar>div{
+  background:linear-gradient(90deg,#9c7542,#ebd19c)!important;box-shadow:none!important;
+}
+/* Daily quest card uses the existing live task and receipt. */
+body.ui-cleanup #page-home .home-daily-progress>.home-mini-label{
+  color:#e0c99e;font-size:13px;letter-spacing:.09em;margin:0 0 7px 2px;
+}
+body.ui-cleanup #page-home .home-profile-column .home-daily-progress #quest-spotlight{
+  min-height:0;
+  padding:12px 14px!important;gap:8px!important;
+  border:1px solid #92754c!important;border-left:3px solid #bba16c!important;
+  border-radius:6px!important;
+  background:linear-gradient(135deg,#30291f,#211c16)!important;
+  box-shadow:0 4px 12px #0002!important;
+}
+body.ui-cleanup #page-home .home-profile-column .home-daily-progress #quest-spotlight.quest-spotlight-ready{
+  background:linear-gradient(135deg,#52412a,#30291f)!important;
+  border-color:#ddbc7a!important;
+}
+body.ui-cleanup #page-home .home-daily-progress #quest-spotlight .quest-spotlight-heading{
+  color:#d1c0a3!important;font-size:12px!important;flex-wrap:wrap;
+}
+body.ui-cleanup #page-home .home-daily-progress #quest-spotlight-title{
+  color:#f1e2c7!important;font-size:clamp(15px,1.5vw,19px)!important;overflow-wrap:anywhere;
+}
+body.ui-cleanup #page-home .home-daily-progress #quest-spotlight-reward,
+body.ui-cleanup #page-home .home-daily-progress #quest-spotlight-action{
+  color:#e6c990!important;font-size:12px!important;white-space:normal;overflow-wrap:anywhere;
+}
+body.ui-cleanup #page-home .home-daily-progress #quest-spotlight-status{
+  margin:6px 0 0;color:#e8dcc2;font-size:12px;line-height:1.5;overflow-wrap:anywhere;
+}
+body.ui-cleanup #page-home .home-daily-progress #quest-spotlight-status:empty{display:none}
+/* Native expandable records and the dynamically mounted correction history. */
+body.ui-cleanup #page-home .home-profile-column>.home-records,
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress{
+  padding:0!important;margin:0!important;
+  border:1px solid #8d755066!important;border-radius:6px!important;
+  background:linear-gradient(135deg,#2d261d,#211c16)!important;
+  color:#e8dcc2;
+}
+body.ui-cleanup #page-home .home-profile-column>.home-records>summary,
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress .growth-learning>summary{
+  display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;
+  min-height:44px;padding:10px 12px!important;
+  color:#e8dcc2;font-size:13px;line-height:1.4;list-style:none;cursor:pointer;
+}
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress .growth-learning>summary::-webkit-details-marker{display:none}
+body.ui-cleanup #page-home .home-records>summary>span,
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress .growth-learning>summary>span{
+  float:none;margin-left:auto;color:#c6b598;font-size:11px;
+}
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress .growth-learning>summary::after{content:"＋";color:#d4b678}
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress .growth-learning[open]>summary::after{content:"−"}
+body.ui-cleanup #page-home .home-profile-column .home-stats{
+  padding:4px 12px 10px!important;gap:6px!important;margin:0!important;
+}
+body.ui-cleanup #page-home .home-profile-column .home-stats .stat-card{
+  padding:8px!important;border:1px solid #c3a36b25!important;border-radius:4px!important;
+  background:#17151180!important;
+}
+body.ui-cleanup #page-home .home-profile-column .home-stats .stat-label{color:#c6b598;font-size:11px}
+body.ui-cleanup #page-home .home-profile-column .home-stats .stat-value{
+  color:#eed8ae!important;font-size:clamp(16px,1.7vw,22px)!important;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress .growth-learning>ul{
+  margin:0;padding:0 12px 6px;list-style:none;
+}
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress .growth-learning li{
+  padding:7px 0;margin:0;border-top:1px solid #bba16c33;overflow-wrap:anywhere;
+  color:#e8dcc2;line-height:1.5;
+}
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress .growth-learning li>b{color:#e6c990}
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress [data-growth-trial]{
+  min-height:44px;width:calc(100% - 24px);margin:0 12px 12px;
+  background:#3a3022!important;color:#f2d6a0!important;border:1px solid #aa8c58!important;border-radius:4px!important;
+}
+/* Currency remains the same signed-in player's readout. Keep its visibility rules. */
+body.ui-cleanup #page-home .home-shortcut-column>.home-spirit-stones{
+  border:1px solid #8d7550;border-radius:6px;
+  background:linear-gradient(120deg,#342a1e,#211c16);
+  color:#d8c5a0;min-height:44px;box-shadow:inset 0 0 0 2px #c5a36b0d;
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-spirit-stones>strong{color:#f2d6a0}
+body.ui-cleanup #page-home .home-shortcut-column>.home-spirit-stones[data-balance-loaded="false"]>strong{color:#c6b598}
+/* Primary action is the only filled gold entrance. Existing icon and event. */
+body.ui-cleanup #page-home .home-practice #btn-home-start{
+  position:relative;
+  background:linear-gradient(140deg,#edd4a1 0%,#c7a66c 55%,#b18a51 100%)!important;
+  border:1px solid #f0d8a4!important;border-radius:6px!important;
+  box-shadow:inset 0 0 0 3px #62451f40,0 6px 20px #0005!important;
+  color:#2a2014!important;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start:not(:disabled):hover{
+  background:linear-gradient(140deg,#f4dfb5,#d5b57c 58%,#bf995f)!important;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start>div:first-child{
+  border:0!important;background:transparent!important;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start i{color:#3b2a17!important}
+body.ui-cleanup #page-home .home-practice #btn-home-start .font-sci{
+  color:#2a2014!important;letter-spacing:.13em;font-weight:700!important;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start .font-mono{
+  color:#3b2a17!important;opacity:1;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{
+  color:#e1cda7;opacity:1;letter-spacing:.10em;
+}
+body.ui-cleanup #page-home .home-practice .home-answer-bonus{
+  color:#e8dcc2;font-size:12px;line-height:1.5;text-shadow:0 1px 4px #171511;
+}
+body.ui-cleanup #page-home .home-practice .home-answer-bonus.is-awake{color:#f5d391}
+/* Only these three wide actions are eligible. The four utility buttons
+   deliberately do not match any stage-three rule. */
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="meditation"],
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="learning"],
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="demon-domain"]{
+  border:1px solid #a88b59!important;border-radius:6px!important;
+  background:linear-gradient(120deg,#3a3022,#241e17)!important;
+  color:#f0dfbd!important;
+  box-shadow:inset 0 0 0 2px #c9a36b12,0 4px 10px #0003!important;
+  font-family:"Noto Serif TC",serif!important;
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="meditation"]>i{color:#e0bf80!important}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="learning"]>.home-learning-star{color:#e7d9b9!important}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="demon-domain"]{
+  background:linear-gradient(120deg,#422c25,#251c18)!important;border-color:#a6785e!important;
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="demon-domain"]>i{color:#dda888!important}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="meditation"]:not(:disabled):hover,
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="learning"]:not(:disabled):hover{
+  background:linear-gradient(120deg,#4b3c28,#30261c)!important;border-color:#dcc18b!important;
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="demon-domain"]:not(:disabled):hover{
+  background:linear-gradient(120deg,#52332b,#31221d)!important;border-color:#d4a17f!important;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start:focus-visible,
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz:focus-visible,
+body.ui-cleanup #page-home .home-daily-progress #quest-spotlight:focus-visible,
+body.ui-cleanup #page-home .home-records>summary:focus-visible,
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress summary:focus-visible,
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress [data-growth-trial]:focus-visible{
+  outline:2px solid #f0d8a4!important;outline-offset:2px;
+}
+@media (orientation:landscape) and (min-width:1100px) and (min-height:600px){
+  body.ui-cleanup #page-home .home-practice #btn-home-start .font-mono{display:block!important;font-size:11px!important}
+}
+@media (orientation:portrait){
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="meditation"],
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="learning"],
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="demon-domain"]{
+    font-size:clamp(10px,2.5vw,12px)!important;
+  }
+}
+
+/* Sect home redesign V1.0 — stage 4: responsive polish and bounded motion.
+   The stage shell owns physical safe areas and scale; only home content
+   receives additional padding. Never resize or restyle navigation. */
+body.ui-cleanup #page-home.active-page:not(.hidden){
+  box-sizing:border-box;
+  padding-left:max(clamp(10px,2vw,30px),env(safe-area-inset-left,0px))!important;
+  padding-right:max(clamp(10px,2vw,30px),env(safe-area-inset-right,0px))!important;
+  padding-bottom:max(16px,env(safe-area-inset-bottom,0px))!important;
+}
+body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{
+  padding:5px 10px;
+  background:linear-gradient(90deg,#171511d9,#171511f0 15%,#171511f0 85%,#171511d9);
+  text-shadow:0 2px 4px #171511,0 0 7px #171511;
+}
+body.ui-cleanup #page-home .home-realm-emblem .home-disc-caption{
+  padding:3px 8px;
+  background:#171511d9;
+  border-radius:3px;
+}
+body.ui-cleanup #page-home .home-practice .home-answer-bonus:not([hidden]){
+  padding:4px 8px;
+  background:#171511d9;
+  border-radius:3px;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start .font-mono{color:#2a2014!important}
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{
+  padding-inline:14px;
+  background:#171511d9;
+  border:1px solid #92754c80;
+  border-radius:4px;
+}
+body.ui-cleanup #page-home .home-daily-progress #quest-spotlight{min-height:44px}
+body.ui-cleanup #page-home .home-practice #btn-home-start,
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz,
+body.ui-cleanup #page-home .home-daily-progress #quest-spotlight,
+body.ui-cleanup #page-home #player-learning-progress [data-growth-trial],
+body.ui-cleanup #page-home .home-shortcut-column [data-home-action="meditation"],
+body.ui-cleanup #page-home .home-shortcut-column [data-home-action="learning"],
+body.ui-cleanup #page-home .home-shortcut-column [data-home-action="demon-domain"]{
+  min-height:44px!important;
+  touch-action:manipulation;
+  transition:transform 120ms ease-out,border-color 120ms ease-out!important;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start{min-height:max(44px,clamp(52px,9dvh,82px))!important}
+@media(prefers-reduced-motion:no-preference){
+body.ui-cleanup #page-home .home-practice #btn-home-start:not(:disabled):not([aria-disabled="true"]):active,
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz:not(:disabled):not([aria-disabled="true"]):active,
+body.ui-cleanup #page-home .home-daily-progress #quest-spotlight:not(:disabled):not([aria-disabled="true"]):active,
+body.ui-cleanup #page-home #player-learning-progress [data-growth-trial]:not(:disabled):not([aria-disabled="true"]):active,
+body.ui-cleanup #page-home .home-shortcut-column [data-home-action="meditation"]:not(:disabled):not([aria-disabled="true"]):active,
+body.ui-cleanup #page-home .home-shortcut-column [data-home-action="learning"]:not(:disabled):not([aria-disabled="true"]):active,
+body.ui-cleanup #page-home .home-shortcut-column [data-home-action="demon-domain"]:not(:disabled):not([aria-disabled="true"]):active{
+  transform:scale(.98)!important;
+}
+}
+body.ui-cleanup #page-home .home-scene-backdrop::before{
+  content:"";
+  position:absolute;
+  inset:-8% -10%;
+  z-index:1;
+  pointer-events:none;
+  background:radial-gradient(ellipse 44% 11% at 38% 47%,#f2dfb82b,transparent 100%),
+    radial-gradient(ellipse 52% 13% at 68% 63%,#dbc6a41c,transparent 100%);
+  opacity:.7;
+}
+body.ui-cleanup #page-home .home-scene-backdrop::after{z-index:2}
+@keyframes qy-home-mist-drift{
+  0%,100%{transform:translate3d(-3%,0,0);opacity:.58}
+  50%{transform:translate3d(3%,-2%,0);opacity:.84}
+}
+@media(prefers-reduced-motion:no-preference){
+  body.ui-cleanup #page-home.active-page:not(.hidden) .home-scene-backdrop::before{
+    animation:qy-home-mist-drift 24s ease-in-out infinite;
+  }
+}
+@media(orientation:portrait){
+  body.ui-cleanup #page-home .home-realm-disc{min-height:clamp(190px,30dvh,310px)}
+  body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{
+    font-size:clamp(20px,5.7vw,30px);letter-spacing:.05em;
+  }
+  body.ui-cleanup #page-home .home-realm-emblem .home-disc-caption{font-size:12px;letter-spacing:.04em}
+  body.ui-cleanup #page-home .home-practice #btn-home-start>div:last-child{min-width:0}
+}
+@media(orientation:landscape) and (max-height:600px){
+  body.ui-cleanup #page-home .home-realm-disc{min-height:clamp(110px,34dvh,220px)}
+}
+@media(prefers-reduced-motion:reduce){
+  body.ui-cleanup #page-home .home-scene-backdrop::before{animation:none!important;transform:none!important}
+  body.ui-cleanup #page-home .home-practice #btn-home-start,
+  body.ui-cleanup #page-home .home-practice #btn-home-free-quiz,
+  body.ui-cleanup #page-home .home-daily-progress #quest-spotlight,
+  body.ui-cleanup #page-home #player-learning-progress [data-growth-trial],
+  body.ui-cleanup #page-home .home-shortcut-column [data-home-action="meditation"],
+  body.ui-cleanup #page-home .home-shortcut-column [data-home-action="learning"],
+  body.ui-cleanup #page-home .home-shortcut-column [data-home-action="demon-domain"],
+  body.ui-cleanup #page-home .home-practice #btn-home-start i{
+    transition:none!important;animation:none!important;transform:none!important;
+  }
+}
+
+/* Sect home redesign V1.0 — stage 5: finish the scene and compensate
+   permitted touch targets for the existing logical canvas scale. */
+body.ui-cleanup #page-home>.home-layout>.home-scene-backdrop{
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 14%,#000 74%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 14%,#000 74%,transparent 100%);
+}
+body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{
+  box-sizing:border-box;
+  padding:5px 16px;
+  background:linear-gradient(90deg,transparent,#171511e8 12px,#171511f0 calc(100% - 12px),transparent);
+}
+body.ui-cleanup #page-home .home-realm-emblem .home-disc-caption{
+  max-width:100%;box-sizing:border-box;
+  background:linear-gradient(90deg,#171511d9,#171511e8,#171511d9);
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start{
+  min-height:max(var(--home-touch-min,44px),clamp(52px,9dvh,82px))!important;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{
+  min-width:var(--home-touch-min,44px);
+  min-height:var(--home-touch-min,44px)!important;
+}
+body.ui-cleanup #page-home .home-profile-column .home-daily-progress #quest-spotlight,
+body.ui-cleanup #page-home .home-profile-column>.home-records>summary,
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress .growth-learning>summary,
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress [data-growth-trial]{
+  min-height:var(--home-touch-min,44px)!important;
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="meditation"],
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="learning"],
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="demon-domain"]{
+  min-height:var(--home-touch-min,44px)!important;
+}
+@media(orientation:landscape){
+  body.ui-cleanup #page-home .home-shortcut-column{
+    --home-wide-height:max(clamp(42px,7.6dvh,72px),var(--home-touch-min,44px));
+  }
+}
+@media(orientation:portrait){
+  body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{padding-inline:12px}
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="meditation"],
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="learning"],
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="demon-domain"]{
+    min-width:min(var(--home-touch-min,44px),calc(100% + 4px))!important;
+  }
+}
+body.ui-cleanup #page-home[data-home-motion-paused="true"] .home-scene-backdrop::before{
+  animation-play-state:paused!important;
+}
+
+/* WebKit's scaled portrait canvas may scroll to the last row without
+   accounting for the fixed dock. Keep a content-owned tail above it. */
+@media(orientation:portrait){
+  body.ui-cleanup #page-home.active-page:not(.hidden){
+    padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
+
+/* Sect home art direction V1.1 — brighter illustrated sect, shared framed tiles.
+   Keep the actual terrain artwork and navigation; portrait utility tiles alone
+   receive the same visual language as the three activity entrances. */
+body.ui-cleanup #page-home>.home-layout>.home-scene-backdrop{
+  background:radial-gradient(ellipse at 50% 26%,#9b8251 0%,#50656b 42%,#30291f 90%);
+  height:min(100%,max(560px,92dvh));
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 84%,transparent);
+  mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 84%,transparent);
+}
+body.ui-cleanup #page-home .home-scene-backdrop>img{
+  filter:brightness(1.20) saturate(1.15) contrast(1.03);
+}
+body.ui-cleanup #page-home .home-scene-backdrop[data-ecology="desert"]>img{filter:brightness(1.15) saturate(1.10) sepia(.08)}
+body.ui-cleanup #page-home .home-scene-backdrop[data-ecology="snow"]>img{filter:brightness(1.12) saturate(.95) contrast(1.03)}
+body.ui-cleanup #page-home .home-scene-backdrop[data-ecology="ruins"]>img{filter:brightness(1.22) saturate(1.08) contrast(1.02)}
+body.ui-cleanup #page-home .home-scene-backdrop[data-ecology="water"]>img{filter:brightness(1.17) saturate(1.18)}
+body.ui-cleanup #page-home .home-scene-backdrop::after{
+  background:
+    linear-gradient(90deg,#17151166 0%,#17151126 23%,transparent 42%,transparent 58%,#17151126 77%,#17151166 100%),
+    linear-gradient(180deg,#1715111a,transparent 20%,transparent 58%,#17151166 84%,#171511b3),
+    radial-gradient(ellipse at 50% 24%,#ffe3a92b,transparent 56%);
+}
+body.ui-cleanup #page-home .home-scene-backdrop::before{
+  background:radial-gradient(ellipse 40% 10% at 38% 47%,#fff0cb30,transparent),
+    radial-gradient(ellipse 50% 12% at 68% 63%,#9cdce32b,transparent);
+}
+body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{
+  color:#fff0cc!important;
+  font-family:"Noto Serif TC","Kaiti TC",serif!important;
+  font-weight:700!important;
+  font-size:clamp(25px,3.8vw,46px);
+  background:linear-gradient(90deg,transparent,#241b13ed 12px,#241b13ed calc(100% - 12px),transparent);
+  text-shadow:0 2px 3px #21170f,0 0 15px #f5bb6370;
+}
+body.ui-cleanup #page-home .home-profile-column>#xiuxian-panel,
+body.ui-cleanup #page-home .home-profile-column .home-daily-progress #quest-spotlight,
+body.ui-cleanup #page-home .home-profile-column>.home-records,
+body.ui-cleanup #page-home #home-learning-slot>#player-learning-progress{
+  background:linear-gradient(135deg,#51412eeF,#2d2922f5 65%,#393429f5)!important;
+  border:1px solid #c6a66e!important;
+  border-radius:8px!important;
+  box-shadow:inset 0 0 0 2px #e9cc901a,0 4px 16px #17151155!important;
+}
+body.ui-cleanup #page-home .home-profile-column .home-daily-progress #quest-spotlight.quest-spotlight-ready{
+  border-color:#ffe0a1!important;background:linear-gradient(135deg,#52412a,#30291f)!important;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start{
+  background:linear-gradient(155deg,#fff0bd 0%,#e5bc72 52%,#c69a52 100%)!important;
+  border:1px solid #ffe8ad!important;
+  border-radius:8px!important;
+  box-shadow:inset 0 0 0 3px #7a512c77,inset 0 0 0 5px #fff0bc99,0 0 18px #f7cb6655,0 5px 16px #17151199!important;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start .font-sci{
+  font-size:clamp(20px,2.8vw,34px)!important;
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="meditation"]{
+  --home-tile-border:#d3b371;--home-tile-ink:#ffe2a5;--home-tile-light:#796239;--home-tile-dark:#30291f;
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="learning"]{
+  --home-tile-border:#93b9c4;--home-tile-ink:#d8f0f1;--home-tile-light:#385961;--home-tile-dark:#24343a;
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="demon-domain"]{
+  --home-tile-border:#c98971;--home-tile-ink:#ffdbce;--home-tile-light:#794738;--home-tile-dark:#392723;
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide{
+  background:radial-gradient(ellipse at 90% 20%,var(--home-tile-light),transparent 72%),linear-gradient(135deg,var(--home-tile-light),var(--home-tile-dark) 80%)!important;
+  border:1px solid var(--home-tile-border)!important;
+  border-radius:8px!important;
+  box-shadow:inset 0 0 0 3px #211c1644,inset 0 0 0 4px #e9cc9026,0 4px 12px #17151166!important;
+  color:var(--home-tile-ink)!important;
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide:not(:disabled):hover{
+  border-color:#f7dfac!important;filter:brightness(1.09);
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide::before{
+  content:"";position:absolute;inset:4px;pointer-events:none;z-index:0;
+  background:linear-gradient(135deg,var(--home-tile-border) 0 1px,transparent 1px) top left/12px 12px no-repeat,
+    linear-gradient(315deg,var(--home-tile-border) 0 1px,transparent 1px) bottom right/12px 12px no-repeat;
+  border-radius:5px;
+}
+body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide>small{
+  display:none;pointer-events:none;color:#f2e6cf;font-size:11px;font-weight:400;line-height:1.2;
+}
+@media(orientation:landscape){
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide{
+    display:grid!important;grid-template-columns:minmax(0,1fr) auto 12px;
+    grid-template-rows:1fr 1fr;gap:2px 9px!important;
+    text-align:left;padding:7px 14px!important;justify-items:start;align-items:center!important;
+  }
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide>span:not(.home-learning-star){
+    grid-column:1;grid-row:1;align-self:end;font-size:clamp(15px,1.7vw,22px);
+  }
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide>small{display:block;grid-column:1;grid-row:2;align-self:start}
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide>:is(i,.home-learning-star){
+    grid-column:2;grid-row:1 / 3;opacity:.86;color:var(--home-tile-ink)!important;
+  }
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide::after{
+    content:"›";grid-column:3;grid-row:1 / 3;font-size:22px;color:var(--home-tile-ink);pointer-events:none;
+  }
+}
+@media(orientation:portrait){
+  body.ui-cleanup #page-home>.home-layout>.home-scene-backdrop{height:min(100%,max(590px,86dvh))}
+  body.ui-cleanup #page-home .home-scene-backdrop::after{
+    background:linear-gradient(90deg,#17151155,transparent 25%,transparent 75%,#17151155),
+      linear-gradient(180deg,#17151133,transparent 25%,transparent 62%,#17151177);
+  }
+  body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{font-size:clamp(21px,5.7vw,32px)}
+  body.ui-cleanup #page-home .home-practice #btn-home-start .font-sci{font-size:clamp(21px,5.5vw,28px)!important}
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail{gap:5px!important}
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail .home-wireframe-shortcut,
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide{
+    min-height:max(var(--home-touch-min,44px),54px)!important;
+    border:1px solid var(--home-tile-border,#d3b371)!important;
+    border-radius:7px!important;
+    background:linear-gradient(145deg,var(--home-tile-light,#625037),var(--home-tile-dark,#30291f))!important;
+    box-shadow:inset 0 0 0 2px #211c1644,inset 0 0 0 3px #e9cc9026,0 3px 8px #17151155!important;
+    color:var(--home-tile-ink,#ffe2a5)!important;
+    font:600 12px/1.2 "Noto Serif TC",serif!important;
+    gap:4px!important;
+  }
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail .home-wireframe-shortcut:is(:first-child,:last-child){
+    border-radius:7px!important;
+  }
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail .home-wireframe-shortcut>:is(i,.home-learning-star){
+    color:var(--home-tile-ink,#ffe2a5)!important;font-size:20px!important;
+  }
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail .home-shortcut--diamond::before{display:none!important}
+}

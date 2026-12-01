@@ -1,0 +1,35 @@
+name: Sect home browser acceptance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/index.html'
+      - 'public/styles/home-wireframe.css'
+      - 'public/cultivation/home-wireframe.js'
+      - 'scripts/test-sect-home-browser.cjs'
+      - '.github/workflows/sect-home-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  home-visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund playwright@1.62.1 tailwindcss@3.4.17 postcss@8.5.6 @fortawesome/fontawesome-free@6.4.0
+      - run: npx playwright install --with-deps chromium webkit
+      - run: sudo apt-get install -y fonts-noto-cjk
+      - name: Real home Chromium and WebKit fixture acceptance
+        run: node scripts/test-sect-home-browser.cjs
+      - name: Home screenshots and geometry
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sect-home-browser-screenshots
+          path: /tmp/sect-home-browser/
+          if-no-files-found: warn

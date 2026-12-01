@@ -33,8 +33,13 @@ function display(preview){
   const image=$('home-trial-ecology-image'),name=$('home-trial-ecology-name');
   const stage=$('home-trial-ecology-stage');
   if(disc)disc.dataset.ecology=preview.id;
+  const backdrop=document.querySelector('#page-home .home-scene-backdrop');
+  if(backdrop)backdrop.dataset.ecology=preview.id;
   if(image){
-    if(image.getAttribute('src')!==preview.image)image.setAttribute('src',preview.image);
+    if(image.getAttribute('src')!==preview.image){
+      image.hidden=false;
+      image.setAttribute('src',preview.image);
+    }
     image.alt=preview.stage
       ? '問道試煉第 '+preview.stage+' 關，'+preview.name+'的生態場景圖片'
       : '問道試煉場地生態預覽圖片';
@@ -81,8 +86,12 @@ function renderAnswerBonus(){
   node.hidden=!uid||!player||(player.uid&&player.uid!==uid);
   if(node.hidden)return;
   const state=rules.normalize(player.stats?.answerCultivationV1),manual=window.getCurrentTacticalManualState?.();
-  const percent=rules.maxedWeapons(manual,globalThis.QAManuals)*rules.PER_WEAPON;
-  node.textContent=(manual?'武器精通 +'+percent+'%':'武器精通同步中')+' · '+(state.remaining?'頓悟 +100% · 剩餘 '+state.remaining+' 題':'悟道值 '+state.progress+' / 10');
+  const parts=[];
+  // Show only known mastery data; fetching it must not become a visible status.
+  if(manual)parts.push('武器精通 +'+(rules.maxedWeapons(manual,globalThis.QAManuals)*rules.PER_WEAPON)+'%');
+  parts.push(state.remaining?'頓悟 +100% · 剩餘 '+state.remaining+' 題':'悟道值 '+state.progress+' / 10');
+  const label=parts.join(' · ');
+  if(node.textContent!==label)node.textContent=label;
   node.classList.toggle('is-awake',!!state.remaining);
 }
 function update(){
@@ -117,10 +126,52 @@ function mirrorAlert(sourceId,action){
   sync();
   new MutationObserver(sync).observe(source,{attributes:true,attributeFilter:['hidden','aria-hidden']});
 }
+function bindSceneImage(){
+  const image=$('home-trial-ecology-image');
+  if(!image)return;
+  image.addEventListener('error',()=>{image.hidden=true;});
+  image.addEventListener('load',()=>{image.hidden=false;});
+  if(image.complete)image.hidden=!image.naturalWidth;
+}
+// The outer game shell retains its own fixed canvas and navigation geometry.
+// Compensate only home content controls for a downscaled same-origin canvas.
+function homeTouchMinimum(scale){
+  return Math.ceil(44/Math.min(1,Math.max(.25,Number.isFinite(scale)&&scale>0?scale:1)));
+}
+function bindHomePresentation(root){
+  const refresh=()=>{
+    let scale=1;
+    try{
+      const frame=window.frameElement;
+      if(frame?.id==='game-frame'&&frame.offsetWidth>0){
+        const width=frame.getBoundingClientRect().width;
+        if(width>0)scale=width/frame.offsetWidth;
+      }
+    }catch(_){/* Direct and cross-origin pages retain the logical minimum. */}
+    const min=homeTouchMinimum(scale)+'px';
+    if(root.style.getPropertyValue('--home-touch-min')!==min)
+      root.style.setProperty('--home-touch-min',min);
+    root.dataset.homeMotionPaused=String(document.hidden===true);
+  };
+  refresh();
+  window.addEventListener('resize',refresh,{passive:true});
+  window.addEventListener('pageshow',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  try{
+    const stage=window.frameElement?.parentElement;
+    if(stage?.id==='game-stage'&&typeof window.parent.ResizeObserver==='function'){
+      const observer=new window.parent.ResizeObserver(refresh);
+      observer.observe(stage);
+      window.addEventListener('pagehide',event=>{if(!event.persisted)observer.disconnect();});
+    }
+  }catch(_){/* No outer stage dependency for direct pages. */}
+}
 function init(){
   if(initialized||!$('home-realm-emblem'))return;
   initialized=true;
+  bindSceneImage();
   const root=$('page-home');
+  bindHomePresentation(root);
   root.addEventListener('click',event=>{
     const button=event.target.closest?.('[data-home-action]');
     if(button&&root.contains(button))activate(button.dataset.homeAction);
