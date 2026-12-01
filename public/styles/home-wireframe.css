@@ -1951,6 +1951,9 @@ body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .
     font:600 12px/1.2 "Noto Serif TC",serif!important;
     gap:4px!important;
   }
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail .home-wireframe-shortcut:is(:first-child,:last-child){
+    border-radius:7px!important;
+  }
   body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail .home-wireframe-shortcut>:is(i,.home-learning-star){
     color:var(--home-tile-ink,#ffe2a5)!important;font-size:20px!important;
   }
