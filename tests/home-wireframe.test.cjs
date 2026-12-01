@@ -58,12 +58,12 @@ test('shortcut columns are in the page grid instead of viewport-fixed overlays',
   assert.match(css,/visibility:hidden!important;pointer-events:none!important/);
 });
 
-test('cultivation card uses the exact current main scenic background treatment',()=>{
-  assert.match(css,/background:#22251e!important/);
-  assert.match(css,/linear-gradient\(90deg,rgba\(22,25,20,\.91\),rgba\(28,32,24,\.55\)\)/);
-  assert.match(css,/var\(--xq-scene-art\) 62% center\/cover!important/);
-  assert.match(css,/filter:saturate\(\.5\) sepia\(\.15\)!important;opacity:1!important/);
-  assert.doesNotMatch(css,/xiuxian-panel::before\{background:none/);
+test('cultivation card uses the warm ink panel and keeps the scene separate',()=>{
+  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 3:'));
+  assert.match(stage,/\.home-profile-column>#xiuxian-panel\{[^}]*background:linear-gradient\(145deg,rgba\(48,40,29,\.96\),rgba\(24,21,17,\.98\)\)!important/s);
+  assert.match(stage,/#xiuxian-panel::before\{[^}]*background:radial-gradient[^}]*pointer-events:none/s);
+  assert.match(stage,/#xiuxian-panel \.xiuxian-identity\{[^}]*flex-direction:row!important/s);
+  assert.match(stage,/#xiuxian-panel \.xiuxian-bar>div\{[^}]*background:linear-gradient\(90deg,#9c7542,#ebd19c\)!important/s);
 });
 
 test('full-width scene displays current question-trial terrain image instead of a realm emblem',()=>{
@@ -149,7 +149,7 @@ test('portrait keeps the full-width realm and places all learning records below 
   assert.match(portrait,/\.home-shortcut-column>\.home-wireframe-rail \.home-wireframe-shortcut:first-child\{\s*border-radius:12px 12px 0 0!important/);
   assert.doesNotMatch(v7,/position:fixed!important/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage2/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage3/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -219,7 +219,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(landscape,/\.home-shortcut--wide\{\s*width:100%!important;\s*max-width:none!important/);
   assert.match(landscape,/\.home-shortcut--wide\{[^}]*flex-direction:row!important/s);
   assert.match(landscape,/\.home-shortcut-column>\.home-wireframe-rail\{\s*display:contents!important/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage2/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage3/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -284,7 +284,7 @@ test('stage one defines scoped responsive content geometry without replacing the
 });
 
 test('stage two uses exactly one live image in an isolated decorative backdrop with no circle clipping',()=>{
-  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 2:'));
+  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 2:'),css.indexOf('/* Sect home redesign V1.0 — stage 3:'));
   const home=html.slice(html.indexOf('<div id="page-home"'),html.indexOf('<section id="page-learning"'));
   assert.equal((html.match(/id="home-trial-ecology-image"/g)||[]).length,1);
   assert.match(home,/<div class="home-layout">\s*<div class="home-scene-backdrop"[^>]*aria-hidden="true">\s*<img id="home-trial-ecology-image"/);
@@ -344,4 +344,60 @@ test('full-width scene follows every real biome and falls back without blocking 
   assert.equal(attrs.src,Ecology.DEFAULT.image);
   assert.equal(name.textContent,'問道試煉');
   assert.equal(stage.textContent,'進入試煉後顯示目前關卡');
+});
+
+test('stage three styles only home content and the three explicitly allowed activity buttons',()=>{
+  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 3:'));
+  assert.ok(stage.startsWith('/* Sect home redesign V1.0 — stage 3:'));
+  const clean=stage.replace(/\/\*[\s\S]*?\*\//g,'');
+  const seen=new Set();
+  for(const match of clean.matchAll(/([^{}]+)\{/g)){
+    const selectors=match[1].trim();
+    if(selectors.startsWith('@media'))continue;
+    for(const selector of selectors.split(',')){
+      const s=selector.trim();
+      assert.ok(s.startsWith('body.ui-cleanup #page-home '),s);
+      assert.doesNotMatch(s,/\b(?:nav|header|footer)\b|home-shortcut--diamond|home-wireframe-shortcut/);
+      const action=s.match(/\[data-home-action="([^"]+)"\]/)?.[1];
+      if(s.includes('.home-wireframe-rail'))assert.ok(action,s);
+      if(action){
+        assert.ok(['meditation','learning','demon-domain'].includes(action),s);
+        seen.add(action);
+      }else{
+        assert.match(s,/#xiuxian-panel|\.home-daily-progress|\.home-records|#player-learning-progress|\.home-stats|\.home-practice|\.home-spirit-stones/);
+      }
+    }
+  }
+  assert.deepEqual([...seen].sort(),['demon-domain','learning','meditation']);
+  assert.match(stage,/#btn-home-start\{[^}]*background:linear-gradient\(140deg,#edd4a1/s);
+  assert.match(stage,/#quest-spotlight\.quest-spotlight-ready\{[^}]*border-color:#ddbc7a!important/s);
+  assert.match(stage,/\.growth-learning\[open\]>summary::after\{content:"−"\}/);
+  assert.match(stage,/\[data-growth-trial\]\{[^}]*min-height:44px/s);
+  assert.match(stage,/#quest-spotlight-status:empty\{display:none\}/);
+  assert.doesNotMatch(stage,/position:fixed|pointer-events:auto|animation:|backdrop-filter:|url\(/);
+  for(const id of ['xiuxian-score','xiuxian-progress','xiuxian-next','quest-spotlight','quest-spotlight-status','home-spirit-stones-count','home-answer-bonus','home-learning-slot','btn-home-start','btn-home-free-quiz']){
+    assert.equal(html.split('id="'+id+'"').length-1,1,id);
+  }
+});
+
+test('home bonus shows real available mastery only, no syncing label or cross-account value',()=>{
+  const node={hidden:true,textContent:'',classList:{toggle(name,value){this[name]=value;}}};
+  let uid='u1',player={uid:'u1',stats:{answerCultivationV1:{progress:3,remaining:0}}},manual;
+  const document={readyState:'loading',addEventListener(){},getElementById:id=>id==='home-answer-bonus'?node:null};
+  const bonusRules={normalize:state=>state,maxedWeapons:value=>{assert.ok(value);return value.count;},PER_WEAPON:15};
+  const context=vm.createContext({document,getMainUser:()=>uid?{uid}:null,
+    window:{getCurrentUserData:()=>player,getCurrentTacticalManualState:()=>manual},
+    globalThis:{QAAnswerCultivationBonus:bonusRules}});
+  vm.runInContext(js.replace(/^import .*$/gm,''),context);
+  const render=()=>vm.runInContext('renderAnswerBonus()',context);
+  render();assert.equal(node.hidden,false);assert.equal(node.textContent,'悟道值 3 / 10');
+  assert.equal(node.classList['is-awake'],false);
+  manual={count:2};render();assert.equal(node.textContent,'武器精通 +30% · 悟道值 3 / 10');
+  manual={count:0};render();assert.equal(node.textContent,'武器精通 +0% · 悟道值 3 / 10');
+  player.stats.answerCultivationV1.remaining=4;render();
+  assert.equal(node.textContent,'武器精通 +0% · 頓悟 +100% · 剩餘 4 題');
+  assert.equal(node.classList['is-awake'],true);
+  uid='u2';render();assert.equal(node.hidden,true);
+  uid='';render();assert.equal(node.hidden,true);
+  assert.doesNotMatch(js,/武器精通同步中/);
 });
