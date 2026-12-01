@@ -1,5 +1,8 @@
 'use strict';
-module.exports=async function({make,db,rooms,assert,path,output}){
+module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeometry}){
+  const viewports=[{width:360,height:640},{width:1280,height:720}];
+  const baseline=[];
+  for(const [i,viewport]of viewports.entries())baseline.push(await captureTrialGeometry(viewport,i===0));
   let seq=0;
   const op=()=>('b8-browser-'+(++seq));
   const run=(uid,action,data={})=>rooms.perform(db,uid,{action,...(action==='status'?{}:{operationId:op()}),...data});
@@ -14,7 +17,7 @@ module.exports=async function({make,db,rooms,assert,path,output}){
   }
   const r=(await run('u1','status')).room;
   const room=(await run('u1','start',{roomId:r.id,seatId:r.seatId,expectedRevision:r.revision})).room;
-  const x=await make('u1',{width:360,height:640}),y=await make('u2',{width:1280,height:720});
+  const x=await make('u1',viewports[0]),y=await make('u2',viewports[1]);
   const inputs=[{matchId:room.matchId,seatId:r.seatId},{matchId:room.matchId,seatId:b.seatId}];
   try{
     for(const [i,v] of [x,y].entries()){
@@ -24,13 +27,13 @@ module.exports=async function({make,db,rooms,assert,path,output}){
       const opened=await v.evaluate(async input=>{window.QA_SPARRING_PUBLIC_ENABLED=true;return window.openTacticalCombat('sparring-preview',input);},inputs[i]);
       assert.equal(opened,true,await v.evaluate(()=>window.__sparringTestError||'preview did not open'));
       await v.locator('#tactical-combat[data-battle-shell-mode="sparring"] canvas').waitFor();
-      await v.waitForFunction(()=>{const root=document.querySelector('#tactical-combat');return getComputedStyle(root.querySelector('[data-sparring-vitals]')).display==='grid'&&getComputedStyle(root.querySelector('.tc-quarter-action')).position==='absolute';});
+      await v.waitForFunction(()=>{const root=document.querySelector('#tactical-combat');return ['tactical-quarter-style','tactical-quarter-weapons-style','qa-battle-shell-style'].every(id=>document.getElementById(id)?.sheet)&&getComputedStyle(root.querySelector('[data-sparring-vitals]')).display==='grid'&&getComputedStyle(root.querySelector('.tc-quarter-action')).position==='absolute';});
       const layout=await v.evaluate(()=>{
         const r=document.querySelector('#tactical-combat'),box=s=>{const a=r.querySelector(s).getBoundingClientRect();return {x:a.x,y:a.y,w:a.width,h:a.height,right:a.right,bottom:a.bottom};};
         return {canvas:box('canvas'),energy:box('.tc-quarter-energy'),action:box('.tc-quarter-action'),hud:box('[data-sparring-vitals]'),
           self:r.querySelector('[data-sp-vital="self"]').textContent,other:r.querySelector('[data-sp-vital="opponent"]').textContent,
           target:r.dataset.battleTarget,rails:r.querySelectorAll('.tc-rw-inner,.tc-rw-outer').length,
-          close:!!r.querySelector('[data-close]'),dial:parseFloat(getComputedStyle(r.querySelector('.tc-quarter-action')).width),viewport:innerWidth, end:box('[data-end]')};
+          close:!!r.querySelector('[data-close]'),dial:parseFloat(getComputedStyle(r.querySelector('.tc-quarter-action')).width),viewport:innerWidth, end:box('[data-end]'),quiz:box('[data-quiz]')};
       });
       assert.equal(layout.target,'direct');assert.equal(layout.rails,2);assert.ok(layout.close);
       assert.ok(layout.self.includes('2,000 / 2,000')&&layout.other.includes('2,000 / 2,000'));
@@ -38,7 +41,9 @@ module.exports=async function({make,db,rooms,assert,path,output}){
       assert.ok(layout.hud.bottom<=layout.canvas.y+2,JSON.stringify(layout));
       assert.ok(Math.abs(layout.energy.x-layout.canvas.x)<2&&Math.abs(layout.action.right-layout.canvas.right)<2,JSON.stringify(layout));
       assert.ok(layout.end.bottom<=layout.canvas.bottom+2&&layout.end.right<=layout.canvas.right+2,JSON.stringify(layout));
-      assert.ok(Math.abs(layout.energy.w-layout.action.w)<2,JSON.stringify(layout));
+      // The existing trial CSS intentionally permits different left/right widths.
+      // Compare each physical control against the actual trial at this viewport.
+      for(const key of ['energy','action','end','quiz'])for(const field of ['x','y','w','h','right','bottom'])assert.ok(Math.abs(layout[key][field]-baseline[i][key][field])<2,JSON.stringify({key,field,sparring:layout[key],trial:baseline[i][key]}));
       await v.locator('#tactical-combat [data-loadout-toggle]').click();
       assert.match(await v.locator('#tactical-combat [data-loadout-menu]').textContent(),/本場配置已鎖定/);
       assert.equal(await v.locator('#tactical-combat [data-loadout-menu] button').count(),0);

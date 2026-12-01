@@ -902,6 +902,24 @@ async function main(){
     saved.revision=(await read(view)).revision+1;db.records.set(key,saved);await view.locator('[data-sync]').click();await view.waitForFunction(()=>!document.querySelector('[data-end]').disabled);
     await view.locator('[data-action="move"]').click();
   }
+  async function captureTrialGeometry(viewport,armed){
+    const checkpoint=structuredClone([...db.records]);let v;
+    try{
+      if(armed)db.records.set('tacticalManuals/u3',{weaponIds:['sword-wind',null],books:{'sword-wind':{exp:0,refinement:0}}});
+      else db.records.delete('tacticalManuals/u3');
+      v=await make('u3',viewport);
+      await v.locator('#entry').click();
+      await v.locator('#tactical-combat[data-battle-shell-mode="trial"] .qa-action-stations').waitFor();
+      await v.waitForFunction(()=>['tactical-quarter-style','tactical-quarter-weapons-style','qa-battle-shell-style'].every(id=>document.getElementById(id)?.sheet));
+      return await v.evaluate(()=>{
+        const r=document.querySelector('#tactical-combat'),box=s=>{const a=r.querySelector(s).getBoundingClientRect();return {x:a.x,y:a.y,w:a.width,h:a.height,right:a.right,bottom:a.bottom};};
+        return {energy:box('.tc-quarter-energy'),action:box('.tc-quarter-action'),end:box('[data-end]'),quiz:box('[data-quiz]')};
+      });
+    }finally{
+      if(v)await v.page.context().close();
+      db.records.clear();for(const [k,value]of checkpoint)db.records.set(k,value);
+    }
+  }
   async function modeEntryChecks(){
     const checkpoint=structuredClone([...db.records]),views=[];
     try{
@@ -1003,7 +1021,7 @@ async function main(){
     // The focused battle-layout job does not run the separate legacy
     // navigation/quiz harness, which has its own entry mode and fixtures.
     if(process.env.TACTICAL_SPARRING_ONLY){
-      await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
+      await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output,captureTrialGeometry});
       assert.deepEqual(errors,[]);return;
     }
     const sparringCheckpoint=structuredClone([...sparringDb.records]);
@@ -1011,7 +1029,7 @@ async function main(){
     // Each integration fixture starts with a clean independent database.
     // No previous room membership, operation receipts or rate counters.
     sparringDb.records.clear();for(const [k,v] of sparringCheckpoint)sparringDb.records.set(k,v);
-    await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
+    await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output,captureTrialGeometry});
     if(!process.env.TACTICAL_SKETCH_ONLY)await modeEntryChecks();
     if(process.env.TACTICAL_NAV_ONLY){assert.deepEqual(errors,[]);return;}
     if(process.env.TACTICAL_SKETCH_ONLY){
