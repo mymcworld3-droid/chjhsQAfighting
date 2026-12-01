@@ -2,7 +2,7 @@
 const S=require('./sparring-contract.cjs'),Quiz=require('./sparring-quiz-service.cjs');
 const {playerRepository}=require('./server-repositories.cjs');
 const {verifyMainIdentity}=require('./raid-question-ticket.cjs');
-// B7 internal QA only. No public combat route, start screen or deployment flag.
+// B9 internal QA only. Production gate remains false.
 function createHandler(action,{enabled=S.ENABLED,resolveA=()=>playerRepository.resolve(),verify=req=>verifyMainIdentity(req,{resolveA})}={}){
   return async(req,res)=>{
     res.set?.('Cache-Control','no-store');
@@ -12,7 +12,7 @@ function createHandler(action,{enabled=S.ENABLED,resolveA=()=>playerRepository.r
   };
 }
 function register(app){
-  for(const action of ['state','answer','end'])app.post('/api/sparring/quiz/'+action,createHandler(action));
+  for(const action of ['state','answer','command'])app.post('/api/sparring/quiz/'+action,createHandler(action));
 }
 module.exports=register;
 module.exports.createHandler=createHandler;

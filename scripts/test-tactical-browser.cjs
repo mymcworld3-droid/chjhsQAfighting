@@ -36,7 +36,7 @@ async function main(){
   }}));
   const sparringQuiz=require('../sparring-quiz-service.cjs'),sparringRooms=require('../sparring-room-service.cjs');
   const verifySparring=async req=>{const uid=req.get('x-test-user');if(!['u1','u2','u3'].includes(uid))throw Object.assign(Error('test identity required'),{status:401});return uid;};
-  for(const action of ['state','answer','end'])app.post('/api/sparring/quiz/'+action,require('../sparring-quiz-api.cjs').createHandler(action,{enabled:true,resolveA:()=>({db:sparringDb}),verify:verifySparring}));
+  for(const action of ['state','answer','command'])app.post('/api/sparring/quiz/'+action,require('../sparring-quiz-api.cjs').createHandler(action,{enabled:true,resolveA:()=>({db:sparringDb}),verify:verifySparring}));
   app.post('/api/generate-quiz',(req,res,next)=>{if(req.body.quizMode!=='sparring')return next();
     void(async()=>{try{const uid=await verifySparring(req),ctx=await sparringQuiz.prepare(sparringDb,uid,{matchId:req.body.matchId,seatId:req.body.seatId});
       const q=ctx.pending||await sparringQuiz.commit(sparringDb,uid,ctx,{q:'QA '+uid+' 第 '+ctx.index+' 題：1+2=?',correct:'3',wrong:['1','2','4'],exp:'1+2=3'});

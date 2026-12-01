@@ -28,8 +28,8 @@ async function load(tx,db,uid,input,now){
   }
   if(!room.members.some(m=>m.uid===uid&&m.seatId===input.seatId))fail('非此場次席位',403);
   // Validate immutable snapshot shape even on restore. No current equipment read.
-  const initial=Q.initial(match,now);
-  const state=Q.advance(match.quiz||initial,now);
+  Q.validateMatch(match);
+  const state=Q.advance(match.quiz||Q.initial(match,now),now);
   return {mref,match,user,state,p:Q.player(state,uid),changed:!match.quiz||state.revision!==match.quiz.revision};
 }
 function save(tx,c,now){tx.set(c.mref,{...c.match,quiz:c.state,revision:c.match.revision+1,updatedAtMs:now});}
@@ -122,4 +122,39 @@ async function end(db,uid,input,{clock=Date.now}={}){
   if(!Number.isSafeInteger(input.round)||input.round<1)fail('回合無效',400);
   return db.runTransaction(async tx=>{const now=clock(),c=await load(tx,db,uid,input,now);Q.end(c.state,uid,input.round,now);save(tx,c,now);return project(c.match,c.state,uid,now);});
 }
-module.exports={state,prepare,commit,release,answer,end,binding};
+function normalizeCommand(input){
+  validate(input,['matchId','seatId','round','revision','actionRevision','operationId','type','x','y','skillId','first']);
+  const {type,round,revision,actionRevision,operationId}=input;
+  if(!['move','sword-move','attack','manual','end'].includes(type)||!Number.isSafeInteger(round)||round<1||
+    !Number.isSafeInteger(revision)||revision<0||!Number.isSafeInteger(actionRevision)||actionRevision<0||
+    typeof operationId!=='string'||!/^[A-Za-z0-9_-]{8,100}$/.test(operationId))fail('戰鬥指令格式錯誤',400);
+  const point=p=>p&&typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).length===2&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<64&&p.y<64;
+  const command={type};
+  if(type==='end'){if(['x','y','first','skillId'].some(k=>Object.hasOwn(input,k)))fail('結束回合不接受目標',400);}
+  else{
+    if(!point({x:input.x,y:input.y}))fail('目標座標無效',400);
+    Object.assign(command,{x:input.x,y:input.y});
+    if(type==='manual'){
+      if(typeof input.skillId!=='string'||!/^[a-z0-9-]{1,64}$/.test(input.skillId))fail('技能無效',400);
+      command.skillId=input.skillId;
+      if(input.skillId==='weave-thread'){if(!point(input.first))fail('第一端點無效',400);command.first={x:input.first.x,y:input.first.y};}
+      else if(Object.hasOwn(input,'first'))fail('技能不接受第一端點',400);
+    }else if(['skillId','first'].some(k=>Object.hasOwn(input,k)))fail('指令不接受技能參數',400);
+  }
+  return {command,round,revision,actionRevision,operationId};
+}
+async function command(db,uid,input,{clock=Date.now}={}){
+  const p=normalizeCommand(input),fingerprint=hash([p.round,p.revision,p.actionRevision,p.command]);
+  return db.runTransaction(async tx=>{
+    const now=clock(),c=await load(tx,db,uid,input,now),s=c.state;
+    const rr=ref(db,C.operations,hash(['combat',c.match.id,uid,p.operationId])),receipt=await get(tx,rr);
+    if(receipt){if(receipt.fingerprint!==fingerprint)fail('此操作代碼已使用');if(c.changed)save(tx,c,now);return {...project(c.match,s,uid,now),replayed:true};}
+    if(p.revision>s.revision||p.actionRevision!==s.board.actionRevision||p.round!==s.round)fail('戰場版本已變更');
+    // Validate against the exact authoritative board, not client HP,
+    // damage, stamina, equipment, position or target-preview data.
+    Q.command(s,uid,p.round,p.command,now);
+    tx.set(rr,{uid,matchId:c.match.id,round:p.round,fingerprint,createdAtMs:now});save(tx,c,now);
+    return project(c.match,s,uid,now);
+  });
+}
+module.exports={state,prepare,commit,release,answer,end,command,binding};

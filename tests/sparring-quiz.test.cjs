@@ -119,3 +119,88 @@ test('B8 battle projection reuses map and immutable actors, isolates own questio
   const draft=h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId);
   assert.deepEqual(draft.actors,[]);assert.equal(draft.clocks,null);assert.equal(draft.status,'pending');
 });
+
+const TR=require('../public/cultivation/tactical-rules.js'),M=require('../public/cultivation/manual-rules.js');
+let commandSerial=0;
+const bodyFor=(h,uid,s,command)=>({...h.inputs[uid],round:s.round,revision:s.revision,actionRevision:s.battle.actionRevision,operationId:'b9-command-'+(++commandSerial),...command});
+const act=(h,uid,s,cmd)=>V.command(h.db,uid,bodyFor(h,uid,s,cmd),h.opts);
+async function charge(h,uid){let s;for(let i=0;i<2;i++)s=await h.answer(uid,await h.question(uid,uid+'-charge-'+(++serial)));return s;}
+test('B9 authoritative movement, attack, stamina, animation, stale action revision and duplicate receipt',async()=>{
+  const h=await setup(),start=await charge(h,'u1'),peer=await h.state('u2');
+  assert.equal(start.battle.actionRevision,peer.battle.actionRevision);
+  await assert.rejects(act(h,'u2',peer,{type:'move',x:4,y:3}));
+  const body=bodyFor(h,'u1',start,{type:'move',x:3,y:3});
+  const results=await Promise.all([V.command(h.db,'u1',body,h.opts),V.command(h.db,'u1',body,h.opts)]);
+  assert.equal(results.filter(x=>x.replayed).length,1);
+  let s=await h.state('u1');assert.deepEqual([s.battle.actors[0].x,s.battle.actors[0].y,s.players[0].stamina],[3,3,8]);
+  assert.ok(s.battle.events.some(e=>e.animation?.kind==='move'));
+  await assert.rejects(V.command(h.db,'u1',{...body,x:2},h.opts));
+  await assert.rejects(act(h,'u1',start,{type:'attack',x:5,y:3}));
+  const beforePeer=await h.question('u2','independent-peer'),afterPeer=await h.answer('u2',beforePeer);
+  assert.equal(afterPeer.battle.actionRevision,s.battle.actionRevision);
+  s=await act(h,'u1',s,{type:'attack',x:5,y:3});
+  assert.equal(s.battle.actors[1].hp,1600);assert.equal(s.players[0].stamina,6);
+  s=await act(h,'u1',s,{type:'attack',x:5,y:3});
+  assert.equal(s.battle.actors[1].hp,1200);assert.equal(s.players[0].stamina,4);
+  assert.equal(s.battle.actors[0].attacks,2);
+  await assert.rejects(act(h,'u1',s,{type:'attack',x:5,y:3}));
+  await assert.rejects(act(h,'u1',s,{type:'move',x:999,y:3}));
+  await assert.rejects(V.command(h.db,'u1',{...bodyFor(h,'u1',s,{type:'move',x:2,y:3}),hp:9999},h.opts));
+  assert.equal((await h.state('u2')).battle.actors[1].hp,1200);
+  const ended=await act(h,'u1',s,{type:'end'});assert.equal(ended.phase,'waiting-answer');
+  const b2=await h.answer('u2',await h.question('u2','peer second'));
+  assert.equal(b2.turnUid,'u2');assert.equal(b2.battle.actors[1].hp,1200);assert.equal(b2.battle.actors[1].attacks,0);
+});
+test('B9 locked legal weapon snapshot, shield absorption and knockback use original skill executor',async()=>{
+  const db=database();db.records.set('tacticalManuals/u1',{weaponIds:['body-bell',null],books:{'body-bell':{exp:M.totalExpForLevel(10),refinement:5}}});
+  const h=await setup(db),s=await charge(h,'u1');
+  const frozen=structuredClone(s.battle.actors[0].sparringSkillStats);
+  db.records.delete('tacticalManuals/u1');db.records.get('users/u1').stats.attack=9000;
+  const before=structuredClone([...db.records].filter(([k])=>k.startsWith('users/')||k.startsWith('tacticalManuals/')));
+  const moved=await act(h,'u1',s,{type:'move',x:3,y:3});
+  await assert.rejects(act(h,'u1',moved,{type:'attack',x:5,y:3}));
+  await assert.rejects(act(h,'u1',moved,{type:'manual',x:5,y:3,skillId:'sky-sever'}));
+  // Server-side fixture only: existing damage executor must absorb shield
+  // before HP. No client API may grant shields or synthetic skills.
+  db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId).quiz.board.actors[1].shield=100;
+  const latest=await h.state('u1'),hit=await act(h,'u1',latest,{type:'manual',x:3,y:3,skillId:'bell-shock'});
+  const target=hit.battle.actors[1];assert.equal(target.shield,0);
+  assert.ok(target.hp<2000&&target.hp>0);assert.equal(target.x,6);
+  assert.deepEqual(hit.battle.actors[0].sparringSkillStats,frozen);
+  assert.ok(hit.battle.events.some(e=>e.animation?.numbers?.some(n=>n.absorbed===100)));
+  assert.deepEqual([...db.records].filter(([k])=>k.startsWith('users/')||k.startsWith('tacticalManuals/')),before);
+});
+test('B9 frozen flying sword move preserves original summon and motion effects',async()=>{
+  const db=database();db.records.set('tacticalManuals/u1',{weaponIds:['sword-flight',null],books:{'sword-flight':{exp:M.totalExpForLevel(10),refinement:0}}});
+  const h=await setup(db);let s=await charge(h,'u1');
+  s=await act(h,'u1',s,{type:'manual',skillId:'flight-summon',x:2,y:3});
+  assert.deepEqual(s.battle.actors[0].flyingSword,{x:2,y:3});
+  const before=s.players[0].stamina;s=await act(h,'u1',s,{type:'sword-move',x:4,y:3});
+  assert.deepEqual(s.battle.actors[0].flyingSword,{x:4,y:3});assert.equal(s.players[0].stamina,before-1);
+});
+test('B9 deadline, lazy turn limit and HP victory do not invoke permanent settlement',async()=>{
+  const h=await setup();let s=await charge(h,'u1');
+  s=await act(h,'u1',s,{type:'move',x:3,y:3});
+  // Server fixture puts opponent at lethal HP to exercise the original KO.
+  h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId).quiz.board.actors[1].hp=400;
+  s=await act(h,'u1',await h.state('u1'),{type:'attack',x:5,y:3});
+  assert.equal(s.battle.status,'finished');assert.equal(s.battle.winner,'u1');assert.equal(s.phase,'finished');
+  assert.equal(s.battle.actors[1].hp,0);assert.ok(!s.battle.rewarded&&!s.battle.reward);
+  await assert.rejects(act(h,'u1',s,{type:'move',x:2,y:3}));
+  const other=await setup();const before=await charge(other,'u1');other.set(at+30000);
+  await assert.rejects(act(other,'u1',before,{type:'move',x:2,y:3}));
+  assert.equal((await other.state('u1')).phase,'waiting-answer');
+  other.set(at+7000000);const finished=await other.state('u2');assert.equal(finished.battle.winner,'draw');assert.equal(finished.battle.finishReason,'turn-limit');
+});
+test('B9 D1 transaction prevents racing distinct commands and exact duplicate double spend',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,stats:{attack:200,maxHp:1000},profile:{educationLevel:'高中一年級'}});
+  const h=await setup(db),s=await charge(h,'u1'),a=bodyFor(h,'u1',s,{type:'move',x:2,y:3}),b=bodyFor(h,'u1',s,{type:'move',x:3,y:3});
+  const outcomes=await Promise.allSettled([V.command(db,'u1',a,h.opts),V.command(other,'u1',b,h.opts)]);
+  assert.equal(outcomes.filter(x=>x.status==='fulfilled').length,1);
+  const winning=outcomes[0].status==='fulfilled'?a:b,latest=await h.state('u1');
+  const replay=await V.command(other,'u1',winning,h.opts);assert.equal(replay.replayed,true);
+  assert.equal(replay.players[0].stamina,latest.players[0].stamina);
+  assert.equal((await h.state('u1')).battle.actors[0].x,winning.x);
+});

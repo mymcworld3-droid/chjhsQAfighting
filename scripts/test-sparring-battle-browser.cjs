@@ -70,14 +70,24 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
     await x.locator('#tactical-combat [data-qy-verdict="correct"]').waitFor();
     await x.locator('#tactical-combat [data-modal] .tc-primary[data-dismiss]').click();
     await x.waitForFunction(()=>!document.querySelector('#tactical-combat [data-end]').disabled);
-    // Original station handlers remain in use; only actual commands are blocked.
+    // Original station handlers remain in use, now backed by B9 commands.
     await x.evaluate(()=>document.querySelector('#tactical-combat [data-weapon-choice]').click());
     assert.equal(await x.locator('#tactical-combat .tc-rw-inner [data-wheel-choice^="manual:"]').count(),1);
+    await x.evaluate(()=>document.querySelector('#tactical-combat .tc-rw-outer [data-wheel-action="move-menu"]').click());
+    const point=await x.evaluate(()=>{
+      const canvas=document.querySelector('#tactical-combat canvas'),r=canvas.getBoundingClientRect(),size=Math.min((r.width-20)/7,(r.height-24)/7);
+      return {x:Math.round((r.width-size*7)/2)+2.5*size,y:Math.round((r.height-size*7)/2)+3.5*size};
+    });
+    await x.locator('#tactical-combat canvas').click({position:point});
+    await x.waitForFunction(()=>document.querySelector('[data-sp-vital="self"]').textContent.includes('體力 9/10'));
+    await y.waitForFunction(()=>document.querySelector('[data-sp-vital="opponent"]').textContent.includes('體力 9/10'));
+    const stored=db.records.get(rooms.COLLECTIONS.matches+'/'+room.matchId).quiz.board;
+    assert.deepEqual([stored.actors[0].x,stored.actors[0].y],[2,3]);
     await x.locator('#tactical-combat [data-close]').click();
     await x.locator('#tactical-combat').waitFor({state:'hidden'});
     assert.equal(await x.locator('#tactical-combat [data-sparring-vitals]').count(),0);
     assert.equal(await x.evaluate(input=>window.openTacticalCombat('sparring-preview',input),inputs[0]),true);
-    await x.waitForFunction(()=>document.querySelector('[data-sp-vital="self"]').textContent.includes('體力 10/10'));
+    await x.waitForFunction(()=>document.querySelector('[data-sp-vital="self"]').textContent.includes('體力 9/10'));
     await x.locator('#tactical-combat [data-close]').click();
     await y.evaluate(()=>{sessionStorage.testUid='u3';window.dispatchEvent(new Event('xiuxian:sparring-auth-changed'));});
     await y.locator('#tactical-combat').waitFor({state:'hidden'});
