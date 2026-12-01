@@ -517,7 +517,7 @@ async function generateQuiz(req, res) {
         prepareQuestion:(db,uid)=>sparringQuiz.prepare(db,uid,{matchId:req.body.matchId,seatId:req.body.seatId}),
         commitQuestion:(db,uid,context,parsed)=>sparringQuiz.commit(db,uid,context,parsed),
         commitAdaptiveQuestion:(db,uid,context,q)=>sparringQuiz.commit(db,uid,context,q,{adaptive:true})
-    }:tacticalCombat;
+    }:null;
     // 兼容前端可能傳來的 specificTopic 或 topic
     let { subject, level, rank, difficulty, knowledgeMap, specificTopic, topic, avoidQuestions, avoidQuestionMeta, quizMode, quizSessionId } = req.body || {};
     subject = String(subject || '').trim().slice(0, 40);
@@ -600,11 +600,11 @@ async function generateQuiz(req, res) {
     if (tacticalMode) {
         try {
             const uid = await verifyMainIdentity(req), db = playerRepository.resolve().db;
-            tacticalContext = {uid,db,...await tacticalProvider.prepareQuestion(db,uid,String(req.body?.roomId||''),Date.now(),req.body?.batchSlot===1?1:0)};
+            tacticalContext = {uid,db,...await (tacticalProvider||tacticalCombat).prepareQuestion(db,uid,String(req.body?.roomId||''),Date.now(),req.body?.batchSlot===1?1:0)};
             if(sparringMode&&tacticalContext.leaseId)req.__sparringQuizLease=tacticalContext;
             if(tacticalContext.adaptiveGame){
                 const q=await require('./adaptive-learning-engine-beta-game-bridge.cjs').prepare(db,uid,req,tacticalContext);
-                return res.json({tacticalQuestion:await tacticalProvider.commitAdaptiveQuestion(db,uid,tacticalContext,q),provider:'adaptive-beta'});
+                return res.json({tacticalQuestion:await (tacticalProvider||tacticalCombat).commitAdaptiveQuestion(db,uid,tacticalContext,q),provider:'adaptive-beta'});
             }
             if (tacticalContext.pending) return res.json({tacticalQuestion:tacticalContext.pending});
             if (tacticalContext.bankSource) {
@@ -631,7 +631,7 @@ async function generateQuiz(req, res) {
                 const parsed=pool[crypto.randomInt(pool.length)];
                 if(!tacticalContext.subject)
                     tacticalContext.subject=String(parsed.subject||'題庫').slice(0,40);
-                const question=await tacticalProvider.commitQuestion(
+                const question=await (tacticalProvider||tacticalCombat).commitQuestion(
                     tacticalContext.db,tacticalContext.uid,tacticalContext,parsed);
                 return res.json({tacticalQuestion:question,provider:'selected-bank'});
             }
@@ -1217,9 +1217,13 @@ async function generateQuiz(req, res) {
                             await verifyAndArchive(candidate,bankTarget);
                         });
                     }
-                    if (tacticalMode) {
+                    if(sparringMode){
                         const question=await tacticalProvider.commitQuestion(tacticalContext.db,tacticalContext.uid,tacticalContext,bankQuestion);
-                        if(!sparringMode)await questionQualityAnalytics.recordGenerated(playerRepository.resolve().db, bankQuestion.q, difficulty)
+                        return res.json({tacticalQuestion:question,provider:'ai-bank',model:'approved',fromAiBank:true});
+                    }
+                    if (tacticalMode) {
+                        const question=await tacticalCombat.commitQuestion(tacticalContext.db,tacticalContext.uid,tacticalContext,bankQuestion);
+                        await questionQualityAnalytics.recordGenerated(playerRepository.resolve().db, bankQuestion.q, difficulty)
                             .catch(()=>{});
                         return res.json({tacticalQuestion:question,provider:'ai-bank',model:'approved',fromAiBank:true});
                     }
@@ -1327,7 +1331,7 @@ async function generateQuiz(req, res) {
                 return res.json({bankFilled:true,stored,q:parsed.q});
             }
             if (tacticalMode) {
-                const question=await tacticalProvider.commitQuestion(tacticalContext.db,tacticalContext.uid,tacticalContext,parsed);
+                const question=await (tacticalProvider||tacticalCombat).commitQuestion(tacticalContext.db,tacticalContext.uid,tacticalContext,parsed);
                 if(!sparringMode)await trackDelivered();
                 if (tacticalArchiveTarget) {
                     const archive={...parsed};

@@ -84,7 +84,7 @@ test('B7 source mode uses saved bank scope, realtime and cancelled match denied'
 test('B7 cap retains only actual gain and bounded lazy advancement stops after sixty windows',async()=>{
   const h=await setup();let a=await h.question('u1','1');await h.answer('u1',a);a=await h.question('u1','2');await h.answer('u1',a);
   await h.end('u1');h.set(at+50000);await h.state('u2');await h.end('u2');
-  a=await h.question('u1','3');const s=await h.answer('u1',a);assert.equal(s.review.gain,0);
+  a=await h.question('u1','3');const s=await h.answer('u1',a,'A',2);assert.equal(s.review.gain,0);
   h.set(at+7000000);const done=await h.state('u1');assert.equal(done.phase,'finished');assert.equal(done.windows,60);
 });
 test('B7 production endpoint hard gate rejects before identity and generation route uses trusted provider',async()=>{
