@@ -46,17 +46,17 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
   // Two isolated browser accounts use the actual A2 handler, not fake room data.
   const contexts=[],errors=[];
   try{
-    async function player(uid,viewport){
+    async function player(uid,viewport,sync=false){
       const context=await browser.newContext({viewport});contexts.push(context);
       const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
       await page.route(base+'/sparring-a2-test',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles/gameplay-page.css"></head><body><section id="page-gameplay"><div class="gameplay-shell"><div class="gameplay-entries"><button id="existing">武器副本</button></div></div></section></body></html>'}));
       await page.goto(base+'/sparring-a2-test');
-      await page.evaluate(async uid=>{
+      await page.evaluate(async ({uid,sync})=>{
         sessionStorage.testUid=uid;
         const ui=await import('/cultivation/sparring-lobby.js');
         const api=await import('/cultivation/sparring-room-client.js');
-        ui.mountSparringPreview(document,{roomService:api.requestRoom});
-      },uid);
+        window.__controller=ui.mountSparringPreview(document,{roomService:api.requestRoom,...(sync?{subscribeRoom:api.subscribeRoom,currentUid:api.currentSparringUid}:{})});
+      },{uid,sync});
       await page.locator('#gameplay-sparring-entry').click();
       const root=page.locator('#sparring-lobby');
       await root.locator('[data-sp="create"]').waitFor();
@@ -138,6 +138,42 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
     await b.root.locator('[data-sp="leave"]').click();await b.root.locator('[data-sp-view="lobby"]').waitFor();
     await a.root.locator('[data-sp="refresh-room"]').click();
     await a.root.locator('[data-sp-view="lobby"]').waitFor();
+    // A5: two independent live clients; no manual refresh to see updates.
+    await a.page.evaluate(()=>window.__controller.destroy());await b.page.evaluate(()=>window.__controller.destroy());
+    const x=await player('u1',{width:360,height:640},true),y=await player('u2',{width:1280,height:720},true);
+    await x.root.locator('[data-sp="create"]').click();
+    await x.root.locator('[data-sp-settings] button[type="submit"]').click();
+    await x.root.locator('[data-sp-view="room"]').waitFor();
+    const liveCode=await x.root.locator('[data-sp-room-code]').textContent();
+    await y.root.locator('#sp-code').fill(liveCode);await y.root.locator('[data-sp-join] button').click();
+    await y.root.locator('[data-sp-view="room"]').waitFor();
+    await x.page.waitForFunction(()=>document.querySelector('[data-sp-count]').textContent==='2/2');
+    await x.root.locator('[data-sp="ready"]').click();await y.root.locator('[data-sp="ready"]').click();
+    await x.page.waitForFunction(()=>!document.querySelector('[data-sp="start"]').disabled);
+    await x.root.locator('[data-sp="edit-settings"]').click();
+    await x.root.locator('select[name="mapId"]').selectOption('ruins');
+    await x.root.locator('[data-sp-settings] button[type="submit"]').click();
+    await y.page.waitForFunction(()=>document.querySelector('[data-sp-room-settings]').textContent.includes('古陣遺墟'));
+    assert.equal(await y.root.locator('[data-sp-members] [data-ready="false"]').count(),2);
+    // Close/reopen and full page remount restore authoritative membership.
+    await y.page.keyboard.press('Escape');await y.root.waitFor({state:'hidden'});
+    await y.page.reload();
+    await y.page.evaluate(async()=>{const ui=await import('/cultivation/sparring-lobby.js'),api=await import('/cultivation/sparring-room-client.js');window.__controller=ui.mountSparringPreview(document,{roomService:api.requestRoom,subscribeRoom:api.subscribeRoom,currentUid:api.currentSparringUid});});
+    await y.page.locator('#gameplay-sparring-entry').click();
+    await y.root.locator('[data-sp-view="room"]').waitFor();
+    assert.equal(await y.root.locator('[data-sp-room-code]').textContent(),liveCode);
+    await x.root.locator('[data-sp="ready"]').click();await y.root.locator('[data-sp="ready"]').click();
+    await x.page.waitForFunction(()=>!document.querySelector('[data-sp="start"]').disabled);
+    await x.root.locator('[data-sp="start"]').click();
+    await y.page.waitForFunction(()=>document.querySelector('[data-sp-room-phase]').textContent.includes('場次已建立'));
+    await y.root.locator('[data-sp="leave"]').click();
+    await x.root.locator('[data-sp-view="lobby"]').waitFor();
+    await y.root.locator('[data-sp-view="lobby"]').waitFor();
+    await x.page.evaluate(()=>{sessionStorage.testUid='u3';window.dispatchEvent(new Event('xiuxian:user-data-ready'));});
+    await x.root.waitFor({state:'hidden'});
+    await x.page.locator('#gameplay-sparring-entry').click();
+    assert.equal(await x.root.locator('[data-sp-room-code]').textContent(),'');
+    await x.page.evaluate(()=>window.__controller.destroy());await y.page.evaluate(()=>window.__controller.destroy());
     assert.deepEqual(errors,[]);
   }finally{for(const context of contexts)await context.close();}
   console.log('Sparring A2 actual local API: private create, code join, refresh, guest leave, host close and expired code rejection passed.');

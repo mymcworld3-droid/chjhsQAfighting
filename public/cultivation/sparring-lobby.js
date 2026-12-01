@@ -21,14 +21,14 @@ const rules=s=>s.battleMode==='turnBased'
   :'不用答題；雙方同時行動，初始與上限體力 10，每秒恢復 1 點，單場 180 秒。';
 const tabs={lobby:'切磋大廳',friends:'好友',history:'對戰紀錄'};
 const fieldNames={visibility:'房間類型',battleMode:'戰鬥方式',powerMode:'戰力設定',mapId:'戰場'};
-export function mountSparringPreview(doc,{roomService=null}={}){
+export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,currentUid=null}={}){
   if(!doc?.defaultView)return null;
   if(mounted.has(doc))return mounted.get(doc);
   const target=doc.querySelector('#page-gameplay .gameplay-entries');
   if(!target)return null;
   const win=doc.defaultView;
   const link=doc.createElement('link');link.rel='stylesheet';link.id='sparring-preview-style';
-  link.href='/styles/sparring-lobby.css?v=20261201-a4';doc.head.append(link);
+  link.href='/styles/sparring-lobby.css?v=20261201-a5';doc.head.append(link);
   const entry=doc.createElement('button');entry.type='button';entry.id='gameplay-sparring-entry';
   entry.className='gameplay-dungeon-entry';entry.setAttribute('aria-haspopup','dialog');
   entry.setAttribute('aria-controls','sparring-lobby');
@@ -55,7 +55,43 @@ export function mountSparringPreview(doc,{roomService=null}={}){
   const $=selector=>root.querySelector(selector), notice=$('.sp-notice'), form=$('[data-sp-settings]');
   let focusBefore=null,room=null,pending=null,busy=false,generation=0,peerUid='',inviteDirty=false,editing=null;
   const reads=new Set(['status','list-public','list-friends','list-invites']);
-  const connected=typeof roomService==='function';
+  const connected=typeof roomService==='function', liveSync=connected&&typeof subscribeRoom==='function'&&typeof currentUid==='function';
+  let owner=liveSync?currentUid():'',streamStop=null,streamKey='',streamEpoch=0,restoreAbort=null,restoreEpoch=0,restoreAgain=false;
+  const retired=new Set();
+  const key=r=>r?r.id+':'+r.seatId:'';
+  function stopStream(){streamEpoch++;streamStop?.();streamStop=null;streamKey='';}
+  function stopRestore(){restoreEpoch++;restoreAbort?.abort();restoreAbort=null;}
+  function stopSync(){stopStream();stopRestore();}
+  function sameOwner(){if(!liveSync||currentUid()===owner)return true;reset();owner=currentUid();return false;}
+  function syncStream(){
+    if(!liveSync||!root.open||doc.hidden||!room||!owner||!sameOwner()){stopStream();return;}
+    const k=key(room);if(k===streamKey)return;
+    stopStream();streamKey=k;const epoch=streamEpoch;
+    try{streamStop=subscribeRoom(room,next=>{
+      if(epoch!==streamEpoch||!sameOwner()||!root.open||key(room)!==k||key(next)!==k||next.revision<=room.revision)return;
+      stopRestore();renderRoom(next,true);
+    },error=>{if(epoch===streamEpoch&&sameOwner()&&root.open)announce(error.message);},error=>{
+      if(epoch!==streamEpoch||!sameOwner())return;
+      retired.add(k);stopSync();renderRoom(null,true);
+      if(error.status===401||error.status===403){announce(error.message);return;}
+      if(busy)restoreAgain=true;else void restore();
+    });}catch(error){stopStream();if(root.open)announce(error.message);}
+  }
+  async function restore(){
+    if(!liveSync||!root.open||doc.hidden||!sameOwner()||!owner)return;
+    if(busy){restoreAgain=true;return;}
+    stopRestore();const epoch=restoreEpoch,token=generation,controller=new AbortController();restoreAbort=controller;
+    const prior=room;
+    try{
+      const result=await roomService('status',{},controller.signal);
+      if(epoch!==restoreEpoch||token!==generation||!sameOwner()||!root.open||doc.hidden)return;
+      const next=result.room||null;
+      if(next&&next.viewerUid!==owner)return;
+      if(prior&&!next)retired.add(key(prior));
+      renderRoom(next,true);syncStream();
+    }catch(error){if(epoch===restoreEpoch&&token===generation&&sameOwner()&&root.open&&!controller.signal.aborted)announce(error.message||'切磋房間恢復失敗');}
+    finally{if(restoreAbort===controller)restoreAbort=null;}
+  }
   if(connected){
     $('[data-sp="refresh"]').hidden=false;
     for(const key of ['list-public','list-friends','list-invites','room-friends'])$('[data-sp="'+key+'"]').hidden=false;
@@ -85,10 +121,15 @@ export function mountSparringPreview(doc,{roomService=null}={}){
       (selected.querySelector('button,select,input')||$('[data-sp-tab="'+view+'"]'))?.focus();
     }
   }
-  function renderRoom(next){
+  function renderRoom(next,background=false){
+    if(liveSync&&next&&(next.viewerUid!==owner||retired.has(key(next))))return;
+    const prior=room,same=key(prior)===key(next);
+    if(next&&same&&next.revision<prior.revision){if(background)return;next=prior;}
+    if(background&&next&&same&&next.revision===prior.revision)return;
+    if(liveSync&&!same){stopStream();if(prior)retired.add(key(prior));}
     room=next;
     if(!root.open)return;
-    if(!room){editing=null;show('lobby');return;}
+    if(!room){if(prior||!background){editing=null;show('lobby');}updateBusy();return;}
     $('[data-sp-room-title]').textContent=({private:'私人',public:'公開',friends:'好友'}[room.visibility]||'')+'切磋房間';
     $('[data-sp-room-code]').textContent=room.code;
     $('[data-sp-count]').textContent=room.members.length+'/2';
@@ -101,7 +142,8 @@ export function mountSparringPreview(doc,{roomService=null}={}){
     const reserved=!!room.matchId;
     $('[data-sp-room-phase]').textContent=reserved?'場次已建立（待戰力快照與戰鬥引擎接入），尚未開放實戰。':room.status==='ready'?'雙方已準備，等待房主開始。':'雙方準備後可建立場次；修改設定會取消雙方準備。';
     $('[data-sp="leave"]').textContent=reserved?'取消場次並退出':'退出房間';
-    editing=null;show('room');updateBusy();
+    if(!background||!same||room.matchId&&!prior?.matchId){editing=null;show('room');}
+    updateBusy();syncStream();
   }
   function row(container,text,actions){
     const line=doc.createElement('div');line.className='sp-discovery-row';
@@ -149,7 +191,8 @@ export function mountSparringPreview(doc,{roomService=null}={}){
     $('[data-sp="retry"]').disabled=busy;
   }
   async function send(action,payload={}){
-    if(!connected||busy)return;
+    if(!connected||busy||!sameOwner())return;
+    if(action==='status'&&liveSync){void restore();return;}
     if(!reads.has(action)&&pending){
       announce('上次操作尚未確認，請先重試。');return;
     }
@@ -161,10 +204,12 @@ export function mountSparringPreview(doc,{roomService=null}={}){
   }
   async function execute(request){
     if(!connected||busy||!request)return;
-    const token=generation;busy=true;updateBusy();
+    const token=generation;if(liveSync&&!sameOwner())return;
+    if(liveSync&&!reads.has(request.action))stopRestore();
+    busy=true;updateBusy();
     try{
       const result=await roomService(request.action,request.payload);
-      if(token!==generation)return;
+      if(token!==generation||!sameOwner())return;
       if(request===pending)pending=null;
       if(request.action==='list-public')renderPublic(result.rooms||[]);
       else if(request.action==='list-friends')renderFriends(result.friends||[]);
@@ -173,30 +218,34 @@ export function mountSparringPreview(doc,{roomService=null}={}){
         if(root.open)announce(request.action==='invite'?'切磋邀請已送出':request.action==='decline'?'已拒絕邀請':'已撤銷邀請');
         inviteDirty=true;
       }else{
-        renderRoom(result.room||null);
+        const next=result.room||null;
+        if(liveSync&&result.replayed&&!next&&request.action!=='leave'){restoreAgain=true;}
+        else renderRoom(next);
         if(request.action==='accept')inviteDirty=true;
       }
     }catch(error){
-      if(token!==generation)return;
+      if(token!==generation||!sameOwner())return;
       if(request===pending&&Number(error?.status)>=400&&Number(error?.status)<500)pending=null;
+      if(liveSync&&error?.status===409)restoreAgain=true;
       if(root.open)announce(error?.message||'切磋房間連線失敗');
     }finally{
-      if(token===generation){busy=false;updateBusy();if(inviteDirty&&root.open){inviteDirty=false;void send('list-invites');}}
+      if(token===generation){busy=false;updateBusy();if(restoreAgain&&root.open){restoreAgain=false;void restore();}if(inviteDirty&&root.open){inviteDirty=false;void send('list-invites');}}
     }
   }
   function open(view='lobby',peerName='',targetUid=''){
     if(!root.open){
+      if(liveSync&&!sameOwner())owner=currentUid();
       focusBefore=doc.activeElement;
       peerUid=targetUid;$('[data-sp="invite-peer"]').hidden=!connected||!peerUid;
       $('[data-sp-peer]').textContent=peerName?'邀請對象：'+peerName:'';
       form.reset();$('[data-sp-join]').reset();updateRules();show(view,false);root.showModal();
       $('[data-sp="close"]').focus();
-      if(connected){if(room&&view==='lobby')renderRoom(room);if(view==='lobby')void send('status');else if(view==='friends')void send('list-invites');updateBusy();}
+      if(connected){if(room&&view==='lobby')renderRoom(room);if(liveSync){void restore();syncStream();}else if(view==='lobby')void send('status');if(view==='friends')void send('list-invites');updateBusy();}
     }
   }
   function close(){if(root.open)root.close();}
   entry.addEventListener('click',()=>open());
-  root.addEventListener('close',()=>{editing=null;form.elements.namedItem('visibility').disabled=false;peerUid='';$('[data-sp="invite-peer"]').hidden=true;announce();$('[data-sp-peer]').textContent='';form.reset();$('[data-sp-join]').reset();show('lobby',false);if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});focusBefore=null;});
+  root.addEventListener('close',()=>{stopSync();restoreAgain=false;editing=null;form.elements.namedItem('visibility').disabled=false;peerUid='';$('[data-sp="invite-peer"]').hidden=true;announce();$('[data-sp-peer]').textContent='';form.reset();$('[data-sp-join]').reset();show('lobby',false);if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});focusBefore=null;});
   root.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button||!root.contains(button))return;
     if(button.dataset.spTab){if(button.dataset.spTab==='lobby'&&room)renderRoom(room);else show(button.dataset.spTab);if(connected&&button.dataset.spTab==='friends')void send('list-invites');return;}
@@ -232,12 +281,21 @@ export function mountSparringPreview(doc,{roomService=null}={}){
     for(const item of friendEntries)if(!item.isConnected)friendEntries.delete(item);
   }
   win.addEventListener('xiuxian:sparring-friend-profile',friend);
-  const onInvite=()=>{if(!connected)return;entry.setAttribute('data-sp-unread','true');if(root.open){if(busy)inviteDirty=true;else void send('list-invites');}};
+  async function refreshInvitesQuiet(){
+    const token=generation;
+    try{const result=await roomService('list-invites',{});if(token===generation&&sameOwner()&&root.open)renderInvites(result.invites||[]);}
+    catch(error){if(token===generation&&sameOwner()&&root.open)announce(error.message||'切磋邀請讀取失敗');}
+  }
+  const onInvite=()=>{if(!connected||!sameOwner())return;entry.setAttribute('data-sp-unread','true');if(root.open){if(liveSync)void refreshInvitesQuiet();else if(busy)inviteDirty=true;else void send('list-invites');}};
   win.addEventListener('xiuxian:sparring-invite',onInvite);
-  function reset(){generation++;room=null;editing=null;pending=null;busy=false;peerUid='';inviteDirty=false;entry.removeAttribute('data-sp-unread');$('[data-sp="invite-peer"]').hidden=true;for(const key of ['public','friends','invites'])$('[data-sp-'+key+']').replaceChildren();updateBusy();$('[data-sp-room-code]').textContent='';$('[data-sp-members]').replaceChildren();$('[data-sp-room-settings]').textContent='';$('[data-sp-room-expiry]').textContent='';$('[data-sp-count]').textContent='';close();form.reset();$('[data-sp-join]').reset();$('[data-sp-peer]').textContent='';for(const item of friendEntries)item.remove();friendEntries.clear();}
+  function reset(){generation++;stopSync();retired.clear();restoreAgain=false;if(liveSync)owner=currentUid();room=null;editing=null;pending=null;busy=false;peerUid='';inviteDirty=false;entry.removeAttribute('data-sp-unread');$('[data-sp="invite-peer"]').hidden=true;for(const key of ['public','friends','invites'])$('[data-sp-'+key+']').replaceChildren();updateBusy();$('[data-sp-room-code]').textContent='';$('[data-sp-members]').replaceChildren();$('[data-sp-room-settings]').textContent='';$('[data-sp-room-expiry]').textContent='';$('[data-sp-count]').textContent='';close();form.reset();$('[data-sp-join]').reset();$('[data-sp-peer]').textContent='';for(const item of friendEntries)item.remove();friendEntries.clear();}
   const pageSwitch=event=>{if(event.detail?.pageId&&event.detail.pageId!=='page-gameplay')close();};
   win.addEventListener('xiuxian:page-switched',pageSwitch);
   win.addEventListener('xiuxian:user-data-ready',reset);
-  const controller={entry,root,open,close,destroy(){reset();win.removeEventListener('xiuxian:sparring-friend-profile',friend);win.removeEventListener('xiuxian:sparring-invite',onInvite);win.removeEventListener('xiuxian:page-switched',pageSwitch);win.removeEventListener('xiuxian:user-data-ready',reset);root.remove();entry.remove();link.remove();mounted.delete(doc);}};
+  const visibility=()=>{if(doc.hidden)stopSync();else if(root.open&&sameOwner()){void restore();syncStream();}};
+  const pageHide=()=>stopSync();
+  const pageShow=()=>{if(root.open&&sameOwner()){void restore();syncStream();}};
+  doc.addEventListener('visibilitychange',visibility);win.addEventListener('pagehide',pageHide);win.addEventListener('pageshow',pageShow);
+  const controller={entry,root,open,close,destroy(){reset();doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pageHide);win.removeEventListener('pageshow',pageShow);win.removeEventListener('xiuxian:sparring-friend-profile',friend);win.removeEventListener('xiuxian:sparring-invite',onInvite);win.removeEventListener('xiuxian:page-switched',pageSwitch);win.removeEventListener('xiuxian:user-data-ready',reset);root.remove();entry.remove();link.remove();mounted.delete(doc);}};
   mounted.set(doc,controller);return controller;
 }

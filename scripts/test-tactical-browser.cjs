@@ -19,6 +19,21 @@ async function main(){
   app.post('/api/sparring/room',require('../sparring-room-api.cjs').createHandler({enabled:true,resolveA:()=>({db:sparringDb}),verify:async req=>{
     const uid=req.get('x-test-user');if(!['u1','u2','u3'].includes(uid))throw Object.assign(Error('test identity required'),{status:401});return uid;
   }}));
+  // Test-only snapshot adapter for the serialized in-memory fixture.
+  const originalCollection=sparringDb.collection.bind(sparringDb);
+  sparringDb.collection=name=>{
+    const c=originalCollection(name),originalDoc=c.doc.bind(c);
+    c.doc=id=>{
+      const r=originalDoc(id);r.onSnapshot=(next,error)=>{
+        let stopped=false,last=null;
+        const tick=async()=>{try{const snap=await r.get();const signature=JSON.stringify(snap.data());if(!stopped&&signature!==last){last=signature;next(snap);}}catch(e){if(!stopped)error(e);}};
+        const timer=setInterval(tick,40);void tick();return ()=>{stopped=true;clearInterval(timer);};
+      };return r;
+    };return c;
+  };
+  app.post('/api/sparring/stream',require('../sparring-room-api.cjs').createStreamHandler({enabled:true,resolveA:()=>({db:sparringDb}),verify:async req=>{
+    const uid=req.get('x-test-user');if(!['u1','u2','u3'].includes(uid))throw Object.assign(Error('test identity required'),{status:401});return uid;
+  }}));
   const legacy=fs.readFileSync(path.join(__dirname,'../public/main-legacy.js'),'utf8');
   const index=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
   const mathDir=process.env.TACTICAL_MATHJAX_DIR,mathStart=index.indexOf('window.MathJax = {');

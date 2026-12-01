@@ -357,4 +357,4 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
   }
   fail('房間或場次識別碼配置失敗，請重試',503);
 }
-module.exports={COLLECTIONS:C,TTL_MS,INVITE_TTL_MS,MAX_PUBLIC,MAX_INVITES,perform,parse,newCandidate,codeKey,receiptKey};
+module.exports={COLLECTIONS:C,TTL_MS,INVITE_TTL_MS,MAX_PUBLIC,MAX_INVITES,perform,parse,newCandidate,codeKey,receiptKey,streamView:view};
