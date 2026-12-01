@@ -3,9 +3,9 @@ module.exports=async function({make,db,rooms,assert,path,output}){
   let seq=0;
   const op=()=>('b8-browser-'+(++seq));
   const run=(uid,action,data={})=>rooms.perform(db,uid,{action,...(action==='status'?{}:{operationId:op()}),...data});
-  const M=require('../public/cultivation/manual-rules.js');
   // Explicit QA fixture: one owned low-level weapon and one unarmed player.
-  await db.collection('tacticalManuals').doc('u1').set({weaponIds:['sword-wind',null],books:{'sword-wind':{exp:0,refinement:0}}});
+  db.records.set('tacticalManuals/u1',{weaponIds:['sword-wind',null],books:{'sword-wind':{exp:0,refinement:0}}});
+  db.records.delete('tacticalManuals/u2');
   const a=(await run('u1','create',{settings:{powerMode:'fair'}})).room;
   const b=(await run('u2','join',{code:a.code})).room;
   for(const uid of ['u1','u2']){
@@ -21,17 +21,25 @@ module.exports=async function({make,db,rooms,assert,path,output}){
       assert.equal(await v.evaluate(input=>window.openTacticalCombat('sparring-preview',input),inputs[i]),false);
       assert.equal(await v.evaluate(async input=>{window.QA_SPARRING_PUBLIC_ENABLED=true;return window.openTacticalCombat('sparring-preview',input);},inputs[i]),true);
       await v.locator('#tactical-combat[data-battle-shell-mode="sparring"] canvas').waitFor();
+      await v.waitForFunction(()=>{const root=document.querySelector('#tactical-combat');return getComputedStyle(root.querySelector('[data-sparring-vitals]')).display==='grid'&&getComputedStyle(root.querySelector('.tc-quarter-action')).position==='absolute';});
       const layout=await v.evaluate(()=>{
         const r=document.querySelector('#tactical-combat'),box=s=>{const a=r.querySelector(s).getBoundingClientRect();return {x:a.x,y:a.y,w:a.width,h:a.height,right:a.right,bottom:a.bottom};};
         return {canvas:box('canvas'),energy:box('.tc-quarter-energy'),action:box('.tc-quarter-action'),hud:box('[data-sparring-vitals]'),
           self:r.querySelector('[data-sp-vital="self"]').textContent,other:r.querySelector('[data-sp-vital="opponent"]').textContent,
           target:r.dataset.battleTarget,rails:r.querySelectorAll('.tc-rw-inner,.tc-rw-outer').length,
-          close:!!r.querySelector('[data-close]')};
+          close:!!r.querySelector('[data-close]'),dial:parseFloat(getComputedStyle(r.querySelector('.tc-quarter-action')).width),viewport:innerWidth, end:box('[data-end]')};
       });
       assert.equal(layout.target,'direct');assert.equal(layout.rails,2);assert.ok(layout.close);
       assert.ok(layout.self.includes('2,000 / 2,000')&&layout.other.includes('2,000 / 2,000'));
       assert.ok(Math.abs(layout.energy.bottom-layout.canvas.bottom)<2&&Math.abs(layout.action.bottom-layout.canvas.bottom)<2);
-      assert.ok(layout.hud.bottom<=layout.canvas.y+2);
+      assert.ok(layout.hud.bottom<=layout.canvas.y+2,JSON.stringify(layout));
+      assert.ok(Math.abs(layout.energy.x-layout.canvas.x)<2&&Math.abs(layout.action.right-layout.canvas.right)<2,JSON.stringify(layout));
+      assert.ok(layout.end.bottom<=layout.canvas.bottom+2&&layout.end.right<=layout.canvas.right+2,JSON.stringify(layout));
+      assert.ok(Math.abs(layout.energy.w-layout.action.w)<2,JSON.stringify(layout));
+      await v.locator('#tactical-combat [data-loadout-toggle]').click();
+      assert.match(await v.locator('#tactical-combat [data-loadout-menu]').textContent(),/本場配置已鎖定/);
+      assert.equal(await v.locator('#tactical-combat [data-loadout-menu] button').count(),0);
+      await v.locator('#tactical-combat [data-loadout-toggle]').click();
       await v.screenshot({path:path.join(output,i?'sparring-b8-landscape.png':'sparring-b8-portrait.png')});
     }
     assert.equal(await x.locator('#tactical-combat [data-weapon-choice]').count(),1);
@@ -39,6 +47,7 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     await x.locator('#tactical-combat [data-quiz]').click();
     await x.locator('#tactical-combat [data-choice]').first().waitFor();
     assert.ok(await x.locator('#tactical-combat [data-sparring-vitals]').isVisible());
+    assert.ok(await x.evaluate(()=>{const root=document.querySelector('#tactical-combat'),hud=root.querySelector('[data-sparring-vitals]').getBoundingClientRect(),modal=root.querySelector('[data-modal]').getBoundingClientRect();return hud.bottom<=modal.top+2;}));
     assert.match(await x.locator('#tactical-combat [data-question-text]').textContent(),/QA u1/);
     await x.screenshot({path:path.join(output,'sparring-b8-quiz-portrait.png')});
     await x.locator('#tactical-combat [data-choice]').filter({hasText:'3'}).click();
@@ -57,8 +66,12 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     await x.locator('#tactical-combat [data-close]').click();
     await x.locator('#tactical-combat').waitFor({state:'hidden'});
     assert.equal(await x.locator('#tactical-combat [data-sparring-vitals]').count(),0);
+    assert.equal(await x.evaluate(input=>window.openTacticalCombat('sparring-preview',input),inputs[0]),true);
+    await x.waitForFunction(()=>document.querySelector('[data-sp-vital="self"]').textContent.includes('體力 10/10'));
+    await x.locator('#tactical-combat [data-close]').click();
     await y.evaluate(()=>{sessionStorage.testUid='u3';window.dispatchEvent(new Event('xiuxian:sparring-auth-changed'));});
     await y.locator('#tactical-combat').waitFor({state:'hidden'});
+    console.log('B8 portrait and landscape shared controls, readonly weapons, dual vitals, quiz overlay and resume passed.');
   }finally{
     await x.page.close();await y.page.close();
     await run('u1','leave',{roomId:r.id,seatId:r.seatId});

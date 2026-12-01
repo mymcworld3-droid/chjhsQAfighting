@@ -38,7 +38,7 @@ const localUser=()=>window.getCurrentUserData?.()||{};
 let battleChannel='pve',weaponDungeonSelection=null;
 const isDemonDomain=()=>battleChannel==='demon-domain';
 const isSparring=()=>battleChannel==='sparring-preview';
-let sparringInput=null,sparringAbort=null,sparringRead=false,sparringFailures=0,sparringQuestion=null,sparringRound=0;
+let sparringInput=null,sparringAbort=null,sparringRead=false,sparringFailures=0,sparringQuestion=null,sparringRound=0,sparringHudObserver=null;
 let demonClock=null;
 let root=null,keyboardGuard=null,renderer=null,beastInspector=null,sealInspector=null,state=null,mode='pve',map='courtyard',action='move',selection=null,trialEntry=null;
 let attackChoice='attack',selectedManualSkill='',wheelIgnoreClickUntil=0;
@@ -196,6 +196,14 @@ async function confirmLiveManualXp(delta){
 function renderBattleLoadouts(){
   const toggle=$('[data-loadout-toggle]'),menu=$('[data-loadout-menu]');
   if(!toggle||!menu)return;
+  if(isSparring()){
+    const actor=myActor(),active=!!actor;
+    toggle.hidden=!active;toggle.disabled=modalOpen;toggle.textContent='武器 '+(actor?.manualWeaponIds?.filter(Boolean).length||0)+'/2';
+    toggle.setAttribute('aria-expanded',String(active&&loadoutMenuOpen));
+    menu.hidden=!active||!loadoutMenuOpen;
+    if(!menu.hidden)menu.innerHTML='<strong>戰場武器裝備</strong><small>本場配置已鎖定，僅供查看。</small>'+currentWeaponIds(actor).map((id,i)=>'<div class="tc-weapon-manage-slot"><span>第 '+(i+1)+' 欄 · '+esc(Manuals.BY_BOOK[id]?.name||'空白武器欄')+'</span><small>'+esc((Manuals.BY_BOOK[id]?.skills||[]).filter(skill=>actor.manualSkills.includes(skill.id)).map(skill=>skill.name).join(' · '))+'</small></div>').join('');
+    return;
+  }
   const active=!isDemonDomain()&&state?.status==='active'&&state.mode==='pve',actor=myActor();
   const index=Number.isInteger(actor?.manualLoadoutIndex)?actor.manualLoadoutIndex:
     (battleLoadouts?.activeLoadout??0);
@@ -406,7 +414,7 @@ function ensure(){
     if(b.closest('.tc-quarter-action')&&Date.now()<wheelIgnoreClickUntil)return;
     if(isSparring()&&b.dataset.choice!==undefined){void sparringAnswer(Number(b.dataset.choice));return;}
     if(isSparring()&&b.hasAttribute('data-next-pair-question')){hideModal();void question();return;}
-    if(isSparring()&&b.matches('[data-submit-pair],[data-question-helper-for],[data-question-report-for],[data-pair-whiteboard-for],[data-loadout-toggle],[data-loadout-index],[data-battle-unequip],[data-battle-equip],[data-battle-weapon-picker],[data-forfeit]'))return;
+    if(isSparring()&&b.matches('[data-submit-pair],[data-question-helper-for],[data-question-report-for],[data-pair-whiteboard-for],[data-loadout-index],[data-battle-unequip],[data-battle-equip],[data-battle-weapon-picker],[data-forfeit]'))return;
     if(b.hasAttribute('data-beast-toggle')){sealInspector?.dismiss();loadoutMenuOpen=false;renderBattleLoadouts();}
     if(sealInspector?.handleButton(b))return;
     if(beastInspector?.handleButton(b))return;
@@ -2397,7 +2405,7 @@ async function open(nextMode='pve',options={}){
 function close(){
   if(!root)return;
   clearWeaponToast();
-  if(isSparring()){sparringAbort?.abort();sparringAbort=null;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
+  if(isSparring()){sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
   removeDungeonPortal();
   warmedCombatAudioRoomId='';
   const completedFirstStage=mode==='pve'&&state?.trial?.stage===1&&state.status==='finished'&&
@@ -2424,17 +2432,20 @@ export {open as openTacticalCombat};
    keyboard handlers are used unchanged. No tactical action or rewards. */
 function renderSparringVitals(){
   let hud=$('[data-sparring-vitals]');
-  if(!hud){hud=document.createElement('section');hud.dataset.sparringVitals='';hud.setAttribute('aria-label','雙方生命與護盾');$('[data-main]').before(hud);}
+  if(!hud){hud=document.createElement('section');hud.dataset.sparringVitals='';hud.setAttribute('aria-label','雙方生命與護盾');$('[data-main]').before(hud);
+    if(typeof ResizeObserver==='function'){sparringHudObserver=new ResizeObserver(()=>{if(isSparring()&&opened&&hud.isConnected)positionSparringQuiz(hud);});sparringHudObserver.observe(hud);sparringHudObserver.observe($('.tc-top'));}
+  }
   const fighters=[myActor(),state.actors.find(a=>a.uid!==uid)];
   hud.innerHTML=fighters.map((a,i)=>'<article data-sp-vital="'+(i?'opponent':'self')+'"><header><b>'+esc((i?'對手':'我方')+' · '+a.name)+'</b><span>'+esc(globalThis.QABattlePresentation.health(a).text)+'</span></header>'+globalThis.QABattlePresentation.healthMarkup(a,{kind:i?'enemy':'player',label:i?'對手生命':'我方生命'})+'<small>'+esc(a.realm||'')+' · 護盾 '+a.shield+' · 體力 '+a.stamina+'/10</small></article>').join('');
-  root.style.setProperty('--sp-quiz-top',Math.ceil(hud.getBoundingClientRect().bottom-root.getBoundingClientRect().top)+'px');
+  positionSparringQuiz(hud);
 }
+function positionSparringQuiz(hud){root.style.setProperty('--sp-quiz-top',Math.ceil(hud.getBoundingClientRect().bottom-root.getBoundingClientRect().top)+'px');}
 function applySparring(next,e,account){
   const b=next?.battle;
   if(!valid(e,account)||!isSparring()||!b||b.viewerUid!==account||b.id!==sparringInput?.matchId||b.sparringPreview!==true||
     !Number.isSafeInteger(b.revision)||!Array.isArray(b.actors)||b.actors.length!==2||!b.actors.some(a=>a.uid===account))return false;
   if(state&&b.revision<state.revision)return false;
-  if(state&&b.revision===state.revision){clockOffset=b.serverNowMs-Date.now();updateClock();return true;}
+  if(state&&b.revision===state.revision){if(b.serverNowMs>=state.serverNowMs){state={...state,serverNowMs:b.serverNowMs};clockOffset=b.serverNowMs-Date.now();}updateClock();return true;}
   const sameRound=state?.quizRound===b.quizRound;
   if(!sameRound||state?.turnUid!==b.turnUid||state?.phase!==b.phase)selection=null;
   state=b;clockOffset=b.serverNowMs-Date.now();
@@ -2497,7 +2508,7 @@ export async function openSparringPreview({matchId,seatId}={}){
   const account=getMainUser()?.uid;if(!account)return false;
   uid=account;mode='pvp';battleChannel='sparring-preview';root.dataset.mode='pvp';state=null;
   action='move';attackChoice='attack';selectedManualSkill='';selectedWeaponSlot=-1;selectedWeaponId='';selection=null;
-  lastTrigger=document.activeElement;epoch++;opened=true;busy=false;op=0;appliedOp=0;sparringFailures=0;
+  lastTrigger=document.activeElement;epoch++;opened=true;busy=false;op=0;appliedOp=0;sparringFailures=0;loadoutMenuOpen=false;deadlineSyncAt=0;
   sparringInput={matchId,seatId};sparringAbort=new AbortController();root.hidden=true;
   const e=epoch;
   try{

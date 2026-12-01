@@ -7,3 +7,5 @@
 - 未合併 main、不部署 Render；B6資料來源加固、B7真實AI/自適應逾時、Firestore規則、限流清理等正式開放阻礙保留。
 
 首輪CI：B8投影測試通過；三個原玩法測試因共用函式新增條件的位置而失敗。補強保留原 canQuestion、preload guard、close 清理順序，並禁止預覽進入正式結算、隱藏工具操作，加上背景讀取失敗退避。
+
+B8補驗收：前次完整log確認測試記憶體doc沒有set；改用既有records fixture。唯讀配置沿用原入口，顯示鎖定武器/技能且無修改按鈕。HUD ResizeObserver 更新答題modal頂端，等版號/時間防倒退；補控制幾何、唯讀、答題HUD、重新進入及帳號切換測試。未通過前不進B9。
