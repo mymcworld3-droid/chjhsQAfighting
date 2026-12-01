@@ -44,7 +44,7 @@ async function boot(frame){
    const settings=nav.querySelector('[data-target="page-settings"]');
    for(const label of ['修煉','歷練','仙盟','洞天','管理']){
      const b=settings.cloneNode(true);b.removeAttribute('onclick');b.removeAttribute('data-target');b.classList.remove('active-nav-btn');
-     b.querySelector('span[data-i18n]').removeAttribute('data-i18n');b.querySelector('span:last-child').textContent=label;
+     const text=b.querySelector('span[data-i18n]');text.removeAttribute('data-i18n');text.textContent=label;
      nav.insertBefore(b,settings);
    }
    const values={'xiuxian-realm':'真仙','xiuxian-sub':'榜上仙位','xiuxian-score':'5,975 修為','xiuxian-next':'已成真仙',
@@ -91,6 +91,30 @@ async function reach(frame,selector){
  assert(m.y>=-1&&m.bottom<=m.navTop+1&&m.hit,selector+' must be reachable above rail '+JSON.stringify(m));
  return m;
 }
+async function checkContrast(page){
+ const pairs=[
+   ['#home-trial-ecology-name','#3a3835'],['#home-trial-ecology-stage','#3a3835'],
+   ['#home-answer-bonus','#3a3835'],['#btn-home-free-quiz','#3a3835'],
+   ['#btn-home-start .font-sci','#b18a51'],['#btn-home-start .font-mono','#b18a51'],
+   ['#quest-spotlight-title','#52412a'],['#xiuxian-panel .xiuxian-realm','#30281d'],
+   ['[data-home-action="meditation"]','#3a3022'],['[data-home-action="learning"]','#3a3022'],
+   ['[data-home-action="demon-domain"]','#422c25']
+ ];
+ // Conservative representative backdrops: translucent dark text scrims over white,
+ // or the lightest dark / darkest gold stops of the actual CSS gradients.
+ const luminance=rgb=>rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+   .reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+ const results=[];
+ for(const [selector,bg] of pairs){
+   const fg=await page.locator(selector).evaluate(el=>getComputedStyle(el).color);
+   const rgb=fg.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number);
+   const back=bg.slice(1).match(/.{2}/g).map(x=>parseInt(x,16));
+   const a=luminance(rgb),b=luminance(back),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+   assert(ratio>=4.5,selector+' contrast '+ratio.toFixed(2)+' < 4.5');
+   results.push({selector,foreground:fg,assumedBackground:bg,ratio:Number(ratio.toFixed(2))});
+ }
+ return results;
+}
 async function main(){
  fs.mkdirSync(out,{recursive:true});
  const tw=(await postcss([tailwind({content:[{raw:html,extension:'html'}]})]).process('@tailwind base;@tailwind components;@tailwind utilities;',{from:undefined})).css;
@@ -130,7 +154,7 @@ async function main(){
          assert.deepEqual(await styles(page),await styles(before),engine+' '+device+' protected computed styles');
          await before.close();
          const scene=page.locator('#home-trial-ecology-image');
-         await scene.evaluate(img=>img.decode());
+         await page.waitForFunction(()=>{const img=document.getElementById('home-trial-ecology-image');return img?.complete&&img.naturalWidth>0;});
          assert.equal(await scene.getAttribute('loading'),'lazy');
          assert.equal(await page.locator('#home-trial-ecology-image').count(),1);
          assert.equal(await page.locator('.home-scene-backdrop').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
@@ -146,6 +170,7 @@ async function main(){
            return {width:innerWidth,documentWidth:document.documentElement.scrollWidth,mainWidth:main.clientWidth,mainScrollWidth:main.scrollWidth,homeLeft:r.left,homeRight:r.right};
          });
          assert(geometry.documentWidth<=geometry.width+1&&geometry.mainScrollWidth<=geometry.mainWidth+1,JSON.stringify(geometry));
+         const contrast=await checkContrast(page);
          await page.screenshot({path:path.join(out,engine+'-'+device+'.png'),animations:'disabled'});
          for(const selector of controls)await reach(page,selector);
          await page.locator('.home-records>summary').click();assert.equal(await page.locator('.home-records').getAttribute('open'),'');
@@ -164,18 +189,17 @@ async function main(){
          const frame=await handle.contentFrame();
          await frame.waitForSelector('#page-home',{state:'attached'});await boot(frame);
          const fit=await page.evaluate(()=>window.QAGameStage.getState());
-         assert(fit.width<=innerWidthOr(width)+1&&fit.height<=height+1);
+         assert(fit.width<=width+1&&fit.height<=height+1);
          await reach(frame,'#btn-home-start');
          await frame.locator('main').evaluate(el=>el.scrollTop=0);
          await page.locator('#game-stage').screenshot({path:path.join(out,engine+'-'+device+'-stage.png'),animations:'disabled'});
-         snapshots.push({engine,device,geometry,fit});
+         snapshots.push({engine,device,geometry,fit,contrast});
          fs.writeFileSync(path.join(out,'geometry.json'),JSON.stringify(snapshots,null,2));
-         console.log('PASS '+engine+' '+device+' protected styles, geometry, motion, fixture clicks and stage fit');
+         console.log('PASS '+engine+' '+device+' protected styles, geometry, representative contrast, motion, fixture clicks and stage fit');
          await ctx.close();
        }
      }finally{await browser.close();}
    }
  }finally{server.close();}
 }
-function innerWidthOr(width){return width;}
 main().catch(error=>{console.error(error);process.exitCode=1;});
