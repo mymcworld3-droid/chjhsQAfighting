@@ -1715,6 +1715,8 @@ body.ui-cleanup #page-home .home-shortcut-column [data-home-action="demon-domain
   touch-action:manipulation;
   transition:transform 120ms ease-out,border-color 120ms ease-out!important;
 }
+body.ui-cleanup #page-home .home-practice #btn-home-start{min-height:max(44px,clamp(52px,9dvh,82px))!important}
+@media(prefers-reduced-motion:no-preference){
 body.ui-cleanup #page-home .home-practice #btn-home-start:not(:disabled):not([aria-disabled="true"]):active,
 body.ui-cleanup #page-home .home-practice #btn-home-free-quiz:not(:disabled):not([aria-disabled="true"]):active,
 body.ui-cleanup #page-home .home-daily-progress #quest-spotlight:not(:disabled):not([aria-disabled="true"]):active,
@@ -1723,6 +1725,7 @@ body.ui-cleanup #page-home .home-shortcut-column [data-home-action="meditation"]
 body.ui-cleanup #page-home .home-shortcut-column [data-home-action="learning"]:not(:disabled):not([aria-disabled="true"]):active,
 body.ui-cleanup #page-home .home-shortcut-column [data-home-action="demon-domain"]:not(:disabled):not([aria-disabled="true"]):active{
   transform:scale(.98)!important;
+}
 }
 body.ui-cleanup #page-home .home-scene-backdrop::before{
   content:"";
