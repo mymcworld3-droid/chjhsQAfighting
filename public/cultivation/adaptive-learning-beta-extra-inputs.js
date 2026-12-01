@@ -40,7 +40,7 @@ export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart}
  const action=async fn=>{if(busy||!alive||!active())return;busy=true;for(const b of [...buttons,classId,assignmentId,photo,consent,raw,list])b.disabled=true;try{await fn();}catch(e){tell(e.message==='gemini-private-image-unverified'||e.message==='gemini-education-unverified'?'Gemini 私人資料辨識授權尚未驗收；可直接手動輸入。':e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存，請管理者確認 D1 A 與刪除生命週期。':'操作未完成：'+e.message);}finally{busy=false;if(alive&&active()){for(const b of [...buttons,classId,assignmentId,photo,consent,raw,list])b.disabled=false;apply.disabled=!plan?.applicable;}}};
  function render(){
   if(!alive||!active())return;
-  plan=null;apply.disabled=true;startPractice.disabled=!saved||!['confirmed','partial'].includes(saved.resolutionStatus);partList.replaceChildren();
+  plan=null;apply.disabled=true;activateMode.disabled=!saved;startPractice.disabled=!saved||!['confirmed','partial'].includes(saved.resolutionStatus);partList.replaceChildren();
   for(const [i,p] of parts.entries()){
    const row=el('div');row.className='beta-scope-extra-row';row.append(el('span',[p.selection.grade,p.selection.subject,p.selection.bookId,p.selectedIds.length+' 個考點'].join(' · ')),btn('編輯',()=>void action(()=>loadPart(p))),btn('移除',()=>{if(busy)return;parts.splice(i,1);render();}));partList.append(row);
   }
@@ -67,11 +67,12 @@ export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart}
  const designate=btn('教師：指定目前組合給此作業',()=>void action(async()=>{if(classRole!=='teacher'){tell('僅班級授權教師可以指定範圍');return;}const r=await call('designate',{assignment:assignmentRef(),parts});tell('已指定 '+r.assignment.partCount+' 本教材；新作業版本 '+r.assignment.version);await loadAssignments();}));
  classId.addEventListener('change',()=>void action(async()=>{if(classId.value)await loadAssignments();else{options(assignmentId,[],'選擇已發布作業');assignmentRows=[];classRole='';}}));
  const refreshBtn=btn('重新載入多科清單',()=>void action(refresh));
+ const activateMode=btn('啟用多科為遊戲出題模式',()=>void action(async()=>{if(!saved)return;const r=await api({action:'activate',scopeId:saved.scopeId,scopeRevision:saved.revision});if(!alive||!active())return;window.onAdaptiveModeActivated?.(r.scope);tell('已啟用多科自適應出題模式。');}));
  const startPractice=btn('開始多科自適應練習',()=>{if(busy||!saved||!['confirmed','partial'].includes(saved.resolutionStatus))return;closePractice();const scope=saved;practiceRoot.hidden=false;disposePractice=mountPractice(practiceRoot,{api,scope,active:()=>alive&&active()&&saved?.scopeId===scope.scopeId&&saved?.revision===scope.revision,onClose:closePractice,onScopeChanged:value=>{restore(value);void refresh().catch(()=>{});}});});
  const buttons=[add,save,undo,fresh,preview,apply,parse,recognize,bindTeacher,designate,wrong,refreshBtn];
  async function refresh(){const r=await api({action:'list'});list.replaceChildren(new Option('重用多科範圍',''));for(const s of r.scopes.filter(s=>s.bundle)){const op=new Option(s.rawInput+' · v'+s.revision,s.scopeId);op.scope=s;list.add(op);}if(saved)list.value=saved.scopeId;}
  list.addEventListener('change',()=>{if(!busy&&list.selectedOptions[0]?.scope)restore(list.selectedOptions[0].scope);});
- wrap.append(note,list,refreshBtn,partList,add,fresh,save,undo,startPractice,practiceRoot,el('p','教師指定作業（僅現行班級成員及已發布作業）'),classId,assignmentId,bindTeacher,designate,teacherInfo,el('p','照片辨識（不保存、不公開搜尋）'),photo,image,label,recognize,low,raw,parse,preview,apply,proposal,wrong,status);
+ wrap.append(note,list,refreshBtn,partList,add,fresh,save,undo,activateMode,startPractice,practiceRoot,el('p','教師指定作業（僅現行班級成員及已發布作業）'),classId,assignmentId,bindTeacher,designate,teacherInfo,el('p','照片辨識（不保存、不公開搜尋）'),photo,image,label,recognize,low,raw,parse,preview,apply,proposal,wrong,status);
  wrap.addEventListener('toggle',()=>{if(wrap.open)void action(async()=>{try{await refresh();}catch(e){tell(e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存。':'無法載入已儲存範圍。');}await loadClasses();});});
  root.append(wrap);render();
  return ()=>{alive=false;closePractice();png=null;image.removeAttribute('src');};

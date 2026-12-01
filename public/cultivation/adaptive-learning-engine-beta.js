@@ -8,13 +8,13 @@ const endpoint='/api/adaptive-learning-engine-beta/status';
 let generation=0,context=false,timer=null,allowedUid='',allowedPhase='',bound=false;
 let controller=null,disposeEditor=null,previousMode='focused';
 const modeSelect=()=>$('set-source-mode');
-const legacyMode=value=>['random','focused','bank'].includes(value)?value:'focused';
+const legacyMode=value=>['random','focused','bank','adaptive'].includes(value)?value:'focused';
 const uid=()=>getMainUser()?.uid||'';
 const studioOpen=()=>context&&$('scope-studio')?.hidden===false&&$('page-settings')?.classList.contains('active-page');
 function hide(){
   allowedUid='';allowedPhase='';disposeEditor?.();disposeEditor=null;
   const entry=$(ENTRY);if(entry){entry.hidden=true;entry.disabled=true;}
-  if(modeSelect()?.value==='adaptive')modeSelect().value=previousMode;
+  // Keep a saved mode even while its API is temporarily unavailable.
   const dialog=$(DIALOG);if(dialog?.open)dialog.close();
 }
 function reset(){
@@ -72,8 +72,7 @@ async function refresh({open=false}={}){
 }
 function bind(){
   if(bound)return;bound=true;
-  // The menu item launches the separate Beta editor. Never persist an
-  // unsupported sourceMode to the legacy question generator.
+  // Selecting the mode opens the editor. Explicit server activation saves it.
   const select=modeSelect();previousMode=legacyMode(select?.value);
   select?.addEventListener('focus',()=>{if(select.value!=='adaptive')previousMode=legacyMode(select.value);});
   select?.addEventListener('pointerdown',()=>{if(select.value!=='adaptive')previousMode=legacyMode(select.value);});
@@ -91,6 +90,6 @@ export function openBetaContext(){
   // An import resolved after the original overlay closed cannot reopen it.
   if($('scope-studio')?.hidden!==false||window.curriculumStudioReturnPage?.()!=='page-settings'||!$('page-settings')?.classList.contains('active-page'))return;
   bind();reset();previousMode=legacyMode(modeSelect()?.value);context=true;
-  void refresh();
+  void refresh({open:previousMode==='adaptive'});
   timer=setInterval(()=>{if(!studioOpen()){reset();return;}if(!document.hidden&&!controller)void refresh();},15000);
 }

@@ -84,7 +84,8 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
    if(!alive())return;
    current=null;controls=[];submission=null;hintText.textContent='';body.replaceChildren(el('p',q.stem));
    const label=r.result==='correct'?'答對！':r.result==='incorrect'?'答錯':r.result==='invalid'?'此題已撤回，不計入有效作答':'已跳題';
-   status.textContent=label+' · '+Math.round(r.durationMs/1000)+' 秒';
+   status.textContent=label+' · '+Math.round(r.durationMs/1000)+' 秒'+(r.reward?' · 修為 +'+r.reward.cultivation+' · 靈石 +'+r.reward.gold:'');
+   if(r.reward)window.refreshAdaptiveRewardStats?.();
    if(r.answer){
     const answer=q.type==='numeric'?String(r.answer.value)+' '+r.answer.unit:r.answer.indices.map(i=>String.fromCharCode(65+i)+'. '+q.options[i]).join('、');
     body.append(el('strong','正確答案：'+answer),el('p',r.solution));

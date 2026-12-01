@@ -21,6 +21,7 @@ export function mountScopeEditor(dialog,{previewOnly=false}={}){
  const newBtn=button('新增範圍',()=>{saved=null;selected.clear();exclusion.value='';savedList.value='';render();});
  const saveBtn=button('儲存範圍',()=>void save()),undoBtn=button('撤銷上次修改',()=>void undo()),undoReportBtn=button('撤銷回報排除',()=>void undoReport());
  const personal=el('p');
+ const activateBtn=button('啟用為遊戲出題模式',()=>void activate());
  const practiceRoot=el('div');let disposePractice=null,practiceBinding=null;
  const closePractice=()=>{disposePractice?.();disposePractice=null;practiceBinding=null;practiceRoot.hidden=true;};
  const startPractice=button('開始自適應練習',()=>{
@@ -29,15 +30,16 @@ export function mountScopeEditor(dialog,{previewOnly=false}={}){
   disposePractice=mountPractice(practiceRoot,{api,scope,conceptNames:Object.fromEntries((preview?.graph?.concepts??[]).map(n=>[n.id,n.name])),active:()=>active()&&saved?.scopeId===scope.scopeId&&saved?.revision===scope.revision,onClose:closePractice,onScopeChanged:value=>{closePractice();saved=value;selected=new Set(value.editor.selectedIds);exclusion.value=value.editor.exclusionText;render();status.textContent='範圍已更新至 v'+value.revision+'；舊待答已清理。';void refreshList().catch(message);}});
  });
  practiceRoot.hidden=true;
- controls.append(newBtn,saveBtn,undoBtn,undoReportBtn,startPractice);
+ controls.append(newBtn,saveBtn,undoBtn,undoReportBtn,activateBtn,startPractice);
  root.replaceChildren(savedList,picker,counts,tree,el('label','不考／尚未學習的內容'),exclusion,personal,controls,status,practiceRoot);
- if(previewOnly){savedList.hidden=true;for(const b of [saveBtn,undoBtn,undoReportBtn,startPractice])b.hidden=true;status.textContent='此預覽僅供選取與查看，關閉後不保留範圍。';}
+ if(previewOnly){savedList.hidden=true;for(const b of [saveBtn,undoBtn,undoReportBtn,activateBtn,startPractice])b.hidden=true;status.textContent='此預覽僅供選取與查看，關閉後不保留範圍。';}
  function opts(node,rows,placeholder){
   node.replaceChildren(new Option(placeholder,''));for(const [value,label] of rows)node.add(new Option(label,value));
  }
  function update(){
   counts.textContent='已選 '+selected.size+' 個考點；'+(previewOnly?'僅供預覽，尚未核對的內容不能出題。':'未核對的觀念只能保存草稿。');
   if(practiceBinding&&practiceBinding!==saved?.scopeId+':'+saved?.revision)closePractice();
+  activateBtn.disabled=previewOnly||busy||!saved;
   startPractice.disabled=previewOnly||busy||!saved||!['confirmed','partial'].includes(saved.resolutionStatus);
   saveBtn.disabled=previewOnly||busy||!preview||(!selected.size&&!saved);undoBtn.disabled=previewOnly||busy||!saved||saved.revision<2;undoReportBtn.disabled=previewOnly||busy||!saved||saved.revision<2;
   personal.textContent=saved?.personalExclusions?.length?'目前已生效排除：'+saved.personalExclusions.map(x=>x.skill).join('、'):'';
@@ -109,6 +111,10 @@ export function mountScopeEditor(dialog,{previewOnly=false}={}){
    saved=r.scope;selected=new Set(saved.editor.selectedIds);render();status.textContent='已儲存版本 '+saved.revision+' · '+(saved.resolutionStatus==='draft'?'待確認草稿（教材證據或排除內容未核對，暫不能出題）':saved.resolutionStatus==='partial'?'部分確認':'已確認')+(saved.editor.unresolvedExclusions.length?' · 未解析排除：'+saved.editor.unresolvedExclusions.join('、'):'');
    await refreshList();
   }catch(e){message(e);}finally{if(active())setBusy(false);}
+ }
+ async function activate(){
+  if(busy||!saved)return;setBusy(true);
+  try{const r=await api({action:'activate',scopeId:saved.scopeId,scopeRevision:saved.revision});if(!active())return;window.onAdaptiveModeActivated?.(r.scope);status.textContent='已啟用自適應出題模式 · '+(r.scope.resolutionStatus==='draft'?'範圍尚待確認，暫不能出題':'回到宗門即可開始修行');}catch(e){message(e);}finally{if(active())setBusy(false);}
  }
  async function undoReport(){
   if(busy||!saved||saved.revision<2)return;setBusy(true);

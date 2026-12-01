@@ -1,5 +1,6 @@
 import './cultivation/community-presentation.js';
 import {recordQualityAnswer} from './cultivation/learning-quality-survey.mjs';
+import {openAdaptiveSolo,closeAdaptiveSolo} from './cultivation/adaptive-learning-game-mode.js';
 import './cultivation/question-visual-engine.js';
 import './cultivation/question-presentation.js';
 import {stoneCostMarkup,cultivationMarkup,formatResourceAmount} from './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
@@ -2096,6 +2097,7 @@ window.switchToPage = (pageId, {preserveTrialTower = false} = {}) => {
 
     const nextPage = document.getElementById(pageId);
     if (!nextPage) return;
+    if (pageId !== 'page-quiz') closeAdaptiveSolo();
     if (pageId !== 'page-quiz' && trialQuestionSession) trialQuestionSession.leave();
     const finishTransition = beginSceneTransition(document.querySelector('.page-section.active-page'), nextPage, sceneTheme(pageId));
 
@@ -2397,6 +2399,13 @@ window.renderCascadingSelectors = (tree, currentPath) => {
     createSelect(0, tree);
 };
 
+window.onAdaptiveModeActivated = scope => {
+    if(!currentUserData||scope?.ownerId!==auth.currentUser?.uid)return;
+    currentUserData.gameSettings={...currentUserData.gameSettings,sourceMode:'adaptive',adaptiveScopeId:scope.scopeId};
+    const select=document.getElementById('set-source-mode');if(select)select.value='adaptive';
+    window.toggleSourceMode();syncSoloQuestionCache();
+    window.dispatchEvent(new CustomEvent('curriculum:scope-draft-change'));
+};
 window.toggleSourceMode = () => {
     const mode = document.getElementById('set-source-mode').value;
     const bankContainer = document.getElementById('bank-source-container');
@@ -2493,6 +2502,7 @@ window.saveProfile = async (triggerButton = null) => {
     const source = document.getElementById('set-source-final-value').value; 
 
     if (!displayName) { alert("名稱不能為空！"); return false; }
+    if (sourceMode === 'adaptive' && (!currentUserData?.gameSettings?.adaptiveScopeId || currentUserData.gameSettings.sourceMode!=='adaptive')) { alert('請先於自適應範圍設定中啟用已儲存的範圍。'); return false; }
     if (sourceMode === 'bank' && (!source || source === 'ai')) { alert("請選擇題庫檔案！"); return false; }
     if (sourceMode === 'focused' && (!window.soloSelectedUnits || window.soloSelectedUnits.length === 0)) { alert("請至少加入一個單元！"); return false; }
 
@@ -2514,7 +2524,8 @@ window.saveProfile = async (triggerButton = null) => {
     ]);
     const oldScopeSignature = scopeSignature(currentUserData.gameSettings, currentUserData.profile.educationLevel);
     const newSettings = { 
-        sourceMode: sourceMode, 
+        sourceMode: sourceMode,
+        ...(sourceMode==='adaptive'?{adaptiveScopeId:currentUserData.gameSettings.adaptiveScopeId}:{}),
         source: source, 
         focusedUnits: [...(window.soloSelectedUnits || [])].filter(u => String(u?.path || '').split('/')[0] !== '資訊科技')
     };
@@ -2618,6 +2629,7 @@ function matchesSoloChallenge(quiz, challenge) {
 }
 
 async function fillBuffer({ firstReady = false } = {}) {
+    if(currentUserData?.gameSettings?.sourceMode==='adaptive')return;
     const scope = syncSoloQuestionCache();
     const uid = auth.currentUser?.uid || '';
     const revision = soloCacheRevision;
@@ -2752,6 +2764,11 @@ window.QASoloQuestionQueue = Object.freeze({
 //  Quiz UI Logic
 // ==========================================
 window.startQuizFlow = async function startSoloQuizFlow(isNewSession = false) {
+    if(currentUserData?.gameSettings?.sourceMode==='adaptive'){
+        if(trialQuestionSession){switchToPage('page-quiz');showTrialQuestionStatus('自適應戰鬥題尚未接入回合驗證；請返回並改用其他出題模式。',()=>trialQuestionSession?.back());return;}
+        switchToPage('page-quiz');await openAdaptiveSolo();return;
+    }
+    closeAdaptiveSolo();
     if (!soloSession.active && !isNewSession) {
         // 直接默認啟動無限模式
         soloSession = {
@@ -3050,6 +3067,7 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
     let finalDifficulty = getSmartDifficulty();
 
     const sourceMode = settings.sourceMode || 'random';
+    if(sourceMode==='adaptive')throw Error('自適應練習使用獨立的伺服器驗證出題流程。');
 
     // 1. 專注練習 (AI)
     const practiceUnits = sourceMode === 'focused' ? settings.focusedUnits : [];
