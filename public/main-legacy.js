@@ -1549,6 +1549,7 @@ onAuthStateChanged(auth, async (user) => {
         syncAccountBindingUI(null);
         window.__xiuxianMigrationApproved = false;
         checkAdminRole(false);
+        closeAdaptiveSolo();
         currentUserData = null;
         window.QAFriendRequests?.reset();
         soloCacheIdentity = '';
@@ -2404,7 +2405,15 @@ window.onAdaptiveModeActivated = scope => {
     currentUserData.gameSettings={...currentUserData.gameSettings,sourceMode:'adaptive',adaptiveScopeId:scope.scopeId};
     const select=document.getElementById('set-source-mode');if(select)select.value='adaptive';
     window.toggleSourceMode();syncSoloQuestionCache();
-    window.dispatchEvent(new CustomEvent('curriculum:scope-draft-change'));
+    window.dispatchEvent(new CustomEvent('qingyun:adaptive-mode-activated'));
+};
+window.refreshAdaptiveRewardStats=async()=>{
+    const owner=auth.currentUser?.uid,player=currentUserData;if(!owner||!player)return;
+    try{const snap=await getDoc(doc(db,'users',owner));if(auth.currentUser?.uid!==owner||currentUserData!==player||!snap.exists())return;
+      const fresh=snap.data().stats;if(!fresh)return;
+      for(const k of ['totalScore','gold','totalAnswered','totalCorrect'])if(Number.isFinite(fresh[k]))player.stats[k]=fresh[k];
+      updateUIStats();
+    }catch(error){console.warn('[Adaptive reward refresh]',error?.code||'unavailable');}
 };
 window.toggleSourceMode = () => {
     const mode = document.getElementById('set-source-mode').value;

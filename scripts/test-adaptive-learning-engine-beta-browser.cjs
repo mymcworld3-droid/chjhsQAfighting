@@ -36,7 +36,7 @@ async function main(){
   registerInputs(app,{env,verify,storeFactory:()=>createStore({db,verify}),inputs:createInputs({editor,resolveClassroom:()=>db})});
   app.get('/cultivation/data/project-repository.js',(_,res)=>res.type('text/javascript').send("export const getMainUser=()=>window.fixtureUid?{uid:window.fixtureUid}:null;export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{...init.headers,'x-test-user':window.fixtureUid||''}});"));
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),entry=html.match(/<select id="set-source-mode"[\s\S]*?<\/select>/)[0];
-  app.get('/',(_,res)=>res.type('html').send('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/styles/curriculum-studio.css"><style>body{margin:0;background:#0b0f12}button,select{font:inherit}</style><section id="page-settings" class="active-page"><nav id="nav-grid"><button>宗門</button></nav></section><section id="scope-studio"><div class="ss-workspace"><div class="ss-picker"><div class="ss-picker-body"><div class="dongfu-scope-content">'+entry+'<button id="legacy-control">原有範圍</button></div></div></div><div class="ss-cart"></div></div></section><script>window.fixtureUid="u1";window.toggleSourceMode=()=>{};window.curriculumStudioReturnPage=()=>"page-settings";window.soloSelectedUnits=[{detail:"原有範圍"}];</script><script type="module">import {openBetaContext} from "/cultivation/adaptive-learning-engine-beta.js";window.openBetaContext=openBetaContext;openBetaContext();</script>'));
+  app.get('/',(_,res)=>res.type('html').send('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/styles/curriculum-studio.css"><style>body{margin:0;background:#0b0f12}button,select{font:inherit}</style><section id="page-quiz" class="page-section"><div id="quiz-container"></div><div id="quiz-loading"></div><div id="feedback-section"></div></section><section id="page-settings" class="active-page"><nav id="nav-grid"><button>宗門</button></nav></section><section id="scope-studio"><div class="ss-workspace"><div class="ss-picker"><div class="ss-picker-body"><div class="dongfu-scope-content">'+entry+'<button id="legacy-control">原有範圍</button></div></div></div><div class="ss-cart"></div></div></section><script>window.fixtureUid="u1";window.toggleSourceMode=()=>{};window.curriculumStudioReturnPage=()=>"page-settings";window.soloSelectedUnits=[{detail:"原有範圍"}];</script><script type="module">import {openBetaContext} from "/cultivation/adaptive-learning-engine-beta.js";window.openBetaContext=openBetaContext;openBetaContext();</script>'));
   app.use(express.static(root));
   const server=await new Promise(r=>{const s=app.listen(0,'127.0.0.1',()=>r(s));});
   let browser;try{
@@ -175,6 +175,21 @@ async function main(){
     await record('adaptive',10,39);assert.equal(await survey.count(),0);await record('adaptive',40,40);await survey.waitFor({state:'visible'});
     await survey.getByRole('button',{name:'略過調查'}).click();await surveyPage.close();
     console.log('Separate adaptive/focused quality surveys and optional dismissal passed');
+    env.NODE_ENV='test';env.ADAPTIVE_LEARNING_ENGINE_BETA='1';states.clear();
+    const play=await browser.newPage({viewport:{width:390,height:844}});await play.goto('http://127.0.0.1:'+server.address().port);
+    const activeScope=await db.collection('adaptiveEngineBetaV1_scopeHead').where('ownerId','==','u1').limit(50).get();
+    assert.ok(activeScope.docs.length);
+    const store=await createStore({db,verify:async()=> 'u1'}).forRequest({});
+    const saved=(await store.listScopes()).scopes.find(s=>['confirmed','partial'].includes(s.resolutionStatus));
+    assert.ok(saved);await store.activeMode(saved.scopeId,saved.revision);
+    await play.evaluate(async()=>{document.getElementById('page-settings').classList.remove('active-page');document.getElementById('page-quiz').classList.add('active-page');const m=await import('/cultivation/adaptive-learning-game-mode.js');await m.openAdaptiveSolo();});
+    const game=play.locator('#adaptive-game-practice');
+    await game.getByText('單選測試題',{exact:true}).waitFor();
+    await game.getByRole('radio').nth(1).check();await game.getByRole('button',{name:'提交答案',exact:true}).click();
+    await game.getByText('測試解析',{exact:true}).waitFor();
+    await play.evaluate(async()=>{const m=await import('/cultivation/adaptive-learning-game-mode.js');m.closeAdaptiveSolo();});
+    await game.waitFor({state:'detached'});await play.close();
+    console.log('Persisted adaptive mode on actual cultivation entry component passed');
   }finally{await browser?.close();await new Promise(r=>server.close(r));}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

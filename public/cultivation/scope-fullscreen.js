@@ -469,6 +469,7 @@ import { playerRepository } from './data/player-repository.js';
   window.openSharedCurriculum = openShared;
   window.addEventListener('dongfu:settings-collapsible-ready', mount);
   window.addEventListener('curriculum:scope-draft-change', updateSummary);
+  window.addEventListener('qingyun:adaptive-mode-activated',()=>{if(opened&&baseline){baseline.mode='adaptive';updateSummary();}});
   function boot() { mount(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();

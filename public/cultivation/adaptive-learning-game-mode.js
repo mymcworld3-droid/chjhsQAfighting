@@ -1,16 +1,16 @@
 import {mountPractice} from './adaptive-learning-beta-practice.js';
 import {getMainUser,authenticatedMainFetch} from './data/project-repository.js';
 const SCOPE='/api/adaptive-learning-engine-beta/scope-editor';
-let generation=0,dispose=null,panel=null,abort=null;
+let generation=0,dispose=null,panel=null,abort=null,panelOwner='';
 const $=id=>document.getElementById(id),uid=()=>getMainUser()?.uid||'';
 export function closeAdaptiveSolo(){
- generation++;abort?.abort();abort=null;dispose?.();dispose=null;panel?.remove();panel=null;
+ generation++;abort?.abort();abort=null;dispose?.();dispose=null;panel?.remove();panel=null;panelOwner='';
 }
 export async function openAdaptiveSolo(){
  closeAdaptiveSolo();
  const owner=uid(),page=$('page-quiz'),container=$('quiz-container');
  if(!owner||!page||!container)return;
- const n=generation;abort=new AbortController();const signal=abort.signal;
+ const n=generation;panelOwner=owner;abort=new AbortController();const signal=abort.signal;
  const active=()=>generation===n&&uid()===owner&&page.classList.contains('active-page');
  for(const id of ['quiz-container','quiz-loading','feedback-section','solo-progress-panel','btn-giveup'])$(id)?.classList.add('hidden');
  panel=document.createElement('section');panel.id='adaptive-game-practice';panel.className='glass-panel p-4 rounded-xl space-y-3';container.before(panel);
@@ -32,4 +32,4 @@ export async function openAdaptiveSolo(){
   mount(r.scope);
  }catch(e){error(e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存。':'自適應出題暫時不可用，請核對已啟用範圍與伺服器設定。');}
 }
-window.addEventListener('xiuxian:user-ready',()=>{if(panel&&!uid())closeAdaptiveSolo();});
+window.addEventListener('xiuxian:user-ready',()=>{if(panel&&uid()!==panelOwner)closeAdaptiveSolo();});

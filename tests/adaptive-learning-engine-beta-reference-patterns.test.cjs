@@ -1117,3 +1117,18 @@ test('signed independent source catalog and scheduler descriptors are fail-close
   clock=2001;a.equal(await reg.referenceRegistry.readRevision(pub),undefined);
  }finally{sql.close();}
 });
+
+test('activated adaptive scope grants base cultivation and gold exactly once across concurrent answer retries',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId;
+ await d.db.doc('users/u1').update({stats:{totalScore:80,gold:7,totalAnswered:4,totalCorrect:3,unrelated:123}});
+ await d.sc.activeMode(id,1);
+ await d.prepare('reward-study',Queue.studySessionId(id,1));
+ const p=(await d.api.nextStudy(id,1)).question,other=await d.restart().forRequest({uid:'u1'});
+ const {value,unit}=d.entry.question.answer;
+ const results=await Promise.all([d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit}),other.finishStudy(id,1,p.presentationId,'answer',{value,unit})]);
+ a.deepEqual(results[0],results[1]);a.deepEqual(results[0].reward,{cultivation:2,gold:30});
+ a.deepEqual((await d.db.doc('users/u1').get()).data().stats,{totalScore:82,gold:37,totalAnswered:5,totalCorrect:4,unrelated:123});
+ await a.rejects(other.finishStudy(id,1,p.presentationId,'skip'),e=>e.code==='study-idempotency-conflict');
+ const foreign=await d.service.forRequest({uid:'u2'});await a.rejects(foreign.finishStudy(id,1,p.presentationId,'answer',{value,unit}),e=>e.code==='study-presentation-unavailable');
+ a.equal((await d.db.doc('users/u2').get()).data().stats,undefined);
+});

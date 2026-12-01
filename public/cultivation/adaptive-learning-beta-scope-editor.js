@@ -125,7 +125,7 @@ export function mountScopeEditor(dialog,{previewOnly=false}={}){
   try{const r=await api({action:'undo',scopeId:saved.scopeId,expectedRevision:saved.revision});await restore(r.scope);await refreshList();if(active())status.textContent='已撤銷至新版本 '+r.scope.revision;}catch(e){message(e);}finally{if(active())setBusy(false);}
  }
  update();
- void (async()=>{try{const r=await api({action:'catalog'});pairs=r.pairs;opts(grade,[...new Set(pairs.map(x=>x.grade))].map(x=>[x,x]),'選擇年級');subjects();if(!previewOnly)await refreshList();}catch(e){message(e);}})();
+ void (async()=>{try{const r=await api({action:'catalog'});pairs=r.pairs;opts(grade,[...new Set(pairs.map(x=>x.grade))].map(x=>[x,x]),'選擇年級');subjects();if(!previewOnly){await refreshList();if(window.getCurrentUserData?.()?.gameSettings?.sourceMode==='adaptive'){const r=await api({action:'active'});if(active()&&r.scope?.editor)await restore(r.scope);}}}catch(e){message(e);}})();
  const disposeExtra=previewOnly?()=>{}:mountExtraInputs(root,{
   api,active,getSaved:()=>saved,currentPart:()=>preview&&selected.size?{selection:preview.selection,selectedIds:[...selected],exclusionText:exclusion.value,graphHash:preview.graphHash}:null,
   loadPart:async p=>{
