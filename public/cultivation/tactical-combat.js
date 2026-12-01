@@ -1,3 +1,4 @@
+import {recordQualityAnswer} from './learning-quality-survey.mjs';
 import './demon-domain-rules.js';
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
 import {mountBattleShell,unmountBattleShell,setBattleHeaderContext,registerBattleOverlay,describeBattleSkill,syncBattleFeedback,syncBattleSelection,tacticalBattleMode,battleModeAdapter} from './battle-shell.js?v=20261130-final-hud-v1';
@@ -1806,9 +1807,10 @@ async function soloBattleQuestion(){
 }
 async function question(){
   if(!state||busy||root.hidden||!canQuestion()||renderer?.isAnimating&&!modalOpen)return;
-  if(state.mode==='pve')return soloBattleQuestion();
+  const adaptivePve=state.mode==='pve'&&localUser()?.gameSettings?.sourceMode==='adaptive';
+  if(state.mode==='pve'&&!adaptivePve)return soloBattleQuestion();
   const e=epoch,account=uid,roomId=state.id;
-  const remaining=Math.max(1,R.LIMITS.questions-myActor().questions);
+  const remaining=adaptivePve?1:Math.max(1,R.LIMITS.questions-myActor().questions);
   // Reuse the same in-flight/ready questions. Clicking must never launch an
   // identical pair of API calls while a background request is already pending.
   const ready=preloadedTacticalQuestions?.key===tacticalPreloadKey()
@@ -1846,6 +1848,7 @@ async function question(){
     state.question=first;
     pairQuestions[0]=first;
     if(modalOpen)paintQuestion();
+    if(adaptivePve)tutorialEvent('question');
   }catch(err){
     if(pairIsCurrent(e,account,roomId,generation))
       showModal('<h2>第一題尚未就緒</h2>'+globalThis.QAQuestionPresentation.learningStatusMarkup('incomplete',err.message)+'<button type="button" data-quiz>重新準備第一題</button><button type="button" data-dismiss>返回戰場</button>');
@@ -1887,7 +1890,7 @@ function questionSheet(q,review=null,index=0){
         <span class="text-cyan-400 font-bold block mb-1 text-xs uppercase tracking-wider"><i class="fa-solid fa-magnifying-glass"></i> 題解參悟</span>
         <div class="tc-feedback-text">${globalThis.QAQuestionPresentation.explanationMarkup(review.explanation,rich)}</div>
       </div>
-      ${!review.correct&&review.choice>=0&&state.mode==='pve'?`<div class="tc-correction-actions">
+      ${!q.adaptiveMode&&!review.correct&&review.choice>=0&&state.mode==='pve'?`<div class="tc-correction-actions">
         <button type="button" class="btn-cyber-primary" data-solo-correction-for="${index}">加入訂正練習 · 訂正修為 +1</button>
         <button type="button" class="btn-cyber-ghost" data-correction-hint-for="${index}">先看概念提示</button>
         <small>訂正題生成後，會在共用待答題庫優先出現。</small>
@@ -1896,7 +1899,7 @@ function questionSheet(q,review=null,index=0){
     <div class="mt-8 flex gap-3 w-full quiz-footer-actions tc-question-footer">
       <button type="button" data-dismiss class="flex-1 py-3 text-gray-600 text-xs text-center hover:text-cyan-400 transition border border-transparent hover:border-cyan-500/20 rounded-lg group"><i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition-transform"></i><span>返回戰場</span></button>
       <button type="button" data-question-report-for="${index}" data-qy-tool="report" class="flex-1 py-3 text-gray-600 text-xs text-center hover:text-yellow-400 transition border border-transparent hover:border-yellow-500/20 rounded-lg group"><i class="fa-solid fa-bug group-hover:rotate-12 transition-transform"></i><span>題目有錯</span></button>
-      <button type="button" data-question-helper-for="${index}" data-qy-tool="helper" class="flex-1 py-3 text-gray-600 text-xs text-center hover:text-cyan-400 transition border border-transparent hover:border-cyan-500/20 rounded-lg group"><i class="fa-solid fa-comments group-hover:-translate-y-0.5 transition-transform"></i><span>問道助手</span></button>
+      ${q.adaptiveMode?'':`<button type="button" data-question-helper-for="${index}" data-qy-tool="helper" class="flex-1 py-3 text-gray-600 text-xs text-center hover:text-cyan-400 transition border border-transparent hover:border-cyan-500/20 rounded-lg group"><i class="fa-solid fa-comments group-hover:-translate-y-0.5 transition-transform"></i><span>問道助手</span></button>`}
     </div>
   </article>`;
 }
@@ -2240,6 +2243,7 @@ async function submitPair(){
     appliedOp=serial;
     const review=state.review;
     pairReviews.push(review);
+    if(q.adaptiveMode){if(review.correct)tutorialEvent('answered');recordQualityAnswer('adaptive',review.beta?.presentationId||q.id,account);}
     // If the backend already promoted a ready follow-up into the current
     // pending slot, use it even when the parallel preload is still in flight.
     if(index===0&&pairQuestions.length>1&&!pairQuestions[1]&&state.question?.id)

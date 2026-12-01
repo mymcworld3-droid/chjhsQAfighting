@@ -1,3 +1,4 @@
+import {recordQualityAnswer} from './learning-quality-survey.mjs';
 import {
   getDungeonQuizState,generateDungeonQuestion,answerDungeonQuestion,
   acknowledgeDungeonReview,claimDungeonQuizStamina,
@@ -428,7 +429,7 @@ export class DungeonQuizPanel{
         confirmed.textContent='獨立審核已確認本題有誤，補正由伺服器驗證入帳。';
         feedback.append(confirmed);
       }
-      if(!r.correct&&!r.skipped&&!r.errorConfirmed&&
+      if(!r.adaptiveMode&&!r.correct&&!r.skipped&&!r.errorConfirmed&&
           Number.isInteger(r.choice)&&r.choice>=0){
         const correction=document.createElement('div');
         correction.className='dm-quiz-correction';
@@ -639,7 +640,7 @@ export class DungeonQuizPanel{
     try{
       const state=(await getDungeonQuizState(this.roomId)).state;
       if(!this.valid(epoch))return;
-      if(state.stock>=PREFETCH_STOCK)return;
+      if(state.adaptiveMode||state.stock>=PREFETCH_STOCK)return;
       // All slots 1..4, not 1..(5-stock-1): the previous expression omitted
       // slot four and left holes after concurrent answers.
       for(let slot=1;slot<PREFETCH_STOCK&&this.valid(epoch);slot+=2){
@@ -661,6 +662,7 @@ export class DungeonQuizPanel{
       if(!this.valid(epoch))return;
       this.syncLearningProgress(result);
       this.review=result.review;this.question=null;
+      if(q.adaptiveMode&&!result.review?.skipped)recordQualityAnswer('adaptive',result.review.beta?.presentationId||q.id,this.uid);
       this.answered=result.state.answered;
       this.pendingCredits=result.state.pendingCredits||[];
       this.errorRefunds=result.state.errorRefunds||[];

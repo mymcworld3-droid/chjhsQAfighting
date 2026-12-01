@@ -260,8 +260,9 @@ async function supplyFixture(f,{entry=null,rightsPatch={},historyRows=[],onPool,
  lookupRights:async()=>{const q=state.entries[0]?.question;return q?{questionHash:Supply.questionHash(q),sourceKind:q.sourceKind,revoked:false,groundingDerived:false,rightsVerified:true,allowDelivery:true,evidenceId:'fixture-rights',validUntil:2000,referenceIds:q.referenceIds,...state.rightsPatch}:null;}});
  return {state,run:(opt={})=>run(f.session,'u1',{scopeId:f.scope.scopeId,scopeRevision:1},opt)};
 }
-function approvedFixture(f){
+function approvedFixture(f,type='numeric'){
  const q={schemaVersion:1,createdAt:100,questionId:'approved-fixture',language:'zh-TW',type:'numeric',stem:'平面向量 (2,3) 與 (4,5) 的內積為何？',options:[],answer:{value:23,tolerance:0,unit:''},solution:'2×4+3×5=23。',conceptIds:[f.n.id],primaryConceptId:f.n.id,assessmentMode:f.request.assessmentMode,difficulty:2,prerequisiteSkills:[],sourceKind:'verified_original_no_reference',referenceIds:[],structureFingerprint:scopeHash('approved'),validationStatus:'approved',generatorVersion:'fixture-gen',validatorVersion:Verify.VERSION,scopeCompatibility:[{editionId:f.scope.editionIds[0],concepts:[{...f.scope.conceptVersions[0]}]}],revision:1};
+ if(type==='single'){q.type='single';q.options=['23','18','24','11'];q.answer={indices:[0]};}
  const pendingQuestion={...q,validationStatus:'pending',validatorVersion:null};
  const h=Supply.questionHash(q),ph=Supply.questionHash(pendingQuestion),raw=qualityReply(pendingQuestion);
  const qualityAssessment={rubricVersion:Quality.VERSION,scores:raw.scores,actualConcepts:raw.actualConcepts,prerequisiteConceptIds:raw.prerequisiteConceptIds,prerequisiteTools:raw.prerequisiteTools,assessmentMode:raw.assessmentMode,difficulty:raw.difficulty,contextKind:raw.contextKind,optionChecks:raw.optionChecks};
@@ -1180,4 +1181,23 @@ test('adaptive cultivation respects the existing weapon dungeon realm gate and r
  a.deepEqual(results[0],results[1]);a.equal(results[0].reward.cultivation,1);
  const stats=(await d.db.doc('users/u1').get()).data().stats;
  a.equal(stats.totalScore,79);a.equal(stats.realmDungeonGateV1.reserve,1);a.equal(stats.totalAnswered,1);
+});
+
+test('adaptive battle receipt and existing reward write are atomic, context-bound and not replayable',async()=>{
+ const f=await fixture(),d=await durableFixture(f,{entry:approvedFixture(f,'single')}),id=d.input.scopeId;
+ await d.db.doc('users/u1').update({stats:{totalScore:80,gold:7,totalAnswered:4,totalCorrect:3}});
+ await d.sc.activeMode(id,1);await d.prepare('battle-single',Queue.studySessionId(id,1));
+ const x=scopeHash(['battle','one']),y=scopeHash(['dungeon','two']);
+ const p=(await d.api.nextStudy(id,1,x)).question;
+ a.ok(!p.answer&&!p.solution);
+ await a.rejects(d.api.finishStudy(id,1,p.presentationId,'answer',{indices:[0]}),e=>e.code==='study-game-binding-changed');
+ a.equal((await d.api.nextStudy(id,1,y)).question.presentationId,p.presentationId);
+ const finish=(tx,binding=y)=>d.api.finishStudy(id,1,p.presentationId,'answer',{indices:[0]},{tx,binding});
+ await a.rejects(d.db.runTransaction(tx=>finish(tx,x)),e=>e.code==='study-game-binding-changed');
+ await a.rejects(d.db.runTransaction(async tx=>{await finish(tx);throw Error('battle failed');}),/battle failed/);
+ const result=await d.db.runTransaction(async tx=>{const r=await finish(tx);a.equal(r.result,'correct');a.equal(r.reward,undefined);tx.update(d.db.doc('users/u1'),{'stats.totalScore':82,'stats.totalAnswered':5,'stats.totalCorrect':4});return r;});
+ a.equal(result.result,'correct');
+ await a.rejects(d.db.runTransaction(tx=>finish(tx)),e=>e.code==='study-game-already-settled');
+ a.deepEqual((await d.db.doc('users/u1').get()).data().stats,{totalScore:82,gold:7,totalAnswered:5,totalCorrect:4});
+ a.equal((await d.api.studyHistory(id,1)).progress.validAnswers,1);
 });
