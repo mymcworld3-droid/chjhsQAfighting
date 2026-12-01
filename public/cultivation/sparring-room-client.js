@@ -24,7 +24,7 @@ export function subscribeRoom(room,onRoom,onError,onEnded){
     if(currentSparringUid()!==uid){stop();return;}
     const current=new AbortController();controller=current;
     let watchdog=setTimeout(()=>current.abort(),10000),received=false;const began=Date.now();
-    const progress=()=>{clearTimeout(watchdog);watchdog=setTimeout(()=>current.abort(),35000);};
+    const progress=()=>{if(currentSparringUid()!==uid){stop();return;}clearTimeout(watchdog);watchdog=setTimeout(()=>current.abort(),35000);};
     try{
       const response=await authenticatedMainFetch('/api/sparring/stream',{method:'POST',body:JSON.stringify({roomId:id,seatId}),signal:current.signal});
       await readRoomEvents(response,packet=>{

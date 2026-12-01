@@ -28,6 +28,7 @@ function streamRoom({req,res,ref,uid,initial,project,release=()=>{},clock=Date.n
   const fail=(status,error)=>{send({status,error});stop();};
   function deliver(raw){
     if(stopped)return;
+    if(Number.isSafeInteger(raw?.revision)&&raw.revision<last)return;
     const room=project(raw,uid,clock());
     if(!room||room.id!==initial.id||room.seatId!==initial.seatId)return fail(410,'切磋房間已關閉、過期或席位已變更');
     if(!Number.isSafeInteger(room.revision)||room.revision<=last)return;

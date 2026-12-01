@@ -16,7 +16,7 @@ test('A5 stream projects members only, ignores duplicate/old revision and closes
   Stream.streamRoom({req,res,ref:{onSnapshot(cb){callback=cb;return()=>unsub++;}},uid:'u1',initial:a,project:R.streamView,clock:()=>at,release:()=>released++});
   const emit=r=>callback({exists:true,data:()=>r});
   emit(raw());assert.equal(packets.length,1);
-  await run(db,'u2',{action:'join',operationId:'join-a500',code:a.code});const latest=raw();emit(latest);emit({...latest,revision:0});
+  await run(db,'u2',{action:'join',operationId:'join-a500',code:a.code});const latest=raw();emit(latest);emit({...latest,revision:0});emit({...latest,status:'closed',revision:0});
   assert.equal(packets.length,2);assert.equal(packets[1].room.members.length,2);
   assert.ok(packets[1].room.members.every(m=>!Object.hasOwn(m,'seatId')));
   const changed=structuredClone(latest);changed.members[0].seatId='a'.repeat(64);changed.revision++;

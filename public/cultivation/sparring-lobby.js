@@ -57,11 +57,11 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   const reads=new Set(['status','list-public','list-friends','list-invites']);
   const connected=typeof roomService==='function', liveSync=connected&&typeof subscribeRoom==='function'&&typeof currentUid==='function';
   let owner=liveSync?currentUid():'',streamStop=null,streamKey='',streamEpoch=0,restoreAbort=null,restoreEpoch=0,restoreAgain=false;
-  const retired=new Set();
+  const retired=new Set();let inviteRequest=null,inviteQueued=false;
   const key=r=>r?r.id+':'+r.seatId:'';
   function stopStream(){streamEpoch++;streamStop?.();streamStop=null;streamKey='';}
   function stopRestore(){restoreEpoch++;restoreAbort?.abort();restoreAbort=null;}
-  function stopSync(){stopStream();stopRestore();}
+  function stopSync(){stopStream();stopRestore();inviteRequest?.abort();inviteRequest=null;inviteQueued=false;}
   function sameOwner(){if(!liveSync||currentUid()===owner)return true;reset();owner=currentUid();return false;}
   function syncStream(){
     if(!liveSync||!root.open||doc.hidden||!room||!owner||!sameOwner()){stopStream();return;}
@@ -205,7 +205,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   async function execute(request){
     if(!connected||busy||!request)return;
     const token=generation;if(liveSync&&!sameOwner())return;
-    if(liveSync&&!reads.has(request.action))stopRestore();
+    if(liveSync&&!reads.has(request.action)){stopRestore();if(inviteRequest){inviteRequest.abort();inviteRequest=null;inviteQueued=false;inviteDirty=true;}}
     busy=true;updateBusy();
     try{
       const result=await roomService(request.action,request.payload);
@@ -229,7 +229,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       if(liveSync&&error?.status===409)restoreAgain=true;
       if(root.open)announce(error?.message||'切磋房間連線失敗');
     }finally{
-      if(token===generation){busy=false;updateBusy();if(restoreAgain&&root.open){restoreAgain=false;void restore();}if(inviteDirty&&root.open){inviteDirty=false;void send('list-invites');}}
+      if(token===generation){busy=false;updateBusy();if(restoreAgain&&root.open){restoreAgain=false;void restore();}if(inviteDirty&&root.open){inviteDirty=false;if(liveSync)void refreshInvitesQuiet();else void send('list-invites');}}
     }
   }
   function open(view='lobby',peerName='',targetUid=''){
@@ -282,9 +282,13 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   }
   win.addEventListener('xiuxian:sparring-friend-profile',friend);
   async function refreshInvitesQuiet(){
-    const token=generation;
-    try{const result=await roomService('list-invites',{});if(token===generation&&sameOwner()&&root.open)renderInvites(result.invites||[]);}
-    catch(error){if(token===generation&&sameOwner()&&root.open)announce(error.message||'切磋邀請讀取失敗');}
+    if(!root.open||!sameOwner())return;
+    if(busy){inviteDirty=true;return;}
+    if(inviteRequest){inviteQueued=true;return;}
+    const token=generation,controller=new AbortController();inviteRequest=controller;
+    try{const result=await roomService('list-invites',{},controller.signal);if(token===generation&&sameOwner()&&root.open&&!controller.signal.aborted)renderInvites(result.invites||[]);}
+    catch(error){if(token===generation&&sameOwner()&&root.open&&!controller.signal.aborted)announce(error.message||'切磋邀請讀取失敗');}
+    finally{if(inviteRequest===controller){inviteRequest=null;if(inviteQueued){inviteQueued=false;void refreshInvitesQuiet();}}}
   }
   const onInvite=()=>{if(!connected||!sameOwner())return;entry.setAttribute('data-sp-unread','true');if(root.open){if(liveSync)void refreshInvitesQuiet();else if(busy)inviteDirty=true;else void send('list-invites');}};
   win.addEventListener('xiuxian:sparring-invite',onInvite);
@@ -292,10 +296,12 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   const pageSwitch=event=>{if(event.detail?.pageId&&event.detail.pageId!=='page-gameplay')close();};
   win.addEventListener('xiuxian:page-switched',pageSwitch);
   win.addEventListener('xiuxian:user-data-ready',reset);
+  const authChanged=()=>{if(liveSync&&currentUid()!==owner)reset();};
+  win.addEventListener('xiuxian:sparring-auth-changed',authChanged);
   const visibility=()=>{if(doc.hidden)stopSync();else if(root.open&&sameOwner()){void restore();syncStream();}};
   const pageHide=()=>stopSync();
   const pageShow=()=>{if(root.open&&sameOwner()){void restore();syncStream();}};
   doc.addEventListener('visibilitychange',visibility);win.addEventListener('pagehide',pageHide);win.addEventListener('pageshow',pageShow);
-  const controller={entry,root,open,close,destroy(){reset();doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pageHide);win.removeEventListener('pageshow',pageShow);win.removeEventListener('xiuxian:sparring-friend-profile',friend);win.removeEventListener('xiuxian:sparring-invite',onInvite);win.removeEventListener('xiuxian:page-switched',pageSwitch);win.removeEventListener('xiuxian:user-data-ready',reset);root.remove();entry.remove();link.remove();mounted.delete(doc);}};
+  const controller={entry,root,open,close,destroy(){reset();doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pageHide);win.removeEventListener('pageshow',pageShow);win.removeEventListener('xiuxian:sparring-friend-profile',friend);win.removeEventListener('xiuxian:sparring-invite',onInvite);win.removeEventListener('xiuxian:page-switched',pageSwitch);win.removeEventListener('xiuxian:user-data-ready',reset);win.removeEventListener('xiuxian:sparring-auth-changed',authChanged);root.remove();entry.remove();link.remove();mounted.delete(doc);}};
   mounted.set(doc,controller);return controller;
 }

@@ -1392,6 +1392,7 @@ window.addEventListener('xiuxian:immortals-updated', () => {
     if (currentUserData) updateUIStats();
 });
 onAuthStateChanged(auth, async (user) => {
+    if (window.QA_SPARRING_PUBLIC_ENABLED === true) window.dispatchEvent(new Event('xiuxian:sparring-auth-changed'));
     firstLoginUid = '';
     immortalBoardUnsub?.();
     immortalBoardUnsub = null;
