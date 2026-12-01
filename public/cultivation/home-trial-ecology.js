@@ -7,13 +7,13 @@
 })(globalThis,()=>{
   'use strict';
   const SCENES=Object.freeze({
-    0:Object.freeze({id:'bamboo',name:'竹影溪谷',image:'assets/story/backgrounds/story-bg-01-sect-courtyard.png',filter:'bamboo'}),
+    0:Object.freeze({id:'bamboo',name:'竹影溪谷',image:'assets/story/backgrounds/story-bg-06-bamboo-dream.png',filter:'bamboo'}),
     13:Object.freeze({id:'desert',name:'荒漠殘垣',image:'assets/story/backgrounds/story-bg-03-mountain-corridor.png',filter:'desert'}),
     14:Object.freeze({id:'snow',name:'雪嶺險徑',image:'assets/scenes/mountains-landscape-ai.webp',filter:'snow'}),
     2:Object.freeze({id:'water',name:'碧水庭苑',image:'assets/story/backgrounds/story-bg-01-sect-courtyard.png',filter:'water'}),
     16:Object.freeze({id:'ruins',name:'古陣遺墟',image:'assets/story/backgrounds/story-bg-02-spirit-root-hall.png',filter:'ruins'})
   });
-  const DEFAULT=Object.freeze({id:'preview',name:'問道試煉',image:'assets/story/backgrounds/story-bg-01-sect-courtyard.png',filter:'bamboo'});
+  const DEFAULT=Object.freeze({id:'preview',name:'問道試煉',image:'assets/story/backgrounds/story-bg-06-bamboo-dream.png',filter:'bamboo'});
   const SAFE_MAPPINGS=Object.freeze({courtyard:2,bamboo:0,ruins:16});
   function resolveFromTerrain(terrain,title,stage){
     const item=SCENES[terrain]||DEFAULT;
