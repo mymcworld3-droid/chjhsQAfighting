@@ -6,6 +6,10 @@ const { clean } = require('./public/cultivation/refinery-errors.js');
 const COLLECTION = 'gameIssueReports';
 const STATES = ['open', 'investigating', 'resolved'];
 const CATEGORIES = ['功能異常', '畫面與操作', '資料與獎勵', '其他問題'];
+const SURVEYS = Object.freeze({
+  '自適應品質調查': {mode:'adaptive', labels:['題目正確性','符合學習範圍','難度適切','解析清楚','弱點與複習安排']},
+  '專注品質調查': {mode:'focused', labels:['題目正確性','符合指定考點','難度適切','解析清楚','題型多樣性']}
+});
 const DAY = 86400000;
 const fail = (message, status = 400) => Object.assign(new Error(message), { status });
 const text = (value, max) => clean(typeof value === 'string' ? value.trim().replace(/("(?:api[_-]?key|access[_-]?token|authorization|secret|password)"\s*:\s*")[^"]*"/gi, '$1[REDACTED]"') : '', max);
@@ -14,6 +18,13 @@ const validId = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(valu
 function normalize(body = {}) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('回報格式無效。');
   if (!/^[A-Za-z0-9_-]{12,80}$/.test(body.requestId || '')) throw fail('回報識別碼無效，請重新開啟回報。');
+  // Fixed, bounded survey fields; do not accept question text, student details or diagnostics.
+  if (Object.hasOwn(SURVEYS, body.category)) {
+    const schema=SURVEYS[body.category], ratings=body.ratings;
+    if (!Array.isArray(ratings)||ratings.length!==5||!ratings.every(x=>Number.isInteger(x)&&x>=1&&x<=5)) throw fail('請完成五項評分（1～5 分）。');
+    return {category:body.category,description:schema.labels.map((label,i)=>label+'：'+ratings[i]+'/5').join('；'),
+      survey:{version:1,mode:schema.mode,ratings:[...ratings]},context:{page:'learning-quality-survey',version:'v1',viewport:'',browser:'',diagnostics:''}};
+  }
   const description = text(body.description, 3000);
   if (description.length < 5) throw fail('請至少用五個字說明遇到的問題。');
   if (typeof body.description !== 'string' || body.description.length > 3000) throw fail('問題說明最多 3000 字。');

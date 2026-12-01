@@ -66,3 +66,16 @@ test('only a server-verified administrator may view or update reports', async ()
   const { mayRead } = require('../d1-browser-api.cjs');
   for (const collection of ['gameIssueReports', 'gameIssueLimits']) assert.equal(mayRead({ role: 'A', path: collection + '/' + reportId, data: { reporterUid: 'u1' }, uid: 'u1', admin: false }), false, 'the browser API cannot bypass the report endpoint');
 });
+
+test('learning surveys keep modes separate, validate five bounded scores and discard all supplied identity and diagnostics',async()=>{
+ const {db}=await fixture();
+ const adaptive={requestId:'survey-adaptive-001',category:'自適應品質調查',ratings:[5,4,3,2,1],description:'PRIVATE',context:{diagnostics:'PRIVATE'},reporterUid:'forged'};
+ const focused={...adaptive,requestId:'survey-focused-001',category:'專注品質調查'};
+ const a=await api.submit(db,'u1',adaptive,now),f=await api.submit(db,'u1',focused,now);
+ const ar=(await db.doc('gameIssueReports/'+a.reportId).get()).data(),fr=(await db.doc('gameIssueReports/'+f.reportId).get()).data();
+ assert.deepEqual(ar.survey,{version:1,mode:'adaptive',ratings:[5,4,3,2,1]});assert.equal(fr.survey.mode,'focused');
+ assert.match(ar.description,/弱點與複習安排/);assert.match(fr.description,/題型多樣性/);
+ assert.ok(!JSON.stringify(ar).includes('PRIVATE'));assert.equal(ar.reporterUid,'u1');
+ assert.equal((await api.submit(db,'u1',adaptive,now)).duplicate,true);
+ for(const ratings of [[1],[1,2,3,4,6],[1,2,3,4,'5']])await assert.rejects(api.submit(db,'u1',{...adaptive,ratings},now),/五項評分/);
+});
