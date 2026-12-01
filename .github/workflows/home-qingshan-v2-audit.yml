@@ -14,7 +14,7 @@ permissions:
   contents: read
 jobs:
   visual-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +30,9 @@ jobs:
       - name: Verify exact approved asset bytes
         working-directory: work/public/assets/home-v2
         run: sha256sum -c ../../../docs/design/home-qingshan-v2/assets-sha256.txt
+      - name: Verify static resource version manifest
+        working-directory: work
+        run: npm run check:module-versions
       - name: Install isolated Chromium runner
         working-directory: work
         run: |
