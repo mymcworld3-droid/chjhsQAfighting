@@ -27,9 +27,10 @@ const fixture=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
  .replace('<link rel="stylesheet" href="/__tailwind.css">','')
  .replace('<link rel="stylesheet" href="style.css">','<link rel="stylesheet" href="/__tailwind.css"><link rel="stylesheet" href="style.css">');
 const devices=[
- ['desktop',1440,900,false],['ipad-landscape',1180,820,true],
+ ['desktop',1440,900,false],['desktop-canvas',1280,720,false],
+ ['ipad-landscape',1180,820,true],['ipad-classic',1024,768,true],
  ['ipad-portrait',820,1180,true],['phone-portrait',390,844,true],
- ['phone-small',320,568,true],['phone-landscape',844,390,true]
+ ['phone-standard',360,800,true],['phone-small',320,568,true],['phone-landscape',844,390,true]
 ];
 const protectedSelectors=['#brand-home','#brand-home .app-brand-wordmark','#user-info','#bottom-nav .glass-capsule','#nav-grid>button[data-target="page-home"]',
  ...Array.from({length:7},(_,i)=>'#nav-grid>button:nth-child('+(i+1)+')').flatMap(s=>[s,s+' i',s+' > span']),
@@ -86,7 +87,15 @@ async function styles(frame){
 }
 async function reach(frame,selector,minimum=true){
  const loc=frame.locator(selector);
- await loc.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+ await loc.evaluate(async el=>{
+   el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+   // The unchanged fixed dock is not part of native scrollIntoView's layout.
+   // Use the real home scroller to expose the control, just like a further swipe.
+   const main=document.querySelector('main'),dock=document.querySelector('#bottom-nav .glass-capsule');
+   const r=el.getBoundingClientRect(),limit=dock.getBoundingClientRect().top;
+   if(r.bottom>limit)main.scrollTop+=r.bottom-limit+12;
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ });
  const m=await loc.evaluate(el=>{
    const r=el.getBoundingClientRect(),nav=document.querySelector('#bottom-nav .glass-capsule').getBoundingClientRect();
    const x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);
@@ -190,6 +199,10 @@ async function main(){
          await page.goto(origin+'/app.html');await boot(page);
          assert.deepEqual(await styles(page),await styles(before),engine+' '+device+' protected computed styles');
          assert.deepEqual(await protectedPositions(page),await protectedPositions(before),engine+' '+device+' header/dock geometry');
+         await before.waitForFunction(()=>{const img=document.getElementById('home-trial-ecology-image');return img?.complete&&img.naturalWidth>0;});
+         await before.emulateMedia({reducedMotion:'no-preference'});
+         const baselinePerformance=await sceneMetrics(before);
+         await before.emulateMedia({reducedMotion:'reduce'});
          await before.screenshot({path:path.join(out,engine+'-'+device+'-before.png'),animations:'disabled'});
          await before.close();
          const scene=page.locator('#home-trial-ecology-image');
@@ -262,7 +275,7 @@ async function main(){
          // Report protected dimensions; never enlarge or restyle these buttons.
          await frame.locator('main').evaluate(el=>el.scrollTop=0);
          await page.locator('#game-stage').screenshot({path:path.join(out,engine+'-'+device+'-stage.png'),animations:'disabled'});
-         snapshots.push({engine,device,geometry,fit,contrast,touch,performance});
+         snapshots.push({engine,device,geometry,fit,contrast,touch,performance,baselinePerformance});
          fs.writeFileSync(path.join(out,'geometry.json'),JSON.stringify(snapshots,null,2));
          console.log('PASS '+engine+' '+device+' protected styles/geometry, contrast, motion/performance sample, fixture clicks and scaled touch targets');
          await ctx.close();
