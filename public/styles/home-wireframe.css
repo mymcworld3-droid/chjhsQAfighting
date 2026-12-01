@@ -2110,3 +2110,11 @@ body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .
   body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide::before{display:none!important}
   body.ui-cleanup #page-home .home-profile-column #xiuxian-panel .xiuxian-realm{font-size:27px!important}
 }
+
+/* V1.2 finishing details: mobile labels retain exactly the same font scale. */
+@media(orientation:portrait){
+  body.ui-cleanup.xianxia-theme #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide>span:not(.home-learning-star),
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-shortcut--wide>span:not(.home-learning-star){
+    font-family:var(--home-calligraphy)!important;font-size:14px!important;font-weight:400!important;
+  }
+}
