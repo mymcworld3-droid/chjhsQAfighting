@@ -10,7 +10,7 @@ const mode=process.argv[4]||'baseline';
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.json':'application/json'};
 const server=createServer(async(req,res)=>{try{
  const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
- const file=path.resolve(root,'.'+(name==='/'?'/index.html':name));
+ const file=path.resolve(root,'.'+(name==='/'?'/stage.html':name==='/app.html'?'/index.html':name));
  if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}
  const body=await fs.readFile(file);
  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'}).end(body);
@@ -30,7 +30,10 @@ const sizes=[[1280,720],[390,844],[844,390],[1440,900],[768,1024],[430,932],[320
  await page.route('**/cultivation/daily-vocabulary-page.js*',r=>r.abort());
  await page.route('**/api/**',r=>r.abort());
  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
- await page.evaluate(()=>{
+ const shell=await page.waitForSelector('#game-frame',{state:'attached'});
+ const frame=await shell.contentFrame();
+ await frame.waitForSelector('#page-home',{state:'attached'});
+ await frame.evaluate(()=>{
   document.body.classList.add('ui-cleanup','xianxia-theme');
   document.getElementById('login-screen')?.classList.add('hidden');
   document.getElementById('bottom-nav')?.classList.remove('hidden');
@@ -46,9 +49,9 @@ const sizes=[[1280,720],[390,844],[844,390],[1440,900],[768,1024],[430,932],[320
   set('quest-spotlight-title','通過問道試煉');set('quest-spotlight-progress','3 / 5');set('quest-spotlight-reward','獎勵：示意');set('quest-spotlight-action','查看任務');
   document.querySelector('main').scrollTop=0;
  });
- await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]));
+ await frame.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]));
  await page.waitForTimeout(800);
- const measurement=await page.evaluate(()=>{
+ const measurement=await frame.evaluate(()=>{
   const bounds=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),bottom:Math.round(r.bottom)}};
   const b=s=>bounds(document.querySelector(s));
   const home=document.querySelector('#page-home');
@@ -62,7 +65,8 @@ const sizes=[[1280,720],[390,844],[844,390],[1440,900],[768,1024],[430,932],[320
    ids:[...home.querySelectorAll('[id]')].map(e=>e.id).sort(),
    mainStyles:{paddingTop:getComputedStyle(document.querySelector('main')).paddingTop,paddingBottom:getComputedStyle(document.querySelector('main')).paddingBottom}};
  });
- results.push({width,height,...measurement,externalFailures:[...new Set(externalFailures)]});
+ const shellState=await page.evaluate(()=>window.QAGameStage?.getState());
+ results.push({width,height,shellState,...measurement,externalFailures:[...new Set(externalFailures)]});
  await page.screenshot({path:path.join(out,width+'x'+height+'.png'),animations:'disabled'});
  await ctx.close();
  }
