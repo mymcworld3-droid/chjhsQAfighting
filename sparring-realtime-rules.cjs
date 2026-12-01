@@ -294,7 +294,7 @@ function view(match,uid,now){
     staminaRegenMs:REGEN_MS,maxStamina:MAX_STAMINA,moveCost:MOVE_COST,
     map:g.map,width:g.width,height:g.height,terrain:g.terrain,blocks:g.blocks,
     attackWindowMs:ATTACK_WINDOW_MS,focusDurationMs:Combat.FOCUS_MS,coreTickMs:Combat.CORE_TICK_MS,...(s.pendingAttack?{pendingAttack:{uid:s.pendingAttack.uid,sequence:s.pendingAttack.sequence,resolveAtMs:s.pendingAttack.resolveAtMs}}:{}),
-    weaponObjects:clone(s.weaponObjects||{}),
+    weaponObjects:clone(s.weaponObjects||{}),weaponEffectsActive:s.phase==='active',
     actors:actors.map(({staminaTickMs,combat,...a})=>{
       const energy=staminaAt(s,{...a,staminaTickMs},s.phase==='active'?serverNowMs:stopAt(s));
       const next=energy.staminaTickMs+REGEN_MS;

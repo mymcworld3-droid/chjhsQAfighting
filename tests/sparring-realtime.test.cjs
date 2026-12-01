@@ -499,3 +499,64 @@ test('B15 core ticks do not run at deadline and concurrent D1 polls trigger once
   assert.equal(a.events.filter(e=>e.type==='core-tick').length,0);
   assert.equal(a.weaponObjects.objects[0].remainingTriggers,4);
 });
+
+ // Enumerate the live catalog rather than maintaining a separate list that
+ // silently omits newly released weapons. Each test commits an actual cast
+ // through the isolated authenticated service; prerequisites use real casts.
+const liveManuals=require('../public/cultivation/manual-rules.js');
+for(const book of liveManuals.BOOKS)for(const sk of book.skills)test('B15 live catalog acceptance '+book.id+'/'+sk.id,async()=>{
+  const db=database();equip(db,'u1',book.id);const h=await setup(db);
+  const before=structuredClone([...db.records].filter(([k])=>!k.startsWith('sparring')));
+  const cast=async(id,x,y,first)=>{
+    const v=await h.state('u1'),a=energy(v);
+    const input={...attackBody(h,'u1',x,y,a.positionRevision,id),...(first?{first}:{})};
+    const result=await attacking(h,'u1',input);
+    h.set(h.clock()+100);return {result,input,state:await h.state('u1')};
+  };
+  if(['weave-thread','weave-domain'].includes(sk.id))await cast('weave-mark',1,2);
+  if(sk.id==='weave-domain')await cast('weave-mark',1,4);
+  if(sk.id==='mirror-swap')await cast('mirror-summon',1,2);
+  if(['time-double','time-union'].includes(sk.id))await cast('time-slash',1,2);
+  if(sk.id==='gravity-crash')await cast('gravity-core',1,2);
+  let chosen=null;
+  if(sk.id==='weave-thread')chosen={x:1,y:2,first:{x:1,y:3}};
+  else{
+    const v=await h.state('u1'),m=match(h);
+    // Discover an actually legal geometry on the current board; pure
+    // candidate checks never write, spend, or create a receipt.
+    for(let y=0;y<v.height&&!chosen;y++)for(let x=0;x<v.width&&!chosen;x++){
+      try{
+        const res=T.attack(m,'u1',{x,y,skillId:sk.id,expectedPositionRevision:energy(v).positionRevision},h.clock());
+        if(res.next){
+          T.view({...m,status:res.next.phase,realtime:res.next},'u1',h.clock());
+          chosen={x,y};
+        }
+      }catch(e){if(e.status!==409)throw e;}
+    }
+  }
+  assert.ok(chosen,'no legal cast found for '+sk.id);
+  const {result,input,state}=await cast(sk.id,chosen.x,chosen.y,chosen.first);
+  assert.equal(result.operation.skillId,sk.id);assert.equal(result.operation.cost,sk.cost);
+  assert.equal(state.pendingAttack,undefined);
+  const repeated=await attacking(h,'u1',input);assert.equal(repeated.replayed,true);assert.deepEqual(repeated.operation,result.operation);
+  assert.deepEqual([...db.records].filter(([k])=>!k.startsWith('sparring')),before);
+});
+test('B15 live D1 core due race persists one trigger, repeat cast replaces original clock',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,stats:{attack:200,maxHp:1000,totalScore:10,gold:123}});
+  await db.doc('tacticalManuals/u1').set({weaponIds:['body-gravity',null],books:{'body-gravity':{exp:liveManuals.totalExpForLevel(20)}}});
+  const h=await setup(db),body=attackBody(h,'u1',1,2,0,'gravity-core');
+  const a=await attacking(h,'u1',body),oldId=a.state.weaponObjects.objects[0].id;
+  h.set(at+2000);
+  const [x,y]=await Promise.all([h.state('u1',db),h.state('u2',other)]);
+  assert.equal(x.events.filter(e=>e.type==='core-tick').length,1);assert.deepEqual(x.events,y.events);
+  assert.equal(x.weaponObjects.objects[0].remainingTriggers,3);
+  h.set(at+2500);const b=await attacking(h,'u1',attackBody(h,'u1',1,4,0,'gravity-core'));
+  assert.notEqual(b.state.weaponObjects.objects[0].id,oldId);
+  assert.equal(b.state.weaponObjects.objects[0].remainingTriggers,4);
+  h.set(at+4000);const early=await h.state('u2',other);assert.equal(early.weaponObjects.objects[0].remainingTriggers,4);
+  h.set(at+4500);const due=await h.state('u2',other);assert.equal(due.weaponObjects.objects[0].remainingTriggers,3);
+  assert.equal(due.events.filter(e=>e.type==='core-tick').length,2);
+  assert.equal((await attacking(h,'u1',body,other)).replayed,true);
+});
