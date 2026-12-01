@@ -3,8 +3,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const [baseRoot,headRoot,baseMeasures,headMeasures]=process.argv.slice(2);
 const read=(root,path)=>fs.readFileSync(root+'/'+path,'utf8');
 const before=read(baseRoot,'public/index.html'),after=read(headRoot,'public/index.html');
-assert.equal(after.replace('20261202-qingshan-v2-stage1','20261201-home-original-restore'),before,'original HTML, DOM IDs, events, shared navigation markup unchanged');
-for(const p of ['public/cultivation/home-wireframe.js','public/cultivation/home-trial-ecology.js','public/game-stage.js','public/game-stage-rules.js','public/styles/game-stage.css','public/styles/interface-cleanup.css','public/styles/scene-art-shell.css','public/main.js'])
+const oldPortal="<div class=\"home-realm-disc\" data-ecology=\"bamboo\">\n                        <img id=\"home-trial-ecology-image\" src=\"assets/story/backgrounds/story-bg-06-bamboo-dream.png\"\n                             alt=\"問道試煉場地預覽\" decoding=\"async\" loading=\"eager\">\n                        <span id=\"home-trial-ecology-name\" class=\"home-ecology-name\">問道試煉</span>\n                    </div>",newPortal="<div class=\"home-realm-disc\" data-ecology=\"preview\" data-image-state=\"ready\">\n                        <div class=\"home-v2-scene-mask\">\n                        <img id=\"home-trial-ecology-image\" src=\"assets/home-v2/portal-bamboo-320.webp\"\n                             srcset=\"assets/home-v2/portal-bamboo-320.webp 320w, assets/home-v2/portal-bamboo.webp 640w\"\n                             sizes=\"(orientation: portrait) 220px, 360px\" width=\"640\" height=\"640\"\n                             alt=\"問道試煉場地預覽\" decoding=\"async\" loading=\"lazy\">\n                        <span id=\"home-trial-ecology-name\" class=\"home-ecology-name\">問道試煉</span>\n                        </div>\n                        <span class=\"home-v2-portal-ring\" aria-hidden=\"true\"></span>\n                    </div>";
+assert.equal(after.replace('20261202-qingshan-v2-stage2','20261201-home-original-restore').replace('\n            <div class="home-v2-background" aria-hidden="true"><span class="home-v2-mist"></span></div>','').replace(newPortal,oldPortal),before,'only approved decorative additions, original HTML and navigation unchanged');
+for(const p of ['public/game-stage.js','public/game-stage-rules.js','public/styles/game-stage.css','public/styles/interface-cleanup.css','public/styles/scene-art-shell.css','public/main.js'])
  assert.equal(read(headRoot,p),read(baseRoot,p),p+' is unchanged');
 const old=JSON.parse(fs.readFileSync(baseMeasures,'utf8')).results;
 const now=JSON.parse(fs.readFileSync(headMeasures,'utf8')).results;
@@ -15,6 +16,11 @@ for(const r of now){
  const portrait=r.viewport[0]<r.viewport[1];
  check(r.docWidth<=r.viewport[0]+1,name+' document horizontal overflow');
  check(r.homeScrollWidth<=r.homeWidth+1,name+' home horizontal overflow');
+ check(r.stage2Art?.loaded,name+' approved portal image loaded');
+ check(r.stage2Art?.background?.includes(portrait?'sect-portrait':'sect-landscape'),name+' correct direction background');
+ check(r.stage2Art?.ring?.includes('portal-ring.svg'),name+' approved ring');
+ check(r.stage2Art?.decorative,name+' decorative layers do not intercept pointer');
+ check(r.stage2Art?.assets?.every(x=>!/portal-(desert|snow|water|ruins)/.test(x)),name+' no inactive terrain loaded');
  check(r.actions.length===7&&Object.keys(actions).length===7,name+' exactly seven shortcuts');
  for(const a of r.actions)check(a.w>=44&&a.h>=44,name+' '+a.action+' logical hit area');
  for(const [id,a] of [['trial',r.trial],['free',r.free]])check(a.w>=44&&a.h>=44,name+' '+id+' logical hit area');

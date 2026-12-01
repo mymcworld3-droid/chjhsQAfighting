@@ -6,6 +6,8 @@ on:
       - 'public/index.html'
       - 'public/styles/home-wireframe.css'
       - 'public/assets/home-v2/**'
+      - 'public/cultivation/home-trial-ecology.js'
+      - 'public/cultivation/home-wireframe.js'
       - 'scripts/capture-home-qingshan-v2.cjs'
       - 'scripts/check-home-qingshan-v2-layout.cjs'
       - 'tests/home-wireframe.test.cjs'

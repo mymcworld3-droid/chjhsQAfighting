@@ -641,7 +641,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="styles/xianxia-quiet.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup-pages.css?v=20261126-alliance-open-v1">
-    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261202-qingshan-v2-stage1">
+    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261202-qingshan-v2-stage2">
     <link rel="stylesheet" href="styles/learning-page.css?v=20261115-vocabulary-starry-button-space">
     <link rel="stylesheet" href="styles/scene-art-shell.css?v=20261126-warm-ink-gold-v2">
     <link rel="stylesheet" href="styles/shared-controls.css?v=20261125-u08-controls-v1">
@@ -700,6 +700,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         </div>
 
         <div id="page-home" class="page-section hidden px-4 relative">
+            <div class="home-v2-background" aria-hidden="true"><span class="home-v2-mist"></span></div>
             <div class="xianxia-page-heading">
                 <div><div class="xianxia-eyebrow">青雲問道</div><h2>宗門</h2><p>今日修行，由此開始。</p></div>
 
@@ -802,10 +803,15 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <!-- 首頁主要試煉入口獨立；右上方菱形為功能快捷鍵，閉關／學習為獨立長方形入口。 -->
                 <div class="home-trial-column">
                 <section id="home-realm-emblem" class="home-realm-emblem" aria-label="目前問道試煉場地生態">
-                    <div class="home-realm-disc" data-ecology="bamboo">
-                        <img id="home-trial-ecology-image" src="assets/story/backgrounds/story-bg-06-bamboo-dream.png"
-                             alt="問道試煉場地預覽" decoding="async" loading="eager">
+                    <div class="home-realm-disc" data-ecology="preview" data-image-state="ready">
+                        <div class="home-v2-scene-mask">
+                        <img id="home-trial-ecology-image" src="assets/home-v2/portal-bamboo-320.webp"
+                             srcset="assets/home-v2/portal-bamboo-320.webp 320w, assets/home-v2/portal-bamboo.webp 640w"
+                             sizes="(orientation: portrait) 220px, 360px" width="640" height="640"
+                             alt="問道試煉場地預覽" decoding="async" loading="lazy">
                         <span id="home-trial-ecology-name" class="home-ecology-name">問道試煉</span>
+                        </div>
+                        <span class="home-v2-portal-ring" aria-hidden="true"></span>
                     </div>
                     <span id="home-trial-ecology-stage" class="home-disc-caption" role="status">試煉場地隨關卡變化</span>
                 </section>

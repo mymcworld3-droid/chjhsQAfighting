@@ -8,6 +8,7 @@ const $=id=>document.getElementById(id);
 const Ecology=globalThis.QAHomeTrialEcology;
 const Tactical=globalThis.QATactical;
 let initialized=false,selectedUid='',loadedPreview=null,query=null,lastQueryAt=0;
+let previewImageKey='',previewImageRequest=0;
 
 function currentUid(){return getMainUser?.()?.uid||'';}
 function visible(){return $('page-home')?.classList.contains('active-page')===true;}
@@ -26,36 +27,85 @@ function refreshSpiritStones(){
   if(balance.textContent!==label)balance.textContent=label;
   host.dataset.balanceLoaded=valid?'true':'false';
 }
+// Art-only loading: no extra API, polling or gameplay gates. The request token
+// rejects old decodes, including account changes and rapid trial transitions.
+const previewSizes='(orientation: portrait) 220px, 360px';
+function clearPreviewImage(){
+  previewImageRequest++;previewImageKey='';
+  const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
+  if(disc)disc.dataset.imageState='loading';
+}
+function renderPreviewImage(preview){
+  const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
+  const image=$('home-trial-ecology-image');
+  if(!disc||!image||!visible())return;
+  const key=preview.image;
+  if(previewImageKey===key)return;
+  previewImageKey=key;
+  const request=++previewImageRequest,uid=currentUid();
+  disc.dataset.imageState='loading';
+  const isCurrent=()=>request===previewImageRequest&&uid===currentUid();
+  const load=async scene=>{
+    const loader=new Image();
+    loader.decoding='async';
+    loader.sizes=previewSizes;
+    loader.srcset=scene.smallImage+' 320w, '+scene.image+' 640w';
+    loader.src=scene.smallImage;
+    await loader.decode();
+    if(!isCurrent())return;
+    // The chosen responsive image is already decoded. No change in geometry.
+    image.sizes=previewSizes;
+    image.srcset=loader.srcset;
+    image.src=scene.smallImage;
+    disc.dataset.imageState='ready';
+  };
+  void (async()=>{
+    try{await load(preview);}
+    catch(_){
+      if(!isCurrent())return;
+      try{
+        if(preview.image===Ecology.DEFAULT.image)throw Error('preview art unavailable');
+        await load(Ecology.DEFAULT);
+      }catch(_){
+        if(isCurrent())disc.dataset.imageState='failed';
+      }
+    }
+  })();
+}
 function display(preview){
   if(!preview)return;
   loadedPreview=preview;
   const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
   const image=$('home-trial-ecology-image'),name=$('home-trial-ecology-name');
   const stage=$('home-trial-ecology-stage');
-  if(disc)disc.dataset.ecology=preview.id;
-  if(image){
-    if(image.getAttribute('src')!==preview.image)image.setAttribute('src',preview.image);
-    image.alt=preview.stage
-      ? '問道試煉第 '+preview.stage+' 關，'+preview.name+'的生態場景圖片'
-      : '問道試煉場地生態預覽圖片';
+  if(disc){
+    disc.dataset.ecology=preview.id;
+    disc.dataset.trialKind=preview.kind||'';
   }
+  if(image)image.alt=preview.stage
+    ? '問道試煉第 '+preview.stage+' 關，'+preview.name+'的生態場景圖片'
+    : '問道試煉場地生態預覽圖片';
   if(name)name.textContent=preview.name;
+  const kind=Ecology.KINDS[preview.kind];
   if(stage)stage.textContent=preview.stage
-    ? '問道試煉 · 第 '+preview.stage+' 關'
+    ? '問道試煉 · 第 '+preview.stage+' 關'+(kind?' · '+kind:'')
     : '進入試煉後顯示目前關卡';
+  renderPreviewImage(preview);
 }
 function refreshFromProgress(){
   const uid=currentUid();
   if(uid!==selectedUid){
-    selectedUid=uid;lastQueryAt=0;query=null;loadedPreview=null;
+    selectedUid=uid;lastQueryAt=0;query=null;loadedPreview=null;clearPreviewImage();
   }
   if(!uid){display(Ecology.DEFAULT);return;}
   // The saved user record is bound to the signed-in UID, and the deterministic
   // rules use the same seed and stage as the server that builds the battle.
-  const info=window.getCurrentUserData?.()?.tacticalTrialV1;
+  const player=window.getCurrentUserData?.();
+  const info=(!player?.uid||player.uid===uid)?player?.tacticalTrialV1:null;
   const scene=Ecology.fromProgress(info,Tactical);
   if(scene && (!loadedPreview?.stage || scene.stage>loadedPreview.stage))display(scene);
   else if(!loadedPreview)display(Ecology.DEFAULT);
+  else renderPreviewImage(loadedPreview);
 }
 async function syncTrialState(){
   const uid=currentUid();
@@ -135,7 +185,19 @@ function init(){
     if(!currentUid()||event.detail?.uid!==currentUid())return;
     const scene=Ecology.fromBattle({mode:'pve',trial:event.detail.trial,
       terrain:event.detail.terrain,map:event.detail.map});
-    if(scene)display(scene);
+    if(scene){
+      if(selectedUid!==currentUid()){
+        selectedUid=currentUid();lastQueryAt=0;query=null;loadedPreview=null;clearPreviewImage();
+      }
+      display(scene);
+    }
+  });
+  $('home-trial-ecology-image')?.addEventListener('error',()=>{
+    // A late browser image failure must not hide the real stage or actions.
+    const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
+    if(disc&&disc.dataset.imageState==='ready'){
+      disc.dataset.imageState='failed';
+    }
   });
   mirrorAlert('quest-ready-dot','quest');
   mirrorAlert('meditation-pending-dot','meditation');

@@ -62,6 +62,11 @@ const sizes=[[1280,720],[390,844],[844,390],[1440,900],[768,1024],[430,932],[320
    daily:b('.home-daily-progress'),records:b('.home-records'),stones:b('#home-spirit-stones'),header:bounds(head),nav:bounds(rail),actions,
    headerMarkup:head?.outerHTML,navMarkup:rail?.outerHTML,
    imageLoaded:document.querySelector('#home-trial-ecology-image')?.naturalWidth>0,
+   stage2Art:(()=>{const bg=home.querySelector('.home-v2-background'),ring=home.querySelector('.home-v2-portal-ring'),image=home.querySelector('#home-trial-ecology-image');
+     if(!bg||!ring)return null;
+     return {loaded:image.naturalWidth>0,background:getComputedStyle(bg).backgroundImage,ring:getComputedStyle(ring).backgroundImage,
+       decorative:getComputedStyle(bg).pointerEvents==='none'&&getComputedStyle(ring).pointerEvents==='none'&&bg.getAttribute('aria-hidden')==='true'&&ring.getAttribute('aria-hidden')==='true',
+       assets:performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.includes('/assets/home-v2/'))};})(),
    ids:[...home.querySelectorAll('[id]')].map(e=>e.id).sort(),
    mainStyles:{paddingTop:getComputedStyle(document.querySelector('main')).paddingTop,paddingBottom:getComputedStyle(document.querySelector('main')).paddingBottom}};
  });

@@ -89,7 +89,10 @@ test('each of the five real game biomes resolves to existing CG art',()=>{
     assert.equal(view.id,id);
     assert.equal(view.stage,7);
     assert.equal(view.name,'真實關卡地形');
+    assert.equal(view.image,'assets/home-v2/portal-'+id+'.webp');
+    assert.equal(view.smallImage,'assets/home-v2/portal-'+id+'-320.webp');
     assert.equal(fs.existsSync(path.join(base,'public',view.image)),true,view.image);
+    assert.equal(fs.existsSync(path.join(base,'public',view.smallImage)),true,view.smallImage);
   }
   assert.equal(Ecology.fromBattle({mode:'pvp',trial:{stage:4},terrain:2}),null);
   assert.equal(Ecology.fromBattle({mode:'pve'}),null);
@@ -147,7 +150,7 @@ test('portrait keeps full-width realm and existing supporting content after tria
   assert.match(portrait,/:has\(\.home-daily-progress>#quest-spotlight-slot\[hidden\]\):has\(#home-learning-slot:empty\)/);
   assert.doesNotMatch(css,/position:\s*fixed/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage1/);
+  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage2/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -211,7 +214,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
   assert.match(css,/\.home-shortcut--wide\{[^}]*width:100%;[^}]*max-width:none;[^}]*flex-direction:row/s);
   assert.match(css,/\.home-wireframe-rail\{display:contents\}/);
-  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage1/);
+  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage2/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -270,3 +273,45 @@ test('home bonus shows real available mastery only, no syncing label or cross-ac
   assert.doesNotMatch(js,/武器精通同步中/);
 });
 
+
+test('stage 2 approved art and explicit boss markers do not change terrain or invent stage',()=>{
+  assert.match(html,/class="home-v2-background" aria-hidden="true"/);
+  assert.match(html,/class="home-v2-portal-ring" aria-hidden="true"/);
+  assert.match(css,/inset:7\.5%;overflow:hidden;border-radius:50%/);
+  assert.match(css,/portal-ring\.svg/);
+  assert.match(css,/sect-landscape\.webp/);
+  assert.match(css,/sect-portrait-540\.webp/);
+  assert.match(css,/transition:opacity 240ms ease/);
+  assert.equal(Ecology.resolveFromTerrain(999).id,'preview');
+  assert.equal(Ecology.resolveFromTerrain(null).stage,null);
+  assert.equal(Ecology.resolveFromTerrain(null).id,'preview');
+  assert.equal(Ecology.fromBattle({mode:'pve',trial:{terrain:null,stage:5},terrain:13}).id,'desert');
+  const boss=Ecology.fromBattle({mode:'pve',trial:{mode:'boss',stage:5,title:'真實首領',terrain:14}});
+  assert.equal(boss.kind,'boss');assert.equal(boss.id,'snow');assert.equal(boss.name,'真實首領');
+  assert.equal(Ecology.fromBattle({mode:'pve',trial:{stage:5,terrain:14}}).kind,null);
+  assert.equal(Ecology.fromBattle({mode:'pve',trial:{stage:5,terrain:14,mode:'transport'}}).kind,null);
+  assert.equal(Ecology.fromProgress({seed:'seed',stage:5,layoutVersion:4},Rules).kind,null);
+});
+test('decoded portal art uses fallback and discards stale account decodes, without replacing labels',async()=>{
+  let uid='a',pending=[];
+  const disc={dataset:{}},image={src:'',srcset:'',sizes:'',alt:''},name={},stage={};
+  const nodes={'page-home':{classList:{contains:()=>true}},'home-trial-ecology-image':image,'home-trial-ecology-name':name,'home-trial-ecology-stage':stage};
+  class FakeImage{decode(){return new Promise((resolve,reject)=>pending.push({resolve,reject,src:this.src}))}}
+  const document={readyState:'loading',addEventListener(){},querySelector:()=>disc,getElementById:id=>nodes[id]};
+  const context=vm.createContext({document,window:{},getMainUser:()=>({uid}),Image:FakeImage,globalThis:{QAHomeTrialEcology:Ecology}});
+  vm.runInContext(js.replace(/^import .*$/gm,''),context);
+  const run=s=>vm.runInContext(s,context);
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  run("display(Ecology.resolveFromTerrain(13,'沙地',3))");
+  assert.equal(disc.dataset.imageState,'loading');assert.equal(name.textContent,'沙地');
+  const stale=pending.shift();uid='b';run("clearPreviewImage();display(Ecology.resolveFromTerrain(14,'雪地',8))");
+  stale.resolve();await tick();assert.equal(image.src,'');
+  pending.shift().reject(Error('404'));await tick();
+  assert.match(pending[0].src,/portal-bamboo-320\.webp$/);pending.shift().resolve();await tick();
+  assert.equal(disc.dataset.imageState,'ready');assert.match(image.src,/portal-bamboo-320\.webp$/);
+  assert.equal(name.textContent,'雪地');assert.equal(stage.textContent,'問道試煉 · 第 8 關');
+  run("display(Ecology.resolveFromTerrain(2,'水庭',9,'boss'))");
+  pending.shift().reject(Error('404'));await tick();pending.shift().reject(Error('404'));await tick();
+  assert.equal(disc.dataset.imageState,'failed');assert.equal(disc.dataset.trialKind,'boss');
+  assert.equal(stage.textContent,'問道試煉 · 第 9 關 · 首領');
+});
