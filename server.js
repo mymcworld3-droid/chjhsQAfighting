@@ -588,6 +588,10 @@ async function generateQuiz(req, res) {
         try {
             const uid = await verifyMainIdentity(req), db = playerRepository.resolve().db;
             tacticalContext = {uid,db,...await tacticalCombat.prepareQuestion(db,uid,String(req.body?.roomId||''),Date.now(),req.body?.batchSlot===1?1:0)};
+            if(tacticalContext.adaptiveGame){
+                const q=await require('./adaptive-learning-engine-beta-game-bridge.cjs').prepare(db,uid,req,tacticalContext);
+                return res.json({tacticalQuestion:await tacticalCombat.commitAdaptiveQuestion(db,uid,tacticalContext,q),provider:'adaptive-beta'});
+            }
             if (tacticalContext.pending) return res.json({tacticalQuestion:tacticalContext.pending});
             if (tacticalContext.bankSource) {
                 // The player selected 使用題庫: serve a real question from that
@@ -633,6 +637,10 @@ async function generateQuiz(req, res) {
             const slot=Number(req.body?.slot??0);
             dungeonContext={uid,db,...await dungeonQuiz.prepareQuestion(
                 db,c,uid,String(req.body?.roomId||''),slot)};
+            if(dungeonContext.adaptiveGame){
+                const q=await require('./adaptive-learning-engine-beta-game-bridge.cjs').prepare(db,uid,req,dungeonContext);
+                return res.json({dungeonQuestion:await dungeonQuiz.commitAdaptiveQuestion(db,uid,dungeonContext,q),provider:'adaptive-beta'});
+            }
             if(dungeonContext.pending)
                 return res.json({dungeonQuestion:dungeonContext.pending});
             if(dungeonContext.bankSource){

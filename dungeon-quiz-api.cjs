@@ -7,6 +7,7 @@ const crypto=require('node:crypto');
 const {playerRepository,raidRepository}=require('./server-repositories.cjs');
 const {verifyMainIdentity}=require('./raid-question-ticket.cjs');
 const Scope=require('./trial-tower-scope.cjs');
+const BetaGame=require('./adaptive-learning-engine-beta-game-bridge.cjs');
 const Adaptive=require('./public/cultivation/adaptive-learning-rules.js');
 const Knowledge=require('./public/cultivation/knowledge-points.js');
 const Solo=require('./public/cultivation/solo-learning-rules.js');
@@ -24,7 +25,7 @@ const safeRoom=value=>/^[A-Za-z0-9_-]{8,160}$/.test(String(value||''))?String(va
 const publicQuestion=q=>q?{
   id:q.id,q:q.q,opts:q.opts,subject:q.subject,topic:q.topic,
   learningTopic:q.learningTopic,difficulty:q.difficulty,level:q.level,
-  adaptive:q.adaptive||null,meta:q.meta||{},
+  adaptive:q.adaptive||null,meta:q.meta||{},...(q.beta?{adaptiveMode:true}:{}),
   ...Knowledge.metadata(q,q.subject)
 }:null;
 function validSession(room,uid,roomId,now){
@@ -82,7 +83,7 @@ async function state(dbA,dbC,uid,roomId,now=Date.now()){
     .filter(Boolean);
   const result=view(matching(exists(snap),roomId,sessionKey,scopeKey),
     count(member.quizCreditSeq),refundedIds);
-  return {...result,progress:LearningCorrection.progress(user)};
+  return {...result,...(user.gameSettings?.sourceMode==='adaptive'?{adaptiveMode:true,question:null,stock:0}:{}),progress:LearningCorrection.progress(user)};
 }
 async function prepareQuestion(dbA,dbC,uid,roomId,slot=0,now=Date.now()){
   if(!safeRoom(roomId))throw fail('副本房間代碼無效',400);
@@ -97,6 +98,11 @@ async function prepareQuestion(dbA,dbC,uid,roomId,slot=0,now=Date.now()){
   const scope=Scope.snapshot(user),scopeKey=Scope.key(scope);
   const s=matching(exists(doc),roomId,sessionKey,scopeKey);
   const questionIndex=count(s.answered)+slot;
+  if(scope.mode==='adaptive'){
+    if(slot!==0)throw fail('自適應副本逐題領取，不預先綁定其他待答題');
+    if(s.lastReview)throw fail('請先查看本題解析並按下一題');
+    return {adaptiveGame:true,roomId,sessionKey,scopeKey,slot,questionIndex,binding:BetaGame.binding(uid,'dungeon',roomId,sessionKey,questionIndex)};
+  }
   const prior=s.questions?.[questionIndex];
   if(prior)return {pending:publicQuestion(prior),roomId,sessionKey,slot,questionIndex};
   const choice=Scope.pick(scope,user,questionIndex);
@@ -114,6 +120,15 @@ async function prepareQuestion(dbA,dbC,uid,roomId,slot=0,now=Date.now()){
     adaptivePending:questions.filter(q=>q?.adaptive).map(q=>q.adaptive),
     history:[...(s.history||[]),...questions.map(q=>q.q)].filter(Boolean).slice(-MAX_HISTORY),
     historyMeta:[...(s.historyMeta||[]),...questions.map(q=>({...q.meta,q:q.q}))].slice(-MAX_HISTORY)};
+}
+async function commitAdaptiveQuestion(dbA,uid,expected,q){
+  return dbA.runTransaction(async tx=>{
+    const player=exists(await tx.get(dbA.collection('users').doc(uid)));
+    if(!player||Scope.key(Scope.snapshot(player))!==expected.scopeKey)throw fail('修習範圍已更改，請重新取題');
+    const ref=dbA.collection(COLLECTION).doc(uid),s=matching(exists(await tx.get(ref)),expected.roomId,expected.sessionKey,expected.scopeKey);
+    if(s.lastReview||count(s.answered)!==expected.questionIndex||q.beta?.binding!==BetaGame.binding(uid,'dungeon',expected.roomId,expected.sessionKey,expected.questionIndex))throw fail('副本答題狀態已更新');
+    s.questions={[expected.questionIndex]:q};tx.set(ref,s);return publicQuestion(q);
+  });
 }
 async function commitQuestion(dbA,uid,expected,parsed,now=Date.now()){
   const choices=[parsed?.correct,...(parsed?.wrong||[])].map(v=>Visual.transportText(v,1200));
@@ -185,7 +200,7 @@ async function answer(dbA,dbC,uid,input,now=Date.now()){
         progress:LearningCorrection.progress(user)};
     if(s.lastReview)
       throw fail('請先查看本題解析並按「下一題」',409);
-    const index=count(s.answered),q=s.questions?.[index];
+    const index=count(s.answered);let q=s.questions?.[index];
     if(!q||q.id!==input.questionId||q.scopeKey!==scopeKey)
       throw fail('此題已失效或尚未完成出題',409);
     if(choice>=q.opts.length)throw fail('答案選項無效',400);
@@ -193,6 +208,7 @@ async function answer(dbA,dbC,uid,input,now=Date.now()){
       crypto.createHash('sha256').update('dungeon-quiz\n'+uid+'\n'+q.id).digest('hex'));
     const logSnap=await tx.get(logRef);
     if(logSnap.exists)throw fail('此題已結算，請同步最新答題狀態',409);
+    if(q.beta)q=await BetaGame.finish(dbA,tx,uid,q,choice,BetaGame.binding(uid,'dungeon',roomId,sessionKey,index));
     const correct=choice===q.answerIndex,amount=correct?4:1;
     const stats=user.stats||{},learningQuiz={
       data:{q:q.q},learningSubject:q.subject,
@@ -245,7 +261,7 @@ async function answer(dbA,dbC,uid,input,now=Date.now()){
     const review={uid,questionId:q.id,index:index+1,choice,answerIndex:q.answerIndex,
       correct,amount,explanation:q.explanation,q:q.q,opts:q.opts,
       subject:q.subject,topic:q.topic,learningTopic:q.learningTopic,
-      difficulty:q.difficulty,adaptive:q.adaptive||null,meta:q.meta||{},
+      difficulty:q.difficulty,adaptive:q.adaptive||null,meta:q.meta||{},...(q.beta?{adaptiveMode:true,beta:q.beta}:{}),
       reward:{
         cultivation,gold:0,learning:[learningReward.message,AnswerBonus.message(answerBonus)].filter(Boolean).join('；'),...(answerBonus?{answerBonus}:{})
       }};
@@ -345,4 +361,4 @@ function register(app,{resolveA=()=>playerRepository.resolve(),
 }
 module.exports=register;
 module.exports.__test={COLLECTION,MAX_BUFFER,validSession,session,matching,view,
-  prepareQuestion,commitQuestion,answer,acknowledge,state,register};
+  prepareQuestion,commitQuestion,commitAdaptiveQuestion,answer,acknowledge,state,register};

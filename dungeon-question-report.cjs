@@ -58,6 +58,7 @@ async function report(dbA,dbC,uid,input,now=Date.now(),{
       state:Quiz.view(record)};
     throw fail('這道題目已失效，請回到目前題目重新回報',409);
   }
+  if(found.question.beta)return require('./adaptive-learning-engine-beta-game-bridge.cjs').report(dbA,uid,found.question,'answer',reason);
   const trusted=validateSource(found.question,reason);
   if(trusted.error)throw fail(trusted.error,400);
   // Reuse a previous trusted server-side compensation proof only for the
@@ -189,6 +190,7 @@ async function reviewMath(dbA,dbC,uid,input,now=Date.now(),{
     throw fail('找不到有效的副本題目',409);
   const match=source(record,questionId);
   if(!match)throw fail('找不到可送審的題目',409);
+  if(match.question.beta)return require('./adaptive-learning-engine-beta-game-bridge.cjs').report(dbA,uid,match.question,'render','玩家回報公式顯示異常');
   const trusted=validateSource(match.question,
     '玩家作答時 MathJax 無法解析公式，TeX 顯示成原始文字。請檢查題幹、選項與單位排版。');
   if(trusted.error)throw fail(trusted.error,400);

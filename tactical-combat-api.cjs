@@ -17,6 +17,7 @@ const Growth=require('./public/cultivation/nascent-growth.js');
 const {recordEvent}=require('./public/cultivation/quest-rules.js');
 const {trustedRaidPlayerSnapshot}=require('./raid-authority.cjs');
 const StudyScope=require('./trial-tower-scope.cjs');
+const BetaGame=require('./adaptive-learning-engine-beta-game-bridge.cjs');
 const {playerRepository,raidRepository}=require('./server-repositories.cjs');
 const {verifyMainIdentity}=require('./raid-question-ticket.cjs');
 const {FieldValue}=require('./storage-values.cjs');
@@ -61,7 +62,7 @@ function member(s,uid){const a=s?.actors?.find(a=>a.uid===uid&&!a.bot);if(!a)thr
 function publicQuestion(q){return q?{
   id:q.id,q:q.q,opts:q.opts,subject:q.subject,topic:q.topic,
   learningTopic:q.learningTopic||q.topic,learningDifficulty:q.difficulty||'easy',
-  meta:q.meta||{},...(q.adaptive?{adaptive:q.adaptive}:{}),
+  meta:q.meta||{},...(q.adaptive?{adaptive:q.adaptive}:{}),...(q.beta?{adaptiveMode:true}:{}),
   ...Knowledge.metadata(q,q.subject)
 }:null;}
 const seenSpecies=pointer=>[...new Set((Array.isArray(pointer?.bestiary?.seen)?pointer.bestiary.seen:[]).filter(id=>Number.isInteger(id)&&!!Rules.MONSTERS[id]))];
@@ -829,6 +830,12 @@ async function prepareQuestion(db,uid,id,now=Date.now(),requestedSlot=0){
   const pending=batchSlot===1?s.pendingFollowup?.[uid]:s.pending?.[uid];
   if(!s.quizRound&&a.stamina>=Rules.LIMITS.stamina&&!pending)
     throw error('請先使用體力，或結束回合');
+  if(study.mode==='adaptive'){
+    if(s.mode!=='pve')throw error('自適應個人範圍不適用於共同鬥法題，請切換其他出題模式');
+    if(batchSlot!==0)throw error('自適應戰場逐題領取，請先完成當前題目');
+    return {adaptiveGame:true,roomId:id,turn:s.turn,quizRound:s.quizRound||0,index:a.answered,batchSlot,scopeKey,
+      binding:BetaGame.binding(uid,'tactical',id,s.turn,s.quizRound||0,a.answered)};
+  }
   const choice=StudyScope.pick(study,user,a.answered+batchSlot);
   // Match main solo's selected-bank subject-specific adaptive difficulty
   // rather than averaging an unrelated subject's learning history.
@@ -852,6 +859,15 @@ async function prepareQuestion(db,uid,id,now=Date.now(),requestedSlot=0){
     ].slice(-24),
     historyMeta:[...(s.questionHistoryMeta||[])].slice(-24),
     pending:publicQuestion(pending)};
+}
+async function commitAdaptiveQuestion(db,uid,expected,q,now=Date.now()){
+  return db.runTransaction(async tx=>{
+    const s=await readRoom(tx,db,expected.roomId,uid),a=member(s,uid),user=exists(await tx.get(db.collection('users').doc(uid)));
+    if(s.mode!=='pve'||!user||StudyScope.key(StudyScope.snapshot(user))!==expected.scopeKey||s.turn!==expected.turn||a.answered!==expected.index||q.beta?.binding!==BetaGame.binding(uid,'tactical',s.id,s.turn,s.quizRound||0,a.answered))throw error('戰場或學習範圍已更新，請重新取得題目');
+    Rules.canAnswer(s,uid,now);
+    s.pending||={};s.pending[uid]=q;delete s.pendingFollowup?.[uid];
+    tx.set(db.collection(ROOMS).doc(s.id),s);return publicQuestion(q);
+  });
 }
 async function commitQuestion(db,uid,expected,parsed,now=Date.now()){
   const choices=[parsed.correct,...(parsed.wrong||[])].map(v=>Visual.transportText(v,1000));
@@ -897,6 +913,7 @@ async function commitQuestion(db,uid,expected,parsed,now=Date.now()){
 }
 function sharedSoloQuestion(uid, user, room, input, readReceipt = readSoloReceipt) {
   if (room.mode !== 'pve') throw error('只有問道試煉可使用一般待答題', 400);
+  if(user.gameSettings?.sourceMode==='adaptive')throw error('自適應模式須使用獨立伺服器題目',409);
   const { question, options, proof, bankId, drawId } = input.soloQuestion;
   if (typeof question !== 'string' || !Array.isArray(options) || options.length < 2 ||
       options.length > 10 || options.some(value => typeof value !== 'string'))
@@ -932,7 +949,7 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt){
     const userRef=db.collection('users').doc(uid),user=exists(await tx.get(userRef));if(!user)throw error('玩家資料不存在',404);
     if(raw.reviews?.[uid]?.questionId===input.questionId)return withProgress(raw,uid,user);
     const shared = input.soloQuestion;
-    const q = shared ? sharedSoloQuestion(uid,user,raw,input,readReceipt) : raw.pending?.[uid];
+    let q = shared ? sharedSoloQuestion(uid,user,raw,input,readReceipt) : raw.pending?.[uid];
     if(!q||q.id!==input.questionId)throw error('此題已結算或已失效');
     if(input.choice>=q.opts.length)throw error('選項無效',400);
     const logId = shared ? soloLogId(uid,q.id) : crypto.createHash('sha256').update(raw.id+'\n'+uid+'\n'+q.id).digest('hex');
@@ -946,8 +963,9 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt){
     } else if(q.scopeKey!==StudyScope.key(StudyScope.snapshot(user))) {
       throw error('修習範圍已變更，請重新取得題目');
     }
+    if(q.beta)q=await BetaGame.finish(db,tx,uid,q,input.choice,BetaGame.binding(uid,'tactical',raw.id,raw.turn,raw.quizRound||0,member(raw,uid).answered));
     const correct=input.choice===q.answerIndex,s=Rules.answer(raw,uid,correct,now),before=member(raw,uid),after=member(s,uid);
-    s.reviews||={};s.reviews[uid]={questionId:q.id,q:q.q,opts:q.opts,subject:q.subject,topic:q.topic,correct,choice:input.choice,answerIndex:q.answerIndex,explanation:q.explanation,gain:after.stamina-before.stamina};
+    s.reviews||={};s.reviews[uid]={questionId:q.id,q:q.q,opts:q.opts,subject:q.subject,topic:q.topic,correct,choice:input.choice,answerIndex:q.answerIndex,explanation:q.explanation,gain:after.stamina-before.stamina,...(q.beta?{adaptiveMode:true,beta:q.beta}:{})};
     // Keep only the authoritative shortfall, including the cap at answer time.
     // A review may finish after another answer has replaced the visible review.
     s.answerStamina||={};s.answerStamina[q.id]={uid,shortfall:correct?0:Math.max(0,Math.min(Rules.LIMITS.correct,Rules.LIMITS.stamina-before.stamina)-(after.stamina-before.stamina))};
@@ -1118,6 +1136,7 @@ async function reportQuestion(db,uid,input,{review,award,readReceipt=readSoloRec
     q||=verified;
   }
   if(!q)throw error('題目已變更，請回到目前題目重新回報');
+  if(q.beta)return BetaGame.report(db,uid,q,'answer',input.reason);
   const trusted=reports.validateReport({question:q.q,options:q.opts,correctIndex:q.answerIndex,explanation:q.explanation,userReason:input.reason});
   if(trusted.error)throw error(trusted.error,400);
   const claim=exists(await db.collection('questionErrorCompensations').doc(reports.reportKey(uid,trusted.question)).get());
@@ -1155,6 +1174,7 @@ async function reviewMathIssue(db,uid,input,{review,readReceipt=readSoloReceipt}
     q=sharedSoloQuestion(uid,user,s,input,readReceipt);
   }
   if(!q)throw error('目前沒有這道可送審的題目',409);
+  if(q.beta)return BetaGame.report(db,uid,q,'render','玩家回報公式顯示異常');
   const reports=require('./question-report-api.cjs').__test;
   const evidence=reports.validateReport({question:q.q,options:q.opts,
     correctIndex:q.answerIndex,explanation:q.explanation,
@@ -1196,4 +1216,4 @@ function register(app,{resolve=()=>playerRepository.resolve(),verify=verifyMainI
   app.post('/api/tactical/review-math-issue',route((db,uid,req)=>reviewMathIssue(db,uid,req.body)));
 }
 module.exports=register;
-module.exports.__test={weaponDungeonState,settle,ROOMS,PLAYERS,MANUALS,reviewMathIssue,manualsState,chooseSchool,equipManualSkills,updateLoadout,switchBattleLoadout,upgradeManual,upgradeSkill,refreshWeaponGrowth,applyManualKills,rollManualDrop,roomId,member,snapshot,playerActor,trialProgress,rewardFor,start,state,command,acknowledgeEnemy,prepareQuestion,commitQuestion,answer,reportQuestion};
+module.exports.__test={weaponDungeonState,settle,ROOMS,PLAYERS,MANUALS,reviewMathIssue,manualsState,chooseSchool,equipManualSkills,updateLoadout,switchBattleLoadout,upgradeManual,upgradeSkill,refreshWeaponGrowth,applyManualKills,rollManualDrop,roomId,member,snapshot,playerActor,trialProgress,rewardFor,start,state,command,acknowledgeEnemy,prepareQuestion,commitQuestion,commitAdaptiveQuestion,answer,reportQuestion};
