@@ -1822,3 +1822,11 @@ body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [
 body.ui-cleanup #page-home[data-home-motion-paused="true"] .home-scene-backdrop::before{
   animation-play-state:paused!important;
 }
+
+/* WebKit's scaled portrait canvas may scroll to the last row without
+   accounting for the fixed dock. Keep a content-owned tail above it. */
+@media(orientation:portrait){
+  body.ui-cleanup #page-home.active-page:not(.hidden){
+    padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
+  }
+}
