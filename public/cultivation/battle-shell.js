@@ -8,13 +8,14 @@ export const BATTLE_SHELL_REGIONS=Object.freeze([
 // adapter instead of inheriting a fictitious turn or question policy.
 export const BATTLE_MODE_ADAPTERS=Object.freeze({
   trial:Object.freeze({timing:'turn',questions:'per-turn',target:'direct',center:'end-turn',guard:false}),
+  sparring:Object.freeze({timing:'turn',questions:'paired',target:'direct',center:'end-turn',guard:false}),
   'weapon-dungeon':Object.freeze({timing:'turn',questions:'per-turn',target:'direct',center:'end-turn',guard:false}),
   pvp:Object.freeze({timing:'turn',questions:'paired',target:'confirm',center:'end-turn',guard:true}),
   dungeon:Object.freeze({timing:'real-time',questions:'mode-owned',target:'direct',center:null,guard:false}),
   'demon-domain':Object.freeze({timing:'real-time',questions:'none',target:'direct',center:null,guard:false})
 });
 export function battleModeAdapter(mode){return Object.hasOwn(BATTLE_MODE_ADAPTERS,mode)?BATTLE_MODE_ADAPTERS[mode]:null;}
-export function tacticalBattleMode(state){return state?.demonDomain?'demon-domain':state?.mode==='pvp'?'pvp':state?.mode==='pve'?(state.weaponDungeon?'weapon-dungeon':'trial'):null;}
+export function tacticalBattleMode(state){return state?.sparringPreview?'sparring':state?.demonDomain?'demon-domain':state?.mode==='pvp'?'pvp':state?.mode==='pve'?(state.weaponDungeon?'weapon-dungeon':'trial'):null;}
 
 // Adapters supply existing elements; interactive controls and Canvas retain identity and parent.
 // Reapplying after a trial rebuild is safe, and preserves Canvas/event identity.
@@ -25,7 +26,7 @@ export function mountBattleShell(root,mode,regions){
   if(!doc.getElementById(STYLE_ID)){
     const link=doc.createElement('link');
     link.id=STYLE_ID;link.rel='stylesheet';
-    link.href='/styles/battle-shell.css?v=20261130-final-hud-v1';
+    link.href='/styles/battle-shell.css?v=20261201-sparring-hud';
     doc.head.append(link);
   }
   root.classList.add('qa-battle-shell');

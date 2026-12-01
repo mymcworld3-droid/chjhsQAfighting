@@ -459,3 +459,21 @@
   #tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .qa-pvp-extra[open]{left:0;top:100%;bottom:auto;}
   #tactical-combat.qa-battle-shell[data-battle-shell-mode="pvp"] .tc-action-feedback{top:110px;}
 }
+
+/* B8: passive dual vital strip. In flow above the arena, never shifts
+   the trial control stations relative to the canvas bottom. During quiz
+   the same strip remains visible above the modal (no duplicate HUD). */
+#tactical-combat [data-sparring-vitals]{display:none}
+#tactical-combat[data-battle-shell-mode="sparring"] [data-sparring-vitals]:not([hidden]){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:0 0 auto;
+ position:relative;z-index:31;pointer-events:none;margin:0 8px;padding:4px 6px;
+ border:1px solid #a5916877;border-radius:6px;background:#24332b;color:#e6d8b8;font-size:11px
+}
+#tactical-combat [data-sparring-vitals] article{min-width:0}
+#tactical-combat [data-sparring-vitals] header{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;line-height:1.3}
+#tactical-combat [data-sparring-vitals] b{overflow-wrap:anywhere}
+#tactical-combat [data-sparring-vitals] .tc-health{height:6px;margin:3px 0}
+#tactical-combat [data-sparring-vitals] [data-qy-health="player"] i{background:#a5cb86!important}
+#tactical-combat [data-sparring-vitals] [data-qy-health="enemy"] i{background:#df8a73!important}
+#tactical-combat [data-sparring-vitals] small{display:block;color:#c8ddd9;font-size:10px}
+#tactical-combat[data-battle-shell-mode="sparring"] .tc-modal{top:var(--sp-quiz-top,100px)!important}

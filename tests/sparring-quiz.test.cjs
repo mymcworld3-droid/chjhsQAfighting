@@ -104,3 +104,18 @@ test('B7 D1 cross-instance duplicate answer transaction only credits once',async
   const results=await Promise.all([V.answer(db,'u1',body,h.opts),V.answer(other,'u1',body,h.opts)]);
   assert.equal(results.filter(s=>s.replayed).length,1);assert.equal((await h.state('u1')).players[0].stamina,6);
 });
+
+test('B8 battle projection reuses map and immutable actors, isolates own questions and reviews',async()=>{
+  const h=await setup(),a=await h.question('u1','private A'),b=await h.question('u2','private B');
+  const s=await h.state('u1'),other=await h.state('u2');
+  assert.equal(s.battle.viewerUid,'u1');assert.equal(s.battle.sparringPreview,true);
+  assert.equal(s.battle.actors.length,2);assert.deepEqual(s.battle.actors.map(x=>[x.hp,x.maxHp,x.shield,x.stamina]),[[2000,2000,0,2],[2000,2000,0,2]]);
+  assert.equal(s.battle.question.id,a.id);assert.equal(other.battle.question.id,b.id);
+  assert.ok(!JSON.stringify(s).includes(b.q));assert.ok(!('answerIndex' in s.battle.question));
+  assert.ok(!('seed' in s.battle)&&!('powerSnapshots' in s.battle));
+  const answered=await h.answer('u1',a);
+  assert.equal(answered.battle.actors[0].stamina,6);assert.equal(answered.battle.review.questionId,a.id);
+  assert.equal((await h.state('u2')).battle.review,null);
+  const draft=h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId);
+  assert.deepEqual(draft.actors,[]);assert.equal(draft.clocks,null);assert.equal(draft.status,'pending');
+});

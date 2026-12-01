@@ -3,6 +3,7 @@ const crypto=require('node:crypto'),S=require('./sparring-contract.cjs'),Q=requi
 const Scope=require('./trial-tower-scope.cjs'),Visual=require('./public/cultivation/question-visual-engine.js');
 const Difficulty=require('./public/cultivation/adaptive-learning-rules.js');
 const C=S.COLLECTIONS,fail=Q.fail,clone=x=>JSON.parse(JSON.stringify(x));
+const {project}=require('./sparring-battle-view.cjs');
 const ref=(db,c,id)=>db.collection(c).doc(id);
 const get=async(tx,r)=>{const s=await tx.get(r);return s.exists?s.data():null;};
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -36,7 +37,7 @@ function scopeOf(user){const scope=Scope.snapshot(user);return {scope,scopeKey:S
 function matching(p,context){return p.lease?.id===context.leaseId&&p.lease.scopeKey===context.scopeKey;}
 async function state(db,uid,input,{clock=Date.now}={}){
   validate(input,['matchId','seatId']);
-  return db.runTransaction(async tx=>{const now=clock(),c=await load(tx,db,uid,input,now);if(c.p.pending){let key;try{key=scopeOf(c.user).scopeKey;}catch(_){}if(key!==c.p.pending.scopeKey){c.p.pending=null;c.state.revision++;c.changed=true;}}if(c.changed)save(tx,c,now);return Q.view(c.state,uid);});
+  return db.runTransaction(async tx=>{const now=clock(),c=await load(tx,db,uid,input,now);if(c.p.pending){let key;try{key=scopeOf(c.user).scopeKey;}catch(_){}if(key!==c.p.pending.scopeKey){c.p.pending=null;c.state.revision++;c.changed=true;}}if(c.changed)save(tx,c,now);return project(c.match,c.state,uid,now);});
 }
 async function prepare(db,uid,input,{clock=Date.now}={}){
   validate(input,['matchId','seatId']);
@@ -100,7 +101,7 @@ async function answer(db,uid,input,{clock=Date.now,betaFinish}={}){
   return db.runTransaction(async tx=>{
     const now=clock(),c=await load(tx,db,uid,input,now),{state:s,p,user}=c;
     const rr=ref(db,C.operations,hash(['quiz',c.match.id,uid,input.round,input.questionId])),receipt=await get(tx,rr);
-    if(receipt){if(receipt.choice!==input.choice)fail('本題已作答');if(c.changed)save(tx,c,now);return {...Q.view(s,uid),replayed:true};}
+    if(receipt){if(receipt.choice!==input.choice)fail('本題已作答');if(c.changed)save(tx,c,now);return {...project(c.match,s,uid,now),replayed:true};}
     Q.canAnswer(s,uid,input.round);
     let q=p.pending;
     if(!q||q.id!==input.questionId||input.choice>=q.opts.length||scopeOf(user).scopeKey!==q.scopeKey)fail('待答題已失效');
@@ -113,12 +114,12 @@ async function answer(db,uid,input,{clock=Date.now,betaFinish}={}){
     p.review={questionId:q.id,correct,choice:input.choice,answerIndex:q.answerIndex,explanation:String(q.explanation||''),gain};
     p.history=[...p.history,q.q].slice(-24);p.pending=null;p.lease=null;
     tx.set(rr,{uid,matchId:c.match.id,round:input.round,questionId:q.id,choice:input.choice,gain,createdAtMs:now});
-    save(tx,c,now);return Q.view(s,uid);
+    save(tx,c,now);return project(c.match,s,uid,now);
   });
 }
 async function end(db,uid,input,{clock=Date.now}={}){
   validate(input,['matchId','seatId','round']);
   if(!Number.isSafeInteger(input.round)||input.round<1)fail('回合無效',400);
-  return db.runTransaction(async tx=>{const now=clock(),c=await load(tx,db,uid,input,now);Q.end(c.state,uid,input.round,now);save(tx,c,now);return Q.view(c.state,uid);});
+  return db.runTransaction(async tx=>{const now=clock(),c=await load(tx,db,uid,input,now);Q.end(c.state,uid,input.round,now);save(tx,c,now);return project(c.match,c.state,uid,now);});
 }
 module.exports={state,prepare,commit,release,answer,end,binding};

@@ -1,0 +1,7 @@
+# B8 共用戰場與雙方血量
+承接 aeaa1a3；B7 最終 browser success，3834 pass/3 基準失敗/1 skipped，Workers failure。
+- 伺服器 sparring-battle-view.cjs 直接調用 tactical-rules.create 使用 B6 快照構造既有地圖/actor，再投影 B7 的雙方體力、題數、回合、行動時計和本人的題目/解析。不返回原始 match、seed、對方題目/答案。場次仍 pending，actors=[]、clocks=null；目前僅視覺場景，生命為快照上限、護盾初始0，不執行傷害。
+- 既有 tactical-combat.js buildGame、paint、TacticalRenderer、renderModernWeaponWheel、selectWheel、resource orb、鍵盤與事件皆重用；新 sparring adapter 採試煉 direct 非正式PvP confirm。僅加入雙方HUD，左我右敵、生命 current/max、護盾數字和體力。HUD在答題視窗上方。技能仍取已解鎖白名單，普通攻擊保留空武器情況。原按鍵位置/資產不另建。
+- 預覽 openTacticalCombat('sparring-preview') 及大廳按鈕只在隱藏 gate 開啟時連接；正式server gate=false。回合狀態透過認證 state POST，前景5秒背景讀取、版本/帳號/場次/epoch驗證；不鎖整體按鈕、不顯示同步。非串流戰鬥階段，B9須考慮低延遲及成本。題目重用 questionSheet；直接呼叫 B7 答題/結束時段，不走正式試煉獎勵或操作API；題目助手、回報、白板暫隱藏，待切磋合法權限介面接入。移動/攻擊/護身僅允許選擇預覽，禁止實際提交。B9接持久化戰鬥狀態。
+- 新增雙帳號QA真實本地handler測試，題目使用明示測試fixture，不呼叫正式AI；360×640/1280×720、雙血量、問答更新、武器鎖定與原雙滑軌、收起/帳號隔離。CI以實際結果為準。
+- 未合併 main、不部署 Render；B6資料來源加固、B7真實AI/自適應逾時、Firestore規則、限流清理等正式開放阻礙保留。

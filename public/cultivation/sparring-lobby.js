@@ -21,7 +21,7 @@ const rules=s=>s.battleMode==='turnBased'
   :'不用答題；雙方同時行動，初始與上限體力 10，每秒恢復 1 點，單場 180 秒。';
 const tabs={lobby:'切磋大廳',friends:'好友',history:'對戰紀錄'};
 const fieldNames={visibility:'房間類型',battleMode:'戰鬥方式',powerMode:'戰力設定',mapId:'戰場'};
-export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,currentUid=null}={}){
+export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,currentUid=null,openBattle=null}={}){
   if(!doc?.defaultView)return null;
   if(mounted.has(doc))return mounted.get(doc);
   const target=doc.querySelector('#page-gameplay .gameplay-entries');
@@ -49,7 +49,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       ${Object.entries(options).map(([key,values])=>'<label>'+fieldNames[key]+'<select name="'+key+'">'+values.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')+'</select></label>').join('')}
       <p>1v1 · 單場決勝 · 免費 · 無永久資源獎勵</p><p data-sp-rules></p>
       <div class="sp-actions"><button type="button" data-sp="back">返回大廳</button><button type="submit" class="sp-primary">確認設定預覽</button></div></form></section>
-      <section data-sp-view="room" hidden><h3 data-sp-room-title>私人切磋房間</h3><section class="sp-card"><p>房間代碼</p><strong data-sp-room-code></strong><p data-sp-room-settings></p><p data-sp-room-expiry></p></section><section class="sp-card"><h3>參戰成員 <span data-sp-count></span></h3><div data-sp-members></div><p data-sp-room-phase>目前僅集結隊伍，尚未開放戰鬥。</p></section><div class="sp-actions"><button type="button" data-sp="edit-settings" hidden>修改設定</button><button type="button" data-sp="ready" hidden>準備</button><button type="button" class="sp-primary" data-sp="start" hidden>開始切磋</button><button type="button" data-sp="room-friends" hidden>邀請好友</button><button type="button" data-sp="refresh-room">重新整理</button><button type="button" data-sp="leave">退出房間</button></div></section>
+      <section data-sp-view="room" hidden><h3 data-sp-room-title>私人切磋房間</h3><section class="sp-card"><p>房間代碼</p><strong data-sp-room-code></strong><p data-sp-room-settings></p><p data-sp-room-expiry></p></section><section class="sp-card"><h3>參戰成員 <span data-sp-count></span></h3><div data-sp-members></div><p data-sp-room-phase>目前僅集結隊伍，尚未開放戰鬥。</p></section><div class="sp-actions"><button type="button" data-sp="edit-settings" hidden>修改設定</button><button type="button" data-sp="ready" hidden>準備</button><button type="button" class="sp-primary" data-sp="start" hidden>開始切磋</button><button type="button" data-sp="battle-preview" hidden>戰場介面預覽</button><button type="button" data-sp="room-friends" hidden>邀請好友</button><button type="button" data-sp="refresh-room">重新整理</button><button type="button" data-sp="leave">退出房間</button></div></section>
     </div><footer class="sp-notice" role="status" aria-live="polite" hidden></footer><button type="button" data-sp="retry" hidden>重試上次操作</button>`;
   doc.body.append(root);
   const $=selector=>root.querySelector(selector), notice=$('.sp-notice'), form=$('[data-sp-settings]');
@@ -186,6 +186,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     ready.hidden=!connected||!room||reserved;ready.disabled=busy||!both||reserved;
     ready.textContent=me?.ready?'取消準備':'準備';
     start.hidden=!connected||!host||reserved;start.disabled=busy||room?.status!=='ready'||!both||!room.members.every(m=>m.ready);
+    $('[data-sp="battle-preview"]').hidden=typeof openBattle!=='function'||!reserved||!room.powerCaptured||room.settings.battleMode!=='turnBased';
     inviteButton.hidden=!connected||!host||reserved||both;inviteButton.disabled=busy;
     $('[data-sp="retry"]').hidden=!pending;
     $('[data-sp="retry"]').disabled=busy;
@@ -255,6 +256,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       case 'edit-settings':if(room&&room.viewerUid===room.hostUid&&!room.matchId)settingsForm(true);break;
       case 'ready':if(room&&!room.matchId){const me=room.members.find(m=>m.uid===room.viewerUid);if(me)void send('ready',{roomId:room.id,seatId:room.seatId,settingsVersion:room.settingsVersion,readyVersion:room.readyVersion,ready:!me.ready});}break;
       case 'start':if(room&&room.viewerUid===room.hostUid&&room.status==='ready'&&!room.matchId)void send('start',{roomId:room.id,seatId:room.seatId,expectedRevision:room.revision});break;
+      case 'battle-preview':if(typeof openBattle==='function'&&room?.matchId&&room.powerCaptured&&room.settings.battleMode==='turnBased'){const input={matchId:room.matchId,seatId:room.seatId};close();void openBattle(input);}break;
       case 'refresh':case 'refresh-room':void send('status');break;
       case 'leave':if(room)void send('leave',{roomId:room.id,seatId:room.seatId});break;
       case 'retry':void execute(pending);break;

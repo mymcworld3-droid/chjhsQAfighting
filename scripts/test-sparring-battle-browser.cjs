@@ -1,0 +1,66 @@
+'use strict';
+module.exports=async function({make,db,rooms,assert,path,output}){
+  let seq=0;
+  const op=()=>('b8-browser-'+(++seq));
+  const run=(uid,action,data={})=>rooms.perform(db,uid,{action,...(action==='status'?{}:{operationId:op()}),...data});
+  const M=require('../public/cultivation/manual-rules.js');
+  // Explicit QA fixture: one owned low-level weapon and one unarmed player.
+  await db.collection('tacticalManuals').doc('u1').set({weaponIds:['sword-wind',null],books:{'sword-wind':{exp:0,refinement:0}}});
+  const a=(await run('u1','create',{settings:{powerMode:'fair'}})).room;
+  const b=(await run('u2','join',{code:a.code})).room;
+  for(const uid of ['u1','u2']){
+    const r=(await run(uid,'status')).room;
+    await run(uid,'ready',{roomId:r.id,seatId:r.seatId,settingsVersion:r.settingsVersion,readyVersion:r.readyVersion,ready:true});
+  }
+  const r=(await run('u1','status')).room;
+  const room=(await run('u1','start',{roomId:r.id,seatId:r.seatId,expectedRevision:r.revision})).room;
+  const x=await make('u1',{width:360,height:640}),y=await make('u2',{width:1280,height:720});
+  const inputs=[{matchId:room.matchId,seatId:r.seatId},{matchId:room.matchId,seatId:b.seatId}];
+  try{
+    for(const [i,v] of [x,y].entries()){
+      assert.equal(await v.evaluate(input=>window.openTacticalCombat('sparring-preview',input),inputs[i]),false);
+      assert.equal(await v.evaluate(async input=>{window.QA_SPARRING_PUBLIC_ENABLED=true;return window.openTacticalCombat('sparring-preview',input);},inputs[i]),true);
+      await v.locator('#tactical-combat[data-battle-shell-mode="sparring"] canvas').waitFor();
+      const layout=await v.evaluate(()=>{
+        const r=document.querySelector('#tactical-combat'),box=s=>{const a=r.querySelector(s).getBoundingClientRect();return {x:a.x,y:a.y,w:a.width,h:a.height,right:a.right,bottom:a.bottom};};
+        return {canvas:box('canvas'),energy:box('.tc-quarter-energy'),action:box('.tc-quarter-action'),hud:box('[data-sparring-vitals]'),
+          self:r.querySelector('[data-sp-vital="self"]').textContent,other:r.querySelector('[data-sp-vital="opponent"]').textContent,
+          target:r.dataset.battleTarget,rails:r.querySelectorAll('.tc-rw-inner,.tc-rw-outer').length,
+          close:!!r.querySelector('[data-close]')};
+      });
+      assert.equal(layout.target,'direct');assert.equal(layout.rails,2);assert.ok(layout.close);
+      assert.ok(layout.self.includes('2,000 / 2,000')&&layout.other.includes('2,000 / 2,000'));
+      assert.ok(Math.abs(layout.energy.bottom-layout.canvas.bottom)<2&&Math.abs(layout.action.bottom-layout.canvas.bottom)<2);
+      assert.ok(layout.hud.bottom<=layout.canvas.y+2);
+      await v.screenshot({path:path.join(output,i?'sparring-b8-landscape.png':'sparring-b8-portrait.png')});
+    }
+    assert.equal(await x.locator('#tactical-combat [data-weapon-choice]').count(),1);
+    assert.equal(await y.locator('#tactical-combat .tc-rw-outer [data-wheel-action="attack"]').count(),1);
+    await x.locator('#tactical-combat [data-quiz]').click();
+    await x.locator('#tactical-combat [data-choice]').first().waitFor();
+    assert.ok(await x.locator('#tactical-combat [data-sparring-vitals]').isVisible());
+    assert.match(await x.locator('#tactical-combat [data-question-text]').textContent(),/QA u1/);
+    await x.screenshot({path:path.join(output,'sparring-b8-quiz-portrait.png')});
+    await x.locator('#tactical-combat [data-choice]').filter({hasText:'3'}).click();
+    await x.locator('#tactical-combat [data-qy-verdict="correct"]').waitFor();
+    await y.waitForFunction(()=>document.querySelector('[data-sp-vital="opponent"]').textContent.includes('體力 6/10'));
+    assert.ok(!(await y.locator('#tactical-combat').textContent()).includes('QA u1'));
+    await x.locator('#tactical-combat [data-next-pair-question]').click();
+    await x.locator('#tactical-combat [data-choice]').first().waitFor();
+    await x.locator('#tactical-combat [data-choice]').filter({hasText:'3'}).click();
+    await x.locator('#tactical-combat [data-qy-verdict="correct"]').waitFor();
+    await x.locator('#tactical-combat [data-modal] .tc-primary[data-dismiss]').click();
+    await x.waitForFunction(()=>!document.querySelector('#tactical-combat [data-end]').disabled);
+    // Original station handlers remain in use; only actual commands are blocked.
+    await x.evaluate(()=>document.querySelector('#tactical-combat [data-weapon-choice]').click());
+    assert.equal(await x.locator('#tactical-combat .tc-rw-inner [data-wheel-choice^="manual:"]').count(),1);
+    await x.locator('#tactical-combat [data-close]').click();
+    await x.locator('#tactical-combat').waitFor({state:'hidden'});
+    assert.equal(await x.locator('#tactical-combat [data-sparring-vitals]').count(),0);
+    await y.evaluate(()=>{sessionStorage.testUid='u3';window.dispatchEvent(new Event('xiuxian:sparring-auth-changed'));});
+    await y.locator('#tactical-combat').waitFor({state:'hidden'});
+  }finally{
+    await x.page.close();await y.page.close();
+    await run('u1','leave',{roomId:r.id,seatId:r.seatId});
+  }
+};

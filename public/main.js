@@ -193,7 +193,7 @@ async function loadXiuxianFeaturesSafely() {
       }
       if (window.QA_SPARRING_PUBLIC_ENABLED === true && modulePath === './cultivation/sparring-lobby.js') {
         const roomService = await import('./cultivation/sparring-room-client.js');
-        loadedModule.mountSparringPreview(document, { roomService: roomService.requestRoom, subscribeRoom: roomService.subscribeRoom, currentUid: roomService.currentSparringUid });
+        loadedModule.mountSparringPreview(document, { roomService: roomService.requestRoom, subscribeRoom: roomService.subscribeRoom, currentUid: roomService.currentSparringUid, openBattle: input => window.openTacticalCombat?.('sparring-preview',input) });
       }
       if (loadedModule?.featureReady && typeof loadedModule.featureReady.then === 'function') {
         await loadedModule.featureReady;

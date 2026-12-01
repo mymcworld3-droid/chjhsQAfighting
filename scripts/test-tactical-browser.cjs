@@ -34,6 +34,15 @@ async function main(){
   app.post('/api/sparring/stream',require('../sparring-room-api.cjs').createStreamHandler({enabled:true,resolveA:()=>({db:sparringDb}),verify:async req=>{
     const uid=req.get('x-test-user');if(!['u1','u2','u3'].includes(uid))throw Object.assign(Error('test identity required'),{status:401});return uid;
   }}));
+  const sparringQuiz=require('../sparring-quiz-service.cjs'),sparringRooms=require('../sparring-room-service.cjs');
+  const verifySparring=async req=>{const uid=req.get('x-test-user');if(!['u1','u2','u3'].includes(uid))throw Object.assign(Error('test identity required'),{status:401});return uid;};
+  for(const action of ['state','answer','end'])app.post('/api/sparring/quiz/'+action,require('../sparring-quiz-api.cjs').createHandler(action,{enabled:true,resolveA:()=>({db:sparringDb}),verify:verifySparring}));
+  app.post('/api/generate-quiz',(req,res,next)=>{if(req.body.quizMode!=='sparring')return next();
+    void(async()=>{try{const uid=await verifySparring(req),ctx=await sparringQuiz.prepare(sparringDb,uid,{matchId:req.body.matchId,seatId:req.body.seatId});
+      const q=ctx.pending||await sparringQuiz.commit(sparringDb,uid,ctx,{q:'QA '+uid+' 第 '+ctx.index+' 題：1+2=?',correct:'3',wrong:['1','2','4'],exp:'1+2=3'});
+      res.json({tacticalQuestion:q});
+    }catch(e){res.status(e.status||500).json({error:e.message});}})();
+  });
   const legacy=fs.readFileSync(path.join(__dirname,'../public/main-legacy.js'),'utf8');
   const index=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
   const mathDir=process.env.TACTICAL_MATHJAX_DIR,mathStart=index.indexOf('window.MathJax = {');
@@ -994,6 +1003,7 @@ async function main(){
     // The focused battle-layout job does not run the separate legacy
     // navigation/quiz harness, which has its own entry mode and fixtures.
     await require('./test-sparring-lobby-browser.cjs')({browser,base,output,assert,path});
+    await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
     if(!process.env.TACTICAL_SKETCH_ONLY)await modeEntryChecks();
     if(process.env.TACTICAL_NAV_ONLY){assert.deepEqual(errors,[]);return;}
     if(process.env.TACTICAL_SKETCH_ONLY){
