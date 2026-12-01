@@ -149,7 +149,7 @@ test('portrait keeps the full-width realm and places all learning records below 
   assert.match(portrait,/\.home-shortcut-column>\.home-wireframe-rail \.home-wireframe-shortcut:first-child\{\s*border-radius:12px 12px 0 0!important/);
   assert.doesNotMatch(v7,/position:fixed!important/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage4/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage5/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -219,7 +219,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(landscape,/\.home-shortcut--wide\{\s*width:100%!important;\s*max-width:none!important/);
   assert.match(landscape,/\.home-shortcut--wide\{[^}]*flex-direction:row!important/s);
   assert.match(landscape,/\.home-shortcut-column>\.home-wireframe-rail\{\s*display:contents!important/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage4/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage5/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -403,7 +403,7 @@ test('home bonus shows real available mastery only, no syncing label or cross-ac
 });
 
 test('stage four keeps home safe-area padding and bounded motion scoped away from protected controls',()=>{
-  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 4:'));
+  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 4:'),css.indexOf('/* Sect home redesign V1.0 — stage 5:'));
   assert.ok(stage.startsWith('/* Sect home redesign V1.0 — stage 4:'));
   assert.match(stage,/padding-left:max\([^;]+env\(safe-area-inset-left,0px\)/);
   assert.match(stage,/padding-right:max\([^;]+env\(safe-area-inset-right,0px\)/);
@@ -415,4 +415,45 @@ test('stage four keeps home safe-area padding and bounded motion scoped away fro
   assert.doesNotMatch(stage,/position:fixed|backdrop-filter:|url\(|data-home-action="(?:path|rank|quest|store)"|#bottom-nav|#nav-grid|#brand-home|home-shortcut--diamond/);
   assert.match(html,/<img id="home-trial-ecology-image"[^>]*decoding="async" loading="lazy"/);
   assert.equal((html.match(/id="home-trial-ecology-image"/g)||[]).length,1);
+});
+
+test('final polish fades the scene top and compensates only permitted home touch targets',()=>{
+  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 5:'));
+  assert.match(stage,/mask-image:linear-gradient\(to bottom,transparent 0%,#000 14%,#000 74%,transparent 100%\)/);
+  assert.match(stage,/--home-wide-height:max\(clamp\(42px,7.6dvh,72px\),var\(--home-touch-min,44px\)\)/);
+  assert.match(stage,/min-height:max\(var\(--home-touch-min,44px\),clamp\(52px,9dvh,82px\)\)/);
+  assert.match(stage,/data-home-motion-paused="true"[^}]*animation-play-state:paused!important/s);
+  assert.doesNotMatch(stage,/position:fixed|backdrop-filter:|url\(|data-home-action="(?:path|rank|quest|store)"|#bottom-nav|#nav-grid|#brand-home|home-shortcut--diamond/);
+  const listeners={},root={dataset:{},style:{value:'',getPropertyValue(){return this.value},setProperty(key,v){assert.equal(key,'--home-touch-min');this.value=v}}};
+  let width=1280,observeCallback,disconnected=false;
+  const frame={id:'game-frame',offsetWidth:1280,parentElement:{id:'game-stage'},getBoundingClientRect:()=>({width})};
+  const document={readyState:'loading',hidden:false,addEventListener(n,f){listeners['doc:'+n]=f;}};
+  const window={frameElement:frame,parent:{ResizeObserver:class{constructor(fn){observeCallback=fn;}observe(el){assert.equal(el,frame.parentElement);}disconnect(){disconnected=true;}}},addEventListener(n,f){listeners[n]=f;}};
+  const ctx=vm.createContext({document,window,root});
+  vm.runInContext(js.replace(/^import .*$/gm,''),ctx);
+  const minimum=scale=>vm.runInContext('homeTouchMinimum('+scale+')',ctx);
+  assert.equal(minimum(1),44);assert.equal(minimum(2),44);assert.equal(minimum(390/720),82);
+  assert.equal(minimum(320/360),50);assert.equal(minimum(0),44);
+  vm.runInContext('bindHomePresentation(root)',ctx);assert.equal(root.style.value,'44px');
+  width=1280*390/720;observeCallback();assert.equal(root.style.value,'82px');
+  document.hidden=true;listeners['doc:visibilitychange']();assert.equal(root.dataset.homeMotionPaused,'true');
+  document.hidden=false;listeners['doc:visibilitychange']();assert.equal(root.dataset.homeMotionPaused,'false');
+  width=1280;listeners.resize();assert.equal(root.style.value,'44px');
+  listeners.pagehide({persisted:true});assert.equal(disconnected,false);
+  listeners.pagehide({persisted:false});assert.equal(disconnected,true);
+});
+
+test('all seven home shortcut routes preserve the original action owners',()=>{
+  const calls=[];
+  const buttons={'quest-open':{click:()=>calls.push('quest')},'xiuxian-meditate':{click:()=>calls.push('meditation')}};
+  const document={readyState:'loading',addEventListener(){},getElementById:id=>buttons[id]};
+  const window={openCultivationPathQuests:()=>calls.push('path'),switchToPage:id=>calls.push(id),
+    loadLeaderboard:()=>calls.push('leaderboard'),loadStoreItems:()=>calls.push('store-items'),
+    openTacticalCombat:mode=>calls.push(mode)};
+  const context=vm.createContext({document,window});
+  vm.runInContext(js.replace(/^import .*$/gm,''),context);
+  for(const action of ['path','quest','meditation','learning','demon-domain','rank','store']){
+    vm.runInContext('activate('+JSON.stringify(action)+')',context);
+  }
+  assert.deepEqual(calls,['path','quest','meditation','page-learning','demon-domain','page-rank','leaderboard','store-items','page-store']);
 });
