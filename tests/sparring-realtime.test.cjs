@@ -139,3 +139,97 @@ test('B11 mixed D1 read versions retry rather than overwrite terminal receipt',a
   assert.equal(attempts,2);assert.deepEqual(replay.settlement,done.settlement);
   assert.deepEqual(match(h),completed);assert.deepEqual(h.db.records.get(C.rooms+'/'+h.room.id),room);
 });
+
+ // B12 fixtures use the server-only spend helper, not a new gameplay route.
+function spend(h,uid,cost,offset){
+  const m=match(h);m.realtime=T.spendStamina(m,uid,cost,at+offset);
+  return m;
+}
+const energy=(s,uid='u1')=>s.actors.find(a=>a.uid===uid);
+test('B12 full initial stamina, whole-second tick grid, subsecond remainder and independent actors',async()=>{
+  const h=await setup();const initial=await h.state('u1');
+  assert.equal(initial.maxStamina,10);assert.equal(initial.staminaRegenMs,1000);
+  assert.equal(energy(initial).stamina,10);assert.equal(energy(initial).nextStaminaAtMs,null);
+  spend(h,'u1',4,250);
+  for(const [offset,n,next] of [[250,6,1000],[999,6,1000],[1000,7,2000],[1999,7,2000],[2000,8,3000],[3001,9,4000],[4000,10,null]]){
+    h.set(at+offset);const s=await h.state('u1');assert.equal(energy(s).stamina,n);
+    assert.equal(energy(s).nextStaminaAtMs,next===null?null:at+next);
+    assert.equal(energy(s,'u2').stamina,10);
+    assert.ok(!('staminaTickMs' in energy(s)));
+  }
+});
+test('B12 cap discards surplus whole ticks, spend preserves tick phase, insufficient/stale spend is rejected',async()=>{
+  const h=await setup();spend(h,'u1',10,0);const old=structuredClone(match(h));
+  assert.throws(()=>T.spendStamina(old,'u1',1,at+999),e=>e.status===409);
+  assert.deepEqual(match(h),old);
+  spend(h,'u1',1,1500);
+  assert.equal(energy(match(h).realtime).stamina,0);assert.equal(energy(match(h).realtime).staminaTickMs,at+1000);
+  h.set(at+2000);assert.equal(energy(await h.state('u1')).stamina,1);
+  h.set(at+60000);assert.equal(energy(await h.state('u1')).stamina,10);
+  spend(h,'u1',7,60500);
+  h.set(at+60500);assert.equal(energy(await h.state('u1')).stamina,3);
+  h.set(at+60999);assert.equal(energy(await h.state('u1')).stamina,3);
+  h.set(at+61000);assert.equal(energy(await h.state('u1')).stamina,4);
+  assert.throws(()=>T.spendStamina(match(h),'u1',1,at+59999),e=>e.status===409);
+  assert.throws(()=>T.spendStamina(match(h),'u1',0,at+61000),e=>e.status===400);
+  assert.throws(()=>T.spendStamina(match(h),'u3',1,at+61000),e=>e.status===403);
+  h.set(at+59999);assert.equal(energy(await h.state('u1')).stamina,3);
+});
+test('B12 many polls, reconnect and tabs project identical stamina without writes or event increments',async()=>{
+  const h=await setup();spend(h,'u1',8,0);spend(h,'u2',3,0);
+  const before=structuredClone([...h.db.records]);
+  h.set(at+2500);
+  const views=await Promise.all(Array.from({length:12},(_,i)=>h.state(i%2?'u1':'u2')));
+  for(const v of views){assert.equal(energy(v).stamina,4);assert.equal(energy(v,'u2').stamina,9);assert.equal(v.sequence,1);assert.equal(v.revision,0);}
+  h.set(at+8000);
+  assert.equal(energy(await h.state('u1')).stamina,10);
+  assert.deepEqual([...h.db.records],before);
+  await assert.rejects(V.state(h.db,'u1',{...h.inputs.u1,stamina:10},{clock:h.clock}),e=>e.status===400);
+  await assert.rejects(V.state(h.db,'u1',{...h.inputs.u1,staminaTickMs:at},{clock:h.clock}),e=>e.status===400);
+});
+test('B12 exact deadline includes last complete tick then freezes; cancellation freezes at partial second',async()=>{
+  const h=await setup();spend(h,'u1',10,179000);
+  h.set(at+179999);const active=await h.state('u1');assert.equal(energy(active).stamina,0);assert.equal(energy(active).nextStaminaAtMs,at+180000);
+  assert.throws(()=>T.spendStamina(match(h),'u1',1,at+180000),e=>e.status===409);
+  h.set(at+180000);const finished=await h.state('u1');assert.equal(energy(finished).stamina,1);assert.equal(energy(finished).nextStaminaAtMs,null);
+  const stored=structuredClone(match(h));assert.equal(energy(stored.realtime).staminaTickMs,at+180000);
+  h.set(at+300000);const replay=await h.state('u1');assert.equal(energy(replay).stamina,1);assert.deepEqual(match(h),stored);
+  assert.deepEqual(replay.settlement,finished.settlement);
+  const c=await setup();spend(c,'u1',10,0);c.set(at+1999);await c.leave('u2');
+  const cancelled=match(c);assert.equal(cancelled.realtime.phase,'cancelled');assert.equal(energy(cancelled.realtime).stamina,1);
+  assert.equal(energy(cancelled.realtime).staminaTickMs,at+1000);
+  assert.equal(energy(T.view(cancelled,'u1',at+50000)).stamina,1);
+  assert.equal(energy(T.view(cancelled,'u1',at+50000)).nextStaminaAtMs,null);
+});
+test('B12 legacy B11 full records remain readable; malformed or unaligned stamina checkpoints fail closed',async()=>{
+  const h=await setup(),m=match(h);
+  delete m.realtime.staminaVersion;for(const a of m.realtime.actors)delete a.staminaTickMs;
+  const original=structuredClone(m);h.set(at+2500);
+  assert.equal(energy(await h.state('u1')).stamina,10);assert.deepEqual(m,original);
+  m.realtime.actors[0].stamina=9;await assert.rejects(h.state('u1'),e=>e.status===409);
+  m.realtime.actors[0].stamina=10;spend(h,'u1',4,2500);
+  assert.equal(match(h).realtime.staminaVersion,1);assert.equal(energy(match(h).realtime).staminaTickMs,at+2000);
+  for(const invalid of [at-1000,at+1,at+181000,NaN,null]){
+    match(h).realtime.actors[0].staminaTickMs=invalid;
+    await assert.rejects(h.state('u1'),e=>e.status===409);
+  }
+});
+test('B12 D1 multi-instance polling never writes stamina; deadline race checkpoints once with stable receipt',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,stats:{attack:200,maxHp:1000,totalScore:10,gold:123}});
+  const h=await setup(db),ref=db.doc(C.matches+'/'+h.room.matchId);
+  const m=(await ref.get()).data();m.realtime=T.spendStamina(m,'u1',9,at+178500);await ref.set(m);
+  const before=await ref.get(),usersBefore=await Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data()));
+  h.set(at+179500);
+  const polls=await Promise.all([h.state('u1'),h.state('u1',other),h.state('u2',other)]);
+  for(const v of polls){assert.equal(energy(v).stamina,2);assert.equal(v.revision,0);}
+  const still=await ref.get();assert.equal(still.version,before.version);assert.deepEqual(still.data(),before.data());
+  h.set(at+180000);
+  const [a,b,c]=await Promise.all([h.state('u1'),h.state('u2',other),h.run('u2','status',{},other)]);
+  assert.equal(energy(a).stamina,3);assert.equal(energy(b).stamina,3);assert.deepEqual(a.settlement,b.settlement);assert.equal(c.room.status,'finished');
+  const terminal=await ref.get();assert.equal(terminal.version,before.version+1);assert.equal(terminal.data().revision,1);
+  assert.equal(energy(terminal.data().realtime).staminaTickMs,at+180000);
+  h.set(at+200000);assert.equal(energy(await h.state('u1',other)).stamina,3);assert.equal((await ref.get()).version,terminal.version);
+  assert.deepEqual(await Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data())),usersBefore);
+});
