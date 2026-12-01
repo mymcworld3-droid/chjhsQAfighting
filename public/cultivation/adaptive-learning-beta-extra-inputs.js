@@ -16,7 +16,7 @@ async function photoPNG(file){
   return png;
  }finally{bitmap.close();}
 }
-export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart}){
+export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart,cart,onSelectionCount=()=>{}}){
  let parts=[],saved=null,teacher=null,png=null,plan=null,busy=false,alive=true;
  const wrap=el('details');wrap.className='beta-scope-extra';wrap.append(el('summary','圖片、教師與多科範圍'));
  const note=el('p','組合範圍須核對來源後才能確認及供題。'),status=el('p');status.setAttribute('aria-live','polite');
@@ -44,7 +44,11 @@ export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart}
   for(const [i,p] of parts.entries()){
    const row=el('div');row.className='beta-scope-extra-row';row.append(el('span',[p.selection.grade,p.selection.subject,p.selection.bookId,p.selectedIds.length+' 個考點'].join(' · ')),btn('編輯',()=>void action(()=>loadPart(p))),btn('移除',()=>{if(busy)return;parts.splice(i,1);render();}));partList.append(row);
   }
-  note.textContent='共 '+parts.length+' 本教材／'+parts.reduce((s,p)=>s+p.selectedIds.length,0)+' 個考點；確認後可進行自適應練習。';
+  const count=parts.reduce((s,p)=>s+p.selectedIds.length,0);onSelectionCount(count);
+  if(cart){cart.replaceChildren(el('h4','已加入多科範圍'));if(!parts.length)cart.append(el('p','尚未加入其他教材'));for(const [i,p] of parts.entries()){
+   const row=el('div');row.className='beta-cart-row';row.append(el('span',[p.selection.grade,p.selection.subject,p.selection.bookId,p.selectedIds.length+' 個考點'].join(' · ')),btn('移除',()=>{if(busy)return;parts.splice(i,1);render();}));cart.append(row);
+  }}
+  note.textContent='共 '+parts.length+' 本教材／'+count+' 個考點；確認後可進行自適應練習。';
  }
  function restore(scope){
   if(!scope?.bundle)return;
@@ -75,5 +79,5 @@ export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart}
  wrap.append(note,list,refreshBtn,partList,add,fresh,save,undo,activateMode,startPractice,practiceRoot,el('p','教師指定作業（僅現行班級成員及已發布作業）'),classId,assignmentId,bindTeacher,designate,teacherInfo,el('p','照片辨識（不保存、不公開搜尋）'),photo,image,label,recognize,low,raw,parse,preview,apply,proposal,wrong,status);
  wrap.addEventListener('toggle',()=>{if(wrap.open)void action(async()=>{try{await refresh();}catch(e){tell(e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存。':'無法載入已儲存範圍。');}await loadClasses();});});
  root.append(wrap);render();
- return ()=>{alive=false;closePractice();png=null;image.removeAttribute('src');};
+ const dispose=()=>{alive=false;closePractice();png=null;image.removeAttribute('src');};dispose.restoreScope=restore;return dispose;
 }

@@ -35,7 +35,7 @@ import { playerRepository } from './data/player-repository.js';
       sum = $('ss-footer-main'), foot = $('ss-footer-sub'), tab = $('ss-tab-count');
     if (c) c.textContent = String(selected.length);
     if ($('ss-list-count')) $('ss-list-count').textContent = '已選 ' + selected.length + ' / 24 項';
-    if (tab) tab.textContent = String(selected.length);
+    if (tab && !studio.dataset.adaptiveInline) tab.textContent = String(selected.length);
     if (sum) sum.textContent = adaptive ? '自適應練習 · 使用已儲存考點' : comprehensive ? '綜合練習 · 跨科隨機出題' : selected.length ? '已選 ' + selected.length + ' 個複習範圍' : '建立你的專屬修習計畫';
     if (foot) foot.textContent = changed() ? '變更尚未儲存，離開前記得儲存。' : comprehensive ? '無須挑選章節，可以直接儲存開始。' : '可跨科選擇，最多 24 個範圍。';
     if(foot&&adaptive)foot.textContent='使用自適應引擎中已啟用的學習範圍。';
@@ -330,7 +330,7 @@ import { playerRepository } from './data/player-repository.js';
     const link = document.createElement('link');
     link.id = 'ss-studio-style';
     link.rel = 'stylesheet';
-    link.href = './styles/curriculum-studio.css?v=20261116-keyboard4';
+    link.href = './styles/curriculum-studio.css?v=20261201-adaptive-inline1';
     if (!$('ss-studio-style')) document.head.append(link);
 
     studio = document.createElement('section');

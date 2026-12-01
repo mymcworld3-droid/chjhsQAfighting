@@ -6,10 +6,21 @@ import {getMainUser,authenticatedMainFetch} from './data/project-repository.js';
 const URL='/api/adaptive-learning-engine-beta/scope-editor';
 const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
 const button=(txt,action)=>{const b=el('button',txt);b.type='button';b.addEventListener('click',action);return b;};
-export function mountScopeEditor(dialog,{previewOnly=false}={}){
- const root=dialog.querySelector('[data-beta-editor]');if(!root)return ()=>{};
+export function mountScopeEditor(panel,{previewOnly=false,cart=null}={}){
+ const root=panel.querySelector('[data-beta-editor]');if(!root)return ()=>{};
  const owner=getMainUser()?.uid,abort=new AbortController();let closed=false,serial=0,preview=null,selected=new Set(),saved=null,busy=false;
- const active=()=>!closed&&dialog.open&&getMainUser()?.uid===owner;
+ const active=()=>!closed&&panel.isConnected&&!panel.hidden&&getMainUser()?.uid===owner;
+ const selectedRoot=cart?.querySelector('[data-beta-selected]'),cartCount=cart?.querySelector('[data-beta-cart-count]');let bundleCount=0;
+ let syncChecks=()=>{};
+ function renderCart(){
+  if(!selectedRoot)return;
+  selectedRoot.replaceChildren(el('h4','目前教材'));
+  if(!selected.size)selectedRoot.append(el('p','尚未選取考點'));
+  const concepts=new Map((preview?.graph?.concepts||[]).map(n=>[n.id,n.name]));
+  for(const id of selected){const row=el('div');row.className='beta-cart-row';const remove=button('移除',()=>{if(busy)return;selected.delete(id);syncChecks();});remove.disabled=busy;row.append(el('span',concepts.get(id)||id),remove);selectedRoot.append(row);}
+  if(cartCount)cartCount.textContent='目前教材 '+selected.size+' 個考點；多科清單 '+bundleCount+' 個考點';
+  const tab=document.getElementById('ss-tab-count');if(tab)tab.textContent=String(bundleCount||selected.size);
+ }
  const status=el('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const savedList=el('select');savedList.setAttribute('aria-label','已儲存範圍');
  const grade=el('select'),subject=el('select'),book=el('select');
@@ -42,6 +53,7 @@ export function mountScopeEditor(dialog,{previewOnly=false}={}){
   activateBtn.disabled=previewOnly||busy||!saved;
   startPractice.disabled=previewOnly||busy||!saved||!['confirmed','partial'].includes(saved.resolutionStatus);
   saveBtn.disabled=previewOnly||busy||!preview||(!selected.size&&!saved);undoBtn.disabled=previewOnly||busy||!saved||saved.revision<2;undoReportBtn.disabled=previewOnly||busy||!saved||saved.revision<2;
+  renderCart();
   personal.textContent=saved?.personalExclusions?.length?'目前已生效排除：'+saved.personalExclusions.map(x=>x.skill).join('、'):'';
  }
  async function api(body,url=URL){
@@ -53,7 +65,7 @@ export function mountScopeEditor(dialog,{previewOnly=false}={}){
  }
  const message=e=>{if(active())status.textContent=e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存（D1 A 與刪除生命週期），目前仍可選取教材。':e.message==='scope-graph-changed'?'教材證據已變更，請重新載入並確認。':e.message==='stale-scope-revision'||e.message==='conflict'?'範圍已在其他裝置修改，請重新載入。':'暫時無法完成操作，請重試。';};
  function render(){
-  tree.replaceChildren();if(!preview){update();return;}
+  tree.replaceChildren();syncChecks=update;if(!preview){update();return;}
   const g=preview.graph,map=new Map(g.concepts.map(n=>[n.id,n])),sec=new Map(g.sections.map(n=>[n.id,n])),checks=[];
   const leaves=n=>n.childIds.length?n.childIds:[n.id];
   function checkbox(name,ids,container,detail){
@@ -72,7 +84,7 @@ export function mountScopeEditor(dialog,{previewOnly=false}={}){
     for(const cid of n.childIds){const c=map.get(cid);if(c)checkbox(c.name,[cid],sd,(c.status==='verified'?'已核對':'待確認')+' · '+c.depthLimit);}
     d.append(sd);
    }tree.append(d);
-  }sync();
+  }syncChecks=sync;sync();
  }
  let pairs=[],scopes=[];
  function subjects(){opts(subject,pairs.filter(x=>x.grade===grade.value).map(x=>[x.subject,x.subject]),'選擇科目');opts(book,[],'選擇教材');}
@@ -125,9 +137,9 @@ export function mountScopeEditor(dialog,{previewOnly=false}={}){
   try{const r=await api({action:'undo',scopeId:saved.scopeId,expectedRevision:saved.revision});await restore(r.scope);await refreshList();if(active())status.textContent='已撤銷至新版本 '+r.scope.revision;}catch(e){message(e);}finally{if(active())setBusy(false);}
  }
  update();
- void (async()=>{try{const r=await api({action:'catalog'});pairs=r.pairs;opts(grade,[...new Set(pairs.map(x=>x.grade))].map(x=>[x,x]),'選擇年級');subjects();if(!previewOnly){await refreshList();if(window.getCurrentUserData?.()?.gameSettings?.sourceMode==='adaptive'){const r=await api({action:'active'});if(active()&&r.scope?.editor)await restore(r.scope);}}}catch(e){message(e);}})();
+ void (async()=>{try{const r=await api({action:'catalog'});pairs=r.pairs;opts(grade,[...new Set(pairs.map(x=>x.grade))].map(x=>[x,x]),'選擇年級');subjects();if(!previewOnly){await refreshList();if(window.getCurrentUserData?.()?.gameSettings?.sourceMode==='adaptive'){const r=await api({action:'active'});if(active()&&r.scope?.editor)await restore(r.scope);else if(active()&&r.scope?.bundle)disposeExtra.restoreScope?.(r.scope);}}}catch(e){message(e);}})();
  const disposeExtra=previewOnly?()=>{}:mountExtraInputs(root,{
-  api,active,getSaved:()=>saved,currentPart:()=>preview&&selected.size?{selection:preview.selection,selectedIds:[...selected],exclusionText:exclusion.value,graphHash:preview.graphHash}:null,
+  api,active,cart:cart?.querySelector('[data-beta-bundle-selected]'),onSelectionCount:n=>{bundleCount=n;renderCart();},getSaved:()=>saved,currentPart:()=>preview&&selected.size?{selection:preview.selection,selectedIds:[...selected],exclusionText:exclusion.value,graphHash:preview.graphHash}:null,
   loadPart:async p=>{
    setBusy(true);try{resetSaved();grade.value=p.selection.grade;subjects();subject.value=p.selection.subject;await loadBooks();if(!active())return;
    book.value=p.selection.bookId;await loadPreview();if(!active()||preview?.selection.bookId!==p.selection.bookId)return;

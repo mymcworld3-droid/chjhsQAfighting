@@ -3,39 +3,42 @@
 import {mountScopeEditor} from './adaptive-learning-beta-scope-editor.js';
 import {getMainUser,authenticatedMainFetch} from './data/project-repository.js';
 const $=id=>document.getElementById(id);
-const ENTRY='adaptive-learning-beta-entry', DIALOG='adaptive-learning-beta-dialog';
+const ENTRY='adaptive-learning-beta-entry', PANEL='adaptive-learning-beta-panel', CART='adaptive-learning-beta-cart';
 const endpoint='/api/adaptive-learning-engine-beta/status';
 let generation=0,context=false,timer=null,allowedUid='',allowedPhase='',bound=false;
 let controller=null,disposeEditor=null,previousMode='focused';
+function closePanel({restore=true}={}){
+  const hadPanel=!!$(PANEL);disposeEditor?.();disposeEditor=null;$(PANEL)?.remove();$(CART)?.remove();
+  const studio=$('scope-studio');if(studio)delete studio.dataset.adaptiveInline;
+  if(hadPanel&&restore&&modeSelect()?.value==='adaptive'){modeSelect().value=previousMode;window.toggleSourceMode?.();}
+  if(hadPanel)window.dispatchEvent(new Event('curriculum:scope-draft-change'));
+}
 const modeSelect=()=>$('set-source-mode');
 const legacyMode=value=>['random','focused','bank','adaptive'].includes(value)?value:'focused';
 const uid=()=>getMainUser()?.uid||'';
 const studioOpen=()=>context&&$('scope-studio')?.hidden===false&&$('page-settings')?.classList.contains('active-page');
 function hide(){
-  allowedUid='';allowedPhase='';disposeEditor?.();disposeEditor=null;
+  allowedUid='';allowedPhase='';closePanel();
   const entry=$(ENTRY);if(entry){entry.hidden=true;entry.disabled=true;}
-  // Keep a saved mode even while its API is temporarily unavailable.
-  const dialog=$(DIALOG);if(dialog?.open)dialog.close();
 }
 function reset(){
   generation++;controller?.abort();controller=null;
   context=false;clearInterval(timer);timer=null;hide();
 }
-function dialogFor(){
-  let dialog=$(DIALOG);
-  if(dialog)return dialog;
-  const studio=$('scope-studio');if(!studio)return null;
-  dialog=document.createElement('dialog');dialog.id=DIALOG;
-  dialog.className='ss-transfer-panel adaptive-beta-dialog';
-  dialog.setAttribute('aria-labelledby','adaptive-beta-title');
-  dialog.innerHTML='<div class="ss-transfer-head"><strong id="adaptive-beta-title">自適應學習引擎 <small>Beta</small></strong></div>'+
-    '<div class="ss-transfer-body"><p role="status">開發驗收版本 · 範圍確認與答題預覽，正式 Beta 尚未開放。</p><div data-beta-editor></div></div>'+
-    '<div class="ss-transfer-actions"><button type="button" data-beta-close autofocus>返回範圍選擇</button></div>';
-  dialog.querySelector('[data-beta-close]').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
-  dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close();});
-  dialog.addEventListener('close',()=>{disposeEditor?.();disposeEditor=null;const entry=$(ENTRY);if(studioOpen()&&entry&&!entry.hidden){const select=modeSelect();const control=select?.nextElementSibling; (control?.matches?.('.app-select-trigger')?control:select)?.focus({preventScroll:true});}});
-  studio.append(dialog);return dialog;
+function panelFor(){
+  let panel=$(PANEL);if(panel)return panel;
+  const studio=$('scope-studio'),picker=studio?.querySelector('.ss-picker-body'),cartHost=$('ss-cart-body')||studio?.querySelector('.ss-cart');
+  if(!picker||!cartHost)return null;
+  panel=document.createElement('section');panel.id=PANEL;panel.className='adaptive-beta-inline';
+  panel.setAttribute('aria-labelledby','adaptive-beta-title');
+  panel.innerHTML='<div class="beta-inline-heading"><strong id="adaptive-beta-title">自適應練習</strong><button type="button" data-beta-close>返回原出題模式</button></div><p role="status" data-beta-notice></p><div data-beta-editor></div>';
+  const cart=document.createElement('section');cart.id=CART;cart.className='adaptive-beta-inline-cart';cart.setAttribute('aria-label','自適應已選範圍');
+  cart.innerHTML='<h3>已選範圍</h3><p data-beta-cart-count aria-live="polite"></p><div data-beta-selected></div><div data-beta-bundle-selected></div>';
+  picker.append(panel);cartHost.append(cart);studio.dataset.adaptiveInline='true';
+  const back=()=>{closePanel();modeSelect()?.focus({preventScroll:true});};
+  panel.querySelector('[data-beta-close]').addEventListener('click',back);
+  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();back();}});
+  return panel;
 }
 async function refresh({open=false}={}){
   const n=++generation,requestUid=uid(),entry=$(ENTRY);
@@ -60,12 +63,14 @@ async function refresh({open=false}={}){
   if(allowedPhase&&allowedPhase!==phase)hide();
   allowedUid=requestUid;allowedPhase=phase;entry.hidden=false;entry.disabled=false;
   if(open){
-    const dialog=dialogFor();
-    if(dialog&&!dialog.open)try{
+    const existing=$(PANEL),panel=panelFor();
+    if(panel&&!existing)try{
       const previewOnly=phase==='catalog-preview';
       const notices=configuration?[!configuration.storage?'尚未配置安全學習資料儲存，儲存與教師功能暫不可用。':'',!configuration.trust?'尚未配置獨立教材及題目證據，未核對範圍只能存草稿。':'',!configuration.modelConfigured?'AI 專用設定或授權尚未配置；合法已核准題目不受影響。':''].filter(Boolean):[];
-      dialog.querySelector('.ss-transfer-body > p').textContent=previewOnly?'搶先體驗 · 可瀏覽教材與勾選範圍；暫不儲存資料或提供正式 AI 題目。':['開發測試版 · 可使用已配置的學習功能；題目須通過驗證。',...notices].join(' ');
-      dialog.showModal();disposeEditor?.();disposeEditor=mountScopeEditor(dialog,{previewOnly});
+      panel.querySelector('[data-beta-notice]').textContent=previewOnly?'搶先體驗 · 可瀏覽教材與勾選範圍；暫不儲存資料或提供正式 AI 題目。':['開發測試版 · 可使用已配置的學習功能；題目須通過驗證。',...notices].join(' ');
+      modeSelect().value='adaptive';window.toggleSourceMode?.();
+      disposeEditor?.();disposeEditor=mountScopeEditor(panel,{previewOnly,cart:$(CART)});
+      window.dispatchEvent(new Event('curriculum:scope-draft-change'));
     }catch(_){hide();return false;}
   }
   return true;
@@ -77,10 +82,11 @@ function bind(){
   select?.addEventListener('focus',()=>{if(select.value!=='adaptive')previousMode=legacyMode(select.value);});
   select?.addEventListener('pointerdown',()=>{if(select.value!=='adaptive')previousMode=legacyMode(select.value);});
   select?.addEventListener('change',()=>{
-    if(select.value!=='adaptive'){previousMode=legacyMode(select.value);return;}
+    if(select.value!=='adaptive'){previousMode=legacyMode(select.value);closePanel({restore:false});return;}
     select.value=previousMode;
     if(!$(ENTRY).hidden&&!$(ENTRY).disabled&&studioOpen())void refresh({open:true});
   },true);
+  window.addEventListener('qingyun:adaptive-mode-activated',()=>{if(context)previousMode='adaptive';});
   window.addEventListener('qingyun:scope-studio-closed',reset);
   window.addEventListener('focus',()=>{if(context)void refresh();});
   window.addEventListener('xiuxian:user-ready',()=>{if(context)void refresh();});
