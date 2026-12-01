@@ -10,7 +10,7 @@ const root=path.resolve(__dirname,'../public');
 const out=process.env.HOME_BROWSER_OUTPUT||'/tmp/sect-home-browser';
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const homeCSS=fs.readFileSync(path.join(root,'styles/home-wireframe.css'),'utf8');
-const marker='/* Sect home redesign V1.0 — stage 5:';
+const marker='/* Sect home art direction V1.1';
 assert(homeCSS.includes(marker));
 const beforeCSS=homeCSS.slice(0,homeCSS.indexOf(marker));
 const homeJS=fs.readFileSync(path.join(root,'cultivation/home-wireframe.js'),'utf8');
@@ -83,7 +83,7 @@ async function styles(frame){
    const c=getComputedStyle(el,pseudo?'::'+pseudo:null);
    return [selector,...['display','color','backgroundColor','backgroundImage','border','borderRadius','fontFamily','fontSize','fontWeight','letterSpacing','lineHeight','boxShadow','padding','width','height','transform','opacity','position'].map(k=>c[k])];
    function assertElement(el,s){if(!el)throw Error('Missing protected '+s);}
- }),protectedSelectors);
+ }),await frame.evaluate(()=>matchMedia('(orientation:portrait)').matches)?protectedSelectors.filter(s=>!s.includes('data-home-action')):protectedSelectors);
 }
 async function reach(frame,selector,minimum=true){
  const loc=frame.locator(selector);
@@ -141,10 +141,10 @@ async function checkContrast(page){
  const pairs=[
    ['#home-trial-ecology-name','#3a3835'],['#home-trial-ecology-stage','#3a3835'],
    ['#home-answer-bonus','#3a3835'],['#btn-home-free-quiz','#3a3835'],
-   ['#btn-home-start .font-sci','#b18a51'],['#btn-home-start .font-mono','#b18a51'],
+   ['#btn-home-start .font-sci','#c69a52'],['#btn-home-start .font-mono','#c69a52'],
    ['#quest-spotlight-title','#52412a'],['#xiuxian-panel .xiuxian-realm','#30281d'],
-   ['[data-home-action="meditation"]','#3a3022'],['[data-home-action="learning"]','#3a3022'],
-   ['[data-home-action="demon-domain"]','#422c25']
+   ['[data-home-action="meditation"]','#796239'],['[data-home-action="learning"]','#385961'],
+   ['[data-home-action="demon-domain"]','#794738']
  ];
  // Conservative representative backdrops: translucent dark text scrims over white,
  // or the lightest dark / darkest gold stops of the actual CSS gradients.
@@ -230,6 +230,23 @@ async function main(){
          });
          assert(geometry.documentWidth<=geometry.width+1&&geometry.mainScrollWidth<=geometry.mainWidth+1,JSON.stringify(geometry));
          const contrast=await checkContrast(page);
+         const tiles=await page.evaluate(()=>{
+           const portrait=matchMedia('(orientation:portrait)').matches;
+           const actions=[...document.querySelectorAll('#page-home [data-home-action]')].map(el=>{
+             const c=getComputedStyle(el),small=el.querySelector('small');
+             return {action:el.dataset.homeAction,radius:c.borderRadius,border:c.borderTopStyle,
+               background:c.backgroundImage,fontSize:c.fontSize,
+               subtitle:small?getComputedStyle(small).display:null};
+           });
+           return {portrait,actions};
+         });
+         if(tiles.portrait){
+           assert.equal(new Set(tiles.actions.map(t=>t.radius)).size,1,'portrait shared corner treatment');
+           assert.equal(new Set(tiles.actions.map(t=>t.fontSize)).size,1,'portrait shared typography');
+           assert(tiles.actions.every(t=>t.border==='solid'&&t.background.includes('linear-gradient')));
+         }else{
+           assert(tiles.actions.filter(t=>t.subtitle!==null).every(t=>t.subtitle==='block'),'landscape activity subtitles');
+         }
          await page.screenshot({path:path.join(out,engine+'-'+device+'.png'),animations:'disabled'});
          for(const selector of controls)await reach(page,selector);
          for(const action of ['path','rank','quest','store']){
@@ -275,7 +292,7 @@ async function main(){
          // Report protected dimensions; never enlarge or restyle these buttons.
          await frame.locator('main').evaluate(el=>el.scrollTop=0);
          await page.locator('#game-stage').screenshot({path:path.join(out,engine+'-'+device+'-stage.png'),animations:'disabled'});
-         snapshots.push({engine,device,geometry,fit,contrast,touch,performance,baselinePerformance});
+         snapshots.push({engine,device,geometry,fit,contrast,touch,performance,baselinePerformance,tiles});
          fs.writeFileSync(path.join(out,'geometry.json'),JSON.stringify(snapshots,null,2));
          console.log('PASS '+engine+' '+device+' protected styles/geometry, contrast, motion/performance sample, fixture clicks and scaled touch targets');
          await ctx.close();
