@@ -15,3 +15,11 @@
 - 版本清單：f49ea759add190a4cb6567ceb29fe558c0169228。更新 index.html、home-wireframe.css、home-wireframe.js 的實際 Git blob SHA。
 - 驗收狀態：程式已提交；待最新 CI 結果與實際桌機／iPad Safari／手機畫面、導覽計算樣式及像素比對、對比及效能測量。未取得實機或截圖前不可宣告視覺驗收通過。
 - 下一階段：面板精修，繼續保留所有資料與導覽。尚未開始第 3 階段。未合併 main、未部署 Render。
+
+## 第 1、2 階段 CI 查核（完成第 2 階段後）
+- 第 1 階段 9e61753：Cultivation regression tests [46600780825](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46600780825) 3777 項／3773 通過／3 失敗／1 跳過；Tactical browser acceptance [46600780819](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46600780819) 通過。
+- 第 2 階段 d062d78：Cultivation regression tests [46601602551](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46601602551) 靜態版本清單校驗通過；3779 項／3775 通過／3 失敗／1 跳過；home-wireframe 19 項全部通過（1751–1769），含兩項新增場景測試。
+- 兩階段的失敗相同：daily-meditation-rewards.test.cjs:110（result.awarded?result.reward:null 斷言）、quest-entry-split.test.cjs:50（presentation.show 斷言）、weekly-quest.test.cjs:94（weeklyKey:snapshot.weeklyKey 斷言）。四個相關檔案（quest-system.js 與這三個測試）與基準 fc743d7 的 Git blob SHA 相同；不在本次純視覺改版改寫任務領獎規則或放寬斷言。全套 CI 尚未全綠。
+- 第 2 階段 Tactical browser acceptance [46601602554](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/46601602554)：截至本次查核仍執行中；已通過橫直式戰鬥、修煉美術、修煉 WebKit 跨裝置、武器副本入口與結算步驟。以最終 workflow 結論為準。
+- 檔案差異核對：相對第 1 階段，除 CSS 版本字串外，主頁外的 HTML 完全相同，四個快捷按鈕 HTML 完全相同；原 CSS 完整保留，僅追加主頁作用域場景規則；activate(action) 行為完全相同。仍須實機與計算樣式驗收，不能把靜態差異核對視作像素驗收。
+- 本段追加為文件紀錄，不改已測試程式與資源；若另觸發文件提交 CI，以對應 SHA 區分。
