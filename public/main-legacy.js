@@ -5078,6 +5078,10 @@ window.addEventListener('xiuxian:invite-blocked', dismissVisibleGameInvites);
 
 function receiveIncomingInvite(invite) {
     if (!invite?.id) return;
+    if (invite.type === 'sparring-invite') {
+        if (window.QA_SPARRING_PUBLIC_ENABLED === true) window.dispatchEvent(new CustomEvent('xiuxian:sparring-invite'));
+        return;
+    }
     if (invite.type === 'friend-request') {
         window.dispatchEvent(new CustomEvent('xiuxian:friend-request'));
         return;

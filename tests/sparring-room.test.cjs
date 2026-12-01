@@ -20,7 +20,7 @@ test('A2 authoritative create, settings, code and membership; no existing writes
   assert.equal(records(db,C.codes).length,1);assert.equal(records(db,C.lobbyReceipts).length,1);
   for(const [k,v]of before)assert.deepEqual(db.records.get(k),v);
   await assert.rejects(run(db,'u2',{action:'create',operationId:'create0002',uid:'u1'}));
-  await assert.rejects(run(db,'u2',{action:'create',operationId:'create0002',visibility:'public'}));
+  await assert.rejects(run(db,'u2',{action:'create',operationId:'create0002',visibility:'invalid'}));
   await assert.rejects(create(db,'missing'),e=>e.status===404);
 });
 test('A2 unique code collision retries atomically; room ids are distinct',async()=>{

@@ -84,6 +84,30 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
     await a.root.locator('[data-sp-view="lobby"]').waitFor();
     await b.root.locator('#sp-code').fill(code);await b.root.locator('[data-sp-join] button').click();
     await b.root.locator('.sp-notice').waitFor();assert.match(await b.root.locator('.sp-notice').textContent(),/不存在或已過期/);
+    // A3: public discovery, quick match, real durable friend invitation.
+    await a.root.locator('[data-sp="quick"]').click();
+    await a.root.locator('[data-sp-view="room"]').waitFor();
+    const publicCode=await a.root.locator('[data-sp-room-code]').textContent();
+    await b.root.locator('[data-sp="list-public"]').click();
+    await b.root.locator('[data-sp="join-public"]').waitFor();
+    assert.ok(!(await b.root.locator('[data-sp-public]').textContent()).includes(publicCode));
+    await b.root.locator('[data-sp="quick"]').click();
+    await b.root.locator('[data-sp-view="room"]').waitFor();
+    assert.equal(await b.root.locator('[data-sp-room-code]').textContent(),publicCode);
+    await b.root.locator('[data-sp="leave"]').click();await b.root.locator('[data-sp-view="lobby"]').waitFor();
+    await a.root.locator('[data-sp="room-friends"]').click();
+    await a.root.locator('[data-sp="invite-friend"]').waitFor();
+    await a.root.locator('[data-sp="invite-friend"]').click();
+    await a.root.locator('[data-sp="revoke"]').waitFor();
+    await b.root.locator('[data-sp-tab="friends"]').click();
+    await b.root.locator('[data-sp="accept"]').waitFor();
+    await b.page.screenshot({path:path.join(output,'sparring-a3-invite-landscape.png')});
+    await b.root.locator('[data-sp="accept"]').click();
+    await b.root.locator('[data-sp-view="room"]').waitFor();
+    assert.equal(await b.root.locator('[data-sp-count]').textContent(),'2/2');
+    await b.root.locator('[data-sp="leave"]').click();await b.root.locator('[data-sp-view="lobby"]').waitFor();
+    await a.root.locator('[data-sp-tab="lobby"]').click();
+    await a.root.locator('[data-sp="leave"]').click();await a.root.locator('[data-sp-view="lobby"]').waitFor();
     assert.deepEqual(errors,[]);
   }finally{for(const context of contexts)await context.close();}
   console.log('Sparring A2 actual local API: private create, code join, refresh, guest leave, host close and expired code rejection passed.');

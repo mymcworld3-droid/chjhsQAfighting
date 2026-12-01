@@ -14,6 +14,8 @@ const output=path.resolve(process.argv[2]||'/tmp/tactical-browser');fs.mkdirSync
 async function main(){
   const db=database(),app=express();app.use(express.json());
   const sparringDb=database();
+  sparringDb.records.get('users/u1').friends=['u2'];
+  sparringDb.records.get('users/u2').friends=['u1'];
   app.post('/api/sparring/room',require('../sparring-room-api.cjs').createHandler({enabled:true,resolveA:()=>({db:sparringDb}),verify:async req=>{
     const uid=req.get('x-test-user');if(!['u1','u2','u3'].includes(uid))throw Object.assign(Error('test identity required'),{status:401});return uid;
   }}));

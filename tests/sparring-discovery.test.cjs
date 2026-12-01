@@ -1,0 +1,101 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {database}=require('./helpers/tactical-db.cjs');
+const R=require('../sparring-room-service.cjs'),Api=require('../sparring-room-api.cjs');
+const C=R.COLLECTIONS,at=2000000000000;
+let serial=0;
+const op=()=>('operation-'+(++serial).toString(36).padStart(8,'0'));
+const run=(db,uid,action,data={},t=at)=>R.perform(db,uid,{action,...(!['status','list-public','list-invites','list-friends'].includes(action)?{operationId:op()}:{}),...data},{now:()=>t});
+const create=async(db,uid,visibility='private',settings={})=>(await run(db,uid,'create',{visibility,settings})).room;
+const status=async(db,uid,t=at)=>(await run(db,uid,'status',{},t)).room;
+const leave=(db,uid,r)=>run(db,uid,'leave',{roomId:r.id,seatId:r.seatId});
+const friends=db=>{db.records.get('users/u1').friends=['u2'];db.records.get('users/u2').friends=['u1'];};
+test('A3 public discovery exposes only minimal joinable records; private/friend rooms cannot be joined by public ID',async()=>{
+  const db=database();const priv=await create(db,'u1'),pub=await create(db,'u2','public',{battleMode:'realtime',powerMode:'free'});
+  const {rooms}=await run(db,'u3','list-public');assert.equal(rooms.length,1);
+  assert.deepEqual(Object.keys(rooms[0]).sort(),['expiresAtMs','id','memberCount','settings']);
+  assert.equal(rooms[0].id,pub.id);assert.equal(rooms[0].memberCount,1);
+  await assert.rejects(run(db,'u3','join-public',{roomId:priv.id}),e=>e.status===404);
+  const joined=(await run(db,'u3','join-public',{roomId:pub.id})).room;assert.equal(joined.members.length,2);
+  assert.deepEqual((await run(db,'u1','list-public')).rooms,[]);
+  await leave(db,'u3',joined);assert.equal((await run(db,'u1','list-public')).rooms.length,1);
+  await leave(db,'u2',pub);assert.deepEqual((await run(db,'u1','list-public')).rooms,[]);
+});
+test('A3 simultaneous quick match uses exact mode/power and creates one room when empty',async()=>{
+  const db=database();const settings={battleMode:'realtime',powerMode:'fair'};
+  const [a,b]=await Promise.all([run(db,'u1','quick',{settings}),run(db,'u2','quick',{settings})]);
+  assert.equal(a.room.id,b.room.id);assert.equal((await status(db,'u1')).members.length,2);
+  const c=(await run(db,'u3','quick',{settings:{battleMode:'realtime',powerMode:'free'}})).room;
+  assert.notEqual(c.id,a.room.id);assert.equal(c.visibility,'public');
+});
+test('A3 friends room requires mutual friendship and public listing excludes it',async()=>{
+  const db=database();friends(db);const a=await create(db,'u1','friends');
+  assert.deepEqual((await run(db,'u3','list-public')).rooms,[]);
+  await assert.rejects(run(db,'u3','join',{code:a.code}),e=>e.status===404);
+  const f=await run(db,'u1','list-friends');assert.deepEqual(f.friends,[{uid:'u2',name:'u2'}]);
+  const b=(await run(db,'u2','join',{code:a.code})).room;assert.equal(b.id,a.id);
+});
+test('A3 invitations are durable, private, deduplicated and accept atomically',async()=>{
+  const db=database();friends(db);const a=await create(db,'u1');
+  await assert.rejects(run(db,'u1','invite',{roomId:a.id,targetUid:'u3'}),e=>e.status===403);
+  const first=await run(db,'u1','invite',{roomId:a.id,targetUid:'u2'});
+  assert.deepEqual(first.notifyUids,['u2']);const dup=await run(db,'u1','invite',{roomId:a.id,targetUid:'u2'});
+  assert.equal(dup.inviteId,first.inviteId);assert.equal(dup.replayed,true);assert.equal(dup.notifyUids,undefined);
+  const incoming=(await run(db,'u2','list-invites')).invites;assert.equal(incoming.length,1);
+  assert.equal(incoming[0].direction,'incoming');assert.ok(!('roomId' in incoming[0])&&!('code' in incoming[0]));
+  assert.deepEqual((await run(db,'u3','list-invites')).invites,[]);
+  await assert.rejects(run(db,'u3','accept',{inviteId:first.inviteId}),e=>e.status===404);
+  const acceptOp=op(),joined=await run(db,'u2','accept',{inviteId:first.inviteId,operationId:acceptOp});
+  assert.equal(joined.room.id,a.id);assert.equal(joined.room.members.length,2);
+  assert.equal((await run(db,'u2','accept',{inviteId:first.inviteId,operationId:acceptOp})).replayed,true);
+  assert.deepEqual((await run(db,'u1','list-invites')).invites,[]);
+});
+test('A3 decline/revoke/expiry cannot be replayed into new invitation; friendship rechecked',async()=>{
+  const db=database();friends(db);const a=await create(db,'u1');
+  const one=await run(db,'u1','invite',{roomId:a.id,targetUid:'u2'});
+  await assert.rejects(run(db,'u2','revoke',{inviteId:one.inviteId}),e=>e.status===404);
+  await run(db,'u2','decline',{inviteId:one.inviteId});
+  await assert.rejects(run(db,'u2','accept',{inviteId:one.inviteId}),e=>e.status===404);
+  const later=at+R.INVITE_TTL_MS;
+  const two=await run(db,'u1','invite',{roomId:a.id,targetUid:'u2'},later);assert.notEqual(two.inviteId,one.inviteId);
+  await run(db,'u1','revoke',{inviteId:two.inviteId},later);
+  await assert.rejects(run(db,'u2','accept',{inviteId:two.inviteId},later),e=>e.status===404);
+  const next=later+R.INVITE_TTL_MS;
+  const three=await run(db,'u1','invite',{roomId:a.id,targetUid:'u2'},next);
+  db.records.get('users/u2').friends=[];
+  await assert.rejects(run(db,'u2','accept',{inviteId:three.inviteId},next),e=>e.status===403);
+  assert.deepEqual((await run(db,'u2','list-invites',{},next)).invites,[]);
+  friends(db);
+  await assert.rejects(run(db,'u2','accept',{inviteId:three.inviteId},next+R.INVITE_TTL_MS),e=>e.status===404);
+});
+test('A3 invitation acceptance races public join safely and only one wins',async()=>{
+  const db=database();friends(db);const a=await create(db,'u1','public');
+  const i=await run(db,'u1','invite',{roomId:a.id,targetUid:'u2'});
+  const outcomes=await Promise.allSettled([run(db,'u2','accept',{inviteId:i.inviteId}),run(db,'u3','join-public',{roomId:a.id})]);
+  assert.equal(outcomes.filter(x=>x.status==='fulfilled').length,1);
+  assert.equal((await status(db,'u1')).members.length,2);
+});
+test('A3 failed joins count toward transactional rate limit; per-account limit resets',async()=>{
+  const db=database();
+  for(let i=0;i<20;i++)await assert.rejects(run(db,'u1','join',{code:'A'.repeat(16)}),e=>e.status===404);
+  await assert.rejects(run(db,'u1','join',{code:'A'.repeat(16)}),e=>e.status===429);
+  await assert.rejects(run(db,'u2','join',{code:'A'.repeat(16)}),e=>e.status===404);
+  await assert.rejects(run(db,'u1','join',{code:'A'.repeat(16)},at+60000),e=>e.status===404);
+});
+test('A3 actual D1 cross-instance quick match and generic browser denial for new collections',async()=>{
+  const {setup}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs'),{mayRead}=require('../d1-browser-api.cjs');
+  const {db,gateway}=setup(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid});
+  const [a,b]=await Promise.all([run(db,'u1','quick'),run(other,'u2','quick')]);
+  assert.equal(a.room.id,b.room.id);assert.equal((await status(db,'u1')).members.length,2);
+  for(const col of [C.discovery,C.inviteIndex,C.limits,C.invitations])assert.equal(mayRead({role:'A',path:col+'/x',uid:'u1',admin:true}),false);
+});
+test('A3 API hub sends only private hint after commit, never exposes notification targets',async()=>{
+  const db=database();friends(db);const a=await create(db,'u1'),seen=[];
+  const res={code:200,set(){},status(code){this.code=code;return this;},json(body){this.body=body;}};
+  const handler=Api.createHandler({enabled:true,resolveA:()=>({db}),verify:async()=> 'u1',hub:{push(uid,hint){seen.push({uid,hint});}}});
+  await handler({body:{action:'invite',operationId:op(),roomId:a.id,targetUid:'u2'}},res);
+  assert.equal(res.body.ok,true);assert.equal(res.body.notifyUids,undefined);
+  assert.equal(seen.length,1);assert.equal(seen[0].uid,'u2');assert.equal(seen[0].hint.type,'sparring-invite');
+  assert.deepEqual(Object.keys(seen[0].hint).sort(),['createdAtMs','id','type']);
+});

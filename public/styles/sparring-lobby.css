@@ -44,3 +44,8 @@
 #sparring-lobby [data-sp-members]>p{padding:10px;border:1px solid #87745170;border-radius:8px}
 #sparring-lobby [data-sp="retry"]{margin:6px 14px 12px;flex:none}
 #sparring-lobby button:disabled{opacity:.6;cursor:default}
+
+#sparring-lobby [data-sp-match-filters]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#sparring-lobby .sp-discovery-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px;border:1px solid #87745170;border-radius:8px;margin-top:6px}
+#sparring-lobby .sp-discovery-row>p{flex:1 1 130px}
+#gameplay-sparring-entry[data-sp-unread]::after{content:'';width:8px;height:8px;border-radius:50%;background:#c66046;flex:none}
