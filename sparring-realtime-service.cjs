@@ -1,9 +1,10 @@
 'use strict';
 // B11: authenticated clock reads, lazy deadline resolution and settlement.
-// This module has no combat mutation endpoint; B12-B16 add gameplay separately.
+// B13 adds authenticated movement only. No attack or skill execution.
 const S=require('./sparring-contract.cjs'),T=require('./sparring-realtime-rules.cjs');
 const {id:receiptId}=require('./sparring-settlement.cjs');
 const C=S.COLLECTIONS,fail=T.fail;
+const {createHash}=require('node:crypto');
 const ref=(db,c,id)=>db.collection(c).doc(id);
 const read=async(tx,r)=>{const s=await tx.get(r);return s.exists?s.data():null;};
 // D1 transaction reads may see different committed versions before CAS.
@@ -46,23 +47,37 @@ function authorizeFinished(match,receipt,uid,seatId){
     JSON.stringify(receipt.result)!==JSON.stringify(match.result)||match.realtime.phase!=='finished')fail('即時切磋結算資料不一致');
   if(!receipt.seats?.some(s=>s.uid===uid&&s.seatId===seatId))fail('非此場次席位',403);
 }
-async function state(db,uid,input,{clock=Date.now}={}){
-  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['matchId','seatId'].includes(k))||
+async function perform(db,uid,input,{clock=Date.now}={},moving=false){
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!(moving?['matchId','seatId','operationId','x','y','expectedPositionRevision']:['matchId','seatId']).includes(k))||
     typeof input.matchId!=='string'||!/^sparring-match-[a-f0-9]{32}$/.test(input.matchId)||
     typeof input.seatId!=='string'||!/^[a-f0-9]{64}$/.test(input.seatId))fail('即時切磋請求格式錯誤',400);
   if(typeof uid!=='string'||!/^[^/\x00-\x1f\x7f]{1,128}$/.test(uid)||['.','..'].includes(uid))fail('登入身分無效',401);
-  return db.runTransaction(async tx=>{
+  if(moving&&(typeof input.operationId!=='string'||!/^[A-Za-z0-9_-]{8,100}$/.test(input.operationId)||
+    !Number.isSafeInteger(input.x)||!Number.isSafeInteger(input.y)||input.x<0||input.y<0||input.x>10||input.y>8||
+    !Number.isSafeInteger(input.expectedPositionRevision)||input.expectedPositionRevision<0))fail('即時切磋移動格式錯誤',400);
+  const fingerprint=moving?createHash('sha256').update(JSON.stringify(['realtime-move-v1',input.seatId,input.x,input.y,input.expectedPositionRevision])).digest('hex'):null;
+  const result=await db.runTransaction(async tx=>{
     const now=clock();if(!Number.isSafeInteger(now)||now<0)fail('伺服器時間異常',500);
-    const match=await read(tx,ref(db,C.matches,input.matchId));
+    const mr=ref(db,C.matches,input.matchId),match=await read(tx,mr);
     if(!match||match.id!==input.matchId||match.settings?.battleMode!=='realtime'||!['active','finished'].includes(match.status)||
       match.expiresAtMs<=now)fail('即時切磋場次已失效',410);
     T.validate(match);
     const user=await read(tx,ref(db,'users',uid));
     if(!user||(user.uid!==undefined&&user.uid!==uid))fail('登入身分無效',403);
+    const opRef=moving?ref(db,C.operations,S.operationReceiptId(match.id,uid,input.operationId)):null;
+    const previous=opRef?await read(tx,opRef):null;
+    const replay=current=>{
+      if(!previous)return null;
+      if(previous.mode!==S.MODE||previous.kind!=='realtime-move'||previous.version!==1||previous.matchId!==match.id||previous.uid!==uid||previous.seatId!==input.seatId||previous.fingerprint!==fingerprint)fail('操作代碼已用於不同請求');
+      const event=current.realtime.events[previous.event?.sequence-1];
+      if(!event||JSON.stringify(event)!==JSON.stringify(previous.event))retryConflict(db,'即時切磋操作版本已變更');
+      return {state:T.view(current,uid,now),operation:previous.event,replayed:true};
+    };
     if(match.status==='finished'){
       const receipt=await read(tx,ref(db,C.operations,receiptId(match.id)));
       if(!receipt)retryConflict(db,'即時切磋結算版本已變更');
-      authorizeFinished(match,receipt,uid,input.seatId);return T.view(match,uid,now);
+      authorizeFinished(match,receipt,uid,input.seatId);
+      return moving?(replay(match)||{ended:true}):T.view(match,uid,now);
     }
     const room=await read(tx,ref(db,C.rooms,match.roomId));
     if(room?.status!=='active')retryConflict(db,'即時切磋房間版本已變更');
@@ -74,7 +89,19 @@ async function state(db,uid,input,{clock=Date.now}={}){
         retryConflict(db,'即時切磋席位已變更');
     }
     const done=await finalizeIfDue(tx,db,match,room,now);
-    return T.view(done?.match||match,uid,now);
+    const current=done?.match||match;
+    if(!moving)return T.view(current,uid,now);
+    const repeated=replay(current);if(repeated)return repeated;
+    if(done)return {ended:true};
+    const next=T.move(match,uid,input,now),event=next.events.at(-1);
+    const updated={...match,realtime:next,revision:match.revision+1,updatedAtMs:now};
+    tx.set(mr,updated);
+    tx.set(opRef,{mode:S.MODE,kind:'realtime-move',version:1,matchId:match.id,uid,seatId:input.seatId,fingerprint,event});
+    return {state:T.view(updated,uid,now),operation:event,replayed:false};
   });
+  if(result.ended)fail('即時切磋場次已結束');
+  return result;
 }
-module.exports={state,finalizeIfDue,retryConflict};
+const state=(db,uid,input,opts)=>perform(db,uid,input,opts,false);
+const move=(db,uid,input,opts)=>perform(db,uid,input,opts,true);
+module.exports={state,move,finalizeIfDue,retryConflict};

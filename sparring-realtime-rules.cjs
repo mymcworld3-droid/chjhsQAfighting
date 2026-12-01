@@ -3,8 +3,10 @@
 // Only trusted server code can create/advance it. No per-second writes.
 const S=require('./sparring-contract.cjs');
 const Power=require('./sparring-power-snapshot.cjs');
+const Rules=require('./public/cultivation/tactical-rules.js');
 const {durationMs:DURATION_MS,regenMs:REGEN_MS,maxStamina:MAX_STAMINA}=S.RULES.realtime;
-const VERSION=1, STAMINA_VERSION=1;
+const VERSION=1, STAMINA_VERSION=1, MOVEMENT_VERSION=1;
+const MOVE_COST=S.RULES.realtime.moveCost, MAX_MOVES=2*(MAX_STAMINA+Math.floor((DURATION_MS-1)/REGEN_MS));
 const fail=(message,status=409)=>{throw Object.assign(Error(message),{status});};
 const safeTime=n=>Number.isSafeInteger(n)&&n>=0;
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -23,10 +25,11 @@ function initial(match,now){
   if(match.status!=='pending'||match.realtime!=null||!safeTime(now)||now!==match.createdAtMs||
     !safeTime(now+DURATION_MS)||!safeTime(match.expiresAtMs)||match.expiresAtMs<=now+DURATION_MS)
     fail('房間剩餘有效期限不足，請重新建立即時切磋房間');
+  const layout=geometry(match);
   return {version:VERSION,mode:'realtime',matchId:match.id,phase:'active',
     startedAtMs:now,deadlineMs:now+DURATION_MS,durationMs:DURATION_MS,
-    staminaVersion:STAMINA_VERSION,sequence:1,events:[{sequence:1,type:'start',atMs:now}],
-    actors:power.map(p=>({uid:p.uid,team:p.team,name:p.name,realm:p.realm,maxHp:p.maxHp,hp:p.maxHp,shield:0,
+    movementVersion:MOVEMENT_VERSION,staminaVersion:STAMINA_VERSION,sequence:1,events:[{sequence:1,type:'start',atMs:now}],
+    actors:power.map((p,i)=>({...layout.spawn[i],positionRevision:0,uid:p.uid,team:p.team,name:p.name,realm:p.realm,maxHp:p.maxHp,hp:p.maxHp,shield:0,
       stamina:S.RULES.realtime.initialStamina,staminaTickMs:now,attack:p.attack}))};
 }
 function validate(match){
@@ -41,14 +44,74 @@ function validate(match){
       a.attack!==power[i].attack||!Number.isSafeInteger(a.hp)||a.hp<0||a.hp>a.maxHp||
       !Number.isSafeInteger(a.shield)||a.shield<0||a.shield>a.maxHp||
       !Number.isInteger(a.stamina)||a.stamina<0||a.stamina>MAX_STAMINA)||
-    !Array.isArray(s.events)||s.sequence!==s.events.length||s.sequence!==(s.phase==='active'?1:2)||
-    s.events.some((e,i)=>e.sequence!==i+1||!safeTime(e.atMs)||e.atMs<s.startedAtMs||e.atMs>s.deadlineMs||
-      (i===0&&(e.type!=='start'||e.atMs!==s.startedAtMs)))||
-    (s.phase==='finished'&&(s.events[1]?.type!=='deadline'||s.events[1]?.atMs!==s.deadlineMs||s.finishedAtMs!==s.deadlineMs))||
-    (s.phase==='cancelled'&&(s.events[1]?.type!=='cancel'||s.cancelledAtMs!==s.events[1]?.atMs||s.cancelledAtMs>=s.deadlineMs)))
+    !Array.isArray(s.events)||s.sequence!==s.events.length||s.sequence<1||s.sequence>MAX_MOVES+2||
+    s.events.some((e,i)=>!e||e.sequence!==i+1||!safeTime(e.atMs)||e.atMs<s.startedAtMs||e.atMs>s.deadlineMs||
+      (i>0&&e.atMs<s.events[i-1].atMs)||(i===0&&(e.type!=='start'||e.atMs!==s.startedAtMs)))||
+    (s.phase==='finished'&&(s.events.at(-1)?.type!=='deadline'||s.events.at(-1)?.atMs!==s.deadlineMs||s.finishedAtMs!==s.deadlineMs))||
+    (s.phase==='cancelled'&&(s.events.at(-1)?.type!=='cancel'||s.cancelledAtMs!==s.events.at(-1)?.atMs||s.cancelledAtMs>=s.deadlineMs)))
     fail('即時切磋時間軸資料無效');
-  validateStamina(s);
+  validateStamina(s);validateMovement(match,s);
   return s;
+}
+// B13: derive the exact existing legal PvP geometry, without its turn
+// lifecycle, attack executor, quiz data or account rewards.
+function geometry(match){
+  if(!S.MAP_IDS.includes(match.settings?.mapId))fail('即時切磋地圖無效');
+  const b=Rules.create({id:match.id,mode:'pvp',map:match.settings.mapId,
+    players:match.powerSnapshots.map(p=>p.actor),now:match.createdAtMs,simultaneous:true});
+  return {map:b.map,width:b.width,height:b.height,terrain:b.terrain,blocks:clone(b.blocks),
+    spawn:b.actors.map(a=>({x:a.x,y:a.y}))};
+}
+const point=a=>({x:a.x,y:a.y});
+const equalPoint=(a,b)=>a?.x===b?.x&&a?.y===b?.y;
+function positions(match,s){
+  const g=geometry(match);
+  return {g,actors:s.actors.map((a,i)=>({...a,...(s.movementVersion===undefined?{...g.spawn[i],positionRevision:0}:{})}))};
+}
+function validateMovement(match,s){
+  const {g,actors}=positions(match,s);
+  if(s.movementVersion!==undefined&&s.movementVersion!==MOVEMENT_VERSION)fail('即時切磋移動版本無效');
+  if(s.movementVersion===undefined&&s.actors.some(a=>a.x!==undefined||a.y!==undefined||a.positionRevision!==undefined))fail('即時切磋位置版本無效');
+  const pos=g.spawn.map((p,i)=>({...p,uid:actors[i].uid,hp:1,positionRevision:0}));
+  const end=s.phase==='active'?s.events.length:s.events.length-1;
+  if(end<1||end-1>MAX_MOVES)fail('即時切磋事件數量無效');
+  for(let i=1;i<end;i++){
+    const e=s.events[i],a=pos.find(p=>p.uid===e.uid);
+    if(s.movementVersion!==MOVEMENT_VERSION||e.type!=='move'||!a||e.atMs>=s.deadlineMs||
+      !Array.isArray(e.path)||e.path.length<2||e.path.length>MAX_STAMINA+1||
+      e.cost!==(e.path.length-1)*MOVE_COST||!equalPoint(e.path[0],a)||
+      e.positionRevision!==a.positionRevision+1)fail('即時切磋移動事件無效');
+    const board={...g,actors:pos};
+    const seen=new Set([Rules.key(a)]);
+    for(let j=1;j<e.path.length;j++){
+      const n=e.path[j];
+      if(!Rules.inside(board,n)||Rules.dist(e.path[j-1],n)!==1||
+        seen.has(Rules.key(n))||!Rules.canOccupy(board,a,n))fail('即時切磋移動路徑無效');
+      seen.add(Rules.key(n));
+    }
+    Object.assign(a,point(e.path.at(-1)),{positionRevision:e.positionRevision});
+  }
+  if(actors.some((a,i)=>!equalPoint(a,pos[i])||a.positionRevision!==pos[i].positionRevision))fail('即時切磋位置資料無效');
+}
+function move(match,uid,input,now){
+  const s=validate(match),{g,actors}=positions(match,s);
+  if(!safeTime(now)||now<s.events.at(-1).atMs||now>=s.deadlineMs||s.phase!=='active')fail('即時切磋行動時間無效');
+  const a=actors.find(x=>x.uid===uid);
+  if(!a||a.hp<=0)fail('非有效即時切磋成員',403);
+  if(a.positionRevision!==input.expectedPositionRevision)fail('位置已變更，請重新整理');
+  const target={x:input.x,y:input.y},board={...g,actors};
+  if(!Rules.inside(board,target)||!Rules.canOccupy(board,a,target))fail('此地格無法到達');
+  const route=Rules.path(board,a,target,uid);
+  if(!route||route.length<2)fail('此地格無法到達');
+  const cost=(route.length-1)*MOVE_COST;
+  if(cost>MAX_STAMINA)fail('體力不足以走到這裡');
+  const next=spendStamina(match,uid,cost,now);
+  next.movementVersion=MOVEMENT_VERSION;
+  next.actors=next.actors.map((v,i)=>({...v,...point(actors[i]),positionRevision:actors[i].positionRevision}));
+  const moved=next.actors.find(v=>v.uid===uid);
+  Object.assign(moved,target,{positionRevision:a.positionRevision+1});
+  append(next,'move',now,{uid,path:route,cost,positionRevision:moved.positionRevision});
+  return next;
 }
 // B12: one shared absolute tick grid anchored at the match start. Whole
 // ticks are discarded at the cap; subsecond phase is preserved. No credits
@@ -98,10 +161,10 @@ function checkpoint(s,now){
   s.actors=s.actors.map(a=>({...a,...staminaAt(s,a,now)}));
   s.staminaVersion=STAMINA_VERSION;
 }
-function append(s,type,atMs){
+function append(s,type,atMs,details={}){
   const last=s.events.at(-1);
   if(s.phase!=='active'||!safeTime(atMs)||atMs<last.atMs||atMs>s.deadlineMs)fail('即時切磋事件時間無效');
-  s.sequence++;s.events.push({sequence:s.sequence,type,atMs});
+  s.sequence++;s.events.push({sequence:s.sequence,type,atMs,...details});
 }
 function advance(match,now){
   const prior=validate(match);
@@ -113,7 +176,7 @@ function advance(match,now){
 function cancel(match,now){
   const prior=validate(match);
   if(!safeTime(now)||prior.phase!=='active'||now>=prior.deadlineMs)fail('即時切磋已結束');
-  const s=clone(prior),at=Math.max(now,s.startedAtMs,...s.actors.map(a=>a.staminaTickMs??s.startedAtMs));
+  const s=clone(prior),at=Math.max(now,s.startedAtMs,s.events.at(-1).atMs,...s.actors.map(a=>a.staminaTickMs??s.startedAtMs));
   checkpoint(s,at);append(s,'cancel',at);s.phase='cancelled';s.cancelledAtMs=at;return s;
 }
 function winner(s){
@@ -123,19 +186,21 @@ function winner(s){
 function view(match,uid,now){
   const s=validate(match);
   if(!safeTime(now)||!s.actors.some(a=>a.uid===uid))fail('非即時切磋成員',403);
-  const serverNowMs=Math.max(now,s.startedAtMs,...s.actors.map(a=>a.staminaTickMs??s.startedAtMs));
+  const {g,actors}=positions(match,s);
+  const serverNowMs=Math.max(now,s.startedAtMs,s.events.at(-1).atMs,...s.actors.map(a=>a.staminaTickMs??s.startedAtMs));
   const elapsedMs=s.phase==='cancelled'?s.cancelledAtMs-s.startedAtMs:
     s.phase==='finished'?DURATION_MS:Math.min(DURATION_MS,serverNowMs-s.startedAtMs);
   return {matchId:match.id,roomId:match.roomId,battleMode:'realtime',phase:s.phase,viewerUid:uid,
     revision:match.revision,sequence:s.sequence,startedAtMs:s.startedAtMs,deadlineMs:s.deadlineMs,
     durationMs:DURATION_MS,serverNowMs,elapsedMs,remainingMs:DURATION_MS-elapsedMs,
-    staminaRegenMs:REGEN_MS,maxStamina:MAX_STAMINA,
-    actors:s.actors.map(({staminaTickMs,...a})=>{
+    staminaRegenMs:REGEN_MS,maxStamina:MAX_STAMINA,moveCost:MOVE_COST,
+    map:g.map,width:g.width,height:g.height,terrain:g.terrain,blocks:g.blocks,
+    actors:actors.map(({staminaTickMs,...a})=>{
       const energy=staminaAt(s,{...a,staminaTickMs},s.phase==='active'?serverNowMs:stopAt(s));
       const next=energy.staminaTickMs+REGEN_MS;
       return {...a,stamina:energy.stamina,nextStaminaAtMs:s.phase==='active'&&
         energy.stamina<MAX_STAMINA&&next<=s.deadlineMs?next:null};
-    }),events:s.events.map(e=>({...e})),
+    }),events:clone(s.events),
     ...(s.phase==='finished'?{settlement:clone(match.result)}:{})};
 }
-module.exports={VERSION,DURATION_MS,REGEN_MS,MAX_STAMINA,initial,validate,advance,cancel,winner,view,spendStamina,fail};
+module.exports={VERSION,DURATION_MS,REGEN_MS,MAX_STAMINA,initial,validate,advance,cancel,winner,view,spendStamina,move,fail};

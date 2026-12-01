@@ -5,10 +5,10 @@ const {database}=require('./helpers/tactical-db.cjs');
 const at=2000000000000,C=S.COLLECTIONS;
 let serial=0;
 const op=()=> 'b11-operation-'+(++serial);
-async function setup(db=database(),mode='realtime',{start=true}={}){
+async function setup(db=database(),mode='realtime',{start=true,mapId='courtyard'}={}){
   let now=at;const clock=()=>now;
   const run=(uid,action,data={},store=db)=>R.perform(store,uid,{action,...(action==='status'?{}:{operationId:op()}),...data},{now:clock});
-  const a=(await run('u1','create',{settings:{battleMode:mode}})).room;
+  const a=(await run('u1','create',{settings:{battleMode:mode,mapId}})).room;
   const b=(await run('u2','join',{code:a.code})).room;
   const ready=(uid,r)=>run(uid,'ready',{roomId:r.id,seatId:r.seatId,settingsVersion:r.settingsVersion,readyVersion:r.readyVersion,ready:true});
   await Promise.all([ready('u1',(await run('u1','status')).room),ready('u2',b)]);
@@ -110,13 +110,14 @@ test('B11 D1 cross-instance deadline/status race persists one result and timelin
   const receipt=(await db.doc(C.operations+'/'+a.settlement.receiptId).get()).data();assert.deepEqual(receipt.result,a.settlement);
   assert.deepEqual(await Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data())),before);
 });
-test('B11 production route is hard disabled and only state is registered',async()=>{
+test('B11/B13 production routes are hard disabled and only state/move are registered',async()=>{
   const Api=require('../sparring-realtime-api.cjs');let checked=false;
   const res={code:200,set(){},status(n){this.code=n;return this;},json(v){this.body=v;}};
   await Api.createHandler({verify:async()=>{checked=true;}})({},res);
   assert.equal(res.code,404);assert.equal(checked,false);assert.equal(S.ENABLED,false);
   const routes=[];Api({post:(path,handler)=>routes.push(path)});
-  assert.deepEqual(routes,['/api/sparring/realtime/state']);
+  assert.deepEqual(routes,['/api/sparring/realtime/state','/api/sparring/realtime/move']);
+  await Api.createHandler({action:'move',verify:async()=>{checked=true;}})({},res);assert.equal(res.code,404);assert.equal(checked,false);
 });
 
 test('B11 mixed D1 read versions retry rather than overwrite terminal receipt',async()=>{
@@ -232,4 +233,89 @@ test('B12 D1 multi-instance polling never writes stamina; deadline race checkpoi
   assert.equal(energy(terminal.data().realtime).staminaTickMs,at+180000);
   h.set(at+200000);assert.equal(energy(await h.state('u1',other)).stamina,3);assert.equal((await ref.get()).version,terminal.version);
   assert.deepEqual(await Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data())),usersBefore);
+});
+
+const moveBody=(h,uid,x,y,expectedPositionRevision=0,operationId=op())=>({...h.inputs[uid],x,y,expectedPositionRevision,operationId});
+const moving=(h,uid,body,db=h.db)=>V.move(db,uid,body,{clock:h.clock});
+test('B13 all legal maps share original geometry and spawns; movement path costs one per cell',async()=>{
+  const Rules=require('../public/cultivation/tactical-rules.js');
+  for(const mapId of S.MAP_IDS){
+    const h=await setup(database(),'realtime',{mapId}),m=match(h),v=await h.state('u1');
+    const original=Rules.create({id:m.id,mode:'pvp',map:mapId,players:m.powerSnapshots.map(p=>p.actor),now:at,simultaneous:true});
+    assert.deepEqual([v.map,v.width,v.height,v.terrain,v.blocks],[original.map,original.width,original.height,original.terrain,original.blocks]);
+    assert.deepEqual(v.actors.map(a=>[a.x,a.y]),original.actors.map(a=>[a.x,a.y]));
+    h.set(at+250);
+    const dest={x:2,y:v.actors[0].y};
+    const a=await moving(h,'u1',moveBody(h,'u1',dest.x,dest.y));
+    assert.equal(a.operation.cost,1);assert.equal(energy(a.state).stamina,9);
+    assert.deepEqual(a.operation.path,[{x:1,y:dest.y},dest]);assert.equal(energy(a.state).positionRevision,1);
+    assert.equal(a.state.sequence,2);assert.equal(a.state.revision,1);
+    assert.deepEqual((await h.state('u2')).events,a.state.events);
+  }
+});
+test('B13 simultaneous independent moves and same-cell competition; first committed wins',async()=>{
+  const h=await setup();h.set(at+100);
+  const before=structuredClone([...h.db.records].filter(([k])=>!k.startsWith('sparring')));
+  const both=await Promise.all([moving(h,'u1',moveBody(h,'u1',2,3)),moving(h,'u2',moveBody(h,'u2',4,3))]);
+  assert.equal(both.length,2);assert.deepEqual((await h.state('u1')).actors.map(a=>[a.x,a.y,a.stamina]),[[2,3,9],[4,3,9]]);
+  const results=await Promise.allSettled([moving(h,'u1',moveBody(h,'u1',3,3,1)),moving(h,'u2',moveBody(h,'u2',3,3,1))]);
+  assert.equal(results.filter(a=>a.status==='fulfilled').length,1);
+  assert.equal(results.filter(a=>a.status==='rejected'&&a.reason.status===409).length,1);
+  const v=await h.state('u1');assert.equal(v.actors.filter(a=>a.x===3&&a.y===3).length,1);
+  assert.deepEqual(v.actors.map(a=>a.stamina).sort(),[8,9]);assert.equal(v.sequence,4);
+  assert.deepEqual([...h.db.records].filter(([k])=>!k.startsWith('sparring')),before);
+});
+test('B13 obstacles, occupied cells, bad positions, stale tabs, receipt replay and spoofing',async()=>{
+  const h=await setup();h.set(at+250);
+  const old=structuredClone(match(h));
+  for(const [x,y] of [[3,1],[5,3],[1,3],[10,8]])await assert.rejects(moving(h,'u1',moveBody(h,'u1',x,y)),e=>e.status===409);
+  await assert.rejects(moving(h,'u1',{...moveBody(h,'u1',2,3),cost:0}),e=>e.status===400);
+  await assert.rejects(moving(h,'u2',moveBody(h,'u1',2,3)),e=>e.status===403);
+  assert.deepEqual(match(h),old);
+  const body=moveBody(h,'u1',4,1),a=await moving(h,'u1',body);
+  assert.equal(a.operation.cost,a.operation.path.length-1);assert.equal(a.operation.cost,5);
+  assert.ok(!a.operation.path.some(p=>p.x===3&&p.y===1));
+  const snapshot=structuredClone(match(h)),replay=await moving(h,'u1',body);
+  assert.equal(replay.replayed,true);assert.deepEqual(replay.operation,a.operation);assert.deepEqual(match(h),snapshot);
+  await assert.rejects(moving(h,'u1',{...body,x:2}),e=>e.status===409);
+  await assert.rejects(moving(h,'u1',moveBody(h,'u1',2,3)),e=>e.status===409);
+  const c=await moving(h,'u1',moveBody(h,'u1',4,2,1));assert.equal(energy(c.state).stamina,4);
+  assert.equal((await moving(h,'u1',body)).state.sequence,3);
+  h.set(at+1000);assert.equal(energy(await h.state('u1')).stamina,5);
+});
+test('B13 insufficient energy, legacy geometry, cutoff and terminal operation replay',async()=>{
+  const h=await setup();const m=match(h);delete m.realtime.movementVersion;
+  for(const a of m.realtime.actors){delete a.x;delete a.y;delete a.positionRevision;}
+  assert.equal(energy(await h.state('u1')).x,1);
+  spend(h,'u1',10,0);h.set(at+999);
+  await assert.rejects(moving(h,'u1',moveBody(h,'u1',2,3)),e=>e.status===409);
+  h.set(at+1000);const body=moveBody(h,'u1',2,3);
+  const a=await moving(h,'u1',body);assert.equal(energy(a.state).stamina,0);
+  assert.equal(match(h).realtime.movementVersion,1);
+  h.set(at+180000);
+  await assert.rejects(moving(h,'u1',moveBody(h,'u1',3,3,1)),e=>e.status===409);
+  assert.equal(match(h).status,'finished');
+  const result=await moving(h,'u1',body);assert.equal(result.replayed,true);assert.equal(result.state.phase,'finished');
+  assert.deepEqual(result.operation,a.operation);assert.equal(result.state.events.at(-1).type,'deadline');
+  assert.equal(energy(result.state).x,2);
+});
+test('B13 actual D1 cross-instance atomic move, operation replay and collision',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,stats:{attack:200,maxHp:1000,totalScore:10,gold:123}});
+  const h=await setup(db);h.set(at+250);
+  const body=moveBody(h,'u1',2,3),peer=moveBody(h,'u2',4,3);
+  const results=await Promise.all([moving(h,'u1',body,db),moving(h,'u1',body,other),moving(h,'u2',peer,other)]);
+  assert.equal(results.filter(x=>x.replayed).length,1);
+  const v=await h.state('u1',other);assert.deepEqual(v.actors.map(a=>[a.x,a.y,a.stamina]),[[2,3,9],[4,3,9]]);
+  assert.equal(v.sequence,3);assert.equal(v.revision,2);
+  const race=await Promise.allSettled([moving(h,'u1',moveBody(h,'u1',3,3,1),db),moving(h,'u2',moveBody(h,'u2',3,3,1),other)]);
+  assert.equal(race.filter(x=>x.status==='fulfilled').length,1);
+  const final=await h.state('u2',db);assert.equal(final.actors.filter(a=>a.x===3).length,1);assert.equal(final.sequence,4);
+  h.set(at+180000);const terminal=await h.state('u1',other);assert.equal(terminal.phase,'finished');assert.equal(terminal.sequence,5);
+});
+test('B13 forged event paths or positions fail closed',async()=>{
+  const h=await setup();await moving(h,'u1',moveBody(h,'u1',2,3));
+  const m=match(h);m.realtime.events[1].path[1]={x:3,y:1};
+  await assert.rejects(h.state('u1'),e=>e.status===409);
 });
