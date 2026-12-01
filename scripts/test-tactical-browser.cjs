@@ -13,6 +13,10 @@ let playwright;try{playwright=require('playwright');}catch(_){playwright=require
 const output=path.resolve(process.argv[2]||'/tmp/tactical-browser');fs.mkdirSync(output,{recursive:true});
 async function main(){
   const db=database(),app=express();app.use(express.json());
+  const sparringDb=database();
+  app.post('/api/sparring/room',require('../sparring-room-api.cjs').createHandler({enabled:true,resolveA:()=>({db:sparringDb}),verify:async req=>{
+    const uid=req.get('x-test-user');if(!['u1','u2','u3'].includes(uid))throw Object.assign(Error('test identity required'),{status:401});return uid;
+  }}));
   const legacy=fs.readFileSync(path.join(__dirname,'../public/main-legacy.js'),'utf8');
   const index=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
   const mathDir=process.env.TACTICAL_MATHJAX_DIR,mathStart=index.indexOf('window.MathJax = {');

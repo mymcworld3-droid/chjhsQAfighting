@@ -192,7 +192,8 @@ async function loadXiuxianFeaturesSafely() {
         loadedModule = await import(`${modulePath}?v=${XIUXIAN_FEATURE_BUILD}`);
       }
       if (window.QA_SPARRING_PUBLIC_ENABLED === true && modulePath === './cultivation/sparring-lobby.js') {
-        loadedModule.mountSparringPreview(document);
+        const roomService = await import('./cultivation/sparring-room-client.js');
+        loadedModule.mountSparringPreview(document, { roomService: roomService.requestRoom });
       }
       if (loadedModule?.featureReady && typeof loadedModule.featureReady.then === 'function') {
         await loadedModule.featureReady;

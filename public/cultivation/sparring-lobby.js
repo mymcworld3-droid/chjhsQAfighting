@@ -1,5 +1,5 @@
-// A1: private UI preview. No boot side effects, identity reads, network,
-// persistent state, real room creation, matchmaking or invitation delivery.
+// A2: explicit private preview mount. A1 remains offline by default; an
+// injected room service connects only to the gated A2 endpoint.
 const mounted=new WeakMap();
 const options=Object.freeze({
   visibility:Object.freeze([['private','私人房間'],['public','公開房間'],['friends','好友房間']]),
@@ -21,14 +21,14 @@ const rules=s=>s.battleMode==='turnBased'
   :'不用答題；雙方同時行動，初始與上限體力 10，每秒恢復 1 點，單場 180 秒。';
 const tabs={lobby:'切磋大廳',friends:'好友',history:'對戰紀錄'};
 const fieldNames={visibility:'房間類型',battleMode:'戰鬥方式',powerMode:'戰力設定',mapId:'戰場'};
-export function mountSparringPreview(doc){
+export function mountSparringPreview(doc,{roomService=null}={}){
   if(!doc?.defaultView)return null;
   if(mounted.has(doc))return mounted.get(doc);
   const target=doc.querySelector('#page-gameplay .gameplay-entries');
   if(!target)return null;
   const win=doc.defaultView;
   const link=doc.createElement('link');link.rel='stylesheet';link.id='sparring-preview-style';
-  link.href='/styles/sparring-lobby.css?v=20261201-a1';doc.head.append(link);
+  link.href='/styles/sparring-lobby.css?v=20261201-a2';doc.head.append(link);
   const entry=doc.createElement('button');entry.type='button';entry.id='gameplay-sparring-entry';
   entry.className='gameplay-dungeon-entry';entry.setAttribute('aria-haspopup','dialog');
   entry.setAttribute('aria-controls','sparring-lobby');
@@ -42,27 +42,82 @@ export function mountSparringPreview(doc){
     <div class="sp-content">
       <section data-sp-view="lobby"><div class="sp-actions"><button type="button" class="sp-primary" data-sp="create">建立房間</button><button type="button" data-sp="quick">快速切磋</button></div>
       <form data-sp-join><label for="sp-code">房間代碼</label><div class="sp-code"><input id="sp-code" maxlength="32" autocomplete="off" spellcheck="false" placeholder="輸入房間代碼"><button type="submit">加入</button></div></form>
-      <section class="sp-card"><h3>公開房間</h3><p>公開房間尚未接入；本預覽不顯示虛構玩家或房間。</p></section></section>
+      <button type="button" data-sp="refresh" hidden>重新整理我的房間</button><section class="sp-card"><h3>公開房間</h3><p>公開房間尚未接入；本預覽不顯示虛構玩家或房間。</p></section></section>
       <section data-sp-view="friends" hidden><h3>好友切磋</h3><p data-sp-peer></p><p>好友邀請將在第 3 階段接入，目前不會發送通知。</p></section>
       <section data-sp-view="history" hidden><h3>對戰紀錄</h3><p>尚未接入戰績服務；切磋不影響正式鬥法排名。</p></section>
       <section data-sp-view="create" hidden><h3>房間設定</h3><form data-sp-settings>
       ${Object.entries(options).map(([key,values])=>'<label>'+fieldNames[key]+'<select name="'+key+'">'+values.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')+'</select></label>').join('')}
       <p>1v1 · 單場決勝 · 免費 · 無永久資源獎勵</p><p data-sp-rules></p>
       <div class="sp-actions"><button type="button" data-sp="back">返回大廳</button><button type="submit" class="sp-primary">確認設定預覽</button></div></form></section>
-    </div><footer class="sp-notice" role="status" aria-live="polite" hidden></footer>`;
+      <section data-sp-view="room" hidden><h3>私人切磋房間</h3><section class="sp-card"><p>房間代碼</p><strong data-sp-room-code></strong><p data-sp-room-settings></p><p data-sp-room-expiry></p></section><section class="sp-card"><h3>參戰成員 <span data-sp-count></span></h3><div data-sp-members></div><p>目前僅集結隊伍，尚未開放戰鬥與準備。</p></section><div class="sp-actions"><button type="button" data-sp="refresh-room">重新整理</button><button type="button" data-sp="leave">退出房間</button></div></section>
+    </div><footer class="sp-notice" role="status" aria-live="polite" hidden></footer><button type="button" data-sp="retry" hidden>重試上次操作</button>`;
   doc.body.append(root);
   const $=selector=>root.querySelector(selector), notice=$('.sp-notice'), form=$('[data-sp-settings]');
-  let focusBefore=null;
+  let focusBefore=null,room=null,pending=null,busy=false,generation=0;
+  const connected=typeof roomService==='function';
+  if(connected){
+    $('[data-sp="refresh"]').hidden=false;
+    const visibility=form.elements.namedItem('visibility');
+    for(const option of visibility.options)if(option.value!=='private')option.disabled=true;
+    form.querySelector('button[type="submit"]').textContent='建立私人房間';
+  }
   function announce(text=''){notice.textContent=text;notice.hidden=!text;}
   function values(){return previewSettings(Object.fromEntries(Object.keys(options).map(k=>[k,form.elements.namedItem(k).value])));}
   function updateRules(){$('[data-sp-rules]').textContent=rules(values());}
   function show(view,moveFocus=true){
+    if(view==='room'&&!room)view='lobby';
     for(const section of root.querySelectorAll('[data-sp-view]'))section.hidden=section.dataset.spView!==view;
-    for(const button of root.querySelectorAll('[data-sp-tab]'))button.setAttribute('aria-pressed',String(button.dataset.spTab===(view==='create'?'lobby':view)));
+    for(const button of root.querySelectorAll('[data-sp-tab]'))button.setAttribute('aria-pressed',String(button.dataset.spTab===(['create','room'].includes(view)?'lobby':view)));
     announce();
     if(moveFocus){
       const selected=$('[data-sp-view="'+view+'"]');
       (selected.querySelector('button,select,input')||$('[data-sp-tab="'+view+'"]'))?.focus();
+    }
+  }
+  function renderRoom(next){
+    room=next;
+    if(!root.open)return;
+    if(!room){show('lobby');return;}
+    $('[data-sp-room-code]').textContent=room.code;
+    $('[data-sp-count]').textContent=room.members.length+'/2';
+    $('[data-sp-room-settings]').textContent=labels({...room.settings,visibility:room.visibility}).join(' · ');
+    $('[data-sp-room-expiry]').textContent='有效期限：'+new Date(room.expiresAtMs).toLocaleString('zh-TW');
+    const list=$('[data-sp-members]');list.replaceChildren();
+    for(const member of room.members){
+      const line=doc.createElement('p');line.textContent=(member.uid===room.hostUid?'房主':'訪客')+(member.uid===room.viewerUid?'（我方）':'');list.append(line);
+    }
+    show('room');
+  }
+  function updateBusy(){
+    for(const button of root.querySelectorAll('[data-sp="create"],[data-sp="refresh"],[data-sp="refresh-room"],[data-sp="leave"],[data-sp-join] button,[data-sp-settings] button[type="submit"]'))button.disabled=busy;
+    $('[data-sp="retry"]').hidden=!pending;
+    $('[data-sp="retry"]').disabled=busy;
+  }
+  async function send(action,payload={}){
+    if(!connected||busy)return;
+    if(action!=='status'&&pending){
+      announce('上次操作尚未確認，請先重試。');return;
+    }
+    if(action!=='status'){
+      const operationId=win.crypto.randomUUID();
+      pending={action,payload:{...payload,operationId}};
+    }
+    return execute(action==='status'?{action,payload}:pending);
+  }
+  async function execute(request){
+    if(!connected||busy||!request)return;
+    const token=generation;busy=true;updateBusy();
+    try{
+      const result=await roomService(request.action,request.payload);
+      if(token!==generation)return;
+      if(request===pending)pending=null;
+      renderRoom(result.room||null);
+    }catch(error){
+      if(token!==generation)return;
+      if(request===pending&&Number(error?.status)>=400&&Number(error?.status)<500)pending=null;
+      if(root.open)announce(error?.message||'切磋房間連線失敗');
+    }finally{
+      if(token===generation){busy=false;updateBusy();}
     }
   }
   function open(view='lobby',peerName=''){
@@ -71,6 +126,7 @@ export function mountSparringPreview(doc){
       $('[data-sp-peer]').textContent=peerName?'邀請對象：'+peerName:'';
       form.reset();$('[data-sp-join]').reset();updateRules();show(view,false);root.showModal();
       $('[data-sp="close"]').focus();
+      if(connected){if(room&&view==='lobby')renderRoom(room);if(view==='lobby')void send('status');updateBusy();}
     }
   }
   function close(){if(root.open)root.close();}
@@ -78,17 +134,20 @@ export function mountSparringPreview(doc){
   root.addEventListener('close',()=>{announce();$('[data-sp-peer]').textContent='';form.reset();$('[data-sp-join]').reset();show('lobby',false);if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});focusBefore=null;});
   root.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button||!root.contains(button))return;
-    if(button.dataset.spTab){show(button.dataset.spTab);return;}
+    if(button.dataset.spTab){if(button.dataset.spTab==='lobby'&&room)renderRoom(room);else show(button.dataset.spTab);return;}
     switch(button.dataset.sp){
       case 'close':close();break;
-      case 'create':show('create');updateRules();break;
+      case 'create':if(room){renderRoom(room);break;}show('create');updateRules();break;
+      case 'refresh':case 'refresh-room':void send('status');break;
+      case 'leave':if(room)void send('leave',{roomId:room.id,seatId:room.seatId});break;
+      case 'retry':void execute(pending);break;
       case 'back':show('lobby');break;
       case 'quick':announce('快速切磋尚未開放，不會開始配對。');break;
     }
   });
   form.addEventListener('change',updateRules);
-  form.addEventListener('submit',event=>{event.preventDefault();announce('設定預覽：'+labels(values()).join(' · ')+'。尚未建立房間。');});
-  $('[data-sp-join]').addEventListener('submit',event=>{event.preventDefault();announce($('input').value.trim()?'房間代碼服務尚未開放，不會加入房間。':'請輸入房間代碼。');});
+  form.addEventListener('submit',event=>{event.preventDefault();const {visibility,...settings}=values();if(connected){void send('create',{visibility,settings});return;}announce('設定預覽：'+labels(values()).join(' · ')+'。尚未建立房間。');});
+  $('[data-sp-join]').addEventListener('submit',event=>{event.preventDefault();const code=$('#sp-code').value.trim();if(connected){if(!/^[a-fA-F0-9]{16}$/.test(code)){announce('請輸入16位房間代碼');return;}void send('join',{code});return;}announce(code?'房間代碼服務尚未開放，不會加入房間。':'請輸入房間代碼。');});
   const friendEntries=new Set();
   function friend(event){
     const {container,uid,name,closeProfile}=event.detail||{};
@@ -99,7 +158,7 @@ export function mountSparringPreview(doc){
     for(const item of friendEntries)if(!item.isConnected)friendEntries.delete(item);
   }
   win.addEventListener('xiuxian:sparring-friend-profile',friend);
-  function reset(){close();form.reset();$('[data-sp-join]').reset();$('[data-sp-peer]').textContent='';for(const item of friendEntries)item.remove();friendEntries.clear();}
+  function reset(){generation++;room=null;pending=null;busy=false;updateBusy();$('[data-sp-room-code]').textContent='';$('[data-sp-members]').replaceChildren();$('[data-sp-room-settings]').textContent='';$('[data-sp-room-expiry]').textContent='';$('[data-sp-count]').textContent='';close();form.reset();$('[data-sp-join]').reset();$('[data-sp-peer]').textContent='';for(const item of friendEntries)item.remove();friendEntries.clear();}
   const pageSwitch=event=>{if(event.detail?.pageId&&event.detail.pageId!=='page-gameplay')close();};
   win.addEventListener('xiuxian:page-switched',pageSwitch);
   win.addEventListener('xiuxian:user-data-ready',reset);

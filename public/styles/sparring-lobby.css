@@ -38,3 +38,9 @@
   #sparring-lobby .sp-content{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){#sparring-lobby *{scroll-behavior:auto}}
+
+#sparring-lobby [data-sp-room-code]{font:700 20px/1.5 monospace;letter-spacing:.08em;overflow-wrap:anywhere;user-select:all;color:#f3dda5}
+#sparring-lobby [data-sp-members]{display:grid;gap:7px}
+#sparring-lobby [data-sp-members]>p{padding:10px;border:1px solid #87745170;border-radius:8px}
+#sparring-lobby [data-sp="retry"]{margin:6px 14px 12px;flex:none}
+#sparring-lobby button:disabled{opacity:.6;cursor:default}

@@ -43,4 +43,48 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
     }finally{await context.close();}
   }
   console.log('Sparring A1 private lobby: portrait/landscape, settings, friend preview, focus and no network passed.');
+  // Two isolated browser accounts use the actual A2 handler, not fake room data.
+  const contexts=[],errors=[];
+  try{
+    async function player(uid,viewport){
+      const context=await browser.newContext({viewport});contexts.push(context);
+      const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+      await page.route(base+'/sparring-a2-test',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles/gameplay-page.css"></head><body><section id="page-gameplay"><div class="gameplay-shell"><div class="gameplay-entries"><button id="existing">武器副本</button></div></div></section></body></html>'}));
+      await page.goto(base+'/sparring-a2-test');
+      await page.evaluate(async uid=>{
+        sessionStorage.testUid=uid;
+        const ui=await import('/cultivation/sparring-lobby.js');
+        const api=await import('/cultivation/sparring-room-client.js');
+        ui.mountSparringPreview(document,{roomService:api.requestRoom});
+      },uid);
+      await page.locator('#gameplay-sparring-entry').click();
+      const root=page.locator('#sparring-lobby');
+      await root.locator('[data-sp="create"]').waitFor();
+      await page.waitForFunction(()=>!document.querySelector('[data-sp="create"]').disabled);
+      return {page,root};
+    }
+    const a=await player('u1',{width:360,height:640}),b=await player('u2',{width:1280,height:720});
+    await a.root.locator('[data-sp="create"]').click();
+    await a.root.locator('[data-sp-settings] button[type="submit"]').click();
+    await a.root.locator('[data-sp-view="room"]').waitFor();
+    const code=await a.root.locator('[data-sp-room-code]').textContent();assert.match(code,/^[A-F0-9]{16}$/);
+    await b.root.locator('#sp-code').fill(code.toLowerCase());
+    await b.root.locator('[data-sp-join] button').click();
+    await b.root.locator('[data-sp-view="room"]').waitFor();
+    assert.equal(await b.root.locator('[data-sp-count]').textContent(),'2/2');
+    assert.match(await b.root.locator('[data-sp-members]').textContent(),/訪客（我方）/);
+    await a.root.locator('[data-sp="refresh-room"]').click();
+    await a.page.waitForFunction(()=>document.querySelector('[data-sp-count]').textContent==='2/2');
+    for(const p of [a,b])await p.page.screenshot({path:path.join(output,'sparring-a2-'+(p===a?'portrait':'landscape')+'.png')});
+    await b.root.locator('[data-sp="leave"]').click();
+    await b.root.locator('[data-sp-view="lobby"]').waitFor();
+    await a.root.locator('[data-sp="refresh-room"]').click();
+    await a.page.waitForFunction(()=>document.querySelector('[data-sp-count]').textContent==='1/2');
+    await a.root.locator('[data-sp="leave"]').click();
+    await a.root.locator('[data-sp-view="lobby"]').waitFor();
+    await b.root.locator('#sp-code').fill(code);await b.root.locator('[data-sp-join] button').click();
+    await b.root.locator('.sp-notice').waitFor();assert.match(await b.root.locator('.sp-notice').textContent(),/不存在或已過期/);
+    assert.deepEqual(errors,[]);
+  }finally{for(const context of contexts)await context.close();}
+  console.log('Sparring A2 actual local API: private create, code join, refresh, guest leave, host close and expired code rejection passed.');
 };

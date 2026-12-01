@@ -113,6 +113,7 @@ registerAdminArtifactDeleteApi(app);
 registerItemImageApi(app);
 registerRaidRoomApi(app);
 registerDungeonRoomApi(app);
+require('./sparring-room-api.cjs')(app);
 registerDungeonQuizApi(app);
 registerRaidRewardApi(app);
 registerBattleRewardApi(app);
