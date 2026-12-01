@@ -1813,6 +1813,11 @@ body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [
 }
 @media(orientation:portrait){
   body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{padding-inline:12px}
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="meditation"],
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="learning"],
+  body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right [data-home-action="demon-domain"]{
+    min-width:min(var(--home-touch-min,44px),calc(100% + 4px))!important;
+  }
 }
 body.ui-cleanup #page-home[data-home-motion-paused="true"] .home-scene-backdrop::before{
   animation-play-state:paused!important;
