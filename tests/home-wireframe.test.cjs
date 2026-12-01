@@ -59,7 +59,7 @@ test('shortcut columns are in the page grid instead of viewport-fixed overlays',
 });
 
 test('cultivation card uses the warm ink panel and keeps the scene separate',()=>{
-  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 3:'));
+  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 3:'),css.indexOf('/* Sect home redesign V1.0 — stage 4:'));
   assert.match(stage,/\.home-profile-column>#xiuxian-panel\{[^}]*background:linear-gradient\(145deg,rgba\(48,40,29,\.96\),rgba\(24,21,17,\.98\)\)!important/s);
   assert.match(stage,/#xiuxian-panel::before\{[^}]*background:radial-gradient[^}]*pointer-events:none/s);
   assert.match(stage,/#xiuxian-panel \.xiuxian-identity\{[^}]*flex-direction:row!important/s);
@@ -149,7 +149,7 @@ test('portrait keeps the full-width realm and places all learning records below 
   assert.match(portrait,/\.home-shortcut-column>\.home-wireframe-rail \.home-wireframe-shortcut:first-child\{\s*border-radius:12px 12px 0 0!important/);
   assert.doesNotMatch(v7,/position:fixed!important/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage3/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage4/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -219,7 +219,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(landscape,/\.home-shortcut--wide\{\s*width:100%!important;\s*max-width:none!important/);
   assert.match(landscape,/\.home-shortcut--wide\{[^}]*flex-direction:row!important/s);
   assert.match(landscape,/\.home-shortcut-column>\.home-wireframe-rail\{\s*display:contents!important/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage3/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage4/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -347,7 +347,7 @@ test('full-width scene follows every real biome and falls back without blocking 
 });
 
 test('stage three styles only home content and the three explicitly allowed activity buttons',()=>{
-  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 3:'));
+  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 3:'),css.indexOf('/* Sect home redesign V1.0 — stage 4:'));
   assert.ok(stage.startsWith('/* Sect home redesign V1.0 — stage 3:'));
   const clean=stage.replace(/\/\*[\s\S]*?\*\//g,'');
   const seen=new Set();
@@ -400,4 +400,19 @@ test('home bonus shows real available mastery only, no syncing label or cross-ac
   uid='u2';render();assert.equal(node.hidden,true);
   uid='';render();assert.equal(node.hidden,true);
   assert.doesNotMatch(js,/武器精通同步中/);
+});
+
+test('stage four keeps home safe-area padding and bounded motion scoped away from protected controls',()=>{
+  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 4:'));
+  assert.ok(stage.startsWith('/* Sect home redesign V1.0 — stage 4:'));
+  assert.match(stage,/padding-left:max\([^;]+env\(safe-area-inset-left,0px\)/);
+  assert.match(stage,/padding-right:max\([^;]+env\(safe-area-inset-right,0px\)/);
+  assert.match(stage,/padding-bottom:max\(16px,env\(safe-area-inset-bottom,0px\)\)/);
+  assert.match(stage,/\.home-scene-backdrop::before\{[^}]*pointer-events:none/s);
+  assert.match(stage,/@media\(prefers-reduced-motion:no-preference\)\{\s*body\.ui-cleanup #page-home\.active-page:not\(\.hidden\) \.home-scene-backdrop::before\{\s*animation:qy-home-mist-drift 24s ease-in-out infinite/);
+  assert.match(stage,/@media\(prefers-reduced-motion:reduce\)\{\s*body\.ui-cleanup #page-home \.home-scene-backdrop::before\{animation:none!important;transform:none!important/);
+  assert.match(stage,/#btn-home-start\{min-height:max\(44px,clamp\(52px,9dvh,82px\)\)!important/);
+  assert.doesNotMatch(stage,/position:fixed|backdrop-filter:|url\(|data-home-action="(?:path|rank|quest|store)"|#bottom-nav|#nav-grid|#brand-home|home-shortcut--diamond/);
+  assert.match(html,/<img id="home-trial-ecology-image"[^>]*decoding="async" loading="lazy"/);
+  assert.equal((html.match(/id="home-trial-ecology-image"/g)||[]).length,1);
 });
