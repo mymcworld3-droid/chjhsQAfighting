@@ -1458,8 +1458,8 @@
     if(gravityPlan){
       castEvent.animation.gravityPlan=gravityPlan;
       if(sk.kind==='gravity-core'){
-        s.weaponObjects=gravity().place(s.weaponObjects,gravityPlan,{uid:a.uid,board:prism().boardForTrial(s),clock:2*s.turn,level:sk.level,refinement:a.manualRefinements?.[sk.manualId]||0,combatVersion:sk.combatVersion});
-        castEvent.animation.gravityBeat=gravityTrigger(s,a,2*s.turn,castEvent);
+        s.weaponObjects=gravity().place(s.weaponObjects,gravityPlan,{uid:a.uid,board:prism().boardForTrial(s),clock:s.sparringRealtime?s.realtimeAtMs:2*s.turn,level:sk.level,refinement:a.manualRefinements?.[sk.manualId]||0,combatVersion:sk.combatVersion});
+        castEvent.animation.gravityBeat=gravityTrigger(s,a,s.sparringRealtime?s.realtimeAtMs:2*s.turn,castEvent);
       }else{
         const records=[];
         if(gravityPlan.landing){
@@ -2177,16 +2177,7 @@
     if(s.status==='active')begin(s,a,now);
     s.revision++;s.updatedAtMs=now;return s;
   }
-  function apply(state,uid,command,now=Date.now()){
-    if(state.demonRealtime&&command.type==='end'){canAct(state,uid);return demonPlayerPulse(state,now);}
-    const s=clone(state);canAct(s,uid);const a=current(s),wasSafe=demonSafe(s,a);
-    if(s.demonRealtime){a.actions=0;a.attacks=0;}
-    if(wasSafe&&!['move','end'].includes(command.type))fail('安全區內不可攻擊，請先離開安全區');
-    if(s.mode==='pvp'&&now>=s.deadlineMs)fail('行動時間已結束，請同步戰場');
-    if(a.actions>=LIMITS.actions&&command.type!=='end')fail('本回合行動已達上限，請結束回合');
-    const p={x:command.x,y:command.y};
-    let endsTurn=command.type==='end';
-    if(command.type==='sword-move'){
+  function moveFlyingSword(s,a,p){
       if(!a.flyingSword)fail('場上尚無飛劍');
       const route=swordRoute(s,a,p);
       const steps=route?route.length-1:0;
@@ -2208,6 +2199,18 @@
         if(alive(target))damage(s,a,target,a.atk*(a.flyingSwordBalanceVersion===2?a.flyingSwordPower:(a.flyingSwordPower||1.1)*(.85/1.1)),{
           skill:'flight-summon',manualId:a.flyingSwordManualId||'sword-flight'});
       }
+  }
+  function apply(state,uid,command,now=Date.now()){
+    if(state.demonRealtime&&command.type==='end'){canAct(state,uid);return demonPlayerPulse(state,now);}
+    const s=clone(state);canAct(s,uid);const a=current(s),wasSafe=demonSafe(s,a);
+    if(s.demonRealtime){a.actions=0;a.attacks=0;}
+    if(wasSafe&&!['move','end'].includes(command.type))fail('安全區內不可攻擊，請先離開安全區');
+    if(s.mode==='pvp'&&now>=s.deadlineMs)fail('行動時間已結束，請同步戰場');
+    if(a.actions>=LIMITS.actions&&command.type!=='end')fail('本回合行動已達上限，請結束回合');
+    const p={x:command.x,y:command.y};
+    let endsTurn=command.type==='end';
+    if(command.type==='sword-move'){
+      moveFlyingSword(s,a,p);
     }else if(command.type==='move'){
       const route=path(s,a,p,a.uid),cost=route?route.length-1:0;
       if(!route||route.length<2)fail('此地格無法到達');
@@ -2308,9 +2311,17 @@
     const s=clone(state),a=s.actors.find(a=>a.uid===uid);
     if(!alive(a))fail('切磋角色無效');
     const sk=skillId==='attack'&&!a.manualSkills?.length?basicFor(a):manualSkillFor(a,skillId);
-    if(!sk||['fist-focus','gravity-core','gravity-crash'].includes(sk.kind))fail('技能未解鎖或尚未支援即時制');
+    if(skillId==='sword-move'){if(!a.manualSkills.includes('flight-summon'))fail('尚未解鎖召劍');moveFlyingSword(s,a,p);return s;}
+    if(!sk)fail('技能未解鎖');
     a.attacks=0;
     cast(s,a,sk,p,false,first);
+    return s;
+  }
+  function sparringRealtimeCoreTick(state,uid,at){
+    if(state.mode!=='pvp'||state.sparringRealtime!==true||state.actors.length!==2||state.actors.some(a=>a.bot))fail('即時切磋戰場無效');
+    const s=clone(state),a=s.actors.find(a=>a.uid===uid);
+    if(!alive(a)||!a.manualSkills.includes('gravity-core'))fail('即時星核來源無效');
+    gravityTrigger(s,a,at);
     return s;
   }
   function sparringStartWindow(state,uid,now){
@@ -2341,5 +2352,5 @@
     if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
     log(s,s.actors.find(a=>a.uid===uid).name+'收法離場','forfeit',{actor:uid,animation:{kind:'withdraw'}});return s;
   }
-  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringStartWindow,sparringCloseWindow,sparringCharge});
+  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringRealtimeCoreTick,sparringStartWindow,sparringCloseWindow,sparringCharge});
 });

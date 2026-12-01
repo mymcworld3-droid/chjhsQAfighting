@@ -406,11 +406,11 @@ function equip(db,uid,id,level=20){
   const M=require('../public/cultivation/manual-rules.js');
   db.records.set('tacticalManuals/'+uid,{weaponIds:[id,null],books:{[id]:{exp:M.totalExpForLevel(level)}}});
 }
-test('B14 existing chain fist can advance into dead target tile and still settle; round focus remains deferred',async()=>{
+test('B14 existing chain fist can advance into dead target tile and still settle; invalid focus target rejected',async()=>{
   const db=database();equip(db,'u1','body-dragon');
   const h=await setup(db);await approach(h);
   await moving(h,'u1',moveBody(h,'u1',3,3,1));match(h).realtime.actors[1].hp=1;
-  await assert.rejects(attacking(h,'u1',attackBody(h,'u1',3,3,2,'dragon-roar')),e=>e.status===409);
+  await assert.rejects(attacking(h,'u1',attackBody(h,'u1',4,3,2,'dragon-roar')),e=>e.status===409);
   const v=(await attacking(h,'u1',attackBody(h,'u1',4,3,2,'dragon-guard'))).state;
   assert.equal(v.phase,'finished');assert.equal(v.settlement.winner,'u1');assert.equal(energy(v,'u2').hp,0);
   assert.equal(energy(v).x,4);assert.equal(energy(v,'u2').x,4);assert.equal(energy(v).positionRevision,3);
@@ -445,4 +445,57 @@ test('B14 accepted hit near deadline cannot regenerate or execute after KO; forg
   h.set(at+180000);assert.equal(energy(await h.state('u2')).stamina,8);
   match(h).realtime.actors[1].hp=1;
   await assert.rejects(h.state('u1'),e=>e.status===409);
+});
+
+test('B15 focus is server timed, halves body skill cost, no extra cooldown and no early expiry',async()=>{
+  const db=database();equip(db,'u1','body-dragon');const h=await setup(db);
+  const a=await attacking(h,'u1',attackBody(h,'u1',1,3,0,'dragon-roar'));
+  assert.equal(energy(a.state).stamina,3);assert.equal(energy(a.state).focusUntilMs,at+10000);
+  h.set(at+1000);const b=await attacking(h,'u1',attackBody(h,'u1',2,3,0,'dragon-strike'));
+  assert.equal(b.operation.cost,1);assert.equal(energy(b.state).stamina,3);
+  h.set(at+9999);assert.equal(energy(await h.state('u1')).focusUntilMs,at+10000);
+  h.set(at+10000);assert.equal(energy(await h.state('u1')).focusUntilMs,null);
+  const c=await attacking(h,'u1',attackBody(h,'u1',2,3,0,'dragon-strike'));assert.equal(c.operation.cost,2);
+});
+test('B15 gravity placement immediate trigger, lazy ticks, fifth trigger and exhaustion cleanup',async()=>{
+  const db=database();equip(db,'u1','body-gravity');const h=await setup(db);
+  const a=await attacking(h,'u1',attackBody(h,'u1',3,3,0,'gravity-core'));
+  const core=v=>v.weaponObjects.objects.find(o=>o.type==='core');
+  assert.equal(core(a.state).remainingTriggers,4);assert.equal(core(a.state).lastTrigger,at);
+  const hp=energy(a.state,'u2').hp;assert.ok(hp<2000);
+  h.set(at+1999);assert.equal(core(await h.state('u2')).remainingTriggers,4);
+  h.set(at+4000);const b=await h.state('u2');assert.equal(core(b).remainingTriggers,2);assert.ok(energy(b,'u2').hp<hp);
+  assert.deepEqual((await h.state('u1')).events,b.events);
+  h.set(at+8000);const c=await h.state('u1');assert.equal(core(c).remainingTriggers,0);
+  h.set(at+10000);assert.equal(core(await h.state('u1')),undefined);
+});
+test('B15 gravity crash consumes core and prevents later ticks; core blocks walking',async()=>{
+  const db=database();equip(db,'u1','body-gravity');const h=await setup(db);
+  await attacking(h,'u1',attackBody(h,'u1',3,3,0,'gravity-core'));
+  await assert.rejects(moving(h,'u1',moveBody(h,'u1',3,3)),e=>e.status===409);
+  const a=await attacking(h,'u1',attackBody(h,'u1',3,3,0,'gravity-crash'));
+  assert.equal(energy(a.state).x,3);assert.equal(a.state.weaponObjects.objects.length,0);
+  h.set(at+10000);const b=await h.state('u2');assert.equal(b.events.filter(e=>e.type==='core-tick').length,0);
+});
+test('B15 flying sword movement uses existing even-cell path, costs half distance, is idempotent',async()=>{
+  const db=database();equip(db,'u1','sword-flight');const h=await setup(db);
+  await attacking(h,'u1',attackBody(h,'u1',2,3,0,'flight-summon'));
+  const body=attackBody(h,'u1',4,3,0,'sword-move'),a=await attacking(h,'u1',body);
+  assert.equal(a.operation.cost,1);assert.deepEqual(energy(a.state).flyingSword,{x:4,y:3});
+  assert.equal(energy(a.state).stamina,6);
+  const b=await attacking(h,'u1',body);assert.equal(b.replayed,true);assert.equal(energy(b.state).stamina,6);
+  await assert.rejects(attacking(h,'u1',attackBody(h,'u1',4,4,0,'sword-move')),e=>e.status===409);
+});
+test('B15 core ticks do not run at deadline and concurrent D1 polls trigger once',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs'),M=require('../public/cultivation/manual-rules.js');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,stats:{attack:200,maxHp:1000,totalScore:10,gold:123}});
+  await db.doc('tacticalManuals/u1').set({weaponIds:['body-gravity',null],books:{'body-gravity':{exp:M.totalExpForLevel(20)}}});
+  const h=await setup(db);h.set(at+178000);
+  await attacking(h,'u1',attackBody(h,'u1',3,3,0,'gravity-core'));
+  h.set(at+180000);
+  const [a,b]=await Promise.all([h.state('u1',db),h.state('u2',other)]);
+  assert.equal(a.phase,'finished');assert.deepEqual(a.settlement,b.settlement);
+  assert.equal(a.events.filter(e=>e.type==='core-tick').length,0);
+  assert.equal(a.weaponObjects.objects[0].remainingTriggers,4);
 });

@@ -8,7 +8,7 @@ const Combat=require('./sparring-realtime-combat.cjs');
 const {durationMs:DURATION_MS,regenMs:REGEN_MS,maxStamina:MAX_STAMINA}=S.RULES.realtime;
 const VERSION=1, STAMINA_VERSION=1, MOVEMENT_VERSION=1;
 const MOVE_COST=S.RULES.realtime.moveCost, MAX_MOVES=2*(MAX_STAMINA+Math.floor((DURATION_MS-1)/REGEN_MS));
-const ATTACK_WINDOW_MS=100,MAX_EVENTS=2*MAX_MOVES+2;
+const ATTACK_WINDOW_MS=100,MAX_EVENTS=5*MAX_MOVES+2;
 const fail=(message,status=409)=>{throw Object.assign(Error(message),{status});};
 const safeTime=n=>Number.isSafeInteger(n)&&n>=0;
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -80,22 +80,25 @@ function validateMovement(match,s){
   const pos=g.spawn.map((p,i)=>({...p,uid:actors[i].uid,hp:1,positionRevision:0}));
   const end=s.phase==='active'?s.events.length:s.events.length-1;
   if(end<1||end-1>MAX_EVENTS-2)fail('即時切磋事件數量無效');
-  let pending=[],lastVitals=null;
+  let pending=[],lastVitals=null,focus=new Map();
   for(let i=1;i<end;i++){
     const e=s.events[i],a=pos.find(p=>p.uid===e.uid);
     if(e.type==='attack-intent'){
       if(!a||e.atMs>=s.deadlineMs||e.positionRevision!==a.positionRevision||!Rules.inside(g,e.target)||
-        Combat.skill(match,e.uid,e.skillId).cost!==e.cost||pending.length>=2||pending.some(q=>q.uid===e.uid))fail('即時切磋攻擊事件無效');
+        !Number.isInteger(e.cost)||e.cost<1||e.cost>MAX_STAMINA||
+        (e.skillId!=='sword-move'&&e.cost!==(()=>{const sk=Combat.skill(match,e.uid,e.skillId);return (focus.get(e.uid)||0)>e.atMs&&sk.school==='body'&&sk.kind!=='fist-focus'?Math.ceil(sk.cost/2):sk.cost;})())||
+        (e.skillId==='sword-move'&&Combat.skill(match,e.uid,e.skillId).kind!=='sword-move')||pending.length>=2||pending.some(q=>q.uid===e.uid))fail('即時切磋攻擊事件無效');
       pending.push(e);continue;
     }
-    if(e.type==='attack-resolve'){
-      if(!pending.length||!Array.isArray(e.intents)||!Array.isArray(e.changes)||e.changes.length!==2||
+    if(e.type==='attack-resolve'||e.type==='core-tick'){
+      if((e.type==='attack-resolve'?!pending.length:pending.length!==0||e.atMs>=s.deadlineMs)||!Array.isArray(e.intents)||!Array.isArray(e.changes)||e.changes.length!==2||
         JSON.stringify(e.intents)!==JSON.stringify(pending.map(q=>q.sequence))||
         e.changes.some((v,i)=>v.uid!==pos[i].uid||!Rules.inside(g,v)||Rules.blocked(g,v)||
           v.positionRevision!==pos[i].positionRevision+(equalPoint(v,pos[i])?0:1)||
           !Number.isSafeInteger(v.hp)||v.hp<0||v.hp>actors[i].maxHp||!Number.isSafeInteger(v.shield)||v.shield<0||v.shield>actors[i].maxHp)||
         (e.changes.every(v=>v.hp>0)&&equalPoint(e.changes[0],e.changes[1])))fail('即時切磋攻擊結果無效');
       for(let j=0;j<2;j++)Object.assign(pos[j],point(e.changes[j]),{positionRevision:e.changes[j].positionRevision});
+      for(const q of pending)if(q.skillId==='dragon-roar')focus.set(q.uid,Math.min(s.deadlineMs,q.atMs+Combat.FOCUS_MS));
       lastVitals=e.changes;pending=[];continue;
     }
     if(pending.length||s.movementVersion!==MOVEMENT_VERSION||e.type!=='move'||!a||e.atMs>=s.deadlineMs||
@@ -114,6 +117,7 @@ function validateMovement(match,s){
   }
   if(actors.some((a,i)=>!equalPoint(a,pos[i])||a.positionRevision!==pos[i].positionRevision))fail('即時切磋位置資料無效');
   if(lastVitals&&actors.some((a,i)=>a.hp!==lastVitals[i].hp||a.shield!==lastVitals[i].shield))fail('即時切磋生命事件不一致');
+  if(actors.some(a=>(a.combat?.focusUntilMs||0)!==(focus.get(a.uid)||0)))fail('即時蓄勢時間不一致');
   const q=s.pendingAttack;
   if(pending.length!==(q?1:0)||q&&(s.phase!=='active'||q.sequence!==pending[0].sequence||q.uid!==pending[0].uid||
     q.resolveAtMs!==pending[0].atMs+ATTACK_WINDOW_MS||q.resolveAtMs>=s.deadlineMs||q.effect?.pairable!==true||q.effect.cost!==pending[0].cost||
@@ -127,7 +131,7 @@ function move(match,uid,input,now){
   const a=actors.find(x=>x.uid===uid);
   if(!a||a.hp<=0)fail('非有效即時切磋成員',403);
   if(a.positionRevision!==input.expectedPositionRevision)fail('位置已變更，請重新整理');
-  const target={x:input.x,y:input.y},board={...g,actors};
+  const target={x:input.x,y:input.y},board={...g,actors,weaponObjects:s.weaponObjects};
   if(!Rules.inside(board,target)||!Rules.canOccupy(board,a,target))fail('此地格無法到達');
   const route=Rules.path(board,a,target,uid);
   if(!route||route.length<2)fail('此地格無法到達');
@@ -143,14 +147,14 @@ function move(match,uid,input,now){
 }
 // B14: simultaneous direct attacks share the pre-damage board; spatial
 // and object mutations are serialized. No turn or cooldown is introduced.
-function resolveAttack(s,at,effects,objects,intents){
+function resolveAttack(s,at,effects,objects,intents,extra={}){
   s.pendingAttack=null;s.weaponObjects=clone(objects||{});
   s.actors=s.actors.map(a=>{
     const v=effects.find(v=>v.uid===a.uid);
     return {...a,...point(v),hp:v.hp,shield:v.shield,combat:clone(v.combat||{}),
       positionRevision:a.positionRevision+(equalPoint(a,v)?0:1)};
   });
-  append(s,'attack-resolve',at,{intents,changes:s.actors.map(a=>({uid:a.uid,...point(a),hp:a.hp,shield:a.shield,positionRevision:a.positionRevision}))});
+  append(s,extra.coreId?'core-tick':'attack-resolve',at,{...extra,intents,changes:s.actors.map(a=>({uid:a.uid,...point(a),hp:a.hp,shield:a.shield,positionRevision:a.positionRevision}))});
   if(s.actors.some(a=>a.hp===0)){
     checkpoint(s,at);append(s,'ko',at);s.phase='finished';s.finishedAtMs=at;
   }
@@ -167,14 +171,14 @@ function attack(match,uid,input,now){
   const a=actors.find(a=>a.uid===uid);
   if(!a||a.hp<=0)fail('非有效即時切磋成員',403);
   if(a.positionRevision!==input.expectedPositionRevision)fail('位置已變更，請重新整理');
-  const sk=Combat.skill(match,uid,input.skillId);
-  const next=spendStamina(match,uid,sk.cost,now);
+  const sk=Combat.skill(match,uid,input.skillId),cost=Combat.costFor(match,s,actors,uid,input,now);
+  const next=spendStamina(match,uid,cost,now);
   next.movementVersion=MOVEMENT_VERSION;
   next.actors=next.actors.map((v,i)=>({...v,...point(actors[i]),positionRevision:actors[i].positionRevision}));
-  const before=next.actors.map(v=>({...v,stamina:v.stamina+(v.uid===uid?sk.cost:0)}));
-  const effect=Combat.simulate(match,next,before,uid,input);
+  const before=next.actors.map(v=>({...v,stamina:v.stamina+(v.uid===uid?cost:0)}));
+  const effect=Combat.simulate(match,next,before,uid,input,now);
   if(s.pendingAttack&&(!effect.pairable||s.pendingAttack.uid===uid||now>=s.pendingAttack.resolveAtMs))return {flushFirst:true};
-  append(next,'attack-intent',now,{uid,skillId:sk.id,target:{x:input.x,y:input.y},...(input.first?{first:point(input.first)}:{}),cost:sk.cost,positionRevision:a.positionRevision});
+  append(next,'attack-intent',now,{uid,skillId:sk.id,target:{x:input.x,y:input.y},...(input.first?{first:point(input.first)}:{}),cost,positionRevision:a.positionRevision});
   const event=next.events.at(-1);
   if(s.pendingAttack){
     const q=s.pendingAttack;
@@ -243,8 +247,21 @@ function advance(match,now,{flush=false}={}){
   if(!safeTime(now))fail('伺服器時間異常',500);
   if(prior.phase!=='active')return prior;
   let s=prior;
-  if(prior.pendingAttack&&(flush||now>=prior.pendingAttack.resolveAtMs)){
-    s=flushAttack(clone(prior),now);
+  // Process scheduled effects in timestamp order, once per persisted object.
+  // Core ticks never execute at/after the absolute deadline.
+  for(;;){
+    const job=Combat.nextCore(s),coreDue=job&&job.at<=now&&job.at<s.deadlineMs;
+    const q=s.pendingAttack;
+    if(q&&(flush||now>=q.resolveAtMs||coreDue)){
+      if(s===prior)s=clone(prior);
+      s=flushAttack(s,coreDue?Math.min(now,job.at):now);
+      if(s.phase==='finished')return s;
+      continue;
+    }
+    if(!coreDue)break;
+    if(s===prior)s=clone(prior);
+    const effect=Combat.tickCore(match,s,positions(match,s).actors,job);
+    resolveAttack(s,job.at,effect.effects,effect.objects,[],{coreId:job.object.id,uid:job.object.ownerUid});
     if(s.phase==='finished')return s;
   }
   if(now<s.deadlineMs)return s;
@@ -276,12 +293,12 @@ function view(match,uid,now){
     durationMs:DURATION_MS,serverNowMs,elapsedMs,remainingMs:s.phase==='active'?DURATION_MS-elapsedMs:0,
     staminaRegenMs:REGEN_MS,maxStamina:MAX_STAMINA,moveCost:MOVE_COST,
     map:g.map,width:g.width,height:g.height,terrain:g.terrain,blocks:g.blocks,
-    attackWindowMs:ATTACK_WINDOW_MS,...(s.pendingAttack?{pendingAttack:{uid:s.pendingAttack.uid,sequence:s.pendingAttack.sequence,resolveAtMs:s.pendingAttack.resolveAtMs}}:{}),
+    attackWindowMs:ATTACK_WINDOW_MS,focusDurationMs:Combat.FOCUS_MS,coreTickMs:Combat.CORE_TICK_MS,...(s.pendingAttack?{pendingAttack:{uid:s.pendingAttack.uid,sequence:s.pendingAttack.sequence,resolveAtMs:s.pendingAttack.resolveAtMs}}:{}),
     weaponObjects:clone(s.weaponObjects||{}),
     actors:actors.map(({staminaTickMs,combat,...a})=>{
       const energy=staminaAt(s,{...a,staminaTickMs},s.phase==='active'?serverNowMs:stopAt(s));
       const next=energy.staminaTickMs+REGEN_MS;
-      return {...a,...(combat?.flyingSword?{flyingSword:clone(combat.flyingSword)}:{}),stamina:energy.stamina,nextStaminaAtMs:s.phase==='active'&&
+      return {...a,...(combat?.flyingSword?{flyingSword:clone(combat.flyingSword)}:{}),focusUntilMs:s.phase==='active'&&(combat?.focusUntilMs||0)>serverNowMs?combat.focusUntilMs:null,stamina:energy.stamina,nextStaminaAtMs:s.phase==='active'&&
         energy.stamina<MAX_STAMINA&&next<=s.deadlineMs?next:null};
     }),events:clone(s.events),
     ...(s.phase==='finished'?{settlement:clone(match.result)}:{})};
