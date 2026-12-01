@@ -39,7 +39,8 @@ test('PvE reads the shared solo stock and its background refill is independent o
   assert.match(client,/const bufferSize = aiStudy \? 10 : BUFFER_SIZE/);
   assert.doesNotMatch(client,/warmTacticalBank/);
   assert.doesNotMatch(battle,/warmTacticalBank/);
-  assert.match(battle,/if\(state\.mode==='pve'\)return soloBattleQuestion\(\);/);
+  assert.match(battle,/const adaptivePve=state\.mode==='pve'&&localUser\(\)\?\.gameSettings\?\.sourceMode==='adaptive';/);
+  assert.match(battle,/if\(state\.mode==='pve'&&!adaptivePve\)return soloBattleQuestion\(\);/);
   assert.match(battle,/const study=window\.QATrialQuestion/);
   assert.match(client,/const quiz = await takeSoloQuestion\(/);
   assert.match(battle,/if\(!opened\|\|state\?\.mode!=='pvp'/);

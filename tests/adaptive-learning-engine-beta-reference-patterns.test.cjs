@@ -1227,3 +1227,24 @@ test('actual dungeon adaptive delivery, grading and personal stamina receipt are
  a.equal(credited.credit.granted,4);a.equal(credited.members.u2.explorationStamina,0);
  a.equal(Credit.credit({...room,members:credited.members},'u1',source,p.id,roomId).duplicate,true);
 });
+
+test('actual PvE adaptive answer uses battle stamina and cultivation only once',async()=>{
+ const f=await fixture(),d=await durableFixture(f,{entry:approvedFixture(f,'single')}),id=d.input.scopeId;
+ const Battle=require('../tactical-combat-api.cjs').__test,Bridge=require('../adaptive-learning-engine-beta-game-bridge.cjs');
+ await d.db.doc('users/u1').update({displayName:'u1',stats:{attack:200,maxHp:1000,totalScore:30,gold:0,totalAnswered:0,totalCorrect:0},profile:{educationLevel:'高中二年級'},cultivationTraining:{equippedCore:{type:'thunder',grade:9}}});
+ await d.sc.activeMode(id,1);await d.prepare('pve-single',Queue.studySessionId(id,1));
+ const bridge=Bridge.createBridge({env:{NODE_ENV:'test',ADAPTIVE_LEARNING_ENGINE_BETA:'1'},serviceFactory:()=>({queue:d.service,worker:{tick:async()=>{throw Error('ready fixture should not invoke worker');}}})});
+ const room=await Battle.start(d.db,'u1',{mode:'pve'},1000);
+ const ctx=await Battle.prepareQuestion(d.db,'u1',room.id,1000);
+ a.equal(ctx.adaptiveGame,true);
+ const q=await bridge.prepare(d.db,'u1',{uid:'u1'},ctx),p=await Battle.commitAdaptiveQuestion(d.db,'u1',ctx,q,1000);
+ a.equal(p.adaptiveMode,true);a.ok(!('answerIndex' in p)&&!('explanation' in p)&&!('beta' in p));
+ const input={roomId:room.id,questionId:p.id,choice:0};
+ const submit=()=>Battle.answer(d.db,'u1',input,1000,undefined,bridge);
+ const first=await submit(),stats=(await d.db.doc('users/u1').get()).data().stats;
+ a.equal(first.review.correct,true);a.equal(first.actors.find(x=>x.uid==='u1').answered,1);
+ a.equal(stats.totalAnswered,1);a.equal(stats.totalCorrect,1);
+ a.equal((await d.api.studyHistory(id,1)).progress.validAnswers,1);
+ const retry=await submit();a.equal(retry.review.questionId,p.id);a.deepEqual((await d.db.doc('users/u1').get()).data().stats,stats);
+ await a.rejects(Battle.answer(d.db,'u2',input,1000,undefined,bridge));
+});

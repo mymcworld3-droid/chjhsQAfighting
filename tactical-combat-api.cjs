@@ -942,7 +942,7 @@ function sharedSoloQuestion(uid, user, room, input, readReceipt = readSoloReceip
 }
 const soloLogId = (uid, questionId) => crypto.createHash('sha256').update('solo-trial\n'+uid+'\n'+questionId).digest('hex');
 
-async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt){
+async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,betaGame=BetaGame){
   if(!Number.isInteger(input.choice)||input.choice<0||input.choice>(input.soloQuestion?9:3))throw error('選項無效',400);
   return db.runTransaction(async tx=>{
     const raw=await readRoom(tx,db,input.roomId,uid);
@@ -963,7 +963,7 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt){
     } else if(q.scopeKey!==StudyScope.key(StudyScope.snapshot(user))) {
       throw error('修習範圍已變更，請重新取得題目');
     }
-    if(q.beta)q=await BetaGame.finish(db,tx,uid,q,input.choice,BetaGame.binding(uid,'tactical',raw.id,raw.turn,raw.quizRound||0,member(raw,uid).answered));
+    if(q.beta)q=await betaGame.finish(db,tx,uid,q,input.choice,BetaGame.binding(uid,'tactical',raw.id,raw.turn,raw.quizRound||0,member(raw,uid).answered));
     const correct=input.choice===q.answerIndex,s=Rules.answer(raw,uid,correct,now),before=member(raw,uid),after=member(s,uid);
     s.reviews||={};s.reviews[uid]={questionId:q.id,q:q.q,opts:q.opts,subject:q.subject,topic:q.topic,correct,choice:input.choice,answerIndex:q.answerIndex,explanation:q.explanation,gain:after.stamina-before.stamina,...(q.beta?{adaptiveMode:true,beta:q.beta}:{})};
     // Keep only the authoritative shortfall, including the cap at answer time.
