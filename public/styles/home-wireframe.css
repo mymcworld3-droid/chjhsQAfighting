@@ -1347,3 +1347,118 @@ body.ui-cleanup #page-home #home-spirit-stones-count{
   white-space:normal;
   overflow-wrap:anywhere;
 }
+
+/* Sect home redesign V1.0 — stage 2: one continuous, non-interactive scene.
+   The layout is its own stacking context; neither navigation nor overlays
+   outside the home content are modified. Reuse the existing ecology image. */
+body.ui-cleanup #page-home>.home-layout{
+  position:relative;
+  isolation:isolate;
+}
+body.ui-cleanup #page-home>.home-layout>.home-scene-backdrop{
+  position:absolute;
+  inset:0 0 auto;
+  width:100%;
+  height:min(100%,max(520px,78dvh));
+  overflow:hidden;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 30%,#534632 0%,#30291f 48%,#171511 90%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);
+}
+body.ui-cleanup #page-home .home-scene-backdrop>img{
+  display:block;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 46%;
+  filter:saturate(.75) sepia(.10) contrast(1.04);
+  pointer-events:none;
+}
+body.ui-cleanup #page-home .home-scene-backdrop>img[hidden]{display:none!important}
+body.ui-cleanup #page-home .home-scene-backdrop[data-ecology="desert"]>img{filter:sepia(.27) saturate(.80) contrast(1.04)}
+body.ui-cleanup #page-home .home-scene-backdrop[data-ecology="snow"]>img{filter:grayscale(.18) saturate(.68) contrast(1.04)}
+body.ui-cleanup #page-home .home-scene-backdrop[data-ecology="ruins"]>img{filter:grayscale(.22) sepia(.12) contrast(1.08)}
+body.ui-cleanup #page-home .home-scene-backdrop[data-ecology="water"]>img{filter:saturate(.75) sepia(.06) contrast(1.04)}
+body.ui-cleanup #page-home .home-scene-backdrop::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(23,21,17,.93) 0%,rgba(23,21,17,.69) 22%,rgba(23,21,17,.06) 46%,rgba(23,21,17,.08) 54%,rgba(23,21,17,.72) 80%,rgba(23,21,17,.93) 100%),
+    linear-gradient(180deg,rgba(23,21,17,.28) 0%,transparent 27%,rgba(23,21,17,.16) 44%,rgba(23,21,17,.75) 73%,#171511 100%),
+    radial-gradient(ellipse at 50% 28%,rgba(227,204,160,.13),transparent 61%);
+}
+/* Keep the existing ecology host, but replace the emblem's geometry with
+   a transparent open vista; the name is live text, never baked into art. */
+body.ui-cleanup #page-home .home-realm-disc{
+  display:flex!important;
+  width:100%!important;
+  max-width:none!important;
+  aspect-ratio:auto!important;
+  min-height:clamp(180px,39dvh,440px);
+  justify-content:flex-end;
+  align-items:center;
+  gap:0;
+  padding:0 8px 6px;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:visible;
+}
+body.ui-cleanup #page-home .home-realm-disc::before,
+body.ui-cleanup #page-home .home-realm-disc::after{
+  content:none!important;
+  display:none!important;
+}
+body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{
+  position:static;
+  max-width:100%;
+  font:600 clamp(23px,3.4vw,40px)/1.35 "Noto Serif TC",serif;
+  letter-spacing:.12em;
+  color:#f5e6ca;
+  text-shadow:0 2px 5px #171511,0 4px 18px #171511,0 0 24px #171511;
+  overflow-wrap:anywhere;
+}
+body.ui-cleanup #page-home .home-realm-emblem .home-disc-caption{
+  font-size:clamp(12px,1.25vw,15px);
+  line-height:1.5;
+  letter-spacing:.1em;
+  color:#e8dcc2;
+  text-shadow:0 1px 4px #171511,0 0 10px #171511;
+  overflow-wrap:anywhere;
+}
+@media (orientation:portrait){
+  body.ui-cleanup #page-home>.home-layout>.home-scene-backdrop{
+    height:min(100%,max(560px,80dvh));
+  }
+  body.ui-cleanup #page-home .home-scene-backdrop>img{
+    object-position:50% 43%;
+  }
+  body.ui-cleanup #page-home .home-scene-backdrop::after{
+    background:
+      linear-gradient(90deg,rgba(23,21,17,.82),transparent 36%,transparent 64%,rgba(23,21,17,.82)),
+      linear-gradient(180deg,rgba(23,21,17,.82),rgba(23,21,17,.22) 29%,rgba(23,21,17,.12) 42%,rgba(23,21,17,.76) 76%,#171511),
+      radial-gradient(ellipse at 50% 40%,rgba(227,204,160,.10),transparent 65%);
+  }
+  body.ui-cleanup #page-home .home-realm-disc{
+    min-height:clamp(200px,31dvh,360px);
+  }
+  body.ui-cleanup #page-home .home-realm-disc .home-ecology-name{
+    font-size:clamp(22px,5.7vw,35px);
+    letter-spacing:.08em;
+  }
+}
+@media (orientation:landscape) and (max-height:460px){
+  body.ui-cleanup #page-home .home-realm-disc{
+    min-height:clamp(110px,35dvh,220px);
+  }
+  body.ui-cleanup #page-home>.home-layout>.home-scene-backdrop{
+    height:min(100%,max(320px,95dvh));
+  }
+}
