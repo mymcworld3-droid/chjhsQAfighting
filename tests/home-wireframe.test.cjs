@@ -149,7 +149,7 @@ test('portrait keeps the full-width realm and places all learning records below 
   assert.match(portrait,/\.home-shortcut-column>\.home-wireframe-rail \.home-wireframe-shortcut:first-child\{\s*border-radius:12px 12px 0 0!important/);
   assert.doesNotMatch(v7,/position:fixed!important/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage5/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-v11/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -219,7 +219,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(landscape,/\.home-shortcut--wide\{\s*width:100%!important;\s*max-width:none!important/);
   assert.match(landscape,/\.home-shortcut--wide\{[^}]*flex-direction:row!important/s);
   assert.match(landscape,/\.home-shortcut-column>\.home-wireframe-rail\{\s*display:contents!important/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage5/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-v11/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -418,7 +418,7 @@ test('stage four keeps home safe-area padding and bounded motion scoped away fro
 });
 
 test('final polish fades the scene top and compensates only permitted home touch targets',()=>{
-  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 5:'));
+  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0 — stage 5:'),css.indexOf('/* Sect home art direction V1.1'));
   assert.match(stage,/mask-image:linear-gradient\(to bottom,transparent 0%,#000 14%,#000 74%,transparent 100%\)/);
   assert.match(stage,/--home-wide-height:max\(clamp\(42px,7.6dvh,72px\),var\(--home-touch-min,44px\)\)/);
   assert.match(stage,/min-height:max\(var\(--home-touch-min,44px\),clamp\(52px,9dvh,82px\)\)/);
@@ -456,4 +456,19 @@ test('all seven home shortcut routes preserve the original action owners',()=>{
     vm.runInContext('activate('+JSON.stringify(action)+')',context);
   }
   assert.deepEqual(calls,['path','quest','meditation','page-learning','demon-domain','page-rank','leaderboard','store-items','page-store']);
+});
+
+test('v1.1 keeps the live scene bright, differentiates three activities and shares one portrait tile skin',()=>{
+  const style=css.slice(css.indexOf('/* Sect home art direction V1.1'));
+  assert.match(style,/filter:brightness\(1\.20\) saturate\(1\.15\)/);
+  assert.match(style,/data-ecology="snow"/);
+  assert.match(style,/data-home-action="learning"[^}]*--home-tile-border:#93b9c4/s);
+  assert.match(style,/data-home-action="demon-domain"[^}]*--home-tile-border:#c98971/s);
+  assert.match(style,/data-home-action="meditation"[^}]*--home-tile-border:#d3b371/s);
+  const portrait=style.slice(style.indexOf('@media(orientation:portrait)'));
+  assert.match(portrait,/\.home-wireframe-rail \.home-wireframe-shortcut,\s*body\.ui-cleanup #page-home \.home-shortcut-column>\.home-wireframe-rail\.is-right \.home-shortcut--wide\{[^}]*border-radius:7px!important[^}]*font:600 12px/s);
+  assert.doesNotMatch(style,/#bottom-nav|#nav-grid|#brand-home|position:fixed/);
+  for(const [title,subtitle] of [['閉關','靜心悟道'],['學習','以學入道'],['魔域','踏入禁地']]){
+    assert.ok(html.includes('<span>'+title+'</span><small class="home-activity-subtitle" aria-hidden="true">'+subtitle+'</small>'));
+  }
 });
