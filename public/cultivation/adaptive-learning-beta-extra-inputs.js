@@ -16,7 +16,7 @@ async function photoPNG(file){
   return png;
  }finally{bitmap.close();}
 }
-export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart,cart,onSelectionCount=()=>{}}){
+export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart,cart,sharedFooter=false,onSelectionCount=()=>{}}){
  let parts=[],saved=null,teacher=null,png=null,plan=null,busy=false,alive=true;
  const wrap=el('details');wrap.className='beta-scope-extra';wrap.append(el('summary','圖片、教師與多科範圍'));
  const note=el('p','組合範圍須核對來源後才能確認及供題。'),status=el('p');status.setAttribute('aria-live','polite');
@@ -37,7 +37,7 @@ export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart,
  const teacherInfo=el('p'),low=el('p'),proposal=el('pre');proposal.className='beta-scope-proposal';proposal.hidden=true;
  const call=(action,fields={})=>api({action,...fields},'/api/adaptive-learning-engine-beta/scope-inputs');
  const tell=t=>{if(alive&&active())status.textContent=t;};
- const action=async fn=>{if(busy||!alive||!active())return;busy=true;for(const b of [...buttons,classId,assignmentId,photo,consent,raw,list])b.disabled=true;try{await fn();}catch(e){tell(e.message==='gemini-private-image-unverified'||e.message==='gemini-education-unverified'?'Gemini 私人資料辨識授權尚未驗收；可直接手動輸入。':e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存，請管理者確認 D1 A 與刪除生命週期。':'操作未完成：'+e.message);}finally{busy=false;if(alive&&active()){for(const b of [...buttons,classId,assignmentId,photo,consent,raw,list])b.disabled=false;apply.disabled=!plan?.applicable;}}};
+ const action=async fn=>{if(busy||!alive||!active())return false;busy=true;onSelectionCount(parts.reduce((s,p)=>s+p.selectedIds.length,0));for(const b of [...buttons,classId,assignmentId,photo,consent,raw,list])b.disabled=true;try{return await fn();}catch(e){tell(e.message==='gemini-private-image-unverified'||e.message==='gemini-education-unverified'?'Gemini 私人資料辨識授權尚未驗收；可直接手動輸入。':e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存，請管理者確認 D1 A 與刪除生命週期。':'操作未完成：'+e.message);return false;}finally{busy=false;if(alive&&active()){for(const b of [...buttons,classId,assignmentId,photo,consent,raw,list])b.disabled=false;apply.disabled=!plan?.applicable;onSelectionCount(parts.reduce((s,p)=>s+p.selectedIds.length,0));}}};
  function render(){
   if(!alive||!active())return;
   plan=null;apply.disabled=true;activateMode.disabled=!saved;startPractice.disabled=!saved||!['confirmed','partial'].includes(saved.resolutionStatus);partList.replaceChildren();
@@ -79,5 +79,11 @@ export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart,
  wrap.append(note,list,refreshBtn,partList,add,fresh,save,undo,activateMode,startPractice,practiceRoot,el('p','教師指定作業（僅現行班級成員及已發布作業）'),classId,assignmentId,bindTeacher,designate,teacherInfo,el('p','照片辨識（不保存、不公開搜尋）'),photo,image,label,recognize,low,raw,parse,preview,apply,proposal,wrong,status);
  wrap.addEventListener('toggle',()=>{if(wrap.open)void action(async()=>{try{await refresh();}catch(e){tell(e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存。':'無法載入已儲存範圍。');}await loadClasses();});});
  root.append(wrap);render();
- const dispose=()=>{alive=false;closePractice();png=null;image.removeAttribute('src');};dispose.restoreScope=restore;return dispose;
+ if(sharedFooter){save.hidden=true;activateMode.hidden=true;}
+ const dispose=()=>{alive=false;closePractice();png=null;image.removeAttribute('src');};dispose.restoreScope=restore;
+ dispose.canSave=()=>alive&&active()&&!busy&&parts.length>0;
+ dispose.saveForGame=()=>action(async()=>{const current=currentPart(),next=structuredClone(parts);if(current){const i=next.findIndex(p=>p.selection.bookId===current.selection.bookId);if(i>=0)next[i]=current;else{if(next.length>=8){tell('最多八本教材');return false;}next.push(current);}}
+  const r=await call('save',{scope:{scopeId:saved?.scopeId||null,expectedRevision:saved?.revision||0,parts:next,teacher}});restore(r.scope);
+  if(!['confirmed','partial'].includes(saved.resolutionStatus)){tell('範圍已儲存，但尚未確認可出題的考點。');return false;}
+  const activated=await api({action:'activate',scopeId:saved.scopeId,scopeRevision:saved.revision});window.onAdaptiveModeActivated?.(activated.scope);return true;});return dispose;
 }

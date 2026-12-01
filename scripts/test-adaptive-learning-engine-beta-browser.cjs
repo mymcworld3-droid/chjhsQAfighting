@@ -162,6 +162,13 @@ async function main(){
     await fullDialog.getByText(/尚未配置安全學習資料儲存/).waitFor();
     await fullDialog.locator('.beta-scope-extra').waitFor({state:'visible'});await fullPage.close();
     console.log('Adaptive Beta production development entry and configuration hints passed');
+    const footerPage=await browser.newPage({viewport:{width:390,height:844}});await footerPage.goto('http://127.0.0.1:'+server.address().port);
+    env.NODE_ENV='test';env.ADAPTIVE_LEARNING_ENGINE_BETA='1';
+    await footerPage.evaluate(()=>{const footer=document.createElement('div');footer.id='ss-foot-actions';footer.innerHTML='<button id="dongfu-scope-save">儲存出題範圍</button>';document.getElementById('scope-studio').append(footer);window.onAdaptiveModeActivated=s=>{window.savedAdaptive=s;window.dispatchEvent(new Event('qingyun:adaptive-mode-activated'));};document.getElementById('dongfu-scope-save').onclick=async()=>{window.footerResult=await document.getElementById('scope-studio').adaptiveSave();};window.openBetaContext();});
+    await footerPage.waitForFunction(()=>!document.getElementById('adaptive-learning-beta-entry').hidden);await footerPage.locator('#set-source-mode').selectOption('adaptive');const fd=footerPage.locator('#adaptive-learning-beta-panel');await fd.getByLabel('年級',{exact:true}).selectOption(selection.grade);await fd.getByLabel('科目',{exact:true}).selectOption(selection.subject);await fd.getByLabel('教材',{exact:true}).selectOption(selection.bookId);
+    const fc=fd.locator('.beta-scope-tree > details').filter({hasText:'平面向量'}).first();await fc.locator(':scope > summary').click();const fs=fc.locator('.beta-scope-section').filter({hasText:'平面向量的內積'}).first();await fs.locator('summary').click();await fs.getByLabel('二維坐標內積計算',{exact:true}).check();
+    assert.equal(await fd.getByRole('button',{name:'儲存範圍',exact:true}).count(),0);assert.equal(await footerPage.locator('#dongfu-scope-save').isVisible(),true);await footerPage.locator('#dongfu-scope-save').click();await footerPage.waitForFunction(()=>window.footerResult===true&&window.savedAdaptive?.resolutionStatus==='confirmed');await footerPage.close();
+    env.NODE_ENV='production';
     const surveyPage=await browser.newPage({viewport:{width:390,height:844}});await surveyPage.goto('http://127.0.0.1:'+server.address().port);
     const record=async(mode,start,end)=>surveyPage.evaluate(async({mode,start,end})=>{const {recordQualityAnswer}=await import('/cultivation/learning-quality-survey.mjs');for(let i=start;i<=end;i++)recordQualityAnswer(mode,mode+'-fixture-'+i);},{mode,start,end});
     const survey=surveyPage.locator('#learning-quality-dialog');

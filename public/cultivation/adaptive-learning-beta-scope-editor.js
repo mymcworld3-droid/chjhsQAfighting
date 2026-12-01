@@ -6,11 +6,11 @@ import {getMainUser,authenticatedMainFetch} from './data/project-repository.js';
 const URL='/api/adaptive-learning-engine-beta/scope-editor';
 const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
 const button=(txt,action)=>{const b=el('button',txt);b.type='button';b.addEventListener('click',action);return b;};
-export function mountScopeEditor(panel,{previewOnly=false,cart=null}={}){
+export function mountScopeEditor(panel,{previewOnly=false,cart=null,sharedFooter=false,onChange=()=>{}}={}){
  const root=panel.querySelector('[data-beta-editor]');if(!root)return ()=>{};
  const owner=getMainUser()?.uid,abort=new AbortController();let closed=false,serial=0,preview=null,selected=new Set(),saved=null,busy=false;
  const active=()=>!closed&&panel.isConnected&&!panel.hidden&&getMainUser()?.uid===owner;
- const selectedRoot=cart?.querySelector('[data-beta-selected]'),cartCount=cart?.querySelector('[data-beta-cart-count]');let bundleCount=0;
+ const selectedRoot=cart?.querySelector('[data-beta-selected]'),cartCount=cart?.querySelector('[data-beta-cart-count]');let bundleCount=0;let disposeExtra=()=>{};
  let syncChecks=()=>{};
  function renderCart(){
   if(!selectedRoot)return;
@@ -42,6 +42,7 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null}={}){
  });
  practiceRoot.hidden=true;
  controls.append(newBtn,saveBtn,undoBtn,undoReportBtn,activateBtn,startPractice);
+ if(sharedFooter){saveBtn.hidden=true;activateBtn.hidden=true;}
  root.replaceChildren(savedList,picker,counts,tree,el('label','不考／尚未學習的內容'),exclusion,personal,controls,status,practiceRoot);
  if(previewOnly){savedList.hidden=true;for(const b of [saveBtn,undoBtn,undoReportBtn,activateBtn,startPractice])b.hidden=true;status.textContent='此預覽僅供選取與查看，關閉後不保留範圍。';}
  function opts(node,rows,placeholder){
@@ -53,7 +54,7 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null}={}){
   activateBtn.disabled=previewOnly||busy||!saved;
   startPractice.disabled=previewOnly||busy||!saved||!['confirmed','partial'].includes(saved.resolutionStatus);
   saveBtn.disabled=previewOnly||busy||!preview||(!selected.size&&!saved);undoBtn.disabled=previewOnly||busy||!saved||saved.revision<2;undoReportBtn.disabled=previewOnly||busy||!saved||saved.revision<2;
-  renderCart();
+  renderCart();onChange();
   personal.textContent=saved?.personalExclusions?.length?'目前已生效排除：'+saved.personalExclusions.map(x=>x.skill).join('、'):'';
  }
  async function api(body,url=URL){
@@ -116,13 +117,15 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null}={}){
  }
  savedList.addEventListener('change',()=>{const s=scopes.find(x=>x.scopeId===savedList.value);if(s){setBusy(true);void restore(s).catch(message).finally(()=>{if(active())setBusy(false);});}else resetSaved();});
  function setBusy(v){busy=v;for(const c of [savedList,grade,subject,book,newBtn,exclusion])c.disabled=v;tree.inert=v;update();}
- async function save(){
-  if(busy||!preview)return;setBusy(true);
+ async function save({activateAfter=false}={}){
+  if(busy||!preview)return false;setBusy(true);
   try{
    const r=await api({action:'save',scope:{scopeId:saved?.scopeId||null,expectedRevision:saved?.revision||0,selection:preview.selection,selectedIds:[...selected],exclusionText:exclusion.value,graphHash:preview.graphHash}});
    saved=r.scope;selected=new Set(saved.editor.selectedIds);render();status.textContent='已儲存版本 '+saved.revision+' · '+(saved.resolutionStatus==='draft'?'待確認草稿（教材證據或排除內容未核對，暫不能出題）':saved.resolutionStatus==='partial'?'部分確認':'已確認')+(saved.editor.unresolvedExclusions.length?' · 未解析排除：'+saved.editor.unresolvedExclusions.join('、'):'');
-   await refreshList();
-  }catch(e){message(e);}finally{if(active())setBusy(false);}
+   if(activateAfter){if(!['confirmed','partial'].includes(saved.resolutionStatus)){status.textContent='範圍已儲存，但尚未確認可出題的考點。請檢查教材證據及排除內容。';return false;}
+    const activated=await api({action:'activate',scopeId:saved.scopeId,scopeRevision:saved.revision});window.onAdaptiveModeActivated?.(activated.scope);return true;}
+   await refreshList();return true;
+  }catch(e){message(e);return false;}finally{if(active())setBusy(false);}
  }
  async function activate(){
   if(busy||!saved)return;setBusy(true);
@@ -138,8 +141,8 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null}={}){
  }
  update();
  void (async()=>{try{const r=await api({action:'catalog'});pairs=r.pairs;opts(grade,[...new Set(pairs.map(x=>x.grade))].map(x=>[x,x]),'選擇年級');subjects();if(!previewOnly){await refreshList();if(window.getCurrentUserData?.()?.gameSettings?.sourceMode==='adaptive'){const r=await api({action:'active'});if(active()&&r.scope?.editor)await restore(r.scope);else if(active()&&r.scope?.bundle)disposeExtra.restoreScope?.(r.scope);}}}catch(e){message(e);}})();
- const disposeExtra=previewOnly?()=>{}:mountExtraInputs(root,{
-  api,active,cart:cart?.querySelector('[data-beta-bundle-selected]'),onSelectionCount:n=>{bundleCount=n;renderCart();},getSaved:()=>saved,currentPart:()=>preview&&selected.size?{selection:preview.selection,selectedIds:[...selected],exclusionText:exclusion.value,graphHash:preview.graphHash}:null,
+ disposeExtra=previewOnly?()=>{}:mountExtraInputs(root,{
+  api,active,sharedFooter,cart:cart?.querySelector('[data-beta-bundle-selected]'),onSelectionCount:n=>{bundleCount=n;renderCart();onChange();},getSaved:()=>saved,currentPart:()=>preview&&selected.size?{selection:preview.selection,selectedIds:[...selected],exclusionText:exclusion.value,graphHash:preview.graphHash}:null,
   loadPart:async p=>{
    setBusy(true);try{resetSaved();grade.value=p.selection.grade;subjects();subject.value=p.selection.subject;await loadBooks();if(!active())return;
    book.value=p.selection.bookId;await loadPreview();if(!active()||preview?.selection.bookId!==p.selection.bookId)return;
@@ -147,5 +150,8 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null}={}){
    selected=new Set(p.selectedIds.filter(id=>preview.graph.concepts.some(n=>n.id===id)));exclusion.value=p.exclusionText;render();}finally{if(active())setBusy(false);}
   }
  });
- return ()=>{closed=true;++serial;abort.abort();closePractice();disposeExtra();root.replaceChildren();};
+ const dispose=()=>{closed=true;++serial;abort.abort();closePractice();disposeExtra();root.replaceChildren();};
+ dispose.canSave=()=>!previewOnly&&!busy&&(bundleCount>0?!!disposeExtra.canSave?.():!!preview&&selected.size>0);
+ dispose.saveForGame=async()=>{if(!dispose.canSave())return false;return bundleCount>0?await disposeExtra.saveForGame():await save({activateAfter:true});};
+ return dispose;
 }
