@@ -5,8 +5,8 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const src=read('public/cultivation/sparring-lobby.js');
 const load=()=>import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
 test('A1 public loading gate is false, preview has no boot side effects or transport',async()=>{
-  const main=read('public/main.js');assert.match(main,/const SPARRING_PUBLIC_ENABLED = false;/);
-  assert.match(main,/SPARRING_PUBLIC_ENABLED \? \['\.\/cultivation\/sparring-lobby\.js'\] : \[\]/);
+  const main=read('public/main.js');assert.match(main,/window\.QA_SPARRING_PUBLIC_ENABLED = false;/);
+  assert.match(main,/QA_SPARRING_PUBLIC_ENABLED === true \? \['\.\/cultivation\/sparring-lobby\.js'\] : \[\]/);
   assert.doesNotMatch(src,/\b(fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage|setInterval)\b/);
   const ui=await load();assert.equal(ui.mountSparringPreview(undefined),null);assert.equal(S.ENABLED,false);
 });
