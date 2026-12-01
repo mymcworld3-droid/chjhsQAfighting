@@ -4,9 +4,11 @@
 const S=require('./sparring-contract.cjs');
 const Power=require('./sparring-power-snapshot.cjs');
 const Rules=require('./public/cultivation/tactical-rules.js');
+const Combat=require('./sparring-realtime-combat.cjs');
 const {durationMs:DURATION_MS,regenMs:REGEN_MS,maxStamina:MAX_STAMINA}=S.RULES.realtime;
 const VERSION=1, STAMINA_VERSION=1, MOVEMENT_VERSION=1;
 const MOVE_COST=S.RULES.realtime.moveCost, MAX_MOVES=2*(MAX_STAMINA+Math.floor((DURATION_MS-1)/REGEN_MS));
+const ATTACK_WINDOW_MS=100,MAX_EVENTS=2*MAX_MOVES+2;
 const fail=(message,status=409)=>{throw Object.assign(Error(message),{status});};
 const safeTime=n=>Number.isSafeInteger(n)&&n>=0;
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -44,12 +46,15 @@ function validate(match){
       a.attack!==power[i].attack||!Number.isSafeInteger(a.hp)||a.hp<0||a.hp>a.maxHp||
       !Number.isSafeInteger(a.shield)||a.shield<0||a.shield>a.maxHp||
       !Number.isInteger(a.stamina)||a.stamina<0||a.stamina>MAX_STAMINA)||
-    !Array.isArray(s.events)||s.sequence!==s.events.length||s.sequence<1||s.sequence>MAX_MOVES+2||
+    !Array.isArray(s.events)||s.sequence!==s.events.length||s.sequence<1||s.sequence>MAX_EVENTS||
     s.events.some((e,i)=>!e||e.sequence!==i+1||!safeTime(e.atMs)||e.atMs<s.startedAtMs||e.atMs>s.deadlineMs||
       (i>0&&e.atMs<s.events[i-1].atMs)||(i===0&&(e.type!=='start'||e.atMs!==s.startedAtMs)))||
-    (s.phase==='finished'&&(s.events.at(-1)?.type!=='deadline'||s.events.at(-1)?.atMs!==s.deadlineMs||s.finishedAtMs!==s.deadlineMs))||
+    (s.phase==='finished'&&(!safeTime(s.finishedAtMs)||s.finishedAtMs!==s.events.at(-1)?.atMs||
+      (s.events.at(-1)?.type==='deadline'?s.finishedAtMs!==s.deadlineMs:
+      s.events.at(-1)?.type!=='ko'||s.finishedAtMs>=s.deadlineMs||!s.actors.some(a=>a.hp===0))))||
     (s.phase==='cancelled'&&(s.events.at(-1)?.type!=='cancel'||s.cancelledAtMs!==s.events.at(-1)?.atMs||s.cancelledAtMs>=s.deadlineMs)))
     fail('即時切磋時間軸資料無效');
+  if(s.phase==='active'&&s.actors.some(a=>a.hp===0))fail('即時切磋生命狀態無效');
   validateStamina(s);validateMovement(match,s);
   return s;
 }
@@ -74,10 +79,26 @@ function validateMovement(match,s){
   if(s.movementVersion===undefined&&s.actors.some(a=>a.x!==undefined||a.y!==undefined||a.positionRevision!==undefined))fail('即時切磋位置版本無效');
   const pos=g.spawn.map((p,i)=>({...p,uid:actors[i].uid,hp:1,positionRevision:0}));
   const end=s.phase==='active'?s.events.length:s.events.length-1;
-  if(end<1||end-1>MAX_MOVES)fail('即時切磋事件數量無效');
+  if(end<1||end-1>MAX_EVENTS-2)fail('即時切磋事件數量無效');
+  let pending=[];
   for(let i=1;i<end;i++){
     const e=s.events[i],a=pos.find(p=>p.uid===e.uid);
-    if(s.movementVersion!==MOVEMENT_VERSION||e.type!=='move'||!a||e.atMs>=s.deadlineMs||
+    if(e.type==='attack-intent'){
+      if(!a||e.atMs>=s.deadlineMs||e.positionRevision!==a.positionRevision||!Rules.inside(g,e.target)||
+        Combat.skill(match,e.uid,e.skillId).cost!==e.cost||pending.length>=2||pending.some(q=>q.uid===e.uid))fail('即時切磋攻擊事件無效');
+      pending.push(e);continue;
+    }
+    if(e.type==='attack-resolve'){
+      if(!pending.length||!Array.isArray(e.intents)||!Array.isArray(e.changes)||e.changes.length!==2||
+        JSON.stringify(e.intents)!==JSON.stringify(pending.map(q=>q.sequence))||
+        e.changes.some((v,i)=>v.uid!==pos[i].uid||!Rules.inside(g,v)||Rules.blocked(g,v)||
+          v.positionRevision!==pos[i].positionRevision+(equalPoint(v,pos[i])?0:1)||
+          !Number.isSafeInteger(v.hp)||v.hp<0||v.hp>actors[i].maxHp||!Number.isSafeInteger(v.shield)||v.shield<0||v.shield>actors[i].maxHp)||
+        equalPoint(e.changes[0],e.changes[1]))fail('即時切磋攻擊結果無效');
+      for(let j=0;j<2;j++)Object.assign(pos[j],point(e.changes[j]),{positionRevision:e.changes[j].positionRevision});
+      pending=[];continue;
+    }
+    if(pending.length||s.movementVersion!==MOVEMENT_VERSION||e.type!=='move'||!a||e.atMs>=s.deadlineMs||
       !Array.isArray(e.path)||e.path.length<2||e.path.length>MAX_STAMINA+1||
       e.cost!==(e.path.length-1)*MOVE_COST||!equalPoint(e.path[0],a)||
       e.positionRevision!==a.positionRevision+1)fail('即時切磋移動事件無效');
@@ -92,9 +113,15 @@ function validateMovement(match,s){
     Object.assign(a,point(e.path.at(-1)),{positionRevision:e.positionRevision});
   }
   if(actors.some((a,i)=>!equalPoint(a,pos[i])||a.positionRevision!==pos[i].positionRevision))fail('即時切磋位置資料無效');
+  const q=s.pendingAttack;
+  if(pending.length!==(q?1:0)||q&&(s.phase!=='active'||q.sequence!==pending[0].sequence||q.uid!==pending[0].uid||
+    q.resolveAtMs!==pending[0].atMs+ATTACK_WINDOW_MS||q.effect?.pairable!==true||q.effect.cost!==pending[0].cost||
+    !Array.isArray(q.effect.effects)||q.effect.effects.length!==2||q.effect.effects.some((v,i)=>v.uid!==actors[i].uid||!equalPoint(v,actors[i])||
+      !Number.isSafeInteger(v.hp)||v.hp<0||v.hp>actors[i].maxHp||!Number.isSafeInteger(v.shield)||v.shield<0||v.shield>actors[i].maxHp)))fail('即時切磋待結算攻擊無效');
 }
 function move(match,uid,input,now){
   const s=validate(match),{g,actors}=positions(match,s);
+  if(s.pendingAttack)fail('尚有待結算攻擊');
   if(!safeTime(now)||now<s.events.at(-1).atMs||now>=s.deadlineMs||s.phase!=='active')fail('即時切磋行動時間無效');
   const a=actors.find(x=>x.uid===uid);
   if(!a||a.hp<=0)fail('非有效即時切磋成員',403);
@@ -113,11 +140,55 @@ function move(match,uid,input,now){
   append(next,'move',now,{uid,path:route,cost,positionRevision:moved.positionRevision});
   return next;
 }
+// B14: simultaneous direct attacks share the pre-damage board; spatial
+// and object mutations are serialized. No turn or cooldown is introduced.
+function resolveAttack(s,at,effects,objects,intents){
+  s.pendingAttack=null;s.weaponObjects=clone(objects||{});
+  s.actors=s.actors.map(a=>{
+    const v=effects.find(v=>v.uid===a.uid);
+    return {...a,...point(v),hp:v.hp,shield:v.shield,combat:clone(v.combat||{}),
+      positionRevision:a.positionRevision+(equalPoint(a,v)?0:1)};
+  });
+  append(s,'attack-resolve',at,{intents,changes:s.actors.map(a=>({uid:a.uid,...point(a),hp:a.hp,shield:a.shield,positionRevision:a.positionRevision}))});
+  if(s.actors.some(a=>a.hp===0)){
+    checkpoint(s,at);append(s,'ko',at);s.phase='finished';s.finishedAtMs=at;
+  }
+  return s;
+}
+function flushAttack(s,now){
+  const q=s.pendingAttack;if(!q)return s;
+  const at=Math.min(q.resolveAtMs,Math.max(now,s.events.at(-1).atMs));
+  return resolveAttack(s,at,q.effect.effects,q.effect.objects,[q.sequence]);
+}
+function attack(match,uid,input,now){
+  const s=validate(match),{actors}=positions(match,s);
+  if(!safeTime(now)||now<s.events.at(-1).atMs||now>=s.deadlineMs||s.phase!=='active')fail('即時切磋行動時間無效');
+  const a=actors.find(a=>a.uid===uid);
+  if(!a||a.hp<=0)fail('非有效即時切磋成員',403);
+  if(a.positionRevision!==input.expectedPositionRevision)fail('位置已變更，請重新整理');
+  const sk=Combat.skill(match,uid,input.skillId);
+  const next=spendStamina(match,uid,sk.cost,now);
+  next.movementVersion=MOVEMENT_VERSION;
+  next.actors=next.actors.map((v,i)=>({...v,...point(actors[i]),positionRevision:actors[i].positionRevision}));
+  const before=next.actors.map(v=>({...v,stamina:v.stamina+(v.uid===uid?sk.cost:0)}));
+  const effect=Combat.simulate(match,next,before,uid,input);
+  if(s.pendingAttack&&(!effect.pairable||s.pendingAttack.uid===uid||now>=s.pendingAttack.resolveAtMs))return {flushFirst:true};
+  append(next,'attack-intent',now,{uid,skillId:sk.id,target:{x:input.x,y:input.y},...(input.first?{first:point(input.first)}:{}),cost:sk.cost,positionRevision:a.positionRevision});
+  const event=next.events.at(-1);
+  if(s.pendingAttack){
+    const q=s.pendingAttack;
+    const combined=next.actors.map(v=>(v.uid===uid?q.effect:effect).effects.find(x=>x.uid===v.uid));
+    resolveAttack(next,now,combined,effect.objects,[q.sequence,event.sequence]);
+  }else if(effect.pairable&&now+ATTACK_WINDOW_MS<next.deadlineMs){
+    next.pendingAttack={uid,sequence:event.sequence,resolveAtMs:now+ATTACK_WINDOW_MS,effect};
+  }else resolveAttack(next,now,effect.effects,effect.objects,[event.sequence]);
+  return {next,event};
+}
 // B12: one shared absolute tick grid anchored at the match start. Whole
 // ticks are discarded at the cap; subsecond phase is preserved. No credits
 // or timers are attached to a connection, tab, request, or process.
 function stopAt(s){
-  return s.phase==='cancelled'?s.cancelledAtMs:s.deadlineMs;
+  return s.phase==='cancelled'?s.cancelledAtMs:s.phase==='finished'?s.finishedAtMs:s.deadlineMs;
 }
 function tickAt(s,now){
   if(!safeTime(now))fail('伺服器時間異常',500);
@@ -166,17 +237,26 @@ function append(s,type,atMs,details={}){
   if(s.phase!=='active'||!safeTime(atMs)||atMs<last.atMs||atMs>s.deadlineMs)fail('即時切磋事件時間無效');
   s.sequence++;s.events.push({sequence:s.sequence,type,atMs,...details});
 }
-function advance(match,now){
+function advance(match,now,{flush=false}={}){
   const prior=validate(match);
   if(!safeTime(now))fail('伺服器時間異常',500);
-  if(prior.phase!=='active'||now<prior.deadlineMs)return prior;
-  const s=clone(prior);checkpoint(s,s.deadlineMs);append(s,'deadline',s.deadlineMs);
+  if(prior.phase!=='active')return prior;
+  let s=prior;
+  if(prior.pendingAttack&&(flush||now>=prior.pendingAttack.resolveAtMs)){
+    s=flushAttack(clone(prior),now);
+    if(s.phase==='finished')return s;
+  }
+  if(now<s.deadlineMs)return s;
+  if(s===prior)s=clone(prior);
+  checkpoint(s,s.deadlineMs);append(s,'deadline',s.deadlineMs);
   s.phase='finished';s.finishedAtMs=s.deadlineMs;return s;
 }
 function cancel(match,now){
   const prior=validate(match);
   if(!safeTime(now)||prior.phase!=='active'||now>=prior.deadlineMs)fail('即時切磋已結束');
-  const s=clone(prior),at=Math.max(now,s.startedAtMs,s.events.at(-1).atMs,...s.actors.map(a=>a.staminaTickMs??s.startedAtMs));
+  const s=clone(advance(match,now,{flush:true}));
+  if(s.phase!=='active')fail('即時切磋已結束');
+  const at=Math.max(now,s.startedAtMs,s.events.at(-1).atMs,...s.actors.map(a=>a.staminaTickMs??s.startedAtMs));
   checkpoint(s,at);append(s,'cancel',at);s.phase='cancelled';s.cancelledAtMs=at;return s;
 }
 function winner(s){
@@ -189,18 +269,20 @@ function view(match,uid,now){
   const {g,actors}=positions(match,s);
   const serverNowMs=Math.max(now,s.startedAtMs,s.events.at(-1).atMs,...s.actors.map(a=>a.staminaTickMs??s.startedAtMs));
   const elapsedMs=s.phase==='cancelled'?s.cancelledAtMs-s.startedAtMs:
-    s.phase==='finished'?DURATION_MS:Math.min(DURATION_MS,serverNowMs-s.startedAtMs);
+    s.phase==='finished'?s.finishedAtMs-s.startedAtMs:Math.min(DURATION_MS,serverNowMs-s.startedAtMs);
   return {matchId:match.id,roomId:match.roomId,battleMode:'realtime',phase:s.phase,viewerUid:uid,
     revision:match.revision,sequence:s.sequence,startedAtMs:s.startedAtMs,deadlineMs:s.deadlineMs,
-    durationMs:DURATION_MS,serverNowMs,elapsedMs,remainingMs:DURATION_MS-elapsedMs,
+    durationMs:DURATION_MS,serverNowMs,elapsedMs,remainingMs:s.phase==='active'?DURATION_MS-elapsedMs:0,
     staminaRegenMs:REGEN_MS,maxStamina:MAX_STAMINA,moveCost:MOVE_COST,
     map:g.map,width:g.width,height:g.height,terrain:g.terrain,blocks:g.blocks,
-    actors:actors.map(({staminaTickMs,...a})=>{
+    attackWindowMs:ATTACK_WINDOW_MS,...(s.pendingAttack?{pendingAttack:{uid:s.pendingAttack.uid,sequence:s.pendingAttack.sequence,resolveAtMs:s.pendingAttack.resolveAtMs}}:{}),
+    weaponObjects:clone(s.weaponObjects||{}),
+    actors:actors.map(({staminaTickMs,combat,...a})=>{
       const energy=staminaAt(s,{...a,staminaTickMs},s.phase==='active'?serverNowMs:stopAt(s));
       const next=energy.staminaTickMs+REGEN_MS;
-      return {...a,stamina:energy.stamina,nextStaminaAtMs:s.phase==='active'&&
+      return {...a,...(combat?.flyingSword?{flyingSword:clone(combat.flyingSword)}:{}),stamina:energy.stamina,nextStaminaAtMs:s.phase==='active'&&
         energy.stamina<MAX_STAMINA&&next<=s.deadlineMs?next:null};
     }),events:clone(s.events),
     ...(s.phase==='finished'?{settlement:clone(match.result)}:{})};
 }
-module.exports={VERSION,DURATION_MS,REGEN_MS,MAX_STAMINA,initial,validate,advance,cancel,winner,view,spendStamina,move,fail};
+module.exports={VERSION,DURATION_MS,REGEN_MS,MAX_STAMINA,initial,validate,advance,cancel,winner,view,spendStamina,move,attack,ATTACK_WINDOW_MS,fail};

@@ -110,13 +110,14 @@ test('B11 D1 cross-instance deadline/status race persists one result and timelin
   const receipt=(await db.doc(C.operations+'/'+a.settlement.receiptId).get()).data();assert.deepEqual(receipt.result,a.settlement);
   assert.deepEqual(await Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data())),before);
 });
-test('B11/B13 production routes are hard disabled and only state/move are registered',async()=>{
+test('B11/B14 production routes are hard disabled and only state/move/attack are registered',async()=>{
   const Api=require('../sparring-realtime-api.cjs');let checked=false;
   const res={code:200,set(){},status(n){this.code=n;return this;},json(v){this.body=v;}};
   await Api.createHandler({verify:async()=>{checked=true;}})({},res);
   assert.equal(res.code,404);assert.equal(checked,false);assert.equal(S.ENABLED,false);
   const routes=[];Api({post:(path,handler)=>routes.push(path)});
-  assert.deepEqual(routes,['/api/sparring/realtime/state','/api/sparring/realtime/move']);
+  assert.deepEqual(routes,['/api/sparring/realtime/state','/api/sparring/realtime/move','/api/sparring/realtime/attack']);
+  await Api.createHandler({action:'attack',verify:async()=>{checked=true;}})({},res);assert.equal(res.code,404);assert.equal(checked,false);
   await Api.createHandler({action:'move',verify:async()=>{checked=true;}})({},res);assert.equal(res.code,404);assert.equal(checked,false);
 });
 
@@ -318,4 +319,85 @@ test('B13 forged event paths or positions fail closed',async()=>{
   const h=await setup();await moving(h,'u1',moveBody(h,'u1',2,3));
   const m=match(h);m.realtime.events[1].path[1]={x:3,y:1};
   await assert.rejects(h.state('u1'),e=>e.status===409);
+});
+
+const attackBody=(h,uid,x,y,expectedPositionRevision=1,skillId='attack',operationId=op())=>({...h.inputs[uid],x,y,expectedPositionRevision,skillId,operationId});
+const attacking=(h,uid,body,db=h.db)=>V.attack(db,uid,body,{clock:h.clock});
+async function approach(h){
+  h.set(at+250);await moving(h,'u1',moveBody(h,'u1',2,3));await moving(h,'u2',moveBody(h,'u2',4,3));
+}
+test('B14 direct simultaneous attacks use same pre-damage board, both pay, no turn or cooldown',async()=>{
+  const h=await setup();await approach(h);
+  const a=attackBody(h,'u1',4,3),b=attackBody(h,'u2',2,3);
+  const first=await attacking(h,'u1',a);assert.equal(first.state.pendingAttack.uid,'u1');
+  assert.equal(energy(first.state).stamina,7);assert.equal(energy(first.state,'u2').hp,2000);
+  const replay=await attacking(h,'u1',a);assert.equal(replay.replayed,true);assert.deepEqual(replay.operation,first.operation);
+  const second=await attacking(h,'u2',b);assert.equal(second.state.pendingAttack,undefined);
+  assert.deepEqual(second.state.actors.map(a=>[a.hp,a.stamina]),[[1600,7],[1600,7]]);
+  assert.equal(second.state.events.at(-1).type,'attack-resolve');
+  assert.deepEqual(second.state.events.at(-1).intents,[first.operation.sequence,second.operation.sequence]);
+  for(let i=0;i<3;i++)await attacking(h,'u1',attackBody(h,'u1',4,3));
+  h.set(at+350);const v=await h.state('u2');assert.equal(energy(v).stamina,1);
+  assert.equal(energy(v,'u2').hp,400);assert.equal(v.pendingAttack,undefined);
+});
+test('B14 shield absorption, geometric miss, invalid range and spoofing',async()=>{
+  const h=await setup();await approach(h);match(h).realtime.actors[1].shield=250;
+  const snapshot=structuredClone(match(h));
+  await assert.rejects(attacking(h,'u1',{...attackBody(h,'u1',4,3),damage:99999}),e=>e.status===400);
+  await assert.rejects(attacking(h,'u1',attackBody(h,'u1',6,3)),e=>e.status===409);
+  await assert.rejects(attacking(h,'u1',attackBody(h,'u1',3,1)),e=>e.status===409);
+  await assert.rejects(attacking(h,'u1',attackBody(h,'u1',4,3,1,'breath')),e=>e.status===409);
+  assert.deepEqual(match(h),snapshot);
+  await attacking(h,'u1',attackBody(h,'u1',4,3));h.set(at+350);
+  const v=await h.state('u2');assert.equal(energy(v,'u2').shield,0);assert.equal(energy(v,'u2').hp,1850);
+  await attacking(h,'u1',attackBody(h,'u1',2,2));h.set(at+450);
+  assert.equal(energy(await h.state('u2'),'u2').hp,1850);
+});
+test('B14 simultaneous lethal attacks produce one draw, freeze stamina and replay receipt',async()=>{
+  const h=await setup();await approach(h);for(const a of match(h).realtime.actors)a.hp=400;
+  const a=attackBody(h,'u1',4,3),b=attackBody(h,'u2',2,3);
+  await attacking(h,'u1',a);const result=await attacking(h,'u2',b);
+  assert.equal(result.state.phase,'finished');assert.equal(result.state.settlement.winner,'draw');
+  assert.equal(result.state.settlement.reason,'hp');assert.equal(result.state.settlement.finishedAtMs,at+250);
+  assert.deepEqual(result.state.actors.map(a=>a.hp),[0,0]);assert.equal(result.state.remainingMs,0);
+  const before=structuredClone(match(h));h.set(at+50000);
+  assert.deepEqual((await attacking(h,'u1',a)).state.settlement,result.state.settlement);
+  assert.equal(energy(await h.state('u1')).stamina,7);assert.deepEqual(match(h),before);
+  await assert.rejects(attacking(h,'u1',attackBody(h,'u1',4,3)),e=>e.status===409);
+});
+test('B14 move flushes accepted attack; lethal result cannot be escaped by move or leave',async()=>{
+  const h=await setup();await approach(h);match(h).realtime.actors[1].hp=400;
+  await attacking(h,'u1',attackBody(h,'u1',4,3));
+  await assert.rejects(moving(h,'u2',moveBody(h,'u2',4,4,1)),e=>e.status===409);
+  assert.equal((await h.state('u2')).settlement.winner,'u1');
+  const other=await setup();await approach(other);match(other).realtime.actors[1].hp=400;
+  await attacking(other,'u1',attackBody(other,'u1',4,3));await other.leave('u2');
+  assert.equal((await other.state('u1')).settlement.winner,'u1');
+  const third=await setup();await approach(third);await moving(third,'u2',moveBody(third,'u2',4,4,1));
+  await attacking(third,'u1',attackBody(third,'u1',4,3));third.set(at+350);
+  assert.equal(energy(await third.state('u2'),'u2').hp,2000);
+});
+test('B14 frozen weapon skills only; original coefficients, no retired or locked skill',async()=>{
+  const db=database(),M=require('../public/cultivation/manual-rules.js');
+  db.records.set('tacticalManuals/u1',{weaponIds:['sword-wind',null],books:{'sword-wind':{exp:0}}});
+  const h=await setup(db);await approach(h);
+  const snapshot=match(h).powerSnapshots[0],sk=snapshot.skillStats['wind-slash'];assert.ok(sk);
+  await assert.rejects(attacking(h,'u1',attackBody(h,'u1',4,3)),e=>e.status===409);
+  await assert.rejects(attacking(h,'u1',attackBody(h,'u1',4,3,1,'wind-step')),e=>e.status===409);
+  await attacking(h,'u1',attackBody(h,'u1',4,3,1,'wind-slash'));h.set(at+350);
+  const v=await h.state('u1');assert.equal(energy(v,'u2').hp,2000-Math.round(snapshot.attack*sk.power));assert.equal(energy(v).stamina,9-sk.cost);
+  assert.equal(M.BY_SKILL['breath'],undefined);
+});
+test('B14 D1 cross-instance simultaneous cast and duplicate receipt; isolated permanent records',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,stats:{attack:200,maxHp:1000,totalScore:10,gold:123}});
+  const h=await setup(db);await approach(h);const before=await Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data()));
+  const a=attackBody(h,'u1',4,3),b=attackBody(h,'u2',2,3);
+  const result=await Promise.all([attacking(h,'u1',a,db),attacking(h,'u1',a,other),attacking(h,'u2',b,other)]);
+  assert.equal(result.filter(x=>x.replayed).length,1);
+  const v=await h.state('u1',other);assert.deepEqual(v.actors.map(a=>[a.hp,a.stamina]),[[1600,7],[1600,7]]);
+  assert.equal(v.events.filter(e=>e.type==='attack-intent').length,2);assert.equal(v.events.filter(e=>e.type==='attack-resolve').length,1);
+  h.set(at+180000);const terminal=await h.state('u2');assert.equal(terminal.settlement.reason,'time-limit');assert.equal(terminal.settlement.winner,'draw');
+  assert.deepEqual(await Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data())),before);
 });
