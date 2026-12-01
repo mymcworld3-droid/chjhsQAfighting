@@ -29,6 +29,7 @@ test('homepage retains original player realm card, six shortcuts and main PvE ac
   assert.doesNotMatch(js,/home-correction-progress|home-correction-panel/);
 });
 
+
 test('the four-point Learning shortcut opens the full-width list of learning features',()=>{
   assert.match(html,/data-home-action="learning"[^>]*><span class="home-learning-star"[^>]*>✦<\/span><span>學習/);
   assert.doesNotMatch(html,/data-home-action="raid"|id="sect-raid-entry"/);
@@ -50,11 +51,11 @@ test('the four-point Learning shortcut opens the full-width list of learning fea
   assert.match(read('public/styles/learning-page.css'),/\.learning-feature\s*\{[^}]*width: 100%;/);
 });
 
+
 test('shortcut columns are in the page grid instead of viewport-fixed overlays',()=>{
-  assert.match(css,/\.home-wireframe-rail\{[^}]*position:relative!important/);
-  assert.doesNotMatch(css,/position:fixed!important/);
   assert.match(css,/\.home-wireframe-rail\.is-left\{grid-area:left\}/);
   assert.match(css,/\.home-wireframe-rail\.is-right\{grid-area:right\}/);
+  assert.doesNotMatch(css,/position:\s*fixed/);
   assert.match(css,/visibility:hidden!important;pointer-events:none!important/);
 });
 
@@ -65,6 +66,7 @@ test('cultivation card uses the exact current main scenic background treatment',
   assert.match(css,/filter:saturate\(\.5\) sepia\(\.15\)!important;opacity:1!important/);
   assert.doesNotMatch(css,/xiuxian-panel::before\{background:none/);
 });
+
 
 test('large circle displays current question-trial terrain image instead of a realm emblem',()=>{
   assert.match(html,/id="home-trial-ecology-image"/);
@@ -79,6 +81,7 @@ test('large circle displays current question-trial terrain image instead of a re
   assert.match(battle,/detail:\{uid,trial:next\.trial,terrain:next\.terrain,map:next\.map\}/);
 });
 
+
 test('each of the five real game biomes resolves to existing CG art',()=>{
   const biomeToId={0:'bamboo',13:'desert',14:'snow',2:'water',16:'ruins'};
   for(const [terrain,id] of Object.entries(biomeToId)){
@@ -91,6 +94,7 @@ test('each of the five real game biomes resolves to existing CG art',()=>{
   assert.equal(Ecology.fromBattle({mode:'pvp',trial:{stage:4},terrain:2}),null);
   assert.equal(Ecology.fromBattle({mode:'pve'}),null);
 });
+
 
 test('saved stage is deterministically reconstructed using the same trial generator',()=>{
   const seed='home-ecology-stage-test';
@@ -106,6 +110,7 @@ test('saved stage is deterministically reconstructed using the same trial genera
   assert.equal(Ecology.fromProgress({seed,stage:0},Rules),null);
 });
 
+
 test('daily task, JSON/AI bank, and original battle systems stay mounted',()=>{
   assert.match(html,/class="home-daily-progress"/);
   assert.match(html,/id="quest-spotlight-slot"/);
@@ -117,39 +122,32 @@ test('daily task, JSON/AI bank, and original battle systems stay mounted',()=>{
   assert.doesNotMatch(js,/runTransaction|\.update\(/);
 });
 
-test('landscape uses realm, central scene and CTA, and two right shortcut columns',()=>{
-  const landscape=css.slice(css.indexOf('@media (orientation:landscape){'));
-  assert.match(landscape,/"realm emblem shortcuts"/);
-  assert.match(css,/\.home-trial-column\{\s*grid-area:emblem;display:flex/);
-  assert.match(css,/\.home-profile-column\{\s*grid-area:realm;display:flex/);
-  assert.match(css,/--home-scene-size:min\(460px,52dvh,40vw\)/);
-  assert.match(landscape,/flex-direction:column;align-items:center;text-align:center/);
-  assert.match(landscape,/@media \(orientation:landscape\) and \(max-height:460px\)/);
+
+test('landscape uses the frozen 26:44:30 tracks and compact variant without new layouts',()=>{
+  assert.match(css,/grid-template-columns:minmax\(0,26fr\) minmax\(0,44fr\) minmax\(0,30fr\)/);
+  assert.match(css,/"realm emblem shortcuts"/);
+  assert.match(css,/--home-scene-size:clamp\(180px,min\(30vw,48dvh\),420px\)/);
+  assert.match(css,/grid-template-columns:minmax\(0,27fr\) minmax\(0,43fr\) minmax\(0,30fr\)/);
+  assert.match(css,/--home-cta-height:48px/);
   assert.equal((html.match(/id="btn-home-start"/g)||[]).length,1);
   assert.match(html,/id="btn-home-start"[^>]+onclick="startQuizFlow\(\)"/);
   assert.match(html,/id="btn-home-free-quiz"[^>]+onclick="startFreeQuizFlow\(\)"/);
 });
 
-test('portrait keeps the full-width realm and places all learning records below the free quiz',()=>{
-  const v7=css.slice(css.indexOf('/* v7 FINAL orientation-specific overrides.'));
-  const portrait=v7.slice(v7.indexOf('@media (orientation:portrait){'),v7.indexOf('@media (orientation:landscape){'));
-  assert.ok(v7.length>1500);
-  assert.match(portrait,/"realm realm realm"\s*"left emblem right"\s*"practice practice practice"\s*"daily daily daily"\s*"records records records"\s*"learning learning learning"!important/);
-  assert.match(portrait,/\.home-profile-column\{\s*display:contents!important/);
-  assert.match(portrait,/\.home-profile-column>#xiuxian-panel\{\s*grid-area:realm!important/);
-  for(const [selector,area] of [['.home-daily-progress','daily'],['.home-records','records'],['#home-learning-slot','learning']]){
-    assert.ok(portrait.includes('.home-profile-column>'+selector+'{grid-area:'+area+'!important}'));
-  }
-  assert.match(portrait,/:has\(#home-learning-slot:empty\)\{[^}]*grid-template-rows:repeat\(5,auto\)/);
-  assert.match(portrait,/:has\(\.home-daily-progress>#quest-spotlight-slot\[hidden\]\):has\(#home-learning-slot:empty\)\{[^}]*grid-template-rows:repeat\(4,auto\)/);
-  assert.match(portrait,/\.home-shortcut-column>\.home-spirit-stones\{\s*display:none!important/);
-  assert.match(portrait,/\.home-shortcut-column>\.home-wireframe-rail\{\s*display:flex!important/);
-  assert.match(portrait,/\.home-shortcut--diamond::before\{\s*display:none!important/);
-  assert.match(portrait,/\.home-wireframe-shortcut,\s*body\.ui-cleanup #page-home \.home-shortcut-column>\.home-wireframe-rail\.is-right \.home-shortcut--wide\{/);
-  assert.match(portrait,/\.home-shortcut-column>\.home-wireframe-rail \.home-wireframe-shortcut:first-child\{\s*border-radius:12px 12px 0 0!important/);
-  assert.doesNotMatch(v7,/position:fixed!important/);
+test('portrait keeps full-width realm and existing supporting content after trial',()=>{
+  const portrait=css.slice(css.indexOf('/* Phone portrait'));
+  assert.match(portrait,/"realm realm realm"\s*"left emblem right"\s*"practice practice practice"\s*"daily daily daily"\s*"records records records"\s*"learning learning learning"/);
+  assert.match(portrait,/clamp\(48px,14vw,64px\) minmax\(0,1fr\) clamp\(48px,14vw,64px\)/);
+  assert.match(portrait,/:is\(\.home-profile-column,\.home-trial-column,\.home-shortcut-column\)\{display:contents\}/);
+  assert.match(portrait,/\.home-spirit-stones\{\s*grid-area:realm/);
+  assert.match(portrait,/\.home-wireframe-rail\{\s*position:relative;display:flex/);
+  assert.match(portrait,/\.home-shortcut--diamond::before\{display:none\}/);
+  assert.match(portrait,/\.home-practice\{width:min\(76%,350px\)/);
+  assert.match(portrait,/:has\(#home-learning-slot:empty\)/);
+  assert.match(portrait,/:has\(\.home-daily-progress>#quest-spotlight-slot\[hidden\]\):has\(#home-learning-slot:empty\)/);
+  assert.doesNotMatch(css,/position:\s*fixed/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-home-original-restore/);
+  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage1/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -163,17 +161,15 @@ test('daily progress, records and correction host preserve single instances and 
   assert.match(css,/#home-learning-slot:empty\{display:none\}/);
 });
 
-test('landscape centerline uses equal side tracks and shared shortcut grid',()=>{
-  assert.match(css,/grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.6fr\) minmax\(0,1fr\)!important/);
-  assert.match(css,/\.home-trial-column>\.home-practice\{\s*align-self:center!important;margin-inline:auto!important;\s*width:100%!important;max-width:var\(--home-scene-size\)/);
-  assert.match(css,/\.home-shortcut-column\{\s*grid-area:shortcuts;display:grid;\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css,/\.home-shortcut-column>\.home-wireframe-rail\{\s*grid-area:auto!important;display:grid!important;\s*grid-template-rows:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(css,/\.home-shortcut-column\{display:contents\}/);
+
+test('landscape follows approved unequal column proportions and the same seven shortcuts',()=>{
+  assert.match(css,/grid-template-columns:minmax\(0,26fr\) minmax\(0,44fr\) minmax\(0,30fr\)/);
+  assert.match(css,/\.home-practice\{[\s\S]*?width:min\(100%,360px\)/);
+  assert.match(css,/\.home-shortcut-column\{\s*grid-area:shortcuts;display:grid/);
   const rail=html.match(/<div class="home-shortcut-column">([\s\S]*?)<\/div>/)?.[1];
   assert.ok(rail);
   assert.equal((rail.match(/data-home-action="/g)||[]).length,7);
 });
-
 
 test('the four secondary homepage actions are diamonds and meditation/learning/demon domain are wide rectangles',()=>{
   const diamonds=['path','rank','store','quest'],wide=['meditation','learning','demon-domain'];
@@ -190,15 +186,16 @@ test('the four secondary homepage actions are diamonds and meditation/learning/d
   }
   assert.equal((html.match(/home-shortcut--diamond"/g)||[]).length,4);
   assert.equal((html.match(/home-shortcut--wide"/g)||[]).length,3);
-  assert.match(css,/\.home-shortcut--diamond::before\s*\{[^}]*transform:rotate\(45deg\)/s);
-  assert.match(css,/\.home-shortcut--wide\s*\{[^}]*width:100%!important/s);
-  assert.match(css,/\.home-shortcut--wide\s*\{[^}]*max-width:175px!important/s);
-  assert.match(css,/@media \(orientation:landscape\)\s*\{\s*body\.ui-cleanup #page-home \.home-shortcut-column\{/);
-  assert.match(css,/@media \(orientation:portrait\)\s*\{\s*body\.ui-cleanup #page-home \.home-shortcut-column\{/);
+  assert.match(css,/\.home-shortcut--diamond::before\s*\{[^}]*rotate\(45deg\)/s);
+  assert.match(css,/\.home-shortcut--wide\s*\{[^}]*width:100%/s);
+  assert.match(css,/\.home-shortcut--wide\s*\{[^}]*max-width:none/s);
+  assert.match(css,/@media \(orientation:landscape\) and \(max-width:899px\)/);
+  assert.match(css,/@media \(orientation:portrait\)/);
   assert.match(css,/pointer-events:none;/);
   assert.match(css,/touch-action:manipulation/);
   assert.match(css,/prefers-reduced-motion:reduce/);
 });
+
 
 
 test('landscape has four utility diamonds and three full-width stacked meditation, learning and demon domain buttons',()=>{
@@ -210,18 +207,14 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.ok(left&&right);
   assert.deepEqual([...left.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['path','rank','store']);
   assert.deepEqual([...right.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['quest','meditation','learning','demon-domain']);
-  const v7=css.slice(css.indexOf('/* v7 FINAL orientation-specific overrides.'));
-  const landscape=v7.slice(v7.indexOf('@media (orientation:landscape){'));
-  assert.match(landscape,/"stones stones"\s*"path quest"\s*"rank store"\s*"\. \."\s*"meditation meditation"\s*"learning learning"/);
-  assert.match(landscape,/"stones stones stones stones"\s*"path rank quest store"\s*"\. \. \. \."\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"/);
-  assert.match(landscape,/"learning learning"\s*"demon demon"/);
-  assert.match(landscape,/"learning learning learning learning"\s*"demon demon demon demon"/);
-  assert.match(landscape,/\.home-shortcut--wide\{\s*width:100%!important;\s*max-width:none!important/);
-  assert.match(landscape,/\.home-shortcut--wide\{[^}]*flex-direction:row!important/s);
-  assert.match(landscape,/\.home-shortcut-column>\.home-wireframe-rail\{\s*display:contents!important/);
-  assert.match(html,/home-wireframe\.css\?v=20261201-home-original-restore/);
+  assert.match(css,/"stones stones"\s*"path quest"\s*"rank store"\s*"meditation meditation"\s*"learning learning"\s*"demon demon"/);
+  assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
+  assert.match(css,/\.home-shortcut--wide\{[^}]*width:100%;[^}]*max-width:none;[^}]*flex-direction:row/s);
+  assert.match(css,/\.home-wireframe-rail\{display:contents\}/);
+  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage1/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
+
 
 test('spirit-stone readout formats actual signed-in stats, tracks changes, and clears on account switch',()=>{
   assert.match(js,/player\?\.stats\?\.gold/);
@@ -243,18 +236,16 @@ test('spirit-stone readout formats actual signed-in stats, tracks changes, and c
 });
 
 
-test('reference: landscape uses two wide rows, portrait retains scene and places progress below practice',()=>{
-  const v7=css.slice(css.indexOf('/* v7 FINAL orientation-specific overrides.'));
-  assert.match(v7,/@media \(orientation:landscape\) and \(min-width:900px\)/);
-  assert.match(v7,/"path rank quest store"\s*"\. \. \. \."\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"/);
-  assert.match(v7,/--home-wide-height:clamp\(62px,10dvh,92px\)/);
-  assert.match(v7,/grid-template-areas:[\s\S]*"realm realm realm"\s*"left emblem right"\s*"practice practice practice"\s*"daily daily daily"\s*"records records records"\s*"learning learning learning"!important/);
-  assert.match(v7,/\.home-profile-column\{\s*display:contents!important/);
-  assert.match(v7,/\.home-shortcut-column>\.home-wireframe-rail\.is-right\{\s*grid-area:right!important/);
+
+test('two approved orientations keep trial/free quiz and the three activity rows',()=>{
+  assert.match(css,/--home-cta-height:64px/);
+  assert.match(css,/--home-cta-height:54px/);
+  assert.match(css,/#btn-home-free-quiz\{[^}]*min-height:44px/s);
+  assert.match(css,/"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
+  assert.match(css,/"realm realm realm"\s*"left emblem right"\s*"practice practice practice"\s*"daily daily daily"\s*"records records records"\s*"learning learning learning"/);
   assert.match(html,/id="btn-home-start"[^>]*onclick="startQuizFlow\(\)"/);
   assert.ok(html.indexOf('id="home-trial-ecology-image"')<html.indexOf('id="btn-home-start"'));
-  assert.equal((html.match(/data-home-action="meditation"/g)||[]).length,1);
-  assert.equal((html.match(/data-home-action="learning"/g)||[]).length,1);
+  for(const action of ['meditation','learning','demon-domain'])assert.equal((html.match(new RegExp('data-home-action="'+action+'"','g'))||[]).length,1);
 });
 
 test('home bonus shows real available mastery only, no syncing label or cross-account value',()=>{

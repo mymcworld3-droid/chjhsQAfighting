@@ -1,0 +1,7 @@
+# Stage 1 layout implementation (pending CI/visual acceptance)
+Base: 5160c263e5ed5e12d42addc0807fdb545def3228. Design freeze: c0b715b. Approved 29 assets imported and SHA-256 checked in CI (aecff76). Static resource manifest updated and CI verified (f6e2df8).
+- Replace 1,251-line home-only stylesheet with one scoped layout base and two orientation variants; short landscape is a compatibility compression, not another design. Wide layout 26:44:30, portrait full-width realm + 3/4 side actions + trial/free + existing daily/records/learning; existing currency output is placed at the realm's upper right on portrait without cloning it. 44px minimum target, no forced overflow hidden, empty task/learning tracks removed.
+- index.html changes only homepage stylesheet cache key. All original DOM IDs, events, data sources, scripts, header/footer/nav and shared CSS unchanged. No new game mechanics, API, reward or synchronization changes.
+- Old scenic skin retained in this layout phase; approved artwork connection and portal skin are stage 2, full visual polish stage 3. No new design proposal.
+- Existing old visual selector snapshots changed to the frozen layout contracts. Preserve action/data/account/biome/quest tests. Static capture of pinned base and branch and comparisons in isolated CI; not authenticated gameplay or iOS Safari.
+- CI run 46697365222 verified 29 SHA-256 but failed installing Playwright on ubuntu-latest (26.04); pinned ubuntu-24.04. New audit CI must be checked; existing 3 failures on main recorded in STAGE0-AUDIT.md. No deployment/merge.
