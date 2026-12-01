@@ -80,7 +80,7 @@ function validateMovement(match,s){
   const pos=g.spawn.map((p,i)=>({...p,uid:actors[i].uid,hp:1,positionRevision:0}));
   const end=s.phase==='active'?s.events.length:s.events.length-1;
   if(end<1||end-1>MAX_EVENTS-2)fail('即時切磋事件數量無效');
-  let pending=[];
+  let pending=[],lastVitals=null;
   for(let i=1;i<end;i++){
     const e=s.events[i],a=pos.find(p=>p.uid===e.uid);
     if(e.type==='attack-intent'){
@@ -94,9 +94,9 @@ function validateMovement(match,s){
         e.changes.some((v,i)=>v.uid!==pos[i].uid||!Rules.inside(g,v)||Rules.blocked(g,v)||
           v.positionRevision!==pos[i].positionRevision+(equalPoint(v,pos[i])?0:1)||
           !Number.isSafeInteger(v.hp)||v.hp<0||v.hp>actors[i].maxHp||!Number.isSafeInteger(v.shield)||v.shield<0||v.shield>actors[i].maxHp)||
-        equalPoint(e.changes[0],e.changes[1]))fail('即時切磋攻擊結果無效');
+        (e.changes.every(v=>v.hp>0)&&equalPoint(e.changes[0],e.changes[1])))fail('即時切磋攻擊結果無效');
       for(let j=0;j<2;j++)Object.assign(pos[j],point(e.changes[j]),{positionRevision:e.changes[j].positionRevision});
-      pending=[];continue;
+      lastVitals=e.changes;pending=[];continue;
     }
     if(pending.length||s.movementVersion!==MOVEMENT_VERSION||e.type!=='move'||!a||e.atMs>=s.deadlineMs||
       !Array.isArray(e.path)||e.path.length<2||e.path.length>MAX_STAMINA+1||
@@ -113,9 +113,10 @@ function validateMovement(match,s){
     Object.assign(a,point(e.path.at(-1)),{positionRevision:e.positionRevision});
   }
   if(actors.some((a,i)=>!equalPoint(a,pos[i])||a.positionRevision!==pos[i].positionRevision))fail('即時切磋位置資料無效');
+  if(lastVitals&&actors.some((a,i)=>a.hp!==lastVitals[i].hp||a.shield!==lastVitals[i].shield))fail('即時切磋生命事件不一致');
   const q=s.pendingAttack;
   if(pending.length!==(q?1:0)||q&&(s.phase!=='active'||q.sequence!==pending[0].sequence||q.uid!==pending[0].uid||
-    q.resolveAtMs!==pending[0].atMs+ATTACK_WINDOW_MS||q.effect?.pairable!==true||q.effect.cost!==pending[0].cost||
+    q.resolveAtMs!==pending[0].atMs+ATTACK_WINDOW_MS||q.resolveAtMs>=s.deadlineMs||q.effect?.pairable!==true||q.effect.cost!==pending[0].cost||
     !Array.isArray(q.effect.effects)||q.effect.effects.length!==2||q.effect.effects.some((v,i)=>v.uid!==actors[i].uid||!equalPoint(v,actors[i])||
       !Number.isSafeInteger(v.hp)||v.hp<0||v.hp>actors[i].maxHp||!Number.isSafeInteger(v.shield)||v.shield<0||v.shield>actors[i].maxHp)))fail('即時切磋待結算攻擊無效');
 }

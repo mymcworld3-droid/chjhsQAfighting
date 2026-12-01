@@ -401,3 +401,48 @@ test('B14 D1 cross-instance simultaneous cast and duplicate receipt; isolated pe
   h.set(at+180000);const terminal=await h.state('u2');assert.equal(terminal.settlement.reason,'time-limit');assert.equal(terminal.settlement.winner,'draw');
   assert.deepEqual(await Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data())),before);
 });
+
+function equip(db,uid,id,level=20){
+  const M=require('../public/cultivation/manual-rules.js');
+  db.records.set('tacticalManuals/'+uid,{weaponIds:[id,null],books:{[id]:{exp:M.totalExpForLevel(level)}}});
+}
+test('B14 existing chain fist can advance into dead target tile and still settle; round focus remains deferred',async()=>{
+  const db=database();equip(db,'u1','body-dragon');
+  const h=await setup(db);await approach(h);
+  await moving(h,'u1',moveBody(h,'u1',3,3,1));match(h).realtime.actors[1].hp=1;
+  await assert.rejects(attacking(h,'u1',attackBody(h,'u1',3,3,2,'dragon-roar')),e=>e.status===409);
+  const v=(await attacking(h,'u1',attackBody(h,'u1',4,3,2,'dragon-guard'))).state;
+  assert.equal(v.phase,'finished');assert.equal(v.settlement.winner,'u1');assert.equal(energy(v,'u2').hp,0);
+  assert.equal(energy(v).x,4);assert.equal(energy(v,'u2').x,4);assert.equal(energy(v).positionRevision,3);
+  assert.deepEqual((await h.state('u2')).settlement,v.settlement);
+});
+test('B14 displacement updates opponent position revision and rejects stale move; no overlapping live actors',async()=>{
+  const db=database();equip(db,'u1','sword-wind');
+  const h=await setup(db);await approach(h);
+  const v=(await attacking(h,'u1',attackBody(h,'u1',4,3,1,'wind-thousand'))).state;
+  assert.equal(v.pendingAttack,undefined);assert.equal(energy(v,'u2').x,6);assert.equal(energy(v,'u2').positionRevision,2);
+  assert.notEqual(energy(v).x,energy(v,'u2').x);
+  await assert.rejects(moving(h,'u2',moveBody(h,'u2',5,3,1)),e=>e.status===409);
+  const next=await moving(h,'u2',moveBody(h,'u2',5,3,2));assert.equal(energy(next.state,'u2').x,5);
+});
+test('B14 instantaneous time weapon objects persist and feed later unlocked attack; no turn advancement',async()=>{
+  const db=database();equip(db,'u1','sword-time');
+  const h=await setup(db);await approach(h);
+  const snapshots=match(h).powerSnapshots[0];
+  assert.ok(snapshots.skillStats['time-slash']);assert.ok(snapshots.skillStats['time-double']);
+  await assert.rejects(attacking(h,'u1',attackBody(h,'u1',4,3,1,'time-double')),e=>e.status===409);
+  const a=(await attacking(h,'u1',attackBody(h,'u1',4,3,1,'time-slash'))).state;
+  assert.ok(Object.keys(a.weaponObjects).length);assert.equal(a.pendingAttack,undefined);
+  const b=(await attacking(h,'u1',attackBody(h,'u1',4,3,1,'time-double'))).state;
+  assert.ok(energy(b,'u2').hp<energy(a,'u2').hp);assert.equal(b.pendingAttack,undefined);
+  assert.equal(energy(b).stamina,9-snapshots.skillStats['time-slash'].cost-snapshots.skillStats['time-double'].cost);
+  assert.equal((await h.state('u1')).sequence,b.sequence);
+});
+test('B14 accepted hit near deadline cannot regenerate or execute after KO; forged terminal HP fails closed',async()=>{
+  const h=await setup();await approach(h);match(h).realtime.actors[1].hp=400;
+  h.set(at+179950);const v=(await attacking(h,'u1',attackBody(h,'u1',4,3))).state;
+  assert.equal(v.phase,'finished');assert.equal(v.settlement.finishedAtMs,at+179950);
+  h.set(at+180000);assert.equal(energy(await h.state('u2')).stamina,8);
+  match(h).realtime.actors[1].hp=1;
+  await assert.rejects(h.state('u1'),e=>e.status===409);
+});
