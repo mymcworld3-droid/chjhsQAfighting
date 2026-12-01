@@ -149,7 +149,7 @@ test('portrait keeps the full-width realm and places all learning records below 
   assert.match(portrait,/\.home-shortcut-column>\.home-wireframe-rail \.home-wireframe-shortcut:first-child\{\s*border-radius:12px 12px 0 0!important/);
   assert.doesNotMatch(v7,/position:fixed!important/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261125-portrait-progress-below-free-quiz-v8/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage1/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -219,7 +219,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(landscape,/\.home-shortcut--wide\{\s*width:100%!important;\s*max-width:none!important/);
   assert.match(landscape,/\.home-shortcut--wide\{[^}]*flex-direction:row!important/s);
   assert.match(landscape,/\.home-shortcut-column>\.home-wireframe-rail\{\s*display:contents!important/);
-  assert.match(html,/home-wireframe\.css\?v=20261125-portrait-progress-below-free-quiz-v8/);
+  assert.match(html,/home-wireframe\.css\?v=20261201-sect-home-stage1/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -255,4 +255,30 @@ test('reference: landscape uses two wide rows, portrait retains scene and places
   assert.ok(html.indexOf('id="home-trial-ecology-image"')<html.indexOf('id="btn-home-start"'));
   assert.equal((html.match(/data-home-action="meditation"/g)||[]).length,1);
   assert.equal((html.match(/data-home-action="learning"/g)||[]).length,1);
+});
+
+test('stage one defines scoped responsive content geometry without replacing the existing shortcut skin',()=>{
+  const stage=css.slice(css.indexOf('/* Sect home redesign V1.0'));
+  assert.ok(stage.startsWith('/* Sect home redesign V1.0'));
+  assert.match(stage,/min-width:1100px/);
+  assert.match(stage,/grid-template-columns:minmax\(0,1fr\) minmax\(0,2fr\) minmax\(0,1fr\)!important/);
+  assert.match(stage,/min-width:768px\) and \(max-width:1099px/);
+  assert.match(stage,/grid-template-areas:"emblem shortcuts" "realm realm"!important/);
+  assert.match(stage,/max-width:767px/);
+  assert.match(stage,/grid-template-areas:"emblem" "shortcuts" "realm"!important/);
+  assert.match(stage,/height:auto!important/);
+  assert.match(stage,/orientation:portrait/);
+  assert.match(stage,/width:min\(100%,520px\)!important/);
+  assert.match(stage,/min-height:max\(44px,clamp\(52px,9dvh,82px\)\)!important/);
+  // Check every added selector, including comma-separated selector groups.
+  const clean=stage.replace(/\/\*[\s\S]*?\*\//g,'');
+  for(const match of clean.matchAll(/([^{}]+)\{/g)){
+    const selectors=match[1].trim();
+    if(selectors.startsWith('@media'))continue;
+    for(const selector of selectors.split(',')){
+      assert.ok(selector.trim().startsWith('body.ui-cleanup #page-home'),selector);
+      assert.doesNotMatch(selector,/\b(?:nav|header|footer)\b|home-shortcut--diamond|home-wireframe-shortcut/);
+    }
+  }
+  assert.doesNotMatch(stage,/position:fixed|z-index|pointer-events|background:|border-radius:/);
 });
