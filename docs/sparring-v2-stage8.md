@@ -9,3 +9,5 @@
 首輪CI：B8投影測試通過；三個原玩法測試因共用函式新增條件的位置而失敗。補強保留原 canQuestion、preload guard、close 清理順序，並禁止預覽進入正式結算、隱藏工具操作，加上背景讀取失敗退避。
 
 B8補驗收：前次完整log確認測試記憶體doc沒有set；改用既有records fixture。唯讀配置沿用原入口，顯示鎖定武器/技能且無修改按鈕。HUD ResizeObserver 更新答題modal頂端，等版號/時間防倒退；補控制幾何、唯讀、答題HUD、重新進入及帳號切換測試。未通過前不進B9。
+
+獨立 B8 CI：使用既有實際local API/Playwright/舞台iframe測試入口，新增 TACTICAL_SPARRING_ONLY；原完整回歸仍照常執行。完整測試中 A5 與 B8 fixture 之間還原初始DB，避免其他測試的成員/限流紀錄干擾。補預覽錯誤診斷，不弱化任何驗收斷言。

@@ -18,8 +18,11 @@ module.exports=async function({make,db,rooms,assert,path,output}){
   const inputs=[{matchId:room.matchId,seatId:r.seatId},{matchId:room.matchId,seatId:b.seatId}];
   try{
     for(const [i,v] of [x,y].entries()){
+      await v.evaluate(()=>{window.showToast=message=>{window.__sparringTestError=String(message);};});
+      console.log('B8 opening viewer',i);
       assert.equal(await v.evaluate(input=>window.openTacticalCombat('sparring-preview',input),inputs[i]),false);
-      assert.equal(await v.evaluate(async input=>{window.QA_SPARRING_PUBLIC_ENABLED=true;return window.openTacticalCombat('sparring-preview',input);},inputs[i]),true);
+      const opened=await v.evaluate(async input=>{window.QA_SPARRING_PUBLIC_ENABLED=true;return window.openTacticalCombat('sparring-preview',input);},inputs[i]);
+      assert.equal(opened,true,await v.evaluate(()=>window.__sparringTestError||'preview did not open'));
       await v.locator('#tactical-combat[data-battle-shell-mode="sparring"] canvas').waitFor();
       await v.waitForFunction(()=>{const root=document.querySelector('#tactical-combat');return getComputedStyle(root.querySelector('[data-sparring-vitals]')).display==='grid'&&getComputedStyle(root.querySelector('.tc-quarter-action')).position==='absolute';});
       const layout=await v.evaluate(()=>{
@@ -42,8 +45,10 @@ module.exports=async function({make,db,rooms,assert,path,output}){
       await v.locator('#tactical-combat [data-loadout-toggle]').click();
       await v.screenshot({path:path.join(output,i?'sparring-b8-landscape.png':'sparring-b8-portrait.png')});
     }
+    console.log('B8 geometry and readonly configuration passed');
     assert.equal(await x.locator('#tactical-combat [data-weapon-choice]').count(),1);
     assert.equal(await y.locator('#tactical-combat .tc-rw-outer [data-wheel-action="attack"]').count(),1);
+    console.log('B8 opening first question');
     await x.locator('#tactical-combat [data-quiz]').click();
     await x.locator('#tactical-combat [data-choice]').first().waitFor();
     assert.ok(await x.locator('#tactical-combat [data-sparring-vitals]').isVisible());

@@ -1002,7 +1002,15 @@ async function main(){
     if(process.env.TACTICAL_PVP_ONLY){await sharedPvpChecks();assert.deepEqual(errors,[]);return;}
     // The focused battle-layout job does not run the separate legacy
     // navigation/quiz harness, which has its own entry mode and fixtures.
+    if(process.env.TACTICAL_SPARRING_ONLY){
+      await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
+      assert.deepEqual(errors,[]);return;
+    }
+    const sparringCheckpoint=structuredClone([...sparringDb.records]);
     await require('./test-sparring-lobby-browser.cjs')({browser,base,output,assert,path});
+    // Each integration fixture starts with a clean independent database.
+    // No previous room membership, operation receipts or rate counters.
+    sparringDb.records.clear();for(const [k,v] of sparringCheckpoint)sparringDb.records.set(k,v);
     await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
     if(!process.env.TACTICAL_SKETCH_ONLY)await modeEntryChecks();
     if(process.env.TACTICAL_NAV_ONLY){assert.deepEqual(errors,[]);return;}
