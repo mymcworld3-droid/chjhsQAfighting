@@ -103,7 +103,8 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
     await x.waitForFunction(()=>window.__sparringReturned===true);
     assert.equal((await run('u1','status')).room,null);
     assert.equal((await run('u2','status')).room.status,'finished');
-    await y.locator('#tactical-combat [data-close]').click();
+    // Reopening emulates reconnect; the terminal modal intentionally disables
+    // the background close button while a result is displayed.
     assert.equal(await y.evaluate(input=>window.openTacticalCombat('sparring-preview',input),inputs[1]),true);
     await y.locator('#tactical-combat [data-modal] [data-exit]').waitFor();
     await y.locator('#tactical-combat [data-modal] [data-exit]').click();
@@ -111,6 +112,7 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
     assert.equal((await run('u2','status')).room,null);
     assert.equal(db.records.get(rooms.COLLECTIONS.rooms+'/'+room.id).status,'closed');
     console.log('B10 server settlement, winner and loser UI, independent lobby return and terminal reconnect passed');
+    assert.equal(await y.evaluate(input=>window.openTacticalCombat('sparring-preview',input),inputs[1]),true);
     await y.evaluate(()=>{sessionStorage.testUid='u3';window.dispatchEvent(new Event('xiuxian:sparring-auth-changed'));});
     await y.locator('#tactical-combat').waitFor({state:'hidden'});
     console.log('B8 portrait and landscape shared controls, readonly weapons, dual vitals, quiz overlay and resume passed.');
