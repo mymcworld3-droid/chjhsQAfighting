@@ -14,6 +14,10 @@ const Ledger=require('./adaptive-learning-engine-beta-study-ledger.cjs');
 const Reports=require('./adaptive-learning-engine-beta-report.cjs');
 const {betaCompensation}=require('./question-report-api.cjs');
 const Gold=require('./public/cultivation/answer-gold-rules.js');
+const Growth=require('./public/cultivation/nascent-growth.js');
+const Manuals=require('./public/cultivation/manual-rules.js');
+const AnswerBonus=require('./public/cultivation/answer-cultivation-bonus.js');
+const Quest=require('./public/cultivation/quest-rules.js');
 const withdrawn=e=>['queue-governance-unavailable','queue-rights-unavailable','queue-evidence-changed','queue-reference-withdrawn','queue-source-withdrawn','queue-question-boundary-mismatch','queue-question-scope-mismatch','queue-signed-evidence-unavailable','scope-graph-changed','reference-evidence-changed','reference-personal-boundary','reference-concept-unconfirmed','reference-concept-unresolved','teacher-scope-changed','teacher-scope-forbidden','teacher-scope-unavailable'].includes(e?.code);
 const VERSION='beta-queue-v1',LEASE_MS=60000,MAX_RETRIES=3,MAX_ACTIVE=10;
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -490,11 +494,23 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
       const userRef=db.collection('users').doc(owner),user=await read(tx,userRef);
       if(user?.gameSettings?.sourceMode==='adaptive'&&user.gameSettings.adaptiveScopeId===scopeId){
        const stats=user.stats||{},number=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0,score=number(stats.totalScore);
-       const cultivation=g.correct?(score>=80?2:1):0,gold=g.correct?Gold.perCorrect(score):0;
+       let cultivation=0;
+       const gold=g.correct?Gold.perCorrect(score):0,patch={};
+       // Reuse account-wide bonuses rather than a second adaptive-only counter.
+       // These reads and the quest/bonus writes share the terminal receipt's
+       // D1 CAS transaction; the replay path above never consumes them again.
+       if(g.correct){
+        const manual=await read(tx,db.collection('tacticalManuals').doc(owner));
+        const base=(score>=80?2:1)+Growth.cultivation(user,'solo');
+        const bonus=AnswerBonus.award(stats.answerCultivationV1,base,true,AnswerBonus.maxedWeapons(manual,Manuals));
+        cultivation=bonus.gain;
+        patch['stats.answerCultivationV1']=bonus.state;
+        patch.questProgress=Quest.recordEvent(user.questProgress,'solo',Quest.dateKey(new Date(at)));
+       }
        reward={cultivation,gold};
-       // Beta errors do not deduct resources; advanced game bonuses remain out
-       // of this initial integration. Keep unrelated stats untouched.
-       tx.update(userRef,{'stats.totalScore':score+cultivation,'stats.gold':number(stats.gold)+gold,
+       // Incorrect adaptive answers still do not deduct resources. Mastery
+       // lives in the adaptive ledger, not a duplicate legacy learning ledger.
+       tx.update(userRef,{...patch,'stats.totalScore':score+cultivation,'stats.gold':number(stats.gold)+gold,
         'stats.totalAnswered':number(stats.totalAnswered)+1,'stats.totalCorrect':number(stats.totalCorrect)+(g.correct?1:0)});
       }
      }

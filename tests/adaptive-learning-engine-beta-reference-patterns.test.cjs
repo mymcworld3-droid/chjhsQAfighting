@@ -1127,7 +1127,9 @@ test('activated adaptive scope grants base cultivation and gold exactly once acr
  const {value,unit}=d.entry.question.answer;
  const results=await Promise.all([d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit}),other.finishStudy(id,1,p.presentationId,'answer',{value,unit})]);
  a.deepEqual(results[0],results[1]);a.deepEqual(results[0].reward,{cultivation:2,gold:30});
- a.deepEqual((await d.db.doc('users/u1').get()).data().stats,{totalScore:82,gold:37,totalAnswered:5,totalCorrect:4,unrelated:123});
+ const updated=(await d.db.doc('users/u1').get()).data();
+ a.deepEqual(updated.stats,{totalScore:82,gold:37,totalAnswered:5,totalCorrect:4,unrelated:123,answerCultivationV1:{version:1,carry:0,progress:1,remaining:0}});
+ a.equal(updated.questProgress.totals.solo,1);
  await a.rejects(other.finishStudy(id,1,p.presentationId,'skip'),e=>e.code==='study-idempotency-conflict');
  const foreign=await d.service.forRequest({uid:'u2'});await a.rejects(foreign.finishStudy(id,1,p.presentationId,'answer',{value,unit}),e=>e.code==='study-presentation-unavailable');
  a.equal((await d.db.doc('users/u2').get()).data().stats,undefined);
@@ -1142,4 +1144,28 @@ test('game-bound presentations cannot settle through solo API or a different con
  await a.rejects(d.db.runTransaction(tx=>d.api.finishStudy(id,1,p.presentationId,'answer',{value:4,unit:''},{tx,binding})),e=>e.code==='study-game-binding-changed');
  const {value,unit}=d.entry.question.answer;
  a.equal((await d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit})).result,'correct');
+});
+
+test('adaptive game settlement consumes shared insight once; mode switch never credits a practice answer',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId;
+ await d.db.doc('users/u1').update({stats:{totalScore:80,gold:7,totalAnswered:4,totalCorrect:3,answerCultivationV1:{version:1,carry:0,progress:0,remaining:2}}});
+ await d.sc.activeMode(id,1);
+ await d.prepare('insight-study',Queue.studySessionId(id,1));
+ const p=(await d.api.nextStudy(id,1)).question,other=await d.restart().forRequest({uid:'u1'});
+ const {value,unit}=d.entry.question.answer;
+ const results=await Promise.all([d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit}),other.finishStudy(id,1,p.presentationId,'answer',{value,unit})]);
+ a.deepEqual(results[0],results[1]);a.deepEqual(results[0].reward,{cultivation:4,gold:30});
+ const updated=(await d.db.doc('users/u1').get()).data();
+ a.equal(updated.stats.totalScore,84);a.equal(updated.stats.answerCultivationV1.remaining,1);a.equal(updated.questProgress.totals.solo,1);
+ const f2=await fixture(),d2=await durableFixture(f2),id2=d2.input.scopeId;
+ await d2.db.doc('users/u1').update({stats:{totalScore:80,gold:7,totalAnswered:4,totalCorrect:3}});
+ await d2.sc.activeMode(id2,1);
+ await d2.prepare('switch-study',Queue.studySessionId(id2,1));
+ const p2=(await d2.api.nextStudy(id2,1)).question;
+ await d2.db.doc('users/u1').update({'gameSettings.sourceMode':'focused'});
+ const v2=d2.entry.question.answer;
+ const result=await d2.api.finishStudy(id2,1,p2.presentationId,'answer',{value:v2.value,unit:v2.unit});
+ a.equal(result.result,'correct');a.equal(result.reward,undefined);
+ const switched=(await d2.db.doc('users/u1').get()).data();
+ a.deepEqual(switched.stats,{totalScore:80,gold:7,totalAnswered:4,totalCorrect:3});a.equal(switched.questProgress,undefined);
 });

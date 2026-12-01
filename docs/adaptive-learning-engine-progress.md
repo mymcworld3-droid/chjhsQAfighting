@@ -555,3 +555,5 @@
 ### 遊戲模式整合續接（2026-12-01）
 - 基準 e7e8663 已有跨裝置模式/範圍保存及修行基礎獎勵交易；21 checks 成功，mobile-battle 失敗在修行領題 fixture 的 JSON Content-Type。補明確 header，保留原測試。
 - 新增內部 gameBinding：選題只允許戰場現有單選格式；同一 owner/scope 只保留一份 active，轉換場景重新綁定，舊畫面不能結算；戰鬥結算可在 A 同一交易使用既有簽署驗證、學習 ledger，不再發修行基礎獎勵。普通 study API 無法傳入 game transaction；尚待接上實際戰場及副本，不宣稱已完成。CI待查。
+
+- 修行進階結算重用元嬰修為、武器精通/頓悟與 solo 任務計數，與既有終結 receipt 同一 D1 交易；新增共享頓悟跨裝置重送及切換其他模式不給獎勵測試。同步瀏覽器 fixture 的 JSON header 行為及 active HTTP 200、scope id/revision 斷言。保留 gameBinding 的戰鬥隔離，不以此宣稱試煉／副本已接通；未實作錯題獎勵追回。未呼叫模型、未改正式資料、不部署 Render；新 CI 待查。
