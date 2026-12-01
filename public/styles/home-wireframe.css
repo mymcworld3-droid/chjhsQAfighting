@@ -1248,3 +1248,102 @@ body.ui-cleanup #page-home .home-shortcut-column .home-wide-actions>.home-shortc
 @media (orientation:portrait){
   body.ui-cleanup #page-home .home-shortcut-column>.home-wireframe-rail.is-right .home-wireframe-shortcut{min-height:clamp(46px,7.3dvh,64px)!important}
 }
+
+/* Sect home redesign V1.0 — stage 1: content geometry only.
+   Keep the existing navigation, shortcut skin, DOM and event bindings intact.
+   Scene art/circle and individual panel styling belong to later stages. */
+@media (orientation:landscape) and (min-width:1100px){
+  body.ui-cleanup #page-home>.home-layout,
+  body.ui-cleanup #page-home>.home-layout:has(>#quest-spotlight-slot[hidden]){
+    --home-scene-size:min(520px,48dvh,43vw);
+    grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)!important;
+    grid-template-areas:"realm emblem shortcuts"!important;
+    column-gap:clamp(12px,2vw,28px)!important;
+    align-items:start!important;
+  }
+  body.ui-cleanup #page-home .home-trial-column>.home-practice{
+    max-width:min(100%,520px)!important;
+  }
+}
+/* Mid-width landscape: keep the trial and all seven shortcuts together,
+   moving supporting records below rather than squeezing three tracks. */
+@media (orientation:landscape) and (min-width:768px) and (max-width:1099px){
+  body.ui-cleanup #page-home>.home-layout,
+  body.ui-cleanup #page-home>.home-layout:has(>#quest-spotlight-slot[hidden]){
+    --home-scene-size:min(400px,43dvh,48vw);
+    grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;
+    grid-template-areas:"emblem shortcuts" "realm realm"!important;
+    grid-template-rows:auto auto!important;
+    gap:14px!important;
+  }
+  body.ui-cleanup #page-home .home-trial-column>.home-practice{
+    max-width:min(100%,420px)!important;
+  }
+}
+/* Short, narrow landscape can scroll through content, not under the nav.
+   The shortcut grid keeps its existing action order and button treatment. */
+@media (orientation:landscape) and (max-width:767px){
+  body.ui-cleanup #page-home>.home-layout,
+  body.ui-cleanup #page-home>.home-layout:has(>#quest-spotlight-slot[hidden]){
+    --home-scene-size:min(300px,55vw);
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"emblem" "shortcuts" "realm"!important;
+    grid-template-rows:auto auto auto!important;
+    gap:12px!important;
+  }
+  body.ui-cleanup #page-home .home-trial-column>.home-practice{
+    max-width:min(100%,420px)!important;
+  }
+}
+@media (orientation:landscape){
+  body.ui-cleanup #page-home .home-shortcut-column{
+    height:auto!important;
+    align-content:start!important;
+    grid-template-rows:auto var(--home-diamond-size) var(--home-diamond-size)
+      8px repeat(3,var(--home-wide-height))!important;
+  }
+  body.ui-cleanup #page-home .home-trial-column,
+  body.ui-cleanup #page-home .home-profile-column{
+    gap:clamp(8px,1.4dvh,14px);
+  }
+}
+@media (orientation:landscape) and (min-width:900px){
+  body.ui-cleanup #page-home .home-shortcut-column{
+    grid-template-rows:auto var(--home-diamond-size) 8px repeat(3,var(--home-wide-height))!important;
+  }
+}
+/* Portrait retains the existing flanking shortcut rails. The primary action
+   uses the full content width on small screens; no shortcut restyling. */
+@media (orientation:portrait){
+  body.ui-cleanup #page-home .home-practice{
+    width:min(100%,520px)!important;
+    max-width:100%!important;
+  }
+  body.ui-cleanup #page-home .home-realm-emblem{
+    min-width:0!important;
+    width:100%!important;
+  }
+}
+body.ui-cleanup #page-home .home-practice #btn-home-start{
+  min-height:max(44px,clamp(52px,9dvh,82px))!important;
+}
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+body.ui-cleanup #page-home .home-profile-column,
+body.ui-cleanup #page-home .home-trial-column,
+body.ui-cleanup #page-home .home-shortcut-column,
+body.ui-cleanup #page-home .home-daily-progress,
+body.ui-cleanup #page-home .home-records{
+  min-width:0;
+}
+body.ui-cleanup #page-home #xiuxian-score,
+body.ui-cleanup #page-home #xiuxian-next,
+body.ui-cleanup #page-home #home-spirit-stones-count{
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
