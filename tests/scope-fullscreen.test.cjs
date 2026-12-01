@@ -90,7 +90,8 @@ test('full-screen studio reparents original selectors and persistent selected li
   assert.match(studio,/\$\('ss-cart-body'\)\.append\(cartSource\)/);
   assert.match(studio,/scopeBody\.prepend\(block\)/);
   assert.match(studio,/window\.renderSelectedUnitsList = wrapped/);
-  assert.match(studio,/const result = await window\.saveProfile\?\.\(saveButton\)/);
+  assert.match(studio,/const result = adaptive \? await studio\.adaptiveSave\?\.\(\) : await window\.saveProfile\?\.\(saveButton\)/);
+  assert.doesNotMatch(css,/#scope-studio\[data-adaptive-inline\][^{]*#ss-foot-actions/);
   assert.match(studio,/if \(result !== true\)/);
   assert.match(studio,/window\.confirm\('/);
   assert.doesNotMatch(studio,/ss-cart-note|複習提示/);

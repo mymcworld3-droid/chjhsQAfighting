@@ -81,6 +81,7 @@ export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart,
  root.append(wrap);render();
  if(sharedFooter){save.hidden=true;activateMode.hidden=true;}
  const dispose=()=>{alive=false;closePractice();png=null;image.removeAttribute('src');};dispose.restoreScope=restore;
+ dispose.saveError=()=>status.textContent;
  dispose.canSave=()=>alive&&active()&&!busy&&parts.length>0;
  dispose.saveForGame=()=>action(async()=>{const current=currentPart(),next=structuredClone(parts);if(current){const i=next.findIndex(p=>p.selection.bookId===current.selection.bookId);if(i>=0)next[i]=current;else{if(next.length>=8){tell('最多八本教材');return false;}next.push(current);}}
   const r=await call('save',{scope:{scopeId:saved?.scopeId||null,expectedRevision:saved?.revision||0,parts:next,teacher}});restore(r.scope);

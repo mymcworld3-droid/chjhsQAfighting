@@ -9,7 +9,7 @@ let generation=0,context=false,timer=null,allowedUid='',allowedPhase='',bound=fa
 let controller=null,disposeEditor=null,previousMode='focused',wantsAdaptive=false;
 function closePanel({restore=true}={}){
   const hadPanel=!!$(PANEL);disposeEditor?.();disposeEditor=null;$(PANEL)?.remove();$(CART)?.remove();
-  const studio=$('scope-studio');if(studio){delete studio.dataset.adaptiveInline;delete studio.adaptiveSave;delete studio.adaptiveCanSave;const b=$('dongfu-scope-save');if(b)b.disabled=false;}
+  const studio=$('scope-studio');if(studio){delete studio.dataset.adaptiveInline;delete studio.adaptiveSave;delete studio.adaptiveCanSave;delete studio.adaptiveSaveError;const b=$('dongfu-scope-save');if(b)b.disabled=false;}
   if(hadPanel&&restore&&modeSelect()?.value==='adaptive'){modeSelect().value=previousMode;window.toggleSourceMode?.();}
   if(hadPanel)window.dispatchEvent(new Event('curriculum:scope-draft-change'));
 }
@@ -73,7 +73,7 @@ async function refresh({open=false}={}){
       modeSelect().value='adaptive';window.toggleSourceMode?.();
       disposeEditor?.();const studio=$('scope-studio'),footer=$('dongfu-scope-save');
       disposeEditor=mountScopeEditor(panel,{previewOnly,cart:$(CART),sharedFooter:!!footer,onChange:()=>window.dispatchEvent(new Event('curriculum:scope-draft-change'))});
-      studio.adaptiveSave=()=>disposeEditor?.saveForGame?.();studio.adaptiveCanSave=()=>!!disposeEditor?.canSave?.();
+      studio.adaptiveSave=()=>disposeEditor?.saveForGame?.();studio.adaptiveCanSave=()=>!!disposeEditor?.canSave?.();studio.adaptiveSaveError=()=>disposeEditor?.saveError?.();
       window.dispatchEvent(new Event('curriculum:scope-draft-change'));
     }catch(_){hide();return false;}
   }

@@ -64,7 +64,7 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null,sharedFooter
   const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'scope-editor-unavailable');
   if(!active())throw Error('closed');return data;
  }
- const message=e=>{if(active())status.textContent=e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存（D1 A 與刪除生命週期），目前仍可選取教材。':e.message==='scope-graph-changed'?'教材證據已變更，請重新載入並確認。':e.message==='stale-scope-revision'||e.message==='conflict'?'範圍已在其他裝置修改，請重新載入。':'暫時無法完成操作，請重試。';};
+ const message=e=>{if(active())status.textContent=e.message==='authentication-required'?'登入狀態已失效，請重新登入。':e.message==='beta-disabled'?'自適應服務尚未啟用。':e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存（D1 A 與刪除生命週期），目前仍可選取教材。':e.message==='scope-graph-changed'?'教材證據已變更，請重新載入並確認。':e.message==='stale-scope-revision'||e.message==='conflict'?'範圍已在其他裝置修改，請重新載入。':'暫時無法完成操作，請重試。';};
  function render(){
   tree.replaceChildren();syncChecks=update;if(!preview){update();return;}
   const g=preview.graph,map=new Map(g.concepts.map(n=>[n.id,n])),sec=new Map(g.sections.map(n=>[n.id,n])),checks=[];
@@ -151,6 +151,7 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null,sharedFooter
   }
  });
  const dispose=()=>{closed=true;++serial;abort.abort();closePractice();disposeExtra();root.replaceChildren();};
+ dispose.saveError=()=>bundleCount>0?disposeExtra.saveError?.():status.textContent;
  dispose.canSave=()=>!previewOnly&&!busy&&(bundleCount>0?!!disposeExtra.canSave?.():!!preview&&selected.size>0);
  dispose.saveForGame=async()=>{if(!dispose.canSave())return false;return bundleCount>0?await disposeExtra.saveForGame():await save({activateAfter:true});};
  return dispose;

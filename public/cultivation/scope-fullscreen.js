@@ -39,7 +39,7 @@ import { playerRepository } from './data/player-repository.js';
     if (sum) sum.textContent = adaptive ? '自適應練習 · 使用已儲存考點' : comprehensive ? '綜合練習 · 跨科隨機出題' : selected.length ? '已選 ' + selected.length + ' 個複習範圍' : '建立你的專屬修習計畫';
     if (foot) foot.textContent = changed() ? '變更尚未儲存，離開前記得儲存。' : comprehensive ? '無須挑選章節，可以直接儲存開始。' : '可跨科選擇，最多 24 個範圍。';
     if(foot&&adaptive)foot.textContent='儲存後即可啟用自適應出題範圍。';
-    if(saveButton&&opened){saveButton.disabled=saving||(adaptive&&(!studio.dataset.adaptiveInline||!studio.adaptiveCanSave?.()));}
+    if(saveButton&&opened&&adaptive){saveButton.disabled=saving||!studio.dataset.adaptiveInline||!studio.adaptiveCanSave?.();}
     const cardSummary = $('dongfu-scope-card')?.querySelector('.dongfu-collapse-summary');
     if (cardSummary) cardSummary.textContent = selected.length ? '已選 ' + selected.length + ' 個範圍 · 點擊全螢幕編輯' : '全螢幕選課 · 選章節、定考點';
     for (const id of ['ss-organize', 'ss-share']) if ($(id)) $(id).disabled = saving || !selected.length;
@@ -291,7 +291,7 @@ import { playerRepository } from './data/player-repository.js';
       const adaptive = $('set-source-mode')?.value === 'adaptive';
       const result = adaptive ? await studio.adaptiveSave?.() : await window.saveProfile?.(saveButton);
       if (result !== true) {
-        if (feedback) feedback.textContent = adaptive ? '尚未啟用，請檢查自適應範圍提示後重試。' : '尚未儲存，請確認暱稱、題庫或至少一個單元。';
+        if (feedback) feedback.textContent = adaptive ? (studio.adaptiveSaveError?.()||'尚未啟用，請檢查自適應範圍提示後重試。') : '尚未儲存，請確認暱稱、題庫或至少一個單元。';
         return;
       }
       const scopeChanged = changed();
