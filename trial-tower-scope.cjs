@@ -9,7 +9,9 @@ const RANDOM_SUBJECTS=['國文','英文','數學','公民','歷史','地理','�
 const fail=(message,status=409)=>Object.assign(new Error(message),{status});
 const clean=(v,n=240)=>String(v||'').trim().slice(0,n);
 function snapshot(user={}){
- const settings=user.gameSettings||{},profile=user.profile||{},mode=['focused','bank'].includes(settings.sourceMode)?settings.sourceMode:'random';
+ const settings=user.gameSettings||{},profile=user.profile||{};
+ if(settings.sourceMode==='adaptive')throw fail('自適應戰鬥題目尚未接入房間回合驗證；請先切換專注、綜合或題庫模式。');
+ const mode=['focused','bank'].includes(settings.sourceMode)?settings.sourceMode:'random';
  const level=clean(profile.educationLevel,40)||'國中一年級';
  const units=mode==='focused'?(Array.isArray(settings.focusedUnits)?settings.focusedUnits:[]).map(u=>({path:clean(u?.path).replaceAll('\\','/'),detail:clean(u?.detail,200),sub_topics:(Array.isArray(u?.sub_topics)?u.sub_topics:[]).map(v=>clean(v,200)).filter(Boolean).slice(0,24),...(u?.curriculum!==undefined?{curriculum:curriculumMetadata(u.curriculum)}:{})})):[];
  if(mode==='focused'&&(!units.length||units.length>24||units.some(u=>!SUBJECTS.has(u.path.split('/')[0]))))throw fail('請先儲存有效的修習範圍');

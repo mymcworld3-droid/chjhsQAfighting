@@ -13,6 +13,7 @@ const {grade}=require('./adaptive-learning-engine-beta-grading.cjs');
 const Ledger=require('./adaptive-learning-engine-beta-study-ledger.cjs');
 const Reports=require('./adaptive-learning-engine-beta-report.cjs');
 const {betaCompensation}=require('./question-report-api.cjs');
+const Gold=require('./public/cultivation/answer-gold-rules.js');
 const withdrawn=e=>['queue-governance-unavailable','queue-rights-unavailable','queue-evidence-changed','queue-reference-withdrawn','queue-source-withdrawn','queue-question-boundary-mismatch','queue-question-scope-mismatch','queue-signed-evidence-unavailable','scope-graph-changed','reference-evidence-changed','reference-personal-boundary','reference-concept-unconfirmed','reference-concept-unresolved','teacher-scope-changed','teacher-scope-forbidden','teacher-scope-unavailable'].includes(e?.code);
 const VERSION='beta-queue-v1',LEASE_MS=60000,MAX_RETRIES=3,MAX_ACTIVE=10;
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -455,7 +456,7 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
      const q=v.question;
      const g=action==='answer'?grade(q,submission):null,operationHash=hash([action,g?.normalized??null]);
      const result=action==='skip'?'skipped':g.correct?'correct':'incorrect';
-     const output=a=>({presentationId,result:a.result,durationMs:a.durationMs,...(a.result==='skipped'?{}:{answer:q.answer,solution:q.solution})});
+     const output=a=>({presentationId,result:a.result,durationMs:a.durationMs,...(a.result==='skipped'?{}:{answer:q.answer,solution:q.solution}),...(a.reward?{reward:a.reward}:{})});
      if(receipt.terminal){
       if(receipt.terminal.operationHash!==operationHash)fail('study-idempotency-conflict');
       tx.set(receiptRef,receipt);return output(receipt.terminal);
@@ -470,14 +471,30 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
      const historyRef=ref('dispatchState',owner,'recent'),history=await read(tx,historyRef);
      const fp=G.fingerprints(q,v.e.qualityAssessment),hintCount=receipt.hintCount??0;
      await Ledger.terminal(tx,db,owner,s,head.active.sequence,action==='skip'?'skipped':'answered',at,action==='skip'?[]:q.conceptIds.map(conceptId=>({conceptId,correct:g.correct})),{difficulty:q.difficulty,hintCount,questionId:q.questionId,structure:fp.structure,reasoning:fp.reasoning});
-     const terminal={operationHash,result,durationMs,at};
+     // The selected mode and private scope head were verified in this same
+     // transaction. Only the first terminal answer can grant base cultivation.
+     // No browser-supplied reward amounts or combat claims are accepted.
+     let reward;
+     if(action==='answer'){
+      const userRef=db.collection('users').doc(owner),user=await read(tx,userRef);
+      if(user?.gameSettings?.sourceMode==='adaptive'&&user.gameSettings.adaptiveScopeId===scopeId){
+       const stats=user.stats||{},number=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0,score=number(stats.totalScore);
+       const cultivation=g.correct?(score>=80?2:1):0,gold=g.correct?Gold.perCorrect(score):0;
+       reward={cultivation,gold};
+       // Beta errors do not deduct resources; advanced game bonuses remain out
+       // of this initial integration. Keep unrelated stats untouched.
+       tx.update(userRef,{'stats.totalScore':score+cultivation,'stats.gold':number(stats.gold)+gold,
+        'stats.totalAnswered':number(stats.totalAnswered)+1,'stats.totalCorrect':number(stats.totalCorrect)+(g.correct?1:0)});
+      }
+     }
+     const terminal={operationHash,result,durationMs,at,...(reward?{reward}:{})};
      tx.set(attemptRef,attempt);
      tx.set(eventRef,{version:1,ownerId:owner,id:eventId,kind:action==='skip'?'skipped':'answered',scopeId,scopeRevision:revision,sessionId,presentationId,questionId:q.questionId,questionRevision:q.revision,conceptIds:q.conceptIds,assessmentMode:q.assessmentMode,difficulty:q.difficulty,questionType:q.type,at,result,durationMs,sequence:head.active.sequence??null,role:w.schedulerSelection?.role??'coverage',hintCount,structureFingerprint:fp.structure,reasoningFingerprint:fp.reasoning,results:action==='skip'?[]:q.conceptIds.map(conceptId=>({conceptId,correct:g.correct}))});
      tx.set(receiptRef,{...receipt,terminal});
      tx.set(ref('work',owner,w.id),{...w,state:action==='skip'?'skipped':'answered',updatedAt:at});
      tx.set(headRef,{...head,active:null});
      if(history?.ownerId===owner&&Array.isArray(history.recent))tx.set(historyRef,{...history,revision:history.revision+1,recent:history.recent.map(x=>x.presentationId===presentationId?{...x,outcome:result}:x)});
-     // No legacy score/currency/reward writes. Any future reward consumer must use this unique terminal receipt.
+     // Terminal receipt and any base reward commit together; replay cannot grant twice.
      return output(terminal);
     });
    },

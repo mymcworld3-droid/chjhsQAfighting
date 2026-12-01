@@ -115,6 +115,8 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
     if(previewOnly)fail('beta-preview-read-only',403);
     const session=await storeFactory().forRequest(req);
     if(keys(b,['action'])&&b.action==='list')result=await session.listScopes();
+    else if(keys(b,['action'])&&b.action==='active')result=await session.activeMode();
+    else if(keys(b,['action','scopeId','scopeRevision'])&&b.action==='activate')result=await session.activeMode(b.scopeId,b.scopeRevision);
     else if(keys(b,['action','scope'])&&b.action==='save')result={scope:await editor.save(session,owner,b.scope)};
     else if(keys(b,['action','scopeId','expectedRevision'])&&b.action==='undo')result={scope:await editor.undo(session,owner,b)};
     else fail('invalid-request');

@@ -74,6 +74,23 @@ function createStore({db,verify,testFixture=false}){
           return v;
         });
       },
+      async activeMode(scopeId,revision){
+        await reverify();
+        if(scopeId!==undefined&&(!C.isId(scopeId)||!Number.isSafeInteger(revision)||revision<1))fail(400,'Invalid mode selection');
+        return db.runTransaction(async tx=>{
+          await requirePlayer(tx,owner);
+          const playerRef=db.collection('users').doc(owner),player=read(await tx.get(playerRef)),settings=player.gameSettings||{};
+          const id=scopeId??(settings.sourceMode==='adaptive'?settings.adaptiveScopeId:null);
+          if(!C.isId(id))return {scope:null,mode:settings.sourceMode||'focused'};
+          const head=read(await tx.get(scopeHead(owner,id)));
+          if(!head||head.ownerId!==owner||head.scopeId!==id||head.schemaVersion!==C.VERSION||!Number.isSafeInteger(head.revision)||head.revision<1)fail(409,'Adaptive scope unavailable');
+          if(scopeId!==undefined&&revision!==head.revision)fail(409,'Stale scope revision');
+          const value=checked('scope',await tx.get(doc('scope',owner,id+':'+head.revision)),owner,id);
+          if(!value||value.revision!==head.revision)fail(409,'Invalid scope revision');
+          if(scopeId!==undefined)tx.update(playerRef,{gameSettings:{...settings,sourceMode:'adaptive',adaptiveScopeId:id}});
+          return {scope:value,mode:'adaptive'};
+        });
+      },
       async listScopes(){
         await reverify();
         return db.runTransaction(async tx=>{

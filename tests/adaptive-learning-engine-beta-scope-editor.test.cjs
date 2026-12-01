@@ -78,3 +78,16 @@ test('early catalog access never reads trusted evidence or private store, never 
  const changed=await run({action:'catalog'},()=>{env.ADAPTIVE_LEARNING_ENGINE_BETA_PREVIEW='0';return 'u1';});a.equal(changed.code,404);
  a.equal((await run({action:'catalog'},()=>a.fail('auth while off'))).code,404);
 });
+
+test('active mode saves a private owned scope and follows its current immutable revision',async()=>{
+ const {db,one,two,editor}=await fixture(),p=await editor.preview(math),n=p.graph.concepts.find(n=>n.key==='coordinate-dot');
+ const scope=await editor.save(one,'u1',body(p,[n.id]));
+ await a.rejects(two.activeMode(scope.scopeId,1),e=>e.status===409);
+ a.equal((await one.activeMode(scope.scopeId,1)).mode,'adaptive');
+ a.equal((await db.doc('users/u1').get()).data().gameSettings.adaptiveScopeId,scope.scopeId);
+ const updated=await editor.save(one,'u1',body(p,[n.id],{scopeId:scope.scopeId,expectedRevision:1}));
+ a.equal((await one.activeMode()).scope.revision,updated.revision);
+ await a.rejects(one.activeMode(scope.scopeId,1),e=>e.status===409);
+ await db.doc('users/u1').update({'gameSettings.sourceMode':'focused'});
+ a.equal((await one.activeMode()).scope,null);
+});
