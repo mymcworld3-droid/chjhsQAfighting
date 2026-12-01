@@ -118,3 +118,24 @@ test('B11 production route is hard disabled and only state is registered',async(
   const routes=[];Api({post:(path,handler)=>routes.push(path)});
   assert.deepEqual(routes,['/api/sparring/realtime/state']);
 });
+
+test('B11 mixed D1 read versions retry rather than overwrite terminal receipt',async()=>{
+  const h=await setup();const original=structuredClone(match(h));h.set(at+180000);
+  const done=await h.state('u1');
+  const completed=structuredClone(match(h)),room=h.db.records.get(C.rooms+'/'+h.room.id);
+  // Simulate a stale active match read with newer terminal room; D1 must
+  // restart the transaction, not return an inconsistency or rewrite result.
+  let attempts=0;
+  const db={...h.db,isD1:true,async runTransaction(work){
+    for(;;){
+      attempts++;
+      try{return await h.db.runTransaction(tx=>work({...tx,get:async r=>{
+        if(attempts===1&&r.key===C.matches+'/'+h.room.matchId)return {exists:true,data:()=>structuredClone(original)};
+        return tx.get(r);
+      }}));}catch(e){if(e.code!=='aborted'||attempts>=2)throw e;}
+    }
+  }};
+  const replay=await V.state(db,'u2',h.inputs.u2,{clock:h.clock});
+  assert.equal(attempts,2);assert.deepEqual(replay.settlement,done.settlement);
+  assert.deepEqual(match(h),completed);assert.deepEqual(h.db.records.get(C.rooms+'/'+h.room.id),room);
+});

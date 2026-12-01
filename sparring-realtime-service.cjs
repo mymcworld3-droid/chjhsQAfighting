@@ -6,6 +6,13 @@ const {id:receiptId}=require('./sparring-settlement.cjs');
 const C=S.COLLECTIONS,fail=T.fail;
 const ref=(db,c,id)=>db.collection(c).doc(id);
 const read=async(tx,r)=>{const s=await tx.get(r);return s.exists?s.data():null;};
+// D1 transaction reads may see different committed versions before CAS.
+// If an active match is observed with a terminal room/receipt, restart the
+// whole transaction using the store's bounded aborted retry, never overwrite.
+function retryConflict(db,message){
+  if(db.isD1)throw Object.assign(Error(message),{code:'aborted',status:409});
+  fail(message);
+}
 function checkRoom(match,room){
   if(!room||room.id!==match.roomId||room.mode!==S.MODE||room.rulesVersion!==S.VERSION||room.status!=='active'||
     room.matchId!==match.id||room.expiresAtMs!==match.expiresAtMs||(room.settingsVersion??0)!==match.settingsVersion||
@@ -16,12 +23,13 @@ function checkRoom(match,room){
 // All transaction reads before writes. Used by realtime state and room
 // status/leave so that the same deadline cannot become a cancellation.
 async function finalizeIfDue(tx,db,match,room,now,{returnUid=null}={}){
+  if(room?.status!=='active')retryConflict(db,'即時切磋房間版本已變更');
   checkRoom(match,room);
   const s=T.advance(match,now);
   if(s.phase!=='finished')return null;
   if(match.status!=='active')fail('即時切磋場次已終止');
   const rid=receiptId(match.id),rr=ref(db,C.operations,rid);
-  if(await read(tx,rr))fail('即時切磋結算資料不一致');
+  if(await read(tx,rr))retryConflict(db,'即時切磋結算版本已變更');
   const result={receiptId:rid,matchId:match.id,roomId:room.id,battleMode:'realtime',
     winner:T.winner(s),reason:'time-limit',finishedAtMs:s.deadlineMs,durationMs:s.durationMs,
     actors:s.actors.map(a=>({uid:a.uid,hp:a.hp,maxHp:a.maxHp}))};
@@ -53,17 +61,20 @@ async function state(db,uid,input,{clock=Date.now}={}){
     if(!user||(user.uid!==undefined&&user.uid!==uid))fail('登入身分無效',403);
     if(match.status==='finished'){
       const receipt=await read(tx,ref(db,C.operations,receiptId(match.id)));
+      if(!receipt)retryConflict(db,'即時切磋結算版本已變更');
       authorizeFinished(match,receipt,uid,input.seatId);return T.view(match,uid,now);
     }
-    const room=await read(tx,ref(db,C.rooms,match.roomId));checkRoom(match,room);
+    const room=await read(tx,ref(db,C.rooms,match.roomId));
+    if(room?.status!=='active')retryConflict(db,'即時切磋房間版本已變更');
+    checkRoom(match,room);
     if(!room.members.some(m=>m.uid===uid&&m.seatId===input.seatId))fail('非此場次席位',403);
     for(const m of room.members){
       const ptr=await read(tx,ref(db,C.memberships,m.uid));
       if(!ptr||ptr.mode!==S.MODE||ptr.rulesVersion!==S.VERSION||ptr.uid!==m.uid||ptr.roomId!==room.id||ptr.seatId!==m.seatId)
-        fail('即時切磋席位已變更',410);
+        retryConflict(db,'即時切磋席位已變更');
     }
     const done=await finalizeIfDue(tx,db,match,room,now);
     return T.view(done?.match||match,uid,now);
   });
 }
-module.exports={state,finalizeIfDue};
+module.exports={state,finalizeIfDue,retryConflict};

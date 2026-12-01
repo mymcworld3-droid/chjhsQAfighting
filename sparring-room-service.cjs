@@ -163,7 +163,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
         if(current?.mode===S.MODE&&current.status==='active'&&current.realtimeVersion===Realtime.VERSION&&
           safeMatch(current.matchId)&&current.members?.some(m=>m.uid===uid&&m.seatId===own?.seatId)){
           const match=await read(tx,ref(db,C.matches,current.matchId));
-          if(!match||match.status!=='active')fail('即時切磋場次狀態異常',409);
+          if(!match||match.status!=='active')RealtimeService.retryConflict(db,'即時切磋場次版本已變更');
           const done=await RealtimeService.finalizeIfDue(tx,db,match,current,at);
           if(done){if(!live)tx.set(memberRef,pointer(uid,null));return {room:view(done.room,uid,at)};}
         }
@@ -374,6 +374,8 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
       const publicIndex=live.visibility==='public'?await discovery(tx,db,live.settings,at):null;
       const matchRef=live.matchId?ref(db,C.matches,live.matchId):null;
       const draft=matchRef?await read(tx,matchRef):null;
+      if(live.realtimeVersion===Realtime.VERSION&&draft?.status==='finished')
+        RealtimeService.retryConflict(db,'即時切磋場次版本已變更');
       const realtime=draft?.status==='active'&&draft.settings?.battleMode==='realtime'&&live.realtimeVersion===Realtime.VERSION;
       if(matchRef&&(!draft||(!realtime&&draft.status!=='pending')||draft.roomId!==live.id))fail('場次狀態異常，請重新整理',409);
       if(realtime){
