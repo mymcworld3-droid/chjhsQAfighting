@@ -58,16 +58,17 @@ function createPreviewService({db,verify,editor=createEditor(),workerFactory=cre
  const worker=workerFactory({db,verify,authorize,editor,editorForTransaction,registryVerifier,teacherReader,transactionalTeacherReader,cache,repo,modelAuthorize,router});
  return {queue,worker};
 }
-function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),serviceFactory=()=>{
+function createProductionService({env=process.env,verify,db}={}){
  if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1'||(env.NODE_ENV==='production'&&!productionStorageConfigured(env)))throw err('beta-storage-not-configured',503);
- const db=resolveCleanupStore(env),trusted=require('./adaptive-learning-engine-beta-trusted-registry.cjs');
+ db=db??resolveCleanupStore(env);const trusted=require('./adaptive-learning-engine-beta-trusted-registry.cjs');
  const registry=trusted.productionRegistry(env,db);
  const {createTeacherReader,createTransactionalTeacherReader}=require('./adaptive-learning-engine-beta-scope-inputs.cjs');
  const teacherReader=createTeacherReader({resolve:()=>db}),transactionalTeacherReader=createTransactionalTeacherReader({db});
  const router=trusted.productionModelRouter(env);
  const referenceRegistry=registry?.referenceRegistry??{authorize:()=>false,readRevision:()=>null,loadApproved:()=>null,lookupSource:()=>null,lookupReview:()=>null,lookupPatternReview:()=>null};
  return createPreviewService({db,verify,editor:trusted.productionEditor(env),referenceRegistry,trustedRegistry:registry,strictProduction:true,router,teacherReader,transactionalTeacherReader,signedStudySupply:registry?.referenceRegistry.loadStudySupply??(()=>[]),modelAuthorize:registry?registry.modelAuthorize:()=>false});
-}}={}){
+}
+function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),serviceFactory=()=>createProductionService({env,verify})}={}){
  return async(req,res)=>{
   res.set('Cache-Control','private, no-store');
   if(!betaEnabled(env))return res.status(404).json({ok:false});
@@ -111,4 +112,4 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
  };
 }
 function register(app,options){app.post(path,createHandler(options));}
-module.exports={path,createHandler,createPreviewService,register};
+module.exports={path,createHandler,createPreviewService,createProductionService,register};

@@ -551,3 +551,7 @@
 - 新增跨裝置同一答題回執並行結算的基礎獎勵測試，與修行頁模式載入、有效作答及卸載的瀏覽器 fixture；修正 activation 後舊範圍 baseline、同帳號獎勵 UI 刷新及登出卸載。尚未完成戰鬥模式回合接線，不宣稱已通過全部 CI。
 
 - ac37cc2 回歸發現 13 項 VM 舊專注延伸流程缺少模組 import 與一項範圍 footer 既有斷言，已改為明確 game mode adapter 的可選清理 hook（舊流程無此 adapter 時無副作用），保留舊摘要並另加自適應提示。沒有刪除測試。新 CI 待確認。
+
+### 遊戲模式整合續接（2026-12-01）
+- 基準 e7e8663 已有跨裝置模式/範圍保存及修行基礎獎勵交易；21 checks 成功，mobile-battle 失敗在修行領題 fixture 的 JSON Content-Type。補明確 header，保留原測試。
+- 新增內部 gameBinding：選題只允許戰場現有單選格式；同一 owner/scope 只保留一份 active，轉換場景重新綁定，舊畫面不能結算；戰鬥結算可在 A 同一交易使用既有簽署驗證、學習 ledger，不再發修行基礎獎勵。普通 study API 無法傳入 game transaction；尚待接上實際戰場及副本，不宣稱已完成。CI待查。

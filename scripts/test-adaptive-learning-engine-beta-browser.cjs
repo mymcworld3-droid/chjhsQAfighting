@@ -184,6 +184,7 @@ async function main(){
     assert.ok(saved);await store.activeMode(saved.scopeId,saved.revision);
     await play.evaluate(async()=>{document.getElementById('page-settings').classList.remove('active-page');document.getElementById('page-quiz').classList.add('active-page');const m=await import('/cultivation/adaptive-learning-game-mode.js');await m.openAdaptiveSolo();});
     const game=play.locator('#adaptive-game-practice');
+    await game.waitFor({state:'visible'});
     await game.getByText('單選測試題',{exact:true}).waitFor();
     await game.getByRole('radio').nth(1).check();await game.getByRole('button',{name:'提交答案',exact:true}).click();
     await game.getByText('測試解析',{exact:true}).waitFor();

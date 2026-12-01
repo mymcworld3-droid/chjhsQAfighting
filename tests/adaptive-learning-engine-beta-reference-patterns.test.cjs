@@ -1132,3 +1132,14 @@ test('activated adaptive scope grants base cultivation and gold exactly once acr
  const foreign=await d.service.forRequest({uid:'u2'});await a.rejects(foreign.finishStudy(id,1,p.presentationId,'answer',{value,unit}),e=>e.code==='study-presentation-unavailable');
  a.equal((await d.db.doc('users/u2').get()).data().stats,undefined);
 });
+
+test('game-bound presentations cannot settle through solo API or a different context, and non-single stays in study',async()=>{
+ const f=await fixture(),d=await durableFixture(f),id=d.input.scopeId;
+ await d.sc.activeMode(id,1);await d.prepare('game-type',Queue.studySessionId(id,1));
+ const p=(await d.api.nextStudy(id,1)).question;
+ const binding=scopeHash(['fixture','game']);
+ await a.rejects(d.api.nextStudy(id,1,binding),e=>e.code==='study-game-type-unsupported');
+ await a.rejects(d.db.runTransaction(tx=>d.api.finishStudy(id,1,p.presentationId,'answer',{value:4,unit:''},{tx,binding})),e=>e.code==='study-game-binding-changed');
+ const {value,unit}=d.entry.question.answer;
+ a.equal((await d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit})).result,'correct');
+});

@@ -17,7 +17,7 @@ export async function openAdaptiveSolo(){
  const root=panel,notice=document.createElement('p');notice.setAttribute('role','status');notice.textContent='載入已儲存自適應範圍…';root.append(notice);
  const api=async(body,url=SCOPE)=>{
   if(!active())throw Error('identity-or-page-changed');
-  const res=await authenticatedMainFetch(url,{method:'POST',body:JSON.stringify(body),signal});
+  const res=await authenticatedMainFetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
   const data=await res.json();if(!active())throw Error('identity-or-page-changed');
   if(!res.ok||!data.ok)throw Error(data.error||'adaptive-unavailable');return data;
  };
