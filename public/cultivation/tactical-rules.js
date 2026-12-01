@@ -819,6 +819,14 @@
     if(route.length<2||key(route[0])===key(route.at(-1)))return;
     log(s,text,'displace',{actor:a.uid,path:route,animation:{kind:'move',style,...(weaponGroup?{weaponGroup}:{})}});
   }
+  // Effect calculation only. Skill access is still checked by the existing
+  // catalog and command validator; this helper grants no skill or action.
+  function restoreVitals(a,power,shieldRatio=0){
+    const hp=a.hp,shield=a.shield;
+    a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*power));
+    a.shield=Math.min(a.maxHp,Math.max(a.shield,Math.round(a.maxHp*shieldRatio)));
+    return {heal:a.hp-hp,shield:a.shield-shield};
+  }
   function recovery(s,a,hp,shield=0){
     if(!hp&&!shield)return;
     log(s,a.name+(hp?'回復 '+hp+' 生命':'')+(shield?' · 護盾 +'+shield:''),'restore',
@@ -1569,10 +1577,8 @@
       return;
     }
     if(sk.kind==='restore'){
-      const hp=a.hp,shield=a.shield;
-      a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*sk.power));
-      a.shield=Math.min(a.maxHp,Math.max(a.shield,Math.round(a.maxHp*(sk.shield||0))));
-      if(sk.cleanse)a.slow=0;recovery(s,a,a.hp-hp,a.shield-shield);return;
+      const change=restoreVitals(a,sk.power,sk.shield||0);
+      if(sk.cleanse)a.slow=0;recovery(s,a,change.heal,change.shield);return;
     }
     if(sk.kind==='counter'){a.guard=.4;a.counter=sk.power;a.counterManualId=sk.manualId||null;castEvent.animation.changes=[appearance(a)];return;}
     if(sk.kind==='blink'){
@@ -2324,5 +2330,5 @@
     if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
     log(s,s.actors.find(a=>a.uid===uid).name+'收法離場','forfeit',{actor:uid,animation:{kind:'withdraw'}});return s;
   }
-  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,sparringStartWindow,sparringCloseWindow,sparringCharge});
+  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringStartWindow,sparringCloseWindow,sparringCharge});
 });

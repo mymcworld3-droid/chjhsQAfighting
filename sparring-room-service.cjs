@@ -360,6 +360,22 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
       const matchRef=live.matchId?ref(db,C.matches,live.matchId):null;
       const draft=matchRef?await read(tx,matchRef):null;
       if(matchRef&&(!draft||draft.status!=='pending'||draft.roomId!==live.id))fail('場次狀態異常，請重新整理',409);
+      // A leave racing the final clock must not turn a completed duel into a
+      // cancellation. Evaluate the same server clock within this transaction.
+      if(draft?.settings?.battleMode==='turnBased'&&draft.quiz?.board?.sparringCombat===true){
+        const Q=require('./sparring-quiz-rules.cjs'),Settlement=require('./sparring-settlement.cjs');
+        Q.validateMatch(draft);
+        const quiz=Q.advance(draft.quiz,at);
+        if(quiz.phase==='finished'){
+          const rr=ref(db,C.operations,Settlement.id(draft.id));
+          if(await read(tx,rr))fail('結算資料不一致',409);
+          const receipt=Settlement.build(draft,live,quiz,at);
+          const next={...live,status:'finished',returnedUids:[uid],revision:live.revision+1,updatedAtMs:at};
+          tx.set(rr,receipt);tx.set(matchRef,{...draft,status:'finished',result:receipt.result,quiz,revision:draft.revision+1,updatedAtMs:at});
+          tx.set(ref(db,C.rooms,live.id),next);tx.set(memberRef,pointer(uid,null));saveReceipt(live.id);
+          writeDiscovery(tx,publicIndex,next,at);return {room:null};
+        }
+      }
       const next={...live,status:closing?'closed':'waiting',
         members:(closing?live.members:live.members.filter(m=>m.uid!==uid)).map(resetReady),
         revision:live.revision+1,updatedAtMs:at,...(closing?{closedAtMs:at}:{})};

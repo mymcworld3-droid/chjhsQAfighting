@@ -183,8 +183,13 @@ test('B9 deadline, lazy turn limit and HP victory do not invoke permanent settle
   s=await act(h,'u1',s,{type:'move',x:3,y:3});
   // Server fixture puts opponent at lethal HP to exercise the original KO.
   h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId).quiz.board.actors[1].hp=400;
-  s=await act(h,'u1',await h.state('u1'),{type:'attack',x:5,y:3});
+  const finalCommand=bodyFor(h,'u1',await h.state('u1'),{type:'attack',x:5,y:3});
+  s=await V.command(h.db,'u1',finalCommand,h.opts);
   assert.equal(s.battle.status,'finished');assert.equal(s.battle.winner,'u1');assert.equal(s.phase,'finished');
+  assert.equal(s.battle.settlement.winner,'u1');assert.equal(s.battle.settlement.reason,'hp');
+  const finalReplay=await V.command(h.db,'u1',finalCommand,h.opts);
+  assert.equal(finalReplay.replayed,true);assert.deepEqual(finalReplay.battle.settlement,s.battle.settlement);
+  assert.deepEqual((await h.state('u2')).battle.settlement,s.battle.settlement);
   assert.equal(s.battle.actors[1].hp,0);assert.ok(!s.battle.rewarded&&!s.battle.reward);
   await assert.rejects(act(h,'u1',s,{type:'move',x:2,y:3}));
   const other=await setup();const before=await charge(other,'u1');other.set(at+30000);
@@ -255,4 +260,34 @@ test('B9/B10 no retired healing or shield skills may be granted by client',async
   const after=await h.state('u1');
   assert.equal(after.battle.actors[0].hp,1000);assert.equal(after.battle.actors[0].shield,0);
   assert.equal(after.players[0].stamina,s.players[0].stamina);
+});
+
+test('B10 HP ratio rather than raw HP or shield; reject forged winner; double KO draws',()=>{
+  const Settle=require('../sparring-settlement.cjs');
+  const match={id:'sparring-match-'+'a'.repeat(32),roomId:'sparring-room-'+'b'.repeat(32),mode:S.MODE,status:'pending',createdAtMs:at,teams:[{uid:'u1',team:0},{uid:'u2',team:1}]};
+  const room={id:match.roomId,status:'active',matchId:match.id,members:[{uid:'u1',team:0,seatId:'c'.repeat(64)},{uid:'u2',team:1,seatId:'d'.repeat(64)}]};
+  const state={phase:'finished',windows:60,board:{id:match.id,status:'finished',sparringCombat:true,updatedAtMs:at+1,finishReason:'turn-limit',winner:'u2',actors:[{uid:'u1',team:'u1',hp:600,maxHp:2000,shield:2000},{uid:'u2',team:'u2',hp:400,maxHp:1000,shield:0}]}};
+  assert.equal(Settle.build(match,room,state,at+2).result.winner,'u2');
+  state.board.winner='u1';assert.throws(()=>Settle.build(match,room,state,at+2));
+  state.board.actors[1].hp=300;state.board.winner='draw';
+  assert.equal(Settle.build(match,room,state,at+2).result.winner,'draw');
+  state.board.finishReason='hp';state.windows=3;state.board.actors.forEach(a=>a.hp=0);
+  assert.equal(Settle.build(match,room,state,at+2).result.winner,'draw');
+});
+test('B10 a return racing lazy final clock cannot cancel a completed match',async()=>{
+  const h=await setup();await h.state('u1');h.set(at+7000000);
+  await h.run('u1','leave',{roomId:h.room.id,seatId:h.inputs.u1.seatId});
+  assert.equal((await h.run('u2','status')).room.status,'finished');
+  const state=await h.state('u2');assert.equal(state.battle.settlement.winner,'draw');
+  assert.equal(h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId).status,'finished');
+  assert.equal((await h.run('u1','status')).room,null);
+});
+test('B9 shared healing and shield effect caps; no skill is introduced or granted',()=>{
+  const a={hp:1900,maxHp:2000,shield:100};
+  assert.deepEqual(TR.restoreVitals(a,.15,.25),{heal:100,shield:400});
+  assert.deepEqual(a,{hp:2000,maxHp:2000,shield:500});
+  assert.deepEqual(TR.restoreVitals(a,.15,.1),{heal:0,shield:0});
+  assert.deepEqual(TR.restoreVitals(a,0,2),{heal:0,shield:1500});
+  assert.equal(a.shield,a.maxHp);
+  assert.equal(Object.values(M.BY_SKILL).some(skill=>skill.kind==='restore'||skill.leech||skill.shield),false);
 });
