@@ -306,6 +306,16 @@
     if(scene.kind!=='cast'||!manuals()?.BY_SKILL?.[scene.skill]||scene.before?.find(a=>a.uid===scene.actor)?.bot)return scene;
     const move=moveFor(scene.skill),heavy=finishers.has(move),medium=weighted.has(move),chain=move==='dragon-guard';
     const profile=heavy?{pre:300,hold:105,tail:250}:medium?{pre:205,hold:72,tail:190}:{pre:125,hold:42,tail:145};
+    // New sword V2 casts keep authored contacts but use a deliberate visual beat.
+    // Setup slash is quick, thread snaps after tension, domain has a heavier release.
+    const swordPace={
+      'prism-slash':{pre:155,hold:62,tail:170},
+      'weave-mark':{pre:160,hold:78,tail:180},
+      'time-slash':{pre:165,hold:66,tail:180},
+      'weave-thread':{pre:250,hold:105,tail:210},
+      'weave-domain':{pre:340,hold:135,tail:280}
+    }[move];
+    if(scene.weaponTimeline&&swordPace)Object.assign(profile,swordPace);
     if(chain)Object.assign(profile,{pre:105,hold:48,tail:115});
     const original=scene.duration;
     const hits=contactTimes(scene).filter(p=>p>=0&&p<1);
@@ -443,7 +453,8 @@
   function pacedContact(scene,p){
     if(!scene?.pace||!scene.weaponTimeline)return 0;
     return Math.max(0,...scene.pace.contactTimes.map(at=>{
-      const age=(p-at)/.16;return age>=0&&age<1?.8*(1-age)**2:0;
+      const move=moveFor(scene.skill),force=move==='weave-domain'?1.35:move==='weave-thread'?1.15:move==='weave-mark'?1:.8;
+      const age=(p-at)/.16;return age>=0&&age<1?force*(1-age)**2:0;
     }));
   }
   function crossCutImpact(scene,progress){
