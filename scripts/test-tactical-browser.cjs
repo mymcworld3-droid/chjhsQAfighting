@@ -1024,6 +1024,7 @@ async function main(){
     if(process.env.TACTICAL_SPARRING_ONLY){
       await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output,captureTrialGeometry});
     await require('./test-sparring-realtime-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
+      await require('./test-sparring-newbie-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
       await require('./test-sparring-catalog-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
       assert.deepEqual(errors,[]);return;
     }
