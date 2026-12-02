@@ -342,3 +342,16 @@ test('B19 lost quiz answer response retries same question and choice across real
   assert.equal((await V.answer(other,'u1',body,h.opts)).replayed,true);
   assert.equal((await require('../sparring-history.cjs').list(other,'u1',{})).history.length,1);
 });
+
+test('B19 expired entered turn-based match settles once; never-entered reservation still expires',async()=>{
+  const entered=await setup();await entered.state('u1');entered.set(at+R.TTL_MS);
+  assert.equal((await entered.run('u1','status')).room,null);
+  const m=entered.db.records.get(S.COLLECTIONS.matches+'/'+entered.room.matchId);
+  assert.equal(m.status,'finished');assert.equal(m.result.winner,'draw');
+  assert.equal((await require('../sparring-history.cjs').list(entered.db,'u1',{})).history.length,1);
+  assert.equal((await entered.run('u2','status')).room,null);
+  const unused=await setup();unused.set(at+R.TTL_MS);
+  assert.equal((await unused.run('u1','status')).room,null);
+  assert.equal(unused.db.records.get(S.COLLECTIONS.matches+'/'+unused.room.matchId).status,'expired');
+  assert.equal((await require('../sparring-history.cjs').list(unused.db,'u1',{})).history.length,0);
+});

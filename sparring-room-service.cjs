@@ -181,7 +181,9 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
         if(current?.mode===S.MODE&&current.status==='active'&&current.settings?.battleMode==='turnBased'&&safeMatch(current.matchId)&&current.members?.some(m=>m.uid===uid&&m.seatId===own?.seatId)){
           const match=await read(tx,ref(db,C.matches,current.matchId));
           if(match?.status!=='pending')RealtimeService.retryConflict(db,'切磋場次版本已變更');
-          const done=await require('./sparring-quiz-service.cjs').reconcileRoom(tx,db,match,current,at);
+          // Preserve room TTL for a reservation never entered by either player.
+          // An already entered match must settle, even after its room expires.
+          const done=live||match.quiz?await require('./sparring-quiz-service.cjs').reconcileRoom(tx,db,match,current,at):null;
           if(done){if(!live)tx.set(memberRef,pointer(uid,null));return {room:view(done,uid,at)};}
         }
         if(!live&&current?.mode===S.MODE&&current.status==='active'&&safeMatch(current.matchId)&&current.expiresAtMs<=at&&current.members?.some(m=>m.uid===uid&&m.seatId===own?.seatId)){
