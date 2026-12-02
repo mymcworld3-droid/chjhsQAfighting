@@ -34,7 +34,7 @@ function masteryHint(book,manuals) {
     const master=next.mastered===true;
     if(!master){
       const goalLevel=count(next.levelRequired);
-      const needed=Math.max(0,count(manuals.totalExpForLevel(goalLevel))-exp);
+      const needed=Math.max(0,count(manuals.totalExpForLevel(goalLevel,book.tierRealm))-exp);
       headline='距離第 '+goalLevel+' 級招式門檻尚需 '+format(needed)+' EXP';
     }
     else headline='招式尚未解鎖，請在功法閣確認';

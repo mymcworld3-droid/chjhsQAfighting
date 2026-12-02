@@ -112,7 +112,7 @@ function manualLoadout(manualRecord,trainingAccessScore){
   const {equipped,weaponIds}=normalized;
   const manualSkills=[...equipped];
   const manualSkillLevels=Object.fromEntries(manualSkills.map(id=>
-    [id,Manuals.levelForExp(normalized.books[Manuals.BY_SKILL[id].manualId]?.exp)]).filter(([,level])=>level>1));
+    [id,Manuals.levelForExp(normalized.books[Manuals.BY_SKILL[id].manualId]?.exp,Manuals.BY_SKILL[id].manualId)]).filter(([,level])=>level>1));
   const manualRefinements=Object.fromEntries(Object.entries(normalized.books).map(([id,row])=>[id,Manuals.refinementFor(row)]).filter(([,n])=>n));
   return {trainingAccessScore,manualSkills,manualSkillLevels,manualRefinements,
     manualWeaponIds:[...weaponIds],manualWeaponMode:true,manualRulesVersion:4};
@@ -151,7 +151,7 @@ function upgradeLegacyRoomWeapons(room,uid,user,manualRecord){
   actor.manualWeaponIds=[...equipped];
   actor.manualSkills=[...available];
   actor.manualSkillLevels=Object.fromEntries(available.map(id=>[id,
-    Manuals.levelForExp(manualRecord?.books?.[Manuals.BY_SKILL[id].manualId]?.exp)]).filter(([,level])=>level>1));
+    Manuals.bookLevel(Manuals.BY_SKILL[id].manualId,manualRecord?.books?.[Manuals.BY_SKILL[id].manualId])]).filter(([,level])=>level>1));
   actor.manualRefinements={...loadout.manualRefinements};
   if(Array.isArray(room.manualClearEligible?.[uid]))Rules.trackTrialWeapons(room,actor);
   actor.trainingAccessScore=loadout.trainingAccessScore;
@@ -181,7 +181,7 @@ function refreshWeaponGrowth(room,uid,raw){
   }
   actor.manualSkills=[...ids].filter(id=>Manuals.BY_SKILL[id]);
   actor.manualSkillLevels=Object.fromEntries(actor.manualSkills.map(id=>[id,
-    Manuals.levelForExp(state.books[Manuals.BY_SKILL[id].manualId]?.exp)]).filter(([,level])=>level>1));
+    Manuals.levelForExp(state.books[Manuals.BY_SKILL[id].manualId]?.exp,Manuals.BY_SKILL[id].manualId)]).filter(([,level])=>level>1));
   actor.manualRefinements=Object.fromEntries(Object.entries(state.books)
     .map(([id,row])=>[id,Manuals.refinementFor(row)]).filter(([,stars])=>stars));
   const selected={...state,weaponIds:(actor.manualWeaponIds||[]).slice(0,2)};
@@ -199,11 +199,11 @@ function refreshWeaponGrowth(room,uid,raw){
   actor.maxHp=actor.baseMaxHp=totals.maxHp;
   if(actor.flyingSword){
     const skill=Manuals.BY_SKILL['flight-summon'];
-    actor.flyingSwordPower=Manuals.combatSkillAtLevel(skill,Manuals.levelForExp(state.books[skill.manualId]?.exp),Manuals.refinementFor(state.books[skill.manualId])).movePower;
+    actor.flyingSwordPower=Manuals.combatSkillAtLevel(skill,Manuals.levelForExp(state.books[skill.manualId]?.exp,skill.manualId),Manuals.refinementFor(state.books[skill.manualId])).movePower;
     actor.flyingSwordBalanceVersion=2;
   }
   for(const object of room.weaponObjects?.objects||[])if(object.ownerUid===uid){
-    object.level=Manuals.levelForExp(state.books[object.weaponId]?.exp);
+    object.level=Manuals.levelForExp(state.books[object.weaponId]?.exp,object.weaponId);
     object.refinement=Manuals.refinementFor(state.books[object.weaponId]);
     object.combatVersion=4;
   }
@@ -268,7 +268,7 @@ function applyManualKills(s,uid,raw){
       const current=Math.max(0,Math.trunc(Number(total)||0));
       const previous=Math.max(0,Math.trunc(Number(applied[id])||0));
       if(current<=previous)continue;
-      next.books[id].exp=Math.min(Manuals.MAX_EXP,
+      next.books[id].exp=Math.min(Manuals.maxExp(id),
         next.books[id].exp+(current-previous)*multiplier);
       s[appliedName]||={};s[appliedName][uid]||={};s[appliedName][uid][id]=current;
       changed=true;
@@ -492,8 +492,8 @@ async function upgradeManual(db,uid,input){
     const user=exists(userSnap);if(!user)throw error('玩家資料不存在',404);
     const state=Manuals.normalize(exists(record)),book=state.books[bookId];
     if(!book)throw error('尚未取得此功法',403);
-    if(Manuals.levelForExp(book.exp)>=targetLevel)return manualResponse(state,user);
-    const quote=Manuals.upgradeQuote(book.exp),gold=Rules.num(user.stats?.gold);
+    if(Manuals.levelForExp(book.exp,bookId)>=targetLevel)return manualResponse(state,user);
+    const quote=Manuals.upgradeQuote(book.exp,bookId),gold=Rules.num(user.stats?.gold);
     if(!quote)throw error('功法 Lv. 10 之後只能透過 PvE 功法擊殺累積 EXP 升級',403);
     if(quote.targetLevel!==targetLevel)throw error('請先提升至下一級');
     if(expectedGold!==quote.gold)throw error('升級費用已更新，請先同步功法',409);
@@ -778,7 +778,7 @@ async function switchBattleLoadout(db,uid,input,now=Date.now()){
       throw error('同一招式不可重複裝備',400);
     const actor=member(s,uid);
     const levels=Object.fromEntries(ids.map(skillId=>[skillId,
-      Manuals.levelForExp(manuals.books[Manuals.BY_SKILL[skillId].manualId]?.exp)]));
+      Manuals.levelForExp(manuals.books[Manuals.BY_SKILL[skillId].manualId]?.exp,Manuals.BY_SKILL[skillId].manualId)]));
     actor.manualSkills=[...ids];actor.manualSkillLevels=levels;
     if(s.weaponObjects)s.weaponObjects=WeaponObjects.reconcileEquipment(s.weaponObjects,uid,ids.map(id=>Manuals.BY_SKILL[id]?.manualId).filter(Boolean));
     actor.manualRefinements=manualLoadout(manuals,TrainingAccess.score(user)).manualRefinements;

@@ -10,7 +10,7 @@ const {runBattle}=require('./accept-new-weapon-balance.cjs');
 const tiers=['煉氣','築基','金丹'],weights=[100,125,160];
 const round=n=>Math.round(n*10000)/10000;
 const factor=id=>weights[tiers.indexOf(M.BY_BOOK[id].tierRealm)]/100;
-const weighted=raw=>Math.round(Object.entries(M.normalize(raw).books).reduce((n,[id,b])=>n+M.levelForExp(b.exp)*factor(id),0));
+const weighted=raw=>Math.round(Object.entries(M.normalize(raw).books).reduce((n,[id,b])=>n+M.levelForExp(b.exp,id)*factor(id),0));
 const S=id=>M.BY_SKILL[id];
 const hit=(id,key='power')=>S(id)[key];
 const cycle=(name,ids,power,extra=0,notes='')=>{
@@ -49,7 +49,7 @@ function longGrowth(){
  const realms=M.REALMS.map(r=>r.stage);
  for(let room=1;room<=720;room++){
   const stage=realms[Math.min(realms.length-1,Math.floor((room-1)/80))];
-  const ordered=M.BOOKS.filter(b=>M.levelForExp(raw.books[b.id].exp)<M.MAX_LEVEL);
+  const ordered=M.BOOKS.filter(b=>M.levelForExp(raw.books[b.id].exp,b.id)<M.MAX_LEVEL);
   const pair=[...ordered,...M.BOOKS.filter(b=>!ordered.includes(b))].slice(0,2).map(b=>b.id);
   raw=M.weaponize({...raw,weaponIds:pair});
   const exp={};

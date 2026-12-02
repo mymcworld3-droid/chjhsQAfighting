@@ -38,33 +38,42 @@
   }
   // Compatibility helper for old callers; techniques have no realm gate.
   const meetsRealm=skill=>!!skill;
-  const xpForNextLevel=level=>40+20*(Math.max(1,Math.floor(level))-1);
-  const totalExpForLevel=level=>{
+  // Native weapon realm, not player realm or the historical copy label.
+  const XP_MULTIPLIERS=Object.freeze({'煉氣':1,'築基':1.5,'金丹':2,'元嬰':2.5,'化神':3,'煉虛':3.5,'合體':4,'渡劫':4.5,'半仙':5,'真仙':5.5});
+  const xpMultiplier=realmOrId=>typeof realmOrId==='string'?
+    (XP_MULTIPLIERS[realmOrId]??XP_MULTIPLIERS[BY_BOOK[realmOrId]?.tierRealm??DEVELOPMENT_BOOKS.find(b=>b.id===realmOrId)?.tierRealm]??1):1;
+  const maxExp=realmOrId=>MAX_EXP*xpMultiplier(realmOrId);
+  const xpForNextLevel=(level,realmOrId)=>(40+20*(Math.max(1,Math.floor(level))-1))*xpMultiplier(realmOrId);
+  const totalExpForLevel=(level,realmOrId)=>{
     const steps=Math.max(0,Math.floor(level)-1);
-    return 10*steps*(steps+3);
+    return 10*steps*(steps+3)*xpMultiplier(realmOrId);
   };
-  function levelForExp(raw){
-    const xp=Math.max(0,Math.min(MAX_EXP,Math.floor(Number(raw)||0)));
-    let level=Math.max(1,Math.floor((Math.sqrt(9+xp/2.5)-3)/2)+1);
-    // Protect exact level boundaries from floating-point rounding.
-    while(level>1&&totalExpForLevel(level)>xp)level--;
-    while(totalExpForLevel(level+1)<=xp)level++;
+  function levelForExp(raw,realmOrId){
+    const xp=Math.max(0,Math.min(maxExp(realmOrId),Math.floor(Number(raw)||0)));
+    let level=1;
+    while(level<MAX_LEVEL&&totalExpForLevel(level+1,realmOrId)<=xp)level++;
     return level;
   }
-  function mastery(raw){
-    const exp=Math.max(0,Math.min(MAX_EXP,Math.floor(Number(raw)||0)));
-    const level=levelForExp(exp);
+  function mastery(raw,realmOrId){
+    const exp=Math.max(0,Math.min(maxExp(realmOrId),Math.floor(Number(raw)||0)));
+    const level=levelForExp(exp,realmOrId);
     if(level===MAX_LEVEL)return {level,exp,totalExp:exp,expInLevel:0,expToNext:0,progress:100};
-    const current=exp-totalExpForLevel(level),needed=xpForNextLevel(level);
+    const current=exp-totalExpForLevel(level,realmOrId),needed=xpForNextLevel(level,realmOrId);
     return {level,exp,totalExp:exp,expInLevel:current,expToNext:needed,progress:Math.min(100,Math.floor(current/needed*100))};
   }
-  function upgradeQuote(raw){
-    const {level,exp}=mastery(raw);
-    // Gold can only bridge missing EXP to Lv.10; Lv.11–20 are earned in PvE.
+  function upgradeQuote(raw,realmOrId){
+    const {level,exp}=mastery(raw,realmOrId);
     if(level>=MAX_GOLD_LEVEL)return null;
-    const targetLevel=level+1,targetExp=totalExpForLevel(targetLevel);
+    const targetLevel=level+1,targetExp=totalExpForLevel(targetLevel,realmOrId);
     return {targetLevel,targetExp,gold:(targetExp-exp)*2};
   }
+  // Migrate old unscaled XP once per owned weapon; preserve level and fraction
+  // of the level, including existing maxed weapons. New earned XP stays raw.
+  function bookExp(id,record){
+    const raw=Object.hasOwn(record||{},'exp')?Number(record.exp):legacyKillsToExp(record?.kills);
+    return mastery(record?.expCurve===2?raw:Math.floor(mastery(raw).exp*xpMultiplier(id)),id).exp;
+  }
+  const bookLevel=(id,record)=>levelForExp(bookExp(id,record),id);
   // Old saves only tracked kills. Map their existing unlock thresholds to
   // Lv. 5 / Lv. 10 so nobody loses an already-unlocked skill during migration.
   function legacyKillsToExp(raw){
@@ -230,7 +239,7 @@
   // change damage until the next level boundary; Lv.20 grants exactly +50%.
   const skillDamageBonus=level=>.5*totalExpForLevel(skillLevel(level))/MAX_EXP;
   const skillForWeapon=(skill,record)=>combatSkillAtLevel(skill,
-    levelForExp(record?.books?.[skill.manualId]?.exp),refinementFor(record?.books?.[skill.manualId]));
+    bookLevel(skill.manualId,record?.books?.[skill.manualId]),refinementFor(record?.books?.[skill.manualId]));
   const skillUpgradeQuote=()=>null; // Independent skill upgrades are retired.
   const MAX_REFINEMENT=5, REFINEMENT_PERCENT=5;
   const refinement=raw=>Math.max(0,Math.min(MAX_REFINEMENT,Math.trunc(Number(raw)||0)));
@@ -387,12 +396,11 @@
     const books={};
     for(const [id,record] of Object.entries(raw?.books||{})){
       if(!Object.hasOwn(BY_BOOK,id))continue;
-      const exp=Object.prototype.hasOwnProperty.call(record||{},'exp')
-        ?Number(record.exp):legacyKillsToExp(record?.kills);
+      const exp=bookExp(id,record);
       const tierRealm=BY_BOOK[id].tierRealm;
       const copies=copyCount(record);
       const stars=refinementFor(record);
-      books[id]={exp:mastery(exp).exp,
+      books[id]={exp,...(xpMultiplier(id)>1?{expCurve:2}:{}),
         ...(record?.tierRealm||record?.copies?{tierRealm,copies:{[tierRealm]:copies}}:{}),
         ...(stars?{refinement:stars}:{})};
     }
@@ -400,7 +408,7 @@
     const equipped=[],moves=new Set();
     for(const id of (Array.isArray(raw?.equipped)?raw.equipped:[])){
       const skill=BY_SKILL[id],owned=books[skill?.manualId];
-      if(skill&&owned&&levelForExp(owned.exp)>=skill.levelRequired
+      if(skill&&owned&&levelForExp(owned.exp,skill.manualId)>=skill.levelRequired
         &&!moves.has(skill.moveId)&&equipped.length<3){
         equipped.push(id);moves.add(skill.moveId);
       }
@@ -409,13 +417,13 @@
     for(const [id,value] of Object.entries(raw?.skillLevels||{})){
       if(!Object.hasOwn(BY_SKILL,id))continue;
       const level=skillLevel(value),skill=BY_SKILL[id],owned=books[skill.manualId];
-      if(level>1&&owned&&levelForExp(owned.exp)>=skill.levelRequired)skillLevels[id]=level;
+      if(level>1&&owned&&levelForExp(owned.exp,skill.manualId)>=skill.levelRequired)skillLevels[id]=level;
     }
     const cleanIds=ids=>{
       const result=[],used=new Set();
       for(const id of Array.isArray(ids)?ids:[]){
         const skill=BY_SKILL[id],book=books[skill?.manualId];
-        if(skill&&book&&levelForExp(book.exp)>=skill.levelRequired&&!used.has(skill.moveId)&&result.length<3){result.push(id);used.add(skill.moveId);}
+        if(skill&&book&&levelForExp(book.exp,skill.manualId)>=skill.levelRequired&&!used.has(skill.moveId)&&result.length<3){result.push(id);used.add(skill.moveId);}
       }
       return result;
     };
@@ -445,7 +453,7 @@
       name:weaponId?BY_BOOK[weaponId].name:'空白武器槽',
       weaponId,
       skillIds:weaponId?BY_BOOK[weaponId].skills
-        .filter(skill=>levelForExp(legacy.books[weaponId].exp)>=skill.levelRequired)
+        .filter(skill=>levelForExp(legacy.books[weaponId].exp,weaponId)>=skill.levelRequired)
         .map(skill=>skill.id):[]
     }));
     // There is no "main" weapon. Every equipped weapon's unlocked moves are
@@ -477,7 +485,7 @@
   function unlocked(state,id){
     const s=normalize(state),skill=BY_SKILL[id];
     return !!skill&&!!s.books[skill.manualId]
-      &&levelForExp(s.books[skill.manualId].exp)>=skill.levelRequired;
+      &&levelForExp(s.books[skill.manualId].exp,skill.manualId)>=skill.levelRequired;
   }
   // Shared server/client ordering for the weapon shelf and training navigation.
   // Compare each priority independently, not the equipped slot number or EXP.
@@ -495,9 +503,9 @@
     const s=weaponize(raw),weaponIds=s.weaponIds,score=normalizedScore(realmScore);
     // Do not expose undiscovered scriptures to the cultivation UI.
     const library=BOOKS.filter(book=>!!s.books[book.id]).map(book=>{
-      const levelInfo=mastery(s.books[book.id].exp);
+      const levelInfo=mastery(s.books[book.id].exp,book.id);
       return {id:book.id,name:book.name,school:book.school,weaponType:book.weaponType,tierRealm:book.tierRealm,weaponCopies:s.books[book.id].copies||{[book.tierRealm]:1},refinement:refinementFor(s.books[book.id]),description:book.description,
-        owned:true,equipmentStats:weaponStats(book.id,refinementFor(s.books[book.id])),...levelInfo,upgrade:upgradeQuote(levelInfo.exp),skills:book.skills.map(skill=>publicSkill(skill,levelInfo.level,score,refinementFor(s.books[book.id])))};
+        owned:true,equipmentStats:weaponStats(book.id,refinementFor(s.books[book.id])),...levelInfo,upgrade:upgradeQuote(levelInfo.exp,book.id),skills:book.skills.map(skill=>publicSkill(skill,levelInfo.level,score,refinementFor(s.books[book.id])))};
     });
     return {...s,weaponIds,realmScore:score,realmName:realmForScore(score).name,
       attackBonus:manualAttackBonus(s),equipmentStats:equippedWeaponStats(s),cultivationBonusPercent:library.filter(book=>book.level>=MAX_LEVEL).length*30,maxManualLevel:MAX_LEVEL,library};
@@ -505,5 +513,5 @@
   // Compatibility field for older clients. Ownership and collection grant no attack.
   function manualAttackBonus(){return 0;}
   const starterFor=school=>school==='sword'?'sword-wind':school==='body'?'body-rock':null;
-  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,WEAPON_STATS,WEAPON_STAT_REFERENCE_ATTACK,weaponStats,equippedWeaponStats,weaponCombatStats,skillAttackCalibration,combatSkillAtLevel,skillAttackPercentText,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillDamageBonus,skillForWeapon,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
+  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,XP_MULTIPLIERS,xpMultiplier,maxExp,bookExp,bookLevel,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,WEAPON_STATS,WEAPON_STAT_REFERENCE_ATTACK,weaponStats,equippedWeaponStats,weaponCombatStats,skillAttackCalibration,combatSkillAtLevel,skillAttackPercentText,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillDamageBonus,skillForWeapon,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
 });

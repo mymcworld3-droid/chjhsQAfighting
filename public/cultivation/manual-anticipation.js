@@ -8,8 +8,8 @@ export function manualAnticipation(book,totalExpForLevel,projectedGain=0){
   const rawExp=book.totalExp??book.exp;
   if(rawExp==null||!Number.isFinite(Number(rawExp))||Number(rawExp)<0)return null;
   const confirmedExp=Math.trunc(Number(rawExp));
-  const startExp=Number(totalExpForLevel(targetLevel===5?1:5));
-  const targetExp=Number(totalExpForLevel(targetLevel));
+  const startExp=Number(totalExpForLevel(targetLevel===5?1:5,book.tierRealm));
+  const targetExp=Number(totalExpForLevel(targetLevel,book.tierRealm));
   if(!Number.isFinite(startExp)||!Number.isFinite(targetExp)||targetExp<=startExp)return null;
   const gain=Number.isFinite(Number(projectedGain))&&Number(projectedGain)>0?
     Math.trunc(Number(projectedGain)):0;

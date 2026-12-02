@@ -16,7 +16,7 @@ test('six new weapons have eighteen unique private skills and unchanged existing
     assert.equal(Hidden.BY_BOOK[b.id],undefined);
     assert.deepEqual(b.skills.map(s=>s.levelRequired),[1,5,10]);
     assert.ok(Object.isFrozen(b.skills));
-    for(const s of b.skills){assert.equal(Hidden.BY_SKILL[s.id],undefined);assert.equal(D.mastered(s.id,M.totalExpForLevel(s.levelRequired)),true);}
+    for(const s of b.skills){assert.equal(Hidden.BY_SKILL[s.id],undefined);assert.equal(D.mastered(s.id,M.totalExpForLevel(s.levelRequired,b.tierRealm)),true);}
     const malicious={school:b.school,books:{[b.id]:{exp:4000}},equipped:b.skills.map(s=>s.id),weaponIds:[b.id,null]};
     const normalized=Hidden.normalize(malicious);assert.equal(normalized.books[b.id],undefined);assert.equal(normalized.equipped.length,0);
   }

@@ -9,7 +9,7 @@
   }
   function maxedWeapons(raw,manuals){
     if(!raw||!manuals?.normalize||!manuals?.levelForExp)return 0;
-    return Object.values(manuals.normalize(raw).books).filter(b=>manuals.levelForExp(b.exp)>=20).length;
+    return Object.entries(manuals.normalize(raw).books).filter(([id,b])=>manuals.levelForExp(b.exp,id)>=20).length;
   }
   function award(raw,base,correct,weaponCount){
     const state=normalize(raw),count=int(weaponCount,100),original=int(base,1000000000);

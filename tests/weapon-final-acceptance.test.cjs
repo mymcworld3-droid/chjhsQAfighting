@@ -8,7 +8,7 @@ const S=require('../dungeon-skill-combat.cjs'),Boss=require('../dungeon-boss-bat
 const {database}=require('./helpers/tactical-db.cjs');
 const UID='u1',KEY=API.MANUALS+'/'+UID,NOW=2000000000000;
 const xp=db=>Object.fromEntries(Object.entries(M.normalize(db.records.get(KEY)).books).map(([id,b])=>[id,b.exp]));
-const delta=(before,awards)=>Object.fromEntries(Object.entries(before).map(([id,n])=>[id,Math.min(M.MAX_EXP,n+(awards[id]||0))]));
+const delta=(before,awards)=>Object.fromEntries(Object.entries(before).map(([id,n])=>[id,Math.min(M.maxExp(id),n+(awards[id]||0))]));
 const beast=(id,x,y,level)=>R.actor({uid:id,name:id,bot:true,team:'monster',atk:15,maxHp:1,level},{x,y});
 const map={width:16,height:16,tiles:Array(256).fill(1)};
 async function finishTactical(db,mode,pair,now,round){
@@ -107,7 +107,7 @@ test('phase6: same legacy account rotates all twelve weapons across three PvE mo
   assert.equal(M.manualAttackBonus(db.records.get(KEY)),0);
   rows.push({pair,stage:trial.stage,earned,applied:Object.fromEntries(pair.map(id=>[id,actual[id]-before[id]]))});
  }
- assert.equal(xp(db)['sword-time'],M.MAX_EXP);assert.equal(xp(db)['body-gravity'],M.MAX_EXP);
+ assert.equal(xp(db)['sword-time'],M.maxExp('sword-time'));assert.equal(xp(db)['body-gravity'],M.maxExp('body-gravity'));
  assert.equal(M.normalize(db.records.get(KEY)).skillLevels['wind-step'],3);
  assert(M.refinementFor(db.records.get(KEY).books['sword-wind'])>=1);
  assert.equal(M.normalize(db.records.get(API.MANUALS+'/u2')).books['sword-wind'].exp,420);

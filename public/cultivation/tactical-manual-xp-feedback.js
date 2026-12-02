@@ -79,7 +79,7 @@ export function renderManualXpProgress(delta,manualState,catalog,{esc}={}){
     const book=owned.get(row.id);
     if(!book)return '';
     if(book.weaponType)return `<div class="tc-manual-xp-progress-item" data-manual-xp-progress="${escape(row.id)}"><strong>${escape(book.name)}</strong>${globalThis.QAWeaponPresentation.masteryMarkup(book)}${renderManualGoldHint(book,catalog)}</div>`;
-    const mastery=catalog.mastery(book.totalExp??book.exp);
+    const mastery=catalog.mastery(book.totalExp??book.exp,book.tierRealm);
     if(!Number.isInteger(mastery.level)||mastery.level<1)return '';
     const capped=mastery.level>=catalog.MAX_LEVEL;
     const percent=capped?100:Math.max(0,Math.min(100,mastery.progress));
