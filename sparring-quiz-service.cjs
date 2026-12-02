@@ -17,8 +17,10 @@ function validate(input,fields){
   if(!validId(input.matchId,'sparring-match')||typeof input.seatId!=='string'||!/^[a-f0-9]{64}$/.test(input.seatId))fail('場次或席位無效',400);
 }
 async function load(tx,db,uid,input,now){
+  const Release=require('./sparring-release-policy.cjs').policy;Release.guard(db,uid);
   const mref=ref(db,C.matches,input.matchId),match=await get(tx,mref);
   if(!match||match.id!==input.matchId||match.mode!==S.MODE||match.rulesVersion!==S.VERSION||!['pending','finished'].includes(match.status)||match.settings?.battleMode!=='turnBased'||!(match.expiresAtMs>now))fail('切磋場次已失效',410);
+  Release.match(match);
   const roomRef=ref(db,C.rooms,match.roomId),room=await get(tx,roomRef),user=await get(tx,ref(db,'users',uid));
   const settlementRef=ref(db,C.operations,Settlement.id(match.id)),stored=await get(tx,settlementRef);
   if(match.status==='finished'){

@@ -5,7 +5,8 @@
 const { createHash } = require('node:crypto');
 const VERSION = 1;
 const MODE = 'sparring';
-const ENABLED = false;
+// Explicit D1-only allowlisted pilot; default remains disabled.
+const ENABLED = require('./sparring-release-policy.cjs').ACTIVE.enabled;
 const COLLECTIONS = Object.freeze({
   rooms: 'sparringRooms', codes: 'sparringRoomCodes',
   memberships: 'sparringMemberships', matches: 'sparringMatches',

@@ -4,8 +4,8 @@ const Rooms=require('./sparring-room-service.cjs');
 const {streamRoom,createLimiter}=require('./sparring-room-stream.cjs');
 const {playerRepository}=require('./server-repositories.cjs');
 const {verifyMainIdentity}=require('./raid-question-ticket.cjs');
-// Production register always uses the hard-disabled A0 feature gate. Only
-// isolated test harnesses inject enabled:true; no request/env bypass.
+// Default-off, only the explicit server-side pilot configuration can expose
+// production endpoints. Test harness injection remains local.
 function createHandler({enabled=S.ENABLED,resolveA=()=>playerRepository.resolve(),
   verify=req=>verifyMainIdentity(req,{resolveA}),perform=Rooms.perform,hub=null}={}){
   return async(req,res)=>{
@@ -55,10 +55,27 @@ function createStreamHandler({enabled=S.ENABLED,resolveA=()=>playerRepository.re
     }
   };
 }
+function createCapabilitiesHandler({enabled=S.ENABLED,resolveA=()=>playerRepository.resolve(),verify=req=>verifyMainIdentity(req,{resolveA})}={}){
+  return async(req,res)=>{
+    res.set?.('Cache-Control','no-store');
+    const off=()=>res.json({enabled:false,powerModes:[]});
+    if(!enabled)return off();
+    try{
+      const uid=await verify(req);
+      const Release=require('./sparring-release-policy.cjs').policy;
+      if(!Release.allows(uid))return off();
+      Release.guard(resolveA().db,uid);
+      return res.json({enabled:true,powerModes:['fair'],pilot:true});
+    }catch(_){return off();}
+  };
+}
 function register(app,{hub=null}={}){
+  app.get('/api/sparring/capabilities',createCapabilitiesHandler());
   app.post('/api/sparring/room',createHandler({hub}));
   app.post('/api/sparring/stream',createStreamHandler());
 }
 module.exports=register;
 module.exports.createHandler=createHandler;
 module.exports.createStreamHandler=createStreamHandler;
+
+module.exports.createCapabilitiesHandler=createCapabilitiesHandler;

@@ -48,6 +48,7 @@ function authorizeFinished(match,receipt,uid,seatId){
   if(!receipt.seats?.some(s=>s.uid===uid&&s.seatId===seatId))fail('非此場次席位',403);
 }
 async function perform(db,uid,input,{clock=Date.now}={},action='state'){
+  const Release=require('./sparring-release-policy.cjs').policy;Release.guard(db,uid);
   const moving=action==='move',attacking=action==='attack',command=moving||attacking;
   if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!(command?['matchId','seatId','operationId','x','y','expectedPositionRevision',...(attacking?['skillId','first']:[])]:['matchId','seatId','knownRevision']).includes(k))||
     typeof input.matchId!=='string'||!/^sparring-match-[a-f0-9]{32}$/.test(input.matchId)||
@@ -69,6 +70,7 @@ async function perform(db,uid,input,{clock=Date.now}={},action='state'){
     const mr=ref(db,C.matches,input.matchId),match=await read(tx,mr);
     if(!match||match.id!==input.matchId||match.settings?.battleMode!=='realtime'||!['active','finished'].includes(match.status)||
       match.expiresAtMs<=now)fail('即時切磋場次已失效',410);
+    Release.match(match);
     T.validate(match);
     const user=await read(tx,ref(db,'users',uid));
     if(!user||(user.uid!==undefined&&user.uid!==uid))fail('登入身分無效',403);

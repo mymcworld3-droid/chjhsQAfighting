@@ -22,7 +22,7 @@ const rules=s=>s.battleMode==='turnBased'
   :'不用答題；雙方同時行動，初始與上限體力 10，每秒恢復 1 點，單場 180 秒。';
 const tabs={lobby:'切磋大廳',friends:'好友',history:'對戰紀錄'};
 const fieldNames={visibility:'房間類型',battleMode:'戰鬥方式',powerMode:'戰力設定',mapId:'戰場',series:'賽制'};
-export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,currentUid=null,openBattle=null}={}){
+export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,currentUid=null,openBattle=null,pilot=false}={}){
   if(!doc?.defaultView)return null;
   if(mounted.has(doc))return mounted.get(doc);
   const target=doc.querySelector('#page-gameplay .gameplay-entries');
@@ -54,6 +54,13 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     </div><footer class="sp-notice" role="status" aria-live="polite" hidden></footer><button type="button" data-sp="retry" hidden>重試上次操作</button>`;
   doc.body.append(root);
   const $=selector=>root.querySelector(selector), notice=$('.sp-notice'), form=$('[data-sp-settings]');
+  if(pilot){
+    $('.sp-preview').textContent='受限測試 · 目前開放公平切磋';
+    for(const select of [form.elements.namedItem('powerMode'),$('[data-sp-quick-power]')]){
+      const free=select.querySelector('option[value="free"]');if(free)free.disabled=true;
+      select.value='fair';
+    }
+  }
   let focusBefore=null,room=null,pending=null,busy=false,generation=0,peerUid='',inviteDirty=false,editing=null;
   const reads=new Set(['status','list-public','list-friends','list-invites']);
   const connected=typeof roomService==='function', liveSync=connected&&typeof subscribeRoom==='function'&&typeof currentUid==='function';

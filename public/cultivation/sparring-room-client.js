@@ -2,6 +2,12 @@
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
 import {readRoomEvents} from './data/room-event-stream.js';
 export const currentSparringUid=()=>getMainUser()?.uid||'';
+export async function sparringCapabilities(signal){
+  const uid=currentSparringUid();if(!uid)return null;
+  const response=await authenticatedMainFetch('/api/sparring/capabilities',{signal});
+  const data=await response.json();
+  return response.ok&&uid===currentSparringUid()&&data?.enabled===true&&data?.pilot===true&&JSON.stringify(data.powerModes)==='["fair"]'?{uid,pilot:true}:null;
+}
 export async function requestRoom(action,payload={},signal){
   const uid=getMainUser()?.uid;
   if(!uid)throw Object.assign(new Error('請先登入'),{status:401});

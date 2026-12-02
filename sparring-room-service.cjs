@@ -3,6 +3,7 @@
 // one transaction in project A. Pending match only; no combat or reward writes.
 const crypto=require('node:crypto');
 const S=require('./sparring-contract.cjs');
+const Release=require('./sparring-release-policy.cjs').policy;
 const Power=require('./sparring-power-snapshot.cjs');
 const Realtime=require('./sparring-realtime-rules.cjs'),RealtimeService=require('./sparring-realtime-service.cjs');
 const C=Object.freeze({...S.COLLECTIONS,lobbyReceipts:'sparringLobbyReceipts',discovery:'sparringDiscovery',inviteIndex:'sparringInviteIndex',limits:'sparringRateLimits'});
@@ -142,7 +143,10 @@ async function rateLimit(db,uid,action,at){
 const newMatch=()=>({matchId:'sparring-match-'+crypto.randomBytes(16).toString('hex'),seed:crypto.randomBytes(16).toString('hex')});
 async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,makeMatch=newMatch}={}){
   if(!safeUid(uid))fail('登入身分無效',401);
+  Release.guard(db,uid);
   const p=parse(body),at=now();
+  if(p.settings)Release.settings(p.settings);
+  if(p.action==='invite')Release.peer(p.targetUid);
   if(!Number.isSafeInteger(at)||at<0||at>Number.MAX_SAFE_INTEGER-TTL_MS)fail('伺服器時間異常',500);
   await rateLimit(db,uid,p.action,at);
   if(p.action==='list-history')return History.list(db,uid,p);
@@ -161,6 +165,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
       const current=validPointer(own,uid)?await read(tx,ref(db,C.rooms,own.roomId)):null;
       const live=belongs(current,uid,at)&&current.id===own.roomId&&
         current.members.some(m=>m.uid===uid&&m.seatId===own.seatId)?current:null;
+      if(current?.mode===S.MODE)Release.room(current);
       const previous=receiptRef?await read(tx,receiptRef):null;
       if(previous){
         if(previous.fingerprint!==fingerprint||previous.uid!==uid)fail('操作代碼已用於不同請求',409);
@@ -202,10 +207,10 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
       if(p.action==='list-public'){
         const indexes=await Promise.all(BUCKETS.map(async key=>validIndex(await read(tx,ref(db,C.discovery,key)),at)));
         const rooms=await Promise.all(indexes.flat().map(x=>read(tx,ref(db,C.rooms,x.id))));
-        return {rooms:rooms.filter(r=>openPublic(r,at)&&r.hostUid!==uid).map(publicView)};
+        return {rooms:rooms.filter(r=>openPublic(r,at)&&r.hostUid!==uid&&Release.allowedRoom(r)).map(publicView)};
       }
       if(p.action==='list-friends'){
-        const peers=[...new Set(Array.isArray(user.friends)?user.friends.filter(v=>safeUid(v)&&v!==uid):[])].slice(0,100);
+        const peers=[...new Set(Array.isArray(user.friends)?user.friends.filter(v=>safeUid(v)&&v!==uid&&Release.allows(v)):[])].slice(0,100);
         const users=await Promise.all(peers.map(v=>read(tx,ref(db,'users',v))));
         return {friends:peers.flatMap((v,i)=>mutual(user,users[i],uid,v)?[{uid:v,name:name(users[i])}]:[])};
       }
@@ -216,7 +221,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
         for(const i of items){
           if(!i||i.status!=='pending'||i.expiresAtMs<=at||![i.fromUid,i.toUid].includes(uid))continue;
           const [r,peer]=await Promise.all([read(tx,ref(db,C.rooms,i.roomId)),read(tx,ref(db,'users',i.fromUid===uid?i.toUid:i.fromUid))]);
-          if(assembling(r,at)&&settingsVersion(r)===(i.settingsVersion??0)&&r.hostUid===i.fromUid&&r.members.length===1&&mutual(user,peer,uid,i.fromUid===uid?i.toUid:i.fromUid))invites.push(inviteView(i,uid));
+          if(assembling(r,at)&&Release.allowedRoom(r)&&settingsVersion(r)===(i.settingsVersion??0)&&r.hostUid===i.fromUid&&r.members.length===1&&mutual(user,peer,uid,i.fromUid===uid?i.toUid:i.fromUid))invites.push(inviteView(i,uid));
         }
         return {invites};
       }
@@ -267,7 +272,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
         if(live)fail('請先退出目前的切磋房間',409);
         quickIndex=await discovery(tx,db,p.settings,at);
         const rooms=await Promise.all(quickIndex.entries.map(x=>read(tx,ref(db,C.rooms,x.id))));
-        quickRoom=rooms.find(r=>openPublic(r,at)&&r.hostUid!==uid&&bucket(r.settings)===bucket(p.settings)&&S.normalizeSettings(r.settings).series===p.settings.series)||null;
+        quickRoom=rooms.find(r=>openPublic(r,at)&&Release.allowedRoom(r)&&r.hostUid!==uid&&bucket(r.settings)===bucket(p.settings)&&S.normalizeSettings(r.settings).series===p.settings.series)||null;
       }
       if(p.action==='create'||p.action==='quick'&&!quickRoom){
         if(live)fail('請先退出目前的切磋房間',409);
@@ -297,6 +302,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
         else if(p.action==='quick'){room=quickRoom;roomId=room.id;}
         else{roomId=p.roomId;room=await read(tx,ref(db,C.rooms,roomId));}
         if(!assembling(room,at)||room.id!==roomId||(p.action==='join-public'&&room.visibility!=='public'))fail('房間不存在或已過期',404);
+        Release.room(room);
         if(room.visibility==='friends'&&p.action!=='accept'){
           const host=await read(tx,ref(db,'users',room.hostUid));
           if(!mutual(user,host,uid,room.hostUid))fail('房間不存在或已過期',404);

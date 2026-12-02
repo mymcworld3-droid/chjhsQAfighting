@@ -43,7 +43,7 @@ window.QA_WEAPON_SYSTEM_ENABLED = false;
 window.QA_MANUAL_TRAINING_ONLY = true;
 // Temporarily hide cooperative dungeons without removing their code or saved rooms.
 window.QA_COOP_DUNGEON_ENABLED = false;
-// A1 preview is not a released feature; do not load it for ordinary accounts.
+// Default off. An authenticated server capability may mount the bounded pilot after boot.
 window.QA_SPARRING_PUBLIC_ENABLED = false;
 // Player trading is suspended; retain listings and code for a future reopening.
 window.QA_PLAYER_MARKET_ENABLED = false;
@@ -115,6 +115,34 @@ let resolveXiuxianFeatureGate;
 const xiuxianFeatureGate = new Promise((resolve) => { resolveXiuxianFeatureGate = resolve; });
 const XIUXIAN_FEATURE_BUILD = '20261126-curriculum-v3';
 const BATTLE_FEATURE_BUILD = '20261022-ocean-balance1';
+
+// Optional and fail-closed: never delay login or the other feature modules.
+let sparringPilotController=null,sparringPilotOwner='',sparringPilotEpoch=0,sparringPilotRequest=null;
+async function loadSparringPilotSafely(){
+  const epoch=++sparringPilotEpoch;
+  sparringPilotRequest?.abort();
+  const request=new AbortController();sparringPilotRequest=request;
+  const timeout=setTimeout(()=>request.abort(),5000);
+  try{
+    const client=await import('./cultivation/sparring-room-client.js');
+    const owner=client.currentSparringUid();
+    if(epoch!==sparringPilotEpoch||request.signal.aborted)return;
+    if(owner!==sparringPilotOwner){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;sparringPilotOwner=owner;}
+    if(!owner)return;
+    const capability=await client.sparringCapabilities(request.signal);
+    if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
+    if(!capability){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;return;}
+    if(!sparringPilotController){
+      const ui=await import('./cultivation/sparring-lobby.js');
+      if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
+      sparringPilotController=ui.mountSparringPreview(document,{roomService:client.requestRoom,subscribeRoom:client.subscribeRoom,currentUid:client.currentSparringUid,openBattle:input=>window.openTacticalCombat?.('sparring-preview',input),pilot:true});
+      window.QA_SPARRING_PUBLIC_ENABLED=!!sparringPilotController;
+    }
+  }catch(_){if(epoch===sparringPilotEpoch){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;}}
+  finally{clearTimeout(timeout);if(sparringPilotRequest===request)sparringPilotRequest=null;}
+}
+window.addEventListener('xiuxian:user-data-ready',()=>{if(window.__xiuxianFeaturesReady)void loadSparringPilotSafely();});
+window.addEventListener('xiuxian:sparring-auth-changed',()=>{if(window.__xiuxianFeaturesReady)void loadSparringPilotSafely();});
 
 // 交易市集僅為可選功能，載入失敗不可阻止玩家登入或進入遊戲。
 let xiuxianMarketLoad = null;
@@ -227,6 +255,7 @@ async function loadXiuxianFeaturesSafely() {
   resolveXiuxianFeatureGate(result);
   // 遊戲已可開始，再載入市集。市集若故障不影響其餘功能。
   void loadPlayerMarketSafely();
+  void loadSparringPilotSafely();
 }
 
 function cultivationUserDataReady() {
