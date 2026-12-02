@@ -12,7 +12,13 @@ function record(kind,group='other',values={}){
   row.calls++;
   for(const field of ['rowsRead','rowsWritten','statements','errors','ms'])if(Number.isFinite(values[field])&&values[field]>=0)row[field]+=values[field];
 }
-function logical(kind,role,path){record(kind,role+'/'+String(path).split('/')[0]);record('feature',context.getStore()||'background');}
+const known=new Set(['users','playerProfiles','global_chat','allianceFriendChats','friendRequestInboxes','friendRequestOutboxes','worldImmortals','gameConfig','products','marketListings','exam_logs','rooms','dongtians','dongtianIndex','dongtianPlays','dongtianReports','raidRooms','sparringRooms','sparringMatches','sparringInviteIndex','sparringRateLimits','dungeonRooms','tacticalBattleRooms','tacticalBattlePlayers']);
+function logical(kind,role,path){
+  const root=String(path).split('/')[0];
+  const group=known.has(root)?root:['sparring','raid','dungeon','tactical','adaptiveEngine','meditation','quest','playerAnalytics','dongtian'].find(prefix=>root.startsWith(prefix))||'other';
+  record(kind,(['A','BD','C'].includes(role)?role:'other')+'/'+group);
+  record('feature',context.getStore()||'background');
+}
 function snapshot(){return {startedAtMs:started,atMs:Date.now(),counters:Object.fromEntries([...counts].map(([k,v])=>[k,{...v}]))};}
 function wrapGateway(gateway){
   return async statements=>{
