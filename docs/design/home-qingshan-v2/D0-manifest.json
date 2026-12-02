@@ -1,0 +1,482 @@
+{
+  "version": "D0-approved-v0.2-two-layouts",
+  "production_approved": false,
+  "source_note": "本對話原創 AI 生成；未引用網路圖片；未進行第三方權利清查。",
+  "assets": [
+    {
+      "file": "public/assets/home-v2/sect-landscape.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 196566,
+      "budget_bytes": 220000,
+      "sha256": "cbf313aae1cc0818096ea54987b9239c228bddafcd91bb5b759055ac2491f7d4",
+      "quality": null,
+      "source": "a_highly_detailed_cinematic_digital_matte_paintin.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/sect-landscape-960.webp",
+      "width": 960,
+      "height": 540,
+      "bytes": 90276,
+      "budget_bytes": 110000,
+      "sha256": "3f0666e889dcf96bf8a63464f430100de5c8a43ecf9fc11d71f454e16b82dd2e",
+      "quality": null,
+      "source": "a_highly_detailed_cinematic_digital_matte_paintin.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/sect-portrait.webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 174496,
+      "budget_bytes": 180000,
+      "sha256": "378d304756a6e3c092a3d989e4651bd0a19f555d83fb3487a3fb8f5c52600c36",
+      "quality": 60,
+      "source": "晨曦雲海仙門秘境.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/sect-portrait-540.webp",
+      "width": 540,
+      "height": 960,
+      "bytes": 83884,
+      "budget_bytes": 85000,
+      "sha256": "4421d82320ad5b74ceab7ed33fe229fe84b68a5b4fe27f34da886341885e6139",
+      "quality": 76,
+      "source": "晨曦雲海仙門秘境.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/portal-bamboo.webp",
+      "width": 640,
+      "height": 640,
+      "bytes": 93158,
+      "budget_bytes": 95000,
+      "sha256": "0bc9164f3d5709723a19393c8db91a6a241528900bb59103817f64df700625f0",
+      "quality": 74,
+      "source": "竹影溪谷_晨曦翡翠流泉.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/portal-bamboo-320.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 44178,
+      "budget_bytes": 45000,
+      "sha256": "4ae0736257fbd784de0788d8ad89a12fde8253e7762db27c3002575869fe565c",
+      "quality": 88,
+      "source": "竹影溪谷_晨曦翡翠流泉.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/portal-desert.webp",
+      "width": 640,
+      "height": 640,
+      "bytes": 91400,
+      "budget_bytes": 95000,
+      "sha256": "71e7a89e10ea72b0d9adb66f4d26fcd79712ac24b3761e0e48963d5bb7691d9a",
+      "quality": 78,
+      "source": "荒漠金色殘垣與天穹石門.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/portal-desert-320.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 38062,
+      "budget_bytes": 45000,
+      "sha256": "c3c83a8be27e6acc0cbf7351d16aa06c80fd15be8035aa3d5887732afab9b349",
+      "quality": 88,
+      "source": "荒漠金色殘垣與天穹石門.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/portal-snow.webp",
+      "width": 640,
+      "height": 640,
+      "bytes": 93910,
+      "budget_bytes": 95000,
+      "sha256": "531d4a1a2c660089d54ffd4acbd01a896ecdc2068644d2bc1b780b9c43a25f15",
+      "quality": 76,
+      "source": "雪嶺仙門晨曦險徑.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/portal-snow-320.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 42890,
+      "budget_bytes": 45000,
+      "sha256": "23c00b2b40c13f677b6a3cb2b23637204fd06d96099495bd8356e74d8fb21a9a",
+      "quality": 88,
+      "source": "雪嶺仙門晨曦險徑.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/portal-water.webp",
+      "width": 640,
+      "height": 640,
+      "bytes": 91432,
+      "budget_bytes": 95000,
+      "sha256": "9785a8563b6e89173ae65659d897d35af4266a944374da69ddcf4d36af6bd998",
+      "quality": 76,
+      "source": "碧水仙門晨曦庭苑.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/portal-water-320.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 42858,
+      "budget_bytes": 45000,
+      "sha256": "476bf0ee90500581e20c8403a14a6deed1be0cf9347c2a3966403bedd7bad6ed",
+      "quality": 88,
+      "source": "碧水仙門晨曦庭苑.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/portal-ruins.webp",
+      "width": 640,
+      "height": 640,
+      "bytes": 93562,
+      "budget_bytes": 95000,
+      "sha256": "cb60e7df77fc44193528c717df1d4267c30ccbd98811d7a79eefe69ac858fe09",
+      "quality": 78,
+      "source": "古陣遺墟晨光秘境.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/portal-ruins-320.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 39160,
+      "budget_bytes": 45000,
+      "sha256": "9679f598cfbe030d6aaa1e17cc21cc45e4407392f13d0e897752bba4c9adcb58",
+      "quality": 88,
+      "source": "古陣遺墟晨光秘境.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/action-meditation.webp",
+      "width": 600,
+      "height": 200,
+      "bytes": 42488,
+      "budget_bytes": 45000,
+      "sha256": "1e84989a9b251e34f23e8f70d8a7b53189acac673239da4a5ae729898a57e58f",
+      "quality": 86,
+      "source": "金曦雲海中的閉關仙庭.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/action-learning.webp",
+      "width": 600,
+      "height": 200,
+      "bytes": 43254,
+      "budget_bytes": 45000,
+      "sha256": "0cafa8db629df2435d01925fe59a24459c531d4b8c98216160e7eb5463e5cc3a",
+      "quality": 84,
+      "source": "青雲仙閣藏書書院.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/action-demon.webp",
+      "width": 600,
+      "height": 200,
+      "bytes": 31784,
+      "budget_bytes": 45000,
+      "sha256": "e3a21c839f9461144e80b350dc19453b6541e329e76655ee42412613369c24b4",
+      "quality": 88,
+      "source": "赤月魔域_熔岩古殿遺跡.png",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。",
+      "status": "design-approved-not-deployed"
+    },
+    {
+      "file": "public/assets/home-v2/badge-00.svg",
+      "bytes": 146,
+      "sha256": "c16525aaecb230a3f5f173df9a17b01f99a35a1b295784d5ff05d510a6efbca6",
+      "source": "D0 0.1 原有向量元件，保留",
+      "status": "design-approved-not-deployed",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。"
+    },
+    {
+      "file": "public/assets/home-v2/badge-06.svg",
+      "bytes": 279,
+      "sha256": "750f939f7cec5203d79f0c9a4b7f7c46a935893414d17cb47dceebc76e4d7aef",
+      "source": "D0 0.1 原有向量元件，保留",
+      "status": "design-approved-not-deployed",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。"
+    },
+    {
+      "file": "public/assets/home-v2/badge-10.svg",
+      "bytes": 886,
+      "sha256": "7ff26d35a03a217a3274cfbc125a0630941344d03013e88f7fb0a198df6df882",
+      "source": "D0 0.1 原有向量元件，保留",
+      "status": "design-approved-not-deployed",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。"
+    },
+    {
+      "file": "public/assets/home-v2/badge-08.svg",
+      "bytes": 283,
+      "sha256": "53a44087f370d74fca68f3d5623de33115b3ece70d09f0ec701f697c603fc53e",
+      "source": "D0 0.1 原有向量元件，保留",
+      "status": "design-approved-not-deployed",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。"
+    },
+    {
+      "file": "public/assets/home-v2/badge-09.svg",
+      "bytes": 303,
+      "sha256": "97b57ffcb9b12345c84e9c3fa87f00510f1df003b22e5036adc5321136fd5a82",
+      "source": "D0 0.1 原有向量元件，保留",
+      "status": "design-approved-not-deployed",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。"
+    },
+    {
+      "file": "public/assets/home-v2/badge-01.svg",
+      "bytes": 555,
+      "sha256": "b691d6a7cde5095bf5c67e5ded0ea76d3f00f8f0fcc38d8399d00909df98f3d8",
+      "source": "D0 0.1 原有向量元件，保留",
+      "status": "design-approved-not-deployed",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。"
+    },
+    {
+      "file": "public/assets/home-v2/portal-ring.svg",
+      "bytes": 1569,
+      "sha256": "32360ce9b5931ccf295dc42e336e3eb188537a974ba2a4a18f897998cbaddf1f",
+      "source": "D0 0.1 原有向量元件，保留",
+      "status": "design-approved-not-deployed",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。"
+    },
+    {
+      "file": "public/assets/home-v2/badge-04.svg",
+      "bytes": 303,
+      "sha256": "9ad7faf49cbdf1ce713a702b5d1f90f54f3ca79b543a7121a01453a7f4f7b77c",
+      "source": "D0 0.1 原有向量元件，保留",
+      "status": "design-approved-not-deployed",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。"
+    },
+    {
+      "file": "public/assets/home-v2/badge-07.svg",
+      "bytes": 431,
+      "sha256": "1ca669d01b2b4c9af84af01b0ce5c709873a084b60930ecc1d030a682ba74b85",
+      "source": "D0 0.1 原有向量元件，保留",
+      "status": "design-approved-not-deployed",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。"
+    },
+    {
+      "file": "public/assets/home-v2/badge-03.svg",
+      "bytes": 838,
+      "sha256": "8709beab51890916399657a902c6d583e91a8c807892ee007ea5e5079e35ab12",
+      "source": "D0 0.1 原有向量元件，保留",
+      "status": "design-approved-not-deployed",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。"
+    },
+    {
+      "file": "public/assets/home-v2/badge-02.svg",
+      "bytes": 886,
+      "sha256": "26b2f33d054d9b1783f12123d610ed2dde9435f93aa415d90fccec4c3a2c6313",
+      "source": "D0 0.1 原有向量元件，保留",
+      "status": "design-approved-not-deployed",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。"
+    },
+    {
+      "file": "public/assets/home-v2/badge-05.svg",
+      "bytes": 226,
+      "sha256": "7979b80bc914798dfd70ed3217049dcf9d9e9aa828a52a9d75953de81232ee6d",
+      "source": "D0 0.1 原有向量元件，保留",
+      "status": "design-approved-not-deployed",
+      "license_note": "本對話 AI 原創生成，設計已核准；未進行第三方權利清查。"
+    }
+  ],
+  "masters": [
+    {
+      "file": "masters/sect-landscape.png",
+      "source": "a_highly_detailed_cinematic_digital_matte_paintin.png",
+      "source_dimensions": [
+        1672,
+        941
+      ],
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "sha256": "050978984f4e6fea038ee698137c9626f223439b8195d9b89df428a0717667ed",
+      "bytes": 2698561,
+      "processing": "重採樣放大（非原生尺寸）",
+      "status": "candidate-review"
+    },
+    {
+      "file": "masters/sect-portrait.png",
+      "source": "晨曦雲海仙門秘境.png",
+      "source_dimensions": [
+        941,
+        1672
+      ],
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "sha256": "774b181a88a152cca6b2649bfdfc430cf5bbd7f7e096332ec6f0b16b731fdadd",
+      "bytes": 3146155,
+      "processing": "重採樣放大（非原生尺寸）",
+      "status": "candidate-review"
+    },
+    {
+      "file": "masters/portal-bamboo.png",
+      "source": "竹影溪谷_晨曦翡翠流泉.png",
+      "source_dimensions": [
+        1448,
+        1086
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "sha256": "f1a84e6f1ff3dee06a5ee08c61a9202ac8b67c09c4ba57ed56f2455623513b53",
+      "bytes": 2039657,
+      "processing": "中心裁切/縮小，未放大",
+      "status": "candidate-review"
+    },
+    {
+      "file": "masters/portal-desert.png",
+      "source": "荒漠金色殘垣與天穹石門.png",
+      "source_dimensions": [
+        1448,
+        1086
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "sha256": "19a064acabf4d49d662846639b6edc29ab8328faace64e2365e053d5afe42e79",
+      "bytes": 1967232,
+      "processing": "中心裁切/縮小，未放大",
+      "status": "candidate-review"
+    },
+    {
+      "file": "masters/portal-snow.png",
+      "source": "雪嶺仙門晨曦險徑.png",
+      "source_dimensions": [
+        1448,
+        1086
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "sha256": "6c4495bd05eabb20e3cfa6a48097744ab1221ebd4860c2234dad536e32324872",
+      "bytes": 2056630,
+      "processing": "中心裁切/縮小，未放大",
+      "status": "candidate-review"
+    },
+    {
+      "file": "masters/portal-water.png",
+      "source": "碧水仙門晨曦庭苑.png",
+      "source_dimensions": [
+        1448,
+        1086
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "sha256": "dc6b6c8e95168c91b1fc406614cc313d7246236a86aab832b9ff957951cd50ca",
+      "bytes": 1957525,
+      "processing": "中心裁切/縮小，未放大",
+      "status": "candidate-review"
+    },
+    {
+      "file": "masters/portal-ruins.png",
+      "source": "古陣遺墟晨光秘境.png",
+      "source_dimensions": [
+        1448,
+        1086
+      ],
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "sha256": "4448b05429626b37d3b8e74da227076d5aa35b1d5e2043c76ed7e8729a9277aa",
+      "bytes": 1957078,
+      "processing": "中心裁切/縮小，未放大",
+      "status": "candidate-review"
+    },
+    {
+      "file": "masters/action-meditation.png",
+      "source": "金曦雲海中的閉關仙庭.png",
+      "source_dimensions": [
+        2172,
+        724
+      ],
+      "dimensions": [
+        1200,
+        400
+      ],
+      "sha256": "1a047388ca006a1680a56ee7a2a174d6c3e91a27594651e7c757ec37fd86ff80",
+      "bytes": 969416,
+      "processing": "中心裁切/縮小，未放大",
+      "status": "candidate-review"
+    },
+    {
+      "file": "masters/action-learning.png",
+      "source": "青雲仙閣藏書書院.png",
+      "source_dimensions": [
+        2172,
+        724
+      ],
+      "dimensions": [
+        1200,
+        400
+      ],
+      "sha256": "22f1eb6b04fd4d7f74569ed70fcc136540974fbacc86875df8584cfb41df65ec",
+      "bytes": 962372,
+      "processing": "中心裁切/縮小，未放大",
+      "status": "candidate-review"
+    },
+    {
+      "file": "masters/action-demon.png",
+      "source": "赤月魔域_熔岩古殿遺跡.png",
+      "source_dimensions": [
+        2172,
+        724
+      ],
+      "dimensions": [
+        1200,
+        400
+      ],
+      "sha256": "6a1141e6d1d4163bd9f078170645d7a9eb1e3bbbd0a86a8f992ade5f5d15d332",
+      "bytes": 764150,
+      "processing": "中心裁切/縮小，未放大",
+      "status": "candidate-review"
+    }
+  ],
+  "delivery_bytes": 1340063,
+  "design_approved": true,
+  "approval_note": "2026-12-02 使用者核准 D0，接受兩張背景重採樣；未核准正式部署。",
+  "layout_reference": {
+    "landscape": [
+      1280,
+      720
+    ],
+    "portrait": [
+      390,
+      844
+    ]
+  }
+}

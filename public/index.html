@@ -641,7 +641,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="styles/xianxia-quiet.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup-pages.css?v=20261126-alliance-open-v1">
-    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261201-home-original-restore">
+    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261202-qingshan-v2-stage4">
     <link rel="stylesheet" href="styles/learning-page.css?v=20261115-vocabulary-starry-button-space">
     <link rel="stylesheet" href="styles/scene-art-shell.css?v=20261126-warm-ink-gold-v2">
     <link rel="stylesheet" href="styles/shared-controls.css?v=20261125-u08-controls-v1">
@@ -699,7 +699,9 @@ body.xianxia-theme main:has(#page-training.active-page),
             </div>
         </div>
 
-        <div id="page-home" class="page-section hidden px-4 relative">
+        <div id="page-home" class="page-section hidden px-4 relative"><script>/* Home only: read the existing stage scale before loading art. */
+(function(){var h=document.getElementById('page-home');if(!h)return;try{var s=window.parent.QAGameStage.getState(),w=window.parent.innerWidth;if(s&&s.scale>0){h.style.setProperty('--home-v2-hit',Math.ceil(44/s.scale)+'px');h.dataset.homeV2Compact=String(s.mode==='landscape'&&(w<=899||s.scale<.58));h.dataset.homeV2Narrow=String(w<=899);}}catch(_){}})();</script>
+            <div class="home-v2-background" aria-hidden="true"><span class="home-v2-mist"></span></div>
             <div class="xianxia-page-heading">
                 <div><div class="xianxia-eyebrow">青雲問道</div><h2>宗門</h2><p>今日修行，由此開始。</p></div>
 
@@ -762,6 +764,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                     <button id="quest-spotlight" class="quest-spotlight" type="button" aria-label="查看當前任務">
                         <span class="quest-spotlight-heading"><span id="quest-spotlight-kind">當前任務</span><span id="quest-spotlight-progress"></span></span>
                         <span id="quest-spotlight-title" class="quest-spotlight-title">查看今日任務</span>
+                        <progress class="home-v2-quest-meter" max="1" value="0" hidden aria-hidden="true"></progress>
                         <span class="quest-spotlight-footer"><span id="quest-spotlight-reward"></span><span id="quest-spotlight-action">查看任務 →</span></span>
                     </button>
                     <p id="quest-spotlight-status" role="status" aria-live="polite"></p>
@@ -802,17 +805,20 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <!-- 首頁主要試煉入口獨立；右上方菱形為功能快捷鍵，閉關／學習為獨立長方形入口。 -->
                 <div class="home-trial-column">
                 <section id="home-realm-emblem" class="home-realm-emblem" aria-label="目前問道試煉場地生態">
-                    <div class="home-realm-disc" data-ecology="bamboo">
-                        <img id="home-trial-ecology-image" src="assets/story/backgrounds/story-bg-06-bamboo-dream.png"
-                             alt="問道試煉場地預覽" decoding="async" loading="eager">
+                    <div class="home-realm-disc" data-ecology="preview" data-image-state="ready">
+                        <div class="home-v2-scene-mask">
+                        <img id="home-trial-ecology-image" data-home-v2-initial-art="bamboo" width="640" height="640"
+                             alt="問道試煉場地預覽" decoding="async" loading="eager" fetchpriority="high"><script>(function(){var h=document.getElementById('page-home'),im=document.getElementById('home-trial-ecology-image');if(!im)return;var compact=h.dataset.homeV2Compact==='true',portrait=window.innerWidth<window.innerHeight;var small='assets/home-v2/portal-bamboo-320.webp',large='assets/home-v2/portal-bamboo.webp';if(!compact){im.sizes=portrait?'220px':'360px';im.srcset=small+' 320w, '+large+' 640w';}im.src=small;})();</script>
                         <span id="home-trial-ecology-name" class="home-ecology-name">問道試煉</span>
+                        </div>
+                        <span class="home-v2-portal-ring" aria-hidden="true"></span>
                     </div>
                     <span id="home-trial-ecology-stage" class="home-disc-caption" role="status">試煉場地隨關卡變化</span>
                 </section>
                 <section class="home-practice" aria-label="今日修行">
                     <h3 class="home-section-label">今日修行</h3><div id="home-answer-bonus" class="home-answer-bonus" aria-live="polite" hidden></div>
         <div class="xiuxian-quick-actions" aria-label="修行快捷入口">
-<button id="btn-home-start" type="button" onclick="startQuizFlow()" class="xiuxian-quick-btn group">
+<button id="btn-home-start" type="button" onclick="startQuizFlow()" class="xiuxian-quick-btn group"><span class="home-v2-cta-glow" aria-hidden="true"></span>
                     <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center group-hover:bg-blue-500/40 transition border border-blue-500/30">
                         <i class="fa-solid fa-scroll text-blue-400 text-lg group-hover:scale-110 transition-transform"></i>
                     </div>
@@ -837,9 +843,9 @@ body.xianxia-theme main:has(#page-training.active-page),
                     </aside>
                     <aside class="home-wireframe-rail is-right" aria-label="右側每日活動">
                         <button class="home-wireframe-shortcut home-shortcut--diamond" type="button" data-home-action="quest" aria-label="任務" aria-haspopup="dialog" aria-controls="quest-dialog" aria-expanded="false"><i class="fa-solid fa-scroll" aria-hidden="true"></i><span>任務</span><b class="home-wireframe-alert" data-home-alert="quest" hidden aria-hidden="true"></b></button>
-                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="meditation" aria-label="閉關"><i class="fa-solid fa-yin-yang" aria-hidden="true"></i><span>閉關</span><b class="home-wireframe-alert" data-home-alert="meditation" hidden aria-hidden="true"></b></button>
-                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="learning" aria-label="學習"><span class="home-learning-star" aria-hidden="true">✦</span><span>學習</span></button>
-                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="demon-domain" aria-label="魔域"><i class="fa-solid fa-fire" aria-hidden="true"></i><span>魔域</span></button>
+                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="meditation" aria-label="閉關"><i class="fa-solid fa-yin-yang" aria-hidden="true"></i><span>閉關</span><small class="home-v2-activity-sub" aria-hidden="true">靜心聚氣</small><b class="home-wireframe-alert" data-home-alert="meditation" hidden aria-hidden="true"></b></button>
+                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="learning" aria-label="學習"><span class="home-learning-star" aria-hidden="true">✦</span><span>學習</span><small class="home-v2-activity-sub" aria-hidden="true">研習天地之理</small></button>
+                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="demon-domain" aria-label="魔域"><i class="fa-solid fa-fire" aria-hidden="true"></i><span>魔域</span><small class="home-v2-activity-sub" aria-hidden="true">踏入凶險之境</small></button>
                     </aside>
 
                 </div>

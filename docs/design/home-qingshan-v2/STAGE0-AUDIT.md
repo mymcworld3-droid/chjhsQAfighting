@@ -1,0 +1,21 @@
+# 青山仙門 第0階段盤點
+基準 main：5160c263e5ed5e12d42addc0807fdb545def3228；分支 home-qingshan-v2 建立後已查證與 main 同一 SHA。只提交設計補遺與盤點，未改 runtime、未合併、未部署。
+## 現有 DOM 與事件
+- public/index.html（blob d58a42ffb3fc5fcfad81fda6fa8bddcc51a3aaec）：#page-home > .home-layout > .home-profile-column、.home-trial-column、.home-shortcut-column。保留 #xiuxian-panel/#xiuxian-realm/#xiuxian-sub/#xiuxian-score/#xiuxian-progress/#xiuxian-next/#xiuxian-progress-label、#xiuxian-avatar-slot/#home-avatar-container，#home-spirit-stones/#home-spirit-stones-count，#quest-spotlight-slot/#quest-spotlight/#quest-spotlight-kind/#quest-spotlight-progress/#quest-spotlight-title/#quest-spotlight-reward/#quest-spotlight-action/#quest-spotlight-status，.home-records、#display-score/#display-accuracy/#display-streak/#display-best-streak、#home-learning-slot。隱藏舊節點不能隨意刪除。
+- #home-realm-emblem、.home-realm-disc、#home-trial-ecology-image/name/stage、#home-answer-bonus；#btn-home-start -> startQuizFlow()；#btn-home-free-quiz -> startFreeQuizFlow()。主試煉雲幕、既有續戰及問答流程不變。
+- public/cultivation/home-wireframe.js（a3361e2e3613f8d9e42dbab301ac72470abbea48）：事件委派 data-home-action path -> openCultivationPathQuests；quest -> quest-open.click；meditation -> xiuxian-meditate.click；learning -> switchToPage('page-learning')；demon-domain -> openTacticalCombat('demon-domain')；rank -> switchToPage('page-rank')/loadLeaderboard；store -> loadStoreItems/switchToPage('page-store')。保留隱藏 .sect-actions 原代理節點及紅點 quest-ready-dot、meditation-pending-dot；仙道紅點 home-path-ready-dot 由原機制保留。避免雙綁定與 ID 重複。
+- 帳號與讀取：getMainUser UID、getCurrentUserData().stats.gold、stats.answerCultivationV1、getCurrentTacticalManualState、tacticalTrialV1；現有事件 xiuxian:user-data-ready / user-ready / stats-updated / tactical-power-updated / quest-progress-updated / tactical-trial-updated；visibilitychange/pageshow/focus、首頁 active-page observer。現有 authenticatedMainFetch('/api/tactical/state?mode=pve') 30s throttle、UID 變更重置、server state 優先規則不改。只讀顯示，不新增輪詢/獎勵寫入/同步提示。未登入餘額顯示 —，未知資料不得填示意數值。
+- public/cultivation/home-trial-ecology.js（9a0a8fde88d2570abccdfa1be27061c2362ef2a5）：地形 0 bamboo 竹影溪谷、13 desert 荒漠殘垣、14 snow 雪嶺險徑、2 water 碧水庭苑、16 ruins 古陣遺墟。fromBattle 僅 pve/trial，先試煉 terrain 再 state.terrain 再安全 map；fromProgress 依 seed/stage/layoutVersion 及同一 stageLayout 規則。保留 DEFAULT/fallback、真實 title/stage；不虛構首領、難度、進度。
+## CSS / 導覽邊界
+- public/styles/home-wireframe.css（ed2f4aa3f1fb342ca5491ef2c75849f6c1c5e444，1251 行）：多次 portrait/landscape 覆寫及 !important；後續整理為 scoped base + landscape + portrait，短橫僅同布局壓縮，平板僅同直式延伸。不可更改全域 header/nav/main 或其他頁面。依賴 interface-cleanup.css（56a6254e845dba653eab0011116c12a63968ba7c）、scene-art-shell.css（3f6394b1142fb5a3e657aaed45d1499dd409a3b2）、xianxia-quiet、interface-cleanup-pages、shared-controls、quest-system、learning-page 等既有樣式；需檢查 cascade。
+- 原 header .app-corner-header、#brand-home -> returnToImmortalHome()、.app-brand-wordmark、#user-info；#bottom-nav/#nav-grid/.nav-btn，保留 DOM/事件/角色條件/顯示順序及樣式；不以原型的示意導航取代，不改共用導覽。保留登入、返回及戰鬥鎖。
+## 測試基準
+main 的 GitHub Actions test job 142752540796：3777 tests、3773 pass、3 fail、1 skipped；candidate-regression 142752540733 同三失敗：
+1. four active reward flows delegate rendering while preserving their original operations
+2. confirmed path claims open the shared reward modal instead of adding inline cards
+3. weekly task display uses same claim pathway, keyboard tab and independent red-dot
+既有 Cloudflare Workers Builds 也 failure；不屬本階段，未修復或觸發部署。其餘 candidate browser tactical/coop、mobile-battle、12 candidate-balance 通過。記錄而非宣稱全綠。
+- 回歸重點：tests/home-wireframe.test.cjs（舊視覺選擇器斷言須在後續按核准設計精準調整，不放寬功能斷言）、brand-home-navigation、stable-bottom-nav、shared-navigation、leaderboard-home-navigation、quest-spotlight、quest-entry-split、daily-meditation、weekly-quest、tactical-mode-navigation、tactical-free-quiz-layout、account-avatar、visual-viewport-guard、visual-system-u12、static-index-layout；npm run check:module-versions；npm test。
+- .github/workflows/tests.yml push 只 main/original/grid-world/stamina-battle；PR main 觸發。layout-screenshots.yml push 只 Improve，可手動觸發。未開 PR、未跑本分支 CI；實機基準畫面、Safari、登入/任務回歸未執行。不能使用原型代替原版網站基準。下一階段前補正式素材入庫及真實畫面基準。
+## 本階段門檻
+D0 兩比例與重採樣已核准。原 v0.2 素材 29 檔 SHA256 全符、總 1,340,063 bytes，本地保存；GitHub binary 尚未傳輸（本地容器無 GitHub DNS，connector 只接受文字/base64 字串，不提供本地檔案傳輸）。不得把 manifest 當成已上傳素材。後續先完成入庫驗證與基準截圖再進階段1，不改遊戲規則、不部署、不合併。

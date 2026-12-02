@@ -1,0 +1,72 @@
+name: Qingyun home V2 isolated visual audit
+on:
+  push:
+    branches: [home-qingshan-v2]
+    paths:
+      - 'public/index.html'
+      - 'public/styles/home-wireframe.css'
+      - 'public/assets/home-v2/**'
+      - 'public/cultivation/home-trial-ecology.js'
+      - 'public/cultivation/home-wireframe.js'
+      - 'public/cultivation/quest-system.js'
+      - 'tests/quest-spotlight.test.cjs'
+      - 'scripts/capture-home-qingshan-v2.cjs'
+      - 'scripts/check-home-qingshan-v2-layout.cjs'
+      - 'scripts/diff-home-qingshan-v2.cjs'
+      - 'tests/home-wireframe.test.cjs'
+      - '.github/workflows/home-qingshan-v2-audit.yml'
+      - 'docs/design/home-qingshan-v2/**'
+permissions:
+  contents: read
+jobs:
+  visual-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work
+      - uses: actions/checkout@v4
+        with:
+          ref: 5160c263e5ed5e12d42addc0807fdb545def3228
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify exact approved asset bytes
+        working-directory: work/public/assets/home-v2
+        run: sha256sum -c ../../../docs/design/home-qingshan-v2/assets-sha256.txt
+      - name: Verify static resource version manifest
+        working-directory: work
+        run: npm run check:module-versions
+      - name: Install isolated Chromium runner
+        working-directory: work
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1 pngjs@7.0.0
+          npx playwright install --with-deps chromium webkit
+      - name: Capture original homepage (pinned base)
+        run: node work/scripts/capture-home-qingshan-v2.cjs baseline/public visual-audit/baseline baseline
+      - name: Capture branch homepage
+        run: node work/scripts/capture-home-qingshan-v2.cjs work/public visual-audit/branch branch
+      - name: Compare frozen layout and protected navigation
+        run: node work/scripts/check-home-qingshan-v2-layout.cjs baseline work visual-audit/baseline/measurements.json visual-audit/branch/measurements.json
+      - name: Nine original and candidate screenshot pixel comparisons
+        run: node work/scripts/diff-home-qingshan-v2.cjs visual-audit/baseline visual-audit/branch visual-audit/comparison
+      - name: High DPR and scaled touch audit
+        run: HOME_AUDIT_DPR=3 node work/scripts/capture-home-qingshan-v2.cjs work/public visual-audit/dpr3 high-dpr
+      - name: Compare high DPR layouts and art budget
+        run: node work/scripts/check-home-qingshan-v2-layout.cjs baseline work visual-audit/baseline/measurements.json visual-audit/dpr3/measurements.json
+      - name: WebKit engine compatibility
+        run: HOME_AUDIT_ENGINE=webkit node work/scripts/capture-home-qingshan-v2.cjs work/public visual-audit/webkit high-dpr
+      - name: Compare WebKit geometry and budget
+        run: node work/scripts/check-home-qingshan-v2-layout.cjs baseline work visual-audit/baseline/measurements.json visual-audit/webkit/measurements.json
+      - name: Targeted existing home and navigation regressions
+        if: always()
+        working-directory: work
+        run: node --test tests/home-wireframe.test.cjs tests/brand-home-navigation.test.cjs tests/stable-bottom-nav.test.cjs tests/shared-navigation.test.cjs tests/quest-spotlight.test.cjs tests/leaderboard-home-navigation.test.cjs tests/tactical-mode-navigation.test.cjs tests/static-index-layout.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: home-qingshan-v2-visual-audit
+          path: visual-audit/
+          if-no-files-found: warn
