@@ -129,7 +129,7 @@ function createHandlers({ projects = adminProject, now = Date.now, cooldowns = s
       tx.create(messageRef, { senderUid: uid, text, sentAt: current });
     });
     // Only a committed message invalidates either inbox, never send private text.
-    publish(uid,'friend-chat');publish(peerUid,'friend-chat');
+    try{publish(uid,'friend-chat');publish(peerUid,'friend-chat');}catch(_){}
     cooldowns.set(uid, current);
     if (cooldowns.size > 5000) {
       for (const [key, value] of cooldowns) if (current - value > 60000) cooldowns.delete(key);
@@ -143,7 +143,7 @@ function createHandlers({ projects = adminProject, now = Date.now, cooldowns = s
     const ref = bdDb.collection(CHAT_COLLECTION).doc(threadId(uid, peerUid));
     let cleared = false,changed=false;
     await bdDb.runTransaction(async tx => {
-      changed=false;
+      changed=false;cleared=false;
       const snap = await tx.get(ref);
       if (!snap.exists) return;
       const data = snap.data();
@@ -154,7 +154,7 @@ function createHandlers({ projects = adminProject, now = Date.now, cooldowns = s
       }
       cleared = true;
     });
-    if(changed)publish(uid,'friend-chat');
+    if(changed)try{publish(uid,'friend-chat');}catch(_){}
     return { cleared };
   });
   return { inbox, thread, send, read };
