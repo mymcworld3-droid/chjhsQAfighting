@@ -138,7 +138,10 @@ async function api(path,body,signal){
   else signal?.addEventListener('abort',cancel,{once:true});
   const timer=setTimeout(cancel,maxMs);
   try{
-    if(path.startsWith('/api/sparring/')&&typeof socketEnabled==='function'&&socketEnabled())return await socketRequest(path.slice('/api/sparring/'.length),body,controller.signal,maxMs);
+    if(typeof socketEnabled==='function'&&socketEnabled()){
+      if(path.startsWith('/api/sparring/'))return await socketRequest(path.slice('/api/sparring/'.length),body,controller.signal,maxMs);
+      if(path==='/api/generate-quiz'&&body?.quizMode==='sparring')return await socketRequest('question',{matchId:body.matchId,seatId:body.seatId},controller.signal,maxMs);
+    }
     const response=await authenticatedMainFetch(path,{
       ...(body?{method:'POST',body:JSON.stringify(body)}:{method:'GET'}),
       signal:controller.signal
