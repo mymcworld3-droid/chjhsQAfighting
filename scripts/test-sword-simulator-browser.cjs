@@ -3,8 +3,9 @@
 // Actual simulator page, shared painter, committed battle events, phone orientations.
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const express=require('express'),{chromium,webkit}=require('playwright');
-const skills=['prism-slash','weave-mark','weave-thread','weave-domain','time-slash'];
-const crescents=new Set(['prism-slash','weave-mark','time-slash']);
+const skills=['prism-slash','weave-mark','weave-thread','weave-domain','time-slash','time-double','time-union'];
+const crescents=new Set(['prism-slash','weave-mark']);
+const temporal=new Set(['time-slash','time-double','time-union']);
 async function main(){
   const app=express();app.use(express.static(path.join(__dirname,'../public')));
   const server=await new Promise((resolve,reject)=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));s.on('error',reject);});
@@ -16,8 +17,9 @@ async function main(){
         const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true});
         const errors=[];page.on('pageerror',e=>errors.push(String(e)));
         await page.addInitScript(()=>{
-          window.swordVfx={frames:[],curves:0,last:null};
-          const C=CanvasRenderingContext2D.prototype,curve=C.quadraticCurveTo;
+          window.swordVfx={frames:[],curves:0,scars:0,beams:0,last:null};
+          const C=CanvasRenderingContext2D.prototype,curve=C.quadraticCurveTo,stroke=C.stroke;
+          C.stroke=function(...args){if(this.canvas.id==='battle'){if(this.strokeStyle==='#ffefb3')window.swordVfx.scars++;if(this.strokeStyle==='#fff9e8')window.swordVfx.beams++;}return stroke.apply(this,args);};
           C.quadraticCurveTo=function(...args){if(this.canvas.id==='battle')window.swordVfx.curves++;return curve.apply(this,args);};
         });
         for(const viewport of [{width:390,height:844},{width:844,height:390}]){
@@ -27,7 +29,7 @@ async function main(){
           await page.selectOption('#school','body');assert.equal(await page.locator('#skill option').count(),18);
           await page.selectOption('#school','sword');
           await page.evaluate(async()=>{
-            const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-sword-vfx-v3');
+            const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-time-straight-v1');
             const draw=TacticalRenderer.prototype.drawEffect;
             TacticalRenderer.prototype.drawEffect=function(scene,p,above){
               const start=performance.now(),curves=window.swordVfx.curves;
@@ -44,10 +46,10 @@ async function main(){
             };
           });
           const resources=await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name));
-          for(const [name,version] of [['tactical-renderer','20261202-sword-vfx-v3'],['weapon-effects','20261202-sword-vfx-v1'],['tactical-animation','20261202-sword-vfx-v3']])assert.ok(resources.some(url=>url.includes(name+'.js?v='+version)),name);
+          for(const [name,version] of [['tactical-renderer','20261202-time-straight-v1'],['weapon-effects','20261202-time-straight-v1'],['tactical-animation','20261202-time-straight-v1']])assert.ok(resources.some(url=>url.includes(name+'.js?v='+version)),name);
           for(const id of skills){
             await page.selectOption('#skill',id);
-            await page.evaluate(()=>{window.swordVfx.frames=[];window.swordVfx.last=null;});
+            await page.evaluate(()=>{window.swordVfx.frames=[];window.swordVfx.last=null;window.swordVfx.scars=0;window.swordVfx.beams=0;});
             await page.locator('#demo').click();
             await page.waitForFunction(id=>window.swordVfx.frames.some(f=>f.skill===id),id);
             await page.waitForFunction(()=>document.querySelector('#demo').disabled===false&&document.querySelector('#battle').getAttribute('aria-busy')==='false');
@@ -66,8 +68,14 @@ async function main(){
             assert.ok(report.hits>0,id+' fixture missed');
             assert.ok(report.progress[1]>report.contact,engine+' '+id+' no post-impact frame '+JSON.stringify(report));
             if(crescents.has(id))assert.ok(report.curves>0,id+' no crescent drawing');
+            if(temporal.has(id)){
+              assert.ok(await page.evaluate(()=>window.swordVfx.beams>0),id+' missing straight blade');
+              const initial=await page.evaluate(()=>window.swordVfx.scars);
+              await page.waitForFunction(n=>window.swordVfx.scars>n,initial);
+              await page.locator('#battle').screenshot({path:path.join(output,engine+'-'+viewport.width+'-'+id+'-residue.png')});
+            }
             assert.ok(report.worst<500,id+' extreme draw stall');
-            const expected={'prism-slash':62,'weave-mark':78,'weave-thread':105,'weave-domain':135,'time-slash':66}[id];
+            const expected={'prism-slash':62,'weave-mark':78,'weave-thread':105,'weave-domain':135,'time-slash':90,'time-double':120,'time-union':155}[id];
             assert.ok(report.hold.includes(expected),id+' incorrect contact hold '+JSON.stringify(report));
             assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'horizontal page overflow');
             console.log(engine,viewport,id,JSON.stringify(report));
