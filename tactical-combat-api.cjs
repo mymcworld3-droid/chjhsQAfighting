@@ -580,13 +580,16 @@ async function settle(tx,db,s,userOverrides={}){
 }
 async function readRoom(tx,db,id,uid){
   if(!roomId(id))throw error('戰場代碼無效',400);
-  const s=disarm(exists(await tx.get(db.collection(ROOMS).doc(id))));if(!s)throw error('戰場不存在',404);member(s,uid);await syncRoomWeaponGrowth(tx,db,s,uid);return s;
+  const s=disarm(exists(await tx.get(db.collection(ROOMS).doc(id))));if(!s)throw error('戰場不存在',404);member(s,uid);
+  if(s.weaponDungeon&&!TrainingAccess.activityAllows(exists(await tx.get(db.collection('users').doc(uid))),'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
+  await syncRoomWeaponGrowth(tx,db,s,uid);return s;
 }
 async function weaponDungeonState(db,uid,now=Date.now(),{allowHidden=false}={}){
   return db.runTransaction(async tx=>{
     const ref=db.collection(PLAYERS).doc(uid);
     const [saved,user]=await Promise.all([tx.get(ref),tx.get(db.collection('users').doc(uid))]);
     if(!exists(user))throw error('玩家資料不存在',404);
+    if(!TrainingAccess.activityAllows(exists(user),'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
     const pointer=exists(saved)||{},progress=WeaponDungeons.progress(pointer.weaponDungeonV1,now);
     const id=currentRoomId(pointer,'weapon-dungeon');
     const room=id?exists(await tx.get(db.collection(ROOMS).doc(id))):null;
@@ -627,6 +630,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       tx.get(pointerRef),tx.get(userRef),tx.get(db.collection('gameConfig').doc('artifactCatalogV1')),
       tx.get(db.collection(MANUALS).doc(uid))]);
     const user=exists(userSnap);if(!user||user.uid&&user.uid!==uid)throw error('玩家資料不存在',404);
+    if(weapon&&!TrainingAccess.activityAllows(user,'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
     const pointer=exists(pointerSnap)||{},priorId=currentRoomId(pointer,channel);
     const dungeonProgress=weapon?WeaponDungeons.progress(pointer.weaponDungeonV1,now):null;
     const receipt=weapon?(pointer.weaponDungeonStarts||[]).find(row=>row.requestId===startRequest):null;
@@ -703,6 +707,7 @@ async function state(db,uid,now=Date.now(),mode=''){
   // No write for ordinary reads. Only an expired PvP turn requires a transaction.
   const stored=disarm(exists(await db.collection(ROOMS).doc(id).get()));if(!stored||mode&&roomChannel(stored)!==mode)return null;
   member(stored,uid);
+  if(stored.weaponDungeon&&!TrainingAccess.activityAllows(exists(await db.collection('users').doc(uid).get()),'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
   // Persist the two-weapon projection before returning a resumed old room.
   // A display-only conversion would fail as soon as the player casts a skill.
   if(['active','waiting'].includes(stored.status)){

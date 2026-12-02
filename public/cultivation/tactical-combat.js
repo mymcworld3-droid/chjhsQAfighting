@@ -1,5 +1,6 @@
 import {recordQualityAnswer} from './learning-quality-survey.mjs';
 import './demon-domain-rules.js';
+import './training-access-rules.js';
 import {mountResourceOrb,updateResourceOrb} from './battle-resource-orb.js?v=20261130-jade-v1';
 import {mountBattleShell,unmountBattleShell,setBattleHeaderContext,registerBattleOverlay,describeBattleSkill,syncBattleFeedback,syncBattleSelection,tacticalBattleMode,battleModeAdapter} from './battle-shell.js?v=20261201-sparring-hud';
 import './weapon-presentation.js';
@@ -2397,6 +2398,11 @@ function tickDemonDomain(){
 async function open(nextMode='pve',options={}){
   if(nextMode==='sparring-preview')return openSparringPreview(options);
   const requestedChannel=nextMode;
+  if(['weapon-dungeon','demon-domain','sandbox'].includes(requestedChannel)){
+    const access=globalThis.QATrainingAccessRules;
+    if(!access.activityAllowsAccount(window.getCurrentUserData?.(),getMainUser()?.uid,requestedChannel)){window.showToast?.(access.activityMessage(requestedChannel));return;}
+    if(requestedChannel==='sandbox'){window.showToast?.('沙盒探索尚未開放');return;}
+  }
   nextMode=requestedChannel==='pvp'?'pvp':'pve';
   window.prefetchXiuxianContext?.('trial');
   ensure();

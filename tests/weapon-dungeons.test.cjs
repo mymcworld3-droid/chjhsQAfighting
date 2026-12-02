@@ -124,6 +124,24 @@ test('totem hits receive exactly 15% extra damage only in the weapon dungeon; sw
    assert.equal(hp-next.actors[1].hp,expected);
  }
 });
+test('realm gate rejects early entry and preserves tickets and trial progress',async()=>{
+ const db=database({totalScore:19});own(db);
+ const ordinary=await API.start(db,'u1',{mode:'pve'},NOW);
+ await assert.rejects(API.weaponDungeonState(db,'u1',NOW),e=>e.status===403&&/築基/.test(e.message));
+ await assert.rejects(API.start(db,'u1',input(),NOW),e=>e.status===403&&/築基/.test(e.message));
+ assert.equal(db.records.get(API.PLAYERS+'/u1').weaponDungeonV1,undefined);
+ assert.equal((await API.state(db,'u1',NOW,'pve')).id,ordinary.id);
+ db.records.get('users/u1').stats.totalScore=20;
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,3);
+ const s=await API.start(db,'u1',input(),NOW);
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
+ db.records.get('users/u1').stats.totalScore=19;
+ await assert.rejects(API.start(db,'u1',input(),NOW),e=>e.status===403);
+ await assert.rejects(API.state(db,'u1',NOW,'weapon-dungeon'),e=>e.status===403);
+ db.records.get('users/u1').trainingAccess={version:2,highestRealmScore:20};
+ assert.equal((await API.start(db,'u1',input(),NOW)).id,s.id);
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
+});
 test('ticket claims are atomic; unlocked difficulties and both solo room pointers are independent',async()=>{
  const db=database();own(db);
  const ordinary=await API.start(db,'u1',{mode:'pve'},NOW);

@@ -54,7 +54,7 @@ async function auditComponentRuntime(page,frame,out){
    document.getElementById('quest-open').addEventListener('click',()=>calls.push('quest'));
    document.getElementById('xiuxian-meditate').addEventListener('click',()=>calls.push('meditation'));
    const button=action=>document.querySelector('[data-home-action="'+action+'"]');
-   for(const action of ['path','rank','store','quest','meditation','learning','demon-domain'])button(action).click();
+   for(const action of ['path','rank','store','quest','meditation','learning','demon-domain']){if(action==='demon-domain')player.stats.totalScore=80;button(action).click();}
    const count=calls.length;
    const pathButton=button('path');
    pathButton.disabled=true;pathButton.click();pathButton.disabled=false;

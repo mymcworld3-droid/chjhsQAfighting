@@ -10,7 +10,7 @@ const Receipt=require('../solo-question-receipt.cjs'),{database}=require('../tes
 const output=path.resolve(process.argv[2]||'/tmp/weapon-dungeon-browser');fs.mkdirSync(output,{recursive:true});
 async function main(){
  const db=database(),key=Buffer.alloc(32,42),app=express();app.use(express.json());
- db.records.get('users/u1').stats.totalScore=0;
+ db.records.get('users/u1').stats.totalScore=20;
  db.records.set(API.MANUALS+'/u1',M.weaponize({books:{'body-rock':{exp:1080},'sword-wind':{exp:0}},weaponIds:['body-rock','sword-wind']}));
  const ordinary=await API.start(db,'u1',{mode:'pve'});
  db.records.get(API.PLAYERS+'/u1').bestiary={version:1,seen:Array.from({length:20},(_,i)=>i)};
@@ -30,7 +30,7 @@ async function main(){
   <style>body{margin:0;background:#14251e;color:#ede5cf}#fixture-study{position:fixed;inset:0;z-index:1000;background:#14251e;padding:20px}button{min-height:32px}</style></head>
   <body class="xianxia-theme ui-cleanup"><div id="page-gameplay" class="page-section active-page gameplay-page"><div class="gameplay-shell"><header class="gameplay-heading"><h2>歷練</h2></header><div class="gameplay-entries"></div></div></div>
   <section id="fixture-study" hidden><button id="fixture-answer">回答</button><p id="fixture-explanation"></p><button id="fixture-next">返回戰場</button></section>
-  <script>window.getCurrentUserData=()=>({stats:{totalScore:0}});window.switchToPage=()=>{};
+  <script>window.getCurrentUserData=()=>({stats:{totalScore:20}});window.switchToPage=()=>{};
   window.QATrialQuestion={open(options){window.__study=options;document.getElementById('fixture-study').hidden=false;
     document.getElementById('fixture-explanation').textContent='';document.getElementById('fixture-answer').disabled=false;},
     close(){const panel=document.getElementById('fixture-study');const wasOpen=!panel.hidden;panel.hidden=true;return wasOpen;},next(){}};
