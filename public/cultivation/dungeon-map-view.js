@@ -16,7 +16,7 @@ import {manualBattleEarnings,renderManualEarningsSummary} from './tactical-manua
 import {manualAnticipation,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 // The trial's original shared manual catalog, animation timing and VFX.
 import './manual-rules.js?v=20261129-skill-balance-v2';
-import './weapon-effects.js?v=20261129-mirror-time-v1';
+import './weapon-effects.js?v=20261202-sword-vfx-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js?v=20261129-skill-balance-v2';
@@ -28,7 +28,7 @@ import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './dungeon-boss-hit.js';
 import './dungeon-skill-resolution.js?v=20261129-skill-balance-v2';
-import './tactical-animation.js?v=20261129-chain-pace-v1';
+import './tactical-animation.js?v=20261202-sword-vfx-v1';
 import './tactical-skill-effects.js?v=20261129-core-fist-v2';
 import './tactical-ambience.js';
 // Ongoing cooperative rooms created before weapon slots existed must display
