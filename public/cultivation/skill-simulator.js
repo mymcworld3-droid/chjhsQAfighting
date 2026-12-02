@@ -5,6 +5,13 @@ import {TacticalRenderer} from './tactical-renderer.js?v=20261202-time-straight-
 
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
 const uid='practice-player',canvas=document.getElementById('battle');
+// Report the loaded painter API rather than just the HTML build tag.
+const vfxVersion=document.getElementById('vfx-version');
+const W=globalThis.QAWeaponEffects;
+if(vfxVersion){const ready=typeof W?.drawTimeScars==='function'&&W.TIME_SCAR_MS?.['time-union']===2600;
+  vfxVersion.textContent=ready?'歲輪直線特效 V1':'特效版本未同步';
+  vfxVersion.dataset.ready=String(ready);
+}
 const $=selector=>document.querySelector(selector);
 const controls=['#school','#skill','#reset','#reset-view','#next-turn','#cast-self','#free-cast','#demo'];
 const hints={
