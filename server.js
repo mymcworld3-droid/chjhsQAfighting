@@ -91,6 +91,22 @@ app.use('/api', (req,res,next) => {
   }
   next();
 });
+// Aggregate fixed feature labels only; never retain URL parameters or player identifiers.
+const D1Usage=require('./d1-usage.cjs');
+const d1Features=new Set(['data','alliance-chat','friends','sparring','invitations','raid','raid-room','dungeon','tactical','meditation','quests','quest','generate-quiz','admin','refinery','adaptive','adaptive-learning','market','dongtian','identity','vocabulary','player','inventory']);
+app.use('/api',(req,res,next)=>{
+    const feature=String(req.path||'').split('/')[1];
+    return D1Usage.withUsage(d1Features.has(feature)?feature:'other-api',next);
+});
+app.post('/api/admin/d1-usage',async(req,res)=>{
+    res.set('Cache-Control','private, no-store');
+    try{
+        const uid=await verifyMainIdentity(req);
+        const own=await playerRepository.resolve().db.collection('users').doc(uid).get();
+        if(!own.exists||own.data()?.isAdmin!==true)return res.status(403).json({ok:false,error:'無管理員權限'});
+        return res.json({ok:true,...D1Usage.snapshot()});
+    }catch(error){return res.status(error?.status===401?401:503).json({ok:false,error:'無法讀取用量統計'});}
+});
 const adminD1Migration = require('./d1-admin-migration-api.cjs')(app);
 require('./d1-browser-api.cjs').registerD1BrowserApi(app);
 registerGameStage(app);
