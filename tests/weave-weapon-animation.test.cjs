@@ -117,3 +117,25 @@ test('weave visual hit stop scales by skill while leaving the original contact a
   }
   assert.deepEqual(holds.map(Math.round),[78,105,135]);
 });
+
+test('queued sword presentation cannot skip committed hit after a long browser frame stall',()=>{
+  for(const id of ['prism-slash','weave-mark','weave-thread','weave-domain','time-slash']){
+    const t=W.normalize({version:2,durationMs:300,segments:[{kind:'ray',start:0,impact:140,end:300,tone:'jade',cells:[p(3,4)],hits:[{uid:'e',damage:100,cell:p(3,4)}]}]});
+    const scene={...A.paceScene({kind:'cast',skill:id,actor:'u',before:[],duration:300,weaponTimeline:t}),started:1000};
+    let now=1000,seenBefore=false,seenHit=false,seenRecovery=false,previous=0;
+    for(let i=0;i<40;i++){
+      A.preserveSwordFrame(scene,now);
+      const q=A.playbackProgress(scene,now-scene.started);
+      assert.ok(q>=previous);previous=q;
+      if(q<140/300)seenBefore=true;
+      if(W.numberFrames(t,q).length)seenHit=true;
+      if(q>.8&&q<1)seenRecovery=true;
+      if(q===1)break;
+      now+=i%2?16:1200;
+    }
+    assert.ok(seenBefore&&seenHit&&seenRecovery&&previous===1,id);
+    assert.equal(scene.weaponTimeline,t);
+  }
+  const unrelated={skill:'wind-slash',started:1000};
+  assert.equal(A.preserveSwordFrame(unrelated,9000).started,1000);
+});
