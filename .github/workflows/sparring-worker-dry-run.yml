@@ -1,0 +1,28 @@
+name: Sparring Worker build verification (no deployment)
+
+on:
+  push:
+    branches: [sparring-v2-stage0]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  worker-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify gateway source syntax
+        run: node --check cloudflare/d1/src/worker.mjs
+      - name: Bundle the gateway without deploying or using production credentials
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          npm exec --yes --package=wrangler@4 -- wrangler deploy --dry-run --outdir "$RUNNER_TEMP/sparring-worker-bundle" --config cloudflare/d1/wrangler.jsonc
+          test -s "$RUNNER_TEMP/sparring-worker-bundle/worker.js"

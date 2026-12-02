@@ -84,6 +84,7 @@
   }
   function manualSkillFor(actor,id){
     if(!actor||!Array.isArray(actor.manualSkills)||!actor.manualSkills.includes(id))return null;
+    if(actor.sparringSkillStats&&Object.hasOwn(actor.sparringSkillStats,id))return clone(actor.sparringSkillStats[id]);
     const Manuals=manuals(),skill=Manuals?.BY_SKILL?.[id];
     return skill?(actor.manualRulesVersion>=4?Manuals.combatSkillAtLevel:Manuals.skillAtLevel)(skill,actor.manualSkillLevels?.[id],actor.manualRefinements?.[skill.manualId]):null;
   }
@@ -818,6 +819,14 @@
     if(route.length<2||key(route[0])===key(route.at(-1)))return;
     log(s,text,'displace',{actor:a.uid,path:route,animation:{kind:'move',style,...(weaponGroup?{weaponGroup}:{})}});
   }
+  // Effect calculation only. Skill access is still checked by the existing
+  // catalog and command validator; this helper grants no skill or action.
+  function restoreVitals(a,power,shieldRatio=0){
+    const hp=a.hp,shield=a.shield;
+    a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*power));
+    a.shield=Math.min(a.maxHp,Math.max(a.shield,Math.round(a.maxHp*shieldRatio)));
+    return {heal:a.hp-hp,shield:a.shield-shield};
+  }
   function recovery(s,a,hp,shield=0){
     if(!hp&&!shield)return;
     log(s,a.name+(hp?'回復 '+hp+' 生命':'')+(shield?' · 護盾 +'+shield:''),'restore',
@@ -1449,8 +1458,8 @@
     if(gravityPlan){
       castEvent.animation.gravityPlan=gravityPlan;
       if(sk.kind==='gravity-core'){
-        s.weaponObjects=gravity().place(s.weaponObjects,gravityPlan,{uid:a.uid,board:prism().boardForTrial(s),clock:2*s.turn,level:sk.level,refinement:a.manualRefinements?.[sk.manualId]||0,combatVersion:sk.combatVersion});
-        castEvent.animation.gravityBeat=gravityTrigger(s,a,2*s.turn,castEvent);
+        s.weaponObjects=gravity().place(s.weaponObjects,gravityPlan,{uid:a.uid,board:prism().boardForTrial(s),clock:s.sparringRealtime?s.realtimeAtMs:2*s.turn,level:sk.level,refinement:a.manualRefinements?.[sk.manualId]||0,combatVersion:sk.combatVersion});
+        castEvent.animation.gravityBeat=gravityTrigger(s,a,s.sparringRealtime?s.realtimeAtMs:2*s.turn,castEvent);
       }else{
         const records=[];
         if(gravityPlan.landing){
@@ -1568,10 +1577,8 @@
       return;
     }
     if(sk.kind==='restore'){
-      const hp=a.hp,shield=a.shield;
-      a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*sk.power));
-      a.shield=Math.min(a.maxHp,Math.max(a.shield,Math.round(a.maxHp*(sk.shield||0))));
-      if(sk.cleanse)a.slow=0;recovery(s,a,a.hp-hp,a.shield-shield);return;
+      const change=restoreVitals(a,sk.power,sk.shield||0);
+      if(sk.cleanse)a.slow=0;recovery(s,a,change.heal,change.shield);return;
     }
     if(sk.kind==='counter'){a.guard=.4;a.counter=sk.power;a.counterManualId=sk.manualId||null;castEvent.animation.changes=[appearance(a)];return;}
     if(sk.kind==='blink'){
@@ -2092,6 +2099,11 @@
   }
   function end(s,now){
     if(s.weaponObjects)s.weaponObjects=gravity().endOwnerWindow(s.weaponObjects,s.turnUid,2*s.turn);
+    if(s.sparringCombat===true){
+      // B7 is the only clock/initiative authority. Close this owner's
+      // window without advancing a second independent PvP scheduler.
+      s.turn++;checkFinished(s);s.phase=s.status==='finished'?'finished':'waiting-answer';s.turnUid='';s.deadlineMs=0;return;
+    }
     if(s.mode==='pve'){
       const hero=s.actors[0];
       if(s.trial?.layoutVersion===4&&s.objective?.type==='sealing'&&s.objective.hazards?.some(p=>key(p)===key(hero))){
@@ -2165,16 +2177,7 @@
     if(s.status==='active')begin(s,a,now);
     s.revision++;s.updatedAtMs=now;return s;
   }
-  function apply(state,uid,command,now=Date.now()){
-    if(state.demonRealtime&&command.type==='end'){canAct(state,uid);return demonPlayerPulse(state,now);}
-    const s=clone(state);canAct(s,uid);const a=current(s),wasSafe=demonSafe(s,a);
-    if(s.demonRealtime){a.actions=0;a.attacks=0;}
-    if(wasSafe&&!['move','end'].includes(command.type))fail('安全區內不可攻擊，請先離開安全區');
-    if(s.mode==='pvp'&&now>=s.deadlineMs)fail('行動時間已結束，請同步戰場');
-    if(a.actions>=LIMITS.actions&&command.type!=='end')fail('本回合行動已達上限，請結束回合');
-    const p={x:command.x,y:command.y};
-    let endsTurn=command.type==='end';
-    if(command.type==='sword-move'){
+  function moveFlyingSword(s,a,p){
       if(!a.flyingSword)fail('場上尚無飛劍');
       const route=swordRoute(s,a,p);
       const steps=route?route.length-1:0;
@@ -2196,6 +2199,18 @@
         if(alive(target))damage(s,a,target,a.atk*(a.flyingSwordBalanceVersion===2?a.flyingSwordPower:(a.flyingSwordPower||1.1)*(.85/1.1)),{
           skill:'flight-summon',manualId:a.flyingSwordManualId||'sword-flight'});
       }
+  }
+  function apply(state,uid,command,now=Date.now()){
+    if(state.demonRealtime&&command.type==='end'){canAct(state,uid);return demonPlayerPulse(state,now);}
+    const s=clone(state);canAct(s,uid);const a=current(s),wasSafe=demonSafe(s,a);
+    if(s.demonRealtime){a.actions=0;a.attacks=0;}
+    if(wasSafe&&!['move','end'].includes(command.type))fail('安全區內不可攻擊，請先離開安全區');
+    if(s.mode==='pvp'&&now>=s.deadlineMs)fail('行動時間已結束，請同步戰場');
+    if(a.actions>=LIMITS.actions&&command.type!=='end')fail('本回合行動已達上限，請結束回合');
+    const p={x:command.x,y:command.y};
+    let endsTurn=command.type==='end';
+    if(command.type==='sword-move'){
+      moveFlyingSword(s,a,p);
     }else if(command.type==='move'){
       const route=path(s,a,p,a.uid),cost=route?route.length-1:0;
       if(!route||route.length<2)fail('此地格無法到達');
@@ -2288,6 +2303,47 @@
     else end(s,now);
     s.revision++;s.updatedAtMs=now;return s;
   }
+  // Dedicated server-owned sparring board lifecycle; never called from
+  // ordinary PvP/PvE APIs. Reuse the same begin/end/effect/animation code.
+  // B14: detached server-owned realtime board, never enters turn lifecycle.
+  function sparringRealtimeCast(state,uid,skillId,p,first=null){
+    if(state.mode!=='pvp'||state.sparringRealtime!==true||state.actors.length!==2||state.actors.some(a=>a.bot))fail('即時切磋戰場無效');
+    const s=clone(state),a=s.actors.find(a=>a.uid===uid);
+    if(!alive(a))fail('切磋角色無效');
+    const sk=skillId==='attack'&&!a.manualSkills?.length?basicFor(a):manualSkillFor(a,skillId);
+    if(skillId==='sword-move'){if(!a.manualSkills.includes('flight-summon'))fail('尚未解鎖召劍');moveFlyingSword(s,a,p);return s;}
+    if(!sk)fail('技能未解鎖');
+    a.attacks=0;
+    cast(s,a,sk,p,false,first);
+    return s;
+  }
+  function sparringRealtimeCoreTick(state,uid,at){
+    if(state.mode!=='pvp'||state.sparringRealtime!==true||state.actors.length!==2||state.actors.some(a=>a.bot))fail('即時切磋戰場無效');
+    const s=clone(state),a=s.actors.find(a=>a.uid===uid);
+    if(!alive(a)||!a.manualSkills.includes('gravity-core'))fail('即時星核來源無效');
+    gravityTrigger(s,a,at);
+    return s;
+  }
+  function sparringStartWindow(state,uid,now){
+    if(state.sparringCombat!==true||state.status!=='active')fail('切磋戰場未就緒');
+    const s=clone(state),a=s.actors.find(a=>a.uid===uid);
+    if(!alive(a))fail('切磋角色無效');
+    begin(s,a,now);s.revision++;s.actionRevision=s.revision;s.updatedAtMs=now;return s;
+  }
+  function sparringCloseWindow(state,uid,now){
+    if(state.sparringCombat!==true)fail('切磋戰場未就緒');
+    const s=clone(state);canAct(s,uid);
+    log(s,current(s).name+'結束行動時段','turn',{actor:uid,animation:{kind:'turn'}});
+    end(s,now);s.revision++;s.actionRevision=s.revision;s.updatedAtMs=now;return s;
+  }
+  function sparringCharge(state,uid,stamina,gain,correct,now){
+    if(state.sparringCombat!==true||state.status!=='active')fail('切磋戰場未就緒');
+    const s=clone(state),a=s.actors.find(a=>a.uid===uid);
+    if(!a||!Number.isInteger(stamina)||stamina<0||stamina>LIMITS.stamina||stamina-a.stamina!==gain)fail('切磋體力資料無效');
+    a.stamina=stamina;if(correct)a.correct++;
+    log(s,a.name+'答題充能 +'+gain,'answer',{actor:uid,gain,animation:{kind:'answer',changes:[appearance(a)],numbers:[{uid,gain}]}});
+    s.revision++;s.updatedAtMs=now;return s;
+  }
   function forfeit(state,uid,now=Date.now()){
     const s=clone(state);if(!s.actors.some(a=>a.uid===uid))fail('你不在此戰場');
     if(s.status==='finished')return s;
@@ -2296,5 +2352,5 @@
     if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
     log(s,s.actors.find(a=>a.uid===uid).name+'收法離場','forfeit',{actor:uid,animation:{kind:'withdraw'}});return s;
   }
-  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit});
+  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringRealtimeCoreTick,sparringStartWindow,sparringCloseWindow,sparringCharge});
 });

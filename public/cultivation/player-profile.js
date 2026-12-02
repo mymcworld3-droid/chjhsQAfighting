@@ -118,6 +118,10 @@ import { resolvePlayerAvatar } from './profile-avatar.js';
           } finally { add.disabled = false; }
         });
         body.appendChild(add);
+        // Optional presentation hook; no invitation is sent here.
+        if (alreadyFriend) window.dispatchEvent(new CustomEvent('xiuxian:sparring-friend-profile', {
+          detail: { container: body, uid, name: profile.name, closeProfile: close }
+        }));
       }
       const image = body.querySelector('[data-xpp-avatar]');
       if (image && profile.avatar) {

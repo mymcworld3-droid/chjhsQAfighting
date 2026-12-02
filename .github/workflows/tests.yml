@@ -2,7 +2,7 @@ name: Cultivation regression tests
 
 on:
   push:
-    branches: [main, original, grid-world, stamina-battle]
+    branches: [main, original, grid-world, stamina-battle, sparring-v2-stage0]
   pull_request:
     branches: [main]
 

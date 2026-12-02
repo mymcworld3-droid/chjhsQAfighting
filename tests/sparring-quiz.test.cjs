@@ -1,0 +1,357 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const Q=require('../sparring-quiz-rules.cjs'),V=require('../sparring-quiz-service.cjs'),R=require('../sparring-room-service.cjs'),S=require('../sparring-contract.cjs');
+const {database}=require('./helpers/tactical-db.cjs');
+const at=2000000000000;
+let serial=0;
+const op=()=>('b7-operation-'+(++serial));
+async function setup(db=database(),settings={}){
+  let t=at;const clock=()=>t,opts={clock};
+  const run=(uid,action,data={})=>R.perform(db,uid,{action,...(action==='status'?{}:{operationId:op()}),...data},{now:clock});
+  const a=(await run('u1','create',{settings})).room,b=(await run('u2','join',{code:a.code})).room;
+  const ready=(uid,r)=>run(uid,'ready',{roomId:r.id,seatId:r.seatId,settingsVersion:r.settingsVersion,readyVersion:r.readyVersion,ready:true});
+  await Promise.all([ready('u1',(await run('u1','status')).room),ready('u2',b)]);
+  const host=(await run('u1','status')).room;
+  const room=(await run('u1','start',{roomId:host.id,seatId:host.seatId,expectedRevision:host.revision})).room;
+  const inputs={u1:{matchId:room.matchId,seatId:host.seatId},u2:{matchId:room.matchId,seatId:b.seatId}};
+  const state=uid=>V.state(db,uid,inputs[uid],opts);
+  const question=async(uid,label)=>{
+    const context=await V.prepare(db,uid,inputs[uid],opts);
+    return V.commit(db,uid,context,{q:'Question '+label,correct:'A',wrong:['B','C','D'],exp:'Explanation '+label},opts);
+  };
+  const answer=(uid,q,choice='A',round=1)=>V.answer(db,uid,{...inputs[uid],round,questionId:q.id,choice:q.opts.indexOf(choice)},opts);
+  const end=(uid,round=1)=>V.end(db,uid,{...inputs[uid],round},opts);
+  return {db,run,room,inputs,opts,state,question,answer,end,set:v=>t=v};
+}
+test('B7 simultaneous independent questions and first completion; cap, correct/wrong, full second action window',async()=>{
+  const h=await setup();const [a,b]=await Promise.all([h.question('u1','A1'),h.question('u2','B1')]);
+  assert.equal((await h.state('u1')).question.id,a.id);assert.equal((await h.state('u2')).question.id,b.id);
+  assert.ok(!('answerIndex' in a)&&!('explanation' in a));
+  await Promise.all([h.answer('u1',a),h.answer('u2',b,'B')]);
+  const a2=await h.question('u1','A2');h.set(at+10000);
+  const first=await h.answer('u1',a2);assert.equal(first.turnUid,'u1');assert.equal(first.players[0].stamina,10);
+  assert.equal(first.answerDeadlineMs,at+60000);assert.equal(first.actionDeadlineMs,at+40000);
+  const b2=await h.question('u2','B2');h.set(at+45000);
+  const second=await h.answer('u2',b2);
+  assert.equal(second.turnUid,'u2');assert.equal(second.actionDeadlineMs,at+75000);assert.equal(second.players[1].stamina,7);
+  const next=await h.end('u2');assert.equal(next.round,2);assert.equal(next.players[0].stamina,10);
+});
+test('B7 both idle absolute deadline and zero gains; deterministic alternation',async()=>{
+  const h=await setup();await h.state('u1');h.set(at+Q.ABSOLUTE_MS);
+  let s=await h.state('u2');assert.equal(s.turnUid,'u1');assert.ok(s.players.every(p=>p.expired&&p.stamina===2));
+  h.set(at+Q.ABSOLUTE_MS+60000);s=await h.state('u1');assert.equal(s.round,2);assert.equal(s.phase,'answer');
+  h.set(at+2*Q.ABSOLUTE_MS+60000);s=await h.state('u1');assert.equal(s.turnUid,'u2');
+});
+test('B7 answers expire at exact deadline, stale requests and cross-account question IDs rejected',async()=>{
+  const h=await setup(),a=await h.question('u1','private'),b=await h.question('u2','other');
+  await assert.rejects(h.answer('u2',a));await assert.rejects(V.state(h.db,'u3',h.inputs.u1,h.opts));
+  assert.equal((await h.state('u2')).question.id,b.id);
+  h.set(at+Q.ABSOLUTE_MS);await assert.rejects(h.answer('u1',a));
+  assert.ok((await h.state('u1')).players.every(p=>p.stamina===2));
+});
+test('B7 concurrent duplicate answer credits once and mismatched replay rejected; no permanent records change',async()=>{
+  const h=await setup(),a=await h.question('u1','once'),before=structuredClone([...h.db.records].filter(([k])=>k.startsWith('users/')||k.startsWith('tacticalManuals/')));
+  const results=await Promise.all([h.answer('u1',a),h.answer('u1',a)]);
+  assert.equal(results.filter(s=>s.replayed).length,1);assert.equal((await h.state('u1')).players[0].stamina,6);
+  await assert.rejects(h.answer('u1',a,'B'));
+  assert.deepEqual([...h.db.records].filter(([k])=>k.startsWith('users/')||k.startsWith('tacticalManuals/')),before);
+  const m=h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId);
+  assert.equal(m.status,'pending');assert.deepEqual(m.actors,[]);assert.equal(m.clocks,null);
+  assert.equal(m.powerSnapshots[0].attack,400);
+});
+test('B7 generation lease blocks parallel costs, stale scope/round commits, duplicate stems and releases',async()=>{
+  const h=await setup(),ctx=await V.prepare(h.db,'u1',h.inputs.u1,h.opts);
+  await assert.rejects(V.prepare(h.db,'u1',h.inputs.u1,h.opts),e=>e.status===429);
+  await V.release(h.db,'u1',ctx,h.opts);
+  const fresh=await V.prepare(h.db,'u1',h.inputs.u1,h.opts);
+  const parsed={q:'same stem',correct:'A',wrong:['B','C','D'],exp:'solution'};
+  await assert.rejects(V.commit(h.db,'u1',ctx,parsed,h.opts));
+  await V.commit(h.db,'u1',fresh,parsed,h.opts);
+  const other=await V.prepare(h.db,'u2',h.inputs.u2,h.opts);
+  await assert.rejects(V.commit(h.db,'u2',other,parsed,h.opts));
+  h.db.records.get('users/u2').profile.educationLevel='高中一年級';
+  await assert.rejects(V.commit(h.db,'u2',other,{...parsed,q:'different'},h.opts));
+  await V.release(h.db,'u2',other,h.opts);
+  const updated=await V.prepare(h.db,'u2',h.inputs.u2,h.opts);assert.equal(updated.level,'高中一年級');
+});
+test('B7 source mode uses saved bank scope, realtime and cancelled match denied',async()=>{
+  const h=await setup();h.db.records.get('users/u1').gameSettings={sourceMode:'bank',source:'數學/test.json'};
+  const c=await V.prepare(h.db,'u1',h.inputs.u1,h.opts);assert.equal(c.bankSource,'數學/test.json');
+  const rt=await setup(database(),{battleMode:'realtime'});await assert.rejects(rt.state('u1'));
+  await h.run('u2','leave',{roomId:h.room.id,seatId:h.inputs.u2.seatId});
+  await assert.rejects(h.state('u1'),e=>e.status===410);
+});
+test('B7 cap retains only actual gain and bounded lazy advancement stops after sixty windows',async()=>{
+  const h=await setup();let a=await h.question('u1','1');await h.answer('u1',a);a=await h.question('u1','2');await h.answer('u1',a);
+  await h.end('u1');h.set(at+50000);await h.state('u2');await h.end('u2');
+  a=await h.question('u1','3');const s=await h.answer('u1',a,'A',2);assert.equal(s.review.gain,0);
+  h.set(at+7000000);const done=await h.state('u1');assert.equal(done.phase,'finished');assert.equal(done.windows,60);
+});
+test('B7 production endpoint hard gate rejects before identity and generation route uses trusted provider',async()=>{
+  const Api=require('../sparring-quiz-api.cjs');let called=false;
+  const res={code:200,set(){},status(n){this.code=n;return this;},json(v){this.body=v;}};
+  await Api.createHandler('state',{verify:async()=>{called=true;}})({},res);assert.equal(res.code,404);assert.equal(called,false);
+  const server=require('node:fs').readFileSync(require('node:path').join(__dirname,'../server.js'),'utf8');
+  assert.ok(server.includes("const tacticalMode = String(quizMode || '') === 'tactical' || sparringMode;"));
+  assert.ok(server.includes("if(!require('./sparring-contract.cjs').ENABLED)return res.status(404)"));
+  assert.ok(server.includes("sparringQuiz.release(lease.db,lease.uid,lease)"));
+});
+test('B7 D1 cross-instance duplicate answer transaction only credits once',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,stats:{attack:200,maxHp:1000},profile:{educationLevel:'高中一年級'}});
+  const h=await setup(db),a=await h.question('u1','D1'),body={...h.inputs.u1,round:1,questionId:a.id,choice:a.opts.indexOf('A')};
+  const results=await Promise.all([V.answer(db,'u1',body,h.opts),V.answer(other,'u1',body,h.opts)]);
+  assert.equal(results.filter(s=>s.replayed).length,1);assert.equal((await h.state('u1')).players[0].stamina,6);
+});
+
+test('B8 battle projection reuses map and immutable actors, isolates own questions and reviews',async()=>{
+  const h=await setup(),a=await h.question('u1','private A'),b=await h.question('u2','private B');
+  const s=await h.state('u1'),other=await h.state('u2');
+  assert.equal(s.battle.viewerUid,'u1');assert.equal(s.battle.sparringPreview,true);
+  assert.equal(s.battle.actors.length,2);assert.deepEqual(s.battle.actors.map(x=>[x.hp,x.maxHp,x.shield,x.stamina]),[[2000,2000,0,2],[2000,2000,0,2]]);
+  assert.equal(s.battle.question.id,a.id);assert.equal(other.battle.question.id,b.id);
+  assert.ok(!JSON.stringify(s).includes(b.q));assert.ok(!('answerIndex' in s.battle.question));
+  assert.ok(!('seed' in s.battle)&&!('powerSnapshots' in s.battle));
+  const answered=await h.answer('u1',a);
+  assert.equal(answered.battle.actors[0].stamina,6);assert.equal(answered.battle.review.questionId,a.id);
+  assert.equal((await h.state('u2')).battle.review,null);
+  const draft=h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId);
+  assert.deepEqual(draft.actors,[]);assert.equal(draft.clocks,null);assert.equal(draft.status,'pending');
+});
+
+const TR=require('../public/cultivation/tactical-rules.js'),M=require('../public/cultivation/manual-rules.js');
+let commandSerial=0;
+const bodyFor=(h,uid,s,command)=>({...h.inputs[uid],round:s.round,revision:s.revision,actionRevision:s.battle.actionRevision,operationId:'b9-command-'+(++commandSerial),...command});
+const act=(h,uid,s,cmd)=>V.command(h.db,uid,bodyFor(h,uid,s,cmd),h.opts);
+async function charge(h,uid){let s;for(let i=0;i<2;i++)s=await h.answer(uid,await h.question(uid,uid+'-charge-'+(++serial)));return s;}
+test('B9 authoritative movement, attack, stamina, animation, stale action revision and duplicate receipt',async()=>{
+  const h=await setup(),start=await charge(h,'u1'),peer=await h.state('u2');
+  assert.equal(start.battle.actionRevision,peer.battle.actionRevision);
+  await assert.rejects(act(h,'u2',peer,{type:'move',x:4,y:3}));
+  const body=bodyFor(h,'u1',start,{type:'move',x:3,y:3});
+  const results=await Promise.all([V.command(h.db,'u1',body,h.opts),V.command(h.db,'u1',body,h.opts)]);
+  assert.equal(results.filter(x=>x.replayed).length,1);
+  let s=await h.state('u1');assert.deepEqual([s.battle.actors[0].x,s.battle.actors[0].y,s.players[0].stamina],[3,3,8]);
+  assert.ok(s.battle.events.some(e=>e.animation?.kind==='move'));
+  await assert.rejects(V.command(h.db,'u1',{...body,x:2},h.opts));
+  await assert.rejects(act(h,'u1',start,{type:'attack',x:5,y:3}));
+  const beforePeer=await h.question('u2','independent-peer'),afterPeer=await h.answer('u2',beforePeer);
+  assert.equal(afterPeer.battle.actionRevision,s.battle.actionRevision);
+  s=await act(h,'u1',s,{type:'attack',x:5,y:3});
+  assert.equal(s.battle.actors[1].hp,1600);assert.equal(s.players[0].stamina,6);
+  s=await act(h,'u1',s,{type:'attack',x:5,y:3});
+  assert.equal(s.battle.actors[1].hp,1200);assert.equal(s.players[0].stamina,4);
+  assert.equal(s.battle.actors[0].attacks,2);
+  await assert.rejects(act(h,'u1',s,{type:'attack',x:5,y:3}));
+  await assert.rejects(act(h,'u1',s,{type:'move',x:999,y:3}));
+  await assert.rejects(V.command(h.db,'u1',{...bodyFor(h,'u1',s,{type:'move',x:2,y:3}),hp:9999},h.opts));
+  assert.equal((await h.state('u2')).battle.actors[1].hp,1200);
+  const ended=await act(h,'u1',s,{type:'end'});assert.equal(ended.phase,'waiting-answer');
+  const b2=await h.answer('u2',await h.question('u2','peer second'));
+  assert.equal(b2.turnUid,'u2');assert.equal(b2.battle.actors[1].hp,1200);assert.equal(b2.battle.actors[1].attacks,0);
+});
+test('B9 locked legal weapon snapshot, shield absorption and knockback use original skill executor',async()=>{
+  const db=database();db.records.set('tacticalManuals/u1',{weaponIds:['body-bell',null],books:{'body-bell':{exp:M.totalExpForLevel(10),refinement:5}}});
+  const h=await setup(db),s=await charge(h,'u1');
+  const frozen=structuredClone(s.battle.actors[0].sparringSkillStats);
+  db.records.delete('tacticalManuals/u1');db.records.get('users/u1').stats.attack=9000;
+  const before=structuredClone([...db.records].filter(([k])=>k.startsWith('users/')||k.startsWith('tacticalManuals/')));
+  const moved=await act(h,'u1',s,{type:'move',x:3,y:3});
+  await assert.rejects(act(h,'u1',moved,{type:'attack',x:5,y:3}));
+  await assert.rejects(act(h,'u1',moved,{type:'manual',x:5,y:3,skillId:'sky-sever'}));
+  // Server-side fixture only: existing damage executor must absorb shield
+  // before HP. No client API may grant shields or synthetic skills.
+  db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId).quiz.board.actors[1].shield=100;
+  const latest=await h.state('u1'),hit=await act(h,'u1',latest,{type:'manual',x:3,y:3,skillId:'bell-shock'});
+  const target=hit.battle.actors[1];assert.equal(target.shield,0);
+  assert.ok(target.hp<2000&&target.hp>0);assert.equal(target.x,6);
+  assert.deepEqual(hit.battle.actors[0].sparringSkillStats,frozen);
+  assert.ok(hit.battle.events.some(e=>e.animation?.numbers?.some(n=>n.absorbed===100)));
+  assert.deepEqual([...db.records].filter(([k])=>k.startsWith('users/')||k.startsWith('tacticalManuals/')),before);
+});
+test('B9 frozen flying sword move preserves original summon and motion effects',async()=>{
+  const db=database();db.records.set('tacticalManuals/u1',{weaponIds:['sword-flight',null],books:{'sword-flight':{exp:M.totalExpForLevel(10),refinement:0}}});
+  const h=await setup(db);let s=await charge(h,'u1');
+  s=await act(h,'u1',s,{type:'manual',skillId:'flight-summon',x:2,y:3});
+  assert.deepEqual(s.battle.actors[0].flyingSword,{x:2,y:3});
+  const before=s.players[0].stamina;s=await act(h,'u1',s,{type:'sword-move',x:4,y:3});
+  assert.deepEqual(s.battle.actors[0].flyingSword,{x:4,y:3});assert.equal(s.players[0].stamina,before-1);
+});
+test('B9 deadline, lazy turn limit and HP victory do not invoke permanent settlement',async()=>{
+  const h=await setup();let s=await charge(h,'u1');
+  s=await act(h,'u1',s,{type:'move',x:3,y:3});
+  // Server fixture puts opponent at lethal HP to exercise the original KO.
+  h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId).quiz.board.actors[1].hp=400;
+  const finalCommand=bodyFor(h,'u1',await h.state('u1'),{type:'attack',x:5,y:3});
+  s=await V.command(h.db,'u1',finalCommand,h.opts);
+  assert.equal(s.battle.status,'finished');assert.equal(s.battle.winner,'u1');assert.equal(s.phase,'finished');
+  assert.equal(s.battle.settlement.winner,'u1');assert.equal(s.battle.settlement.reason,'hp');
+  const finalReplay=await V.command(h.db,'u1',finalCommand,h.opts);
+  assert.equal(finalReplay.replayed,true);assert.deepEqual(finalReplay.battle.settlement,s.battle.settlement);
+  assert.deepEqual((await h.state('u2')).battle.settlement,s.battle.settlement);
+  assert.equal(s.battle.actors[1].hp,0);assert.ok(!s.battle.rewarded&&!s.battle.reward);
+  await assert.rejects(act(h,'u1',s,{type:'move',x:2,y:3}));
+  const other=await setup();const before=await charge(other,'u1');other.set(at+30000);
+  await assert.rejects(act(other,'u1',before,{type:'move',x:2,y:3}));
+  assert.equal((await other.state('u1')).phase,'waiting-answer');
+  other.set(at+7000000);const finished=await other.state('u2');assert.equal(finished.battle.winner,'draw');assert.equal(finished.battle.finishReason,'turn-limit');
+});
+test('B9 D1 transaction prevents racing distinct commands and exact duplicate double spend',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,stats:{attack:200,maxHp:1000},profile:{educationLevel:'高中一年級'}});
+  const h=await setup(db),s=await charge(h,'u1'),a=bodyFor(h,'u1',s,{type:'move',x:2,y:3}),b=bodyFor(h,'u1',s,{type:'move',x:3,y:3});
+  const outcomes=await Promise.allSettled([V.command(db,'u1',a,h.opts),V.command(other,'u1',b,h.opts)]);
+  assert.equal(outcomes.filter(x=>x.status==='fulfilled').length,1);
+  const winning=outcomes[0].status==='fulfilled'?a:b,latest=await h.state('u1');
+  const replay=await V.command(other,'u1',winning,h.opts);assert.equal(replay.replayed,true);
+  assert.equal(replay.players[0].stamina,latest.players[0].stamina);
+  assert.equal((await h.state('u1')).battle.actors[0].x,winning.x);
+});
+
+test('B10 simultaneous settlement persists one receipt and isolates all non-sparring records',async()=>{
+  const h=await setup(),before=structuredClone([...h.db.records].filter(([k])=>!k.startsWith('sparring')));
+  await h.state('u1');h.set(at+7000000);
+  const [a,b]=await Promise.all([h.state('u1'),h.state('u2')]);
+  assert.equal(a.battle.settlement.winner,'draw');assert.deepEqual(a.battle.settlement,b.battle.settlement);
+  assert.equal(a.battle.settlement.windows,60);
+  const key=S.COLLECTIONS.operations+'/'+a.battle.settlement.receiptId;
+  assert.equal(h.db.records.get(key).kind,'settlement');
+  assert.equal(h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId).status,'finished');
+  assert.equal(h.db.records.get(S.COLLECTIONS.rooms+'/'+h.room.id).status,'finished');
+  const snapshot=structuredClone([...h.db.records]);
+  assert.deepEqual((await h.state('u1')).battle.settlement,a.battle.settlement);
+  assert.deepEqual([...h.db.records],snapshot);
+  assert.ok(!JSON.stringify(a).includes(h.inputs.u2.seatId));
+  await assert.rejects(V.state(h.db,'u3',h.inputs.u1,h.opts));
+  await assert.rejects(V.state(h.db,'u2',h.inputs.u1,h.opts));
+  assert.deepEqual([...h.db.records].filter(([k])=>!k.startsWith('sparring')),before);
+  await h.run('u1','leave',{roomId:h.room.id,seatId:h.inputs.u1.seatId});
+  assert.equal((await h.run('u1','status')).room,null);
+  assert.equal((await h.run('u2','status')).room.status,'finished');
+  assert.deepEqual((await h.state('u2')).battle.settlement,a.battle.settlement);
+  await h.run('u2','leave',{roomId:h.room.id,seatId:h.inputs.u2.seatId});
+  assert.equal((await h.run('u2','status')).room,null);
+  assert.equal(h.db.records.get(S.COLLECTIONS.rooms+'/'+h.room.id).status,'closed');
+  assert.deepEqual((await h.state('u1')).battle.settlement,a.battle.settlement);
+});
+test('B10 D1 cross-instance settlement and replay share a single immutable receipt',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,stats:{attack:200,maxHp:1000,totalScore:10,gold:123},profile:{educationLevel:'高中一年級'},questProgress:{test:1}});
+  const h=await setup(db),before=await Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data()));
+  await h.state('u1');h.set(at+7000000);
+  const [a,b]=await Promise.all([V.state(db,'u1',h.inputs.u1,h.opts),V.state(other,'u2',h.inputs.u2,h.opts)]);
+  assert.deepEqual(a.battle.settlement,b.battle.settlement);
+  const receipt=(await other.doc(S.COLLECTIONS.operations+'/'+a.battle.settlement.receiptId).get()).data();
+  assert.deepEqual(receipt.result,a.battle.settlement);
+  assert.deepEqual((await V.state(other,'u1',h.inputs.u1,h.opts)).battle.settlement,receipt.result);
+  assert.deepEqual(await Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data())),before);
+});
+test('B9/B10 no retired healing or shield skills may be granted by client',async()=>{
+  const h=await setup(),s=await charge(h,'u1');
+  const record=h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId);
+  record.quiz.board.actors[0].hp=1000;
+  for(const skillId of ['breath','renew','drain','barrier','cleanse']){
+    const current=await h.state('u1');
+    await assert.rejects(act(h,'u1',current,{type:'manual',skillId,x:current.battle.actors[0].x,y:current.battle.actors[0].y}));
+  }
+  const after=await h.state('u1');
+  assert.equal(after.battle.actors[0].hp,1000);assert.equal(after.battle.actors[0].shield,0);
+  assert.equal(after.players[0].stamina,s.players[0].stamina);
+});
+
+test('B10 HP ratio rather than raw HP or shield; reject forged winner; double KO draws',()=>{
+  const Settle=require('../sparring-settlement.cjs');
+  const match={id:'sparring-match-'+'a'.repeat(32),roomId:'sparring-room-'+'b'.repeat(32),mode:S.MODE,status:'pending',createdAtMs:at,teams:[{uid:'u1',team:0},{uid:'u2',team:1}]};
+  const room={id:match.roomId,status:'active',matchId:match.id,members:[{uid:'u1',team:0,seatId:'c'.repeat(64)},{uid:'u2',team:1,seatId:'d'.repeat(64)}]};
+  const state={phase:'finished',windows:60,board:{id:match.id,status:'finished',sparringCombat:true,updatedAtMs:at+1,finishReason:'turn-limit',winner:'u2',actors:[{uid:'u1',team:'u1',hp:600,maxHp:2000,shield:2000},{uid:'u2',team:'u2',hp:400,maxHp:1000,shield:0}]}};
+  assert.equal(Settle.build(match,room,state,at+2).result.winner,'u2');
+  state.board.winner='u1';assert.throws(()=>Settle.build(match,room,state,at+2));
+  state.board.actors[1].hp=300;state.board.winner='draw';
+  assert.equal(Settle.build(match,room,state,at+2).result.winner,'draw');
+  state.board.finishReason='hp';state.windows=3;state.board.actors.forEach(a=>a.hp=0);
+  assert.equal(Settle.build(match,room,state,at+2).result.winner,'draw');
+});
+test('B10 a return racing lazy final clock cannot cancel a completed match',async()=>{
+  const h=await setup();await h.state('u1');h.set(at+7000000);
+  await h.run('u1','leave',{roomId:h.room.id,seatId:h.inputs.u1.seatId});
+  assert.equal((await h.run('u2','status')).room.status,'finished');
+  const state=await h.state('u2');assert.equal(state.battle.settlement.winner,'draw');
+  assert.equal(h.db.records.get(S.COLLECTIONS.matches+'/'+h.room.matchId).status,'finished');
+  assert.equal((await h.run('u1','status')).room,null);
+});
+test('B9 shared healing and shield effect caps; no skill is introduced or granted',()=>{
+  const a={hp:1900,maxHp:2000,shield:100};
+  assert.deepEqual(TR.restoreVitals(a,.15,.25),{heal:100,shield:400});
+  assert.deepEqual(a,{hp:2000,maxHp:2000,shield:500});
+  assert.deepEqual(TR.restoreVitals(a,.15,.1),{heal:0,shield:0});
+  assert.deepEqual(TR.restoreVitals(a,0,2),{heal:0,shield:1500});
+  assert.equal(a.shield,a.maxHp);
+  assert.equal(Object.values(M.BY_SKILL).some(skill=>skill.kind==='restore'||skill.leech||skill.shield),false);
+});
+
+test('B17 turn-based lazy leave settlement writes matching history without private data or rewards',async()=>{
+  const h=await setup(database(),{powerMode:'free',mapId:'bamboo'});await h.state('u1');
+  h.set(at+7000000);await h.run('u1','leave',{roomId:h.room.id,seatId:h.inputs.u1.seatId});
+  const a=await R.perform(h.db,'u1',{action:'list-history'},{now:()=>at+7000000});
+  const b=await R.perform(h.db,'u2',{action:'list-history'},{now:()=>at+7000000});
+  assert.equal(a.history.length,1);assert.equal(b.history.length,1);
+  assert.equal(a.history[0].receiptId,b.history[0].receiptId);assert.equal(a.history[0].battleMode,'turnBased');
+  assert.equal(a.history[0].powerMode,'free');assert.equal(a.history[0].mapId,'bamboo');
+  assert.equal(a.history[0].outcome,'draw');assert.equal(a.history[0].opponentName,'u2');
+  assert.ok(a.history[0].durationMs>0);
+  assert.deepEqual(Object.keys(a.history[0]).sort(),['receiptId','opponentName','battleMode','powerMode','mapId','finishedAtMs','durationMs','outcome'].sort());
+});
+
+test('B18 turn-based fresh match resets quiz and retains series score and old receipt',async()=>{
+  const h=await setup(database(),{series:'bo3'});await h.state('u1');h.set(at+7000000);
+  await h.state('u1');
+  const a=(await h.run('u1','status')).room;
+  assert.equal(a.series.played,1);assert.equal(a.series.draws,1);assert.equal(a.series.complete,false);
+  const offer=(await h.run('u1','rematch-offer',{roomId:a.id,seatId:a.seatId,matchId:a.matchId,expectedRevision:a.revision})).room;
+  const b=(await h.run('u2','status')).room;
+  const next=(await h.run('u2','rematch-accept',{roomId:b.id,seatId:b.seatId,matchId:b.matchId,offerId:offer.rematch.id})).room;
+  assert.notEqual(next.matchId,a.matchId);assert.equal(next.series.played,1);
+  const state=await V.state(h.db,'u2',{matchId:next.matchId,seatId:next.seatId},h.opts);
+  assert.equal(state.round,1);assert.deepEqual(state.players.map(p=>p.stamina),[2,2]);
+  assert.equal((await h.state('u1')).battle.settlement.winner,'draw');
+});
+
+test('B19 first reconnect after idle does not restart the absolute quiz clock; room status settles abandoned matches once',async()=>{
+  const h=await setup();h.set(at+Q.ABSOLUTE_MS+1);
+  const v=await h.state('u1');assert.equal(v.phase,'action');assert.equal(v.turnUid,'u1');
+  assert.equal(v.actionDeadlineMs,at+Q.ABSOLUTE_MS+30000);
+  assert.ok(v.players.every(p=>p.expired&&p.stamina===2));
+  h.set(at+6900000);const a=(await h.run('u1','status')).room,b=(await h.run('u2','status')).room;
+  assert.equal(a.status,'finished');assert.equal(b.series.played,1);
+  assert.deepEqual((await h.state('u1')).battle.settlement,(await h.state('u2')).battle.settlement);
+  assert.equal((await require('../sparring-history.cjs').list(h.db,'u1',{})).history.length,1);
+});
+test('B19 lost quiz answer response retries same question and choice across real D1 connections',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,displayName:uid,stats:{attack:200,maxHp:1000,totalScore:10,gold:123},profile:{educationLevel:'高中二年級'},quizSettings:{mode:'bank'}});
+  const h=await setup(db),a=await h.question('u1','lost');
+  const body={...h.inputs.u1,round:1,questionId:a.id,choice:a.opts.indexOf('A')};
+  const [x,y]=await Promise.all([V.answer(db,'u1',body,h.opts),V.answer(other,'u1',body,h.opts)]);
+  assert.equal([x,y].filter(v=>v.replayed).length,1);assert.equal((await h.state('u1')).players[0].stamina,6);
+  await assert.rejects(V.answer(other,'u2',body,h.opts));
+  h.set(at+6900000);await Promise.all([V.state(db,'u1',h.inputs.u1,h.opts),V.state(other,'u2',h.inputs.u2,h.opts)]);
+  assert.equal((await V.answer(other,'u1',body,h.opts)).replayed,true);
+  assert.equal((await require('../sparring-history.cjs').list(other,'u1',{})).history.length,1);
+});
+
+test('B19 expired entered turn-based match settles once; never-entered reservation still expires',async()=>{
+  const entered=await setup();await entered.state('u1');entered.set(at+R.TTL_MS);
+  assert.equal((await entered.run('u1','status')).room,null);
+  const m=entered.db.records.get(S.COLLECTIONS.matches+'/'+entered.room.matchId);
+  assert.equal(m.status,'finished');assert.equal(m.result.winner,'draw');
+  assert.equal((await require('../sparring-history.cjs').list(entered.db,'u1',{})).history.length,1);
+  assert.equal((await entered.run('u2','status')).room,null);
+  const unused=await setup();unused.set(at+R.TTL_MS);
+  assert.equal((await unused.run('u1','status')).room,null);
+  assert.equal(unused.db.records.get(S.COLLECTIONS.matches+'/'+unused.room.matchId).status,'expired');
+  assert.equal((await require('../sparring-history.cjs').list(unused.db,'u1',{})).history.length,0);
+});

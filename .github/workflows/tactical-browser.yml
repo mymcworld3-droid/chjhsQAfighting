@@ -2,7 +2,7 @@ name: Tactical browser acceptance
 
 on:
   push:
-    branches: [stamina-battle, main]
+    branches: [stamina-battle, main, sparring-v2-stage0]
   pull_request:
     branches: [stamina-battle, main]
 

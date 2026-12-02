@@ -13,6 +13,37 @@ let playwright;try{playwright=require('playwright');}catch(_){playwright=require
 const output=path.resolve(process.argv[2]||'/tmp/tactical-browser');fs.mkdirSync(output,{recursive:true});
 async function main(){
   const db=database(),app=express();app.use(express.json());
+  const sparringDb=database();
+  sparringDb.records.get('users/u1').friends=['u2'];
+  sparringDb.records.get('users/u2').friends=['u1'];
+  app.post('/api/sparring/room',require('../sparring-room-api.cjs').createHandler({enabled:true,resolveA:()=>({db:sparringDb}),verify:async req=>{
+    const uid=req.get('x-test-user');if(!['u1','u2','u3'].includes(uid))throw Object.assign(Error('test identity required'),{status:401});return uid;
+  }}));
+  // Test-only snapshot adapter for the serialized in-memory fixture.
+  const originalCollection=sparringDb.collection.bind(sparringDb);
+  sparringDb.collection=name=>{
+    const c=originalCollection(name),originalDoc=c.doc.bind(c);
+    c.doc=id=>{
+      const r=originalDoc(id);r.onSnapshot=(next,error)=>{
+        let stopped=false,last=null;
+        const tick=async()=>{try{const snap=await r.get();const signature=JSON.stringify(snap.data());if(!stopped&&signature!==last){last=signature;next(snap);}}catch(e){if(!stopped)error(e);}};
+        const timer=setInterval(tick,40);void tick();return ()=>{stopped=true;clearInterval(timer);};
+      };return r;
+    };return c;
+  };
+  app.post('/api/sparring/stream',require('../sparring-room-api.cjs').createStreamHandler({enabled:true,resolveA:()=>({db:sparringDb}),verify:async req=>{
+    const uid=req.get('x-test-user');if(!['u1','u2','u3'].includes(uid))throw Object.assign(Error('test identity required'),{status:401});return uid;
+  }}));
+  const sparringQuiz=require('../sparring-quiz-service.cjs'),sparringRooms=require('../sparring-room-service.cjs');
+  const verifySparring=async req=>{const uid=req.get('x-test-user');if(!['u1','u2','u3'].includes(uid))throw Object.assign(Error('test identity required'),{status:401});return uid;};
+  for(const action of ['state','move','attack'])app.post('/api/sparring/realtime/'+action,require('../sparring-realtime-api.cjs').createHandler({action,enabled:true,resolveA:()=>({db:sparringDb}),verify:verifySparring}));
+  for(const action of ['state','answer','command'])app.post('/api/sparring/quiz/'+action,require('../sparring-quiz-api.cjs').createHandler(action,{enabled:true,resolveA:()=>({db:sparringDb}),verify:verifySparring}));
+  app.post('/api/generate-quiz',(req,res,next)=>{if(req.body.quizMode!=='sparring')return next();
+    void(async()=>{try{const uid=await verifySparring(req),ctx=await sparringQuiz.prepare(sparringDb,uid,{matchId:req.body.matchId,seatId:req.body.seatId});
+      const q=ctx.pending||await sparringQuiz.commit(sparringDb,uid,ctx,{q:'QA '+uid+' 第 '+ctx.index+' 題：1+2=?',correct:'3',wrong:['1','2','4'],exp:'1+2=3'});
+      res.json({tacticalQuestion:q});
+    }catch(e){res.status(e.status||500).json({error:e.message});}})();
+  });
   const legacy=fs.readFileSync(path.join(__dirname,'../public/main-legacy.js'),'utf8');
   const index=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
   const mathDir=process.env.TACTICAL_MATHJAX_DIR,mathStart=index.indexOf('window.MathJax = {');
@@ -872,6 +903,24 @@ async function main(){
     saved.revision=(await read(view)).revision+1;db.records.set(key,saved);await view.locator('[data-sync]').click();await view.waitForFunction(()=>!document.querySelector('[data-end]').disabled);
     await view.locator('[data-action="move"]').click();
   }
+  async function captureTrialGeometry(viewport,armed){
+    const checkpoint=structuredClone([...db.records]);let v;
+    try{
+      if(armed)db.records.set('tacticalManuals/u3',{weaponIds:['sword-wind',null],books:{'sword-wind':{exp:0,refinement:0}}});
+      else db.records.delete('tacticalManuals/u3');
+      v=await make('u3',viewport);
+      await v.locator('#entry').click();
+      await v.locator('#tactical-combat[data-battle-shell-mode="trial"] .qa-action-stations').waitFor();
+      await v.waitForFunction(()=>['tactical-quarter-style','tactical-quarter-weapons-style','qa-battle-shell-style'].every(id=>document.getElementById(id)?.sheet));
+      return await v.evaluate(()=>{
+        const r=document.querySelector('#tactical-combat'),box=s=>{const a=r.querySelector(s).getBoundingClientRect();return {x:a.x,y:a.y,w:a.width,h:a.height,right:a.right,bottom:a.bottom};};
+        return {energy:box('.tc-quarter-energy'),action:box('.tc-quarter-action'),end:box('[data-end]'),quiz:box('[data-quiz]')};
+      });
+    }finally{
+      if(v)await v.page.context().close();
+      db.records.clear();for(const [k,value]of checkpoint)db.records.set(k,value);
+    }
+  }
   async function modeEntryChecks(){
     const checkpoint=structuredClone([...db.records]),views=[];
     try{
@@ -972,6 +1021,20 @@ async function main(){
     if(process.env.TACTICAL_PVP_ONLY){await sharedPvpChecks();assert.deepEqual(errors,[]);return;}
     // The focused battle-layout job does not run the separate legacy
     // navigation/quiz harness, which has its own entry mode and fixtures.
+    if(process.env.TACTICAL_SPARRING_ONLY){
+      await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output,captureTrialGeometry});
+    await require('./test-sparring-realtime-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
+      await require('./test-sparring-newbie-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
+      await require('./test-sparring-catalog-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
+      assert.deepEqual(errors,[]);return;
+    }
+    const sparringCheckpoint=structuredClone([...sparringDb.records]);
+    await require('./test-sparring-lobby-browser.cjs')({browser,base,output,assert,path});
+    // Each integration fixture starts with a clean independent database.
+    // No previous room membership, operation receipts or rate counters.
+    sparringDb.records.clear();for(const [k,v] of sparringCheckpoint)sparringDb.records.set(k,v);
+    await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output,captureTrialGeometry});
+    await require('./test-sparring-realtime-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
     if(!process.env.TACTICAL_SKETCH_ONLY)await modeEntryChecks();
     if(process.env.TACTICAL_NAV_ONLY){assert.deepEqual(errors,[]);return;}
     if(process.env.TACTICAL_SKETCH_ONLY){
