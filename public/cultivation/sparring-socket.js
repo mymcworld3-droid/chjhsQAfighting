@@ -3,7 +3,7 @@
 import {getMainUser} from './data/project-repository.js';
 const uid=()=>getMainUser()?.uid||'';
 const failure=(message,status=503)=>Object.assign(Error(message),{status});
-let enabledUid='',socket=null,opening=null,retry=null,delay=1000,serial=0;
+let enabledUid='',blockedUid='',socket=null,opening=null,retry=null,delay=1000,serial=0;
 const pending=new Map(),listeners=new Map(),readyListeners=new Set();
 let ready=false;
 export function socketEnabled(){return !!enabledUid&&enabledUid===uid();}
@@ -17,14 +17,19 @@ function disconnect(reason=failure('切磋連線中斷')){
 export function configureSocket(enabled){
   const next=enabled?uid():'';
   if(next===enabledUid)return;
-  disconnect();enabledUid=next;delay=1000;
+  disconnect();
+  // Destroy subscriptions from the former account before authorizing another.
+  for(const stop of [...activeWatches.values()])stop();
+  listeners.clear();readyListeners.clear();
+  enabledUid=next;blockedUid='';delay=1000;
 }
 function retryConnect(){
-  if(retry!==null||!socketEnabled()||document.hidden||(!listeners.size&&!readyListeners.size))return;
+  if(retry!==null||!socketEnabled()||blockedUid===enabledUid||document.hidden||(!listeners.size&&!readyListeners.size))return;
   retry=setTimeout(()=>{retry=null;void connect().catch(()=>{});},delay);delay=Math.min(30000,delay*2);
 }
 function connect(){
   if(!socketEnabled())return Promise.reject(failure('切磋連線未啟用',401));
+  if(blockedUid===enabledUid)return Promise.reject(failure('切磋身分驗證失敗',403));
   if(document.hidden)return Promise.reject(failure('切磋頁面已暫停'));
   if(ready&&socket?.readyState===WebSocket.OPEN)return Promise.resolve(socket);
   if(opening)return opening;
@@ -55,14 +60,15 @@ function connect(){
         if(socket!==ws){finish(failure('切磋連線已關閉'));return;}
         const terminal=[4401,4403,4400].includes(event.code);
         const error=failure(terminal?'切磋身分驗證失敗':'切磋連線中斷',terminal?403:503);
+        if(terminal)blockedUid=account;
         finish(error);disconnect(error);
-        if(!terminal)retryConnect();else for(const channel of listeners.keys())emit(channel,{status:403,error:error.message});
+        if(!terminal)retryConnect();else for(const channel of [...listeners.keys()])emit(channel,{status:403,error:error.message});
       };
       ws.onerror=()=>ws.close();
     }).catch(error=>finish(error));
   });
   opening=task;
-  task.catch(()=>retryConnect()).finally(()=>{if(opening===task)opening=null;});
+  task.catch(()=>{if(account===enabledUid)retryConnect();}).finally(()=>{if(opening===task)opening=null;});
   return task;
 }
 export async function socketRequest(method,body={},signal,timeout=8000){
@@ -82,11 +88,12 @@ export async function socketRequest(method,body={},signal,timeout=8000){
 }
 function listen(channel,callback){
   let set=listeners.get(channel);if(!set){set=new Set();listeners.set(channel,set);}set.add(callback);
-  return ()=>{set.delete(callback);if(!set.size)listeners.delete(channel);};
+  return ()=>{set.delete(callback);if(!set.size&&listeners.get(channel)===set)listeners.delete(channel);};
 }
 export function subscribeInviteChanges(callback){
-  const stop=listen('invites',callback);void connect().then(()=>callback({type:'ready'})).catch(()=>{});
-  return stop;
+  const account=enabledUid;let stopped=false;
+  const stop=listen('invites',callback);void connect().then(()=>{if(!stopped&&account===uid()&&socketEnabled())callback({type:'ready'});}).catch(()=>{});
+  return ()=>{stopped=true;stop();};
 }
 const activeWatches=new Map();
 function subscribe(channel,body,onData,onError){
@@ -125,7 +132,7 @@ function subscribe(channel,body,onData,onError){
 }
 export const watchRoom=(room,onData,onError)=>subscribe('room',{roomId:room.id,seatId:room.seatId},onData,onError);
 export const watchMatch=(input,onData,onError)=>subscribe('match',input,onData,onError);
-function accountChanged(){if(enabledUid&&uid()!==enabledUid){configureSocket(false);for(const stop of [...activeWatches.values()])stop();}}
+function accountChanged(){if(enabledUid&&uid()!==enabledUid)configureSocket(false);}
 window.addEventListener('xiuxian:sparring-auth-changed',accountChanged);
 window.addEventListener('xiuxian:user-data-ready',accountChanged);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect();else if(socketEnabled()&&(listeners.size||readyListeners.size))void connect().catch(()=>{});});
