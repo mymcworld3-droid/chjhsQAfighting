@@ -52,3 +52,5 @@
 
 #sparring-lobby [data-sp-members]>p[data-ready="true"]{color:#b9d6a2;border-color:#7f9c69}
 #sparring-lobby [data-sp-room-phase]{color:#d6c39b;font-size:12px}
+
+.sp-history-card h4{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 6px}.sp-history-card h4 span{overflow-wrap:anywhere}.sp-history-card [data-sp-outcome]{font-size:.9em}.sp-history-card [data-sp-outcome=win]{color:#a8d5a0}.sp-history-card [data-sp-outcome=loss]{color:#e4a598}.sp-history-card p{margin:4px 0}.sp-history-card small{opacity:.8}

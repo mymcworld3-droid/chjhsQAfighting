@@ -560,3 +560,37 @@ test('B15 live D1 core due race persists one trigger, repeat cast replaces origi
   assert.equal(due.events.filter(e=>e.type==='core-tick').length,2);
   assert.equal((await attacking(h,'u1',body,other)).replayed,true);
 });
+
+test('B17 realtime settlement writes one private immutable history per player; no active or cancelled records',async()=>{
+  const h=await setup(),history=uid=>R.perform(h.db,uid,{action:'list-history'},{now:h.clock});
+  assert.deepEqual((await history('u1')).history,[]);
+  h.set(at+180000);await Promise.all([h.state('u1'),h.state('u2')]);
+  const a=await history('u1'),b=await history('u2');
+  assert.equal(a.history.length,1);assert.equal(b.history.length,1);
+  assert.deepEqual(a.history[0],{receiptId:b.history[0].receiptId,opponentName:'u2',battleMode:'realtime',powerMode:'fair',mapId:'courtyard',finishedAtMs:at+180000,durationMs:180000,outcome:'draw'});
+  assert.equal(b.history[0].opponentName,'u1');assert.deepEqual((await history('u3')).history,[]);
+  assert.ok(!JSON.stringify(a).includes(h.inputs.u2.seatId));assert.equal(a.nextCursor,null);
+  await assert.rejects(R.perform(h.db,'u3',{action:'list-history',uid:'u1'},{now:h.clock}),e=>e.status===400);
+  await h.state('u1');await h.leave('u1');await h.leave('u2');h.set(at+9000000);
+  assert.deepEqual(await history('u1'),a);
+  const cancelled=await setup(h.db);await cancelled.leave('u1');assert.deepEqual(await history('u1'),a);
+});
+test('B17 actual D1 concurrent terminal writes and bounded cursor pagination with identical completion times',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2','u3'])await db.doc('users/'+uid).set({uid,displayName:uid,stats:{attack:200,maxHp:1000,totalScore:10,gold:123}});
+  const ids=[];
+  for(let i=0;i<3;i++){
+    const h=await setup(db);h.set(at+180000);
+    const [a,b]=await Promise.all([h.state('u1',db),h.state('u2',other)]);
+    assert.deepEqual(a.settlement,b.settlement);ids.push(a.settlement.receiptId);
+    await h.leave('u1');await h.leave('u2');
+  }
+  const H=require('../sparring-history.cjs'),a=await H.list(other,'u1',{limit:2}),b=await H.list(db,'u1',{limit:2,cursor:a.nextCursor});
+  assert.equal(a.history.length,2);assert.equal(b.history.length,1);assert.equal(b.nextCursor,null);
+  assert.deepEqual([...a.history,...b.history].map(e=>e.receiptId),ids.sort().reverse());
+  assert.deepEqual((await H.list(other,'u3',{cursor:a.nextCursor})).history,[]);
+  await assert.rejects(H.list(db,'u1',{limit:31}),e=>e.status===400);
+  await assert.rejects(H.list(db,'u1',{cursor:'invalid'}),e=>e.status===400);
+  await assert.rejects(H.list(db,'missing',{}),e=>e.status===403);
+});

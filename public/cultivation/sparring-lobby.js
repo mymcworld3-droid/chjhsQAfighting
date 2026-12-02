@@ -44,7 +44,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       <form data-sp-join><label for="sp-code">房間代碼</label><div class="sp-code"><input id="sp-code" maxlength="32" autocomplete="off" spellcheck="false" placeholder="輸入房間代碼"><button type="submit">加入</button></div></form>
       <button type="button" data-sp="refresh" hidden>重新整理我的房間</button><section class="sp-card"><h3>公開房間</h3><div data-sp-match-filters hidden><label>戰鬥方式<select data-sp-quick-mode><option value="turnBased">回合制</option><option value="realtime">即時制</option></select></label><label>戰力設定<select data-sp-quick-power><option value="fair">公平切磋</option><option value="free">自由切磋</option></select></label></div><button type="button" data-sp="list-public" hidden>查看公開房間</button><div data-sp-public><p>公開房間尚未接入；本預覽不顯示虛構玩家或房間。</p></div></section></section>
       <section data-sp-view="friends" hidden><h3>好友切磋</h3><p data-sp-peer></p><p data-sp-friend-hint>好友邀請將在第 3 階段接入，目前不會發送通知。</p><button type="button" data-sp="invite-peer" hidden>邀請此好友</button><button type="button" data-sp="list-friends" hidden>查看好友</button><div data-sp-friends></div><button type="button" data-sp="list-invites" hidden>查看切磋邀請</button><div data-sp-invites></div></section>
-      <section data-sp-view="history" hidden><h3>對戰紀錄</h3><p>尚未接入戰績服務；切磋不影響正式鬥法排名。</p></section>
+      <section data-sp-view="history" hidden><h3>對戰紀錄</h3><p>切磋不影響正式鬥法排名或永久獎勵。</p><div data-sp-history></div><div class="sp-actions"><button type="button" data-sp="history-refresh" hidden>重新整理</button><button type="button" data-sp="history-more" hidden>載入更多</button></div></section>
       <section data-sp-view="create" hidden><h3 data-sp-settings-title>房間設定</h3><form data-sp-settings>
       ${Object.entries(options).map(([key,values])=>'<label>'+fieldNames[key]+'<select name="'+key+'">'+values.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')+'</select></label>').join('')}
       <p>1v1 · 單場決勝 · 免費 · 無永久資源獎勵</p><p data-sp-rules></p>
@@ -58,10 +58,36 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   const connected=typeof roomService==='function', liveSync=connected&&typeof subscribeRoom==='function'&&typeof currentUid==='function';
   let owner=liveSync?currentUid():'',streamStop=null,streamKey='',streamEpoch=0,restoreAbort=null,restoreEpoch=0,restoreAgain=false;
   const retired=new Set();let inviteRequest=null,inviteQueued=false;
+  let historyRequest=null,historyCursor=null,historyRows=[];
+  function clearHistory(){historyRequest?.abort();historyRequest=null;historyCursor=null;historyRows=[];$('[data-sp-history]').replaceChildren();$('[data-sp="history-more"]').hidden=true;}
+  function renderHistory(){
+    const list=$('[data-sp-history]');list.replaceChildren();
+    if(!historyRows.length){list.textContent='目前沒有已結算的切磋紀錄。';return;}
+    for(const entry of historyRows){
+      const item=doc.createElement('article');item.className='sp-card sp-history-card';
+      const heading=doc.createElement('h4'),result=doc.createElement('strong'),peer=doc.createElement('span');
+      result.dataset.spOutcome=entry.outcome;result.textContent=({win:'勝利',loss:'落敗',draw:'平手'})[entry.outcome]||'未知';peer.textContent='對手：'+entry.opponentName;heading.append(result,peer);
+      const meta=doc.createElement('p');meta.textContent=['battleMode','powerMode','mapId'].map(key=>options[key].find(([id])=>id===entry[key])?.[1]||'').join(' · ');
+      const time=doc.createElement('small'),seconds=Math.floor(entry.durationMs/1000);time.textContent=new Date(entry.finishedAtMs).toLocaleString('zh-TW')+' · '+Math.floor(seconds/60)+' 分 '+seconds%60+' 秒';
+      item.append(heading,meta,time);list.append(item);
+    }
+  }
+  async function loadHistory(more=false){
+    if(!connected||!root.open||!sameOwner()||more&&(!historyCursor||historyRequest))return;
+    if(!more)clearHistory();
+    const controller=new AbortController(),token=generation,account=owner;historyRequest=controller;
+    try{
+      const result=await roomService('list-history',{limit:20,...(more?{cursor:historyCursor}:{})},controller.signal);
+      if(historyRequest!==controller||controller.signal.aborted||token!==generation||!sameOwner()||account!==owner||!root.open)return;
+      const seen=new Set(historyRows.map(e=>e.receiptId));for(const e of result.history||[])if(!seen.has(e.receiptId)){historyRows.push(e);seen.add(e.receiptId);}
+      historyCursor=result.nextCursor||null;renderHistory();$('[data-sp="history-more"]').hidden=!historyCursor;
+    }catch(error){if(historyRequest===controller&&!controller.signal.aborted&&root.open&&sameOwner())announce(error.message||'切磋紀錄讀取失敗');}
+    finally{if(historyRequest===controller)historyRequest=null;}
+  }
   const key=r=>r?r.id+':'+r.seatId:'';
   function stopStream(){streamEpoch++;streamStop?.();streamStop=null;streamKey='';}
   function stopRestore(){restoreEpoch++;restoreAbort?.abort();restoreAbort=null;}
-  function stopSync(){stopStream();stopRestore();inviteRequest?.abort();inviteRequest=null;inviteQueued=false;}
+  function stopSync(){stopStream();stopRestore();inviteRequest?.abort();inviteRequest=null;inviteQueued=false;clearHistory();}
   function sameOwner(){if(!liveSync||currentUid()===owner)return true;reset();owner=currentUid();return false;}
   function syncStream(){
     if(!liveSync||!root.open||doc.hidden||!room||!owner||!sameOwner()){stopStream();return;}
@@ -93,7 +119,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     finally{if(restoreAbort===controller)restoreAbort=null;}
   }
   if(connected){
-    $('[data-sp="refresh"]').hidden=false;
+    $('[data-sp="refresh"]').hidden=false;$('[data-sp="history-refresh"]').hidden=false;
     for(const key of ['list-public','list-friends','list-invites','room-friends'])$('[data-sp="'+key+'"]').hidden=false;
     $('[data-sp-match-filters]').hidden=false;
     $('[data-sp-public]').textContent='選擇查看公開房間。';
@@ -243,7 +269,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       $('[data-sp-peer]').textContent=peerName?'邀請對象：'+peerName:'';
       form.reset();$('[data-sp-join]').reset();updateRules();show(view,false);root.showModal();
       $('[data-sp="close"]').focus();
-      if(connected){if(room&&view==='lobby')renderRoom(room);if(liveSync){void restore();syncStream();}else if(view==='lobby')void send('status');if(view==='friends')void send('list-invites');updateBusy();}
+      if(connected){if(room&&view==='lobby')renderRoom(room);if(liveSync){void restore();syncStream();}else if(view==='lobby')void send('status');if(view==='friends')void send('list-invites');if(view==='history')void loadHistory();updateBusy();}
     }
   }
   function close(){if(root.open)root.close();}
@@ -253,9 +279,11 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   root.addEventListener('close',()=>{stopSync();restoreAgain=false;editing=null;form.elements.namedItem('visibility').disabled=false;peerUid='';$('[data-sp="invite-peer"]').hidden=true;announce();$('[data-sp-peer]').textContent='';form.reset();$('[data-sp-join]').reset();show('lobby',false);if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});focusBefore=null;});
   root.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button||!root.contains(button))return;
-    if(button.dataset.spTab){if(button.dataset.spTab==='lobby'&&room)renderRoom(room);else show(button.dataset.spTab);if(connected&&button.dataset.spTab==='friends')void send('list-invites');return;}
+    if(button.dataset.spTab){if(button.dataset.spTab==='lobby'&&room)renderRoom(room);else show(button.dataset.spTab);if(connected&&button.dataset.spTab==='friends')void send('list-invites');if(connected&&button.dataset.spTab==='history')void loadHistory();return;}
     switch(button.dataset.sp){
       case 'close':close();break;
+      case 'history-refresh':void loadHistory();break;
+      case 'history-more':void loadHistory(true);break;
       case 'create':if(room){renderRoom(room);break;}settingsForm();break;
       case 'edit-settings':if(room&&room.viewerUid===room.hostUid&&!room.matchId)settingsForm(true);break;
       case 'ready':if(room&&!room.matchId){const me=room.members.find(m=>m.uid===room.viewerUid);if(me)void send('ready',{roomId:room.id,seatId:room.seatId,settingsVersion:room.settingsVersion,readyVersion:room.readyVersion,ready:!me.ready});}break;

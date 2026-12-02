@@ -8,7 +8,8 @@ const Realtime=require('./sparring-realtime-rules.cjs'),RealtimeService=require(
 const C=Object.freeze({...S.COLLECTIONS,lobbyReceipts:'sparringLobbyReceipts',discovery:'sparringDiscovery',inviteIndex:'sparringInviteIndex',limits:'sparringRateLimits'});
 const TTL_MS=2*60*60*1000,INVITE_TTL_MS=2*60*1000,MAX_PUBLIC=32,MAX_INVITES=20;
 const BUCKETS=['turnBased-fair','turnBased-free','realtime-fair','realtime-free'];
-const READ_ACTIONS=new Set(['status','list-public','list-invites','list-friends']);
+const History=require('./sparring-history.cjs');
+const READ_ACTIONS=new Set(['status','list-public','list-invites','list-friends','list-history']);
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
 const safeUid=v=>typeof v==='string'&&/^[^/\x00-\x1f\x7f]{1,128}$/.test(v)&&!['.','..'].includes(v);
 const safeRoom=v=>typeof v==='string'&&/^sparring-room-[a-f0-9]{32}$/.test(v);
@@ -32,12 +33,13 @@ function parse(body){
   const fields={status:['action'],create:['action','operationId','visibility','settings'],
     join:['action','operationId','code'],leave:['action','operationId','roomId','seatId'],
     'list-public':['action'],'join-public':['action','operationId','roomId'],quick:['action','operationId','settings'],
-    'list-invites':['action'],'list-friends':['action'],invite:['action','operationId','roomId','targetUid'],
+    'list-invites':['action'],'list-friends':['action'],'list-history':['action','cursor','limit'],invite:['action','operationId','roomId','targetUid'],
     accept:['action','operationId','inviteId'],decline:['action','operationId','inviteId'],revoke:['action','operationId','inviteId'],
     'set-settings':['action','operationId','roomId','seatId','expectedRevision','settings'],
     ready:['action','operationId','roomId','seatId','settingsVersion','readyVersion','ready'],
     start:['action','operationId','roomId','seatId','expectedRevision']};
   if(!Object.hasOwn(fields,action)||Object.keys(body).some(k=>!fields[action].includes(k)))fail('切磋操作不支援');
+  if(action==='list-history')return {action,...History.options(body)};
   if(READ_ACTIONS.has(action))return {action};
   if(!safeOp(body.operationId))fail('切磋操作代碼錯誤');
   const p={action,operationId:body.operationId};
@@ -135,6 +137,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
   const p=parse(body),at=now();
   if(!Number.isSafeInteger(at)||at<0||at>Number.MAX_SAFE_INTEGER-TTL_MS)fail('伺服器時間異常',500);
   await rateLimit(db,uid,p.action,at);
+  if(p.action==='list-history')return History.list(db,uid,p);
   const memberRef=ref(db,C.memberships,uid),userRef=ref(db,'users',uid);
   const receiptRef=p.operationId?ref(db,C.lobbyReceipts,receiptKey(uid,p.operationId)):null;
   const fingerprint=receiptRef?hash(p):null;
@@ -393,7 +396,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
           if(await read(tx,rr))fail('結算資料不一致',409);
           const receipt=Settlement.build(draft,live,quiz,at);
           const next={...live,status:'finished',returnedUids:[uid],revision:live.revision+1,updatedAtMs:at};
-          tx.set(rr,receipt);tx.set(matchRef,{...draft,status:'finished',result:receipt.result,quiz,revision:draft.revision+1,updatedAtMs:at});
+          tx.set(rr,receipt);History.write(tx,db,draft,receipt);tx.set(matchRef,{...draft,status:'finished',result:receipt.result,quiz,revision:draft.revision+1,updatedAtMs:at});
           tx.set(ref(db,C.rooms,live.id),next);tx.set(memberRef,pointer(uid,null));saveReceipt(live.id);
           writeDiscovery(tx,publicIndex,next,at);return {room:null};
         }

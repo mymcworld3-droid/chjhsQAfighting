@@ -5,3 +5,5 @@
 - 追加雙帳號真實 API / 360x640 及 1280x720 瀏覽器測試。實際 CI 結果見 PR；尚未完成正式環境網路延遲、多人負載或 SSE，B19/B20 驗收。S.ENABLED=false, PR draft, no main merge, no Render deployment.
 
 - 7562a00 第一輪：雙帳號 Sparring Browser 通過；全站 3923/3917 pass/5 fail/1 skip。兩新增失敗為原 PvE 答題測試函式的外部依賴、原蓄勢顯示的相容性檢查。已恢復原分支字串、將即時制判斷改用 state 欄位，不更改測試或 PvE 行為；最新 CI 待驗收。
+
+- f8f7ec3 最終 CI：3923/3919 pass/3 unchanged failures/1 skip；兩新增 PvE 回歸修復；Sparring Browser 與 Mobile Battle 完整工作流程通過，Workers 既有 failure。全部武器實際動畫、平手 UI 及網路故障情境仍留 B19/B20。

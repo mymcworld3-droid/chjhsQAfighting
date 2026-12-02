@@ -291,3 +291,16 @@ test('B9 shared healing and shield effect caps; no skill is introduced or grante
   assert.equal(a.shield,a.maxHp);
   assert.equal(Object.values(M.BY_SKILL).some(skill=>skill.kind==='restore'||skill.leech||skill.shield),false);
 });
+
+test('B17 turn-based lazy leave settlement writes matching history without private data or rewards',async()=>{
+  const h=await setup(database(),{powerMode:'free',mapId:'bamboo'});await h.state('u1');
+  h.set(at+7000000);await h.run('u1','leave',{roomId:h.room.id,seatId:h.inputs.u1.seatId});
+  const a=await R.perform(h.db,'u1',{action:'list-history'},{now:()=>at+7000000});
+  const b=await R.perform(h.db,'u2',{action:'list-history'},{now:()=>at+7000000});
+  assert.equal(a.history.length,1);assert.equal(b.history.length,1);
+  assert.equal(a.history[0].receiptId,b.history[0].receiptId);assert.equal(a.history[0].battleMode,'turnBased');
+  assert.equal(a.history[0].powerMode,'free');assert.equal(a.history[0].mapId,'bamboo');
+  assert.equal(a.history[0].outcome,'draw');assert.equal(a.history[0].opponentName,'u2');
+  assert.ok(a.history[0].durationMs>0);
+  assert.deepEqual(Object.keys(a.history[0]).sort(),['receiptId','opponentName','battleMode','powerMode','mapId','finishedAtMs','durationMs','outcome'].sort());
+});

@@ -4,7 +4,7 @@ const Scope=require('./trial-tower-scope.cjs'),Visual=require('./public/cultivat
 const Difficulty=require('./public/cultivation/adaptive-learning-rules.js');
 const C=S.COLLECTIONS,fail=Q.fail,clone=x=>JSON.parse(JSON.stringify(x));
 const {project}=require('./sparring-battle-view.cjs');
-const Settlement=require('./sparring-settlement.cjs');
+const Settlement=require('./sparring-settlement.cjs'),History=require('./sparring-history.cjs');
 const ref=(db,c,id)=>db.collection(c).doc(id);
 const get=async(tx,r)=>{const s=await tx.get(r);return s.exists?s.data():null;};
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -38,7 +38,7 @@ async function load(tx,db,uid,input,now){
   // Validate immutable snapshot shape even on restore. No current equipment read.
   Q.validateMatch(match);
   const state=Q.advance(match.quiz||Q.initial(match,now),now);
-  return {mref,match,user,state,p:Q.player(state,uid),room,roomRef,settlementRef,changed:!match.quiz||state.revision!==match.quiz.revision};
+  return {db,mref,match,user,state,p:Q.player(state,uid),room,roomRef,settlementRef,changed:!match.quiz||state.revision!==match.quiz.revision};
 }
 function save(tx,c,now){
   if(c.terminal)fail('切磋場次已結算',409);
@@ -46,7 +46,7 @@ function save(tx,c,now){
   if(c.state.phase==='finished'){
     const receipt=Settlement.build(c.match,c.room,c.state,now);
     next.status='finished';next.result=receipt.result;
-    tx.set(c.settlementRef,receipt);
+    tx.set(c.settlementRef,receipt);History.write(tx,c.db,c.match,receipt);
     tx.set(c.roomRef,{...c.room,status:'finished',returnedUids:[],revision:c.room.revision+1,updatedAtMs:now});
   }
   tx.set(c.mref,next);c.match=next;

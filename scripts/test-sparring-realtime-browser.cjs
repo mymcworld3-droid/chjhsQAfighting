@@ -41,5 +41,20 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     await x.locator(root+' [data-modal] [data-exit]').click();await y.locator(root+' [data-modal] [data-exit]').click();
     await x.locator(root).waitFor({state:'hidden'});await y.locator(root).waitFor({state:'hidden'});
     console.log('B16 real browser realtime move/attack, dual HUD, reconnect and settlement passed');
+    // Use the same authenticated room endpoint and actual lobby DOM in each browser.
+    for(const [v,outcome] of [[x,'win'],[y,'loss']]){
+      await v.evaluate(async()=>{
+        const {mountSparringPreview}=await import('/cultivation/sparring-lobby.js');
+        const {requestRoom,currentSparringUid}=await import('/cultivation/sparring-room-client.js');
+        if(!document.querySelector('#page-gameplay .gameplay-entries')){const section=document.createElement('section');section.id='page-gameplay';section.innerHTML='<div class="gameplay-entries"></div>';document.body.append(section);}
+        const controller=mountSparringPreview(document,{roomService:requestRoom,currentUid:currentSparringUid});
+        controller.open();
+      });
+      await v.locator('#sparring-lobby [data-sp-tab="history"]').click();
+      await v.locator('#sparring-lobby [data-sp-outcome="'+outcome+'"]').first().waitFor();
+      assert.match(await v.locator('#sparring-lobby [data-sp-history]').textContent(),/即時制/);
+      await v.locator('#sparring-lobby [data-sp="close"]').click();
+    }
+    console.log('B17 real browser private history winner/loser passed');
   }finally{await x.page.close();await y.page.close();await run('u1','leave',{roomId:r.id,seatId:r.seatId});await run('u2','leave',{roomId:r.id,seatId:b.seatId});}
 };
