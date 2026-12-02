@@ -26,12 +26,24 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     await Promise.all([tile(x,2,3),tile(y,4,3)]);
     for(let i=0;i<30&&stored().realtime.actors.some((a,i)=>a.x!==[2,4][i]);i++)await new Promise(r=>setTimeout(r,100));
     assert.deepEqual(stored().realtime.actors.map(a=>a.x),[2,4]);
+    const attempts=[];
+    await x.page.route('**/api/sparring/realtime/attack',async route=>{
+      attempts.push(route.request().postDataJSON().operationId);
+      if(attempts.length===1){await route.fetch();await route.fulfill({status:503,contentType:'application/json',body:'{"error":"QA committed attack response lost"}'});return;}
+      if(attempts.length===2){await route.abort('internetdisconnected');return;}
+      await route.fulfill({response:await route.fetch()});
+    });
     await x.evaluate(()=>document.querySelector('.tc-rw-outer [data-wheel-action="attack"]').click());
     await tile(x,4,3);
     await y.waitForFunction(()=>document.querySelector('[data-sp-vital="self"]').textContent.includes('1,600 / 2,000'));
     await x.locator(root+' [data-close]').click();await x.locator(root).waitFor({state:'hidden'});
     assert.equal(await x.evaluate(input=>window.openTacticalCombat('sparring-preview',input),inputs[0]),true);
     await x.waitForFunction(()=>document.querySelector('[data-sp-vital="opponent"]').textContent.includes('1,600 / 2,000'));
+    for(let i=0;i<40&&attempts.length<3;i++)await new Promise(r=>setTimeout(r,100));
+    assert.ok(attempts.length>=3);assert.equal(new Set(attempts).size,1);
+    assert.equal(stored().realtime.events.filter(e=>e.type==='attack-intent').length,1);
+    await x.page.unroute('**/api/sparring/realtime/attack');
+    console.log('B19 actual browser lost attack, offline retry, close/reopen and same receipt passed');
     const V=require('../sparring-realtime-service.cjs'),m=stored();
     await V.state(db,'u1',{matchId:room.matchId,seatId:r.seatId},{clock:()=>m.realtime.deadlineMs});
     await x.locator(root+' [data-modal] [data-exit]').waitFor();

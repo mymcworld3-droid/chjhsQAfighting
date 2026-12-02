@@ -60,8 +60,16 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
     assert.ok(await x.evaluate(()=>{const root=document.querySelector('#tactical-combat'),hud=root.querySelector('[data-sparring-vitals]').getBoundingClientRect(),modal=root.querySelector('[data-modal]').getBoundingClientRect();return hud.bottom<=modal.top+2;}));
     assert.match(await x.locator('#tactical-combat [data-question-text]').textContent(),/QA u1/);
     await x.screenshot({path:path.join(output,'sparring-b8-quiz-portrait.png')});
+    let lostAnswer=0;
+    await x.page.route('**/api/sparring/quiz/answer',async route=>{
+      const response=await route.fetch();
+      if(lostAnswer++===0){await route.fulfill({status:503,contentType:'application/json',body:'{"error":"QA committed answer response lost"}'});return;}
+      await route.fulfill({response});
+    });
     await x.locator('#tactical-combat [data-choice]').filter({hasText:'3'}).click();
     await x.locator('#tactical-combat [data-qy-verdict="correct"]').waitFor();
+    assert.equal(lostAnswer,2);await x.page.unroute('**/api/sparring/quiz/answer');
+    console.log('B19 actual browser lost answer response replayed once');
     await y.waitForFunction(()=>document.querySelector('[data-sp-vital="opponent"]').textContent.includes('體力 6/10'));
     assert.ok(!(await y.locator('#tactical-combat').textContent()).includes('QA u1'));
     await x.locator('#tactical-combat [data-next-pair-question]').click();

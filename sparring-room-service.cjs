@@ -178,6 +178,12 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
           const done=await RealtimeService.finalizeIfDue(tx,db,match,current,at);
           if(done){if(!live)tx.set(memberRef,pointer(uid,null));return {room:view(done.room,uid,at)};}
         }
+        if(current?.mode===S.MODE&&current.status==='active'&&current.settings?.battleMode==='turnBased'&&safeMatch(current.matchId)&&current.members?.some(m=>m.uid===uid&&m.seatId===own?.seatId)){
+          const match=await read(tx,ref(db,C.matches,current.matchId));
+          if(match?.status!=='pending')RealtimeService.retryConflict(db,'切磋場次版本已變更');
+          const done=await require('./sparring-quiz-service.cjs').reconcileRoom(tx,db,match,current,at);
+          if(done){if(!live)tx.set(memberRef,pointer(uid,null));return {room:view(done,uid,at)};}
+        }
         if(!live&&current?.mode===S.MODE&&current.status==='active'&&safeMatch(current.matchId)&&current.expiresAtMs<=at&&current.members?.some(m=>m.uid===uid&&m.seatId===own?.seatId)){
           const mr=ref(db,C.matches,current.matchId),draft=await read(tx,mr);
           if(draft?.status==='pending'&&draft.roomId===current.id){
@@ -441,10 +447,10 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
       }
       // A leave racing the final clock must not turn a completed duel into a
       // cancellation. Evaluate the same server clock within this transaction.
-      if(draft?.settings?.battleMode==='turnBased'&&draft.quiz?.board?.sparringCombat===true){
+      if(draft?.settings?.battleMode==='turnBased'&&(!draft.quiz||draft.quiz.board?.sparringCombat===true)){
         const Q=require('./sparring-quiz-rules.cjs'),Settlement=require('./sparring-settlement.cjs');
         Q.validateMatch(draft);
-        const quiz=Q.advance(draft.quiz,at);
+        const quiz=Q.advance(draft.quiz||Q.initial(draft,draft.createdAtMs),at);
         if(quiz.phase==='finished'){
           const rr=ref(db,C.operations,Settlement.id(draft.id));
           if(await read(tx,rr))fail('結算資料不一致',409);

@@ -41,6 +41,21 @@ const isSparring=()=>battleChannel==='sparring-preview';
 let sparringRealtime=false;
 const isRealtimeSparring=()=>isSparring()&&sparringRealtime;
 let sparringInput=null,sparringAbort=null,sparringRead=false,sparringFailures=0,sparringQuestion=null,sparringRound=0,sparringHudObserver=null;
+// An uncertain mutation retains the original receipt key until confirmed or
+// definitively rejected. Session-local only; never store questions or tokens.
+let sparringPending=null,sparringSyncError=false,sparringRetryAt=0,sparringRetryCount=0;
+const sparringPendingKey=()=>sparringInput&&uid?'qa-sparring-pending:'+uid+':'+sparringInput.matchId:null;
+function rememberSparringPending(request){
+  sparringPending=request;
+  try{const k=sparringPendingKey();if(k){if(request)sessionStorage.setItem(k,JSON.stringify(request));else sessionStorage.removeItem(k);}}catch(_){}
+}
+function restoreSparringPending(){
+  try{const k=sparringPendingKey(),v=k&&JSON.parse(sessionStorage.getItem(k)||'null');
+    if(v&&['command','answer','move','attack'].includes(v.kind)&&v.extra&&typeof v.extra==='object'&&
+       (isRealtimeSparring()?['move','attack'].includes(v.kind):['command','answer'].includes(v.kind)))sparringPending=v;
+  }catch(_){}
+}
+const uncertainSparringError=error=>!error?.status||error.status>=500||error.status===408||error.status===429;
 let demonClock=null;
 let root=null,keyboardGuard=null,renderer=null,beastInspector=null,sealInspector=null,state=null,mode='pve',map='courtyard',action='move',selection=null,trialEntry=null;
 let attackChoice='attack',selectedManualSkill='',wheelIgnoreClickUntil=0;
@@ -113,7 +128,7 @@ async function api(path,body,signal){
   // Same full solo prompt/adaptive analysis can need more time than the old
   // short combat prompt. Fetch starts before charge, so keep its own deadline
   // without unnecessarily interrupting the player at 65 seconds.
-  const maxMs=path==='/api/generate-quiz'?120000:65000;
+  const maxMs=path==='/api/generate-quiz'?120000:path.startsWith('/api/sparring/')?(path.endsWith('/state')?5000:8000):65000;
   const controller=new AbortController();
   const cancel=()=>controller.abort();
   if(signal?.aborted)cancel();
@@ -126,6 +141,7 @@ async function api(path,body,signal){
     });
     const data=await response.json().catch(()=>({}));
     if(!response.ok||data.error)throw Object.assign(Error(data.error||'戰場連線暫時中斷'),{status:response.status});
+    if(path.startsWith('/api/sparring/')&&data.ok!==true)throw Error('切磋回應不完整');
     return data;
   }finally{
     clearTimeout(timer);
@@ -2293,7 +2309,7 @@ async function submitPair(){
   }
 }
 function schedule(){
-  clearTimeout(poll);if(isSparring()){if(opened&&!document.hidden&&state?.status==='active')poll=setTimeout(()=>void refreshSparring(),Math.min(30000,(isRealtimeSparring()?350:state.phase==='action'?2000:5000)*2**Math.min(sparringFailures,3)));return;}if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
+  clearTimeout(poll);if(isSparring()){if(opened&&!document.hidden&&(state?.status==='active'||sparringPending))poll=setTimeout(()=>void refreshSparring(),Math.min(30000,(isRealtimeSparring()?350:state.phase==='action'?2000:5000)*2**Math.min(sparringFailures,3)));return;}if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
   const key=state.id+':'+state.quizRound;
   if(state.quizRound&&!busy&&!modalOpen&&!renderer?.isAnimating&&canQuestion()&&autoQuizKey!==key){autoQuizKey=key;void question();return;}
   if(state.status==='waiting')poll=setTimeout(()=>{if(!busy)void start();else schedule();},Math.max(6000,retryMs));
@@ -2412,7 +2428,7 @@ async function open(nextMode='pve',options={}){
 function close(){
   if(!root)return;
   clearWeaponToast();
-  if(isSparring()){sparringRealtime=false;sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
+  if(isSparring()){sparringPending=null;sparringSyncError=false;sparringRetryAt=0;sparringRetryCount=0;sparringRealtime=false;sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
   removeDungeonPortal();
   warmedCombatAudioRoomId='';
   const completedFirstStage=mode==='pve'&&state?.trial?.stage===1&&state.status==='finished'&&
@@ -2431,7 +2447,8 @@ window.startQuizFlow=()=>open('pve');
 window.startBattleMatchmaking=()=>open('pvp');
 window.joinBattleRoomV2=code=>{void open('pvp').then(()=>{if(valid(epoch,uid))void start(String(code||''));});};
 window.addEventListener('xiuxian:user-data-ready',()=>{if(opened&&getMainUser()?.uid!==uid){state=null;close();}});
-window.addEventListener('xiuxian:sparring-auth-changed',()=>{if(opened&&isSparring()&&getMainUser()?.uid!==uid)close();});
+window.addEventListener('xiuxian:sparring-auth-changed',()=>{if(opened&&isSparring()&&getMainUser()?.uid!==uid){rememberSparringPending(null);close();}});
+window.addEventListener('online',()=>{if(opened&&isSparring()&&!document.hidden){sparringRetryAt=0;void refreshSparring();}});
 document.addEventListener('visibilitychange',()=>{if(!opened||root.hidden)return;if(isDemonDomain()){if(demonClock)globalThis.QADemonDomain.pauseClock(demonClock,performance.now());return;}if(document.hidden)clearTimeout(poll);else void sync();});
 export {open as openTacticalCombat};
 
@@ -2469,6 +2486,14 @@ function applyRealtime(next,e,account){
     next.battleMode!=='realtime'||!Number.isSafeInteger(next.revision)||!Number.isSafeInteger(next.sequence)||
     !Number.isSafeInteger(next.serverNowMs)||!Array.isArray(next.actors)||next.actors.length!==2||!next.actors.some(a=>a.uid===account))return false;
   if(state&&(next.revision<state.revision||next.revision===state.revision&&next.serverNowMs<state.serverNowMs))return false;
+  if(next.unchanged===true){
+    if(!state||state.status!=='active'||next.revision!==state.revision||next.sequence!==state.sequence||next.phase!=='active'||next.actors.some(a=>!state.actors.some(b=>b.uid===a.uid)))return false;
+    const actors=state.actors.map(a=>{const v=next.actors.find(b=>b.uid===a.uid);if(!v)return a;return {...a,stamina:v.stamina,nextStaminaAtMs:v.nextStaminaAtMs,focusUntilMs:v.focusUntilMs,fistFocusUntil:v.focusUntilMs?2:undefined};});
+    const old=state;state={...state,actors,serverNowMs:next.serverNowMs,remainingMs:next.remainingMs,elapsedMs:next.elapsedMs};clockOffset=next.serverNowMs-Date.now();
+    if(JSON.stringify(old.actors)!==JSON.stringify(actors))paint({preserveModal:modalOpen});else {updateClock();if(actors.some(a=>a.focusUntilMs))renderSparringVitals();}
+    return true;
+  }
+  if(state&&next.sequence<state.sequence)return false;
   const actors=next.actors.map(a=>({...a,...(next.loadouts||[]).find(p=>p.uid===a.uid),atk:a.attack,core:'none',bot:false,
     manualWeaponMode:true,manualRulesVersion:4,actions:0,attacks:0,questions:0,turns:0,guard:0,slow:0,
     ...(a.focusUntilMs?{fistFocusUntil:2}:{})}));
@@ -2497,18 +2522,42 @@ async function refreshSparring(){
   if(!opened||!isSparring()||document.hidden||sparringRead||!sparringInput)return;
   const e=epoch,account=uid,input=sparringInput,signal=sparringAbort.signal;
   sparringRead=true;
-  try{const next=await api('/api/sparring/'+(isRealtimeSparring()?'realtime':'quiz')+'/state',input,signal);if(applySparring(next.state,e,account))sparringFailures=0;}
-  catch(error){if(valid(e,account)&&isSparring()){if([401,403,404,410].includes(error.status)){close();window.showToast?.(error.message);return;}if(++sparringFailures>=3)notice(error.message);}}
-  finally{if(valid(e,account)&&isSparring()){sparringRead=false;schedule();}}
+  let recovered=false;
+  try{
+    const request=isRealtimeSparring()&&Number.isSafeInteger(state?.revision)?{...input,knownRevision:state.revision}:input;
+    const next=await api('/api/sparring/'+(isRealtimeSparring()?'realtime':'quiz')+'/state',request,signal);
+    if(applySparring(next.state,e,account)){sparringFailures=0;recovered=true;if(sparringSyncError&&!sparringPending){sparringSyncError=false;notice('');}}
+  }catch(error){if(valid(e,account)&&isSparring()){
+    if([401,403,404,410].includes(error.status)){rememberSparringPending(null);close();window.showToast?.(error.message);return;}
+    if(++sparringFailures>=3){sparringSyncError=true;notice('切磋連線中斷，恢復後將自動更新。');}
+  }}
+  finally{if(valid(e,account)&&isSparring()){sparringRead=false;schedule();if(recovered)void recoverSparringPending();}}
 }
-async function sparringMutation(kind,extra){
+async function recoverSparringPending(){
+  const request=sparringPending;
+  if(!request||busy||document.hidden||Date.now()<sparringRetryAt||!isSparring()||!sparringInput)return;
+  const next=await sparringMutation(request.kind,request.extra,true);
+  if(next&&request.kind==='answer'&&modalOpen&&sparringQuestion?.id===request.extra.questionId&&next.review?.questionId===request.extra.questionId)paintSparringQuestion(sparringQuestion,next.review);
+}
+async function sparringMutation(kind,extra,recovering=false){
   if(busy||!sparringInput)return null;
+  if(sparringPending&&!recovering){notice('上一個操作的回應遺失，正在確認結果。');void recoverSparringPending();return null;}
   const e=epoch,account=uid;busy=true;updateControls();
+  rememberSparringPending({kind,extra});
   try{
     const input={...sparringInput,...extra},signal=sparringAbort.signal,path='/api/sparring/'+(isRealtimeSparring()?'realtime':'quiz')+'/'+kind;
-    let result;try{result=await api(path,input,signal);}catch(error){if((kind!=='command'&&!isRealtimeSparring())||!valid(e,account)||signal.aborted||error.status&&error.status<500)throw error;result=await api(path,input,signal);}
-    if(applySparring(result.state,e,account))return result.state;
-  }catch(error){if(valid(e,account)){notice(error.message);void refreshSparring();}}
+    let result;
+    try{result=await api(path,input,signal);}
+    catch(error){if(!valid(e,account)||signal.aborted||!uncertainSparringError(error))throw error;result=await api(path,input,signal);}
+    if(valid(e,account)&&isSparring()){
+      rememberSparringPending(null);sparringRetryAt=0;sparringRetryCount=0;sparringSyncError=false;notice('');
+      if(applySparring(result.state,e,account))return result.state;
+    }
+  }catch(error){if(valid(e,account)&&isSparring()){
+    if(uncertainSparringError(error)){sparringRetryAt=Date.now()+Math.min(8000,500*2**Math.min(++sparringRetryCount,4));sparringSyncError=true;notice('操作回應遺失，恢復連線後將確認原操作。');}
+    else {rememberSparringPending(null);sparringRetryAt=0;sparringRetryCount=0;notice(error.message);}
+    void refreshSparring();
+  }}
   finally{if(valid(e,account)){busy=false;updateControls();schedule();}}
   return null;
 }
@@ -2552,13 +2601,13 @@ export async function openSparringPreview({matchId,seatId,battleMode='turnBased'
   uid=account;mode='pvp';battleChannel='sparring-preview';sparringRealtime=battleMode==='realtime';root.dataset.mode='pvp';state=null;
   action='move';attackChoice='attack';selectedManualSkill='';selectedWeaponSlot=-1;selectedWeaponId='';selection=null;
   lastTrigger=document.activeElement;epoch++;opened=true;busy=false;op=0;appliedOp=0;sparringFailures=0;loadoutMenuOpen=false;deadlineSyncAt=0;
-  sparringInput={matchId,seatId};sparringAbort=new AbortController();root.hidden=true;
+  sparringInput={matchId,seatId};sparringAbort=new AbortController();sparringPending=null;sparringSyncError=false;sparringRetryAt=0;sparringRetryCount=0;restoreSparringPending();root.hidden=true;
   const e=epoch;
   try{
     const next=await api('/api/sparring/'+(isRealtimeSparring()?'realtime':'quiz')+'/state',sparringInput,sparringAbort.signal);
     if(!valid(e,account)||!isSparring())return false;
     root.hidden=false;document.body.classList.add('tactical-open');
     if(!applySparring(next.state,e,account))throw Error('切磋場次驗證失敗');
-    clearInterval(clock);clock=setInterval(updateClock,1000);schedule();$('[data-close]').focus();return true;
+    clearInterval(clock);clock=setInterval(updateClock,1000);schedule();void recoverSparringPending();$('[data-close]').focus();return true;
   }catch(error){if(valid(e,account)){close();window.showToast?.(error.message);}return false;}
 }

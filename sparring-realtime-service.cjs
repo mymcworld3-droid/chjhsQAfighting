@@ -49,10 +49,11 @@ function authorizeFinished(match,receipt,uid,seatId){
 }
 async function perform(db,uid,input,{clock=Date.now}={},action='state'){
   const moving=action==='move',attacking=action==='attack',command=moving||attacking;
-  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!(command?['matchId','seatId','operationId','x','y','expectedPositionRevision',...(attacking?['skillId','first']:[])]:['matchId','seatId']).includes(k))||
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!(command?['matchId','seatId','operationId','x','y','expectedPositionRevision',...(attacking?['skillId','first']:[])]:['matchId','seatId','knownRevision']).includes(k))||
     typeof input.matchId!=='string'||!/^sparring-match-[a-f0-9]{32}$/.test(input.matchId)||
     typeof input.seatId!=='string'||!/^[a-f0-9]{64}$/.test(input.seatId))fail('即時切磋請求格式錯誤',400);
   if(typeof uid!=='string'||!/^[^/\x00-\x1f\x7f]{1,128}$/.test(uid)||['.','..'].includes(uid))fail('登入身分無效',401);
+  if(!command&&input.knownRevision!==undefined&&(!Number.isSafeInteger(input.knownRevision)||input.knownRevision<0))fail('即時切磋版本無效',400);
   if(command&&(typeof input.operationId!=='string'||!/^[A-Za-z0-9_-]{8,100}$/.test(input.operationId)||
     !Number.isSafeInteger(input.x)||!Number.isSafeInteger(input.y)||input.x<0||input.y<0||input.x>10||input.y>8||
     !Number.isSafeInteger(input.expectedPositionRevision)||input.expectedPositionRevision<0))fail('即時切磋移動格式錯誤',400);
@@ -99,11 +100,11 @@ async function perform(db,uid,input,{clock=Date.now}={},action='state'){
     // another cast by the same actor, flush the accepted cast first.
     // Exact retries never force a pending attack to resolve prematurely.
     let next=T.advance(match,now,{flush:command&&!previous&&(moving||match.realtime.pendingAttack?.uid===uid)});
-    let event=null;
+    let event=null,rejected=null;
     const changed=()=>next!==match.realtime;
     const current=()=>changed()?{...match,realtime:next,revision:match.revision+1,updatedAtMs:now}:match;
     if(next.phase==='active'&&command&&!previous){
-      if(moving){next=T.move(current(),uid,input,now);event=next.events.at(-1);}
+      try{if(moving){next=T.move(current(),uid,input,now);event=next.events.at(-1);}
       else{
         let result=T.attack(current(),uid,input,now);
         if(result.flushFirst){
@@ -111,7 +112,7 @@ async function perform(db,uid,input,{clock=Date.now}={},action='state'){
           if(next.phase==='active')result=T.attack(current(),uid,input,now);
         }
         if(result.next){next=result.next;event=result.event;}
-      }
+      }}catch(error){if(error.status!==409||!changed())throw error;rejected=error.message;}
     }
     let updated;
     if(next.phase==='finished'){
@@ -120,12 +121,24 @@ async function perform(db,uid,input,{clock=Date.now}={},action='state'){
       updated=current();
       if(changed())tx.set(mr,updated);
     }
-    if(!command)return T.view(updated,uid,now);
+    if(!command){
+      const v=T.view(updated,uid,now);
+      // No cached response can bypass authorization or advancing due effects.
+      // Terminal state always includes the immutable settlement.
+      if(v.phase==='active'&&input.knownRevision===v.revision)return {
+        unchanged:true,viewerUid:uid,matchId:v.matchId,battleMode:'realtime',phase:v.phase,
+        revision:v.revision,sequence:v.sequence,serverNowMs:v.serverNowMs,elapsedMs:v.elapsedMs,remainingMs:v.remainingMs,
+        actors:v.actors.map(a=>({uid:a.uid,stamina:a.stamina,nextStaminaAtMs:a.nextStaminaAtMs,focusUntilMs:a.focusUntilMs}))
+      };
+      return v;
+    }
     const repeated=replay(updated);if(repeated)return repeated;
+    if(rejected)return {rejected};
     if(!event)return {ended:true};
     tx.set(opRef,{mode:S.MODE,kind,version:1,matchId:match.id,uid,seatId:input.seatId,fingerprint,event});
     return {state:T.view(updated,uid,now),operation:event,replayed:false};
   });
+  if(result.rejected)fail(result.rejected);
   if(result.ended)fail('即時切磋場次已結束');
   return result;
 }

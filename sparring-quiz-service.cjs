@@ -5,6 +5,7 @@ const Difficulty=require('./public/cultivation/adaptive-learning-rules.js');
 const C=S.COLLECTIONS,fail=Q.fail,clone=x=>JSON.parse(JSON.stringify(x));
 const {project}=require('./sparring-battle-view.cjs');
 const Settlement=require('./sparring-settlement.cjs'),History=require('./sparring-history.cjs');
+const retry=(db,message)=>{if(db.isD1)throw Object.assign(Error(message),{code:'aborted',status:409});fail(message);};
 const ref=(db,c,id)=>db.collection(c).doc(id);
 const get=async(tx,r)=>{const s=await tx.get(r);return s.exists?s.data():null;};
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -22,22 +23,23 @@ async function load(tx,db,uid,input,now){
   const settlementRef=ref(db,C.operations,Settlement.id(match.id)),stored=await get(tx,settlementRef);
   if(match.status==='finished'){
     if(!user||(user.uid!==undefined&&user.uid!==uid))fail('登入身分無效',403);
+    if(!stored)retry(db,'切磋結算版本已變更');
     Settlement.authorize(match,stored,uid,input.seatId);
     return {mref,match,user,state:match.quiz,p:Q.player(match.quiz,uid),changed:false,terminal:true};
   }
-  if(stored)fail('切磋結算資料不一致',409);
+  if(stored||room?.status==='finished'||room?.matchId!==match.id)retry(db,'切磋場次版本已變更');
   if(!user||(user.uid!==undefined&&user.uid!==uid)||!room||room.status!=='active'||room.matchId!==match.id||room.expiresAtMs<=now||
     room.settingsVersion!==match.settingsVersion&&!(room.settingsVersion===undefined&&match.settingsVersion===0)||
     JSON.stringify(S.normalizeSettings(room.settings))!==JSON.stringify(S.normalizeSettings(match.settings)))fail('切磋場次已失效',410);
   if(!Array.isArray(room.members)||room.members.length!==2||room.members.some((m,i)=>m.uid!==match.teams?.[i]?.uid||m.team!==match.teams[i].team))fail('切磋成員已變更',409);
   for(const member of room.members){
     const ptr=await get(tx,ref(db,C.memberships,member.uid));
-    if(!ptr||ptr.uid!==member.uid||ptr.roomId!==room.id||ptr.seatId!==member.seatId||ptr.mode!==S.MODE)fail('切磋席位已變更',410);
+    if(!ptr||ptr.uid!==member.uid||ptr.roomId!==room.id||ptr.seatId!==member.seatId||ptr.mode!==S.MODE)retry(db,'切磋席位已變更');
   }
   if(!room.members.some(m=>m.uid===uid&&m.seatId===input.seatId))fail('非此場次席位',403);
   // Validate immutable snapshot shape even on restore. No current equipment read.
   Q.validateMatch(match);
-  const state=Q.advance(match.quiz||Q.initial(match,now),now);
+  const state=Q.advance(match.quiz||Q.initial(match,match.createdAtMs),now);
   return {db,mref,match,user,state,p:Q.player(state,uid),room,roomRef,settlementRef,changed:!match.quiz||state.revision!==match.quiz.revision};
 }
 function save(tx,c,now){
@@ -119,7 +121,7 @@ async function answer(db,uid,input,{clock=Date.now,betaFinish}={}){
   return db.runTransaction(async tx=>{
     const now=clock(),c=await load(tx,db,uid,input,now),{state:s,p,user}=c;
     const rr=ref(db,C.operations,hash(['quiz',c.match.id,uid,input.round,input.questionId])),receipt=await get(tx,rr);
-    if(receipt){if(receipt.choice!==input.choice)fail('本題已作答');if(c.changed)save(tx,c,now);return {...project(c.match,s,uid,now),replayed:true};}
+    if(receipt){if(receipt.uid!==uid||receipt.matchId!==c.match.id||receipt.round!==input.round||receipt.questionId!==input.questionId||receipt.choice!==input.choice)fail('本題已作答');if(c.changed)save(tx,c,now);return {...project(c.match,s,uid,now),replayed:true};}
     Q.canAnswer(s,uid,input.round);
     let q=p.pending;
     if(!q||q.id!==input.questionId||input.choice>=q.opts.length||scopeOf(user).scopeKey!==q.scopeKey)fail('待答題已失效');
@@ -166,7 +168,7 @@ async function command(db,uid,input,{clock=Date.now}={}){
   return db.runTransaction(async tx=>{
     const now=clock(),c=await load(tx,db,uid,input,now),s=c.state;
     const rr=ref(db,C.operations,hash(['combat',c.match.id,uid,p.operationId])),receipt=await get(tx,rr);
-    if(receipt){if(receipt.fingerprint!==fingerprint)fail('此操作代碼已使用');if(c.changed)save(tx,c,now);return {...project(c.match,s,uid,now),replayed:true};}
+    if(receipt){if(receipt.uid!==uid||receipt.matchId!==c.match.id||receipt.round!==p.round||receipt.fingerprint!==fingerprint)fail('此操作代碼已使用');if(c.changed)save(tx,c,now);return {...project(c.match,s,uid,now),replayed:true};}
     if(p.revision>s.revision||p.actionRevision!==s.board.actionRevision||p.round!==s.round)fail('戰場版本已變更');
     // Validate against the exact authoritative board, not client HP,
     // damage, stamina, equipment, position or target-preview data.
@@ -175,4 +177,16 @@ async function command(db,uid,input,{clock=Date.now}={}){
     return project(c.match,s,uid,now);
   });
 }
-module.exports={state,prepare,commit,release,answer,end,command,binding};
+async function reconcileRoom(tx,db,match,room,now){
+  if(match?.status!=='pending'||match.roomId!==room.id||match.id!==room.matchId||match.settings?.battleMode!=='turnBased')retry(db,'切磋場次版本已變更');
+  Q.validateMatch(match);
+  const s=Q.advance(match.quiz||Q.initial(match,match.createdAtMs),now);
+  if(s.phase!=='finished')return null;
+  const settlementRef=ref(db,C.operations,Settlement.id(match.id));
+  if(await get(tx,settlementRef))retry(db,'切磋結算版本已變更');
+  const c={db,match,room,state:s,mref:ref(db,C.matches,match.id),roomRef:ref(db,C.rooms,room.id),settlementRef};
+  const receipt=Settlement.build(match,room,s,now);
+  save(tx,c,now);
+  return {...require('./sparring-series.cjs').finish(room,receipt.result),status:'finished',returnedUids:[],revision:room.revision+1,updatedAtMs:now};
+}
+module.exports={state,prepare,commit,release,answer,end,command,binding,reconcileRoom};

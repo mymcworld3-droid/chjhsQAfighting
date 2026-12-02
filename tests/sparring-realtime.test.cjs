@@ -644,3 +644,27 @@ test('B18 series score early wins, draws, and fixed game cap',()=>{
     assert.throws(()=>Series.finish(r,{winner:'u2'}));
   }
 });
+
+test('B19 compact polls are authorized, return only time-dependent fields, preserve no-write polling and full terminal state',async()=>{
+  const h=await setup(),v=await h.state('u1'),body={...h.inputs.u1,knownRevision:v.revision};
+  const before=structuredClone([...h.db.records]);h.set(at+500);
+  const delta=await V.state(h.db,'u1',body,{clock:h.clock});
+  assert.equal(delta.unchanged,true);assert.equal(delta.sequence,v.sequence);assert.equal(delta.remainingMs,179500);
+  for(const key of ['events','visualEvents','loadouts','map','weaponObjects'])assert.equal(Object.hasOwn(delta,key),false);
+  assert.ok(delta.actors.every(a=>!Object.hasOwn(a,'hp')&&Object.hasOwn(a,'stamina')));
+  assert.deepEqual([...h.db.records],before);
+  await assert.rejects(V.state(h.db,'u2',body,{clock:h.clock}),e=>e.status===403);
+  await assert.rejects(V.state(h.db,'u1',{...body,knownRevision:-1},{clock:h.clock}),e=>e.status===400);
+  const full=await V.state(h.db,'u1',{...body,knownRevision:v.revision+1},{clock:h.clock});assert.equal(full.unchanged,undefined);
+  h.set(at+180000);const end=await V.state(h.db,'u1',body,{clock:h.clock});assert.equal(end.phase,'finished');assert.equal(end.unchanged,undefined);
+  assert.deepEqual((await V.state(h.db,'u1',{...body,knownRevision:end.revision},{clock:h.clock})).settlement,end.settlement);
+});
+test('B19 invalid stale move cannot roll back already due accepted damage',async()=>{
+  const h=await setup();await approach(h);
+  const body=attackBody(h,'u1',4,3);await attacking(h,'u1',body);
+  h.set(at+350);
+  await assert.rejects(moving(h,'u2',moveBody(h,'u2',5,3,0)),e=>e.status===409);
+  assert.equal(match(h).realtime.pendingAttack,null);assert.equal(match(h).realtime.actors[1].hp,1600);
+  const retry=await attacking(h,'u1',body);assert.equal(retry.replayed,true);
+  assert.equal(retry.state.actors[1].hp,1600);
+});

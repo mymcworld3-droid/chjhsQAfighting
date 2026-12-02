@@ -6,3 +6,5 @@
 - S.ENABLED=false，draft PR，不合併 main，不部署 Render。CI 及實際網路重連待驗證。
 
 - 追加前端邀請逾時以伺服器剩餘時間排程、關閉取消 timer；雙帳號實際 browser 同意、拒絕、新席位重連、平手及返回大廳測試。系列比分保存在房間，歷史依每局紀錄，未新增系列歷史專頁。
+
+- 551606f 最終 CI：3930 / 3926 pass / 3 unchanged failures / 1 skip；B18 4/4、雙帳號實際再戰與平手、兩 browser workflow 通過；Workers failure 持續。

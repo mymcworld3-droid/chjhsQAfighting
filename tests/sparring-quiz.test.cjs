@@ -318,3 +318,27 @@ test('B18 turn-based fresh match resets quiz and retains series score and old re
   assert.equal(state.round,1);assert.deepEqual(state.players.map(p=>p.stamina),[2,2]);
   assert.equal((await h.state('u1')).battle.settlement.winner,'draw');
 });
+
+test('B19 first reconnect after idle does not restart the absolute quiz clock; room status settles abandoned matches once',async()=>{
+  const h=await setup();h.set(at+Q.ABSOLUTE_MS+1);
+  const v=await h.state('u1');assert.equal(v.phase,'action');assert.equal(v.turnUid,'u1');
+  assert.equal(v.actionDeadlineMs,at+Q.ABSOLUTE_MS+30000);
+  assert.ok(v.players.every(p=>p.expired&&p.stamina===2));
+  h.set(at+6900000);const a=(await h.run('u1','status')).room,b=(await h.run('u2','status')).room;
+  assert.equal(a.status,'finished');assert.equal(b.series.played,1);
+  assert.deepEqual((await h.state('u1')).battle.settlement,(await h.state('u2')).battle.settlement);
+  assert.equal((await require('../sparring-history.cjs').list(h.db,'u1',{})).history.length,1);
+});
+test('B19 lost quiz answer response retries same question and choice across real D1 connections',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,displayName:uid,stats:{attack:200,maxHp:1000,totalScore:10,gold:123},profile:{educationLevel:'高中二年級'},quizSettings:{mode:'bank'}});
+  const h=await setup(db),a=await h.question('u1','lost');
+  const body={...h.inputs.u1,round:1,questionId:a.id,choice:a.opts.indexOf('A')};
+  const [x,y]=await Promise.all([V.answer(db,'u1',body,h.opts),V.answer(other,'u1',body,h.opts)]);
+  assert.equal([x,y].filter(v=>v.replayed).length,1);assert.equal((await h.state('u1')).players[0].stamina,6);
+  await assert.rejects(V.answer(other,'u2',body,h.opts));
+  h.set(at+6900000);await Promise.all([V.state(db,'u1',h.inputs.u1,h.opts),V.state(other,'u2',h.inputs.u2,h.opts)]);
+  assert.equal((await V.answer(other,'u1',body,h.opts)).replayed,true);
+  assert.equal((await require('../sparring-history.cjs').list(other,'u1',{})).history.length,1);
+});
