@@ -13,7 +13,7 @@ import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261129-stage5-boss-v1';
-import './tactical-animation.js?v=20261202-sword-vfx-v1';
+import './tactical-animation.js?v=20261202-sword-vfx-v3';
 import './tactical-skill-effects.js?v=20261129-core-fist-v2';
 import './tactical-camera.js';
 import './tactical-ambience.js?v=20261118-pve-visual-v2';
@@ -431,6 +431,7 @@ export class TacticalRenderer{
   }
   advance(now){
     let changed=false;
+    A.preserveSwordFrame(this.scene,now);
     while(this.scene&&now-this.scene.started>=this.scene.duration){
       const ended=this.scene,next=this.queue[0];
       if(globalThis.QAWeaponEffects?.meteorImpactMs?.(ended)!=null){this.meteorCraterScenes||=[];this.meteorCraterScenes.push(ended);this.meteorCraterScenes=this.meteorCraterScenes.slice(-8);}
@@ -744,7 +745,7 @@ export class TacticalRenderer{
     if(this.destroyed||!this.state)return;
     const now=performance.now();
     if(this.paused||document.hidden){this.heldAt??=now;return;}
-    if(this.heldAt!==null){const pausedFor=now-this.heldAt;if(this.scene)this.scene.started+=pausedFor;
+    if(this.heldAt!==null){const pausedFor=now-this.heldAt;if(this.scene){this.scene.started+=pausedFor;if(this.scene.visualFrameAt!=null)this.scene.visualFrameAt+=pausedFor;}
       const heldScenes=new Set([...(this.realtimeScenes||[]),...[...(this.realtimeMotion?.values()||[])].flatMap(m=>m.scenes)]);
       for(const q of heldScenes)q.started+=pausedFor;
       for(const cue of this.objectiveCues||[])if(cue.started!=null)cue.started+=pausedFor;
