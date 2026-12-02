@@ -188,7 +188,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     ready.hidden=!connected||!room||reserved;ready.disabled=busy||!both||reserved;
     ready.textContent=me?.ready?'取消準備':'準備';
     start.hidden=!connected||!host||reserved;start.disabled=busy||room?.status!=='ready'||!both||!room.members.every(m=>m.ready);
-    $('[data-sp="battle-preview"]').hidden=typeof openBattle!=='function'||!reserved||!room.powerCaptured||room.settings.battleMode!=='turnBased';
+    $('[data-sp="battle-preview"]').hidden=typeof openBattle!=='function'||!reserved||!room.powerCaptured||!['turnBased','realtime'].includes(room.settings.battleMode);
     inviteButton.hidden=!connected||!host||reserved||both;inviteButton.disabled=busy;
     $('[data-sp="retry"]').hidden=!pending;
     $('[data-sp="retry"]').disabled=busy;
@@ -260,7 +260,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       case 'edit-settings':if(room&&room.viewerUid===room.hostUid&&!room.matchId)settingsForm(true);break;
       case 'ready':if(room&&!room.matchId){const me=room.members.find(m=>m.uid===room.viewerUid);if(me)void send('ready',{roomId:room.id,seatId:room.seatId,settingsVersion:room.settingsVersion,readyVersion:room.readyVersion,ready:!me.ready});}break;
       case 'start':if(room&&room.viewerUid===room.hostUid&&room.status==='ready'&&!room.matchId)void send('start',{roomId:room.id,seatId:room.seatId,expectedRevision:room.revision});break;
-      case 'battle-preview':if(typeof openBattle==='function'&&room?.matchId&&room.powerCaptured&&room.settings.battleMode==='turnBased'){const input={matchId:room.matchId,seatId:room.seatId};close();void openBattle(input);}break;
+      case 'battle-preview':if(typeof openBattle==='function'&&room?.matchId&&room.powerCaptured&&['turnBased','realtime'].includes(room.settings.battleMode)){const input={matchId:room.matchId,seatId:room.seatId,...(room.settings.battleMode==='realtime'?{battleMode:'realtime'}:{})};close();void openBattle(input);}break;
       case 'refresh':case 'refresh-room':void send('status');break;
       case 'leave':if(room)void send('leave',{roomId:room.id,seatId:room.seatId});break;
       case 'retry':void execute(pending);break;

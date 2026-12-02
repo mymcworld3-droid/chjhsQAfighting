@@ -324,7 +324,7 @@ export class TacticalRenderer{
     this.stageKey=stageKey;
     if(!newStage&&!this.reducedMotion.matches){
       const planned=A.paceScenes(A.plan(this.state,state,uid));
-      if(state.demonRealtime){
+      if(state.demonRealtime||state.sparringRealtime){
         const now=performance.now();this.realtimeScenes||=[];this.realtimeMotion||=new Map();
         // Only scenes sharing an actor or a displaced unit serialize.
         // Every independent beast can continue its own action animations.
@@ -414,8 +414,8 @@ export class TacticalRenderer{
     this.ensureCharacterSprites(state);
     this.ambience=null;this.ambienceLayer=null;this.stageKey=null;this.canvas.dataset.ambientTheme='none';this.queue=[];this.scene=null;this.preview={scene,progress,view};this.state=state;this.uid=uid;this.mode='demo';this.selection=null;this.range=[];this.threatPlan=null;this.targetPlan=null;this.hoverSelection=null;this.hoverPlan=null;this.compassMarkers=[];this.sealRangePlan={seals:[]};this.sealTargetPlan={seals:[]};this.objectiveCues=[];this.canvas.removeAttribute('aria-description');this.canvas.removeAttribute('aria-keyshortcuts');this.draw();
   }
-  get isAnimating(){return !this.state?.demonRealtime&&(!!this.scene||this.queue.length>0);}
-  get isSettling(){return this.isAnimating||!!(this.state?.demonRealtime&&this.state.status==='finished'&&this.realtimeScenes?.length&&!this.reducedMotion.matches);}
+  get isAnimating(){return !(this.state?.demonRealtime||this.state?.sparringRealtime)&&(!!this.scene||this.queue.length>0);}
+  get isSettling(){return this.isAnimating||!!((this.state?.demonRealtime||this.state?.sparringRealtime)&&this.state.status==='finished'&&this.realtimeScenes?.length&&!this.reducedMotion.matches);}
   realtimePosition(a,now){
     const m=this.realtimeMotion?.get(a.uid);if(!m)return a;
     const pose=A.actorTrackPose(m.scenes,a.uid,now);
@@ -751,7 +751,7 @@ export class TacticalRenderer{
       for(const crater of this.meteorCraterScenes||[])crater.started+=pausedFor;
       this.heldAt=null;}
     if(this.reducedMotion.matches&&this.isAnimating){this.queue=[];this.scene=null;this.activity();}
-    const realtime=!!this.state?.demonRealtime&&!this.preview;
+    const realtime=!!(this.state?.demonRealtime||this.state?.sparringRealtime)&&!this.preview;
     if(realtime){
       const hadScenes=this.realtimeScenes?.length||0;
       if(!this.reducedMotion.matches)for(const q of this.realtimeScenes||[])if(now>=q.started+q.duration&&globalThis.QAWeaponEffects?.meteorImpactMs?.(q)!=null){this.meteorCraterScenes||=[];this.meteorCraterScenes.push(q);}
@@ -773,7 +773,7 @@ export class TacticalRenderer{
     // The canvas fills the available area, but only actual map tiles are
     // painted: never mirror or repeat terrain outside the server's grid.
     const frameless=!this.preview&&!!canvas.closest('#tactical-combat.tc-quarter-layout');
-    if(realtime){const hero=s.actors.find(a=>a.uid===this.uid);if(hero){const at=this.reducedMotion.matches?hero:this.realtimePosition(hero,now);this.camera={...this.camera,zoom:Camera.DEMON_ZOOM,fixedZoom:true,follow:{x:at.x,y:at.y}};}}
+    if(realtime&&s.demonRealtime){const hero=s.actors.find(a=>a.uid===this.uid);if(hero){const at=this.reducedMotion.matches?hero:this.realtimePosition(hero,now);this.camera={...this.camera,zoom:Camera.DEMON_ZOOM,fixedZoom:true,follow:{x:at.x,y:at.y}};}}
     const g=Camera.geometry(this.camera,w,h,view);this.camera=Camera.normalize(this.camera,w,h,view);
     const cell=this.cell=g.cell,ox=this.ox=g.ox,oy=this.oy=g.oy;
     if(frameless&&(s.mode==='pve'||s.mode==='pvp')){

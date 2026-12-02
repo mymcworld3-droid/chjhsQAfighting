@@ -143,11 +143,21 @@ function move(match,uid,input,now){
   const moved=next.actors.find(v=>v.uid===uid);
   Object.assign(moved,target,{positionRevision:a.positionRevision+1});
   append(next,'move',now,{uid,path:route,cost,positionRevision:moved.positionRevision});
+  visuals(next,[{id:'move',type:'move',actor:uid,path:route,text:moved.name+'移動 '+cost+' 格',animation:{kind:'move',style:'walk',changes:[{uid,hp:moved.hp,shield:moved.shield,stamina:moved.stamina,x:moved.x,y:moved.y}]}}]);
   return next;
 }
 // B14: simultaneous direct attacks share the pre-damage board; spatial
 // and object mutations are serialized. No turn or cooldown is introduced.
-function resolveAttack(s,at,effects,objects,intents,extra={}){
+function visuals(s,events){
+  const prefix='rt-'+s.sequence+':';
+  const rows=(events||[]).filter(e=>e&&typeof e.id==='string').map(e=>{
+    const v=clone(e);v.id=prefix+v.id;
+    if(v.animation?.weaponGroup)v.animation.weaponGroup=prefix+v.animation.weaponGroup;
+    return v;
+  });
+  s.visualEvents=[...(s.visualEvents||[]),...rows].slice(-64);
+}
+function resolveAttack(s,at,effects,objects,intents,extra={},frames=[]){
   s.pendingAttack=null;s.weaponObjects=clone(objects||{});
   s.actors=s.actors.map(a=>{
     const v=effects.find(v=>v.uid===a.uid);
@@ -155,6 +165,7 @@ function resolveAttack(s,at,effects,objects,intents,extra={}){
       positionRevision:a.positionRevision+(equalPoint(a,v)?0:1)};
   });
   append(s,extra.coreId?'core-tick':'attack-resolve',at,{...extra,intents,changes:s.actors.map(a=>({uid:a.uid,...point(a),hp:a.hp,shield:a.shield,positionRevision:a.positionRevision}))});
+  for(const [i,frame] of frames.entries())visuals(s,(frame||[]).map(e=>({...e,id:i+':'+e.id,animation:e.animation?{...e.animation,...(e.animation.weaponGroup?{weaponGroup:i+':'+e.animation.weaponGroup}:{})}:undefined})));
   if(s.actors.some(a=>a.hp===0)){
     checkpoint(s,at);append(s,'ko',at);s.phase='finished';s.finishedAtMs=at;
   }
@@ -163,7 +174,7 @@ function resolveAttack(s,at,effects,objects,intents,extra={}){
 function flushAttack(s,now){
   const q=s.pendingAttack;if(!q)return s;
   const at=Math.min(q.resolveAtMs,Math.max(now,s.events.at(-1).atMs));
-  return resolveAttack(s,at,q.effect.effects,q.effect.objects,[q.sequence]);
+  return resolveAttack(s,at,q.effect.effects,q.effect.objects,[q.sequence],{},[q.effect.visuals]);
 }
 function attack(match,uid,input,now){
   const s=validate(match),{actors}=positions(match,s);
@@ -183,10 +194,10 @@ function attack(match,uid,input,now){
   if(s.pendingAttack){
     const q=s.pendingAttack;
     const combined=next.actors.map(v=>(v.uid===uid?q.effect:effect).effects.find(x=>x.uid===v.uid));
-    resolveAttack(next,now,combined,effect.objects,[q.sequence,event.sequence]);
+    resolveAttack(next,now,combined,effect.objects,[q.sequence,event.sequence],{},[q.effect.visuals,effect.visuals]);
   }else if(effect.pairable&&now+ATTACK_WINDOW_MS<next.deadlineMs){
     next.pendingAttack={uid,sequence:event.sequence,resolveAtMs:now+ATTACK_WINDOW_MS,effect};
-  }else resolveAttack(next,now,effect.effects,effect.objects,[event.sequence]);
+  }else resolveAttack(next,now,effect.effects,effect.objects,[event.sequence],{},[effect.visuals]);
   return {next,event};
 }
 // B12: one shared absolute tick grid anchored at the match start. Whole
@@ -261,7 +272,7 @@ function advance(match,now,{flush=false}={}){
     if(!coreDue)break;
     if(s===prior)s=clone(prior);
     const effect=Combat.tickCore(match,s,positions(match,s).actors,job);
-    resolveAttack(s,job.at,effect.effects,effect.objects,[],{coreId:job.object.id,uid:job.object.ownerUid});
+    resolveAttack(s,job.at,effect.effects,effect.objects,[],{coreId:job.object.id,uid:job.object.ownerUid},[effect.visuals]);
     if(s.phase==='finished')return s;
   }
   if(now<s.deadlineMs)return s;
@@ -294,7 +305,8 @@ function view(match,uid,now){
     staminaRegenMs:REGEN_MS,maxStamina:MAX_STAMINA,moveCost:MOVE_COST,
     map:g.map,width:g.width,height:g.height,terrain:g.terrain,blocks:g.blocks,
     attackWindowMs:ATTACK_WINDOW_MS,focusDurationMs:Combat.FOCUS_MS,coreTickMs:Combat.CORE_TICK_MS,...(s.pendingAttack?{pendingAttack:{uid:s.pendingAttack.uid,sequence:s.pendingAttack.sequence,resolveAtMs:s.pendingAttack.resolveAtMs}}:{}),
-    weaponObjects:clone(s.weaponObjects||{}),weaponEffectsActive:s.phase==='active',
+    weaponObjects:clone(s.weaponObjects||{}),weaponEffectsActive:s.phase==='active',visualEvents:clone(s.visualEvents||[]),
+    loadouts:match.powerSnapshots.map(p=>({uid:p.uid,manualWeaponIds:clone(p.actor.manualWeaponIds),manualSkills:clone(p.actor.manualSkills),sparringSkillStats:clone(p.skillStats),gender:p.gender})),
     actors:actors.map(({staminaTickMs,combat,...a})=>{
       const energy=staminaAt(s,{...a,staminaTickMs},s.phase==='active'?serverNowMs:stopAt(s));
       const next=energy.staminaTickMs+REGEN_MS;

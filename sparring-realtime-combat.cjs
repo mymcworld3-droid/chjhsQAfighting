@@ -57,7 +57,7 @@ function simulate(match,state,actors,uid,input,now){
     const old=actors.find(a=>a.uid===e.uid);
     return e.x===old.x&&e.y===old.y&&equal(e.combat,old.combat||{});
   })&&self.hp===own.hp&&self.shield===own.shield;
-  return {effects,objects,pairable,cost};
+  return {effects,objects,pairable,cost,visuals:after.events};
 }
 function nextCore(state){
   return Objects.normalize(state.weaponObjects).objects.filter(o=>o.type==='core')
@@ -69,6 +69,6 @@ function tickCore(match,state,actors,job){
   if(o.remainingTriggers===0)return {effects:actors.map(a=>({uid:a.uid,x:a.x,y:a.y,hp:a.hp,shield:a.shield,combat:clone(a.combat||{})})),
     objects:Objects.clear(state.weaponObjects,o.ownerUid,'core')};
   const b=board(match,state,actors,at),after=Rules.sparringRealtimeCoreTick(b,o.ownerUid,at);
-  return {effects:effectsOf(after,actors),objects:after.weaponObjects};
+  return {effects:effectsOf(after,actors),objects:after.weaponObjects,visuals:after.events};
 }
 module.exports={skill,simulate,costFor,nextCore,tickCore,FOCUS_MS,CORE_TICK_MS};

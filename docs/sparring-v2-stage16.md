@@ -1,0 +1,5 @@
+# B16 即時戰場與勝負（待驗收）
+- B15 42/42、36/36，3923/3919 pass/3 unchanged failures/1 skip；browser/mobile 通過。
+- 沿用 tactical-combat buildGame、canvas、兩圈技能站、武器配置唯讀、雙方 HUD。房間按鈕依 battleMode 路由；即時制 hidden gate 不變。即時體力球為非互動讀值，隱藏答題/結束回合/同步；不走 quiz、普通戰鬥 API。350 ms 前景背景輪詢，單讀取 in-flight、錯誤退避；同 revision 新時間仍更新體力。保留原操作收據重試，不以讀取鎖操作；單個寫入仍串列避免過期位置。
+- 伺服器保存最近 64 個原 tactical 動畫事件，攻擊 resolve、星核 tick、移動接入既有動畫 renderer concurrent scenes；不啟動魔域相機。重連直接顯示現況，不重播全場。原始完整操作時間軸仍留伺服器。UI 倒數、HP、護盾、體力、蓄勢、星核次數及勝負/平手，沿原結算收據離場。無永久獎勵。
+- 追加雙帳號真實 API / 360x640 及 1280x720 瀏覽器測試。實際 CI 結果見 PR；尚未完成正式環境網路延遲、多人負載或 SSE，B19/B20 驗收。S.ENABLED=false, PR draft, no main merge, no Render deployment.

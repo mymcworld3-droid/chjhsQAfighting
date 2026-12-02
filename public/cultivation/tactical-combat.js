@@ -38,6 +38,8 @@ const localUser=()=>window.getCurrentUserData?.()||{};
 let battleChannel='pve',weaponDungeonSelection=null;
 const isDemonDomain=()=>battleChannel==='demon-domain';
 const isSparring=()=>battleChannel==='sparring-preview';
+let sparringRealtime=false;
+const isRealtimeSparring=()=>isSparring()&&sparringRealtime;
 let sparringInput=null,sparringAbort=null,sparringRead=false,sparringFailures=0,sparringQuestion=null,sparringRound=0,sparringHudObserver=null;
 let demonClock=null;
 let root=null,keyboardGuard=null,renderer=null,beastInspector=null,sealInspector=null,state=null,mode='pve',map='courtyard',action='move',selection=null,trialEntry=null;
@@ -104,8 +106,8 @@ function syncEquippedAttack(hero=myActor()){
   }
   return skills;
 }
-const myAction=()=>state?.status==='active'&&state.turnUid===uid&&(!state.quizRound||state.phase==='action');
-function canQuestion(){if(state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
+const myAction=()=>state?.status==='active'&&(isRealtimeSparring()?Date.now()+clockOffset<state.deadlineMs&&myActor()?.hp>0:state.turnUid===uid&&(!state.quizRound||state.phase==='action'));
+function canQuestion(){if(isRealtimeSparring()||state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
 
 async function api(path,body,signal){
   // Same full solo prompt/adaptive analysis can need more time than the old
@@ -1024,6 +1026,7 @@ function buildGame(){
     end.innerHTML='<span><b>結束</b><b>回合</b></span>';
     end.setAttribute('aria-label','結束回合');
     if(isDemonDomain()){end.hidden=true;quiz.disabled=true;quiz.setAttribute('aria-label','體力每秒自動回復 1 點');}
+    if(isRealtimeSparring()){end.hidden=true;quiz.hidden=true;quiz.disabled=true;const readout=document.createElement('div');readout.dataset.realtimeEnergy='';readout.className=quiz.className;readout.append(...quiz.childNodes);energy.append(readout);energy.setAttribute('aria-label','每秒自動回復體力');command.querySelector('[data-guard]').hidden=true;$('[data-sync]').hidden=true;}
     actions.append(tabs,end);
     if(adapter.target==='confirm'){
       // The same existing guard/confirm/leave/sync/history controls are
@@ -1175,10 +1178,10 @@ function paint({preserveModal=false}={}){
   }
   $('[data-actors]').innerHTML=state.actors.map(a=>`<div class="tc-actor ${a.uid===uid?'is-self':''} ${a.hp<=0?'is-down':''}" aria-label="${esc(a.name)}，生命 ${a.hp} / ${a.maxHp}"><div><b>${esc(a.name)}</b><span>${globalThis.QABattlePresentation.health(a).text}</span></div>${globalThis.QABattlePresentation.healthMarkup(a)}${a.bot&&!isDemonDomain()?`<small>${Manuals.realmForStage(a.level).name}境 · 功法 +${Manuals.expForBeast(a.level)} EXP</small>`:''}${a.shield||a.slow?`<small>${[a.shield?'護盾 '+a.shield:'',a.slow?'緩速':''].filter(Boolean).join(' · ')}</small>`:''}</div>`).join('');
   $('[data-combat-info]').innerHTML=isDemonDomain()?'':state.actors.filter(a=>a.hp>0&&a.intent).map(a=>'<p><b>'+esc(a.name)+'</b><span>'+esc(a.intent.text)+'</span></p>').join('');
-  $('[data-stamina]').innerHTML=`<b>體力 <strong>${me.stamina}</strong><span> / ${R.LIMITS.stamina}</span></b><div>${Array.from({length:10},(_,i)=>`<i class="${i<me.stamina?'filled':''}"></i>`).join('')}</div><small>${isDemonDomain()?'每秒 +1 體力':`出手 ${me.attacks}/${R.attackLimit(me)}`}</small>`;
+  $('[data-stamina]').innerHTML=`<b>體力 <strong>${me.stamina}</strong><span> / ${R.LIMITS.stamina}</span></b><div>${Array.from({length:10},(_,i)=>`<i class="${i<me.stamina?'filled':''}"></i>`).join('')}</div><small>${(isDemonDomain()||isRealtimeSparring())?'每秒 +1 體力':`出手 ${me.attacks}/${R.attackLimit(me)}`}</small>`;
   if(root.classList.contains('tc-quarter-layout')){
     const amount=Math.max(0,Math.min(R.LIMITS.stamina,me.stamina));
-    updateResourceOrb($('.tc-quarter-energy'),{value:amount,maximum:R.LIMITS.stamina,label:isDemonDomain()?'每秒 +1 體力':state.mode==='pvp'?`雙方答題（${me.questions}/${R.LIMITS.questions}）`:`答題充能（${me.questions}/${R.LIMITS.questions}）`});
+    updateResourceOrb($('.tc-quarter-energy'),{value:amount,maximum:R.LIMITS.stamina,label:(isDemonDomain()||isRealtimeSparring())?'每秒 +1 體力':state.mode==='pvp'?`雙方答題（${me.questions}/${R.LIMITS.questions}）`:`答題充能（${me.questions}/${R.LIMITS.questions}）`});
     const quizButton=$('[data-quiz]');
     quizButton.title=isDemonDomain()?'每秒自動回復 1 點體力':`本回合充能 ${me.questions} / ${R.LIMITS.questions} 次`;
     quizButton.setAttribute('aria-label',isDemonDomain()?`自動回復體力，目前 ${amount} / ${R.LIMITS.stamina}`:state.mode==='pvp'?`雙方限時答題，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}`:`答題充能，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}，答對增加 4，答錯增加 1`);
@@ -1213,11 +1216,11 @@ function updateControls(){
   const focusTurns=me?R.focusTurns(me):0;
   const focusBadge=$('[data-focus-indicator]');
   if(focusBadge){
-    const active=state.mode==='pve'&&state.status==='active'&&
+    const active=(state.mode==='pve'||isRealtimeSparring())&&state.status==='active'&&
       R.alive(me)&&focusTurns>0;
     focusBadge.hidden=!active;
-    focusBadge.textContent=active?'✦ 金身蓄勢 '+(isDemonDomain()?focusTurns*8+' 秒週期':focusTurns+'/2 回合'):'';
-    focusBadge.title=active?(isDemonDomain()?'體術技能體力減半；效果依 8 秒週期更新':'體術技能體力減半；每回合最多施放三次技能'):'';
+    focusBadge.textContent=active?'✦ 金身蓄勢 '+(isRealtimeSparring()?Math.max(0,Math.ceil((me.focusUntilMs-Date.now()-clockOffset)/1000))+' 秒':isDemonDomain()?focusTurns*8+' 秒週期':focusTurns+'/2 回合'):'';
+    focusBadge.title=active?(isRealtimeSparring()?'拳法體力減半':isDemonDomain()?'體術技能體力減半；效果依 8 秒週期更新':'體術技能體力減半；每回合最多施放三次技能'):'';
   }
   quizButton.disabled=!canQuestion()||locked;
   if(root.classList.contains('tc-quarter-layout')){
@@ -1303,7 +1306,7 @@ function updateControls(){
     else if(!isDemonDomain()&&me.actions>=R.LIMITS.actions)reason='本回合行動次數已滿，請結束回合';
     else if(!isDemonDomain()&&attackMode&&me.attacks>=R.attackLimit(me))reason='本回合出手次數已滿（'+R.attackLimit(me)+' 次），請結束回合';
     else if(attackMode&&action==='manual'&&!chosenSkill)reason='尚未裝備或解鎖此武器技能';
-    else if(attackMode&&me.stamina<cost)reason='體力不足：需要 '+cost+' 點，目前 '+me.stamina+' 點，'+(isDemonDomain()?'等待自動回復':'請答題充能');
+    else if(attackMode&&me.stamina<cost)reason='體力不足：需要 '+cost+' 點，目前 '+me.stamina+' 點，'+((isDemonDomain()||isRealtimeSparring())?'等待自動回復':'請答題充能');
     else if(selection&&error)reason=error;
     else if(attackMode&&shown&&!R.aimCells(state,me,shown).length)reason=renderer?.skillPreview?.reason||'目前沒有可指定的攻擊地格，請移動或改用其他招式';
     feedback.textContent=reason?(attackMode?'無法攻擊：':'無法移動：')+reason:'';
@@ -1336,7 +1339,7 @@ function updateControls(){
     shown.kind==='dash-cleave'?'點選金色地格突進，紅格為攻擊範圍':
     shown.kind==='flying-sword'?(me.flyingSword?'點選金色地格御劍':'點選金色地格召喚飛劍'):
     shown.kind==='weave-thread'?'點選第一端點，再點第二端點直接施放':
-    shown.kind==='fist-focus'?'點選自己蓄勢，施放後立即結束回合':
+    shown.kind==='fist-focus'?(isRealtimeSparring()?'點選自己蓄勢，拳法消耗減半 10 秒':'點選自己蓄勢，施放後立即結束回合'):
     directional?'點選紅格，選擇出拳或出劍方向':
     shown.range===0?'點選自己施放技能':'點選紅格施放技能';
   $('[data-selection]').textContent=selection?
@@ -1354,6 +1357,7 @@ function updateClock(){
   if(!opened||!state)return;
   if(getMainUser()?.uid!==uid){state=null;close();return;}
   if(isDemonDomain()){$('[data-turn]').textContent=state.status==='finished'?'探索結束':globalThis.QADemonDomain.inSafeZone(state,myActor())?'安全區 · 重生點':'自由探索 · 靈獸會重生 · 自動回體';return;}
+  if(isRealtimeSparring()){$('[data-turn]').textContent=state.status==='finished'?'戰鬥結束':'即時切磋 · 剩 '+Math.max(0,Math.ceil((state.deadlineMs-Date.now()-clockOffset)/1000))+' 秒';return;}
   const mine=state.turnUid===uid,now=Date.now()+clockOffset;
   const answerLeft=state.answerDeadlineMs?Math.max(0,Math.ceil((state.answerDeadlineMs-now)/1000)):null;
   const quizPending=state.quizRound&&myActor().questions<2&&!myActor().quizExpired;
@@ -1628,6 +1632,7 @@ async function sync(){if(isSparring())return refreshSparring();if(isDemonDomain(
 async function send(command){
   if(isSparring()){
     if(command.type==='leave'){close();return;}
+    if(isRealtimeSparring()){if(!['move','sword-move','attack','manual'].includes(command.type)||!myAction()||busy)return;const kind=command.type==='move'?'move':'attack';const request={x:command.x,y:command.y,expectedPositionRevision:myActor().positionRevision,operationId:id(),...(kind==='attack'?{skillId:command.type==='manual'?command.skillId:command.type,...(command.first?{first:command.first}:{})}:{})};const next=await sparringMutation(kind,request);if(next){selection=null;updateControls();}return;}
     if(!['move','sword-move','attack','manual','end'].includes(command.type)||!myAction()||busy)return;
     const request={...command,round:state.quizRound,revision:state.revision,actionRevision:state.actionRevision,operationId:id()};
     const next=await sparringMutation('command',request);if(next){selection=null;updateControls();}return;
@@ -2286,7 +2291,7 @@ async function submitPair(){
   }
 }
 function schedule(){
-  clearTimeout(poll);if(isSparring()){if(opened&&!document.hidden&&state?.status==='active')poll=setTimeout(()=>void refreshSparring(),Math.min(30000,(state.phase==='action'?2000:5000)*2**Math.min(sparringFailures,3)));return;}if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
+  clearTimeout(poll);if(isSparring()){if(opened&&!document.hidden&&state?.status==='active')poll=setTimeout(()=>void refreshSparring(),Math.min(30000,(isRealtimeSparring()?350:state.phase==='action'?2000:5000)*2**Math.min(sparringFailures,3)));return;}if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
   const key=state.id+':'+state.quizRound;
   if(state.quizRound&&!busy&&!modalOpen&&!renderer?.isAnimating&&canQuestion()&&autoQuizKey!==key){autoQuizKey=key;void question();return;}
   if(state.status==='waiting')poll=setTimeout(()=>{if(!busy)void start();else schedule();},Math.max(6000,retryMs));
@@ -2405,7 +2410,7 @@ async function open(nextMode='pve',options={}){
 function close(){
   if(!root)return;
   clearWeaponToast();
-  if(isSparring()){sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
+  if(isSparring()){sparringRealtime=false;sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
   removeDungeonPortal();
   warmedCombatAudioRoomId='';
   const completedFirstStage=mode==='pve'&&state?.trial?.stage===1&&state.status==='finished'&&
@@ -2434,7 +2439,7 @@ function sparringResult(){
   if(!isSparring()||modalOpen||state?.status!=='finished')return;
   const result=state.settlement;
   if(!result||result.matchId!==state.id)return;
-  showModal('<small>玩家切磋 · 練習結果</small><h2>'+esc(result.winner==='draw'?'平分秋色':result.winner===uid?'切磋勝利':'切磋落敗')+'</h2><p>'+esc(result.reason==='turn-limit'?'達到回合上限，依剩餘生命比例判定。':'本場切磋已結束。')+'</p><p>本場不發放永久資源獎勵。</p><button type="button" class="tc-primary" data-exit>返回大廳</button>');
+  showModal('<small>玩家切磋 · 練習結果</small><h2>'+esc(result.winner==='draw'?'平分秋色':result.winner===uid?'切磋勝利':'切磋落敗')+'</h2><p>'+esc(result.reason==='time-limit'?'180 秒時間到，依剩餘生命比例判定。':result.reason==='turn-limit'?'達到回合上限，依剩餘生命比例判定。':'本場切磋已結束。')+'</p><p>本場不發放永久資源獎勵。</p><button type="button" class="tc-primary" data-exit>返回大廳</button>');
 }
 async function returnFromSparring(){
   const result=state?.settlement;
@@ -2452,11 +2457,29 @@ function renderSparringVitals(){
     if(typeof ResizeObserver==='function'){sparringHudObserver=new ResizeObserver(()=>{if(isSparring()&&opened&&hud.isConnected)positionSparringQuiz(hud);});sparringHudObserver.observe(hud);sparringHudObserver.observe($('.tc-top'));}
   }
   const fighters=[myActor(),state.actors.find(a=>a.uid!==uid)];
-  hud.innerHTML=fighters.map((a,i)=>'<article data-sp-vital="'+(i?'opponent':'self')+'"><header><b>'+esc((i?'對手':'我方')+' · '+a.name)+'</b><span>'+esc(globalThis.QABattlePresentation.health(a).text)+'</span></header>'+globalThis.QABattlePresentation.healthMarkup(a,{kind:i?'enemy':'player',label:i?'對手生命':'我方生命'})+'<small>'+esc(a.realm||'')+' · 護盾 '+a.shield+' · 體力 '+a.stamina+'/10</small></article>').join('');
+  hud.innerHTML=fighters.map((a,i)=>'<article data-sp-vital="'+(i?'opponent':'self')+'"><header><b>'+esc((i?'對手':'我方')+' · '+a.name)+'</b><span>'+esc(globalThis.QABattlePresentation.health(a).text)+'</span></header>'+globalThis.QABattlePresentation.healthMarkup(a,{kind:i?'enemy':'player',label:i?'對手生命':'我方生命'})+'<small>'+esc(a.realm||'')+' · 護盾 '+a.shield+' · 體力 '+a.stamina+'/10'+(isRealtimeSparring()?(a.focusUntilMs?' · 蓄勢 '+Math.max(0,Math.ceil((a.focusUntilMs-state.serverNowMs)/1000))+'秒':'')+((state.weaponObjects?.objects||[]).filter(o=>o.type==='core'&&o.ownerUid===a.uid).map(o=>' · 星核 '+o.remainingTriggers+'/5').join('')):'')+'</small></article>').join('');
   positionSparringQuiz(hud);
 }
 function positionSparringQuiz(hud){root.style.setProperty('--sp-quiz-top',Math.ceil(hud.getBoundingClientRect().bottom-root.getBoundingClientRect().top)+'px');}
+// Translate only authenticated realtime state to the shared presentation shape.
+function applyRealtime(next,e,account){
+  if(!valid(e,account)||!isRealtimeSparring()||next?.viewerUid!==account||next.matchId!==sparringInput?.matchId||
+    next.battleMode!=='realtime'||!Number.isSafeInteger(next.revision)||!Number.isSafeInteger(next.sequence)||
+    !Number.isSafeInteger(next.serverNowMs)||!Array.isArray(next.actors)||next.actors.length!==2||!next.actors.some(a=>a.uid===account))return false;
+  if(state&&(next.revision<state.revision||next.revision===state.revision&&next.serverNowMs<state.serverNowMs))return false;
+  const actors=next.actors.map(a=>({...a,...(next.loadouts||[]).find(p=>p.uid===a.uid),atk:a.attack,core:'none',bot:false,
+    manualWeaponMode:true,manualRulesVersion:4,actions:0,attacks:0,questions:0,turns:0,guard:0,slow:0,
+    ...(a.focusUntilMs?{fistFocusUntil:2}:{})}));
+  const b={...next,id:next.matchId,mode:'pvp',sparringPreview:true,sparringRealtime:true,status:next.phase,phase:'action',turnUid:account,turn:1,
+    actors,events:next.visualEvents||[],effects:[],quizRound:0,actionRevision:next.revision};
+  if(state&&myActor()?.positionRevision!==actors.find(a=>a.uid===account).positionRevision)selection=null;
+  const old=state;state=b;clockOffset=b.serverNowMs-Date.now();
+  if(!old||old.revision!==b.revision||JSON.stringify(old.actors)!==JSON.stringify(b.actors))paint({preserveModal:modalOpen});
+  else {updateClock();if(myActor()?.focusUntilMs)renderSparringVitals();}
+  return true;
+}
 function applySparring(next,e,account){
+  if(isRealtimeSparring())return applyRealtime(next,e,account);
   const b=next?.battle;
   if(!valid(e,account)||!isSparring()||!b||b.viewerUid!==account||b.id!==sparringInput?.matchId||b.sparringPreview!==true||
     !Number.isSafeInteger(b.revision)||!Array.isArray(b.actors)||b.actors.length!==2||!b.actors.some(a=>a.uid===account))return false;
@@ -2472,7 +2495,7 @@ async function refreshSparring(){
   if(!opened||!isSparring()||document.hidden||sparringRead||!sparringInput)return;
   const e=epoch,account=uid,input=sparringInput,signal=sparringAbort.signal;
   sparringRead=true;
-  try{const next=await api('/api/sparring/quiz/state',input,signal);if(applySparring(next.state,e,account))sparringFailures=0;}
+  try{const next=await api('/api/sparring/'+(isRealtimeSparring()?'realtime':'quiz')+'/state',input,signal);if(applySparring(next.state,e,account))sparringFailures=0;}
   catch(error){if(valid(e,account)&&isSparring()){if([401,403,404,410].includes(error.status)){close();window.showToast?.(error.message);return;}if(++sparringFailures>=3)notice(error.message);}}
   finally{if(valid(e,account)&&isSparring()){sparringRead=false;schedule();}}
 }
@@ -2480,8 +2503,8 @@ async function sparringMutation(kind,extra){
   if(busy||!sparringInput)return null;
   const e=epoch,account=uid;busy=true;updateControls();
   try{
-    const input={...sparringInput,...extra},signal=sparringAbort.signal,path='/api/sparring/quiz/'+kind;
-    let result;try{result=await api(path,input,signal);}catch(error){if(kind!=='command'||!valid(e,account)||signal.aborted||error.status&&error.status<500)throw error;result=await api(path,input,signal);}
+    const input={...sparringInput,...extra},signal=sparringAbort.signal,path='/api/sparring/'+(isRealtimeSparring()?'realtime':'quiz')+'/'+kind;
+    let result;try{result=await api(path,input,signal);}catch(error){if((kind!=='command'&&!isRealtimeSparring())||!valid(e,account)||signal.aborted||error.status&&error.status<500)throw error;result=await api(path,input,signal);}
     if(applySparring(result.state,e,account))return result.state;
   }catch(error){if(valid(e,account)){notice(error.message);void refreshSparring();}}
   finally{if(valid(e,account)){busy=false;updateControls();schedule();}}
@@ -2519,18 +2542,18 @@ async function sparringAnswer(choice){
   if(next?.review?.questionId===q.id){paintSparringQuestion(q,next.review);}
   else root.querySelectorAll('[data-choice]').forEach(b=>b.disabled=false);
 }
-export async function openSparringPreview({matchId,seatId}={}){
+export async function openSparringPreview({matchId,seatId,battleMode='turnBased'}={}){
   if(window.QA_SPARRING_PUBLIC_ENABLED!==true)return false;
   if(!/^sparring-match-[a-f0-9]{32}$/.test(matchId||'')||!/^[a-f0-9]{64}$/.test(seatId||''))return false;
   if(opened)close();ensure();
   const account=getMainUser()?.uid;if(!account)return false;
-  uid=account;mode='pvp';battleChannel='sparring-preview';root.dataset.mode='pvp';state=null;
+  uid=account;mode='pvp';battleChannel='sparring-preview';sparringRealtime=battleMode==='realtime';root.dataset.mode='pvp';state=null;
   action='move';attackChoice='attack';selectedManualSkill='';selectedWeaponSlot=-1;selectedWeaponId='';selection=null;
   lastTrigger=document.activeElement;epoch++;opened=true;busy=false;op=0;appliedOp=0;sparringFailures=0;loadoutMenuOpen=false;deadlineSyncAt=0;
   sparringInput={matchId,seatId};sparringAbort=new AbortController();root.hidden=true;
   const e=epoch;
   try{
-    const next=await api('/api/sparring/quiz/state',sparringInput,sparringAbort.signal);
+    const next=await api('/api/sparring/'+(isRealtimeSparring()?'realtime':'quiz')+'/state',sparringInput,sparringAbort.signal);
     if(!valid(e,account)||!isSparring())return false;
     root.hidden=false;document.body.classList.add('tactical-open');
     if(!applySparring(next.state,e,account))throw Error('切磋場次驗證失敗');
