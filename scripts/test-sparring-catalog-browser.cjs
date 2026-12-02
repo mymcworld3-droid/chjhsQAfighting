@@ -16,7 +16,7 @@ module.exports=async function({make,db,rooms,assert,path,output}){
   try{
     assert.equal(M.BOOKS.length,12);assert.equal(M.BOOKS.flatMap(b=>b.skills).length,36);
     for(const v of [x,y])await v.evaluate(async()=>{
-      const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-sword-vfx-v3');
+      const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-time-straight-v1');
       const original=TacticalRenderer.prototype.drawEffect;
       window.__spB20Draws=[];
       TacticalRenderer.prototype.drawEffect=function(scene,...args){
