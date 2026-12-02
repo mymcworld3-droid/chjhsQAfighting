@@ -14,6 +14,19 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     await v.locator(root+' canvas').click({position:point});
   }
   try{
+    for(const v of [x,y])await v.evaluate(async()=>{
+      const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-sparring-feel-v1');
+      const draw=TacticalRenderer.prototype.drawEffect,audio=window.QAGameAudio;
+      window.__spFeedback={sounds:[],flash:false};
+      window.QAGameAudio={...audio,preload:audio?.preload?.bind(audio)||(()=>{}),play(id,options){window.__spFeedback.sounds.push(id);return audio?.play?.(id,options);}};
+      TacticalRenderer.prototype.drawEffect=function(...args){
+        if(this.state?.sparringRealtime){
+          const now=performance.now();
+          if(this.state.actors.some(a=>globalThis.QATacticalAnimation.realtimeHitFlash(this.realtimeScenes||[],a.uid,now)>0))window.__spFeedback.flash=true;
+        }
+        return draw.apply(this,args);
+      };
+    });
     for(const [i,v] of [x,y].entries()){
       assert.equal(await v.evaluate(async input=>{window.QA_SPARRING_PUBLIC_ENABLED=true;return window.openTacticalCombat('sparring-preview',input);},inputs[i]),true);
       await v.locator(root+' canvas').waitFor();
@@ -36,6 +49,8 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     await x.evaluate(()=>document.querySelector('.tc-rw-outer [data-wheel-action="attack"]').click());
     await tile(x,4,3);
     await y.waitForFunction(()=>document.querySelector('[data-sp-vital="self"]').textContent.includes('1,600 / 2,000'));
+    for(const v of [x,y])await v.waitForFunction(()=>window.__spFeedback.flash&&window.__spFeedback.sounds.includes('combat-impact'));
+    console.log('Realtime duel shares trial hit flash and combat-impact audio on both viewers');
     await x.locator(root+' [data-close]').click();await x.locator(root).waitFor({state:'hidden'});
     assert.equal(await x.evaluate(input=>window.openTacticalCombat('sparring-preview',input),inputs[0]),true);
     await x.waitForFunction(()=>document.querySelector('[data-sp-vital="opponent"]').textContent.includes('1,600 / 2,000'));

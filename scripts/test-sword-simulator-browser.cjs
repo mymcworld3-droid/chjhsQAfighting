@@ -30,7 +30,7 @@ async function main(){
           await page.selectOption('#school','body');assert.equal(await page.locator('#skill option').count(),18);
           await page.selectOption('#school','sword');
           await page.evaluate(async()=>{
-            const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-time-straight-v1');
+            const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-sparring-feel-v1');
             const draw=TacticalRenderer.prototype.drawEffect;
             TacticalRenderer.prototype.drawEffect=function(scene,p,above){
               const start=performance.now(),curves=window.swordVfx.curves;

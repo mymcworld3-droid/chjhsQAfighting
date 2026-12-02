@@ -18,7 +18,7 @@ import {manualRoomExp,battleBreakthroughEstimate,renderBattleBreakthroughEstimat
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261129-stage5-boss-v1';
 import './tactical-seal-targeting.js?v=20261119-seal-target-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261202-time-straight-v1';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
 import './tactical-impact-presentation.js?v=20261125-weapon-lord-unprotected-v1';
 import {EnemyDemo} from './tactical-enemy-demo.js?v=20261116-pve-v4';
 import {BeastInspector} from './tactical-beast-inspector.js?v=20261118-phase4-focus-v1';
@@ -2525,7 +2525,7 @@ function applyRealtime(next,e,account){
     manualWeaponMode:true,manualRulesVersion:4,actions:0,attacks:0,questions:0,turns:0,guard:0,slow:0,
     ...(a.focusUntilMs?{fistFocusUntil:2}:{})}));
   const b={...next,id:next.matchId,mode:'pvp',sparringPreview:true,sparringRealtime:true,status:next.phase,phase:'action',turnUid:account,turn:1,
-    actors,events:next.visualEvents||[],effects:[],quizRound:0,actionRevision:next.revision};
+    actors,events:next.visualEvents||[],effects:[],quizRound:0,actionRevision:next.revision,winner:next.settlement?.winner};
   if(state&&myActor()?.positionRevision!==actors.find(a=>a.uid===account).positionRevision)selection=null;
   const old=state;state=b;clockOffset=b.serverNowMs-Date.now();
   if(!old||old.revision!==b.revision||JSON.stringify(old.actors)!==JSON.stringify(b.actors))paint({preserveModal:modalOpen});

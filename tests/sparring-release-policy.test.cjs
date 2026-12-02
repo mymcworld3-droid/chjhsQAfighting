@@ -90,7 +90,7 @@ let serial=0;const at=2000000000000,run=(uid,action,extra={})=>R.perform(db,uid,
 assert.equal(S.ENABLED,true);
 const users=[{uid:'ordinary-1',stats:{attack:200,maxHp:1000,totalScore:0}},{uid:'ordinary-2',stats:{attack:99999,maxHp:99999,totalScore:1920}},{uid:'ordinary-3',stats:{attack:200,maxHp:1000}}];
 for(const u of users)await db.doc('users/'+u.uid).set(u);
-for(const u of users){const res={set(){},json(v){this.body=v;}};await Cap({resolveA:()=>({db}),verify:async()=>u.uid})({},res);assert.deepEqual(res.body,{enabled:true,powerModes:['fair'],pilot:false});}
+for(const u of users){const res={set(){},json(v){this.body=v;}};await Cap({resolveA:()=>({db}),verify:async()=>u.uid})({},res);assert.deepEqual(res.body,{enabled:true,powerModes:['fair'],pilot:false,websocket:true});}
 const denied={set(){},json(v){this.body=v;}};await Cap({resolveA:()=>({db}),verify:async()=>{throw Error('no auth')}})({},denied);assert.equal(denied.body.enabled,false);
 await assert.rejects(run('ordinary-1','create',{settings:{powerMode:'free'}}),e=>e.status===409);
 const a=(await run('ordinary-1','create',{settings:{battleMode:'realtime',powerMode:'fair'}})).room;

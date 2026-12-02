@@ -12,7 +12,7 @@
   const restricted=(s,p)=>!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||
     p.x<0||p.y<0||p.x>=s.width||p.y>=s.height;
   function derive(s,uid,mode,selection,rules,threats,skillPlan){
-    if(s?.mode!=='pve'||!selection||restricted(s,selection)||!rules)return null;
+    if(!(s?.mode==='pve'||s?.sparringPreview)||!selection||restricted(s,selection)||!rules)return null;
     const me=s.actors?.find(a=>a.uid===uid);
     if(!me||me.hp<=0)return null;
     const result={type:mode==='move'?'move':'attack',

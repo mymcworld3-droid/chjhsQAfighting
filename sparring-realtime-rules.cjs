@@ -148,10 +148,14 @@ function move(match,uid,input,now){
 }
 // B14: simultaneous direct attacks share the pre-damage board; spatial
 // and object mutations are serialized. No turn or cooldown is introduced.
-function visuals(s,events){
+function visuals(s,events,simultaneousGroup=null){
   const prefix='rt-'+s.sequence+':';
   const rows=(events||[]).filter(e=>e&&typeof e.id==='string').map(e=>{
     const v=clone(e);v.id=prefix+v.id;
+    if(v.animation){
+      v.animation.actionGroup=prefix+String(e.id).split(':')[0];
+      if(simultaneousGroup)v.animation.simultaneousGroup=simultaneousGroup;
+    }
     if(v.animation?.weaponGroup)v.animation.weaponGroup=prefix+v.animation.weaponGroup;
     return v;
   });
@@ -165,7 +169,7 @@ function resolveAttack(s,at,effects,objects,intents,extra={},frames=[]){
       positionRevision:a.positionRevision+(equalPoint(a,v)?0:1)};
   });
   append(s,extra.coreId?'core-tick':'attack-resolve',at,{...extra,intents,changes:s.actors.map(a=>({uid:a.uid,...point(a),hp:a.hp,shield:a.shield,positionRevision:a.positionRevision}))});
-  for(const [i,frame] of frames.entries())visuals(s,(frame||[]).map(e=>({...e,id:i+':'+e.id,animation:e.animation?{...e.animation,...(e.animation.weaponGroup?{weaponGroup:i+':'+e.animation.weaponGroup}:{})}:undefined})));
+  for(const [i,frame] of frames.entries())visuals(s,(frame||[]).map(e=>({...e,id:i+':'+e.id,animation:e.animation?{...e.animation,...(e.animation.weaponGroup?{weaponGroup:i+':'+e.animation.weaponGroup}:{})}:undefined})),frames.length>1?'rt-'+s.sequence:null);
   if(s.actors.some(a=>a.hp===0)){
     checkpoint(s,at);append(s,'ko',at);s.phase='finished';s.finishedAtMs=at;
   }

@@ -16,7 +16,7 @@ module.exports=async function({make,db,rooms,assert,path,output}){
   try{
     assert.equal(M.BOOKS.length,12);assert.equal(M.BOOKS.flatMap(b=>b.skills).length,36);
     for(const v of [x,y])await v.evaluate(async()=>{
-      const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-time-straight-v1');
+      const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-sparring-feel-v1');
       const original=TacticalRenderer.prototype.drawEffect;
       window.__spB20Draws=[];
       TacticalRenderer.prototype.drawEffect=function(scene,...args){
@@ -81,6 +81,12 @@ module.exports=async function({make,db,rooms,assert,path,output}){
       assert.equal(response.operation.skillId,sk.id);
       assert.ok(stateAfter.visualEvents.some(e=>e.skill===sk.id&&e.animation),'missing committed animation: '+sk.id);
       await Promise.all([x,y].map(v=>v.waitForFunction(({matchId,skill})=>window.__spB20Draws.some(a=>a[0]===matchId&&a[1]===skill),{matchId:room.matchId,skill:sk.id},{timeout:10000})));
+      if(sk.id==='dragon-roar')for(const v of [x,y]){
+        const aura=v.locator(root+' [data-focus-uid="u1"]');
+        await aura.waitFor({state:'visible'});
+        assert.match(await aura.textContent(),/蓄勢 \d+ 秒/);
+        assert.doesNotMatch(await aura.getAttribute('title'),/回合/);
+      }
       const replay=await V.attack(db,'u1',body);
       assert.equal(replay.replayed,true);
       assert.deepEqual(replay.operation,response.operation);

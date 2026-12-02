@@ -204,10 +204,31 @@
     }
     const covered=new Set(events.filter(e=>e.animation?.weaponGroup&&weaponEffects()?.normalize(e.animation.weaponTimeline)).map(e=>e.animation.weaponGroup));
     let actors=copy(previous.actors);const scenes=[];
+    // Paired realtime attacks were calculated on the same pre-hit board.
+    // Give each action that same visual origin, then merge only its changes
+    // before planning later events. Otherwise the second cast can heal away
+    // the first hit or make its own caster disappear before attacking.
+    let simultaneous=null;
+    const mergeAction=()=>{
+      if(!simultaneous)return;
+      for(const a of actors){
+        const before=simultaneous.before.find(b=>b.uid===a.uid),after=simultaneous.after.find(b=>b.uid===a.uid);
+        for(const key of Object.keys(a))if(JSON.stringify(a[key])!==JSON.stringify(before[key]))after[key]=a[key];
+      }
+    };
     for(const [index,event] of events.entries()){
       const raw=event.animation||(['move','monster-move','displace'].includes(event.type)?{kind:'move',style:'walk'}:null);
       if(!raw||raw.weaponGroup&&!raw.weaponTimeline&&covered.has(raw.weaponGroup))continue;
-      const scene={...raw,actor:event.actor,skill:event.skill,label:event.text,eventRevision:String(event.id).split(':')[0],numbers:(raw.numbers||[]).map(number=>({...number})),before:copy(actors)};
+      if(simultaneous&&(simultaneous.id!==raw.simultaneousGroup||simultaneous.action!==raw.actionGroup)){
+        mergeAction();
+        actors=copy(simultaneous.id===raw.simultaneousGroup?simultaneous.before:simultaneous.after);
+        if(simultaneous.id!==raw.simultaneousGroup)simultaneous=null;
+      }
+      if(raw.simultaneousGroup){
+        simultaneous||={id:raw.simultaneousGroup,before:copy(actors),after:copy(actors)};
+        simultaneous.action=raw.actionGroup;
+      }
+      const scene={...raw,sparringRealtime:next.sparringRealtime===true,actor:event.actor,skill:event.skill,label:event.text,eventRevision:raw.actionGroup||String(event.id).split(':')[0],numbers:(raw.numbers||[]).map(number=>({...number})),before:copy(actors)};
       if(raw.weaponTimeline){
         const timeline=weaponEffects()?.normalize(raw.weaponTimeline);
         if(timeline)scene.weaponTimeline=timeline;else delete scene.weaponTimeline;
@@ -252,7 +273,7 @@
     combineManualThrow(scenes);
     combineManualImpact(scenes);
     if(previous.status!=='finished'&&next.status==='finished'){
-      const me=next.actors.find(a=>a.uid===uid),won=me?.team===next.winner,draw=next.winner==='draw';
+      const me=next.actors.find(a=>a.uid===uid),won=next.winner!=null&&(me?.team===next.winner||uid===next.winner),draw=next.winner==='draw';
       const scene={kind:'finish',style:won?'victory':draw?'draw':'defeat',actor:uid,label:draw?'平分秋色':won?next.mode==='pve'?'此關已破':'克敵制勝':'整裝再戰',before:copy(next.actors),after:copy(next.actors),moves:[],numbers:[]};
       scene.duration=duration(scene);scenes.push(scene);
     }
@@ -362,6 +383,16 @@
     scene.started+=lost;scene.visualFrameAt=now;
     return scene;
   }
+  function preserveRealtimeFrames(scenes,now){
+    const guarded=scenes.filter(s=>s.started<=now&&s.pace&&s.weaponTimeline&&guardedSwordMoves.has(moveFor(s.skill)));
+    const lost=Math.max(0,...guarded.map(s=>now-(s.visualFrameAt??s.started)-64));
+    // Shift the entire pending presentation together so a stalled frame
+    // cannot let a later movement overtake its sword strike. Server time and
+    // accepted commands are independent of this visual clock.
+    if(lost)for(const s of scenes)s.started+=lost;
+    for(const s of guarded)s.visualFrameAt=now;
+    return scenes;
+  }
   function playbackProgress(scene,elapsed){
     if(!scene)return 0;
     if(!scene.pace)return clamp(elapsed/scene.duration);
@@ -404,7 +435,18 @@
   function visualUids(scene){
     const hits=scene.weaponTimeline?scene.weaponTimeline.segments.flatMap(s=>s.hits.map(h=>h.uid)):(scene.numbers||[]).map(h=>h.uid);
     const bots=new Set((scene.before||[]).filter(a=>a.bot).map(a=>a.uid));
-    return [...new Set([...motionUids(scene),...hits.filter(uid=>bots.has(uid)),...(scene.kind==='cast'&&bots.has(scene.actor)?[scene.actor]:[])])];
+    return [...new Set([...motionUids(scene),...hits.filter(uid=>bots.has(uid)),...(scene.kind==='cast'&&(bots.has(scene.actor)||scene.sparringRealtime)?[scene.actor]:[])])];
+  }
+  // Incoming hits add a flash without replacing a player's independently
+  // committed movement with the attack's older position snapshot.
+  function realtimeHitFlash(scenes,uid,now){
+    let flash=0;
+    for(const s of scenes){
+      if(now<s.started||now>=s.started+s.duration)continue;
+      const pose=sample(s,playbackProgress(s,now-s.started)).find(a=>a.uid===uid);
+      flash=Math.max(flash,pose?.flash||0);
+    }
+    return flash;
   }
   function actorTrackPose(scenes,uid,now){
     const track=scenes.filter(s=>visualUids(s).includes(uid)).sort((a,b)=>a.started-b.started);
@@ -575,5 +617,5 @@
     }
     return actors;
   }
-  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,preserveSwordFrame,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,visualUids,actorTrackPose,visibleActor,pendingHealth,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
+  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,preserveSwordFrame,preserveRealtimeFrames,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,visualUids,actorTrackPose,visibleActor,pendingHealth,realtimeHitFlash,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
 });
