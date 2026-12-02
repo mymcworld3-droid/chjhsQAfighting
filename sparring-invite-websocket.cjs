@@ -12,7 +12,7 @@ function validOrigin(req){
   try{const origin=new URL(req.headers.origin);return ['https:','http:'].includes(origin.protocol)&&origin.host===req.headers.host;}
   catch(_){return false;}
 }
-function attach(server,{enabled=ACTIVE.enabled,resolveA=()=>playerRepository.resolve(),verify=token=>verifyMainIdentity({get:()=> 'Bearer '+token},{resolveA}),guard=(db,uid)=>policy.guard(db,uid),maintenance=()=>process.env.GAME_DATA_MAINTENANCE==='1',hub=null,rpcFactory=createRpc}={}){
+function attach(server,{enabled=ACTIVE.enabled,resolveA=()=>playerRepository.resolve(),verify=token=>verifyMainIdentity({get:()=> 'Bearer '+token},{resolveA}),guard=(db,uid)=>policy.guard(db,uid),maintenance=()=>process.env.GAME_DATA_MAINTENANCE==='1',hub=null,generateQuestion=null,rpcFactory=createRpc}={}){
   const wss=new WebSocketServer({noServer:true,maxPayload:8192,perMessageDeflate:false});
   const counts=new Map();
   const upgrade=(req,socket,head)=>{
@@ -60,7 +60,7 @@ function attach(server,{enabled=ACTIVE.enabled,resolveA=()=>playerRepository.res
         if((counts.get(verified)||0)>=3){end(4429);return;}
         uid=verified;counts.set(uid,(counts.get(uid)||0)+1);
         clearTimeout(authTimer);
-        rpc=rpcFactory({db,uid,send,hub,guard});
+        rpc=rpcFactory({db,uid,send,hub,guard,generateQuestion:generateQuestion?body=>generateQuestion(body,packet.token):null});
         // D1's shared document watcher publishes local commits immediately and
         // detects changes on other instances using its existing batched polling.
         unsub=db.collection(COLLECTIONS.inviteIndex).doc(uid).onSnapshot(hint,()=>end(1013));
