@@ -41,7 +41,7 @@ async function createFixture(){
   app.get('/app.html',(_req,res)=>{
     let html=fs.readFileSync(path.join(publicDir,'index.html'),'utf8');
     html=html.replace(/<script\b[^>]*\bsrc=["']https?:[^>]*><\/script>/g,'');
-    html=html.replace('<head>','<head><style>.hidden{display:none!important}</style><script type="importmap">'+JSON.stringify(imports)+'</script>');
+    html=html.replace('<head>','<head><style>.hidden{display:none!important}.fixed{position:fixed}.bottom-0{bottom:0}.relative{position:relative}.absolute{position:absolute}.flex{display:flex}.grid{display:grid}.flex-col{flex-direction:column}.w-full{width:100%}.h-full{height:100%}.items-center{align-items:center}.justify-center{justify-content:center}.z-50{z-index:50}</style><script type="importmap">'+JSON.stringify(imports)+'</script>');
     res.type('html').send(html);
   });
   app.use(express.static(publicDir));
