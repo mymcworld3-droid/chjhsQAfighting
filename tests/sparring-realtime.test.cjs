@@ -650,6 +650,7 @@ test('B19 compact polls are authorized, return only time-dependent fields, prese
   const before=structuredClone([...h.db.records]);h.set(at+500);
   const delta=await V.state(h.db,'u1',body,{clock:h.clock});
   assert.equal(delta.unchanged,true);assert.equal(delta.sequence,v.sequence);assert.equal(delta.remainingMs,179500);
+  assert.equal(v.nextSyncAtMs,at+180000);assert.equal(delta.nextSyncAtMs,at+180000);
   for(const key of ['events','visualEvents','loadouts','map','weaponObjects'])assert.equal(Object.hasOwn(delta,key),false);
   assert.ok(delta.actors.every(a=>!Object.hasOwn(a,'hp')&&Object.hasOwn(a,'stamina')));
   assert.deepEqual([...h.db.records],before);
@@ -667,4 +668,11 @@ test('B19 invalid stale move cannot roll back already due accepted damage',async
   assert.equal(match(h).realtime.pendingAttack,null);assert.equal(match(h).realtime.actors[1].hp,1600);
   const retry=await attacking(h,'u1',body);assert.equal(retry.replayed,true);
   assert.equal(retry.state.actors[1].hp,1600);
+});
+
+test('WebSocket deadline scheduling wakes only for the next actual realtime transition',async()=>{
+  const h=await setup();const initial=await h.state('u1');assert.equal(initial.nextSyncAtMs,at+180000);
+  h.set(at+250);const moved=await moving(h,'u1',moveBody(h,'u1',2,3));assert.equal(moved.state.nextSyncAtMs,at+1000);
+  h.set(at+1000);assert.equal((await h.state('u1')).nextSyncAtMs,at+180000);
+  h.set(at+180000);assert.equal((await h.state('u1')).nextSyncAtMs,null);
 });
