@@ -98,6 +98,7 @@ function renderPreviewImage(preview,fallbackOnly=false){
   const load=async scene=>{
     const loader=new Image();
     loader.decoding='async';
+    loader.fetchPriority='high';
     loader.sizes=previewSizes;
     loader.srcset=compactArt()?'':scene.smallImage+' 320w, '+scene.image+' 640w';
     loader.src=scene.smallImage;

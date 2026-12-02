@@ -223,6 +223,8 @@ async function auditPortalRuntime(page,frame,out){
  });
  await frame.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]));
  await page.waitForTimeout(800);
+ // Wait for the actual selected initial image, not a fixed-delay guess. A failure still fails CI.
+ if(mode!=='baseline')await frame.waitForFunction(()=>document.querySelector('#home-trial-ecology-image')?.naturalWidth>0,{},{timeout:10000});
  const measurement=await frame.evaluate(()=>{
   const bounds=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),bottom:Math.round(r.bottom)}};
   const b=s=>bounds(document.querySelector(s));
