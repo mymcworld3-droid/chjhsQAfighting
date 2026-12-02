@@ -320,20 +320,13 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     pendingClaims.set(key,{uid,q,kind,date,weeklyKey,period});
     projectClaims();
     render();
-    status('已獲得 '+rewardText(q.reward)+'。',q.reward,'。','claimed');
-    const presentation=globalThis.QARewardPresentation;
-    const options={uid,receiptId:JSON.stringify(['quest',kind,q.id,period,!!q.supplemental]),
-      reward:q.reward,important:false,isCurrent:()=>getMainUser()?.uid===uid};
-    try {
-      const host=($('quest-dialog')?.open||pathVisible())?$('quest-reward-receipt'):null;
-      if(!presentation.animateInline(host,options))presentation.celebrate(options);
-    }catch(error){console.warn('[Quest] reward presentation unavailable:',error);}
+    status('獎勵結算中…',null,'','settling');
     void drainClaims();
   }
   async function drainClaims(){
     if(busy||!pendingClaims.size)return;
     const [key,job]=pendingClaims.entries().next().value;
-    const {uid,q,kind,date,weeklyKey}=job;
+    const {uid,q,kind,date,weeklyKey,period}=job;
     if(uid!==getMainUser()?.uid){reconcileAccount();return;}
     busy=true;
     try{
@@ -353,7 +346,18 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
         finally{applyingReward=false;}
         window.dispatchEvent(new CustomEvent('xiuxian:stats-updated',{detail:{source:'quest-reward',...result.balances}}));
       }
-      // The same receipt was already presented; never animate or credit twice.
+      // Never celebrate an optimistic claim, a duplicate response, or a stale account.
+      const reward=result.awarded?result.reward:null;
+      if(reward){
+        status('已獲得 '+rewardText(reward)+'。',reward,'。','claimed');
+        const presentation=globalThis.QARewardPresentation;
+        const options={uid,receiptId:JSON.stringify(['quest',kind,q.id,period,!!q.supplemental]),
+          reward,important:false,isCurrent:()=>getMainUser()?.uid===uid};
+        try{
+          const host=($('quest-dialog')?.open||pathVisible())?$('quest-reward-receipt'):null;
+          if(!presentation.animateInline(host,options))presentation.celebrate(options);
+        }catch(error){console.warn('[Quest] reward presentation unavailable:',error);}
+      }else status('獎勵已領取，已同步最新資料。',null,'','claimed');
     }catch(e){
       if(getMainUser()?.uid===uid&&pendingClaims.get(key)===job){
         pendingClaims.delete(key);projectClaims();
