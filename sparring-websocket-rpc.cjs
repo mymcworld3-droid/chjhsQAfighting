@@ -11,7 +11,7 @@ const validRoom=v=>typeof v==='string'&&/^sparring-room-[a-f0-9]{32}$/.test(v);
 const validMatch=v=>typeof v==='string'&&/^sparring-match-[a-f0-9]{32}$/.test(v);
 const validSeat=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const roomActions=new Set(['status','list-public','list-friends','list-invites','create','join','join-public','quick','invite','accept','decline','revoke','set-settings','ready','start','leave','rematch-offer','rematch-accept','rematch-decline','rematch-cancel']);
-function createRpc({db,uid,send,hub=null,guard=policy.guard,rooms=Rooms,quiz=Quiz,realtime=Realtime,clock=Date.now}){
+function createRpc({db,uid,send,hub=null,generateQuestion=null,guard=policy.guard,rooms=Rooms,quiz=Quiz,realtime=Realtime,clock=Date.now}){
   const watches=new Map();
   let stopped=false;
   function unwatch(key){
@@ -34,6 +34,10 @@ function createRpc({db,uid,send,hub=null,guard=policy.guard,rooms=Rooms,quiz=Qui
     guard(db,uid);
     if(!object(body))fail('切磋請求格式錯誤');
     if(method==='capabilities')return {enabled:true,powerModes:['fair'],pilot:ACTIVE.pilot,websocket:true};
+    if(method==='question'){
+      if(!generateQuestion||!exact(body,['matchId','seatId'])||!validMatch(body.matchId)||!validSeat(body.seatId))fail('切磋出題請求格式錯誤');
+      return generateQuestion(body);
+    }
     if(method==='room'){
       if(!roomActions.has(body.action))fail('不支援的切磋操作');
       const {notifyUids=[],...result}=await rooms.perform(db,uid,body);
