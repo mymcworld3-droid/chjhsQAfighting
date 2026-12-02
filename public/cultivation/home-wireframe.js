@@ -142,7 +142,31 @@ function renderAnswerBonus(){
   if(node.textContent!==label)node.textContent=label;
   node.classList.toggle('is-awake',!!state.remaining);
 }
+
+const homeRealmBadges=Object.freeze({凡人:'00',煉氣:'01',築基:'02',金丹:'03',元嬰:'04',化神:'05',煉虛:'06',合體:'07',渡劫:'08',半仙:'09',真仙:'10'});
+function refreshRealmDecoration(){
+  const slot=$('xiuxian-avatar-slot'),panel=$('xiuxian-panel'),bar=$('xiuxian-progress');
+  if(!slot||!panel)return;
+  const uid=currentUid(),player=window.getCurrentUserData?.();
+  const raw=player?.stats?.totalScore,realms=window.XIUXIAN_REALMS;
+  let current=null,index=-1;
+  if(uid&&player&&(!player.uid||player.uid===uid)&&typeof raw==='number'&&Number.isFinite(raw)&&raw>=0&&Array.isArray(realms)&&typeof window.limitImmortalRank==='function'){
+    try{
+      let candidate=0;
+      for(let i=0;i<realms.length;i++)if(raw>=realms[i].need)candidate=i;
+      index=window.limitImmortalRank(candidate,raw,realms);
+      current=realms[index]||null;
+    }catch(_){}
+  }
+  const badge=current&&Object.hasOwn(homeRealmBadges,current.name)?homeRealmBadges[current.name]:null;
+  if(badge)slot.dataset.homeV2Badge=badge;else delete slot.dataset.homeV2Badge;
+  const pct=bar?.style?.width;
+  const displayed=$('xiuxian-realm')?.textContent?.trim(),sub=$('xiuxian-sub')?.textContent?.trim();
+  panel.dataset.homeV2Near=String(!!(current&&index<realms.length-1&&displayed===current.name&&sub===current.sub&&typeof pct==='string'&&/^\d+(?:\.\d+)?%$/.test(pct)&&parseFloat(pct)>=90));
+}
+
 function update(){
+  refreshRealmDecoration();
   renderAnswerBonus();
   refreshSpiritStones();
   refreshFromProgress();
@@ -180,7 +204,7 @@ function init(){
   const root=$('page-home');
   root.addEventListener('click',event=>{
     const button=event.target.closest?.('[data-home-action]');
-    if(button&&root.contains(button))activate(button.dataset.homeAction);
+    if(button&&root.contains(button)&&!button.disabled&&button.getAttribute('aria-disabled')!=='true')activate(button.dataset.homeAction);
   });
   for(const name of ['xiuxian:user-data-ready','xiuxian:user-ready','xiuxian:stats-updated','xiuxian:tactical-power-updated','xiuxian:quest-progress-updated'])
     window.addEventListener(name,update);
@@ -205,6 +229,11 @@ function init(){
       }else disc.dataset.imageState='failed';
     }
   });
+  const realmObserver=new MutationObserver(refreshRealmDecoration);
+  for(const id of ['xiuxian-realm','xiuxian-sub','xiuxian-progress']){
+    const node=$(id);if(node)realmObserver.observe(node,{attributes:true,attributeFilter:['style'],childList:true,characterData:true,subtree:true});
+  }
+  window.addEventListener('xiuxian:immortals-updated',refreshRealmDecoration);
   mirrorAlert('quest-ready-dot','quest');
   mirrorAlert('meditation-pending-dot','meditation');
   const observer=new MutationObserver(()=>{if(visible())update();});

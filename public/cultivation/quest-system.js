@@ -116,6 +116,14 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     $('quest-spotlight-kind').textContent = ready ? '獎勵可領' : ({ path: '仙道任務', daily: '日常任務', commission: '宗門委託', weekly: '每週任務' }[item?.kind] || '修行任務');
     $('quest-spotlight-title').textContent = title;
     $('quest-spotlight-progress').textContent = q ? (ready ? '✓ 已完成' : `${progressLabel} ${q.current}／${q.target}`) : '';
+    // Visual only: same current-account structured record, never parse text.
+    const meter=button.querySelector?.('.home-v2-quest-meter');
+    if(meter){
+      const known=!!q&&typeof q.current==='number'&&Number.isFinite(q.current)&&q.current>=0&&typeof q.target==='number'&&Number.isFinite(q.target)&&q.target>0;
+      meter.hidden=!known;
+      meter.max=known?q.target:1;
+      meter.value=known?Math.min(q.current,q.target):0;
+    }
     $('quest-spotlight-reward').textContent = reward;
     $('quest-spotlight-reward').title = reward;
     $('quest-spotlight-action').textContent = `${action} →`;
