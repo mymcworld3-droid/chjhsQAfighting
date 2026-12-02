@@ -813,12 +813,13 @@ async function generateQuiz(req, res) {
             return res.status(error.status||503).json({error:error.status?error.message:'閉關素養題準備失敗'});
         }
     }
+    const sharedSparringQuestion=sparringMode&&tacticalContext?.sharedQuestion===true;
     if(towerMode&&towerContext.adaptiveScope){
         try{
             adaptiveContext=await adaptiveLearning.prepare(req,{adaptiveScope:towerContext.adaptiveScope,adaptiveConceptId:towerContext.adaptiveConceptId||''});
             difficulty=adaptiveContext.target(0).difficulty;knowledgeMap=null;
         }catch(error){return res.status(error.status||503).json({error:error.status?error.message:'範圍分析暫未完成，請稍後重試'});}
-    }else if((tacticalMode&&tacticalContext?.adaptiveScope)||(dungeonMode&&dungeonContext?.adaptiveScope)){
+    }else if(!sharedSparringQuestion&&((tacticalMode&&tacticalContext?.adaptiveScope)||(dungeonMode&&dungeonContext?.adaptiveScope))){
         const practiceContext=tacticalMode?tacticalContext:dungeonContext;
         // The selected chapter uses the same diagnostic/review schedule and
         // facet-specific generation criteria as main's focused solo quiz.
@@ -851,6 +852,9 @@ async function generateQuiz(req, res) {
     // Tactics consume the same independently approved, durable AI bank as solo.
     // PvE/PvP question answers remain server-only and are shuffled per battle.
     let aiBankAllowed = aiQuestionBank.enabled && (tacticalMode || dungeonMode || tacticalBankFill);
+    // The server has already intersected competitive scopes; a player's
+    // private adaptive selector cannot replace that shared curriculum.
+    if(sharedSparringQuestion&&tacticalContext.adaptiveScope)aiBankAllowed=false;
     // Match the solo source policy: custom focused units cannot receive
     // generic pre-reviewed bank items in lieu of their exact selected scope.
     if((tacticalMode||dungeonMode)&&adaptiveContext&&(adaptiveContext.scope.path.includes('/自訂/')||adaptiveContext.scope.path.endsWith('/自訂')))
@@ -1018,7 +1022,7 @@ async function generateQuiz(req, res) {
         : meditationMode ? `meditation:${meditationContext.uid}:${meditationContext.runId}`
         : /^[a-zA-Z0-9_-]{20,128}$/.test(requestedSession) ? `session:${requestedSession}` : '';
     const useReferences = !meditationMode && !enlightenmentMode && !avatarMode;
-    const curriculumTarget={subject,level,topic:targetTopic,scope:adaptiveContext?.scope||
+    const curriculumTarget={subject,level,topic:targetTopic,scope:(sharedSparringQuestion?tacticalContext.adaptiveScope:adaptiveContext?.scope)||
         (tacticalBankFill?req.__trustedTacticalBankTarget.scope:undefined)};
     const curriculumInstruction=useReferences?CurriculumCatalog.scopePrompt(curriculumTarget):'';
     const referencesFor = facet => useReferences ? quizReferences({

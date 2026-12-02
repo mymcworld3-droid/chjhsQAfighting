@@ -64,7 +64,7 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
     await y.locator('#tactical-combat [data-choice]').first().waitFor();
     assert.equal(await y.locator('#tactical-combat [data-question-text]').textContent(),await x.locator('#tactical-combat [data-question-text]').textContent());
     assert.deepEqual(await y.locator('#tactical-combat [data-choice]').allTextContents(),await x.locator('#tactical-combat [data-choice]').allTextContents());
-    await y.locator('#tactical-combat [data-modal] [data-dismiss]').click();
+    await y.locator('#tactical-combat [data-modal] .tc-dialog-heading [data-dismiss]').click();
     console.log('Both real viewers received identical common question and ordered options');
     let lostAnswer=0;
     await x.page.route('**/api/sparring/quiz/answer',async route=>{
