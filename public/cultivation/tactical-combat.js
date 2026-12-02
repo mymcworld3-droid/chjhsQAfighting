@@ -2316,7 +2316,7 @@ async function submitPair(){
   }
 }
 function schedule(){
-  clearTimeout(poll);if(isSparring()){if(opened&&!document.hidden&&(state?.status==='active'||sparringPending))poll=setTimeout(()=>void refreshSparring(),Math.min(30000,(isRealtimeSparring()?(typeof socketEnabled==='function'&&socketEnabled()?1000:350):state.phase==='action'?2000:5000)*2**Math.min(sparringFailures,3)));return;}if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
+  clearTimeout(poll);if(isSparring()){if(opened&&!document.hidden&&(state?.status==='active'||sparringPending))poll=setTimeout(()=>void refreshSparring(),Math.min(30000,(isRealtimeSparring()?(typeof socketEnabled==='function'&&socketEnabled()?(state.pendingAttack?Math.max(100,Math.min(1000,state.pendingAttack.resolveAtMs-Date.now()-clockOffset)):1000):350):state.phase==='action'?2000:5000)*2**Math.min(sparringFailures,3)));return;}if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
   const key=state.id+':'+state.quizRound;
   if(state.quizRound&&!busy&&!modalOpen&&!renderer?.isAnimating&&canQuestion()&&autoQuizKey!==key){autoQuizKey=key;void question();return;}
   if(state.status==='waiting')poll=setTimeout(()=>{if(!busy)void start();else schedule();},Math.max(6000,retryMs));
