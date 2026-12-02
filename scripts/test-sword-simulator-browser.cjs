@@ -27,7 +27,7 @@ async function main(){
           await page.selectOption('#school','body');assert.equal(await page.locator('#skill option').count(),18);
           await page.selectOption('#school','sword');
           await page.evaluate(async()=>{
-            const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-sword-vfx-v1');
+            const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-sword-vfx-v3');
             const draw=TacticalRenderer.prototype.drawEffect;
             TacticalRenderer.prototype.drawEffect=function(scene,p,above){
               const start=performance.now(),curves=window.swordVfx.curves;
@@ -44,13 +44,13 @@ async function main(){
             };
           });
           const resources=await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name));
-          for(const name of ['tactical-renderer','weapon-effects','tactical-animation'])assert.ok(resources.some(url=>url.includes(name+'.js?v=20261202-sword-vfx-v1')),name);
+          for(const [name,version] of [['tactical-renderer','20261202-sword-vfx-v3'],['weapon-effects','20261202-sword-vfx-v1'],['tactical-animation','20261202-sword-vfx-v3']])assert.ok(resources.some(url=>url.includes(name+'.js?v='+version)),name);
           for(const id of skills){
             await page.selectOption('#skill',id);
             await page.evaluate(()=>{window.swordVfx.frames=[];window.swordVfx.last=null;});
             await page.locator('#demo').click();
             await page.waitForFunction(id=>window.swordVfx.frames.some(f=>f.skill===id),id);
-            await page.waitForFunction(()=>document.querySelector('#demo').disabled===false);
+            await page.waitForFunction(()=>document.querySelector('#demo').disabled===false&&document.querySelector('#battle').getAttribute('aria-busy')==='false');
             assert.match(await page.locator('#message').textContent(),/已演示/);
             const report=await page.evaluate(()=>{
               const {frames,last}=window.swordVfx;
@@ -64,7 +64,7 @@ async function main(){
             });
             assert.ok(report.frames>=4,id+' missing animation frames');
             assert.ok(report.hits>0,id+' fixture missed');
-            assert.ok(report.progress[1]>report.contact,id+' no post-impact frame');
+            assert.ok(report.progress[1]>report.contact,engine+' '+id+' no post-impact frame '+JSON.stringify(report));
             if(crescents.has(id))assert.ok(report.curves>0,id+' no crescent drawing');
             assert.ok(report.worst<500,id+' extreme draw stall');
             const expected={'prism-slash':62,'weave-mark':78,'weave-thread':105,'weave-domain':135,'time-slash':66}[id];
