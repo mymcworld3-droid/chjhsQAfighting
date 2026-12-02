@@ -1,8 +1,8 @@
 // Authenticated transport only; no boot or persistent state.
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
 import {readRoomEvents} from './data/room-event-stream.js';
-import {configureSocket,socketEnabled,socketRequest,watchRoom,subscribeInviteChanges} from './sparring-socket.js';
-export {subscribeInviteChanges};
+import {configureSocket,socketEnabled,socketRequest,watchRoom,subscribeInviteChanges as listenInviteChanges} from './sparring-socket.js';
+export function subscribeInviteChanges(callback){return listenInviteChanges(callback);}
 export const currentSparringUid=()=>getMainUser()?.uid||'';
 export async function sparringCapabilities(signal){
   const uid=currentSparringUid();if(!uid)return null;
