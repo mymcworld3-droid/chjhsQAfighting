@@ -48,6 +48,7 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
   const near=anticipation&&['near','imminent'].includes(anticipation.status);
   const fmt=value=>Math.max(0,Math.round(Number(value)||0)).toLocaleString('zh-TW');
   const maxed=Number(book.level)>=20;
+  const learnedCount=book.skills.filter(skill=>skill.unlocked).length;
   const next=book.skills.find(skill=>!skill.unlocked);
   const progressLabel=maxed?'靈紋完整':
     `${fmt(book.expInLevel)} / ${fmt(book.expToNext)} EXP`;
@@ -65,7 +66,7 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
       !skill.mastered?`${weaponMode?'武器':'功法'} Lv. ${skill.levelRequired}`:null
     ].filter(Boolean).join(' · ');
     const detail=unlocked?
-      `隨武器 Lv. ${fmt(book.level)} · ${fmt(skill.cost)} 體力`:
+      (weaponMode?`${fmt(skill.cost)} 體力`:`隨武器 Lv. ${fmt(book.level)} · ${fmt(skill.cost)} 體力`):
       (missing||'尚未符合解鎖條件');
     const art=skillArt(skill);
     const artMarkup=art
@@ -74,11 +75,12 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
     return `<button type="button" class="manual-hero-step ${unlocked?'is-unlocked':'is-locked'} is-${skillState} ${next?.id===skill.id?'is-next':''} ${near&&next?.id===skill.id?'is-approaching':''}"
         data-manual-skill-visual="${skillState}"
         data-manual-jump-skill="${esc(skill.id)}" aria-expanded="${selectedSkillId===skill.id}" aria-label="查看${esc(skill.name)}，${esc(detail)}">
+      ${weaponMode?`<span class="manual-hero-node-tier">第 ${index+1} 式</span>`:''}
       <span class="manual-hero-node">${artMarkup}</span>
-      <span class="manual-hero-node-tier">第 ${index+1} 招 · Lv. ${fmt(skill.levelRequired)}</span>
+      ${weaponMode?'':`<span class="manual-hero-node-tier">第 ${index+1} 招 · Lv. ${fmt(skill.levelRequired)}</span>`}
       <strong>${esc(skill.name)}</strong>
-      <small>${esc(detail)}</small>
-      <span class="manual-hero-node-status">${unlocked?'已領悟':'武器等級未達'}</span>
+      <small>${weaponMode&&unlocked?'<i class="fa-solid fa-bolt" aria-hidden="true"></i> ':''}${esc(detail)}</small>
+      <span class="manual-hero-node-status">${weaponMode?`<i class="fa-solid ${unlocked?'fa-circle-check':'fa-lock'}" aria-hidden="true"></i> Lv. ${fmt(skill.levelRequired)} ${unlocked?'領悟':'解鎖'}`:(unlocked?'已領悟':'武器等級未達')}</span>
     </button>`;
   }).join('');
   const upgrade=book.upgrade;
@@ -96,6 +98,32 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
     <button type="button" data-manual-browse-weapon="next" aria-label="下一件武器" ${owned.length<2?'disabled':''}>›</button>
     <span class="manual-native-dots" aria-label="第 ${owned.indexOf(book)+1} 件，共 ${owned.length} 件">${owned.map(item=>'<i class="'+(item.id===book.id?'is-current':'')+'"></i>').join('')}</span>
   </div>`:'';
+  // Present account totals separately from the selected weapon's contribution.
+  const statCard=(icon,title,value)=>`<div class="manual-polish-stat"><i class="fa-solid ${icon}" aria-hidden="true"></i><b>${value}</b><span>${title}</span></div>`;
+  const totalsMarkup=weaponMode&&state.battleMaxHp!=null?`<section class="manual-polish-totals" aria-label="當前裝備總屬性">
+    <strong>當前裝備總屬性</strong><div class="manual-polish-stat-grid manual-polish-stat-grid--two">
+      ${statCard('fa-khanda','總攻擊力',fmt(attack))}
+      ${statCard('fa-heart','總生命值',fmt(state.battleMaxHp))}
+    </div></section>`:'';
+  const mastery=weaponMode?globalThis.QAWeaponPresentation.mastery(book):null;
+  const weaponMasteryMarkup=weaponMode?`
+    <div class="manual-polish-level"><span class="manual-hero-mastery-level">Lv. ${mastery.level}</span><span class="manual-polish-cap">/ 20</span><span class="manual-hero-mastery-status">${maxed?'靈紋完整':esc(visual.label)}</span></div>
+    <div class="manual-polish-progress qy-weapon-mastery" data-qy-weapon-mastery>
+      <span data-qy-progress="linear" role="progressbar" aria-label="${esc(book.name)}熟練度" aria-valuemin="0" aria-valuemax="100" ${mastery.percent===null?'aria-valuetext="熟練度尚未同步"':'aria-valuenow="'+mastery.percent+'"'}><i style="width:${mastery.percent??0}%"></i></span>
+      <small>${maxed?'熟練度已達上限':mastery.percent===null?'熟練度同步中':fmt(mastery.current)+' / '+fmt(mastery.max)+' EXP'}</small>
+    </div>
+    <div class="manual-polish-section"><div class="manual-polish-heading"><strong>武器屬性</strong>${book.equipmentStats?`<small>${state.weaponIds.includes(book.id)?'已裝備 · 已生效':'未裝備 · 裝備後生效'}</small>`:''}</div>
+      <div class="manual-polish-stat-grid ${book.equipmentStats?'':'manual-polish-stat-grid--one'}">
+        ${book.equipmentStats?statCard('fa-khanda','攻擊加成','+'+fmt(book.equipmentStats.attack))+statCard('fa-heart','生命加成','+'+fmt(book.equipmentStats.maxHp)):''}
+        ${statCard('fa-fire','技能傷害','+'+bonusText+'%')}
+      </div>
+      ${book.refinement?`<small class="manual-hero-weapon-copies">精煉 ${fmt(book.refinement)} 星 · 本武器傷害 +${globalThis.QAManuals?.refinementPercent(book.refinement)??book.refinement*5}%</small>`:''}
+    </div>
+    <div class="manual-polish-benefit ${maxed?'is-active':''}"><i class="fa-solid fa-star" aria-hidden="true"></i><div><strong>修煉增益</strong><small>永久修為加成 · ${maxed?'已啟用':'Lv. 20 啟用'}</small></div><b>+30%</b></div>
+    <div class="manual-polish-section manual-polish-milestones"><strong>招式領悟</strong>${growth}
+      <small class="manual-polish-learned">${learnedCount===book.skills.length?'三式皆已領悟':'已領悟 '+learnedCount+' / '+book.skills.length+' 式'}</small>
+      ${nextNote?`<small class="manual-hero-next-inline">${esc(nextNote)}</small>`:''}
+    </div>`:'';
   const masteryMarkup=`<div class="manual-hero-details">
           <div class="manual-hero-title-row">
             <div><span class="manual-hero-eyebrow">${weaponMode?'正在查看的武器':'正在查看的功法'}</span>
@@ -104,9 +132,9 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
           <div class="manual-hero-mastery" data-manual-mastery-stage="${visual.stage}">
             <div class="manual-hero-mastery-heading">
               <strong>修煉熟練度</strong>
-              <span class="manual-hero-mastery-level">Lv. ${visual.level}</span>
+              ${weaponMode?`<span class="manual-hero-stage-badge">${maxed?'修煉圓滿':esc(visual.label)}</span>`:`<span class="manual-hero-mastery-level">Lv. ${visual.level}</span>`}
             </div>
-            <div class="manual-hero-mastery-summary">
+            ${weaponMode?weaponMasteryMarkup:`<div class="manual-hero-mastery-summary">
               <span class="manual-hero-stage-badge">${esc(visual.label)}</span>
               <span class="manual-hero-mastery-status">${progressLabel}</span>
             </div>
@@ -117,7 +145,7 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
             ${weaponMode?globalThis.QAWeaponPresentation.masteryMarkup(book):''}
             ${growth}
             ${nextNote?`<small class="manual-hero-next-inline">${esc(nextNote)}</small>`:''}
-            <small class="manual-hero-mastery-footnote">Lv.1、5、10 領悟招式；${visual.level>=20?'已啟用：永久修為 +30%':'Lv.20 永久修為 +30%'}</small>
+            <small class="manual-hero-mastery-footnote">Lv.1、5、10 領悟招式；${visual.level>=20?'已啟用：永久修為 +30%':'Lv.20 永久修為 +30%'}</small>`}
           </div>
           <div class="manual-hero-actions">${action}
             ${upgrade?'<span class="manual-hero-tip">靈石只可升至 Lv.10；之後需戰鬥修煉</span>':''}
@@ -142,11 +170,12 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
           <span class="manual-hero-art-caption manual-hero-tier-badge is-tier-${tierClass}">${esc(book.tierRealm||'煉氣')}${weaponMode?'武器':'功法'}</span>
         </div>
         ${carousel}
+        ${totalsMarkup}
         ${weaponMode?'':masteryMarkup}
       </div>
       <div class="manual-hero-path">
         ${weaponMode?'<div class="manual-native-skills-panel">':''}
-        <div class="manual-hero-path-heading"><strong>${weaponMode?'武器技能（'+book.skills.filter(s=>s.unlocked).length+'/'+book.skills.length+'）':'三招修行路線'}</strong><small>技能隨武器等級成長，點選查看效果</small></div>
+        <div class="manual-hero-path-heading"><strong>${weaponMode?'武器招式':'三招修行路線'}</strong><small>${weaponMode?`已領悟 ${learnedCount} / ${book.skills.length}`:'技能隨武器等級成長，點選查看效果'}</small></div>
         <div class="manual-hero-path-grid">${steps}</div>
         ${weaponMode?'</div>':''}
         ${weaponMode?`<div class="manual-shared-detail" data-manual-detail-mode="${skillMarkup?'skill':'mastery'}">${skillMarkup||masteryMarkup}</div>`:skillMarkup}
