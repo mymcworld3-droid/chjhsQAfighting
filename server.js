@@ -1585,4 +1585,4 @@ const httpServer = app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
 });
 
-require('./sparring-invite-websocket.cjs').attach(httpServer);
+require('./sparring-invite-websocket.cjs').attach(httpServer,{hub:invitationHub});
