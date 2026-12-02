@@ -125,7 +125,7 @@ test('portrait launcher and external callers open the same island atlas, with no
 
 test('dungeon map art and universal solid plaque are separate original PNG files',()=>{
  const path=require('node:path');
- for(const name of ['peak-stone.png','dungeon-button.png']){
+ for(const name of ['peak-stone.png','dungeon-button.png','demon-sandbox.png']){
   const bytes=fs.readFileSync(path.join(__dirname,'../public/assets/dungeons',name));
   assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   assert.equal(bytes[25],6,'RGBA PNG with alpha');
@@ -288,6 +288,7 @@ test('sandbox category is between weapon and sparring, reuses island atlas and s
    assert.deepEqual(h.entries.children.map(el=>el.id),['gameplay-weapon-dungeon-entry','gameplay-sandbox-entry','gameplay-sparring-entry']);
    h.elements.get('gameplay-sandbox-entry').handlers.click();
    assert.match(atlas.innerHTML,/class="gameplay-atlas-node" data-atlas-sandbox/);
+   assert.match(atlas.innerHTML,/src="\/assets\/dungeons\/demon-sandbox\.png"/);
    assert.match(atlas.innerHTML,/gameplay-atlas-name"><span>沙盒探索/);
    assert.match(atlas.innerHTML,/尚未開放/);
    assert.doesNotMatch(atlas.innerHTML,/data-atlas-dungeon=|武器副本券/);

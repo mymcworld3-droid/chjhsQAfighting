@@ -229,7 +229,7 @@ const atlasArt={ 'peak-stone':'/assets/dungeons/peak-stone.png','beast-wilds':'/
 function atlasMarkup(category){
   if(category==='sandbox'){
     return `<div class="gameplay-atlas-heading"><button type="button" class="gameplay-atlas-back" data-atlas-back aria-label="返回歷練">‹ 返回</button><h3>沙盒探索</h3></div>
-      <div class="gameplay-atlas-sites"><button type="button" class="gameplay-atlas-node" data-atlas-sandbox aria-label="沙盒探索（尚未開放）"><img src="/assets/training/layers/landscape-island-secret.webp" alt="" draggable="false"><span class="gameplay-atlas-name"><span>沙盒探索</span></span><small>尚未開放</small></button></div>
+      <div class="gameplay-atlas-sites"><button type="button" class="gameplay-atlas-node" data-atlas-sandbox aria-label="沙盒探索（尚未開放）"><img src="/assets/dungeons/demon-sandbox.png" alt="" draggable="false"><span class="gameplay-atlas-name"><span>沙盒探索</span></span><small>尚未開放</small></button></div>
       <p class="gameplay-atlas-hint">探索玩法尚未開放</p>`;
   }
   if(category==='coop'&&window.QA_COOP_DUNGEON_ENABLED===true){
