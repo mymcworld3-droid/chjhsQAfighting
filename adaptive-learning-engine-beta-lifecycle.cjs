@@ -7,7 +7,7 @@ const {adminProject,PROJECT_IDS}=require('./firebase-admin-projects.cjs');
 const {getD1Store}=require('./d1-store.cjs');
 const STATE='adaptiveEngineBetaV1_lifecycle/reconcile';
 const LEASE_MS=10*60*1000,INTERVAL_MS=60*1000;
-const active=env=>env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED==='1'&&env.ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED==='1'&&env.GAME_DATA_MAINTENANCE!=='1';
+const active=env=>(env.GAME_DATA_BACKEND==='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED==='1')&&env.GAME_DATA_MAINTENANCE!=='1';
 async function reconcileStep({db,auth,now=Date.now,uuid=randomUUID,pageSize=10,purge=purgeOwnerBatch}){
   requireD1(db);
   if(typeof auth?.getUser!=='function'||!Number.isSafeInteger(pageSize)||pageSize<1||pageSize>20)throw Error('Invalid lifecycle configuration');

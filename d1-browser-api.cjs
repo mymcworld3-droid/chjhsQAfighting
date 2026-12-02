@@ -245,7 +245,7 @@ function registerD1BrowserApi(app,{env=process.env,resolve=role=>adminProject(ro
           ?role==='A'&&target.path==='users/'+decoded.uid?ownRead:target.get():null;
         [own,initialSnapshot]=await Promise.all([ownRead,targetRead]);
       }
-      const context={uid:decoded.uid,admin:own?.data()?.isAdmin===true,decoded,betaStorageRequired:env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED==='1'};
+      const context={uid:decoded.uid,admin:own?.data()?.isAdmin===true,decoded,betaStorageRequired:env.GAME_DATA_BACKEND==='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED==='1'};
       if(input.action==='commit'){
         for(let attempt=0;;attempt++){
           try{await executeCommit(db,input,context);break;}

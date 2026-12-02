@@ -2,7 +2,7 @@
 // Development Beta is open to authenticated users. Formal acceptance is
 // separate; storage, signed evidence and model authorization remain mandatory.
 function productionStorageConfigured(env){
-  if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1'||env.ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED!=='1'||typeof env.D1_SERVICE_TOKEN!=='string'||env.D1_SERVICE_TOKEN.length<32)return false;
+  if(env.GAME_DATA_BACKEND!=='d1'||env.GAME_DATA_MAINTENANCE==='1'||typeof env.D1_SERVICE_TOKEN!=='string'||env.D1_SERVICE_TOKEN.length<32)return false;
   try{
     const url=new URL(env.D1_WORKER_URL);
     if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||url.pathname!=='/')return false;

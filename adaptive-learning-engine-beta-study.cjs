@@ -59,7 +59,7 @@ function createPreviewService({db,verify,editor=createEditor(),workerFactory=cre
  return {queue,worker};
 }
 function createProductionService({env=process.env,verify,db}={}){
- if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1'||(env.NODE_ENV==='production'&&!productionStorageConfigured(env)))throw err('beta-storage-not-configured',503);
+ if(env.GAME_DATA_BACKEND!=='d1'||env.GAME_DATA_MAINTENANCE==='1'||(env.NODE_ENV==='production'&&!productionStorageConfigured(env)))throw err('beta-storage-not-configured',503);
  db=db??resolveCleanupStore(env);const trusted=require('./adaptive-learning-engine-beta-trusted-registry.cjs');
  const registry=trusted.productionRegistry(env,db);
  const {createTeacherReader,createTransactionalTeacherReader}=require('./adaptive-learning-engine-beta-scope-inputs.cjs');

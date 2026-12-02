@@ -208,7 +208,7 @@ function productionModelRouter(env=process.env,base=require('./ai-router.js')){
 function productionRegistry(env=process.env,db){
  const key=env.ADAPTIVE_BETA_TRUSTED_REVIEW_PUBLIC_KEY;
  if(!require('./adaptive-learning-engine-beta-api.cjs').productionTrustConfigured(env))return null;
- if(env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1')fail();
+ if(env.GAME_DATA_BACKEND!=='d1'||env.GAME_DATA_MAINTENANCE==='1')fail();
  db??=require('./adaptive-learning-engine-beta-privacy.cjs').resolveCleanupStore(env);
  const credential=dedicatedCredential(env);
  return createTrustedRegistry({db,key,accountBinding:env.ADAPTIVE_BETA_GEMINI_AUTHORIZATION_ID,credentialHash:credential?.digest??null,requireCredentialBinding:true,modelEnabled:!!credential&&env.ADAPTIVE_BETA_GEMINI_AUTHORIZED==='1'});

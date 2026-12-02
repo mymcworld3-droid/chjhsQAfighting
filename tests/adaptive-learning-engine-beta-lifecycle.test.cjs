@@ -81,11 +81,13 @@ test('retained repository handles reverify their identity before private read or
     await assert.rejects(user.append('job',{ownerId:'live'}),e=>e.status===403);
   }finally{sql.close();}
 });
-test('lifecycle is opt-in, remains active during Beta-off rollback, and respects maintenance',()=>{
+test('lifecycle follows D1 and remains active during sticky Beta-off rollback, respecting maintenance',()=>{
   const env={ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED:'1',ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED:'1',ADAPTIVE_LEARNING_ENGINE_BETA:'0',GAME_DATA_BACKEND:'firestore'};
   assert.equal(L.active(env),true);
   assert.equal(L.active({...env,GAME_DATA_MAINTENANCE:'1'}),false);
   assert.equal(L.active({...env,ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED:'0'}),false);
-  assert.equal(L.active({...env,ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED:'0'}),false);
+  assert.equal(L.active({...env,ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED:'0'}),true);
+  assert.equal(L.active({GAME_DATA_BACKEND:'d1'}),true);
+  assert.equal(L.active({GAME_DATA_BACKEND:'d1',GAME_DATA_MAINTENANCE:'1'}),false);
   assert.equal(L.startLifecycle({env:{},schedule:()=>assert.fail('must not schedule')}),null);
 });

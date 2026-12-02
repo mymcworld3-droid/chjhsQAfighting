@@ -37,7 +37,8 @@ test('development opening does not waive production storage guard',()=>{
  const full={NODE_ENV:'production',ADAPTIVE_LEARNING_ENGINE_BETA:'1',GAME_DATA_BACKEND:'d1',ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED:'1',ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED:'1',D1_WORKER_URL:'https://gateway.example.invalid',D1_SERVICE_TOKEN:'x'.repeat(32),FIREBASE_A_SERVICE_ACCOUNT_JSON:JSON.stringify({type:'service_account',project_id:'question-learning',private_key:'fixture PRIVATE KEY',client_email:'fixture@example.invalid'})};
  assert.equal(productionStorageConfigured(full),true);
  assert.equal(betaEnabled(full),true);
- for(const patch of [{GAME_DATA_BACKEND:'firestore'},{ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED:'0'},{ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED:'0'},{D1_WORKER_URL:'https://user:pass@gateway.example.invalid'},{D1_SERVICE_TOKEN:'short'},{FIREBASE_A_SERVICE_ACCOUNT_JSON:'{}'}])assert.equal(productionStorageConfigured({...full,...patch}),false);
+ assert.equal(productionStorageConfigured({...full,ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED:undefined,ADAPTIVE_LEARNING_ENGINE_LIFECYCLE_ENABLED:undefined}),true);
+ for(const patch of [{GAME_DATA_BACKEND:'firestore'},{GAME_DATA_MAINTENANCE:'1'},{D1_WORKER_URL:'https://user:pass@gateway.example.invalid'},{D1_SERVICE_TOKEN:'short'},{FIREBASE_A_SERVICE_ACCOUNT_JSON:'{}'}])assert.equal(productionStorageConfigured({...full,...patch}),false);
 });
 
 test('production trust guard still requires Ed25519 public key and explicit enable',()=>{

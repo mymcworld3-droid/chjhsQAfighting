@@ -33,7 +33,7 @@ function resolveCleanupStore(env=process.env,store=getD1Store){
 }
 function createProductionStore({env=process.env,verify,store=getD1Store}={}){
   // Do not write to Firestore A even if the old game still uses it.
-  if(!betaEnabled(env)||env.GAME_DATA_BACKEND!=='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED!=='1')throw Object.assign(error(503),{code:'beta-storage-not-configured'});
+  if(!betaEnabled(env)||env.GAME_DATA_BACKEND!=='d1'||env.GAME_DATA_MAINTENANCE==='1')throw Object.assign(error(503),{code:'beta-storage-not-configured'});
   if(env.NODE_ENV==='production'&&!productionStorageConfigured(env))throw Object.assign(error(503),{code:'beta-storage-not-configured'});
   const db=resolveCleanupStore(env,store);
   return createStore({db,verify});
