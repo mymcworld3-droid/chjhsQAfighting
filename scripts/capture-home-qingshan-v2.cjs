@@ -84,6 +84,18 @@ async function auditComponentRuntime(page,frame,out){
  await page.mouse.down();assert.equal(await trial.evaluate(e=>getComputedStyle(e).filter),'brightness(0.94)');
  await page.mouse.move(0,0);await page.mouse.up();const after=await trial.boundingBox();
  assert.ok(Math.abs(before.width-after.width)<1&&Math.abs(before.height-after.height)<1);
+ // Actual keyboard activations of preserved inline primary/free handlers;
+ // only their destinations are replaced in this isolated static browser fixture.
+ await frame.evaluate(()=>{window.__homePrimary=[];window.startQuizFlow=()=>window.__homePrimary.push('trial');window.startFreeQuizFlow=()=>window.__homePrimary.push('free');});
+ await trial.focus();await page.keyboard.press('Enter');
+ await frame.locator('#btn-home-free-quiz').focus();await page.keyboard.press('Space');
+ assert.deepEqual(await frame.evaluate(()=>window.__homePrimary),['trial','free']);
+ const records=frame.locator('.home-records>summary');
+ await records.focus();await page.keyboard.press('Enter');
+ assert.equal(await records.evaluate(e=>e.parentElement.open),true);
+ await page.keyboard.press('Space');
+ assert.equal(await records.evaluate(e=>e.parentElement.open),false);
+ report.primaryKeyboard=true;report.recordsKeyboard=true;
  report.focus=focus;report.hoverPressed=true;
  await fs.writeFile(path.join(out,'component-runtime.json'),JSON.stringify(report,null,2));
  console.log('Stage 3 runtime:',JSON.stringify({badges:report.badges.length,capped:report.capped,isolated:report.isolated,entryCalls:report.calls.length,disabledSafe:report.disabledSafe,redDots:report.redDots&&report.clearedDots,records:report.records,focus,hoverPressed:true}));
@@ -175,6 +187,15 @@ async function auditPortalRuntime(page,frame,out){
  await ready('preview','','portal-bamboo');
  if(await frame.locator('.home-v2-quest-meter').count())await auditComponentRuntime(page,frame,out);
  if(await frame.locator('.home-v2-cta-glow').count())await auditMotion(page,frame,out);
+ // Empty source slots must disappear without a blank row.
+ const empty=await frame.evaluate(()=>{const h=document.getElementById('page-home'),q=document.getElementById('quest-spotlight-slot'),l=document.getElementById('home-learning-slot');q.hidden=true;l.replaceChildren();return {daily:getComputedStyle(q.closest('.home-daily-progress')).display,learning:getComputedStyle(l).display}});
+ assert.deepEqual(empty,{daily:'none',learning:'none'});
+ // Rotate the existing stage, retaining its two logical canvases and original IDs.
+ await page.setViewportSize({width:390,height:844});
+ await frame.waitForFunction(()=>innerWidth===360&&innerHeight===640);
+ await page.setViewportSize({width:1280,height:720});
+ await frame.waitForFunction(()=>innerWidth===1280&&innerHeight===720);
+ await fs.writeFile(path.join(out,'final-entry-runtime.json'),JSON.stringify({primaryKeyboard:true,recordsKeyboard:true,emptySlots:true,orientationRoundTrip:true,fixture:'isolated handlers and existing stage, not authenticated gameplay'},null,2));
  // No art or decorative overlay remains visible on another page.
  const hidden=await frame.evaluate(()=>{
    const home=document.querySelector('#page-home');home.classList.remove('active-page');home.classList.add('hidden');
@@ -191,7 +212,7 @@ async function auditPortalRuntime(page,frame,out){
  const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox']}:{})});
  const results=[];
  try{
- for(const [width,height] of mode==='baseline'?sizes.slice(0,2):mode==='high-dpr'?[[390,844],[844,390],[320,568],[568,320]]:sizes){
+ for(const [width,height] of mode==='high-dpr'?[[390,844],[844,390],[320,568],[568,320]]:sizes){
  const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:Number(process.env.HOME_AUDIT_DPR||1),reducedMotion:'reduce',hasTouch:width<=899,serviceWorkers:'block'});
  const page=await ctx.newPage();
  await page.addInitScript(()=>{window.__homeCLS=null;try{if(PerformanceObserver.supportedEntryTypes?.includes('layout-shift')){window.__homeCLS=0;new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__homeCLS+=e.value}).observe({type:'layout-shift',buffered:true});}}catch(_){}});

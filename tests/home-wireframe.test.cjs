@@ -379,3 +379,42 @@ test('confirmed same-account realm increase animates once; first load, stale, hi
   reduced=true;run('refreshHomeMotion()');assert.equal(nodes['page-home'].dataset.homeV2Motion,'off');
   active=false;run('refreshHomeMotion()');assert.equal(flag(),undefined);
 });
+
+test('home reconnect uses confirmed server snapshot; ignores old account and older stage without writes',async()=>{
+  let uid='a',time=100000,player={uid:'a',stats:{gold:100},tacticalTrialV1:{seed:'seed-a',stage:4,layoutVersion:4}};
+  const pending=[],requests=[];
+  const disc={dataset:{}},image={src:'',srcset:'',sizes:'',alt:''},name={},stage={};
+  const nodes={'page-home':{dataset:{},classList:{contains:()=>true}},'home-trial-ecology-image':image,'home-trial-ecology-name':name,'home-trial-ecology-stage':stage};
+  const doc={readyState:'loading',addEventListener(){},querySelector:()=>disc,getElementById:id=>nodes[id]};
+  class FakeImage{decode(){return Promise.resolve()}}
+  const ctx=vm.createContext({document:doc,window:{getCurrentUserData:()=>player},getMainUser:()=>({uid}),Date:{now:()=>time},Image:FakeImage,
+    globalThis:{QAHomeTrialEcology:Ecology,QATactical:Rules},
+    authenticatedMainFetch:(url,init)=>{requests.push({url,init,uid});return new Promise(resolve=>pending.push(resolve))}});
+  vm.runInContext(js.replace(/^import .*$/gm,''),ctx);
+  const run=s=>vm.runInContext(s,ctx);
+  const respond=(resolve,terrain,stage,title)=>resolve({ok:true,json:async()=>({state:{mode:'pve',trial:{terrain,stage,title,mode:'boss'}}})});
+  run('refreshFromProgress()');assert.match(stage.textContent,/第 4 關/);
+  const a=run('syncTrialState()');assert.equal(requests.length,1);
+  uid='b';player={uid:'b',stats:{gold:300},tacticalTrialV1:{seed:'seed-b',stage:2,layoutVersion:4}};
+  run('refreshFromProgress()');const b=run('syncTrialState()');assert.equal(requests.length,2);
+  respond(pending.shift(),14,99,'不應顯示的舊帳號');await a;
+  assert.match(stage.textContent,/第 2 關/);
+  respond(pending.shift(),2,2,'水庭續戰');await b;
+  assert.equal(name.textContent,'水庭續戰');assert.equal(disc.dataset.ecology,'water');assert.match(stage.textContent,/首領/);
+  time+=31000;const c=run('syncTrialState()');respond(pending.shift(),13,1,'過期關卡');await c;
+  assert.equal(name.textContent,'水庭續戰');
+  time+=31000;const d=run('syncTrialState()');pending.shift()({ok:false});await d;
+  assert.equal(name.textContent,'水庭續戰');
+  time+=31000;const e=run('syncTrialState()');respond(pending.shift(),16,3,'重連後關卡');await e;
+  assert.equal(name.textContent,'重連後關卡');assert.equal(disc.dataset.ecology,'ruins');
+  assert.ok(requests.every(r=>r.url==='/api/tactical/state?mode=pve'&&r.init===undefined));
+});
+test('all approved biome and badge variants fit the declared single-current-scene first-screen budget',()=>{
+  const size=name=>fs.statSync(path.join(base,'public/assets/home-v2',name)).size;
+  const fixed=['action-demon.webp','action-learning.webp','action-meditation.webp','portal-ring.svg'].reduce((s,n)=>s+size(n),0)+Math.max(...Array.from({length:11},(_,i)=>size('badge-'+String(i).padStart(2,'0')+'.svg')));
+  for(const id of ['bamboo','desert','snow','water','ruins']){
+    assert.ok(fixed+size('sect-landscape.webp')+size('portal-'+id+'.webp')<=450000);
+    assert.ok(fixed+size('sect-portrait-540.webp')+size('portal-'+id+'.webp')<=300000);
+    assert.ok(fixed+size('sect-landscape-960.webp')+size('portal-'+id+'-320.webp')<=300000);
+  }
+});

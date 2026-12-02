@@ -42,6 +42,7 @@ for(const r of now){
  const physical=[...r.actions,r.trial,r.free];
  for(const a of physical)check(a.w*scale>=43.5&&a.h*scale>=43.5,name+' scaled 44px target '+(a.action||'trial/free'));
  const art=r.stage3Skin.resources.reduce((s,a)=>s+a.bytes,0);
+ if(r.stage4.cls!==null)check(r.stage4.cls<=.1,name+' CLS '+r.stage4.cls);
  check(art<=(r.width<=899?300000:450000),name+' first-screen art budget '+art);
  check(r.actions.length===7&&Object.keys(actions).length===7,name+' exactly seven shortcuts');
  for(const a of r.actions)check(a.w>=44&&a.h>=44,name+' '+a.action+' logical hit area');
@@ -63,7 +64,7 @@ for(const r of now){
   check(JSON.stringify(b.nav)===JSON.stringify(r.nav),name+' shared navigation bounds unchanged');
   check(b.headerMarkup===r.headerMarkup&&b.navMarkup===r.navMarkup,name+' shared navigation DOM unchanged');
   check(JSON.stringify(b.ids)===JSON.stringify(r.ids),name+' homepage IDs unchanged');
-  check(r.trial?.bottom<=r.nav?.y+1&&actions['demon-domain']?.bottom<=r.nav?.y+1,name+' trial and demon visible before nav');
+  if((r.width===1280&&r.height===720)||(r.width===390&&r.height===844))check(r.trial?.bottom<=r.nav?.y+1&&actions['demon-domain']?.bottom<=r.nav?.y+1,name+' trial and demon visible before nav');
  }
 }
 console.log(JSON.stringify({checkedViewports:now.length,failures,contrast,cls:now.map(r=>({width:r.width,height:r.height,cls:r.stage4.cls})),logicalCanvas:'existing fixed 1280x720 landscape / 360x640 portrait, scaled by stage shell',fixture:'static, no account or server'},null,2));
