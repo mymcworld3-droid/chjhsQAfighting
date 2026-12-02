@@ -1273,3 +1273,150 @@ body:has(>#bottom-nav:not(.hidden)) #manual-training-root .manual-training-scree
   #manual-training-root:not(.manual-detail-active) .manual-dais-ring{animation:none!important;translate:none!important}
   #manual-training-root:not(.manual-detail-active) .manual-weapon-slot-actions button:active:not(:disabled){transform:none}
 }
+
+/* Weapon-training information hierarchy: keep original art, shared detail slot
+   and authoritative values. Scoped to the full weapon training view. */
+#manual-training-root .manual-training-screen .manual-native-hero{
+  grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  gap:clamp(14px,2vw,30px);align-items:start;
+}
+#manual-training-root .manual-training-screen .manual-native-hero .manual-hero-main{
+  display:flex;flex-direction:column;gap:14px;min-width:0;align-items:stretch;
+}
+#manual-training-root .manual-training-screen .manual-native-hero .manual-hero-art-stage{
+  margin:6px auto 4px;flex:none;width:min(84%,40dvh,400px);
+}
+#manual-training-root .manual-training-screen .manual-training-screen-body{
+  box-sizing:border-box;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding-top:clamp(14px,2vw,26px);
+  padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  scroll-padding-block:16px;
+}
+#manual-training-root .manual-training-screen-header{position:relative;flex-shrink:0;z-index:5}
+#manual-training-root .manual-native-hero .manual-polish-totals{
+  display:grid;gap:10px;min-width:0;margin:4px auto 0;width:100%;max-width:520px;
+  padding:14px;box-sizing:border-box;border-radius:14px;
+  background:#25231b; border:1px solid #bda36e30;
+}
+#manual-training-root .manual-native-hero .manual-polish-totals>strong{
+  text-align:center;font-size:13px;color:#d5c5a5;font-weight:650;
+}
+#manual-training-root .manual-native-hero .manual-polish-stat-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+}
+#manual-training-root .manual-native-hero .manual-polish-stat-grid--two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#manual-training-root .manual-native-hero .manual-polish-stat-grid--one{grid-template-columns:minmax(0,1fr)}
+#manual-training-root .manual-native-hero .manual-polish-stat{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;min-width:0;padding:clamp(8px,1.15vw,14px) 4px;
+  background:linear-gradient(150deg,#302b20,#25231b);border-radius:10px;
+  border:1px solid #bda36e22;text-align:center;
+}
+#manual-training-root .manual-native-hero .manual-polish-stat>i{font-size:18px;color:#d6b16b}
+#manual-training-root .manual-native-hero .manual-polish-stat>b{
+  color:#efd29a;font:750 clamp(19px,2.5vw,32px)/1.15 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+#manual-training-root .manual-native-hero .manual-polish-stat>span{
+  color:#c9bda3;font-size:clamp(11px,1.2vw,14px);line-height:1.35;
+}
+#manual-training-root .manual-training-screen .manual-native-hero .manual-shared-detail>.manual-hero-details,
+#manual-training-root .manual-training-screen .manual-native-skills-panel{
+  padding:clamp(10px,1.5vw,18px);border:1px solid #bda36e45;
+  background:linear-gradient(145deg,#28271e,#211f18);box-shadow:none;border-radius:14px;
+}
+#manual-training-root .manual-native-hero .manual-native-skills-panel::before{display:none}
+#manual-training-root .manual-native-hero .manual-hero-path-heading{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;
+  border:0;padding:0;
+}
+#manual-training-root .manual-native-hero .manual-hero-path-heading>strong,
+#manual-training-root .manual-native-hero .manual-hero-mastery-heading>strong{
+  color:#e4c48a;font-size:clamp(14px,1.4vw,18px);
+}
+#manual-training-root .manual-native-hero .manual-hero-path-heading small{
+  display:block;color:#c9bda3;font-size:12px;
+}
+#manual-training-root .manual-native-hero .manual-hero-path-grid{gap:8px}
+#manual-training-root .manual-native-hero .manual-hero-step{
+  padding:10px 4px;gap:6px;min-width:0;box-shadow:none;
+  border:1px solid #bda36e26;border-radius:10px;
+}
+#manual-training-root .manual-native-hero .manual-hero-step strong{font-size:clamp(13px,1.5vw,18px);overflow-wrap:anywhere}
+#manual-training-root .manual-native-hero .manual-hero-step small{
+  color:#dfc18a;font-size:12px;line-height:1.3;overflow-wrap:anywhere;
+}
+#manual-training-root .manual-native-hero .manual-hero-node-tier{font-size:11px;color:#c9bda3}
+#manual-training-root .manual-native-hero .manual-hero-node-status{
+  width:90%;box-sizing:border-box;padding-top:7px;border-top:1px solid #bda36e30;
+  color:#c9bda3;font-size:11px;line-height:1.35;text-align:center;
+}
+#manual-training-root .manual-native-hero .manual-hero-step.is-unlocked .manual-hero-node-status>i{color:#a2c0a1}
+#manual-training-root .manual-native-hero .manual-hero-step.is-locked .manual-hero-node-status>i{color:#bca17a}
+#manual-training-root .manual-native-hero .manual-shared-detail{margin-top:12px}
+#manual-training-root .manual-native-hero .manual-shared-detail .manual-hero-mastery{gap:12px}
+#manual-training-root .manual-native-hero .manual-polish-level{
+  display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;
+}
+#manual-training-root .manual-native-hero .manual-polish-level>.manual-hero-mastery-level{
+  color:#efd29a;font:750 clamp(26px,3vw,38px)/1.1 system-ui,sans-serif;
+}
+#manual-training-root .manual-native-hero .manual-polish-cap{font-size:15px;color:#c9bda3}
+#manual-training-root .manual-native-hero .manual-polish-level>.manual-hero-mastery-status{
+  margin-inline-start:auto;font-size:13px;color:#dfc18a;
+}
+#manual-training-root .manual-native-hero .manual-polish-progress{
+  display:grid;gap:6px;width:100%;min-width:0;text-align:center;
+}
+#manual-training-root .manual-native-hero .manual-polish-progress>[role="progressbar"]{
+  display:block;width:100%;height:7px;overflow:hidden;border:0;
+  border-radius:99px;background:#433a29;
+}
+#manual-training-root .manual-native-hero .manual-polish-progress>[role="progressbar"]>i{
+  display:block;height:100%;border-radius:99px;background:#d6b16b;
+}
+#manual-training-root .manual-native-hero .manual-polish-section{
+  min-width:0;display:grid;gap:9px;padding-top:12px;border-top:1px solid #bda36e30;
+}
+#manual-training-root .manual-native-hero .manual-polish-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#manual-training-root .manual-native-hero .manual-polish-section strong{font-size:14px;color:#d4bd92}
+#manual-training-root .manual-native-hero .manual-polish-benefit{
+  display:flex;align-items:center;gap:10px;min-width:0;padding:12px;
+  background:#30281b;border-radius:10px;color:#d4bd92;
+}
+#manual-training-root .manual-native-hero .manual-polish-benefit>i{font-size:20px;color:#d6b16b}
+#manual-training-root .manual-native-hero .manual-polish-benefit>div{flex:1;display:grid;gap:3px;min-width:0}
+#manual-training-root .manual-native-hero .manual-polish-benefit>div>strong{font-size:14px}
+#manual-training-root .manual-native-hero .manual-polish-benefit>b{font-size:23px;color:#bba87c;white-space:nowrap}
+#manual-training-root .manual-native-hero .manual-polish-benefit.is-active>b{color:#efd29a}
+#manual-training-root .manual-native-hero .manual-polish-milestones{gap:4px}
+#manual-training-root .manual-native-hero .manual-polish-milestones .manual-growth-marks{height:56px;margin:0 0 8px}
+#manual-training-root .manual-native-hero .manual-polish-milestones .manual-growth-mark:not(.is-milestone){opacity:0}
+#manual-training-root .manual-native-hero .manual-polish-milestones .manual-growth-flow{height:6px;top:calc(50% - 3px);padding:0}
+#manual-training-root .manual-native-hero .manual-polish-milestones .manual-growth-mark.is-milestone{
+  width:26px;height:26px;border-radius:50%;box-shadow:none;
+  background:#30291e;color:#dfc18a;border:1px solid #a78b5b;
+}
+#manual-training-root .manual-native-hero .manual-polish-milestones .manual-growth-mark.is-milestone.is-reached{border-color:#e6c27b;color:#e6c27b}
+#manual-training-root .manual-native-hero .manual-polish-milestones .manual-growth-mark.is-milestone.is-reached::before{content:"✓";font-size:14px;font-weight:bold}
+#manual-training-root .manual-native-hero .manual-polish-milestones .manual-growth-mark.is-milestone>small{
+  position:absolute;top:calc(100% + 6px);white-space:nowrap;color:#c9bda3;font-size:11px;
+}
+#manual-training-root .manual-native-hero .manual-polish-milestones .manual-growth-mark.is-milestone>small::before{content:"Lv. "}
+#manual-training-root .manual-native-hero .manual-polish-learned{text-align:center}
+@media(orientation:portrait){
+  #manual-training-root .manual-training-screen .manual-native-hero{grid-template-columns:minmax(0,1fr);gap:16px}
+  #manual-training-root .manual-training-screen .manual-native-hero .manual-hero-main{display:flex;grid-row:1;gap:10px}
+  #manual-training-root .manual-training-screen .manual-native-hero .manual-hero-art-stage{width:min(70%,34dvh,340px)}
+  #manual-training-root .manual-training-screen .manual-native-hero .manual-native-carousel{align-self:center}
+  #manual-training-root .manual-training-screen .manual-native-hero .manual-hero-path{grid-row:2;min-width:0}
+}
+@media(orientation:landscape) and (max-height:560px){
+  #manual-training-root .manual-training-screen .manual-native-hero .manual-hero-art-stage{width:min(74%,38dvh,245px)}
+  #manual-training-root .manual-native-hero .manual-polish-stat{padding:8px 4px}
+}
+@media(max-width:380px){
+  #manual-training-root .manual-native-hero .manual-polish-stat-grid,
+  #manual-training-root .manual-native-hero .manual-hero-path-grid{gap:5px}
+  #manual-training-root .manual-native-hero .manual-hero-step{padding-inline:2px}
+}
