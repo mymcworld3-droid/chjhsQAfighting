@@ -245,7 +245,7 @@ body:not(:has(#newbie-tutorial-layer)) #scope-studio:not(.fv-scope) .cs-stage-ti
 #scope-studio .beta-scope-proposal{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:180px;overflow:auto}
 
 /* Inline adaptive scope selection shares the regular studio workspace. */
-#scope-studio[data-adaptive-inline] :is(#focused-source-container,#comprehensive-source-container,#bank-source-container,.ss-cart-source,.ss-selection-toolbar,#ss-cart>.ss-panel-head,#ss-cart>.ss-foot-summary,#ss-foot-actions){display:none!important}
+#scope-studio[data-adaptive-inline] :is(#focused-source-container,#comprehensive-source-container,#bank-source-container,.ss-cart-source,.ss-selection-toolbar,#ss-cart>.ss-panel-head,#ss-cart>.ss-foot-summary){display:none!important}
 #scope-studio .adaptive-beta-inline,#scope-studio .adaptive-beta-inline-cart{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
 #scope-studio .beta-inline-heading,#scope-studio .beta-cart-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #scope-studio .beta-cart-row{padding:10px;border:1px solid rgba(143,212,200,.23);border-radius:9px;margin-bottom:6px}
@@ -253,3 +253,5 @@ body:not(:has(#newbie-tutorial-layer)) #scope-studio:not(.fv-scope) .cs-stage-ti
 #scope-studio :is(.beta-inline-heading,.beta-cart-row) button{flex:none;min-height:38px;padding:6px 10px;border:1px solid rgba(143,212,200,.28);border-radius:9px;color:#d8ede1;background:rgba(93,163,144,.09);font:inherit}
 #scope-studio .adaptive-beta-inline-cart h3,#scope-studio .adaptive-beta-inline-cart h4{margin:0;color:var(--ss-gold);font-weight:700}
 #scope-studio .adaptive-beta-inline-cart p{color:#b6c8bf;font-size:12px;margin:0 0 8px}
+
+#scope-studio [data-beta-editor] button[hidden]{display:none!important}

@@ -1,0 +1,1046 @@
+[
+  {
+    "horizontalOverflow": false,
+    "buttons": [
+      {
+        "label": "問道試煉答題蓄力 · 走位獵妖",
+        "width": 360,
+        "height": 64,
+        "top": 568,
+        "bottom": 632,
+        "visible": true
+      },
+      {
+        "label": "自由問道 ›",
+        "width": 120,
+        "height": 44,
+        "top": 640,
+        "bottom": 684,
+        "visible": true
+      },
+      {
+        "label": "仙道",
+        "width": 94.796875,
+        "height": 76,
+        "top": 126,
+        "bottom": 202,
+        "visible": true
+      },
+      {
+        "label": "排行",
+        "width": 94.796875,
+        "height": 76,
+        "top": 126,
+        "bottom": 202,
+        "visible": true
+      },
+      {
+        "label": "任務",
+        "width": 94.796875,
+        "height": 76,
+        "top": 126,
+        "bottom": 202,
+        "visible": true
+      },
+      {
+        "label": "商店",
+        "width": 94.8125,
+        "height": 76,
+        "top": 126,
+        "bottom": 202,
+        "visible": true
+      },
+      {
+        "label": "閉關靜心聚氣›",
+        "width": 391.203125,
+        "height": 76,
+        "top": 214,
+        "bottom": 290,
+        "visible": true
+      },
+      {
+        "label": "學習研習天地之理›",
+        "width": 391.203125,
+        "height": 76,
+        "top": 302,
+        "bottom": 378,
+        "visible": true
+      },
+      {
+        "label": "魔域踏入凶險之境›",
+        "width": 391.203125,
+        "height": 76,
+        "top": 390,
+        "bottom": 466,
+        "visible": true
+      }
+    ],
+    "cta": {
+      "width": 360,
+      "height": 64,
+      "top": 568,
+      "bottom": 632,
+      "visible": true
+    },
+    "demon": {
+      "width": 391.203125,
+      "height": 76,
+      "top": 390,
+      "bottom": 466,
+      "visible": true
+    },
+    "learning": {
+      "width": 391.203125,
+      "height": 76,
+      "top": 302,
+      "bottom": 378,
+      "visible": true
+    },
+    "portal": "640",
+    "images": true,
+    "viewport": [
+      1440,
+      900
+    ],
+    "errors": [],
+    "loadedAssets": [
+      "sect-landscape.webp",
+      "portal-bamboo.webp",
+      "action-meditation.webp",
+      "action-learning.webp",
+      "action-demon.webp"
+    ],
+    "assetBytes": 407250,
+    "budget": 450000,
+    "touchPass": true,
+    "orderPass": true
+  },
+  {
+    "horizontalOverflow": false,
+    "buttons": [
+      {
+        "label": "問道試煉答題蓄力 · 走位獵妖",
+        "width": 360,
+        "height": 64,
+        "top": 493.59375,
+        "bottom": 557.59375,
+        "visible": true
+      },
+      {
+        "label": "自由問道 ›",
+        "width": 120,
+        "height": 44,
+        "top": 565.59375,
+        "bottom": 609.59375,
+        "visible": true
+      },
+      {
+        "label": "仙道",
+        "width": 83.390625,
+        "height": 76,
+        "top": 126,
+        "bottom": 202,
+        "visible": true
+      },
+      {
+        "label": "排行",
+        "width": 83.40625,
+        "height": 76,
+        "top": 126,
+        "bottom": 202,
+        "visible": true
+      },
+      {
+        "label": "任務",
+        "width": 83.40625,
+        "height": 76,
+        "top": 126,
+        "bottom": 202,
+        "visible": true
+      },
+      {
+        "label": "商店",
+        "width": 83.40625,
+        "height": 76,
+        "top": 126,
+        "bottom": 202,
+        "visible": true
+      },
+      {
+        "label": "閉關靜心聚氣›",
+        "width": 345.609375,
+        "height": 76,
+        "top": 214,
+        "bottom": 290,
+        "visible": true
+      },
+      {
+        "label": "學習研習天地之理›",
+        "width": 345.609375,
+        "height": 76,
+        "top": 302,
+        "bottom": 378,
+        "visible": true
+      },
+      {
+        "label": "魔域踏入凶險之境›",
+        "width": 345.609375,
+        "height": 76,
+        "top": 390,
+        "bottom": 466,
+        "visible": true
+      }
+    ],
+    "cta": {
+      "width": 360,
+      "height": 64,
+      "top": 493.59375,
+      "bottom": 557.59375,
+      "visible": true
+    },
+    "demon": {
+      "width": 345.609375,
+      "height": 76,
+      "top": 390,
+      "bottom": 466,
+      "visible": true
+    },
+    "learning": {
+      "width": 345.609375,
+      "height": 76,
+      "top": 302,
+      "bottom": 378,
+      "visible": true
+    },
+    "portal": "640",
+    "images": true,
+    "viewport": [
+      1280,
+      720
+    ],
+    "errors": [],
+    "loadedAssets": [
+      "sect-landscape.webp",
+      "portal-bamboo.webp",
+      "action-meditation.webp",
+      "action-learning.webp",
+      "action-demon.webp"
+    ],
+    "assetBytes": 407250,
+    "budget": 450000,
+    "touchPass": true,
+    "orderPass": true
+  },
+  {
+    "horizontalOverflow": false,
+    "buttons": [
+      {
+        "label": "問道試煉答題蓄力 · 走位獵妖",
+        "width": 360,
+        "height": 64,
+        "top": 455.1875,
+        "bottom": 519.1875,
+        "visible": true
+      },
+      {
+        "label": "自由問道 ›",
+        "width": 120,
+        "height": 44,
+        "top": 527.1875,
+        "bottom": 571.1875,
+        "visible": true
+      },
+      {
+        "label": "仙道",
+        "width": 66.125,
+        "height": 76,
+        "top": 126,
+        "bottom": 202,
+        "visible": true
+      },
+      {
+        "label": "排行",
+        "width": 66.125,
+        "height": 76,
+        "top": 126,
+        "bottom": 202,
+        "visible": true
+      },
+      {
+        "label": "任務",
+        "width": 66.125,
+        "height": 76,
+        "top": 126,
+        "bottom": 202,
+        "visible": true
+      },
+      {
+        "label": "商店",
+        "width": 66.125,
+        "height": 76,
+        "top": 126,
+        "bottom": 202,
+        "visible": true
+      },
+      {
+        "label": "閉關靜心聚氣›",
+        "width": 276.5,
+        "height": 76,
+        "top": 214,
+        "bottom": 290,
+        "visible": true
+      },
+      {
+        "label": "學習研習天地之理›",
+        "width": 276.5,
+        "height": 76,
+        "top": 302,
+        "bottom": 378,
+        "visible": true
+      },
+      {
+        "label": "魔域踏入凶險之境›",
+        "width": 276.5,
+        "height": 76,
+        "top": 390,
+        "bottom": 466,
+        "visible": true
+      }
+    ],
+    "cta": {
+      "width": 360,
+      "height": 64,
+      "top": 455.1875,
+      "bottom": 519.1875,
+      "visible": true
+    },
+    "demon": {
+      "width": 276.5,
+      "height": 76,
+      "top": 390,
+      "bottom": 466,
+      "visible": true
+    },
+    "learning": {
+      "width": 276.5,
+      "height": 76,
+      "top": 302,
+      "bottom": 378,
+      "visible": true
+    },
+    "portal": "640",
+    "images": true,
+    "viewport": [
+      1024,
+      768
+    ],
+    "errors": [],
+    "loadedAssets": [
+      "sect-landscape.webp",
+      "portal-bamboo.webp",
+      "action-meditation.webp",
+      "action-learning.webp",
+      "action-demon.webp"
+    ],
+    "assetBytes": 407250,
+    "budget": 450000,
+    "touchPass": true,
+    "orderPass": true
+  },
+  {
+    "horizontalOverflow": false,
+    "buttons": [
+      {
+        "label": "問道試煉答題蓄力 · 走位獵妖",
+        "width": 260,
+        "height": 48,
+        "top": 266.6875,
+        "bottom": 314.6875,
+        "visible": true
+      },
+      {
+        "label": "自由問道 ›",
+        "width": 120,
+        "height": 44,
+        "top": 318.6875,
+        "bottom": 362.6875,
+        "visible": false
+      },
+      {
+        "label": "仙道",
+        "width": 118,
+        "height": 44,
+        "top": 84,
+        "bottom": 128,
+        "visible": true
+      },
+      {
+        "label": "排行",
+        "width": 118,
+        "height": 44,
+        "top": 132,
+        "bottom": 176,
+        "visible": true
+      },
+      {
+        "label": "任務",
+        "width": 118,
+        "height": 44,
+        "top": 84,
+        "bottom": 128,
+        "visible": true
+      },
+      {
+        "label": "商店",
+        "width": 118,
+        "height": 44,
+        "top": 132,
+        "bottom": 176,
+        "visible": true
+      },
+      {
+        "label": "閉關靜心聚氣›",
+        "width": 240,
+        "height": 44,
+        "top": 180,
+        "bottom": 224,
+        "visible": true
+      },
+      {
+        "label": "學習研習天地之理›",
+        "width": 240,
+        "height": 44,
+        "top": 228,
+        "bottom": 272,
+        "visible": true
+      },
+      {
+        "label": "魔域踏入凶險之境›",
+        "width": 240,
+        "height": 44,
+        "top": 276,
+        "bottom": 320,
+        "visible": true
+      }
+    ],
+    "cta": {
+      "width": 260,
+      "height": 48,
+      "top": 266.6875,
+      "bottom": 314.6875,
+      "visible": true
+    },
+    "demon": {
+      "width": 240,
+      "height": 44,
+      "top": 276,
+      "bottom": 320,
+      "visible": true
+    },
+    "learning": {
+      "width": 240,
+      "height": 44,
+      "top": 228,
+      "bottom": 272,
+      "visible": true
+    },
+    "portal": "320",
+    "images": true,
+    "viewport": [
+      844,
+      390
+    ],
+    "errors": [],
+    "loadedAssets": [
+      "sect-landscape-960.webp",
+      "portal-bamboo-320.webp",
+      "action-meditation.webp",
+      "action-learning.webp",
+      "action-demon.webp"
+    ],
+    "assetBytes": 251980,
+    "budget": 300000,
+    "touchPass": true,
+    "orderPass": true
+  },
+  {
+    "horizontalOverflow": false,
+    "buttons": [
+      {
+        "label": "問道試煉答題蓄力 · 走位獵妖",
+        "width": 225.328125,
+        "height": 48,
+        "top": 259,
+        "bottom": 307,
+        "visible": false
+      },
+      {
+        "label": "自由問道 ›",
+        "width": 120,
+        "height": 44,
+        "top": 311,
+        "bottom": 355,
+        "visible": false
+      },
+      {
+        "label": "仙道",
+        "width": 76.59375,
+        "height": 44,
+        "top": 84,
+        "bottom": 128,
+        "visible": true
+      },
+      {
+        "label": "排行",
+        "width": 76.59375,
+        "height": 44,
+        "top": 132,
+        "bottom": 176,
+        "visible": true
+      },
+      {
+        "label": "任務",
+        "width": 76.59375,
+        "height": 44,
+        "top": 84,
+        "bottom": 128,
+        "visible": true
+      },
+      {
+        "label": "商店",
+        "width": 76.59375,
+        "height": 44,
+        "top": 132,
+        "bottom": 176,
+        "visible": true
+      },
+      {
+        "label": "閉關靜心聚氣›",
+        "width": 157.1875,
+        "height": 44,
+        "top": 180,
+        "bottom": 224,
+        "visible": true
+      },
+      {
+        "label": "學習研習天地之理›",
+        "width": 157.1875,
+        "height": 44,
+        "top": 228,
+        "bottom": 272,
+        "visible": true
+      },
+      {
+        "label": "魔域踏入凶險之境›",
+        "width": 157.1875,
+        "height": 44,
+        "top": 276,
+        "bottom": 320,
+        "visible": false
+      }
+    ],
+    "cta": {
+      "width": 225.328125,
+      "height": 48,
+      "top": 259,
+      "bottom": 307,
+      "visible": false
+    },
+    "demon": {
+      "width": 157.1875,
+      "height": 44,
+      "top": 276,
+      "bottom": 320,
+      "visible": false
+    },
+    "learning": {
+      "width": 157.1875,
+      "height": 44,
+      "top": 228,
+      "bottom": 272,
+      "visible": true
+    },
+    "portal": "320",
+    "images": true,
+    "viewport": [
+      568,
+      320
+    ],
+    "errors": [],
+    "loadedAssets": [
+      "sect-landscape-960.webp",
+      "portal-bamboo-320.webp",
+      "action-meditation.webp",
+      "action-learning.webp",
+      "action-demon.webp"
+    ],
+    "assetBytes": 251980,
+    "budget": 300000,
+    "touchPass": true,
+    "orderPass": true
+  },
+  {
+    "horizontalOverflow": false,
+    "buttons": [
+      {
+        "label": "問道試煉答題蓄力 · 走位獵妖",
+        "width": 278.625,
+        "height": 54,
+        "top": 529.625,
+        "bottom": 583.625,
+        "visible": true
+      },
+      {
+        "label": "自由問道 ›",
+        "width": 120,
+        "height": 44,
+        "top": 587.625,
+        "bottom": 631.625,
+        "visible": true
+      },
+      {
+        "label": "仙道",
+        "width": 54.59375,
+        "height": 52,
+        "top": 223.859375,
+        "bottom": 275.859375,
+        "visible": true
+      },
+      {
+        "label": "排行",
+        "width": 54.59375,
+        "height": 52,
+        "top": 293.21875,
+        "bottom": 345.21875,
+        "visible": true
+      },
+      {
+        "label": "任務",
+        "width": 54.59375,
+        "height": 52,
+        "top": 223.859375,
+        "bottom": 275.859375,
+        "visible": true
+      },
+      {
+        "label": "商店",
+        "width": 54.59375,
+        "height": 52,
+        "top": 362.578125,
+        "bottom": 414.578125,
+        "visible": true
+      },
+      {
+        "label": "閉關靜心聚氣›",
+        "width": 54.59375,
+        "height": 52,
+        "top": 293.21875,
+        "bottom": 345.21875,
+        "visible": true
+      },
+      {
+        "label": "學習研習天地之理›",
+        "width": 54.59375,
+        "height": 52,
+        "top": 362.578125,
+        "bottom": 414.578125,
+        "visible": true
+      },
+      {
+        "label": "魔域踏入凶險之境›",
+        "width": 54.59375,
+        "height": 52,
+        "top": 431.9375,
+        "bottom": 483.9375,
+        "visible": true
+      }
+    ],
+    "cta": {
+      "width": 278.625,
+      "height": 54,
+      "top": 529.625,
+      "bottom": 583.625,
+      "visible": true
+    },
+    "demon": {
+      "width": 54.59375,
+      "height": 52,
+      "top": 431.9375,
+      "bottom": 483.9375,
+      "visible": true
+    },
+    "learning": {
+      "width": 54.59375,
+      "height": 52,
+      "top": 362.578125,
+      "bottom": 414.578125,
+      "visible": true
+    },
+    "portal": "320",
+    "images": true,
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": [],
+    "loadedAssets": [
+      "sect-portrait-540.webp",
+      "portal-bamboo-320.webp",
+      "action-meditation.webp",
+      "action-learning.webp",
+      "action-demon.webp"
+    ],
+    "assetBytes": 245588,
+    "budget": 300000,
+    "touchPass": true,
+    "orderPass": true
+  },
+  {
+    "horizontalOverflow": false,
+    "buttons": [
+      {
+        "label": "問道試煉答題蓄力 · 走位獵妖",
+        "width": 307.203125,
+        "height": 54,
+        "top": 556.03125,
+        "bottom": 610.03125,
+        "visible": true
+      },
+      {
+        "label": "自由問道 ›",
+        "width": 120,
+        "height": 44,
+        "top": 614.03125,
+        "bottom": 658.03125,
+        "visible": true
+      },
+      {
+        "label": "仙道",
+        "width": 60.1875,
+        "height": 52,
+        "top": 227.15625,
+        "bottom": 279.15625,
+        "visible": true
+      },
+      {
+        "label": "排行",
+        "width": 60.1875,
+        "height": 52,
+        "top": 303.109375,
+        "bottom": 355.109375,
+        "visible": true
+      },
+      {
+        "label": "任務",
+        "width": 60.1875,
+        "height": 52,
+        "top": 227.15625,
+        "bottom": 279.15625,
+        "visible": true
+      },
+      {
+        "label": "商店",
+        "width": 60.1875,
+        "height": 52,
+        "top": 379.078125,
+        "bottom": 431.078125,
+        "visible": true
+      },
+      {
+        "label": "閉關靜心聚氣›",
+        "width": 60.1875,
+        "height": 52,
+        "top": 303.109375,
+        "bottom": 355.109375,
+        "visible": true
+      },
+      {
+        "label": "學習研習天地之理›",
+        "width": 60.1875,
+        "height": 52,
+        "top": 379.078125,
+        "bottom": 431.078125,
+        "visible": true
+      },
+      {
+        "label": "魔域踏入凶險之境›",
+        "width": 60.1875,
+        "height": 52,
+        "top": 455.046875,
+        "bottom": 507.046875,
+        "visible": true
+      }
+    ],
+    "cta": {
+      "width": 307.203125,
+      "height": 54,
+      "top": 556.03125,
+      "bottom": 610.03125,
+      "visible": true
+    },
+    "demon": {
+      "width": 60.1875,
+      "height": 52,
+      "top": 455.046875,
+      "bottom": 507.046875,
+      "visible": true
+    },
+    "learning": {
+      "width": 60.1875,
+      "height": 52,
+      "top": 379.078125,
+      "bottom": 431.078125,
+      "visible": true
+    },
+    "portal": "320",
+    "images": true,
+    "viewport": [
+      430,
+      932
+    ],
+    "errors": [],
+    "loadedAssets": [
+      "sect-portrait-540.webp",
+      "portal-bamboo-320.webp",
+      "action-meditation.webp",
+      "action-learning.webp",
+      "action-demon.webp"
+    ],
+    "assetBytes": 245588,
+    "budget": 300000,
+    "touchPass": true,
+    "orderPass": true
+  },
+  {
+    "horizontalOverflow": false,
+    "buttons": [
+      {
+        "label": "問道試煉答題蓄力 · 走位獵妖",
+        "width": 228,
+        "height": 54,
+        "top": 502,
+        "bottom": 556,
+        "visible": false
+      },
+      {
+        "label": "自由問道 ›",
+        "width": 120,
+        "height": 44,
+        "top": 560,
+        "bottom": 604,
+        "visible": false
+      },
+      {
+        "label": "仙道",
+        "width": 48,
+        "height": 52,
+        "top": 238.75,
+        "bottom": 290.75,
+        "visible": true
+      },
+      {
+        "label": "排行",
+        "width": 48,
+        "height": 52,
+        "top": 296.25,
+        "bottom": 348.25,
+        "visible": true
+      },
+      {
+        "label": "任務",
+        "width": 48,
+        "height": 52,
+        "top": 238.75,
+        "bottom": 290.75,
+        "visible": true
+      },
+      {
+        "label": "商店",
+        "width": 48,
+        "height": 52,
+        "top": 353.75,
+        "bottom": 405.75,
+        "visible": true
+      },
+      {
+        "label": "閉關靜心聚氣›",
+        "width": 48,
+        "height": 52,
+        "top": 296.25,
+        "bottom": 348.25,
+        "visible": true
+      },
+      {
+        "label": "學習研習天地之理›",
+        "width": 48,
+        "height": 52,
+        "top": 353.75,
+        "bottom": 405.75,
+        "visible": true
+      },
+      {
+        "label": "魔域踏入凶險之境›",
+        "width": 48,
+        "height": 52,
+        "top": 411.25,
+        "bottom": 463.25,
+        "visible": true
+      }
+    ],
+    "cta": {
+      "width": 228,
+      "height": 54,
+      "top": 502,
+      "bottom": 556,
+      "visible": false
+    },
+    "demon": {
+      "width": 48,
+      "height": 52,
+      "top": 411.25,
+      "bottom": 463.25,
+      "visible": true
+    },
+    "learning": {
+      "width": 48,
+      "height": 52,
+      "top": 353.75,
+      "bottom": 405.75,
+      "visible": true
+    },
+    "portal": "320",
+    "images": true,
+    "viewport": [
+      320,
+      568
+    ],
+    "errors": [],
+    "loadedAssets": [
+      "sect-portrait-540.webp",
+      "portal-bamboo-320.webp",
+      "action-meditation.webp",
+      "action-learning.webp",
+      "action-demon.webp"
+    ],
+    "assetBytes": 245588,
+    "budget": 300000,
+    "touchPass": true,
+    "orderPass": true
+  },
+  {
+    "horizontalOverflow": false,
+    "buttons": [
+      {
+        "label": "問道試煉答題蓄力 · 走位獵妖",
+        "width": 350,
+        "height": 54,
+        "top": 637.1875,
+        "bottom": 691.1875,
+        "visible": true
+      },
+      {
+        "label": "自由問道 ›",
+        "width": 120,
+        "height": 44,
+        "top": 698.1875,
+        "bottom": 742.1875,
+        "visible": true
+      },
+      {
+        "label": "仙道",
+        "width": 72,
+        "height": 56,
+        "top": 236.0625,
+        "bottom": 292.0625,
+        "visible": true
+      },
+      {
+        "label": "排行",
+        "width": 72,
+        "height": 56,
+        "top": 330.8125,
+        "bottom": 386.8125,
+        "visible": true
+      },
+      {
+        "label": "任務",
+        "width": 72,
+        "height": 56,
+        "top": 236.0625,
+        "bottom": 292.0625,
+        "visible": true
+      },
+      {
+        "label": "商店",
+        "width": 72,
+        "height": 56,
+        "top": 425.5625,
+        "bottom": 481.5625,
+        "visible": true
+      },
+      {
+        "label": "閉關靜心聚氣›",
+        "width": 72,
+        "height": 56,
+        "top": 330.8125,
+        "bottom": 386.8125,
+        "visible": true
+      },
+      {
+        "label": "學習研習天地之理›",
+        "width": 72,
+        "height": 56,
+        "top": 425.5625,
+        "bottom": 481.5625,
+        "visible": true
+      },
+      {
+        "label": "魔域踏入凶險之境›",
+        "width": 72,
+        "height": 56,
+        "top": 520.3125,
+        "bottom": 576.3125,
+        "visible": true
+      }
+    ],
+    "cta": {
+      "width": 350,
+      "height": 54,
+      "top": 637.1875,
+      "bottom": 691.1875,
+      "visible": true
+    },
+    "demon": {
+      "width": 72,
+      "height": 56,
+      "top": 520.3125,
+      "bottom": 576.3125,
+      "visible": true
+    },
+    "learning": {
+      "width": 72,
+      "height": 56,
+      "top": 425.5625,
+      "bottom": 481.5625,
+      "visible": true
+    },
+    "portal": "320",
+    "images": true,
+    "viewport": [
+      768,
+      1024
+    ],
+    "errors": [],
+    "loadedAssets": [
+      "sect-portrait.webp",
+      "portal-bamboo-320.webp",
+      "action-meditation.webp",
+      "action-learning.webp",
+      "action-demon.webp"
+    ],
+    "assetBytes": 336200,
+    "budget": 450000,
+    "touchPass": true,
+    "orderPass": true
+  }
+]
