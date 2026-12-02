@@ -42,13 +42,19 @@ jobs:
         working-directory: work
         run: |
           npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: Capture original homepage (pinned base)
         run: node work/scripts/capture-home-qingshan-v2.cjs baseline/public visual-audit/baseline baseline
       - name: Capture branch homepage
         run: node work/scripts/capture-home-qingshan-v2.cjs work/public visual-audit/branch branch
       - name: Compare frozen layout and protected navigation
         run: node work/scripts/check-home-qingshan-v2-layout.cjs baseline work visual-audit/baseline/measurements.json visual-audit/branch/measurements.json
+      - name: High DPR and scaled touch audit
+        run: HOME_AUDIT_DPR=3 node work/scripts/capture-home-qingshan-v2.cjs work/public visual-audit/dpr3 high-dpr
+      - name: Compare high DPR layouts and art budget
+        run: node work/scripts/check-home-qingshan-v2-layout.cjs baseline work visual-audit/baseline/measurements.json visual-audit/dpr3/measurements.json
+      - name: WebKit engine compatibility
+        run: HOME_AUDIT_ENGINE=webkit node work/scripts/capture-home-qingshan-v2.cjs work/public visual-audit/webkit high-dpr
       - name: Targeted existing home and navigation regressions
         if: always()
         working-directory: work

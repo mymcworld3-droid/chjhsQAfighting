@@ -149,7 +149,7 @@ test('portrait keeps full-width realm and existing supporting content after tria
   assert.match(portrait,/:has\(\.home-daily-progress>#quest-spotlight-slot\[hidden\]\):has\(#home-learning-slot:empty\)/);
   assert.doesNotMatch(css,/position:\s*fixed/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage3/);
+  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage4/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -213,7 +213,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
   assert.match(css,/\.home-shortcut--wide\{[^}]*width:100%;[^}]*max-width:none;[^}]*flex-direction:row/s);
   assert.match(css,/\.home-wireframe-rail\{display:contents\}/);
-  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage3/);
+  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage4/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -347,4 +347,35 @@ test('approved activity art and accessible interaction states preserve controls'
   assert.match(css,/background:#E07152/);
   assert.match(html,/class="home-v2-quest-meter" max="1" value="0" hidden/);
   assert.match(js,/!button.disabled&&button.getAttribute\('aria-disabled'\)!=='true'/);
+});
+
+test('stage 4 animation timing, visibility and original breakthrough event guards',()=>{
+  assert.match(css,/home-v2-orbit 80s linear infinite/);
+  assert.match(css,/home-v2-drift 18s ease-in-out infinite alternate/);
+  assert.match(css,/home-v2-breathe 4\.8s ease-in-out infinite alternate/);
+  assert.match(css,/home-v2-upgrade 650ms ease-out 1/);
+  assert.match(js,/window\.addEventListener\('realm-breakthrough',onConfirmedRealmBreakthrough\)/);
+  assert.match(js,/pending\.uid!==currentUid\(\)/);
+  assert.match(js,/Math\.ceil\(44\/state\.scale\)/);
+  assert.doesNotMatch(js,/setInterval\(|requestAnimationFrame\(/);
+});
+test('confirmed same-account realm increase animates once; first load, stale, hidden and reduced motion never replay',()=>{
+  let uid='a',hidden=false,reduced=false,active=true,score=0;
+  const first={name:'凡人',sub:'初入仙途',need:0},next={name:'煉氣',sub:'一層',need:1},third={name:'築基',sub:'初期',need:20};
+  const player={uid,stats:{totalScore:score}};
+  const nodes={'page-home':{dataset:{},classList:{contains:()=>active}},'xiuxian-avatar-slot':{dataset:{}},'xiuxian-panel':{dataset:{}},'xiuxian-progress':{style:{width:'0%'}}};
+  const doc={readyState:'loading',addEventListener(){},getElementById:id=>nodes[id],get hidden(){return hidden}};
+  const ctx=vm.createContext({document:doc,window:{getCurrentUserData:()=>player,XIUXIAN_REALMS:[first,next,third],limitImmortalRank:i=>i,matchMedia:()=>({matches:reduced})},getMainUser:()=>({uid}),globalThis:{}});
+  vm.runInContext(js.replace(/^import .*$/gm,''),ctx);
+  const run=s=>vm.runInContext(s,ctx);
+  const event=(from,to)=>{ctx.detail={from,to};run('onConfirmedRealmBreakthrough({detail})')};
+  const flag=()=>nodes['xiuxian-panel'].dataset.homeV2Upgrade;
+  run('refreshRealmDecoration()');event(first,next);assert.equal(flag(),undefined);
+  player.stats.totalScore=1;run('refreshRealmDecoration()');event(first,next);assert.equal(flag(),'true');
+  delete nodes['xiuxian-panel'].dataset.homeV2Upgrade;event(first,next);assert.equal(flag(),undefined);
+  hidden=true;run('refreshHomeMotion()');player.stats.totalScore=20;event(next,third);assert.equal(flag(),undefined);
+  hidden=false;run('refreshHomeMotion()');event(next,third);assert.equal(flag(),undefined);
+  uid='b';player.uid='b';run('refreshRealmDecoration()');event(next,third);assert.equal(flag(),undefined);
+  reduced=true;run('refreshHomeMotion()');assert.equal(nodes['page-home'].dataset.homeV2Motion,'off');
+  active=false;run('refreshHomeMotion()');assert.equal(flag(),undefined);
 });

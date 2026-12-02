@@ -1,6 +1,7 @@
 'use strict';
 // Static visual baseline: real repository HTML/CSS/assets, no player session or APIs.
-const {chromium}=require('playwright');
+const {chromium,webkit}=require('playwright');
+const engine=process.env.HOME_AUDIT_ENGINE==='webkit'?'webkit':'chromium';
 const {createServer}=require('node:http');
 const fs=require('node:fs/promises'),path=require('node:path');
 const assert=require('node:assert/strict');
@@ -88,6 +89,27 @@ async function auditComponentRuntime(page,frame,out){
  console.log('Stage 3 runtime:',JSON.stringify({badges:report.badges.length,capped:report.capped,isolated:report.isolated,entryCalls:report.calls.length,disabledSafe:report.disabledSafe,redDots:report.redDots&&report.clearedDots,records:report.records,focus,hoverPressed:true}));
 }
 
+async function auditMotion(page,frame,out){
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ const read=()=>frame.evaluate(()=>{const h=document.querySelector('#page-home');const s=q=>getComputedStyle(h.querySelector(q));return {state:h.dataset.homeV2Motion,ring:s('.home-v2-portal-ring').animationDuration,mist:s('.home-v2-mist').animationDuration,glow:s('.home-v2-cta-glow').animationDuration,ringName:s('.home-v2-portal-ring').animationName,upgrade:getComputedStyle(h.querySelector('#xiuxian-panel'),'::after').animationName}});
+ await frame.waitForFunction(()=>document.querySelector('#page-home').dataset.homeV2Motion==='on');
+ const active=await read();assert.equal(active.ring,'80s');assert.equal(active.mist,'18s');assert.equal(active.glow,'4.8s');
+ await frame.evaluate(()=>{const h=document.querySelector('#page-home');h.classList.remove('active-page');h.classList.add('hidden')});
+ await frame.waitForFunction(()=>document.querySelector('#page-home').dataset.homeV2Motion==='off');
+ assert.equal((await read()).ringName,'none');
+ await frame.evaluate(()=>{const h=document.querySelector('#page-home');h.classList.add('active-page');h.classList.remove('hidden')});
+ await frame.waitForFunction(()=>document.querySelector('#page-home').dataset.homeV2Motion==='on');
+ await frame.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))});
+ assert.equal((await read()).ringName,'none');
+ await frame.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))});
+ await frame.waitForFunction(()=>document.querySelector('#page-home').dataset.homeV2Motion==='on');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await frame.waitForFunction(()=>document.querySelector('#page-home').dataset.homeV2Motion==='off');
+ assert.equal((await read()).ringName,'none');
+ await fs.writeFile(path.join(out,'motion-runtime.json'),JSON.stringify({active,exitStops:true,simulatedDocumentHiddenStops:true,reducedMotionStops:true},null,2));
+ console.log('Stage 4 motion:',JSON.stringify(active));
+}
+
 async function auditPortalRuntime(page,frame,out){
  await page.route('**/cultivation/data/project-repository.js*',r=>r.fulfill({contentType:'text/javascript',body:
    "export const getMainUser=()=>window.__auditHomeUid?{uid:window.__auditHomeUid}:null; export const authenticatedMainFetch=async()=>({ok:false});"}));
@@ -139,6 +161,7 @@ async function auditPortalRuntime(page,frame,out){
  });
  await ready('preview','','portal-bamboo');
  if(await frame.locator('.home-v2-quest-meter').count())await auditComponentRuntime(page,frame,out);
+ if(await frame.locator('.home-v2-cta-glow').count())await auditMotion(page,frame,out);
  // No art or decorative overlay remains visible on another page.
  const hidden=await frame.evaluate(()=>{
    const home=document.querySelector('#page-home');home.classList.remove('active-page');home.classList.add('hidden');
@@ -152,11 +175,11 @@ async function auditPortalRuntime(page,frame,out){
 
 (async()=>{
  await fs.mkdir(out,{recursive:true}); await new Promise(r=>server.listen(0,'127.0.0.1',r));
- const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox']}:{})});
  const results=[];
  try{
- for(const [width,height] of mode==='baseline'?sizes.slice(0,2):sizes){
- const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'});
+ for(const [width,height] of mode==='baseline'?sizes.slice(0,2):mode==='high-dpr'?[[390,844],[844,390],[320,568],[568,320]]:sizes){
+ const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:Number(process.env.HOME_AUDIT_DPR||1),reducedMotion:'reduce',hasTouch:width<=899,serviceWorkers:'block'});
  const page=await ctx.newPage();
  const externalFailures=[];
  page.on('requestfailed',r=>{if(!r.url().startsWith('http://127.0.0.1:'))externalFailures.push(r.url().split('?')[0])});
@@ -207,9 +230,12 @@ async function auditPortalRuntime(page,frame,out){
    mainStyles:{paddingTop:getComputedStyle(document.querySelector('main')).paddingTop,paddingBottom:getComputedStyle(document.querySelector('main')).paddingBottom}};
  });
  const shellState=await page.evaluate(()=>window.QAGameStage?.getState());
+ if(mode!=='baseline'&&width<=899){
+  const target=frame.locator('[data-home-action="learning"]');await target.evaluate(e=>e.addEventListener('click',()=>window.__homeTouch=true,{once:true}));await target.tap();assert.equal(await frame.evaluate(()=>window.__homeTouch),true,'actual scaled touch reaches original button');
+ }
  results.push({width,height,shellState,...measurement,externalFailures:[...new Set(externalFailures)]});
  await page.screenshot({path:path.join(out,width+'x'+height+'.png'),animations:'disabled'});
- if(mode!=='baseline'&&width===1280&&height===720&&measurement.stage2Art)await auditPortalRuntime(page,frame,out);
+ if(mode==='branch'&&engine==='chromium'&&width===1280&&height===720&&measurement.stage2Art)await auditPortalRuntime(page,frame,out);
  await ctx.close();
  }
  await fs.writeFile(path.join(out,'measurements.json'),JSON.stringify({mode,fixture:'static original markup and sample values; no authenticated gameplay',results},null,2));
