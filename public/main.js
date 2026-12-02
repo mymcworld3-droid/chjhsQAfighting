@@ -125,7 +125,7 @@ async function loadSparringPilotSafely({open=false}={}){
   const timeout=setTimeout(()=>request.abort(),open?12000:5000);
   const notify=message=>{if(open&&epoch===sparringPilotEpoch)window.showToast?.(message);};
   try{
-    const client=await import('./cultivation/sparring-room-client.js?v=20261202-entry-v2');
+    const client=await import('./cultivation/sparring-room-client.js?v=20261202-online-ws-v5');
     const owner=client.currentSparringUid();
     if(epoch!==sparringPilotEpoch||request.signal.aborted)return;
     if(owner!==sparringPilotOwner){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;sparringPilotOwner=owner;}
@@ -134,9 +134,9 @@ async function loadSparringPilotSafely({open=false}={}){
     if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
     if(!capability){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;notify('玩家切磋目前未開放，或伺服器尚未更新。請確認後再試。');return;}
     if(!sparringPilotController){
-      const [ui,popup]=await Promise.all([import('./cultivation/sparring-lobby.js?v=20261202-online-invite-v4'),import('./cultivation/sparring-invite-popup.js?v=20261202-online-invite-v4')]);
+      const [ui,popup]=await Promise.all([import('./cultivation/sparring-lobby.js?v=20261202-online-ws-v5'),import('./cultivation/sparring-invite-popup.js?v=20261202-online-ws-v5')]);
       if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
-      sparringPilotController=ui.mountSparringPreview(document,{roomService:client.requestRoom,subscribeRoom:client.subscribeRoom,currentUid:client.currentSparringUid,openBattle:input=>window.openTacticalCombat?.('sparring-preview',input),pilot:capability.pilot,fairOnly:capability.fairOnly,invitePopup:popup.mountInvitePopup});
+      sparringPilotController=ui.mountSparringPreview(document,{roomService:client.requestRoom,subscribeRoom:client.subscribeRoom,currentUid:client.currentSparringUid,openBattle:input=>window.openTacticalCombat?.('sparring-preview',input),pilot:capability.pilot,fairOnly:capability.fairOnly,invitePopup:(doc,options)=>popup.mountInvitePopup(doc,{...options,...(capability.websocket?{subscribeChanges:client.subscribeInviteChanges}:{})})});
       window.QA_SPARRING_PUBLIC_ENABLED=!!sparringPilotController;
     }
     if(open){if(sparringPilotController)sparringPilotController.open();else notify('切磋介面暫時無法開啟，請重新整理。');}
