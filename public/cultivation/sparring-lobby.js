@@ -303,7 +303,14 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   }
   const onCategoryClick=event=>{const button=event.target.closest?.('button');if(isOpen()&&button&&button!==entry&&target.contains(button))close();};
   doc.addEventListener('click',onCategoryClick,true);
-  const onEscape=event=>{if(isOpen()&&event.key==='Escape'&&root.contains(doc.activeElement)){event.preventDefault();close();}};
+  // Disabling the focused Ready button during a live update may return focus
+  // to body. Escape must still dismiss the active inline lobby in that case,
+  // without stealing Escape from another focused control or open dialog.
+  const onEscape=event=>{
+    if(!isOpen()||event.key!=='Escape'||event.defaultPrevented||doc.querySelector('dialog[open]'))return;
+    const focus=doc.activeElement;
+    if(root.contains(focus)||!focus||focus===doc.body||focus===doc.documentElement){event.preventDefault();close();}
+  };
   doc.addEventListener('keydown',onEscape);
   entry.addEventListener('click',()=>open());
   const returnLobby=event=>{if(!event.detail?.keepRoom)renderRoom(null);const page=doc.getElementById('page-gameplay');if(page&&!page.classList.contains('active-page'))win.switchToPage?.('page-gameplay');open();};
