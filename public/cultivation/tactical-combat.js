@@ -437,6 +437,7 @@ function ensure(){
       window.dispatchEvent(new CustomEvent('xiuxian:manual-battle-settled',{detail:{uid:account}}));
     }
     else if(b.hasAttribute('data-manual-recap-retry')){manualRecapCache=null;void refreshManualRecap({force:true});}
+    else if(b.hasAttribute('data-sparring-rematch')){if(isSparring()&&state?.status==='finished'){close();window.dispatchEvent(new CustomEvent('xiuxian:sparring-return-lobby',{detail:{keepRoom:true}}));}}
     else if(b.hasAttribute('data-exit')){if(isSparring()&&state?.status==='finished')void returnFromSparring();else close();}
     else if(b.hasAttribute('data-sync'))void sync();
     else if(b.hasAttribute('data-reset-view')){if(isDemonDomain())renderer?.focusCameraOn(myActor());else renderer?.resetView();}
@@ -2440,7 +2441,7 @@ function sparringResult(){
   if(!isSparring()||modalOpen||state?.status!=='finished')return;
   const result=state.settlement;
   if(!result||result.matchId!==state.id)return;
-  showModal('<small>玩家切磋 · 練習結果</small><h2>'+esc(result.winner==='draw'?'平分秋色':result.winner===uid?'切磋勝利':'切磋落敗')+'</h2><p>'+esc(result.reason==='time-limit'?'180 秒時間到，依剩餘生命比例判定。':result.reason==='turn-limit'?'達到回合上限，依剩餘生命比例判定。':'本場切磋已結束。')+'</p><p>本場不發放永久資源獎勵。</p><button type="button" class="tc-primary" data-exit>返回大廳</button>');
+  showModal('<small>玩家切磋 · 練習結果</small><h2>'+esc(result.winner==='draw'?'平分秋色':result.winner===uid?'切磋勝利':'切磋落敗')+'</h2><p>'+esc(result.reason==='time-limit'?'180 秒時間到，依剩餘生命比例判定。':result.reason==='turn-limit'?'達到回合上限，依剩餘生命比例判定。':'本場切磋已結束。')+'</p><p>本場不發放永久資源獎勵。</p><button type="button" class="tc-primary" data-sparring-rematch>再次挑戰</button><button type="button" data-exit>返回大廳</button>');
 }
 async function returnFromSparring(){
   const result=state?.settlement;

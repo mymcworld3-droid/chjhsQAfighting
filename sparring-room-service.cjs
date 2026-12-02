@@ -8,7 +8,7 @@ const Realtime=require('./sparring-realtime-rules.cjs'),RealtimeService=require(
 const C=Object.freeze({...S.COLLECTIONS,lobbyReceipts:'sparringLobbyReceipts',discovery:'sparringDiscovery',inviteIndex:'sparringInviteIndex',limits:'sparringRateLimits'});
 const TTL_MS=2*60*60*1000,INVITE_TTL_MS=2*60*1000,MAX_PUBLIC=32,MAX_INVITES=20;
 const BUCKETS=['turnBased-fair','turnBased-free','realtime-fair','realtime-free'];
-const History=require('./sparring-history.cjs');
+const History=require('./sparring-history.cjs'),Series=require('./sparring-series.cjs');
 const READ_ACTIONS=new Set(['status','list-public','list-invites','list-friends','list-history']);
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
 const safeUid=v=>typeof v==='string'&&/^[^/\x00-\x1f\x7f]{1,128}$/.test(v)&&!['.','..'].includes(v);
@@ -37,7 +37,11 @@ function parse(body){
     accept:['action','operationId','inviteId'],decline:['action','operationId','inviteId'],revoke:['action','operationId','inviteId'],
     'set-settings':['action','operationId','roomId','seatId','expectedRevision','settings'],
     ready:['action','operationId','roomId','seatId','settingsVersion','readyVersion','ready'],
-    start:['action','operationId','roomId','seatId','expectedRevision']};
+    start:['action','operationId','roomId','seatId','expectedRevision'],
+    'rematch-offer':['action','operationId','roomId','seatId','matchId','expectedRevision'],
+    'rematch-accept':['action','operationId','roomId','seatId','matchId','offerId'],
+    'rematch-decline':['action','operationId','roomId','seatId','matchId','offerId'],
+    'rematch-cancel':['action','operationId','roomId','seatId','matchId','offerId']};
   if(!Object.hasOwn(fields,action)||Object.keys(body).some(k=>!fields[action].includes(k)))fail('切磋操作不支援');
   if(action==='list-history')return {action,...History.options(body)};
   if(READ_ACTIONS.has(action))return {action};
@@ -61,7 +65,11 @@ function parse(body){
     if(!safeRoom(body.roomId))fail('房間編號無效');
     if(!safeSeat(body.seatId))fail('席位識別碼無效');
     p.roomId=body.roomId;p.seatId=body.seatId;
-    if(action==='set-settings'||action==='start'){
+    if(action.startsWith('rematch-')){
+      if(!safeMatch(body.matchId))fail('場次識別碼無效');p.matchId=body.matchId;
+      if(action==='rematch-offer'){if(!safeVersion(body.expectedRevision))fail('房間版本無效');p.expectedRevision=body.expectedRevision;}
+      else {if(!safeSeat(body.offerId))fail('再戰邀請無效');p.offerId=body.offerId;}
+    }else if(action==='set-settings'||action==='start'){
       if(!safeVersion(body.expectedRevision))fail('房間版本無效');p.expectedRevision=body.expectedRevision;
       if(action==='set-settings'){
         if(!body.settings||!Object.keys(S.DEFAULT_SETTINGS).every(k=>Object.hasOwn(body.settings,k)))fail('必須提供完整房間設定');
@@ -88,7 +96,7 @@ function view(room,uid,now){
   // Code is deliberately visible only to authenticated current members.
   return {...S.memberRoomView(room,uid),code:room.code,expiresAtMs:room.expiresAtMs,
     seatId:room.members.find(m=>m.uid===uid).seatId,settingsVersion:settingsVersion(room),
-    readyVersion:readyVersion(room.members.find(m=>m.uid===uid)),...(room.matchId?{matchStatus:room.status==='finished'?'finished':room.realtimeVersion===Realtime.VERSION?'active':'pending',powerCaptured:room.powerSnapshotVersion===Power.VERSION}:{})};
+    readyVersion:readyVersion(room.members.find(m=>m.uid===uid)),...(room.matchId?Series.project(room,uid,now):{}),...(room.matchId?{matchStatus:room.status==='finished'?'finished':room.realtimeVersion===Realtime.VERSION?'active':'pending',powerCaptured:room.powerSnapshotVersion===Power.VERSION}:{})};
 }
 function validPointer(p,uid){
   return p?.mode===S.MODE&&p.rulesVersion===S.VERSION&&p.uid===uid&&safeRoom(p.roomId)&&safeSeat(p.seatId);
@@ -144,7 +152,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
   for(let attempt=0;attempt<8;attempt++){
     const candidate=['create','quick'].includes(p.action)?makeCandidate():null;
     if(candidate&&(!safeRoom(candidate.roomId)||!safeCode(candidate.code)))fail('房間識別碼異常',500);
-    const matchCandidate=p.action==='start'?makeMatch():null;
+    const matchCandidate=['start','rematch-accept'].includes(p.action)?makeMatch():null;
     if(matchCandidate&&(!safeMatch(matchCandidate.matchId)||!(/^[a-f0-9]{32}$/).test(matchCandidate.seed)))fail('場次識別碼異常',500);
     const result=await db.runTransaction(async tx=>{
       const user=await read(tx,userRef);
@@ -251,7 +259,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
         if(live)fail('請先退出目前的切磋房間',409);
         quickIndex=await discovery(tx,db,p.settings,at);
         const rooms=await Promise.all(quickIndex.entries.map(x=>read(tx,ref(db,C.rooms,x.id))));
-        quickRoom=rooms.find(r=>openPublic(r,at)&&r.hostUid!==uid&&bucket(r.settings)===bucket(p.settings))||null;
+        quickRoom=rooms.find(r=>openPublic(r,at)&&r.hostUid!==uid&&bucket(r.settings)===bucket(p.settings)&&S.normalizeSettings(r.settings).series===p.settings.series)||null;
       }
       if(p.action==='create'||p.action==='quick'&&!quickRoom){
         if(live)fail('請先退出目前的切磋房間',409);
@@ -294,6 +302,52 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
         tx.set(roomRef,next);tx.set(memberRef,{...S.membership(next,uid),seatId});saveReceipt(next.id,seatId,invitation?.id);writeDiscovery(tx,publicIndex,next,at);
         if(invitation)finishInvite('accepted');
         return {room:view(next,uid,at),...(invitation?{inviteId:invitation.id,notifyUids:[invitation.fromUid]}:{})};
+      }
+      if(p.action.startsWith('rematch-')){
+        if(!live||live.id!==p.roomId||own.seatId!==p.seatId||live.matchId!==p.matchId||live.status!=='finished'||(live.returnedUids||[]).length)fail('再戰場次或席位已變更',409);
+        const old=await read(tx,ref(db,C.matches,live.matchId));
+        const Settlement=require('./sparring-settlement.cjs');
+        const receipt=await read(tx,ref(db,C.operations,Settlement.id(live.matchId)));
+        if(old?.status!=='finished'||old.roomId!==live.id||!receipt||receipt.kind!=='settlement'||receipt.mode!==S.MODE||
+          JSON.stringify(receipt.result)!==JSON.stringify(old.result)||receipt.seats?.length!==2||
+          live.members.some(m=>!receipt.seats.some(s=>s.uid===m.uid&&s.seatId===m.seatId)))RealtimeService.retryConflict(db,'再戰結算版本已變更');
+        const o=Series.offer(live,at);
+        let next={...live,revision:live.revision+1,updatedAtMs:at};
+        if(p.action==='rematch-offer'){
+          if(o||p.expectedRevision!==live.revision)fail('再戰邀請或房間版本已變更',409);
+          next.rematch={id:receiptKey(uid,p.operationId),matchId:live.matchId,uid,expiresAtMs:Math.min(live.expiresAtMs,at+Series.OFFER_MS)};
+        }else{
+          if(!o||o.id!==p.offerId)fail('再戰邀請已失效',409);
+          if(p.action==='rematch-cancel'){if(o.uid!==uid)fail('僅邀請者可取消',403);next.rematch=null;}
+          else if(p.action==='rematch-decline'){if(o.uid===uid)fail('不可拒絕自己的邀請',403);next.rematch=null;}
+          else{
+            if(o.uid===uid)fail('需由另一位玩家同意',403);
+            const matchRef=ref(db,C.matches,matchCandidate.matchId);
+            if(await read(tx,matchRef))return {collision:true};
+            const records=[],members=[],pointers=[];
+            for(const m of live.members){
+              const ptrRef=ref(db,C.memberships,m.uid),ptr=await read(tx,ptrRef);
+              if(!validPointer(ptr,m.uid)||ptr.roomId!==live.id||ptr.seatId!==m.seatId)RealtimeService.retryConflict(db,'再戰成員席位已變更');
+              const player=m.uid===uid?user:await read(tx,ref(db,'users',m.uid)),manual=await read(tx,ref(db,'tacticalManuals',m.uid));
+              const newSeat=hash(['sparring-rematch-seat',matchCandidate.matchId,m.uid]);
+              members.push({...m,seatId:newSeat,ready:true,readyVersion:readyVersion(m)+1});
+              records.push({uid:m.uid,seatId:newSeat,user:player,manual});pointers.push({r:ptrRef,uid:m.uid,seatId:newSeat});
+            }
+            const score=live.seriesScore||Series.finish(live,old.result).seriesScore;
+            const base={...live,status:'ready',matchId:null,members,expiresAtMs:at+TTL_MS,returnedUids:[],rematch:null,
+              seriesScore:score.complete?Series.empty():score};
+            let draft=S.createMatchDraft(base,{...matchCandidate,now:at});
+            draft={...draft,expiresAtMs:base.expiresAtMs,settingsVersion:settingsVersion(base),powerSnapshotVersion:Power.VERSION,
+              powerSnapshots:Power.createPair(base,records),powerCapturedAtMs:at};
+            next={...base,status:'active',matchId:draft.id,powerSnapshotVersion:Power.VERSION,revision:live.revision+1,updatedAtMs:at};
+            if(draft.settings.battleMode==='realtime'){draft={...draft,status:'active',realtime:Realtime.initial(draft,at)};next.realtimeVersion=Realtime.VERSION;}
+            tx.set(matchRef,draft);
+            for(const ptr of pointers)tx.set(ptr.r,{...pointer(ptr.uid,live.id),seatId:ptr.seatId});
+          }
+        }
+        tx.set(ref(db,C.rooms,live.id),next);
+        saveReceipt(live.id,next.members.find(m=>m.uid===uid).seatId);
+        return {room:view(next,uid,at)};
       }
       // Lobby mutations are bound to the current seat, not just the UID.
       if(['set-settings','ready','start'].includes(p.action)){
@@ -367,7 +421,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
         if(completed?.status!=='finished'||completed.roomId!==live.id||!completed.result)fail('結算資料不一致',409);
         const returnedUids=[...new Set([...(live.returnedUids||[]),uid])];
         const closed=live.members.every(m=>returnedUids.includes(m.uid));
-        tx.set(ref(db,C.rooms,live.id),{...live,returnedUids,status:closed?'closed':'finished',revision:live.revision+1,updatedAtMs:at,...(closed?{closedAtMs:at}:{})});
+        tx.set(ref(db,C.rooms,live.id),{...live,rematch:null,returnedUids,status:closed?'closed':'finished',revision:live.revision+1,updatedAtMs:at,...(closed?{closedAtMs:at}:{})});
         tx.set(memberRef,pointer(uid,null));saveReceipt(live.id);return {room:null};
       }
       const host=live.hostUid===uid,closing=host||live.matchId!==null;
@@ -395,7 +449,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
           const rr=ref(db,C.operations,Settlement.id(draft.id));
           if(await read(tx,rr))fail('結算資料不一致',409);
           const receipt=Settlement.build(draft,live,quiz,at);
-          const next={...live,status:'finished',returnedUids:[uid],revision:live.revision+1,updatedAtMs:at};
+          const next={...Series.finish(live,receipt.result),status:'finished',returnedUids:[uid],revision:live.revision+1,updatedAtMs:at};
           tx.set(rr,receipt);History.write(tx,db,draft,receipt);tx.set(matchRef,{...draft,status:'finished',result:receipt.result,quiz,revision:draft.revision+1,updatedAtMs:at});
           tx.set(ref(db,C.rooms,live.id),next);tx.set(memberRef,pointer(uid,null));saveReceipt(live.id);
           writeDiscovery(tx,publicIndex,next,at);return {room:null};

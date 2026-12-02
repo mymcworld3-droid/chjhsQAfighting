@@ -594,3 +594,53 @@ test('B17 actual D1 concurrent terminal writes and bounded cursor pagination wit
   await assert.rejects(H.list(db,'u1',{cursor:'invalid'}),e=>e.status===400);
   await assert.rejects(H.list(db,'missing',{}),e=>e.status===403);
 });
+
+// B18 series score and consent are room-local; old receipts remain readable.
+async function rematch(h,uid='u1',action='rematch-offer',data={},store=h.db){
+  const r=(await h.run(uid,'status',{},store)).room;
+  return h.run(uid,action,{roomId:r.id,seatId:r.seatId,matchId:r.matchId,
+    ...(action==='rematch-offer'?{expectedRevision:r.revision}:{offerId:r.rematch?.id}),...data},store);
+}
+test('B18 rematch requires peer consent; cancel, decline, expiry and old seat protection',async()=>{
+  const h=await setup();h.set(at+180000);await h.state('u1');
+  const prior=structuredClone(match(h)),oldSeat=h.inputs.u1.seatId;
+  const offer=await rematch(h);assert.equal(offer.room.rematch.offeredBySelf,true);
+  await assert.rejects(rematch(h,'u1','rematch-accept'),e=>e.status===403);
+  await rematch(h,'u2','rematch-decline');assert.equal((await h.run('u1','status')).room.rematch,null);
+  await rematch(h);await rematch(h,'u1','rematch-cancel');
+  await rematch(h);h.set(at+210000);assert.equal((await h.run('u2','status')).room.rematch,null);
+  await assert.rejects(rematch(h,'u2','rematch-accept',{offerId:offer.room.rematch.id}),e=>e.status===409);
+  await rematch(h);const next=(await rematch(h,'u2','rematch-accept')).room;
+  assert.notEqual(next.matchId,h.room.matchId);assert.equal(next.series.played,0);
+  const m=h.db.records.get(C.matches+'/'+next.matchId);assert.equal(m.realtime.startedAtMs,at+210000);
+  assert.deepEqual(m.realtime.actors.map(a=>[a.hp,a.maxHp,a.stamina,a.shield]),[[2000,2000,10,0],[2000,2000,10,0]]);
+  assert.deepEqual(match(h),prior);
+  await assert.rejects(h.run('u1','leave',{roomId:h.room.id,seatId:oldSeat}),e=>e.status===409);
+  assert.equal((await h.state('u1')).phase,'finished');
+  assert.equal((await R.perform(h.db,'u1',{action:'list-history'},{now:h.clock})).history.length,1);
+});
+test('B18 both sides and repeated same operation on separate D1 instances create exactly one next match',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,displayName:uid,stats:{attack:200,maxHp:1000,totalScore:10,gold:123}});
+  const h=await setup(db);h.set(at+180000);await h.state('u1');await rematch(h);
+  const peer=(await h.run('u2','status')).room,body={action:'rematch-accept',operationId:op(),roomId:peer.id,seatId:peer.seatId,matchId:peer.matchId,offerId:peer.rematch.id};
+  const [a,b]=await Promise.all([R.perform(db,'u2',body,{now:h.clock}),R.perform(other,'u2',body,{now:h.clock})]);
+  assert.equal(a.room.matchId,b.room.matchId);assert.equal([a,b].filter(x=>x.replayed).length,1);
+  const current=(await h.run('u1','status',{},other)).room;
+  assert.equal(current.matchId,a.room.matchId);assert.notEqual(current.seatId,h.inputs.u1.seatId);
+  assert.equal((await db.collection(C.matches).limit(10).get()).docs.length,2);
+  assert.equal((await require('../sparring-history.cjs').list(db,'u1',{})).history.length,1);
+});
+test('B18 series score early wins, draws, and fixed game cap',()=>{
+  const Series=require('../sparring-series.cjs');
+  for(const series of ['single','bo3','bo5']){
+    const room={settings:{series},members:[{uid:'u1'},{uid:'u2'}]};
+    const cap={single:1,bo3:3,bo5:5}[series],needed=Math.ceil(cap/2);let r=room;
+    for(let i=0;i<needed;i++)r=Series.finish(r,{winner:'u1'});
+    assert.equal(r.seriesScore.complete,true);assert.equal(r.seriesScore.winner,'u1');assert.equal(r.seriesScore.played,needed);
+    r=room;for(let i=0;i<cap;i++)r=Series.finish(r,{winner:'draw'});
+    assert.equal(r.seriesScore.winner,'draw');assert.equal(r.seriesScore.draws,cap);
+    assert.throws(()=>Series.finish(r,{winner:'u2'}));
+  }
+});

@@ -26,7 +26,7 @@ test('verified turn-based contract and provisional realtime defaults',()=>{
 test('only stage-appropriate settings accepted; no authority fields from input',()=>{
   const input={battleMode:'realtime',powerMode:'free',mapId:'ruins'};
   assert.deepEqual(S.normalizeSettings(input),{...input,format:'1v1',series:'single'});
-  for(const bad of [{format:'2v2'},{series:'bo3'},{mapId:'unknown'},{battleMode:'pvp'},
+  for(const bad of [{format:'2v2'},{series:'bo7'},{mapId:'unknown'},{battleMode:'pvp'},
     {powerMode:'admin'},{durationMs:1},{atk:9999},JSON.parse('{"__proto__":{}}'),[],null]){
     assert.throws(()=>S.normalizeSettings(bad));
   }

@@ -43,7 +43,7 @@ function normalizeSettings(input={}) {
   fields(input,Object.keys(DEFAULT_SETTINGS));
   const s = {...DEFAULT_SETTINGS,...input};
   enumValue(s.battleMode,BATTLE_MODES); enumValue(s.powerMode,POWER_MODES);
-  enumValue(s.mapId,MAP_IDS); enumValue(s.format,['1v1']); enumValue(s.series,['single']);
+  enumValue(s.mapId,MAP_IDS); enumValue(s.format,['1v1']); enumValue(s.series,['single','bo3','bo5']);
   return s;
 }
 function createRoom({roomId,hostUid,visibility='private',settings={},now}) {

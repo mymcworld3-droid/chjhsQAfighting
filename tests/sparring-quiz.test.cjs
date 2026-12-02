@@ -304,3 +304,17 @@ test('B17 turn-based lazy leave settlement writes matching history without priva
   assert.ok(a.history[0].durationMs>0);
   assert.deepEqual(Object.keys(a.history[0]).sort(),['receiptId','opponentName','battleMode','powerMode','mapId','finishedAtMs','durationMs','outcome'].sort());
 });
+
+test('B18 turn-based fresh match resets quiz and retains series score and old receipt',async()=>{
+  const h=await setup(database(),{series:'bo3'});await h.state('u1');h.set(at+7000000);
+  await h.state('u1');
+  const a=(await h.run('u1','status')).room;
+  assert.equal(a.series.played,1);assert.equal(a.series.draws,1);assert.equal(a.series.complete,false);
+  const offer=(await h.run('u1','rematch-offer',{roomId:a.id,seatId:a.seatId,matchId:a.matchId,expectedRevision:a.revision})).room;
+  const b=(await h.run('u2','status')).room;
+  const next=(await h.run('u2','rematch-accept',{roomId:b.id,seatId:b.seatId,matchId:b.matchId,offerId:offer.rematch.id})).room;
+  assert.notEqual(next.matchId,a.matchId);assert.equal(next.series.played,1);
+  const state=await V.state(h.db,'u2',{matchId:next.matchId,seatId:next.seatId},h.opts);
+  assert.equal(state.round,1);assert.deepEqual(state.players.map(p=>p.stamina),[2,2]);
+  assert.equal((await h.state('u1')).battle.settlement.winner,'draw');
+});
