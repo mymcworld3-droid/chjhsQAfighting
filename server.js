@@ -1585,4 +1585,15 @@ const httpServer = app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
 });
 
-require('./sparring-invite-websocket.cjs').attach(httpServer,{hub:invitationHub});
+// Only this fixed, authenticated sparring payload can reach the shared quiz
+// generator through the socket. No arbitrary HTTP proxy or trusted bank target.
+async function generateSparringSocketQuestion(body,token){
+    const req={body:{quizMode:'sparring',matchId:body.matchId,seatId:body.seatId},get:name=>String(name).toLowerCase()==='authorization'?'Bearer '+token:undefined};
+    let status=200,reply=null;
+    const res={status(code){status=code;return this;},json(data){reply=data;return this;}};
+    try{await generateQuiz(req,res);}
+    finally{const lease=req.__sparringQuizLease;if(lease)await sparringQuiz.release(lease.db,lease.uid,lease);}
+    if(status>=400||!reply||reply.error)throw Object.assign(Error(reply?.error||'切磋出題暫時無法使用'),{status:status>=400?status:503});
+    return reply;
+}
+require('./sparring-invite-websocket.cjs').attach(httpServer,{hub:invitationHub,generateQuestion:generateSparringSocketQuestion});
