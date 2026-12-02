@@ -1,7 +1,7 @@
 import './tactical-rules.js?v=20261116-pve-v4';
-import './tactical-animation.js?v=20261202-sword-vfx-v3';
+import './tactical-animation.js?v=20261202-time-straight-v1';
 import './tactical-demo-rules.js';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sword-vfx-v3';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261202-time-straight-v1';
 
 // An isolated, read-only arena. This controller never calls the battle API.
 export class EnemyDemo{
