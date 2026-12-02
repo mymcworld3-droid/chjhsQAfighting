@@ -98,7 +98,8 @@ test('weekly task display uses same claim pathway, keyboard tab and independent 
  assert.match(ui,/quest-tab-weekly/);
  assert.match(ui,/quest-weekly-dot/);
  assert.match(ui,/kind === 'weekly'/);
- assert.match(ui,/weeklyKey:snapshot.weeklyKey/);
+ assert.match(ui,/const date=snapshot.date, weeklyKey=snapshot.weeklyKey/);
+ assert.match(ui,/request\('\/api\/quests\/claim',\{kind,id:q.id,date,weeklyKey\}\)/);
  assert.match(ui,/週一 00:00/);
  assert.match(backend,/request.kind === 'weekly'/);
  assert.match(training,/recordEvent\(patch.questProgress, 'correction'\)/);
