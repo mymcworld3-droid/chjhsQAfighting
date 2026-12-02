@@ -1,16 +1,25 @@
 // Authenticated transport only; no boot or persistent state.
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
 import {readRoomEvents} from './data/room-event-stream.js';
+import {configureSocket,socketEnabled,socketRequest,watchRoom,subscribeInviteChanges} from './sparring-socket.js';
+export {subscribeInviteChanges};
 export const currentSparringUid=()=>getMainUser()?.uid||'';
 export async function sparringCapabilities(signal){
   const uid=currentSparringUid();if(!uid)return null;
   const response=await authenticatedMainFetch('/api/sparring/capabilities',{signal});
   const data=await response.json();
-  return response.ok&&uid===currentSparringUid()&&data?.enabled===true&&typeof data?.pilot==='boolean'&&JSON.stringify(data.powerModes)==='["fair"]'?{uid,pilot:data.pilot,fairOnly:true}:null;
+  const capability=response.ok&&uid===currentSparringUid()&&data?.enabled===true&&typeof data?.pilot==='boolean'&&JSON.stringify(data.powerModes)==='["fair"]'?{uid,pilot:data.pilot,fairOnly:true,websocket:data.websocket===true}:null;
+  if(typeof configureSocket==='function'&&uid===currentSparringUid())configureSocket(capability?.websocket===true);
+  return capability;
 }
 export async function requestRoom(action,payload={},signal){
   const uid=getMainUser()?.uid;
   if(!uid)throw Object.assign(new Error('請先登入'),{status:401});
+  if(action!=='list-history'&&typeof socketEnabled==='function'&&socketEnabled()){
+    const data=await socketRequest('room',{...payload,action},signal);
+    if(currentSparringUid()!==uid)throw Object.assign(Error('登入帳號已切換'),{status:401});
+    return {...data,room:data.room?{...data.room,viewerUid:uid}:null};
+  }
   const response=await authenticatedMainFetch('/api/sparring/room',{
     method:'POST',body:JSON.stringify({...payload,action}),signal
   });
@@ -23,6 +32,9 @@ export async function requestRoom(action,payload={},signal){
 export function subscribeRoom(room,onRoom,onError,onEnded){
   const uid=currentSparringUid(),id=room.id,seatId=room.seatId;
   if(!uid||room.viewerUid!==uid)throw Object.assign(Error('登入帳號已切換'),{status:401});
+  if(typeof socketEnabled==='function'&&socketEnabled()){
+    let stop=()=>{};stop=watchRoom(room,onRoom,error=>{if([401,403,404,410].includes(error.status)){stop();onEnded?.(error);}else onError?.(error);});return stop;
+  }
   let stopped=false,controller=null,timer=null,delay=1000,failures=0,last=-1;
   const stop=()=>{stopped=true;clearTimeout(timer);controller?.abort();};
   async function connect(){
