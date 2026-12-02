@@ -242,3 +242,10 @@
 #page-gameplay #gameplay-sparring-entry[data-sp-launcher]>i{color:#cdb27a}
 #page-gameplay #gameplay-sparring-entry[data-sp-launcher] small{font-size:11px;color:#c6bba5}
 @media(orientation:landscape){#page-gameplay #gameplay-sparring-entry[data-sp-launcher]{min-height:clamp(40px,9vh,64px);padding:8px clamp(7px,1.4vh,16px)}#page-gameplay #gameplay-sparring-entry[data-sp-launcher] small{display:none}}
+
+/* Sparring is a sibling of the weapon atlas, never a dialog/top-layer element. */
+#page-gameplay .gameplay-shell[data-sparring-active="true"]>.gameplay-atlas{display:none!important}
+#page-gameplay .gameplay-shell[data-sparring-active="true"] #gameplay-sparring-entry{background:linear-gradient(115deg,#f0d9a0,#c6a46a);border-color:#f6dfaa;color:#3c2b18}
+#page-gameplay .gameplay-shell[data-sparring-active="true"] #gameplay-sparring-entry>i{color:#654b25}
+@media(orientation:landscape){#page-gameplay .gameplay-shell[data-sparring-active="true"]>#sparring-lobby{grid-area:atlas;align-self:start;max-width:100%;margin:0}}
+@media(orientation:portrait){#page-gameplay .gameplay-shell[data-sparring-active="true"]>:is(.gameplay-heading,.gameplay-entries){display:none!important}#page-gameplay .gameplay-shell[data-sparring-active="true"]{grid-template-rows:auto;gap:0;padding:8px}#page-gameplay .gameplay-shell[data-sparring-active="true"]>#sparring-lobby{margin:0}}

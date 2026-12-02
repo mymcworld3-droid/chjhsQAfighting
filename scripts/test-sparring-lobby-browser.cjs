@@ -7,7 +7,7 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
       const page=await context.newPage(),errors=[],api=[];
       page.on('pageerror',e=>errors.push(e.message));
       page.on('request',r=>{if(/\/api\//.test(r.url()))api.push(r.url());});
-      await page.route(base+'/sparring-a1-test',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles/gameplay-page.css"></head><body><section id="page-gameplay"><div class="gameplay-shell"><div class="gameplay-entries"><button id="existing">武器副本</button></div></div></section><div id="friend"></div></body></html>'}));
+      await page.route(base+'/sparring-a1-test',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles/gameplay-page.css"></head><body><section id="page-gameplay"><div class="gameplay-shell"><div class="gameplay-entries"><button id="existing" aria-pressed="true">武器副本</button></div><section class="gameplay-atlas" id="test-atlas">武器副本地圖</section></div></section><div id="friend"></div></body></html>'}));
       await page.goto(base+'/sparring-a1-test');
       await page.evaluate(async()=>{window.__sp=await import('/cultivation/sparring-lobby.js');});
       assert.equal(await page.locator('#gameplay-sparring-entry').count(),0,'module import alone is dark');
@@ -16,7 +16,11 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
       await page.locator('#gameplay-sparring-entry').click();
       const root=page.locator('#sparring-lobby');
       assert.equal(await root.isVisible(),true);
-      const bounds=await root.boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=viewport.width+.5&&bounds.y+bounds.height<=viewport.height+.5);
+      const bounds=await root.boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=viewport.width+.5);
+      assert.deepEqual(await root.evaluate(el=>({tag:el.tagName,parent:el.parentElement.className,fixed:getComputedStyle(el).position==='fixed',modal:el.matches(':modal')})),{tag:'SECTION',parent:'gameplay-shell',fixed:false,modal:false});
+      assert.equal(await page.locator('#test-atlas').isVisible(),false);
+      if(viewport.width>viewport.height){await page.locator('#existing').click();assert.equal(await root.isVisible(),false);await page.locator('#gameplay-sparring-entry').click();}
+      assert.equal(await root.isVisible(),true);
       await root.locator('[data-sp="create"]').click();
       await root.locator('select[name="battleMode"]').selectOption('realtime');
       assert.match(await root.locator('[data-sp-rules]').textContent(),/每秒恢復 1 點/);
@@ -31,6 +35,7 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
       await root.locator('#sp-code').fill('TEST123');await root.locator('[data-sp-join] button').click();assert.match(await root.locator('.sp-notice').textContent(),/不會加入房間/);
       await root.locator('[data-sp-tab="history"]').click();assert.equal(await root.locator('[data-sp-view="history"]').isVisible(),true);
       await page.keyboard.press('Escape');assert.equal(await root.isVisible(),false);
+      assert.equal(await page.locator('.gameplay-shell').getAttribute('data-sparring-active'),null);
       assert.equal(await page.evaluate(()=>document.activeElement.id),'gameplay-sparring-entry');
       await page.evaluate(()=>window.dispatchEvent(new CustomEvent('xiuxian:sparring-friend-profile',{detail:{container:document.querySelector('#friend'),uid:'u2',name:'<b>道友</b>'}})));
       await page.locator('[data-sp-friend-entry]').click();assert.equal(await root.locator('[data-sp-view="friends"]').isVisible(),true);

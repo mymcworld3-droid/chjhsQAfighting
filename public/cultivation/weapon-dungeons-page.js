@@ -250,7 +250,7 @@ function selectCategory(category='weapon'){
   atlas.innerHTML=atlasMarkup(atlasCategory);
   for(const [id,key] of [['gameplay-weapon-dungeon-entry','weapon'],['gameplay-sandbox-entry','sandbox'],['gameplay-dungeon-entry','coop']]){
     const button=document.getElementById(id);
-    if(landscape())button?.setAttribute('aria-pressed',String(key===atlasCategory));
+    if(landscape())button?.setAttribute('aria-pressed',String(atlas.parentElement?.dataset.sparringActive!=='true'&&key===atlasCategory));
     else button?.removeAttribute?.('aria-pressed');
   }
 }

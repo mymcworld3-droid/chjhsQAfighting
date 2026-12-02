@@ -20,7 +20,7 @@ test('A1 preview settings align with A0 server contract and reject unreleased ma
 });
 test('A1 preview reuses existing entry class and does not expose active controls or fake rooms',()=>{
   assert.match(src,/#page-gameplay \.gameplay-entries/);assert.match(src,/gameplay-dungeon-entry/);
-  assert.match(src,/root\.showModal\(\)/);assert.match(src,/尚未建立房間/);
+  assert.doesNotMatch(src,/showModal\(|createElement\('dialog'\)/);assert.match(src,/shell\.append\(root\)/);assert.match(src,/尚未建立房間/);
   assert.match(src,/雙方同時各答兩題/);assert.match(src,/不會發送通知/);
   assert.match(read('public/cultivation/player-profile.js'),/if \(alreadyFriend\) window\.dispatchEvent\(new CustomEvent\('xiuxian:sparring-friend-profile'/);
   const css=read('public/styles/sparring-lobby.css');
@@ -35,4 +35,13 @@ test('R2 static expedition launcher survives unavailable authorization and only 
   assert.match(main,/loadSparringPilotSafely\(\{open:true\}\)/);
   assert.match(src,/launcher\.replaceWith\(entry\)/);
   assert.match(src,/entry\.replaceWith\(launcher\)/);
+});
+
+test('R3 sparring stays in expedition content and never opens a modal',()=>{
+  const css=read('public/styles/sparring-lobby.css'),layout=read('public/styles/gameplay-page.css');
+  assert.match(src,/createElement\('section'\);root\.id='sparring-lobby'/);
+  assert.match(src,/shell\.dataset\.sparringActive='true'/);
+  assert.match(src,/delete shell\.dataset\.sparringActive/);
+  assert.doesNotMatch(css,/position:fixed|::backdrop/);
+  assert.match(layout,/data-sparring-active="true"\]>\.gameplay-atlas\{display:none!important\}/);
 });
