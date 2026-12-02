@@ -24,6 +24,7 @@ import {EnemyDemo} from './tactical-enemy-demo.js?v=20261116-pve-v4';
 import {BeastInspector} from './tactical-beast-inspector.js?v=20261118-phase4-focus-v1';
 import {SealInspector} from './tactical-seal-inspector.js?v=20261119-seal-inspector-v2';
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
+import {socketEnabled,socketRequest,watchMatch} from './sparring-socket.js';
 import {installTacticalKeyboardGuard} from './tactical-keyboard-guard.js';
 import {weaponRailOptions,createActionWheel,placeActionStation,renderWeaponStationLabel,setActionStationCost,installActionStations} from './tactical-wheel-rails.js?v=20261130-weapon-art-v1';
 
@@ -41,6 +42,7 @@ const isDemonDomain=()=>battleChannel==='demon-domain';
 const isSparring=()=>battleChannel==='sparring-preview';
 let sparringRealtime=false;
 const isRealtimeSparring=()=>isSparring()&&sparringRealtime;
+let sparringWatchStop=null;
 let sparringInput=null,sparringAbort=null,sparringRead=false,sparringFailures=0,sparringQuestion=null,sparringRound=0,sparringHudObserver=null;
 // An uncertain mutation retains the original receipt key until confirmed or
 // definitively rejected. Session-local only; never store questions or tokens.
@@ -136,6 +138,7 @@ async function api(path,body,signal){
   else signal?.addEventListener('abort',cancel,{once:true});
   const timer=setTimeout(cancel,maxMs);
   try{
+    if(path.startsWith('/api/sparring/')&&typeof socketEnabled==='function'&&socketEnabled())return await socketRequest(path.slice('/api/sparring/'.length),body,controller.signal,maxMs);
     const response=await authenticatedMainFetch(path,{
       ...(body?{method:'POST',body:JSON.stringify(body)}:{method:'GET'}),
       signal:controller.signal
@@ -2310,7 +2313,7 @@ async function submitPair(){
   }
 }
 function schedule(){
-  clearTimeout(poll);if(isSparring()){if(opened&&!document.hidden&&(state?.status==='active'||sparringPending))poll=setTimeout(()=>void refreshSparring(),Math.min(30000,(isRealtimeSparring()?350:state.phase==='action'?2000:5000)*2**Math.min(sparringFailures,3)));return;}if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
+  clearTimeout(poll);if(isSparring()){if(opened&&!document.hidden&&(state?.status==='active'||sparringPending))poll=setTimeout(()=>void refreshSparring(),Math.min(30000,(isRealtimeSparring()?(typeof socketEnabled==='function'&&socketEnabled()?1000:350):state.phase==='action'?2000:5000)*2**Math.min(sparringFailures,3)));return;}if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
   const key=state.id+':'+state.quizRound;
   if(state.quizRound&&!busy&&!modalOpen&&!renderer?.isAnimating&&canQuestion()&&autoQuizKey!==key){autoQuizKey=key;void question();return;}
   if(state.status==='waiting')poll=setTimeout(()=>{if(!busy)void start();else schedule();},Math.max(6000,retryMs));
@@ -2434,7 +2437,7 @@ async function open(nextMode='pve',options={}){
 function close(){
   if(!root)return;
   clearWeaponToast();
-  if(isSparring()){sparringPending=null;sparringSyncError=false;sparringRetryAt=0;sparringRetryCount=0;sparringRealtime=false;sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
+  if(isSparring()){sparringWatchStop?.();sparringWatchStop=null;sparringPending=null;sparringSyncError=false;sparringRetryAt=0;sparringRetryCount=0;sparringRealtime=false;sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
   removeDungeonPortal();
   warmedCombatAudioRoomId='';
   const completedFirstStage=mode==='pve'&&state?.trial?.stage===1&&state.status==='finished'&&
@@ -2614,6 +2617,15 @@ export async function openSparringPreview({matchId,seatId,battleMode='turnBased'
     if(!valid(e,account)||!isSparring())return false;
     root.hidden=false;document.body.classList.add('tactical-open');
     if(!applySparring(next.state,e,account))throw Error('切磋場次驗證失敗');
+    if(typeof socketEnabled==='function'&&socketEnabled()){
+      sparringWatchStop=watchMatch({...sparringInput,battleMode},snapshot=>{
+        if(!valid(e,account)||!isSparring())return;
+        if(snapshot)applySparring(snapshot,e,account);
+        else void refreshSparring();
+      },error=>{
+        if(valid(e,account)&&isSparring()&&[401,403,404,410].includes(error.status)){close();window.showToast?.(error.message);}
+      });
+    }
     clearInterval(clock);clock=setInterval(updateClock,1000);schedule();void recoverSparringPending();$('[data-close]').focus();return true;
   }catch(error){if(valid(e,account)){close();window.showToast?.(error.message);}return false;}
 }
