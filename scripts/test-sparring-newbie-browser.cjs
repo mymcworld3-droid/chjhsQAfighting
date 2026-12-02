@@ -56,8 +56,19 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     await Promise.all([tile(x,2,3),tile(y,4,3)]);
     for(let i=0;i<30&&stored().realtime.actors.some((a,i)=>a.x!==[2,4][i]);i++)await new Promise(r=>setTimeout(r,100));
     assert.deepEqual(stored().realtime.actors.map(a=>a.x),[2,4]);
+    // The shared server can commit both moves before the two independent
+    // browsers have consumed the replies. Wait for an acknowledged revision
+    // in the attacker before selecting the attack; position updates clear selection.
+    const moveRevision=stored().realtime.revision;
+    await x.page.waitForRequest(req=>{
+      if(!req.url().endsWith('/api/sparring/realtime/state')||req.method()!=='POST')return false;
+      const body=req.postDataJSON();return body.matchId===a.matchId&&Number.isSafeInteger(body.knownRevision)&&body.knownRevision>=moveRevision;
+    });
+    await x.waitForFunction(matchId=>!sessionStorage.getItem('qa-sparring-pending:u1:'+matchId),a.matchId);
+    const attackReply=x.page.waitForResponse(res=>res.url().endsWith('/api/sparring/realtime/attack')&&res.request().method()==='POST');
     await x.evaluate(()=>document.querySelector('.tc-rw-outer [data-wheel-action="attack"]').click());
     await tile(x,4,3);
+    const reply=await attackReply;assert.equal(reply.ok(),true,await reply.text());
     await y.waitForFunction(()=>document.querySelector('[data-sp-vital="self"]').textContent.includes('1,600 / 2,000'));
     await x.screenshot({path:path.join(output,'sparring-b20-newbie-portrait.png')});
     await y.screenshot({path:path.join(output,'sparring-b20-newbie-landscape.png')});
