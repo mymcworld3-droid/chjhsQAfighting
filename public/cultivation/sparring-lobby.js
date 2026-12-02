@@ -22,14 +22,14 @@ const rules=s=>s.battleMode==='turnBased'
   :'不用答題；雙方同時行動，初始與上限體力 10，每秒恢復 1 點，單場 180 秒。';
 const tabs={lobby:'切磋大廳',friends:'好友',history:'對戰紀錄'};
 const fieldNames={visibility:'房間類型',battleMode:'戰鬥方式',powerMode:'戰力設定',mapId:'戰場',series:'賽制'};
-export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,currentUid=null,openBattle=null,pilot=false,fairOnly=pilot}={}){
+export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,currentUid=null,openBattle=null,pilot=false,fairOnly=pilot,invitePopup=null}={}){
   if(!doc?.defaultView)return null;
   if(mounted.has(doc))return mounted.get(doc);
   const target=doc.querySelector('#page-gameplay .gameplay-entries');
   if(!target)return null;
   const win=doc.defaultView;
   const link=doc.createElement('link');link.rel='stylesheet';link.id='sparring-preview-style';
-  link.href='/styles/sparring-lobby.css?v=20261202-online-lobby-v3';doc.head.append(link);
+  link.href='/styles/sparring-lobby.css?v=20261202-online-invite-v4';doc.head.append(link);
   const entry=doc.createElement('button');entry.type='button';entry.id='gameplay-sparring-entry';
   entry.className='gameplay-dungeon-entry';entry.setAttribute('aria-expanded','false');
   entry.setAttribute('aria-controls','sparring-lobby');
@@ -281,11 +281,13 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
         else renderRoom(next);
         if(request.action==='accept')inviteDirty=true;
       }
+      return {ok:true,result};
     }catch(error){
       if(token!==generation||!sameOwner())return;
       if(request===pending&&Number(error?.status)>=400&&Number(error?.status)<500)pending=null;
       if(liveSync&&error?.status===409)restoreAgain=true;
       if(isOpen())announce(error?.message||'切磋房間連線失敗');
+      return {ok:false,error};
     }finally{
       if(token===generation){busy=false;updateBusy();if(restoreAgain&&isOpen()){restoreAgain=false;void restore();}if(inviteDirty&&isOpen()){inviteDirty=false;if(liveSync)void refreshInvitesQuiet();else void send('list-invites');}}
     }
@@ -386,6 +388,27 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   const pageHide=()=>stopSync();
   const pageShow=()=>{if(isOpen()&&sameOwner()){void restore();syncStream();}};
   doc.addEventListener('visibilitychange',visibility);win.addEventListener('pagehide',pageHide);win.addEventListener('pageshow',pageShow);
-  const controller={entry,root,open,close,destroy(){reset();doc.removeEventListener('click',onCategoryClick,true);doc.removeEventListener('keydown',onEscape);win.removeEventListener('xiuxian:sparring-return-lobby',returnLobby);doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pageHide);win.removeEventListener('pageshow',pageShow);win.removeEventListener('xiuxian:sparring-friend-profile',friend);win.removeEventListener('xiuxian:sparring-invite',onInvite);win.removeEventListener('xiuxian:page-switched',pageSwitch);win.removeEventListener('xiuxian:user-data-ready',reset);win.removeEventListener('xiuxian:sparring-auth-changed',authChanged);root.remove();if(launcher&&entry.isConnected)entry.replaceWith(launcher);else entry.remove();link.remove();mounted.delete(doc);}};
+  async function respondInvite(action,inviteId){
+    if(!connected||!sameOwner()||!['accept','decline'].includes(action))throw Error('切磋邀請暫時無法處理');
+    if(busy)throw Error('正在處理其他切磋操作，請稍後重試');
+    if(pending&&(pending.action!==action||pending.payload.inviteId!==inviteId))throw Error('請先完成上次切磋操作');
+    const response=await (pending?execute(pending):send(action,{inviteId}));
+    if(!response?.ok)throw response?.error||Error('切磋邀請操作未完成');
+    if(action==='accept'){
+      if(!response.result?.room)throw Error('切磋房間已失效，請重新查看邀請');
+      const page=doc.getElementById('page-gameplay');
+      if(page&&!page.classList.contains('active-page'))win.switchToPage?.('page-gameplay');
+      open();if(room)renderRoom(room);
+    }
+  }
+  let stopPopup=()=>{};
+  if(connected&&liveSync&&typeof invitePopup==='function'){
+    try{stopPopup=invitePopup(doc,{requestRoom:roomService,currentUid,respondInvite,onInvites:invites=>{
+      if(!sameOwner())return;
+      renderInvites(invites);
+      if(!isOpen()&&invites.some(i=>i.direction==='incoming'))entry.setAttribute('data-sp-unread','true');
+    }});}catch(_){}
+  }
+  const controller={entry,root,open,close,destroy(){stopPopup();reset();doc.removeEventListener('click',onCategoryClick,true);doc.removeEventListener('keydown',onEscape);win.removeEventListener('xiuxian:sparring-return-lobby',returnLobby);doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pageHide);win.removeEventListener('pageshow',pageShow);win.removeEventListener('xiuxian:sparring-friend-profile',friend);win.removeEventListener('xiuxian:sparring-invite',onInvite);win.removeEventListener('xiuxian:page-switched',pageSwitch);win.removeEventListener('xiuxian:user-data-ready',reset);win.removeEventListener('xiuxian:sparring-auth-changed',authChanged);root.remove();if(launcher&&entry.isConnected)entry.replaceWith(launcher);else entry.remove();link.remove();mounted.delete(doc);}};
   mounted.set(doc,controller);return controller;
 }
