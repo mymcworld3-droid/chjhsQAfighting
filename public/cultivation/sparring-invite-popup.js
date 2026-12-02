@@ -1,7 +1,7 @@
 // Independent of the current game page; only active for an authorized account.
 import {getMainUser} from './data/project-repository.js';
 const validInvite=i=>i?.direction==='incoming'&&typeof i.id==='string'&&/^[a-f0-9]{64}$/.test(i.id)&&Number.isFinite(i.expiresAtMs)&&i.expiresAtMs>Date.now();
-export function mountInvitePopup(doc,{requestRoom,currentUid,respondInvite,WebSocketImpl=doc.defaultView.WebSocket,getToken=()=>getMainUser()?.getIdToken()}){
+export function mountInvitePopup(doc,{requestRoom,currentUid,respondInvite,onInvites=()=>{},WebSocketImpl=doc.defaultView.WebSocket,getToken=()=>getMainUser()?.getIdToken()}){
   const win=doc.defaultView,uid=currentUid();
   if(!uid||!WebSocketImpl)return ()=>{};
   const dialog=doc.createElement('dialog');dialog.id='sp-invite-popup';dialog.setAttribute('aria-labelledby','sp-invite-popup-title');
@@ -39,7 +39,7 @@ export function mountInvitePopup(doc,{requestRoom,currentUid,respondInvite,WebSo
       const data=await requestRoom('list-invites',{},controller.signal);
       if(!same()||controller.signal.aborted||request!==controller)return;
       const all=Array.isArray(data.invites)?data.invites:[];
-      items=all.filter(validInvite);
+      items=all.filter(validInvite);onInvites(all);
       // Never reopen a locally dismissed or successfully resolved invitation.
       for(const id of dismissed)if(!all.some(i=>i.id===id))dismissed.delete(id);
       render();
