@@ -17,6 +17,6 @@ function offer(room,now){
 function project(room,uid,now){
   const o=offer(room,now),score=room.seriesScore||empty(),i=room.members.findIndex(m=>m.uid===uid);
   return {series:{played:score.played,selfWins:score.wins[i],opponentWins:score.wins[1-i],draws:score.draws,complete:score.complete,winner:score.complete?(score.winner==='draw'?'draw':score.winner===uid?'win':'loss'):null,maxGames:MAX[room.settings.series||'single']},canRematch:room.status==='finished'&&!(room.returnedUids||[]).length,
-    rematch:o?{id:o.id,expiresAtMs:o.expiresAtMs,offeredBySelf:o.uid===uid}:null};
+    rematch:o?{id:o.id,expiresAtMs:o.expiresAtMs,remainingMs:o.expiresAtMs-now,offeredBySelf:o.uid===uid}:null};
 }
 module.exports={empty,finish,offer,project,OFFER_MS};

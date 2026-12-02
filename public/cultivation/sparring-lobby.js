@@ -59,7 +59,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   const connected=typeof roomService==='function', liveSync=connected&&typeof subscribeRoom==='function'&&typeof currentUid==='function';
   let owner=liveSync?currentUid():'',streamStop=null,streamKey='',streamEpoch=0,restoreAbort=null,restoreEpoch=0,restoreAgain=false;
   const retired=new Set();let inviteRequest=null,inviteQueued=false;
-  let historyRequest=null,historyCursor=null,historyRows=[];
+  let historyRequest=null,historyCursor=null,historyRows=[],rematchTimer=null;
   function clearHistory(){historyRequest?.abort();historyRequest=null;historyCursor=null;historyRows=[];$('[data-sp-history]').replaceChildren();$('[data-sp="history-more"]').hidden=true;}
   function renderHistory(){
     const list=$('[data-sp-history]');list.replaceChildren();
@@ -88,7 +88,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   const key=r=>r?r.id+':'+r.seatId:'';
   function stopStream(){streamEpoch++;streamStop?.();streamStop=null;streamKey='';}
   function stopRestore(){restoreEpoch++;restoreAbort?.abort();restoreAbort=null;}
-  function stopSync(){stopStream();stopRestore();inviteRequest?.abort();inviteRequest=null;inviteQueued=false;clearHistory();}
+  function stopSync(){clearTimeout(rematchTimer);rematchTimer=null;stopStream();stopRestore();inviteRequest?.abort();inviteRequest=null;inviteQueued=false;clearHistory();}
   function sameOwner(){if(!liveSync||currentUid()===owner)return true;reset();owner=currentUid();return false;}
   function syncStream(){
     if(!liveSync||!root.open||doc.hidden||!room||!owner||!sameOwner()){stopStream();return;}
@@ -152,10 +152,11 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     if(liveSync&&next&&(next.viewerUid!==owner||retired.has(key(next))))return;
     const prior=room,same=key(prior)===key(next);
     if(next&&same&&next.revision<prior.revision){if(background)return;next=prior;}
-    if(background&&next&&same&&next.revision===prior.revision)return;
+    if(background&&next&&same&&next.revision===prior.revision&&next.rematch?.id===prior.rematch?.id)return;
     if(liveSync&&!same){stopStream();if(prior)retired.add(key(prior));}
-    room=next;
+    room=next;clearTimeout(rematchTimer);rematchTimer=null;
     if(!root.open)return;
+    if(room?.rematch){const captured=room.rematch.id;rematchTimer=setTimeout(()=>{if(root.open&&room?.rematch?.id===captured)renderRoom({...room,rematch:null},true);},Math.max(0,Math.min(30000,room.rematch.remainingMs||0)));}
     if(!room){if(prior||!background){editing=null;show('lobby');}updateBusy();return;}
     $('[data-sp-room-title]').textContent=({private:'私人',public:'公開',friends:'好友'}[room.visibility]||'')+'切磋房間';
     $('[data-sp-room-code]').textContent=room.code;
@@ -221,7 +222,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     start.hidden=!connected||!host||reserved;start.disabled=busy||room?.status!=='ready'||!both||!room.members.every(m=>m.ready);
     $('[data-sp="battle-preview"]').hidden=typeof openBattle!=='function'||!reserved||!room.powerCaptured||!['turnBased','realtime'].includes(room.settings.battleMode);
     inviteButton.hidden=!connected||!host||reserved||both;inviteButton.disabled=busy;
-    const rematch=room?.rematch&&room.rematch.expiresAtMs>Date.now()?room.rematch:null;
+    const rematch=room?.rematch||null;
     for(const action of ['offer','accept','decline','cancel']){const button=$('[data-sp="rematch-'+action+'"]');button.hidden=!connected||!room?.canRematch||!(action==='offer'?!rematch:action==='cancel'?rematch?.offeredBySelf:rematch&&!rematch.offeredBySelf);button.disabled=busy;}
     $('[data-sp="retry"]').hidden=!pending;
     $('[data-sp="retry"]').disabled=busy;

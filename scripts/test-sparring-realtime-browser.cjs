@@ -38,7 +38,38 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     await y.locator(root+' [data-modal] [data-exit]').waitFor();
     assert.match(await x.locator(root+' [data-modal]').textContent(),/切磋勝利/);
     assert.match(await y.locator(root+' [data-modal]').textContent(),/切磋落敗/);
-    await x.locator(root+' [data-modal] [data-exit]').click();await y.locator(root+' [data-modal] [data-exit]').click();
+    // Mount the same private lobby transport used in production previews.
+    for(const v of [x,y])await v.evaluate(async()=>{
+      const {mountSparringPreview}=await import('/cultivation/sparring-lobby.js');
+      const {requestRoom,currentSparringUid,subscribeRoom}=await import('/cultivation/sparring-room-client.js');
+      if(!document.querySelector('#page-gameplay .gameplay-entries')){const section=document.createElement('section');section.id='page-gameplay';section.innerHTML='<div class="gameplay-entries"></div>';document.body.append(section);}
+      mountSparringPreview(document,{roomService:requestRoom,currentUid:currentSparringUid,subscribeRoom,openBattle:input=>window.openTacticalCombat('sparring-preview',input)});
+    });
+    for(const v of [x,y])await v.locator(root+' [data-modal] [data-sparring-rematch]').click();
+    const lobby='#sparring-lobby';
+    await x.locator(lobby+' [data-sp="rematch-offer"]').waitFor();
+    await x.locator(lobby+' [data-sp="rematch-offer"]').click();
+    await y.locator(lobby+' [data-sp="rematch-decline"]').click();
+    await x.locator(lobby+' [data-sp="rematch-offer"]').waitFor();
+    await x.locator(lobby+' [data-sp="rematch-offer"]').click();
+    await y.locator(lobby+' [data-sp="rematch-accept"]').click();
+    const fresh=(await run('u2','status')).room;
+    // UI mutation response is asynchronous; wait for server-confirmed new ID.
+    let newRoom=fresh;for(let i=0;i<40&&newRoom.matchId===room.matchId;i++){await new Promise(r=>setTimeout(r,100));newRoom=(await run('u2','status')).room;}
+    assert.notEqual(newRoom.matchId,room.matchId);
+    for(const v of [x,y]){
+      await v.locator(lobby+' [data-sp="battle-preview"]').waitFor();
+      await v.locator(lobby+' [data-sp="refresh-room"]').click();
+      await v.waitForFunction(()=>!document.querySelector('#sparring-lobby [data-sp="refresh-room"]').disabled);
+      await v.locator(lobby+' [data-sp="battle-preview"]').click();
+      await v.locator(root+' canvas').waitFor();
+      await v.waitForFunction(()=>document.querySelector('[data-sp-vital="self"]').textContent.includes('2,000 / 2,000'));
+    }
+    const freshMatch=db.records.get(rooms.COLLECTIONS.matches+'/'+newRoom.matchId);
+    assert.deepEqual(freshMatch.realtime.actors.map(a=>[a.hp,a.stamina,a.shield]),[[2000,10,0],[2000,10,0]]);
+    await V.state(db,'u2',{matchId:newRoom.matchId,seatId:newRoom.seatId},{clock:()=>freshMatch.realtime.deadlineMs});
+    for(const v of [x,y]){await v.locator(root+' [data-modal] [data-exit]').waitFor();assert.match(await v.locator(root+' [data-modal]').textContent(),/平分秋色/);await v.locator(root+' [data-modal] [data-exit]').click();}
+    console.log('B18 browser mutual rematch, decline, fresh match, draw and return passed');
     await x.locator(root).waitFor({state:'hidden'});await y.locator(root).waitFor({state:'hidden'});
     console.log('B16 real browser realtime move/attack, dual HUD, reconnect and settlement passed');
     // Use the same authenticated room endpoint and actual lobby DOM in each browser.
@@ -56,5 +87,5 @@ module.exports=async function({make,db,rooms,assert,path,output}){
       await v.locator('#sparring-lobby [data-sp="close"]').click();
     }
     console.log('B17 real browser private history winner/loser passed');
-  }finally{await x.page.close();await y.page.close();await run('u1','leave',{roomId:r.id,seatId:r.seatId});await run('u2','leave',{roomId:r.id,seatId:b.seatId});}
+  }finally{await x.page.close();await y.page.close();for(const uid of ['u1','u2']){const current=(await run(uid,'status')).room;if(current)await run(uid,'leave',{roomId:current.id,seatId:current.seatId});}}
 };
