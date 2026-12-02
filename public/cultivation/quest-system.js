@@ -317,7 +317,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     // Lock only this receipt, never the whole page. Independent claims queue
     // behind the current network request without blocking navigation.
     if(!serverSnapshot)serverSnapshot=snapshot;
-    pendingClaims.set(key,{uid,q,kind,date,weeklyKey,period});
+    pendingClaims.set(key,{uid,q,kind,date,weeklyKey,period,modal:!!$('quest-dialog')?.open||pathVisible()});
     projectClaims();
     render();
     status('獎勵結算中…',null,'','settling');
@@ -326,7 +326,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   async function drainClaims(){
     if(busy||!pendingClaims.size)return;
     const [key,job]=pendingClaims.entries().next().value;
-    const {uid,q,kind,date,weeklyKey,period}=job;
+    const {uid,q,kind,date,weeklyKey,period,modal}=job;
     if(uid!==getMainUser()?.uid){reconcileAccount();return;}
     busy=true;
     try{
@@ -354,8 +354,12 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
         const options={uid,receiptId:JSON.stringify(['quest',kind,q.id,period,!!q.supplemental]),
           reward,important:false,isCurrent:()=>getMainUser()?.uid===uid};
         try{
-          const host=($('quest-dialog')?.open||pathVisible())?$('quest-reward-receipt'):null;
-          if(!presentation.animateInline(host,options))presentation.celebrate(options);
+          if(modal){
+            const kicker=({path:'仙道任務',daily:'日常任務',weekly:'每週任務',commission:'宗門委託'})[kind]||'修行任務';
+            presentation.showQueued({...options,kicker,title:'任務獎勵入袋',subtitle:q.title,
+              focusTarget:()=>pathVisible()?$('quest-atlas-open'):$('quest-dialog')?.open?$('quest-tab-'+kind.replace('commission','daily')):$('quest-spotlight'),
+              target:()=>$('quest-dialog')?.open||pathVisible()?$('quest-title'):$('quest-spotlight')});
+          }else presentation.celebrate(options);
         }catch(error){console.warn('[Quest] reward presentation unavailable:',error);}
       }else status('獎勵已領取，已同步最新資料。',null,'','claimed');
     }catch(e){

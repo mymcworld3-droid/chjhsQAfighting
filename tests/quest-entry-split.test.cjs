@@ -47,10 +47,10 @@ test('path title, atlas and refresh share one heading row without a stray tab co
  assert.match(css,/#page-path \.quest-heading\{flex-wrap:nowrap/);
 });
 
-test('queued claims keep inline UX but only confirmed server awards animate or update balances',async()=>{
+test('task claims show a queued modal only for confirmed server awards; home claims stay inline',async()=>{
  const vm=require('node:vm');
  const reward={gold:120,weaponDungeonTicket:1},serverReward={gold:80,weaponDungeonTicket:1};
- async function run(kind,{awarded=true,fail=false,stale=false,shown=true,supplemental=false}={}){
+ async function run(kind,{awarded=true,fail=false,stale=false,home=false,supplemental=false}={}){
   let uid='u1',resolveRequest;
   const calls=[],data={stats:{gold:7,totalScore:0}};
   const q={id:'mission',title:'初戰靈獸',claimable:true,complete:true,reward,supplemental};
@@ -61,14 +61,14 @@ test('queued claims keep inline UX but only confirmed server awards animate or u
    claimKey:(k,q,p)=>JSON.stringify([k,q.id,p,!!q.supplemental]),
    projectClaims(){},dirty:false,loadError:'',applyingReward:false,
    reconcileAccount:()=>uid,getMainUser:()=>({uid}),
-   render(){},visible:()=>false,refresh(){},pathVisible:()=>kind==='path',
+   render(){},visible:()=>false,refresh(){},pathVisible:()=>!home&&kind==='path',
    status:(...args)=>calls.push(['status',...args]),rewardText:r=>String(r.gold),
-   $:id=>id==='quest-reward-receipt'?{id}:null,
+   $:id=>id==='quest-dialog'?{open:!home&&kind!=='path'}:id==='quest-reward-receipt'?{id}:null,
    window:{XianxiaQuestRules:{dateKey:()=>snapshot.date,weekKey:()=>snapshot.weeklyKey},
      getCurrentUserData:()=>data,dispatchEvent(){}},
    CustomEvent:class{},console,
    request:(path,body)=>{calls.push(['request',path,body]);return new Promise((resolve,reject)=>{resolveRequest=()=>{if(stale)uid='u2';if(fail)reject(Error('未入帳'));else resolve({awarded,reward:awarded?serverReward:null,balances:{gold:87,totalScore:0},materials:{},quests:snapshot});};});},
-   QARewardPresentation:{show:()=>calls.push(['modal']),animateInline:(host,options)=>{calls.push(['inline',host,options]);return shown;},celebrate:options=>calls.push(['sound',options])}
+   QARewardPresentation:{showQueued:options=>{calls.push(['modal',options]);return true;},celebrate:options=>calls.push(['sound',options])}
   });
   const begin=ui.indexOf('  function claim(q, kind)'),end=ui.indexOf('  function go(',begin);
   assert.ok(begin>=0&&end>begin);
@@ -84,12 +84,14 @@ test('queued claims keep inline UX but only confirmed server awards animate or u
   return {calls,data,pending};
  }
  for(const kind of ['path','daily','weekly','commission']){
-  const {calls,data,pending}=await run(kind),inline=calls.find(c=>c[0]==='inline');
-  assert.equal(calls.filter(c=>c[0]==='inline').length,1);
-  assert.equal(inline[2].reward.gold,80,'use server reward, never optimistic amount');
-  assert.equal(inline[2].isCurrent(),true);
+  const {calls,data,pending}=await run(kind),modal=calls.find(c=>c[0]==='modal');
+  assert.equal(calls.filter(c=>c[0]==='modal').length,1);
+  assert.equal(modal[1].reward.gold,80,'use server reward, never optimistic amount');
+  assert.equal(modal[1].isCurrent(),true);
+  assert.equal(modal[1].subtitle,'初戰靈獸');
+  assert.equal(modal[1].title,'任務獎勵入袋');
   assert.equal(data.stats.gold,87);assert.equal(pending.size,0);
-  assert.equal(calls.some(c=>c[0]==='modal'),false);
+  assert.equal(calls.some(c=>c[0]==='sound'),false);
   assert.equal(calls.some(c=>c[0]==='status'&&c[4]==='claimed'),true);
  }
  for(const opt of [{awarded:false},{fail:true},{stale:true}]){
@@ -98,8 +100,9 @@ test('queued claims keep inline UX but only confirmed server awards animate or u
   if(opt.fail||opt.stale)assert.equal(data.stats.gold,7);
   if(opt.fail)assert.equal(calls.at(-1)[4],'unconfirmed');
  }
- const fallback=await run('path',{shown:false});
- assert.equal(fallback.calls.filter(c=>c[0]==='sound').length,1);
+ const home=await run('daily',{home:true});
+ assert.equal(home.calls.filter(c=>c[0]==='sound').length,1);
+ assert.equal(home.calls.filter(c=>c[0]==='modal').length,0);
  const supplemental=await run('path',{supplemental:true});
- assert.deepEqual(JSON.parse(supplemental.calls.find(c=>c[0]==='inline')[2].receiptId),['quest','path','mission','path',true]);
+ assert.deepEqual(JSON.parse(supplemental.calls.find(c=>c[0]==='modal')[1].receiptId),['quest','path','mission','path',true]);
 });
