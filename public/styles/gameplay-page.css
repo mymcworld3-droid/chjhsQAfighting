@@ -254,3 +254,28 @@
 @media(orientation:landscape){
   #page-gameplay .gameplay-shell:not([data-atlas-ready="true"])>:is(.gameplay-entries,.gameplay-atlas,#sparring-lobby){grid-area:auto}
 }
+
+/* Full-bleed expedition surface: use the main flex area's actual available
+   height, rather than a viewport estimate with a second navigation deduction.
+   The fixed 64px navigation rail and hardware safe area stay reserved. */
+html body.ui-cleanup > main:has(> #page-gameplay.active-page:not(.hidden)){
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;
+}
+html body.ui-cleanup #page-gameplay.gameplay-page.active-page:not(.hidden){
+  display:flex;
+  flex-direction:column;
+  flex:1 0 auto;
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding-bottom:0!important;
+  border-radius:0!important;
+}
+html body.ui-cleanup #page-gameplay.gameplay-page.active-page:not(.hidden) > .gameplay-shell{
+  flex:1 0 auto;
+  min-height:0!important;
+  border-radius:0!important;
+}
