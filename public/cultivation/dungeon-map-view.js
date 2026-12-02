@@ -46,7 +46,7 @@ import {dungeonEnvironmentPlan} from './dungeon-environment-effects.js';
 import {dungeonBossTransition} from './dungeon-boss-visuals.js';
 import './tactical-threat-visuals.js';
 import {dungeonThreatPlan,dungeonIncomingDamage} from './dungeon-threat-plan.js';
-import {dungeonAnimationEvents,paintDungeonScene,drawDungeonHitNumbers} from './dungeon-skill-animation.js?v=20261129-chain-pace-v1';
+import {dungeonAnimationEvents,paintDungeonScene,drawDungeonHitNumbers} from './dungeon-skill-animation.js?v=20261202-time-straight-v1';
 import {dungeonMovementEvents,sampleDungeonMovement,continueDungeonMovement,previewDungeonMovement} from './dungeon-movement-animation.js?v=20261129-chain-pace-v1';
 import {dungeonEnemyReactionEvents} from './dungeon-enemy-animation.js';
 
@@ -2228,7 +2228,7 @@ class DungeonMapView{
       const weavePlayed=entry.scene.weaponTimeline&&globalThis.QAWeaponEffects.advanceWeaveSound(entry.scene.weaponTimeline,entry.scene.skill,
         elapsed,entry.playedWeaveCues||=new Set(),(id,opts)=>{try{window.QAGameAudio?.play(id,opts);}catch(_){}},this.room?.id+':'+key);
       const timePlayed=entry.scene.weaponTimeline&&globalThis.QAWeaponEffects.advanceTimeSound(entry.scene.weaponTimeline,entry.scene.skill,
-        elapsed,entry.playedTimeCues||=new Set(),(id,opts)=>{try{window.QAGameAudio?.play(id,opts);}catch(_){}},this.room?.id+':'+key);
+        p*entry.scene.weaponTimeline.durationMs,entry.playedTimeCues||=new Set(),(id,opts)=>{try{window.QAGameAudio?.play(id,opts);}catch(_){}},this.room?.id+':'+key);
       if(!prismPlayed&&!bellPlayed&&!weavePlayed&&!timePlayed&&!entry.soundPlayed&&p>=(firstImpact===undefined?.38:firstImpact/entry.scene.weaponTimeline.durationMs)){
         entry.soundPlayed=true;
         if(entry.scene.hits?.some(hit=>hit.damage>0))
