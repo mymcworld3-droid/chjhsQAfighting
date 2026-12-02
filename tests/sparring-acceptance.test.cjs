@@ -113,3 +113,69 @@ for(const mapId of S.MAP_IDS)test('B20 full 1v1 '+[entry,battleMode,powerMode,ma
   assert.deepEqual((await H.list(db,'u3',{})).history,[]);
   assert.deepEqual(permanent(db),before);
 });
+
+for(const series of ['bo3','bo5'])test('B20 full cross-D1 '+series+' series, competing tabs, seat rotation and immutable history',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,displayName:uid,stats:{attack:200,maxHp:1000,totalScore:0,gold:123},profile:{educationLevel:'高中一年級'},questProgress:{test:1}});
+  const users=()=>Promise.all(['u1','u2'].map(async uid=>(await db.doc('users/'+uid).get()).data()));
+  const before=await users();let now=at;const clock=()=>now;
+  const run=(uid,action,data={},store=db)=>R.perform(store,uid,{action,...(action==='status'?{}:{operationId:op()}),...data},{now:clock});
+  const a=(await run('u1','create',{settings:{battleMode:'realtime',powerMode:'free',series}})).room;
+  const b=(await run('u2','join',{code:a.code},other)).room;
+  for(const [uid,store] of [['u1',db],['u2',other]]){
+    const r=(await run(uid,'status',{},store)).room;
+    await run(uid,'ready',{roomId:r.id,seatId:r.seatId,settingsVersion:r.settingsVersion,readyVersion:r.readyVersion,ready:true},store);
+  }
+  const host=(await run('u1','status')).room;
+  const start=(await run('u1','start',{roomId:host.id,seatId:host.seatId,expectedRevision:host.revision})).room;
+  let matchId=start.matchId,inputs={u1:{matchId,seatId:host.seatId},u2:{matchId,seatId:b.seatId}};
+  const count=series==='bo3'?3:5,receipts=[];
+  const outcomes=series==='bo3'?['u1','draw','u2']:['u1','draw','u2','draw','u1'];
+  for(let i=0;i<count;i++){
+    const startTime=now,old=structuredClone(inputs);
+    const read=(uid,store=db)=>V.state(store,uid,inputs[uid],{clock});
+    const first=await read('u1');
+    assert.deepEqual(first.actors.map(a=>a.stamina),[10,10]);
+    if(outcomes[i]!=='draw'){
+      const body={...inputs.u1,x:2,y:3,expectedPositionRevision:0,operationId:op()};
+      const both=await Promise.all([V.move(db,'u1',body,{clock}),V.move(other,'u1',body,{clock})]);
+      assert.equal(both.filter(v=>v.replayed).length,1);
+      await assert.rejects(V.move(other,'u1',{...body,operationId:op(),x:3},{clock}),e=>e.status===409);
+      await V.move(other,'u2',{...inputs.u2,x:4,y:3,expectedPositionRevision:0,operationId:op()},{clock});
+      const uid=outcomes[i],target=uid==='u1'?4:2;
+      const hit={...inputs[uid],x:target,y:3,skillId:'attack',expectedPositionRevision:1,operationId:op()};
+      const responses=await Promise.all([V.attack(db,uid,hit,{clock}),V.attack(other,uid,hit,{clock})]);
+      assert.equal(responses.filter(v=>v.replayed).length,1);
+      now+=1000;await read('u1',other);
+    }
+    now=startTime+180000;
+    const [endA,endB]=await Promise.all([read('u1'),read('u2',other)]);
+    assert.deepEqual(endA.settlement,endB.settlement);assert.equal(endA.settlement.winner,outcomes[i]);
+    receipts.push(endA.settlement);
+    const roomA=(await run('u1','status')).room;
+    assert.equal(roomA.series.played,i+1);assert.equal(roomA.series.complete,i===count-1);
+    assert.equal(roomA.series.draws,outcomes.slice(0,i+1).filter(v=>v==='draw').length);
+    if(i===count-1){
+      assert.equal(roomA.series.winner,series==='bo3'?'draw':'win');break;
+    }
+    const offer=(await run('u1','rematch-offer',{roomId:roomA.id,seatId:roomA.seatId,matchId,expectedRevision:roomA.revision})).room;
+    const peer=(await run('u2','status',{},other)).room;
+    const accept={roomId:peer.id,seatId:peer.seatId,matchId,offerId:offer.rematch.id,operationId:op()};
+    const next=await Promise.all([run('u2','rematch-accept',accept,db),run('u2','rematch-accept',accept,other)]);
+    assert.equal(next.filter(v=>v.replayed).length,1);assert.equal(next[0].room.matchId,next[1].room.matchId);
+    const newA=(await run('u1','status')).room,newB=(await run('u2','status',{},other)).room;
+    matchId=newA.matchId;assert.notEqual(matchId,old.u1.matchId);
+    inputs={u1:{matchId,seatId:newA.seatId},u2:{matchId,seatId:newB.seatId}};
+    assert.notEqual(inputs.u1.seatId,old.u1.seatId);assert.notEqual(inputs.u2.seatId,old.u2.seatId);
+    await assert.rejects(V.move(other,'u1',{...inputs.u1,seatId:old.u1.seatId,x:2,y:3,expectedPositionRevision:0,operationId:op()},{clock}));
+    assert.deepEqual((await V.state(other,'u1',old.u1,{clock})).settlement,receipts.at(-1));
+  }
+  for(const uid of ['u1','u2']){
+    const history=(await H.list(other,uid,{})).history;
+    assert.equal(history.length,count);
+    assert.equal(new Set(history.map(x=>x.receiptId)).size,count);
+    for(const receipt of receipts)assert.ok(history.some(x=>x.receiptId===receipt.receiptId));
+  }
+  assert.deepEqual(await users(),before);
+});
