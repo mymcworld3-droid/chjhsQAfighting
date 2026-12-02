@@ -219,7 +219,7 @@ async function executeCommit(db,input,context) {
   await tx.commit();
 }
 function registerD1BrowserApi(app,{env=process.env,resolve=role=>adminProject(role),store=role=>getD1Store(role,env)}={}) {
-  app.get('/api/data-config',(_req,res)=>res.set('Cache-Control','no-store').json({backend:env.GAME_DATA_BACKEND||'firestore',pollMs:Math.max(1000,Number(env.D1_POLL_MS)||5000),autoMigration:env.D1_AUTO_MIGRATE_ON_ADMIN_LOGIN!=='0'&&!!env.D1_WORKER_URL&&String(env.D1_SERVICE_TOKEN||'').length>=32}));
+  app.get('/api/data-config',(_req,res)=>res.set('Cache-Control','no-store').json({backend:env.GAME_DATA_BACKEND||'firestore',pollMs:Math.max(1000,Number(env.D1_POLL_MS)||5000),gameRealtime:env.GAME_DATA_BACKEND==='d1'&&env.GAME_REALTIME_DISABLED!=='1',autoMigration:env.D1_AUTO_MIGRATE_ON_ADMIN_LOGIN!=='0'&&!!env.D1_WORKER_URL&&String(env.D1_SERVICE_TOKEN||'').length>=32}));
   app.post('/api/data',async(req,res)=>{
     res.set('Cache-Control','no-store');
     if(env.GAME_DATA_BACKEND!=='d1')return res.status(404).json({error:'資料服務未啟用'});
@@ -235,6 +235,7 @@ function registerD1BrowserApi(app,{env=process.env,resolve=role=>adminProject(ro
       if(!['A','BD','C'].includes(role))throw fail('資料區不符',400,'invalid-argument');
       if(!['read','watch','commit'].includes(input.action))throw fail('未知操作',400,'invalid-argument');
       const db=store(role),target=input.action==='commit'?null:buildTarget(db,input.target);
+      const readTarget=()=>input.action==='read'&&typeof db.readPublic==='function'?db.readPublic(target):target.get();
       let own,initialSnapshot;
       // A-store commits re-read and guard the authoritative role inside executeCommit.
       if(!(input.action==='commit'&&role==='A')){
@@ -242,7 +243,7 @@ function registerD1BrowserApi(app,{env=process.env,resolve=role=>adminProject(ro
         // Share the same fresh snapshot for own-profile reads. Other document reads
         // can travel alongside auth data; serialization still enforces permissions.
         const targetRead=target&&!(target instanceof Query)
-          ?role==='A'&&target.path==='users/'+decoded.uid?ownRead:target.get():null;
+          ?role==='A'&&target.path==='users/'+decoded.uid?ownRead:readTarget():null;
         [own,initialSnapshot]=await Promise.all([ownRead,targetRead]);
       }
       const context={uid:decoded.uid,admin:own?.data()?.isAdmin===true,decoded,betaStorageRequired:env.GAME_DATA_BACKEND==='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED==='1'};
@@ -267,7 +268,7 @@ function registerD1BrowserApi(app,{env=process.env,resolve=role=>adminProject(ro
         if(!snap.exists&&!PUBLIC.has(target.parent.path)&&!['dongtians','dongtianReports','exam_logs','dongtianPlays'].includes(target.parent.path)&&!(target.parent.path==='playerProfiles'&&target.id===context.uid)&&!context.admin)throw fail();
         return serialize(snap);
       };
-      if(input.action==='read')return res.json(format(initialSnapshot||await target.get()));
+      if(input.action==='read')return res.json(format(initialSnapshot||await readTarget()));
       // Validate initial authorization BEFORE opening an SSE response.
       const initial=format(initialSnapshot||await target.get());
       if(req.aborted||res.destroyed||res.writableEnded)return;
