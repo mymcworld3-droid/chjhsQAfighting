@@ -202,8 +202,8 @@ self.addEventListener('fetch', event => {
   const path = relativePath(event.request.url);
   if (!path || path === 'module-versions.json' || path === 'sw.js') return;
   if (event.request.mode === 'navigate') {
-    // 頁面導覽時只核對小型版本表，其後資源皆按各自 hash 命中本機。
-    if (!['index.html','app.html','stage.html'].includes(path)) return;
+    // 頁面導覽時只核對小型版本表；獨立演武頁也必須更新，避免 HTML 與特效模組版本不一致。
+    if (!['index.html','app.html','stage.html','skill-simulator.html'].includes(path)) return;
     event.respondWith((async () => {
       const manifest = await loadManifest(true);
       const documentPath = path === 'app.html' ? 'index.html'
