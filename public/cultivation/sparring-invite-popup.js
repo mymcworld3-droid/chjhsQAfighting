@@ -4,6 +4,7 @@ const validInvite=i=>i?.direction==='incoming'&&typeof i.id==='string'&&/^[a-f0-
 export function mountInvitePopup(doc,{requestRoom,currentUid,respondInvite,onInvites=()=>{},WebSocketImpl=doc.defaultView.WebSocket,getToken=()=>getMainUser()?.getIdToken()}){
   const win=doc.defaultView,uid=currentUid();
   if(!uid||!WebSocketImpl)return ()=>{};
+  const style=doc.createElement('link');style.rel='stylesheet';style.href='/styles/sparring-invite-popup.css?v=20261202-online-invite-v4';doc.head.append(style);
   const dialog=doc.createElement('dialog');dialog.id='sp-invite-popup';dialog.setAttribute('aria-labelledby','sp-invite-popup-title');
   dialog.innerHTML='<header><span class="sp-invite-eyebrow">青雲問道 · 以武會友</span><h2 id="sp-invite-popup-title">切磋邀請</h2></header><p data-invite-name></p><p data-invite-settings></p><p data-invite-time></p><p data-invite-error role="status" aria-live="polite"></p><div class="sp-invite-actions"><button type="button" data-invite="decline">拒絕</button><button type="button" data-invite="accept">接受切磋</button></div><button type="button" data-invite="later">稍後處理</button>';
   doc.body.append(dialog);
@@ -87,7 +88,7 @@ export function mountInvitePopup(doc,{requestRoom,currentUid,respondInvite,onInv
   const auth=()=>{if(!same())destroy();};
   const resume=()=>{if(same()&&!doc.hidden){blocked=false;void connect();scheduleRefresh();}};
   const legacyHint=()=>{if(!healthy)scheduleRefresh();};
-  function destroy(){if(stopped)return;stopped=true;suspend();doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',suspend);win.removeEventListener('pageshow',resume);win.removeEventListener('xiuxian:sparring-auth-changed',auth);win.removeEventListener('xiuxian:user-data-ready',auth);win.removeEventListener('xiuxian:sparring-invite',legacyHint);dialog.remove();}
+  function destroy(){if(stopped)return;stopped=true;suspend();doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',suspend);win.removeEventListener('pageshow',resume);win.removeEventListener('xiuxian:sparring-auth-changed',auth);win.removeEventListener('xiuxian:user-data-ready',auth);win.removeEventListener('xiuxian:sparring-invite',legacyHint);dialog.remove();style.remove();}
   doc.addEventListener('visibilitychange',visibility);win.addEventListener('pagehide',suspend);win.addEventListener('pageshow',resume);win.addEventListener('xiuxian:sparring-auth-changed',auth);win.addEventListener('xiuxian:user-data-ready',auth);win.addEventListener('xiuxian:sparring-invite',legacyHint);
   void connect();scheduleRefresh();return destroy;
 }
