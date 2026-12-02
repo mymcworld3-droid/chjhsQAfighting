@@ -299,7 +299,16 @@ function view(match,uid,now){
   const serverNowMs=Math.max(now,s.startedAtMs,s.events.at(-1).atMs,...s.actors.map(a=>a.staminaTickMs??s.startedAtMs));
   const elapsedMs=s.phase==='cancelled'?s.cancelledAtMs-s.startedAtMs:
     s.phase==='finished'?s.finishedAtMs-s.startedAtMs:Math.min(DURATION_MS,serverNowMs-s.startedAtMs);
-  return {matchId:match.id,roomId:match.roomId,battleMode:'realtime',phase:s.phase,viewerUid:uid,
+  // A client need not poll an idle battlefield. The next actual server-clock
+  // transition is the earliest deadline, effect, focus expiry or stamina tick.
+  const due=[s.deadlineMs,s.pendingAttack?.resolveAtMs,Combat.nextCore(s)?.at];
+  for(const a of actors){
+    const energy=staminaAt(s,a,serverNowMs);
+    if(energy.stamina<MAX_STAMINA)due.push(energy.staminaTickMs+REGEN_MS);
+    if((a.combat?.focusUntilMs||0)>serverNowMs)due.push(a.combat.focusUntilMs);
+  }
+  const nextSyncAtMs=s.phase==='active'?Math.min(...due.filter(Number.isSafeInteger)):null;
+  return {matchId:match.id,roomId:match.roomId,battleMode:'realtime',phase:s.phase,viewerUid:uid,nextSyncAtMs,
     revision:match.revision,sequence:s.sequence,startedAtMs:s.startedAtMs,deadlineMs:s.deadlineMs,
     durationMs:DURATION_MS,serverNowMs,elapsedMs,remainingMs:s.phase==='active'?DURATION_MS-elapsedMs:0,
     staminaRegenMs:REGEN_MS,maxStamina:MAX_STAMINA,moveCost:MOVE_COST,
