@@ -641,7 +641,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="styles/xianxia-quiet.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup-pages.css?v=20261126-alliance-open-v1">
-    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261202-qingshan-v2-stage3">
+    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261202-qingshan-v2-stage4">
     <link rel="stylesheet" href="styles/learning-page.css?v=20261115-vocabulary-starry-button-space">
     <link rel="stylesheet" href="styles/scene-art-shell.css?v=20261126-warm-ink-gold-v2">
     <link rel="stylesheet" href="styles/shared-controls.css?v=20261125-u08-controls-v1">
@@ -699,7 +699,8 @@ body.xianxia-theme main:has(#page-training.active-page),
             </div>
         </div>
 
-        <div id="page-home" class="page-section hidden px-4 relative">
+        <div id="page-home" class="page-section hidden px-4 relative"><script>/* Home only: read the existing stage scale before loading art. */
+(function(){var h=document.getElementById('page-home');if(!h)return;try{var s=window.parent.QAGameStage.getState(),w=window.parent.innerWidth;if(s&&s.scale>0){h.style.setProperty('--home-v2-hit',Math.ceil(44/s.scale)+'px');h.dataset.homeV2Compact=String(s.mode==='landscape'&&(w<=899||s.scale<.58));h.dataset.homeV2Narrow=String(w<=899);}}catch(_){}})();</script>
             <div class="home-v2-background" aria-hidden="true"><span class="home-v2-mist"></span></div>
             <div class="xianxia-page-heading">
                 <div><div class="xianxia-eyebrow">青雲問道</div><h2>宗門</h2><p>今日修行，由此開始。</p></div>
@@ -806,10 +807,8 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <section id="home-realm-emblem" class="home-realm-emblem" aria-label="目前問道試煉場地生態">
                     <div class="home-realm-disc" data-ecology="preview" data-image-state="ready">
                         <div class="home-v2-scene-mask">
-                        <img id="home-trial-ecology-image" src="assets/home-v2/portal-bamboo-320.webp"
-                             srcset="assets/home-v2/portal-bamboo-320.webp 320w, assets/home-v2/portal-bamboo.webp 640w"
-                             sizes="(orientation: portrait) 220px, 360px" width="640" height="640"
-                             alt="問道試煉場地預覽" decoding="async" loading="lazy">
+                        <img id="home-trial-ecology-image" data-home-v2-initial-art="bamboo" width="640" height="640"
+                             alt="問道試煉場地預覽" decoding="async" loading="lazy"><script>(function(){var h=document.getElementById('page-home'),im=document.getElementById('home-trial-ecology-image');if(!im)return;var compact=h.dataset.homeV2Compact==='true',portrait=window.innerWidth<window.innerHeight;var small='assets/home-v2/portal-bamboo-320.webp',large='assets/home-v2/portal-bamboo.webp';if(!compact){im.sizes=portrait?'220px':'360px';im.srcset=small+' 320w, '+large+' 640w';}im.src=small;})();</script>
                         <span id="home-trial-ecology-name" class="home-ecology-name">問道試煉</span>
                         </div>
                         <span class="home-v2-portal-ring" aria-hidden="true"></span>
@@ -819,7 +818,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <section class="home-practice" aria-label="今日修行">
                     <h3 class="home-section-label">今日修行</h3><div id="home-answer-bonus" class="home-answer-bonus" aria-live="polite" hidden></div>
         <div class="xiuxian-quick-actions" aria-label="修行快捷入口">
-<button id="btn-home-start" type="button" onclick="startQuizFlow()" class="xiuxian-quick-btn group">
+<button id="btn-home-start" type="button" onclick="startQuizFlow()" class="xiuxian-quick-btn group"><span class="home-v2-cta-glow" aria-hidden="true"></span>
                     <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center group-hover:bg-blue-500/40 transition border border-blue-500/30">
                         <i class="fa-solid fa-scroll text-blue-400 text-lg group-hover:scale-110 transition-transform"></i>
                     </div>

@@ -26,10 +26,56 @@ function refreshSpiritStones(){
   const label=valid?formatStones.format(Math.floor(amount)):'—';
   if(balance.textContent!==label)balance.textContent=label;
   host.dataset.balanceLoaded=valid?'true':'false';
+  host.dataset.homeV2Long=String(label.length>15);
 }
 // Art-only loading: no extra API, polling or gameplay gates. The request token
 // rejects old decodes, including account changes and rapid trial transitions.
 const previewSizes='(orientation: portrait) 220px, 360px';
+function compactArt(){return $('page-home')?.dataset?.homeV2Compact==='true';}
+function syncHomeViewport(){
+  const root=$('page-home');if(!root)return;
+  try{
+    const state=window.parent?.QAGameStage?.getState(),w=window.parent?.innerWidth;
+    if(!state||!(state.scale>0))return;
+    const compact=String(state.mode==='landscape'&&(w<=899||state.scale<.58));
+    const changed=root.dataset.homeV2Compact!==compact;
+    root.dataset.homeV2Compact=compact;root.dataset.homeV2Narrow=String(w<=899);
+    root.style.setProperty('--home-v2-hit',Math.ceil(44/state.scale)+'px');
+    if(changed&&loadedPreview){previewImageKey='';renderPreviewImage(loadedPreview);}
+  }catch(_){/* Same-origin stage unavailable: keep logical sizing. */}
+}
+let realmMotionSnapshot=null,realmMotionPending=null;
+function motionAllowed(){return visible()&&!document.hidden&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;}
+function refreshHomeMotion(){
+  const root=$('page-home');if(!root?.dataset)return;
+  root.dataset.homeV2Motion=motionAllowed()?'on':'off';
+  if(!motionAllowed()){
+    realmMotionPending=null;
+    const panel=$('xiuxian-panel');if(panel?.dataset)delete panel.dataset.homeV2Upgrade;
+  }
+}
+function recordRealmMotion(uid,index,current){
+  const old=realmMotionSnapshot;
+  const valid=!!uid&&!!current&&Number.isInteger(index)&&index>=0;
+  if(!valid||!old||old.uid!==uid){
+    realmMotionPending=null;
+    const panel=$('xiuxian-panel');if(panel?.dataset)delete panel.dataset.homeV2Upgrade;
+  }else if(index!==old.index){
+    realmMotionPending=index>old.index&&motionAllowed()?{uid,from:old.realm,to:current,index}:null;
+  }
+  realmMotionSnapshot=valid?{uid,index,realm:current}:null;
+}
+function onConfirmedRealmBreakthrough(event){
+  // Existing breakthrough event, confirmed against the same current account,
+  // canonical rank and previous observed rank. No inferred change on first load.
+  refreshRealmDecoration();
+  const pending=realmMotionPending,now=realmMotionSnapshot,d=event.detail;
+  realmMotionPending=null;
+  if(!pending||!now||!motionAllowed()||pending.uid!==currentUid()||now.uid!==pending.uid||now.index!==pending.index)return;
+  const same=(a,b)=>a&&b&&a.name===b.name&&a.sub===b.sub&&a.need===b.need;
+  if(!same(d?.from,pending.from)||!same(d?.to,pending.to))return;
+  const panel=$('xiuxian-panel');if(panel?.dataset)panel.dataset.homeV2Upgrade='true';
+}
 function clearPreviewImage(){
   previewImageRequest++;previewAccountEpoch++;previewImageKey='';previewImageFallback=false;
   const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
@@ -49,7 +95,7 @@ function renderPreviewImage(preview,fallbackOnly=false){
     const loader=new Image();
     loader.decoding='async';
     loader.sizes=previewSizes;
-    loader.srcset=scene.smallImage+' 320w, '+scene.image+' 640w';
+    loader.srcset=compactArt()?'':scene.smallImage+' 320w, '+scene.image+' 640w';
     loader.src=scene.smallImage;
     await loader.decode();
     if(!isCurrent())return;
@@ -158,6 +204,7 @@ function refreshRealmDecoration(){
       current=realms[index]||null;
     }catch(_){}
   }
+  recordRealmMotion(uid,index,current);
   const badge=current&&Object.hasOwn(homeRealmBadges,current.name)?homeRealmBadges[current.name]:null;
   if(badge)slot.dataset.homeV2Badge=badge;else delete slot.dataset.homeV2Badge;
   const pct=bar?.style?.width;
@@ -202,12 +249,23 @@ function init(){
   if(initialized||!$('home-realm-emblem'))return;
   initialized=true;
   const root=$('page-home');
+  syncHomeViewport();refreshHomeMotion();
+  try{
+    const stage=window.parent?.document?.getElementById('game-stage');
+    if(stage&&typeof ResizeObserver==='function')new ResizeObserver(syncHomeViewport).observe(stage);
+  }catch(_){}
+  window.addEventListener('resize',syncHomeViewport,{passive:true});
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',refreshHomeMotion);
+  window.addEventListener('realm-breakthrough',onConfirmedRealmBreakthrough);
+  $('xiuxian-panel')?.addEventListener('animationend',event=>{
+    if(event.animationName==='home-v2-upgrade')delete $('xiuxian-panel').dataset.homeV2Upgrade;
+  });
   root.addEventListener('click',event=>{
     const button=event.target.closest?.('[data-home-action]');
     if(button&&root.contains(button)&&!button.disabled&&button.getAttribute('aria-disabled')!=='true')activate(button.dataset.homeAction);
   });
   for(const name of ['xiuxian:user-data-ready','xiuxian:user-ready','xiuxian:stats-updated','xiuxian:tactical-power-updated','xiuxian:quest-progress-updated'])
-    window.addEventListener(name,update);
+    window.addEventListener(name,event=>{if(name==='xiuxian:user-data-ready'||name==='xiuxian:user-ready'){realmMotionSnapshot=null;realmMotionPending=null;const panel=$('xiuxian-panel');if(panel?.dataset)delete panel.dataset.homeV2Upgrade;}update();});
   window.addEventListener('xiuxian:tactical-trial-updated',event=>{
     if(!currentUid()||event.detail?.uid!==currentUid())return;
     const scene=Ecology.fromBattle({mode:'pve',trial:event.detail.trial,
@@ -236,10 +294,10 @@ function init(){
   window.addEventListener('xiuxian:immortals-updated',refreshRealmDecoration);
   mirrorAlert('quest-ready-dot','quest');
   mirrorAlert('meditation-pending-dot','meditation');
-  const observer=new MutationObserver(()=>{if(visible())update();});
+  const observer=new MutationObserver(()=>{refreshHomeMotion();if(visible())update();else refreshRealmDecoration();});
   observer.observe(root,{attributes:true,attributeFilter:['class']});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
-  window.addEventListener('pageshow',update);
+  document.addEventListener('visibilitychange',()=>{refreshHomeMotion();if(!document.hidden)update();else refreshRealmDecoration();});
+  window.addEventListener('pageshow',()=>{syncHomeViewport();refreshHomeMotion();update();});
   window.addEventListener('focus',update);
   update();
 }

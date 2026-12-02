@@ -1,6 +1,6 @@
-/* 青山仙門 V2.0 / stage 3: approved component skins; frozen geometry and scenery.
+/* 青山仙門 V2.0 / stage 4: approved motion and physical target adaptation.
    Two layouts. The existing DOM IDs, actions, data and shared navigation stay intact.
-   Continuous decorative motion and device review remain stage 4. */
+   Existing fixed game canvas and shared navigation remain unchanged. */
 body.ui-cleanup #page-home{
   width:100%;max-width:1440px!important;margin-inline:auto!important;
   padding:0 0 12px!important;
@@ -497,4 +497,58 @@ body.ui-cleanup #page-home .home-stats .stat-card{animation:none!important;trans
 body.ui-cleanup #page-home .home-stats .stat-card:hover{transform:none!important;box-shadow:none!important}
 @media (orientation:landscape) and (max-width:899px), (orientation:landscape) and (max-height:480px){
  body.ui-cleanup #page-home .home-shortcut--diamond:active::before{width:25px;height:25px}
+}
+
+/* Stage 4: existing stage scaled CSS pixels -> physical CSS target. */
+body.ui-cleanup #page-home{--home-v2-hit:44px}
+body.ui-cleanup #page-home :is(.home-wireframe-shortcut,#btn-home-start,#btn-home-free-quiz,#quest-spotlight,.home-records>summary){min-height:max(44px,var(--home-v2-hit))!important;min-width:0}
+body.ui-cleanup #page-home .home-wireframe-shortcut{height:max(var(--home-quick-height),var(--home-v2-hit))}
+body.ui-cleanup #page-home .home-shortcut--wide{height:max(var(--home-wide-height),var(--home-v2-hit))}
+body.ui-cleanup #page-home[data-home-v2-compact="true"]{--home-scene-size:280px;--home-column-gap:16px;--home-trial-gap:4px;--home-stack-gap:8px;--home-profile-pad:12px;--home-avatar-size:48px;--home-realm-size:24px}
+body.ui-cleanup #page-home[data-home-v2-compact="true"]>.home-layout{grid-template-columns:minmax(0,27fr) minmax(0,43fr) minmax(0,30fr)!important;padding:10px 16px!important}
+body.ui-cleanup #page-home[data-home-v2-compact="true"] .home-shortcut-column{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;grid-template-areas:"stones stones" "path quest" "rank store" "meditation meditation" "learning learning" "demon demon"}
+body.ui-cleanup #page-home[data-home-v2-compact="true"] .home-shortcut--diamond{flex-direction:row;gap:12px;font-size:16px}
+body.ui-cleanup #page-home[data-home-v2-compact="true"] .home-shortcut--diamond::before{top:50%;left:22%;width:32px;height:32px;transform:translate(-50%,-50%) rotate(45deg)}
+body.ui-cleanup #page-home[data-home-v2-compact="true"] .home-shortcut--diamond>span{margin-top:0}
+body.ui-cleanup #page-home[data-home-v2-compact="true"] .home-shortcut--wide{grid-template-rows:auto}
+body.ui-cleanup #page-home[data-home-v2-compact="true"] .home-shortcut--wide>:is(i,.home-learning-star),body.ui-cleanup #page-home[data-home-v2-compact="true"] .home-shortcut--wide::after{grid-row:1}
+body.ui-cleanup #page-home[data-home-v2-compact="true"] .home-v2-activity-sub,body.ui-cleanup #page-home[data-home-v2-compact="true"] .home-practice #btn-home-start .font-mono{display:none}
+body.ui-cleanup #page-home[data-home-v2-compact="true"] #xiuxian-panel .xiuxian-kicker{display:none}
+body.ui-cleanup #page-home[data-home-v2-compact="true"] #xiuxian-panel .xiuxian-identity{flex-direction:row;text-align:left}
+body.ui-cleanup #page-home[data-home-v2-compact="true"] .home-shortcut--diamond:active::before{width:32px;height:32px}
+body.ui-cleanup #page-home[data-home-v2-compact="true"].active-page:not(.hidden)>.home-v2-background{
+ background-image:linear-gradient(0deg,rgba(23,21,17,.76),transparent 62%),linear-gradient(90deg,rgba(23,21,17,.62),rgba(23,21,17,.14) 50%,rgba(23,21,17,.62)),url("../assets/home-v2/sect-landscape-960.webp")
+}
+@media (orientation:portrait){
+ body.ui-cleanup #page-home>.home-layout{grid-template-columns:max(clamp(48px,14vw,64px),var(--home-v2-hit)) minmax(0,1fr) max(clamp(48px,14vw,64px),var(--home-v2-hit))!important;row-gap:6px!important}
+ body.ui-cleanup #page-home .home-practice{--home-trial-gap:2px}
+ body.ui-cleanup #page-home .home-realm-disc{width:min(100%,210px,var(--home-scene-size))}
+ body.ui-cleanup #page-home .home-spirit-stones>strong{overflow-wrap:anywhere;word-break:normal}
+ body.ui-cleanup #page-home .home-spirit-stones[data-home-v2-long="true"]>strong{font-size:12px}
+ body.ui-cleanup #page-home[data-home-v2-narrow="true"].active-page:not(.hidden)>.home-v2-background{
+  background-image:linear-gradient(0deg,rgba(23,21,17,.76),transparent 62%),linear-gradient(90deg,rgba(23,21,17,.62),rgba(23,21,17,.14) 50%,rgba(23,21,17,.62)),url("../assets/home-v2/sect-portrait-540.webp")
+ }
+}
+/* Stable contrast masks: only text backdrops, not additional images. */
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{background:rgba(23,21,17,.88)!important;border-radius:5px}
+body.ui-cleanup #page-home .home-shortcut--diamond>span{background:rgba(23,21,17,.88);border-radius:3px;padding-inline:3px}
+body.ui-cleanup #page-home .home-daily-progress>.home-mini-label{width:max-content;max-width:100%;background:rgba(23,21,17,.88);border-radius:3px;padding:1px 4px}
+body.ui-cleanup #page-home .home-ecology-name{background:rgba(14,13,11,.72);border-radius:4px}
+body.ui-cleanup #page-home .home-realm-disc{box-shadow:0 0 12px rgba(198,164,109,.18);box-shadow:0 0 12px color-mix(in srgb,var(--home-v2-glow) 18%,transparent)}
+body.ui-cleanup #page-home .home-v2-mist{opacity:.06}
+body.ui-cleanup #page-home .home-v2-cta-glow{position:absolute;inset:0;pointer-events:none;z-index:-2;box-shadow:0 0 12px 3px #E5CEA0;opacity:.12}
+@keyframes home-v2-orbit{to{transform:rotate(360deg)}}
+@keyframes home-v2-drift{from{transform:translateX(0);opacity:.06}to{transform:translateX(12px);opacity:.12}}
+@keyframes home-v2-breathe{from{opacity:.12}to{opacity:.24}}
+@keyframes home-v2-upgrade{0%,100%{transform:scale(1);opacity:0}50%{transform:scale(1.03);opacity:1}}
+body.ui-cleanup #page-home #xiuxian-panel[data-home-v2-upgrade="true"]::after{opacity:1;filter:none}
+@media (prefers-reduced-motion:no-preference){
+ body.ui-cleanup #page-home.active-page:not(.hidden)[data-home-v2-motion="on"] .home-v2-portal-ring{animation:home-v2-orbit 80s linear infinite}
+ body.ui-cleanup #page-home.active-page:not(.hidden)[data-home-v2-motion="on"] .home-v2-mist{animation:home-v2-drift 18s ease-in-out infinite alternate}
+ body.ui-cleanup #page-home.active-page:not(.hidden)[data-home-v2-motion="on"] .home-v2-cta-glow{animation:home-v2-breathe 4.8s ease-in-out infinite alternate}
+ body.ui-cleanup #page-home.active-page:not(.hidden)[data-home-v2-motion="on"] #xiuxian-panel[data-home-v2-upgrade="true"]::after{animation:home-v2-upgrade 650ms ease-out 1}
+}
+body.ui-cleanup #page-home:not([data-home-v2-motion="on"]) :is(.home-realm-disc img,.home-wireframe-shortcut,#btn-home-start,#btn-home-free-quiz,#quest-spotlight,.home-records>summary,.home-records>summary::after){transition:none!important}
+@media (prefers-reduced-motion:reduce){
+ body.ui-cleanup #page-home :is(.home-v2-portal-ring,.home-v2-mist,.home-v2-cta-glow),body.ui-cleanup #page-home #xiuxian-panel::after{animation:none!important;transform:none!important}
 }
