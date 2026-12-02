@@ -196,3 +196,38 @@ test('weapon mastery and skill details share one exclusive slot below skills',()
   assert.equal(drawSkill(null),initial);
   assert.equal(drawSkill('stale-id'),initial);
 });
+
+test('polished weapon training separates account totals, weapon attributes and mastery',()=>{
+  const book=makeBook('body-rock',{level:20,upgrade:null,equipmentStats:{attack:160,maxHp:60},
+    skills:threeSkills().map(s=>({...s,mastered:true,unlocked:true}))});
+  const state={library:[book],school:'body',gold:100,weaponIds:[book.id],battleMaxHp:1786};
+  const html=render(state,book.id,{...helpers,attack:465}).html;
+  assert.match(html,/當前裝備總屬性/);
+  assert(html.indexOf('當前裝備總屬性')<html.indexOf('武器招式'));
+  assert.match(html,/<b>465<\/b><span>總攻擊力/);
+  assert.match(html,/<b>1,786<\/b><span>總生命值/);
+  assert.match(html,/<b>\+160<\/b><span>攻擊加成/);
+  assert.match(html,/<b>\+60<\/b><span>生命加成/);
+  assert.match(html,/<b>\+50%<\/b><span>技能傷害/);
+  assert.match(html,/修煉圓滿/);
+  assert.match(html,/熟練度已達上限/);
+  assert.match(html,/永久修為加成 · 已啟用/);
+  assert.match(html,/三式皆已領悟/);
+  assert.match(html,/已領悟 3 \/ 3/);
+  assert.doesNotMatch(html,/隨武器 Lv\.|Lv\.20 \+50%/);
+});
+test('polished weapon training preserves locked skills and incomplete mastery',()=>{
+  const book=makeBook('body-rock',{equipmentStats:{attack:100,maxHp:25}});
+  const html=render({library:[book],school:'body',gold:5,weaponIds:[],battleMaxHp:0},book.id,helpers).html;
+  assert.match(html,/未裝備 · 裝備後生效/);
+  assert.match(html,/72 \/ 100 EXP/);
+  assert.match(html,/aria-valuenow="72"/);
+  assert.match(html,/永久修為加成 · Lv\. 20 啟用/);
+  assert.match(html,/已領悟 1 \/ 3/);
+  assert.match(html,/Lv\. 5 解鎖/);
+  assert.match(html,/data-manual-upgrade="body-rock"\s+disabled/);
+  assert.equal((html.match(/data-manual-jump-skill=/g)||[]).length,3);
+  const css=fs.readFileSync(path.join(__dirname,'../public/styles/manual-training-layout.css'),'utf8');
+  assert.match(css,/manual-polish-stat-grid--two\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
+  assert.match(css,/manual-hero-main\{display:flex;grid-row:1;gap:10px\}/);
+});
