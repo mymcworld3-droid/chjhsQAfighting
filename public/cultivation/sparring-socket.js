@@ -91,27 +91,32 @@ export function subscribeInviteChanges(callback){
 const activeWatches=new Map();
 function subscribe(channel,body,onData,onError){
   const old=activeWatches.get(channel);old?.();
-  let stopped=false,controller=null,revision=-1;
+  let stopped=false,controller=null,revision=-1,watchRetry=null,watchDelay=1000;
   const deliver=packet=>{
     if(stopped||!socketEnabled())return;
-    if(packet.error){onError?.(failure(packet.error,packet.status));return;}
+    if(packet.error){const error=failure(packet.error,packet.status);onError?.(error);if(error.status>=500)retryWatch();return;}
     if(channel==='room'){
       const room=packet.room;if(!room||room.id!==body.roomId||room.seatId!==body.seatId||!Number.isSafeInteger(room.revision)||room.revision<=revision)return;
       revision=room.revision;onData({...room,viewerUid:uid()});
     }else if(packet.matchId===body.matchId&&packet.seatId===body.seatId)onData();
   };
   const off=listen(channel,deliver);
+  function retryWatch(){
+    if(stopped||watchRetry!==null||!socketEnabled())return;
+    watchRetry=setTimeout(()=>{watchRetry=null;if(ready)start();},watchDelay);watchDelay=Math.min(30000,watchDelay*2);
+  }
   const start=()=>{
     if(stopped||!socketEnabled())return;
-    controller?.abort();const request=new AbortController();controller=request;
+    clearTimeout(watchRetry);watchRetry=null;controller?.abort();const request=new AbortController();controller=request;
     socketRequest('watch-'+channel,body,request.signal).then(result=>{
       if(stopped||request.signal.aborted)return;
+      watchDelay=1000;
       if(channel==='room')deliver({room:result.room});else onData(result.state);
-    }).catch(error=>{if(!stopped&&!request.signal.aborted)onError?.(error);});
+    }).catch(error=>{if(!stopped&&!request.signal.aborted){onError?.(error);if(error.status>=500||error.status===429)retryWatch();}});
   };
   readyListeners.add(start);
   const stop=()=>{
-    if(stopped)return;stopped=true;controller?.abort();off();readyListeners.delete(start);
+    if(stopped)return;stopped=true;clearTimeout(watchRetry);controller?.abort();off();readyListeners.delete(start);
     if(activeWatches.get(channel)===stop){activeWatches.delete(channel);if(ready&&socketEnabled())void socketRequest('unwatch',{channel}).catch(()=>{});}
   };
   activeWatches.set(channel,stop);
