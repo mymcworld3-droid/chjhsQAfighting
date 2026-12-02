@@ -23,7 +23,7 @@ function state(db){return M.weaponize(db.records.get(manualKey));}
 function summary(db,first){
   const record=state(db),stats=db.records.get(userKey).stats;
   const books=Object.fromEntries(Object.entries(record.books).map(([id,b])=>[id,{
-    exp:b.exp,level:M.levelForExp(b.exp),stars:M.refinementFor(b)
+    exp:b.exp,level:M.levelForExp(b.exp,id),stars:M.refinementFor(b)
   }]));
   const bonus=M.manualAttackBonus(record);
   const combat=API.playerActor(db.records.get(userKey),UID,{}, {},record),equipmentStats=M.equippedWeaponStats(record);
@@ -62,7 +62,7 @@ async function spendGold(db,first,policy,earned,spent){
     const current=state(db),ids=[first,...(policy.limit===10?current.weaponIds.filter(id=>id&&id!==first):[])];
     let changed=false;
     for(const id of ids){
-      const b=current.books[id],q=b&&M.upgradeQuote(b.exp);
+      const b=current.books[id],q=b&&M.upgradeQuote(b.exp,id);
       if(!q||q.targetLevel>policy.limit||q.gold>maxSpend-spent||q.gold>db.records.get(userKey).stats.gold)continue;
       await API.upgradeManual(db,UID,{bookId:id,targetLevel:q.targetLevel,expectedGold:q.gold});
       spent+=q.gold;changed=true;break;
@@ -153,7 +153,7 @@ async function runCampaign(scenario,policy,{maxStage=20,maxAttempts=3,fixedBook=
       assert.equal(after.attack,after.baseAttack+after.equipmentStats.attack);
       for(const [id,old] of Object.entries(before.books)){
         const next=natural.books[id],gain=battle.exp[id]||0;
-        assert.equal(next.exp,Math.min(M.MAX_EXP,old.exp+gain),'server EXP ledger applied exactly once');
+        assert.equal(next.exp,Math.min(M.maxExp(id),old.exp+gain),'server EXP ledger applied exactly once');
       }
       for(const [id,b] of Object.entries(natural.books))if(!before.books[id])assert.equal(b.exp,0,'new drop is not backdated');
       if(after.firstLevel>=5&&firstLv5Stage===null)firstLv5Stage=stage;

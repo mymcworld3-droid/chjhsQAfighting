@@ -11,6 +11,6 @@
   const BY_BOOK=freeze(Object.fromEntries(BOOKS.map(b=>[b.id,b])));
   const BY_SKILL=freeze(Object.fromEntries(BOOKS.flatMap(b=>b.skills.map(s=>[s.id,s]))));
   const skillAtLevel=(id,level,stars,combatVersion)=>Object.hasOwn(BY_SKILL,id)?(combatVersion===4?Manuals.combatSkillAtLevel:Manuals.skillAtLevel)(BY_SKILL[id],level,stars):null;
-  const mastered=(id,exp)=>Object.hasOwn(BY_SKILL,id)&&Manuals.levelForExp(exp)>=BY_SKILL[id].levelRequired;
+  const mastered=(id,exp)=>Object.hasOwn(BY_SKILL,id)&&Manuals.levelForExp(exp,BY_BOOK[BY_SKILL[id].manualId].tierRealm)>=BY_SKILL[id].levelRequired;
   return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,skillAtLevel,mastered});
 });

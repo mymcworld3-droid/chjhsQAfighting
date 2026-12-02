@@ -92,7 +92,7 @@ async function claim(db,roomId,room,uid){
       if(total<=previous)continue;
       const increased=total-previous;
       const before=manuals.books[bookId].exp;
-      manuals.books[bookId].exp=Math.min(Manuals.MAX_EXP,before+increased);
+      manuals.books[bookId].exp=Math.min(Manuals.maxExp(bookId),before+increased);
       credited[bookId]=manuals.books[bookId].exp-before;
       nextTotals[bookId]=total;
     }

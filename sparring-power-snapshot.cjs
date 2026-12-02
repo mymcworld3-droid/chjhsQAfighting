@@ -22,7 +22,7 @@ function build({uid,team,user,manual,powerMode}){
     if(!id)return null;
     const book=Manuals.BY_BOOK[id],owned=state.books[id];
     if(!book||!owned)fail('武器配置無效');
-    const level=Manuals.levelForExp(owned.exp),stars=Manuals.refinementFor(owned);
+    const level=Manuals.levelForExp(owned.exp,id),stars=Manuals.refinementFor(owned);
     return {id,tierRealm:book.tierRealm,masteryLevel:level,stars,
       effectiveLevel:fair?FAIR.skillLevel:level,effectiveStars:fair?FAIR.refinement:stars};
   });

@@ -59,7 +59,7 @@ function refreshWeaponObjects(raw,uid,record){
   const state=WeaponObjects.normalize(raw),manual=Manuals.normalize(record);
   for(const object of state.objects)if(object.ownerUid===uid){
     object.combatVersion=4;
-    object.level=Manuals.levelForExp(manual.books[object.weaponId]?.exp);
+    object.level=Manuals.levelForExp(manual.books[object.weaponId]?.exp,object.weaponId);
     object.refinement=Manuals.refinementFor(manual.books[object.weaponId]);
   }
   return state;

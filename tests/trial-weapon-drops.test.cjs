@@ -62,7 +62,7 @@ test('copies preserve EXP and ownership, refine to five stars, and continue accu
   assert.equal(Manuals.copyCount(state.books[id]),i+1);
   assert.equal(state.books[id].exp,70);
  }
- assert.equal(state.books['sword-sky'].exp,180);
+ assert.equal(state.books['sword-sky'].exp,360);
  if(Manuals.RELEASE_NEW_WEAPONS)assert.equal(state.books['body-bell'].exp,150);
 });
 test('every eligible weapon can be selected for copies without a school bias',()=>{

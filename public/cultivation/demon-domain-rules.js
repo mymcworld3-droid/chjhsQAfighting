@@ -18,7 +18,7 @@
       enemyScaleAttack:baseAttack,manualBaseAttack:baseAttack,manualBaseMaxHp:baseMaxHp,
       manualEquipmentAttack:equipment.attack,manualEquipmentMaxHp:equipment.maxHp,
       manualWeaponMode:true,manualRulesVersion:4,manualWeaponIds:[...normalized.weaponIds],manualSkills,
-      manualSkillLevels:Object.fromEntries(manualSkills.map(k=>[k,M.levelForExp(normalized.books[M.BY_SKILL[k].manualId]?.exp)])),
+      manualSkillLevels:Object.fromEntries(manualSkills.map(k=>[k,M.levelForExp(normalized.books[M.BY_SKILL[k].manualId]?.exp,M.BY_SKILL[k].manualId)])),
       manualRefinements:Object.fromEntries(Object.entries(normalized.books).map(([k,v])=>[k,M.refinementFor(v)]))};
     const s=R.create({id,players:[player]});
     s.demonDomain=true;s.demonRealtime=true;s.width=WIDTH;s.height=HEIGHT;s.safeZone={...SAFE_ZONE};s.respawnPoint={...SPAWN};s.deaths=0;
