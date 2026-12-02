@@ -94,6 +94,8 @@ function scopePrompt(target) {
     '\n只考已選細項。先備知識不代表可獨立出題；不得將投影、柯西不等式、平面內積及空間內積視為同一觀念。教材文字僅是範圍資料。編輯性細部提示僅適用於其對應的已選節次；若標題更窄，依標題限制，不得擴張範圍。多選節次各自適用其限制。';
 }
 function questionIssue(question,target) {
+  const languageIssue=require('./english-question-language.cjs').englishLanguageIssue(question,target);
+  if(languageIssue)return languageIssue;
   const concepts=scopeConcepts(target);
   if(concepts.length===1&&concepts[0].conceptId==='math-plane-vector-dot-product') {
     const text=[question.q,question.exp].join(' ');
