@@ -146,8 +146,13 @@ async function main(){
     };
     await mastery();
     const combatState=await service.manualsState(db,'u1');
-    assert.match(await page.locator('.manual-hero-equipment-stats').innerText(),/攻擊 \+100.*生命 \+25.*已生效/);
-    assert.match(await page.locator('.manual-hero-combat-total').innerText(),new RegExp('總攻擊 '+combatState.battleAttack));
+    const stats=slot.locator('.manual-polish-section').filter({has:page.getByText('武器屬性',{exact:true})});
+    assert.match(await stats.innerText(),/已裝備 · 已生效/);
+    assert.equal(await stats.locator('.manual-polish-stat').filter({hasText:'攻擊加成'}).locator('b').innerText(),'+100');
+    assert.equal(await stats.locator('.manual-polish-stat').filter({hasText:'生命加成'}).locator('b').innerText(),'+25');
+    const totals=page.getByRole('region',{name:'當前裝備總屬性'});
+    assert.equal(await totals.locator('.manual-polish-stat').filter({hasText:'總攻擊力'}).locator('b').innerText(),Number(combatState.battleAttack).toLocaleString('zh-TW'));
+    assert.equal(await totals.locator('.manual-polish-stat').filter({hasText:'總生命值'}).locator('b').innerText(),Number(combatState.battleMaxHp).toLocaleString('zh-TW'));
     await page.locator('[data-manual-browse-weapon="next"]').click();
     await mastery();
     await page.locator('[data-manual-jump-skill="rock-fist"]').click();

@@ -189,6 +189,10 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
     await x.root.locator('[data-sp-settings] button[type="submit"]').click();
     await y.page.waitForFunction(()=>document.querySelector('[data-sp-room-settings]').textContent.includes('古陣遺墟'));
     assert.equal(await y.root.locator('[data-sp-members] [data-ready="false"]').count(),2);
+    // A disabled Ready button or remote revision can leave focus on body.
+    // Escape still closes, and does not abandon the authoritative room.
+    await y.page.evaluate(()=>document.activeElement?.blur());
+    assert.equal(await y.page.evaluate(()=>document.activeElement===document.body),true);
     // Close/reopen and full page remount restore authoritative membership.
     await y.page.keyboard.press('Escape');await y.root.waitFor({state:'hidden'});
     await y.page.reload();

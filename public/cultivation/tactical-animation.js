@@ -306,6 +306,16 @@
     if(scene.kind!=='cast'||!manuals()?.BY_SKILL?.[scene.skill]||scene.before?.find(a=>a.uid===scene.actor)?.bot)return scene;
     const move=moveFor(scene.skill),heavy=finishers.has(move),medium=weighted.has(move),chain=move==='dragon-guard';
     const profile=heavy?{pre:300,hold:105,tail:250}:medium?{pre:205,hold:72,tail:190}:{pre:125,hold:42,tail:145};
+    // New sword V2 casts keep authored contacts but use a deliberate visual beat.
+    // Setup slash is quick, thread snaps after tension, domain has a heavier release.
+    const swordPace={
+      'prism-slash':{pre:155,hold:62,tail:170},
+      'weave-mark':{pre:160,hold:78,tail:180},
+      'time-slash':{pre:165,hold:66,tail:180},
+      'weave-thread':{pre:250,hold:105,tail:210},
+      'weave-domain':{pre:340,hold:135,tail:280}
+    }[move];
+    if(scene.weaponTimeline&&swordPace)Object.assign(profile,swordPace);
     if(chain)Object.assign(profile,{pre:105,hold:48,tail:115});
     const original=scene.duration;
     const hits=contactTimes(scene).filter(p=>p>=0&&p<1);
@@ -339,6 +349,16 @@
     const scale=Math.min(1,4800/Math.max(1,total));
     return paced.map(s=>scale===1?s:{...s,duration:s.duration*scale,
       ...(s.pace?{pace:{...s.pace,knots:s.pace.knots.map(k=>({...k,ms:k.ms*scale}))}}:{})});
+  }
+  const guardedSwordMoves=new Set(['prism-slash','weave-mark','weave-thread','weave-domain','time-slash']);
+  function preserveSwordFrame(scene,now){
+    if(!scene?.pace||!scene.weaponTimeline||!guardedSwordMoves.has(moveFor(scene.skill)))return scene;
+    const last=scene.visualFrameAt??scene.started;
+    // Clamp elapsed presentation, not server time. Normal refresh rates
+    // preserve the authored pace; even a WebKit stall cannot skip impact.
+    const gap=Math.max(0,now-last),lost=Math.max(0,gap-64);
+    scene.started+=lost;scene.visualFrameAt=now;
+    return scene;
   }
   function playbackProgress(scene,elapsed){
     if(!scene)return 0;
@@ -443,7 +463,8 @@
   function pacedContact(scene,p){
     if(!scene?.pace||!scene.weaponTimeline)return 0;
     return Math.max(0,...scene.pace.contactTimes.map(at=>{
-      const age=(p-at)/.16;return age>=0&&age<1?.8*(1-age)**2:0;
+      const move=moveFor(scene.skill),force=move==='weave-domain'?1.35:move==='weave-thread'?1.15:move==='weave-mark'?1:.8;
+      const age=(p-at)/.16;return age>=0&&age<1?force*(1-age)**2:0;
     }));
   }
   function crossCutImpact(scene,progress){
@@ -552,5 +573,5 @@
     }
     return actors;
   }
-  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,visualUids,actorTrackPose,visibleActor,pendingHealth,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
+  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,preserveSwordFrame,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,visualUids,actorTrackPose,visibleActor,pendingHealth,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
 });

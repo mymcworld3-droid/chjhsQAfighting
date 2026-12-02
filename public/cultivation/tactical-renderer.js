@@ -1,6 +1,6 @@
 import {drawBattleBackground} from './battle-background.js?v=20261130-background-v1';
 import './battle-presentation.js';
-import './weapon-effects.js?v=20261129-mirror-time-v1';
+import './weapon-effects.js?v=20261202-sword-vfx-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js?v=20261129-skill-balance-v2';
@@ -13,7 +13,7 @@ import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261129-stage5-boss-v1';
-import './tactical-animation.js?v=20261129-chain-pace-v1';
+import './tactical-animation.js?v=20261202-sword-vfx-v3';
 import './tactical-skill-effects.js?v=20261129-core-fist-v2';
 import './tactical-camera.js';
 import './tactical-ambience.js?v=20261118-pve-visual-v2';
@@ -431,6 +431,7 @@ export class TacticalRenderer{
   }
   advance(now){
     let changed=false;
+    A.preserveSwordFrame(this.scene,now);
     while(this.scene&&now-this.scene.started>=this.scene.duration){
       const ended=this.scene,next=this.queue[0];
       if(globalThis.QAWeaponEffects?.meteorImpactMs?.(ended)!=null){this.meteorCraterScenes||=[];this.meteorCraterScenes.push(ended);this.meteorCraterScenes=this.meteorCraterScenes.slice(-8);}
@@ -744,7 +745,7 @@ export class TacticalRenderer{
     if(this.destroyed||!this.state)return;
     const now=performance.now();
     if(this.paused||document.hidden){this.heldAt??=now;return;}
-    if(this.heldAt!==null){const pausedFor=now-this.heldAt;if(this.scene)this.scene.started+=pausedFor;
+    if(this.heldAt!==null){const pausedFor=now-this.heldAt;if(this.scene){this.scene.started+=pausedFor;if(this.scene.visualFrameAt!=null)this.scene.visualFrameAt+=pausedFor;}
       const heldScenes=new Set([...(this.realtimeScenes||[]),...[...(this.realtimeMotion?.values()||[])].flatMap(m=>m.scenes)]);
       for(const q of heldScenes)q.started+=pausedFor;
       for(const cue of this.objectiveCues||[])if(cue.started!=null)cue.started+=pausedFor;
@@ -829,6 +830,12 @@ export class TacticalRenderer{
         const direction=cutImpact.index===0?1:-1;
         const kick=Math.cos(cutImpact.phase*Math.PI*2)*Math.min(4.5,cell*.085)*weight;
         c.translate(direction*kick,kick*.55);
+      }else if(['weave-mark','weave-thread','weave-domain'].includes(scene.skill)&&scene.pace?.contactTimes.length){
+        const at=scene.pace.contactTimes.filter(t=>t<=progress).at(-1);
+        if(at!==undefined){
+          const q=(progress-at)/.16,amount=Math.min(scene.skill==='weave-domain'?5:3.5,cell*.09)*weight;
+          c.translate(Math.sin(q*Math.PI*5)*amount,Math.cos(q*Math.PI*4)*amount*.55);
+        }
       }else if(scene.skill==='gravity-crash'){
         const age=activeCrater?.age??0,kick=Math.min(8,cell*.15)*Math.max(0,1-age/250);c.translate(Math.sin(age*.12)*kick,Math.cos(age*.15)*kick*.65);
       }else{

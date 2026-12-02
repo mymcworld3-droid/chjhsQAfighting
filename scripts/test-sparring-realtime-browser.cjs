@@ -60,6 +60,21 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     for(const v of [x,y])await v.locator(root+' [data-modal] [data-sparring-rematch]').click();
     const lobby='#sparring-lobby';
     await x.locator(lobby+' [data-sp="rematch-offer"]').waitFor();
+    // Assert physical reachability inside the clipped stage, not just visibility.
+    for(const v of [x,y]){
+      const offer=v.locator(lobby+' [data-sp="rematch-offer"]');
+      await offer.waitFor({state:'visible'});
+      await offer.scrollIntoViewIfNeeded();
+      const geometry=await offer.evaluate(button=>{
+        const panel=button.closest('#sparring-lobby'),scroller=panel.querySelector('.sp-content');
+        const r=button.getBoundingClientRect(),s=scroller.getBoundingClientRect();
+        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        return {inside:r.top>=s.top-1&&r.bottom<=s.bottom+1&&r.top>=0&&r.bottom<=innerHeight+1,
+          hit:hit===button||button.contains(hit),scrollable:getComputedStyle(scroller).overflowY==='auto'};
+      });
+      assert.deepEqual(geometry,{inside:true,hit:true,scrollable:true},'rematch control must be physically reachable in stage');
+      await v.screenshot({path:path.join(output,'sparring-b18-rematch-'+(v===x?'portrait':'landscape')+'.png')});
+    }
     await x.locator(lobby+' [data-sp="rematch-offer"]').click();
     await y.locator(lobby+' [data-sp="rematch-decline"]').click();
     await x.locator(lobby+' [data-sp="rematch-offer"]').waitFor();

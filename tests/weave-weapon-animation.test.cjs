@@ -62,3 +62,80 @@ test('formation and persistent marks render bounded normal and reduced layers',(
   }
   assert.equal(JSON.stringify([t,state]),before);
 });
+
+test('new sword first skills paint filled travelling crescent blades, not only straight rays',()=>{
+  const view={ox:0,oy:0,cell:40,width:13,height:13};
+  for(const id of ['prism-slash','weave-mark','time-slash']){
+    const from=p(2,4),cells=[p(3,4),p(4,4),p(5,4)];
+    const t=W.normalize({version:2,durationMs:300,segments:[{kind:'ray',start:0,impact:140,end:300,
+      tone:'jade',origin:from,target:cells.at(-1),cells,rays:[{cells:[from,...cells]}],
+      hits:[{uid:'e',damage:100,cell:cells[1]}],...(id==='weave-mark'?{weave:id,mark:cells[0]}:{})}]});
+    const before=JSON.stringify(t);
+    for(const reduced of [false,true]){
+      const calls=[];let depth=0;
+      const ctx=new Proxy({},{get(o,k){if(k in o)return o[k];return (...args)=>{
+        if(k==='save')depth++;if(k==='restore')depth--;calls.push([k,...args]);
+        for(const v of args)if(typeof v==='number')assert.ok(Number.isFinite(v));
+      };},set(o,k,v){if(typeof v==='number')assert.ok(Number.isFinite(v));o[k]=v;return true;}});
+      W.draw(ctx,t,100/300,view,false,{skill:id,reduced});
+      assert.equal(depth,0);
+      assert.ok(calls.some(c=>c[0]==='quadraticCurveTo'),id);
+      assert.ok(calls.some(c=>c[0]==='fill'),id);
+      assert.ok(calls.some(c=>c[0]==='clip'),id);
+      const curveCount=calls.filter(c=>c[0]==='quadraticCurveTo').length;
+      assert.equal(curveCount,reduced?3:9);
+      calls.length=0;
+      W.draw(ctx,t,139/300,view,true,{skill:id,reduced});
+      assert.equal(calls.filter(c=>c[0]==='fill').length,0);
+      W.draw(ctx,t,141/300,view,true,{skill:id,reduced});
+      assert.ok(calls.some(c=>c[0]==='fill'));
+      assert.equal(depth,0);
+    }
+    assert.equal(JSON.stringify(t),before);
+  }
+});
+test('weave visual hit stop scales by skill while leaving the original contact and misses intact',()=>{
+  const holds=[];
+  for(const [id,target,first] of [['weave-mark',p(7,6),null],['weave-thread',p(2,8),p(2,2)],['weave-domain',origin,null]]){
+    const plan=Q.selected(board,origin,sk(id),state,'u',target,first).plan;
+    assert.ok(plan);
+    for(const hasHit of [true,false]){
+      const t=W.normalize(Q.timeline(plan,sk(id),hasHit?[{uid:'e',damage:100,cell:plan.cells[0]}]:[]));
+      const before=JSON.stringify(t),scene=A.paceScene({kind:'cast',skill:id,actor:'u',before:[],duration:t.durationMs,weaponTimeline:t});
+      assert.equal(A.playbackProgress(scene,0),0);assert.equal(A.playbackProgress(scene,scene.duration),1);
+      const i=scene.pace.knots.findIndex((k,i)=>i>0&&k.p===scene.pace.knots[i-1].p);
+      if(hasHit){
+        assert.ok(i>0);holds.push(scene.pace.knots[i].ms-scene.pace.knots[i-1].ms);
+        assert.equal(scene.pace.contactTimes[0],t.segments[0].impact/t.durationMs);
+        assert.ok(W.numberFrames(t,(t.segments[0].impact+1)/t.durationMs).length);
+      }else{
+        assert.equal(i,-1);assert.equal(scene.pace.contactTimes.length,0);assert.equal(A.pacedContact(scene,.7),0);
+      }
+      assert.equal(W.numberFrames(t,(t.segments[0].impact-1)/t.durationMs).length,0);
+      assert.equal(JSON.stringify(t),before);
+    }
+  }
+  assert.deepEqual(holds.map(Math.round),[78,105,135]);
+});
+
+test('queued sword presentation cannot skip committed hit after a long browser frame stall',()=>{
+  for(const id of ['prism-slash','weave-mark','weave-thread','weave-domain','time-slash']){
+    const t=W.normalize({version:2,durationMs:300,segments:[{kind:'ray',start:0,impact:140,end:300,tone:'jade',cells:[p(3,4)],hits:[{uid:'e',damage:100,cell:p(3,4)}]}]});
+    const scene={...A.paceScene({kind:'cast',skill:id,actor:'u',before:[],duration:300,weaponTimeline:t}),started:1000};
+    let now=1000,seenBefore=false,seenHit=false,seenRecovery=false,previous=0;
+    for(let i=0;i<40;i++){
+      A.preserveSwordFrame(scene,now);
+      const q=A.playbackProgress(scene,now-scene.started);
+      assert.ok(q>=previous);previous=q;
+      if(q<140/300)seenBefore=true;
+      if(W.numberFrames(t,q).length)seenHit=true;
+      if(q>.8&&q<1)seenRecovery=true;
+      if(q===1)break;
+      now+=i%2?16:1200;
+    }
+    assert.ok(seenBefore&&seenHit&&seenRecovery&&previous===1,id);
+    assert.equal(scene.weaponTimeline,t);
+  }
+  const unrelated={skill:'wind-slash',started:1000};
+  assert.equal(A.preserveSwordFrame(unrelated,9000).started,1000);
+});

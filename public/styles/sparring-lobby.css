@@ -55,6 +55,9 @@
 
 .sp-history-card h4{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 6px}.sp-history-card h4 span{overflow-wrap:anywhere}.sp-history-card [data-sp-outcome]{font-size:.9em}.sp-history-card [data-sp-outcome=win]{color:#a8d5a0}.sp-history-card [data-sp-outcome=loss]{color:#e4a598}.sp-history-card p{margin:4px 0}.sp-history-card small{opacity:.8}
 
-#sparring-lobby .sp-content{flex:1;overflow-y:auto;scrollbar-width:thin}
-@media(orientation:landscape){#sparring-lobby{max-height:max(220px,calc(100dvh - 165px))}#sparring-lobby .sp-header{padding:8px 14px}#sparring-lobby .sp-header h2{font-size:20px}#sparring-lobby .sp-preview{padding:4px 14px}}
-@media(orientation:portrait){#sparring-lobby .sp-content{overflow:visible}#sparring-lobby{overflow:visible}}
+/* The stage document is clipped. Both orientations need a scrollable lobby. */
+#sparring-lobby{max-height:max(220px,calc(100dvh - 165px));overflow:hidden}
+#sparring-lobby>:not(.sp-content){flex:none}
+#sparring-lobby .sp-content{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;touch-action:pan-y;scroll-padding-block:12px}
+@media(orientation:landscape){#sparring-lobby .sp-header{padding:8px 14px}#sparring-lobby .sp-header h2{font-size:20px}#sparring-lobby .sp-preview{padding:4px 14px}}
+@media(orientation:portrait){#page-gameplay[data-sparring-active="true"]>.gameplay-entries{display:none!important}}

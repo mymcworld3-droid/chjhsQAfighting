@@ -1,7 +1,7 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {skillArt} from './manual-art.js';
 import './tactical-rules.js?v=20261129-stage5-boss-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261129-stage5-boss-v1';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sword-vfx-v3';
 
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
 const uid='practice-player',canvas=document.getElementById('battle');
@@ -133,6 +133,13 @@ function demoBattle(){
 function demonstrate(){
   if(renderer.isAnimating)return;
   try{
+    // The demo control sits below the board on phones. Return the actual
+    // animation to the visible viewport before starting its wall clock.
+    const bounds=canvas.getBoundingClientRect?.();
+    const viewport=globalThis.innerHeight;
+    if(bounds&&viewport&&(bounds.top<0||bounds.bottom>viewport)){
+      canvas.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
+    }
     state=demoBattle();selection=null;tool='cast';render();
     const player=hero(),plan=R.skillPreviewPlan(state,player,R.manualSkillFor(player,chosen.id));
     const choices=Object.values(chosen.kind==='weave-thread'?plan.byPair||{}:plan.byAim)

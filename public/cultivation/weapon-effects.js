@@ -421,6 +421,120 @@
       for(const hit of s.hits.slice(0,8))if(hit.cell&&(hit.damage||hit.absorbed))mirrorBurst(ctx,center(v,hit.cell),size*.56,b,reduced);
     }
   }
+  // Travelling crescent brush, following the same layered silhouette as Wind Slash.
+  // All paths come from the committed V2 timeline, never the player's aim.
+  const swordPalettes=Object.freeze({
+    'prism-slash':{edge:'#9ee8ff',core:'#f4fcff',glow:'#579bff'},
+    'weave-mark':{edge:'#84f5c6',core:'#eefff4',glow:'#279e79'},
+    'time-slash':{edge:'#ffd47a',core:'#fff6d2',glow:'#c48b35'}
+  });
+  function clipTiles(ctx,v,cells){
+    ctx.beginPath();
+    for(const p of cells)ctx.rect(v.ox+p.x*v.cell,v.oy+p.y*v.cell,v.cell,v.cell);
+    ctx.clip();
+  }
+  function drawSwordCrescent(ctx,s,v,skill,reduced){
+    const palette=swordPalettes[skill];if(!palette||!s.rays.length)return false;
+    const size=v.cell,travel=s.travel,b=s.impactProgress;
+    const alpha=b<0?Math.min(1,.18+travel*3):(1-b)**1.55;
+    ctx.save();clipTiles(ctx,v,[...(s.origin?[s.origin]:[]),...s.cells]);
+    for(const ray of s.rays){
+      const pts=ray.cells.map(p=>center(v,p)),n=pts.length-1;
+      const position=t=>{const k=clamp(t)*n,i=Math.min(n-1,Math.floor(k));return lerp(pts[i],pts[i+1],k-i);};
+      const end=pts[n],start=pts[0],angle=Math.atan2(end.y-start.y,end.x-start.x);
+      const q=travel*travel*(3-2*travel);
+      for(let i=reduced?0:2;i>=0;i--){
+        const at=position(Math.max(0,q-i*.12)),u=size*(1-i*.16);
+        ctx.save();ctx.translate(at.x,at.y);ctx.rotate(angle);
+        ctx.globalAlpha=alpha*(i===0?.76:.27/i);
+        ctx.fillStyle=i===0?palette.edge:palette.glow;
+        ctx.shadowColor=palette.glow;ctx.shadowBlur=reduced?0:u*.18;
+        // Filled curved blade, not a beam: a broad leading edge and tapered ends.
+        ctx.beginPath();ctx.moveTo(-u*.34,-u*.46);
+        ctx.quadraticCurveTo(u*.78,0,-u*.34,u*.46);
+        ctx.quadraticCurveTo(u*.26,0,-u*.34,-u*.46);ctx.closePath();ctx.fill();
+        ctx.shadowBlur=0;ctx.globalAlpha=alpha*(i===0?.98:.35/i);
+        ctx.strokeStyle=palette.core;ctx.lineWidth=Math.max(1,u*.032);
+        ctx.beginPath();ctx.moveTo(-u*.34,-u*.46);ctx.quadraticCurveTo(u*.78,0,-u*.34,u*.46);ctx.stroke();
+        if(!reduced&&i===0){
+          ctx.strokeStyle=palette.edge;ctx.globalAlpha=alpha*.68;ctx.lineWidth=Math.max(1,u*.028);
+          for(let j=0;j<5;j++){
+            const y=(j-2)*u*.14,x=-u*(.45+(j%2)*.16);
+            line(ctx,[{x:x-u*.22,y:y*.7},{x,y}]);
+          }
+        }
+        ctx.restore();
+      }
+    }
+    ctx.restore();return true;
+  }
+  function swordImpact(ctx,s,v,skill,reduced){
+    const palette=swordPalettes[skill]||(s.weave?{edge:'#8dffcc',core:'#effff5',glow:'#279e79'}:null);
+    const b=s.impactProgress;if(!palette||b<0||b>=1)return;
+    const size=v.cell,force=s.weave==='weave-domain'?1.28:s.weave==='weave-thread'?1.08:.9;
+    const seen=new Set();ctx.save();
+    for(const h of s.hits){
+      if(!h.cell||!(h.damage>0||h.absorbed>0))continue;
+      const key=h.cell.x+','+h.cell.y;if(seen.has(key)||seen.size>=16)continue;seen.add(key);
+      const a=center(v,h.cell),q=1-(1-b)**3;
+      ctx.globalAlpha=(1-b)**3*.86;ctx.fillStyle=palette.core;
+      ctx.beginPath();ctx.arc(a.x,a.y,size*(.09+.14*q)*force,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=(1-b)**2*.86;ctx.strokeStyle=palette.edge;
+      ctx.lineWidth=Math.max(1,size*.06);ring(ctx,a,size*(.18+.42*q)*force);
+      if(!reduced){
+        ctx.globalAlpha=(1-b)**1.6*.92;ctx.strokeStyle=palette.core;ctx.lineWidth=Math.max(1,size*.025);
+        for(let i=0;i<8;i++){
+          const angle=i*Math.PI/4+.22,inner=size*(.12+q*.36)*force,outer=inner+size*(.16+.10*(i%2))*force;
+          line(ctx,[{x:a.x+Math.cos(angle)*inner,y:a.y+Math.sin(angle)*inner},{x:a.x+Math.cos(angle)*outer,y:a.y+Math.sin(angle)*outer}]);
+        }
+      }
+    }
+    ctx.restore();
+  }
+  function drawWeaveFormation(ctx,s,v,reduced){
+    const pts=s.vertices.map(p=>center(v,p));if(pts.length<2)return;
+    const size=v.cell,t=s.travel,b=s.impactProgress,domain=s.weave==='weave-domain';
+    const alpha=b<0?.35+.65*t:(1-b)**1.4;
+    const count=pts.length===2?1:pts.length,extend=Math.min(1,t*1.35);
+    ctx.save();
+    // Charge both ends, then snap the visible edges into place.
+    for(const a of pts){
+      ctx.globalAlpha=alpha*.85;ctx.strokeStyle='#d9fff0';ctx.lineWidth=Math.max(1,size*.035);
+      ring(ctx,a,size*(.15+.22*t));ring(ctx,a,size*(.25+.22*t));
+      if(!reduced)for(let j=0;j<4;j++){
+        const k=j*Math.PI/2+t*.8,r=size*(.24+.22*t);
+        line(ctx,[{x:a.x+Math.cos(k)*r,y:a.y+Math.sin(k)*r},{x:a.x+Math.cos(k)*(r+size*.12),y:a.y+Math.sin(k)*(r+size*.12)}]);
+      }
+    }
+    ctx.save();clipTiles(ctx,v,s.cells);
+    if(domain&&pts.length>2&&t>.45){
+      ctx.save();ctx.beginPath();pts.forEach((a,i)=>ctx[i?'lineTo':'moveTo'](a.x,a.y));ctx.closePath();ctx.clip();
+      ctx.fillStyle='#72efc3';ctx.globalAlpha=alpha*(b<0?.12*t:.34*(1-b));ctx.fill();
+      if(!reduced){ctx.strokeStyle='#b8ffe2';ctx.lineWidth=Math.max(1,size*.025);ctx.globalAlpha=alpha*.46;
+        for(const cell of s.cells.slice(0,196)){
+          const a=center(v,cell);
+          line(ctx,[{x:a.x-size*.48,y:a.y+size*.40},{x:a.x+size*.48,y:a.y-size*.40}]);
+        }
+      }
+      ctx.restore();
+    }
+    for(let i=0;i<count;i++){
+      const a=pts[i],z=pts[(i+1)%pts.length];
+      for(const [width,color,opacity] of [[.23,'#219c77',.4],[.095,'#81ffd0',.95],[.028,'#f0fff7',1]]){
+        ctx.globalAlpha=alpha*opacity;ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,size*width);
+        line(ctx,[a,lerp(a,z,extend*.5)]);line(ctx,[z,lerp(z,a,extend*.5)]);
+      }
+    }
+    if(b>=0){
+      ctx.strokeStyle='#e4fff2';ctx.lineWidth=Math.max(1,size*.04);
+      ctx.globalAlpha=(1-b)**2*.78;
+      for(const cell of s.cells.slice(0,196)){
+        const a=center(v,cell),height=size*(domain?.78:.40)*(1-b);
+        line(ctx,[{x:a.x-size*.16,y:a.y},{x:a.x,y:a.y-height},{x:a.x+size*.16,y:a.y}]);
+      }
+    }
+    ctx.restore();ctx.restore();
+  }
   function draw(ctx,timeline,p,v,above,{reduced=false,drawSegment,skill}={}){
     if(!timeline)return false;
     const size=v.cell,at=p=>center(v,p);
@@ -501,34 +615,11 @@
             }
           }
           if(s.kind==='domain'&&s.vertices.length>1&&!s.weave){const pts=s.vertices.map(at);line(ctx,s.vertices.length>2?[...pts,pts[0]]:pts);}
-          if(s.weave&&s.kind==='domain'){
-            const pts=s.vertices.map(at),travel=s.travel;
-            ctx.strokeStyle='#bcffe7';ctx.lineWidth=Math.max(1,size*.055);
-            ctx.globalAlpha=.9*(1-q*.4);
-            // From each end toward the middle, not a left-to-right beam.
-            const count=pts.length===2?1:pts.length;
-            for(let i=0;i<count;i++){
-              const a=pts[i],z=pts[(i+1)%pts.length];
-              line(ctx,[a,lerp(a,z,travel*.5)]);line(ctx,[z,lerp(z,a,travel*.5)]);
-            }
-            for(const a of pts){ctx.globalAlpha=.5*(1-q);ring(ctx,a,size*(.15+.15*travel));line(ctx,[a,{x:a.x,y:a.y-size*(.25+.6*travel)}]);}
-            if(pts.length>2&&travel>.45){
-              const t=(travel-.45)/.55;
-              ctx.strokeStyle='#87e8c8';ctx.globalAlpha=.38*t*(1-q*.5);
-              // Interior filaments are clipped to the committed polygon.
-              ctx.save();ctx.beginPath();pts.forEach((a,i)=>ctx[i?'lineTo':'moveTo'](a.x,a.y));ctx.closePath();ctx.clip();
-              for(const c of s.cells){const a=at(c);line(ctx,[{x:a.x-size*.45,y:a.y-size*.45},{x:a.x+size*.45,y:a.y+size*.45}]);}
-              ctx.restore();
-            }
-            if(b>=0){
-              ctx.strokeStyle='#d4fff0';ctx.globalAlpha=(1-b)*.7;
-              for(const c of s.cells){const a=at(c);line(ctx,[a,{x:a.x,y:a.y-size*(.2+.7*(1-b))}]);}
-            }
-          }
+          if(s.weave&&s.kind==='domain')drawWeaveFormation(ctx,s,v,reduced);
           if(s.kind==='vortex'&&origin){ring(ctx,origin,size*(.3+s.radius*(1-s.travel)));ring(ctx,origin,size*(.22+s.radius*(1-s.travel)*.65));}
           if(s.kind==='crash'&&target&&b>=0)for(let i=1;i<=3;i++)ring(ctx,target,size*(i*.27+b*i*.8));
         }
-        for(const ray of s.rays){
+        if(!drawSwordCrescent(ctx,s,v,skill||(s.weave==='weave-mark'?'weave-mark':null),reduced))for(const ray of s.rays){
           const pts=ray.cells.map(at),length=(pts.length-1)*s.travel,index=Math.min(pts.length-2,Math.floor(length));
           const trail=pts.slice(0,index+1).concat(lerp(pts[index],pts[index+1],length-index));
           for(const [width,alpha] of [[.19,.18],[.065,.9],[.018,.95]]){
@@ -537,9 +628,9 @@
           }
         }
         if(s.mark&&s.weave==='weave-mark'&&b>=0){
-          const a=at(s.mark),r=size*(.18+.12*b);
-          ctx.strokeStyle='#c8ffeb';ctx.globalAlpha=(1-b)*.9;
-          line(ctx,[{x:a.x,y:a.y-r},{x:a.x+r*.7,y:a.y},{x:a.x,y:a.y+r},{x:a.x-r*.7,y:a.y},{x:a.x,y:a.y-r}]);
+          const a=at(s.mark),r=size*(.20+.18*b);
+          ctx.save();ctx.strokeStyle='#c8ffeb';ctx.globalAlpha=(1-b)**2*.95;ctx.lineWidth=Math.max(1,size*.05);
+          ring(ctx,a,r*1.35);line(ctx,[{x:a.x,y:a.y-r},{x:a.x+r*.7,y:a.y},{x:a.x,y:a.y+r},{x:a.x-r*.7,y:a.y},{x:a.x,y:a.y-r}]);ctx.restore();
         }
         if(s.bell&&s.kind==='ray'&&origin&&s.rays[0]){
           const last=at(s.rays[0].cells.at(-1)),head=lerp(origin,last,s.travel);
@@ -561,6 +652,7 @@
           else line(ctx,[a,z]);
         }
       }else if(b>=0&&!s.mirrorSuppressed){
+        swordImpact(ctx,s,v,skill,reduced);
         if(s.kind==='ray')for(const ray of s.rays){
           if(!ray.collision||b>.55)continue;
           const a=at(ray.collision),r=size*(.14+b*.4);

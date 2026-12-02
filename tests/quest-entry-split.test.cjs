@@ -47,44 +47,59 @@ test('path title, atlas and refresh share one heading row without a stray tab co
  assert.match(css,/#page-path \.quest-heading\{flex-wrap:nowrap/);
 });
 
-test('confirmed path claims open the shared reward modal instead of adding inline cards',async()=>{
+test('queued claims keep inline UX but only confirmed server awards animate or update balances',async()=>{
  const vm=require('node:vm');
+ const reward={gold:120,weaponDungeonTicket:1},serverReward={gold:80,weaponDungeonTicket:1};
  async function run(kind,{awarded=true,fail=false,stale=false,shown=true,supplemental=false}={}){
-  const calls=[],reward={gold:120,weaponDungeonTicket:1};
-  let uid='u1';
+  let uid='u1',resolveRequest;
+  const calls=[],data={stats:{gold:7,totalScore:0}};
+  const q={id:'mission',title:'初戰靈獸',claimable:true,complete:true,reward,supplemental};
+  const snapshot={date:'2026-11-27',weeklyKey:'2026-11-23',path:q,pathRows:[q],daily:[q],weekly:[q],commissions:[q]};
+  const pending=new Map();
   const context=vm.createContext({
-   busy:false,snapshot:{date:'2026-11-27',weeklyKey:'2026-11-23'},
-   dirty:false,reconcileAccount:()=>uid,getMainUser:()=>({uid}),
-   render(){},visible:()=>true,invalidate(){},pathVisible:()=>kind==='path',
-   status:(...args)=>calls.push(['status',...args]),rewardText:()=> '120 靈石',
-   $:id=>id==='quest-reward-receipt'?{id}:null,window:{},console,
-   request:async(path,body)=>{calls.push(['request',path,body]);if(fail)throw Error('未入帳');if(stale)uid='u2';return {awarded,reward,quests:{path:{id:'next'},date:'2026-11-27',weeklyKey:'2026-11-23'}};},
-   QARewardPresentation:{show:options=>{calls.push(['modal',options]);return shown;},animateInline:(host,options)=>{calls.push(['inline',host,options]);return true;},celebrate:()=>calls.push(['sound'])}
+   busy:false,snapshot,serverSnapshot:snapshot,pendingClaims:pending,
+   claimKey:(k,q,p)=>JSON.stringify([k,q.id,p,!!q.supplemental]),
+   projectClaims(){},dirty:false,loadError:'',applyingReward:false,
+   reconcileAccount:()=>uid,getMainUser:()=>({uid}),
+   render(){},visible:()=>false,refresh(){},pathVisible:()=>kind==='path',
+   status:(...args)=>calls.push(['status',...args]),rewardText:r=>String(r.gold),
+   $:id=>id==='quest-reward-receipt'?{id}:null,
+   window:{XianxiaQuestRules:{dateKey:()=>snapshot.date,weekKey:()=>snapshot.weeklyKey},
+     getCurrentUserData:()=>data,dispatchEvent(){}},
+   CustomEvent:class{},console,
+   request:(path,body)=>{calls.push(['request',path,body]);return new Promise((resolve,reject)=>{resolveRequest=()=>{if(stale)uid='u2';if(fail)reject(Error('未入帳'));else resolve({awarded,reward:awarded?serverReward:null,balances:{gold:87,totalScore:0},materials:{},quests:snapshot});};});},
+   QARewardPresentation:{show:()=>calls.push(['modal']),animateInline:(host,options)=>{calls.push(['inline',host,options]);return shown;},celebrate:options=>calls.push(['sound',options])}
   });
-  const body=ui.slice(ui.indexOf('  async function claim(q, kind)'),ui.indexOf('  function go(',ui.indexOf('  async function claim(q, kind)')));
-  assert.ok(body.includes('presentation.show'));
-  vm.runInContext(body+'\nthis.claim=claim;',context);
-  await context.claim({id:'mission',title:'初戰靈獸',supplemental},kind);
-  return calls;
+  const begin=ui.indexOf('  function claim(q, kind)'),end=ui.indexOf('  function go(',begin);
+  assert.ok(begin>=0&&end>begin);
+  vm.runInContext(ui.slice(begin,end)+'\nthis.claim=claim;',context);
+  context.claim(q,kind);context.claim(q,kind);
+  assert.equal(calls.filter(c=>c[0]==='request').length,1,'same receipt is locked while pending');
+  assert.equal(calls[0][4],'settling');assert.equal(data.stats.gold,7);
+  assert.equal(calls.some(c=>['inline','sound','modal'].includes(c[0])),false);
+  assert.equal(calls[1][1],'/api/quests/claim');
+  assert.equal(calls[1][2].weeklyKey,snapshot.weeklyKey);
+  assert.equal(calls[1][2].date,snapshot.date);
+  resolveRequest();await new Promise(setImmediate);
+  return {calls,data,pending};
  }
- const pathCalls=await run('path');
- const modal=pathCalls.find(c=>c[0]==='modal')[1];
- assert.equal(modal.title,'仙道任務完成');assert.equal(modal.subtitle,'初戰靈獸');
- assert.equal(modal.reward.gold,120);assert.equal(modal.reward.weaponDungeonTicket,1);
- assert.equal(modal.isCurrent(),true);
- assert.equal(pathCalls.filter(c=>c[0]==='request').length,1);
- assert.equal(pathCalls.some(c=>c[0]==='inline'),false);
- assert.equal(pathCalls.some(c=>c[0]==='status'&&c[2]?.gold),false);
- for(const kind of ['daily','weekly','commission']){
-  const calls=await run(kind);assert.equal(calls.some(c=>c[0]==='modal'),false);
-  assert.equal(calls.some(c=>c[0]==='inline'),true);
+ for(const kind of ['path','daily','weekly','commission']){
+  const {calls,data,pending}=await run(kind),inline=calls.find(c=>c[0]==='inline');
+  assert.equal(calls.filter(c=>c[0]==='inline').length,1);
+  assert.equal(inline[2].reward.gold,80,'use server reward, never optimistic amount');
+  assert.equal(inline[2].isCurrent(),true);
+  assert.equal(data.stats.gold,87);assert.equal(pending.size,0);
+  assert.equal(calls.some(c=>c[0]==='modal'),false);
+  assert.equal(calls.some(c=>c[0]==='status'&&c[4]==='claimed'),true);
  }
  for(const opt of [{awarded:false},{fail:true},{stale:true}]){
-  const calls=await run('path',opt);assert.equal(calls.some(c=>c[0]==='modal'),false);
+  const {calls,data}=await run('path',opt);
+  assert.equal(calls.some(c=>['modal','inline','sound'].includes(c[0])),false);
+  if(opt.fail||opt.stale)assert.equal(data.stats.gold,7);
+  if(opt.fail)assert.equal(calls.at(-1)[4],'unconfirmed');
  }
  const fallback=await run('path',{shown:false});
- assert.ok(fallback.some(c=>c[0]==='status'&&c[1].startsWith('已獲得')));
- assert.equal(fallback.some(c=>c[0]==='inline'),false);
+ assert.equal(fallback.calls.filter(c=>c[0]==='sound').length,1);
  const supplemental=await run('path',{supplemental:true});
- assert.equal(supplemental.find(c=>c[0]==='modal')[1].note,'獎勵已入帳。');
+ assert.deepEqual(JSON.parse(supplemental.calls.find(c=>c[0]==='inline')[2].receiptId),['quest','path','mission','path',true]);
 });

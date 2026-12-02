@@ -249,3 +249,8 @@
 #page-gameplay .gameplay-shell[data-sparring-active="true"] #gameplay-sparring-entry>i{color:#654b25}
 @media(orientation:landscape){#page-gameplay .gameplay-shell[data-sparring-active="true"]>#sparring-lobby{grid-area:atlas;align-self:start;max-width:100%;margin:0}}
 @media(orientation:portrait){#page-gameplay .gameplay-shell[data-sparring-active="true"]>:is(.gameplay-heading,.gameplay-entries){display:none!important}#page-gameplay .gameplay-shell[data-sparring-active="true"]{grid-template-rows:auto;gap:0;padding:8px}#page-gameplay .gameplay-shell[data-sparring-active="true"]>#sparring-lobby{margin:0}}
+
+/* Named atlas areas only exist once the atlas layout is ready. */
+@media(orientation:landscape){
+  #page-gameplay .gameplay-shell:not([data-atlas-ready="true"])>:is(.gameplay-entries,.gameplay-atlas,#sparring-lobby){grid-area:auto}
+}

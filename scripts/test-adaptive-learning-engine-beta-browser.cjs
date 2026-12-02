@@ -159,7 +159,8 @@ async function main(){
     const fullEntry=fullPage.locator('#adaptive-learning-beta-entry'),fullDialog=fullPage.locator('#adaptive-learning-beta-panel');
     await fullPage.waitForFunction(()=>!document.getElementById('adaptive-learning-beta-entry').hidden&&!document.getElementById('adaptive-learning-beta-entry').disabled);await fullPage.locator('#set-source-mode').selectOption('adaptive');await fullDialog.getByText(/開發測試版/).waitFor();
     await fullDialog.getByRole('button',{name:'儲存範圍',exact:true}).waitFor({state:'visible'});
-    await fullDialog.getByText(/尚未配置安全學習資料儲存/).waitFor();
+    await fullDialog.getByText(/既有 D1 A 或帳號驗證服務尚未就緒，暫無法儲存/).waitFor();
+    await fullDialog.getByText(/Gemini 出題服務尚未就緒/).waitFor();
     await fullDialog.locator('.beta-scope-extra').waitFor({state:'visible'});await fullPage.close();
     console.log('Adaptive Beta production development entry and configuration hints passed');
     const footerPage=await browser.newPage({viewport:{width:390,height:844}});await footerPage.goto('http://127.0.0.1:'+server.address().port);
