@@ -1,7 +1,7 @@
 name: Sparring focused browser acceptance
 on:
   push:
-    branches: [sparring-v2-stage0]
+    branches: [main, sparring-v2-stage0]
   workflow_dispatch:
 jobs:
   sparring-browser:

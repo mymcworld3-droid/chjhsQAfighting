@@ -26,7 +26,7 @@ module.exports=async function({make,db,rooms,assert,path,output}){
         const {mountSparringPreview}=await import('/cultivation/sparring-lobby.js');
         const {requestRoom,currentSparringUid,subscribeRoom}=await import('/cultivation/sparring-room-client.js');
         const section=document.createElement('section');section.id='page-gameplay';section.innerHTML='<div class="gameplay-entries"></div>';document.body.append(section);
-        mountSparringPreview(document,{roomService:requestRoom,currentUid:currentSparringUid,subscribeRoom,openBattle:input=>window.openTacticalCombat('sparring-preview',input)});
+        mountSparringPreview(document,{roomService:requestRoom,currentUid:currentSparringUid,subscribeRoom,openBattle:input=>window.openTacticalCombat('sparring-preview',input),pilot:false,fairOnly:true});
       });
       await v.locator('#gameplay-sparring-entry').click();
       await v.locator(lobby+' [data-sp="create"]:enabled').waitFor();
@@ -59,7 +59,7 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     // The shared server can commit both moves before the two independent
     // browsers have consumed the replies. Wait for an acknowledged revision
     // in the attacker before selecting the attack; position updates clear selection.
-    const moveRevision=stored().realtime.revision;
+    const moveRevision=stored().revision;
     await x.page.waitForRequest(req=>{
       if(!req.url().endsWith('/api/sparring/realtime/state')||req.method()!=='POST')return false;
       const body=req.postDataJSON();return body.matchId===a.matchId&&Number.isSafeInteger(body.knownRevision)&&body.knownRevision>=moveRevision;

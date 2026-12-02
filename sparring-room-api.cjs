@@ -4,8 +4,7 @@ const Rooms=require('./sparring-room-service.cjs');
 const {streamRoom,createLimiter}=require('./sparring-room-stream.cjs');
 const {playerRepository}=require('./server-repositories.cjs');
 const {verifyMainIdentity}=require('./raid-question-ticket.cjs');
-// Default-off, only the explicit server-side pilot configuration can expose
-// production endpoints. Test harness injection remains local.
+// D1-only public fair release or explicit restricted pilot. Test injection is local.
 function createHandler({enabled=S.ENABLED,resolveA=()=>playerRepository.resolve(),
   verify=req=>verifyMainIdentity(req,{resolveA}),perform=Rooms.perform,hub=null}={}){
   return async(req,res)=>{
@@ -65,7 +64,7 @@ function createCapabilitiesHandler({enabled=S.ENABLED,resolveA=()=>playerReposit
       const Release=require('./sparring-release-policy.cjs').policy;
       if(!Release.allows(uid))return off();
       Release.guard(resolveA().db,uid);
-      return res.json({enabled:true,powerModes:['fair'],pilot:true});
+      return res.json({enabled:true,powerModes:['fair'],pilot:require('./sparring-release-policy.cjs').ACTIVE.pilot});
     }catch(_){return off();}
   };
 }

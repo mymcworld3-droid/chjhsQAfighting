@@ -6,7 +6,7 @@ export async function sparringCapabilities(signal){
   const uid=currentSparringUid();if(!uid)return null;
   const response=await authenticatedMainFetch('/api/sparring/capabilities',{signal});
   const data=await response.json();
-  return response.ok&&uid===currentSparringUid()&&data?.enabled===true&&data?.pilot===true&&JSON.stringify(data.powerModes)==='["fair"]'?{uid,pilot:true}:null;
+  return response.ok&&uid===currentSparringUid()&&data?.enabled===true&&typeof data?.pilot==='boolean'&&JSON.stringify(data.powerModes)==='["fair"]'?{uid,pilot:data.pilot,fairOnly:true}:null;
 }
 export async function requestRoom(action,payload={},signal){
   const uid=getMainUser()?.uid;

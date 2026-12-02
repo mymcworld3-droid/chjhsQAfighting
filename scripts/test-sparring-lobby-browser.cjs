@@ -50,6 +50,14 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
       assert.equal(await root.locator('[data-sp-quick-power]').inputValue(),'fair');
       await page.evaluate(()=>window.__controller.destroy());
       console.log('R0 pilot lobby free-mode controls disabled '+viewport.width+'x'+viewport.height);
+      await page.evaluate(()=>window.__controller=window.__sp.mountSparringPreview(document,{pilot:false,fairOnly:true}));
+      await page.locator('#gameplay-sparring-entry').click();
+      assert.match(await root.locator('.sp-preview').textContent(),/1v1 · 目前開放公平切磋/);
+      assert.equal(await root.locator('[data-sp-quick-power] option[value="free"]').evaluate(option=>option.disabled),true);
+      await root.locator('[data-sp="create"]').click();
+      assert.equal(await root.locator('select[name="powerMode"] option[value="free"]').evaluate(option=>option.disabled),true);
+      assert.equal(await root.locator('select[name="powerMode"]').inputValue(),'fair');
+      await page.evaluate(()=>window.__controller.destroy());
       assert.deepEqual(api,[]);assert.deepEqual(errors,[]);
     }finally{await context.close();}
   }

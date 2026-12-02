@@ -43,7 +43,7 @@ window.QA_WEAPON_SYSTEM_ENABLED = false;
 window.QA_MANUAL_TRAINING_ONLY = true;
 // Temporarily hide cooperative dungeons without removing their code or saved rooms.
 window.QA_COOP_DUNGEON_ENABLED = false;
-// Default off. An authenticated server capability may mount the bounded pilot after boot.
+// Fail closed until the authenticated server confirms public fair or pilot access.
 window.QA_SPARRING_PUBLIC_ENABLED = false;
 // Player trading is suspended; retain listings and code for a future reopening.
 window.QA_PLAYER_MARKET_ENABLED = false;
@@ -135,7 +135,7 @@ async function loadSparringPilotSafely(){
     if(!sparringPilotController){
       const ui=await import('./cultivation/sparring-lobby.js');
       if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
-      sparringPilotController=ui.mountSparringPreview(document,{roomService:client.requestRoom,subscribeRoom:client.subscribeRoom,currentUid:client.currentSparringUid,openBattle:input=>window.openTacticalCombat?.('sparring-preview',input),pilot:true});
+      sparringPilotController=ui.mountSparringPreview(document,{roomService:client.requestRoom,subscribeRoom:client.subscribeRoom,currentUid:client.currentSparringUid,openBattle:input=>window.openTacticalCombat?.('sparring-preview',input),pilot:capability.pilot,fairOnly:capability.fairOnly});
       window.QA_SPARRING_PUBLIC_ENABLED=!!sparringPilotController;
     }
   }catch(_){if(epoch===sparringPilotEpoch){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;}}
