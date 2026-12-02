@@ -134,9 +134,9 @@ async function loadSparringPilotSafely({open=false}={}){
     if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
     if(!capability){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;notify('玩家切磋目前未開放，或伺服器尚未更新。請確認後再試。');return;}
     if(!sparringPilotController){
-      const ui=await import('./cultivation/sparring-lobby.js?v=20261202-online-lobby-v3');
+      const [ui,popup]=await Promise.all([import('./cultivation/sparring-lobby.js?v=20261202-online-invite-v4'),import('./cultivation/sparring-invite-popup.js?v=20261202-online-invite-v4')]);
       if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
-      sparringPilotController=ui.mountSparringPreview(document,{roomService:client.requestRoom,subscribeRoom:client.subscribeRoom,currentUid:client.currentSparringUid,openBattle:input=>window.openTacticalCombat?.('sparring-preview',input),pilot:capability.pilot,fairOnly:capability.fairOnly});
+      sparringPilotController=ui.mountSparringPreview(document,{roomService:client.requestRoom,subscribeRoom:client.subscribeRoom,currentUid:client.currentSparringUid,openBattle:input=>window.openTacticalCombat?.('sparring-preview',input),pilot:capability.pilot,fairOnly:capability.fairOnly,invitePopup:popup.mountInvitePopup});
       window.QA_SPARRING_PUBLIC_ENABLED=!!sparringPilotController;
     }
     if(open){if(sparringPilotController)sparringPilotController.open();else notify('切磋介面暫時無法開啟，請重新整理。');}
