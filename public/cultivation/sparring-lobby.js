@@ -29,7 +29,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   if(!target)return null;
   const win=doc.defaultView;
   const link=doc.createElement('link');link.rel='stylesheet';link.id='sparring-preview-style';
-  link.href='/styles/sparring-lobby.css?v=20261202-inline-v1';doc.head.append(link);
+  link.href='/styles/sparring-lobby.css?v=20261202-scroll-v2';doc.head.append(link);
   const entry=doc.createElement('button');entry.type='button';entry.id='gameplay-sparring-entry';
   entry.className='gameplay-dungeon-entry';entry.setAttribute('aria-expanded','false');
   entry.setAttribute('aria-controls','sparring-lobby');
