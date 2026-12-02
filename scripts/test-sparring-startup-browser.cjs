@@ -42,15 +42,15 @@ async function main(){
     }
     assert.notEqual(questions[0],questions[1]);assert.equal(f.generated,2,'one generation per shared slot');
     for(const p of [a,b])await p.at('.tc-dialog-heading [data-dismiss]').click();
-    // Real leave operation settles a withdrawal, then the peer returns normally.
-    await a.at('#tactical-combat [data-close]').click();await a.at('#gameplay-sparring-entry').click();
-    await a.at('[data-sp="leave"]:visible').click();
-    await b.at('#tactical-combat [data-modal] [data-exit]').waitFor({timeout:20000});
-    await b.at('#tactical-combat [data-modal] [data-exit]').click();
+    // Advance only the isolated server clock through the real turn-limit
+    // settlement; leaving an active room intentionally cancels a match.
+    const room=(await f.rooms.perform(f.db,'u1',{action:'status'})).room;
+    await f.quiz.state(f.db,'u1',{matchId:room.matchId,seatId:room.seatId},{clock:()=>Date.now()+5000000});
+    for(const p of [a,b]){await p.at('#tactical-combat [data-modal] [data-exit]').waitFor({timeout:20000});await p.at('#tactical-combat [data-modal] [data-exit]').click();}
     for(const p of [a,b]){await p.at('[data-sp-tab="history"]').click();await p.at('[data-sp-outcome]').first().waitFor();}
     assert.ok(messages.includes('room')&&messages.includes('watch-room')&&messages.includes('watch-match')&&messages.includes('question')&&messages.includes('quiz/answer'));
     assert.deepEqual(errors,[]);
-    console.log('Full bootstrap, shared socket, friend popup, join/ready/start, identical two questions, answers, withdrawal settlement and both histories passed.');
+    console.log('Full bootstrap, shared socket, friend popup, join/ready/start, identical two questions, answers, turn-limit settlement and both histories passed.');
   }finally{for(const c of contexts)await c.close();await browser.close();await f.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
