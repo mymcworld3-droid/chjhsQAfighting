@@ -350,6 +350,16 @@
     return paced.map(s=>scale===1?s:{...s,duration:s.duration*scale,
       ...(s.pace?{pace:{...s.pace,knots:s.pace.knots.map(k=>({...k,ms:k.ms*scale}))}}:{})});
   }
+  const guardedSwordMoves=new Set(['prism-slash','weave-mark','weave-thread','weave-domain','time-slash']);
+  function preserveSwordFrame(scene,now){
+    if(!scene?.pace||!scene.weaponTimeline||!guardedSwordMoves.has(moveFor(scene.skill)))return scene;
+    const last=scene.visualFrameAt??scene.started;
+    // Clamp elapsed presentation, not server time. Normal refresh rates
+    // preserve the authored pace; even a WebKit stall cannot skip impact.
+    const gap=Math.max(0,now-last),lost=Math.max(0,gap-64);
+    scene.started+=lost;scene.visualFrameAt=now;
+    return scene;
+  }
   function playbackProgress(scene,elapsed){
     if(!scene)return 0;
     if(!scene.pace)return clamp(elapsed/scene.duration);
@@ -563,5 +573,5 @@
     }
     return actors;
   }
-  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,visualUids,actorTrackPose,visibleActor,pendingHealth,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
+  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,preserveSwordFrame,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,visualUids,actorTrackPose,visibleActor,pendingHealth,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
 });
