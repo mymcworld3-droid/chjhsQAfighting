@@ -201,6 +201,12 @@ async function main(){
             check(ds.length===1&&ds[0].scene.weaponTimeline,'dungeon committed scene missing');
             check(dungeon.dungeonAnimationEvents(fixture.nextRoom,fixture.nextRoom).length===0,'duplicate skill replay');
             const dungeonScene=ds[0].scene;
+            if(['time-slash','time-double','time-union'].includes(fixture.id)){
+              const expected={'time-slash':90,'time-double':120,'time-union':155}[fixture.id];
+              check(dungeonScene.pace?.knots.some((k,i,a)=>i&&k.p===a[i-1].p&&Math.round(k.ms-a[i-1].ms)===expected),'dungeon temporal contact hold');
+              check(W.timeResidue(dungeonScene,dungeonScene.duration+100),'dungeon scar after cast');
+              check(!W.timeResidue(dungeonScene,W.timeImpactMs(dungeonScene)+W.TIME_SCAR_MS[fixture.id]),'dungeon scar expiry');
+            }
             const beats=[...new Set(t.segments.map(s=>s.impact))];
             const first=t.segments.find(s=>s.hits.some(h=>h.damage||h.absorbed))?.impact;
             check(first!==undefined&&W.numberFrames(t,(first-1)/t.durationMs).length===0,'damage before committed impact');
