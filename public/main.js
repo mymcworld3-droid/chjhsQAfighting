@@ -218,6 +218,8 @@ async function loadXiuxianFeaturesSafely() {
         modulePath === './cultivation/battle-mode-v2.js'
       ) {
         loadedModule = await import(`${modulePath}?v=${BATTLE_FEATURE_BUILD}`);
+      } else if (modulePath === './cultivation/friend-requests.js') {
+        loadedModule = await import(`${modulePath}?v=20261202-d1-realtime-v1`);
       } else if (modulePath === './cultivation/tactical-combat.js') {
         loadedModule = await import(`${modulePath}?v=20261202-online-ws-v5`);
       } else if (modulePath === './cultivation/daily-meditation.js') {
@@ -260,7 +262,7 @@ async function loadXiuxianFeaturesSafely() {
   window.dispatchEvent(new CustomEvent('xiuxian:user-ready'));
   // Friend chat is optional: a slow BD connection must never block login,
   // quizzes, battles or the existing global chat.
-  void import('./cultivation/alliance-friend-chat.js?v=20261016-chat1')
+  void import('./cultivation/alliance-friend-chat.js?v=20261202-d1-realtime-v1')
     .catch(error => console.warn('[Alliance chat] optional module unavailable:', error));
   resolveXiuxianFeatureGate(result);
   // 遊戲已可開始，再載入市集。市集若故障不影響其餘功能。
