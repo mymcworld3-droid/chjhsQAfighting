@@ -12,7 +12,7 @@ const validMatch=v=>typeof v==='string'&&/^sparring-match-[a-f0-9]{32}$/.test(v)
 const validSeat=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const roomActions=new Set(['status','list-public','list-friends','list-invites','create','join','join-public','quick','invite','accept','decline','revoke','set-settings','ready','start','leave','rematch-offer','rematch-accept','rematch-decline','rematch-cancel']);
 function createRpc({db,uid,send,hub=null,generateQuestion=null,guard=policy.guard,rooms=Rooms,quiz=Quiz,realtime=Realtime,clock=Date.now}){
-  const watches=new Map();
+  const watches=new Map(),watchEpoch={room:0,match:0};
   let stopped=false;
   function unwatch(key){
     const record=watches.get(key);if(!record)return;
@@ -46,7 +46,9 @@ function createRpc({db,uid,send,hub=null,generateQuestion=null,guard=policy.guar
     }
     if(method==='watch-room'){
       if(!exact(body,['roomId','seatId'])||!validRoom(body.roomId)||!validSeat(body.seatId))fail('房間連線資料無效');
+      const epoch=++watchEpoch.room;unwatch('room');
       const {room}=await rooms.perform(db,uid,{action:'status'});
+      if(stopped||epoch!==watchEpoch.room)fail('訂閱已更新',409);
       if(!room||room.id!==body.roomId||room.seatId!==body.seatId)fail('切磋房間已關閉或席位已變更',410);
       let last=room.revision;
       watch('room',db.collection(C.rooms).doc(room.id),(raw,end)=>{
@@ -60,11 +62,13 @@ function createRpc({db,uid,send,hub=null,generateQuestion=null,guard=policy.guar
     }
     if(method==='watch-match'){
       if(!exact(body,['matchId','seatId','battleMode'])||!validMatch(body.matchId)||!validSeat(body.seatId)||!['turnBased','realtime'].includes(body.battleMode))fail('場次連線資料無效');
+      const epoch=++watchEpoch.match;unwatch('match');
       const service=body.battleMode==='realtime'?realtime:quiz;
       // Authorize against the current room, seat and settlement before observing.
       const state=await service.state(db,uid,{matchId:body.matchId,seatId:body.seatId});
+      if(stopped||epoch!==watchEpoch.match)fail('訂閱已更新',409);
       watch('match',db.collection(C.matches).doc(body.matchId),(raw,end)=>{
-        if(!raw||raw.id!==body.matchId||!['pending','active','finished'].includes(raw.status)||raw.expiresAtMs<=clock())return end();
+        if(!raw||raw.id!==body.matchId||!['pending','active','finished'].includes(raw.status)||raw.expiresAtMs<=clock()||!raw.teams?.some(t=>t.uid===uid))return end();
         // No raw match, private questions, answers or opponent receipts leave the server.
         send({type:'event',channel:'match',matchId:body.matchId,seatId:body.seatId});
       });
@@ -72,7 +76,7 @@ function createRpc({db,uid,send,hub=null,generateQuestion=null,guard=policy.guar
     }
     if(method==='unwatch'){
       if(!exact(body,['channel'])||!['room','match'].includes(body.channel))fail('不支援的訂閱');
-      unwatch(body.channel);return {ok:true};
+      watchEpoch[body.channel]++;unwatch(body.channel);return {ok:true};
     }
     const [group,action,...rest]=method.split('/');
     if(!rest.length&&group==='quiz'&&['state','answer','command'].includes(action))return {ok:true,state:await quiz[action](db,uid,body)};
