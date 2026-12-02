@@ -139,6 +139,7 @@ class Transaction {
     if(ref instanceof Query){
       if(ref.db!==this.db)throw Error('Cross-namespace transaction is unsupported');
       // Read revision and matching documents in the same SQL transaction.
+      Usage.logical('transaction-query',this.db.role,ref.path);
       const [revision,result] = await this.db.gateway([
         {sql:'SELECT version FROM collection_versions WHERE namespace=? AND path=?',params:[this.db.role,ref.path]},
         compileQuery(ref)
@@ -248,7 +249,7 @@ class D1Store {
   // Explicit display-only allowlist, never used by a transaction or an auth read.
   readPublic(ref){
     const group=ref instanceof Query?ref.path:ref.parent.path;
-    const allowed=this.role==='A'&&((ref instanceof Query&&group==='worldImmortals'&&ref.maximum<=1000)||(ref instanceof Reference&&group==='gameConfig'&&['artifactCatalogV1','materialCatalogV1'].includes(ref.id)));
+    const allowed=this.role==='A'&&((ref instanceof Query&&group==='worldImmortals'&&Number.isInteger(ref.maximum)&&ref.maximum<=1000)||(ref instanceof Reference&&group==='gameConfig'&&['artifactCatalogV1','materialCatalogV1'].includes(ref.id)));
     if(!allowed)return ref.get();
     const key=ref instanceof Query?JSON.stringify(compileQuery(ref)):ref.path;
     return this.publicCache.read(key,group,()=>ref.get());
@@ -268,6 +269,7 @@ class D1Store {
         try {
           let revision=null;
           if(ref instanceof Query){
+            Usage.logical('watch-version-check',this.role,ref.path);
             const result=await this.readBatcher.read({sql:'SELECT version FROM collection_versions WHERE namespace=? AND path=?',params:[this.role,ref.path]},{active:()=>!watcher.stopped});
             if(watcher.stopped)return;
             revision=result.results[0]?.version||0;
