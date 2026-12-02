@@ -68,7 +68,7 @@ async function refresh({open=false}={}){
     const existing=$(PANEL),panel=panelFor();
     if(panel&&!existing)try{
       const previewOnly=phase==='catalog-preview';
-      const notices=configuration?[!configuration.storage?'尚未配置安全學習資料儲存，儲存與教師功能暫不可用。':'',!configuration.trust?'尚未配置獨立教材及題目證據，未核對範圍只能存草稿。':'',!configuration.modelConfigured?'AI 專用設定或授權尚未配置；合法已核准題目不受影響。':''].filter(Boolean):[];
+      const notices=configuration?[!configuration.storage?'既有 D1 A 或帳號驗證服務尚未就緒，暫無法儲存。':'',!configuration.trust&&!configuration.catalogPractice?'尚未配置獨立教材及題目證據，未核對範圍只能存草稿。':'',!configuration.modelConfigured?'Gemini 出題服務尚未就緒；已可使用的題目不受影響。':''].filter(Boolean):[];
       panel.querySelector('[data-beta-notice]').textContent=previewOnly?'搶先體驗 · 可瀏覽教材與勾選範圍；暫不儲存資料或提供正式 AI 題目。':['開發測試版 · 可使用已配置的學習功能；題目須通過驗證。',...notices].join(' ');
       modeSelect().value='adaptive';window.toggleSourceMode?.();
       disposeEditor?.();const studio=$('scope-studio'),footer=$('dongfu-scope-save');

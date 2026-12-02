@@ -66,6 +66,6 @@ test('open production status is authenticated and reports only non-sensitive con
  const env={NODE_ENV:'production',GEMINI_API_KEY:'fixture-general-key',ADAPTIVE_BETA_GEMINI_API_KEY:'fixture-general-key'};
  const invalid=await check({env,verify:()=>null});assert.equal(invalid.code,401);
  const r=await check({env,verify:()=> 'u1'});
- assert.deepEqual(r.body,{ok:true,enabled:true,phase:'preview-shell',configuration:{storage:false,trust:false,modelConfigured:false}});
+ assert.deepEqual(r.body,{ok:true,enabled:true,phase:'preview-shell',configuration:{storage:false,trust:false,modelConfigured:true,catalogPractice:true}});
  assert.ok(!JSON.stringify(r.body).includes('fixture-general-key'));
 });
