@@ -1,0 +1,129 @@
+// Shared authenticated WebSocket for all live sparring features. No automatic
+// mutation replay: callers keep their existing operation receipts and retries.
+import {getMainUser} from './data/project-repository.js';
+const uid=()=>getMainUser()?.uid||'';
+const failure=(message,status=503)=>Object.assign(Error(message),{status});
+let enabledUid='',socket=null,opening=null,retry=null,delay=1000,serial=0;
+const pending=new Map(),listeners=new Map(),readyListeners=new Set();
+let ready=false;
+export function socketEnabled(){return !!enabledUid&&enabledUid===uid();}
+function emit(channel,data){for(const callback of listeners.get(channel)||[])try{callback(data);}catch(_){}}
+function disconnect(reason=failure('切磋連線中斷')){
+  clearTimeout(retry);retry=null;
+  const old=socket;socket=null;ready=false;opening=null;
+  if(old)try{old.close();}catch(_){}
+  for(const p of [...pending.values()])p.finish(reason);
+}
+export function configureSocket(enabled){
+  const next=enabled?uid():'';
+  if(next===enabledUid)return;
+  disconnect();enabledUid=next;delay=1000;
+}
+function retryConnect(){
+  if(retry!==null||!socketEnabled()||document.hidden||(!listeners.size&&!readyListeners.size))return;
+  retry=setTimeout(()=>{retry=null;void connect().catch(()=>{});},delay);delay=Math.min(30000,delay*2);
+}
+function connect(){
+  if(!socketEnabled())return Promise.reject(failure('切磋連線未啟用',401));
+  if(document.hidden)return Promise.reject(failure('切磋頁面已暫停'));
+  if(ready&&socket?.readyState===WebSocket.OPEN)return Promise.resolve(socket);
+  if(opening)return opening;
+  const account=enabledUid;
+  const task=new Promise((resolve,reject)=>{
+    let ws=null,settled=false;
+    const timer=setTimeout(()=>{if(ws&&socket===ws)disconnect();finish(failure('切磋連線逾時'));},12000);
+    function finish(error){if(settled)return;settled=true;clearTimeout(timer);error?reject(error):resolve(ws);}
+    Promise.resolve().then(()=>getMainUser()?.getIdToken()).then(token=>{
+      if(settled||!token||account!==enabledUid||account!==uid()||document.hidden||opening!==task)throw failure('登入帳號已切換',401);
+      const url=new URL('/api/sparring/invites/ws',location.href);url.protocol=url.protocol==='https:'?'wss:':'ws:';
+      ws=new WebSocket(url.href);socket=ws;
+      ws.onopen=()=>{if(socket!==ws||!socketEnabled())return ws.close();ws.send(JSON.stringify({type:'auth',token}));};
+      ws.onmessage=event=>{
+        if(socket!==ws||!socketEnabled())return;
+        let packet;try{packet=JSON.parse(event.data);}catch(_){return;}
+        if(packet.type==='ready'&&!ready){
+          ready=true;delay=1000;finish();
+          for(const fn of [...readyListeners])try{fn();}catch(_){}
+          emit('invites',{type:'ready'});return;
+        }
+        if(!ready)return;
+        if(packet.type==='changed'){emit('invites',packet);return;}
+        if(packet.type==='event'){emit(packet.channel,packet);return;}
+        if(packet.type==='response'){const p=pending.get(packet.id);if(p)p.finish(packet.ok===true?null:failure(packet.error||'切磋操作失敗',packet.status||503),packet.data);}
+      };
+      ws.onclose=event=>{
+        if(socket!==ws){finish(failure('切磋連線已關閉'));return;}
+        const terminal=[4401,4403,4400].includes(event.code);
+        const error=failure(terminal?'切磋身分驗證失敗':'切磋連線中斷',terminal?403:503);
+        finish(error);disconnect(error);
+        if(!terminal)retryConnect();else for(const channel of listeners.keys())emit(channel,{status:403,error:error.message});
+      };
+      ws.onerror=()=>ws.close();
+    }).catch(error=>finish(error));
+  });
+  opening=task;
+  task.catch(()=>retryConnect()).finally(()=>{if(opening===task)opening=null;});
+  return task;
+}
+export async function socketRequest(method,body={},signal,timeout=8000){
+  if(signal?.aborted)throw failure('切磋操作已取消');
+  const account=enabledUid;
+  const ws=await connect();
+  if(signal?.aborted||account!==uid()||socket!==ws||!ready)throw failure('切磋操作已取消');
+  if(pending.size>=16)throw failure('切磋操作過於頻繁',429);
+  return new Promise((resolve,reject)=>{
+    const id='r'+(++serial),cancel=()=>finish(failure('切磋操作已取消'));
+    let timer;
+    function finish(error,data){if(!pending.delete(id))return;clearTimeout(timer);signal?.removeEventListener('abort',cancel);error?reject(error):resolve(data);}
+    pending.set(id,{finish});timer=setTimeout(()=>finish(failure('切磋操作回應逾時')),timeout);
+    signal?.addEventListener('abort',cancel,{once:true});
+    try{ws.send(JSON.stringify({type:'request',id,method,body}));}catch(error){finish(error);}
+  });
+}
+function listen(channel,callback){
+  let set=listeners.get(channel);if(!set){set=new Set();listeners.set(channel,set);}set.add(callback);
+  return ()=>{set.delete(callback);if(!set.size)listeners.delete(channel);};
+}
+export function subscribeInviteChanges(callback){
+  const stop=listen('invites',callback);void connect().then(()=>callback({type:'ready'})).catch(()=>{});
+  return stop;
+}
+const activeWatches=new Map();
+function subscribe(channel,body,onData,onError){
+  const old=activeWatches.get(channel);old?.();
+  let stopped=false,controller=null,revision=-1;
+  const deliver=packet=>{
+    if(stopped||!socketEnabled())return;
+    if(packet.error){onError?.(failure(packet.error,packet.status));return;}
+    if(channel==='room'){
+      const room=packet.room;if(!room||room.id!==body.roomId||room.seatId!==body.seatId||!Number.isSafeInteger(room.revision)||room.revision<=revision)return;
+      revision=room.revision;onData({...room,viewerUid:uid()});
+    }else if(packet.matchId===body.matchId&&packet.seatId===body.seatId)onData();
+  };
+  const off=listen(channel,deliver);
+  const start=()=>{
+    if(stopped||!socketEnabled())return;
+    controller?.abort();const request=new AbortController();controller=request;
+    socketRequest('watch-'+channel,body,request.signal).then(result=>{
+      if(stopped||request.signal.aborted)return;
+      if(channel==='room')deliver({room:result.room});else onData(result.state);
+    }).catch(error=>{if(!stopped&&!request.signal.aborted)onError?.(error);});
+  };
+  readyListeners.add(start);
+  const stop=()=>{
+    if(stopped)return;stopped=true;controller?.abort();off();readyListeners.delete(start);
+    if(activeWatches.get(channel)===stop){activeWatches.delete(channel);if(ready&&socketEnabled())void socketRequest('unwatch',{channel}).catch(()=>{});}
+  };
+  activeWatches.set(channel,stop);
+  if(ready)start();else void connect().catch(()=>{});
+  return stop;
+}
+export const watchRoom=(room,onData,onError)=>subscribe('room',{roomId:room.id,seatId:room.seatId},onData,onError);
+export const watchMatch=(input,onData,onError)=>subscribe('match',input,onData,onError);
+function accountChanged(){if(enabledUid&&uid()!==enabledUid){configureSocket(false);for(const stop of [...activeWatches.values()])stop();}}
+window.addEventListener('xiuxian:sparring-auth-changed',accountChanged);
+window.addEventListener('xiuxian:user-data-ready',accountChanged);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect();else if(socketEnabled()&&(listeners.size||readyListeners.size))void connect().catch(()=>{});});
+window.addEventListener('pagehide',()=>disconnect());
+window.addEventListener('pageshow',()=>{if(socketEnabled()&&(listeners.size||readyListeners.size))void connect().catch(()=>{});});
+window.addEventListener('online',()=>{if(socketEnabled()&&!document.hidden)void connect().catch(()=>{});});
