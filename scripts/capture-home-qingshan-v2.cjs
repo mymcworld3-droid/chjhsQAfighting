@@ -104,12 +104,13 @@ async function auditPortalRuntime(page,frame,out){
   const home=document.getElementById('page-home');home.classList.remove('hidden');home.classList.add('active-page');home.style.removeProperty('display');
   // Fixed illustrative fixture, never actual user records. Same fixture on base/head.
   const set=(id,value)=>{const e=document.getElementById(id);if(e)e.textContent=value};
-  set('xiuxian-realm','築基期');set('xiuxian-sub','初入仙途');set('xiuxian-score','68 修為');set('xiuxian-next','32 修為');
+  set('xiuxian-realm','築基');set('xiuxian-sub','後期');set('xiuxian-score','68 修為');set('xiuxian-next','32 修為');
   document.getElementById('xiuxian-progress').style.width='68%';
   set('home-spirit-stones-count','1,280');set('home-trial-ecology-name','竹影溪谷');set('home-trial-ecology-stage','問道試煉 · 第 12 關');
   const bonus=document.getElementById('home-answer-bonus');bonus.hidden=false;bonus.textContent='武器精通 +10% · 悟道值 6 / 10';
   const slot=document.getElementById('quest-spotlight-slot');slot.hidden=false;
   set('quest-spotlight-title','通過問道試煉');set('quest-spotlight-progress','3 / 5');set('quest-spotlight-reward','獎勵：示意');set('quest-spotlight-action','查看任務');
+  const meter=home.querySelector('.home-v2-quest-meter');if(meter){meter.hidden=false;meter.max=5;meter.value=3;home.querySelector('#xiuxian-avatar-slot').dataset.homeV2Badge='02';}
   document.querySelector('main').scrollTop=0;
  });
  await frame.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3000))]));
@@ -130,6 +131,7 @@ async function auditPortalRuntime(page,frame,out){
      return {loaded:image.naturalWidth>0,background:getComputedStyle(bg).backgroundImage,ring:getComputedStyle(ring).backgroundImage,
        decorative:getComputedStyle(bg).pointerEvents==='none'&&getComputedStyle(ring).pointerEvents==='none'&&bg.getAttribute('aria-hidden')==='true'&&ring.getAttribute('aria-hidden')==='true',
        assets:performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.includes('/assets/home-v2/'))};})(),
+   stage3Skin:(()=>{const meter=home.querySelector('.home-v2-quest-meter');if(!meter)return null;return {meterVisible:!meter.hidden&&meter.getBoundingClientRect().height>0,badge:getComputedStyle(home.querySelector('#xiuxian-avatar-slot'),'::after').backgroundImage,activityArt:[...home.querySelectorAll('.home-shortcut--wide')].map(e=>getComputedStyle(e).backgroundImage)};})(),
    ids:[...home.querySelectorAll('[id]')].map(e=>e.id).sort(),
    mainStyles:{paddingTop:getComputedStyle(document.querySelector('main')).paddingTop,paddingBottom:getComputedStyle(document.querySelector('main')).paddingBottom}};
  });

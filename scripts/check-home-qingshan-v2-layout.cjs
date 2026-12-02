@@ -2,9 +2,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const [baseRoot,headRoot,baseMeasures,headMeasures]=process.argv.slice(2);
 const read=(root,path)=>fs.readFileSync(root+'/'+path,'utf8');
-const before=read(baseRoot,'public/index.html'),after=read(headRoot,'public/index.html');
+const before=read(baseRoot,'public/index.html');let after=read(headRoot,'public/index.html');
+for(const [original,decorated] of [["<span id=\"quest-spotlight-title\" class=\"quest-spotlight-title\">查看今日任務</span>","<span id=\"quest-spotlight-title\" class=\"quest-spotlight-title\">查看今日任務</span>\n                        <progress class=\"home-v2-quest-meter\" max=\"1\" value=\"0\" hidden aria-hidden=\"true\"></progress>"],["<span>閉關</span><b class=\"home-wireframe-alert\"","<span>閉關</span><small class=\"home-v2-activity-sub\" aria-hidden=\"true\">靜心聚氣</small><b class=\"home-wireframe-alert\""],["<span>學習</span></button>","<span>學習</span><small class=\"home-v2-activity-sub\" aria-hidden=\"true\">研習天地之理</small></button>"],["<span>魔域</span></button>","<span>魔域</span><small class=\"home-v2-activity-sub\" aria-hidden=\"true\">踏入凶險之境</small></button>"]])after=after.replace(decorated,original);
 const oldPortal="<div class=\"home-realm-disc\" data-ecology=\"bamboo\">\n                        <img id=\"home-trial-ecology-image\" src=\"assets/story/backgrounds/story-bg-06-bamboo-dream.png\"\n                             alt=\"問道試煉場地預覽\" decoding=\"async\" loading=\"eager\">\n                        <span id=\"home-trial-ecology-name\" class=\"home-ecology-name\">問道試煉</span>\n                    </div>",newPortal="<div class=\"home-realm-disc\" data-ecology=\"preview\" data-image-state=\"ready\">\n                        <div class=\"home-v2-scene-mask\">\n                        <img id=\"home-trial-ecology-image\" src=\"assets/home-v2/portal-bamboo-320.webp\"\n                             srcset=\"assets/home-v2/portal-bamboo-320.webp 320w, assets/home-v2/portal-bamboo.webp 640w\"\n                             sizes=\"(orientation: portrait) 220px, 360px\" width=\"640\" height=\"640\"\n                             alt=\"問道試煉場地預覽\" decoding=\"async\" loading=\"lazy\">\n                        <span id=\"home-trial-ecology-name\" class=\"home-ecology-name\">問道試煉</span>\n                        </div>\n                        <span class=\"home-v2-portal-ring\" aria-hidden=\"true\"></span>\n                    </div>";
-assert.equal(after.replace('20261202-qingshan-v2-stage2','20261201-home-original-restore').replace('\n            <div class="home-v2-background" aria-hidden="true"><span class="home-v2-mist"></span></div>','').replace(newPortal,oldPortal),before,'only approved decorative additions, original HTML and navigation unchanged');
+assert.equal(after.replace('20261202-qingshan-v2-stage3','20261201-home-original-restore').replace('\n            <div class="home-v2-background" aria-hidden="true"><span class="home-v2-mist"></span></div>','').replace(newPortal,oldPortal),before,'only approved decorative additions, original HTML and navigation unchanged');
 for(const p of ['public/game-stage.js','public/game-stage-rules.js','public/styles/game-stage.css','public/styles/interface-cleanup.css','public/styles/scene-art-shell.css','public/main.js'])
  assert.equal(read(headRoot,p),read(baseRoot,p),p+' is unchanged');
 const old=JSON.parse(fs.readFileSync(baseMeasures,'utf8')).results;
@@ -24,6 +25,9 @@ for(const r of now){
  check(r.stage2Art?.assets?.every(x=>!x.includes(portrait?'sect-landscape':'sect-portrait')),name+' no opposite direction background requested');
  check(r.stage2Art?.decorative,name+' decorative layers do not intercept pointer');
  check(r.stage2Art?.assets?.every(x=>!/portal-(desert|snow|water|ruins)/.test(x)),name+' no inactive terrain loaded');
+ check(r.stage3Skin?.activityArt?.length===3&&r.stage3Skin.activityArt.every(x=>x.includes('/assets/home-v2/action-')),name+' approved activity art');
+ check(r.stage3Skin?.badge?.includes('badge-02.svg'),name+' approved fixture badge');
+ check(r.stage3Skin?.meterVisible,name+' structured fixture progress visible');
  check(r.actions.length===7&&Object.keys(actions).length===7,name+' exactly seven shortcuts');
  for(const a of r.actions)check(a.w>=44&&a.h>=44,name+' '+a.action+' logical hit area');
  for(const [id,a] of [['trial',r.trial],['free',r.free]])check(a.w>=44&&a.h>=44,name+' '+id+' logical hit area');

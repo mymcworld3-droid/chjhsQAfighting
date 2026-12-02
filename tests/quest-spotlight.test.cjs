@@ -22,9 +22,11 @@ function fixture() {
     this.load = value => { snapshot = value; account = 'u1'; };
     this.setBusy = value => { busy = value; };\n    this.claimKey = claimKey;
   `, ctx);
+  const meter={hidden:true,max:1,value:0};
+  document.getElementById('quest-spotlight').querySelector=selector=>selector==='.home-v2-quest-meter'?meter:null;
   const data = { date: day, weeklyKey: week, path: null, daily: [], commissions: [], weekly: [], pathTicketRewards: [] };
   ctx.load(data);
-  return { ctx, data, elements, user: value => { user = value; },
+  return { ctx, data, elements, meter, user: value => { user = value; },
     rollover: () => { day = '2026-10-19'; week = '2026-10-19'; } };
 }
 const quest = (id, current, target = 10, extra = {}) => ({ id, title: id, current, target,
@@ -130,4 +132,15 @@ test('optimistic path advances only in the projected view, not server state',()=
   assert.equal(view.path.id,'next');
   assert.equal(view.path.claimable,true);
   assert.equal(data.path.id,'first');
+});
+
+test('home progress meter reads numeric quest data, clears missing and cross-account values without disabling claims',()=>{
+  const {ctx,data,elements,meter,user}=fixture();
+  data.daily=[quest('numeric',3,5)];ctx.renderSpotlight();
+  assert.equal(meter.hidden,false);assert.equal(meter.max,5);assert.equal(meter.value,3);
+  data.daily=[quest('invalid',3,0)];ctx.renderSpotlight();assert.equal(meter.hidden,true);assert.equal(meter.value,0);
+  data.daily=[quest('unknown','3',5)];ctx.renderSpotlight();assert.equal(meter.hidden,true);
+  data.daily=[quest('ready',10,5,{claimable:true})];ctx.renderSpotlight();assert.equal(meter.value,5);
+  ctx.setBusy(true);ctx.renderSpotlight();assert.equal(elements.get('quest-spotlight').disabled,false);
+  user({uid:'u2'});ctx.renderSpotlight();assert.equal(meter.hidden,true);assert.equal(meter.value,0);
 });

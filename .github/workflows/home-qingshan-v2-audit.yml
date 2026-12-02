@@ -8,6 +8,8 @@ on:
       - 'public/assets/home-v2/**'
       - 'public/cultivation/home-trial-ecology.js'
       - 'public/cultivation/home-wireframe.js'
+      - 'public/cultivation/quest-system.js'
+      - 'tests/quest-spotlight.test.cjs'
       - 'scripts/capture-home-qingshan-v2.cjs'
       - 'scripts/check-home-qingshan-v2-layout.cjs'
       - 'tests/home-wireframe.test.cjs'

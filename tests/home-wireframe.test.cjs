@@ -59,14 +59,13 @@ test('shortcut columns are in the page grid instead of viewport-fixed overlays',
   assert.match(css,/visibility:hidden!important;pointer-events:none!important/);
 });
 
-test('cultivation card uses the exact current main scenic background treatment',()=>{
-  assert.match(css,/background:#22251e!important/);
-  assert.match(css,/linear-gradient\(90deg,rgba\(22,25,20,\.91\),rgba\(28,32,24,\.55\)\)/);
-  assert.match(css,/var\(--xq-scene-art\) 62% center\/cover!important/);
-  assert.match(css,/filter:saturate\(\.5\) sepia\(\.15\)!important;opacity:1!important/);
-  assert.doesNotMatch(css,/xiuxian-panel::before\{background:none/);
+test('cultivation card uses approved wood, corner lines, and existing progress',()=>{
+  assert.match(css,/background:rgba\(48,41,31,\.95\)!important/);
+  assert.match(css,/top left\/12px 1px/);
+  assert.match(css,/bottom right\/1px 12px/);
+  assert.match(css,/\.xiuxian-bar>#xiuxian-progress\{background:linear-gradient/);
+  assert.match(html,/id="xiuxian-progress" style="width:0%"/);
 });
-
 
 test('large circle displays current question-trial terrain image instead of a realm emblem',()=>{
   assert.match(html,/id="home-trial-ecology-image"/);
@@ -150,7 +149,7 @@ test('portrait keeps full-width realm and existing supporting content after tria
   assert.match(portrait,/:has\(\.home-daily-progress>#quest-spotlight-slot\[hidden\]\):has\(#home-learning-slot:empty\)/);
   assert.doesNotMatch(css,/position:\s*fixed/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage2/);
+  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage3/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -214,7 +213,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
   assert.match(css,/\.home-shortcut--wide\{[^}]*width:100%;[^}]*max-width:none;[^}]*flex-direction:row/s);
   assert.match(css,/\.home-wireframe-rail\{display:contents\}/);
-  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage2/);
+  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage3/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -314,4 +313,38 @@ test('decoded portal art uses fallback and discards stale account decodes, witho
   pending.shift().reject(Error('404'));await tick();pending.shift().reject(Error('404'));await tick();
   assert.equal(disc.dataset.imageState,'failed');assert.equal(disc.dataset.trialKind,'boss');
   assert.equal(stage.textContent,'問道試煉 · 第 9 關 · 首領');
+});
+
+test('eleven approved realm rings use the existing rank gate; unknown and account mismatch clear decoration',()=>{
+  const names=['凡人','煉氣','築基','金丹','元嬰','化神','煉虛','合體','渡劫','半仙','真仙'];
+  let uid='u1',player={uid,stats:{totalScore:0}},limit=null;
+  const slot={dataset:{}},panel={dataset:{}},bar={style:{width:'95%'}},realm={textContent:'凡人'},sub={textContent:'test'};
+  const nodes={'xiuxian-avatar-slot':slot,'xiuxian-panel':panel,'xiuxian-progress':bar,'xiuxian-realm':realm,'xiuxian-sub':sub};
+  const document={readyState:'loading',addEventListener(){},getElementById:id=>nodes[id]};
+  const window={getCurrentUserData:()=>player,XIUXIAN_REALMS:names.map((name,i)=>({name,need:i,sub:'test'})),limitImmortalRank:i=>limit??i};
+  const ctx=vm.createContext({document,window,getMainUser:()=>uid?{uid}:null,globalThis:{}});
+  vm.runInContext(js.replace(/^import .*$/gm,''),ctx);
+  const refresh=()=>vm.runInContext('refreshRealmDecoration()',ctx);
+  for(let i=0;i<names.length;i++){
+    player.stats.totalScore=i;realm.textContent=names[i];refresh();
+    const expected=String(i).padStart(2,'0');
+    assert.equal(slot.dataset.homeV2Badge,expected);
+    assert.ok(fs.existsSync(path.join(base,'public/assets/home-v2/badge-'+expected+'.svg')));
+    assert.equal(panel.dataset.homeV2Near,String(i<10));
+  }
+  limit=9;realm.textContent='半仙';refresh();assert.equal(slot.dataset.homeV2Badge,'09');
+  uid='u2';refresh();assert.equal(slot.dataset.homeV2Badge,undefined);assert.equal(panel.dataset.homeV2Near,'false');
+  player={uid:'u2',stats:{totalScore:NaN}};refresh();assert.equal(slot.dataset.homeV2Badge,undefined);
+  uid='';refresh();assert.equal(slot.dataset.homeV2Badge,undefined);
+});
+test('approved activity art and accessible interaction states preserve controls',()=>{
+  for(const n of ['meditation','learning','demon'])assert.match(css,new RegExp('action-'+n+'\\.webp'));
+  assert.match(css,/clip-path:polygon\(10px 0/);
+  assert.match(css,/outline:2px solid #E5CEA0!important;outline-offset:3px/);
+  assert.match(css,/brightness\(1\.06\)/);
+  assert.match(css,/brightness\(\.94\)/);
+  assert.match(css,/:disabled,\[aria-disabled="true"\]/);
+  assert.match(css,/background:#E07152/);
+  assert.match(html,/class="home-v2-quest-meter" max="1" value="0" hidden/);
+  assert.match(js,/!button.disabled&&button.getAttribute\('aria-disabled'\)!=='true'/);
 });
