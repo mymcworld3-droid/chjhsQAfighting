@@ -175,7 +175,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       const line=doc.createElement('p');line.textContent=(member.uid===room.hostUid?'房主':'訪客')+(member.uid===room.viewerUid?'（我方）':'')+' · '+(member.ready?'已準備':'未準備');line.dataset.ready=String(member.ready);list.append(line);
     }
     const reserved=!!room.matchId;
-    $('[data-sp-room-phase]').textContent=reserved?(room.powerCaptured?'場次已建立，雙方戰力已鎖定；尚未開放實戰。':'場次已建立（待戰力快照與戰鬥引擎接入），尚未開放實戰。'):room.status==='ready'?'雙方已準備，等待房主開始。':'雙方準備後可建立場次；修改設定會取消雙方準備。';
+    $('[data-sp-room-phase]').textContent=reserved?(room.powerCaptured?(pilot?'雙方戰力已鎖定，可以進入切磋戰場。':'場次已建立，雙方戰力已鎖定；尚未開放實戰。'):'場次已建立（待戰力快照與戰鬥引擎接入），尚未開放實戰。'):room.status==='ready'?'雙方已準備，等待房主開始。':'雙方準備後可建立場次；修改設定會取消雙方準備。';
     if(room.status==='finished'){
       const series=room.series,o=room.rematch;
       $('[data-sp-room-phase]').textContent='本場已結算。'+(series&&series.maxGames>1?' 系列賽 '+series.selfWins+' : '+series.opponentWins+'（'+series.played+'/'+series.maxGames+' 局）'+(series.complete?' · 系列賽結束：'+({win:'勝利',loss:'落敗',draw:'平手'}[series.winner]||''):''):'')+

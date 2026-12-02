@@ -93,7 +93,7 @@ function belongs(room,uid,now){
   return active(room,now)&&Array.isArray(room.members)&&room.members.some(m=>m.uid===uid)&&!(room.returnedUids||[]).includes(uid);
 }
 function view(room,uid,now){
-  if(!belongs(room,uid,now))return null;
+  if(!belongs(room,uid,now)||!Release.allowedRoom(room)||!Release.allows(uid))return null;
   // Code is deliberately visible only to authenticated current members.
   return {...S.memberRoomView(room,uid),code:room.code,expiresAtMs:room.expiresAtMs,
     seatId:room.members.find(m=>m.uid===uid).seatId,settingsVersion:settingsVersion(room),
@@ -219,7 +219,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
         const items=await Promise.all(index.entries.map(x=>read(tx,ref(db,C.invitations,x.id))));
         const invites=[];
         for(const i of items){
-          if(!i||i.status!=='pending'||i.expiresAtMs<=at||![i.fromUid,i.toUid].includes(uid))continue;
+          if(!i||i.status!=='pending'||i.expiresAtMs<=at||![i.fromUid,i.toUid].includes(uid)||!Release.allows(i.fromUid)||!Release.allows(i.toUid))continue;
           const [r,peer]=await Promise.all([read(tx,ref(db,C.rooms,i.roomId)),read(tx,ref(db,'users',i.fromUid===uid?i.toUid:i.fromUid))]);
           if(assembling(r,at)&&Release.allowedRoom(r)&&settingsVersion(r)===(i.settingsVersion??0)&&r.hostUid===i.fromUid&&r.members.length===1&&mutual(user,peer,uid,i.fromUid===uid?i.toUid:i.fromUid))invites.push(inviteView(i,uid));
         }
@@ -250,7 +250,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
       if(['accept','decline','revoke'].includes(p.action)){
         inviteRef=ref(db,C.invitations,p.inviteId);invitation=await read(tx,inviteRef);
         const expected=p.action==='revoke'?invitation?.fromUid:invitation?.toUid;
-        if(expected!==uid||invitation.status!=='pending'||invitation.expiresAtMs<=at)fail('邀請不存在、已處理或過期',404);
+        if(expected!==uid||invitation.status!=='pending'||invitation.expiresAtMs<=at||!Release.allows(invitation.fromUid)||!Release.allows(invitation.toUid))fail('邀請不存在、已處理或過期',404);
         [fromIndex,toIndex]=await Promise.all([inviteIndex(tx,db,invitation.fromUid,at),inviteIndex(tx,db,invitation.toUid,at)]);
         if(p.action==='accept'){
           const peer=await read(tx,ref(db,'users',invitation.fromUid));

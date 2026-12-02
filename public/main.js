@@ -139,7 +139,11 @@ async function loadSparringPilotSafely(){
       window.QA_SPARRING_PUBLIC_ENABLED=!!sparringPilotController;
     }
   }catch(_){if(epoch===sparringPilotEpoch){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;}}
-  finally{clearTimeout(timeout);if(sparringPilotRequest===request)sparringPilotRequest=null;}
+  finally{
+    clearTimeout(timeout);
+    if(epoch===sparringPilotEpoch&&request.signal.aborted){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;}
+    if(sparringPilotRequest===request)sparringPilotRequest=null;
+  }
 }
 window.addEventListener('xiuxian:user-data-ready',()=>{if(window.__xiuxianFeaturesReady)void loadSparringPilotSafely();});
 window.addEventListener('xiuxian:sparring-auth-changed',()=>{if(window.__xiuxianFeaturesReady)void loadSparringPilotSafely();});

@@ -39,6 +39,16 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
       assert.equal(await root.isVisible(),false);assert.equal(await page.locator('[data-sp-friend-entry]').count(),0);
       await page.evaluate(()=>window.__controller.destroy());
       assert.equal(await page.locator('#gameplay-sparring-entry').count(),0);assert.equal(await page.locator('#existing').count(),1);
+      // The restricted production pilot must not display a usable free-mode selector.
+      await page.evaluate(()=>window.__controller=window.__sp.mountSparringPreview(document,{pilot:true}));
+      await page.locator('#gameplay-sparring-entry').click();
+      assert.match(await root.locator('.sp-preview').textContent(),/目前開放公平切磋/);
+      assert.equal(await root.locator('[data-sp-quick-power] option[value="free"]').isDisabled(),true);
+      await root.locator('[data-sp="create"]').click();
+      assert.equal(await root.locator('select[name="powerMode"] option[value="free"]').isDisabled(),true);
+      assert.equal(await root.locator('select[name="powerMode"]').inputValue(),'fair');
+      await page.evaluate(()=>window.__controller.destroy());
+      console.log('R0 pilot lobby free-mode controls disabled '+viewport.width+'x'+viewport.height);
       assert.deepEqual(api,[]);assert.deepEqual(errors,[]);
     }finally{await context.close();}
   }
