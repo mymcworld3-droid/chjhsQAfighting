@@ -28,6 +28,8 @@ for(const r of now){
  check(r.stage3Skin?.activityArt?.length===3&&r.stage3Skin.activityArt.every(x=>x.includes('/assets/home-v2/action-')),name+' approved activity art');
  check(r.stage3Skin?.badge?.includes('badge-02.svg'),name+' approved fixture badge');
  check(r.stage3Skin?.meterVisible,name+' structured fixture progress visible');
+ check(r.stage3Skin?.diamondDisplay?.length===4&&r.stage3Skin.diamondDisplay.every(x=>portrait?x==='none':x==='block'),name+' correct diamond visibility');
+ check(r.stage3Skin?.ctaLayers?.every(x=>x==='block'),name+' both CTA decorative layers rendered');
  check(r.actions.length===7&&Object.keys(actions).length===7,name+' exactly seven shortcuts');
  for(const a of r.actions)check(a.w>=44&&a.h>=44,name+' '+a.action+' logical hit area');
  for(const [id,a] of [['trial',r.trial],['free',r.free]])check(a.w>=44&&a.h>=44,name+' '+id+' logical hit area');

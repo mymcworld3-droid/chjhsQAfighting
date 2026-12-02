@@ -143,7 +143,7 @@ test('portrait keeps full-width realm and existing supporting content after tria
   assert.match(portrait,/:is\(\.home-profile-column,\.home-trial-column,\.home-shortcut-column\)\{display:contents\}/);
   assert.match(portrait,/\.home-spirit-stones\{\s*grid-area:realm/);
   assert.match(portrait,/\.home-wireframe-rail\{\s*position:relative;display:flex/);
-  assert.match(portrait,/\.home-shortcut--diamond::before\{display:none\}/);
+  assert.match(portrait,/\.home-shortcut--diamond::before\{display:none!important\}/);
   assert.match(portrait,/\.home-practice\{width:min\(76%,350px\)/);
   assert.match(portrait,/:has\(#home-learning-slot:empty\)/);
   assert.match(portrait,/:has\(\.home-daily-progress>#quest-spotlight-slot\[hidden\]\):has\(#home-learning-slot:empty\)/);

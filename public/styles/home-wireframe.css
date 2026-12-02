@@ -235,7 +235,7 @@ body.ui-cleanup #page-home .home-shortcut--diamond{
   height:var(--home-quick-height);border:0;background:transparent;box-shadow:none;
 }
 body.ui-cleanup #page-home .home-shortcut--diamond::before{
-  content:"";position:absolute;z-index:0;top:4px;left:50%;width:42px;height:42px;
+  content:"";display:block!important;position:absolute;z-index:0;top:4px;left:50%;width:42px;height:42px;transition:none;
   border:1px solid #C6A46D66;border-radius:8px;
   background:rgba(48,41,31,.95);
   box-shadow:0 4px 11px #00000040,inset 0 0 0 3px #30291F,inset 0 0 0 4px #C6A46D2e;
@@ -350,7 +350,7 @@ body.ui-cleanup #page-home .home-spirit-stones[data-balance-loaded="false"]>stro
     width:100%;height:52px;min-height:48px;flex-direction:column;gap:3px;padding:3px 1px;
     font-size:11px;border:1px solid rgba(207,177,124,.25);border-radius:6px;background:rgba(48,41,31,.95);box-shadow:none;
   }
-  body.ui-cleanup #page-home .home-shortcut--diamond::before{display:none}
+  body.ui-cleanup #page-home .home-shortcut--diamond::before{display:none!important}
   body.ui-cleanup #page-home .home-shortcut--diamond>span{margin-top:0}
   body.ui-cleanup #page-home .home-wireframe-shortcut :is(i,.home-learning-star){font-size:20px}
   body.ui-cleanup #page-home .home-realm-emblem{align-self:center}
@@ -415,7 +415,7 @@ body.ui-cleanup #page-home .home-spirit-stones>strong{color:#E5CEA0}
 body.ui-cleanup #page-home .home-spirit-stones img{width:18px!important;height:18px!important;flex:none}
 body.ui-cleanup #page-home .home-practice #btn-home-start::before,
 body.ui-cleanup #page-home .home-practice #btn-home-start::after{
- content:"";position:absolute;pointer-events:none;z-index:-1;
+ content:"";display:block!important;position:absolute;pointer-events:none;z-index:-1;width:auto;height:auto;transform:none;transition:none;
  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)
 }
 body.ui-cleanup #page-home .home-practice #btn-home-start::before{inset:0;background:#E5CEA0}
@@ -488,4 +488,13 @@ body.ui-cleanup #page-home :is(.home-wireframe-shortcut,#btn-home-start,#btn-hom
  body.ui-cleanup #page-home :is(.home-wireframe-shortcut,#btn-home-start,#btn-home-free-quiz,#quest-spotlight,.home-records>summary),
  body.ui-cleanup #page-home .home-records>summary::after{transition:none!important}
  body.ui-cleanup #page-home :is(.home-wireframe-shortcut,#btn-home-start,#btn-home-free-quiz,#quest-spotlight,.home-records>summary):is(:hover,:active){transform:none}
+}
+
+/* Keep the original global ripple suppression everywhere else. Override only the approved home decorations. */
+body.ui-cleanup #page-home .home-shortcut--diamond:active::before{width:42px;height:42px}
+body.ui-cleanup #page-home .home-disc-caption{background:rgba(23,21,17,.88);border-radius:4px;padding-inline:6px}
+body.ui-cleanup #page-home .home-stats .stat-card{animation:none!important;transition:none!important}
+body.ui-cleanup #page-home .home-stats .stat-card:hover{transform:none!important;box-shadow:none!important}
+@media (orientation:landscape) and (max-width:899px), (orientation:landscape) and (max-height:480px){
+ body.ui-cleanup #page-home .home-shortcut--diamond:active::before{width:25px;height:25px}
 }
