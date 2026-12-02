@@ -6,24 +6,26 @@ const Rewards=require('../weapon-dungeon-rewards.cjs');
 const resourceCode=fs.readFileSync(require.resolve('../public/cultivation/spirit-stone-ui.js'),'utf8');
 const weaponDungeonTicketMarkup=vm.runInNewContext(resourceCode.replace(/^export /gm,'')+'\nweaponDungeonTicketMarkup');
 const source=fs.readFileSync(require.resolve('../public/cultivation/weapon-dungeons-page.js'),'utf8');
-function harness({wide=false}={}){
- const elements=new Map(),events=new Map(),entered=[],requests=[];let uid='u1';
+function harness({wide=false,sparringFirst=false}={}){
+ const elements=new Map(),events=new Map(),entered=[],requests=[],toasts=[];let uid='u1';
  class Element{
-   constructor(tag){this.tagName=tag;this.handlers={};this.hidden=true;this.innerHTML='';this.attributes={};}
+   constructor(tag){this.tagName=tag;this.handlers={};this.hidden=true;this.innerHTML='';this.attributes={};this.children=[];}
    addEventListener(type,handler){this.handlers[type]=handler;}
    setAttribute(key,value){this.attributes[key]=value;}
    removeAttribute(key){delete this.attributes[key];}
-   append(child){elements.set(child.id,child);child.parentElement=this;}
+   append(child){this.insertBefore(child,null);}
+   insertBefore(child,before){elements.set(child.id,child);child.parentElement=this;const index=before?this.children.indexOf(before):this.children.length;this.children.splice(index,0,child);}
    focus(){}
    querySelector(selector){if(selector==='[data-atlas-tickets]'&&this.id==='gameplay-dungeon-atlas')return this.ticketSlot||=( {innerHTML:''} );if(selector==='[data-atlas-resume-slot]'&&this.id==='gameplay-dungeon-atlas')return this.resumeSlot||=({innerHTML:''});return null;}
    querySelectorAll(selector){if(selector==='[data-atlas-progress]'&&this.id==='gameplay-dungeon-atlas')return [this.progressSlot||=({dataset:{atlasProgress:W.ID},innerHTML:''})];return [];}
    getBoundingClientRect(){return {left:0,right:500,top:0,bottom:500};}
  }
  const entries=new Element('div'),trigger=new Element('button'),shell=new Element('div');shell.dataset={};
+ if(sparringFirst){const entry=new Element('button');entry.id='gameplay-sparring-entry';entries.append(entry);}
  const document={readyState:'complete',activeElement:trigger,head:new Element('head'),body:new Element('body'),
    getElementById:id=>elements.get(id),createElement:tag=>new Element(tag),
    querySelector:selector=>selector==='#page-gameplay .gameplay-entries'?entries:selector==='#page-gameplay .gameplay-shell'?shell:null};
- const window={matchMedia:()=>({matches:wide}),addEventListener:(type,handler)=>events.set(type,handler),showToast:()=>{}};
+ const window={matchMedia:()=>({matches:wide}),addEventListener:(type,handler)=>events.set(type,handler),showToast:message=>toasts.push(message)};
  const context=vm.createContext({...require('./helpers/presentations.cjs'),QAWeaponDungeons:W,document,window,weaponDungeonTicketMarkup,getMainUser:()=>uid?{uid}:null,
    authenticatedMainFetch:()=>new Promise(resolve=>requests.push(resolve)),
    loadBattle:async()=>({openTacticalCombat:async(...args)=>entered.push(args)})});
@@ -32,7 +34,7 @@ function harness({wide=false}={}){
  const dialog=()=>elements.get('weapon-dungeons-panel');
  const state=extra=>{const p={tickets:3,unlocked:0,clears:[0,0,0,0,0,0],active:null,...extra};return {...p,dungeonId:W.ID,dungeons:W.catalog(p).map(d=>({...d,rewardPools:Rewards.previewPools(W.WEAPON_REALMS,d.id)})),rewardPools:Rewards.previewPools(W.WEAPON_REALMS)};};
  const respond=(data=state(),index=0)=>requests[index]({ok:true,json:async()=>({ok:true,state:data})});
- return {elements,entered,requests,dialog,state,respond,events,shell,
+ return {elements,entered,requests,dialog,state,respond,events,shell,entries,toasts,
    setUid:value=>{uid=value;},open:(id)=>window.openWeaponDungeons(id),
    choose:(id=W.ID)=>elements.get('gameplay-dungeon-atlas').handlers.click({target:{closest:s=>s==='[data-atlas-dungeon]'?{dataset:{atlasDungeon:id}}:null}}),
    back:()=>dialog().handlers.click({target:{closest:s=>s==='[data-wd-back]'?{}:null}}),
@@ -276,4 +278,28 @@ test('closing portrait atlas invalidates an in-flight status request',async()=>{
  atlas.handlers.click({target:{closest:s=>s==='[data-atlas-back]'?{}:null}});
  h.respond(h.state({active:{roomId:'stale',difficulty:0},unlocked:1,clears:[1,0,0,0,0,0]}));await opening;
  assert.equal(atlas.resumeSlot.innerHTML,'');assert.equal(atlas.progressSlot.innerHTML,'');
+});
+
+test('sandbox category is between weapon and sparring, reuses island atlas and stays isolated',async()=>{
+ for(const wide of [false,true]){
+  for(const sparringFirst of [false,true]){
+   const h=harness({wide,sparringFirst}),atlas=h.elements.get('gameplay-dungeon-atlas');
+   if(!sparringFirst){const late={id:'gameplay-sparring-entry'};h.entries.append(late);}
+   assert.deepEqual(h.entries.children.map(el=>el.id),['gameplay-weapon-dungeon-entry','gameplay-sandbox-entry','gameplay-sparring-entry']);
+   h.elements.get('gameplay-sandbox-entry').handlers.click();
+   assert.match(atlas.innerHTML,/class="gameplay-atlas-node" data-atlas-sandbox/);
+   assert.match(atlas.innerHTML,/gameplay-atlas-name"><span>沙盒探索/);
+   assert.match(atlas.innerHTML,/尚未開放/);
+   assert.doesNotMatch(atlas.innerHTML,/data-atlas-dungeon=|武器副本券/);
+   assert.equal(h.requests.length,0);assert.equal(h.entered.length,0);
+   if(!wide)assert.equal(h.shell.attributes['data-wd-atlas'],'true');
+   else assert.equal(h.elements.get('gameplay-sandbox-entry').attributes['aria-pressed'],'true');
+   atlas.handlers.click({target:{closest:s=>s==='[data-atlas-sandbox]'?{}:null}});
+   assert.deepEqual(h.toasts,['沙盒探索尚未開放']);assert.equal(h.requests.length,0);
+   if(!wide){atlas.handlers.click({target:{closest:s=>s==='[data-atlas-back]'?{}:null}});assert.equal(h.shell.attributes['data-wd-atlas'],undefined);}
+   h.elements.get('gameplay-weapon-dungeon-entry').handlers.click();
+   assert.match(atlas.innerHTML,/data-atlas-dungeon="peak-stone"/);
+   assert.equal(h.requests.length,1);h.respond();await new Promise(resolve=>setImmediate(resolve));
+  }
+ }
 });
