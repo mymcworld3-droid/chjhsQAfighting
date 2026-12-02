@@ -29,7 +29,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   if(!target)return null;
   const win=doc.defaultView;
   const link=doc.createElement('link');link.rel='stylesheet';link.id='sparring-preview-style';
-  link.href='/styles/sparring-lobby.css?v=20261202-scroll-v2';doc.head.append(link);
+  link.href='/styles/sparring-lobby.css?v=20261202-online-lobby-v3';doc.head.append(link);
   const entry=doc.createElement('button');entry.type='button';entry.id='gameplay-sparring-entry';
   entry.className='gameplay-dungeon-entry';entry.setAttribute('aria-expanded','false');
   entry.setAttribute('aria-controls','sparring-lobby');
@@ -43,10 +43,20 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     <p class="sp-preview">開發預覽 · 尚未開放連線對戰</p>
     <nav class="sp-tabs" aria-label="切磋分頁">${Object.entries(tabs).map(([id,label])=>'<button type="button" data-sp-tab="'+id+'" aria-pressed="'+(id==='lobby')+'">'+label+'</button>').join('')}</nav>
     <div class="sp-content">
-      <section data-sp-view="lobby"><div class="sp-actions"><button type="button" class="sp-primary" data-sp="create">建立房間</button><button type="button" data-sp="quick">快速切磋</button></div>
-      <form data-sp-join><label for="sp-code">房間代碼</label><div class="sp-code"><input id="sp-code" maxlength="32" autocomplete="off" spellcheck="false" placeholder="輸入房間代碼"><button type="submit">加入</button></div></form>
-      <button type="button" data-sp="refresh" hidden>重新整理我的房間</button><section class="sp-card"><h3>公開房間</h3><div data-sp-match-filters hidden><label>戰鬥方式<select data-sp-quick-mode><option value="turnBased">回合制</option><option value="realtime">即時制</option></select></label><label>戰力設定<select data-sp-quick-power><option value="fair">公平切磋</option><option value="free">自由切磋</option></select></label></div><button type="button" data-sp="list-public" hidden>查看公開房間</button><div data-sp-public><p>公開房間尚未接入；本預覽不顯示虛構玩家或房間。</p></div></section></section>
-      <section data-sp-view="friends" hidden><h3>好友切磋</h3><p data-sp-peer></p><p data-sp-friend-hint>好友邀請將在第 3 階段接入，目前不會發送通知。</p><button type="button" data-sp="invite-peer" hidden>邀請此好友</button><button type="button" data-sp="list-friends" hidden>查看好友</button><div data-sp-friends></div><button type="button" data-sp="list-invites" hidden>查看切磋邀請</button><div data-sp-invites></div></section>
+      <section data-sp-view="lobby"><div class="sp-lobby-grid">
+        <div class="sp-lobby-tools">
+          <section class="sp-card sp-match-card">
+            <h3><i class="fa-solid fa-chess-knight" aria-hidden="true"></i>開始切磋</h3>
+            <button type="button" class="sp-primary sp-action-main" data-sp="create"><i class="fa-solid fa-plus" aria-hidden="true"></i><span><strong>建立房間</strong><small>自訂戰場與對戰規則</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <div data-sp-match-filters hidden><label>戰鬥方式<select data-sp-quick-mode><option value="turnBased">回合制</option><option value="realtime">即時制</option></select></label><label>戰力設定<select data-sp-quick-power><option value="fair">公平切磋</option><option value="free">自由切磋</option></select></label></div>
+            <button type="button" class="sp-action-main" data-sp="quick"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span><strong>快速切磋</strong><small>依上方設定尋找對手</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" data-sp="refresh" hidden><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> 我的房間 · 重新整理</button>
+          </section>
+          <section class="sp-card"><h3><i class="fa-solid fa-key" aria-hidden="true"></i>加入指定房間</h3><form data-sp-join><label for="sp-code">房間代碼</label><div class="sp-code"><input id="sp-code" maxlength="32" autocomplete="off" spellcheck="false" placeholder="輸入 16 位房間代碼"><button type="submit">加入</button></div></form></section>
+        </div>
+        <section class="sp-card sp-public-card"><div class="sp-card-head"><h3><i class="fa-solid fa-users" aria-hidden="true"></i>公開房間</h3><button type="button" data-sp="list-public" hidden><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> 查看公開房間</button></div><p class="sp-subtext">尋找其他道友開放的房間，選擇合適的戰場加入。</p><div data-sp-public><p>公開房間尚未接入；本預覽不顯示虛構玩家或房間。</p></div></section>
+      </div></section>
+      <section data-sp-view="friends" hidden><h3>好友切磋</h3><p data-sp-peer></p><p data-sp-friend-hint>好友邀請將在第 3 階段接入，目前不會發送通知。</p><button type="button" data-sp="invite-peer" hidden>邀請此好友</button><section class="sp-card"><div class="sp-card-head"><h3><i class="fa-solid fa-user-group" aria-hidden="true"></i>好友名單</h3><button type="button" data-sp="list-friends" hidden>查看好友</button></div><div data-sp-friends></div></section><section class="sp-card"><div class="sp-card-head"><h3><i class="fa-solid fa-envelope" aria-hidden="true"></i>切磋邀請</h3><button type="button" data-sp="list-invites" hidden>查看切磋邀請</button></div><div data-sp-invites></div></section></section>
       <section data-sp-view="history" hidden><h3>對戰紀錄</h3><p>切磋不影響正式鬥法排名或永久獎勵。</p><div data-sp-history></div><div class="sp-actions"><button type="button" data-sp="history-refresh" hidden>重新整理</button><button type="button" data-sp="history-more" hidden>載入更多</button></div></section>
       <section data-sp-view="create" hidden><h3 data-sp-settings-title>房間設定</h3><form data-sp-settings>
       ${Object.entries(options).map(([key,values])=>'<label>'+fieldNames[key]+'<select name="'+key+'">'+values.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')+'</select></label>').join('')}
@@ -134,7 +144,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     $('[data-sp="refresh"]').hidden=false;$('[data-sp="history-refresh"]').hidden=false;
     for(const key of ['list-public','list-friends','list-invites','room-friends'])$('[data-sp="'+key+'"]').hidden=false;
     $('[data-sp-match-filters]').hidden=false;
-    $('[data-sp-public]').textContent='選擇查看公開房間。';
+    $('[data-sp-public]').textContent='點擊「查看公開房間」載入目前可加入的房間。';
     $('[data-sp-friend-hint]').textContent='先建立或加入房間；僅房主可邀請好友。';
     form.querySelector('button[type="submit"]').textContent='建立房間';
   }
