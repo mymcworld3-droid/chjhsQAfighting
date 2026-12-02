@@ -311,7 +311,9 @@
     const swordPace={
       'prism-slash':{pre:155,hold:62,tail:170},
       'weave-mark':{pre:160,hold:78,tail:180},
-      'time-slash':{pre:165,hold:66,tail:180},
+      'time-slash':{pre:145,hold:90,tail:230},
+      'time-double':{pre:240,hold:120,tail:270},
+      'time-union':{pre:365,hold:155,tail:340},
       'weave-thread':{pre:250,hold:105,tail:210},
       'weave-domain':{pre:340,hold:135,tail:280}
     }[move];
@@ -350,7 +352,7 @@
     return paced.map(s=>scale===1?s:{...s,duration:s.duration*scale,
       ...(s.pace?{pace:{...s.pace,knots:s.pace.knots.map(k=>({...k,ms:k.ms*scale}))}}:{})});
   }
-  const guardedSwordMoves=new Set(['prism-slash','weave-mark','weave-thread','weave-domain','time-slash']);
+  const guardedSwordMoves=new Set(['prism-slash','weave-mark','weave-thread','weave-domain','time-slash','time-double','time-union']);
   function preserveSwordFrame(scene,now){
     if(!scene?.pace||!scene.weaponTimeline||!guardedSwordMoves.has(moveFor(scene.skill)))return scene;
     const last=scene.visualFrameAt??scene.started;

@@ -52,3 +52,42 @@ test('time wheel and consumed echoes draw with finite coordinates and balanced c
  }
  assert.equal(JSON.stringify([t,state]),saved);
 });
+
+
+test('time sword uses straight center-to-center light blades and retains only committed ray scars after playback',()=>{
+ const state=echo(echo(undefined,p(5,3)),p(8,6)),aim=p(6,6),view={ox:0,oy:0,cell:40,width:13,height:13};
+ for(const [id,hold,lifetime] of [['time-slash',90,1800],['time-double',120,2200],['time-union',155,2600]]){
+  const s=trial(aim,[],state),t=W.normalize(R.previewCast(s,s.actors[0],sk(id),aim).weaponTimeline);
+  const scene=A.paceScene({kind:'cast',skill:id,actor:'u',before:[],duration:t.durationMs,weaponTimeline:t});
+  const impact=W.timeImpactMs(scene),before=JSON.stringify(t);
+  assert.ok(scene.pace.knots.some((k,i,a)=>i&&k.p===a[i-1].p&&Math.round(k.ms-a[i-1].ms)===hold));
+  assert.equal(W.timeResidue(scene,impact-1),null);
+  assert.ok(W.timeResidue(scene,scene.duration+100));
+  assert.equal(W.timeResidue(scene,impact+lifetime),null);
+  const residue=W.timeResidue(scene,impact+lifetime*.55);
+  assert.equal(residue.lifetime,lifetime);
+  assert.deepEqual(residue.rays.map(r=>r.ray.cells),t.segments.flatMap(s=>s.rays.map(r=>r.cells)));
+  for(const reduced of [false,true]){
+   let depth=0;const calls=[],strokes=[];let route=[];
+   const ctx=new Proxy({},{get(o,k){if(k in o)return o[k];return (...args)=>{
+    if(k==='save')depth++;if(k==='restore')depth--;
+    if(k==='beginPath')route=[];if(k==='moveTo'||k==='lineTo')route.push(args);
+    if(k==='stroke')strokes.push({color:o.strokeStyle,route:[...route]});
+    calls.push(k);for(const n of args)if(typeof n==='number')assert.ok(Number.isFinite(n));
+   };},set(o,k,v){if(typeof v==='number')assert.ok(Number.isFinite(v));o[k]=v;return true;}});
+   const p=(t.segments[0].impact-1)/t.durationMs;
+   W.draw(ctx,t,p,view,false,{skill:id,reduced});
+   const beams=strokes.filter(s=>s.color==='#fff9e8');
+   assert.ok(beams.length>0);assert.ok(beams.every(s=>s.route.length===2));
+   assert.ok(calls.includes('clip'));assert.equal(depth,0);
+   W.drawTimeScars(ctx,residue,view);
+   assert.ok(strokes.some(s=>s.color==='#ffefb3'&&s.route.length===2));assert.equal(depth,0);
+  }
+  assert.equal(JSON.stringify(t),before);
+ }
+ const blocked=trial(aim,[p(7,6)],echo(echo(undefined,p(5,3)),p(9,6)));
+ const t=W.normalize(R.previewCast(blocked,blocked.actors[0],sk('time-union'),aim).weaponTimeline);
+ const scene=A.paceScene({kind:'cast',skill:'time-union',actor:'u',before:[],duration:t.durationMs,weaponTimeline:t});
+ assert.ok(t.segments.some(s=>s.timeConsume&&!s.rays.length));
+ assert.equal(W.timeResidue(scene,scene.duration).rays.length,t.segments.filter(s=>s.rays.length).length);
+});

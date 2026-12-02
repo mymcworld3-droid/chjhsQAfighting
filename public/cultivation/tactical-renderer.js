@@ -1,6 +1,6 @@
 import {drawBattleBackground} from './battle-background.js?v=20261130-background-v1';
 import './battle-presentation.js';
-import './weapon-effects.js?v=20261202-sword-vfx-v1';
+import './weapon-effects.js?v=20261202-time-straight-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js?v=20261129-skill-balance-v2';
@@ -13,7 +13,7 @@ import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261129-stage5-boss-v1';
-import './tactical-animation.js?v=20261202-sword-vfx-v3';
+import './tactical-animation.js?v=20261202-time-straight-v1';
 import './tactical-skill-effects.js?v=20261129-core-fist-v2';
 import './tactical-camera.js';
 import './tactical-ambience.js?v=20261118-pve-visual-v2';
@@ -434,7 +434,7 @@ export class TacticalRenderer{
     A.preserveSwordFrame(this.scene,now);
     while(this.scene&&now-this.scene.started>=this.scene.duration){
       const ended=this.scene,next=this.queue[0];
-      if(globalThis.QAWeaponEffects?.meteorImpactMs?.(ended)!=null){this.meteorCraterScenes||=[];this.meteorCraterScenes.push(ended);this.meteorCraterScenes=this.meteorCraterScenes.slice(-8);}
+      if(globalThis.QAWeaponEffects?.meteorImpactMs?.(ended)!=null||globalThis.QAWeaponEffects?.timeImpactMs?.(ended)!=null){this.meteorCraterScenes||=[];this.meteorCraterScenes.push(ended);this.meteorCraterScenes=this.meteorCraterScenes.slice(-8);}
       // Carry leftover frame time into the next strike instead of inserting a
       // fresh frame of waiting between otherwise continuous chain movements.
       const linked=ended.style==='fist-chain'&&next?.kind==='cast'&&next.style==='fist-chain'&&
@@ -755,7 +755,7 @@ export class TacticalRenderer{
     const realtime=!!(this.state?.demonRealtime||this.state?.sparringRealtime)&&!this.preview;
     if(realtime){
       const hadScenes=this.realtimeScenes?.length||0;
-      if(!this.reducedMotion.matches)for(const q of this.realtimeScenes||[])if(now>=q.started+q.duration&&globalThis.QAWeaponEffects?.meteorImpactMs?.(q)!=null){this.meteorCraterScenes||=[];this.meteorCraterScenes.push(q);}
+      if(!this.reducedMotion.matches)for(const q of this.realtimeScenes||[])if(now>=q.started+q.duration&&(globalThis.QAWeaponEffects?.meteorImpactMs?.(q)!=null||globalThis.QAWeaponEffects?.timeImpactMs?.(q)!=null)){this.meteorCraterScenes||=[];this.meteorCraterScenes.push(q);}
       this.realtimeScenes=(this.realtimeScenes||[]).filter(q=>!this.reducedMotion.matches&&now<q.started+q.duration);
       if(this.reducedMotion.matches)this.realtimeMotion?.clear();
       if(hadScenes&&!this.realtimeScenes.length)this.activity();
@@ -788,10 +788,11 @@ export class TacticalRenderer{
     }
     const mine=s.actors.find(a=>a.uid===this.uid),myTurn=!animating&&s.status==='active'&&s.turnUid===this.uid&&(!s.quizRound||s.phase==='action'),reduced=this.reducedMotion.matches;
     const W=globalThis.QAWeaponEffects;
-    this.meteorCraterScenes=(this.meteorCraterScenes||[]).filter(q=>!reduced&&W?.meteorResidue?.(q,now-q.started));
+    this.meteorCraterScenes=(this.meteorCraterScenes||[]).filter(q=>!reduced&&(W?.meteorResidue?.(q,now-q.started)||W?.timeResidue?.(q,now-q.started))).slice(-8);
     const activeCraters=reduced?[]:(realtime?concurrent:scene?[scene]:[]).map(q=>W?.meteorResidue?.(q,this.preview?progress*q.duration:now-q.started));
     const activeCrater=activeCraters.find(Boolean);
     const craters=[...this.meteorCraterScenes.map(q=>W?.meteorResidue?.(q,now-q.started)),...activeCraters].filter(Boolean);
+    const timeScars=reduced?[]:[...this.meteorCraterScenes,...(realtime?concurrent:scene?[scene]:[])].map(q=>W?.timeResidue?.(q,this.preview?progress*q.duration:now-q.started)).filter(Boolean);
     const cutImpact=reduced?null:A.crossCutImpact(scene,progress);
     const contact=!reduced&&!this.preview&&s.mode==='pve'?
       Impact.shake(scene,progress,A):0;
@@ -1051,6 +1052,7 @@ export class TacticalRenderer{
       return {...pose,...health,visualDying:a.hp<=0&&this.isSettling,opacity:a.hp<=0&&health.hp<=0?.65:pose.opacity};
     }):scene?A.sample(scene,progress):s.actors;
     for(const crater of craters)W?.drawMeteorCrater?.(c,crater,{ox,oy,cell,width:s.width,height:s.height});
+    for(const scar of timeScars)W?.drawTimeScars?.(c,scar,{ox,oy,cell,width:s.width,height:s.height});
     globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,coreEffects:W?.coreEffectTiles?.(activeScenes)||[],blocked:p=>R.blocked(s,p),summoningOwners:activeScenes.filter(q=>q.skill==='mirror-summon').map(q=>q.actor),timeBirths:activeScenes.flatMap(scene=>scene.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...(q.timeBirthAt||q.origin)}))||[])});
     if(realtime){for(const q of concurrent)this.drawEffect(q,A.playbackProgress(q,now-q.started),false);}
     else if(scene)this.drawEffect(scene,progress,false);
@@ -1241,7 +1243,7 @@ export class TacticalRenderer{
     canvas.dataset.compassMarkers=JSON.stringify(this.compassMarkers.map(m=>[m.kind,Math.round(m.screenX),Math.round(m.screenY)]));
     Compass.draw(c,this.compassMarkers,{width:w,height:h});
     this.updateFocusAuras(g,positions,now);
-    if(!this.preview&&(animating||craters.length||realtime&&(this.realtimeScenes.length||this.realtimeMotion?.size))){
+    if(!this.preview&&(animating||craters.length||timeScars.length||realtime&&(this.realtimeScenes.length||this.realtimeMotion?.size))){
       // Combat animations keep their original smooth frame timing.
       this.frame=requestAnimationFrame(()=>this.draw());
     }else if(!this.preview&&!reduced&&(objectiveFxActive||ambienceActive||s.weaponObjects?.objects?.some(o=>o.active&&o.type==='core')||

@@ -65,7 +65,7 @@ test('formation and persistent marks render bounded normal and reduced layers',(
 
 test('new sword first skills paint filled travelling crescent blades, not only straight rays',()=>{
   const view={ox:0,oy:0,cell:40,width:13,height:13};
-  for(const id of ['prism-slash','weave-mark','time-slash']){
+  for(const id of ['prism-slash','weave-mark']){
     const from=p(2,4),cells=[p(3,4),p(4,4),p(5,4)];
     const t=W.normalize({version:2,durationMs:300,segments:[{kind:'ray',start:0,impact:140,end:300,
       tone:'jade',origin:from,target:cells.at(-1),cells,rays:[{cells:[from,...cells]}],

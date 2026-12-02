@@ -123,7 +123,12 @@ function buildSkill(uid,result,previous,next){
   const timeline=globalThis.QAWeaponEffects?.normalize(result.weaponTimeline);
   if(timeline){
     scene.weaponTimeline=timeline;scene.duration=timeline.durationMs;
-    const timing=result.skillId==='dragon-guard'?globalThis.QATacticalAnimation?.chainPace?.(scene):globalThis.QAWeaponEffects.meteorClock?.(scene)||globalThis.QAWeaponEffects.coreClock?.(scene);if(timing)Object.assign(scene,timing);
+    const animation=globalThis.QATacticalAnimation;
+    const temporal=timeline.segments.some(s=>s.time);
+    const timing=result.skillId==='dragon-guard'?animation?.chainPace?.(scene):
+      temporal?animation?.paceScene?.(scene):
+      globalThis.QAWeaponEffects.meteorClock?.(scene)||globalThis.QAWeaponEffects.coreClock?.(scene);
+    if(timing)Object.assign(scene,timing);
     {
       const hitIds=new Set(timeline.segments.flatMap(s=>s.hits.map(h=>h.uid)));
       scene.bellBeforeEnemies=(previous?.enemies||[]).filter(e=>hitIds.has(e.id)).map(e=>({...e,position:{...e.position}}));
