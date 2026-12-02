@@ -1,10 +1,12 @@
 import './community-presentation.js';
+import {subscribeGameEvents} from './sparring-socket.js';
 import { collection, query, orderBy, limit, onSnapshot } from '../data-store.js';
 import { getProjectServices, getMainUser, authenticatedMainFetch } from './data/project-repository.js';
 
 const state = {
   uid: '', conversations: new Map(), peer: '', messages: [], lastMessageId: '',
   timer: null, polling: false, loading: false, sending: false,
+  liveStop:null,live:false,singleWriter:false,lastPollAt:0,queued:false,
   friendCount: null, friendSignature: '', failures: 0, retryAt: 0,
   globalUnsub: null, globalListenGeneration: 0, globalLatest: '', globalUnread: false
 };
@@ -142,6 +144,7 @@ function stopGlobalListener() {
   if (state.globalUnsub) { state.globalUnsub(); state.globalUnsub = null; }
 }
 function reset(uid) {
+  state.liveStop?.();state.liveStop=null;state.live=false;state.singleWriter=false;state.lastPollAt=0;state.queued=false;
   close(); state.uid = uid; state.conversations.clear();
   state.friendCount = null; state.friendSignature = ''; state.failures = 0; state.retryAt = 0;
   stopGlobalListener();
@@ -151,14 +154,15 @@ async function poll({ force = false } = {}) {
   const uid = currentUid();
   if (!uid) { if (state.uid) reset(''); return; }
   if (uid !== state.uid) reset(uid);
-  if (state.polling || document.visibilityState === 'hidden') return;
+  if (document.visibilityState === 'hidden') return;
+  if(state.polling){if(force)state.queued=true;return;}
   if (Date.now() < state.retryAt) return;
   const profile = window.getCurrentUserData?.();
   const signature = JSON.stringify(profile && (!profile.uid || profile.uid === uid) ? profile.friends || [] : []);
   // Confirm once with the server. Resume on friend changes, explicit opening,
   // social-page entry or foregrounding, including friends added on another device.
   if (!force && state.friendCount === 0 && state.friendSignature === signature) return;
-  state.polling = true;
+  state.polling = true;state.lastPollAt=Date.now();
   try {
     const data = await request('inbox');
     if (uid !== currentUid()) return;
@@ -176,7 +180,7 @@ async function poll({ force = false } = {}) {
     if (uid !== currentUid()) return;
     state.retryAt = Date.now() + Math.min(300000, 12000 * 2 ** Math.min(state.failures++, 5));
     console.warn('[Friend chat] inbox unavailable:', error.message);
-  } finally { state.polling = false; }
+  } finally { state.polling = false;if(state.queued){state.queued=false;if(currentUid()===state.uid)void poll({force:true});} }
 }
 const globalChatVisible = () => $('page-social')?.classList.contains('active-page') &&
   !$('section-chat')?.classList.contains('hidden');
@@ -223,7 +227,16 @@ function start() {
   if (!uid || !$('page-social') || document.visibilityState === 'hidden') return;
   if (uid !== state.uid) reset(uid);
   ensureModal();
-  if (!state.timer) state.timer = setInterval(() => { void poll(); }, 12000);
+  if (!state.liveStop&&typeof subscribeGameEvents==='function')state.liveStop=subscribeGameEvents('friend-chat',()=>void poll({force:true}),status=>{
+    const becameLive=status.online&&!state.live;state.live=status.online;state.singleWriter=status.singleWriter;
+    if(becameLive&&Date.now()-state.lastPollAt>1000)void poll({force:true});
+  });
+  if (!state.timer) state.timer = setInterval(() => {
+    // Same-process post-commit events are instant. Keep 12s fallback for
+    // disconnected/multi-writer deployments; single-writer safety check 60s.
+    if(state.live&&state.singleWriter&&Date.now()-state.lastPollAt<60000)return;
+    void poll();
+  }, 12000);
   void poll({ force: true }); void listenGlobal();
 }
 document.addEventListener('visibilitychange', () => {
