@@ -875,7 +875,7 @@ async function generateQuiz(req, res) {
         if (item.q && !previousQuestions.includes(item.q)) previousQuestions.push(item.q);
     }
     if (correction) previousQuestions.push(cleanQuestionText(correction.sourceQuestion));
-    const scopeExclusions = adaptiveContext ? QuizScopeExclusions.activeRules(adaptiveContext.user, adaptiveContext.scope) : [];
+    const scopeExclusions = [...new Set([...(adaptiveContext ? QuizScopeExclusions.activeRules(adaptiveContext.user, adaptiveContext.scope) : []),...(sparringMode?tacticalContext?.sharedExclusions||[]:[])])];
     const fingerprint = value => String(value).replace(/\s+/g, '').toLowerCase();
     let targetTopic = String(specificTopic || topic || '').trim().slice(0, 240);
     if (raidTicketMode) targetTopic = String(raidTrustedTopic || '').trim().slice(0, 240);

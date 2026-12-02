@@ -14,7 +14,7 @@ jobs:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
       - name: WebSocket and sparring protocol regression
-        run: node --test --test-timeout=60000 tests/sparring-invite-websocket.test.cjs tests/sparring-websocket-rpc.test.cjs tests/sparring-stream-client.test.cjs tests/sparring-realtime.test.cjs tests/sparring-presentation.test.cjs
+        run: node --test --test-timeout=60000 tests/sparring-invite-websocket.test.cjs tests/sparring-websocket-rpc.test.cjs tests/sparring-stream-client.test.cjs tests/sparring-realtime.test.cjs tests/sparring-presentation.test.cjs tests/sparring-quiz.test.cjs tests/sparring-shared-scope.test.cjs
       - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
       - run: npx playwright install --with-deps chromium
       - name: B8 real local API and both stage geometries

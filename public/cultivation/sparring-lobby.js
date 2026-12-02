@@ -18,7 +18,7 @@ export function previewSettings(input={}){
 }
 const labels=s=>Object.entries(options).map(([key,values])=>values.find(([id])=>id===(s[key]??DEFAULT_SETTINGS[key]))[1]);
 const rules=s=>s.battleMode==='turnBased'
-  ?'雙方同時各答兩題；先完成者先行動。答對 +4、答錯 +1；每人行動 30 秒，後手答題倒數 50 秒。'
+  ?'每輪雙方答相同兩題，題目僅取學習範圍交集；沒有交集時需調整範圍。先完成者先行動。答對 +4、答錯 +1；每人行動 30 秒，後手答題倒數 50 秒。'
   :'不用答題；雙方同時行動，初始與上限體力 10，每秒恢復 1 點，單場 180 秒。';
 const tabs={lobby:'切磋大廳',friends:'好友',history:'對戰紀錄'};
 const fieldNames={visibility:'房間類型',battleMode:'戰鬥方式',powerMode:'戰力設定',mapId:'戰場',series:'賽制'};

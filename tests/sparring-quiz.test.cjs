@@ -17,13 +17,13 @@ async function setup(db=database(),settings={}){
   const state=uid=>V.state(db,uid,inputs[uid],opts);
   const question=async(uid,label)=>{
     const context=await V.prepare(db,uid,inputs[uid],opts);
-    return V.commit(db,uid,context,{q:'Question '+label,correct:'A',wrong:['B','C','D'],exp:'Explanation '+label},opts);
+    return context.pending||V.commit(db,uid,context,{q:'Question '+label,correct:'A',wrong:['B','C','D'],exp:'Explanation '+label},opts);
   };
   const answer=(uid,q,choice='A',round=1)=>V.answer(db,uid,{...inputs[uid],round,questionId:q.id,choice:q.opts.indexOf(choice)},opts);
   const end=(uid,round=1)=>V.end(db,uid,{...inputs[uid],round},opts);
   return {db,run,room,inputs,opts,state,question,answer,end,set:v=>t=v};
 }
-test('B7 simultaneous independent questions and first completion; cap, correct/wrong, full second action window',async()=>{
+test('B7 simultaneous shared questions and independent answers and first completion; cap, correct/wrong, full second action window',async()=>{
   const h=await setup();const [a,b]=await Promise.all([h.question('u1','A1'),h.question('u2','B1')]);
   assert.equal((await h.state('u1')).question.id,a.id);assert.equal((await h.state('u2')).question.id,b.id);
   assert.ok(!('answerIndex' in a)&&!('explanation' in a));
@@ -68,14 +68,17 @@ test('B7 generation lease blocks parallel costs, stale scope/round commits, dupl
   await assert.rejects(V.commit(h.db,'u1',ctx,parsed,h.opts));
   await V.commit(h.db,'u1',fresh,parsed,h.opts);
   const other=await V.prepare(h.db,'u2',h.inputs.u2,h.opts);
-  await assert.rejects(V.commit(h.db,'u2',other,parsed,h.opts));
+  assert.equal(other.pending.q,parsed.q);
   h.db.records.get('users/u2').profile.educationLevel='高中一年級';
-  await assert.rejects(V.commit(h.db,'u2',other,{...parsed,q:'different'},h.opts));
-  await V.release(h.db,'u2',other,h.opts);
-  const updated=await V.prepare(h.db,'u2',h.inputs.u2,h.opts);assert.equal(updated.level,'高中一年級');
+  assert.equal((await V.prepare(h.db,'u2',h.inputs.u2,h.opts)).pending.id,other.pending.id,'round scope is frozen for both players');
+  await h.answer('u2',other.pending);
+  const next=await V.prepare(h.db,'u2',h.inputs.u2,h.opts);
+  await assert.rejects(V.commit(h.db,'u2',next,parsed,h.opts),/重複/);
+  await V.release(h.db,'u2',next,h.opts);
+
 });
 test('B7 source mode uses saved bank scope, realtime and cancelled match denied',async()=>{
-  const h=await setup();h.db.records.get('users/u1').gameSettings={sourceMode:'bank',source:'數學/test.json'};
+  const h=await setup();for(const uid of ['u1','u2'])h.db.records.get('users/'+uid).gameSettings={sourceMode:'bank',source:'數學/test.json'};
   const c=await V.prepare(h.db,'u1',h.inputs.u1,h.opts);assert.equal(c.bankSource,'數學/test.json');
   const rt=await setup(database(),{battleMode:'realtime'});await assert.rejects(rt.state('u1'));
   await h.run('u2','leave',{roomId:h.room.id,seatId:h.inputs.u2.seatId});
@@ -111,7 +114,7 @@ test('B8 battle projection reuses map and immutable actors, isolates own questio
   assert.equal(s.battle.viewerUid,'u1');assert.equal(s.battle.sparringPreview,true);
   assert.equal(s.battle.actors.length,2);assert.deepEqual(s.battle.actors.map(x=>[x.hp,x.maxHp,x.shield,x.stamina]),[[2000,2000,0,2],[2000,2000,0,2]]);
   assert.equal(s.battle.question.id,a.id);assert.equal(other.battle.question.id,b.id);
-  assert.ok(!JSON.stringify(s).includes(b.q));assert.ok(!('answerIndex' in s.battle.question));
+  assert.equal(s.battle.question.q,other.battle.question.q);assert.deepEqual(s.battle.question.opts,other.battle.question.opts);assert.ok(!('answerIndex' in s.battle.question));
   assert.ok(!('seed' in s.battle)&&!('powerSnapshots' in s.battle));
   const answered=await h.answer('u1',a);
   assert.equal(answered.battle.actors[0].stamina,6);assert.equal(answered.battle.review.questionId,a.id);
@@ -354,4 +357,82 @@ test('B19 expired entered turn-based match settles once; never-entered reservati
   assert.equal((await unused.run('u1','status')).room,null);
   assert.equal(unused.db.records.get(S.COLLECTIONS.matches+'/'+unused.room.matchId).status,'expired');
   assert.equal((await require('../sparring-history.cjs').list(unused.db,'u1',{})).history.length,0);
+});
+
+const focused=(topics,detail='向量')=>({sourceMode:'focused',focusedUnits:[{path:'數學/高中二年級/第三冊/平面向量',detail,sub_topics:topics}]});
+test('common quiz intersects both saved topic lists; questions, ordering and grading stay identical across slots',async()=>{
+  const db=database();
+  db.records.get('users/u1').gameSettings=focused(['向量內積','向量長度']);
+  db.records.get('users/u2').gameSettings=focused(['向量內積','向量夾角']);
+  const h=await setup(db),ctx=await V.prepare(db,'u2',h.inputs.u2,h.opts);
+  assert.equal(ctx.subject,'數學');assert.equal(ctx.level,'高中二年級');
+  assert.match(ctx.topic,/向量內積/);assert.doesNotMatch(ctx.topic,/向量長度|向量夾角/);
+  const b=await V.commit(db,'u2',ctx,{q:'共同第一題',correct:'A',wrong:['B','C','D'],exp:'共同解析'},h.opts);
+  const a=(await V.prepare(db,'u1',h.inputs.u1,h.opts)).pending;
+  assert.equal(a.q,b.q);assert.deepEqual(a.opts,b.opts);assert.notEqual(a.id,b.id);
+  assert.ok(!('answerIndex' in a)&&!('explanation' in b)&&!('scopeKey' in a));
+  await h.answer('u1',a,'A');
+  const second=await h.question('u1','共同第二題');await h.answer('u1',second,'A');
+  const slow=await h.state('u2');assert.equal(slow.question.id,b.id);assert.equal(slow.review,null);
+  const wrong=await h.answer('u2',b,'B');assert.equal(wrong.review.correct,false);assert.equal(wrong.review.explanation,'共同解析');
+  const peerSecond=(await V.prepare(db,'u2',h.inputs.u2,h.opts)).pending;
+  assert.equal(peerSecond.q,second.q);assert.deepEqual(peerSecond.opts,second.opts);
+  assert.equal((await h.state('u1')).players[0].stamina,10);
+  assert.equal((await h.state('u2')).players[1].stamina,3);
+});
+test('empty intersection fails before any generation lease or rate-limit charge; no subject-wide fallback',async()=>{
+  const db=database();db.records.get('users/u1').gameSettings=focused(['向量長度']);db.records.get('users/u2').gameSettings=focused(['向量內積']);
+  const h=await setup(db),before=structuredClone([...db.records]);
+  await assert.rejects(V.prepare(db,'u1',h.inputs.u1,h.opts),/沒有交集/);
+  await assert.rejects(V.prepare(db,'u2',h.inputs.u2,h.opts),/沒有交集/);
+  assert.deepEqual([...db.records],before);
+});
+test('simultaneous viewers wait for one shared generation and only the producer spends a generation receipt',async()=>{
+  const h=await setup();let generated=0;const ratesBefore=[...h.db.records].filter(([k])=>k.startsWith('sparringRateLimits/')).length;
+  const question=async uid=>{
+    const c=await V.prepare(h.db,uid,h.inputs[uid],h.opts);
+    if(c.pending)return c.pending;
+    generated++;
+    await new Promise(resolve=>setTimeout(resolve,25));
+    return V.commit(h.db,uid,c,{q:'只產生一次的共同題',correct:'A',wrong:['B','C','D'],exp:'共同解析'},h.opts);
+  };
+  const [a,b]=await Promise.all([question('u1'),question('u2')]);
+  assert.equal(generated,1);assert.equal(a.q,b.q);assert.deepEqual(a.opts,b.opts);
+  assert.equal([...h.db.records].filter(([k])=>k.startsWith('sparringRateLimits/')).length,ratesBefore+1);
+  await assert.rejects(h.answer('u2',a),/失效/);
+});
+test('failed generation releases the shared lease and wakes the other viewer without stale producer commit',async()=>{
+  const h=await setup(),old=await V.prepare(h.db,'u1',h.inputs.u1,h.opts);
+  const waiting=V.prepare(h.db,'u2',h.inputs.u2,{...h.opts,waitMs:20});
+  await V.release(h.db,'u1',old,h.opts);const next=await waiting;
+  assert.ok(next.leaseId);assert.notEqual(next.leaseId,old.leaseId);
+  const parsed={q:'重新產生的共同題',correct:'A',wrong:['B','C','D'],exp:'解析'};
+  await assert.rejects(V.commit(h.db,'u1',old,parsed,h.opts),/變更/);
+  const b=await V.commit(h.db,'u2',next,parsed,h.opts),a=(await V.prepare(h.db,'u1',h.inputs.u1,h.opts)).pending;
+  assert.equal(a.q,b.q);assert.deepEqual(a.opts,b.opts);
+});
+test('new round recomputes intersection while current shared questions survive either player editing scope',async()=>{
+  const db=database();for(const uid of ['u1','u2'])db.records.get('users/'+uid).gameSettings=focused(['向量內積']);
+  const h=await setup(db),q=await h.question('u1','fixed');
+  db.records.get('users/u2').gameSettings=focused(['向量長度']);
+  const same=(await V.prepare(db,'u2',h.inputs.u2,h.opts)).pending;assert.equal(same.q,q.q);
+  await h.answer('u1',q);await h.answer('u1',await h.question('u1','second'));
+  await h.answer('u2',same);await h.answer('u2',await h.question('u2','second'));
+  await h.end('u1');assert.equal((await h.end('u2')).round,2);
+  await assert.rejects(V.prepare(db,'u1',h.inputs.u1,h.opts),/沒有交集/);
+});
+test('D1 separate instances atomically select one shared question and return identical ordered options',async()=>{
+  const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
+  const {db,gateway}=local(),other=new D1Store('A',{gateway,pollMs:50});
+  for(const uid of ['u1','u2'])await db.doc('users/'+uid).set({uid,stats:{attack:200,maxHp:1000},profile:{educationLevel:'高中二年級'},gameSettings:focused(['向量內積'])});
+  const h=await setup(db);let generated=0;
+  const next=async(store,uid)=>{
+    const ctx=await V.prepare(store,uid,h.inputs[uid],{...h.opts,waitMs:25});if(ctx.pending)return ctx.pending;
+    generated++;await new Promise(resolve=>setTimeout(resolve,25));
+    return V.commit(store,uid,ctx,{q:'D1 共同題目',correct:'A',wrong:['B','C','D'],exp:'D1 解析'},h.opts);
+  };
+  const [a,b]=await Promise.all([next(db,'u1'),next(other,'u2')]);
+  assert.equal(generated,1);assert.equal(a.q,b.q);assert.deepEqual(a.opts,b.opts);
+  const [right,wrong]=await Promise.all([h.answer('u1',a),V.answer(other,'u2',{...h.inputs.u2,round:1,questionId:b.id,choice:b.opts.indexOf('B')},h.opts)]);
+  assert.equal(right.review.correct,true);assert.equal(wrong.review.correct,false);
 });

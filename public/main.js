@@ -1,6 +1,6 @@
 // 核心登入模組必須優先且獨立載入。
 // Google 登入本身不被附加模組阻斷；登入後的遊戲則必須等所有修仙模組載入成功才開始。
-import './main-legacy.js?v=20261202-sparring-feel-v1';
+import './main-legacy.js?v=20261202-shared-quiz-v1';
 import './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './cultivation/dongtian-entry.js';
 // Presentation only: the existing route handlers retain ownership.
@@ -113,7 +113,7 @@ let xiuxianFeatureLoadStarted = false;
 let xiuxianReadyTimer = null;
 let resolveXiuxianFeatureGate;
 const xiuxianFeatureGate = new Promise((resolve) => { resolveXiuxianFeatureGate = resolve; });
-const XIUXIAN_FEATURE_BUILD = '20261202-sparring-feel-v1';
+const XIUXIAN_FEATURE_BUILD = '20261202-shared-quiz-v1';
 const BATTLE_FEATURE_BUILD = '20261022-ocean-balance1';
 
 // Optional and fail-closed: never delay login or the other feature modules.
@@ -125,7 +125,7 @@ async function loadSparringPilotSafely({open=false}={}){
   const timeout=setTimeout(()=>request.abort(),open?12000:5000);
   const notify=message=>{if(open&&epoch===sparringPilotEpoch)window.showToast?.(message);};
   try{
-    const client=await import('./cultivation/sparring-room-client.js?v=20261202-sparring-feel-v1');
+    const client=await import('./cultivation/sparring-room-client.js?v=20261202-shared-quiz-v1');
     const owner=client.currentSparringUid();
     if(epoch!==sparringPilotEpoch||request.signal.aborted)return;
     if(owner!==sparringPilotOwner){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;sparringPilotOwner=owner;}
@@ -134,7 +134,7 @@ async function loadSparringPilotSafely({open=false}={}){
     if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
     if(!capability){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;notify('玩家切磋目前未開放，或伺服器尚未更新。請確認後再試。');return;}
     if(!sparringPilotController){
-      const [ui,popup]=await Promise.all([import('./cultivation/sparring-lobby.js?v=20261202-sparring-feel-v1'),import('./cultivation/sparring-invite-popup.js?v=20261202-sparring-feel-v1')]);
+      const [ui,popup]=await Promise.all([import('./cultivation/sparring-lobby.js?v=20261202-shared-quiz-v1'),import('./cultivation/sparring-invite-popup.js?v=20261202-shared-quiz-v1')]);
       if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
       sparringPilotController=ui.mountSparringPreview(document,{roomService:client.requestRoom,subscribeRoom:client.subscribeRoom,currentUid:client.currentSparringUid,openBattle:input=>window.openTacticalCombat?.('sparring-preview',input),pilot:capability.pilot,fairOnly:capability.fairOnly,invitePopup:(doc,options)=>popup.mountInvitePopup(doc,{...options,...(capability.websocket?{subscribeChanges:client.subscribeInviteChanges}:{})})});
       window.QA_SPARRING_PUBLIC_ENABLED=!!sparringPilotController;
@@ -221,7 +221,7 @@ async function loadXiuxianFeaturesSafely() {
       } else if (modulePath === './cultivation/friend-requests.js') {
         loadedModule = await import(`${modulePath}?v=20261202-d1-realtime-v1`);
       } else if (modulePath === './cultivation/tactical-combat.js') {
-        loadedModule = await import(`${modulePath}?v=20261202-sparring-feel-v1`);
+        loadedModule = await import(`${modulePath}?v=20261202-shared-quiz-v1`);
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261125-stone-reward-icon-v2`);
       } else if (modulePath === './cultivation/home-wireframe.js') {

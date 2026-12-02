@@ -60,6 +60,12 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
     assert.ok(await x.evaluate(()=>{const root=document.querySelector('#tactical-combat'),hud=root.querySelector('[data-sparring-vitals]').getBoundingClientRect(),modal=root.querySelector('[data-modal]').getBoundingClientRect();return hud.bottom<=modal.top+2;}));
     assert.match(await x.locator('#tactical-combat [data-question-text]').textContent(),/QA u1/);
     await x.screenshot({path:path.join(output,'sparring-b8-quiz-portrait.png')});
+    await y.locator('#tactical-combat [data-quiz]').click();
+    await y.locator('#tactical-combat [data-choice]').first().waitFor();
+    assert.equal(await y.locator('#tactical-combat [data-question-text]').textContent(),await x.locator('#tactical-combat [data-question-text]').textContent());
+    assert.deepEqual(await y.locator('#tactical-combat [data-choice]').allTextContents(),await x.locator('#tactical-combat [data-choice]').allTextContents());
+    await y.locator('#tactical-combat [data-modal] [data-dismiss]').click();
+    console.log('Both real viewers received identical common question and ordered options');
     let lostAnswer=0;
     await x.page.route('**/api/sparring/quiz/answer',async route=>{
       const response=await route.fetch();
@@ -71,7 +77,7 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
     assert.equal(lostAnswer,2);await x.page.unroute('**/api/sparring/quiz/answer');
     console.log('B19 actual browser lost answer response replayed once');
     await y.waitForFunction(()=>document.querySelector('[data-sp-vital="opponent"]').textContent.includes('體力 6/10'));
-    assert.ok(!(await y.locator('#tactical-combat').textContent()).includes('QA u1'));
+    assert.equal(await y.locator('#tactical-combat [data-qy-verdict]').count(),0,'peer review remains private');
     await x.locator('#tactical-combat [data-next-pair-question]').click();
     await x.locator('#tactical-combat [data-choice]').first().waitFor();
     await x.locator('#tactical-combat [data-choice]').filter({hasText:'3'}).click();
