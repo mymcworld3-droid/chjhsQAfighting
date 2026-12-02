@@ -12,6 +12,10 @@ for(const p of ['public/game-stage.js','public/game-stage-rules.js','public/styl
 const old=JSON.parse(fs.readFileSync(baseMeasures,'utf8')).results;
 const now=JSON.parse(fs.readFileSync(headMeasures,'utf8')).results;
 const failures=[];
+const lum=rgb=>rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+const rgb=s=>String(s).match(/[\d.]+/g)?.slice(0,3).map(Number)||[];
+const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+const contrast=[];
 function check(condition,message){if(!condition)failures.push(message)}
 for(const r of now){
  const name=r.width+'x'+r.height, actions=Object.fromEntries(r.actions.map(a=>[a.action,a]));
@@ -32,6 +36,8 @@ for(const r of now){
  check(r.stage3Skin?.diamondDisplay?.length===4&&r.stage3Skin.diamondDisplay.every(x=>portrait?x==='none':x==='block'),name+' correct diamond visibility');
  check(r.stage3Skin?.ctaLayers?.every(x=>x==='block'),name+' both CTA decorative layers rendered');
  const scale=r.shellState.scale;
+ const cr={name,realm:ratio(rgb(r.stage4.realmText),[59,52,42]),muted:ratio(rgb(r.stage4.mutedText),[59,52,42]),free:ratio(rgb(r.stage4.freeText),[51,49,46]),cta:ratio(rgb(r.stage4.ctaText),[167,132,80])};contrast.push(cr);
+ for(const [key,v] of Object.entries(cr))if(key!=='name')check(v>=4.5,name+' conservative palette contrast '+key+' '+v);
  const physical=[...r.actions,r.trial,r.free];
  for(const a of physical)check(a.w*scale>=43.5&&a.h*scale>=43.5,name+' scaled 44px target '+(a.action||'trial/free'));
  const art=r.stage3Skin.resources.reduce((s,a)=>s+a.bytes,0);
@@ -59,5 +65,5 @@ for(const r of now){
   check(r.trial?.bottom<=r.nav?.y+1&&actions['demon-domain']?.bottom<=r.nav?.y+1,name+' trial and demon visible before nav');
  }
 }
-console.log(JSON.stringify({checkedViewports:now.length,failures,logicalCanvas:'existing fixed 1280x720 landscape / 360x640 portrait, scaled by stage shell',fixture:'static, no account or server'},null,2));
+console.log(JSON.stringify({checkedViewports:now.length,failures,contrast,cls:now.map(r=>({width:r.width,height:r.height,cls:r.stage4.cls})),logicalCanvas:'existing fixed 1280x720 landscape / 360x640 portrait, scaled by stage shell',fixture:'static, no account or server'},null,2));
 assert.deepEqual(failures,[]);

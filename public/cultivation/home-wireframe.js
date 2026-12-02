@@ -46,6 +46,10 @@ function syncHomeViewport(){
 }
 let realmMotionSnapshot=null,realmMotionPending=null;
 function motionAllowed(){return visible()&&!document.hidden&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;}
+function resetRealmMotion(){
+  realmMotionSnapshot=null;realmMotionPending=null;
+  const panel=$('xiuxian-panel');if(panel?.dataset)delete panel.dataset.homeV2Upgrade;
+}
 function refreshHomeMotion(){
   const root=$('page-home');if(!root?.dataset)return;
   root.dataset.homeV2Motion=motionAllowed()?'on':'off';
@@ -255,7 +259,7 @@ function init(){
     if(stage&&typeof ResizeObserver==='function')new ResizeObserver(syncHomeViewport).observe(stage);
   }catch(_){}
   window.addEventListener('resize',syncHomeViewport,{passive:true});
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',refreshHomeMotion);
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>{resetRealmMotion();refreshHomeMotion();refreshRealmDecoration();});
   window.addEventListener('realm-breakthrough',onConfirmedRealmBreakthrough);
   $('xiuxian-panel')?.addEventListener('animationend',event=>{
     if(event.animationName==='home-v2-upgrade')delete $('xiuxian-panel').dataset.homeV2Upgrade;
@@ -265,7 +269,7 @@ function init(){
     if(button&&root.contains(button)&&!button.disabled&&button.getAttribute('aria-disabled')!=='true')activate(button.dataset.homeAction);
   });
   for(const name of ['xiuxian:user-data-ready','xiuxian:user-ready','xiuxian:stats-updated','xiuxian:tactical-power-updated','xiuxian:quest-progress-updated'])
-    window.addEventListener(name,event=>{if(name==='xiuxian:user-data-ready'||name==='xiuxian:user-ready'){realmMotionSnapshot=null;realmMotionPending=null;const panel=$('xiuxian-panel');if(panel?.dataset)delete panel.dataset.homeV2Upgrade;}update();});
+    window.addEventListener(name,event=>{if(name==='xiuxian:user-data-ready'||name==='xiuxian:user-ready')resetRealmMotion();update();});
   window.addEventListener('xiuxian:tactical-trial-updated',event=>{
     if(!currentUid()||event.detail?.uid!==currentUid())return;
     const scene=Ecology.fromBattle({mode:'pve',trial:event.detail.trial,
@@ -294,10 +298,10 @@ function init(){
   window.addEventListener('xiuxian:immortals-updated',refreshRealmDecoration);
   mirrorAlert('quest-ready-dot','quest');
   mirrorAlert('meditation-pending-dot','meditation');
-  const observer=new MutationObserver(()=>{refreshHomeMotion();if(visible())update();else refreshRealmDecoration();});
+  const observer=new MutationObserver(()=>{resetRealmMotion();refreshHomeMotion();if(visible())update();else refreshRealmDecoration();});
   observer.observe(root,{attributes:true,attributeFilter:['class']});
-  document.addEventListener('visibilitychange',()=>{refreshHomeMotion();if(!document.hidden)update();else refreshRealmDecoration();});
-  window.addEventListener('pageshow',()=>{syncHomeViewport();refreshHomeMotion();update();});
+  document.addEventListener('visibilitychange',()=>{resetRealmMotion();refreshHomeMotion();if(!document.hidden)update();else refreshRealmDecoration();});
+  window.addEventListener('pageshow',()=>{resetRealmMotion();syncHomeViewport();refreshHomeMotion();update();});
   window.addEventListener('focus',update);
   update();
 }

@@ -55,6 +55,8 @@ jobs:
         run: node work/scripts/check-home-qingshan-v2-layout.cjs baseline work visual-audit/baseline/measurements.json visual-audit/dpr3/measurements.json
       - name: WebKit engine compatibility
         run: HOME_AUDIT_ENGINE=webkit node work/scripts/capture-home-qingshan-v2.cjs work/public visual-audit/webkit high-dpr
+      - name: Compare WebKit geometry and budget
+        run: node work/scripts/check-home-qingshan-v2-layout.cjs baseline work visual-audit/baseline/measurements.json visual-audit/webkit/measurements.json
       - name: Targeted existing home and navigation regressions
         if: always()
         working-directory: work

@@ -94,6 +94,19 @@ async function auditMotion(page,frame,out){
  const read=()=>frame.evaluate(()=>{const h=document.querySelector('#page-home');const s=q=>getComputedStyle(h.querySelector(q));return {state:h.dataset.homeV2Motion,ring:s('.home-v2-portal-ring').animationDuration,mist:s('.home-v2-mist').animationDuration,glow:s('.home-v2-cta-glow').animationDuration,ringName:s('.home-v2-portal-ring').animationName,upgrade:getComputedStyle(h.querySelector('#xiuxian-panel'),'::after').animationName}});
  await frame.waitForFunction(()=>document.querySelector('#page-home').dataset.homeV2Motion==='on');
  const active=await read();assert.equal(active.ring,'80s');assert.equal(active.mist,'18s');assert.equal(active.glow,'4.8s');
+ // Existing event with same-account canonical rank fixture. No production reward mutation.
+ await frame.evaluate(()=>{
+   const p=window.getCurrentUserData(),list=window.XIUXIAN_REALMS;
+   const from=list[p.stats.totalScore],to=list[p.stats.totalScore+1];
+   window.__auditBreak={from,to};
+   p.stats.totalScore++;window.dispatchEvent(new Event('xiuxian:stats-updated'));
+   window.dispatchEvent(new CustomEvent('realm-breakthrough',{detail:{from,to}}));
+ });
+ assert.equal((await read()).upgrade,'home-v2-upgrade');
+ assert.equal(await frame.locator('#xiuxian-panel').evaluate(e=>getComputedStyle(e,'::after').animationDuration),'0.65s');
+ await frame.waitForFunction(()=>!document.querySelector('#xiuxian-panel').dataset.homeV2Upgrade);
+ await frame.evaluate(()=>window.dispatchEvent(new CustomEvent('realm-breakthrough',{detail:window.__auditBreak})));
+ assert.equal((await read()).upgrade,'none');
  await frame.evaluate(()=>{const h=document.querySelector('#page-home');h.classList.remove('active-page');h.classList.add('hidden')});
  await frame.waitForFunction(()=>document.querySelector('#page-home').dataset.homeV2Motion==='off');
  assert.equal((await read()).ringName,'none');
@@ -106,7 +119,7 @@ async function auditMotion(page,frame,out){
  await page.emulateMedia({reducedMotion:'reduce'});
  await frame.waitForFunction(()=>document.querySelector('#page-home').dataset.homeV2Motion==='off');
  assert.equal((await read()).ringName,'none');
- await fs.writeFile(path.join(out,'motion-runtime.json'),JSON.stringify({active,exitStops:true,simulatedDocumentHiddenStops:true,reducedMotionStops:true},null,2));
+ await fs.writeFile(path.join(out,'motion-runtime.json'),JSON.stringify({active,exitStops:true,simulatedDocumentHiddenStops:true,reducedMotionStops:true,confirmedUpgrade650ms:true,duplicateIgnored:true},null,2));
  console.log('Stage 4 motion:',JSON.stringify(active));
 }
 
@@ -181,6 +194,7 @@ async function auditPortalRuntime(page,frame,out){
  for(const [width,height] of mode==='baseline'?sizes.slice(0,2):mode==='high-dpr'?[[390,844],[844,390],[320,568],[568,320]]:sizes){
  const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:Number(process.env.HOME_AUDIT_DPR||1),reducedMotion:'reduce',hasTouch:width<=899,serviceWorkers:'block'});
  const page=await ctx.newPage();
+ await page.addInitScript(()=>{window.__homeCLS=null;try{if(PerformanceObserver.supportedEntryTypes?.includes('layout-shift')){window.__homeCLS=0;new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__homeCLS+=e.value}).observe({type:'layout-shift',buffered:true});}}catch(_){}});
  const externalFailures=[];
  page.on('requestfailed',r=>{if(!r.url().startsWith('http://127.0.0.1:'))externalFailures.push(r.url().split('?')[0])});
  await page.route('**/main.js*',r=>r.abort());
@@ -226,6 +240,7 @@ async function auditPortalRuntime(page,frame,out){
        decorative:getComputedStyle(bg).pointerEvents==='none'&&getComputedStyle(ring).pointerEvents==='none'&&bg.getAttribute('aria-hidden')==='true'&&ring.getAttribute('aria-hidden')==='true',
        assets:performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.includes('/assets/home-v2/'))};})(),
    stage3Skin:(()=>{const meter=home.querySelector('.home-v2-quest-meter');if(!meter)return null;return {meterVisible:!meter.hidden&&meter.getBoundingClientRect().height>0,diamondDisplay:[...home.querySelectorAll('.home-shortcut--diamond')].map(e=>getComputedStyle(e,'::before').display),ctaLayers:['::before','::after'].map(p=>getComputedStyle(home.querySelector('#btn-home-start'),p).display),badge:getComputedStyle(home.querySelector('#xiuxian-avatar-slot'),'::after').backgroundImage,activityArt:[...home.querySelectorAll('.home-shortcut--wide')].map(e=>getComputedStyle(e).backgroundImage),resources:[...new Map(performance.getEntriesByType('resource').filter(e=>e.name.includes('/assets/home-v2/')).map(e=>[e.name,{name:e.name,bytes:e.encodedBodySize}])).values()]};})(),
+   stage4:{cls:window.__homeCLS,freeText:getComputedStyle(home.querySelector('#btn-home-free-quiz')).color,realmText:getComputedStyle(home.querySelector('#xiuxian-realm')).color,mutedText:getComputedStyle(home.querySelector('.xiuxian-label')).color,ctaText:getComputedStyle(home.querySelector('#btn-home-start .font-sci')).color},
    ids:[...home.querySelectorAll('[id]')].map(e=>e.id).sort(),
    mainStyles:{paddingTop:getComputedStyle(document.querySelector('main')).paddingTop,paddingBottom:getComputedStyle(document.querySelector('main')).paddingBottom}};
  });
@@ -235,6 +250,12 @@ async function auditPortalRuntime(page,frame,out){
  }
  results.push({width,height,shellState,...measurement,externalFailures:[...new Set(externalFailures)]});
  await page.screenshot({path:path.join(out,width+'x'+height+'.png'),animations:'disabled'});
+ if(mode!=='baseline'&&width===390){
+   const stress=await frame.evaluate(()=>{const h=document.querySelector('#page-home'),set=(id,v)=>document.getElementById(id).textContent=v;set('home-spirit-stones-count','9,007,199,254,740,991');h.querySelector('#home-spirit-stones').dataset.homeV2Long='true';set('xiuxian-score','9,007,199,254,740,991 修為');set('xiuxian-next','已成真仙');set('xiuxian-progress-label','榜上有名，位列真仙');set('xiuxian-realm','真仙');set('quest-spotlight-title','長任務名稱測試：完成本週所有指定的問道試煉與修行目標');return {home:h.clientWidth,scroll:h.scrollWidth,stones:h.querySelector('#home-spirit-stones').scrollWidth,stonesClient:h.querySelector('#home-spirit-stones').clientWidth,score:h.querySelector('#xiuxian-score').scrollWidth,scoreClient:h.querySelector('#xiuxian-score').clientWidth};});
+   assert.ok(stress.scroll<=stress.home+1&&stress.stones<=stress.stonesClient+1&&stress.score<=stress.scoreClient+1,'long values not horizontally clipped');
+   await page.screenshot({path:path.join(out,'long-values.png'),animations:'disabled'});
+   await fs.writeFile(path.join(out,'long-values.json'),JSON.stringify(stress,null,2));
+ }
  if(mode==='branch'&&engine==='chromium'&&width===1280&&height===720&&measurement.stage2Art)await auditPortalRuntime(page,frame,out);
  await ctx.close();
  }

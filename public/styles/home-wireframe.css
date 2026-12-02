@@ -198,7 +198,7 @@ body.ui-cleanup #page-home .home-practice #btn-home-start{
   background:transparent!important;border:0!important;border-radius:0!important;color:#231C13!important;box-shadow:none!important;
 }
 body.ui-cleanup #page-home .home-practice #btn-home-start .font-sci{font-size:24px!important;color:#231C13!important}
-body.ui-cleanup #page-home .home-practice #btn-home-start .font-mono{color:#382A1C!important;font-size:12px;display:block}
+body.ui-cleanup #page-home .home-practice #btn-home-start .font-mono{color:#231C13!important;font-size:12px;display:block}
 body.ui-cleanup #page-home .home-practice #btn-home-start i{color:#231C13!important;font-size:23px}
 body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{
   align-self:center;min-width:120px;min-height:44px;padding:3px 10px;border:0;background:transparent;color:#c4b99f;
@@ -530,7 +530,9 @@ body.ui-cleanup #page-home[data-home-v2-compact="true"].active-page:not(.hidden)
  }
 }
 /* Stable contrast masks: only text backdrops, not additional images. */
-body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{background:rgba(23,21,17,.88)!important;border-radius:5px}
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{background:transparent!important}
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz::before{content:"";display:block!important;position:absolute;inset:calc(50% - 11px) 8px;width:auto;height:22px;border-radius:4px;transform:none;transition:none;background:rgba(23,21,17,.88);z-index:-1;pointer-events:none}
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{isolation:isolate}
 body.ui-cleanup #page-home .home-shortcut--diamond>span{background:rgba(23,21,17,.88);border-radius:3px;padding-inline:3px}
 body.ui-cleanup #page-home .home-daily-progress>.home-mini-label{width:max-content;max-width:100%;background:rgba(23,21,17,.88);border-radius:3px;padding:1px 4px}
 body.ui-cleanup #page-home .home-ecology-name{background:rgba(14,13,11,.72);border-radius:4px}
@@ -552,3 +554,13 @@ body.ui-cleanup #page-home:not([data-home-v2-motion="on"]) :is(.home-realm-disc 
 @media (prefers-reduced-motion:reduce){
  body.ui-cleanup #page-home :is(.home-v2-portal-ring,.home-v2-mist,.home-v2-cta-glow),body.ui-cleanup #page-home #xiuxian-panel::after{animation:none!important;transform:none!important}
 }
+
+body.ui-cleanup #page-home .home-practice #btn-home-start{min-height:max(var(--home-cta-height),var(--home-v2-hit))!important}
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{min-height:max(44px,var(--home-v2-hit))!important;min-width:120px}
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz:active::before{width:auto;height:22px}
+body.ui-cleanup #page-home .home-spirit-stones>strong{overflow-wrap:anywhere}
+body.ui-cleanup #page-home .home-spirit-stones>span{flex:none}
+body.ui-cleanup #page-home .home-spirit-stones[data-home-v2-long="true"]{max-width:43%;flex-wrap:wrap;gap:2px 4px}
+body.ui-cleanup #page-home .home-spirit-stones[data-home-v2-long="true"]>strong{font-size:12px;max-width:100%}
+body.ui-cleanup #page-home .home-wireframe-shortcut:not(.home-shortcut--wide)>span{color:#EFE4CA}
+body.ui-cleanup #page-home .home-answer-bonus.is-awake{color:#E5CEA0}
