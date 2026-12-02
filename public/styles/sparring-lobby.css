@@ -111,22 +111,3 @@
   #sparring-lobby .sp-tabs{padding-inline:8px}
   #sparring-lobby .sp-content{padding:10px}
 }
-
-/* Account-scoped global invitation dialog, independent of the active page. */
-#sp-invite-popup{box-sizing:border-box;max-width:calc(100vw - 28px);width:380px;max-height:calc(100dvh - 28px);overflow:auto;margin:auto;padding:22px;border:1px solid #bda16a;border-radius:16px;background:linear-gradient(145deg,#29363c,#1b252b);color:#ebdfc6;box-shadow:0 20px 70px #0009;font:inherit;text-align:center}
-#sp-invite-popup:not([open]){display:none!important}
-#sp-invite-popup::backdrop{background:#111a20a8}
-#sp-invite-popup h2{font:700 24px/1.4 "Noto Serif TC",serif;color:#f0d9a0;margin:6px 0 16px}
-#sp-invite-popup .sp-invite-eyebrow{font-size:11px;letter-spacing:.12em;color:#c6b28a}
-#sp-invite-popup p{margin:10px 0;overflow-wrap:anywhere;line-height:1.55}
-#sp-invite-popup [data-invite-name]{font-size:18px;font-weight:600;color:#f1dfb7}
-#sp-invite-popup [data-invite-settings]{font-size:13px;color:#cabd9f}
-#sp-invite-popup [data-invite-time]{font-size:13px;color:#e4c88b;font-variant-numeric:tabular-nums}
-#sp-invite-popup [data-invite-error]{font-size:12px;color:#ffccba}
-#sp-invite-popup [data-invite-error]:empty{display:none}
-#sp-invite-popup .sp-invite-actions{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:18px}
-#sp-invite-popup button{min-height:44px;border:1px solid #a38b59;border-radius:8px;background:#28241e;color:#e6d7b9;padding:8px 12px;font:inherit;cursor:pointer}
-#sp-invite-popup [data-invite="accept"]{background:linear-gradient(115deg,#eddaa6,#bd9e63);color:#302414;font-weight:700}
-#sp-invite-popup [data-invite="later"]{border:0;background:transparent;color:#cbbd9f;font-size:12px;margin-top:6px}
-#sp-invite-popup button:disabled{opacity:.55;cursor:default}
-#sp-invite-popup button:focus-visible{outline:2px solid #f2d799;outline-offset:2px}
