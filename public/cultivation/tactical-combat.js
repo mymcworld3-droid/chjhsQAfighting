@@ -107,7 +107,7 @@ function syncEquippedAttack(hero=myActor()){
   return skills;
 }
 const myAction=()=>state?.status==='active'&&(isRealtimeSparring()?Date.now()+clockOffset<state.deadlineMs&&myActor()?.hp>0:state.turnUid===uid&&(!state.quizRound||state.phase==='action'));
-function canQuestion(){if(isRealtimeSparring()||state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
+function canQuestion(){if(state?.sparringRealtime||state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
 
 async function api(path,body,signal){
   // Same full solo prompt/adaptive analysis can need more time than the old
@@ -1219,7 +1219,8 @@ function updateControls(){
     const active=(state.mode==='pve'||isRealtimeSparring())&&state.status==='active'&&
       R.alive(me)&&focusTurns>0;
     focusBadge.hidden=!active;
-    focusBadge.textContent=active?'✦ 金身蓄勢 '+(isRealtimeSparring()?Math.max(0,Math.ceil((me.focusUntilMs-Date.now()-clockOffset)/1000))+' 秒':isDemonDomain()?focusTurns*8+' 秒週期':focusTurns+'/2 回合'):'';
+    focusBadge.textContent=active?'✦ 金身蓄勢 '+(isDemonDomain()?focusTurns*8+' 秒週期':focusTurns+'/2 回合'):'';
+    if(active&&isRealtimeSparring())focusBadge.textContent='✦ 金身蓄勢 '+Math.max(0,Math.ceil((me.focusUntilMs-Date.now()-clockOffset)/1000))+' 秒';
     focusBadge.title=active?(isRealtimeSparring()?'拳法體力減半':isDemonDomain()?'體術技能體力減半；效果依 8 秒週期更新':'體術技能體力減半；每回合最多施放三次技能'):'';
   }
   quizButton.disabled=!canQuestion()||locked;
