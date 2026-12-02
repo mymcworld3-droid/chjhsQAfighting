@@ -20,7 +20,7 @@ function fixtureRouter({bad=false,unverified=false}={}){
   if(o.maxOutputTokens===4096){
    const d=JSON.parse(prompt.slice(prompt.lastIndexOf('\n')+1));
    if(unverified)assert.equal(d.targets[0].textbookEvidence,'unverified');
-   draft={scopeFit:true,stem:unverified?'平面上兩個坐標相同的向量，其關係為何？':'求平面向量 (1,2) 與 (2,1) 的內積。',options:unverified?['相等','互相垂直','必定為零','方向相反']:['4','5','6','7'],answer:{indices:[0]},solution:unverified?'平面向量的坐標相同，因此兩向量相等。':'分量相乘後相加，得到 4。',conceptIds:d.conceptIds,difficulty:d.difficulty,type:d.type,assessmentMode:d.assessmentMode,reasoningSteps:['select-relation','compute'],stemStructure:'direct',dataPresentation:'numeric'};
+   draft={scopeFit:true,stem:unverified?'平面向量 (1,2) 加上 (2,1) 的結果為何？':'求平面向量 (1,2) 與 (2,1) 的內積。',options:unverified?['(3,3)','(1,1)','(2,2)','(0,0)']:['4','5','6','7'],answer:{indices:[0]},solution:unverified?'對應坐標相加，得到 (3,3)。':'分量相乘後相加，得到 4。',conceptIds:d.conceptIds,difficulty:d.difficulty,type:d.type,assessmentMode:d.assessmentMode,reasoningSteps:['select-relation','compute'],stemStructure:'direct',dataPresentation:'numeric'};
    return JSON.stringify(draft);
   }
   if(o.maxOutputTokens===2048)return JSON.stringify({status:'solved',answer:{indices:[bad?1:0]},optionTruth:bad?[false,true,false,false]:[true,false,false,false],reasoning:['獨立計算內積']});
@@ -34,10 +34,11 @@ async function harness(t,router,config=env,{unverified=false}={}){
  await db.doc('users/u2').set({uid:'u2',gameSettings:{sourceMode:'focused'},stats:{totalScore:0,gold:0}});
  const scopeHandler=()=>Scope.createHandler({env:config,verify,storeFactory:()=>Privacy.createProductionStore({env:config,verify,store:()=>db})});
  const studyHandler=()=>Study.createHandler({env:config,verify,serviceFactory:()=>Study.createProductionService({env:config,verify,db,router})});
- const preview=ok(await call(scopeHandler(),'u1',{action:'preview',selection}));
- const n=unverified?preview.graph.concepts.find(n=>n.level==='skill'&&n.status==='catalog-practice'&&/平面向量的表示法/.test(n.name)):preview.graph.concepts.find(n=>n.kind==='plane-dot'&&n.key==='coordinate-dot');
+ const chosen=unverified?{...selection,bookId:'book-78e39478c0faf40d0cbd'}:selection;
+ const preview=ok(await call(scopeHandler(),'u1',{action:'preview',selection:chosen}));
+ const n=unverified?preview.graph.concepts.find(n=>n.level==='skill'&&n.status==='catalog-practice'&&/向量加減/.test(n.name)):preview.graph.concepts.find(n=>n.kind==='plane-dot'&&n.key==='coordinate-dot');
  assert.ok(n);assert.equal(n.status,unverified?'catalog-practice':'verified');
- const saved=ok(await call(scopeHandler(),'u1',{action:'save',scope:{scopeId:null,expectedRevision:0,selection,selectedIds:[n.id],exclusionText:'',graphHash:preview.graphHash}})).scope;
+ const saved=ok(await call(scopeHandler(),'u1',{action:'save',scope:{scopeId:null,expectedRevision:0,selection:chosen,selectedIds:[n.id],exclusionText:'',graphHash:preview.graphHash}})).scope;
  const binding={scopeId:saved.scopeId,scopeRevision:saved.revision};
  const active=ok(await call(scopeHandler(),'u1',{action:'activate',...binding}));
  assert.equal(active.mode,'adaptive');
@@ -81,7 +82,7 @@ test('missing shared Gemini configuration keeps persisted range and blocks paid 
 
 test('ordinary players can practice a catalog section without independent textbook evidence',async t=>{
  const router=fixtureRouter({unverified:true}),{scopeHandler,studyHandler,binding}=await harness(t,router,env,{unverified:true});
- const preview=ok(await call(scopeHandler(),'u2',{action:'preview',selection}));
+ const preview=ok(await call(scopeHandler(),'u2',{action:'preview',selection:{...selection,bookId:'book-78e39478c0faf40d0cbd'}}));
  assert.ok(preview.graph.concepts.some(n=>n.status==='catalog-practice'&&n.evidenceRefs.length===0));
  const next=ok(await call(studyHandler(),'u1',{action:'next',...binding}));assert.equal(next.status,'presented',JSON.stringify(next));
  const r=ok(await call(studyHandler(),'u1',{action:'answer',...binding,presentationId:next.question.presentationId,submission:{indices:[0]}}));assert.equal(r.result,'correct');
