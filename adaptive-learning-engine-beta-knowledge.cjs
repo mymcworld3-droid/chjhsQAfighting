@@ -106,6 +106,44 @@ function previewKnowledge(selection,{cache=createTemplateCache(),deps=depsDefaul
  }
  out.chapters=[...chapters.values()];return out;
 }
+
+// Ordinary practice uses a selectable, source-backed edition's existing scope
+// descriptors. "verified" here is local catalog-boundary verification, NOT
+// independent signed source approval.
+function catalogKnowledge(selection,{cache=createTemplateCache(),deps=depsDefault}={}){
+ const b=C.findBook(selection,deps),g=previewKnowledge(selection,{cache,deps});
+ const sourceBacked=!b.legacyVisible&&label(b.scopeSelectionStatus||'')&&Array.isArray(b.sources)&&b.sources.some(s=>typeof s.url==='string'&&s.url.startsWith('https://'));
+ if(!sourceBacked)return g;
+ const ss=C.sections(b),byId=new Map(g.concepts.map(n=>[n.id,n]));
+ for(const [i,s] of ss.entries()){
+  const section=g.sections[i],parent=byId.get(section.conceptIds[0]),row=b.units[s.chapterOrdinal-1]?.concepts?.find(c=>c.name===s.name);
+  const reviewed=mapped(b,s),guid=guidance(b,s);
+  // A table of contents alone does not prove a detailed concept.
+  const allowed=unique((guid?.allowedContent||reviewed?.allowedContent||row?.allowedContent||[]).filter(x=>label(x)));
+  if(!allowed.length||(!guid&&!reviewed&&!Array.isArray(row?.allowedContent)))continue;
+  const excluded=unique([...(parent.excludedContent||[]),...(row?.excludedContent||[])].filter(x=>label(x)));
+  const proof=[{sourceId:'catalog-'+hash([b.bookId,b.scopeSelectionStatus]).slice(0,32),locator:'section '+s.ordinal,contentHash:hash([C.identity(b),b.scopeSelectionStatus,b.sources,b.scopeEvidence??null,s,allowed,excluded,reviewed??null,guid??null,row??null])}];
+  section.status='verified';section.evidenceRefs=proof;
+  const children=parent.childIds.map(id=>byId.get(id)).filter(Boolean);
+  if(!children.length){
+   for(const name of allowed){
+    const child={...parent,id:id('skill',parent.id,'catalog-'+hash(norm(name)).slice(0,16)),key:'catalog-'+hash(norm(name)).slice(0,16),parentId:parent.id,canonicalConceptId:null,level:'skill',kind:'general',name,aliases:[],allowedContent:[name],assessmentModes:['標準應用'],depthLimit:'僅指定教材節次及考點',childIds:[]};
+    children.push(child);g.concepts.push(child);byId.set(child.id,child);
+   }
+  }
+  parent.childIds=children.map(n=>n.id);parent.allowedContent=allowed;parent.excludedContent=excluded;
+  for(const n of [parent,...children]){
+   n.excludedContent=excluded;
+   if(n.level==='skill'&&!n.assessmentModes.length){n.assessmentModes=['標準應用'];n.depthLimit='僅指定教材節次及考點';}
+   if(n.level==='skill'&&!n.allowedContent.length)continue;
+   const {descriptorHash,tocEvidenceHash,status,evidenceRefs,...descriptor}=n;
+   n.descriptorHash=hash(descriptor);n.tocEvidenceHash=hash(proof);n.status='verified';n.evidenceRefs=proof;
+  }
+ }
+ if(g.sections.some(s=>s.status==='verified')){g.status='verified';g.reason='repository-catalog-scope';g.conceptStatus=g.concepts.every(n=>n.status==='verified')?'verified':'uncertain';}
+ return g;
+}
+
 function resolveAlias(graph,name){
  const ids=label(name)?graph.concepts.filter(n=>[n.name,...n.aliases].some(x=>norm(x)===norm(name))).map(n=>n.id):[];
  return {status:ids.length===1?'matched':ids.length?'ambiguous':'unresolved',ids};
@@ -147,4 +185,4 @@ function createConceptProposer({authorize=()=>false,router=require('./ai-router.
   return {provider:'gemini',status:'uncertain',concepts:normalizeProposals(r.data).map(n=>({...n,id:id('proposal',b.bookId,s.ordinal,norm(n.name))})),confirmedConceptIds:[]};
  };
 }
-module.exports={VERSION,previewKnowledge,createTemplateCache,createKnowledgeBuilder,resolveAlias,checkBoundary,normalizeProposals,createConceptProposer};
+module.exports={VERSION,previewKnowledge,catalogKnowledge,createTemplateCache,createKnowledgeBuilder,resolveAlias,checkBoundary,normalizeProposals,createConceptProposer};

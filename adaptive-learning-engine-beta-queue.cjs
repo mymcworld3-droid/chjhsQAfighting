@@ -102,7 +102,7 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
  async function registry(tx,w,at){
   const c=w.candidate;
   if(!c||candidateHash(candidate(c))!==w.candidateHash)fail('queue-candidate-corrupt');
-  return registryVerifier((kind,id)=>read(tx,registryRef(db,kind,id)),c,w.candidateHash,at);
+  return registryVerifier((kind,id)=>read(tx,registryRef(db,kind,id)),c,w.candidateHash,at,w.reviewEvidence??null);
  }
  function assertLease(w,token,at){
   if(!leased.includes(w.state)||w.lease!==token||!C.isId(token)||!int(w.leaseUntil,at+1))fail('queue-lease-lost');

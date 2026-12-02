@@ -18,13 +18,18 @@ function betaEnabled(env=process.env){
   if(env.NODE_ENV==='production')return env.ADAPTIVE_LEARNING_ENGINE_BETA===undefined||env.ADAPTIVE_LEARNING_ENGINE_BETA==='1';
   return ['development','test'].includes(env.NODE_ENV)&&env.ADAPTIVE_LEARNING_ENGINE_BETA==='1';
 }
+// Existing game's text-only Gemini service is available to local original-question practice.
+// This never authorizes private photo parsing, grounding or signed reference reuse.
+function existingModelConfigured(env=process.env){
+ return env.GAME_DATA_MAINTENANCE!=='1'&&env.ADAPTIVE_BETA_GEMINI_AUTHORIZED!=='0'&&[env.GEMINI_API_KEY,env.GEMINI_API_KEYS].some(v=>String(v||'').split(',').some(k=>k.trim().length>=16));
+}
 // Non-sensitive configuration signals, never an approval or a connectivity check.
 function betaConfiguration(env=process.env){
   const storage=productionStorageConfigured(env),trust=productionTrustConfigured(env);
   const key=env.ADAPTIVE_BETA_GEMINI_API_KEY;
   const general=[env.GEMINI_API_KEY,env.GEMINI_API_KEYS].flatMap(v=>String(v||'').split(',').map(x=>x.trim()));
   const modelKey=typeof key==='string'&&key.length>=16&&key.length<=512&&!/\s/.test(key)&&!general.includes(key);
-  return {storage,trust,modelConfigured:trust&&modelKey&&env.ADAPTIVE_BETA_GEMINI_AUTHORIZED==='1'&&!!env.ADAPTIVE_BETA_GEMINI_AUTHORIZATION_ID};
+  return {storage,trust,modelConfigured:trust?(modelKey&&env.ADAPTIVE_BETA_GEMINI_AUTHORIZED==='1'&&!!env.ADAPTIVE_BETA_GEMINI_AUTHORIZATION_ID):existingModelConfigured(env),catalogPractice:!trust};
 }
 // Optional catalog-only fallback when the main development Beta is disabled.
 function earlyPreviewEnabled(env=process.env){
@@ -61,4 +66,4 @@ function register(app,options){
   app.get('/api/adaptive-learning-engine-beta/preview-status',createPreviewStatusHandler(options));
   require('./adaptive-learning-engine-beta-study.cjs').register(app,options);
 }
-module.exports={register,betaEnabled,betaConfiguration,earlyPreviewEnabled,createPreviewStatusHandler,createStatusHandler,productionStorageConfigured,productionTrustConfigured};
+module.exports={register,betaEnabled,betaConfiguration,earlyPreviewEnabled,createPreviewStatusHandler,createStatusHandler,productionStorageConfigured,productionTrustConfigured,existingModelConfigured};

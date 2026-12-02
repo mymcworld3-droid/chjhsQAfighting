@@ -177,7 +177,7 @@ function createScheduler({editor,teacherReader,loadSupply,loadState,loadMetrics}
  return async(session,owner,request,opt)=>{
   const s=await readScope(session,owner,request),binding=scopeBinding(s),parts=s.bundle?.parts??(s.editor?[s.editor]:[]);
   const targets=s.conceptVersions.map(x=>{const part=parts.find(p=>p.selectedIds.includes(x.conceptId));if(!part)fail('scheduler-scope-evidence-missing',409);return {...x,graphHash:part.graphHash,modes:[]};});
-  const candidates=await loadSupply(targets.map(({conceptId,revision,graphHash})=>({conceptId,revision,graphHash})),[...s.assessmentModes]);
+  const candidates=await loadSupply(targets.map(({conceptId,revision,graphHash})=>({conceptId,revision,graphHash})),[...s.assessmentModes],{session,owner,request});
   if(!Array.isArray(candidates)||candidates.length>512||!uniq(candidates.map(c=>c?.id)))fail('invalid-scheduler-supply');
   const verified=new Map(),map=new Map(targets.map(t=>[t.conceptId,t]));
   async function verify(id,mode,refresh=false){

@@ -14,9 +14,9 @@ const exact=(o,k)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).len
 const err=(code,status)=>Object.assign(Error(code),{code,status});
 // Preview uses real registry only. Do not mint approvals or enable paid model calls.
 // Full governed reference/model repository injection remains a trusted server task.
-function createPreviewService({db,verify,editor=createEditor(),workerFactory=createWorker,referenceRegistry=null,signedStudySupply=null,trustedRegistry=null,strictProduction=false,modelAuthorize=()=>false,router,teacherReader,transactionalTeacherReader}){
+function createPreviewService({db,verify,editor=createEditor(),workerFactory=createWorker,referenceRegistry=null,signedStudySupply=null,trustedRegistry=null,strictProduction=false,modelAuthorize=()=>false,router,teacherReader,transactionalTeacherReader,runtimeOriginals=false}){
  const authorize=async({operation})=>['dispatch','enqueue','worker','prefetch'].includes(operation);
- const registryVerifier=strictProduction?(trustedRegistry?.verifyDelivery??(()=>{throw err('queue-signed-evidence-unavailable',409);})):undefined;
+ const registryVerifier=runtimeOriginals?require('./adaptive-learning-engine-beta-runtime.cjs').verifyPrivateReview:strictProduction?(trustedRegistry?.verifyDelivery??(()=>{throw err('queue-signed-evidence-unavailable',409);})):undefined;
  const editorForTransaction=strictProduction?trustedRegistry?.editorForTransaction:undefined;
  const reviewerAuthorize=strictProduction?(trustedRegistry?.reviewerAuthorize??(()=>null)):undefined;
  const queue=Q.createQueue({db,verify,authorize,editor,editorForTransaction,registryVerifier,reviewerAuthorize,transactionalTeacherReader});
@@ -55,18 +55,19 @@ function createPreviewService({db,verify,editor=createEditor(),workerFactory=cre
    return {answerMs:times.length?times[Math.floor(times.length/2)]:15000,prepareMs:15000};
   }
  };
- const worker=workerFactory({db,verify,authorize,editor,editorForTransaction,registryVerifier,teacherReader,transactionalTeacherReader,cache,repo,modelAuthorize,router});
+ const worker=workerFactory({db,verify,authorize,editor,editorForTransaction,registryVerifier,teacherReader,transactionalTeacherReader,cache,repo,modelAuthorize,router,runtimeOriginals});
  return {queue,worker};
 }
-function createProductionService({env=process.env,verify,db}={}){
+function createProductionService({env=process.env,verify,db,router:injectedRouter}={}){
  if(env.GAME_DATA_BACKEND!=='d1'||env.GAME_DATA_MAINTENANCE==='1'||(env.NODE_ENV==='production'&&!productionStorageConfigured(env)))throw err('beta-storage-not-configured',503);
  db=db??resolveCleanupStore(env);const trusted=require('./adaptive-learning-engine-beta-trusted-registry.cjs');
  const registry=trusted.productionRegistry(env,db);
  const {createTeacherReader,createTransactionalTeacherReader}=require('./adaptive-learning-engine-beta-scope-inputs.cjs');
  const teacherReader=createTeacherReader({resolve:()=>db}),transactionalTeacherReader=createTransactionalTeacherReader({db});
- const router=trusted.productionModelRouter(env);
+ const runtime=require('./adaptive-learning-engine-beta-runtime.cjs'),editor=trusted.productionEditor(env);
+ const router=injectedRouter??(registry?trusted.productionModelRouter(env):require('./ai-router.js'));
  const referenceRegistry=registry?.referenceRegistry??{authorize:()=>false,readRevision:()=>null,loadApproved:()=>null,lookupSource:()=>null,lookupReview:()=>null,lookupPatternReview:()=>null};
- return createPreviewService({db,verify,editor:trusted.productionEditor(env),referenceRegistry,trustedRegistry:registry,strictProduction:true,router,teacherReader,transactionalTeacherReader,signedStudySupply:registry?.referenceRegistry.loadStudySupply??(()=>[]),modelAuthorize:registry?registry.modelAuthorize:()=>false});
+ return createPreviewService({db,verify,editor,referenceRegistry,trustedRegistry:registry,strictProduction:true,router,teacherReader,transactionalTeacherReader,runtimeOriginals:!registry,signedStudySupply:registry?.referenceRegistry.loadStudySupply??((...args)=>runtime.loadSupply(editor,...args)),modelAuthorize:registry?registry.modelAuthorize:()=>runtime.permission(env)});
 }
 function createHandler({env=process.env,verify=req=>require('./raid-question-ticket.cjs').verifyMainIdentity(req),serviceFactory=()=>createProductionService({env,verify})}={}){
  return async(req,res)=>{
@@ -85,7 +86,7 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
    if(!((['next','prefetch','history','undo-exclusion'].includes(b.action)&&exact(b,common))||(b.action==='report'&&exact(b,[...common,'presentationId','issueType','description']))||(b.action==='report-status'&&exact(b,[...common,'reportId']))||(b.action==='exclude'&&exact(b,[...common,'reportId','conceptId','phrase']))||(b.action==='answer'&&exact(b,[...common,'presentationId','submission']))||(['skip','hint'].includes(b.action)&&exact(b,[...common,'presentationId']))))throw err('study-request-invalid',400);
    const {queue,worker}=await serviceFactory(),session=await queue.forRequest(req);
    let result;
-   const preparationReason=()=>{const configuration=betaConfiguration(env);return !configuration.trust?'trusted-registry-not-configured':!configuration.modelConfigured?'model-configuration-missing':null;};
+   const preparationReason=()=>{const configuration=betaConfiguration(env);return !configuration.modelConfigured?'model-configuration-missing':null;};
    if(b.action==='next'){
     result=await session.nextStudy(b.scopeId,b.scopeRevision);
     if(result.status==='preparing'){

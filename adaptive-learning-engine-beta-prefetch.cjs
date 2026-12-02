@@ -116,7 +116,7 @@ function createAdmission({db,verify,authorize=()=>false,now=Date.now,uuid=random
  return Object.freeze({inspect,acquire,reserve,spend,report,release,guardedRouter});
 }
 const scopedBudget=owner=>Object.freeze({async run(o,fn){if(o!==owner)fail('prefetch-owner-mismatch',403);return fn(k=>{if(k!=='search')fail('prefetch-role-invalid');});},coolDown(){}});
-function createWorker({db,verify,authorize=()=>false,modelAuthorize=()=>false,editor,editorForTransaction,registryVerifier,teacherReader,transactionalTeacherReader,cache,repo,router=require('./ai-router.js'),now=Date.now,uuid=randomUUID,limits}={}){
+function createWorker({db,verify,authorize=()=>false,modelAuthorize=()=>false,editor,editorForTransaction,registryVerifier,teacherReader,transactionalTeacherReader,cache,repo,router=require('./ai-router.js'),now=Date.now,uuid=randomUUID,limits,runtimeOriginals=false}={}){
  if(!repo||!['loadPool','readPolicy','lookupRights','loadHistory','loadState','loadMetrics','loadSupply','loadTiming'].every(k=>typeof repo[k]==='function'))throw TypeError('trusted prefetch repositories required');
  const queue=Queue.createQueue({db,verify,authorize,editor,editorForTransaction,registryVerifier,transactionalTeacherReader,now,uuid}),store=Store.createStore({db,verify});
  const admission=createAdmission({db,verify,authorize,now,uuid,limits});
@@ -154,7 +154,7 @@ function createWorker({db,verify,authorize=()=>false,modelAuthorize=()=>false,ed
     const target=due?{conceptIds:due.conceptIds,assessmentMode:due.assessmentMode,difficulty:due.difficulty}:null;
     const matches=z=>!target||z.assessmentMode===target.assessmentMode&&z.difficulty===target.difficulty&&z.links.length===target.conceptIds.length&&z.links.every(l=>target.conceptIds.includes(l.conceptId));
     const pick=async(routes)=>pool(session,owner,scope,{...opts,routes,target});
-    let p=await pick(['verified-pool']);
+    let p=runtimeOriginals?{status:'no-supply'}:await pick(['verified-pool']);
     if(p.status==='verified-candidate'){
      const e=(await Queue.registryRef(db,'question',p.question.questionId).get()).data();
      if(!e||hash(e.question)!==hash(p.question)||hash(e.approval)!==p.approvalHash)return finish('pool-changed');
@@ -180,7 +180,7 @@ function createWorker({db,verify,authorize=()=>false,modelAuthorize=()=>false,ed
      }
      if(ai?.selection){selection=ai.selection;route='reference-guided';aiCandidate=candidates;}
      else{
-      p=await pick(['parametric']);
+      p=runtimeOriginals?{status:'no-supply'}:await pick(['parametric']);
       if(p.status==='pending-validation'){selection=p.selection;route='parametric';c={question:p.question,templateProof:p.templateProof,referenceProofs:[]};}
       else if(quota.remainingCalls>=3&&a.questionGeneration===true){
        const originals=async(...args)=>(await repo.loadSupply(...args)).filter(z=>z.route==='original'&&matches(z));

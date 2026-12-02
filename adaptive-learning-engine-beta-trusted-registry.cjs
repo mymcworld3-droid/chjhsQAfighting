@@ -215,6 +215,6 @@ function productionRegistry(env=process.env,db){
 }
 function productionEditor(env=process.env){
  // Lazy resolution: disabled deployments/catalog previews never need D1.
- return require('./adaptive-learning-engine-beta-scope-editor.cjs').createEditor({resolveEvidence:async selection=>{if(env.NODE_ENV==='production'&&!require('./adaptive-learning-engine-beta-api.cjs').productionStorageConfigured(env))return {records:[],boundaryRecords:[]};const r=productionRegistry(env);return r?r.resolveEvidence(selection):{records:[],boundaryRecords:[]};}});
+ return require('./adaptive-learning-engine-beta-scope-editor.cjs').createEditor({catalogPractice:!require('./adaptive-learning-engine-beta-api.cjs').productionTrustConfigured(env),resolveEvidence:async selection=>{if(env.NODE_ENV==='production'&&!require('./adaptive-learning-engine-beta-api.cjs').productionStorageConfigured(env))return {records:[],boundaryRecords:[]};const r=productionRegistry(env);return r?r.resolveEvidence(selection):{records:[],boundaryRecords:[]};}});
 }
 module.exports={decode,verifySignedRegistry,createTrustedRegistry,productionRegistry,productionEditor,productionModelRouter};

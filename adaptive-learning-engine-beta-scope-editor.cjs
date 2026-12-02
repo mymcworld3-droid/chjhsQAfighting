@@ -46,14 +46,14 @@ function exclusions(graph,raw,selectedIds=[]){
  }
  return {excluded,unresolved:[...new Set(pending)],constraints};
 }
-function createEditor({resolveEvidence=async()=>({records:[],boundaryRecords:[]}),now=Date.now,uuid=randomUUID}={}){
+function createEditor({resolveEvidence=async()=>({records:[],boundaryRecords:[]}),now=Date.now,uuid=randomUUID,catalogPractice=false}={}){
  async function preview(selection){
   if(!selectionValid(selection))fail('invalid-book-selection');
   const b=Cur.findBook(selection),proof=await resolveEvidence(selection);
   if(!proof||!Array.isArray(proof.records)||!Array.isArray(proof.boundaryRecords))fail('evidence-unavailable',503);
   const input={target:{grade:selection.grade,subject:selection.subject,start:null,end:null},selection:{bookIds:[selection.bookId],startSection:null,endSection:null},records:proof.records};
   const verified=build(input,proof.boundaryRecords);
-  const graph=verified.status==='verified'?verified:K.previewKnowledge(selection,{cache});
+  const graph=verified.status==='verified'?verified:catalogPractice&&verified.status!=='conflict'?K.catalogKnowledge(selection,{cache}):K.previewKnowledge(selection,{cache});
   if(verified.status==='conflict'){graph.status='conflict';graph.reason=verified.reason;}
   if(graph.concepts.length>500)fail('scope-too-large',409);
   return {book:Cur.identity(b),selection,graph,graphHash:graphHash(graph)};

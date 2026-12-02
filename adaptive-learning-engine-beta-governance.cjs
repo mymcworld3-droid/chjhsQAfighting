@@ -97,4 +97,4 @@ function isolate(state,event){
  if(state?.version!==VERSION||state.status!=='active'||!int(state.revision,1)||!C.isId(state.questionId)||!int(state.questionRevision,1)||!hex(state.questionHash)||!hex(state.approvalHash)||!exact(event,['expectedRevision','questionHash','kind','evidenceId'])||event.expectedRevision!==state.revision||event.questionHash!==state.questionHash||!C.isId(event.evidenceId)||!['wrong-question','source-withdrawn','superseded'].includes(event.kind)||state.revision===Number.MAX_SAFE_INTEGER)throw Error('invalid-governance-transition');
  return Object.freeze({...state,revision:state.revision+1,status:event.kind==='wrong-question'?'quarantined':event.kind==='source-withdrawn'?'withdrawn':'superseded',eventEvidenceId:event.evidenceId});
 }
-module.exports={VERSION,WINDOW,STRUCTURE_WINDOW,fingerprints,validFingerprint,recentDecision,verifyEntry,isolate};
+module.exports={VERSION,WINDOW,STRUCTURE_WINDOW,fingerprints,validFingerprint,recentDecision,assessmentOK,verifyEntry,isolate};
