@@ -18,6 +18,71 @@ const server=createServer(async(req,res)=>{try{
 const sizes=[[1280,720],[390,844],[844,390],[1440,900],[768,1024],[430,932],[320,568],[568,320],[1024,768]];
 // The real homepage module runs with an isolated account/data adapter, not
 // the production auth or API. Only the browser's own image loader is exercised.
+async function auditComponentRuntime(page,frame,out){
+ const report=await frame.evaluate(async()=>{
+   const names=['凡人','煉氣','築基','金丹','元嬰','化神','煉虛','合體','渡劫','半仙','真仙'];
+   let uid='audit-a',player={uid,stats:{totalScore:0,gold:1280}};
+   window.__auditHomeUid=uid;
+   window.getCurrentUserData=()=>player;
+   window.XIUXIAN_REALMS=names.map((name,i)=>({name,need:i,sub:'test'}));
+   window.limitImmortalRank=(i)=>i;
+   const emit=()=>window.dispatchEvent(new Event('xiuxian:user-data-ready'));
+   const tick=()=>new Promise(r=>setTimeout(r,0));
+   const slot=document.getElementById('xiuxian-avatar-slot'),panel=document.getElementById('xiuxian-panel');
+   const realm=document.getElementById('xiuxian-realm'),sub=document.getElementById('xiuxian-sub'),bar=document.getElementById('xiuxian-progress');
+   let badges=[];
+   for(let i=0;i<names.length;i++){
+     player.stats.totalScore=i;realm.textContent=names[i];sub.textContent='test';bar.style.width='95%';emit();await tick();
+     badges.push({badge:slot.dataset.homeV2Badge,expected:String(i).padStart(2,'0'),near:panel.dataset.homeV2Near,art:getComputedStyle(slot,'::after').backgroundImage});
+   }
+   window.limitImmortalRank=()=>9;realm.textContent='半仙';emit();await tick();
+   const capped=slot.dataset.homeV2Badge==='09';
+   window.__auditHomeUid='audit-b';emit();await tick();
+   const isolated=!slot.hasAttribute('data-home-v2-badge')&&panel.dataset.homeV2Near==='false'&&document.getElementById('home-spirit-stones-count').textContent==='—';
+   window.__auditHomeUid=uid;
+   window.limitImmortalRank=i=>i;player.stats.totalScore=2;realm.textContent='築基';emit();await tick();
+   const calls=[];
+   window.openCultivationPathQuests=()=>calls.push('path');
+   window.switchToPage=id=>calls.push(id);
+   window.loadLeaderboard=()=>calls.push('rank-load');
+   window.loadStoreItems=()=>calls.push('store-load');
+   window.openTacticalCombat=mode=>calls.push(mode);
+   document.getElementById('quest-open').addEventListener('click',()=>calls.push('quest'));
+   document.getElementById('xiuxian-meditate').addEventListener('click',()=>calls.push('meditation'));
+   const button=action=>document.querySelector('[data-home-action="'+action+'"]');
+   for(const action of ['path','rank','store','quest','meditation','learning','demon-domain'])button(action).click();
+   const count=calls.length;
+   const pathButton=button('path');
+   pathButton.disabled=true;pathButton.click();pathButton.disabled=false;
+   pathButton.setAttribute('aria-disabled','true');pathButton.click();pathButton.removeAttribute('aria-disabled');
+   const disabledSafe=count===calls.length;
+   document.getElementById('quest-ready-dot').hidden=false;document.getElementById('meditation-pending-dot').hidden=false;
+   await tick();
+   const redDots=['quest','meditation'].every(a=>!document.querySelector('[data-home-alert="'+a+'"]').hidden);
+   document.getElementById('quest-ready-dot').hidden=true;document.getElementById('meditation-pending-dot').hidden=true;
+   await tick();
+   const clearedDots=['quest','meditation'].every(a=>document.querySelector('[data-home-alert="'+a+'"]').hidden);
+   const summary=document.querySelector('.home-records>summary');summary.click();const opened=summary.parentElement.open;summary.click();
+   return {badges,capped,isolated,calls,disabledSafe,redDots,clearedDots,records:opened&&!summary.parentElement.open};
+ });
+ assert.equal(report.badges.length,11);
+ for(const [i,b] of report.badges.entries()){assert.equal(b.badge,b.expected);assert.ok(b.art.includes('badge-'+b.expected+'.svg'));assert.equal(b.near,String(i<10))}
+ assert.equal(report.capped,true);assert.equal(report.isolated,true);
+ assert.deepEqual(report.calls,['path','page-rank','rank-load','store-load','page-store','quest','meditation','page-learning','demon-domain']);
+ for(const k of ['disabledSafe','redDots','clearedDots','records'])assert.equal(report[k],true,k);
+ const trial=frame.locator('#btn-home-start');await page.keyboard.press('Tab');await trial.focus();
+ const focus=await trial.evaluate(e=>({style:getComputedStyle(e).outlineStyle,width:getComputedStyle(e).outlineWidth,offset:getComputedStyle(e).outlineOffset}));
+ assert.equal(focus.style,'solid');assert.equal(focus.width,'2px');assert.equal(focus.offset,'3px');
+ const before=await trial.boundingBox();await trial.hover();
+ assert.equal(await trial.evaluate(e=>getComputedStyle(e).filter),'brightness(1.06)');
+ await page.mouse.down();assert.equal(await trial.evaluate(e=>getComputedStyle(e).filter),'brightness(0.94)');
+ await page.mouse.move(0,0);await page.mouse.up();const after=await trial.boundingBox();
+ assert.ok(Math.abs(before.width-after.width)<1&&Math.abs(before.height-after.height)<1);
+ report.focus=focus;report.hoverPressed=true;
+ await fs.writeFile(path.join(out,'component-runtime.json'),JSON.stringify(report,null,2));
+ console.log('Stage 3 runtime:',JSON.stringify({badges:report.badges.length,capped:report.capped,isolated:report.isolated,entryCalls:report.calls.length,disabledSafe:report.disabledSafe,redDots:report.redDots&&report.clearedDots,records:report.records,focus,hoverPressed:true}));
+}
+
 async function auditPortalRuntime(page,frame,out){
  await page.route('**/cultivation/data/project-repository.js*',r=>r.fulfill({contentType:'text/javascript',body:
    "export const getMainUser=()=>window.__auditHomeUid?{uid:window.__auditHomeUid}:null; export const authenticatedMainFetch=async()=>({ok:false});"}));
@@ -68,6 +133,7 @@ async function auditPortalRuntime(page,frame,out){
    window.dispatchEvent(new Event('xiuxian:user-data-ready'));
  });
  await ready('preview','','portal-bamboo');
+ if(await frame.locator('.home-v2-quest-meter').count())await auditComponentRuntime(page,frame,out);
  // No art or decorative overlay remains visible on another page.
  const hidden=await frame.evaluate(()=>{
    const home=document.querySelector('#page-home');home.classList.remove('active-page');home.classList.add('hidden');
@@ -131,7 +197,7 @@ async function auditPortalRuntime(page,frame,out){
      return {loaded:image.naturalWidth>0,background:getComputedStyle(bg).backgroundImage,ring:getComputedStyle(ring).backgroundImage,
        decorative:getComputedStyle(bg).pointerEvents==='none'&&getComputedStyle(ring).pointerEvents==='none'&&bg.getAttribute('aria-hidden')==='true'&&ring.getAttribute('aria-hidden')==='true',
        assets:performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.includes('/assets/home-v2/'))};})(),
-   stage3Skin:(()=>{const meter=home.querySelector('.home-v2-quest-meter');if(!meter)return null;return {meterVisible:!meter.hidden&&meter.getBoundingClientRect().height>0,badge:getComputedStyle(home.querySelector('#xiuxian-avatar-slot'),'::after').backgroundImage,activityArt:[...home.querySelectorAll('.home-shortcut--wide')].map(e=>getComputedStyle(e).backgroundImage)};})(),
+   stage3Skin:(()=>{const meter=home.querySelector('.home-v2-quest-meter');if(!meter)return null;return {meterVisible:!meter.hidden&&meter.getBoundingClientRect().height>0,badge:getComputedStyle(home.querySelector('#xiuxian-avatar-slot'),'::after').backgroundImage,activityArt:[...home.querySelectorAll('.home-shortcut--wide')].map(e=>getComputedStyle(e).backgroundImage),resources:[...new Map(performance.getEntriesByType('resource').filter(e=>e.name.includes('/assets/home-v2/')).map(e=>[e.name,{name:e.name,bytes:e.encodedBodySize}])).values()]};})(),
    ids:[...home.querySelectorAll('[id]')].map(e=>e.id).sort(),
    mainStyles:{paddingTop:getComputedStyle(document.querySelector('main')).paddingTop,paddingBottom:getComputedStyle(document.querySelector('main')).paddingBottom}};
  });
