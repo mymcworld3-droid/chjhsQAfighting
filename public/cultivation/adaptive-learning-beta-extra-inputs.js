@@ -19,7 +19,7 @@ async function photoPNG(file){
 export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart,cart,sharedFooter=false,onSelectionCount=()=>{}}){
  let parts=[],saved=null,teacher=null,png=null,plan=null,busy=false,alive=true;
  const wrap=el('details');wrap.className='beta-scope-extra';wrap.append(el('summary','圖片、教師與多科範圍'));
- const note=el('p','組合範圍須核對來源後才能確認及供題。'),status=el('p');status.setAttribute('aria-live','polite');
+ const note=el('p','教材待核對的範圍仍可加入及練習；如有超綱請回報。'),status=el('p');status.setAttribute('aria-live','polite');
  const partList=el('div'),list=el('select');list.setAttribute('aria-label','已儲存多科範圍');
  const raw=el('textarea');raw.rows=3;raw.maxLength=2000;raw.placeholder='新增兩平面向量夾角；排除垂直判定';raw.setAttribute('aria-label','增量修改文字');
  const photo=el('input');photo.type='file';photo.accept='image/png,image/jpeg,image/webp';photo.setAttribute('aria-label','教材範圍照片');
@@ -48,7 +48,7 @@ export function mountExtraInputs(root,{api,currentPart,getSaved,active,loadPart,
   if(cart){cart.replaceChildren(el('h4','已加入多科範圍'));if(!parts.length)cart.append(el('p','尚未加入其他教材'));for(const [i,p] of parts.entries()){
    const row=el('div');row.className='beta-cart-row';row.append(el('span',[p.selection.grade,p.selection.subject,p.selection.bookId,p.selectedIds.length+' 個考點'].join(' · ')),btn('移除',()=>{if(busy)return;parts.splice(i,1);render();}));cart.append(row);
   }}
-  note.textContent='共 '+parts.length+' 本教材／'+count+' 個考點；確認後可進行自適應練習。';
+  note.textContent='共 '+parts.length+' 本教材／'+count+' 個考點；教材尚未核對的部分仍可練習，請留意可能的範圍差異。';
  }
  function restore(scope){
   if(!scope?.bundle)return;

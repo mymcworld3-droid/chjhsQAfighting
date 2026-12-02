@@ -16,8 +16,8 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null,sharedFooter
   if(!selectedRoot)return;
   selectedRoot.replaceChildren(el('h4','目前教材'));
   if(!selected.size)selectedRoot.append(el('p','尚未選取考點'));
-  const concepts=new Map((preview?.graph?.concepts||[]).map(n=>[n.id,n.name]));
-  for(const id of selected){const row=el('div');row.className='beta-cart-row';const remove=button('移除',()=>{if(busy)return;selected.delete(id);syncChecks();});remove.disabled=busy;row.append(el('span',concepts.get(id)||id),remove);selectedRoot.append(row);}
+  const concepts=new Map((preview?.graph?.concepts||[]).map(n=>[n.id,n]));
+  for(const id of selected){const row=el('div');row.className='beta-cart-row';const remove=button('移除',()=>{if(busy)return;selected.delete(id);syncChecks();});remove.disabled=busy;row.append(el('span',(concepts.get(id)?.name||id)+(concepts.get(id)?.status==='catalog-practice'?' · 教材待核對':'')),remove);selectedRoot.append(row);}
   if(cartCount)cartCount.textContent='目前教材 '+selected.size+' 個考點；多科清單 '+bundleCount+' 個考點';
   const tab=document.getElementById('ss-tab-count');if(tab)tab.textContent=String(bundleCount||selected.size);
  }
@@ -28,7 +28,7 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null,sharedFooter
  const picker=el('div');picker.className='beta-scope-pickers';picker.append(grade,subject,book);
  const tree=el('div');tree.className='beta-scope-tree';
  const exclusion=el('textarea');exclusion.maxLength=1000;exclusion.rows=2;exclusion.placeholder='例如：不考三維向量、排除初速法';exclusion.setAttribute('aria-label','排除觀念');
- const counts=el('p'),controls=el('div');controls.className='beta-scope-controls';
+ const counts=el('p'),warning=el('p'),controls=el('div');warning.className='beta-textbook-warning';warning.setAttribute('role','status');warning.hidden=true;controls.className='beta-scope-controls';
  const newBtn=button('新增範圍',()=>{saved=null;selected.clear();exclusion.value='';savedList.value='';render();});
  const saveBtn=button('儲存範圍',()=>void save()),undoBtn=button('撤銷上次修改',()=>void undo()),undoReportBtn=button('撤銷回報排除',()=>void undoReport());
  const personal=el('p');
@@ -43,13 +43,15 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null,sharedFooter
  practiceRoot.hidden=true;
  controls.append(newBtn,saveBtn,undoBtn,undoReportBtn,activateBtn,startPractice);
  if(sharedFooter){saveBtn.hidden=true;activateBtn.hidden=true;}
- root.replaceChildren(savedList,picker,counts,tree,el('label','不考／尚未學習的內容'),exclusion,personal,controls,status,practiceRoot);
+ root.replaceChildren(savedList,picker,counts,warning,tree,el('label','不考／尚未學習的內容'),exclusion,personal,controls,status,practiceRoot);
  if(previewOnly){savedList.hidden=true;for(const b of [saveBtn,undoBtn,undoReportBtn,activateBtn,startPractice])b.hidden=true;status.textContent='此預覽僅供選取與查看，關閉後不保留範圍。';}
  function opts(node,rows,placeholder){
   node.replaceChildren(new Option(placeholder,''));for(const [value,label] of rows)node.add(new Option(label,value));
  }
  function update(){
-  counts.textContent='已選 '+selected.size+' 個考點；'+(previewOnly?'僅供預覽，尚未核對的內容不能出題。':'未核對的觀念只能保存草稿。');
+  counts.textContent='已選 '+selected.size+' 個考點'+(previewOnly?'；僅供預覽。':'');
+  const pending=(preview?.graph?.concepts||[]).filter(n=>selected.has(n.id)&&n.status==='catalog-practice').length;
+  warning.hidden=!pending;warning.textContent=pending?'⚠ '+pending+' 個考點的教材內容尚未完整核對，仍可儲存及出題，但題目可能與實際教材範圍有差異；如有問題請回報。':'';
   if(practiceBinding&&practiceBinding!==saved?.scopeId+':'+saved?.revision)closePractice();
   activateBtn.disabled=previewOnly||busy||!saved;
   startPractice.disabled=previewOnly||busy||!saved||!['confirmed','partial'].includes(saved.resolutionStatus);
@@ -71,7 +73,7 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null,sharedFooter
   const leaves=n=>n.childIds.length?n.childIds:[n.id];
   function checkbox(name,ids,container,detail){
    const l=el('label');l.className='beta-scope-check';const input=el('input');input.type='checkbox';input.disabled=!ids.length;input.setAttribute('aria-label',name);
-   const span=el('span',name);l.append(input,span);if(detail)span.append(el('small',detail));container.append(l);
+   const span=el('span',name);l.append(input,span);if(detail){const meta=el('small',detail);if(detail.includes('教材待核對'))meta.className='beta-textbook-warning-label';span.append(meta);}container.append(l);
    checks.push({input,ids});
    input.addEventListener('change',()=>{for(const id of ids)if(input.checked){if(selected.size<100)selected.add(id);}else selected.delete(id);sync();});
   }
@@ -81,8 +83,8 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null,sharedFooter
    checkbox('整章選取',children.flatMap(leaves),d);
    for(const n of children){
     const sd=el('details');sd.className='beta-scope-section';sd.append(el('summary',sec.get(n.sectionId)?.name||n.name));
-    checkbox(n.name,leaves(n),sd,n.status==='verified'?'已核對':'待確認');
-    for(const cid of n.childIds){const c=map.get(cid);if(c)checkbox(c.name,[cid],sd,(c.status==='verified'?'已核對':'待確認')+' · '+c.depthLimit);}
+    checkbox(n.name,leaves(n),sd,n.status==='catalog-practice'?'教材待核對 · 可練習':n.status==='verified'?'已核對':'待確認');
+    for(const cid of n.childIds){const c=map.get(cid);if(c)checkbox(c.name,[cid],sd,(c.status==='catalog-practice'?'教材待核對 · 可練習':c.status==='verified'?'已核對':'待確認')+' · '+c.depthLimit);}
     d.append(sd);
    }tree.append(d);
   }syncChecks=sync;sync();
@@ -112,7 +114,7 @@ export function mountScopeEditor(panel,{previewOnly=false,cart=null,sharedFooter
   if(!s?.editor)return;const selection=s.editor.selection;
   grade.value=selection.grade;subjects();subject.value=selection.subject;await loadBooks();if(!active())return;
   book.value=selection.bookId;await loadPreview();if(!preview||preview.selection.bookId!==selection.bookId||!active())return;
-  saved=s;selected=new Set(s.editor.selectedIds.filter(id=>preview.graph.concepts.some(n=>n.id===id)));exclusion.value=s.editor.exclusionText;
+  saved=s;selected=new Set(s.editor.selectedIds.flatMap(id=>{const n=preview.graph.concepts.find(n=>n.id===id);return n?(n.childIds.length?n.childIds:[id]):[];}));exclusion.value=s.editor.exclusionText;
   render();status.textContent=s.editor.graphHash!==preview.graphHash?'教材證據已有變更，請重新核對選取後儲存。':s.editor.unresolvedExclusions.length?'仍有未確認排除內容：'+s.editor.unresolvedExclusions.join('、'):'已載入版本 '+s.revision+'，請核對目前範圍。';
  }
  savedList.addEventListener('change',()=>{const s=scopes.find(x=>x.scopeId===savedList.value);if(s){setBusy(true);void restore(s).catch(message).finally(()=>{if(active())setBusy(false);});}else resetSaved();});

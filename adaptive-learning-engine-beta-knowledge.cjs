@@ -113,17 +113,18 @@ function previewKnowledge(selection,{cache=createTemplateCache(),deps=depsDefaul
 function catalogKnowledge(selection,{cache=createTemplateCache(),deps=depsDefault}={}){
  const b=C.findBook(selection,deps),g=previewKnowledge(selection,{cache,deps});
  const sourceBacked=!b.legacyVisible&&label(b.scopeSelectionStatus||'')&&Array.isArray(b.sources)&&b.sources.some(s=>typeof s.url==='string'&&s.url.startsWith('https://'));
- if(!sourceBacked)return g;
+
  const ss=C.sections(b),byId=new Map(g.concepts.map(n=>[n.id,n]));
  for(const [i,s] of ss.entries()){
   const section=g.sections[i],parent=byId.get(section.conceptIds[0]),row=b.units[s.chapterOrdinal-1]?.concepts?.find(c=>c.name===s.name);
   const reviewed=mapped(b,s),guid=guidance(b,s);
   // A table of contents alone does not prove a detailed concept.
-  const allowed=unique((guid?.allowedContent||reviewed?.allowedContent||row?.allowedContent||[]).filter(x=>label(x)));
-  if(!allowed.length||(!guid&&!reviewed&&!Array.isArray(row?.allowedContent)))continue;
+  const known=unique((guid?.allowedContent||reviewed?.allowedContent||row?.allowedContent||[]).filter(x=>label(x)));
+  const provisional=!sourceBacked||!known.length;
+  const allowed=known.length?known:[parent.name];
   const excluded=unique([...(parent.excludedContent||[]),...(row?.excludedContent||[])].filter(x=>label(x)));
   const proof=[{sourceId:'catalog-'+hash([b.bookId,b.scopeSelectionStatus]).slice(0,32),locator:'section '+s.ordinal,contentHash:hash([C.identity(b),b.scopeSelectionStatus,b.sources,b.scopeEvidence??null,s,allowed,excluded,reviewed??null,guid??null,row??null])}];
-  section.status='verified';section.evidenceRefs=proof;
+  section.status=provisional?'catalog-practice':'verified';section.evidenceRefs=provisional?[]:proof;
   const children=parent.childIds.map(id=>byId.get(id)).filter(Boolean);
   if(!children.length){
    for(const name of allowed){
@@ -137,13 +138,16 @@ function catalogKnowledge(selection,{cache=createTemplateCache(),deps=depsDefaul
    if(n.level==='skill'&&!n.assessmentModes.length){n.assessmentModes=['標準應用'];n.depthLimit='僅指定教材節次及考點';}
    if(n.level==='skill'&&!n.allowedContent.length)continue;
    const {descriptorHash,tocEvidenceHash,status,evidenceRefs,...descriptor}=n;
-   n.descriptorHash=hash(descriptor);n.tocEvidenceHash=hash(proof);n.status='verified';n.evidenceRefs=proof;
+   n.descriptorHash=hash(descriptor);n.tocEvidenceHash=hash(provisional?['catalog-practice',C.identity(b),s,allowed,excluded]:proof);n.status=provisional?'catalog-practice':'verified';n.evidenceRefs=provisional?[]:proof;
   }
  }
- if(g.sections.some(s=>s.status==='verified')){g.status='verified';g.reason='repository-catalog-scope';g.conceptStatus=g.concepts.every(n=>n.status==='verified')?'verified':'uncertain';}
+ if(g.sections.some(s=>s.status==='catalog-practice')){g.status='catalog-practice';g.reason='repository-catalog-scope-with-warning';g.conceptStatus='catalog-practice';}
+ else if(g.sections.some(s=>s.status==='verified')){g.status='verified';g.reason='repository-catalog-scope';g.conceptStatus=g.concepts.every(n=>n.status==='verified')?'verified':'uncertain';}
  return g;
 }
 
+// Catalog practice is a separate eligibility state, never a verified source.
+const practiceUsable=n=>n?.status==='verified'||n?.status==='catalog-practice';
 function resolveAlias(graph,name){
  const ids=label(name)?graph.concepts.filter(n=>[n.name,...n.aliases].some(x=>norm(x)===norm(name))).map(n=>n.id):[];
  return {status:ids.length===1?'matched':ids.length?'ambiguous':'unresolved',ids};
@@ -154,10 +158,10 @@ function checkBoundary(graph,{skillId,confirmedIds=[],assessmentMode,requiredCon
  const deny=reason=>({allowed:false,reason,requiresSemanticReview:true});
  if(!Array.isArray(confirmedIds)||!Array.isArray(requiredConceptIds)||!Array.isArray(personalExcludedIds)||typeof text!=='string'||text.length>24000)return deny('invalid-boundary-request');
  const n=graph.concepts.find(x=>x.id===skillId),p=graph.concepts.find(x=>x.id===n?.parentId);
- if(!n||n.level!=='skill'||n.status!=='verified'||p?.status!=='verified'||!confirmedIds.includes(skillId)||personalExcludedIds.includes(skillId)||personalExcludedIds.includes(p.id))return deny('unconfirmed-or-excluded-skill');
+ if(!n||n.level!=='skill'||!practiceUsable(n)||!practiceUsable(p)||!confirmedIds.includes(skillId)||personalExcludedIds.includes(skillId)||personalExcludedIds.includes(p.id))return deny('unconfirmed-or-excluded-skill');
  if(!n.assessmentModes.includes(assessmentMode))return deny('assessment-mode-not-allowed');
  // Prerequisites can be used as tools, not independently selected skills.
- if(requiredConceptIds.some(x=>personalExcludedIds.includes(x)||(x!==skillId&&!n.prerequisiteConceptIds.includes(x)&&!graph.concepts.some(c=>c.id===x&&c.level==='skill'&&c.status==='verified'&&confirmedIds.includes(x)&&!personalExcludedIds.includes(c.parentId)&&graph.concepts.some(p=>p.id===c.parentId&&p.status==='verified')))))return deny('prerequisite-or-concept-unverified');
+ if(requiredConceptIds.some(x=>personalExcludedIds.includes(x)||(x!==skillId&&!n.prerequisiteConceptIds.includes(x)&&!graph.concepts.some(c=>c.id===x&&c.level==='skill'&&practiceUsable(c)&&confirmedIds.includes(x)&&!personalExcludedIds.includes(c.parentId)&&graph.concepts.some(p=>p.id===c.parentId&&practiceUsable(p))))))return deny('prerequisite-or-concept-unverified');
  const t=text.normalize('NFKC');
  if(['plane-dot','plane-projection'].includes(n.kind)&&/空間向量|三維|三度空間|立體向量|\b3D\b|外積|三階行列式|\\mathbb\s*\{R\}\s*\^\s*\{?3|[（(][^()（）,，]{1,18}[,，][^()（）,，]{1,18}[,，][^()（）,，]{1,18}[）)]/iu.test(t))return deny('plane-space-boundary');
  if(n.kind==='plane-dot'&&/投影/u.test(t))return deny('projection-not-selected');
@@ -185,4 +189,4 @@ function createConceptProposer({authorize=()=>false,router=require('./ai-router.
   return {provider:'gemini',status:'uncertain',concepts:normalizeProposals(r.data).map(n=>({...n,id:id('proposal',b.bookId,s.ordinal,norm(n.name))})),confirmedConceptIds:[]};
  };
 }
-module.exports={VERSION,previewKnowledge,catalogKnowledge,createTemplateCache,createKnowledgeBuilder,resolveAlias,checkBoundary,normalizeProposals,createConceptProposer};
+module.exports={VERSION,practiceUsable,previewKnowledge,catalogKnowledge,createTemplateCache,createKnowledgeBuilder,resolveAlias,checkBoundary,normalizeProposals,createConceptProposer};

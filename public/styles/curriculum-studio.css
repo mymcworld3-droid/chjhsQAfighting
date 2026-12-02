@@ -255,3 +255,7 @@ body:not(:has(#newbie-tutorial-layer)) #scope-studio:not(.fv-scope) .cs-stage-ti
 #scope-studio .adaptive-beta-inline-cart p{color:#b6c8bf;font-size:12px;margin:0 0 8px}
 
 #scope-studio [data-beta-editor] button[hidden]{display:none!important}
+
+.beta-textbook-warning{margin:4px 0;padding:9px 12px;border:1px solid rgba(235,180,73,.46);border-radius:8px;color:#f4d28c;background:rgba(235,180,73,.08);font-size:13px;line-height:1.6}
+.beta-textbook-warning[hidden]{display:none!important}
+#scope-studio .beta-scope-check small.beta-textbook-warning-label{color:#eac47b}

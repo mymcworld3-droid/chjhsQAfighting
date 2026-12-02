@@ -74,7 +74,7 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
    return transactionalTeacherReader(tx,o,assignment);
   };
   const values=[];
-  for(const conceptId of ids)values.push(await S.resolveTarget(session,owner,{scopeId:s.scopeId,scopeRevision:s.revision,conceptId,assessmentMode:mode},{editor:currentEditor(tx),teacherReader}));
+  for(const conceptId of ids)values.push(await S.resolveTarget(session,owner,{scopeId:s.scopeId,scopeRevision:s.revision,conceptId,assessmentMode:mode},{editor:currentEditor(tx),teacherReader,allowCatalogPractice:true}));
   return values;
  }
  async function checkScope(tx,owner,s,w,q=null,quality=null){

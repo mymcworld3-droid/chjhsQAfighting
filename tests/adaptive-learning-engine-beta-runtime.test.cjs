@@ -13,13 +13,14 @@ function response(){return {code:200,headers:{},set(k,v){this.headers[k]=v;retur
 async function call(handler,uid,body){const res=response();await handler({uid,body},res);return res;}
 function ok(res){assert.equal(res.code,200,JSON.stringify(res.body));assert.equal(res.body.ok,true);return res.body;}
 const selection={grade:'高中二年級',subject:'數學A',bookId:'hanlin-115-math-3a'};
-function fixtureRouter({bad=false}={}){
+function fixtureRouter({bad=false,unverified=false}={}){
  let draft,calls=[];
  return {calls,buildTaskProviders:(task,o)=>{assert.equal(o.geminiOnly,true);return [{type:'gemini',model:'gemini-3.1-flash-lite'}];},requestGeminiHigh:async(p,prompt,images,o)=>{
   calls.push(o.maxOutputTokens);assert.deepEqual(images,[]);assert.ok(o.signal);
   if(o.maxOutputTokens===4096){
    const d=JSON.parse(prompt.slice(prompt.lastIndexOf('\n')+1));
-   draft={scopeFit:true,stem:'求平面向量 (1,2) 與 (2,1) 的內積。',options:['4','5','6','7'],answer:{indices:[0]},solution:'分量相乘後相加，得到 4。',conceptIds:d.conceptIds,difficulty:d.difficulty,type:d.type,assessmentMode:d.assessmentMode,reasoningSteps:['select-relation','compute'],stemStructure:'direct',dataPresentation:'numeric'};
+   if(unverified)assert.equal(d.targets[0].textbookEvidence,'unverified');
+   draft={scopeFit:true,stem:unverified?'平面上兩個坐標相同的向量，其關係為何？':'求平面向量 (1,2) 與 (2,1) 的內積。',options:unverified?['相等','互相垂直','必定為零','方向相反']:['4','5','6','7'],answer:{indices:[0]},solution:unverified?'平面向量的坐標相同，因此兩向量相等。':'分量相乘後相加，得到 4。',conceptIds:d.conceptIds,difficulty:d.difficulty,type:d.type,assessmentMode:d.assessmentMode,reasoningSteps:['select-relation','compute'],stemStructure:'direct',dataPresentation:'numeric'};
    return JSON.stringify(draft);
   }
   if(o.maxOutputTokens===2048)return JSON.stringify({status:'solved',answer:{indices:[bad?1:0]},optionTruth:bad?[false,true,false,false]:[true,false,false,false],reasoning:['獨立計算內積']});
@@ -27,15 +28,15 @@ function fixtureRouter({bad=false}={}){
   assert.fail('Unexpected provider request');
  }};
 }
-async function harness(t,router,config=env){
+async function harness(t,router,config=env,{unverified=false}={}){
  const {db,sql}=setup();t.after(()=>sql.close());
  await db.doc('users/u1').set({uid:'u1',gameSettings:{sourceMode:'focused'},stats:{totalScore:0,gold:0}});
  await db.doc('users/u2').set({uid:'u2',gameSettings:{sourceMode:'focused'},stats:{totalScore:0,gold:0}});
  const scopeHandler=()=>Scope.createHandler({env:config,verify,storeFactory:()=>Privacy.createProductionStore({env:config,verify,store:()=>db})});
  const studyHandler=()=>Study.createHandler({env:config,verify,serviceFactory:()=>Study.createProductionService({env:config,verify,db,router})});
  const preview=ok(await call(scopeHandler(),'u1',{action:'preview',selection}));
- const n=preview.graph.concepts.find(n=>n.kind==='plane-dot'&&n.key==='coordinate-dot');
- assert.ok(n);assert.equal(n.status,'verified');
+ const n=unverified?preview.graph.concepts.find(n=>n.level==='skill'&&n.status==='catalog-practice'&&/平面向量的表示法/.test(n.name)):preview.graph.concepts.find(n=>n.kind==='plane-dot'&&n.key==='coordinate-dot');
+ assert.ok(n);assert.equal(n.status,unverified?'catalog-practice':'verified');
  const saved=ok(await call(scopeHandler(),'u1',{action:'save',scope:{scopeId:null,expectedRevision:0,selection,selectedIds:[n.id],exclusionText:'',graphHash:preview.graphHash}})).scope;
  const binding={scopeId:saved.scopeId,scopeRevision:saved.revision};
  const active=ok(await call(scopeHandler(),'u1',{action:'activate',...binding}));
@@ -76,4 +77,13 @@ test('blind disagreement never presents a question or records an answer',async t
 test('missing shared Gemini configuration keeps persisted range and blocks paid calls',async t=>{
  const router=fixtureRouter(),config={...env,GEMINI_API_KEY:''},{studyHandler,binding}=await harness(t,router,config);
  const next=ok(await call(studyHandler(),'u1',{action:'next',...binding}));assert.equal(next.status,'preparing');assert.equal(next.configurationNotice,'model-configuration-missing');assert.deepEqual(router.calls,[]);
+});
+
+test('ordinary players can practice a catalog section without independent textbook evidence',async t=>{
+ const router=fixtureRouter({unverified:true}),{scopeHandler,studyHandler,binding}=await harness(t,router,env,{unverified:true});
+ const preview=ok(await call(scopeHandler(),'u2',{action:'preview',selection}));
+ assert.ok(preview.graph.concepts.some(n=>n.status==='catalog-practice'&&n.evidenceRefs.length===0));
+ const next=ok(await call(studyHandler(),'u1',{action:'next',...binding}));assert.equal(next.status,'presented',JSON.stringify(next));
+ const r=ok(await call(studyHandler(),'u1',{action:'answer',...binding,presentationId:next.question.presentationId,submission:{indices:[0]}}));assert.equal(r.result,'correct');
+ assert.equal(ok(await call(studyHandler(),'u1',{action:'history',...binding})).progress.validAnswers,1);
 });

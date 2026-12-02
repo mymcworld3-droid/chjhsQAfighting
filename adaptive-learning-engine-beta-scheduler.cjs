@@ -173,7 +173,7 @@ const scopeBinding=s=>hash([VERSION,s.ownerId,s.scopeId,s.revision,s.conceptVers
 // No client candidate input, no provider fallback, no shared learner data.
 function createScheduler({editor,teacherReader,loadSupply,loadState,loadMetrics}={}){
  if(![loadSupply,loadState,loadMetrics].every(f=>typeof f==='function'))throw TypeError('trusted scheduler repositories required');
- const deps={editor,teacherReader};
+ const deps={editor,teacherReader,allowCatalogPractice:true};
  return async(session,owner,request,opt)=>{
   const s=await readScope(session,owner,request),binding=scopeBinding(s),parts=s.bundle?.parts??(s.editor?[s.editor]:[]);
   const targets=s.conceptVersions.map(x=>{const part=parts.find(p=>p.selectedIds.includes(x.conceptId));if(!part)fail('scheduler-scope-evidence-missing',409);return {...x,graphHash:part.graphHash,modes:[]};});

@@ -12,6 +12,7 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
  const pct=v=>Math.round(v*100)+'%';
  status.setAttribute('role','status');status.setAttribute('aria-live','polite');actions.className='beta-scope-controls';
  const title=el('strong','自適應練習 · 範圍 v'+scope.revision);
+ const textbookWarning=el('p');textbookWarning.className='beta-textbook-warning';textbookWarning.setAttribute('role','status');textbookWarning.hidden=true;
  const next=button('領取題目',()=>void load()),submit=button('提交答案',()=>void finish('answer')),skip=button('跳題',()=>void finish('skip')),back=button('返回範圍',onClose);
  const hint=button('提示',()=>void revealHint());
  const reportPanel=el('details'),issue=el('select'),description=el('textarea'),reportStatus=el('p'),reportRows=el('div'),exclusionPanel=el('div');
@@ -19,7 +20,8 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
  for(const [key,label] of [['answer','本題有誤'],['scope','本題超過學習範圍'],['wording','題意不清'],['render','公式或圖表異常'],['too-easy','太簡單'],['too-hard','太難'],['duplicate','題目重複']])issue.add(new Option(label,key));
  const reportButton=button('送出回報',()=>void sendReport());reportStatus.setAttribute('role','status');
  reportPanel.append(issue,description,reportButton,reportStatus,exclusionPanel,reportRows);
- actions.append(next,submit,hint,skip,back);root.replaceChildren(title,status,body,hintText,actions,reportPanel,progress,history);
+ actions.append(next,submit,hint,skip,back);root.replaceChildren(title,textbookWarning,status,body,hintText,actions,reportPanel,progress,history);
+ void (async()=>{const parts=scope.bundle?.parts??(scope.editor?[scope.editor]:[]);try{const previews=await Promise.all(parts.map(p=>api({action:'preview',selection:p.selection},'/api/adaptive-learning-engine-beta/scope-editor')));if(!alive())return;const count=previews.reduce((sum,p,i)=>sum+p.graph.concepts.filter(n=>parts[i].selectedIds.includes(n.id)&&n.status==='catalog-practice').length,0);if(count){textbookWarning.textContent='⚠ 本範圍含 '+count+' 個教材待核對考點。仍可作答，但可能與實際教材範圍有差異；可使用「本題超過學習範圍」回報。';textbookWarning.hidden=false;}}catch{if(alive()){textbookWarning.textContent='⚠ 暫無法確認教材核對狀態；請留意題目是否符合學習範圍。';textbookWarning.hidden=false;}}})();
  async function reportAction(fn){if(!alive()||busy)return;busy=true;sync();try{await fn();}catch(e){if(alive())reportStatus.textContent=e.message==='study-correction-pending'?'正在分批更正學習紀錄，請重試。':'操作未完成：'+e.message;}finally{busy=false;if(alive())sync();}}
  function showReport(r){
   if(!alive())return;

@@ -30,7 +30,7 @@ const publicLimits=Object.freeze({
 function sameSelection(a,b){return a?.grade===b?.grade&&a?.subject===b?.subject&&a?.bookId===b?.bookId;}
 // Re-read scope head and independent current evidence. No caller-supplied
 // query, source URL, graph, text, photo, teacher name or learner history.
-async function resolveTarget(session,owner,request,{editor=E.createEditor(),teacherReader=I.createTeacherReader()}={}){
+async function resolveTarget(session,owner,request,{editor=E.createEditor(),teacherReader=I.createTeacherReader(),allowCatalogPractice=false}={}){
  if(!C.isUid(owner)||!requestValid(request))fail('invalid-reference-search');
  const scope=await session.read('scope',request.scopeId);
  if(!scope||scope.ownerId!==owner||scope.scopeId!==request.scopeId||scope.revision!==request.scopeRevision)fail('stale-scope-revision',409);
@@ -40,9 +40,9 @@ async function resolveTarget(session,owner,request,{editor=E.createEditor(),teac
  const selected=parts.filter(x=>x.selectedIds.includes(request.conceptId));
  if(selected.length!==1||selected[0].unresolvedExclusions.length||scope.bundle?.teacherUnresolved.length)fail('reference-concept-unresolved',409);
  const part=selected[0],p=await editor.preview(part.selection);
- if(p.graphHash!==part.graphHash||p.graph.status!=='verified'||!sameSelection(p.selection,part.selection)||p.book.bookId!==part.selection.bookId||!scope.editionIds.includes(p.book.bookId))fail('scope-graph-changed',409);
+ if(p.graphHash!==part.graphHash||(p.graph.status!=='verified'&&!(allowCatalogPractice&&p.graph.status==='catalog-practice'))||!sameSelection(p.selection,part.selection)||p.book.bookId!==part.selection.bookId||!scope.editionIds.includes(p.book.bookId))fail('scope-graph-changed',409);
  const n=p.graph.concepts.find(x=>x.id===request.conceptId),parent=p.graph.concepts.find(x=>x.id===n?.parentId);
- if(!n||!parent||n.bookId!==p.book.bookId||!n.evidenceRefs?.length||!parent.evidenceRefs?.length||scope.conceptVersions.find(x=>x.conceptId===n.id)?.revision!==version(n))fail('reference-evidence-changed',409);
+ if(!n||!parent||n.bookId!==p.book.bookId||(!n.evidenceRefs?.length&&!(allowCatalogPractice&&n.status==='catalog-practice'))||(!parent.evidenceRefs?.length&&!(allowCatalogPractice&&parent.status==='catalog-practice'))||scope.conceptVersions.find(x=>x.conceptId===n.id)?.revision!==version(n))fail('reference-evidence-changed',409);
  const e=E.exclusions(p.graph,part.exclusionText,part.selectedIds);
  // A private constraint is never copied into a public query. If it is not
  // already a public hard boundary, defer this search rather than leak it.

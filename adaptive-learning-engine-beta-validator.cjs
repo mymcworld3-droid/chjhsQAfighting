@@ -118,7 +118,7 @@ function compareBlind(q,raw){
 const quarantined=(reason,reviews=[])=>({status:'quarantined',reason,reviews,requiredReviews:['deterministic','blind-solve','quality'],usableForDelivery:false,usableForGeneration:false});
 function createValidator({authorize=()=>false,router=require('./ai-router.js'),editor,teacherReader,loadCandidate,cache,budget=defaultBudget,now=Date.now,timeoutMs=30000,enableQuality=false,qualityBudget,qualityTimeoutMs=30000}={}){
  if(typeof loadCandidate!=='function'||typeof now!=='function'||!int(timeoutMs,1,30000))throw TypeError('trusted validator dependencies required');
- const deps={editor,teacherReader};
+ const deps={editor,teacherReader,allowCatalogPractice:true};
  const qualityModule=enableQuality?require('./adaptive-learning-engine-beta-quality.cjs'):null;
  const qualityReviewer=qualityModule?.createQualityReviewer({authorize,router,budget:qualityBudget,timeoutMs:qualityTimeoutMs});
  return async(session,owner,request)=>{

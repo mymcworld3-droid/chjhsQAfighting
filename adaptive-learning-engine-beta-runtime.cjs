@@ -22,10 +22,10 @@ async function loadSupply(editor,targets,modes,{session,owner,request}={}){
  const parts=scope.bundle?.parts??(scope.editor?[scope.editor]:[]),out=[];
  for(const part of parts){
   const p=await editor.preview(part.selection);
-  if(p.graphHash!==part.graphHash||p.graph.status!=='verified')continue;
+  if(p.graphHash!==part.graphHash||!['verified','catalog-practice'].includes(p.graph.status))continue;
   for(const link of targets.filter(t=>part.selectedIds.includes(t.conceptId)&&t.graphHash===p.graphHash)){
    const n=p.graph.concepts.find(n=>n.id===link.conceptId);
-   if(n?.status!=='verified'||n.level!=='skill')continue;
+   if(!['verified','catalog-practice'].includes(n?.status)||n.level!=='skill')continue;
    const mode=n.assessmentModes.find(m=>modes.includes(m));if(!mode)continue;
    for(let difficulty=1;difficulty<=5;difficulty++)out.push({id:'local-original:'+hash([link,mode,difficulty]),links:[link],primaryConceptId:link.conceptId,assessmentMode:mode,difficulty,questionType:'single',prerequisiteConceptIds:[],integrationVerified:false,route:'original'});
   }

@@ -72,7 +72,7 @@ function createEditor({resolveEvidence=async()=>({records:[],boundaryRecords:[]}
   const e=exclusions(g,body.exclusionText,body.selectedIds),selected=body.selectedIds.filter(x=>!e.excluded.has(x));
   const confirmed=e.unresolved.length?[]:selected.filter(x=>{
    const n=byId.get(x),parent=byId.get(n.parentId);
-   return g.status==='verified'&&n.level==='skill'&&n.status==='verified'&&parent?.status==='verified'&&n.assessmentModes.length&&!e.excluded.has(n.parentId);
+   return (g.status==='verified'||catalogPractice&&g.status==='catalog-practice')&&n.level==='skill'&&(n.status==='verified'||catalogPractice&&n.status==='catalog-practice')&&(parent?.status==='verified'||catalogPractice&&parent?.status==='catalog-practice')&&n.assessmentModes.length&&!e.excluded.has(n.parentId);
   });
   const modes=[...new Set(confirmed.flatMap(x=>byId.get(x).assessmentModes))];
   const scopeId=body.scopeId||uuid(),resolutionStatus=confirmed.length?(confirmed.length===selected.length?'confirmed':'partial'):'draft';
