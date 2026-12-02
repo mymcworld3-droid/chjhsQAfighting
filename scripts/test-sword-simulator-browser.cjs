@@ -26,6 +26,7 @@ async function main(){
           await page.setViewportSize(viewport);
           await page.goto('http://127.0.0.1:'+server.address().port+'/skill-simulator.html');
           await page.waitForFunction(()=>document.querySelector('#skill').options.length===18);
+          assert.equal(await page.locator('#vfx-version').getAttribute('data-ready'),'true','loaded VFX version');
           await page.selectOption('#school','body');assert.equal(await page.locator('#skill option').count(),18);
           await page.selectOption('#school','sword');
           await page.evaluate(async()=>{
