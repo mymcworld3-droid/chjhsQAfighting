@@ -75,49 +75,68 @@ export async function runTransaction(db,callback){
     catch(e){if(e.code!=='aborted'||attempt===4)throw e;await new Promise(r=>setTimeout(r,50+Math.random()*100));}
   }
 }
-const subscriptions=new Set();
+const subscriptions=new Set(),watchRecords=new Map();
+let watchSerial=0,watchController=null,watchTimer=null,watchFailures=0,watchPaused=false;
+function activeWatches(){return [...watchRecords.values()].filter(r=>!r.paused);}
+function scheduleWatches(delay=20){
+  clearTimeout(watchTimer);watchTimer=null;
+  const prior=watchController;watchController=null;prior?.abort();
+  if(watchPaused||document.hidden||!activeWatches().length)return;
+  watchTimer=setTimeout(()=>{watchTimer=null;void connectWatches();},delay);
+}
+async function connectWatches(){
+  const records=activeWatches();if(watchPaused||document.hidden||!records.length)return;
+  const user=getAuth(getApp()).currentUser,uid=user?.uid;
+  for(const r of records)if(r.uid!==uid)r.stop();
+  const current=records.filter(r=>watchRecords.has(r.id)&&r.uid===uid);
+  if(!user||!current.length)return;
+  const controller=new AbortController();watchController=controller;
+  const valid=()=>watchController===controller&&!controller.signal.aborted&&getAuth(getApp()).currentUser?.uid===uid;
+  try{
+    const token=await user.getIdToken();if(!valid())return;
+    const response=await fetch('/api/data',{method:'POST',cache:'no-store',signal:controller.signal,
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+      body:JSON.stringify({action:'watch-many',watches:current.map(r=>({id:r.id,target:serialize(r.ref)}))})});
+    if(!valid())return;
+    if(!response.ok){const body=await response.json();throw Object.assign(Error(body.error||'即時連線中斷'),{code:body.code});}
+    watchFailures=0;
+    const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
+    for(;;){
+      const {value,done}=await reader.read();if(done||!valid())break;
+      buffer+=decoder.decode(value,{stream:true});let end;
+      while((end=buffer.indexOf('\n\n'))>=0){
+        const block=buffer.slice(0,end);buffer=buffer.slice(end+2);if(!block.startsWith('data: '))continue;
+        const packet=JSON.parse(block.slice(6)),r=watchRecords.get(packet.id);
+        if(!r||r.paused||r.uid!==uid||!valid())continue;
+        if(packet.error){r.notifyError(Object.assign(Error(packet.error),{code:packet.code}));r.stop();continue;}
+        const snap=hydrate(r.ref,packet.result);
+        const signature=JSON.stringify(r.ref.kind==='doc'?[snap.exists(),snap.version]:snap.docs.map(d=>[d.id,d.version]));
+        if(signature!==r.last){r.last=signature;try{r.next?.(snap);}catch(e){console.error('[Data listener callback]',e);}}
+      }
+      if(buffer.length>4_000_000)throw Error('即時資料過大');
+    }
+  }catch(error){if(valid()&&error.name!=='AbortError'){watchFailures++;for(const r of current)if(watchRecords.has(r.id))r.notifyError(error);}}
+  finally{
+    if(watchController===controller){watchController=null;controller.abort();
+      if(!watchPaused&&!document.hidden&&activeWatches().length){clearTimeout(watchTimer);watchTimer=setTimeout(()=>{watchTimer=null;void connectWatches();},Math.min(60000,1000*2**Math.min(watchFailures,6)));}
+    }
+  }
+}
 export function onSnapshot(ref,...args){
   if(!isD1)return native.onSnapshot(ref,...args);
-  if(args[0] && typeof args[0]==='object' && !('next' in args[0]) && !('error' in args[0]))args.shift();
+  if(args[0]&&typeof args[0]==='object'&&!('next' in args[0])&&!('error' in args[0]))args.shift();
   let [next,error]=args;if(typeof next==='object'){error=next.error?.bind(next);next=next.next?.bind(next);}
-  let stopped=false,timer,controller,last='',failures=0,running=false,paused=false,reconnectSoon=false;
-  const uid=getAuth(getApp()).currentUser?.uid;
-  async function connect(){
-    if(stopped||paused||running||document.hidden)return;
-    if(getAuth(getApp()).currentUser?.uid!==uid){stop();return;}
-    running=true;controller=new AbortController();
-    try {
-      const token=await getAuth(getApp()).currentUser.getIdToken();
-      if(stopped||paused||document.hidden)return;
-      if(getAuth(getApp()).currentUser?.uid!==uid){stop();return;}
-      const response=await fetch('/api/data',{method:'POST',cache:'no-store',signal:controller.signal,
-        headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-        body:JSON.stringify({action:'watch',target:serialize(ref)})});
-      if(!response.ok){const body=await response.json();throw Object.assign(Error(body.error||'即時連線中斷'),{code:body.code});}
-      if(stopped)return;failures=0;
-      const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
-      for(;;){
-        const {value,done}=await reader.read();if(done||stopped)break;
-        if(getAuth(getApp()).currentUser?.uid!==uid){stop();break;}
-        buffer+=decoder.decode(value,{stream:true});
-        let end;
-        while((end=buffer.indexOf('\n\n'))>=0){
-          const block=buffer.slice(0,end);buffer=buffer.slice(end+2);
-          if(!block.startsWith('data: '))continue;
-          const result=JSON.parse(block.slice(6)),snap=hydrate(ref,result);
-          const sig=JSON.stringify(ref.kind==='doc'?[snap.exists(),snap.version]:snap.docs.map(d=>[d.id,d.version]));
-          if(sig!==last){last=sig;try{next?.(snap);}catch(e){console.error('[Data listener callback]',e);}}
-        }
-        if(buffer.length>4_000_000)throw Error('即時資料過大');
-      }
-    }catch(e){if(!stopped&&e.name!=='AbortError'){failures++;try{error?.(e);}catch(callbackError){console.error('[Data listener error callback]',callbackError);}}}
-    finally{running=false;if(!stopped&&!paused&&!document.hidden){clearTimeout(timer);timer=setTimeout(connect,reconnectSoon?50:Math.min(60000,1000*2**Math.min(failures,6)));reconnectSoon=false;}}
-  }
-  function visibility(){clearTimeout(timer);if(document.hidden)controller?.abort();else {reconnectSoon=true;controller?.abort();if(!running){reconnectSoon=false;timer=setTimeout(connect,50);}}}
-  function stop(){if(stopped)return;stopped=true;clearTimeout(timer);controller?.abort();subscriptions.delete(stop);document.removeEventListener('visibilitychange',visibility);}
-  stop.pause=()=>{paused=true;clearTimeout(timer);controller?.abort();};
-  stop.resume=()=>{paused=false;visibility();};
-  subscriptions.add(stop);document.addEventListener('visibilitychange',visibility);void connect();return stop;
+  const r={id:'w'+(++watchSerial),ref,next,uid:getAuth(getApp()).currentUser?.uid,paused:false,last:'',stop};
+  r.notifyError=e=>{try{error?.(e);}catch(cause){console.error('[Data listener error callback]',cause);}};
+  let stopped=false;
+  function stop(){if(stopped)return;stopped=true;watchRecords.delete(r.id);subscriptions.delete(stop);scheduleWatches();}
+  stop.pause=()=>{r.paused=true;scheduleWatches();};
+  stop.resume=()=>{r.paused=false;scheduleWatches();};
+  if(watchRecords.size>=64){queueMicrotask(()=>r.notifyError(Object.assign(Error('資料監聽數量已達上限'),{code:'resource-exhausted'})));return stop;}
+  watchRecords.set(r.id,r);subscriptions.add(stop);scheduleWatches();return stop;
 }
+// One SSE connection for all namespaces leaves browser connection slots free
+// for login, capabilities, invitations, quiz generation and mutations.
+document.addEventListener('visibilitychange',()=>scheduleWatches());
 window.addEventListener('pagehide',event=>{for(const stop of subscriptions)event.persisted?stop.pause():stop();});
 window.addEventListener('pageshow',event=>{if(event.persisted)for(const stop of subscriptions)stop.resume();});

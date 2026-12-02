@@ -1,0 +1,56 @@
+'use strict';
+// Full production bootstrap and shared game socket; only Auth/AI are fixtures.
+const assert=require('node:assert/strict');
+const {createFixture}=require('../tests/helpers/sparring-flow-fixture.cjs');
+async function main(){
+  const f=await createFixture(),contexts=[],errors=[],messages=[];
+  await new Promise(resolve=>f.server.listen(0,'127.0.0.1',resolve));
+  const base='http://127.0.0.1:'+f.server.address().port;
+  const browser=await require('playwright').chromium.launch({headless:true,args:['--no-sandbox']});
+  try{
+    async function player(uid,viewport){
+      const context=await browser.newContext({viewport});contexts.push(context);
+      const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+      page.on('websocket',ws=>ws.on('framesent',packet=>{try{const p=JSON.parse(packet.payload);if(p.type==='request')messages.push(p.method);}catch(_){}}));
+      await page.goto(base+'/?qa=1&testUser='+uid);
+      const frame=page.frameLocator('#game-frame');
+      await frame.locator('#page-home.active-page').waitFor({timeout:60000});
+      await frame.locator('#game-startup-gate').waitFor({state:'detached',timeout:60000});
+      await frame.locator('#sp-invite-popup').waitFor({state:'attached',timeout:15000});
+      assert.equal(await frame.locator('#gameplay-sparring-entry[data-sp-launcher]').count(),0,'authorization must complete after full startup without a retry');
+      return {page,frame,at:s=>frame.locator(s)};
+    }
+    const a=await player('u1',{width:393,height:852}),b=await player('u2',{width:1280,height:720});
+    await a.at('#nav-gameplay').click();await a.at('#gameplay-sparring-entry').click();
+    await a.at('[data-sp="create"]:enabled').click();await a.at('[data-sp-settings] button[type="submit"]').click();
+    await a.at('[data-sp="room-friends"]:visible').click();await a.at('[data-sp="invite-friend"]').click();
+    await b.at('#sp-invite-popup[open] [data-invite="accept"]').click();
+    await a.at('[data-sp-tab="lobby"]').click();
+    for(const p of [a,b]){await p.at('[data-sp="ready"]:enabled').click();await p.at('[data-sp="ready"]').filter({hasText:'取消準備'}).waitFor();}
+    await a.at('[data-sp="start"]:enabled').click();
+    for(const p of [a,b])await p.at('[data-sp="battle-preview"]:visible').click();
+    const questions=[];
+    for(let slot=0;slot<2;slot++){
+      for(const p of [a,b]){
+        await p.at(slot?'[data-next-pair-question]':'#tactical-combat [data-quiz]').click();
+        await p.at('#tactical-combat [data-choice]').first().waitFor();
+      }
+      assert.equal(await a.at('[data-question-text]').textContent(),await b.at('[data-question-text]').textContent());
+      assert.deepEqual(await a.at('[data-choice]').allTextContents(),await b.at('[data-choice]').allTextContents());
+      questions.push(await a.at('[data-question-text]').textContent());
+      for(const p of [a,b]){await p.at('[data-choice]').filter({hasText:'3'}).click();await p.at('[data-qy-verdict="correct"]').waitFor();}
+    }
+    assert.notEqual(questions[0],questions[1]);assert.equal(f.generated,2,'one generation per shared slot');
+    for(const p of [a,b])await p.at('.tc-dialog-heading [data-dismiss]').click();
+    // Real leave operation settles a withdrawal, then the peer returns normally.
+    await a.at('#tactical-combat [data-close]').click();await a.at('#gameplay-sparring-entry').click();
+    await a.at('[data-sp="leave"]:visible').click();
+    await b.at('#tactical-combat [data-modal] [data-exit]').waitFor({timeout:20000});
+    await b.at('#tactical-combat [data-modal] [data-exit]').click();
+    for(const p of [a,b]){await p.at('[data-sp-tab="history"]').click();await p.at('[data-sp-outcome]').first().waitFor();}
+    assert.ok(messages.includes('room')&&messages.includes('watch-room')&&messages.includes('watch-match')&&messages.includes('question')&&messages.includes('quiz/answer'));
+    assert.deepEqual(errors,[]);
+    console.log('Full bootstrap, shared socket, friend popup, join/ready/start, identical two questions, answers, withdrawal settlement and both histories passed.');
+  }finally{for(const c of contexts)await c.close();await browser.close();await f.close();}
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});
