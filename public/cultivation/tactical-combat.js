@@ -42,7 +42,7 @@ const isDemonDomain=()=>battleChannel==='demon-domain';
 const isSparring=()=>battleChannel==='sparring-preview';
 let sparringRealtime=false;
 const isRealtimeSparring=()=>isSparring()&&sparringRealtime;
-let sparringWatchStop=null;
+let sparringWatchStop=null,sparringRefreshQueued=false;
 let sparringInput=null,sparringAbort=null,sparringRead=false,sparringFailures=0,sparringQuestion=null,sparringRound=0,sparringHudObserver=null;
 // An uncertain mutation retains the original receipt key until confirmed or
 // definitively rejected. Session-local only; never store questions or tokens.
@@ -2316,7 +2316,22 @@ async function submitPair(){
   }
 }
 function schedule(){
-  clearTimeout(poll);if(isSparring()){if(opened&&!document.hidden&&(state?.status==='active'||sparringPending))poll=setTimeout(()=>void refreshSparring(),Math.min(30000,(isRealtimeSparring()?(typeof socketEnabled==='function'&&socketEnabled()?(state.pendingAttack?Math.max(100,Math.min(1000,state.pendingAttack.resolveAtMs-Date.now()-clockOffset)):1000):350):state.phase==='action'?2000:5000)*2**Math.min(sparringFailures,3)));return;}if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
+  clearTimeout(poll);if(isSparring()){
+    if(opened&&!document.hidden&&(state?.status==='active'||sparringPending)){
+      let delay=isRealtimeSparring()?350:state.phase==='action'?2000:5000;
+      if(typeof socketEnabled==='function'&&socketEnabled()&&sparringWatchStop){
+        const now=Date.now()+clockOffset;
+        const due=isRealtimeSparring()?[state?.nextSyncAtMs]:[
+          state?.deadlineMs,state?.actors?.some(a=>a.questions<2&&!a.quizExpired)?state?.answerDeadlineMs:null];
+        // Push handles mutations; timers only resolve clock-driven transitions,
+        // uncertain receipts, or a low-frequency authority check.
+        delay=Math.min(15000,...due.filter(v=>Number.isFinite(v)&&v>0).map(v=>Math.max(50,v-now+20)));
+        if(sparringPending)delay=Math.min(delay,Math.max(100,sparringRetryAt-Date.now()));
+        if(sparringFailures)delay=Math.min(delay,1000);
+      }
+      poll=setTimeout(()=>void refreshSparring(),Math.min(30000,delay*2**Math.min(sparringFailures,3)));
+    }return;
+  }if(isDemonDomain())return;if(!opened||document.hidden||!state||state.status==='finished')return;
   const key=state.id+':'+state.quizRound;
   if(state.quizRound&&!busy&&!modalOpen&&!renderer?.isAnimating&&canQuestion()&&autoQuizKey!==key){autoQuizKey=key;void question();return;}
   if(state.status==='waiting')poll=setTimeout(()=>{if(!busy)void start();else schedule();},Math.max(6000,retryMs));
@@ -2440,7 +2455,7 @@ async function open(nextMode='pve',options={}){
 function close(){
   if(!root)return;
   clearWeaponToast();
-  if(isSparring()){sparringWatchStop?.();sparringWatchStop=null;sparringPending=null;sparringSyncError=false;sparringRetryAt=0;sparringRetryCount=0;sparringRealtime=false;sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
+  if(isSparring()){sparringWatchStop?.();sparringWatchStop=null;sparringRefreshQueued=false;sparringPending=null;sparringSyncError=false;sparringRetryAt=0;sparringRetryCount=0;sparringRealtime=false;sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
   removeDungeonPortal();
   warmedCombatAudioRoomId='';
   const completedFirstStage=mode==='pve'&&state?.trial?.stage===1&&state.status==='finished'&&
@@ -2501,7 +2516,7 @@ function applyRealtime(next,e,account){
   if(next.unchanged===true){
     if(!state||state.status!=='active'||next.revision!==state.revision||next.sequence!==state.sequence||next.phase!=='active'||next.actors.some(a=>!state.actors.some(b=>b.uid===a.uid)))return false;
     const actors=state.actors.map(a=>{const v=next.actors.find(b=>b.uid===a.uid);if(!v)return a;return {...a,stamina:v.stamina,nextStaminaAtMs:v.nextStaminaAtMs,focusUntilMs:v.focusUntilMs,fistFocusUntil:v.focusUntilMs?2:undefined};});
-    const old=state;state={...state,actors,serverNowMs:next.serverNowMs,remainingMs:next.remainingMs,elapsedMs:next.elapsedMs};clockOffset=next.serverNowMs-Date.now();
+    const old=state;state={...state,actors,serverNowMs:next.serverNowMs,remainingMs:next.remainingMs,elapsedMs:next.elapsedMs,nextSyncAtMs:next.nextSyncAtMs};clockOffset=next.serverNowMs-Date.now();
     if(JSON.stringify(old.actors)!==JSON.stringify(actors))paint({preserveModal:modalOpen});else {updateClock();if(actors.some(a=>a.focusUntilMs))renderSparringVitals();}
     return true;
   }
@@ -2531,7 +2546,8 @@ function applySparring(next,e,account){
   paint({preserveModal:modalOpen});return true;
 }
 async function refreshSparring(){
-  if(!opened||!isSparring()||document.hidden||sparringRead||!sparringInput)return;
+  if(!opened||!isSparring()||document.hidden||!sparringInput)return;
+  if(sparringRead){if(typeof socketEnabled==='function'&&socketEnabled())sparringRefreshQueued=true;return;}
   const e=epoch,account=uid,input=sparringInput,signal=sparringAbort.signal;
   sparringRead=true;
   let recovered=false;
@@ -2543,7 +2559,7 @@ async function refreshSparring(){
     if([401,403,404,410].includes(error.status)){rememberSparringPending(null);close();window.showToast?.(error.message);return;}
     if(++sparringFailures>=3){sparringSyncError=true;notice('切磋連線中斷，恢復後將自動更新。');}
   }}
-  finally{if(valid(e,account)&&isSparring()){sparringRead=false;schedule();if(recovered)void recoverSparringPending();}}
+  finally{if(valid(e,account)&&isSparring()){sparringRead=false;schedule();if(recovered)void recoverSparringPending();if(sparringRefreshQueued){sparringRefreshQueued=false;void refreshSparring();}}}
 }
 async function recoverSparringPending(){
   const request=sparringPending;
@@ -2623,7 +2639,7 @@ export async function openSparringPreview({matchId,seatId,battleMode='turnBased'
     if(typeof socketEnabled==='function'&&socketEnabled()){
       sparringWatchStop=watchMatch({...sparringInput,battleMode},snapshot=>{
         if(!valid(e,account)||!isSparring())return;
-        if(snapshot)applySparring(snapshot,e,account);
+        if(snapshot){applySparring(snapshot,e,account);schedule();}
         else void refreshSparring();
       },error=>{
         if(valid(e,account)&&isSparring()&&[401,403,404,410].includes(error.status)){close();window.showToast?.(error.message);}
