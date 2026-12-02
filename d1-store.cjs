@@ -2,6 +2,8 @@
 const {randomUUID} = require('node:crypto');
 const Codec = require('./public/d1-codec.js');
 const {ReadBatcher} = require('./d1-read-batcher.cjs');
+const Usage=require('./d1-usage.cjs');
+const {PublicReadCache}=require('./d1-public-cache.cjs');
 const RealmGate = require('./realm-dungeon-gate.cjs');
 const conflict = () => Object.assign(new Error('資料已更新，請重試'),{code:'aborted'});
 function validPath(path,document=true) {
@@ -87,7 +89,7 @@ function createGateway(env=process.env,fetchFn=fetch) {
   if(!url||!token||token.length<32)throw Error('Missing D1_WORKER_URL or D1_SERVICE_TOKEN (32+ characters)');
   const parsed=new URL(url);
   if(parsed.protocol!=='https:' && !(env.D1_ALLOW_LOCAL==='1' && ['localhost','127.0.0.1'].includes(parsed.hostname)))throw Error('D1 gateway requires HTTPS');
-  return async statements=>{
+  return Usage.wrapGateway(async statements=>{
     const response=await fetchFn(url+'/query',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({statements}),signal:AbortSignal.timeout(20000)});
     const payload=await response.json().catch(()=>({}));
     if(response.status===409)throw conflict();
@@ -99,7 +101,7 @@ function createGateway(env=process.env,fetchFn=fetch) {
       throw Object.assign(Error('D1 gateway unavailable'),{code:'unavailable'});
     }
     return payload.result;
-  };
+  });
 }
 class Snapshot {
   constructor(ref,row,version){this.ref=ref;this.id=ref.id;this.exists=!!row;this.version=version??row?.version??0;this._data=row?JSON.parse(row.data):null;}
@@ -231,17 +233,26 @@ class Transaction {
       {sql:'DELETE FROM d1_version_guard WHERE id IN (?,?)',params:[guard,guard+':q']}
     ];
     if(!this.collections.size)statements.splice(1,1);
+    for(const path of prepared.keys())Usage.logical('document-write-attempt',role,path);
     await this.db.gateway([...before,...statements,...after]);
     this.db._notify([...prepared.keys()]);
   }
   preview(){const data=new Map();for(const w of this.writes){const old=data.has(w.ref.path)?data.get(w.ref.path):this.reads.get(w.ref.path).data()??null;data.set(w.ref.path,Codec.apply(old,w));}return data;}
 }
 class D1Store {
-  constructor(role,{gateway=createGateway(),pollMs=5000,readBatcher}={}){if(!['A','BD','C'].includes(role))throw Error('Invalid namespace');this.role=role;this.gateway=gateway;this.pollMs=pollMs;this.isD1=true;this.watchers=new Map();this.readBatcher=readBatcher||new ReadBatcher(statements=>this.gateway(statements));}
+  constructor(role,{gateway=createGateway(),pollMs=5000,readBatcher,singleWriter=false}={}){if(!['A','BD','C'].includes(role))throw Error('Invalid namespace');this.role=role;this.gateway=gateway;this.pollMs=pollMs;this.singleWriter=singleWriter;this.publicCache=new PublicReadCache();this.isD1=true;this.watchers=new Map();this.readBatcher=readBatcher||new ReadBatcher(statements=>this.gateway(statements));}
   collection(path){return new Query(this,path);}
   doc(path){return new Reference(this,path);}
-  async _get(ref,options){const r=await this.readBatcher.read({sql:'SELECT d.data,v.version FROM document_versions v LEFT JOIN documents d ON d.namespace=v.namespace AND d.path=v.path WHERE v.namespace=? AND v.path=?',params:[this.role,ref.path]},options);if(!r)return;const row=r.results[0];return new Snapshot(ref,row?.data?row:null,row?.version||0);}
-  async _query(query,options){const r=await this.readBatcher.read(compileQuery(query),options);if(!r)return;return querySnapshot(r.results.map(row=>new Snapshot(this.doc(row.path),row)));}
+  async _get(ref,options){Usage.logical('document-read',this.role,ref.path);const r=await this.readBatcher.read({sql:'SELECT d.data,v.version FROM document_versions v LEFT JOIN documents d ON d.namespace=v.namespace AND d.path=v.path WHERE v.namespace=? AND v.path=?',params:[this.role,ref.path]},options);if(!r)return;const row=r.results[0];return new Snapshot(ref,row?.data?row:null,row?.version||0);}
+  async _query(query,options){Usage.logical('query-read',this.role,query.path);const r=await this.readBatcher.read(compileQuery(query),options);if(!r)return;return querySnapshot(r.results.map(row=>new Snapshot(this.doc(row.path),row)));}
+  // Explicit display-only allowlist, never used by a transaction or an auth read.
+  readPublic(ref){
+    const group=ref instanceof Query?ref.path:ref.parent.path;
+    const allowed=this.role==='A'&&((ref instanceof Query&&group==='worldImmortals'&&ref.maximum<=1000)||(ref instanceof Reference&&group==='gameConfig'&&['artifactCatalogV1','materialCatalogV1'].includes(ref.id)));
+    if(!allowed)return ref.get();
+    const key=ref instanceof Query?JSON.stringify(compileQuery(ref)):ref.path;
+    return this.publicCache.read(key,group,()=>ref.get());
+  }
   async getAll(...refs){if(refs.some(ref=>ref.db!==this||!(ref instanceof Reference)))throw Error('Cross-namespace or invalid reference');return Promise.all(refs.map(ref=>ref.get()));}
   async runTransaction(work,{maxAttempts=5}={}){for(let attempt=0;attempt<maxAttempts;attempt++){const tx=new Transaction(this);try{const result=await work(tx);await tx.commit();return result;}catch(e){if(e.code!=='aborted'||attempt===maxAttempts-1)throw e;await new Promise(r=>setTimeout(r,20+Math.random()*60*(attempt+1)));}}}
   batch(){const tx=new Transaction(this);return {set:(...args)=>{tx.set(...args);return tx;},update:(...args)=>{tx.update(...args);return tx;},delete:(...args)=>{tx.delete(...args);return tx;},create:(...args)=>{tx.create(...args);return tx;},commit:()=>tx.commit()};}
@@ -278,7 +289,7 @@ class D1Store {
         finally{
           watcher.running=false;
           if(!watcher.stopped){
-            const delay=pollDelay(this.pollMs,watcher.failures,watcher.dirty);
+            const delay=pollDelay(this.singleWriter&&!watcher.failures?Math.max(60000,this.pollMs):this.pollMs,watcher.failures,watcher.dirty);
             watcher.timer=setTimeout(tick,delay);watcher.timer.unref?.();
           }
         }
@@ -290,6 +301,7 @@ class D1Store {
   }
   _notify(paths){
     const documents=paths&&new Set(paths),collections=paths&&new Set(paths.map(path=>path.split('/').slice(0,-1).join('/')));
+    this.publicCache.invalidate(collections);
     for(const w of this.watchers.values()){
       if(paths&&!(w.ref instanceof Query?collections.has(w.ref.path):documents.has(w.ref.path)))continue;
       clearTimeout(w.timer);void w.tick();
@@ -313,7 +325,7 @@ function getD1Store(role,env=process.env){
       const gateway=createGateway(env);
       transport={gateway,readBatcher:new ReadBatcher(gateway)};transports.set(transportKey,transport);
     }
-    stores.set(key,new D1Store(role,{...transport,pollMs:Math.max(1000,Number(env.D1_POLL_MS)||5000)}));
+    stores.set(key,new D1Store(role,{...transport,pollMs:Math.max(1000,Number(env.D1_POLL_MS)||5000),singleWriter:env.GAME_REALTIME_SINGLE_WRITER==='1'}));
   }
   return stores.get(key);
 }
