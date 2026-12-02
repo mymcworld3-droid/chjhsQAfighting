@@ -55,7 +55,7 @@ async function resolveTarget(session,owner,request,{editor=E.createEditor(),teac
   if(!rule.allowed.has(n.id)||rule.unresolved.length)fail('teacher-scope-changed',409);
  }
  // Reconstruct public metadata from the actual catalog, not stored rawInput.
- const book=Cur.identity(Cur.findBook(part.selection));
+ const book=Cur.identity(Cur.findBook(part.selection,undefined,{allowLegacy:allowCatalogPractice}));
  if(!sameSelection(book,p.book))fail('scope-graph-changed',409);
  return {book,node:n,parent,mode:request.assessmentMode,graphHash:p.graphHash,revision:scope.revision};
 }

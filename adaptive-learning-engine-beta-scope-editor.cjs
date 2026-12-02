@@ -17,9 +17,9 @@ const text=(x,n)=>typeof x==='string'&&x.trim()&&x.length<=n&&!/[\u0000-\u001f\u
 const ids=x=>Array.isArray(x)&&x.length<=100&&x.every(C.isId)&&new Set(x).size===x.length;
 const selectionValid=s=>keys(s,['grade','subject','bookId'])&&text(s.grade,80)&&text(s.subject,80)&&C.isId(s.bookId);
 const pairs=index.entries.map(e=>({grade:e.grade,subject:e.subject}));
-function books(grade,subject){
+function books(grade,subject,{allowLegacy=false}={}){
  if(!pairs.some(p=>p.grade===grade&&p.subject===subject))fail('unknown-catalog-subject');
- return (Catalog.catalog(grade,subject)?.books||[]).filter(b=>selectableBook(b)&&b.grade===grade&&b.subject===subject&&b.publisher).map(Cur.identity);
+ return (Catalog.catalog(grade,subject)?.books||[]).filter(b=>selectableBook(b)&&b.grade===grade&&b.subject===subject&&(b.publisher||allowLegacy&&b.legacyVisible===true)).map(Cur.identity);
 }
 const cache=K.createTemplateCache(),build=K.createKnowledgeBuilder({cache});
 function revision(n){return parseInt(hash([n.descriptorHash,n.tocEvidenceHash,n.evidenceRefs]).slice(0,12),16)+1;}
@@ -49,10 +49,10 @@ function exclusions(graph,raw,selectedIds=[]){
 function createEditor({resolveEvidence=async()=>({records:[],boundaryRecords:[]}),now=Date.now,uuid=randomUUID,catalogPractice=false}={}){
  async function preview(selection){
   if(!selectionValid(selection))fail('invalid-book-selection');
-  const b=Cur.findBook(selection),proof=await resolveEvidence(selection);
+  const b=Cur.findBook(selection,undefined,{allowLegacy:catalogPractice}),proof=b.publisher?await resolveEvidence(selection):{records:[],boundaryRecords:[]};
   if(!proof||!Array.isArray(proof.records)||!Array.isArray(proof.boundaryRecords))fail('evidence-unavailable',503);
   const input={target:{grade:selection.grade,subject:selection.subject,start:null,end:null},selection:{bookIds:[selection.bookId],startSection:null,endSection:null},records:proof.records};
-  const verified=build(input,proof.boundaryRecords);
+  const verified=b.publisher?build(input,proof.boundaryRecords):{status:'uncertain'};
   const graph=verified.status==='verified'?verified:catalogPractice&&verified.status!=='conflict'?K.catalogKnowledge(selection,{cache}):K.previewKnowledge(selection,{cache});
   if(verified.status==='conflict'){graph.status='conflict';graph.reason=verified.reason;}
   if(graph.concepts.length>500)fail('scope-too-large',409);
@@ -109,7 +109,7 @@ function createHandler({env=process.env,verify=req=>require('./raid-question-tic
    const b=req.body;if(!b||typeof b!=='object'||Array.isArray(b)||JSON.stringify(b).length>16000)fail('invalid-request');
    let result;
    if(keys(b,['action'])&&b.action==='catalog')result={pairs};
-   else if(keys(b,['action','grade','subject'])&&b.action==='books')result={books:books(b.grade,b.subject)};
+   else if(keys(b,['action','grade','subject'])&&b.action==='books')result={books:books(b.grade,b.subject,{allowLegacy:full&&!require('./adaptive-learning-engine-beta-api.cjs').productionTrustConfigured(env)})};
    else if(keys(b,['action','selection'])&&b.action==='preview')result=await (previewOnly?publicEditor:editor).preview(b.selection);
    else{
     if(previewOnly)fail('beta-preview-read-only',403);

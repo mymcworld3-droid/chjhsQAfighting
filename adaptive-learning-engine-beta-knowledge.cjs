@@ -94,8 +94,8 @@ function createKnowledgeBuilder({cache=createTemplateCache(),deps=depsDefault}={
  };
 }
 // Public catalog preview only. The same stable IDs, but no verified claims.
-function previewKnowledge(selection,{cache=createTemplateCache(),deps=depsDefault}={}){
- const b=C.findBook(selection,deps),out={schemaVersion:VERSION,registryRevision:Catalog.revision,status:'uncertain',conceptStatus:'uncertain',reason:'missing-independent-toc-evidence',chapters:[],sections:[],concepts:[],confirmedConceptIds:[],requiresConfirmation:true};
+function previewKnowledge(selection,{cache=createTemplateCache(),deps=depsDefault,allowLegacy=false}={}){
+ const b=C.findBook(selection,deps,{allowLegacy}),out={schemaVersion:VERSION,registryRevision:Catalog.revision,status:'uncertain',conceptStatus:'uncertain',reason:'missing-independent-toc-evidence',chapters:[],sections:[],concepts:[],confirmedConceptIds:[],requiresConfirmation:true};
  const chapters=new Map();
  for(const s of C.sections(b)){
   const t=cache.get(b,s),chapterId=id('chapter',b.bookId,s.chapterOrdinal,norm(s.chapter));
@@ -111,7 +111,7 @@ function previewKnowledge(selection,{cache=createTemplateCache(),deps=depsDefaul
 // descriptors. "verified" here is local catalog-boundary verification, NOT
 // independent signed source approval.
 function catalogKnowledge(selection,{cache=createTemplateCache(),deps=depsDefault}={}){
- const b=C.findBook(selection,deps),g=previewKnowledge(selection,{cache,deps});
+ const b=C.findBook(selection,deps,{allowLegacy:true}),g=previewKnowledge(selection,{cache,deps,allowLegacy:true});
  const sourceBacked=!b.legacyVisible&&label(b.scopeSelectionStatus||'')&&Array.isArray(b.sources)&&b.sources.some(s=>typeof s.url==='string'&&s.url.startsWith('https://'));
 
  const ss=C.sections(b),byId=new Map(g.concepts.map(n=>[n.id,n]));

@@ -17,15 +17,15 @@ const canon=s=>/^數學(?:A|B|甲|乙)$/.test(s)?'數學':s;
 const depsDefault={catalog:Catalog.catalog,isSelectable:selectableBook};
 const fields=['bookId','grade','subject','publisher','edition','schoolYear','term','bookLabel'];
 function identity(b){
- return {bookId:b.bookId,grade:b.grade,subject:b.subject,publisher:b.publisher,edition:b.edition,schoolYear:b.schoolYear??null,term:b.term,bookLabel:b.bookLabel??null};
+ return {bookId:b.bookId,grade:b.grade,subject:b.subject,publisher:b.publisher??'未標註出版社',edition:b.edition,schoolYear:b.schoolYear??null,term:b.term,bookLabel:b.bookLabel??null};
 }
 const sameBook=(a,b)=>!!a&&!!b&&fields.every(k=>a[k]===b[k]);
-function findBook({grade,subject,bookId}={},deps=depsDefault){
+function findBook({grade,subject,bookId}={},deps=depsDefault,{allowLegacy=false}={}){
  if(!label(grade)||!label(subject)||!id(bookId))fail('invalid-book-selection');
  const tracks=subject==='數學'?['數學','數學A','數學B','數學甲','數學乙']:[subject];
  let found=null;
  for(const track of tracks)for(const b of deps.catalog(grade,track)?.books||[]){
-  if(b.bookId!==bookId||!deps.isSelectable(b)||!label(b.publisher)||canon(b.subject)!==canon(subject)||b.grade!==grade)continue;
+  if(b.bookId!==bookId||!deps.isSelectable(b)||(!label(b.publisher)&&!(allowLegacy&&b.legacyVisible===true))||canon(b.subject)!==canon(subject)||b.grade!==grade)continue;
   if(found&&JSON.stringify(found)!==JSON.stringify(b))fail('catalog-book-conflict',409);
   found=b;
  }
