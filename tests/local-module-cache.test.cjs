@@ -56,6 +56,7 @@ function mockWorker() {
     schema: 1, build: 'f'.repeat(40),
     files: { 'index.html': 'a'.repeat(40), 'main.js': 'b'.repeat(40),
       'style.css': 'c'.repeat(40),'assets/portrait.png': 'd'.repeat(40),
+      'skill-simulator.html':'6'.repeat(40),'cultivation/skill-simulator.js':'7'.repeat(40),'cultivation/weapon-effects.js':'8'.repeat(40),'cultivation/tactical-renderer.js':'9'.repeat(40),
       'styles/tactical-combat.css':'1'.repeat(40),
       'styles/tactical-quarter-controls.css':'2'.repeat(40),
       'styles/tactical-quarter-weapons.css':'3'.repeat(40),
@@ -222,4 +223,22 @@ test('legacy full-cache message does nothing, and context warmup requests only m
   assert.equal(sw.networkCalls.filter(x=>x.path==='styles/manual-training.css').length,1);
   assert.equal(sw.networkCalls.some(x=>x.path==='cultivation/unrelated-admin.js'),false);
   assert.equal(sw.networkCalls.some(x=>x.path==='assets/portrait.png'),false);
+});
+
+test('standalone simulator navigation refreshes the manifest and only changed VFX modules',async()=>{
+  const sw=mockWorker();
+  await sw.resource('skill-simulator.html','navigate');
+  for(const path of ['cultivation/skill-simulator.js','cultivation/weapon-effects.js','cultivation/tactical-renderer.js','style.css'])await sw.resource(path);
+  sw.versions.files['skill-simulator.html']='a'.repeat(40);
+  sw.versions.files['cultivation/skill-simulator.js']='b'.repeat(40);
+  sw.versions.files['cultivation/weapon-effects.js']='c'.repeat(40);
+  sw.versions.files['cultivation/tactical-renderer.js']='d'.repeat(40);
+  assert.equal(await sw.resource('skill-simulator.html?v=new','navigate'),'file:skill-simulator.html');
+  for(const path of ['cultivation/skill-simulator.js','cultivation/weapon-effects.js','cultivation/tactical-renderer.js','style.css'])await sw.resource(path+'?v=new');
+  for(const path of ['skill-simulator.html','cultivation/skill-simulator.js','cultivation/weapon-effects.js','cultivation/tactical-renderer.js','module-versions.json'])
+    assert.equal(sw.networkCalls.filter(c=>c.path===path).length,2,path);
+  assert.equal(sw.networkCalls.filter(c=>c.path==='style.css').length,1);
+  sw.setOffline(true);
+  assert.equal(await sw.resource('skill-simulator.html','navigate'),'file:skill-simulator.html');
+  assert.equal(await sw.resource('cultivation/weapon-effects.js'),'file:cultivation/weapon-effects.js');
 });
