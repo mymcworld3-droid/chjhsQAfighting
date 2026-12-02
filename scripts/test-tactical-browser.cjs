@@ -1510,6 +1510,7 @@ async function main(){
     assert.equal((await read(p2)).turnUid,'u2');
     await p2.screenshot({path:path.join(output,'duel-landscape.png')});
     assert.deepEqual(errors,[]);console.log('Browser checks passed: 20 live enemy introductions with movement/hit/dodge simulations, compact cameras retaining full attack shapes, pause/replay/manual steps and zero API calls or account mutations; shared 16:9 / 9:16 stage, six screen sizes, original question styles, visible controls with four enemies and zero stamina, gray/red ranges, all five weapon footprints and realm labels, white MathJax, persistent introductions, ordered combat effects/input lock, every core/monster canvas effect, paused action resume, reduced motion/no duplicate replay, defeat before results, lost-response retry, trial progression and two-player synchronization.');
-  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+  }catch(error){console.error('Browser page errors:',errors);throw error;}
+  finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

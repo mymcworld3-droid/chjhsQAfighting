@@ -39,6 +39,10 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     await Promise.all([tile(x,2,3),tile(y,4,3)]);
     for(let i=0;i<30&&stored().realtime.actors.some((a,i)=>a.x!==[2,4][i]);i++)await new Promise(r=>setTimeout(r,100));
     assert.deepEqual(stored().realtime.actors.map(a=>a.x),[2,4]);
+    // A committed move can reach the fixture before its HTTP response has
+    // unlocked the attack rail. Wait for the actual interactive UI as a user
+    // would, instead of clicking a still-disabled action programmatically.
+    await x.waitForFunction(()=>!document.querySelector('.tc-rw-outer [data-wheel-action="attack"]').disabled);
     const attempts=[];
     await x.page.route('**/api/sparring/realtime/attack',async route=>{
       attempts.push(route.request().postDataJSON().operationId);
