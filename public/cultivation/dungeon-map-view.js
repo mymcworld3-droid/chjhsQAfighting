@@ -16,7 +16,7 @@ import {manualBattleEarnings,renderManualEarningsSummary} from './tactical-manua
 import {manualAnticipation,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 // The trial's original shared manual catalog, animation timing and VFX.
 import './manual-rules.js?v=20261129-skill-balance-v2';
-import './weapon-effects.js?v=20261202-sword-vfx-v1';
+import './weapon-effects.js?v=20261202-time-straight-v1';
 import './weapon-geometry.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js?v=20261129-skill-balance-v2';
@@ -28,7 +28,7 @@ import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './dungeon-boss-hit.js';
 import './dungeon-skill-resolution.js?v=20261129-skill-balance-v2';
-import './tactical-animation.js?v=20261202-sword-vfx-v3';
+import './tactical-animation.js?v=20261202-time-straight-v1';
 import './tactical-skill-effects.js?v=20261129-core-fist-v2';
 import './tactical-ambience.js';
 // Ongoing cooperative rooms created before weapon slots existed must display
@@ -2215,8 +2215,9 @@ class DungeonMapView{
       const elapsed=now-entry.startedAt;
       if(elapsed<0){queuedScenes=true;continue;}
       const crater=!reduceMotion&&W?.meteorResidue?.(entry.scene,elapsed);if(crater)craters.push(crater);
+      const scar=!reduceMotion&&W?.timeResidue?.(entry.scene,elapsed);if(scar)craters.push(scar);
       if(elapsed>=entry.scene.duration){
-        if(!crater)this.visualScenes.delete(key);continue;
+        if(!crater&&!scar)this.visualScenes.delete(key);continue;
       }
       const p=reduceMotion ? .77 : A.playbackProgress(entry.scene,elapsed);
       const firstImpact=entry.scene.weaponTimeline?.segments.find(s=>s.hits.some(h=>h.damage||h.absorbed))?.impact;
@@ -2255,7 +2256,7 @@ class DungeonMapView{
     }
     const paintEffects=(context,view,above)=>{
       const renderer=globalThis.QATacticalSkillEffects;
-      if(!above)for(const crater of craters)W?.drawMeteorCrater?.(context,crater,view);
+      if(!above)for(const crater of craters){if(crater.rays)W?.drawTimeScars?.(context,crater,view);else W?.drawMeteorCrater?.(context,crater,view);}
       if(!above)globalThis.QAWeaponEffects?.drawObjects(context,this.room?.weaponObjects,visualMembers.map(m=>({uid:m.uid,...m.position})),{...view,width:m.width,height:m.height},now,{reduced:reduceMotion,coreEffects:W?.coreEffectTiles?.(scenes.map(q=>q.scene))||[],blocked:p=>m.tiles[p.y*m.width+p.x]===0,summoningOwners:scenes.filter(q=>q.scene.skill==='mirror-summon').map(q=>q.scene.actor),timeBirths:scenes.flatMap(q=>q.scene.weaponTimeline?.segments.filter(s=>s.timeBirth).map(s=>({uid:q.scene.actor,...(s.timeBirthAt||s.origin)}))||[])});
       for(const {scene,p} of scenes){
         try{
