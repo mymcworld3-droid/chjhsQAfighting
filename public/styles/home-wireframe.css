@@ -392,7 +392,7 @@ body.ui-cleanup #page-home #xiuxian-panel::after{
 body.ui-cleanup #page-home #xiuxian-panel[data-home-v2-near="true"]{border-color:#E5CEA0!important}
 body.ui-cleanup #page-home #xiuxian-panel #xiuxian-avatar-slot{position:relative;box-sizing:border-box;border:2px solid #C6A46D;border-radius:50%;padding:5px}
 body.ui-cleanup #page-home #xiuxian-panel #xiuxian-avatar-slot[data-home-v2-badge]{border-color:transparent}
-body.ui-cleanup #page-home #xiuxian-panel #xiuxian-avatar-slot[data-home-v2-badge]::after{content:"";position:absolute;inset:-3px;pointer-events:none;background:var(--home-v2-badge-art) center/contain no-repeat}
+body.ui-cleanup #page-home #xiuxian-panel #xiuxian-avatar-slot[data-home-v2-badge]::after{content:"";position:absolute;inset:-3px;pointer-events:none;background:var(--home-v2-badge-art) center/contain no-repeat;transition:none!important;animation:none!important}
 body.ui-cleanup #page-home #xiuxian-avatar-slot[data-home-v2-badge="00"]{--home-v2-badge-art:url("../assets/home-v2/badge-00.svg")}
 body.ui-cleanup #page-home #xiuxian-avatar-slot[data-home-v2-badge="01"]{--home-v2-badge-art:url("../assets/home-v2/badge-01.svg")}
 body.ui-cleanup #page-home #xiuxian-avatar-slot[data-home-v2-badge="02"]{--home-v2-badge-art:url("../assets/home-v2/badge-02.svg")}

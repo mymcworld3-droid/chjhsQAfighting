@@ -33,6 +33,9 @@ async function auditComponentRuntime(page,frame,out){
    let badges=[];
    for(let i=0;i<names.length;i++){
      player.stats.totalScore=i;realm.textContent=names[i];sub.textContent='test';bar.style.width='95%';emit();await tick();
+     // Wait for the browser to commit the changed pseudo-element style, rather than sampling a stale animation frame.
+     const expected=String(i).padStart(2,'0');
+     for(let attempt=0;attempt<40&&!getComputedStyle(slot,'::after').backgroundImage.includes('badge-'+expected+'.svg');attempt++)await new Promise(r=>setTimeout(r,25));
      badges.push({badge:slot.dataset.homeV2Badge,expected:String(i).padStart(2,'0'),near:panel.dataset.homeV2Near,art:getComputedStyle(slot,'::after').backgroundImage});
    }
    window.limitImmortalRank=()=>9;realm.textContent='半仙';emit();await tick();
@@ -65,8 +68,10 @@ async function auditComponentRuntime(page,frame,out){
    const summary=document.querySelector('.home-records>summary');summary.click();const opened=summary.parentElement.open;summary.click();
    return {badges,capped,isolated,calls,disabledSafe,redDots,clearedDots,records:opened&&!summary.parentElement.open};
  });
+ await fs.writeFile(path.join(out,'component-runtime-partial.json'),JSON.stringify(report,null,2));
+ console.log('Stage 3 component observations:',JSON.stringify(report));
  assert.equal(report.badges.length,11);
- for(const [i,b] of report.badges.entries()){assert.equal(b.badge,b.expected);assert.ok(b.art.includes('badge-'+b.expected+'.svg'));assert.equal(b.near,String(i<10))}
+ for(const [i,b] of report.badges.entries()){assert.equal(b.badge,b.expected);assert.ok(b.art.includes('badge-'+b.expected+'.svg'),JSON.stringify(b));assert.equal(b.near,String(i<10))}
  assert.equal(report.capped,true);assert.equal(report.isolated,true);
  assert.deepEqual(report.calls,['path','page-rank','rank-load','store-load','page-store','quest','meditation','page-learning','demon-domain']);
  for(const k of ['disabledSafe','redDots','clearedDots','records'])assert.equal(report[k],true,k);
