@@ -34,7 +34,8 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   entry.className='gameplay-dungeon-entry';entry.setAttribute('aria-haspopup','dialog');
   entry.setAttribute('aria-controls','sparring-lobby');
   entry.innerHTML='<i class="fa-solid fa-chess-knight" aria-hidden="true"></i><span><strong>玩家切磋</strong><small>雙人對戰 · 武器與戰術練習</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
-  target.append(entry);
+  const launcher=target.querySelector('#gameplay-sparring-entry[data-sp-launcher]');
+  if(launcher)launcher.replaceWith(entry);else target.append(entry);
   const root=doc.createElement('dialog');root.id='sparring-lobby';
   root.setAttribute('aria-labelledby','sparring-lobby-title');
   root.innerHTML=`<header class="sp-header"><div><small>青雲問道 · 以武會友</small><h2 id="sparring-lobby-title">玩家切磋</h2></div><button type="button" data-sp="close" aria-label="收起玩家切磋">×</button></header>
@@ -352,6 +353,6 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   const pageHide=()=>stopSync();
   const pageShow=()=>{if(root.open&&sameOwner()){void restore();syncStream();}};
   doc.addEventListener('visibilitychange',visibility);win.addEventListener('pagehide',pageHide);win.addEventListener('pageshow',pageShow);
-  const controller={entry,root,open,close,destroy(){reset();win.removeEventListener('xiuxian:sparring-return-lobby',returnLobby);doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pageHide);win.removeEventListener('pageshow',pageShow);win.removeEventListener('xiuxian:sparring-friend-profile',friend);win.removeEventListener('xiuxian:sparring-invite',onInvite);win.removeEventListener('xiuxian:page-switched',pageSwitch);win.removeEventListener('xiuxian:user-data-ready',reset);win.removeEventListener('xiuxian:sparring-auth-changed',authChanged);root.remove();entry.remove();link.remove();mounted.delete(doc);}};
+  const controller={entry,root,open,close,destroy(){reset();win.removeEventListener('xiuxian:sparring-return-lobby',returnLobby);doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pageHide);win.removeEventListener('pageshow',pageShow);win.removeEventListener('xiuxian:sparring-friend-profile',friend);win.removeEventListener('xiuxian:sparring-invite',onInvite);win.removeEventListener('xiuxian:page-switched',pageSwitch);win.removeEventListener('xiuxian:user-data-ready',reset);win.removeEventListener('xiuxian:sparring-auth-changed',authChanged);root.remove();if(launcher&&entry.isConnected)entry.replaceWith(launcher);else entry.remove();link.remove();mounted.delete(doc);}};
   mounted.set(doc,controller);return controller;
 }

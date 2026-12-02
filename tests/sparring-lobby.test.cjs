@@ -27,3 +27,12 @@ test('A1 preview reuses existing entry class and does not expose active controls
   assert.match(css,/@media\(orientation:landscape\)/);assert.match(css,/@media\(orientation:portrait\)/);
   assert.doesNotMatch(css,/nav-grid|tc-quarter|\.gameplay-atlas/);
 });
+
+test('R2 static expedition launcher survives unavailable authorization and only mounts connected lobby on capability',()=>{
+  const html=read('public/index.html'),main=read('public/main.js');
+  assert.match(html,/id="gameplay-sparring-entry"[^>]*data-sp-launcher/);
+  assert.match(main,/if\(!capability\)\{sparringPilotController\?\.destroy\(\)/);
+  assert.match(main,/loadSparringPilotSafely\(\{open:true\}\)/);
+  assert.match(src,/launcher\.replaceWith\(entry\)/);
+  assert.match(src,/entry\.replaceWith\(launcher\)/);
+});

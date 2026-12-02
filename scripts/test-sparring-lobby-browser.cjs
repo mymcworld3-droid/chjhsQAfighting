@@ -58,6 +58,16 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
       assert.equal(await root.locator('select[name="powerMode"] option[value="free"]').evaluate(option=>option.disabled),true);
       assert.equal(await root.locator('select[name="powerMode"]').inputValue(),'fair');
       await page.evaluate(()=>window.__controller.destroy());
+      // Actual HTML launcher survives unavailable authorization / controller destruction.
+      await page.evaluate(()=>{const button=document.createElement('button');button.id='gameplay-sparring-entry';button.dataset.spLauncher='';button.textContent='玩家切磋';document.querySelector('.gameplay-entries').append(button);});
+      assert.equal(await page.locator('#gameplay-sparring-entry[data-sp-launcher]').isVisible(),true);
+      await page.evaluate(()=>window.__controller=window.__sp.mountSparringPreview(document,{pilot:false,fairOnly:true}));
+      assert.equal(await page.locator('#gameplay-sparring-entry').count(),1);
+      assert.equal(await page.locator('#gameplay-sparring-entry[data-sp-launcher]').count(),0);
+      await page.locator('#gameplay-sparring-entry').click();assert.equal(await root.isVisible(),true);
+      await page.evaluate(()=>window.__controller.destroy());
+      assert.equal(await page.locator('#gameplay-sparring-entry[data-sp-launcher]').isVisible(),true);
+      console.log('R2 static expedition launcher replacement and restoration passed '+viewport.width+'x'+viewport.height);
       assert.deepEqual(api,[]);assert.deepEqual(errors,[]);
     }finally{await context.close();}
   }

@@ -235,3 +235,10 @@
     height:clamp(72px,calc(100dvh - 272px),143px);
   }
 }
+
+/* Stable sparring launcher: visible before optional server capability resolves. */
+#page-gameplay #gameplay-sparring-entry[data-sp-launcher]{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 16px;border:1px solid #c6ae7859;border-radius:10px;background:linear-gradient(120deg,#302b21,#1d1b16);color:#eee0bc;text-align:left;font:inherit;cursor:pointer}
+#page-gameplay #gameplay-sparring-entry[data-sp-launcher]>span{flex:1;min-width:0;display:grid;gap:3px}
+#page-gameplay #gameplay-sparring-entry[data-sp-launcher]>i{color:#cdb27a}
+#page-gameplay #gameplay-sparring-entry[data-sp-launcher] small{font-size:11px;color:#c6bba5}
+@media(orientation:landscape){#page-gameplay #gameplay-sparring-entry[data-sp-launcher]{min-height:clamp(40px,9vh,64px);padding:8px clamp(7px,1.4vh,16px)}#page-gameplay #gameplay-sparring-entry[data-sp-launcher] small{display:none}}

@@ -118,27 +118,29 @@ const BATTLE_FEATURE_BUILD = '20261022-ocean-balance1';
 
 // Optional and fail-closed: never delay login or the other feature modules.
 let sparringPilotController=null,sparringPilotOwner='',sparringPilotEpoch=0,sparringPilotRequest=null;
-async function loadSparringPilotSafely(){
+async function loadSparringPilotSafely({open=false}={}){
   const epoch=++sparringPilotEpoch;
   sparringPilotRequest?.abort();
   const request=new AbortController();sparringPilotRequest=request;
-  const timeout=setTimeout(()=>request.abort(),5000);
+  const timeout=setTimeout(()=>request.abort(),open?12000:5000);
+  const notify=message=>{if(open&&epoch===sparringPilotEpoch)window.showToast?.(message);};
   try{
-    const client=await import('./cultivation/sparring-room-client.js');
+    const client=await import('./cultivation/sparring-room-client.js?v=20261202-entry-v2');
     const owner=client.currentSparringUid();
     if(epoch!==sparringPilotEpoch||request.signal.aborted)return;
     if(owner!==sparringPilotOwner){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;sparringPilotOwner=owner;}
-    if(!owner)return;
+    if(!owner){notify('請先登入，再進入玩家切磋。');return;}
     const capability=await client.sparringCapabilities(request.signal);
     if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
-    if(!capability){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;return;}
+    if(!capability){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;notify('玩家切磋目前未開放，或伺服器尚未更新。請確認後再試。');return;}
     if(!sparringPilotController){
-      const ui=await import('./cultivation/sparring-lobby.js');
+      const ui=await import('./cultivation/sparring-lobby.js?v=20261202-entry-v2');
       if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
       sparringPilotController=ui.mountSparringPreview(document,{roomService:client.requestRoom,subscribeRoom:client.subscribeRoom,currentUid:client.currentSparringUid,openBattle:input=>window.openTacticalCombat?.('sparring-preview',input),pilot:capability.pilot,fairOnly:capability.fairOnly});
       window.QA_SPARRING_PUBLIC_ENABLED=!!sparringPilotController;
     }
-  }catch(_){if(epoch===sparringPilotEpoch){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;}}
+    if(open){if(sparringPilotController)sparringPilotController.open();else notify('切磋介面暫時無法開啟，請重新整理。');}
+  }catch(_){if(epoch===sparringPilotEpoch){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;notify('玩家切磋連線失敗，請稍後重試。');}}
   finally{
     clearTimeout(timeout);
     if(epoch===sparringPilotEpoch&&request.signal.aborted){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;}
@@ -147,6 +149,10 @@ async function loadSparringPilotSafely(){
 }
 window.addEventListener('xiuxian:user-data-ready',()=>{if(window.__xiuxianFeaturesReady)void loadSparringPilotSafely();});
 window.addEventListener('xiuxian:sparring-auth-changed',()=>{if(window.__xiuxianFeaturesReady)void loadSparringPilotSafely();});
+// Static launcher stays visible even when authentication/capability is slow or fails.
+// Click retries authorization; never open a connected lobby without server permission.
+document.addEventListener('click',event=>{if(event.target.closest?.('#gameplay-sparring-entry[data-sp-launcher]'))void loadSparringPilotSafely({open:true});});
+window.addEventListener('xiuxian:page-switched',event=>{if(event.detail?.pageId==='page-gameplay'&&!sparringPilotController&&!sparringPilotRequest)void loadSparringPilotSafely();});
 
 // 交易市集僅為可選功能，載入失敗不可阻止玩家登入或進入遊戲。
 let xiuxianMarketLoad = null;
