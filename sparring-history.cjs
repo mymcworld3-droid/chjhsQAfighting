@@ -38,7 +38,9 @@ async function list(db,uid,input){
   const snap=await db.collection('users').doc(uid).get(),user=snap.exists?snap.data():null;
   if(!user||user.uid!==undefined&&user.uid!==uid)fail('登入身分無效',403);
   let q=db.collection(scope(uid)).orderBy('sortKey','desc').limit(limit+1);
-  if(cursor)q=q.startAfter(cursor);
+  // D1 compiles an implicit document-ID tie breaker; Firestore's scalar
+  // cursor may use the unique sortKey alone. Both are strictly exclusive.
+  if(cursor)q=db.isD1?q.startAfter(cursor,cursor.slice(17)):q.startAfter(cursor);
   const docs=(await q.get()).docs,rows=docs.map(doc=>{
     const e=doc.data();
     if(e.ownerUid!==uid||e.version!==1||doc.id!==e.receiptId||!keyOk(e.sortKey)||e.sortKey!==sortKey(e.finishedAtMs,e.receiptId)||
