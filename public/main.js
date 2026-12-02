@@ -113,7 +113,7 @@ let xiuxianFeatureLoadStarted = false;
 let xiuxianReadyTimer = null;
 let resolveXiuxianFeatureGate;
 const xiuxianFeatureGate = new Promise((resolve) => { resolveXiuxianFeatureGate = resolve; });
-const XIUXIAN_FEATURE_BUILD = '20261202-online-ws-v5';
+const XIUXIAN_FEATURE_BUILD = '20261202-time-straight-v1';
 const BATTLE_FEATURE_BUILD = '20261022-ocean-balance1';
 
 // Optional and fail-closed: never delay login or the other feature modules.
@@ -219,7 +219,7 @@ async function loadXiuxianFeaturesSafely() {
       ) {
         loadedModule = await import(`${modulePath}?v=${BATTLE_FEATURE_BUILD}`);
       } else if (modulePath === './cultivation/tactical-combat.js') {
-        loadedModule = await import(`${modulePath}?v=20261202-time-straight-v1`);
+        loadedModule = await import(`${modulePath}?v=20261202-online-ws-v5`);
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261125-stone-reward-icon-v2`);
       } else if (modulePath === './cultivation/home-wireframe.js') {
