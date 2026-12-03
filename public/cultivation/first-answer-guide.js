@@ -18,18 +18,22 @@
     { target: '#manual-training-root [data-manual-pick-slot="0"]', title: '選擇技能槽', text: '點選第一個技能槽，開啟已領悟招式的選擇清單。' },
     { target: '#manual-training-root [data-manual-pick-skill], #manual-training-root [data-manual-guide-finish]', title: '裝備第一招', text: '選擇一招已領悟的技能並等候儲存成功。若已自動裝備，可按「確認已裝備」完成。' }
   ];
+  const endTurnGuide={target:'#tactical-combat [data-end]',title:'結束回合',text:'你已出手兩次！請點選閃動的「結束回合」，讓靈獸行動，下一回合再繼續戰鬥。'};
   const events = ['entered', 'question', 'scope-saved', 'answered', 'attack-selected', 'moved', 'attack-selected', 'attacked', 'stage-cleared', 'battle-closed', 'training-opened', 'slot-opened', 'skill-equipped'];
   let account = '', roomId = '', step = 0, timer = null, layer = null, scrolledStep = -1;
+  let guidedAttacks=0, endTurnLearned=false;
+  const needsEndTurn=()=>step===8&&guidedAttacks>=2&&!endTurnLearned;
+  const currentGuide=()=>needsEndTurn()?endTurnGuide:stages[step];
   const tutorialMove={x:2,y:3},tutorialEnemy={x:4,y:3};
   function read(uid) {
     try { return JSON.parse(localStorage.getItem(KEY + uid) || 'null'); } catch (_) { return null; }
   }
   function persist(status) {
     if (!account) return;
-    try { localStorage.setItem(KEY + account, JSON.stringify({ status, step, roomId })); } catch (_) {}
+    try { localStorage.setItem(KEY + account, JSON.stringify({ status, step, roomId, guidedAttacks, endTurnLearned })); } catch (_) {}
   }
   function hide() { layer?.remove(); layer = null; }
-  function cancel() { if (timer !== null) clearInterval(timer); timer = null; hide(); account = ''; roomId = ''; scrolledStep = -1; }
+  function cancel() { if (timer !== null) clearInterval(timer); timer = null; hide(); account = ''; roomId = ''; scrolledStep = -1; guidedAttacks=0; endTurnLearned=false; }
   function finish() {
     if (account) persist('done');
     window.showToast?.('好了，接下來開始盡情修煉吧！');
@@ -96,17 +100,17 @@
       document.body.append(layer);
     }
     layer.querySelector('small').textContent = '新手教學 · ' + (step < 4 ? step + 1 : step) + ' / ' + (stages.length - 1);
-    layer.querySelector('h2').textContent = stages[step].title;
-    layer.querySelector('p').textContent = stages[step].text;
-    layer.toggleAttribute('data-guide-map', step === 5 || step === 7 || step === 8);
+    layer.querySelector('h2').textContent = currentGuide().title;
+    layer.querySelector('p').textContent = currentGuide().text;
+    layer.toggleAttribute('data-guide-map', !needsEndTurn() && (step === 5 || step === 7 || step === 8));
     position(target);
   }
   function tick() {
     if (!account) return;
     if (window.getCurrentUserData?.()?.uid !== account) { cancel(); return; }
     if (!available()) { hide(); return; }
-    const target = document.querySelector(stages[step].target);
-    if (!visible(target)) { hide(); return; }
+    const target = document.querySelector(currentGuide().target);
+    if (!visible(target) || (needsEndTurn() && target.disabled)) { hide(); return; }
     // Manual loadout cards can be below the fold on narrow phones. Bring
     // the real control into view once per stage, never every polling frame.
     if ((step === 9 || step >= 11) && scrolledStep !== step) {
@@ -128,6 +132,8 @@
       previous.step>=8&&previous.step<stages.length;
     step=resume?previous.step:0;
     roomId=resume?String(previous.roomId||''):'';
+    guidedAttacks=resume?Math.min(2,Math.max(0,Number(previous.guidedAttacks)||0)):0;
+    endTurnLearned=resume&&previous.endTurnLearned===true;
     // A browser refresh physically closes the previous result screen.
     // Requiring its now-gone button would strand returning new players.
     const battleVisible=visible(document.querySelector('#tactical-combat'));
@@ -155,7 +161,16 @@
   };
   window.addEventListener('qingyun:tactical-tutorial', event => {
     const detail = event.detail || {};
-    if (!account || detail.uid !== account || detail.kind !== events[step]) return;
+    if (!account || detail.uid !== account) return;
+    // The victory stage also teaches ending a round once; keep persisted stage
+    // numbers stable and let a real victory override any unfinished hint.
+    if(step===8 && (detail.kind==='attacked'||detail.kind==='ended')){
+      if(detail.stage!==1||!roomId||detail.roomId!==roomId||endTurnLearned)return;
+      if(detail.kind==='attacked')guidedAttacks=Math.min(2,guidedAttacks+1);
+      else {if(needsEndTurn())endTurnLearned=true;guidedAttacks=0;}
+      persist('pending');hide();tick();return;
+    }
+    if(detail.kind !== events[step]) return;
     if (step===0) {
       if(detail.stage!==1 || !detail.roomId)return;
       roomId=detail.roomId;
@@ -169,6 +184,7 @@
     if (step===stages.length-1){finish();return;}
     // Step 4 is a retired, persisted legacy index. A verified answer now
     // goes directly to movement; all subsequent stage numbers stay stable.
+    if(step===7)guidedAttacks=1;
     step=step===3?5:step+1;
     persist('pending');
     hide();
