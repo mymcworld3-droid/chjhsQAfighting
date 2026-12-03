@@ -35,7 +35,7 @@ function createRpc({db,uid,send,hub=null,generateQuestion=null,guard=policy.guar
     if(!object(body))fail('切磋請求格式錯誤');
     if(method==='capabilities')return {enabled:true,powerModes:['fair'],pilot:ACTIVE.pilot,websocket:true};
     if(method==='question'){
-      if(!generateQuestion||!exact(body,['matchId','seatId'])||!validMatch(body.matchId)||!validSeat(body.seatId))fail('切磋出題請求格式錯誤');
+      if(!generateQuestion||!exact(body,['matchId','seatId','prefetchRound'])||!validMatch(body.matchId)||!validSeat(body.seatId)||(body.prefetchRound!==undefined&&(!Number.isSafeInteger(body.prefetchRound)||body.prefetchRound<1)))fail('切磋出題請求格式錯誤');
       return generateQuestion(body);
     }
     if(method==='room'){
