@@ -444,7 +444,10 @@ test('D1 separate instances atomically select one shared question and return ide
 });
 
 test('prefetch shares exactly one future slot while first question and private answers stay untouched',async()=>{
-  const h=await setup(),a=await h.question('u1','first'),b=await h.question('u2','first');
+  const h=await setup();
+  const generationCount=()=>['u1','u2'].reduce((n,uid)=>n+(h.db.records.get('sparringRateLimits/'+require('node:crypto').createHash('sha256').update(JSON.stringify([uid,'quiz-generate'])).digest('hex'))?.count||0),0);
+  const baseline= generationCount();
+  const a=await h.question('u1','first'),b=await h.question('u2','first');
   const payload=uid=>({...h.inputs[uid],prefetchRound:1});
   const [x,y]=await Promise.all(['u1','u2'].map(uid=>V.prepare(h.db,uid,payload(uid),h.opts)));
   assert.equal([x,y].filter(v=>v.leaseId).length,1);
@@ -468,7 +471,7 @@ test('prefetch shares exactly one future slot while first question and private a
   const peerNext=(await V.prepare(h.db,peer,h.inputs[peer],h.opts)).pending;
   assert.equal(next.q,peerNext.q);assert.deepEqual(next.opts,peerNext.opts);assert.notEqual(next.id,peerNext.id);
   assert.ok(!('answerIndex' in next)&&!('explanation' in next));
-  assert.equal([...h.db.records].filter(([k])=>k.startsWith('sparringRateLimits/')).reduce((n,[,v])=>n+v.count,0),2);
+  assert.equal(generationCount()-baseline,2,'only two shared quiz generations; room and invitation rate counters are unrelated');
 });
 test('failed prefetch releases only its own lease; stale round cannot generate or overwrite a new question',async()=>{
   const h=await setup();
