@@ -29,6 +29,19 @@ async function main(){
     for(const p of [a,b]){await p.at('[data-sp="ready"]:enabled').click();await p.at('[data-sp="ready"]').filter({hasText:'取消準備'}).waitFor();}
     await a.at('[data-sp="start"]:enabled').click();
     for(const p of [a,b])await p.at('[data-sp="battle-preview"]:visible').click();
+    // Hold both players on question one until the shared next slot is stored.
+    // This verifies actual background preparation, not just faster auto-next.
+    const roomForPreload=(await f.rooms.perform(f.db,'u1',{action:'status'})).room;
+    for(let i=0;i<100;i++){
+      const snap=await f.db.doc(f.rooms.COLLECTIONS.matches+'/'+roomForPreload.matchId).get();
+      if(snap.data()?.quiz?.sharedQuestions?.questions?.[1])break;
+      await new Promise(r=>setTimeout(r,50));
+    }
+    const preloaded=(await f.db.doc(f.rooms.COLLECTIONS.matches+'/'+roomForPreload.matchId).get()).data().quiz;
+    assert.ok(preloaded.sharedQuestions.questions[1],'second shared slot must be ready before either answer');
+    assert.ok(preloaded.players.every(p=>p.answered===0));
+    assert.equal(f.generated,2);
+    console.log('Second shared question preloaded while both players are still on their first.');
     const questions=[];
     for(let slot=0;slot<2;slot++){
       for(const p of [a,b]){
