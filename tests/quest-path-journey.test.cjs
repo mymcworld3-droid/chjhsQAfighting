@@ -11,7 +11,7 @@ test('journey groups every available quest exactly once and only active quest is
  assert.equal(s.pathTotal,s.pathRows.length);
 });
 test('completed stage remains inspectable and legacy claims preserve next quest',()=>{
- const first=R.PATH.slice(0,4).map(q=>q.id);
+ const first=R.pathPrerequisites(20,{}).map(q=>q.id);
  const s=R.view({stats:{totalScore:30}},{pathClaimed:first},'2026-11-26');
  const j=J.journey(s,R.PATH);
  assert.equal(j.groups[0].done,true);
@@ -20,12 +20,12 @@ test('completed stage remains inspectable and legacy claims preserve next quest'
 });
 
 test('stage unlock labels match active gates and permanent access without inventing high-realm modes',()=>{
- assert.equal(J.unlocks('path-qi-five').length,4);
+ assert.equal(J.unlocks('path-qi-five').length,3);
  assert.equal(J.unlocks('path-foundation',{score:19,accessScore:19})[0].unlocked,false);
  assert.equal(J.unlocks('path-foundation',{score:19,accessScore:20})[0].unlocked,true);
  assert.equal(J.unlocks('path-mahayana',{score:1319,accessScore:1920})[0].unlocked,false);
  assert.equal(J.unlocks('path-mahayana',{score:1320})[0].unlocked,true);
- assert.deepEqual(J.unlocks('path-golden',{score:1000}),[]);
+ assert.equal(J.unlocks('path-golden',{score:1000}).length,2);
 });
 
 test('every journey emblem uses the canonical atlas realm glyph',()=>{
@@ -33,4 +33,5 @@ test('every journey emblem uses the canonical atlas realm glyph',()=>{
  const j=J.journey(s,R.PATH);
  assert.deepEqual(j.groups.map(g=>g.realmIcon),['煉氣','築基','金丹','元嬰','化神','煉虛','合體','渡劫','半仙','真仙']);
  assert.equal(j.groups.at(-1).name,'仙道精進');
+ assert.equal(j.groups.at(-1).locked,true);
 });
