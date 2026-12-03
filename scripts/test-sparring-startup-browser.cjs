@@ -57,6 +57,27 @@ async function main(){
     }
     assert.notEqual(questions[0],questions[1]);assert.equal(f.generated,2,'one generation per shared slot');
     for(const p of [a,b])await p.at('#tactical-combat [data-modal]').waitFor({state:'hidden'});
+    // Exercise the actual next-round transition without pressing charge or
+    // injecting the next quiz. Both players complete their action windows.
+    await a.at('#tactical-combat [data-end]:enabled').click();
+    await b.at('#tactical-combat [data-end]:enabled').click();
+    const secondRound=[];
+    for(let slot=0;slot<2;slot++){
+      for(const p of [a,b])await p.at('#tactical-combat [data-pair-entry="'+slot+'"] [data-choice]:enabled').first().waitFor();
+      const stem=await a.at('[data-question-text]').textContent();
+      assert.equal(stem,await b.at('[data-question-text]').textContent());
+      assert.deepEqual(await a.at('[data-choice]').allTextContents(),await b.at('[data-choice]').allTextContents());
+      assert.ok(!questions.includes(stem),'new round must not reuse a previous slot');
+      secondRound.push(stem);
+      await a.at('[data-choice]').filter({hasText:'3'}).click();
+      await a.at('[data-qy-verdict="correct"]').waitFor();
+      await b.at('[data-choice]').filter({hasText:'1'}).click();
+      await b.at('[data-qy-verdict="wrong"]').waitFor();
+    }
+    assert.notEqual(secondRound[0],secondRound[1]);
+    assert.equal(f.generated,4,'two rounds each generate exactly two shared questions');
+    for(const p of [a,b])await p.at('#tactical-combat [data-modal]').waitFor({state:'hidden'});
+    console.log('Second round automatically opens for both players; shared questions, independent correct/wrong feedback and return passed.');
     // Advance only the isolated server clock through the real turn-limit
     // settlement; leaving an active room intentionally cancels a match.
     const room=(await f.rooms.perform(f.db,'u1',{action:'status'})).room;
