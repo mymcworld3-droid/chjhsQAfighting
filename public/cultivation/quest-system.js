@@ -288,6 +288,11 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       const result = await request('/api/quests');
       if (getMainUser()?.uid !== uid) return;
       serverSnapshot = result.quests;
+      const player=window.getCurrentUserData?.();
+      if(player?.stats&&result.balances?.realmPathImmortalReady===true&&player.stats.realmPathImmortalReady!==true){
+        player.stats.realmPathImmortalReady=true;
+        window.dispatchEvent(new Event('xiuxian:immortals-updated'));
+      }
       projectClaims();
       if(loadError){loadError=''; status('');}
     } catch (e) {
