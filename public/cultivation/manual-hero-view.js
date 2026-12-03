@@ -119,7 +119,7 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
       </div>
       ${book.refinement?`<small class="manual-hero-weapon-copies">精煉 ${fmt(book.refinement)} 星 · 本武器傷害 +${globalThis.QAManuals?.refinementPercent(book.refinement)??book.refinement*5}%</small>`:''}
     </div>
-    <div class="manual-polish-benefit ${maxed?'is-active':''}"><i class="fa-solid fa-star" aria-hidden="true"></i><div><strong>修煉增益</strong><small>永久修為加成 · ${maxed?'已啟用':'Lv. 20 啟用'}</small></div><b>+30%</b></div>
+    <div class="manual-polish-benefit ${maxed?'is-active':''}"><i class="fa-solid fa-star" aria-hidden="true"></i><div><strong>修煉增益</strong><small>永久修為加成 · ${maxed?'已啟用':'Lv. 20 啟用'}</small></div><b>+100%</b></div>
     <div class="manual-polish-section manual-polish-milestones"><strong>招式領悟</strong>${growth}
       <small class="manual-polish-learned">${learnedCount===book.skills.length?'三式皆已領悟':'已領悟 '+learnedCount+' / '+book.skills.length+' 式'}</small>
       ${nextNote?`<small class="manual-hero-next-inline">${esc(nextNote)}</small>`:''}
@@ -145,7 +145,7 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
             ${weaponMode?globalThis.QAWeaponPresentation.masteryMarkup(book):''}
             ${growth}
             ${nextNote?`<small class="manual-hero-next-inline">${esc(nextNote)}</small>`:''}
-            <small class="manual-hero-mastery-footnote">Lv.1、5、10 領悟招式；${visual.level>=20?'已啟用：永久修為 +30%':'Lv.20 永久修為 +30%'}</small>`}
+            <small class="manual-hero-mastery-footnote">Lv.1、5、10 領悟招式；${visual.level>=20?'已啟用：永久修為 +100%':'Lv.20 永久修為 +100%'}</small>`}
           </div>
 ${weaponMode?'':`<div class="manual-hero-actions">${action}
             ${upgrade?'<span class="manual-hero-tip">靈石只可升至 Lv.10；之後需戰鬥修煉</span>':''}
