@@ -511,10 +511,11 @@ async function upgradeSkill(){
 async function settle(tx,db,s,userOverrides={}){
   const updates={};if(s.status!=='finished')return updates;
   const people=s.actors.filter(a=>!a.bot&&!s.rewarded.includes(a.uid));
-  const [users,pointers,manualRecords]=await Promise.all([
+  const [users,pointers,manualRecords,questRecords]=await Promise.all([
     Promise.all(people.map(a=>tx.get(db.collection('users').doc(a.uid)))),
     Promise.all(people.map(a=>tx.get(db.collection(PLAYERS).doc(a.uid)))),
-    Promise.all(people.map(a=>tx.get(db.collection(MANUALS).doc(a.uid))))
+    Promise.all(people.map(a=>tx.get(db.collection(MANUALS).doc(a.uid)))),
+    Promise.all(people.map(a=>tx.get(db.collection('questStates').doc(a.uid))))
   ]);
   people.forEach((a,i)=>{
     const u=userOverrides[a.uid]||exists(users[i]);if(!u)return;const reward=rewardFor(s,a,u);
@@ -568,7 +569,7 @@ async function settle(tx,db,s,userOverrides={}){
     }
     if(manualChanged)tx.set(manualRef,manuals);
     if(reward)patch['stats.gold']=Rules.num(u.stats?.gold)+reward.gold;
-    if(reward||weaponCleared)Object.assign(patch,RealmGate.patch(u.stats,Rules.num(u.stats?.totalScore)+(reward?.cultivation||0),gatePointer));
+    if(reward||weaponCleared)Object.assign(patch,RealmGate.patch(u.stats,Rules.num(u.stats?.totalScore)+(reward?.cultivation||0),gatePointer,exists(questRecords[i])||{}));
     if(reward&&s.mode==='pvp'){
       patch.questProgress=recordEvent(u.questProgress,'battle');
       patch['stats.battleMatches']=Rules.num(u.stats?.battleMatches)+1;
@@ -1025,7 +1026,8 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
       }
       const desired=Math.max(0,previousScore+cultivation);
       const gatePointer=RealmGate.needsRead(stats,desired)?exists(await tx.get(db.collection(PLAYERS).doc(uid))):null;
-      Object.assign(patch,RealmGate.patch(stats,desired,gatePointer));
+      const questState=RealmGate.needsRead(stats,desired)?exists(await tx.get(db.collection('questStates').doc(uid))):null;
+      Object.assign(patch,RealmGate.patch(stats,desired,gatePointer,questState||{}));
       patch['stats.lastQuizAnswer']={
         question:String(q.q).normalize('NFC').replace(/\s+/g,' ').trim().slice(0,1500),
         isCorrect:correct,scoreBefore:previousScore,scoreAfter:patch['stats.totalScore'],
