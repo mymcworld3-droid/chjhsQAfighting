@@ -48,7 +48,7 @@ const ticketQuests = rules.PATH.filter(q=>q.reward.weaponDungeonTicket);
 const beforeQuest = id => ({ version: 2, pathClaimed: rules.PATH.slice(0, rules.PATH.findIndex(q => q.id === id)).map(q => q.id) });
 const withBattleProgress = db => db.docs.set(dungeonWallet,{trial:{best:10,stage:11},weaponDungeonV1:{tickets:0,grantDay:W.day(now.getTime()),clears:[28]}});
 test('new path excludes retired activities and awards no dungeon tickets', () => {
-  assert.equal(rules.PATH.length,25);
+  assert.equal(rules.PATH.length,24);
   assert.ok(rules.PATH.every(q=>q.metric!=='raid'&&q.metric!=='dongtian'&&!Object.keys(q.reward.materials).length));
   assert.deepEqual(ticketQuests,[]);
   assert.equal(rules.PATH.filter(q=>q.metric==='story').length,0);
@@ -71,7 +71,7 @@ test('complete path grants no tickets, retains existing draw tickets and prevent
   }
   assert.equal(tickets(db),4);assert.equal(db.docs.get('users/u1').soulboundDrawTickets,7);
   const final=await questTransaction(db,'u1',null,now);
-  assert.equal(final.quests.path,null);assert.equal(final.quests.pathCompleted,25);
+  assert.equal(final.quests.path,null);assert.equal(final.quests.pathCompleted,24);
   assert.deepEqual(final.quests.pathTicketRewards,[]);
 });
 test('concurrent milestone claims award exactly once',async()=>{
@@ -88,7 +88,7 @@ test('old paid and retired IDs are preserved but not shown or re-awarded',async(
   const db=fakeDb(sample(),state);seedTickets(db);
   const first=await questTransaction(db,'u1',null,now);
   assert.equal(first.quests.path.id,'path-trial-first');
-  assert.equal(first.quests.pathCompleted,15);
+  assert.equal(first.quests.pathCompleted,14);
   assert.deepEqual(first.quests.pathTicketRewards,[]);
   assert.equal((await questTransaction(db,'u1',{kind:'path',id:'path-foundation'},now)).awarded,false);
   assert.equal(tickets(db),0);
@@ -286,10 +286,10 @@ test('story playback and old story receipts are independent of the active path',
 test('legacy numeric indices preserve receipts and skip removed story quests',()=>{
   const user=sample();
   const a=rules.view(user,{pathIndex:8,dailyDate:date,dailyClaimed:['daily-solo-three']},date);
-  assert.equal(a.pathCompleted,6);
+  assert.equal(a.pathCompleted,5);
   assert.equal(a.path.id,'path-trial-first');
   assert.equal(a.daily.find(q=>q.id==='daily-solo-three').claimed,true);
-  assert.equal(rules.view(user,{pathIndex:21},date).pathCompleted,15);
+  assert.equal(rules.view(user,{pathIndex:21},date).pathCompleted,14);
 });
 
  test('optional Dongtian activity never appears as an active quest or grants quest rewards',async()=>{
@@ -375,4 +375,17 @@ test('settings-only path task is retired without erasing receipts or blocking cu
  for(const id of ids)assert.equal((await questTransaction(db,'u1',{kind:'path',id},now)).awarded,true);
  assert.ok(db.docs.get('questStates/u1').pathClaimed.includes('path-scope'));
  assert.ok((await questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now)).promotion);
+});
+
+test('retired duel path task does not block Golden Core promotion and old receipts remain',async()=>{
+ const player=sample();player.stats.totalScore=79;player.stats.realmDungeonGateV1={version:2,manualPromotion:true,highestScore:20,reserve:1};
+ const needed=rules.pathPrerequisites(80,{}).map(q=>q.id);
+ assert.ok(!needed.includes('path-duel'));
+ const db=fakeDb(player,{pathClaimed:needed});
+ const v=await questTransaction(db,'u1',null,now);
+ assert.ok(v.quests.pathRows.every(q=>q.metric!=='battle'));
+ assert.equal(v.quests.realmGate.next.ready,true);
+ await assert.rejects(questTransaction(db,'u1',{kind:'path',id:'path-duel'},now),/找不到/);
+ assert.ok((await questTransaction(db,'u1',{kind:'promote',id:'path-golden'},now)).promotion);
+ assert.ok(rules.normalizeState({pathClaimed:['path-duel']}).pathClaimed.includes('path-duel'));
 });
