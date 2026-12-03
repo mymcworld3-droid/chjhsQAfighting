@@ -62,17 +62,17 @@ function meditationReward(score, streak, correct, total = MEDITATION_QUESTION_CO
 
 // 共修獎勵以出關時的境界固定，與連續天數、法寶倍率分開。
 const MEDITATION_COOP_STEPS = Object.freeze([
-  { stars:3, gold:1, fragments:0, raidTickets:0, drawTickets:0 },
-  { stars:6, gold:1, fragments:1, raidTickets:0, drawTickets:0 },
-  { stars:9, gold:2, fragments:0, raidTickets:0, drawTickets:0 },
-  { stars:12, gold:1, fragments:2, raidTickets:0, drawTickets:0 },
-  { stars:15, gold:1, fragments:0, raidTickets:1, drawTickets:1 }
+  { stars:3, gold:1, cultivation:0, weaponDungeonTicket:0 },
+  { stars:6, gold:1, cultivation:1, weaponDungeonTicket:0 },
+  { stars:9, gold:2, cultivation:0, weaponDungeonTicket:0 },
+  { stars:12, gold:1, cultivation:2, weaponDungeonTicket:0 },
+  { stars:15, gold:1, cultivation:0, weaponDungeonTicket:1 }
 ].map(Object.freeze));
 function meditationCoopReward(score, stars) {
   const step = MEDITATION_COOP_STEPS.find(row => row.stars === stars);
   if (!step) return null;
   const base = DAILY_MEDITATION_REALMS.filter(row => Number(score) >= row.min).at(-1) || DAILY_MEDITATION_REALMS[0];
-  return { gold:base.gold * step.gold, fragments:step.fragments, raidTickets:step.raidTickets, drawTickets:step.drawTickets };
+  return { gold:base.gold * step.gold, cultivation:step.cultivation, weaponDungeonTicket:step.weaponDungeonTicket };
 }
 function rankMeditators(rows) {
   const timing = row => Number.isFinite(row.answerTimeMs) && row.answerTimeMs >= 0 ? row.answerTimeMs : Infinity;
