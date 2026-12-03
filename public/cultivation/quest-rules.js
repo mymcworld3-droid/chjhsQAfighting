@@ -48,7 +48,7 @@
   // Retain old story receipts for migration only. Story playback is independent of path tasks.
   const RETIRED_STORY_IDS = ['path-story-prologue-enter-sect','path-story-qi-five-dongtian'];
   // Legacy IDs remain in the migration catalog, never in the new active chain.
-  const RETIRED_PATH = new Set(['path-raid-one','path-raid-three','path-raid-ten','path-duel-five','path-cave']);
+  const RETIRED_PATH = new Set(['path-scope','path-raid-one','path-raid-three','path-raid-ten','path-duel-five','path-cave']);
   // Lifetime successful weapon-dungeon clears, not attempts or ticket consumption.
   const DUNGEON_GATES = Object.freeze([
     {id:'path-weapon-dungeon-first',realm:'金丹',score:80,clears:1,before:'path-golden',gold:250},
