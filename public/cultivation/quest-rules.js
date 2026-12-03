@@ -68,8 +68,8 @@
     return [p,...Object.values(p?.byDungeon||{})].reduce((sum,d)=>sum+(Array.isArray(d?.clears)?d.clears.reduce((n,v)=>n+number(v),0):0),0);
   }
   const PATH_AFTER = {
-    'path-foundation': [quest('path-trial-first','初戰靈獸','成功通過問道試煉第 1 關。','trialStage',1,120,0,'trial')],
-    'path-golden': [quest('path-trial-five','破境試煉','成功通過問道試煉第 5 關。','trialStage',5,220,1,'trial')],
+    'path-foundation': [quest('path-trial-first','初戰靈獸','成功通過問道試煉第 1 關。','trialStage',1,120,0,'trial'),quest('path-weapon-level-five-one','初煉靈兵','持有至少 1 件 Lv.5 或以上的武器。','weaponLevelFive',1,150,0,'weaponTraining')],
+    'path-golden': [quest('path-trial-five','破境試煉','成功通過問道試煉第 5 關。','trialStage',5,220,1,'trial'),quest('path-weapon-level-five-two','雙兵精修','持有至少 2 件不同的 Lv.5 或以上武器。','weaponLevelFive',2,250,0,'weaponTraining')],
     'path-nascent': [quest('path-trial-ten','十關問道','成功通過問道試煉第 10 關。','trialStage',10,360,2,'trial')]
   };
   const SCORE_TARGETS=Object.freeze({'path-qi-five':20,'path-foundation':80,'path-golden':120,'path-nascent':240,'path-spirit':480,'path-void':840,'path-union':1320,'path-mahayana':1920,'path-tribulation':1920,'path-immortal':2640});
@@ -210,7 +210,8 @@
       weeklyClaimed:raw?.weeklyKey===weekKey(date)&&Array.isArray(raw.weeklyClaimed)
         ? raw.weeklyClaimed.filter(id=>WEEKLY.some(q=>q.id===id)) : [] };
   }
-  function progressValue(q, user, p, kind, date, verifiedTrial = null, battleProgress = null) {
+  function progressValue(q, user, p, kind, date, verifiedTrial = null, battleProgress = null, weaponLevelFive = 0) {
+    if(kind==='path'&&q.metric==='weaponLevelFive')return number(weaponLevelFive);
     if (kind === 'path' && q.metric === 'trialStage') return number(battleProgress?.trial?.best);
     if (kind === 'path' && q.metric === 'weaponDungeonClear') return dungeonClearCount(battleProgress);
     if (kind === 'weekly') {
@@ -233,10 +234,10 @@
     if (kind === 'path' && q.metric === 'raid' && user?.raidProgress?.['shen-qingshuang']?.firstVictoryRoomId) return Math.max(1, p.totals.raid);
     return kind !== 'path' ? p.daily.counts[q.metric] : p.totals[q.metric];
   }
-  function view(user = {}, rawState = {}, date = dateKey(), verifiedTrial = null, battleProgress = null, immortal = false) {
+  function view(user = {}, rawState = {}, date = dateKey(), verifiedTrial = null, battleProgress = null, immortal = false, weaponLevelFive = 0) {
     const p = normalizeProgress(user.questProgress, date), state = normalizeState(rawState, date);
     function row(q, kind, claimed = false) {
-      const current = Math.min(q.target, progressValue(q, user, p, kind, date, verifiedTrial, battleProgress));
+      const current = Math.min(q.target, progressValue(q, user, p, kind, date, verifiedTrial, battleProgress, weaponLevelFive));
       const realmStage=kind==='path'?PATH_STAGE[q.id]:null;
       const realmLocked=!!realmStage&&!claimed&&(realmStage.id==='path-immortal'?!immortal||user.stats?.realmPathImmortalReady!==true||attainedPathScore(user.stats)<1920||pathPrerequisites(2640,state).length>0:attainedPathScore(user.stats)<realmStage.score);
       const locked = realmLocked || number(user?.stats?.totalScore) < q.minScore;
