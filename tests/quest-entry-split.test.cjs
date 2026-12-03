@@ -106,3 +106,13 @@ test('task claims show a queued modal only for confirmed server awards; home cla
  const supplemental=await run('path',{supplemental:true});
  assert.deepEqual(JSON.parse(supplemental.calls.find(c=>c[0]==='modal')[1].receiptId),['quest','path','mission','path',true]);
 });
+
+test('path uses a bounded flex scroller, compact dark reward amounts and no inline receipt',()=>{
+ const css=read('public/styles/quest-system.css');
+ assert.match(css,/#page-path \.quest-scroll\{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden/);
+ assert.match(css,/#page-path \.quest-path-layout\{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden/);
+ assert.match(css,/#page-path #quest-reward-receipt\{display:none!important\}/);
+ assert.match(css,/#page-path \.path-task-rewards \.mr-reward-amount\{[^}]*color:#422c17/);
+ assert.match(css,/#page-path \.path-stage-detail\{position:static;top:auto\}/);
+ assert.match(ui,/receipt\.innerHTML=pathVisible\(\)\?'':/);
+});
