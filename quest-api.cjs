@@ -46,14 +46,21 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
       state.commissionIds = state.commissionIds.map(id => id === 'commission-raid' ? replacement : id);
       stateChanged = true;
     }
-    let awarded = false, reward = null, dungeonProgress;
+    let awarded = false, reward = null, dungeonProgress, promotion=null;
     // The same authoritative pointer records cleared trial stages and weapon dungeons.
     const dungeonPointer = dungeonSnap.exists ? dungeonSnap.data() : {};
     const group=educationCohort(user.profile?.educationLevel);
     const seats=group&&Number(user.stats?.totalScore)>=1920?await Promise.all([...ROLE_IDS].map(role=>tx.get(db.collection('worldImmortals').doc(group+'__'+role)))):[];
     const immortal=seats.some(s=>s.exists&&s.data()?.uid===uid&&s.data()?.cohort===group);
     if (request?.kind === 'path') dungeonProgress = WeaponDungeons.progress(dungeonPointer.weaponDungeonV1, now.getTime());
-    if (request) {
+    if(request?.kind==='promote'){
+      const next=RealmGate.promote(user.stats,state,request.id,immortal);
+      if(!next)throw error('晉升條件尚未完成，請重新同步仙道');
+      const rank=[0,1,5,9,13,17,20,26,33,40,120,240,480,840,1320,1920].findLastIndex(x=>x<=next.score);
+      const patch={'stats.totalScore':next.score,'stats.realmDungeonGateV1':next.state,'stats.rankLevel':next.immortal?16:rank,...(next.immortal?{'stats.realmPathImmortalReady':true}:{})};
+      tx.update(userRef,patch);user.stats={...user.stats,totalScore:next.score,rankLevel:patch['stats.rankLevel'],realmDungeonGateV1:next.state,...(next.immortal?{realmPathImmortalReady:true}:{})};
+      promotion={from:next.from,to:next.to};
+    }else if (request) {
       if (!['path', 'daily', 'commission', 'weekly'].includes(request.kind)) throw error('任務類型無效', 400);
       if (['daily','commission'].includes(request.kind) && request.date !== date)
         throw error('今日委託已跨日，請重新查看今日任務');
@@ -106,21 +113,23 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
           state.weeklyKey = rules.weekKey(date);
           state.weeklyClaimed.push(request.id);
         } else state.dailyClaimed.push(request.id);
-        if(rules.pathPrerequisites(2640,state).length===0){patch['stats.realmPathImmortalReady']=true;user.stats.realmPathImmortalReady=true;}
         tx.update(userRef, patch);
         stateChanged = true;
         awarded = true;
       }
     }
-    const immortalReady=rules.pathPrerequisites(2640,state).length===0;
-    if(immortalReady&&user.stats?.realmPathImmortalReady!==true){
-      tx.update(userRef,{'stats.realmPathImmortalReady':true});
-      user.stats={...(user.stats||{}),realmPathImmortalReady:true};
+    // Normalize legacy accounts on read without promoting them automatically.
+    if(!request&&!user.stats?.realmDungeonGateV1?.manualPromotion){
+      const next=RealmGate.apply(user.stats,user.stats?.totalScore);
+      const rank=[0,1,5,9,13,17,20,26,33,40,120,240,480,840,1320,1920].findLastIndex(x=>x<=next.score);
+      tx.update(userRef,{'stats.totalScore':next.score,'stats.realmDungeonGateV1':next.state,'stats.rankLevel':rank});
+      user.stats={...user.stats,totalScore:next.score,realmDungeonGateV1:next.state,rankLevel:rank};
     }
+    const immortalReady=user.stats?.realmPathImmortalReady===true;
     if (stateChanged) tx.set(stateRef, state);
-    return { ok: true, awarded, reward, quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal),realmGate:RealmGate.status(user.stats,dungeonPointer,state)},
+    return { ok: true, awarded, reward, ...(promotion?{promotion}:{}), quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal)},
       ...(dungeonProgress ? { weaponDungeonTickets: dungeonProgress.tickets } : {}),
-      balances: { gold: Math.max(0, Number(user.stats?.gold) || 0), totalScore: Math.max(0, Number(user.stats?.totalScore) || 0), ...(immortalReady?{realmPathImmortalReady:true}:{}) },
+      balances: { gold: Math.max(0, Number(user.stats?.gold) || 0), totalScore: Math.max(0, Number(user.stats?.totalScore) || 0), ...(user.stats?.realmDungeonGateV1?{realmDungeonGateV1:user.stats.realmDungeonGateV1}:{}), ...(immortalReady?{realmPathImmortalReady:true}:{}) },
       materials: Object.fromEntries(['raid-refine-key-ii', 'raid-refine-key-iii'].map(id => [id, Math.max(0, Number(user.materialSystem?.inventory?.[id]) || 0)])) };
   });
 }
