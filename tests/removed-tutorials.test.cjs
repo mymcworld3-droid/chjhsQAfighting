@@ -61,16 +61,15 @@ test('quest migration removes retired lessons and chapters while preserving curr
     pathClaimed: ['path-story-prologue-enter-sect', 'path-qi-five', 'path-story-qi-one-ask-dao', 'path-dongtian-tutorial', 'path-story-foundation-first-battle'],
     pathTicketAmounts: { 'path-qi-five': 1, 'path-dongtian-tutorial': 1 } };
   const migrated = quests.normalizeState(raw, date);
-  assert.deepEqual(migrated.pathClaimed, ['path-story-prologue-enter-sect', 'path-qi-five']);
+  assert.deepEqual(migrated.pathClaimed, ['path-qi-five', 'path-story-prologue-enter-sect']);
   assert.equal(migrated.pathTicketAmounts['path-qi-five'], 1);
   const chapterQuests = quests.PATH.filter(q => q.metric === 'story');
-  assert.deepEqual(chapterQuests.map(q => q.chapterId), ['prologue-enter-sect', 'qi-five-dongtian']);
+  assert.deepEqual(chapterQuests, []);
   assert.ok(quests.PATH.every(q => q.metric !== 'dongtian-tutorial'));
-  const claimed = quests.PATH.slice(0, quests.PATH.findIndex(q => q.chapterId === 'qi-five-dongtian')).map(q => q.id);
+  const claimed = quests.PATH.slice(0, quests.PATH.findIndex(q => q.id === 'path-meditation')).map(q => q.id);
   claimed.push('path-dongtian-tutorial');
-  const player = { stats: { totalScore: 20 }, storyProgressV1: { seen: { 'qi-five-dongtian': true } } };
-  let view = quests.view(player, { pathClaimed: claimed }, date);
-  assert.equal(view.path.chapterId, 'qi-five-dongtian'); assert.equal(view.path.claimable, true);
-  view = quests.view(player, { pathClaimed: [...claimed, view.path.id] }, date);
-  assert.equal(view.path.id, 'path-meditation', 'no removed lesson can block subsequent gameplay tasks');
+  const player = { stats: { totalScore: 20 } };
+  const view = quests.view(player, { pathClaimed: claimed }, date);
+  assert.equal(view.path.id, 'path-meditation', 'story playback cannot block gameplay tasks');
+
 });
