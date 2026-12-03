@@ -176,7 +176,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const player=window.getCurrentUserData?.();
     const score=Number(player?.stats?.totalScore)||0;
     const accessScore=window.getTrainingAccessScore?.()??score;
-    const modes=globalThis.QAPathJourney.unlocks(group.id,{score,accessScore});
+    const modes=globalThis.QAPathJourney.unlocks(group.id,{score,accessScore:group.locked?Math.min(accessScore,group.target-1):accessScore});
     const unlockMarkup=modes.length?modes.map(m=>`<div class="path-unlock-item${m.unlocked?' is-unlocked':' is-locked'}"><i class="fa-solid fa-${m.icon}" aria-hidden="true"></i><span>${esc(m.name)}</span><small>${m.planned?'尚未推出':m.unlocked?'已開放':'未解鎖'}</small></div>`).join(''):'<p class="path-unlock-empty">此境界暫無新增玩法</p>';
     const introMarkup=modes.filter(m=>m.description).map(m=>`<p class="path-mode-intro"><strong>${esc(m.name)}</strong>：${esc(m.description)}</p>`).join('');
     const next=s.realmGate?.next;
