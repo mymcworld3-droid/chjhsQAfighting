@@ -7,10 +7,10 @@
     { target: '#btn-home-start', title: '進入問道試煉', text: '點選「問道試煉」，進入你的第一場戰鬥。' },
     { target: '#tactical-combat [data-quiz]', title: '答題充能', text: '先按左側的「答題充能」，答題可以補充移動與攻擊需要的體力。' },
     { target: '#btn-giveup', title: '選擇學習範圍', text: '按「設定範圍」，選擇適合自己的年級、科目及章節，儲存後會返回這道試煉題目。' },
-    { target: '#option-btn-0', title: '完成第一題 · 答案 A', text: '教學首題的正確答案固定在 A。請選擇 A，查看解析後按「返回戰場」。' },
+    { target: '#option-btn-0', title: '完成第一題 · 答案 A', text: '教學首題的正確答案固定在 A。請選擇 A，答對後將立即返回戰場並開始移動教學。' },
     { target: '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]', title: '先認識攻擊按鈕', text: '右側行動指示已切至「攻擊」。請親自按一下「攻擊」按鈕，了解如何切換攻擊模式。' },
-    { target: '#tactical-combat canvas', title: '向右移動一格', text: '已切回移動模式。靈狼在你右方三格；請點選角色正右方的第一格，只移動一格，靠近靈狼。' },
-    { target: '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]', title: '再次選擇攻擊', text: '移動完成！請再按一次右側的「攻擊」按鈕，準備朝靈狼出招。' },
+    { target: '#tactical-combat canvas', title: '向右移動一格', text: '已補充體力並切換至移動模式。靈狼在你右方三格；請點選角色正右方的第一格，只移動一格，靠近靈狼。' },
+    { target: '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]', title: '選擇攻擊', text: '移動完成！請按右側的「攻擊」按鈕，準備朝靈狼出招。' },
     { target: '#tactical-combat canvas', title: '選擇靈狼方向', text: '靈狼現在位於你正右方兩格。點選右側紅色攻擊方向，對準靈狼發動攻擊！' },
     { target: '#tactical-combat canvas', title: '完成第一關', text: '已學會基本攻擊！接下來自由作戰，擊敗靈狼並完成第一關，再學習如何裝備技能。' },
     { target: '#tactical-combat [data-tutorial-collapse]', title: '收起戰場', text: '第一關通關了！請按結算畫面的「收起戰場」，回到宗門。' },
@@ -95,7 +95,7 @@
       layer.querySelector('[data-guide-skip]').onclick = finish;
       document.body.append(layer);
     }
-    layer.querySelector('small').textContent = '新手教學 · ' + (step + 1) + ' / ' + stages.length;
+    layer.querySelector('small').textContent = '新手教學 · ' + (step < 4 ? step + 1 : step) + ' / ' + (stages.length - 1);
     layer.querySelector('h2').textContent = stages[step].title;
     layer.querySelector('p').textContent = stages[step].text;
     position(target);
@@ -137,6 +137,7 @@
     tick();
   };
   window.cancelFirstAnswerGuide = cancel;
+  window.refreshFirstAnswerGuide = tick;
   window.firstAnswerGuideStep = uid => uid && uid === account ? step : -1;
   // A solo receipt authenticates the option multiset, not presentation order.
   // Move the signed correct choice to A without changing grading or question.
@@ -165,7 +166,9 @@
     if (step===8 && detail.won!==true)return;
     if (step===12 && detail.verified!==true)return;
     if (step===stages.length-1){finish();return;}
-    step+=1;
+    // Step 4 is a retired, persisted legacy index. A verified answer now
+    // goes directly to movement; all subsequent stage numbers stay stable.
+    step=step===3?5:step+1;
     persist('pending');
     hide();
     tick();
