@@ -1,4 +1,4 @@
-// Read-only stage layout. Server pathRows is authoritative; grouping never changes claim order.
+// Read-only stage layout. Server pathRows is authoritative; grouping only reflects actual realm access and independent task receipts.
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.QAPathJourney=api;})(globalThis,()=>{
  const milestones=[
  ['path-qi-five','煉氣','煉氣'],['path-foundation','築基','築基'],['path-golden','金丹','金丹'],
