@@ -7,29 +7,33 @@
     { target: '#btn-home-start', title: '進入問道試煉', text: '點選「問道試煉」，進入你的第一場戰鬥。' },
     { target: '#tactical-combat [data-quiz]', title: '答題充能', text: '先按左側的「答題充能」，答題可以補充移動與攻擊需要的體力。' },
     { target: '#btn-giveup', title: '選擇學習範圍', text: '按「設定範圍」，選擇適合自己的年級、科目及章節，儲存後會返回這道試煉題目。' },
-    { target: '#option-btn-0', title: '完成第一題 · 答案 A', text: '教學首題的正確答案固定在 A。請選擇 A，查看解析後按「返回戰場」。' },
+    { target: '#option-btn-0', title: '完成第一題 · 答案 A', text: '教學首題的正確答案固定在 A。請選擇 A，答對後將立即返回戰場並開始移動教學。' },
     { target: '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]', title: '先認識攻擊按鈕', text: '右側行動指示已切至「攻擊」。請親自按一下「攻擊」按鈕，了解如何切換攻擊模式。' },
-    { target: '#tactical-combat canvas', title: '向右移動一格', text: '已切回移動模式。靈狼在你右方三格；請點選角色正右方的第一格，只移動一格，靠近靈狼。' },
-    { target: '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]', title: '再次選擇攻擊', text: '移動完成！請再按一次右側的「攻擊」按鈕，準備朝靈狼出招。' },
+    { target: '#tactical-combat canvas', title: '向右移動一格', text: '已補充體力並切換至移動模式。靈狼在你右方三格；請點選角色正右方的第一格，只移動一格，靠近靈狼。' },
+    { target: '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]', title: '選擇攻擊', text: '移動完成！請按右側的「攻擊」按鈕，準備朝靈狼出招。' },
     { target: '#tactical-combat canvas', title: '選擇靈狼方向', text: '靈狼現在位於你正右方兩格。點選右側紅色攻擊方向，對準靈狼發動攻擊！' },
-    { target: '#tactical-combat canvas', title: '完成第一關', text: '已學會基本攻擊！接下來自由作戰，擊敗靈狼並完成第一關，再學習如何裝備技能。' },
+    { target: '#tactical-combat canvas', title: '擊殺這隻靈獸', text: '已學會基本攻擊！接下來運用移動與攻擊，擊殺眼前的靈狼。' },
     { target: '#tactical-combat [data-tutorial-collapse]', title: '收起戰場', text: '第一關通關了！請按結算畫面的「收起戰場」，回到宗門。' },
     { target: '#nav-training', title: '前往修煉', text: '點選下方的「修煉」，進入功法閣，準備裝備第一招。' },
     { target: '#manual-training-root [data-manual-pick-slot="0"]', title: '選擇技能槽', text: '點選第一個技能槽，開啟已領悟招式的選擇清單。' },
     { target: '#manual-training-root [data-manual-pick-skill], #manual-training-root [data-manual-guide-finish]', title: '裝備第一招', text: '選擇一招已領悟的技能並等候儲存成功。若已自動裝備，可按「確認已裝備」完成。' }
   ];
+  const endTurnGuide={target:'#tactical-combat [data-end]',title:'結束回合',text:'你已出手兩次！請點選閃動的「結束回合」，讓靈獸行動，下一回合再繼續戰鬥。'};
   const events = ['entered', 'question', 'scope-saved', 'answered', 'attack-selected', 'moved', 'attack-selected', 'attacked', 'stage-cleared', 'battle-closed', 'training-opened', 'slot-opened', 'skill-equipped'];
   let account = '', roomId = '', step = 0, timer = null, layer = null, scrolledStep = -1;
+  let guidedAttacks=0, endTurnLearned=false;
+  const needsEndTurn=()=>step===8&&guidedAttacks>=2&&!endTurnLearned;
+  const currentGuide=()=>needsEndTurn()?endTurnGuide:stages[step];
   const tutorialMove={x:2,y:3},tutorialEnemy={x:4,y:3};
   function read(uid) {
     try { return JSON.parse(localStorage.getItem(KEY + uid) || 'null'); } catch (_) { return null; }
   }
   function persist(status) {
     if (!account) return;
-    try { localStorage.setItem(KEY + account, JSON.stringify({ status, step, roomId })); } catch (_) {}
+    try { localStorage.setItem(KEY + account, JSON.stringify({ status, step, roomId, guidedAttacks, endTurnLearned })); } catch (_) {}
   }
   function hide() { layer?.remove(); layer = null; }
-  function cancel() { if (timer !== null) clearInterval(timer); timer = null; hide(); account = ''; roomId = ''; scrolledStep = -1; }
+  function cancel() { if (timer !== null) clearInterval(timer); timer = null; hide(); account = ''; roomId = ''; scrolledStep = -1; guidedAttacks=0; endTurnLearned=false; }
   function finish() {
     if (account) persist('done');
     window.showToast?.('好了，接下來開始盡情修煉吧！');
@@ -95,17 +99,18 @@
       layer.querySelector('[data-guide-skip]').onclick = finish;
       document.body.append(layer);
     }
-    layer.querySelector('small').textContent = '新手教學 · ' + (step + 1) + ' / ' + stages.length;
-    layer.querySelector('h2').textContent = stages[step].title;
-    layer.querySelector('p').textContent = stages[step].text;
+    layer.querySelector('small').textContent = '新手教學 · ' + (step < 4 ? step + 1 : step) + ' / ' + (stages.length - 1);
+    layer.querySelector('h2').textContent = currentGuide().title;
+    layer.querySelector('p').textContent = currentGuide().text;
+    layer.toggleAttribute('data-guide-map', !needsEndTurn() && (step === 5 || step === 7 || step === 8));
     position(target);
   }
   function tick() {
     if (!account) return;
     if (window.getCurrentUserData?.()?.uid !== account) { cancel(); return; }
     if (!available()) { hide(); return; }
-    const target = document.querySelector(stages[step].target);
-    if (!visible(target)) { hide(); return; }
+    const target = document.querySelector(currentGuide().target);
+    if (!visible(target) || (needsEndTurn() && target.disabled)) { hide(); return; }
     // Manual loadout cards can be below the fold on narrow phones. Bring
     // the real control into view once per stage, never every polling frame.
     if ((step === 9 || step >= 11) && scrolledStep !== step) {
@@ -127,6 +132,8 @@
       previous.step>=8&&previous.step<stages.length;
     step=resume?previous.step:0;
     roomId=resume?String(previous.roomId||''):'';
+    guidedAttacks=resume?Math.min(2,Math.max(0,Number(previous.guidedAttacks)||0)):0;
+    endTurnLearned=resume&&previous.endTurnLearned===true;
     // A browser refresh physically closes the previous result screen.
     // Requiring its now-gone button would strand returning new players.
     const battleVisible=visible(document.querySelector('#tactical-combat'));
@@ -137,6 +144,7 @@
     tick();
   };
   window.cancelFirstAnswerGuide = cancel;
+  window.refreshFirstAnswerGuide = tick;
   window.firstAnswerGuideStep = uid => uid && uid === account ? step : -1;
   // A solo receipt authenticates the option multiset, not presentation order.
   // Move the signed correct choice to A without changing grading or question.
@@ -153,7 +161,16 @@
   };
   window.addEventListener('qingyun:tactical-tutorial', event => {
     const detail = event.detail || {};
-    if (!account || detail.uid !== account || detail.kind !== events[step]) return;
+    if (!account || detail.uid !== account) return;
+    // The victory stage also teaches ending a round once; keep persisted stage
+    // numbers stable and let a real victory override any unfinished hint.
+    if(step===8 && (detail.kind==='attacked'||detail.kind==='ended')){
+      if(detail.stage!==1||!roomId||detail.roomId!==roomId||endTurnLearned)return;
+      if(detail.kind==='attacked')guidedAttacks=Math.min(2,guidedAttacks+1);
+      else {if(needsEndTurn())endTurnLearned=true;guidedAttacks=0;}
+      persist('pending');hide();tick();return;
+    }
+    if(detail.kind !== events[step]) return;
     if (step===0) {
       if(detail.stage!==1 || !detail.roomId)return;
       roomId=detail.roomId;
@@ -165,7 +182,10 @@
     if (step===8 && detail.won!==true)return;
     if (step===12 && detail.verified!==true)return;
     if (step===stages.length-1){finish();return;}
-    step+=1;
+    // Step 4 is a retired, persisted legacy index. A verified answer now
+    // goes directly to movement; all subsequent stage numbers stay stable.
+    if(step===7)guidedAttacks=1;
+    step=step===3?5:step+1;
     persist('pending');
     hide();
     tick();
