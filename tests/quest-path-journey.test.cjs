@@ -49,3 +49,14 @@ test('Foundation dungeon introduction and Golden mode release are accurate',()=>
  assert.equal(golden.find(x=>x.name==='沙盒探索').planned,true);
  assert.equal(golden.find(x=>x.name==='沙盒探索').unlocked,false);
 });
+
+test('actual realm remains the active stage when earlier rewards are unclaimed',()=>{
+ const ids=R.pathPrerequisites(20,{}).map(q=>q.id);
+ const snapshot=R.view({stats:{totalScore:20,realmDungeonGateV1:{version:2,manualPromotion:true,highestScore:20,reserve:0}}},{pathSatisfied:ids},'2026-11-26');
+ const j=J.journey({...snapshot,realmGate:{currentId:'path-foundation'}},R.PATH);
+ assert.equal(j.activeId,'path-foundation');
+ assert.equal(j.groups[0].completed,ids.length);
+ assert.equal(j.groups[0].claimed,0);
+ assert.equal(j.groups[0].done,true);
+ assert.ok(j.groups[0].rows.every(q=>q.claimable));
+});
