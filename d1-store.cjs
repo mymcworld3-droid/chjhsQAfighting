@@ -196,7 +196,9 @@ class Transaction {
       const pointerPath='tacticalBattlePlayers/'+path.slice(6);
       const pointer=RealmGate.needsRead(old.stats,desired)?
         (prepared.has(pointerPath)?prepared.get(pointerPath):(await this.get(this.db.doc(pointerPath))).data()):null;
-      const result=RealmGate.apply(old.stats,desired,pointer);
+      const questPath='questStates/'+path.slice(6);
+      const quests=RealmGate.needsRead(old.stats,desired)?(prepared.has(questPath)?prepared.get(questPath):(await this.get(this.db.doc(questPath))).data()):null;
+      const result=RealmGate.apply(old.stats,desired,pointer,quests||{});
       data.stats.totalScore=result.score;
       if(result.state)data.stats.realmDungeonGateV1=result.state;
       if(result.score<Number(desired)&&Number.isFinite(Number(data.stats.rankLevel))){
