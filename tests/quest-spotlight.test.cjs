@@ -8,7 +8,8 @@ const source = fs.readFileSync(path.join(__dirname, '../public/cultivation/quest
 function fixture() {
   let user = { uid: 'u1' }, day = '2026-10-17', week = '2026-10-12';
   const elements = new Map();
-  const document = { getElementById(id) {
+  const rootClasses=new Set();
+  const document = { documentElement:{classList:{toggle(name,value){if(value)rootClasses.add(name);else rootClasses.delete(name);}}}, getElementById(id) {
     if (!elements.has(id)) elements.set(id, { textContent: '', hidden: false,
       classes: new Set(), attributes: {}, classList: { toggle(name, value) {
         if (value) elements.get(id).classes.add(name); else elements.get(id).classes.delete(name);
@@ -20,13 +21,15 @@ function fixture() {
     authenticatedMainFetch() { throw Error('rendering must never fetch'); } });
   vm.runInContext(source.slice(source.indexOf('  let snapshot'), source.indexOf('  function mount()')) + `
     this.load = value => { snapshot = value; account = 'u1'; };
-    this.setBusy = value => { busy = value; };\n    this.claimKey = claimKey;
+    this.setBusy = value => { busy = value; };
+    this.setPromotion = value => { promoting=value; };
+    this.setServer = value => { serverSnapshot=value; };\n    this.claimKey = claimKey;
   `, ctx);
   const meter={hidden:true,max:1,value:0};
   document.getElementById('quest-spotlight').querySelector=selector=>selector==='.home-v2-quest-meter'?meter:null;
   const data = { date: day, weeklyKey: week, path: null, daily: [], commissions: [], weekly: [], pathTicketRewards: [] };
   ctx.load(data);
-  return { ctx, data, elements, meter, user: value => { user = value; },
+  return { ctx, data, elements, meter, rootClasses, user: value => { user = value; },
     rollover: () => { day = '2026-10-19'; week = '2026-10-19'; } };
 }
 const quest = (id, current, target = 10, extra = {}) => ({ id, title: id, current, target,
@@ -156,4 +159,24 @@ test('a later ready path task is recommended even if the first task is incomplet
  data.path=quest('first',0,10,{claimable:false});
  data.pathRows=[data.path,quest('later',10,10,{claimable:true}),quest('future',10,10,{locked:true,claimable:false})];
  assert.equal(ctx.recommendedQuest().q.id,'later');
+});
+
+test('promotion glow requires a current-account confirmed ready state and stops after settlement',()=>{
+ const {ctx,data,rootClasses,user}=fixture();
+ const flag='qa-realm-promotion-ready';
+ data.realmGate={next:{ready:true}};
+ ctx.syncQuestIndicator();
+ assert.equal(rootClasses.has(flag),false,'optimistic data cannot enable glow');
+ ctx.setServer(data);ctx.syncQuestIndicator();
+ assert.equal(rootClasses.has(flag),true);
+ ctx.setPromotion(true);ctx.syncQuestIndicator();
+ assert.equal(rootClasses.has(flag),false);
+ ctx.setPromotion(false);ctx.syncQuestIndicator();
+ assert.equal(rootClasses.has(flag),true);
+ ctx.setServer({...data,realmGate:{next:{ready:false}}});ctx.syncQuestIndicator();
+ assert.equal(rootClasses.has(flag),false);
+ ctx.setServer(data);user({uid:'u2'});ctx.syncQuestIndicator();
+ assert.equal(rootClasses.has(flag),false);
+ user(null);ctx.syncQuestIndicator();
+ assert.equal(rootClasses.has(flag),false);
 });
