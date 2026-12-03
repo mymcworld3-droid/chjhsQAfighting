@@ -1258,8 +1258,28 @@ async function main(){
             document.querySelector('.tc-arena canvas').dispatchEvent(
               new KeyboardEvent('keydown',{key:'0',bubbles:true}));
           });
+          // A short tap in the default movement mode must not open the seal panel.
+          await cell(quick,2,1);
+          assert.equal(await quick.locator('[data-seal-inspector-panel]').isVisible(),false);
+          assert.equal((await read(quick)).revision,before.revision);
           await clickWheelSector(quick.locator('[data-weapon-choice="0"]'));
           await clickWheelSector(quick.locator('[data-wheel-choice="manual:wind-slash"]'));
+          // A hold in attack mode must inspect rather than execute the selected skill.
+          for(const pointerType of ['touch','mouse']){
+            await quick.evaluate(async({pointerType,width,height})=>{
+              const canvas=document.querySelector('.tc-arena canvas'),r=canvas.getBoundingClientRect();
+              const g=QATacticalCamera.geometry(QATacticalCamera.create(),r.width,r.height,{x:0,y:0,width,height});
+              const clientX=r.left+g.ox+2.5*g.cell,clientY=r.top+g.oy+1.5*g.cell;
+              const dispatch=type=>canvas.dispatchEvent(new PointerEvent(type,{pointerId:92,pointerType,button:0,isPrimary:true,clientX,clientY,bubbles:true,cancelable:true}));
+              dispatch('pointerdown');await new Promise(resolve=>setTimeout(resolve,570));dispatch('pointerup');
+              canvas.dispatchEvent(new MouseEvent('click',{clientX,clientY,bubbles:true,cancelable:true}));
+            },{pointerType,width:mission.width,height:mission.height});
+            await quick.locator('[data-seal-inspector-panel]').waitFor({state:'visible'});
+            await quick.locator('[data-seal-inspector-panel] [data-seal-inspector-close]').click();
+            assert.equal((await read(quick)).revision,before.revision);
+            assert.equal((await read(quick)).objective.points[0].hp,2);
+            await quick.waitForTimeout(850);
+          }
           await cell(quick,2,1);
           await quick.waitForFunction(()=>document.querySelector('[data-energy-number]')?.textContent==='8');
           assert.equal((await read(quick)).objective.points[0].hp,1);
