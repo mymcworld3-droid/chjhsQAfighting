@@ -17,15 +17,15 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
   const today = () => Rules.meditationDateKey();
   const STATUS_CACHE_MS=60000;
   const QUESTION_TOTAL=Rules.MEDITATION_QUESTION_COUNT || 5;
-  let questionLoading=false, questionWork=null;
+  let questionLoading=false, questionWork=null, pendingAnswer=null;
   let account='', state=null, session=null, busy=false, generation=0, statusSequence=0, clock=null, lastStatusAt=0, statusRequest=null;
   function reconcile() {
     const id=uid();
-    if(id!==account){questionLoading=false;questionWork=null;globalThis.QAMeditationRewardFeedback?.clear();pauseClock();account=id;state=null;session=null;clock=null;busy=false;lastStatusAt=0;statusRequest=null;generation++;statusSequence++;node('daily-meditation-overlay')?.remove();}
+    if(id!==account){questionLoading=false;questionWork=null;pendingAnswer=null;globalThis.QAMeditationRewardFeedback?.clear();pauseClock();account=id;state=null;session=null;clock=null;busy=false;lastStatusAt=0;statusRequest=null;generation++;statusSequence++;node('daily-meditation-overlay')?.remove();}
     return id;
   }
   function notify(message) {const el=node('dm-status');if(el)el.textContent=message;else console.info('[閉關]',message);}
-  function setContent(html) {const el=node('dm-content');if(el){window.quizMathClear?.(el);el.innerHTML=html;el.closest('.dm-body')?.scrollTo?.({top:0});}const status=node('dm-status');if(status)status.textContent='';}
+  function setContent(html,{preserveScroll=false}={}) {const el=node('dm-content');if(el){const body=el.closest('.dm-body'),top=body?.scrollTop||0;window.quizMathClear?.(el);el.innerHTML=html;body?.scrollTo?.({top:preserveScroll?top:0});}const status=node('dm-status');if(status)status.textContent='';}
   function summary(items) {
     return '<div class="dm-summary">'+items.map(([label,value,tone='gold'])=>{
       const isGold=label==='個人靈石';
@@ -41,7 +41,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     try{localStorage.setItem(clockKey(),String(Math.floor(clock.total)));}catch(_){}
   }
   function resumeClock() {
-    if(!clock||clock.uid!==uid()||!node('daily-meditation-overlay')||session?.questionAnswered||document.hidden||navigator.onLine===false)return;
+    if(!clock||clock.uid!==uid()||!node('daily-meditation-overlay')||pendingAnswer||session?.date!==today()||session?.questionAnswered||document.hidden||navigator.onLine===false)return;
     if(clock.started===null)clock.started=performance.now();
   }
   function startClock(question) {
@@ -53,12 +53,12 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     resumeClock();
   }
   async function request(action,body={}) {
-    const id=uid();if(!id)throw new Error('請先登入再閉關。');
+    const id=uid(),version=generation;if(!id)throw new Error('請先登入再閉關。');
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
     try{
       const response=await authenticatedMainFetch('/api/meditation/'+action,{method:'POST',body:JSON.stringify(body),signal:controller.signal});
       const payload=await response.json().catch(()=>({}));
-      if(uid()!==id)throw new Error('帳號已切換，請重新開啟閉關。');
+      if(uid()!==id||generation!==version)throw new Error('帳號或閉關操作已切換，請重新同步。');
       if(!response.ok||payload.ok!==true)throw new Error(payload.error||'閉關同步暫時未完成，請重新同步。');
       return payload;
     }catch(error){if(error.name==='AbortError')throw new Error('閉關同步逾時，可重試原操作。');throw error;}
@@ -67,6 +67,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
   function applyEconomy(value) {
     const player=userData();if(!value||!player||uid()!==account)return;
     player.stats ||= {};player.stats.gold=value.gold;player.stats.totalScore=value.score;
+    if(value.realmGate)player.stats.realmDungeonGateV1=value.realmGate;
     player.soulboundDrawTickets=value.drawTickets;
     if(value.growthState)Growth.apply(player,value.growthState);
     if(value.raidTickets){player.raidTickets=value.raidTickets;window.dispatchEvent(new CustomEvent('xiuxian:raid-tickets-updated',{detail:{uid:account,ticketState:value.raidTickets}}));}
@@ -111,8 +112,12 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     syncPanel();
     if(render&&node('daily-meditation-overlay')){
       session=result.session;
+      if(!session||session.questionAnswered||pendingAnswer?.questionId!==session.question?.id)pendingAnswer=null;
       if(session&&!result.completed){renderQuestion();if(!session.question)await prepareCurrentQuestion();}else renderDashboard();
-    }else if(!busy&&node('daily-meditation-overlay')&&!session)renderDashboard();
+    }else if(!busy&&node('daily-meditation-overlay')){
+      if(result.completed||session?.date!==result.date){pauseClock();session=result.session;pendingAnswer=null;}
+      if(!session)renderDashboard(false);else if(render||session.date!==today())renderQuestion();
+    }
   }
   async function task(job) {
     if(busy)return;const id=reconcile();if(!id)return;
@@ -162,6 +167,8 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
       '.dm-checkpoint{border-color:#4e6579;background:#1a2939;color:#8299ae}.dm-milestone.is-reached:not(.is-claimable):not(.is-claimed) .dm-checkpoint{border-color:#72b5aa;background:#21433f;color:#b1e9d8}.dm-milestone.is-claimed .dm-checkpoint{background:#23453c;border-color:#7ebba5;color:#c2eddb}.dm-milestone.is-claimed small{color:#9ed5be}.dm-milestone p{color:#c1c8d2}.dm-milestone small{color:#9aaabe}.dm-board thead{background:#1c2b3f80}.dm-board th{color:#a6bfd4}.dm-board tr.is-me{background:#397c6e22}.dm-board tbody tr:first-child td:first-child{color:#e9ca84}.dm-board tbody tr:nth-child(2) td:first-child{color:#97d7c6}.dm-board tbody tr:nth-child(3) td:first-child{color:#ccb1e6}',
       '@keyframes dm-pulse{50%{box-shadow:0 0 64px #c49a465c,inset 0 0 45px #d7ac3955;transform:scale(1.025)}}@keyframes dm-spin{to{transform:rotate(360deg)}}',
       '@media(max-width:500px){.dm-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-top{padding:12px 15px}.dm-body{padding:13px}.dm-scene{min-height:125px}.dm-circle{width:88px;height:88px}.dm-circle:before{width:110px;height:110px}.dm-question{font-size:15px}.dm-summary strong{font-size:14px}.dm-start{min-height:78px;gap:12px;padding:16px 18px;margin-bottom:18px}.dm-start-label{font-size:22px;letter-spacing:.08em}.dm-start-symbol{flex-basis:40px;width:40px;height:40px;font-size:27px}}',
+      '.dm-body{touch-action:pan-y;scrollbar-gutter:stable}.dm-option:focus-visible{outline:2px solid #a5e0cf;outline-offset:2px}.dm-body #dm-status{position:sticky;bottom:0;background:#17252f;padding:8px 12px;border-radius:8px}.dm-body #dm-status:empty{display:none}',
+      '@media(max-width:600px){.dm-star-journey{margin-right:0;padding-top:20px}.dm-star-track{top:0}.dm-milestones{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dm-milestone{transform:none;padding:10px 5px;border:1px solid #729eaa38;border-radius:9px;background:#ffffff04}.dm-milestone:last-child{grid-column:1/-1}.dm-milestone .mr-reward-list{gap:4px;justify-content:center}.dm-milestone .mr-reward-item{min-width:0;max-width:100%}.dm-top-actions{gap:5px}.dm-top{flex:none}.dm-summary{gap:6px}}',
       '@media(prefers-reduced-motion:reduce){.dm-start{transition:none}.dm-start:disabled .dm-start-symbol{animation:none}}'
     ].join('\n');
     document.head.appendChild(el);
@@ -215,17 +222,19 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     }).join('')+'</div></div>';
     html+='<p class="dm-note">自己與互為好友的同門，答對一題各得一星；達到節點即可領獎，每日最多十五星。好友稍後出關仍會增加進度。元嬰碎精與本命法器抽獎券可提前累積，金丹境開放抽取。團本券已滿時，該券折為額外靈石。</p>';
     if(state.completed){
-      html+='<h3 class="dm-section-title">今日出關 · '+state.personalStars+' 星</h3>'+summary([['答對',globalThis.QAQuestionPresentation.scoreText(state.personalStars,personalTotal),'jade'],['正確率',globalThis.QAQuestionPresentation.accuracyText(state.personalStars,personalTotal),'jade'],['作答時間',duration(result.answerTimeMs),'blue'],['個人靈石','+'+(result.gold||0),'gold'],['個人元嬰碎精','+'+(result.fragments||0),'violet']]);
-      html+='<h3 class="dm-section-title">好友今日成績</h3><p class="dm-timing">全服每日使用同一組五題。星數優先，同星依作答時間排序。</p><table class="dm-board"><thead><tr><th>排名</th><th>同門</th><th>星數</th><th>作答時間</th></tr></thead><tbody>'+state.rankings.map(row=>'<tr'+(row.uid===uid()?' class="is-me"':'')+'><td>'+row.rank+'</td><td>'+esc(row.name)+(row.uid===uid()?'（你）':'')+'</td><td>'+row.stars+' / '+(row.total || QUESTION_TOTAL)+'</td><td>'+esc(duration(row.answerTimeMs))+'</td></tr>').join('')+'</tbody></table>';
+      html+='<h3 class="dm-section-title">今日出關 · '+state.personalStars+' 星</h3>'+summary([['答對',globalThis.QAQuestionPresentation.scoreText(state.personalStars,personalTotal),'jade'],['正確率',globalThis.QAQuestionPresentation.accuracyText(state.personalStars,personalTotal),'jade'],['作答時間',duration(result.answerTimeMs),'blue'],['個人靈石','+'+(result.gold||0),'gold'],['個人修為','+'+(result.cultivation||0),'jade'],['個人元嬰碎精','+'+(result.fragments||0),'violet']]);
+      html+='<h3 class="dm-section-title">好友今日成績</h3><p class="dm-timing">全服每日使用同一組五題。星數優先，同星依作答時間排序。</p><table class="dm-board"><thead><tr><th>排名</th><th>同門</th><th>星數</th><th>作答時間</th></tr></thead><tbody>'+(state.rankings||[]).map(row=>'<tr'+(row.uid===uid()?' class="is-me"':'')+'><td>'+row.rank+'</td><td>'+esc(row.name)+(row.uid===uid()?'（你）':'')+'</td><td>'+row.stars+' / '+(row.total || QUESTION_TOTAL)+'</td><td>'+esc(duration(row.answerTimeMs))+'</td></tr>').join('')+'</tbody></table>';
       html+='<p class="dm-note">僅列出今日已完成閉關的好友。每日 00:00（台灣時間）重置。</p><button type="button" class="dm-action dm-action-secondary" id="dm-done">返回宗門</button>';
     }
-    setContent(html);if(!clearStatus&&savedStatus)notify(savedStatus);
+    setContent(html,{preserveScroll:true});if(!clearStatus&&savedStatus)notify(savedStatus);
     node('dm-start')?.addEventListener('click',()=>void start());node('dm-done')?.addEventListener('click',close);
     node('dm-content').querySelectorAll('[data-dm-claim]').forEach(button=>button.onclick=()=>void claim(Number(button.dataset.dmClaim)));
   }
   async function open() {
     if(!reconcile()){notify('請先登入再閉關。');return;}
-    ensureOverlay();pauseClock();setContent('<p class="dm-note">正在同步今日共修與閉關紀錄…</p>');
+    ensureOverlay();
+    if(busy){if(session)renderQuestion();return;}
+    pauseClock();setContent('<p class="dm-note">正在同步今日共修與閉關紀錄…</p>');
     await task(()=>refresh({render:true,force:true}));
   }
   function typeset(callback) {
@@ -244,7 +253,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     node('dm-question').innerHTML=globalThis.QAQuestionPresentation.stemMarkup(q.q,window.quizMathRichText||window.formatQuizRichText);
     q.opts.forEach((value,index)=>{const button=document.createElement('button');button.type='button';button.className='dm-option';
       button.dataset.qyOption='';button.innerHTML=globalThis.QAQuestionPresentation.optionMarkup(value,index,{rich:window.quizMathRichText||window.formatQuizRichText,state:globalThis.QAQuestionPresentation.optionState(index,{answered:session.questionAnswered,reveal:session.questionAnswered,correctIndex:session.feedback?.correctIdx,selectedIndex:session.feedback?.userIdx})});
-      button.disabled=session.questionAnswered;button.onclick=()=>void answer(index);node('dm-options').appendChild(button);
+      button.disabled=session.questionAnswered||!!pendingAnswer;button.onclick=()=>void answer(index);node('dm-options').appendChild(button);
       if(session.questionAnswered&&index===session.feedback.correctIdx)button.classList.add('dm-correct');
       else if(session.questionAnswered&&index===session.feedback.userIdx)button.classList.add('dm-wrong');});
     if(session.questionAnswered){
@@ -252,11 +261,14 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
       const next=document.createElement('button');next.type='button';next.className='dm-action';next.textContent=session.answered===total?'出關結算':'繼續參悟';
       next.onclick=()=>session.answered===total?void finish():void nextQuestion();node('dm-content').appendChild(next);
       typeset(()=>{});
-    }else typeset(()=>{if(session?.question?.id===q.id&&!session.questionAnswered)startClock(q);});
+    }else if(pendingAnswer?.questionId===q.id){
+      const retry=document.createElement('button');retry.type='button';retry.className='dm-action';retry.textContent='重試保存本題答案';
+      retry.onclick=()=>void submitPendingAnswer();node('dm-content').appendChild(retry);typeset(()=>{});
+    }else typeset(()=>{if(session?.question?.id===q.id&&!session.questionAnswered&&!pendingAnswer)startClock(q);});
   }
   async function prepareCurrentQuestion() {
     if(!session||session.question){renderQuestion();return;}
-    const current=session,owner=uid();
+    const current=session,owner=uid(),version=generation;
     questionLoading=true;renderQuestion();node('dm-close')?.removeAttribute('disabled');
     try{
       const key=owner+':'+current.date+':'+current.runId+':'+current.index;
@@ -276,26 +288,29 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
         questionWork={key,promise};
       }
       const work=questionWork,next=await work.promise;
-      if(uid()!==owner||session?.date!==current.date||session?.runId!==current.runId||session?.index!==current.index)return;
+      if(uid()!==owner||generation!==version||current.date!==today()||session?.date!==current.date||session?.runId!==current.runId||session?.index!==current.index)return;
       session=next;
     }finally{
-      if(uid()===owner){questionLoading=false;if(questionWork?.key===owner+':'+current.date+':'+current.runId+':'+current.index)questionWork=null;renderQuestion();}
+      if(uid()===owner&&generation===version){questionLoading=false;if(questionWork?.key===owner+':'+current.date+':'+current.runId+':'+current.index)questionWork=null;renderQuestion();}
     }
   }
   async function start() {await task(async()=>{renderDashboard();const result=await request('start');if(result.completed){await refresh({force:true});session=null;renderDashboard();}else{session=result.session;await prepareCurrentQuestion();}});}
-  async function nextQuestion() {await task(async()=>{const result=await request('next');session=result.session;await prepareCurrentQuestion();});}
+  async function nextQuestion() {await task(async()=>{const result=await request('next',{date:session.date,runId:session.runId,questionId:session.question?.id});session=result.session;pendingAnswer=null;await prepareCurrentQuestion();});}
   async function answer(choice) {
-    if(busy||!session?.question||session.questionAnswered)return;
+    if(busy||pendingAnswer||!session?.question||session.questionAnswered)return;
+    if(session.date!==today()){void task(()=>refresh({render:true,force:true}));return;}
     if(globalThis.QAQuestionVisualUI?.allowAnswer(session.question.q,session.question.opts)===false)return;
-    pauseClock();const body={questionId:session.question.id,choice,activeMs:Math.floor(clock?.total||0)};
+    pauseClock();pendingAnswer={questionId:session.question.id,choice,activeMs:Math.floor(clock?.total||0),date:session.date,runId:session.runId};
+    await submitPendingAnswer();
+  }
+  async function submitPendingAnswer(){
+    const body=pendingAnswer;
+    if(!body||busy)return;
+    if(body.date!==today()){pendingAnswer=null;void task(()=>refresh({render:true,force:true}));return;}
     await task(async()=>{
-      try{const result=await request('answer',body);session=result.session;renderQuestion();
-        globalThis.QAGameAudio?.answer(session.feedback?.isCorrect === true, 'meditation:'+session.date+':'+body.questionId);
-        void window.trackPlayerAnalytics?.('answer_completed',{mode:'meditation',eventId:'meditation_'+session.date+'_'+session.answered});
-      }catch(error){
-        notify(error.message);const retry=document.createElement('button');retry.type='button';retry.className='dm-action';retry.textContent='重試保存本題答案';
-        retry.onclick=()=>void task(async()=>{const result=await request('answer',body);session=result.session;renderQuestion();globalThis.QAGameAudio?.answer(session.feedback?.isCorrect === true,'meditation:'+session.date+':'+body.questionId);});node('dm-content')?.appendChild(retry);
-      }
+      const result=await request('answer',body);session=result.session;pendingAnswer=null;renderQuestion();
+      globalThis.QAGameAudio?.answer(session.feedback?.isCorrect === true,'meditation:'+session.date+':'+body.questionId);
+      void window.trackPlayerAnalytics?.('answer_completed',{mode:'meditation',eventId:'meditation_'+session.date+'_'+session.answered});
     });
   }
   function rewardReceipt(reward, {receiptId,title,subtitle,stars,note}={}) {
@@ -310,10 +325,16 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     });
   }
   async function finish() {await task(async()=>{
-    const result=await request('finish');applyEconomy(result.economy);session=null;clock=null;
+    const result=await request('finish',{date:session.date,runId:session.runId});applyEconomy(result.economy);pauseClock();session=null;clock=null;pendingAnswer=null;
+    // Settlement has committed: never leave the learner on the old question if the secondary refresh fails.
+    const record=result.record||{},personalStars=record.lastResult?.stars||0;
+    if(userData())userData().dailyMeditation=record;
+    const old=state||{},stars=Math.min(15,(old.stars||0)+(!old.completed?personalStars:0));
+    state={...old,date:record.lastDate||today(),record,completed:true,session:null,personalStars,personalTotal:record.lastResult?.total||QUESTION_TOTAL,stars,claimable:false,milestones:(old.milestones||[]).map(m=>({...m,claimable:false})),rankings:old.rankings||[]};
+    syncPanel();renderDashboard();node('dm-content')?.closest('.dm-body')?.scrollTo?.({top:0});
     // Show the committed reward even when refreshing the leaderboard is slow or offline.
     if(result.awardedNow!==false)rewardReceipt(result.record?.lastResult,{receiptId:'personal:'+result.record?.lastDate,title:'今日閉關完成',subtitle:'連續 '+(result.record?.streak||1)+' 日 · 參悟 '+(result.record?.lastResult?.stars||0)+' / '+(result.record?.lastResult?.total || QUESTION_TOTAL)+' 星'});
-    await refresh({force:true});renderDashboard();
+    try{await refresh({force:true});renderDashboard();}catch(error){lastStatusAt=0;notify('今日閉關已結算；共修進度尚未同步，可按重新同步。');}
   });}
   async function claim(stars) {await task(async()=>{
     const result=await request('claim',{stars,date:state.date});state=result;lastStatusAt=Date.now();applyEconomy(result.economy);renderDashboard();
