@@ -231,3 +231,30 @@
 #page-path .path-promotion button{font:inherit;font-size:15px;font-weight:700;color:#2b2013;background:linear-gradient(135deg,#f9dca0,#b88943);border:1px solid #f6dfa4;border-radius:6px;padding:8px;cursor:pointer;box-shadow:0 0 12px #e0bb6870}
 #page-path .path-promotion button:disabled{opacity:.55;cursor:default;box-shadow:none}
 @media(orientation:portrait),(max-width:620px){#page-path .path-promotion{grid-column:1/-1;width:100%}}
+
+/* Promotion readiness is confirmed by the quest API; never animate locked buttons. */
+@keyframes qa-realm-promotion-gold{
+  0%,100%{filter:drop-shadow(0 0 2px #e7b95a66) drop-shadow(0 0 4px #f2cc7555)}
+  50%{filter:drop-shadow(0 0 5px #ffdc8ddd) drop-shadow(0 0 12px #e6b34dbb)}
+}
+html.qa-realm-promotion-ready #bottom-nav [data-target="page-home"],
+html.qa-realm-promotion-ready [data-home-action="path"],
+html.qa-realm-promotion-ready #bottom-nav [data-target="page-path"]{
+  animation:qa-realm-promotion-gold 1.7s ease-in-out infinite;
+  outline:1px solid #e6bd70;outline-offset:-3px;
+}
+html.qa-realm-promotion-ready #bottom-nav :is([data-target="page-home"],[data-target="page-path"]) :is(i,span),
+html.qa-realm-promotion-ready [data-home-action="path"] :is(i,span){
+  color:#ffe0a0!important;text-shadow:0 0 8px #c9974288;
+}
+#page-path .path-promotion button.path-promotion-ready:not(:disabled){
+  animation:qa-realm-promotion-gold 1.7s ease-in-out infinite;
+  outline:1px solid #ffedbd;outline-offset:2px;
+}
+@media(prefers-reduced-motion:reduce){
+  html.qa-realm-promotion-ready #bottom-nav :is([data-target="page-home"],[data-target="page-path"]),
+  html.qa-realm-promotion-ready [data-home-action="path"],
+  #page-path .path-promotion button.path-promotion-ready:not(:disabled){
+    animation:none;filter:drop-shadow(0 0 5px #e6bd70aa);
+  }
+}
