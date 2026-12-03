@@ -7,7 +7,9 @@ const MathGuard = require('./public/cultivation/math-guard.js');
 const { inspectQuestionFormat } = require('./question-format.cjs');
 const Visual=require('./public/cultivation/question-visual-engine.js');
 
-function questionQualityIssue({ q, correct, wrong, exp } = {}) {
+function questionQualityIssue({ q, correct, wrong, exp, subject, sub_topic, adaptive } = {}) {
+  const languageIssue=require('./english-question-language.cjs').englishLanguageIssue({q,correct,wrong,subject,sub_topic,adaptive});
+  if(languageIssue)return languageIssue;
   const visualIssue=Visual.questionIssue({q,correct,wrong,exp});if(visualIssue)return visualIssue;
   if (inspectQuestionFormat({ q, correct, wrong, exp }).damaged) {
     return '數學公式的單位指令受損，請重新產生完整題目';
