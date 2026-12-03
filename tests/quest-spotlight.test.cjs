@@ -123,15 +123,20 @@ test('optimistic receipts only mark matching task periods and leave the source s
   assert.equal(data.daily[0].claimed,undefined);
   assert.equal(ctx.optimisticSnapshot({...data,date:'2026-10-18'},pending).daily[0].claimable,true);
 });
-test('optimistic path advances only in the projected view, not server state',()=>{
+test('optimistic path receipts do not unlock future realms or block other independent claims',()=>{
   const {ctx,data}=fixture();
   const q=quest('first',10,10,{claimable:true,complete:true});
-  const next=quest('next',10,10,{complete:true,sequenceLocked:true,claimable:false});
-  data.path=q;data.pathRows=[q,next];
+  const next=quest('next',10,10,{complete:true,sequenceLocked:false,claimable:true});
+  const future=quest('future',10,10,{complete:true,realmLocked:true,locked:true,claimable:false});
+  data.path=q;data.pathRows=[q,next,future];
   const view=ctx.optimisticSnapshot(data,new Map([[ctx.claimKey('path',q,'path'),{}]]));
   assert.equal(view.path.id,'next');
   assert.equal(view.path.claimable,true);
-  assert.equal(data.path.id,'first');
+  assert.equal(view.pathRows[2].claimable,false);
+  const reverse=ctx.optimisticSnapshot(data,new Map([[ctx.claimKey('path',next,'path'),{}]]));
+  assert.equal(reverse.path.id,'first');assert.equal(reverse.path.claimable,true);
+  assert.equal(reverse.pathRows[1].claimed,true);
+  assert.equal(data.path.id,'first');assert.equal(data.pathRows[1].claimed,undefined);
 });
 
 test('home progress meter reads numeric quest data, clears missing and cross-account values without disabling claims',()=>{
@@ -143,4 +148,11 @@ test('home progress meter reads numeric quest data, clears missing and cross-acc
   data.daily=[quest('ready',10,5,{claimable:true})];ctx.renderSpotlight();assert.equal(meter.value,5);
   ctx.setBusy(true);ctx.renderSpotlight();assert.equal(elements.get('quest-spotlight').disabled,false);
   user({uid:'u2'});ctx.renderSpotlight();assert.equal(meter.hidden,true);assert.equal(meter.value,0);
+});
+
+test('a later ready path task is recommended even if the first task is incomplete',()=>{
+ const {ctx,data}=fixture();
+ data.path=quest('first',0,10,{claimable:false});
+ data.pathRows=[data.path,quest('later',10,10,{claimable:true}),quest('future',10,10,{locked:true,claimable:false})];
+ assert.equal(ctx.recommendedQuest().q.id,'later');
 });
