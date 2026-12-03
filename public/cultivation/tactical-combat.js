@@ -848,6 +848,9 @@ function wheelSliderAngle(slider,angle){
 }
 function selectWheel(value,tutorialAutomatic=false){
   if(!state||busy||renderer?.isAnimating||!myAction())return;
+  if(!tutorialAutomatic&&tutorialStep()===5&&!['move','move-menu','player'].includes(value)){
+    notice('請先點選角色正右方一格，完成移動教學。');return;
+  }
   const pressedAttack=value==='attack-ring'||value==='attack';
   syncEquippedAttack();
   const hero=myActor();
@@ -1812,8 +1815,10 @@ async function soloBattleQuestion(){
     root.hidden=false;
     renderer?.setPaused(false);
     paint();
-    if(tutorialStep()===4)selectWheel('attack-ring',true);
-    $('[data-quiz]')?.focus({preventScroll:true});
+    if(tutorialStep()===5){
+      selectWheel('move',true);
+      window.refreshFirstAnswerGuide?.();
+    }else $('[data-quiz]')?.focus({preventScroll:true});
   };
   const previousPage=document.querySelector('.page-section.active-page')?.id||'page-home';
   hideModal();
@@ -1834,10 +1839,12 @@ async function soloBattleQuestion(){
         timeTaken:Math.max(0,(Date.now()-startedAt)/1000)
       });
       if(next?.review?.questionId!==input.questionId)throw Error('答題狀態不同步，請重試');
-      if(current()&&next.review.correct)tutorialEvent('answered');
+      const guidedAnswer=current()&&next.review.correct===true&&tutorialStep()===3;
+      if(guidedAnswer)tutorialEvent('answered');
+      const startTutorialActions=guidedAnswer&&tutorialStep()===5;
       // Let the common feedback renderer capture the pre-answer score first.
       if(current()){markFreshReward(next);state=next;appliedOp=++op;}
-      return {review:next.review,applyProgress:()=>{if(getMainUser()?.uid===account)applyProgress(next);}};
+      return {review:next.review,startTutorialActions,applyProgress:()=>{if(getMainUser()?.uid===account)applyProgress(next);}};
     },
     async reviewMath(quiz){
       return (await api('/api/tactical/review-math-issue',inputFor(quiz))).state;
@@ -2275,6 +2282,7 @@ async function submitPair(){
   busy=true;
   const e=epoch,account=uid,serial=++op,roomId=state.id;
   const timeTaken=Math.max(0,(Date.now()-(quizContext?.shownAtMs||Date.now()))/1000);
+  let startTutorialActions=false;
   root.querySelectorAll('[data-choice-for]').forEach(button=>button.disabled=true);
   const submit=$('[data-submit-pair]');
   if(submit){submit.hidden=true;submit.disabled=true;}
@@ -2289,7 +2297,10 @@ async function submitPair(){
     appliedOp=serial;
     const review=state.review;
     pairReviews.push(review);
-    if(q.adaptiveMode){if(review.correct)tutorialEvent('answered');recordQualityAnswer('adaptive',review.beta?.presentationId||q.id,account);}
+    if(q.adaptiveMode){
+      if(review.correct===true&&tutorialStep()===3){tutorialEvent('answered');startTutorialActions=tutorialStep()===5;}
+      recordQualityAnswer('adaptive',review.beta?.presentationId||q.id,account);
+    }
     // If the backend already promoted a ready follow-up into the current
     // pending slot, use it even when the parallel preload is still in flight.
     if(index===0&&pairQuestions.length>1&&!pairQuestions[1]&&state.question?.id)
@@ -2297,7 +2308,7 @@ async function submitPair(){
     window.QAGameAudio?.answer(review.correct,'tactical:'+roomId+':'+q.id);
     applyProgress(state);
     renderer?.update(state,uid,action,null);
-    paintQuestion();
+    if(startTutorialActions)paint();else paintQuestion();
   }catch(err){
     if(!valid(e,account))return;
     const label=$('[data-pair-status]');
@@ -2305,7 +2316,13 @@ async function submitPair(){
     root.querySelectorAll('[data-choice-for]').forEach(button=>button.disabled=false);
     if(submit){submit.hidden=false;submit.disabled=false;submit.textContent='重試送出';}
   }finally{
-    if(valid(e,account)){busy=false;updateControls();schedule();}
+    if(valid(e,account)){
+      busy=false;
+      if(startTutorialActions&&state?.id===roomId&&tutorialStep()===5){
+        selectWheel('move',true);window.refreshFirstAnswerGuide?.();
+      }
+      updateControls();schedule();
+    }
   }
 }
 function schedule(){
