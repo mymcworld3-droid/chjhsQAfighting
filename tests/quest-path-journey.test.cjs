@@ -40,6 +40,7 @@ test('every journey emblem uses the canonical atlas realm glyph',()=>{
 
 test('Foundation dungeon introduction and Golden mode release are accurate',()=>{
  const foundation=J.unlocks('path-foundation',{score:20});
+ assert.deepEqual(foundation.map(x=>x.name),['武器副本']);
  const dungeon=foundation.find(x=>x.name==='武器副本');
  assert.ok(dungeon.unlocked);assert.match(dungeon.description,/尖峰石域.*萬獸險域.*領主/);
  assert.ok(!J.unlocks('path-qi-five').some(x=>x.name==='武器副本'));
