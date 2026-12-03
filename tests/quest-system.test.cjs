@@ -48,7 +48,7 @@ const ticketQuests = rules.PATH.filter(q=>q.reward.weaponDungeonTicket);
 const beforeQuest = id => ({ version: 2, pathClaimed: rules.PATH.slice(0, rules.PATH.findIndex(q => q.id === id)).map(q => q.id) });
 const withBattleProgress = db => db.docs.set(dungeonWallet,{trial:{best:10,stage:11},weaponDungeonV1:{tickets:0,grantDay:W.day(now.getTime()),clears:[28]}});
 test('new path excludes retired activities and awards no dungeon tickets', () => {
-  assert.equal(rules.PATH.length,24);
+  assert.equal(rules.PATH.length,26);
   assert.ok(rules.PATH.every(q=>q.metric!=='raid'&&q.metric!=='dongtian'&&!Object.keys(q.reward.materials).length));
   assert.deepEqual(ticketQuests,[]);
   assert.equal(rules.PATH.filter(q=>q.metric==='story').length,0);
@@ -59,6 +59,8 @@ test('complete path grants no tickets, retains existing draw tickets and prevent
   user.questProgress={totals:{solo:100,meditation:1,battle:5,dongtian:1}};
   user.storyProgressV1={seen:Object.fromEntries(rules.PATH.filter(q=>q.chapterId).map(q=>[q.chapterId,true]))};
   const db=fakeDb(user);withBattleProgress(db);
+  const M=require('../public/cultivation/manual-rules.js');
+  db.docs.set('tacticalManuals/u1',{books:Object.fromEntries(M.BOOKS.slice(0,2).map(b=>[b.id,{exp:M.totalExpForLevel(5)}]))});
   db.docs.get(dungeonWallet).weaponDungeonV1.tickets=4;
   db.docs.set('worldImmortals/junior__ru-xian',{uid:'u1',cohort:'junior'});
   for(const q of rules.PATH){
@@ -71,7 +73,7 @@ test('complete path grants no tickets, retains existing draw tickets and prevent
   }
   assert.equal(tickets(db),4);assert.equal(db.docs.get('users/u1').soulboundDrawTickets,7);
   const final=await questTransaction(db,'u1',null,now);
-  assert.equal(final.quests.path,null);assert.equal(final.quests.pathCompleted,24);
+  assert.equal(final.quests.path,null);assert.equal(final.quests.pathCompleted,26);
   assert.deepEqual(final.quests.pathTicketRewards,[]);
 });
 test('concurrent milestone claims award exactly once',async()=>{
@@ -388,4 +390,25 @@ test('retired duel path task does not block Golden Core promotion and old receip
  await assert.rejects(questTransaction(db,'u1',{kind:'path',id:'path-duel'},now),/找不到/);
  assert.ok((await questTransaction(db,'u1',{kind:'promote',id:'path-golden'},now)).promotion);
  assert.ok(rules.normalizeState({pathClaimed:['path-duel']}).pathClaimed.includes('path-duel'));
+});
+
+test('weapon milestones count distinct owned weapons from authoritative EXP and require the proper realm',async()=>{
+ const M=require('../public/cultivation/manual-rules.js'),[a,b]=M.BOOKS;
+ const player=sample();player.stats.totalScore=79;player.stats.realmDungeonGateV1={version:2,manualPromotion:true,highestScore:20,reserve:41};
+ player.tacticalManuals={books:{[a.id]:{exp:99999},[b.id]:{exp:99999}}};
+ const one='path-weapon-level-five-one',two='path-weapon-level-five-two',prior=rules.pathPrerequisites(80,{}).map(q=>q.id).filter(id=>id!==one);
+ const db=fakeDb(player,{pathClaimed:prior});
+ const row=(v,id)=>v.quests.pathRows.find(q=>q.id===id);
+ assert.equal(row(await questTransaction(db,'u1',null,now),one).current,0);
+ await assert.rejects(questTransaction(db,'u1',{kind:'path',id:one},now),/尚未完成/);
+ db.docs.set('tacticalManuals/u1',{books:{[a.id]:{exp:M.totalExpForLevel(5)},[b.id]:{exp:M.totalExpForLevel(5)-1}}});
+ let v=await questTransaction(db,'u1',null,now);
+ assert.equal(row(v,one).claimable,true);assert.equal(row(v,two).current,1);assert.equal(row(v,two).realmLocked,true);
+ assert.equal((await questTransaction(db,'u1',{kind:'path',id:one},now)).awarded,true);
+ assert.equal((await questTransaction(db,'u1',{kind:'path',id:one},now)).awarded,false);
+ assert.ok((await questTransaction(db,'u1',{kind:'promote',id:'path-golden'},now)).promotion);
+ db.docs.get('tacticalManuals/u1').books[b.id].exp=M.totalExpForLevel(5);
+ v=await questTransaction(db,'u1',null,now);
+ assert.equal(row(v,two).current,2);assert.equal(row(v,two).claimable,true);
+ assert.equal((await questTransaction(db,'u1',{kind:'path',id:two},now)).awarded,true);
 });
