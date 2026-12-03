@@ -96,34 +96,43 @@ async function state(db,uid,input,{clock=Date.now}={}){
   return db.runTransaction(async tx=>{const now=clock(),c=await load(tx,db,uid,input,now);if(c.p.pending&&!c.p.pending.sharedQuestionId){let key;try{key=scopeOf(c.user).scopeKey;}catch(_){}if(key!==c.p.pending.scopeKey){c.p.pending=null;c.state.revision++;c.changed=true;}}if(c.changed)save(tx,c,now);return project(c.match,c.state,uid,now);});
 }
 async function prepare(db,uid,input,{clock=Date.now,wait=true,waitMs=5000}={}){
-  validate(input,['matchId','seatId']);
+  validate(input,['matchId','seatId','prefetchRound']);
+  const prefetch=input.prefetchRound!==undefined;
+  if(prefetch&&(!Number.isSafeInteger(input.prefetchRound)||input.prefetchRound<1))fail('預載回合無效',400);
+  let expectedRound=null,expectedSlot=null;
   for(;;){
     const leaseId=crypto.randomUUID();
     const result=await db.runTransaction(async tx=>{
       const now=clock(),c=await load(tx,db,uid,input,now),{state:s,p}=c;
       Q.canAnswer(s,uid,s.round);
-      const pool=await poolFor(tx,db,c),slot=p.answered,q=pool.questions[slot];
+      if(prefetch&&(s.round!==input.prefetchRound||!s.sharedQuestions?.questions?.[0]))fail('預載回合已變更');
+      const pool=await poolFor(tx,db,c),slot=prefetch?1:p.answered,q=pool.questions[slot];
+      if(expectedRound!==null&&(expectedRound!==s.round||expectedSlot!==slot))fail('待答題已變更');
+      if(prefetch&&q)return {pending:{preloaded:true}};
       if(q){
         if(p.pending?.sharedQuestionId===q.id){if(c.changed)save(tx,c,now);return {pending:Q.publicQuestion(p.pending)};}
         const pending=attachShared(p,q,s);s.revision++;save(tx,c,now);return {pending};
       }
       const lease=pool.leases[slot];
       if(lease&&lease.expiresAtMs>now){
-        if(lease.uid===uid||!wait)fail('共同題目正在產生中',429);
-        return {waiting:sharedKey(input.matchId,s.round,slot)};
+        if(prefetch)return {pending:{preloaded:false}};
+        if((lease.uid===uid&&!lease.prefetch)||!wait)fail('共同題目正在產生中',429);
+        return {waiting:sharedKey(input.matchId,s.round,slot),round:s.round,slot};
       }
       const rateRef=ref(db,'sparringRateLimits',hash([uid,'quiz-generate'])),rate=await get(tx,rateRef),window=Math.floor(now/60000);
       const count=rate?.window===window?Number(rate.count)||0:0;
       if(count>=6)fail('切磋出題過於頻繁，請稍後再試',429);
-      const context={...clone(pool.contexts[slot]),matchId:input.matchId,roomId:input.matchId,seatId:input.seatId,round:s.round,index:p.totalAnswered,
-        slot,batchSlot:0,scopeKey:pool.scopeKey,leaseId,sharedQuestion:true,history:[...new Set([...pool.questions.filter(Boolean).map(q=>q.q),...s.players.flatMap(x=>x.history)])].slice(-24),historyMeta:[]};
-      p.pending=null;p.lease={id:leaseId,scopeKey:pool.scopeKey,expiresAtMs:s.answerDeadlineMs};
-      pool.leases[slot]={...p.lease,uid};s.revision++;
+      const context={...clone(pool.contexts[slot]),matchId:input.matchId,roomId:input.matchId,seatId:input.seatId,round:s.round,index:p.totalAnswered+(prefetch?slot-p.answered:0),
+        slot,batchSlot:0,scopeKey:pool.scopeKey,leaseId,sharedQuestion:true,...(prefetch?{prefetch:true}:{}),history:[...new Set([...pool.questions.filter(Boolean).map(q=>q.q),...s.players.flatMap(x=>x.history)])].slice(-24),historyMeta:[]};
+      const claim={id:leaseId,scopeKey:pool.scopeKey,expiresAtMs:s.answerDeadlineMs};
+      if(!prefetch){p.pending=null;p.lease=claim;}
+      pool.leases[slot]={...claim,uid,...(prefetch?{prefetch:true}:{})};s.revision++;
       tx.set(rateRef,{window,count:count+1});save(tx,c,now);return context;
     });
     if(!result.waiting)return result;
     // Same-process completion wakes immediately. A bounded fallback handles
     // reconnects and other server instances without generating a second copy.
+    expectedRound=result.round;expectedSlot=result.slot;
     await waitShared(db,result.waiting,waitMs);
   }
 }
@@ -142,18 +151,22 @@ async function commit(db,uid,ctx,parsed,{clock=Date.now,adaptive=false}={}){
     const now=clock(),c=await load(tx,db,uid,ctx,now),{state:s,p}=c,pool=s.sharedQuestions;
     Q.canAnswer(s,uid,ctx.round);
     const lease=pool?.leases?.[ctx.slot];
-    if(p.answered!==ctx.slot||p.totalAnswered!==ctx.index||!matching(p,ctx)||pool?.round!==ctx.round||pool.scopeKey!==ctx.scopeKey||lease?.id!==ctx.leaseId||lease.uid!==uid||lease.expiresAtMs<=now)fail('待答題已變更');
+    const validPosition=ctx.prefetch?ctx.slot===1&&p.answered<=1&&lease?.prefetch===true&&p.totalAnswered+(ctx.slot-p.answered)===ctx.index:p.answered===ctx.slot&&p.totalAnswered===ctx.index&&matching(p,ctx)&&!lease?.prefetch;
+    if(!validPosition||pool?.round!==ctx.round||pool.scopeKey!==ctx.scopeKey||lease?.id!==ctx.leaseId||lease.uid!==uid||lease.expiresAtMs<=now)fail('待答題已變更');
     if([...pool.questions.filter(Boolean).map(q=>q.q),...s.players.flatMap(x=>x.history)].some(v=>fingerprint(v)===fingerprint(q.q)))fail('本場題目重複，請重新取得');
     pool.questions[ctx.slot]=q;pool.leases[ctx.slot]=null;
-    const pending=attachShared(p,q,s);s.revision++;save(tx,c,now);return pending;
+    // Prefetch only fills the shared pool: no private pending ID or answer
+    // is published until that player requests the next unlocked slot.
+    const pending=ctx.prefetch?{preloaded:true}:attachShared(p,q,s);s.revision++;save(tx,c,now);return pending;
   });
   wakeShared(db,sharedKey(ctx.matchId,ctx.round,ctx.slot));return result;
 }
 async function release(db,uid,ctx,{clock=Date.now}={}){
   if(!ctx?.leaseId)return;
   try{await db.runTransaction(async tx=>{const now=clock(),c=await load(tx,db,uid,ctx,now),pool=c.state.sharedQuestions;
-    if(matching(c.p,ctx)&&pool?.round===ctx.round&&pool.leases[ctx.slot]?.id===ctx.leaseId&&pool.leases[ctx.slot].uid===uid){
-      c.p.lease=null;pool.leases[ctx.slot]=null;c.state.revision++;save(tx,c,now);
+    const lease=pool?.leases?.[ctx.slot];
+    if((ctx.prefetch?lease?.prefetch===true:matching(c.p,ctx))&&pool?.round===ctx.round&&lease?.id===ctx.leaseId&&lease.uid===uid){
+      if(!ctx.prefetch)c.p.lease=null;pool.leases[ctx.slot]=null;c.state.revision++;save(tx,c,now);
     }
   });}catch(_){}
   wakeShared(db,sharedKey(ctx.matchId,ctx.round,ctx.slot));
