@@ -288,18 +288,3 @@
   #manual-training-root .manual-expedition,
   #manual-training-root .manual-library-choice{animation:none!important;transition:none!important}
 }
-
-/* Armory quick upgrades are independent of the narrow ritual-slot controls. */
-#manual-training-root .manual-quick-upgrades{margin:0 0 12px;padding:10px 12px;border:1px solid #bda36b80;border-radius:10px;background:linear-gradient(120deg,#252e24,#39372a);color:#f3e3ba;flex:none}
-#manual-training-root.manual-detail-active .manual-quick-upgrades{display:none}
-#manual-training-root .manual-quick-upgrades h3{font-size:13px;margin:0 0 7px;color:#e9cf93}
-#manual-training-root .manual-quick-upgrade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#manual-training-root .manual-quick-upgrade-card{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:7px 9px;border:1px solid #8c80574d;border-radius:8px;background:#101c1880}
-#manual-training-root .manual-quick-upgrade-card>div{display:grid;gap:2px;min-width:0}
-#manual-training-root .manual-quick-upgrade-card strong{font-size:13px;overflow-wrap:anywhere}
-#manual-training-root .manual-quick-upgrade-card small,#manual-training-root .manual-quick-upgrade-card span{font-size:11px}
-#manual-training-root .manual-quick-upgrade-button{min-height:44px;min-width:96px;padding:6px 10px;border:1px solid #bea46d;border-radius:8px;color:#f7e7bd;background:#4c4835;font-weight:750;font-size:12px;text-align:center}
-#manual-training-root .manual-quick-upgrade-button.is-ready{background:linear-gradient(135deg,#f1d28c,#b48b42);color:#322414}
-#manual-training-root .manual-quick-upgrade-button small{display:block;margin-top:2px;color:inherit}
-#manual-training-root .manual-quick-upgrade-button:focus-visible{outline:2px solid #fff0b6;outline-offset:2px}
-@media(max-width:600px){#manual-training-root .manual-quick-upgrade-grid{grid-template-columns:1fr}}
