@@ -1,6 +1,6 @@
 // 修為與答題統計由主流程一次儲存，避免另一次讀寫扣回獎勵。
 // 築基期以前答對 +1；金丹期起答對 +2、答錯 -1。
-const GOLDEN_CORE_SCORE = 80;
+const GOLDEN_CORE_SCORE = 40;
 const PRE_GOLDEN_CORE_GAIN = 1;
 const GOLDEN_CORE_GAIN = 2;
 
