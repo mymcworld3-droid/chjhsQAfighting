@@ -192,8 +192,9 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
           soulCultivation,gold:reward.gold,fragments,realm:reward.realm},updatedAt:new Date(now())};
       const desired=score+record.lastResult.cultivation;
       const gateSnap=RealmGate.needsRead(user.stats,desired)?await tx.get(db.collection('tacticalBattlePlayers').doc(uid)):null;
+      const questSnap=RealmGate.needsRead(user.stats,desired)?await tx.get(db.collection('questStates').doc(uid)):null;
       const patch={dailyMeditation:record,questProgress:Quests.recordEvent(user.questProgress,'meditation',date),
-        ...RealmGate.patch(user.stats,desired,gateSnap?.exists?gateSnap.data():null),'stats.gold':count(user.stats?.gold)+reward.gold,...Growth.patch(growth)};
+        ...RealmGate.patch(user.stats,desired,gateSnap?.exists?gateSnap.data():null,questSnap?.exists?questSnap.data():{}),'stats.gold':count(user.stats?.gold)+reward.gold,...Growth.patch(growth)};
       tx.update(c.refs.user,patch);
       const result={uid,date,completed:true,total,stars:correct,answerTimeMs,rewardScore:score,claimed:[],bestStars:correct,finishedAtMs:now()};
       tx.set(c.refs.result,result);
