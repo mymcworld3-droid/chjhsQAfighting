@@ -111,10 +111,15 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
         awarded = true;
       }
     }
+    const immortalReady=rules.pathPrerequisites(2640,state).length===0;
+    if(immortalReady&&user.stats?.realmPathImmortalReady!==true){
+      tx.update(userRef,{'stats.realmPathImmortalReady':true});
+      user.stats={...(user.stats||{}),realmPathImmortalReady:true};
+    }
     if (stateChanged) tx.set(stateRef, state);
     return { ok: true, awarded, reward, quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal),realmGate:RealmGate.status(user.stats,dungeonPointer,state)},
       ...(dungeonProgress ? { weaponDungeonTickets: dungeonProgress.tickets } : {}),
-      balances: { gold: Math.max(0, Number(user.stats?.gold) || 0), totalScore: Math.max(0, Number(user.stats?.totalScore) || 0) },
+      balances: { gold: Math.max(0, Number(user.stats?.gold) || 0), totalScore: Math.max(0, Number(user.stats?.totalScore) || 0), ...(immortalReady?{realmPathImmortalReady:true}:{}) },
       materials: Object.fromEntries(['raid-refine-key-ii', 'raid-refine-key-iii'].map(id => [id, Math.max(0, Number(user.materialSystem?.inventory?.[id]) || 0)])) };
   });
 }
