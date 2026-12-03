@@ -157,12 +157,12 @@ export function applyNascentSoulDuelRule(host, guest) {
   };
 }
 
-const NEXT_REALM_THRESHOLDS = [40, 120, 240, 480, 840, 1320, 1920];
+const NEXT_REALM_THRESHOLDS = [80, 120, 240, 480, 840, 1320, 1920];
 function nearBreakthrough(score, grade) {
   const current = Math.max(0, Number(score) || 0);
   const next = NEXT_REALM_THRESHOLDS.find((need) => need > current);
   if (!next) return false;
-  const previous = NEXT_REALM_THRESHOLDS.filter((need) => need <= current).at(-1) || 40;
+  const previous = NEXT_REALM_THRESHOLDS.filter((need) => need <= current).at(-1) || 80;
   const span = Math.max(1, next - previous);
   return current >= next - span * ((20 + (9 - clampGrade(grade)) * 5) / 100);
 }
