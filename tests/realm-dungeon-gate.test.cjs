@@ -3,22 +3,25 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const G=require('../realm-dungeon-gate.cjs'),R=require('../public/cultivation/quest-rules.js');
 const all={pathClaimed:R.PATH.map(q=>q.id)};
 const pointer=clears=>({weaponDungeonV1:{clears:[clears]}});
-test('all seven breakthroughs use cumulative authoritative clears and precede realm tasks',()=>{
+test('all seven dungeon milestones are regular tasks in the preceding realm',()=>{
  assert.deepEqual(R.DUNGEON_GATES.map(g=>[g.score,g.clears]),[[80,1],[120,3],[240,6],[480,10],[840,15],[1320,21],[1920,28]]);
  for(const g of R.DUNGEON_GATES){
    const q=R.PATH.find(q=>q.id===g.id);
    assert.equal(q.target,g.clears);assert.equal(q.metric,'weaponDungeonClear');
    assert(R.PATH.indexOf(q)<R.PATH.findIndex(q=>q.id===g.before));
-   const a=G.apply({totalScore:g.score-1},g.score+5,pointer(g.clears-1),all);
+   const state={pathClaimed:all.pathClaimed.filter(id=>id!==g.id)};
+   const a=G.apply({totalScore:g.score-1},g.score+5,pointer(g.clears),state);
    assert.equal(a.score,g.score-1);assert.equal(a.state.reserve,6);
-   const b=G.apply({totalScore:a.score,realmDungeonGateV1:a.state},a.score,pointer(g.clears),all);
+   const b=G.apply({totalScore:a.score,realmDungeonGateV1:a.state},a.score,pointer(0),all);
    assert.equal(b.score,g.score+5);assert.equal(b.state.reserve,0);
  }
 });
 test('banked cultivation is preserved across multiple locked gains and chained gates',()=>{
- const a=G.apply({totalScore:79},152,pointer(0),all);
+ const first={pathClaimed:all.pathClaimed.filter(id=>!['path-weapon-dungeon-first','path-gate-nascent'].includes(id))};
+ const second={pathClaimed:all.pathClaimed.filter(id=>id!=='path-gate-nascent')};
+ const a=G.apply({totalScore:79},152,pointer(0),first);
  assert.equal(a.score,79);assert.equal(a.state.reserve,73);
- const b=G.apply({totalScore:a.score,realmDungeonGateV1:a.state},81,pointer(1),all);
+ const b=G.apply({totalScore:a.score,realmDungeonGateV1:a.state},81,pointer(1),second);
  assert.equal(b.score,119);assert.equal(b.state.reserve,35);
  const c=G.apply({totalScore:b.score,realmDungeonGateV1:b.state},119,pointer(3),all);
  assert.equal(c.score,154);assert.equal(c.state.reserve,0);
