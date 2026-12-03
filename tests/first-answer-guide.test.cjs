@@ -15,7 +15,7 @@ function harness(initial = {}) {
       getClientRects() { return this.hidden ? [] : [{}]; },
       closest() { return null; },
       getBoundingClientRect() { return { left: 20, top: 120, right: 190, bottom: 165, height: 50 }; },
-      setAttribute() {}, focus() {}, remove() { if (layer === this) layer = null; },
+      setAttribute() {}, toggleAttribute() {}, focus() {}, remove() { if (layer === this) layer = null; },
       querySelector(selector) {
         if (!children.has(selector)) children.set(selector, element(selector));
         return children.get(selector);
@@ -101,15 +101,14 @@ test('battle onboarding proceeds through the first real victory, closing and ver
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 2);
   h.event('scope-saved', 'page-quiz');
   assert.match(h.layer().querySelector('h2').textContent, /完成第一題/);
-  h.event('answered'); h.page('battle'); h.tick();
-  assert.match(h.layer().querySelector('h2').textContent, /攻擊按鈕/);
-  h.event('moved', '', 'new-account', {x:2,y:3});
-  assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 4);
-  h.event('attack-selected');assert.match(h.layer().querySelector('h2').textContent, /向右移動一格/);
+  h.event('answered'); h.page('battle'); h.window.refreshFirstAnswerGuide();
+  assert.match(h.layer().querySelector('h2').textContent, /向右移動一格/);
+  assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 5);
+  h.event('attack-selected');assert.equal(JSON.parse(h.store.get(key('new-account'))).step,5);
   h.event('moved', '', 'new-account', {x:3,y:3});
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 5);
   h.event('moved', '', 'new-account', {x:2,y:3});
-  assert.match(h.layer().querySelector('h2').textContent, /再次選擇攻擊/);
+  assert.match(h.layer().querySelector('h2').textContent, /選擇攻擊/);
   h.event('attack-selected');assert.match(h.layer().querySelector('h2').textContent, /選擇靈狼方向/);
   h.event('attacked', '', 'new-account', {x:3,y:3});
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 7);
@@ -177,8 +176,11 @@ test('tutorial listens to confirmed move/attack and first validated answer', () 
   assert.match(src, /committed\.revision>request\.revision/);
   for (const stage of ['moved','attacked']) assert.match(src,new RegExp("tutorialEvent\\('"+stage+"'"));
   assert.match(src, /tutorialEvent\('attack-selected'\)/);
-  assert.match(src, /selectWheel\('attack-ring',true\)/);
-  assert.match(src, /if\(prior===4&&tutorialStep\(\)===5\)selectWheel\('move',true\)/);
+  assert.match(src, /const startTutorialActions=guidedAnswer&&tutorialStep\(\)===5/);
+  assert.match(src, /if\(tutorialStep\(\)===5\)\{\s*selectWheel\('move',true\)/);
+  const legacy=read('main-legacy.js');
+  assert.match(legacy,/await handleAnswer\(review\.choice, review\.answerIndex, quiz\.data\.q, review\.explanation, settlement\);\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*if \(settlement\.startTutorialActions === true && review\.correct === true &&/);
+  assert.match(legacy,/trialQuestionSession === session && window\.currentActiveQuiz === quiz\) session\.back\(\)/);
 });
 
 test('only the learner’s real first guided question is rearranged to A, and remains scoped to the account', () => {
@@ -201,7 +203,7 @@ test('the first stage guide ignores events from unrelated rooms or later stages'
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step,1);
   h.event('question');h.event('scope-saved','page-quiz');h.event('answered');h.page('battle');
   h.event('attack-selected','', 'new-account',{stage:2});
-  assert.equal(JSON.parse(h.store.get(key('new-account'))).step,4);
+  assert.equal(JSON.parse(h.store.get(key('new-account'))).step,5);
 });
 
 test('a refresh after the verified first victory resumes at 修煉 instead of an unavailable result button', () => {
@@ -217,4 +219,49 @@ test('progress saved during an uncompleted battle does not falsely skip the figh
   h.window.scheduleFirstAnswerGuide('new-account',false);
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step,8);
   assert.equal(h.layer(),null,'must first re-enter the ongoing battlefield');
+});
+
+test('tutorial highlights pulse on controls and exact move/attack tiles, including an idle attack map', () => {
+  const css=read('styles/first-visit.css');
+  const renderer=read('cultivation/tactical-renderer.js');
+  const guide=read('cultivation/first-answer-guide.js');
+  assert.match(css,/animation:fag-highlight-pulse 1\.2s ease-in-out infinite/);
+  assert.match(css,/@keyframes fag-highlight-pulse/);
+  assert.match(css,/prefers-reduced-motion:reduce\)\{#first-answer-guide \.fag-highlight\{animation:none!important/);
+  assert.match(guide,/toggleAttribute\('data-guide-map', !needsEndTurn\(\) && \(step === 5 \|\| step === 7 \|\| step === 8\)\)/);
+  assert.match(renderer,/const pulse=reduced\?1:\(1-Math\.cos\(now\*2\*Math\.PI\/1200\)\)\/2/);
+  assert.match(renderer,/!reduced&&\(guideTarget\|\|objectiveFxActive/);
+});
+
+function reachFirstAttack(h){
+  h.window.scheduleFirstAnswerGuide('new-account',true);
+  h.event('entered');h.page('battle');h.event('question');h.page('page-quiz');
+  h.event('scope-saved','page-quiz');h.event('answered');h.page('battle');
+  h.event('moved','','new-account',{x:2,y:3});
+  h.event('attack-selected');h.event('attacked','','new-account',{x:4,y:3});
+}
+test('after two confirmed attacks flash the end-turn control once, then return to the kill objective',()=>{
+  const h=harness();reachFirstAttack(h);
+  assert.match(h.layer().querySelector('h2').textContent,/擊殺這隻靈獸/);
+  h.event('attacked','','new-account',{roomId:'wrong-room'});
+  assert.match(h.layer().querySelector('h2').textContent,/擊殺這隻靈獸/);
+  h.event('attacked');
+  assert.match(h.layer().querySelector('h2').textContent,/結束回合/);
+  h.event('ended','','new-account',{roomId:'wrong-room'});
+  assert.match(h.layer().querySelector('h2').textContent,/結束回合/);
+  h.event('ended');
+  assert.match(h.layer().querySelector('h2').textContent,/擊殺這隻靈獸/);
+  h.event('attacked');h.event('attacked');
+  assert.match(h.layer().querySelector('h2').textContent,/擊殺這隻靈獸/);
+  h.event('stage-cleared','','new-account',{won:true});
+  assert.match(h.layer().querySelector('h2').textContent,/收起戰場/);
+});
+test('early confirmed victory overrides end-turn hint, and an early end resets attack count',()=>{
+  const h=harness();reachFirstAttack(h);
+  h.event('ended');h.event('attacked');
+  assert.match(h.layer().querySelector('h2').textContent,/擊殺這隻靈獸/);
+  h.event('attacked');
+  assert.match(h.layer().querySelector('h2').textContent,/結束回合/);
+  h.event('stage-cleared','','new-account',{won:true});
+  assert.match(h.layer().querySelector('h2').textContent,/收起戰場/);
 });
