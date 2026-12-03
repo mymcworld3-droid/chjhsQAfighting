@@ -12,7 +12,6 @@
   {stage:'path-qi-five',name:'武器修煉',icon:'book-open',threshold:0},
   {stage:'path-foundation',name:'武器副本',icon:'mountain',threshold:20,description:'消耗副本券挑戰尖峰石域或萬獸險域，擊敗領主即可通關並有機會取得武器；成功通關解鎖下一難度。'},
   {stage:'path-qi-five',name:'每日閉關',icon:'yin-yang',threshold:0},
-  {stage:'path-foundation',name:'鬥法論道',icon:'shield-halved',threshold:20},
   {stage:'path-golden',name:'魔域',icon:'fire',threshold:80},
   {stage:'path-golden',name:'沙盒探索',icon:'compass',threshold:80,planned:true},
   {stage:'path-mahayana',name:'五仙問鼎',icon:'crown',threshold:1320,currentScoreOnly:true}
