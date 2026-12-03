@@ -29,10 +29,10 @@ function fixture(completed = false) {
     record: { streak: 1 }, drawTickets: 18, rankings: [],
     milestones: [
       { stars: 3, reward: { gold: 200 } },
-      { stars: 6, reward: { gold: 200, fragments: 1 } },
+      { stars: 6, reward: { gold: 200, cultivation: 1 } },
       { stars: 9, reward: { gold: 400 } },
-      { stars: 12, reward: { gold: 200, fragments: 2 } },
-      { stars: 15, reward: { gold: 200, raidTickets: 1, drawTickets: 1 } }
+      { stars: 12, reward: { gold: 200, cultivation: 2 } },
+      { stars: 15, reward: { gold: 200, weaponDungeonTicket: 1 } }
     ].map(step => ({ ...step, claimable: completed, claimed: false }))
   };
 }
@@ -46,15 +46,15 @@ test('icon rewards keep plain descriptions in checkpoint attributes and images i
   const buttons = checkpoints(html);
   assert.equal(buttons.length, 5);
   assert.match(buttons[0], /aria-label="3 星，差 3 星，200 靈石"/);
-  assert.match(buttons[4], /title="15 星，差 15 星，200 靈石、團本入場券 ×1、本命法器抽獎券 ×1"/);
+  assert.match(buttons[4], /title="15 星，差 15 星，200 靈石、副本券 ×1"/);
   for (const button of buttons) {
     assert.doesNotMatch(button, /<img|<br>|loading=|src=/, 'reward markup cannot enter a button attribute');
     assert.match(button, / disabled>/);
   }
-  assert.equal((html.match(/<img /g) || []).length, 9, 'each visible reward still has its item icon');
+  assert.equal((html.match(/<img /g) || []).length, 8, 'each visible reward still has its item icon');
   assert.match(html, /dm-milestone-rewards.*mr-reward-list--general/);
-  assert.match(html, /raid-ticket\.webp[^>]*>.*團本入場券/);
-  assert.match(html, /draw-ticket\.webp[^>]*>.*本命法器抽獎券/);
+  assert.match(html, /weapon-dungeon-ticket\.webp[^>]*>.*副本券/);
+  assert.match(html, /cultivation\.webp[^>]*>.*修為/);
 });
 
 test('ready, claimed, pending-personal and busy checkpoints retain their claim gates', () => {
@@ -66,7 +66,7 @@ test('ready, claimed, pending-personal and busy checkpoints retain their claim g
   assert.match(checkpoints(dashboard(ready))[0], /3 星，已領取，200 靈石/);
   assert.match(checkpoints(dashboard(ready))[0], / disabled>/);
   const pending = fixture(); pending.stars = 6;
-  assert.match(checkpoints(dashboard(pending))[1], /6 星，待出關，200 靈石、元嬰碎精 ×1/);
+  assert.match(checkpoints(dashboard(pending))[1], /6 星，待出關，200 靈石、修為 ×1/);
 });
 
 test('reward descriptions escape quoted values and still work without the icon module', () => {
@@ -76,7 +76,7 @@ test('reward descriptions escape quoted values and still work without the icon m
   const plain = dashboard(fixture(), false, null);
   assert.equal((plain.match(/src="\/assets\/items\/gold.webp"/g)||[]).length,5,'gold art remains visible even when the optional item icon registry is unavailable');
   assert.equal(checkpoints(plain).length, 5);
-  assert.match(checkpoints(plain)[4], /200 靈石、團本入場券 ×1、本命法器抽獎券 ×1/);
+  assert.match(checkpoints(plain)[4], /200 靈石、副本券 ×1/);
 });
 
 test('personal meditation reward places the image before the signed gold amount',()=>{
