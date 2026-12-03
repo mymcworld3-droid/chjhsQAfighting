@@ -47,7 +47,7 @@ test('path title, atlas and refresh share one heading row without a stray tab co
  assert.match(css,/#page-path \.quest-heading\{flex-wrap:nowrap/);
 });
 
-test('queued claims keep inline UX but only confirmed server awards animate or update balances',async()=>{
+test('confirmed path awards open a modal while regular tasks retain inline feedback',async()=>{
  const vm=require('node:vm');
  const reward={gold:120,weaponDungeonTicket:1},serverReward={gold:80,weaponDungeonTicket:1};
  async function run(kind,{awarded=true,fail=false,stale=false,shown=true,supplemental=false}={}){
@@ -68,7 +68,7 @@ test('queued claims keep inline UX but only confirmed server awards animate or u
      getCurrentUserData:()=>data,dispatchEvent(){}},
    CustomEvent:class{},console,
    request:(path,body)=>{calls.push(['request',path,body]);return new Promise((resolve,reject)=>{resolveRequest=()=>{if(stale)uid='u2';if(fail)reject(Error('未入帳'));else resolve({awarded,reward:awarded?serverReward:null,balances:{gold:87,totalScore:0},materials:{},quests:snapshot});};});},
-   QARewardPresentation:{show:()=>calls.push(['modal']),animateInline:(host,options)=>{calls.push(['inline',host,options]);return shown;},celebrate:options=>calls.push(['sound',options])}
+   QARewardPresentation:{show:options=>{calls.push(['modal',null,options]);return shown;},animateInline:(host,options)=>{calls.push(['inline',host,options]);return shown;},celebrate:options=>calls.push(['sound',options])}
   });
   const begin=ui.indexOf('  function claim(q, kind)'),end=ui.indexOf('  function go(',begin);
   assert.ok(begin>=0&&end>begin);
@@ -84,12 +84,12 @@ test('queued claims keep inline UX but only confirmed server awards animate or u
   return {calls,data,pending};
  }
  for(const kind of ['path','daily','weekly','commission']){
-  const {calls,data,pending}=await run(kind),inline=calls.find(c=>c[0]==='inline');
-  assert.equal(calls.filter(c=>c[0]==='inline').length,1);
+  const {calls,data,pending}=await run(kind),expected=kind==='path'?'modal':'inline',inline=calls.find(c=>c[0]===expected);
+  assert.equal(calls.filter(c=>c[0]===expected).length,1);
   assert.equal(inline[2].reward.gold,80,'use server reward, never optimistic amount');
   assert.equal(inline[2].isCurrent(),true);
   assert.equal(data.stats.gold,87);assert.equal(pending.size,0);
-  assert.equal(calls.some(c=>c[0]==='modal'),false);
+  assert.equal(calls.some(c=>c[0]==='modal'),kind==='path');
   assert.equal(calls.some(c=>c[0]==='status'&&c[4]==='claimed'),true);
  }
  for(const opt of [{awarded:false},{fail:true},{stale:true}]){
@@ -101,5 +101,15 @@ test('queued claims keep inline UX but only confirmed server awards animate or u
  const fallback=await run('path',{shown:false});
  assert.equal(fallback.calls.filter(c=>c[0]==='sound').length,1);
  const supplemental=await run('path',{supplemental:true});
- assert.deepEqual(JSON.parse(supplemental.calls.find(c=>c[0]==='inline')[2].receiptId),['quest','path','mission','path',true]);
+ assert.deepEqual(JSON.parse(supplemental.calls.find(c=>c[0]==='modal')[2].receiptId),['quest','path','mission','path',true]);
+});
+
+test('path uses a bounded flex scroller, compact dark reward amounts and no inline receipt',()=>{
+ const css=read('public/styles/quest-system.css');
+ assert.match(css,/#page-path \.quest-scroll\{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden/);
+ assert.match(css,/#page-path \.quest-path-layout\{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden/);
+ assert.match(css,/#page-path #quest-reward-receipt\{display:none!important\}/);
+ assert.match(css,/#page-path \.path-task-rewards \.mr-reward-amount\{[^}]*color:#422c17/);
+ assert.match(css,/#page-path \.path-stage-detail\{position:static;top:auto\}/);
+ assert.match(ui,/receipt\.innerHTML=pathVisible\(\)\?'':/);
 });
