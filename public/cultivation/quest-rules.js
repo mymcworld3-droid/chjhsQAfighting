@@ -101,6 +101,14 @@
     const claimed=new Set(normalizeState(rawState).pathClaimed);
     return PATH.filter(q=>PATH_STAGE[q.id].score<score&&!claimed.has(q.id));
   }
+  // Completion is independent of the reward receipt. Promotion records proven
+  // prerequisites so a subsequent score loss cannot revoke an earned reward.
+  function pathUnmetPrerequisites(score,rawState={},user={},battleProgress=null,weaponLevelFive=0,date=dateKey()){
+    const state=normalizeState(rawState,date),p=normalizeProgress(user.questProgress,date);
+    const satisfied=new Set([...state.pathClaimed,...state.pathSatisfied]);
+    return PATH.filter(q=>PATH_STAGE[q.id].score<score&&!satisfied.has(q.id)&&
+      !(progressValue(q,user,p,'path',date,null,battleProgress,weaponLevelFive)>=q.target));
+  }
   function attainedPathScore(stats={}){
     const old=stats?.realmDungeonGateV1;
     if(old?.manualPromotion===true)return PATH_REALMS.findLast(g=>g.score<=1920&&number(old.highestScore)>=g.score)?.score||0;
@@ -200,7 +208,7 @@
       return target ? (pathTicketAmounts[id]||0)>=target : (pathTicketAmounts[id]||0)>0;
     });
     const next = PATH.findIndex(q => !pathClaimed.includes(q.id));
-    return { version: 2, pathClaimed, pathTicketsClaimed, pathTicketAmounts, pathIndex: next < 0 ? PATH.length : next, dailyDate: date,
+    return { version: 2, pathClaimed, pathSatisfied: PATH.filter(q=>Array.isArray(raw?.pathSatisfied)&&raw.pathSatisfied.includes(q.id)).map(q=>q.id), pathTicketsClaimed, pathTicketAmounts, pathIndex: next < 0 ? PATH.length : next, dailyDate: date,
       dailyClaimed: raw?.dailyDate === date && Array.isArray(raw.dailyClaimed) ? raw.dailyClaimed.filter(id => DAILY.some(q => q.id === id)) : [],
       commissionDate:raw?.commissionDate===date ? date : '',
       commissionIds:raw?.commissionDate===date && Array.isArray(raw.commissionIds) ? raw.commissionIds.filter(id => COMMISSION_POOL.some(q=>q.id===id)).slice(0,2) : [],
@@ -237,9 +245,10 @@
   function view(user = {}, rawState = {}, date = dateKey(), verifiedTrial = null, battleProgress = null, immortal = false, weaponLevelFive = 0) {
     const p = normalizeProgress(user.questProgress, date), state = normalizeState(rawState, date);
     function row(q, kind, claimed = false) {
-      const current = Math.min(q.target, progressValue(q, user, p, kind, date, verifiedTrial, battleProgress, weaponLevelFive));
+      const satisfied=kind==='path'&&(claimed||state.pathSatisfied.includes(q.id));
+      const current = satisfied?q.target:Math.min(q.target, progressValue(q, user, p, kind, date, verifiedTrial, battleProgress, weaponLevelFive));
       const realmStage=kind==='path'?PATH_STAGE[q.id]:null;
-      const realmLocked=!!realmStage&&!claimed&&(realmStage.id==='path-immortal'?!immortal||user.stats?.realmPathImmortalReady!==true||attainedPathScore(user.stats)<1920||pathPrerequisites(2640,state).length>0:attainedPathScore(user.stats)<realmStage.score);
+      const realmLocked=!!realmStage&&!claimed&&(realmStage.id==='path-immortal'?!immortal||user.stats?.realmPathImmortalReady!==true||attainedPathScore(user.stats)<1920:attainedPathScore(user.stats)<realmStage.score);
       const locked = realmLocked || number(user?.stats?.totalScore) < q.minScore;
       return { ...q, current, claimed, locked, ...(realmStage?{realmStage:realmStage.id,realmScore:realmStage.id==='path-immortal'?1920:realmStage.score,realmLocked}:{}), complete: current >= q.target, claimable: !claimed && !locked && current >= q.target };
     }
@@ -260,5 +269,5 @@
       commissions:(state.commissionIds||[]).map(id=>COMMISSION_POOL.find(q=>q.id===id))
         .filter(Boolean).map(q=>row(q,'commission',state.commissionClaimed.includes(q.id))).filter(available) };
   }
-  return { PATH, PATH_REALMS, PATH_STAGE, pathPrerequisites, attainedPathScore, earnedPathScore, projectPathCultivation, LEGACY_PATH, DAILY, WEEKLY, COMMISSION_POOL, DUNGEON_GATES, dungeonClearCount, dailyCommissions, seedNumber, dateKey, weekKey, normalizeProgress, recordEvent, normalizeState, view };
+  return { PATH, PATH_REALMS, PATH_STAGE, pathPrerequisites, pathUnmetPrerequisites, attainedPathScore, earnedPathScore, projectPathCultivation, LEGACY_PATH, DAILY, WEEKLY, COMMISSION_POOL, DUNGEON_GATES, dungeonClearCount, dailyCommissions, seedNumber, dateKey, weekKey, normalizeProgress, recordEvent, normalizeState, view };
 });
