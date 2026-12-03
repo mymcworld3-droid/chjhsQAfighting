@@ -82,7 +82,7 @@ test('meditation challenge is registered and local check-in is no longer used', 
   assert.doesNotMatch(meditation, /runTransaction|increment\(/);
   const api = readFileSync(join(__dirname, '../daily-meditation-api.cjs'), 'utf8');
   assert.match(api, /db\.runTransaction/);
-  assert.match(api, /reward\.cultivation\+soulCultivation/);
+  assert.match(api, /cultivation:reward\.cultivation/);
 });
 
 
@@ -171,4 +171,9 @@ test('meditation retries retain the original choice and final settlement survive
  assert.match(source,/if\(value\.realmGate\)player\.stats\.realmDungeonGateV1=value\.realmGate/);
  assert.match(source,/個人修為/);
  assert.match(source,/\.dm-milestones\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+});
+
+test('cooperative reward catalog contains only current resources',()=>{
+ const rules=require('../public/cultivation/daily-meditation-rules.js');
+ assert.deepEqual([3,6,9,12,15].map(s=>rules.meditationCoopReward(20,s)),[{gold:20,cultivation:0,weaponDungeonTicket:0},{gold:20,cultivation:1,weaponDungeonTicket:0},{gold:40,cultivation:0,weaponDungeonTicket:0},{gold:20,cultivation:2,weaponDungeonTicket:0},{gold:20,cultivation:0,weaponDungeonTicket:1}]);
 });
