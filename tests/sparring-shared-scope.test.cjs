@@ -72,3 +72,26 @@ test('production generator preserves the trusted intersection instead of reselec
   assert.equal(called,0);
   assert.match((await run({...context,sharedQuestion:false},false,personal)).error,/personal selection/);assert.equal(called,1);
 });
+
+test('selection prefers exact intersection and falls back symmetrically to shared subject foundations',()=>{
+  const a=focused([unit(['長度'],{sharedExclusions:['不要三維向量內積']})]);
+  const b=focused([unit(['內積'],{sharedExclusions:['不要空間向量']})]);
+  const s=Shared.select(a,b);
+  assert.equal(s.sharedFallback,true);assert.equal(s.level,'高中一年級');
+  assert.ok(s.units.every(u=>u.path.startsWith('數學/高中一年級/')&&u.detail.includes('共同基礎')));
+  assert.deepEqual(s.units[0].sharedExclusions,['不要三維向量內積','不要空間向量'].sort());
+  assert.deepEqual(Shared.select(b,a),s);
+  assert.deepEqual(Shared.select(a,a),Shared.intersect(a,a));
+});
+test('different subjects, bank modes and grades use lower prior-grade general foundations',()=>{
+  const a=focused([unit(['內積'])]);
+  const b=focused([unit(['句型'],{path:'英文/國中一年級/第一冊/句型'})],'國中一年級');
+  const s=Shared.select(a,b);
+  assert.equal(s.level,'國小六年級');
+  assert.deepEqual(new Set(s.units.map(u=>u.path.split('/')[0])),new Set(['數學','國文','英文']));
+  assert.deepEqual(Shared.select(b,a),s);
+  assert.equal(Shared.select(bank('數學/高一'),bank('數學/高二')).sharedFallback,true);
+  assert.equal(Shared.select(bank('數學'),a).sharedFallback,true);
+  assert.equal(Shared.select(a,random('國小一年級')).level,'國小一年級');
+  assert.equal(Shared.select(random('高中二年級'),random('國中二年級')).sharedFallback,undefined);
+});
