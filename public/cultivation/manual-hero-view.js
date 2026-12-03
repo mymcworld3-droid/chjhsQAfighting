@@ -147,9 +147,9 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
             ${nextNote?`<small class="manual-hero-next-inline">${esc(nextNote)}</small>`:''}
             <small class="manual-hero-mastery-footnote">Lv.1、5、10 領悟招式；${visual.level>=20?'已啟用：永久修為 +30%':'Lv.20 永久修為 +30%'}</small>`}
           </div>
-          <div class="manual-hero-actions">${action}
+${weaponMode?'':`<div class="manual-hero-actions">${action}
             ${upgrade?'<span class="manual-hero-tip">靈石只可升至 Lv.10；之後需戰鬥修煉</span>':''}
-          </div>
+          </div>`}
         </div>`;
   const skillMarkup=renderManualSkillDetail(book,selectedSkillId,{esc,skillArt,descriptionWithDamage,attack,
     gold:state.gold,equipped,moveIdOf,weaponIds:weaponMode?state.weaponIds:null});
@@ -170,6 +170,12 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
           <span class="manual-hero-art-caption manual-hero-tier-badge is-tier-${tierClass}">${esc(book.tierRealm||'煉氣')}${weaponMode?'武器':'功法'}</span>
         </div>
         ${carousel}
+        ${weaponMode?`<div class="manual-hero-actions manual-hero-upgrade-primary" aria-label="目前武器升級">
+          <span class="manual-hero-upgrade-level">Lv. ${fmt(book.level)}${upgrade?' → Lv. '+fmt(upgrade.targetLevel):maxed?' · 已達滿級':''}</span>
+          ${action}
+          ${needGold||!upgrade?`<button type="button" class="manual-hero-upgrade-help" data-manual-upgrade-help="${esc(book.id)}">升級說明</button>`:''}
+          ${upgrade?'<span class="manual-hero-tip">靈石可升至 Lv.10，之後以戰鬥提升</span>':''}
+        </div>`:''}
         ${totalsMarkup}
         ${weaponMode?'':masteryMarkup}
       </div>
