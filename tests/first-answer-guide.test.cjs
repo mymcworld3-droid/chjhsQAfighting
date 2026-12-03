@@ -34,6 +34,7 @@ function harness(initial = {}) {
     '#tactical-combat [data-end]', '#tactical-combat canvas', '#tactical-combat [data-tutorial-collapse]',
     '#manual-training-root [data-manual-pick-slot="0"]',
     '#manual-training-root [data-manual-pick-skill], #manual-training-root [data-manual-guide-finish]',
+    '#manual-training-root [data-manual-quick-upgrade-slot="0"]',
     '#options-container button:not(:disabled)'])
     nodes.set(name, element(name));
   const blocked = { value: false };
@@ -129,6 +130,10 @@ test('battle onboarding proceeds through the first real victory, closing and ver
   h.event('skill-equipped','', 'new-account',{verified:false});
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step,12);
   h.event('skill-equipped','', 'new-account',{verified:true});
+  assert.match(h.layer().querySelector('h2').textContent,/升級武器/);
+  h.event('weapon-upgraded','','new-account',{verified:false,weaponId:'starter',level:2});
+  assert.equal(h.window.firstAnswerGuideStep('new-account'),13);
+  h.event('weapon-upgraded','','new-account',{verified:true,weaponId:'starter',level:2});
   assert.equal(h.layer(), null);
   assert.equal(JSON.parse(h.store.get(key('new-account'))).status, 'done');
   assert.equal(h.notices(), 1);
@@ -279,7 +284,9 @@ test('weapon-era step 11 opens weapon one and final step targets an available we
  h.setTarget('#manual-training-root [data-manual-pick-weapon]:not(:disabled)');h.tick();
  assert.match(h.layer().querySelector('h2').textContent,/裝備武器/);
  h.event('skill-equipped','','new-account',{verified:false});assert.equal(h.window.firstAnswerGuideStep('new-account'),12);
- h.event('skill-equipped','','new-account',{verified:true,weaponId:'starter'});assert.equal(h.notices(),1);
+ h.event('skill-equipped','','new-account',{verified:true,weaponId:'starter'});assert.equal(h.notices(),0);
+ assert.equal(h.window.firstAnswerGuideStep('new-account'),13);
+ h.event('upgrade-explained','','new-account',{acknowledged:true});assert.equal(h.notices(),1);
 });
 test('real weapon picker dispatches slot-opened and only server-confirmed equipment completes tutorial',()=>{
  const page=read('cultivation/manual-training-page.js'),guide=read('cultivation/first-answer-guide.js');
