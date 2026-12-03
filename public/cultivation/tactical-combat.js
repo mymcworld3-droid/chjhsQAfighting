@@ -553,7 +553,7 @@ function renderHub(){
     <span class="tc-label" id="tc-map-label">戰場</span><div class="tc-maps" role="group" aria-labelledby="tc-map-label">${R.MAPS.map(m=>`<button type="button" data-map="${m.id}" aria-pressed="${map===m.id}"><b>${m.name}</b></button>`).join('')}</div>
     <button type="button" class="tc-primary" data-start ${busy?'disabled':''}>開始配對</button>
     <div class="tc-join"><input data-code aria-label="戰場代碼" maxlength="22" placeholder="輸入道友的戰場代碼"><button type="button" data-join>加入</button></div>
-    <details class="tc-codex"><summary>玩法說明</summary><p>每輪各答兩題，先答完者先行動；對手須在 50 秒內完成答題。每人行動 30 秒。</p><p>答對 +4 體力，答錯 +1，上限 10。每格移動消耗 1 體力，攻擊依兵器消耗；每回合最多攻擊或施法兩次，剩餘體力可保留。</p><p>灰格可移動，紅格為攻擊範圍，紅框為怪物攻擊預告。</p></details>
+    <details class="tc-codex"><summary>玩法說明</summary><p>每輪各答兩題，先答完者先行動；對手須在 50 秒內完成答題。每人行動 30 秒。</p><p>答對 +4 體力，答錯 +1，上限 10。每格移動消耗 1 體力，攻擊依兵器消耗；每回合最多攻擊或施法兩次，剩餘體力可保留。</p><p>灰格可移動，青色虛框為可選施放位置，橙色實格為攻擊範圍，紅色斜紋為怪物攻擊預告。</p></details>
 </div>`;
 }
 
@@ -1019,7 +1019,7 @@ function buildGame(){
   destroyRenderer();$('[data-main]').className='tc-main tc-game';
   const battleMode=tacticalBattleMode(state),adapter=battleModeAdapter(battleMode);
   root.classList.toggle('tc-quarter-layout',!!adapter);
-  $('[data-main]').innerHTML=`<section class="tc-arena"><div class="tc-arena-heading"><span data-map-name></span><span data-range-legend></span></div><div class="tc-seal-range-toolbar" data-seal-range-toolbar role="group" aria-label="陣眼效果範圍" hidden><button type="button" data-seal-range-toggle aria-pressed="true" title="切換陣眼效果範圍">陣眼範圍：全部</button><button type="button" data-seal-range-next hidden title="查看下一座陣眼的範圍">下一座</button><button type="button" data-seal-guide-help title="再看一次陣眼攻擊教學" aria-label="陣眼攻擊教學">？</button><span data-seal-range-note aria-live="polite"></span></div><canvas tabindex="0" aria-label="方格戰場；點選灰格移動或紅格攻擊，也可使用方向鍵選擇目標"></canvas><div class="tc-focus-layer" data-focus-layer aria-hidden="true"></div><span class="tc-focus-indicator" data-focus-indicator role="status" aria-live="polite" hidden></span><span data-threat-a11y class="tc-threat-a11y" role="status" aria-live="polite" aria-atomic="true"></span><div class="tc-seal-guide" data-seal-guide hidden role="note"><strong>封印關卡 · 攻擊陣眼</strong><p>發光的懸浮晶核是可破壞的目標。先選擇普通攻擊或有效功法，再點選紅色射程內的陣眼；通常命中兩次就能破除。體力不足可先答題充能。</p><button type="button" data-seal-guide-dismiss>知道了</button></div><div class="tc-seal-target-hint" data-seal-target-hint hidden role="status" aria-live="polite"></div><div class="tc-objective" data-objective role="status" aria-live="polite" hidden></div>
+  $('[data-main]').innerHTML=`<section class="tc-arena"><div class="tc-arena-heading"><span data-map-name></span><span data-range-legend></span></div><div class="tc-seal-range-toolbar" data-seal-range-toolbar role="group" aria-label="陣眼效果範圍" hidden><button type="button" data-seal-range-toggle aria-pressed="true" title="切換陣眼效果範圍">陣眼範圍：全部</button><button type="button" data-seal-range-next hidden title="查看下一座陣眼的範圍">下一座</button><button type="button" data-seal-guide-help title="再看一次陣眼攻擊教學" aria-label="陣眼攻擊教學">？</button><span data-seal-range-note aria-live="polite"></span></div><canvas tabindex="0" aria-label="方格戰場；點選灰格移動或青色虛框施放技能，也可使用方向鍵選擇目標"></canvas><div class="tc-range-key" data-attack-range-key hidden role="note"><span><i class="tc-range-aim"></i>可選位置</span><span><i class="tc-range-hit"></i>攻擊範圍</span><span data-range-danger><i class="tc-range-danger"></i>敵方預告</span></div><div class="tc-focus-layer" data-focus-layer aria-hidden="true"></div><span class="tc-focus-indicator" data-focus-indicator role="status" aria-live="polite" hidden></span><span data-threat-a11y class="tc-threat-a11y" role="status" aria-live="polite" aria-atomic="true"></span><div class="tc-seal-guide" data-seal-guide hidden role="note"><strong>封印關卡 · 攻擊陣眼</strong><p>發光的懸浮晶核是可破壞的目標。先選擇普通攻擊或有效功法，再點選青色虛框內可選的陣眼；通常命中兩次就能破除。體力不足可先答題充能。</p><button type="button" data-seal-guide-dismiss>知道了</button></div><div class="tc-seal-target-hint" data-seal-target-hint hidden role="status" aria-live="polite"></div><div class="tc-objective" data-objective role="status" aria-live="polite" hidden></div>
       <section class="tc-boss-hud" data-boss-hud data-phase="1" data-boss-kind="rock" aria-label="首領生命與攻擊預告" hidden>
         <div class="tc-boss-line"><strong class="tc-boss-name" data-boss-name></strong><span class="tc-boss-phase" data-boss-phase>第一階段</span></div>
         <div class="tc-boss-health" data-boss-health role="progressbar" aria-label="首領生命">
@@ -1358,18 +1358,19 @@ function updateControls(){
     renderModernWeaponWheel(me,locked,mine);
     syncBattleSelection(root,trialFeedbackContext());
   }
+  const attackRangeKey=$('[data-attack-range-key]');
+  if(attackRangeKey){attackRangeKey.hidden=!mine||locked||!['attack','manual'].includes(action);attackRangeKey.querySelector('[data-range-danger]').hidden=isDemonDomain();}
   $('[data-range-legend]').textContent=(action==='move'?'灰格可走':
-    action==='sword-move'?'青格可飛':
-    ['dash-cleave','flying-sword'].includes(shown.kind)?'金格為落點':'紅格射程')+(isDemonDomain()?'':' · 紅框預告');
+    action==='sword-move'?'青格可飛':'青框可選 · 橙格攻擊')+(isDemonDomain()?'':' · 紅框預告');
   const hint=action==='move'?'點選灰格移動':
     action==='sword-move'?'點選青格讓飛劍沿最短路徑移動':
-    action==='attack'?(directional?'點選紅格，選擇攻擊方向':'點選紅格內的敵人'):
-    shown.kind==='dash-cleave'?'點選金色地格突進，紅格為攻擊範圍':
-    shown.kind==='flying-sword'?(me.flyingSword?'點選金色地格御劍':'點選金色地格召喚飛劍'):
+    action==='attack'?(directional?'點選青色虛框，選擇攻擊方向':'點選青色虛框內的敵人'):
+    shown.kind==='dash-cleave'?'點選青色虛框突進，橙格為攻擊範圍':
+    shown.kind==='flying-sword'?(me.flyingSword?'點選青色虛框御劍':'點選青色虛框召喚飛劍'):
     shown.kind==='weave-thread'?'點選第一端點，再點第二端點直接施放':
     shown.kind==='fist-focus'?(isRealtimeSparring()?'點選自己蓄勢，拳法消耗減半 10 秒':'點選自己蓄勢，施放後立即結束回合'):
-    directional?'點選紅格，選擇出拳或出劍方向':
-    shown.range===0?'點選自己施放技能':'點選紅格施放技能';
+    directional?'點選青色虛框，選擇出拳或出劍方向':
+    shown.range===0?'點選自己施放技能':'點選青色虛框施放技能';
   $('[data-selection]').textContent=selection?
     `${action==='attack'&&basic.kind==='ring'?'震擊周圍一圈 · '+R.skillCells(state,me,basic,selection).length+' 格':
       action==='attack'&&directional&&direction?'向'+direction+'攻擊 '+R.skillCells(state,me,basic,selection).length+' 格':
