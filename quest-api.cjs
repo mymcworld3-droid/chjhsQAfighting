@@ -53,12 +53,15 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
     const group=educationCohort(user.profile?.educationLevel);
     const seats=group&&Number(user.stats?.totalScore)>=1920?await Promise.all([...ROLE_IDS].map(role=>tx.get(db.collection('worldImmortals').doc(group+'__'+role)))):[];
     const immortal=seats.some(s=>s.exists&&s.data()?.uid===uid&&s.data()?.cohort===group);
+    const promotionContext={user,pointer:dungeonPointer,weaponLevelFive,date};
     if(request?.kind==='promote'){
-      const next=RealmGate.promote(user.stats,state,request.id,immortal);
+      const next=RealmGate.promote(user.stats,state,request.id,immortal,promotionContext);
       if(!next)throw error('晉升條件尚未完成，請重新同步仙道');
       const rank=[0,1,5,9,13,17,20,40,60,80,120,240,480,840,1320,1920].findLastIndex(x=>x<=next.score);
       const patch={'stats.totalScore':next.score,'stats.realmDungeonGateV1':next.state,'stats.rankLevel':next.immortal?16:rank,...(next.immortal?{'stats.realmPathImmortalReady':true}:{})};
       tx.update(userRef,patch);user.stats={...user.stats,totalScore:next.score,rankLevel:patch['stats.rankLevel'],realmDungeonGateV1:next.state,...(next.immortal?{realmPathImmortalReady:true}:{})};
+      state.pathSatisfied=[...new Set([...state.pathSatisfied,...next.satisfied])];
+      stateChanged=true;
       promotion={from:next.from,to:next.to};
     }else if (request) {
       if (!['path', 'daily', 'commission', 'weekly'].includes(request.kind)) throw error('任務類型無效', 400);
@@ -111,7 +114,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
     }
     const immortalReady=user.stats?.realmPathImmortalReady===true;
     if (stateChanged) tx.set(stateRef, state);
-    return { ok: true, awarded, reward, ...(promotion?{promotion}:{}), quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal, weaponLevelFive),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal)},
+    return { ok: true, awarded, reward, ...(promotion?{promotion}:{}), quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal, weaponLevelFive),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal,promotionContext)},
       balances: { gold: Math.max(0, Number(user.stats?.gold) || 0), totalScore: Math.max(0, Number(user.stats?.totalScore) || 0), ...(user.stats?.realmDungeonGateV1?{realmDungeonGateV1:user.stats.realmDungeonGateV1}:{}), ...(immortalReady?{realmPathImmortalReady:true}:{}) },
       materials: Object.fromEntries(['raid-refine-key-ii', 'raid-refine-key-iii'].map(id => [id, Math.max(0, Number(user.materialSystem?.inventory?.[id]) || 0)])) };
   });
