@@ -2082,9 +2082,8 @@ window.promptXiuxianEducationLevel = () => {
     overlay.querySelector('#xep-dismiss').onclick = () => overlay.remove();
     overlay.querySelector('#xep-go').onclick = () => {
         overlay.remove();
-        window.switchToPage('page-settings');
-        document.getElementById('set-level')?.focus();
-        document.getElementById('set-level')?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+        if (typeof window.openEducationSettings === 'function') window.openEducationSettings();
+        else window.switchToPage('page-settings');
     };
     return true;
 };
@@ -6862,7 +6861,10 @@ window.loadLeaderboard = async ({ force = false } = {}) => {
     const group = leaderboardEducationGroup(currentUserData?.profile?.educationLevel);
     if (!group) {
         tbody.innerHTML = '<tr><td colspan="3" class="p-8 text-center text-yellow-200">請先到設定頁設定年級，才能查看你的仙榜。 <button type="button" id="leaderboard-set-grade" class="underline text-cyan-200">前往設定</button></td></tr>';
-        tbody.querySelector('#leaderboard-set-grade')?.addEventListener('click', () => window.switchToPage('page-settings'));
+        tbody.querySelector('#leaderboard-set-grade')?.addEventListener('click', () => {
+            if (typeof window.openEducationSettings === 'function') window.openEducationSettings();
+            else window.switchToPage('page-settings');
+        });
         return;
     }
     tbody.innerHTML = `<tr><td colspan="3" class="p-8 text-center text-gray-500"><div class="loader"></div> ${t('loading')}</td></tr>`;
