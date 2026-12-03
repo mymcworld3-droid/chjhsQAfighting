@@ -123,3 +123,29 @@ test('path uses a bounded flex scroller, compact dark reward amounts and no inli
  assert.match(css,/#page-path \.path-stage-detail\{position:static;top:auto\}/);
  assert.match(ui,/receipt\.innerHTML=pathVisible\(\)\?'':/);
 });
+
+test('path success footer clears after settlement while pending errors and regular receipts remain',()=>{
+ const vm=require('node:vm');
+ let pathOpen=true;
+ const nodes=Object.fromEntries(['quest-status','quest-spotlight-status','quest-reward-receipt'].map(id=>[id,{textContent:'',innerHTML:'',hidden:false}]));
+ const start=ui.indexOf('  function status('),end=ui.indexOf('  // Reuse the existing snapshot',start);
+ assert.ok(start>=0&&end>start);
+ const context={ $:id=>nodes[id],pathVisible:()=>pathOpen,esc:String,QARewardPresentation:{
+  renderStatus:state=>state,renderList:()=>'<span>30 靈石</span>',renderFeedback:()=>'<b>30</b>靈石'
+ }};
+ vm.runInNewContext(ui.slice(start,end)+'\nthis.status=status;',context);
+ context.status('獎勵結算中…',null,'','settling');
+ assert.equal(nodes['quest-status'].textContent,'獎勵結算中…');
+ context.status('已獲得 30 靈石。',{gold:30},'。','claimed');
+ assert.equal(nodes['quest-status'].textContent,'');
+ assert.equal(nodes['quest-reward-receipt'].hidden,true);
+ context.status('獎勵已領取，已同步最新資料。',null,'','claimed');
+ assert.equal(nodes['quest-status'].textContent,'');
+ context.status('領取失敗，請重試。',null,'','unconfirmed');
+ assert.equal(nodes['quest-status'].textContent,'領取失敗，請重試。');
+ pathOpen=false;
+ context.status('已獲得 30 靈石。',{gold:30},'。','claimed');
+ assert.equal(nodes['quest-status'].textContent,'已獲得 30 靈石。');
+ assert.equal(nodes['quest-reward-receipt'].hidden,false);
+ assert.match(nodes['quest-spotlight-status'].innerHTML,/<b>30<\/b>靈石/);
+});
