@@ -51,7 +51,7 @@
   const RETIRED_PATH = new Set(['path-raid-one','path-raid-three','path-raid-ten','path-duel-five','path-cave']);
   // Lifetime successful weapon-dungeon clears, not attempts or ticket consumption.
   const DUNGEON_GATES = Object.freeze([
-    {id:'path-weapon-dungeon-first',realm:'金丹',score:80,clears:1,before:'path-golden',gold:250},
+    {id:'path-weapon-dungeon-first',realm:'金丹',score:40,clears:1,before:'path-golden',gold:250},
     {id:'path-gate-nascent',realm:'元嬰',score:120,clears:3,before:'path-nascent',gold:250},
     {id:'path-gate-spirit',realm:'化神',score:240,clears:6,before:'path-spirit',gold:350},
     {id:'path-gate-void',realm:'煉虛',score:480,clears:10,before:'path-void',gold:450},
@@ -75,14 +75,16 @@
   const PATH_DUNGEON_TICKETS = Object.freeze({
     'path-foundation':1,'path-golden':1,'path-weapon-dungeon-first':2,'path-nascent':2,'path-solo-hundred':2
   });
+  const SCORE_TARGETS=Object.freeze({'path-qi-five':20,'path-foundation':40,'path-golden':120,'path-nascent':240,'path-spirit':480,'path-void':840,'path-union':1320,'path-mahayana':1920,'path-tribulation':1920,'path-immortal':2640});
   const PATH = LEGACY_PATH.filter(q=>!RETIRED_PATH.has(q.id)).flatMap(q => [...DUNGEON_GATES.filter(g=>g.before===q.id).map(dungeonGateQuest), q, ...(PATH_AFTER[q.id] || [])])
+    .map(q=>Object.hasOwn(SCORE_TARGETS,q.id)?{...q,title:q.id==='path-immortal'?q.title:'修為精進',description:'累計修為達 '+SCORE_TARGETS[q.id]+'（含暫存修為）。',target:SCORE_TARGETS[q.id]}:q)
     .map(q => PATH_DUNGEON_TICKETS[q.id] ? ({ ...q, reward: { ...q.reward, weaponDungeonTicket: PATH_DUNGEON_TICKETS[q.id] } }) : q);
   // Entry milestones belong to the realm they announce, not to its predecessor.
   // This avoids requiring a breakthrough as a prerequisite for that same breakthrough.
   const PATH_REALMS = Object.freeze([
     {id:'path-qi-five',name:'煉氣',realmIcon:'煉氣',score:0},
     {id:'path-foundation',name:'築基',realmIcon:'築基',score:20},
-    {id:'path-golden',name:'金丹',realmIcon:'金丹',score:80},
+    {id:'path-golden',name:'金丹',realmIcon:'金丹',score:40},
     {id:'path-nascent',name:'元嬰',realmIcon:'元嬰',score:120},
     {id:'path-spirit',name:'化神',realmIcon:'化神',score:240},
     {id:'path-void',name:'煉虛',realmIcon:'煉虛',score:480},
@@ -104,11 +106,17 @@
     return PATH.filter(q=>PATH_STAGE[q.id].score<score&&!claimed.has(q.id));
   }
   function attainedPathScore(stats={}){
-    const old=stats.realmDungeonGateV1;
+    const old=stats?.realmDungeonGateV1;
+    if(old?.manualPromotion===true)return PATH_REALMS.findLast(g=>g.score<=1920&&number(old.highestScore)>=g.score)?.score||0;
+    // Existing players keep their previously attained major realm. Old 40/60
+    // were Foundation sublevels, not Golden Core; the new 40 gate is manual.
     const saved=old?.version===1?([0,80,120,240,480,840,1320,1920][[0,28,68,188,428,788,1268,1868].findLastIndex(v=>number(old.highestScore)>=v)]||0):number(old?.highestScore);
-    const score=Math.max(number(stats.totalScore),saved);
-    return PATH_REALMS.findLast(g=>g.score<=1920&&score>=g.score)?.score||0;
+    const score=Math.max(number(stats?.totalScore),saved);
+    const legacy=[0,20,80,120,240,480,840,1320,1920];
+    const major=[0,20,40,120,240,480,840,1320,1920];
+    return major[legacy.findLastIndex(v=>score>=v)]||0;
   }
+  function earnedPathScore(stats={}){return number(stats?.totalScore)+number(stats?.realmDungeonGateV1?.reserve);}
   const HISTORICAL_PATH_IDS = [...new Set([...PATH.map(q=>q.id), ...LEGACY_PATH.map(q=>q.id), ...RETIRED_STORY_IDS])];
   const DAILY = [
     quest('daily-solo-three', '溫故知新', '今日問道答對 3 題。', 'solo', 3, 40, 1, 'solo'),
@@ -215,7 +223,7 @@
       return seen === true || number(seen?.completedAtMs) > 0 ? 1 : 0;
     }
     if (q.metric === 'scope') return Array.isArray(user?.gameSettings?.focusedUnits) && user.gameSettings.focusedUnits.length ? 1 : 0;
-    if (q.metric === 'score') return number(user?.stats?.totalScore);
+    if (q.metric === 'score') return kind==='path'?earnedPathScore(user?.stats):number(user?.stats?.totalScore);
     if (kind !== 'path' && q.metric === 'meditation' && user?.dailyMeditation?.lastDate === date) return 1;
     // Existing verified milestones remain useful for returning players.
     if (kind === 'path' && q.metric === 'meditation') return Math.max(p.totals.meditation, number(user?.dailyMeditation?.totalDays));
@@ -229,7 +237,7 @@
     function row(q, kind, claimed = false) {
       const current = Math.min(q.target, progressValue(q, user, p, kind, date, verifiedTrial, battleProgress));
       const realmStage=kind==='path'?PATH_STAGE[q.id]:null;
-      const realmLocked=!!realmStage&&!claimed&&(realmStage.id==='path-immortal'?!immortal||attainedPathScore(user.stats)<1920||pathPrerequisites(2640,state).length>0:attainedPathScore(user.stats)<realmStage.score);
+      const realmLocked=!!realmStage&&!claimed&&(realmStage.id==='path-immortal'?!immortal||user.stats?.realmPathImmortalReady!==true||attainedPathScore(user.stats)<1920||pathPrerequisites(2640,state).length>0:attainedPathScore(user.stats)<realmStage.score);
       const locked = realmLocked || number(user?.stats?.totalScore) < q.minScore;
       return { ...q, current, claimed, locked, ...(realmStage?{realmStage:realmStage.id,realmScore:realmStage.id==='path-immortal'?1920:realmStage.score,realmLocked}:{}), complete: current >= q.target, claimable: !claimed && !locked && current >= q.target };
     }
@@ -252,5 +260,5 @@
       commissions:(state.commissionIds||[]).map(id=>COMMISSION_POOL.find(q=>q.id===id))
         .filter(Boolean).map(q=>row(q,'commission',state.commissionClaimed.includes(q.id))).filter(available) };
   }
-  return { PATH, PATH_REALMS, PATH_STAGE, pathPrerequisites, attainedPathScore, LEGACY_PATH, DAILY, WEEKLY, COMMISSION_POOL, DUNGEON_GATES, dungeonClearCount, dailyCommissions, seedNumber, dateKey, weekKey, normalizeProgress, recordEvent, normalizeState, view };
+  return { PATH, PATH_REALMS, PATH_STAGE, pathPrerequisites, attainedPathScore, earnedPathScore, LEGACY_PATH, DAILY, WEEKLY, COMMISSION_POOL, DUNGEON_GATES, dungeonClearCount, dailyCommissions, seedNumber, dateKey, weekKey, normalizeProgress, recordEvent, normalizeState, view };
 });
