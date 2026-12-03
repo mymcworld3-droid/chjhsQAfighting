@@ -9,7 +9,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
 (function () {
   'use strict';
   let snapshot = null, account = '', tab = 'daily', busy = false, dirty = true, timer = null, revision = 0, applyingReward = false, loadError = '';
-  let selectedStage = null, previousActiveStage = null;
+  let selectedStage = null, previousActiveStage = null, promoting=false;
   // Only the server commits balances. Optimistic task receipts must never be
   // written into the legacy player document (which is also saved by gameplay).
   let serverSnapshot = null;
@@ -177,7 +177,10 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const score=Number(player?.stats?.totalScore)||0;
     const accessScore=window.getTrainingAccessScore?.()??score;
     const modes=globalThis.QAPathJourney.unlocks(group.id,{score,accessScore});
-    const unlockMarkup=modes.length?modes.map(m=>`<div class="path-unlock-item${m.unlocked?' is-unlocked':' is-locked'}"><i class="fa-solid fa-${m.icon}" aria-hidden="true"></i><span>${esc(m.name)}</span><small>${m.unlocked?'已開放':'未解鎖'}</small></div>`).join(''):'<p class="path-unlock-empty">此境界暫無新增玩法</p>';
+    const unlockMarkup=modes.length?modes.map(m=>`<div class="path-unlock-item${m.unlocked?' is-unlocked':' is-locked'}"><i class="fa-solid fa-${m.icon}" aria-hidden="true"></i><span>${esc(m.name)}</span><small>${m.planned?'尚未推出':m.unlocked?'已開放':'未解鎖'}</small></div>`).join(''):'<p class="path-unlock-empty">此境界暫無新增玩法</p>';
+    const introMarkup=modes.filter(m=>m.description).map(m=>`<p class="path-mode-intro"><strong>${esc(m.name)}</strong>：${esc(m.description)}</p>`).join('');
+    const next=s.realmGate?.next;
+    const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 任務 ${group.claimed} / ${group.rows.length}</small><button type="button" data-path-promote="${esc(next.id)}" ${!next.ready||promoting?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}</div>`:'';
     const rail=[...groups].reverse().map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" aria-label="${esc(g.name)}，${g.claimed}/${g.rows.length} 項已領取">${badge(g)}<span>${esc(g.name)}</span></button>`).join('');
     const rows=group.rows.map(q=>{
       const locked=q.locked||q.sequenceLocked;
@@ -194,7 +197,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       <section class="path-stage-summary" aria-label="${esc(group.name)}階段">
         <div class="path-stage-aura" aria-hidden="true"></div>${badge(group,true)}
         <h2>${esc(group.name)}</h2><span class="path-stage-status is-${state(group)}">${group.done?'此階段已完成':group.locked?'尚未突破此境界':group.id===activeId?'當前仙道階段':'後續仙道階段'}</span>
-        <div class="path-unlocks"><h3>此境界解鎖玩法</h3><div class="path-unlock-grid">${unlockMarkup}</div>${reserveMarkup}</div>
+        <div class="path-unlocks"><h3>此境界解鎖玩法</h3><div class="path-unlock-grid">${unlockMarkup}</div>${introMarkup}${reserveMarkup}</div>${promotionMarkup}
       </section>
       <section class="path-stage-tasks" aria-label="階段任務"><header><h3>${esc(group.name)} · 修行任務</h3><small>${s.pathCompleted??s.pathIndex} / ${s.pathTotal} 全程進度</small></header>${rows}
         ${supplemental?'<h3 class="path-supplement-heading">可補領獎勵</h3>'+supplemental:''}
@@ -288,6 +291,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       if (getMainUser()?.uid !== uid) return;
       serverSnapshot = result.quests;
       const player=window.getCurrentUserData?.();
+      if(player?.stats&&result.balances?.realmDungeonGateV1){Object.assign(player.stats,result.balances);window.refreshCultivationRealmUI?.();}
       if(player?.stats&&result.balances?.realmPathImmortalReady===true&&player.stats.realmPathImmortalReady!==true){
         player.stats.realmPathImmortalReady=true;
         window.dispatchEvent(new Event('xiuxian:immortals-updated'));
@@ -376,6 +380,26 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       if(pendingClaims.size)void drainClaims();
       else if(dirty&&visible()&&!loadError)void refresh();
     }
+  }
+  async function promoteRealm(target){
+    const uid=getMainUser()?.uid;
+    if(!uid||busy||promoting||pendingClaims.size||!serverSnapshot?.realmGate?.next?.ready||serverSnapshot.realmGate.next.id!==target)return;
+    busy=true;promoting=true;render();
+    try{
+      const result=await request('/api/quests/claim',{kind:'promote',id:target});
+      if(getMainUser()?.uid!==uid||!result.promotion)return;
+      const data=window.getCurrentUserData?.();
+      if(data?.stats){
+        Object.assign(data.stats,result.balances);
+        const rank=window.getXiuxianRealmIndex?.(data.stats.totalScore);
+        if(Number.isFinite(rank))data.stats.rankLevel=rank;
+        window.showPathRealmPromotion?.(result.promotion.from,result.promotion.to);
+        window.updateUIStats?.();window.refreshCultivationRealmUI?.();
+        window.dispatchEvent(new CustomEvent('xiuxian:stats-updated',{detail:{source:'quest-reward',...result.balances}}));
+      }
+      serverSnapshot=result.quests;projectClaims();selectedStage=result.promotion.to;status('');
+    }catch(e){status(e.message||'晉升失敗，請重試。');dirty=true;}
+    finally{busy=false;promoting=false;reconcileAccount();render();void drainClaims();}
   }
   function go(destination, q = {}) {
     const actions = {
@@ -474,6 +498,8 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     $('quest-content').addEventListener('click', e => {
       const stage=e.target.closest('[data-path-stage]');
       if(stage&&tab==='path'&&snapshot){selectedStage=stage.dataset.pathStage;render();$('quest-content').querySelector('[data-path-stage][aria-pressed="true"]')?.focus({preventScroll:true});return;}
+      const promotion=e.target.closest('[data-path-promote]');
+      if(promotion){if(!promotion.disabled)void promoteRealm(promotion.dataset.pathPromote);return;}
       const b = e.target.closest('[data-quest-id]');
       if (!b || b.disabled || !snapshot) return;
       const kind = b.dataset.questKind;
