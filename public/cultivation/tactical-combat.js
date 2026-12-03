@@ -22,7 +22,7 @@ import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-
 import './tactical-impact-presentation.js?v=20261125-weapon-lord-unprotected-v1';
 import {EnemyDemo} from './tactical-enemy-demo.js?v=20261116-pve-v4';
 import {BeastInspector} from './tactical-beast-inspector.js?v=20261118-phase4-focus-v1';
-import {SealInspector} from './tactical-seal-inspector.js?v=20261119-seal-inspector-v2';
+import {SealInspector} from './tactical-seal-inspector.js?v=20261203-all-seal-ranges';
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
 import {socketEnabled,socketRequest,watchMatch} from './sparring-socket.js';
 import {installTacticalKeyboardGuard} from './tactical-keyboard-guard.js';
@@ -65,7 +65,6 @@ let attackChoice='attack',selectedManualSkill='',wheelIgnoreClickUntil=0;
 // Selection only: every equipped weapon is equally usable, never a main weapon.
 let selectedWeaponId='',selectedWeaponSlot=-1;
 // Local view preference; never sent to the server or charged as a battle action.
-let sealRangeMode='all',sealRangeFocusId=null;
 let sealPeekPosition=null,sealGuideForced=false;
 const sealGuideSeenLocally=new Set();
 let battleLoadouts=null,loadoutFetchedFor='',loadoutFetchingFor='',loadoutMenuOpen=false;
@@ -464,10 +463,7 @@ function ensure(){
     else if(b.hasAttribute('data-exit')){if(isSparring()&&state?.status==='finished')void returnFromSparring();else close();}
     else if(b.hasAttribute('data-sync'))void sync();
     else if(b.hasAttribute('data-reset-view')){if(isDemonDomain())renderer?.focusCameraOn(myActor());else renderer?.resetView();}
-    else if(b.hasAttribute('data-seal-range-toggle'))cycleSealRangeMode();
-    else if(b.hasAttribute('data-seal-range-next'))nextSealRangeFocus();
     else if(b.hasAttribute('data-seal-guide-dismiss'))ackSealGuide();
-    else if(b.hasAttribute('data-seal-guide-help')){sealGuideForced=true;refreshSealTargetGuidance();}
     else if(b.hasAttribute('data-loadout-toggle')){loadoutMenuOpen=!loadoutMenuOpen;renderBattleLoadouts();}
     else if(b.hasAttribute('data-loadout-index'))void switchBattleLoadout(Number(b.dataset.loadoutIndex));
     else if(b.hasAttribute('data-battle-unequip'))void editBattleWeapon(Number(b.dataset.battleUnequip),null);
@@ -534,12 +530,7 @@ function ensure(){
     rules:R,
     closeOther:()=>beastInspector?.dismiss(),
     isOtherOpen:()=>!!beastInspector?.isOpen(),
-    onNavigate:seal=>renderer?.focusCameraOn(seal),
-    onFocusRange:seal=>{
-      sealRangeMode='focus';sealRangeFocusId=seal.id;
-      refreshSealRangeControls();
-      renderer?.focusCameraOn(seal);
-    }
+    onNavigate:seal=>renderer?.focusCameraOn(seal)
   });
 }
 function destroyRenderer(){renderer?.destroy();renderer=null;}
@@ -946,7 +937,7 @@ function ackSealGuide(){
   const key=sealGuideKey();sealGuideSeenLocally.add(key);sealGuideForced=false;
   try{localStorage.setItem(key,'1');}catch(_){}
   refreshSealTargetGuidance();
-  $('[data-seal-guide-help]')?.focus({preventScroll:true});
+  renderer?.canvas?.focus({preventScroll:true});
 }
 function peekSealTarget(seal){
   sealPeekPosition=seal?{x:seal.x,y:seal.y}:null;
@@ -971,55 +962,17 @@ function refreshSealTargetGuidance(){
   if(hint.textContent!==text)hint.textContent=text;
   hint.dataset.status=chosen.status;
 }
+// All active seal effects stay visible; no range-mode toolbar or focus override.
 function refreshSealRangeControls(){
-  const toolbar=$('[data-seal-range-toolbar]');
-  if(!toolbar||!state)return;
-  const sealRanges=R.sealInfos(state).filter(p=>p.active);
-  const available=state.mode==='pve'&&state.trial?.layoutVersion===4&&
-    state.objective?.type==='sealing'&&sealRanges.length>0;
-  toolbar.hidden=!available;
-  if(!available){renderer?.setSealRangeMode('off',null);return;}
-  if(!sealRanges.some(p=>p.id===sealRangeFocusId))sealRangeFocusId=sealRanges[0].id;
-  const focused=sealRanges.find(p=>p.id===sealRangeFocusId);
-  renderer?.setSealRangeMode(sealRangeMode,sealRangeFocusId);
-  const toggle=$('[data-seal-range-toggle]'),next=$('[data-seal-range-next]'),
-    note=$('[data-seal-range-note]');
-  toggle.textContent='陣眼範圍：'+({all:'全部',focus:'單座',off:'隱藏'}[sealRangeMode]||'全部');
-  toggle.setAttribute('aria-pressed',String(sealRangeMode!=='off'));
-  toggle.title='切換陣眼效果範圍（全部／單座／隱藏）';
-  next.hidden=sealRangeMode!=='focus'||sealRanges.length<2;
-  if(note){
-    const text=sealRangeMode==='all'?'藍：減傷 · 橙：增攻 · 紫紅：預告 · 綠：開路':
-      sealRangeMode==='off'?'範圍已隱藏，實際戰鬥效果仍然生效':
-      focused?.name+' · '+(focused?.range.kind==='warning'?
-        (state.objective?.hazards?.length?'目前危險格已標示':'目前沒有危險格預告'):
-        focused?.range.kind==='linked-block'?'顯示連動石障':focused?.range.label);
-    if(note.textContent!==text)note.textContent=text;
-  }
-}
-function cycleSealRangeMode(){
-  if(!state||state.objective?.type!=='sealing')return;
-  const modes=['all','focus','off'],index=modes.indexOf(sealRangeMode);
-  sealRangeMode=modes[(index+1)%modes.length];
-  refreshSealRangeControls();
-}
-function nextSealRangeFocus(){
-  if(!state||state.objective?.type!=='sealing')return;
-  const seals=R.sealInfos(state).filter(p=>p.active);
-  if(seals.length<2)return;
-  const index=seals.findIndex(p=>p.id===sealRangeFocusId);
-  const next=seals[(index+1+seals.length)%seals.length];
-  sealRangeMode='focus';sealRangeFocusId=next.id;
-  refreshSealRangeControls();
-  // Explicit navigation button moves the camera; no battle tile is selected
-  // and no movement/attack command is submitted.
-  renderer?.focusCameraOn(next);
+  const available=state?.mode==='pve'&&state.trial?.layoutVersion===4&&
+    state.objective?.type==='sealing'&&R.sealInfos(state).some(p=>p.active);
+  renderer?.setSealRangeMode(available?'all':'off',null);
 }
 function buildGame(){
   destroyRenderer();$('[data-main]').className='tc-main tc-game';
   const battleMode=tacticalBattleMode(state),adapter=battleModeAdapter(battleMode);
   root.classList.toggle('tc-quarter-layout',!!adapter);
-  $('[data-main]').innerHTML=`<section class="tc-arena"><div class="tc-arena-heading"><span data-map-name></span><span data-range-legend></span></div><div class="tc-seal-range-toolbar" data-seal-range-toolbar role="group" aria-label="陣眼效果範圍" hidden><button type="button" data-seal-range-toggle aria-pressed="true" title="切換陣眼效果範圍">陣眼範圍：全部</button><button type="button" data-seal-range-next hidden title="查看下一座陣眼的範圍">下一座</button><button type="button" data-seal-guide-help title="再看一次陣眼攻擊教學" aria-label="陣眼攻擊教學">？</button><span data-seal-range-note aria-live="polite"></span></div><canvas tabindex="0" aria-label="方格戰場；點選灰格移動或青色虛框施放技能，也可使用方向鍵選擇目標"></canvas><div class="tc-range-key" data-attack-range-key hidden role="note"><span><i class="tc-range-aim"></i>可選位置</span><span><i class="tc-range-hit"></i>攻擊範圍</span><span data-range-danger><i class="tc-range-danger"></i>敵方預告</span></div><div class="tc-focus-layer" data-focus-layer aria-hidden="true"></div><span class="tc-focus-indicator" data-focus-indicator role="status" aria-live="polite" hidden></span><span data-threat-a11y class="tc-threat-a11y" role="status" aria-live="polite" aria-atomic="true"></span><div class="tc-seal-guide" data-seal-guide hidden role="note"><strong>封印關卡 · 攻擊陣眼</strong><p>發光的懸浮晶核是可破壞的目標。先選擇普通攻擊或有效功法，再點選青色虛框內可選的陣眼；通常命中兩次就能破除。體力不足可先答題充能。</p><button type="button" data-seal-guide-dismiss>知道了</button></div><div class="tc-seal-target-hint" data-seal-target-hint hidden role="status" aria-live="polite"></div><div class="tc-objective" data-objective role="status" aria-live="polite" hidden></div>
+  $('[data-main]').innerHTML=`<section class="tc-arena"><div class="tc-arena-heading"><span data-map-name></span><span data-range-legend></span></div><canvas tabindex="0" aria-label="方格戰場；點選灰格移動或青色虛框施放技能，也可使用方向鍵選擇目標"></canvas><div class="tc-range-key" data-attack-range-key hidden role="note"><span><i class="tc-range-aim"></i>可選位置</span><span><i class="tc-range-hit"></i>攻擊範圍</span><span data-range-danger><i class="tc-range-danger"></i>敵方預告</span></div><div class="tc-focus-layer" data-focus-layer aria-hidden="true"></div><span class="tc-focus-indicator" data-focus-indicator role="status" aria-live="polite" hidden></span><span data-threat-a11y class="tc-threat-a11y" role="status" aria-live="polite" aria-atomic="true"></span><div class="tc-seal-guide" data-seal-guide hidden role="note"><strong>封印關卡 · 攻擊陣眼</strong><p>發光的懸浮晶核是可破壞的目標。先選擇普通攻擊或有效功法，再點選青色虛框內可選的陣眼；通常命中兩次就能破除。體力不足可先答題充能。</p><button type="button" data-seal-guide-dismiss>知道了</button></div><div class="tc-seal-target-hint" data-seal-target-hint hidden role="status" aria-live="polite"></div><div class="tc-objective" data-objective role="status" aria-live="polite" hidden></div>
       <section class="tc-boss-hud" data-boss-hud data-phase="1" data-boss-kind="rock" aria-label="首領生命與攻擊預告" hidden>
         <div class="tc-boss-line"><strong class="tc-boss-name" data-boss-name></strong><span class="tc-boss-phase" data-boss-phase>第一階段</span></div>
         <div class="tc-boss-health" data-boss-health role="progressbar" aria-label="首領生命">
