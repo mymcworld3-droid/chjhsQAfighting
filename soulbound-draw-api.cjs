@@ -46,7 +46,7 @@ async function transaction(db, uid, action = 'view', body = {}, random = () => c
       tx.get(db.collection('worldImmortals').doc(group + '__' + role)))) : [];
     const hasSeat = seats.some(s => s.exists && s.data()?.uid === uid && s.data()?.cohort === group);
     const pathState=hasSeat?await tx.get(db.collection('questStates').doc(uid)):null;
-    const immortal=hasSeat&&require('./public/cultivation/quest-rules.js').pathPrerequisites(2640,pathState?.data()||{}).length===0;
+    const immortal=hasSeat&&user.stats?.realmPathImmortalReady===true&&require('./public/cultivation/quest-rules.js').pathPrerequisites(2640,pathState?.data()||{}).length===0;
     const rank = pool.rankFor(access.score(user), immortal);
     const pendingRef = state.pending ? db.collection('soulboundDrawReceipts').doc(state.pending) : null;
     const pendingSnap = pendingRef ? await tx.get(pendingRef) : null;
