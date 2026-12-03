@@ -12,7 +12,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 const PAGE = 'page-training';
 const tabPlace = { core: 'meditation', 'nascent-soul': 'meditation', refinery: 'forge', bag: 'vault', equipment: 'vault', status: 'status' };
 const DETAIL_TABS = [
-  { id: 'core', name: '金丹', icon: 'fa-circle-dot', threshold: 80, unlock: '金丹境解鎖' },
+  { id: 'core', name: '金丹', icon: 'fa-circle-dot', threshold: 40, unlock: '金丹境解鎖' },
   { id: 'nascent-soul', name: '元嬰', icon: 'fa-child-reaching', threshold: 120, unlock: '元嬰境解鎖' },
   { id: 'refinery', name: '煉器', icon: 'fa-hammer', threshold: 20, unlock: '築基期解鎖' },
   { id: 'equipment', name: '裝備', icon: 'fa-shield-halved', threshold: 20, unlock: '築基期解鎖' },
