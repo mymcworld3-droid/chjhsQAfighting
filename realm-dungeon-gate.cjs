@@ -1,7 +1,7 @@
 'use strict';
 // Manual major-realm promotions. The effective score cannot cross the next
 // gate without an explicit server transaction; earned cultivation is banked.
-const {PATH_REALMS,pathPrerequisites,attainedPathScore,earnedPathScore}=require('./public/cultivation/quest-rules.js');
+const {PATH_REALMS,pathPrerequisites,attainedPathScore,earnedPathScore,projectPathCultivation}=require('./public/cultivation/quest-rules.js');
 const n=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
 const realms=PATH_REALMS.filter(g=>g.score<=1920);
 const nextFor=highest=>realms.find(g=>g.score>highest);
@@ -13,7 +13,7 @@ function capped(total,highest){
  return {score,state:{version:2,manualPromotion:true,highestScore:highest,reserve:total-score}};
 }
 function apply(stats={},desired=stats.totalScore){
- return capped(n(desired)+n(stats?.realmDungeonGateV1?.reserve),attainedPathScore(stats));
+ return projectPathCultivation(stats,desired);
 }
 function patch(stats,desired,pointer,questState){
  const {score,state}=apply(stats,desired);
