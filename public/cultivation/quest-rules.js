@@ -86,6 +86,38 @@
     description: '準備好後，點「前往」認識青雲宗並完整觀看第一章；登入與選擇性別不會自動播放。' },
     ...LEGACY_PATH.filter(q=>!RETIRED_PATH.has(q.id)).flatMap(q => [...DUNGEON_GATES.filter(g=>g.before===q.id).map(dungeonGateQuest), q, ...(STORY_AFTER[q.id] || []), ...(PATH_AFTER[q.id] || [])])]
     .map(q => PATH_DUNGEON_TICKETS[q.id] ? ({ ...q, reward: { ...q.reward, weaponDungeonTicket: PATH_DUNGEON_TICKETS[q.id] } }) : q);
+  // Entry milestones belong to the realm they announce, not to its predecessor.
+  // This avoids requiring a breakthrough as a prerequisite for that same breakthrough.
+  const PATH_REALMS = Object.freeze([
+    {id:'path-qi-five',name:'煉氣',realmIcon:'煉氣',score:0},
+    {id:'path-foundation',name:'築基',realmIcon:'築基',score:20},
+    {id:'path-golden',name:'金丹',realmIcon:'金丹',score:80},
+    {id:'path-nascent',name:'元嬰',realmIcon:'元嬰',score:120},
+    {id:'path-spirit',name:'化神',realmIcon:'化神',score:240},
+    {id:'path-void',name:'煉虛',realmIcon:'煉虛',score:480},
+    {id:'path-union',name:'合體',realmIcon:'合體',score:840},
+    {id:'path-mahayana',name:'渡劫',realmIcon:'渡劫',score:1320},
+    {id:'path-tribulation',name:'半仙',realmIcon:'半仙',score:1920},
+    {id:'path-immortal',name:'仙道精進',realmIcon:'真仙',score:2640}
+  ].map(Object.freeze));
+  const PATH_STAGE = {};
+  let stage=PATH_REALMS[0];
+  for(const q of PATH){
+    const entry=PATH_REALMS.slice(1).find(g=>g.id===q.id);
+    if(entry)stage=entry;
+    PATH_STAGE[q.id]=stage;
+  }
+  Object.freeze(PATH_STAGE);
+  function pathPrerequisites(score,rawState={}){
+    const claimed=new Set(normalizeState(rawState).pathClaimed);
+    return PATH.filter(q=>PATH_STAGE[q.id].score<score&&!claimed.has(q.id));
+  }
+  function attainedPathScore(stats={}){
+    const old=stats.realmDungeonGateV1;
+    const saved=old?.version===1?([0,80,120,240,480,840,1320,1920][[0,28,68,188,428,788,1268,1868].findLastIndex(v=>number(old.highestScore)>=v)]||0):number(old?.highestScore);
+    const score=Math.max(number(stats.totalScore),saved);
+    return PATH_REALMS.findLast(g=>score>=g.score)?.score||0;
+  }
   const HISTORICAL_PATH_IDS = [...new Set([...PATH.map(q=>q.id), ...LEGACY_PATH.map(q=>q.id)])];
   const DAILY = [
     quest('daily-solo-three', '溫故知新', '今日問道答對 3 題。', 'solo', 3, 40, 1, 'solo'),
@@ -205,14 +237,16 @@
     const p = normalizeProgress(user.questProgress, date), state = normalizeState(rawState, date);
     function row(q, kind, claimed = false) {
       const current = Math.min(q.target, progressValue(q, user, p, kind, date, verifiedTrial, battleProgress));
-      const locked = number(user?.stats?.totalScore) < q.minScore;
-      return { ...q, current, claimed, locked, complete: current >= q.target, claimable: !claimed && !locked && current >= q.target };
+      const realmStage=kind==='path'?PATH_STAGE[q.id]:null;
+      const realmLocked=!!realmStage&&!claimed&&attainedPathScore(user.stats)<realmStage.score;
+      const locked = realmLocked || number(user?.stats?.totalScore) < q.minScore;
+      return { ...q, current, claimed, locked, ...(realmStage?{realmStage:realmStage.id,realmScore:realmStage.score,realmLocked}:{}), complete: current >= q.target, claimable: !claimed && !locked && current >= q.target };
     }
     // Skip unavailable raid objectives while retaining completed rewards and legacy receipts.
     const available = q => q.metric !== 'raid' || q.complete || q.claimed;
     const path = PATH.map(q => row(q, 'path', state.pathClaimed.includes(q.id))).filter(available);
     const next = path.findIndex(q => !q.claimed);
-    return { date, pathIndex: next < 0 ? path.length : next,
+    return { date, attainedPathScore:attainedPathScore(user.stats), pathIndex: next < 0 ? path.length : next,
       pathCompleted: path.filter(q=>q.claimed).length, pathTotal: path.length,
       path: path[next] ?? null,
       pathRows: path.map((q,i)=>({...q,sequenceLocked:!q.claimed&&i!==next,claimable:q.claimable&&i===next})),
@@ -227,5 +261,5 @@
       commissions:(state.commissionIds||[]).map(id=>COMMISSION_POOL.find(q=>q.id===id))
         .filter(Boolean).map(q=>row(q,'commission',state.commissionClaimed.includes(q.id))).filter(available) };
   }
-  return { PATH, LEGACY_PATH, DAILY, WEEKLY, COMMISSION_POOL, DUNGEON_GATES, dungeonClearCount, dailyCommissions, seedNumber, dateKey, weekKey, normalizeProgress, recordEvent, normalizeState, view };
+  return { PATH, PATH_REALMS, PATH_STAGE, pathPrerequisites, attainedPathScore, LEGACY_PATH, DAILY, WEEKLY, COMMISSION_POOL, DUNGEON_GATES, dungeonClearCount, dailyCommissions, seedNumber, dateKey, weekKey, normalizeProgress, recordEvent, normalizeState, view };
 });
