@@ -43,6 +43,7 @@ const isSparring=()=>battleChannel==='sparring-preview';
 let sparringRealtime=false;
 const isRealtimeSparring=()=>isSparring()&&sparringRealtime;
 let sparringWatchStop=null,sparringRefreshQueued=false;
+let sparringPrefetchKey=null;
 let sparringInput=null,sparringAbort=null,sparringRead=false,sparringFailures=0,sparringQuestion=null,sparringRound=0,sparringHudObserver=null;
 // An uncertain mutation retains the original receipt key until confirmed or
 // definitively rejected. Session-local only; never store questions or tokens.
@@ -140,7 +141,7 @@ async function api(path,body,signal){
   try{
     if(typeof socketEnabled==='function'&&socketEnabled()){
       if(path.startsWith('/api/sparring/'))return await socketRequest(path.slice('/api/sparring/'.length),body,controller.signal,maxMs);
-      if(path==='/api/generate-quiz'&&body?.quizMode==='sparring')return await socketRequest('question',{matchId:body.matchId,seatId:body.seatId},controller.signal,maxMs);
+      if(path==='/api/generate-quiz'&&body?.quizMode==='sparring')return await socketRequest('question',{matchId:body.matchId,seatId:body.seatId,...(body.prefetchRound!==undefined?{prefetchRound:body.prefetchRound}:{})},controller.signal,maxMs);
     }
     const response=await authenticatedMainFetch(path,{
       ...(body?{method:'POST',body:JSON.stringify(body)}:{method:'GET'}),
@@ -2429,7 +2430,7 @@ async function open(nextMode='pve',options={}){
 function close(){
   if(!root)return;
   clearWeaponToast();
-  if(isSparring()){clearTimeout(sparringAdvanceTimer);sparringAdvanceTimer=null;sparringWatchStop?.();sparringWatchStop=null;sparringRefreshQueued=false;sparringPending=null;sparringSyncError=false;sparringRetryAt=0;sparringRetryCount=0;sparringRealtime=false;sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
+  if(isSparring()){clearTimeout(sparringAdvanceTimer);sparringAdvanceTimer=null;sparringWatchStop?.();sparringWatchStop=null;sparringRefreshQueued=false;sparringPending=null;sparringSyncError=false;sparringRetryAt=0;sparringRetryCount=0;sparringRealtime=false;sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;sparringPrefetchKey=null;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
   removeDungeonPortal();
   warmedCombatAudioRoomId='';
   const completedFirstStage=mode==='pve'&&state?.trial?.stage===1&&state.status==='finished'&&
@@ -2569,6 +2570,15 @@ function sparringQuizModal(html){
   $('[data-modal] .tc-dialog').scrollTop=0;
   updateClock();
 }
+function preloadSparringNext(){
+  if(!isSparring()||isRealtimeSparring()||!sparringInput||!canQuestion()||myActor()?.questions!==0)return;
+  const key=state.id+':'+state.quizRound;
+  if(sparringPrefetchKey===key)return;
+  sparringPrefetchKey=key;
+  // Background only: never set busy, display the future question, or block the current answer.
+  // The server owns the shared slot lease; a normal request can join it after answering.
+  void api('/api/generate-quiz',{quizMode:'sparring',...sparringInput,prefetchRound:state.quizRound},sparringAbort.signal).catch(()=>{});
+}
 function paintSparringQuestion(q,review=null){
   const idx=Math.max(0,Math.min(1,state.actors.find(a=>a.uid===uid).questions-(review?1:0)));
   pairChoices=[];if(review)pairChoices[idx]=review.choice;
@@ -2578,6 +2588,7 @@ function paintSparringQuestion(q,review=null){
     (review?'<div class="tc-pair-reviewed-actions"><div class="tc-pair-review-status" role="status">'+(canQuestion()?'即將自動進入下一題…':'本輪答題完成，返回戰場…')+'</div></div>':'')+
     '</div></div>');
   root.querySelectorAll('[data-question-helper-for],[data-question-report-for],[data-pair-whiteboard-for],.tc-question-footer').forEach(b=>b.hidden=true);
+  if(!review&&idx===0)preloadSparringNext();
 }
 function finishSparringAnswer(q,review){
   clearTimeout(sparringAdvanceTimer);
