@@ -352,3 +352,20 @@ test('saved previews below a chapter threshold cannot earn viewing rewards', asy
  assert.equal(db.docs.get('users/u1').stats.gold,20);
  assert.ok(db.docs.get('questStates/u1').pathClaimed.includes('path-cave'));
 });
+
+test('last cultivation-realm task releases banked score and unlocks the next realm atomically',async()=>{
+ const user=sample();user.stats.totalScore=19;user.stats.realmDungeonGateV1={version:2,highestScore:0,reserve:8};
+ user.questProgress={totals:{meditation:1}};
+ const needed=rules.pathPrerequisites(20,{}).map(q=>q.id),last=needed.at(-1);
+ const db=fakeDb(user,{pathClaimed:needed.slice(0,-1)});
+ assert.equal(last,'path-meditation');
+ const before=await questTransaction(db,'u1',null,now);
+ assert.equal(before.quests.path.id,last);
+ assert.equal(before.quests.pathRows.find(q=>q.id==='path-foundation').realmLocked,true);
+ const settled=await questTransaction(db,'u1',{kind:'path',id:last},now);
+ assert.equal(settled.balances.totalScore,27);
+ assert.equal(settled.quests.path.id,'path-foundation');assert.equal(settled.quests.path.claimable,true);
+ assert.equal(db.docs.get('users/u1').stats.realmDungeonGateV1.reserve,0);
+ const replay=await questTransaction(db,'u1',{kind:'path',id:last},now);
+ assert.equal(replay.awarded,false);assert.equal(replay.balances.totalScore,27);
+});
