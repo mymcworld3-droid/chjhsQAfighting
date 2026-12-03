@@ -51,7 +51,7 @@
   const RETIRED_PATH = new Set(['path-raid-one','path-raid-three','path-raid-ten','path-duel-five','path-cave']);
   // Lifetime successful weapon-dungeon clears, not attempts or ticket consumption.
   const DUNGEON_GATES = Object.freeze([
-    {id:'path-weapon-dungeon-first',realm:'金丹',score:40,clears:1,before:'path-golden',gold:250},
+    {id:'path-weapon-dungeon-first',realm:'金丹',score:80,clears:1,before:'path-golden',gold:250},
     {id:'path-gate-nascent',realm:'元嬰',score:120,clears:3,before:'path-nascent',gold:250},
     {id:'path-gate-spirit',realm:'化神',score:240,clears:6,before:'path-spirit',gold:350},
     {id:'path-gate-void',realm:'煉虛',score:480,clears:10,before:'path-void',gold:450},
@@ -75,7 +75,7 @@
   const PATH_DUNGEON_TICKETS = Object.freeze({
     'path-foundation':1,'path-golden':1,'path-weapon-dungeon-first':2,'path-nascent':2,'path-solo-hundred':2
   });
-  const SCORE_TARGETS=Object.freeze({'path-qi-five':20,'path-foundation':40,'path-golden':120,'path-nascent':240,'path-spirit':480,'path-void':840,'path-union':1320,'path-mahayana':1920,'path-tribulation':1920,'path-immortal':2640});
+  const SCORE_TARGETS=Object.freeze({'path-qi-five':20,'path-foundation':80,'path-golden':120,'path-nascent':240,'path-spirit':480,'path-void':840,'path-union':1320,'path-mahayana':1920,'path-tribulation':1920,'path-immortal':2640});
   const PATH = LEGACY_PATH.filter(q=>!RETIRED_PATH.has(q.id)).flatMap(q => [...DUNGEON_GATES.filter(g=>g.before===q.id).map(dungeonGateQuest), q, ...(PATH_AFTER[q.id] || [])])
     .map(q=>Object.hasOwn(SCORE_TARGETS,q.id)?{...q,title:q.id==='path-immortal'?q.title:'修為精進',description:'累計修為達 '+SCORE_TARGETS[q.id]+'（含暫存修為）。',target:SCORE_TARGETS[q.id]}:q)
     .map(q => PATH_DUNGEON_TICKETS[q.id] ? ({ ...q, reward: { ...q.reward, weaponDungeonTicket: PATH_DUNGEON_TICKETS[q.id] } }) : q);
@@ -84,7 +84,7 @@
   const PATH_REALMS = Object.freeze([
     {id:'path-qi-five',name:'煉氣',realmIcon:'煉氣',score:0},
     {id:'path-foundation',name:'築基',realmIcon:'築基',score:20},
-    {id:'path-golden',name:'金丹',realmIcon:'金丹',score:40},
+    {id:'path-golden',name:'金丹',realmIcon:'金丹',score:80},
     {id:'path-nascent',name:'元嬰',realmIcon:'元嬰',score:120},
     {id:'path-spirit',name:'化神',realmIcon:'化神',score:240},
     {id:'path-void',name:'煉虛',realmIcon:'煉虛',score:480},
@@ -108,12 +108,11 @@
   function attainedPathScore(stats={}){
     const old=stats?.realmDungeonGateV1;
     if(old?.manualPromotion===true)return PATH_REALMS.findLast(g=>g.score<=1920&&number(old.highestScore)>=g.score)?.score||0;
-    // Existing players keep their previously attained major realm. Old 40/60
-    // were Foundation sublevels, not Golden Core; the new 40 gate is manual.
+    // Existing players keep their previously attained major realm.
     const saved=old?.version===1?([0,80,120,240,480,840,1320,1920][[0,28,68,188,428,788,1268,1868].findLastIndex(v=>number(old.highestScore)>=v)]||0):number(old?.highestScore);
     const score=Math.max(number(stats?.totalScore),saved);
     const legacy=[0,20,80,120,240,480,840,1320,1920];
-    const major=[0,20,40,120,240,480,840,1320,1920];
+    const major=[0,20,80,120,240,480,840,1320,1920];
     return major[legacy.findLastIndex(v=>score>=v)]||0;
   }
   function earnedPathScore(stats={}){return number(stats?.totalScore)+number(stats?.realmDungeonGateV1?.reserve);}
