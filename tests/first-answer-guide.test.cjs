@@ -34,7 +34,7 @@ function harness(initial = {}) {
     '#tactical-combat [data-end]', '#tactical-combat canvas', '#tactical-combat [data-tutorial-collapse]',
     '#manual-training-root [data-manual-pick-slot="0"]',
     '#manual-training-root [data-manual-pick-skill], #manual-training-root [data-manual-guide-finish]',
-    '#manual-training-root [data-manual-quick-upgrade-slot="0"]',
+    '#manual-training-root [data-manual-training-screen]:not([hidden]) [data-manual-upgrade]:not(:disabled)',
     '#options-container button:not(:disabled)'])
     nodes.set(name, element(name));
   const blocked = { value: false };
@@ -294,4 +294,20 @@ test('real weapon picker dispatches slot-opened and only server-confirmed equipm
  assert.match(page,/state\.weaponIds\?\.\[0\]===job\.weaponId/);
  assert.match(page,/server\.weaponIds\?\.\[0\]!==weaponId/);
  assert.match(guide,/target\.closest\?\.\('dialog\[open\]'\)/);
+});
+
+test('upgrade tutorial guides through weapon collection, detail upgrade, and unavailable upgrade explanation',()=>{
+ const h=harness({[key('new-account')]:JSON.stringify({status:'pending',step:13})});
+ const upgrade='#manual-training-root [data-manual-training-screen]:not([hidden]) [data-manual-upgrade]:not(:disabled)';
+ const collection='#manual-training-root:not(.manual-detail-active) [data-feature-book][data-armory-equipped="true"]';
+ const help='#manual-training-root [data-manual-training-screen]:not([hidden]) [data-manual-upgrade-help]';
+ h.setTarget(upgrade,false);h.setTarget(collection);h.page('page-training');
+ h.window.scheduleFirstAnswerGuide('new-account',false);
+ assert.match(h.layer().querySelector('h2').textContent,/開啟武器修煉/);
+ h.setTarget(collection,false);h.setTarget(upgrade);h.tick();
+ assert.match(h.layer().querySelector('h2').textContent,/升級武器/);
+ h.setTarget(upgrade,false);h.setTarget(help);h.tick();
+ assert.match(h.layer().querySelector('h2').textContent,/武器升級說明/);
+ h.event('upgrade-explained','','new-account',{acknowledged:true,weaponId:'starter'});
+ assert.equal(h.notices(),1);
 });
