@@ -373,6 +373,7 @@ html body.ui-cleanup.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz {
 }
 html body.ui-cleanup.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz .tc-question-sheet {
   padding:58px 24px 24px!important;color:var(--review-paper)!important;
+  background:#24231d!important;border-color:var(--review-line)!important;border-left:2px solid #c0a16a!important;
 }
 html body.ui-cleanup.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz .tc-question-sheet>.text-6xl {display:none!important;}
 html body.ui-cleanup.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz [data-qy-options] {
