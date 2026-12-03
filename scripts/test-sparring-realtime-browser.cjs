@@ -15,7 +15,7 @@ module.exports=async function({make,db,rooms,assert,path,output}){
   }
   try{
     for(const v of [x,y])await v.evaluate(async()=>{
-      const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-sparring-feel-v1');
+      const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261203-sparring-event-clock');
       const draw=TacticalRenderer.prototype.drawEffect,audio=window.QAGameAudio;
       window.__spFeedback={sounds:[],flash:false};
       window.QAGameAudio={...audio,preload:audio?.preload?.bind(audio)||(()=>{}),play(id,options){window.__spFeedback.sounds.push(id);return audio?.play?.(id,options);}};
