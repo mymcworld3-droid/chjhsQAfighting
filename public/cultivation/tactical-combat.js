@@ -78,6 +78,7 @@ let bossIntroSeenRoom='',bossTransitionPending=null,bossBannerTimer=null;
 let dungeonPortal=null;
 let warmedCombatAudioRoomId='';
 let autoQuizKey='',quizContext=null;
+let sparringAdvanceTimer=null;
 let pairQuestions=[],pairChoices=[],pairReviews=[],pairDisplayIndex=0;
 let pairGeneration=0,pairFollowupPromise=null,pairFollowupError='';
 let preloadedTacticalQuestions=null;
@@ -437,7 +438,7 @@ function ensure(){
     const b=event.target.closest('button');if(!b||b.disabled)return;
     if(b.closest('.tc-quarter-action')&&Date.now()<wheelIgnoreClickUntil)return;
     if(isSparring()&&b.dataset.choice!==undefined){void sparringAnswer(Number(b.dataset.choice));return;}
-    if(isSparring()&&b.hasAttribute('data-next-pair-question')){hideModal();void question();return;}
+    if(isSparring()&&b.hasAttribute('data-sparring-retry')){void showSparringQuestion();return;}
     if(isSparring()&&b.matches('[data-submit-pair],[data-question-helper-for],[data-question-report-for],[data-pair-whiteboard-for],[data-loadout-index],[data-battle-unequip],[data-battle-equip],[data-battle-weapon-picker],[data-forfeit]'))return;
     if(b.hasAttribute('data-beast-toggle')){sealInspector?.dismiss();loadoutMenuOpen=false;renderBattleLoadouts();}
     if(sealInspector?.handleButton(b))return;
@@ -2286,6 +2287,10 @@ async function submitPair(){
 }
 function schedule(){
   clearTimeout(poll);if(isSparring()){
+    if(opened&&!document.hidden&&!isRealtimeSparring()&&state?.status==='active'&&!busy&&!sparringPending&&!modalOpen&&!renderer?.isAnimating&&canQuestion()){
+      const key=state.id+':'+state.quizRound;
+      if(autoQuizKey!==key){autoQuizKey=key;void showSparringQuestion();}
+    }
     if(opened&&!document.hidden&&(state?.status==='active'||sparringPending)){
       let delay=isRealtimeSparring()?350:state.phase==='action'?2000:5000;
       if(typeof socketEnabled==='function'&&socketEnabled()&&sparringWatchStop){
@@ -2424,7 +2429,7 @@ async function open(nextMode='pve',options={}){
 function close(){
   if(!root)return;
   clearWeaponToast();
-  if(isSparring()){sparringWatchStop?.();sparringWatchStop=null;sparringRefreshQueued=false;sparringPending=null;sparringSyncError=false;sparringRetryAt=0;sparringRetryCount=0;sparringRealtime=false;sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
+  if(isSparring()){clearTimeout(sparringAdvanceTimer);sparringAdvanceTimer=null;sparringWatchStop?.();sparringWatchStop=null;sparringRefreshQueued=false;sparringPending=null;sparringSyncError=false;sparringRetryAt=0;sparringRetryCount=0;sparringRealtime=false;sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
   removeDungeonPortal();
   warmedCombatAudioRoomId='';
   const completedFirstStage=mode==='pve'&&state?.trial?.stage===1&&state.status==='finished'&&
@@ -2511,7 +2516,7 @@ function applySparring(next,e,account){
   const sameRound=state?.quizRound===b.quizRound;
   if(!sameRound||state?.turnUid!==b.turnUid||state?.phase!==b.phase||state?.actionRevision!==b.actionRevision)selection=null;
   state=b;clockOffset=b.serverNowMs-Date.now();
-  if(modalOpen&&sparringQuestion&&(!sameRound||(b.question?.id!==sparringQuestion.id&&b.review?.questionId!==sparringQuestion.id))){hideModal();sparringQuestion=null;}
+  if(modalOpen&&(!sameRound||b.status==='finished'||(sparringQuestion&&b.question?.id!==sparringQuestion.id&&b.review?.questionId!==sparringQuestion.id)||(!sparringQuestion&&$('[data-sparring-loading]')&&!canQuestion()))){clearTimeout(sparringAdvanceTimer);sparringAdvanceTimer=null;hideModal();sparringQuestion=null;}
   paint({preserveModal:modalOpen});return true;
 }
 async function refreshSparring(){
@@ -2534,7 +2539,7 @@ async function recoverSparringPending(){
   const request=sparringPending;
   if(!request||busy||document.hidden||Date.now()<sparringRetryAt||!isSparring()||!sparringInput)return;
   const next=await sparringMutation(request.kind,request.extra,true);
-  if(next&&request.kind==='answer'&&modalOpen&&sparringQuestion?.id===request.extra.questionId&&next.review?.questionId===request.extra.questionId)paintSparringQuestion(sparringQuestion,next.review);
+  if(next&&request.kind==='answer'&&modalOpen&&sparringQuestion?.id===request.extra.questionId&&next.review?.questionId===request.extra.questionId)finishSparringAnswer(sparringQuestion,next.review);
 }
 async function sparringMutation(kind,extra,recovering=false){
   if(busy||!sparringInput)return null;
@@ -2558,27 +2563,51 @@ async function sparringMutation(kind,extra,recovering=false){
   finally{if(valid(e,account)){busy=false;updateControls();schedule();}}
   return null;
 }
-function paintSparringQuestion(q,review=null){
-  const idx=Math.max(0,Math.min(1,state.actors.find(a=>a.uid===uid).questions-(review?1:0)));
-  // Reuse the existing question sheet and modal, not the normal tactical
-  // submit/report/reward flow. Helpers/reports are not yet sparring-authorized.
-  pairChoices=[];if(review)pairChoices[idx]=review.choice;
-  showModal('<div class="tc-dialog-heading"><small><span data-quiz-clock></span></small><button type="button" data-dismiss>返回戰場</button></div><div class="tc-pair-column">'+questionSheet(q,review,idx)+(review?'<button type="button" class="tc-primary" '+(canQuestion()?'data-next-pair-question>下一題':'data-dismiss>返回戰場')+'</button>':'')+'</div>',{quiz:true});
-  root.querySelectorAll('[data-question-helper-for],[data-question-report-for],[data-pair-whiteboard-for]').forEach(b=>b.hidden=true);
+function sparringQuizModal(html){
+  showModal('<div class="tc-sparring-quiz"><div class="tc-dialog-heading"><small><span data-quiz-clock></span></small><button type="button" data-dismiss>返回戰場</button></div>'+html+'</div>',{quiz:true});
   updateClock();
 }
-async function showSparringQuestion(){
-  if(busy||!canQuestion()||!sparringInput)return;
+function paintSparringQuestion(q,review=null){
+  const idx=Math.max(0,Math.min(1,state.actors.find(a=>a.uid===uid).questions-(review?1:0)));
+  pairChoices=[];if(review)pairChoices[idx]=review.choice;
+  sparringQuizModal('<div class="quiz-question-helper-layout helper-collapsed"><div class="quiz-main-column tc-pair-column">'+
+    globalThis.QAQuestionPresentation.progressMarkup(idx+(review?1:0),2)+
+    '<div class="tc-pair-list">'+questionSheet(q,review,idx)+'</div>'+
+    (review?'<div class="tc-pair-reviewed-actions"><div class="tc-pair-review-status" role="status">'+(canQuestion()?'即將自動進入下一題…':'本輪答題完成，返回戰場…')+'</div></div>':'')+
+    '</div></div>');
+  root.querySelectorAll('[data-question-helper-for],[data-question-report-for],[data-pair-whiteboard-for],.tc-question-footer').forEach(b=>b.hidden=true);
+}
+function finishSparringAnswer(q,review){
+  clearTimeout(sparringAdvanceTimer);
+  paintSparringQuestion(q,review);
+  window.QAGameAudio?.answer(review.correct,'sparring:'+state.id+':'+q.id);
   const e=epoch,account=uid,round=state.quizRound;
-  if(state.question){sparringQuestion=state.question;sparringRound=round;paintSparringQuestion(sparringQuestion);return;}
+  // Briefly show the authoritative result, then advance without a second click.
+  sparringAdvanceTimer=setTimeout(()=>{
+    sparringAdvanceTimer=null;
+    if(!valid(e,account)||!isSparring()||state?.quizRound!==round||!modalOpen||sparringQuestion?.id!==q.id)return;
+    if(canQuestion())void showSparringQuestion();
+    else {sparringQuestion=null;hideModal();paint();schedule();}
+  },1200);
+}
+async function showSparringQuestion(){
+  if(busy||!canQuestion()||!sparringInput||sparringPending)return;
+  const e=epoch,account=uid,round=state.quizRound;
+  autoQuizKey=state.id+':'+round;
+  if(state.question&&state.question.id!==sparringQuestion?.id){sparringQuestion=state.question;sparringRound=round;paintSparringQuestion(sparringQuestion);return;}
+  if(state.question&&state.question.id===sparringQuestion?.id&&!state.review){paintSparringQuestion(sparringQuestion);return;}
+  sparringQuestion=null;sparringRound=round;
   busy=true;updateControls();
+  sparringQuizModal('<div class="tc-sparring-loading text-center" data-sparring-loading><div class="cyber-loader mx-auto mb-6"></div><h3 class="text-xl font-bold mt-6 text-cyan-400 animate-pulse font-sci">雲端大腦運算中</h3><p class="text-xs text-gray-400 mt-2" data-qy-learning-status="generating" role="status" aria-live="polite">正在生成題目…</p></div>');
   try{
     const {tacticalQuestion:q}=await api('/api/generate-quiz',{quizMode:'sparring',...sparringInput},sparringAbort.signal);
-    if(!valid(e,account)||!isSparring()||state.quizRound!==round||!canQuestion())return;
+    if(!valid(e,account)||!isSparring()||state.quizRound!==round||!canQuestion()||!modalOpen)return;
     if(!q?.id||!Array.isArray(q.opts)||Object.hasOwn(q,'answerIndex'))throw Error('待答題目驗證失敗');
     sparringQuestion=q;sparringRound=round;paintSparringQuestion(q);
     void refreshSparring();
-  }catch(error){if(valid(e,account))notice(error.message);}
+  }catch(error){
+    if(valid(e,account)&&state?.quizRound===round&&modalOpen&&canQuestion())sparringQuizModal('<div class="tc-sparring-loading"><h2>題目尚未就緒</h2><p role="alert">'+esc(error.message)+'</p><button type="button" data-sparring-retry class="btn-cyber-primary">重新取得題目</button></div>');
+  }
   finally{if(valid(e,account)){busy=false;updateControls();schedule();}}
 }
 async function sparringAnswer(choice){
@@ -2587,7 +2616,7 @@ async function sparringAnswer(choice){
   root.querySelectorAll('[data-choice]').forEach(b=>b.disabled=true);
   const next=await sparringMutation('answer',{round,questionId:q.id,choice});
   if(!valid(e,account)||!modalOpen||state?.quizRound!==round)return;
-  if(next?.review?.questionId===q.id){paintSparringQuestion(q,next.review);}
+  if(next?.review?.questionId===q.id){finishSparringAnswer(q,next.review);}
   else root.querySelectorAll('[data-choice]').forEach(b=>b.disabled=false);
 }
 export async function openSparringPreview({matchId,seatId,battleMode='turnBased'}={}){
@@ -2614,6 +2643,6 @@ export async function openSparringPreview({matchId,seatId,battleMode='turnBased'
         if(valid(e,account)&&isSparring()&&[401,403,404,410].includes(error.status)){close();window.showToast?.(error.message);}
       });
     }
-    clearInterval(clock);clock=setInterval(updateClock,1000);schedule();void recoverSparringPending();$('[data-close]').focus();return true;
+    clearInterval(clock);clock=setInterval(updateClock,1000);schedule();void recoverSparringPending();if(!modalOpen)$('[data-close]').focus();return true;
   }catch(error){if(valid(e,account)){close();window.showToast?.(error.message);}return false;}
 }
