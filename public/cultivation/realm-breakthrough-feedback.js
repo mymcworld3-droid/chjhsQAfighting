@@ -205,6 +205,13 @@
     if (currentIndex < lastRealmIndex) lastRealmIndex = currentIndex;
   }
 
+  window.showPathRealmPromotion = (fromId,toId) => {
+    const names={'path-qi-five':'煉氣','path-foundation':'築基','path-golden':'金丹','path-nascent':'元嬰','path-spirit':'化神','path-void':'煉虛','path-union':'合體','path-mahayana':'渡劫','path-tribulation':'半仙','path-immortal':'真仙'};
+    const from=REALMS.findLastIndex(r=>r.name===names[fromId]),to=REALMS.findIndex(r=>r.name===names[toId]);
+    if(from<0||to<0)return;
+    loadStyle();initialized=true;lastRealmIndex=realmIndexFor(currentScore()||0);
+    return showBreakthrough(from,to);
+  };
   window.showFirstQiBreakthrough = async () => {
     await window.waitForSoloCultivationFeedback?.();
     loadStyle();
