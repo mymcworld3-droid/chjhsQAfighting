@@ -56,7 +56,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
     if(request?.kind==='promote'){
       const next=RealmGate.promote(user.stats,state,request.id,immortal);
       if(!next)throw error('晉升條件尚未完成，請重新同步仙道');
-      const rank=[0,1,5,9,13,17,20,26,33,40,120,240,480,840,1320,1920].findLastIndex(x=>x<=next.score);
+      const rank=[0,1,5,9,13,17,20,40,60,80,120,240,480,840,1320,1920].findLastIndex(x=>x<=next.score);
       const patch={'stats.totalScore':next.score,'stats.realmDungeonGateV1':next.state,'stats.rankLevel':next.immortal?16:rank,...(next.immortal?{'stats.realmPathImmortalReady':true}:{})};
       tx.update(userRef,patch);user.stats={...user.stats,totalScore:next.score,rankLevel:patch['stats.rankLevel'],realmDungeonGateV1:next.state,...(next.immortal?{realmPathImmortalReady:true}:{})};
       promotion={from:next.from,to:next.to};
@@ -117,13 +117,6 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
         stateChanged = true;
         awarded = true;
       }
-    }
-    // Normalize legacy accounts on read without promoting them automatically.
-    if(!request&&!user.stats?.realmDungeonGateV1?.manualPromotion){
-      const next=RealmGate.apply(user.stats,user.stats?.totalScore);
-      const rank=[0,1,5,9,13,17,20,26,33,40,120,240,480,840,1320,1920].findLastIndex(x=>x<=next.score);
-      tx.update(userRef,{'stats.totalScore':next.score,'stats.realmDungeonGateV1':next.state,'stats.rankLevel':rank});
-      user.stats={...user.stats,totalScore:next.score,realmDungeonGateV1:next.state,rankLevel:rank};
     }
     const immortalReady=user.stats?.realmPathImmortalReady===true;
     if (stateChanged) tx.set(stateRef, state);
