@@ -70,6 +70,7 @@ function harness(initial = {}) {
   vm.runInContext(read('cultivation/first-answer-guide.js'), ctx);
   return {
     window, store, timers, layer: () => layer, notices: () => launched,
+    setTarget(selector,shown=true){if(shown)nodes.set(selector,element(selector));else nodes.delete(selector);},
     page(value) { current = value; },
     owner(value) { owner = value; },
     block(value) { blocked.value = value; },
@@ -122,9 +123,9 @@ test('battle onboarding proceeds through the first real victory, closing and ver
   h.event('battle-closed');h.page('page-home');
   assert.match(h.layer().querySelector('h2').textContent,/前往修煉/);
   h.event('training-opened');h.page('page-training');h.tick();
-  assert.match(h.layer().querySelector('h2').textContent,/選擇技能槽/);
+  assert.match(h.layer().querySelector('h2').textContent,/選擇武器槽/);
   h.event('slot-opened');
-  assert.match(h.layer().querySelector('h2').textContent,/裝備第一招/);
+  assert.match(h.layer().querySelector('h2').textContent,/裝備武器/);
   h.event('skill-equipped','', 'new-account',{verified:false});
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step,12);
   h.event('skill-equipped','', 'new-account',{verified:true});
@@ -264,4 +265,26 @@ test('early confirmed victory overrides end-turn hint, and an early end resets a
   assert.match(h.layer().querySelector('h2').textContent,/結束回合/);
   h.event('stage-cleared','','new-account',{won:true});
   assert.match(h.layer().querySelector('h2').textContent,/收起戰場/);
+});
+
+test('weapon-era step 11 opens weapon one and final step targets an available weapon',()=>{
+ const h=harness({[key('new-account')]:JSON.stringify({status:'pending',step:11})});
+ h.page('page-training');h.window.scheduleFirstAnswerGuide('new-account',false);
+ assert.match(h.layer().querySelector('h2').textContent,/選擇武器槽/);
+ h.setTarget('#manual-training-root [data-manual-pick-skill], #manual-training-root [data-manual-guide-finish]',false);
+ h.setTarget('#manual-training-root [data-manual-pick-weapon].is-current:not(:disabled)');
+ h.event('slot-opened');assert.match(h.layer().querySelector('h2').textContent,/裝備武器/);
+ h.setTarget('#manual-training-root [data-manual-pick-weapon].is-current:not(:disabled)',false);h.tick();
+ assert.match(h.layer().querySelector('h2').textContent,/選擇武器槽/);
+ h.setTarget('#manual-training-root [data-manual-pick-weapon]:not(:disabled)');h.tick();
+ assert.match(h.layer().querySelector('h2').textContent,/裝備武器/);
+ h.event('skill-equipped','','new-account',{verified:false});assert.equal(h.window.firstAnswerGuideStep('new-account'),12);
+ h.event('skill-equipped','','new-account',{verified:true,weaponId:'starter'});assert.equal(h.notices(),1);
+});
+test('real weapon picker dispatches slot-opened and only server-confirmed equipment completes tutorial',()=>{
+ const page=read('cultivation/manual-training-page.js'),guide=read('cultivation/first-answer-guide.js');
+ assert.match(page,/if\(slot===0\)\{tutorialManualEvent\('slot-opened'\)/);
+ assert.match(page,/state\.weaponIds\?\.\[0\]===job\.weaponId/);
+ assert.match(page,/server\.weaponIds\?\.\[0\]!==weaponId/);
+ assert.match(guide,/target\.closest\?\.\('dialog\[open\]'\)/);
 });
