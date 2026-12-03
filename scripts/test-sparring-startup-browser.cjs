@@ -34,6 +34,12 @@ async function main(){
       for(const p of [a,b]){
         await p.at('#tactical-combat [data-pair-entry="'+slot+'"] [data-choice]:enabled').first().waitFor();
         assert.equal(await p.at('#tactical-combat .tc-sparring-quiz').count(),1);
+        if(slot===0){
+          const stem=p.at('#tactical-combat [data-qy-stem]'),option=p.at('#tactical-combat [data-qy-option]').first();
+          await p.page.waitForFunction(()=>{const d=document.querySelector('#game-frame')?.contentDocument;return d?.querySelector('.tc-sparring-quiz [data-qy-stem]')&&d.defaultView.getComputedStyle(d.querySelector('.tc-sparring-quiz [data-qy-stem]')).color==='rgb(37, 57, 46)';});
+          assert.equal(await stem.evaluate(e=>getComputedStyle(e).color),'rgb(37, 57, 46)');
+          assert.equal(await option.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(23, 49, 40)');
+        }
       }
       assert.equal(await a.at('[data-question-text]').textContent(),await b.at('[data-question-text]').textContent());
       assert.deepEqual(await a.at('[data-choice]').allTextContents(),await b.at('[data-choice]').allTextContents());
