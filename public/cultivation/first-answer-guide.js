@@ -15,8 +15,8 @@
     { target: '#tactical-combat canvas', title: '擊殺這隻靈獸', text: '已學會基本攻擊！接下來運用移動與攻擊，擊殺眼前的靈狼。' },
     { target: '#tactical-combat [data-tutorial-collapse]', title: '收起戰場', text: '第一關通關了！請按結算畫面的「收起戰場」，回到宗門。' },
     { target: '#nav-training', title: '前往修煉', text: '點選下方的「修煉」，進入功法閣，準備裝備第一招。' },
-    { target: '#manual-training-root [data-manual-pick-slot="0"]', title: '選擇技能槽', text: '點選第一個技能槽，開啟已領悟招式的選擇清單。' },
-    { target: '#manual-training-root [data-manual-pick-skill], #manual-training-root [data-manual-guide-finish]', title: '裝備第一招', text: '選擇一招已領悟的技能並等候儲存成功。若已自動裝備，可按「確認已裝備」完成。' }
+    { target: '#manual-training-root [data-manual-pick-slot="0"]', title: '選擇武器槽', text: '點選「武器一」的裝備欄，開啟已持有武器的選擇清單。' },
+    { target: '#manual-training-root [data-manual-pick-skill], #manual-training-root [data-manual-guide-finish]', title: '裝備武器', text: '選擇一把已持有的武器；已解鎖的招式將自動啟用。若已裝備，點選目前武器即可確認完成。' }
   ];
   const endTurnGuide={target:'#tactical-combat [data-end]',title:'結束回合',text:'你已出手兩次！請點選閃動的「結束回合」，讓靈獸行動，下一回合再繼續戰鬥。'};
   const events = ['entered', 'question', 'scope-saved', 'answered', 'attack-selected', 'moved', 'attack-selected', 'attacked', 'stage-cleared', 'battle-closed', 'training-opened', 'slot-opened', 'skill-equipped'];
@@ -85,7 +85,10 @@
     const cardTop = above >= 12 ? above : below + cardHeight <= height - 12 ? below : 12;
     card.style.top = Math.max(12, Math.min(height - cardHeight - 12, cardTop)) + 'px';
   }
-  function show(target) {
+  function show(target, guide = currentGuide()) {
+    // Native modal dialogs are in the top layer; a body overlay cannot appear above them.
+    const host=target.closest?.('dialog[open]')||document.body;
+    if(layer&&(!layer.isConnected||(layer.parentElement&&layer.parentElement!==host)))hide();
     if (!layer) {
       layer = document.createElement('section');
       layer.id = 'first-answer-guide';
@@ -97,11 +100,11 @@
         '<button type="button" data-guide-skip>略過教學</button>' +
         '<span class="fag-prompt">依提示完成操作</span></div></div>';
       layer.querySelector('[data-guide-skip]').onclick = finish;
-      document.body.append(layer);
+      host.append(layer);
     }
     layer.querySelector('small').textContent = '新手教學 · ' + (step < 4 ? step + 1 : step) + ' / ' + (stages.length - 1);
-    layer.querySelector('h2').textContent = currentGuide().title;
-    layer.querySelector('p').textContent = currentGuide().text;
+    layer.querySelector('h2').textContent = guide.title;
+    layer.querySelector('p').textContent = guide.text;
     layer.toggleAttribute('data-guide-map', !needsEndTurn() && (step === 5 || step === 7 || step === 8));
     position(target);
   }
@@ -109,15 +112,21 @@
     if (!account) return;
     if (window.getCurrentUserData?.()?.uid !== account) { cancel(); return; }
     if (!available()) { hide(); return; }
-    const target = document.querySelector(currentGuide().target);
-    if (!visible(target) || (needsEndTurn() && target.disabled)) { hide(); return; }
+    let guide=currentGuide(),target=null;
+    if(step===12){
+      target=document.querySelector('#manual-training-root [data-manual-pick-weapon].is-current:not(:disabled)')||document.querySelector('#manual-training-root [data-manual-pick-weapon]:not(:disabled)');
+      if(!visible(target))target=document.querySelector(guide.target);
+      // Closing a picker or refreshing the page must not strand the final step.
+      if(!visible(target)){guide=stages[11];target=document.querySelector(guide.target);}
+    }else target=document.querySelector(guide.target);
+    if (!visible(target) || target.disabled) { hide(); return; }
     // Manual loadout cards can be below the fold on narrow phones. Bring
     // the real control into view once per stage, never every polling frame.
     if ((step === 9 || step >= 11) && scrolledStep !== step) {
       scrolledStep = step;
       target.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
     }
-    show(target);
+    show(target,guide);
   }
   window.scheduleFirstAnswerGuide = (uid, newAccount = false) => {
     const previous=read(uid);
