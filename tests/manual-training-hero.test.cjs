@@ -212,6 +212,7 @@ test('polished weapon training separates account totals, weapon attributes and m
   assert.match(html,/修煉圓滿/);
   assert.match(html,/熟練度已達上限/);
   assert.match(html,/永久修為加成 · 已啟用/);
+  assert.ok(html.includes('<b>+100%</b>'));
   assert.match(html,/三式皆已領悟/);
   assert.match(html,/已領悟 3 \/ 3/);
   assert.doesNotMatch(html,/隨武器 Lv\.|Lv\.20 \+50%/);
@@ -223,6 +224,7 @@ test('polished weapon training preserves locked skills and incomplete mastery',(
   assert.match(html,/72 \/ 100 EXP/);
   assert.match(html,/aria-valuenow="72"/);
   assert.match(html,/永久修為加成 · Lv\. 20 啟用/);
+  assert.ok(html.includes('<b>+100%</b>'));
   assert.match(html,/已領悟 1 \/ 3/);
   assert.match(html,/Lv\. 5 解鎖/);
   assert.match(html,/data-manual-upgrade="body-rock"\s+disabled/);
