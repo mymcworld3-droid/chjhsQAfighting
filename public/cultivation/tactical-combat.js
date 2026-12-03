@@ -18,7 +18,7 @@ import {manualRoomExp,battleBreakthroughEstimate,renderBattleBreakthroughEstimat
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261129-stage5-boss-v1';
 import './tactical-seal-targeting.js?v=20261119-seal-target-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261203-seal-hold-v1';
 import './tactical-impact-presentation.js?v=20261125-weapon-lord-unprotected-v1';
 import {EnemyDemo} from './tactical-enemy-demo.js?v=20261116-pve-v4';
 import {BeastInspector} from './tactical-beast-inspector.js?v=20261118-phase4-focus-v1';
@@ -972,7 +972,7 @@ function buildGame(){
   destroyRenderer();$('[data-main]').className='tc-main tc-game';
   const battleMode=tacticalBattleMode(state),adapter=battleModeAdapter(battleMode);
   root.classList.toggle('tc-quarter-layout',!!adapter);
-  $('[data-main]').innerHTML=`<section class="tc-arena"><div class="tc-arena-heading"><span data-map-name></span><span data-range-legend></span></div><canvas tabindex="0" aria-label="方格戰場；點選灰格移動或青色虛框施放技能，也可使用方向鍵選擇目標"></canvas><div class="tc-range-key" data-attack-range-key hidden role="note"><span><i class="tc-range-aim"></i>可選位置</span><span><i class="tc-range-hit"></i>攻擊範圍</span><span data-range-danger><i class="tc-range-danger"></i>敵方預告</span></div><div class="tc-focus-layer" data-focus-layer aria-hidden="true"></div><span class="tc-focus-indicator" data-focus-indicator role="status" aria-live="polite" hidden></span><span data-threat-a11y class="tc-threat-a11y" role="status" aria-live="polite" aria-atomic="true"></span><div class="tc-seal-guide" data-seal-guide hidden role="note"><strong>封印關卡 · 攻擊陣眼</strong><p>發光的懸浮晶核是可破壞的目標。先選擇普通攻擊或有效功法，再點選青色虛框內可選的陣眼；通常命中兩次就能破除。體力不足可先答題充能。</p><button type="button" data-seal-guide-dismiss>知道了</button></div><div class="tc-seal-target-hint" data-seal-target-hint hidden role="status" aria-live="polite"></div><div class="tc-objective" data-objective role="status" aria-live="polite" hidden></div>
+  $('[data-main]').innerHTML=`<section class="tc-arena"><div class="tc-arena-heading"><span data-map-name></span><span data-range-legend></span></div><canvas tabindex="0" aria-label="方格戰場；點選灰格移動或青色虛框施放技能，也可使用方向鍵選擇目標"></canvas><div class="tc-range-key" data-attack-range-key hidden role="note"><span><i class="tc-range-aim"></i>可選位置</span><span><i class="tc-range-hit"></i>攻擊範圍</span><span data-range-danger><i class="tc-range-danger"></i>敵方預告</span></div><div class="tc-focus-layer" data-focus-layer aria-hidden="true"></div><span class="tc-focus-indicator" data-focus-indicator role="status" aria-live="polite" hidden></span><span data-threat-a11y class="tc-threat-a11y" role="status" aria-live="polite" aria-atomic="true"></span><div class="tc-seal-guide" data-seal-guide hidden role="note"><strong>封印關卡 · 攻擊陣眼</strong><p>發光的懸浮晶核是可破壞的目標。長按陣眼可查看情報，短按用於選擇技能目標。先選擇普通攻擊或有效功法，再點選青色虛框內可選的陣眼；通常命中兩次就能破除。體力不足可先答題充能。</p><button type="button" data-seal-guide-dismiss>知道了</button></div><div class="tc-seal-target-hint" data-seal-target-hint hidden role="status" aria-live="polite"></div><div class="tc-objective" data-objective role="status" aria-live="polite" hidden></div>
       <section class="tc-boss-hud" data-boss-hud data-phase="1" data-boss-kind="rock" aria-label="首領生命與攻擊預告" hidden>
         <div class="tc-boss-line"><strong class="tc-boss-name" data-boss-name></strong><span class="tc-boss-phase" data-boss-phase>第一階段</span></div>
         <div class="tc-boss-health" data-boss-health role="progressbar" aria-label="首領生命">
@@ -1042,9 +1042,7 @@ function buildGame(){
       p.x!==target.enemy.x||p.y!==target.enemy.y)){
       notice('請點選正右方靈狼的方向，對準牠攻擊。');return;
     }
-    // In move mode a live seal is an information target, not a walk tile.
-    // Attack mode retains its existing tap-to-cast and direction handling.
-    if((action==='move'||action==='sword-move')&&R.sealInfo(state,p)?.active&&sealInspector?.inspect(p))return;
+    // Taps always select tactical tiles. Seal inspection is a separate hold gesture.
     if(modernBattleWheel()&&selectedWeaponSlot>=0&&action==='move'){
       notice('請先選擇這把武器內圈的技能');return;
     }
