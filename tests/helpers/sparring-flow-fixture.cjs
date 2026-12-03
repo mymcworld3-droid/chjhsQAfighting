@@ -28,7 +28,7 @@ async function createFixture(){
     try{return {tacticalQuestion:await Quiz.commit(db,uid,ctx,{q:'共同練習 '+(++generated)+'：1 + 2 = ?',correct:'3',wrong:['1','2','4'],exp:'1 + 2 = 3。'})};}
     finally{await Quiz.release(db,uid,ctx);}
   }
-  app.post('/api/generate-quiz',async(req,res)=>{try{if(req.body.quizMode!=='sparring')return res.status(503).json({error:'local fixture: no AI'});res.json(await generate(await verify(req),{matchId:req.body.matchId,seatId:req.body.seatId}));}catch(e){res.status(e.status||503).json({error:e.message});}});
+  app.post('/api/generate-quiz',async(req,res)=>{try{if(req.body.quizMode!=='sparring')return res.status(503).json({error:'local fixture: no AI'});res.json(await generate(await verify(req),{matchId:req.body.matchId,seatId:req.body.seatId,...(req.body.prefetchRound!==undefined?{prefetchRound:req.body.prefetchRound}:{})}));}catch(e){res.status(e.status||503).json({error:e.message});}});
   app.post('/api/inventory/retired-market-returns',(_req,res)=>res.json({ok:true}));
   // Optional remote features cannot contact real services in this fixture.
   app.use('/api',(req,res)=>res.status(503).json({error:'local fixture: optional endpoint disabled'}));
