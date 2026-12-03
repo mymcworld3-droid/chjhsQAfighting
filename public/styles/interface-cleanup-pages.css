@@ -204,16 +204,21 @@ html body.ui-cleanup #page-raid :is(.raid-lobby-panel,.raid-member-card,.raid-re
 html body.ui-cleanup #page-quiz {max-width:900px;padding-inline:24px}
 html body.ui-cleanup #page-quiz #quiz-container {margin-top:0}
 html body.ui-cleanup #tactical-combat .tc-quiz .quiz-main-column>.glass-panel:first-child,
+html body.ui-cleanup #tactical-combat .tc-quiz .tc-sparring-quiz .tc-question-sheet,
 html body.ui-cleanup #page-quiz .quiz-main-column>.glass-panel:first-child {border:1px solid var(--review-line)!important;border-left:2px solid #c0a16a!important;border-radius:10px!important;background:#24231d!important;box-shadow:none!important;padding:58px 24px 24px}
 html body.ui-cleanup #tactical-combat .tc-quiz .tc-question,
+html body.ui-cleanup #tactical-combat .tc-quiz .tc-sparring-quiz .tc-question,
 html body.ui-cleanup #page-quiz #question-text {font-size:20px;line-height:1.9;font-weight:500!important;letter-spacing:.02em;color:var(--review-paper)!important}
 html body.ui-cleanup #tactical-combat .tc-quiz .quiz-main-column>.glass-panel:first-child>.text-6xl,
+html body.ui-cleanup #tactical-combat .tc-quiz .tc-sparring-quiz .tc-question-sheet>.text-6xl,
 html body.ui-cleanup #page-quiz .quiz-main-column>.glass-panel:first-child>.text-6xl {display:none}
 html body.ui-cleanup #tactical-combat .tc-quiz :is(#options-container,.tc-options),
 html body.ui-cleanup #page-quiz #options-container {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 html body.ui-cleanup #tactical-combat .tc-quiz :is(#options-container,.tc-options)>button,
+html body.ui-cleanup #tactical-combat .tc-quiz .tc-sparring-quiz [data-qy-options]>button,
 html body.ui-cleanup #page-quiz #options-container>button {min-height:64px;padding:16px;border-radius:9px!important;box-shadow:none!important;margin:0;font-size:16px;line-height:1.65}
 html body.ui-cleanup #tactical-combat .tc-quiz :is(#options-container,.tc-options)>button:not(.bg-green-600):not(.bg-red-600),
+html body.ui-cleanup #tactical-combat .tc-quiz .tc-sparring-quiz [data-qy-options]>button:not(.bg-green-600):not(.bg-red-600),
 html body.ui-cleanup #page-quiz #options-container>button:not(.bg-green-600):not(.bg-red-600) {border-color:var(--review-line)!important;background:#ffffff04!important}
 html body.ui-cleanup #tactical-combat .tc-quiz :is(#options-container,.tc-options)>button>span:first-child,
 html body.ui-cleanup #page-quiz #options-container>button>span:first-child {width:30px;height:30px;background:#c2a16d10;border:1px solid #c2a16d40;border-radius:6px;font-size:13px}
@@ -359,3 +364,27 @@ html body.ui-cleanup #soulbound-page #soulbound-refresh {min-height:36px;padding
 /* Suspended player marketplace: never reserve space or expose cached entry markup. */
 #page-store #player-market-switch[hidden],#page-store #player-market[hidden],#page-store #pm-market-load-state[hidden]{display:none!important}
 #page-store .sticky .game-stone-icon{width:22px;height:22px;object-fit:contain;flex-shrink:0}
+
+/* Online sparring: use the active UI-cleanup question card, not the old parchment
+   fallback in tactical-question-pair.css. The selectors above share the actual
+   trial surface and border; these only resolve the older tactical padding. */
+html body.ui-cleanup.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz {
+  --review-paper:var(--qy-paper);--review-line:var(--qy-line);
+}
+html body.ui-cleanup.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz .tc-question-sheet {
+  padding:58px 24px 24px!important;color:var(--review-paper)!important;
+}
+html body.ui-cleanup.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz .tc-question-sheet>.text-6xl {display:none!important;}
+html body.ui-cleanup.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz [data-qy-options] {
+  gap:10px!important;
+}
+html body.ui-cleanup.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz [data-qy-options]>button {
+  display:grid!important;grid-template-columns:30px minmax(0,1fr)!important;align-items:start!important;
+  min-height:52px!important;padding:12px 16px!important;gap:12px!important;
+}
+@media(max-width:700px),(orientation:landscape) and (max-height:540px){
+  html body.ui-cleanup.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz [data-qy-options]>button {padding:9px 12px!important;gap:9px!important;}
+}
+@media(max-width:600px){
+  html body.ui-cleanup.xianxia-theme #tactical-combat .tc-quiz .tc-sparring-quiz .tc-question-sheet {padding:58px 18px 20px!important;}
+}
