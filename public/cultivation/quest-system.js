@@ -54,7 +54,10 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     return globalThis.QARewardPresentation.renderList(reward,{variant:'general',preview:true});
   }
   function status(message, reward=null, suffix='', rewardState='') {
-    for (const id of ['quest-status', 'quest-spotlight-status']) if ($(id)) $(id).textContent = message;
+    // The path page already has a confirmed reward popup and a completed task state.
+    // Keep pending/error messages visible, but remove the redundant success footer.
+    const hidePathSuccess=pathVisible()&&rewardState==='claimed';
+    for (const id of ['quest-status', 'quest-spotlight-status']) if ($(id)) $(id).textContent = id==='quest-status'&&hidePathSuccess?'':message;
     const receipt=$('quest-reward-receipt');
     if(receipt){
       receipt.innerHTML=pathVisible()?'':(rewardState?globalThis.QARewardPresentation.renderStatus(rewardState):'')+(reward?globalThis.QARewardPresentation.renderList(reward,{variant:'general'}):'');
