@@ -1017,8 +1017,8 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
       // Main progression awards +1 before 金丹, +2 from 金丹 onward;
       // learning bonuses use the exact main solo rule, not tactical guesses.
       // Existing server-authoritative battle tally remains separate.
-      cultivation=correct?(previousScore>=40?2:1)+Growth.cultivation(user,'solo')+learningReward.gain
-        :previousScore>=40?-1:0;
+      cultivation=correct?(previousScore>=80?2:1)+Growth.cultivation(user,'solo')+learningReward.gain
+        :previousScore>=80?-1:0;
       if(correct){
         const manual=exists(await tx.get(db.collection(MANUALS).doc(uid)));
         answerBonus=AnswerBonus.award(stats.answerCultivationV1,cultivation,true,AnswerBonus.maxedWeapons(manual,Manuals));
