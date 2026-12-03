@@ -82,7 +82,7 @@ async function poolFor(tx,db,c){
   const difficulty=['easy','medium','hard'].find(v=>ownDifficulty.includes(v))||'medium';
   const contexts=Array.from({length:S.RULES.turnBased.questionsPerPlayer},(_,slot)=>{
     const pick=Scope.pick(source.scope,{},(s.round-1)*S.RULES.turnBased.questionsPerPlayer+slot);
-    pick.difficulty=difficulty;
+    pick.difficulty=source.scope.sharedFallback?'easy':difficulty;
     return {subject:pick.subject,topic:pick.specificTopic,bankSource:pick.bankSource||'',adaptiveScope:pick.adaptiveScope||null,adaptivePending:[],sharedExclusions:pick.adaptiveScope?.sharedExclusions||[],level:pick.level,difficulty:pick.difficulty};
   });
   return s.sharedQuestions={version:1,round:s.round,scopeKey:source.scopeKey,contexts,questions:[null,null],leases:[null,null]};
