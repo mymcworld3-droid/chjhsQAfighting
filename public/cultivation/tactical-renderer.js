@@ -1038,14 +1038,16 @@ export class TacticalRenderer{
       tutorialGuideStep===7?R.TUTORIAL_STAGE1?.enemy:null;
     if(guideTarget&&!animating){
       const x=ox+guideTarget.x*cell,y=oy+guideTarget.y*cell;
-      const alpha=reduced?.95:.68+.25*(.5+.5*Math.sin(now/330));
+      // One slow, smooth pulse per 1.2 s; retain a visible outline at the trough.
+      const pulse=reduced?1:(1-Math.cos(now*2*Math.PI/1200))/2;
+      const alpha=.38+.62*pulse;
       c.save();
       c.strokeStyle='rgba(255,217,128,'+alpha.toFixed(3)+')';
-      c.lineWidth=Math.max(2.5,cell*.082);
-      c.shadowColor='#f5c768';c.shadowBlur=cell*.23;
+      c.lineWidth=Math.max(2.5,cell*(.055+.045*pulse));
+      c.shadowColor='#f5c768';c.shadowBlur=cell*(.08+.35*pulse);
       c.strokeRect(x+cell*.12,y+cell*.12,cell*.76,cell*.76);
       c.shadowBlur=0;
-      c.fillStyle='rgba(255,210,116,.14)';
+      c.fillStyle='rgba(255,210,116,'+(.045+.20*pulse).toFixed(3)+')';
       c.fillRect(x+cell*.14,y+cell*.14,cell*.72,cell*.72);
       c.restore();
     }
@@ -1251,7 +1253,7 @@ export class TacticalRenderer{
     if(!this.preview&&(animating||craters.length||timeScars.length||realtime&&(this.realtimeScenes.length||this.realtimeMotion?.size))){
       // Combat animations keep their original smooth frame timing.
       this.frame=requestAnimationFrame(()=>this.draw());
-    }else if(!this.preview&&!reduced&&(objectiveFxActive||ambienceActive||this.focusAuras.size||s.weaponObjects?.objects?.some(o=>o.active&&o.type==='core')||
+    }else if(!this.preview&&!reduced&&(guideTarget||objectiveFxActive||ambienceActive||this.focusAuras.size||s.weaponObjects?.objects?.some(o=>o.active&&o.type==='core')||
       myTurn&&this.mode==='move'&&this.range.length)){
       // Lightweight, capped ambient refresh; no perpetual 60fps idle redraw.
       this.ambientTimer=setTimeout(()=>this.draw(),w*h>1350000?100:66);
