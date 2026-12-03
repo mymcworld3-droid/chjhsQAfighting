@@ -2,13 +2,13 @@ import { getApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.j
 import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import { getFirestore, doc, updateDoc } from '../data-store.js';
 
-// 築基開鬥法、金丹 40 開內丹；仙盟與班級不受境界限制。
+// 築基開鬥法、金丹 80 開內丹；仙盟與班級不受境界限制。
 (function () {
   'use strict';
 
   const FOUNDATION_SCORE = 20;
   const LEGACY_HIGH_REALM_SCORE = 150;
-  const GOLDEN_CORE_SCORE = 40;
+  const GOLDEN_CORE_SCORE = 80;
   const MIGRATION_FIELD = 'progressionMigrationV2';
   const MIGRATION_VERSION = 2;
   const PILL_FIELD = 'revivalPills';
@@ -22,9 +22,9 @@ import { getFirestore, doc, updateDoc } from '../data-store.js';
     { name: '煉氣', sub: '四層', need: 13 },
     { name: '煉氣', sub: '五層', need: 17 },
     { name: '築基', sub: '初期', need: 20 },
-    { name: '築基', sub: '中期', need: 26 },
-    { name: '築基', sub: '後期', need: 33 },
-    { name: '金丹', sub: '丹成一品', need: 40 },
+    { name: '築基', sub: '中期', need: 40 },
+    { name: '築基', sub: '後期', need: 60 },
+    { name: '金丹', sub: '丹成一品', need: 80 },
     { name: '元嬰', sub: '元嬰出竅', need: 120 },
     { name: '化神', sub: '神念通天', need: 240 },
     { name: '煉虛', sub: '虛空悟道', need: 480 },
