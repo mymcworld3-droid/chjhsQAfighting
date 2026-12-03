@@ -180,7 +180,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const badge=(g,large=false)=>`<span class="path-emblem${large?' path-emblem-large':''}" aria-hidden="true">${window.getRealmIconMarkup(g.realmIcon)}</span>`;
     const reserveMarkup=s.realmGate?.reserve>0&&group?.id===activeId?`<p class="path-unlock-empty">暫存修為 ${s.realmGate.reserve}</p>`:'';
     if(!group)return '<p class="quest-empty">仙道任務已全部完成。</p>';
-    const state=g=>g.done?'done':g.locked?'future':g.id===activeId?'current':'future';
+    const state=g=>g.locked?'future':g.id===activeId?'current':g.done?'done':'future';
     const player=window.getCurrentUserData?.();
     const score=Number(player?.stats?.totalScore)||0;
     const accessScore=window.getTrainingAccessScore?.()??score;
@@ -188,7 +188,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const unlockMarkup=modes.length?modes.map(m=>`<div class="path-unlock-item${m.unlocked?' is-unlocked':' is-locked'}"><i class="fa-solid fa-${m.icon}" aria-hidden="true"></i><span>${esc(m.name)}</span><small>${m.planned?'尚未推出':m.unlocked?'已開放':'未解鎖'}</small></div>`).join(''):'<p class="path-unlock-empty">此境界暫無新增玩法</p>';
     const introMarkup=modes.filter(m=>m.description).map(m=>`<p class="path-mode-intro"><strong>${esc(m.name)}</strong>：${esc(m.description)}</p>`).join('');
     const next=s.realmGate?.next;
-    const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 任務 ${group.claimed} / ${group.rows.length}</small><button type="button" class="${promotionReady()&&next.ready?'path-promotion-ready':''}" data-path-promote="${esc(next.id)}" ${!next.ready||promoting||busy||pendingClaims.size?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}</div>`:'';
+    const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 任務達標 ${group.completed} / ${group.rows.length}</small><button type="button" class="${promotionReady()&&next.ready?'path-promotion-ready':''}" data-path-promote="${esc(next.id)}" ${!next.ready||promoting||busy||pendingClaims.size?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}</div>`:'';
     const rail=[...groups].reverse().map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" aria-label="${esc(g.name)}，${g.claimed}/${g.rows.length} 項已領取">${badge(g)}<span>${esc(g.name)}</span></button>`).join('');
     const rows=group.rows.map(q=>{
       const locked=q.locked;
@@ -204,10 +204,10 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       <div class="path-stage-detail">
       <section class="path-stage-summary" aria-label="${esc(group.name)}階段">
         <div class="path-stage-aura" aria-hidden="true"></div>${badge(group,true)}
-        <h2>${esc(group.name)}</h2><span class="path-stage-status is-${state(group)}">${group.done?'此階段已完成':group.locked?'尚未突破此境界':group.id===activeId?'當前仙道階段':'後續仙道階段'}</span>
+        <h2>${esc(group.name)}</h2><span class="path-stage-status is-${state(group)}">${group.locked?'尚未突破此境界':group.id===activeId?(next?.ready?'突破條件已達成':'當前仙道階段'):group.done?'此階段條件已達成':'後續仙道階段'}</span>
         <div class="path-unlocks"><h3>此境界解鎖玩法</h3><div class="path-unlock-grid">${unlockMarkup}</div>${introMarkup}${reserveMarkup}</div>${promotionMarkup}
       </section>
-      <section class="path-stage-tasks" aria-label="階段任務"><header><h3>${esc(group.name)} · 修行任務</h3><small>${s.pathCompleted??s.pathIndex} / ${s.pathTotal} 全程進度</small></header>${rows}
+      <section class="path-stage-tasks" aria-label="階段任務"><header><h3>${esc(group.name)} · 修行任務</h3><small>${s.pathCompleted??s.pathIndex} / ${s.pathTotal} 全程領獎進度</small></header>${rows}
       </section></div></div>`;
   }
   function render() {
@@ -235,7 +235,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     $('quest-weekly-count').textContent = weeklyReadyCount ? `${weeklyReadyCount} 項待領`
       : `${weekly.filter(q=>q.claimed).length} / ${weekly.length}`;
     $('quest-note').textContent = tab === 'path'
-      ? '本境界任務可自由選擇順序；全部完成並領獎、修為達標後，點選晉升開啟下一境界任務。'
+      ? '本境界任務可自由選擇順序；所有任務條件及修為達標即可晉升，無須先領獎；未領獎勵可在晉升後補領。'
       : tab === 'weekly'
         ? `本週 ${snapshot.weeklyKey} 起（台灣時間週一 00:00 重置）· 7 天累積，不需要天天登入。請於週末前領取已完成獎勵。`
         : `今日 ${snapshot.date} · 原有日常任務與隨機宗門委託；台灣時間每日 00:00 重置。`;
