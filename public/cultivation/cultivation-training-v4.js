@@ -16,7 +16,7 @@ import { getFirestore, doc, updateDoc, runTransaction } from '../data-store.js';
 (function () {
   'use strict';
 
-  const GOLDEN_CORE_SCORE = 40;
+  const GOLDEN_CORE_SCORE = 80;
   const WASH_COST = 100;
   const Pity = globalThis.QAGoldenCorePity;
   const WASH_FIELD = 'goldenCoreWashV1';
