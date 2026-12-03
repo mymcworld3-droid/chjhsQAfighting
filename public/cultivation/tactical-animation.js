@@ -191,9 +191,14 @@
   }
   function plan(previous,next,uid){
     if(!previous||previous.id!==next.id||next.revision<=previous.revision||previous.width!==next.width||previous.height!==next.height)return [];
+    // Sparring publishes an outer quiz/match revision, while the combat
+    // event IDs are created by the independent tactical board clock.
+    // Comparing the two clocks drops real moves, casts and hit animations
+    // after question preparation/answering advances the outer revision.
+    // Each authoritative battle event already has a stable unique ID.
     const seen=new Set(previous.events.map(e=>e.id)),events=next.events.filter(e=>{
       const revision=Number(String(e.id).split(':')[0]);
-      return !seen.has(e.id)&&(!Number.isFinite(revision)||revision>=previous.revision);
+      return !seen.has(e.id)&&(next.sparringPreview||!Number.isFinite(revision)||revision>=previous.revision);
     });
     // Resolve leaps/tackles visually on arrival, while leaving the authoritative
     // order (including reflection and collision handling) untouched.
