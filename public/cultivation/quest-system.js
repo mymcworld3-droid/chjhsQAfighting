@@ -407,6 +407,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       scope: () => { window.switchToPage?.('page-settings'); window.openCurriculumStudio?.(); },
       solo: () => { void window.startQuizFlow?.(true); },
       trial: () => { void window.startQuizFlow?.(true); },
+      weaponTraining: () => { if(window.openWeaponTraining)void window.openWeaponTraining();else $('nav-training')?.click(); },
       weaponDungeon: () => { void window.openWeaponDungeons?.(); },
       meditation: () => { void window.openDailyMeditation?.(); },
       enlightenment: () => { window.dispatchEvent(new CustomEvent('xiuxian:enlightenment-open')); },
@@ -520,7 +521,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     render();
   }
   mount();
-  ['xiuxian:user-data-ready', 'xiuxian:user-ready', 'xiuxian:quest-progress-updated', 'xiuxian:enlightenment-updated', 'xiuxian:story-chapter-completed', 'xiuxian:tactical-trial-updated'].forEach(name => window.addEventListener(name, invalidate));
+  ['xiuxian:user-data-ready', 'xiuxian:user-ready', 'xiuxian:quest-progress-updated', 'xiuxian:enlightenment-updated', 'xiuxian:story-chapter-completed', 'xiuxian:tactical-trial-updated', 'xiuxian:manual-growth-updated', 'xiuxian:manual-battle-settled', 'xiuxian:manual-loot'].forEach(name => window.addEventListener(name, invalidate));
   window.addEventListener('material-system-updated', e => { if (!e.detail?.questReward) invalidate(); });
   window.addEventListener('xiuxian:stats-updated', e => { if (!applyingReward && e.detail?.source !== 'quest-reward') invalidate(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) invalidate(); });
