@@ -212,8 +212,9 @@ async function executeCommit(db,input,context) {
     const path='users/'+context.uid,after=preview.get(path),before=tx.reads.get(path)?.data();
     if(!before&&after?.stats&&RealmGate.needsRead({},after.stats.totalScore)){
       const ref=db.doc(path),pointer=(await tx.get(db.doc('tacticalBattlePlayers/'+context.uid))).data();
-      const result=RealmGate.apply({},after.stats.totalScore,pointer);
-      tx.update(ref,{'stats.totalScore':result.score,'stats.rankLevel':Math.min(Number(after.stats.rankLevel)||0,8),...(result.state?{'stats.realmDungeonGateV1':result.state}:{})});
+      const quests=(await tx.get(db.doc('questStates/'+context.uid))).data();
+      const result=RealmGate.apply({},after.stats.totalScore,pointer,quests||{});
+      tx.update(ref,{'stats.totalScore':result.score,'stats.rankLevel':Math.min(Number(after.stats.rankLevel)||0,[0,1,5,9,13,17,20,40,60,80,120,240,480,840,1320,1920].findLastIndex(x=>x<=result.score)),...(result.state?{'stats.realmDungeonGateV1':result.state}:{})});
     }
   }
   await tx.commit();
