@@ -940,22 +940,26 @@ export class TacticalRenderer{
     }
     if(myTurn&&(this.mode==='attack'||this.mode.startsWith('manual:'))){
       const plan=this.displaySkillPreview||this.skillPreview;
-      for(const p of plan?.cells||[])fill(p,this.mode.startsWith('manual:weave-')?'#52b79528':'#e5c77326',this.mode.startsWith('manual:weave-')?'#79d9b988':'#e5cc8766');
-      // Aims may be empty landing tiles or directions, not damage tiles.
-      for(const p of plan?.aims||[])fill(p,'#fff0','#e5cc87a6');
-      if(plan?.first)fill(plan.first,'#6ce9bc55','#bcffe9');
-      for(const p of Object.values(plan?.byAim||{}).flatMap(v=>[...(v.mirrorSteps||[]),...(v.mirrorPlan?.parts||[]).filter(q=>q.avatar)].flatMap(q=>q.cells)))fill(p,'#9a7ce832','#b49aee77');
       const aim=this.hoverSelection||(!this.selection?.choosing?this.selection:null);
       const preview=aim&&plan?.byAim[R.key(aim)];
+      // Pale orange is the possible effect union; selected damage is solid orange.
+      // Never conflate selectable positions with affected cells.
+      if(!preview)for(const p of plan?.cells||[])fill(p,'#f0983829','#ffac5c66');
+      for(const p of Object.values(plan?.byAim||{}).flatMap(v=>[...(v.mirrorSteps||[]),...(v.mirrorPlan?.parts||[]).filter(q=>q.avatar)].flatMap(q=>q.cells)))fill(p,'#9a7ce832','#b49aee77');
       if(preview){
-        for(const p of preview.path.slice(1))fill(p,'#e9cf813b','#e5cc87');
-        for(const p of preview.cells)fill(p,preview.weavePlan?'#4bd3a966':'#e9ba5266',preview.weavePlan?'#b4ffe0':'#ffe3a4');
+        for(const p of preview.path.slice(1))fill(p,'#37c4de22','#83dceb');
+        for(const p of preview.cells)fill(p,'#f18b366b','#ffc078');
         for(const p of [...(preview.mirrorSteps||[]),...(preview.mirrorPlan?.parts||[]).filter(q=>q.avatar)].flatMap(q=>q.cells))fill(p,'#a18ae866','#d9c3ff');
         for(const ray of preview.rays||[])if(ray.depth>0)for(const p of ray.cells)fill(p,ray.depth===1?'#eea45b44':'#b49ae744',ray.depth===1?'#ffc58c':'#d2bcff');
         c.save();c.setLineDash([Math.max(2,cell*.1),Math.max(2,cell*.06)]);
         for(const p of preview.landings)fill(p,'#fff0','#ffe8a6');
         c.restore();
       }
+      // Draw cyan dashed input outlines LAST, even where an orange effect overlaps.
+      c.save();c.setLineDash([Math.max(2,cell*.18),Math.max(2,cell*.10)]);
+      for(const p of plan?.aims||[])fill(p,'#fff0','#77edff');
+      c.restore();
+      if(plan?.first)fill(plan.first,'#36bde633','#b8f6ff');
     }
     if(myTurn&&this.mode==='sword-move'&&this.selection&&mine?.flyingSword){
       const route=R.swordRoute(s,mine,this.selection);
