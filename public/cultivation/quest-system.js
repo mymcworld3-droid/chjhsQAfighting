@@ -23,7 +23,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     for (const [field,kind,period] of [['daily','daily',base.date],['commissions','commission',base.date],['weekly','weekly',base.weeklyKey]]) {
       view[field]=(base[field]||[]).map(q=>mark(q,kind,period));
     }
-    view.pathTicketRewards=(base.pathTicketRewards||[]).filter(q=>!paid(q,'path','path'));
+    view.pathTicketRewards=[];
     const rows=base.pathRows||[base.path].filter(Boolean);
     if(rows.some(q=>!q.claimed&&paid(q,'path','path'))){
       const updated=rows.map(q=>mark(q,'path','path'));
@@ -77,7 +77,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const add = (quests, kind) => (quests || []).forEach(q => {
       if (q && !q.claimed && !q.locked) candidates.push({ q, kind });
     });
-    add([...(snapshot.pathRows||[snapshot.path]), ...(snapshot.pathTicketRewards || [])], 'path');
+    add(snapshot.pathRows||[snapshot.path], 'path');
     if (snapshot.date === window.XianxiaQuestRules.dateKey()) {
       add(snapshot.daily, 'daily'); add(snapshot.commissions, 'commission');
     }
@@ -137,7 +137,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   function syncQuestIndicator() {
     const ready = q => q?.claimable && !q.claimed && !q.locked;
     const current = account === getMainUser()?.uid ? snapshot : null;
-    const pathReady = !!current && (!!(current.pathRows||[current.path]).some(ready) || !!current.pathTicketRewards?.some(ready));
+    const pathReady = !!current && (!!(current.pathRows||[current.path]).some(ready));
     const dailyReady = !!current && current.date === window.XianxiaQuestRules.dateKey() &&
       [...current.daily,...(current.commissions||[])].some(ready);
     const weeklyReady = !!current && current.weeklyKey === window.XianxiaQuestRules.weekKey()
@@ -172,9 +172,8 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     previousActiveStage=activeId;
     const group=groups.find(g=>g.id===selectedStage);
     const badge=(g,large=false)=>`<span class="path-emblem${large?' path-emblem-large':''}" aria-hidden="true">${window.getRealmIconMarkup(g.realmIcon)}</span>`;
-    const supplemental=(s.pathTicketRewards||[]).map(q=>card(q,'path')).join('');
     const reserveMarkup=s.realmGate?.reserve>0&&group?.id===activeId?`<p class="path-unlock-empty">暫存修為 ${s.realmGate.reserve}</p>`:'';
-    if(!group)return '<p class="quest-empty">仙道任務已全部完成。</p>'+supplemental;
+    if(!group)return '<p class="quest-empty">仙道任務已全部完成。</p>';
     const state=g=>g.done?'done':g.locked?'future':g.id===activeId?'current':'future';
     const player=window.getCurrentUserData?.();
     const score=Number(player?.stats?.totalScore)||0;
@@ -203,7 +202,6 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
         <div class="path-unlocks"><h3>此境界解鎖玩法</h3><div class="path-unlock-grid">${unlockMarkup}</div>${introMarkup}${reserveMarkup}</div>${promotionMarkup}
       </section>
       <section class="path-stage-tasks" aria-label="階段任務"><header><h3>${esc(group.name)} · 修行任務</h3><small>${s.pathCompleted??s.pathIndex} / ${s.pathTotal} 全程進度</small></header>${rows}
-        ${supplemental?'<h3 class="path-supplement-heading">可補領獎勵</h3>'+supplemental:''}
       </section></div></div>`;
   }
   function render() {
@@ -506,7 +504,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       const b = e.target.closest('[data-quest-id]');
       if (!b || b.disabled || !snapshot) return;
       const kind = b.dataset.questKind;
-      const q = kind === 'path' ? [...(snapshot.pathTicketRewards || []), ...(snapshot.pathRows||[snapshot.path])].find(q => q?.id === b.dataset.questId && !q.claimed)
+      const q = kind === 'path' ? (snapshot.pathRows||[snapshot.path]).find(q => q?.id === b.dataset.questId && !q.claimed)
         : kind === 'commission' ? (snapshot.commissions||[]).find(q=>q.id===b.dataset.questId)
         : kind === 'weekly' ? (snapshot.weekly||[]).find(q=>q.id===b.dataset.questId)
         : snapshot.daily.find(q => q.id === b.dataset.questId);
