@@ -41,7 +41,7 @@ function publicSession(session) {
 }
 function economy(user) {
   return {gold:count(user.stats?.gold),score:count(user.stats?.totalScore),rank:count(user.stats?.rankLevel),
-    drawTickets:count(user.soulboundDrawTickets),raidTickets:user.raidTickets || null,growthState:Growth.prepare(user)};
+    drawTickets:count(user.soulboundDrawTickets),raidTickets:user.raidTickets || null,growthState:Growth.prepare(user),realmGate:user.stats?.realmDungeonGateV1||null};
 }
 function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet(db,{now,random}),logger=console}={}) {
   const dateNow=()=>Rules.meditationDateKey(new Date(now()));
@@ -145,9 +145,11 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
   }
   async function answer(uid,body) {
     const date=dateNow();
+    if(body.date&&body.date!==date)throw fail('已跨日，請重新確認今日閉關');
     return db.runTransaction(async tx=>{
       const c=await own(tx,uid,date),s=c.session;sameDay(date);
       if(!s || c.result)throw fail('今日閉關已完成或尚未開始，請重新確認');
+      if(body.runId&&body.runId!==s.runId)throw fail('閉關場次已更新，請重新同步');
       const previous=s.answers.find(x=>x.questionId===body.questionId);
       if(previous) {
         if(previous.userIdx!==body.choice)throw fail('這題已經作答，不能更換答案');
@@ -164,20 +166,29 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
       tx.set(c.refs.session,s);return {session:publicSession(s)};
     });
   }
-  async function next(uid) {
+  async function next(uid,body={}) {
     const date=dateNow();
+    if(body.date&&body.date!==date)throw fail('已跨日，請重新確認今日閉關');
     return db.runTransaction(async tx=>{
       const c=await own(tx,uid,date),s=c.session;sameDay(date);
       if(!s || c.result)throw fail('請重新確認今日閉關');
+      if(body.runId&&body.runId!==s.runId)throw fail('閉關場次已更新，請重新同步');
+      // A replay of an earlier next request must never advance a later question.
+      if(body.questionId&&s.questions[s.index]?.id!==body.questionId){
+        if(s.answers.some(a=>a.questionId===body.questionId))return {session:publicSession(s)};
+        throw fail('題目已更新，請重新同步');
+      }
       if(s.answers.length===s.index+1 && s.index<sessionTotal(s)-1){s.index++;s.issuedAtMs=now();tx.set(c.refs.session,s);}
       return {session:publicSession(s)};
     });
   }
-  async function finish(uid) {
+  async function finish(uid,body={}) {
     const date=dateNow();
+    if(body.date&&body.date!==date)throw fail('已跨日，請重新確認今日閉關');
     return db.runTransaction(async tx=>{
       const c=await own(tx,uid,date),user=c.user;sameDay(date);
       if(c.result)return {completed:true,awardedNow:false,record:user.dailyMeditation,economy:economy(user)};
+      if(body.runId&&c.session?.runId!==body.runId)throw fail('閉關場次已更新，請重新同步');
       if(!c.session || c.session.answers.length!==sessionTotal(c.session))throw fail('請完成'+(sessionTotal(c.session)===5?'五':'三')+'題後再出關');
       const total=sessionTotal(c.session),full=c.session.answers.filter(x=>x.isCorrect).length===total;
       const answers=c.session.answers,correct=answers.filter(x=>x.isCorrect).length,old=user.dailyMeditation || {};
