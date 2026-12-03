@@ -72,13 +72,9 @@
     'path-golden': [quest('path-trial-five','破境試煉','成功通過問道試煉第 5 關。','trialStage',5,220,1,'trial')],
     'path-nascent': [quest('path-trial-ten','十關問道','成功通過問道試煉第 10 關。','trialStage',10,360,2,'trial')]
   };
-  const PATH_DUNGEON_TICKETS = Object.freeze({
-    'path-foundation':1,'path-golden':1,'path-weapon-dungeon-first':2,'path-nascent':2,'path-solo-hundred':2
-  });
   const SCORE_TARGETS=Object.freeze({'path-qi-five':20,'path-foundation':80,'path-golden':120,'path-nascent':240,'path-spirit':480,'path-void':840,'path-union':1320,'path-mahayana':1920,'path-tribulation':1920,'path-immortal':2640});
   const PATH = LEGACY_PATH.filter(q=>!RETIRED_PATH.has(q.id)).flatMap(q => [...DUNGEON_GATES.filter(g=>g.before===q.id).map(dungeonGateQuest), q, ...(PATH_AFTER[q.id] || [])])
-    .map(q=>Object.hasOwn(SCORE_TARGETS,q.id)?{...q,title:q.id==='path-immortal'?q.title:'修為精進',description:'累計修為達 '+SCORE_TARGETS[q.id]+'（含暫存修為）。',target:SCORE_TARGETS[q.id]}:q)
-    .map(q => PATH_DUNGEON_TICKETS[q.id] ? ({ ...q, reward: { ...q.reward, weaponDungeonTicket: PATH_DUNGEON_TICKETS[q.id] } }) : q);
+    .map(q=>Object.hasOwn(SCORE_TARGETS,q.id)?{...q,title:q.id==='path-immortal'?q.title:'修為精進',description:'累計修為達 '+SCORE_TARGETS[q.id]+'（含暫存修為）。',target:SCORE_TARGETS[q.id]}:q);
   // Entry milestones belong to the realm they announce, not to its predecessor.
   // This avoids requiring a breakthrough as a prerequisite for that same breakthrough.
   const PATH_REALMS = Object.freeze([
@@ -255,11 +251,8 @@
       path: path[next] ?? null,
       // path/pathIndex remain legacy display pointers, never claim authorization.
       pathRows: path.map(q=>({...q,sequenceLocked:false})),
-      pathTicketRewards: PATH.filter(q => q.reward.weaponDungeonTicket && state.pathClaimed.includes(q.id) &&
-        (state.pathTicketAmounts[q.id] || 0) < q.reward.weaponDungeonTicket).map(q => ({ ...q, supplemental: true,
-          description: '已完成此仙道任務，可補領尚未領取的副本券。',
-          current: 1, target: 1, complete: true, claimable: true, claimed: false, locked: false,
-          reward: { gold: 0, cultivation: 0, materials: {}, weaponDungeonTicket: q.reward.weaponDungeonTicket - (state.pathTicketAmounts[q.id] || 0) } })),
+      // Kept as an empty compatibility field; historic ticket receipts are not payable.
+      pathTicketRewards: [],
       weeklyKey:weekKey(date),weekStart:weekKey(date),
       weekly: WEEKLY.map(q => row(q,'weekly',state.weeklyClaimed.includes(q.id))).filter(available),
       daily: DAILY.map(q => row(q, 'daily', state.dailyClaimed.includes(q.id))).filter(available),
