@@ -64,6 +64,7 @@ test('complete new chain grants eight tickets, retains existing draw tickets and
   let total=0;
   db.docs.set('worldImmortals/junior__ru-xian',{uid:'u1',cohort:'junior'});
   for(const q of rules.PATH){
+    if(q.id==='path-immortal')assert.ok((await questTransaction(db,'u1',{kind:'promote',id:q.id},now)).promotion);
     const paid=await questTransaction(db,'u1',{kind:'path',id:q.id,weaponDungeonTicket:999},now);
     assert.equal(paid.awarded,true,q.id);
     total+=q.reward.weaponDungeonTicket||0;
@@ -77,7 +78,7 @@ test('complete new chain grants eight tickets, retains existing draw tickets and
 });
 test('concurrent milestone claims award exactly once',async()=>{
   const {fakeDb:inventoryDb}=require('./helpers/inventory-db.cjs');
-  const player=sample();player.stats.totalScore=80;const db=inventoryDb(player);db.docs.set('questStates/u1',beforeQuest('path-golden'));seedTickets(db);db.retryNextTransaction();
+  const player=sample();player.stats.totalScore=119;player.stats.realmDungeonGateV1={version:2,manualPromotion:true,highestScore:80,reserve:1};const db=inventoryDb(player);db.docs.set('questStates/u1',beforeQuest('path-golden'));seedTickets(db);db.retryNextTransaction();
   const results=await Promise.all(Array.from({length:5},()=>questTransaction(db,'u1',{kind:'path',id:'path-golden'},now)));
   assert.equal(results.filter(r=>r.awarded).length,1);assert.equal(tickets(db),1);
   assert.equal(db.docs.get('users/u1').stats.gold,220);
@@ -115,7 +116,7 @@ test('new battle objectives require server-owned clears, not client counters or 
 });
 test('failed dungeon ticket deposits roll back the quest claim; spent tickets cannot be reclaimed', async () => {
   const { fakeDb: inventoryDb } = require('./helpers/inventory-db.cjs');
-  const player=sample();player.stats.totalScore=80;const db = inventoryDb(player); const state = beforeQuest('path-golden'); db.docs.set('questStates/u1', state);
+  const player=sample();player.stats.totalScore=119;player.stats.realmDungeonGateV1={version:2,manualPromotion:true,highestScore:80,reserve:1};const db = inventoryDb(player); const state = beforeQuest('path-golden'); db.docs.set('questStates/u1', state);
   seedTickets(db);
   const run = db.runTransaction;
   db.runTransaction = worker => run(tx => worker({ ...tx, set() { throw Error('database unavailable'); } }));
@@ -303,19 +304,30 @@ test('legacy numeric indices preserve receipts and skip removed story quests',()
  assert.ok(db.docs.get('questStates/u1').pathClaimed.includes('path-cave'));
 });
 
-test('last cultivation-realm task releases banked score and unlocks the next realm atomically',async()=>{
- const user=sample();user.stats.totalScore=19;user.stats.realmDungeonGateV1={version:2,highestScore:0,reserve:8};
+test('last task unlocks the button but only explicit promotion releases cultivation',async()=>{
+ const user=sample();user.stats.totalScore=19;user.stats.realmDungeonGateV1={version:2,manualPromotion:true,highestScore:0,reserve:8};
  user.questProgress={totals:{meditation:1}};
  const needed=rules.pathPrerequisites(20,{}).map(q=>q.id),last=needed.at(-1);
  const db=fakeDb(user,{pathClaimed:needed.slice(0,-1)});
  assert.equal(last,'path-meditation');
+ await assert.rejects(questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now),/晉升條件/);
  const before=await questTransaction(db,'u1',null,now);
  assert.equal(before.quests.path.id,last);
  assert.equal(before.quests.pathRows.find(q=>q.id==='path-foundation').realmLocked,true);
  const settled=await questTransaction(db,'u1',{kind:'path',id:last},now);
- assert.equal(settled.balances.totalScore,27);
- assert.equal(settled.quests.path.id,'path-foundation');assert.equal(settled.quests.path.claimable,true);
- assert.equal(db.docs.get('users/u1').stats.realmDungeonGateV1.reserve,0);
+ assert.equal(settled.balances.totalScore,19);
+ assert.equal(settled.quests.realmGate.next.ready,true);
+ assert.equal(settled.quests.path.realmLocked,true);
+ assert.equal(settled.quests.path.claimable,false);
+ assert.equal(db.docs.get('users/u1').stats.realmDungeonGateV1.reserve,8);
  const replay=await questTransaction(db,'u1',{kind:'path',id:last},now);
- assert.equal(replay.awarded,false);assert.equal(replay.balances.totalScore,27);
+ assert.equal(replay.awarded,false);assert.equal(replay.balances.totalScore,19);
+ await assert.rejects(questTransaction(db,'u1',{kind:'promote',id:'path-golden'},now),/晉升條件/);
+ const promoted=await questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now);
+ assert.deepEqual(promoted.promotion,{from:'path-qi-five',to:'path-foundation'});
+ assert.equal(promoted.balances.totalScore,27);
+ assert.equal(promoted.quests.path.id,'path-foundation');
+ assert.equal(promoted.quests.path.realmLocked,false);
+ assert.equal(promoted.quests.path.claimable,false);
+ await assert.rejects(questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now),/晉升條件/);
 });
