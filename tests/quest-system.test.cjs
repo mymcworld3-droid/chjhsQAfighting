@@ -47,31 +47,29 @@ const tickets = db => db.docs.get(dungeonWallet)?.weaponDungeonV1?.tickets;
 const ticketQuests = rules.PATH.filter(q=>q.reward.weaponDungeonTicket);
 const beforeQuest = id => ({ version: 2, pathClaimed: rules.PATH.slice(0, rules.PATH.findIndex(q => q.id === id)).map(q => q.id) });
 const withBattleProgress = db => db.docs.set(dungeonWallet,{trial:{best:10,stage:11},weaponDungeonV1:{tickets:0,grantDay:W.day(now.getTime()),clears:[28]}});
-test('new path excludes retired activities and only selected milestones award dungeon tickets', () => {
+test('new path excludes retired activities and awards no dungeon tickets', () => {
   assert.equal(rules.PATH.length,25);
   assert.ok(rules.PATH.every(q=>q.metric!=='raid'&&q.metric!=='dongtian'&&!Object.keys(q.reward.materials).length));
-  assert.deepEqual(ticketQuests.map(q=>[q.id,q.reward.weaponDungeonTicket]),[
-    ['path-foundation',1],['path-weapon-dungeon-first',2],['path-golden',1],['path-nascent',2],['path-solo-hundred',2]
-  ]);
+  assert.deepEqual(ticketQuests,[]);
   assert.equal(rules.PATH.filter(q=>q.metric==='story').length,0);
   assert.ok(rules.DAILY.every(q=>!q.reward.weaponDungeonTicket));
 });
-test('complete new chain grants eight tickets, retains existing draw tickets and prevents replay', async()=>{
+test('complete path grants no tickets, retains existing draw tickets and prevents replay', async()=>{
   const user=sample();user.stats.totalScore=3000;user.stats.totalCorrect=100;user.soulboundDrawTickets=7;user.profile={educationLevel:'國中'};
   user.questProgress={totals:{solo:100,meditation:1,battle:5,dongtian:1}};
   user.storyProgressV1={seen:Object.fromEntries(rules.PATH.filter(q=>q.chapterId).map(q=>[q.chapterId,true]))};
   const db=fakeDb(user);withBattleProgress(db);
-  let total=0;
+  db.docs.get(dungeonWallet).weaponDungeonV1.tickets=4;
   db.docs.set('worldImmortals/junior__ru-xian',{uid:'u1',cohort:'junior'});
   for(const q of rules.PATH){
     if(q.id==='path-immortal')assert.ok((await questTransaction(db,'u1',{kind:'promote',id:q.id},now)).promotion);
     const paid=await questTransaction(db,'u1',{kind:'path',id:q.id,weaponDungeonTicket:999},now);
     assert.equal(paid.awarded,true,q.id);
-    total+=q.reward.weaponDungeonTicket||0;
-    assert.equal(tickets(db),total);
+    assert.equal(paid.reward.weaponDungeonTicket,undefined);
+    assert.equal(tickets(db),4);
     assert.equal((await questTransaction(db,'u1',{kind:'path',id:q.id},now)).awarded,false);
   }
-  assert.equal(total,8);assert.equal(db.docs.get('users/u1').soulboundDrawTickets,7);
+  assert.equal(tickets(db),4);assert.equal(db.docs.get('users/u1').soulboundDrawTickets,7);
   const final=await questTransaction(db,'u1',null,now);
   assert.equal(final.quests.path,null);assert.equal(final.quests.pathCompleted,25);
   assert.deepEqual(final.quests.pathTicketRewards,[]);
@@ -80,7 +78,7 @@ test('concurrent milestone claims award exactly once',async()=>{
   const {fakeDb:inventoryDb}=require('./helpers/inventory-db.cjs');
   const player=sample();player.stats.totalScore=119;player.stats.realmDungeonGateV1={version:2,manualPromotion:true,highestScore:80,reserve:1};const db=inventoryDb(player);db.docs.set('questStates/u1',beforeQuest('path-golden'));seedTickets(db);db.retryNextTransaction();
   const results=await Promise.all(Array.from({length:5},()=>questTransaction(db,'u1',{kind:'path',id:'path-golden'},now)));
-  assert.equal(results.filter(r=>r.awarded).length,1);assert.equal(tickets(db),1);
+  assert.equal(results.filter(r=>r.awarded).length,1);assert.equal(tickets(db),0);
   assert.equal(db.docs.get('users/u1').stats.gold,220);
 });
 test('old paid and retired IDs are preserved but not shown or re-awarded',async()=>{
@@ -91,9 +89,9 @@ test('old paid and retired IDs are preserved but not shown or re-awarded',async(
   const first=await questTransaction(db,'u1',null,now);
   assert.equal(first.quests.path.id,'path-trial-first');
   assert.equal(first.quests.pathCompleted,15);
-  assert.deepEqual(first.quests.pathTicketRewards.map(q=>[q.id,q.reward.weaponDungeonTicket]),[['path-foundation',1]]);
-  assert.equal((await questTransaction(db,'u1',{kind:'path',id:'path-foundation'},now)).awarded,true);
-  assert.equal(tickets(db),1);
+  assert.deepEqual(first.quests.pathTicketRewards,[]);
+  assert.equal((await questTransaction(db,'u1',{kind:'path',id:'path-foundation'},now)).awarded,false);
+  assert.equal(tickets(db),0);
   const stored=db.docs.get('questStates/u1');
   assert.ok(stored.pathClaimed.includes('path-raid-ten'));
   assert.equal(stored.pathTicketAmounts['path-raid-ten'],5);
@@ -112,9 +110,9 @@ test('new battle objectives require server-owned clears, not client counters or 
   await assert.rejects(questTransaction(db,'u1',{kind:'path',id:'path-weapon-dungeon-first'},now),/尚未完成/);
   withBattleProgress(db);
   assert.equal((await questTransaction(db,'u1',{kind:'path',id:'path-weapon-dungeon-first'},now)).awarded,true);
-  assert.equal(tickets(db),2);
+  assert.equal(tickets(db),0);
 });
-test('failed dungeon ticket deposits roll back the quest claim; spent tickets cannot be reclaimed', async () => {
+test('failed quest receipt writes roll back rewards; retries never grant tickets', async () => {
   const { fakeDb: inventoryDb } = require('./helpers/inventory-db.cjs');
   const player=sample();player.stats.totalScore=119;player.stats.realmDungeonGateV1={version:2,manualPromotion:true,highestScore:80,reserve:1};const db = inventoryDb(player); const state = beforeQuest('path-golden'); db.docs.set('questStates/u1', state);
   seedTickets(db);
@@ -125,13 +123,13 @@ test('failed dungeon ticket deposits roll back the quest claim; spent tickets ca
   assert.equal(db.docs.get('users/u1').stats.gold, 20); assert.deepEqual(db.docs.get('questStates/u1'), state);
   db.runTransaction = run;
   await questTransaction(db, 'u1', { kind: 'path', id: 'path-golden' }, now);
-  assert.equal(tickets(db),1);
+  assert.equal(tickets(db),0);
   seedTickets(db);
   const replay = await questTransaction(db, 'u1', { kind: 'path', id: 'path-golden' }, now);
-  assert.equal(replay.awarded,false); assert.equal(replay.weaponDungeonTickets,0);
+  assert.equal(replay.awarded,false); assert.equal(replay.weaponDungeonTickets,undefined);
 });
 
-test('unfinished or realm-locked ticket quests cannot be claimed with caller-selected ticket amounts', async () => {
+test('unfinished or realm-locked quests cannot be claimed with caller-selected ticket amounts', async () => {
   const user = sample(); user.stats.totalScore = 79;
   const db = fakeDb(user, beforeQuest('path-golden'));
   await assert.rejects(questTransaction(db, 'u1', { kind: 'path', id: 'path-golden', weaponDungeonTicket: 999 }, now), /尚未完成/);
