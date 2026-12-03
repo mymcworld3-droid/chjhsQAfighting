@@ -2,7 +2,7 @@
 const DAILY_MEDITATION_REALMS = Object.freeze([
   { min: 0, name: '煉氣', cultivation: 1, gold: 10 },
   { min: 20, name: '築基', cultivation: 2, gold: 20 },
-  { min: 80, name: '金丹', cultivation: 3, gold: 30 },
+  { min: 40, name: '金丹', cultivation: 3, gold: 30 },
   { min: 120, name: '元嬰', cultivation: 4, gold: 45 },
   { min: 240, name: '化神', cultivation: 5, gold: 60 },
   { min: 480, name: '煉虛', cultivation: 6, gold: 80 },
