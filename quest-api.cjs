@@ -4,6 +4,7 @@ const { PROJECT_IDS } = require('./firebase-admin-projects.cjs');
 const rules = require('./public/cultivation/quest-rules.js');
 const WeaponDungeons = require('./public/cultivation/weapon-dungeon-rules.js');
 const RealmGate = require('./realm-dungeon-gate.cjs');
+const {educationCohort,ROLE_IDS}=require('./world-immortals-cleanup-api.cjs').__test;
 const error = (message, status = 409) => Object.assign(new Error(message), { status });
 
 // Claim state lives outside the client-written player document. The same
@@ -48,6 +49,9 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
     let awarded = false, reward = null, dungeonProgress;
     // The same authoritative pointer records cleared trial stages and weapon dungeons.
     const dungeonPointer = dungeonSnap.exists ? dungeonSnap.data() : {};
+    const group=educationCohort(user.profile?.educationLevel);
+    const seats=group&&Number(user.stats?.totalScore)>=1920?await Promise.all([...ROLE_IDS].map(role=>tx.get(db.collection('worldImmortals').doc(group+'__'+role)))):[];
+    const immortal=seats.some(s=>s.exists&&s.data()?.uid===uid&&s.data()?.cohort===group);
     if (request?.kind === 'path') dungeonProgress = WeaponDungeons.progress(dungeonPointer.weaponDungeonV1, now.getTime());
     if (request) {
       if (!['path', 'daily', 'commission', 'weekly'].includes(request.kind)) throw error('任務類型無效', 400);
@@ -67,7 +71,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
       const ticketOnly = request.kind === 'path' && duplicate && list[index].reward.weaponDungeonTicket > 0 &&
         (state.pathTicketAmounts[request.id] || 0) < list[index].reward.weaponDungeonTicket;
       if (!duplicate || ticketOnly) {
-        const snapshot = rules.view(user, state, date, verifiedTrial, dungeonPointer);
+        const snapshot = rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal);
         const q = ticketOnly ? snapshot.pathTicketRewards.find(q => q.id === request.id)
           : request.kind === 'path' ? snapshot.path
           : request.kind === 'commission' ? snapshot.commissions.find(q => q.id === request.id)
@@ -108,7 +112,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
       }
     }
     if (stateChanged) tx.set(stateRef, state);
-    return { ok: true, awarded, reward, quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer),realmGate:RealmGate.status(user.stats,dungeonPointer,state)},
+    return { ok: true, awarded, reward, quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal),realmGate:RealmGate.status(user.stats,dungeonPointer,state)},
       ...(dungeonProgress ? { weaponDungeonTickets: dungeonProgress.tickets } : {}),
       balances: { gold: Math.max(0, Number(user.stats?.gold) || 0), totalScore: Math.max(0, Number(user.stats?.totalScore) || 0) },
       materials: Object.fromEntries(['raid-refine-key-ii', 'raid-refine-key-iii'].map(id => [id, Math.max(0, Number(user.materialSystem?.inventory?.[id]) || 0)])) };
