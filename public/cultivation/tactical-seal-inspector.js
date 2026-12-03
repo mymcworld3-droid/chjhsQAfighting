@@ -37,9 +37,9 @@ const make=(type,className,attribute,label)=>{
   return el;
 };
 export class SealInspector{
-  constructor(root,{getState,getRenderer,rules,onFocusRange,onNavigate,closeOther,isOtherOpen}){
+  constructor(root,{getState,getRenderer,rules,onNavigate,closeOther,isOtherOpen}){
     this.root=root;this.getState=getState;this.getRenderer=getRenderer;
-    this.rules=rules;this.onFocusRange=onFocusRange;this.onNavigate=onNavigate;this.closeOther=closeOther;
+    this.rules=rules;this.onNavigate=onNavigate;this.closeOther=closeOther;
     this.isOtherOpen=isOtherOpen||(()=>false);
     this.rosterOpen=false;this.pinnedId=null;this.returnFocus=null;
     this.cached=new WeakMap();
@@ -86,7 +86,7 @@ export class SealInspector{
     if(this.cached.get(node)===html)return;
     const scroll=node.scrollTop,active=document.activeElement;
     const key=['data-seal-inspector-select','data-seal-inspector-close','data-seal-inspector-back',
-      'data-seal-inspector-range','data-seal-inspector-locate'].find(k=>
+      'data-seal-inspector-locate'].find(k=>
       node.contains(active)&&active?.hasAttribute?.(k));
     const value=key?active.getAttribute(key):null;
     node.innerHTML=html;this.cached.set(node,html);node.scrollTop=scroll;
@@ -106,15 +106,12 @@ export class SealInspector{
       this.roster.querySelector('[data-seal-inspector-select]')?.focus({preventScroll:true});
       return true;
     }
-    if(button.hasAttribute('data-seal-inspector-range')||button.hasAttribute('data-seal-inspector-locate')){
+    if(button.hasAttribute('data-seal-inspector-locate')){
       const seal=this.find(this.pinnedId);
       if(seal){
-        const range=button.hasAttribute('data-seal-inspector-range');
-        if(!range||seal.active){
-          this.dismiss();
-          if(range)this.onFocusRange?.(seal);else this.onNavigate?.(seal);
-          this.getRenderer()?.canvas?.focus?.({preventScroll:true});
-        }
+        this.dismiss();
+        this.onNavigate?.(seal);
+        this.getRenderer()?.canvas?.focus?.({preventScroll:true});
       }
       return true;
     }
@@ -223,9 +220,7 @@ export class SealInspector{
       '</p></section><section class="tc-seal-inspector-tactic"><h3>戰術建議</h3><p>',
       esc(seal.tactic),'</p></section></div>',
       '<footer class="tc-seal-inspector-footer"><button type="button" data-seal-inspector-back>本關清單</button>',
-      '<button type="button" data-seal-inspector-locate>定位陣眼</button>',
-      '<button type="button" data-seal-inspector-range ',seal.broken?'disabled title="已破除，範圍不再生效"':'',
-      '>查看範圍</button></footer>'
+      '<button type="button" data-seal-inspector-locate>定位陣眼</button></footer>'
     ].join('');
     this.setHTML(this.panel,html);
   }
