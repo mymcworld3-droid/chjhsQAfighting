@@ -1,9 +1,9 @@
-// 狀態從角色建立起即可查看；築基 20 開背包、煉器；金丹 80 才解鎖金丹功能。
+// 狀態從角色建立起即可查看；築基 20 開背包、煉器；金丹 40 才解鎖金丹功能。
 (function () {
   'use strict';
 
   const FOUNDATION_SCORE = 20;
-  const GOLDEN_CORE_SCORE = 80;
+  const GOLDEN_CORE_SCORE = 40;
   const MIGRATION_FIELD = 'progressionMigrationV2';
   const MIGRATION_VERSION = 2;
   const STYLE_ID = 'golden-core-access-guard-style';
