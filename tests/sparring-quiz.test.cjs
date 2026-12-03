@@ -442,3 +442,49 @@ test('D1 separate instances atomically select one shared question and return ide
   const [right,wrong]=await Promise.all([h.answer('u1',a),V.answer(other,'u2',{...h.inputs.u2,round:1,questionId:b.id,choice:b.opts.indexOf('B')},h.opts)]);
   assert.equal(right.review.correct,true);assert.equal(wrong.review.correct,false);
 });
+
+test('prefetch shares exactly one future slot while first question and private answers stay untouched',async()=>{
+  const h=await setup(),a=await h.question('u1','first'),b=await h.question('u2','first');
+  const payload=uid=>({...h.inputs[uid],prefetchRound:1});
+  const [x,y]=await Promise.all(['u1','u2'].map(uid=>V.prepare(h.db,uid,payload(uid),h.opts)));
+  assert.equal([x,y].filter(v=>v.leaseId).length,1);
+  const producer=x.leaseId?'u1':'u2',ctx=x.leaseId?x:y,other=x.leaseId?y:x;
+  assert.deepEqual(other.pending,{preloaded:false});
+  assert.equal(ctx.slot,1);assert.equal(ctx.prefetch,true);assert.ok(ctx.history.includes(a.q));
+  assert.equal((await h.state('u1')).question.id,a.id);
+  assert.equal((await h.state('u2')).question.id,b.id);
+  // One player submits while the same player's prefetch is still running.
+  const first=producer==='u1'?a:b;
+  await h.answer(producer,first);
+  const waiting=V.prepare(h.db,producer,h.inputs[producer],{...h.opts,waitMs:20});
+  const ack=await V.commit(h.db,producer,ctx,{q:'預載第二題',correct:'A',wrong:['B','C','D'],exp:'解析'},h.opts);
+  assert.deepEqual(ack,{preloaded:true});
+  const next=(await waiting).pending;
+  const peer=producer==='u1'?'u2':'u1',peerFirst=peer==='u1'?a:b;
+  assert.equal((await h.state(peer)).question.id,peerFirst.id);
+  await assert.rejects(h.answer(peer,next),/失效/);
+  assert.deepEqual((await V.prepare(h.db,peer,payload(peer),h.opts)).pending,{preloaded:true});
+  await h.answer(peer,peerFirst,'B');
+  const peerNext=(await V.prepare(h.db,peer,h.inputs[peer],h.opts)).pending;
+  assert.equal(next.q,peerNext.q);assert.deepEqual(next.opts,peerNext.opts);assert.notEqual(next.id,peerNext.id);
+  assert.ok(!('answerIndex' in next)&&!('explanation' in next));
+  assert.equal([...h.db.records].filter(([k])=>k.startsWith('sparringRateLimits/')).reduce((n,[,v])=>n+v.count,0),2);
+});
+test('failed prefetch releases only its own lease; stale round cannot generate or overwrite a new question',async()=>{
+  const h=await setup();
+  await assert.rejects(V.prepare(h.db,'u1',{...h.inputs.u1,prefetchRound:1},h.opts),/變更/);
+  const a=await h.question('u1','first'),ctx=await V.prepare(h.db,'u1',{...h.inputs.u1,prefetchRound:1},h.opts);
+  await V.release(h.db,'u1',ctx,h.opts);
+  assert.equal((await h.state('u1')).question.id,a.id);
+  await h.answer('u1',a);
+  const next=await h.question('u1','second');
+  await assert.rejects(V.commit(h.db,'u1',ctx,{q:'late',correct:'A',wrong:['B','C','D'],exp:'解析'},h.opts),/變更/);
+  assert.equal((await h.state('u1')).question.id,next.id);
+  await h.answer('u1',next);
+  await h.answer('u2',await h.question('u2','first'));
+  await h.answer('u2',await h.question('u2','second'));
+  await h.end('u1');await h.end('u2');
+  await assert.rejects(V.prepare(h.db,'u2',{...h.inputs.u2,prefetchRound:1},h.opts),/變更/);
+  const fresh=await h.question('u2','round-two');
+  assert.equal((await h.state('u2')).question.id,fresh.id);
+});
