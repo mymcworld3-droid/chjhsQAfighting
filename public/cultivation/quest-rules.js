@@ -45,14 +45,8 @@
     quest('path-tribulation', '仙門在望', '修為達 1920，晉至半仙。', 'score', 1920, 1500, 0, 'solo'),
     quest('path-immortal', '仙道精進', '修為達 2640，繼續精進仙道。', 'score', 2640, 2000, 0, 'solo')
   ];
-  const storyQuest = (chapterId, chapterTitle, minScore) => ({
-    ...quest('path-story-' + chapterId, '觀看劇情 · ' + chapterTitle,
-      '完整觀看「' + chapterTitle + '」，在結束本章後儲存觀看紀錄。', 'story', 1, minScore === 0 ? 30 : 50, 0, 'story', minScore),
-    chapterId
-  });
-  const STORY_AFTER = {
-    'path-qi-five': [storyQuest('qi-five-dongtian', '第二章 · 竹簡天尊', 17)]
-  };
+  // Retain old story receipts for migration only. Story playback is independent of path tasks.
+  const RETIRED_STORY_IDS = ['path-story-prologue-enter-sect','path-story-qi-five-dongtian'];
   // Legacy IDs remain in the migration catalog, never in the new active chain.
   const RETIRED_PATH = new Set(['path-raid-one','path-raid-three','path-raid-ten','path-duel-five','path-cave']);
   // Lifetime successful weapon-dungeon clears, not attempts or ticket consumption.
@@ -65,8 +59,8 @@
     {id:'path-gate-tribulation',realm:'渡劫',score:1320,clears:21,before:'path-mahayana',gold:800},
     {id:'path-gate-half-immortal',realm:'半仙',score:1920,clears:28,before:'path-tribulation',gold:1000}
   ].map(Object.freeze));
-  const dungeonGateQuest = g=>({...quest(g.id,g.clears===1?'初探秘境':g.realm+'歷劫',
-    '累計成功通關武器副本 '+g.clears+' 次，為突破'+g.realm+'的必要條件。',
+  const dungeonGateQuest = g=>({...quest(g.id,'秘境歷練 · '+g.clears+' 次',
+    '累計成功通關武器副本 '+g.clears+' 次（任意難度皆計）。',
     'weaponDungeonClear',g.clears,g.gold,g.clears===1?1:0,'weaponDungeon'),
     breakthroughRealm:g.realm});
   function dungeonClearCount(pointer) {
@@ -81,10 +75,7 @@
   const PATH_DUNGEON_TICKETS = Object.freeze({
     'path-foundation':1,'path-golden':1,'path-weapon-dungeon-first':2,'path-nascent':2,'path-solo-hundred':2
   });
-  const PATH = [{ ...storyQuest('prologue-enter-sect', '第一章 · 問道靈根', 0),
-    title: '完成第一章 · 問道靈根',
-    description: '準備好後，點「前往」認識青雲宗並完整觀看第一章；登入與選擇性別不會自動播放。' },
-    ...LEGACY_PATH.filter(q=>!RETIRED_PATH.has(q.id)).flatMap(q => [...DUNGEON_GATES.filter(g=>g.before===q.id).map(dungeonGateQuest), q, ...(STORY_AFTER[q.id] || []), ...(PATH_AFTER[q.id] || [])])]
+  const PATH = LEGACY_PATH.filter(q=>!RETIRED_PATH.has(q.id)).flatMap(q => [...DUNGEON_GATES.filter(g=>g.before===q.id).map(dungeonGateQuest), q, ...(PATH_AFTER[q.id] || [])])
     .map(q => PATH_DUNGEON_TICKETS[q.id] ? ({ ...q, reward: { ...q.reward, weaponDungeonTicket: PATH_DUNGEON_TICKETS[q.id] } }) : q);
   // Entry milestones belong to the realm they announce, not to its predecessor.
   // This avoids requiring a breakthrough as a prerequisite for that same breakthrough.
@@ -118,7 +109,7 @@
     const score=Math.max(number(stats.totalScore),saved);
     return PATH_REALMS.findLast(g=>g.score<=1920&&score>=g.score)?.score||0;
   }
-  const HISTORICAL_PATH_IDS = [...new Set([...PATH.map(q=>q.id), ...LEGACY_PATH.map(q=>q.id)])];
+  const HISTORICAL_PATH_IDS = [...new Set([...PATH.map(q=>q.id), ...LEGACY_PATH.map(q=>q.id), ...RETIRED_STORY_IDS])];
   const DAILY = [
     quest('daily-solo-three', '溫故知新', '今日問道答對 3 題。', 'solo', 3, 40, 1, 'solo'),
     quest('daily-solo-ten', '勤學不輟', '今日問道答對 10 題。', 'solo', 10, 80, 1, 'solo'),
