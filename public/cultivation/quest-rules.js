@@ -116,6 +116,12 @@
     return major[legacy.findLastIndex(v=>score>=v)]||0;
   }
   function earnedPathScore(stats={}){return number(stats?.totalScore)+number(stats?.realmDungeonGateV1?.reserve);}
+  // Shared preview mirrors server score settlement without writing a client-owned receipt.
+  function projectPathCultivation(stats={},desired=stats.totalScore){
+    const highestScore=attainedPathScore(stats),next=PATH_REALMS.find(g=>g.score>highestScore&&g.score<=1920);
+    const total=number(desired)+number(stats?.realmDungeonGateV1?.reserve),score=next?Math.min(total,next.score-1):total;
+    return {score,state:{version:2,manualPromotion:true,highestScore,reserve:total-score}};
+  }
   const HISTORICAL_PATH_IDS = [...new Set([...PATH.map(q=>q.id), ...LEGACY_PATH.map(q=>q.id), ...RETIRED_STORY_IDS])];
   const DAILY = [
     quest('daily-solo-three', '溫故知新', '今日問道答對 3 題。', 'solo', 3, 40, 1, 'solo'),
@@ -259,5 +265,5 @@
       commissions:(state.commissionIds||[]).map(id=>COMMISSION_POOL.find(q=>q.id===id))
         .filter(Boolean).map(q=>row(q,'commission',state.commissionClaimed.includes(q.id))).filter(available) };
   }
-  return { PATH, PATH_REALMS, PATH_STAGE, pathPrerequisites, attainedPathScore, earnedPathScore, LEGACY_PATH, DAILY, WEEKLY, COMMISSION_POOL, DUNGEON_GATES, dungeonClearCount, dailyCommissions, seedNumber, dateKey, weekKey, normalizeProgress, recordEvent, normalizeState, view };
+  return { PATH, PATH_REALMS, PATH_STAGE, pathPrerequisites, attainedPathScore, earnedPathScore, projectPathCultivation, LEGACY_PATH, DAILY, WEEKLY, COMMISSION_POOL, DUNGEON_GATES, dungeonClearCount, dailyCommissions, seedNumber, dateKey, weekKey, normalizeProgress, recordEvent, normalizeState, view };
 });
