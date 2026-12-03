@@ -115,8 +115,9 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
       if(!session||session.questionAnswered||pendingAnswer?.questionId!==session.question?.id)pendingAnswer=null;
       if(session&&!result.completed){renderQuestion();if(!session.question)await prepareCurrentQuestion();}else renderDashboard();
     }else if(!busy&&node('daily-meditation-overlay')){
-      if(result.completed||session?.date!==result.date){pauseClock();session=result.session;pendingAnswer=null;}
-      if(!session)renderDashboard(false);else if(render||session.date!==today())renderQuestion();
+      const changedDay=!!session&&session.date!==result.date;
+      if(result.completed||changedDay){pauseClock();session=result.session;pendingAnswer=null;}
+      if(!session)renderDashboard(false);else if(changedDay)renderQuestion();
     }
   }
   async function task(job) {
@@ -211,7 +212,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     html+=summary([['我的星星',state.personalStars+' / '+personalTotal,'gold'],['好友共修',state.stars+' / 15','jade'],['連續閉關',(state.record?.streak||0)+' 日','blue'],['本命抽獎券',(state.drawTickets||0)+' 張','violet']]);
     const nextMilestone=state.milestones.find(step=>step.stars>state.stars);
     html+='<div class="dm-star-heading"><h3 class="dm-section-title">同門聚星</h3><span class="dm-star-total">★ <strong>'+state.stars+'</strong> / 15</span></div>';
-    html+='<p class="dm-star-hint">'+(!state.completed?'完成自己的'+(personalTotal===5?'五題素養題':'三題閉關')+'後，即可點擊達標的星星領獎。':nextMilestone?'再集 '+(nextMilestone.stars-state.stars)+' 星，解鎖 '+nextMilestone.stars+' 星獎勵。':state.milestones.some(step=>step.claimable)?'共修進度已滿，點擊亮起的星星領取獎勵。':'今日共修獎勵已全數領取。')+'</p>';
+    html+='<p class="dm-star-hint">'+(state.coopSyncPending?'今日個人獎勵已入帳，正在同步共修星數與可領獎勵。':!state.completed?'完成自己的'+(personalTotal===5?'五題素養題':'三題閉關')+'後，即可點擊達標的星星領獎。':nextMilestone?'再集 '+(nextMilestone.stars-state.stars)+' 星，解鎖 '+nextMilestone.stars+' 星獎勵。':state.milestones.some(step=>step.claimable)?'共修進度已滿，點擊亮起的星星領取獎勵。':'今日共修獎勵已全數領取。')+'</p>';
     html+='<div class="dm-star-journey"><div class="dm-star-track" data-qy-progress="linear" role="progressbar" aria-label="同門共修星數" aria-valuemin="0" aria-valuemax="15" aria-valuenow="'+state.stars+'" aria-valuetext="已集 '+state.stars+' 星，最多十五顆"><div class="dm-star-fill" style="width:'+(state.stars/15*100)+'%"></div></div>';
     html+='<div class="dm-milestones">'+state.milestones.map(step=>{
       const reached=state.stars>=step.stars;
@@ -233,7 +234,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
   async function open() {
     if(!reconcile()){notify('請先登入再閉關。');return;}
     ensureOverlay();
-    if(busy){if(session)renderQuestion();return;}
+    if(busy){if(session)renderQuestion();else if(!node('dm-content')?.innerHTML)setContent('<p class="dm-note">正在同步閉關紀錄…</p>');return;}
     pauseClock();setContent('<p class="dm-note">正在同步今日共修與閉關紀錄…</p>');
     await task(()=>refresh({render:true,force:true}));
   }
@@ -330,10 +331,10 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     const record=result.record||{},personalStars=record.lastResult?.stars||0;
     if(userData())userData().dailyMeditation=record;
     const old=state||{},stars=Math.min(15,(old.stars||0)+(!old.completed?personalStars:0));
-    state={...old,date:record.lastDate||today(),record,completed:true,session:null,personalStars,personalTotal:record.lastResult?.total||QUESTION_TOTAL,stars,claimable:false,milestones:(old.milestones||[]).map(m=>({...m,claimable:false})),rankings:old.rankings||[]};
+    state={...old,date:record.lastDate||today(),record,completed:true,session:null,personalStars,personalTotal:record.lastResult?.total||QUESTION_TOTAL,stars,claimable:false,milestones:(old.milestones||[]).map(m=>({...m,claimable:false})),rankings:old.rankings||[],coopSyncPending:true};
     syncPanel();renderDashboard();node('dm-content')?.closest('.dm-body')?.scrollTo?.({top:0});
     // Show the committed reward even when refreshing the leaderboard is slow or offline.
-    if(result.awardedNow!==false)rewardReceipt(result.record?.lastResult,{receiptId:'personal:'+result.record?.lastDate,title:'今日閉關完成',subtitle:'連續 '+(result.record?.streak||1)+' 日 · 參悟 '+(result.record?.lastResult?.stars||0)+' / '+(result.record?.lastResult?.total || QUESTION_TOTAL)+' 星'});
+    if(result.awardedNow===true)rewardReceipt(result.record?.lastResult,{receiptId:'personal:'+result.record?.lastDate,title:'今日閉關完成',subtitle:'連續 '+(result.record?.streak||1)+' 日 · 參悟 '+(result.record?.lastResult?.stars||0)+' / '+(result.record?.lastResult?.total || QUESTION_TOTAL)+' 星'});
     try{await refresh({force:true});renderDashboard();}catch(error){lastStatusAt=0;notify('今日閉關已結算；共修進度尚未同步，可按重新同步。');}
   });}
   async function claim(stars) {await task(async()=>{
@@ -351,7 +352,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     resumeClock();syncPanel();
     if(busy||session?.date===today()&&!state?.completed)return;
     const opened=!!node('daily-meditation-overlay');
-    if(opened||state?.date!==today())void refresh().catch(()=>{});
+    if(opened||state?.date!==today())void refresh({render:opened&&state?.date!==today(),force:state?.date!==today()}).catch(()=>{});
     else poll();
   }
   document.addEventListener('visibilitychange',foreground);window.addEventListener('offline',pauseClock);window.addEventListener('online',foreground);window.addEventListener('pagehide',pauseClock);
@@ -361,7 +362,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     if(document.hidden||navigator.onLine===false||busy||!uid())return;
     if(session?.date===today()&&!state?.completed)return;
     const opened=!!node('daily-meditation-overlay');
-    if(state?.date!==today()){void refresh().catch(()=>{});return;}
+    if(state?.date!==today()){pauseClock();void refresh({render:opened,force:true}).catch(()=>{});return;}
     const waiting=panelState().done&&userData()?.friends?.length>0&&(!state||state.date!==today()||state.stars<15);
     // The badge is already on before personal completion. Stop background
     // friend reads once all fifteen stars have arrived.
