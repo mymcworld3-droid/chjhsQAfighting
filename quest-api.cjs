@@ -8,7 +8,7 @@ const {educationCohort,ROLE_IDS}=require('./world-immortals-cleanup-api.cjs').__
 const error = (message, status = 409) => Object.assign(new Error(message), { status });
 
 // Claim state lives outside the client-written player document. The same
-// transaction advances the chain and deposits rewards, including materials.
+// transaction records independent task receipts and deposits rewards, including materials.
 async function questTransaction(db, uid, request = null, now = new Date()) {
   const date = rules.dateKey(now), userRef = db.collection('users').doc(uid),
     stateRef = db.collection('questStates').doc(uid),
@@ -80,7 +80,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
       if (!duplicate || ticketOnly) {
         const snapshot = rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal);
         const q = ticketOnly ? snapshot.pathTicketRewards.find(q => q.id === request.id)
-          : request.kind === 'path' ? snapshot.path
+          : request.kind === 'path' ? snapshot.pathRows.find(q=>q.id===request.id)
           : request.kind === 'commission' ? snapshot.commissions.find(q => q.id === request.id)
           : request.kind === 'weekly' ? snapshot.weekly.find(q => q.id === request.id)
           : snapshot.daily.find(q => q.id === request.id);
