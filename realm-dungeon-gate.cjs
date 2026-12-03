@@ -1,39 +1,36 @@
 'use strict';
-// Server-owned realm gate: authoritative path receipts and dungeon clears.
-// Existing attained realms are grandfathered; surplus cultivation stays banked.
-const {PATH_REALMS,pathPrerequisites,attainedPathScore}=require('./public/cultivation/quest-rules.js');
+// Manual major-realm promotions. The effective score cannot cross the next
+// gate without an explicit server transaction; earned cultivation is banked.
+const {PATH_REALMS,pathPrerequisites,attainedPathScore,earnedPathScore}=require('./public/cultivation/quest-rules.js');
 const n=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
-const realms=PATH_REALMS.filter(g=>g.score>0&&g.score<=1920);
-const attained=score=>realms.reduce((highest,g)=>n(score)>=g.score?g.score:highest,0);
-function highest(stats){return attained(attainedPathScore(stats));}
-function nextGate(stats,pointer,questState={}){
- const passed=highest(stats);
- for(const g of realms){
-   if(g.score<=passed)continue;
-   const missing=pathPrerequisites(g.score,questState);
-   // Dungeon milestones are ordinary path tasks. Their verified claim is the only gate.
-   if(missing.length)return {...g,realm:g.name,missing};
- }
- return null;
-}
+const realms=PATH_REALMS.filter(g=>g.score<=1920);
+const nextFor=highest=>realms.find(g=>g.score>highest);
 function needsRead(stats,desired){
- return n(stats?.realmDungeonGateV1?.reserve)>0||realms.some(g=>g.score>highest(stats)&&n(desired)>=g.score);
+ return !stats?.realmDungeonGateV1?.manualPromotion||n(stats?.realmDungeonGateV1?.reserve)>0||n(desired)>= (nextFor(attainedPathScore(stats))?.score??Infinity);
 }
-function apply(stats={},desired=stats.totalScore,pointer={},questState={}){
- const previous=n(stats.totalScore),old=stats.realmDungeonGateV1;
- const total=n(desired)+n(old?.reserve),gate=nextGate(stats,pointer,questState);
- const score=gate?Math.min(total,gate.score-1):total;
- const reserve=total-score,highestScore=Math.max(highest(stats),attained(score));
- const state=old||reserve>0||attained(previous)!==attained(score)?{version:2,highestScore,reserve}:null;
- return {score,state};
+function capped(total,highest){
+ const next=nextFor(highest),score=next?Math.min(total,next.score-1):total;
+ return {score,state:{version:2,manualPromotion:true,highestScore:highest,reserve:total-score}};
+}
+function apply(stats={},desired=stats.totalScore){
+ return capped(n(desired)+n(stats?.realmDungeonGateV1?.reserve),attainedPathScore(stats));
 }
 function patch(stats,desired,pointer,questState){
- const {score,state}=apply(stats,desired,pointer,questState);
- return {'stats.totalScore':score,...(state?{'stats.realmDungeonGateV1':state}:{})};
+ const {score,state}=apply(stats,desired);
+ return {'stats.totalScore':score,'stats.realmDungeonGateV1':state};
 }
-function status(stats={},pointer={},questState={}){
- const gate=realms.find(g=>g.score>highest(stats));
- const missing=gate?pathPrerequisites(gate.score,questState):[];
- return {reserve:n(stats.realmDungeonGateV1?.reserve),next:gate?{realm:gate.name,score:gate.score,missingTasks:missing.map(q=>({id:q.id,title:q.title})),locked:n(stats.totalScore)>=gate.score-1&&missing.length>0}:null};
+function status(stats={},pointer={},questState={},immortalSeat=false){
+ const highest=attainedPathScore(stats),current=realms.find(g=>g.score===highest)||realms[0];
+ const gate=nextFor(highest)||(!stats.realmPathImmortalReady?{id:'path-immortal',name:'真仙',score:1920}:null);
+ const earned=earnedPathScore(stats);
+ const missing=gate?pathPrerequisites(gate.id==='path-immortal'?2640:gate.score,questState):[];
+ const needsSeat=gate?.id==='path-immortal'&&!immortalSeat;
+ return {currentId:stats.realmPathImmortalReady&&immortalSeat?'path-immortal':current.id,reserve:n(stats.realmDungeonGateV1?.reserve),earned,next:gate?{id:gate.id,realm:gate.name,score:gate.score,missingTasks:missing.map(q=>({id:q.id,title:q.title})),needsSeat,ready:earned>=gate.score&&!missing.length&&!needsSeat,locked:earned>=gate.score}:null};
 }
-module.exports={apply,patch,status,needsRead};
+function promote(stats,questState,target,immortalSeat=false){
+ const s=status(stats,null,questState,immortalSeat),gate=s.next;
+ if(!gate||gate.id!==target||!gate.ready)return null;
+ const result=capped(s.earned,gate.id==='path-immortal'?1920:gate.score);
+ return {...result,immortal:gate.id==='path-immortal',from:s.currentId,to:gate.id};
+}
+module.exports={apply,patch,status,needsRead,promote};
