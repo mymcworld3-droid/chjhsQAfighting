@@ -12,7 +12,7 @@ const catalog=()=>Array.isArray(data?.dungeons)?data.dungeons:[];
 const selected=()=>catalog().find(d=>d.id===selectedId);
 const activeId=()=>data?.active?.dungeonId||data?.dungeonId;
 const isResume=(d,i)=>data?.active&&activeId()===d.id&&data.active.difficulty===i;
-const canEnter=(d,t)=>!loading&&t&&!t.locked&&(isResume(d,t.index)||(!data.active&&data.tickets>0));
+const canEnter=(d,t)=>!loading&&t&&(isResume(d,t.index)||(!d.locked&&!t.locked&&!data.active&&data.tickets>0));
 const theme=d=>d.theme==='stone'?' wd-stone':d.theme==='desert'?' wd-desert':'';
 function ensureStyle(){
   if(!document.getElementById('weapon-dungeons-style')){const link=document.createElement('link');link.id='weapon-dungeons-style';link.rel='stylesheet';link.href='/styles/weapon-dungeons.css';document.head.append(link);}
@@ -75,6 +75,7 @@ function tierAction(d){
   if(!t)return '選擇挑戰境界';
   if(loading)return '正在進入秘境…';
   if(isResume(d,t.index))return '繼續挑戰 · 不耗券';
+  if(d.locked)return d.unlockMessage||'先通關尖峰石域一次';
   if(t.locked)return '通過前一難度解鎖';
   if(data.active)return '其他挑戰進行中';
   if(data.tickets<1)return '副本券不足';
@@ -173,7 +174,8 @@ function setAtlasTickets(value){
 }
 function progressMarkup(id){
   const d=atlasProgress.get(id);
-  if(!d)return '';
+  if(id==='beast-wilds'&&d?.locked)return '<span class="wd-atlas-lock"><i class="fa-solid fa-lock" aria-hidden="true"></i> 先通關尖峰石域一次</span>';
+  if(!d)return id==='beast-wilds'?'<span>解鎖狀態同步中</span>':'';
   const cleared=count(d),total=d.difficulties.length;
   return '<span class="wd-atlas-pips" aria-hidden="true">'+d.difficulties.map(t=>'<i class="'+(Number(d.clears[t.index])>0?'is-cleared':t.locked?'is-locked':'is-ready')+'"></i>').join('')+'</span><span>已征服 '+cleared+' / '+total+'</span>';
 }
@@ -184,11 +186,14 @@ function setAtlasProgress(state){
   const next=(atlasEntries||globalThis.QAWeaponDungeons?.CATALOG?.filter(d=>!d.hidden)||[]).map(d=>d.id).join(',');
   if(atlas&&atlasCategory==='weapon'&&previous!==next)atlas.innerHTML=atlasMarkup('weapon');
   atlas?.querySelectorAll?.('[data-atlas-progress]').forEach(slot=>{slot.innerHTML=progressMarkup(slot.dataset.atlasProgress);});
+  const wild=atlasProgress.get('beast-wilds'),node=atlas?.querySelector?.('[data-atlas-dungeon="beast-wilds"]');
+  if(node){node.dataset.dungeonLocked=wild?.locked===false?'false':'true';node.setAttribute('aria-label',wild?.locked===false?'選擇萬獸險域':wild?'萬獸險域：先通關尖峰石域一次':'萬獸險域：解鎖狀態同步中');}
+  const route=atlas?.querySelector?.('.wd-atlas-route');if(route)route.dataset.unlocked=String(wild?.locked===false);
 }
 function setAtlasActive(state){
   setAtlasProgress(state);
   const active=state?.active,d=state?.dungeons?.find(d=>d.id===(active?.dungeonId||state.dungeonId)),tier=d?.difficulties.find(t=>t.index===active?.difficulty);
-  atlasActive=active?.roomId&&tier&&!tier.locked?{roomId:active.roomId,dungeonId:d.id,difficulty:tier.index,name:d.name,realm:tier.name,account:getMainUser()?.uid}:null;
+  atlasActive=active?.roomId&&tier?{roomId:active.roomId,dungeonId:d.id,difficulty:tier.index,name:d.name,realm:tier.name,account:getMainUser()?.uid}:null;
   const slot=atlas?.querySelector?.('[data-atlas-resume-slot]');
   if(slot)slot.innerHTML=atlasResumeMarkup();
 }
@@ -243,7 +248,7 @@ function atlasMarkup(category){
   }
   const entries=atlasEntries||globalThis.QAWeaponDungeons?.CATALOG?.filter(d=>!d.hidden)||[];
   return `<div class="gameplay-atlas-heading"><button type="button" class="gameplay-atlas-back" data-atlas-back aria-label="返回歷練">‹ 返回</button><h3>武器副本</h3><span class="gameplay-atlas-tickets" data-atlas-tickets aria-live="polite">${atlasTicketMarkup()}</span></div>
-    <div class="gameplay-atlas-sites">${entries.map(d=>`<button type="button" class="gameplay-atlas-node" data-atlas-dungeon="${esc(d.id)}" data-atlas-theme="${esc(d.theme)}" aria-label="選擇${esc(d.name)}">
+    <div class="gameplay-atlas-sites">${entries.some(d=>d.id==='peak-stone')&&entries.some(d=>d.id==='beast-wilds')?`<svg class="wd-atlas-route" data-unlocked="${atlasProgress.get('beast-wilds')?.locked===false}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M 27 39 C 42 39 58 61 73 61" vector-effect="non-scaling-stroke"/></svg>`:''}${entries.map(d=>`<button type="button" class="gameplay-atlas-node" data-atlas-dungeon="${esc(d.id)}" data-atlas-theme="${esc(d.theme)}" ${d.id==='beast-wilds'?`data-dungeon-locked="${atlasProgress.get(d.id)?.locked!==false}"`:''} aria-label="${d.id==='beast-wilds'&&atlasProgress.get(d.id)?.locked!==false?'萬獸險域：先通關尖峰石域一次':'選擇'+esc(d.name)}">
       <img src="${atlasArt[d.id]||'/assets/training/layers/landscape-island-secret.webp'}" alt="" draggable="false">
       <span class="gameplay-atlas-name"><span>${esc(d.name)}</span></span>
       <small>${esc(d.subtitle)}</small><span class="wd-atlas-progress" data-atlas-progress="${esc(d.id)}">${progressMarkup(d.id)}</span></button>`).join('')}</div>
@@ -287,7 +292,9 @@ function mountAtlas(target){
     if(event.target.closest('[data-atlas-sandbox]')){if(atlasCategory==='sandbox'&&requireActivity('sandbox'))window.showToast?.('沙盒探索尚未開放');return;}
     if(event.target.closest('[data-atlas-resume]')){void quickResume();return;}
     const node=event.target.closest('[data-atlas-dungeon]');
-    if(node){if(quickResumeBusy||panel&&!panel.hidden)return;void openWeaponDungeons(node.dataset.atlasDungeon,node);return;}
+    if(node){if(quickResumeBusy||panel&&!panel.hidden)return;
+      if(node.dataset.atlasDungeon==='beast-wilds'&&atlasProgress.get('beast-wilds')?.locked&&atlasActive?.dungeonId!=='beast-wilds'){window.showToast?.(atlasProgress.get('beast-wilds').unlockMessage||'先通關尖峰石域一次');return;}
+      void openWeaponDungeons(node.dataset.atlasDungeon,node);return;}
     if(event.target.closest('[data-atlas-coop]')&&window.QA_COOP_DUNGEON_ENABLED===true)void window.openDungeonLobby?.();
   });
   // Preserve the inactive cooperative mode and its existing portrait launcher.

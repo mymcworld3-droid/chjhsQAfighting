@@ -583,16 +583,24 @@ test('Beast Wilds is public, locked difficulties and unknown dungeon IDs cannot 
  const state=await API.weaponDungeonState(db,'u1',NOW);
  assert.deepEqual(state.dungeons.map(d=>d.id),[W.ID,W.WILD_ID]);
  assert.equal(state.dungeons[1].difficulties.length,6);
- assert.equal(state.dungeons[1].difficulties[0].locked,false);
+ assert.equal(state.dungeons[1].locked,true);
+ assert.ok(state.dungeons[1].difficulties.every(t=>t.locked));
  assert.throws(()=>W.selection({dungeonId:'not-a-dungeon',difficulty:0,allowHidden:true}),/副本不存在/);
- await assert.rejects(API.start(db,'u1',{...wildInput('public-locked',1),allowHidden:true,allowHiddenWeaponDungeons:true},NOW),/前一個難度/);
+ await assert.rejects(API.start(db,'u1',{...wildInput('public-locked',1),allowHidden:true,allowHiddenWeaponDungeons:true},NOW),/通關尖峰石域/);
+ await assert.rejects(API.start(db,'u1',wildInput('public-locked-zero'),NOW),/通關尖峰石域/);
  assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,3);
+ const stone=await API.start(db,'u1',input('public-stone'),NOW);
+ const raw=db.records.get(API.ROOMS+'/'+stone.id),lord=raw.actors[1];
+ Object.assign(raw.actors[0],{x:lord.x,y:lord.y+2,stamina:10,answered:0,correct:0});lord.hp=1;R.prepareIntents(raw);
+ const win=await API.command(db,'u1',{roomId:stone.id,type:'manual',skillId:'rock-fist',x:lord.x,y:lord.y+1,revision:raw.revision,requestId:'public-stone-win'},NOW);
+ assert.equal(win.weaponDungeonResult.cleared,true);
+ const open=await API.weaponDungeonState(db,'u1',NOW);assert.equal(open.dungeons[1].locked,false);assert.equal(open.dungeons[1].difficulties[0].locked,false);assert.equal(open.dungeons[1].difficulties[1].locked,true);
  const s=await API.start(db,'u1',wildInput('public-wild-start'),NOW);
  assert.equal(s.weaponDungeon.id,W.WILD_ID);
  const active=await API.weaponDungeonState(db,'u1',NOW);
- assert.equal(active.tickets,2);assert.equal(active.active.roomId,s.id);assert.equal(active.active.dungeonId,W.WILD_ID);
+ assert.equal(active.tickets,1);assert.equal(active.active.roomId,s.id);assert.equal(active.active.dungeonId,W.WILD_ID);
  const resumed=await API.start(db,'u1',{...wildInput('public-wild-resume'),resumeRoomId:s.id},NOW);
- assert.equal(resumed.id,s.id);assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
+ assert.equal(resumed.id,s.id);assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,1);
 });
 test('six tiers and many seeds produce legal 11x15 red desert layouts, full lord mobility, and six distinct guards',()=>{
  const hashes=new Set(),positions=new Set();
@@ -622,9 +630,12 @@ test('six tiers and many seeds produce legal 11x15 red desert layouts, full lord
 test('wild and stone share atomic tickets and one active room while independently unlocking all six tiers',async()=>{
  const db=database();own(db);
  const stone=await API.start(db,'u1',input('stone-before-wild'),NOW);
- await assert.rejects(API.start(db,'u1',wildInput('parallel-wild'),NOW),/已有進行中/);
+ await assert.rejects(API.start(db,'u1',wildInput('parallel-wild'),NOW),/通關尖峰石域/);
  await API.command(db,'u1',{roomId:stone.id,type:'leave',requestId:'leave-before-wild'},NOW);
  let p=await API.weaponDungeonState(db,'u1',NOW);assert.equal(p.tickets,2);
+ assert.equal(p.dungeons.find(d=>d.id===W.WILD_ID).locked,true);
+ await assert.rejects(API.start(db,'u1',wildInput('after-forfeit'),NOW),/通關尖峰石域/);
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
  // Preserve a real legacy top-level progress record through every wild win.
  const pointer=db.records.get(API.PLAYERS+'/u1');pointer.weaponDungeonV1.unlocked=2;pointer.weaponDungeonV1.clears=[3,1,0,0,0,0];
  for(let d=0;d<6;d++){
