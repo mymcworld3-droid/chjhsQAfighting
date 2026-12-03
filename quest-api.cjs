@@ -2,6 +2,7 @@
 const { playerRepository } = require('./server-repositories.cjs');
 const { PROJECT_IDS } = require('./firebase-admin-projects.cjs');
 const rules = require('./public/cultivation/quest-rules.js');
+const Manuals = require('./public/cultivation/manual-rules.js');
 const RealmGate = require('./realm-dungeon-gate.cjs');
 const {educationCohort,ROLE_IDS}=require('./world-immortals-cleanup-api.cjs').__test;
 const error = (message, status = 409) => Object.assign(new Error(message), { status });
@@ -12,9 +13,9 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
   const date = rules.dateKey(now), userRef = db.collection('users').doc(uid),
     stateRef = db.collection('questStates').doc(uid),
     enlightenmentRef = db.collection('enlightenmentTrialStates').doc(uid),
-    dungeonRef = db.collection('tacticalBattlePlayers').doc(uid);
+    dungeonRef = db.collection('tacticalBattlePlayers').doc(uid), manualRef=db.collection('tacticalManuals').doc(uid);
   return db.runTransaction(async tx => {
-    const [userSnap, stateSnap, enlightenmentSnap, dungeonSnap] = await Promise.all([tx.get(userRef), tx.get(stateRef), tx.get(enlightenmentRef), tx.get(dungeonRef)]);
+    const [userSnap, stateSnap, enlightenmentSnap, dungeonSnap, manualSnap] = await Promise.all([tx.get(userRef), tx.get(stateRef), tx.get(enlightenmentRef), tx.get(dungeonRef), tx.get(manualRef)]);
     if (!userSnap.exists) throw error('玩家資料不存在', 404);
     const user = userSnap.data() || {}, rawState = stateSnap.exists ? stateSnap.data() : {};
     if (user.uid && user.uid !== uid) throw error('玩家身分不符', 403);
@@ -47,6 +48,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
     }
     let awarded = false, reward = null, promotion=null;
     // The same authoritative pointer records cleared trial stages and weapon dungeons.
+    const weaponLevelFive=Object.values(Manuals.normalize(manualSnap.exists?manualSnap.data():null).books).filter(book=>Manuals.levelForExp(book.exp)>=5).length;
     const dungeonPointer = dungeonSnap.exists ? dungeonSnap.data() : {};
     const group=educationCohort(user.profile?.educationLevel);
     const seats=group&&Number(user.stats?.totalScore)>=1920?await Promise.all([...ROLE_IDS].map(role=>tx.get(db.collection('worldImmortals').doc(group+'__'+role)))):[];
@@ -74,7 +76,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
         : request.kind === 'weekly' && state.weeklyKey === rules.weekKey(date)
           ? state.weeklyClaimed.includes(request.id) : state.dailyClaimed.includes(request.id);
       if (!duplicate) {
-        const snapshot = rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal);
+        const snapshot = rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal, weaponLevelFive);
         const q = request.kind === 'path' ? snapshot.pathRows.find(q=>q.id===request.id)
           : request.kind === 'commission' ? snapshot.commissions.find(q => q.id === request.id)
           : request.kind === 'weekly' ? snapshot.weekly.find(q => q.id === request.id)
@@ -109,7 +111,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
     }
     const immortalReady=user.stats?.realmPathImmortalReady===true;
     if (stateChanged) tx.set(stateRef, state);
-    return { ok: true, awarded, reward, ...(promotion?{promotion}:{}), quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal)},
+    return { ok: true, awarded, reward, ...(promotion?{promotion}:{}), quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal, weaponLevelFive),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal)},
       balances: { gold: Math.max(0, Number(user.stats?.gold) || 0), totalScore: Math.max(0, Number(user.stats?.totalScore) || 0), ...(user.stats?.realmDungeonGateV1?{realmDungeonGateV1:user.stats.realmDungeonGateV1}:{}), ...(immortalReady?{realmPathImmortalReady:true}:{}) },
       materials: Object.fromEntries(['raid-refine-key-ii', 'raid-refine-key-iii'].map(id => [id, Math.max(0, Number(user.materialSystem?.inventory?.[id]) || 0)])) };
   });
