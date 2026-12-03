@@ -32,8 +32,8 @@ async function main(){
     const questions=[];
     for(let slot=0;slot<2;slot++){
       for(const p of [a,b]){
-        await p.at(slot?'[data-next-pair-question]':'#tactical-combat [data-quiz]').click();
-        await p.at('#tactical-combat [data-choice]').first().waitFor();
+        await p.at('#tactical-combat [data-pair-entry="'+slot+'"] [data-choice]:enabled').first().waitFor();
+        assert.equal(await p.at('#tactical-combat .tc-sparring-quiz').count(),1);
       }
       assert.equal(await a.at('[data-question-text]').textContent(),await b.at('[data-question-text]').textContent());
       assert.deepEqual(await a.at('[data-choice]').allTextContents(),await b.at('[data-choice]').allTextContents());
@@ -41,7 +41,7 @@ async function main(){
       for(const p of [a,b]){await p.at('[data-choice]').filter({hasText:'3'}).click();await p.at('[data-qy-verdict="correct"]').waitFor();}
     }
     assert.notEqual(questions[0],questions[1]);assert.equal(f.generated,2,'one generation per shared slot');
-    for(const p of [a,b])await p.at('.tc-dialog-heading [data-dismiss]').click();
+    for(const p of [a,b])await p.at('#tactical-combat [data-modal]').waitFor({state:'hidden'});
     // Advance only the isolated server clock through the real turn-limit
     // settlement; leaving an active room intentionally cancels a match.
     const room=(await f.rooms.perform(f.db,'u1',{action:'status'})).room;
