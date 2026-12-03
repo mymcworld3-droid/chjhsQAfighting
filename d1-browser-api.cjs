@@ -77,7 +77,7 @@ function authorizeWrite({role,path,before,after,operation,context,tx,preview}) {
     if(id===uid) {
       if(after===null)return;
       if(after.uid!==undefined&&after.uid!==uid)throw fail();
-      if(!same(before?.stats?.realmDungeonGateV1,after.stats?.realmDungeonGateV1))throw fail('突破紀錄由伺服器管理');
+      if(!same(before?.stats?.realmDungeonGateV1,after.stats?.realmDungeonGateV1)||!same(before?.stats?.realmPathImmortalReady,after.stats?.realmPathImmortalReady))throw fail('突破紀錄由伺服器管理');
       for(const field of ['isAdmin','roles','role','permissions','admin']) {
         if(!same(before?.[field],after[field]) && !(before===null&&field==='isAdmin'&&after[field]===false))throw fail();
       }
