@@ -98,6 +98,7 @@
     layer.querySelector('small').textContent = '新手教學 · ' + (step < 4 ? step + 1 : step) + ' / ' + (stages.length - 1);
     layer.querySelector('h2').textContent = stages[step].title;
     layer.querySelector('p').textContent = stages[step].text;
+    layer.toggleAttribute('data-guide-map', step === 5 || step === 7 || step === 8);
     position(target);
   }
   function tick() {
