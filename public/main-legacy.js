@@ -3408,7 +3408,7 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
     if (settlement) {
         const { review, applyProgress } = settlement;
         const before = Math.max(0, Number(currentUserData.stats.totalScore) || 0);
-        const visual = isCorrect ? beginSoloCultivationFeedback({
+        const visual = isCorrect && !settlement.startTutorialActions ? beginSoloCultivationFeedback({
             scoreBefore: before, source: document.getElementById(`option-btn-${correctIdx}`), realms: REALMS
         }) : null;
         applyProgress();
@@ -4415,6 +4415,10 @@ function displaySoloQuiz(quiz) {
             }
             const { review } = settlement;
             await handleAnswer(review.choice, review.answerIndex, quiz.data.q, review.explanation, settlement);
+            // Only a confirmed first tutorial answer bypasses the manual return.
+            // Progress and answer consumption above must finish before closing.
+            if (settlement.startTutorialActions === true && review.correct === true &&
+                trialQuestionSession === session && window.currentActiveQuiz === quiz) session.back();
         } catch (error) {
             if (trialQuestionSession !== session || window.currentActiveQuiz !== quiz) return;
             for (const button of options.children) button.disabled = false;
