@@ -1,9 +1,9 @@
 // Shared permanent entrance gates. Current cultivation still drives realm/rewards.
 (function (root) {
   'use strict';
-  const REALMS = Object.freeze([0, 20, 80, 120, 240, 480, 840, 1320, 1920]);
+  const REALMS = Object.freeze([0, 20, 40, 120, 240, 480, 840, 1320, 1920]);
   const PLACES = Object.freeze([
-    { id: 'meditation', name: '修煉室', threshold: 80, realm: '金丹境', tab: 'core' },
+    { id: 'meditation', name: '修煉室', threshold: 40, realm: '金丹境', tab: 'core' },
     { id: 'forge', name: '鍛造坊', threshold: 20, realm: '築基初期', tab: 'refinery' },
     { id: 'vault', name: '寶庫', threshold: 20, realm: '築基初期', tab: 'bag' },
     { id: 'secret', name: '秘境', threshold: 20, realm: '築基期', page: 'page-raid' },
@@ -12,8 +12,8 @@
   ].map(Object.freeze));
   const ACTIVITIES = Object.freeze({
     'weapon-dungeon': Object.freeze({threshold:20,realm:'築基',name:'武器副本'}),
-    'demon-domain': Object.freeze({threshold:80,realm:'金丹',name:'魔域'}),
-    'sandbox': Object.freeze({threshold:80,realm:'金丹',name:'沙盒探索'})
+    'demon-domain': Object.freeze({threshold:40,realm:'金丹',name:'魔域'}),
+    'sandbox': Object.freeze({threshold:40,realm:'金丹',name:'沙盒探索'})
   });
   const number = value => Number.isFinite(Number(value)) ? Math.max(0, Math.floor(Number(value))) : 0;
   function realmScore(value) {
@@ -32,7 +32,7 @@
     const training = player?.cultivationTraining;
     const core = training?.announced === true && (training?.equippedCore?.type || training?.core?.type);
     const soul = Object.values(player?.nascentSoulGrowth?.branches || {}).some(value => number(value) > 0);
-    return core ? (soul ? 120 : 80) : 0;
+    return core ? (soul ? 120 : 40) : 0;
   }
   function score(player) {
     return Math.max(number(player?.stats?.totalScore), savedScore(player), legacyScore(player));
@@ -42,7 +42,7 @@
   // cannot remove health already earned. This is a combat projection, not a DB write.
   function hpBonus(player) {
     const attained = score(player);
-    return 100 * REALMS.filter(threshold => threshold >= 80 && threshold <= attained).length;
+    return 100 * REALMS.filter(threshold => threshold >= 40 && threshold <= attained).length;
   }
   function record(player, previous = 0) {
     return { version: 2, highestRealmScore: realmScore(Math.max(score(player), number(previous))) };
