@@ -76,22 +76,24 @@ export class TacticalRenderer{
       this.clearLongPress();this.longPressTriggered=false;
       this.setHoverPreview(null);
       if(this.touches.size>=2){this.dragging=true;this.pinch=midpoint();}
-      else if(e.pointerType!=='mouse'&&this.state.mode==='pve'){
-        const beast=this.beastAtClient(e.clientX,e.clientY);
+      else if(this.state.mode==='pve'){
         const tile=this.tileAtClient(e.clientX,e.clientY);
-        if(beast||tile){
-          const actorUid=beast?.uid;
+        const sealAtStart=tile&&this.state.trial?.layoutVersion===4&&this.state.objective?.type==='sealing'?R.sealInfo(this.state,tile):null;
+        const beast=e.pointerType!=='mouse'?this.beastAtClient(e.clientX,e.clientY):null;
+        // Seal holds also work with the primary mouse button. Ordinary mouse
+        // clicks and touch taps continue to select the exact tactical tile.
+        if(sealAtStart||beast||(e.pointerType!=='mouse'&&tile)){
+          const actorUid=beast?.uid,roomId=this.state.id;
           this.longPressTimer=setTimeout(()=>{
             this.longPressTimer=null;
-            if(this.destroyed||this.dragging||this.touches.size!==1||this.isAnimating)return;
-            if(actorUid&&!this.state?.actors.some(a=>a.uid===actorUid&&a.hp>0))return;
+            if(this.destroyed||this.paused||this.preview||this.dragging||this.touches.size!==1||this.isAnimating||this.state?.id!==roomId)return;
+            const seal=sealAtStart&&this.state.trial?.layoutVersion===4&&this.state.objective?.type==='sealing'?R.sealInfo(this.state,tile):null;
+            if(sealAtStart&&!seal)return;
+            if(!seal&&actorUid&&!this.state?.actors.some(a=>a.uid===actorUid&&a.hp>0))return;
             this.longPressTriggered=true;this.suppressClickUntil=Date.now()+800;
-            if(actorUid)this.onInspect(actorUid,'pin');
-            else{
-              const seal=R.sealInfo(this.state,tile);
-              if(seal)this.onSealPeek(seal,'pin');
-              else this.setHoverPreview(tile);
-            }
+            if(seal)this.onSealPeek(seal,'pin');
+            else if(actorUid)this.onInspect(actorUid,'pin');
+            else this.setHoverPreview(tile);
           },500);
         }
       }
