@@ -171,9 +171,9 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const badge=(g,large=false)=>`<span class="path-emblem${large?' path-emblem-large':''}" aria-hidden="true">${window.getRealmIconMarkup(g.realmIcon)}</span>`;
     const supplemental=(s.pathTicketRewards||[]).map(q=>card(q,'path')).join('');
     const gate=s.realmGate?.next;
-    const gateMarkup=gate?`<p class="path-unlock-empty">${gate.locked?'境界突破受限：':'下次突破：'}${esc(gate.realm)}需累計通關武器副本 ${gate.required} 次（${Math.min(s.realmGate.cleared,gate.required)} / ${gate.required}）${s.realmGate.reserve?' · 暫存修為 '+s.realmGate.reserve:''}</p>`:'';
+    const gateMarkup=gate?`<div class="path-unlock-empty"><p>${gate.locked?'境界突破受限：':'下次突破：'}${esc(gate.realm)}（修為 ${gate.score}）</p>${gate.missingTasks?.length?`<p>尚有 ${gate.missingTasks.length} 項仙道任務未領獎</p>`:''}${gate.remaining?`<p>武器副本 ${Math.min(s.realmGate.cleared,gate.required)} / ${gate.required} 次</p>`:''}${s.realmGate.reserve?`<p>暫存修為 ${s.realmGate.reserve}</p>`:''}</div>`:'';
     if(!group)return '<p class="quest-empty">仙道任務已全部完成。</p>'+supplemental;
-    const state=g=>g.done?'done':g.id===activeId?'current':'future';
+    const state=g=>g.done?'done':g.locked?'future':g.id===activeId?'current':'future';
     const player=window.getCurrentUserData?.();
     const score=Number(player?.stats?.totalScore)||0;
     const accessScore=window.getTrainingAccessScore?.()??score;
@@ -182,7 +182,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const rail=[...groups].reverse().map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" aria-label="${esc(g.name)}，${g.claimed}/${g.rows.length} 項已領取">${badge(g)}<span>${esc(g.name)}</span></button>`).join('');
     const rows=group.rows.map(q=>{
       const locked=q.locked||q.sequenceLocked;
-      const label=q.claimed?'已領取':locked?'尚未開啟':q.claimable?'領取獎勵':q.metric==='story'?'觀看劇情':'前往修行';
+      const label=q.claimed?'已領取':q.realmLocked?'境界未解鎖':locked?'尚未開啟':q.claimable?'領取獎勵':q.metric==='story'?'觀看劇情':'前往修行';
       const progress=Math.min(100,Math.max(0,Math.round(Number(q.current)/Math.max(1,Number(q.target))*100)));
       return `<article class="path-task${q.claimed?' is-done':q.claimable?' is-ready':locked?' is-locked':''}">
         <div class="path-task-copy"><h4>${esc(q.title)}</h4><p>${esc(q.description)}</p>
@@ -194,7 +194,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       <div class="path-stage-detail">
       <section class="path-stage-summary" aria-label="${esc(group.name)}階段">
         <div class="path-stage-aura" aria-hidden="true"></div>${badge(group,true)}
-        <h2>${esc(group.name)}</h2><span class="path-stage-status is-${state(group)}">${group.done?'此階段已完成':group.id===activeId?'當前仙道階段':'後續仙道階段'}</span>
+        <h2>${esc(group.name)}</h2><span class="path-stage-status is-${state(group)}">${group.done?'此階段已完成':group.locked?'尚未突破此境界':group.id===activeId?'當前仙道階段':'後續仙道階段'}</span>
         <div class="path-unlocks"><h3>此境界解鎖玩法</h3><div class="path-unlock-grid">${unlockMarkup}</div>${gateMarkup}</div>
       </section>
       <section class="path-stage-tasks" aria-label="階段任務"><header><h3>${esc(group.name)} · 修行任務</h3><small>${s.pathCompleted??s.pathIndex} / ${s.pathTotal} 全程進度</small></header>${rows}
@@ -226,7 +226,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     $('quest-weekly-count').textContent = weeklyReadyCount ? `${weeklyReadyCount} 項待領`
       : `${weekly.filter(q=>q.claimed).length} / ${weekly.length}`;
     $('quest-note').textContent = tab === 'path'
-      ? '仙道任務依序開啟，領獎後接續下一項。'
+      ? '完成本境界全部仙道任務並達修為門檻才能突破，突破後開啟下一境界任務。'
       : tab === 'weekly'
         ? `本週 ${snapshot.weeklyKey} 起（台灣時間週一 00:00 重置）· 7 天累積，不需要天天登入。請於週末前領取已完成獎勵。`
         : `今日 ${snapshot.date} · 原有日常任務與隨機宗門委託；台灣時間每日 00:00 重置。`;
