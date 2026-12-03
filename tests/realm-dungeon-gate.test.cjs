@@ -53,10 +53,23 @@ test('cultivation quests target the next realm; reserve counts before promotion'
   assert.equal(R.view({stats:statsOf(b)},state).path.realmLocked,false);
  }
 });
-test('True Immortal requires explicit promotion, all prior receipts and a verified seat',()=>{
+test('True Immortal requires explicit promotion, all prior conditions and a verified seat',()=>{
  const state={pathClaimed:R.pathPrerequisites(2640,{}).map(q=>q.id)},stats={totalScore:3000};
  assert.equal(G.promote(stats,state,'path-immortal',false),null);
  assert.equal(R.view({stats},state,undefined,null,null,true).path.realmLocked,true);
  assert.equal(G.promote(stats,state,'path-immortal',true).immortal,true);
  assert.equal(R.view({stats:{...stats,realmPathImmortalReady:true}},state,undefined,null,null,true).path.claimable,true);
+});
+
+test('promotion verifies actual weapon and dungeon progress without requiring receipts',()=>{
+ const ids=R.pathPrerequisites(80,{}).map(q=>q.id);
+ const stats={totalScore:79,realmDungeonGateV1:{version:2,manualPromotion:true,highestScore:20,reserve:1}};
+ const state={pathClaimed:ids.filter(id=>!['path-weapon-level-five-one','path-weapon-dungeon-first'].includes(id))};
+ const context={pointer:pointer(1),weaponLevelFive:1};
+ assert.equal(G.promote(stats,state,'path-golden',false,{...context,weaponLevelFive:0}),null);
+ assert.equal(G.promote(stats,state,'path-golden',false,{...context,pointer:pointer(0)}),null);
+ const result=G.promote(stats,state,'path-golden',false,context);
+ assert.equal(result.score,80);
+ assert.deepEqual(result.satisfied,ids);
+ assert.equal(state.pathClaimed.includes('path-weapon-level-five-one'),false);
 });
