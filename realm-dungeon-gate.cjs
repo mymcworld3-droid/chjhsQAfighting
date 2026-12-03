@@ -33,7 +33,10 @@ function patch(stats,desired,pointer,questState){
  return {'stats.totalScore':score,...(state?{'stats.realmDungeonGateV1':state}:{})};
 }
 function status(stats={},pointer={},questState={}){
- const gate=nextGate(stats,pointer,questState),cleared=dungeonClearCount(pointer);
- return {cleared,reserve:n(stats.realmDungeonGateV1?.reserve),next:gate?{realm:gate.realm,score:gate.score,required:gate.clears,remaining:Math.max(0,gate.clears-cleared),missingTasks:gate.missing.map(q=>({id:q.id,title:q.title})),locked:n(stats.totalScore)>=gate.score-1}:null};
+ const gate=realms.find(g=>g.score>highest(stats)),cleared=dungeonClearCount(pointer);
+ const required=gate?(DUNGEON_GATES.find(d=>d.score===gate.score)?.clears||0):0;
+ const missing=gate?pathPrerequisites(gate.score,questState):[];
+ const remaining=Math.max(0,required-cleared);
+ return {cleared,reserve:n(stats.realmDungeonGateV1?.reserve),next:gate?{realm:gate.name,score:gate.score,required,remaining,missingTasks:missing.map(q=>({id:q.id,title:q.title})),locked:n(stats.totalScore)>=gate.score-1&&(missing.length>0||remaining>0)}:null};
 }
 module.exports={apply,patch,status,needsRead};
