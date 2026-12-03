@@ -231,3 +231,20 @@ test('polished weapon training preserves locked skills and incomplete mastery',(
   assert.match(css,/manual-polish-stat-grid--two\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
   assert.match(css,/manual-hero-main\{display:flex;grid-row:1;gap:10px\}/);
 });
+
+test('native weapon upgrade is shown once directly under the carousel, independent of selected skill',()=>{
+ const book=makeBook('body-rock',{weaponType:'totem',tierRealm:'煉氣'});
+ const state={library:[book],weaponIds:[book.id,null],gold:100};
+ const options={...helpers,totalExpForLevel:require('../public/cultivation/manual-rules.js').totalExpForLevel};
+ for(const selectedSkillId of [null,'first']){
+  const html=render(state,book.id,{...options,selectedSkillId}).html;
+  assert.equal((html.match(/data-manual-upgrade=/g)||[]).length,1);
+  assert.ok(html.indexOf('manual-native-carousel')<html.indexOf('manual-hero-upgrade-primary'));
+  assert.ok(html.indexOf('manual-hero-upgrade-primary')<html.indexOf('manual-hero-path'));
+ }
+ const low=render({...state,gold:0},book.id,options).html;
+ assert.match(low,/data-manual-upgrade="body-rock"[^>]*disabled/);
+ assert.match(low,/data-manual-upgrade-help="body-rock"/);
+ const page=fs.readFileSync(path.join(__dirname,'../public/cultivation/manual-training-page.js'),'utf8');
+ assert.doesNotMatch(page,/quickUpgradeMarkup|data-manual-quick-upgrade/);
+});
