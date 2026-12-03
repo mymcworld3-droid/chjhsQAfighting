@@ -170,8 +170,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const group=groups.find(g=>g.id===selectedStage);
     const badge=(g,large=false)=>`<span class="path-emblem${large?' path-emblem-large':''}" aria-hidden="true">${window.getRealmIconMarkup(g.realmIcon)}</span>`;
     const supplemental=(s.pathTicketRewards||[]).map(q=>card(q,'path')).join('');
-    const gate=s.realmGate?.next;
-    const gateMarkup=gate?`<div class="path-unlock-empty"><p>${gate.locked?'境界突破受限：':'下次突破：'}${esc(gate.realm)}（修為 ${gate.score}）</p>${gate.missingTasks?.length?`<p>尚有 ${gate.missingTasks.length} 項仙道任務未領獎</p>`:''}${gate.remaining?`<p>武器副本 ${Math.min(s.realmGate.cleared,gate.required)} / ${gate.required} 次</p>`:''}${s.realmGate.reserve?`<p>暫存修為 ${s.realmGate.reserve}</p>`:''}</div>`:'';
+    const reserveMarkup=s.realmGate?.reserve>0&&group?.id===activeId?`<p class="path-unlock-empty">暫存修為 ${s.realmGate.reserve}</p>`:'';
     if(!group)return '<p class="quest-empty">仙道任務已全部完成。</p>'+supplemental;
     const state=g=>g.done?'done':g.locked?'future':g.id===activeId?'current':'future';
     const player=window.getCurrentUserData?.();
@@ -195,7 +194,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       <section class="path-stage-summary" aria-label="${esc(group.name)}階段">
         <div class="path-stage-aura" aria-hidden="true"></div>${badge(group,true)}
         <h2>${esc(group.name)}</h2><span class="path-stage-status is-${state(group)}">${group.done?'此階段已完成':group.locked?'尚未突破此境界':group.id===activeId?'當前仙道階段':'後續仙道階段'}</span>
-        <div class="path-unlocks"><h3>此境界解鎖玩法</h3><div class="path-unlock-grid">${unlockMarkup}</div>${gateMarkup}</div>
+        <div class="path-unlocks"><h3>此境界解鎖玩法</h3><div class="path-unlock-grid">${unlockMarkup}</div>${reserveMarkup}</div>
       </section>
       <section class="path-stage-tasks" aria-label="階段任務"><header><h3>${esc(group.name)} · 修行任務</h3><small>${s.pathCompleted??s.pathIndex} / ${s.pathTotal} 全程進度</small></header>${rows}
         ${supplemental?'<h3 class="path-supplement-heading">可補領獎勵</h3>'+supplemental:''}
