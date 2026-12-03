@@ -101,15 +101,14 @@ test('battle onboarding proceeds through the first real victory, closing and ver
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 2);
   h.event('scope-saved', 'page-quiz');
   assert.match(h.layer().querySelector('h2').textContent, /完成第一題/);
-  h.event('answered'); h.page('battle'); h.tick();
-  assert.match(h.layer().querySelector('h2').textContent, /攻擊按鈕/);
-  h.event('moved', '', 'new-account', {x:2,y:3});
-  assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 4);
-  h.event('attack-selected');assert.match(h.layer().querySelector('h2').textContent, /向右移動一格/);
+  h.event('answered'); h.page('battle'); h.window.refreshFirstAnswerGuide();
+  assert.match(h.layer().querySelector('h2').textContent, /向右移動一格/);
+  assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 5);
+  h.event('attack-selected');assert.equal(JSON.parse(h.store.get(key('new-account'))).step,5);
   h.event('moved', '', 'new-account', {x:3,y:3});
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 5);
   h.event('moved', '', 'new-account', {x:2,y:3});
-  assert.match(h.layer().querySelector('h2').textContent, /再次選擇攻擊/);
+  assert.match(h.layer().querySelector('h2').textContent, /選擇攻擊/);
   h.event('attack-selected');assert.match(h.layer().querySelector('h2').textContent, /選擇靈狼方向/);
   h.event('attacked', '', 'new-account', {x:3,y:3});
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 7);
@@ -177,8 +176,11 @@ test('tutorial listens to confirmed move/attack and first validated answer', () 
   assert.match(src, /committed\.revision>request\.revision/);
   for (const stage of ['moved','attacked']) assert.match(src,new RegExp("tutorialEvent\\('"+stage+"'"));
   assert.match(src, /tutorialEvent\('attack-selected'\)/);
-  assert.match(src, /selectWheel\('attack-ring',true\)/);
-  assert.match(src, /if\(prior===4&&tutorialStep\(\)===5\)selectWheel\('move',true\)/);
+  assert.match(src, /const startTutorialActions=guidedAnswer&&tutorialStep\(\)===5/);
+  assert.match(src, /if\(tutorialStep\(\)===5\)\{\s*selectWheel\('move',true\)/);
+  const legacy=read('main-legacy.js');
+  assert.match(legacy,/await handleAnswer\(review\.choice, review\.answerIndex, quiz\.data\.q, review\.explanation, settlement\);\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*if \(settlement\.startTutorialActions === true && review\.correct === true &&/);
+  assert.match(legacy,/trialQuestionSession === session && window\.currentActiveQuiz === quiz\) session\.back\(\)/);
 });
 
 test('only the learner’s real first guided question is rearranged to A, and remains scoped to the account', () => {
@@ -201,7 +203,7 @@ test('the first stage guide ignores events from unrelated rooms or later stages'
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step,1);
   h.event('question');h.event('scope-saved','page-quiz');h.event('answered');h.page('battle');
   h.event('attack-selected','', 'new-account',{stage:2});
-  assert.equal(JSON.parse(h.store.get(key('new-account'))).step,4);
+  assert.equal(JSON.parse(h.store.get(key('new-account'))).step,5);
 });
 
 test('a refresh after the verified first victory resumes at 修煉 instead of an unavailable result button', () => {
