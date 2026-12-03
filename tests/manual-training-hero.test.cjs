@@ -185,7 +185,9 @@ test('weapon mastery and skill details share one exclusive slot below skills',()
   assert.doesNotMatch(initial,/aria-expanded="true"/);
   const skill=drawSkill('first');
   assert.match(skill,/data-manual-detail-mode="skill"><section class="manual-focus-skill /);
-  assert.doesNotMatch(skill,/修煉熟練度|data-manual-upgrade=/);
+  assert.doesNotMatch(skill,/修煉熟練度/);
+  assert.equal((skill.match(/data-manual-upgrade="body-rock"/g)||[]).length,1);
+  assert(skill.indexOf('manual-hero-upgrade-primary')<skill.indexOf('manual-hero-path-grid'));
   assert.doesNotMatch(skill,/data-skill-upgrade=/);
   assert.match(skill,/data-manual-close-skill/);
   assert.match(skill,/data-manual-jump-skill="first" aria-expanded="true"/);
@@ -193,6 +195,7 @@ test('weapon mastery and skill details share one exclusive slot below skills',()
   assert.match(locked,/data-manual-detail-mode="skill"/);
   assert.match(locked,/data-manual-skill="second"/);
   assert.doesNotMatch(locked,/修煉熟練度|data-skill-upgrade=/);
+  assert.equal((locked.match(/data-manual-upgrade="body-rock"/g)||[]).length,1);
   assert.equal(drawSkill(null),initial);
   assert.equal(drawSkill('stale-id'),initial);
 });

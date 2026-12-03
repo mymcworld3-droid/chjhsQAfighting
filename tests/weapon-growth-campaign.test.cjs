@@ -5,7 +5,7 @@ const {POLICIES,runCampaign,theoreticalCeiling}=require('../scripts/accept-weapo
 test('growth ceiling reflects every distinct owned weapon, not copies or equipment slots',()=>{
   const ceiling=theoreticalCeiling();
   assert.equal(ceiling.attackBonus,0);
-  assert.equal(ceiling.cultivationPercent,30*M.BOOKS.length);
+  assert.equal(ceiling.cultivationPercent,100*M.BOOKS.length);
   assert.equal(ceiling.attackAt200,200+ceiling.attackBonus);
 });
 test('new-player campaign plays real first four stages with bounded gold and server receipts',async()=>{

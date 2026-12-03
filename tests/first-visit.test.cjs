@@ -148,7 +148,7 @@ test('cancelling the popup preserves the guest and allows a second login attempt
   assert.deepEqual(calls.map(row => row[0]), ['link']);
 });
 
-test('arrival assets exist, the survey is absent, and the first quest explicitly opens the newcomer story', () => {
+test('arrival assets exist, survey is absent, and newcomer story is independent of the path', () => {
   const index = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
   assert.doesNotMatch(index, /id="page-onboarding"|id="ob-level"|submitOnboarding/);
   for (const id of ['set-level', 'set-strong', 'set-weak']) assert.ok(index.includes(`id="${id}"`));
@@ -158,10 +158,12 @@ test('arrival assets exist, the survey is absent, and the first quest explicitly
   for (const file of [...intro.matchAll(/\['(opening-\d\.png)'/g)].map(match => match[1])) {
     assert.equal(fs.existsSync(path.join(__dirname, '../public/assets/story/opening', file)), true);
   }
-  const q = require('../public/cultivation/quest-rules.js').PATH[0];
-  assert.equal(q.chapterId, 'prologue-enter-sect');
-  assert.match(q.title, /第一章/);
-  assert.match(q.description, /不會自動播放/);
+  const rules = require('../public/cultivation/quest-rules.js');
+  assert.equal(rules.PATH[0].id,'path-first-answer');
+  assert.ok(rules.PATH.every(q=>q.metric!=='story'));
+  const engine=fs.readFileSync(path.join(__dirname,'../public/cultivation/story/story-engine.js'),'utf8');
+  assert.match(engine,/AUTO_CHAPTER_ID = 'prologue-enter-sect'/);
+  assert.match(engine,/window\.openXiuxianStoryChapter =/);
 });
 
 test('welcome account action shows Google emblem with only the label 綁定帳號', () => {

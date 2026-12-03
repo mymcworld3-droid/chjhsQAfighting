@@ -77,11 +77,19 @@ test('renderer range overlay paints below attack warnings, beasts and HP text',(
  assert(detail>props&&detail<threat&&threat<actors);
  assert.equal(draw.indexOf('SealRanges.details(c,this.sealRangePlan',actors),-1);
 });
-test('range toolbar is only for v4 sealing and never uses combat actions',()=>{
- assert(combat.includes('data-seal-range-toggle'));
- assert(combat.includes('data-seal-range-next'));
- assert(combat.includes("const sealRanges=R.sealInfos(state).filter(p=>p.active)"));
- assert(combat.includes("renderer?.setSealRangeMode(sealRangeMode,sealRangeFocusId)"));
- assert(combat.includes("if(b.hasAttribute('data-seal-range-toggle'))"));
- assert(combat.includes("else if(b.hasAttribute('data-seal-range-next'))"));
+test('v4 active seal ranges always display without a toolbar or combat commands',()=>{
+ assert(!combat.includes('data-seal-range-toggle'));
+ assert(!combat.includes('data-seal-range-next'));
+ const source=combat.slice(combat.indexOf('function refreshSealRangeControls(){'),combat.indexOf('function buildGame(){'));
+ const calls=[],ctx={R,state:battle([point(3,3,'shield')]),renderer:{setSealRangeMode(...args){calls.push(args);}}};
+ const vm=require('node:vm');
+ vm.createContext(ctx);vm.runInContext(source,ctx);
+ ctx.refreshSealRangeControls();assert.deepEqual(calls.pop(),['all',null]);
+ ctx.state=battle([point(3,3,'shield',{activated:true})]);
+ ctx.refreshSealRangeControls();assert.deepEqual(calls.pop(),['off',null]);
+ ctx.state=battle([point(3,3,'shield')],{trial:{layoutVersion:3}});
+ ctx.refreshSealRangeControls();assert.deepEqual(calls.pop(),['off',null]);
+ ctx.state=battle([point(3,3,'shield')],{mode:'pvp'});
+ ctx.refreshSealRangeControls();assert.deepEqual(calls.pop(),['off',null]);
+ assert.doesNotMatch(source,/api\(|sendCommand|performAction/);
 });

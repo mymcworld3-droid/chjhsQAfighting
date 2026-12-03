@@ -1129,7 +1129,7 @@ test('activated adaptive scope grants base cultivation and gold exactly once acr
  const results=await Promise.all([d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit}),other.finishStudy(id,1,p.presentationId,'answer',{value,unit})]);
  a.deepEqual(results[0],results[1]);a.deepEqual(results[0].reward,{cultivation:2,gold:30});
  const updated=(await d.db.doc('users/u1').get()).data();
- a.deepEqual(updated.stats,{totalScore:82,gold:37,totalAnswered:5,totalCorrect:4,unrelated:123,answerCultivationV1:{version:1,carry:0,progress:1,remaining:0}});
+ a.deepEqual(updated.stats,{totalScore:82,gold:37,totalAnswered:5,totalCorrect:4,unrelated:123,answerCultivationV1:{version:1,carry:0,progress:1,remaining:0},realmDungeonGateV1:{version:2,manualPromotion:true,highestScore:80,reserve:0}});
  a.equal(updated.questProgress.totals.solo,1);
  await a.rejects(other.finishStudy(id,1,p.presentationId,'skip'),e=>e.code==='study-idempotency-conflict');
  const foreign=await d.service.forRequest({uid:'u2'});await a.rejects(foreign.finishStudy(id,1,p.presentationId,'answer',{value,unit}),e=>e.code==='study-presentation-unavailable');
@@ -1198,7 +1198,7 @@ test('adaptive battle receipt and existing reward write are atomic, context-boun
  const result=await d.db.runTransaction(async tx=>{const r=await finish(tx);a.equal(r.result,'correct');a.equal(r.reward,undefined);tx.update(d.db.doc('users/u1'),{'stats.totalScore':82,'stats.totalAnswered':5,'stats.totalCorrect':4});return r;});
  a.equal(result.result,'correct');
  await a.rejects(d.db.runTransaction(tx=>finish(tx)),e=>e.code==='study-game-already-settled');
- a.deepEqual((await d.db.doc('users/u1').get()).data().stats,{totalScore:82,gold:7,totalAnswered:5,totalCorrect:4});
+ a.deepEqual((await d.db.doc('users/u1').get()).data().stats,{totalScore:82,gold:7,totalAnswered:5,totalCorrect:4,realmDungeonGateV1:{version:2,manualPromotion:true,highestScore:80,reserve:0}});
  a.equal((await d.api.studyHistory(id,1)).progress.validAnswers,1);
 });
 

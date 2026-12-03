@@ -81,7 +81,16 @@ function setup(totalScore = 0) {
       get: async () => ({ exists: () => true, data: () => structuredClone(remoteUser) }),
       update: (path, data) => {
         writes.push({ path, data: structuredClone(data) });
+        const previous=remoteUser?.stats;
         remoteUser = { ...remoteUser, ...structuredClone(data) };
+        // D1's transaction commit applies the authoritative manual-promotion gate
+        // to ordinary score writers, keeping the raw browser write available for assertions.
+        const next=remoteUser.stats;
+        if(previous&&next&&Number(previous.totalScore)!==Number(next.totalScore)&&
+           JSON.stringify(previous.realmDungeonGateV1||null)===JSON.stringify(next.realmDungeonGateV1||null)){
+          const projected=require('../realm-dungeon-gate.cjs').apply(previous,next.totalScore);
+          next.totalScore=projected.score;next.realmDungeonGateV1=projected.state;
+        }
       }
     }),
     addDoc: async (_, data) => logs.push(structuredClone(data)),
@@ -240,17 +249,22 @@ test('ordinary streaks never create Dao-heart shields or bonus cultivation', asy
   assert.equal(h.context.currentUserData.stats.goldenCoreShield, undefined);
 });
 
-test('Golden Core realm gives +2 correct, deducts one for mistakes and leaves skips unpenalized', async () => {
-  const h = setup(79);
-
+test('foundation answers bank cultivation at 79 until manual promotion', async () => {
+  const h=setup(79);
   await h.answer();
-  assert.equal(h.context.currentUserData.stats.totalScore, 80);
-  assert.equal(h.context.currentUserData.stats.gold, 25, 'the breakthrough answer uses the realm before this answer');
-
-  h.newQuiz();
+  assert.equal(h.context.currentUserData.stats.totalScore,79);
+  assert.equal(h.context.currentUserData.stats.realmDungeonGateV1.reserve,1);
+  assert.equal(h.context.currentUserData.stats.gold,25);
+  h.newQuiz();await h.answer();
+  assert.equal(h.context.currentUserData.stats.totalScore,79);
+  assert.equal(h.context.currentUserData.stats.realmDungeonGateV1.reserve,2);
+  assert.equal(h.context.currentUserData.stats.gold,50);
+});
+test('Golden Core realm gives +2 correct, deducts one for mistakes and leaves skips unpenalized', async () => {
+  const h = setup(80);
   await h.answer();
   assert.equal(h.context.currentUserData.stats.totalScore, 82);
-  assert.equal(h.context.currentUserData.stats.gold, 55, 'the next answer receives Golden Core gold');
+  assert.equal(h.context.currentUserData.stats.gold, 30, 'attained Golden Core receives Golden Core gold');
 
   h.newQuiz();
   await h.answer(1, 0);

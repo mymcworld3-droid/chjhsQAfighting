@@ -201,11 +201,12 @@ test('daily rewards are independent, idempotent, and reset without resetting the
   const again = await questTransaction(db, 'u1', { kind: 'daily', id: 'daily-solo-three', date }, now);
   assert.equal(a.awarded, true); assert.equal(b.awarded, true); assert.equal(again.awarded, false);
   assert.equal(again.balances.gold, 140); assert.equal(again.balances.totalScore, 30);
-  assert.equal(again.quests.pathCompleted, 7);
+  assert.equal(again.quests.pathCompleted, 5);
   const tomorrow = new Date('2026-10-02T16:00:01Z');
   const fresh = await questTransaction(db, 'u1', null, tomorrow);
   assert.equal(fresh.quests.daily[0].current, 0); assert.equal(fresh.quests.daily[0].claimed, false);
-  assert.equal(fresh.quests.pathCompleted, 7);
+  assert.equal(fresh.quests.pathCompleted, 5);
+  assert.deepEqual(fresh.quests.pathRows.filter(q=>q.claimed).map(q=>q.id),again.quests.pathRows.filter(q=>q.claimed).map(q=>q.id));
   await assert.rejects(questTransaction(db, 'u1', { kind: 'daily', id: 'daily-solo-three', date }, tomorrow), /跨日/);
   const remote = db.docs.get('users/u1');
   remote.questProgress = rules.recordEvent(remote.questProgress, 'solo', '2026-10-03');

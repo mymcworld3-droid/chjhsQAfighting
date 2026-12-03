@@ -14,5 +14,5 @@ test('Alliance fills the available main area and reserves space for navigation',
   assert.match(css, /#page-social\.active-page:not\(\.hidden\)\s*\{[^}]*height:100%;min-height:0/);
   assert.match(css, /#page-social\.active-page:not\(\.hidden\)\)>main\s*\{[^}]*padding-bottom:calc\(72px \+ env/);
   assert.doesNotMatch(css, /#page-social\s*\{height:calc\(100dvh/);
-  assert.match(read('public/index.html'), /interface-cleanup-pages\.css\?v=20261126-alliance-open-v1/);
+  assert.match(read('public/index.html'), /interface-cleanup-pages\.css\?v=[^"']+/);
 });

@@ -13,7 +13,7 @@ function fixture() {
     if (!elements.has(id)) elements.set(id, { textContent: '', hidden: false,
       classes: new Set(), attributes: {}, classList: { toggle(name, value) {
         if (value) elements.get(id).classes.add(name); else elements.get(id).classes.delete(name);
-      } }, setAttribute(name, value) { this.attributes[name] = value; } });
+      }, contains(name) { return elements.get(id).classes.has(name); } }, setAttribute(name, value) { this.attributes[name] = value; }, removeAttribute(name) { delete this.attributes[name]; } });
     return elements.get(id);
   } };
   const ctx = vm.createContext({ document, getMainUser: () => user,

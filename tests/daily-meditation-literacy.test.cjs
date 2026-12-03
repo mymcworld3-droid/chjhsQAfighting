@@ -32,7 +32,7 @@ test('legacy five-question sessions retain their five subjects and saved grade t
   }
   assert.deepEqual(new Set(subjects),new Set(['國文','英文','數學','自然','社會']));
   const result=await f.service.finish('u1');assert.equal(result.record.lastResult.total,5);assert.equal(result.record.lastResult.correct,5);
-  assert.equal(result.record.lastResult.stars,5);assert.equal(result.record.lastResult.fragments,3);
+  assert.equal(result.record.lastResult.stars,5);assert.equal(result.record.lastResult.fragments,undefined);assert.equal(result.record.lastResult.soulCultivation,undefined);assert.equal(result.record.lastResult.cultivation,Rules.meditationReward(120,1,5,5).cultivation);
   const status=await f.service.status('u1');assert.equal(status.personalStars,5);assert.equal(status.personalTotal,5);assert.equal(status.rankings[0].total,5);
   assert.equal(f.db.docs.get('exam_logs/meditation_'+dayId('u1',status.date)).totalCount,5);
   const before=structuredClone(f.user());await f.service.finish('u1');assert.deepEqual(f.user(),before);
@@ -42,7 +42,7 @@ test('three and four answers cannot settle the new five-question set',async()=>{
   for(let i=0;i<4;i++){await answerCurrent(f);await assert.rejects(f.service.finish('u1'),/完成五題/);if(i<3)await f.service.next('u1');}
   assert.equal(f.user().stats.gold,100);assert.equal(f.user().dailyMeditation,undefined);
   await f.service.next('u1');await answerCurrent(f,false);const result=await f.service.finish('u1');
-  assert.equal(result.record.lastResult.correct,4);assert.equal(result.record.lastResult.gold,23);assert.equal(result.record.lastResult.fragments,0);
+  assert.equal(result.record.lastResult.correct,4);assert.equal(result.record.lastResult.gold,23);assert.equal(result.record.lastResult.fragments,undefined);assert.equal(result.record.lastResult.soulCultivation,undefined);assert.equal(result.record.lastResult.cultivation,Rules.meditationReward(120,1,4,5).cultivation);
 });
 test('incomplete literacy materials, recall-only format and invalid options cannot be committed',async()=>{
   const f=fixture();await f.service.start('u1');const expected=await f.service.prepareQuestion('u1');
