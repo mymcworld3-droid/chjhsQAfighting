@@ -40,3 +40,20 @@ test('attack range outlines, selected target frames and danger hints paint below
   assert.ok(draw.indexOf('Impact.drawHitEffects(c,scene,progress,viewport,A);',actorEnd)>actorEnd,
     'existing committed impact effects stay on top of sprites');
 });
+
+test('aims are cyan dashed outlines above the orange attack preview, not another damage area',()=>{
+ const root=path.resolve(__dirname,'../public');
+ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+ const tactical=read('cultivation/tactical-renderer.js');
+ const dungeon=read('cultivation/dungeon-map-painter.js');
+ const block=tactical.slice(tactical.indexOf('const plan=this.displaySkillPreview||this.skillPreview;'),tactical.indexOf("if(myTurn&&this.mode==='sword-move'&&this.selection"));
+ assert.match(block,/if\(!preview\)for\(const p of plan\?\.cells\|\|\[\]\)fill\(p,'#f0983829','#ffac5c66'\)/);
+ assert.match(block,/for\(const p of preview.cells\)fill\(p,'#f18b366b','#ffc078'\)/);
+ assert.match(block,/setLineDash\([^\n]+\);\s*for\(const p of plan\?\.aims\|\|\[\]\)fill\(p,'#fff0','#77edff'\);\s*c.restore\(\)/);
+ assert.ok(block.indexOf('for(const p of preview.cells)')<block.indexOf('for(const p of plan?.aims||[])'));
+ assert.match(dungeon,/if\(!selectedPreview\)paint\(skillPreview.cells,'#f0983829','#ffac5c66'\)/);
+ assert.match(dungeon,/paint\(selectedPreview\?\.cells,'#f18b366b','#ffc078'\)/);
+ assert.match(dungeon,/paint\(skillPreview.aims,'rgba\(0,0,0,0\)','#77edff',true\)/);
+ assert.match(read('styles/tactical-combat.css'),/\.tc-range-aim\{border:2px dashed #77edff\}/);
+ assert.match(read('cultivation/tactical-combat.js'),/data-attack-range-key/);
+});
