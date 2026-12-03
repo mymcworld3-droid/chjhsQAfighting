@@ -173,6 +173,33 @@ function syncTrainingDialog(){
     collectionScroll=null;
   }
 }
+// Keep the most-used upgrade action on the armory overview, above the collection.
+function quickUpgradeMarkup(){
+  const slots=(current?.weaponIds||[]).slice(0,2);
+  const cards=slots.map((id,index)=>{
+    const book=current?.library?.find(b=>b.owned&&b.id===id);
+    if(!book)return '';
+    const quote=book.upgrade,affordable=quote&&Number(current.gold||0)>=Number(quote.gold||0);
+    const label=quote?(affordable?'升級至 Lv. '+quote.targetLevel:'靈石不足 · 升級說明'):(Number(book.level)>=20?'已達滿級 · 說明':'戰鬥提升 · 說明');
+    return '<div class="manual-quick-upgrade-card"><div><small>武器 '+(index+1)+'</small><strong>'+esc(book.name)+'</strong><span>Lv. '+esc(book.level)+'</span></div>'+
+      '<button type="button" class="manual-quick-upgrade-button'+(affordable?' is-ready':'')+'" data-manual-quick-upgrade="'+esc(book.id)+'" data-manual-quick-upgrade-slot="'+index+'"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> '+esc(label)+
+      (quote?'<small>'+esc(Number(quote.gold).toLocaleString('zh-TW'))+' 靈石</small>':'')+'</button></div>';
+  }).filter(Boolean);
+  return cards.length?'<section class="manual-quick-upgrades" aria-label="武器快捷升級"><h3>武器升級</h3><div class="manual-quick-upgrade-grid">'+cards.join('')+'</div></section>':'';
+}
+async function quickUpgrade(bookId){
+  const uid=getMainUser()?.uid;
+  const book=current?.library?.find(b=>b.id===bookId&&b.owned);
+  if(!uid||!book||busy||weaponRequest||weaponChangeQueue.length)return;
+  const quote=book.upgrade;
+  if(quote&&Number(current.gold||0)>=Number(quote.gold||0)){
+    await mutate('/api/tactical/manuals/upgrade',{bookId:book.id,targetLevel:quote.targetLevel,expectedGold:quote.gold});
+    return;
+  }
+  const message=quote?'升級至 Lv. '+quote.targetLevel+' 需要 '+Number(quote.gold).toLocaleString('zh-TW')+' 靈石。可先完成問道試煉、仙道或閉關領獎，再回到這裡升級。戰鬥擊殺也會累積武器經驗。':'武器達 Lv.10 後須透過 PvE 擊殺累積經驗，最高 Lv.20。';
+  const confirmed=window.QADialogs?.confirmAction?await window.QADialogs.confirmAction(message,{title:'武器升級方式',confirmLabel:'了解',isCurrent:()=>getMainUser()?.uid===uid&&visible()}):typeof window.openConfirm==='function'?await window.openConfirm(message):window.confirm(message);
+  if(confirmed&&getMainUser()?.uid===uid) tutorialManualEvent('upgrade-explained',{acknowledged:true,weaponId:bookId});
+}
 function markup(){
   if(!current)return '<div class="manual-loading">正在讀取武器…</div><div class="manual-toast" data-manual-status role="status" aria-live="polite"></div>';
   const hero=featuredHeroMarkup();
@@ -196,6 +223,7 @@ function markup(){
   ).join('');
   return `
     <h2 class="manual-armory-title">修煉</h2>
+    ${quickUpgradeMarkup()}
     <section class="manual-library" aria-label="武器收藏">
       ${renderManualCollectionHeader(current,libraryFilter,{esc})}
       <div class="manual-book-grid" role="region" aria-label="武器收藏，可左右滑動" tabindex="0">${cards||'<p class="manual-empty">尚無此流派已取得的武器，請切換篩選查看。</p>'}</div>
@@ -439,7 +467,7 @@ async function mutate(url,body){
   if(url.endsWith('/loadout')&&Object.hasOwn(body||{},'weaponId')){
     changeWeaponInBackground(body.index,body.weaponId);return;
   }
-  if(busy)return;
+  if(busy||weaponRequest||weaponChangeQueue.length)return;
   const uid=getMainUser()?.uid;if(!uid)return;
   const upgrading=url.endsWith('/upgrade');
   if(upgrading){
@@ -472,6 +500,11 @@ async function mutate(url,body){
       if(local){local.stats||={};local.stats.gold=next.gold;window.updateUIStats?.();}
       const skill=body.skillId&&skillDetails(body.skillId);
       const target=body.bookId&&next.library.find(book=>book.id===body.bookId);
+      const previous=before?.library?.find(book=>book.id===body.bookId);
+      if(target?.owned&&Number(target.level)>Number(previous?.level||0)){
+        tutorialManualEvent('weapon-upgraded',{verified:true,weaponId:target.id,level:target.level});
+        window.dispatchEvent(new CustomEvent('xiuxian:manual-growth-updated',{detail:{uid,weaponId:target.id,level:target.level}}));
+      }
       message=!reward?'武器資料已同步，等級沒有變更。':
         skill?`「${skill.name}」已升至 Lv. ${skill.level}。`:
         `已升級《${target?.name||'武器'}》。`;
@@ -741,6 +774,7 @@ function boot(){
     }
     if(button.hasAttribute('data-manual-refresh')){void load({force:true});return;}
     if(button.dataset.manualSchool){void mutate('/api/tactical/manuals/school',{school:button.dataset.manualSchool});return;}
+    if(button.dataset.manualQuickUpgrade){void quickUpgrade(button.dataset.manualQuickUpgrade);return;}
     if(button.dataset.manualUpgrade){
       const book=current?.library.find(item=>item.id===button.dataset.manualUpgrade);
       if(book?.upgrade)void mutate('/api/tactical/manuals/upgrade',{
@@ -805,6 +839,7 @@ function boot(){
   }
   if(visible())void load({force:true});
 }
+window.openWeaponTraining=()=>{window.switchToPage?.('page-training');return load({force:true});};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
 else boot();
 export const featureReady=Promise.resolve();
