@@ -2565,6 +2565,8 @@ async function sparringMutation(kind,extra,recovering=false){
 }
 function sparringQuizModal(html){
   showModal('<div class="tc-sparring-quiz"><div class="tc-dialog-heading"><small><span data-quiz-clock></span></small><button type="button" data-dismiss>返回戰場</button></div>'+html+'</div>',{quiz:true});
+  $('[data-modal]').scrollTop=0;
+  $('[data-modal] .tc-dialog').scrollTop=0;
   updateClock();
 }
 function paintSparringQuestion(q,review=null){
@@ -2594,8 +2596,7 @@ async function showSparringQuestion(){
   if(busy||!canQuestion()||!sparringInput||sparringPending)return;
   const e=epoch,account=uid,round=state.quizRound;
   autoQuizKey=state.id+':'+round;
-  if(state.question&&state.question.id!==sparringQuestion?.id){sparringQuestion=state.question;sparringRound=round;paintSparringQuestion(sparringQuestion);return;}
-  if(state.question&&state.question.id===sparringQuestion?.id&&!state.review){paintSparringQuestion(sparringQuestion);return;}
+  if(state.question&&state.question.id!==state.review?.questionId){sparringQuestion=state.question;sparringRound=round;paintSparringQuestion(sparringQuestion);return;}
   sparringQuestion=null;sparringRound=round;
   busy=true;updateControls();
   sparringQuizModal('<div class="tc-sparring-loading text-center" data-sparring-loading><div class="cyber-loader mx-auto mb-6"></div><h3 class="text-xl font-bold mt-6 text-cyan-400 animate-pulse font-sci">雲端大腦運算中</h3><p class="text-xs text-gray-400 mt-2" data-qy-learning-status="generating" role="status" aria-live="polite">正在生成題目…</p></div>');
