@@ -224,3 +224,10 @@
 @media(orientation:portrait),(max-width:620px){
  #page-path .path-stage-detail{position:static;top:auto}
 }
+
+#page-path .path-mode-intro{margin:2px 0;font-size:11px;line-height:1.5;text-align:left;color:#e7d3ac;overflow-wrap:anywhere}
+#page-path .path-promotion{display:grid;gap:5px;width:min(100%,240px);text-align:center;color:#e9d0a1;flex:none}
+#page-path .path-promotion small{font-size:11px}
+#page-path .path-promotion button{font:inherit;font-size:15px;font-weight:700;color:#2b2013;background:linear-gradient(135deg,#f9dca0,#b88943);border:1px solid #f6dfa4;border-radius:6px;padding:8px;cursor:pointer;box-shadow:0 0 12px #e0bb6870}
+#page-path .path-promotion button:disabled{opacity:.55;cursor:default;box-shadow:none}
+@media(orientation:portrait),(max-width:620px){#page-path .path-promotion{grid-column:1/-1;width:100%}}
