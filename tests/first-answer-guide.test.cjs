@@ -228,7 +228,40 @@ test('tutorial highlights pulse on controls and exact move/attack tiles, includi
   assert.match(css,/animation:fag-highlight-pulse 1\.2s ease-in-out infinite/);
   assert.match(css,/@keyframes fag-highlight-pulse/);
   assert.match(css,/prefers-reduced-motion:reduce\)\{#first-answer-guide \.fag-highlight\{animation:none!important/);
-  assert.match(guide,/toggleAttribute\('data-guide-map', step === 5 \|\| step === 7 \|\| step === 8\)/);
+  assert.match(guide,/toggleAttribute\('data-guide-map', !needsEndTurn\(\) && \(step === 5 \|\| step === 7 \|\| step === 8\)\)/);
   assert.match(renderer,/const pulse=reduced\?1:\(1-Math\.cos\(now\*2\*Math\.PI\/1200\)\)\/2/);
   assert.match(renderer,/!reduced&&\(guideTarget\|\|objectiveFxActive/);
+});
+
+function reachFirstAttack(h){
+  h.window.scheduleFirstAnswerGuide('new-account',true);
+  h.event('entered');h.page('battle');h.event('question');h.page('page-quiz');
+  h.event('scope-saved','page-quiz');h.event('answered');h.page('battle');
+  h.event('moved','','new-account',{x:2,y:3});
+  h.event('attack-selected');h.event('attacked','','new-account',{x:4,y:3});
+}
+test('after two confirmed attacks flash the end-turn control once, then return to the kill objective',()=>{
+  const h=harness();reachFirstAttack(h);
+  assert.match(h.layer().querySelector('h2').textContent,/擊殺這隻靈獸/);
+  h.event('attacked','','new-account',{roomId:'wrong-room'});
+  assert.match(h.layer().querySelector('h2').textContent,/擊殺這隻靈獸/);
+  h.event('attacked');
+  assert.match(h.layer().querySelector('h2').textContent,/結束回合/);
+  h.event('ended','','new-account',{roomId:'wrong-room'});
+  assert.match(h.layer().querySelector('h2').textContent,/結束回合/);
+  h.event('ended');
+  assert.match(h.layer().querySelector('h2').textContent,/擊殺這隻靈獸/);
+  h.event('attacked');h.event('attacked');
+  assert.match(h.layer().querySelector('h2').textContent,/擊殺這隻靈獸/);
+  h.event('stage-cleared','','new-account',{won:true});
+  assert.match(h.layer().querySelector('h2').textContent,/收起戰場/);
+});
+test('early confirmed victory overrides end-turn hint, and an early end resets attack count',()=>{
+  const h=harness();reachFirstAttack(h);
+  h.event('ended');h.event('attacked');
+  assert.match(h.layer().querySelector('h2').textContent,/擊殺這隻靈獸/);
+  h.event('attacked');
+  assert.match(h.layer().querySelector('h2').textContent,/結束回合/);
+  h.event('stage-cleared','','new-account',{won:true});
+  assert.match(h.layer().querySelector('h2').textContent,/收起戰場/);
 });
