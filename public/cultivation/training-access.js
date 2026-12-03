@@ -19,7 +19,8 @@ function account() {
   return accounts.get(uid);
 }
 function remember(state, highest) {
-  state.highest = Math.max(state.highest, Rules.realmScore(highest));
+  const player=data();
+  state.highest = player?.stats?.realmDungeonGateV1?.manualPromotion===true&&getMainUser()?.uid===state.uid?Rules.realmScore(Rules.score(player)):Math.max(state.highest, Rules.realmScore(highest));
   try { localStorage.setItem(cacheKey(state.uid), String(state.highest)); } catch (_) {}
   if (getMainUser()?.uid === state.uid && data()?.stats && (!data().uid || data().uid === state.uid)) {
     data().trainingAccess = Rules.record(data(), state.highest);
@@ -73,7 +74,7 @@ function sync() {
 window.getTrainingAccessScore = function () {
   const state = account();
   if (!state) return 0;
-  return Math.max(Rules.score(data()), state?.highest || 0);
+  return data()?.stats?.realmDungeonGateV1?.manualPromotion===true?Rules.score(data()):Math.max(Rules.score(data()), state?.highest || 0);
 };
 window.isTrainingPlaceUnlocked = id => {
   const place = Rules.PLACES.find(place => place.id === id);
