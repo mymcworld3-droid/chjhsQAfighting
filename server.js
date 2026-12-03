@@ -528,10 +528,10 @@ async function generateQuiz(req, res) {
     const sparringMode=req.body?.quizMode==='sparring';
     if(sparringMode){
         if(!require('./sparring-contract.cjs').ENABLED)return res.status(404).json({error:'玩家切磋尚未開放'});
-        if(Object.keys(req.body).some(k=>!['quizMode','matchId','seatId'].includes(k)))return res.status(400).json({error:'切磋出題請求格式錯誤'});
+        if(Object.keys(req.body).some(k=>!['quizMode','matchId','seatId','prefetchRound'].includes(k)))return res.status(400).json({error:'切磋出題請求格式錯誤'});
     }
     const tacticalProvider=sparringMode?{
-        prepareQuestion:(db,uid)=>sparringQuiz.prepare(db,uid,{matchId:req.body.matchId,seatId:req.body.seatId}),
+        prepareQuestion:(db,uid)=>sparringQuiz.prepare(db,uid,{matchId:req.body.matchId,seatId:req.body.seatId,...(req.body.prefetchRound!==undefined?{prefetchRound:req.body.prefetchRound}:{})}),
         commitQuestion:(db,uid,context,parsed)=>sparringQuiz.commit(db,uid,context,parsed),
         commitAdaptiveQuestion:(db,uid,context,q)=>sparringQuiz.commit(db,uid,context,q,{adaptive:true})
     }:null;
@@ -1608,7 +1608,7 @@ const httpServer = app.listen(port, () => {
 // Only this fixed, authenticated sparring payload can reach the shared quiz
 // generator through the socket. No arbitrary HTTP proxy or trusted bank target.
 async function generateSparringSocketQuestion(body,token){
-    const req={body:{quizMode:'sparring',matchId:body.matchId,seatId:body.seatId},get:name=>String(name).toLowerCase()==='authorization'?'Bearer '+token:undefined};
+    const req={body:{quizMode:'sparring',matchId:body.matchId,seatId:body.seatId,...(body.prefetchRound!==undefined?{prefetchRound:body.prefetchRound}:{})},get:name=>String(name).toLowerCase()==='authorization'?'Bearer '+token:undefined};
     let status=200,reply=null;
     const res={status(code){status=code;return this;},json(data){reply=data;return this;}};
     try{await generateQuiz(req,res);}
