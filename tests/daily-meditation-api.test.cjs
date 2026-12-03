@@ -167,3 +167,22 @@ test('a fifteen-star voucher can immediately draw in the same permanent pool and
   assert.equal(result.drawTickets,0);assert.equal(result.balance,gold);assert.equal(result.result.results[0].pity,true);assert.equal(result.result.results[0].paid,0);
 });
 module.exports={fixture,complete,friend};
+
+test('a stale next request cannot skip a newer answered question; session and date are verified',async()=>{
+ const f=fixture();const first=await ready(f,(await f.service.start('u1')).session);
+ const envelope={date:first.date,runId:first.runId,questionId:first.question.id};
+ f.advance(1000);await f.service.answer('u1',{...envelope,choice:0,activeMs:500});
+ const second=await ready(f,(await f.service.next('u1',envelope)).session);
+ f.advance(1000);await f.service.answer('u1',{date:second.date,runId:second.runId,questionId:second.question.id,choice:0,activeMs:500});
+ const replay=await f.service.next('u1',envelope);assert.equal(replay.session.index,1);assert.equal(replay.session.questionAnswered,true);
+ await assert.rejects(f.service.next('u1',{...envelope,runId:'other'}),/場次已更新/);
+ await assert.rejects(f.service.next('u1',{...envelope,questionId:'forged'}),/題目已更新/);
+ await assert.rejects(f.service.finish('u1',{date:'2026-10-15',runId:first.runId}),/已跨日/);
+ await assert.rejects(f.service.answer('u1',{...envelope,date:'2026-10-15',choice:0,activeMs:500}),/已跨日/);
+});
+test('meditation settlement banks cultivation at an unpromoted realm boundary',async()=>{
+ const f=fixture({stats:{totalScore:79,gold:0,realmDungeonGateV1:{version:2,manualPromotion:true,highestScore:20,reserve:0}}});
+ const result=await complete(f);assert.equal(result.economy.score,79);
+ assert.ok(result.economy.realmGate.reserve>=2);assert.equal(result.economy.realmGate.highestScore,20);
+ assert.deepEqual(result.economy.realmGate,f.user().stats.realmDungeonGateV1);
+});
