@@ -15,7 +15,7 @@ function harness(initial = {}) {
       getClientRects() { return this.hidden ? [] : [{}]; },
       closest() { return null; },
       getBoundingClientRect() { return { left: 20, top: 120, right: 190, bottom: 165, height: 50 }; },
-      setAttribute() {}, focus() {}, remove() { if (layer === this) layer = null; },
+      setAttribute() {}, toggleAttribute() {}, focus() {}, remove() { if (layer === this) layer = null; },
       querySelector(selector) {
         if (!children.has(selector)) children.set(selector, element(selector));
         return children.get(selector);
@@ -219,4 +219,16 @@ test('progress saved during an uncompleted battle does not falsely skip the figh
   h.window.scheduleFirstAnswerGuide('new-account',false);
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step,8);
   assert.equal(h.layer(),null,'must first re-enter the ongoing battlefield');
+});
+
+test('tutorial highlights pulse on controls and exact move/attack tiles, including an idle attack map', () => {
+  const css=read('styles/first-visit.css');
+  const renderer=read('cultivation/tactical-renderer.js');
+  const guide=read('cultivation/first-answer-guide.js');
+  assert.match(css,/animation:fag-highlight-pulse 1\.2s ease-in-out infinite/);
+  assert.match(css,/@keyframes fag-highlight-pulse/);
+  assert.match(css,/prefers-reduced-motion:reduce\)\{#first-answer-guide \.fag-highlight\{animation:none!important/);
+  assert.match(guide,/toggleAttribute\('data-guide-map', step === 5 \|\| step === 7 \|\| step === 8\)/);
+  assert.match(renderer,/const pulse=reduced\?1:\(1-Math\.cos\(now\*2\*Math\.PI\/1200\)\)\/2/);
+  assert.match(renderer,/!reduced&&\(guideTarget\|\|objectiveFxActive/);
 });
