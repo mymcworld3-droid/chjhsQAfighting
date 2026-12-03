@@ -153,3 +153,31 @@ test('stalled realtime sword frames keep subsequent motion on the same presentat
   assert.equal(follow.started,pending[0].started+cast.duration);
   assert.ok(A.playbackProgress(pending[0],1316-pending[0].started)<.25,'frame stall cannot jump over sword release');
 });
+
+test('turn-based shared quiz revisions cannot hide combat moves, skill effects or damage',()=>{
+  const Q=require('../sparring-quiz-rules.cjs'),View=require('../sparring-battle-view.cjs');
+  const h=fixture('sword-wind'),match={...h.match,status:'pending',settings:S.normalizeSettings({battleMode:'turnBased'})};
+  const s=Q.initial(match,at);
+  // These outer-only increments model shared question leases / generation /
+  // attachments, which intentionally do not touch the tactical board clock.
+  s.revision+=40;
+  Q.answer(s,'u1',true,at);Q.answer(s,'u1',true,at);
+  Q.answer(s,'u2',true,at);Q.answer(s,'u2',true,at);
+  const view=(uid='u1')=>View.project(match,s,uid,at).battle;
+  const before=view(),peerBefore=view('u2');
+  Q.command(s,'u1',s.round,{type:'move',x:2,y:3},at);
+  const moved=view(),peerMoved=view('u2');
+  assert.ok(moved.revision>Number(moved.events.at(-1).id.split(':')[0])+10);
+  const walk=scenes(before,moved);
+  assert.ok(walk.some(q=>q.kind==='move'&&q.moves.some(m=>m.uid==='u1')));
+  assert.deepEqual(walk,scenes(peerBefore,peerMoved,'u2'));
+  Q.command(s,'u1',s.round,{type:'manual',skillId:'wind-slash',x:5,y:3},at);
+  const after=view(),peerAfter=view('u2');
+  const skill=scenes(moved,after);
+  assert.ok(skill.some(q=>q.kind==='cast'&&q.skill==='wind-slash'));
+  assert.deepEqual(skill,scenes(peerMoved,peerAfter,'u2'));
+  assert.ok(skill.some(q=>q.numbers?.some(n=>n.uid==='u2'&&n.damage>0)||q.weaponTimeline?.segments.some(b=>b.hits.some(n=>n.uid==='u2'&&n.damage>0))));
+  assert.deepEqual(A.plan(after,after,'u1'),[]);
+  assert.deepEqual(A.plan(null,after,'u1'),[]);
+  assert.deepEqual(A.plan(after,{...after,revision:after.revision+1},'u1'),[]);
+});
