@@ -35,6 +35,8 @@
     return core ? (soul ? 120 : 80) : 0;
   }
   function score(player) {
+    const gate=player?.stats?.realmDungeonGateV1;
+    if(gate?.manualPromotion===true){const attained=realmScore(gate.highestScore),next=REALMS.find(v=>v>attained);return Math.max(attained,next===undefined?number(player.stats.totalScore):Math.min(number(player.stats.totalScore),next-1));}
     return Math.max(number(player?.stats?.totalScore), savedScore(player), legacyScore(player));
   }
   // Realm breakthroughs permanently add 100 max HP each after Foundation Establishment.
@@ -45,7 +47,7 @@
     return 100 * REALMS.filter(threshold => threshold >= 80 && threshold <= attained).length;
   }
   function record(player, previous = 0) {
-    return { version: 2, highestRealmScore: realmScore(Math.max(score(player), number(previous))) };
+    return { version: 2, highestRealmScore: realmScore(player?.stats?.realmDungeonGateV1?.manualPromotion===true?score(player):Math.max(score(player), number(previous))) };
   }
   function allows(player, threshold) { return score(player) >= number(threshold); }
   function activityAllows(player,id){return Object.hasOwn(ACTIVITIES,id)&&!!player?.stats&&allows(player,ACTIVITIES[id].threshold);}
