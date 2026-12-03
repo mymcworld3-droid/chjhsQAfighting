@@ -253,7 +253,8 @@
     return { date, attainedPathScore:attainedPathScore(user.stats), pathIndex: next < 0 ? path.length : next,
       pathCompleted: path.filter(q=>q.claimed).length, pathTotal: path.length,
       path: path[next] ?? null,
-      pathRows: path.map((q,i)=>({...q,sequenceLocked:!q.claimed&&i!==next,claimable:q.claimable&&i===next})),
+      // path/pathIndex remain legacy display pointers, never claim authorization.
+      pathRows: path.map(q=>({...q,sequenceLocked:false})),
       pathTicketRewards: PATH.filter(q => q.reward.weaponDungeonTicket && state.pathClaimed.includes(q.id) &&
         (state.pathTicketAmounts[q.id] || 0) < q.reward.weaponDungeonTicket).map(q => ({ ...q, supplemental: true,
           description: '已完成此仙道任務，可補領尚未領取的副本券。',
