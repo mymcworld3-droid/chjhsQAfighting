@@ -116,7 +116,7 @@
     const old=stats.realmDungeonGateV1;
     const saved=old?.version===1?([0,80,120,240,480,840,1320,1920][[0,28,68,188,428,788,1268,1868].findLastIndex(v=>number(old.highestScore)>=v)]||0):number(old?.highestScore);
     const score=Math.max(number(stats.totalScore),saved);
-    return PATH_REALMS.findLast(g=>score>=g.score)?.score||0;
+    return PATH_REALMS.findLast(g=>g.score<=1920&&score>=g.score)?.score||0;
   }
   const HISTORICAL_PATH_IDS = [...new Set([...PATH.map(q=>q.id), ...LEGACY_PATH.map(q=>q.id)])];
   const DAILY = [
@@ -233,14 +233,14 @@
     if (kind === 'path' && q.metric === 'raid' && user?.raidProgress?.['shen-qingshuang']?.firstVictoryRoomId) return Math.max(1, p.totals.raid);
     return kind !== 'path' ? p.daily.counts[q.metric] : p.totals[q.metric];
   }
-  function view(user = {}, rawState = {}, date = dateKey(), verifiedTrial = null, battleProgress = null) {
+  function view(user = {}, rawState = {}, date = dateKey(), verifiedTrial = null, battleProgress = null, immortal = false) {
     const p = normalizeProgress(user.questProgress, date), state = normalizeState(rawState, date);
     function row(q, kind, claimed = false) {
       const current = Math.min(q.target, progressValue(q, user, p, kind, date, verifiedTrial, battleProgress));
       const realmStage=kind==='path'?PATH_STAGE[q.id]:null;
-      const realmLocked=!!realmStage&&!claimed&&attainedPathScore(user.stats)<realmStage.score;
+      const realmLocked=!!realmStage&&!claimed&&(realmStage.id==='path-immortal'?!immortal||attainedPathScore(user.stats)<1920||pathPrerequisites(2640,state).length>0:attainedPathScore(user.stats)<realmStage.score);
       const locked = realmLocked || number(user?.stats?.totalScore) < q.minScore;
-      return { ...q, current, claimed, locked, ...(realmStage?{realmStage:realmStage.id,realmScore:realmStage.score,realmLocked}:{}), complete: current >= q.target, claimable: !claimed && !locked && current >= q.target };
+      return { ...q, current, claimed, locked, ...(realmStage?{realmStage:realmStage.id,realmScore:realmStage.id==='path-immortal'?1920:realmStage.score,realmLocked}:{}), complete: current >= q.target, claimable: !claimed && !locked && current >= q.target };
     }
     // Skip unavailable raid objectives while retaining completed rewards and legacy receipts.
     const available = q => q.metric !== 'raid' || q.complete || q.claimed;
