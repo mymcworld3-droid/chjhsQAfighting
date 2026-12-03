@@ -380,12 +380,17 @@ test('common quiz intersects both saved topic lists; questions, ordering and gra
   assert.equal((await h.state('u1')).players[0].stamina,10);
   assert.equal((await h.state('u2')).players[1].stamina,3);
 });
-test('empty intersection fails before any generation lease or rate-limit charge; no subject-wide fallback',async()=>{
+test('empty intersection generates easy shared foundations with identical questions and options',async()=>{
   const db=database();db.records.get('users/u1').gameSettings=focused(['向量長度']);db.records.get('users/u2').gameSettings=focused(['向量內積']);
-  const h=await setup(db),before=structuredClone([...db.records]);
-  await assert.rejects(V.prepare(db,'u1',h.inputs.u1,h.opts),/沒有交集/);
-  await assert.rejects(V.prepare(db,'u2',h.inputs.u2,h.opts),/沒有交集/);
-  assert.deepEqual([...db.records],before);
+  for(const uid of ['u1','u2'])db.records.get('users/'+uid).profile={educationLevel:'高中二年級'};
+  const h=await setup(db),ctx=await V.prepare(db,'u1',h.inputs.u1,h.opts);
+  assert.equal(ctx.subject,'數學');assert.equal(ctx.level,'高中一年級');assert.equal(ctx.difficulty,'easy');
+  assert.match(ctx.topic,/共同基礎/);assert.doesNotMatch(ctx.topic,/向量長度|向量內積/);
+  const a=await V.commit(db,'u1',ctx,{q:'共同基礎測試題',correct:'A',wrong:['B','C','D'],exp:'共同解析'},h.opts);
+  const b=(await V.prepare(db,'u2',h.inputs.u2,h.opts)).pending;
+  assert.equal(a.q,b.q);assert.deepEqual(a.opts,b.opts);assert.notEqual(a.id,b.id);
+  assert.equal((await h.answer('u1',a)).review.correct,true);
+  assert.equal((await h.answer('u2',b,'B')).review.correct,false);
 });
 test('simultaneous viewers wait for one shared generation and only the producer spends a generation receipt',async()=>{
   const h=await setup();let generated=0;const ratesBefore=[...h.db.records].filter(([k])=>k.startsWith('sparringRateLimits/')).length;
@@ -419,7 +424,8 @@ test('new round recomputes intersection while current shared questions survive e
   await h.answer('u1',q);await h.answer('u1',await h.question('u1','second'));
   await h.answer('u2',same);await h.answer('u2',await h.question('u2','second'));
   await h.end('u1');assert.equal((await h.end('u2')).round,2);
-  await assert.rejects(V.prepare(db,'u1',h.inputs.u1,h.opts),/沒有交集/);
+  const next=await V.prepare(db,'u1',h.inputs.u1,h.opts);
+  assert.equal(next.difficulty,'easy');assert.match(next.topic,/共同基礎/);
 });
 test('D1 separate instances atomically select one shared question and return identical ordered options',async()=>{
   const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
