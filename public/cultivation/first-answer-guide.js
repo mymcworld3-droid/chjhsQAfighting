@@ -17,12 +17,12 @@
     { target: '#nav-training', title: '前往修煉', text: '點選下方的「修煉」，進入兵器閣，準備裝備並升級武器。' },
     { target: '#manual-training-root [data-manual-pick-slot="0"]', title: '選擇武器槽', text: '點選「武器一」的裝備欄，開啟已持有武器的選擇清單。' },
     { target: '#manual-training-root [data-manual-pick-skill], #manual-training-root [data-manual-guide-finish]', title: '裝備武器', text: '選擇一把已持有的武器；已解鎖的招式將自動啟用。若已裝備，點選目前武器即可確認裝備。' },
-    { target: '#manual-training-root [data-manual-quick-upgrade-slot="0"]', title: '升級武器', text: '點選上方金色升級按鈕，使用靈石提升武器等級；戰鬥擊殺也能增加經驗。Lv.5 解鎖第二招，Lv.10 解鎖第三招。若靈石不足，可先閱讀升級說明，再繼續修行。' }
+    { target: '#manual-training-root [data-manual-training-screen]:not([hidden]) [data-manual-upgrade]:not(:disabled)', title: '升級武器', text: '點選武器名稱下方的金色升級按鈕，使用靈石提升武器等級；戰鬥擊殺也能增加經驗。Lv.5 解鎖第二招，Lv.10 解鎖第三招。若靈石不足，可先閱讀升級說明，再繼續修行。' }
   ];
   const endTurnGuide={target:'#tactical-combat [data-end]',title:'結束回合',text:'你已出手兩次！請點選閃動的「結束回合」，讓靈獸行動，下一回合再繼續戰鬥。'};
   const events = ['entered', 'question', 'scope-saved', 'answered', 'attack-selected', 'moved', 'attack-selected', 'attacked', 'stage-cleared', 'battle-closed', 'training-opened', 'slot-opened', 'skill-equipped', 'weapon-upgraded'];
   let account = '', roomId = '', step = 0, timer = null, layer = null, scrolledStep = -1;
-  let guidedAttacks=0, endTurnLearned=false;
+  let guidedAttacks=0, endTurnLearned=false, lastUpgradeHint='';
   const needsEndTurn=()=>step===8&&guidedAttacks>=2&&!endTurnLearned;
   const currentGuide=()=>needsEndTurn()?endTurnGuide:stages[step];
   const tutorialMove={x:2,y:3},tutorialEnemy={x:4,y:3};
@@ -121,9 +121,22 @@
       if(!visible(target)){guide=stages[11];target=document.querySelector(guide.target);}
     }else if(step===13){
       target=document.querySelector(guide.target);
-      if(!visible(target))target=document.querySelector('#manual-training-root [data-manual-quick-upgrade-slot="1"]');
+      if(!visible(target)){
+        target=document.querySelector('#manual-training-root [data-manual-training-screen]:not([hidden]) [data-manual-upgrade-help]');
+        if(visible(target))guide={title:'武器升級說明',text:'目前靈石不足或武器已達靈石升級上限。點選升級說明，了解如何累積經驗或取得靈石。'};
+        else {
+          target=document.querySelector('#manual-training-root:not(.manual-detail-active) [data-feature-book][data-armory-equipped="true"]')||
+            document.querySelector('#manual-training-root:not(.manual-detail-active) [data-feature-book]');
+          if(visible(target))guide={title:'開啟武器修煉',text:'點選武器收藏中已持有的武器，進入武器修煉頁面。'};
+          else {
+            target=document.querySelector('#manual-training-root:not(.manual-detail-active) [data-manual-collection-filter="all"]');
+            guide={title:'查看全部武器',text:'切換至全部武器，選擇一件武器進入修煉。'};
+          }
+        }
+      }
     }else target=document.querySelector(guide.target);
     if (!visible(target) || target.disabled) { hide(); return; }
+    if(step===13&&lastUpgradeHint!==guide.title){lastUpgradeHint=guide.title;scrolledStep=-1;}
     // Manual loadout cards can be below the fold on narrow phones. Bring
     // the real control into view once per stage, never every polling frame.
     if ((step === 9 || step >= 11) && scrolledStep !== step) {
