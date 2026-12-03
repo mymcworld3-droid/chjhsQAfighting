@@ -8,7 +8,7 @@ import { getFirestore, doc, updateDoc } from '../data-store.js';
 
   const FOUNDATION_SCORE = 20;
   const LEGACY_HIGH_REALM_SCORE = 150;
-  const GOLDEN_CORE_SCORE = 80;
+  const GOLDEN_CORE_SCORE = 40;
   const MIGRATION_FIELD = 'progressionMigrationV2';
   const MIGRATION_VERSION = 2;
   const PILL_FIELD = 'revivalPills';
