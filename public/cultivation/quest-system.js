@@ -57,7 +57,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     for (const id of ['quest-status', 'quest-spotlight-status']) if ($(id)) $(id).textContent = message;
     const receipt=$('quest-reward-receipt');
     if(receipt){
-      receipt.innerHTML=(rewardState?globalThis.QARewardPresentation.renderStatus(rewardState):'')+(reward?globalThis.QARewardPresentation.renderList(reward,{variant:'general'}):'');
+      receipt.innerHTML=pathVisible()?'':(rewardState?globalThis.QARewardPresentation.renderStatus(rewardState):'')+(reward?globalThis.QARewardPresentation.renderList(reward,{variant:'general'}):'');
       receipt.hidden=!receipt.innerHTML;
     }
     // A home claim stays on the home screen: inline receipt, no extra dialog.
@@ -395,7 +395,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     if ($('quest-panel')) return;
     const entry = $('quest-open');
     if (!entry) return;
-    const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = '/styles/quest-system.css?v=20261126-path-single-heading'; document.head.append(link);
+    const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = '/styles/quest-system.css?v=20261203-path-layout-receipt'; document.head.append(link);
     const dialog = document.createElement('dialog'); dialog.id = 'quest-dialog'; dialog.className = 'quest-dialog'; dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); dialog.setAttribute('aria-labelledby', 'quest-title');
     const panel = document.createElement('section'); panel.id = 'quest-panel'; panel.className = 'quest-panel'; panel.setAttribute('aria-label', '修行任務');
     panel.innerHTML = `<header class="quest-heading"><div><small id="quest-heading-kicker">宗門手札</small><h3 id="quest-title">修行任務</h3></div><div class="quest-heading-actions"><button type="button" id="quest-atlas-open" class="quest-atlas-open" hidden><i class="fa-solid fa-book-open" aria-hidden="true"></i> 境界圖錄</button><button type="button" id="quest-refresh" hidden aria-label="重試任務">重試</button><button type="button" id="quest-close" aria-label="關閉任務">✕</button></div></header>
@@ -432,7 +432,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       if (!pathMode && !dialog.open) dialog.showModal();
       updateExpanded();
       panel.querySelector('.quest-scroll').scrollTop = 0;
-      reconcileAccount(); render(); void refresh(true);
+      status(''); reconcileAccount(); render(); void refresh(true);
     }
     entry.addEventListener('click', () => openView('tasks'));
     window.openCultivationPathQuests = () => openView('path');
