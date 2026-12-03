@@ -12,7 +12,7 @@
   const REALMS=Object.freeze([
     {name:'煉氣',score:1,stage:1,exp:20},
     {name:'築基',score:20,stage:5,exp:35},
-    {name:'金丹',score:80,stage:10,exp:55},
+    {name:'金丹',score:40,stage:10,exp:55},
     {name:'元嬰',score:120,stage:20,exp:85},
     {name:'化神',score:240,stage:35,exp:120},
     {name:'煉虛',score:480,stage:55,exp:170},
