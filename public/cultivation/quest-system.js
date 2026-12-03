@@ -180,7 +180,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const unlockMarkup=modes.length?modes.map(m=>`<div class="path-unlock-item${m.unlocked?' is-unlocked':' is-locked'}"><i class="fa-solid fa-${m.icon}" aria-hidden="true"></i><span>${esc(m.name)}</span><small>${m.planned?'尚未推出':m.unlocked?'已開放':'未解鎖'}</small></div>`).join(''):'<p class="path-unlock-empty">此境界暫無新增玩法</p>';
     const introMarkup=modes.filter(m=>m.description).map(m=>`<p class="path-mode-intro"><strong>${esc(m.name)}</strong>：${esc(m.description)}</p>`).join('');
     const next=s.realmGate?.next;
-    const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 任務 ${group.claimed} / ${group.rows.length}</small><button type="button" data-path-promote="${esc(next.id)}" ${!next.ready||promoting?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}</div>`:'';
+    const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 任務 ${group.claimed} / ${group.rows.length}</small><button type="button" data-path-promote="${esc(next.id)}" ${!next.ready||promoting||busy||pendingClaims.size?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}</div>`:'';
     const rail=[...groups].reverse().map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" aria-label="${esc(g.name)}，${g.claimed}/${g.rows.length} 項已領取">${badge(g)}<span>${esc(g.name)}</span></button>`).join('');
     const rows=group.rows.map(q=>{
       const locked=q.locked||q.sequenceLocked;
@@ -228,7 +228,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     $('quest-weekly-count').textContent = weeklyReadyCount ? `${weeklyReadyCount} 項待領`
       : `${weekly.filter(q=>q.claimed).length} / ${weekly.length}`;
     $('quest-note').textContent = tab === 'path'
-      ? '完成本境界全部仙道任務並達修為門檻才能突破，突破後開啟下一境界任務。'
+      ? '完成本境界全部仙道任務並達修為門檻後，點選晉升開啟下一境界任務。'
       : tab === 'weekly'
         ? `本週 ${snapshot.weeklyKey} 起（台灣時間週一 00:00 重置）· 7 天累積，不需要天天登入。請於週末前領取已完成獎勵。`
         : `今日 ${snapshot.date} · 原有日常任務與隨機宗門委託；台灣時間每日 00:00 重置。`;
@@ -291,10 +291,10 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       if (getMainUser()?.uid !== uid) return;
       serverSnapshot = result.quests;
       const player=window.getCurrentUserData?.();
-      if(player?.stats&&result.balances?.realmDungeonGateV1){Object.assign(player.stats,result.balances);window.refreshCultivationRealmUI?.();}
-      if(player?.stats&&result.balances?.realmPathImmortalReady===true&&player.stats.realmPathImmortalReady!==true){
-        player.stats.realmPathImmortalReady=true;
-        window.dispatchEvent(new Event('xiuxian:immortals-updated'));
+      if(player?.stats&&result.balances?.realmDungeonGateV1){
+        const changed=player.stats.realmPathImmortalReady!==result.balances.realmPathImmortalReady;
+        Object.assign(player.stats,result.balances);window.refreshCultivationRealmUI?.();
+        if(changed&&result.balances.realmPathImmortalReady===true)window.dispatchEvent(new Event('xiuxian:immortals-updated'));
       }
       projectClaims();
       if(loadError){loadError=''; status('');}
@@ -399,7 +399,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       }
       serverSnapshot=result.quests;projectClaims();selectedStage=result.promotion.to;status('');
     }catch(e){status(e.message||'晉升失敗，請重試。');dirty=true;}
-    finally{busy=false;promoting=false;reconcileAccount();render();void drainClaims();}
+    finally{busy=false;promoting=false;reconcileAccount();render();if(pendingClaims.size)void drainClaims();else if(dirty)void refresh(true);}
   }
   function go(destination, q = {}) {
     const actions = {
