@@ -1230,10 +1230,11 @@ async function main(){
           assert.equal(await quick.locator('[data-seal-inspector-panel]').getAttribute('data-battle-overlay'),'inspector');
           assert.ok((await quick.locator('[data-seal-inspector-panel]').textContent()).includes('2 / 2'));
           await quick.screenshot({path:path.join(output,'seal-inspector-landscape.png')});
-          await quick.locator('[data-seal-inspector-range]').click();
-          assert.equal(await quick.locator('[data-seal-range-toggle]').textContent(),'陣眼範圍：單座');
+          assert.equal(await quick.locator('[data-seal-range-toolbar]').count(),0);
+          assert.equal(await quick.locator('[data-seal-inspector-range]').count(),0);
+          await quick.locator('[data-seal-inspector-locate]').click();
           assert.equal((await read(quick)).revision,before.revision,
-            'viewing and focusing seal range must not commit a battle action');
+            'viewing and locating a seal must not commit a battle action');
           await quick.setViewportSize({width:393,height:852});
           await quick.locator('[data-seal-inspector-toggle]').click();
           await quick.locator('[data-seal-inspector-select]').first().click();
