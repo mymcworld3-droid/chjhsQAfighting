@@ -323,7 +323,7 @@ function paint(message='',{kind=''}={}){
   if(message)showManualToast(message,kind);
   // An existing starter skill may already be equipped by the server.
   // The optional completion action always rechecks authoritative manual state.
-  if(window.firstAnswerGuideStep?.(loadedFor)===12&&current?.equipped?.length){
+  if(!Array.isArray(current?.weaponIds)&&window.firstAnswerGuideStep?.(loadedFor)===12&&current?.equipped?.length){
     const picker=root.querySelector('[data-manual-picker]');
     if(picker&&!picker.querySelector('[data-manual-guide-finish]')){
       const button=document.createElement('button');
@@ -416,6 +416,8 @@ async function sendQueuedWeaponChanges(){
     weaponServerState=state;loadedFor=job.uid;lastFetch=Date.now();blockedDungeonEquip=null;
     window.setCurrentTacticalManualState?.(state,job.uid);
     window.dispatchEvent(new CustomEvent('xiuxian:manual-loadout-updated',{detail:{equipped:state.equipped}}));
+    if(job.index===0&&job.weaponId&&state.weaponIds?.[0]===job.weaponId&&state.library?.some(book=>book.id===job.weaponId&&book.owned&&book.skills?.some(skill=>skill.unlocked&&state.equipped?.includes(skill.id))))
+      tutorialManualEvent('skill-equipped',{verified:true,weaponId:job.weaponId,skillIds:[...state.equipped]});
   }catch(error){
     if(job!==weaponRequest||job.epoch!==weaponEpoch||getMainUser()?.uid!==job.uid)return;
     failure=error.message||'武器同步失敗';
@@ -655,7 +657,9 @@ function boot(){
         if(Array.isArray(current.weaponIds)){
           if(slot>=2)return;
           selectedLoadout=slot;pickerTrigger=button;pickerSlot=slot;
-          paint();return;
+          paint();
+          if(slot===0){tutorialManualEvent('slot-opened');window.refreshFirstAnswerGuide?.();}
+          return;
         }
         const filled=current.loadouts?.[selectedLoadout]?.skillIds?.length||0;
         const targetSlot=Math.min(slot,filled);
@@ -680,6 +684,20 @@ function boot(){
       if(!Number.isInteger(slot)||slot<0||slot>=2||
         !current?.library?.some(book=>book.owned&&book.id===weaponId))return;
       if(current.weaponIds?.includes(weaponId)){
+        const uid=getMainUser()?.uid;
+        if(slot===0&&window.firstAnswerGuideStep?.(uid)===12){
+          button.disabled=true;
+          void request('/api/tactical/manuals').then(server=>{
+            if(getMainUser()?.uid!==uid)return;
+            if(server.weaponIds?.[0]!==weaponId||!server.library?.some(book=>book.id===weaponId&&book.owned&&book.skills?.some(skill=>skill.unlocked&&server.equipped?.includes(skill.id)))){
+              paint('尚未確認武器及招式，請重新選擇。');return;
+            }
+            weaponServerState=server;current=withPendingWeaponChoices(server);loadedFor=uid;
+            tutorialManualEvent('skill-equipped',{verified:true,weaponId,skillIds:[...server.equipped]});
+            closeManualPicker();paint();
+          }).catch(error=>{if(getMainUser()?.uid===uid)paint(error.message);});
+          return;
+        }
         closeManualPicker();paint();return;
       }
       selectedLoadout=slot;closeManualPicker();
