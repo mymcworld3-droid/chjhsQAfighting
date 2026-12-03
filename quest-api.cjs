@@ -75,9 +75,11 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
           : snapshot.daily.find(q => q.id === request.id);
         if (!q || q.id !== request.id || !q.claimable) throw error('任務尚未完成，請先達成目標');
         reward = q.reward;
+        // Include the just-verified receipt in the same atomic breakthrough calculation.
+        if(request.kind==='path'&&!duplicate)state.pathClaimed.push(request.id);
         const patch = {
           'stats.gold': Math.max(0, Number(user.stats?.gold) || 0) + reward.gold,
-          ...RealmGate.patch(user.stats,Math.max(0, Number(user.stats?.totalScore) || 0) + reward.cultivation,dungeonPointer)
+          ...RealmGate.patch(user.stats,Math.max(0, Number(user.stats?.totalScore) || 0) + reward.cultivation,dungeonPointer,state)
         };
         user.stats = { ...(user.stats || {}), gold: patch['stats.gold'], totalScore: patch['stats.totalScore'],
           ...(patch['stats.realmDungeonGateV1']?{realmDungeonGateV1:patch['stats.realmDungeonGateV1']}:{}) };
@@ -93,7 +95,6 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
           user.materialSystem = { ...(user.materialSystem || {}), inventory: { ...(user.materialSystem?.inventory || {}), [id]: quantity } };
         }
         if (request.kind === 'path') {
-          if (!duplicate) state.pathClaimed.push(request.id);
           Object.assign(state, rules.normalizeState(state, date));
         } else if (request.kind === 'commission') state.commissionClaimed.push(request.id);
         else if (request.kind === 'weekly') {
@@ -107,7 +108,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
       }
     }
     if (stateChanged) tx.set(stateRef, state);
-    return { ok: true, awarded, reward, quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer),realmGate:RealmGate.status(user.stats,dungeonPointer)},
+    return { ok: true, awarded, reward, quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer),realmGate:RealmGate.status(user.stats,dungeonPointer,state)},
       ...(dungeonProgress ? { weaponDungeonTickets: dungeonProgress.tickets } : {}),
       balances: { gold: Math.max(0, Number(user.stats?.gold) || 0), totalScore: Math.max(0, Number(user.stats?.totalScore) || 0) },
       materials: Object.fromEntries(['raid-refine-key-ii', 'raid-refine-key-iii'].map(id => [id, Math.max(0, Number(user.materialSystem?.inventory?.[id]) || 0)])) };
