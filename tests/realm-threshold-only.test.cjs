@@ -4,11 +4,12 @@ const M=require('../realm-threshold-migration.cjs'),G=require('../realm-dungeon-
 const Q=require('../public/cultivation/quest-rules.js'),A=require('../public/cultivation/training-access-rules.js');
 const all={pathClaimed:Q.PATH.map(q=>q.id)};
 const p=clears=>({weaponDungeonV1:{clears:[clears]}});
-test('only thresholds changed: original dungeon conditions and immediate reserve release remain',()=>{
+test('dungeon objectives remain normal tasks and their receipt releases reserve',()=>{
  assert.deepEqual(Q.DUNGEON_GATES.map(x=>[x.score,x.clears]),[[80,1],[120,3],[240,6],[480,10],[840,15],[1320,21],[1920,28]]);
  assert.equal(G.apply({totalScore:19},20,p(0),all).score,20);
- const r=G.apply({totalScore:79},90,p(0),all);assert.equal(r.score,79);assert.equal(r.state.reserve,11);
- assert.equal(G.apply({totalScore:79,realmDungeonGateV1:r.state},79,p(1),all).score,90);
+ const pending={pathClaimed:all.pathClaimed.filter(id=>id!=='path-weapon-dungeon-first')};
+ const r=G.apply({totalScore:79},90,p(1),pending);assert.equal(r.score,79);assert.equal(r.state.reserve,11);
+ assert.equal(G.apply({totalScore:79,realmDungeonGateV1:r.state},79,p(0),all).score,90);
 });
 test('old permanent gate/access receipts retain their corresponding realm',()=>{
  assert.equal(G.status({totalScore:10,realmDungeonGateV1:{version:1,highestScore:68}},p(0),all).next.realm,'化神');
