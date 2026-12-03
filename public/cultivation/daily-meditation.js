@@ -3,13 +3,11 @@ import './question-presentation.js';
 import {stoneCostMarkup} from './spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './daily-meditation-rules.js';
 import './daily-meditation-rewards.js';
-import './nascent-growth.js';
 import { getMainUser, authenticatedMainFetch } from './data/project-repository.js';
 
 (function () {
   'use strict';
   const Rules = globalThis.QADailyMeditationRules;
-  const Growth = globalThis.QANascentGrowth;
   const node = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const uid = () => getMainUser()?.uid || '';
@@ -68,12 +66,8 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     const player=userData();if(!value||!player||uid()!==account)return;
     player.stats ||= {};player.stats.gold=value.gold;player.stats.totalScore=value.score;
     if(value.realmGate)player.stats.realmDungeonGateV1=value.realmGate;
-    player.soulboundDrawTickets=value.drawTickets;
-    if(value.growthState)Growth.apply(player,value.growthState);
-    if(value.raidTickets){player.raidTickets=value.raidTickets;window.dispatchEvent(new CustomEvent('xiuxian:raid-tickets-updated',{detail:{uid:account,ticketState:value.raidTickets}}));}
     window.updateUIStats?.();window.refreshCultivationRealmUI?.();
     window.dispatchEvent(new CustomEvent('xiuxian:stats-updated',{detail:{source:'daily-meditation'}}));
-    window.dispatchEvent(new CustomEvent('xiuxian:soulbound-tickets-updated'));
   }
   function panelState() {
     const id=uid(), player=userData();
@@ -194,9 +188,8 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
   }
   function rewardParts(reward,compact=false) {
     const parts=[['gold',reward.gold+' 靈石']];
-    if(reward.fragments)parts.push(['nascent-soul-essence',(compact?'碎精':'元嬰碎精')+' ×'+reward.fragments]);
-    if(reward.raidTickets)parts.push(['raid-ticket',(compact?'團本券':'團本入場券')+' ×'+reward.raidTickets]);
-    if(reward.drawTickets)parts.push(['draw-ticket',(compact?'抽獎券':'本命法器抽獎券')+' ×'+reward.drawTickets]);
+    if(reward.cultivation)parts.push(['cultivation','修為 ×'+reward.cultivation]);
+    if(reward.weaponDungeonTicket)parts.push(['weapon-dungeon-ticket','副本券 ×'+reward.weaponDungeonTicket]);
     return parts;
   }
   function rewardMarkup(reward) {
@@ -209,7 +202,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     const result=state.record?.lastResult || {};
     const personalTotal=state.personalTotal || (state.completed?result.total:session?.total) || QUESTION_TOTAL;
     let html=state.completed?'':'<button type="button" class="dm-action dm-start" id="dm-start" '+(busy?'disabled aria-busy="true"':'')+'><span class="dm-start-symbol" aria-hidden="true">✦</span><span class="dm-start-label">'+(busy?'正在入定…':state.session?'繼續今日閉關':'開始閉關')+'</span><svg class="dm-start-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>';
-    html+=summary([['我的星星',state.personalStars+' / '+personalTotal,'gold'],['好友共修',state.stars+' / 15','jade'],['連續閉關',(state.record?.streak||0)+' 日','blue'],['本命抽獎券',(state.drawTickets||0)+' 張','violet']]);
+    html+=summary([['我的星星',state.personalStars+' / '+personalTotal,'gold'],['好友共修',state.stars+' / 15','jade'],['連續閉關',(state.record?.streak||0)+' 日','blue'],['累計閉關',(state.record?.totalDays||0)+' 日','violet']]);
     const nextMilestone=state.milestones.find(step=>step.stars>state.stars);
     html+='<div class="dm-star-heading"><h3 class="dm-section-title">同門聚星</h3><span class="dm-star-total">★ <strong>'+state.stars+'</strong> / 15</span></div>';
     html+='<p class="dm-star-hint">'+(state.coopSyncPending?'今日個人獎勵已入帳，正在同步共修星數與可領獎勵。':!state.completed?'完成自己的'+(personalTotal===5?'五題素養題':'三題閉關')+'後，即可點擊達標的星星領獎。':nextMilestone?'再集 '+(nextMilestone.stars-state.stars)+' 星，解鎖 '+nextMilestone.stars+' 星獎勵。':state.milestones.some(step=>step.claimable)?'共修進度已滿，點擊亮起的星星領取獎勵。':'今日共修獎勵已全數領取。')+'</p>';
@@ -221,9 +214,9 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
       const label=esc(step.stars+' 星，'+status+'，'+rewardParts(step.reward).map(([,text])=>text).join('、'));
       return '<section class="dm-milestone'+(reached?' is-reached':'')+(step.claimed?' is-claimed':'')+(step.claimable?' is-claimable':'')+'"><button type="button" class="dm-checkpoint" data-dm-claim="'+step.stars+'" aria-label="'+label+'" title="'+label+'" '+(!step.claimable||busy?'disabled':'')+'><span aria-hidden="true">'+(step.claimed?'✓':'★')+'</span></button><strong>'+step.stars+' 星</strong><div class="dm-milestone-rewards">'+rewardMarkup(step.reward)+'</div><small>'+status+'</small>'+globalThis.QARewardPresentation.renderStatus(step.claimed?'claimed':step.claimable?'pending':'obtainable')+'</section>';
     }).join('')+'</div></div>';
-    html+='<p class="dm-note">自己與互為好友的同門，答對一題各得一星；達到節點即可領獎，每日最多十五星。好友稍後出關仍會增加進度。元嬰碎精與本命法器抽獎券可提前累積，金丹境開放抽取。團本券已滿時，該券折為額外靈石。</p>';
+    html+='<p class="dm-note">自己與互為好友的同門，答對一題各得一星；達到節點即可領獎，每日最多十五星。好友稍後出關仍會增加進度。共修可獲得靈石、修為及武器副本券；副本券可提前累積，築基後使用。獎勵副本券不受每日自然補充上限限制。</p>';
     if(state.completed){
-      html+='<h3 class="dm-section-title">今日出關 · '+state.personalStars+' 星</h3>'+summary([['答對',globalThis.QAQuestionPresentation.scoreText(state.personalStars,personalTotal),'jade'],['正確率',globalThis.QAQuestionPresentation.accuracyText(state.personalStars,personalTotal),'jade'],['作答時間',duration(result.answerTimeMs),'blue'],['個人靈石','+'+(result.gold||0),'gold'],['個人修為','+'+(result.cultivation||0),'jade'],['個人元嬰碎精','+'+(result.fragments||0),'violet']]);
+      html+='<h3 class="dm-section-title">今日出關 · '+state.personalStars+' 星</h3>'+summary([['答對',globalThis.QAQuestionPresentation.scoreText(state.personalStars,personalTotal),'jade'],['正確率',globalThis.QAQuestionPresentation.accuracyText(state.personalStars,personalTotal),'jade'],['作答時間',duration(result.answerTimeMs),'blue'],['個人靈石','+'+(result.gold||0),'gold'],['個人修為','+'+(result.cultivation||0),'jade']]);
       html+='<h3 class="dm-section-title">好友今日成績</h3><p class="dm-timing">全服每日使用同一組五題。星數優先，同星依作答時間排序。</p><table class="dm-board"><thead><tr><th>排名</th><th>同門</th><th>星數</th><th>作答時間</th></tr></thead><tbody>'+(state.rankings||[]).map(row=>'<tr'+(row.uid===uid()?' class="is-me"':'')+'><td>'+row.rank+'</td><td>'+esc(row.name)+(row.uid===uid()?'（你）':'')+'</td><td>'+row.stars+' / '+(row.total || QUESTION_TOTAL)+'</td><td>'+esc(duration(row.answerTimeMs))+'</td></tr>').join('')+'</tbody></table>';
       html+='<p class="dm-note">僅列出今日已完成閉關的好友。每日 00:00（台灣時間）重置。</p><button type="button" class="dm-action dm-action-secondary" id="dm-done">返回宗門</button>';
     }
@@ -334,13 +327,13 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     state={...old,date:record.lastDate||today(),record,completed:true,session:null,personalStars,personalTotal:record.lastResult?.total||QUESTION_TOTAL,stars,claimable:false,milestones:(old.milestones||[]).map(m=>({...m,claimable:false})),rankings:old.rankings||[],coopSyncPending:true};
     syncPanel();renderDashboard();node('dm-content')?.closest('.dm-body')?.scrollTo?.({top:0});
     // Show the committed reward even when refreshing the leaderboard is slow or offline.
-    if(result.awardedNow===true)rewardReceipt(result.record?.lastResult,{receiptId:'personal:'+result.record?.lastDate,title:'今日閉關完成',subtitle:'連續 '+(result.record?.streak||1)+' 日 · 參悟 '+(result.record?.lastResult?.stars||0)+' / '+(result.record?.lastResult?.total || QUESTION_TOTAL)+' 星'});
+    if(result.awardedNow===true)rewardReceipt({gold:result.record?.lastResult?.gold,cultivation:result.record?.lastResult?.cultivation},{receiptId:'personal:'+result.record?.lastDate,title:'今日閉關完成',subtitle:'連續 '+(result.record?.streak||1)+' 日 · 參悟 '+(result.record?.lastResult?.stars||0)+' / '+(result.record?.lastResult?.total || QUESTION_TOTAL)+' 星'});
     try{await refresh({force:true});renderDashboard();}catch(error){lastStatusAt=0;notify('今日閉關已結算；共修進度尚未同步，可按重新同步。');}
   });}
   async function claim(stars) {await task(async()=>{
     const result=await request('claim',{stars,date:state.date});state=result;lastStatusAt=Date.now();applyEconomy(result.economy);renderDashboard();
     if(result.claimedNow){
-      rewardReceipt(result.reward,{receiptId:'coop:'+result.date+':'+stars,stars,title:stars===15?'共修圓滿 · 獎勵入袋':'共修獎勵入袋',subtitle:'同門聚星 · '+stars+' 星達成',note:result.reward?.convertedRaidGold?'團本入場券已滿，已折為 '+result.reward.convertedRaidGold+' 靈石。':''});
+      rewardReceipt(result.reward,{receiptId:'coop:'+result.date+':'+stars,stars,title:stars===15?'共修圓滿 · 獎勵入袋':'共修獎勵入袋',subtitle:'同門聚星 · '+stars+' 星達成',note:result.reward?.weaponDungeonTicket?'武器副本券已入帳，築基後可使用。':''});
     }
     notify(result.claimedNow?'已領取 '+stars+' 星共修獎勵。':'此節點今日已領取。');
   });}
