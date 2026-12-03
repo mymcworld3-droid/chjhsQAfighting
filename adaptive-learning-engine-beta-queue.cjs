@@ -513,7 +513,8 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
        const desired=score+cultivation;
        if(g.correct){
         const pointer=RealmGate.needsRead(stats,desired)?await read(tx,db.collection('tacticalBattlePlayers').doc(owner)):null;
-        Object.assign(patch,RealmGate.patch(stats,desired,pointer));
+        const quests=RealmGate.needsRead(stats,desired)?await read(tx,db.collection('questStates').doc(owner)):null;
+        Object.assign(patch,RealmGate.patch(stats,desired,pointer,quests||{}));
        }else patch['stats.totalScore']=score;
        reward={cultivation,gold};
        // Incorrect adaptive answers still do not deduct resources. Mastery
