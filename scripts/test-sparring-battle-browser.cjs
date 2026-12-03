@@ -44,6 +44,10 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
       // The existing trial CSS intentionally permits different left/right widths.
       // Compare each physical control against the actual trial at this viewport.
       for(const key of ['energy','action','end','quiz'])for(const field of ['x','y','w','h','right','bottom'])assert.ok(Math.abs(layout[key][field]-baseline[i][key][field])<2,JSON.stringify({key,field,sparring:layout[key],trial:baseline[i][key]}));
+      await v.locator('#tactical-combat [data-pair-entry="0"] [data-choice]:enabled').first().waitFor();
+      await v.screenshot({path:path.join(output,i?'sparring-quiz-landscape.png':'sparring-quiz-portrait.png')});
+      // Temporarily return to the arena to inspect the readonly loadout.
+      await v.locator('#tactical-combat .tc-dialog-heading [data-dismiss]').click();
       await v.locator('#tactical-combat [data-loadout-toggle]').click();
       assert.match(await v.locator('#tactical-combat [data-loadout-menu]').textContent(),/本場配置已鎖定/);
       assert.equal(await v.locator('#tactical-combat [data-loadout-menu] button').count(),0);
@@ -78,11 +82,10 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
     console.log('B19 actual browser lost answer response replayed once');
     await y.waitForFunction(()=>document.querySelector('[data-sp-vital="opponent"]').textContent.includes('體力 6/10'));
     assert.equal(await y.locator('#tactical-combat [data-qy-verdict]').count(),0,'peer review remains private');
-    await x.locator('#tactical-combat [data-next-pair-question]').click();
-    await x.locator('#tactical-combat [data-choice]').first().waitFor();
+    await x.locator('#tactical-combat [data-pair-entry="1"] [data-choice]:enabled').first().waitFor();
     await x.locator('#tactical-combat [data-choice]').filter({hasText:'3'}).click();
     await x.locator('#tactical-combat [data-qy-verdict="correct"]').waitFor();
-    await x.locator('#tactical-combat [data-modal] .tc-primary[data-dismiss]').click();
+    await x.locator('#tactical-combat [data-modal]').waitFor({state:'hidden'});
     await x.waitForFunction(()=>!document.querySelector('#tactical-combat [data-end]').disabled);
     // Original station handlers remain in use, now backed by B9 commands.
     await x.evaluate(()=>document.querySelector('#tactical-combat [data-weapon-choice]').click());
