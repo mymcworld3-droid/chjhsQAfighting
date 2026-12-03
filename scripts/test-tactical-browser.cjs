@@ -39,7 +39,7 @@ async function main(){
   for(const action of ['state','move','attack'])app.post('/api/sparring/realtime/'+action,require('../sparring-realtime-api.cjs').createHandler({action,enabled:true,resolveA:()=>({db:sparringDb}),verify:verifySparring}));
   for(const action of ['state','answer','command'])app.post('/api/sparring/quiz/'+action,require('../sparring-quiz-api.cjs').createHandler(action,{enabled:true,resolveA:()=>({db:sparringDb}),verify:verifySparring}));
   app.post('/api/generate-quiz',(req,res,next)=>{if(req.body.quizMode!=='sparring')return next();
-    void(async()=>{try{const uid=await verifySparring(req),ctx=await sparringQuiz.prepare(sparringDb,uid,{matchId:req.body.matchId,seatId:req.body.seatId});
+    void(async()=>{try{const uid=await verifySparring(req),ctx=await sparringQuiz.prepare(sparringDb,uid,{matchId:req.body.matchId,seatId:req.body.seatId,...(req.body.prefetchRound!==undefined?{prefetchRound:req.body.prefetchRound}:{})});
       const q=ctx.pending||await sparringQuiz.commit(sparringDb,uid,ctx,{q:'QA '+uid+' 第 '+ctx.index+' 題：1+2=?',correct:'3',wrong:['1','2','4'],exp:'1+2=3'});
       res.json({tacticalQuestion:q});
     }catch(e){res.status(e.status||500).json({error:e.message});}})();
