@@ -10,9 +10,11 @@
  const modes=Object.freeze([
   {stage:'path-qi-five',name:'問道試煉',icon:'khanda',threshold:0},
   {stage:'path-qi-five',name:'武器修煉',icon:'book-open',threshold:0},
-  {stage:'path-qi-five',name:'武器副本',icon:'mountain',threshold:0},
+  {stage:'path-foundation',name:'武器副本',icon:'mountain',threshold:20},
   {stage:'path-qi-five',name:'每日閉關',icon:'yin-yang',threshold:0},
   {stage:'path-foundation',name:'鬥法論道',icon:'shield-halved',threshold:20},
+  {stage:'path-golden',name:'魔域',icon:'fire',threshold:80},
+  {stage:'path-golden',name:'沙盒探索',icon:'compass',threshold:80},
   {stage:'path-mahayana',name:'五仙問鼎',icon:'crown',threshold:1320,currentScoreOnly:true}
  ].map(Object.freeze));
  function unlocks(stage,{score=0,accessScore=score}={}){
@@ -20,17 +22,13 @@
  }
  function journey(snapshot,catalog){
   const byId=new Map((snapshot?.pathRows||[snapshot?.path].filter(Boolean)).map(q=>[q.id,q]));
-  const groups=[];let pending=[];
-  for(const q of catalog||[]){
-   pending.push(q.id);
-   const m=milestones.find(item=>item[0]===q.id);
-   if(!m)continue;
-   const rows=pending.map(id=>byId.get(id)).filter(Boolean);
-   if(rows.length)groups.push({id:m[0],name:m[1],realmIcon:m[2],target:q.target,rows,
-    claimed:rows.filter(q=>q.claimed).length,done:rows.every(q=>q.claimed)});
-   pending=[];
+  const groups=[];
+  for(const m of milestones){
+   const rows=[...byId.values()].filter(q=>q.realmStage===m[0]);
+   if(rows.length)groups.push({id:m[0],name:m[1],realmIcon:m[2],target:rows[0].realmScore,rows,
+    locked:rows.some(q=>q.realmLocked),claimed:rows.filter(q=>q.claimed).length,done:rows.every(q=>q.claimed)});
   }
-  const active=groups.find(g=>g.rows.some(q=>q.id===snapshot?.path?.id))||groups.at(-1)||null;
+  const active=groups.find(g=>!g.locked&&!g.done)||groups.filter(g=>!g.locked).at(-1)||groups[0]||null;
   return {groups,activeId:active?.id||null};
  }
  return Object.freeze({journey,unlocks});
