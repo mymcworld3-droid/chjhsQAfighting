@@ -3506,6 +3506,10 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
 
     const nextStepButton = document.getElementById('btn-next-step');
     if (nextStepButton && soloSession.active) nextStepButton.innerText = `下一題 (目前連對: ${stats.currentStreak})`;
+    const cultivationDelta = stats.totalScore - scoreBeforeAnswer;
+    const projected = window.XianxiaQuestRules?.projectPathCultivation?.({...stats,totalScore:scoreBeforeAnswer},stats.totalScore);
+    // Display the capped value while the raw gain is submitted; the server owns the reserve receipt.
+    if(projected)stats.totalScore=projected.score;
     const newRank = calculateRankFromScore(stats.totalScore || 0);
     if (newRank > stats.rankLevel) stats.rankLevel = newRank;
 
@@ -3514,9 +3518,8 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
     // Neutral answers (no reward, cultivation loss, or persistent shield change)
     // stay local until the next reward. A report explicitly saves its last answer
     // before the API can calculate a trusted refund.
-    const shouldSaveAnswer = isCorrect || (learningRules && userIdx >= 0) || stats.totalScore !== scoreBeforeAnswer ||
+    const shouldSaveAnswer = isCorrect || (learningRules && userIdx >= 0) || cultivationDelta !== 0 ||
         !!stats.goldenCoreShield !== shieldBeforeAnswer || !!quiz?.adaptive;
-    const cultivationDelta = stats.totalScore - scoreBeforeAnswer;
     const recoveryCoreGain = cultivationReward.recoveryBonusGain;
     const originalGoldenMessage = cultivationReward.goldenCoreMessage;
     const answerUser = auth.currentUser;
@@ -3558,13 +3561,18 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
                 cultivationReward.learningMessage = verifiedLearning.message || '';
                 cultivationReward.recoveryBonusGain = verifiedLearning.recovery ? recoveryCoreGain : 0;
                 if (recoveryCoreGain) cultivationReward.goldenCoreMessage = verifiedLearning.recovery ? originalGoldenMessage : '';
+                // Never submit a stale or locally constructed promotion receipt.
+                for(const key of ['realmDungeonGateV1','realmPathImmortalReady']){
+                  if(remote.stats?.[key]!==undefined)savedStats[key]=remote.stats[key];else delete savedStats[key];
+                }
                 savedStats.rankLevel = calculateRankFromScore(savedStats.totalScore);
+                const projectedSaved=window.XianxiaQuestRules?.projectPathCultivation?.(remote.stats,savedStats.totalScore);
                 const patch = { stats: savedStats };
                 if (isCorrect) patch.questProgress = window.XianxiaQuestRules.recordEvent(remote.questProgress, 'solo');
                 if (isCorrect && verifiedLearning.recovery)
                   patch.questProgress = window.XianxiaQuestRules.recordEvent(patch.questProgress, 'correction');
                 tx.update(ref, patch);
-                return savedStats;
+                return projectedSaved&&savedStats.totalScore!==Number(remote.stats?.totalScore)?{...savedStats,totalScore:projectedSaved.score,rankLevel:calculateRankFromScore(projectedSaved.score),realmDungeonGateV1:projectedSaved.state}:savedStats;
             }).then(savedStats => {
                 if (auth.currentUser?.uid !== answerUser.uid || currentUserData?.stats !== stats) throw new Error('帳號已更換，請重新整理。');
                 Object.assign(stats, savedStats);
