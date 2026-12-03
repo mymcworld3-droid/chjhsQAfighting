@@ -106,6 +106,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
           state.weeklyKey = rules.weekKey(date);
           state.weeklyClaimed.push(request.id);
         } else state.dailyClaimed.push(request.id);
+        if(rules.pathPrerequisites(2640,state).length===0){patch['stats.realmPathImmortalReady']=true;user.stats.realmPathImmortalReady=true;}
         tx.update(userRef, patch);
         stateChanged = true;
         awarded = true;
