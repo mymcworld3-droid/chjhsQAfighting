@@ -28,8 +28,8 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     if(rows.some(q=>!q.claimed&&paid(q,'path','path'))){
       const updated=rows.map(q=>mark(q,'path','path'));
       const next=updated.findIndex(q=>!q.claimed);
-      view.pathRows=updated.map((q,index)=>({...q,sequenceLocked:!q.claimed&&index!==next,
-        claimable:!q.claimed&&!q.locked&&q.complete&&index===next}));
+      view.pathRows=updated.map(q=>({...q,sequenceLocked:false,
+        claimable:!q.claimed&&!q.locked&&q.complete}));
       view.path=view.pathRows[next]||null;
       view.pathIndex=next<0?updated.length:next;
       view.pathCompleted=updated.filter(q=>q.claimed).length;
@@ -74,7 +74,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const add = (quests, kind) => (quests || []).forEach(q => {
       if (q && !q.claimed && !q.locked) candidates.push({ q, kind });
     });
-    add([snapshot.path, ...(snapshot.pathTicketRewards || [])], 'path');
+    add([...(snapshot.pathRows||[snapshot.path]), ...(snapshot.pathTicketRewards || [])], 'path');
     if (snapshot.date === window.XianxiaQuestRules.dateKey()) {
       add(snapshot.daily, 'daily'); add(snapshot.commissions, 'commission');
     }
@@ -134,7 +134,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   function syncQuestIndicator() {
     const ready = q => q?.claimable && !q.claimed && !q.locked;
     const current = account === getMainUser()?.uid ? snapshot : null;
-    const pathReady = !!current && (!!ready(current.path) || !!current.pathTicketRewards?.some(ready));
+    const pathReady = !!current && (!!(current.pathRows||[current.path]).some(ready) || !!current.pathTicketRewards?.some(ready));
     const dailyReady = !!current && current.date === window.XianxiaQuestRules.dateKey() &&
       [...current.daily,...(current.commissions||[])].some(ready);
     const weeklyReady = !!current && current.weeklyKey === window.XianxiaQuestRules.weekKey()
@@ -183,7 +183,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 任務 ${group.claimed} / ${group.rows.length}</small><button type="button" data-path-promote="${esc(next.id)}" ${!next.ready||promoting||busy||pendingClaims.size?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}</div>`:'';
     const rail=[...groups].reverse().map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" aria-label="${esc(g.name)}，${g.claimed}/${g.rows.length} 項已領取">${badge(g)}<span>${esc(g.name)}</span></button>`).join('');
     const rows=group.rows.map(q=>{
-      const locked=q.locked||q.sequenceLocked;
+      const locked=q.locked;
       const label=q.claimed?'已領取':q.realmLocked?'境界未解鎖':locked?'尚未開啟':q.claimable?'領取獎勵':q.metric==='story'?'觀看劇情':'前往修行';
       const progress=Math.min(100,Math.max(0,Math.round(Number(q.current)/Math.max(1,Number(q.target))*100)));
       return `<article class="path-task${q.claimed?' is-done':q.claimable?' is-ready':locked?' is-locked':''}">
@@ -228,7 +228,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     $('quest-weekly-count').textContent = weeklyReadyCount ? `${weeklyReadyCount} 項待領`
       : `${weekly.filter(q=>q.claimed).length} / ${weekly.length}`;
     $('quest-note').textContent = tab === 'path'
-      ? '完成本境界全部仙道任務並達修為門檻後，點選晉升開啟下一境界任務。'
+      ? '本境界任務可自由選擇順序；全部完成並領獎、修為達標後，點選晉升開啟下一境界任務。'
       : tab === 'weekly'
         ? `本週 ${snapshot.weeklyKey} 起（台灣時間週一 00:00 重置）· 7 天累積，不需要天天登入。請於週末前領取已完成獎勵。`
         : `今日 ${snapshot.date} · 原有日常任務與隨機宗門委託；台灣時間每日 00:00 重置。`;
@@ -315,7 +315,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   }
   function claim(q, kind) {
     const uid = reconcileAccount();
-    if (!uid || !snapshot || !q?.claimable || q.claimed || q.locked || q.sequenceLocked) return;
+    if (!uid || !snapshot || !q?.claimable || q.claimed || q.locked) return;
     const date=snapshot.date, weeklyKey=snapshot.weeklyKey;
     const period=kind==='weekly'?weeklyKey:kind==='path'?'path':date;
     if((kind==='daily'||kind==='commission')&&date!==window.XianxiaQuestRules.dateKey())return void refresh(true);
@@ -503,7 +503,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       const b = e.target.closest('[data-quest-id]');
       if (!b || b.disabled || !snapshot) return;
       const kind = b.dataset.questKind;
-      const q = kind === 'path' ? [snapshot.path, ...(snapshot.pathTicketRewards || [])].find(q => q?.id === b.dataset.questId)
+      const q = kind === 'path' ? [...(snapshot.pathTicketRewards || []), ...(snapshot.pathRows||[snapshot.path])].find(q => q?.id === b.dataset.questId && !q.claimed)
         : kind === 'commission' ? (snapshot.commissions||[]).find(q=>q.id===b.dataset.questId)
         : kind === 'weekly' ? (snapshot.weekly||[]).find(q=>q.id===b.dataset.questId)
         : snapshot.daily.find(q => q.id === b.dataset.questId);
