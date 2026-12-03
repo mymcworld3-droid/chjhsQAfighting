@@ -1,13 +1,15 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const R=require('../public/cultivation/quest-rules.js'),J=require('../public/cultivation/quest-path-journey.js');
-test('journey groups every available quest exactly once and only active quest is claimable',()=>{
+test('journey groups every task exactly once and unlocked tasks do not depend on ordering',()=>{
  const s=R.view({stats:{totalScore:3000,totalCorrect:100}}, {}, '2026-11-26');
  const j=J.journey(s,R.PATH);
  assert.equal(j.groups.length,10);
  assert.deepEqual(j.groups.flatMap(g=>g.rows.map(q=>q.id)),s.pathRows.map(q=>q.id));
  assert.equal(j.activeId,'path-qi-five');
- assert.ok(s.pathRows.filter(q=>q.id!==s.path.id).every(q=>q.sequenceLocked&&!q.claimable));
+ assert.ok(s.pathRows.every(q=>!q.sequenceLocked));
+ assert.ok(s.pathRows.filter(q=>!q.locked&&q.complete).every(q=>q.claimable));
+ assert.ok(s.pathRows.filter(q=>q.realmLocked).every(q=>!q.claimable));
  assert.equal(s.pathTotal,s.pathRows.length);
 });
 test('completed stage remains inspectable and legacy claims preserve next quest',()=>{
