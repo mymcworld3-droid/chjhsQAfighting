@@ -39,7 +39,8 @@ test('home recommendation offers ready rewards across categories before unfinish
   assert.equal(ctx.recommendedQuest().q.id, 'daily');
   assert.equal(ctx.recommendedQuest().kind, 'daily');
   data.pathTicketRewards.push(quest('supplement', 1, 1, { claimable: true, supplemental: true }));
-  assert.equal(ctx.recommendedQuest().q.id, 'supplement');
+  assert.equal(ctx.recommendedQuest().q.id, 'daily');
+  assert.deepEqual(Array.from(ctx.optimisticSnapshot(data,new Map()).pathTicketRewards),[]);
 });
 
 test('nearest available objective wins without suggesting locked or already claimed quests', () => {
