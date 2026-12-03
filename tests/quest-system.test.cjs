@@ -57,11 +57,12 @@ test('new path excludes retired activities and only selected milestones award du
   assert.ok(rules.DAILY.every(q=>!q.reward.weaponDungeonTicket));
 });
 test('complete new chain grants eight tickets, retains existing draw tickets and prevents replay', async()=>{
-  const user=sample();user.stats.totalScore=3000;user.stats.totalCorrect=100;user.soulboundDrawTickets=7;
+  const user=sample();user.stats.totalScore=3000;user.stats.totalCorrect=100;user.soulboundDrawTickets=7;user.profile={educationLevel:'國中'};
   user.questProgress={totals:{solo:100,meditation:1,battle:5,dongtian:1}};
   user.storyProgressV1={seen:Object.fromEntries(rules.PATH.filter(q=>q.chapterId).map(q=>[q.chapterId,true]))};
   const db=fakeDb(user);withBattleProgress(db);
   let total=0;
+  db.docs.set('worldImmortals/junior__ru-xian',{uid:'u1',cohort:'junior'});
   for(const q of rules.PATH){
     const paid=await questTransaction(db,'u1',{kind:'path',id:q.id,weaponDungeonTicket:999},now);
     assert.equal(paid.awarded,true,q.id);
