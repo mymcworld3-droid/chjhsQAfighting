@@ -47,7 +47,7 @@ test('path title, atlas and refresh share one heading row without a stray tab co
  assert.match(css,/#page-path \.quest-heading\{flex-wrap:nowrap/);
 });
 
-test('task claims show a queued modal only for confirmed server awards; home claims stay inline',async()=>{
+test('task and home progress claims show queued modals only for confirmed server awards',async()=>{
  const vm=require('node:vm');
  const reward={gold:120,weaponDungeonTicket:1},serverReward={gold:80,weaponDungeonTicket:1};
  async function run(kind,{awarded=true,fail=false,stale=false,home=false,supplemental=false}={}){
@@ -100,9 +100,16 @@ test('task claims show a queued modal only for confirmed server awards; home cla
   if(opt.fail||opt.stale)assert.equal(data.stats.gold,7);
   if(opt.fail)assert.equal(calls.at(-1)[4],'unconfirmed');
  }
- const home=await run('daily',{home:true});
- assert.equal(home.calls.filter(c=>c[0]==='sound').length,1);
- assert.equal(home.calls.filter(c=>c[0]==='modal').length,0);
+ for(const kind of ['daily','commission','weekly']){
+  const home=await run(kind,{home:true});
+  assert.equal(home.calls.filter(c=>c[0]==='sound').length,0);
+  assert.equal(home.calls.filter(c=>c[0]==='modal').length,1);
+  assert.equal(home.calls.find(c=>c[0]==='modal')[1].reward.gold,80);
+ }
+ for(const opt of [{awarded:false},{fail:true},{stale:true}]){
+  const home=await run('daily',{home:true,...opt});
+  assert.equal(home.calls.some(c=>['modal','sound'].includes(c[0])),false);
+ }
  const supplemental=await run('path',{supplemental:true});
  assert.deepEqual(JSON.parse(supplemental.calls.find(c=>c[0]==='modal')[1].receiptId),['quest','path','mission','path',true]);
 });
