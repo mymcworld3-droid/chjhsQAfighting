@@ -4,7 +4,7 @@
   const REALMS = Object.freeze([
     { min: 0, name: '煉氣', bonus: 0 },
     { min: 20, name: '築基', bonus: 5 },
-    { min: 40, name: '金丹', bonus: 10 },
+    { min: 80, name: '金丹', bonus: 10 },
     { min: 120, name: '元嬰', bonus: 20 },
     { min: 240, name: '化神', bonus: 30 },
     { min: 480, name: '煉虛', bonus: 40 },
