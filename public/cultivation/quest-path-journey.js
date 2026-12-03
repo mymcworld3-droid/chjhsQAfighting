@@ -28,7 +28,7 @@
    if(rows.length)groups.push({id:m[0],name:m[1],realmIcon:m[2],target:rows[0].realmScore,rows,
     locked:rows.some(q=>q.realmLocked),claimed:rows.filter(q=>q.claimed).length,done:rows.every(q=>q.claimed)});
   }
-  const active=groups.find(g=>!g.locked&&!g.done)||groups.filter(g=>!g.locked).at(-1)||groups[0]||null;
+  const active=groups.find(g=>!g.locked&&!g.done)||groups.find(g=>g.id===snapshot?.realmGate?.currentId)||groups.filter(g=>!g.locked).at(-1)||groups[0]||null;
   return {groups,activeId:active?.id||null};
  }
  return Object.freeze({journey,unlocks});
