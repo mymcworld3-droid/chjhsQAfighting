@@ -5,7 +5,7 @@ import { equipmentShellMarkup, refineryShellMarkup } from './training-shared-she
 
   const CSS_HREF = 'cultivation-training-v3.css';
   const FOUNDATION_SCORE = 20;
-  const GOLDEN_CORE_SCORE = 40;
+  const GOLDEN_CORE_SCORE = 80;
   let lastStage = null;
 
   function score() {
