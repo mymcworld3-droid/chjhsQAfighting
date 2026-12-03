@@ -37,7 +37,7 @@ export const ARTIFACT_REALMS = Object.freeze([
   { id: 'mortal', name: '凡人', order: 0, need: 0 },
   { id: 'qi', name: '煉氣', order: 1, need: 1 },
   { id: 'foundation', name: '築基', order: 2, need: 20 },
-  { id: 'golden-core', name: '金丹', order: 3, need: 80 },
+  { id: 'golden-core', name: '金丹', order: 3, need: 40 },
   { id: 'nascent-soul', name: '元嬰', order: 4, need: 120 },
   { id: 'spirit', name: '化神', order: 5, need: 240 },
   { id: 'void', name: '煉虛', order: 6, need: 480 },
