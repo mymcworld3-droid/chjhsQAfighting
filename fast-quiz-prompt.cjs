@@ -24,7 +24,7 @@ function quickQuizPrompt({ mode, subject, level, topic, rank, difficulty, previo
     reasoning_steps: quick ? 1 : (Number.parseInt(quality.steps,10) || 2)
   };
   return [
-    '你是台灣國教專業教師。只出一道高品質繁體中文單選題，回傳純 JSON。',
+    Knowledge.subject(subject)==='英文' ? '你是台灣國教專業教師。只出一道高品質英文科單選題；依本科核對規則選擇語言，解析使用繁體中文，回傳純 JSON。' : '你是台灣國教專業教師。只出一道高品質繁體中文單選題，回傳純 JSON。',
     ANSWER_AND_EXPLANATION_RULES,
     ['focused-fast','comprehensive-fast'].includes(mode) ? '快速題必須使用完整純文字及 TeX，不依賴圖形、圖表或外部資料；只考一步基本觀念或計算。' : COMPACT_VISUAL_PROMPT,
     subjectReliabilityPrompt(subject),
