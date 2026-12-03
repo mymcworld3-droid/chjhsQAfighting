@@ -48,7 +48,7 @@ const ticketQuests = rules.PATH.filter(q=>q.reward.weaponDungeonTicket);
 const beforeQuest = id => ({ version: 2, pathClaimed: rules.PATH.slice(0, rules.PATH.findIndex(q => q.id === id)).map(q => q.id) });
 const withBattleProgress = db => db.docs.set(dungeonWallet,{trial:{best:10,stage:11},weaponDungeonV1:{tickets:0,grantDay:W.day(now.getTime()),clears:[28]}});
 test('new path excludes retired activities and only selected milestones award dungeon tickets', () => {
-  assert.equal(rules.PATH.length,26);
+  assert.equal(rules.PATH.length,25);
   assert.ok(rules.PATH.every(q=>q.metric!=='raid'&&q.metric!=='dongtian'&&!Object.keys(q.reward.materials).length));
   assert.deepEqual(ticketQuests.map(q=>[q.id,q.reward.weaponDungeonTicket]),[
     ['path-foundation',1],['path-weapon-dungeon-first',2],['path-golden',1],['path-nascent',2],['path-solo-hundred',2]
@@ -73,7 +73,7 @@ test('complete new chain grants eight tickets, retains existing draw tickets and
   }
   assert.equal(total,8);assert.equal(db.docs.get('users/u1').soulboundDrawTickets,7);
   const final=await questTransaction(db,'u1',null,now);
-  assert.equal(final.quests.path,null);assert.equal(final.quests.pathCompleted,26);
+  assert.equal(final.quests.path,null);assert.equal(final.quests.pathCompleted,25);
   assert.deepEqual(final.quests.pathTicketRewards,[]);
 });
 test('concurrent milestone claims award exactly once',async()=>{
@@ -90,7 +90,7 @@ test('old paid and retired IDs are preserved but not shown or re-awarded',async(
   const db=fakeDb(sample(),state);seedTickets(db);
   const first=await questTransaction(db,'u1',null,now);
   assert.equal(first.quests.path.id,'path-trial-first');
-  assert.equal(first.quests.pathCompleted,16);
+  assert.equal(first.quests.pathCompleted,15);
   assert.deepEqual(first.quests.pathTicketRewards.map(q=>[q.id,q.reward.weaponDungeonTicket]),[['path-foundation',1]]);
   assert.equal((await questTransaction(db,'u1',{kind:'path',id:'path-foundation'},now)).awarded,true);
   assert.equal(tickets(db),1);
@@ -155,7 +155,7 @@ test('quest dates use Taiwan midnight, while totals survive daily resets', () =>
 
 test('all unlocked realm tasks are independent; existing achievements do not auto-claim', () => {
   const v = rules.view(sample(), {}, date);
-  assert.equal(v.path.id, 'path-scope'); assert.equal(v.path.claimable, true);
+  assert.equal(v.path.id, 'path-first-answer'); assert.equal(v.path.claimable, true);
   assert.equal(v.pathIndex, 0); assert.equal(v.daily.length, 4);
   assert.equal(v.daily.find(q => q.metric === 'solo').current, 0, 'lifetime answers are not today answers');
   assert.equal(rules.view(sample(), { version: 2, pathClaimed: rules.PATH.map(q => q.id) }, date).path, null);
@@ -172,22 +172,22 @@ test('retired raid objectives never appear in the new path even for old raid win
 
 test('concurrent repeated path claims award exactly once and advance exactly one step', async () => {
   const db = fakeDb(sample(), { version: 2, pathClaimed: ['path-story-prologue-enter-sect'] });
-  const r = await Promise.all(Array.from({ length: 5 }, () => questTransaction(db, 'u1', { kind: 'path', id: 'path-scope' }, now)));
+  const r = await Promise.all(Array.from({ length: 5 }, () => questTransaction(db, 'u1', { kind: 'path', id: 'path-first-answer' }, now)));
   assert.equal(r.filter(x => x.awarded).length, 1);
   assert.equal(db.docs.get('users/u1').stats.gold, 50);
   assert.equal(db.docs.get('questStates/u1').pathIndex, 1);
-  assert.equal(r.at(-1).quests.path.id, 'path-first-answer');
+  assert.equal(r.at(-1).quests.path.id, 'path-qi-five');
   await assert.rejects(questTransaction(db, 'u1', { kind: 'path', id: 'path-golden' }, now), /尚未完成/);
 });
 
 test('unfinished quests and forged reward values do not change balances or advance the chain', async () => {
-  const user = sample(); user.gameSettings.focusedUnits = [];
+  const user = sample(); user.stats.totalCorrect = 0; user.gameSettings.focusedUnits = [];
   const state = { version: 2, pathClaimed: ['path-story-prologue-enter-sect'] };
   const db = fakeDb(user, state);
-  await assert.rejects(questTransaction(db, 'u1', { kind: 'path', id: 'path-scope', gold: 999999 }, now), /尚未完成/);
+  await assert.rejects(questTransaction(db, 'u1', { kind: 'path', id: 'path-first-answer', gold: 999999 }, now), /尚未完成/);
   assert.deepEqual(db.docs.get('users/u1'), user);
   assert.deepEqual(db.docs.get('questStates/u1'), state);
-  await assert.rejects(questTransaction(db, 'u1', { kind: 'wrong', id: 'path-scope' }, now), /類型/);
+  await assert.rejects(questTransaction(db, 'u1', { kind: 'wrong', id: 'path-first-answer' }, now), /類型/);
   await assert.rejects(questTransaction(db, 'u1', { kind: 'daily', id: 'invented', date }, now), /找不到/);
 });
 
@@ -268,30 +268,30 @@ test('quest endpoint rejects absent or wrong-project authentication and takes UI
   res = response(); await handler({ get: () => 'Bearer token' }, res); assert.equal(res.code, 401);
   token = { uid: 'u1', aud: PROJECT_IDS.A, iss: 'https://securetoken.google.com/' + PROJECT_IDS.A };
   res = response(); await handler({ get: () => 'Bearer token', body: { uid: 'someone-else' } }, res);
-  assert.equal(res.code, 200); assert.equal(res.body.quests.path.id, 'path-scope');
+  assert.equal(res.code, 200); assert.equal(res.body.quests.path.id, 'path-first-answer');
 });
 
 test('story playback and old story receipts are independent of the active path',async()=>{
   const user=sample(),ids=['path-story-prologue-enter-sect','path-story-qi-five-dongtian'];
   const db=fakeDb(user,{version:2,pathClaimed:ids});
-  assert.equal(rules.view(user,{},date).path.id,'path-scope');
+  assert.equal(rules.view(user,{},date).path.id,'path-first-answer');
   assert.ok(rules.view(user,{},date).path.claimable);
   assert.equal(rules.view(user,{pathClaimed:ids},date).pathCompleted,0);
   for(const id of ids)await assert.rejects(questTransaction(db,'u1',{kind:'path',id},now),/找不到/);
-  const result=await questTransaction(db,'u1',{kind:'path',id:'path-scope'},now);
+  const result=await questTransaction(db,'u1',{kind:'path',id:'path-first-answer'},now);
   assert.equal(result.awarded,true);
   assert.equal(result.quests.pathCompleted,1);
-  assert.equal(result.quests.path.id,'path-first-answer');
+  assert.equal(result.quests.path.id,'path-qi-five');
   assert.ok(ids.every(id=>db.docs.get('questStates/u1').pathClaimed.includes(id)));
   assert.equal(db.docs.get('users/u1').stats.gold,50);
 });
 test('legacy numeric indices preserve receipts and skip removed story quests',()=>{
   const user=sample();
   const a=rules.view(user,{pathIndex:8,dailyDate:date,dailyClaimed:['daily-solo-three']},date);
-  assert.equal(a.pathCompleted,7);
+  assert.equal(a.pathCompleted,6);
   assert.equal(a.path.id,'path-trial-first');
   assert.equal(a.daily.find(q=>q.id==='daily-solo-three').claimed,true);
-  assert.equal(rules.view(user,{pathIndex:21},date).pathCompleted,16);
+  assert.equal(rules.view(user,{pathIndex:21},date).pathCompleted,15);
 });
 
  test('optional Dongtian activity never appears as an active quest or grants quest rewards',async()=>{
@@ -361,4 +361,20 @@ test('independent tasks can be claimed in reverse order while future realms and 
  const foundation=rules.PATH.filter(q=>rules.PATH_STAGE[q.id].id==='path-foundation');
  const later=foundation.at(-1);
  assert.equal((await questTransaction(db,'u1',{kind:'path',id:later.id},now)).awarded,true);
+});
+
+test('settings-only path task is retired without erasing receipts or blocking cultivation promotion',async()=>{
+ const player=sample();delete player.gameSettings;
+ player.stats.totalScore=19;player.stats.realmDungeonGateV1={version:2,manualPromotion:true,highestScore:0,reserve:1};
+ player.questProgress={totals:{meditation:1}};
+ const ids=rules.pathPrerequisites(20,{}).map(q=>q.id);
+ assert.deepEqual(ids,['path-first-answer','path-qi-five','path-meditation']);
+ const db=fakeDb(player,{pathClaimed:['path-scope']});
+ const before=await questTransaction(db,'u1',null,now);
+ assert.ok(before.quests.pathRows.every(q=>q.id!=='path-scope'));
+ assert.equal(before.quests.pathCompleted,0);
+ await assert.rejects(questTransaction(db,'u1',{kind:'path',id:'path-scope'},now),/找不到/);
+ for(const id of ids)assert.equal((await questTransaction(db,'u1',{kind:'path',id},now)).awarded,true);
+ assert.ok(db.docs.get('questStates/u1').pathClaimed.includes('path-scope'));
+ assert.ok((await questTransaction(db,'u1',{kind:'promote',id:'path-foundation'},now)).promotion);
 });
