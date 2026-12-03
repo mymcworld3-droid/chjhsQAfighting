@@ -56,7 +56,7 @@ const CORE_NAMES = Object.freeze({
   ocean:'大海無垠丹',taichu:'太初回元丹',ningxin:'凝心靜音丹',pojing:'破境衝仙丹',
   xingchen:'星辰吞月丹',wugou:'無垢清心丹',thunder:'萬劫雷霆丹',reverse:'陰陽反轉丹',sword:'破鋒劍心丹'
 });
-const NEXT_REALM_THRESHOLDS = Object.freeze([40,120,240,480,840,1320,1920]);
+const NEXT_REALM_THRESHOLDS = Object.freeze([80,120,240,480,840,1320,1920]);
 const BATTLE_SUBJECTS = Object.freeze(['國文','英文','數學','公民','歷史','地理','物理','化學','生物']);
 
 function finite(value,fallback=0){const n=Number(value);return Number.isFinite(n)?n:fallback;}
@@ -314,7 +314,7 @@ function bossIntent(room){
 }
 function nearBreakthrough(score,grade){
   const current=positive(score),next=NEXT_REALM_THRESHOLDS.find(v=>v>current);if(!next)return false;
-  const previous=NEXT_REALM_THRESHOLDS.filter(v=>v<=current).at(-1)||40,span=Math.max(1,next-previous);
+  const previous=NEXT_REALM_THRESHOLDS.filter(v=>v<=current).at(-1)||80,span=Math.max(1,next-previous);
   return current>=next-span*((20+(9-clampGrade(grade))*5)/100);
 }
 function coreSupport(member,correct,seed){
