@@ -88,7 +88,14 @@ async function main(){
     await b.at('#tactical-combat [data-end]:enabled').click();
     const secondRound=[];
     for(let slot=0;slot<2;slot++){
-      for(const p of [a,b])await p.at('#tactical-combat [data-pair-entry="'+slot+'"] [data-choice]:enabled').first().waitFor();
+      for(const p of [a,b])try{
+        await p.at('#tactical-combat [data-pair-entry="'+slot+'"] [data-choice]:enabled').first().waitFor();
+      }catch(error){
+        const snap=await f.db.doc(f.rooms.COLLECTIONS.matches+'/'+roomForPreload.matchId).get();
+        const q=snap.data()?.quiz;
+        console.error('[Sparring next-round diagnostics]',{slot,round:q?.round,phase:q?.phase,turnUid:q?.turnUid,players:q?.players?.map(v=>({uid:v.uid,answered:v.answered,acted:v.acted,expired:v.expired,pending:!!v.pending})),generated:f.generated,messages:messages.slice(-30),errors,ui:await p.at('#tactical-combat').evaluate(root=>({turn:root.querySelector('[data-turn]')?.textContent,modal:root.querySelector('[data-modal]')?.innerText,notice:root.querySelector('[data-notice]')?.textContent}))});
+        throw error;
+      }
       const stem=await a.at('[data-question-text]').textContent();
       assert.equal(stem,await b.at('[data-question-text]').textContent());
       assert.deepEqual(await a.at('[data-choice]').allTextContents(),await b.at('[data-choice]').allTextContents());
