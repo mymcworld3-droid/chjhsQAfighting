@@ -77,9 +77,10 @@ async function coop(db,dbC,pair,now,round){
  return expected;
 }
 test('phase6: same legacy account rotates all twelve weapons across three PvE modes with concurrent and stale receipts',async()=>{
- if(M.BOOKS.length!==12)return;
+ if(!M.RELEASE_NEW_WEAPONS)return;
+ const legacyBooks=M.BOOKS.filter(b=>b.school!=='bow');assert.equal(legacyBooks.length,12);
  const db=database(),dbC=database();
- const books=Object.fromEntries(M.BOOKS.map((b,i)=>[b.id,{exp:i>=10?4170:0}]));
+ const books=Object.fromEntries(legacyBooks.map((b,i)=>[b.id,{exp:i>=10?4170:0}]));
  books['sword-wind']={kills:8,copies:{'煉氣':2},tierRealm:'煉氣'};
  books['body-rock']={kills:3};
  db.records.set(KEY,{version:1,school:'sword',books,equipped:['wind-slash','wind-step','wind-thousand'],skillLevels:{'wind-step':3},starterClaimed:true});
@@ -88,7 +89,7 @@ test('phase6: same legacy account rotates all twelve weapons across three PvE mo
  assert.equal(xp(db)['sword-wind'],1080);assert.equal(xp(db)['body-rock'],280);
  const rows=[];
  for(let round=0;round<6;round++){
-  const pair=M.BOOKS.slice(2*round,2*round+2).map(b=>b.id),now=NOW+round*86400000;
+  const pair=legacyBooks.slice(2*round,2*round+2).map(b=>b.id),now=NOW+round*86400000;
   // Empty both slots between rooms, then equip each independently.
   await API.updateLoadout(db,UID,{index:0,weaponId:null});
   await API.updateLoadout(db,UID,{index:1,weaponId:null});
