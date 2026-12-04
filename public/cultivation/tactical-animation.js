@@ -329,7 +329,7 @@
     if(scene.kind==='cast'&&moveFor(scene.skill)==='dragon-guard')return chainPace(scene);
     const meteor=weaponEffects()?.meteorClock(scene);if(meteor)return {...scene,...meteor};
     const core=weaponEffects()?.coreClock?.(scene);if(core)return {...scene,...core};
-    if(scene.kind!=='cast'||!manuals()?.BY_SKILL?.[scene.skill]||scene.before?.find(a=>a.uid===scene.actor)?.bot)return scene;
+    if(scene.kind!=='cast'||(!manuals()?.BY_SKILL?.[scene.skill]&&!scene.skill?.startsWith('bow-'))||scene.before?.find(a=>a.uid===scene.actor)?.bot)return scene;
     const move=moveFor(scene.skill),heavy=finishers.has(move),medium=weighted.has(move),chain=move==='dragon-guard';
     const profile=heavy?{pre:300,hold:105,tail:250}:medium?{pre:205,hold:72,tail:190}:{pre:125,hold:42,tail:145};
     // New sword V2 casts keep authored contacts but use a deliberate visual beat.
@@ -379,8 +379,9 @@
       ...(s.pace?{pace:{...s.pace,knots:s.pace.knots.map(k=>({...k,ms:k.ms*scale}))}}:{})});
   }
   const guardedSwordMoves=new Set(['prism-slash','weave-mark','weave-thread','weave-domain','time-slash','time-double','time-union']);
+  const guardedFrame=scene=>guardedSwordMoves.has(moveFor(scene.skill))||scene.skill?.startsWith('bow-');
   function preserveSwordFrame(scene,now){
-    if(!scene?.pace||!scene.weaponTimeline||!guardedSwordMoves.has(moveFor(scene.skill)))return scene;
+    if(!scene?.pace||!scene.weaponTimeline||!guardedFrame(scene))return scene;
     const last=scene.visualFrameAt??scene.started;
     // Clamp elapsed presentation, not server time. Normal refresh rates
     // preserve the authored pace; even a WebKit stall cannot skip impact.
@@ -389,7 +390,7 @@
     return scene;
   }
   function preserveRealtimeFrames(scenes,now){
-    const guarded=scenes.filter(s=>s.started<=now&&s.pace&&s.weaponTimeline&&guardedSwordMoves.has(moveFor(s.skill)));
+    const guarded=scenes.filter(s=>s.started<=now&&s.pace&&s.weaponTimeline&&guardedFrame(s));
     const lost=Math.max(0,...guarded.map(s=>now-(s.visualFrameAt??s.started)-64));
     // Shift the entire pending presentation together so a stalled frame
     // cannot let a later movement overtake its sword strike. Server time and
