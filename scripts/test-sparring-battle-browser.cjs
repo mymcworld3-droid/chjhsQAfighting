@@ -21,7 +21,19 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
   const inputs=[{matchId:room.matchId,seatId:r.seatId},{matchId:room.matchId,seatId:b.seatId}];
   try{
     for(const [i,v] of [x,y].entries()){
-      await v.evaluate(()=>{window.showToast=message=>{window.__sparringTestError=String(message);};});
+      await v.evaluate(async()=>{
+        window.showToast=message=>{window.__sparringTestError=String(message);};
+        const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261203-sparring-event-clock');
+        const original=TacticalRenderer.prototype.drawEffect;
+        window.__spRendered=[];
+        TacticalRenderer.prototype.drawEffect=function(scene,progress,above){
+          if(this.state?.sparringPreview&&scene&&above){
+            const key=[scene.eventRevision,scene.kind,scene.skill||''].join(':');
+            if(!window.__spRendered.some(r=>r.key===key))window.__spRendered.push({key,kind:scene.kind,skill:scene.skill});
+          }
+          return original.apply(this,arguments);
+        };
+      });
       console.log('B8 opening viewer',i);
       assert.equal(await v.evaluate(input=>window.openTacticalCombat('sparring-preview',input),inputs[i]),false);
       const opened=await v.evaluate(async input=>{window.QA_SPARRING_PUBLIC_ENABLED=true;return window.openTacticalCombat('sparring-preview',input);},inputs[i]);
@@ -44,6 +56,10 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
       // The existing trial CSS intentionally permits different left/right widths.
       // Compare each physical control against the actual trial at this viewport.
       for(const key of ['energy','action','end','quiz'])for(const field of ['x','y','w','h','right','bottom'])assert.ok(Math.abs(layout[key][field]-baseline[i][key][field])<2,JSON.stringify({key,field,sparring:layout[key],trial:baseline[i][key]}));
+      await v.locator('#tactical-combat [data-pair-entry="0"] [data-choice]:enabled').first().waitFor();
+      await v.screenshot({path:path.join(output,i?'sparring-quiz-landscape.png':'sparring-quiz-portrait.png')});
+      // Temporarily return to the arena to inspect the readonly loadout.
+      await v.locator('#tactical-combat .tc-dialog-heading [data-dismiss]').click();
       await v.locator('#tactical-combat [data-loadout-toggle]').click();
       assert.match(await v.locator('#tactical-combat [data-loadout-menu]').textContent(),/本場配置已鎖定/);
       assert.equal(await v.locator('#tactical-combat [data-loadout-menu] button').count(),0);
@@ -60,6 +76,12 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
     assert.ok(await x.evaluate(()=>{const root=document.querySelector('#tactical-combat'),hud=root.querySelector('[data-sparring-vitals]').getBoundingClientRect(),modal=root.querySelector('[data-modal]').getBoundingClientRect();return hud.bottom<=modal.top+2;}));
     assert.match(await x.locator('#tactical-combat [data-question-text]').textContent(),/QA u1/);
     await x.screenshot({path:path.join(output,'sparring-b8-quiz-portrait.png')});
+    await y.locator('#tactical-combat [data-quiz]').click();
+    await y.locator('#tactical-combat [data-choice]').first().waitFor();
+    assert.equal(await y.locator('#tactical-combat [data-question-text]').textContent(),await x.locator('#tactical-combat [data-question-text]').textContent());
+    assert.deepEqual(await y.locator('#tactical-combat [data-choice]').allTextContents(),await x.locator('#tactical-combat [data-choice]').allTextContents());
+    await y.locator('#tactical-combat [data-modal] .tc-dialog-heading [data-dismiss]').click();
+    console.log('Both real viewers received identical common question and ordered options');
     let lostAnswer=0;
     await x.page.route('**/api/sparring/quiz/answer',async route=>{
       const response=await route.fetch();
@@ -71,12 +93,11 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
     assert.equal(lostAnswer,2);await x.page.unroute('**/api/sparring/quiz/answer');
     console.log('B19 actual browser lost answer response replayed once');
     await y.waitForFunction(()=>document.querySelector('[data-sp-vital="opponent"]').textContent.includes('體力 6/10'));
-    assert.ok(!(await y.locator('#tactical-combat').textContent()).includes('QA u1'));
-    await x.locator('#tactical-combat [data-next-pair-question]').click();
-    await x.locator('#tactical-combat [data-choice]').first().waitFor();
+    assert.equal(await y.locator('#tactical-combat [data-qy-verdict]').count(),0,'peer review remains private');
+    await x.locator('#tactical-combat [data-pair-entry="1"] [data-choice]:enabled').first().waitFor();
     await x.locator('#tactical-combat [data-choice]').filter({hasText:'3'}).click();
     await x.locator('#tactical-combat [data-qy-verdict="correct"]').waitFor();
-    await x.locator('#tactical-combat [data-modal] .tc-primary[data-dismiss]').click();
+    await x.locator('#tactical-combat [data-modal]').waitFor({state:'hidden'});
     await x.waitForFunction(()=>!document.querySelector('#tactical-combat [data-end]').disabled);
     // Original station handlers remain in use, now backed by B9 commands.
     await x.evaluate(()=>document.querySelector('#tactical-combat [data-weapon-choice]').click());
@@ -91,6 +112,8 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
     await y.waitForFunction(()=>document.querySelector('[data-sp-vital="opponent"]').textContent.includes('體力 9/10'));
     const stored=db.records.get(rooms.COLLECTIONS.matches+'/'+room.matchId).quiz.board;
     assert.deepEqual([stored.actors[0].x,stored.actors[0].y],[2,3]);
+    for(const v of [x,y])await v.waitForFunction(()=>window.__spRendered.some(s=>s.kind==='move'));
+    await x.waitForFunction(()=>document.querySelector('#tactical-combat canvas').getAttribute('aria-busy')==='false');
     await x.locator('#tactical-combat [data-close]').click();
     await x.locator('#tactical-combat').waitFor({state:'hidden'});
     assert.equal(await x.locator('#tactical-combat [data-sparring-vitals]').count(),0);
@@ -106,6 +129,7 @@ module.exports=async function({make,db,rooms,assert,path,output,captureTrialGeom
     assert.match(await x.locator('#tactical-combat [data-modal]').textContent(),/切磋勝利/);
     await y.locator('#tactical-combat [data-modal] [data-exit]').waitFor();
     assert.match(await y.locator('#tactical-combat [data-modal]').textContent(),/切磋落敗/);
+    for(const v of [x,y])assert.ok(await v.evaluate(()=>window.__spRendered.some(s=>s.kind==='cast'&&s.skill==='wind-slash')),'both viewers must actually render the committed skill before settlement');
     await x.evaluate(()=>window.addEventListener('xiuxian:sparring-return-lobby',()=>window.__sparringReturned=true,{once:true}));
     await x.locator('#tactical-combat [data-modal] [data-exit]').click();
     await x.waitForFunction(()=>window.__sparringReturned===true);

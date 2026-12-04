@@ -28,7 +28,7 @@ import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './dungeon-boss-hit.js';
 import './dungeon-skill-resolution.js?v=20261129-skill-balance-v2';
-import './tactical-animation.js?v=20261202-time-straight-v1';
+import './tactical-animation.js?v=20261202-sparring-feel-v1';
 import './tactical-skill-effects.js?v=20261129-core-fist-v2';
 import './tactical-ambience.js';
 // Ongoing cooperative rooms created before weapon slots existed must display
@@ -150,7 +150,7 @@ class DungeonMapView{
     </div>
   </header>
   <div class="dm-stage" data-dm-stage>
-    <canvas class="dm-world" data-dm-world tabindex="0" aria-label="合作副本。玩家固定中央，禁止拖曳與縮放。點選灰格移動、紅格攻擊，長按查看靈獸。"></canvas>
+    <canvas class="dm-world" data-dm-world tabindex="0" aria-label="合作副本。玩家固定中央，禁止拖曳與縮放。點選灰格移動、青色虛框施放；橙格為攻擊範圍，長按查看靈獸。"></canvas>
     <div class="dm-effect-layer" data-dm-effects aria-hidden="true"></div>
     <div class="dm-action-feedback" data-dm-action-feedback role="status" aria-live="polite" hidden></div>
     <div class="dm-message" data-dm-message role="status" aria-live="polite">正在取得副本地圖…</div>

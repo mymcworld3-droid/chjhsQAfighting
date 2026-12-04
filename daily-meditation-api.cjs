@@ -6,10 +6,9 @@ const Rules = require('./public/cultivation/daily-meditation-rules.js');
 const Literacy = require('./daily-meditation-literacy.cjs');
 const {SETS,getDailySet,dailyPlan} = require('./daily-meditation-set.cjs');
 const Knowledge = require('./public/cultivation/knowledge-points.js');
-const Growth = require('./public/cultivation/nascent-growth.js');
+const WeaponDungeons = require('./public/cultivation/weapon-dungeon-rules.js');
 const Quests = require('./public/cultivation/quest-rules.js');
 const RealmGate = require('./realm-dungeon-gate.cjs');
-const { accrueRaidTickets } = require('./raid-room-api.cjs').__test;
 const SESSIONS = 'meditationSessions', RESULTS = 'meditationDailyResults';
 const fail = (message, status = 409) => Object.assign(new Error(message), { status });
 const count = value => Number.isFinite(Number(value)) ? Math.max(0, Math.floor(Number(value))) : 0;
@@ -41,7 +40,7 @@ function publicSession(session) {
 }
 function economy(user) {
   return {gold:count(user.stats?.gold),score:count(user.stats?.totalScore),rank:count(user.stats?.rankLevel),
-    drawTickets:count(user.soulboundDrawTickets),raidTickets:user.raidTickets || null,growthState:Growth.prepare(user)};
+    realmGate:user.stats?.realmDungeonGateV1||null};
 }
 function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet(db,{now,random}),logger=console}={}) {
   const dateNow=()=>Rules.meditationDateKey(new Date(now()));
@@ -71,7 +70,7 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
     const milestones=Rules.MEDITATION_COOP_STEPS.map(step=>({stars:step.stars,
       reward:Rules.meditationCoopReward(c.result?.rewardScore ?? count(c.user.stats?.totalScore),step.stars),
       claimed:claimed.includes(step.stars),claimable:!!c.result && c.stars>=step.stars && !claimed.includes(step.stars)}));
-    return {date,completed:!!c.result,record:c.user.dailyMeditation || {},drawTickets:count(c.user.soulboundDrawTickets),personalStars:c.result?Math.min(resultTotal(c.result),count(c.result.stars)):0,personalTotal:c.result?resultTotal(c.result):c.session?sessionTotal(c.session):Literacy.TOTAL,
+    return {date,completed:!!c.result,record:c.user.dailyMeditation || {},personalStars:c.result?Math.min(resultTotal(c.result),count(c.result.stars)):0,personalTotal:c.result?resultTotal(c.result):c.session?sessionTotal(c.session):Literacy.TOTAL,
       stars:c.stars,milestones,claimable:milestones.some(x=>x.claimable),
       rankings:c.result?Rules.rankMeditators(c.rows):[],session:c.result?null:publicSession(c.session)};
   }
@@ -145,9 +144,11 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
   }
   async function answer(uid,body) {
     const date=dateNow();
+    if(body.date&&body.date!==date)throw fail('已跨日，請重新確認今日閉關');
     return db.runTransaction(async tx=>{
       const c=await own(tx,uid,date),s=c.session;sameDay(date);
       if(!s || c.result)throw fail('今日閉關已完成或尚未開始，請重新確認');
+      if(body.runId&&body.runId!==s.runId)throw fail('閉關場次已更新，請重新同步');
       const previous=s.answers.find(x=>x.questionId===body.questionId);
       if(previous) {
         if(previous.userIdx!==body.choice)throw fail('這題已經作答，不能更換答案');
@@ -164,43 +165,51 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
       tx.set(c.refs.session,s);return {session:publicSession(s)};
     });
   }
-  async function next(uid) {
+  async function next(uid,body={}) {
     const date=dateNow();
+    if(body.date&&body.date!==date)throw fail('已跨日，請重新確認今日閉關');
     return db.runTransaction(async tx=>{
       const c=await own(tx,uid,date),s=c.session;sameDay(date);
       if(!s || c.result)throw fail('請重新確認今日閉關');
+      if(body.runId&&body.runId!==s.runId)throw fail('閉關場次已更新，請重新同步');
+      // A replay of an earlier next request must never advance a later question.
+      if(body.questionId&&s.questions[s.index]?.id!==body.questionId){
+        if(s.answers.some(a=>a.questionId===body.questionId))return {session:publicSession(s)};
+        throw fail('題目已更新，請重新同步');
+      }
       if(s.answers.length===s.index+1 && s.index<sessionTotal(s)-1){s.index++;s.issuedAtMs=now();tx.set(c.refs.session,s);}
       return {session:publicSession(s)};
     });
   }
-  async function finish(uid) {
+  async function finish(uid,body={}) {
     const date=dateNow();
+    if(body.date&&body.date!==date)throw fail('已跨日，請重新確認今日閉關');
     return db.runTransaction(async tx=>{
       const c=await own(tx,uid,date),user=c.user;sameDay(date);
       if(c.result)return {completed:true,awardedNow:false,record:user.dailyMeditation,economy:economy(user)};
+      if(body.runId&&c.session?.runId!==body.runId)throw fail('閉關場次已更新，請重新同步');
       if(!c.session || c.session.answers.length!==sessionTotal(c.session))throw fail('請完成'+(sessionTotal(c.session)===5?'五':'三')+'題後再出關');
       const total=sessionTotal(c.session),full=c.session.answers.filter(x=>x.isCorrect).length===total;
       const answers=c.session.answers,correct=answers.filter(x=>x.isCorrect).length,old=user.dailyMeditation || {};
       if(old.lastDate>date)throw fail('閉關日期異常，請重新同步');
       const streak=Rules.nextMeditationStreak(old.lastDate,old.streak,date),score=count(user.stats?.totalScore);
       const reward=Rules.meditationReward(score,streak,correct,total);
-      const soulCultivation=full?Growth.cultivation(user,'daily'):0;
-      const fragments=score>=Growth.THRESHOLD && full?3:0;
-      const growth=Growth.award(user,fragments),answerTimeMs=answers.reduce((sum,row)=>sum+row.activeMs,0);
+      const answerTimeMs=answers.reduce((sum,row)=>sum+row.activeMs,0);
       const record={lastDate:date,streak,totalDays:count(old.totalDays)+1,bestStreak:Math.max(streak,count(old.bestStreak)),
-        lastResult:{correct,total,mode:c.session.version>=2?'literacy':'review',stars:correct,answerTimeMs,cultivation:reward.cultivation+soulCultivation,
-          soulCultivation,gold:reward.gold,fragments,realm:reward.realm},updatedAt:new Date(now())};
+        lastResult:{correct,total,mode:c.session.version>=2?'literacy':'review',stars:correct,answerTimeMs,cultivation:reward.cultivation,
+          gold:reward.gold,realm:reward.realm},updatedAt:new Date(now())};
       const desired=score+record.lastResult.cultivation;
       const gateSnap=RealmGate.needsRead(user.stats,desired)?await tx.get(db.collection('tacticalBattlePlayers').doc(uid)):null;
+      const questSnap=RealmGate.needsRead(user.stats,desired)?await tx.get(db.collection('questStates').doc(uid)):null;
       const patch={dailyMeditation:record,questProgress:Quests.recordEvent(user.questProgress,'meditation',date),
-        ...RealmGate.patch(user.stats,desired,gateSnap?.exists?gateSnap.data():null),'stats.gold':count(user.stats?.gold)+reward.gold,...Growth.patch(growth)};
+        ...RealmGate.patch(user.stats,desired,gateSnap?.exists?gateSnap.data():null,questSnap?.exists?questSnap.data():{}),'stats.gold':count(user.stats?.gold)+reward.gold};
       tx.update(c.refs.user,patch);
       const result={uid,date,completed:true,total,stars:correct,answerTimeMs,rewardScore:score,claimed:[],bestStars:correct,finishedAtMs:now()};
       tx.set(c.refs.result,result);
       tx.set(db.collection('exam_logs').doc('meditation_'+dayId(uid,date)),{uid,mode:'daily-meditation',topic:c.session.version>=2?'閉關素養題':'閉關錯題',
         question:'每日閉關 · '+correct+'/'+total,isCorrect:full,correctCount:correct,totalCount:total,
         dailyMeditationAnswers:answers,timestamp:new Date(now())});
-      user.dailyMeditation=record;user.stats ||= {};user.stats.totalScore=patch['stats.totalScore'];user.stats.gold=patch['stats.gold'];if(patch['stats.realmDungeonGateV1'])user.stats.realmDungeonGateV1=patch['stats.realmDungeonGateV1'];Growth.apply(user,growth);
+      user.dailyMeditation=record;user.stats ||= {};user.stats.totalScore=patch['stats.totalScore'];user.stats.gold=patch['stats.gold'];if(patch['stats.realmDungeonGateV1'])user.stats.realmDungeonGateV1=patch['stats.realmDungeonGateV1'];
       return {completed:true,awardedNow:true,record,economy:economy(user)};
     });
   }
@@ -215,21 +224,27 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
       if(claimed.includes(body.stars))return {...view(c,uid,date),claimedNow:false,economy:economy(c.user)};
       if(c.stars<body.stars)throw fail('好友共修星星尚未達到此節點');
       const reward=Rules.meditationCoopReward(c.result.rewardScore,body.stars),user=c.user,patch={};
-      let gold=reward.gold,raidTicketsAdded=0,convertedRaidGold=0;
-      if(reward.raidTickets){
-        const tickets=accrueRaidTickets(user,date),added=Math.min(reward.raidTickets,tickets.cap-tickets.count);
-        raidTicketsAdded=added;
-        tickets.count+=added;patch.raidTickets=tickets;user.raidTickets=tickets;
-        if(!added){convertedRaidGold=Rules.meditationCoopReward(c.result.rewardScore,9).gold;gold+=convertedRaidGold;}
+      // The active weapon dungeon uses a separate authoritative player pointer.
+      // Bonus tickets may exceed the daily refill cap, just like path rewards.
+      const dungeonRef=db.collection('tacticalBattlePlayers').doc(uid);
+      const gateRead=reward.cultivation>0&&RealmGate.needsRead(user.stats,count(user.stats?.totalScore)+reward.cultivation);
+      const dungeonSnap=reward.weaponDungeonTicket||gateRead?await tx.get(dungeonRef):null;
+      const questSnap=gateRead?await tx.get(db.collection('questStates').doc(uid)):null;
+      const pointer=dungeonSnap?.exists?dungeonSnap.data():{};
+      if(reward.cultivation)Object.assign(patch,RealmGate.patch(user.stats,count(user.stats?.totalScore)+reward.cultivation,pointer,questSnap?.exists?questSnap.data():{}));
+      let weaponDungeonTickets;
+      if(reward.weaponDungeonTicket){
+        const progress=WeaponDungeons.progress(pointer.weaponDungeonV1,now());
+        progress.tickets+=reward.weaponDungeonTicket;weaponDungeonTickets=progress.tickets;
+        tx.set(dungeonRef,{...pointer,weaponDungeonV1:progress});
       }
-      patch['stats.gold']=count(user.stats?.gold)+gold;
-      patch.soulboundDrawTickets=count(user.soulboundDrawTickets)+reward.drawTickets;
-      user.soulboundDrawTickets=patch.soulboundDrawTickets;user.stats ||= {};user.stats.gold=patch['stats.gold'];
-      if(reward.fragments){const growth=Growth.award(user,reward.fragments);Object.assign(patch,Growth.patch(growth));Growth.apply(user,growth);}
+      patch['stats.gold']=count(user.stats?.gold)+reward.gold;
+      user.stats ||= {};user.stats.gold=patch['stats.gold'];
+      if(reward.cultivation){user.stats.totalScore=patch['stats.totalScore'];if(patch['stats.realmDungeonGateV1'])user.stats.realmDungeonGateV1=patch['stats.realmDungeonGateV1'];}
       tx.update(c.refs.user,patch);
       c.result={...c.result,claimed:[...claimed,body.stars],bestStars:c.stars};
       tx.set(c.refs.result,c.result);
-      return {...view(c,uid,date),claimedNow:true,reward:{...reward,gold,raidTickets:raidTicketsAdded,convertedRaidGold},economy:economy(user)};
+      return {...view(c,uid,date),claimedNow:true,reward,economy:economy(user),...(weaponDungeonTickets!==undefined?{weaponDungeonTickets}:{})};
     });
   }
   return {status,start,prepareQuestion,commitQuestion,answer,next,finish,claim};

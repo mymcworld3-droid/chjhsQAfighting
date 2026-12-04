@@ -1,14 +1,16 @@
 import './community-presentation.js';
+import {subscribeGameEvents} from './sparring-socket.js';
 import { getMainUser, authenticatedMainFetch } from './data/project-repository.js';
 
 // Persistent inbox; live hints reuse the existing invitation connection. No polling.
 let owner = '', cache = null, fetchedAt = 0, loading = null, revision = 0, previousFocus;
-let busy = false, needsRefresh = false;
+let busy = false, needsRefresh = false,liveStop=null,liveSingleWriter=false;
 const sending = new Map();
 const $ = id => document.getElementById(id);
 function resetOwner() {
   const uid = getMainUser()?.uid || '';
   if (owner !== uid) {
+    liveStop?.();liveStop=null;liveSingleWriter=false;
     owner = uid; cache = null; fetchedAt = 0; loading = null; revision++; sending.clear(); busy = false; needsRefresh = false;
     if ($('friend-requests-dialog')) $('friend-requests-dialog').hidden = true;
     $('friend-request-list')?.replaceChildren(); badge(false);
@@ -160,9 +162,16 @@ window.QAFriendRequests = { open, send: uid => send({ peerUid: uid }), sendCode:
 document.addEventListener('click', event => {
   if (event.target.closest?.('[data-friend-requests-open]')) void open();
 });
-const start = () => { if (getMainUser() && window.getCurrentUserData?.()?.friendCode) void refresh().catch(error => console.warn('[Friends]', error.message)); };
+const start = () => {
+  if(!resetOwner()||!window.getCurrentUserData?.()?.friendCode)return;
+  if(!liveStop&&typeof subscribeGameEvents==='function')liveStop=subscribeGameEvents('friend-requests',receive,status=>{
+    const wasLive=liveSingleWriter;liveSingleWriter=status.online&&status.singleWriter;
+    if(liveSingleWriter&&!wasLive)void refresh(true).catch(error=>console.warn('[Friends]',error.message));
+  });
+  void refresh().catch(error=>console.warn('[Friends]',error.message));
+};
 window.addEventListener('xiuxian:user-data-ready', start);
-window.addEventListener('xiuxian:friend-request', receive);
+window.addEventListener('xiuxian:friend-request',()=>{if(!liveSingleWriter)receive();});
 document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
 const style = document.createElement('link'); style.rel = 'stylesheet'; style.href = 'styles/friend-requests.css'; document.head.appendChild(style);
 start();

@@ -61,3 +61,53 @@
 #sparring-lobby .sp-content{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;touch-action:pan-y;scroll-padding-block:12px}
 @media(orientation:landscape){#sparring-lobby .sp-header{padding:8px 14px}#sparring-lobby .sp-header h2{font-size:20px}#sparring-lobby .sp-preview{padding:4px 14px}}
 @media(orientation:portrait){#page-gameplay[data-sparring-active="true"]>.gameplay-entries{display:none!important}}
+
+/* Online lobby: compact, responsive dashboard; keep the existing scroll container. */
+#sparring-lobby{container-type:inline-size;background:linear-gradient(145deg,#26343ced,#202930f5);border-color:#bda16a55}
+#sparring-lobby .sp-header{padding:12px 16px;border-bottom:0}
+#sparring-lobby .sp-preview{margin:0 16px;padding:0 0 10px;border-bottom:1px solid #ad925833}
+#sparring-lobby .sp-tabs{padding:8px 14px 0;gap:5px}
+#sparring-lobby .sp-tabs button{background:transparent;border-color:transparent;color:#d7c8aa;border-bottom:2px solid transparent;border-radius:6px 6px 0 0}
+#sparring-lobby .sp-tabs button[aria-pressed="true"]{background:#c5a96b16;color:#f3dca3;border-bottom-color:#c5a96b}
+#sparring-lobby .sp-content{padding:12px 14px 16px}
+#sparring-lobby .sp-card{background:linear-gradient(145deg,#27251f,#201e19);border-color:#b89c6245;padding:12px;gap:9px;align-content:start}
+#sparring-lobby .sp-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+#sparring-lobby .sp-card-head button{flex:none;min-height:44px}
+#sparring-lobby .sp-card h3 i{margin-right:7px;color:#c5aa70;font-size:13px}
+#sparring-lobby .sp-subtext{color:#c4b69b;font-size:12px}
+#sparring-lobby .sp-lobby-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-items:start}
+#sparring-lobby .sp-lobby-tools{display:grid;gap:10px;min-width:0}
+#sparring-lobby .sp-action-main{display:flex;align-items:center;gap:10px;text-align:left;min-height:54px;padding:9px 12px;width:100%}
+#sparring-lobby .sp-action-main i{font-size:19px;flex:none;width:24px;text-align:center}
+#sparring-lobby .sp-action-main span{display:grid;gap:3px;min-width:0;flex:1}
+#sparring-lobby .sp-action-main strong{font-size:15px}
+#sparring-lobby .sp-action-main small{font-size:11px;line-height:1.4;font-weight:400;opacity:.88}
+#sparring-lobby .sp-primary{background:linear-gradient(115deg,#eddaa6,#bd9e63);border-color:#e4c88b;color:#302414}
+#sparring-lobby .sp-match-card{gap:10px}
+#sparring-lobby .sp-match-card [data-sp="refresh"]{background:transparent;border-color:#b89c6245;color:#d8c7a6}
+#sparring-lobby input,#sparring-lobby select{background:#191814}
+#sparring-lobby .sp-code input{width:100%}
+#sparring-lobby .sp-code button{padding-inline:14px}
+#sparring-lobby [data-sp-public],#sparring-lobby [data-sp-friends],#sparring-lobby [data-sp-invites],#sparring-lobby [data-sp-history]{min-width:0;color:#c4b69b;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#sparring-lobby .sp-public-card{min-height:170px}
+#sparring-lobby .sp-discovery-row{background:#c5a96b0a;gap:8px}
+#sparring-lobby .sp-discovery-row>p{color:#e7d9bb}
+#sparring-lobby .sp-discovery-row button{border-color:#b89c6280}
+#sparring-lobby .sp-history-card{margin-top:8px}
+#sparring-lobby [data-sp-members]>p{background:#191814}
+#sparring-lobby [data-sp-view="room"]>.sp-card{min-width:0}
+#sparring-lobby [data-sp-view="room"] [data-sp-count]{color:#c8ab72;font:600 13px/1.5 sans-serif}
+#sparring-lobby [data-sp-view="room"]>.sp-actions{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+#sparring-lobby .sp-notice{background:#322a1d}
+@container (min-width:660px){
+  #sparring-lobby .sp-lobby-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  #sparring-lobby .sp-public-card{min-height:100%}
+  #sparring-lobby [data-sp-view="room"],#sparring-lobby [data-sp-view="friends"]{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #sparring-lobby [data-sp-view="room"]>h3,#sparring-lobby [data-sp-view="room"]>.sp-actions,#sparring-lobby [data-sp-view="friends"]>h3,#sparring-lobby [data-sp-view="friends"]>p,#sparring-lobby [data-sp-view="friends"]>[data-sp="invite-peer"]{grid-column:1/-1}
+}
+@media(orientation:portrait){
+  #sparring-lobby .sp-header{padding:10px 12px}
+  #sparring-lobby .sp-preview{margin-inline:12px}
+  #sparring-lobby .sp-tabs{padding-inline:8px}
+  #sparring-lobby .sp-content{padding:10px}
+}

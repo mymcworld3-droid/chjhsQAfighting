@@ -3,6 +3,7 @@
 // Private messages use the shared BD document store (D1 after cutover).
 // Firebase A Auth remains the identity authority; player data uses the A store.
 const crypto = require('crypto');
+const {events}=require('./game-realtime-events.cjs');
 const { adminProject, PROJECT_IDS } = require('./firebase-admin-projects.cjs');
 
 const CHAT_COLLECTION = 'allianceFriendChats';
@@ -63,7 +64,7 @@ function cleanChat(row, uid, friends) {
     updatedAt: timeMs(row.updatedAt), unread: Math.max(0, Math.min(9999, Number(row.unread?.[uid]) || 0))
   };
 }
-function createHandlers({ projects = adminProject, now = Date.now, cooldowns = sendTimes } = {}) {
+function createHandlers({ projects = adminProject, now = Date.now, cooldowns = sendTimes, publish=events.publish } = {}) {
   const withAuth = handler => async (req, res) => {
     res.set?.('Cache-Control', 'private, no-store');
     try {
@@ -127,6 +128,8 @@ function createHandlers({ projects = adminProject, now = Date.now, cooldowns = s
         lastSenderUid: uid, updatedAt: current }, { merge: true });
       tx.create(messageRef, { senderUid: uid, text, sentAt: current });
     });
+    // Only a committed message invalidates either inbox, never send private text.
+    try{publish(uid,'friend-chat');publish(peerUid,'friend-chat');}catch(_){}
     cooldowns.set(uid, current);
     if (cooldowns.size > 5000) {
       for (const [key, value] of cooldowns) if (current - value > 60000) cooldowns.delete(key);
@@ -138,17 +141,20 @@ function createHandlers({ projects = adminProject, now = Date.now, cooldowns = s
     const lastMessageId = String(req.body?.lastMessageId || '');
     await friendship(aDb, uid, peerUid);
     const ref = bdDb.collection(CHAT_COLLECTION).doc(threadId(uid, peerUid));
-    let cleared = false;
+    let cleared = false,changed=false;
     await bdDb.runTransaction(async tx => {
+      changed=false;cleared=false;
       const snap = await tx.get(ref);
       if (!snap.exists) return;
       const data = snap.data();
       // A new message might arrive between loading the thread and marking read.
       if (data.lastMessageId !== lastMessageId || !data.memberUids?.includes(uid)) return;
-      if (Number(data.unread?.[uid]) > 0)
-        tx.set(ref, { unread: { ...(data.unread || {}), [uid]: 0 } }, { merge: true });
+      if (Number(data.unread?.[uid]) > 0){
+        tx.set(ref, { unread: { ...(data.unread || {}), [uid]: 0 } }, { merge: true });changed=true;
+      }
       cleared = true;
     });
+    if(changed)try{publish(uid,'friend-chat');}catch(_){}
     return { cleared };
   });
   return { inbox, thread, send, read };

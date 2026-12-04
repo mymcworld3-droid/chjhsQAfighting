@@ -1,4 +1,4 @@
-// Read-only stage layout. Server pathRows is authoritative; grouping never changes claim order.
+// Read-only stage layout. Server pathRows is authoritative; grouping only reflects actual realm access and independent task receipts.
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.QAPathJourney=api;})(globalThis,()=>{
  const milestones=[
  ['path-qi-five','煉氣','煉氣'],['path-foundation','築基','築基'],['path-golden','金丹','金丹'],
@@ -10,27 +10,24 @@
  const modes=Object.freeze([
   {stage:'path-qi-five',name:'問道試煉',icon:'khanda',threshold:0},
   {stage:'path-qi-five',name:'武器修煉',icon:'book-open',threshold:0},
-  {stage:'path-qi-five',name:'武器副本',icon:'mountain',threshold:0},
+  {stage:'path-foundation',name:'武器副本',icon:'mountain',threshold:20,description:'消耗副本券挑戰尖峰石域或萬獸險域，擊敗領主即可通關並有機會取得武器；成功通關解鎖下一難度。'},
   {stage:'path-qi-five',name:'每日閉關',icon:'yin-yang',threshold:0},
-  {stage:'path-foundation',name:'鬥法論道',icon:'shield-halved',threshold:20},
+  {stage:'path-golden',name:'魔域',icon:'fire',threshold:80},
+  {stage:'path-golden',name:'沙盒探索',icon:'compass',threshold:80,planned:true},
   {stage:'path-mahayana',name:'五仙問鼎',icon:'crown',threshold:1320,currentScoreOnly:true}
  ].map(Object.freeze));
  function unlocks(stage,{score=0,accessScore=score}={}){
-  return modes.filter(m=>m.stage===stage).map(m=>({...m,unlocked:Number(m.currentScoreOnly?score:accessScore)>=m.threshold}));
+  return modes.filter(m=>m.stage===stage).map(m=>({...m,unlocked:!m.planned&&Number(m.currentScoreOnly?score:accessScore)>=m.threshold}));
  }
  function journey(snapshot,catalog){
   const byId=new Map((snapshot?.pathRows||[snapshot?.path].filter(Boolean)).map(q=>[q.id,q]));
-  const groups=[];let pending=[];
-  for(const q of catalog||[]){
-   pending.push(q.id);
-   const m=milestones.find(item=>item[0]===q.id);
-   if(!m)continue;
-   const rows=pending.map(id=>byId.get(id)).filter(Boolean);
-   if(rows.length)groups.push({id:m[0],name:m[1],realmIcon:m[2],target:q.target,rows,
-    claimed:rows.filter(q=>q.claimed).length,done:rows.every(q=>q.claimed)});
-   pending=[];
+  const groups=[];
+  for(const m of milestones){
+   const rows=[...byId.values()].filter(q=>q.realmStage===m[0]);
+   if(rows.length)groups.push({id:m[0],name:m[1],realmIcon:m[2],target:rows[0].realmScore,rows,
+    locked:rows.some(q=>q.realmLocked),claimed:rows.filter(q=>q.claimed).length,completed:rows.filter(q=>q.complete||q.claimed).length,done:rows.every(q=>q.complete||q.claimed)});
   }
-  const active=groups.find(g=>g.rows.some(q=>q.id===snapshot?.path?.id))||groups.at(-1)||null;
+  const active=groups.find(g=>g.id===snapshot?.realmGate?.currentId)||groups.find(g=>!g.locked&&!g.done)||groups.filter(g=>!g.locked).at(-1)||groups[0]||null;
   return {groups,activeId:active?.id||null};
  }
  return Object.freeze({journey,unlocks});

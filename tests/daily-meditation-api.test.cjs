@@ -94,22 +94,23 @@ test('only mutual direct friends count, duplicates count once and the shared poo
   assert.equal(after.rankings.length,8);assert.equal(after.rankings.some(x=>['pending','oneway'].includes(x.uid)),false);
   assert.equal(after.rankings.filter(x=>x.uid==='u2').length,1);assert.equal(after.rankings.at(-1).uid,'u1');
 });
-test('all five rewards total six base gold, three essence, one raid ticket and one soulbound ticket',async()=>{
+test('all five rewards total six base gold, three cultivation and one weapon dungeon ticket',async()=>{
   const f=fixture();for(let i=2;i<=5;i++)friend(f,'u'+i,3);
-  await complete(f);const before=f.user().stats.gold;
+  await complete(f);const before=f.user().stats.gold,score=f.user().stats.totalScore;
   for(const stars of [3,6,9,12,15]){
     const result=await f.service.claim('u1',{stars,date});assert.equal(result.claimedNow,true);
   }
-  assert.equal(f.user().stats.gold-before,180);assert.equal(f.user().materialSystem.inventory[Growth.ITEM_ID],3);
-  assert.equal(f.user().soulboundDrawTickets,1);assert.equal(f.user().raidTickets.count,3);assert.equal(f.user().raidTickets.dailyGrant,2);
+  assert.equal(f.user().stats.gold-before,180);assert.equal(f.user().stats.totalScore,score+3);
+  assert.equal(f.user().soulboundDrawTickets,undefined);assert.equal(f.user().raidTickets,undefined);
+  assert.equal(f.db.docs.get('tacticalBattlePlayers/u1').weaponDungeonV1.tickets,4);
   assert.equal((await f.service.status('u1')).claimable,false);
 });
 test('concurrent claims and transaction retries award a node once without resetting spent balances',async()=>{
   const f=fixture();for(let i=2;i<=5;i++)friend(f,'u'+i,3);await complete(f);
   f.db.retryNextTransaction();const responses=await Promise.all(Array.from({length:6},()=>f.service.claim('u1',{stars:15,date})));
-  assert.equal(responses.filter(x=>x.claimedNow).length,1);assert.equal(f.user().soulboundDrawTickets,1);
-  f.user().soulboundDrawTickets=0;f.user().stats.gold=0;
-  const retry=await f.service.claim('u1',{stars:15,date});assert.equal(retry.claimedNow,false);assert.equal(f.user().soulboundDrawTickets,0);assert.equal(f.user().stats.gold,0);
+  assert.equal(responses.filter(x=>x.claimedNow).length,1);assert.equal(f.db.docs.get('tacticalBattlePlayers/u1').weaponDungeonV1.tickets,4);
+  f.db.docs.get('tacticalBattlePlayers/u1').weaponDungeonV1.tickets=0;f.user().stats.gold=0;
+  const retry=await f.service.claim('u1',{stars:15,date});assert.equal(retry.claimedNow,false);assert.equal(f.db.docs.get('tacticalBattlePlayers/u1').weaponDungeonV1.tickets,0);assert.equal(f.user().stats.gold,0);
 });
 test('failed claim transaction changes neither its receipt nor player balances',async()=>{
   const f=fixture();for(let i=2;i<=5;i++)friend(f,'u'+i,3);await complete(f);
@@ -119,10 +120,15 @@ test('failed claim transaction changes neither its receipt nor player balances',
   const before=structuredClone(f.user());await assert.rejects(f.service.claim('u1',{stars:15,date}),/offline/);assert.deepEqual(f.user(),before);
   assert.deepEqual(f.db.docs.get(RESULTS+'/'+dayId('u1',date)).claimed,[]);
 });
-test('ticket cap converts the extra raid entry to two base gold, but still grants the draw ticket',async()=>{
-  const f=fixture({raidTickets:{count:10,lastGrantDate:date}});for(let i=2;i<=5;i++)friend(f,'u'+i,3);await complete(f);
+test('bonus weapon dungeon tickets preserve existing balance beyond the daily refill cap',async()=>{
+  const f=fixture({raidTickets:{count:5,lastGrantDate:date},soulboundDrawTickets:9});
+  for(let i=2;i<=5;i++)friend(f,'u'+i,3);await complete(f);
+  const W=require('../public/cultivation/weapon-dungeon-rules.js');
+  f.db.docs.set('tacticalBattlePlayers/u1',{weaponDungeonV1:W.progress({tickets:5},initialTime),marker:'keep'});
   const before=f.user().stats.gold,result=await f.service.claim('u1',{stars:15,date});
-  assert.equal(f.user().raidTickets.count,5);assert.equal(f.user().stats.gold-before,90);assert.equal(result.reward.drawTickets,1);assert.equal(result.reward.raidTickets,0);assert.equal(result.reward.convertedRaidGold,60);assert.equal(result.reward.gold,90);
+  assert.equal(f.user().stats.gold-before,30);assert.equal(result.reward.weaponDungeonTicket,1);assert.equal(result.weaponDungeonTickets,6);
+  assert.equal(f.db.docs.get('tacticalBattlePlayers/u1').marker,'keep');
+  assert.equal(f.user().raidTickets.count,5);assert.equal(f.user().soulboundDrawTickets,9);
 });
 test('friend completing later unlocks a red-dot reward; stars persist after a completed friend leaves',async()=>{
   const f=fixture();friend(f,'u2',0,0,{completed:false});await complete(f);
@@ -160,10 +166,23 @@ test('server authentication ignores body uid and rejects missing, revoked and ot
   for(const token of ['', 'revoked','other'])assert.equal((await request(token)).code,401);
   assert.equal((await request('valid')).result.ok,true);
 });
-test('a fifteen-star voucher can immediately draw in the same permanent pool and shared pity without spending gold',async()=>{
-  const f=fixture();for(let i=2;i<=5;i++)friend(f,'u'+i,3);await complete(f);await f.service.claim('u1',{stars:15,date});
-  f.db.docs.set('soulboundDrawStates/u1',{draws:10,misses:49,poolVersion:Pool.VERSION});
-  const gold=f.user().stats.gold,result=await draw(f.db,'u1','draw',{count:1,payment:'ticket',expectedCost:0,poolVersion:Pool.VERSION,requestId:'meditation-draw-voucher-001'},()=>.5);
-  assert.equal(result.drawTickets,0);assert.equal(result.balance,gold);assert.equal(result.result.results[0].pity,true);assert.equal(result.result.results[0].paid,0);
-});
 module.exports={fixture,complete,friend};
+
+test('a stale next request cannot skip a newer answered question; session and date are verified',async()=>{
+ const f=fixture();const first=await ready(f,(await f.service.start('u1')).session);
+ const envelope={date:first.date,runId:first.runId,questionId:first.question.id};
+ f.advance(1000);await f.service.answer('u1',{...envelope,choice:0,activeMs:500});
+ const second=await ready(f,(await f.service.next('u1',envelope)).session);
+ f.advance(1000);await f.service.answer('u1',{date:second.date,runId:second.runId,questionId:second.question.id,choice:0,activeMs:500});
+ const replay=await f.service.next('u1',envelope);assert.equal(replay.session.index,1);assert.equal(replay.session.questionAnswered,true);
+ await assert.rejects(f.service.next('u1',{...envelope,runId:'other'}),/場次已更新/);
+ await assert.rejects(f.service.next('u1',{...envelope,questionId:'forged'}),/題目已更新/);
+ await assert.rejects(f.service.finish('u1',{date:'2026-10-15',runId:first.runId}),/已跨日/);
+ await assert.rejects(f.service.answer('u1',{...envelope,date:'2026-10-15',choice:0,activeMs:500}),/已跨日/);
+});
+test('meditation settlement banks cultivation at an unpromoted realm boundary',async()=>{
+ const f=fixture({stats:{totalScore:79,gold:0,realmDungeonGateV1:{version:2,manualPromotion:true,highestScore:20,reserve:0}}});
+ const result=await complete(f);assert.equal(result.economy.score,79);
+ assert.ok(result.economy.realmGate.reserve>=2);assert.equal(result.economy.realmGate.highestScore,20);
+ assert.deepEqual(result.economy.realmGate,f.user().stats.realmDungeonGateV1);
+});

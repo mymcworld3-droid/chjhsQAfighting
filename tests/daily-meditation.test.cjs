@@ -82,7 +82,7 @@ test('meditation challenge is registered and local check-in is no longer used', 
   assert.doesNotMatch(meditation, /runTransaction|increment\(/);
   const api = readFileSync(join(__dirname, '../daily-meditation-api.cjs'), 'utf8');
   assert.match(api, /db\.runTransaction/);
-  assert.match(api, /reward\.cultivation\+soulCultivation/);
+  assert.match(api, /cultivation:reward\.cultivation/);
 });
 
 
@@ -153,8 +153,27 @@ test('new meditation runner gets server sessions and never submits its own corre
   const api = readFileSync(join(__dirname, '../daily-meditation-api.cjs'), 'utf8');
   assert.match(source, /request\('start'\)/);
   assert.match(source, /questionId:session.question.id,choice,activeMs/);
-  assert.match(source, /request\('finish'\)/);
+  assert.match(source, /request\('finish',\{date:session\.date,runId:session\.runId\}\)/);
   assert.match(api, /daily\?\.plan\|\|dailyPlan\(\)/);
   assert.match(api, /sessionTotal\(c.session\)/);
   assert.match(api, /dailyMeditationAnswers:answers/);
+});
+
+test('meditation retries retain the original choice and final settlement survives status refresh failure',()=>{
+ const source=readFileSync(join(__dirname,'../public/cultivation/daily-meditation.js'),'utf8');
+ assert.match(source,/button\.disabled=session\.questionAnswered\|\|!!pendingAnswer/);
+ assert.match(source,/retry\.onclick=\(\)=>void submitPendingAnswer\(\)/);
+ assert.match(source,/const body=pendingAnswer/);
+ assert.match(source,/request\('answer',body\);session=result\.session;pendingAnswer=null/);
+ assert.match(source,/request\('next',\{date:session\.date,runId:session\.runId,questionId:session\.question\?\.id\}\)/);
+ assert.match(source,/completed:true,session:null,personalStars/);
+ assert.match(source,/今日閉關已結算；共修進度尚未同步/);
+ assert.match(source,/if\(value\.realmGate\)player\.stats\.realmDungeonGateV1=value\.realmGate/);
+ assert.match(source,/個人修為/);
+ assert.match(source,/\.dm-milestones\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+});
+
+test('cooperative reward catalog contains only current resources',()=>{
+ const rules=require('../public/cultivation/daily-meditation-rules.js');
+ assert.deepEqual([3,6,9,12,15].map(s=>rules.meditationCoopReward(20,s)),[{gold:20,cultivation:0,weaponDungeonTicket:0},{gold:20,cultivation:1,weaponDungeonTicket:0},{gold:40,cultivation:0,weaponDungeonTicket:0},{gold:20,cultivation:2,weaponDungeonTicket:0},{gold:20,cultivation:0,weaponDungeonTicket:1}]);
 });

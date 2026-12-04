@@ -39,7 +39,7 @@ async function main(){
   for(const action of ['state','move','attack'])app.post('/api/sparring/realtime/'+action,require('../sparring-realtime-api.cjs').createHandler({action,enabled:true,resolveA:()=>({db:sparringDb}),verify:verifySparring}));
   for(const action of ['state','answer','command'])app.post('/api/sparring/quiz/'+action,require('../sparring-quiz-api.cjs').createHandler(action,{enabled:true,resolveA:()=>({db:sparringDb}),verify:verifySparring}));
   app.post('/api/generate-quiz',(req,res,next)=>{if(req.body.quizMode!=='sparring')return next();
-    void(async()=>{try{const uid=await verifySparring(req),ctx=await sparringQuiz.prepare(sparringDb,uid,{matchId:req.body.matchId,seatId:req.body.seatId});
+    void(async()=>{try{const uid=await verifySparring(req),ctx=await sparringQuiz.prepare(sparringDb,uid,{matchId:req.body.matchId,seatId:req.body.seatId,...(req.body.prefetchRound!==undefined?{prefetchRound:req.body.prefetchRound}:{})});
       const q=ctx.pending||await sparringQuiz.commit(sparringDb,uid,ctx,{q:'QA '+uid+' 第 '+ctx.index+' 題：1+2=?',correct:'3',wrong:['1','2','4'],exp:'1+2=3'});
       res.json({tacticalQuestion:q});
     }catch(e){res.status(e.status||500).json({error:e.message});}})();
@@ -79,6 +79,9 @@ async function main(){
     }catch(e){res.status(e.status||500).json({error:e.message});}
   });
   app.get('/cultivation/data/project-repository.js',(req,res)=>res.type('text/javascript').send(`export const getMainUser=()=>({uid:sessionStorage.testUid||'u1'});export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{...init.headers,'Content-Type':'application/json','X-Test-User':getMainUser().uid}});`));
+  // This isolated harness exercises real room/state endpoints without loading
+  // production Firebase configuration through the shared socket's feature flag.
+  app.get('/data-store.js',(_req,res)=>res.type('text/javascript').send('export const gameRealtimeEnabled=false;'));
   if(process.env.TACTICAL_FONT_DIR)app.use('/test-font',express.static(process.env.TACTICAL_FONT_DIR));
   app.get(['/','/index.html','/stage.html'],(_,res)=>res.sendFile(path.join(__dirname,'../public/stage.html')));
   app.get('/app.html',(req,res)=>res.type('html').send(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>青雲問道 · 戰場測試</title><meta name="viewport" content="width=device-width,initial-scale=1"><script src="/app-stage-bridge.js"></script>${theme}${mathHead}${process.env.TACTICAL_FONT_DIR?'<link rel="stylesheet" href="/test-font/400.css">':''}<style>body{margin:0;font-family:'Noto Sans TC',system-ui;background:#101a17}button{font:inherit}#tactical-combat :is(h1,h2,h3){font-family:'Noto Sans TC',serif!important}</style></head><body class="xianxia-theme ui-cleanup"><button id="entry" onclick="startQuizFlow()">問道試煉</button><button id="duel-entry" onclick="startBattleMatchmaking()">鬥法論道</button><script src="/test-cloud.js"></script><script>window.__testPlayer={displayName:'青雲修士',stats:{totalScore:30},cultivationTraining:{equippedCore:{type:'thunder',grade:9}}};window.getCurrentUserData=()=>window.__testPlayer;</script><script src="/cultivation/quiz-math.js"></script><script type="module" src="/cultivation/tactical-combat.js"></script></body></html>`));
@@ -1227,10 +1230,11 @@ async function main(){
           assert.equal(await quick.locator('[data-seal-inspector-panel]').getAttribute('data-battle-overlay'),'inspector');
           assert.ok((await quick.locator('[data-seal-inspector-panel]').textContent()).includes('2 / 2'));
           await quick.screenshot({path:path.join(output,'seal-inspector-landscape.png')});
-          await quick.locator('[data-seal-inspector-range]').click();
-          assert.equal(await quick.locator('[data-seal-range-toggle]').textContent(),'陣眼範圍：單座');
+          assert.equal(await quick.locator('[data-seal-range-toolbar]').count(),0);
+          assert.equal(await quick.locator('[data-seal-inspector-range]').count(),0);
+          await quick.locator('[data-seal-inspector-locate]').click();
           assert.equal((await read(quick)).revision,before.revision,
-            'viewing and focusing seal range must not commit a battle action');
+            'viewing and locating a seal must not commit a battle action');
           await quick.setViewportSize({width:393,height:852});
           await quick.locator('[data-seal-inspector-toggle]').click();
           await quick.locator('[data-seal-inspector-select]').first().click();
@@ -1254,8 +1258,28 @@ async function main(){
             document.querySelector('.tc-arena canvas').dispatchEvent(
               new KeyboardEvent('keydown',{key:'0',bubbles:true}));
           });
+          // A short tap in the default movement mode must not open the seal panel.
+          await cell(quick,2,1);
+          assert.equal(await quick.locator('[data-seal-inspector-panel]').isVisible(),false);
+          assert.equal((await read(quick)).revision,before.revision);
           await clickWheelSector(quick.locator('[data-weapon-choice="0"]'));
           await clickWheelSector(quick.locator('[data-wheel-choice="manual:wind-slash"]'));
+          // A hold in attack mode must inspect rather than execute the selected skill.
+          for(const pointerType of ['touch','mouse']){
+            await quick.evaluate(async({pointerType,width,height})=>{
+              const canvas=document.querySelector('.tc-arena canvas'),r=canvas.getBoundingClientRect();
+              const g=QATacticalCamera.geometry(QATacticalCamera.create(),r.width,r.height,{x:0,y:0,width,height});
+              const clientX=r.left+g.ox+2.5*g.cell,clientY=r.top+g.oy+1.5*g.cell;
+              const dispatch=type=>canvas.dispatchEvent(new PointerEvent(type,{pointerId:92,pointerType,button:0,isPrimary:true,clientX,clientY,bubbles:true,cancelable:true}));
+              dispatch('pointerdown');await new Promise(resolve=>setTimeout(resolve,570));dispatch('pointerup');
+              canvas.dispatchEvent(new MouseEvent('click',{clientX,clientY,bubbles:true,cancelable:true}));
+            },{pointerType,width:mission.width,height:mission.height});
+            await quick.locator('[data-seal-inspector-panel]').waitFor({state:'visible'});
+            await quick.locator('[data-seal-inspector-panel] [data-seal-inspector-close]').click();
+            assert.equal((await read(quick)).revision,before.revision);
+            assert.equal((await read(quick)).objective.points[0].hp,2);
+            await quick.waitForTimeout(850);
+          }
           await cell(quick,2,1);
           await quick.waitForFunction(()=>document.querySelector('[data-energy-number]')?.textContent==='8');
           assert.equal((await read(quick)).objective.points[0].hp,1);
@@ -1507,6 +1531,7 @@ async function main(){
     assert.equal((await read(p2)).turnUid,'u2');
     await p2.screenshot({path:path.join(output,'duel-landscape.png')});
     assert.deepEqual(errors,[]);console.log('Browser checks passed: 20 live enemy introductions with movement/hit/dodge simulations, compact cameras retaining full attack shapes, pause/replay/manual steps and zero API calls or account mutations; shared 16:9 / 9:16 stage, six screen sizes, original question styles, visible controls with four enemies and zero stamina, gray/red ranges, all five weapon footprints and realm labels, white MathJax, persistent introductions, ordered combat effects/input lock, every core/monster canvas effect, paused action resume, reduced motion/no duplicate replay, defeat before results, lost-response retry, trial progression and two-player synchronization.');
-  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+  }catch(error){console.error('Browser page errors:',errors);throw error;}
+  finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

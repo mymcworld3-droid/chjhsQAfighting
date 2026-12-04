@@ -2082,9 +2082,8 @@ window.promptXiuxianEducationLevel = () => {
     overlay.querySelector('#xep-dismiss').onclick = () => overlay.remove();
     overlay.querySelector('#xep-go').onclick = () => {
         overlay.remove();
-        window.switchToPage('page-settings');
-        document.getElementById('set-level')?.focus();
-        document.getElementById('set-level')?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+        if (typeof window.openEducationSettings === 'function') window.openEducationSettings();
+        else window.switchToPage('page-settings');
     };
     return true;
 };
@@ -3408,7 +3407,7 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
     if (settlement) {
         const { review, applyProgress } = settlement;
         const before = Math.max(0, Number(currentUserData.stats.totalScore) || 0);
-        const visual = isCorrect ? beginSoloCultivationFeedback({
+        const visual = isCorrect && !settlement.startTutorialActions ? beginSoloCultivationFeedback({
             scoreBefore: before, source: document.getElementById(`option-btn-${correctIdx}`), realms: REALMS
         }) : null;
         applyProgress();
@@ -3506,6 +3505,10 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
 
     const nextStepButton = document.getElementById('btn-next-step');
     if (nextStepButton && soloSession.active) nextStepButton.innerText = `下一題 (目前連對: ${stats.currentStreak})`;
+    const cultivationDelta = stats.totalScore - scoreBeforeAnswer;
+    const projected = window.XianxiaQuestRules?.projectPathCultivation?.({...stats,totalScore:scoreBeforeAnswer},stats.totalScore);
+    // Display the capped value while the raw gain is submitted; the server owns the reserve receipt.
+    if(projected)stats.totalScore=projected.score;
     const newRank = calculateRankFromScore(stats.totalScore || 0);
     if (newRank > stats.rankLevel) stats.rankLevel = newRank;
 
@@ -3514,9 +3517,8 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
     // Neutral answers (no reward, cultivation loss, or persistent shield change)
     // stay local until the next reward. A report explicitly saves its last answer
     // before the API can calculate a trusted refund.
-    const shouldSaveAnswer = isCorrect || (learningRules && userIdx >= 0) || stats.totalScore !== scoreBeforeAnswer ||
+    const shouldSaveAnswer = isCorrect || (learningRules && userIdx >= 0) || cultivationDelta !== 0 ||
         !!stats.goldenCoreShield !== shieldBeforeAnswer || !!quiz?.adaptive;
-    const cultivationDelta = stats.totalScore - scoreBeforeAnswer;
     const recoveryCoreGain = cultivationReward.recoveryBonusGain;
     const originalGoldenMessage = cultivationReward.goldenCoreMessage;
     const answerUser = auth.currentUser;
@@ -3558,13 +3560,18 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
                 cultivationReward.learningMessage = verifiedLearning.message || '';
                 cultivationReward.recoveryBonusGain = verifiedLearning.recovery ? recoveryCoreGain : 0;
                 if (recoveryCoreGain) cultivationReward.goldenCoreMessage = verifiedLearning.recovery ? originalGoldenMessage : '';
+                // Never submit a stale or locally constructed promotion receipt.
+                for(const key of ['realmDungeonGateV1','realmPathImmortalReady']){
+                  if(remote.stats?.[key]!==undefined)savedStats[key]=remote.stats[key];else delete savedStats[key];
+                }
                 savedStats.rankLevel = calculateRankFromScore(savedStats.totalScore);
+                const projectedSaved=window.XianxiaQuestRules?.projectPathCultivation?.(remote.stats,savedStats.totalScore);
                 const patch = { stats: savedStats };
                 if (isCorrect) patch.questProgress = window.XianxiaQuestRules.recordEvent(remote.questProgress, 'solo');
                 if (isCorrect && verifiedLearning.recovery)
                   patch.questProgress = window.XianxiaQuestRules.recordEvent(patch.questProgress, 'correction');
                 tx.update(ref, patch);
-                return savedStats;
+                return projectedSaved&&savedStats.totalScore!==Number(remote.stats?.totalScore)?{...savedStats,totalScore:projectedSaved.score,rankLevel:calculateRankFromScore(projectedSaved.score),realmDungeonGateV1:projectedSaved.state}:savedStats;
             }).then(savedStats => {
                 if (auth.currentUser?.uid !== answerUser.uid || currentUserData?.stats !== stats) throw new Error('帳號已更換，請重新整理。');
                 Object.assign(stats, savedStats);
@@ -4415,6 +4422,10 @@ function displaySoloQuiz(quiz) {
             }
             const { review } = settlement;
             await handleAnswer(review.choice, review.answerIndex, quiz.data.q, review.explanation, settlement);
+            // Only a confirmed first tutorial answer bypasses the manual return.
+            // Progress and answer consumption above must finish before closing.
+            if (settlement.startTutorialActions === true && review.correct === true &&
+                trialQuestionSession === session && window.currentActiveQuiz === quiz) session.back();
         } catch (error) {
             if (trialQuestionSession !== session || window.currentActiveQuiz !== quiz) return;
             for (const button of options.children) button.disabled = false;
@@ -6850,7 +6861,10 @@ window.loadLeaderboard = async ({ force = false } = {}) => {
     const group = leaderboardEducationGroup(currentUserData?.profile?.educationLevel);
     if (!group) {
         tbody.innerHTML = '<tr><td colspan="3" class="p-8 text-center text-yellow-200">請先到設定頁設定年級，才能查看你的仙榜。 <button type="button" id="leaderboard-set-grade" class="underline text-cyan-200">前往設定</button></td></tr>';
-        tbody.querySelector('#leaderboard-set-grade')?.addEventListener('click', () => window.switchToPage('page-settings'));
+        tbody.querySelector('#leaderboard-set-grade')?.addEventListener('click', () => {
+            if (typeof window.openEducationSettings === 'function') window.openEducationSettings();
+            else window.switchToPage('page-settings');
+        });
         return;
     }
     tbody.innerHTML = `<tr><td colspan="3" class="p-8 text-center text-gray-500"><div class="loader"></div> ${t('loading')}</td></tr>`;

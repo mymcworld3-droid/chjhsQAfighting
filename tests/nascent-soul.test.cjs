@@ -44,12 +44,13 @@ test('each cave completion awards number of correct answers; stage thresholds ar
   assert.equal(nascentSoulStage(250).name,'圓滿');
 });
 
-test('raids, perfect meditation and cooperative nodes award fragments; solo and cave retain cultivation',()=>{
+test('daily meditation no longer grants retired fragments; solo and cave retain cultivation',()=>{
  const solo=read('public/main-legacy.js'),daily=read('daily-meditation-api.cjs'),cave=read('dongtian-settlement-api.cjs');
  assert.doesNotMatch(solo,/nascentSoulSpiritReward|savedStats.nascentSoulSpirit/);
- assert.match(daily,/const fragments=score>=Growth\.THRESHOLD && full\?3:0/);
+ assert.doesNotMatch(daily,/Growth\.patch\(|Growth\.cultivation\(|soulCultivation:|fragments:/);
+ assert.match(daily,/const reward=Rules\.meditationReward\(score,streak,correct,total\)/);
  assert.equal(require('../public/cultivation/nascent-growth.js').THRESHOLD,120);
- assert.match(daily,/Growth.patch\(growth\)/);assert.doesNotMatch(cave,/stats.nascentSoulSpirit.*increment/);
+ assert.match(daily,/\.\.\.RealmGate\.patch\(/);assert.doesNotMatch(cave,/stats.nascentSoulSpirit.*increment/);
 });
 
 
@@ -340,8 +341,8 @@ test('node costs rise with distance and cultivation nodes are minority', () => {
     nascentSoulTree:r.tree},'daily'),0);
 });
 
-test('new cultivation branch reaches solo, meditation and server cave settlement',()=>{
- const rules=read('public/cultivation/nascent-soul-rules.js');assert.match(rules,/QANascentGrowth.cultivation\(player, source\)/);assert.match(read('daily-meditation-api.cjs'),/Growth.cultivation\(user,'daily'\)/);assert.match(read('dongtian-settlement-api.cjs'),/Growth.cultivation\(player,'cave'\)/);
+test('legacy cultivation branch reaches solo and cave, daily meditation uses its own rewards',()=>{
+ const rules=read('public/cultivation/nascent-soul-rules.js');assert.match(rules,/QANascentGrowth.cultivation\(player, source\)/);assert.doesNotMatch(read('daily-meditation-api.cjs'),/Growth\.cultivation\(user,'daily'\)/);assert.match(read('daily-meditation-api.cjs'),/Rules\.meditationReward\(/);assert.match(read('dongtian-settlement-api.cjs'),/Growth.cultivation\(player,'cave'\)/);
 });
 
 

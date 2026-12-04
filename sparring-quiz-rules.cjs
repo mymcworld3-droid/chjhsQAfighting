@@ -16,7 +16,7 @@ function initial(match,now){
   board.sparringCombat=true;board.actionRevision=0;
   for(const a of board.actors){const p=match.powerSnapshots.find(p=>p.uid===a.uid);a.realm=p.realm;a.sparringSkillStats=clone(p.skillStats);}
   const s={version:1,board,round:1,revision:0,phase:'answer',initiativeUid:null,turnUid:null,
-    answerDeadlineMs:now+ABSOLUTE_MS,actionDeadlineMs:null,windows:0,
+    answerDeadlineMs:now+ABSOLUTE_MS,actionDeadlineMs:null,windows:0,sharedQuestions:null,
     players:match.teams.map(t=>({uid:t.uid,team:t.team,stamina:R.initialStamina,answered:0,totalAnswered:0,
       expired:false,acted:false,pending:null,lease:null,review:null,history:[]}))};
   syncBoard(s);return s;
@@ -31,7 +31,7 @@ function syncBoard(s){
 function finish(s){s.phase='finished';s.turnUid=null;s.actionDeadlineMs=null;s.answerDeadlineMs=null;for(const p of s.players){p.pending=null;p.lease=null;}syncBoard(s);}
 function begin(s,p,now){s.phase='action';s.turnUid=p.uid;s.actionDeadlineMs=now+R.actionMs;syncBoard(s);s.board=Rules.sparringStartWindow(s.board,p.uid,now);if(s.board.status==='finished')finish(s);}
 function nextRound(s,now){
-  s.round++;s.phase='answer';s.initiativeUid=null;s.turnUid=null;s.answerDeadlineMs=now+ABSOLUTE_MS;s.actionDeadlineMs=null;
+  s.sharedQuestions=null;s.round++;s.phase='answer';s.initiativeUid=null;s.turnUid=null;s.answerDeadlineMs=now+ABSOLUTE_MS;s.actionDeadlineMs=null;
   for(const p of s.players){p.answered=0;p.expired=false;p.acted=false;p.pending=null;p.lease=null;p.review=null;}
   syncBoard(s);
 }

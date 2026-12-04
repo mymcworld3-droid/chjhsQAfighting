@@ -64,7 +64,7 @@ function createCapabilitiesHandler({enabled=S.ENABLED,resolveA=()=>playerReposit
       const Release=require('./sparring-release-policy.cjs').policy;
       if(!Release.allows(uid))return off();
       Release.guard(resolveA().db,uid);
-      return res.json({enabled:true,powerModes:['fair'],pilot:require('./sparring-release-policy.cjs').ACTIVE.pilot});
+      return res.json({enabled:true,powerModes:['fair'],pilot:require('./sparring-release-policy.cjs').ACTIVE.pilot,websocket:true});
     }catch(_){return off();}
   };
 }

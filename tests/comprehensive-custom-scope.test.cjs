@@ -54,11 +54,20 @@ test('comprehensive practice has no custom controls and does not display focused
   assert.equal(context.displayUnits().length, 0);
 });
 
-test('obsolete comprehensive ranges cannot satisfy the scope quest', () => {
+test('retired scope quest cannot grant rewards through comprehensive or focused ranges', () => {
   const quest = require('../public/cultivation/quest-rules.js');
   const user = { stats: { totalScore: 0 }, gameSettings: { sourceMode: 'random', comprehensiveUnits: [{ path: '綜合', detail: '複習' }] } };
   const progress = { version: 2, pathClaimed: ['path-story-prologue-enter-sect'] };
-  assert.equal(quest.view(user, progress).path.claimable, false);
-  user.gameSettings.focusedUnits = [{ path: '數學', detail: '方程式' }];
-  assert.equal(quest.view(user, progress).path.claimable, true);
+  assert.ok(quest.LEGACY_PATH.some(q=>q.id==='path-scope'));
+  assert.ok(!quest.PATH.some(q=>q.id==='path-scope'));
+  for (const mode of ['random','focused']) {
+    user.gameSettings.sourceMode=mode;
+    user.gameSettings.focusedUnits=[{path:'數學',detail:'方程式'}];
+    const view=quest.view(user,progress);
+    assert.ok(view.pathRows.every(q=>q.metric!=='scope'));
+    assert.equal(view.path.id,'path-first-answer');
+    assert.equal(view.path.claimable,false);
+  }
+  user.stats.totalCorrect=1;
+  assert.equal(quest.view(user,progress).path.claimable,true);
 });

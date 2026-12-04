@@ -1,20 +1,24 @@
 name: Sparring focused browser acceptance
 on:
   push:
-    branches: [main, sparring-v2-stage0]
+    branches: [main, sparring-v2-stage0, Online]
   workflow_dispatch:
 jobs:
   sparring-browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
+      - name: WebSocket and sparring protocol regression
+        run: node --test --test-timeout=60000 tests/sparring-invite-websocket.test.cjs tests/sparring-websocket-rpc.test.cjs tests/sparring-stream-client.test.cjs tests/sparring-realtime.test.cjs tests/sparring-presentation.test.cjs tests/sparring-quiz.test.cjs tests/sparring-shared-scope.test.cjs
       - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
       - run: npx playwright install --with-deps chromium
+      - name: Full game startup and shared WebSocket flow
+        run: node scripts/test-sparring-startup-browser.cjs
       - name: B8 real local API and both stage geometries
         run: TACTICAL_SPARRING_ONLY=1 node scripts/test-tactical-browser.cjs
       - uses: actions/upload-artifact@v4

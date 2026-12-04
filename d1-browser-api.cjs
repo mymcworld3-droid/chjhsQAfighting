@@ -77,7 +77,7 @@ function authorizeWrite({role,path,before,after,operation,context,tx,preview}) {
     if(id===uid) {
       if(after===null)return;
       if(after.uid!==undefined&&after.uid!==uid)throw fail();
-      if(!same(before?.stats?.realmDungeonGateV1,after.stats?.realmDungeonGateV1))throw fail('突破紀錄由伺服器管理');
+      if(!same(before?.stats?.realmDungeonGateV1,after.stats?.realmDungeonGateV1)||!same(before?.stats?.realmPathImmortalReady,after.stats?.realmPathImmortalReady))throw fail('突破紀錄由伺服器管理');
       for(const field of ['isAdmin','roles','role','permissions','admin']) {
         if(!same(before?.[field],after[field]) && !(before===null&&field==='isAdmin'&&after[field]===false))throw fail();
       }
@@ -212,14 +212,65 @@ async function executeCommit(db,input,context) {
     const path='users/'+context.uid,after=preview.get(path),before=tx.reads.get(path)?.data();
     if(!before&&after?.stats&&RealmGate.needsRead({},after.stats.totalScore)){
       const ref=db.doc(path),pointer=(await tx.get(db.doc('tacticalBattlePlayers/'+context.uid))).data();
-      const result=RealmGate.apply({},after.stats.totalScore,pointer);
-      tx.update(ref,{'stats.totalScore':result.score,'stats.rankLevel':Math.min(Number(after.stats.rankLevel)||0,8),...(result.state?{'stats.realmDungeonGateV1':result.state}:{})});
+      const quests=(await tx.get(db.doc('questStates/'+context.uid))).data();
+      const result=RealmGate.apply({},after.stats.totalScore,pointer,quests||{});
+      tx.update(ref,{'stats.totalScore':result.score,'stats.rankLevel':Math.min(Number(after.stats.rankLevel)||0,[0,1,5,9,13,17,20,40,60,80,120,240,480,840,1320,1920].findLastIndex(x=>x<=result.score)),...(result.state?{'stats.realmDungeonGateV1':result.state}:{})});
     }
   }
   await tx.commit();
 }
+function snapshotFormatter(target,context){
+  const role=target.db.role;
+  const serialize=snap=>{
+    if(!snap.exists)return {exists:false,version:snap.version};
+    let data=snap.data();
+    if(!mayRead({...context,role,path:snap.ref.path,data}))throw fail();
+    if(role==='A'&&snap.ref.parent.path==='users'&&snap.id!==context.uid&&!context.admin)data=publicPlayer(data);
+    return {exists:true,id:snap.id,path:snap.ref.path,version:snap.version,data:Codec.encode(data)};
+  };
+  if(target instanceof Query)requireScopedQuery(target,context);
+  return snap=>{
+    if(target instanceof Query)return {docs:snap.docs.map(serialize)};
+    if(!snap.exists&&!PUBLIC.has(target.parent.path)&&!['dongtians','dongtianReports','exam_logs','dongtianPlays'].includes(target.parent.path)&&!(target.parent.path==='playerProfiles'&&target.id===context.uid)&&!context.admin)throw fail();
+    return serialize(snap);
+  };
+}
+async function watchMany(req,res,input,store,decoded){
+  const watches=input.watches;
+  if(Object.keys(input).some(k=>!['action','watches'].includes(k))||!Array.isArray(watches)||!watches.length||watches.length>64||
+    watches.some(w=>!w||Object.keys(w).some(k=>!['id','target'].includes(k))||typeof w.id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(w.id))||new Set(watches.map(w=>w.id)).size!==watches.length)throw fail('監聽資料格式無效',400,'invalid-argument');
+  const own=await store('A').doc('users/'+decoded.uid).get();
+  const context={uid:decoded.uid,admin:own.data()?.isAdmin===true,decoded};
+  const errorPacket=(id,error)=>({id,error:'資料監聽無法使用',code:error.status===403?'permission-denied':error.code||'unavailable'});
+  // Validate every target through the same rules as individual reads. One
+  // denied listener cannot interrupt unrelated authorized game listeners.
+  const records=await Promise.all(watches.map(async w=>{
+    try{
+      if(!['A','BD','C'].includes(w.target?.role))throw fail();
+      const target=buildTarget(store(w.target.role),w.target),format=snapshotFormatter(target,context);
+      const snap=w.target.role==='A'&&target.path==='users/'+decoded.uid&&!(target instanceof Query)?own:await target.get();
+      return {id:w.id,target,format,initial:{id:w.id,result:format(snap)}};
+    }catch(error){return {id:w.id,initial:errorPacket(w.id,error)};}
+  }));
+  if(req.aborted||res.destroyed||res.writableEnded)return;
+  res.set({'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-cache, no-transform','X-Accel-Buffering':'no'});res.flushHeaders();
+  let stopped=false,heartbeat,renew;const stops=[],last=new Map();
+  function stop(){if(stopped)return;stopped=true;for(const off of stops)off();clearInterval(heartbeat);clearTimeout(renew);res.end();}
+  function send(packet){if(stopped)return;if(res.writableLength>1024*1024){stop();return;}const line=JSON.stringify(packet);if(last.get(packet.id)!==line){last.set(packet.id,line);res.write('data: '+line+'\n\n');}}
+  res.on('close',stop);req.on('aborted',stop);
+  for(const r of records){
+    send(r.initial);if(stopped)break;if(!r.target)continue;
+    let denied=false,off;
+    const reject=error=>{if(denied)return;denied=true;send(errorPacket(r.id,error));off?.();};
+    try{off=r.target.onSnapshot(snap=>{if(stopped||denied)return;try{send({id:r.id,result:r.format(snap)});}catch(error){reject(error);}},reject);stops.push(off);if(stopped||denied)off();}
+    catch(error){reject(error);}
+  }
+  if(stopped)return;
+  heartbeat=setInterval(()=>{if(!stopped)res.write(': keepalive\n\n');},15000);
+  renew=setTimeout(stop,5*60*1000);heartbeat.unref?.();renew.unref?.();
+}
 function registerD1BrowserApi(app,{env=process.env,resolve=role=>adminProject(role),store=role=>getD1Store(role,env)}={}) {
-  app.get('/api/data-config',(_req,res)=>res.set('Cache-Control','no-store').json({backend:env.GAME_DATA_BACKEND||'firestore',pollMs:Math.max(1000,Number(env.D1_POLL_MS)||5000),autoMigration:env.D1_AUTO_MIGRATE_ON_ADMIN_LOGIN!=='0'&&!!env.D1_WORKER_URL&&String(env.D1_SERVICE_TOKEN||'').length>=32}));
+  app.get('/api/data-config',(_req,res)=>res.set('Cache-Control','no-store').json({backend:env.GAME_DATA_BACKEND||'firestore',pollMs:Math.max(1000,Number(env.D1_POLL_MS)||5000),gameRealtime:env.GAME_DATA_BACKEND==='d1'&&env.GAME_REALTIME_DISABLED!=='1',autoMigration:env.D1_AUTO_MIGRATE_ON_ADMIN_LOGIN!=='0'&&!!env.D1_WORKER_URL&&String(env.D1_SERVICE_TOKEN||'').length>=32}));
   app.post('/api/data',async(req,res)=>{
     res.set('Cache-Control','no-store');
     if(env.GAME_DATA_BACKEND!=='d1')return res.status(404).json({error:'資料服務未啟用'});
@@ -231,10 +282,13 @@ function registerD1BrowserApi(app,{env=process.env,resolve=role=>adminProject(ro
       try {decoded=await resolve('A').auth.verifyIdToken(header[1],true);}catch(_){throw fail('登入已失效',401,'unauthenticated');}
       if(!decoded.uid||decoded.aud!==PROJECT_IDS.A||decoded.iss!=='https://securetoken.google.com/'+PROJECT_IDS.A)throw fail('身分不符',401,'unauthenticated');
       if(req.aborted||res.destroyed||res.writableEnded)return;
-      const input=req.body||{},role=input.target?.role||input.role;
+      const input=req.body||{};
+      if(input.action==='watch-many')return await watchMany(req,res,input,store,decoded);
+      const role=input.target?.role||input.role;
       if(!['A','BD','C'].includes(role))throw fail('資料區不符',400,'invalid-argument');
       if(!['read','watch','commit'].includes(input.action))throw fail('未知操作',400,'invalid-argument');
       const db=store(role),target=input.action==='commit'?null:buildTarget(db,input.target);
+      const readTarget=()=>input.action==='read'&&typeof db.readPublic==='function'?db.readPublic(target):target.get();
       let own,initialSnapshot;
       // A-store commits re-read and guard the authoritative role inside executeCommit.
       if(!(input.action==='commit'&&role==='A')){
@@ -242,7 +296,7 @@ function registerD1BrowserApi(app,{env=process.env,resolve=role=>adminProject(ro
         // Share the same fresh snapshot for own-profile reads. Other document reads
         // can travel alongside auth data; serialization still enforces permissions.
         const targetRead=target&&!(target instanceof Query)
-          ?role==='A'&&target.path==='users/'+decoded.uid?ownRead:target.get():null;
+          ?role==='A'&&target.path==='users/'+decoded.uid?ownRead:readTarget():null;
         [own,initialSnapshot]=await Promise.all([ownRead,targetRead]);
       }
       const context={uid:decoded.uid,admin:own?.data()?.isAdmin===true,decoded,betaStorageRequired:env.GAME_DATA_BACKEND==='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED==='1'};
@@ -253,21 +307,8 @@ function registerD1BrowserApi(app,{env=process.env,resolve=role=>adminProject(ro
         }
         return res.json({ok:true});
       }
-      const serialize=snap=>{
-        if(!snap.exists)return {exists:false,version:snap.version};
-        let data=snap.data();
-        if(!mayRead({...context,role,path:snap.ref.path,data}))throw fail();
-        if(role==='A'&&snap.ref.parent.path==='users'&&snap.id!==context.uid&&!context.admin)data=publicPlayer(data);
-        return {exists:true,id:snap.id,path:snap.ref.path,version:snap.version,data:Codec.encode(data)};
-      };
-      if(target instanceof Query)requireScopedQuery(target,context);
-      const format=snap=>{
-        if(target instanceof Query)return {docs:snap.docs.map(serialize)};
-        // A missing server-only document must not leak its version/existence.
-        if(!snap.exists&&!PUBLIC.has(target.parent.path)&&!['dongtians','dongtianReports','exam_logs','dongtianPlays'].includes(target.parent.path)&&!(target.parent.path==='playerProfiles'&&target.id===context.uid)&&!context.admin)throw fail();
-        return serialize(snap);
-      };
-      if(input.action==='read')return res.json(format(initialSnapshot||await target.get()));
+      const format=snapshotFormatter(target,context);
+      if(input.action==='read')return res.json(format(initialSnapshot||await readTarget()));
       // Validate initial authorization BEFORE opening an SSE response.
       const initial=format(initialSnapshot||await target.get());
       if(req.aborted||res.destroyed||res.writableEnded)return;

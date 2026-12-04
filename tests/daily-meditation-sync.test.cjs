@@ -73,17 +73,17 @@ test('a mutation or account switch prevents old pending status replies from repl
   release({...f.status(),stars:0});await old;assert.equal(f.state().stars,6);
   f.respond(()=>new Promise(resolve=>{release=resolve;}));const previousAccount=f.refresh({force:true});await flush();
   f.actor('b');f.reconcile();f.respond(async()=>({...f.status(),stars:9}));await f.refresh();
-  release({...f.status(),stars:1});await assert.rejects(previousAccount,/帳號已切換/);assert.equal(f.state().stars,9);
+  release({...f.status(),stars:1});await assert.rejects(previousAccount,/帳號或閉關操作已切換/);assert.equal(f.state().stars,9);
 });
 
 
 test('only a newly awarded milestone shows its authoritative reward receipt',async()=>{
   const f=runtime();f.setState(f.status());
-  f.respond(async()=>({...f.status(),claimedNow:true,reward:{gold:90,raidTickets:0,drawTickets:1,convertedRaidGold:60},economy:{gold:100,score:28,drawTickets:1}}));
+  f.respond(async()=>({...f.status(),claimedNow:true,reward:{gold:90,weaponDungeonTicket:1},economy:{gold:100,score:28,drawTickets:1}}));
   await f.claim(15);
   assert.equal(f.feedback.length,1);assert.equal(f.feedback[0].receiptId,'coop:2026-10-17:15');
-  assert.equal(f.feedback[0].reward.gold,90);assert.equal(f.feedback[0].reward.raidTickets,0);
-  assert.match(f.feedback[0].note,/60 靈石/);assert.equal(f.player.stats.gold,100);
+  assert.equal(f.feedback[0].reward.gold,90);assert.equal(f.feedback[0].reward.weaponDungeonTicket,1);
+  assert.match(f.feedback[0].note,/武器副本券已入帳/);assert.equal(f.player.stats.gold,100);
   f.respond(async()=>({...f.status(),claimedNow:false,economy:{gold:100,score:28,drawTickets:1}}));
   await f.claim(15);assert.equal(f.feedback.length,1,'repeat claims do not celebrate another grant');
 });
@@ -95,8 +95,8 @@ test('a failed milestone claim cannot show a success receipt',async()=>{
 });
 
 test('a committed personal reward is shown even when the following status refresh fails',async()=>{
-  const f=runtime();f.setState(f.status());
-  f.respond(async url=>url.endsWith('/finish')?{ok:true,record:{lastDate:'2026-10-17',streak:3,lastResult:{gold:45,cultivation:4,fragments:3,stars:3}},economy:{gold:145,score:32,drawTickets:0}}:{ok:false,error:'排行暫時離線'});
+  const f=runtime();f.setState(f.status());f.setSession({date:'2026-10-17',runId:'r'});
+  f.respond(async url=>url.endsWith('/finish')?{ok:true,awardedNow:true,record:{lastDate:'2026-10-17',streak:3,lastResult:{gold:45,cultivation:4,fragments:3,stars:3}},economy:{gold:145,score:32,drawTickets:0}}:{ok:false,error:'排行暫時離線'});
   await f.finish();assert.equal(f.feedback.length,1);
   assert.equal(f.feedback[0].receiptId,'personal:2026-10-17');
   assert.equal(f.feedback[0].reward.cultivation,4);assert.equal(f.player.stats.gold,145);
@@ -110,7 +110,7 @@ test('an account change cannot reveal a previous players pending reward',async()
 });
 
 test('a retry of an already committed personal reward does not replay the receipt',async()=>{
-  const f=runtime();f.setState(f.status());
+  const f=runtime();f.setState(f.status());f.setSession({date:'2026-10-17',runId:'r'});
   f.respond(async url=>url.endsWith('/finish')?{ok:true,awardedNow:false,record:{lastDate:'2026-10-17',lastResult:{gold:45,cultivation:4}},economy:{gold:145,score:32,drawTickets:0}}:{ok:false,error:'排行暫時離線'});
   await f.finish();assert.equal(f.feedback.length,0);assert.equal(f.player.stats.gold,145);
 });

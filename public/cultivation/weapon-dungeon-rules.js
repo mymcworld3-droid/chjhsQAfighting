@@ -72,9 +72,12 @@
     if(id===ID)Object.assign(p,next);else p.byDungeon={...p.byDungeon,[id]:next};
     return next;
   }
+  const WILD_UNLOCK_MESSAGE='先通關尖峰石域一次，即可解鎖萬獸險域';
+  const dungeonLocked=(p,id)=>id===WILD_ID&&!p?.clears?.some(value=>Number(value)>0);
   function catalog(p,{allowHidden=false}={}){
     return CATALOG.filter(entry=>!entry.hidden||allowHidden===true).map(entry=>{const current=progressFor(p,entry.id);
-      return {...entry,...current,difficulties:DIFFICULTIES.map(d=>({...d,locked:d.index>current.unlocked,nextRealm:lowerRealm(d.name),lowerRealm:lowerRealm(d.name)}))};});
+      const locked=dungeonLocked(p,entry.id);
+      return {...entry,...current,locked,unlockMessage:locked?WILD_UNLOCK_MESSAGE:null,difficulties:DIFFICULTIES.map(d=>({...d,locked:locked||d.index>current.unlocked,nextRealm:lowerRealm(d.name),lowerRealm:lowerRealm(d.name)}))};});
   }
   function selection(input,{allowHidden=false}={}){
     const entry=CATALOG.find(d=>d.id===input?.dungeonId&&(!d.hidden||allowHidden===true));
@@ -145,5 +148,5 @@
     if(Array.isArray(room.ground)&&room.ground.includes(13))room.ground=room.ground.map(t=>t===13?STONE_TERRAIN:t);
     return room;
   }
-  return Object.freeze({ID,NAME,DAILY_TICKETS,MAX_TICKETS,STONE_TERRAIN,DESERT_TERRAIN,WILD_ID,WILD_NAME,PEAK_SKILLS,WILD_CHARGE,WILD_SHOCK,wildSkills,wildResistance,restoreTerrain,DIFFICULTIES,WEAPON_REALMS,CATALOG,lowerRealm,day,progress,progressFor,recordClear,catalog,selection,layout});
+  return Object.freeze({ID,NAME,DAILY_TICKETS,MAX_TICKETS,STONE_TERRAIN,DESERT_TERRAIN,WILD_ID,WILD_NAME,PEAK_SKILLS,WILD_CHARGE,WILD_SHOCK,wildSkills,wildResistance,restoreTerrain,DIFFICULTIES,WEAPON_REALMS,CATALOG,lowerRealm,day,progress,progressFor,recordClear,dungeonLocked,WILD_UNLOCK_MESSAGE,catalog,selection,layout});
 });

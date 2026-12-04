@@ -148,10 +148,14 @@ function move(match,uid,input,now){
 }
 // B14: simultaneous direct attacks share the pre-damage board; spatial
 // and object mutations are serialized. No turn or cooldown is introduced.
-function visuals(s,events){
+function visuals(s,events,simultaneousGroup=null){
   const prefix='rt-'+s.sequence+':';
   const rows=(events||[]).filter(e=>e&&typeof e.id==='string').map(e=>{
     const v=clone(e);v.id=prefix+v.id;
+    if(v.animation){
+      v.animation.actionGroup=prefix+String(e.id).split(':')[0];
+      if(simultaneousGroup)v.animation.simultaneousGroup=simultaneousGroup;
+    }
     if(v.animation?.weaponGroup)v.animation.weaponGroup=prefix+v.animation.weaponGroup;
     return v;
   });
@@ -165,7 +169,7 @@ function resolveAttack(s,at,effects,objects,intents,extra={},frames=[]){
       positionRevision:a.positionRevision+(equalPoint(a,v)?0:1)};
   });
   append(s,extra.coreId?'core-tick':'attack-resolve',at,{...extra,intents,changes:s.actors.map(a=>({uid:a.uid,...point(a),hp:a.hp,shield:a.shield,positionRevision:a.positionRevision}))});
-  for(const [i,frame] of frames.entries())visuals(s,(frame||[]).map(e=>({...e,id:i+':'+e.id,animation:e.animation?{...e.animation,...(e.animation.weaponGroup?{weaponGroup:i+':'+e.animation.weaponGroup}:{})}:undefined})));
+  for(const [i,frame] of frames.entries())visuals(s,(frame||[]).map(e=>({...e,id:i+':'+e.id,animation:e.animation?{...e.animation,...(e.animation.weaponGroup?{weaponGroup:i+':'+e.animation.weaponGroup}:{})}:undefined})),frames.length>1?'rt-'+s.sequence:null);
   if(s.actors.some(a=>a.hp===0)){
     checkpoint(s,at);append(s,'ko',at);s.phase='finished';s.finishedAtMs=at;
   }
@@ -299,7 +303,16 @@ function view(match,uid,now){
   const serverNowMs=Math.max(now,s.startedAtMs,s.events.at(-1).atMs,...s.actors.map(a=>a.staminaTickMs??s.startedAtMs));
   const elapsedMs=s.phase==='cancelled'?s.cancelledAtMs-s.startedAtMs:
     s.phase==='finished'?s.finishedAtMs-s.startedAtMs:Math.min(DURATION_MS,serverNowMs-s.startedAtMs);
-  return {matchId:match.id,roomId:match.roomId,battleMode:'realtime',phase:s.phase,viewerUid:uid,
+  // A client need not poll an idle battlefield. The next actual server-clock
+  // transition is the earliest deadline, effect, focus expiry or stamina tick.
+  const due=[s.deadlineMs,s.pendingAttack?.resolveAtMs,Combat.nextCore(s)?.at];
+  for(const a of actors){
+    const energy=staminaAt(s,a,serverNowMs);
+    if(energy.stamina<MAX_STAMINA)due.push(energy.staminaTickMs+REGEN_MS);
+    if((a.combat?.focusUntilMs||0)>serverNowMs)due.push(a.combat.focusUntilMs);
+  }
+  const nextSyncAtMs=s.phase==='active'?Math.min(...due.filter(Number.isSafeInteger)):null;
+  return {matchId:match.id,roomId:match.roomId,battleMode:'realtime',phase:s.phase,viewerUid:uid,nextSyncAtMs,
     revision:match.revision,sequence:s.sequence,startedAtMs:s.startedAtMs,deadlineMs:s.deadlineMs,
     durationMs:DURATION_MS,serverNowMs,elapsedMs,remainingMs:s.phase==='active'?DURATION_MS-elapsedMs:0,
     staminaRegenMs:REGEN_MS,maxStamina:MAX_STAMINA,moveCost:MOVE_COST,

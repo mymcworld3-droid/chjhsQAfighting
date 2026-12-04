@@ -254,3 +254,36 @@
 @media(orientation:landscape){
   #page-gameplay .gameplay-shell:not([data-atlas-ready="true"])>:is(.gameplay-entries,.gameplay-atlas,#sparring-lobby){grid-area:auto}
 }
+
+/* Full-bleed expedition surface: use the main flex area's actual available
+   height, rather than a viewport estimate with a second navigation deduction.
+   The fixed 64px navigation rail and hardware safe area stay reserved. */
+html body.ui-cleanup > main:has(> #page-gameplay.active-page:not(.hidden)){
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;
+}
+html body.ui-cleanup #page-gameplay.gameplay-page.active-page:not(.hidden){
+  display:flex;
+  flex-direction:column;
+  flex:1 0 auto;
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding-bottom:0!important;
+  border-radius:0!important;
+}
+html body.ui-cleanup #page-gameplay.gameplay-page.active-page:not(.hidden) > .gameplay-shell{
+  flex:1 0 auto;
+  min-height:0!important;
+  border-radius:0!important;
+}
+
+/* Dotted route between the existing staggered weapon-dungeon islands. */
+#page-gameplay .gameplay-atlas-sites:has(>.wd-atlas-route){position:relative;isolation:isolate}
+#page-gameplay .wd-atlas-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;overflow:visible}
+#page-gameplay .wd-atlas-route path{fill:none;stroke:#a9a28e;stroke-width:4;stroke-dasharray:.1 9;stroke-linecap:round;opacity:.65}
+#page-gameplay .wd-atlas-route[data-unlocked="true"] path{stroke:#f2d18b;opacity:1;filter:drop-shadow(0 0 3px #dcad4b)}
+#page-gameplay .gameplay-atlas-node[data-dungeon-locked="true"]>img{filter:grayscale(.7) brightness(.66) drop-shadow(0 10px 10px #10161399)}
+#page-gameplay .wd-atlas-lock{color:#e0cba3;line-height:1.35;text-align:center}

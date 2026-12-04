@@ -500,7 +500,7 @@
         owned:true,equipmentStats:weaponStats(book.id,refinementFor(s.books[book.id])),...levelInfo,upgrade:upgradeQuote(levelInfo.exp),skills:book.skills.map(skill=>publicSkill(skill,levelInfo.level,score,refinementFor(s.books[book.id])))};
     });
     return {...s,weaponIds,realmScore:score,realmName:realmForScore(score).name,
-      attackBonus:manualAttackBonus(s),equipmentStats:equippedWeaponStats(s),cultivationBonusPercent:library.filter(book=>book.level>=MAX_LEVEL).length*30,maxManualLevel:MAX_LEVEL,library};
+      attackBonus:manualAttackBonus(s),equipmentStats:equippedWeaponStats(s),cultivationBonusPercent:library.filter(book=>book.level>=MAX_LEVEL).length*100,maxManualLevel:MAX_LEVEL,library};
   }
   // Compatibility field for older clients. Ownership and collection grant no attack.
   function manualAttackBonus(){return 0;}

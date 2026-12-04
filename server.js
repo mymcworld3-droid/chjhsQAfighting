@@ -91,6 +91,22 @@ app.use('/api', (req,res,next) => {
   }
   next();
 });
+// Aggregate fixed feature labels only; never retain URL parameters or player identifiers.
+const D1Usage=require('./d1-usage.cjs');
+const d1Features=new Set(['data','alliance-chat','friends','sparring','invitations','raid','raid-room','dungeon','tactical','meditation','quests','quest','generate-quiz','admin','refinery','adaptive','adaptive-learning','market','dongtian','identity','vocabulary','player','inventory']);
+app.use('/api',(req,res,next)=>{
+    const feature=String(req.path||'').split('/')[1];
+    return D1Usage.withUsage(d1Features.has(feature)?feature:'other-api',next);
+});
+app.post('/api/admin/d1-usage',async(req,res)=>{
+    res.set('Cache-Control','private, no-store');
+    try{
+        const uid=await verifyMainIdentity(req);
+        const own=await playerRepository.resolve().db.collection('users').doc(uid).get();
+        if(!own.exists||own.data()?.isAdmin!==true)return res.status(403).json({ok:false,error:'無管理員權限'});
+        return res.json({ok:true,...D1Usage.snapshot()});
+    }catch(error){return res.status(error?.status===401?401:503).json({ok:false,error:'無法讀取用量統計'});}
+});
 const adminD1Migration = require('./d1-admin-migration-api.cjs')(app);
 require('./d1-browser-api.cjs').registerD1BrowserApi(app);
 registerGameStage(app);
@@ -512,10 +528,10 @@ async function generateQuiz(req, res) {
     const sparringMode=req.body?.quizMode==='sparring';
     if(sparringMode){
         if(!require('./sparring-contract.cjs').ENABLED)return res.status(404).json({error:'玩家切磋尚未開放'});
-        if(Object.keys(req.body).some(k=>!['quizMode','matchId','seatId'].includes(k)))return res.status(400).json({error:'切磋出題請求格式錯誤'});
+        if(Object.keys(req.body).some(k=>!['quizMode','matchId','seatId','prefetchRound'].includes(k)))return res.status(400).json({error:'切磋出題請求格式錯誤'});
     }
     const tacticalProvider=sparringMode?{
-        prepareQuestion:(db,uid)=>sparringQuiz.prepare(db,uid,{matchId:req.body.matchId,seatId:req.body.seatId}),
+        prepareQuestion:(db,uid)=>sparringQuiz.prepare(db,uid,{matchId:req.body.matchId,seatId:req.body.seatId,...(req.body.prefetchRound!==undefined?{prefetchRound:req.body.prefetchRound}:{})}),
         commitQuestion:(db,uid,context,parsed)=>sparringQuiz.commit(db,uid,context,parsed),
         commitAdaptiveQuestion:(db,uid,context,q)=>sparringQuiz.commit(db,uid,context,q,{adaptive:true})
     }:null;
@@ -797,12 +813,13 @@ async function generateQuiz(req, res) {
             return res.status(error.status||503).json({error:error.status?error.message:'閉關素養題準備失敗'});
         }
     }
+    const sharedSparringQuestion=sparringMode&&tacticalContext?.sharedQuestion===true;
     if(towerMode&&towerContext.adaptiveScope){
         try{
             adaptiveContext=await adaptiveLearning.prepare(req,{adaptiveScope:towerContext.adaptiveScope,adaptiveConceptId:towerContext.adaptiveConceptId||''});
             difficulty=adaptiveContext.target(0).difficulty;knowledgeMap=null;
         }catch(error){return res.status(error.status||503).json({error:error.status?error.message:'範圍分析暫未完成，請稍後重試'});}
-    }else if((tacticalMode&&tacticalContext?.adaptiveScope)||(dungeonMode&&dungeonContext?.adaptiveScope)){
+    }else if(!sharedSparringQuestion&&((tacticalMode&&tacticalContext?.adaptiveScope)||(dungeonMode&&dungeonContext?.adaptiveScope))){
         const practiceContext=tacticalMode?tacticalContext:dungeonContext;
         // The selected chapter uses the same diagnostic/review schedule and
         // facet-specific generation criteria as main's focused solo quiz.
@@ -835,6 +852,9 @@ async function generateQuiz(req, res) {
     // Tactics consume the same independently approved, durable AI bank as solo.
     // PvE/PvP question answers remain server-only and are shuffled per battle.
     let aiBankAllowed = aiQuestionBank.enabled && (tacticalMode || dungeonMode || tacticalBankFill);
+    // The server has already intersected competitive scopes; a player's
+    // private adaptive selector cannot replace that shared curriculum.
+    if(sharedSparringQuestion&&tacticalContext.adaptiveScope)aiBankAllowed=false;
     // Match the solo source policy: custom focused units cannot receive
     // generic pre-reviewed bank items in lieu of their exact selected scope.
     if((tacticalMode||dungeonMode)&&adaptiveContext&&(adaptiveContext.scope.path.includes('/自訂/')||adaptiveContext.scope.path.endsWith('/自訂')))
@@ -859,7 +879,7 @@ async function generateQuiz(req, res) {
         if (item.q && !previousQuestions.includes(item.q)) previousQuestions.push(item.q);
     }
     if (correction) previousQuestions.push(cleanQuestionText(correction.sourceQuestion));
-    const scopeExclusions = adaptiveContext ? QuizScopeExclusions.activeRules(adaptiveContext.user, adaptiveContext.scope) : [];
+    const scopeExclusions = [...new Set([...(adaptiveContext ? QuizScopeExclusions.activeRules(adaptiveContext.user, adaptiveContext.scope) : []),...(sparringMode?tacticalContext?.sharedExclusions||[]:[])])];
     const fingerprint = value => String(value).replace(/\s+/g, '').toLowerCase();
     let targetTopic = String(specificTopic || topic || '').trim().slice(0, 240);
     if (raidTicketMode) targetTopic = String(raidTrustedTopic || '').trim().slice(0, 240);
@@ -1002,7 +1022,7 @@ async function generateQuiz(req, res) {
         : meditationMode ? `meditation:${meditationContext.uid}:${meditationContext.runId}`
         : /^[a-zA-Z0-9_-]{20,128}$/.test(requestedSession) ? `session:${requestedSession}` : '';
     const useReferences = !meditationMode && !enlightenmentMode && !avatarMode;
-    const curriculumTarget={subject,level,topic:targetTopic,scope:adaptiveContext?.scope||
+    const curriculumTarget={subject,level,topic:targetTopic,scope:(sharedSparringQuestion?tacticalContext.adaptiveScope:adaptiveContext?.scope)||
         (tacticalBankFill?req.__trustedTacticalBankTarget.scope:undefined)};
     const curriculumInstruction=useReferences?CurriculumCatalog.scopePrompt(curriculumTarget):'';
     const referencesFor = facet => useReferences ? quizReferences({
@@ -1577,10 +1597,23 @@ app.get('/api/units', (req, res) => {
 });
 // [已刪除] /api/generate-image 路由已移除，節省費用
 
-app.listen(port, () => {
+const httpServer = app.listen(port, () => {
     // Resume only an already administrator-authorized durable job after a restart.
     void adminD1Migration.resume().catch(error => console.warn('[D1 migration resume]', error.code || 'unavailable'));
     if (process.env.GAME_DATA_MAINTENANCE !== '1') registerRaidRoomApi.startScheduler();
     require('./adaptive-learning-engine-beta-lifecycle.cjs').startLifecycle();
     console.log(`Server is running on port ${port}`);
 });
+
+// Only this fixed, authenticated sparring payload can reach the shared quiz
+// generator through the socket. No arbitrary HTTP proxy or trusted bank target.
+async function generateSparringSocketQuestion(body,token){
+    const req={body:{quizMode:'sparring',matchId:body.matchId,seatId:body.seatId,...(body.prefetchRound!==undefined?{prefetchRound:body.prefetchRound}:{})},get:name=>String(name).toLowerCase()==='authorization'?'Bearer '+token:undefined};
+    let status=200,reply=null;
+    const res={status(code){status=code;return this;},json(data){reply=data;return this;}};
+    try{await generateQuiz(req,res);}
+    finally{const lease=req.__sparringQuizLease;if(lease)await sparringQuiz.release(lease.db,lease.uid,lease);}
+    if(status>=400||!reply||reply.error)throw Object.assign(Error(reply?.error||'切磋出題暫時無法使用'),{status:status>=400?status:503});
+    return reply;
+}
+require('./sparring-invite-websocket.cjs').attach(httpServer,{hub:invitationHub,generateQuestion:generateSparringSocketQuestion});

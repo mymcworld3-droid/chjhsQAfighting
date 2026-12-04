@@ -1,5 +1,6 @@
 import './tactical-rules.js';
 import './home-trial-ecology.js';
+import './training-access-rules.js';
 import './answer-cultivation-bonus.js';
 import './manual-rules.js';
 import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
@@ -217,8 +218,15 @@ function refreshRealmDecoration(){
   panel.dataset.homeV2Near=String(!!(current&&index<realms.length-1&&displayed===current.name&&sub===current.sub&&typeof pct==='string'&&/^\d+(?:\.\d+)?%$/.test(pct)&&parseFloat(pct)>=90));
 }
 
+function demonDomainUnlocked(){return globalThis.QATrainingAccessRules.activityAllowsAccount(window.getCurrentUserData?.(),currentUid(),'demon-domain');}
+function updateDemonDomainEntry(){
+  const button=document.querySelector('[data-home-action="demon-domain"]');if(!button)return;
+  const locked=!demonDomainUnlocked();button.dataset.realmLocked=String(locked);button.setAttribute('aria-disabled',String(locked));
+  const hint=button.querySelector('small');if(hint)hint.textContent=locked?'金丹期解鎖':'踏入凶險之境';
+  const icon=button.querySelector('i');if(icon)icon.className='fa-solid '+(locked?'fa-lock':'fa-fire');
+}
 function update(){
-  refreshRealmDecoration();
+  refreshRealmDecoration();updateDemonDomainEntry();
   renderAnswerBonus();
   refreshSpiritStones();
   refreshFromProgress();
@@ -235,7 +243,9 @@ function activate(action){
     case 'quest':return forward('quest-open');
     case 'meditation':return forward('xiuxian-meditate');
     case 'learning':return window.switchToPage?.('page-learning');
-    case 'demon-domain':return typeof window.openTacticalCombat==='function'?window.openTacticalCombat('demon-domain'):window.showToast?.('戰場正在載入，請稍後再試。');
+    case 'demon-domain':
+      if(!demonDomainUnlocked())return window.showToast?.(globalThis.QATrainingAccessRules.activityMessage('demon-domain'));
+      return typeof window.openTacticalCombat==='function'?window.openTacticalCombat('demon-domain'):window.showToast?.('戰場正在載入，請稍後再試。');
     case 'rank':
       window.switchToPage?.('page-rank');window.loadLeaderboard?.();return;
     case 'store':

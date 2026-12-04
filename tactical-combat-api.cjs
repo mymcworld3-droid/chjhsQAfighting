@@ -511,10 +511,11 @@ async function upgradeSkill(){
 async function settle(tx,db,s,userOverrides={}){
   const updates={};if(s.status!=='finished')return updates;
   const people=s.actors.filter(a=>!a.bot&&!s.rewarded.includes(a.uid));
-  const [users,pointers,manualRecords]=await Promise.all([
+  const [users,pointers,manualRecords,questRecords]=await Promise.all([
     Promise.all(people.map(a=>tx.get(db.collection('users').doc(a.uid)))),
     Promise.all(people.map(a=>tx.get(db.collection(PLAYERS).doc(a.uid)))),
-    Promise.all(people.map(a=>tx.get(db.collection(MANUALS).doc(a.uid))))
+    Promise.all(people.map(a=>tx.get(db.collection(MANUALS).doc(a.uid)))),
+    Promise.all(people.map(a=>tx.get(db.collection('questStates').doc(a.uid))))
   ]);
   people.forEach((a,i)=>{
     const u=userOverrides[a.uid]||exists(users[i]);if(!u)return;const reward=rewardFor(s,a,u);
@@ -568,7 +569,7 @@ async function settle(tx,db,s,userOverrides={}){
     }
     if(manualChanged)tx.set(manualRef,manuals);
     if(reward)patch['stats.gold']=Rules.num(u.stats?.gold)+reward.gold;
-    if(reward||weaponCleared)Object.assign(patch,RealmGate.patch(u.stats,Rules.num(u.stats?.totalScore)+(reward?.cultivation||0),gatePointer));
+    if(reward||weaponCleared)Object.assign(patch,RealmGate.patch(u.stats,Rules.num(u.stats?.totalScore)+(reward?.cultivation||0),gatePointer,exists(questRecords[i])||{}));
     if(reward&&s.mode==='pvp'){
       patch.questProgress=recordEvent(u.questProgress,'battle');
       patch['stats.battleMatches']=Rules.num(u.stats?.battleMatches)+1;
@@ -580,13 +581,16 @@ async function settle(tx,db,s,userOverrides={}){
 }
 async function readRoom(tx,db,id,uid){
   if(!roomId(id))throw error('戰場代碼無效',400);
-  const s=disarm(exists(await tx.get(db.collection(ROOMS).doc(id))));if(!s)throw error('戰場不存在',404);member(s,uid);await syncRoomWeaponGrowth(tx,db,s,uid);return s;
+  const s=disarm(exists(await tx.get(db.collection(ROOMS).doc(id))));if(!s)throw error('戰場不存在',404);member(s,uid);
+  if(s.weaponDungeon&&!TrainingAccess.activityAllows(exists(await tx.get(db.collection('users').doc(uid))),'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
+  await syncRoomWeaponGrowth(tx,db,s,uid);return s;
 }
 async function weaponDungeonState(db,uid,now=Date.now(),{allowHidden=false}={}){
   return db.runTransaction(async tx=>{
     const ref=db.collection(PLAYERS).doc(uid);
     const [saved,user]=await Promise.all([tx.get(ref),tx.get(db.collection('users').doc(uid))]);
     if(!exists(user))throw error('玩家資料不存在',404);
+    if(!TrainingAccess.activityAllows(exists(user),'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
     const pointer=exists(saved)||{},progress=WeaponDungeons.progress(pointer.weaponDungeonV1,now);
     const id=currentRoomId(pointer,'weapon-dungeon');
     const room=id?exists(await tx.get(db.collection(ROOMS).doc(id))):null;
@@ -627,6 +631,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       tx.get(pointerRef),tx.get(userRef),tx.get(db.collection('gameConfig').doc('artifactCatalogV1')),
       tx.get(db.collection(MANUALS).doc(uid))]);
     const user=exists(userSnap);if(!user||user.uid&&user.uid!==uid)throw error('玩家資料不存在',404);
+    if(weapon&&!TrainingAccess.activityAllows(user,'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
     const pointer=exists(pointerSnap)||{},priorId=currentRoomId(pointer,channel);
     const dungeonProgress=weapon?WeaponDungeons.progress(pointer.weaponDungeonV1,now):null;
     const receipt=weapon?(pointer.weaponDungeonStarts||[]).find(row=>row.requestId===startRequest):null;
@@ -636,8 +641,11 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       if(!replay||roomChannel(replay)!==channel)throw error('原挑戰紀錄已失效',409);
       return snapshot(replay,uid);
     }
-    if(weapon&&dungeonChoice.difficulty>WeaponDungeons.progressFor(dungeonProgress,dungeonChoice.id).unlocked)throw error('請先通過前一個難度',403);
     const stored=priorId?exists(await tx.get(db.collection(ROOMS).doc(priorId))):null;
+    // Existing active rooms may finish without spending another ticket; new Wilds runs require a recorded Peak Stone clear.
+    const existingDungeon=stored?.status==='active'&&stored.weaponDungeon&&(stored.weaponDungeon.id||WeaponDungeons.ID)===dungeonChoice?.id&&stored.weaponDungeon.difficulty===dungeonChoice?.difficulty;
+    if(weapon&&WeaponDungeons.dungeonLocked(dungeonProgress,dungeonChoice.id)&&!existingDungeon)throw error(WeaponDungeons.WILD_UNLOCK_MESSAGE,403);
+    if(weapon&&dungeonChoice.difficulty>WeaponDungeons.progressFor(dungeonProgress,dungeonChoice.id).unlocked)throw error('請先通過前一個難度',403);
     // A legacy account may only have roomId. The first weapon dungeon must
     // retain that unfinished trial before replacing the legacy last-room pointer.
     const legacyId=pointer.roomId!==priorId&&!Object.values(pointer.roomIds||{}).includes(pointer.roomId)?pointer.roomId:null;
@@ -703,6 +711,7 @@ async function state(db,uid,now=Date.now(),mode=''){
   // No write for ordinary reads. Only an expired PvP turn requires a transaction.
   const stored=disarm(exists(await db.collection(ROOMS).doc(id).get()));if(!stored||mode&&roomChannel(stored)!==mode)return null;
   member(stored,uid);
+  if(stored.weaponDungeon&&!TrainingAccess.activityAllows(exists(await db.collection('users').doc(uid).get()),'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
   // Persist the two-weapon projection before returning a resumed old room.
   // A display-only conversion would fail as soon as the player casts a skill.
   if(['active','waiting'].includes(stored.status)){
@@ -1020,7 +1029,8 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
       }
       const desired=Math.max(0,previousScore+cultivation);
       const gatePointer=RealmGate.needsRead(stats,desired)?exists(await tx.get(db.collection(PLAYERS).doc(uid))):null;
-      Object.assign(patch,RealmGate.patch(stats,desired,gatePointer));
+      const questState=RealmGate.needsRead(stats,desired)?exists(await tx.get(db.collection('questStates').doc(uid))):null;
+      Object.assign(patch,RealmGate.patch(stats,desired,gatePointer,questState||{}));
       patch['stats.lastQuizAnswer']={
         question:String(q.q).normalize('NFC').replace(/\s+/g,' ').trim().slice(0,1500),
         isCorrect:correct,scoreBefore:previousScore,scoreAfter:patch['stats.totalScore'],

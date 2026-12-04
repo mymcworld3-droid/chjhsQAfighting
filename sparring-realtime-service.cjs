@@ -129,7 +129,7 @@ async function perform(db,uid,input,{clock=Date.now}={},action='state'){
       // Terminal state always includes the immutable settlement.
       if(v.phase==='active'&&input.knownRevision===v.revision)return {
         unchanged:true,viewerUid:uid,matchId:v.matchId,battleMode:'realtime',phase:v.phase,
-        revision:v.revision,sequence:v.sequence,serverNowMs:v.serverNowMs,elapsedMs:v.elapsedMs,remainingMs:v.remainingMs,
+        revision:v.revision,sequence:v.sequence,serverNowMs:v.serverNowMs,elapsedMs:v.elapsedMs,remainingMs:v.remainingMs,nextSyncAtMs:v.nextSyncAtMs,
         actors:v.actors.map(a=>({uid:a.uid,stamina:a.stamina,nextStaminaAtMs:a.nextStaminaAtMs,focusUntilMs:a.focusUntilMs}))
       };
       return v;

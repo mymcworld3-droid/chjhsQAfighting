@@ -111,20 +111,29 @@ test('failed branch persistence leaves local fragments unchanged and reset refun
  const failed=branchRuntime({fail:true});await failed.context.save('attack');assert.equal(failed.local.materialSystem.inventory[Growth.ITEM_ID],1000);assert.equal(failed.local.nascentSoulGrowth.branches.attack,2);assert.equal(failed.writes.length,0);
  const reset=branchRuntime();await reset.context.save(null,true);assert.equal(reset.remote.nascentSoulGrowth.branches.attack,0);assert.equal(reset.local.materialSystem.inventory[Growth.ITEM_ID],1003);assert.equal(reset.writes.length,1);
 });
-test('server daily settlement awards perfect-answer fragments with saved soul bonus and cannot replay',async()=>{
+test('daily settlement no longer awards retired fragments or soul bonuses and cannot replay',async()=>{
  const {fakeDb}=require('./helpers/inventory-db.cjs');
  const {createService,SESSIONS,dayId}=require('../daily-meditation-api.cjs').__test;
- for(const [score,correct,earned] of [[120,3,3],[120,2,0],[119,3,0]]){
+ const Rules=require('../public/cultivation/daily-meditation-rules.js'),Gate=require('../realm-dungeon-gate.cjs');
+ for(const [score,correct] of [[120,3],[120,2],[119,3]]){
   const remote=player('ocean',{cultivation:10});remote.uid='u1';remote.stats.totalScore=score;remote.stats.gold=0;
   const db=fakeDb(remote),date='2026-10-10';
   db.docs.set(SESSIONS+'/'+dayId('u1',date),{uid:'u1',date,index:2,questions:[{},{},{}],answers:Array.from({length:3},(_,i)=>({isCorrect:i<correct,activeMs:1000})),issuedAtMs:0});
   const service=createService({db,now:()=>Date.parse(date+'T04:00:00Z')});
+  const beforeStats=structuredClone(remote.stats),beforeGrowth=structuredClone(remote.nascentSoulGrowth);
   const result=await service.finish('u1');
-  assert.equal(db.docs.get('users/u1').materialSystem.inventory[Growth.ITEM_ID],1000+earned);
-  assert.equal(result.economy.growthState.fragments,1000+earned);
-  assert.equal(result.record.lastResult.fragments,earned);
-  assert.equal(result.record.lastResult.soulCultivation,score>=120&&correct===3?5:0);
-  assert.equal(db.docs.get('users/u1').stats.nascentSoulSpirit,0);
+  const updated=db.docs.get('users/u1'),reward=Rules.meditationReward(score,1,correct,3);
+  const projected=Gate.apply(beforeStats,score+reward.cultivation);
+  assert.equal(updated.materialSystem.inventory[Growth.ITEM_ID],1000);
+  assert.deepEqual(updated.nascentSoulGrowth,beforeGrowth);
+  assert.equal(result.economy.growthState,undefined);
+  assert.equal(result.record.lastResult.fragments,undefined);
+  assert.equal(result.record.lastResult.soulCultivation,undefined);
+  assert.equal(result.record.lastResult.cultivation,reward.cultivation);
+  assert.equal(updated.stats.nascentSoulSpirit,beforeStats.nascentSoulSpirit);
+  assert.equal(updated.stats.totalScore,projected.score);
+  assert.deepEqual(updated.stats.realmDungeonGateV1,projected.state);
+  assert.equal(updated.stats.gold,reward.gold);
   const before=structuredClone(db.docs.get('users/u1'));await service.finish('u1');assert.deepEqual(db.docs.get('users/u1'),before);
  }
 });

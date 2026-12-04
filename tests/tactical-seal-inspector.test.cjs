@@ -104,26 +104,25 @@ test('roster and panel read current authoritative state, with no state mutations
   assert.match(a.panel.innerHTML,/1 \/ 2/);
   assert.match(a.panel.innerHTML,/25%/);
   assert.match(a.panel.innerHTML,/定位陣眼/);
-  assert.match(a.panel.innerHTML,/查看範圍/);
+  assert.doesNotMatch(a.panel.innerHTML,/data-seal-inspector-range/);
   s.objective.points[1].activated=true;s.objective.points[1].hp=0;
   a.refresh();assert.equal(a.pinnedId,'6,4');
   assert.match(a.panel.innerHTML,/已破除/);
-  assert.match(a.panel.innerHTML,/disabled title=/);
+  assert.match(a.panel.innerHTML,/不再生效/);
   assert.equal(JSON.stringify(s),JSON.stringify({...JSON.parse(before),
     objective:{...JSON.parse(before).objective,points:s.objective.points}}));
 });
-test('view range and locate are UI-only; dismiss restores combat canvas',()=>{
+test('locate is UI-only and cannot change the global range mode',()=>{
   const s=scene([point('shield')]);const m=mount(s);const a=m.inspector;
   a.refresh();a.inspect({x:3,y:2});
   assert.equal(m.closedOther,1);assert.equal(m.main.inert,true);
-  a.handleButton({hasAttribute:k=>k==='data-seal-inspector-range'});
-  assert.equal(m.focused.id,'3,2');
-  assert.equal(a.isOpen(),false);assert.equal(m.main.inert,false);
-  assert.equal(fakeDoc.activeElement,m.renderer.canvas);
-  a.inspect({x:3,y:2});
+  assert.equal(a.handleButton({hasAttribute:k=>k==='data-seal-inspector-range'}),false);
+  assert.equal(m.focused,null);
+  assert.equal(a.isOpen(),true);
   a.handleButton({hasAttribute:k=>k==='data-seal-inspector-locate'});
   assert.equal(m.located.id,'3,2');
-  assert.equal(a.isOpen(),false);
+  assert.equal(a.isOpen(),false);assert.equal(m.main.inert,false);
+  assert.equal(fakeDoc.activeElement,m.renderer.canvas);
 });
 test('old v3, other game modes and blocking modal hide information cleanly',()=>{
   const s=scene([point('shield')]),m=mount(s);
@@ -138,11 +137,13 @@ test('old v3, other game modes and blocking modal hide information cleanly',()=>
 });
 test('client integration uses exclusive inspector ownership and respects attack taps',()=>{
   assert(combat.includes('new SealInspector(root,{'));
-  assert(combat.includes("if((action==='move'||action==='sword-move')&&R.sealInfo(state,p)?.active&&sealInspector?.inspect(p))return;"));
+  assert(!combat.includes('sealInspector?.inspect(p)'));
+  assert(combat.includes('seal=>peekSealTarget(seal)'));
   assert(combat.includes('sealInspector?.dismiss();'));
   assert(combat.includes('sealInspector?.refresh();'));
-  assert(combat.includes('onFocusRange:seal=>{'));
-  assert(combat.includes("sealRangeMode='focus';sealRangeFocusId=seal.id;"));
+  assert(!combat.includes('data-seal-range-toolbar'));
+  assert(!combat.includes('onFocusRange:seal=>{'));
+  assert(combat.includes("setSealRangeMode(available?'all':'off',null)"));
   assert(combat.includes('sealInspector?.dialogElement()'));
   assert(combat.includes('if(sealInspector?.isOpen())'));
   assert(style.includes("background-size:400% 300%"));
@@ -216,4 +217,17 @@ test('inspector stays readable after missing or malformed WebP and does not retr
   malformed.inspector.refresh();
   malformed.inspector.artworkImage.onload();
   assert.equal(malformed.inspector.artworkStatus,'unavailable','malformed image cannot pass the dimensions check');
+});
+
+test('all active seals are displayed without range controls, and non-sealing maps reset the overlay',()=>{
+ const calls=[];
+ const source=combat.slice(combat.indexOf('function refreshSealRangeControls(){'),combat.indexOf('function buildGame(){'));
+ const state=scene([point('shield'),point('rage',6,4)]);
+ const run=new Function('state','R','renderer',source+'\nrefreshSealRangeControls();');
+ const renderer={setSealRangeMode:(...args)=>calls.push(args)};
+ run(state,R,renderer);
+ state.objective.points[0].activated=true;run(state,R,renderer);
+ state.objective.points[1].activated=true;run(state,R,renderer);
+ run({...state,mode:'pvp'},R,renderer);
+ assert.deepEqual(calls,[['all',null],['all',null],['off',null],['off',null]]);
 });

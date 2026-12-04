@@ -57,65 +57,119 @@ function save(tx,c,now){
 }
 function scopeOf(user){const scope=Scope.snapshot(user);return {scope,scopeKey:Scope.key(scope)};}
 function matching(p,context){return p.lease?.id===context.leaseId&&p.lease.scopeKey===context.scopeKey;}
+const SharedScope=require('./sparring-shared-scope.cjs');
+const sharedWaiters=new WeakMap();
+const sharedKey=(id,round,slot)=>[id,round,slot].join(':');
+function wakeShared(db,key){for(const done of sharedWaiters.get(db)?.get(key)||[])done();}
+function waitShared(db,key,ms){
+  let map=sharedWaiters.get(db);if(!map){map=new Map();sharedWaiters.set(db,map);}
+  return new Promise(resolve=>{
+    let timer;const done=()=>{clearTimeout(timer);const listeners=map.get(key);listeners?.delete(done);if(!listeners?.size)map.delete(key);resolve();};
+    if(!map.has(key))map.set(key,new Set());map.get(key).add(done);timer=setTimeout(done,ms);
+  });
+}
+async function poolFor(tx,db,c){
+  const s=c.state;
+  if(s.sharedQuestions?.round===s.round)return s.sharedQuestions;
+  const players=[];
+  for(const member of s.players){
+    const user=member.uid===c.p.uid?c.user:await get(tx,ref(db,'users',member.uid));
+    if(!user||(user.uid!==undefined&&user.uid!==member.uid))fail('切磋玩家資料已失效');
+    players.push({uid:member.uid,user});
+  }
+  const source=await SharedScope.commonSnapshot(tx,db,players);
+  const ownDifficulty=players.map(({user})=>Difficulty.generalDifficulty(user.stats));
+  const difficulty=['easy','medium','hard'].find(v=>ownDifficulty.includes(v))||'medium';
+  const contexts=Array.from({length:S.RULES.turnBased.questionsPerPlayer},(_,slot)=>{
+    const pick=Scope.pick(source.scope,{},(s.round-1)*S.RULES.turnBased.questionsPerPlayer+slot);
+    pick.difficulty=source.scope.sharedFallback?'easy':difficulty;
+    return {subject:pick.subject,topic:pick.specificTopic,bankSource:pick.bankSource||'',adaptiveScope:pick.adaptiveScope||null,adaptivePending:[],sharedExclusions:pick.adaptiveScope?.sharedExclusions||[],level:pick.level,difficulty:pick.difficulty};
+  });
+  return s.sharedQuestions={version:1,round:s.round,scopeKey:source.scopeKey,contexts,questions:[null,null],leases:[null,null]};
+}
+function attachShared(p,q,s){
+  p.pending={...clone(q),id:hash([p.uid,q.id]),sharedQuestionId:q.id,sharedRound:s.round,sharedSlot:p.answered};
+  p.lease=null;return Q.publicQuestion(p.pending);
+}
 async function state(db,uid,input,{clock=Date.now}={}){
   validate(input,['matchId','seatId']);
-  return db.runTransaction(async tx=>{const now=clock(),c=await load(tx,db,uid,input,now);if(c.p.pending){let key;try{key=scopeOf(c.user).scopeKey;}catch(_){}if(key!==c.p.pending.scopeKey){c.p.pending=null;c.state.revision++;c.changed=true;}}if(c.changed)save(tx,c,now);return project(c.match,c.state,uid,now);});
+  return db.runTransaction(async tx=>{const now=clock(),c=await load(tx,db,uid,input,now);if(c.p.pending&&!c.p.pending.sharedQuestionId){let key;try{key=scopeOf(c.user).scopeKey;}catch(_){}if(key!==c.p.pending.scopeKey){c.p.pending=null;c.state.revision++;c.changed=true;}}if(c.changed)save(tx,c,now);return project(c.match,c.state,uid,now);});
 }
-async function prepare(db,uid,input,{clock=Date.now}={}){
-  validate(input,['matchId','seatId']);
-  const leaseId=crypto.randomUUID();
-  return db.runTransaction(async tx=>{
-    const now=clock(),c=await load(tx,db,uid,input,now),{state:s,p,user}=c;
-    Q.canAnswer(s,uid,s.round);
-    const {scope,scopeKey}=scopeOf(user);
-    if(p.pending?.scopeKey===scopeKey){if(c.changed)save(tx,c,now);return {pending:Q.publicQuestion(p.pending)};}
-    if(p.lease&&p.lease.expiresAtMs>now)fail('此題已在產生中',429);
-    const rateRef=ref(db,'sparringRateLimits',hash([uid,'quiz-generate'])),rate=await get(tx,rateRef),window=Math.floor(now/60000);
-    const count=rate?.window===window?Number(rate.count)||0:0;
-    if(count>=6)fail('切磋出題過於頻繁，請稍後再試',429);
-    p.pending=null;
-    const context={matchId:input.matchId,roomId:input.matchId,seatId:input.seatId,round:s.round,index:p.totalAnswered,
-      slot:p.answered,batchSlot:0,scopeKey,leaseId,history:[...new Set(s.players.flatMap(x=>[...x.history,...(x.pending?[x.pending.q]:[])]))].slice(-24),historyMeta:[]};
-    if(scope.mode==='adaptive'){
-      context.adaptiveGame=true;context.binding=binding(uid,input.matchId,s.round,p.answered);
-      context.adaptiveScopeId=scope.adaptiveScopeId;
-    }else{
-      const pick=Scope.pick(scope,user,p.totalAnswered);
-      if(scope.mode==='bank')pick.difficulty=Difficulty.generalDifficulty(user.stats,({英語閱讀:'英文',數學A:'數學',數學B:'數學',數學甲:'數學',數學乙:'數學',地球科學:'地科',自然科學:'自然'}[pick.subject]||pick.subject));
-      Object.assign(context,{subject:pick.subject,topic:pick.specificTopic,bankSource:pick.bankSource||'',adaptiveScope:pick.adaptiveScope||null,adaptivePending:[],level:pick.level,difficulty:pick.difficulty});
-    }
-    p.lease={id:leaseId,scopeKey,expiresAtMs:s.answerDeadlineMs};s.revision++;
-    tx.set(rateRef,{window,count:count+1});save(tx,c,now);return context;
-  });
+async function prepare(db,uid,input,{clock=Date.now,wait=true,waitMs=5000}={}){
+  validate(input,['matchId','seatId','prefetchRound']);
+  const prefetch=input.prefetchRound!==undefined;
+  if(prefetch&&(!Number.isSafeInteger(input.prefetchRound)||input.prefetchRound<1))fail('預載回合無效',400);
+  let expectedRound=null,expectedSlot=null;
+  for(;;){
+    const leaseId=crypto.randomUUID();
+    const result=await db.runTransaction(async tx=>{
+      const now=clock(),c=await load(tx,db,uid,input,now),{state:s,p}=c;
+      Q.canAnswer(s,uid,s.round);
+      if(prefetch&&(s.round!==input.prefetchRound||!s.sharedQuestions?.questions?.[0]))fail('預載回合已變更');
+      const pool=await poolFor(tx,db,c),slot=prefetch?1:p.answered,q=pool.questions[slot];
+      if(expectedRound!==null&&(expectedRound!==s.round||expectedSlot!==slot))fail('待答題已變更');
+      if(prefetch&&q)return {pending:{preloaded:true}};
+      if(q){
+        if(p.pending?.sharedQuestionId===q.id){if(c.changed)save(tx,c,now);return {pending:Q.publicQuestion(p.pending)};}
+        const pending=attachShared(p,q,s);s.revision++;save(tx,c,now);return {pending};
+      }
+      const lease=pool.leases[slot];
+      if(lease&&lease.expiresAtMs>now){
+        if(prefetch)return {pending:{preloaded:false}};
+        if((lease.uid===uid&&!lease.prefetch)||!wait)fail('共同題目正在產生中',429);
+        return {waiting:sharedKey(input.matchId,s.round,slot),round:s.round,slot};
+      }
+      const rateRef=ref(db,'sparringRateLimits',hash([uid,'quiz-generate'])),rate=await get(tx,rateRef),window=Math.floor(now/60000);
+      const count=rate?.window===window?Number(rate.count)||0:0;
+      if(count>=6)fail('切磋出題過於頻繁，請稍後再試',429);
+      const context={...clone(pool.contexts[slot]),matchId:input.matchId,roomId:input.matchId,seatId:input.seatId,round:s.round,index:p.totalAnswered+(prefetch?slot-p.answered:0),
+        slot,batchSlot:0,scopeKey:pool.scopeKey,leaseId,sharedQuestion:true,...(prefetch?{prefetch:true}:{}),history:[...new Set([...pool.questions.filter(Boolean).map(q=>q.q),...s.players.flatMap(x=>x.history)])].slice(-24),historyMeta:[]};
+      const claim={id:leaseId,scopeKey:pool.scopeKey,expiresAtMs:s.answerDeadlineMs};
+      if(!prefetch){p.pending=null;p.lease=claim;}
+      pool.leases[slot]={...claim,uid,...(prefetch?{prefetch:true}:{})};s.revision++;
+      tx.set(rateRef,{window,count:count+1});save(tx,c,now);return context;
+    });
+    if(!result.waiting)return result;
+    // Same-process completion wakes immediately. A bounded fallback handles
+    // reconnects and other server instances without generating a second copy.
+    expectedRound=result.round;expectedSlot=result.slot;
+    await waitShared(db,result.waiting,waitMs);
+  }
 }
 async function commit(db,uid,ctx,parsed,{clock=Date.now,adaptive=false}={}){
-  let q;
-  if(adaptive){
-    if(!parsed?.beta||parsed.beta.binding!==ctx.binding||parsed.beta.scopeId!==ctx.adaptiveScopeId||!Array.isArray(parsed.opts)||parsed.opts.length<2||parsed.opts.length>4)fail('自適應題目驗證失敗');
-    q={id:parsed.id,q:Visual.transportText(parsed.q,4000),opts:parsed.opts.map(v=>Visual.transportText(v,1000)),subject:parsed.subject,topic:parsed.topic,difficulty:parsed.difficulty,beta:clone(parsed.beta),scopeKey:ctx.scopeKey};
-  }else{
-    const opts=[parsed?.correct,...(Array.isArray(parsed?.wrong)?parsed.wrong:[])].map(v=>Visual.transportText(v,1000));
-    if(opts.length!==4)fail('題目選項未通過驗證');
-    let answerIndex=0;
-    for(let i=3;i>0;i--){const j=crypto.randomInt(i+1);[opts[i],opts[j]]=[opts[j],opts[i]];if(answerIndex===i)answerIndex=j;else if(answerIndex===j)answerIndex=i;}
-    q={id:crypto.randomUUID(),q:Visual.transportText(parsed.q,4000),opts,answerIndex,explanation:Visual.transportText(parsed.exp,5000),
-      subject:ctx.subject||String(parsed.subject||'題庫').slice(0,40),topic:ctx.topic||'',difficulty:ctx.difficulty||'medium',scopeKey:ctx.scopeKey};
-    if(!q.explanation)fail('題目解析缺失');
-  }
+  if(adaptive)fail('共同切磋題目不可使用個人自適應作答憑證');
+  const opts=[parsed?.correct,...(Array.isArray(parsed?.wrong)?parsed.wrong:[])].map(v=>Visual.transportText(v,1000));
+  if(opts.length!==4)fail('題目選項未通過驗證');
+  let answerIndex=0;
+  for(let i=3;i>0;i--){const j=crypto.randomInt(i+1);[opts[i],opts[j]]=[opts[j],opts[i]];if(answerIndex===i)answerIndex=j;else if(answerIndex===j)answerIndex=i;}
+  const q={id:crypto.randomUUID(),q:Visual.transportText(parsed.q,4000),opts,answerIndex,explanation:Visual.transportText(parsed.exp,5000),
+    subject:ctx.subject||String(parsed.subject||'題庫').slice(0,40),topic:ctx.topic||'',difficulty:ctx.difficulty||'medium',scopeKey:ctx.scopeKey};
+  if(!q.explanation)fail('題目解析缺失');
+  if(require('./quiz-scope-exclusions.cjs').exclusionIssue(q,ctx.sharedExclusions||[]))fail('共同題目涉及雙方已排除的範圍');
   if(!q.q||q.opts.some(v=>!v)||new Set(q.opts).size!==q.opts.length)fail('題目內容未通過驗證');
-  return db.runTransaction(async tx=>{
-    const now=clock(),c=await load(tx,db,uid,ctx,now),{state:s,p,user}=c;
+  const result=await db.runTransaction(async tx=>{
+    const now=clock(),c=await load(tx,db,uid,ctx,now),{state:s,p}=c,pool=s.sharedQuestions;
     Q.canAnswer(s,uid,ctx.round);
-    if(p.answered!==ctx.slot||p.totalAnswered!==ctx.index||!matching(p,ctx)||scopeOf(user).scopeKey!==ctx.scopeKey)fail('待答題已變更');
-    if(s.players.some(x=>[...x.history,...(x.pending?[x.pending.q]:[])].some(v=>fingerprint(v)===fingerprint(q.q))))fail('本場題目重複，請重新取得');
-    p.pending=q;p.lease=null;s.revision++;save(tx,c,now);return Q.publicQuestion(q);
+    const lease=pool?.leases?.[ctx.slot];
+    const validPosition=ctx.prefetch?ctx.slot===1&&p.answered<=1&&lease?.prefetch===true&&p.totalAnswered+(ctx.slot-p.answered)===ctx.index:p.answered===ctx.slot&&p.totalAnswered===ctx.index&&matching(p,ctx)&&!lease?.prefetch;
+    if(!validPosition||pool?.round!==ctx.round||pool.scopeKey!==ctx.scopeKey||lease?.id!==ctx.leaseId||lease.uid!==uid||lease.expiresAtMs<=now)fail('待答題已變更');
+    if([...pool.questions.filter(Boolean).map(q=>q.q),...s.players.flatMap(x=>x.history)].some(v=>fingerprint(v)===fingerprint(q.q)))fail('本場題目重複，請重新取得');
+    pool.questions[ctx.slot]=q;pool.leases[ctx.slot]=null;
+    // Prefetch only fills the shared pool: no private pending ID or answer
+    // is published until that player requests the next unlocked slot.
+    const pending=ctx.prefetch?{preloaded:true}:attachShared(p,q,s);s.revision++;save(tx,c,now);return pending;
   });
+  wakeShared(db,sharedKey(ctx.matchId,ctx.round,ctx.slot));return result;
 }
 async function release(db,uid,ctx,{clock=Date.now}={}){
   if(!ctx?.leaseId)return;
-  try{await db.runTransaction(async tx=>{const now=clock(),c=await load(tx,db,uid,ctx,now);
-    if(matching(c.p,ctx)){c.p.lease=null;c.state.revision++;save(tx,c,now);}
+  try{await db.runTransaction(async tx=>{const now=clock(),c=await load(tx,db,uid,ctx,now),pool=c.state.sharedQuestions;
+    const lease=pool?.leases?.[ctx.slot];
+    if((ctx.prefetch?lease?.prefetch===true:matching(c.p,ctx))&&pool?.round===ctx.round&&lease?.id===ctx.leaseId&&lease.uid===uid){
+      if(!ctx.prefetch)c.p.lease=null;pool.leases[ctx.slot]=null;c.state.revision++;save(tx,c,now);
+    }
   });}catch(_){}
+  wakeShared(db,sharedKey(ctx.matchId,ctx.round,ctx.slot));
 }
 async function answer(db,uid,input,{clock=Date.now,betaFinish}={}){
   validate(input,['matchId','seatId','round','questionId','choice']);
@@ -126,7 +180,10 @@ async function answer(db,uid,input,{clock=Date.now,betaFinish}={}){
     if(receipt){if(receipt.uid!==uid||receipt.matchId!==c.match.id||receipt.round!==input.round||receipt.questionId!==input.questionId||receipt.choice!==input.choice)fail('本題已作答');if(c.changed)save(tx,c,now);return {...project(c.match,s,uid,now),replayed:true};}
     Q.canAnswer(s,uid,input.round);
     let q=p.pending;
-    if(!q||q.id!==input.questionId||input.choice>=q.opts.length||scopeOf(user).scopeKey!==q.scopeKey)fail('待答題已失效');
+    if(!q||q.id!==input.questionId||input.choice>=q.opts.length)fail('待答題已失效');
+    if(q.sharedQuestionId){
+      if(q.sharedRound!==s.round||q.sharedSlot!==p.answered||s.sharedQuestions?.questions?.[p.answered]?.id!==q.sharedQuestionId)fail('共同待答題已失效');
+    }else if(scopeOf(user).scopeKey!==q.scopeKey)fail('待答題已失效');
     if(q.beta){
       const finish=betaFinish||require('./adaptive-learning-engine-beta-game-bridge.cjs').finish;
       q=await finish(db,tx,uid,q,input.choice,binding(uid,c.match.id,s.round,p.answered));

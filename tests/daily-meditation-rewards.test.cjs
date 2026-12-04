@@ -161,3 +161,36 @@ test('skip completes numbers without a transaction or another reward sound',()=>
   frames[0](100);assert.equal(els[0].textContent,'+20');
   assert.equal(sounds.length,1);
 });
+
+test('queued modal receipts display in order, deduplicate, and skip stale accounts',async()=>{
+ const vm=require('node:vm'),fs=require('node:fs');
+ const src=fs.readFileSync(require.resolve('../public/cultivation/daily-meditation-rewards.js'),'utf8');
+ const dialogs=[],sounds=[];let uid='a';
+ const classes={add(){},remove(){}};
+ function makeDialog(){
+   const handlers={},controls=new Map(),amount={textContent:''};
+   return {open:false,innerHTML:'',classList:classes,setAttribute(){},showModal(){this.open=true;},close(){this.open=false;},
+     remove(){this.removed=true;},addEventListener(n,fn){handlers[n]=fn;},
+     querySelectorAll(){return [amount];},
+     querySelector(s){if(!controls.has(s))controls.set(s,{addEventListener(n,fn){this[n]=fn;}});return controls.get(s);}
+   };
+ }
+ const document={getElementById:()=>({}),head:{},body:{classList:classes,appendChild(d){dialogs.push(d);}},createElement:makeDialog};
+ const ctx={...require('./helpers/presentations.cjs'),module:{exports:{}},document,matchMedia:()=>({matches:true}),
+   clearTimeout(){},QAGameAudio:{play:(...a)=>sounds.push(a)}};
+ vm.runInNewContext(src,ctx);
+ const api=ctx.module.exports;
+ const options=(receiptId,owner='a')=>({uid:owner,receiptId,reward:{gold:20},subtitle:receiptId,isCurrent:()=>uid===owner});
+ assert.equal(api.showQueued(options('first')),true);
+ assert.equal(api.showQueued(options('second')),true);
+ assert.equal(api.showQueued(options('second')),false);
+ assert.equal(api.showQueued(options('first')),false);
+ assert.equal(dialogs.length,1);
+ dialogs[0].querySelector('[data-mr-collect]').click();
+ await Promise.resolve();assert.equal(dialogs.length,2);assert.match(dialogs[1].innerHTML,/second/);
+ assert.equal(api.showQueued(options('stale')),true);
+ uid='b';api.clear();
+ await Promise.resolve();assert.equal(dialogs.length,2);assert.equal(sounds.length,2);
+ assert.equal(api.showQueued(options('new','b')),true);
+ assert.equal(dialogs.length,3);api.clear();
+});

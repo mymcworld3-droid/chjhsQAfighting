@@ -41,6 +41,7 @@
   }
   const inlineRuns = new WeakMap();
   let active = null;
+  const modalQueue=[];
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const itemArt=Object.freeze({
     cultivation:'cultivation',gold:'gold',fragments:'nascent-soul-essence',
@@ -189,6 +190,8 @@
     if (receipt.overlay.open && typeof receipt.overlay.close === 'function') receipt.overlay.close();
     receipt.overlay.remove(); document.body.classList.remove('meditation-reward-open');
     if (restoreFocus && receipt.isCurrent()) receipt.focusTarget?.()?.focus?.({ preventScroll: true });
+    // Defer until any synchronous replacement by an existing show() has finished.
+    if(modalQueue.length)void Promise.resolve().then(pumpModalQueue);
   }
   function collect() {
     const receipt = active;
@@ -233,7 +236,20 @@
     animateAmounts(receipt,()=>{if(active!==receipt)return false;if(!receipt.isCurrent()){clear();return false;}return true;});
     cue(options); return true;
   }
+  // Concurrent committed claims must each be visible, in settlement order.
+  function pumpModalQueue(){
+    if(active)return;
+    while(modalQueue.length){
+      const next=modalQueue.shift();
+      if(show(next))return;
+    }
+  }
+  function showQueued(options={}){
+    if(!eligible(options,entries(options.reward))||modalQueue.some(row=>identity(row)===identity(options)))return false;
+    if(!active&&!modalQueue.length)return show(options);
+    modalQueue.push(options);return true;
+  }
   // Fetch the small stylesheet before a claim, so the first receipt cannot flash unstyled.
   if (typeof document === 'object' && document.head) ensureStyle();
-  return Object.freeze({entries,renderList,renderFeedback,renderStatus,renderSettlement,animateInline,skipInline,celebrate,celebrateEvent,show,clear});
+  return Object.freeze({entries,renderList,renderFeedback,renderStatus,renderSettlement,animateInline,skipInline,celebrate,celebrateEvent,show,showQueued,clear});
 });

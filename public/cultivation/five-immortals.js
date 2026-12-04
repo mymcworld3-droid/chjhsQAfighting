@@ -381,7 +381,10 @@ import { playerRepository } from './data/player-repository.js';
     const cohort = currentGroup();
     if (!cohort) {
       container.innerHTML = '<p style="padding:26px 12px;text-align:center;color:#cdbb91">請先到設定頁設定年級，才能查看你的五大仙榜。 <button type="button" id="five-set-grade" style="text-decoration:underline;color:#c9eedc">前往設定</button></p>';
-      container.querySelector('#five-set-grade')?.addEventListener('click', () => window.switchToPage?.('page-settings'));
+      container.querySelector('#five-set-grade')?.addEventListener('click', () => {
+        if (typeof window.openEducationSettings === 'function') window.openEducationSettings();
+        else window.switchToPage?.('page-settings');
+      });
       const note = document.getElementById('five-immortal-lock');
       if (note) note.textContent = '';
       return;

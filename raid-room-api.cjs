@@ -607,8 +607,12 @@ function createHandler({
           if (!snap.exists) return;
           const current = snap.data() || {};
           const members = { ...membersOf(current) };
-          if (!members[uid]) return;
-          members[uid] = { ...members[uid], online: true, heartbeatAtMs: now() };
+          if (!members[uid]||!['waiting','active'].includes(current.status)) return;
+          const at=now(),last=finite(members[uid].heartbeatAtMs);
+          // Suppress duplicate-tab/retried heartbeats only. Normal 8s cadence
+          // and the 45s authoritative timeout remain unchanged.
+          if(members[uid].online!==false&&last>0&&at>=last&&at-last<4000)return;
+          members[uid] = { ...members[uid], online: true, heartbeatAtMs: at };
           tx.update(ref, { members,revision:Math.max(0,finite(current.revision))+1 });
         });
         return res.json({ ok: true });

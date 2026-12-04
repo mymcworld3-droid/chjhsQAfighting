@@ -3,6 +3,13 @@
   'use strict';
 
   const sections = new Map();
+  let gradeHighlight = null, gradeHighlightTimer = null;
+  function clearGradeHighlight() {
+    gradeHighlight?.classList.remove('dongfu-grade-highlight');
+    gradeHighlight = null;
+    clearTimeout(gradeHighlightTimer);
+    gradeHighlightTimer = null;
+  }
 
   const css = `
     .dongfu-collapse-card{padding:0!important;overflow:hidden!important}
@@ -16,6 +23,10 @@
     .dongfu-collapse-head[aria-expanded="true"] .dongfu-collapse-chevron{transform:rotate(180deg);color:#d8b15d}
     .dongfu-collapse-body{position:relative;z-index:1;padding:4px 18px 18px}
     .dongfu-collapse-body[hidden]{display:none!important}
+    #page-settings .dongfu-grade-highlight{outline:2px solid #e7c47c;outline-offset:4px;border-radius:7px;background:rgba(216,177,93,.09);box-shadow:0 0 18px #d8b15d55;animation:dongfu-grade-glow 1s ease-in-out 3 alternate}
+    #page-settings .dongfu-grade-highlight label{color:#f5d997!important}
+    @keyframes dongfu-grade-glow{from{box-shadow:0 0 4px #d8b15d55}to{box-shadow:0 0 20px #e7c47caa}}
+    @media(prefers-reduced-motion:reduce){#page-settings .dongfu-grade-highlight{animation:none}}
     /* 範圍設定為獨立全螢幕入口，卡片內容不再當作下拉選單。 */
     .dongfu-scope-card .dongfu-collapse-body{display:none!important}
     .dongfu-scope-content{padding-top:0!important;margin-top:0!important;border-top:0!important}
@@ -44,6 +55,7 @@
       if (!collapsed) window.openCurriculumStudio?.();
       return true;
     }
+    if (key === 'profile' && collapsed) clearGradeHighlight();
     entry.body.hidden = !!collapsed;
     entry.card.classList.toggle('is-collapsed', !!collapsed);
     entry.button.setAttribute('aria-expanded', String(!collapsed));
@@ -51,6 +63,7 @@
   }
 
   function resetSections() {
+    clearGradeHighlight();
     sections.forEach((_, key) => setCollapsed(key, true));
     const page = document.getElementById('page-settings');
     page?.querySelectorAll('.dongfu-collapse-card').forEach(card => {
@@ -186,6 +199,25 @@
     return opened;
   };
 
+  // All missing-grade entry points share the same disclosure and actual interactive control.
+  window.openEducationSettings = function () {
+    window.switchToPage?.('page-settings');
+    const page = document.getElementById('page-settings');
+    if (!page?.classList.contains('active-page') || page.classList.contains('hidden')) return false;
+    if (!window.openDongfuSettingsSection('profile', {scroll:false})) return false;
+    const field = document.getElementById('set-level');
+    if (!field) return false;
+    clearGradeHighlight();
+    gradeHighlight = field.closest('.form-group') || field;
+    gradeHighlight.classList.add('dongfu-grade-highlight');
+    gradeHighlightTimer = setTimeout(clearGradeHighlight, 6000);
+    // The in-app select makes its native select inert. Focus its real button instead.
+    const control = field.closest('.app-select-control')?.querySelector('.app-select-trigger') || field;
+    control.focus?.({preventScroll:true});
+    gradeHighlight.scrollIntoView?.({block:'center', behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'auto':'smooth'});
+    return true;
+  };
+
   window.closeDongfuSettingsSection = function (key) {
     if (key === 'scope') return window.closeCurriculumStudio?.() ?? false;
     if (!sections.size) mount();
@@ -197,6 +229,7 @@
       try { localStorage.removeItem(key); } catch (_) {}
     }
     mount();
+    document.addEventListener('change', event => { if (event.target?.id === 'set-level') clearGradeHighlight(); });
     window.addEventListener('xiuxian:user-data-ready', resetSections);
     const observer = new MutationObserver(() => { if (!document.getElementById('page-settings')?.dataset?.dongfuCollapsible) mount(); });
     observer.observe(document.body, { childList: true, subtree: true });

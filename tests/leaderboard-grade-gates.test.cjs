@@ -96,3 +96,11 @@ test('pruning requires a verified bearer token', async () => {
   assert.equal(status,401);
   assert.equal(payload.ok,false);
 });
+
+
+test('missing-grade links in Alliance and both rankings call the shared grade shortcut', () => {
+  for (const [source,id] of [[legacy,'xep-go'],[legacy,'leaderboard-set-grade'],[five,'five-set-grade']]) {
+    const index=source.lastIndexOf(id);
+    assert.match(source.slice(index,index+400),/window\.openEducationSettings\(\)/);
+  }
+});

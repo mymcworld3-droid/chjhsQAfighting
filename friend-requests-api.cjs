@@ -1,5 +1,6 @@
 'use strict';
 const { randomUUID } = require('node:crypto');
+const {events}=require('./game-realtime-events.cjs');
 const { playerRepository } = require('./server-repositories.cjs');
 const { verifyRequest } = require('./invitation-api.cjs');
 const DAY = 86400000;
@@ -108,6 +109,8 @@ function registerFriendRequestsApi(app, { resolveA = () => playerRepository.reso
       const result = await perform(a.db, uid, req.body || {});
       const { notifyUid, change, ...payload } = result;
       if (notifyUid) hub?.push(notifyUid, { id: randomUUID(), type: 'friend-request', change, createdAtMs: Date.now() });
+      if(change){events.publish(uid,'friend-requests');if(notifyUid)events.publish(notifyUid,'friend-requests');}
+      if(payload.decision==='accept'&&notifyUid){events.publish(uid,'friend-chat');events.publish(notifyUid,'friend-chat');}
       return res.json({ ok: true, ...payload });
     } catch (error) {
       if (!error.status) logger.error('[Friends]', error.message);

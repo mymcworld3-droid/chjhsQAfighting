@@ -140,8 +140,9 @@ export function drawWorld(ctx,map,camera,width,height,
     rangeKind==='sword'?'rgba(125,255,228,.55)':
     rangeKind==='dash'?'rgba(251,219,131,.62)':'rgba(255,142,126,.58)';
   if(skillPreview){
-    const paint=(cells,fill,stroke)=>{
+    const paint=(cells,fill,stroke,dashed=false)=>{
       ctx.save();ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=clamp(cell*.05,.6,1.7);
+      if(dashed)ctx.setLineDash([Math.max(2,cell*.18),Math.max(2,cell*.10)]);
       for(const p of cells||[]){
         if(!p||p.x<v.x0||p.x>v.x1||p.y<v.y0||p.y>v.y1||!walk(p.x,p.y))continue;
         const x=g.ox+p.x*cell,y=g.oy+p.y*cell;
@@ -150,15 +151,15 @@ export function drawWorld(ctx,map,camera,width,height,
       }
       ctx.restore();
     };
-    paint(skillPreview.cells,'rgba(229,199,115,.15)','rgba(229,204,135,.4)');
+    if(!selectedPreview)paint(skillPreview.cells,'#f0983829','#ffac5c66');
     paint(Object.values(skillPreview.byAim||{}).flatMap(v=>[...(v.mirrorSteps||[]),...(v.mirrorPlan?.parts||[]).filter(q=>q.avatar)].flatMap(q=>q.cells)),'rgba(165,134,235,.19)','#bba2eb88');
-    paint(skillPreview.aims,'rgba(0,0,0,0)',skillPreview.pairs?.length?'#87e3c3':'rgba(229,204,135,.65)');
-    if(skillPreview.first)paint([skillPreview.first],'rgba(79,216,167,.38)','#baffdf');
-    paint(selectedPreview?.path?.slice(1),'rgba(233,207,129,.23)','#e5cc87');
-    paint(selectedPreview?.cells,selectedPreview?.weavePlan?'rgba(79,216,167,.38)':'rgba(233,186,82,.4)',selectedPreview?.weavePlan?'#baffdf':'#ffe3a4');
+    paint(selectedPreview?.path?.slice(1),'#37c4de22','#83dceb');
+    paint(selectedPreview?.cells,'#f18b366b','#ffc078');
     paint([...(selectedPreview?.mirrorSteps||[]),...(selectedPreview?.mirrorPlan?.parts||[]).filter(q=>q.avatar)].flatMap(q=>q.cells),'#a58ae866','#ddc4ff');
     for(const ray of selectedPreview?.rays||[])if(ray.depth>0)paint(ray.cells,ray.depth===1?'#eea45b44':'#b49ae744',ray.depth===1?'#ffc58c':'#d2bcff');
     paint(selectedPreview?.landings,'rgba(0,0,0,0)','#ffe8a6');
+    paint(skillPreview.aims,'rgba(0,0,0,0)','#77edff',true);
+    if(skillPreview.first)paint([skillPreview.first],'#36bde633','#b8f6ff');
     if(selectedPreview?.hits?.length&&skillPreview.exact){
       const p=selectedPreview.aim,damage=selectedPreview.totalDamage;
       const x=g.ox+(p.x+.5)*cell,y=g.oy+(p.y-.18)*cell;

@@ -86,7 +86,8 @@ test('renderer caches targeting and paints objective badges behind characters',(
 });
 test('guide and target selection are safe in touch wheel and keyboard',()=>{
  assert(combat.includes('data-seal-guide-dismiss'));
- assert(combat.includes('data-seal-guide-help'));
+ assert(!combat.includes('data-seal-range-toolbar'));
+ assert(combat.includes('長按陣眼可查看情報'));
  assert(combat.includes('localStorage.setItem(key'));
  assert(combat.includes("if((action==='move'||action==='sword-move')&&selectedSeal?.active)"));
  assert(combat.includes("!(selectedSeal?.active&&(action==='move'||action==='sword-move'))"));
@@ -95,4 +96,14 @@ test('guide and target selection are safe in touch wheel and keyboard',()=>{
  assert(combat.includes('refreshSealTargetGuidance()'));
  assert(css.includes('.tc-seal-guide[hidden]'));
  assert(quarter.includes('.tc-arena>.tc-seal-guide:not([hidden])'));
+});
+
+test('seal information is a hold gesture, never intercepted by ordinary map selection',()=>{
+ assert(!combat.includes('sealInspector?.inspect(p)'));
+ assert(renderer.includes('if(sealAtStart||beast||'));
+ assert(renderer.includes("if(seal)this.onSealPeek(seal,'pin')"));
+ assert(renderer.includes('this.longPressTriggered=true;this.suppressClickUntil=Date.now()+800'));
+ assert(renderer.includes("Date.now()<this.suppressClickUntil"));
+ assert(renderer.includes("Math.hypot(after.x-before.startX,after.y-before.startY)>8"));
+ assert(renderer.includes("this.clearLongPress()"));
 });

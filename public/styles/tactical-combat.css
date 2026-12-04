@@ -337,3 +337,13 @@
 /* Magic domain uses the trial HUD, but its resource is passive and enemies act automatically. */
 #tactical-combat[data-battle-shell-mode="demon-domain"] [data-end]{display:none!important}
 #tactical-combat[data-battle-shell-mode="demon-domain"] [data-quiz]{cursor:default!important;opacity:1!important;pointer-events:none!important}
+
+/* Attack selection and damage use both color AND line/area shape. */
+#tactical-combat .tc-range-key{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;padding:4px 7px;background:#10221fea;border:1px solid #708d8066;border-radius:6px;color:#edf3e9;font-size:11px;line-height:1.3;pointer-events:none;z-index:2}
+#tactical-combat .tc-range-key[hidden],#tactical-combat .tc-range-key [hidden]{display:none!important}
+#tactical-combat .tc-range-key span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#tactical-combat .tc-range-key i{display:inline-block;width:12px;height:12px;box-sizing:border-box;flex:none}
+#tactical-combat .tc-range-aim{border:2px dashed #77edff}
+#tactical-combat .tc-range-hit{border:1px solid #ffc078;background:#f18b3680}
+#tactical-combat .tc-range-danger{border:1px solid #ff8871;background:repeating-linear-gradient(135deg,#e2564580 0 2px,transparent 2px 4px)}
+#tactical-combat.tc-quarter-layout .tc-range-key{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px)}

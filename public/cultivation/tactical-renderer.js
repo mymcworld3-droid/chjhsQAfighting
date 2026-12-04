@@ -13,7 +13,7 @@ import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261129-stage5-boss-v1';
-import './tactical-animation.js?v=20261202-time-straight-v1';
+import './tactical-animation.js?v=20261203-sparring-event-clock';
 import './tactical-skill-effects.js?v=20261129-core-fist-v2';
 import './tactical-camera.js';
 import './tactical-ambience.js?v=20261118-pve-visual-v2';
@@ -76,22 +76,24 @@ export class TacticalRenderer{
       this.clearLongPress();this.longPressTriggered=false;
       this.setHoverPreview(null);
       if(this.touches.size>=2){this.dragging=true;this.pinch=midpoint();}
-      else if(e.pointerType!=='mouse'&&this.state.mode==='pve'){
-        const beast=this.beastAtClient(e.clientX,e.clientY);
+      else if(this.state.mode==='pve'){
         const tile=this.tileAtClient(e.clientX,e.clientY);
-        if(beast||tile){
-          const actorUid=beast?.uid;
+        const sealAtStart=tile&&this.state.trial?.layoutVersion===4&&this.state.objective?.type==='sealing'?R.sealInfo(this.state,tile):null;
+        const beast=e.pointerType!=='mouse'?this.beastAtClient(e.clientX,e.clientY):null;
+        // Seal holds also work with the primary mouse button. Ordinary mouse
+        // clicks and touch taps continue to select the exact tactical tile.
+        if(sealAtStart||beast||(e.pointerType!=='mouse'&&tile)){
+          const actorUid=beast?.uid,roomId=this.state.id;
           this.longPressTimer=setTimeout(()=>{
             this.longPressTimer=null;
-            if(this.destroyed||this.dragging||this.touches.size!==1||this.isAnimating)return;
-            if(actorUid&&!this.state?.actors.some(a=>a.uid===actorUid&&a.hp>0))return;
+            if(this.destroyed||this.paused||this.preview||this.dragging||this.touches.size!==1||this.isAnimating||this.state?.id!==roomId)return;
+            const seal=sealAtStart&&this.state.trial?.layoutVersion===4&&this.state.objective?.type==='sealing'?R.sealInfo(this.state,tile):null;
+            if(sealAtStart&&!seal)return;
+            if(!seal&&actorUid&&!this.state?.actors.some(a=>a.uid===actorUid&&a.hp>0))return;
             this.longPressTriggered=true;this.suppressClickUntil=Date.now()+800;
-            if(actorUid)this.onInspect(actorUid,'pin');
-            else{
-              const seal=R.sealInfo(this.state,tile);
-              if(seal)this.onSealPeek(seal,'pin');
-              else this.setHoverPreview(tile);
-            }
+            if(seal)this.onSealPeek(seal,'pin');
+            else if(actorUid)this.onInspect(actorUid,'pin');
+            else this.setHoverPreview(tile);
           },500);
         }
       }
@@ -243,7 +245,7 @@ export class TacticalRenderer{
     return R.inside(this.state,p)?p:null;
   }
   setHoverPreview(tile){
-    if(this.preview||this.destroyed||this.state?.mode!=='pve')return;
+    if(this.preview||this.destroyed||!(this.state?.mode==='pve'||this.state?.sparringPreview))return;
     const me=this.state.actors?.find(a=>a.uid===this.uid);
     const active=me&&this.state.status==='active'&&this.state.turnUid===this.uid&&
       (!this.state.quizRound||this.state.phase==='action')&&!this.isAnimating;
@@ -295,6 +297,7 @@ export class TacticalRenderer{
   }
   update(state,uid,mode,selection){
     this.ensureCharacterSprites(state);
+    if(this.state?.serverNowMs!==state.serverNowMs)this.serverTimeAt=performance.now();
     this.preview=null;
     // A single room can contain several stages of identical size. The map
     // layout and stage identities must be checked independently of room ID.
@@ -326,6 +329,7 @@ export class TacticalRenderer{
       const planned=A.paceScenes(A.plan(this.state,state,uid));
       if(state.demonRealtime||state.sparringRealtime){
         const now=performance.now();this.realtimeScenes||=[];this.realtimeMotion||=new Map();
+        if(state.sparringRealtime)A.preserveRealtimeFrames(this.realtimeScenes,now);
         // Only scenes sharing an actor or a displaced unit serialize.
         // Every independent beast can continue its own action animations.
         const scheduled=A.scheduleRealtimeScenes(this.realtimeScenes,planned,now);
@@ -419,8 +423,8 @@ export class TacticalRenderer{
   realtimePosition(a,now){
     const m=this.realtimeMotion?.get(a.uid);if(!m)return a;
     const pose=A.actorTrackPose(m.scenes,a.uid,now);
-    if(pose){const {x,y,lift,opacity,scaleX,scaleY,sway,flash,meteor,visualDying,hp,shield}=pose;
-      return {...a,x,y,lift,opacity,scaleX,scaleY,sway,flash,meteor,visualDying,...(a.bot?{hp,shield}:{})};}
+    if(pose){const {x,y,lift,opacity,scaleX,scaleY,sway,flash,meteor,visualDying,hp,shield,flyingSword}=pose;
+      return {...a,x,y,lift,opacity,scaleX,scaleY,sway,flash,meteor,visualDying,flyingSword,...(a.bot?{hp,shield}:{})};}
     this.realtimeMotion.delete(a.uid);return a;
   }
   get currentAction(){return (this.scene||this.queue[0])?.label||'';}
@@ -692,10 +696,11 @@ export class TacticalRenderer{
     const layer=this.canvas.parentElement?.querySelector('[data-focus-layer]');
     if(!layer||!geometry)return;
     const present=new Set(),state=this.state;
-    if(!this.preview&&state?.mode==='pve'&&state.status==='active'){
+    if(!this.preview&&(state?.mode==='pve'||state?.sparringPreview)&&state.status==='active'){
       for(const actor of actors){
         const authentic=state.actors.find(a=>a.uid===actor.uid);
-        const remaining=authentic?R.focusTurns(authentic):0;
+        const realtimeFocus=state.sparringRealtime===true;
+        const remaining=authentic?(realtimeFocus?Math.max(0,Math.ceil(((authentic.focusUntilMs||0)-state.serverNowMs-(now-(this.serverTimeAt??now)))/1000)):R.focusTurns(authentic)):0;
         if(!remaining||!R.alive(authentic)||actor.bot||
             !Number.isFinite(actor.x)||!Number.isFinite(actor.y))continue;
         const cell=geometry.cell;
@@ -729,9 +734,9 @@ export class TacticalRenderer{
           Math.max(58,Math.min(148,cell*2.05))+'px');
         aura.dataset.charges=String(remaining);
         aura.classList.toggle('is-self',actor.uid===this.uid);
-        aura.querySelector('.dm-focus-count').textContent=
+        aura.querySelector('.dm-focus-count').textContent=realtimeFocus?'蓄勢 '+remaining+' 秒':
           actor.uid===this.uid?'蓄勢 '+remaining+'/2':'✦ '+remaining;
-        aura.title='金身蓄勢 · 剩餘 '+remaining+' 回合';
+        aura.title='金身蓄勢 · 剩餘 '+remaining+(realtimeFocus?' 秒':' 回合');
       }
     }
     for(const [uid,aura]of this.focusAuras)if(!present.has(uid)){
@@ -747,13 +752,14 @@ export class TacticalRenderer{
     if(this.paused||document.hidden){this.heldAt??=now;return;}
     if(this.heldAt!==null){const pausedFor=now-this.heldAt;if(this.scene){this.scene.started+=pausedFor;if(this.scene.visualFrameAt!=null)this.scene.visualFrameAt+=pausedFor;}
       const heldScenes=new Set([...(this.realtimeScenes||[]),...[...(this.realtimeMotion?.values()||[])].flatMap(m=>m.scenes)]);
-      for(const q of heldScenes)q.started+=pausedFor;
+      for(const q of heldScenes){q.started+=pausedFor;if(q.visualFrameAt!=null)q.visualFrameAt+=pausedFor;}
       for(const cue of this.objectiveCues||[])if(cue.started!=null)cue.started+=pausedFor;
       for(const crater of this.meteorCraterScenes||[])crater.started+=pausedFor;
       this.heldAt=null;}
     if(this.reducedMotion.matches&&this.isAnimating){this.queue=[];this.scene=null;this.activity();}
     const realtime=!!(this.state?.demonRealtime||this.state?.sparringRealtime)&&!this.preview;
     if(realtime){
+      if(this.state.sparringRealtime&&!this.reducedMotion.matches)A.preserveRealtimeFrames(this.realtimeScenes||[],now);
       const hadScenes=this.realtimeScenes?.length||0;
       if(!this.reducedMotion.matches)for(const q of this.realtimeScenes||[])if(now>=q.started+q.duration&&(globalThis.QAWeaponEffects?.meteorImpactMs?.(q)!=null||globalThis.QAWeaponEffects?.timeImpactMs?.(q)!=null)){this.meteorCraterScenes||=[];this.meteorCraterScenes.push(q);}
       this.realtimeScenes=(this.realtimeScenes||[]).filter(q=>!this.reducedMotion.matches&&now<q.started+q.duration);
@@ -793,13 +799,14 @@ export class TacticalRenderer{
     const activeCrater=activeCraters.find(Boolean);
     const craters=[...this.meteorCraterScenes.map(q=>W?.meteorResidue?.(q,now-q.started)),...activeCraters].filter(Boolean);
     const timeScars=reduced?[]:[...this.meteorCraterScenes,...(realtime?concurrent:scene?[scene]:[])].map(q=>W?.timeResidue?.(q,this.preview?progress*q.duration:now-q.started)).filter(Boolean);
+    const playerPresentation=s.mode==='pve'||s.sparringPreview;
     const cutImpact=reduced?null:A.crossCutImpact(scene,progress);
-    const contact=!reduced&&!this.preview&&s.mode==='pve'?
+    const contact=!reduced&&!this.preview&&playerPresentation?
       Impact.shake(scene,progress,A):0;
-    const weight=!realtime&&!reduced&&scene?
+    const weight=(!realtime||s.sparringRealtime)&&!reduced&&scene?
       Math.max(cutImpact?.strength??A.impactPulse(scene,progress),contact,A.pacedContact(scene,progress)):0;
     const activeScenes=realtime?concurrent:scene?[scene]:[];
-    if(!this.preview&&s.mode==='pve'&&!reduced)for(const scene of activeScenes){
+    if(!this.preview&&playerPresentation&&!reduced)for(const scene of activeScenes){
       const progress=realtime?A.playbackProgress(scene,now-scene.started):this.preview?this.preview.progress:A.playbackProgress(scene,now-scene.started);
       // Once per committed impact beat, while preserving the player's
       // existing sound preferences and the audio manager's own cooldown.
@@ -935,22 +942,26 @@ export class TacticalRenderer{
     }
     if(myTurn&&(this.mode==='attack'||this.mode.startsWith('manual:'))){
       const plan=this.displaySkillPreview||this.skillPreview;
-      for(const p of plan?.cells||[])fill(p,this.mode.startsWith('manual:weave-')?'#52b79528':'#e5c77326',this.mode.startsWith('manual:weave-')?'#79d9b988':'#e5cc8766');
-      // Aims may be empty landing tiles or directions, not damage tiles.
-      for(const p of plan?.aims||[])fill(p,'#fff0','#e5cc87a6');
-      if(plan?.first)fill(plan.first,'#6ce9bc55','#bcffe9');
-      for(const p of Object.values(plan?.byAim||{}).flatMap(v=>[...(v.mirrorSteps||[]),...(v.mirrorPlan?.parts||[]).filter(q=>q.avatar)].flatMap(q=>q.cells)))fill(p,'#9a7ce832','#b49aee77');
       const aim=this.hoverSelection||(!this.selection?.choosing?this.selection:null);
       const preview=aim&&plan?.byAim[R.key(aim)];
+      // Pale orange is the possible effect union; selected damage is solid orange.
+      // Never conflate selectable positions with affected cells.
+      if(!preview)for(const p of plan?.cells||[])fill(p,'#f0983829','#ffac5c66');
+      for(const p of Object.values(plan?.byAim||{}).flatMap(v=>[...(v.mirrorSteps||[]),...(v.mirrorPlan?.parts||[]).filter(q=>q.avatar)].flatMap(q=>q.cells)))fill(p,'#9a7ce832','#b49aee77');
       if(preview){
-        for(const p of preview.path.slice(1))fill(p,'#e9cf813b','#e5cc87');
-        for(const p of preview.cells)fill(p,preview.weavePlan?'#4bd3a966':'#e9ba5266',preview.weavePlan?'#b4ffe0':'#ffe3a4');
+        for(const p of preview.path.slice(1))fill(p,'#37c4de22','#83dceb');
+        for(const p of preview.cells)fill(p,'#f18b366b','#ffc078');
         for(const p of [...(preview.mirrorSteps||[]),...(preview.mirrorPlan?.parts||[]).filter(q=>q.avatar)].flatMap(q=>q.cells))fill(p,'#a18ae866','#d9c3ff');
         for(const ray of preview.rays||[])if(ray.depth>0)for(const p of ray.cells)fill(p,ray.depth===1?'#eea45b44':'#b49ae744',ray.depth===1?'#ffc58c':'#d2bcff');
         c.save();c.setLineDash([Math.max(2,cell*.1),Math.max(2,cell*.06)]);
         for(const p of preview.landings)fill(p,'#fff0','#ffe8a6');
         c.restore();
       }
+      // Draw cyan dashed input outlines LAST, even where an orange effect overlaps.
+      c.save();c.setLineDash([Math.max(2,cell*.18),Math.max(2,cell*.10)]);
+      for(const p of plan?.aims||[])fill(p,'#fff0','#77edff');
+      c.restore();
+      if(plan?.first)fill(plan.first,'#36bde633','#b8f6ff');
     }
     if(myTurn&&this.mode==='sword-move'&&this.selection&&mine?.flyingSword){
       const route=R.swordRoute(s,mine,this.selection);
@@ -974,7 +985,7 @@ export class TacticalRenderer{
         c.setLineDash([]);
       }
     }
-    if(myTurn&&this.mode==='move'&&s.mode==='pve'&&!animating)
+    if(myTurn&&this.mode==='move'&&playerPresentation&&!animating)
       Targets.drawRoute(c,this.hoverPlan||this.targetPlan,{ox,oy,cell,width:s.width,height:s.height});
     else if(myTurn&&this.mode==='move'&&this.selection){
       const route=R.path(s,mine,this.selection,mine.uid);if(route&&route.length>1){
@@ -1016,7 +1027,7 @@ export class TacticalRenderer{
     // HP bar so neither heroes nor beasts can be crossed by a range frame.
     // The paint order is: terrain > warnings/selection > actors > hit VFX.
     if(this.selection&&!animating)fill(this.selection,'#fff0','#fff1ba');
-    if(myTurn&&s.mode==='pve'&&!animating)
+    if(myTurn&&playerPresentation&&!animating)
       Targets.drawFocus(c,this.hoverPlan||this.targetPlan,{ox,oy,cell,width:s.width,height:s.height});
     if(!animating&&s.mode==='pve'&&!s.demonRealtime){
       const viewport={ox,oy,cell,width:s.width,height:s.height};
@@ -1033,14 +1044,16 @@ export class TacticalRenderer{
       tutorialGuideStep===7?R.TUTORIAL_STAGE1?.enemy:null;
     if(guideTarget&&!animating){
       const x=ox+guideTarget.x*cell,y=oy+guideTarget.y*cell;
-      const alpha=reduced?.95:.68+.25*(.5+.5*Math.sin(now/330));
+      // One slow, smooth pulse per 1.2 s; retain a visible outline at the trough.
+      const pulse=reduced?1:(1-Math.cos(now*2*Math.PI/1200))/2;
+      const alpha=.38+.62*pulse;
       c.save();
       c.strokeStyle='rgba(255,217,128,'+alpha.toFixed(3)+')';
-      c.lineWidth=Math.max(2.5,cell*.082);
-      c.shadowColor='#f5c768';c.shadowBlur=cell*.23;
+      c.lineWidth=Math.max(2.5,cell*(.055+.045*pulse));
+      c.shadowColor='#f5c768';c.shadowBlur=cell*(.08+.35*pulse);
       c.strokeRect(x+cell*.12,y+cell*.12,cell*.76,cell*.76);
       c.shadowBlur=0;
-      c.fillStyle='rgba(255,210,116,.14)';
+      c.fillStyle='rgba(255,210,116,'+(.045+.20*pulse).toFixed(3)+')';
       c.fillRect(x+cell*.14,y+cell*.14,cell*.72,cell*.72);
       c.restore();
     }
@@ -1049,7 +1062,7 @@ export class TacticalRenderer{
       const pose=this.realtimePosition(a,now);
       if(a.bot)return pose;
       const health=A.pendingHealth(this.realtimeScenes,a,now);
-      return {...pose,...health,visualDying:a.hp<=0&&this.isSettling,opacity:a.hp<=0&&health.hp<=0?.65:pose.opacity};
+      return {...pose,...health,flash:Math.max(pose.flash||0,A.realtimeHitFlash(concurrent,a.uid,now)),visualDying:a.hp<=0&&this.isSettling,opacity:a.hp<=0&&health.hp<=0?.65:pose.opacity};
     }):scene?A.sample(scene,progress):s.actors;
     for(const crater of craters)W?.drawMeteorCrater?.(c,crater,{ox,oy,cell,width:s.width,height:s.height});
     for(const scar of timeScars)W?.drawTimeScars?.(c,scar,{ox,oy,cell,width:s.width,height:s.height});
@@ -1162,7 +1175,7 @@ export class TacticalRenderer{
     }
 
     const positions=actors.filter(A.visibleActor).sort((a,b)=>a.y-b.y);
-    const focusedIds=new Set(s.mode==='pve'&&s.status==='active'?
+    const focusedIds=new Set(playerPresentation&&s.status==='active'?
       s.actors.filter(a=>R.alive(a)&&!a.bot&&R.focusTurns(a)>0).map(a=>a.uid):[]);
     for(const a of positions){
       if(Compass.outside(Compass.pointFor(a),g))continue;
@@ -1224,7 +1237,7 @@ export class TacticalRenderer{
     }
     for(const scene of activeScenes){
       const progress=realtime?A.playbackProgress(scene,now-scene.started):this.preview?this.preview.progress:A.playbackProgress(scene,now-scene.started);
-      if(s.mode==='pve'&&!this.preview&&!reduced){
+      if(playerPresentation&&!this.preview&&!reduced){
         const viewport={ox,oy,cell,width:s.width,height:s.height};
         Impact.drawHitEffects(c,scene,progress,viewport,A);
         Impact.drawPhaseWave(c,scene,progress,viewport);
@@ -1246,7 +1259,7 @@ export class TacticalRenderer{
     if(!this.preview&&(animating||craters.length||timeScars.length||realtime&&(this.realtimeScenes.length||this.realtimeMotion?.size))){
       // Combat animations keep their original smooth frame timing.
       this.frame=requestAnimationFrame(()=>this.draw());
-    }else if(!this.preview&&!reduced&&(objectiveFxActive||ambienceActive||s.weaponObjects?.objects?.some(o=>o.active&&o.type==='core')||
+    }else if(!this.preview&&!reduced&&(guideTarget||objectiveFxActive||ambienceActive||this.focusAuras.size||s.weaponObjects?.objects?.some(o=>o.active&&o.type==='core')||
       myTurn&&this.mode==='move'&&this.range.length)){
       // Lightweight, capped ambient refresh; no perpetual 60fps idle redraw.
       this.ambientTimer=setTimeout(()=>this.draw(),w*h>1350000?100:66);

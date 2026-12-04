@@ -1420,3 +1420,29 @@ body:has(>#bottom-nav:not(.hidden)) #manual-training-root .manual-training-scree
   #manual-training-root .manual-native-hero .manual-hero-path-grid{gap:5px}
   #manual-training-root .manual-native-hero .manual-hero-step{padding-inline:2px}
 }
+
+/* Single upgrade action beside the weapon name, on the detail screen only. */
+#manual-training-root .manual-training-screen .manual-native-hero .manual-hero-upgrade-primary{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;
+  width:min(100%,430px);align-self:center;margin:0 auto;min-width:0;
+}
+#manual-training-root .manual-training-screen .manual-hero-upgrade-level{
+  color:#ecd5a2;font-size:14px;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums
+}
+#manual-training-root .manual-training-screen .manual-native-hero .manual-hero-upgrade-primary .manual-hero-upgrade{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 1 120px;
+  min-height:46px;padding:9px 18px;border-radius:9px;border:1px solid #d8b875;
+  font-size:15px;font-weight:800;max-width:100%;
+}
+#manual-training-root .manual-training-screen .manual-hero-upgrade-primary .manual-hero-upgrade:not(:disabled){
+  background:linear-gradient(135deg,#f2d59a,#bf984f);color:#302316;box-shadow:0 3px 12px #0003
+}
+#manual-training-root .manual-training-screen .manual-hero-upgrade-primary .manual-hero-tip{
+  flex:1 0 100%;text-align:center;color:#c9bda3;font-size:11px
+}
+#manual-training-root .manual-training-screen .manual-hero-upgrade-help{
+  min-height:36px;padding:5px 12px;color:#e3ca93;background:transparent;border:1px solid #bda36e70;border-radius:7px;font-size:12px
+}
+#manual-training-root .manual-training-screen .manual-hero-upgrade-primary button:focus-visible{
+  outline:2px solid #ffe6ab;outline-offset:2px
+}

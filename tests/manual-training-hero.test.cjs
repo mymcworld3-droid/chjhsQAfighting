@@ -185,7 +185,9 @@ test('weapon mastery and skill details share one exclusive slot below skills',()
   assert.doesNotMatch(initial,/aria-expanded="true"/);
   const skill=drawSkill('first');
   assert.match(skill,/data-manual-detail-mode="skill"><section class="manual-focus-skill /);
-  assert.doesNotMatch(skill,/修煉熟練度|data-manual-upgrade=/);
+  assert.doesNotMatch(skill,/修煉熟練度/);
+  assert.equal((skill.match(/data-manual-upgrade="body-rock"/g)||[]).length,1);
+  assert(skill.indexOf('manual-hero-upgrade-primary')<skill.indexOf('manual-hero-path-grid'));
   assert.doesNotMatch(skill,/data-skill-upgrade=/);
   assert.match(skill,/data-manual-close-skill/);
   assert.match(skill,/data-manual-jump-skill="first" aria-expanded="true"/);
@@ -193,6 +195,7 @@ test('weapon mastery and skill details share one exclusive slot below skills',()
   assert.match(locked,/data-manual-detail-mode="skill"/);
   assert.match(locked,/data-manual-skill="second"/);
   assert.doesNotMatch(locked,/修煉熟練度|data-skill-upgrade=/);
+  assert.equal((locked.match(/data-manual-upgrade="body-rock"/g)||[]).length,1);
   assert.equal(drawSkill(null),initial);
   assert.equal(drawSkill('stale-id'),initial);
 });
@@ -212,6 +215,7 @@ test('polished weapon training separates account totals, weapon attributes and m
   assert.match(html,/修煉圓滿/);
   assert.match(html,/熟練度已達上限/);
   assert.match(html,/永久修為加成 · 已啟用/);
+  assert.ok(html.includes('<b>+100%</b>'));
   assert.match(html,/三式皆已領悟/);
   assert.match(html,/已領悟 3 \/ 3/);
   assert.doesNotMatch(html,/隨武器 Lv\.|Lv\.20 \+50%/);
@@ -223,6 +227,7 @@ test('polished weapon training preserves locked skills and incomplete mastery',(
   assert.match(html,/72 \/ 100 EXP/);
   assert.match(html,/aria-valuenow="72"/);
   assert.match(html,/永久修為加成 · Lv\. 20 啟用/);
+  assert.ok(html.includes('<b>+100%</b>'));
   assert.match(html,/已領悟 1 \/ 3/);
   assert.match(html,/Lv\. 5 解鎖/);
   assert.match(html,/data-manual-upgrade="body-rock"\s+disabled/);
@@ -230,4 +235,21 @@ test('polished weapon training preserves locked skills and incomplete mastery',(
   const css=fs.readFileSync(path.join(__dirname,'../public/styles/manual-training-layout.css'),'utf8');
   assert.match(css,/manual-polish-stat-grid--two\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
   assert.match(css,/manual-hero-main\{display:flex;grid-row:1;gap:10px\}/);
+});
+
+test('native weapon upgrade is shown once directly under the carousel, independent of selected skill',()=>{
+ const book=makeBook('body-rock',{weaponType:'totem',tierRealm:'煉氣'});
+ const state={library:[book],weaponIds:[book.id,null],gold:100};
+ const options={...helpers,totalExpForLevel:require('../public/cultivation/manual-rules.js').totalExpForLevel};
+ for(const selectedSkillId of [null,'first']){
+  const html=render(state,book.id,{...options,selectedSkillId}).html;
+  assert.equal((html.match(/data-manual-upgrade=/g)||[]).length,1);
+  assert.ok(html.indexOf('manual-native-carousel')<html.indexOf('manual-hero-upgrade-primary'));
+  assert.ok(html.indexOf('manual-hero-upgrade-primary')<html.indexOf('manual-hero-path'));
+ }
+ const low=render({...state,gold:0},book.id,options).html;
+ assert.match(low,/data-manual-upgrade="body-rock"[^>]*disabled/);
+ assert.match(low,/data-manual-upgrade-help="body-rock"/);
+ const page=fs.readFileSync(path.join(__dirname,'../public/cultivation/manual-training-page.js'),'utf8');
+ assert.doesNotMatch(page,/quickUpgradeMarkup|data-manual-quick-upgrade/);
 });

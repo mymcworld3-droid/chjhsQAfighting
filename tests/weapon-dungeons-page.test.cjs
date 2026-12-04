@@ -9,7 +9,7 @@ const source=fs.readFileSync(require.resolve('../public/cultivation/weapon-dunge
 function harness({wide=false,sparringFirst=false}={}){
  const elements=new Map(),events=new Map(),entered=[],requests=[],toasts=[];let uid='u1';
  class Element{
-   constructor(tag){this.tagName=tag;this.handlers={};this.hidden=true;this.innerHTML='';this.attributes={};this.children=[];}
+   constructor(tag){this.tagName=tag;this.handlers={};this.hidden=true;this.innerHTML='';this.attributes={};this.children=[];this.dataset={};}
    addEventListener(type,handler){this.handlers[type]=handler;}
    setAttribute(key,value){this.attributes[key]=value;}
    removeAttribute(key){delete this.attributes[key];}
@@ -25,8 +25,10 @@ function harness({wide=false,sparringFirst=false}={}){
  const document={readyState:'complete',activeElement:trigger,head:new Element('head'),body:new Element('body'),
    getElementById:id=>elements.get(id),createElement:tag=>new Element(tag),
    querySelector:selector=>selector==='#page-gameplay .gameplay-entries'?entries:selector==='#page-gameplay .gameplay-shell'?shell:null};
- const window={matchMedia:()=>({matches:wide}),addEventListener:(type,handler)=>events.set(type,handler),showToast:message=>toasts.push(message)};
- const context=vm.createContext({...require('./helpers/presentations.cjs'),QAWeaponDungeons:W,document,window,weaponDungeonTicketMarkup,getMainUser:()=>uid?{uid}:null,
+ const window={getCurrentUserData:()=>({uid,stats:{totalScore:200}}),matchMedia:()=>({matches:wide}),addEventListener:(type,handler)=>{
+   const previous=events.get(type);events.set(type,previous?event=>{previous(event);handler(event);}:handler);
+ },showToast:message=>toasts.push(message)};
+ const context=vm.createContext({...require('./helpers/presentations.cjs'),QATrainingAccessRules:require('../public/cultivation/training-access-rules.js'),QAWeaponDungeons:W,document,window,weaponDungeonTicketMarkup,getMainUser:()=>uid?{uid}:null,
    authenticatedMainFetch:()=>new Promise(resolve=>requests.push(resolve)),
    loadBattle:async()=>({openTacticalCombat:async(...args)=>entered.push(args)})});
  vm.runInContext(source.replace(/^import .*;\n/gm,'').replaceAll('export ','')

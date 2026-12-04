@@ -144,7 +144,11 @@ test('promotion preserves the consecutive counter and server verifies immortal c
  const high=sample();high.stats.totalScore=1920;high.profile={educationLevel:'國中'};
  const db=fakeDb(high);assert.equal((await transaction(db,'u1')).realm,'半仙');
  db.docs.set('worldImmortals/elementary__ru-xian',{uid:'u1',cohort:'elementary'});assert.equal((await transaction(db,'u1')).realm,'半仙');
- db.docs.set('worldImmortals/junior__ru-xian',{uid:'u1',cohort:'junior'});assert.equal((await transaction(db,'u1')).realm,'真仙');
+ db.docs.set('worldImmortals/junior__ru-xian',{uid:'u1',cohort:'junior'});assert.equal((await transaction(db,'u1')).realm,'半仙');
+ db.docs.set('questStates/u1',{pathClaimed:require('../public/cultivation/quest-rules.js').pathPrerequisites(2640,{}).map(q=>q.id)});
+ assert.equal((await transaction(db,'u1')).realm,'半仙');
+ db.docs.get('users/u1').stats.realmPathImmortalReady=true;
+ assert.equal((await transaction(db,'u1')).realm,'真仙');
 });
 
 test('invalid sizes, malformed request IDs, insufficient funds and locked access cannot mint', async () => {

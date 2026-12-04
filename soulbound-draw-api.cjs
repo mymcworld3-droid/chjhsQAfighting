@@ -44,7 +44,9 @@ async function transaction(db, uid, action = 'view', body = {}, random = () => c
     const group = educationCohort(user.profile?.educationLevel);
     const seats = group && access.score(user) >= 1920 ? await Promise.all([...ROLE_IDS].map(role =>
       tx.get(db.collection('worldImmortals').doc(group + '__' + role)))) : [];
-    const immortal = seats.some(s => s.exists && s.data()?.uid === uid && s.data()?.cohort === group);
+    const hasSeat = seats.some(s => s.exists && s.data()?.uid === uid && s.data()?.cohort === group);
+    const pathState=hasSeat?await tx.get(db.collection('questStates').doc(uid)):null;
+    const immortal=hasSeat&&user.stats?.realmPathImmortalReady===true&&require('./public/cultivation/quest-rules.js').pathUnmetPrerequisites(2640,pathState?.data()||{}).length===0;
     const rank = pool.rankFor(access.score(user), immortal);
     const pendingRef = state.pending ? db.collection('soulboundDrawReceipts').doc(state.pending) : null;
     const pendingSnap = pendingRef ? await tx.get(pendingRef) : null;

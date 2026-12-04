@@ -22,6 +22,7 @@
     if (!owned?.size) return false;
     if (uid !== window.getRealmUserUid?.()) return true;
     // Grade changes cannot keep a seat from a different cohort.
+    if(window.getCurrentUserData?.()?.stats?.realmPathImmortalReady!==true)return false;
     const cohort = window.getLeaderboardEducationGroup?.(
       window.getCurrentUserData?.()?.profile?.educationLevel
     );

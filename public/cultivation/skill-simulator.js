@@ -1,7 +1,7 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {skillArt} from './manual-art.js';
 import './tactical-rules.js?v=20261129-stage5-boss-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261202-time-straight-v1';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
 
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
 const uid='practice-player',canvas=document.getElementById('battle');

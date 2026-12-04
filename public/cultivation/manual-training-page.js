@@ -2,7 +2,7 @@ import './weapon-presentation.js';
 import './daily-meditation-rewards.js';
 import './manual-rules.js?v=20261125-native-main-cultivation-v1';
 import {bookArt,skillArt} from './manual-art.js';
-import {renderManualHero} from './manual-hero-view.js?v=20261202-training-polish-v1';
+import {renderManualHero} from './manual-hero-view.js?v=20261203-mastery-bonus-100';
 import {nextManualExpedition,renderManualExpedition} from './manual-expedition-guide.js';
 import {renderManualLoadout,selectSkillForSlot} from './manual-loadout-view.js?v=20261130-moonlit-armory-v2';
 import './contextual-asset-preloader.js';
@@ -86,7 +86,7 @@ function ensure(){
   if(!document.getElementById('manual-training-streamlined-style')){
     const link=document.createElement('link');link.rel='stylesheet';
     link.id='manual-training-streamlined-style';
-    link.href='/styles/manual-training-streamlined.css?v=20261118-level20-ranks-v1';
+    link.href='/styles/manual-training-streamlined.css?v=20261203-detail-upgrade-v2';
     document.head.append(link);
   }
   if(!document.getElementById('manual-training-weapons-style')){
@@ -97,7 +97,7 @@ function ensure(){
   }
   if(!document.getElementById('manual-training-layout-style')){
     const link=document.createElement('link');link.rel='stylesheet';
-    link.id='manual-training-layout-style';link.href='/styles/manual-training-layout.css?v=20261202-training-polish-v1';
+    link.id='manual-training-layout-style';link.href='/styles/manual-training-layout.css?v=20261203-detail-upgrade-v2';
     document.head.append(link);
   }
   return root;
@@ -172,6 +172,15 @@ function syncTrainingDialog(){
     }
     collectionScroll=null;
   }
+}
+async function explainWeaponUpgrade(bookId){
+  const uid=getMainUser()?.uid;
+  const book=current?.library?.find(b=>b.id===bookId&&b.owned);
+  if(!uid||!book||busy||!trainingDialogOpen||featuredBookId!==bookId)return;
+  const quote=book.upgrade;
+  const message=quote?'升級至 Lv. '+quote.targetLevel+' 需要 '+Number(quote.gold).toLocaleString('zh-TW')+' 靈石。可先完成問道試煉、仙道或閉關領獎，再回到武器修煉頁升級。戰鬥擊殺也能累積武器經驗。':Number(book.level)>=20?'此武器已達 Lv.20，無須再升級。':'武器達 Lv.10 後須透過 PvE 擊殺累積經驗，最高 Lv.20。';
+  const confirmed=window.QADialogs?.confirmAction?await window.QADialogs.confirmAction(message,{title:'武器升級方式',confirmLabel:'了解',isCurrent:()=>getMainUser()?.uid===uid&&visible()&&trainingDialogOpen&&featuredBookId===bookId}):typeof window.openConfirm==='function'?await window.openConfirm(message):window.confirm(message);
+  if(confirmed&&getMainUser()?.uid===uid&&trainingDialogOpen&&featuredBookId===bookId) tutorialManualEvent('upgrade-explained',{acknowledged:true,weaponId:bookId});
 }
 function markup(){
   if(!current)return '<div class="manual-loading">正在讀取武器…</div><div class="manual-toast" data-manual-status role="status" aria-live="polite"></div>';
@@ -323,7 +332,7 @@ function paint(message='',{kind=''}={}){
   if(message)showManualToast(message,kind);
   // An existing starter skill may already be equipped by the server.
   // The optional completion action always rechecks authoritative manual state.
-  if(window.firstAnswerGuideStep?.(loadedFor)===12&&current?.equipped?.length){
+  if(!Array.isArray(current?.weaponIds)&&window.firstAnswerGuideStep?.(loadedFor)===12&&current?.equipped?.length){
     const picker=root.querySelector('[data-manual-picker]');
     if(picker&&!picker.querySelector('[data-manual-guide-finish]')){
       const button=document.createElement('button');
@@ -416,6 +425,8 @@ async function sendQueuedWeaponChanges(){
     weaponServerState=state;loadedFor=job.uid;lastFetch=Date.now();blockedDungeonEquip=null;
     window.setCurrentTacticalManualState?.(state,job.uid);
     window.dispatchEvent(new CustomEvent('xiuxian:manual-loadout-updated',{detail:{equipped:state.equipped}}));
+    if(job.index===0&&job.weaponId&&state.weaponIds?.[0]===job.weaponId&&state.library?.some(book=>book.id===job.weaponId&&book.owned&&book.skills?.some(skill=>skill.unlocked&&state.equipped?.includes(skill.id))))
+      tutorialManualEvent('skill-equipped',{verified:true,weaponId:job.weaponId,skillIds:[...state.equipped]});
   }catch(error){
     if(job!==weaponRequest||job.epoch!==weaponEpoch||getMainUser()?.uid!==job.uid)return;
     failure=error.message||'武器同步失敗';
@@ -437,7 +448,7 @@ async function mutate(url,body){
   if(url.endsWith('/loadout')&&Object.hasOwn(body||{},'weaponId')){
     changeWeaponInBackground(body.index,body.weaponId);return;
   }
-  if(busy)return;
+  if(busy||weaponRequest||weaponChangeQueue.length)return;
   const uid=getMainUser()?.uid;if(!uid)return;
   const upgrading=url.endsWith('/upgrade');
   if(upgrading){
@@ -470,6 +481,11 @@ async function mutate(url,body){
       if(local){local.stats||={};local.stats.gold=next.gold;window.updateUIStats?.();}
       const skill=body.skillId&&skillDetails(body.skillId);
       const target=body.bookId&&next.library.find(book=>book.id===body.bookId);
+      const previous=before?.library?.find(book=>book.id===body.bookId);
+      if(target?.owned&&Number(target.level)>Number(previous?.level||0)){
+        tutorialManualEvent('weapon-upgraded',{verified:true,weaponId:target.id,level:target.level});
+        window.dispatchEvent(new CustomEvent('xiuxian:manual-growth-updated',{detail:{uid,weaponId:target.id,level:target.level}}));
+      }
       message=!reward?'武器資料已同步，等級沒有變更。':
         skill?`「${skill.name}」已升至 Lv. ${skill.level}。`:
         `已升級《${target?.name||'武器'}》。`;
@@ -655,7 +671,9 @@ function boot(){
         if(Array.isArray(current.weaponIds)){
           if(slot>=2)return;
           selectedLoadout=slot;pickerTrigger=button;pickerSlot=slot;
-          paint();return;
+          paint();
+          if(slot===0){tutorialManualEvent('slot-opened');window.refreshFirstAnswerGuide?.();}
+          return;
         }
         const filled=current.loadouts?.[selectedLoadout]?.skillIds?.length||0;
         const targetSlot=Math.min(slot,filled);
@@ -680,6 +698,20 @@ function boot(){
       if(!Number.isInteger(slot)||slot<0||slot>=2||
         !current?.library?.some(book=>book.owned&&book.id===weaponId))return;
       if(current.weaponIds?.includes(weaponId)){
+        const uid=getMainUser()?.uid;
+        if(slot===0&&window.firstAnswerGuideStep?.(uid)===12){
+          button.disabled=true;
+          void request('/api/tactical/manuals').then(server=>{
+            if(getMainUser()?.uid!==uid)return;
+            if(server.weaponIds?.[0]!==weaponId||!server.library?.some(book=>book.id===weaponId&&book.owned&&book.skills?.some(skill=>skill.unlocked&&server.equipped?.includes(skill.id)))){
+              paint('尚未確認武器及招式，請重新選擇。');return;
+            }
+            weaponServerState=server;current=withPendingWeaponChoices(server);loadedFor=uid;
+            tutorialManualEvent('skill-equipped',{verified:true,weaponId,skillIds:[...server.equipped]});
+            closeManualPicker();paint();
+          }).catch(error=>{if(getMainUser()?.uid===uid)paint(error.message);});
+          return;
+        }
         closeManualPicker();paint();return;
       }
       selectedLoadout=slot;closeManualPicker();
@@ -723,6 +755,7 @@ function boot(){
     }
     if(button.hasAttribute('data-manual-refresh')){void load({force:true});return;}
     if(button.dataset.manualSchool){void mutate('/api/tactical/manuals/school',{school:button.dataset.manualSchool});return;}
+    if(button.dataset.manualUpgradeHelp){void explainWeaponUpgrade(button.dataset.manualUpgradeHelp);return;}
     if(button.dataset.manualUpgrade){
       const book=current?.library.find(item=>item.id===button.dataset.manualUpgrade);
       if(book?.upgrade)void mutate('/api/tactical/manuals/upgrade',{
@@ -787,6 +820,7 @@ function boot(){
   }
   if(visible())void load({force:true});
 }
+window.openWeaponTraining=()=>{window.switchToPage?.('page-training');return load({force:true});};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
 else boot();
 export const featureReady=Promise.resolve();

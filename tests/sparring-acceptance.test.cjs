@@ -45,7 +45,7 @@ async function charge(db,h,uid){
   let s;
   for(let i=0;i<2;i++){
     const context=await Q.prepare(db,uid,h.inputs[uid],{clock:h.clock});
-    const q=await Q.commit(db,uid,context,{q:'B20 distinct question '+op(),correct:'A',wrong:['B','C','D'],exp:'fixture explanation'},{clock:h.clock});
+    const q=context.pending||await Q.commit(db,uid,context,{q:'B20 distinct question '+op(),correct:'A',wrong:['B','C','D'],exp:'fixture explanation'},{clock:h.clock});
     s=await Q.answer(db,uid,{...h.inputs[uid],round:1,questionId:q.id,choice:q.opts.indexOf('A')},{clock:h.clock});
   }
   return s;

@@ -19,6 +19,16 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
       const bounds=await root.boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=viewport.width+.5);
       assert.deepEqual(await root.evaluate(el=>({tag:el.tagName,parent:el.parentElement.className,fixed:getComputedStyle(el).position==='fixed',modal:el.matches(':modal')})),{tag:'SECTION',parent:'gameplay-shell',fixed:false,modal:false});
       assert.equal(await page.locator('#test-atlas').isVisible(),false);
+      await root.locator('.sp-lobby-grid').waitFor();
+      const layout=await root.evaluate(el=>{
+        const grid=el.querySelector('.sp-lobby-grid'),tools=grid.querySelector('.sp-lobby-tools'),rooms=grid.querySelector('.sp-public-card');
+        const a=tools.getBoundingClientRect(),b=rooms.getBoundingClientRect();
+        return {wide:el.clientWidth>=660,sideBySide:b.left>=a.right-1,stacked:b.top>=a.bottom-1,overflow:grid.scrollWidth>grid.clientWidth+1};
+      });
+      assert.equal(layout.overflow,false,'lobby grid must not overflow horizontally');
+      assert.equal(layout.wide?layout.sideBySide:layout.stacked,true,'layout follows available panel width');
+      if(viewport.width<viewport.height)assert.equal(layout.stacked,true,'portrait stacks lobby cards');
+      await page.screenshot({path:path.join(output,'sparring-online-lobby-'+(viewport.width<viewport.height?'portrait':'landscape')+'.png')});
       if(viewport.width>viewport.height){await page.locator('#existing').click();assert.equal(await root.isVisible(),false);await page.locator('#gameplay-sparring-entry').click();}
       assert.equal(await root.isVisible(),true);
       await root.locator('[data-sp="create"]').click();
@@ -95,6 +105,9 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
       const root=page.locator('#sparring-lobby');
       await root.locator('[data-sp="create"]').waitFor();
       await page.waitForFunction(()=>!document.querySelector('[data-sp="create"]').disabled);
+      assert.equal(await root.locator('.sp-match-card [data-sp-match-filters]').isVisible(),true);
+      assert.equal(await root.locator('.sp-match-card [data-sp="quick"]').isVisible(),true);
+      assert.equal(await root.locator('.sp-public-card [data-sp="list-public"]').isVisible(),true);
       return {page,root};
     }
     const a=await player('u1',{width:360,height:640}),b=await player('u2',{width:1280,height:720});

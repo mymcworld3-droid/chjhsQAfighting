@@ -196,3 +196,22 @@ test('unchanged read acknowledgements do not write again, and inbox exposes the 
   context.players.get('alice').friends = [];
   assert.equal((await request(h.read, 'bob', { peerUid: 'alice', lastMessageId: id })).status, 403);
 });
+
+test('private chat hints follow committed message and actual unread changes only',async()=>{
+  const context=mockProjects(),seen=[];
+  const h=createHandlers({projects:context.projects,now:()=>10000,cooldowns:new Map(),publish:(uid,channel)=>{
+    assert.ok(context.messages.get(threadId('alice','bob'))?.length>0);
+    seen.push([uid,channel]);
+  }});
+  assert.equal((await request(h.send,'outsider',{peerUid:'alice',text:'bad'})).status,403);
+  assert.deepEqual(seen,[]);
+  const sent=await request(h.send,'alice',{peerUid:'bob',text:'hello'});
+  assert.deepEqual(seen,[['alice','friend-chat'],['bob','friend-chat']]);
+  const id=sent.data.message.id;
+  await request(h.read,'bob',{peerUid:'alice',lastMessageId:'wrong'});
+  assert.equal(seen.length,2);
+  await request(h.read,'bob',{peerUid:'alice',lastMessageId:id});
+  assert.deepEqual(seen.at(-1),['bob','friend-chat']);assert.equal(seen.length,3);
+  await request(h.read,'bob',{peerUid:'alice',lastMessageId:id});
+  assert.equal(seen.length,3);
+});

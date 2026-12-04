@@ -51,3 +51,25 @@ test('scope settings has its own save control using existing profile persistence
   const vm = require('node:vm');
   assert.doesNotThrow(()=>new vm.Script(moduleSource));
 });
+
+
+test('grade shortcut expands the profile, highlights and scrolls the grade group, and focuses the actual picker', () => {
+  const vm = require('node:vm');
+  const calls = [], classes = new Set();
+  const group = {classList:{add:k=>classes.add(k),remove:k=>classes.delete(k)},scrollIntoView:o=>calls.push(['scroll',o.block])};
+  const trigger = {focus:o=>calls.push(['focus',o.preventScroll])};
+  const field = {closest:s=>s==='.form-group'?group:{querySelector:()=>trigger}};
+  let active = false, timer;
+  const page = {classList:{contains:k=>k==='active-page'?active:!active}};
+  const window = {switchToPage:id=>{calls.push(['page',id]);active=true;},openDongfuSettingsSection:(key,o)=>{calls.push(['open',key,o.scroll]);return true;}};
+  const start=moduleSource.indexOf('  window.openEducationSettings =');
+  const end=moduleSource.indexOf('  window.closeDongfuSettingsSection =',start);
+  const ctx={window,document:{getElementById:id=>id==='page-settings'?page:field},group,clearTimeout:()=>{},setTimeout:fn=>{timer=fn;return 1;}};
+  vm.runInNewContext(moduleSource.slice(moduleSource.indexOf('  let gradeHighlight ='),moduleSource.indexOf('  const css ='))+moduleSource.slice(start,end),ctx);
+  assert.equal(window.openEducationSettings(),true);
+  assert.deepEqual(calls,[['page','page-settings'],['open','profile',false],['focus',true],['scroll','center']]);
+  assert.ok(classes.has('dongfu-grade-highlight'));
+  timer();assert.equal(classes.size,0);
+  assert.match(moduleSource,/prefers-reduced-motion/);
+  assert.match(moduleSource,/event\.target\?\.id === 'set-level'\) clearGradeHighlight/);
+});

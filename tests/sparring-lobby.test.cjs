@@ -21,7 +21,7 @@ test('A1 preview settings align with A0 server contract and reject unreleased ma
 test('A1 preview reuses existing entry class and does not expose active controls or fake rooms',()=>{
   assert.match(src,/#page-gameplay \.gameplay-entries/);assert.match(src,/gameplay-dungeon-entry/);
   assert.doesNotMatch(src,/showModal\(|createElement\('dialog'\)/);assert.match(src,/shell\.append\(root\)/);assert.match(src,/尚未建立房間/);
-  assert.match(src,/雙方同時各答兩題/);assert.match(src,/不會發送通知/);
+  assert.match(src,/每輪雙方答相同兩題/);assert.match(src,/僅取學習範圍交集/);assert.match(src,/不會發送通知/);
   assert.match(read('public/cultivation/player-profile.js'),/if \(alreadyFriend\) window\.dispatchEvent\(new CustomEvent\('xiuxian:sparring-friend-profile'/);
   const css=read('public/styles/sparring-lobby.css');
   assert.match(css,/@media\(orientation:landscape\)/);assert.match(css,/@media\(orientation:portrait\)/);

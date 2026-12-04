@@ -157,7 +157,7 @@ test('PvE zero-gold compensation is approved, and daily limits are distinct from
 });
 
 test('neutral answers avoid unnecessary stats writes while report persists their audit record', () => {
-  assert.match(legacy, /const shouldSaveAnswer = isCorrect \|\| \(learningRules && userIdx >= 0\) \|\| stats\.totalScore !== scoreBeforeAnswer \|\|/);
+  assert.match(legacy, /const shouldSaveAnswer = isCorrect \|\| \(learningRules && userIdx >= 0\) \|\| cultivationDelta !== 0 \|\|/);
   assert.match(legacy, /\? persistAnswer\(\)/);
   assert.match(legacy, /quiz\.answerPersistenceDeferred = !shouldSaveAnswer/);
   assert.match(legacy, /if \(quiz\.answerPersistenceDeferred && !quiz\.answerPersistence\)/);
