@@ -30,3 +30,25 @@ test('knockback stays fast over a long distance and reaches the wall with nonzer
  assert.match(simulator,/addFx\('wall-impact'.*shake\('wall-hit-shake'\)/);
  assert.match(css,/wallHitShake 230ms/);
 });
+
+test('panicked beasts stagger reactions, scatter along legal paths and disappear before the ambush',()=>{
+ const hero={uid:'p',hp:100,x:4,y:4},beasts=[{uid:'a',hp:10,x:3,y:3},{uid:'b',hp:10,x:5,y:5},{uid:'c',hp:10,x:3,y:5}];
+ const s={width:9,height:9,blocks:[{x:2,y:3},{x:6,y:5}],actors:[hero,...beasts]};
+ const before=JSON.stringify(s),plans=M.panicEscapePlans(s,beasts);
+ assert.equal(plans.length,3);assert.equal(new Set(plans.map(p=>p.start)).size,3);
+ assert.ok(new Set(plans.map(p=>M.key(p.route.at(-1)))).size>1);
+ for(const plan of plans){
+  assert.ok(plan.start+plan.run<M.TIMES.escape);
+  assert.ok(!M.inside(s,plan.route.at(-1)));
+  assert.ok(plan.route.slice(0,-1).every(q=>M.key(q)!==M.key(hero)&&!s.blocks.some(b=>M.key(b)===M.key(q))));
+  const start=M.panicEscapePose(plan,0),react=M.panicEscapePose(plan,plan.start/2),early=M.panicEscapePose(plan,plan.start+plan.run*.25),late=M.panicEscapePose(plan,plan.start+plan.run*.75),end=M.panicEscapePose(plan,M.TIMES.escape);
+  assert.equal(start.opacity,1);assert.equal(react.reacting,true);assert.ok(react.lift>0);assert.ok(early.progress<.25);assert.ok(late.progress>early.progress);
+  assert.equal(end.opacity,0);assert.equal(end.x,plan.route.at(-1).x);assert.equal(end.y,plan.route.at(-1).y);
+ }
+ assert.equal(JSON.stringify(s),before);
+});
+test('a beast surrounded by terrain fades in place rather than crossing solid cells',()=>{
+ const a={uid:'a',hp:10,x:1,y:1},s={width:3,height:3,blocks:[{x:0,y:1},{x:1,y:0},{x:2,y:1},{x:1,y:2}],actors:[a]};
+ const [plan]=M.panicEscapePlans(s,[a]);assert.equal(plan.trapped,true);
+ const end=M.panicEscapePose(plan,M.TIMES.escape);assert.equal(end.x,1);assert.equal(end.y,1);assert.equal(end.opacity,0);
+});

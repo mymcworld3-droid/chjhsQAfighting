@@ -23,12 +23,44 @@ function knockback(s,hero,boss,count=Infinity){const d=knockbackDirection(hero,b
 function wallKnockback(s,hero,boss){const direction=knockbackDirection(hero,boss),route=knockback(s,hero,boss),end=route.at(-1),next={x:end.x+direction.x,y:end.y+direction.y};const collision=!inside(s,next)?'boundary':s.blocks.some(b=>key(b)===key(next))?'terrain':'actor';return {route,direction,end,collision,contact:{x:end.x+direction.x*.44,y:end.y+direction.y*.44}};}
 function knockbackDuration(distance){return Math.min(360,Math.max(105,Math.round(80+distance*32)));}
 function knockbackProgress(p){const t=Math.max(0,Math.min(1,p));return 1.35*t-.35*t*t;}
-function escapeRoute(s,actor){const queue=[[point(actor)]],seen=new Set([key(actor)]);for(let i=0;i<queue.length;i++){const route=queue[i],p=route.at(-1);if(p.x===0||p.y===0||p.x===s.width-1||p.y===s.height-1){const x=p.x===0?-1:p.x===s.width-1?s.width:p.x,y=p.y===0?-1:p.y===s.height-1?s.height:p.y;return [...route,{x,y}];}for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const q={x:p.x+dx,y:p.y+dy};if(!seen.has(key(q))&&legal(s,q,actor.uid)){seen.add(key(q));queue.push([...route,q]);}}}return [point(actor)];}
+function escapeRoute(s,actor,order=[[1,0],[-1,0],[0,1],[0,-1]]){const queue=[[point(actor)]],seen=new Set([key(actor)]);for(let i=0;i<queue.length;i++){const route=queue[i],p=route.at(-1);const exits=order.filter(([dx,dy])=>!inside(s,{x:p.x+dx,y:p.y+dy}));if(exits.length){const [dx,dy]=exits[0];return [...route,{x:p.x+dx,y:p.y+dy}];}for(const [dx,dy] of order){const q={x:p.x+dx,y:p.y+dy};if(!seen.has(key(q))&&legal(s,q,actor.uid)){seen.add(key(q));queue.push([...route,q]);}}}return [point(actor)];}
+// Panic is a presentation plan. The player and terrain remain solid; a fleeing beast
+// can use space another beast is vacating if its ordinary route is blocked.
+function panicEscapePlans(s,monsters,total=TIMES.escape){
+ const dirs=[[1,0],[0,1],[-1,0],[0,-1]],vacating=new Set(monsters.map(a=>a.uid));
+ const openBoard={...s,actors:s.actors.filter(a=>!vacating.has(a.uid))};
+ const used=new Map();
+ return monsters.map((a,i)=>{
+   const n=i%4,order=dirs.slice(n).concat(dirs.slice(0,n));
+   const options=order.map((_,j)=>escapeRoute(s,a,order.slice(j).concat(order.slice(0,j)))).filter(route=>route.length>1);
+   if(!options.length)for(let j=0;j<4;j++){const route=escapeRoute(openBoard,a,order.slice(j).concat(order.slice(0,j)));if(route.length>1)options.push(route);}
+   const exitKey=route=>key(route.at(-1));
+   options.sort((a,b)=>(a.length+1.25*(used.get(exitKey(a))||0))-(b.length+1.25*(used.get(exitKey(b))||0)));
+   const route=options[0]||[point(a)],trapped=route.length===1;
+   if(!trapped)used.set(exitKey(route),(used.get(exitKey(route))||0)+1);
+   const start=Math.min(total*.17,75+(i*53)%135),run=Math.min(total-start-65,Math.max(300,165+(route.length-1)*88));
+   return {uid:a.uid,route,trapped,start,run,phase:i*.81};
+ });
+}
+function panicEscapePose(plan,age){
+ const {route,start,run,phase,trapped}=plan,origin=route[0],clamp=v=>Math.max(0,Math.min(1,v));
+ const first=route[1]||origin,dx=first.x-origin.x,dy=first.y-origin.y;
+ if(age<start){
+   const q=clamp(age/start),jolt=Math.sin(Math.PI*q),tremble=Math.sin(q*Math.PI*5+phase)*jolt*.055;
+   return {x:origin.x,y:origin.y,dx,dy,progress:0,lift:.17*jolt,sway:tremble,scaleX:1-.11*jolt,scaleY:1+.14*jolt,opacity:1,reacting:true};
+ }
+ const u=clamp((age-start)/Math.max(1,run)),progress=.24*u+.76*Math.pow(u,1.55);
+ if(trapped)return {...origin,dx:0,dy:0,progress,reacting:false,lift:.13*Math.sin(Math.PI*u),sway:.045*Math.sin(u*20)*Math.sin(Math.PI*u),scaleX:1,scaleY:1,opacity:1-u};
+ const k=progress*(route.length-1),i=Math.min(route.length-2,Math.floor(k)),f=k-i,a=route[i],b=route[i+1];
+ const gait=Math.sin((age-start)*.035+phase),stride=Math.min(1,u*5),vanish=1-clamp((progress-.82)/.18);
+ return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,dx:b.x-a.x,dy:b.y-a.y,progress,reacting:false,
+   lift:Math.abs(gait)*.19*stride*vanish,sway:0,scaleX:1+.09*gait*stride,scaleY:1-.09*gait*stride,opacity:vanish};
+}
 function damageParts(maxHp,ratio,count){return Array.from({length:count},(_,i)=>Math.round(maxHp*ratio*(i+1)/count)-Math.round(maxHp*ratio*i/count));}
 function damage(hp,amount){return Math.max(1,hp-Math.max(0,amount));}
 function finalHp(hp,maxHp){return Math.min(hp,Math.max(1,Math.floor(maxHp*.1)));}
 function create(){return {phase:"normal",round:1,warning:null,runSpoken:false,complete:false};}
 const transitions={normal:{end:"entrance"},entrance:{ready:"r2"},r2:{end:"cross"},cross:{ready:"r3"},r3:{end:"swords"},swords:{ready:"r4"},r4:{end:"final"},final:{ready:"cg"},cg:{ready:"departure"},departure:{ready:"complete"}};
 function transition(st,signal){const phase=transitions[st.phase]?.[signal];if(!phase)throw Error("Invalid Moyuan transition "+st.phase+" / "+signal);const round=phase==="r2"?2:phase==="r3"?3:phase==="r4"?4:st.round;return {...st,phase,round,runSpoken:round===st.round?st.runSpoken:false,complete:phase==="complete"};}
-return Object.freeze({ID,LINES,TIMES,key,point,square,manhattan,inside,legal,cells,warningCells,near,front,dodge,knockback,wallKnockback,knockbackDuration,knockbackProgress,escapeRoute,damageParts,damage,finalHp,create,transition});
+return Object.freeze({ID,LINES,TIMES,key,point,square,manhattan,inside,legal,cells,warningCells,near,front,dodge,knockback,wallKnockback,knockbackDuration,knockbackProgress,escapeRoute,panicEscapePlans,panicEscapePose,damageParts,damage,finalHp,create,transition});
 });

@@ -1,6 +1,6 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
-import './moyuan-story-rules.js?v=2';
+import './moyuan-story-rules.js?v=3';
 import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=3';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
@@ -82,6 +82,31 @@ function drawFX(now){
  for(const f of fx){const age=now-f.start,p=Math.min(1,age/f.duration),d=f.data,opacity=1-p;ctx.save();
    if(f.kind==='entrance'){
      drawMoyuanEntrance(ctx,{at:tilePoint(d.at),cell:c,age,times:T,sprite:images[sprite],actorPlaced:d.actorPlaced,reduced:reduce.matches,viewport:{width:r.width,height:r.height}});
+   }else if(f.kind==='panic-escape'){
+     // Ground dust and short motion streaks follow the actual staggered escape routes.
+     for(const plan of d.plans){
+       const pose=M.panicEscapePose(plan,age),q=tilePoint(pose);
+       if(pose.reacting&&age<plan.start){
+         const pulse=Math.sin(Math.PI*age/plan.start);
+         ctx.strokeStyle='rgba(222,209,177,'+(.7*pulse)+')';ctx.lineWidth=Math.max(1,c*.025);
+         for(const sign of [-1,1]){ctx.beginPath();ctx.moveTo(q.x+sign*c*.34,q.y-c*.41);ctx.lineTo(q.x+sign*c*.51,q.y-c*.62);ctx.moveTo(q.x+sign*c*.43,q.y-c*.26);ctx.lineTo(q.x+sign*c*.62,q.y-c*.32);ctx.stroke();}
+         continue;
+       }
+       for(let k=1;k<=5;k++){
+         const past=age-k*62;if(past<plan.start||past>plan.start+plan.run)continue;
+         const old=M.panicEscapePose(plan,past),puff=tilePoint(old),fade=(1-k/6)*Math.min(1,(past-plan.start)/70);
+         if(old.opacity<=0)continue;
+         const sideways=Math.sin(k*2.399+plan.phase)*c*.12;
+         const px=puff.x-old.dx*c*.23-old.dy*sideways,py=puff.y+c*.22-old.dy*c*.23+old.dx*sideways;
+         const rad=c*(.12+.055*k),g=ctx.createRadialGradient(px,py,0,px,py,rad);
+         g.addColorStop(0,'rgba(166,151,124,'+(fade*.39)+')');g.addColorStop(1,'rgba(139,126,104,0)');
+         ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,rad,0,Math.PI*2);ctx.fill();
+       }
+       if(!plan.trapped&&pose.opacity>0&&pose.progress>.08){
+         ctx.strokeStyle='rgba(222,213,187,'+(pose.opacity*.55)+')';ctx.lineWidth=Math.max(1,c*.025);ctx.lineCap='round';
+         for(let k=-1;k<=1;k++){const off=k*c*.13,px=q.x-pose.dx*c*.35-pose.dy*off,py=q.y-pose.dy*c*.35+pose.dx*off-c*.04;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-pose.dx*c*.46,py-pose.dy*c*.46);ctx.stroke();}
+       }
+     }
    }else if(f.kind==='smoke'){
      const at=tilePoint(d.at),y=at.y;
      for(let i=0;i<10;i++){const a=i*2.399+age*.002;smoke({x:at.x+Math.cos(a)*c*.35*(.3+p),y:y+Math.sin(a)*c*.25},c*(.24+.42*p),opacity*.65);}
@@ -132,8 +157,13 @@ async function launchToWall(actor,hit){
 }
 async function teleport(dest,ms=T.teleport){const b=boss();if(!b)return;addFx('afterimage',{at:M.point(b)},T.afterimage);addFx('smoke',{at:dest},T.smokeFade);await wait(ms);Object.assign(b,dest);render();}
 async function entrance(){
- const monsters=state.actors.filter(a=>a.bot&&a.hp>0),routes=monsters.map(a=>[a.uid,M.escapeRoute(state,a)]);
- await anim(T.escape,p=>temporaryActors(Object.fromEntries(routes.map(([uid,r],i)=>[uid,pathPosition(r,Math.min(1,p*(1+i*.08)))]))));
+ const monsters=state.actors.filter(a=>a.bot&&a.hp>0),plans=M.panicEscapePlans(state,monsters,T.escape);
+ if(!reduce.matches&&plans.length)addFx('panic-escape',{plans},T.escape+320);
+ // Startle, scatter and accelerate independently; no text or pre-round warning.
+ await anim(T.escape,p=>temporaryActors(Object.fromEntries(plans.map(plan=>{
+   const pose=M.panicEscapePose(plan,p*T.escape);
+   return [plan.uid,{x:pose.x,y:pose.y,lift:pose.lift,sway:pose.sway,scaleX:pose.scaleX,scaleY:pose.scaleY,opacity:pose.opacity}];
+ }))));
  state.actors=state.actors.filter(a=>!a.bot);state.effects=[];render();
  const h=hero(),pos=M.cells(state).filter(p=>M.legal(state,p,null)).sort((a,b)=>Math.abs(M.manhattan(a,h)-4)-Math.abs(M.manhattan(b,h)-4)||b.x-a.x||a.y-b.y)[0];
  if(!pos)throw Error('無合法登場位置');
