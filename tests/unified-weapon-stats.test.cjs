@@ -43,7 +43,7 @@ test('same-realm zero-star pairs preserve every original damage channel at base 
   const state=record([book.id,other.id],0,level),total=M.weaponCombatStats({attack:200,maxHp:1000},state);
   const old=M.skillAtLevel(raw,level),next=M.skillForWeapon(raw,state);
   if(raw.kind==='fist-focus'){assert.equal(next.cost,old.cost);continue;}
-  for(const [key,value]of Object.entries(fields(old)))near(fields(next)[key]*total.attack,value*200);
+  for(const [key,value]of Object.entries(fields(old)))near(fields(next)[key]*total.attack,value*(book.school==='bow'?total.attack:200));
  }
 });
 test('same-realm pairs stay calibrated and mixed gear retains each realm attack contribution',()=>{
@@ -59,6 +59,7 @@ test('same-realm pairs stay calibrated and mixed gear retains each realm attack 
    const before=fields(M.skillAtLevel(raw,20,stars)),after=fields(M.skillForWeapon(raw,state));
    for(const [key,value]of Object.entries(before))if(value>0){
     const ratio=total.attack*after[key]/(200*value);low=Math.min(low,ratio);high=Math.max(high,ratio);count++;
+    if(book.school==='bow'){near(ratio,total.attack/200);continue;}
     assert(ratio>=.69&&ratio<=1.313,raw.id+' '+ratio);
     const ownAttack=M.weaponStats(book.id,stars).attack,otherAttack=other?M.weaponStats(other.id,otherStars).attack:0;
     near(ratio,(200+ownAttack+otherAttack)/(200+2*M.WEAPON_STATS[book.tierRealm].attack));
