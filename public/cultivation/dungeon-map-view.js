@@ -2175,7 +2175,17 @@ class DungeonMapView{
     const reduceMotion=typeof window!=='undefined'&&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let travelActive=false,heroTravelActive=false;
-    const authored=[...this.visualScenes.values()].map(e=>({...e.scene,started:e.startedAt}));
+    // Keep the actual authored bow impact visible under WebKit frame stalls.
+    // Shift only the presentation clock, never the authoritative world clock.
+    const entries=[...this.visualScenes.values()];
+    const authored=entries.map(e=>({...e.scene,started:e.startedAt,visualFrameAt:e.visualFrameAt}));
+    if(!reduceMotion){
+      A?.preserveRealtimeFrames?.(authored,now);
+      for(let i=0;i<entries.length;i++){
+        entries[i].startedAt=authored[i].started;
+        entries[i].visualFrameAt=authored[i].visualFrameAt;
+      }
+    }
     const visualActor=(actor,key)=>{
       const uid=actor.uid||actor.id;
       if(!reduceMotion){
