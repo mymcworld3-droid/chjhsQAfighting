@@ -1,5 +1,6 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
-import {skillArt} from './manual-art.js';
+import {skillArt,bookArt} from './manual-art.js';
+import './bow-weapon-catalog.js';
 import './tactical-rules.js?v=20261129-stage5-boss-v1';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
 
@@ -21,7 +22,13 @@ const hints={
   block:'點擊空格放置障礙，再點障礙可移除。'
 };
 // Keep every weapon-specific skill ID, including shared moves with different power.
-const techniques=Manuals.BOOKS.flatMap(book=>book.skills);
+const bowBooks=globalThis.QABowCatalog?.BOOKS||[];
+const books=[...Manuals.BOOKS,...bowBooks],techniques=books.flatMap(book=>book.skills);
+const bookFor=sk=>books.find(b=>b.id===sk.manualId);
+const isBow=sk=>sk.school==='bow';
+const skillFor=(player,sk)=>isBow(sk)?R.bowPracticeSkill(sk.id):R.manualSkillFor(player,sk.id);
+const castSkill=(battle,sk,aim,first=null)=>isBow(sk)?R.bowPracticeCast(battle,uid,sk.id,aim,first):R.apply(battle,uid,{type:'manual',skillId:sk.id,...aim,...(first?{first}:{})});
+const bowDescription=sk=>{const parts=[sk.kind==='trap'||sk.kind==='guard'?'觸發傷害 '+Math.round(sk.power*100)+'%':'總傷害 '+Math.round(sk.power*100)+'% 攻擊力'];if(sk.minRange)parts.push('最短射程 '+sk.minRange+' 格');if(sk.pierce)parts.push('可穿牆');if(sk.selfBack)parts.push('後撤 '+sk.selfBack+' 格');if(sk.push)parts.push('擊退 '+sk.push+' 格');if(sk.pull)parts.push('牽引 '+sk.pull+' 格');if(sk.side)parts.push('選擇左右橫移 '+sk.side+' 格');if(sk.groupPull)parts.push('聚怪後爆發');if(sk.hits)parts.push(sk.hits+' 段');if(sk.slow)parts.push('緩速');if(sk.staminaLoss)parts.push('扣除 '+sk.staminaLoss+' 體力');if(sk.duration)parts.push('持續 '+sk.duration+' 回合');if(sk.zone==='line')parts.push('每格額外消耗 1 體力');if(sk.kind==='trap'||sk.zone==='field')parts.push('中斷自主移動');if(sk.mark)parts.push('追月印記');if(sk.kind==='guard')parts.push('敵人進入警戒區反擊一次');if(sk.distanceBonus)parts.push('每多一格 +10%，有印記 +25%，上限 210%');return parts.join(' · ');};
 let chosen=techniques[0],tool='cast',state,renderer,nextBeast=0,selection=null,battleSerial=0;
 const hero=()=>state.actors.find(actor=>actor.uid===uid);
 const announce=text=>{$('#message').textContent=text;};
@@ -38,7 +45,7 @@ function newBattle(){
     uid,name:'修士',atk:stats.attack,maxHp:stats.maxHp,trainingAccessScore:1920,manualSkills:[chosen.id],
     manualWeaponMode:true,manualRulesVersion:4,manualWeaponIds:[null,null]
   }]});
-  battle.width=11;battle.height=9;battle.ground=Array(99).fill(0);battle.blocks=[];
+  battle.width=isBow(chosen)?15:11;battle.height=isBow(chosen)?11:9;battle.ground=Array(battle.width*battle.height).fill(0);battle.blocks=[];
   const player=battle.actors[0];Object.assign(player,{x:3,y:4,stamina:10});
   battle.actors=[player,...[[6,3],[6,4],[6,5],[8,4]].map(([x,y],index)=>
     R.actor({uid:'practice-beast-'+index,name:'靈獸',team:'monster',bot:true,
@@ -50,6 +57,8 @@ function refreshControls(){
   if(!state)return;
   const player=hero(),busy=renderer?.isAnimating||false;
   for(const selector of controls)$(selector).disabled=busy;
+  if($('#bow-direction'))$('#bow-direction').hidden=!chosen.side||!isBow(chosen)||tool!=='cast';
+  for(const id of ['#bow-left','#bow-right'])if($(id))$(id).disabled=busy||!selection?.choosing;
   document.querySelectorAll('[data-tool]').forEach(button=>{
     button.disabled=busy;
     button.setAttribute('aria-pressed',String(button.dataset.tool===tool));
@@ -61,17 +70,18 @@ function refreshControls(){
   $('#tool-hint').textContent=tool==='cast'&&chosen.kind==='mirror-summon'?'選擇一至三格內的對稱中心，蜃影將出現在對側':tool==='cast'&&chosen.kind==='weave-thread'?'點選第一端點，再點第二端點施放':hints[tool];
   $('#cast-self').hidden=chosen.range!==0||tool!=='cast';
   $('#cast-self').textContent='施放'+chosen.name;
-  $('#weapon-name').textContent=Manuals.BY_BOOK[chosen.manualId].name;
+  $('#weapon-name').textContent=bookFor(chosen).name;
   $('#cast-self').disabled=busy||state.status!=='active';
   $('#next-turn').disabled=busy||state.status!=='active';
-  const glyph=$('#glyph'),art=skillArt(chosen);
-  glyph.textContent=art?'':chosen.school==='sword'?'劍':'拳';
+  const glyph=$('#glyph'),art=isBow(chosen)?bookArt(chosen.manualId):skillArt(chosen);
+  glyph.textContent=art?'':isBow(chosen)?'弓':chosen.school==='sword'?'劍':'拳';
   glyph.style.backgroundImage=art?'url(".'+art+'")':'';
   glyph.classList.toggle('has-art',!!art);
   $('#skill-name').textContent=chosen.name;
   $('#skill-stats').textContent=`${chosen.cost} 體力 · ${chosen.unlimited?'無固定射程':chosen.range===0?'自身':chosen.kind==='weave-thread'?'兩端點':chosen.range+' 格'}`;
-  $('#skill-description').textContent=Manuals.descriptionWithDamage(player.atk,R.manualSkillFor(player,chosen.id),
+  $('#skill-description').textContent=isBow(chosen)?bowDescription(chosen):Manuals.descriptionWithDamage(player.atk,R.manualSkillFor(player,chosen.id),
     {flyingSwordReady:!!player.flyingSword});
+  if(isBow(chosen)&&chosen.side&&tool==='cast')$('#tool-hint').textContent=selection?.choosing?'已選目標，按左移或右移施放（以射擊方向為準）':'先選射擊目標，再按左移或右移';
 }
 function render(selected=selection){
   if(!state||!renderer)return;
@@ -81,9 +91,9 @@ function render(selected=selection){
 function setSkill(id){
   const next=techniques.find(skill=>skill.id===id);
   if(!next)return;
-  chosen=next;selection=null;
-  const copy=structuredClone(state);
-  copy.actors.find(actor=>actor.uid===uid).manualSkills=[chosen.id];
+  const changedSchool=isBow(chosen)!==isBow(next);chosen=next;selection=null;
+  const copy=changedSchool?newBattle():structuredClone(state);
+  copy.actors.find(actor=>actor.uid===uid).manualSkills=isBow(chosen)?[]:[chosen.id];
   copy.revision++;
   state=copy;
   setTool('cast');
@@ -93,10 +103,10 @@ function updateSkillOptions(){
   const school=$('#school').value,select=$('#skill');
   const available=techniques.filter(item=>item.school===school);
   select.replaceChildren(...available.map(skill=>{
-    const option=document.createElement('option');option.value=skill.id;option.textContent=Manuals.BY_BOOK[skill.manualId].name+' · '+skill.name;return option;
+    const option=document.createElement('option');option.value=skill.id;option.textContent=bookFor(skill).name+' · '+skill.name;return option;
   }));
   $('#skill-count').textContent=available.length+' 招';
-  setSkill(available[0].id);
+  if(available.length)setSkill(available[0].id);
 }
 function setTool(value){
   tool=value;selection=null;
@@ -112,7 +122,8 @@ function prepareCast(){
 // A separate, disposable practice fixture. No gameplay save or combat rule is changed.
 function demoBattle(){
   const battle=newBattle(),player=battle.actors[0];
-  const positions=[[4,4],[5,3],[6,5],[7,4],[5,4],[7,3],[3,6]];
+  let positions=[[4,4],[5,3],[6,5],[7,4],[5,4],[7,3],[3,6]];
+  if(isBow(chosen)){positions=chosen.kind==='fan'?[[5,2],[6,4],[5,6]]:chosen.kind==='guard'?[[6,4],[7,5]]:chosen.kind==='trap'?[[8,4],[8,5]]:chosen.id==='bow-moon-distance'?[[11,4]]:[[7,4],[7,3],[7,5],[8,4]];if(chosen.id==='bow-star-side')positions=[[7,4],[9,5]];}
   if(chosen.kind==='flying-sword')positions.splice(0,1);
   if(chosen.kind==='mirror-swap')positions.splice(3,1); // keep symmetric landing free
   if(chosen.kind==='gravity-crash'||chosen.kind==='gravity-core')positions.splice(0,1);
@@ -134,6 +145,8 @@ function demoBattle(){
     if(chosen.kind==='time-union')add('echo',{x:6,y:4});
   }
   if(chosen.kind==='gravity-crash')add('core',{x:4,y:4});
+  if(chosen.id==='bow-moon-distance')battle.bowState=globalThis.QABowRules.applyMark(undefined,uid,battle.actors[1].uid,2);
+  if(chosen.id==='bow-cloud-pierce')battle.blocks=[{x:5,y:4,kind:'stone'}];
   R.prepareIntents(battle);
   return battle;
 }
@@ -148,7 +161,7 @@ function demonstrate(){
       canvas.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
     }
     state=demoBattle();selection=null;tool='cast';render();
-    const player=hero(),plan=R.skillPreviewPlan(state,player,R.manualSkillFor(player,chosen.id));
+    const player=hero(),plan=R.skillPreviewPlan(state,player,skillFor(player,chosen));
     const choices=Object.values(chosen.kind==='weave-thread'?plan.byPair||{}:plan.byAim)
       .filter(p=>p.valid);
     const hitScore=p=>p.hits.reduce((sum,h)=>sum+h.damage,0);
@@ -158,7 +171,7 @@ function demonstrate(){
       choices.find(p=>p.aim.x===4&&p.aim.y===4);
     const best=wallAim||choices.sort((a,b)=>hitScore(b)-hitScore(a)||b.cells.length-a.cells.length)[0];
     if(!best)throw new Error(plan.reason||'目前沒有合法的演示目標');
-    state=R.apply(state,uid,{type:'manual',skillId:chosen.id,...best.aim,...(best.first?{first:best.first}:{})});
+    state=castSkill(state,chosen,best.aim,best.first||null);
     render();announce('已演示 '+chosen.name+'，可再次演示或自由配置戰場。');
   }catch(error){announce(error.message);}
 }
@@ -167,6 +180,11 @@ function castAt(point){
   try{
     const current=prepareCast();
     let first=null;
+    if(isBow(chosen)&&chosen.side){
+      const plan=R.skillPreviewPlan(current,current.actors.find(a=>a.uid===uid),chosen);
+      if(!plan.byAim[R.key(point)])throw new Error('請選擇合法弓箭目標');
+      selection={...point,choosing:true};announce('選擇左移或右移');render();return;
+    }
     if(chosen.kind==='weave-thread'){
       const plan=R.skillPreviewPlan(current,current.actors.find(a=>a.uid===uid),chosen);
       const choice=globalThis.QAWeaveRules.choose(plan,selection,point);
@@ -174,9 +192,18 @@ function castAt(point){
       if(!choice.confirm){render();return;}
       first=selection.first;
     }
-    state=R.apply(current,uid,{type:'manual',skillId:chosen.id,...point,...(first?{first}:{})});selection=null;
+    state=castSkill(current,chosen,point,first);selection=null;
     announce('');
     render();
+  }catch(error){announce(error.message);}
+}
+function castSide(sign){
+  if(!selection?.choosing||!chosen.side||renderer.isAnimating)return;
+  try{
+    const aim={x:selection.x,y:selection.y},current=prepareCast(),player=current.actors.find(a=>a.uid===uid);
+    const d={x:Math.sign(aim.x-player.x),y:Math.sign(aim.y-player.y)};
+    const first={x:aim.x-d.y*sign,y:aim.y+d.x*sign};
+    state=castSkill(current,chosen,aim,first);selection=null;announce('');render();
   }catch(error){announce(error.message);}
 }
 function editAt(point){
@@ -211,6 +238,8 @@ function start(){
   $('#skill').addEventListener('change',event=>setSkill(event.target.value));
   document.querySelectorAll('[data-tool]').forEach(button=>button.addEventListener('click',()=>setTool(button.dataset.tool)));
   $('#demo').addEventListener('click',demonstrate);
+  $('#bow-left')?.addEventListener('click',()=>castSide(-1));
+  $('#bow-right')?.addEventListener('click',()=>castSide(1));
   $('#cast-self').addEventListener('click',()=>castAt({x:hero().x,y:hero().y}));
   $('#reset').addEventListener('click',()=>{
     state=newBattle();selection=null;announce('');render();
