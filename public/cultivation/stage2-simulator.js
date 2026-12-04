@@ -7,7 +7,7 @@ const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-ma
 const images={};function load(src){if(images[src])return images[src];const im=new Image();im.decoding='async';im.src=src;images[src]=im;return im;}
 load(portrait);load(sprite);load(cg);load('./assets/story/characters/player-male-neutral.png');load('./assets/story/characters/player-female-neutral.png');
 const ready=im=>im.complete&&im.naturalWidth>0;
-let state,story,busy=false,mode='move',facing=null,renderer,fx=[],frame=0,speechTimer=0,dialogueResolve=null,serial=0;
+let state,story,busy=false,mode='move',facing=null,renderer,fx=[],frame=0,fxTimer=0,speechTimer=0,dialogueResolve=null,serial=0;
 const hero=()=>state.actors.find(a=>a.uid===UID),boss=()=>state.actors.find(a=>a.uid===M.ID);
 const live=()=>!busy&&!story.complete&&!renderer?.isAnimating;
 const say=text=>{$('message').textContent=text||'';};
@@ -39,7 +39,7 @@ function refresh(){
  $('move').setAttribute('aria-pressed',String(mode==='move'));$('attack').setAttribute('aria-pressed',String(mode==='attack'));
 }
 function setMode(m){mode=m;render();}
-function newRound(){const p=hero();Object.assign(p,{turns:story.round,questions:0,attacks:0,actions:0,guard:0,slow:0,stamina:Math.min(R.LIMITS.stamina,p.stamina+2)});state.turn=story.round;state.turnUid=UID;state.status='active';state.winner=null;state.finishReason='';mode='move';render();}
+function newRound(){const p=hero();Object.assign(p,{turns:story.round,questions:0,attacks:0,actions:0,guard:0,slow:0,stamina:p.stamina,counter:0});state.turn=story.round;state.turnUid=UID;state.status='active';state.winner=null;state.finishReason='';mode='move';render();}
 function reset(){
  if(busy||dialogueResolve)return;
  clearTimeout(speechTimer);$('speech').hidden=true;fx=[];facing=null;story=M.create();
@@ -54,12 +54,12 @@ $('continue').onclick=()=>dialogueResolve?.();
 function preserveActive(){if(!story.complete){state.status='active';state.winner=null;state.finishReason='';if(state.objective)state.objective.completed=false;}}
 function advance(signal){story=M.transition(story,signal);}
 function tilePoint(p){return {x:renderer.ox+(p.x+.5)*renderer.cell,y:renderer.oy+(p.y+.5)*renderer.cell};}
-function addFx(kind,data,duration){fx.push({kind,data,duration,start:performance.now()});}
+function addFx(kind,data,duration){fx.push({kind,data,duration,start:performance.now()});if(fxTimer){clearTimeout(fxTimer);fxTimer=0;cancelAnimationFrame(frame);frame=requestAnimationFrame(drawFX);}}
 function shake(){const wrap=canvas.parentElement;wrap.classList.remove('shake');void wrap.offsetWidth;wrap.classList.add('shake');}
 function smoke(p,r,alpha){const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,Math.max(1,r));g.addColorStop(0,'rgba(17,13,23,'+alpha+')');g.addColorStop(.48,'rgba(69,63,74,'+(alpha*.7)+')');g.addColorStop(1,'rgba(92,87,99,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();}
 function blade(x,y,angle,length,opacity){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=opacity;const w=length*.075;ctx.fillStyle='#17131d';ctx.strokeStyle='#a69baa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-length*.48,-w);ctx.lineTo(length*.34,-w*.55);ctx.lineTo(length*.53,0);ctx.lineTo(length*.34,w*.55);ctx.lineTo(-length*.48,w);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#6c2d3a';ctx.fillRect(-length*.43,-.8,length*.77,1.6);ctx.fillStyle='#25212b';ctx.fillRect(-length*.55,-w*2,length*.06,w*4);ctx.fillRect(-length*.75,-w*.55,length*.21,w*1.1);ctx.restore();}
 function drawFX(now){
- const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(overlay.width!==Math.round(r.width*dpr)||overlay.height!==Math.round(r.height*dpr)){overlay.width=Math.round(r.width*dpr);overlay.height=Math.round(r.height*dpr);}
+ fxTimer=0;const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(overlay.width!==Math.round(r.width*dpr)||overlay.height!==Math.round(r.height*dpr)){overlay.width=Math.round(r.width*dpr);overlay.height=Math.round(r.height*dpr);}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);
  if(!renderer?.cell||!state){frame=requestAnimationFrame(drawFX);return;}
  const c=renderer.cell;
@@ -77,7 +77,7 @@ function drawFX(now){
    else if(f.kind==='number'){const q=tilePoint(d.at);ctx.globalAlpha=opacity;ctx.font='bold '+Math.max(15,c*.28)+'px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#20131a';ctx.strokeText('−'+d.amount,q.x,q.y-c*(.65+p));ctx.fillStyle='#f6a199';ctx.fillText('−'+d.amount,q.x,q.y-c*(.65+p));}
    ctx.restore();
  }
- frame=requestAnimationFrame(drawFX);
+ if(fx.length||story.warning)frame=requestAnimationFrame(drawFX);else fxTimer=setTimeout(()=>{fxTimer=0;frame=requestAnimationFrame(drawFX);},120);
 }
 function applyDamage(amount){const h=hero(),before=h.hp;h.hp=M.damage(h.hp,amount);const actual=before-h.hp;if(actual)addFx('number',{at:M.point(h),amount:actual},650);render();shake();}
 function temporaryActors(positions){
@@ -154,4 +154,4 @@ $('skill').add(new Option('普通攻擊','basic'));for(const s of catalog)$('ski
 $('skill').onchange=()=>{if(!live())return;const p=hero(),id=$('skill').value;p.manualSkills=id==='basic'?[]:[id];p.manualSkillLevels=id==='basic'?{}:{[id]:20};setMode('attack');};
 $('move').onclick=()=>setMode('move');$('attack').onclick=()=>setMode('attack');$('correct').onclick=()=>charge(true);$('wrong').onclick=()=>charge(false);$('end').onclick=end;$('reset').onclick=reset;$('reset-view').onclick=()=>renderer.resetView();
 renderer=new StoryRenderer(canvas,tile,refresh,undefined,undefined,'.');reset();frame=requestAnimationFrame(drawFX);
-window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);renderer.destroy();clearTimeout(speechTimer);},{once:true});
+window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(fxTimer);renderer.destroy();clearTimeout(speechTimer);},{once:true});
