@@ -44,6 +44,15 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - name: All eighteen bow skills in portrait and landscape
         run: node scripts/test-bow-simulator-browser.cjs /tmp/bow-simulator
+      - name: Isolated candidate two-player browser acceptance (no release or deploy)
+        run: |
+          file=public/cultivation/bow-weapon-catalog.js
+          cp "$file" /tmp/bow-catalog-original.js
+          trap 'cp /tmp/bow-catalog-original.js "$file"' EXIT
+          sed -i 's/RELEASED:false/RELEASED:true/' "$file"
+          grep -q 'RELEASED:true' "$file"
+          TACTICAL_BOW_CANDIDATE_ONLY=1 node scripts/test-tactical-browser.cjs /tmp/bow-simulator
+          BATTLE_BROWSER_ENGINE=webkit TACTICAL_BOW_CANDIDATE_ONLY=1 node scripts/test-tactical-browser.cjs /tmp/bow-simulator
       - uses: actions/upload-artifact@v4
         if: always()
         with:
