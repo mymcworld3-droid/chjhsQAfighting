@@ -87,6 +87,11 @@ function options(s,a,budget=a.stamina){
     if(selected.kind==='fist-focus'&&(Number(after.fistFocusUntil)||0)>(Number(a.fistFocusUntil)||0))value+=a.atk;
     const setup=Object.values(prerequisites).includes(manualId);
     if(setup){const prev=Objects.owned(s.weaponObjects,a.uid).length,afterCount=Objects.owned(next.weaponObjects,a.uid).length;if(afterCount>prev)value+=a.atk*.9;}
+    if(selected.school==='bow'){
+      const zones=next.bowState?.zones||[],prior=s.bowState?.zones||[];
+      if(zones.some(z=>z.owner===a.uid&&!prior.some(old=>old.castId===z.castId)))value+=a.atk*.75;
+      if((next.bowState?.marks||[]).length>(s.bowState?.marks||[]).length)value+=a.atk*.25;
+    }
     if(value>1)results.push({command,value,cost,id:manualId||'attack'});
   }
   }
