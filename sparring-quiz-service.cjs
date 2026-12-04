@@ -165,7 +165,7 @@ async function commit(db,uid,ctx,parsed,{clock=Date.now,adaptive=false}={}){
     const lease=pool?.leases?.[ctx.slot];
     const validPosition=ctx.prefetch?ctx.slot===1&&p.answered<=1&&lease?.prefetch===true&&p.totalAnswered+(ctx.slot-p.answered)===ctx.index:p.answered===ctx.slot&&p.totalAnswered===ctx.index&&matching(p,ctx)&&!lease?.prefetch;
     if(!validPosition||pool?.round!==ctx.round||pool.scopeKey!==ctx.scopeKey||lease?.id!==ctx.leaseId||lease.uid!==uid||lease.expiresAtMs<=now)fail('待答題已變更');
-    if([...pool.questions.filter(Boolean).map(q=>q.q),...s.players.flatMap(x=>x.history)].some(v=>fingerprint(v)===fingerprint(q.q)))fail('本場題目重複，請重新取得');
+    if((s.bufferUsed||[]).includes(Buffers.fingerprint(q.q))||[...pool.questions.filter(Boolean).map(q=>q.q),...s.players.flatMap(x=>x.history)].some(v=>fingerprint(v)===fingerprint(q.q)))fail('本場題目重複，請重新取得');
     pool.questions[ctx.slot]=q;pool.leases[ctx.slot]=null;
     // Prefetch only fills the shared pool: no private pending ID or answer
     // is published until that player requests the next unlocked slot.
