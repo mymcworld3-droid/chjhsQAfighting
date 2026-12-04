@@ -1,7 +1,7 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
 import './moyuan-story-rules.js?v=1';
-import {drawMoyuanEntrance} from './moyuan-entrance-fx.js?v=2';
+import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=3';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
 const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES,UID='stage2-preview-player';
@@ -69,7 +69,7 @@ function preserveActive(){if(!story.complete){state.status='active';state.winner
 function advance(signal){story=M.transition(story,signal);}
 function tilePoint(p){return {x:renderer.ox+(p.x+.5)*renderer.cell,y:renderer.oy+(p.y+.5)*renderer.cell};}
 function addFx(kind,data,duration){fx.push({kind,data,duration,start:performance.now()});if(fxTimer){clearTimeout(fxTimer);fxTimer=0;cancelAnimationFrame(frame);frame=requestAnimationFrame(drawFX);}}
-function shake(){const wrap=canvas.parentElement;wrap.classList.remove('shake');void wrap.offsetWidth;wrap.classList.add('shake');}
+function shake(kind='shake'){if(reduce.matches)return;const wrap=canvas.parentElement;wrap.classList.remove('shake','rift-cut-shake','rift-settle-shake');void wrap.offsetWidth;wrap.classList.add(kind);}
 function smoke(p,r,alpha){const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,Math.max(1,r));g.addColorStop(0,'rgba(17,13,23,'+alpha+')');g.addColorStop(.48,'rgba(69,63,74,'+(alpha*.7)+')');g.addColorStop(1,'rgba(92,87,99,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();}
 function blade(x,y,angle,length,opacity){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=opacity;const w=length*.075;ctx.fillStyle='#17131d';ctx.strokeStyle='#a69baa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-length*.48,-w);ctx.lineTo(length*.34,-w*.55);ctx.lineTo(length*.53,0);ctx.lineTo(length*.34,w*.55);ctx.lineTo(-length*.48,w);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#6c2d3a';ctx.fillRect(-length*.43,-.8,length*.77,1.6);ctx.fillStyle='#25212b';ctx.fillRect(-length*.55,-w*2,length*.06,w*4);ctx.fillRect(-length*.75,-w*.55,length*.21,w*1.1);ctx.restore();}
 function drawFX(now){
@@ -108,8 +108,9 @@ async function entrance(){
  state.actors=state.actors.filter(a=>!a.bot);state.effects=[];render();
  const h=hero(),pos=M.cells(state).filter(p=>M.legal(state,p,null)).sort((a,b)=>Math.abs(M.manhattan(a,h)-4)-Math.abs(M.manhattan(b,h)-4)||b.x-a.x||a.y-b.y)[0];
  if(!pos)throw Error('無合法登場位置');
- const arrival={at:pos,actorPlaced:false};addFx('entrance',arrival,T.entrance+T.smokeSpread+T.smokeFade);await wait(T.entrance);
- const b=R.actor({uid:M.ID,name:'？？',team:'monster',bot:true,species:0,atk:1,maxHp:99999,level:1},pos);arrival.actorPlaced=true;state.actors.push(b);render();if(!reduce.matches)shake();await wait(T.smokeSpread);
+ const arrival={at:pos,actorPlaced:false},timing=entranceTiming(T);addFx('entrance',arrival,T.entrance+T.smokeSpread+T.smokeFade);
+ await wait(timing.cut);shake('rift-cut-shake');await wait(timing.settle-timing.cut);
+ const b=R.actor({uid:M.ID,name:'？？',team:'monster',bot:true,species:0,atk:1,maxHp:99999,level:1},pos);arrival.actorPlaced=true;state.actors.push(b);render();shake('rift-settle-shake');await wait(T.entrance+T.smokeSpread-timing.settle);
  for(let i=0;i<L.intro.length;i++)await dialogue(i===1?'玩家':'？？',L.intro[i],undefined,false,{index:i+1,total:L.intro.length});
  advance('ready');newRound();
 }

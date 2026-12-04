@@ -3,3 +3,10 @@
 
 .stage2-canvas #speech .story-text{min-height:0;margin:4px 0 0;font-size:clamp(12px,2.8vw,15px);white-space:normal}
 @media(max-width:680px){.story-modal:not(.cg) .story-art img{height:70dvh;width:78vw;right:-22vw}.story-modal.player:not(.cg) .story-art img{left:-22vw;right:auto}}
+
+/* Two distinct entrance impacts; both return precisely to the original layout. */
+.stage2-canvas.rift-cut-shake{animation:riftCutShake 110ms linear both}
+.stage2-canvas.rift-settle-shake{animation:riftSettleShake 170ms ease-out both}
+@keyframes riftCutShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,0)}}
+@keyframes riftSettleShake{0%,100%{transform:translate(0,0)}15%{transform:translate(6px,-5px)}35%{transform:translate(-5px,4px)}55%{transform:translate(3px,-2px)}75%{transform:translate(-1px,1px)}}
+@media(prefers-reduced-motion:reduce){.stage2-canvas.rift-cut-shake,.stage2-canvas.rift-settle-shake{animation:none}}

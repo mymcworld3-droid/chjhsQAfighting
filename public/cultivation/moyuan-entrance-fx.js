@@ -3,15 +3,24 @@ const clamp=v=>Math.max(0,Math.min(1,v));
 const smooth=v=>{v=clamp(v);return v*v*(3-2*v);};
 const rgba=(rgb,a)=>'rgba('+rgb+','+clamp(a)+')';
 const tau=Math.PI*2;
+// A short cut, then a single fast step; the rest of the original scene is aftermath.
+export const entranceTiming=times=>({
+  cut:Math.round(times.entrance*.14),
+  step:Math.round(times.entrance*.35),
+  settle:Math.round(times.entrance*.52)
+});
 export function entrancePose(age,times,cell,at,reduced=false){
-  const p=clamp(age/times.entrance),landed=age>=times.entrance;
-  const after=Math.max(0,age-times.entrance);
-  const fade=1-clamp((after-times.smokeSpread)/times.smokeFade);
-  const cut=smooth(p/.24),open=smooth((p-.18)/.32)*(1-smooth(after/(times.smokeSpread*.65)));
-  const reveal=smooth((p-.48)/.42),step=smooth((p-.48)/.52);
+  const timing=entranceTiming(times),p=clamp(age/times.entrance),landed=age>=timing.settle;
+  const after=Math.max(0,age-timing.settle);
+  const fade=1-clamp((age-times.entrance-times.smokeSpread)/times.smokeFade);
+  const cut=smooth(age/timing.cut);
+  const open=smooth((age-timing.cut)/(timing.step-timing.cut))*(1-smooth(after/(times.smokeSpread*.8)));
+  const reveal=smooth((age-timing.step)/((timing.settle-timing.step)*.45));
+  const progress=clamp((age-timing.step)/(timing.settle-timing.step));
+  const step=1-Math.pow(1-progress,3);
   return {p,landed,after,fade,cut,open:reduced?0:open,reveal,
     offsetX:reduced?0:cell*.55*(1-step),offsetY:reduced?0:-cell*.28*(1-step),
-    seal:1-smooth(after/(times.smokeSpread*.8)),burst:smooth(after/times.smokeSpread)};
+    seal:1-smooth(after/(times.smokeSpread*.95)),burst:smooth(after/times.smokeSpread)};
 }
 function mist(ctx,x,y,rx,ry,a){
   if(a<=0||rx<=0||ry<=0)return;
