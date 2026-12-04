@@ -1,6 +1,6 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
-import './moyuan-story-rules.js?v=3';
+import './moyuan-story-rules.js?v=4';
 import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=3';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
@@ -71,6 +71,9 @@ function tilePoint(p){return {x:renderer.ox+(p.x+.5)*renderer.cell,y:renderer.oy
 function addFx(kind,data,duration){fx.push({kind,data,duration,start:performance.now()});if(fxTimer){clearTimeout(fxTimer);fxTimer=0;cancelAnimationFrame(frame);frame=requestAnimationFrame(drawFX);}}
 function shake(kind='shake'){if(reduce.matches)return;const wrap=canvas.parentElement;wrap.classList.remove('shake','rift-cut-shake','rift-settle-shake','wall-hit-shake');void wrap.offsetWidth;wrap.classList.add(kind);}
 function smoke(p,r,alpha){const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,Math.max(1,r));g.addColorStop(0,'rgba(17,13,23,'+alpha+')');g.addColorStop(.48,'rgba(69,63,74,'+(alpha*.7)+')');g.addColorStop(1,'rgba(92,87,99,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();}
+let shadowSprite;
+function blackSilhouette(){const im=images[sprite];if(!ready(im))return null;if(!shadowSprite){shadowSprite=document.createElement('canvas');shadowSprite.width=im.naturalWidth;shadowSprite.height=im.naturalHeight;const g=shadowSprite.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#050407';g.fillRect(0,0,shadowSprite.width,shadowSprite.height);}return shadowSprite;}
+function shadowMist(x,y,r,a){const g=ctx.createRadialGradient(x,y,0,x,y,Math.max(1,r));g.addColorStop(0,'rgba(3,2,5,'+a+')');g.addColorStop(.48,'rgba(15,12,20,'+a*.85+')');g.addColorStop(1,'rgba(22,18,29,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
 function blade(x,y,angle,length,opacity){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=opacity;const w=length*.075;ctx.fillStyle='#17131d';ctx.strokeStyle='#a69baa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-length*.48,-w);ctx.lineTo(length*.34,-w*.55);ctx.lineTo(length*.53,0);ctx.lineTo(length*.34,w*.55);ctx.lineTo(-length*.48,w);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#6c2d3a';ctx.fillRect(-length*.43,-.8,length*.77,1.6);ctx.fillStyle='#25212b';ctx.fillRect(-length*.55,-w*2,length*.06,w*4);ctx.fillRect(-length*.75,-w*.55,length*.21,w*1.1);ctx.restore();}
 function drawFX(now){
  fxTimer=0;const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(overlay.width!==Math.round(r.width*dpr)||overlay.height!==Math.round(r.height*dpr)){overlay.width=Math.round(r.width*dpr);overlay.height=Math.round(r.height*dpr);}
@@ -82,6 +85,16 @@ function drawFX(now){
  for(const f of fx){const age=now-f.start,p=Math.min(1,age/f.duration),d=f.data,opacity=1-p;ctx.save();
    if(f.kind==='entrance'){
      drawMoyuanEntrance(ctx,{at:tilePoint(d.at),cell:c,age,times:T,sprite:images[sprite],actorPlaced:d.actorPlaced,reduced:reduce.matches,viewport:{width:r.width,height:r.height}});
+   }else if(f.kind==='shadow-dodge'){
+     const a=tilePoint(d.from),b=tilePoint(d.to),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),nx=len?-dy/len:0,ny=len?dx/len:0;
+     const flash=Math.max(0,1-age/125),travel=Math.min(1,age/T.shadowStep),sil=blackSilhouette();
+     // The body is already at the destination: only an ink silhouette remains at the origin.
+     if(sil){ctx.save();ctx.globalAlpha=opacity*.88;ctx.drawImage(sil,a.x-c*.59,a.y-c*.826,c*1.18,c*1.18);ctx.restore();}
+     if(len>0){
+       for(let i=0;i<15;i++){const u=i/14*travel,side=Math.sin(i*2.399+age*.008)*c*.12;shadowMist(a.x+dx*u+nx*side,a.y+dy*u+ny*side,c*(.12+.16*(1-u)),opacity*(.36+.32*flash));}
+       for(let k=-1;k<=1;k++){const off=k*c*.11;ctx.strokeStyle='rgba(5,3,8,'+opacity*(k===0?.92:.52)+')';ctx.lineWidth=Math.max(1,c*(k===0?.075:.023));ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x+nx*off,a.y+ny*off);ctx.lineTo(a.x+dx*travel+nx*off,a.y+dy*travel+ny*off);ctx.stroke();}
+     }
+     for(const q of [a,b])for(let i=0;i<7;i++){const angle=i*2.399+age*.004,spread=c*(.10+p*.38);shadowMist(q.x+Math.cos(angle)*spread,q.y+Math.sin(angle)*spread*.72,c*(.20+.18*p),opacity*.68);}
    }else if(f.kind==='panic-escape'){
      // Ground dust and short motion streaks follow the actual staggered escape routes.
      for(const plan of d.plans){
@@ -212,18 +225,24 @@ async function tile(p){
    state=R.apply(state,UID,{type:'move',...p});preserveActive();const delta={x:Math.sign(hero().x-old.x),y:Math.sign(hero().y-old.y)};if(delta.x||delta.y)facing=delta;render();checkRun(old);say('');return;
   }
   const id=$('skill').value,command=id==='basic'?{type:'attack',...p}:{type:'manual',skillId:id,...p};
-  const next=R.apply(state,UID,command);const newEvents=next.events.filter(e=>!eventIds.has(e.id));const cast=newEvents.find(e=>e.type==='cast'&&e.actor===UID);const struck=before&&newEvents.some(e=>e.target===M.ID||e.animation?.changes?.some(c=>c.uid===M.ID&&c.hp<before.hp));
-  state=next;preserveActive();
+  // Resolve the legal command once, privately, so resource costs and cast geometry remain intact.
+  const next=R.apply(state,UID,command),newEvents=next.events.filter(e=>!eventIds.has(e.id));
   if(before){
-    // Restore the story enemy before handing the state to the real renderer.
-    // Keep player resource consumption and the original cast geometry.
-    const i=state.actors.findIndex(a=>a.uid===M.ID);if(i<0)state.actors.push(before);else state.actors[i]=before;
-    state.events=state.events.filter(e=>eventIds.has(e.id)||e.target!==M.ID);
-    for(const e of state.events.filter(e=>!eventIds.has(e.id))){if(e.animation?.changes)e.animation.changes=e.animation.changes.filter(c=>c.uid!==M.ID);if(e.animation?.numbers)e.animation.numbers=e.animation.numbers.filter(c=>c.uid!==M.ID);}
-    if(struck){const unsafe=cast?.animation?.cells||[p],dest=M.dodge(state,before,hero(),unsafe);addFx('afterimage',{at:M.point(before)},T.afterimage);Object.assign(boss(),dest);addFx('smoke',{at:dest},T.afterimage);speech(L.dodge);}
+    const plan=M.planShadowDodge(state,next,before,h,newEvents,p);
+    M.protectStoryBoss(next,before,eventIds,plan?.to||M.point(before));
+    if(plan){
+      busy=true;
+      // Publish only the teleport first, not the player's cast or any damage events.
+      state={...state,actors:state.actors.map(a=>a.uid===M.ID?{...a,...plan.to}:a)};
+      if(!reduce.matches)addFx('shadow-dodge',plan,T.shadowFade);
+      render();speech(L.dodge);
+      if(!reduce.matches)await wait(T.shadowStep);
+      next.revision=Math.max(next.revision||0,state.revision);
+    }
   }
+  state=next;preserveActive();
   render();checkRun(old);say('');
- }catch(e){say(e.message);}
+ }catch(e){say(e.message);}finally{if(busy){busy=false;refresh();}}
 }
 const catalog=globalThis.QAManuals.BOOKS.filter(b=>b.tierRealm==='煉氣').flatMap(b=>b.skills).filter(s=>s.range>0&&['line','slash','cross','area','dash-cleave','cone','pierce','sweep','sword-array'].includes(s.kind));
 $('skill').add(new Option('普通攻擊','basic'));for(const s of catalog)$('skill').add(new Option(s.name,s.id));

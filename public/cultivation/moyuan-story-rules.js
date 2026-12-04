@@ -5,7 +5,7 @@
 "use strict";
 const ID="story-moyuan";
 const LINES=Object.freeze({intro:["現在的青雲宗都只剩這種貨色了嗎。","你是誰！？","我沒有必要跟死人自我介紹。"],wrong:"連基本的充能都做不到嗎？哈哈",dodge:"太慢了。",run:"想跑？",recognize:"…",leave:"哼。算你好運，我們以後還會再見面的"});
-const TIMES=Object.freeze({escape:1200,entrance:700,smokeSpread:600,smokeFade:1000,dodge:180,afterimage:450,dash:350,trail:1200,scar:1800,slash:220,slashGap:100,slashFade:800,warning:250,teleport:150,swordGap:35,swordFlight:450,swordFade:1200,hitShake:200,finalHit:200,hitStop:80,knockback:300,follow:120,cgIn:250,cgHold:1000,cgZoom:1200,back:400,depart:600,departFade:1200});
+const TIMES=Object.freeze({escape:1200,entrance:700,smokeSpread:600,smokeFade:1000,dodge:180,shadowStep:65,shadowFade:420,afterimage:450,dash:350,trail:1200,scar:1800,slash:220,slashGap:100,slashFade:800,warning:250,teleport:150,swordGap:35,swordFlight:450,swordFade:1200,hitShake:200,finalHit:200,hitStop:80,knockback:300,follow:120,cgIn:250,cgHold:1000,cgZoom:1200,back:400,depart:600,departFade:1200});
 const key=p=>p.x+","+p.y;
 const square=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 const manhattan=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
@@ -18,6 +18,26 @@ function candidates(s,actor){return cells(s).filter(p=>legal(s,p,actor.uid)&&key
 function near(s,boss,hero){return candidates(s,boss).filter(p=>square(p,hero)<=2).sort((a,b)=>Math.abs(square(a,hero)-2)-Math.abs(square(b,hero)-2)||manhattan(a,boss)-manhattan(b,boss)||a.y-b.y||a.x-b.x)[0]||point(boss);}
 function front(s,boss,hero,facing){if(square(boss,hero)===1&&(!facing||key(boss)===key({x:hero.x+(facing.x||0),y:hero.y+(facing.y||0)})))return point(boss);const aim={x:hero.x+(facing?.x||0),y:hero.y+(facing?.y||0)};return candidates(s,boss).filter(p=>square(p,hero)>=1).sort((a,b)=>square(a,hero)-square(b,hero)||(facing?manhattan(a,aim)-manhattan(b,aim):0)||manhattan(a,boss)-manhattan(b,boss)||a.y-b.y||a.x-b.x)[0]||point(boss);}
 function dodge(s,boss,hero,unsafe=[]){const avoid=new Set(unsafe.map(key));return candidates(s,boss).filter(p=>!avoid.has(key(p))).sort((a,b)=>square(a,boss)-square(b,boss)||Math.abs(manhattan(a,hero)-manhattan(boss,hero))-Math.abs(manhattan(b,hero)-manhattan(boss,hero))||a.y-b.y||a.x-b.x)[0]||point(boss);}
+// Compute the evasive move from the accepted cast, before any cast event is published.
+function planShadowDodge(s,next,boss,hero,events,target){
+ const affects=e=>e.target===boss.uid||e.actor===boss.uid||e.animation?.changes?.some(c=>c.uid===boss.uid)||e.animation?.numbers?.some(n=>n.uid===boss.uid)||e.animation?.moves?.some(m=>m.uid===boss.uid);
+ const struck=events.some(affects)||events.some(e=>e.animation?.kind==='cast'&&e.animation.cells?.some(c=>key(c)===key(boss)));
+ if(!struck)return null;
+ const unsafe=[target];
+ for(const e of events){const a=e.animation;if(a?.kind==='cast'||a?.kind==='impact'){unsafe.push(...(a.cells||[]));for(const ray of a.rays||[])unsafe.push(...(ray.cells||[]));}if(e.actor===hero.uid&&e.path)unsafe.push(...e.path);}
+ // Keep both the old and post-cast player position free for dash skills.
+ unsafe.push(point(hero));const finalHero=next.actors.find(a=>a.uid===hero.uid);if(finalHero)unsafe.push(point(finalHero));
+ const forbidden=new Set(unsafe.filter(Boolean).map(key));
+ const choices=candidates(s,boss).filter(p=>legal(next,p,boss.uid)&&!forbidden.has(key(p))).sort((a,b)=>square(a,boss)-square(b,boss)||Math.abs(manhattan(a,hero)-manhattan(boss,hero))-Math.abs(manhattan(b,hero)-manhattan(boss,hero))||a.y-b.y||a.x-b.x);
+ return {from:point(boss),to:choices[0]||point(boss)};
+}
+function protectStoryBoss(next,boss,eventIds,dest){
+ const restored={...boss,...dest},i=next.actors.findIndex(a=>a.uid===boss.uid);
+ if(i<0)next.actors.push(restored);else next.actors[i]=restored;
+ next.events=next.events.filter(e=>eventIds.has(e.id)||(e.target!==boss.uid&&e.actor!==boss.uid));
+ for(const e of next.events){if(eventIds.has(e.id)||!e.animation)continue;for(const field of ['changes','numbers','moves'])if(Array.isArray(e.animation[field]))e.animation[field]=e.animation[field].filter(v=>v.uid!==boss.uid);}
+ return next;
+}
 function knockbackDirection(hero,boss){let dx=Math.sign(hero.x-boss.x),dy=Math.sign(hero.y-boss.y);if(dx&&dy){if(Math.abs(hero.x-boss.x)>=Math.abs(hero.y-boss.y))dy=0;else dx=0;}if(!dx&&!dy)dx=1;return {x:dx,y:dy};}
 function knockback(s,hero,boss,count=Infinity){const d=knockbackDirection(hero,boss),route=[point(hero)];const limit=Math.min(Math.max(s.width,s.height),Math.max(0,count));for(let i=1;i<=limit;i++){const p={x:hero.x+d.x*i,y:hero.y+d.y*i};if(!legal(s,p,hero.uid))break;route.push(p);}return route;}
 function wallKnockback(s,hero,boss){const direction=knockbackDirection(hero,boss),route=knockback(s,hero,boss),end=route.at(-1),next={x:end.x+direction.x,y:end.y+direction.y};const collision=!inside(s,next)?'boundary':s.blocks.some(b=>key(b)===key(next))?'terrain':'actor';return {route,direction,end,collision,contact:{x:end.x+direction.x*.44,y:end.y+direction.y*.44}};}
@@ -62,5 +82,5 @@ function finalHp(hp,maxHp){return Math.min(hp,Math.max(1,Math.floor(maxHp*.1)));
 function create(){return {phase:"normal",round:1,warning:null,runSpoken:false,complete:false};}
 const transitions={normal:{end:"entrance"},entrance:{ready:"r2"},r2:{end:"cross"},cross:{ready:"r3"},r3:{end:"swords"},swords:{ready:"r4"},r4:{end:"final"},final:{ready:"cg"},cg:{ready:"departure"},departure:{ready:"complete"}};
 function transition(st,signal){const phase=transitions[st.phase]?.[signal];if(!phase)throw Error("Invalid Moyuan transition "+st.phase+" / "+signal);const round=phase==="r2"?2:phase==="r3"?3:phase==="r4"?4:st.round;return {...st,phase,round,runSpoken:round===st.round?st.runSpoken:false,complete:phase==="complete"};}
-return Object.freeze({ID,LINES,TIMES,key,point,square,manhattan,inside,legal,cells,warningCells,near,front,dodge,knockback,wallKnockback,knockbackDuration,knockbackProgress,escapeRoute,panicEscapePlans,panicEscapePose,damageParts,damage,finalHp,create,transition});
+return Object.freeze({ID,LINES,TIMES,key,point,square,manhattan,inside,legal,cells,warningCells,near,front,dodge,planShadowDodge,protectStoryBoss,knockback,wallKnockback,knockbackDuration,knockbackProgress,escapeRoute,panicEscapePlans,panicEscapePose,damageParts,damage,finalHp,create,transition});
 });
