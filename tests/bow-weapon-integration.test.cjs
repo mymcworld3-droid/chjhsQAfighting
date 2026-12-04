@@ -49,7 +49,7 @@ test('guard, trap and moon mark previews produce detached state without modifyin
   else assert.equal(out.bowState.zones.length,1);
  }
 });
-test('voluntary tactical movement pays arrow-line tax and stops at hostile trap',()=>{
+test('voluntary tactical movement stops at hostile trap',()=>{
  let s=trial(p(11,6));
  const rules={width:s.width,height:s.height,blocked:()=>false};
  const enemy=s.actors[1],actor=s.actors[0],from=p(10,6);
@@ -58,4 +58,39 @@ test('voluntary tactical movement pays arrow-line tax and stops at hostile trap'
  const out=R.apply(s,actor.uid,{type:'move',x:8,y:6},now+1);
  assert.equal(out.actors[0].x,7);assert.equal(out.actors[0].stamina,8);assert.equal(out.actors[0].hp,actor.hp-85);
  assert.equal(out.bowState.zones.length,0);assert.equal(s.actors[0].x,5);
+});
+
+test('arrow-line tax spends extra stamina and never charges damage twice',()=>{
+ let s=trial(p(11,6)),enemy=s.actors[1],a=s.actors[0];
+ const board={width:s.width,height:s.height,blocked:()=>false},origin=p(10,6),line=sk('bow-trap-line');
+ s.bowState=B.install(B.fresh(),B.selected(board,origin,line,p(7,6)),line,{owner:enemy.uid,team:enemy.team,castId:'line',attack:100,origin});
+ const out=R.apply(s,a.uid,{type:'move',x:8,y:6},now+1);
+ assert.equal(out.actors[0].x,8);assert.equal(out.actors[0].stamina,6);
+ assert.equal(out.actors[0].hp,a.hp-115);
+ assert.equal(out.bowState.zones[0].used.length,1);
+});
+test('owner turn expiry removes guard and retreat cannot pass a wall',()=>{
+ const s=trial(p(9,6),[p(3,6)]);
+ const out=R.previewCast(s,s.actors[0],sk('bow-cloud-retreat'),p(9,6));
+ const moved=out.finalPositions.find(t=>t.uid==='u');
+ assert.deepEqual(p(moved.x,moved.y),p(4,6));
+ const guard=R.previewCast(s,s.actors[0],sk('bow-moon-guard'),origin);
+ s.bowState=guard.bowState;s.actors[1].intent={kind:'wait',cells:[]};
+ const next=R.apply(s,'u',{type:'end'},now+1);
+ assert.equal(next.bowState.zones.length,0);
+});
+test('group pull gives two-phase damage in both engines',()=>{
+ const enemy=p(10,6),aim=p(9,6),id='bow-star-core',s=trial(enemy);
+ const out=R.previewCast(s,s.actors[0],sk(id),aim);
+ const {room,map}=dungeon(enemy),cast=D.resolveCast(room,'u',map,sk(id),{target:aim,seq:1,base:100});
+ assert.deepEqual(out.hits.map(h=>h.damage),[60,100]);
+ assert.deepEqual(cast.result.hits.map(h=>h.damage),[60,100]);
+ assert.deepEqual(cast.enemies[0].position,aim);
+});
+test('side preview shows both validated endpoints; invalid choice rejected',()=>{
+ const enemy=p(9,6),s=trial(enemy),skill=sk('bow-star-side');
+ const plan=R.skillPreviewPlan(s,s.actors[0],skill);
+ assert.ok(plan.byPair['9,5|9,6']);assert.ok(plan.byPair['9,7|9,6']);
+ let rejected=false;try{R.previewCast(s,s.actors[0],skill,enemy,p(12,12));}catch(e){rejected=e.status===409;}
+ assert.equal(rejected,true);
 });
