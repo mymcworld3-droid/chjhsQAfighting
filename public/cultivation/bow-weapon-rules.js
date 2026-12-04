@@ -51,7 +51,7 @@
     }else if(sk.kind==='fan'){
       if(!aligned||!isCardinal(d))return null;
       if(sk.tipWidth){
-        // Rasterize three straight shots to the fourth tile and its two
+        // Rasterize three straight shots to the maximum-range tile and its two
         // adjacent tiles. Stop each path independently at walls or edges.
         const perpendicular={x:-d.y,y:d.x},w=sk.tipWidth;
         const local={width:sk.range+1,height:2*w+1,blocked:()=>false};

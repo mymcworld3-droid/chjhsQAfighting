@@ -127,3 +127,13 @@ test('ten-arrow three-path range agrees between tactical and dungeon for a side 
  assert.equal(out.hits.length,10);assert.equal(cast.result.hits.length,10);
  assert.equal(cast.result.hits.filter(h=>h.slow).length,1);
 });
+
+test('split-light three-path geometry agrees between tactical and dungeon adapters',()=>{
+ const enemy=p(8,7),aim=p(8,6),skill=sk('bow-volley-second');
+ const s=trial(enemy),out=R.previewCast(s,s.actors[0],skill,aim);
+ const {room,map}=dungeon(enemy),cast=D.resolveCast(room,'u',map,skill,{target:aim,seq:1,base:100});
+ assert.equal(out.cells.length,7);assert.deepEqual(out.cells,cast.cells);
+ assert.deepEqual(out.bowPlan.paths,cast.result.bowPlan.paths);
+ assert.equal(out.hits.length,5);assert.equal(cast.result.hits.length,5);
+ assert.equal(out.cost,3);assert.equal(cast.result.cost,3);
+});

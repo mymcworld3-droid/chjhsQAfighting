@@ -162,6 +162,28 @@ test('ten-arrow volley covers three paths to fourth tile and its immediate neigh
  assert.equal(edge.cells.length,7);assert.ok(edge.cells.every(q=>G.open(board(),q)));
  const frontEdge=B.selected(board(),p(9,5),sk,p(11,5));
  assert.ok(frontEdge.cells.every(q=>G.open(board(),q)));assert.equal(frontEdge.cells.length,4);
- const other=skill('bow-volley-second');
- assert.equal(B.selected(board(),origin,other,p(8,5)).cells.length,9);
+
+});
+
+test('split-light arrows use the same three paths at their original three-tile range',()=>{
+ const sk=skill('bow-volley-second'),origin=p(5,5);
+ assert.equal(sk.range,3);assert.equal(sk.tipWidth,1);assert.equal(sk.cost,3);assert.equal(sk.power,1.15);assert.equal(sk.hits,5);
+ for(const d of G.CARDINAL){
+   const side=p(-d.y,d.x),tip=p(origin.x+3*d.x,origin.y+3*d.y);
+   const plan=B.selected(board(),origin,sk,tip);
+   const expected=[1,2,3].map(n=>p(origin.x+n*d.x,origin.y+n*d.y));
+   for(const n of [2,3])for(const sign of [-1,1])expected.push(p(origin.x+n*d.x+sign*side.x,origin.y+n*d.y+sign*side.y));
+   assert.deepEqual(plan.cells.map(G.key).sort(),expected.map(G.key).sort());
+   assert.deepEqual(plan.paths.map(r=>r.endpoint),[-1,0,1].map(n=>p(tip.x+n*side.x,tip.y+n*side.y)));
+   const hits=B.hitIntents(plan,sk,origin,[actor('wing',tip.x+side.x,tip.y+side.y)]);
+   assert.equal(hits.length,5);assert.ok(Math.abs(hits.reduce((n,h)=>n+h.power,0)-1.15)<1e-10);
+   assert.equal(B.hitIntents(plan,sk,origin,[actor('shared',origin.x+d.x,origin.y+d.y)]).length,5);
+ }
+ const plan=B.selected(board([p(7,6)]),origin,sk,p(8,5));
+ assert.ok(!plan.cells.some(q=>G.key(q)===G.key(p(8,6))));
+ assert.ok(plan.cells.some(q=>G.key(q)===G.key(p(8,4))));
+ assert.equal(B.selected(board(),p(5,0),sk,p(8,0)).cells.length,5);
+ const active=B.expireOwner(B.queueVolley(B.fresh(),'p'),'p');
+ assert.equal(B.skillCost(active,'p',sk),2);
+ assert.equal(B.hitIntents(B.selected(board(),origin,sk,p(8,5)),sk,origin,[actor('e',8,6)],{state:active,owner:'p'}).filter(h=>h.slow).length,1);
 });
