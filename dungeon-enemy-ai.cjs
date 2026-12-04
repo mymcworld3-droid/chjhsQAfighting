@@ -9,6 +9,7 @@ const {maxHealth}=require('./dungeon-player-combat.cjs');
 const {replenishMembers}=require('./dungeon-stamina-rules.cjs');
 const {STAGE,REALM}=require('./dungeon-manual-progression.cjs');
 const GravityClock=require('./dungeon-gravity-clock.cjs');
+const Bow=require('./public/cultivation/bow-weapon-rules.js');
 const Gravity=require('./public/cultivation/gravity-weapon-rules.js');
 const ENEMY_AI_VERSION=1;
 const MAX_CATCHUP_TICKS=24;
@@ -226,9 +227,10 @@ function simulateCombat(map,enemies,members,startTick,endTick,
 function advanceWorld(room,map,now){
   if(!isRunning(room))return null;
   const gravity=GravityClock.create(room,map);
+  const bowPatch=tick=>room.bowState?{bowState:Bow.timed(room.bowState,tick,10)}:{};
   if(room.dungeonArena==='boss'){
     const delta=Boss.advance(room,map,now,{beforeTick:gravity?.beforeTick});
-    return delta?{...delta,...gravity?.patch()}:null;
+    return delta?{...delta,...gravity?.patch(),...bowPatch(delta.battleAppliedTick??room.battleAppliedTick??0)}:null;
   }
   const applied=Number.isSafeInteger(room.battleAppliedTick)&&room.battleAppliedTick>=0?
     room.battleAppliedTick:0;
@@ -249,7 +251,7 @@ function advanceWorld(room,map,now){
     }):
     {enemies:base,members:room.members};
   const members=replenishMembers(room,outcome.members,due-applied);
-  return {enemies:outcome.enemies,enemyAiVersion:ENEMY_AI_VERSION,...gravity?.patch(),
+  return {enemies:outcome.enemies,enemyAiVersion:ENEMY_AI_VERSION,...gravity?.patch(),...bowPatch(due),
     ...(members!==room.members?{members}:{}),
     ...(due>applied?{battleAppliedTick:due,battleAppliedAtMs:now}:{})};
 }
