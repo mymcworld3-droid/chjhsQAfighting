@@ -124,10 +124,23 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
     await a.root.locator('[data-sp-settings] button[type="submit"]').click();
     await a.root.locator('[data-sp-view="room"]').waitFor();
     const code=await a.root.locator('[data-sp-room-code]').textContent();assert.match(code,/^[A-F0-9]{16}$/);
+    assert.equal(await a.root.locator('.sp-duelist-empty').count(),1,'one unoccupied seat is clearly shown');
+    assert.equal(await a.root.locator('[data-sp-members] [data-ready]').count(),1,'empty seat is not a player');
+    assert.equal(await a.root.locator('.sp-room-primary [data-sp="room-friends"]').isVisible(),true);
+    assert.equal(await a.root.locator('.sp-room-secondary [data-sp="edit-settings"]').isVisible(),true);
+    const roomLayout=await a.root.locator('[data-sp-view="room"]').evaluate(el=>{
+      const slots=[...el.querySelectorAll('.sp-duelist')].map(n=>n.getBoundingClientRect());
+      return {twoSeats:slots.length===2&&slots[1].left>=slots[0].right-1,overflow:el.scrollWidth>el.clientWidth+1};
+    });
+    assert.deepEqual(roomLayout,{twoSeats:true,overflow:false});
+
     await b.root.locator('#sp-code').fill(code.toLowerCase());
     await b.root.locator('[data-sp-join] button').click();
     await b.root.locator('[data-sp-view="room"]').waitFor();
     assert.equal(await b.root.locator('[data-sp-count]').textContent(),'2/2');
+    assert.equal(await b.root.locator('.sp-duelist-empty').count(),0);
+    assert.equal(await b.root.locator('[data-sp-members] .sp-duelist').first().getAttribute('data-self'),'true');
+
     assert.match(await b.root.locator('[data-sp-members]').textContent(),/訪客（我方）/);
     await a.root.locator('[data-sp="refresh-room"]').click();
     await a.page.waitForFunction(()=>document.querySelector('[data-sp-count]').textContent==='2/2');

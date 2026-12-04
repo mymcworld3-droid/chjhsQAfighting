@@ -29,7 +29,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   if(!target)return null;
   const win=doc.defaultView;
   const link=doc.createElement('link');link.rel='stylesheet';link.id='sparring-preview-style';
-  link.href='/styles/sparring-lobby.css?v=20261204-lobby-jade';doc.head.append(link);
+  link.href='/styles/sparring-lobby.css?v=20261204-room-duel';doc.head.append(link);
   const entry=doc.createElement('button');entry.type='button';entry.id='gameplay-sparring-entry';
   entry.className='gameplay-dungeon-entry';entry.setAttribute('aria-expanded','false');
   entry.setAttribute('aria-controls','sparring-lobby');
@@ -63,7 +63,32 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       ${Object.entries(options).map(([key,values])=>'<label>'+fieldNames[key]+'<select name="'+key+'">'+values.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')+'</select></label>').join('')}
       <p>1v1 · 免費 · 無永久資源獎勵</p><p data-sp-rules></p>
       <div class="sp-actions"><button type="button" data-sp="back">返回大廳</button><button type="submit" class="sp-primary">確認設定預覽</button></div></form></section>
-      <section data-sp-view="room" hidden><h3 data-sp-room-title>私人切磋房間</h3><section class="sp-card"><p>房間代碼</p><strong data-sp-room-code></strong><p data-sp-room-settings></p><p data-sp-room-expiry></p></section><section class="sp-card"><h3>參戰成員 <span data-sp-count></span></h3><div data-sp-members></div><p data-sp-room-phase>目前僅集結隊伍，尚未開放戰鬥。</p></section><div class="sp-actions"><button type="button" data-sp="edit-settings" hidden>修改設定</button><button type="button" data-sp="ready" hidden>準備</button><button type="button" class="sp-primary" data-sp="start" hidden>開始切磋</button><button type="button" data-sp="battle-preview" hidden>戰場介面預覽</button><button type="button" data-sp="room-friends" hidden>邀請好友</button><button type="button" data-sp="rematch-offer" hidden>邀請再戰</button><button type="button" data-sp="rematch-accept" hidden>同意再戰</button><button type="button" data-sp="rematch-decline" hidden>拒絕</button><button type="button" data-sp="rematch-cancel" hidden>取消邀請</button><button type="button" data-sp="refresh-room">重新整理</button><button type="button" data-sp="leave">退出房間</button></div></section>
+      <section data-sp-view="room" hidden>
+        <div class="sp-room-heading"><h3 data-sp-room-title>私人切磋房間</h3><span class="sp-room-count">參戰成員 <b data-sp-count></b></span></div>
+        <section class="sp-room-info" aria-label="房間資訊">
+          <div class="sp-room-identity"><small>房間代碼</small><strong data-sp-room-code></strong><small data-sp-room-expiry></small></div>
+          <p data-sp-room-settings></p>
+        </section>
+        <section class="sp-room-arena" aria-label="參戰成員">
+          <div data-sp-members></div>
+          <p data-sp-room-phase>目前僅集結隊伍，尚未開放戰鬥。</p>
+        </section>
+        <div class="sp-actions sp-room-primary">
+          <button type="button" data-sp="ready" hidden>準備</button>
+          <button type="button" class="sp-primary" data-sp="start" hidden>開始切磋</button>
+          <button type="button" class="sp-primary" data-sp="battle-preview" hidden>戰場介面預覽</button>
+          <button type="button" class="sp-primary" data-sp="room-friends" hidden>邀請好友</button>
+          <button type="button" class="sp-primary" data-sp="rematch-offer" hidden>邀請再戰</button>
+          <button type="button" class="sp-primary" data-sp="rematch-accept" hidden>同意再戰</button>
+          <button type="button" data-sp="rematch-decline" hidden>拒絕</button>
+          <button type="button" data-sp="rematch-cancel" hidden>取消邀請</button>
+        </div>
+        <div class="sp-actions sp-room-secondary">
+          <button type="button" data-sp="edit-settings" hidden><i class="fa-solid fa-sliders" aria-hidden="true"></i> 修改設定</button>
+          <button type="button" data-sp="refresh-room"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> 重新整理</button>
+          <button type="button" data-sp="leave">退出房間</button>
+        </div>
+      </section>
     </div><footer class="sp-notice" role="status" aria-live="polite" hidden></footer><button type="button" data-sp="retry" hidden>重試上次操作</button>`;
   shell.append(root);
   const isOpen=()=>!root.hidden;
@@ -186,11 +211,25 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     $('[data-sp-room-settings]').textContent=labels({...room.settings,visibility:room.visibility}).join(' · ');
     $('[data-sp-room-expiry]').textContent='有效期限：'+new Date(room.expiresAtMs).toLocaleString('zh-TW');
     const list=$('[data-sp-members]');list.replaceChildren();
-    for(const member of room.members){
-      const line=doc.createElement('p');line.textContent=(member.uid===room.hostUid?'房主':'訪客')+(member.uid===room.viewerUid?'（我方）':'')+' · '+(member.ready?'已準備':'未準備');line.dataset.ready=String(member.ready);list.append(line);
+    // The viewer is always on the left; empty seats are explicitly marked,
+    // never represented as another player or a ready state.
+    const members=[...room.members].sort((a,b)=>Number(b.uid===room.viewerUid)-Number(a.uid===room.viewerUid));
+    for(const member of members){
+      const line=doc.createElement('p');line.className='sp-duelist';line.dataset.ready=String(member.ready);
+      line.dataset.self=String(member.uid===room.viewerUid);
+      const avatar=doc.createElement('span');avatar.className='sp-duelist-emblem';avatar.setAttribute('aria-hidden','true');
+      avatar.innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M24 3 45 24 24 45 3 24Z"/><path d="m15 33 17-17 3-7-7 3-17 17m6-2 6 6m-9 1 4 4"/></svg>';
+      const name=doc.createElement('strong');name.textContent=(member.uid===room.hostUid?'房主':'訪客')+(member.uid===room.viewerUid?'（我方）':'');
+      const status=doc.createElement('span');status.className='sp-duelist-status';status.textContent=member.ready?'已準備':'未準備';
+      line.append(avatar,name,status);list.append(line);
+    }
+    if(members.length===1){
+      const empty=doc.createElement('div');empty.className='sp-duelist sp-duelist-empty';
+      empty.innerHTML='<span class="sp-duelist-emblem" aria-hidden="true">+</span><strong>等待對手</strong><span class="sp-duelist-status">尚未加入</span>';
+      list.append(empty);
     }
     const reserved=!!room.matchId;
-    $('[data-sp-room-phase]').textContent=reserved?(room.powerCaptured?(fairOnly?'雙方戰力已鎖定，可以進入切磋戰場。':'場次已建立，雙方戰力已鎖定；尚未開放實戰。'):'場次已建立（待戰力快照與戰鬥引擎接入），尚未開放實戰。'):room.status==='ready'?'雙方已準備，等待房主開始。':'雙方準備後可建立場次；修改設定會取消雙方準備。';
+    $('[data-sp-room-phase]').textContent=reserved?(room.powerCaptured?(fairOnly?'雙方戰力已鎖定，可以進入切磋戰場。':'場次已建立，雙方戰力已鎖定；尚未開放實戰。'):'場次已建立（待戰力快照與戰鬥引擎接入），尚未開放實戰。'):room.status==='ready'?'雙方已準備，等待房主開始。':room.members.length<2?'等待對手加入房間。':'雙方準備後即可開始；修改設定會取消準備。';
     if(room.status==='finished'){
       const series=room.series,o=room.rematch;
       $('[data-sp-room-phase]').textContent='本場已結算。'+(series&&series.maxGames>1?' 系列賽 '+series.selfWins+' : '+series.opponentWins+'（'+series.played+'/'+series.maxGames+' 局）'+(series.complete?' · 系列賽結束：'+({win:'勝利',loss:'落敗',draw:'平手'}[series.winner]||''):''):'')+
@@ -246,6 +285,11 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     inviteButton.hidden=!connected||!host||reserved||both;inviteButton.disabled=busy;
     const rematch=room?.rematch||null;
     for(const action of ['offer','accept','decline','cancel']){const button=$('[data-sp="rematch-'+action+'"]');button.hidden=!connected||!room?.canRematch||!(action==='offer'?!rematch:action==='cancel'?rematch?.offeredBySelf:rematch&&!rematch.offeredBySelf);button.disabled=busy;}
+    // Invite is the primary action until another player joins.
+    // Keep the actual ready/start controls and their server-authorized states.
+    const primary=$('.sp-room-primary');
+    primary.dataset.waiting=String(!!room&&!reserved&&!both);
+    ready.classList.toggle('sp-primary',!host);
     $('[data-sp="retry"]').hidden=!pending;
     $('[data-sp="retry"]').disabled=busy;
   }
