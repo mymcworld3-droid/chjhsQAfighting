@@ -1,6 +1,12 @@
 // Canonical filenames for stamina-battle manual and skill artwork.
 // Shared techniques reuse the base move's art; released weapons use approved paintings.
 const BOOK_ART=Object.freeze({
+  'bow-cloud':'/assets/weapons/bow-cloud.svg',
+  'bow-mountain':'/assets/weapons/bow-mountain.svg',
+  'bow-volley':'/assets/weapons/bow-volley.svg',
+  'bow-star':'/assets/weapons/bow-star.svg',
+  'bow-trap':'/assets/weapons/bow-trap.svg',
+  'bow-moon':'/assets/weapons/bow-moon.svg',
   'sword-wind':'/assets/books/sword-wind.png',
   'sword-flight':'/assets/books/sword-flight.png',
   'sword-sky':'/assets/books/sword-sky.png',
