@@ -1423,11 +1423,14 @@
     const event=log(s,a.name+'施展「'+sk.name+'」','cast',{actor:a.uid,skill:sk.id,x:p.x,y:p.y,
       animation:{kind:'cast',style:'bow-'+sk.kind,origin,target:point(p),cells:plan.cells,bowPlan:plan,changes:[appearance(a)],color:'#95c5e6'}});
     const initial=rules.hitIntents(plan,sk,origin,targets,{state:s.bowState,owner:a.uid});
-    const hitIds=new Set(),eligible=new Set(initial.map(h=>h.uid));
+    const hitIds=new Set(),eligible=new Set(initial.map(h=>h.uid)),records=[],visualMoves=[];
+    let phase=0;
     const apply=h=>{
       const t=s.actors.find(x=>x.uid===h.uid);
       if(!alive(a)||!alive(t))return;
-      damage(s,a,t,a.atk*h.power,{skill:sk.id,manualId:sk.manualId,strike:h.beat});
+      const start=records.length;
+      damage(s,a,t,a.atk*h.power,{skill:sk.id,manualId:sk.manualId,strike:h.beat,weaponHit:{group:event.id,rayId:phase||h.beat,cell:h.cell,records}});
+      for(const record of records.slice(start))record.beat=phase||h.beat;
       hitIds.add(t.uid);
       if(!alive(t))return;
       if(h.slow){t.slow=Math.max(t.slow||0,h.slow);t.slowUntil=Math.max(t.slowUntil||0,(t.turns||0)+1);}
@@ -1443,13 +1446,17 @@
       const moves=rules.moveIntents(movementBoard,plan,sk,a,remaining,s.actors,t=>!t.boss&&!t.immobilized);
       for(const m of moves){
         const t=s.actors.find(x=>x.uid===m.uid);if(!alive(t)||!canOccupy(s,t,m.to))continue;
-        Object.assign(t,m.to);motion(s,t,[m.from,m.to],t===a?'dash':'push',t.name+'受到弓技位移');
+        Object.assign(t,m.to);motion(s,t,[m.from,m.to],t===a?'dash':'push',t.name+'受到弓技位移',event.id);
+        visualMoves.push({...m,style:t===a?'dash':'slide'});
         if(t.bot)interruptMonster(t);
       }
-      if(sk.groupPull)rules.hitIntents(plan,sk,origin,remaining.filter(alive),{state:s.bowState,owner:a.uid,phase:'final'}).forEach(apply);
+      if(sk.groupPull){phase=1;rules.hitIntents(plan,sk,origin,remaining.filter(alive),{state:s.bowState,owner:a.uid,phase:'final'}).forEach(apply);}
       if(sk.zone||sk.kind==='trap'||sk.kind==='guard')s.bowState=rules.install(s.bowState,plan,sk,{owner:a.uid,team:a.team,castId:event.id,attack:a.atk,origin,initialHitIds:[...hitIds]});
     }
-    event.animation.changes=s.actors.filter(t=>t===a||hitIds.has(t.uid)).map(t=>({...appearance(t),x:t.x,y:t.y}));
+    event.animation.weaponTimeline=rules.timeline(plan,sk,origin,records,visualMoves);
+    event.animation.weaponGroup=event.id;
+    const affected=new Set([a.uid,...hitIds,...records.map(h=>h.uid),...visualMoves.map(m=>m.uid)]);
+    event.animation.changes=s.actors.filter(t=>affected.has(t.uid)).map(t=>({...appearance(t),x:t.x,y:t.y}));
     if(!s.events.includes(event)){s.events.unshift(event);if(s.events.length>LIMITS.events)s.events.splice(1,1);}
   }
   function castInternal(s,a,sk,p,preview=false,first=null){
@@ -2289,6 +2296,18 @@
     }
     return {route:taken,cost:spent,stopped};
   }
+  // Explicit local practice API. Normal apply() and multiplayer skill
+  // authorization still require the released catalog; never route requests here.
+  function bowPracticeSkill(id){
+    const catalog=typeof module==='object'&&module.exports?require('./bow-weapon-catalog.js'):globalThis.QABowCatalog;
+    return catalog?.BY_SKILL?.[id]||null;
+  }
+  function bowPracticeCast(state,uid,id,p,first=null,now=Date.now()){
+    if(state.mode!=='pve'||state.trial||state.weaponDungeon||state.demonDomain||state.sparringCombat||!String(state.id).startsWith('manual-practice-'))fail('僅限本機演武');
+    const s=clone(state);canAct(s,uid);const a=current(s),sk=bowPracticeSkill(id);
+    if(!sk||a.actions>=LIMITS.actions)fail('無法施放演武弓技');
+    cast(s,a,sk,p,false,first);a.actions++;s.revision++;s.updatedAtMs=now;checkFinished(s);return s;
+  }
   function apply(state,uid,command,now=Date.now()){
     if(state.demonRealtime&&command.type==='end'){canAct(state,uid);return demonPlayerPulse(state,now);}
     const s=clone(state);canAct(s,uid);const a=current(s),wasSafe=demonSafe(s,a);
@@ -2450,5 +2469,5 @@
     if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
     log(s,s.actors.find(a=>a.uid===uid).name+'收法離場','forfeit',{actor:uid,animation:{kind:'withdraw'}});return s;
   }
-  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringRealtimeCoreTick,sparringStartWindow,sparringCloseWindow,sparringCharge});
+  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,bowPracticeSkill,bowPracticeCast,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringRealtimeCoreTick,sparringStartWindow,sparringCloseWindow,sparringCharge});
 });
