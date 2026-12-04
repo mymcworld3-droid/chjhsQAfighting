@@ -50,8 +50,17 @@
       }
     }else if(sk.kind==='fan'){
       if(!aligned||!isCardinal(d))return null;
-      const dirs=[G.rotate(d,-1),d,G.rotate(d,1)];
-      cells=unique(dirs.flatMap(dir=>G.traceRay(board,origin,dir,sk.range).cells));
+      if(sk.tipWidth){
+        // Directional T: four forward cells and three cells to each side
+        // of the fourth. Each destination must have an unobstructed path.
+        const tip=translate(origin,d,sk.range),perpendicular={x:-d.y,y:d.x};
+        const spine=Array.from({length:sk.range},(_,i)=>translate(origin,d,i+1));
+        const wings=Array.from({length:sk.tipWidth*2+1},(_,i)=>translate(tip,perpendicular,i-sk.tipWidth));
+        cells=unique([...spine,...wings]).filter(p=>G.open(board,p)&&G.segment(board,origin,p).valid);
+      }else{
+        const dirs=[G.rotate(d,-1),d,G.rotate(d,1)];
+        cells=unique(dirs.flatMap(dir=>G.traceRay(board,origin,dir,sk.range).cells));
+      }
       if(!cells.some(p=>same(p,aim)))return null;
     }else{
       if(!sk.pierce&&!G.segment(board,origin,aim).valid)return null;

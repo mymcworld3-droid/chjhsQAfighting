@@ -26,7 +26,7 @@ test('diamond is 13 cells; six hits share total power',()=>{
 });
 test('fan applies slow only once per target without draining stamina',()=>{
   const sk=skill('bow-volley-ten'),plan=B.selected(board(),p(2,5),sk,p(5,5));
-  assert.equal(plan.cells.length,9);
+  assert.equal(plan.cells.length,10);
   const hits=B.hitIntents(plan,sk,p(2,5),[actor('e',5,5)]);
   assert.equal(hits.length,10);
   assert.equal(hits.reduce((s,h)=>s+(h.staminaLoss||0),0),0);
@@ -134,4 +134,28 @@ test('empowered trap snapshots slow at cast even after buff expires',()=>{
  assert.equal(B.volleyActive(expired,'p'),false);
  const hit=B.enter(expired,{actor:actor('e',5,5),from:p(5,5),to:aim}).events[0];
  assert.equal(hit.slow,1);
+});
+
+test('ten-arrow volley is a directional T in all four orientations, clipped by walls and map edges',()=>{
+ const sk=skill('bow-volley-ten'),origin=p(5,5);
+ assert.equal(sk.range,4);assert.equal(sk.tipWidth,3);
+ for(const d of G.CARDINAL){
+   const tip=p(origin.x+4*d.x,origin.y+4*d.y),side=p(-d.y,d.x);
+   const plan=B.selected(board(),origin,sk,tip);
+   const expected=[1,2,3,4].map(n=>p(origin.x+n*d.x,origin.y+n*d.y));
+   for(let n=-3;n<=3;n++)if(n)expected.push(p(tip.x+n*side.x,tip.y+n*side.y));
+   assert.deepEqual(plan.cells.map(G.key).sort(),expected.map(G.key).sort());
+   const lateral=p(tip.x+3*side.x,tip.y+3*side.y);
+   assert.equal(B.hitIntents(plan,sk,origin,[actor('wing',lateral.x,lateral.y)]).length,10);
+   assert.equal(B.selected(board(),origin,sk,lateral),null);
+ }
+ const nearWall=board([p(7,5),p(9,8)]);
+ const plan=B.selected(nearWall,origin,sk,p(6,5));
+ assert.equal(plan.cells.some(q=>G.key(q)===G.key(p(7,5))),false);
+ assert.equal(plan.cells.some(q=>G.key(q)===G.key(p(9,5))),false);
+ assert.equal(plan.cells.some(q=>G.key(q)===G.key(p(9,8))),false);
+ const edge=B.selected(board(),p(5,1),sk,p(9,1));
+ assert.equal(edge.cells.length,8);assert.ok(edge.cells.every(q=>G.open(board(),q)));
+ const other=skill('bow-volley-second');
+ assert.equal(B.selected(board(),origin,other,p(8,5)).cells.length,9);
 });
