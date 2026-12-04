@@ -12,3 +12,13 @@ test('female wall scene uses both canonical portraits and the shared CG player',
  const sim=fs.readFileSync(path.join(root,'cultivation/stage2-simulator.js'),'utf8');
  assert.match(sim,/wallCGFor\(hero\(\).gender\)/);assert.match(sim,/dialogue\('？？','',wallArt,true\)/);assert.doesNotMatch(sim,/女主角版本 CG 尚未製作/);
 });
+
+test('approved male and female wall CGs exist, are valid WebP images and take priority over the fallback',()=>{
+ const images=['assets/story/characters/moyuan-wall.webp','assets/story/characters/moyuan-wall-female.webp'];
+ for(const asset of images){const data=fs.readFileSync(path.join(root,asset));assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP');assert.ok(data.length>100000);}
+ const sim=fs.readFileSync(path.join(root,'cultivation/stage2-simulator.js'),'utf8');
+ assert.match(sim,/cgFemale='\.\/assets\/story\/characters\/moyuan-wall-female\.webp'/);
+ assert.match(sim,/load\(cg\);load\(cgFemale\)/);
+ assert.match(sim,/const art=gender==='female'\?cgFemale:cg/);
+ assert.ok(sim.indexOf('if(ready(im))return art;')<sim.indexOf('if(femaleWallCG)return femaleWallCG;'));
+});

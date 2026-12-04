@@ -7,13 +7,16 @@ import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
 const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES,UID='stage2-preview-player';
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
-const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-map/players/moyuan.webp',cg='./assets/story/characters/moyuan-wall.webp';
+const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-map/players/moyuan.webp',cg='./assets/story/characters/moyuan-wall.webp',cgFemale='./assets/story/characters/moyuan-wall-female.webp';
 const images={};function load(src){if(images[src])return images[src];const im=new Image();im.decoding='async';im.src=src;images[src]=im;return im;}
-load(portrait);load(sprite);load(cg);load('./assets/story/characters/player-male-determined.png');load(FEMALE_WALL_ASSETS.female);
+load(portrait);load(sprite);load(cg);load(cgFemale);load('./assets/story/characters/player-male-determined.png');load(FEMALE_WALL_ASSETS.female);
 const ready=im=>im?.complete&&im.naturalWidth>0;
 let femaleWallCG;
 async function wallCGFor(gender){
- if(gender!=='female'){const im=images[cg];if(!ready(im))try{await im.decode();}catch(_){}return ready(im)?cg:null;}
+ const art=gender==='female'?cgFemale:cg,im=images[art];
+ if(!ready(im))try{await im.decode();}catch(_){}
+ if(ready(im))return art;
+ if(gender!=='female')return null;
  if(femaleWallCG)return femaleWallCG;
  const girl=images[FEMALE_WALL_ASSETS.female],enemy=images[portrait];
  try{await Promise.all([girl,enemy].map(im=>ready(im)?Promise.resolve():im.decode()));if(ready(girl)&&ready(enemy))femaleWallCG=composeFemaleWallCG(document.createElement('canvas'),girl,enemy);}catch(e){console.warn('Female wall CG unavailable',e);}
