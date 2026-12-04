@@ -825,7 +825,16 @@ async function main(){
     await view.locator('[data-manual-recap-book="sword-wind"] .tc-manual-recap-progress-meta').waitFor();
     assert.match(await view.locator('.tc-manual-recap-total').textContent(),/\+70/);
     assert.match(await view.locator('[data-manual-recap-book="sword-wind"] .tc-manual-recap-level').textContent(),/Lv\. 2/);
-    assert.match(await view.locator('[data-manual-recap-book="sword-wind"] .tc-manual-recap-goal').textContent(),/下一招.*突進橫斬/);
+    const disclosure=view.locator('.tc-manual-recap-details');
+    assert.equal(await disclosure.evaluate(el=>el.open),false);
+    assert.equal(await disclosure.locator('.tc-manual-recap-goal').isVisible(),false);
+    assert.match(await view.locator('[data-manual-recap-book="sword-wind"]').textContent(),/Lv\. 2/);
+    const compactHeight=await view.locator('[data-manual-recap-book="sword-wind"]').evaluate(el=>el.getBoundingClientRect().height);
+    assert(compactHeight<125,'compact default weapon row height: '+compactHeight);
+    await disclosure.locator('summary').click();
+    assert.equal(await disclosure.locator('.tc-manual-recap-goal').isVisible(),true);
+    assert.match(await disclosure.locator('.tc-manual-recap-goal').textContent(),/下一招.*突進橫斬/);
+    await disclosure.locator('summary').click();
     const mobileExpRecap=await view.locator('[data-manual-recap]').evaluate(node=>({scroll:node.scrollWidth,client:node.clientWidth}));
     assert(mobileExpRecap.scroll<=mobileExpRecap.client+2,
       'battle EXP recap must fit portrait: '+JSON.stringify(mobileExpRecap));

@@ -12,7 +12,7 @@ import './manual-rules.js?v=20261129-skill-balance-v2';
 import './weapon-dungeon-rules.js?v=20261125-weapon-lord-cleared-v1';
 import './contextual-asset-preloader.js';
 import {skillArt,bookArt} from './manual-art.js';
-import {manualBattleEarnings,renderManualBattleRecap} from './tactical-manual-recap.js';
+import {manualBattleEarnings,renderManualBattleRecap} from './tactical-manual-recap.js?v=20261204-compact-recap';
 import {manualXpDelta,renderManualXpToast,renderManualXpProgress,renderManualGrowth} from './tactical-manual-xp-feedback.js';
 import {manualRoomExp,battleBreakthroughEstimate,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
@@ -372,7 +372,7 @@ function ensure(){
   if(!document.getElementById('tactical-style')){const link=document.createElement('link');link.id='tactical-style';link.rel='stylesheet';link.href='/styles/tactical-combat.css?v=20261126-weapon-toast-v1';document.head.append(link);}
   if(!document.getElementById('tactical-manual-recap-style')){
     const link=document.createElement('link');link.id='tactical-manual-recap-style';link.rel='stylesheet';
-    link.href='/styles/tactical-manual-recap.css?v=20261118-battle-exp-v1';document.head.append(link);
+    link.href='/styles/tactical-manual-recap.css?v=20261204-compact-recap';document.head.append(link);
   }
   if(!document.getElementById('tactical-manual-xp-feedback-style')){
     const link=document.createElement('link');link.id='tactical-manual-xp-feedback-style';link.rel='stylesheet';
