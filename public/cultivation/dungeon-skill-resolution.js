@@ -233,9 +233,8 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
       const e=enemies.find(e=>e.id===h.uid);if(!e||healthy(e)<=0)return;
       apply(e,h.power);const hit=hits.at(-1);hit.cell=h.cell;hit.beat=bowPhase||h.beat;hitIds.add(e.id);
       if(healthy(e)<=0)return;
-      // Status application remains a pending world-clock integration.
-      if(h.slow)hit.slow=h.slow;
-      if(h.staminaLoss)hit.staminaLoss=h.staminaLoss;
+      // NPCs have cadence rather than exploration stamina: delay their next voluntary step.
+      if(h.slow||h.staminaLoss){const tick=room.battleAppliedTick||0;e.bowDelayUntilTick=Math.max(e.bowDelayUntilTick||0,tick+(h.slow?Math.max(1,e.cadence||1):0)+(h.staminaLoss||0));if(h.slow)hit.slow=h.slow;if(h.staminaLoss)hit.staminaLoss=h.staminaLoss;}
       if(h.mark||h.consumeMark)bowState=rules.applyMark(bowState,uid,e.id,h.consumeMark?0:h.mark);
     };
     initial.forEach(applyHit);
@@ -478,7 +477,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     ...(weavePlan?{first:first?{x:first.x,y:first.y}:null,weavePlan,weaponTimeline:weave().timeline(weavePlan,sk,hits.map(h=>({uid:h.enemyId,damage:h.damage,absorbed:h.shieldDamage||0,cell:h.cell})))}:{}),
     ...(bellSteps?{bellSteps,weaponTimeline:bell().timeline(bellPlan,sk,bellSteps,null,mirrorSteps)}:{}),
     ...(prismPlan?{prismRays:prismPlan.rays,weaponTimeline:prism().timeline(prismPlan,sk,hits)}:{}),
-    ...(bowPlan?{bowPlan,weaponTimeline:bowTimeline}:{}),
+    ...(bowPlan?{bowPlan,weaponTimeline:bowTimeline,...(first?{first:{x:first.x,y:first.y}}:{})}:{}),
     totalDamage:hits.reduce((a,h)=>a+h.damage,0),
     focusCharges:player.focusCharges||0,
     focusBefore:chargeBefore,focusEmpowered:empowered,
