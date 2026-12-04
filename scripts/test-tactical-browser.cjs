@@ -120,7 +120,7 @@ async function main(){
       reload:async()=>{await page.reload();await ready();},setViewportSize:async size=>{
         await page.setViewportSize(size);
         await page.waitForFunction(target=>{const s=window.QAGameStage.getState(),f=document.getElementById('game-frame');
-          const landscape=innerWidth>=innerHeight;return s.designWidth===(landscape?1280:360)&&f.contentDocument.documentElement.clientWidth===s.designWidth&&Math.abs(s.width-target.width)<.15&&Math.abs(s.height-target.height)<.15;},Stage.fit(size));
+          return s.mode===target.mode&&Math.abs(s.designWidth-target.designWidth)<.15&&Math.abs(f.contentDocument.documentElement.clientWidth-s.designWidth)<=1&&Math.abs(s.width-target.width)<.15&&Math.abs(s.height-target.height)<.15;},Stage.fit(size));
       }};}
   // Annular buttons have a quarter-circle bounding box, but their actual
   // clickable wedge is narrow. Playwright's default box-center click lands in
