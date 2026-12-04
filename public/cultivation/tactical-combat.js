@@ -2492,14 +2492,14 @@ function applyRealtime(next,e,account){
   if(state&&(next.revision<state.revision||next.revision===state.revision&&next.serverNowMs<state.serverNowMs))return false;
   if(next.unchanged===true){
     if(!state||state.status!=='active'||next.revision!==state.revision||next.sequence!==state.sequence||next.phase!=='active'||next.actors.some(a=>!state.actors.some(b=>b.uid===a.uid)))return false;
-    const actors=state.actors.map(a=>{const v=next.actors.find(b=>b.uid===a.uid);if(!v)return a;return {...a,stamina:v.stamina,nextStaminaAtMs:v.nextStaminaAtMs,focusUntilMs:v.focusUntilMs,fistFocusUntil:v.focusUntilMs?2:undefined};});
+    const actors=state.actors.map(a=>{const v=next.actors.find(b=>b.uid===a.uid);if(!v)return a;return {...a,stamina:v.stamina,nextStaminaAtMs:v.nextStaminaAtMs,focusUntilMs:v.focusUntilMs,bowSlowUntilMs:v.bowSlowUntilMs,slow:v.bowSlowUntilMs>next.serverNowMs?1:0,fistFocusUntil:v.focusUntilMs?2:undefined};});
     const old=state;state={...state,actors,serverNowMs:next.serverNowMs,remainingMs:next.remainingMs,elapsedMs:next.elapsedMs,nextSyncAtMs:next.nextSyncAtMs};clockOffset=next.serverNowMs-Date.now();
     if(JSON.stringify(old.actors)!==JSON.stringify(actors))paint({preserveModal:modalOpen});else {updateClock();if(actors.some(a=>a.focusUntilMs))renderSparringVitals();}
     return true;
   }
   if(state&&next.sequence<state.sequence)return false;
   const actors=next.actors.map(a=>({...a,...(next.loadouts||[]).find(p=>p.uid===a.uid),atk:a.attack,core:'none',bot:false,
-    manualWeaponMode:true,manualRulesVersion:4,actions:0,attacks:0,questions:0,turns:0,guard:0,slow:0,
+    manualWeaponMode:true,manualRulesVersion:4,actions:0,attacks:0,questions:0,turns:0,guard:0,slow:a.bowSlowUntilMs>next.serverNowMs?1:0,
     ...(a.focusUntilMs?{fistFocusUntil:2}:{})}));
   const b={...next,id:next.matchId,mode:'pvp',sparringPreview:true,sparringRealtime:true,status:next.phase,phase:'action',turnUid:account,turn:1,
     actors,events:next.visualEvents||[],effects:[],quizRound:0,actionRevision:next.revision,winner:next.settlement?.winner};
