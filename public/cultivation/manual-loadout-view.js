@@ -79,7 +79,7 @@ function renderLegacyManualLoadout(state, selectedIndex, pickerSlot, {esc,skillA
         <span class="manual-slot-meta"><strong>${esc(name)}</strong>
           <small>${esc(description)}</small></span>
         <span class="manual-slot-bottom"><small>${esc(cost)}</small>
-          <span class="manual-slot-school">${filled?esc(skill.bookSchool==='sword'?'劍修':'體修'):'空位'}</span></span>
+          <span class="manual-slot-school">${filled?esc(skill.bookSchool==='bow'?'弓修':skill.bookSchool==='sword'?'劍修':'體修'):'空位'}</span></span>
       </button>
       ${filled?`<button type="button" class="manual-slot-remove" data-manual-remove="${esc(id)}"
         aria-label="卸下第${i+1}格的${esc(name)}">
@@ -188,7 +188,7 @@ export function renderManualLoadout(state,selectedIndex,pickerSlot,{esc,bookArt,
       '" aria-expanded="'+(pickerSlot===i)+'" aria-label="'+(book?'更換':'裝備')+'第'+(i+1)+'格武器">'+
       '<span class="manual-weapon-slot-art"><span class="manual-dais-ring" aria-hidden="true"></span>'+art(book)+'</span>'+
       '<span class="manual-weapon-slot-info"><strong>'+esc(book?.name||'尚未裝備武器')+'</strong>'+
-      '<small class="manual-native-school" data-weapon-realm="'+esc(book?.tierRealm||'')+'">'+esc(book?[({sword:'劍修',body:'體修'})[book.school]||'武器',book.tierRealm].filter(Boolean).join(' · '):'空欄')+'</small>'+
+      '<small class="manual-native-school" data-weapon-realm="'+esc(book?.tierRealm||'')+'">'+esc(book?[({sword:'劍修',body:'體修',bow:'弓修'})[book.school]||'武器',book.tierRealm].filter(Boolean).join(' · '):'空欄')+'</small>'+
       (book?'<span class="manual-dais-stars">'+globalThis.QAWeaponPresentation.refinementStars(book)+'</span>'+
       '<span class="manual-dais-mastery"><span>'+esc(globalThis.QAWeaponPresentation.levelText(book))+'/20</span>'+
       (mastery.percent===null?'':'<span role="progressbar" aria-label="武器熟練度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+mastery.percent+'"><i style="width:'+mastery.percent+'%"></i></span>')+'</span>'+
@@ -212,7 +212,7 @@ export function renderManualLoadout(state,selectedIndex,pickerSlot,{esc,bookArt,
       return '<button type="button" class="manual-weapon-choice '+(chosen?'is-current':'')+
         '" data-manual-pick-weapon="'+esc(book.id)+'" data-manual-target-slot="'+pickerSlot+
         '" '+(inSlot>=0&&!chosen?'disabled':'')+'><span class="manual-weapon-choice-art">'+art(book)+'</span>'+
-        '<span><strong>'+esc(book.name)+'</strong><small>'+esc(book.weaponType==='totem'?'圖騰':'劍')+
+        '<span><strong>'+esc(book.name)+'</strong><small>'+esc(book.weaponType==='bow'?'弓':book.weaponType==='totem'?'圖騰':'劍')+
         ' · Lv. '+book.level+' · '+book.skills.filter(s=>s.unlocked).length+'/3 招</small></span>'+
         '<em>'+ (chosen?'目前裝備':inSlot>=0?'已裝備於第 '+(inSlot+1)+' 欄':'裝備')+'</em></button>';
     }).join('')+'</div></div></dialog>':'';
