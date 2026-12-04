@@ -68,3 +68,22 @@ jobs:
           name: bow-simulator-mobile
           path: /tmp/bow-simulator
           if-no-files-found: ignore
+
+  bow-candidate-regression:
+    if: github.ref == 'refs/heads/Online'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - name: Full regression with the isolated released catalog
+        run: |
+          file=public/cultivation/bow-weapon-catalog.js
+          cp "$file" /tmp/bow-catalog-original.js
+          trap 'cp /tmp/bow-catalog-original.js "$file"' EXIT
+          sed -i 's/RELEASED:false/RELEASED:true/' "$file"
+          node -e "if(!require('./public/cultivation/manual-rules.js').RELEASE_BOW_WEAPONS)process.exit(1)"
+          npm test
