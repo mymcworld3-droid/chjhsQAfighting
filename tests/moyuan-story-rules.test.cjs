@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),M=require('../public/cultivation/moyuan-story-rules.js');
 function board(){return {width:9,height:9,blocks:[{x:5,y:4}],actors:[{uid:'p',hp:1000,x:4,y:4},{uid:M.ID,hp:1000,x:0,y:0}]};}
 test('round order and illegal duplicate events',()=>{let s=M.create();assert.throws(()=>M.transition(s,'ready'));for(const [sig,p] of [['end','entrance'],['ready','r2'],['end','cross'],['ready','r3'],['end','swords'],['ready','r4'],['end','final'],['ready','cg'],['ready','departure'],['ready','complete']]){s=M.transition(s,sig);assert.equal(s.phase,p)}assert.equal(s.round,4);assert.equal(s.complete,true);assert.throws(()=>M.transition(s,'end'))});
-test('Chebyshev dash, Manhattan warning, boundary clipping',()=>{const s=board(),[p,b]=s.actors;assert.equal(M.square({x:6,y:6},p),2);assert.equal(M.manhattan({x:6,y:6},p),4);assert.equal(M.square(M.near(s,b,p),p),2);assert.equal(M.warningCells(s,p).length,41);assert.equal(M.warningCells(s,{x:0,y:0}).length,15)});
+test('Chebyshev dash, eight-ray warning, boundary clipping',()=>{const s=board(),[p,b]=s.actors;assert.equal(M.square({x:6,y:6},p),2);assert.equal(M.manhattan({x:6,y:6},p),4);assert.equal(M.square(M.near(s,b,p),p),2);assert.equal(M.warningCells(s,p).length,33);assert.equal(M.warningCells(s,{x:0,y:0}).length,25)});
 test('front and dodge respect terrain and actors',()=>{const s=board(),[p,b]=s.actors;const front=M.front(s,b,p,{x:1,y:0});assert.equal(M.square(front,p),1);assert(M.legal(s,front,b.uid));const escape=M.dodge(s,b,p,[{x:1,y:0}]);assert(M.legal(s,escape,b.uid));assert.notDeepEqual(escape,{x:1,y:0});});
 test('damage sums once per move; minimum 1 and final never heals',()=>{for(const hp of [1,7,999,1000,1234]){for(const [ratio,count] of [[.3,2],[.6,8]])assert.equal(M.damageParts(hp,ratio,count).reduce((a,b)=>a+b,0),Math.round(hp*ratio));assert.equal(M.damage(1,100),1);assert.equal(M.finalHp(1,hp),1);assert(M.finalHp(hp,hp)<=Math.max(1,Math.floor(hp*.1)));}});
 test('knockback respects obstacles and escape leaves map',()=>{const s=board(),[p,b]=s.actors;b.x=3;b.y=4;assert.equal(M.knockback(s,p,b,3).length,1);s.blocks=[];assert.equal(M.knockback(s,p,b,3).length,4);const route=M.escapeRoute(s,b);assert.equal(M.inside(s,route.at(-1)),false);});
@@ -73,4 +73,23 @@ test('final strike prefers a clear long knockback, and cannot select a diagonal 
  const s={width:12,height:6,actors:[p,b],blocks:[{x:2,y:1},{x:2,y:3}]};
  const plan=M.finalStrikePlan(s,p,b);assert.deepEqual(plan.origin,{x:1,y:2});assert.deepEqual(plan.hit.end,{x:11,y:2});assert.deepEqual(plan.follow,{x:10,y:2});
  s.blocks.push({x:1,y:2},{x:3,y:2});assert.equal(M.finalStrikePlan(s,p,b),null);
+});
+
+test('eight rays reach the board edge and leave all off-axis cells safe',()=>{
+ const s={width:13,height:9,blocks:[],actors:[]},center={x:3,y:4},rays=M.swordRays(s,center);
+ assert.equal(rays.length,8);assert.equal(new Set(rays.map(r=>M.key(r.direction))).size,8);
+ const warned=new Set(M.warningCells(s,center).map(M.key));
+ for(const p of M.cells(s)){const dx=Math.abs(p.x-center.x),dy=Math.abs(p.y-center.y);const expected=dx===0||dy===0||dx===dy;assert.equal(warned.has(M.key(p)),expected);assert.equal(M.swordThreat(s,center,p),expected);assert.equal(M.swordHitTime(s,center,p)!==null,expected);}
+ for(const ray of rays){assert.ok(!M.inside(s,ray.start));assert.ok(ray.cells.every(p=>M.inside(s,p)));assert.deepEqual(ray.cells[0],center);}
+});
+test('each individual sword is lethal, with collision timing matching its ray',()=>{
+ const s={width:11,height:11,blocks:[],actors:[]},center={x:5,y:5},T=M.TIMES;
+ for(const ray of M.swordRays(s,center)){
+  const p=ray.cells.at(-1);assert.equal(M.swordHitTime(s,center,p),Math.round(ray.index*T.swordGap+T.swordFlight*(1-(ray.cells.length-.5)/ray.distance)));
+ }
+ for(const hp of [1,100,99999])assert.deepEqual(M.lethalSwordDamage(hp),{hp:0,damage:hp});
+ assert.equal(M.swordHitTime(s,center,{x:6,y:7}),null);
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage2-simulator.js'),'utf8');
+ assert.match(src,/state\.winner='monster';state\.finishReason='story-sword-defeat'/);
+ assert.match(src,/await wait\(Math\.max\(0,flightEnd-hitAt\)\);return;/);
 });

@@ -13,7 +13,29 @@ const point=p=>({x:p.x,y:p.y});
 const inside=(s,p)=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<s.width&&p.y<s.height;
 function legal(s,p,ignore){return inside(s,p)&&!s.blocks.some(b=>key(b)===key(p))&&!s.actors.some(a=>a.uid!==ignore&&a.hp>0&&p.x>=a.x&&p.y>=a.y&&p.x<a.x+(a.footprint?.width||1)&&p.y<a.y+(a.footprint?.height||1));}
 function cells(s){return Array.from({length:s.width*s.height},(_,i)=>({x:i%s.width,y:Math.floor(i/s.width)}));}
-function warningCells(s,p){return cells(s).filter(q=>manhattan(q,p)<=4);}
+// Eight one-cell-wide rays, from the fixed warning center to the board edges.
+const SWORD_DIRECTIONS=Object.freeze([[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]].map(([x,y])=>Object.freeze({x,y})));
+function swordRays(s,center){
+ return SWORD_DIRECTIONS.map((direction,index)=>{
+   const ray=[point(center)];let distance=1;
+   while(inside(s,{x:center.x+direction.x*distance,y:center.y+direction.y*distance})){
+     ray.push({x:center.x+direction.x*distance,y:center.y+direction.y*distance});distance++;
+   }
+   const start={x:center.x+direction.x*distance,y:center.y+direction.y*distance};
+   return {index,direction,cells:ray,start,center:point(center),distance};
+ });
+}
+function warningCells(s,p){return [...new Map(swordRays(s,p).flatMap(ray=>ray.cells).map(q=>[key(q),q])).values()];}
+function swordThreat(s,center,p){return !!center&&swordRays(s,center).some(ray=>ray.cells.some(q=>key(q)===key(p)));}
+function swordHitTime(s,center,p,times=TIMES){
+ const timesHit=swordRays(s,center).flatMap(ray=>{
+   const index=ray.cells.findIndex(q=>key(q)===key(p));
+   // First contact with the threatened cell, matching the linear blade animation.
+   return index<0?[]:[ray.index*times.swordGap+times.swordFlight*(1-(index+.5)/ray.distance)];
+ });
+ return timesHit.length?Math.round(Math.min(...timesHit)):null;
+}
+function lethalSwordDamage(hp){return {hp:0,damage:Math.max(0,hp)};}
 function candidates(s,actor){return cells(s).filter(p=>legal(s,p,actor.uid)&&key(p)!==key(actor));}
 function near(s,boss,hero){return candidates(s,boss).filter(p=>square(p,hero)<=2).sort((a,b)=>Math.abs(square(a,hero)-2)-Math.abs(square(b,hero)-2)||manhattan(a,boss)-manhattan(b,boss)||a.y-b.y||a.x-b.x)[0]||point(boss);}
 function front(s,boss,hero,facing){if(square(boss,hero)===1&&(!facing||key(boss)===key({x:hero.x+(facing.x||0),y:hero.y+(facing.y||0)})))return point(boss);const aim={x:hero.x+(facing?.x||0),y:hero.y+(facing?.y||0)};return candidates(s,boss).filter(p=>square(p,hero)>=1).sort((a,b)=>square(a,hero)-square(b,hero)||(facing?manhattan(a,aim)-manhattan(b,aim):0)||manhattan(a,boss)-manhattan(b,boss)||a.y-b.y||a.x-b.x)[0]||point(boss);}
@@ -103,5 +125,5 @@ function finalHp(hp,maxHp){return Math.min(hp,Math.max(1,Math.floor(maxHp*.1)));
 function create(){return {phase:"normal",round:1,warning:null,runSpoken:false,complete:false};}
 const transitions={normal:{end:"entrance"},entrance:{ready:"r2"},r2:{end:"cross"},cross:{ready:"r3"},r3:{end:"swords"},swords:{ready:"r4"},r4:{end:"final"},final:{ready:"cg"},cg:{ready:"departure"},departure:{ready:"complete"}};
 function transition(st,signal){const phase=transitions[st.phase]?.[signal];if(!phase)throw Error("Invalid Moyuan transition "+st.phase+" / "+signal);const round=phase==="r2"?2:phase==="r3"?3:phase==="r4"?4:st.round;return {...st,phase,round,runSpoken:round===st.round?st.runSpoken:false,complete:phase==="complete"};}
-return Object.freeze({ID,LINES,TIMES,key,point,square,manhattan,inside,legal,cells,warningCells,near,front,dodge,planShadowDodge,protectStoryBoss,knockback,wallKnockback,finalStrikePlan,knockbackDuration,knockbackProgress,escapeRoute,panicEscapePlans,panicEscapePose,damageParts,damage,finalHp,create,transition});
+return Object.freeze({ID,LINES,TIMES,key,point,square,manhattan,inside,legal,cells,swordRays,warningCells,swordThreat,swordHitTime,lethalSwordDamage,near,front,dodge,planShadowDodge,protectStoryBoss,knockback,wallKnockback,finalStrikePlan,knockbackDuration,knockbackProgress,escapeRoute,panicEscapePlans,panicEscapePose,damageParts,damage,finalHp,create,transition});
 });

@@ -1,6 +1,6 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
-import './moyuan-story-rules.js?v=7';
+import './moyuan-story-rules.js?v=8';
 import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=4';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
@@ -12,7 +12,7 @@ load(portrait);load(sprite);load(cg);load('./assets/story/characters/player-male
 const ready=im=>im.complete&&im.naturalWidth>0;
 let state,story,busy=false,mode='move',facing=null,renderer,fx=[],frame=0,fxTimer=0,speechTimer=0,dialogueResolve=null,serial=0;
 const hero=()=>state.actors.find(a=>a.uid===UID),boss=()=>state.actors.find(a=>a.uid===M.ID);
-const live=()=>!busy&&!story.complete&&!renderer?.isAnimating;
+const live=()=>!busy&&!story.complete&&state?.status==='active'&&!renderer?.isAnimating;
 const say=text=>{$('message').textContent=text||'';};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
@@ -126,7 +126,20 @@ function drawFX(now){
    }else if(f.kind==='afterimage'){const q=tilePoint(d.at),im=images[sprite];if(ready(im)){ctx.globalAlpha=.55*opacity;ctx.drawImage(im,q.x-c*.59,q.y-c*.82,c*1.18,c*1.18);}smoke(q,c*.72,opacity*.65);}
    else if(f.kind==='trail'){const a=tilePoint(d.from),b=tilePoint(d.to),v=Math.min(1,age/T.dash);for(let i=0;i<28;i++){const k=i/27*v,q={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};smoke(q,c*(.12+.4*i/27),opacity*(.13+.46*i/27));}ctx.strokeStyle='rgba(22,16,27,'+(opacity*.65)+')';ctx.lineWidth=c*.09;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+(b.x-a.x)*v,a.y+(b.y-a.y)*v);ctx.stroke();}
    else if(f.kind==='slash'){const q=tilePoint(d.at),a=d.dir*Math.PI/4;ctx.translate(q.x,q.y);ctx.rotate(a);const l=c*2.6;ctx.globalAlpha=opacity;ctx.fillStyle='#100c16';ctx.strokeStyle='#786879';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-l/2,-c*.08);ctx.quadraticCurveTo(0,-c*.36,l/2,0);ctx.quadraticCurveTo(0,c*.22,-l/2,-c*.08);ctx.fill();ctx.stroke();}
-   else if(f.kind==='swords'){const q=tilePoint(d.at);for(let i=0;i<8;i++){const age2=age-i*T.swordGap;if(age2<0)continue;const a=i*Math.PI/4,dx=Math.cos(a),dy=Math.sin(a),reach=Math.max(Math.abs((renderer.ox-q.x)/ (Math.abs(dx)<.001?1:dx)),Math.abs((renderer.oy-q.y)/(Math.abs(dy)<.001?1:dy)),Math.hypot(state.width,state.height)*c)+c;const v=Math.min(1,age2/T.swordFlight);const x=q.x+dx*reach*(1-v),y=q.y+dy*reach*(1-v);if(v<1){for(let j=1;j<7;j++)smoke({x:x+dx*c*j*.19,y:y+dy*c*j*.19},c*.16,(1-j/7)*.6);blade(x,y,a+Math.PI,c*1.1,1);}else if(age2<T.swordFlight+T.swordFade){smoke(q,c*(.45+Math.min(1,(age2-T.swordFlight)/500)),Math.max(0,1-(age2-T.swordFlight)/T.swordFade)*.5);}}}
+   else if(f.kind==='swords'){
+     const q=tilePoint(d.at);
+     for(const ray of d.rays){
+       const age2=age-ray.index*T.swordGap;if(age2<0)continue;
+       const start=tilePoint(ray.start),dx=ray.direction.x,dy=ray.direction.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
+       const v=Math.min(1,age2/T.swordFlight),x=start.x+(q.x-start.x)*v,y=start.y+(q.y-start.y)*v;
+       if(v<1){
+         for(let j=1;j<7;j++)smoke({x:x+ux*c*j*.19,y:y+uy*c*j*.19},c*.16,(1-j/7)*.6);
+         blade(x,y,Math.atan2(-dy,-dx),c*1.1,1);
+       }else if(age2<T.swordFlight+T.swordFade){
+         smoke(q,c*(.45+Math.min(1,(age2-T.swordFlight)/500)),Math.max(0,1-(age2-T.swordFlight)/T.swordFade)*.5);
+       }
+     }
+   }
    else if(f.kind==='knockback-flight'){
      const a=tilePoint(d.from),b=tilePoint(d.to),v=M.knockbackProgress(Math.min(1,age/d.ms)),tail=Math.max(0,v-.32);
      const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len>0){
@@ -199,10 +212,22 @@ async function cross(){
 }
 async function swords(){
  const h=hero();await teleport(M.front(state,boss(),h,facing));
- const center=story.warning,hit=M.manhattan(h,center)<=4;
- addFx('swords',{at:center},T.swordFlight+7*T.swordGap+T.swordFade);
- const parts=M.damageParts(h.maxHp,.60,8);await wait(T.swordFlight);
- for(let i=0;i<8;i++){if(hit)applyDamage(parts[i]);if(i<7)await wait(T.swordGap);}
+ const center=story.warning,rays=M.swordRays(state,center),hitAt=M.swordHitTime(state,center,h);
+ const flightEnd=T.swordFlight+7*T.swordGap;
+ addFx('swords',{at:center,rays},flightEnd+T.swordFade);
+ if(hitAt!==null){
+   await wait(hitAt);
+   const lethal=M.lethalSwordDamage(h.hp);h.hp=lethal.hp;
+   addFx('number',{at:M.point(h),amount:lethal.damage},650);
+   addFx('impact',{at:M.point(h)},T.hitShake+200);
+   story={...story,phase:'defeated',warning:null,complete:true};
+   state.status='finished';state.winner='monster';state.finishReason='story-sword-defeat';
+   state.turnUid='';if(state.objective)state.objective.completed=false;
+   render();shake('wall-hit-shake');say('挑戰失敗');
+   // Finish the remaining sword effects without advancing the story or awarding victory.
+   await wait(Math.max(0,flightEnd-hitAt));return;
+ }
+ await wait(flightEnd);
  story.warning=null;advance('ready');newRound();
 }
 async function finale(){
@@ -226,7 +251,7 @@ async function end(){
  catch(e){say('演出中斷：'+e.message+'。請重新載入此頁重試。');console.error(e);}finally{busy=false;refresh();}
 }
 function charge(correct){if(!live())return;try{state=R.answer(state,UID,correct);preserveActive();render();if(!correct&&boss())speech(L.wrong);say('');}catch(e){say(e.message);}}
-function checkRun(old){if(!boss()||story.runSpoken)return;const h=hero();const outside=story.phase==='r3'&&story.warning&&M.manhattan(old,story.warning)<=4&&M.manhattan(h,story.warning)>4;const far=story.phase==='r4'&&M.square(h,boss())>M.square(old,boss());if(outside||far){story.runSpoken=true;speech(L.run);}}
+function checkRun(old){if(!boss()||story.runSpoken)return;const h=hero();const outside=story.phase==='r3'&&story.warning&&M.swordThreat(state,story.warning,old)&&!M.swordThreat(state,story.warning,h);const far=story.phase==='r4'&&M.square(h,boss())>M.square(old,boss());if(outside||far){story.runSpoken=true;speech(L.run);}}
 async function tile(p){
  if(!live())return;const h=hero(),old=M.point(h),before=boss()&&structuredClone(boss()),eventIds=new Set(state.events.map(e=>e.id));
  try{
