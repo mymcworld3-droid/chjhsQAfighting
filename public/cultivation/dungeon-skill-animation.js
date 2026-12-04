@@ -126,7 +126,7 @@ function buildSkill(uid,result,previous,next){
     const animation=globalThis.QATacticalAnimation;
     const temporal=timeline.segments.some(s=>s.time);
     const timing=result.skillId==='dragon-guard'?animation?.chainPace?.(scene):
-      temporal?animation?.paceScene?.(scene):
+      (temporal||result.skillId.startsWith('bow-'))?animation?.paceScene?.(scene):
       globalThis.QAWeaponEffects.meteorClock?.(scene)||globalThis.QAWeaponEffects.coreClock?.(scene);
     if(timing)Object.assign(scene,timing);
     {
