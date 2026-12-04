@@ -2746,6 +2746,25 @@ async function takeSoloQuestion({ isCurrent = () => true, onEmpty = () => {} } =
 
 window.QASoloQuestionQueue = Object.freeze({
     take: takeSoloQuestion,
+    // Publish only unanswered queued questions; the server validates every
+    // signed receipt or canonical bank ID and never trusts local answer data.
+    sparringBuffer() {
+        syncSoloQuestionCache();
+        if(currentUserData?.gameSettings?.sourceMode==='adaptive')return [];
+        return soloQuestionCache.getQueue().filter(q=>!q.recoveryOrigin&&!q.extendedPractice&&q.adaptive?.role!=='challenge')
+          .map(q=>q.bankQuestionId?{bankQuestionId:q.bankQuestionId}:q.soloProof?{proof:q.soloProof,question:q.data.q,options:q.data.opts}:null)
+          .filter(Boolean).slice(0,10);
+    },
+    async publishSparringBuffer(roomId,seatId) {
+        const uid=auth.currentUser?.uid;
+        if(!uid)return;
+        const items=window.QASoloQuestionQueue.sparringBuffer();
+        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);
+        try{
+            const response=await authenticatedMainFetch('/api/sparring/buffer',{method:'POST',body:JSON.stringify({roomId,seatId,items}),signal:controller.signal});
+            if(!response.ok)throw Error('切磋題目緩衝尚未同步');
+        }finally{clearTimeout(timer);}
+    },
     isCurrent(quiz) {
         syncSoloQuestionCache();
         return !!quiz && soloDraws.get(quiz) === soloCacheRevision && !!auth.currentUser?.uid;

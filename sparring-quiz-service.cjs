@@ -58,6 +58,7 @@ function save(tx,c,now){
 function scopeOf(user){const scope=Scope.snapshot(user);return {scope,scopeKey:Scope.key(scope)};}
 function matching(p,context){return p.lease?.id===context.leaseId&&p.lease.scopeKey===context.scopeKey;}
 const SharedScope=require('./sparring-shared-scope.cjs');
+const Buffers=require('./sparring-question-buffer.cjs');
 const sharedWaiters=new WeakMap();
 const sharedKey=(id,round,slot)=>[id,round,slot].join(':');
 function wakeShared(db,key){for(const done of sharedWaiters.get(db)?.get(key)||[])done();}
@@ -118,6 +119,17 @@ async function prepare(db,uid,input,{clock=Date.now,wait=true,waitMs=5000}={}){
         if(prefetch)return {pending:{preloaded:false}};
         if((lease.uid===uid&&!lease.prefetch)||!wait)fail('共同題目正在產生中',429);
         return {waiting:sharedKey(input.matchId,s.round,slot),round:s.round,slot};
+      }
+      const history=[...new Set([...pool.questions.filter(Boolean).map(q=>q.q),...s.players.flatMap(x=>x.history)])].slice(-24);
+      const cached=await Buffers.draw(tx,db,{...c,now},history);
+      if(cached){
+        const opts=[cached.correct,...cached.wrong];
+        for(let i=opts.length-1;i>0;i--){const j=crypto.randomInt(i+1);[opts[i],opts[j]]=[opts[j],opts[i]];}
+        const shared={id:crypto.randomUUID(),q:cached.q,opts,answerIndex:opts.indexOf(cached.correct),explanation:cached.exp,subject:cached.subject,topic:cached.topic,difficulty:cached.difficulty,scopeKey:pool.scopeKey};
+        pool.questions[slot]=shared;pool.leases[slot]=null;
+        s.bufferUsed=[...new Set([...(s.bufferUsed||[]),Buffers.fingerprint(shared.q)])].slice(-120);
+        const pending=prefetch?{preloaded:true}:attachShared(p,shared,s);
+        s.revision++;save(tx,c,now);return {pending};
       }
       const rateRef=ref(db,'sparringRateLimits',hash([uid,'quiz-generate'])),rate=await get(tx,rateRef),window=Math.floor(now/60000);
       const count=rate?.window===window?Number(rate.count)||0:0;

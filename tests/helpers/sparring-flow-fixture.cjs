@@ -18,6 +18,7 @@ async function createFixture(){
   const verify=async req=>(await verifyToken(String(req.get('authorization')||'').replace(/^Bearer /,''))).uid;
   require('../../d1-browser-api.cjs').registerD1BrowserApi(app,{env:{GAME_DATA_BACKEND:'d1'},resolve:()=>({auth:{verifyIdToken:verifyToken}}),store:role=>stores[role]});
   app.get('/api/sparring/capabilities',async(req,res)=>{try{await verify(req);res.json({enabled:true,powerModes:['fair'],pilot:false,websocket:true});}catch(_){res.sendStatus(401);}});
+  app.post('/api/sparring/buffer',require('../../sparring-room-api.cjs').createBufferHandler({enabled:true,resolveA:()=>({db}),verify}));
   app.post('/api/sparring/room',require('../../sparring-room-api.cjs').createHandler({enabled:true,resolveA:()=>({db}),verify}));
   for(const action of ['state','answer','command'])app.post('/api/sparring/quiz/'+action,require('../../sparring-quiz-api.cjs').createHandler(action,{enabled:true,resolveA:()=>({db}),verify}));
   for(const action of ['state','move','attack'])app.post('/api/sparring/realtime/'+action,require('../../sparring-realtime-api.cjs').createHandler({action,enabled:true,resolveA:()=>({db}),verify}));

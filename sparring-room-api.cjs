@@ -68,13 +68,23 @@ function createCapabilitiesHandler({enabled=S.ENABLED,resolveA=()=>playerReposit
     }catch(_){return off();}
   };
 }
+function createBufferHandler({enabled=S.ENABLED,resolveA=()=>playerRepository.resolve(),verify=req=>verifyMainIdentity(req,{resolveA}),publish=require('./sparring-question-buffer.cjs').publish}={}){
+  return async(req,res)=>{
+    res.set?.('Cache-Control','private, no-store');
+    if(!enabled)return res.status(404).json({ok:false,error:'玩家切磋尚未開放'});
+    try{const uid=await verify(req);return res.json({ok:true,...await publish(resolveA().db,uid,req.body)});}
+    catch(e){const status=Number.isInteger(e?.status)&&e.status>=400&&e.status<500?e.status:503;return res.status(status).json({ok:false,error:status===503?'題目緩衝暫時無法同步':e.message});}
+  };
+}
 function register(app,{hub=null}={}){
   app.get('/api/sparring/capabilities',createCapabilitiesHandler());
   app.post('/api/sparring/room',createHandler({hub}));
+  app.post('/api/sparring/buffer',createBufferHandler());
   app.post('/api/sparring/stream',createStreamHandler());
 }
 module.exports=register;
 module.exports.createHandler=createHandler;
+module.exports.createBufferHandler=createBufferHandler;
 module.exports.createStreamHandler=createStreamHandler;
 
 module.exports.createCapabilitiesHandler=createCapabilitiesHandler;

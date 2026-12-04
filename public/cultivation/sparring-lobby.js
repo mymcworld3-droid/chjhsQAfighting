@@ -18,7 +18,7 @@ export function previewSettings(input={}){
 }
 const labels=s=>Object.entries(options).map(([key,values])=>values.find(([id])=>id===(s[key]??DEFAULT_SETTINGS[key]))[1]);
 const rules=s=>s.battleMode==='turnBased'
-  ?'每輪雙方答相同兩題，題目僅取學習範圍交集；沒有交集時需調整範圍。先完成者先行動。答對 +4、答錯 +1；每人行動 30 秒，後手答題倒數 50 秒。'
+  ?'每輪雙方答相同兩題，優先從雙方待答題目緩衝合併隨機抽取；不足時依共同範圍補題。先完成者先行動。答對 +4、答錯 +1；每人行動 30 秒，後手答題倒數 50 秒。'
   :'不用答題；雙方同時行動，初始與上限體力 10，每秒恢復 1 點，單場 180 秒。';
 const tabs={lobby:'切磋大廳',friends:'好友',history:'對戰紀錄'};
 const fieldNames={visibility:'房間類型',battleMode:'戰鬥方式',powerMode:'戰力設定',mapId:'戰場',series:'賽制'};
@@ -266,6 +266,13 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     if(liveSync&&!reads.has(request.action)){stopRestore();if(inviteRequest){inviteRequest.abort();inviteRequest=null;inviteQueued=false;inviteDirty=true;}}
     busy=true;updateBusy();
     try{
+      if(room?.settings?.battleMode==='turnBased'&&
+        (request.action==='ready'&&request.payload.ready||['start','rematch-offer','rematch-accept'].includes(request.action))){
+        // HTTP carries full signed receipts; do not put these into the small
+        // WebSocket room RPC. A failed upload must not lock the lobby.
+        try{await win.QASoloQuestionQueue?.publishSparringBuffer?.(request.payload.roomId,request.payload.seatId);}catch(_){}
+        if(token!==generation||!sameOwner())return;
+      }
       const result=await roomService(request.action,request.payload);
       if(token!==generation||!sameOwner())return;
       if(request===pending)pending=null;
