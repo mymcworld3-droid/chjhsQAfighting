@@ -34,7 +34,7 @@
     const n=dist(origin,aim),d=direction(origin,aim),aligned=origin.x===aim.x||origin.y===aim.y;
     if(sk.kind==='guard')return same(origin,aim)?{aim:point(aim),cells:area(board,origin,sk.radius,square),direction:d}:null;
     if(n<(sk.minRange||1)||n>sk.range)return null;
-    let cells,flight=[],arrows;
+    let cells,flight=[],arrows,paths;
     if(sk.kind==='ray'){
       if(!aligned)return null;
       flight=ray(board,origin,d,sk);
@@ -51,12 +51,22 @@
     }else if(sk.kind==='fan'){
       if(!aligned||!isCardinal(d))return null;
       if(sk.tipWidth){
-        // Directional T: four forward cells and three cells to each side
-        // of the fourth. Each destination must have an unobstructed path.
-        const tip=translate(origin,d,sk.range),perpendicular={x:-d.y,y:d.x};
-        const spine=Array.from({length:sk.range},(_,i)=>translate(origin,d,i+1));
-        const wings=Array.from({length:sk.tipWidth*2+1},(_,i)=>translate(tip,perpendicular,i-sk.tipWidth));
-        cells=unique([...spine,...wings]).filter(p=>G.open(board,p)&&G.segment(board,origin,p).valid);
+        // Rasterize three straight shots to the fourth tile and its two
+        // adjacent tiles. Stop each path independently at walls or edges.
+        const perpendicular={x:-d.y,y:d.x},w=sk.tipWidth;
+        const local={width:sk.range+1,height:2*w+1,blocked:()=>false};
+        paths=Array.from({length:2*w+1},(_,i)=>{
+          const offset=i-w,endpoint=translate(translate(origin,d,sk.range),perpendicular,offset);
+          const route=G.segment(local,{x:0,y:w},{x:sk.range,y:i}).cells.slice(1);
+          let prev=origin;const cells=[];
+          for(const q of route){
+            const next=translate(translate(origin,d,q.x),perpendicular,q.y-w);
+            if(G.collision(board,prev,{x:next.x-prev.x,y:next.y-prev.y}))break;
+            cells.push(next);prev=next;
+          }
+          return {endpoint,cells};
+        });
+        cells=unique(paths.flatMap(path=>path.cells));
       }else{
         const dirs=[G.rotate(d,-1),d,G.rotate(d,1)];
         cells=unique(dirs.flatMap(dir=>G.traceRay(board,origin,dir,sk.range).cells));
@@ -73,7 +83,7 @@
         cells=Array.from({length:sk.length},(_,i)=>translate(aim,perpendicular,i-Math.floor((sk.length-1)/2))).filter(p=>G.open(board,p));
       }else return null;
     }
-    return {aim:point(aim),direction:d,side:side===-1?-1:1,flight,cells:unique(cells),...(arrows?{arrows}:{})};
+    return {aim:point(aim),direction:d,side:side===-1?-1:1,flight,cells:unique(cells),...(arrows?{arrows}:{}),...(paths?{paths}:{})};
   }
   function plans(board,origin,sk){
     const aims=[],byAim={},all=[];

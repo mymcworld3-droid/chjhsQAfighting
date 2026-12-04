@@ -22,7 +22,7 @@
     bow('bow-volley','萬箭靈弓','築基',[
       skill('bow-volley-first','連珠矢','ray',2,5,.85,{hits:3,provisional:true}),
       skill('bow-volley-second','分光箭','fan',3,3,1.15,{hits:5,provisional:true}),
-      skill('bow-volley-ten','萬箭齊發','fan',5,4,1.75,{hits:10,slow:1,nextTurnBowBuff:true,tipWidth:3})]),
+      skill('bow-volley-ten','萬箭齊發','fan',5,4,1.75,{hits:10,slow:1,nextTurnBowBuff:true,tipWidth:1})]),
     bow('bow-star','牽星靈弓','築基',[
       skill('bow-star-pull','引星矢','ray',2,6,.8,{firstOnly:true,pull:2}),
       skill('bow-star-side','移星換軌','ray',3,5,1.1,{firstOnly:true,side:2}),

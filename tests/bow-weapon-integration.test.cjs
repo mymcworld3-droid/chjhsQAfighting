@@ -118,11 +118,12 @@ test('volley buff queues in both adapters and next owner turn gives discounted b
  assert.equal(discounted.result.hits[0].slow,1);
 });
 
-test('ten-arrow T range agrees between tactical and dungeon for far side target',()=>{
- const enemy=p(9,9),aim=p(9,6),volley=sk('bow-volley-ten');
+test('ten-arrow three-path range agrees between tactical and dungeon for a side target',()=>{
+ const enemy=p(7,7),aim=p(9,6),volley=sk('bow-volley-ten');
  const s=trial(enemy),out=R.previewCast(s,s.actors[0],volley,aim);
  const {room,map}=dungeon(enemy),cast=D.resolveCast(room,'u',map,volley,{target:aim,seq:1,base:100});
  assert.equal(out.cells.length,10);assert.deepEqual(out.cells,cast.cells);
+ assert.deepEqual(out.bowPlan.paths,cast.result.bowPlan.paths);
  assert.equal(out.hits.length,10);assert.equal(cast.result.hits.length,10);
  assert.equal(cast.result.hits.filter(h=>h.slow).length,1);
 });

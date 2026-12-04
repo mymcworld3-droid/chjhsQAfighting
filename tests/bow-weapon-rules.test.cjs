@@ -136,26 +136,32 @@ test('empowered trap snapshots slow at cast even after buff expires',()=>{
  assert.equal(hit.slow,1);
 });
 
-test('ten-arrow volley is a directional T in all four orientations, clipped by walls and map edges',()=>{
+test('ten-arrow volley covers three paths to fourth tile and its immediate neighbors',()=>{
  const sk=skill('bow-volley-ten'),origin=p(5,5);
- assert.equal(sk.range,4);assert.equal(sk.tipWidth,3);
+ assert.equal(sk.range,4);assert.equal(sk.tipWidth,1);
  for(const d of G.CARDINAL){
    const tip=p(origin.x+4*d.x,origin.y+4*d.y),side=p(-d.y,d.x);
    const plan=B.selected(board(),origin,sk,tip);
    const expected=[1,2,3,4].map(n=>p(origin.x+n*d.x,origin.y+n*d.y));
-   for(let n=-3;n<=3;n++)if(n)expected.push(p(tip.x+n*side.x,tip.y+n*side.y));
+   for(const n of [2,3,4])for(const sign of [-1,1])expected.push(p(origin.x+n*d.x+sign*side.x,origin.y+n*d.y+sign*side.y));
    assert.deepEqual(plan.cells.map(G.key).sort(),expected.map(G.key).sort());
-   const lateral=p(tip.x+3*side.x,tip.y+3*side.y);
+   assert.equal(plan.paths.length,3);
+   assert.deepEqual(plan.paths.map(r=>r.endpoint),[-1,0,1].map(n=>p(tip.x+n*side.x,tip.y+n*side.y)));
+   const lateral=p(tip.x+side.x,tip.y+side.y);
    assert.equal(B.hitIntents(plan,sk,origin,[actor('wing',lateral.x,lateral.y)]).length,10);
    assert.equal(B.selected(board(),origin,sk,lateral),null);
+   const shared=p(origin.x+d.x,origin.y+d.y);
+   assert.equal(B.hitIntents(plan,sk,origin,[actor('shared',shared.x,shared.y)]).length,10);
  }
- const nearWall=board([p(7,5),p(9,8)]);
- const plan=B.selected(nearWall,origin,sk,p(6,5));
- assert.equal(plan.cells.some(q=>G.key(q)===G.key(p(7,5))),false);
- assert.equal(plan.cells.some(q=>G.key(q)===G.key(p(9,5))),false);
- assert.equal(plan.cells.some(q=>G.key(q)===G.key(p(9,8))),false);
- const edge=B.selected(board(),p(5,1),sk,p(9,1));
- assert.equal(edge.cells.length,8);assert.ok(edge.cells.every(q=>G.open(board(),q)));
+ const nearWall=board([p(7,6)]);
+ const plan=B.selected(nearWall,origin,sk,p(9,5));
+ assert.equal(plan.cells.some(q=>G.key(q)===G.key(p(7,6))),false);
+ assert.equal(plan.cells.some(q=>G.key(q)===G.key(p(9,6))),false);
+ assert.equal(plan.cells.some(q=>G.key(q)===G.key(p(9,4))),true);
+ const edge=B.selected(board(),p(5,0),sk,p(9,0));
+ assert.equal(edge.cells.length,7);assert.ok(edge.cells.every(q=>G.open(board(),q)));
+ const frontEdge=B.selected(board(),p(9,5),sk,p(11,5));
+ assert.ok(frontEdge.cells.every(q=>G.open(board(),q)));assert.equal(frontEdge.cells.length,4);
  const other=skill('bow-volley-second');
  assert.equal(B.selected(board(),origin,other,p(8,5)).cells.length,9);
 });
