@@ -2260,6 +2260,7 @@ class DungeonMapView{
     const paintEffects=(context,view,above)=>{
       const renderer=globalThis.QATacticalSkillEffects;
       if(!above)for(const crater of craters){if(crater.rays)W?.drawTimeScars?.(context,crater,view);else W?.drawMeteorCrater?.(context,crater,view);}
+      if(!above)globalThis.QABowEffects?.drawZones(context,this.room?.bowState,[...visualMembers.map(m=>({uid:m.uid,...m.position,hp:m.battleHealth})),...this.creatures().map(e=>({uid:e.id,...e.position,hp:e.battleHealth}))],{...view,width:m.width,height:m.height},now,reduceMotion);
       if(!above)globalThis.QAWeaponEffects?.drawObjects(context,this.room?.weaponObjects,visualMembers.map(m=>({uid:m.uid,...m.position})),{...view,width:m.width,height:m.height},now,{reduced:reduceMotion,coreEffects:W?.coreEffectTiles?.(scenes.map(q=>q.scene))||[],blocked:p=>m.tiles[p.y*m.width+p.x]===0,summoningOwners:scenes.filter(q=>q.scene.skill==='mirror-summon').map(q=>q.scene.actor),timeBirths:scenes.flatMap(q=>q.scene.weaponTimeline?.segments.filter(s=>s.timeBirth).map(s=>({uid:q.scene.actor,...(s.timeBirthAt||s.origin)}))||[])});
       for(const {scene,p} of scenes){
         try{
