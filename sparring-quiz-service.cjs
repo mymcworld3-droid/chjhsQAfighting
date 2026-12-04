@@ -228,7 +228,7 @@ function normalizeCommand(input){
     if(type==='manual'){
       if(typeof input.skillId!=='string'||!/^[a-z0-9-]{1,64}$/.test(input.skillId))fail('技能無效',400);
       command.skillId=input.skillId;
-      if(input.skillId==='weave-thread'){if(!point(input.first))fail('第一端點無效',400);command.first={x:input.first.x,y:input.first.y};}
+      if(input.skillId==='weave-thread'||input.skillId==='bow-star-side'){if(!point(input.first))fail('第一端點無效',400);command.first={x:input.first.x,y:input.first.y};}
       else if(Object.hasOwn(input,'first'))fail('技能不接受第一端點',400);
     }else if(['skillId','first'].some(k=>Object.hasOwn(input,k)))fail('指令不接受技能參數',400);
   }
