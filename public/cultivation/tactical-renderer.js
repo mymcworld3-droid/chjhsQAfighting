@@ -4,6 +4,7 @@ import './weapon-effects.js?v=20261202-time-straight-v1';
 import './weapon-geometry.js';
 import './bow-weapon-catalog.js';
 import './bow-weapon-rules.js';
+import './bow-weapon-effects.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js?v=20261129-skill-balance-v2';
 import './manual-rules.js?v=20261129-skill-balance-v2';
@@ -27,7 +28,7 @@ import './tactical-seal-ranges.js?v=20261119-seal-ranges-v1';
 import './tactical-seal-targeting.js?v=20261119-seal-target-v1';
 import './tactical-objective-visuals.js?v=20261119-objective-vfx-v1';
 const R=globalThis.QATactical;
-const attackSkill=(actor,mode)=>mode.startsWith('manual:')?(R.manualSkillFor(actor,mode.slice(7))||R.basicFor(actor)):R.basicFor(actor);
+const attackSkill=(actor,mode)=>mode.startsWith('manual:')?(R.manualSkillFor(actor,mode.slice(7))||(actor?.uid==='practice-player'?R.bowPracticeSkill?.(mode.slice(7)):null)||R.basicFor(actor)):R.basicFor(actor);
 const A=globalThis.QATacticalAnimation;
 const SkillEffects=globalThis.QATacticalSkillEffects;
 const Camera=globalThis.QATacticalCamera;
@@ -1068,6 +1069,7 @@ export class TacticalRenderer{
     }):scene?A.sample(scene,progress):s.actors;
     for(const crater of craters)W?.drawMeteorCrater?.(c,crater,{ox,oy,cell,width:s.width,height:s.height});
     for(const scar of timeScars)W?.drawTimeScars?.(c,scar,{ox,oy,cell,width:s.width,height:s.height});
+    globalThis.QABowEffects?.drawZones(c,s.bowState,actors,{ox,oy,cell,width:s.width,height:s.height},now,reduced);
     globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,coreEffects:W?.coreEffectTiles?.(activeScenes)||[],blocked:p=>R.blocked(s,p),summoningOwners:activeScenes.filter(q=>q.skill==='mirror-summon').map(q=>q.actor),timeBirths:activeScenes.flatMap(scene=>scene.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...(q.timeBirthAt||q.origin)}))||[])});
     if(realtime){for(const q of concurrent)this.drawEffect(q,A.playbackProgress(q,now-q.started),false);}
     else if(scene)this.drawEffect(scene,progress,false);
