@@ -64,7 +64,7 @@ test('final strike aligns attacker, player, wall and follow-up on one cardinal a
    assert.equal(Math.abs(d.x)+Math.abs(d.y),1);
    assert.deepEqual(plan.origin,{x:p.x-d.x,y:p.y-d.y});
    assert.deepEqual(plan.follow,{x:plan.hit.end.x-d.x,y:plan.hit.end.y-d.y});
-   for(const q of plan.hit.route){assert.equal((q.x-p.x)*d.y-(q.y-p.y)*d.x,0);}
+   for(const q of plan.hit.route){assert.equal(Math.abs((q.x-p.x)*d.y-(q.y-p.y)*d.x),0);}
    assert.equal(plan.hit.collision,'boundary');assert.ok(plan.hit.route.length>1);
  }
 });
