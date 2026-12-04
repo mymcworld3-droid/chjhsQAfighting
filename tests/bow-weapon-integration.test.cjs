@@ -13,8 +13,8 @@ function dungeon(enemy,blocks=[]){
  const map={width:13,height:13,tiles:Array(169).fill(1)};for(const q of blocks)map.tiles[q.y*13+q.x]=0;
  return {map,room:{status:'assembled',battleAppliedTick:1,members:{u:{uid:'u',position:origin,battleHealth:10000,explorationStamina:10}},enemies:[{id:'e',kind:'wolf',position:enemy,battleHealth:1000,battleMaxHealth:1000}]}};
 }
-test('unreleased bows are not authorized by the formal manual catalog',()=>{
- for(const b of C.BOOKS){assert.equal(M.BY_BOOK[b.id],undefined);for(const s of b.skills)assert.equal(M.BY_SKILL[s.id],undefined);}
+test('bow authorization agrees with the release gate',()=>{
+ for(const b of C.BOOKS){assert.equal(M.BY_BOOK[b.id],C.RELEASED?b:undefined);for(const s of b.skills)assert.equal(M.BY_SKILL[s.id],C.RELEASED?s:undefined);}
 });
 test('piercing geometry and damage agree between tactical preview and dungeon cast',()=>{
  const id='bow-cloud-pierce',enemy=p(9,6),walls=[p(7,6)];
