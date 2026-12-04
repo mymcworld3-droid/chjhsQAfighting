@@ -1,5 +1,6 @@
 import './weapon-presentation.js';
 import './daily-meditation-rewards.js';
+import './bow-weapon-catalog.js';
 import './manual-rules.js?v=20261125-native-main-cultivation-v1';
 import {bookArt,skillArt} from './manual-art.js';
 import {renderManualHero} from './manual-hero-view.js?v=20261203-mastery-bonus-100';
@@ -643,7 +644,7 @@ function boot(){
     }
     if(button.dataset.manualCollectionFilter){
       const filter=button.dataset.manualCollectionFilter;
-      if(['all','sword','body'].includes(filter)){
+      if(['all','sword','body','bow'].includes(filter)){
         libraryFilter=filter;
         paint();root?.querySelector('.manual-book-grid')?.scrollTo?.({left:0,behavior:'auto'});
       }
