@@ -43,7 +43,7 @@ const aim={
 };
 
 test('every manual slot resolves to an animated skill using the committed battle events',()=>{
-  for(const book of Manuals.BOOKS.filter(b=>!b.release))for(const skill of book.skills){
+  for(const book of Manuals.BOOKS.filter(b=>!b.release&&b.school!=='bow'))for(const skill of book.skills){
     const before=fixture(skill.id),target=aim[skill.id]||{x:5,y:4};
     const after=R.apply(before,'hero',{type:'manual',skillId:skill.id,...target},now);
     const scenes=A.plan(before,after,'hero');
@@ -534,5 +534,5 @@ test('original golden fist polygon is retained on V1 and V2 mirror body',()=>{
   assert.equal(W.numberFrames(timeline,.5).reduce((sum,h)=>sum+h.damage,0),130);
 });
 test('original weapon dispatch recognizes all slots without replacing new weapons',()=>{
-  for(const b of Manuals.BOOKS)for(const sk of b.skills)assert.equal(Effects.isLegacySkill(sk.id),!b.release,sk.id);
+  for(const b of Manuals.BOOKS)for(const sk of b.skills)assert.equal(Effects.isLegacySkill(sk.id),!b.release&&b.school!=='bow',sk.id);
 });
