@@ -1045,7 +1045,7 @@ function createHandler({
           const reset=closed&&room.status==='assembled'?{
             battleClockVersion:null,battleStartedAtMs:null,
             battleAppliedTick:0,battleAppliedAtMs:null,assembledAtMs:null,
-            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} )
+            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]},bowEvents:[]}:{})
           }:{};
           const votes={...(room.bossPortalReady?.votes||{})};
           delete votes[uid];
