@@ -226,7 +226,8 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
   if(bow()?.supports(sk)){
     if(!bowPlan)throw fail('請選擇合法弓箭目標及位移方向',409);
     cells=bowPlan.cells;
-    const rules=bow(),initial=rules.hitIntents(bowPlan,sk,origin,enemies.filter(e=>healthy(e)>0),{state:bowState,owner:uid});
+    const rules=bow();bowState=rules.timed(bowState,room.battleAppliedTick||0,10);
+    const initial=rules.hitIntents(bowPlan,sk,origin,enemies.filter(e=>healthy(e)>0),{state:bowState,owner:uid});
     const eligible=new Set(initial.map(h=>h.uid)),hitIds=new Set(),bowMoves=[];let bowPhase=0;
     const applyHit=h=>{
       const e=enemies.find(e=>e.id===h.uid);if(!e||healthy(e)<=0)return;
@@ -250,6 +251,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     if(sk.groupPull){bowPhase=1;rules.hitIntents(bowPlan,sk,origin,remaining.filter(e=>healthy(e)>0),{state:bowState,owner:uid,phase:'final'}).forEach(applyHit);}
     bowTimeline=rules.timeline(bowPlan,sk,origin,hits.map(h=>({uid:h.enemyId,damage:h.damage,absorbed:h.shieldDamage||0,cell:h.cell,beat:h.beat})),bowMoves);
     if(sk.zone||sk.kind==='trap'||sk.kind==='guard')bowState=rules.install(bowState,bowPlan,sk,{owner:uid,team:'player',castId:uid+':'+seq,attack:base,origin,initialHitIds:[...hitIds]});
+    bowState=rules.timed(bowState,room.battleAppliedTick||0,10);
   }else if(gravitySelection){
     if(!gravityPlan)throw fail(gravitySelection.reason,409);
     cells=gravityPlan.cells;
