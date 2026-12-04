@@ -14,8 +14,8 @@ module.exports=async function({make,db,rooms,assert,path,output,bowCandidate=fal
   const op=()=> 'b20-browser-'+(++serial);
   const run=(uid,action,data={})=>rooms.perform(db,uid,{action,...(action==='status'?{}:{operationId:op()}),...data});
   try{
-    const books=bowCandidate?M.BOOKS.filter(b=>b.school==='bow'):M.BOOKS;
-    assert.equal(M.BOOKS.length,bowCandidate?18:12);assert.equal(books.flatMap(b=>b.skills).length,bowCandidate?18:36);
+    const books=M.BOOKS.filter(b=>bowCandidate?b.school==='bow':b.school!=='bow');
+    assert.equal(M.BOOKS.length,12+(M.RELEASE_BOW_WEAPONS?6:0));assert.equal(books.flatMap(b=>b.skills).length,bowCandidate?18:36);
     for(const v of [x,y])await v.evaluate(async()=>{
       const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261203-sparring-event-clock');
       const original=TacticalRenderer.prototype.drawEffect;
