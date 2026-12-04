@@ -332,6 +332,7 @@ async function startFormal(){
   delete state.bowState;delete state.weaponObjects;delete state.pveMetrics;
   Object.assign(hero(),{actions:0,attacks:0,questions:0,guard:0,counter:0,slow:0});
   $('stage-title').textContent=source.trial?.title||'第 '+source.trial?.stage+' 關';
+  const title='問道試煉 · 第 '+(source.trial?.stage||1)+' 關';document.title=title;document.querySelector('.brand h1').textContent=title;
   const choices=$('skill');choices.replaceChildren();
   for(const id of hero().manualSkills||[]){const skill=R.manualSkillFor(hero(),id);if(skill)choices.add(new Option(skill.name,id));}
   if(!choices.options.length)choices.add(new Option('普通攻擊','basic'));

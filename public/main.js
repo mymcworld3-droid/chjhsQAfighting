@@ -221,7 +221,7 @@ async function loadXiuxianFeaturesSafely() {
       } else if (modulePath === './cultivation/friend-requests.js') {
         loadedModule = await import(`${modulePath}?v=20261202-d1-realtime-v1`);
       } else if (modulePath === './cultivation/tactical-combat.js') {
-        loadedModule = await import(`${modulePath}?v=20261202-shared-quiz-v1`);
+        loadedModule = await import(`${modulePath}?v=20261204-moyuan-after-clear-v1`);
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261125-stone-reward-icon-v2`);
       } else if (modulePath === './cultivation/home-wireframe.js') {

@@ -21,3 +21,49 @@ test('formal scene reuses cleared map and real verified questions, not the previ
  assert.match(s,/if\(formal\)await saveFormal\(\)/);
  assert.match(s,/\$\('wrong'\)\.hidden=true/);
 });
+
+// Exercise the real authenticated repository lifecycle, not only source strings.
+test('actual clear, re-entry, verified charge and completion retain original stage reward',async()=>{
+ const api=require('../tactical-combat-api.cjs').__test,{database}=require('./helpers/tactical-db.cjs');
+ const db=database(),now=Date.now(),s=await api.start(db,'u1',{mode:'pve'},now);
+ const raw=db.records.get(api.ROOMS+'/'+s.id),player=raw.actors[0],enemy=raw.actors[1];
+ Object.assign(player,{x:1,y:3,stamina:4,correct:1,answered:1});Object.assign(enemy,{x:2,y:3,hp:1});raw.blocks=[];
+ const clear=await api.command(db,'u1',{roomId:s.id,revision:0,requestId:'moyuan-clear-001',type:'attack',x:2,y:3},now);
+ assert.equal(clear.status,'finished');assert.equal(clear.moyuanPending,true);assert.equal(clear.nextStage,2);
+ const pointer=()=>db.records.get(api.PLAYERS+'/u1'),gold=()=>db.records.get('users/u1').stats.gold;
+ const savedGold=gold();assert.equal(pointer().moyuanStoryV1.sourceRoomId,s.id);
+ assert.equal((await api.start(db,'u1',{mode:'pve',moyuanStory:true},now)).id,s.id);
+ await assert.rejects(api.moyuanBegin(db,'u2',{sourceRoomId:s.id},now),/沒有待播放/);
+ const first=await api.moyuanBegin(db,'u1',{sourceRoomId:s.id},now),second=await api.moyuanBegin(db,'u1',{sourceRoomId:s.id},now);
+ assert.notEqual(first.quizRoomId,second.quizRoomId);assert.equal(db.records.get(api.ROOMS+'/'+first.quizRoomId).status,'finished');
+ assert.equal(second.scene.id,s.id);assert.deepEqual(second.scene.blocks,clear.blocks);
+ const roomId=second.quizRoomId;
+ await assert.rejects(api.moyuanStep(db,'u1',{roomId},true,now),/尚未完成/);
+ await assert.rejects(api.command(db,'u1',{roomId,requestId:'moyuan-invalid-001',type:'leave'},now),/不可執行一般戰鬥指令/);
+ const expected=await api.prepareQuestion(db,'u1',roomId,now);
+ const question=await api.commitQuestion(db,'u1',expected,{q:'1+1=?',correct:'2',wrong:['1','3','4'],exp:'1+1=2'},now);
+ const answer=await api.answer(db,'u1',{roomId,questionId:question.id,choice:question.opts.indexOf('2'),timeTaken:1},now);
+ assert.equal(answer.review.correct,true);assert.equal(answer.status,'active');assert.equal(gold(),savedGold);
+ await api.moyuanStep(db,'u1',{roomId,round:3},false,now);
+ await api.moyuanStep(db,'u1',{roomId,round:4},false,now);
+ assert.equal((await api.moyuanStep(db,'u1',{roomId},true,now)).seen,true);
+ assert.equal((await api.moyuanStep(db,'u1',{roomId},true,now)).seen,true);
+ assert.equal(pointer().moyuanStoryV1.completedAtMs,now);assert.equal(gold(),savedGold);assert.equal(pointer().trial.stage,2);
+ assert.equal(db.records.get(api.ROOMS+'/'+s.id).moyuanPending,false);
+ const after=await api.start(db,'u1',{mode:'pve',moyuanStory:true},now);
+ assert.equal(after.trial.stage,2);assert.notEqual(after.id,s.id);
+});
+test('existing advanced account receives the story on its next current-stage clear',async()=>{
+ const api=require('../tactical-combat-api.cjs').__test,{database}=require('./helpers/tactical-db.cjs');
+ const db=database(),now=Date.now(),seed='0123456789abcdef0123456789abcdef';
+ db.records.set(api.PLAYERS+'/u1',{trial:{version:1,seed,stage:12,best:11}});
+ const s=await api.start(db,'u1',{mode:'pve',moyuanStory:true},now);
+ assert.equal(s.trial.stage,12);assert.equal(s.moyuanPending,undefined);
+ const raw=db.records.get(api.ROOMS+'/'+s.id);Object.assign(raw,{status:'finished',winner:'player',finishReason:'objective'});Object.assign(raw.actors[0],{answered:1,correct:1});
+ await db.runTransaction(async tx=>{await api.settle(tx,db,raw);tx.set(db.collection(api.ROOMS).doc(s.id),raw);});
+ assert.equal(raw.moyuanPending,true);
+ const progress=db.records.get(api.PLAYERS+'/u1').moyuanStoryV1;
+ assert.equal(progress.stage,12);assert.equal(progress.sourceRoomId,s.id);
+ const resume=await api.start(db,'u1',{mode:'pve',moyuanStory:true},now);
+ assert.equal(resume.id,s.id);assert.equal(resume.trial.stage,12);
+});
