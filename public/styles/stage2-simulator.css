@@ -10,3 +10,8 @@
 @keyframes riftCutShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,0)}}
 @keyframes riftSettleShake{0%,100%{transform:translate(0,0)}15%{transform:translate(6px,-5px)}35%{transform:translate(-5px,4px)}55%{transform:translate(3px,-2px)}75%{transform:translate(-1px,1px)}}
 @media(prefers-reduced-motion:reduce){.stage2-canvas.rift-cut-shake,.stage2-canvas.rift-settle-shake{animation:none}}
+
+/* Final blow: a stronger, damped collision distinct from the initial strike. */
+.stage2-canvas.wall-hit-shake{animation:wallHitShake 230ms ease-out both}
+@keyframes wallHitShake{0%,100%{transform:translate(0,0)}12%{transform:translate(-9px,6px)}27%{transform:translate(8px,-5px)}43%{transform:translate(-5px,3px)}59%{transform:translate(4px,-2px)}76%{transform:translate(-2px,1px)}90%{transform:translate(1px,0)}}
+@media(prefers-reduced-motion:reduce){.stage2-canvas.wall-hit-shake{animation:none}}

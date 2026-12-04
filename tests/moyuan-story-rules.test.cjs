@@ -5,3 +5,28 @@ test('Chebyshev dash, Manhattan warning, boundary clipping',()=>{const s=board()
 test('front and dodge respect terrain and actors',()=>{const s=board(),[p,b]=s.actors;const front=M.front(s,b,p,{x:1,y:0});assert.equal(M.square(front,p),1);assert(M.legal(s,front,b.uid));const escape=M.dodge(s,b,p,[{x:1,y:0}]);assert(M.legal(s,escape,b.uid));assert.notDeepEqual(escape,{x:1,y:0});});
 test('damage sums once per move; minimum 1 and final never heals',()=>{for(const hp of [1,7,999,1000,1234]){for(const [ratio,count] of [[.3,2],[.6,8]])assert.equal(M.damageParts(hp,ratio,count).reduce((a,b)=>a+b,0),Math.round(hp*ratio));assert.equal(M.damage(1,100),1);assert.equal(M.finalHp(1,hp),1);assert(M.finalHp(hp,hp)<=Math.max(1,Math.floor(hp*.1)));}});
 test('knockback respects obstacles and escape leaves map',()=>{const s=board(),[p,b]=s.actors;b.x=3;b.y=4;assert.equal(M.knockback(s,p,b,3).length,1);s.blocks=[];assert.equal(M.knockback(s,p,b,3).length,4);const route=M.escapeRoute(s,b);assert.equal(M.inside(s,route.at(-1)),false);});
+
+test('final knockback travels all the way to the first solid boundary in every cardinal direction',()=>{
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  const p={uid:'p',hp:1000,x:6,y:6},b={uid:M.ID,hp:1000,x:p.x-dx,y:p.y-dy};
+  const s={width:13,height:13,blocks:[],actors:[p,b]},hit=M.wallKnockback(s,p,b);
+  assert.equal(hit.route.length,7);assert.equal(hit.collision,'boundary');assert.deepEqual(hit.end,{x:6+6*dx,y:6+6*dy});assert.deepEqual(hit.direction,{x:dx,y:dy});
+  assert.ok(hit.route.every(q=>M.legal(s,q,p.uid)));assert.equal(p.x,6);assert.equal(p.y,6);
+ }
+});
+test('wall contact respects terrain and adjacent collision without crossing blocked cells',()=>{
+ const p={uid:'p',hp:1000,x:1,y:2},b={uid:M.ID,hp:1000,x:0,y:2};
+ const s={width:12,height:5,blocks:[{x:7,y:2}],actors:[p,b]};
+ let hit=M.wallKnockback(s,p,b);assert.deepEqual(hit.end,{x:6,y:2});assert.equal(hit.collision,'terrain');assert.equal(hit.contact.x,6.44);
+ s.blocks=[{x:2,y:2}];hit=M.wallKnockback(s,p,b);assert.equal(hit.route.length,1);assert.equal(hit.collision,'terrain');
+ s.blocks=[];s.actors.push({uid:'other',hp:1,x:4,y:2});hit=M.wallKnockback(s,p,b);assert.deepEqual(hit.end,{x:3,y:2});assert.equal(hit.collision,'actor');
+});
+test('knockback stays fast over a long distance and reaches the wall with nonzero incoming speed',()=>{
+ assert.equal(M.knockbackProgress(0),0);assert.equal(M.knockbackProgress(1),1);assert.ok(M.knockbackProgress(.5)>.5);assert.ok(1-M.knockbackProgress(.99)>.005);
+ assert.ok(M.knockbackDuration(1)<M.knockbackDuration(6));assert.ok(M.knockbackDuration(100)<=360);
+ const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+ const simulator=read('public/cultivation/stage2-simulator.js'),css=read('public/styles/stage2-simulator.css');
+ assert.match(simulator,/M\.wallKnockback\(state,h,b\);await launchToWall\(h,hit\);await teleport/);
+ assert.match(simulator,/addFx\('wall-impact'.*shake\('wall-hit-shake'\)/);
+ assert.match(css,/wallHitShake 230ms/);
+});

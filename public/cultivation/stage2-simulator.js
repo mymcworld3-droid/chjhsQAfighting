@@ -1,6 +1,6 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
-import './moyuan-story-rules.js?v=1';
+import './moyuan-story-rules.js?v=2';
 import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=3';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
@@ -69,7 +69,7 @@ function preserveActive(){if(!story.complete){state.status='active';state.winner
 function advance(signal){story=M.transition(story,signal);}
 function tilePoint(p){return {x:renderer.ox+(p.x+.5)*renderer.cell,y:renderer.oy+(p.y+.5)*renderer.cell};}
 function addFx(kind,data,duration){fx.push({kind,data,duration,start:performance.now()});if(fxTimer){clearTimeout(fxTimer);fxTimer=0;cancelAnimationFrame(frame);frame=requestAnimationFrame(drawFX);}}
-function shake(kind='shake'){if(reduce.matches)return;const wrap=canvas.parentElement;wrap.classList.remove('shake','rift-cut-shake','rift-settle-shake');void wrap.offsetWidth;wrap.classList.add(kind);}
+function shake(kind='shake'){if(reduce.matches)return;const wrap=canvas.parentElement;wrap.classList.remove('shake','rift-cut-shake','rift-settle-shake','wall-hit-shake');void wrap.offsetWidth;wrap.classList.add(kind);}
 function smoke(p,r,alpha){const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,Math.max(1,r));g.addColorStop(0,'rgba(17,13,23,'+alpha+')');g.addColorStop(.48,'rgba(69,63,74,'+(alpha*.7)+')');g.addColorStop(1,'rgba(92,87,99,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();}
 function blade(x,y,angle,length,opacity){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=opacity;const w=length*.075;ctx.fillStyle='#17131d';ctx.strokeStyle='#a69baa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-length*.48,-w);ctx.lineTo(length*.34,-w*.55);ctx.lineTo(length*.53,0);ctx.lineTo(length*.34,w*.55);ctx.lineTo(-length*.48,w);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#6c2d3a';ctx.fillRect(-length*.43,-.8,length*.77,1.6);ctx.fillStyle='#25212b';ctx.fillRect(-length*.55,-w*2,length*.06,w*4);ctx.fillRect(-length*.75,-w*.55,length*.21,w*1.1);ctx.restore();}
 function drawFX(now){
@@ -89,6 +89,25 @@ function drawFX(now){
    else if(f.kind==='trail'){const a=tilePoint(d.from),b=tilePoint(d.to),v=Math.min(1,age/T.dash);for(let i=0;i<28;i++){const k=i/27*v,q={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};smoke(q,c*(.12+.4*i/27),opacity*(.13+.46*i/27));}ctx.strokeStyle='rgba(22,16,27,'+(opacity*.65)+')';ctx.lineWidth=c*.09;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+(b.x-a.x)*v,a.y+(b.y-a.y)*v);ctx.stroke();}
    else if(f.kind==='slash'){const q=tilePoint(d.at),a=d.dir*Math.PI/4;ctx.translate(q.x,q.y);ctx.rotate(a);const l=c*2.6;ctx.globalAlpha=opacity;ctx.fillStyle='#100c16';ctx.strokeStyle='#786879';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-l/2,-c*.08);ctx.quadraticCurveTo(0,-c*.36,l/2,0);ctx.quadraticCurveTo(0,c*.22,-l/2,-c*.08);ctx.fill();ctx.stroke();}
    else if(f.kind==='swords'){const q=tilePoint(d.at);for(let i=0;i<8;i++){const age2=age-i*T.swordGap;if(age2<0)continue;const a=i*Math.PI/4,dx=Math.cos(a),dy=Math.sin(a),reach=Math.max(Math.abs((renderer.ox-q.x)/ (Math.abs(dx)<.001?1:dx)),Math.abs((renderer.oy-q.y)/(Math.abs(dy)<.001?1:dy)),Math.hypot(state.width,state.height)*c)+c;const v=Math.min(1,age2/T.swordFlight);const x=q.x+dx*reach*(1-v),y=q.y+dy*reach*(1-v);if(v<1){for(let j=1;j<7;j++)smoke({x:x+dx*c*j*.19,y:y+dy*c*j*.19},c*.16,(1-j/7)*.6);blade(x,y,a+Math.PI,c*1.1,1);}else if(age2<T.swordFlight+T.swordFade){smoke(q,c*(.45+Math.min(1,(age2-T.swordFlight)/500)),Math.max(0,1-(age2-T.swordFlight)/T.swordFade)*.5);}}}
+   else if(f.kind==='knockback-flight'){
+     const a=tilePoint(d.from),b=tilePoint(d.to),v=M.knockbackProgress(Math.min(1,age/d.ms)),tail=Math.max(0,v-.32);
+     const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len>0){
+       const nx=-dy/len,ny=dx/len;
+       for(let i=0;i<13;i++){const u=tail+(v-tail)*i/12;smoke({x:a.x+dx*u,y:a.y+dy*u},c*(.16+.16*i/12),opacity*(.12+.34*i/12));}
+       for(let i=-2;i<=2;i++){const off=i*c*.085,begin=Math.max(0,tail-.06*Math.abs(i)),end=Math.max(begin,v-.035*Math.abs(i));ctx.strokeStyle='rgba(192,180,196,'+(opacity*(i===0?.80:.38))+')';ctx.lineWidth=Math.max(1,c*(i===0?.045:.018));ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x+dx*begin+nx*off,a.y+dy*begin+ny*off);ctx.lineTo(a.x+dx*end+nx*off,a.y+dy*end+ny*off);ctx.stroke();}
+     }
+   }
+   else if(f.kind==='wall-impact'){
+     const q=tilePoint(d.contact),dx=d.direction.x,dy=d.direction.y,nx=-dy,ny=dx,spread=1-Math.pow(1-p,3),burst=Math.max(0,1-age/150);
+     // The wall sends the debris back into the playable area, never through the obstacle.
+     for(let i=0;i<16;i++){const side=Math.sin(i*2.399),back=.16+.62*spread*(.5+.5*Math.cos(i*3.7));const lateral=side*c*(.18+.83*spread);
+       const px=q.x-dx*c*back+nx*lateral,py=q.y-dy*c*back+ny*lateral;
+       smoke({x:px,y:py},c*(.13+.21*spread),opacity*.60);
+       const size=c*(.025+.028*(i%3));ctx.fillStyle='rgba(172,157,160,'+opacity*.8+')';ctx.beginPath();ctx.moveTo(px,py-size);ctx.lineTo(px+size,py+size*.4);ctx.lineTo(px-size*.5,py+size);ctx.closePath();ctx.fill();
+     }
+     if(burst>0){for(let i=-3;i<=3;i++){const lateral=i*c*.16,back=c*(.28+.17*(3-Math.abs(i)));ctx.strokeStyle='rgba(235,216,209,'+burst*.9+')';ctx.lineWidth=Math.max(1,c*.028);ctx.beginPath();ctx.moveTo(q.x+nx*lateral*.25,q.y+ny*lateral*.25);ctx.lineTo(q.x-dx*back+nx*lateral,q.y-dy*back+ny*lateral);ctx.stroke();}}
+     ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(dy,dx));ctx.strokeStyle='rgba(193,164,175,'+opacity*.72+')';ctx.lineWidth=Math.max(1,c*.025);ctx.beginPath();ctx.ellipse(0,0,c*(.07+.12*spread),c*(.24+.78*spread),0,Math.PI*.5,Math.PI*1.5);ctx.stroke();ctx.restore();
+   }
    else if(f.kind==='impact'){const q=tilePoint(d.at);smoke(q,c*(.5+p),opacity*.75);ctx.strokeStyle='rgba(158,139,160,'+opacity+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,c*(.15+p*.95),0,Math.PI*2);ctx.stroke();}
    else if(f.kind==='number'){const q=tilePoint(d.at);ctx.globalAlpha=opacity;ctx.font='bold '+Math.max(15,c*.28)+'px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#20131a';ctx.strokeText('−'+d.amount,q.x,q.y-c*(.65+p));ctx.fillStyle='#f6a199';ctx.fillText('−'+d.amount,q.x,q.y-c*(.65+p));}
    ctx.restore();
@@ -101,6 +120,16 @@ function temporaryActors(positions){
 }
 function pathPosition(route,p){if(route.length===1)return route[0];const f=p*(route.length-1),i=Math.min(route.length-2,Math.floor(f)),t=f-i,a=route[i],b=route[i+1];return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}
 async function moveActor(actor,route,ms){if(route.length<2)return;await anim(ms,p=>temporaryActors({[actor.uid]:pathPosition(route,p)}));Object.assign(actor,route.at(-1));render();}
+async function launchToWall(actor,hit){
+ const {route,direction,end,contact,collision}=hit;
+ if(route.length>1){const ms=M.knockbackDuration(route.length-1);addFx('knockback-flight',{from:route[0],to:end,ms},ms+230);
+   await anim(ms,p=>temporaryActors({[actor.uid]:pathPosition(route,M.knockbackProgress(p))}));Object.assign(actor,end);render();}
+ addFx('wall-impact',{contact,direction,collision},680);shake('wall-hit-shake');
+ // A short impact freeze followed by a visual-only recoil within the final legal cell.
+ await wait(90);
+ if(!reduce.matches){await anim(130,p=>{const recoil=.16*Math.sin(Math.PI*p)*(1-p);temporaryActors({[actor.uid]:{x:end.x-direction.x*recoil,y:end.y-direction.y*recoil}});});render();}
+ else await wait(130);
+}
 async function teleport(dest,ms=T.teleport){const b=boss();if(!b)return;addFx('afterimage',{at:M.point(b)},T.afterimage);addFx('smoke',{at:dest},T.smokeFade);await wait(ms);Object.assign(b,dest);render();}
 async function entrance(){
  const monsters=state.actors.filter(a=>a.bot&&a.hp>0),routes=monsters.map(a=>[a.uid,M.escapeRoute(state,a)]);
@@ -129,7 +158,7 @@ async function swords(){
 }
 async function finale(){
  const h=hero();await teleport(M.front(state,boss(),h,facing));const b=boss();addFx('impact',{at:M.point(h)},T.finalHit+T.hitShake);await wait(T.finalHit);shake();await wait(T.hitStop);
- const route=M.knockback(state,h,b,3);await moveActor(h,route,T.knockback);await teleport(M.front(state,b,h,facing),T.follow);
+ const hit=M.wallKnockback(state,h,b);await launchToWall(h,hit);await teleport(M.front(state,b,h,facing),T.follow);
  const before=h.hp;h.hp=M.finalHp(h.hp,h.maxHp);if(before>h.hp)addFx('number',{at:M.point(h),amount:before-h.hp},650);render();advance('ready');
  const cgImage=images[cg],useCG=hero().gender==='male'&&ready(cgImage);
  if(!useCG)say(hero().gender==='female'?'女主角版本 CG 尚未製作；使用立繪驗證劇情。':'正式壓牆 CG 尚未載入；使用立繪驗證劇情。');
