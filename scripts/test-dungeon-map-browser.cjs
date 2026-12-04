@@ -608,21 +608,28 @@ async function main(){
         for(const {page} of [a,b])await page.evaluate(()=>{window.__bowDungeonFrames=[];});
         // Wait for the equipped skill to reach the live browser before sending the authenticated command.
         const station=a.page.locator('[data-dm-wheel] [data-skill-id="weapon:0"]');
-        await station.waitFor({timeout:15000});
         const inner=a.page.locator('[data-dm-wheel] [data-skill-id="'+sk.id+'"]');
-        if(!await inner.isVisible())await station.click();
-        await inner.waitFor({timeout:15000});
+        // SSE reconnects can fall between the frozen fixture's explicit updates.
+        // Republish the same committed revision until the actual UI receives it.
+        const setupPulse=setInterval(publish,500);
+        try{
+          await station.waitFor({timeout:15000});
+          if(!await inner.isVisible())await station.click();
+          await inner.waitFor({timeout:15000});
+        }catch(error){console.error('[Dungeon bow equipment diagnostics]',engine,sk.id,await a.page.evaluate(()=>({wheel:document.querySelector('[data-dm-wheel]')?.innerText,visibility:document.visibilityState})),errors);throw error;}
+        finally{clearInterval(setupPulse);}
         const payload={action:'skill',roomId:room.id,skillId:sk.id,target:aim,seq:seq+1};
         if(sk.side){const d=plan.direction;payload.first={x:aim.x-d.y,y:aim.y+d.x};}
         const result=await a.page.evaluate(async body=>{const response=await fetch('/api/dungeon/room',{method:'POST',headers:{'content-type':'application/json','x-test-user':'a'},body:JSON.stringify(body)});return {status:response.status,body:await response.json()};},payload);
         assert.equal(result.status,200,JSON.stringify(result.body));assert.equal(room.members.a.lastSkill.skillId,sk.id);
         assert.ok(room.members.a.lastSkill.weaponTimeline,sk.id);
-        for(const {page} of [a,b]){
+        const framePulse=setInterval(publish,500);
+        try{for(const {page} of [a,b]){
           try{await page.waitForFunction(id=>window.__bowDungeonFrames.some(f=>f.skill===id&&f.progress>.6),sk.id,{timeout:15000});}
           catch(error){console.error('[Dungeon bow diagnostics]',engine,sk.id,page===a.page?'caster':'teammate',await page.evaluate(()=>({frames:window.__bowDungeonFrames,motion:document.querySelector('[data-dm-world]')?.dataset.motion,visible:document.visibilityState})),errors);throw error;}
           const frames=await page.evaluate(id=>window.__bowDungeonFrames.filter(f=>f.skill===id),sk.id);
           assert.ok(frames.length>=2,sk.id);
-        }
+        }}finally{clearInterval(framePulse);}
         const saved=JSON.stringify(room),replay=await a.page.evaluate(async body=>{const response=await fetch('/api/dungeon/room',{method:'POST',headers:{'content-type':'application/json','x-test-user':'a'},body:JSON.stringify(body)});return response.status;},payload);
         assert.equal(replay,200);assert.equal(JSON.stringify(room),saved,'replay must not commit twice');
         console.log('[Dungeon bow] '+engine+' '+sk.id+' rendered on both clients');verified++;
