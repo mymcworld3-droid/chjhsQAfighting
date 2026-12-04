@@ -66,7 +66,7 @@ test('swap relocates real owner, keeps symmetric avatar, and overlapping nine-ce
  const out=R.previewCast(s,s.actors[0],sk('mirror-swap'),origin);
  assert.deepEqual(out.hits.map(h=>h.damage),[160,160,240]);assert.deepEqual(out.finalPositions,[{uid:'u',x:7,y:6}]);assert.equal(JSON.stringify(s),old);
  const {room,map}=dungeon(p(6,6),[],state),actual=C.resolveCast(room,'u',map,sk('mirror-swap'),{target:origin,seq:1,base:100});
- assert.equal(actual.result.totalDamage,560);assert.deepEqual(actual.members.u.position,p(7,6));assert.equal(actual.members.u.explorationStamina,6);
+ assert.equal(actual.result.totalDamage,560);assert.deepEqual(actual.members.u.position,p(7,6));assert.equal(actual.members.u.explorationStamina,5);assert.equal(out.cost,5);assert.equal(actual.result.cost,5);
  assert.deepEqual(M.location(board,actual.members.u.position,state,'u'),origin);
 });
 test('missing avatar, occupied landing and wall refuse swap; large enemy deduplicates each burst',()=>{
@@ -90,7 +90,7 @@ test('swap strikes the interior corridor once in both modes, even past an interm
  const {room,map}=dungeon(enemy,walls,state,from);
  const actual=C.resolveCast(room,'u',map,sk('mirror-swap'),{target:from,seq:1,base:100});
  assert.equal(actual.result.totalDamage,240);assert.deepEqual(actual.members.u.position,p(10,6));
- assert.equal(actual.members.u.explorationStamina,6);
+ assert.equal(actual.members.u.explorationStamina,5);
  const diagonal=M.selected(board,p(2,3),sk('mirror-swap'),state,'u',p(2,3)).plan;
  assert.ok(diagonal.swapPath.length);assert.ok(diagonal.swapPath.every(q=>q.x!==2||q.y!==3));
  const center=M.selected(board,p(6,6),sk('mirror-swap'),state,'u',p(6,6)).plan;
@@ -101,4 +101,17 @@ test('large enemy intersecting several corridor cells receives only one route hi
  s.actors[1].footprint={width:2,height:2};
  const out=R.previewCast(s,s.actors[0],sk('mirror-swap'),from);
  assert.deepEqual(out.hits.map(h=>h.damage),[240]);
+});
+
+test('mirror swap requires five stamina in ordinary tactical and dungeon casts',()=>{
+ const skill=sk('mirror-swap'),state=object(),s=trial(p(6,6),[],state);
+ s.actors[0].stamina=4;
+ const preview=R.previewCast(s,s.actors[0],skill,origin);
+ assert.equal(preview.cost,5);assert.equal(preview.valid,false);
+ const {room,map}=dungeon(p(6,6),[],state);
+ room.members.u.explorationStamina=4;
+ assert.throws(()=>C.resolveCast(room,'u',map,skill,{target:origin,seq:1,base:100}),/體力不足/);
+ room.members.u.explorationStamina=5;
+ const cast=C.resolveCast(room,'u',map,skill,{target:origin,seq:1,base:100});
+ assert.equal(cast.members.u.explorationStamina,0);
 });
