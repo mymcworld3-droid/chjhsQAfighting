@@ -80,7 +80,7 @@ test('phase6: same legacy account rotates all twelve weapons across three PvE mo
  if(!M.RELEASE_NEW_WEAPONS)return;
  const legacyBooks=M.BOOKS.filter(b=>b.school!=='bow');assert.equal(legacyBooks.length,12);
  const db=database(),dbC=database();
- const books=Object.fromEntries(legacyBooks.map((b,i)=>[b.id,{exp:i>=10?4170:0}]));
+ const books=Object.fromEntries([...legacyBooks.map((b,i)=>[b.id,{exp:i>=10?4170:0}]),...M.BOOKS.filter(b=>b.school==='bow').map(b=>[b.id,{exp:0}])]);
  books['sword-wind']={kills:8,copies:{'煉氣':2},tierRealm:'煉氣'};
  books['body-rock']={kills:3};
  db.records.set(KEY,{version:1,school:'sword',books,equipped:['wind-slash','wind-step','wind-thousand'],skillLevels:{'wind-step':3},starterClaimed:true});
