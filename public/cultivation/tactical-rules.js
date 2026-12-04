@@ -1433,7 +1433,7 @@
       for(const record of records.slice(start))record.beat=phase||h.beat;
       hitIds.add(t.uid);
       if(!alive(t))return;
-      if(h.slow){t.slow=Math.max(t.slow||0,h.slow);t.slowUntil=Math.max(t.slowUntil||0,(t.turns||0)+1);}
+      if(h.slow){t.slow=Math.max(t.slow||0,h.slow);t.slowUntil=Math.max(t.slowUntil||0,(t.turns||0)+1);if(s.sparringRealtime)t.bowSlowUntilMs=s.realtimeAtMs+10000;}
       if(h.staminaLoss)t.stamina=Math.max(0,(t.stamina||0)-h.staminaLoss);
       if(h.mark||h.consumeMark)s.bowState=rules.applyMark(s.bowState,a.uid,t.uid,h.consumeMark?0:h.mark);
     };
@@ -2440,6 +2440,16 @@
     cast(s,a,sk,p,false,first);
     return s;
   }
+  function sparringRealtimeBowMove(state,uid,route,budget){
+    if(state.mode!=='pvp'||state.sparringRealtime!==true||state.actors.length!==2||state.actors.some(a=>a.bot))fail('即時切磋戰場無效');
+    const s=clone(state),a=s.actors.find(a=>a.uid===uid);
+    if(!alive(a)||!Array.isArray(route)||route.length<2||key(route[0])!==key(a)||route.slice(1).some((p,i)=>dist(route[i],p)!==1))fail('移動路徑無效');
+    if(a.bowSlowUntilMs>s.realtimeAtMs&&route.length>3)fail('緩速中，本次最多移動 2 格');
+    const moved=bowWalk(s,a,route,budget,true);
+    if(moved.route.length<2)fail('體力不足以穿越箭陣');
+    delete a.bowSlowUntilMs;a.slow=0;
+    return {state:s,...moved};
+  }
   function sparringRealtimeCoreTick(state,uid,at){
     if(state.mode!=='pvp'||state.sparringRealtime!==true||state.actors.length!==2||state.actors.some(a=>a.bot))fail('即時切磋戰場無效');
     const s=clone(state),a=s.actors.find(a=>a.uid===uid);
@@ -2476,5 +2486,5 @@
     if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
     log(s,s.actors.find(a=>a.uid===uid).name+'收法離場','forfeit',{actor:uid,animation:{kind:'withdraw'}});return s;
   }
-  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,bowPracticeSkill,bowPracticeCast,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringRealtimeCoreTick,sparringStartWindow,sparringCloseWindow,sparringCharge});
+  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,bowPracticeSkill,bowPracticeCast,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringRealtimeBowMove,sparringRealtimeCoreTick,sparringStartWindow,sparringCloseWindow,sparringCharge});
 });
