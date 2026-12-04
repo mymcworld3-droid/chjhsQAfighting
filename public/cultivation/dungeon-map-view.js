@@ -15,10 +15,10 @@ import { manualXpDelta, renderManualXpToast, renderManualXpProgress, renderManua
 import {manualBattleEarnings,renderManualEarningsSummary} from './tactical-manual-recap.js';
 import {manualAnticipation,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 // The trial's original shared manual catalog, animation timing and VFX.
+import './bow-weapon-catalog.js';
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import './weapon-effects.js?v=20261202-time-straight-v1';
 import './weapon-geometry.js';
-import './bow-weapon-catalog.js';
 import './bow-weapon-rules.js';
 import './bow-weapon-effects.js';
 import './prism-weapon-rules.js';
