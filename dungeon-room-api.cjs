@@ -76,6 +76,7 @@ const publicRoom=(roomId,room,at=Date.now(),viewerUid='')=>({
   // Presentational snapshots expose only the current NPC action state,
   // never the secret map seed or server-side patrol/decision internals.
   ...(room.weaponObjects?{weaponObjects:room.weaponObjects}:{}),
+  ...(room.bowState?{bowState:room.bowState}:{}),
   ...(Array.isArray(room.gravityEvents)?{gravityEvents:room.gravityEvents.slice(-16)}:{}),
   enemies:Array.isArray(room.enemies)?room.enemies.map(e=>({
     id:e.id,name:e.name,kind:e.kind,position:e.position,
@@ -547,6 +548,7 @@ function createHandler({
             ...(bossEncounter?{bossEncounter}:{}),
             revision:current.revision+1};
           if(next.bossEncounter?.status==='defeated'&&next.weaponObjects)next.weaponObjects=WeaponObjects.finish(next.weaponObjects);
+          if(next.bossEncounter?.status==='defeated'&&next.bowState)next.bowState={zones:[],marks:[]};
           const saveVictory=evolved.bossEncounter?.status==='fighting'&&
             bossEncounter?.status==='defeated'?
             await Victory.prepareArchive(tx,db,roomId,next,at):null;
@@ -555,6 +557,7 @@ function createHandler({
             ...(next.manualExp!==evolved.manualExp?{manualExp:next.manualExp,manualProgressSession:next.manualProgressSession||next.assembledAtMs}:{}),
             ...(saveVictory?{manualClearAwarded:next.manualClearAwarded,manualClearExp:next.manualClearExp}:{}),
             ...(next.weaponObjects!==evolved.weaponObjects?{weaponObjects:next.weaponObjects}:{}),
+            ...(next.bowState!==evolved.bowState?{bowState:next.bowState}:{}),
             ...(progress!==evolved.dungeonProgress?{dungeonProgress:progress}:{}),
             ...(bossEncounter!==evolved.bossEncounter?{bossEncounter}:{}),
             revision:next.revision});
@@ -607,6 +610,7 @@ function createHandler({
             Boss.onDefeat(evolved,outcome.enemies,uid):evolved.bossEncounter;
           const next={...evolved,members:outcome.members,
             ...(outcome.weaponObjects?{weaponObjects:outcome.weaponObjects}:{}),
+            ...(outcome.bowState?{bowState:outcome.bowState}:{}),
             ...(mastery?{
               manualExp:mastery.ledger,
               // Mid-session migration: retain the original session even if
@@ -625,6 +629,7 @@ function createHandler({
             await Victory.prepareArchive(tx,db,roomId,next,at):null;
           tx.update(roomRef,{...(battleDelta||{}),members:next.members,
             ...(next.weaponObjects!==evolved.weaponObjects?{weaponObjects:next.weaponObjects}:{}),
+            ...(next.bowState!==evolved.bowState?{bowState:next.bowState}:{}),
             ...(next.manualExp!==evolved.manualExp?{manualExp:next.manualExp,
               manualProgressSession:next.manualProgressSession||next.assembledAtMs}:{}),
             ...(saveVictory?{manualClearAwarded:next.manualClearAwarded,manualClearExp:next.manualClearExp}:{}),
@@ -914,7 +919,7 @@ function createHandler({
                 }:{})};
               startingMembers[id]={...trustedMember,...Skills.initialCombatLoadout(trustedMember,manualByUid[id].manual)};
             }
-            const clockState={...initialClock(at),...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} )};
+            const clockState={...initialClock(at),...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]}}:{})};
             const objectives=Objectives.spawn(map,initialEnemies(map));
             const enemyState={enemyAiVersion:ENEMY_AI_VERSION,
               enemies:objectives.enemies,dungeonProgress:objectives.progress};
@@ -950,7 +955,7 @@ function createHandler({
             }));
           const clockState={battleClockVersion:null,battleStartedAtMs:null,
             battleAppliedTick:0,battleAppliedAtMs:null,assembledAtMs:null,
-            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} )};
+            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]}}:{})};
           const next={...room,status:'waiting',...clockState,members,
             revision:room.revision+1};
           tx.update(roomRef,{status:'waiting',...clockState,members,
@@ -994,7 +999,7 @@ function createHandler({
           const codeSnap=await tx.get(codeRef);
           const cleared={battleClockVersion:null,battleStartedAtMs:null,
             battleAppliedTick:0,battleAppliedAtMs:null,assembledAtMs:null,
-            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} )};
+            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]}}:{})};
           const next={...room,status:'closed',closedAtMs:at,...cleared,
             revision:room.revision+1};
           tx.update(roomRef,{status:'closed',closedAtMs:at,...cleared,
