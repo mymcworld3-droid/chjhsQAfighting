@@ -1033,6 +1033,10 @@ async function main(){
     if(process.env.TACTICAL_PVP_ONLY){await sharedPvpChecks();assert.deepEqual(errors,[]);return;}
     // The focused battle-layout job does not run the separate legacy
     // navigation/quiz harness, which has its own entry mode and fixtures.
+    if(process.env.TACTICAL_BOW_CANDIDATE_ONLY){
+      await require('./test-sparring-catalog-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output,bowCandidate:true});
+      assert.deepEqual(errors,[]);return;
+    }
     if(process.env.TACTICAL_SPARRING_ONLY){
       await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output,captureTrialGeometry});
     await require('./test-sparring-realtime-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
