@@ -11,7 +11,7 @@ const board={width:9,height:7,blocked:p=>p.x===0&&p.y===0};
 const p=(x,y)=>({x,y});
 const put=(s,type,position,generatedAt=0,ownerUid='u')=>O.add(s,{type,ownerUid,position,generatedAt,board,level:3,refinement:2});
 test('six new weapons have eighteen unique private skills and unchanged existing public catalog',()=>{
-  assert.equal(D.BOOKS.length,6);assert.equal(Object.keys(D.BY_SKILL).length,18);assert.equal(Hidden.BOOKS.length,6);assert.equal(M.BOOKS.length,M.RELEASE_NEW_WEAPONS?12:6);
+  assert.equal(D.BOOKS.length,6);assert.equal(Object.keys(D.BY_SKILL).length,18);assert.equal(Hidden.BOOKS.filter(b=>b.school!=='bow').length,6);assert.equal(M.BOOKS.length,(M.RELEASE_NEW_WEAPONS?12:6)+(M.RELEASE_BOW_WEAPONS?6:0));
   for(const b of D.BOOKS){
     assert.equal(Hidden.BY_BOOK[b.id],undefined);
     assert.deepEqual(b.skills.map(s=>s.levelRequired),[1,5,10]);
