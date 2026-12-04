@@ -93,7 +93,7 @@ async function entrance(){
  const h=hero(),pos=M.cells(state).filter(p=>M.legal(state,p,null)).sort((a,b)=>Math.abs(M.manhattan(a,h)-4)-Math.abs(M.manhattan(b,h)-4)||b.x-a.x||a.y-b.y)[0];
  if(!pos)throw Error('無合法登場位置');
  addFx('entrance',{at:pos},T.entrance+T.smokeSpread+T.smokeFade);await wait(T.entrance);
- const b=R.actor({uid:M.ID,name:'？？',team:'monster',bot:true,species:0,atk:1,maxHp:999999999,level:1},pos);state.actors.push(b);render();await wait(T.smokeSpread);
+ const b=R.actor({uid:M.ID,name:'？？',team:'monster',bot:true,species:0,atk:1,maxHp:99999,level:1},pos);state.actors.push(b);render();await wait(T.smokeSpread);
  for(let i=0;i<L.intro.length;i++)await dialogue(i===1?'玩家':'？？',L.intro[i]);
  advance('ready');newRound();
 }
@@ -114,8 +114,11 @@ async function finale(){
  const h=hero();await teleport(M.front(state,boss(),h,facing));const b=boss();addFx('impact',{at:M.point(h)},T.finalHit+T.hitShake);await wait(T.finalHit);shake();await wait(T.hitStop);
  const route=M.knockback(state,h,b,3);await moveActor(h,route,T.knockback);await teleport(M.front(state,b,h,facing),T.follow);
  const before=h.hp;h.hp=M.finalHp(h.hp,h.maxHp);if(before>h.hp)addFx('number',{at:M.point(h),amount:before-h.hp},650);render();advance('ready');
- const cgImage=images[cg];if(!ready(cgImage)){say('正式壓牆 CG 尚未載入；以下先使用角色立繪驗證劇情。');}
- await wait(T.cgIn);await dialogue('？？',L.recognize,ready(cgImage)?cg:portrait,ready(cgImage));advance('ready');
+ const cgImage=images[cg],useCG=hero().gender==='male'&&ready(cgImage);
+ if(!useCG)say(hero().gender==='female'?'女主角版本 CG 尚未製作；使用立繪驗證劇情。':'正式壓牆 CG 尚未載入；使用立繪驗證劇情。');
+ await wait(T.cgIn);
+ if(useCG){const art=$('story-modal');const pending=dialogue('？？','',cg,true);$('continue').disabled=true;art.classList.add('cg-opening');await wait(T.cgHold);art.classList.add('cg-zoom');await wait(T.cgZoom);$('line').textContent=L.recognize;$('continue').disabled=false;$('continue').focus();await pending;}
+ else await dialogue('？？',L.recognize,portrait);advance('ready');
  const back=M.cells(state).filter(p=>M.legal(state,p,M.ID)&&M.square(p,h)>M.square(b,h)).sort((a,c)=>M.square(a,b)-M.square(c,b)||M.manhattan(a,b)-M.manhattan(c,b))[0]||M.point(b);
  await moveActor(b,[M.point(b),back],T.back);await dialogue('？？',L.leave);addFx('smoke',{at:M.point(b)},T.depart+T.departFade);await wait(T.depart);state.actors=state.actors.filter(a=>a.uid!==M.ID);advance('ready');state.status='finished';state.winner='player';state.finishReason='story-complete';if(state.objective)state.objective.completed=true;render();say('此關已破（模擬結算；未發放獎勵）');
 }
