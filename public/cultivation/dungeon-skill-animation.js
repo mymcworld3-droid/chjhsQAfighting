@@ -68,7 +68,7 @@ function buildSkill(uid,result,previous,next){
   if(!validPoint(origin)||!validPoint(target))return null;
   const skill=source?.dungeonSkills?.find(s=>s.id===result.skillId)||
     newSource?.dungeonSkills?.find(s=>s.id===result.skillId)||
-    (result.skillId==='flight-summon'&&Array.isArray(result.path)?{kind:'flying-sword'}:result.skillId==='gravity-core'&&result.gravityBeat?{kind:'gravity-core'}:null);
+    (result.skillId==='flight-summon'&&Array.isArray(result.path)?{kind:'flying-sword'}:result.skillId==='gravity-core'&&result.gravityBeat?{kind:'gravity-core'}:result.bowTrigger?globalThis.QABowCatalog?.BY_SKILL?.[result.skillId]:null);
   if(!skill)return null;
   const move=dungeonVisualMove(result.skillId);
   const cells=(result.effectCells||[]).filter(validPoint).slice(0,result.skillId.startsWith('weave-')?1024:result.skillId==='bell-echo'?80:72)
@@ -112,7 +112,7 @@ function buildSkill(uid,result,previous,next){
     const motion=moves.find(m=>m.uid===a.uid),damage=numbers.filter(n=>n.uid===a.uid).reduce((sum,n)=>sum+n.damage,0);
     return {...a,...(motion?motion.path.at(-1):{}),hp:Math.max(0,a.hp-damage)};
   });
-  const scene={kind:'cast',style:skill.kind,actor:uid,
+  const scene={kind:'cast',style:result.bowTrigger?'bow-trigger':skill.kind,actor:uid,
     skill:result.skillId,origin:copyPoint(origin),target:copyPoint(target),
     ...(Array.isArray(result.path)?{path:result.path.filter(validPoint).slice(0,1024).map(copyPoint)}:{}),
     cells,moves,numbers,hits,before,after,focusEmpowered:result.focusEmpowered===true,
@@ -208,8 +208,8 @@ export function dungeonAnimationEvents(previous,next){
       if(scene)events.push({key:uid+':strike:'+strike.seq,scene});
     }
   }
-  const priorGravity=new Set((previous.gravityEvents||[]).map(e=>e.id));
-  for(const event of next.gravityEvents||[]){
+  const priorGravity=new Set([...(previous.gravityEvents||[]),...(previous.bowEvents||[])].map(e=>e.id));
+  for(const event of [...(next.gravityEvents||[]),...(next.bowEvents||[])]){
     if(priorGravity.has(event.id)||!event.result||!Array.isArray(event.beforeEnemies)||!next.members?.[event.uid])continue;
     const scene=buildSkill(event.uid,event.result,{...previous,enemies:event.beforeEnemies},next);
     if(scene)events.push({key:'gravity:'+event.id,scene});
