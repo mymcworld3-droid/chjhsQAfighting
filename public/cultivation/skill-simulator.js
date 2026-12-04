@@ -23,7 +23,7 @@ const hints={
 };
 // Keep every weapon-specific skill ID, including shared moves with different power.
 const bowBooks=globalThis.QABowCatalog?.BOOKS||[];
-const books=[...Manuals.BOOKS,...bowBooks],techniques=books.flatMap(book=>book.skills);
+const books=[...new Map([...Manuals.BOOKS,...bowBooks].map(b=>[b.id,b])).values()],techniques=books.flatMap(book=>book.skills);
 const bookFor=sk=>books.find(b=>b.id===sk.manualId);
 const isBow=sk=>sk.school==='bow';
 const skillFor=(player,sk)=>isBow(sk)?R.bowPracticeSkill(sk.id):R.manualSkillFor(player,sk.id);
