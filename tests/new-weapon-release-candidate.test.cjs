@@ -18,7 +18,7 @@ function objects(id){
  return state;
 }
 test('release candidate canonical catalog, growth, ownership and two equipped weapons',()=>{
- assert.equal(M.RELEASE_NEW_WEAPONS,true);assert.equal(M.BOOKS.length,12);assert.equal(Object.keys(M.BY_SKILL).length,36);
+ assert.equal(M.RELEASE_NEW_WEAPONS,true);assert.equal(M.BOOKS.length,12+(M.RELEASE_BOW_WEAPONS?6:0));assert.equal(Object.keys(M.BY_SKILL).length,36+(M.RELEASE_BOW_WEAPONS?18:0));
  for(const b of D.BOOKS){
   assert.equal(M.BY_BOOK[b.id],b);
   if(!regular.RELEASE_NEW_WEAPONS)assert.equal(regular.BY_BOOK[b.id],undefined);
