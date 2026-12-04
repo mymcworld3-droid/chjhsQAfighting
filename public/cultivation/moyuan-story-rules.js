@@ -15,25 +15,50 @@ function legal(s,p,ignore){return inside(s,p)&&!s.blocks.some(b=>key(b)===key(p)
 function cells(s){return Array.from({length:s.width*s.height},(_,i)=>({x:i%s.width,y:Math.floor(i/s.width)}));}
 // Eight one-cell-wide rays, from the fixed warning center to the board edges.
 const SWORD_DIRECTIONS=Object.freeze([[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]].map(([x,y])=>Object.freeze({x,y})));
-function swordRays(s,center){
- return SWORD_DIRECTIONS.map((direction,index)=>{
-   const ray=[point(center)];let distance=1;
-   while(inside(s,{x:center.x+direction.x*distance,y:center.y+direction.y*distance})){
-     ray.push({x:center.x+direction.x*distance,y:center.y+direction.y*distance});distance++;
+function swordRays(s,center,view=null){
+ const rays=SWORD_DIRECTIONS.map((direction,index)=>{
+   const cells=[point(center)];let n=1;
+   while(inside(s,{x:center.x+direction.x*n,y:center.y+direction.y*n})){
+     cells.push({x:center.x+direction.x*n,y:center.y+direction.y*n});n++;
    }
-   const start={x:center.x+direction.x*distance,y:center.y+direction.y*distance};
-   return {index,direction,cells:ray,start,center:point(center),distance};
+   return {index,direction,cells,center:point(center),edge:n};
  });
+ // Equal travel distances keep the original center-crossing rhythm. Include the
+ // visible canvas as well as the board, with enough margin for the blade and wake.
+ const reach=ray=>{
+   if(!view)return ray.edge;
+   const d=ray.direction;
+   const x=d.x>0?view.right-center.x:d.x<0?center.x-view.left:Infinity;
+   const y=d.y>0?view.bottom-center.y:d.y<0?center.y-view.top:Infinity;
+   const v=Math.min(x,y);return Math.max(ray.edge,Number.isFinite(v)?v:0);
+ };
+ const distance=Math.ceil(Math.max(...rays.map(reach)))+3;
+ return rays.map(ray=>({...ray,distance,
+   start:{x:center.x+ray.direction.x*distance,y:center.y+ray.direction.y*distance},
+   end:{x:center.x-ray.direction.x*distance,y:center.y-ray.direction.y*distance}
+ }));
 }
 function warningCells(s,p){return [...new Map(swordRays(s,p).flatMap(ray=>ray.cells).map(q=>[key(q),q])).values()];}
 function swordThreat(s,center,p){return !!center&&swordRays(s,center).some(ray=>ray.cells.some(q=>key(q)===key(p)));}
-function swordHitTime(s,center,p,times=TIMES){
- const timesHit=swordRays(s,center).flatMap(ray=>{
-   const index=ray.cells.findIndex(q=>key(q)===key(p));
-   // First contact with the threatened cell, matching the linear blade animation.
-   return index<0?[]:[ray.index*times.swordGap+times.swordFlight*(1-(index+.5)/ray.distance)];
+function swordFlightPose(ray,age,times=TIMES){
+ const local=age-ray.index*times.swordGap;
+ if(local<0||local>=2*times.swordFlight)return null;
+ const k=ray.distance*(1-local/times.swordFlight);
+ return {x:ray.center.x+ray.direction.x*k,y:ray.center.y+ray.direction.y*k};
+}
+function swordFlightEnd(times=TIMES){return 2*times.swordFlight+(SWORD_DIRECTIONS.length-1)*times.swordGap;}
+function swordHitTime(s,center,p,times=TIMES,rays=swordRays(s,center)){
+ if(!inside(s,p))return null;
+ const x=p.x-center.x,y=p.y-center.y;
+ // Signed distance along each incoming and outgoing half of the same line.
+ // The earliest sword wins, including one that has already crossed the center.
+ const hits=rays.flatMap(ray=>{
+   const d=ray.direction;
+   if(x*d.y!==y*d.x)return [];
+   const k=d.x?x/d.x:y/d.y;
+   return [ray.index*times.swordGap+times.swordFlight*(1-(k+.5)/ray.distance)];
  });
- return timesHit.length?Math.round(Math.min(...timesHit)):null;
+ return hits.length?Math.round(Math.min(...hits)):null;
 }
 function lethalSwordDamage(hp){return {hp:0,damage:Math.max(0,hp)};}
 function candidates(s,actor){return cells(s).filter(p=>legal(s,p,actor.uid)&&key(p)!==key(actor));}
@@ -125,5 +150,5 @@ function finalHp(hp,maxHp){return Math.min(hp,Math.max(1,Math.floor(maxHp*.1)));
 function create(){return {phase:"normal",round:1,warning:null,runSpoken:false,complete:false};}
 const transitions={normal:{end:"entrance"},entrance:{ready:"r2"},r2:{end:"cross"},cross:{ready:"r3"},r3:{end:"swords"},swords:{ready:"r4"},r4:{end:"final"},final:{ready:"cg"},cg:{ready:"departure"},departure:{ready:"complete"}};
 function transition(st,signal){const phase=transitions[st.phase]?.[signal];if(!phase)throw Error("Invalid Moyuan transition "+st.phase+" / "+signal);const round=phase==="r2"?2:phase==="r3"?3:phase==="r4"?4:st.round;return {...st,phase,round,runSpoken:round===st.round?st.runSpoken:false,complete:phase==="complete"};}
-return Object.freeze({ID,LINES,TIMES,key,point,square,manhattan,inside,legal,cells,swordRays,warningCells,swordThreat,swordHitTime,lethalSwordDamage,near,front,dodge,planShadowDodge,protectStoryBoss,knockback,wallKnockback,finalStrikePlan,knockbackDuration,knockbackProgress,escapeRoute,panicEscapePlans,panicEscapePose,damageParts,damage,finalHp,create,transition});
+return Object.freeze({ID,LINES,TIMES,key,point,square,manhattan,inside,legal,cells,swordRays,warningCells,swordThreat,swordFlightPose,swordFlightEnd,swordHitTime,lethalSwordDamage,near,front,dodge,planShadowDodge,protectStoryBoss,knockback,wallKnockback,finalStrikePlan,knockbackDuration,knockbackProgress,escapeRoute,panicEscapePlans,panicEscapePose,damageParts,damage,finalHp,create,transition});
 });

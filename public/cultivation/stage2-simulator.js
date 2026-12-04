@@ -1,6 +1,6 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
-import './moyuan-story-rules.js?v=8';
+import './moyuan-story-rules.js?v=9';
 import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=4';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
@@ -127,17 +127,13 @@ function drawFX(now){
    else if(f.kind==='trail'){const a=tilePoint(d.from),b=tilePoint(d.to),v=Math.min(1,age/T.dash);for(let i=0;i<28;i++){const k=i/27*v,q={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};smoke(q,c*(.12+.4*i/27),opacity*(.13+.46*i/27));}ctx.strokeStyle='rgba(22,16,27,'+(opacity*.65)+')';ctx.lineWidth=c*.09;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+(b.x-a.x)*v,a.y+(b.y-a.y)*v);ctx.stroke();}
    else if(f.kind==='slash'){const q=tilePoint(d.at),a=d.dir*Math.PI/4;ctx.translate(q.x,q.y);ctx.rotate(a);const l=c*2.6;ctx.globalAlpha=opacity;ctx.fillStyle='#100c16';ctx.strokeStyle='#786879';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-l/2,-c*.08);ctx.quadraticCurveTo(0,-c*.36,l/2,0);ctx.quadraticCurveTo(0,c*.22,-l/2,-c*.08);ctx.fill();ctx.stroke();}
    else if(f.kind==='swords'){
-     const q=tilePoint(d.at);
      for(const ray of d.rays){
-       const age2=age-ray.index*T.swordGap;if(age2<0)continue;
-       const start=tilePoint(ray.start),dx=ray.direction.x,dy=ray.direction.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
-       const v=Math.min(1,age2/T.swordFlight),x=start.x+(q.x-start.x)*v,y=start.y+(q.y-start.y)*v;
-       if(v<1){
-         for(let j=1;j<7;j++)smoke({x:x+ux*c*j*.19,y:y+uy*c*j*.19},c*.16,(1-j/7)*.6);
-         blade(x,y,Math.atan2(-dy,-dx),c*1.1,1);
-       }else if(age2<T.swordFlight+T.swordFade){
-         smoke(q,c*(.45+Math.min(1,(age2-T.swordFlight)/500)),Math.max(0,1-(age2-T.swordFlight)/T.swordFade)*.5);
-       }
+       const at=M.swordFlightPose(ray,age);if(!at)continue;
+       const q=tilePoint(at),dx=ray.direction.x,dy=ray.direction.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
+       // Same heading and velocity on both sides of the center; the wake follows
+       // the blade until both have passed beyond the visible battlefield.
+       for(let j=1;j<7;j++)smoke({x:q.x+ux*c*j*.19,y:q.y+uy*c*j*.19},c*.16,(1-j/7)*.6);
+       blade(q.x,q.y,Math.atan2(-dy,-dx),c*1.1,1);
      }
    }
    else if(f.kind==='knockback-flight'){
@@ -212,9 +208,11 @@ async function cross(){
 }
 async function swords(){
  const h=hero();await teleport(M.front(state,boss(),h,facing));
- const center=story.warning,rays=M.swordRays(state,center),hitAt=M.swordHitTime(state,center,h);
- const flightEnd=T.swordFlight+7*T.swordGap;
- addFx('swords',{at:center,rays},flightEnd+T.swordFade);
+ const center=story.warning,c=renderer.cell,rect=canvas.getBoundingClientRect();
+ const view=c>0?{left:-renderer.ox/c-.5,right:(rect.width-renderer.ox)/c-.5,top:-renderer.oy/c-.5,bottom:(rect.height-renderer.oy)/c-.5}:null;
+ const rays=M.swordRays(state,center,view),hitAt=M.swordHitTime(state,center,h,T,rays);
+ const flightEnd=M.swordFlightEnd();
+ addFx('swords',{at:center,rays},flightEnd);
  if(hitAt!==null){
    await wait(hitAt);
    const lethal=M.lethalSwordDamage(h.hp);h.hp=lethal.hp;

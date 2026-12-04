@@ -85,11 +85,40 @@ test('eight rays reach the board edge and leave all off-axis cells safe',()=>{
 test('each individual sword is lethal, with collision timing matching its ray',()=>{
  const s={width:11,height:11,blocks:[],actors:[]},center={x:5,y:5},T=M.TIMES;
  for(const ray of M.swordRays(s,center)){
-  const p=ray.cells.at(-1);assert.equal(M.swordHitTime(s,center,p),Math.round(ray.index*T.swordGap+T.swordFlight*(1-(ray.cells.length-.5)/ray.distance)));
+  const p=ray.cells.at(-1),opposite=M.swordRays(s,center)[(ray.index+4)%8],k=ray.cells.length-1;
+  const incoming=ray.index*T.swordGap+T.swordFlight*(1-(k+.5)/ray.distance);
+  const outgoing=opposite.index*T.swordGap+T.swordFlight*(1-(-k+.5)/opposite.distance);
+  assert.equal(M.swordHitTime(s,center,p),Math.round(Math.min(incoming,outgoing)));
  }
  for(const hp of [1,100,99999])assert.deepEqual(M.lethalSwordDamage(hp),{hp:0,damage:hp});
  assert.equal(M.swordHitTime(s,center,{x:6,y:7}),null);
  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage2-simulator.js'),'utf8');
  assert.match(src,/state\.winner='monster';state\.finishReason='story-sword-defeat'/);
  assert.match(src,/await wait\(Math\.max\(0,flightEnd-hitAt\)\);return;/);
+});
+
+test('each sword crosses center without stopping and exits beyond the opposite visible edge',()=>{
+ const s={width:13,height:9,blocks:[],actors:[]},center={x:2,y:3},view={left:-3,right:16,top:-2,bottom:11},T=M.TIMES;
+ const rays=M.swordRays(s,center,view);
+ for(const ray of rays){
+   const launch=ray.index*T.swordGap,mid=launch+T.swordFlight;
+   assert.deepEqual(M.swordFlightPose(ray,launch),ray.start);
+   assert.deepEqual(M.swordFlightPose(ray,mid),center);
+   const before=M.swordFlightPose(ray,mid-100),after=M.swordFlightPose(ray,mid+100);
+   assert.ok(Math.abs(before.x+after.x-2*center.x)<1e-9);assert.ok(Math.abs(before.y+after.y-2*center.y)<1e-9);
+   const last=M.swordFlightPose(ray,launch+2*T.swordFlight-1);
+   assert.ok(last.x<view.left-1||last.x>view.right+1||last.y<view.top-1||last.y>view.bottom+1);
+   assert.equal(M.swordFlightPose(ray,launch+2*T.swordFlight),null);
+ }
+ assert.equal(M.swordFlightEnd(),2*T.swordFlight+7*T.swordGap);
+ assert.equal(M.swordHitTime(s,center,{x:3,y:5},T,rays),null);
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage2-simulator.js'),'utf8');
+ assert.match(src,/const flightEnd=M\.swordFlightEnd\(\)/);
+ assert.match(src,/M\.swordFlightPose\(ray,age\)/);
+});
+test('outgoing sword can be the first lethal contact',()=>{
+ const s={width:51,height:51,blocks:[],actors:[]},center={x:25,y:25},T=M.TIMES,p={x:24,y:25};
+ const rays=M.swordRays(s,center),first=rays[0],opposite=rays[4];
+ const outgoing=T.swordFlight*(1+.5/first.distance),incoming=4*T.swordGap+T.swordFlight*(1-1.5/opposite.distance);
+ assert.ok(outgoing<incoming);assert.equal(M.swordHitTime(s,center,p,T,rays),Math.round(outgoing));
 });
