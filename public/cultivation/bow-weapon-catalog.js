@@ -18,11 +18,11 @@
     bow('bow-mountain','鎮岳玄弓','煉氣',[
       skill('bow-mountain-push','破岳重箭','ray',2,9,.8,{firstOnly:true,push:2}),
       skill('bow-mountain-screen','斷行箭幕','crossline',3,5,1.1,{minRange:3,length:3,pierce:true,slow:1}),
-      skill('bow-mountain-storm','鎮岳裂風','ray',5,7,1.6,{push:3,slow:1,staminaLoss:1,provisional:true})]),
+      skill('bow-mountain-storm','鎮岳裂風','ray',5,7,1.6,{push:3,slow:1,provisional:true})]),
     bow('bow-volley','萬箭靈弓','築基',[
       skill('bow-volley-first','連珠矢','ray',2,5,.85,{hits:3,provisional:true}),
       skill('bow-volley-second','分光箭','fan',3,3,1.15,{hits:5,provisional:true}),
-      skill('bow-volley-ten','萬箭齊發','fan',5,3,1.75,{hits:10,slow:1,staminaLoss:1})]),
+      skill('bow-volley-ten','萬箭齊發','fan',5,3,1.75,{hits:10,slow:1})]),
     bow('bow-star','牽星靈弓','築基',[
       skill('bow-star-pull','引星矢','ray',2,6,.8,{firstOnly:true,pull:2}),
       skill('bow-star-side','移星換軌','ray',3,5,1.1,{firstOnly:true,side:2}),

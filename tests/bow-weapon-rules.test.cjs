@@ -24,12 +24,12 @@ test('diamond is 13 cells; six hits share total power',()=>{
   const hits=B.hitIntents(plan,sk,p(1,5),[actor('e',5,5)]);
   assert.equal(hits.length,6);assert.ok(Math.abs(hits.reduce((s,h)=>s+h.power,0)-1.6)<1e-10);
 });
-test('fan applies slow and stamina loss only once per target',()=>{
+test('fan applies slow only once per target without draining stamina',()=>{
   const sk=skill('bow-volley-ten'),plan=B.selected(board(),p(2,5),sk,p(5,5));
   assert.equal(plan.cells.length,9);
   const hits=B.hitIntents(plan,sk,p(2,5),[actor('e',5,5)]);
   assert.equal(hits.length,10);
-  assert.equal(hits.reduce((s,h)=>s+(h.staminaLoss||0),0),1);
+  assert.equal(hits.reduce((s,h)=>s+(h.staminaLoss||0),0),0);
   assert.equal(hits.filter(h=>h.slow).length,1);
 });
 test('pull picks closest target and stops before wall or occupied cell',()=>{
@@ -89,4 +89,16 @@ test('triple arrows hit three different cells in order; empty slots do not shift
   assert.deepEqual(edge.arrows.map(a=>a.valid),[true,true,false]);
   const boss={...actor('boss',4,4),footprint:{width:2,height:1}};
   assert.equal(B.hitIntents(plan,sk,origin,[boss]).length,1);
+});
+
+test('all six third bow skills have no enemy stamina drain; cast cost is unchanged',()=>{
+  for(const b of C.BOOKS){
+    assert.equal(b.skills[2].staminaLoss,undefined);
+    assert.equal(b.skills[2].cost,5);
+  }
+  const origin=p(2,5),sk=skill('bow-mountain-storm'),aim=p(5,5);
+  const hits=B.hitIntents(B.selected(board(),origin,sk,aim),sk,origin,[actor('e',5,5)]);
+  assert.equal(hits.length,1);assert.equal(hits[0].staminaLoss||0,0);
+  assert.equal(hits[0].slow,1);assert.equal(sk.push,3);assert.equal(hits[0].power,1.6);
+  assert.equal(skill('bow-trap-line').extraMoveCost,1);
 });
