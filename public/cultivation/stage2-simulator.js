@@ -1,6 +1,7 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
 import './moyuan-story-rules.js?v=1';
+import {drawMoyuanEntrance} from './moyuan-entrance-fx.js?v=1';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
 const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES,UID='stage2-preview-player';
@@ -79,8 +80,10 @@ function drawFX(now){
  if(story.warning){ctx.save();ctx.fillStyle='rgba(174,38,47,.27)';ctx.strokeStyle='rgba(247,113,113,.62)';ctx.lineWidth=1;for(const p of M.warningCells(state,story.warning)){const q=tilePoint(p);ctx.fillRect(q.x-c/2,q.y-c/2,c,c);ctx.strokeRect(q.x-c/2+.5,q.y-c/2+.5,c-1,c-1);}ctx.restore();}
  fx=fx.filter(f=>now-f.start<f.duration);
  for(const f of fx){const age=now-f.start,p=Math.min(1,age/f.duration),d=f.data,opacity=1-p;ctx.save();
-   if(f.kind==='smoke'||f.kind==='entrance'){
-     const at=tilePoint(d.at),y=f.kind==='entrance'?at.y-c*3*(1-Math.min(1,age/T.entrance)):at.y;
+   if(f.kind==='entrance'){
+     drawMoyuanEntrance(ctx,{at:tilePoint(d.at),cell:c,age,times:T,sprite:images[sprite],actorPlaced:d.actorPlaced,reduced:reduce.matches});
+   }else if(f.kind==='smoke'){
+     const at=tilePoint(d.at),y=at.y;
      for(let i=0;i<10;i++){const a=i*2.399+age*.002;smoke({x:at.x+Math.cos(a)*c*.35*(.3+p),y:y+Math.sin(a)*c*.25},c*(.24+.42*p),opacity*.65);}
    }else if(f.kind==='afterimage'){const q=tilePoint(d.at),im=images[sprite];if(ready(im)){ctx.globalAlpha=.55*opacity;ctx.drawImage(im,q.x-c*.59,q.y-c*.82,c*1.18,c*1.18);}smoke(q,c*.72,opacity*.65);}
    else if(f.kind==='trail'){const a=tilePoint(d.from),b=tilePoint(d.to),v=Math.min(1,age/T.dash);for(let i=0;i<28;i++){const k=i/27*v,q={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};smoke(q,c*(.12+.4*i/27),opacity*(.13+.46*i/27));}ctx.strokeStyle='rgba(22,16,27,'+(opacity*.65)+')';ctx.lineWidth=c*.09;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+(b.x-a.x)*v,a.y+(b.y-a.y)*v);ctx.stroke();}
@@ -105,8 +108,8 @@ async function entrance(){
  state.actors=state.actors.filter(a=>!a.bot);state.effects=[];render();
  const h=hero(),pos=M.cells(state).filter(p=>M.legal(state,p,null)).sort((a,b)=>Math.abs(M.manhattan(a,h)-4)-Math.abs(M.manhattan(b,h)-4)||b.x-a.x||a.y-b.y)[0];
  if(!pos)throw Error('無合法登場位置');
- addFx('entrance',{at:pos},T.entrance+T.smokeSpread+T.smokeFade);await wait(T.entrance);
- const b=R.actor({uid:M.ID,name:'？？',team:'monster',bot:true,species:0,atk:1,maxHp:99999,level:1},pos);state.actors.push(b);render();await wait(T.smokeSpread);
+ const arrival={at:pos,actorPlaced:false};addFx('entrance',arrival,T.entrance+T.smokeSpread+T.smokeFade);await wait(T.entrance);
+ const b=R.actor({uid:M.ID,name:'？？',team:'monster',bot:true,species:0,atk:1,maxHp:99999,level:1},pos);arrival.actorPlaced=true;state.actors.push(b);render();if(!reduce.matches)shake();await wait(T.smokeSpread);
  for(let i=0;i<L.intro.length;i++)await dialogue(i===1?'玩家':'？？',L.intro[i],undefined,false,{index:i+1,total:L.intro.length});
  advance('ready');newRound();
 }
