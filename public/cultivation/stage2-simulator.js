@@ -1,6 +1,8 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
 import './moyuan-story-rules.js?v=1';
+import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
+const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
 const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES,UID='stage2-preview-player';
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
 const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-map/players/moyuan.webp',cg='./assets/story/characters/moyuan-wall.webp';
@@ -46,11 +48,22 @@ function reset(){
  state=R.create({id:'stage2-preview-'+(++serial),mode:'pve',players:[{uid:UID,name:'修士',gender:$('gender').value,atk:200,maxHp:1000}],trial:{stage:2,seed:$('seed').value.trim()||'stage-2-preview',layoutVersion:4}});
  $('stage-title').textContent=state.trial.title;state.turnUid=UID;mode='move';$('skill').value='basic';say('');render();renderer.resetView();
 }
-function speech(line){clearTimeout(speechTimer);$('speech').textContent='？？：'+line;$('speech').hidden=false;speechTimer=setTimeout(()=>$('speech').hidden=true,1700);}
-function dialogue(who,line,art=who==='玩家'?playerArt():portrait,isCG=false){
- return new Promise(resolve=>{const modal=$('story-modal');modal.className='story-modal'+(who==='玩家'?' player':'')+(isCG?' cg':'');$('speaker').textContent=who;$('line').textContent=line;$('portrait').src=art;$('portrait').alt=who==='玩家'?'修士':'？？';modal.hidden=false;renderer.setPaused(true);dialogueResolve=()=>{dialogueResolve=null;modal.hidden=true;renderer.setPaused(false);resolve();};$('continue').focus();});
+function speech(line){clearTimeout(speechTimer);$('speech').innerHTML=storySpeechMarkup('？？',line);$('speech').hidden=false;speechTimer=setTimeout(()=>$('speech').hidden=true,1700);}
+function dialogue(who,line,art=who==='玩家'?playerArt():portrait,isCG=false,{index=1,total=1}={}){
+ return new Promise(resolve=>{
+   const modal=$('story-modal');modal.className='story-modal'+(who==='玩家'?' player':'')+(isCG?' cg':'');
+   modal.querySelector('.story-dialogue')?.remove();
+   modal.insertAdjacentHTML('beforeend',storyDialogueMarkup({speaker:who,text:line,index,total,nextLabel:index<total?'下一句':'繼續'}));
+   modal.querySelector('.story-speaker').id='speaker';modal.querySelector('.story-text').id='line';
+   const next=modal.querySelector('.story-next');next.id='continue';
+   $('portrait').src=art;$('portrait').alt=isCG?'劇情插圖':who==='玩家'?'修士':'？？';
+   modal.hidden=false;renderer.setPaused(true);
+   dialogueResolve=()=>{if(next.disabled)return;dialogueResolve=null;modal.hidden=true;renderer.setPaused(false);resolve();};
+   next.onclick=()=>dialogueResolve?.();next.focus();
+ });
 }
-$('continue').onclick=()=>dialogueResolve?.();
+$('story-modal').onclick=event=>{if(!event.target.closest?.('button,a,input,textarea,select,[data-story-no-advance]'))dialogueResolve?.();};
+document.addEventListener('keydown',event=>{if(!dialogueResolve||event.repeat||!['Enter',' '].includes(event.key))return;if(event.target.closest?.('button,a,input,textarea,select'))return;event.preventDefault();dialogueResolve?.();});
 function preserveActive(){if(!story.complete){state.status='active';state.winner=null;state.finishReason='';if(state.objective)state.objective.completed=false;}}
 function advance(signal){story=M.transition(story,signal);}
 function tilePoint(p){return {x:renderer.ox+(p.x+.5)*renderer.cell,y:renderer.oy+(p.y+.5)*renderer.cell};}
@@ -94,7 +107,7 @@ async function entrance(){
  if(!pos)throw Error('無合法登場位置');
  addFx('entrance',{at:pos},T.entrance+T.smokeSpread+T.smokeFade);await wait(T.entrance);
  const b=R.actor({uid:M.ID,name:'？？',team:'monster',bot:true,species:0,atk:1,maxHp:99999,level:1},pos);state.actors.push(b);render();await wait(T.smokeSpread);
- for(let i=0;i<L.intro.length;i++)await dialogue(i===1?'玩家':'？？',L.intro[i]);
+ for(let i=0;i<L.intro.length;i++)await dialogue(i===1?'玩家':'？？',L.intro[i],undefined,false,{index:i+1,total:L.intro.length});
  advance('ready');newRound();
 }
 async function cross(){

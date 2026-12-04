@@ -8,6 +8,7 @@ import {
   playerPortraitPath,
   storyChapterById
 } from './story-scripts.js';
+import { storyDialogueStyles, storyDialogueMarkup } from './story-dialogue.js?v=1';
 import { STORY_BACKGROUNDS, storyBackgroundForLine, nextStoryBackground, createStoryBackgroundLoader } from './story-backgrounds.js';
 
 // 沈清霜主線劇情播放器。
@@ -182,17 +183,7 @@ import { STORY_BACKGROUNDS, storyBackgroundForLine, nextStoryBackground, createS
       #${LAYER_ID} .story-portrait.story-bounce{animation:story-character-hop .22s cubic-bezier(.2,.8,.3,1)}
       @keyframes story-character-hop{0%{transform:translateY(0)}42%{transform:translateY(-14px) scale(1.01)}100%{transform:translateY(0)}}
       #${LAYER_ID} .story-narrator-seal{position:absolute;z-index:2;left:50%;top:30%;transform:translate(-50%,-50%);width:86px;height:86px;display:grid;place-items:center;border:1px solid rgba(216,177,93,.25);border-radius:50%;color:#b69854;font:900 34px serif;opacity:.58;box-shadow:0 0 40px rgba(216,177,93,.08)}
-      #${LAYER_ID} .story-dialogue{position:absolute;z-index:5;left:50%;bottom:clamp(14px,3vh,34px);transform:translateX(-50%);width:min(calc(100vw - 28px),940px);min-height:170px;padding:20px 22px 17px;border:1px solid rgba(216,177,93,.3);border-radius:22px;background:linear-gradient(145deg,rgba(17,18,15,.91),rgba(5,6,5,.94));box-shadow:0 22px 75px rgba(0,0,0,.64),inset 0 1px rgba(255,255,255,.025);backdrop-filter:blur(10px)}
-      #${LAYER_ID} .story-speaker{display:flex;align-items:center;gap:8px;color:#e0bd68;font-size:11px;font-weight:900;letter-spacing:.08em}
-      #${LAYER_ID} .story-speaker:before{content:"";width:18px;height:1px;background:#b99143}
-      #${LAYER_ID} .story-text{min-height:66px;margin:10px 0 12px;color:#ddd3bf;font-size:clamp(13px,1.55vw,16px);line-height:1.85;font-weight:650;white-space:pre-line}
-      #${LAYER_ID} .story-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
-      #${LAYER_ID} .story-actions-left{display:flex;align-items:center;gap:7px;color:#716b5e;font-size:8px}
-      #${LAYER_ID} .story-actions button{min-height:38px;padding:0 15px;border-radius:12px;font-size:9px;font-weight:900}
-      #${LAYER_ID} .story-later{border:1px solid rgba(255,255,255,.08);background:#0a0b0a;color:#827d72}
-      #${LAYER_ID} .story-next{border:1px solid rgba(216,177,93,.55);background:linear-gradient(135deg,#8f6724,#51360e);color:#fff0c6}
-      #${LAYER_ID} .story-line-progress{height:3px;margin-top:11px;border-radius:999px;background:rgba(255,255,255,.055);overflow:hidden}
-      #${LAYER_ID} .story-line-progress i{display:block;height:100%;background:linear-gradient(90deg,#806026,#d7b65e);transition:width .2s ease}
+      ${storyDialogueStyles('#' + LAYER_ID)}
       #${LAYER_ID} .story-gender{position:absolute;z-index:8;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 30%,rgba(101,78,38,.12),transparent 38%),rgba(3,4,3,.88);backdrop-filter:blur(3px)}
       #${LAYER_ID} .story-gender-card{width:min(100%,940px);padding:24px;border:1px solid rgba(216,177,93,.32);border-radius:25px;background:linear-gradient(145deg,rgba(24,24,19,.94),rgba(7,8,7,.96));text-align:center;box-shadow:0 32px 90px rgba(0,0,0,.7)}
       #${LAYER_ID} .story-gender-card small{color:#9b824d;font-size:8px;font-weight:900;letter-spacing:.2em}.story-gender-card h2{margin:7px 0;color:#f0e3c4;font-size:24px}.story-gender-card p{color:#9d9482;font-size:11px;line-height:1.7}
@@ -210,7 +201,7 @@ import { STORY_BACKGROUNDS, storyBackgroundForLine, nextStoryBackground, createS
       #${ARCHIVE_ID} .story-archive-head{display:flex;align-items:start;justify-content:space-between;gap:12px}.story-archive-head h3{margin:0;color:#f0dfb9;font-size:21px}.story-archive-head p{margin:4px 0 0;color:#857b68;font-size:9px}.story-archive-close{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.08);background:#0b0b0a;color:#a79b82}
       #${ARCHIVE_ID} .story-archive-list{display:grid;gap:8px;margin-top:16px}.story-archive-item{width:100%;display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px;border-radius:14px;border:1px solid rgba(216,177,93,.12);background:rgba(255,255,255,.018);text-align:left}.story-archive-item:not(:disabled):hover{border-color:rgba(216,177,93,.36);background:rgba(216,177,93,.045)}.story-archive-item:disabled{opacity:.42}.story-archive-item em{color:#9d8450;font-size:8px;font-style:normal;font-weight:900}.story-archive-item b{display:block;color:#e3d7bc;font-size:10px}.story-archive-item small{display:block;margin-top:3px;color:#777062;font-size:8px}.story-archive-item span{color:#8f846e;font-size:8px}
       .story-archive-launcher{margin:7px 0 0;min-height:30px;padding:0 10px;border-radius:10px;border:1px solid rgba(216,177,93,.2);background:rgba(216,177,93,.045);color:#c8ac69;font-size:8px;font-weight:900}
-      @media(max-width:680px){#${LAYER_ID} .story-portrait{height:70dvh;width:78vw}#${LAYER_ID} .story-portrait.left{left:-22vw}#${LAYER_ID} .story-portrait.right{right:-22vw}#${LAYER_ID} .story-dialogue{bottom:9px;min-height:190px;padding:17px}#${LAYER_ID} .story-text{font-size:13px}#${LAYER_ID} .story-gender{padding:10px}#${LAYER_ID} .story-gender-card{padding:15px}#${LAYER_ID} .story-gender-options{grid-template-columns:1fr 1fr;gap:8px}#${LAYER_ID} .story-gender-option{min-height:300px}#${LAYER_ID} .story-gender-option img{height:245px}#${ARCHIVE_ID} .story-archive-item{grid-template-columns:48px minmax(0,1fr)}#${ARCHIVE_ID} .story-archive-item>span{grid-column:2}}
+      @media(max-width:680px){#${LAYER_ID} .story-portrait{height:70dvh;width:78vw}#${LAYER_ID} .story-portrait.left{left:-22vw}#${LAYER_ID} .story-portrait.right{right:-22vw}#${LAYER_ID} .story-gender{padding:10px}#${LAYER_ID} .story-gender-card{padding:15px}#${LAYER_ID} .story-gender-options{grid-template-columns:1fr 1fr;gap:8px}#${LAYER_ID} .story-gender-option{min-height:300px}#${LAYER_ID} .story-gender-option img{height:245px}#${ARCHIVE_ID} .story-archive-item{grid-template-columns:48px minmax(0,1fr)}#${ARCHIVE_ID} .story-archive-item>span{grid-column:2}}
       @media(prefers-reduced-motion:reduce){#${LAYER_ID} *{transition:none!important;animation:none!important}}
     `;
     document.head.appendChild(style);
@@ -306,7 +297,6 @@ import { STORY_BACKGROUNDS, storyBackgroundForLine, nextStoryBackground, createS
     const character = STORY_CHARACTERS[line.speaker] || STORY_CHARACTERS.narrator;
     const image = portraitFor(line);
     const last = lineIndex >= currentChapter.lines.length - 1;
-    const percent = Math.round(((lineIndex + 1) / currentChapter.lines.length) * 100);
     const bouncePortrait = options.bounce === true && !!image;
     el.classList.add('story-playing');
 
@@ -315,15 +305,7 @@ import { STORY_BACKGROUNDS, storyBackgroundForLine, nextStoryBackground, createS
       ${image
         ? `<img class="story-portrait ${character.side === 'left' ? 'left' : 'right'}${bouncePortrait ? ' story-bounce' : ''}" src="${escapeHtml(image)}" alt="${escapeHtml(speakerName(line))}" decoding="async">`
         : '<div class="story-narrator-seal" aria-hidden="true">道</div>'}
-      <section class="story-dialogue" role="dialog" aria-live="polite">
-        <div class="story-speaker">${escapeHtml(speakerName(line))}</div>
-        <div class="story-text">${escapeHtml(interpolate(line.text))}</div>
-        <div class="story-actions">
-          <div class="story-actions-left"><span>${lineIndex + 1} / ${currentChapter.lines.length}</span><span>點擊任意處 / Enter / Space</span></div>
-          <div style="display:flex;gap:7px"><button type="button" class="story-later">稍後再看</button><button type="button" class="story-next">${last ? '結束本章' : '下一句'}</button></div>
-        </div>
-        <div class="story-line-progress"><i style="width:${percent}%"></i></div>
-      </section>`;
+      ${storyDialogueMarkup({ speaker: speakerName(line), text: interpolate(line.text), index: lineIndex + 1, total: currentChapter.lines.length, nextLabel: last ? '結束本章' : '下一句', allowLater: true, hint: '點擊任意處 / Enter / Space' })}`;
 
     // 保留背景節點：同場景翻台詞時不重新建立圖片或重播淡入。
     if (backdrop) el.prepend(backdrop);
