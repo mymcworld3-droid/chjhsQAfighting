@@ -1,6 +1,6 @@
+import './bow-weapon-catalog.js';
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {skillArt,bookArt} from './manual-art.js';
-import './bow-weapon-catalog.js';
 import './tactical-rules.js?v=20261129-stage5-boss-v1';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
 
