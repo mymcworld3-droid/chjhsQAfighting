@@ -31,14 +31,14 @@ function refreshSpiritStones(){
 }
 // Art-only loading: no extra API, polling or gameplay gates. The request token
 // rejects old decodes, including account changes and rapid trial transitions.
-const previewSizes='(orientation: portrait) 220px, 360px';
+const previewSizes='(max-width: 699px) 220px, 360px';
 function compactArt(){return $('page-home')?.dataset?.homeV2Compact==='true';}
 function syncHomeViewport(){
   const root=$('page-home');if(!root)return;
   try{
-    const state=window.parent?.QAGameStage?.getState(),w=window.parent?.innerWidth;
+    const state=window.parent?.QAGameStage?.getState(),w=state?.width||window.innerWidth;
     if(!state||!(state.scale>0))return;
-    const compact=String(state.mode==='landscape'&&(w<=899||state.scale<.58));
+    const compact=String(w>=700&&w<=899);
     const changed=root.dataset.homeV2Compact!==compact;
     root.dataset.homeV2Compact=compact;root.dataset.homeV2Narrow=String(w<=899);
     root.style.setProperty('--home-v2-hit',Math.ceil(44/state.scale)+'px');

@@ -107,21 +107,21 @@ body.ui-cleanup #page-home .home-v2-mist{
   position:absolute;inset:0;pointer-events:none;opacity:.08;
   background:radial-gradient(ellipse at 50% 42%,#efe4ca 0%,transparent 62%);
 }
-@media (orientation:landscape) and (max-width:960px){
+@media (min-width:700px) and (max-width:960px){
   body.ui-cleanup #page-home.active-page:not(.hidden)>.home-v2-background{
     background-image:linear-gradient(0deg,rgba(23,21,17,.76),transparent 62%),
       linear-gradient(90deg,rgba(23,21,17,.62),rgba(23,21,17,.14) 50%,rgba(23,21,17,.62)),
       url("../assets/home-v2/sect-landscape-960.webp");
   }
 }
-@media (orientation:portrait){
+@media (max-width:699px){
   body.ui-cleanup #page-home.active-page:not(.hidden)>.home-v2-background{
     background-image:linear-gradient(0deg,rgba(23,21,17,.76),transparent 62%),
       linear-gradient(90deg,rgba(23,21,17,.62),rgba(23,21,17,.14) 50%,rgba(23,21,17,.62)),
       url("../assets/home-v2/sect-portrait-540.webp");
   }
 }
-@media (orientation:portrait) and (min-resolution:2dppx){
+@media (max-width:699px) and (min-resolution:2dppx){
   body.ui-cleanup #page-home.active-page:not(.hidden)>.home-v2-background{
     background-image:linear-gradient(0deg,rgba(23,21,17,.76),transparent 62%),
       linear-gradient(90deg,rgba(23,21,17,.62),rgba(23,21,17,.14) 50%,rgba(23,21,17,.62)),
@@ -271,11 +271,11 @@ body.ui-cleanup #page-home .home-spirit-stones>strong{
 body.ui-cleanup #page-home .home-spirit-stones[data-balance-loaded="false"]>strong{color:#ad9e85}
 
 /* Existing home-only scroll clearance: do not change header or dock rules. */
-@media (orientation:landscape){
+@media (min-width:700px){
   body.ui-cleanup:has(#page-home.active-page)>main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
 }
-/* Same 16:9 layout, compressed only when actual available dimensions require it. */
-@media (orientation:landscape) and (max-width:899px), (orientation:landscape) and (max-height:480px){
+/* Compact wide layout for smaller available windows. */
+@media (min-width:700px) and (max-width:899px), (min-width:700px) and (max-height:480px){
   body.ui-cleanup #page-home{
     --home-scene-size:clamp(160px,43dvh,250px);--home-column-gap:10px;
     --home-avatar-size:44px;--home-profile-pad:10px;--home-realm-size:20px;
@@ -304,8 +304,8 @@ body.ui-cleanup #page-home .home-spirit-stones[data-balance-loaded="false"]>stro
   body.ui-cleanup #page-home .home-daily-progress .quest-spotlight{padding:8px 10px;gap:5px}
   body.ui-cleanup #page-home .home-daily-progress .quest-spotlight-title{font-size:15px}
 }
-/* Phone portrait is the only other layout; tablets extend the same grid. */
-@media (orientation:portrait){
+/* Use the compact layout when the available width is narrow. */
+@media (max-width:699px){
   body.ui-cleanup #page-home{
     max-width:720px!important;--home-scene-size:300px;--home-avatar-size:44px;
     --home-profile-pad:12px;--home-realm-size:24px;--home-cta-height:54px;
@@ -360,13 +360,13 @@ body.ui-cleanup #page-home .home-spirit-stones[data-balance-loaded="false"]>stro
   body.ui-cleanup #page-home .home-daily-progress .quest-spotlight{padding:10px 12px;gap:6px}
   body.ui-cleanup #page-home .home-daily-progress .quest-spotlight-title{font-size:16px}
 }
-@media (orientation:portrait) and (min-width:600px){
+@media (max-width:699px) and (min-width:600px){
   body.ui-cleanup #page-home{--home-scene-size:340px}
   body.ui-cleanup #page-home>.home-layout{grid-template-columns:72px minmax(0,1fr) 72px!important;gap:8px 12px!important}
   body.ui-cleanup #page-home .home-wireframe-shortcut{height:56px}
   body.ui-cleanup #page-home .home-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
-@media (orientation:portrait) and (max-width:350px){
+@media (max-width:699px) and (max-width:350px){
   body.ui-cleanup #page-home{--home-realm-size:20px}
   body.ui-cleanup #page-home>.home-layout{column-gap:5px!important}
   body.ui-cleanup #page-home .home-ecology-name{font-size:12px}
@@ -471,13 +471,13 @@ body.ui-cleanup #page-home :is(.home-wireframe-shortcut,#btn-home-start,#btn-hom
 body.ui-cleanup #page-home :is(.home-wireframe-shortcut,#btn-home-start,#btn-home-free-quiz,#quest-spotlight,.home-records>summary):not(:disabled):not([aria-disabled="true"]):active{filter:brightness(.94);transform:translateY(1px);transition-duration:100ms}
 body.ui-cleanup #page-home :is(.home-wireframe-shortcut,#btn-home-start,#btn-home-free-quiz,#quest-spotlight,.home-records>summary):focus-visible{outline:2px solid #E5CEA0!important;outline-offset:3px!important}
 body.ui-cleanup #page-home :is(.home-wireframe-shortcut,#btn-home-start,#btn-home-free-quiz,#quest-spotlight):is(:disabled,[aria-disabled="true"]){opacity:.65;cursor:not-allowed;transform:none;filter:none}
-@media (orientation:landscape) and (max-width:899px), (orientation:landscape) and (max-height:480px){
+@media (min-width:700px) and (max-width:899px), (min-width:700px) and (max-height:480px){
  body.ui-cleanup #page-home .home-shortcut--wide{grid-template-rows:auto;padding:4px 8px;column-gap:8px}
  body.ui-cleanup #page-home .home-shortcut--wide>:is(i,.home-learning-star),
  body.ui-cleanup #page-home .home-shortcut--wide::after{grid-row:1}
  body.ui-cleanup #page-home .home-v2-activity-sub{display:none}
 }
-@media (orientation:portrait){
+@media (max-width:699px){
  body.ui-cleanup #page-home .home-shortcut--wide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:3px 1px;background-image:linear-gradient(#171511bd,#171511bd),var(--home-v2-action-art);background-position:center,75% center}
  body.ui-cleanup #page-home .home-shortcut--wide>:is(i,.home-learning-star){font-size:20px}
  body.ui-cleanup #page-home .home-shortcut--wide::after,
@@ -495,7 +495,7 @@ body.ui-cleanup #page-home .home-shortcut--diamond:active::before{width:42px;hei
 body.ui-cleanup #page-home .home-disc-caption{background:rgba(23,21,17,.88);border-radius:4px;padding-inline:6px}
 body.ui-cleanup #page-home .home-stats .stat-card{animation:none!important;transition:none!important}
 body.ui-cleanup #page-home .home-stats .stat-card:hover{transform:none!important;box-shadow:none!important}
-@media (orientation:landscape) and (max-width:899px), (orientation:landscape) and (max-height:480px){
+@media (min-width:700px) and (max-width:899px), (min-width:700px) and (max-height:480px){
  body.ui-cleanup #page-home .home-shortcut--diamond:active::before{width:25px;height:25px}
 }
 
@@ -519,7 +519,7 @@ body.ui-cleanup #page-home[data-home-v2-compact="true"] .home-shortcut--diamond:
 body.ui-cleanup #page-home[data-home-v2-compact="true"].active-page:not(.hidden)>.home-v2-background{
  background-image:linear-gradient(0deg,rgba(23,21,17,.76),transparent 62%),linear-gradient(90deg,rgba(23,21,17,.62),rgba(23,21,17,.14) 50%,rgba(23,21,17,.62)),url("../assets/home-v2/sect-landscape-960.webp")
 }
-@media (orientation:portrait){
+@media (max-width:699px){
  body.ui-cleanup #page-home>.home-layout{grid-template-columns:max(clamp(48px,14vw,64px),var(--home-v2-hit)) minmax(0,1fr) max(clamp(48px,14vw,64px),var(--home-v2-hit))!important;row-gap:6px!important}
  body.ui-cleanup #page-home .home-practice{--home-trial-gap:2px}
  body.ui-cleanup #page-home .home-realm-disc{width:min(100%,210px,var(--home-scene-size))}

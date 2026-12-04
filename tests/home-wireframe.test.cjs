@@ -137,7 +137,7 @@ test('landscape uses the frozen 26:44:30 tracks and compact variant without new 
 });
 
 test('portrait keeps full-width realm and existing supporting content after trial',()=>{
-  const portrait=css.slice(css.indexOf('/* Phone portrait'));
+  const portrait=css.slice(css.indexOf('/* Use the compact layout'));
   assert.match(portrait,/"realm realm realm"\s*"left emblem right"\s*"practice practice practice"\s*"daily daily daily"\s*"records records records"\s*"learning learning learning"/);
   assert.match(portrait,/clamp\(48px,14vw,64px\) minmax\(0,1fr\) clamp\(48px,14vw,64px\)/);
   assert.match(portrait,/:is\(\.home-profile-column,\.home-trial-column,\.home-shortcut-column\)\{display:contents\}/);
@@ -149,7 +149,7 @@ test('portrait keeps full-width realm and existing supporting content after tria
   assert.match(portrait,/:has\(\.home-daily-progress>#quest-spotlight-slot\[hidden\]\):has\(#home-learning-slot:empty\)/);
   assert.doesNotMatch(css,/position:\s*fixed/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage4/);
+  assert.match(html,/home-wireframe\.css\?v=20261204-responsive-home1/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -191,8 +191,8 @@ test('the four secondary homepage actions are diamonds and meditation/learning/d
   assert.match(css,/\.home-shortcut--diamond::before\s*\{[^}]*rotate\(45deg\)/s);
   assert.match(css,/\.home-shortcut--wide\s*\{[^}]*width:100%/s);
   assert.match(css,/\.home-shortcut--wide\s*\{[^}]*max-width:none/s);
-  assert.match(css,/@media \(orientation:landscape\) and \(max-width:899px\)/);
-  assert.match(css,/@media \(orientation:portrait\)/);
+  assert.match(css,/@media \(min-width:700px\) and \(max-width:899px\)/);
+  assert.match(css,/@media \(max-width:699px\)/);
   assert.match(css,/pointer-events:none;/);
   assert.match(css,/touch-action:manipulation/);
   assert.match(css,/prefers-reduced-motion:reduce/);
@@ -213,7 +213,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
   assert.match(css,/\.home-shortcut--wide\{[^}]*width:100%;[^}]*max-width:none;[^}]*flex-direction:row/s);
   assert.match(css,/\.home-wireframe-rail\{display:contents\}/);
-  assert.match(html,/home-wireframe\.css\?v=20261202-qingshan-v2-stage4/);
+  assert.match(html,/home-wireframe\.css\?v=20261204-responsive-home1/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
