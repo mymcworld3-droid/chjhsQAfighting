@@ -28,7 +28,7 @@ const bookFor=sk=>books.find(b=>b.id===sk.manualId);
 const isBow=sk=>sk.school==='bow';
 const skillFor=(player,sk)=>isBow(sk)?R.bowPracticeSkill(sk.id):R.manualSkillFor(player,sk.id);
 const castSkill=(battle,sk,aim,first=null)=>isBow(sk)?R.bowPracticeCast(battle,uid,sk.id,aim,first):R.apply(battle,uid,{type:'manual',skillId:sk.id,...aim,...(first?{first}:{})});
-const bowDescription=sk=>{const parts=[sk.kind==='trap'||sk.kind==='guard'?'觸發傷害 '+Math.round(sk.power*100)+'%':'總傷害 '+Math.round(sk.power*100)+'% 攻擊力'];if(sk.minRange)parts.push('最短射程 '+sk.minRange+' 格');if(sk.pierce)parts.push('可穿牆');if(sk.selfBack)parts.push('後撤 '+sk.selfBack+' 格');if(sk.push)parts.push('擊退 '+sk.push+' 格');if(sk.pull)parts.push('牽引 '+sk.pull+' 格');if(sk.side)parts.push('選擇左右橫移 '+sk.side+' 格');if(sk.groupPull)parts.push('聚怪後爆發');if(sk.hits)parts.push(sk.hits+' 段');if(sk.slow)parts.push('緩速');if(sk.staminaLoss)parts.push('扣除 '+sk.staminaLoss+' 體力');if(sk.duration)parts.push('持續 '+sk.duration+' 回合');if(sk.zone==='line')parts.push('每格額外消耗 1 體力');if(sk.kind==='trap'||sk.zone==='field')parts.push('中斷自主移動');if(sk.mark)parts.push('追月印記');if(sk.kind==='guard')parts.push('敵人進入警戒區反擊一次');if(sk.distanceBonus)parts.push('每多一格 +10%，有印記 +25%，上限 210%');return parts.join(' · ');};
+const bowDescription=sk=>{const parts=[sk.kind==='trap'||sk.kind==='guard'?'觸發傷害 '+Math.round(sk.power*100)+'%':'總傷害 '+Math.round(sk.power*100)+'% 攻擊力'];if(sk.minRange)parts.push('最短射程 '+sk.minRange+' 格');if(sk.pierce)parts.push('可穿牆');if(sk.selfBack)parts.push('後撤 '+sk.selfBack+' 格');if(sk.push)parts.push('擊退 '+sk.push+' 格');if(sk.pull)parts.push('牽引 '+sk.pull+' 格');if(sk.side)parts.push('選擇左右橫移 '+sk.side+' 格');if(sk.groupPull)parts.push('聚怪後爆發');if(sk.hits)parts.push(sk.hits+' 段');if(sk.slow)parts.push('緩速');if(sk.staminaLoss)parts.push('扣除 '+sk.staminaLoss+' 體力');if(sk.duration)parts.push('持續 '+sk.duration+' 回合');if(sk.zone==='line')parts.push('每格額外消耗 1 體力');if(sk.kind==='trap'||sk.zone==='field')parts.push('中斷自主移動');if(sk.mark)parts.push('追月印記');if(sk.kind==='guard')parts.push('敵人進入警戒區反擊一次');if(sk.distanceBonus)parts.push('超過 2 格後每格 +10%，有印記 +25%，上限 210%');return parts.join(' · ');};
 let chosen=techniques[0],tool='cast',state,renderer,nextBeast=0,selection=null,battleSerial=0;
 const hero=()=>state.actors.find(actor=>actor.uid===uid);
 const announce=text=>{$('#message').textContent=text;};
@@ -169,7 +169,8 @@ function demonstrate(){
     // the real preview's highest-hit legal aim, with area as a tie breaker.
     const wallAim=['prism-reflect','prism-scatter'].includes(chosen.kind)&&
       choices.find(p=>p.aim.x===4&&p.aim.y===4);
-    const best=wallAim||choices.sort((a,b)=>hitScore(b)-hitScore(a)||b.cells.length-a.cells.length)[0];
+    const trapAim=chosen.id==='bow-trap-single'&&choices.find(p=>p.aim.x===6&&p.aim.y===4);
+    const best=wallAim||trapAim||choices.sort((a,b)=>hitScore(b)-hitScore(a)||b.cells.length-a.cells.length)[0];
     if(!best)throw new Error(plan.reason||'目前沒有合法的演示目標');
     state=castSkill(state,chosen,best.aim,best.first||null);
     render();announce('已演示 '+chosen.name+'，可再次演示或自由配置戰場。');
