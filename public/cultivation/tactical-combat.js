@@ -2527,9 +2527,10 @@ function applySparring(next,e,account){
   if(state&&b.revision<state.revision)return false;
   if(state&&b.revision===state.revision){if(b.serverNowMs>=state.serverNowMs){state={...state,serverNowMs:b.serverNowMs};clockOffset=b.serverNowMs-Date.now();}updateClock();return true;}
   const sameRound=state?.quizRound===b.quizRound;
+  if(!sameRound)autoQuizKey='';
   if(!sameRound||state?.turnUid!==b.turnUid||state?.phase!==b.phase||state?.actionRevision!==b.actionRevision)selection=null;
   state=b;clockOffset=b.serverNowMs-Date.now();
-  if(modalOpen&&(!sameRound||b.status==='finished'||(sparringQuestion&&b.question?.id!==sparringQuestion.id&&b.review?.questionId!==sparringQuestion.id)||(!sparringQuestion&&$('[data-sparring-loading]')&&!canQuestion()))){clearTimeout(sparringAdvanceTimer);sparringAdvanceTimer=null;hideModal();sparringQuestion=null;}
+  if(modalOpen&&(!sameRound||b.status==='finished'||(sparringQuestion&&b.question?.id!==sparringQuestion.id&&b.review?.questionId!==sparringQuestion.id)||(!sparringQuestion&&$('[data-sparring-loading]')&&!canQuestion()))){clearTimeout(sparringAdvanceTimer);sparringAdvanceTimer=null;hideModal();sparringQuestion=null;if(canQuestion())autoQuizKey='';}
   paint({preserveModal:modalOpen});return true;
 }
 async function refreshSparring(){
@@ -2630,7 +2631,16 @@ async function showSparringQuestion(){
     sparringQuestion=q;sparringRound=round;paintSparringQuestion(q);
     void refreshSparring();
   }catch(error){
-    if(valid(e,account)&&state?.quizRound===round&&modalOpen&&canQuestion())sparringQuizModal('<div class="tc-sparring-loading"><h2>題目尚未就緒</h2><p role="alert">'+esc(error.message)+'</p><button type="button" data-sparring-retry class="btn-cyber-primary">重新取得題目</button></div>');
+    if(valid(e,account)&&state?.quizRound===round&&modalOpen&&canQuestion()){
+      sparringQuizModal('<div class="tc-sparring-loading"><h2>題目尚未就緒</h2><p role="alert">'+esc(error.message)+'</p><button type="button" data-sparring-retry class="btn-cyber-primary">重新取得題目</button></div>');
+      if(error.status===429||error.status===503||!error.status){
+        clearTimeout(sparringAdvanceTimer);
+        sparringAdvanceTimer=setTimeout(()=>{
+          sparringAdvanceTimer=null;
+          if(valid(e,account)&&state?.quizRound===round&&modalOpen&&canQuestion()&&!busy&&$('[data-sparring-retry]'))void showSparringQuestion();
+        },1500);
+      }
+    }
   }
   finally{if(valid(e,account)){busy=false;updateControls();schedule();}}
 }
