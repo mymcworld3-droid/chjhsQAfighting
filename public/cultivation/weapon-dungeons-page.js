@@ -158,6 +158,7 @@ export async function openWeaponDungeons(dungeonId=null,origin=null){
     }finally{if(serial===token)atlasOpening=false;}
     return;
   }
+  if(atlasOpening){serial++;atlasOpening=false;}
   trigger=origin||document.activeElement;
   openAtlas();
   // Keep the atlas visible until the complete detail is available. Never show
@@ -402,7 +403,7 @@ function mountAtlas(target){
   for(const event of ['xiuxian:user-ready','xiuxian:user-data-ready','xiuxian:stats-updated','xiuxian:training-access-updated','realm-breakthrough']){
     window.addEventListener(event,e=>{
       updateActivityEntries();
-      if(event==='xiuxian:stats-updated'&&['daily-meditation','quest-reward'].includes(e.detail?.source))invalidateAtlasTickets();
+      if(event==='xiuxian:stats-updated'&&['daily-meditation','quest-reward'].includes(e?.detail?.source))invalidateAtlasTickets();
       if(!unlocked('weapon-dungeon'))invalidateAtlasTickets({clear:true});
       else if(event!=='xiuxian:stats-updated'||['daily-meditation','quest-reward'].includes(e.detail?.source))void preloadWeaponDungeons();
       if(!panel||panel.hidden){

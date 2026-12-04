@@ -16,13 +16,13 @@ function harness({wide=false,sparringFirst=false}={}){
    append(child){this.insertBefore(child,null);}
    insertBefore(child,before){elements.set(child.id,child);child.parentElement=this;const index=before?this.children.indexOf(before):this.children.length;this.children.splice(index,0,child);}
    focus(){}
-   querySelector(selector){if(selector==='[data-atlas-tickets]'&&this.id==='gameplay-dungeon-atlas')return this.ticketSlot||=( {innerHTML:''} );if(selector==='[data-atlas-resume-slot]'&&this.id==='gameplay-dungeon-atlas')return this.resumeSlot||=({innerHTML:''});return null;}
+   querySelector(selector){if(selector==='[data-atlas-tickets]'&&this.id==='gameplay-dungeon-atlas')return this.ticketSlot||=( {innerHTML:'',dataset:{}} );if(selector==='[data-atlas-resume-slot]'&&this.id==='gameplay-dungeon-atlas')return this.resumeSlot||=({innerHTML:''});return null;}
    querySelectorAll(selector){if(selector==='[data-atlas-progress]'&&this.id==='gameplay-dungeon-atlas')return [this.progressSlot||=({dataset:{atlasProgress:W.ID},innerHTML:''})];return [];}
    getBoundingClientRect(){return {left:0,right:500,top:0,bottom:500};}
  }
  const entries=new Element('div'),trigger=new Element('button'),shell=new Element('div');shell.dataset={};
  if(sparringFirst){const entry=new Element('button');entry.id='gameplay-sparring-entry';entries.append(entry);}
- const document={readyState:'complete',activeElement:trigger,head:new Element('head'),body:new Element('body'),
+ const document={readyState:'complete',activeElement:trigger,head:new Element('head'),body:new Element('body'),addEventListener(){},
    getElementById:id=>elements.get(id),createElement:tag=>new Element(tag),
    querySelector:selector=>selector==='#page-gameplay .gameplay-entries'?entries:selector==='#page-gameplay .gameplay-shell'?shell:null};
  const window={getCurrentUserData:()=>({uid,stats:{totalScore:200}}),matchMedia:()=>({matches:wide}),addEventListener:(type,handler)=>{
@@ -37,7 +37,7 @@ function harness({wide=false,sparringFirst=false}={}){
  const state=extra=>{const p={tickets:3,unlocked:0,clears:[0,0,0,0,0,0],active:null,...extra};return {...p,dungeonId:W.ID,dungeons:W.catalog(p).map(d=>({...d,rewardPools:Rewards.previewPools(W.WEAPON_REALMS,d.id)})),rewardPools:Rewards.previewPools(W.WEAPON_REALMS)};};
  const respond=(data=state(),index=0)=>requests[index]({ok:true,json:async()=>({ok:true,state:data})});
  return {elements,entered,requests,dialog,state,respond,events,shell,entries,toasts,
-   setUid:value=>{uid=value;},open:(id)=>window.openWeaponDungeons(id),
+   setUid:value=>{uid=value;},open:(id)=>window.openWeaponDungeons(id),preload:()=>window.preloadWeaponDungeons(),
    choose:(id=W.ID)=>elements.get('gameplay-dungeon-atlas').handlers.click({target:{closest:s=>s==='[data-atlas-dungeon]'?{dataset:{atlasDungeon:id}}:null}}),
    back:()=>dialog().handlers.click({target:{closest:s=>s==='[data-wd-back]'?{}:null}}),
    click:async difficulty=>{dialog().handlers.click({target:{closest:selector=>selector==='[data-wd-difficulty]'?
@@ -49,10 +49,10 @@ test('gameplay entry opens an authenticated inline panel with six difficulties, 
  const atlasOpening=h.open();assert.equal(h.requests.length,1);h.respond();await atlasOpening;assert.equal(h.dialog().hidden,true);
  assert.equal(h.shell.attributes['data-wd-atlas'],'true');
  assert.match(h.elements.get('gameplay-dungeon-atlas').innerHTML,/data-atlas-dungeon="peak-stone"/);
- h.choose();assert.equal(h.dialog().hidden,false);assert.match(h.dialog().innerHTML,/同步中/);
- h.respond(h.state(),1);await new Promise(resolve=>setImmediate(resolve));
+ h.choose();await new Promise(resolve=>setImmediate(resolve));assert.equal(h.dialog().hidden,false);assert.doesNotMatch(h.dialog().innerHTML,/wd-loading/);
+ assert.equal(h.requests.length,1);
  h.back();assert.equal(h.dialog().hidden,true);assert.equal(h.shell.attributes['data-wd-atlas'],'true');
- h.choose();h.respond(h.state(),2);await new Promise(resolve=>setImmediate(resolve));
+ h.choose();await new Promise(resolve=>setImmediate(resolve));assert.equal(h.requests.length,1);
  assert.equal((h.dialog().innerHTML.match(/data-wd-difficulty=/g)||[]).length,6);
  assert.match(h.dialog().innerHTML,/副本券 .*?>3<\/b>/);
  assert.match(h.dialog().innerHTML,/擊退則會打斷蓄勢/);
@@ -74,6 +74,7 @@ test('late account responses and responses after closing cannot overwrite a new 
  const current=h.open(W.ID);h.respond(h.state({tickets:5}),1);await current;
  h.respond(h.state({tickets:1}),0);await old;
  assert.match(h.dialog().innerHTML,/副本券 .*?>5<\/b>/);
+ h.events.get('xiuxian:weapon-dungeon-closed')();
  const closing=h.open(W.ID);h.dialog().handlers.click({target:{closest:s=>s==='[data-wd-close]'?{}:null}});h.respond(h.state({tickets:2}),2);await closing;
  assert.equal(h.dialog().hidden,true);assert.doesNotMatch(h.dialog().innerHTML,/副本券 .*?>2<\/b>/);
 });
@@ -98,8 +99,7 @@ test('landscape page shows weapon category and authentic map destination without
  assert.equal(h.requests.length,1,'category requests only the balance');
  h.respond();await new Promise(resolve=>setImmediate(resolve));
  atlas.handlers.click({target:{closest:s=>s==='[data-atlas-dungeon]'?{dataset:{atlasDungeon:W.ID}}:null}});
- assert.equal(h.requests.length,2);assert.equal(h.dialog().hidden,false);
- h.respond(h.state(),1);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(h.requests.length,1);await new Promise(resolve=>setImmediate(resolve));assert.equal(h.dialog().hidden,false);
  assert.equal((h.dialog().innerHTML.match(/data-wd-difficulty=/g)||[]).length,6);
  assert.match(h.dialog().innerHTML,/尖峰石域/);
 });
@@ -108,19 +108,20 @@ test('portrait launcher and external callers open the same island atlas, with no
  assert.equal(h.shell.attributes['data-wd-atlas'],undefined);
  h.elements.get('gameplay-weapon-dungeon-entry').handlers.click();
  await new Promise(resolve=>setImmediate(resolve));
- assert.equal(h.shell.attributes['data-wd-atlas'],'true');
+ assert.equal(h.shell.attributes['data-wd-atlas'],undefined,'cold open keeps launcher visible');
  assert.equal(h.requests.length,1);assert.equal(h.dialog().hidden,true);
  h.respond();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(h.shell.attributes['data-wd-atlas'],'true');
  assert.match(atlas.innerHTML,/data-atlas-dungeon="peak-stone"/);
- h.choose();h.respond(h.state(),1);await new Promise(resolve=>setImmediate(resolve));
+ h.choose();await new Promise(resolve=>setImmediate(resolve));assert.equal(h.requests.length,1);
  assert.match(h.dialog().innerHTML,/data-wd-difficulty=/);
  assert.doesNotMatch(h.dialog().innerHTML,/尋訪秘境|data-wd-dungeon=/);
  h.back();assert.equal(h.dialog().hidden,true);
  assert.equal(h.shell.attributes['data-wd-atlas'],'true');
  atlas.handlers.click({target:{closest:s=>s==='[data-atlas-back]'?{}:null}});
  assert.equal(h.shell.attributes['data-wd-atlas'],undefined);
- const reopening=h.open();assert.equal(h.shell.attributes['data-wd-atlas'],'true');
- assert.equal(h.requests.length,3);h.respond(h.state(),2);await reopening;
+ const reopening=h.open();await reopening;assert.equal(h.shell.attributes['data-wd-atlas'],'true');
+ assert.equal(h.requests.length,1);
  h.events.get('xiuxian:page-switched')({detail:{pageId:'page-home'}});
  assert.equal(h.shell.attributes['data-wd-atlas'],undefined);
 });
@@ -156,15 +157,15 @@ test('weapon dungeon is a section in the gameplay shell, and navigation hides it
 test('landscape details occupy the whole tab and both return controls restore the same atlas',async()=>{
  const h=harness({wide:true}),atlas=h.elements.get('gameplay-dungeon-atlas'),markup=atlas.innerHTML;
  const opening=h.open(W.ID);
- assert.equal(h.shell.attributes['data-wd-open'],'true');
- h.respond();await opening;
+ assert.equal(h.shell.attributes['data-wd-open'],undefined);
+ h.respond();await opening;assert.equal(h.shell.attributes['data-wd-open'],'true');
  assert.equal(h.dialog().hidden,false);assert.match(h.dialog().innerHTML,/尖峰石域/);
  h.back();
  assert.equal(h.dialog().hidden,true);
  assert.equal(h.shell.attributes['data-wd-open'],undefined);
  assert.equal(h.elements.get('gameplay-dungeon-atlas'),atlas);assert.equal(atlas.innerHTML,markup);
  assert.equal(h.requests.length,1,'return must not refetch or render the intermediate catalog');
- const second=h.open(W.ID);h.respond(h.state(),1);await second;
+ const second=h.open(W.ID);await second;assert.equal(h.requests.length,1);
  h.dialog().handlers.click({target:{closest:s=>s==='[data-wd-close]'?{}:null}});
  assert.equal(h.dialog().hidden,true);assert.equal(h.shell.attributes['data-wd-open'],undefined);
  assert.equal(atlas.innerHTML,markup);assert.equal(h.entered.length,0);
@@ -189,21 +190,22 @@ test('atlas shows the authenticated ticket balance, including zero and above-cap
   assert.match(atlas.innerHTML,/武器副本券/);
   const opening=h.open();h.respond(h.state({tickets:8}));await opening;
   assert.match(atlas.ticketSlot.innerHTML,/>8<\/b>/);
+  h.events.get('xiuxian:weapon-dungeon-closed')();
   const next=h.open();h.respond(h.state({tickets:0}),1);await next;
   assert.match(atlas.ticketSlot.innerHTML,/>0<\/b>/);
-  const old=h.open();h.setUid('u2');h.events.get('xiuxian:user-data-ready')();
+  h.events.get('xiuxian:weapon-dungeon-closed')();const old=h.open();h.setUid('u2');h.events.get('xiuxian:user-data-ready')();
   const current=h.open();h.respond(h.state({tickets:4}),3);await current;
   h.respond(h.state({tickets:9}),2);await old;
   assert.match(atlas.ticketSlot.innerHTML,/>4<\/b>/);
  }
 });
-test('detail response replaces pending atlas balance without stale overwrites',async()=>{
+test('detail and pending atlas balance share one request without stale overwrites',async()=>{
  const h=harness(),atlas=h.elements.get('gameplay-dungeon-atlas');
  const balance=h.open(),detail=h.open(W.ID);
- h.respond(h.state({tickets:2}),1);await detail;
- h.respond(h.state({tickets:3}),0);await balance;
+ assert.equal(h.requests.length,1);
+ h.respond(h.state({tickets:2}));await Promise.all([detail,balance]);
  assert.match(atlas.ticketSlot.innerHTML,/>2<\/b>/);
- h.back();assert.equal(h.dialog().hidden,true);assert.equal(h.requests.length,2);
+ h.back();assert.equal(h.dialog().hidden,true);assert.equal(h.requests.length,1);
 });
 
 test('expedition has one return control with both legacy selectors and compact disclosure',async()=>{
@@ -262,24 +264,26 @@ test('island displays only authenticated progress and loads styles before the fi
  assert.match(atlas.progressSlot.innerHTML,/已征服 1 \/ 6/);
  assert.equal((atlas.progressSlot.innerHTML.match(/is-cleared/g)||[]).length,1);
  assert.equal((atlas.progressSlot.innerHTML.match(/is-ready/g)||[]).length,1);
- const old=h.open();h.setUid('u2');h.events.get('xiuxian:user-data-ready')();
+ h.events.get('xiuxian:weapon-dungeon-closed')();const old=h.open();h.setUid('u2');h.events.get('xiuxian:user-data-ready')();
  h.respond(h.state({unlocked:5,clears:[1,1,1,1,1,1]}),1);await old;
- assert.equal(atlas.progressSlot.innerHTML,'');
+ assert.match(atlas.progressSlot.innerHTML,/進度同步中/);
 });
-test('one click reveals authentic island immediately, but no challenge controls before authenticated state',async()=>{
+test('cold detail keeps the existing view until authenticated state is ready',async()=>{
  const h=harness(),opening=h.open(W.ID);
- assert.match(h.dialog().innerHTML,/class="wd-expedition wd-loading"/);
- assert.match(h.dialog().innerHTML,/尖峰石域/);
+ assert.equal(h.dialog().hidden,true);
+ assert.doesNotMatch(h.dialog().innerHTML,/wd-loading/);
  assert.doesNotMatch(h.dialog().innerHTML,/data-wd-enter|data-wd-difficulty=/);
  h.respond();await opening;
  assert.match(h.dialog().innerHTML,/data-wd-enter/);
  assert.doesNotMatch(h.dialog().innerHTML,/wd-expedition wd-loading/);
 });
-test('closing portrait atlas invalidates an in-flight status request',async()=>{
+test('closing portrait atlas prevents late navigation but safely retains same-account preload',async()=>{
  const h=harness(),opening=h.open(),atlas=h.elements.get('gameplay-dungeon-atlas');
  atlas.handlers.click({target:{closest:s=>s==='[data-atlas-back]'?{}:null}});
  h.respond(h.state({active:{roomId:'stale',difficulty:0},unlocked:1,clears:[1,0,0,0,0,0]}));await opening;
- assert.equal(atlas.resumeSlot.innerHTML,'');assert.equal(atlas.progressSlot.innerHTML,'');
+ assert.equal(h.shell.attributes['data-wd-atlas'],undefined);
+ assert.match(atlas.resumeSlot.innerHTML,/繼續挑戰/);assert.match(atlas.progressSlot.innerHTML,/已征服 1 \/ 6/);
+ await h.open();assert.equal(h.requests.length,1);assert.equal(h.shell.attributes['data-wd-atlas'],'true');
 });
 
 test('sandbox category is between weapon and sparring, reuses island atlas and stays isolated',async()=>{
@@ -294,15 +298,31 @@ test('sandbox category is between weapon and sparring, reuses island atlas and s
    assert.match(atlas.innerHTML,/gameplay-atlas-name"><span>沙盒探索/);
    assert.match(atlas.innerHTML,/尚未開放/);
    assert.doesNotMatch(atlas.innerHTML,/data-atlas-dungeon=|武器副本券/);
-   assert.equal(h.requests.length,0);assert.equal(h.entered.length,0);
+   assert.equal(h.requests.length,1,'one background weapon preload; sandbox makes no additional request');assert.equal(h.entered.length,0);
    if(!wide)assert.equal(h.shell.attributes['data-wd-atlas'],'true');
    else assert.equal(h.elements.get('gameplay-sandbox-entry').attributes['aria-pressed'],'true');
    atlas.handlers.click({target:{closest:s=>s==='[data-atlas-sandbox]'?{}:null}});
-   assert.deepEqual(h.toasts,['沙盒探索尚未開放']);assert.equal(h.requests.length,0);
+   assert.deepEqual(h.toasts,['沙盒探索尚未開放']);assert.equal(h.requests.length,1);
    if(!wide){atlas.handlers.click({target:{closest:s=>s==='[data-atlas-back]'?{}:null}});assert.equal(h.shell.attributes['data-wd-atlas'],undefined);}
    h.elements.get('gameplay-weapon-dungeon-entry').handlers.click();
-   assert.match(atlas.innerHTML,/data-atlas-dungeon="peak-stone"/);
    assert.equal(h.requests.length,1);h.respond();await new Promise(resolve=>setImmediate(resolve));
+   assert.match(atlas.innerHTML,/data-atlas-dungeon="peak-stone"/);
   }
  }
+});
+
+test('warm repeated openings do not blank balances; close and ticket updates invalidate once',async()=>{
+ const h=harness(),atlas=h.elements.get('gameplay-dungeon-atlas');
+ const a=h.preload(),b=h.preload();assert.equal(h.requests.length,1);
+ h.respond(h.state({tickets:3}));await Promise.all([a,b]);
+ const original=atlas.ticketSlot.innerHTML;
+ await h.open();await h.open(W.ID);h.back();await h.open(W.ID);h.back();
+ assert.equal(h.requests.length,1);assert.equal(atlas.ticketSlot.innerHTML,original);
+ h.events.get('xiuxian:weapon-dungeon-closed')();
+ const pending=h.preload();assert.equal(h.requests.length,2);
+ assert.equal(atlas.ticketSlot.innerHTML,original,'stale visible state is not blanked during refresh');
+ h.respond(h.state({tickets:2}),1);await pending;
+ assert.match(atlas.ticketSlot.innerHTML,/>2<\/b>/);
+ await h.open(W.ID);assert.match(h.dialog().innerHTML,/副本券 .*?>2<\/b>/);
+ assert.equal(h.requests.length,2);
 });
