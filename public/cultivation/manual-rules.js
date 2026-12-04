@@ -312,6 +312,7 @@
     const fmt=n=>Math.max(0,Math.round(n)).toLocaleString('zh-TW');
     let suffix='';
     const hit=p=>fmt(Number(attack)*p);
+    if(skill.school==='bow')return description+' '+value.label+'；'+value.note+'。';
     const special={
       'prism-reflect':()=> '初段 '+hit(skill.powers.initial)+'、法線反射 '+hit(skill.powers.reflected)+' 傷害（反射為初段兩倍）。',
       'prism-scatter':()=> '初段 '+hit(skill.powers.initial)+'、第一次漫射 '+hit(skill.powers.first)+'、第二次漫射 '+hit(skill.powers.second)+' 傷害；每敵傷害上限 '+hit(skill.maxTargetPower)+'（逐擊取整）。',
@@ -368,6 +369,12 @@
   function skillAttackPercentText(skill){
     if(!skill||skill.kind==='fist-focus')return '無直接傷害';
     const percent=n=>Number((n*100).toFixed(2)).toLocaleString('zh-TW')+'%';
+    if(skill.school==='bow'){
+      if(skill.distanceBonus)return '基礎 '+percent(skill.power)+'、每格 '+percent(skill.distanceBonus)+'、印記 '+percent(skill.markBonus||0)+'（最高 '+percent(skill.power+skill.distanceBonus*(skill.range-(skill.minRange||1))+(skill.markBonus||0))+ '）';
+      if(skill.initialPower!=null)return '初段 '+percent(skill.initialPower)+'、'+(skill.finalPower!=null?'爆發 '+percent(skill.finalPower):'觸發 '+percent(skill.triggerPower||0));
+      if(skill.hits>1)return '每擊 '+percent(skill.power/skill.hits)+' × '+skill.hits;
+      return percent(skill.power);
+    }
     if(skill.powers){
       const labels={initial:'初段',reflected:'反射',first:'第一段',second:'第二段',third:'第三段',fourth:'第四段',
         two:'兩痕',collinear:'共線',polygon:'三角陣',endpoint:'端點',path:'沿途',near:'近距',middle:'中距',outer:'外圈'};
