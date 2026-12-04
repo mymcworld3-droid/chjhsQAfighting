@@ -1,7 +1,7 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
 import './moyuan-story-rules.js?v=1';
-import {drawMoyuanEntrance} from './moyuan-entrance-fx.js?v=1';
+import {drawMoyuanEntrance} from './moyuan-entrance-fx.js?v=2';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
 const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES,UID='stage2-preview-player';
@@ -81,7 +81,7 @@ function drawFX(now){
  fx=fx.filter(f=>now-f.start<f.duration);
  for(const f of fx){const age=now-f.start,p=Math.min(1,age/f.duration),d=f.data,opacity=1-p;ctx.save();
    if(f.kind==='entrance'){
-     drawMoyuanEntrance(ctx,{at:tilePoint(d.at),cell:c,age,times:T,sprite:images[sprite],actorPlaced:d.actorPlaced,reduced:reduce.matches});
+     drawMoyuanEntrance(ctx,{at:tilePoint(d.at),cell:c,age,times:T,sprite:images[sprite],actorPlaced:d.actorPlaced,reduced:reduce.matches,viewport:{width:r.width,height:r.height}});
    }else if(f.kind==='smoke'){
      const at=tilePoint(d.at),y=at.y;
      for(let i=0;i<10;i++){const a=i*2.399+age*.002;smoke({x:at.x+Math.cos(a)*c*.35*(.3+p),y:y+Math.sin(a)*c*.25},c*(.24+.42*p),opacity*.65);}
