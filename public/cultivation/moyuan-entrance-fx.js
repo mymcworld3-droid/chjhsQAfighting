@@ -19,7 +19,7 @@ export function entrancePose(age,times,cell,at,reduced=false){
   const progress=clamp((age-timing.step)/(timing.settle-timing.step));
   const step=1-Math.pow(1-progress,3);
   return {p,landed,after,fade,cut,open:reduced?0:open,reveal,
-    offsetX:reduced?0:cell*.55*(1-step),offsetY:reduced?0:-cell*.28*(1-step),
+    offsetX:reduced?0:cell*.55*(1-step),offsetY:reduced||landed?0:-cell*.28*(1-step),
     seal:1-smooth(after/(times.smokeSpread*.95)),burst:smooth(after/times.smokeSpread)};
 }
 function mist(ctx,x,y,rx,ry,a){
