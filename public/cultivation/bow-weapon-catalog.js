@@ -38,5 +38,5 @@
       skill('bow-moon-distance','天涯逐月','ray',5,8,1.25,{minRange:2,firstOnly:true,distanceBonus:.1,markBonus:.25})])
   ]);
   const BY_SKILL=Object.freeze(Object.fromEntries(BOOKS.flatMap(b=>b.skills.map(s=>[s.id,s]))));
-  return Object.freeze({BOOKS,BY_SKILL,RELEASED:false});
+  return Object.freeze({BOOKS,BY_SKILL,RELEASED:true});
 });
