@@ -15,7 +15,7 @@ function create(room,map){
  const board=Prism.boardForDungeon(map);
  function step(before,after,members,enemies,tick){
    state=Bow.timed(state,tick,10);
-   const positions=Object.fromEntries(Object.entries(members).filter(([,m])=>Combat.isAlive(m)).map(([id,m])=>[id,point(m.position)]));
+   const positions=Object.fromEntries(Object.entries(members).filter(([,m])=>m.position&&Combat.isAlive(m)).map(([id,m])=>[id,point(m.position)]));
    state.zones=state.zones.filter(z=>Object.hasOwn(positions,z.owner));
    if(before.position.x===after.position.x&&before.position.y===after.position.y)return after;
    if(Math.abs(before.position.x-after.position.x)+Math.abs(before.position.y-after.position.y)!==1)return after;
