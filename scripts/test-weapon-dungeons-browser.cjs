@@ -24,6 +24,8 @@ async function main(){
  app.post('/api/tactical/answer',async(req,res)=>{try{
   res.json({ok:true,state:await API.answer(db,'u1',req.body,Date.now(),(uid,input)=>Receipt.read(uid,input,key))});
  }catch(e){res.status(e.status||500).json({error:e.message});}});
+ let menuReads=0;
+ app.use('/api/tactical/weapon-dungeons',(_req,_res,next)=>{menuReads++;setTimeout(next,250);});
  register(app,{resolve:()=>({db}),verify:async()=> 'u1'});
  app.get('/test',(_,res)=>res.type('html').send(`<!doctype html><html><head>
   <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles/gameplay-page.css">
@@ -48,6 +50,11 @@ async function main(){
   browser=await playwright[engine].launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.TACTICAL_CHROMIUM?{executablePath:process.env.TACTICAL_CHROMIUM}:{})}:{})});
   page=await browser.newPage({viewport:{width:393,height:852}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:'+server.address().port+'/test');
+  await page.waitForFunction(()=>typeof window.preloadWeaponDungeons==='function');
+  // Loading begins before any click. Repeated preloads share one request.
+  const warmed=await page.evaluate(()=>Promise.all([window.preloadWeaponDungeons(),window.preloadWeaponDungeons()]));
+  assert.equal(warmed[0].tickets,3);assert.deepEqual(warmed[0],warmed[1]);
+  assert.equal(menuReads,1,'one shared preload before opening');
   await page.locator('#gameplay-weapon-dungeon-entry').click();
   await page.locator('[data-atlas-dungeon="peak-stone"]').waitFor();
   assert.equal(await page.locator('[data-wd-difficulty]').count(),0);
@@ -63,6 +70,8 @@ async function main(){
   await page.locator('#gameplay-weapon-dungeon-entry').click();
   await page.locator('[data-atlas-dungeon="peak-stone"]').click();
   await page.locator('[data-wd-difficulty="0"]').waitFor();
+  assert.equal(menuReads,1,'warm reopening and detail share preloaded state');
+  assert.equal(await page.locator('.wd-loading').count(),0,'complete detail shown without loading layout');
   assert.equal(await page.locator('[data-wd-difficulty]').count(),6);
   const expectedSwordIds=M.BOOKS.filter(b=>b.weaponType==='sword'&&['築基','煉氣'].includes(b.tierRealm)).map(b=>b.id).sort();
   assert.deepEqual(await page.locator('[data-wd-reward-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.wdRewardId).sort()),expectedSwordIds);
