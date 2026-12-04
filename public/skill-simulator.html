@@ -31,7 +31,7 @@
         <section class="panel skill-panel">
           <div class="section-title"><h2>選擇招式</h2><span id="skill-count"></span></div>
           <div class="field-row">
-            <label>流派<select id="school"><option value="sword">劍修</option><option value="body">體修</option></select></label>
+            <label>流派<select id="school"><option value="sword">劍修</option><option value="body">體修</option><option value="bow">弓修（演武）</option></select></label>
             <label>招式<select id="skill"></select></label>
           </div>
           <div class="skill-detail">
@@ -39,6 +39,7 @@
             <p id="skill-description"></p>
             <button type="button" class="primary" id="demo">播放技能演示</button>
             <button type="button" class="secondary" id="cast-self" hidden>施放自身技能</button>
+            <div id="bow-direction" class="field-row" hidden><button type="button" class="secondary" id="bow-left" disabled>← 左移兩格</button><button type="button" class="secondary" id="bow-right" disabled>右移兩格 →</button></div>
           </div>
         </section>
 
@@ -58,6 +59,6 @@
       </aside>
     </main>
   </div>
-  <script type="module" src="./cultivation/skill-simulator.js?v=20261202-simulator-cache-v2"></script>
+  <script type="module" src="./cultivation/skill-simulator.js?v=20261204-bow-practice-v1"></script>
 </body>
 </html>
