@@ -11,9 +11,10 @@ test('private catalog: 6 bows, 18 unique skill IDs and ordinary unlock threshold
   assert.equal(Object.keys(C.BY_SKILL).length,18);
   for(const b of C.BOOKS)assert.deepEqual(b.skills.map(s=>s.levelRequired),[1,5,10]);
 });
-test('piercing ray excludes two near tiles and does not hit walls',()=>{
+test('triple arrows retain piercing geometry and exclude two near tiles',()=>{
   const plan=B.selected(board([p(3,4)]),p(1,4),skill('bow-cloud-pierce'),p(6,4));
   assert.deepEqual(plan.cells,[p(4,4),p(5,4),p(6,4)]);
+  assert.deepEqual(plan.arrows.map(a=>[a.cell,a.beat,a.delayMs]),[[p(4,4),0,0],[p(5,4),1,160],[p(6,4),2,320]]);
   assert.equal(B.selected(board(),p(1,4),skill('bow-cloud-pierce'),p(3,4)),null);
   assert.equal(B.selected(board([p(3,4)]),p(1,4),skill('bow-star-pull'),p(6,4)),null);
 });
@@ -72,4 +73,20 @@ test('moon mark gives 210% at eight tiles; guard triggers once from outside',()=
   const s=B.install(state,B.selected(board(),origin,guard,origin),guard,{owner:'p',team:'player',castId:'c4',attack:450,origin});
   const result=B.enter(s,{actor:e,from:p(4,5),to:p(3,5),board:board()});
   assert.equal(result.events[0].push,1);assert.equal(result.state.zones.length,0);
+});
+
+test('triple arrows hit three different cells in order; empty slots do not shift beats',()=>{
+  const sk=skill('bow-cloud-pierce'),origin=p(1,4);
+  assert.equal(sk.name,'三重箭矢');
+  const plan=B.selected(board(),origin,sk,p(6,4));
+  const hits=B.hitIntents(plan,sk,origin,[actor('far',6,4),actor('near',4,4),actor('middle',5,4)]);
+  assert.deepEqual(hits.map(h=>[h.uid,h.beat,h.power]),[['near',0,.8],['middle',1,.8],['far',2,.8]]);
+  assert.deepEqual(B.hitIntents(plan,sk,origin,[actor('far',6,4)]).map(h=>h.beat),[2]);
+  const wall=B.selected(board([p(5,4)]),origin,sk,p(6,4));
+  assert.deepEqual(wall.arrows.map(a=>a.valid),[true,false,true]);
+  assert.deepEqual(B.hitIntents(wall,sk,origin,[actor('far',6,4)]).map(h=>h.beat),[2]);
+  const edge=B.selected(board(),p(7,4),sk,p(11,4));
+  assert.deepEqual(edge.arrows.map(a=>a.valid),[true,true,false]);
+  const boss={...actor('boss',4,4),footprint:{width:2,height:1}};
+  assert.equal(B.hitIntents(plan,sk,origin,[boss]).length,1);
 });

@@ -16,7 +16,7 @@ function dungeon(enemy,blocks=[]){
 test('unreleased bows are not authorized by the formal manual catalog',()=>{
  for(const b of C.BOOKS){assert.equal(M.BY_BOOK[b.id],undefined);for(const s of b.skills)assert.equal(M.BY_SKILL[s.id],undefined);}
 });
-test('piercing geometry and damage agree between tactical preview and dungeon cast',()=>{
+test('triple-arrow geometry and damage agree between tactical preview and dungeon cast',()=>{
  const id='bow-cloud-pierce',enemy=p(9,6),walls=[p(7,6)];
  const s=trial(enemy,walls),saved=JSON.stringify(s);
  const out=R.previewCast(s,s.actors[0],sk(id),enemy);
@@ -26,6 +26,8 @@ test('piercing geometry and damage agree between tactical preview and dungeon ca
  assert.equal(cast.result.totalDamage,80);assert.equal(cast.members.u.explorationStamina,8);
  assert.equal(JSON.stringify(s),saved);assert.equal(JSON.stringify(room),before);
  assert.deepEqual(out.cells,cast.cells);
+ assert.deepEqual(out.bowPlan.arrows,cast.result.bowPlan.arrows);
+ assert.deepEqual(cast.result.hits.map(h=>h.beat),[1]);
 });
 test('pull, backward displacement and selectable side agree between adapters',()=>{
  for(const [id,enemy,first,expected,hero] of [

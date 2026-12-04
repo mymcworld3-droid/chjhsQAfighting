@@ -12,7 +12,7 @@
   const bow=(id,name,tierRealm,skills)=>Object.freeze({id,name,tierRealm,school:'bow',weaponType:'bow',skills:Object.freeze(skills.map((s,i)=>Object.freeze({...s,manualId:id,moveId:s.id,school:'bow',levelRequired:[1,5,10][i]})))});
   const BOOKS=Object.freeze([
     bow('bow-cloud','穿雲靈弓','煉氣',[
-      skill('bow-cloud-pierce','穿牆射擊','ray',2,5,.8,{minRange:3,pierce:true}),
+      skill('bow-cloud-pierce','三重箭矢','ray',2,5,.8,{minRange:3,pierce:true,arrowSequence:true,arrowIntervalMs:160}),
       skill('bow-cloud-retreat','後撤射擊','ray',3,5,1.1,{pierce:true,selfBack:3}),
       skill('bow-cloud-rain','穿雲箭雨','diamond',5,4,1.6,{minRange:3,radius:2,pierce:true,hits:6})]),
     bow('bow-mountain','鎮岳玄弓','煉氣',[

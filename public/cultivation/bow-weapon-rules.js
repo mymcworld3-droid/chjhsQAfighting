@@ -34,12 +34,20 @@
     const n=dist(origin,aim),d=direction(origin,aim),aligned=origin.x===aim.x||origin.y===aim.y;
     if(sk.kind==='guard')return same(origin,aim)?{aim:point(aim),cells:area(board,origin,sk.radius,square),direction:d}:null;
     if(n<(sk.minRange||1)||n>sk.range)return null;
-    let cells,flight=[];
+    let cells,flight=[],arrows;
     if(sk.kind==='ray'){
       if(!aligned)return null;
       flight=ray(board,origin,d,sk);
       if(!flight.some(p=>same(p,aim)))return null;
       cells=flight.filter((p,i)=>i+1>=(sk.minRange||1)&&G.open(board,p));
+      if(sk.arrowSequence){
+        // Separate arrow endpoints; keep empty/blocked slots in the visual sequence.
+        arrows=Array.from({length:3},(_,beat)=>{
+          const cell=translate(origin,d,(sk.minRange||1)+beat);
+          return {cell,beat,delayMs:beat*sk.arrowIntervalMs,valid:G.open(board,cell)};
+        });
+        cells=arrows.filter(a=>a.valid).map(a=>a.cell);
+      }
     }else if(sk.kind==='fan'){
       if(!aligned||!isCardinal(d))return null;
       const dirs=[G.rotate(d,-1),d,G.rotate(d,1)];
@@ -56,7 +64,7 @@
         cells=Array.from({length:sk.length},(_,i)=>translate(aim,perpendicular,i-Math.floor((sk.length-1)/2))).filter(p=>G.open(board,p));
       }else return null;
     }
-    return {aim:point(aim),direction:d,side:side===-1?-1:1,flight,cells:unique(cells)};
+    return {aim:point(aim),direction:d,side:side===-1?-1:1,flight,cells:unique(cells),...(arrows?{arrows}:{})};
   }
   function plans(board,origin,sk){
     const aims=[],byAim={},all=[];
@@ -92,7 +100,8 @@
       const uid=id(a),hasMark=marked(state,owner,uid);
       const power=phase==='final'?sk.finalPower:(sk.initialPower??sk.power)+(sk.distanceBonus||0)*Math.max(0,dist(origin,cell)-(sk.minRange||1))+(hasMark?(sk.markBonus||0):0);
       const count=sk.hits||1;
-      for(let i=0;i<count;i++)out.push({uid,cell:point(cell),power:power/count,beat:i,
+      const arrow=sk.arrowSequence?plan.arrows?.find(q=>q.valid&&same(q.cell,cell)):null;
+      for(let i=0;i<count;i++)out.push({uid,cell:point(cell),power:power/count,beat:arrow?arrow.beat:i,...(arrow?{delayMs:arrow.delayMs}:{}),
         ...(i===count-1?{slow:sk.slow||0,staminaLoss:sk.staminaLoss||0,mark:sk.mark||0,consumeMark:!!(hasMark&&sk.markBonus)}:{})});
     }
     return out;
