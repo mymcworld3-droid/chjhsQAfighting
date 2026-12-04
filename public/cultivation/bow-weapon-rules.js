@@ -178,7 +178,9 @@
       else paths.set(m.uid,{uid:m.uid,path:path.map(point),style:m.style||'slide'});
     }
     const kind=['diamond','square','trap','guard','crossline'].includes(sk.kind)?'domain':'ray';
-    const rays=sk.kind==='ray'&&plan.flight?.length?[{cells:[point(origin),...plan.flight.map(point)],tone}]:[];
+    let flight=plan.flight||[];
+    if(sk.firstOnly&&records.length){const at=flight.findIndex(p=>same(p,records[0].cell));if(at>=0)flight=flight.slice(0,at+1);}
+    const rays=sk.kind==='ray'&&flight.length?[{cells:[point(origin),...flight.map(point)],tone}]:[];
     for(let i=0;i<count;i++){
       const impact=count===1?290:sk.groupPull?(i===0?185:475):190+Math.round(i*260/(count-1));
       const start=Math.max(0,impact-(sk.groupPull&&i===1?95:145));
