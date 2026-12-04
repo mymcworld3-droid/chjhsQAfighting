@@ -1,6 +1,6 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
-import './moyuan-story-rules.js?v=6';
+import './moyuan-story-rules.js?v=7';
 import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=4';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
@@ -27,8 +27,8 @@ class StoryRenderer extends TacticalRenderer{
    return super.sprite(id,sx,sy,sw,sh,x,y,w,h);
  }
 }
-function render(){
- state.revision++;renderer.update(state,UID,mode==='attack'?($('skill').value==='basic'?'attack':'manual:'+$('skill').value):'move',null);
+function render({visualOnly=false}={}){
+ if(!visualOnly)state.revision++;renderer.update(state,UID,mode==='attack'?($('skill').value==='basic'?'attack':'manual:'+$('skill').value):'move',null);
  refresh();
 }
 function refresh(){
@@ -244,9 +244,9 @@ async function tile(p){
       // Publish only the teleport first, not the player's cast or any damage events.
       state={...state,actors:state.actors.map(a=>a.uid===M.ID?{...a,...plan.to}:a)};
       if(!reduce.matches)addFx('shadow-dodge',plan,T.shadowFade);
-      render();speech(L.dodge);
+      // Keep the event clock unchanged until the accepted cast is published.
+      render({visualOnly:true});speech(L.dodge);
       if(!reduce.matches)await wait(T.shadowStep);
-      next.revision=Math.max(next.revision||0,state.revision);
     }
   }
   state=next;preserveActive();

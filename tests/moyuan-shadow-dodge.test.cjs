@@ -13,7 +13,7 @@ test('accepted cast keeps original geometry and resource cost, but cannot damage
 });
 test('teleport is rendered before publishing the cast and uses a short black shadow cue',()=>{
  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage2-simulator.js'),'utf8');
- assert.match(src,/addFx\('shadow-dodge',plan,T.shadowFade\);\s*render\(\);speech\(L.dodge\);\s*if\(!reduce.matches\)await wait\(T.shadowStep\);[\s\S]*?state=next;preserveActive\(\);/);
+ assert.match(src,/addFx\('shadow-dodge',plan,T.shadowFade\);\s*(?:\/\/[^\n]*\n\s*)*render\(\{visualOnly:true\}\);speech\(L.dodge\);\s*if\(!reduce.matches\)await wait\(T.shadowStep\);[\s\S]*?state=next;preserveActive\(\);/);
  assert.match(src,/globalCompositeOperation='source-in';g.fillStyle='#050407'/);assert.equal(M.TIMES.shadowStep,32);
 });
 
@@ -25,4 +25,20 @@ test('all Moyuan pursuit and retreat movements snap before the brief recovery; o
  assert.match(src,/await teleport\(back\)/);
  assert.doesNotMatch(src,/await moveActor\(b,/);
  assert.match(src,/travel=1,sil=blackSilhouette/);
+});
+
+test('a dodged cast still reaches the actual tactical animation planner with full weapon geometry',()=>{
+ const A=require('../public/cultivation/tactical-animation.js');
+ const {hero,boss,state,next}=setup();Object.assign(state,{id:'preview',revision:17,status:'active'});Object.assign(next,{id:'preview',revision:18,status:'active'});
+ const target={x:3,y:2},cells=[{x:2,y:2},target],dest={x:3,y:1};
+ const timeline={version:2,durationMs:400,segments:[{kind:'ray',start:0,impact:160,end:400,tone:'gold',origin:{x:1,y:2},target,cells,rays:[{cells}],hits:[{uid:M.ID,damage:50,cell:target}],moves:[{uid:M.ID,path:[target,{x:4,y:2}]}]}]};
+ next.events=[{id:'17:1',type:'cast',actor:'p',skill:'test-ray',animation:{kind:'cast',style:'line',origin:{x:1,y:2},target,cells,weaponTimeline:timeline,changes:[{uid:'p',stamina:3}]}},{id:'17:2',type:'damage',target:M.ID,animation:{kind:'damage',numbers:[{uid:M.ID,damage:50}]}}];
+ M.protectStoryBoss(next,boss,new Set(),dest);
+ const intermediate={...state,actors:state.actors.map(a=>a.uid===M.ID?{...a,...dest}:a)};
+ const scenes=A.plan(intermediate,next,'p'),cast=scenes.find(q=>q.kind==='cast');assert.ok(cast,'skill animation must not be dropped');
+ assert.deepEqual(cast.cells,cells);assert.equal(cast.weaponTimeline.durationMs,400);assert.deepEqual(cast.weaponTimeline.segments[0].rays[0].cells,cells);assert.deepEqual(cast.weaponTimeline.segments[0].hits,[]);assert.deepEqual(cast.weaponTimeline.segments[0].moves,[]);
+ assert.equal(cast.before.find(a=>a.uid===M.ID).y,1);
+ assert.equal(A.plan({...intermediate,revision:18},{...next,revision:19},'p').length,0);
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage2-simulator.js'),'utf8');
+ assert.match(src,/function render\(\{visualOnly=false\}=\{\}\)\{\s*if\(!visualOnly\)state\.revision\+\+/);
 });

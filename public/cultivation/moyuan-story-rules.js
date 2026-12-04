@@ -35,7 +35,10 @@ function protectStoryBoss(next,boss,eventIds,dest){
  const restored={...boss,...dest},i=next.actors.findIndex(a=>a.uid===boss.uid);
  if(i<0)next.actors.push(restored);else next.actors[i]=restored;
  next.events=next.events.filter(e=>eventIds.has(e.id)||(e.target!==boss.uid&&e.actor!==boss.uid));
- for(const e of next.events){if(eventIds.has(e.id)||!e.animation)continue;for(const field of ['changes','numbers','moves'])if(Array.isArray(e.animation[field]))e.animation[field]=e.animation[field].filter(v=>v.uid!==boss.uid);}
+ for(const e of next.events){if(eventIds.has(e.id)||!e.animation)continue;const a=e.animation;for(const field of ['changes','numbers','moves'])if(Array.isArray(a[field]))a[field]=a[field].filter(v=>v.uid!==boss.uid);
+   // Preserve authored visual segments, rays, cells and timing for a missed cast.
+   for(const segment of a.weaponTimeline?.segments||[])for(const field of ['hits','moves','changes'])if(Array.isArray(segment[field]))segment[field]=segment[field].filter(v=>v.uid!==boss.uid);
+ }
  return next;
 }
 function knockbackDirection(hero,boss){let dx=Math.sign(hero.x-boss.x),dy=Math.sign(hero.y-boss.y);if(dx&&dy){if(Math.abs(hero.x-boss.x)>=Math.abs(hero.y-boss.y))dy=0;else dx=0;}if(!dx&&!dy)dx=1;return {x:dx,y:dy};}
