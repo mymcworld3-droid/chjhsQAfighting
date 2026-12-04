@@ -1003,7 +1003,8 @@ class DungeonMapView{
         id:'flight-summon',name:'移動飛劍',kind:'flying-sword'}:null);
     if(!skill)return;
     const target=requestedTarget||this.targetFor(skill);
-    const first=skill.kind==='weave-thread'?(requestedFirst||this.weaveSelection?.first||null):null;
+    const first=skill.kind==='weave-thread'||skill.side?(requestedFirst||this.weaveSelection?.first||null):null;
+    if(skill.side&&!first){this.skillAlert('請先選擇目標及橫移方向');return;}
     if(skill.kind==='weave-thread'&&!first){this.skillAlert('請先選擇牽絲的兩個端點');return;}
     if(!target){this.skillAlert('請先選擇同一直線上的目標，或空白地格');return;}
     if(this.skillPending){
@@ -1265,6 +1266,19 @@ class DungeonMapView{
     if(this.room?.members?.[this.uid]&&
         this.weaponWheelSlot>=0&&this.wheelMode!=='attack'){
       this.actionFeedback('請先選擇武器內圈的技能');return;
+    }
+    if(this.wheelMode==='attack'&&this.selectedSkillId==='bow-star-side'){
+      this.updateRangePlan();const p={x,y},key=q=>q.x+','+q.y;
+      if(this.weaveSelection?.choosing){
+        const target=this.weaveSelection;
+        if(this.skillPreview?.byPair?.[key(p)+'|'+key(target)]){
+          this.weaveSelection=null;this.aimTile={x:target.x,y:target.y};
+          void this.cast('bow-star-side',this.aimTile,false,p);return;
+        }
+      }
+      if(this.skillPreview?.byAim?.[key(p)]){this.weaveSelection={...p,choosing:true};this.aimTile=p;this.actionFeedback('選擇目標左側或右側相鄰地格');this.drawSoon();}
+      else this.actionFeedback('請選擇合法射擊目標及橫移方向');
+      return;
     }
     if(this.wheelMode==='attack'&&this.selectedSkillId==='weave-thread'){
       this.updateRangePlan();
