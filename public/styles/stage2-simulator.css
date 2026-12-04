@@ -20,3 +20,10 @@
 .story-modal.cg.cg-cutaway{background:#08090e;backdrop-filter:none}
 .story-modal.cg.cg-cutaway .story-art img{object-fit:contain;object-position:center;transform:none;transition:none}
 #story-modal.cg-silent .story-dialogue{visibility:hidden;pointer-events:none}
+
+/* Directional fades on the two approved close-ups. */
+.story-modal.cg.cg-cutaway .story-art img.cg-from-right{animation:moyuanFadeRight .85s ease-out both}
+.story-modal.cg.cg-cutaway .story-art img.cg-from-left{animation:moyuanFadeLeft .85s ease-out both}
+@keyframes moyuanFadeRight{from{opacity:0;transform:translateX(7vw)}to{opacity:1;transform:translateX(0)}}
+@keyframes moyuanFadeLeft{from{opacity:0;transform:translateX(-7vw)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.story-modal.cg.cg-cutaway .story-art img.cg-from-right,.story-modal.cg.cg-cutaway .story-art img.cg-from-left{animation:none}}

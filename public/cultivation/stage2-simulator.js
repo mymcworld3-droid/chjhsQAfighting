@@ -11,7 +11,7 @@ const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-ma
 const images={};function load(src){if(images[src])return images[src];const im=new Image();im.decoding='async';im.src=src;images[src]=im;return im;}
 load(portrait);load(sprite);load(cg);load(cgFemale);load('./assets/story/characters/player-male-determined.png');load(FEMALE_WALL_ASSETS.female);load(cgJade);load(cgRecognition);
 const ready=im=>im?.complete&&im.naturalWidth>0;
-const CLOSEUP_HOLD=Object.freeze({jade:1000,recognition:650});
+const CLOSEUP_HOLD=Object.freeze({jade:1000,recognition:650}),CLOSEUP_FADE=850;
 async function prepareCloseup(src){const im=images[src];if(!ready(im))try{await im.decode();}catch(_){}return ready(im);}
 let femaleWallCG;
 async function wallCGFor(gender){
@@ -258,12 +258,13 @@ async function finale(){
    const pending=dialogue('？？','',wallArt,true);
    $('continue').disabled=true;art.classList.add('cg-opening','cg-silent');
    await wait(T.cgHold);art.classList.add('cg-zoom');await wait(T.cgZoom);
-   // A hard cut to the jade, then a reverse shot of Moyuan's reaction.
+   // Gentle directional reveals of the jade and Moyuan's reaction.
    // Both images are separate crops of the approved diptych; no new dialogue.
    if(jadeReady||recognitionReady){
      art.classList.remove('cg-opening','cg-zoom');art.classList.add('cg-cutaway');
-     if(jadeReady){picture.src=cgJade;picture.alt='玉佩泛起靈光';await wait(CLOSEUP_HOLD.jade);}
-     if(recognitionReady){picture.src=cgRecognition;picture.alt='墨淵察覺異樣';await wait(CLOSEUP_HOLD.recognition);}
+     if(jadeReady){picture.src=cgJade;picture.alt='玉佩泛起靈光';picture.classList.remove('cg-from-left','cg-from-right');void picture.offsetWidth;picture.classList.add('cg-from-right');await wait(CLOSEUP_FADE+CLOSEUP_HOLD.jade);}
+     if(recognitionReady){picture.src=cgRecognition;picture.alt='墨淵察覺異樣';picture.classList.remove('cg-from-left','cg-from-right');void picture.offsetWidth;picture.classList.add('cg-from-left');await wait(CLOSEUP_FADE+CLOSEUP_HOLD.recognition);}
+     picture.classList.remove('cg-from-left','cg-from-right');
    }
    $('line').textContent=L.recognize;art.classList.remove('cg-silent');
    $('continue').disabled=false;$('continue').focus();await pending;

@@ -38,3 +38,11 @@ test('approved diptych is split into two preloaded WebP inserts before the origi
  assert.match(css,/cg-cutaway \.story-art img\{object-fit:contain/);
  assert.match(css,/cg-silent \.story-dialogue\{visibility:hidden;pointer-events:none\}/);
 });
+
+test('close-ups fade in from opposite sides and hold before dialogue',()=>{
+ const sim=fs.readFileSync(path.join(root,'cultivation/stage2-simulator.js'),'utf8'),css=fs.readFileSync(path.join(root,'styles/stage2-simulator.css'),'utf8');
+ assert.match(sim,/picture\.src=cgJade[^\n]*classList\.add\('cg-from-right'\)[^\n]*CLOSEUP_FADE\+CLOSEUP_HOLD.jade/);
+ assert.match(sim,/picture\.src=cgRecognition[^\n]*classList\.add\('cg-from-left'\)[^\n]*CLOSEUP_FADE\+CLOSEUP_HOLD.recognition/);
+ assert.match(css,/moyuanFadeRight\{from\{opacity:0;transform:translateX\(7vw\)/);
+ assert.match(css,/moyuanFadeLeft\{from\{opacity:0;transform:translateX\(-7vw\)/);
+});
