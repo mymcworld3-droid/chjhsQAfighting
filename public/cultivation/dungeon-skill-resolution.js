@@ -510,6 +510,14 @@ function previewPlan(room,uid,map,skill){
     for(const pair of geometry.pairs)plan.byPair[weave().pairKey(pair.first,pair.second)]=scheme(pair.second,pair.first);
     return plan;
   }
+  if(bow()?.supports(sk)&&sk.side){
+    const geometry=bow().plans(prism().boardForDungeon(map),from,sk);
+    plan.aims=geometry.aims;plan.cells=geometry.cells;plan.byPair={};plan.pairs=[];
+    const scheme=(target,first=null)=>{const out=resolveCast(room,uid,map,sk,{target,first,seq:(member.skillSeq||0)+1,base,preview:true,refinement:skill.refinement||0});return {aim:target,first,cells:out.cells,path:[],cost:out.result.cost,valid:staminaFor(member)>=out.result.cost,hits:out.result.hits,landings:out.result.visualMoves.map(m=>m.to),totalDamage:out.result.totalDamage,bowPlan:out.result.bowPlan,weaponTimeline:out.result.weaponTimeline};};
+    for(const aim of geometry.aims){const d=geometry.byAim[key(aim)].direction;plan.byAim[key(aim)]=scheme(aim);
+      for(const sign of [1,-1]){const first={x:aim.x-d.y*sign,y:aim.y+d.x*sign};if(first.x<0||first.y<0||first.x>=map.width||first.y>=map.height)continue;plan.pairs.push({first,second:aim});plan.byPair[key(first)+'|'+key(aim)]=scheme(aim,first);}}
+    return plan;
+  }
   const candidates=[];
   const prismGeometry=prism()?.supports(sk)?prism().plans(prism().boardForDungeon(map),from,sk):null;
   if(bow()?.supports(sk))candidates.push(...bow().plans(prism().boardForDungeon(map),from,sk).aims);
