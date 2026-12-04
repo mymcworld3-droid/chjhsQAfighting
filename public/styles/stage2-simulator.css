@@ -36,3 +36,8 @@
 .formal-quiz #formal-options{display:grid;gap:9px;margin:15px 0}
 .formal-quiz #formal-options button{text-align:left;white-space:normal;overflow-wrap:anywhere;padding:12px;background:#26372d;color:inherit;border:1px solid #746e54;border-radius:6px}
 .formal-quiz #formal-options button.correct-choice{border-color:#8bc69b;color:#c6f7d2}
+
+/* Dialogue cannot be advanced while the line is revealing or being read. */
+#story-modal.story-reading{cursor:default}
+#story-modal.story-reading .story-next:disabled{opacity:.42;cursor:default;pointer-events:none}
+#story-modal.story-reading .story-actions-left span:last-child{color:#a89a7e}

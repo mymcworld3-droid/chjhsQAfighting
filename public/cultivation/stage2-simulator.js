@@ -4,6 +4,7 @@ import './moyuan-story-rules.js?v=9';
 import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=4';
 import {composeFemaleWallCG,FEMALE_WALL_ASSETS} from './moyuan-wall-scene.js?v=1';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
+import {createStoryTextGate} from './story/story-text-gate.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
 const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES;
 const formal=new URLSearchParams(location.search).get('encounter')==='1';
@@ -27,7 +28,7 @@ async function wallCGFor(gender){
  try{await Promise.all([girl,enemy].map(im=>ready(im)?Promise.resolve():im.decode()));if(ready(girl)&&ready(enemy))femaleWallCG=composeFemaleWallCG(document.createElement('canvas'),girl,enemy);}catch(e){console.warn('Female wall CG unavailable',e);}
  return femaleWallCG||null;
 }
-let state,story,busy=false,mode='move',facing=null,renderer,fx=[],frame=0,fxTimer=0,speechTimer=0,dialogueResolve=null,serial=0;
+let state,story,busy=false,mode='move',facing=null,renderer,fx=[],frame=0,fxTimer=0,speechTimer=0,dialogueResolve=null,dialogueGate=null,speechGate=null,serial=0;
 const hero=()=>state.actors.find(a=>a.uid===UID),boss=()=>state.actors.find(a=>a.uid===M.ID);
 const live=()=>!busy&&!story.complete&&state?.status==='active'&&!renderer?.isAnimating;
 const say=text=>{$('message').textContent=text||'';};
@@ -64,26 +65,53 @@ function newRound(){const p=hero();Object.assign(p,{turns:story.round,questions:
 function reset(){
  if(formal){void startFormal();return;}
  if(busy||dialogueResolve)return;
- clearTimeout(speechTimer);$('speech').hidden=true;fx=[];facing=null;story=M.create();
+ clearTimeout(speechTimer);speechGate?.stop();$('speech').hidden=true;fx=[];facing=null;story=M.create();
  state=R.create({id:'stage2-preview-'+(++serial),mode:'pve',players:[{uid:UID,name:'修士',gender:$('gender').value,atk:200,maxHp:1000}],trial:{stage:2,seed:$('seed').value.trim()||'stage-2-preview',layoutVersion:4}});
  $('stage-title').textContent=state.trial.title;state.turnUid=UID;mode='move';$('skill').value='basic';say('');render();renderer.resetView();
 }
-function speech(line){clearTimeout(speechTimer);$('speech').innerHTML=storySpeechMarkup('？？',line);$('speech').hidden=false;speechTimer=setTimeout(()=>$('speech').hidden=true,1700);}
+function speech(line){
+ clearTimeout(speechTimer);speechGate?.stop();
+ const bubble=$('speech');bubble.innerHTML=storySpeechMarkup('？？','');bubble.hidden=false;
+ const text=bubble.querySelector('.story-text');text.setAttribute('aria-label',line);text.setAttribute('aria-live','off');
+ speechGate=createStoryTextGate({write:value=>{text.textContent=value;},characterMs:48,holdMs:1200,shortHoldMs:1200,reduced:reduce.matches,
+   onStatus:phase=>{if(phase==='ready')bubble.hidden=true;}});
+ speechGate.play(line);
+}
 function dialogue(who,line,art=who==='玩家'?playerArt():portrait,isCG=false,{index=1,total=1}={}){
  return new Promise(resolve=>{
    const modal=$('story-modal');modal.className='story-modal'+(who==='玩家'?' player':'')+(isCG?' cg':'');
    modal.querySelector('.story-dialogue')?.remove();
-   modal.insertAdjacentHTML('beforeend',storyDialogueMarkup({speaker:who,text:line,index,total,nextLabel:index<total?'下一句':'繼續'}));
+   modal.insertAdjacentHTML('beforeend',storyDialogueMarkup({speaker:who,text:'',index,total,nextLabel:index<total?'下一句':'繼續',hint:'請閱讀劇情…'}));
    modal.querySelector('.story-speaker').id='speaker';modal.querySelector('.story-text').id='line';
    const next=modal.querySelector('.story-next');next.id='continue';
    $('portrait').src=art;$('portrait').alt=isCG?'劇情插圖':who==='玩家'?'修士':'？？';
+   const text=$('line'),hint=modal.querySelector('.story-actions-left span:last-child');
+   const section=modal.querySelector('.story-dialogue');section.setAttribute('aria-live','off');
+   next.disabled=true;dialogueGate?.stop();
+   dialogueGate=createStoryTextGate({write:value=>{text.textContent=value;},reduced:reduce.matches,onStatus:phase=>{
+     next.disabled=phase!=='ready';
+     modal.classList.toggle('story-reading',phase!=='ready'&&phase!=='closed');
+     hint.textContent=phase==='ready'?'點擊任意處 / Enter / Space':phase==='reading'?'請稍候…':'請閱讀劇情…';
+     if(phase==='ready')next.focus({preventScroll:true});
+   }});
    modal.hidden=false;renderer.setPaused(true);
-   dialogueResolve=()=>{if(next.disabled)return;dialogueResolve=null;modal.hidden=true;renderer.setPaused(false);resolve();};
-   next.onclick=()=>dialogueResolve?.();next.focus();
+   dialogueResolve=()=>{if(!dialogueGate?.consume())return;dialogueResolve=null;dialogueGate=null;modal.hidden=true;renderer.setPaused(false);resolve();};
+   next.onclick=()=>dialogueResolve?.();
+   if(line)revealDialogueLine(line);else dialogueGate.waitForLine();
  });
 }
+function revealDialogueLine(line){
+ $('line').setAttribute('aria-label',line);
+ dialogueGate?.play(line);
+}
 $('story-modal').onclick=event=>{if(!event.target.closest?.('button,a,input,textarea,select,[data-story-no-advance]'))dialogueResolve?.();};
-document.addEventListener('keydown',event=>{if(!dialogueResolve||event.repeat||!['Enter',' '].includes(event.key))return;if(event.target.closest?.('button,a,input,textarea,select'))return;event.preventDefault();dialogueResolve?.();});
+document.addEventListener('keydown',event=>{
+ if(!dialogueResolve||!['Enter',' '].includes(event.key))return;
+ // Intercept even on the focused next button, preventing native auto-repeat.
+ event.preventDefault();event.stopImmediatePropagation();
+ if(!event.repeat&&!event.isComposing)dialogueResolve?.();
+},true);
+document.addEventListener('keyup',event=>{if(dialogueResolve&&['Enter',' '].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();}},true);
 function preserveActive(){if(!story.complete){state.status='active';state.winner=null;state.finishReason='';if(state.objective)state.objective.completed=false;}}
 function advance(signal){story=M.transition(story,signal);}
 function tilePoint(p){return {x:renderer.ox+(p.x+.5)*renderer.cell,y:renderer.oy+(p.y+.5)*renderer.cell};}
@@ -271,8 +299,8 @@ async function finale(){
      if(recognitionReady){picture.src=cgRecognition;picture.alt='墨淵察覺異樣';picture.classList.remove('cg-from-left','cg-from-right');void picture.offsetWidth;picture.classList.add('cg-from-left');await wait(CLOSEUP_FADE+CLOSEUP_HOLD.recognition);}
      picture.classList.remove('cg-from-left','cg-from-right');
    }
-   $('line').textContent=L.recognize;art.classList.remove('cg-silent');
-   $('continue').disabled=false;$('continue').focus();await pending;
+   art.classList.remove('cg-silent');revealDialogueLine(L.recognize);
+   await pending;
  }
  else await dialogue('？？',L.recognize,portrait);advance('ready');
  const back=M.cells(state).filter(p=>M.legal(state,p,M.ID)&&M.square(p,h)>M.square(b,h)).sort((a,c)=>M.square(a,b)-M.square(c,b)||M.manhattan(a,b)-M.manhattan(c,b))[0]||M.point(b);
@@ -372,4 +400,4 @@ $('skill').onchange=()=>{if(!live())return;if(formal){setMode('attack');return;}
 $('move').onclick=()=>setMode('move');$('attack').onclick=()=>setMode('attack');$('correct').onclick=()=>charge(true);$('wrong').onclick=()=>charge(false);$('end').onclick=end;$('reset').onclick=reset;$('reset-view').onclick=()=>renderer.resetView();
 renderer=new StoryRenderer(canvas,tile,refresh,undefined,undefined,'.');
 if(formal){document.body.classList.add('formal-encounter');$('formal-exit').hidden=false;$('formal-exit').onclick=()=>bridge?.exit();$('reset').hidden=true;$('wrong').hidden=true;void startFormal();}else reset();frame=requestAnimationFrame(drawFX);
-window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(fxTimer);renderer.destroy();clearTimeout(speechTimer);},{once:true});
+window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(fxTimer);renderer.destroy();clearTimeout(speechTimer);speechGate?.stop();dialogueGate?.stop();},{once:true});

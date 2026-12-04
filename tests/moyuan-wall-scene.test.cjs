@@ -32,7 +32,7 @@ test('approved diptych is split into two preloaded WebP inserts before the origi
  assert.match(sim,/load\(cgJade\);load\(cgRecognition\)/);
  assert.match(sim,/Promise\.all\(\[prepareCloseup\(cgJade\),prepareCloseup\(cgRecognition\)\]\)/);
  const finale=sim.slice(sim.indexOf('async function finale(){'),sim.indexOf('async function end(){'));
- const order=["dialogue('？？','',wallArt,true)","$('continue').disabled=true","picture.src=cgJade","picture.src=cgRecognition","$('line').textContent=L.recognize","$('continue').disabled=false","await pending"];
+ const order=["dialogue('？？','',wallArt,true)","$('continue').disabled=true","picture.src=cgJade","picture.src=cgRecognition","revealDialogueLine(L.recognize)","await pending"];
  for(let i=0;i<order.length;i++){assert.ok(finale.includes(order[i]));if(i)assert.ok(finale.indexOf(order[i])>finale.indexOf(order[i-1]));}
  const css=fs.readFileSync(path.join(root,'styles/stage2-simulator.css'),'utf8');
  assert.match(css,/cg-cutaway \.story-art img\{object-fit:contain/);
