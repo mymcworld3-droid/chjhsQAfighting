@@ -41,6 +41,24 @@ function protectStoryBoss(next,boss,eventIds,dest){
 function knockbackDirection(hero,boss){let dx=Math.sign(hero.x-boss.x),dy=Math.sign(hero.y-boss.y);if(dx&&dy){if(Math.abs(hero.x-boss.x)>=Math.abs(hero.y-boss.y))dy=0;else dx=0;}if(!dx&&!dy)dx=1;return {x:dx,y:dy};}
 function knockback(s,hero,boss,count=Infinity){const d=knockbackDirection(hero,boss),route=[point(hero)];const limit=Math.min(Math.max(s.width,s.height),Math.max(0,count));for(let i=1;i<=limit;i++){const p={x:hero.x+d.x*i,y:hero.y+d.y*i};if(!legal(s,p,hero.uid))break;route.push(p);}return route;}
 function wallKnockback(s,hero,boss){const direction=knockbackDirection(hero,boss),route=knockback(s,hero,boss),end=route.at(-1),next={x:end.x+direction.x,y:end.y+direction.y};const collision=!inside(s,next)?'boundary':s.blocks.some(b=>key(b)===key(next))?'terrain':'actor';return {route,direction,end,collision,contact:{x:end.x+direction.x*.44,y:end.y+direction.y*.44}};}
+// Choose a cardinal attack position first, then use that same axis for impact,
+// flight, wall contact and the follow-up. Never round a diagonal attack into a straight push.
+function finalStrikePlan(s,hero,boss,facing){
+ const dirs=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
+ const options=[];
+ for(const direction of dirs){
+   const origin={x:hero.x-direction.x,y:hero.y-direction.y};
+   if(!legal(s,origin,boss.uid))continue;
+   const attacker={...boss,...origin},board={...s,actors:s.actors.map(a=>a.uid===boss.uid?attacker:a)};
+   const hit=wallKnockback(board,hero,attacker);
+   const follow={x:hit.end.x-direction.x,y:hit.end.y-direction.y};
+   options.push({origin,hit,follow,preferred:facing?direction.x===-facing.x&&direction.y===-facing.y:false,distance:manhattan(origin,boss)});
+ }
+ options.sort((a,b)=>Number(b.hit.route.length>1)-Number(a.hit.route.length>1)||
+   Number(b.hit.collision==='boundary')-Number(a.hit.collision==='boundary')||
+   b.hit.route.length-a.hit.route.length||Number(b.preferred)-Number(a.preferred)||a.distance-b.distance);
+ return options[0]||null;
+}
 function knockbackDuration(distance){return Math.min(360,Math.max(105,Math.round(80+distance*32)));}
 function knockbackProgress(p){const t=Math.max(0,Math.min(1,p));return 1.35*t-.35*t*t;}
 function escapeRoute(s,actor,order=[[1,0],[-1,0],[0,1],[0,-1]]){const queue=[[point(actor)]],seen=new Set([key(actor)]);for(let i=0;i<queue.length;i++){const route=queue[i],p=route.at(-1);const exits=order.filter(([dx,dy])=>!inside(s,{x:p.x+dx,y:p.y+dy}));if(exits.length){const [dx,dy]=exits[0];return [...route,{x:p.x+dx,y:p.y+dy}];}for(const [dx,dy] of order){const q={x:p.x+dx,y:p.y+dy};if(!seen.has(key(q))&&legal(s,q,actor.uid)){seen.add(key(q));queue.push([...route,q]);}}}return [point(actor)];}
@@ -82,5 +100,5 @@ function finalHp(hp,maxHp){return Math.min(hp,Math.max(1,Math.floor(maxHp*.1)));
 function create(){return {phase:"normal",round:1,warning:null,runSpoken:false,complete:false};}
 const transitions={normal:{end:"entrance"},entrance:{ready:"r2"},r2:{end:"cross"},cross:{ready:"r3"},r3:{end:"swords"},swords:{ready:"r4"},r4:{end:"final"},final:{ready:"cg"},cg:{ready:"departure"},departure:{ready:"complete"}};
 function transition(st,signal){const phase=transitions[st.phase]?.[signal];if(!phase)throw Error("Invalid Moyuan transition "+st.phase+" / "+signal);const round=phase==="r2"?2:phase==="r3"?3:phase==="r4"?4:st.round;return {...st,phase,round,runSpoken:round===st.round?st.runSpoken:false,complete:phase==="complete"};}
-return Object.freeze({ID,LINES,TIMES,key,point,square,manhattan,inside,legal,cells,warningCells,near,front,dodge,planShadowDodge,protectStoryBoss,knockback,wallKnockback,knockbackDuration,knockbackProgress,escapeRoute,panicEscapePlans,panicEscapePose,damageParts,damage,finalHp,create,transition});
+return Object.freeze({ID,LINES,TIMES,key,point,square,manhattan,inside,legal,cells,warningCells,near,front,dodge,planShadowDodge,protectStoryBoss,knockback,wallKnockback,finalStrikePlan,knockbackDuration,knockbackProgress,escapeRoute,panicEscapePlans,panicEscapePose,damageParts,damage,finalHp,create,transition});
 });

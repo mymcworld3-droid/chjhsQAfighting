@@ -1,6 +1,6 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
-import './moyuan-story-rules.js?v=5';
+import './moyuan-story-rules.js?v=6';
 import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=4';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
@@ -206,8 +206,11 @@ async function swords(){
  story.warning=null;advance('ready');newRound();
 }
 async function finale(){
- const h=hero();await teleport(M.front(state,boss(),h,facing));const b=boss();addFx('impact',{at:M.point(h)},T.finalHit+T.hitShake);await wait(T.finalHit);shake();await wait(T.hitStop);
- const hit=M.wallKnockback(state,h,b);await launchToWall(h,hit);await teleport(M.front(state,b,h,facing));
+ const h=hero(),strike=M.finalStrikePlan(state,h,boss(),facing);
+ if(strike)await teleport(strike.origin);
+ const b=boss();addFx('impact',{at:M.point(h)},T.finalHit+T.hitShake);await wait(T.finalHit);shake();await wait(T.hitStop);
+ // In a completely enclosed cell, retain the impact but do not invent a diagonal attack.
+ if(strike){await launchToWall(h,strike.hit);await teleport(strike.follow);}
  const before=h.hp;h.hp=M.finalHp(h.hp,h.maxHp);if(before>h.hp)addFx('number',{at:M.point(h),amount:before-h.hp},650);render();advance('ready');
  const cgImage=images[cg],useCG=hero().gender==='male'&&ready(cgImage);
  if(!useCG)say(hero().gender==='female'?'女主角版本 CG 尚未製作；使用立繪驗證劇情。':'正式壓牆 CG 尚未載入；使用立繪驗證劇情。');

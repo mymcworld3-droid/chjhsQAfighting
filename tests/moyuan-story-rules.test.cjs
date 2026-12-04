@@ -26,7 +26,7 @@ test('knockback stays fast over a long distance and reaches the wall with nonzer
  assert.ok(M.knockbackDuration(1)<M.knockbackDuration(6));assert.ok(M.knockbackDuration(100)<=360);
  const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
  const simulator=read('public/cultivation/stage2-simulator.js'),css=read('public/styles/stage2-simulator.css');
- assert.match(simulator,/M\.wallKnockback\(state,h,b\);await launchToWall\(h,hit\);await teleport/);
+ assert.match(simulator,/strike=M\.finalStrikePlan\(state,h,boss\(\),facing\)/);assert.match(simulator,/await launchToWall\(h,strike\.hit\);await teleport\(strike\.follow\)/);
  assert.match(simulator,/addFx\('wall-impact'.*shake\('wall-hit-shake'\)/);
  assert.match(css,/wallHitShake 230ms/);
 });
@@ -51,4 +51,26 @@ test('a beast surrounded by terrain fades in place rather than crossing solid ce
  const a={uid:'a',hp:10,x:1,y:1},s={width:3,height:3,blocks:[{x:0,y:1},{x:1,y:0},{x:2,y:1},{x:1,y:2}],actors:[a]};
  const [plan]=M.panicEscapePlans(s,[a]);assert.equal(plan.trapped,true);
  const end=M.panicEscapePose(plan,M.TIMES.escape);assert.equal(end.x,1);assert.equal(end.y,1);assert.equal(end.opacity,0);
+});
+
+test('final strike aligns attacker, player, wall and follow-up on one cardinal axis',()=>{
+ const p={uid:'p',hp:100,x:5,y:5},b={uid:M.ID,hp:100,x:4,y:4};
+ for(const dir of [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}]){
+   // Leave only the intended attack side free among the other possible strike sides,
+   // and keep the corresponding outward path unobstructed.
+   const s={width:11,height:11,actors:[p,b],blocks:[{x:p.x-dir.y,y:p.y+dir.x},{x:p.x+dir.y,y:p.y-dir.x}]};
+   const plan=M.finalStrikePlan(s,p,b,{x:-dir.x,y:-dir.y});
+   assert.ok(plan);const d=plan.hit.direction;
+   assert.equal(Math.abs(d.x)+Math.abs(d.y),1);
+   assert.deepEqual(plan.origin,{x:p.x-d.x,y:p.y-d.y});
+   assert.deepEqual(plan.follow,{x:plan.hit.end.x-d.x,y:plan.hit.end.y-d.y});
+   for(const q of plan.hit.route){assert.equal((q.x-p.x)*d.y-(q.y-p.y)*d.x,0);}
+   assert.equal(plan.hit.collision,'boundary');assert.ok(plan.hit.route.length>1);
+ }
+});
+test('final strike prefers a clear long knockback, and cannot select a diagonal fallback',()=>{
+ const p={uid:'p',hp:100,x:2,y:2},b={uid:M.ID,hp:100,x:1,y:1};
+ const s={width:12,height:6,actors:[p,b],blocks:[{x:2,y:1},{x:2,y:3}]};
+ const plan=M.finalStrikePlan(s,p,b);assert.deepEqual(plan.origin,{x:1,y:2});assert.deepEqual(plan.hit.end,{x:11,y:2});assert.deepEqual(plan.follow,{x:10,y:2});
+ s.blocks.push({x:1,y:2},{x:3,y:2});assert.equal(M.finalStrikePlan(s,p,b),null);
 });
