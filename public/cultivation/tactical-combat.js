@@ -1049,6 +1049,16 @@ function buildGame(){
     if(modernBattleWheel()&&selectedWeaponSlot>=0&&action==='move'){
       notice('請先選擇這把武器內圈的技能');return;
     }
+    if(action==='manual'&&selectedManualSkill==='bow-star-side'){
+      const sk=R.manualSkillFor(myActor(),selectedManualSkill),plan=R.skillPreviewPlan(state,myActor(),sk);
+      if(selection?.choosing){
+        const pair=plan.byPair?.[R.key(p)+'|'+R.key(selection)];
+        if(pair){selection={x:selection.x,y:selection.y,first:p};renderer.update(state,uid,battlefieldMode(),selection);updateControls();if(!$('[data-execute]').disabled)void execute();return;}
+      }
+      if(plan.byAim[R.key(p)]){selection={...p,choosing:true};notice('選擇目標左側或右側相鄰地格');renderer.update(state,uid,battlefieldMode(),selection);updateControls();}
+      else notice('請選擇合法射擊目標及橫移方向');
+      return;
+    }
     if(action==='manual'&&selectedManualSkill==='weave-thread'){
       const plan=R.skillPreviewPlan(state,myActor(),R.manualSkillFor(myActor(),selectedManualSkill));
       const chosen=globalThis.QAWeaveRules.choose(plan,selection,p);
@@ -1251,7 +1261,7 @@ function updateControls(){
     if(action==='manual'&&!chosenSkill)error='尚未裝備此功法技能';
     else {
       label=(action==='attack'&&directional&&direction?'向'+direction+'攻擊':shown.name)+' · '+cost+' 體力';
-      if(shown.kind==='weave-thread'&&selection.choosing)error='請選擇第二端點';
+      if((shown.kind==='weave-thread'||shown.side)&&selection.choosing)error=shown.side?'請選擇左側或右側相鄰格':'請選擇第二端點';
       else try{R.validateSkill(state,me,shown,selection,{first:selection.first||null});}catch(e){error=e.message;}
     }
   }
@@ -1656,7 +1666,7 @@ async function execute(){
     renderer?.update(state,uid,battlefieldMode(),selection);
     return;
   }
-  if(selection&&!selection.choosing)await send({type:action,x:selection.x,y:selection.y,...(action==='manual'?{skillId:selectedManualSkill,...(selectedManualSkill==='weave-thread'&&selection.first?{first:selection.first}:{})}:{})});
+  if(selection&&!selection.choosing)await send({type:action,x:selection.x,y:selection.y,...(action==='manual'?{skillId:selectedManualSkill,...((selectedManualSkill==='weave-thread'||selectedManualSkill==='bow-star-side')&&selection.first?{first:selection.first}:{})}:{})});
 }
 // Start both requests as soon as a battle can accept a charge, BEFORE the
 // player presses the charging button. The server still checks the selected
