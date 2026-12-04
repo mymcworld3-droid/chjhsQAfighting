@@ -894,6 +894,7 @@
       }
     }
     if(s.status==='finished'){
+      if(s.bowState)delete s.bowState;
       if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
       s.deadlineMs=0;
       if(s.pveMetrics&&!s.pveMetrics.outcome){
@@ -1321,12 +1322,20 @@
       ...(weave()?.supports(sk)?{first:first?point(first):null,weaponObjects:simulation.weaponObjects,weavePlan:events.find(e=>e.type==='cast'&&e.actor===a.uid)?.animation?.weavePlan,weaponTimeline:events.find(e=>e.type==='cast'&&e.actor===a.uid)?.animation?.weaponTimeline}:{}),
       ...(bellSteps?{bellSteps,weaponTimeline:events.find(e=>e.type==='cast'&&e.actor===a.uid)?.animation?.weaponTimeline}:{}),
       ...(rayPlan?{rays:rayPlan.rays,weaponTimeline:events.find(e=>e.type==='cast'&&e.actor===a.uid)?.animation?.weaponTimeline}:{}),
-      ...(bow()?.supports(sk)?{bowPlan:castAnimation?.bowPlan,bowState:simulation.bowState||null}:{}),
+      ...(bow()?.supports(sk)?{bowPlan:castAnimation?.bowPlan,bowState:simulation.bowState||null,first:first?point(first):null}:{}),
       landings:finalPositions.filter(t=>t.uid!==a.uid).map(point)};
   }
   function skillPreviewPlan(s,a,sk){
     const result={aims:[],cells:[],byAim:{}};
     if(!alive(a)||!sk)return result;
+    if(bow()?.supports(sk)&&sk.side){
+      const geometry=bow().plans(bowBoard(s),a,sk);result.aims=geometry.aims;result.cells=geometry.cells;result.byPair={};result.pairs=[];
+      for(const aim of geometry.aims){const plan=geometry.byAim[key(aim)],d=plan.direction;
+        result.byAim[key(aim)]=previewCast(s,a,sk,aim);
+        for(const sign of [1,-1]){const first={x:aim.x-d.y*sign,y:aim.y+d.x*sign};if(!inside(s,first))continue;
+          result.pairs.push({first,second:aim});result.byPair[key(first)+'|'+key(aim)]=previewCast(s,a,sk,aim,first);}
+      }return result;
+    }
     if(gravity()?.supports(sk)){
       const geometry=gravityGeometry(s,a,sk);result.aims=geometry.aims;result.cells=geometry.cells;result.reason=geometry.reason;
       for(const aim of geometry.aims)result.byAim[key(aim)]=previewCast(s,a,sk,aim);
@@ -2168,7 +2177,7 @@
       for(const m of s.actors.filter(a=>a.bot&&alive(a))){
         if(s.demonDomain&&(demonSafe(s,hero)||dist(m,hero)>9))continue;
         if(!alive(hero)||s.objective?.type==='defense'&&s.objective.hp<=0)break;
-        if(s.weaponDungeon&&!alive(m))continue;
+        if(!alive(m))continue;
         monsterTurn(s,m,hero);
         if(s.weaponDungeon){checkFinished(s);if(s.status!=='active')return;}
         if(!alive(hero))break;
@@ -2211,7 +2220,7 @@
       log(s,m.name+'以'+profile.moveName+'移動','monster-move',{actor:m.uid,path:route,animation:{kind:'move',style:profile.move.kind}});
     }
     const cells=monsterCells(s,m,h,profile).filter(p=>!demonSafe(s,p));
-    if(alive(h)&&dist(m,h)>=(profile.move.minDistance||0)&&cells.some(p=>key(p)===key(h))){
+    if(alive(m)&&alive(h)&&dist(m,h)>=(profile.move.minDistance||0)&&cells.some(p=>key(p)===key(h))){
       // The shared attack executor preserves damage, knockback, slow and VFX.
       // Its intent is transient within this atomic action, not a warning.
       m.intent={kind:'attack',origin:point(m),target:point(h),cells,shape:attack.shape,power:attack.power||1,slow:!!attack.slow,push:attack.push||0};
@@ -2437,6 +2446,7 @@
     if(s.status==='finished')return s;
     s.status='finished';s.winner=s.mode==='pve'?'monster':s.actors.find(a=>a.uid!==uid)?.team||'draw';s.finishReason='forfeit';s.deadlineMs=0;s.revision++;s.updatedAtMs=now;
     if(s.pveMetrics)Object.assign(s.pveMetrics,{outcome:'loss',reason:'forfeit',turns:s.actors.find(a=>a.uid===uid)?.turns||0});
+    if(s.bowState)delete s.bowState;
     if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
     log(s,s.actors.find(a=>a.uid===uid).name+'收法離場','forfeit',{actor:uid,animation:{kind:'withdraw'}});return s;
   }
