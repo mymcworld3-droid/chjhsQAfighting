@@ -39,7 +39,7 @@ jobs:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
       - name: Bow progression and control regression
-        run: node --test tests/bow-weapon-*.test.cjs tests/skill-simulator.test.cjs
+        run: node --test tests/bow-weapon-*.test.cjs tests/bow-multiplayer-release-candidate.test.cjs tests/skill-simulator.test.cjs
       - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
       - run: npx playwright install --with-deps chromium webkit
       - name: All eighteen bow skills in portrait and landscape
