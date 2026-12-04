@@ -39,7 +39,7 @@
       return result;
     }
     const sk=mode.startsWith('manual:')?
-      rules.manualSkillFor(me,mode.slice(7)):rules.basicFor(me);
+      (rules.manualSkillFor(me,mode.slice(7))||(me?.uid==='practice-player'?rules.bowPracticeSkill?.(mode.slice(7)):null)):rules.basicFor(me);
     if(!sk){result.label='尚未裝備技能';return result;}
     result.cost=rules.techniqueCost(me,sk);
     result.remaining=(Number(me.stamina)||0)-result.cost;
