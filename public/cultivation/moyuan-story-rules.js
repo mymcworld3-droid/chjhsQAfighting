@@ -1,0 +1,30 @@
+/* Moyuan stage-two story: deterministic, side-effect-free rules.
+ * Shared by the isolated simulator; production settlement must be integrated separately.
+ */
+(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.QAMoyuanStory=api;})(globalThis,function(){
+"use strict";
+const ID="story-moyuan";
+const LINES=Object.freeze({intro:["現在的青雲宗都只剩這種貨色了嗎。","你是誰！？","我沒有必要跟死人自我介紹。"],wrong:"連基本的充能都做不到嗎？哈哈",dodge:"太慢了。",run:"想跑？",recognize:"…",leave:"哼。算你好運，我們以後還會再見面的"});
+const TIMES=Object.freeze({escape:1200,entrance:700,smokeSpread:600,smokeFade:1000,dodge:180,afterimage:450,dash:350,trail:1200,scar:1800,slash:220,slashGap:100,slashFade:800,warning:250,teleport:150,swordGap:35,swordFlight:450,swordFade:1200,hitShake:200,finalHit:200,hitStop:80,knockback:300,follow:120,cgIn:250,cgHold:1000,cgZoom:1200,back:400,depart:600,departFade:1200});
+const key=p=>p.x+","+p.y;
+const square=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
+const manhattan=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+const point=p=>({x:p.x,y:p.y});
+const inside=(s,p)=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<s.width&&p.y<s.height;
+function legal(s,p,ignore){return inside(s,p)&&!s.blocks.some(b=>key(b)===key(p))&&!s.actors.some(a=>a.uid!==ignore&&a.hp>0&&p.x>=a.x&&p.y>=a.y&&p.x<a.x+(a.footprint?.width||1)&&p.y<a.y+(a.footprint?.height||1));}
+function cells(s){return Array.from({length:s.width*s.height},(_,i)=>({x:i%s.width,y:Math.floor(i/s.width)}));}
+function warningCells(s,p){return cells(s).filter(q=>manhattan(q,p)<=4);}
+function candidates(s,actor){return cells(s).filter(p=>legal(s,p,actor.uid)&&key(p)!==key(actor));}
+function near(s,boss,hero){return candidates(s,boss).filter(p=>square(p,hero)<=2).sort((a,b)=>Math.abs(square(a,hero)-2)-Math.abs(square(b,hero)-2)||manhattan(a,boss)-manhattan(b,boss)||a.y-b.y||a.x-b.x)[0]||point(boss);}
+function front(s,boss,hero,facing){const aim={x:hero.x+(facing?.x||0),y:hero.y+(facing?.y||0)};return candidates(s,boss).filter(p=>square(p,hero)>=1).sort((a,b)=>square(a,hero)-square(b,hero)||(facing?manhattan(a,aim)-manhattan(b,aim):0)||manhattan(a,boss)-manhattan(b,boss)||a.y-b.y||a.x-b.x)[0]||point(boss);}
+function dodge(s,boss,hero,unsafe=[]){const avoid=new Set(unsafe.map(key));return candidates(s,boss).filter(p=>!avoid.has(key(p))).sort((a,b)=>square(a,boss)-square(b,boss)||Math.abs(manhattan(a,hero)-manhattan(boss,hero))-Math.abs(manhattan(b,hero)-manhattan(boss,hero))||a.y-b.y||a.x-b.x)[0]||point(boss);}
+function knockback(s,hero,boss,count=3){let dx=Math.sign(hero.x-boss.x),dy=Math.sign(hero.y-boss.y);if(dx&&dy){if(Math.abs(hero.x-boss.x)>=Math.abs(hero.y-boss.y))dy=0;else dx=0;}if(!dx&&!dy)dx=1;const route=[point(hero)];for(let i=1;i<=count;i++){const p={x:hero.x+dx*i,y:hero.y+dy*i};if(!legal(s,p,hero.uid))break;route.push(p);}return route;}
+function escapeRoute(s,actor){const queue=[[point(actor)]],seen=new Set([key(actor)]);for(let i=0;i<queue.length;i++){const route=queue[i],p=route.at(-1);if(p.x===0||p.y===0||p.x===s.width-1||p.y===s.height-1){const x=p.x===0?-1:p.x===s.width-1?s.width:p.x,y=p.y===0?-1:p.y===s.height-1?s.height:p.y;return [...route,{x,y}];}for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const q={x:p.x+dx,y:p.y+dy};if(!seen.has(key(q))&&legal(s,q,actor.uid)){seen.add(key(q));queue.push([...route,q]);}}}return [point(actor)];}
+function damageParts(maxHp,ratio,count){return Array.from({length:count},(_,i)=>Math.round(maxHp*ratio*(i+1)/count)-Math.round(maxHp*ratio*i/count));}
+function damage(hp,amount){return Math.max(1,hp-Math.max(0,amount));}
+function finalHp(hp,maxHp){return Math.min(hp,Math.max(1,Math.floor(maxHp*.1)));}
+function create(){return {phase:"normal",round:1,warning:null,runSpoken:false,complete:false};}
+const transitions={normal:{end:"entrance"},entrance:{ready:"r2"},r2:{end:"cross"},cross:{ready:"r3"},r3:{end:"swords"},swords:{ready:"r4"},r4:{end:"final"},final:{ready:"cg"},cg:{ready:"departure"},departure:{ready:"complete"}};
+function transition(st,signal){const phase=transitions[st.phase]?.[signal];if(!phase)throw Error("Invalid Moyuan transition "+st.phase+" / "+signal);const round=phase==="r2"?2:phase==="r3"?3:phase==="r4"?4:st.round;return {...st,phase,round,runSpoken:round===st.round?st.runSpoken:false,complete:phase==="complete"};}
+return Object.freeze({ID,LINES,TIMES,key,point,square,manhattan,inside,legal,cells,warningCells,near,front,dodge,knockback,escapeRoute,damageParts,damage,finalHp,create,transition});
+});
