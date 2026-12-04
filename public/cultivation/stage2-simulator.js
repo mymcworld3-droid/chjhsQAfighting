@@ -2,14 +2,23 @@ import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
 import './moyuan-story-rules.js?v=9';
 import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=4';
+import {composeFemaleWallCG,FEMALE_WALL_ASSETS} from './moyuan-wall-scene.js?v=1';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
 const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES,UID='stage2-preview-player';
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
 const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-map/players/moyuan.webp',cg='./assets/story/characters/moyuan-wall.webp';
 const images={};function load(src){if(images[src])return images[src];const im=new Image();im.decoding='async';im.src=src;images[src]=im;return im;}
-load(portrait);load(sprite);load(cg);load('./assets/story/characters/player-male-determined.png');load('./assets/story/characters/player-female-determined.png');
-const ready=im=>im.complete&&im.naturalWidth>0;
+load(portrait);load(sprite);load(cg);load('./assets/story/characters/player-male-determined.png');load(FEMALE_WALL_ASSETS.female);
+const ready=im=>im?.complete&&im.naturalWidth>0;
+let femaleWallCG;
+async function wallCGFor(gender){
+ if(gender!=='female'){const im=images[cg];if(!ready(im))try{await im.decode();}catch(_){}return ready(im)?cg:null;}
+ if(femaleWallCG)return femaleWallCG;
+ const girl=images[FEMALE_WALL_ASSETS.female],enemy=images[portrait];
+ try{await Promise.all([girl,enemy].map(im=>ready(im)?Promise.resolve():im.decode()));if(ready(girl)&&ready(enemy))femaleWallCG=composeFemaleWallCG(document.createElement('canvas'),girl,enemy);}catch(e){console.warn('Female wall CG unavailable',e);}
+ return femaleWallCG||null;
+}
 let state,story,busy=false,mode='move',facing=null,renderer,fx=[],frame=0,fxTimer=0,speechTimer=0,dialogueResolve=null,serial=0;
 const hero=()=>state.actors.find(a=>a.uid===UID),boss=()=>state.actors.find(a=>a.uid===M.ID);
 const live=()=>!busy&&!story.complete&&state?.status==='active'&&!renderer?.isAnimating;
@@ -235,10 +244,10 @@ async function finale(){
  // In a completely enclosed cell, retain the impact but do not invent a diagonal attack.
  if(strike){await launchToWall(h,strike.hit);await teleport(strike.follow);}
  const before=h.hp;h.hp=M.finalHp(h.hp,h.maxHp);if(before>h.hp)addFx('number',{at:M.point(h),amount:before-h.hp},650);render();advance('ready');
- const cgImage=images[cg],useCG=hero().gender==='male'&&ready(cgImage);
- if(!useCG)say(hero().gender==='female'?'女主角版本 CG 尚未製作；使用立繪驗證劇情。':'正式壓牆 CG 尚未載入；使用立繪驗證劇情。');
+ const wallArt=await wallCGFor(hero().gender),useCG=!!wallArt;
+ if(!useCG)say('壓牆 CG 尚未載入；使用立繪驗證劇情。');
  await wait(T.cgIn);
- if(useCG){const art=$('story-modal');const pending=dialogue('？？','',cg,true);$('continue').disabled=true;art.classList.add('cg-opening');await wait(T.cgHold);art.classList.add('cg-zoom');await wait(T.cgZoom);$('line').textContent=L.recognize;$('continue').disabled=false;$('continue').focus();await pending;}
+ if(useCG){const art=$('story-modal');const pending=dialogue('？？','',wallArt,true);$('continue').disabled=true;art.classList.add('cg-opening');await wait(T.cgHold);art.classList.add('cg-zoom');await wait(T.cgZoom);$('line').textContent=L.recognize;$('continue').disabled=false;$('continue').focus();await pending;}
  else await dialogue('？？',L.recognize,portrait);advance('ready');
  const back=M.cells(state).filter(p=>M.legal(state,p,M.ID)&&M.square(p,h)>M.square(b,h)).sort((a,c)=>M.square(a,b)-M.square(c,b)||M.manhattan(a,b)-M.manhattan(c,b))[0]||M.point(b);
  await teleport(back);await dialogue('？？',L.leave);addFx('smoke',{at:M.point(b)},T.depart+T.departFade);await wait(T.depart);state.actors=state.actors.filter(a=>a.uid!==M.ID);advance('ready');state.status='finished';state.winner='player';state.finishReason='story-complete';if(state.objective)state.objective.completed=true;render();say('此關已破（模擬結算；未發放獎勵）');
