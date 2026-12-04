@@ -1,0 +1,96 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const R=require('../public/cultivation/tactical-rules.js'),D=require('../public/cultivation/dungeon-skill-resolution.js'),C=require('../public/cultivation/bow-weapon-catalog.js'),B=require('../public/cultivation/bow-weapon-rules.js'),M=require('../public/cultivation/manual-rules.js');
+const p=(x,y)=>({x,y}),sk=id=>C.BY_SKILL[id],now=2000000000000,origin=p(5,6);
+function trial(enemy,blocks=[]){
+ const s=R.create({id:'bow-private-test',mode:'pve',players:[{uid:'u',name:'u',atk:100,maxHp:10000,manualSkills:[]}],now});
+ Object.assign(s,{width:13,height:13,blocks,objective:null,actors:s.actors.slice(0,2)});
+ Object.assign(s.actors[0],{...origin,atk:100,stamina:10});
+ Object.assign(s.actors[1],{...enemy,hp:1000,maxHp:1000,shield:0,guard:0,counter:0,boss:false,footprint:{width:1,height:1}});
+ return s;
+}
+function dungeon(enemy,blocks=[]){
+ const map={width:13,height:13,tiles:Array(169).fill(1)};for(const q of blocks)map.tiles[q.y*13+q.x]=0;
+ return {map,room:{status:'assembled',battleAppliedTick:1,members:{u:{uid:'u',position:origin,battleHealth:10000,explorationStamina:10}},enemies:[{id:'e',kind:'wolf',position:enemy,battleHealth:1000,battleMaxHealth:1000}]}};
+}
+test('unreleased bows are not authorized by the formal manual catalog',()=>{
+ for(const b of C.BOOKS){assert.equal(M.BY_BOOK[b.id],undefined);for(const s of b.skills)assert.equal(M.BY_SKILL[s.id],undefined);}
+});
+test('piercing geometry and damage agree between tactical preview and dungeon cast',()=>{
+ const id='bow-cloud-pierce',enemy=p(9,6),walls=[p(7,6)];
+ const s=trial(enemy,walls),saved=JSON.stringify(s);
+ const out=R.previewCast(s,s.actors[0],sk(id),enemy);
+ const {map,room}=dungeon(enemy,walls),before=JSON.stringify(room);
+ const cast=D.resolveCast(room,'u',map,sk(id),{target:enemy,seq:1,base:100});
+ assert.equal(out.hits.reduce((n,h)=>n+h.damage,0),80);
+ assert.equal(cast.result.totalDamage,80);assert.equal(cast.members.u.explorationStamina,8);
+ assert.equal(JSON.stringify(s),saved);assert.equal(JSON.stringify(room),before);
+ assert.deepEqual(out.cells,cast.cells);
+});
+test('pull, backward displacement and selectable side agree between adapters',()=>{
+ for(const [id,enemy,first,expected,hero] of [
+ ['bow-star-pull',p(10,6),null,p(8,6),origin],
+ ['bow-cloud-retreat',p(9,6),null,p(9,6),p(2,6)],
+ ['bow-star-side',p(9,6),p(9,5),p(9,4),origin],
+ ['bow-star-side',p(9,6),p(9,7),p(9,8),origin]]){
+  const s=trial(enemy),out=R.previewCast(s,s.actors[0],sk(id),enemy,first);
+  const {map,room}=dungeon(enemy),cast=D.resolveCast(room,'u',map,sk(id),{target:enemy,seq:1,base:100,first});
+  assert.deepEqual(cast.enemies[0].position,expected);assert.deepEqual(cast.members.u.position,hero);
+  const moved=out.finalPositions.find(t=>t.uid===s.actors[1].uid);
+  assert.deepEqual(moved?p(moved.x,moved.y):enemy,expected);
+ }
+});
+test('guard, trap and moon mark previews produce detached state without modifying source',()=>{
+ const s=trial(p(9,6)),before=JSON.stringify(s);
+ for(const [id,aim] of [['bow-moon-guard',origin],['bow-trap-single',p(8,6)],['bow-moon-mark',p(9,6)]]){
+  const out=R.previewCast(s,s.actors[0],sk(id),aim);
+  assert.ok(out.bowState);assert.equal(JSON.stringify(s),before);
+  if(id==='bow-moon-mark')assert.equal(out.bowState.marks.length,1);
+  else assert.equal(out.bowState.zones.length,1);
+ }
+});
+test('voluntary tactical movement stops at hostile trap',()=>{
+ let s=trial(p(11,6));
+ const rules={width:s.width,height:s.height,blocked:()=>false};
+ const enemy=s.actors[1],actor=s.actors[0],from=p(10,6);
+ const trap=sk('bow-trap-single'),plan=B.selected(rules,from,trap,p(7,6));
+ s.bowState=B.install(B.fresh(),plan,trap,{owner:enemy.uid,team:enemy.team,castId:'trap',attack:100,origin:from});
+ const out=R.apply(s,actor.uid,{type:'move',x:8,y:6},now+1);
+ assert.equal(out.actors[0].x,7);assert.equal(out.actors[0].stamina,8);assert.equal(out.actors[0].hp,actor.hp-85);
+ assert.equal(out.bowState.zones.length,0);assert.equal(s.actors[0].x,5);
+});
+
+test('arrow-line tax spends extra stamina and never charges damage twice',()=>{
+ let s=trial(p(11,6)),enemy=s.actors[1],a=s.actors[0];
+ const board={width:s.width,height:s.height,blocked:()=>false},origin=p(10,6),line=sk('bow-trap-line');
+ s.bowState=B.install(B.fresh(),B.selected(board,origin,line,p(7,6)),line,{owner:enemy.uid,team:enemy.team,castId:'line',attack:100,origin});
+ const out=R.apply(s,a.uid,{type:'move',x:8,y:6},now+1);
+ assert.equal(out.actors[0].x,8);assert.equal(out.actors[0].stamina,6);
+ assert.equal(out.actors[0].hp,a.hp-115);
+ assert.equal(out.bowState.zones[0].used.length,1);
+});
+test('owner turn expiry removes guard and retreat cannot pass a wall',()=>{
+ const s=trial(p(9,6),[p(3,6)]);
+ const out=R.previewCast(s,s.actors[0],sk('bow-cloud-retreat'),p(9,6));
+ const moved=out.finalPositions.find(t=>t.uid==='u');
+ assert.deepEqual(p(moved.x,moved.y),p(4,6));
+ const guard=R.previewCast(s,s.actors[0],sk('bow-moon-guard'),origin);
+ s.bowState=guard.bowState;s.actors[1].intent={kind:'wait',cells:[]};
+ const next=R.apply(s,'u',{type:'end'},now+1);
+ assert.equal(next.bowState.zones.length,0);
+});
+test('group pull gives two-phase damage in both engines',()=>{
+ const enemy=p(10,6),aim=p(9,6),id='bow-star-core',s=trial(enemy);
+ const out=R.previewCast(s,s.actors[0],sk(id),aim);
+ const {room,map}=dungeon(enemy),cast=D.resolveCast(room,'u',map,sk(id),{target:aim,seq:1,base:100});
+ assert.deepEqual(out.hits.map(h=>h.damage),[60,100]);
+ assert.deepEqual(cast.result.hits.map(h=>h.damage),[60,100]);
+ assert.deepEqual(cast.enemies[0].position,aim);
+});
+test('side preview shows both validated endpoints; invalid choice rejected',()=>{
+ const enemy=p(9,6),s=trial(enemy),skill=sk('bow-star-side');
+ const plan=R.skillPreviewPlan(s,s.actors[0],skill);
+ assert.ok(plan.byPair['9,5|9,6']);assert.ok(plan.byPair['9,7|9,6']);
+ let rejected=false;try{R.previewCast(s,s.actors[0],skill,enemy,p(12,12));}catch(e){rejected=e.status===409;}
+ assert.equal(rejected,true);
+});
