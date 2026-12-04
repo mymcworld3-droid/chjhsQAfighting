@@ -174,7 +174,11 @@
     ])
   ]);
   })();
-  const BOOKS=Object.freeze(RELEASE_NEW_WEAPONS?[...ORIGINAL_BOOKS,...DEVELOPMENT_BOOKS]:[...ORIGINAL_BOOKS]);
+  // Keep the canonical bow data independent of release authorization.
+  const bowCatalog=()=>typeof module==='object'&&module.exports?require('./bow-weapon-catalog.js'):globalThis.QABowCatalog;
+  const bowBooks=()=>bowCatalog()?.BOOKS||[];
+  const RELEASE_BOW_WEAPONS=bowCatalog()?.RELEASED===true;
+  const BOOKS=Object.freeze([...(RELEASE_NEW_WEAPONS?[...ORIGINAL_BOOKS,...DEVELOPMENT_BOOKS]:ORIGINAL_BOOKS),...(RELEASE_BOW_WEAPONS?bowBooks():[])]);
   const BY_BOOK=Object.freeze(Object.fromEntries(BOOKS.map(book=>[book.id,book])));
   const BY_SKILL=Object.freeze(Object.fromEntries(BOOKS.flatMap(book=>book.skills.map(skill=>[skill.id,skill]))));
   // Equipment is a fixed, per-realm contribution, independent of mastery.
@@ -185,7 +189,7 @@
   });
   const WEAPON_STAT_REFERENCE_ATTACK=200;
   function weaponStats(id,stars=0){
-    const book=BY_BOOK[id]||DEVELOPMENT_BOOKS.find(book=>book.id===id);
+    const book=BY_BOOK[id]||DEVELOPMENT_BOOKS.find(book=>book.id===id)||bowBooks().find(book=>book.id===id);
     const base=WEAPON_STATS[book?.tierRealm],factor=1+refinementPercent(stars)/100;
     return {attack:base?Math.round(base.attack*factor):0,
       maxHp:base?Math.round(base.maxHp*factor):0};
@@ -216,7 +220,7 @@
   }
   function combatSkillAtLevel(skill,level,stars=0){
     const legacy=skillAtLevel(skill,level,stars);
-    if(skill.kind==='fist-focus')return {...legacy,combatVersion:4};
+    if(skill.kind==='fist-focus'||skill.school==='bow')return {...legacy,combatVersion:4};
     const factor=skillAttackCalibration(skill),scaled=value=>value*factor;
     return {...legacy,combatVersion:4,power:scaled(legacy.power),
       ...(legacy.centerPower!==undefined?{centerPower:scaled(legacy.centerPower)}:{}),
@@ -244,6 +248,7 @@
     const factor=(1+skillDamageBonus(level))*(1+refinementPercent(stars)/100);
     const scaled=power=>power*factor;
     return {...skill,...growth,power:scaled(skill.power),
+      ...Object.fromEntries(['initialPower','finalPower','triggerPower','distanceBonus','markBonus'].filter(key=>Number.isFinite(skill[key])).map(key=>[key,scaled(skill[key])])),
       ...(skill.centerPower!==undefined?{centerPower:scaled(skill.centerPower)}:{}),
       ...(skill.collisionPower!==undefined?{collisionPower:scaled(skill.collisionPower)}:{}),
       ...(skill.movePower!==undefined?{movePower:scaled(skill.movePower)}:{}),
@@ -265,6 +270,14 @@
     if(skill.kind==='flying-sword'&&flyingSwordReady===false){
       return {damage:0,direct:false,label:'召劍（0 傷害）',potential:hit(power),
         note:'本次先召喚飛劍，不造成傷害；下次移動飛劍才會命中'};
+    }
+    if(skill.school==='bow'){
+      const count=Math.max(1,skill.hits||1),base=hit((skill.initialPower??power)/count);
+      const upper=skill.distanceBonus?hit(power+skill.distanceBonus*Math.max(0,skill.range-(skill.minRange||1))+(skill.markBonus||0)):
+        skill.initialPower!=null?hit(skill.initialPower)+hit(skill.finalPower??skill.triggerPower??0):count*base;
+      const triggered=skill.kind==='guard'||skill.kind==='trap';
+      return {damage:base,direct:!triggered,label:triggered?'觸發傷害 '+base:'單次攻擊力 '+base,
+        potential:upper,note:'單一目標最高 '+upper+' 傷害（未扣除防禦；依命中、距離或觸發條件）'};
     }
     const split=skill.hits===2&&skill.kind!=='mirror-swap';
     const damage=hit(power/(split?2:1));
@@ -505,5 +518,5 @@
   // Compatibility field for older clients. Ownership and collection grant no attack.
   function manualAttackBonus(){return 0;}
   const starterFor=school=>school==='sword'?'sword-wind':school==='body'?'body-rock':null;
-  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,WEAPON_STATS,WEAPON_STAT_REFERENCE_ATTACK,weaponStats,equippedWeaponStats,weaponCombatStats,skillAttackCalibration,combatSkillAtLevel,skillAttackPercentText,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillDamageBonus,skillForWeapon,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
+  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,RELEASE_BOW_WEAPONS,bowBooks,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,WEAPON_STATS,WEAPON_STAT_REFERENCE_ATTACK,weaponStats,equippedWeaponStats,weaponCombatStats,skillAttackCalibration,combatSkillAtLevel,skillAttackPercentText,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillDamageBonus,skillForWeapon,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
 });
