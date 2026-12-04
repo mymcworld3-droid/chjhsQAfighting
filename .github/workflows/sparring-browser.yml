@@ -86,4 +86,5 @@ jobs:
           trap 'cp /tmp/bow-catalog-original.js "$file"' EXIT
           sed -i 's/RELEASED:false/RELEASED:true/' "$file"
           node -e "if(!require('./public/cultivation/manual-rules.js').RELEASE_BOW_WEAPONS)process.exit(1)"
+          npm run build:module-versions
           npm test
