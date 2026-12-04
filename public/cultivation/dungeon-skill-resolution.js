@@ -218,7 +218,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
   const mirrorPlan=mirrorSelection?.plan;
   const selection=weave()?.supports(sk)?weave().selected(prism().boardForDungeon(map),origin,sk,room.weaponObjects,uid,target,first):null;
   const weavePlan=selection?.plan;
-  let weaponObjects=null,bowState=room.bowState;
+  let weaponObjects=null,bowState=room.bowState,bowTimeline=null;
   const bellPlan=bell()?.supports(sk)?bell().selected(prism().boardForDungeon(map),origin,sk,target):null;
   let bellSteps=null;
   const prismPlan=prism()?.supports(sk)?prism().selected(prism().boardForDungeon(map),origin,sk,target):null;
@@ -227,10 +227,10 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     if(!bowPlan)throw fail('請選擇合法弓箭目標及位移方向',409);
     cells=bowPlan.cells;
     const rules=bow(),initial=rules.hitIntents(bowPlan,sk,origin,enemies.filter(e=>healthy(e)>0),{state:bowState,owner:uid});
-    const eligible=new Set(initial.map(h=>h.uid)),hitIds=new Set();
+    const eligible=new Set(initial.map(h=>h.uid)),hitIds=new Set(),bowMoves=[];let bowPhase=0;
     const applyHit=h=>{
       const e=enemies.find(e=>e.id===h.uid);if(!e||healthy(e)<=0)return;
-      apply(e,h.power);const hit=hits.at(-1);hit.cell=h.cell;hit.beat=h.beat;hitIds.add(e.id);
+      apply(e,h.power);const hit=hits.at(-1);hit.cell=h.cell;hit.beat=bowPhase||h.beat;hitIds.add(e.id);
       if(healthy(e)<=0)return;
       // Status application remains a pending world-clock integration.
       if(h.slow)hit.slow=h.slow;
@@ -243,10 +243,12 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     const actors=[...enemies.filter(e=>healthy(e)>0),...Object.entries(members).map(([id,m])=>({...m,uid:id,team:'player'}))];
     const board={...prism().boardForDungeon(map),blocked:p=>!movementTile(p)};
     for(const move of rules.moveIntents(board,bowPlan,sk,actor,remaining,actors,t=>t.kind!=='boss'&&!t.immobilized)){
+      bowMoves.push({...move,style:move.uid===uid?'dash':'slide'});
       if(move.uid===uid){player.position={...move.to};position={...move.to};}
       else{const enemy=enemies.find(e=>e.id===move.uid);if(enemy&&healthy(enemy)>0){enemy.position={...move.to};enemy.attack=null;}}
     }
-    if(sk.groupPull)rules.hitIntents(bowPlan,sk,origin,remaining.filter(e=>healthy(e)>0),{state:bowState,owner:uid,phase:'final'}).forEach(applyHit);
+    if(sk.groupPull){bowPhase=1;rules.hitIntents(bowPlan,sk,origin,remaining.filter(e=>healthy(e)>0),{state:bowState,owner:uid,phase:'final'}).forEach(applyHit);}
+    bowTimeline=rules.timeline(bowPlan,sk,origin,hits.map(h=>({uid:h.enemyId,damage:h.damage,absorbed:h.shieldDamage||0,cell:h.cell,beat:h.beat})),bowMoves);
     if(sk.zone||sk.kind==='trap'||sk.kind==='guard')bowState=rules.install(bowState,bowPlan,sk,{owner:uid,team:'player',castId:uid+':'+seq,attack:base,origin,initialHitIds:[...hitIds]});
   }else if(gravitySelection){
     if(!gravityPlan)throw fail(gravitySelection.reason,409);
@@ -474,11 +476,11 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     ...(weavePlan?{first:first?{x:first.x,y:first.y}:null,weavePlan,weaponTimeline:weave().timeline(weavePlan,sk,hits.map(h=>({uid:h.enemyId,damage:h.damage,absorbed:h.shieldDamage||0,cell:h.cell})))}:{}),
     ...(bellSteps?{bellSteps,weaponTimeline:bell().timeline(bellPlan,sk,bellSteps,null,mirrorSteps)}:{}),
     ...(prismPlan?{prismRays:prismPlan.rays,weaponTimeline:prism().timeline(prismPlan,sk,hits)}:{}),
-    ...(bowPlan?{bowPlan}:{}),
+    ...(bowPlan?{bowPlan,weaponTimeline:bowTimeline}:{}),
     totalDamage:hits.reduce((a,h)=>a+h.damage,0),
     focusCharges:player.focusCharges||0,
     focusBefore:chargeBefore,focusEmpowered:empowered,
-    focusActivated:sk.kind==='fist-focus',visualVersion:prismPlan||bellPlan||weavePlan||mirrorTimeline||timePlan||gravityPlan?2:1,effectCells,
+    focusActivated:sk.kind==='fist-focus',visualVersion:bowPlan||prismPlan||bellPlan||weavePlan||mirrorTimeline||timePlan||gravityPlan?2:1,effectCells,
     tick:Number.isSafeInteger(room.battleAppliedTick)?room.battleAppliedTick:0,
     ...(position?{position}:{})};
   player.lastSkill=result;
@@ -545,7 +547,7 @@ function previewPlan(room,uid,map,skill){
     const scheme={aim:{...target},cells,path:path.map(p=>({...p})),cost:result.cost,valid:staminaFor(member)>=result.cost,
       hits:result.hits,landings:result.visualMoves.map(m=>m.to),position:result.position,
       totalDamage:result.totalDamage,...(result.gravityPlan?{gravityPlan:result.gravityPlan,gravityBeat:result.gravityBeat,weaponTimeline:result.weaponTimeline,weaponObjects:out.weaponObjects||room.weaponObjects||null}:{}),...(result.timePlan?{timePlan:result.timePlan,weaponObjects:out.weaponObjects||room.weaponObjects||null,weaponTimeline:result.weaponTimeline}:{}),...(result.mirrorSteps?{mirrorSteps:result.mirrorSteps,weaponTimeline:result.weaponTimeline}:{}),...(result.mirrorPlan?{mirrorPlan:result.mirrorPlan,weaponObjects:out.weaponObjects||room.weaponObjects||null,weaponTimeline:result.weaponTimeline}:{}),...(result.bellSteps?{bellSteps:result.bellSteps,weaponTimeline:result.weaponTimeline}:{}),...(result.prismRays?{rays:result.prismRays,weaponTimeline:result.weaponTimeline}:{})};
-    if(result.bowPlan){scheme.bowPlan=result.bowPlan;scheme.bowState=out.bowState||null;}
+    if(result.bowPlan){scheme.bowPlan=result.bowPlan;scheme.bowState=out.bowState||null;scheme.weaponTimeline=result.weaponTimeline;}
     if(result.position&&path.length===1)scheme.path.push({...result.position});
     const aliases=prismGeometry?.byAim[key(target)]?.aims||[target];
     for(const aim of aliases){plan.aims.push({...aim});plan.byAim[key(aim)]={...scheme,aim:{...aim}};}
