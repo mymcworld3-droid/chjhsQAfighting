@@ -106,7 +106,7 @@ async function perform(db,uid,input,{clock=Date.now}={},action='state'){
     const changed=()=>next!==match.realtime;
     const current=()=>changed()?{...match,realtime:next,revision:match.revision+1,updatedAtMs:now}:match;
     if(next.phase==='active'&&command&&!previous){
-      try{if(moving){next=T.move(current(),uid,input,now);event=next.events.at(-1);}
+      try{if(moving){const priorSequence=next.sequence;next=T.move(current(),uid,input,now);event=next.events.find(e=>e.sequence>priorSequence&&e.type==='move'&&e.uid===uid);}
       else{
         let result=T.attack(current(),uid,input,now);
         if(result.flushFirst){
@@ -130,7 +130,7 @@ async function perform(db,uid,input,{clock=Date.now}={},action='state'){
       if(v.phase==='active'&&input.knownRevision===v.revision)return {
         unchanged:true,viewerUid:uid,matchId:v.matchId,battleMode:'realtime',phase:v.phase,
         revision:v.revision,sequence:v.sequence,serverNowMs:v.serverNowMs,elapsedMs:v.elapsedMs,remainingMs:v.remainingMs,nextSyncAtMs:v.nextSyncAtMs,
-        actors:v.actors.map(a=>({uid:a.uid,stamina:a.stamina,nextStaminaAtMs:a.nextStaminaAtMs,focusUntilMs:a.focusUntilMs}))
+        actors:v.actors.map(a=>({uid:a.uid,stamina:a.stamina,nextStaminaAtMs:a.nextStaminaAtMs,focusUntilMs:a.focusUntilMs,...(a.bowSlowUntilMs?{bowSlowUntilMs:a.bowSlowUntilMs}:{})}))
       };
       return v;
     }
