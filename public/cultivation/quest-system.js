@@ -2,7 +2,7 @@ import './weapon-presentation.js';
 import './community-presentation.js';
 import './daily-meditation-rewards.js';
 import './quest-rules.js';
-import './quest-path-journey.js';
+import './quest-path-journey.js?v=20261204-remove-dungeon-intro';
 import './realm-icons.js';
 import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
 
