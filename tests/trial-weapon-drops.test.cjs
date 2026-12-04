@@ -82,7 +82,7 @@ test('non-trial legacy reward pool still excludes owned weapons and may award be
 
 test('released bell is awarded as the last missing native 煉氣 weapon, then can refine on repeated drops',()=>{
  if(!Manuals.RELEASE_NEW_WEAPONS)return;
- assert.deepEqual(eligible.map(b=>b.id).sort(),['body-bell','body-rock','sword-prism','sword-wind']);
+ assert.deepEqual(eligible.map(b=>b.id).sort(),['body-bell','body-rock',...(Manuals.RELEASE_BOW_WEAPONS?['bow-cloud','bow-mountain']:[]),'sword-prism','sword-wind']);
  const books=filled();delete books['body-bell'];
  const state=Manuals.normalize({school:'body',books,dropMisses:3});
  const first=room(10);assert.equal(roll(first,'u',state,()=>0).drop,'body-bell');
