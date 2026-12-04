@@ -96,3 +96,24 @@ test('side preview shows both validated endpoints; invalid choice rejected',()=>
  let rejected=false;try{R.previewCast(s,s.actors[0],skill,enemy,p(12,12));}catch(e){rejected=e.status===409;}
  assert.equal(rejected,true);
 });
+
+test('volley buff queues in both adapters and next owner turn gives discounted bow casts',()=>{
+ const enemy=p(8,6),volley=sk('bow-volley-ten'),arrow=sk('bow-cloud-pierce');
+ const s=trial(enemy);const first=R.previewCast(s,s.actors[0],volley,enemy);
+ assert.equal(first.cost,5);assert.equal(B.volleyActive(first.bowState,'u'),false);
+ s.bowState=first.bowState;s.actors[1].intent={kind:'wait',cells:[]};
+ assert.equal(R.previewCast(s,s.actors[0],arrow,enemy).cost,2);
+ const next=R.apply(s,'u',{type:'end'},now+1);
+ assert.equal(B.volleyActive(next.bowState,'u'),true);
+ assert.equal(R.previewCast(next,next.actors[0],arrow,enemy).cost,1);
+ assert.equal(R.techniqueCost(next.actors[0],R.BASIC,next),2);
+ next.actors[1].intent={kind:'wait',cells:[]};
+ const after=R.apply(next,'u',{type:'end'},now+2);
+ assert.equal(R.previewCast(after,after.actors[0],arrow,enemy).cost,2);
+ const {room,map}=dungeon(enemy),cast=D.resolveCast(room,'u',map,volley,{target:enemy,seq:1,base:100});
+ assert.equal(cast.result.cost,5);assert.equal(B.volleyActive(cast.bowState,'u'),false);
+ const activeRoom={...room,bowState:B.expireOwner(cast.bowState,'u')};
+ const discounted=D.resolveCast(activeRoom,'u',map,arrow,{target:enemy,seq:2,base:100});
+ assert.equal(discounted.result.cost,1);assert.equal(discounted.members.u.explorationStamina,9);
+ assert.equal(discounted.result.hits[0].slow,1);
+});

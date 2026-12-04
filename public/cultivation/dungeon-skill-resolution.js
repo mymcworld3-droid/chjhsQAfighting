@@ -133,7 +133,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
   const swordSteps=swordPath?swordPath.length-1:0;
   if(moveSword&&(!swordSteps||swordSteps%2))
     throw fail('飛劍必須沿最短路徑移動正偶數格',409);
-  const cost=moveSword?swordSteps/2:focusCost(member,sk);
+  const cost=moveSword?swordSteps/2:bow()?.supports(sk)?bow().skillCost(room.bowState,uid,sk):focusCost(member,sk);
   const stamina=staminaFor(member);
   if(!preview&&stamina<cost)throw fail('探索體力不足，無法施放技能',409);
   const enemies=(room.enemies||[]).map(e=>({...e,position:{...e.position}}));
@@ -248,6 +248,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     }
     if(sk.groupPull)rules.hitIntents(bowPlan,sk,origin,remaining.filter(e=>healthy(e)>0),{state:bowState,owner:uid,phase:'final'}).forEach(applyHit);
     if(sk.zone||sk.kind==='trap'||sk.kind==='guard')bowState=rules.install(bowState,bowPlan,sk,{owner:uid,team:'player',castId:uid+':'+seq,attack:base,origin,initialHitIds:[...hitIds]});
+     if(sk.nextTurnBowBuff)bowState=rules.queueVolley(bowState,uid);
   }else if(gravitySelection){
     if(!gravityPlan)throw fail(gravitySelection.reason,409);
     cells=gravityPlan.cells;

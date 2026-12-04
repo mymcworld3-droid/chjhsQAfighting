@@ -87,6 +87,15 @@
     return p;
   }
   const targets=(plan,actors)=>actors.filter(live).map(a=>({a,cell:plan.cells.find(p=>covers(a,p))})).filter(x=>x.cell).sort((a,b)=>plan.cells.findIndex(p=>same(p,a.cell))-plan.cells.findIndex(p=>same(p,b.cell))||id(a.a).localeCompare(id(b.a)));
+  const volleyActive=(state,owner)=> (state?.volley||[]).some(b=>b.owner===owner&&b.remaining===1);
+  const skillCost=(state,owner,sk)=>supports(sk)&&volleyActive(state,owner)?Math.max(0,sk.cost-1):sk.cost;
+  const skillSlow=(state,owner,sk)=>Math.max(sk.slow||0,supports(sk)&&volleyActive(state,owner)?1:0);
+  function queueVolley(state,owner){
+    const s=copy(state);
+    // Keep an existing active turn while refreshing (not stacking) the next one.
+    s.volley=s.volley.filter(b=>b.owner!==owner||b.remaining!==2);
+    s.volley.push({owner,remaining:2});return s;
+  }
   function marked(state,owner,target){return (state?.marks||[]).some(m=>m.owner===owner&&m.target===target&&m.remaining>0);}
   // Returns ordered intents, not final damage. Existing server owns attack
   // scaling, shields, resistance, HP, resource deduction and commit.
@@ -102,7 +111,7 @@
       const count=sk.hits||1;
       const arrow=sk.arrowSequence?plan.arrows?.find(q=>q.valid&&same(q.cell,cell)):null;
       for(let i=0;i<count;i++)out.push({uid,cell:point(cell),power:power/count,beat:arrow?arrow.beat:i,...(arrow?{delayMs:arrow.delayMs}:{}),
-        ...(i===count-1?{slow:sk.slow||0,staminaLoss:sk.staminaLoss||0,mark:sk.mark||0,consumeMark:!!(hasMark&&sk.markBonus)}:{})});
+        ...(i===count-1?{slow:skillSlow(state,owner,sk),staminaLoss:sk.staminaLoss||0,mark:sk.mark||0,consumeMark:!!(hasMark&&sk.markBonus)}:{})});
     }
     return out;
   }
@@ -130,15 +139,15 @@
   // Serializable, battle-local status. Expiry is driven by completed owner
   // turns, not wall-clock time. Trap and guard hooks must run before each
   // voluntary movement step is committed.
-  const fresh=()=>({zones:[],marks:[]});
-  const copy=s=>({zones:(s?.zones||[]).map(z=>({...z,cells:z.cells.map(point),used:[...z.used]})),marks:(s?.marks||[]).map(m=>({...m}))});
+  const fresh=()=>({zones:[],marks:[],volley:[]});
+  const copy=s=>({zones:(s?.zones||[]).map(z=>({...z,cells:z.cells.map(point),used:[...z.used]})),marks:(s?.marks||[]).map(m=>({...m})),volley:(s?.volley||[]).map(b=>({...b}))});
   function install(state,plan,sk,{owner,team,castId,attack,origin,initialHitIds=[]}){
     const s=copy(state);
     if(!plan||!supports(sk)||!Number.isFinite(attack)||attack<0||typeof castId!=='string')return s;
     if(sk.kind!=='trap'&&sk.kind!=='guard'&&!sk.zone)return s;
     if(s.zones.some(z=>z.castId===castId))return s;
     const type=sk.zone||(sk.kind==='trap'?'trap':'guard');
-    s.zones.push({castId,owner,team,skillId:sk.id,attack,type,origin:point(origin),cells:plan.cells.map(point),used:type==='line'?[...new Set(initialHitIds.map(String))]:[],remaining:sk.duration,power:sk.triggerPower??sk.power,extraMoveCost:sk.extraMoveCost||0});
+    s.zones.push({castId,owner,team,skillId:sk.id,attack,type,origin:point(origin),cells:plan.cells.map(point),used:type==='line'?[...new Set(initialHitIds.map(String))]:[],remaining:sk.duration,power:sk.triggerPower??sk.power,extraMoveCost:sk.extraMoveCost||0,slow:skillSlow(state,owner,sk)});
     return s;
   }
   function applyMark(state,owner,target,remaining){
@@ -149,6 +158,7 @@
     const s=copy(state);
     s.zones=s.zones.map(z=>z.owner===owner?{...z,remaining:z.remaining-1}:z).filter(z=>z.remaining>0);
     s.marks=s.marks.map(m=>m.owner===owner?{...m,remaining:m.remaining-1}:m).filter(m=>m.remaining>0);
+    s.volley=s.volley.map(b=>b.owner===owner?{...b,remaining:b.remaining-1}:b).filter(b=>b.remaining>0);
     return s;
   }
   function enter(state,{actor,from,to,forced=false,ownerPositions={},board}){
@@ -163,7 +173,7 @@
       if(z.type==='line')extraMoveCost+=z.extraMoveCost;
       if(z.used.includes(id(actor)))continue;
       z.used.push(id(actor));
-      const event={uid:id(actor),owner:z.owner,skillId:z.skillId,castId:z.castId,power:z.power,attack:z.attack,cell:point(to)};
+      const event={uid:id(actor),owner:z.owner,skillId:z.skillId,castId:z.castId,power:z.power,attack:z.attack,cell:point(to),...(z.slow?{slow:z.slow}:{})};
       if(z.type==='trap'||z.type==='field')stop=true;
       if(z.type==='guard'&&marked(s,z.owner,id(actor)))event.push=1;
       events.push(event);
@@ -172,5 +182,5 @@
     s.zones=s.zones.filter(z=>z.remaining>0);
     return {state:s,events,stop,extraMoveCost};
   }
-  return Object.freeze({supports,selected,plans,hitIntents,displacement,moveIntents,fresh,install,applyMark,expireOwner,enter});
+  return Object.freeze({supports,selected,plans,hitIntents,displacement,moveIntents,fresh,install,applyMark,expireOwner,enter,volleyActive,queueVolley,skillCost});
 });

@@ -102,3 +102,36 @@ test('all six third bow skills have no enemy stamina drain; cast cost is unchang
   assert.equal(hits[0].slow,1);assert.equal(sk.push,3);assert.equal(hits[0].power,1.6);
   assert.equal(skill('bow-trap-line').extraMoveCost,1);
 });
+
+test('volley queues next owner turn only, discounts every bow, refreshes without stacking',()=>{
+ const origin=p(2,5),aim=p(5,5),sk=skill('bow-cloud-pierce');
+ assert.equal(skill('bow-volley-ten').nextTurnBowBuff,true);
+ const pending=B.queueVolley(B.queueVolley(B.fresh(),'p'),'p');
+ assert.equal(B.skillCost(pending,'p',sk),2);
+ assert.equal(B.volleyActive(B.expireOwner(pending,'other'),'p'),false);
+ const active=B.expireOwner(pending,'p');
+ for(const b of C.BOOKS)for(const s of b.skills)assert.equal(B.skillCost(active,'p',s),s.cost-1);
+ assert.equal(B.skillCost(active,'other',sk),2);
+ assert.equal(B.skillCost(active,'p',{id:'sword',cost:3}),3);
+ const plan=B.selected(board(),origin,sk,aim),enemies=[actor('e',5,5)];
+ assert.equal(B.hitIntents(plan,sk,origin,enemies,{state:pending,owner:'p'})[0].slow,0);
+ assert.equal(B.hitIntents(plan,sk,origin,enemies,{state:active,owner:'p'})[0].slow,1);
+ assert.equal(B.hitIntents(plan,sk,origin,enemies,{state:active,owner:'other'})[0].slow,0);
+ const refreshed=B.queueVolley(active,'p');
+ assert.equal(B.skillCost(refreshed,'p',sk),1);
+ assert.equal(B.skillCost(B.expireOwner(refreshed,'p'),'p',sk),1);
+ assert.equal(B.skillCost(B.expireOwner(B.expireOwner(refreshed,'p'),'p'),'p',sk),2);
+ assert.equal(B.skillCost(B.expireOwner(active,'p'),'p',sk),2);
+ const multi=skill('bow-volley-ten'),hits=B.hitIntents(B.selected(board(),origin,multi,aim),multi,origin,enemies,{state:active,owner:'p'});
+ assert.equal(hits.filter(h=>h.slow).length,1);
+ assert.equal(hits.reduce((n,h)=>n+(h.staminaLoss||0),0),0);
+});
+test('empowered trap snapshots slow at cast even after buff expires',()=>{
+ const origin=p(1,5),sk=skill('bow-trap-single'),aim=p(4,5);
+ const active=B.expireOwner(B.queueVolley(B.fresh(),'p'),'p');
+ const state=B.install(active,B.selected(board(),origin,sk,aim),sk,{owner:'p',team:'player',castId:'buff-trap',attack:450,origin});
+ const expired=B.expireOwner(state,'p');
+ assert.equal(B.volleyActive(expired,'p'),false);
+ const hit=B.enter(expired,{actor:actor('e',5,5),from:p(5,5),to:aim}).events[0];
+ assert.equal(hit.slow,1);
+});
