@@ -78,7 +78,7 @@ test('summoned sword can be moved through a second cast in free mode',()=>{
   assert.equal(app.renderer.state.actors[0].flyingSword.x,5);
 });
 
-for(const book of Manuals.BOOKS)for(const skill of book.skills)test('simulator demo: '+skill.id,()=>{
+for(const book of Manuals.BOOKS.filter(b=>b.school!=='bow'))for(const skill of book.skills)test('simulator demo: '+skill.id,()=>{
   const app=boot(),{els}=app;
   els.school.value=book.school;els.school.fire('change');
   assert.ok(els.skill.children.some(o=>o.value===skill.id&&o.textContent.includes(book.name)));
@@ -102,7 +102,7 @@ for(const book of require('../public/cultivation/bow-weapon-catalog.js').BOOKS)f
   assert.ok(cast,skill.id);
   const W=require('../public/cultivation/weapon-effects.js');
   assert.ok(W.normalize(cast.animation.weaponTimeline),skill.id);
-  assert.equal(Manuals.BY_SKILL[skill.id],undefined);
+  assert.equal(Manuals.BY_SKILL[skill.id],Manuals.RELEASE_BOW_WEAPONS?skill:undefined);
 });
 test('bow side controls wait for a target and commit selected direction',()=>{
   const app=boot(),{els}=app;els.school.value='bow';els.school.fire('change');
