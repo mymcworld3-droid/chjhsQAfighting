@@ -60,5 +60,5 @@ const SHARED_MOVES=Object.freeze({
 export const bookArt=id=>BOOK_ART[id]||'';
 export const skillArt=skill=>{
   const id=typeof skill==='string'?skill:(skill?.moveId||skill?.id);
-  return MOVE_ART[id]||MOVE_ART[SHARED_MOVES[id]]||'';
+  return MOVE_ART[id]||MOVE_ART[SHARED_MOVES[id]]||((typeof id==='string'&&id.startsWith('bow-'))?BOOK_ART[id.split('-').slice(0,2).join('-')]:'')||'';
 };
