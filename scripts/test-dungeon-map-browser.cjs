@@ -618,7 +618,8 @@ async function main(){
         assert.equal(result.status,200,JSON.stringify(result.body));assert.equal(room.members.a.lastSkill.skillId,sk.id);
         assert.ok(room.members.a.lastSkill.weaponTimeline,sk.id);
         for(const {page} of [a,b]){
-          await page.waitForFunction(id=>window.__bowDungeonFrames.some(f=>f.skill===id&&f.progress>.6),sk.id,{timeout:15000});
+          try{await page.waitForFunction(id=>window.__bowDungeonFrames.some(f=>f.skill===id&&f.progress>.6),sk.id,{timeout:15000});}
+          catch(error){console.error('[Dungeon bow diagnostics]',engine,sk.id,page===a.page?'caster':'teammate',await page.evaluate(()=>({frames:window.__bowDungeonFrames,motion:document.querySelector('[data-dm-world]')?.dataset.motion,visible:document.visibilityState})),errors);throw error;}
           const frames=await page.evaluate(id=>window.__bowDungeonFrames.filter(f=>f.skill===id),sk.id);
           assert.ok(frames.length>=2,sk.id);
         }
