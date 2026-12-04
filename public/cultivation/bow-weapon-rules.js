@@ -44,7 +44,7 @@
         // Separate arrow endpoints; keep empty/blocked slots in the visual sequence.
         arrows=Array.from({length:3},(_,beat)=>{
           const cell=translate(origin,d,(sk.minRange||1)+beat);
-          return {cell,beat,delayMs:beat*sk.arrowIntervalMs,valid:G.open(board,cell)};
+          return {cell,beat,delayMs:beat*sk.arrowIntervalMs,valid:G.open(board,cell)&&flight.some(p=>same(p,cell))};
         });
         cells=arrows.filter(a=>a.valid).map(a=>a.cell);
       }

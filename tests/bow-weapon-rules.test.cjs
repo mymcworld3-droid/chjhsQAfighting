@@ -32,11 +32,11 @@ test('fan applies slow only once per target without draining stamina',()=>{
   assert.equal(hits.reduce((s,h)=>s+(h.staminaLoss||0),0),0);
   assert.equal(hits.filter(h=>h.slow).length,1);
 });
-test('pull picks closest target and stops before wall or occupied cell',()=>{
+test('star arrows pull each hit target and stop before wall or occupied cell',()=>{
   const sk=skill('bow-star-pull'),a=actor('p',1,5,'player'),e=actor('e',5,5),f=actor('f',6,5);
   const plan=B.selected(board(),a.position,sk,p(6,5));
-  assert.deepEqual(B.hitIntents(plan,sk,a.position,[f,e]).map(h=>h.uid),['e']);
-  assert.deepEqual(B.moveIntents(board(),plan,sk,a,[f,e],[a,e,f]),[{uid:'e',from:p(5,5),to:p(3,5)}]);
+  assert.deepEqual(B.hitIntents(plan,sk,a.position,[f,e]).map(h=>h.uid),['e','f']);
+  assert.deepEqual(B.moveIntents(board(),plan,sk,a,[f,e],[a,e,f]),[{uid:'e',from:p(5,5),to:p(3,5)},{uid:'f',from:p(6,5),to:p(4,5)}]);
   assert.deepEqual(B.displacement(board([p(3,5)]),e,[a,e],p(-1,0),2),p(4,5));
   assert.deepEqual(B.displacement(board(),e,[a,e,actor('b',4,5)],p(-1,0),2),p(5,5));
 });
@@ -186,4 +186,26 @@ test('split-light arrows use the same three paths at their original three-tile r
  const active=B.expireOwner(B.queueVolley(B.fresh(),'p'),'p');
  assert.equal(B.skillCost(active,'p',sk),2);
  assert.equal(B.hitIntents(B.selected(board(),origin,sk,p(8,5)),sk,origin,[actor('e',8,6)],{state:active,owner:'p'}).filter(h=>h.slow).length,1);
+});
+
+test('star arrows share triple-arrow endpoints and timing, preserve pull and wall blocking',()=>{
+ const sk=skill('bow-star-pull'),cloud=skill('bow-cloud-pierce'),origin=p(5,5),a=actor('p',5,5,'player');
+ assert.equal(sk.cost,2);assert.equal(sk.power,.8);assert.equal(sk.pull,2);
+ for(const d of G.CARDINAL){
+   const at=n=>p(origin.x+n*d.x,origin.y+n*d.y),aim=at(5);
+   const plan=B.selected(board(),origin,sk,aim),ref=B.selected(board(),origin,cloud,aim);
+   assert.deepEqual(plan.arrows,ref.arrows);assert.deepEqual(plan.cells,ref.cells);
+   const foes=[5,4,3,2,1].map(n=>actor('e'+n,at(n).x,at(n).y));
+   assert.deepEqual(B.hitIntents(plan,sk,origin,foes).map(h=>[h.uid,h.beat,h.delayMs,h.power]),[['e3',0,0,.8],['e4',1,160,.8],['e5',2,320,.8]]);
+   assert.deepEqual(B.moveIntents(board(),plan,sk,a,foes.slice(0,3),[a,...foes.slice(0,3)]),[3,4,5].map(n=>({uid:'e'+n,from:at(n),to:at(n-2)})));
+   const blocked=B.selected(board([at(4)]),origin,sk,at(3));
+   assert.deepEqual(blocked.arrows.map(q=>q.valid),[true,false,false]);
+   assert.deepEqual(B.hitIntents(blocked,sk,origin,foes).map(h=>h.uid),['e3']);
+   assert.equal(B.selected(board([at(2)]),origin,sk,aim),null);
+   assert.equal(B.selected(board(),origin,sk,at(2)),null);
+   assert.deepEqual(B.hitIntents(plan,sk,origin,[foes[0]]).map(h=>h.beat),[2]);
+ }
+ const plan=B.selected(board(),origin,sk,p(10,5)),boss={...actor('boss',8,5),footprint:{width:2,height:1}};
+ assert.equal(B.hitIntents(plan,sk,origin,[boss]).length,1);
+ assert.equal(B.moveIntents(board(),plan,sk,a,[boss],[a,boss],()=>false).length,0);
 });

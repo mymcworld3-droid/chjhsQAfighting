@@ -137,3 +137,19 @@ test('split-light three-path geometry agrees between tactical and dungeon adapte
  assert.equal(out.hits.length,5);assert.equal(cast.result.hits.length,5);
  assert.equal(out.cost,3);assert.equal(cast.result.cost,3);
 });
+
+test('star arrows hit each original target once and pull them toward caster in both adapters',()=>{
+ const skill=sk('bow-star-pull'),aim=p(10,6),enemy=p(8,6);
+ const s=trial(enemy),template=s.actors[1];
+ for(const [uid,x] of [['star-middle',9],['star-far',10]])s.actors.push({...template,uid,x,y:6});
+ const out=R.previewCast(s,s.actors[0],skill,aim);
+ const {room,map}=dungeon(enemy);
+ for(const [id,x] of [['star-middle',9],['star-far',10]])room.enemies.push({...room.enemies[0],id,position:p(x,6)});
+ const cast=D.resolveCast(room,'u',map,skill,{target:aim,seq:1,base:100});
+ assert.deepEqual(out.bowPlan.arrows,cast.result.bowPlan.arrows);
+ assert.deepEqual(out.hits.map(h=>[h.strike,h.damage]),[[0,80],[1,80],[2,80]]);
+ assert.deepEqual(cast.result.hits.map(h=>[h.beat,h.damage]),[[0,80],[1,80],[2,80]]);
+ assert.deepEqual(cast.enemies.map(e=>e.position.x),[6,7,8]);
+ assert.deepEqual([template.uid,'star-middle','star-far'].map(uid=>out.finalPositions.find(p=>p.uid===uid).x),[6,7,8]);
+ assert.equal(cast.result.cost,2);
+});
