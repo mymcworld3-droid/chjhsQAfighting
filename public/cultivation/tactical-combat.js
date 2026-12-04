@@ -483,7 +483,7 @@ function ensure(){
       else void send({type:'end'});
     }
     else if(b.hasAttribute('data-quiz'))void question();
-    else if(b.hasAttribute('data-dismiss')){hideModal();if(state&&$('canvas'))paint();}
+    else if(b.hasAttribute('data-dismiss')){const returning=tutorialStep()===4&&!!pairReviews[pairDisplayIndex]&&!!b.closest('[data-modal]');hideModal();if(returning)tutorialEvent('battle-returned');if(state&&$('canvas'))paint();if(returning&&tutorialStep()===5){selectWheel('move',true);window.refreshFirstAnswerGuide?.();}}
     else if(b.hasAttribute('data-continue')){hideModal();paint();if(state.quizRound&&canQuestion())void question();}
     else if(b.hasAttribute('data-question-helper-for')){activatePairContext(Number(b.dataset.questionHelperFor));openQuestionTool('helper');}
     else if(b.hasAttribute('data-question-report-for')){activatePairContext(Number(b.dataset.questionReportFor));openQuestionTool('report');}
@@ -1771,6 +1771,7 @@ async function soloBattleQuestion(){
   };
   const back=()=>{
     if(!study.close())return;
+    tutorialEvent('battle-returned');
     window.switchToPage?.(previousPage);
     if(!valid(e,account)||state?.id!==roomId)return;
     root.hidden=false;
@@ -1800,7 +1801,7 @@ async function soloBattleQuestion(){
         timeTaken:Math.max(0,(Date.now()-startedAt)/1000)
       });
       if(next?.review?.questionId!==input.questionId)throw Error('答題狀態不同步，請重試');
-      const guidedAnswer=current()&&next.review.correct===true&&tutorialStep()===3;
+      const guidedAnswer=current()&&tutorialStep()===3;
       if(guidedAnswer)tutorialEvent('answered');
       const startTutorialActions=guidedAnswer&&tutorialStep()===5;
       // Let the common feedback renderer capture the pre-answer score first.
@@ -2259,7 +2260,7 @@ async function submitPair(){
     const review=state.review;
     pairReviews.push(review);
     if(q.adaptiveMode){
-      if(review.correct===true&&tutorialStep()===3){tutorialEvent('answered');startTutorialActions=tutorialStep()===5;}
+      if(tutorialStep()===3){tutorialEvent('answered');startTutorialActions=tutorialStep()===5;}
       recordQualityAnswer('adaptive',review.beta?.presentationId||q.id,account);
     }
     // If the backend already promoted a ready follow-up into the current

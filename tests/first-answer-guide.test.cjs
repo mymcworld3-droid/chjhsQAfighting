@@ -32,6 +32,7 @@ function harness(initial = {}) {
     '#tactical-combat [data-wheel-action="move"], #tactical-combat [data-action="move"]',
     '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]',
     '#tactical-combat [data-end]', '#tactical-combat canvas', '#tactical-combat [data-tutorial-collapse]',
+    '#btn-next-step, #tactical-combat .tc-pair-next[data-dismiss]',
     '#manual-training-root [data-manual-pick-slot="0"]',
     '#manual-training-root [data-manual-pick-skill], #manual-training-root [data-manual-guide-finish]',
     '#manual-training-root [data-manual-training-screen]:not([hidden]) [data-manual-upgrade]:not(:disabled)',
@@ -103,7 +104,9 @@ test('battle onboarding proceeds through the first real victory, closing and ver
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 2);
   h.event('scope-saved', 'page-quiz');
   assert.match(h.layer().querySelector('h2').textContent, /完成第一題/);
-  h.event('answered'); h.page('battle'); h.window.refreshFirstAnswerGuide();
+  h.event('answered');
+  assert.match(h.layer().querySelector('h2').textContent, /返回戰場/);
+  h.event('battle-returned'); h.page('battle'); h.window.refreshFirstAnswerGuide();
   assert.match(h.layer().querySelector('h2').textContent, /向右移動一格/);
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 5);
   h.event('attack-selected');assert.equal(JSON.parse(h.store.get(key('new-account'))).step,5);
@@ -185,8 +188,8 @@ test('tutorial listens to confirmed move/attack and first validated answer', () 
   assert.match(src, /const startTutorialActions=guidedAnswer&&tutorialStep\(\)===5/);
   assert.match(src, /if\(tutorialStep\(\)===5\)\{\s*selectWheel\('move',true\)/);
   const legacy=read('main-legacy.js');
-  assert.match(legacy,/await handleAnswer\(review\.choice, review\.answerIndex, quiz\.data\.q, review\.explanation, settlement\);\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*if \(settlement\.startTutorialActions === true && review\.correct === true &&/);
-  assert.match(legacy,/trialQuestionSession === session && window\.currentActiveQuiz === quiz\) session\.back\(\)/);
+  assert.doesNotMatch(legacy,/settlement\.startTutorialActions === true && review\.correct === true/);
+  assert.match(src,/tutorialEvent\('battle-returned'\)/);
 });
 
 test('only the learner’s real first guided question is rearranged to A, and remains scoped to the account', () => {
@@ -198,7 +201,7 @@ test('only the learner’s real first guided question is rearranged to A, and re
   assert.equal(h.window.arrangeFirstGuideAnswerA('new-account',quiz),true);
   assert.deepEqual(quiz.data.opts,['2','4','3','5']);
   assert.equal(quiz.data.ans,0);
-  h.event('scope-saved','page-quiz');h.event('answered');
+  h.event('scope-saved','page-quiz');h.event('answered');h.event('battle-returned');
   assert.equal(h.window.arrangeFirstGuideAnswerA('new-account',quiz),false,'no further question reordering during action tutorial');
 });
 test('the first stage guide ignores events from unrelated rooms or later stages', () => {
@@ -207,7 +210,7 @@ test('the first stage guide ignores events from unrelated rooms or later stages'
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step,0);
   h.event('entered');h.event('question','', 'new-account',{roomId:'other-room'});
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step,1);
-  h.event('question');h.event('scope-saved','page-quiz');h.event('answered');h.page('battle');
+  h.event('question');h.event('scope-saved','page-quiz');h.event('answered');h.event('battle-returned');h.page('battle');
   h.event('attack-selected','', 'new-account',{stage:2});
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step,5);
 });
@@ -242,7 +245,7 @@ test('tutorial highlights pulse on controls and exact move/attack tiles, includi
 function reachFirstAttack(h){
   h.window.scheduleFirstAnswerGuide('new-account',true);
   h.event('entered');h.page('battle');h.event('question');h.page('page-quiz');
-  h.event('scope-saved','page-quiz');h.event('answered');h.page('battle');
+  h.event('scope-saved','page-quiz');h.event('answered');h.event('battle-returned');h.page('battle');
   h.event('moved','','new-account',{x:2,y:3});
   h.event('attack-selected');h.event('attacked','','new-account',{x:4,y:3});
 }

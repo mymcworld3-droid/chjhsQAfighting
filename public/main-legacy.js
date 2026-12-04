@@ -4404,7 +4404,6 @@ function displaySoloQuiz(quiz) {
         renderQuiz(quiz.data, quiz.rank, quiz.badge);
         return;
     }
-    window.arrangeFirstGuideAnswerA?.(auth.currentUser?.uid, quiz);
     soloDraws.set(quiz, soloCacheRevision);
     session.question = quiz;
     session.skipped = false;
@@ -4417,7 +4416,6 @@ function displaySoloQuiz(quiz) {
             window.currentActiveQuiz !== quiz || answeredSoloQuizzes.has(quiz)) return;
         const guideStep = window.firstAnswerGuideStep?.(auth.currentUser?.uid);
         if (guideStep===2) { window.showToast?.('請先設定並儲存學習範圍。'); return; }
-        if (guideStep===3 && index!==0) { window.showToast?.('新手教學請先選擇 A。'); return; }
         if (!quiz.bankQuestionId && !quiz.soloProof) {
             window.QASoloQuestionQueue.refreshUnverified();
             if (quiz.extendedPractice) window.currentActiveQuiz = null;
@@ -4441,10 +4439,6 @@ function displaySoloQuiz(quiz) {
             }
             const { review } = settlement;
             await handleAnswer(review.choice, review.answerIndex, quiz.data.q, review.explanation, settlement);
-            // Only a confirmed first tutorial answer bypasses the manual return.
-            // Progress and answer consumption above must finish before closing.
-            if (settlement.startTutorialActions === true && review.correct === true &&
-                trialQuestionSession === session && window.currentActiveQuiz === quiz) session.back();
         } catch (error) {
             if (trialQuestionSession !== session || window.currentActiveQuiz !== quiz) return;
             for (const button of options.children) button.disabled = false;

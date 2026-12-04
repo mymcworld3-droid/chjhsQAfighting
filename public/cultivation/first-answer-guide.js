@@ -7,8 +7,8 @@
     { target: '#btn-home-start', title: '進入問道試煉', text: '點選「問道試煉」，進入你的第一場戰鬥。' },
     { target: '#tactical-combat [data-quiz]', title: '答題充能', text: '先按左側的「答題充能」，答題可以補充移動與攻擊需要的體力。' },
     { target: '#btn-giveup', title: '選擇學習範圍', text: '按「設定範圍」，選擇適合自己的年級、科目及章節，儲存後會返回這道試煉題目。' },
-    { target: '#option-btn-0', title: '完成第一題 · 答案 A', text: '教學首題的正確答案固定在 A。請選擇 A，答對後將立即返回戰場並開始移動教學。' },
-    { target: '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]', title: '先認識攻擊按鈕', text: '右側行動指示已切至「攻擊」。請親自按一下「攻擊」按鈕，了解如何切換攻擊模式。' },
+    { target: '#options-container', title: '完成第一題', text: '請選擇正確的選項！' },
+    { target: '#btn-next-step, #tactical-combat .tc-pair-next[data-dismiss]', title: '返回戰場', text: '看完答題結果後，點選「返回戰場」，繼續戰鬥教學。' },
     { target: '#tactical-combat canvas', title: '向右移動一格', text: '已補充體力並切換至移動模式。靈狼在你右方三格；請點選角色正右方的第一格，只移動一格，靠近靈狼。' },
     { target: '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]', title: '選擇攻擊', text: '移動完成！請按右側的「攻擊」按鈕，準備朝靈狼出招。' },
     { target: '#tactical-combat canvas', title: '選擇靈狼方向', text: '靈狼現在位於你正右方兩格。點選右側青色虛框，對準靈狼發動攻擊！' },
@@ -20,7 +20,7 @@
     { target: '#manual-training-root [data-manual-training-screen]:not([hidden]) [data-manual-upgrade]:not(:disabled)', title: '升級武器', text: '點選武器名稱下方的金色升級按鈕，使用靈石提升武器等級；戰鬥擊殺也能增加經驗。Lv.5 解鎖第二招，Lv.10 解鎖第三招。若靈石不足，可先閱讀升級說明，再繼續修行。' }
   ];
   const endTurnGuide={target:'#tactical-combat [data-end]',title:'結束回合',text:'每回合最多只能攻擊兩次（攻擊與技能合計）。你已出手兩次，請點選閃動的「結束回合」，讓靈獸行動，下一回合再繼續戰鬥。'};
-  const events = ['entered', 'question', 'scope-saved', 'answered', 'attack-selected', 'moved', 'attack-selected', 'attacked', 'stage-cleared', 'battle-closed', 'training-opened', 'slot-opened', 'skill-equipped', 'weapon-upgraded'];
+  const events = ['entered', 'question', 'scope-saved', 'answered', 'battle-returned', 'moved', 'attack-selected', 'attacked', 'stage-cleared', 'battle-closed', 'training-opened', 'slot-opened', 'skill-equipped', 'weapon-upgraded'];
   let account = '', roomId = '', step = 0, timer = null, layer = null, scrolledStep = -1;
   let guidedAttacks=0, endTurnLearned=false, lastUpgradeHint='';
   const needsEndTurn=()=>step===8&&guidedAttacks>=2&&!endTurnLearned;
@@ -48,15 +48,16 @@
       '#first-visit-layer,#game-startup-gate,#startup-cloud-curtain,' +
       '#scope-studio:not([hidden]),#xiuxian-story-layer,#dongtian-overlay,' +
       '#opportunity-overlay,#custom-alert-modal:not(.hidden),#report-modal:not(.hidden)' +
-      (step === 9 ? '' : ',#tactical-combat [data-modal]:not([hidden])')
+      (step === 4 || step === 9 ? '' : ',#tactical-combat [data-modal]:not([hidden])')
     );
   }
   function available() {
     if (blocked()) return false;
     if (step === 0) return visible(document.querySelector('#page-home'));
-    if (step === 2 || step === 3)
-      return visible(document.querySelector('#page-quiz')) &&
-        visible(document.querySelector('#quiz-container'));
+    if (step === 2 || step === 3 || step === 4)
+      return (visible(document.querySelector('#page-quiz')) &&
+        visible(document.querySelector('#quiz-container'))) ||
+        (step === 4 && visible(document.querySelector('#tactical-combat')));
     if (step === 10) return visible(document.querySelector('#nav-training'));
     if (step >= 11) return visible(document.querySelector('#page-training'));
     return visible(document.querySelector('#tactical-combat'));
@@ -103,7 +104,7 @@
       layer.querySelector('[data-guide-skip]').onclick = finish;
       host.append(layer);
     }
-    layer.querySelector('small').textContent = '新手教學 · ' + (step < 4 ? step + 1 : step) + ' / ' + (stages.length - 1);
+    layer.querySelector('small').textContent = '新手教學 · ' + (step + 1) + ' / ' + stages.length;
     layer.querySelector('h2').textContent = guide.title;
     layer.querySelector('p').textContent = guide.text;
     layer.toggleAttribute('data-guide-map', !needsEndTurn() && (step === 5 || step === 7 || step === 8));
@@ -210,10 +211,8 @@
     if (step===12 && detail.verified!==true)return;
     if (step===13 && (detail.verified!==true||!detail.weaponId||Number(detail.level)<2))return;
     if (step===stages.length-1){finish();return;}
-    // Step 4 is a retired, persisted legacy index. A verified answer now
-    // goes directly to movement; all subsequent stage numbers stay stable.
     if(step===7)guidedAttacks=1;
-    step=step===3?5:step+1;
+    step++;
     persist('pending');
     hide();
     tick();
