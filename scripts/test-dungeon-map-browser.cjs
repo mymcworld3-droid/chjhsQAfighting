@@ -341,12 +341,14 @@ app.post('/api/dungeon/room',(req,res)=>{
     try{
       const out=SkillCombat.castSkill(room,uid,currentMap(),
         uid==='a'?activeManual:null,{
-          skillId:req.body.skillId,target:req.body.target,seq:req.body.seq
+          skillId:req.body.skillId,target:req.body.target,seq:req.body.seq,moveSword:req.body.moveSword===true,first:req.body.first||null
         });
       if(out.duplicate)return success();
       room.dungeonProgress=Objectives.combatProgress(room,out.enemies,uid);
       room.bossEncounter=Boss.onDefeat(room,out.enemies,uid);
       room.members=out.members;room.enemies=out.enemies;
+      if(out.bowState)room.bowState=out.bowState;
+      if(out.weaponObjects)room.weaponObjects=out.weaponObjects;
       archiveVictory();
       room.revision++;publish();return success();
     }catch(error){return res.status(error.status||409).json({ok:false,error:error.message});}
@@ -567,6 +569,67 @@ async function main(){
       assert.equal(dims.touch,'none');
       assert.equal(dims.stamina,'10');
       assert.equal(dims.obsolete,null,'retired panels must not be mounted');
+    }
+    if(process.env.DUNGEON_BOW_CANDIDATE_ONLY==='1'){
+      assert.equal(Manuals.RELEASE_BOW_WEAPONS,true);
+      const Bow=require('../public/cultivation/bow-weapon-rules.js'),C=require('../public/cultivation/bow-weapon-catalog.js'),Prism=require('../public/cultivation/prism-weapon-rules.js');
+      clearInterval(clockLoop);clockLoop=null;fixtureFrozen=true;
+      const board=Prism.boardForDungeon(map),same=(a,b)=>a.x===b.x&&a.y===b.y;
+      const points=[];for(let y=0;y<map.height;y++)for(let x=0;x<map.width;x++)if(map.tiles[y*map.width+x])points.push({x,y});
+      const origin=points.find(p=>C.BOOKS.every(b=>b.skills.every(s=>Bow.plans(board,p,s).aims.length)));
+      assert.ok(origin,'generated map must allow every bow skill');
+      for(const {page} of [a,b])await page.evaluate(()=>{
+        const original=window.QABowEffects;
+        if(!original)throw Error('bow painter not loaded');
+        window.__bowDungeonFrames=[];
+        window.QABowEffects={...original,draw(ctx,scene,progress,view,above){
+          const drawn=original.draw(ctx,scene,progress,view,above);
+          if(drawn&&ctx.canvas.matches('[data-dm-world]'))window.__bowDungeonFrames.push({skill:scene.skill,progress,above,style:scene.style,hits:scene.weaponTimeline?.segments.flatMap(s=>s.hits).length||0});
+          return drawn;
+        }};
+      });
+      let verified=0;
+      for(const book of C.BOOKS)for(const sk of book.skills){
+        if(verified===9)await a.page.setViewportSize({width:844,height:390});
+        activeManual={weaponIds:[book.id,null],books:{[book.id]:{exp:Manuals.totalExpForLevel(20)}}};
+        const previousSkill=room.members.a.lastSkill,seq=room.members.a.skillSeq||0;
+        const mate=points.find(p=>!same(p,origin)&&Math.abs(p.x-origin.x)+Math.abs(p.y-origin.y)>9)||points.find(p=>!same(p,origin));
+        room.members.a={...room.members.a,...SkillCombat.initialCombatLoadout({...room.members.a,accessScore:200},activeManual),position:{...origin},explorationStamina:10,skillSeq:seq,lastSkill:previousSkill};
+        room.members.b={...room.members.b,position:{...mate}};
+        room.bowState=Bow.fresh();room.bowEvents=[];room.weaponObjects={};room.enemies=[];
+        assert.ok(room.members.a.dungeonSkillIds.includes(sk.id),sk.id);
+        if(sk.side)assert.equal(room.members.a.dungeonSkills.find(s=>s.id===sk.id).side,2);
+        const plans=Bow.plans(board,origin,sk);
+        const aim=plans.aims.find(p=>!same(p,mate)&&plans.byAim[p.x+','+p.y].cells.some(q=>!same(q,origin)&&!same(q,mate)))||plans.aims[0];
+        const plan=plans.byAim[aim.x+','+aim.y];
+        const enemyCell=plan.cells.find(p=>!same(p,origin)&&!same(p,mate));
+        if(enemyCell)room.enemies=[{id:'bow-browser-target',name:'演武靈狼',kind:'wolf',position:{...enemyCell},spawn:{...enemyCell},battleHealth:10000,battleMaxHealth:10000,cadence:99,aggroRange:8,zone:'main-east',attack:null}];
+        room.revision++;publish();
+        for(const {page} of [a,b])await page.evaluate(()=>{window.__bowDungeonFrames=[];});
+        // Wait for the equipped skill to reach the live browser before sending the authenticated command.
+        const station=a.page.locator('[data-dm-wheel] [data-skill-id="weapon:0"]');
+        await station.waitFor({timeout:15000});
+        const inner=a.page.locator('[data-dm-wheel] [data-skill-id="'+sk.id+'"]');
+        if(!await inner.isVisible())await station.click();
+        await inner.waitFor({timeout:15000});
+        const payload={action:'skill',roomId:room.id,skillId:sk.id,target:aim,seq:seq+1};
+        if(sk.side){const d=plan.direction;payload.first={x:aim.x-d.y,y:aim.y+d.x};}
+        const result=await a.page.evaluate(async body=>{const response=await fetch('/api/dungeon/room',{method:'POST',headers:{'content-type':'application/json','x-test-user':'a'},body:JSON.stringify(body)});return {status:response.status,body:await response.json()};},payload);
+        assert.equal(result.status,200,JSON.stringify(result.body));assert.equal(room.members.a.lastSkill.skillId,sk.id);
+        assert.ok(room.members.a.lastSkill.weaponTimeline,sk.id);
+        for(const {page} of [a,b]){
+          await page.waitForFunction(id=>window.__bowDungeonFrames.some(f=>f.skill===id&&f.progress>.6),sk.id,{timeout:15000});
+          const frames=await page.evaluate(id=>window.__bowDungeonFrames.filter(f=>f.skill===id),sk.id);
+          assert.ok(frames.length>=2,sk.id);
+        }
+        const saved=JSON.stringify(room),replay=await a.page.evaluate(async body=>{const response=await fetch('/api/dungeon/room',{method:'POST',headers:{'content-type':'application/json','x-test-user':'a'},body:JSON.stringify(body)});return response.status;},payload);
+        assert.equal(replay,200);assert.equal(JSON.stringify(room),saved,'replay must not commit twice');
+        console.log('[Dungeon bow] '+engine+' '+sk.id+' rendered on both clients');verified++;
+      }
+      assert.equal(verified,18);assert.deepEqual(errors,[]);
+      await a.context.close();await b.context.close();
+      console.log('[Dungeon bow] PASS '+engine+' 18/18 two-client effects and authenticated cast replay');
+      return;
     }
     // The server alone publishes a verified per-book kill ledger. A's
     // overlay must use the trial's book painting, XP animation, level bar
