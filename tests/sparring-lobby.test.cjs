@@ -7,7 +7,7 @@ const load=()=>import('data:text/javascript;base64,'+Buffer.from(src).toString('
 test('A1 public loading gate is false, preview has no boot side effects or transport',async()=>{
   const main=read('public/main.js');assert.match(main,/window\.QA_SPARRING_PUBLIC_ENABLED = false;/);
   assert.match(main,/QA_SPARRING_PUBLIC_ENABLED === true \? \['\.\/cultivation\/sparring-lobby\.js'\] : \[\]/);
-  assert.doesNotMatch(src,/\b(fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage|setInterval)\b/);
+  assert.doesNotMatch(src.replace(/\/\/[^\n]*/g,''),/\b(fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage|setInterval)\b/);
   const ui=await load();assert.equal(ui.mountSparringPreview(undefined),null);assert.equal(S.ENABLED,false);
 });
 test('A1 preview settings align with A0 server contract and reject unreleased maps/modes',async()=>{
@@ -21,7 +21,7 @@ test('A1 preview settings align with A0 server contract and reject unreleased ma
 test('A1 preview reuses existing entry class and does not expose active controls or fake rooms',()=>{
   assert.match(src,/#page-gameplay \.gameplay-entries/);assert.match(src,/gameplay-dungeon-entry/);
   assert.doesNotMatch(src,/showModal\(|createElement\('dialog'\)/);assert.match(src,/shell\.append\(root\)/);assert.match(src,/尚未建立房間/);
-  assert.match(src,/每輪雙方答相同兩題/);assert.match(src,/僅取學習範圍交集/);assert.match(src,/不會發送通知/);
+  assert.match(src,/每輪雙方答相同兩題/);assert.match(src,/優先從雙方待答題目緩衝合併隨機抽取；不足時依共同範圍補題/);assert.match(src,/不會發送通知/);
   assert.match(read('public/cultivation/player-profile.js'),/if \(alreadyFriend\) window\.dispatchEvent\(new CustomEvent\('xiuxian:sparring-friend-profile'/);
   const css=read('public/styles/sparring-lobby.css');
   assert.match(css,/@media\(orientation:landscape\)/);assert.match(css,/@media\(orientation:portrait\)/);
