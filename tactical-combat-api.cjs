@@ -298,11 +298,10 @@ function manualResponse(record,user,gold=Rules.num(user.stats?.gold)){
   const state=Manuals.publicState(record,TrainingAccess.score(user));
   return {...state,library:Manuals.sortedOwnedWeapons(state.library,state.weaponIds),gold,battleAttack,battleMaxHp:totals.maxHp,baseAttack:totals.baseAttack,baseMaxHp:totals.baseMaxHp,trialStage};
 }
-// Release gift: ensure each authoritative admin owns one of the six new
-// weapons. Never add copies/refinement to an existing weapon. Ordinary GETs
-// stay read-only; the transaction rechecks the role and ownership on retry.
-const adminReleaseBooks=()=>Manuals.RELEASE_NEW_WEAPONS?
-  Manuals.DEVELOPMENT_BOOKS.filter(book=>Object.hasOwn(Manuals.BY_BOOK,book.id)):[];
+// Admin collection: grant one of every released weapon, including future
+// catalog additions. Never add copies/refinement to an existing weapon.
+// Ordinary GETs stay read-only; recheck role and ownership in the transaction.
+const adminReleaseBooks=()=>Manuals.BOOKS;
 function needsAdminReleaseGift(user,record){
   return user?.isAdmin===true&&adminReleaseBooks().some(book=>!Object.hasOwn(record?.books||{},book.id));
 }
