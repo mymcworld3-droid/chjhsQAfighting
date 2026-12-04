@@ -10,6 +10,7 @@ const {replenishMembers}=require('./dungeon-stamina-rules.cjs');
 const {STAGE,REALM}=require('./dungeon-manual-progression.cjs');
 const GravityClock=require('./dungeon-gravity-clock.cjs');
 const Bow=require('./public/cultivation/bow-weapon-rules.js');
+const BowClock=require('./dungeon-bow-clock.cjs');
 const Gravity=require('./public/cultivation/gravity-weapon-rules.js');
 const ENEMY_AI_VERSION=1;
 const MAX_CATCHUP_TICKS=24;
@@ -98,7 +99,7 @@ function legalPlayers(members,map){
 }
 function nextEnemy(map,enemy,members,tick,occupied){
   if(!enemy||!walkable(map,enemy.position))return enemy;
-  if(tick%enemy.cadence!==0)return enemy;
+  if(tick%enemy.cadence!==0||tick<=(enemy.bowDelayUntilTick||0))return enemy;
   const playerTiles=legalPlayers(members,map);
   const targets=playerTiles.map(([uid,m])=>{
     if(distance(enemy.position,m.position)>enemy.aggroRange)return null;
@@ -156,7 +157,7 @@ function simulate(map,enemies,members,startTick,endTick){
 }
 
 function simulateCombat(map,enemies,members,startTick,endTick,
-  {safeCatchup=false,committedTick=startTick-1,beforeTick=null,movementMap=()=>map}={}){
+  {safeCatchup=false,committedTick=startTick-1,beforeTick=null,movementMap=()=>map,bowStep=null}={}){
   let currentMembers=members;
   let next=enemies.map(enemy=>({
     ...enemy,position:{...enemy.position},
@@ -209,6 +210,8 @@ function simulateCombat(map,enemies,members,startTick,endTick,
           if(afterMove)out={...out,attack:afterMove,intent:'windup',targetUid:afterMove.targetUid};
         }
       }else out=enemy;
+      if(bowStep&&(!safeCatchup||tick===endTick))out=bowStep(enemy,out,currentMembers,[...updated,...next.filter(e=>!updated.some(u=>u.id===e.id))],tick);
+      if(out.battleHealth===0)continue;
       occupied.add(key(out.position));
       updated.push(out);
     }
@@ -227,10 +230,11 @@ function simulateCombat(map,enemies,members,startTick,endTick,
 function advanceWorld(room,map,now){
   if(!isRunning(room))return null;
   const gravity=GravityClock.create(room,map);
-  const bowPatch=tick=>room.bowState?{bowState:Bow.timed(room.bowState,tick,10)}:{};
+  const bowClock=BowClock.create(room,map);
+  const bowPatch=(tick,other={})=>bowClock?.patch(tick,other)||{};
   if(room.dungeonArena==='boss'){
     const delta=Boss.advance(room,map,now,{beforeTick:gravity?.beforeTick});
-    return delta?{...delta,...gravity?.patch(),...bowPatch(delta.battleAppliedTick??room.battleAppliedTick??0)}:null;
+    return delta?{...delta,...gravity?.patch(),...bowPatch(delta.battleAppliedTick??room.battleAppliedTick??0,gravity?.patch())}:null;
   }
   const applied=Number.isSafeInteger(room.battleAppliedTick)&&room.battleAppliedTick>=0?
     room.battleAppliedTick:0;
@@ -247,11 +251,11 @@ function advanceWorld(room,map,now){
   const safeCatchup=due-applied>Combat.SAFE_CATCHUP_TICKS;
   const outcome=due>applied?
     simulateCombat(map,base,room.members,start,due,{
-      safeCatchup,committedTick:applied,beforeTick:gravity?.beforeTick,movementMap:()=>Gravity.obstacleMap(map,gravity?.state()||room.weaponObjects)
+      safeCatchup,committedTick:applied,beforeTick:gravity?.beforeTick,bowStep:bowClock?.step,movementMap:()=>Gravity.obstacleMap(map,gravity?.state()||room.weaponObjects)
     }):
     {enemies:base,members:room.members};
   const members=replenishMembers(room,outcome.members,due-applied);
-  return {enemies:outcome.enemies,enemyAiVersion:ENEMY_AI_VERSION,...gravity?.patch(),...bowPatch(due),
+  return {enemies:outcome.enemies,enemyAiVersion:ENEMY_AI_VERSION,...gravity?.patch(),...bowPatch(due,gravity?.patch()),
     ...(members!==room.members?{members}:{}),
     ...(due>applied?{battleAppliedTick:due,battleAppliedAtMs:now}:{})};
 }
