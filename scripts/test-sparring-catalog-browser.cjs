@@ -3,7 +3,7 @@
 // Commands go through the real isolated service; both clients independently
 // receive committed effects through the existing authenticated state endpoint.
 // No fake response events, renderer stubs, production data or release changes.
-module.exports=async function({make,db,rooms,assert,path,output}){
+module.exports=async function({make,db,rooms,assert,path,output,bowCandidate=false}){
   const M=require('../public/cultivation/manual-rules.js');
   const T=require('../sparring-realtime-rules.cjs'),V=require('../sparring-realtime-service.cjs');
   const {database}=require('../tests/helpers/tactical-db.cjs');
@@ -14,7 +14,8 @@ module.exports=async function({make,db,rooms,assert,path,output}){
   const op=()=> 'b20-browser-'+(++serial);
   const run=(uid,action,data={})=>rooms.perform(db,uid,{action,...(action==='status'?{}:{operationId:op()}),...data});
   try{
-    assert.equal(M.BOOKS.length,12);assert.equal(M.BOOKS.flatMap(b=>b.skills).length,36);
+    const books=bowCandidate?M.BOOKS.filter(b=>b.school==='bow'):M.BOOKS;
+    assert.equal(M.BOOKS.length,bowCandidate?18:12);assert.equal(books.flatMap(b=>b.skills).length,bowCandidate?18:36);
     for(const v of [x,y])await v.evaluate(async()=>{
       const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261203-sparring-event-clock');
       const original=TacticalRenderer.prototype.drawEffect;
@@ -28,8 +29,8 @@ module.exports=async function({make,db,rooms,assert,path,output}){
         return result;
       };
     });
-    for(const book of M.BOOKS)for(const sk of book.skills){
-      if(verified===18)await x.setViewportSize({width:667,height:375});
+    for(const book of books)for(const sk of book.skills){
+      if(verified===(bowCandidate?9:18))await x.setViewportSize({width:667,height:375});
       db.records.clear();
       for(const [k,v] of database().records)db.records.set(k,v);
       db.records.set('tacticalManuals/u1',{weaponIds:[book.id,null],books:{[book.id]:{exp:M.totalExpForLevel(20)}}});
@@ -99,8 +100,8 @@ module.exports=async function({make,db,rooms,assert,path,output}){
         await v.locator(root).waitFor({state:'hidden'});
       }));
     }
-    assert.equal(verified,36);
-    console.log('B20 real dual-browser current catalog 36/36 rendered; phone portrait/landscape and desktop');
+    assert.equal(verified,bowCandidate?18:36);
+    console.log('B20 real dual-browser '+verified+'/'+verified+' rendered; phone portrait/landscape and desktop');
   }finally{
     await x.page.context().close();await y.page.context().close();
     db.records.clear();for(const [k,v] of baseline)db.records.set(k,v);
