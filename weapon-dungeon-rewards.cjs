@@ -3,10 +3,12 @@ const crypto=require('node:crypto');
 const Manuals=require('./public/cultivation/manual-rules.js');
 const W=require('./public/cultivation/weapon-dungeon-rules.js');
 // Resolve the reward restriction from the authoritative dungeon catalog, not room/client flags.
-function poolFor(realm,dungeonId){
+// Candidate bow distribution: keep Peak sword-only; Wild can award bows
+// alongside totems once the canonical bow release gate is enabled.
+function poolFor(realm,dungeonId,catalog=Manuals.BOOKS){
   const definition=W.CATALOG.find(d=>d.id===dungeonId);
   if(!definition?.rewardWeaponType)return [];
-  return Manuals.BOOKS.filter(book=>book.tierRealm===realm&&book.weaponType===definition.rewardWeaponType);
+  return catalog.filter(book=>book.tierRealm===realm&&(book.weaponType===definition.rewardWeaponType||definition.id===W.WILD_ID&&book.weaponType==='bow'));
 }
 function previewPools(realms,dungeonId=W.ID){
   return Object.fromEntries([...new Set(realms)].map(realm=>[realm,poolFor(realm,dungeonId).map(({id,name,tierRealm})=>({id,name,tierRealm}))]));
@@ -29,4 +31,4 @@ function roll(room,uid,record,randomInt=crypto.randomInt){
   room.manualDrops||={};room.manualDrops[uid]=drop;
   return drop;
 }
-module.exports={roll,previewPools};
+module.exports={roll,previewPools,poolFor};
