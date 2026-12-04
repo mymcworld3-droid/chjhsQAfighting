@@ -1,0 +1,154 @@
+import './manual-rules.js?v=20261129-skill-balance-v2';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
+import './moyuan-story-rules.js?v=1';
+const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES,UID='stage2-preview-player';
+const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
+const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-map/players/moyuan.webp',cg='./assets/story/characters/moyuan-wall.webp';
+const images={};function load(src){if(images[src])return images[src];const im=new Image();im.decoding='async';im.src=src;images[src]=im;return im;}
+load(portrait);load(sprite);load(cg);load('./assets/story/characters/player-male-neutral.png');load('./assets/story/characters/player-female-neutral.png');
+const ready=im=>im.complete&&im.naturalWidth>0;
+let state,story,busy=false,mode='move',facing=null,renderer,fx=[],frame=0,speechTimer=0,dialogueResolve=null,serial=0;
+const hero=()=>state.actors.find(a=>a.uid===UID),boss=()=>state.actors.find(a=>a.uid===M.ID);
+const live=()=>!busy&&!story.complete&&!renderer?.isAnimating;
+const say=text=>{$('message').textContent=text||'';};
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const anim=(ms,step)=>new Promise(resolve=>{if(reduce.matches){step(1);resolve();return;}const start=performance.now();function tick(t){const p=Math.min(1,(t-start)/ms);step(p);if(p<1)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});
+const playerArt=()=> './assets/story/characters/player-'+hero().gender+'-neutral.png';
+class StoryRenderer extends TacticalRenderer{
+ sprite(id,sx,sy,sw,sh,x,y,w,h){
+   if(id==='monsters'&&this.state?.actors?.some(a=>a.uid===M.ID)){
+     const im=images[sprite];if(ready(im)){this.ctx.drawImage(im,x,y,w,h);return true;}
+     return false;
+   }
+   return super.sprite(id,sx,sy,sw,sh,x,y,w,h);
+ }
+}
+function render(){
+ state.revision++;renderer.update(state,UID,mode==='attack'?($('skill').value==='basic'?'attack':'manual:'+$('skill').value):'move',null);
+ refresh();
+}
+function refresh(){
+ if(!state)return;const p=hero(),disabled=!live();
+ $('round').textContent='第 '+story.round+' 回合';
+ $('actor-status').textContent='體力 '+p.stamina+' / '+R.LIMITS.stamina+' · 出手 '+p.attacks+' / '+R.attackLimit(p);
+ $('hp').textContent='生命 '+p.hp+' / '+p.maxHp;
+ for(const id of ['move','attack','correct','wrong','skill','end','reset','reset-view','seed','gender'])$(id).disabled=disabled;
+ if(story.complete){$('reset').disabled=false;$('seed').disabled=false;$('gender').disabled=false;}
+ $('correct').disabled=disabled||p.questions>=R.LIMITS.questions;$('wrong').disabled=$('correct').disabled;
+ $('move').setAttribute('aria-pressed',String(mode==='move'));$('attack').setAttribute('aria-pressed',String(mode==='attack'));
+}
+function setMode(m){mode=m;render();}
+function newRound(){const p=hero();Object.assign(p,{turns:story.round,questions:0,attacks:0,actions:0,guard:0,slow:0,stamina:Math.min(R.LIMITS.stamina,p.stamina+2)});state.turn=story.round;state.turnUid=UID;state.status='active';state.winner=null;state.finishReason='';mode='move';render();}
+function reset(){
+ if(busy||dialogueResolve)return;
+ clearTimeout(speechTimer);$('speech').hidden=true;fx=[];facing=null;story=M.create();
+ state=R.create({id:'stage2-preview-'+(++serial),mode:'pve',players:[{uid:UID,name:'修士',gender:$('gender').value,atk:200,maxHp:1000}],trial:{stage:2,seed:$('seed').value.trim()||'stage-2-preview',layoutVersion:4}});
+ $('stage-title').textContent=state.trial.title;state.turnUid=UID;mode='move';$('skill').value='basic';say('');render();renderer.resetView();
+}
+function speech(line){clearTimeout(speechTimer);$('speech').textContent='？？：'+line;$('speech').hidden=false;speechTimer=setTimeout(()=>$('speech').hidden=true,1700);}
+function dialogue(who,line,art=who==='玩家'?playerArt():portrait,isCG=false){
+ return new Promise(resolve=>{const modal=$('story-modal');modal.className='story-modal'+(who==='玩家'?' player':'')+(isCG?' cg':'');$('speaker').textContent=who;$('line').textContent=line;$('portrait').src=art;$('portrait').alt=who==='玩家'?'修士':'？？';modal.hidden=false;renderer.setPaused(true);dialogueResolve=()=>{dialogueResolve=null;modal.hidden=true;renderer.setPaused(false);resolve();};$('continue').focus();});
+}
+$('continue').onclick=()=>dialogueResolve?.();
+function preserveActive(){if(!story.complete){state.status='active';state.winner=null;state.finishReason='';if(state.objective)state.objective.completed=false;}}
+function advance(signal){story=M.transition(story,signal);}
+function tilePoint(p){return {x:renderer.ox+(p.x+.5)*renderer.cell,y:renderer.oy+(p.y+.5)*renderer.cell};}
+function addFx(kind,data,duration){fx.push({kind,data,duration,start:performance.now()});}
+function shake(){const wrap=canvas.parentElement;wrap.classList.remove('shake');void wrap.offsetWidth;wrap.classList.add('shake');}
+function smoke(p,r,alpha){const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,Math.max(1,r));g.addColorStop(0,'rgba(17,13,23,'+alpha+')');g.addColorStop(.48,'rgba(69,63,74,'+(alpha*.7)+')');g.addColorStop(1,'rgba(92,87,99,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();}
+function blade(x,y,angle,length,opacity){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=opacity;const w=length*.075;ctx.fillStyle='#17131d';ctx.strokeStyle='#a69baa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-length*.48,-w);ctx.lineTo(length*.34,-w*.55);ctx.lineTo(length*.53,0);ctx.lineTo(length*.34,w*.55);ctx.lineTo(-length*.48,w);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#6c2d3a';ctx.fillRect(-length*.43,-.8,length*.77,1.6);ctx.fillStyle='#25212b';ctx.fillRect(-length*.55,-w*2,length*.06,w*4);ctx.fillRect(-length*.75,-w*.55,length*.21,w*1.1);ctx.restore();}
+function drawFX(now){
+ const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(overlay.width!==Math.round(r.width*dpr)||overlay.height!==Math.round(r.height*dpr)){overlay.width=Math.round(r.width*dpr);overlay.height=Math.round(r.height*dpr);}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);
+ if(!renderer?.cell||!state){frame=requestAnimationFrame(drawFX);return;}
+ const c=renderer.cell;
+ if(story.warning){ctx.save();ctx.fillStyle='rgba(174,38,47,.27)';ctx.strokeStyle='rgba(247,113,113,.62)';ctx.lineWidth=1;for(const p of M.warningCells(state,story.warning)){const q=tilePoint(p);ctx.fillRect(q.x-c/2,q.y-c/2,c,c);ctx.strokeRect(q.x-c/2+.5,q.y-c/2+.5,c-1,c-1);}ctx.restore();}
+ fx=fx.filter(f=>now-f.start<f.duration);
+ for(const f of fx){const age=now-f.start,p=Math.min(1,age/f.duration),d=f.data,opacity=1-p;ctx.save();
+   if(f.kind==='smoke'||f.kind==='entrance'){
+     const at=tilePoint(d.at),y=f.kind==='entrance'?at.y-c*3*(1-Math.min(1,age/T.entrance)):at.y;
+     for(let i=0;i<10;i++){const a=i*2.399+age*.002;smoke({x:at.x+Math.cos(a)*c*.35*(.3+p),y:y+Math.sin(a)*c*.25},c*(.24+.42*p),opacity*.65);}
+   }else if(f.kind==='afterimage'){const q=tilePoint(d.at),im=images[sprite];if(ready(im)){ctx.globalAlpha=.55*opacity;ctx.drawImage(im,q.x-c*.59,q.y-c*.82,c*1.18,c*1.18);}smoke(q,c*.72,opacity*.65);}
+   else if(f.kind==='trail'){const a=tilePoint(d.from),b=tilePoint(d.to),v=Math.min(1,age/T.dash);for(let i=0;i<28;i++){const k=i/27*v,q={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};smoke(q,c*(.12+.4*i/27),opacity*(.13+.46*i/27));}ctx.strokeStyle='rgba(22,16,27,'+(opacity*.65)+')';ctx.lineWidth=c*.09;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+(b.x-a.x)*v,a.y+(b.y-a.y)*v);ctx.stroke();}
+   else if(f.kind==='slash'){const q=tilePoint(d.at),a=d.dir*Math.PI/4;ctx.translate(q.x,q.y);ctx.rotate(a);const l=c*2.6;ctx.globalAlpha=opacity;ctx.fillStyle='#100c16';ctx.strokeStyle='#786879';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-l/2,-c*.08);ctx.quadraticCurveTo(0,-c*.36,l/2,0);ctx.quadraticCurveTo(0,c*.22,-l/2,-c*.08);ctx.fill();ctx.stroke();}
+   else if(f.kind==='swords'){const q=tilePoint(d.at);for(let i=0;i<8;i++){const age2=age-i*T.swordGap;if(age2<0)continue;const a=i*Math.PI/4,dx=Math.cos(a),dy=Math.sin(a),reach=Math.max(Math.abs((renderer.ox-q.x)/ (Math.abs(dx)<.001?1:dx)),Math.abs((renderer.oy-q.y)/(Math.abs(dy)<.001?1:dy)),Math.hypot(state.width,state.height)*c)+c;const v=Math.min(1,age2/T.swordFlight);const x=q.x+dx*reach*(1-v),y=q.y+dy*reach*(1-v);if(v<1){for(let j=1;j<7;j++)smoke({x:x+dx*c*j*.19,y:y+dy*c*j*.19},c*.16,(1-j/7)*.6);blade(x,y,a+Math.PI,c*1.1,1);}else if(age2<T.swordFlight+T.swordFade){smoke(q,c*(.45+Math.min(1,(age2-T.swordFlight)/500)),Math.max(0,1-(age2-T.swordFlight)/T.swordFade)*.5);}}}
+   else if(f.kind==='impact'){const q=tilePoint(d.at);smoke(q,c*(.5+p),opacity*.75);ctx.strokeStyle='rgba(158,139,160,'+opacity+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,c*(.15+p*.95),0,Math.PI*2);ctx.stroke();}
+   else if(f.kind==='number'){const q=tilePoint(d.at);ctx.globalAlpha=opacity;ctx.font='bold '+Math.max(15,c*.28)+'px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#20131a';ctx.strokeText('−'+d.amount,q.x,q.y-c*(.65+p));ctx.fillStyle='#f6a199';ctx.fillText('−'+d.amount,q.x,q.y-c*(.65+p));}
+   ctx.restore();
+ }
+ frame=requestAnimationFrame(drawFX);
+}
+function applyDamage(amount){const h=hero(),before=h.hp;h.hp=M.damage(h.hp,amount);const actual=before-h.hp;if(actual)addFx('number',{at:M.point(h),amount:actual},650);render();shake();}
+function temporaryActors(positions){
+ const old=renderer.state;renderer.state={...state,turnUid:'',actors:state.actors.map(a=>positions[a.uid]?{...a,...positions[a.uid]}:a)};renderer.draw();renderer.state=old;
+}
+function pathPosition(route,p){if(route.length===1)return route[0];const f=p*(route.length-1),i=Math.min(route.length-2,Math.floor(f)),t=f-i,a=route[i],b=route[i+1];return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}
+async function moveActor(actor,route,ms){if(route.length<2)return;await anim(ms,p=>temporaryActors({[actor.uid]:pathPosition(route,p)}));Object.assign(actor,route.at(-1));render();}
+async function teleport(dest,ms=T.teleport){const b=boss();if(!b)return;addFx('afterimage',{at:M.point(b)},T.afterimage);addFx('smoke',{at:dest},T.smokeFade);await wait(ms);Object.assign(b,dest);render();}
+async function entrance(){
+ const monsters=state.actors.filter(a=>a.bot&&a.hp>0),routes=monsters.map(a=>[a.uid,M.escapeRoute(state,a)]);
+ await anim(T.escape,p=>temporaryActors(Object.fromEntries(routes.map(([uid,r],i)=>[uid,pathPosition(r,Math.min(1,p*(1+i*.08)))]))));
+ state.actors=state.actors.filter(a=>!a.bot);state.effects=[];render();
+ const h=hero(),pos=M.cells(state).filter(p=>M.legal(state,p,null)).sort((a,b)=>Math.abs(M.manhattan(a,h)-4)-Math.abs(M.manhattan(b,h)-4)||b.x-a.x||a.y-b.y)[0];
+ if(!pos)throw Error('無合法登場位置');
+ addFx('entrance',{at:pos},T.entrance+T.smokeSpread+T.smokeFade);await wait(T.entrance);
+ const b=R.actor({uid:M.ID,name:'？？',team:'monster',bot:true,species:0,atk:1,maxHp:999999999,level:1},pos);state.actors.push(b);render();await wait(T.smokeSpread);
+ for(let i=0;i<L.intro.length;i++)await dialogue(i===1?'玩家':'？？',L.intro[i]);
+ advance('ready');newRound();
+}
+async function cross(){
+ const h=hero(),b=boss(),to=M.near(state,b,h),from=M.point(b);addFx('trail',{from,to},T.dash+T.scar);await moveActor(b,[from,to],T.dash);
+ const hits=M.damageParts(h.maxHp,.30,2);for(let i=0;i<2;i++){addFx('slash',{at:M.point(h),dir:i?1:-1},T.slash+T.slashFade);await wait(T.slash);applyDamage(hits[i]);if(!i)await wait(T.slashGap);}
+ story.warning=M.point(h);await wait(T.warning);advance('ready');newRound();
+}
+async function swords(){
+ const h=hero();await teleport(M.front(state,boss(),h,facing));
+ const center=story.warning,hit=M.manhattan(h,center)<=4;
+ addFx('swords',{at:center},T.swordFlight+7*T.swordGap+T.swordFade);
+ const parts=M.damageParts(h.maxHp,.60,8);await wait(T.swordFlight);
+ for(let i=0;i<8;i++){if(hit)applyDamage(parts[i]);if(i<7)await wait(T.swordGap);}
+ story.warning=null;advance('ready');newRound();
+}
+async function finale(){
+ const h=hero();await teleport(M.front(state,boss(),h,facing));const b=boss();addFx('impact',{at:M.point(h)},T.finalHit+T.hitShake);await wait(T.finalHit);shake();await wait(T.hitStop);
+ const route=M.knockback(state,h,b,3);await moveActor(h,route,T.knockback);await teleport(M.front(state,b,h,facing),T.follow);
+ const before=h.hp;h.hp=M.finalHp(h.hp,h.maxHp);if(before>h.hp)addFx('number',{at:M.point(h),amount:before-h.hp},650);render();advance('ready');
+ const cgImage=images[cg];if(!ready(cgImage)){say('正式壓牆 CG 尚未載入；以下先使用角色立繪驗證劇情。');}
+ await wait(T.cgIn);await dialogue('？？',L.recognize,ready(cgImage)?cg:portrait,ready(cgImage));advance('ready');
+ const back=M.cells(state).filter(p=>M.legal(state,p,M.ID)&&M.square(p,h)>M.square(b,h)).sort((a,c)=>M.square(a,b)-M.square(c,b)||M.manhattan(a,b)-M.manhattan(c,b))[0]||M.point(b);
+ await moveActor(b,[M.point(b),back],T.back);await dialogue('？？',L.leave);addFx('smoke',{at:M.point(b)},T.depart+T.departFade);await wait(T.depart);state.actors=state.actors.filter(a=>a.uid!==M.ID);advance('ready');state.status='finished';state.winner='player';state.finishReason='story-complete';if(state.objective)state.objective.completed=true;render();say('此關已破（模擬結算；未發放獎勵）');
+}
+async function end(){
+ if(!live())return;busy=true;refresh();say('');
+ try{advance('end');if(story.phase==='entrance')await entrance();else if(story.phase==='cross')await cross();else if(story.phase==='swords')await swords();else if(story.phase==='final')await finale();}
+ catch(e){say('演出中斷：'+e.message+'。請重新載入此頁重試。');console.error(e);}finally{busy=false;refresh();}
+}
+function charge(correct){if(!live())return;try{state=R.answer(state,UID,correct);preserveActive();render();if(!correct&&boss())speech(L.wrong);say('');}catch(e){say(e.message);}}
+function checkRun(old){if(!boss()||story.runSpoken)return;const h=hero();const outside=story.phase==='r3'&&story.warning&&M.manhattan(old,story.warning)<=4&&M.manhattan(h,story.warning)>4;const far=story.phase==='r4'&&M.square(h,boss())>M.square(old,boss());if(outside||far){story.runSpoken=true;speech(L.run);}}
+async function tile(p){
+ if(!live())return;const h=hero(),old=M.point(h),before=boss()&&structuredClone(boss()),eventIds=new Set(state.events.map(e=>e.id));
+ try{
+  if(mode==='move'){
+   state=R.apply(state,UID,{type:'move',...p});preserveActive();const delta={x:Math.sign(hero().x-old.x),y:Math.sign(hero().y-old.y)};if(delta.x||delta.y)facing=delta;render();checkRun(old);say('');return;
+  }
+  const id=$('skill').value,command=id==='basic'?{type:'attack',...p}:{type:'manual',skillId:id,...p};
+  const next=R.apply(state,UID,command);const newEvents=next.events.filter(e=>!eventIds.has(e.id));const cast=newEvents.find(e=>e.type==='cast'&&e.actor===UID);const struck=before&&newEvents.some(e=>e.target===M.ID||e.animation?.changes?.some(c=>c.uid===M.ID&&c.hp<before.hp));
+  state=next;preserveActive();
+  if(before){
+    // Restore the story enemy before handing the state to the real renderer.
+    // Keep player resource consumption and the original cast geometry.
+    const i=state.actors.findIndex(a=>a.uid===M.ID);if(i<0)state.actors.push(before);else state.actors[i]=before;
+    state.events=state.events.filter(e=>eventIds.has(e.id)||e.target!==M.ID);
+    for(const e of state.events.filter(e=>!eventIds.has(e.id))){if(e.animation?.changes)e.animation.changes=e.animation.changes.filter(c=>c.uid!==M.ID);if(e.animation?.numbers)e.animation.numbers=e.animation.numbers.filter(c=>c.uid!==M.ID);}
+    if(struck){const unsafe=cast?.animation?.cells||[p],dest=M.dodge(state,before,hero(),unsafe);addFx('afterimage',{at:M.point(before)},T.afterimage);Object.assign(boss(),dest);addFx('smoke',{at:dest},T.afterimage);speech(L.dodge);}
+  }
+  render();checkRun(old);say('');
+ }catch(e){say(e.message);}
+}
+const catalog=globalThis.QAManuals.BOOKS.filter(b=>b.tierRealm==='煉氣').flatMap(b=>b.skills).filter(s=>s.range>0&&['line','slash','cross','area','dash-cleave','cone','pierce','sweep','sword-array'].includes(s.kind));
+$('skill').add(new Option('普通攻擊','basic'));for(const s of catalog)$('skill').add(new Option(s.name,s.id));
+$('skill').onchange=()=>{if(!live())return;const p=hero(),id=$('skill').value;p.manualSkills=id==='basic'?[]:[id];p.manualSkillLevels=id==='basic'?{}:{[id]:20};setMode('attack');};
+$('move').onclick=()=>setMode('move');$('attack').onclick=()=>setMode('attack');$('correct').onclick=()=>charge(true);$('wrong').onclick=()=>charge(false);$('end').onclick=end;$('reset').onclick=reset;$('reset-view').onclick=()=>renderer.resetView();
+renderer=new StoryRenderer(canvas,tile,refresh,undefined,undefined,'.');reset();frame=requestAnimationFrame(drawFX);
+window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);renderer.destroy();clearTimeout(speechTimer);},{once:true});
