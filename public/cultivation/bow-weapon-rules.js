@@ -142,6 +142,27 @@
     s.marks=s.marks.map(m=>m.owner===owner?{...m,remaining:m.remaining-1}:m).filter(m=>m.remaining>0);
     return s;
   }
+  // Real-time adapters use their authoritative integer clocks. Existing
+  // deadlines never refresh merely because a snapshot is read or rejoined.
+  // The conversion interval is supplied by the mode, never by a client.
+  function timed(state,now,interval){
+    if(!Number.isSafeInteger(now)||now<0||!Number.isSafeInteger(interval)||interval<1)throw new RangeError('invalid bow clock');
+    const s=copy(state),stamp=row=>Number.isSafeInteger(row.expiresAt)?row:{...row,expiresAt:now+row.remaining*interval};
+    return {zones:s.zones.map(stamp).filter(z=>z.expiresAt>now),marks:s.marks.map(stamp).filter(m=>m.expiresAt>now)};
+  }
+  // Pure path probe for a trusted movement transaction. Caller commits the
+  // returned state only after charging the cost and resolving actual hits.
+  function probeRoute(state,{actor,route,budget,stepCost=1,ownerPositions={},board}){
+    let s=copy(state),cost=0,stopped=false;const path=[point(route[0])],events=[];
+    for(const to of route.slice(1)){
+      const result=enter(s,{actor,from:path.at(-1),to,ownerPositions,board});
+      const charge=stepCost+result.extraMoveCost;
+      if(cost+charge>budget)break;
+      cost+=charge;path.push(point(to));s=result.state;events.push(...result.events);
+      if(result.stop||result.events.some(h=>h.push)){stopped=true;break;}
+    }
+    return {state:s,path,cost,events,stopped};
+  }
   function enter(state,{actor,from,to,forced=false,ownerPositions={},board}){
     const s=copy(state),events=[];let stop=false,extraMoveCost=0;
     if(forced||same(from,to))return {state:s,events,stop,extraMoveCost};
@@ -191,5 +212,5 @@
     }
     return {version:2,durationMs,segments};
   }
-  return Object.freeze({supports,selected,plans,hitIntents,displacement,moveIntents,fresh,install,applyMark,expireOwner,enter,timeline});
+  return Object.freeze({supports,selected,plans,hitIntents,displacement,moveIntents,fresh,install,applyMark,expireOwner,timed,probeRoute,enter,timeline});
 });
