@@ -123,13 +123,13 @@
   // voluntary movement step is committed.
   const fresh=()=>({zones:[],marks:[]});
   const copy=s=>({zones:(s?.zones||[]).map(z=>({...z,cells:z.cells.map(point),used:[...z.used]})),marks:(s?.marks||[]).map(m=>({...m}))});
-  function install(state,plan,sk,{owner,team,castId,attack,origin}){
+  function install(state,plan,sk,{owner,team,castId,attack,origin,initialHitIds=[]}){
     const s=copy(state);
     if(!plan||!supports(sk)||!Number.isFinite(attack)||attack<0||typeof castId!=='string')return s;
     if(sk.kind!=='trap'&&sk.kind!=='guard'&&!sk.zone)return s;
     if(s.zones.some(z=>z.castId===castId))return s;
     const type=sk.zone||(sk.kind==='trap'?'trap':'guard');
-    s.zones.push({castId,owner,team,skillId:sk.id,attack,type,origin:point(origin),cells:plan.cells.map(point),used:[],remaining:sk.duration,power:sk.triggerPower??sk.power,extraMoveCost:sk.extraMoveCost||0});
+    s.zones.push({castId,owner,team,skillId:sk.id,attack,type,origin:point(origin),cells:plan.cells.map(point),used:type==='line'?[...new Set(initialHitIds.map(String))]:[],remaining:sk.duration,power:sk.triggerPower??sk.power,extraMoveCost:sk.extraMoveCost||0});
     return s;
   }
   function applyMark(state,owner,target,remaining){
