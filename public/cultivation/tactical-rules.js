@@ -1322,7 +1322,7 @@
       ...(weave()?.supports(sk)?{first:first?point(first):null,weaponObjects:simulation.weaponObjects,weavePlan:events.find(e=>e.type==='cast'&&e.actor===a.uid)?.animation?.weavePlan,weaponTimeline:events.find(e=>e.type==='cast'&&e.actor===a.uid)?.animation?.weaponTimeline}:{}),
       ...(bellSteps?{bellSteps,weaponTimeline:events.find(e=>e.type==='cast'&&e.actor===a.uid)?.animation?.weaponTimeline}:{}),
       ...(rayPlan?{rays:rayPlan.rays,weaponTimeline:events.find(e=>e.type==='cast'&&e.actor===a.uid)?.animation?.weaponTimeline}:{}),
-      ...(bow()?.supports(sk)?{bowPlan:castAnimation?.bowPlan,bowState:simulation.bowState||null,first:first?point(first):null}:{}),
+      ...(bow()?.supports(sk)?{bowPlan:castAnimation?.bowPlan,bowState:simulation.bowState||null,weaponTimeline:castAnimation?.weaponTimeline,first:first?point(first):null}:{}),
       landings:finalPositions.filter(t=>t.uid!==a.uid).map(point)};
   }
   function skillPreviewPlan(s,a,sk){
@@ -2288,8 +2288,15 @@
       for(const hit of out.events){
         const source=s.actors.find(t=>t.uid===hit.owner);
         if(!alive(source)||!alive(a)||demonSafe(s,a)||demonSafe(s,source))continue;
-        damage(s,source,a,hit.attack*hit.power,{skill:hit.skillId});
-        if(alive(a)&&hit.push){const before=point(a);push(s,source,a,hit.push);if(key(before)!==key(a))stopped=true;}
+        const skill=bowPracticeSkill(hit.skillId);
+        if(!skill)continue;
+        const origin=point(source),target=point(a),records=[],moves=[];
+        const event=log(s,source.name+'觸發「'+skill.name+'」','cast',{actor:source.uid,skill:skill.id,x:target.x,y:target.y,
+          animation:{kind:'cast',style:'bow-trigger',origin,target,cells:[target],changes:[]}});
+        damage(s,source,a,hit.attack*hit.power,{skill:hit.skillId,manualId:skill.manualId,weaponHit:{group:event.id,rayId:0,cell:target,records}});
+        if(alive(a)&&hit.push){const before=point(a);push(s,source,a,hit.push,undefined,event.id);if(key(before)!==key(a)){stopped=true;moves.push({uid:a.uid,from:before,to:point(a),style:'slide'});}}
+        event.animation.weaponTimeline=bow().timeline({aim:target,cells:[target]},skill,origin,records,moves,'trigger');
+        event.animation.weaponGroup=event.id;event.animation.changes=[source,a].map(t=>({...appearance(t),x:t.x,y:t.y}));
       }
       if(out.stop&&!a.boss)stopped=true;
       if(stopped||!alive(a))break;
