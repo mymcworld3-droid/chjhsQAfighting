@@ -58,6 +58,8 @@
     return drawLegacy(ctx,beat,p,view,above);
   }
   function draw(ctx,scene,progress,view,above){
+    const bows=typeof module==='object'&&module.exports?require('./bow-weapon-effects.js'):globalThis.QABowEffects;
+    if(bows?.draw(ctx,scene,progress,view,above))return true;
     if(scene.weaponTimeline){
       const engine=typeof module==='object'&&module.exports?require('./weapon-effects.js'):globalThis.QAWeaponEffects;
       if(engine)return engine.draw(ctx,scene.weaponTimeline,progress,view,above,{
