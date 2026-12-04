@@ -15,7 +15,7 @@ const isResume=(d,i)=>data?.active&&activeId()===d.id&&data.active.difficulty===
 const canEnter=(d,t)=>!loading&&t&&(isResume(d,t.index)||(!d.locked&&!t.locked&&!data.active&&data.tickets>0));
 const theme=d=>d.theme==='stone'?' wd-stone':d.theme==='desert'?' wd-desert':'';
 function ensureStyle(){
-  if(!document.getElementById('weapon-dungeons-style')){const link=document.createElement('link');link.id='weapon-dungeons-style';link.rel='stylesheet';link.href='/styles/weapon-dungeons.css';document.head.append(link);}
+  if(!document.getElementById('weapon-dungeons-style')){const link=document.createElement('link');link.id='weapon-dungeons-style';link.rel='stylesheet';link.href='/styles/weapon-dungeons.css?v=20261204-reward-responsive';document.head.append(link);}
 }
 function ensure(){
   if(panel)return true;

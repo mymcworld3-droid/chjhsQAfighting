@@ -97,6 +97,19 @@ async function main(){
    assert.equal(await page.locator('dialog:modal').count(),0);
    const layout=await page.locator('#weapon-dungeons-panel').evaluate(el=>{const visible=['header','[data-wd-enter]','.wd-difficulties','.wd-reward-pair'].map(s=>el.querySelector(s));return {inside:visible.every(n=>{const a=n.getBoundingClientRect(),b=el.getBoundingClientRect();return a.left>=b.left-1&&a.right<=b.right+1}),rail:el.querySelector('.wd-difficulties').scrollWidth<=el.querySelector('.wd-difficulties').clientWidth+1,root:el.scrollWidth<=el.clientWidth+1};});
    assert(layout.inside&&layout.rail&&layout.root,'no horizontal overflow at '+viewport.width+'x'+viewport.height);
+   const rewards=await page.locator('#weapon-dungeons-panel').evaluate(el=>{
+     const prep=el.querySelector('.wd-preparation').getBoundingClientRect(),preview=el.querySelector('.wd-tier-preview').getBoundingClientRect(),
+       pair=el.querySelector('.wd-reward-pair').getBoundingClientRect(),icons=[...el.querySelectorAll('.wd-reward-item img')].map(n=>n.getBoundingClientRect()),
+       intel=el.querySelector('.wd-intel').getBoundingClientRect(),action=el.querySelector('.wd-action').getBoundingClientRect();
+     return {fullWidth:Math.abs(pair.width-preview.width)<3&&preview.width>=prep.width-50,
+       ordered:pair.bottom<=intel.top+1&&intel.bottom<=action.top+1,
+       iconHeight:Math.min(...icons.map(r=>r.height)),iconsInside:icons.every(r=>r.left>=pair.left-1&&r.right<=pair.right+1)};
+   });
+   assert(rewards.fullWidth&&rewards.ordered&&rewards.iconsInside,'reward preview uses available width without overlapping controls '+JSON.stringify({viewport,rewards}));
+   if(viewport.width>=800&&viewport.height>=520||viewport.width>=600&&viewport.height>=780)
+     assert(rewards.iconHeight>=64,'large screens must enlarge reward art');
+   if(viewport.height<=450)assert(rewards.iconHeight<=32,'short landscape must retain compact art');
+
    await page.locator('[data-wd-enter]').scrollIntoViewIfNeeded();assert.equal(await page.locator('[data-wd-enter]').isVisible(),true);
    await page.screenshot({path:path.join(output,'selection-'+viewport.width+'.png')});
    console.log('Dungeon selection viewport passed',viewport.width+'x'+viewport.height);
