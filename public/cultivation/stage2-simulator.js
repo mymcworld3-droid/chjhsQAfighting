@@ -7,10 +7,12 @@ import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
 const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES,UID='stage2-preview-player';
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
-const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-map/players/moyuan.webp',cg='./assets/story/characters/moyuan-wall.webp',cgFemale='./assets/story/characters/moyuan-wall-female.webp';
+const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-map/players/moyuan.webp',cg='./assets/story/characters/moyuan-wall.webp',cgFemale='./assets/story/characters/moyuan-wall-female.webp',cgJade='./assets/story/characters/moyuan-jade-closeup.webp',cgRecognition='./assets/story/characters/moyuan-recognition-closeup.webp';
 const images={};function load(src){if(images[src])return images[src];const im=new Image();im.decoding='async';im.src=src;images[src]=im;return im;}
-load(portrait);load(sprite);load(cg);load(cgFemale);load('./assets/story/characters/player-male-determined.png');load(FEMALE_WALL_ASSETS.female);
+load(portrait);load(sprite);load(cg);load(cgFemale);load('./assets/story/characters/player-male-determined.png');load(FEMALE_WALL_ASSETS.female);load(cgJade);load(cgRecognition);
 const ready=im=>im?.complete&&im.naturalWidth>0;
+const CLOSEUP_HOLD=Object.freeze({jade:1000,recognition:650});
+async function prepareCloseup(src){const im=images[src];if(!ready(im))try{await im.decode();}catch(_){}return ready(im);}
 let femaleWallCG;
 async function wallCGFor(gender){
  const art=gender==='female'?cgFemale:cg,im=images[art];
@@ -248,9 +250,24 @@ async function finale(){
  if(strike){await launchToWall(h,strike.hit);await teleport(strike.follow);}
  const before=h.hp;h.hp=M.finalHp(h.hp,h.maxHp);if(before>h.hp)addFx('number',{at:M.point(h),amount:before-h.hp},650);render();advance('ready');
  const wallArt=await wallCGFor(hero().gender),useCG=!!wallArt;
+ const [jadeReady,recognitionReady]=useCG?await Promise.all([prepareCloseup(cgJade),prepareCloseup(cgRecognition)]):[false,false];
  if(!useCG)say('壓牆 CG 尚未載入；使用立繪驗證劇情。');
  await wait(T.cgIn);
- if(useCG){const art=$('story-modal');const pending=dialogue('？？','',wallArt,true);$('continue').disabled=true;art.classList.add('cg-opening');await wait(T.cgHold);art.classList.add('cg-zoom');await wait(T.cgZoom);$('line').textContent=L.recognize;$('continue').disabled=false;$('continue').focus();await pending;}
+ if(useCG){
+   const art=$('story-modal'),picture=$('portrait');
+   const pending=dialogue('？？','',wallArt,true);
+   $('continue').disabled=true;art.classList.add('cg-opening','cg-silent');
+   await wait(T.cgHold);art.classList.add('cg-zoom');await wait(T.cgZoom);
+   // A hard cut to the jade, then a reverse shot of Moyuan's reaction.
+   // Both images are separate crops of the approved diptych; no new dialogue.
+   if(jadeReady||recognitionReady){
+     art.classList.remove('cg-opening','cg-zoom');art.classList.add('cg-cutaway');
+     if(jadeReady){picture.src=cgJade;picture.alt='玉佩泛起靈光';await wait(CLOSEUP_HOLD.jade);}
+     if(recognitionReady){picture.src=cgRecognition;picture.alt='墨淵察覺異樣';await wait(CLOSEUP_HOLD.recognition);}
+   }
+   $('line').textContent=L.recognize;art.classList.remove('cg-silent');
+   $('continue').disabled=false;$('continue').focus();await pending;
+ }
  else await dialogue('？？',L.recognize,portrait);advance('ready');
  const back=M.cells(state).filter(p=>M.legal(state,p,M.ID)&&M.square(p,h)>M.square(b,h)).sort((a,c)=>M.square(a,b)-M.square(c,b)||M.manhattan(a,b)-M.manhattan(c,b))[0]||M.point(b);
  await teleport(back);await dialogue('？？',L.leave);addFx('smoke',{at:M.point(b)},T.depart+T.departFade);await wait(T.depart);state.actors=state.actors.filter(a=>a.uid!==M.ID);advance('ready');state.status='finished';state.winner='player';state.finishReason='story-complete';if(state.objective)state.objective.completed=true;render();say('此關已破（模擬結算；未發放獎勵）');

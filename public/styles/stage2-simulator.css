@@ -15,3 +15,8 @@
 .stage2-canvas.wall-hit-shake{animation:wallHitShake 230ms ease-out both}
 @keyframes wallHitShake{0%,100%{transform:translate(0,0)}12%{transform:translate(-9px,6px)}27%{transform:translate(8px,-5px)}43%{transform:translate(-5px,3px)}59%{transform:translate(4px,-2px)}76%{transform:translate(-2px,1px)}90%{transform:translate(1px,0)}}
 @media(prefers-reduced-motion:reduce){.stage2-canvas.wall-hit-shake{animation:none}}
+
+/* Approved wide cinematic inserts: hard cuts, no stretching or cropping. */
+.story-modal.cg.cg-cutaway{background:#08090e;backdrop-filter:none}
+.story-modal.cg.cg-cutaway .story-art img{object-fit:contain;object-position:center;transform:none;transition:none}
+#story-modal.cg-silent .story-dialogue{visibility:hidden;pointer-events:none}

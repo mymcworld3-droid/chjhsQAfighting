@@ -22,3 +22,19 @@ test('approved male and female wall CGs exist, are valid WebP images and take pr
  assert.match(sim,/const art=gender==='female'\?cgFemale:cg/);
  assert.ok(sim.indexOf('if(ready(im))return art;')<sim.indexOf('if(femaleWallCG)return femaleWallCG;'));
 });
+
+test('approved diptych is split into two preloaded WebP inserts before the original recognition line',()=>{
+ const sim=fs.readFileSync(path.join(root,'cultivation/stage2-simulator.js'),'utf8');
+ for(const name of ['moyuan-jade-closeup.webp','moyuan-recognition-closeup.webp']){
+   const data=fs.readFileSync(path.join(root,'assets/story/characters',name));
+   assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP');
+ }
+ assert.match(sim,/load\(cgJade\);load\(cgRecognition\)/);
+ assert.match(sim,/Promise\.all\(\[prepareCloseup\(cgJade\),prepareCloseup\(cgRecognition\)\]\)/);
+ const finale=sim.slice(sim.indexOf('async function finale(){'),sim.indexOf('async function end(){'));
+ const order=["dialogue('？？','',wallArt,true)","$('continue').disabled=true","picture.src=cgJade","picture.src=cgRecognition","$('line').textContent=L.recognize","$('continue').disabled=false","await pending"];
+ for(let i=0;i<order.length;i++){assert.ok(finale.includes(order[i]));if(i)assert.ok(finale.indexOf(order[i])>finale.indexOf(order[i-1]));}
+ const css=fs.readFileSync(path.join(root,'styles/stage2-simulator.css'),'utf8');
+ assert.match(css,/cg-cutaway \.story-art img\{object-fit:contain/);
+ assert.match(css,/cg-silent \.story-dialogue\{visibility:hidden;pointer-events:none\}/);
+});
