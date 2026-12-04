@@ -1,0 +1,35 @@
+name: Bow simulator mobile acceptance
+on:
+  push:
+    branches: [Online]
+    paths:
+      - 'public/cultivation/**'
+      - 'public/assets/weapons/bow-*.svg'
+      - 'public/skill-simulator.html'
+      - 'public/styles/skill-simulator.css'
+      - 'scripts/test-bow-simulator-browser.cjs'
+      - '.github/workflows/bow-simulator-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bow-simulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/bow-weapon-rules.test.cjs tests/bow-weapon-integration.test.cjs tests/bow-weapon-effects.test.cjs tests/skill-simulator.test.cjs
+      - run: npm run check:module-versions
+      - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node scripts/test-bow-simulator-browser.cjs /tmp/bow-simulator
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bow-simulator-mobile
+          path: /tmp/bow-simulator
+          if-no-files-found: ignore
