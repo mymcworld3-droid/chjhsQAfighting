@@ -5,7 +5,10 @@ import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=4';
 import {composeFemaleWallCG,FEMALE_WALL_ASSETS} from './moyuan-wall-scene.js?v=1';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
-const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES,UID='stage2-preview-player';
+const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES;
+const formal=new URLSearchParams(location.search).get('encounter')==='1';
+const bridge=formal&&window.parent!==window?window.parent.QAMoyuanEncounterBridge?.attach(window):null;
+let UID='stage2-preview-player',formalSaving=false,formalError=false,serverRound=2;
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
 const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-map/players/moyuan.webp',cg='./assets/story/characters/moyuan-wall.webp',cgFemale='./assets/story/characters/moyuan-wall-female.webp',cgJade='./assets/story/characters/moyuan-jade-closeup.webp',cgRecognition='./assets/story/characters/moyuan-recognition-closeup.webp';
 const images={};function load(src){if(images[src])return images[src];const im=new Image();im.decoding='async';im.src=src;images[src]=im;return im;}
@@ -53,11 +56,13 @@ function refresh(){
  for(const id of ['move','attack','correct','wrong','skill','end','reset','reset-view','seed','gender'])$(id).disabled=disabled;
  if(story.complete){$('reset').disabled=false;$('seed').disabled=false;$('gender').disabled=false;}
  $('correct').disabled=disabled||p.questions>=R.LIMITS.questions;$('wrong').disabled=$('correct').disabled;
+ if(formal){$('wrong').hidden=true;$('correct').textContent='答題充能';$('reset').hidden=story.phase!=='defeated'&&!formalSaving&&!formalError;$('reset').disabled=busy;$('reset').textContent=formalSaving?'重試儲存':'重新挑戰';}
  $('move').setAttribute('aria-pressed',String(mode==='move'));$('attack').setAttribute('aria-pressed',String(mode==='attack'));
 }
 function setMode(m){mode=m;render();}
 function newRound(){const p=hero();Object.assign(p,{turns:story.round,questions:0,attacks:0,actions:0,guard:0,slow:0,stamina:p.stamina,counter:0});state.turn=story.round;state.turnUid=UID;state.status='active';state.winner=null;state.finishReason='';mode='move';render();}
 function reset(){
+ if(formal){void startFormal();return;}
  if(busy||dialogueResolve)return;
  clearTimeout(speechTimer);$('speech').hidden=true;fx=[];facing=null;story=M.create();
  state=R.create({id:'stage2-preview-'+(++serial),mode:'pve',players:[{uid:UID,name:'修士',gender:$('gender').value,atk:200,maxHp:1000}],trial:{stage:2,seed:$('seed').value.trim()||'stage-2-preview',layoutVersion:4}});
@@ -271,14 +276,14 @@ async function finale(){
  }
  else await dialogue('？？',L.recognize,portrait);advance('ready');
  const back=M.cells(state).filter(p=>M.legal(state,p,M.ID)&&M.square(p,h)>M.square(b,h)).sort((a,c)=>M.square(a,b)-M.square(c,b)||M.manhattan(a,b)-M.manhattan(c,b))[0]||M.point(b);
- await teleport(back);await dialogue('？？',L.leave);addFx('smoke',{at:M.point(b)},T.depart+T.departFade);await wait(T.depart);state.actors=state.actors.filter(a=>a.uid!==M.ID);advance('ready');state.status='finished';state.winner='player';state.finishReason='story-complete';if(state.objective)state.objective.completed=true;render();say('此關已破（模擬結算；未發放獎勵）');
+ await teleport(back);await dialogue('？？',L.leave);addFx('smoke',{at:M.point(b)},T.depart+T.departFade);await wait(T.depart);state.actors=state.actors.filter(a=>a.uid!==M.ID);advance('ready');state.status='finished';state.winner='player';state.finishReason='story-complete';if(state.objective)state.objective.completed=true;render();say(formal?'':'此關已破（模擬結算；未發放獎勵）');if(formal)await saveFormal();
 }
 async function end(){
  if(!live())return;busy=true;refresh();say('');
- try{advance('end');if(story.phase==='entrance')await entrance();else if(story.phase==='cross')await cross();else if(story.phase==='swords')await swords();else if(story.phase==='final')await finale();}
+ try{if(formal)await syncFormalRound();advance('end');if(story.phase==='entrance')await entrance();else if(story.phase==='cross')await cross();else if(story.phase==='swords')await swords();else if(story.phase==='final')await finale();}
  catch(e){say('演出中斷：'+e.message+'。請重新載入此頁重試。');console.error(e);}finally{busy=false;refresh();}
 }
-function charge(correct){if(!live())return;try{state=R.answer(state,UID,correct);preserveActive();render();if(!correct&&boss())speech(L.wrong);say('');}catch(e){say(e.message);}}
+function charge(correct){if(!live())return;if(formal){void askFormal();return;}try{state=R.answer(state,UID,correct);preserveActive();render();if(!correct&&boss())speech(L.wrong);say('');}catch(e){say(e.message);}}
 function checkRun(old){if(!boss()||story.runSpoken)return;const h=hero();const outside=story.phase==='r3'&&story.warning&&M.swordThreat(state,story.warning,old)&&!M.swordThreat(state,story.warning,h);const far=story.phase==='r4'&&M.square(h,boss())>M.square(old,boss());if(outside||far){story.runSpoken=true;speech(L.run);}}
 async function tile(p){
  if(!live())return;const h=hero(),old=M.point(h),before=boss()&&structuredClone(boss()),eventIds=new Set(state.events.map(e=>e.id));
@@ -306,9 +311,64 @@ async function tile(p){
   render();checkRun(old);say('');
  }catch(e){say(e.message);}finally{if(busy){busy=false;refresh();}}
 }
+async function syncFormalRound(){
+ while(serverRound<story.round){await bridge.round(serverRound+1);serverRound++;}
+}
+async function saveFormal(){
+ formalSaving=true;
+ try{await syncFormalRound();await bridge.complete();formalSaving=false;}catch(e){say('劇情紀錄未能儲存，請重試。');console.error(e);refresh();}
+}
+async function startFormal(){
+ if(busy)return;
+ if(formalSaving){busy=true;try{await saveFormal();}finally{busy=false;refresh();}return;}
+ if(!bridge){say('請從問道試煉進入。');return;}
+ busy=true;formalError=false;
+ try{
+  const source=await bridge.begin();if(!source)return;
+  const player=source.actors.find(a=>!a.bot);if(!player)throw Error('未找到玩家');
+  UID=player.uid;story=M.create();facing=null;fx=[];serverRound=2;state=structuredClone(source);
+  // Copy the cleared battlefield, not a hard-coded stage-two seed.
+  Object.assign(state,{status:'active',winner:null,finishReason:'',turnUid:UID,turn:1,events:[],effects:[],objective:{type:'story',completed:false},newEnemies:[]});
+  delete state.bowState;delete state.weaponObjects;delete state.pveMetrics;
+  Object.assign(hero(),{actions:0,attacks:0,questions:0,guard:0,counter:0,slow:0});
+  $('stage-title').textContent=source.trial?.title||'第 '+source.trial?.stage+' 關';
+  const choices=$('skill');choices.replaceChildren();
+  for(const id of hero().manualSkills||[]){const skill=R.manualSkillFor(hero(),id);if(skill)choices.add(new Option(skill.name,id));}
+  if(!choices.options.length)choices.add(new Option('普通攻擊','basic'));
+  mode='move';say('');render();renderer.resetView();
+  advance('end');await entrance();
+ }catch(e){formalError=true;say(e.message||'劇情暫時無法載入');console.error(e);}
+ finally{busy=false;refresh();if(formalError){$('reset').hidden=false;$('reset').disabled=false;}}
+}
+async function askFormal(){
+ if(!live()||!bridge)return;
+ busy=true;refresh();
+ const panel=$('formal-quiz'),question=$('formal-question'),options=$('formal-options'),next=$('formal-next');
+ panel.hidden=false;question.textContent='正在取得題目…';options.replaceChildren();next.hidden=true;renderer.setPaused(true);
+ try{
+  await syncFormalRound();
+  const q=await bridge.question(),started=performance.now();
+  question.textContent=q.q;
+  for(const [i,text] of q.opts.entries()){
+   const btn=document.createElement('button');btn.type='button';btn.textContent=text;options.append(btn);
+   btn.onclick=async()=>{
+    for(const b of options.children)b.disabled=true;
+    try{
+     const review=await bridge.answer(q.id,i,(performance.now()-started)/1000);
+     state=R.answer(state,UID,review.correct);preserveActive();
+     question.textContent=q.q+'\n\n'+(review.correct?'答題成功':'答題失敗')+'\n'+(review.explanation||'');
+     options.children[review.answerIndex]?.classList.add('correct-choice');
+     next.hidden=false;next.focus();
+     next.onclick=()=>{panel.hidden=true;renderer.setPaused(false);busy=false;render();if(!review.correct&&boss())speech(L.wrong);};
+    }catch(e){question.textContent=q.q+'\n'+e.message;for(const b of options.children)b.disabled=false;}
+   };
+  }
+ }catch(e){question.textContent=e.message;next.hidden=false;next.onclick=()=>{panel.hidden=true;renderer.setPaused(false);busy=false;refresh();};}
+}
 const catalog=globalThis.QAManuals.BOOKS.filter(b=>b.tierRealm==='煉氣').flatMap(b=>b.skills).filter(s=>s.range>0&&['line','slash','cross','area','dash-cleave','cone','pierce','sweep','sword-array'].includes(s.kind));
 $('skill').add(new Option('普通攻擊','basic'));for(const s of catalog)$('skill').add(new Option(s.name,s.id));
-$('skill').onchange=()=>{if(!live())return;const p=hero(),id=$('skill').value;p.manualSkills=id==='basic'?[]:[id];p.manualSkillLevels=id==='basic'?{}:{[id]:20};setMode('attack');};
+$('skill').onchange=()=>{if(!live())return;if(formal){setMode('attack');return;}const p=hero(),id=$('skill').value;p.manualSkills=id==='basic'?[]:[id];p.manualSkillLevels=id==='basic'?{}:{[id]:20};setMode('attack');};
 $('move').onclick=()=>setMode('move');$('attack').onclick=()=>setMode('attack');$('correct').onclick=()=>charge(true);$('wrong').onclick=()=>charge(false);$('end').onclick=end;$('reset').onclick=reset;$('reset-view').onclick=()=>renderer.resetView();
-renderer=new StoryRenderer(canvas,tile,refresh,undefined,undefined,'.');reset();frame=requestAnimationFrame(drawFX);
+renderer=new StoryRenderer(canvas,tile,refresh,undefined,undefined,'.');
+if(formal){document.body.classList.add('formal-encounter');$('formal-exit').hidden=false;$('formal-exit').onclick=()=>bridge?.exit();$('reset').hidden=true;$('wrong').hidden=true;void startFormal();}else reset();frame=requestAnimationFrame(drawFX);
 window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(fxTimer);renderer.destroy();clearTimeout(speechTimer);},{once:true});

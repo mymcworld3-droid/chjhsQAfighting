@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c1712"><title>問道試煉 · 第 2 關</title>
 <link rel="stylesheet" href="./styles/skill-simulator.css?v=20261129-all-weapons-v2">
-<link rel="stylesheet" href="./styles/stage2-simulator.css?v=6">
+<link rel="stylesheet" href="./styles/stage2-simulator.css?v=7">
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="brand"><span class="seal" aria-hidden="true">道</span><div><small>青雲問道</small><h1>問道試煉 · 第 2 關</h1></div></div><button type="button" id="reset" class="quiet">重置戰場</button></header>
+<header class="topbar"><div class="brand"><span class="seal" aria-hidden="true">道</span><div><small>青雲問道</small><h1>問道試煉 · 第 2 關</h1></div></div><button type="button" id="reset" class="quiet">重置戰場</button><button type="button" id="formal-exit" class="quiet" hidden>返回宗門</button></header>
 <main class="workspace">
 <section class="battle-panel" aria-label="戰場">
 <div class="battle-heading"><div><h2 id="stage-title">第 2 關</h2><p id="round">第 1 回合</p></div><button type="button" id="reset-view" class="quiet small">重置視角</button></div>
@@ -24,5 +24,6 @@
 </aside>
 </main></div>
 <div id="story-modal" class="story-modal" hidden role="dialog" aria-modal="true" aria-label="劇情對話"><div class="story-art"><img id="portrait" alt=""></div></div>
-<script type="module" src="./cultivation/stage2-simulator.js?v=18"></script>
+<div id="formal-quiz" class="formal-quiz" hidden role="dialog" aria-modal="true" aria-label="答題充能"><section><p id="formal-question"></p><div id="formal-options"></div><button type="button" id="formal-next" class="primary" hidden>返回戰場</button></section></div>
+<script type="module" src="./cultivation/stage2-simulator.js?v=19"></script>
 </body></html>
