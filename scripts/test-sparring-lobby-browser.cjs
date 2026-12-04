@@ -26,6 +26,15 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
         return {wide:el.clientWidth>=660,sideBySide:b.left>=a.right-1,stacked:b.top>=a.bottom-1,overflow:grid.scrollWidth>grid.clientWidth+1};
       });
       assert.equal(layout.overflow,false,'lobby grid must not overflow horizontally');
+      const presentation=await root.evaluate(el=>{
+        const match=el.querySelector('.sp-match-card'),rooms=el.querySelector('.sp-public-card'),join=el.querySelector('.sp-join-card'),header=el.querySelector('.sp-header');
+        const a=rooms.getBoundingClientRect(),b=join.getBoundingClientRect();
+        return {flat:getComputedStyle(match).backgroundImage==='none'&&getComputedStyle(match).borderTopWidth==='0px',
+          header:header.contains(el.querySelector('.sp-preview')),joinBelow:b.top>=a.bottom-1,
+          noOverflow:join.scrollWidth<=join.clientWidth+1};
+      });
+      assert.deepEqual(presentation,{flat:true,header:true,joinBelow:true,noOverflow:true});
+
       assert.equal(layout.wide?layout.sideBySide:layout.stacked,true,'layout follows available panel width');
       if(viewport.width<viewport.height)assert.equal(layout.stacked,true,'portrait stacks lobby cards');
       await page.screenshot({path:path.join(output,'sparring-online-lobby-'+(viewport.width<viewport.height?'portrait':'landscape')+'.png')});
@@ -35,7 +44,7 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
       await root.locator('select[name="battleMode"]').selectOption('realtime');
       assert.match(await root.locator('[data-sp-rules]').textContent(),/每秒恢復 1 點/);
       await root.locator('select[name="battleMode"]').selectOption('turnBased');
-      assert.match(await root.locator('[data-sp-rules]').textContent(),/雙方同時各答兩題/);
+      assert.match(await root.locator('[data-sp-rules]').textContent(),/每輪雙方答相同兩題/);
       await root.locator('select[name="mapId"]').selectOption('bamboo');
       await root.locator('[data-sp-settings] button[type="submit"]').click();
       assert.match(await root.locator('.sp-notice').textContent(),/青竹幽徑.*尚未建立房間/);

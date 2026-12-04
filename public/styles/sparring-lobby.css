@@ -111,3 +111,55 @@
   #sparring-lobby .sp-tabs{padding-inline:8px}
   #sparring-lobby .sp-content{padding:10px}
 }
+
+/* Shared expedition palette: an open, light visual hierarchy rather than nested dark cards. */
+#sparring-lobby{
+  border:0;border-radius:0;box-shadow:none;
+  background:linear-gradient(115deg,#25343de8,#202c33e8);
+}
+#sparring-lobby .sp-header{
+  align-items:center;padding:12px clamp(12px,2.2cqw,24px);
+  border-bottom:1px solid #d7c39b25;
+}
+#sparring-lobby .sp-heading{min-width:0;display:grid;gap:4px}
+#sparring-lobby .sp-header h2{font-size:clamp(19px,2.5cqw,26px);margin:0;letter-spacing:.04em}
+#sparring-lobby .sp-header .sp-preview{padding:0;margin:0;border:0;color:#c2bba8;font-size:11px}
+#sparring-lobby .sp-header [data-sp="close"]{display:flex;align-items:center;gap:3px;background:none;border:0;border-radius:4px;color:#dcc597}
+#sparring-lobby .sp-tabs{padding:0 clamp(12px,2.2cqw,24px);gap:12px;border-bottom:1px solid #d7c39b25}
+#sparring-lobby .sp-tabs button{border-radius:0;background:none;font-size:13px;min-height:44px}
+#sparring-lobby .sp-tabs button[aria-pressed="true"]{background:none;color:#f4d9a1;border-bottom-color:#d6b77a}
+#sparring-lobby .sp-content{padding:clamp(12px,2.2cqw,24px)}
+#sparring-lobby .sp-lobby-grid{gap:clamp(16px,3cqw,32px)}
+#sparring-lobby .sp-lobby-tools,#sparring-lobby .sp-room-tools{display:grid;gap:16px;min-width:0;align-content:start}
+#sparring-lobby .sp-card{background:#18262c48;border-color:#cdbb8d30;border-radius:7px;padding:12px;gap:10px}
+#sparring-lobby .sp-lobby-grid .sp-card{background:none;border:0;border-radius:0;padding:0}
+#sparring-lobby .sp-lobby-grid h3{font-size:16px;letter-spacing:.035em;color:#ead7b2}
+#sparring-lobby .sp-match-card{gap:10px}
+#sparring-lobby .sp-action-main{min-height:54px;border-radius:6px;padding:10px 12px}
+#sparring-lobby .sp-primary{background:linear-gradient(115deg,#e4c995,#b99a60);border-color:#e1c58b;color:#302414}
+#sparring-lobby [data-sp="quick"]{background:#38514e;border-color:#91aa9170;color:#efe4ca}
+#sparring-lobby [data-sp="refresh"]{background:transparent;border:0;color:#c1c6bd;text-align:center}
+#sparring-lobby [data-sp-match-filters]{gap:10px}
+#sparring-lobby select,#sparring-lobby input{background:#152329a8;border:1px solid #a1b2ad44;color:#e9dfc7;border-radius:5px}
+#sparring-lobby .sp-card-head [data-sp="list-public"]{background:transparent;border:0;color:#d9c49b;min-height:44px;padding-inline:6px}
+#sparring-lobby .sp-public-card{min-height:0}
+#sparring-lobby [data-sp-public]{padding:12px;min-height:92px;border:1px solid #b5c2b32b;border-radius:6px;background:#14232955;color:#c2cbbf}
+#sparring-lobby .sp-join-card{border-top:1px solid #d7c39b25!important;padding-top:14px!important}
+#sparring-lobby .sp-join-card form{gap:5px}
+#sparring-lobby .sp-code button{background:#304642;color:#eadbc0;border-color:#91aa9170}
+#sparring-lobby .sp-discovery-row,#sparring-lobby [data-sp-members]>p{background:#15232955;border-color:#b5c2b33b}
+#sparring-lobby .sp-discovery-row button{background:#304642;border-color:#91aa9170;color:#eadbc0}
+@container (min-width:660px){
+  #sparring-lobby .sp-lobby-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+  #sparring-lobby .sp-room-tools{border-left:1px solid #d7c39b25;padding-left:clamp(16px,2.4cqw,28px)}
+}
+@media(orientation:landscape){
+  #page-gameplay .gameplay-shell[data-sparring-active="true"]>#sparring-lobby{align-self:stretch}
+}
+@media(orientation:landscape) and (max-height:450px){
+  #sparring-lobby .sp-header{padding-block:5px}
+  #sparring-lobby .sp-content{padding-block:8px}
+  #sparring-lobby .sp-lobby-grid,#sparring-lobby .sp-room-tools{gap:10px}
+  #sparring-lobby .sp-match-card{gap:6px}
+  #sparring-lobby .sp-action-main{min-height:44px}
+}
