@@ -163,5 +163,31 @@
     s.zones=s.zones.filter(z=>z.remaining>0);
     return {state:s,events,stop,extraMoveCost};
   }
-  return Object.freeze({supports,selected,plans,hitIntents,displacement,moveIntents,fresh,install,applyMark,expireOwner,enter});
+  // One bounded, Firestore-safe V2 timeline for all eighteen attacks.
+  // Records contain only committed hit amounts and movement paths.
+  function timeline(plan,sk,origin,records=[],moves=[],phase='cast'){
+    const tone=sk.manualId==='bow-star'?'violet':sk.manualId==='bow-trap'?'jade':sk.manualId==='bow-mountain'?'copper':sk.manualId==='bow-volley'?'gold':'ice';
+    const count=phase==='trigger'?1:sk.groupPull?2:Math.max(1,sk.hits||1);
+    const durationMs=count>1?650:570,segments=[];
+    const paths=new Map();
+    for(const m of moves){
+      const old=paths.get(m.uid);
+      const path=m.path||[m.from,m.to];
+      if(path.length<2)continue;
+      if(old)old.path.push(...path.slice(1).map(point));
+      else paths.set(m.uid,{uid:m.uid,path:path.map(point),style:m.style||'slide'});
+    }
+    const kind=['diamond','square','trap','guard','crossline'].includes(sk.kind)?'domain':'ray';
+    const rays=sk.kind==='ray'&&plan.flight?.length?[{cells:[point(origin),...plan.flight.map(point)],tone}]:[];
+    for(let i=0;i<count;i++){
+      const impact=count===1?290:sk.groupPull?(i===0?185:475):190+Math.round(i*260/(count-1));
+      const start=Math.max(0,impact-(sk.groupPull&&i===1?95:145));
+      const end=sk.groupPull&&i===0?445:Math.min(durationMs,impact+200);
+      segments.push({kind,start,impact,end,tone,origin:point(origin),target:point(plan.aim),
+        cells:plan.cells.map(point),rays,hits:records.filter(h=>(h.beat||0)===i).map(h=>({uid:h.uid,damage:h.damage,absorbed:h.absorbed||0,cell:point(h.cell)})),
+        moves:i===(sk.groupPull?0:count-1)?[...paths.values()]:[]});
+    }
+    return {version:2,durationMs,segments};
+  }
+  return Object.freeze({supports,selected,plans,hitIntents,displacement,moveIntents,fresh,install,applyMark,expireOwner,enter,timeline});
 });
