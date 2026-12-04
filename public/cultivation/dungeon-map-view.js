@@ -1027,7 +1027,7 @@ class DungeonMapView{
       const response=await castDungeonSkill(roomId,skillId,target,seq,moveSword,first);
       if(!this.isCurrent()||this.seq!==token||this.roomId!==roomId)return;
       if(response?.room){
-        if(skill.kind==='weave-thread'){this.weaveSelection=null;this.aimTile=null;}
+        if(skill.kind==='weave-thread'||skill.side){this.weaveSelection=null;this.aimTile=null;}
         this.updateRoom(response.room);
         committed=true;
         window.dispatchEvent(new CustomEvent('xiuxian:dungeon-room-state',{
