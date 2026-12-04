@@ -7,7 +7,7 @@ const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES,UID
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
 const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-map/players/moyuan.webp',cg='./assets/story/characters/moyuan-wall.webp';
 const images={};function load(src){if(images[src])return images[src];const im=new Image();im.decoding='async';im.src=src;images[src]=im;return im;}
-load(portrait);load(sprite);load(cg);load('./assets/story/characters/player-male-neutral.png');load('./assets/story/characters/player-female-neutral.png');
+load(portrait);load(sprite);load(cg);load('./assets/story/characters/player-male-determined.png');load('./assets/story/characters/player-female-determined.png');
 const ready=im=>im.complete&&im.naturalWidth>0;
 let state,story,busy=false,mode='move',facing=null,renderer,fx=[],frame=0,fxTimer=0,speechTimer=0,dialogueResolve=null,serial=0;
 const hero=()=>state.actors.find(a=>a.uid===UID),boss=()=>state.actors.find(a=>a.uid===M.ID);
@@ -16,7 +16,7 @@ const say=text=>{$('message').textContent=text||'';};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 const anim=(ms,step)=>new Promise(resolve=>{if(reduce.matches){step(1);resolve();return;}const start=performance.now();function tick(t){const p=Math.min(1,(t-start)/ms);step(p);if(p<1)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});
-const playerArt=()=> './assets/story/characters/player-'+hero().gender+'-neutral.png';
+const playerArt=()=> './assets/story/characters/player-'+hero().gender+'-determined.png';
 class StoryRenderer extends TacticalRenderer{
  sprite(id,sx,sy,sw,sh,x,y,w,h){
    if(id==='monsters'&&this.state?.actors?.some(a=>a.uid===M.ID)){
