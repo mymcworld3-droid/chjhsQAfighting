@@ -32,6 +32,8 @@ test('answer A supplies enough stamina for exactly one right step and a two-cell
     trial:{seed:'arbitrary-player-seed',stage:1,layoutVersion:4},now});
   const me=s.actors.find(a=>a.uid==='new-player');
   const wolf=s.actors.find(a=>a.bot);
+  assert.equal(wolf.maxHp,600);
+  assert.equal(wolf.hp,600);
   assert.deepEqual([me.x,me.y,wolf.x,wolf.y],[1,3,4,3]);
   const charged=R.answer(s,'new-player',true,now);
   const moved=R.apply(charged,'new-player',{type:'move',x:2,y:3},now);

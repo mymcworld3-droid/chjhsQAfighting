@@ -12,14 +12,14 @@
     { target: '#tactical-combat canvas', title: '向右移動一格', text: '已補充體力並切換至移動模式。靈狼在你右方三格；請點選角色正右方的第一格，只移動一格，靠近靈狼。' },
     { target: '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]', title: '選擇攻擊', text: '移動完成！請按右側的「攻擊」按鈕，準備朝靈狼出招。' },
     { target: '#tactical-combat canvas', title: '選擇靈狼方向', text: '靈狼現在位於你正右方兩格。點選右側青色虛框，對準靈狼發動攻擊！' },
-    { target: '#tactical-combat canvas', title: '擊殺這隻靈獸', text: '已學會基本攻擊！接下來運用移動與攻擊，擊殺眼前的靈狼。' },
+    { target: '#tactical-combat canvas', title: '擊殺這隻靈獸', text: '已學會基本攻擊！繼續攻擊靈狼；體力不足時，可以再答題充能。' },
     { target: '#tactical-combat [data-tutorial-collapse]', title: '收起戰場', text: '第一關通關了！請按結算畫面的「收起戰場」，回到宗門。' },
     { target: '#nav-training', title: '前往修煉', text: '點選下方的「修煉」，進入兵器閣，準備裝備並升級武器。' },
     { target: '#manual-training-root [data-manual-pick-slot="0"]', title: '選擇武器槽', text: '點選「武器一」的裝備欄，開啟已持有武器的選擇清單。' },
     { target: '#manual-training-root [data-manual-pick-skill], #manual-training-root [data-manual-guide-finish]', title: '裝備武器', text: '選擇一把已持有的武器；已解鎖的招式將自動啟用。若已裝備，點選目前武器即可確認裝備。' },
     { target: '#manual-training-root [data-manual-training-screen]:not([hidden]) [data-manual-upgrade]:not(:disabled)', title: '升級武器', text: '點選武器名稱下方的金色升級按鈕，使用靈石提升武器等級；戰鬥擊殺也能增加經驗。Lv.5 解鎖第二招，Lv.10 解鎖第三招。若靈石不足，可先閱讀升級說明，再繼續修行。' }
   ];
-  const endTurnGuide={target:'#tactical-combat [data-end]',title:'結束回合',text:'你已出手兩次！請點選閃動的「結束回合」，讓靈獸行動，下一回合再繼續戰鬥。'};
+  const endTurnGuide={target:'#tactical-combat [data-end]',title:'結束回合',text:'每回合最多只能攻擊兩次（攻擊與技能合計）。你已出手兩次，請點選閃動的「結束回合」，讓靈獸行動，下一回合再繼續戰鬥。'};
   const events = ['entered', 'question', 'scope-saved', 'answered', 'attack-selected', 'moved', 'attack-selected', 'attacked', 'stage-cleared', 'battle-closed', 'training-opened', 'slot-opened', 'skill-equipped', 'weapon-upgraded'];
   let account = '', roomId = '', step = 0, timer = null, layer = null, scrolledStep = -1;
   let guidedAttacks=0, endTurnLearned=false, lastUpgradeHint='';

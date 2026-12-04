@@ -783,7 +783,7 @@
     }
     if(layout){
       for(const [i,m]of layout.enemies.entries())s.actors.push(actor({...m,uid:'monster-'+i,bot:true,team:'monster',
-        atk:Math.round(enemyScaleAttack*m.attackFactor),maxHp:Math.max(1,Math.round(s.weaponDungeon?enemyScaleAttack*m.hpFactor:trialMonsterHp(m.level,m.species,enemyScaleAttack*m.hpFactor)*(m.boss?1.7:1)))},{x:m.x,y:m.y}));
+        atk:Math.round(enemyScaleAttack*m.attackFactor),maxHp:layout.variant==='tutorial'?600:Math.max(1,Math.round(s.weaponDungeon?enemyScaleAttack*m.hpFactor:trialMonsterHp(m.level,m.species,enemyScaleAttack*m.hpFactor)*(m.boss?1.7:1)))},{x:m.x,y:m.y}));
     }else if(mode==='pve'){
       const count=m.id==='courtyard'?1:m.id==='bamboo'?2:3;
       for(let i=0;i<count;i++){

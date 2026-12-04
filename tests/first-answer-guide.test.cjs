@@ -253,6 +253,7 @@ test('after two confirmed attacks flash the end-turn control once, then return t
   assert.match(h.layer().querySelector('h2').textContent,/擊殺這隻靈獸/);
   h.event('attacked');
   assert.match(h.layer().querySelector('h2').textContent,/結束回合/);
+  assert.match(h.layer().querySelector('p').textContent,/每回合最多只能攻擊兩次/);
   h.event('ended','','new-account',{roomId:'wrong-room'});
   assert.match(h.layer().querySelector('h2').textContent,/結束回合/);
   h.event('ended');
