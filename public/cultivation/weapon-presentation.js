@@ -4,7 +4,8 @@
   'use strict';
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ids=new Set(['sword-wind','sword-flight','sword-sky','body-rock','body-dragon','body-tiger','sword-prism','sword-weave','sword-time','body-bell','body-mirror','body-gravity']);
-  const art=id=>ids.has(id)?'/assets/weapons/'+id+'-hd.webp':'';
+  const bows=new Set(['bow-cloud','bow-mountain','bow-volley','bow-star','bow-trap','bow-moon']);
+  const art=id=>bows.has(id)?'/assets/weapons/'+id+'.svg':ids.has(id)?'/assets/weapons/'+id+'-hd.webp':'';
   const count=v=>Number.isFinite(Number(v))?Math.max(0,Math.trunc(Number(v))):0;
   const fmt=v=>count(v).toLocaleString('zh-TW');
   const levelText=book=>'Lv. '+Math.max(1,Math.min(20,count(book?.level)||1));
@@ -26,7 +27,7 @@
   function identityMarkup(book,{size='small',slot}={}){
     if(!book)return '';
     const variant=['full','small','drop'].includes(size)?size:'small';
-    return '<span class="qy-weapon-identity" data-qy-weapon-size="'+variant+'">'+artMarkup(book)+'<span><strong>'+esc(book.name||'武器')+'</strong><small>'+esc(book.school==='body'?'體修':book.school==='sword'?'劍修':book.weaponType||'武器')+' · '+realmMarkup(book.tierRealm)+'</small>'+(book.level!=null?'<small>'+levelText(book)+'</small>':'')+(book.equipmentStats?'<small>攻擊 +'+fmt(book.equipmentStats.attack)+' · 生命 +'+fmt(book.equipmentStats.maxHp)+'</small>':'')+(slot===0||slot===1?'<small data-qy-weapon-slot="'+slot+'">武器'+(slot===0?'一':'二')+'</small>':'')+'</span></span>';
+    return '<span class="qy-weapon-identity" data-qy-weapon-size="'+variant+'">'+artMarkup(book)+'<span><strong>'+esc(book.name||'武器')+'</strong><small>'+esc(book.school==='body'?'體修':book.school==='sword'?'劍修':book.school==='bow'?'弓修':book.weaponType||'武器')+' · '+realmMarkup(book.tierRealm)+'</small>'+(book.level!=null?'<small>'+levelText(book)+'</small>':'')+(book.equipmentStats?'<small>攻擊 +'+fmt(book.equipmentStats.attack)+' · 生命 +'+fmt(book.equipmentStats.maxHp)+'</small>':'')+(slot===0||slot===1?'<small data-qy-weapon-slot="'+slot+'">武器'+(slot===0?'一':'二')+'</small>':'')+'</span></span>';
   }
   function mastery(book){
     const level=Math.max(1,Math.min(20,count(book?.level)||1)),current=count(book?.expInLevel),max=count(book?.expToNext);
