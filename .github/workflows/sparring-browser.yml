@@ -27,3 +27,26 @@ jobs:
           name: sparring-browser-screenshots
           path: /tmp/tactical-browser/sparring-b8-*.png
           if-no-files-found: ignore
+
+  bow-browser:
+    if: github.ref == 'refs/heads/Online'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - name: Bow progression and control regression
+        run: node --test tests/bow-weapon-*.test.cjs tests/skill-simulator.test.cjs
+      - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: All eighteen bow skills in portrait and landscape
+        run: node scripts/test-bow-simulator-browser.cjs /tmp/bow-simulator
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bow-simulator-mobile
+          path: /tmp/bow-simulator
+          if-no-files-found: ignore
