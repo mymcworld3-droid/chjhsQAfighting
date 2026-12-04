@@ -1,7 +1,7 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
-import './moyuan-story-rules.js?v=4';
-import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=3';
+import './moyuan-story-rules.js?v=5';
+import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=4';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
 const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES,UID='stage2-preview-player';
@@ -87,7 +87,7 @@ function drawFX(now){
      drawMoyuanEntrance(ctx,{at:tilePoint(d.at),cell:c,age,times:T,sprite:images[sprite],actorPlaced:d.actorPlaced,reduced:reduce.matches,viewport:{width:r.width,height:r.height}});
    }else if(f.kind==='shadow-dodge'){
      const a=tilePoint(d.from),b=tilePoint(d.to),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),nx=len?-dy/len:0,ny=len?dx/len:0;
-     const flash=Math.max(0,1-age/125),travel=Math.min(1,age/T.shadowStep),sil=blackSilhouette();
+     const flash=Math.max(0,1-age/125),travel=1,sil=blackSilhouette();
      // The body is already at the destination: only an ink silhouette remains at the origin.
      if(sil){ctx.save();ctx.globalAlpha=opacity*.88;ctx.drawImage(sil,a.x-c*.59,a.y-c*.826,c*1.18,c*1.18);ctx.restore();}
      if(len>0){
@@ -168,7 +168,13 @@ async function launchToWall(actor,hit){
  if(!reduce.matches){await anim(130,p=>{const recoil=.16*Math.sin(Math.PI*p)*(1-p);temporaryActors({[actor.uid]:{x:end.x-direction.x*recoil,y:end.y-direction.y*recoil}});});render();}
  else await wait(130);
 }
-async function teleport(dest,ms=T.teleport){const b=boss();if(!b)return;addFx('afterimage',{at:M.point(b)},T.afterimage);addFx('smoke',{at:dest},T.smokeFade);await wait(ms);Object.assign(b,dest);render();}
+async function teleport(dest,{scar=false}={}){
+ const b=boss();if(!b)return;const from=M.point(b),to=M.point(dest);
+ if(M.key(from)===M.key(to))return;
+ // The actual character snaps immediately; only the ink trace survives.
+ if(!reduce.matches)addFx('shadow-dodge',{from,to},scar?T.scar:T.shadowFade);
+ Object.assign(b,to);render();if(!reduce.matches)await wait(T.shadowStep);
+}
 async function entrance(){
  const monsters=state.actors.filter(a=>a.bot&&a.hp>0),plans=M.panicEscapePlans(state,monsters,T.escape);
  if(!reduce.matches&&plans.length)addFx('panic-escape',{plans},T.escape+320);
@@ -187,7 +193,7 @@ async function entrance(){
  advance('ready');newRound();
 }
 async function cross(){
- const h=hero(),b=boss(),to=M.near(state,b,h),from=M.point(b);addFx('trail',{from,to},T.dash+T.scar);await moveActor(b,[from,to],T.dash);
+ const h=hero(),b=boss(),to=M.near(state,b,h);await teleport(to,{scar:true});
  const hits=M.damageParts(h.maxHp,.30,2);for(let i=0;i<2;i++){addFx('slash',{at:M.point(h),dir:i?1:-1},T.slash+T.slashFade);await wait(T.slash);applyDamage(hits[i]);if(!i)await wait(T.slashGap);}
  story.warning=M.point(h);await wait(T.warning);advance('ready');newRound();
 }
@@ -201,7 +207,7 @@ async function swords(){
 }
 async function finale(){
  const h=hero();await teleport(M.front(state,boss(),h,facing));const b=boss();addFx('impact',{at:M.point(h)},T.finalHit+T.hitShake);await wait(T.finalHit);shake();await wait(T.hitStop);
- const hit=M.wallKnockback(state,h,b);await launchToWall(h,hit);await teleport(M.front(state,b,h,facing),T.follow);
+ const hit=M.wallKnockback(state,h,b);await launchToWall(h,hit);await teleport(M.front(state,b,h,facing));
  const before=h.hp;h.hp=M.finalHp(h.hp,h.maxHp);if(before>h.hp)addFx('number',{at:M.point(h),amount:before-h.hp},650);render();advance('ready');
  const cgImage=images[cg],useCG=hero().gender==='male'&&ready(cgImage);
  if(!useCG)say(hero().gender==='female'?'女主角版本 CG 尚未製作；使用立繪驗證劇情。':'正式壓牆 CG 尚未載入；使用立繪驗證劇情。');
@@ -209,7 +215,7 @@ async function finale(){
  if(useCG){const art=$('story-modal');const pending=dialogue('？？','',cg,true);$('continue').disabled=true;art.classList.add('cg-opening');await wait(T.cgHold);art.classList.add('cg-zoom');await wait(T.cgZoom);$('line').textContent=L.recognize;$('continue').disabled=false;$('continue').focus();await pending;}
  else await dialogue('？？',L.recognize,portrait);advance('ready');
  const back=M.cells(state).filter(p=>M.legal(state,p,M.ID)&&M.square(p,h)>M.square(b,h)).sort((a,c)=>M.square(a,b)-M.square(c,b)||M.manhattan(a,b)-M.manhattan(c,b))[0]||M.point(b);
- await moveActor(b,[M.point(b),back],T.back);await dialogue('？？',L.leave);addFx('smoke',{at:M.point(b)},T.depart+T.departFade);await wait(T.depart);state.actors=state.actors.filter(a=>a.uid!==M.ID);advance('ready');state.status='finished';state.winner='player';state.finishReason='story-complete';if(state.objective)state.objective.completed=true;render();say('此關已破（模擬結算；未發放獎勵）');
+ await teleport(back);await dialogue('？？',L.leave);addFx('smoke',{at:M.point(b)},T.depart+T.departFade);await wait(T.depart);state.actors=state.actors.filter(a=>a.uid!==M.ID);advance('ready');state.status='finished';state.winner='player';state.finishReason='story-complete';if(state.objective)state.objective.completed=true;render();say('此關已破（模擬結算；未發放獎勵）');
 }
 async function end(){
  if(!live())return;busy=true;refresh();say('');

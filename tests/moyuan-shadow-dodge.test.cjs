@@ -14,5 +14,15 @@ test('accepted cast keeps original geometry and resource cost, but cannot damage
 test('teleport is rendered before publishing the cast and uses a short black shadow cue',()=>{
  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage2-simulator.js'),'utf8');
  assert.match(src,/addFx\('shadow-dodge',plan,T.shadowFade\);\s*render\(\);speech\(L.dodge\);\s*if\(!reduce.matches\)await wait\(T.shadowStep\);[\s\S]*?state=next;preserveActive\(\);/);
- assert.match(src,/globalCompositeOperation='source-in';g.fillStyle='#050407'/);assert.equal(M.TIMES.shadowStep,65);
+ assert.match(src,/globalCompositeOperation='source-in';g.fillStyle='#050407'/);assert.equal(M.TIMES.shadowStep,32);
+});
+
+test('all Moyuan pursuit and retreat movements snap before the brief recovery; only the shadow travels',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage2-simulator.js'),'utf8');
+ assert.match(src,/async function teleport\(dest,\{scar=false\}=\{\}\)/);
+ assert.match(src,/Object\.assign\(b,to\);render\(\);if\(!reduce\.matches\)await wait\(T\.shadowStep\)/);
+ assert.match(src,/await teleport\(to,\{scar:true\}\)/);
+ assert.match(src,/await teleport\(back\)/);
+ assert.doesNotMatch(src,/await moveActor\(b,/);
+ assert.match(src,/travel=1,sil=blackSilhouette/);
 });

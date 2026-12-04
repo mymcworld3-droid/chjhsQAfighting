@@ -5,7 +5,7 @@
 "use strict";
 const ID="story-moyuan";
 const LINES=Object.freeze({intro:["現在的青雲宗都只剩這種貨色了嗎。","你是誰！？","我沒有必要跟死人自我介紹。"],wrong:"連基本的充能都做不到嗎？哈哈",dodge:"太慢了。",run:"想跑？",recognize:"…",leave:"哼。算你好運，我們以後還會再見面的"});
-const TIMES=Object.freeze({escape:1200,entrance:700,smokeSpread:600,smokeFade:1000,dodge:180,shadowStep:65,shadowFade:420,afterimage:450,dash:350,trail:1200,scar:1800,slash:220,slashGap:100,slashFade:800,warning:250,teleport:150,swordGap:35,swordFlight:450,swordFade:1200,hitShake:200,finalHit:200,hitStop:80,knockback:300,follow:120,cgIn:250,cgHold:1000,cgZoom:1200,back:400,depart:600,departFade:1200});
+const TIMES=Object.freeze({escape:1200,entrance:700,smokeSpread:600,smokeFade:1000,dodge:180,shadowStep:32,shadowFade:420,afterimage:450,dash:350,trail:1200,scar:1800,slash:220,slashGap:100,slashFade:800,warning:250,teleport:150,swordGap:35,swordFlight:450,swordFade:1200,hitShake:200,finalHit:200,hitStop:80,knockback:300,follow:120,cgIn:250,cgHold:1000,cgZoom:1200,back:400,depart:600,departFade:1200});
 const key=p=>p.x+","+p.y;
 const square=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 const manhattan=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
