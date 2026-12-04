@@ -2,6 +2,8 @@ import {drawBattleBackground} from './battle-background.js?v=20261130-background
 import './battle-presentation.js';
 import './weapon-effects.js?v=20261202-time-straight-v1';
 import './weapon-geometry.js';
+import './bow-weapon-catalog.js';
+import './bow-weapon-rules.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js?v=20261129-skill-balance-v2';
 import './manual-rules.js?v=20261129-skill-balance-v2';
