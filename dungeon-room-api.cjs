@@ -77,6 +77,7 @@ const publicRoom=(roomId,room,at=Date.now(),viewerUid='')=>({
   // never the secret map seed or server-side patrol/decision internals.
   ...(room.weaponObjects?{weaponObjects:room.weaponObjects}:{}),
   ...(room.bowState?{bowState:room.bowState}:{}),
+  ...(Array.isArray(room.bowEvents)?{bowEvents:room.bowEvents.slice(-16)}:{}),
   ...(Array.isArray(room.gravityEvents)?{gravityEvents:room.gravityEvents.slice(-16)}:{}),
   enemies:Array.isArray(room.enemies)?room.enemies.map(e=>({
     id:e.id,name:e.name,kind:e.kind,position:e.position,
@@ -693,6 +694,7 @@ function createHandler({
           const next={...outcome.room,revision:current.revision+1};
           if(outcome.transitioned&&evolved.weaponObjects)next.weaponObjects=WeaponObjects.finish(evolved.weaponObjects);
           if(outcome.transitioned&&evolved.gravityEvents)next.gravityEvents=[];
+          if(outcome.transitioned&&evolved.bowState){next.bowState={zones:[],marks:[]};next.bowEvents=[];}
           tx.update(roomRef,{
             ...(delta||{}),members:next.members,
             bossPortalReady:next.bossPortalReady,
@@ -700,6 +702,7 @@ function createHandler({
               dungeonArena:'boss',bossEncounter:next.bossEncounter,
               ...(next.weaponObjects?{weaponObjects:next.weaponObjects}:{}),
               ...(next.gravityEvents?{gravityEvents:next.gravityEvents}:{}),
+              ...(next.bowState?{bowState:next.bowState,bowEvents:next.bowEvents||[]}:{}),
               enemies:next.enemies,battleAppliedTick:next.battleAppliedTick,
               battleAppliedAtMs:next.battleAppliedAtMs
             }:{}),
@@ -919,7 +922,7 @@ function createHandler({
                 }:{})};
               startingMembers[id]={...trustedMember,...Skills.initialCombatLoadout(trustedMember,manualByUid[id].manual)};
             }
-            const clockState={...initialClock(at),...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]}}:{})};
+            const clockState={...initialClock(at),...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]},bowEvents:[]}:{})};
             const objectives=Objectives.spawn(map,initialEnemies(map));
             const enemyState={enemyAiVersion:ENEMY_AI_VERSION,
               enemies:objectives.enemies,dungeonProgress:objectives.progress};
@@ -955,7 +958,7 @@ function createHandler({
             }));
           const clockState={battleClockVersion:null,battleStartedAtMs:null,
             battleAppliedTick:0,battleAppliedAtMs:null,assembledAtMs:null,
-            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]}}:{})};
+            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]},bowEvents:[]}:{})};
           const next={...room,status:'waiting',...clockState,members,
             revision:room.revision+1};
           tx.update(roomRef,{status:'waiting',...clockState,members,
@@ -999,7 +1002,7 @@ function createHandler({
           const codeSnap=await tx.get(codeRef);
           const cleared={battleClockVersion:null,battleStartedAtMs:null,
             battleAppliedTick:0,battleAppliedAtMs:null,assembledAtMs:null,
-            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]}}:{})};
+            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]},bowEvents:[]}:{})};
           const next={...room,status:'closed',closedAtMs:at,...cleared,
             revision:room.revision+1};
           tx.update(roomRef,{status:'closed',closedAtMs:at,...cleared,
