@@ -1,0 +1,75 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const G=require('../public/cultivation/weapon-geometry.js');
+const C=require('../public/cultivation/bow-weapon-catalog.js');
+const B=require('../public/cultivation/bow-weapon-rules.js');
+const skill=id=>C.BY_SKILL[id];
+const p=(x,y)=>({x,y});
+const board=(walls=[])=>({width:12,height:12,blocked:q=>walls.some(w=>G.key(w)===G.key(q))});
+const actor=(uid,x,y,team='enemy')=>({uid,position:p(x,y),hp:100,team});
+test('private catalog: 6 bows, 18 unique skill IDs and ordinary unlock thresholds',()=>{
+  assert.equal(C.RELEASED,false);assert.equal(C.BOOKS.length,6);
+  assert.equal(Object.keys(C.BY_SKILL).length,18);
+  for(const b of C.BOOKS)assert.deepEqual(b.skills.map(s=>s.levelRequired),[1,5,10]);
+});
+test('piercing ray excludes two near tiles and does not hit walls',()=>{
+  const plan=B.selected(board([p(3,4)]),p(1,4),skill('bow-cloud-pierce'),p(6,4));
+  assert.deepEqual(plan.cells,[p(4,4),p(5,4),p(6,4)]);
+  assert.equal(B.selected(board(),p(1,4),skill('bow-cloud-pierce'),p(3,4)),null);
+  assert.equal(B.selected(board([p(3,4)]),p(1,4),skill('bow-star-pull'),p(6,4)),null);
+});
+test('diamond is 13 cells; six hits share total power',()=>{
+  const sk=skill('bow-cloud-rain'),plan=B.selected(board(),p(1,5),sk,p(5,5));
+  assert.equal(plan.cells.length,13);
+  const hits=B.hitIntents(plan,sk,p(1,5),[actor('e',5,5)]);
+  assert.equal(hits.length,6);assert.ok(Math.abs(hits.reduce((s,h)=>s+h.power,0)-1.6)<1e-10);
+});
+test('fan applies slow and stamina loss only once per target',()=>{
+  const sk=skill('bow-volley-ten'),plan=B.selected(board(),p(2,5),sk,p(5,5));
+  assert.equal(plan.cells.length,9);
+  const hits=B.hitIntents(plan,sk,p(2,5),[actor('e',5,5)]);
+  assert.equal(hits.length,10);
+  assert.equal(hits.reduce((s,h)=>s+(h.staminaLoss||0),0),1);
+  assert.equal(hits.filter(h=>h.slow).length,1);
+});
+test('pull picks closest target and stops before wall or occupied cell',()=>{
+  const sk=skill('bow-star-pull'),a=actor('p',1,5,'player'),e=actor('e',5,5),f=actor('f',6,5);
+  const plan=B.selected(board(),a.position,sk,p(6,5));
+  assert.deepEqual(B.hitIntents(plan,sk,a.position,[f,e]).map(h=>h.uid),['e']);
+  assert.deepEqual(B.moveIntents(board(),plan,sk,a,[f,e],[a,e,f]),[{uid:'e',from:p(5,5),to:p(3,5)}]);
+  assert.deepEqual(B.displacement(board([p(3,5)]),e,[a,e],p(-1,0),2),p(4,5));
+  assert.deepEqual(B.displacement(board(),e,[a,e,actor('b',4,5)],p(-1,0),2),p(5,5));
+});
+test('trap ignores forced movement, stops one voluntary step and disappears',()=>{
+  const sk=skill('bow-trap-single'),origin=p(1,5),plan=B.selected(board(),origin,sk,p(4,5));
+  const state=B.install(B.fresh(),plan,sk,{owner:'p',team:'player',castId:'c1',attack:450,origin});
+  const args={actor:actor('e',5,5),from:p(5,5),to:p(4,5)};
+  assert.equal(B.enter(state,{...args,forced:true}).events.length,0);
+  const result=B.enter(state,args);assert.equal(result.stop,true);assert.equal(result.events.length,1);
+  assert.equal(B.enter(result.state,args).events.length,0);
+  assert.equal(B.expireOwner(B.expireOwner(state,'p'),'p').zones.length,0);
+});
+test('line damage is not repeated on initially hit enemies; movement tax remains',()=>{
+  const sk=skill('bow-trap-line'),origin=p(1,5),plan=B.selected(board(),origin,sk,p(5,5));
+  const s=B.install(B.fresh(),plan,sk,{owner:'p',team:'player',castId:'c2',attack:450,origin,initialHitIds:['e']});
+  const result=B.enter(s,{actor:actor('e',4,5),from:p(4,5),to:p(5,5)});
+  assert.equal(result.events.length,0);assert.equal(result.extraMoveCost,1);
+});
+test('field includes 25 tiles; entry and exit trigger once per enemy',()=>{
+  const sk=skill('bow-trap-field'),origin=p(1,5),plan=B.selected(board(),origin,sk,p(5,5));
+  assert.equal(plan.cells.length,25);
+  const s=B.install(B.fresh(),plan,sk,{owner:'p',team:'player',castId:'c3',attack:450,origin});
+  const args={actor:actor('e',7,5),from:p(7,5),to:p(8,5)};
+  const result=B.enter(s,args);assert.equal(result.stop,true);assert.equal(result.events[0].power,1);
+  assert.equal(B.enter(result.state,args).events.length,0);
+});
+test('moon mark gives 210% at eight tiles; guard triggers once from outside',()=>{
+  const origin=p(1,5),sk=skill('bow-moon-distance'),e=actor('e',9,5);
+  const state=B.applyMark(B.fresh(),'p','e',2);
+  const plan=B.selected(board(),origin,sk,e.position);
+  const h=B.hitIntents(plan,sk,origin,[e],{state,owner:'p'})[0];
+  assert.ok(Math.abs(h.power-2.1)<1e-10);assert.equal(h.consumeMark,true);
+  const guard=skill('bow-moon-guard');
+  const s=B.install(state,B.selected(board(),origin,guard,origin),guard,{owner:'p',team:'player',castId:'c4',attack:450,origin});
+  const result=B.enter(s,{actor:e,from:p(4,5),to:p(3,5),board:board()});
+  assert.equal(result.events[0].push,1);assert.equal(result.state.zones.length,0);
+});
