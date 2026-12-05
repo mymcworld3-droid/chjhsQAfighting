@@ -176,7 +176,7 @@ async function rescue(){
  sisterCell=landing;
  await fxFrame(TIMES.raise,t=>{const p=center(),size=c();formation(p,size,1,1-t*.45);blades(p,size,opening,out3(t)*.65,inOut(t),remaining.map(tilePoint));});
  await Promise.race([entranceReady,wait(180)]);
- await dialogue([['沈清霜','還不退下？']],{entranceCG:true});
+ await dialogue([['沈清霜','誰准你們動我青雲宗的人？'],['玩家','……大師姐！？'],['沈清霜','退後。剩下的，交給我。']],{entranceCG:true});
  await fxFrame(TIMES.flee,t=>{const p=center(),size=c();formation(p,size,1,.55);blades(p,size,opening,.65,1,remaining.map(tilePoint));poseEnemies(a=>a.bot?retreatPose(a,h,t,state.width,state.height,'flee'):a);});
  // Escaped, not killed: no defeat animation or extra kill credit.
  renderer.storyActorPose=null;
