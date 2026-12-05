@@ -232,6 +232,10 @@
         moveText:m.trackingAttack?'普通移動最多一格；穿刺突進另有合法技能位移。':m.dungeonSkills.some(sk=>sk.shape==='charge')?'普通移動最多一格；衝撞沿鎖定路徑逐格推動修士。':'普通移動最多一格。',
         tip:sk.warning==='locked'?'離開已顯示的危險格，或成功擊退打斷蓄勢。'+(m.dungeonResistanceEvery?'重甲可週期性抵消一格擊退。':''):'避開合法攻擊線或射程，或成功擊退打斷蓄勢。'};
     }
+    if(m.escapeHunt===true&&!m.trackingAttack&&!m.boss){
+      const steps=Math.min(4,Math.max(3,profile.move.steps+1));
+      return {...profile,move:{...profile.move,steps},moveText:'狂暴追擊：每回合最多 '+steps+' 格；攻擊後仍可追近。'};
+    }
     if(!m.trackingAttack)return profile;
     return {...profile,name:m.name,attackName:m.weaponDungeonLord?'尖峰崩裂':'追蹤落石',
       attack:{shape:'blast',range:m.weaponDungeonLord?4:3,radius:m.weaponDungeonLord?1:0,sight:false,power:1},
@@ -1758,7 +1762,7 @@
       const distance=p=>Math.min(...footprint({...m,...p}).map(c=>dist(c,hero)));
       queue.sort((a,b)=>distance(a)-distance(b)||dist(origin,a)-dist(origin,b));
       let p=queue[0],route=[];while(p){route.unshift(p);p=parents.get(key(p));}
-      return route.slice(0,2);
+      return route.slice(0,1+(m.escapeHunt===true&&m.boss?Math.max(1,Math.floor(3/(1+(m.slow||0)))):1));
     }
     if((m.role==='guard'||m.role==='patrol')&&m.home&&dist(m.home,hero)>(m.role==='guard'?4:5))hero=m.home;
     const profile=monsterProfileFor(m),move=profile.move,budget=Math.floor(move.steps/(1+(m.slow||0))),origin={x:m.x,y:m.y};
@@ -1802,6 +1806,7 @@
     const dx=Math.abs(hero.x-center.x)>=Math.abs(hero.y-center.y)?(hero.x<center.x?-1:1):0;
     const dy=dx?0:(hero.y<center.y?-1:1),side={x:-dy,y:dx};
     const cells=[];let name='',slow=false;
+    const hunt=m.escapeHunt===true;
     const add=p=>{if(!covers(m,p)&&!blocked(s,p))cells.push(p);};
     if(m.bossKind==='vine'){
       name=alternate?'藤蔓封鎖':'纏根突襲';slow=true;
@@ -1816,12 +1821,12 @@
         add({x:edge.x+dx*depth+side.x*offset,y:edge.y+dy*depth+side.y*offset});
     }else if(alternate){
       name='直線衝擊';const edge=dx?{x:dx>0?m.x+1:m.x,y:m.y}:{x:m.x,y:dy>0?m.y+1:m.y};
-      for(let lane=0;lane<2;lane++)for(let depth=1;depth<=(phase===2?5:4);depth++){
+      for(let lane=0;lane<2;lane++)for(let depth=1;depth<=(hunt?5:phase===2?5:4);depth++){
         const p={x:edge.x+dx*depth+(dy?lane:0),y:edge.y+dy*depth+(dx?lane:0)};
         if(blocked(s,p))break;add(p);
       }
     }else{
-      name='震地';const radius=phase===2?2:1;
+      name='震地';const radius=hunt||phase===2?2:1;
       for(let y=m.y-radius;y<m.y+2+radius;y++)for(let x=m.x-radius;x<m.x+2+radius;x++)add({x,y});
     }
     return {phase,cells:[...new Map(cells.map(p=>[key(p),p])).values()],name,slow};
@@ -2029,6 +2034,17 @@
     }
     m.intent=dungeonIntent(s,m,hero);
   }
+  // Stage 3 preview opts in explicitly; normal trial and dungeon actors are unchanged.
+  function escapeFollow(s,m,hero,steps){
+    if(m.escapeHunt!==true||!alive(m)||!alive(hero))return;
+    const route=monsterRoute(s,m,hero),profile=monsterProfileFor(m);
+    const jump=!m.boss&&['leap','hop','fly','teleport'].includes(profile.move.kind);
+    // A follow-up is shorter than a normal pursuit, even for flying units.
+    const short=jump?route.filter((p,i)=>i===0||dist(route[0],p)<=steps):route.slice(0,steps+1);
+    if(short.length<2)return;
+    if(s.bowState?.zones?.length&&bow())bowWalk(s,m,short,short.slice(1).reduce((sum,p,i)=>sum+Math.max(1,dist(short[i],p)),0),false,jump?profile.move.kind:'dash');
+    else{Object.assign(m,short.at(-1));motion(s,m,short,jump?profile.move.kind:'dash',m.name+'追擊');}
+  }
   function monsterTurn(s,m,hero){
     if(demonSafe(s,hero))return;
     if(soloDungeonBeast(s,m))return weaponDungeonMonsterTurn(s,m,hero);
@@ -2067,12 +2083,12 @@
         const d=attackDirection({x:m.x+.5,y:m.y+.5},intent.target),route=[point(m)];
         for(let i=0;d&&i<2;i++){const p={x:m.x+d.x,y:m.y+d.y};if(!canOccupy(s,m,p))break;Object.assign(m,p);route.push(point(m));}
         motion(s,m,route,'dash',m.name+'向前衝撞');
-      }
+      }else escapeFollow(s,m,hero,2);
       return;
     }
     if(m.boss){
       const route=monsterRoute(s,m,hero),end=route.at(-1);
-      if(route.length>1){if(s.bowState?.zones?.length&&bow())bowWalk(s,m,route,route.length-1);else{m.x=end.x;m.y=end.y;motion(s,m,route,'walk',m.name+'逼近');}}
+      if(route.length>1){if(s.bowState?.zones?.length&&bow())bowWalk(s,m,route,route.length-1);else{m.x=end.x;m.y=end.y;motion(s,m,route,m.escapeHunt===true?'dash':'walk',m.name+'逼近');}}
       else log(s,m.name+'觀察戰局','wait',{actor:m.uid,animation:{kind:'guard'}});
       return;
     }
@@ -2101,7 +2117,7 @@
       if(alive(m)&&['pounce','dive'].includes(intent.shape)){
         const spots=area(s,intent.target,1).filter(p=>!demonSafe(s,p)&&!movementBlocked(s,p)&&!at(s,p)).sort((a,b)=>dist(a,intent.target)-dist(b,intent.target)||dist(m,a)-dist(m,b));
         if(spots[0]){const origin=point(m);m.x=spots[0].x;m.y=spots[0].y;motion(s,m,[origin,point(m)],intent.shape==='dive'?'fly':'leap');}
-      }
+      }else if(intent.shape!=='charge')escapeFollow(s,m,hero,2);
       return;
     }
     if(intent?.kind==='stagger'||intent?.kind==='wait'){
