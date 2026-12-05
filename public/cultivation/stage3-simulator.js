@@ -1,0 +1,124 @@
+import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
+import {STORY_CHARACTERS} from './story/story-scripts.js';
+import {storyDialogueStyles,storyDialogueMarkup} from './story/story-dialogue.js?v=1';
+import {createStoryTextGate} from './story/story-text-gate.js?v=1';
+const R=globalThis.QATactical,UID='stage3-preview-player',TOTAL=4;
+const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+const sister='./'+STORY_CHARACTERS.shen.image;
+const art=new Image();art.src=sister;art.decoding='async';
+const style=document.createElement('style');style.textContent=storyDialogueStyles('#story-modal');document.head.append(style);
+let state,renderer,rounds=0,phase='opening',mode='move',serial=0,locked=false,nextLine=null,gate=null;
+const hero=()=>state.actors[0],enemies=()=>state.actors.filter(a=>a.bot&&R.alive(a));
+const say=t=>{$('message').textContent=t;};
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const live=()=>phase==='playing'&&!locked&&!renderer?.isAnimating&&state.status==='active';
+const tilePoint=p=>({x:renderer.ox+(p.x+.5)*renderer.cell,y:renderer.oy+(p.y+.5)*renderer.cell});
+function refresh(){
+ if(!state)return;const h=hero(),disabled=!live();
+ $('round').textContent=phase==='won'?'逃脫成功':phase==='lost'?'逃脫失敗':phase==='rescue'?'劇情演出':'第 '+Math.min(TOTAL,rounds+1)+' 回合';
+ $('progress').textContent='已存活 '+rounds+' / '+TOTAL+' 回合';$('survival').value=rounds;
+ $('actor-status').textContent='體力 '+h.stamina+' / '+R.LIMITS.stamina+' · 出手 '+h.attacks+' / '+R.attackLimit(h);
+ $('hp').textContent='生命 '+h.hp+' / '+h.maxHp;
+ for(const id of ['move','attack','correct','wrong','skill','end'])$(id).disabled=disabled;
+ $('correct').disabled=$('wrong').disabled=disabled||h.questions>=R.LIMITS.questions;
+ for(const id of ['reset','seed','gender','reset-view'])$(id).disabled=locked||renderer.isAnimating||phase==='rescue'||phase==='opening';
+ $('move').setAttribute('aria-pressed',String(mode==='move'));$('attack').setAttribute('aria-pressed',String(mode==='attack'));
+}
+function render(){renderer.update(state,UID,mode==='attack'?($('skill').value==='basic'?'attack':'manual:'+$('skill').value):'move',null);refresh();}
+function setMode(m){if(!live())return;mode=m;render();}
+function openCells(s,a){const h=s.actors[0],cells=[];for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){
+ const p={x,y};if(R.footprint({...a,...p}).every(q=>R.inside(s,q))&&R.canOccupy(s,a,p)&&R.dist(p,h)>=3)cells.push(p);
+ }return cells.sort((a,b)=>R.dist(b,h)-R.dist(a,h)||a.y-b.y||a.x-b.x);}
+function spawn(s,uid,giant=false){
+ const h=s.actors[0],template=s.actors.find(a=>a.bot&&!a.boss);
+ const a=R.actor({uid,bot:true,team:'monster',name:giant?'狂暴巨獸':template?.name||'狂暴靈獸',species:giant?8:template?.species??0,level:3,role:'chase',
+ atk:Math.round(h.atk*(giant?.95:.48)),maxHp:Math.round(h.atk*(giant?10:2.2)),...(giant?{boss:true,bossKind:'rock'}:{})},{x:0,y:0});
+ let p=openCells(s,a)[0];if(!p&&giant){delete a.boss;delete a.bossKind;delete a.footprint;a.trackingAttack=true;p=openCells(s,a)[0];}
+ if(!p)return false;Object.assign(a,p);s.actors.push(a);return true;
+}
+function reset(){
+ if(locked||renderer?.isAnimating||phase==='rescue')return;
+ gate?.stop();nextLine=null;$('story-modal').hidden=true;ctx.clearRect(0,0,overlay.width,overlay.height);
+ rounds=0;mode='move';phase='opening';locked=true;$('skill').value='basic';
+ state=R.create({id:'stage3-preview-'+(++serial),mode:'pve',players:[{uid:UID,name:'修士',gender:$('gender').value,atk:200,maxHp:1000}],trial:{stage:3,seed:$('seed').value.trim()||'stage-3-preview',layoutVersion:4}});
+ // Escape is simulator-only. The shared engine still resolves actual moves,
+ // attacks and deaths; no elimination victory or answer prerequisite applies.
+ state={...state,trial:{...state.trial,mode:'escape'},objective:{type:'escape',rounds:TOTAL,completedRounds:0,completed:false},pveMetrics:{...state.pveMetrics,mode:'escape'}};
+ for(let i=0;i<2;i++)spawn(state,'escape-initial-'+i);
+ R.prepareIntents(state);$('stage-title').textContent=state.trial.title+' · 絕境逢生';
+ render();renderer.resetView();say('存活四個完整回合，不必擊敗所有靈獸。');
+ void opening();
+}
+async function opening(){try{await dialogue([['玩家','不是吧……還來！？'],['玩家','以我現在的實力，根本不可能打得過牠們……'],['玩家','只能先想辦法活下來了！']]);phase='playing';}
+ finally{locked=false;render();}}
+function dialogue(lines){return (async()=>{renderer.setPaused(true);try{for(let i=0;i<lines.length;i++){
+ const [who,line]=lines[i],modal=$('story-modal'),isPlayer=who==='玩家';modal.className='story-modal'+(isPlayer?' player':'');
+ modal.querySelector('.story-dialogue')?.remove();modal.insertAdjacentHTML('beforeend',storyDialogueMarkup({speaker:who,text:'',index:i+1,total:lines.length,nextLabel:i+1===lines.length?'繼續':'下一句',hint:'請閱讀劇情…'}));
+ $('portrait').src=isPlayer?'./assets/story/characters/player-'+hero().gender+'-determined.png':sister;$('portrait').alt=isPlayer?'修士':'沈清霜';
+ const text=modal.querySelector('.story-text'),next=modal.querySelector('.story-next'),hint=modal.querySelector('.story-actions-left span:last-child');
+ text.setAttribute('aria-label',line);next.disabled=true;modal.hidden=false;
+ await new Promise(resolve=>{gate=createStoryTextGate({write:t=>{text.textContent=t;},reduced:reduced.matches,onStatus:p=>{next.disabled=p!=='ready';hint.textContent=p==='ready'?'點擊任意處 / Enter / Space':'請閱讀劇情…';if(p==='ready')next.focus({preventScroll:true});}});
+ nextLine=()=>{if(gate.consume()){nextLine=null;resolve();}};next.onclick=()=>nextLine?.();gate.play(line);});
+ }}finally{$('story-modal').hidden=true;nextLine=null;renderer.setPaused(false);}})();}
+$('story-modal').onclick=e=>{if(!e.target.closest('button'))nextLine?.();};
+document.addEventListener('keydown',e=>{if(nextLine&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)nextLine();}},true);
+function charge(correct){if(!live())return;try{state=R.answer(state,UID,correct);say('');render();}catch(e){say(e.message);}}
+function tile(p){if(!live())return;try{const id=$('skill').value,cmd=mode==='move'?{type:'move',...p}:id==='basic'?{type:'attack',...p}:{type:'manual',skillId:id,...p};
+ const previous=state.turn;state=R.apply(state,UID,cmd);say('');render();if(state.turn>previous||hero().hp<=0)void finishTurn(previous);
+ }catch(e){say(e.message);}}
+async function settle(){while(renderer.isAnimating)await wait(45);}
+async function finishTurn(previous){
+ locked=true;refresh();try{
+ await settle();
+ if(hero().hp<=0||state.status==='finished'&&state.winner==='monster'){phase='lost';say('逃脫失敗。重置戰場即可重新挑戰。');return;}
+ if(state.turn<=previous)return;
+ rounds=Math.min(TOTAL,rounds+1);
+ state={...state,objective:{...state.objective,completedRounds:rounds}};
+ if(rounds===TOTAL){phase='rescue';render();await rescue();return;}
+ // Reinforcements appear only after the completed enemy turn. Each new
+ // enemy receives a normal telegraph before it can deal any damage.
+ const next=structuredClone(state);
+ if(rounds===1)spawn(next,'escape-giant',true);
+ if(rounds===2){spawn(next,'escape-wave-0');spawn(next,'escape-wave-1');}
+ if(rounds===3&&!enemies().length)spawn(next,'escape-last');
+ R.prepareIntents(next);next.revision++;state=next;mode='move';
+ say(['','狂暴巨獸加入戰場！注意警示範圍。','更多靈獸逼近，利用地形拉開距離。','最後一回合，撐過這次敵方行動！'][rounds]);render();
+ }catch(e){phase='error';say('演出中斷：'+e.message+'。請重置戰場。');console.error(e);}
+ finally{locked=false;render();}
+}
+async function end(){if(!live())return;const previous=state.turn;try{state=R.apply(state,UID,{type:'end'});render();await finishTurn(previous);}catch(e){say(e.message);}}
+function fxFrame(duration,draw){return new Promise(resolve=>{const start=performance.now();function tick(now){
+ const rect=overlay.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
+ if(overlay.width!==w||overlay.height!==h){overlay.width=w;overlay.height=h;}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
+ const t=reduced.matches?1:Math.min(1,(now-start)/duration);draw(t,rect.width,rect.height);if(t<1)requestAnimationFrame(tick);else resolve();
+ }requestAnimationFrame(tick);});}
+function beam(a,b,alpha,width){ctx.save();ctx.globalAlpha=Math.max(0,alpha);ctx.lineCap='round';ctx.shadowBlur=16;ctx.shadowColor='#72f5ce';
+ for(const [w,color] of [[width,'#36bfa4'],[width*.4,'#b8ffea'],[width*.12,'#ffffff']]){ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,w);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}ctx.restore();}
+function sword(x,y,angle,length,alpha){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=alpha;ctx.shadowBlur=12;ctx.shadowColor='#8fffe1';ctx.fillStyle='#c4ffea';ctx.beginPath();ctx.moveTo(length*.55,0);ctx.lineTo(-length*.28,-length*.065);ctx.lineTo(-length*.42,0);ctx.lineTo(-length*.28,length*.065);ctx.closePath();ctx.fill();ctx.strokeStyle='#d8fff0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-length*.3,-length*.14);ctx.lineTo(-length*.3,length*.14);ctx.stroke();ctx.restore();}
+async function rescue(){
+ const h=hero(),remaining=enemies(),giant=remaining.find(a=>a.uid==='escape-giant'),normal=remaining.filter(a=>a!==giant);
+ say('一道青色劍光劃破戰場！');
+ // The player has already survived four real enemy turns. The last
+ // cinematic strike is intercepted and cannot take additional HP.
+ await fxFrame(700,(t,w,height)=>{const p=tilePoint(h),a={x:-w*.1,y:p.y+height*.18},b={x:p.x+(w*.95-p.x)*Math.min(1,t*2),y:p.y-height*.22};beam(a,b,Math.sin(Math.PI*t),renderer.cell*.7);});
+ await dialogue([['沈清霜','誰准你們動我青雲宗的人？'],['玩家','……大師姐！？'],['沈清霜','退後。剩下的，交給我。']]);
+ const origin=()=>{const p=tilePoint(h);return{x:p.x-renderer.cell*.7,y:p.y-renderer.cell*.65};};
+ say('青霄御劍訣・萬劍歸一');
+ await fxFrame(1500,(t)=>{const p=origin(),r=renderer.cell*(.6+Math.min(1,t*3)*1.3),fade=Math.min(1,t*5)*(1-Math.max(0,t-.84)/.16);
+ ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle='#8ff5d0';ctx.lineWidth=2;for(const radius of [r,r*.8]){ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.stroke();}ctx.restore();
+ for(let i=0;i<12;i++){const angle=i*Math.PI/6+t*.8,from={x:p.x+Math.cos(angle)*r,y:p.y+Math.sin(angle)*r},target=normal.length?tilePoint(normal[i%normal.length]):{x:p.x+Math.cos(angle)*r*2,y:p.y+Math.sin(angle)*r*2},f=Math.max(0,Math.min(1,(t-.46-i*.012)*3));const x=from.x+(target.x-from.x)*f,y=from.y+(target.y-from.y)*f;sword(x,y,Math.atan2(target.y-from.y,target.x-from.x),renderer.cell*1.1,Math.max(0,fade));}
+ });
+ state={...state,actors:state.actors.map(a=>normal.some(n=>n.uid===a.uid)?{...a,hp:0,intent:null}:a)};render();
+ if(giant){await fxFrame(950,(t)=>{const a=origin(),b=tilePoint({x:giant.x+(giant.footprint?.width||1)/2-.5,y:giant.y+(giant.footprint?.height||1)/2-.5});beam(a,b,Math.sin(Math.PI*t),renderer.cell*1.2);});}
+ state={...state,actors:state.actors.map(a=>a.bot?{...a,hp:0,intent:null}:a),objective:{...state.objective,completed:true},status:'finished',winner:h.team,finishReason:'escape'};
+ ctx.clearRect(0,0,overlay.width,overlay.height);render();
+ await dialogue([['沈清霜','還能站起來嗎？'],['玩家','大師姐！妳再晚一點來，就見不到我了！'],['沈清霜','還有力氣抱怨，看來傷得不重。'],['沈清霜','把手給我。'],['沈清霜','不過，能撐到現在……做得不錯。'],['玩家','欸？師姐剛剛是在誇我嗎？'],['沈清霜','再多說一句，就自己走回宗門。'],['沈清霜','等等……你身上的劍氣是哪來的？'],['玩家','剛才我遇到了一個戴著面具的黑衣人……'],['沈清霜','先回宗門。這件事，路上慢慢說。']]);
+ phase='won';say('逃脫成功 · 已存活 4 / 4 回合。');
+}
+const catalog=globalThis.QAManuals.BOOKS.filter(b=>b.tierRealm==='煉氣').flatMap(b=>b.skills).filter(s=>s.range>0&&['line','slash','cross','area','dash-cleave','cone','pierce','sweep','sword-array'].includes(s.kind));
+$('skill').add(new Option('普通攻擊','basic'));for(const s of catalog)$('skill').add(new Option(s.name,s.id));
+$('skill').onchange=()=>{if(!live())return;const id=$('skill').value;state={...state,actors:state.actors.map(a=>a.uid===UID?{...a,manualSkills:id==='basic'?[]:[id],manualSkillLevels:id==='basic'?{}:{[id]:20}}:a)};setMode('attack');};
+$('move').onclick=()=>setMode('move');$('attack').onclick=()=>setMode('attack');$('correct').onclick=()=>charge(true);$('wrong').onclick=()=>charge(false);$('end').onclick=end;$('reset').onclick=reset;$('reset-view').onclick=()=>renderer.resetView();
+renderer=new TacticalRenderer(canvas,tile,refresh,undefined,undefined,'.');reset();
+window.addEventListener('pagehide',()=>{gate?.stop();renderer.destroy();},{once:true});
