@@ -7,7 +7,7 @@ const PACK=[2,0,3,4,7,12];
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const sister='./'+STORY_CHARACTERS.shen.image;
-const art=new Image();art.src=sister;art.decoding='async';
+const art=new Image();art.decoding='async';art.src='./assets/story/characters/shen-battle.webp?v=1';
 const style=document.createElement('style');style.textContent=storyDialogueStyles('#story-modal');document.head.append(style);
 let state,renderer,rounds=0,phase='opening',mode='move',serial=0,locked=false,nextLine=null,gate=null;
 const hero=()=>state.actors[0],enemies=()=>state.actors.filter(a=>a.bot&&R.alive(a));
@@ -111,7 +111,7 @@ async function finishTurn(previous){
 }
 async function end(){if(!live())return;const previous=state.turn;try{state=R.apply(state,UID,{type:'end'});render();await finishTurn(previous);}catch(e){say(e.message);}}
 let sisterCell=null;
-function drawSister(){if(!sisterCell)return;const p=tilePoint(sisterCell),c=renderer.cell;ctx.save();ctx.shadowBlur=c*.45;ctx.shadowColor='#7af5d4';if(art.complete&&art.naturalWidth){const h=c*1.65,w=h*art.naturalWidth/art.naturalHeight;ctx.drawImage(art,p.x-w/2,p.y+c*.46-h,w,h);}else{ctx.fillStyle='#a9f5df';ctx.beginPath();ctx.arc(p.x,p.y,c*.28,0,Math.PI*2);ctx.fill();}ctx.restore();}
+function drawSister(){if(!sisterCell)return;const p=tilePoint(sisterCell),c=renderer.cell;ctx.save();ctx.beginPath();ctx.ellipse(p.x,p.y+c*.18,c*.28,c*.12,0,0,Math.PI*2);ctx.fillStyle='#0005';ctx.fill();ctx.beginPath();ctx.ellipse(p.x,p.y+c*.15,c*.34,c*.2,0,0,Math.PI*2);ctx.strokeStyle='#a2d8c4';ctx.lineWidth=1.5;ctx.stroke();if(art.complete&&art.naturalWidth){const size=c*1.18;ctx.drawImage(art,p.x-size/2,p.y-size*.76,size,size);}else{ctx.fillStyle='#a9f5df';ctx.beginPath();ctx.arc(p.x,p.y,c*.24,0,Math.PI*2);ctx.fill();}ctx.restore();}
 function fxFrame(duration,draw){return new Promise(resolve=>{const start=performance.now();function tick(now){
  const rect=overlay.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
  if(overlay.width!==w||overlay.height!==h){overlay.width=w;overlay.height=h;}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
