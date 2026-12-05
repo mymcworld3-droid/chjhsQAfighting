@@ -28,11 +28,11 @@ function refresh(){
 }
 function render(){renderer.update(state,UID,mode==='attack'?($('skill').value==='basic'?'attack':'manual:'+$('skill').value):'move',null);refresh();}
 function setMode(m){if(!live())return;mode=m;render();}
-function openCells(s,a,entry){
- const h=s.actors[0],cells=[],targetDistance=a.boss?4:4;
+function openCells(s,a,entry,minDistance=3){
+ const h=s.actors[0],cells=[],targetDistance=4;
  for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){
   const p={x,y},foot=R.footprint({...a,...p}),distance=Math.min(...foot.map(q=>R.dist(q,h)));
-  if(distance<3||!R.canOccupy(s,a,p))continue;
+  if(distance<minDistance||!R.canOccupy(s,a,p))continue;
   const exits=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>R.canOccupy(s,a,{x:x+dx,y:y+dy})).length;
   if(a.boss&&!exits)continue;
   cells.push({p,score:Math.abs(distance-targetDistance)*2+R.dist(p,entry)*.7-exits*.25});
@@ -46,20 +46,28 @@ function spawn(s,uid,giant=false,index=0){
  atk:Math.round(h.atk*(giant?1.3:.64+(index%3)*.05)),maxHp:Math.round(h.atk*(giant?14:3.2+(index%3)*.3)),...(giant?{boss:true,bossKind:'rock'}:{})},{x:0,y:0});
  a.escapeHunt=true;
  const entries=[{x:s.width-1,y:Math.floor(s.height/2)},{x:Math.floor(s.width/2),y:0},{x:Math.floor(s.width/2),y:s.height-1},{x:0,y:Math.floor(s.height/2)}];
- const p=openCells(s,a,entries[index%entries.length])[0];
+ const entry=entries[index%entries.length];
+ const p=openCells(s,a,entry)[0]||(giant?openCells(s,a,entry,2)[0]:null);
  if(!p)return false;Object.assign(a,p);s.actors.push(a);return true;
 }
 function reset(){
  if(locked||renderer?.isAnimating||phase==='rescue')return;
  gate?.stop();nextLine=null;$('story-modal').hidden=true;ctx.clearRect(0,0,overlay.width,overlay.height);
  rounds=0;sisterCell=null;mode='move';phase='opening';locked=true;$('skill').value='basic';
- state=R.create({id:'stage3-preview-'+(++serial),mode:'pve',players:[{uid:UID,name:'修士',gender:$('gender').value,atk:200,maxHp:1000}],trial:{stage:3,seed:$('seed').value.trim()||'stage-3-preview',layoutVersion:4}});
+ const requestedSeed=$('seed').value.trim()||'stage-3-preview',battleId='stage3-preview-'+(++serial);
+ const createBoard=seed=>R.create({id:battleId,mode:'pve',players:[{uid:UID,name:'修士',gender:$('gender').value,atk:200,maxHp:1000}],trial:{stage:3,seed,layoutVersion:4}});
+ state=createBoard(requestedSeed);
  // Escape is simulator-only. The shared engine still resolves actual moves,
  // attacks and deaths; no elimination victory or answer prerequisite applies.
  state={...state,trial:{...state.trial,mode:'escape'},objective:{type:'escape',rounds:TOTAL,completedRounds:0,completed:false},pveMetrics:{...state.pveMetrics,mode:'escape'}};
- // Keep original trial geometry; the preview pack uses stronger mixed AI.
- for(const a of state.actors.filter(a=>a.bot)){a.escapeHunt=true;a.role='chase';a.atk=Math.max(a.atk,Math.round(hero().atk*.66));a.hp=a.maxHp=Math.max(a.maxHp,Math.round(hero().atk*3.2));}
- spawn(state,'escape-giant',true);
+ // Reserve a mobile 2x2 giant on the opening board. On rare crowded layouts,
+ // regenerate via the same stage generator rather than shrinking the giant.
+ for(let attempt=0;!spawn(state,'escape-giant',true);attempt++){
+  if(attempt>=15)throw new Error('無法配置巨獸，請更換地圖種子');
+  const alternate=createBoard(requestedSeed+':giant-'+(attempt+1));
+  state={...alternate,trial:{...alternate.trial,mode:'escape'},objective:{type:'escape',rounds:TOTAL,completedRounds:0,completed:false},pveMetrics:{...alternate.pveMetrics,mode:'escape'}};
+ }
+ for(const a of state.actors.filter(a=>a.bot&&!a.boss)){a.escapeHunt=true;a.role='chase';a.atk=Math.max(a.atk,Math.round(hero().atk*.66));a.hp=a.maxHp=Math.max(a.maxHp,Math.round(hero().atk*3.2));}
  for(let i=0;i<4;i++)spawn(state,'escape-initial-'+i,false,i);
  R.prepareIntents(state);$('stage-title').textContent=state.trial.title+' · 絕境逢生';
  render();renderer.resetView();say('狂暴巨獸已在戰場！存活四個完整回合，不必擊敗所有靈獸。');
