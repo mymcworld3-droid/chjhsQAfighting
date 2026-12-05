@@ -8,7 +8,15 @@ const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx')
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const sister='./'+STORY_CHARACTERS.shen.image;
 const art=new Image();art.decoding='async';art.src='./assets/story/characters/shen-battle.webp?v=1';
-const style=document.createElement('style');style.textContent=storyDialogueStyles('#story-modal');document.head.append(style);
+const entranceArt=new Image();entranceArt.decoding='async';entranceArt.src='./assets/story/cg/shen-entrance.png?v=1';
+const entranceReady=entranceArt.decode().then(()=>true,()=>false);
+const style=document.createElement('style');style.textContent=storyDialogueStyles('#story-modal')+`
+ #story-modal.shen-entrance .story-art img{animation:shenEntranceReveal .7s ease-out both}
+ #story-modal.shen-entrance .story-dialogue{min-height:0;padding:12px 16px}
+ #story-modal.shen-entrance .story-text{min-height:0;margin:6px 0}
+ @keyframes shenEntranceReveal{from{opacity:0}to{opacity:1}}
+ @media(prefers-reduced-motion:reduce){#story-modal.shen-entrance .story-art img{animation:none}}
+ `;document.head.append(style);
 let state,renderer,rounds=0,phase='opening',mode='move',serial=0,locked=false,nextLine=null,gate=null;
 const hero=()=>state.actors[0],enemies=()=>state.actors.filter(a=>a.bot&&R.alive(a));
 const say=t=>{$('message').textContent=t;};
@@ -75,12 +83,13 @@ function reset(){
 }
 async function opening(){try{await dialogue([['玩家','不是吧……還來！？'],['玩家','以我現在的實力，根本不可能打得過牠們……'],['玩家','只能先想辦法活下來了！']]);phase='playing';}
  finally{locked=false;render();}}
-function dialogue(lines){return (async()=>{renderer.setPaused(true);try{for(let i=0;i<lines.length;i++){
- const [who,line]=lines[i],modal=$('story-modal'),isPlayer=who==='玩家';modal.className='story-modal'+(isPlayer?' player':'');
+function dialogue(lines,{entranceCG=false}={}){return (async()=>{renderer.setPaused(true);try{for(let i=0;i<lines.length;i++){
+ const [who,line]=lines[i],modal=$('story-modal'),isPlayer=who==='玩家',showCG=entranceCG&&i===0&&entranceArt.complete&&entranceArt.naturalWidth>0;modal.className='story-modal'+(showCG?' cg cg-cutaway cg-silent shen-entrance':isPlayer?' player':'');
  modal.querySelector('.story-dialogue')?.remove();modal.insertAdjacentHTML('beforeend',storyDialogueMarkup({speaker:who,text:'',index:i+1,total:lines.length,nextLabel:i+1===lines.length?'繼續':'下一句',hint:'請閱讀劇情…'}));
- $('portrait').src=isPlayer?'./assets/story/characters/player-'+hero().gender+'-determined.png':sister;$('portrait').alt=isPlayer?'修士':'沈清霜';
+ $('portrait').src=showCG?entranceArt.src:isPlayer?'./assets/story/characters/player-'+hero().gender+'-determined.png':sister;$('portrait').alt=showCG?'沈清霜現身，震懾圍攻主角的靈獸':isPlayer?'修士':'沈清霜';
  const text=modal.querySelector('.story-text'),next=modal.querySelector('.story-next'),hint=modal.querySelector('.story-actions-left span:last-child');
  text.setAttribute('aria-label',line);next.disabled=true;modal.hidden=false;
+ if(showCG){await wait(reduced.matches?0:800);modal.classList.remove('cg-silent');}
  await new Promise(resolve=>{gate=createStoryTextGate({write:t=>{text.textContent=t;},reduced:reduced.matches,onStatus:p=>{next.disabled=p!=='ready';hint.textContent=p==='ready'?'點擊任意處 / Enter / Space':'請閱讀劇情…';if(p==='ready')next.focus({preventScroll:true});}});
  nextLine=()=>{if(gate.consume()){nextLine=null;resolve();}};next.onclick=()=>nextLine?.();gate.play(line);});
  }}finally{$('story-modal').hidden=true;nextLine=null;renderer.setPaused(false);}})();}
@@ -131,7 +140,9 @@ async function rescue(){
  const nearby=[];for(let y=0;y<state.height;y++)for(let x=0;x<state.width;x++){const p={x,y};if(R.dist(p,h)>0&&R.canOccupy(state,{uid:'shen-rescue'},p))nearby.push(p);}
  nearby.sort((a,b)=>R.dist(a,h)-R.dist(b,h)||R.dist(a,threat||h)-R.dist(b,threat||h));sisterCell=nearby[0]||{x:h.x,y:h.y};
  await fxFrame(400,(t)=>{const p=tilePoint(sisterCell);ctx.save();ctx.globalAlpha=Math.sin(Math.PI*t);ctx.strokeStyle='#b0ffe9';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,renderer.cell*(.4+t),0,Math.PI*2);ctx.stroke();ctx.restore();});
- await dialogue([['沈清霜','誰准你們動我青雲宗的人？'],['玩家','……大師姐！？'],['沈清霜','退後。剩下的，交給我。']]);
+ // Preload the approved CG; a slow or failed image must never stall rescue.
+ await Promise.race([entranceReady,wait(1400)]);
+ await dialogue([['沈清霜','誰准你們動我青雲宗的人？'],['玩家','……大師姐！？'],['沈清霜','退後。剩下的，交給我。']],{entranceCG:true});
  const origin=()=>tilePoint(sisterCell);
  say('青霄御劍訣・萬劍歸一');
  await fxFrame(1500,(t)=>{const p=origin(),r=renderer.cell*(.6+Math.min(1,t*3)*1.3),fade=Math.min(1,t*5)*(1-Math.max(0,t-.84)/.16);
