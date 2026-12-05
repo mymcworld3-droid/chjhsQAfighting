@@ -1,5 +1,5 @@
 import {TacticalRenderer} from './tactical-renderer.js?v=20261205-shen-dialogue-v4';
-import {STORY_CHARACTERS} from './story/story-scripts.js';
+import {STORY_CHARACTERS,playerPortraitPath} from './story/story-scripts.js';
 import {storyDialogueStyles,storyDialogueMarkup} from './story/story-dialogue.js?v=1';
 import {createStoryTextGate} from './story/story-text-gate.js?v=1';
 import {COUNT,TIMES,clamp,in3,out3,out4,inOut,mix,polar,angle,fallProgress,edgeExit,retreatPose,bladeSlot,buildVolley,volleyPosition,killPose,recallPosition} from './stage3-rescue-motion.mjs?v=2';
@@ -8,6 +8,8 @@ const PACK=[2,0,3,4,7,12];
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const sister='./'+STORY_CHARACTERS.shen.image;
+const portraitCache=new Map();
+function preloadStoryPortraits(gender){for(const expression of ['neutral','confused','happy','determined']){const src='./'+playerPortraitPath(gender,expression);if(portraitCache.has(src))continue;const img=new Image();img.decoding='async';img.src=src;portraitCache.set(src,img);}}
 const art=new Image();art.decoding='async';art.src='./assets/story/characters/shen-battle.webp?v=1';
 const entranceArt=new Image();entranceArt.decoding='async';entranceArt.src='./assets/story/cg/shen-entrance.png?v=1';
 const entranceReady=entranceArt.decode().then(()=>true,()=>false);
@@ -82,13 +84,13 @@ function reset(){
  render();renderer.resetView();say('狂暴巨獸已在戰場！存活四個完整回合，不必擊敗所有靈獸。');
  void opening();
 }
-async function opening(){try{await dialogue([['玩家','不是吧……還來！？'],['玩家','以我現在的實力，根本不可能打得過牠們……'],['玩家','只能先想辦法活下來了！']]);phase='playing';}
+async function opening(){preloadStoryPortraits(hero().gender);try{await dialogue([['玩家','不是吧……還來！？','confused'],['玩家','以我現在的實力，根本不可能打得過牠們……','confused'],['玩家','只能先想辦法活下來了！','determined']]);phase='playing';}
  finally{locked=false;render();}}
 function dialogue(lines,{entranceCG=false}={}){return (async()=>{renderer.setPaused(true);try{for(let i=0;i<lines.length;i++){
- const [who,line]=lines[i],modal=$('story-modal'),isPlayer=who==='玩家',isNarrator=who==='旁白',showCG=entranceCG&&i===0&&entranceArt.complete&&entranceArt.naturalWidth>0;modal.className='story-modal'+(showCG?' cg cg-cutaway cg-silent shen-entrance':isPlayer?' player':'');
+ const [who,line,expression='neutral']=lines[i],modal=$('story-modal'),isPlayer=who==='玩家',isNarrator=who==='旁白',showCG=entranceCG&&i===0&&entranceArt.complete&&entranceArt.naturalWidth>0;modal.className='story-modal'+(showCG?' cg cg-cutaway cg-silent shen-entrance':isPlayer?' player':'');
  modal.querySelector('.story-dialogue')?.remove();modal.insertAdjacentHTML('beforeend',storyDialogueMarkup({speaker:who,text:'',index:i+1,total:lines.length,nextLabel:i+1===lines.length?'繼續':'下一句',hint:'請閱讀劇情…'}));
  $('portrait').style.visibility=isNarrator?'hidden':'';
- $('portrait').src=showCG?entranceArt.src:isPlayer?'./assets/story/characters/player-'+hero().gender+'-determined.png':sister;$('portrait').alt=showCG?'沈清霜現身，震懾圍攻主角的靈獸':isPlayer?'修士':'沈清霜';
+ $('portrait').src=showCG?entranceArt.src:isPlayer?'./'+playerPortraitPath(hero().gender,expression):sister;$('portrait').alt=showCG?'沈清霜現身，震懾圍攻主角的靈獸':isPlayer?'修士':'沈清霜';
  const text=modal.querySelector('.story-text'),next=modal.querySelector('.story-next'),hint=modal.querySelector('.story-actions-left span:last-child');
  text.setAttribute('aria-label',line);next.disabled=true;modal.hidden=false;
  if(showCG){await wait(reduced.matches?0:800);modal.classList.remove('cg-silent');}
@@ -179,7 +181,7 @@ async function rescue(){
  const targets=()=>plan.swords.map(s=>tilePoint(s.target));
  await fxFrame(TIMES.raise,t=>{const p=center(),size=c();formation(p,size,1,1-t*.45);blades(p,size,opening,out3(t)*.65,inOut(t),targets());});
  await Promise.race([entranceReady,wait(180)]);
- await dialogue([['沈清霜','誰准你們動我青雲宗的人？'],['玩家','……大師姐！？'],['沈清霜','退後。剩下的，交給我。']],{entranceCG:true});
+ await dialogue([['沈清霜','誰准你們動我青雲宗的人？'],['玩家','……大師姐！？','confused'],['沈清霜','退後。剩下的，交給我。']],{entranceCG:true});
  // Each blade owns a single target. Two ordered normal waves, then the giant.
  if(plan.swords.length){
  const hitById=new Map(plan.hits.map(hit=>[hit.uid,hit]));
@@ -210,8 +212,8 @@ async function rescue(){
  if(t<.97){beam(prev,q,.44*(1-t),size*.08);sword(q.x,q.y,Math.atan2(q.y-prev.y,q.x-prev.x),size*.9,1-in3(t));}}
  if(t>.8){sword(o.x+size*.55,o.y-size*.4,-Math.PI/2,size*1.4,out3((t-.8)/.2));ring(o,size*out4((t-.8)/.2),1-t);}
  });
- await dialogue([['沈清霜','還能站起來嗎？'],['玩家','大師姐！妳再晚一點來，就見不到我了！'],['沈清霜','還有力氣抱怨，看來傷得不重。'],['玩家','師姐妳好狠心……'],['沈清霜','……'],['沈清霜','把手給我。'],['旁白','大師姐伸出手，將主角扶起。'],['沈清霜','不過，能在這麼多靈獸的圍攻下撐到現在……'],['沈清霜','做得不錯。'],['玩家','欸？師姐剛剛是在誇我嗎？'],['沈清霜','沒有。'],['玩家','明明就有！'],['沈清霜','再多說一句，就自己走回宗門。'],['玩家','……遵命！']]);
- await dialogue([['旁白','兩人準備離開時，大師姐忽然停下腳步。'],['旁白','她察覺到主角身上殘留的黑色劍氣，神情逐漸凝重。'],['沈清霜','等等……你身上的劍氣是哪來的？'],['玩家','剛才我遇到了一個戴著面具的黑衣人……'],['沈清霜','……'],['玩家','師姐？'],['沈清霜','先回宗門。這件事，路上慢慢說。']]);
+ await dialogue([['沈清霜','還能站起來嗎？'],['玩家','大師姐！妳再晚一點來，就見不到我了！','confused'],['沈清霜','還有力氣抱怨，看來傷得不重。'],['玩家','師姐妳好狠心……','confused'],['沈清霜','……'],['沈清霜','把手給我。'],['旁白','大師姐伸出手，將主角扶起。'],['沈清霜','不過，能在這麼多靈獸的圍攻下撐到現在……'],['沈清霜','做得不錯。'],['玩家','欸？師姐剛剛是在誇我嗎？','happy'],['沈清霜','沒有。'],['玩家','明明就有！','happy'],['沈清霜','再多說一句，就自己走回宗門。'],['玩家','……遵命！','happy']]);
+ await dialogue([['旁白','兩人準備離開時，大師姐忽然停下腳步。'],['旁白','她察覺到主角身上殘留的黑色劍氣，神情逐漸凝重。'],['沈清霜','等等……你身上的劍氣是哪來的？'],['玩家','剛才我遇到了一個戴著面具的黑衣人……','neutral'],['沈清霜','……'],['玩家','師姐？','confused'],['沈清霜','先回宗門。這件事，路上慢慢說。']]);
  sisterCell=null;
  await fxFrame(450,(t,w,height)=>{ctx.save();ctx.globalAlpha=inOut(t);ctx.fillStyle='#080e0d';ctx.fillRect(0,0,w,height);ctx.restore();});
  }finally{renderer.storyActorPose=null;sisterCell=null;ctx.clearRect(0,0,overlay.width,overlay.height);renderer.draw();}

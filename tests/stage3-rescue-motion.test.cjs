@@ -27,6 +27,16 @@ test('approved dialogue and defeat timeline remain wired in simulator',()=>{
 
 test('stage 3 entrance contains only approved dialogue and no obsolete line',()=>{
  const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage3-simulator.js'),'utf8');
- assert.ok(s.includes("await dialogue([['沈清霜','誰准你們動我青雲宗的人？'],['玩家','……大師姐！？'],['沈清霜','退後。剩下的，交給我。']],{entranceCG:true});"));
+ assert.ok(s.includes("await dialogue([['沈清霜','誰准你們動我青雲宗的人？'],['玩家','……大師姐！？','confused'],['沈清霜','退後。剩下的，交給我。']],{entranceCG:true});"));
  assert.ok(!s.includes('還不退下'));
+});
+
+test('stage 3 player expressions match each line and reuse the gender-aware portrait resolver',()=>{
+ const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage3-simulator.js'),'utf8');
+ const expected={"不是吧……還來！？":"confused","以我現在的實力，根本不可能打得過牠們……":"confused","只能先想辦法活下來了！":"determined","……大師姐！？":"confused","大師姐！妳再晚一點來，就見不到我了！":"confused","師姐妳好狠心……":"confused","欸？師姐剛剛是在誇我嗎？":"happy","明明就有！":"happy","……遵命！":"happy","剛才我遇到了一個戴著面具的黑衣人……":"neutral","師姐？":"confused"};
+ const rows=[...s.matchAll(/\['玩家','([^']+)','(neutral|confused|happy|determined)'\]/g)];
+ assert.deepEqual(Object.fromEntries(rows.map(m=>[m[1],m[2]])),expected);
+ assert.ok(s.includes('playerPortraitPath(hero().gender,expression)'));
+ assert.ok(s.includes('preloadStoryPortraits(hero().gender)'));
+ assert.ok(!s.includes("hero().gender+'-determined.png'"));
 });
