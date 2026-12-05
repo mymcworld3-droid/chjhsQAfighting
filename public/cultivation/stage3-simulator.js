@@ -2,7 +2,7 @@ import {TacticalRenderer} from './tactical-renderer.js?v=20261205-shen-sword-arr
 import {STORY_CHARACTERS} from './story/story-scripts.js';
 import {storyDialogueStyles,storyDialogueMarkup} from './story/story-dialogue.js?v=1';
 import {createStoryTextGate} from './story/story-text-gate.js?v=1';
-import {COUNT,TIMES,clamp,in3,out3,out4,inOut,mix,polar,angle,fallProgress,returnPosition,edgeExit,retreatPose} from './stage3-rescue-motion.mjs?v=1';
+import {COUNT,TIMES,clamp,in3,out3,out4,inOut,mix,polar,angle,fallProgress,edgeExit,retreatPose,bladeSlot,buildVolley,volleyPosition,killPose,recallPosition} from './stage3-rescue-motion.mjs?v=2';
 const R=globalThis.QATactical,UID='stage3-preview-player',TOTAL=4,MAX_ENEMIES=11;
 const PACK=[2,0,3,4,7,12];
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
@@ -85,8 +85,9 @@ function reset(){
 async function opening(){try{await dialogue([['玩家','不是吧……還來！？'],['玩家','以我現在的實力，根本不可能打得過牠們……'],['玩家','只能先想辦法活下來了！']]);phase='playing';}
  finally{locked=false;render();}}
 function dialogue(lines,{entranceCG=false}={}){return (async()=>{renderer.setPaused(true);try{for(let i=0;i<lines.length;i++){
- const [who,line]=lines[i],modal=$('story-modal'),isPlayer=who==='玩家',showCG=entranceCG&&i===0&&entranceArt.complete&&entranceArt.naturalWidth>0;modal.className='story-modal'+(showCG?' cg cg-cutaway cg-silent shen-entrance':isPlayer?' player':'');
+ const [who,line]=lines[i],modal=$('story-modal'),isPlayer=who==='玩家',isNarrator=who==='旁白',showCG=entranceCG&&i===0&&entranceArt.complete&&entranceArt.naturalWidth>0;modal.className='story-modal'+(showCG?' cg cg-cutaway cg-silent shen-entrance':isPlayer?' player':'');
  modal.querySelector('.story-dialogue')?.remove();modal.insertAdjacentHTML('beforeend',storyDialogueMarkup({speaker:who,text:'',index:i+1,total:lines.length,nextLabel:i+1===lines.length?'繼續':'下一句',hint:'請閱讀劇情…'}));
+ $('portrait').style.visibility=isNarrator?'hidden':'';
  $('portrait').src=showCG?entranceArt.src:isPlayer?'./assets/story/characters/player-'+hero().gender+'-determined.png':sister;$('portrait').alt=showCG?'沈清霜現身，震懾圍攻主角的靈獸':isPlayer?'修士':'沈清霜';
  const text=modal.querySelector('.story-text'),next=modal.querySelector('.story-next'),hint=modal.querySelector('.story-actions-left span:last-child');
  text.setAttribute('aria-label',line);next.disabled=true;modal.hidden=false;
@@ -142,9 +143,8 @@ function formation(p,c,t,opacity=1,open=NaN){
 }
 function sparks(p,c,t,count=12){ctx.save();ctx.globalAlpha=1-clamp(t);ctx.fillStyle='#caffee';for(let i=0;i<count;i++){const a=i*2.39996,q=polar(p,c*(.1+out4(t)*(.4+(i%5)*.16)),a);ctx.fillRect(q.x,q.y,2,2);}ctx.restore();}
 function blades(p,c,open=NaN,lift=0,aim=0,targets=[]){
- for(let i=0;i<COUNT;i++){const a=angle(i),gap=Number.isFinite(open)?Math.atan2(Math.sin(a-open),Math.cos(a-open)):Math.PI;
- const q=polar(p,3*c+(Math.abs(gap)<.48?c*.65:0),a+(Math.abs(gap)<.48?Math.sign(gap||1)*.28:0));q.y-=lift*c;
- const target=targets[i%targets.length],dir=target?Math.atan2(target.y-q.y,target.x-q.x):a;
+ for(let i=0;i<COUNT;i++){const slot=bladeSlot({x:0,y:0},i,open,lift),q={x:p.x+slot.x*c,y:p.y+slot.y*c};
+ const target=targets[i],dir=target?Math.atan2(target.y-q.y,target.x-q.x):angle(i);
  const turn=Math.atan2(Math.sin(dir-Math.PI/2),Math.cos(dir-Math.PI/2));
  sword(q.x,q.y,Math.PI/2+turn*aim,c*.92,1);
  }
@@ -174,20 +174,47 @@ async function rescue(){
  if(t>.84)sparks(tilePoint(landing),size*.65,(t-.84)/.16,10);
  });
  sisterCell=landing;
- await fxFrame(TIMES.raise,t=>{const p=center(),size=c();formation(p,size,1,1-t*.45);blades(p,size,opening,out3(t)*.65,inOut(t),remaining.map(tilePoint));});
+ const pushed=a=>retreatPose(a,h,1,state.width,state.height,'burst');
+ const plan=buildVolley(remaining.map(pushed),h,opening);
+ const targets=()=>plan.swords.map(s=>tilePoint(s.target));
+ await fxFrame(TIMES.raise,t=>{const p=center(),size=c();formation(p,size,1,1-t*.45);blades(p,size,opening,out3(t)*.65,inOut(t),targets());});
  await Promise.race([entranceReady,wait(180)]);
  await dialogue([['沈清霜','誰准你們動我青雲宗的人？'],['玩家','……大師姐！？'],['沈清霜','退後。剩下的，交給我。']],{entranceCG:true});
- await fxFrame(TIMES.flee,t=>{const p=center(),size=c();formation(p,size,1,.55);blades(p,size,opening,.65,1,remaining.map(tilePoint));poseEnemies(a=>a.bot?retreatPose(a,h,t,state.width,state.height,'flee'):a);});
- // Escaped, not killed: no defeat animation or extra kill credit.
+ // Each blade owns a single target. Two ordered normal waves, then the giant.
+ if(plan.swords.length){
+ const hitById=new Map(plan.hits.map(hit=>[hit.uid,hit]));
+ say('萬劍歸一');
+ await fxFrame(plan.duration,t=>{
+   const ms=t*plan.duration,p=center(),size=c();
+   formation(p,size,1,.55*(1-out3(t)*.5));
+   for(const s of plan.swords){
+     const q=tilePoint(volleyPosition(s,ms)),prev=tilePoint(volleyPosition(s,Math.max(0,ms-25))),target=tilePoint(s.target),from=tilePoint(s.from);
+     const dir=Math.atan2(target.y-from.y,target.x-from.x);
+     if(ms>s.launch&&ms<s.stop)beam(prev,q,.75,size*.13);
+     sword(q.x,q.y,dir,size*.92,1);
+   }
+   for(const hit of plan.hits){const dt=ms-hit.hit;if(dt<0||dt>175)continue;
+     const q=tilePoint(hit.point),f=dt/175,power=hit.boss?1.65:.85;
+     ring(q,size*power*(.15+out4(f)),1-f,Math.max(1,size*.085*(1-f)));
+     sparks(q,size*power,f,hit.boss?20:9);
+     if(dt<75){const alpha=1-dt/75;for(const dir of [Math.PI*.25,-Math.PI*.25]){const a=polar(q,size*power,dir),b=polar(q,size*power,dir+Math.PI);beam(a,b,alpha,size*(hit.boss?.24:.13));}}
+   }
+   poseEnemies(a=>a.bot?killPose(pushed(a),hitById.get(a.uid),ms):a);
+ });
+ }
+ // Cinematic defeats every beast without granting player kill credit.
  renderer.storyActorPose=null;
  state={...state,actors:state.actors.filter(a=>!a.bot),objective:{...state.objective,completed:true},status:'finished',winner:h.team,finishReason:'escape'};render();
- say('萬劍歸一');
  await fxFrame(TIMES.return,t=>{const p=center(),o=tilePoint(landing),size=c();formation(p,size,1,1-out3(t));
- for(let i=0;i<COUNT;i++){const q=returnPosition(p,o,i,t,size),prev=returnPosition(p,o,i,Math.max(0,t-.055),size);if(t<.97){beam(prev,q,.44*(1-t),size*.08);sword(q.x,q.y,Math.atan2(q.y-prev.y,q.x-prev.x),size*.9,1-in3(t));}}
+ for(let i=0;i<COUNT;i++){const start=plan.swords[i]?.end||bladeSlot(h,i,opening,.65),q=tilePoint(recallPosition(start,landing,i,t)),prev=tilePoint(recallPosition(start,landing,i,Math.max(0,t-.055)));
+ if(t<.97){beam(prev,q,.44*(1-t),size*.08);sword(q.x,q.y,Math.atan2(q.y-prev.y,q.x-prev.x),size*.9,1-in3(t));}}
  if(t>.8){sword(o.x+size*.55,o.y-size*.4,-Math.PI/2,size*1.4,out3((t-.8)/.2));ring(o,size*out4((t-.8)/.2),1-t);}
  });
+ await dialogue([['沈清霜','還能站起來嗎？'],['玩家','大師姐！妳再晚一點來，就見不到我了！'],['沈清霜','還有力氣抱怨，看來傷得不重。'],['玩家','師姐妳好狠心……'],['沈清霜','……'],['沈清霜','把手給我。'],['旁白','大師姐伸出手，將主角扶起。'],['沈清霜','不過，能在這麼多靈獸的圍攻下撐到現在……'],['沈清霜','做得不錯。'],['玩家','欸？師姐剛剛是在誇我嗎？'],['沈清霜','沒有。'],['玩家','明明就有！'],['沈清霜','再多說一句，就自己走回宗門。'],['玩家','……遵命！']]);
+ await dialogue([['旁白','兩人準備離開時，大師姐忽然停下腳步。'],['旁白','她察覺到主角身上殘留的黑色劍氣，神情逐漸凝重。'],['沈清霜','等等……你身上的劍氣是哪來的？'],['玩家','剛才我遇到了一個戴著面具的黑衣人……'],['沈清霜','……'],['玩家','師姐？'],['沈清霜','先回宗門。這件事，路上慢慢說。']]);
+ sisterCell=null;
+ await fxFrame(450,(t,w,height)=>{ctx.save();ctx.globalAlpha=inOut(t);ctx.fillStyle='#080e0d';ctx.fillRect(0,0,w,height);ctx.restore();});
  }finally{renderer.storyActorPose=null;sisterCell=null;ctx.clearRect(0,0,overlay.width,overlay.height);renderer.draw();}
- await dialogue([['沈清霜','還能站起來嗎？'],['玩家','大師姐！妳再晚一點來，就見不到我了！'],['沈清霜','還有力氣抱怨，看來傷得不重。'],['沈清霜','把手給我。'],['沈清霜','不過，能撐到現在……做得不錯。'],['玩家','欸？師姐剛剛是在誇我嗎？'],['沈清霜','再多說一句，就自己走回宗門。'],['沈清霜','等等……你身上的劍氣是哪來的？'],['玩家','剛才我遇到了一個戴著面具的黑衣人……'],['沈清霜','先回宗門。這件事，路上慢慢說。']]);
  phase='won';say('逃脫成功 · 已存活 4 / 4 回合。');
 }
 const catalog=globalThis.QAManuals.BOOKS.filter(b=>b.tierRealm==='煉氣').flatMap(b=>b.skills).filter(s=>s.range>0&&['line','slash','cross','area','dash-cleave','cone','pierce','sweep','sword-array'].includes(s.kind));
