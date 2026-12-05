@@ -2,7 +2,7 @@ import {TacticalRenderer} from './tactical-renderer.js?v=20261205-shen-dialogue-
 import {STORY_CHARACTERS,playerPortraitPath} from './story/story-scripts.js';
 import {storyDialogueStyles,storyDialogueMarkup} from './story/story-dialogue.js?v=1';
 import {createStoryTextGate} from './story/story-text-gate.js?v=1';
-import {COUNT,TIMES,clamp,in3,out3,out4,inOut,mix,polar,angle,fallProgress,edgeExit,retreatPose,bladeSlot,buildVolley,volleyPosition,killPose,recallPosition} from './stage3-rescue-motion.mjs?v=2';
+import {COUNT,TIMES,clamp,in3,out3,out4,inOut,mix,polar,angle,fallProgress,edgeExit,retreatPose,bladeSlot,buildVolley,volleyPosition,killPose,recallPosition} from './stage3-rescue-motion.mjs?v=3';
 const R=globalThis.QATactical,UID='stage3-preview-player',TOTAL=4,MAX_ENEMIES=11;
 const PACK=[2,0,3,4,7,12];
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
@@ -182,7 +182,7 @@ async function rescue(){
  await fxFrame(TIMES.raise,t=>{const p=center(),size=c();formation(p,size,1,1-t*.45);blades(p,size,opening,out3(t)*.65,inOut(t),targets());});
  await Promise.race([entranceReady,wait(180)]);
  await dialogue([['沈清霜','誰准你們動我青雲宗的人？'],['玩家','……大師姐！？','confused'],['沈清霜','退後。剩下的，交給我。']],{entranceCG:true});
- // Each blade owns a single target. Two ordered normal waves, then the giant.
+ // Each blade owns a single target. One synchronized volley, including the giant.
  if(plan.swords.length){
  const hitById=new Map(plan.hits.map(hit=>[hit.uid,hit]));
  say('萬劍歸一');
@@ -212,7 +212,7 @@ async function rescue(){
  if(t<.97){beam(prev,q,.44*(1-t),size*.08);sword(q.x,q.y,Math.atan2(q.y-prev.y,q.x-prev.x),size*.9,1-in3(t));}}
  if(t>.8){sword(o.x+size*.55,o.y-size*.4,-Math.PI/2,size*1.4,out3((t-.8)/.2));ring(o,size*out4((t-.8)/.2),1-t);}
  });
- await dialogue([['沈清霜','還能站起來嗎？'],['玩家','大師姐！妳再晚一點來，就見不到我了！','confused'],['沈清霜','還有力氣抱怨，看來傷得不重。'],['玩家','師姐妳好狠心……','confused'],['沈清霜','……'],['沈清霜','把手給我。'],['旁白','大師姐伸出手，將主角扶起。'],['沈清霜','不過，能在這麼多靈獸的圍攻下撐到現在……'],['沈清霜','做得不錯。'],['玩家','欸？師姐剛剛是在誇我嗎？','happy'],['沈清霜','沒有。'],['玩家','明明就有！','happy'],['沈清霜','再多說一句，就自己走回宗門。'],['玩家','……遵命！','happy']]);
+ await dialogue([['沈清霜','還能站起來嗎？'],['玩家','大師姐！妳再晚一點來，就見不到我了！','confused'],['沈清霜','還有力氣抱怨，看來傷得不重。'],['玩家','師姐妳好狠心……','confused'],['沈清霜','……'],['沈清霜','把手給我。'],['旁白','大師姐伸出手，將主角扶起。'],['沈清霜','不過，能在這麼多靈獸的圍攻下撐到現在……'],['沈清霜','做得不錯。'],['玩家','欸？師姐剛剛是在誇我嗎？','happy'],['沈清霜','再多說一句，就自己走回宗門。'],['玩家','……遵命！','happy']]);
  await dialogue([['旁白','兩人準備離開時，大師姐忽然停下腳步。'],['旁白','她察覺到主角身上殘留的黑色劍氣，神情逐漸凝重。'],['沈清霜','等等……你身上的劍氣是哪來的？'],['玩家','剛才我遇到了一個戴著面具的黑衣人……','neutral'],['沈清霜','……'],['玩家','師姐？','confused'],['沈清霜','先回宗門。這件事，路上慢慢說。']]);
  sisterCell=null;
  await fxFrame(450,(t,w,height)=>{ctx.save();ctx.globalAlpha=inOut(t);ctx.fillStyle='#080e0d';ctx.fillRect(0,0,w,height);ctx.restore();});

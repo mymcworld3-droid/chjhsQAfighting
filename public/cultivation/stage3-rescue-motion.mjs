@@ -47,24 +47,18 @@ export function buildVolley(actors,center,opening){
  const extras=normal.length?normal:boss;
  for(let i=0;spare>0;i++,spare--){const a=extras[i%extras.length];allocation.set(a.uid,allocation.get(a.uid)+1);}
  const available=Array.from({length:COUNT},(_,i)=>i),swords=[],hits=[];
- const groups=[normal.slice(0,Math.ceil(normal.length/2)),normal.slice(Math.ceil(normal.length/2)),boss].filter(g=>g.length);
- let start=0;
- for(const group of groups){
-   let lastHit=start;
-   group.forEach((a,j)=>{
-     const n=allocation.get(a.uid);let hit=0;
-     for(let k=0;k<n;k++){
-       available.sort((i,l)=>{const p=bladeSlot(center,i,opening),q=bladeSlot(center,l,opening);return Math.hypot(p.x-a.point.x,p.y-a.point.y)-Math.hypot(q.x-a.point.x,q.y-a.point.y)||i-l;});
-       const index=available.shift(),from=bladeSlot(center,index,opening);
-       const dx=a.point.x-from.x,dy=a.point.y-from.y,d=Math.hypot(dx,dy)||1;
-       const end={x:a.point.x+dx/d*(a.boss?1.05:.65),y:a.point.y+dy/d*(a.boss?1.05:.65)};
-       const launch=start+j*22+k*(a.boss?13:10),impact=launch+(a.boss?175:145);
-       swords.push({index,uid:a.uid,from,target:a.point,end,launch,impact,stop:impact+75,boss:a.boss});
-       hit=Math.max(hit,impact);
-     }
-     hits.push({uid:a.uid,point:a.point,hit,boss:a.boss});lastHit=Math.max(lastHit,hit);
-   });
-   start=lastHit+185;
+ // All blades share one launch and one impact. Distance determines speed, not delay.
+ const launch=0,impact=220,stop=impact+75;
+ for(const a of ordered){
+   const n=allocation.get(a.uid);
+   for(let k=0;k<n;k++){
+     available.sort((i,l)=>{const p=bladeSlot(center,i,opening),q=bladeSlot(center,l,opening);return Math.hypot(p.x-a.point.x,p.y-a.point.y)-Math.hypot(q.x-a.point.x,q.y-a.point.y)||i-l;});
+     const index=available.shift(),from=bladeSlot(center,index,opening);
+     const dx=a.point.x-from.x,dy=a.point.y-from.y,d=Math.hypot(dx,dy)||1;
+     const end={x:a.point.x+dx/d*(a.boss?1.05:.65),y:a.point.y+dy/d*(a.boss?1.05:.65)};
+     swords.push({index,uid:a.uid,from,target:a.point,end,launch,impact,stop,boss:a.boss});
+   }
+   hits.push({uid:a.uid,point:a.point,hit:impact,boss:a.boss});
  }
  return {swords:swords.sort((a,b)=>a.index-b.index),hits,duration:Math.max(...hits.map(a=>a.hit+185))};
 }
