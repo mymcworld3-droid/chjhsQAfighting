@@ -1060,15 +1060,13 @@ export class TacticalRenderer{
       c.fillRect(x+cell*.14,y+cell*.14,cell*.72,cell*.72);
       c.restore();
     }
-    let actors=realtime?s.actors.map(a=>{
+    const actors=realtime?s.actors.map(a=>{
       if(reduced)return a;
       const pose=this.realtimePosition(a,now);
       if(a.bot)return pose;
       const health=A.pendingHealth(this.realtimeScenes,a,now);
       return {...pose,...health,flash:Math.max(pose.flash||0,A.realtimeHitFlash(concurrent,a.uid,now)),visualDying:a.hp<=0&&this.isSettling,opacity:a.hp<=0&&health.hp<=0?.65:pose.opacity};
-    }):scene?A.sample(scene,progress):s.actors;
-    // Optional isolated cinematic presentation; never writes authoritative actors.
-    if(typeof this.storyActorPose==='function')actors=actors.map(this.storyActorPose);
+    }):scene?A.sample(scene,progress):typeof this.storyActorPose==='function'?s.actors.map(this.storyActorPose):s.actors;
     for(const crater of craters)W?.drawMeteorCrater?.(c,crater,{ox,oy,cell,width:s.width,height:s.height});
     for(const scar of timeScars)W?.drawTimeScars?.(c,scar,{ox,oy,cell,width:s.width,height:s.height});
     globalThis.QABowEffects?.drawZones(c,s.bowState,actors,{ox,oy,cell,width:s.width,height:s.height},now,reduced);
