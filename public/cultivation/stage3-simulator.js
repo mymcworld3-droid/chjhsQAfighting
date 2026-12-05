@@ -1,7 +1,8 @@
-import {TacticalRenderer} from './tactical-renderer.js?v=20261205-stage3-hunt-v2';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261205-shen-sword-array-v2';
 import {STORY_CHARACTERS} from './story/story-scripts.js';
 import {storyDialogueStyles,storyDialogueMarkup} from './story/story-dialogue.js?v=1';
 import {createStoryTextGate} from './story/story-text-gate.js?v=1';
+import {COUNT,TIMES,clamp,in3,out3,out4,inOut,mix,polar,angle,fallProgress,returnPosition,edgeExit,retreatPose} from './stage3-rescue-motion.mjs?v=1';
 const R=globalThis.QATactical,UID='stage3-preview-player',TOTAL=4,MAX_ENEMIES=11;
 const PACK=[2,0,3,4,7,12];
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
@@ -61,7 +62,7 @@ function spawn(s,uid,giant=false,index=0){
 function reset(){
  if(locked||renderer?.isAnimating||phase==='rescue')return;
  gate?.stop();nextLine=null;$('story-modal').hidden=true;ctx.clearRect(0,0,overlay.width,overlay.height);
- rounds=0;sisterCell=null;mode='move';phase='opening';locked=true;$('skill').value='basic';
+ rounds=0;sisterCell=null;renderer.storyActorPose=null;mode='move';phase='opening';locked=true;$('skill').value='basic';
  const requestedSeed=$('seed').value.trim()||'stage-3-preview',battleId='stage3-preview-'+(++serial);
  const createBoard=seed=>R.create({id:battleId,mode:'pve',players:[{uid:UID,name:'修士',gender:$('gender').value,atk:200,maxHp:1000}],trial:{stage:3,seed,layoutVersion:4}});
  state=createBoard(requestedSeed);
@@ -121,38 +122,71 @@ async function finishTurn(previous){
 async function end(){if(!live())return;const previous=state.turn;try{state=R.apply(state,UID,{type:'end'});render();await finishTurn(previous);}catch(e){say(e.message);}}
 let sisterCell=null;
 function drawSister(){if(!sisterCell)return;const p=tilePoint(sisterCell),c=renderer.cell;ctx.save();ctx.beginPath();ctx.ellipse(p.x,p.y+c*.18,c*.28,c*.12,0,0,Math.PI*2);ctx.fillStyle='#0005';ctx.fill();ctx.beginPath();ctx.ellipse(p.x,p.y+c*.15,c*.34,c*.2,0,0,Math.PI*2);ctx.strokeStyle='#a2d8c4';ctx.lineWidth=1.5;ctx.stroke();if(art.complete&&art.naturalWidth){const size=c*1.18;ctx.drawImage(art,p.x-size/2,p.y-size*.76,size,size);}else{ctx.fillStyle='#a9f5df';ctx.beginPath();ctx.arc(p.x,p.y,c*.24,0,Math.PI*2);ctx.fill();}ctx.restore();}
-function fxFrame(duration,draw){return new Promise(resolve=>{const start=performance.now();function tick(now){
+function fxFrame(duration,draw){return new Promise((resolve,reject)=>{const start=performance.now();function tick(now){
  const rect=overlay.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
  if(overlay.width!==w||overlay.height!==h){overlay.width=w;overlay.height=h;}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
- const elapsed=now-start,t=reduced.matches?.55:Math.min(1,elapsed/duration);draw(t,rect.width,rect.height);drawSister();if(reduced.matches?elapsed<180:t<1)requestAnimationFrame(tick);else resolve();
+ const elapsed=now-start,t=clamp(elapsed/(reduced.matches?120:duration));try{draw(reduced.matches?1:t,rect.width,rect.height);drawSister();}catch(error){reject(error);return;}if(t<1)requestAnimationFrame(tick);else resolve();
  }requestAnimationFrame(tick);});}
 function beam(a,b,alpha,width){ctx.save();ctx.globalAlpha=Math.max(0,alpha);ctx.lineCap='round';ctx.shadowBlur=16;ctx.shadowColor='#72f5ce';
  for(const [w,color] of [[width,'#36bfa4'],[width*.4,'#b8ffea'],[width*.12,'#ffffff']]){ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,w);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}ctx.restore();}
 function sword(x,y,angle,length,alpha){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=alpha;ctx.shadowBlur=12;ctx.shadowColor='#8fffe1';ctx.fillStyle='#c4ffea';ctx.beginPath();ctx.moveTo(length*.55,0);ctx.lineTo(-length*.28,-length*.065);ctx.lineTo(-length*.42,0);ctx.lineTo(-length*.28,length*.065);ctx.closePath();ctx.fill();ctx.strokeStyle='#d8fff0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-length*.3,-length*.14);ctx.lineTo(-length*.3,length*.14);ctx.stroke();ctx.restore();}
+// Layered formation and physical blades. Each effect uses current board geometry.
+function ring(p,r,a=1,w=2){if(r<=0||a<=0)return;ctx.save();ctx.globalAlpha=clamp(a);ctx.strokeStyle='#8affdf';ctx.lineWidth=w;ctx.shadowColor='#46d6bc';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.stroke();ctx.restore();}
+function formation(p,c,t,opacity=1,open=NaN){
+ const radius=3*c,rot=out3(t)*Math.PI*.8;
+ ring(p,radius,opacity,2);ring(p,radius*.82,opacity*.65,1);ring(p,radius*.39,opacity*.75,1);
+ ctx.save();ctx.translate(p.x,p.y);ctx.globalAlpha=clamp(opacity);ctx.strokeStyle='#a8fbe0';ctx.lineWidth=1.2;
+ for(let i=0;i<COUNT;i++){const a=angle(i)+rot;ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(radius*.86,-c*.07);ctx.lineTo(radius*.92,0);ctx.lineTo(radius*.86,c*.07);ctx.moveTo(radius*.97,-c*.07);ctx.lineTo(radius*.97,c*.07);ctx.stroke();ctx.restore();}
+ ctx.rotate(-2*rot);for(let i=0;i<6;i++){ctx.rotate(Math.PI/3);ctx.beginPath();ctx.moveTo(radius*.4,0);ctx.lineTo(radius*.75,-c*.15);ctx.lineTo(radius*.75,c*.15);ctx.closePath();ctx.stroke();}
+ ctx.restore();
+}
+function sparks(p,c,t,count=12){ctx.save();ctx.globalAlpha=1-clamp(t);ctx.fillStyle='#caffee';for(let i=0;i<count;i++){const a=i*2.39996,q=polar(p,c*(.1+out4(t)*(.4+(i%5)*.16)),a);ctx.fillRect(q.x,q.y,2,2);}ctx.restore();}
+function blades(p,c,open=NaN,lift=0,aim=0,targets=[]){
+ for(let i=0;i<COUNT;i++){const a=angle(i),gap=Number.isFinite(open)?Math.atan2(Math.sin(a-open),Math.cos(a-open)):Math.PI;
+ const q=polar(p,3*c+(Math.abs(gap)<.48?c*.65:0),a+(Math.abs(gap)<.48?Math.sign(gap||1)*.28:0));q.y-=lift*c;
+ const target=targets[i%targets.length],dir=target?Math.atan2(target.y-q.y,target.x-q.x):a;
+ const turn=Math.atan2(Math.sin(dir-Math.PI/2),Math.cos(dir-Math.PI/2));
+ sword(q.x,q.y,Math.PI/2+turn*aim,c*.92,1);
+ }
+}
+function poseEnemies(pose){renderer.storyActorPose=pose;renderer.draw();}
 async function rescue(){
- const h=hero(),remaining=enemies(),giant=remaining.find(a=>a.uid==='escape-giant'),normal=remaining.filter(a=>a!==giant);
- const threat=giant||remaining[0];
- if(threat){say('靈獸凝聚最後一擊……');await fxFrame(650,t=>{const a=tilePoint(threat),b=tilePoint(h),r=renderer.cell*(.25+t*.65);ctx.save();ctx.globalAlpha=.6;ctx.strokeStyle='#e98b82';ctx.lineWidth=3;ctx.beginPath();ctx.arc(a.x,a.y,r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([7,6]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore();});}
- say('一道青色劍光劃破戰場！');
- // The player has already survived four real enemy turns. The last
- // cinematic strike is intercepted and cannot take additional HP.
- await fxFrame(700,(t,w,height)=>{const p=tilePoint(h),a={x:-w*.1,y:p.y+height*.18},b={x:p.x+(w*.95-p.x)*Math.min(1,t*2),y:p.y-height*.22};beam(a,b,Math.sin(Math.PI*t),renderer.cell*.7);});
+ const h=hero(),remaining=enemies(),threat=remaining.find(a=>a.uid==='escape-giant')||remaining[0];
+ const center=()=>tilePoint(h),c=()=>renderer.cell;
+ // Four real enemy turns have already finished. This last strike is narrative only.
+ try{
+ if(threat){say('靈獸凝聚最後一擊……');await fxFrame(TIMES.threat,t=>{const a=tilePoint(threat),b=center();ring(a,c()*(.3+in3(t)*.6),.65);beam(a,b,t*.55,c()*.08);});}
+ state={...state,actors:state.actors.map(a=>a.bot?{...a,intent:null}:a)};render();
+ say('青霄御劍陣');
+ await fxFrame(TIMES.form,t=>{const p=center(),size=c();ctx.save();ctx.globalAlpha=.8;ctx.fillStyle='#caffee';for(let i=0;i<32;i++){const q=polar(p,size*(.1+3*(1-in3(t))),i*2.39996);ctx.fillRect(q.x,q.y,2,2);}ctx.restore();formation(p,size*out4(t),t);});
+ await fxFrame(TIMES.fall,t=>{const p=center(),size=c();formation(p,size,1);
+ for(let i=0;i<COUNT;i++){const f=fallProgress(t,i);if(f<=0)continue;const q=polar(p,3*size,angle(i)),y=q.y-size*5*(1-in3(f));
+ if(f<1)beam({x:q.x,y:y-size*(.3+f*f*1.8)},{x:q.x,y},.7,size*.12);
+ sword(q.x,y,Math.PI/2,size*.92,1);if(f===1){const impact=clamp((t*TIMES.fall-i*17-200)/140);ring(q,size*(.12+out4(impact)*.45),1-impact);sparks(q,size*.55,impact,6);}
+ }});
+ // Fast shockwave, then hold the displaced visual poses during the entrance.
+ await fxFrame(TIMES.burst,t=>{const p=center(),size=c();const k=out4(t);formation(p,size,1);blades(p,size);ring(p,size*(.2+5*k),1-t,Math.max(1,size*.12*(1-t)));sparks(p,size*3,t,24);poseEnemies(a=>a.bot?retreatPose(a,h,t,state.width,state.height,'burst'):a);});
  const nearby=[];for(let y=0;y<state.height;y++)for(let x=0;x<state.width;x++){const p={x,y};if(R.dist(p,h)>0&&R.canOccupy(state,{uid:'shen-rescue'},p))nearby.push(p);}
- nearby.sort((a,b)=>R.dist(a,h)-R.dist(b,h)||R.dist(a,threat||h)-R.dist(b,threat||h));sisterCell=nearby[0]||{x:h.x,y:h.y};
- await fxFrame(400,(t)=>{const p=tilePoint(sisterCell);ctx.save();ctx.globalAlpha=Math.sin(Math.PI*t);ctx.strokeStyle='#b0ffe9';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,renderer.cell*(.4+t),0,Math.PI*2);ctx.stroke();ctx.restore();});
- // Preload the approved CG; a slow or failed image must never stall rescue.
- await Promise.race([entranceReady,wait(1400)]);
- await dialogue([['沈清霜','誰准你們動我青雲宗的人？'],['玩家','……大師姐！？'],['沈清霜','退後。剩下的，交給我。']],{entranceCG:true});
- const origin=()=>tilePoint(sisterCell);
- say('青霄御劍訣・萬劍歸一');
- await fxFrame(1500,(t)=>{const p=origin(),r=renderer.cell*(.6+Math.min(1,t*3)*1.3),fade=Math.min(1,t*5)*(1-Math.max(0,t-.84)/.16);
- ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle='#8ff5d0';ctx.lineWidth=2;for(const radius of [r,r*.8]){ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.stroke();}ctx.restore();
- for(let i=0;i<12;i++){const angle=i*Math.PI/6+t*.8,from={x:p.x+Math.cos(angle)*r,y:p.y+Math.sin(angle)*r},target=normal.length?tilePoint(normal[i%normal.length]):{x:p.x+Math.cos(angle)*r*2,y:p.y+Math.sin(angle)*r*2},f=Math.max(0,Math.min(1,(t-.46-i*.012)*3));const x=from.x+(target.x-from.x)*f,y=from.y+(target.y-from.y)*f;sword(x,y,Math.atan2(target.y-from.y,target.x-from.x),renderer.cell*1.1,Math.max(0,fade));}
+ nearby.sort((a,b)=>R.dist(a,h)-R.dist(b,h)||R.dist(a,threat||h)-R.dist(b,threat||h));
+ const landing=nearby[0]||{x:h.x,y:h.y-1},entry=edgeExit(landing,state.width,state.height),opening=Math.atan2(entry.y-h.y,entry.x-h.x);
+ await fxFrame(TIMES.entrance,t=>{const p=center(),size=c(),f=inOut(t);formation(p,size,1);blades(p,size,opening);sisterCell=mix(entry,landing,f);
+ const here=tilePoint(sisterCell);for(let i=3;i>=1;i--){const prev=tilePoint(mix(entry,landing,inOut(Math.max(0,t-i*.055))));if(art.complete&&art.naturalWidth){ctx.save();ctx.globalAlpha=.16*(1-t)*i/3;ctx.drawImage(art,prev.x-size*.59,prev.y-size*.90,size*1.18,size*1.18);ctx.restore();}if(!reduced.matches)beam(prev,here,.38*(1-t),size*.15);}
+ if(t>.84)sparks(tilePoint(landing),size*.65,(t-.84)/.16,10);
  });
- state={...state,actors:state.actors.map(a=>normal.some(n=>n.uid===a.uid)?{...a,hp:0,intent:null}:a)};render();
- if(giant){await fxFrame(950,(t)=>{const a=origin(),b=tilePoint({x:giant.x+(giant.footprint?.width||1)/2-.5,y:giant.y+(giant.footprint?.height||1)/2-.5});beam(a,b,Math.sin(Math.PI*t),renderer.cell*1.2);});}
- state={...state,actors:state.actors.map(a=>a.bot?{...a,hp:0,intent:null}:a),objective:{...state.objective,completed:true},status:'finished',winner:h.team,finishReason:'escape'};
- sisterCell=null;ctx.clearRect(0,0,overlay.width,overlay.height);render();
+ sisterCell=landing;
+ await fxFrame(TIMES.raise,t=>{const p=center(),size=c();formation(p,size,1,1-t*.45);blades(p,size,opening,out3(t)*.65,inOut(t),remaining.map(tilePoint));});
+ await Promise.race([entranceReady,wait(180)]);
+ await dialogue([['沈清霜','還不退下？']],{entranceCG:true});
+ await fxFrame(TIMES.flee,t=>{const p=center(),size=c();formation(p,size,1,.55);blades(p,size,opening,.65,1,remaining.map(tilePoint));poseEnemies(a=>a.bot?retreatPose(a,h,t,state.width,state.height,'flee'):a);});
+ // Escaped, not killed: no defeat animation or extra kill credit.
+ renderer.storyActorPose=null;
+ state={...state,actors:state.actors.filter(a=>!a.bot),objective:{...state.objective,completed:true},status:'finished',winner:h.team,finishReason:'escape'};render();
+ say('萬劍歸一');
+ await fxFrame(TIMES.return,t=>{const p=center(),o=tilePoint(landing),size=c();formation(p,size,1,1-out3(t));
+ for(let i=0;i<COUNT;i++){const q=returnPosition(p,o,i,t,size),prev=returnPosition(p,o,i,Math.max(0,t-.055),size);if(t<.97){beam(prev,q,.44*(1-t),size*.08);sword(q.x,q.y,Math.atan2(q.y-prev.y,q.x-prev.x),size*.9,1-in3(t));}}
+ if(t>.8){sword(o.x+size*.55,o.y-size*.4,-Math.PI/2,size*1.4,out3((t-.8)/.2));ring(o,size*out4((t-.8)/.2),1-t);}
+ });
+ }finally{renderer.storyActorPose=null;sisterCell=null;ctx.clearRect(0,0,overlay.width,overlay.height);renderer.draw();}
  await dialogue([['沈清霜','還能站起來嗎？'],['玩家','大師姐！妳再晚一點來，就見不到我了！'],['沈清霜','還有力氣抱怨，看來傷得不重。'],['沈清霜','把手給我。'],['沈清霜','不過，能撐到現在……做得不錯。'],['玩家','欸？師姐剛剛是在誇我嗎？'],['沈清霜','再多說一句，就自己走回宗門。'],['沈清霜','等等……你身上的劍氣是哪來的？'],['玩家','剛才我遇到了一個戴著面具的黑衣人……'],['沈清霜','先回宗門。這件事，路上慢慢說。']]);
  phase='won';say('逃脫成功 · 已存活 4 / 4 回合。');
 }
