@@ -2,7 +2,8 @@ import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-
 import {STORY_CHARACTERS} from './story/story-scripts.js';
 import {storyDialogueStyles,storyDialogueMarkup} from './story/story-dialogue.js?v=1';
 import {createStoryTextGate} from './story/story-text-gate.js?v=1';
-const R=globalThis.QATactical,UID='stage3-preview-player',TOTAL=4;
+const R=globalThis.QATactical,UID='stage3-preview-player',TOTAL=4,MAX_ENEMIES=11;
+const PACK=[2,0,3,4,7,12];
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const sister='./'+STORY_CHARACTERS.shen.image;
@@ -27,14 +28,25 @@ function refresh(){
 }
 function render(){renderer.update(state,UID,mode==='attack'?($('skill').value==='basic'?'attack':'manual:'+$('skill').value):'move',null);refresh();}
 function setMode(m){if(!live())return;mode=m;render();}
-function openCells(s,a){const h=s.actors[0],cells=[];for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){
- const p={x,y};if(R.footprint({...a,...p}).every(q=>R.inside(s,q))&&R.canOccupy(s,a,p)&&R.dist(p,h)>=3)cells.push(p);
- }return cells.sort((a,b)=>R.dist(b,h)-R.dist(a,h)||a.y-b.y||a.x-b.x);}
-function spawn(s,uid,giant=false){
- const h=s.actors[0],template=s.actors.find(a=>a.bot&&!a.boss);
- const a=R.actor({uid,bot:true,team:'monster',name:giant?'狂暴巨獸':template?.name||'狂暴靈獸',species:giant?8:template?.species??0,level:3,role:'chase',
- atk:Math.round(h.atk*(giant?.95:.48)),maxHp:Math.round(h.atk*(giant?10:2.2)),...(giant?{boss:true,bossKind:'rock'}:{})},{x:0,y:0});
- let p=openCells(s,a)[0];if(!p&&giant){delete a.boss;delete a.bossKind;delete a.footprint;a.trackingAttack=true;p=openCells(s,a)[0];}
+function openCells(s,a,entry){
+ const h=s.actors[0],cells=[],targetDistance=a.boss?4:4;
+ for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){
+  const p={x,y},foot=R.footprint({...a,...p}),distance=Math.min(...foot.map(q=>R.dist(q,h)));
+  if(distance<3||!R.canOccupy(s,a,p))continue;
+  const exits=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>R.canOccupy(s,a,{x:x+dx,y:y+dy})).length;
+  if(a.boss&&!exits)continue;
+  cells.push({p,score:Math.abs(distance-targetDistance)*2+R.dist(p,entry)*.7-exits*.25});
+ }
+ return cells.sort((a,b)=>a.score-b.score||a.p.y-b.p.y||a.p.x-b.p.x).map(c=>c.p);
+}
+function spawn(s,uid,giant=false,index=0){
+ if(s.actors.filter(a=>a.bot&&R.alive(a)).length>=MAX_ENEMIES)return false;
+ const h=s.actors[0],species=giant?8:PACK[index%PACK.length],profile=R.monsterProfile(species);
+ const a=R.actor({uid,bot:true,team:'monster',name:giant?'狂暴巨獸':profile.name,species,level:3,role:'chase',
+ atk:Math.round(h.atk*(giant?1.3:.64+(index%3)*.05)),maxHp:Math.round(h.atk*(giant?14:3.2+(index%3)*.3)),...(giant?{boss:true,bossKind:'rock'}:{})},{x:0,y:0});
+ a.escapeHunt=true;
+ const entries=[{x:s.width-1,y:Math.floor(s.height/2)},{x:Math.floor(s.width/2),y:0},{x:Math.floor(s.width/2),y:s.height-1},{x:0,y:Math.floor(s.height/2)}];
+ const p=openCells(s,a,entries[index%entries.length])[0];
  if(!p)return false;Object.assign(a,p);s.actors.push(a);return true;
 }
 function reset(){
@@ -45,9 +57,12 @@ function reset(){
  // Escape is simulator-only. The shared engine still resolves actual moves,
  // attacks and deaths; no elimination victory or answer prerequisite applies.
  state={...state,trial:{...state.trial,mode:'escape'},objective:{type:'escape',rounds:TOTAL,completedRounds:0,completed:false},pveMetrics:{...state.pveMetrics,mode:'escape'}};
- for(let i=0;i<2;i++)spawn(state,'escape-initial-'+i);
+ // Keep original trial geometry; the preview pack uses stronger mixed AI.
+ for(const a of state.actors.filter(a=>a.bot)){a.escapeHunt=true;a.role='chase';a.atk=Math.max(a.atk,Math.round(hero().atk*.66));a.hp=a.maxHp=Math.max(a.maxHp,Math.round(hero().atk*3.2));}
+ spawn(state,'escape-giant',true);
+ for(let i=0;i<4;i++)spawn(state,'escape-initial-'+i,false,i);
  R.prepareIntents(state);$('stage-title').textContent=state.trial.title+' · 絕境逢生';
- render();renderer.resetView();say('存活四個完整回合，不必擊敗所有靈獸。');
+ render();renderer.resetView();say('狂暴巨獸已在戰場！存活四個完整回合，不必擊敗所有靈獸。');
  void opening();
 }
 async function opening(){try{await dialogue([['玩家','不是吧……還來！？'],['玩家','以我現在的實力，根本不可能打得過牠們……'],['玩家','只能先想辦法活下來了！']]);phase='playing';}
@@ -79,11 +94,10 @@ async function finishTurn(previous){
  // Reinforcements appear only after the completed enemy turn. Each new
  // enemy receives a normal telegraph before it can deal any damage.
  const next=structuredClone(state);
- if(rounds===1)spawn(next,'escape-giant',true);
- if(rounds===2){spawn(next,'escape-wave-0');spawn(next,'escape-wave-1');}
- if(rounds===3&&!enemies().length)spawn(next,'escape-last');
+ if(!next.actors.some(a=>a.uid==='escape-giant'))spawn(next,'escape-giant',true);
+ for(let i=0;i<2;i++)spawn(next,'escape-wave-'+rounds+'-'+i,false,rounds*2+i+2);
  R.prepareIntents(next);next.revision++;state=next;mode='move';
- say(['','狂暴巨獸加入戰場！注意警示範圍。','更多靈獸逼近，利用地形拉開距離。','最後一回合，撐過這次敵方行動！'][rounds]);render();
+ say(['','更多靈獸從不同方向逼近！注意巨獸的警示範圍。','增援再次出現，利用地形拉開距離。','最後一波靈獸增援！撐過這次敵方行動！'][rounds]);render();
  }catch(e){phase='error';say('演出中斷：'+e.message+'。請重置戰場。');console.error(e);}
  finally{locked=false;render();}
 }
