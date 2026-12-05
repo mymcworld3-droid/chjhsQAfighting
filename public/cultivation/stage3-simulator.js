@@ -1,4 +1,4 @@
-import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261205-stage3-hunt-v2';
 import {STORY_CHARACTERS} from './story/story-scripts.js';
 import {storyDialogueStyles,storyDialogueMarkup} from './story/story-dialogue.js?v=1';
 import {createStoryTextGate} from './story/story-text-gate.js?v=1';
