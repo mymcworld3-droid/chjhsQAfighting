@@ -868,7 +868,7 @@
     for(let i=0;i<count;i++){
       const serial=o.spawnIndex,species=pool[serial%pool.length]??0;
       const a=actor({uid:'stage5-wave-'+serial,bot:true,team:'monster',species,name:TRIAL_ENEMIES[species],level:5,role:'chase',
-        atk:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*.48)),maxHp:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*2.8))},{x:0,y:0});
+        atk:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*.75)),maxHp:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*2.8))},{x:0,y:0});
       a.escapeHunt=true;
       const options=[];
       for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){const p={x,y};if(dist(p,hero)>=2&&canOccupy(s,a,p))options.push(p);}
@@ -888,11 +888,11 @@
   function beginStage5Escape(s,boss){
     const o=s.objective;
     if(o?.type!=='boss'||o.stage5Rescue!==true||o.bossUid!==boss.uid)return;
-    s.objective={type:'escape',stage5Rescue:true,bossUid:boss.uid,rounds:4,completedRounds:0,spawnIndex:0,completed:false};
+    s.objective={type:'escape',stage5Rescue:true,bossUid:boss.uid,spawnIndex:0,completed:false,rescueReady:false};
     s.trial.mode='escape';if(s.pveMetrics)s.pveMetrics.mode='escape';
-    boss.hp=boss.maxHp=2200;boss.escapeHunt=true;boss.phase=2;
+    boss.hp=boss.maxHp=2200;boss.atk=Math.max(1,Math.round(boss.atk*1.6));boss.escapeHunt=true;boss.phase=2;
     boss.stage5RevivedRevision=s.revision;
-    log(s,'巖甲巨獸仰天怒吼，召集靈獸！目標變更：存活四個回合','objective',
+    log(s,'巖甲巨獸仰天怒吼，召集靈獸！目標變更：在獸群圍攻中求生','objective',
       {actor:boss.uid,animation:{kind:'cast',style:'blast',origin:point(boss),target:point(boss),cells:footprint(boss),color:'#f0a36a',changes:[{...appearance(boss),maxHp:boss.maxHp}]}});
     stage5Wave(s,4);prepareIntents(s,false,boss.uid);
   }
@@ -905,7 +905,8 @@
       s.status='finished';s.winner='monster';s.finishReason='hp';
     }else if(s.mode==='pve'&&s.trial?.layoutVersion>=3&&s.objective){
       const hero=human[0],o=s.objective;
-      if(!alive(hero)){s.status='finished';s.winner='monster';s.finishReason='hp';}
+      if(o.type==='escape'&&o.stage5Rescue&&o.rescueReady&&alive(hero)){o.completed=true;s.status='finished';s.winner=hero.team;s.finishReason='objective';}
+      else if(!alive(hero)){s.status='finished';s.winner='monster';s.finishReason='hp';}
       else if(o.type==='defense'&&o.hp<=0){s.status='finished';s.winner='monster';s.finishReason='shrine';}
       else {
         // Weapon dungeons end the instant their unique lord falls, even if
@@ -922,7 +923,8 @@
         }else if(o.type==='sealing'){
           if(s.trial.layoutVersion===3)for(const p of o.points||[])if(!p.activated&&key(hero)===key(p)){p.activated=true;log(s,'陣眼已啟動','objective');}
           o.completed=!!o.points?.length&&o.points.every(p=>p.activated);
-        }else if(o.type==='defense'||o.type==='escape')o.completed=o.completedRounds>=o.rounds;
+        }else if(o.type==='escape'&&o.stage5Rescue)o.completed=o.rescueReady===true;
+        else if(o.type==='defense'||o.type==='escape')o.completed=o.completedRounds>=o.rounds;
         else if(o.type==='boss')o.completed=!!s.actors.find(a=>a.uid===o.bossUid&&!alive(a));
         else if(o.type==='elimination')o.completed=!s.actors.some(a=>a.bot&&alive(a));
         if(o.completed&&(s.weaponDungeon||hero.answered>0||o.type==='escape'&&o.stage5Rescue)){
@@ -932,7 +934,7 @@
         else if(o.completed&&!o.awaitingAnswer){o.awaitingAnswer=true;log(s,'目標已完成，請先完成一題作答','objective');}
       }
     }else if(teams.length<2){s.status='finished';s.winner=teams[0]||'draw';s.finishReason='hp';}
-    if(s.status==='active'&&!s.demonDomain&&s.turn>LIMITS.turns){
+    if(s.status==='active'&&!s.demonDomain&&s.turn>LIMITS.turns&&!(s.objective?.stage5Rescue&&s.objective.type==='escape')){
       s.status='finished';s.finishReason='turn-limit';
       if(s.mode==='pve')s.winner='monster';else{
         const [a,b]=human,delta=a.hp/a.maxHp-b.hp/b.maxHp;s.winner=Math.abs(delta)<1e-9?'draw':delta>0?a.team:b.team;
@@ -974,6 +976,7 @@
   }
   function damage(s,source,target,raw,opts={}){
     if(!alive(source)||!alive(target))return 0;
+    if(s.objective?.stage5Rescue&&s.objective.type==='escape'&&s.objective.rescueReady)return 0;
     if(demonSafe(s,source)||demonSafe(s,target))return 0;
     if(target.boss&&s.objective?.stage5Rescue&&target.stage5RevivedRevision===s.revision)return 0;
     const manual=manuals()?.BY_BOOK?.[opts.manualId||manuals()?.BY_SKILL?.[opts.skill]?.manualId];
@@ -984,13 +987,16 @@
     let amount=Math.max(0,Math.round(raw));if(!opts.pierce)amount=Math.round(amount*(1-(target.guard||0)));
     const shieldScale=opts.shieldMultiplier||1,absorbed=opts.pierce?0:Math.min(target.shield,Math.round(amount*shieldScale));target.shield-=absorbed;amount=Math.max(0,amount-Math.ceil(absorbed/shieldScale));
     const firstBar=s.objective?.stage5Rescue===true&&s.objective.type==='boss'&&s.objective.bossUid===target.uid&&target.boss;
-    const dealt=Math.min(target.hp,amount);target.hp-=dealt;
+    const escapeHit=source.bot&&!target.bot&&s.objective?.stage5Rescue===true&&s.objective.type==='escape';
+    const dealt=Math.min(escapeHit?Math.max(0,target.hp-1):target.hp,amount);target.hp-=dealt;
+    if(escapeHit&&amount>0&&target.hp<=Math.max(1,Math.floor(target.maxHp*.10)))s.objective.rescueReady=true;
     if(opts.weaponHit)opts.weaponHit.records.push({uid:target.uid,rayId:opts.weaponHit.rayId,damage:dealt,absorbed,
       cell:opts.reflected?point(target):opts.weaponHit.cell});
     log(s,source.name+' → '+target.name+' −'+dealt+(absorbed?'（護盾 '+absorbed+'）':''),'damage',{actor:source.uid,target:target.uid,damage:dealt,skill:opts.skill||'attack',x:target.x,y:target.y,
       animation:{kind:'damage',style:opts.skill||'attack',origin:point(source),target:point(target),changes:[appearance(target)],numbers:[{uid:target.uid,damage:dealt,absorbed}],
         ...(Number.isInteger(opts.strike)?{strike:opts.strike}:{}),...(opts.weaponHit?{weaponGroup:opts.weaponHit.group}:{})}});
     if(firstBar&&target.hp<=0)beginStage5Escape(s,target);
+    if(escapeHit&&s.objective.rescueReady){log(s,'主角已陷入瀕死絕境','objective');return dealt;}
     if(opts.leech&&dealt){const heal=Math.min(source.maxHp-source.hp,Math.round(dealt*opts.leech));source.hp+=heal;recovery(s,source,heal);}
     const Manuals=manuals();
     // damage() only accepts living targets; the lethal HP transition is
@@ -2246,7 +2252,7 @@
         if(!alive(hero)||s.objective?.type==='defense'&&s.objective.hp<=0)break;
         if(!alive(m))continue;
         monsterTurn(s,m,hero);
-        if(s.weaponDungeon){checkFinished(s);if(s.status!=='active')return;}
+        if(s.weaponDungeon||s.objective?.stage5Rescue&&s.objective.rescueReady){checkFinished(s);if(s.status!=='active')return;}
         if(!alive(hero))break;
       }
       if(s.trial?.layoutVersion===4&&s.objective?.type==='defense'){
@@ -2265,10 +2271,9 @@
           }
         }
       }
-      if(escapeAtStart&&alive(hero)){
-        const o=s.objective;o.completedRounds=Math.min(o.rounds,o.completedRounds+1);
-        if(o.completedRounds<o.rounds)stage5Wave(s,[0,3,4,5][o.completedRounds]);
-        else log(s,'存活四個回合 · 大師姐趕到','objective');
+      if(escapeAtStart&&alive(hero)&&!s.objective.rescueReady){
+        const living=s.actors.filter(a=>a.bot&&alive(a)).length;
+        if(living<7)stage5Wave(s,Math.min(3,7-living));
       }
       s.turn++;checkFinished(s);if(s.status==='active'){begin(s,hero,now);if(s.status==='active'||!s.weaponDungeon)prepareIntents(s,!!s.weaponDungeon);}
     }else if(s.quizRound){
