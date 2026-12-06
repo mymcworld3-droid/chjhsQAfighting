@@ -54,14 +54,10 @@ test('stage five simulator uses shared encounter and legacy preview redirects',(
  assert.ok(read('stage5-simulator.html').includes('第 5 關'));
 });
 
-test('gender-specific help CG is attached to the post-battle narration, not the entrance',()=>{
- const fs=require('node:fs'),path=require('node:path');const dir=path.join(__dirname,'../public');
- const s=fs.readFileSync(path.join(dir,'cultivation/stage3-simulator.js'),'utf8');
- for(const gender of ['male','female']){
-  const name='shen-help-'+gender+'.webp';assert.ok(s.includes(name));
-  const bytes=fs.readFileSync(path.join(dir,'assets/story/cg',name));assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');assert.ok(bytes.length>10000);
- }
- assert.ok(s.includes("['旁白','大師姐伸出手，將主角扶起。','neutral','help']"));
- assert.ok(s.includes("preloadHelpCG(hero().gender)"));assert.ok(s.includes("isNarrator&&!showCG?'hidden':''"));
+test('rescue and help CG remain disabled; narration and dialogue remain',()=>{
+ const fs=require('node:fs'),path=require('node:path'),s=fs.readFileSync(path.join(__dirname,'../public/cultivation/stage3-simulator.js'),'utf8');
+ assert.ok(!s.includes('shen-help-'));assert.ok(!s.includes('preloadHelpCG'));assert.ok(s.includes("['旁白','大師姐伸出手，將主角扶起。']"));
+ assert.ok(!s.includes('存活四回合'));assert.ok(!s.includes('4 / 4 回合'));
  assert.ok(s.indexOf("await fxFrame(TIMES.return")<s.indexOf("'大師姐伸出手，將主角扶起。'"));
+ assert.ok(s.indexOf("先回宗門。這件事，路上慢慢說。")<s.indexOf("此關已破 · 絕境逢生"));
 });
