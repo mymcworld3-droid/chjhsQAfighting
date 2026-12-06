@@ -2272,8 +2272,8 @@
         }
       }
       if(escapeAtStart&&alive(hero)&&!s.objective.rescueReady){
-        const living=s.actors.filter(a=>a.bot&&alive(a)).length;
-        if(living<7)stage5Wave(s,Math.min(3,7-living));
+        // Reinforcements continue until rescue, limited only by free board cells.
+        stage5Wave(s,3);
       }
       s.turn++;checkFinished(s);if(s.status==='active'){begin(s,hero,now);if(s.status==='active'||!s.weaponDungeon)prepareIntents(s,!!s.weaponDungeon);}
     }else if(s.quizRound){
