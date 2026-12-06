@@ -33,7 +33,7 @@ test('stage 3 entrance contains only approved dialogue and no obsolete line',()=
 
 test('stage 3 player expressions match each line and reuse the gender-aware portrait resolver',()=>{
  const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage3-simulator.js'),'utf8');
- const expected={"不是吧……還來！？":"confused","以我現在的實力，根本不可能打得過牠們……":"confused","只能先想辦法活下來了！":"determined","……大師姐！？":"confused","大師姐！妳再晚一點來，就見不到我了！":"confused","師姐妳好狠心……":"confused","欸？師姐剛剛是在誇我嗎？":"happy","……遵命！":"happy","剛才我遇到了一個戴著面具的黑衣人……":"neutral","師姐？":"confused"};
+ const expected={"哼，也沒有想像中那麼難嘛！":"happy","等等……打不過就叫幫手！？":"confused","不是吧！？還有！？":"confused","不行，再這樣下去……只能先想辦法活下來了！":"determined","……大師姐！？":"confused","大師姐！妳再晚一點來，就見不到我了！":"confused","師姐妳好狠心……":"confused","欸？師姐剛剛是在誇我嗎？":"happy","……遵命！":"happy","剛才我遇到了一個戴著面具的黑衣人……":"neutral","師姐？":"confused"};
  const rows=[...s.matchAll(/\['玩家','([^']+)','(neutral|confused|happy|determined)'\]/g)];
  assert.deepEqual(Object.fromEntries(rows.map(m=>[m[1],m[2]])),expected);
  assert.ok(s.includes('playerPortraitPath(hero().gender,expression)'));
@@ -45,4 +45,11 @@ test('removed banter stays removed and adjacent approved lines stay intact',()=>
  const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage3-simulator.js'),'utf8');
  assert.ok(!s.includes("['沈清霜','沒有。']"));assert.ok(!s.includes('明明就有！'));
  assert.ok(s.includes("['玩家','欸？師姐剛剛是在誇我嗎？','happy'],['沈清霜','再多說一句，就自己走回宗門。']"));
+});
+
+test('stage five simulator uses shared encounter and legacy preview redirects',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'../public',p),'utf8');
+ assert.ok(read('cultivation/stage3-simulator.js').includes('trial:{stage:5,seed,layoutVersion:4,stage5Rescue:true}'));
+ assert.ok(read('stage3-simulator.html').includes('./stage5-simulator.html'));
+ assert.ok(read('stage5-simulator.html').includes('第 5 關'));
 });

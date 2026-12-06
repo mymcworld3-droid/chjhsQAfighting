@@ -789,6 +789,7 @@
     s.actors=players.map((p,i)=>actor({...p,team:mode==='pvp'?p.uid:'player'},layout?layout.spawn:{x:i?m.width-2:1,y:mid}));
     if(layout?.layoutVersion===4)s.pveMetrics={mode:layout.mode,answers:0,staminaSpent:0,manualCasts:{},loadout:[...(s.actors[0].manualSkills||[])]};
     if(layout?.weaponDungeon)s.weaponDungeon={...layout.weaponDungeon};
+    if(mode==='pve'&&!s.weaponDungeon&&s.trial?.stage===5&&s.trial.layoutVersion===4&&trial?.stage5Rescue===true&&s.objective?.type==='boss')s.objective.stage5Rescue=true;
     const enemyScaleAttack=s.actors[0].enemyScaleAttack||s.actors[0].atk;
     if(s.trial?.layoutVersion===4&&s.objective?.type==='defense'){
       // Scale with the same trusted attack snapshot used for monster damage,
@@ -855,6 +856,36 @@
     if(a.questions>=LIMITS.questions)fail('本回合已完成兩題，請行動或結束回合');
     return a;
   }
+  // Only newly created stage-five campaign encounters opt in.
+  function stage5Wave(s,count){
+    const o=s.objective,hero=s.actors[0];
+    const entries=[{x:s.width-1,y:Math.floor(s.height/2)},{x:Math.floor(s.width/2),y:0},{x:Math.floor(s.width/2),y:s.height-1},{x:0,y:Math.floor(s.height/2)}];
+    const pool=[2,0,3,4,7,12].filter(id=>MONSTERS[id]?.unlockStage<=5);
+    let added=0;
+    for(let i=0;i<count;i++){
+      const serial=o.spawnIndex,entry=entries[serial%entries.length],species=pool[serial%pool.length]??0;
+      const a=actor({uid:'stage5-wave-'+serial,bot:true,team:'monster',species,name:TRIAL_ENEMIES[species],level:5,role:'chase',
+        atk:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*.48)),maxHp:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*2.8))},{x:0,y:0});
+      a.escapeHunt=true;
+      const options=[];
+      for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){const p={x,y};if(dist(p,hero)>=2&&canOccupy(s,a,p))options.push(p);}
+      options.sort((p,q)=>dist(p,entry)-dist(q,entry)||p.y-q.y||p.x-q.x);
+      if(!options.length)break;
+      Object.assign(a,options[0]);s.actors.push(a);o.spawnIndex++;added++;
+      prepareIntents(s,false,a.uid);
+    }
+    if(added)log(s,added+' 隻靈獸加入圍攻','objective');
+  }
+  function beginStage5Escape(s,boss){
+    const o=s.objective;
+    if(o?.type!=='boss'||o.stage5Rescue!==true||o.bossUid!==boss.uid)return;
+    s.objective={type:'escape',stage5Rescue:true,bossUid:boss.uid,rounds:4,completedRounds:0,spawnIndex:0,completed:false};
+    s.trial.mode='escape';if(s.pveMetrics)s.pveMetrics.mode='escape';
+    boss.escapeHunt=true;boss.phase=2;
+    log(s,'巖甲巨獸仰天怒吼，召集靈獸！目標變更：存活四個回合','objective',
+      {actor:boss.uid,animation:{kind:'cast',style:'blast',origin:point(boss),target:point(boss),cells:footprint(boss),color:'#f0a36a'}});
+    stage5Wave(s,4);
+  }
   function checkFinished(s){
     const human=s.actors.filter(a=>!a.bot),teams=[...new Set(s.actors.filter(alive).map(a=>a.team))];
     if(s.status!=='active')return;
@@ -881,10 +912,10 @@
         }else if(o.type==='sealing'){
           if(s.trial.layoutVersion===3)for(const p of o.points||[])if(!p.activated&&key(hero)===key(p)){p.activated=true;log(s,'陣眼已啟動','objective');}
           o.completed=!!o.points?.length&&o.points.every(p=>p.activated);
-        }else if(o.type==='defense')o.completed=o.completedRounds>=o.rounds;
+        }else if(o.type==='defense'||o.type==='escape')o.completed=o.completedRounds>=o.rounds;
         else if(o.type==='boss')o.completed=!!s.actors.find(a=>a.uid===o.bossUid&&!alive(a));
         else if(o.type==='elimination')o.completed=!s.actors.some(a=>a.bot&&alive(a));
-        if(o.completed&&(s.weaponDungeon||hero.answered>0)){
+        if(o.completed&&(s.weaponDungeon||hero.answered>0||o.type==='escape'&&o.stage5Rescue)){
           s.status='finished';s.winner=hero.team;s.finishReason='objective';
           if(s.weaponDungeon)log(s,(s.weaponDungeon.id==='beast-wilds'?'萬獸險域領主':'石域領主')+'已被擊敗，武器副本通關','objective');
         }
@@ -941,12 +972,15 @@
     if(target.bot&&active.some(p=>p.kind==='shield'&&dist(p,target)<=SEAL_TYPES.shield.range.radius)&&!opts.pierce)raw*=SEAL_TYPES.shield.damageMultiplier;
     let amount=Math.max(0,Math.round(raw));if(!opts.pierce)amount=Math.round(amount*(1-(target.guard||0)));
     const shieldScale=opts.shieldMultiplier||1,absorbed=opts.pierce?0:Math.min(target.shield,Math.round(amount*shieldScale));target.shield-=absorbed;amount=Math.max(0,amount-Math.ceil(absorbed/shieldScale));
-    const dealt=Math.min(target.hp,amount);target.hp-=dealt;
+    const firstBar=s.objective?.stage5Rescue===true&&s.objective.type==='boss'&&s.objective.bossUid===target.uid&&target.boss;
+    const floor=firstBar?Math.max(1,Math.floor(target.maxHp/2)):0;
+    const dealt=Math.min(Math.max(0,target.hp-floor),amount);target.hp-=dealt;
     if(opts.weaponHit)opts.weaponHit.records.push({uid:target.uid,rayId:opts.weaponHit.rayId,damage:dealt,absorbed,
       cell:opts.reflected?point(target):opts.weaponHit.cell});
     log(s,source.name+' → '+target.name+' −'+dealt+(absorbed?'（護盾 '+absorbed+'）':''),'damage',{actor:source.uid,target:target.uid,damage:dealt,skill:opts.skill||'attack',x:target.x,y:target.y,
       animation:{kind:'damage',style:opts.skill||'attack',origin:point(source),target:point(target),changes:[appearance(target)],numbers:[{uid:target.uid,damage:dealt,absorbed}],
         ...(Number.isInteger(opts.strike)?{strike:opts.strike}:{}),...(opts.weaponHit?{weaponGroup:opts.weaponHit.group}:{})}});
+    if(firstBar&&target.hp<=floor)beginStage5Escape(s,target);
     if(opts.leech&&dealt){const heal=Math.min(source.maxHp-source.hp,Math.round(dealt*opts.leech));source.hp+=heal;recovery(s,source,heal);}
     const Manuals=manuals();
     // damage() only accepts living targets; the lethal HP transition is
@@ -1801,7 +1835,7 @@
   // v4 boss patterns are computed once when the warning is shown. The saved
   // cells, not the player's later position, determine the next enemy attack.
   function bossPatternV4(s,m,hero){
-    const phase=m.hp/m.maxHp<.5?2:1,alternate=s.turn%2===0;
+    const phase=(s.objective?.stage5Rescue&&s.objective.type==='escape')||m.hp/m.maxHp<.5?2:1,alternate=s.turn%2===0;
     const center={x:m.x+.5,y:m.y+.5};
     const dx=Math.abs(hero.x-center.x)>=Math.abs(hero.y-center.y)?(hero.x<center.x?-1:1):0;
     const dy=dx?0:(hero.y<center.y?-1:1),side={x:-dy,y:dx};
@@ -2190,7 +2224,7 @@
       s.turn++;checkFinished(s);s.phase=s.status==='finished'?'finished':'waiting-answer';s.turnUid='';s.deadlineMs=0;return;
     }
     if(s.mode==='pve'){
-      const hero=s.actors[0];
+      const hero=s.actors[0],escapeAtStart=s.objective?.stage5Rescue===true&&s.objective.type==='escape';
       if(s.trial?.layoutVersion===4&&s.objective?.type==='sealing'&&s.objective.hazards?.some(p=>key(p)===key(hero))){
         const hit=Math.min(hero.hp,Math.max(1,Math.round(hero.maxHp*SEAL_TYPES.hazard.maxHpDamageRatio)));hero.hp-=hit;
         log(s,'妖煞陣爆發 −'+hit,'damage',{target:hero.uid,damage:hit,animation:{kind:'damage',changes:[appearance(hero)],numbers:[{uid:hero.uid,damage:hit}]}});
@@ -2220,6 +2254,11 @@
             s.actors.push(newcomer);log(s,newcomer.name+'加入戰場','objective');
           }
         }
+      }
+      if(escapeAtStart&&alive(hero)){
+        const o=s.objective;o.completedRounds=Math.min(o.rounds,o.completedRounds+1);
+        if(o.completedRounds<o.rounds)stage5Wave(s,[0,3,4,5][o.completedRounds]);
+        else log(s,'存活四個回合 · 大師姐趕到','objective');
       }
       s.turn++;checkFinished(s);if(s.status==='active'){begin(s,hero,now);if(s.status==='active'||!s.weaponDungeon)prepareIntents(s,!!s.weaponDungeon);}
     }else if(s.quizRound){

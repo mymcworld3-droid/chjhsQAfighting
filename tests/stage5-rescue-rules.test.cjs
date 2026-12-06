@@ -1,0 +1,17 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const R=require('../public/cultivation/tactical-rules.js');
+const create=(stage=5,enabled=true)=>R.create({id:'stage5-test',players:[{uid:'p',atk:10000,enemyScaleAttack:200,maxHp:100000}],trial:{stage,seed:'stage5-rescue-test',layoutVersion:4,stage5Rescue:enabled}});
+test('stage five story opts in only for its boss stage; stage three remains ordinary',()=>{
+ assert.equal(create(3).objective.stage5Rescue,undefined);assert.equal(create(5,false).objective.stage5Rescue,undefined);
+ const s=create();assert.equal(s.objective.type,'boss');assert.equal(s.objective.stage5Rescue,true);assert.equal(s.actors.filter(a=>a.bot).length,1);
+});
+test('first bar cannot be skipped; wave transition and four actual enemy turns drive settlement',()=>{
+ let s=create();const hero=s.actors[0],boss=s.actors.find(a=>a.boss);
+ const cells=[];for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){const p={x,y};if(R.canOccupy(s,hero,p)&&R.footprint(boss).some(q=>R.dist(p,q)===1))cells.push(p);}
+ assert.ok(cells.length);Object.assign(hero,cells[0],{stamina:10});R.prepareIntents(s);
+ const target=R.footprint(boss).sort((a,b)=>R.dist(a,hero)-R.dist(b,hero))[0];
+ s=R.apply(s,'p',{type:'attack',...target});
+ assert.equal(s.objective.type,'escape');assert.equal(s.actors.find(a=>a.boss).hp,Math.floor(boss.maxHp/2));assert.equal(s.objective.spawnIndex,4);assert.equal(s.objective.completedRounds,0);assert.equal(s.status,'active');
+ for(let i=1;i<=4;i++){s=R.apply(s,'p',{type:'end'});assert.equal(s.objective.completedRounds,i);assert.equal(s.objective.spawnIndex,[4,7,11,16,16][i]);assert.equal(s.status,i===4?'finished':'active');}
+ assert.equal(s.winner,'player');assert.equal(s.finishReason,'objective');assert.equal(s.objective.completed,true);
+});
