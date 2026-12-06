@@ -5,13 +5,22 @@
 <meta name="theme-color" content="#0c1712"><title>問道試煉 · 第 5 關</title>
 <link rel="stylesheet" href="./styles/skill-simulator.css?v=20261129-all-weapons-v2">
 <link rel="stylesheet" href="./styles/stage2-simulator.css?v=8">
+<style>
+.shen-formal-encounter .controls,.shen-formal-encounter .topbar>.quiet,.shen-formal-encounter #reset-view{display:none!important}
+.shen-formal-encounter .app{max-width:none;padding:8px 12px;box-sizing:border-box;height:100dvh;display:flex;flex-direction:column}
+.shen-formal-encounter .topbar{margin:0 0 6px}
+.shen-formal-encounter .workspace{grid-template-columns:minmax(0,1fr);flex:1;min-height:0;align-items:stretch}
+.shen-formal-encounter .battle-panel{display:flex;flex-direction:column;min-height:0}
+.shen-formal-encounter .canvas-wrap{flex:1;min-height:0;height:auto;max-height:none}
+.shen-formal-encounter #message{margin:2px 0;color:inherit}
+</style>
 </head>
 <body>
 <div class="app">
 <header class="topbar"><div class="brand"><span class="seal" aria-hidden="true">道</span><div><small>青雲問道</small><h1>問道試煉 · 第 5 關</h1></div></div><button type="button" id="reset" class="quiet">重置戰場</button><a href="./stage2-simulator.html" class="quiet">第二關模擬器</a></header>
 <main class="workspace">
 <section class="battle-panel" aria-label="戰場">
-<div class="battle-heading"><div><h2 id="stage-title">第 5 關</h2><p id="round">第 1 回合</p><p id="progress" aria-live="polite">已存活 0 / 4 回合</p><progress id="survival" value="0" max="4" aria-label="逃脫進度" style="accent-color:#88cbb2;width:min(180px,100%)"></progress></div><button type="button" id="reset-view" class="quiet small">重置視角</button></div>
+<div class="battle-heading"><div><h2 id="stage-title">第 5 關</h2><p id="round">第 1 回合</p><p id="progress" aria-live="polite">擊破巖甲巨獸第一管生命</p><progress id="survival" hidden value="0" max="1" aria-label="逃脫進度" style="accent-color:#88cbb2;width:min(180px,100%)"></progress></div><button type="button" id="reset-view" class="quiet small">重置視角</button></div>
 <div class="canvas-wrap stage2-canvas"><canvas id="battle" tabindex="0" aria-label="戰場，點選格子行動"></canvas><canvas id="story-fx" aria-hidden="true"></canvas><div id="speech" role="status" hidden></div></div>
 <div class="battle-foot"><span id="actor-status"></span><span id="hp"></span><span id="boss-health"></span></div>
 </section>
@@ -24,5 +33,5 @@
 </aside>
 </main></div>
 <div id="story-modal" class="story-modal" hidden role="dialog" aria-modal="true" aria-label="劇情對話"><div class="story-art"><img id="portrait" alt=""></div></div>
-<script type="module" src="./cultivation/stage3-simulator.js?v=20261206-shen-help-cg-v4"></script>
+<script type="module" src="./cultivation/stage3-simulator.js?v=20261206-stage5-near-death-v1"></script>
 </body></html>
