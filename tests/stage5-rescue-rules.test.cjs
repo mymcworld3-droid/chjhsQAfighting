@@ -7,20 +7,27 @@ test('stage five story opts in only for its boss stage; stage three remains ordi
  const boss=s.actors.find(a=>a.boss);assert.equal(boss.maxHp,978);assert.equal(boss.hp,978);
  assert.ok(create(5,false).actors.find(a=>a.boss).maxHp<2200);
 });
-test('first bar cannot be skipped; wave transition and four actual enemy turns drive settlement',()=>{
+test('first bar cannot be skipped; reinforcements keep spawning without a round or seven-beast cap',()=>{
  let s=create();const hero=s.actors[0],boss=s.actors.find(a=>a.boss);
  const cells=[];for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){const p={x,y};if(R.canOccupy(s,hero,p)&&R.footprint(boss).some(q=>R.dist(p,q)===1))cells.push(p);}
  assert.ok(cells.length);Object.assign(hero,cells[0],{stamina:10});R.prepareIntents(s);
  const target=R.footprint(boss).sort((a,b)=>R.dist(a,hero)-R.dist(b,hero))[0];
  s=R.apply(s,'p',{type:'attack',...target});
- assert.equal(s.objective.type,'escape');assert.equal(s.actors.find(a=>a.boss).hp,2200);assert.equal(s.actors.find(a=>a.boss).maxHp,2200);assert.equal(s.objective.spawnIndex,4);assert.equal(s.objective.completedRounds,0);
+ assert.equal(s.objective.type,'escape');assert.equal(s.actors.find(a=>a.boss).hp,2200);assert.equal(s.actors.find(a=>a.boss).maxHp,2200);assert.equal(s.objective.spawnIndex,4);assert.equal(s.objective.completedRounds,undefined);
  const wave=s.actors.filter(a=>a.uid.startsWith('stage5-wave-'));assert.equal(wave.length,4);
  assert.ok(wave.every(a=>a.x>0&&a.y>0&&a.x<s.width-1&&a.y<s.height-1));
  assert.ok(wave.every(a=>R.dist(a,s.actors[0])>=2));
  assert.equal(new Set(wave.map(a=>R.key(a))).size,wave.length);
  assert.equal(s.status,'active');
- for(let i=1;i<=4;i++){s=R.apply(s,'p',{type:'end'});assert.equal(s.objective.completedRounds,i);assert.equal(s.objective.spawnIndex,[4,7,11,16,16][i]);assert.equal(s.status,i===4?'finished':'active');}
- assert.equal(s.winner,'player');assert.equal(s.finishReason,'objective');assert.equal(s.objective.completed,true);
+ const initial=s.objective.spawnIndex;
+ for(let i=1;i<=5;i++){
+   s=R.apply(s,'p',{type:'end'});
+   assert.equal(s.status,'active');assert.equal(s.objective.completed,false);
+   assert.equal(s.objective.spawnIndex,initial+3*i);
+ }
+ assert.ok(s.actors.filter(a=>a.bot&&R.alive(a)).length>7);
+ assert.equal(s.objective.rescueReady,false);
+ assert.equal(s.objective.completedRounds,undefined);
 });
 
 test('first stage does not revive at half HP or announce phase two early',()=>{
