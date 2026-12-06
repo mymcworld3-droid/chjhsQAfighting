@@ -277,7 +277,7 @@
     combineChainAdvance(scenes);
     combineManualThrow(scenes);
     combineManualImpact(scenes);
-    if(previous.status!=='finished'&&next.status==='finished'){
+    if(previous.status!=='finished'&&next.status==='finished'&&!(next.objective?.stage5Rescue&&next.objective.type==='escape'&&next.objective.completed&&next.winner==='player')){
       const me=next.actors.find(a=>a.uid===uid),won=next.winner!=null&&(me?.team===next.winner||uid===next.winner),draw=next.winner==='draw';
       const scene={kind:'finish',style:won?'victory':draw?'draw':'defeat',actor:uid,label:draw?'平分秋色':won?next.mode==='pve'?'此關已破':'克敵制勝':'整裝再戰',before:copy(next.actors),after:copy(next.actors),moves:[],numbers:[]};
       scene.duration=duration(scene);scenes.push(scene);
