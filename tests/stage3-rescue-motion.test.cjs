@@ -21,14 +21,14 @@ test('defeat pose holds then fades without changing original HP; recall starts a
 });
 test('approved dialogue and defeat timeline remain wired in simulator',()=>{
  const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage3-simulator.js'),'utf8');
- for(const line of ['誰准你們動我青雲宗的人？','退後。剩下的，交給我。','師姐妳好狠心……','……遵命！','大師姐伸出手，將主角扶起。','她察覺到主角身上殘留的黑色劍氣，神情逐漸凝重。','師姐？'])assert.ok(s.includes(line),line);
+ for(const line of ['退後。剩下的，交給我。','師姐妳好狠心……','……遵命！','大師姐伸出手，將主角扶起。','她察覺到主角身上殘留的黑色劍氣，神情逐漸凝重。','師姐？'])assert.ok(s.includes(line),line);
  assert.ok(s.includes('buildVolley(remaining.map(pushed)'));assert.ok(!s.includes('TIMES.flee'));
 });
 
-test('stage 3 entrance contains only approved dialogue and no obsolete line',()=>{
+test('stage five entrance keeps only the two remaining lines and no obsolete CG',()=>{
  const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage3-simulator.js'),'utf8');
- assert.ok(s.includes("await dialogue([['沈清霜','誰准你們動我青雲宗的人？'],['玩家','……大師姐！？','confused'],['沈清霜','退後。剩下的，交給我。']],{entranceCG:true});"));
- assert.ok(!s.includes('還不退下'));
+ assert.ok(s.includes("await dialogue([['玩家','……大師姐！？','confused'],['沈清霜','退後。剩下的，交給我。']]);"));
+ assert.ok(!s.includes('誰准你們動我青雲宗的人？'));assert.ok(!s.includes('還不退下'));assert.ok(!s.includes('shen-entrance'));
 });
 
 test('stage 3 player expressions match each line and reuse the gender-aware portrait resolver',()=>{
@@ -52,4 +52,16 @@ test('stage five simulator uses shared encounter and legacy preview redirects',(
  assert.ok(read('cultivation/stage3-simulator.js').includes('trial:{stage:5,seed,layoutVersion:4,stage5Rescue:true}'));
  assert.ok(read('stage3-simulator.html').includes('./stage5-simulator.html'));
  assert.ok(read('stage5-simulator.html').includes('第 5 關'));
+});
+
+test('gender-specific help CG is attached to the post-battle narration, not the entrance',()=>{
+ const fs=require('node:fs'),path=require('node:path');const dir=path.join(__dirname,'../public');
+ const s=fs.readFileSync(path.join(dir,'cultivation/stage3-simulator.js'),'utf8');
+ for(const gender of ['male','female']){
+  const name='shen-help-'+gender+'.webp';assert.ok(s.includes(name));
+  const bytes=fs.readFileSync(path.join(dir,'assets/story/cg',name));assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');assert.ok(bytes.length>10000);
+ }
+ assert.ok(s.includes("['旁白','大師姐伸出手，將主角扶起。','neutral','help']"));
+ assert.ok(s.includes("preloadHelpCG(hero().gender)"));assert.ok(s.includes("isNarrator&&!showCG?'hidden':''"));
+ assert.ok(s.indexOf("await fxFrame(TIMES.return")<s.indexOf("'大師姐伸出手，將主角扶起。'"));
 });
