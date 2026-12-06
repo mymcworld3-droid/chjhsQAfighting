@@ -747,7 +747,7 @@
       ...(raw.bot&&Array.isArray(raw.dungeonSkills)?{dungeonSkills:clone(raw.dungeonSkills)}:{}),
       ...(raw.bot&&['charge','shock','lord'].includes(raw.dungeonRole)?{dungeonRole:raw.dungeonRole}:{}),
       ...(raw.bot&&raw.dungeonAiVersion===1?{dungeonAiVersion:1,dungeonResistanceEvery:Math.max(0,Math.trunc(num(raw.dungeonResistanceEvery))),dungeonResistanceAttempts:0,dungeonChargeStreak:0}:{}),
-      ...(raw.bot&&raw.role?{role:raw.role,home:raw.home}:{}),
+      ...(raw.bot&&raw.role?{role:raw.role,...(raw.home!=null?{home:raw.home}:{})}:{}),
       ...(raw.boss?{boss:true,footprint:{width:2,height:2},...(raw.bossKind?{bossKind:raw.bossKind}:{})}:{}),
       atk:Math.max(1,num(raw.atk)||200),baseAtk:num(raw.baseAtk),baseMaxHp:num(raw.baseMaxHp),trainingAccessScore:num(raw.trainingAccessScore),
       maxHp,hp:maxHp,stamina:2,shield:num(raw.shield),
