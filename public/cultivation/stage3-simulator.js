@@ -1,4 +1,4 @@
-import {TacticalRenderer} from './tactical-renderer.js?v=20261206-stage5-rescue-v2';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261206-stage5-rescue-v3';
 import {STORY_CHARACTERS,playerPortraitPath} from './story/story-scripts.js';
 import {storyDialogueStyles,storyDialogueMarkup} from './story/story-dialogue.js?v=1';
 import {createStoryTextGate} from './story/story-text-gate.js?v=1';
@@ -51,7 +51,7 @@ function reset(){
  preloadStoryPortraits(hero().gender);$('stage-title').textContent=state.trial.title+' · 絕境逢生';
  render();renderer.resetView();say('先擊破巖甲巨獸的第一管生命。');
 }
-async function opening(){preloadStoryPortraits(hero().gender);await dialogue([['玩家','哼，也沒有想像中那麼難嘛！','happy'],['玩家','等等……打不過就叫幫手！？','confused'],['玩家','不是吧！？還有！？','confused'],['玩家','不行，再這樣下去……只能先想辦法活下來了！','determined']]);}
+async function opening(){preloadStoryPortraits(hero().gender);await dialogue([['玩家','牠怎麼又站起來了！？','confused'],['玩家','不好！牠還有更多幫手！','confused']]);}
 function dialogue(lines,{entranceCG=false}={}){return (async()=>{renderer.setPaused(true);try{for(let i=0;i<lines.length;i++){
  const [who,line,expression='neutral']=lines[i],modal=$('story-modal'),isPlayer=who==='玩家',isNarrator=who==='旁白',showCG=entranceCG&&i===0&&entranceArt.complete&&entranceArt.naturalWidth>0;modal.className='story-modal'+(showCG?' cg cg-cutaway cg-silent shen-entrance':isPlayer?' player':'');
  modal.querySelector('.story-dialogue')?.remove();modal.insertAdjacentHTML('beforeend',storyDialogueMarkup({speaker:who,text:'',index:i+1,total:lines.length,nextLabel:i+1===lines.length?'繼續':'下一句',hint:'請閱讀劇情…'}));

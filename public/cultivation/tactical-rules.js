@@ -812,7 +812,7 @@
     }
     if(s.objective?.stage5Rescue===true){
       const boss=s.actors.find(a=>a.uid===s.objective.bossUid&&a.boss);
-      if(boss)boss.hp=boss.maxHp=Math.max(boss.maxHp,3200);
+      if(boss)boss.hp=boss.maxHp=978;
     }
     if(mode==='pve'&&s.trial)s.manualClearExp={};
     current(s).turns=1;
@@ -890,10 +890,11 @@
     if(o?.type!=='boss'||o.stage5Rescue!==true||o.bossUid!==boss.uid)return;
     s.objective={type:'escape',stage5Rescue:true,bossUid:boss.uid,rounds:4,completedRounds:0,spawnIndex:0,completed:false};
     s.trial.mode='escape';if(s.pveMetrics)s.pveMetrics.mode='escape';
-    boss.escapeHunt=true;boss.phase=2;
+    boss.hp=boss.maxHp=2200;boss.escapeHunt=true;boss.phase=2;
+    boss.stage5RevivedRevision=s.revision;
     log(s,'巖甲巨獸仰天怒吼，召集靈獸！目標變更：存活四個回合','objective',
-      {actor:boss.uid,animation:{kind:'cast',style:'blast',origin:point(boss),target:point(boss),cells:footprint(boss),color:'#f0a36a'}});
-    stage5Wave(s,4);
+      {actor:boss.uid,animation:{kind:'cast',style:'blast',origin:point(boss),target:point(boss),cells:footprint(boss),color:'#f0a36a',changes:[{...appearance(boss),maxHp:boss.maxHp}]}});
+    stage5Wave(s,4);prepareIntents(s,false,boss.uid);
   }
   function checkFinished(s){
     const human=s.actors.filter(a=>!a.bot),teams=[...new Set(s.actors.filter(alive).map(a=>a.team))];
@@ -974,6 +975,7 @@
   function damage(s,source,target,raw,opts={}){
     if(!alive(source)||!alive(target))return 0;
     if(demonSafe(s,source)||demonSafe(s,target))return 0;
+    if(target.boss&&s.objective?.stage5Rescue&&target.stage5RevivedRevision===s.revision)return 0;
     const manual=manuals()?.BY_BOOK?.[opts.manualId||manuals()?.BY_SKILL?.[opts.skill]?.manualId];
     if(s.weaponDungeon&&!source.bot&&target.bot)raw*=dungeonDamageMultiplier(s.weaponDungeon,manual?.weaponType);
     const active=s.trial?.layoutVersion===4&&s.objective?.type==='sealing'?s.objective.points.filter(p=>!p.activated):[];
@@ -982,14 +984,13 @@
     let amount=Math.max(0,Math.round(raw));if(!opts.pierce)amount=Math.round(amount*(1-(target.guard||0)));
     const shieldScale=opts.shieldMultiplier||1,absorbed=opts.pierce?0:Math.min(target.shield,Math.round(amount*shieldScale));target.shield-=absorbed;amount=Math.max(0,amount-Math.ceil(absorbed/shieldScale));
     const firstBar=s.objective?.stage5Rescue===true&&s.objective.type==='boss'&&s.objective.bossUid===target.uid&&target.boss;
-    const floor=firstBar?Math.max(1,Math.floor(target.maxHp/2)):0;
-    const dealt=Math.min(Math.max(0,target.hp-floor),amount);target.hp-=dealt;
+    const dealt=Math.min(target.hp,amount);target.hp-=dealt;
     if(opts.weaponHit)opts.weaponHit.records.push({uid:target.uid,rayId:opts.weaponHit.rayId,damage:dealt,absorbed,
       cell:opts.reflected?point(target):opts.weaponHit.cell});
     log(s,source.name+' → '+target.name+' −'+dealt+(absorbed?'（護盾 '+absorbed+'）':''),'damage',{actor:source.uid,target:target.uid,damage:dealt,skill:opts.skill||'attack',x:target.x,y:target.y,
       animation:{kind:'damage',style:opts.skill||'attack',origin:point(source),target:point(target),changes:[appearance(target)],numbers:[{uid:target.uid,damage:dealt,absorbed}],
         ...(Number.isInteger(opts.strike)?{strike:opts.strike}:{}),...(opts.weaponHit?{weaponGroup:opts.weaponHit.group}:{})}});
-    if(firstBar&&target.hp<=floor)beginStage5Escape(s,target);
+    if(firstBar&&target.hp<=0)beginStage5Escape(s,target);
     if(opts.leech&&dealt){const heal=Math.min(source.maxHp-source.hp,Math.round(dealt*opts.leech));source.hp+=heal;recovery(s,source,heal);}
     const Manuals=manuals();
     // damage() only accepts living targets; the lethal HP transition is
@@ -1844,7 +1845,7 @@
   // v4 boss patterns are computed once when the warning is shown. The saved
   // cells, not the player's later position, determine the next enemy attack.
   function bossPatternV4(s,m,hero){
-    const phase=(s.objective?.stage5Rescue&&s.objective.type==='escape')||m.hp/m.maxHp<.5?2:1,alternate=s.turn%2===0;
+    const phase=s.objective?.stage5Rescue?(s.objective.type==='escape'?2:1):(m.hp/m.maxHp<.5?2:1),alternate=s.turn%2===0;
     const center={x:m.x+.5,y:m.y+.5};
     const dx=Math.abs(hero.x-center.x)>=Math.abs(hero.y-center.y)?(hero.x<center.x?-1:1):0;
     const dy=dx?0:(hero.y<center.y?-1:1),side={x:-dy,y:dx};

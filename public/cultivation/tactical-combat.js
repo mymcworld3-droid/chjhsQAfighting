@@ -17,10 +17,10 @@ import {manualBattleEarnings,renderManualBattleRecap} from './tactical-manual-re
 import {manualXpDelta,renderManualXpToast,renderManualXpProgress,renderManualGrowth} from './tactical-manual-xp-feedback.js';
 import {manualRoomExp,battleBreakthroughEstimate,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
-import './tactical-rules.js?v=20261206-stage5-rescue-v2';
+import './tactical-rules.js?v=20261206-stage5-rescue-v3';
 import './tactical-seal-targeting.js?v=20261119-seal-target-v1';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261203-sparring-event-clock';
-import './tactical-impact-presentation.js?v=20261125-weapon-lord-unprotected-v1';
+import './tactical-impact-presentation.js?v=20261206-stage5-rescue-v3';
 import {EnemyDemo} from './tactical-enemy-demo.js?v=20261116-pve-v4';
 import {BeastInspector} from './tactical-beast-inspector.js?v=20261118-phase4-focus-v1';
 import {SealInspector} from './tactical-seal-inspector.js?v=20261203-all-seal-ranges';
@@ -1122,6 +1122,7 @@ function buildGame(){
     if(!opened||!state||!renderer)return;updateControls();
     if(!renderer.isSettling&&state.status==='finished'&&!modalOpen){if(isSparring())sparringResult();else resultDialog();}
     else if(!renderer.isAnimating&&!modalOpen&&state.quizRound)schedule();
+    else if(!renderer.isAnimating&&!renderer.isSettling&&!modalOpen&&bossTransitionPending)maybeAnnounceBoss();
   },(actorUid,kind)=>beastInspector?.inspect(actorUid,kind),seal=>peekSealTarget(seal));
 }
 function hideBossBanner(){
@@ -1161,8 +1162,13 @@ function maybeAnnounceBoss(){
   const boss=CombatImpact.bossStatus(state);
   if(!boss||!boss.alive)return;
   if(bossTransitionPending?.roomId===state.id){
+    if(renderer?.isAnimating||renderer?.isSettling)return;
     const pending=bossTransitionPending;bossTransitionPending=null;
     bossIntroSeenRoom=state.id;
+    if(state.objective?.stage5Rescue&&state.objective.type==='escape'){
+      const gender=myActor()?.gender==='female'?'female':'male';
+      showModal(`<img src="./assets/story/characters/player-${gender}-confused.png" alt="主角" style="max-height:25vh;max-width:100%;object-fit:contain"><p>牠怎麼又站起來了！？</p><p>不好！牠還有更多幫手！</p><button type="button" class="tc-primary" data-continue>繼續</button>`,{encounter:true});return;
+    }
     showBossBanner('phase',pending.name);return;
   }
   if(bossIntroSeenRoom!==state.id){

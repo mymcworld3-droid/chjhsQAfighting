@@ -33,7 +33,7 @@ test('stage 3 entrance contains only approved dialogue and no obsolete line',()=
 
 test('stage 3 player expressions match each line and reuse the gender-aware portrait resolver',()=>{
  const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage3-simulator.js'),'utf8');
- const expected={"哼，也沒有想像中那麼難嘛！":"happy","等等……打不過就叫幫手！？":"confused","不是吧！？還有！？":"confused","不行，再這樣下去……只能先想辦法活下來了！":"determined","……大師姐！？":"confused","大師姐！妳再晚一點來，就見不到我了！":"confused","師姐妳好狠心……":"confused","欸？師姐剛剛是在誇我嗎？":"happy","……遵命！":"happy","剛才我遇到了一個戴著面具的黑衣人……":"neutral","師姐？":"confused"};
+ const expected={"牠怎麼又站起來了！？":"confused","不好！牠還有更多幫手！":"confused","……大師姐！？":"confused","大師姐！妳再晚一點來，就見不到我了！":"confused","師姐妳好狠心……":"confused","欸？師姐剛剛是在誇我嗎？":"happy","……遵命！":"happy","剛才我遇到了一個戴著面具的黑衣人……":"neutral","師姐？":"confused"};
  const rows=[...s.matchAll(/\['玩家','([^']+)','(neutral|confused|happy|determined)'\]/g)];
  assert.deepEqual(Object.fromEntries(rows.map(m=>[m[1],m[2]])),expected);
  assert.ok(s.includes('playerPortraitPath(hero().gender,expression)'));
