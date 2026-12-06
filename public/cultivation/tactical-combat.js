@@ -17,10 +17,10 @@ import {manualBattleEarnings,renderManualBattleRecap} from './tactical-manual-re
 import {manualXpDelta,renderManualXpToast,renderManualXpProgress,renderManualGrowth} from './tactical-manual-xp-feedback.js';
 import {manualRoomExp,battleBreakthroughEstimate,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
-import './tactical-rules.js?v=20261206-stage5-rescue-v3';
+import './tactical-rules.js?v=20261206-stage5-near-death-v1';
 import './tactical-seal-targeting.js?v=20261119-seal-target-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261203-sparring-event-clock';
-import './tactical-impact-presentation.js?v=20261206-stage5-rescue-v3';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261206-stage5-near-death-v1';
+import './tactical-impact-presentation.js?v=20261206-stage5-near-death-v1';
 import {EnemyDemo} from './tactical-enemy-demo.js?v=20261116-pve-v4';
 import {BeastInspector} from './tactical-beast-inspector.js?v=20261118-phase4-focus-v1';
 import {SealInspector} from './tactical-seal-inspector.js?v=20261203-all-seal-ranges';
@@ -76,18 +76,23 @@ const battlefieldMode=()=>action==='manual'?'manual:'+selectedManualSkill:action
 let opened=false,busy=false,epoch=0,uid='',poll=null,clock=null,retryMs=4000,op=0,appliedOp=0;
 let freshRewardReceipt='';
 let moyuanFrame=null,shenFrame=null;
-const shenWatchedRooms=new Set();
+const shenWatchedRooms=new Set(),shenOpeningRooms=new Set();
+const shenRoomKey=s=>JSON.stringify([uid,s?.id,s?.createdAtMs??null]);
 function removeShenEncounter(){if(shenFrame){shenFrame.remove();shenFrame=null;}delete window.QAShenEncounterBridge;}
-function launchShenEncounter(){
- if(shenFrame)return;
- const source=state,account=uid,e=epoch,key=source.id;
+function launchShenEncounter(kind='rescue'){
+ if(shenFrame||!state)return;
+ const source=state,account=uid,e=epoch,key=shenRoomKey(source);
  modalOpen=true;renderer?.setPaused(true);
- const frame=document.createElement('iframe');shenFrame=frame;frame.title='絕境逢生';frame.src='./stage5-simulator.html?encounter=1';
+ $('[data-main]').inert=true;$('[data-close]').disabled=true;
+ const frame=document.createElement('iframe');shenFrame=frame;frame.title='絕境逢生';frame.src='./stage5-simulator.html?encounter=1&v=20261206-shared-story-v2';
  Object.assign(frame.style,{position:'fixed',inset:'0',width:'100%',height:'100%',border:'0',background:'#0c1712',zIndex:'2147483000'});
- const current=()=>shenFrame===frame&&valid(e,account)&&state?.id===key;
- const finish=()=>{if(!current())return;shenWatchedRooms.add(key);removeShenEncounter();hideModal();renderer?.setPaused(false);resultDialog();};
- window.QAShenEncounterBridge={attach(child){if(child!==frame.contentWindow||!current())return null;return {scene:structuredClone(source),complete:finish};}};
- frame.addEventListener('error',finish,{once:true});document.body.append(frame);frame.focus();
+ const current=()=>shenFrame===frame&&valid(e,account)&&shenRoomKey(state)===key;
+ let attached=false;
+ const fail=()=>{if(!current())return;removeShenEncounter();showModal('<h2>劇情載入失敗</h2><p>請重新播放劇情，戰鬥進度仍保留。</p><button type="button" class="tc-primary" data-shen-retry="'+kind+'">重新播放</button>',{encounter:true});};
+ const finish=()=>{if(!current())return;(kind==='opening'?shenOpeningRooms:shenWatchedRooms).add(key);removeShenEncounter();hideModal();renderer?.setPaused(false);if(kind==='opening'){paint();schedule();}else resultDialog();};
+ window.QAShenEncounterBridge={attach(child){if(child!==frame.contentWindow||!current())return null;attached=true;return {scene:structuredClone(source),kind,complete:finish,fail};}};
+ frame.addEventListener('error',fail,{once:true});
+ frame.addEventListener('load',()=>{if(!attached)fail();},{once:true});document.body.append(frame);frame.focus();
 }
 function removeMoyuanEncounter(){
  if(moyuanFrame){moyuanFrame.remove();moyuanFrame=null;}
@@ -527,6 +532,7 @@ function ensure(){
     }
     else if(b.hasAttribute('data-quiz'))void question();
     else if(b.hasAttribute('data-dismiss')){const returning=tutorialStep()===4&&!!pairReviews[pairDisplayIndex]&&!!b.closest('[data-modal]');hideModal();if(returning)tutorialEvent('battle-returned');if(state&&$('canvas'))paint();if(returning&&tutorialStep()===5){selectWheel('move',true);window.refreshFirstAnswerGuide?.();}}
+    else if(b.hasAttribute('data-shen-retry')){const kind=b.dataset.shenRetry==='opening'?'opening':'rescue';hideModal();launchShenEncounter(kind);}
     else if(b.hasAttribute('data-continue')){hideModal();paint();if(state.quizRound&&canQuestion())void question();}
     else if(b.hasAttribute('data-question-helper-for')){activatePairContext(Number(b.dataset.questionHelperFor));openQuestionTool('helper');}
     else if(b.hasAttribute('data-question-report-for')){activatePairContext(Number(b.dataset.questionReportFor));openQuestionTool('report');}
@@ -1150,7 +1156,7 @@ function showBossBanner(kind,name){
   hideBossBanner();node.dataset.kind=kind;
   const wild=state.weaponDungeon?.id==='beast-wilds';
   const title=state.weaponDungeon?(wild?'萬獸險域領主現身':'石域領主現身'):kind==='phase'?(state.objective?.stage5Rescue&&state.objective.type==='escape'?'獸群圍攻 · 絕境求生':'靈壓暴漲 · 第二階段'):'鎮關靈獸現身';
-  const subtitle=state.weaponDungeon?(wild?'預告鎖定後不追蹤，可閃避或擊退打斷':'留意追蹤攻擊，可退出射程或擊退打斷'):kind==='phase'?(state.objective?.stage5Rescue&&state.objective.type==='escape'?'目標變更：存活四個回合':'攻擊形態已改變，留意地面的紅色預告格'):'觀察首領攻擊意圖，避開危險範圍';
+  const subtitle=state.weaponDungeon?(wild?'預告鎖定後不追蹤，可閃避或擊退打斷':'留意追蹤攻擊，可退出射程或擊退打斷'):kind==='phase'?(state.objective?.stage5Rescue&&state.objective.type==='escape'?'目標變更：在獸群圍攻中求生':'攻擊形態已改變，留意地面的紅色預告格'):'觀察首領攻擊意圖，避開危險範圍';
   node.innerHTML='<small>'+esc(title)+'</small><strong>'+esc(name)+'</strong><span>'+esc(subtitle)+'</span>';
   // Reinsert only the passive announcement; none of the battle controls move.
   node.hidden=false;
@@ -1161,14 +1167,14 @@ function maybeAnnounceBoss(){
   if(modalOpen||state?.mode!=='pve'||state?.status!=='active'||state.newEnemies?.length)return;
   const boss=CombatImpact.bossStatus(state);
   if(!boss||!boss.alive)return;
+  if(state.objective?.stage5Rescue&&state.objective.type==='escape'&&!shenOpeningRooms.has(shenRoomKey(state))){
+    if(renderer?.isAnimating||renderer?.isSettling)return;
+    bossTransitionPending=null;bossIntroSeenRoom=state.id;launchShenEncounter('opening');return;
+  }
   if(bossTransitionPending?.roomId===state.id){
     if(renderer?.isAnimating||renderer?.isSettling)return;
     const pending=bossTransitionPending;bossTransitionPending=null;
     bossIntroSeenRoom=state.id;
-    if(state.objective?.stage5Rescue&&state.objective.type==='escape'){
-      const gender=myActor()?.gender==='female'?'female':'male';
-      showModal(`<img src="./assets/story/characters/player-${gender}-confused.png" alt="主角" style="max-height:25vh;max-width:100%;object-fit:contain"><p>牠怎麼又站起來了！？</p><p>不好！牠還有更多幫手！</p><button type="button" class="tc-primary" data-continue>繼續</button>`,{encounter:true});return;
-    }
     showBossBanner('phase',pending.name);return;
   }
   if(bossIntroSeenRoom!==state.id){
@@ -1213,7 +1219,7 @@ function paint({preserveModal=false}={}){
       objective.type==='transport'?(objective.carrying?`${label} · 將靈物送至交付點`:`${label} · 先取得靈物`):
       objective.type==='defense'?`鎮守 · ${objective.completedRounds} / ${objective.rounds} 回合 · 靈陣 ${objective.hp} / ${objective.maxHp}`:
       objective.type==='sealing'?`封印 · ${objective.points.filter(p=>p.activated).length} / ${objective.points.length} 陣眼${state.trial?.layoutVersion===4?' · 攻擊陣眼'+(sealEffects?' · '+sealEffects:''):''}`:
-      objective.type==='escape'?`絕境求生 · 存活 ${objective.completedRounds} / ${objective.rounds} 回合`:
+      objective.type==='escape'?'絕境求生 · 盡力抵抗獸群':
       objective.type==='boss'?'首領 · 擊敗大型靈獸':`討伐 · 剩餘 ${living} 隻靈獸`;
     objectiveNode.textContent=objective.completed&&objective.type!=='escape'&&!state.weaponDungeon&&!me.answered?'目標完成 · 請先作答一題':text;
   }
@@ -1408,6 +1414,7 @@ function updateClock(){
   $('[data-turn]').textContent=state.status==='waiting'?'等待配對':state.status==='finished'?'戰鬥結束':state.quizRound?
     `第 ${state.quizRound} 輪 · ${quizLabel||state.phase==='answer'&&'雙方答題'||state.phase==='waiting-answer'&&'等待對手完成答題'||(mine?'你的行動':'對手行動')}${state.phase==='action'?' · 行動 '+Math.max(0,Math.ceil((state.deadlineMs-now)/1000))+' 秒':''}`:
     `${root.classList.contains('qa-battle-shell')?'':state.weaponDungeon?state.weaponDungeon.realm+' · ':state.trial?'第 '+state.trial.stage+' 關 · ':''}第 ${state.turn} 回合 · ${mine?'你的行動':state.mode==='pve'?'靈獸行動':'對手行動'}${state.deadlineMs?' · '+Math.max(0,Math.ceil((state.deadlineMs-now)/1000))+' 秒':''}`;
+  if(state.status==='active'&&state.objective?.stage5Rescue&&state.objective.type==='escape')$('[data-turn]').textContent='絕境求生 · '+(mine?'你的行動':'靈獸行動');
   const fighter=myActor(),focus=fighter?R.focusTurns(fighter):0;
   if(state.status==='active'&&mine&&focus)$('[data-turn]').textContent+=` · 蓄勢 ${focus} 回合 · 出手 ${fighter.attacks}/${R.attackLimit(fighter)}`;
   $('[data-quiz-clock]')?.replaceChildren(document.createTextNode(quizLabel||'兩題已完成'));
@@ -1539,7 +1546,7 @@ async function retryWeaponDungeon(){
   await open('weapon-dungeon',{dungeonId:info.id||'peak-stone',difficulty:info.difficulty,retryFromRoomId:state.id});
 }
 function resultDialog(){
-  if(battleChannel==='pve'&&state?.trial?.stage===5&&state.objective?.stage5Rescue&&state.objective.type==='escape'&&state.objective.completed&&state.status==='finished'&&state.winner==='player'&&state.rewarded?.includes(uid)&&!shenWatchedRooms.has(state.id)){launchShenEncounter();return;}
+  if(battleChannel==='pve'&&state?.trial?.stage===5&&state.objective?.stage5Rescue&&state.objective.type==='escape'&&state.objective.completed&&state.status==='finished'&&state.winner==='player'&&!shenWatchedRooms.has(shenRoomKey(state))){if(state.rewarded?.includes(uid))launchShenEncounter();return;}
   if(battleChannel==='pve'&&state?.mode==='pve'&&!state.weaponDungeon&&state.status==='finished'&&state.winner==='player'&&state.rewarded?.includes(uid)&&state.moyuanPending){launchMoyuanEncounter();return;}
   clearLiveManualXp();
   if(isDemonDomain()&&!R.alive(myActor())){
