@@ -17,7 +17,7 @@ import {manualBattleEarnings,renderManualBattleRecap} from './tactical-manual-re
 import {manualXpDelta,renderManualXpToast,renderManualXpProgress,renderManualGrowth} from './tactical-manual-xp-feedback.js';
 import {manualRoomExp,battleBreakthroughEstimate,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
-import './tactical-rules.js?v=20261206-stage5-rescue-v1';
+import './tactical-rules.js?v=20261206-stage5-rescue-v2';
 import './tactical-seal-targeting.js?v=20261119-seal-target-v1';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261203-sparring-event-clock';
 import './tactical-impact-presentation.js?v=20261125-weapon-lord-unprotected-v1';

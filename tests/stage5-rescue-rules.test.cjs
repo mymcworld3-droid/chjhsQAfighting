@@ -4,6 +4,8 @@ const create=(stage=5,enabled=true)=>R.create({id:'stage5-test',players:[{uid:'p
 test('stage five story opts in only for its boss stage; stage three remains ordinary',()=>{
  assert.equal(create(3).objective.stage5Rescue,undefined);assert.equal(create(5,false).objective.stage5Rescue,undefined);
  const s=create();assert.equal(s.objective.type,'boss');assert.equal(s.objective.stage5Rescue,true);assert.equal(s.actors.filter(a=>a.bot).length,1);
+ const boss=s.actors.find(a=>a.boss);assert.equal(boss.maxHp,3200);assert.equal(boss.hp,3200);
+ assert.ok(create(5,false).actors.find(a=>a.boss).maxHp<3200);
 });
 test('first bar cannot be skipped; wave transition and four actual enemy turns drive settlement',()=>{
  let s=create();const hero=s.actors[0],boss=s.actors.find(a=>a.boss);
@@ -11,7 +13,12 @@ test('first bar cannot be skipped; wave transition and four actual enemy turns d
  assert.ok(cells.length);Object.assign(hero,cells[0],{stamina:10});R.prepareIntents(s);
  const target=R.footprint(boss).sort((a,b)=>R.dist(a,hero)-R.dist(b,hero))[0];
  s=R.apply(s,'p',{type:'attack',...target});
- assert.equal(s.objective.type,'escape');assert.equal(s.actors.find(a=>a.boss).hp,Math.floor(boss.maxHp/2));assert.equal(s.objective.spawnIndex,4);assert.equal(s.objective.completedRounds,0);assert.equal(s.status,'active');
+ assert.equal(s.objective.type,'escape');assert.equal(s.actors.find(a=>a.boss).hp,Math.floor(boss.maxHp/2));assert.equal(s.objective.spawnIndex,4);assert.equal(s.objective.completedRounds,0);
+ const wave=s.actors.filter(a=>a.uid.startsWith('stage5-wave-'));assert.equal(wave.length,4);
+ assert.ok(wave.every(a=>a.x>0&&a.y>0&&a.x<s.width-1&&a.y<s.height-1));
+ assert.ok(wave.every(a=>R.dist(a,s.actors[0])>=2));
+ assert.equal(new Set(wave.map(a=>R.key(a))).size,wave.length);
+ assert.equal(s.status,'active');
  for(let i=1;i<=4;i++){s=R.apply(s,'p',{type:'end'});assert.equal(s.objective.completedRounds,i);assert.equal(s.objective.spawnIndex,[4,7,11,16,16][i]);assert.equal(s.status,i===4?'finished':'active');}
  assert.equal(s.winner,'player');assert.equal(s.finishReason,'objective');assert.equal(s.objective.completed,true);
 });

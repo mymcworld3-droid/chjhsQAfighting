@@ -1,4 +1,4 @@
-import {TacticalRenderer} from './tactical-renderer.js?v=20261206-stage5-rescue-v1';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261206-stage5-rescue-v2';
 import {STORY_CHARACTERS,playerPortraitPath} from './story/story-scripts.js';
 import {storyDialogueStyles,storyDialogueMarkup} from './story/story-dialogue.js?v=1';
 import {createStoryTextGate} from './story/story-text-gate.js?v=1';

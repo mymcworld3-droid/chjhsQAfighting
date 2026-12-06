@@ -810,6 +810,10 @@
         {x:m.width-2,y:mid+(i===1?-2:i===2?2:0)}));
       }
     }
+    if(s.objective?.stage5Rescue===true){
+      const boss=s.actors.find(a=>a.uid===s.objective.bossUid&&a.boss);
+      if(boss)boss.hp=boss.maxHp=Math.max(boss.maxHp,3200);
+    }
     if(mode==='pve'&&s.trial)s.manualClearExp={};
     current(s).turns=1;
     if(mode==='pvp'&&simultaneous){s.quizRound=0;questionRound(s,now);s.actors.forEach(a=>a.turns=0);}
@@ -859,17 +863,22 @@
   // Only newly created stage-five campaign encounters opt in.
   function stage5Wave(s,count){
     const o=s.objective,hero=s.actors[0];
-    const entries=[{x:s.width-1,y:Math.floor(s.height/2)},{x:Math.floor(s.width/2),y:0},{x:Math.floor(s.width/2),y:s.height-1},{x:0,y:Math.floor(s.height/2)}];
     const pool=[2,0,3,4,7,12].filter(id=>MONSTERS[id]?.unlockStage<=5);
     let added=0;
     for(let i=0;i<count;i++){
-      const serial=o.spawnIndex,entry=entries[serial%entries.length],species=pool[serial%pool.length]??0;
+      const serial=o.spawnIndex,species=pool[serial%pool.length]??0;
       const a=actor({uid:'stage5-wave-'+serial,bot:true,team:'monster',species,name:TRIAL_ENEMIES[species],level:5,role:'chase',
         atk:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*.48)),maxHp:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*2.8))},{x:0,y:0});
       a.escapeHunt=true;
       const options=[];
       for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){const p={x,y};if(dist(p,hero)>=2&&canOccupy(s,a,p))options.push(p);}
-      options.sort((p,q)=>dist(p,entry)-dist(q,entry)||p.y-q.y||p.x-q.x);
+      // Spawn in the interior near the hero, distributing different angles
+      // rather than forcing every reinforcement to enter from an edge.
+      const angle=serial*2.399963229728653;
+      const target={x:hero.x+Math.cos(angle)*4,y:hero.y+Math.sin(angle)*4};
+      const interior=p=>p.x>0&&p.y>0&&p.x<s.width-1&&p.y<s.height-1;
+      const score=p=>Math.abs(dist(p,hero)-4)*2+Math.hypot(p.x-target.x,p.y-target.y);
+      options.sort((p,q)=>Number(interior(q))-Number(interior(p))||score(p)-score(q)||p.y-q.y||p.x-q.x);
       if(!options.length)break;
       Object.assign(a,options[0]);s.actors.push(a);o.spawnIndex++;added++;
       prepareIntents(s,false,a.uid);
