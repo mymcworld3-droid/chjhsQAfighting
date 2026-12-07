@@ -402,7 +402,7 @@ async function askFormal(){
          answer(review){if(disposed)return review;if(answeredId===review.questionId)return lastReview;
            const staminaBefore=hero().stamina;state=R.answer(state,UID,review.correct);preserveActive();render();
            answeredId=review.questionId;lastReview={...review,gain:hero().stamina-staminaBefore};return lastReview;},
-         refund(amount){if(disposed||!Number.isFinite(amount)||amount<=0)return;hero().stamina=Math.min(R.LIMITS.stamina,hero().stamina+amount);render();}
+         refund(amount,skipped){if(disposed||!Number.isFinite(amount)||(!skipped&&amount<=0))return;const p=hero();if(skipped)p.questions=Math.min(R.LIMITS.questions,p.questions+1);p.stamina=Math.min(R.LIMITS.stamina,p.stamina+Math.max(0,amount));render();}
        });
        if(!disposed&&lastReview&&!lastReview.correct&&boss())speech(L.wrong);
        return;
