@@ -83,9 +83,18 @@ async function playAttempt(db,stage,attempt,scenario){
   const initial=db.records.get(key),hero=initial.actors[0];
   const initialStats={attack:hero.atk,maxHp:hero.maxHp,enemyScaleAttack:hero.enemyScaleAttack,
     initialEnemyHp:initial.actors.filter(a=>a.bot).reduce((n,a)=>n+a.hp,0),skills:[...hero.manualSkills]};
-  let serial=0,turns=0;
+  let serial=0,turns=0,storyFixture=false;
   while(db.records.get(key).status==='active'){
     const raw=db.records.get(key),events=[];
+    if(raw.moyuanPending){
+      // Offline growth accounting assumes survival of the scripted encounter;
+      // real browser tests separately exercise the cinematic actions and dodge.
+      const story=await API.moyuanBegin(db,UID,{sourceRoomId:raw.id},now);
+      await API.moyuanStep(db,UID,{roomId:story.quizRoomId,round:3},false,now);
+      await API.moyuanStep(db,UID,{roomId:story.quizRoomId,round:4},false,now);
+      await withDropSeed(scenario.seed+':drop:'+stage+':'+attempt,()=>API.moyuanStep(db,UID,{roomId:story.quizRoomId},true,now));
+      storyFixture=true;break;
+    }
     let projectedManual=structuredClone(db.records.get(manualKey));
     S.playTurn(raw,UID,{accuracy:scenario.accuracy,seed:scenario.seed+':'+stage+':'+attempt,flightPolicy:true,
       audit:event=>{
@@ -123,7 +132,7 @@ async function playAttempt(db,stage,attempt,scenario){
   for(const [id,n] of Object.entries(clear))assert(n>=0&&n<=(exp[id]||0));
   if(!win)assert.equal(Object.keys(clear).length,0,'loss cannot earn clear XP');
   const earned=end.rewards?.[UID]?.gold||0;
-  return {stage,attempt,objective:end.objective?.type,win,reason:end.finishReason,turns:end.turn,
+  return {stage,attempt,objective:end.objective?.type,win,reason:end.finishReason,turns:end.turn,storyFixture,
     answers:a.answered,correct:a.correct,staminaSpent:end.pveMetrics?.staminaSpent||0,remainingHp:a.hp,
     kills:end.actors.filter(b=>b.bot&&!R.alive(b)).length,exp,clear,earned,
     drop:end.manualDrops?.[UID]||null,...initialStats};
