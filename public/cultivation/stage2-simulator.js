@@ -30,7 +30,7 @@ async function wallCGFor(gender){
 }
 let state,story,busy=false,mode='move',facing=null,renderer,fx=[],frame=0,fxTimer=0,speechTimer=0,dialogueResolve=null,dialogueGate=null,speechGate=null,serial=0;
 const hero=()=>state.actors.find(a=>a.uid===UID),boss=()=>state.actors.find(a=>a.uid===M.ID);
-const live=()=>!busy&&!story.complete&&state?.status==='active'&&!renderer?.isAnimating;
+const live=()=>!busy&&!formalError&&!!story&&!story.complete&&state?.status==='active'&&!renderer?.isAnimating;
 const say=text=>{$('message').textContent=text||'';};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
@@ -51,7 +51,7 @@ function render({visualOnly=false}={}){
 }
 function refresh(){
  if(!state)return;const p=hero(),disabled=!live();
- $('round').textContent='第 '+story.round+' 回合';
+ $('round').textContent=formal&&['normal','entrance'].includes(story.phase)?'墨淵突襲 · 劇情開始':formal&&story.phase==='defeated'?'挑戰失敗':'第 '+story.round+' 回合';
  $('actor-status').textContent='體力 '+p.stamina+' / '+R.LIMITS.stamina+' · 出手 '+p.attacks+' / '+R.attackLimit(p);
  $('hp').textContent='生命 '+p.hp+' / '+p.maxHp;
  for(const id of ['move','attack','correct','wrong','skill','end','reset','reset-view','seed','gender'])if($(id))$(id).disabled=disabled;
@@ -353,6 +353,7 @@ async function startFormal(){
  busy=true;formalError=false;
  try{
   const source=await bridge.begin();if(!source)return;
+  if(source.trial?.stage!==2)throw Error('第二關劇情資料不正確，請返回宗門重新進入。');
   const player=source.actors.find(a=>!a.bot);if(!player)throw Error('未找到玩家');
   UID=player.uid;story=M.create();facing=null;fx=[];serverRound=2;state=structuredClone(source);
   // Copy the cleared battlefield, not a hard-coded stage-two seed.
@@ -360,12 +361,12 @@ async function startFormal(){
   delete state.bowState;delete state.weaponObjects;delete state.pveMetrics;
   Object.assign(hero(),{actions:0,attacks:0,questions:0,guard:0,counter:0,slow:0});
   $('stage-title').textContent=source.trial?.title||'第 '+source.trial?.stage+' 關';
-  const title='問道試煉 · 第 '+(source.trial?.stage||1)+' 關';document.title=title;document.querySelector('.brand h1').textContent=title;
+  const title='問道試煉 · 第 2 關';document.title=title;document.querySelector('.brand h1').textContent=title;
   const choices=$('skill');choices.replaceChildren();
   for(const id of hero().manualSkills||[]){const skill=R.manualSkillFor(hero(),id);if(skill)choices.add(new Option(skill.name,id));}
   if(!choices.options.length)choices.add(new Option('普通攻擊','basic'));
-  mode='move';say('');render();renderer.resetView();
-  advance('end');await entrance();
+  mode='move';say('');advance('end');render();renderer.resetView();
+  await entrance();
  }catch(e){formalError=true;say(e.message||'劇情暫時無法載入');console.error(e);}
  finally{busy=false;refresh();if(formalError){$('reset').hidden=false;$('reset').disabled=false;}}
 }
