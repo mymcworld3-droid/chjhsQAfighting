@@ -47,14 +47,14 @@ const tickets = db => db.docs.get(dungeonWallet)?.weaponDungeonV1?.tickets;
 const ticketQuests = rules.PATH.filter(q=>q.reward.weaponDungeonTicket);
 const beforeQuest = id => ({ version: 2, pathClaimed: rules.PATH.slice(0, rules.PATH.findIndex(q => q.id === id)).map(q => q.id) });
 const withBattleProgress = db => db.docs.set(dungeonWallet,{trial:{best:10,stage:11},weaponDungeonV1:{tickets:0,grantDay:W.day(now.getTime()),clears:[28]}});
-test('new path excludes retired activities and awards no dungeon tickets', () => {
+test('only level-five weapon path milestones award dungeon tickets', () => {
   assert.equal(rules.PATH.length,26);
   assert.ok(rules.PATH.every(q=>q.metric!=='raid'&&q.metric!=='dongtian'&&!Object.keys(q.reward.materials).length));
-  assert.deepEqual(ticketQuests,[]);
+  assert.deepEqual(ticketQuests.map(q=>[q.id,q.reward.weaponDungeonTicket]),[['path-weapon-level-five-one',1],['path-weapon-level-five-two',2]]);
   assert.equal(rules.PATH.filter(q=>q.metric==='story').length,0);
   assert.ok(rules.DAILY.every(q=>!q.reward.weaponDungeonTicket));
 });
-test('complete path grants no tickets, retains existing draw tickets and prevents replay', async()=>{
+test('complete path grants three dungeon tickets, retains existing draw tickets and prevents replay', async()=>{
   const user=sample();user.stats.totalScore=3000;user.stats.totalCorrect=100;user.soulboundDrawTickets=7;user.profile={educationLevel:'國中'};
   user.questProgress={totals:{solo:100,weaponUpgrade:3,meditation:1,battle:5,dongtian:1}};
   user.storyProgressV1={seen:Object.fromEntries(rules.PATH.filter(q=>q.chapterId).map(q=>[q.chapterId,true]))};
@@ -63,15 +63,17 @@ test('complete path grants no tickets, retains existing draw tickets and prevent
   db.docs.set('tacticalManuals/u1',{books:Object.fromEntries(M.BOOKS.slice(0,2).map(b=>[b.id,{exp:M.totalExpForLevel(5)}]))});
   db.docs.get(dungeonWallet).weaponDungeonV1.tickets=4;
   db.docs.set('worldImmortals/junior__ru-xian',{uid:'u1',cohort:'junior'});
+  let expectedTickets=4;
   for(const q of rules.PATH){
     if(q.id==='path-immortal')assert.ok((await questTransaction(db,'u1',{kind:'promote',id:q.id},now)).promotion);
     const paid=await questTransaction(db,'u1',{kind:'path',id:q.id,weaponDungeonTicket:999},now);
     assert.equal(paid.awarded,true,q.id);
-    assert.equal(paid.reward.weaponDungeonTicket,undefined);
-    assert.equal(tickets(db),4);
+    assert.equal(paid.reward.weaponDungeonTicket,q.reward.weaponDungeonTicket);
+    expectedTickets+=q.reward.weaponDungeonTicket||0;
+    assert.equal(tickets(db),expectedTickets);
     assert.equal((await questTransaction(db,'u1',{kind:'path',id:q.id},now)).awarded,false);
   }
-  assert.equal(tickets(db),4);assert.equal(db.docs.get('users/u1').soulboundDrawTickets,7);
+  assert.equal(tickets(db),7);assert.equal(db.docs.get('users/u1').soulboundDrawTickets,7);
   const final=await questTransaction(db,'u1',null,now);
   assert.equal(final.quests.path,null);assert.equal(final.quests.pathCompleted,26);
   assert.deepEqual(final.quests.pathTicketRewards,[]);
@@ -441,4 +443,19 @@ test('weapon upgrade path requires three real paid upgrades and preserves old cl
  const legacy=rules.view({stats:{totalScore:19}},{pathClaimed:['path-meditation']});
  assert.equal(legacy.pathRows.find(q=>q.id==='path-meditation').claimed,true);
  assert.equal(rules.DAILY.find(q=>q.id==='daily-meditation').metric,'meditation');
+});
+
+test('level-five rewards verify different owned weapons and grant tickets exactly once even above daily cap',async()=>{
+ const user=sample();user.stats.totalScore=120;
+ const db=fakeDb(user);seedTickets(db,5);
+ const M=require('../public/cultivation/manual-rules.js'),books=M.BOOKS.slice(0,2),id1='path-weapon-level-five-one',id2='path-weapon-level-five-two';
+ db.docs.set('tacticalManuals/u1',{books:{[books[0].id]:{exp:M.totalExpForLevel(5)}}});
+ await assert.rejects(questTransaction(db,'u1',{kind:'path',id:id2},now),/尚未完成/);
+ const first=await Promise.all(Array.from({length:3},()=>questTransaction(db,'u1',{kind:'path',id:id1,weaponDungeonTicket:999},now)));
+ assert.equal(first.filter(r=>r.awarded).length,1);assert.equal(tickets(db),6);
+ db.docs.get('tacticalManuals/u1').books[books[1].id]={exp:M.totalExpForLevel(5)};
+ const second=await questTransaction(db,'u1',{kind:'path',id:id2},now);
+ assert.equal(second.reward.weaponDungeonTicket,2);assert.equal(second.weaponDungeonTickets,8);
+ assert.equal((await questTransaction(db,'u1',{kind:'path',id:id2},now)).awarded,false);
+ assert.equal(tickets(db),8);assert.equal(db.docs.get('questStates/u1').pathTicketAmounts[id1],1);assert.equal(db.docs.get('questStates/u1').pathTicketAmounts[id2],2);
 });
