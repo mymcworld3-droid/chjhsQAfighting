@@ -39,7 +39,7 @@ test('formal campaign delegates opening and rescue to the same simulator dialogu
  const main=read('cultivation/tactical-combat.js'),story=read('cultivation/stage3-simulator.js'),html=read('stage5-simulator.html');
  assert.ok(main.includes("launchShenEncounter('opening')"));
  assert.ok(main.includes("kind,complete:finish,fail"));
- assert.ok(main.includes("stage5-simulator.html?encounter=1"));
+ assert.ok(main.includes("trial-shen.html?v="));
  assert.ok(!main.includes('牠怎麼又站起來了！？'));
  assert.ok(story.includes("encounter.kind==='opening'?opening().then(()=>encounter.complete()):rescue()"));
  assert.ok(story.includes("document.body.classList.add('formal-encounter','shen-formal-encounter')"));
