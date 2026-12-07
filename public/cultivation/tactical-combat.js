@@ -137,6 +137,36 @@ async function launchMoyuanEncounter(){
     root.querySelectorAll('[data-moyuan-choice]').forEach(b=>{if(!review)b.onclick=()=>{root.querySelectorAll('[data-moyuan-choice],[data-moyuan-return]').forEach(x=>x.disabled=true);settle(Number(b.dataset.moyuanChoice),true);};});
     $('[data-moyuan-return]').onclick=()=>settle(null);
   });
+  const useStudy=()=>!!window.QATrialQuestion&&localUser()?.gameSettings?.sourceMode!=='adaptive';
+  // Ordinary solo trial page, including the queue, whiteboard, scope and feedback.
+  // Its submission is bound to the authenticated story quiz room, never the suspended source room.
+  const studyQuestion=callbacks=>new Promise((resolve,reject)=>{
+    if(!current()){resolve();return;}
+    const study=window.QATrialQuestion,previousPage=document.querySelector('.page-section.active-page')?.id||'page-home',turn=state.turn;
+    session.resolve=resolve;
+    const inputFor=quiz=>{
+      if(!current()||state.turn!==turn)throw Error('試煉回合已更新，請返回戰場');
+      const questionId=quiz.bankQuestionId?'bank-'+quiz.soloDrawId:quiz.soloProof?'solo-'+quiz.soloProof.split('.')[1]:'';
+      if(!questionId)throw Error('題目驗證資料尚未就緒，請重新取得題目');
+      return {roomId:quizRoomId,questionId,...soloSubmission({q:quiz.data.q,opts:quiz.data.opts,soloQuiz:quiz,turn})};
+    };
+    const back=()=>{
+      if(!current()||!study.close())return;
+      window.switchToPage?.(previousPage);root.hidden=false;renderer?.setPaused(false);
+      session.resolve=null;resolve();$('[data-quiz]')?.focus({preventScroll:true});
+    };
+    hideModal();renderer?.setPaused(true);root.hidden=true;
+    Promise.resolve(study.open({back,leave:back,next:back,
+      skip:async()=>{if(current()&&myActor().questions<R.LIMITS.questions)await study.next();else back();},
+      async submit(quiz,choice,startedAt){
+        const input=inputFor(quiz),{state:result}=await call('/api/tactical/answer',{...input,choice,help:quiz.adaptiveHelp||0,timeTaken:Math.max(0,(Date.now()-startedAt)/1000)});
+        if(result?.review?.questionId!==input.questionId)throw Error('答題狀態不同步，請重試');
+        const review=callbacks.answer(result.review);return {review,startTutorialActions:false,applyProgress:()=>{if(getMainUser()?.uid===account)applyProgress(result);}};
+      },
+      async reviewMath(quiz){return (await call('/api/tactical/review-math-issue',inputFor(quiz))).state;},
+      async report(quiz,reason){const {state:result}=await call('/api/tactical/report-question',{...inputFor(quiz),reason});if(result.battle)applyProgress(result.battle);callbacks.refund(Number(result.staminaRefund)||0);return result;}
+    })).catch(error=>{if(current()){study.close();window.switchToPage?.(previousPage);root.hidden=false;renderer?.setPaused(false);session.resolve=null;}reject(error);});
+  });
   hideModal();root.classList.add('tc-moyuan-active');session.arena.classList.add('tc-moyuan-arena');
   loadoutMenuOpen=false;renderBattleLoadouts();beastInspector?.dismiss();sealInspector?.dismiss();
   const add=(tag,parent,attrs={})=>{const node=document.createElement(tag);Object.assign(node,attrs);parent.append(node);session.nodes.push(node);return node;};
@@ -155,7 +185,7 @@ async function launchMoyuanEncounter(){
   // While the script is loading, keep controls locked without replacing the board.
   notice('');updateControls();
   try{
-    const {createMoyuanEncounter}=await import('./stage2-simulator.js?v=20261207-transparent-story-layer');
+    const {createMoyuanEncounter}=await import('./stage2-simulator.js?v=20261207-native-quiz-layer');
     if(!current())return;
     session.controller=createMoyuanEncounter({
       bridge,canvas,renderer,elements:{'story-fx':overlay,'speech':speech,'story-modal':dialogue,'portrait':dialogue.querySelector('img')},
@@ -164,7 +194,7 @@ async function launchMoyuanEncounter(){
       refresh(info){if(!current())return;session.phase=info.phase;session.round=info.round;updateClock();updateControls();
         if(info.retry&&!session.retryOpen){session.retryOpen=true;showModal('<h2>'+ (info.saving?'劇情紀錄未能儲存':info.phase==='defeated'?'挑戰失敗':'劇情暫時中斷')+'</h2><p>可重新挑戰或返回宗門；本關既有進度仍保留。</p><button type="button" class="tc-primary" data-moyuan-retry>'+(info.saving?'重試儲存':'重新挑戰')+'</button><button type="button" data-moyuan-exit>返回宗門</button>',{encounter:true});}
       },
-      choose:q=>waitForChoice(q),review:(q,v)=>waitForChoice(q,v)
+      useStudy,study:studyQuestion,choose:q=>waitForChoice(q),review:(q,v)=>waitForChoice(q,v)
     });
     await session.controller.start();
   }catch(error){if(current()){removeMoyuanEncounter();hideModal();close();window.showToast?.('劇情載入失敗：'+error.message);}}
@@ -1960,7 +1990,7 @@ async function soloBattleQuestion(){
   if(current())tutorialEvent('question');
 }
 async function question(){
-  if(moyuanEncounter){const session=moyuanEncounter;if(!canQuestion()||busy)return;showModal('<h2>正在取得題目…</h2>'+globalThis.QAQuestionPresentation.learningStatusMarkup('preparing','正在準備本回合的充能題目。'),{quiz:true});try{await session.controller.question();}finally{if(moyuanEncounter===session&&modalOpen)hideModal();if(moyuanEncounter===session)updateControls();}return;}
+  if(moyuanEncounter){const session=moyuanEncounter;if(!canQuestion()||busy)return;if(!window.QATrialQuestion||localUser()?.gameSettings?.sourceMode==='adaptive')showModal('<h2>正在取得題目…</h2>'+globalThis.QAQuestionPresentation.learningStatusMarkup('preparing','正在準備本回合的充能題目。'),{quiz:true});try{await session.controller.question();}finally{if(moyuanEncounter===session&&modalOpen)hideModal();if(moyuanEncounter===session)updateControls();}return;}
   if(isSparring())return showSparringQuestion();
   if(!state||busy||root.hidden||!canQuestion()||renderer?.isAnimating&&!modalOpen)return;
   const adaptivePve=state.mode==='pve'&&localUser()?.gameSettings?.sourceMode==='adaptive';
