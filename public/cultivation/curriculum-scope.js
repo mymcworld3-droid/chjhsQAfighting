@@ -1,5 +1,6 @@
 // 教材範圍選擇器；版本／冊次按年級科目延遲載入，保留舊 focusedUnits。
 import './curriculum-range-rules.js';
+import './reading-scope.js';
 (function(){
 'use strict';
 const files={國文:'國文/chinese.json',英文:'英文/english.json',數學:'數學/math.json',生物:'生物理化/science.json',物理:'生物理化/science.json',化學:'生物理化/science.json',地球科學:'生物理化/science.json',歷史:'歷史/history.json',地理:'地理/geogrophy.json',公民:'公民/civics.json'};
@@ -37,10 +38,11 @@ el('cs-all').textContent='選取畫面章節';el('cs-clear').textContent='清除
 el('cs-search').placeholder='輸入章名或關鍵字';
 return true;}
 function canonicalSubject(){return /^數學(?:A|B|甲|乙)$/.test(subject)?'數學':subject==='國語'?'國文':subject;}
-function currentPath(){const year=['七','八','九'][grades.indexOf(grade)-6];
+const readingSubject=()=>window.QAReadingScope.subject(subject);
+function currentPath(){if(readingSubject())return window.QAReadingScope.unit(subject,grade).path;const year=['七','八','九'][grades.indexOf(grade)-6];
  if(edition!==AUTO_EDITION||term!==AUTO_TERM)return [canonicalSubject(),grade,term,edition,subject].join('/');
  return (grade.startsWith('高中')||grade.startsWith('國小'))?[canonicalSubject(),grade,AUTO_TERM,subject].join('/'):[subject,year+'年級全學年'].join('/');}
-function detailFor(u){return (u?.term?u.term+' · ':'')+(u?.unit||'');}
+function detailFor(u){if(readingSubject())return window.QAReadingScope.TOPIC;return (u?.term?u.term+' · ':'')+(u?.unit||'');}
 function metadataFor(u,topics){
  if(!u.book||edition===AUTO_EDITION&&term===AUTO_TERM)return {};
  return {curriculum:{bookId:u.book.bookId,edition:u.book.edition,term:u.book.term,schoolYear:u.book.schoolYear,
@@ -49,7 +51,7 @@ function metadataFor(u,topics){
 function chapterItem(i){const u=units[i];return u?{path:currentPath(),detail:detailFor(u),sub_topics:u.details.slice(0,24),...metadataFor(u,u.details)}:null;}
 function topicItem(i,j){const u=units[i],topic=u?.details?.[j];return u&&topic?{path:currentPath(),detail:(detailFor(u)+'－'+topic).slice(0,100),sub_topics:[topic],...metadataFor(u,[topic])}:null;}
 function itemKey(item){return JSON.stringify([item?.path||'',item?.detail||'',Array.isArray(item?.sub_topics)?item.sub_topics:[],...(item?.curriculum?[window.CurriculumRangeRules.curriculumMetadata(item.curriculum)]:[])]);}
-function selectedUnits(){if(!Array.isArray(window.soloSelectedUnits))window.soloSelectedUnits=[];window.soloSelectedUnits=window.soloSelectedUnits.filter(u=>String(u?.path||'').split('/')[0]!=='資訊科技');return window.soloSelectedUnits;}
+function selectedUnits(){if(!Array.isArray(window.soloSelectedUnits))window.soloSelectedUnits=[];window.soloSelectedUnits=window.QAReadingScope.normalizeUnits(window.soloSelectedUnits.filter(u=>String(u?.path||'').split('/')[0]!=='資訊科技'),el('set-level')?.value);return window.soloSelectedUnits;}
 function syncDraftFromSelection(){draft.clear();const keys=new Set(selectedUnits().map(itemKey));units.forEach((u,i)=>{const chapter=chapterItem(i);if(chapter&&keys.has(itemKey(chapter))){draft.add('c:'+i);return;}u.details.forEach((_,j)=>{const topic=topicItem(i,j);if(topic&&keys.has(itemKey(topic)))draft.add('t:'+i+':'+j);});});updateDraft();}
 function applyVisibleSelectionState(){syncDraftFromSelection();el('cs-units')?.querySelectorAll('.cs-chapter').forEach(box=>{const i=box.dataset.i;box.checked=draft.has('c:'+i);box.indeterminate=!box.checked&&units[i]?.details.some((_,j)=>draft.has('t:'+i+':'+j));});el('cs-units')?.querySelectorAll('.cs-topic').forEach(box=>{const i=box.dataset.i,j=box.dataset.j,chapterSelected=draft.has('c:'+i);box.checked=chapterSelected||draft.has('t:'+i+':'+j);box.disabled=chapterSelected;});}
 function notifySelectionList(){if(typeof window.renderSelectedUnitsList==='function')window.renderSelectedUnitsList();else showList();}
@@ -67,7 +69,7 @@ function display(){const host=el('cs-units');if(!host)return;syncDraftFromSelect
 indices.forEach(i=>{const u=units[i],group=document.createElement('article');group.className='cs-unit';const summary=document.createElement('label');summary.className='cs-chapter-pick';
 const c=document.createElement('input');c.type='checkbox';c.className='cs-chapter';c.dataset.i=i;c.checked=draft.has('c:'+i);c.setAttribute('aria-label','選取整章：'+u.term+' '+u.unit);
 c.indeterminate=!c.checked&&u.details.some((_,j)=>draft.has('t:'+i+':'+j));c.addEventListener('change',()=>setChapterSelection(i,c.checked));
-const termBadge=document.createElement('span');termBadge.className='cs-card-term';termBadge.textContent=u.term==='第一學期'?'上學期':u.term==='第二學期'?'下學期':u.term;
+const termBadge=document.createElement('span');termBadge.className='cs-card-term';termBadge.textContent=readingSubject()?'依年級':u.term==='第一學期'?'上學期':u.term==='第二學期'?'下學期':u.term;
 const label=document.createElement('b');label.textContent=u.unit;summary.append(c,label,termBadge);group.append(summary);
 if(u.book?.scopeSelectionStatus==='historical-civics-crosswalk'){
  const note=document.createElement('p');note.className='cs-note cs-source-note';note.textContent='早期課程對照 · 學年度與原檔待核';group.append(note);
@@ -110,7 +112,7 @@ u.details.forEach((t,j)=>{const row=document.createElement('label'),box=document
 const name=document.createElement('span');name.textContent=t;row.append(box,name);topics.append(row);});if(u.details.length)group.append(topics);host.append(group);});
 el('cs-all').disabled=!indices.length;updateDraft();
 if(!indices.length){const empty=document.createElement('div');empty.className='cs-search-empty';const text=document.createElement('p');text.textContent=units.length?'沒有符合的章節，試試其他關鍵字或學期。':'這個科目尚無章節目錄，可自行輸入範圍。';const button=document.createElement('button');button.type='button';button.textContent='自行輸入範圍';button.onclick=()=>window.openCustomCurriculumRange?.(el('cs-search').value.trim());empty.append(text,button);host.append(empty);}
-status(indices.length?'顯示 '+indices.length+' 章，點章名可選取整章。':'未找到符合的章節。');}
+status(readingSubject()?'國文與英文只需選年級，閱讀文章與三題題組，不限出版社、冊次或章節。':indices.length?'顯示 '+indices.length+' 章，點章名可選取整章。':'未找到符合的章節。');}
 async function loadCatalogue(g,s){
  const file='curriculum-data/'+encodeURIComponent(g)+'/'+encodeURIComponent(s)+'.json?v=20261126-curriculum-v3';
  if(!memo.has(file))memo.set(file,fetch('/'+file).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(async base=>{
@@ -177,6 +179,10 @@ function catalogOptions(){
  return available;
 }
 async function render(){if(!init())return;const n=++serial;draft.clear();el('cs-grade').value=grade;subject=choices('cs-subject',subjectOptions(grade),subject,'選科目');units=[];el('cs-units').replaceChildren();el('cs-units').setAttribute('aria-busy','true');el('cs-all').disabled=true;el('cs-edition').disabled=true;el('cs-term').disabled=true;
+ const isReading=!!readingSubject();
+ for(const field of el('cs-scope').querySelectorAll('.cs-catalog-field,.cs-search-field')){field.hidden=isReading;field.style.display=isReading?'none':'';}
+ el('cs-all').textContent=isReading?'選取閱讀理解':'選取畫面章節';
+ if(isReading){term=AUTO_TERM;edition=AUTO_EDITION;catalogue=null;units=[{unit:'閱讀理解',term:'',details:[]}];el('cs-units').setAttribute('aria-busy','false');display();window.dispatchEvent(new CustomEvent('curriculum:options-ready',{detail:{grade,subject,term,edition,available:1}}));return;}
  status('正在載入教材章節…');try{
  const loaded=await loadCatalogue(grade,subject);if(n!==serial)return;catalogue=loaded;
  const available=catalogOptions();
@@ -189,7 +195,7 @@ function addList(items){const existing=selectedUnits(),keys=new Set(existing.map
 for(const item of items){const k=itemKey(item);if(keys.has(k))continue;if(existing.length>=24)break;existing.push(item);keys.add(k);added++;}
 window.soloSelectedUnits=existing;notifySelectionList();status(added?'已加入 '+added+' 個範圍，請按「儲存出題範圍」。':'已存在，或達 24 個上限。');applyVisibleSelectionState();}
 function addChecked(){applyVisibleSelectionState();status('章節與考點在勾選時就會自動加入，不需要再按「加入」。');}
-function addFocusedCustom(value){const parsed=window.CurriculumRangeRules.parseChapters(value);
+function addFocusedCustom(value){if(readingSubject())return{ok:false,message:'國文及英文依年級閱讀，不需要自訂課本章節。'};const parsed=window.CurriculumRangeRules.parseChapters(value);
 if(!parsed.ok)return parsed;
 if(!grades.includes(grade)||!subjectOptions(grade).includes(subject))return{ok:false,message:'請先選擇有效的年級與科目。'};
 const path=[canonicalSubject(),grade,'自訂',subject].join('/');

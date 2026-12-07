@@ -6,6 +6,8 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const aiRouter = require('./ai-router');
+const ReadingScope=require('./public/cultivation/reading-scope.js');
+const ReadingPractice=require('./reading-practice.cjs').createService(aiRouter);
 const { createAIQuestionBank } = require('./ai-question-bank.cjs');
 const { createTacticalBankPrewarmer } = require('./tactical-bank-prewarm.cjs');
 const { QUESTION_FORMS, createQuizTaskPlan } = require('./quiz-generation-tasks.cjs');
@@ -814,6 +816,41 @@ async function generateQuiz(req, res) {
         }
     }
     const sharedSparringQuestion=sparringMode&&tacticalContext?.sharedQuestion===true;
+    // Reading is an ordinary signed practice question, not a textbook concept
+    // or a special literacy/correction/extension task. Bank and adaptive-beta
+    // tickets have already followed their own authoritative selection routes.
+    const regularSolo=!quizMode||quizMode==='solo';
+    const readingSubject=ReadingScope.subject(subject);
+    if(readingSubject&&!correction&&!req.body?.soloExtension&&(regularSolo||tacticalMode||dungeonMode||towerMode)){
+        try{
+            let exclusions=[...(tacticalContext?.sharedExclusions||[])];
+            const unit=(tacticalContext||dungeonContext||towerContext)?.adaptiveScope||req.body?.adaptiveScope;
+            if(unit&&!sharedSparringQuestion){
+                const identity=(tacticalContext||dungeonContext||towerContext)?.uid||await verifyMainIdentity(req);
+                if(regularSolo)soloIdentity=identity;
+                const snap=await playerRepository.resolve().db.collection('users').doc(identity).get(),user=snap.data()||{};
+                const canonical=ReadingScope.unit(readingSubject,level);
+                const matches=(user.gameSettings?.focusedUnits||[]).filter(u=>ReadingScope.normalizeUnits([u],user.profile?.educationLevel)[0]?.path===canonical.path);
+                if(regularSolo&&(user.gameSettings?.sourceMode!=='focused'||!matches.length))throw Object.assign(Error('閱讀年級不在已儲存的學習範圍內'),{status:409});
+                exclusions.push(...matches.flatMap(u=>QuizScopeExclusions.activeRules(user,u)));
+            }
+            const rows=await ReadingPractice.pick({subject:readingSubject,level,difficulty,
+                history:(Array.isArray(avoidQuestions)?avoidQuestions:[]).slice(-80),historyMeta:(Array.isArray(avoidQuestionMeta)?avoidQuestionMeta:[]).slice(-80),
+                exclusions:[...new Set(exclusions)].sort(),slot:tacticalContext?.batchSlot||dungeonContext?.slot||0,group:regularSolo});
+            const parsed=rows[0];difficulty=parsed.difficulty;
+            if(tacticalMode)return res.json({tacticalQuestion:await (tacticalProvider||tacticalCombat).commitQuestion(tacticalContext.db,tacticalContext.uid,tacticalContext,parsed),provider:'reading-practice'});
+            if(dungeonMode)return res.json({dungeonQuestion:await dungeonQuiz.commitQuestion(dungeonContext.db,dungeonContext.uid,dungeonContext,parsed),provider:'reading-practice'});
+            if(towerMode)return res.json({towerQuestion:await trialTower.commitQuestion(towerContext.db,towerContext.uid,towerContext,parsed),provider:'reading-practice'});
+            // Each member of a set carries a separately signed answer receipt.
+            // Unauthenticated legacy clients still get only the ordinary response.
+            const readingFollowups=[];
+            try{
+                soloIdentity ||= await verifyMainIdentity(req);
+                for(const q of rows.slice(1))readingFollowups.push({text:JSON.stringify(q),soloProof:soloQuestionReceipt.issue(soloIdentity,q,{difficulty:q.difficulty})});
+            }catch(_){}
+            return soloResponse(parsed,{provider:'reading-practice',readingFollowups});
+        }catch(error){return res.status(error.status||503).json({error:error.status?error.message:'閱讀題組暫時無法準備，請稍後重試。'});}
+    }
     if(towerMode&&towerContext.adaptiveScope){
         try{
             adaptiveContext=await adaptiveLearning.prepare(req,{adaptiveScope:towerContext.adaptiveScope,adaptiveConceptId:towerContext.adaptiveConceptId||''});

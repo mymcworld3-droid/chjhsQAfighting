@@ -16,6 +16,7 @@ import './cultivation/quest-rules.js';
 import './cultivation/first-visit.js?v=20261120-google-binding-button-v1';
 import { resolvePlayerAvatar } from './cultivation/profile-avatar.js';
 import './cultivation/curriculum-range-rules.js';
+import './cultivation/reading-scope.js';
 import { subscribeSocialFeed } from './cultivation/social-feed.js';
 import { beginSceneTransition, sceneTheme } from './cultivation/scene-transitions.js';
 import './cultivation/true-immortal.js';
@@ -146,7 +147,7 @@ function soloQuestionScope() {
     const settings = currentUserData?.gameSettings || {};
     const profile = currentUserData?.profile || {};
     const mode = settings.sourceMode || 'random';
-    const activeUnits = mode === 'focused' ? settings.focusedUnits : [];
+    const activeUnits = mode === 'focused' ? window.QAReadingScope.normalizeUnits(settings.focusedUnits,profile.educationLevel) : [];
     const units = Array.isArray(activeUnits)
         ? activeUnits.map((unit) => ({
             path: String(unit?.path || ''),
@@ -162,7 +163,7 @@ function soloQuestionScope() {
         level: String(profile.educationLevel || ''),
         weakSubjects: mode === 'focused' ? String(profile.weakSubjects || '') : '',
         exclusionRevision: mode === 'focused' ? String(currentUserData?.questionScopeExclusions?.revision || '') : '',
-        language: 'zh-TW'
+        language: 'zh-TW',readingVersion:mode==='bank'?'':window.QAReadingScope.VERSION
     });
 }
 
@@ -2479,7 +2480,7 @@ async function updateSettingsInputs() {
         }
 
         // 初始化專注練習清單
-        window.soloSelectedUnits = (Array.isArray(settings.focusedUnits) ? settings.focusedUnits : []).filter(u => String(u?.path || '').split('/')[0] !== '資訊科技');
+        window.soloSelectedUnits = window.QAReadingScope.normalizeUnits((Array.isArray(settings.focusedUnits) ? settings.focusedUnits : []).filter(u => String(u?.path || '').split('/')[0] !== '資訊科技'),currentUserData.profile?.educationLevel);
         window.renderSelectedUnitsList();
         try {
             const res = await fetch('/api/units');
@@ -2537,7 +2538,7 @@ window.saveProfile = async (triggerButton = null) => {
         sourceMode: sourceMode,
         ...(sourceMode==='adaptive'?{adaptiveScopeId:currentUserData.gameSettings.adaptiveScopeId}:{}),
         source: source, 
-        focusedUnits: [...(window.soloSelectedUnits || [])].filter(u => String(u?.path || '').split('/')[0] !== '資訊科技')
+        focusedUnits: window.QAReadingScope.normalizeUnits([...(window.soloSelectedUnits || [])].filter(u => String(u?.path || '').split('/')[0] !== '資訊科技'),level)
     };
 
     const selectionChanged = oldScopeSignature !== scopeSignature(newSettings,level);
@@ -2674,8 +2675,10 @@ async function fillBuffer({ firstReady = false } = {}) {
                         const template = question?.meta?.template_id;
                         const recent = [...soloQuestionCache.getQueue(),soloQuestionCache.getActive(),...soloQuestionCache.getHistory().slice(-18)];
                         if (aiStudy && template && recent.some(q=>(q?.meta?.template_id||q?.template_id)===template)) return;
+                        const followups=question.readingFollowups||[];delete question.readingFollowups;
                         if (!soloQuestionCache.append(question)) return;
                         added++;
+                        for(const next of followups)if(soloQuestionCache.append(next))added++;
                         quizBuffer = soloQuestionCache.getQueue();
                         if (target && !matchesSoloChallenge(question, target)) challengeMiss = true;
                         signalNext();
@@ -2732,11 +2735,13 @@ async function takeSoloQuestion({ isCurrent = () => true, onEmpty = () => {} } =
         const generated = await fetchOneQuestion(challenge?.unit, {slot:0,warmup:!challenge});
         if (!current()) return null;
         quiz = takeNext();
+        const followups=generated.readingFollowups||[];delete generated.readingFollowups;
         if (quiz) soloQuestionCache.append(generated);
         else {
             soloQuestionCache.setActive(generated);
             quiz = generated;
         }
+        for(const next of followups)soloQuestionCache.append(next);
     }
     soloDraws.set(quiz, revision);
     quizBuffer = soloQuestionCache.getQueue();
@@ -3090,6 +3095,15 @@ window.renderSelectedUnitsList = () => {
     });
 };
 
+function readingFollowups(data,rankName,sourceMode,difficulty){
+    return (Array.isArray(data?.readingFollowups)?data.readingFollowups:[]).slice(0,2).flatMap(item=>{
+        try{
+            const raw=JSON.parse(item.text);if(!raw.reading||!item.soloProof)return [];
+            const opts=shuffleArray([raw.correct,...raw.wrong]);
+            return [{data:{q:raw.q,opts,ans:opts.indexOf(raw.correct),exp:raw.exp},soloProof:item.soloProof,meta:quizMetaFromRaw(raw),rank:rankName,sourceMode,badge:'🎯 '+raw.subject+' | 閱讀理解 '+raw.reading.index+'/3',learningSubject:raw.subject,learningTopic:'閱讀理解',learningDifficulty:difficulty}];
+        }catch(_){return [];}
+    });
+}
 async function fetchOneQuestion(preferredUnit, prefetch) {
     const settings = currentUserData.gameSettings || { sourceMode: 'random', source: 'ai', difficulty: 'auto', focusedUnits: [] };
     const rankName = getRankName(currentUserData.stats.rankLevel || 0);
@@ -3099,7 +3113,7 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
     if(sourceMode==='adaptive')throw Error('自適應練習使用獨立的伺服器驗證出題流程。');
 
     // 1. 專注練習 (AI)
-    const practiceUnits = sourceMode === 'focused' ? settings.focusedUnits : [];
+    const practiceUnits = sourceMode === 'focused' ? window.QAReadingScope.normalizeUnits(settings.focusedUnits,currentUserData.profile?.educationLevel) : [];
     if (Array.isArray(practiceUnits) && practiceUnits.length > 0) {
         const randomUnit = preferredUnit || practiceUnits[Math.floor(Math.random() * practiceUnits.length)];
         const parts = randomUnit.path.split('/');
@@ -3162,7 +3176,8 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
                 adaptive: rawData.adaptive,
                 rank: rankName,
                 sourceMode:'focused',
-                badge: `🎯 ${subject} | ${rawData.sub_topic || '精選'}`,
+                readingFollowups:readingFollowups(data,rankName,'focused',finalDifficulty),
+                badge: rawData.reading ? `🎯 ${subject} | 閱讀理解 ${rawData.reading.index}/3` : `🎯 ${subject} | ${rawData.sub_topic || '精選'}`,
                 learningSubject:subject, learningTopic:rawData.sub_topic || '精選', learningDifficulty:rawData.adaptive?.difficulty || finalDifficulty
             };
         } catch (e) {
@@ -3253,7 +3268,8 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
                 soloProof: data.soloProof,
                 meta: quizMetaFromRaw(rawData),
                 rank: rankName,
-                badge: `🎯 ${rawData.subject} | ${rawData.sub_topic || '綜合'}`,
+                readingFollowups:readingFollowups(data,rankName,'random',finalDifficulty),
+                badge: rawData.reading ? `🎯 ${rawData.subject} | 閱讀理解 ${rawData.reading.index}/3` : `🎯 ${rawData.subject} | ${rawData.sub_topic || '綜合'}`,
                 learningSubject:rawData.subject || targetSubject, learningTopic:rawData.sub_topic || '綜合', learningDifficulty:finalDifficulty
             };
         } catch (e) {

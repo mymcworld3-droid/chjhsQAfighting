@@ -2,6 +2,7 @@
 // v2 仍沿用原本 localStorage key，會自動相容 v1 資料。
 export const SOLO_QUESTION_CACHE_KEY = 'xiuxian:solo-unanswered:v1';
 const HISTORY_LIMIT = 80;
+const readingId=item=>item?.soloProof||!item?.data?(/^reading:[a-f0-9]{24}:[123]$/.test(String(item?.meta?.template_id||item?.template_id||''))?String(item?.meta?.template_id||item?.template_id):''):'';
 
 function normalizedFingerprint(value, ignoreNumbers = false) {
   let text = String(value ?? '').toLowerCase()
@@ -152,6 +153,8 @@ export function createSoloQuestionCache(storage) {
       return [active, ...queue].some(old => old?.bankQuestionId === question.bankQuestionId);
     }
     const text = question.data.q;
+    const read=readingId(question);
+    if(read)return [active,...queue,...history].some(old=>readingId(old)===read||normalizedFingerprint(old?.data?.q||old?.q)===normalizedFingerprint(text));
     const candidates = [
       active?.data?.q,
       ...queue.map(item => item?.data?.q),
@@ -198,8 +201,9 @@ export function createSoloQuestionCache(storage) {
     if (!item.q) return false;
 
     // 同一道或只換數字的題目只保留最近一次，避免歷史被同型題灌滿。
+    const read=readingId(item);
     history = history.filter(old => item.bankQuestionId
-      ? old.bankQuestionId !== item.bankQuestionId : !structuralDuplicate(old.q, item.q));
+      ? old.bankQuestionId !== item.bankQuestionId : read ? readingId(old)!==read : !structuralDuplicate(old.q, item.q));
     history.push(item);
     history = history.slice(-HISTORY_LIMIT);
     save();
