@@ -4,7 +4,7 @@
 (function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.QAMoyuanStory=api;})(globalThis,function(){
 "use strict";
 const ID="story-moyuan";
-const LINES=Object.freeze({intro:["現在的青雲宗都只剩這種貨色了嗎。","你是誰！？","我沒有必要跟死人自我介紹。"],wrong:"連基本的充能都做不到嗎？哈哈",dodge:"太慢了。",run:"想跑？",recognize:"…",leave:"哼。算你好運，我們以後還會再見面的"});
+const LINES=Object.freeze({intro:["現在的青雲宗都只剩這種貨色了嗎。","你是誰！？","我沒有必要跟死人自我介紹。"],wrong:"連基本的充能都做不到嗎？哈哈",dodge:"太慢了。",run:"想跑？",recognize:"…",leave:"哼。算你好運，我們以後還會再見面的",aftermath:Object.freeze(["呼……我竟然還活著……","剛才若是再多挨一劍，恐怕就再也回不了宗門了。"])});
 const TIMES=Object.freeze({escape:1200,entrance:700,smokeSpread:600,smokeFade:1000,dodge:180,shadowStep:32,shadowFade:420,afterimage:450,dash:350,trail:1200,scar:1800,slash:220,slashGap:100,slashFade:800,warning:250,teleport:150,swordGap:35,swordFlight:450,swordFade:1200,hitShake:200,finalHit:200,hitStop:80,knockback:300,follow:120,cgIn:250,cgHold:1000,cgZoom:1200,back:400,depart:600,departFade:1200});
 const key=p=>p.x+","+p.y;
 const square=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
