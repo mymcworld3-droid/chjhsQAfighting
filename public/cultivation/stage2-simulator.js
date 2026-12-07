@@ -395,7 +395,19 @@ async function askFormal(){
  if(!live()||!bridge)return;
  busy=true;refresh();
  if(native){
-   try{await syncFormalRound();const q=await bridge.question(),started=performance.now();if(disposed)return;
+   try{await syncFormalRound();
+     if(native.study&&native.useStudy?.()){
+       let lastReview=null,answeredId=null;
+       await native.study({
+         answer(review){if(disposed)return review;if(answeredId===review.questionId)return lastReview;
+           const staminaBefore=hero().stamina;state=R.answer(state,UID,review.correct);preserveActive();render();
+           answeredId=review.questionId;lastReview={...review,gain:hero().stamina-staminaBefore};return lastReview;},
+         refund(amount){if(disposed||!Number.isFinite(amount)||amount<=0)return;hero().stamina=Math.min(R.LIMITS.stamina,hero().stamina+amount);render();}
+       });
+       if(!disposed&&lastReview&&!lastReview.correct&&boss())speech(L.wrong);
+       return;
+     }
+     const q=await bridge.question(),started=performance.now();if(disposed)return;
      const i=await native.choose(q);if(disposed||i==null)return;
      const review=await bridge.answer(q.id,i,(performance.now()-started)/1000);if(disposed)return;
      const staminaBefore=hero().stamina;state=R.answer(state,UID,review.correct);preserveActive();render();
