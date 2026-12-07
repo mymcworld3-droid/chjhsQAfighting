@@ -8,10 +8,11 @@ const read = file => fs.readFileSync(path.join(__dirname, '../public', file), 'u
 
 function harness(initial = {}) {
   const store = new Map(Object.entries(initial)), listeners = new Map(), timers = new Map();
-  const nodes = new Map(), children = new Map();
+  const nodes = new Map(), children = new Map(), scrolls=[];
   let current = 'page-home', owner = 'new-account', layer = null, nextId = 0, launched = 0;
   function element(id = '') {
-    return { id, style: {}, textContent: '', hidden: false, isConnected: true,
+    return { id, style: {}, textContent: id.startsWith('#btn-next-step')?'返回戰場':'', hidden: false, isConnected: true,
+      scrollIntoView(options){scrolls.push({id,options});},
       getClientRects() { return this.hidden ? [] : [{}]; },
       closest() { return null; },
       getBoundingClientRect() { return { left: 20, top: 120, right: 190, bottom: 165, height: 50 }; },
@@ -52,6 +53,7 @@ function harness(initial = {}) {
       if (selector === '#nav-training') node.hidden = false;
       return node;
     },
+    querySelectorAll(selector){const node=nodes.get(selector);return node?[node]:[];},
     createElement() { return element('guide'); },
     body: { append(node) { layer = node; } },
     addEventListener(name, callback) { listeners.set('doc:' + name, callback); }
@@ -71,7 +73,8 @@ function harness(initial = {}) {
   });
   vm.runInContext(read('cultivation/first-answer-guide.js'), ctx);
   return {
-    window, store, timers, layer: () => layer, notices: () => launched,
+    window, store, timers, scrolls, layer: () => layer, notices: () => launched,
+    target:selector=>nodes.get(selector),
     setTarget(selector,shown=true){if(shown)nodes.set(selector,element(selector));else nodes.delete(selector);},
     page(value) { current = value; },
     owner(value) { owner = value; },
@@ -345,4 +348,19 @@ test('modern right-wheel controls and weapon skill selection precede grid guidan
   assert.equal(h.window.firstAnswerGuideStep('new-account'),6);
   h.event('attack-selected');
   assert.match(h.layer().querySelector('h2').textContent,/選擇靈狼方向/);
+});
+
+test('return-to-battle guide waits for feedback then scrolls exactly once per visible button',()=>{
+ const h=harness(),selector='#btn-next-step, #tactical-combat .tc-pair-next[data-dismiss]';
+ const target=h.target(selector);target.textContent='下一題';
+ h.window.scheduleFirstAnswerGuide('new-account',true);
+ h.event('entered');h.page('battle');h.event('question');h.page('page-quiz');h.event('scope-saved','page-quiz');h.event('answered');
+ assert.equal(h.scrolls.length,0);assert.equal(h.layer(),null);
+ target.textContent='返回戰場';target.hidden=true;h.tick();assert.equal(h.scrolls.length,0);
+ target.hidden=false;target.getBoundingClientRect=()=>({left:20,top:1200,right:190,bottom:1245,height:45});
+ h.tick();assert.equal(h.scrolls.length,1);assert.equal(h.scrolls[0].options.block,'center');assert.equal(h.scrolls[0].options.behavior,'smooth');assert.equal(h.layer(),null);
+ target.getBoundingClientRect=()=>({left:20,top:410,right:190,bottom:455,height:45});
+ h.tick();h.tick();assert.equal(h.scrolls.length,1);assert.match(h.layer().querySelector('h2').textContent,/返回戰場/);
+ h.setTarget(selector);h.tick();assert.equal(h.scrolls.length,2,'re-rendered feedback may scroll once');
+ h.event('battle-returned');h.page('battle');h.tick();assert.equal(h.scrolls.length,2);
 });
