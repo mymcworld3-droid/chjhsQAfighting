@@ -164,7 +164,7 @@ async function launchMoyuanEncounter(){
         const review=callbacks.answer(result.review);return {review,startTutorialActions:false,applyProgress:()=>{if(getMainUser()?.uid===account)applyProgress(result);}};
       },
       async reviewMath(quiz){return (await call('/api/tactical/review-math-issue',inputFor(quiz))).state;},
-      async report(quiz,reason){const {state:result}=await call('/api/tactical/report-question',{...inputFor(quiz),reason});if(result.battle)applyProgress(result.battle);callbacks.refund(Number(result.staminaRefund)||0);return result;}
+      async report(quiz,reason){const {state:result}=await call('/api/tactical/report-question',{...inputFor(quiz),reason});if(result.battle)applyProgress(result.battle);callbacks.refund(Number(result.staminaAdded)||0,result.questionSkipped&&!result.staminaReplayed);return result;}
     })).catch(error=>{if(current()){study.close();window.switchToPage?.(previousPage);root.hidden=false;renderer?.setPaused(false);session.resolve=null;}reject(error);});
   });
   hideModal();root.classList.add('tc-moyuan-active');session.arena.classList.add('tc-moyuan-arena');
@@ -251,7 +251,7 @@ function syncEquippedAttack(hero=myActor()){
   return skills;
 }
 const myAction=()=>!state?.moyuanPending&&(!moyuanEncounter||(!modalOpen&&moyuanEncounter.controller?.live()))&&state?.status==='active'&&(isRealtimeSparring()?Date.now()+clockOffset<state.deadlineMs&&myActor()?.hp>0:state.turnUid===uid&&(!state.quizRound||state.phase==='action'));
-function canQuestion(){if(moyuanEncounter)return !modalOpen&&!!moyuanEncounter.controller?.live()&&myActor()?.questions<R.LIMITS.questions&&myActor()?.stamina<R.LIMITS.stamina;if(state?.sparringRealtime||state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
+function canQuestion(){if(moyuanEncounter)return !modalOpen&&!!moyuanEncounter.controller?.live()&&myActor()?.questions<R.LIMITS.questions;if(state?.sparringRealtime||state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
 
 async function api(path,body,signal){
   // Same full solo prompt/adaptive analysis can need more time than the old
