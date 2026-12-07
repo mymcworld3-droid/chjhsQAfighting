@@ -9,7 +9,7 @@ function enter(){
  Object.assign(s.actors[1],{x:4,y:3,hp:1});const atk=s.actors[1].atk;
  s=R.apply(s,'u',{type:'attack',x:4,y:3},now);
  assert.equal(s.status,'active');assert.equal(s.objective.type,'escape');
- assert.equal(s.actors[1].atk,Math.round(atk*1.8));
+ assert.equal(s.actors[1].atk,Math.max(Math.round(atk*1.8),950));
  assert.equal(s.actors[1].maxHp,2600);
  const wave=s.actors.filter(a=>a.uid.startsWith('stage5-wave-'));assert.equal(wave.length,4);
  const scale=s.actors[0].enemyScaleAttack||s.actors[0].atk;
@@ -24,10 +24,10 @@ function warned(s,hp,attack){
  return s;
 }
 test('stage five has no fixed rescue count; only a critical hit triggers rescue',()=>{
- let s=enter();s.turn=5;warned(s,1000,1);
- s=R.apply(s,'u',{type:'end'},now);assert.equal(s.status,'active');assert.equal(s.objective.completed,false);
- warned(s,110,15);const previous=structuredClone(s);
- s=R.apply(s,'u',{type:'end'},now);assert.equal(s.actors[0].hp,95);assert.equal(s.status,'finished');assert.equal(s.winner,'player');assert.equal(s.objective.rescueReady,true);
+ let s=enter();s.turn=5;warned(s,1000,1);s.actors[1].intent.cells=[{x:2,y:2}];
+ s=R.apply(s,'u',{type:'end'},now);assert.equal(s.status,'active');assert.equal(s.objective.completed,false);assert.equal(s.actors[0].hp,1000);
+ warned(s,1000,1);const previous=structuredClone(s);
+ s=R.apply(s,'u',{type:'end'},now);assert.equal(s.actors[0].hp,50);assert.equal(s.status,'finished');assert.equal(s.winner,'player');assert.equal(s.objective.rescueReady,true);
  assert.equal(s.turn,previous.turn);assert.ok(!A.plan(previous,s,'u').some(scene=>scene.kind==='finish'));
 });
 test('lethal second phase attack stops at one HP instead of defeat; first phase stays lethal',()=>{
@@ -77,4 +77,16 @@ test('reinforcements spawn near the relocated hero with legal edge and blocked t
  for(const a of added){assert.ok(R.dist(a,s.actors[0])>=2);assert.ok(R.dist(a,s.actors[0])<=4);assert.ok(R.canOccupy(s,a,a));}
  assert.equal(new Set(added.map(R.key)).size,3);
  assert.ok(added.some(a=>a.x===0||a.y===0),'legal edge cells should be usable');
+});
+
+test('enraged boss damage scales with max HP; guard and shield retain their ordinary effect',()=>{
+ for(const maxHp of [500,1000,2500,10000]){
+   let s=warned(enter(),maxHp,1);s.actors[0].maxHp=maxHp;
+   s=R.apply(s,'u',{type:'end'},now);
+   assert.equal(s.actors[0].hp,Math.max(1,maxHp-Math.ceil(maxHp*.95)));
+   assert.equal(s.objective.rescueReady,true);
+ }
+ let s=warned(enter(),1000,1);s.actors[0].shield=600;
+ s=R.apply(s,'u',{type:'end'},now);
+ assert.equal(s.actors[0].hp,650);assert.equal(s.status,'active');assert.equal(s.objective.rescueReady,false);
 });
