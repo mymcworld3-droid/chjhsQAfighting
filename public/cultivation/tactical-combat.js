@@ -140,16 +140,22 @@ async function launchMoyuanEncounter(){
   hideModal();root.classList.add('tc-moyuan-active');session.arena.classList.add('tc-moyuan-arena');
   loadoutMenuOpen=false;renderBattleLoadouts();beastInspector?.dismiss();sealInspector?.dismiss();
   const add=(tag,parent,attrs={})=>{const node=document.createElement(tag);Object.assign(node,attrs);parent.append(node);session.nodes.push(node);return node;};
-  const canvas=$('canvas'),overlay=add('canvas',session.arena,{id:'story-fx',className:'tc-moyuan-fx'});overlay.setAttribute('aria-hidden','true');
+  const canvas=renderer.canvas;
+  // The ordinary board's direct-child canvas rule paints an opaque background.
+  // Keep story effects in a separate, explicitly transparent, non-interactive layer.
+  const fxHost=add('div',session.arena,{className:'tc-moyuan-fx-host'});
+  fxHost.setAttribute('aria-hidden','true');
+  const overlay=add('canvas',fxHost,{id:'story-fx',className:'tc-moyuan-fx'});
+  overlay.setAttribute('aria-hidden','true');
   const speech=add('div',session.arena,{id:'speech',className:'tc-moyuan-speech',hidden:true});speech.setAttribute('role','status');
   const dialogue=add('div',document.body,{id:'story-modal',className:'story-modal tc-moyuan-dialogue',hidden:true});dialogue.setAttribute('role','dialog');dialogue.setAttribute('aria-modal','true');dialogue.setAttribute('aria-label','劇情對話');dialogue.innerHTML='<div class="story-art"><img id="portrait" alt=""></div>';
   const css=add('link',document.head,{rel:'stylesheet',href:'./styles/stage2-simulator.css?v=8'});
   const style=add('style',document.head,{textContent:
-    '.tc-moyuan-arena{position:relative}.tc-moyuan-arena canvas.tc-moyuan-fx{position:absolute;top:0;left:0;display:block;flex:none;pointer-events:none;z-index:5;border-radius:0;min-height:0;max-width:none;max-height:none}.tc-moyuan-speech{position:absolute;z-index:6;left:50%;top:12%;transform:translateX(-50%);max-width:85%;pointer-events:none;background:#10150fea;color:#eee6d4;border:1px solid #d8b15d66;border-radius:12px;padding:10px 15px}.tc-moyuan-dialogue#story-modal{z-index:2147482500}.tc-moyuan-arena.shake{animation:stage2shake .2s ease-out}.tc-moyuan-arena.rift-cut-shake{animation:riftCutShake 110ms linear both}.tc-moyuan-arena.rift-settle-shake{animation:riftSettleShake 170ms ease-out both}.tc-moyuan-arena.wall-hit-shake{animation:wallHitShake 230ms ease-out both}.tc-moyuan-active [data-boss-hud],.tc-moyuan-active [data-loadout-toggle]{display:none!important}'});
+    '.tc-moyuan-arena{position:relative}.tc-moyuan-fx-host{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;background:transparent!important}.tc-moyuan-arena .tc-moyuan-fx-host canvas.tc-moyuan-fx{position:absolute;top:0;left:0;display:block;flex:none;pointer-events:none;border:0!important;border-radius:0;min-height:0;max-width:none;max-height:none;background:transparent!important;box-shadow:none!important}.tc-moyuan-speech{position:absolute;z-index:6;left:50%;top:12%;transform:translateX(-50%);max-width:85%;pointer-events:none;background:#10150fea;color:#eee6d4;border:1px solid #d8b15d66;border-radius:12px;padding:10px 15px}.tc-moyuan-dialogue#story-modal{z-index:2147482500}.tc-moyuan-arena.shake{animation:stage2shake .2s ease-out}.tc-moyuan-arena.rift-cut-shake{animation:riftCutShake 110ms linear both}.tc-moyuan-arena.rift-settle-shake{animation:riftSettleShake 170ms ease-out both}.tc-moyuan-arena.wall-hit-shake{animation:wallHitShake 230ms ease-out both}'});
   // While the script is loading, keep controls locked without replacing the board.
-  notice('劇情載入中…');updateControls();
+  notice('');updateControls();
   try{
-    const {createMoyuanEncounter}=await import('./stage2-simulator.js?v=20261207-first-round-story');
+    const {createMoyuanEncounter}=await import('./stage2-simulator.js?v=20261207-transparent-story-layer');
     if(!current())return;
     session.controller=createMoyuanEncounter({
       bridge,canvas,renderer,elements:{'story-fx':overlay,'speech':speech,'story-modal':dialogue,'portrait':dialogue.querySelector('img')},
@@ -312,7 +318,7 @@ async function confirmLiveManualXp(delta){
 function renderBattleLoadouts(){
   const toggle=$('[data-loadout-toggle]'),menu=$('[data-loadout-menu]');
   if(!toggle||!menu)return;
-  if(moyuanEncounter){toggle.hidden=true;menu.hidden=true;return;}
+  if(moyuanEncounter){toggle.hidden=state?.status!=='active';toggle.disabled=true;menu.hidden=true;return;}
   if(isSparring()){
     const actor=myActor(),active=!!actor;
     toggle.hidden=!active;toggle.disabled=modalOpen;toggle.textContent='武器 '+(actor?.manualWeaponIds?.filter(Boolean).length||0)+'/2';
@@ -535,7 +541,7 @@ function ensure(){
     if(moyuanEncounter&&b.hasAttribute('data-moyuan-retry')){const session=moyuanEncounter;session.retryOpen=false;hideModal();void session.controller?.start();return;}
     if(moyuanEncounter&&b.hasAttribute('data-moyuan-exit')){close();return;}
     if(moyuanEncounter&&b.hasAttribute('data-leave')){close();return;}
-    if(moyuanEncounter&&b.matches('[data-beast-toggle],[data-sync],[data-loadout-toggle],[data-loadout-index],[data-battle-equip],[data-battle-unequip],[data-battle-weapon-picker],[data-intro-ack]'))return;
+    if(moyuanEncounter&&b.matches('[data-sync],[data-loadout-toggle],[data-loadout-index],[data-battle-equip],[data-battle-unequip],[data-battle-weapon-picker],[data-intro-ack]'))return;
     if(b.hasAttribute('data-beast-toggle')){sealInspector?.dismiss();loadoutMenuOpen=false;renderBattleLoadouts();}
     if(sealInspector?.handleButton(b))return;
     if(beastInspector?.handleButton(b))return;
@@ -1272,7 +1278,7 @@ function paint({preserveModal=false}={}){
       objective.type==='transport'?(objective.carrying?`${label} · 將靈物送至交付點`:`${label} · 先取得靈物`):
       objective.type==='defense'?`鎮守 · ${objective.completedRounds} / ${objective.rounds} 回合 · 靈陣 ${objective.hp} / ${objective.maxHp}`:
       objective.type==='sealing'?`封印 · ${objective.points.filter(p=>p.activated).length} / ${objective.points.length} 陣眼${state.trial?.layoutVersion===4?' · 攻擊陣眼'+(sealEffects?' · '+sealEffects:''):''}`:
-      objective.type==='story'?'墨淵突襲 · 設法生存':state.moyuanFirstRound?'第一回合 · 自由行動後結束回合':
+      objective.type==='story'?`討伐 · 剩餘 ${living} 隻靈獸`:
       objective.type==='escape'?'絕境求生 · 盡力抵抗獸群':
       objective.type==='boss'?'首領 · 擊敗大型靈獸':`討伐 · 剩餘 ${living} 隻靈獸`;
     objectiveNode.textContent=objective.completed&&objective.type!=='escape'&&!state.weaponDungeon&&!me.answered?'目標完成 · 請先作答一題':text;
@@ -1461,11 +1467,9 @@ function updateControls(){
 function updateClock(){
   if(!opened||!state)return;
   if(getMainUser()?.uid!==uid){state=null;close();return;}
-  if(state.moyuanPending&&!moyuanEncounter){$('[data-turn]').textContent='第 1 回合結束 · 靈獸異動';return;}
-  if(moyuanEncounter){$('[data-turn]').textContent=moyuanEncounter.phase==='loading'||!moyuanEncounter.phase||['normal','entrance'].includes(moyuanEncounter.phase)?'墨淵突襲 · 劇情演出':moyuanEncounter.phase==='defeated'?'挑戰失敗':'第 '+(moyuanEncounter.round||state.turn)+' 回合 · 墨淵突襲';return;}
   if(isDemonDomain()){$('[data-turn]').textContent=state.status==='finished'?'探索結束':globalThis.QADemonDomain.inSafeZone(state,myActor())?'安全區 · 重生點':'自由探索 · 靈獸會重生 · 自動回體';return;}
   if(isRealtimeSparring()){$('[data-turn]').textContent=state.status==='finished'?'戰鬥結束':'即時切磋 · 剩 '+Math.max(0,Math.ceil((state.deadlineMs-Date.now()-clockOffset)/1000))+' 秒';return;}
-  const mine=state.turnUid===uid,now=Date.now()+clockOffset;
+  const mine=state.turnUid===uid&&!state.moyuanPending&&(!moyuanEncounter||['r2','r3','r4'].includes(moyuanEncounter.phase)),now=Date.now()+clockOffset;
   const answerLeft=state.answerDeadlineMs?Math.max(0,Math.ceil((state.answerDeadlineMs-now)/1000)):null;
   const quizPending=state.quizRound&&myActor().questions<2&&!myActor().quizExpired;
   const quizLabel=quizPending?`答題 ${myActor().questions}/2${answerLeft!==null?' · 剩 '+answerLeft+' 秒':' · 雙方同時作答'}`:'';
@@ -1477,7 +1481,7 @@ function updateClock(){
   if(state.status==='active'&&mine&&focus)$('[data-turn]').textContent+=` · 蓄勢 ${focus} 回合 · 出手 ${fighter.attacks}/${R.attackLimit(fighter)}`;
   $('[data-quiz-clock]')?.replaceChildren(document.createTextNode(quizLabel||'兩題已完成'));
   const answerExpired=state.answerDeadlineMs&&now>=state.answerDeadlineMs&&state.actors.some(a=>a.questions<2&&!a.quizExpired);
-  if(state.status==='active'&&(state.deadlineMs&&now>=state.deadlineMs||answerExpired)&&!busy&&Date.now()>=deadlineSyncAt){deadlineSyncAt=Date.now()+retryMs;void sync();}
+  if(!moyuanEncounter&&!state.moyuanPending&&state.status==='active'&&(state.deadlineMs&&now>=state.deadlineMs||answerExpired)&&!busy&&Date.now()>=deadlineSyncAt){deadlineSyncAt=Date.now()+retryMs;void sync();}
 }
 function showModal(html,{quiz=false,encounter=false,dungeonResult=false,settlement=false}={}){
   hideBossBanner();beastInspector?.dismiss();sealInspector?.dismiss();
