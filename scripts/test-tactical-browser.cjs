@@ -1030,6 +1030,59 @@ async function main(){
     }finally{await a.page.context().close();await b.page.context().close();}
   }
   try{
+    if(process.env.TACTICAL_MOYUAN_ONLY){
+      const now=Date.now(),seed='0123456789abcdef0123456789abcdef';
+      db.records.set(service.PLAYERS+'/u1',{trial:{version:1,seed,stage:2,best:1}});
+      const original=await service.start(db,'u1',{mode:'pve'},now);
+      const source=db.records.get(service.ROOMS+'/'+original.id);
+      Object.assign(source,{status:'finished',winner:'player',finishReason:'objective'});
+      Object.assign(source.actors[0],{answered:1,correct:1,stamina:0,x:3,y:3});
+      source.actors.filter(a=>a.bot).forEach(a=>a.hp=0);
+      source.blocks=[];source.pendingIntroductions={};
+      await db.runTransaction(async tx=>{await service.settle(tx,db,source);tx.set(db.collection(service.ROOMS).doc(source.id),source);});
+      assert.equal(source.moyuanPending,true);
+      const gold=db.records.get('users/u1').stats.gold;
+      const view=await make('u1',{width:393,height:852});
+      await view.page.emulateMedia({reducedMotion:'reduce'});
+      await view.evaluate(()=>{
+        const observe=()=>{const c=document.querySelector('#tactical-combat .tc-arena canvas:not(.tc-moyuan-fx)');if(c&&!window.__firstTrialCanvas)window.__firstTrialCanvas=c;};
+        new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});observe();
+      });
+      await view.locator('#entry').click();
+      await view.locator('#tactical-combat.tc-moyuan-active').waitFor({timeout:30000});
+      for(let i=0;i<3;i++){
+        await view.waitForFunction(()=>{const b=document.querySelector('#story-modal .story-next');return b&&!b.disabled&&!b.closest('[hidden]');},undefined,{timeout:30000});
+        await view.locator('#story-modal .story-next').click();
+      }
+      await view.waitForFunction(()=>document.querySelector('[data-turn]')?.textContent.includes('第 2 回合')&&!document.querySelector('[data-quiz]').disabled,undefined,{timeout:30000});
+      const layout=await view.evaluate(()=>{
+        const board=document.querySelector('#tactical-combat .tc-arena canvas:not(.tc-moyuan-fx)'),fx=document.querySelector('.tc-moyuan-fx'),a=board.getBoundingClientRect(),b=fx.getBoundingClientRect();
+        return {same:board===window.__firstTrialCanvas,frames:document.querySelectorAll('iframe[src*="simulator"],iframe[src*="trial-moyuan"]').length,wheel:!!document.querySelector('.tc-quarter-action'),energy:!!document.querySelector('.tc-quarter-energy'),overlay:[Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.width-b.width),Math.abs(a.height-b.height)]};
+      });
+      assert.equal(layout.same,true,'the existing battlefield canvas must survive the story transition');
+      assert.equal(layout.frames,0);assert.equal(layout.wheel,true);assert.equal(layout.energy,true);
+      assert.ok(layout.overlay.every(n=>n<3),JSON.stringify(layout));
+      await view.evaluate(()=>document.querySelector('[data-quiz]').click());
+      await view.locator('.tc-quiz [data-moyuan-choice]').first().waitFor({timeout:30000});
+      const storyId=db.records.get(service.PLAYERS+'/u1').moyuanStoryV1.quizRoomId;
+      const storyRoom=db.records.get(service.ROOMS+'/'+storyId);
+      assert.equal(storyRoom.moyuanQuizOnly,true);
+      const answerIndex=storyRoom.pending.u1.answerIndex;
+      await view.locator('[data-moyuan-choice="'+answerIndex+'"]').click();
+      await view.locator('.tc-quiz [data-qy-verdict="correct"]').waitFor({timeout:30000});
+      await view.locator('[data-moyuan-return]').click();
+      await view.waitForFunction(()=>!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
+      await view.evaluate(()=>document.querySelector('[data-end]').click());
+      await view.waitForFunction(()=>document.querySelector('[data-turn]')?.textContent.includes('第 3 回合')&&!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
+      assert.equal(db.records.get(service.ROOMS+'/'+source.id).status,'finished');
+      assert.equal(db.records.get(service.ROOMS+'/'+source.id).moyuanPending,true);
+      assert.equal(db.records.get('users/u1').stats.gold,gold);
+      await view.locator('[data-close]').click();
+      await view.waitForFunction(()=>!document.querySelector('#story-modal')&&!document.querySelector('.tc-moyuan-fx')&&document.querySelector('#tactical-combat').hidden);
+      assert.deepEqual(errors,[]);
+      console.log('Native Moyuan battlefield, verified quiz, next round and cleanup passed');
+      return;
+    }
     if(process.env.TACTICAL_PVP_ONLY){await sharedPvpChecks();assert.deepEqual(errors,[]);return;}
     // The focused battle-layout job does not run the separate legacy
     // navigation/quiz harness, which has its own entry mode and fixtures.
