@@ -3,6 +3,7 @@ const { playerRepository } = require('./server-repositories.cjs');
 const { PROJECT_IDS } = require('./firebase-admin-projects.cjs');
 const rules = require('./public/cultivation/quest-rules.js');
 const Manuals = require('./public/cultivation/manual-rules.js');
+const WeaponDungeons = require('./public/cultivation/weapon-dungeon-rules.js');
 const RealmGate = require('./realm-dungeon-gate.cjs');
 const {educationCohort,ROLE_IDS}=require('./world-immortals-cleanup-api.cjs').__test;
 const error = (message, status = 409) => Object.assign(new Error(message), { status });
@@ -46,7 +47,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
       state.commissionIds = state.commissionIds.map(id => id === 'commission-raid' ? replacement : id);
       stateChanged = true;
     }
-    let awarded = false, reward = null, promotion=null;
+    let awarded = false, reward = null, promotion=null, weaponDungeonTickets;
     // The same authoritative pointer records cleared trial stages and weapon dungeons.
     const weaponLevelFive=Object.values(Manuals.normalize(manualSnap.exists?manualSnap.data():null).books).filter(book=>Manuals.levelForExp(book.exp)>=5).length;
     const dungeonPointer = dungeonSnap.exists ? dungeonSnap.data() : {};
@@ -100,6 +101,13 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
           user.materialSystem = { ...(user.materialSystem || {}), inventory: { ...(user.materialSystem?.inventory || {}), [id]: quantity } };
         }
         if (request.kind === 'path') {
+          if(reward.weaponDungeonTicket){
+            const progress=WeaponDungeons.progress(dungeonPointer.weaponDungeonV1,now.getTime());
+            progress.tickets+=reward.weaponDungeonTicket;
+            weaponDungeonTickets=progress.tickets;
+            tx.set(dungeonRef,{...dungeonPointer,weaponDungeonV1:progress});
+            state.pathTicketAmounts[q.id]=(state.pathTicketAmounts[q.id]||0)+reward.weaponDungeonTicket;
+          }
           Object.assign(state, rules.normalizeState(state, date));
         } else if (request.kind === 'commission') state.commissionClaimed.push(request.id);
         else if (request.kind === 'weekly') {
@@ -114,7 +122,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
     }
     const immortalReady=user.stats?.realmPathImmortalReady===true;
     if (stateChanged) tx.set(stateRef, state);
-    return { ok: true, awarded, reward, ...(promotion?{promotion}:{}), quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal, weaponLevelFive),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal,promotionContext)},
+    return { ok: true, awarded, reward, ...(weaponDungeonTickets!==undefined?{weaponDungeonTickets}:{}), ...(promotion?{promotion}:{}), quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal, weaponLevelFive),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal,promotionContext)},
       balances: { gold: Math.max(0, Number(user.stats?.gold) || 0), totalScore: Math.max(0, Number(user.stats?.totalScore) || 0), ...(user.stats?.realmDungeonGateV1?{realmDungeonGateV1:user.stats.realmDungeonGateV1}:{}), ...(immortalReady?{realmPathImmortalReady:true}:{}) },
       materials: Object.fromEntries(['raid-refine-key-ii', 'raid-refine-key-iii'].map(id => [id, Math.max(0, Number(user.materialSystem?.inventory?.[id]) || 0)])) };
   });
