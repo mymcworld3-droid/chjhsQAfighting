@@ -75,24 +75,64 @@ let manualGrowthState=null,manualGrowthFreshKey='',manualXpRequest=0;
 const battlefieldMode=()=>action==='manual'?'manual:'+selectedManualSkill:action;
 let opened=false,busy=false,epoch=0,uid='',poll=null,clock=null,retryMs=4000,op=0,appliedOp=0;
 let freshRewardReceipt='';
-let moyuanEncounter=null,shenFrame=null;
+let moyuanEncounter=null,shenEncounter=null;
 const shenWatchedRooms=new Set(),shenOpeningRooms=new Set();
 const shenRoomKey=s=>JSON.stringify([uid,s?.id,s?.createdAtMs??null]);
-function removeShenEncounter(){if(shenFrame){shenFrame.remove();shenFrame=null;}delete window.QAShenEncounterBridge;}
-function launchShenEncounter(kind='rescue'){
- if(shenFrame||!state)return;
- const source=state,account=uid,e=epoch,key=shenRoomKey(source);
- modalOpen=true;renderer?.setPaused(true);
+// Stage five cinematics share the live trial's renderer, camera and controls.
+function removeShenEncounter(){
+ const session=shenEncounter;if(!session)return;
+ session.controller?.destroy();
+ session.nodes.forEach(node=>node.remove());
+ root?.classList.remove('tc-shen-active');
+ shenEncounter=null;
+}
+async function launchShenEncounter(kind='rescue'){
+ if(shenEncounter||moyuanEncounter||!state||!renderer||renderer.isSettling)return;
+ const source=state,account=uid,e=epoch,key=shenRoomKey(source),battleRenderer=renderer;
+ const canvas=battleRenderer.canvas,arena=canvas.parentElement;
+ const session={nodes:[],controller:null};
+ shenEncounter=session;
+ const current=()=>shenEncounter===session&&valid(e,account)&&shenRoomKey(state)===key&&renderer===battleRenderer;
+ hideBossBanner();beastInspector?.dismiss();sealInspector?.dismiss();loadoutMenuOpen=false;renderBattleLoadouts();
+ clearTimeout(poll);modalOpen=true;
  $('[data-main]').inert=true;$('[data-close]').disabled=true;
- const frame=document.createElement('iframe');shenFrame=frame;frame.title='絕境逢生';frame.src='./trial-shen.html?v=20261207-official-encounter';
- Object.assign(frame.style,{position:'fixed',inset:'0',width:'100%',height:'100%',border:'0',background:'#0c1712',zIndex:'2147483000'});
- const current=()=>shenFrame===frame&&valid(e,account)&&shenRoomKey(state)===key;
- let attached=false;
- const fail=()=>{if(!current())return;removeShenEncounter();showModal('<h2>劇情載入失敗</h2><p>請重新播放劇情，戰鬥進度仍保留。</p><button type="button" class="tc-primary" data-shen-retry="'+kind+'">重新播放</button>',{encounter:true});};
- const finish=()=>{if(!current())return;(kind==='opening'?shenOpeningRooms:shenWatchedRooms).add(key);removeShenEncounter();hideModal();renderer?.setPaused(false);if(kind==='opening'){paint();schedule();}else resultDialog();};
- window.QAShenEncounterBridge={attach(child){if(child!==frame.contentWindow||!current())return null;attached=true;return {scene:structuredClone(source),kind,complete:finish,fail};}};
- frame.addEventListener('error',fail,{once:true});
- frame.addEventListener('load',()=>{if(!attached)fail();},{once:true});document.body.append(frame);frame.focus();
+ root.classList.add('tc-shen-active');
+ updateControls();
+ const add=(tag,parent,attrs={})=>{const node=document.createElement(tag);Object.assign(node,attrs);parent.append(node);session.nodes.push(node);return node;};
+ // A nested transparent effects canvas cannot inherit the opaque direct-child board rule.
+ const fxHost=add('div',arena,{className:'tc-shen-fx-host'});
+ fxHost.setAttribute('aria-hidden','true');
+ const overlay=add('canvas',fxHost,{className:'tc-shen-fx'});
+ overlay.setAttribute('aria-hidden','true');
+ const dialogue=add('div',document.body,{id:'story-modal',className:'story-modal tc-shen-dialogue',hidden:true});
+ dialogue.setAttribute('role','dialog');dialogue.setAttribute('aria-modal','true');dialogue.setAttribute('aria-label','劇情對話');dialogue.innerHTML='<div class="story-art"><img alt=""></div>';
+ add('link',document.head,{rel:'stylesheet',href:'./styles/stage2-simulator.css?v=8'});
+ add('style',document.head,{textContent:'.tc-shen-fx-host{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;background:transparent!important}.tc-shen-fx-host canvas.tc-shen-fx{position:absolute;top:0;left:0;display:block;pointer-events:none;border:0!important;border-radius:0;min-height:0;max-width:none;max-height:none;background:transparent!important;box-shadow:none!important}.tc-shen-dialogue#story-modal{z-index:2147482500}'});
+ const fail=()=>{
+   if(!current())return;
+   removeShenEncounter();
+   battleRenderer.update(source,uid,battlefieldMode(),selection);
+   updateBossHud();
+   showModal('<h2>劇情載入失敗</h2><p>請重新播放劇情，戰鬥進度仍保留。</p><button type="button" class="tc-primary" data-shen-retry="'+kind+'">重新播放</button>',{encounter:true});
+ };
+ const finish=()=>{
+   if(!current())return;
+   (kind==='opening'?shenOpeningRooms:shenWatchedRooms).add(key);
+   removeShenEncounter();notice('');hideModal();
+   if(kind==='opening'){paint();schedule();}else resultDialog();
+ };
+ try{
+   const {createShenEncounter}=await import('./stage3-simulator.js?v=20261207-native-shen');
+   if(!current())return;
+   session.controller=createShenEncounter({
+     renderer:battleRenderer,elements:{'story-fx':overlay,'story-modal':dialogue,'portrait':dialogue.querySelector('img')},
+     encounter:{scene:structuredClone(source),kind,complete:finish,fail},
+     notice,
+     // Only the cinematic clone is rendered; server state and rewards remain untouched.
+     render(scene){if(!current())return;battleRenderer.update(scene,uid,battlefieldMode(),null);if(!scene.actors.some(a=>a.bot&&a.boss&&R.alive(a)))$('[data-boss-hud]').hidden=true;}
+   });
+   await session.controller.start();
+ }catch(error){if(current()){console.error(error);fail();}}
 }
 // Native story session: keep the authoritative cleared room separately from
 // the temporary cinematic combat state. No general battle API receives that state.
@@ -250,8 +290,8 @@ function syncEquippedAttack(hero=myActor()){
   }
   return skills;
 }
-const myAction=()=>!state?.moyuanPending&&(!moyuanEncounter||(!modalOpen&&moyuanEncounter.controller?.live()))&&state?.status==='active'&&(isRealtimeSparring()?Date.now()+clockOffset<state.deadlineMs&&myActor()?.hp>0:state.turnUid===uid&&(!state.quizRound||state.phase==='action'));
-function canQuestion(){if(moyuanEncounter)return !modalOpen&&!!moyuanEncounter.controller?.live()&&myActor()?.questions<R.LIMITS.questions;if(state?.sparringRealtime||state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
+const myAction=()=>!shenEncounter&&!state?.moyuanPending&&(!moyuanEncounter||(!modalOpen&&moyuanEncounter.controller?.live()))&&state?.status==='active'&&(isRealtimeSparring()?Date.now()+clockOffset<state.deadlineMs&&myActor()?.hp>0:state.turnUid===uid&&(!state.quizRound||state.phase==='action'));
+function canQuestion(){if(shenEncounter)return false;if(moyuanEncounter)return !modalOpen&&!!moyuanEncounter.controller?.live()&&myActor()?.questions<R.LIMITS.questions;if(state?.sparringRealtime||state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
 
 async function api(path,body,signal){
   // Same full solo prompt/adaptive analysis can need more time than the old
@@ -564,6 +604,7 @@ function ensure(){
   $('[data-close]').onclick=close;
   root.addEventListener('click',event=>{
     const b=event.target.closest('button');if(!b||b.disabled)return;
+    if(shenEncounter)return;
     if(b.closest('.tc-quarter-action')&&Date.now()<wheelIgnoreClickUntil)return;
     if(isSparring()&&b.dataset.choice!==undefined){void sparringAnswer(Number(b.dataset.choice));return;}
     if(isSparring()&&b.hasAttribute('data-sparring-retry')){void showSparringQuestion();return;}
@@ -1213,7 +1254,7 @@ function buildGame(){
       !$('[data-execute]').disabled)void execute();
   }},()=>{
     if(!opened||!state||!renderer)return;updateControls();
-    if(moyuanEncounter)return;
+    if(moyuanEncounter||shenEncounter)return;
     if(!renderer.isSettling&&!modalOpen&&maybeLaunchMoyuan())return;
     if(!renderer.isSettling&&state.status==='finished'&&!modalOpen){if(isSparring())sparringResult();else resultDialog();}
     else if(!renderer.isAnimating&&!modalOpen&&state.quizRound)schedule();
@@ -1274,7 +1315,7 @@ function trialFeedbackContext(){
   return tacticalBattleMode(state)?JSON.stringify([state.id,state.trial?.stage,state.trial?.layoutHash,state.weaponDungeon?.id]):'';
 }
 function paint({preserveModal=false}={}){
-  if(shenFrame||moyuanEncounter&&!moyuanEncounter.rendering)return;
+  if(shenEncounter||moyuanEncounter&&!moyuanEncounter.rendering)return;
   if(!state)return renderHub();syncEquippedAttack();if(!preserveModal)hideModal();
   renderBattleLoadouts();
   if(state.status==='active'&&!moyuanEncounter)void refreshBattleLoadouts();
@@ -1350,7 +1391,7 @@ function updateControls(){
   if(!$('[data-selection]')||!state)return;
   const me=myActor(),mine=myAction(),basic=R.basicFor(me),
     chosenSkill=action==='manual'?R.manualSkillFor(me,selectedManualSkill):basic,
-    shown=chosenSkill||basic,animating=renderer?.isAnimating,locked=busy||animating||!!(moyuanEncounter&&!moyuanEncounter.controller?.live());
+    shown=chosenSkill||basic,animating=renderer?.isAnimating,locked=busy||animating||!!shenEncounter||!!(moyuanEncounter&&!moyuanEncounter.controller?.live());
   const quizButton=$('[data-quiz]');
   const focusTurns=me?R.focusTurns(me):0;
   const focusBadge=$('[data-focus-indicator]');
@@ -1777,8 +1818,9 @@ async function task(work,{render=true}={}){
 async function start(code=''){
   await task(async()=>{const result=await api('/api/tactical/start',{mode,map,...(battleChannel==='weapon-dungeon'?{activity:'weapon-dungeon',...weaponDungeonSelection}:{}),...(code?{code}:{})});return result.state;});
 }
-async function sync(){if(moyuanEncounter||shenFrame)return;if(isSparring())return refreshSparring();if(isDemonDomain())return;await task(async()=>{const result=await api('/api/tactical/state?mode='+battleChannel);return result.state;});}
+async function sync(){if(moyuanEncounter||shenEncounter)return;if(isSparring())return refreshSparring();if(isDemonDomain())return;await task(async()=>{const result=await api('/api/tactical/state?mode='+battleChannel);return result.state;});}
 async function send(command){
+  if(shenEncounter)return;
   if(state?.moyuanPending&&!moyuanEncounter)return;
   if(moyuanEncounter){if(command.type==='leave'){close();return;}if(!modalOpen&&moyuanEncounter.controller?.live())await moyuanEncounter.controller.command(command);return;}
   if(isSparring()){
@@ -1990,6 +2032,7 @@ async function soloBattleQuestion(){
   if(current())tutorialEvent('question');
 }
 async function question(){
+  if(shenEncounter)return;
   if(moyuanEncounter){const session=moyuanEncounter;if(!canQuestion()||busy)return;if(!window.QATrialQuestion||localUser()?.gameSettings?.sourceMode==='adaptive')showModal('<h2>正在取得題目…</h2>'+globalThis.QAQuestionPresentation.learningStatusMarkup('preparing','正在準備本回合的充能題目。'),{quiz:true});try{await session.controller.question();}finally{if(moyuanEncounter===session&&modalOpen)hideModal();if(moyuanEncounter===session)updateControls();}return;}
   if(isSparring())return showSparringQuestion();
   if(!state||busy||root.hidden||!canQuestion()||renderer?.isAnimating&&!modalOpen)return;
@@ -2459,7 +2502,7 @@ async function submitPair(){
   }
 }
 function schedule(){
-  clearTimeout(poll);if(moyuanEncounter)return;if(isSparring()){
+  clearTimeout(poll);if(moyuanEncounter||shenEncounter)return;if(isSparring()){
     if(opened&&!document.hidden&&!isRealtimeSparring()&&state?.status==='active'&&!busy&&!sparringPending&&!modalOpen&&!renderer?.isAnimating&&canQuestion()){
       const key=state.id+':'+state.quizRound;
       if(autoQuizKey!==key){autoQuizKey=key;void showSparringQuestion();}
