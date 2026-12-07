@@ -552,9 +552,8 @@ async function settle(tx,db,s,userOverrides={}){
       // Reserve the encounter only on the authoritative campaign clear.
       const oldStory=pointer?.moyuanStoryV1;
       // The encounter belongs to stage two, never the first or a later clear.
-      const moyuanStoryV1=s.trial.stage===2&&!oldStory?.completedAtMs
-        ?{version:1,sourceRoomId:s.id,stage:2}:oldStory;
-      if(s.trial.stage===2&&moyuanStoryV1?.sourceRoomId===s.id&&!moyuanStoryV1.completedAtMs)s.moyuanPending=true;
+      const moyuanStoryV1=s.moyuanCompletedAtMs?{...oldStory,version:1,sourceRoomId:s.id,stage:2,completedAtMs:s.moyuanCompletedAtMs}:oldStory;
+      
       tx.set(db.collection(PLAYERS).doc(a.uid),{...pointer,trial:next,...(moyuanStoryV1?{moyuanStoryV1}:{})});
       if(reward){const dropped=rollManualDrop(s,a.uid,manuals);manuals=dropped.state;manualChanged=manualChanged||dropped.changed;}
     }
@@ -658,7 +657,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
     const prior=roomChannel(stored)===channel?disarm(stored):null;
     if(mode==='pve'&&!weapon&&selection.moyuanStory===true&&pointer.moyuanStoryV1?.stage===2&&pointer.moyuanStoryV1?.sourceRoomId&&!pointer.moyuanStoryV1.completedAtMs){
       const source=pointer.moyuanStoryV1.sourceRoomId===prior?.id?prior:exists(await tx.get(db.collection(ROOMS).doc(pointer.moyuanStoryV1.sourceRoomId)));
-      if(source?.trial?.stage===2&&source.status==='finished'&&source.winner==='player'&&source.rewarded?.includes(uid)){source.moyuanPending=true;return withProgress(source,uid,user);}
+      if(source?.trial?.stage===2&&((source.status==='active'&&source.moyuanPending&&source.turn===1)||(source.status==='finished'&&source.winner==='player'&&source.rewarded?.includes(uid)))){source.moyuanPending=true;return withProgress(source,uid,user);}
     }
     // Resume is never permission to spend a ticket on a replacement room.
     if(weapon&&selection.resumeRoomId!=null&&(prior?.status!=='active'||prior.id!==selection.resumeRoomId))throw error('原副本已結束或變更，請返回秘境重新選擇',409);
@@ -671,6 +670,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       if(weapon&&((prior.weaponDungeon.id||WeaponDungeons.ID)!==dungeonChoice.id||prior.weaponDungeon.difficulty!==dungeonChoice.difficulty))throw error('已有進行中的武器副本，請先完成或離場',409);
       // Resume old unfinished trials without moving actors or discarding a question.
       let changed=false;
+      if(mode==='pve'&&!weapon&&prior.trial?.stage===2&&prior.turn===1&&!pointer.moyuanStoryV1?.completedAtMs&&!prior.moyuanFirstRound){prior.moyuanFirstRound=true;changed=true;}
       if(prior.mode==='pve'&&!prior.trial){
         prior.trial={version:1,seed:campaign.seed,stage:campaign.stage,layoutVersion:0,title:Rules.mapFor(prior.map).name};
         changed=true;tx.set(pointerRef,{...pointer,trial:campaign});
@@ -701,6 +701,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       const trial=weapon?{seed,stage:dungeonChoice.stage,layoutVersion:4,weaponDungeon:dungeonChoice}:
         {...campaign,layoutVersion:retry?(prior.trial.layoutVersion??1):4,stage5Rescue:campaign.stage===5};
       s=attachScopes(Rules.create({id:newId,mode,map:retry&&trial.layoutVersion===0?prior.map:map,players:[a],trial:mode==='pve'?trial:null,now}),[a]);
+      if(mode==='pve'&&!weapon&&campaign.stage===2&&!pointer.moyuanStoryV1?.completedAtMs)s.moyuanFirstRound=true;
       // Actor construction deliberately limits public combat fields.
       s.actors[0].baseAtk=a.baseAtk;s.actors[0].baseMaxHp=a.baseMaxHp;s.actors[0].trainingAccessScore=a.trainingAccessScore;
     }
@@ -764,13 +765,17 @@ async function command(db,uid,input,now=Date.now()){
     const raw=await readRoom(tx,db,input.roomId,uid);
     if(raw.moyuanQuizOnly)throw error('劇情充能房間不可執行一般戰鬥指令',403);
     if(raw.receipts?.some(r=>r.uid===uid&&r.id===id))return raw.status==='finished'?withProgress(raw,uid,exists(await tx.get(db.collection('users').doc(uid)))):snapshot(raw,uid);
+    if(raw.moyuanPending)throw error('墨淵劇情尚未結束，請返回試煉繼續',409);
     const expired=input.type==='leave'?raw:Rules.expire(raw,now);
     if(expired!==raw){const updates=await settle(tx,db,expired);tx.set(db.collection(ROOMS).doc(expired.id),expired);return withProgress(expired,uid,updates[uid]);}
     if(input.type!=='leave'&&Number(input.revision)!==raw.revision&&!(raw.quizRound&&Number.isInteger(input.actionRevision)&&input.actionRevision===raw.actionRevision))throw error('戰場已更新，請重新選擇行動');
     let s=input.type==='leave'?Rules.forfeit(raw,uid,now):Rules.apply(raw,uid,input,now);
-    if(s.turn!==raw.turn||input.type==='leave'){delete s.pending?.[uid];delete s.pendingFollowup?.[uid];}
+    if(s.turn!==raw.turn||s.moyuanPending||input.type==='leave'){delete s.pending?.[uid];delete s.pendingFollowup?.[uid];}
     s.receipts=[...(s.receipts||[]),{uid,id}].slice(-48);
+    let pointer=null,pointerRef=null;
+    if(s.moyuanPending){pointerRef=db.collection(PLAYERS).doc(uid);pointer=exists(await tx.get(pointerRef));if(currentRoomId(pointer,'pve')!==s.id||pointer?.trial?.stage!==2)throw error('劇情關卡已更新',409);}
     const updates=s.status==='finished'?await settle(tx,db,s):(await saveManualKills(tx,db,s,uid),{});
+    if(pointerRef)tx.set(pointerRef,{...pointer,moyuanStoryV1:{version:1,sourceRoomId:s.id,stage:2}});
     tx.set(db.collection(ROOMS).doc(s.id),s);return withProgress(s,uid,updates[uid]);
   });
 }
@@ -782,7 +787,7 @@ async function switchBattleLoadout(db,uid,input,now=Date.now()){
   if(!request)throw error('配置切換識別碼無效',400);
   return db.runTransaction(async tx=>{
     const s=await readRoom(tx,db,input.roomId,uid);
-    if(s.moyuanQuizOnly||s.mode!=='pve')throw error('只有問道試煉期間可以切換配置',403);
+    if(s.moyuanQuizOnly||s.moyuanPending||s.mode!=='pve')throw error('只有問道試煉期間可以切換配置',403);
     if(s.receipts?.some(receipt=>receipt.uid===uid&&receipt.id===request))return snapshot(s,uid);
     if(s.status!=='active')throw error('目前不是進行中的戰鬥');
     const userRef=db.collection('users').doc(uid),manualRef=db.collection(MANUALS).doc(uid);
@@ -1212,13 +1217,13 @@ async function moyuanBegin(db,uid,input,now=Date.now()){
    if(progress?.completedAtMs)return {seen:true};
    if(progress?.stage!==2||!progress.sourceRoomId||progress.sourceRoomId!==input.sourceRoomId)throw error('沒有待播放的突襲劇情',403);
    const sourceRef=db.collection(ROOMS).doc(progress.sourceRoomId),source=exists(await tx.get(sourceRef));
-   if(!source||source.trial?.stage!==2||source.status!=='finished'||source.winner!=='player'||!source.rewarded?.includes(uid)||source.weaponDungeon||source.mode!=='pve')throw error('尚未完成問道試煉',403);
+   if(!source||source.trial?.stage!==2||source.weaponDungeon||source.mode!=='pve'||!source.moyuanPending||!((source.status==='active'&&source.turn===1&&source.moyuanFirstRound)||(source.status==='finished'&&source.winner==='player'&&source.rewarded?.includes(uid))))throw error('尚未到達墨淵突襲劇情',403);
    const player=member(source,uid),id='arena-'+crypto.randomBytes(8).toString('hex');
    const oldRef=progress.quizRoomId?db.collection(ROOMS).doc(progress.quizRoomId):null;
    const old=oldRef?exists(await tx.get(oldRef)):null;
    if(old?.moyuanQuizOnly)tx.set(oldRef,{...old,status:'finished',winner:null,finishReason:'story-restarted',pending:{},pendingFollowup:{}});
    const quiz={version:1,id,mode:'pve',map:source.map,width:source.width,height:source.height,terrain:source.terrain||'courtyard',blocks:source.blocks||[],
-     trial:{...source.trial,layoutVersion:4},objective:{type:'story',completed:false},actors:[{...copy(player),hp:player.maxHp,stamina:0,questions:0,answered:0,correct:0,actions:0,attacks:0,turns:2}],
+     trial:{...source.trial,layoutVersion:4},objective:{type:'story',completed:false},actors:[{...copy(player),hp:player.hp,stamina:player.stamina,questions:0,answered:0,correct:0,actions:0,attacks:0,turns:2}],
      status:'active',turn:2,turnUid:uid,revision:0,createdAtMs:now,updatedAtMs:now,deadlineMs:0,events:[],effects:[],receipts:[],rewarded:[],pending:{},reviews:{},turnTimeouts:{},moyuanQuizOnly:true};
    tx.set(db.collection(ROOMS).doc(id),quiz);
    tx.set(pointerRef,{...pointer,moyuanStoryV1:{...progress,quizRoomId:id}});
@@ -1228,7 +1233,7 @@ async function moyuanBegin(db,uid,input,now=Date.now()){
 async function moyuanStep(db,uid,input,complete=false,now=Date.now()){
  return db.runTransaction(async tx=>{
    const pointerRef=db.collection(PLAYERS).doc(uid),pointer=exists(await tx.get(pointerRef)),progress=pointer?.moyuanStoryV1;
-   if(complete&&progress?.completedAtMs)return {seen:true};
+   if(complete&&progress?.completedAtMs){const saved=progress.sourceRoomId?exists(await tx.get(db.collection(ROOMS).doc(progress.sourceRoomId))):null;const user=exists(await tx.get(db.collection('users').doc(uid)));return {seen:true,...(saved?{scene:withProgress(saved,uid,user)}:{})};}
    if(!progress||progress.completedAtMs||progress.quizRoomId!==input.roomId)throw error('劇情已更新，請重新進入',409);
    const ref=db.collection(ROOMS).doc(progress.quizRoomId),s=exists(await tx.get(ref));
    if(!s?.moyuanQuizOnly||s.status!=='active')throw error('劇情充能已結束',409);
@@ -1236,11 +1241,22 @@ async function moyuanStep(db,uid,input,complete=false,now=Date.now()){
    if(complete){
      if(s.turn!==4)throw error('劇情尚未完成',409);
      const sourceRef=db.collection(ROOMS).doc(progress.sourceRoomId),source=exists(await tx.get(sourceRef));
-     if(!source)throw error('原關卡不存在',409);
-     tx.set(ref,{...s,status:'finished',winner:null,finishReason:'story-watched',pending:{},pendingFollowup:{}});
-     tx.set(sourceRef,{...source,moyuanPending:false});
-     tx.set(pointerRef,{...pointer,moyuanStoryV1:{...progress,completedAtMs:now}});
-     return {seen:true};
+     if(!source||source.trial?.stage!==2||!source.moyuanPending)throw error('原關卡不存在或劇情已更新',409);
+      const user=exists(await tx.get(db.collection('users').doc(uid)));
+      let updated=user;
+      source.moyuanPending=false;
+      if(source.status==='active'&&source.moyuanFirstRound&&source.turn===1){
+        if(currentRoomId(pointer,'pve')!==source.id||pointer.trial?.stage!==2)throw error('劇情關卡已更新',409);
+        const player=member(source,uid);player.answered=(player.answered||0)+(a.answered||0);player.correct=(player.correct||0)+(a.correct||0);
+        source.actors=source.actors.filter(p=>!p.bot);source.turn=4;source.status='finished';source.winner='player';source.finishReason='objective';source.deadlineMs=0;source.revision++;source.updatedAtMs=now;source.moyuanCompletedAtMs=now;delete source.moyuanFirstRound;
+        source.objective={type:'story',completed:true};source.events=[];source.effects=[];
+        const updates=await settle(tx,db,source);updated=updates[uid]||user;
+      }else if(source.status==='finished'&&source.winner==='player'&&source.rewarded?.includes(uid)){
+        tx.set(pointerRef,{...pointer,moyuanStoryV1:{...progress,completedAtMs:now}});
+      }else throw error('原關卡狀態不正確',409);
+      tx.set(ref,{...s,status:'finished',winner:null,finishReason:'story-watched',pending:{},pendingFollowup:{}});
+      tx.set(sourceRef,source);
+      return {seen:true,scene:withProgress(source,uid,updated)};
    }
    const turn=Number(input.round);
    if(turn===s.turn)return {round:turn};
