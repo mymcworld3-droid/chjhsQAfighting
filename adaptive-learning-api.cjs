@@ -30,6 +30,22 @@ function seedConcepts(scope){
   })));
   return ['定義與適用條件','關係與直接應用','案例比較'].map(name=>({name,methods:[{name:scope.topic+'：'+name,forms:['direct-application','comparison','error-analysis']}]}));
 }
+// A custom range is already an explicit user-selected boundary. Build the
+// first practice plan locally instead of asking a model to expand it. Stable
+// IDs and the exact scope are retained; the generator still checks the topic,
+// grade, answer integrity and the assigned method as before.
+function customOutline(scope){
+  if(!scope.path.split('/').includes('自訂'))return null;
+  if(vertical(scope))return {concepts:seedConcepts(scope)};
+  const names=scope.sub_topics?.length?scope.sub_topics.slice(0,16):[
+    '定義與適用條件','關係與直接應用','案例比較'
+  ];
+  return {concepts:names.map(name=>({name,methods:[
+    {name:name+'：核心定義與適用條件',forms:['direct-application','error-analysis']},
+    {name:name+'：指定範圍內的直接求解或判斷',forms:['direct-application','inverse-reasoning']},
+    {name:name+'：比較不同情境與條件',forms:['comparison','scenario-modeling','multi-step']}
+  ]}))};
+}
 function registryOutline(scope){
   if(!scope.curriculum||!scope.sub_topics?.length)return null;
   const concepts=Catalog.scopeConcepts({subject:scope.subject,level:scope.level,topic:scope.topic,scope});
@@ -85,13 +101,20 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
       try{
         const stored=await ref.get();
         if(stored.exists&&stored.data()?.schema===1){const p=normalizePlan(stored.data().outline,scope);cache.set(key,{plan:p,until:now()+86400000});return p;}
+        const custom=customOutline(scope);
+        if(custom){
+          // Deterministic across processes. Do not save as an AI-verified outline.
+          // Previously persisted AI plans above remain authoritative and unchanged.
+          const plan=normalizePlan(custom,scope,'rules');
+          cache.set(key,{plan,until:now()+86400000});return plan;
+        }
         const result=await generate(analysisPrompt(scope),{timeoutMs:12000,validate:value=>normalizePlan(value,scope)});
         const plan=normalizePlan(result.data,scope);
         await ref.set({schema:1,scopeId:key,scope,outline:{concepts:plan.concepts.map(c=>({name:c.name,methods:c.methods.map(m=>({name:m.name,forms:m.forms}))}))},createdAtMs:now()});
         cache.set(key,{plan,until:now()+86400000});return plan;
       }catch(error){
         logger.warn('[Adaptive scope] analysis unavailable:',error.code||error.status||'unavailable');
-        const plan=normalizePlan({concepts:seedConcepts(scope)},scope,'rules');cache.set(key,{plan,until:now()+60000});return plan;
+        const plan=normalizePlan(customOutline(scope)||{concepts:seedConcepts(scope)},scope,'rules');cache.set(key,{plan,until:now()+60000});return plan;
       }
     })();pending.set(key,work);
     try{return await work;}finally{pending.delete(key);while(cache.size>160)cache.delete(cache.keys().next().value);}
@@ -151,4 +174,4 @@ function register(app,options){
   });
   return api;
 }
-module.exports=register;module.exports.__test={selection,scopeFor,seedConcepts,registryOutline,normalizePlan,analysisPrompt,createAdaptiveLearning};
+module.exports=register;module.exports.__test={selection,scopeFor,seedConcepts,customOutline,registryOutline,normalizePlan,analysisPrompt,createAdaptiveLearning};
