@@ -551,9 +551,11 @@ async function settle(tx,db,s,userOverrides={}){
       patch.tacticalTrialV1=next;s.nextStage=next.stage;
       // Reserve the encounter only on the authoritative campaign clear.
       const oldStory=pointer?.moyuanStoryV1;
-      const moyuanStoryV1=oldStory?.completedAtMs||oldStory?.sourceRoomId?oldStory:{version:1,sourceRoomId:s.id,stage:s.trial.stage};
-      if(!moyuanStoryV1.completedAtMs&&moyuanStoryV1.sourceRoomId===s.id)s.moyuanPending=true;
-      tx.set(db.collection(PLAYERS).doc(a.uid),{...pointer,trial:next,moyuanStoryV1});
+      // The encounter belongs to stage two, never the first or a later clear.
+      const moyuanStoryV1=s.trial.stage===2&&!oldStory?.completedAtMs
+        ?{version:1,sourceRoomId:s.id,stage:2}:oldStory;
+      if(s.trial.stage===2&&moyuanStoryV1?.sourceRoomId===s.id&&!moyuanStoryV1.completedAtMs)s.moyuanPending=true;
+      tx.set(db.collection(PLAYERS).doc(a.uid),{...pointer,trial:next,...(moyuanStoryV1?{moyuanStoryV1}:{})});
       if(reward){const dropped=rollManualDrop(s,a.uid,manuals);manuals=dropped.state;manualChanged=manualChanged||dropped.changed;}
     }
     if(soloCleared){
@@ -654,9 +656,9 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
     const legacyId=pointer.roomId!==priorId&&!Object.values(pointer.roomIds||{}).includes(pointer.roomId)?pointer.roomId:null;
     const legacy=legacyId?exists(await tx.get(db.collection(ROOMS).doc(legacyId))):null;
     const prior=roomChannel(stored)===channel?disarm(stored):null;
-    if(mode==='pve'&&!weapon&&selection.moyuanStory===true&&pointer.moyuanStoryV1?.sourceRoomId&&!pointer.moyuanStoryV1.completedAtMs){
+    if(mode==='pve'&&!weapon&&selection.moyuanStory===true&&pointer.moyuanStoryV1?.stage===2&&pointer.moyuanStoryV1?.sourceRoomId&&!pointer.moyuanStoryV1.completedAtMs){
       const source=pointer.moyuanStoryV1.sourceRoomId===prior?.id?prior:exists(await tx.get(db.collection(ROOMS).doc(pointer.moyuanStoryV1.sourceRoomId)));
-      if(source?.status==='finished'&&source.winner==='player'&&source.rewarded?.includes(uid)){source.moyuanPending=true;return withProgress(source,uid,user);}
+      if(source?.trial?.stage===2&&source.status==='finished'&&source.winner==='player'&&source.rewarded?.includes(uid)){source.moyuanPending=true;return withProgress(source,uid,user);}
     }
     // Resume is never permission to spend a ticket on a replacement room.
     if(weapon&&selection.resumeRoomId!=null&&(prior?.status!=='active'||prior.id!==selection.resumeRoomId))throw error('原副本已結束或變更，請返回秘境重新選擇',409);
@@ -1208,9 +1210,9 @@ async function moyuanBegin(db,uid,input,now=Date.now()){
  return db.runTransaction(async tx=>{
    const pointerRef=db.collection(PLAYERS).doc(uid),pointer=exists(await tx.get(pointerRef)),progress=pointer?.moyuanStoryV1;
    if(progress?.completedAtMs)return {seen:true};
-   if(!progress?.sourceRoomId||progress.sourceRoomId!==input.sourceRoomId)throw error('沒有待播放的突襲劇情',403);
+   if(progress?.stage!==2||!progress.sourceRoomId||progress.sourceRoomId!==input.sourceRoomId)throw error('沒有待播放的突襲劇情',403);
    const sourceRef=db.collection(ROOMS).doc(progress.sourceRoomId),source=exists(await tx.get(sourceRef));
-   if(!source||source.status!=='finished'||source.winner!=='player'||!source.rewarded?.includes(uid)||source.weaponDungeon||source.mode!=='pve')throw error('尚未完成問道試煉',403);
+   if(!source||source.trial?.stage!==2||source.status!=='finished'||source.winner!=='player'||!source.rewarded?.includes(uid)||source.weaponDungeon||source.mode!=='pve')throw error('尚未完成問道試煉',403);
    const player=member(source,uid),id='arena-'+crypto.randomBytes(8).toString('hex');
    const oldRef=progress.quizRoomId?db.collection(ROOMS).doc(progress.quizRoomId):null;
    const old=oldRef?exists(await tx.get(oldRef)):null;
