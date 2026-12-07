@@ -868,19 +868,34 @@
     for(let i=0;i<count;i++){
       const serial=o.spawnIndex,species=pool[serial%pool.length]??0;
       const a=actor({uid:'stage5-wave-'+serial,bot:true,team:'monster',species,name:TRIAL_ENEMIES[species],level:5,role:'chase',
-        atk:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*.75)),maxHp:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*2.8))},{x:0,y:0});
+        atk:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*.90)),maxHp:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*3.4))},{x:0,y:0});
       a.escapeHunt=true;
-      const options=[];
-      for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++){const p={x,y};if(dist(p,hero)>=2&&canOccupy(s,a,p))options.push(p);}
-      // Spawn in the interior near the hero, distributing different angles
-      // rather than forcing every reinforcement to enter from an edge.
-      const angle=serial*2.399963229728653;
-      const target={x:hero.x+Math.cos(angle)*4,y:hero.y+Math.sin(angle)*4};
-      const interior=p=>p.x>0&&p.y>0&&p.x<s.width-1&&p.y<s.height-1;
-      const score=p=>Math.abs(dist(p,hero)-4)*2+Math.hypot(p.x-target.x,p.y-target.y);
-      options.sort((p,q)=>Number(interior(q))-Number(interior(p))||score(p)-score(q)||p.y-q.y||p.x-q.x);
-      if(!options.length)break;
-      Object.assign(a,options[0]);s.actors.push(a);o.spawnIndex++;added++;
+      // Use the current hero position and existing living enemies, not a
+      // fixed angle sequence. Prefer uncovered approach directions, including
+      // legal edge cells, while leaving all immediately adjacent tiles free.
+      const origin=point(hero),reachable=new Set([key(origin)]),queue=[origin];
+      for(let j=0;j<queue.length;j++)for(const p of neighbours(s,queue[j])){
+        if(reachable.has(key(p))||at(s,p))continue;
+        reachable.add(key(p));queue.push(p);
+      }
+      const occupied=s.actors.filter(m=>m.bot&&alive(m)).flatMap(footprint);
+      const angles=occupied.map(p=>Math.atan2(p.y-hero.y,p.x-hero.x));
+      const angularGap=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+      const rotation=serial*2.399963229728653;
+      const options=queue.filter(p=>dist(p,hero)>=2&&canOccupy(s,a,p));
+      // Keep waves close enough to threaten the next turn. Expand only when
+      // terrain or an already crowded battlefield leaves no near legal cells.
+      const nearby=options.filter(p=>dist(p,hero)<=4);
+      const candidates=nearby.length?nearby:options;
+      const score=p=>{
+        const angle=Math.atan2(p.y-hero.y,p.x-hero.x);
+        const gap=angles.length?Math.min(...angles.map(v=>angularGap(angle,v))):Math.PI;
+        const separation=occupied.length?Math.min(...occupied.map(v=>dist(p,v))):4;
+        return gap*5+Math.min(3,separation)*.6-Math.abs(dist(p,hero)-3)*1.2-angularGap(angle,rotation)*.05;
+      };
+      candidates.sort((p,q)=>score(q)-score(p)||p.y-q.y||p.x-q.x);
+      if(!candidates.length)break;
+      Object.assign(a,candidates[0]);s.actors.push(a);o.spawnIndex++;added++;
       prepareIntents(s,false,a.uid);
     }
     if(added)log(s,added+' 隻靈獸加入圍攻','objective');
@@ -890,7 +905,7 @@
     if(o?.type!=='boss'||o.stage5Rescue!==true||o.bossUid!==boss.uid)return;
     s.objective={type:'escape',stage5Rescue:true,bossUid:boss.uid,spawnIndex:0,completed:false,rescueReady:false};
     s.trial.mode='escape';if(s.pveMetrics)s.pveMetrics.mode='escape';
-    boss.hp=boss.maxHp=2200;boss.atk=Math.max(1,Math.round(boss.atk*1.6));boss.escapeHunt=true;boss.phase=2;
+    boss.hp=boss.maxHp=2600;boss.atk=Math.max(1,Math.round(boss.atk*1.8));boss.escapeHunt=true;boss.phase=2;
     boss.stage5RevivedRevision=s.revision;
     log(s,'巖甲巨獸仰天怒吼，召集靈獸！目標變更：在獸群圍攻中求生','objective',
       {actor:boss.uid,animation:{kind:'cast',style:'blast',origin:point(boss),target:point(boss),cells:footprint(boss),color:'#f0a36a',changes:[{...appearance(boss),maxHp:boss.maxHp}]}});
