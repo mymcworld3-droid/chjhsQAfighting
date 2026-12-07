@@ -21,7 +21,7 @@
   ];
   const endTurnGuide={target:'#tactical-combat [data-end]',title:'結束回合',text:'每回合最多只能攻擊兩次（攻擊與技能合計）。你已出手兩次，請點選閃動的「結束回合」，讓靈獸行動，下一回合再繼續戰鬥。'};
   const events = ['entered', 'question', 'scope-saved', 'answered', 'battle-returned', 'moved', 'attack-selected', 'attacked', 'stage-cleared', 'battle-closed', 'training-opened', 'slot-opened', 'skill-equipped', 'weapon-upgraded'];
-  let account = '', roomId = '', step = 0, timer = null, layer = null, scrolledStep = -1;
+  let account = '', roomId = '', step = 0, timer = null, layer = null, scrolledStep = -1, scrolledReturnTarget = null, highlightedTarget = null;
   let guidedAttacks=0, endTurnLearned=false, lastUpgradeHint='';
   const needsEndTurn=()=>step===8&&guidedAttacks>=2&&!endTurnLearned;
   // Keep saved step numbers stable: step 5 has an explicit control-selection substep.
@@ -37,8 +37,8 @@
     if (!account) return;
     try { localStorage.setItem(KEY + account, JSON.stringify({ status, step, roomId, guidedAttacks, endTurnLearned })); } catch (_) {}
   }
-  function hide() { layer?.remove(); layer = null; }
-  function cancel() { if (timer !== null) clearInterval(timer); timer = null; hide(); account = ''; roomId = ''; scrolledStep = -1; guidedAttacks=0; endTurnLearned=false; moveSelected=false; weaponSelected=false; }
+  function hide() { layer?.remove(); layer = null; highlightedTarget = null; }
+  function cancel() { if (timer !== null) clearInterval(timer); timer = null; hide(); account = ''; roomId = ''; scrolledStep = -1; scrolledReturnTarget=null; guidedAttacks=0; endTurnLearned=false; moveSelected=false; weaponSelected=false; }
   function finish() {
     if (account) persist('done');
     window.showToast?.('好了，接下來開始盡情修煉吧！');
@@ -112,6 +112,7 @@
     layer.querySelector('h2').textContent = guide.title;
     layer.querySelector('p').textContent = guide.text;
     layer.toggleAttribute('data-guide-map', !needsEndTurn() && ((step === 5 && moveSelected) || step === 7 || step === 8));
+    highlightedTarget=target;
     position(target);
   }
   function tick() {
@@ -119,7 +120,11 @@
     if (window.getCurrentUserData?.()?.uid !== account) { cancel(); return; }
     if (!available()) { hide(); return; }
     let guide=currentGuide(),target=null;
-    if(step===12){
+    if(step===4){
+      // The server answer event can precede the actual feedback render. Wait
+      // for the visible return button rather than scrolling a hidden/stale one.
+      target=Array.from(document.querySelectorAll(guide.target)).find(el=>visible(el)&&!el.disabled&&el.textContent.includes('返回戰場'))||null;
+    }else if(step===12){
       target=document.querySelector('#manual-training-root [data-manual-pick-weapon].is-current:not(:disabled)')||document.querySelector('#manual-training-root [data-manual-pick-weapon]:not(:disabled)');
       if(!visible(target))target=document.querySelector(guide.target);
       // Closing a picker or refreshing the page must not strand the final step.
@@ -149,6 +154,14 @@
     }else target=document.querySelector(guide.target);
     if (!visible(target) || target.disabled) { hide(); return; }
     if(step===13&&lastUpgradeHint!==guide.title){lastUpgradeHint=guide.title;scrolledStep=-1;}
+    // Scroll the actual return button into view, including nested quiz scrollers.
+    // Repeated guide ticks must not restart the smooth animation. A replacement
+    // feedback button may be scrolled once again if its DOM node changes.
+    if(step===4&&scrolledReturnTarget!==target){
+      scrolledReturnTarget=target;
+      target.scrollIntoView?.({block:'center',inline:'nearest',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'instant':'smooth'});
+    }
+    if(step===4){const rect=target.getBoundingClientRect();if(rect.bottom<=0||rect.top>=document.documentElement.clientHeight){hide();return;}}
     // Manual loadout cards can be below the fold on narrow phones. Bring
     // the real control into view once per stage, never every polling frame.
     if ((step === 9 || step >= 11) && scrolledStep !== step) {
@@ -241,4 +254,8 @@
     if (layer && event.key === 'Escape') hide(); // Pauses the hint, never marks it complete.
   });
   window.addEventListener('resize', () => { if (layer) tick(); });
+  // Scroll events do not bubble; capture them from nested quiz containers.
+  document.addEventListener('scroll',()=>{
+    if(step===4&&layer&&highlightedTarget&&visible(highlightedTarget))position(highlightedTarget);
+  },{capture:true,passive:true});
 })();
