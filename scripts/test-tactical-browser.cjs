@@ -1052,8 +1052,10 @@ async function main(){
       await view.waitForFunction(()=>document.querySelector('[data-turn]')?.textContent.includes('第 1 回合')&&document.querySelector('[data-end]')&&!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
       assert.equal(await view.locator('#tactical-combat.tc-moyuan-active').count(),0);
       assert.equal(await view.locator('#story-modal').count(),0);
+      assert.equal(await view.locator('[data-turn]').textContent(),'第 1 回合 · 你的行動');
       await view.evaluate(()=>document.querySelector('[data-end]').click());
       await view.locator('#tactical-combat.tc-moyuan-active').waitFor({timeout:30000});
+      assert.doesNotMatch(await view.locator('[data-turn]').textContent(),/墨淵|突襲|劇情|異動/);
       for(let i=0;i<3;i++){
         await view.waitForFunction(()=>{const b=document.querySelector('#story-modal .story-next');return b&&!b.disabled&&!b.closest('[hidden]');},undefined,{timeout:30000});
         await view.locator('#story-modal .story-next').click();
@@ -1061,9 +1063,13 @@ async function main(){
       await view.waitForFunction(()=>document.querySelector('[data-turn]')?.textContent.includes('第 2 回合')&&!document.querySelector('[data-quiz]').disabled,undefined,{timeout:30000});
       const layout=await view.evaluate(()=>{
         const board=document.querySelector('#tactical-combat .tc-arena canvas:not(.tc-moyuan-fx)'),fx=document.querySelector('.tc-moyuan-fx'),a=board.getBoundingClientRect(),b=fx.getBoundingClientRect();
-        return {same:board===window.__firstTrialCanvas,frames:document.querySelectorAll('iframe[src*="simulator"],iframe[src*="trial-moyuan"]').length,wheel:!!document.querySelector('.tc-quarter-action'),energy:!!document.querySelector('.tc-quarter-energy'),overlay:[Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.width-b.width),Math.abs(a.height-b.height)]};
+        const style=getComputedStyle(fx),ctx=board.getContext('2d'),pixel=ctx.getImageData(Math.floor(board.width/2),Math.floor(board.height/2),1,1).data;
+        return {header:document.querySelector('[data-turn]').textContent,fxBackground:style.backgroundColor,fxPointer:style.pointerEvents,fxDirectChild:fx.parentElement===board.parentElement,boardPainted:pixel[3]>0, same:board===window.__firstTrialCanvas,frames:document.querySelectorAll('iframe[src*="simulator"],iframe[src*="trial-moyuan"]').length,wheel:!!document.querySelector('.tc-quarter-action'),energy:!!document.querySelector('.tc-quarter-energy'),overlay:[Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.width-b.width),Math.abs(a.height-b.height)]};
       });
       assert.equal(layout.same,true,'the existing battlefield canvas must survive the story transition');
+      assert.equal(layout.header,'第 2 回合 · 你的行動');
+      assert.equal(layout.fxBackground,'rgba(0, 0, 0, 0)','FX canvas must not cover the actual board with the ordinary canvas background');
+      assert.equal(layout.fxPointer,'none');assert.equal(layout.fxDirectChild,false);assert.equal(layout.boardPainted,true);
       assert.equal(layout.frames,0);assert.equal(layout.wheel,true);assert.equal(layout.energy,true);
       assert.ok(layout.overlay.every(n=>n<3),JSON.stringify(layout));
       await view.evaluate(()=>document.querySelector('[data-quiz]').click());
