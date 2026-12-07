@@ -318,7 +318,11 @@ async function finale(){
  }
  else await dialogue('？？',L.recognize,portrait);advance('ready');
  const back=M.cells(state).filter(p=>M.legal(state,p,M.ID)&&M.square(p,h)>M.square(b,h)).sort((a,c)=>M.square(a,b)-M.square(c,b)||M.manhattan(a,b)-M.manhattan(c,b))[0]||M.point(b);
- await teleport(back);await dialogue('？？',L.leave);addFx('smoke',{at:M.point(b)},T.depart+T.departFade);await wait(T.depart);state.actors=state.actors.filter(a=>a.uid!==M.ID);advance('ready');state.status='finished';state.winner='player';state.finishReason='story-complete';if(state.objective)state.objective.completed=true;render();say(formal?'':'此關已破（模擬結算；未發放獎勵）');if(formal)await saveFormal();
+ await teleport(back);await dialogue('？？',L.leave);addFx('smoke',{at:M.point(b)},T.depart+T.departFade);await wait(T.depart);state.actors=state.actors.filter(a=>a.uid!==M.ID);render();
+ // Let the departing mist fully dissipate before the survivor speaks.
+ await wait(T.departFade);
+ for(let i=0;i<L.aftermath.length;i++)await dialogue('玩家',L.aftermath[i],undefined,false,{index:i+1,total:L.aftermath.length});
+ advance('ready');state.status='finished';state.winner='player';state.finishReason='story-complete';if(state.objective)state.objective.completed=true;render();say(formal?'':'此關已破（模擬結算；未發放獎勵）');if(formal)await saveFormal();
 }
 async function end(forced=false){
  if(disposed||(!forced&&!live()))return;busy=true;refresh();say('');
