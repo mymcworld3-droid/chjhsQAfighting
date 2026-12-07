@@ -76,6 +76,7 @@
   const PATH = LEGACY_PATH.filter(q=>!RETIRED_PATH.has(q.id)).flatMap(q => [...DUNGEON_GATES.filter(g=>g.before===q.id).map(dungeonGateQuest), q, ...(PATH_AFTER[q.id] || [])])
     // Keep the legacy receipt ID so existing claims and promotions remain valid.
     .map(q=>q.id==='path-meditation'?quest(q.id,'靈兵精進','累計成功升級武器 3 次。','weaponUpgrade',3,q.reward.gold,q.reward.cultivation,'weaponTraining'):q)
+    .map(q=>q.metric==='weaponLevelFive'?{...q,reward:{...q.reward,weaponDungeonTicket:q.target}}:q)
     .map(q=>Object.hasOwn(SCORE_TARGETS,q.id)?{...q,title:q.id==='path-immortal'?q.title:'修為精進',description:'累計修為達 '+SCORE_TARGETS[q.id]+'（含暫存修為）。',target:SCORE_TARGETS[q.id]}:q);
   // Entry milestones belong to the realm they announce, not to its predecessor.
   // This avoids requiring a breakthrough as a prerequisite for that same breakthrough.
