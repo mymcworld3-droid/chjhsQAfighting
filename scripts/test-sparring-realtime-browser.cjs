@@ -15,7 +15,13 @@ module.exports=async function({make,db,rooms,assert,path,output}){
   }
   try{
     for(const v of [x,y])await v.evaluate(async()=>{
-      const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261203-sparring-event-clock');
+      // Observe the actual renderer module used by the entry point, not a stale
+        // query-string version (ES modules with different URLs have different prototypes).
+        const entry=new URL('/cultivation/tactical-combat.js',location.origin);
+        const source=await (await fetch(entry)).text();
+        const specifier=source.match(/from\s+['"](\.\/tactical-renderer\.js(?:\?[^'"]*)?)['"]/)?.[1];
+        if(!specifier)throw Error('Cannot resolve the live tactical renderer import');
+        const {TacticalRenderer}=await import(new URL(specifier,entry).href);
       const draw=TacticalRenderer.prototype.drawEffect,audio=window.QAGameAudio;
       window.__spFeedback={sounds:[],flash:false};
       window.QAGameAudio={...audio,preload:audio?.preload?.bind(audio)||(()=>{}),play(id,options){window.__spFeedback.sounds.push(id);return audio?.play?.(id,options);}};
