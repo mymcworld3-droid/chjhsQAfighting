@@ -852,7 +852,7 @@
     log(s,a.name+(hp?'回復 '+hp+' 生命':'')+(shield?' · 護盾 +'+shield:''),'restore',
       {actor:a.uid,animation:{kind:'restore',changes:[appearance(a)],numbers:[{uid:a.uid,heal:hp,shield}]}});
   }
-  function canAct(s,uid){if(s.status!=='active'||s.turnUid!==uid||s.quizRound&&s.phase!=='action'||!alive(current(s)))fail('目前不是你的行動回合');}
+  function canAct(s,uid){if(s.moyuanPending||s.status!=='active'||s.turnUid!==uid||s.quizRound&&s.phase!=='action'||!alive(current(s)))fail('目前不是你的行動回合');}
   function canAnswer(s,uid,now=Date.now()){
     const a=s.actors.find(a=>a.uid===uid&&!a.bot);
     if(!s.quizRound){canAct(s,uid);if(s.mode==='pvp'&&now>=s.deadlineMs)fail('行動時間已結束');}
@@ -899,6 +899,8 @@
   function checkFinished(s){
     const human=s.actors.filter(a=>!a.bot),teams=[...new Set(s.actors.filter(alive).map(a=>a.team))];
     if(s.status!=='active')return;
+    // The first round is a story prelude; clearing the beasts does not clear the stage.
+    if(s.moyuanFirstRound&&alive(human[0]))return;
     if(s.demonRealtime){
       // The world remains open even when every beast is waiting to respawn.
       if(alive(human[0]))return;
@@ -2437,7 +2439,10 @@
     a.actions++;if(s.demonRealtime){a.actions=0;a.attacks=0;endsTurn=false;}(s.turnTimeouts||={})[uid]=0;
     // A displacement or the last hit can finish an objective before enemies act.
     if(s.mode==='pve'&&s.trial?.layoutVersion>=3)checkFinished(s);
-    if(endsTurn&&s.status==='active'&&s.objective?.type!=='story'){
+    if(endsTurn&&s.status==='active'&&s.moyuanFirstRound&&s.turn===1){
+      s.moyuanPending=true;
+      s.deadlineMs=0;
+    }else if(endsTurn&&s.status==='active'&&s.objective?.type!=='story'){
       log(s,s.mode==='pve'?'妖獸開始行動':a.name+'結束回合','turn',{actor:a.uid,animation:{kind:'turn'}});
       end(s,now);
     }
