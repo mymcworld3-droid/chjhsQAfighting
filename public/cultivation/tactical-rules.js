@@ -873,9 +873,12 @@
       // Use the current hero position and existing living enemies, not a
       // fixed angle sequence. Prefer uncovered approach directions, including
       // legal edge cells, while leaving all immediately adjacent tiles free.
+      // Living actors are temporary occupants, not terrain barriers. Search
+      // through their cells so an encircled hero does not halt reinforcements.
+      // Actual spawn destinations must still pass canOccupy below.
       const origin=point(hero),reachable=new Set([key(origin)]),queue=[origin];
       for(let j=0;j<queue.length;j++)for(const p of neighbours(s,queue[j])){
-        if(reachable.has(key(p))||at(s,p))continue;
+        if(reachable.has(key(p)))continue;
         reachable.add(key(p));queue.push(p);
       }
       const occupied=s.actors.filter(m=>m.bot&&alive(m)).flatMap(footprint);
