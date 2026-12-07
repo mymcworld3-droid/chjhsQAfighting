@@ -1,19 +1,19 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-test('only stage two reserves the story after an authoritative clear',()=>{
+test('only stage two reserves the story on its first end-turn',()=>{
  const s=read('tactical-combat-api.cjs');
  assert.match(s,/if\(s.status!=='finished'\|\|s.moyuanQuizOnly\)return updates/);
  assert.match(s,/if\(cleared\)\{[\s\S]*?moyuanStoryV1/);
- assert.match(s,/progress\?\.completedAtMs\)return \{seen:true\}/);
- assert.match(s,/moyuanPending:false/);
+ assert.match(s,/progress\?\.completedAtMs\)\{/);
+ assert.match(s,/source\.moyuanPending=false/);
  assert.match(s,/moyuanQuizOnly\)throw error/);
  const client=read('public/cultivation/tactical-combat.js');
- assert.match(client,/state\.trial\?\.stage===2&&state\.rewarded\?\.includes\(uid\)&&state\.moyuanPending&&!newbieGuideActive\(\)\)\{launchMoyuanEncounter/);
+ assert.match(client,/state\.trial\?\.stage!==2\|\|!state\.moyuanPending\|\|newbieGuideActive\(\)/);
  assert.match(client,/moyuanStory:true/);
- assert.match(client,/source\.moyuanPending=false;removeMoyuanEncounter\(\);hideModal\(\);destroyRenderer\(\);paint\(\)/);
+ assert.match(client,/removeMoyuanEncounter\(\);hideModal\(\);destroyRenderer\(\);accept\(next,\+\+op\)/);
 });
-test('formal scene reuses cleared map and real verified questions, not the preview answer controls',()=>{
+test('formal scene reuses the first-round map and real verified questions, not the preview answer controls',()=>{
  const s=read('public/cultivation/stage2-simulator.js');
  assert.match(s,/state=structuredClone\(source\)/);
  assert.match(s,/if\(formal\)\{void askFormal\(\);return;\}/);
@@ -23,7 +23,7 @@ test('formal scene reuses cleared map and real verified questions, not the previ
 });
 
 // Exercise the real authenticated repository lifecycle, not only source strings.
-test('actual clear, re-entry, verified charge and completion retain original stage reward',async()=>{
+test('first end-turn, re-entry, verified charge and completion award stage reward exactly once',async()=>{
  const api=require('../tactical-combat-api.cjs').__test,{database}=require('./helpers/tactical-db.cjs');
  const db=database(),now=Date.now(),firstStage=await api.start(db,'u1',{mode:'pve'},now);
  const raw=db.records.get(api.ROOMS+'/'+firstStage.id),player=raw.actors[0],enemy=raw.actors[1];
@@ -34,12 +34,18 @@ test('actual clear, re-entry, verified charge and completion retain original sta
  const saved=db.records.get(api.PLAYERS+'/u1');saved.moyuanStoryV1={version:1,sourceRoomId:firstStage.id,stage:1};
  const s=await api.start(db,'u1',{mode:'pve',moyuanStory:true},now);
  assert.equal(s.trial.stage,2);assert.notEqual(s.id,firstStage.id);
- const stageTwo=db.records.get(api.ROOMS+'/'+s.id);Object.assign(stageTwo,{status:'finished',winner:'player',finishReason:'objective'});Object.assign(stageTwo.actors[0],{answered:1,correct:1});
- await db.runTransaction(async tx=>{await api.settle(tx,db,stageTwo);tx.set(db.collection(api.ROOMS).doc(s.id),stageTwo);});
- const clear=await api.state(db,'u1',now,'pve');
- assert.equal(clear.status,'finished');assert.equal(clear.moyuanPending,true);assert.equal(clear.nextStage,3);
+ const stageTwo=db.records.get(api.ROOMS+'/'+s.id);Object.assign(stageTwo.actors[0],{answered:1,correct:1,stamina:0});
+ assert.equal(s.moyuanFirstRound,true);assert.equal(s.moyuanPending,undefined);
+ await assert.rejects(api.moyuanBegin(db,'u1',{sourceRoomId:s.id},now),/沒有待播放/);
+ const before=structuredClone(stageTwo.actors);
+ const clear=await api.command(db,'u1',{roomId:s.id,revision:s.revision,requestId:'moyuan-end-001',type:'end'},now);
+ assert.equal(clear.status,'active');assert.equal(clear.turn,1);assert.equal(clear.moyuanPending,true);assert.equal(clear.nextStage,undefined);
+ assert.deepEqual(clear.actors.filter(a=>a.bot).map(a=>[a.x,a.y,a.hp]),before.filter(a=>a.bot).map(a=>[a.x,a.y,a.hp]));
+ assert.equal(clear.actors[0].hp,before[0].hp);
+ assert.equal((await api.command(db,'u1',{roomId:s.id,revision:s.revision,requestId:'moyuan-end-001',type:'end'},now)).moyuanPending,true);
+ await assert.rejects(api.command(db,'u1',{roomId:s.id,revision:clear.revision,requestId:'moyuan-end-002',type:'end'},now),/劇情尚未結束/);
  const pointer=()=>db.records.get(api.PLAYERS+'/u1'),gold=()=>db.records.get('users/u1').stats.gold;
- const savedGold=gold();assert.equal(pointer().moyuanStoryV1.sourceRoomId,s.id);
+ const savedGold=gold();assert.equal(pointer().moyuanStoryV1.sourceRoomId,s.id);assert.equal(pointer().trial.stage,2);assert.equal(clear.rewarded.length,0);
  assert.equal((await api.start(db,'u1',{mode:'pve',moyuanStory:true},now)).id,s.id);
  await assert.rejects(api.moyuanBegin(db,'u2',{sourceRoomId:s.id},now),/沒有待播放/);
  const first=await api.moyuanBegin(db,'u1',{sourceRoomId:s.id},now),second=await api.moyuanBegin(db,'u1',{sourceRoomId:s.id},now);
@@ -54,9 +60,11 @@ test('actual clear, re-entry, verified charge and completion retain original sta
  assert.equal(answer.review.correct,true);assert.equal(answer.status,'active');assert.equal(gold(),savedGold);
  await api.moyuanStep(db,'u1',{roomId,round:3},false,now);
  await api.moyuanStep(db,'u1',{roomId,round:4},false,now);
+ const complete=await api.moyuanStep(db,'u1',{roomId},true,now);
+ assert.equal(complete.seen,true);assert.equal(complete.scene.status,'finished');assert.equal(complete.scene.nextStage,3);assert.equal(complete.scene.moyuanPending,false);
+ assert.ok(gold()>savedGold);const finalGold=gold();
  assert.equal((await api.moyuanStep(db,'u1',{roomId},true,now)).seen,true);
- assert.equal((await api.moyuanStep(db,'u1',{roomId},true,now)).seen,true);
- assert.equal(pointer().moyuanStoryV1.completedAtMs,now);assert.equal(gold(),savedGold);assert.equal(pointer().trial.stage,3);
+ assert.equal(pointer().moyuanStoryV1.completedAtMs,now);assert.equal(gold(),finalGold);assert.equal(pointer().trial.stage,3);
  assert.equal(db.records.get(api.ROOMS+'/'+s.id).moyuanPending,false);
  const after=await api.start(db,'u1',{mode:'pve',moyuanStory:true},now);
  assert.equal(after.trial.stage,3);assert.notEqual(after.id,s.id);
@@ -87,4 +95,12 @@ test('native encounter shares the live board and routes actions to the story con
  assert.match(story,/renderer=native\.renderer/);
  assert.match(story,/await native\.review\(q,/);
  assert.match(story,/renderer\.sprite=originalSprite/);
+});
+
+test('eliminating all beasts before end-turn cannot bypass the stage-two prelude',()=>{
+ const R=require('../public/cultivation/tactical-rules.js');
+ const s=R.create({id:'prelude',mode:'pve',players:[{uid:'u',name:'hero',atk:100,maxHp:1000}],trial:{stage:2,seed:'test',layoutVersion:4}});
+ s.moyuanFirstRound=true;s.actors.filter(a=>a.bot).forEach(a=>a.hp=0);
+ const answered=R.answer(s,'u',true);assert.equal(answered.status,'active');assert.equal(answered.moyuanPending,undefined);
+ const end=R.apply(answered,'u',{type:'end'});assert.equal(end.status,'active');assert.equal(end.moyuanPending,true);assert.equal(end.turn,1);
 });
