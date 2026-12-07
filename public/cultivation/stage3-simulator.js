@@ -4,6 +4,7 @@ import {storyDialogueStyles,storyDialogueMarkup} from './story/story-dialogue.js
 import {createStoryTextGate} from './story/story-text-gate.js?v=1';
 import {COUNT,TIMES,clamp,in3,out3,out4,inOut,mix,polar,angle,fallProgress,edgeExit,retreatPose,bladeSlot,buildVolley,volleyPosition,killPose,recallPosition} from './stage3-rescue-motion.mjs?v=3';
 const R=globalThis.QATactical;
+const formal=document.body.dataset.trialEncounter==='shen'||new URLSearchParams(location.search).has('encounter');
 let UID='stage5-preview-player',encounter=null;
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -27,10 +28,10 @@ function refresh(){
  const boss=state.actors.find(a=>a.boss);$('boss-health').textContent=boss?'首領生命 '+boss.hp+' / '+boss.maxHp+' · '+(escaping?'第二管':'第一管'):'';
  $('actor-status').textContent='體力 '+h.stamina+' / '+R.LIMITS.stamina+' · 出手 '+h.attacks+' / '+R.attackLimit(h);
  $('hp').textContent='生命 '+h.hp+' / '+h.maxHp;
- for(const id of ['move','attack','correct','wrong','skill','end'])$(id).disabled=disabled;
- $('correct').disabled=$('wrong').disabled=disabled||h.questions>=R.LIMITS.questions;
- for(const id of ['reset','seed','gender','reset-view'])$(id).disabled=locked||renderer.isAnimating||phase==='rescue'||phase==='opening';
- $('move').setAttribute('aria-pressed',String(mode==='move'));$('attack').setAttribute('aria-pressed',String(mode==='attack'));
+ for(const id of ['move','attack','correct','wrong','skill','end'])if($(id))$(id).disabled=disabled;
+ if($('correct'))$('correct').disabled=$('wrong').disabled=disabled||h.questions>=R.LIMITS.questions;
+ for(const id of ['reset','seed','gender','reset-view'])if($(id))$(id).disabled=locked||renderer.isAnimating||phase==='rescue'||phase==='opening';
+ $('move')?.setAttribute('aria-pressed',String(mode==='move'));$('attack')?.setAttribute('aria-pressed',String(mode==='attack'));
 }
 function render(){renderer.update(state,UID,mode==='attack'?($('skill').value==='basic'?'attack':'manual:'+$('skill').value):'move',null);refresh();}
 function setMode(m){if(!live())return;mode=m;render();}
@@ -172,11 +173,13 @@ async function rescue(){
  phase='won';say('此關已破 · 絕境逢生');if(encounter)encounter.complete();
 }
 const catalog=globalThis.QAManuals.BOOKS.filter(b=>b.tierRealm==='煉氣').flatMap(b=>b.skills).filter(s=>s.range>0&&['line','slash','cross','area','dash-cleave','cone','pierce','sweep','sword-array'].includes(s.kind));
+if(!formal){
 $('skill').add(new Option('普通攻擊','basic'));for(const s of catalog)$('skill').add(new Option(s.name,s.id));
 $('skill').onchange=()=>{if(!live())return;const id=$('skill').value;state={...state,actors:state.actors.map(a=>a.uid===UID?{...a,manualSkills:id==='basic'?[]:[id],manualSkillLevels:id==='basic'?{}:{[id]:20}}:a)};setMode('attack');};
 $('move').onclick=()=>setMode('move');$('attack').onclick=()=>setMode('attack');$('correct').onclick=()=>charge(true);$('wrong').onclick=()=>charge(false);$('end').onclick=end;$('reset').onclick=reset;$('reset-view').onclick=()=>renderer.resetView();
+}
 renderer=new TacticalRenderer(canvas,tile,refresh,undefined,undefined,'.');
-if(new URLSearchParams(location.search).has('encounter')&&window.parent!==window){
+if(formal&&window.parent!==window){
  try{encounter=window.parent.QAShenEncounterBridge?.attach(window)||null;}catch(_){}
 }
 if(encounter){
@@ -185,5 +188,5 @@ if(encounter){
  state=structuredClone(encounter.scene);UID=hero().uid;state.events=[];phase=encounter.kind==='opening'?'opening':'rescue';locked=true;
  $('stage-title').textContent=state.trial.title+' · 絕境逢生';preloadStoryPortraits(hero().gender);render();renderer.resetView();
  void (encounter.kind==='opening'?opening().then(()=>encounter.complete()):rescue()).catch(error=>{console.error(error);encounter.fail();});
-}else if(new URLSearchParams(location.search).has('encounter')){document.querySelector('.controls').hidden=true;say('正式劇情未取得戰場資料。');}else reset();
+}else if(formal){const controls=document.querySelector('.controls');if(controls)controls.hidden=true;say('正式劇情未取得戰場資料。');}else reset();
 window.addEventListener('pagehide',()=>{gate?.stop();renderer.destroy();},{once:true});
