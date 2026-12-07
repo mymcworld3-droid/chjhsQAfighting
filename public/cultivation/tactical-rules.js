@@ -900,12 +900,16 @@
     }
     if(added)log(s,added+' 隻靈獸加入圍攻','objective');
   }
+  // The enraged stage-five boss should nearly kill a full-health player with
+  // one unguarded hit, regardless of equipment or character HP scaling.
+  // Normal warning cells, guard, shield and the existing rescue HP floor remain.
+  const stage5BossDamage=(boss,hero)=>Math.max(boss.atk,Math.ceil(hero.maxHp*.95));
   function beginStage5Escape(s,boss){
     const o=s.objective;
     if(o?.type!=='boss'||o.stage5Rescue!==true||o.bossUid!==boss.uid)return;
     s.objective={type:'escape',stage5Rescue:true,bossUid:boss.uid,spawnIndex:0,completed:false,rescueReady:false};
     s.trial.mode='escape';if(s.pveMetrics)s.pveMetrics.mode='escape';
-    boss.hp=boss.maxHp=2600;boss.atk=Math.max(1,Math.round(boss.atk*1.8));boss.escapeHunt=true;boss.phase=2;
+    boss.hp=boss.maxHp=2600;boss.atk=Math.max(1,Math.round(boss.atk*1.8));boss.atk=stage5BossDamage(boss,s.actors[0]);boss.escapeHunt=true;boss.phase=2;
     boss.stage5RevivedRevision=s.revision;
     log(s,'巖甲巨獸仰天怒吼，召集靈獸！目標變更：在獸群圍攻中求生','objective',
       {actor:boss.uid,animation:{kind:'cast',style:'blast',origin:point(boss),target:point(boss),cells:footprint(boss),color:'#f0a36a',changes:[{...appearance(boss),maxHp:boss.maxHp}]}});
@@ -2144,8 +2148,12 @@
     if(m.boss&&intent?.kind==='boss-attack'){
       if(intent.origin&&key(intent.origin)!==key(m))return;
       log(s,m.name+'發動蓄勢攻擊','monster-attack',{actor:m.uid,animation:{kind:'cast',style:'blast',origin:point(m),target:intent.target,cells:intent.cells,color:'#e4a06d'}});
-      if(intent.cells.some(p=>key(p)===key(hero))){damage(s,m,hero,m.atk,{skill:'monster-boss'});if(alive(hero)&&intent.slow){hero.slow=1;hero.slowUntil=hero.turns+1;}}
+      if(intent.cells.some(p=>key(p)===key(hero))){
+        // Apply the same floor to existing escape rooms created before this change.
+        const enraged=s.objective?.stage5Rescue===true&&s.objective.type==='escape'&&s.objective.bossUid===m.uid;
+        damage(s,m,hero,enraged?stage5BossDamage(m,hero):m.atk,{skill:'monster-boss'});if(alive(hero)&&intent.slow){hero.slow=1;hero.slowUntil=hero.turns+1;}}
       else log(s,hero.name+'避開了'+m.name+'的攻擊','dodge',{actor:hero.uid,animation:{kind:'dodge'}});
+      if(s.objective?.stage5Rescue&&s.objective.rescueReady)return;
       if(intent.charge){
         const d=attackDirection({x:m.x+.5,y:m.y+.5},intent.target),route=[point(m)];
         for(let i=0;d&&i<2;i++){const p={x:m.x+d.x,y:m.y+d.y};if(!canOccupy(s,m,p))break;Object.assign(m,p);route.push(point(m));}
