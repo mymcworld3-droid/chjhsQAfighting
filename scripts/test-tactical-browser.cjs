@@ -1035,12 +1035,12 @@ async function main(){
       db.records.set(service.PLAYERS+'/u1',{trial:{version:1,seed,stage:2,best:1}});
       const original=await service.start(db,'u1',{mode:'pve'},now);
       const source=db.records.get(service.ROOMS+'/'+original.id);
-      Object.assign(source,{status:'finished',winner:'player',finishReason:'objective'});
       Object.assign(source.actors[0],{answered:1,correct:1,stamina:0,x:3,y:3});
-      source.actors.filter(a=>a.bot).forEach(a=>a.hp=0);
       source.blocks=[];source.pendingIntroductions={};
-      await db.runTransaction(async tx=>{await service.settle(tx,db,source);tx.set(db.collection(service.ROOMS).doc(source.id),source);});
-      assert.equal(source.moyuanPending,true);
+      const pointer=db.records.get(service.PLAYERS+'/u1');
+      pointer.bestiary={version:1,seen:[...new Set(source.actors.filter(a=>a.bot).map(a=>a.species))]};
+      assert.equal(source.moyuanPending,undefined);
+      assert.ok(source.actors.some(a=>a.bot&&a.hp>0));
       const gold=db.records.get('users/u1').stats.gold;
       const view=await make('u1',{width:393,height:852});
       await view.page.emulateMedia({reducedMotion:'reduce'});
@@ -1049,6 +1049,10 @@ async function main(){
         new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});observe();
       });
       await view.locator('#entry').click();
+      await view.waitForFunction(()=>document.querySelector('[data-turn]')?.textContent.includes('第 1 回合')&&document.querySelector('[data-end]')&&!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
+      assert.equal(await view.locator('#tactical-combat.tc-moyuan-active').count(),0);
+      assert.equal(await view.locator('#story-modal').count(),0);
+      await view.evaluate(()=>document.querySelector('[data-end]').click());
       await view.locator('#tactical-combat.tc-moyuan-active').waitFor({timeout:30000});
       for(let i=0;i<3;i++){
         await view.waitForFunction(()=>{const b=document.querySelector('#story-modal .story-next');return b&&!b.disabled&&!b.closest('[hidden]');},undefined,{timeout:30000});
@@ -1074,7 +1078,7 @@ async function main(){
       await view.waitForFunction(()=>!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
       await view.evaluate(()=>document.querySelector('[data-end]').click());
       await view.waitForFunction(()=>document.querySelector('[data-turn]')?.textContent.includes('第 3 回合')&&!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
-      assert.equal(db.records.get(service.ROOMS+'/'+source.id).status,'finished');
+      assert.equal(db.records.get(service.ROOMS+'/'+source.id).status,'active');
       assert.equal(db.records.get(service.ROOMS+'/'+source.id).moyuanPending,true);
       assert.equal(db.records.get('users/u1').stats.gold,gold);
       await view.locator('[data-close]').click();
