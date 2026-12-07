@@ -84,7 +84,7 @@ function launchShenEncounter(kind='rescue'){
  const source=state,account=uid,e=epoch,key=shenRoomKey(source);
  modalOpen=true;renderer?.setPaused(true);
  $('[data-main]').inert=true;$('[data-close]').disabled=true;
- const frame=document.createElement('iframe');shenFrame=frame;frame.title='絕境逢生';frame.src='./stage5-simulator.html?encounter=1&v=20261206-shared-story-v2';
+ const frame=document.createElement('iframe');shenFrame=frame;frame.title='絕境逢生';frame.src='./trial-shen.html?v=20261207-official-encounter';
  Object.assign(frame.style,{position:'fixed',inset:'0',width:'100%',height:'100%',border:'0',background:'#0c1712',zIndex:'2147483000'});
  const current=()=>shenFrame===frame&&valid(e,account)&&shenRoomKey(state)===key;
  let attached=false;
@@ -99,11 +99,11 @@ function removeMoyuanEncounter(){
  delete window.QAMoyuanEncounterBridge;
 }
 function launchMoyuanEncounter(){
- if(moyuanFrame)return;
+ if(moyuanFrame||newbieGuideActive())return;
  const source=state,account=uid,e=epoch,key=source.id;
  modalOpen=true;renderer?.setPaused(true);
  const frame=document.createElement('iframe');moyuanFrame=frame;
- frame.title='問道試煉';frame.src='./stage2-simulator.html?encounter=1';
+ frame.title='問道試煉';frame.src='./trial-moyuan.html?v=20261207-official-encounter';
  Object.assign(frame.style,{position:'fixed',inset:'0',width:'100%',height:'100%',border:'0',background:'#0c1712',zIndex:'2147483000'});
  const current=()=>moyuanFrame===frame&&valid(e,account)&&state?.id===key;
  let quizRoomId='';
@@ -219,6 +219,7 @@ function showWeaponToast(text){
   toast.textContent=text;toast.hidden=false;
   weaponToastTimer=setTimeout(clearWeaponToast,1900);
 }
+function newbieGuideActive(account=uid){return (window.firstAnswerGuideStep?.(account)??-1)>=0;}
 function tutorialStep(){
   return mode==='pve'&&state?.trial?.stage===1
     ? (window.firstAnswerGuideStep?.(uid)??-1) : -1;
@@ -502,7 +503,7 @@ function ensure(){
     else if(b.hasAttribute('data-weapon-dungeon-menu')){close();void window.openWeaponDungeons?.();}
     else if(b.hasAttribute('data-weapon-dungeon-retry'))void retryWeaponDungeon();
     else if(b.hasAttribute('data-retry-entry'))void open(battleChannel,{...weaponDungeonSelection,reuseStartRequest:true});
-    else if(b.hasAttribute('data-next-stage'))void open(battleChannel,weaponDungeonSelection||{});
+    else if(b.hasAttribute('data-next-stage')){if(battleChannel==='pve'&&state?.status==='finished'&&state.winner==='player'&&newbieGuideActive()){close();window.refreshFirstAnswerGuide?.();}else void open(battleChannel,weaponDungeonSelection||{});}
     else if(b.hasAttribute('data-manual-training')){
       const account=uid;
       close();window.switchToPage?.('page-training');
@@ -1551,7 +1552,7 @@ async function retryWeaponDungeon(){
 }
 function resultDialog(){
   if(battleChannel==='pve'&&state?.trial?.stage===5&&state.objective?.stage5Rescue&&state.objective.type==='escape'&&state.objective.completed&&state.status==='finished'&&state.winner==='player'&&!shenWatchedRooms.has(shenRoomKey(state))){if(state.rewarded?.includes(uid))launchShenEncounter();return;}
-  if(battleChannel==='pve'&&state?.mode==='pve'&&!state.weaponDungeon&&state.status==='finished'&&state.winner==='player'&&state.rewarded?.includes(uid)&&state.moyuanPending){launchMoyuanEncounter();return;}
+  if(battleChannel==='pve'&&state?.mode==='pve'&&!state.weaponDungeon&&state.status==='finished'&&state.winner==='player'&&state.rewarded?.includes(uid)&&state.moyuanPending&&!newbieGuideActive()){launchMoyuanEncounter();return;}
   clearLiveManualXp();
   if(isDemonDomain()&&!R.alive(myActor())){
     if(renderer?.isSettling)return;
@@ -1595,9 +1596,9 @@ function resultDialog(){
     const weaponDrop=drop&&Manuals.BY_BOOK[drop.id]?{...drop,quantity:1,tierRealm:Manuals.BY_BOOK[drop.id].tierRealm}:null;
     const settlementReward=reward==null?reward:{...reward,...(weaponDrop?{weapon:weaponDrop}:{})};
     const rewardSection=presentation.renderSettlement(settlementReward,{emptyText:'本次無額外獎勵；答題紀錄已保存。'});
-    const guideCollapse=win&&stage===1&&tutorialStep()>=7&&tutorialStep()<=9
+    const guideCollapse=win&&newbieGuideActive()&&(stage===1||state.moyuanPending)
       ?'<button type="button" class="tc-primary" data-tutorial-collapse>收起戰場</button>':'';
-    showModal(`<small>問道試煉 · 第 ${stage} 關</small><h2>${win?'此關已破':'整裝再戰'}</h2><p>${win?'已完成本關目標，前方還有新的地勢與挑戰。':'調整走位與體力分配，再次挑戰本關。'}</p>${globalThis.QABattlePresentation.resultMetrics(me,globalThis.QAQuestionPresentation)}${rewardSection}${manualRecap}${drop?.duplicate&&Number.isInteger(drop.refinement)?`<div class="tc-refinement-result" role="status"><strong>${drop.refinement>drop.previousRefinement?'武器精煉成功':'武器已達滿星'}</strong>${globalThis.QAWeaponPresentation.refinementStars(drop,{previous:celebrateFresh?drop.previousRefinement:drop.refinement})}<small>${esc(drop.name)} · ${drop.refinement>drop.previousRefinement?'精煉 '+drop.previousRefinement+' → '+drop.refinement+' 星':'額外武器已保留'}</small></div>`:drop?.duplicate?'<p>重複武器已收入收藏。</p>':''}${drop&&!drop.duplicate?'<p class="tc-manual-loot">'+(weaponDrop&&settlementReward?'已獲得上述武器，前往修煉查看。':'獲得功法：《'+esc(drop.name)+'》！前往修煉查看。')+'</p>':''}${me.manualLoadoutName?'<p>本場配置：'+esc(me.manualLoadoutName)+'</p>':''}${guideCollapse}<button type="button" class="${guideCollapse?'':'tc-primary'}" data-next-stage>${win?'前往第 '+next+' 關 →':'重試第 '+stage+' 關'}</button><button type="button" data-manual-training>前往功法閣</button><button type="button" data-exit>返回宗門</button>`,{settlement:true});
+    showModal(`<small>問道試煉 · 第 ${stage} 關</small><h2>${win?'此關已破':'整裝再戰'}</h2><p>${win?'已完成本關目標，前方還有新的地勢與挑戰。':'調整走位與體力分配，再次挑戰本關。'}</p>${globalThis.QABattlePresentation.resultMetrics(me,globalThis.QAQuestionPresentation)}${rewardSection}${manualRecap}${drop?.duplicate&&Number.isInteger(drop.refinement)?`<div class="tc-refinement-result" role="status"><strong>${drop.refinement>drop.previousRefinement?'武器精煉成功':'武器已達滿星'}</strong>${globalThis.QAWeaponPresentation.refinementStars(drop,{previous:celebrateFresh?drop.previousRefinement:drop.refinement})}<small>${esc(drop.name)} · ${drop.refinement>drop.previousRefinement?'精煉 '+drop.previousRefinement+' → '+drop.refinement+' 星':'額外武器已保留'}</small></div>`:drop?.duplicate?'<p>重複武器已收入收藏。</p>':''}${drop&&!drop.duplicate?'<p class="tc-manual-loot">'+(weaponDrop&&settlementReward?'已獲得上述武器，前往修煉查看。':'獲得功法：《'+esc(drop.name)+'》！前往修煉查看。')+'</p>':''}${me.manualLoadoutName?'<p>本場配置：'+esc(me.manualLoadoutName)+'</p>':''}${guideCollapse||`<button type="button" class="tc-primary" data-next-stage>${win?'前往第 '+next+' 關 →':'重試第 '+stage+' 關'}</button>`}<button type="button" data-manual-training>前往功法閣</button><button type="button" data-exit>返回宗門</button>`,{settlement:true});
     const receiptRoom=state,receiptUid=uid,receiptEpoch=epoch;
     if(celebrateFresh&&$('[data-trial-reward-list]'))presentation.animateInline($('[data-trial-reward-list]'),{
       uid:receiptUid,receiptId:JSON.stringify(['trial',receiptRoom.id,stage,receiptRoom.createdAtMs??null]),reward:settlementReward,
@@ -2470,6 +2471,7 @@ function tickDemonDomain(){
 async function open(nextMode='pve',options={}){
   if(nextMode==='sparring-preview')return openSparringPreview(options);
   const requestedChannel=nextMode;
+  if(requestedChannel==='pve'&&(window.firstAnswerGuideStep?.(getMainUser()?.uid)??-1)>=10){window.showToast?.('請先完成新手教學的武器裝備與升級步驟，或略過教學。');window.refreshFirstAnswerGuide?.();return;}
   if(['weapon-dungeon','demon-domain','sandbox'].includes(requestedChannel)){
     const access=globalThis.QATrainingAccessRules;
     if(!access.activityAllowsAccount(window.getCurrentUserData?.(),getMainUser()?.uid,requestedChannel)){window.showToast?.(access.activityMessage(requestedChannel));return;}
