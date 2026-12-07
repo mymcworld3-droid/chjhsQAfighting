@@ -74,6 +74,8 @@
   };
   const SCORE_TARGETS=Object.freeze({'path-qi-five':20,'path-foundation':80,'path-golden':120,'path-nascent':240,'path-spirit':480,'path-void':840,'path-union':1320,'path-mahayana':1920,'path-tribulation':1920,'path-immortal':2640});
   const PATH = LEGACY_PATH.filter(q=>!RETIRED_PATH.has(q.id)).flatMap(q => [...DUNGEON_GATES.filter(g=>g.before===q.id).map(dungeonGateQuest), q, ...(PATH_AFTER[q.id] || [])])
+    // Keep the legacy receipt ID so existing claims and promotions remain valid.
+    .map(q=>q.id==='path-meditation'?quest(q.id,'靈兵精進','累計成功升級武器 3 次。','weaponUpgrade',3,q.reward.gold,q.reward.cultivation,'weaponTraining'):q)
     .map(q=>Object.hasOwn(SCORE_TARGETS,q.id)?{...q,title:q.id==='path-immortal'?q.title:'修為精進',description:'累計修為達 '+SCORE_TARGETS[q.id]+'（含暫存修為）。',target:SCORE_TARGETS[q.id]}:q);
   // Entry milestones belong to the realm they announce, not to its predecessor.
   // This avoids requiring a breakthrough as a prerequisite for that same breakthrough.
@@ -172,7 +174,7 @@
     quest('week-activity-2','百藝兼修','本週累積完成 2 次閉關或鬥法活動，不須每日連續。','activity',2,125,0,'meditation'),
     quest('week-raid-1','同門共進','本週通關團本 1 次，任意難度。','raid',1,130,0,'raid',6)
   ]);
-  const METRICS = ['solo', 'meditation', 'battle', 'dongtian', 'raid', 'correction'];
+  const METRICS = ['solo', 'meditation', 'battle', 'dongtian', 'raid', 'correction', 'weaponUpgrade'];
   function normalizeProgress(raw = {}, date = dateKey()) {
     const totals = Object.fromEntries(METRICS.map(key => [key, number(raw?.totals?.[key])]));
     const counts = Object.fromEntries(METRICS.map(key => [key, raw?.daily?.date === date ? number(raw.daily.counts?.[key]) : 0]));
