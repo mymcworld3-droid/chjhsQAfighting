@@ -9,7 +9,11 @@ function enter(){
  Object.assign(s.actors[1],{x:4,y:3,hp:1});const atk=s.actors[1].atk;
  s=R.apply(s,'u',{type:'attack',x:4,y:3},now);
  assert.equal(s.status,'active');assert.equal(s.objective.type,'escape');
- assert.equal(s.actors[1].atk,Math.round(atk*1.6));
+ assert.equal(s.actors[1].atk,Math.round(atk*1.8));
+ assert.equal(s.actors[1].maxHp,2600);
+ const wave=s.actors.filter(a=>a.uid.startsWith('stage5-wave-'));assert.equal(wave.length,4);
+ const scale=s.actors[0].enemyScaleAttack||s.actors[0].atk;
+ for(const a of wave){assert.equal(a.atk,Math.round(scale*.90));assert.equal(a.maxHp,Math.round(scale*3.4));}
  assert.equal(s.objective.rounds,undefined);assert.equal(s.objective.completedRounds,undefined);
  return s;
 }
@@ -47,4 +51,24 @@ test('formal campaign delegates opening and rescue to the same simulator dialogu
  assert.ok(story.includes("encounter.fail()"));
  assert.ok(!story.includes('shen-help-'));
  assert.ok(story.includes('此關已破 · 絕境逢生'));
+});
+
+test('escape reinforcements spread across directions, avoid adjacent cells and respect live boss footprint',()=>{
+ const s=enter(),h=s.actors[0],wave=s.actors.filter(a=>a.uid.startsWith('stage5-wave-'));
+ const occupied=new Set(R.footprint(s.actors[1]).map(R.key));
+ for(const a of wave){
+   assert.ok(R.dist(a,h)>=2&&R.dist(a,h)<=4,'spawn close but never directly adjacent');
+   assert.ok(!occupied.has(R.key(a)),'no overlap with boss or other living beasts');
+   assert.ok(R.canOccupy(s,a,a));occupied.add(R.key(a));
+ }
+ assert.ok(wave.some(a=>a.x<h.x)&&wave.some(a=>a.y<h.y)&&wave.some(a=>a.y>h.y),'cover multiple sides not just the boss direction');
+});
+test('reinforcements spawn near the relocated hero with legal edge and blocked terrain handling',()=>{
+ let s=enter(),h=s.actors[0];s.actors=s.actors.slice(0,2);Object.assign(h,{x:0,y:0,hp:1000,shield:0});Object.assign(s.actors[1],{x:Math.max(3,s.width-3),y:Math.max(3,s.height-3),atk:1,intent:{kind:'wait'}});
+ s.blocks=[{x:1,y:1},{x:2,y:0}];const before=s.objective.spawnIndex;
+ s=R.apply(s,'u',{type:'end'},now);const added=s.actors.filter(a=>a.uid.startsWith('stage5-wave-')&&Number(a.uid.slice(12))>=before);
+ assert.equal(added.length,3);
+ for(const a of added){assert.ok(R.dist(a,s.actors[0])>=2);assert.ok(R.dist(a,s.actors[0])<=4);assert.ok(R.canOccupy(s,a,a));}
+ assert.equal(new Set(added.map(R.key)).size,3);
+ assert.ok(added.some(a=>a.x===0||a.y===0),'legal edge cells should be usable');
 });
