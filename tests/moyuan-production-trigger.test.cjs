@@ -104,3 +104,11 @@ test('eliminating all beasts before end-turn cannot bypass the stage-two prelude
  const answered=R.answer(s,'u',true);assert.equal(answered.status,'active');assert.equal(answered.moyuanPending,undefined);
  const end=R.apply(answered,'u',{type:'end'});assert.equal(end.status,'active');assert.equal(end.moyuanPending,true);assert.equal(end.turn,1);
 });
+
+test('player aftermath has two lines after Moyuan disappears and before settlement',()=>{
+ const M=require('../public/cultivation/moyuan-story-rules.js');
+ assert.equal(M.LINES.aftermath.length,2);
+ const scene=read('public/cultivation/stage2-simulator.js');
+ const finale=scene.slice(scene.indexOf('async function finale()'),scene.indexOf('async function end('));
+ assert.match(finale,/await wait\(T\.depart\);state\.actors=state\.actors\.filter\(a=>a\.uid!==M\.ID\);render\(\);[\s\S]*?await wait\(T\.departFade\);[\s\S]*?await dialogue\('玩家',L\.aftermath\[i\],[\s\S]*?advance\('ready'\);state\.status='finished';[\s\S]*?await saveFormal\(\)/);
+});
