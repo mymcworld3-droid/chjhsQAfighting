@@ -19,7 +19,13 @@ async function main(){
      await page.waitForFunction(()=>document.querySelector('#skill')?.options.length>0);
      await page.selectOption('#school','bow');assert.equal(await page.locator('#skill option').count(),18);
      await page.evaluate(async()=>{
-       const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-sparring-feel-v1');
+       // Observe the actual renderer module used by the entry point, not a stale
+        // query-string version (ES modules with different URLs have different prototypes).
+        const entry=new URL('/cultivation/skill-simulator.js',location.origin);
+        const source=await (await fetch(entry)).text();
+        const specifier=source.match(/from\s+['"](\.\/tactical-renderer\.js(?:\?[^'"]*)?)['"]/)?.[1];
+        if(!specifier)throw Error('Cannot resolve the live tactical renderer import');
+        const {TacticalRenderer}=await import(new URL(specifier,entry).href);
        window.bowFrames=[];window.bowRenderer=null;
        const draw=TacticalRenderer.prototype.drawEffect,update=TacticalRenderer.prototype.update;
        TacticalRenderer.prototype.drawEffect=function(scene,p,above){
