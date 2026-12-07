@@ -2437,7 +2437,7 @@
     a.actions++;if(s.demonRealtime){a.actions=0;a.attacks=0;endsTurn=false;}(s.turnTimeouts||={})[uid]=0;
     // A displacement or the last hit can finish an objective before enemies act.
     if(s.mode==='pve'&&s.trial?.layoutVersion>=3)checkFinished(s);
-    if(endsTurn&&s.status==='active'){
+    if(endsTurn&&s.status==='active'&&s.objective?.type!=='story'){
       log(s,s.mode==='pve'?'妖獸開始行動':a.name+'結束回合','turn',{actor:a.uid,animation:{kind:'turn'}});
       end(s,now);
     }
