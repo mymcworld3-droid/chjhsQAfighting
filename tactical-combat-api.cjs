@@ -549,9 +549,9 @@ async function settle(tx,db,s,userOverrides={}){
     if(cleared){
       const next={...campaign,stage:Math.min(1000000,campaign.stage+1),best:Math.max(campaign.best||0,campaign.stage)};
       patch.tacticalTrialV1=next;s.nextStage=next.stage;
-      // Reserve the encounter only on the authoritative campaign clear.
+      // Record story completion together with the authoritative campaign clear.
       const oldStory=pointer?.moyuanStoryV1;
-      // The encounter belongs to stage two, never the first or a later clear.
+      // Reservation occurs at the first end-turn; settlement marks it completed.
       const moyuanStoryV1=s.moyuanCompletedAtMs?{...oldStory,version:1,sourceRoomId:s.id,stage:2,completedAtMs:s.moyuanCompletedAtMs}:oldStory;
       
       tx.set(db.collection(PLAYERS).doc(a.uid),{...pointer,trial:next,...(moyuanStoryV1?{moyuanStoryV1}:{})});
@@ -1214,7 +1214,7 @@ async function reviewMathIssue(db,uid,input,{review,readReceipt=readSoloReceipt}
 async function moyuanBegin(db,uid,input,now=Date.now()){
  return db.runTransaction(async tx=>{
    const pointerRef=db.collection(PLAYERS).doc(uid),pointer=exists(await tx.get(pointerRef)),progress=pointer?.moyuanStoryV1;
-   if(progress?.completedAtMs)return {seen:true};
+   if(progress?.completedAtMs){const saved=progress.sourceRoomId?exists(await tx.get(db.collection(ROOMS).doc(progress.sourceRoomId))):null;const user=exists(await tx.get(db.collection('users').doc(uid)));return {seen:true,...(saved?{scene:withProgress(saved,uid,user)}:{})};}
    if(progress?.stage!==2||!progress.sourceRoomId||progress.sourceRoomId!==input.sourceRoomId)throw error('沒有待播放的突襲劇情',403);
    const sourceRef=db.collection(ROOMS).doc(progress.sourceRoomId),source=exists(await tx.get(sourceRef));
    if(!source||source.trial?.stage!==2||source.weaponDungeon||source.mode!=='pve'||!source.moyuanPending||!((source.status==='active'&&source.turn===1&&source.moyuanFirstRound)||(source.status==='finished'&&source.winner==='player'&&source.rewarded?.includes(uid))))throw error('尚未到達墨淵突襲劇情',403);
