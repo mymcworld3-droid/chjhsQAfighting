@@ -40,5 +40,5 @@ test('a dodged cast still reaches the actual tactical animation planner with ful
  assert.equal(cast.before.find(a=>a.uid===M.ID).y,1);
  assert.equal(A.plan({...intermediate,revision:18},{...next,revision:19},'p').length,0);
  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage2-simulator.js'),'utf8');
- assert.match(src,/function render\(\{visualOnly=false\}=\{\}\)\{\s*if\(!visualOnly\)state\.revision\+\+/);
+ assert.match(src,/function render\(\{visualOnly=false\}=\{\}\)\{\s*if\(disposed\)return;\s*if\(!visualOnly\)state\.revision\+\+/);
 });
