@@ -1,6 +1,6 @@
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {TacticalRenderer} from './tactical-renderer.js?v=20261202-sparring-feel-v1';
-import './moyuan-story-rules.js?v=9';
+import './moyuan-story-rules.js?v=10';
 import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=4';
 import {composeFemaleWallCG,FEMALE_WALL_ASSETS} from './moyuan-wall-scene.js?v=1';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
