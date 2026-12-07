@@ -7,7 +7,7 @@ import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story
 import {createStoryTextGate} from './story/story-text-gate.js?v=1';
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
 const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES;
-const formal=new URLSearchParams(location.search).get('encounter')==='1';
+const formal=document.body.dataset.trialEncounter==='moyuan'||new URLSearchParams(location.search).get('encounter')==='1';
 const bridge=formal&&window.parent!==window?window.parent.QAMoyuanEncounterBridge?.attach(window):null;
 let UID='stage2-preview-player',formalSaving=false,formalError=false,serverRound=2;
 const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
@@ -54,10 +54,10 @@ function refresh(){
  $('round').textContent='第 '+story.round+' 回合';
  $('actor-status').textContent='體力 '+p.stamina+' / '+R.LIMITS.stamina+' · 出手 '+p.attacks+' / '+R.attackLimit(p);
  $('hp').textContent='生命 '+p.hp+' / '+p.maxHp;
- for(const id of ['move','attack','correct','wrong','skill','end','reset','reset-view','seed','gender'])$(id).disabled=disabled;
- if(story.complete){$('reset').disabled=false;$('seed').disabled=false;$('gender').disabled=false;}
- $('correct').disabled=disabled||p.questions>=R.LIMITS.questions;$('wrong').disabled=$('correct').disabled;
- if(formal){$('wrong').hidden=true;$('correct').textContent='答題充能';$('reset').hidden=story.phase!=='defeated'&&!formalSaving&&!formalError;$('reset').disabled=busy;$('reset').textContent=formalSaving?'重試儲存':'重新挑戰';}
+ for(const id of ['move','attack','correct','wrong','skill','end','reset','reset-view','seed','gender'])if($(id))$(id).disabled=disabled;
+ if(story.complete){$('reset').disabled=false;if($('seed'))$('seed').disabled=false;if($('gender'))$('gender').disabled=false;}
+ $('correct').disabled=disabled||p.questions>=R.LIMITS.questions;if($('wrong'))$('wrong').disabled=$('correct').disabled;
+ if(formal){if($('wrong'))$('wrong').hidden=true;$('correct').textContent='答題充能';$('reset').hidden=story.phase!=='defeated'&&!formalSaving&&!formalError;$('reset').disabled=busy;$('reset').textContent=formalSaving?'重試儲存':'重新挑戰';}
  $('move').setAttribute('aria-pressed',String(mode==='move'));$('attack').setAttribute('aria-pressed',String(mode==='attack'));
 }
 function setMode(m){mode=m;render();}
@@ -397,7 +397,7 @@ async function askFormal(){
 const catalog=globalThis.QAManuals.BOOKS.filter(b=>b.tierRealm==='煉氣').flatMap(b=>b.skills).filter(s=>s.range>0&&['line','slash','cross','area','dash-cleave','cone','pierce','sweep','sword-array'].includes(s.kind));
 $('skill').add(new Option('普通攻擊','basic'));for(const s of catalog)$('skill').add(new Option(s.name,s.id));
 $('skill').onchange=()=>{if(!live())return;if(formal){setMode('attack');return;}const p=hero(),id=$('skill').value;p.manualSkills=id==='basic'?[]:[id];p.manualSkillLevels=id==='basic'?{}:{[id]:20};setMode('attack');};
-$('move').onclick=()=>setMode('move');$('attack').onclick=()=>setMode('attack');$('correct').onclick=()=>charge(true);$('wrong').onclick=()=>charge(false);$('end').onclick=end;$('reset').onclick=reset;$('reset-view').onclick=()=>renderer.resetView();
+$('move').onclick=()=>setMode('move');$('attack').onclick=()=>setMode('attack');$('correct').onclick=()=>charge(true);if($('wrong'))$('wrong').onclick=()=>charge(false);$('end').onclick=end;$('reset').onclick=reset;$('reset-view').onclick=()=>renderer.resetView();
 renderer=new StoryRenderer(canvas,tile,refresh,undefined,undefined,'.');
-if(formal){document.body.classList.add('formal-encounter');$('formal-exit').hidden=false;$('formal-exit').onclick=()=>bridge?.exit();$('reset').hidden=true;$('wrong').hidden=true;void startFormal();}else reset();frame=requestAnimationFrame(drawFX);
+if(formal){document.body.classList.add('formal-encounter');$('formal-exit').hidden=false;$('formal-exit').onclick=()=>bridge?.exit();$('reset').hidden=true;if($('wrong'))$('wrong').hidden=true;void startFormal();}else reset();frame=requestAnimationFrame(drawFX);
 window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(fxTimer);renderer.destroy();clearTimeout(speechTimer);speechGate?.stop();dialogueGate?.stop();},{once:true});
