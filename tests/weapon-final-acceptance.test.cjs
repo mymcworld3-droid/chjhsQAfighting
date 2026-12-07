@@ -25,7 +25,19 @@ async function finishTactical(db,mode,pair,now,round){
  const req={roomId:start.id,revision:raw.revision,requestId:'phase6-'+mode+'-win-'+round,type:'manual',skillId:skill.id,x:mode==='trial'?2:6,y:mode==='trial'?3:2};
  const base=M.expForBeast(stage),clear=2*base;
  const expected={[pair[0]]:base+clear,[pair[1]]:Math.floor(base/2)+clear};
- const [win,replay]=await Promise.all([API.command(db,UID,req,now),API.command(db,UID,req,now)]);
+ let [win,replay]=await Promise.all([API.command(db,UID,req,now),API.command(db,UID,req,now)]);
+ if(win.moyuanFirstRound){
+   // Stage two's weapon kill remains credited, but its stage-clear XP waits
+   // for the real story receipt. This is an accounting test, not a dodge simulation.
+   assert.equal(win.status,'active');assert.deepEqual(win.manualExp[UID],{[pair[0]]:base,[pair[1]]:Math.floor(base/2)});
+   if(!win.moyuanPending)win=await API.command(db,UID,{roomId:win.id,revision:win.revision,requestId:'phase6-story-end-'+round,type:'end'},now);
+   assert.equal(win.moyuanPending,true);assert.equal(win.manualClearExp?.[UID],undefined);
+   const story=await API.moyuanBegin(db,UID,{sourceRoomId:win.id},now);
+   await API.moyuanStep(db,UID,{roomId:story.quizRoomId,round:3},false,now);
+   await API.moyuanStep(db,UID,{roomId:story.quizRoomId,round:4},false,now);
+   win=(await API.moyuanStep(db,UID,{roomId:story.quizRoomId},true,now)).scene;
+   replay=await API.command(db,UID,req,now);
+ }
  assert.equal(win.status,'finished');assert.equal(win.winner,'player');
  assert.deepEqual(win.manualExp[UID],expected);
  assert.deepEqual(win.manualClearExp[UID],{[pair[0]]:clear,[pair[1]]:clear});
