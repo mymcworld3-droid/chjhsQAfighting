@@ -1,9 +1,11 @@
-name: Moyuan native battlefield acceptance
+name: Native story battlefield acceptance
 on:
   push:
     branches: [Online]
     paths:
       - 'public/cultivation/stage2-simulator.js'
+      - 'public/cultivation/stage3-simulator.js'
+      - 'tests/tactical-stage5-near-death.test.cjs'
       - 'public/cultivation/tactical-combat.js'
       - 'public/cultivation/tactical-rules.js'
       - 'public/module-versions.json'
@@ -23,8 +25,10 @@ jobs:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
       - run: npm run check:module-versions
-      - run: node --test tests/moyuan-production-trigger.test.cjs
+      - run: node --test tests/moyuan-production-trigger.test.cjs tests/tactical-stage5-near-death.test.cjs
       - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
       - run: npx playwright install --with-deps chromium webkit
       - run: TACTICAL_MOYUAN_ONLY=1 node scripts/test-tactical-browser.cjs
       - run: BATTLE_BROWSER_ENGINE=webkit TACTICAL_MOYUAN_ONLY=1 node scripts/test-tactical-browser.cjs
+      - run: TACTICAL_SHEN_ONLY=1 node scripts/test-tactical-browser.cjs
+      - run: BATTLE_BROWSER_ENGINE=webkit TACTICAL_SHEN_ONLY=1 node scripts/test-tactical-browser.cjs
