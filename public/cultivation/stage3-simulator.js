@@ -83,12 +83,12 @@ async function finishTurn(previous,wasEscape){
 async function end(){if(!live())return;const previous=state.turn,wasEscape=state.objective.type==='escape';try{state=R.apply(state,UID,{type:'end'});render();await finishTurn(previous,wasEscape);}catch(e){say(e.message);}}
 let sisterCell=null;
 function drawSister(){if(!sisterCell)return;const p=tilePoint(sisterCell),c=renderer.cell;ctx.save();ctx.beginPath();ctx.ellipse(p.x,p.y+c*.18,c*.28,c*.12,0,0,Math.PI*2);ctx.fillStyle='#0005';ctx.fill();ctx.beginPath();ctx.ellipse(p.x,p.y+c*.15,c*.34,c*.2,0,0,Math.PI*2);ctx.strokeStyle='#a2d8c4';ctx.lineWidth=1.5;ctx.stroke();if(art.complete&&art.naturalWidth){const size=c*1.18;ctx.drawImage(art,p.x-size/2,p.y-size*.76,size,size);}else{ctx.fillStyle='#a9f5df';ctx.beginPath();ctx.arc(p.x,p.y,c*.24,0,Math.PI*2);ctx.fill();}ctx.restore();}
-function fxFrame(duration,draw){return new Promise((resolve,reject)=>{const start=performance.now();function tick(now){
+function fxFrame(duration,draw){return new Promise((resolve,reject)=>{const start=performance.now(),cancel=()=>reject(Error('劇情已關閉'));lifetime.signal.addEventListener('abort',cancel,{once:true});function tick(now){
  if(disposed){reject(Error('劇情已關閉'));return;}
  if(native){const r=canvas.getBoundingClientRect(),host=overlay.parentElement.getBoundingClientRect();Object.assign(overlay.style,{left:(r.left-host.left)+'px',top:(r.top-host.top)+'px',width:r.width+'px',height:r.height+'px'});}
  const rect=overlay.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
  if(overlay.width!==w||overlay.height!==h){overlay.width=w;overlay.height=h;}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
- const elapsed=now-start,t=clamp(elapsed/(reduced.matches?120:duration));try{draw(reduced.matches?1:t,rect.width,rect.height);drawSister();}catch(error){reject(error);return;}if(t<1)frame=requestAnimationFrame(tick);else resolve();
+ const elapsed=now-start,t=clamp(elapsed/(reduced.matches?120:duration));try{draw(reduced.matches?1:t,rect.width,rect.height);drawSister();}catch(error){lifetime.signal.removeEventListener('abort',cancel);reject(error);return;}if(t<1)frame=requestAnimationFrame(tick);else{lifetime.signal.removeEventListener('abort',cancel);resolve();}
  }frame=requestAnimationFrame(tick);});}
 function beam(a,b,alpha,width){ctx.save();ctx.globalAlpha=Math.max(0,alpha);ctx.lineCap='round';ctx.shadowBlur=16;ctx.shadowColor='#72f5ce';
  for(const [w,color] of [[width,'#36bfa4'],[width*.4,'#b8ffea'],[width*.12,'#ffffff']]){ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,w);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}ctx.restore();}
@@ -201,7 +201,7 @@ if(encounter){
  void (encounter.kind==='opening'?opening().then(()=>encounter.complete()):rescue()).catch(error=>{console.error(error);encounter.fail();});
 }else if(formal){const controls=document.querySelector('.controls');if(controls)controls.hidden=true;say('正式劇情未取得戰場資料。');}else reset();
 }
- const destroy=()=>{if(disposed)return;disposed=true;lifetime.abort();gate?.stop();nextLine=null;cancelAnimationFrame(frame);renderer.storyActorPose=null;ctx.clearRect(0,0,overlay.width,overlay.height);if(!native)renderer.destroy();};
+ const destroy=()=>{if(disposed)return;disposed=true;lifetime.abort();gate?.stop();nextLine=null;style.remove();cancelAnimationFrame(frame);renderer.storyActorPose=null;ctx.clearRect(0,0,overlay.width,overlay.height);if(!native)renderer.destroy();};
  if(!native)window.addEventListener('pagehide',destroy,{once:true});
  return {async start(){if(!native||disposed)return;try{if(encounter.kind==='opening'){await opening();if(!disposed)encounter.complete();}else{await rescue();}}catch(error){if(!disposed){console.error(error);encounter.fail(error);}}},destroy};
 }
