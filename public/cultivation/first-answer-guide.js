@@ -176,7 +176,8 @@
     // Requiring its now-gone button would strand returning new players.
     const battleVisible=visible(document.querySelector('#tactical-combat'));
     const nextStage=Number(window.getCurrentUserData?.()?.tacticalTrialV1?.stage||0);
-    if(resume&&!battleVisible&&(step===9||(step===8&&nextStage>=2)))step=10;
+    if(!battleVisible&&previous?.status==='pending'&&nextStage>=2&&step<10)step=10;
+    else if(resume&&!battleVisible&&step===9)step=10;
     persist('pending');
     timer = setInterval(tick, 160);
     tick();
