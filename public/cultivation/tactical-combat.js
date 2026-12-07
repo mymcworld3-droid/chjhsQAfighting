@@ -112,16 +112,17 @@ async function launchMoyuanEncounter(){
   const current=()=>moyuanEncounter===session&&valid(e,account);
   let quizRoomId='';
   const call=async(path,body)=>{if(!current())throw Error('劇情已關閉');const result=await api(path,body);if(!current())throw Error('劇情已關閉');return result;};
-  function finish(){
+  function finish(next){
     if(!current())return;
-    source.moyuanPending=false;removeMoyuanEncounter();hideModal();destroyRenderer();paint();
+    if(!next||next.status!=='finished'||next.moyuanPending)throw Error('尚未取得正式通關紀錄');
+    removeMoyuanEncounter();hideModal();destroyRenderer();accept(next,++op);
   }
   const bridge={
-    async begin(){const {state:result}=await call('/api/tactical/moyuan/begin',{sourceRoomId:key});if(result.seen){finish();return null;}quizRoomId=result.quizRoomId;return result.scene;},
+    async begin(){const {state:result}=await call('/api/tactical/moyuan/begin',{sourceRoomId:key});if(result.seen){finish(result.scene||(await call('/api/tactical/state?mode=pve',{})).state);return null;}quizRoomId=result.quizRoomId;return result.scene;},
     async question(){return (await call('/api/generate-quiz',{quizMode:'tactical',roomId:quizRoomId,batchSlot:0})).tacticalQuestion;},
     async answer(questionId,choice,timeTaken){const {state:result}=await call('/api/tactical/answer',{roomId:quizRoomId,questionId,choice,timeTaken});applyProgress(result);return result.review;},
     async round(round){await call('/api/tactical/moyuan/round',{roomId:quizRoomId,round});},
-    async complete(){await call('/api/tactical/moyuan/complete',{roomId:quizRoomId});finish();}
+    async complete(){const {state:result}=await call('/api/tactical/moyuan/complete',{roomId:quizRoomId});finish(result.scene);}
   };
   // Use the same modal, question markup and math typesetting as trial combat.
   // The dedicated story receipt room, not the settled battle, verifies answers.
@@ -148,7 +149,7 @@ async function launchMoyuanEncounter(){
   // While the script is loading, keep controls locked without replacing the board.
   notice('劇情載入中…');updateControls();
   try{
-    const {createMoyuanEncounter}=await import('./stage2-simulator.js?v=20261207-native-story');
+    const {createMoyuanEncounter}=await import('./stage2-simulator.js?v=20261207-first-round-story');
     if(!current())return;
     session.controller=createMoyuanEncounter({
       bridge,canvas,renderer,elements:{'story-fx':overlay,'speech':speech,'story-modal':dialogue,'portrait':dialogue.querySelector('img')},
@@ -213,7 +214,7 @@ function syncEquippedAttack(hero=myActor()){
   }
   return skills;
 }
-const myAction=()=>(!moyuanEncounter||(!modalOpen&&moyuanEncounter.controller?.live()))&&state?.status==='active'&&(isRealtimeSparring()?Date.now()+clockOffset<state.deadlineMs&&myActor()?.hp>0:state.turnUid===uid&&(!state.quizRound||state.phase==='action'));
+const myAction=()=>!state?.moyuanPending&&(!moyuanEncounter||(!modalOpen&&moyuanEncounter.controller?.live()))&&state?.status==='active'&&(isRealtimeSparring()?Date.now()+clockOffset<state.deadlineMs&&myActor()?.hp>0:state.turnUid===uid&&(!state.quizRound||state.phase==='action'));
 function canQuestion(){if(moyuanEncounter)return !modalOpen&&!!moyuanEncounter.controller?.live()&&myActor()?.questions<R.LIMITS.questions&&myActor()?.stamina<R.LIMITS.stamina;if(state?.sparringRealtime||state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
 
 async function api(path,body,signal){
@@ -1177,6 +1178,7 @@ function buildGame(){
   }},()=>{
     if(!opened||!state||!renderer)return;updateControls();
     if(moyuanEncounter)return;
+    if(!renderer.isSettling&&!modalOpen&&maybeLaunchMoyuan())return;
     if(!renderer.isSettling&&state.status==='finished'&&!modalOpen){if(isSparring())sparringResult();else resultDialog();}
     else if(!renderer.isAnimating&&!modalOpen&&state.quizRound)schedule();
     else if(!renderer.isAnimating&&!renderer.isSettling&&!modalOpen&&bossTransitionPending)maybeAnnounceBoss();
@@ -1270,7 +1272,7 @@ function paint({preserveModal=false}={}){
       objective.type==='transport'?(objective.carrying?`${label} · 將靈物送至交付點`:`${label} · 先取得靈物`):
       objective.type==='defense'?`鎮守 · ${objective.completedRounds} / ${objective.rounds} 回合 · 靈陣 ${objective.hp} / ${objective.maxHp}`:
       objective.type==='sealing'?`封印 · ${objective.points.filter(p=>p.activated).length} / ${objective.points.length} 陣眼${state.trial?.layoutVersion===4?' · 攻擊陣眼'+(sealEffects?' · '+sealEffects:''):''}`:
-      objective.type==='story'?'墨淵突襲 · 設法生存':
+      objective.type==='story'?'墨淵突襲 · 設法生存':state.moyuanFirstRound?'第一回合 · 自由行動後結束回合':
       objective.type==='escape'?'絕境求生 · 盡力抵抗獸群':
       objective.type==='boss'?'首領 · 擊敗大型靈獸':`討伐 · 剩餘 ${living} 隻靈獸`;
     objectiveNode.textContent=objective.completed&&objective.type!=='escape'&&!state.weaponDungeon&&!me.answered?'目標完成 · 請先作答一題':text;
@@ -1302,6 +1304,7 @@ function paint({preserveModal=false}={}){
   }
   // Resume/open through room-state polling also prefetches before any click.
   if(moyuanEncounter)return;
+  if(state.moyuanPending&&!renderer.isSettling&&!modalOpen&&maybeLaunchMoyuan())return;
   if(!modalOpen&&!isSparring())preloadTacticalQuestions();
   if(state.status==='finished'&&!renderer.isSettling&&!modalOpen){if(isSparring())sparringResult();else resultDialog();}
   else if(state.mode==='pve'&&state.newEnemies?.length)showEnemyIntro();
@@ -1458,6 +1461,7 @@ function updateControls(){
 function updateClock(){
   if(!opened||!state)return;
   if(getMainUser()?.uid!==uid){state=null;close();return;}
+  if(state.moyuanPending&&!moyuanEncounter){$('[data-turn]').textContent='第 1 回合結束 · 靈獸異動';return;}
   if(moyuanEncounter){$('[data-turn]').textContent=moyuanEncounter.phase==='loading'||!moyuanEncounter.phase||['normal','entrance'].includes(moyuanEncounter.phase)?'墨淵突襲 · 劇情演出':moyuanEncounter.phase==='defeated'?'挑戰失敗':'第 '+(moyuanEncounter.round||state.turn)+' 回合 · 墨淵突襲';return;}
   if(isDemonDomain()){$('[data-turn]').textContent=state.status==='finished'?'探索結束':globalThis.QADemonDomain.inSafeZone(state,myActor())?'安全區 · 重生點':'自由探索 · 靈獸會重生 · 自動回體';return;}
   if(isRealtimeSparring()){$('[data-turn]').textContent=state.status==='finished'?'戰鬥結束':'即時切磋 · 剩 '+Math.max(0,Math.ceil((state.deadlineMs-Date.now()-clockOffset)/1000))+' 秒';return;}
@@ -1599,9 +1603,14 @@ async function retryWeaponDungeon(){
   const info=state.weaponDungeon;
   await open('weapon-dungeon',{dungeonId:info.id||'peak-stone',difficulty:info.difficulty,retryFromRoomId:state.id});
 }
+function maybeLaunchMoyuan(){
+  if(battleChannel!=='pve'||state?.mode!=='pve'||state.weaponDungeon||state.trial?.stage!==2||!state.moyuanPending||newbieGuideActive())return false;
+  if(!renderer||renderer.isSettling||modalOpen)return false;
+  void launchMoyuanEncounter();return true;
+}
 function resultDialog(){
   if(battleChannel==='pve'&&state?.trial?.stage===5&&state.objective?.stage5Rescue&&state.objective.type==='escape'&&state.objective.completed&&state.status==='finished'&&state.winner==='player'&&!shenWatchedRooms.has(shenRoomKey(state))){if(state.rewarded?.includes(uid))launchShenEncounter();return;}
-  if(battleChannel==='pve'&&state?.mode==='pve'&&!state.weaponDungeon&&state.status==='finished'&&state.winner==='player'&&state.trial?.stage===2&&state.rewarded?.includes(uid)&&state.moyuanPending&&!newbieGuideActive()){launchMoyuanEncounter();return;}
+  if(maybeLaunchMoyuan())return;
   clearLiveManualXp();
   if(isDemonDomain()&&!R.alive(myActor())){
     if(renderer?.isSettling)return;
@@ -1736,6 +1745,7 @@ async function start(code=''){
 }
 async function sync(){if(moyuanEncounter||shenFrame)return;if(isSparring())return refreshSparring();if(isDemonDomain())return;await task(async()=>{const result=await api('/api/tactical/state?mode='+battleChannel);return result.state;});}
 async function send(command){
+  if(state?.moyuanPending&&!moyuanEncounter)return;
   if(moyuanEncounter){if(command.type==='leave'){close();return;}if(!modalOpen&&moyuanEncounter.controller?.live())await moyuanEncounter.controller.command(command);return;}
   if(isSparring()){
     if(command.type==='leave'){close();return;}
