@@ -5,12 +5,15 @@ import {drawMoyuanEntrance,entranceTiming} from './moyuan-entrance-fx.js?v=4';
 import {composeFemaleWallCG,FEMALE_WALL_ASSETS} from './moyuan-wall-scene.js?v=1';
 import {storyDialogueStyles,storyDialogueMarkup,storySpeechMarkup} from './story/story-dialogue.js?v=1';
 import {createStoryTextGate} from './story/story-text-gate.js?v=1';
+export function createMoyuanEncounter(native=null){
+let disposed=false;
+const events=new AbortController();
 const storyStyle=document.createElement('style');storyStyle.textContent=storyDialogueStyles('#story-modal')+storyDialogueStyles('#speech');document.head.append(storyStyle);
 const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES;
-const formal=document.body.dataset.trialEncounter==='moyuan'||new URLSearchParams(location.search).get('encounter')==='1';
-const bridge=formal&&window.parent!==window?window.parent.QAMoyuanEncounterBridge?.attach(window):null;
+const formal=!!native||document.body.dataset.trialEncounter==='moyuan'||new URLSearchParams(location.search).get('encounter')==='1';
+const bridge=native?.bridge||(formal&&window.parent!==window?window.parent.QAMoyuanEncounterBridge?.attach(window):null);
 let UID='stage2-preview-player',formalSaving=false,formalError=false,serverRound=2;
-const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
+const $=id=>native?.elements?.[id]||document.getElementById(id),canvas=native?.canvas||$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
 const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-map/players/moyuan.webp',cg='./assets/story/characters/moyuan-wall.webp',cgFemale='./assets/story/characters/moyuan-wall-female.webp',cgJade='./assets/story/characters/moyuan-jade-closeup.webp',cgRecognition='./assets/story/characters/moyuan-recognition-closeup.webp';
 const images={};function load(src){if(images[src])return images[src];const im=new Image();im.decoding='async';im.src=src;images[src]=im;return im;}
 load(portrait);load(sprite);load(cg);load(cgFemale);load('./assets/story/characters/player-male-determined.png');load(FEMALE_WALL_ASSETS.female);load(cgJade);load(cgRecognition);
@@ -30,11 +33,11 @@ async function wallCGFor(gender){
 }
 let state,story,busy=false,mode='move',facing=null,renderer,fx=[],frame=0,fxTimer=0,speechTimer=0,dialogueResolve=null,dialogueGate=null,speechGate=null,serial=0;
 const hero=()=>state.actors.find(a=>a.uid===UID),boss=()=>state.actors.find(a=>a.uid===M.ID);
-const live=()=>!busy&&!formalError&&!!story&&!story.complete&&state?.status==='active'&&!renderer?.isAnimating;
-const say=text=>{$('message').textContent=text||'';};
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const live=()=>!disposed&&!busy&&!formalError&&!!story&&!story.complete&&state?.status==='active'&&!renderer?.isAnimating;
+const say=text=>{if(disposed)return;if(native)native.notice(text||'');else $('message').textContent=text||'';};
+const wait=ms=>new Promise((resolve,reject)=>setTimeout(()=>disposed?reject(Error('劇情已關閉')):resolve(),ms));
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
-const anim=(ms,step)=>new Promise(resolve=>{if(reduce.matches){step(1);resolve();return;}const start=performance.now();function tick(t){const p=Math.min(1,(t-start)/ms);step(p);if(p<1)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});
+const anim=(ms,step)=>new Promise((resolve,reject)=>{if(disposed)return reject(Error('劇情已關閉'));if(reduce.matches){step(1);resolve();return;}const start=performance.now();function tick(t){if(disposed)return reject(Error('劇情已關閉'));const p=Math.min(1,(t-start)/ms);step(p);if(p<1)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});
 const playerArt=()=> './assets/story/characters/player-'+hero().gender+'-determined.png';
 class StoryRenderer extends TacticalRenderer{
  sprite(id,sx,sy,sw,sh,x,y,w,h){
@@ -46,10 +49,15 @@ class StoryRenderer extends TacticalRenderer{
  }
 }
 function render({visualOnly=false}={}){
- if(!visualOnly)state.revision++;renderer.update(state,UID,mode==='attack'?($('skill').value==='basic'?'attack':'manual:'+$('skill').value):'move',null);
+ if(disposed)return;
+ if(!visualOnly)state.revision++;
+ if(native){native.render(state);refresh();return;}
+ renderer.update(state,UID,mode==='attack'?($('skill').value==='basic'?'attack':'manual:'+$('skill').value):'move',null);
  refresh();
 }
 function refresh(){
+ if(disposed)return;
+ if(native){native.refresh({phase:story?.phase,round:story?.round,ready:live(),retry:!busy&&(formalSaving||formalError||story?.phase==='defeated'),saving:formalSaving});return;}
  if(!state)return;const p=hero(),disabled=!live();
  $('round').textContent=formal&&['normal','entrance'].includes(story.phase)?'墨淵突襲 · 劇情開始':formal&&story.phase==='defeated'?'挑戰失敗':'第 '+story.round+' 回合';
  $('actor-status').textContent='體力 '+p.stamina+' / '+R.LIMITS.stamina+' · 出手 '+p.attacks+' / '+R.attackLimit(p);
@@ -61,7 +69,7 @@ function refresh(){
  $('move').setAttribute('aria-pressed',String(mode==='move'));$('attack').setAttribute('aria-pressed',String(mode==='attack'));
 }
 function setMode(m){mode=m;render();}
-function newRound(){const p=hero();Object.assign(p,{turns:story.round,questions:0,attacks:0,actions:0,guard:0,slow:0,stamina:p.stamina,counter:0});state.turn=story.round;state.turnUid=UID;state.status='active';state.winner=null;state.finishReason='';mode='move';render();}
+function newRound(){const p=hero();Object.assign(p,{turns:story.round,questions:0,attacks:0,actions:0,guard:0,slow:0,stamina:p.stamina,counter:0});state.turn=story.round;state.turnUid=UID;state.status='active';state.winner=null;state.finishReason='';mode='move';native?.resetAction();render();}
 function reset(){
  if(formal){void startFormal();return;}
  if(busy||dialogueResolve)return;
@@ -70,6 +78,7 @@ function reset(){
  $('stage-title').textContent=state.trial.title;state.turnUid=UID;mode='move';$('skill').value='basic';say('');render();renderer.resetView();
 }
 function speech(line){
+ if(disposed)return;
  clearTimeout(speechTimer);speechGate?.stop();
  const bubble=$('speech');bubble.innerHTML=storySpeechMarkup('？？','');bubble.hidden=false;
  const text=bubble.querySelector('.story-text');text.setAttribute('aria-label',line);text.setAttribute('aria-live','off');
@@ -78,7 +87,9 @@ function speech(line){
  speechGate.play(line);
 }
 function dialogue(who,line,art=who==='玩家'?playerArt():portrait,isCG=false,{index=1,total=1}={}){
- return new Promise(resolve=>{
+ return new Promise((resolve,reject)=>{
+   if(disposed)return reject(Error('劇情已關閉'));
+   const onAbort=()=>reject(Error('劇情已關閉'));events.signal.addEventListener('abort',onAbort,{once:true});
    const modal=$('story-modal');modal.className='story-modal'+(who==='玩家'?' player':'')+(isCG?' cg':'');
    modal.querySelector('.story-dialogue')?.remove();
    modal.insertAdjacentHTML('beforeend',storyDialogueMarkup({speaker:who,text:'',index,total,nextLabel:index<total?'下一句':'繼續',hint:'請閱讀劇情…'}));
@@ -95,7 +106,7 @@ function dialogue(who,line,art=who==='玩家'?playerArt():portrait,isCG=false,{i
      if(phase==='ready')next.focus({preventScroll:true});
    }});
    modal.hidden=false;renderer.setPaused(true);
-   dialogueResolve=()=>{if(!dialogueGate?.consume())return;dialogueResolve=null;dialogueGate=null;modal.hidden=true;renderer.setPaused(false);resolve();};
+   dialogueResolve=()=>{if(!dialogueGate?.consume())return;dialogueResolve=null;dialogueGate=null;modal.hidden=true;renderer.setPaused(false);events.signal.removeEventListener('abort',onAbort);resolve();};
    next.onclick=()=>dialogueResolve?.();
    if(line)revealDialogueLine(line);else dialogueGate.waitForLine();
  });
@@ -110,8 +121,8 @@ document.addEventListener('keydown',event=>{
  // Intercept even on the focused next button, preventing native auto-repeat.
  event.preventDefault();event.stopImmediatePropagation();
  if(!event.repeat&&!event.isComposing)dialogueResolve?.();
-},true);
-document.addEventListener('keyup',event=>{if(dialogueResolve&&['Enter',' '].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();}},true);
+},{capture:true,signal:events.signal});
+document.addEventListener('keyup',event=>{if(dialogueResolve&&['Enter',' '].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();}},{capture:true,signal:events.signal});
 function preserveActive(){if(!story.complete){state.status='active';state.winner=null;state.finishReason='';if(state.objective)state.objective.completed=false;}}
 function advance(signal){story=M.transition(story,signal);}
 function tilePoint(p){return {x:renderer.ox+(p.x+.5)*renderer.cell,y:renderer.oy+(p.y+.5)*renderer.cell};}
@@ -123,7 +134,10 @@ function blackSilhouette(){const im=images[sprite];if(!ready(im))return null;if(
 function shadowMist(x,y,r,a){const g=ctx.createRadialGradient(x,y,0,x,y,Math.max(1,r));g.addColorStop(0,'rgba(3,2,5,'+a+')');g.addColorStop(.48,'rgba(15,12,20,'+a*.85+')');g.addColorStop(1,'rgba(22,18,29,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
 function blade(x,y,angle,length,opacity){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=opacity;const w=length*.075;ctx.fillStyle='#17131d';ctx.strokeStyle='#a69baa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-length*.48,-w);ctx.lineTo(length*.34,-w*.55);ctx.lineTo(length*.53,0);ctx.lineTo(length*.34,w*.55);ctx.lineTo(-length*.48,w);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#6c2d3a';ctx.fillRect(-length*.43,-.8,length*.77,1.6);ctx.fillStyle='#25212b';ctx.fillRect(-length*.55,-w*2,length*.06,w*4);ctx.fillRect(-length*.75,-w*.55,length*.21,w*1.1);ctx.restore();}
 function drawFX(now){
- fxTimer=0;const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(overlay.width!==Math.round(r.width*dpr)||overlay.height!==Math.round(r.height*dpr)){overlay.width=Math.round(r.width*dpr);overlay.height=Math.round(r.height*dpr);}
+ if(disposed)return;
+ fxTimer=0;const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ if(native){const parent=overlay.offsetParent?.getBoundingClientRect();if(parent){overlay.style.left=(r.left-parent.left)+'px';overlay.style.top=(r.top-parent.top)+'px';overlay.style.width=r.width+'px';overlay.style.height=r.height+'px';}}
+ if(overlay.width!==Math.round(r.width*dpr)||overlay.height!==Math.round(r.height*dpr)){overlay.width=Math.round(r.width*dpr);overlay.height=Math.round(r.height*dpr);}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);
  if(!renderer?.cell||!state){frame=requestAnimationFrame(drawFX);return;}
  const c=renderer.cell;
@@ -309,17 +323,17 @@ async function finale(){
 async function end(){
  if(!live())return;busy=true;refresh();say('');
  try{if(formal)await syncFormalRound();advance('end');if(story.phase==='entrance')await entrance();else if(story.phase==='cross')await cross();else if(story.phase==='swords')await swords();else if(story.phase==='final')await finale();}
- catch(e){say('演出中斷：'+e.message+'。請重新載入此頁重試。');console.error(e);}finally{busy=false;refresh();}
+ catch(e){if(!disposed){formalError=formal;say('演出中斷：'+e.message+'。請重新挑戰。');console.error(e);}}finally{busy=false;refresh();}
 }
 function charge(correct){if(!live())return;if(formal){void askFormal();return;}try{state=R.answer(state,UID,correct);preserveActive();render();if(!correct&&boss())speech(L.wrong);say('');}catch(e){say(e.message);}}
 function checkRun(old){if(!boss()||story.runSpoken)return;const h=hero();const outside=story.phase==='r3'&&story.warning&&M.swordThreat(state,story.warning,old)&&!M.swordThreat(state,story.warning,h);const far=story.phase==='r4'&&M.square(h,boss())>M.square(old,boss());if(outside||far){story.runSpoken=true;speech(L.run);}}
-async function tile(p){
+async function tile(p,requested=null){
  if(!live())return;const h=hero(),old=M.point(h),before=boss()&&structuredClone(boss()),eventIds=new Set(state.events.map(e=>e.id));
  try{
-  if(mode==='move'){
+  if(requested?.type==='move'||(!requested&&mode==='move')){
    state=R.apply(state,UID,{type:'move',...p});preserveActive();const delta={x:Math.sign(hero().x-old.x),y:Math.sign(hero().y-old.y)};if(delta.x||delta.y)facing=delta;render();checkRun(old);say('');return;
   }
-  const id=$('skill').value,command=id==='basic'?{type:'attack',...p}:{type:'manual',skillId:id,...p};
+  const id=native?null:$('skill').value,command=requested||(id==='basic'?{type:'attack',...p}:{type:'manual',skillId:id,...p});
   // Resolve the legal command once, privately, so resource costs and cast geometry remain intact.
   const next=R.apply(state,UID,command),newEvents=next.events.filter(e=>!eventIds.has(e.id));
   if(before){
@@ -352,7 +366,7 @@ async function startFormal(){
  if(!bridge){say('請從問道試煉進入。');return;}
  busy=true;formalError=false;
  try{
-  const source=await bridge.begin();if(!source)return;
+  const source=await bridge.begin();if(disposed||!source)return;
   if(source.trial?.stage!==2)throw Error('第二關劇情資料不正確，請返回宗門重新進入。');
   const player=source.actors.find(a=>!a.bot);if(!player)throw Error('未找到玩家');
   UID=player.uid;story=M.create();facing=null;fx=[];serverRound=2;state=structuredClone(source);
@@ -360,19 +374,30 @@ async function startFormal(){
   Object.assign(state,{status:'active',winner:null,finishReason:'',turnUid:UID,turn:1,events:[],effects:[],objective:{type:'story',completed:false},newEnemies:[]});
   delete state.bowState;delete state.weaponObjects;delete state.pveMetrics;
   Object.assign(hero(),{actions:0,attacks:0,questions:0,guard:0,counter:0,slow:0});
+  if(!native){
   $('stage-title').textContent=source.trial?.title||'第 '+source.trial?.stage+' 關';
   const title='問道試煉 · 第 2 關';document.title=title;document.querySelector('.brand h1').textContent=title;
   const choices=$('skill');choices.replaceChildren();
   for(const id of hero().manualSkills||[]){const skill=R.manualSkillFor(hero(),id);if(skill)choices.add(new Option(skill.name,id));}
   if(!choices.options.length)choices.add(new Option('普通攻擊','basic'));
-  mode='move';say('');advance('end');render();renderer.resetView();
+  }
+  mode='move';native?.resetAction();say('');advance('end');render();if(!native)renderer.resetView();
   await entrance();
  }catch(e){formalError=true;say(e.message||'劇情暫時無法載入');console.error(e);}
- finally{busy=false;refresh();if(formalError){$('reset').hidden=false;$('reset').disabled=false;}}
+ finally{busy=false;refresh();if(!native&&!disposed&&formalError){$('reset').hidden=false;$('reset').disabled=false;}}
 }
 async function askFormal(){
  if(!live()||!bridge)return;
  busy=true;refresh();
+ if(native){
+   try{await syncFormalRound();const q=await bridge.question(),started=performance.now();if(disposed)return;
+     const i=await native.choose(q);if(disposed||i==null)return;
+     const review=await bridge.answer(q.id,i,(performance.now()-started)/1000);if(disposed)return;
+     state=R.answer(state,UID,review.correct);preserveActive();render();
+     await native.review(q,review);if(!disposed&&!review.correct&&boss())speech(L.wrong);
+   }catch(e){say(e.message);}finally{if(!disposed){busy=false;refresh();}}
+   return;
+ }
  const panel=$('formal-quiz'),question=$('formal-question'),options=$('formal-options'),next=$('formal-next');
  panel.hidden=false;question.textContent='正在取得題目…';options.replaceChildren();next.hidden=true;renderer.setPaused(true);
  try{
@@ -395,10 +420,25 @@ async function askFormal(){
   }
  }catch(e){question.textContent=e.message;next.hidden=false;next.onclick=()=>{panel.hidden=true;renderer.setPaused(false);busy=false;refresh();};}
 }
+let originalSprite;
+if(native){
+ renderer=native.renderer;originalSprite=renderer.sprite;
+ renderer.sprite=function(id,sx,sy,sw,sh,x,y,w,h){
+   if(id==='monsters'&&this.state?.actors?.some(a=>a.uid===M.ID)){const im=images[sprite];if(ready(im)){this.ctx.drawImage(im,x,y,w,h);return true;}return false;}
+   return originalSprite.call(this,id,sx,sy,sw,sh,x,y,w,h);
+ };
+}else{
 const catalog=globalThis.QAManuals.BOOKS.filter(b=>b.tierRealm==='煉氣').flatMap(b=>b.skills).filter(s=>s.range>0&&['line','slash','cross','area','dash-cleave','cone','pierce','sweep','sword-array'].includes(s.kind));
 $('skill').add(new Option('普通攻擊','basic'));for(const s of catalog)$('skill').add(new Option(s.name,s.id));
 $('skill').onchange=()=>{if(!live())return;if(formal){setMode('attack');return;}const p=hero(),id=$('skill').value;p.manualSkills=id==='basic'?[]:[id];p.manualSkillLevels=id==='basic'?{}:{[id]:20};setMode('attack');};
 $('move').onclick=()=>setMode('move');$('attack').onclick=()=>setMode('attack');$('correct').onclick=()=>charge(true);if($('wrong'))$('wrong').onclick=()=>charge(false);$('end').onclick=end;$('reset').onclick=reset;$('reset-view').onclick=()=>renderer.resetView();
 renderer=new StoryRenderer(canvas,tile,refresh,undefined,undefined,'.');
-if(formal){document.body.classList.add('formal-encounter');$('formal-exit').hidden=false;$('formal-exit').onclick=()=>bridge?.exit();$('reset').hidden=true;if($('wrong'))$('wrong').hidden=true;void startFormal();}else reset();frame=requestAnimationFrame(drawFX);
-window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(fxTimer);renderer.destroy();clearTimeout(speechTimer);speechGate?.stop();dialogueGate?.stop();},{once:true});
+if(formal){document.body.classList.add('formal-encounter');$('formal-exit').hidden=false;$('formal-exit').onclick=()=>bridge?.exit();$('reset').hidden=true;if($('wrong'))$('wrong').hidden=true;void startFormal();}else reset();
+}
+frame=requestAnimationFrame(drawFX);
+const destroy=()=>{if(disposed)return;disposed=true;events.abort();cancelAnimationFrame(frame);clearTimeout(fxTimer);clearTimeout(speechTimer);speechGate?.stop();dialogueGate?.stop();storyStyle.remove();if(native){renderer.sprite=originalSprite;renderer.setPaused(false);}else renderer.destroy();};
+if(!native)window.addEventListener('pagehide',destroy,{once:true});
+return {start:startFormal,live,command:cmd=>cmd.type==='end'?end():tile({x:cmd.x,y:cmd.y},cmd),question:askFormal,destroy};
+}
+// The standalone preview is deliberately independent of the real battle shell.
+if(document.getElementById('battle')&&document.getElementById('story-fx')&&!document.getElementById('tactical-combat'))createMoyuanEncounter();
