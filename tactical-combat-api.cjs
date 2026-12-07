@@ -498,7 +498,10 @@ async function upgradeManual(db,uid,input){
     if(expectedGold!==quote.gold)throw error('升級費用已更新，請先同步功法',409);
     if(gold<quote.gold)throw error('靈石不足');
     book.exp=quote.targetExp;
-    tx.set(manualRef,state);tx.update(userRef,{'stats.gold':gold-quote.gold});
+    // Only successful paid level upgrades count. Retried receipts, failed
+    // purchases and passive combat EXP must never advance this path task.
+    const questProgress=recordEvent(user.questProgress,'weaponUpgrade');
+    tx.set(manualRef,state);tx.update(userRef,{'stats.gold':gold-quote.gold,questProgress});
     return manualResponse(state,user,gold-quote.gold);
   });
 }
