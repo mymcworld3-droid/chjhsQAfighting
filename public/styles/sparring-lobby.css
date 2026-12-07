@@ -215,3 +215,95 @@
   #sparring-lobby [data-sp-room-expiry]{margin-left:0;flex-basis:100%}
   #sparring-lobby .sp-room-primary[data-waiting="true"]>button:not([data-sp="room-friends"]){flex:1 1 90px}
 }
+
+/* Immersive duel hall: the original game scene art, not a stack of dashboard cards.
+   This is an in-flow page; all actual room/match actions keep their existing states. */
+#sparring-lobby{
+  --sp-gold:#e9cc8f;--sp-ink:#142329;--sp-line:#d2b78155;
+  isolation:isolate;border:0;border-radius:0;
+  background:linear-gradient(180deg,#14272d88 0%,#142329dc 45%,#111c22fa 100%),url('/assets/scenes/mountains-landscape-ai.webp') center/cover no-repeat;
+}
+#sparring-lobby .sp-header{background:#101e24b8;border-bottom:1px solid var(--sp-line);padding-block:9px}
+#sparring-lobby .sp-header h2{font-size:clamp(20px,3.5cqw,28px);letter-spacing:.1em;color:#f2dba9;text-shadow:0 2px 8px #101819}
+#sparring-lobby .sp-tabs{background:#101d24bb;gap:8px;border-bottom:1px solid #cfb77b36}
+#sparring-lobby .sp-tabs button[aria-pressed="true"]{background:linear-gradient(0deg,#d4b67725,transparent);color:#ffe0a0;border-bottom:2px solid #e3c182;text-shadow:0 0 10px #c7a05e66}
+#sparring-lobby .sp-content{padding:clamp(10px,2.2cqw,22px);scrollbar-color:#a68d5d65 transparent}
+#sparring-lobby .sp-duel-banner{
+  position:relative;isolation:isolate;display:flex;align-items:center;gap:clamp(10px,3cqw,24px);
+  min-width:0;padding:clamp(10px,2.5cqw,22px);border-block:1px solid #d5ba7a70;
+  background:linear-gradient(105deg,#0e1b23c9,#28424799 55%,#14242ba0);
+  box-shadow:inset 0 0 28px #07141955;
+}
+#sparring-lobby .sp-duel-banner::before,#sparring-lobby .sp-duel-banner::after{
+  content:"";position:absolute;pointer-events:none;width:13px;height:13px;border-color:#edcc86;border-style:solid;
+}
+#sparring-lobby .sp-duel-banner::before{top:0;left:0;border-width:2px 0 0 2px}
+#sparring-lobby .sp-duel-banner::after{bottom:0;right:0;border-width:0 2px 2px 0}
+#sparring-lobby .sp-banner-sigil{width:clamp(68px,19cqw,112px);height:auto;flex:none;color:#e4c88b;filter:drop-shadow(0 0 12px #e3c17b46)}
+#sparring-lobby .sp-banner-copy{min-width:0;display:grid;gap:5px}
+#sparring-lobby .sp-banner-kicker{font:600 11px/1.3 sans-serif;letter-spacing:.15em;color:#dfcaa1}
+#sparring-lobby .sp-duel-banner h3{font:700 clamp(25px,7cqw,43px)/1.2 "Noto Serif TC",serif;letter-spacing:.1em;color:#ffdfa0;text-shadow:0 2px 8px #101a21}
+#sparring-lobby .sp-duel-banner p{font-size:12px;color:#e0d4bd;line-height:1.45}
+#sparring-lobby .sp-section-title,#sparring-lobby .sp-card-head h3,#sparring-lobby .sp-join-card h3{padding-inline-start:9px;border-inline-start:2px solid #c9a76a}
+#sparring-lobby .sp-match-card{gap:10px}
+#sparring-lobby .sp-action-main{border-radius:3px;min-height:58px;transition:filter .12s,transform .12s}
+#sparring-lobby .sp-action-main:active:not(:disabled){transform:translateY(1px);filter:brightness(1.12)}
+#sparring-lobby [data-sp="quick"]{color:#292216;background:linear-gradient(110deg,#efdbaa,#cba567);border:1px solid #ffe3aa;box-shadow:inset 0 1px #fff5d2aa,0 3px 12px #070e1680}
+#sparring-lobby [data-sp="quick"] strong{font-size:17px;letter-spacing:.08em}
+#sparring-lobby [data-sp="create"]{background:linear-gradient(110deg,#29444c,#182b34);color:#f0dfbb;border-color:#bda67570;box-shadow:inset 0 1px #ffffff0d}
+#sparring-lobby [data-sp="refresh"]{min-height:44px}
+#sparring-lobby select,#sparring-lobby input{background:#111e25e8;border-color:#bda67555}
+#sparring-lobby [data-sp-public]{background:#0c1922b5;border:1px solid #bda67542;border-radius:3px}
+#sparring-lobby .sp-join-card{border-color:#bda67542!important}
+#sparring-lobby [data-sp-view="create"] form{padding:12px;border-block:1px solid var(--sp-line);background:#101e26b8}
+#sparring-lobby .sp-room-heading{border-bottom:1px solid var(--sp-line);padding-bottom:8px}
+#sparring-lobby .sp-room-info{background:#111e25c0;padding:10px 12px;border:1px solid #c6ad7540}
+#sparring-lobby .sp-room-arena{align-content:stretch;grid-template-rows:minmax(min-content,1fr) auto;gap:10px;min-height:0}
+#sparring-lobby [data-sp-members]{align-items:stretch;gap:clamp(24px,6cqw,68px)}
+#sparring-lobby [data-sp-members]::after{
+  content:"VS";top:50%;width:clamp(35px,8cqw,60px);height:clamp(35px,8cqw,60px);display:grid;place-items:center;
+  color:#ffe0a1;font-size:clamp(16px,4cqw,27px);text-shadow:0 2px 4px #141d21;
+  background:radial-gradient(circle,#51402a,#192a32 70%);border:1px solid #c5a66b;border-radius:50%;box-shadow:0 0 15px #e2b97030;
+}
+#sparring-lobby [data-sp-members]:empty::after{display:none}
+#sparring-lobby [data-sp-members]>.sp-duelist{
+  position:relative;min-height:clamp(128px,24dvh,210px);border-radius:3px;border-color:#c891754f;
+  background:radial-gradient(ellipse at 50% 36%,#8c534939,transparent 65%),linear-gradient(155deg,#462c2ede,#19252eec);
+  box-shadow:inset 0 0 22px #10192388;
+}
+#sparring-lobby [data-sp-members]>.sp-duelist[data-self="true"]{
+  background:radial-gradient(ellipse at 50% 36%,#6cbbbd38,transparent 65%),linear-gradient(155deg,#284d5ad9,#152630ec);
+  border-color:#8ec8d179;
+}
+#sparring-lobby [data-sp-members]>.sp-duelist[data-ready="true"]{border-color:#b2d6a2;box-shadow:inset 0 0 22px #79b97c20,0 0 8px #79b97c28}
+#sparring-lobby [data-sp-members]>.sp-duelist-empty{border-style:dashed;background:#101f2a99}
+#sparring-lobby .sp-duelist-emblem{width:clamp(46px,14cqw,82px);height:clamp(46px,14cqw,82px);filter:drop-shadow(0 0 8px #eac98b40)}
+#sparring-lobby .sp-duelist[data-self="true"] .sp-duelist-emblem{color:#b4e2e4}
+#sparring-lobby .sp-duelist[data-self="false"] .sp-duelist-emblem{color:#f2bd9f}
+#sparring-lobby .sp-room-primary>button{border-radius:3px;max-width:none}
+#sparring-lobby .sp-room-primary>button.sp-primary{background:linear-gradient(115deg,#edd49b,#be9b59);border-color:#f7dba1}
+#sparring-lobby .sp-room-primary>button:disabled{background:#213239;color:#a5b1aa;border-color:#a1b2ad44;opacity:.7}
+#sparring-lobby .sp-room-secondary{background:#111e2590}
+@media(orientation:portrait){
+  #sparring-lobby{background-image:linear-gradient(180deg,#14272d80 0%,#142329b8 38%,#111c22f2 90%),url('/assets/scenes/mountains-portrait-ai.webp')}
+  #sparring-lobby .sp-content> [data-sp-view="lobby"]:not([hidden]){min-height:100%;grid-template-rows:minmax(min-content,1fr)}
+  #sparring-lobby .sp-lobby-grid{align-items:stretch;grid-template-rows:auto minmax(min-content,1fr);gap:14px}
+  #sparring-lobby .sp-room-tools{grid-template-rows:minmax(min-content,1fr) auto;align-content:stretch;gap:12px}
+  #sparring-lobby .sp-public-card{grid-template-rows:auto minmax(80px,1fr);align-content:stretch}
+  #sparring-lobby [data-sp-view="room"]:not([hidden]){min-height:100%;grid-template-rows:auto auto minmax(min-content,1fr) auto auto}
+  #sparring-lobby [data-sp-view="room"]>.sp-room-arena{align-self:stretch}
+  #sparring-lobby .sp-room-primary{padding-top:4px}
+  #sparring-lobby .sp-room-secondary{margin-top:auto}
+  #sparring-lobby .sp-duel-banner{min-height:clamp(94px,16dvh,152px)}
+}
+@media(orientation:landscape) and (max-height:450px){
+  #sparring-lobby .sp-duel-banner{padding:6px 10px}
+  #sparring-lobby .sp-banner-sigil{width:44px}
+  #sparring-lobby .sp-duel-banner h3{font-size:22px}
+  #sparring-lobby .sp-duel-banner p{font-size:11px}
+  #sparring-lobby .sp-match-card{gap:5px}
+  #sparring-lobby .sp-action-main{min-height:44px}
+  #sparring-lobby [data-sp-members]>.sp-duelist{min-height:80px;padding:6px;gap:4px}
+  #sparring-lobby .sp-duelist-emblem{width:32px;height:32px}
+}
+@media(prefers-reduced-motion:reduce){#sparring-lobby .sp-action-main{transition:none;transform:none}}

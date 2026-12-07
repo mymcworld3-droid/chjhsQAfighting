@@ -96,6 +96,43 @@ module.exports=async function sparringLobbyAcceptance({browser,base,output,asser
     }finally{await context.close();}
   }
   console.log('Sparring A1 private lobby: portrait/landscape, settings, friend preview, focus and no network passed.');
+  // Use the real expedition stylesheet and an application flex shell, with
+  // a reserved header and actual visible bottom dock, on compact and tall phones.
+  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:768,height:1024}]){
+    const context=await browser.newContext({viewport});
+    try{
+      const page=await context.newPage(),errors=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      await page.route(base+'/sparring-fullbleed-test',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles/gameplay-page.css"><style>
+      *{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden}header.app-corner-header{position:fixed;inset:0 0 auto;height:42px}main{flex:1;min-height:0;margin-top:42px}#bottom-nav{position:fixed;inset:auto 0 0;height:64px}@media(max-width:700px){#bottom-nav{height:60px}}
+      </style></head><body class="ui-cleanup"><header class="app-corner-header">青雲問道</header><main><section id="page-gameplay" class="gameplay-page active-page"><div class="gameplay-shell"><div class="gameplay-heading">歷練</div><div class="gameplay-entries"><button>武器副本</button></div></div></section></main><nav id="bottom-nav">導覽</nav></body></html>`}));
+      await page.goto(base+'/sparring-fullbleed-test');
+      await page.evaluate(async()=>{const ui=await import('/cultivation/sparring-lobby.js');window.__controller=ui.mountSparringPreview(document);});
+      await page.locator('#gameplay-sparring-entry').click();
+      const root=page.locator('#sparring-lobby');
+      await page.waitForFunction(()=>document.querySelector('#sparring-preview-style')?.sheet&&getComputedStyle(document.querySelector('#sparring-lobby')).maxHeight==='none');
+      const check=async()=>{
+        const result=await root.evaluate(el=>{
+          const b=el.getBoundingClientRect(),header=document.querySelector('.app-corner-header').getBoundingClientRect(),nav=document.querySelector('#bottom-nav').getBoundingClientRect(),content=el.querySelector('.sp-content');
+          return {left:b.left,top:b.top-header.bottom,right:innerWidth-b.right,bottom:nav.top-b.bottom,scroll:getComputedStyle(content).overflowY,overflow:content.scrollWidth>content.clientWidth+1,radius:getComputedStyle(el).borderRadius};
+        });
+        for(const name of ['left','top','right','bottom'])assert.ok(Math.abs(result[name])<1.5,name+': '+JSON.stringify(result));
+        assert.equal(result.scroll,'auto');assert.equal(result.overflow,false);assert.equal(result.radius,'0px');
+      };
+      await check();
+      assert.equal(await root.locator('.sp-duel-banner').isVisible(),true);
+      await page.screenshot({path:path.join(output,'sparring-fullbleed-'+viewport.width+'x'+viewport.height+'.png')});
+      await root.locator('[data-sp="create"]').click();await check();
+      await root.locator('[data-sp-settings] button[type="submit"]').scrollIntoViewIfNeeded();
+      assert.equal(await root.locator('[data-sp-settings] button[type="submit"]').isVisible(),true);
+      await root.locator('[data-sp="back"]').click();
+      await root.locator('[data-sp-tab="history"]').click();await check();
+      await root.locator('[data-sp="close"]').click();
+      assert.equal(await root.isVisible(),false);
+      assert.equal(await page.locator('.gameplay-shell').getAttribute('data-sparring-active'),null);
+      assert.deepEqual(errors,[]);
+    }finally{await context.close();}
+  }
   // Two isolated browser accounts use the actual A2 handler, not fake room data.
   const contexts=[],errors=[];
   try{

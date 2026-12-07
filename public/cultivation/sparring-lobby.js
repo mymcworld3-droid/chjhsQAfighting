@@ -29,7 +29,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   if(!target)return null;
   const win=doc.defaultView;
   const link=doc.createElement('link');link.rel='stylesheet';link.id='sparring-preview-style';
-  link.href='/styles/sparring-lobby.css?v=20261204-room-duel';doc.head.append(link);
+  link.href='/styles/sparring-lobby.css?v=20261208-duel-fullbleed';doc.head.append(link);
   const entry=doc.createElement('button');entry.type='button';entry.id='gameplay-sparring-entry';
   entry.className='gameplay-dungeon-entry';entry.setAttribute('aria-expanded','false');
   entry.setAttribute('aria-controls','sparring-lobby');
@@ -45,10 +45,20 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       <section data-sp-view="lobby"><div class="sp-lobby-grid">
         <div class="sp-lobby-tools">
           <section class="sp-card sp-match-card">
-            <h3>開始切磋</h3>
-            <button type="button" class="sp-primary sp-action-main" data-sp="create"><i class="fa-solid fa-plus" aria-hidden="true"></i><span><strong>建立房間</strong><small>自訂戰場與規則</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <div class="sp-duel-banner">
+              <svg class="sp-banner-sigil" viewBox="0 0 104 104" fill="none" aria-hidden="true">
+                <circle cx="52" cy="52" r="46" stroke="currentColor" opacity=".45"/><circle cx="52" cy="52" r="37" stroke="currentColor" stroke-dasharray="2 5" opacity=".7"/>
+                <path d="M52 3 101 52 52 101 3 52Z" stroke="currentColor" opacity=".35"/>
+                <path d="m19 17 15 5 42 42-9 9-42-42-6-14Zm66 0-15 5-42 42 9 9 42-42 6-14Z" fill="currentColor" fill-opacity=".17" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="m62 78 16-16m-8 8 12 12m-40-4L26 62m8 8L22 82" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                <path d="M52 9v8m0 70v8M9 52h8m70 0h8" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <div class="sp-banner-copy"><span class="sp-banner-kicker">一對一 · 演武場</span><h3>以武會友</h3><p>御劍交鋒，論道見真章。</p></div>
+            </div>
+            <h3 class="sp-section-title">開始切磋</h3>
             <div data-sp-match-filters hidden><label>戰鬥方式<select data-sp-quick-mode><option value="turnBased">回合制</option><option value="realtime">即時制</option></select></label><label>戰力設定<select data-sp-quick-power><option value="fair">公平切磋</option><option value="free">自由切磋</option></select></label></div>
-            <button type="button" class="sp-action-main" data-sp="quick"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span><strong>快速切磋</strong></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sp-action-main" data-sp="quick"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span><strong>快速切磋</strong><small>尋找對手 · 即刻交鋒</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="sp-primary sp-action-main" data-sp="create"><i class="fa-solid fa-plus" aria-hidden="true"></i><span><strong>建立房間</strong><small>自訂戰場與規則</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
             <button type="button" data-sp="refresh" hidden><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> 我的房間</button>
           </section>
         </div>
