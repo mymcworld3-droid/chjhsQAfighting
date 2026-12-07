@@ -25,8 +25,8 @@
     approx:'≈',equiv:'≡',infty:'∞',pi:'π',theta:'θ',alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',lambda:'λ',mu:'μ',
     sigma:'σ',Sigma:'Σ',omega:'ω',Omega:'Ω',phi:'φ',epsilon:'ε',rho:'ρ',tau:'τ',nu:'ν',eta:'η',degree:'°',
     in:'∈',notin:'∉',subset:'⊂',subseteq:'⊆',cup:'∪',cap:'∩',emptyset:'∅',to:'→',rightarrow:'→',leftarrow:'←',leftrightarrow:'↔',
-    Rightarrow:'⇒',Leftrightarrow:'⇔',therefore:'∴',because:'∵',ldots:'…',cdots:'⋯',angle:'∠',perp:'⊥',parallel:'∥'});
-  const argumentsFor = Object.freeze({frac:2,dfrac:2,tfrac:2,sqrt:1,vec:1,overline:1,bar:1,hat:1,mathrm:1,mathbf:1,text:1,underline:1,binom:2});
+    Rightarrow:'⇒',Leftrightarrow:'⇔',rightleftharpoons:'⇌',leftrightharpoons:'⇋',rightleftarrows:'⇄',leftrightarrows:'⇆',uparrow:'↑',downarrow:'↓',longrightarrow:'⟶',longleftarrow:'⟵',longleftrightarrow:'⟷',therefore:'∴',because:'∵',ldots:'…',cdots:'⋯',angle:'∠',perp:'⊥',parallel:'∥'});
+  const argumentsFor = Object.freeze({frac:2,dfrac:2,tfrac:2,sqrt:1,vec:1,overline:1,bar:1,hat:1,mathrm:1,mathbf:1,text:1,underline:1,binom:2,ce:1,pu:1});
   function decodeEntities(value) {
     const named = {lt:'<',gt:'>',amp:'&',quot:'"',apos:"'",nbsp:' ',times:'×',divide:'÷',plusmn:'±',radic:'√',infin:'∞',
       le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',...symbols};
@@ -65,6 +65,19 @@
         args.push(arg.body); end = arg.end;
       }
       if (argumentsFor[name] && args.length === argumentsFor[name]) {
+        // Keep a bare upright element's explicit atom count/charge inside
+        // the same math expression, e.g. \mathrm{SO}_4^{2-}.
+        if(!plain&&name==='mathrm'){
+          for(let k=0;k<2&&/[_^]/.test(prose[end]||'');k++){
+            const script=argument(prose,end+1);
+            if(script){end=script.end;continue;}
+            const single=/^[0-9]/.exec(prose.slice(end+1));
+            if(!single)break;
+            // Only a single unambiguous digit; do not infer an unbraced charge.
+            if(/[0-9+-]/.test(prose[end+2]||''))break;
+            end+=2;
+          }
+        }
         if (!plain) output += '\\(' + prose.slice(i,end) + '\\)';
         else {
           const values = args.map(value => bareMath(value,true));
@@ -89,7 +102,7 @@
     const text = decodeEntities(expandTextEscapes(value));
     const pattern = /(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)\\\[[\s\S]*?\\\]|(?<!\\)\\\([\s\S]*?\\\)|(?<!\\)\$(?!\$)(?:\\.|[^$\\])*?\$/g;
     const prose = value => {
-      const repaired = value.replace(/\\\\(?=(?:frac|dfrac|tfrac|sqrt|vec|overline|bar|hat|mathrm|mathbf|text|underline|binom|times|div|cdot|leq|geq|neq|pi|theta|alpha|beta|gamma|infty)\b|[()[\]])/g, '\\');
+      const repaired = value.replace(/\\\\(?=(?:frac|dfrac|tfrac|sqrt|vec|overline|bar|hat|mathrm|mathbf|text|underline|binom|times|div|cdot|leq|geq|neq|pi|theta|alpha|beta|gamma|infty|ce|pu|rightleftharpoons|leftrightharpoons|rightarrow|leftarrow|longrightarrow|uparrow|downarrow)\b|[()[\]])/g, '\\');
       return repaired === value ? bareMath(value) : normalizeMathText(repaired);
     };
     let output = '', start = 0;
@@ -219,7 +232,7 @@
     'alpha beta gamma delta epsilon varepsilon zeta eta theta vartheta iota kappa varkappa lambda mu nu xi omicron pi varpi rho varrho sigma varsigma tau upsilon phi varphi chi psi omega Gamma Delta Theta Lambda Xi Pi Sigma Upsilon Phi Psi Omega digamma '+
     'times cdot div pm mp ast star circ bullet cap cup uplus sqcap sqcup vee wedge land lor setminus smallsetminus wr oplus ominus otimes oslash odot bigcirc triangleleft triangleright '+
     'le leq ge geq ne neq lneq gneq leqslant geqslant approx sim simeq cong equiv propto asymp doteq coloneqq ll gg lesssim gtrsim in notin ni subset subseteq supset supseteq subsetneq supsetneq nsubseteq nsupseteq parallel nparallel perp mid nmid models vdash dashv prec succ preceq succeq '+
-    'to gets mapsto rightarrow leftarrow leftrightarrow Rightarrow Leftarrow Leftrightarrow longrightarrow longleftarrow longleftrightarrow Longrightarrow Longleftarrow Longleftrightarrow uparrow downarrow updownarrow Uparrow Downarrow Updownarrow nearrow searrow nwarrow swarrow hookrightarrow hookleftarrow xrightarrow xleftarrow '+
+    'to gets mapsto rightarrow leftarrow leftrightarrow Rightarrow Leftarrow Leftrightarrow longrightarrow longleftarrow longleftrightarrow Longrightarrow Longleftarrow Longleftrightarrow uparrow downarrow updownarrow Uparrow Downarrow Updownarrow nearrow searrow nwarrow swarrow hookrightarrow hookleftarrow xrightarrow xleftarrow rightleftharpoons leftrightharpoons rightleftarrows leftrightarrows rightharpoonup rightharpoondown leftharpoonup leftharpoondown longrightleftharpoons longleftrightarrows longLeftrightharpoons longRightleftharpoons xleftrightarrow xrightleftharpoons xLeftrightharpoons xRightleftharpoons tripledash '+
     'sum prod coprod int iint iiint oint oiint lim limsup liminf min max sup inf sin cos tan cot sec csc arcsin arccos arctan sinh cosh tanh coth exp log ln lg det dim ker gcd mod pmod bmod operatorname '+
     'infty partial nabla forall exists nexists neg lnot emptyset varnothing angle measuredangle triangle square Box Diamond top bot hbar ell imath jmath Re Im aleph prime degree therefore because ldots cdots vdots ddots dots dotsb dotsc '+
     'left right middle big Big bigg Bigg bigl bigr Bigl Bigr biggl biggr Biggl Biggr langle rangle lceil rceil lfloor rfloor lvert rvert lVert rVert vert Vert backslash '+
@@ -247,6 +260,13 @@
         if(!c)continue;
         const name=c[1];let end=i+c[0].length;
         if(!knownCommands.has(name))return false;
+        // mhchem commands always require a nonempty braced argument.
+        if(name==='ce'||name==='pu'){
+          const a=argument(body,end);
+          if(!a||!a.body.trim()||badControl.test(a.body)||lostEscape.test(a.body))return false;
+          // The mhchem parser accepts its own bond/charge syntax. Do not
+          // treat reaction arrows or atom counts as ordinary TeX operands.
+        }
         if(name==='left')delimiters++;
         if(name==='right'&&--delimiters<0)return false;
         if(['frac','dfrac','tfrac','cfrac','binom','dbinom','tbinom','sqrt'].includes(name)){
@@ -284,7 +304,7 @@
     }
     // Outside math, reject demonstrably broken structured commands rather
     // than silently display e.g. "\frac{1}" or an unknown "\frca{1}{2}".
-    if(/(?<!\\)\\[a-zA-Z]{2,}\s*\{/.test(prose)||/(?:^|[\s=+\-*/(,])(?:rac|ext|imes|heta|egin|ightarrow)\s*\{/.test(prose))
+    if(/(?<!\\)\\(?:ce|pu)\b/.test(prose)||/(?<!\\)\\[a-zA-Z]{2,}\s*\{/.test(prose)||/(?:^|[\s=+\-*/(,])(?:rac|ext|imes|heta|egin|ightarrow)\s*\{/.test(prose))
       return {valid:false,reason:'bare-damaged-command'};
     return {valid:true,expressions:basic.expressions};
   }

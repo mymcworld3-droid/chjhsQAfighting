@@ -33,3 +33,21 @@ test('generation checks every field, not just the question stem',()=>{
     assert.notEqual(questionQualityIssue({...q,wrong:['1','3',v]}),'');
   }
 });
+
+test('chemistry macros, equilibrium arrows and explicit scripts are correctly guarded',()=>{
+ const valid=[
+   String.raw`硫酸根 \ce{SO4^2-}。`,
+   '$\\ce{2H2 + O2 -> 2H2O}$',
+   '$\\ce{N2 + 3H2 <=> 2NH3}$',
+   '$\\ce{Ag+ + Cl- -> AgCl v}$',
+   '$\\ce{^{14}_6C}$','$\\ce{CuSO4.5H2O}$',
+   '$\\pu{0.1 mol/L}$','$\\rightleftharpoons$',
+   '離子 \\mathrm{SO}_4^{2-}'
+ ];
+ for(const v of valid)assert.equal(Guard.inspectQuestionField(v).valid,true,v);
+ for(const v of ['$\\ce{}$','$\\ce{ }$','$\\ce H2O$','反應 \\ce','反應 \\ce{H2O','$\\pu{}$','$\\ce{SO4^}$','$\\ce{H2O}\\frca{1}{2}$'])
+   assert.equal(Guard.inspectQuestionField(v).valid,false,v);
+ assert.equal(Guard.normalizeMathText('硫酸根 \\ce{SO4^2-}。'),'硫酸根 \\(\\ce{SO4^2-}\\)。');
+ assert.equal(Guard.normalizeMathText('離子 \\mathrm{SO}_4^{2-}'),'離子 \\(\\mathrm{SO}_4^{2-}\\)');
+ assert.equal(Guard.normalizeMathText('反應 \\rightleftharpoons 生成物'),'反應 ⇌ 生成物');
+});
