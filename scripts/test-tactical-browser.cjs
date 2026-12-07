@@ -1041,8 +1041,9 @@ async function main(){
       const escaped=await service.command(db,'u1',{roomId:original.id,revision:raw.revision,requestId:'shen-browser-attack',type:'attack',x:4,y:3},now);
       assert.equal(escaped.objective.type,'escape');assert.equal(escaped.status,'active');
       const source=db.records.get(service.ROOMS+'/'+original.id),h=source.actors[0],boss=source.actors.find(a=>a.boss);
-      Object.assign(h,{hp:Math.max(2,Math.floor(h.maxHp*.1)+1),shield:0,guard:0,counter:0});
-      Object.assign(boss,{atk:10000,intent:{version:2,kind:'boss-attack',cells:[{x:h.x,y:h.y}],origin:{x:boss.x,y:boss.y},target:{x:h.x,y:h.y},power:1}});
+      Object.assign(h,{hp:h.maxHp,shield:0,guard:0,counter:0});
+      assert.ok(boss.atk>=Math.ceil(h.maxHp*.95));
+      Object.assign(boss,{intent:{version:2,kind:'boss-attack',cells:[{x:h.x,y:h.y}],origin:{x:boss.x,y:boss.y},target:{x:h.x,y:h.y},power:1}});
       const pointer=db.records.get(service.PLAYERS+'/u1');pointer.bestiary={version:1,seen:[...new Set(source.actors.filter(a=>a.bot).map(a=>a.species))]};source.pendingIntroductions={};
       const view=await make('u1',{width:393,height:852});await view.page.emulateMedia({reducedMotion:'reduce'});
       await view.evaluate(()=>{
@@ -1068,6 +1069,7 @@ async function main(){
       await view.evaluate(()=>document.querySelector('[data-end]').click());
       await view.locator('#tactical-combat.tc-shen-active').waitFor({timeout:30000});
       await verifyBoard();
+      const rescued=db.records.get(service.ROOMS+'/'+source.id);assert.equal(rescued.objective.rescueReady,true);assert.ok(rescued.actors[0].hp>=1&&rescued.actors[0].hp<=Math.max(1,Math.floor(h.maxHp*.1)));
       await view.waitForFunction(()=>document.querySelector('#story-modal .story-text')?.textContent.includes('大師姐'),undefined,{timeout:30000});
       await verifyBoard();
       // Two arrival lines, twelve aftermath lines and seven departure lines.
