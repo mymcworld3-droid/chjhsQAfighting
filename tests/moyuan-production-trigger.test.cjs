@@ -11,7 +11,7 @@ test('only stage two reserves the story after an authoritative clear',()=>{
  const client=read('public/cultivation/tactical-combat.js');
  assert.match(client,/state\.trial\?\.stage===2&&state\.rewarded\?\.includes\(uid\)&&state\.moyuanPending&&!newbieGuideActive\(\)\)\{launchMoyuanEncounter/);
  assert.match(client,/moyuanStory:true/);
- assert.match(client,/state\.moyuanPending=false;removeMoyuanEncounter\(\);hideModal\(\);resultDialog\(\)/);
+ assert.match(client,/source\.moyuanPending=false;removeMoyuanEncounter\(\);hideModal\(\);destroyRenderer\(\);paint\(\)/);
 });
 test('formal scene reuses cleared map and real verified questions, not the preview answer controls',()=>{
  const s=read('public/cultivation/stage2-simulator.js');
@@ -73,4 +73,18 @@ test('existing advanced account does not receive a stage-two story on unrelated 
  assert.equal(db.records.get(api.PLAYERS+'/u1').moyuanStoryV1,undefined);
  const resume=await api.start(db,'u1',{mode:'pve',moyuanStory:true},now);
  assert.notEqual(resume.id,s.id);assert.equal(resume.trial.stage,13);
+});
+
+test('native encounter shares the live board and routes actions to the story controller without a simulator frame',()=>{
+ const client=read('public/cultivation/tactical-combat.js'),story=read('public/cultivation/stage2-simulator.js');
+ const block=client.slice(client.indexOf('async function launchMoyuanEncounter'),client.indexOf('let modalOpen='));
+ assert.doesNotMatch(block,/createElement\('iframe'\)|trial-moyuan\.html|stage2-simulator\.html/);
+ assert.match(block,/createMoyuanEncounter\(\{/);
+ assert.match(block,/bridge,canvas,renderer,elements/);
+ assert.match(block,/state=structuredClone\(next\)/);
+ assert.match(block,/QAQuestionPresentation\.optionMarkup/);
+ assert.match(client,/moyuanEncounter\.controller\.command\(command\)/);
+ assert.match(story,/renderer=native\.renderer/);
+ assert.match(story,/await native\.review\(q,/);
+ assert.match(story,/renderer\.sprite=originalSprite/);
 });
