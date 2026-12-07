@@ -531,7 +531,7 @@ function ensure(){
       else void send({type:'end'});
     }
     else if(b.hasAttribute('data-quiz'))void question();
-    else if(b.hasAttribute('data-dismiss')){const returning=tutorialStep()===4&&!!pairReviews[pairDisplayIndex]&&!!b.closest('[data-modal]');hideModal();if(returning)tutorialEvent('battle-returned');if(state&&$('canvas'))paint();if(returning&&tutorialStep()===5){selectWheel('move',true);window.refreshFirstAnswerGuide?.();}}
+    else if(b.hasAttribute('data-dismiss')){const returning=tutorialStep()===4&&!!pairReviews[pairDisplayIndex]&&!!b.closest('[data-modal]');hideModal();if(returning)tutorialEvent('battle-returned');if(state&&$('canvas'))paint();if(returning&&tutorialStep()===5)window.refreshFirstAnswerGuide?.();}
     else if(b.hasAttribute('data-shen-retry')){const kind=b.dataset.shenRetry==='opening'?'opening':'rescue';hideModal();launchShenEncounter(kind);}
     else if(b.hasAttribute('data-continue')){hideModal();paint();if(state.quizRound&&canQuestion())void question();}
     else if(b.hasAttribute('data-question-helper-for')){activatePairContext(Number(b.dataset.questionHelperFor));openQuestionTool('helper');}
@@ -897,10 +897,16 @@ function wheelSliderAngle(slider,angle){
 }
 function selectWheel(value,tutorialAutomatic=false){
   if(!state||busy||renderer?.isAnimating||!myAction())return;
-  if(!tutorialAutomatic&&tutorialStep()===5&&!['move','move-menu','player'].includes(value)){
-    notice('請先點選角色正右方一格，完成移動教學。');return;
-  }
+  const guideStep=tutorialStep();
+  const pressedMove=value==='move'||value==='move-menu';
   const pressedAttack=value==='attack-ring'||value==='attack';
+  if(!tutorialAutomatic&&guideStep===5&&!pressedMove&&value!=='player'){
+    notice('請先按右盤的「移動」，再點選角色正右方一格。');return;
+  }
+  if(!tutorialAutomatic&&(guideStep===6||guideStep===7)&&
+    ['move','move-menu','player','sword','sword-move'].includes(value)){
+    notice('請先完成攻擊教學，選擇右盤的攻擊或武器招式。');return;
+  }
   syncEquippedAttack();
   const hero=myActor();
   if(hero?.manualWeaponMode||modernBattleWheel()){
@@ -909,10 +915,7 @@ function selectWheel(value,tutorialAutomatic=false){
       const first=worn.findIndex(Boolean);
       if(first>=0){selectWheel('weapon:'+first,true);}
       else {selectWheel('attack',tutorialAutomatic);return;}
-      if(!tutorialAutomatic&&tutorialStep()>=4){
-        const prior=tutorialStep();tutorialEvent('attack-selected');
-        if(prior===4&&tutorialStep()===5)selectWheel('move',true);
-      }
+      if(!tutorialAutomatic&&first>=0&&tutorialStep()===6)tutorialEvent('attack-weapon-selected');
       return;
     }
     if(value==='attack'&&!worn.some(Boolean)){
@@ -930,10 +933,7 @@ function selectWheel(value,tutorialAutomatic=false){
         AssetWarmup.chosenSkills(selectedWeaponId,Manuals.BY_BOOK,skillArt),{max:3});
       renderer?.update(state,uid,battlefieldMode(),selection);
       updateControls();
-      if(!tutorialAutomatic&&selectedWeaponId&&tutorialStep()>=4){
-        const prior=tutorialStep();tutorialEvent('attack-selected');
-        if(prior===4&&tutorialStep()===5)selectWheel('move',true);
-      }
+      if(!tutorialAutomatic&&selectedWeaponId&&tutorialStep()===6)tutorialEvent('attack-weapon-selected');
       return;
     }else if(value.startsWith('manual:')){
       const skillBook=Manuals.BY_SKILL[value.slice(7)]?.manualId;
@@ -971,11 +971,11 @@ function selectWheel(value,tutorialAutomatic=false){
   }
   renderer?.update(state,uid,battlefieldMode(),selection);
   updateControls();
-  if(pressedAttack&&!tutorialAutomatic&&tutorialStep()>=4){
-    const prior=tutorialStep();
-    tutorialEvent('attack-selected');
-    if(prior===4&&tutorialStep()===5)selectWheel('move',true);
+  if(!tutorialAutomatic&&pressedMove&&guideStep===5&&action==='move'){
+    tutorialEvent('move-selected');
   }
+  if(!tutorialAutomatic&&guideStep===6&&(pressedAttack||value.startsWith('manual:'))&&
+    ['attack','manual'].includes(action))tutorialEvent('attack-selected');
 }
 
 
@@ -1085,7 +1085,11 @@ function buildGame(){
   else unmountBattleShell(root);
   renderer=new TacticalRenderer($('canvas'),p=>{if(!busy){
     const step=tutorialStep(),target=R.TUTORIAL_STAGE1;
-    if(step===4||step===6){notice('請先點選右環外圈的武器名稱或「攻擊」。');return;}
+    if(step===4){notice('請先返回戰場，依照新手教學操作。');return;}
+    if(step===5&&!window.firstAnswerGuideMoveSelected?.(uid)){
+      notice('請先按右盤的「移動」，再點選戰場格子。');return;
+    }
+    if(step===6){notice('請先按右盤的「攻擊」，或選擇武器及攻擊招式。');return;}
     if(step===5&&(action!=='move'||p.x!==target.move.x||p.y!==target.move.y)){
       notice('這一階段請點選角色正右方一格（只移動一格）。');return;
     }
@@ -1717,6 +1721,8 @@ async function send(command){
   }
 }
 async function execute(){
+  const guideStep=tutorialStep();
+  if(guideStep===4||guideStep===6||(guideStep===5&&!window.firstAnswerGuideMoveSelected?.(uid)))return;
   const previousMode=battlefieldMode();
   syncEquippedAttack();
   if(battlefieldMode()!==previousMode){
@@ -1848,7 +1854,6 @@ async function soloBattleQuestion(){
     renderer?.setPaused(false);
     paint();
     if(tutorialStep()===5){
-      selectWheel('move',true);
       window.refreshFirstAnswerGuide?.();
     }else $('[data-quiz]')?.focus({preventScroll:true});
   };
@@ -2351,7 +2356,7 @@ async function submitPair(){
     if(valid(e,account)){
       busy=false;
       if(startTutorialActions&&state?.id===roomId&&tutorialStep()===5){
-        selectWheel('move',true);window.refreshFirstAnswerGuide?.();
+        window.refreshFirstAnswerGuide?.();
       }
       updateControls();schedule();
     }

@@ -1043,7 +1043,7 @@ export class TacticalRenderer{
     // glow cannot cover the hero or spirit beast.
     const tutorialGuideStep=!this.preview&&s.mode==='pve'&&s.trial?.stage===1
       ? window.firstAnswerGuideStep?.(this.uid) : -1;
-    const guideTarget=tutorialGuideStep===5?R.TUTORIAL_STAGE1?.move:
+    const guideTarget=tutorialGuideStep===5&&window.firstAnswerGuideMoveSelected?.(this.uid)?R.TUTORIAL_STAGE1?.move:
       tutorialGuideStep===7?R.TUTORIAL_STAGE1?.enemy:null;
     if(guideTarget&&!animating){
       const x=ox+guideTarget.x*cell,y=oy+guideTarget.y*cell;

@@ -107,6 +107,14 @@ test('battle onboarding proceeds through the first real victory, closing and ver
   h.event('answered');
   assert.match(h.layer().querySelector('h2').textContent, /返回戰場/);
   h.event('battle-returned'); h.page('battle'); h.window.refreshFirstAnswerGuide();
+  assert.match(h.layer().querySelector('h2').textContent, /選擇移動/);
+  assert.equal(h.window.firstAnswerGuideMoveSelected('new-account'),false);
+  h.event('moved','','new-account',{x:2,y:3});
+  assert.equal(JSON.parse(h.store.get(key('new-account'))).step,5,'map cannot bypass move button');
+  h.event('move-selected','','new-account',{roomId:'wrong-room'});
+  assert.equal(h.window.firstAnswerGuideMoveSelected('new-account'),false);
+  h.event('move-selected');
+  assert.equal(h.window.firstAnswerGuideMoveSelected('new-account'),true);
   assert.match(h.layer().querySelector('h2').textContent, /向右移動一格/);
   assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 5);
   h.event('attack-selected');assert.equal(JSON.parse(h.store.get(key('new-account'))).step,5);
@@ -186,7 +194,9 @@ test('tutorial listens to confirmed move/attack and first validated answer', () 
   for (const stage of ['moved','attacked']) assert.match(src,new RegExp("tutorialEvent\\('"+stage+"'"));
   assert.match(src, /tutorialEvent\('attack-selected'\)/);
   assert.match(src, /const startTutorialActions=guidedAnswer&&tutorialStep\(\)===5/);
-  assert.match(src, /if\(tutorialStep\(\)===5\)\{\s*selectWheel\('move',true\)/);
+  assert.match(src, /tutorialEvent\('move-selected'\)/);
+  assert.match(src, /step===5&&!window\.firstAnswerGuideMoveSelected\?\.\(uid\)/);
+  assert.doesNotMatch(src, /selectWheel\('move',true\)/);
   const legacy=read('main-legacy.js');
   assert.doesNotMatch(legacy,/settlement\.startTutorialActions === true && review\.correct === true/);
   assert.match(src,/tutorialEvent\('battle-returned'\)/);
@@ -237,7 +247,7 @@ test('tutorial highlights pulse on controls and exact move/attack tiles, includi
   assert.match(css,/animation:fag-highlight-pulse 1\.2s ease-in-out infinite/);
   assert.match(css,/@keyframes fag-highlight-pulse/);
   assert.match(css,/prefers-reduced-motion:reduce\)\{#first-answer-guide \.fag-highlight\{animation:none!important/);
-  assert.match(guide,/toggleAttribute\('data-guide-map', !needsEndTurn\(\) && \(step === 5 \|\| step === 7 \|\| step === 8\)\)/);
+  assert.match(guide,/toggleAttribute\('data-guide-map', !needsEndTurn\(\) && \(\(step === 5 && moveSelected\) \|\| step === 7 \|\| step === 8\)\)/);
   assert.match(renderer,/const pulse=reduced\?1:\(1-Math\.cos\(now\*2\*Math\.PI\/1200\)\)\/2/);
   assert.match(renderer,/!reduced&&\(guideTarget\|\|objectiveFxActive/);
 });
@@ -246,7 +256,7 @@ function reachFirstAttack(h){
   h.window.scheduleFirstAnswerGuide('new-account',true);
   h.event('entered');h.page('battle');h.event('question');h.page('page-quiz');
   h.event('scope-saved','page-quiz');h.event('answered');h.event('battle-returned');h.page('battle');
-  h.event('moved','','new-account',{x:2,y:3});
+  h.event('move-selected');h.event('moved','','new-account',{x:2,y:3});
   h.event('attack-selected');h.event('attacked','','new-account',{x:4,y:3});
 }
 test('after two confirmed attacks flash the end-turn control once, then return to the kill objective',()=>{
@@ -314,4 +324,25 @@ test('upgrade tutorial guides through weapon collection, detail upgrade, and una
  assert.match(h.layer().querySelector('h2').textContent,/武器升級說明/);
  h.event('upgrade-explained','','new-account',{acknowledged:true,weaponId:'starter'});
  assert.equal(h.notices(),1);
+});
+
+
+test('modern right-wheel controls and weapon skill selection precede grid guidance',()=>{
+  const h=harness();h.window.scheduleFirstAnswerGuide('new-account',true);
+  h.event('entered');h.page('battle');h.event('question');h.page('page-quiz');
+  h.event('scope-saved','page-quiz');h.event('answered');h.event('battle-returned');h.page('battle');
+  h.setTarget('#tactical-combat [data-wheel-action="move"], #tactical-combat [data-action="move"]',false);
+  h.setTarget('#tactical-combat .tc-rw-outer [data-wheel-action="move-menu"]');
+  h.tick();assert.match(h.layer().querySelector('h2').textContent,/選擇移動/);
+  h.event('move-selected');h.event('moved','','new-account',{x:2,y:3});
+  h.setTarget('#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]',false);
+  h.setTarget('#tactical-combat .tc-rw-outer [data-weapon-choice]');
+  h.setTarget('#tactical-combat .tc-rw-inner [data-wheel-choice^="manual:"]');
+  h.tick();assert.match(h.layer().querySelector('h2').textContent,/選擇攻擊/);
+  h.event('attack-weapon-selected');
+  assert.match(h.layer().querySelector('h2').textContent,/選擇攻擊招式/);
+  h.event('attacked','','new-account',{x:4,y:3});
+  assert.equal(h.window.firstAnswerGuideStep('new-account'),6);
+  h.event('attack-selected');
+  assert.match(h.layer().querySelector('h2').textContent,/選擇靈狼方向/);
 });

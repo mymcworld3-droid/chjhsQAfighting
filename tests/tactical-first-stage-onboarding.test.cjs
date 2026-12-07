@@ -70,7 +70,7 @@ test('first-stage target glows on the ground beneath hero, beast and their HP la
   assert.ok(src.indexOf('QABattlePresentation.drawHealth',actor)>actor,'actor pass includes HP rendering');
   assert.ok(start>=0&&end>start&&actor>end,'guide target is drawn before actor and HP rendering');
   const block=src.slice(start,end);
-  assert.match(block,/tutorialGuideStep===5\?R\.TUTORIAL_STAGE1\?\.move/);
+  assert.match(block,/tutorialGuideStep===5&&window\.firstAnswerGuideMoveSelected\?\.\(this\.uid\)\?R\.TUTORIAL_STAGE1\?\.move/);
   assert.match(block,/tutorialGuideStep===7\?R\.TUTORIAL_STAGE1\?\.enemy/);
   assert.match(block,/c\.strokeRect\(/);
   assert.match(block,/c\.restore\(\)/);

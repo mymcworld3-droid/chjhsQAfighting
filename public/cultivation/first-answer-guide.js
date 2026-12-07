@@ -9,9 +9,9 @@
     { target: '#btn-giveup', title: '選擇學習範圍', text: '按「設定範圍」，選擇適合自己的年級、科目及章節，儲存後會返回這道試煉題目。' },
     { target: '#options-container', title: '完成第一題', text: '請選擇正確的選項！' },
     { target: '#btn-next-step, #tactical-combat .tc-pair-next[data-dismiss]', title: '返回戰場', text: '看完答題結果後，點選「返回戰場」，繼續戰鬥教學。' },
-    { target: '#tactical-combat canvas', title: '向右移動一格', text: '已補充體力並切換至移動模式。靈狼在你右方三格；請點選角色正右方的第一格，只移動一格，靠近靈狼。' },
-    { target: '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]', title: '選擇攻擊', text: '移動完成！請按右側的「攻擊」按鈕，準備朝靈狼出招。' },
-    { target: '#tactical-combat canvas', title: '選擇靈狼方向', text: '靈狼現在位於你正右方兩格。點選右側青色虛框，對準靈狼發動攻擊！' },
+    { target: '#tactical-combat canvas', title: '向右移動一格', text: '已選擇移動！請點選角色正右方第一格，只移動一格，靠近靈狼。' },
+    { target: '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]', title: '選擇攻擊', text: '移動完成！請先按右盤的「攻擊」按鈕（若已裝備武器，請選擇武器與招式），再選擇戰場格子。' },
+    { target: '#tactical-combat canvas', title: '選擇靈狼方向', text: '靈狼現在位於你正右方兩格。已選擇攻擊！請點選戰場上閃動的靈狼所在格子，發動攻擊。' },
     { target: '#tactical-combat canvas', title: '擊殺這隻靈獸', text: '已學會基本攻擊！繼續攻擊靈狼；體力不足時，可以再答題充能。' },
     { target: '#tactical-combat [data-tutorial-collapse]', title: '收起戰場', text: '第一關通關了！請按結算畫面的「收起戰場」，回到宗門。' },
     { target: '#nav-training', title: '前往修煉', text: '點選下方的「修煉」，進入兵器閣，準備裝備並升級武器。' },
@@ -24,7 +24,11 @@
   let account = '', roomId = '', step = 0, timer = null, layer = null, scrolledStep = -1;
   let guidedAttacks=0, endTurnLearned=false, lastUpgradeHint='';
   const needsEndTurn=()=>step===8&&guidedAttacks>=2&&!endTurnLearned;
-  const currentGuide=()=>needsEndTurn()?endTurnGuide:stages[step];
+  // Keep saved step numbers stable: step 5 has an explicit control-selection substep.
+  let moveSelected=false, weaponSelected=false;
+  const moveGuide={target:'#tactical-combat [data-wheel-action="move"], #tactical-combat [data-action="move"]',title:'選擇移動',text:'答題已完成！先點選右盤外圈的「移動」按鈕，之後才能點選戰場格子。'};
+  const weaponGuide={target:'#tactical-combat .tc-rw-inner [data-wheel-choice^="manual:"]',title:'選擇攻擊招式',text:'已選擇武器，請先點選右盤內圈的攻擊招式，再點選戰場格子。'};
+  const currentGuide=()=>needsEndTurn()?endTurnGuide:step===5&&!moveSelected?moveGuide:step===6&&weaponSelected?weaponGuide:stages[step];
   const tutorialMove={x:2,y:3},tutorialEnemy={x:4,y:3};
   function read(uid) {
     try { return JSON.parse(localStorage.getItem(KEY + uid) || 'null'); } catch (_) { return null; }
@@ -34,7 +38,7 @@
     try { localStorage.setItem(KEY + account, JSON.stringify({ status, step, roomId, guidedAttacks, endTurnLearned })); } catch (_) {}
   }
   function hide() { layer?.remove(); layer = null; }
-  function cancel() { if (timer !== null) clearInterval(timer); timer = null; hide(); account = ''; roomId = ''; scrolledStep = -1; guidedAttacks=0; endTurnLearned=false; }
+  function cancel() { if (timer !== null) clearInterval(timer); timer = null; hide(); account = ''; roomId = ''; scrolledStep = -1; guidedAttacks=0; endTurnLearned=false; moveSelected=false; weaponSelected=false; }
   function finish() {
     if (account) persist('done');
     window.showToast?.('好了，接下來開始盡情修煉吧！');
@@ -107,7 +111,7 @@
     layer.querySelector('small').textContent = '新手教學 · ' + (step + 1) + ' / ' + stages.length;
     layer.querySelector('h2').textContent = guide.title;
     layer.querySelector('p').textContent = guide.text;
-    layer.toggleAttribute('data-guide-map', !needsEndTurn() && (step === 5 || step === 7 || step === 8));
+    layer.toggleAttribute('data-guide-map', !needsEndTurn() && ((step === 5 && moveSelected) || step === 7 || step === 8));
     position(target);
   }
   function tick() {
@@ -135,6 +139,13 @@
           }
         }
       }
+    }else if(step===5&&!moveSelected){
+      target=document.querySelector('#tactical-combat .tc-rw-outer [data-wheel-action="move-menu"]');
+      if(!visible(target))target=document.querySelector(guide.target);
+    }else if(step===6&&!weaponSelected){
+      target=document.querySelector('#tactical-combat .tc-rw-outer [data-wheel-action="attack"]');
+      if(!visible(target))target=document.querySelector('#tactical-combat .tc-rw-outer [data-weapon-choice]');
+      if(!visible(target))target=document.querySelector(guide.target);
     }else target=document.querySelector(guide.target);
     if (!visible(target) || target.disabled) { hide(); return; }
     if(step===13&&lastUpgradeHint!==guide.title){lastUpgradeHint=guide.title;scrolledStep=-1;}
@@ -173,6 +184,7 @@
   window.cancelFirstAnswerGuide = cancel;
   window.refreshFirstAnswerGuide = tick;
   window.firstAnswerGuideStep = uid => uid && uid === account ? step : -1;
+  window.firstAnswerGuideMoveSelected = uid => uid === account && step === 5 && moveSelected;
   // A solo receipt authenticates the option multiset, not presentation order.
   // Move the signed correct choice to A without changing grading or question.
   window.arrangeFirstGuideAnswerA = (uid,quiz) => {
@@ -198,6 +210,12 @@
       persist('pending');hide();tick();return;
     }
     if(step===13&&detail.kind==='upgrade-explained'&&detail.acknowledged===true){finish();return;}
+    if((step===5&&detail.kind==='move-selected')||(step===6&&detail.kind==='attack-weapon-selected')){
+      if(detail.stage!==1||!roomId||detail.roomId!==roomId)return;
+      if(step===5)moveSelected=true;
+      else weaponSelected=true;
+      hide();tick();return;
+    }
     if(detail.kind !== events[step]) return;
     if (step===0) {
       if(detail.stage!==1 || !detail.roomId)return;
@@ -205,13 +223,14 @@
     } else if(step<=9 && detail.roomId && roomId && detail.roomId!==roomId)return;
     if (step===2 && detail.origin!=='page-quiz')return;
     if (step>=4 && step<=9 && detail.stage!==1)return;
-    if (step===5 && (detail.x!==tutorialMove.x || detail.y!==tutorialMove.y))return;
+    if (step===5 && (!moveSelected || detail.x!==tutorialMove.x || detail.y!==tutorialMove.y))return;
     if (step===7 && (detail.x!==tutorialEnemy.x || detail.y!==tutorialEnemy.y))return;
     if (step===8 && detail.won!==true)return;
     if (step===12 && detail.verified!==true)return;
     if (step===13 && (detail.verified!==true||!detail.weaponId||Number(detail.level)<2))return;
     if (step===stages.length-1){finish();return;}
     if(step===7)guidedAttacks=1;
+    moveSelected=false;weaponSelected=false;
     step++;
     persist('pending');
     hide();
