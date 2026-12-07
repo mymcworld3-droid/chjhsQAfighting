@@ -13,7 +13,7 @@ const R=globalThis.QATactical,M=globalThis.QAMoyuanStory,T=M.TIMES,L=M.LINES;
 const formal=!!native||document.body.dataset.trialEncounter==='moyuan'||new URLSearchParams(location.search).get('encounter')==='1';
 const bridge=native?.bridge||(formal&&window.parent!==window?window.parent.QAMoyuanEncounterBridge?.attach(window):null);
 let UID='stage2-preview-player',formalSaving=false,formalError=false,serverRound=2;
-const $=id=>native?.elements?.[id]||document.getElementById(id),canvas=native?.canvas||$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
+const $=id=>native?(native.elements[id]||native.elements['story-modal'].querySelector('#'+id)):document.getElementById(id),canvas=native?.canvas||$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
 const portrait='./assets/story/characters/moyuan.webp',sprite='./assets/world-map/players/moyuan.webp',cg='./assets/story/characters/moyuan-wall.webp',cgFemale='./assets/story/characters/moyuan-wall-female.webp',cgJade='./assets/story/characters/moyuan-jade-closeup.webp',cgRecognition='./assets/story/characters/moyuan-recognition-closeup.webp';
 const images={};function load(src){if(images[src])return images[src];const im=new Image();im.decoding='async';im.src=src;images[src]=im;return im;}
 load(portrait);load(sprite);load(cg);load(cgFemale);load('./assets/story/characters/player-male-determined.png');load(FEMALE_WALL_ASSETS.female);load(cgJade);load(cgRecognition);
@@ -90,7 +90,7 @@ function dialogue(who,line,art=who==='玩家'?playerArt():portrait,isCG=false,{i
  return new Promise((resolve,reject)=>{
    if(disposed)return reject(Error('劇情已關閉'));
    const onAbort=()=>reject(Error('劇情已關閉'));events.signal.addEventListener('abort',onAbort,{once:true});
-   const modal=$('story-modal');modal.className='story-modal'+(who==='玩家'?' player':'')+(isCG?' cg':'');
+   const modal=$('story-modal');modal.className='story-modal'+(native?' tc-moyuan-dialogue':'')+(who==='玩家'?' player':'')+(isCG?' cg':'');
    modal.querySelector('.story-dialogue')?.remove();
    modal.insertAdjacentHTML('beforeend',storyDialogueMarkup({speaker:who,text:'',index,total,nextLabel:index<total?'下一句':'繼續',hint:'請閱讀劇情…'}));
    modal.querySelector('.story-speaker').id='speaker';modal.querySelector('.story-text').id='line';
@@ -320,8 +320,8 @@ async function finale(){
  const back=M.cells(state).filter(p=>M.legal(state,p,M.ID)&&M.square(p,h)>M.square(b,h)).sort((a,c)=>M.square(a,b)-M.square(c,b)||M.manhattan(a,b)-M.manhattan(c,b))[0]||M.point(b);
  await teleport(back);await dialogue('？？',L.leave);addFx('smoke',{at:M.point(b)},T.depart+T.departFade);await wait(T.depart);state.actors=state.actors.filter(a=>a.uid!==M.ID);advance('ready');state.status='finished';state.winner='player';state.finishReason='story-complete';if(state.objective)state.objective.completed=true;render();say(formal?'':'此關已破（模擬結算；未發放獎勵）');if(formal)await saveFormal();
 }
-async function end(){
- if(!live())return;busy=true;refresh();say('');
+async function end(forced=false){
+ if(disposed||(!forced&&!live()))return;busy=true;refresh();say('');
  try{if(formal)await syncFormalRound();advance('end');if(story.phase==='entrance')await entrance();else if(story.phase==='cross')await cross();else if(story.phase==='swords')await swords();else if(story.phase==='final')await finale();}
  catch(e){if(!disposed){formalError=formal;say('演出中斷：'+e.message+'。請重新挑戰。');console.error(e);}}finally{busy=false;refresh();}
 }
@@ -330,11 +330,13 @@ function checkRun(old){if(!boss()||story.runSpoken)return;const h=hero();const o
 async function tile(p,requested=null){
  if(!live())return;const h=hero(),old=M.point(h),before=boss()&&structuredClone(boss()),eventIds=new Set(state.events.map(e=>e.id));
  try{
+  if(requested?.type==='guard'){state=R.apply(state,UID,requested);preserveActive();render();return;}
   if(requested?.type==='move'||(!requested&&mode==='move')){
    state=R.apply(state,UID,{type:'move',...p});preserveActive();const delta={x:Math.sign(hero().x-old.x),y:Math.sign(hero().y-old.y)};if(delta.x||delta.y)facing=delta;render();checkRun(old);say('');return;
   }
   const id=native?null:$('skill').value,command=requested||(id==='basic'?{type:'attack',...p}:{type:'manual',skillId:id,...p});
   // Resolve the legal command once, privately, so resource costs and cast geometry remain intact.
+  const autoEnd=!!native&&command.type==='manual'&&R.manualSkillFor(h,command.skillId)?.kind==='fist-focus';
   const next=R.apply(state,UID,command),newEvents=next.events.filter(e=>!eventIds.has(e.id));
   if(before){
     const plan=M.planShadowDodge(state,next,before,h,newEvents,p);
@@ -350,7 +352,9 @@ async function tile(p,requested=null){
     }
   }
   state=next;preserveActive();
+  if(autoEnd)busy=true;
   render();checkRun(old);say('');
+  if(autoEnd){while(renderer.isAnimating&&!disposed)await wait(40);if(!disposed)await end(true);}
  }catch(e){say(e.message);}finally{if(busy){busy=false;refresh();}}
 }
 async function syncFormalRound(){
@@ -370,6 +374,7 @@ async function startFormal(){
   if(source.trial?.stage!==2)throw Error('第二關劇情資料不正確，請返回宗門重新進入。');
   const player=source.actors.find(a=>!a.bot);if(!player)throw Error('未找到玩家');
   UID=player.uid;story=M.create();facing=null;fx=[];serverRound=2;state=structuredClone(source);
+  clearTimeout(speechTimer);speechGate?.stop();$('speech').hidden=true;
   // Copy the cleared battlefield, not a hard-coded stage-two seed.
   Object.assign(state,{status:'active',winner:null,finishReason:'',turnUid:UID,turn:1,events:[],effects:[],objective:{type:'story',completed:false},newEnemies:[]});
   delete state.bowState;delete state.weaponObjects;delete state.pveMetrics;
@@ -393,8 +398,8 @@ async function askFormal(){
    try{await syncFormalRound();const q=await bridge.question(),started=performance.now();if(disposed)return;
      const i=await native.choose(q);if(disposed||i==null)return;
      const review=await bridge.answer(q.id,i,(performance.now()-started)/1000);if(disposed)return;
-     state=R.answer(state,UID,review.correct);preserveActive();render();
-     await native.review(q,review);if(!disposed&&!review.correct&&boss())speech(L.wrong);
+     const staminaBefore=hero().stamina;state=R.answer(state,UID,review.correct);preserveActive();render();
+     await native.review(q,{...review,gain:hero().stamina-staminaBefore});if(!disposed&&!review.correct&&boss())speech(L.wrong);
    }catch(e){say(e.message);}finally{if(!disposed){busy=false;refresh();}}
    return;
  }
