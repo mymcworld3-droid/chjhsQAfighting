@@ -258,7 +258,7 @@ async function entrance(){
  if(!pos)throw Error('無合法登場位置');
  const arrival={at:pos,actorPlaced:false},timing=entranceTiming(T);addFx('entrance',arrival,T.entrance+T.smokeSpread+T.smokeFade);
  await wait(timing.cut);shake('rift-cut-shake');await wait(timing.settle-timing.cut);
- const b=R.actor({uid:M.ID,name:'？？',team:'monster',bot:true,species:0,atk:1,maxHp:99999,level:1},pos);arrival.actorPlaced=true;state.actors.push(b);render();shake('rift-settle-shake');await wait(T.entrance+T.smokeSpread-timing.settle);
+ const b=R.actor({uid:M.ID,name:'？？',team:'monster',bot:true,species:0,atk:1,maxHp:2049,level:1},pos);arrival.actorPlaced=true;state.actors.push(b);render();shake('rift-settle-shake');await wait(T.entrance+T.smokeSpread-timing.settle);
  for(let i=0;i<L.intro.length;i++)await dialogue(i===1?'玩家':'？？',L.intro[i],undefined,false,{index:i+1,total:L.intro.length});
  advance('ready');newRound();
 }
