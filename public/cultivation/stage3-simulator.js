@@ -3,10 +3,13 @@ import {STORY_CHARACTERS,playerPortraitPath} from './story/story-scripts.js';
 import {storyDialogueStyles,storyDialogueMarkup} from './story/story-dialogue.js?v=1';
 import {createStoryTextGate} from './story/story-text-gate.js?v=1';
 import {COUNT,TIMES,clamp,in3,out3,out4,inOut,mix,polar,angle,fallProgress,edgeExit,retreatPose,bladeSlot,buildVolley,volleyPosition,killPose,recallPosition} from './stage3-rescue-motion.mjs?v=3';
+export function createShenEncounter(native=null){
 const R=globalThis.QATactical;
-const formal=document.body.dataset.trialEncounter==='shen'||new URLSearchParams(location.search).has('encounter');
-let UID='stage5-preview-player',encounter=null;
-const $=id=>document.getElementById(id),canvas=$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
+let disposed=false,frame=0;
+const lifetime=new AbortController();
+const formal=!!native||document.body.dataset.trialEncounter==='shen'||new URLSearchParams(location.search).has('encounter');
+let UID='stage5-preview-player',encounter=native?.encounter||null;
+const $=id=>native?native.elements[id]:document.getElementById(id),canvas=native?.renderer.canvas||$('battle'),overlay=$('story-fx'),ctx=overlay.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const sister='./'+STORY_CHARACTERS.shen.image;
 const portraitCache=new Map();
@@ -15,12 +18,12 @@ const art=new Image();art.decoding='async';art.src='./assets/story/characters/sh
 const style=document.createElement('style');style.textContent=storyDialogueStyles('#story-modal');document.head.append(style);
 let state,renderer,phase='opening',mode='move',serial=0,locked=false,nextLine=null,gate=null;
 const hero=()=>state.actors[0],enemies=()=>state.actors.filter(a=>a.bot&&R.alive(a));
-const say=t=>{$('message').textContent=t;};
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const say=t=>{if(disposed)return;if(native)native.notice(t);else $('message').textContent=t;};
+const wait=ms=>new Promise((resolve,reject)=>setTimeout(()=>disposed?reject(Error('劇情已關閉')):resolve(),ms));
 const live=()=>phase==='playing'&&!locked&&!renderer?.isAnimating&&state.status==='active';
 const tilePoint=p=>({x:renderer.ox+(p.x+.5)*renderer.cell,y:renderer.oy+(p.y+.5)*renderer.cell});
 function refresh(){
- if(!state)return;const h=hero(),disabled=!live();
+ if(disposed||native||!state)return;const h=hero(),disabled=!live();
  $('round').textContent=phase==='won'?'逃脫成功':phase==='lost'?'逃脫失敗':phase==='rescue'?'劇情演出':state.objective?.type==='escape'?'絕境求生':'第 '+state.turn+' 回合';
  const escaping=state.objective?.type==='escape';
  $('progress').textContent=escaping?'盡力抵抗獸群':'擊破巖甲巨獸第一管生命';$('survival').hidden=true;
@@ -33,7 +36,7 @@ function refresh(){
  for(const id of ['reset','seed','gender','reset-view'])if($(id))$(id).disabled=locked||renderer.isAnimating||phase==='rescue'||phase==='opening';
  $('move')?.setAttribute('aria-pressed',String(mode==='move'));$('attack')?.setAttribute('aria-pressed',String(mode==='attack'));
 }
-function render(){renderer.update(state,UID,mode==='attack'?($('skill').value==='basic'?'attack':'manual:'+$('skill').value):'move',null);refresh();}
+function render(){if(disposed)return;if(native){native.render(state);return;}renderer.update(state,UID,mode==='attack'?($('skill').value==='basic'?'attack':'manual:'+$('skill').value):'move',null);refresh();}
 function setMode(m){if(!live())return;mode=m;render();}
 function reset(){
  if(locked||renderer?.isAnimating||phase==='rescue'||encounter)return;
@@ -47,18 +50,19 @@ function reset(){
 async function opening(){preloadStoryPortraits(hero().gender);await dialogue([['玩家','牠怎麼又站起來了！？','confused'],['玩家','不好！牠還有更多幫手！','confused']]);}
 function dialogue(lines){return (async()=>{renderer.setPaused(true);try{for(let i=0;i<lines.length;i++){
  const [who,line,expression='neutral']=lines[i],modal=$('story-modal'),isPlayer=who==='玩家',isNarrator=who==='旁白';
- modal.className='story-modal'+(isPlayer?' player':'');
+ if(disposed)throw Error('劇情已關閉');
+ modal.className='story-modal'+(native?' tc-shen-dialogue':'')+(isPlayer?' player':'');
  modal.querySelector('.story-dialogue')?.remove();modal.insertAdjacentHTML('beforeend',storyDialogueMarkup({speaker:who,text:'',index:i+1,total:lines.length,nextLabel:i+1===lines.length?'繼續':'下一句',hint:'請閱讀劇情…'}));
  $('portrait').style.visibility=isNarrator?'hidden':'';
  $('portrait').src=isPlayer?'./'+playerPortraitPath(hero().gender,expression):sister;$('portrait').alt=isPlayer?'修士':'沈清霜';
  const text=modal.querySelector('.story-text'),next=modal.querySelector('.story-next'),hint=modal.querySelector('.story-actions-left span:last-child');
  text.setAttribute('aria-label',line);next.disabled=true;modal.hidden=false;
  
- await new Promise(resolve=>{gate=createStoryTextGate({write:t=>{text.textContent=t;},reduced:reduced.matches,onStatus:p=>{next.disabled=p!=='ready';hint.textContent=p==='ready'?'點擊任意處 / Enter / Space':'請閱讀劇情…';if(p==='ready')next.focus({preventScroll:true});}});
- nextLine=()=>{if(gate.consume()){nextLine=null;resolve();}};next.onclick=()=>nextLine?.();gate.play(line);});
- }}finally{$('story-modal').hidden=true;nextLine=null;renderer.setPaused(false);}})();}
+ await new Promise((resolve,reject)=>{const cancel=()=>reject(Error('劇情已關閉'));lifetime.signal.addEventListener('abort',cancel,{once:true});gate=createStoryTextGate({write:t=>{text.textContent=t;},reduced:reduced.matches,onStatus:p=>{next.disabled=p!=='ready';hint.textContent=p==='ready'?'點擊任意處 / Enter / Space':'請閱讀劇情…';if(p==='ready')next.focus({preventScroll:true});}});
+ nextLine=()=>{if(gate.consume()){nextLine=null;lifetime.signal.removeEventListener('abort',cancel);resolve();}};next.onclick=()=>nextLine?.();gate.play(line);});
+ }}finally{$('story-modal').hidden=true;nextLine=null;if(!disposed)renderer.setPaused(false);}})();}
 $('story-modal').onclick=e=>{if(!e.target.closest('button'))nextLine?.();};
-document.addEventListener('keydown',e=>{if(nextLine&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)nextLine();}},true);
+document.addEventListener('keydown',e=>{if(nextLine&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)nextLine();}},{capture:true,signal:lifetime.signal});
 function charge(correct){if(!live())return;try{state=R.answer(state,UID,correct);say('');render();}catch(e){say(e.message);}}
 function tile(p){if(!live())return;try{const id=$('skill').value,cmd=mode==='move'?{type:'move',...p}:id==='basic'?{type:'attack',...p}:{type:'manual',skillId:id,...p};
  const previous=state.turn,wasEscape=state.objective.type==='escape';state=R.apply(state,UID,cmd);say('');render();if(state.turn>previous||state.status==='finished'||!wasEscape&&state.objective.type==='escape')void finishTurn(previous,wasEscape);
@@ -80,10 +84,12 @@ async function end(){if(!live())return;const previous=state.turn,wasEscape=state
 let sisterCell=null;
 function drawSister(){if(!sisterCell)return;const p=tilePoint(sisterCell),c=renderer.cell;ctx.save();ctx.beginPath();ctx.ellipse(p.x,p.y+c*.18,c*.28,c*.12,0,0,Math.PI*2);ctx.fillStyle='#0005';ctx.fill();ctx.beginPath();ctx.ellipse(p.x,p.y+c*.15,c*.34,c*.2,0,0,Math.PI*2);ctx.strokeStyle='#a2d8c4';ctx.lineWidth=1.5;ctx.stroke();if(art.complete&&art.naturalWidth){const size=c*1.18;ctx.drawImage(art,p.x-size/2,p.y-size*.76,size,size);}else{ctx.fillStyle='#a9f5df';ctx.beginPath();ctx.arc(p.x,p.y,c*.24,0,Math.PI*2);ctx.fill();}ctx.restore();}
 function fxFrame(duration,draw){return new Promise((resolve,reject)=>{const start=performance.now();function tick(now){
+ if(disposed){reject(Error('劇情已關閉'));return;}
+ if(native){const r=canvas.getBoundingClientRect(),host=overlay.parentElement.getBoundingClientRect();Object.assign(overlay.style,{left:(r.left-host.left)+'px',top:(r.top-host.top)+'px',width:r.width+'px',height:r.height+'px'});}
  const rect=overlay.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
  if(overlay.width!==w||overlay.height!==h){overlay.width=w;overlay.height=h;}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
- const elapsed=now-start,t=clamp(elapsed/(reduced.matches?120:duration));try{draw(reduced.matches?1:t,rect.width,rect.height);drawSister();}catch(error){reject(error);return;}if(t<1)requestAnimationFrame(tick);else resolve();
- }requestAnimationFrame(tick);});}
+ const elapsed=now-start,t=clamp(elapsed/(reduced.matches?120:duration));try{draw(reduced.matches?1:t,rect.width,rect.height);drawSister();}catch(error){reject(error);return;}if(t<1)frame=requestAnimationFrame(tick);else resolve();
+ }frame=requestAnimationFrame(tick);});}
 function beam(a,b,alpha,width){ctx.save();ctx.globalAlpha=Math.max(0,alpha);ctx.lineCap='round';ctx.shadowBlur=16;ctx.shadowColor='#72f5ce';
  for(const [w,color] of [[width,'#36bfa4'],[width*.4,'#b8ffea'],[width*.12,'#ffffff']]){ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,w);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}ctx.restore();}
 function sword(x,y,angle,length,alpha){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha=alpha;ctx.shadowBlur=12;ctx.shadowColor='#8fffe1';ctx.fillStyle='#c4ffea';ctx.beginPath();ctx.moveTo(length*.55,0);ctx.lineTo(-length*.28,-length*.065);ctx.lineTo(-length*.42,0);ctx.lineTo(-length*.28,length*.065);ctx.closePath();ctx.fill();ctx.strokeStyle='#d8fff0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-length*.3,-length*.14);ctx.lineTo(-length*.3,length*.14);ctx.stroke();ctx.restore();}
@@ -169,9 +175,14 @@ async function rescue(){
  await dialogue([['旁白','兩人準備離開時，大師姐忽然停下腳步。'],['旁白','她察覺到主角身上殘留的黑色劍氣，神情逐漸凝重。'],['沈清霜','等等……你身上的劍氣是哪來的？'],['玩家','剛才我遇到了一個戴著面具的黑衣人……','neutral'],['沈清霜','……'],['玩家','師姐？','confused'],['沈清霜','先回宗門。這件事，路上慢慢說。']]);
  sisterCell=null;
  await fxFrame(450,(t,w,height)=>{ctx.save();ctx.globalAlpha=inOut(t);ctx.fillStyle='#080e0d';ctx.fillRect(0,0,w,height);ctx.restore();});
- }finally{renderer.storyActorPose=null;sisterCell=null;ctx.clearRect(0,0,overlay.width,overlay.height);renderer.draw();}
+ }finally{renderer.storyActorPose=null;sisterCell=null;ctx.clearRect(0,0,overlay.width,overlay.height);if(!disposed)renderer.draw();}
  phase='won';say('此關已破 · 絕境逢生');if(encounter)encounter.complete();
 }
+if(native){
+ renderer=native.renderer;
+ state=structuredClone(encounter.scene);UID=hero().uid;state.events=[];phase=encounter.kind==='opening'?'opening':'rescue';locked=true;
+ preloadStoryPortraits(hero().gender);
+}else{
 const catalog=globalThis.QAManuals.BOOKS.filter(b=>b.tierRealm==='煉氣').flatMap(b=>b.skills).filter(s=>s.range>0&&['line','slash','cross','area','dash-cleave','cone','pierce','sweep','sword-array'].includes(s.kind));
 if(!formal){
 $('skill').add(new Option('普通攻擊','basic'));for(const s of catalog)$('skill').add(new Option(s.name,s.id));
@@ -189,4 +200,10 @@ if(encounter){
  $('stage-title').textContent=state.trial.title+' · 絕境逢生';preloadStoryPortraits(hero().gender);render();renderer.resetView();
  void (encounter.kind==='opening'?opening().then(()=>encounter.complete()):rescue()).catch(error=>{console.error(error);encounter.fail();});
 }else if(formal){const controls=document.querySelector('.controls');if(controls)controls.hidden=true;say('正式劇情未取得戰場資料。');}else reset();
-window.addEventListener('pagehide',()=>{gate?.stop();renderer.destroy();},{once:true});
+}
+ const destroy=()=>{if(disposed)return;disposed=true;lifetime.abort();gate?.stop();nextLine=null;cancelAnimationFrame(frame);renderer.storyActorPose=null;ctx.clearRect(0,0,overlay.width,overlay.height);if(!native)renderer.destroy();};
+ if(!native)window.addEventListener('pagehide',destroy,{once:true});
+ return {async start(){if(!native||disposed)return;try{if(encounter.kind==='opening'){await opening();if(!disposed)encounter.complete();}else{await rescue();}}catch(error){if(!disposed){console.error(error);encounter.fail(error);}}},destroy};
+}
+// Simulator remains available for developer testing only; importing the runtime does not mount it.
+if(document.getElementById('battle')&&document.getElementById('story-fx')&&!document.getElementById('tactical-combat'))createShenEncounter();
