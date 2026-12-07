@@ -436,7 +436,7 @@ if(native){
 const catalog=globalThis.QAManuals.BOOKS.filter(b=>b.tierRealm==='煉氣').flatMap(b=>b.skills).filter(s=>s.range>0&&['line','slash','cross','area','dash-cleave','cone','pierce','sweep','sword-array'].includes(s.kind));
 $('skill').add(new Option('普通攻擊','basic'));for(const s of catalog)$('skill').add(new Option(s.name,s.id));
 $('skill').onchange=()=>{if(!live())return;if(formal){setMode('attack');return;}const p=hero(),id=$('skill').value;p.manualSkills=id==='basic'?[]:[id];p.manualSkillLevels=id==='basic'?{}:{[id]:20};setMode('attack');};
-$('move').onclick=()=>setMode('move');$('attack').onclick=()=>setMode('attack');$('correct').onclick=()=>charge(true);if($('wrong'))$('wrong').onclick=()=>charge(false);$('end').onclick=end;$('reset').onclick=reset;$('reset-view').onclick=()=>renderer.resetView();
+$('move').onclick=()=>setMode('move');$('attack').onclick=()=>setMode('attack');$('correct').onclick=()=>charge(true);if($('wrong'))$('wrong').onclick=()=>charge(false);$('end').onclick=()=>end();$('reset').onclick=reset;$('reset-view').onclick=()=>renderer.resetView();
 renderer=new StoryRenderer(canvas,tile,refresh,undefined,undefined,'.');
 if(formal){document.body.classList.add('formal-encounter');$('formal-exit').hidden=false;$('formal-exit').onclick=()=>bridge?.exit();$('reset').hidden=true;if($('wrong'))$('wrong').hidden=true;void startFormal();}else reset();
 }
