@@ -1030,6 +1030,55 @@ async function main(){
     }finally{await a.page.context().close();await b.page.context().close();}
   }
   try{
+    if(process.env.TACTICAL_SHEN_ONLY){
+      const now=Date.now(),seed='0123456789abcdef0123456789abcdef';
+      db.records.set(service.PLAYERS+'/u1',{trial:{version:1,seed,stage:5,best:4}});
+      const original=await service.start(db,'u1',{mode:'pve'},now);
+      const raw=db.records.get(service.ROOMS+'/'+original.id);
+      raw.blocks=[];raw.pendingIntroductions={};
+      Object.assign(raw.actors[0],{x:2,y:3,stamina:10,answered:1,correct:1});
+      Object.assign(raw.actors[1],{x:4,y:3,hp:1});
+      const escaped=await service.command(db,'u1',{roomId:original.id,revision:raw.revision,requestId:'shen-browser-attack',type:'attack',x:4,y:3},now);
+      assert.equal(escaped.objective.type,'escape');assert.equal(escaped.status,'active');
+      const source=db.records.get(service.ROOMS+'/'+original.id),h=source.actors[0],boss=source.actors.find(a=>a.boss);
+      Object.assign(h,{hp:Math.max(2,Math.floor(h.maxHp*.1)+1),shield:0,guard:0,counter:0});
+      Object.assign(boss,{atk:10000,intent:{version:2,kind:'boss-attack',cells:[{x:h.x,y:h.y}],origin:{x:boss.x,y:boss.y},target:{x:h.x,y:h.y},power:1}});
+      const pointer=db.records.get(service.PLAYERS+'/u1');pointer.bestiary={version:1,seen:[...new Set(source.actors.filter(a=>a.bot).map(a=>a.species))]};source.pendingIntroductions={};
+      const view=await make('u1',{width:393,height:852});await view.page.emulateMedia({reducedMotion:'reduce'});
+      await view.evaluate(()=>{
+        const observe=()=>{const c=document.querySelector('#tactical-combat .tc-arena>canvas');if(c&&!window.__firstTrialCanvas)window.__firstTrialCanvas=c;};
+        new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});observe();
+      });
+      const nextLine=async()=>{
+        await view.waitForFunction(()=>{const b=document.querySelector('#story-modal .story-next');return b&&!b.disabled&&!b.closest('[hidden]');},undefined,{timeout:30000});
+        await view.locator('#story-modal .story-next').click();
+      };
+      const verifyBoard=async()=>{
+        const v=await view.evaluate(()=>{
+          const root=document.getElementById('tactical-combat'),board=root.querySelector('.tc-arena>canvas'),fx=root.querySelector('.tc-shen-fx');
+          return {same:board===window.__firstTrialCanvas,visible:!root.hidden&&board.getBoundingClientRect().width>0,frames:document.querySelectorAll('iframe[src*="simulator"],iframe[src*="trial-shen"]').length,wheel:!!root.querySelector('.tc-quarter-action'),energy:!!root.querySelector('.tc-quarter-energy'),background:getComputedStyle(fx).backgroundColor,pointer:getComputedStyle(fx).pointerEvents};
+        });
+        assert.deepEqual(v,{same:true,visible:true,frames:0,wheel:true,energy:true,background:'rgba(0, 0, 0, 0)',pointer:'none'});
+      };
+      await view.locator('#entry').click();
+      await view.locator('#tactical-combat.tc-shen-active').waitFor({timeout:30000});
+      await verifyBoard();await nextLine();await nextLine();
+      await view.waitForFunction(()=>!document.querySelector('#story-modal')&&!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
+      assert.equal(db.records.get(service.ROOMS+'/'+source.id).status,'active');
+      await view.evaluate(()=>document.querySelector('[data-end]').click());
+      await view.locator('#tactical-combat.tc-shen-active').waitFor({timeout:30000});
+      await verifyBoard();
+      await view.waitForFunction(()=>document.querySelector('#story-modal .story-text')?.textContent.includes('大師姐'),undefined,{timeout:30000});
+      await verifyBoard();
+      // Two arrival lines, twelve aftermath lines and seven departure lines.
+      for(let i=0;i<21;i++)await nextLine();
+      await view.waitForFunction(()=>!document.querySelector('#story-modal')&&!document.querySelector('.tc-shen-fx')&&!document.querySelector('#tactical-combat').classList.contains('tc-shen-active')&&!document.querySelector('[data-modal]').hidden,undefined,{timeout:30000});
+      assert.equal(db.records.get(service.ROOMS+'/'+source.id).status,'finished');
+      assert.equal(db.records.get(service.PLAYERS+'/u1').trial.stage,6);
+      assert.deepEqual(errors,[]);
+      console.log('Native Shen opening, arrival, formation, dialogue and settlement verified',engine);
+      return;
+    }
     if(process.env.TACTICAL_MOYUAN_ONLY){
       const now=Date.now(),seed='0123456789abcdef0123456789abcdef';
       db.records.set(service.PLAYERS+'/u1',{trial:{version:1,seed,stage:2,best:1}});
