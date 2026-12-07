@@ -188,7 +188,7 @@ function playTurn(state,uid,{accuracy=.7,seed='0',audit=null,metrics=null,flight
     if(audit)audit({type:'action',uid,command,before,after:s});
     if(command.type==='move'){moves++;visited.add(R.key(me(s,uid)));}
   };
-  for(let step=0;step<14&&s.status==='active'&&s.turnUid===uid;step++){
+  for(let step=0;step<14&&s.status==='active'&&!s.moyuanPending&&s.turnUid===uid;step++){
     const a=me(s,uid);
     if(a.questions<2&&a.stamina<=6){
       const before=s,correct=outcomes[a.questions];s=R.answer(emptyHistory(s),uid,correct,NOW);if(audit)audit({type:'answer',uid,correct,before,after:s});continue;
@@ -201,7 +201,7 @@ function playTurn(state,uid,{accuracy=.7,seed='0',audit=null,metrics=null,flight
     }
     execute(command);if(command.type==='end')return s;
   }
-  if(s.status==='active'&&s.turnUid===uid)execute({type:'end'});return s;
+  if(s.status==='active'&&!s.moyuanPending&&s.turnUid===uid)execute({type:'end'});return s;
 }
 function fighter(v,uid,{atk=200,maxHp=1000}={}){return {
   uid,name:v.id,atk,maxHp,trainingAccessScore:68,
