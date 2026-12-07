@@ -21,7 +21,7 @@ test('defeat pose holds then fades without changing original HP; recall starts a
 });
 test('approved dialogue and defeat timeline remain wired in simulator',()=>{
  const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage3-simulator.js'),'utf8');
- for(const line of ['退後。剩下的，交給我。','師姐妳好狠心……','……遵命！','大師姐伸出手，將主角扶起。','她察覺到主角身上殘留的黑色劍氣，神情逐漸凝重。','師姐？'])assert.ok(s.includes(line),line);
+ for(const line of ['退後。剩下的，交給我。','大師姐…你怎麼這樣…','…好','大師姐伸出手，將主角扶起。','她察覺到主角身上殘留的黑色劍氣，神情逐漸凝重。','師姐？'])assert.ok(s.includes(line),line);
  assert.ok(s.includes('buildVolley(remaining.map(pushed)'));assert.ok(!s.includes('TIMES.flee'));
 });
 
@@ -33,7 +33,7 @@ test('stage five entrance keeps only the two remaining lines and no obsolete CG'
 
 test('stage 3 player expressions match each line and reuse the gender-aware portrait resolver',()=>{
  const s=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/cultivation/stage3-simulator.js'),'utf8');
- const expected={"牠怎麼又站起來了！？":"confused","不好！牠還有更多幫手！":"confused","……大師姐！？":"confused","大師姐！妳再晚一點來，就見不到我了！":"confused","師姐妳好狠心……":"confused","欸？師姐剛剛是在誇我嗎？":"happy","……遵命！":"happy","剛才我遇到了一個戴著面具的黑衣人……":"neutral","師姐？":"confused"};
+ const expected={"牠怎麼又站起來了！？":"confused","不好！牠還有更多幫手！":"confused","……大師姐！？":"confused","大師姐！妳再晚一點來，就見不到我了！":"confused","大師姐…你怎麼這樣…":"confused","欸？師姐剛剛是在誇我嗎？":"happy","…好":"happy","剛才我遇到了一個戴著面具的黑衣人……":"neutral","師姐？":"confused"};
  const rows=[...s.matchAll(/\['玩家','([^']+)','(neutral|confused|happy|determined)'\]/g)];
  assert.deepEqual(Object.fromEntries(rows.map(m=>[m[1],m[2]])),expected);
  assert.ok(s.includes('playerPortraitPath(hero().gender,expression)'));
