@@ -23,7 +23,7 @@ function questionQualityIssue({ q, correct, wrong, exp, subject, sub_topic, adap
   }
   // Validate TeX even when a human-readable explanation superficially looks correct.
   for (const piece of [q, correct, ...(Array.isArray(wrong) ? wrong : []), exp]) {
-    const checked = MathGuard.inspect(Visual.plainText(piece));
+    const checked = MathGuard.inspectQuestionField(Visual.plainText(piece));
     if (!checked.valid) return '數學公式定界符或結構不完整';
   }
   const stem = Visual.plainText(q);

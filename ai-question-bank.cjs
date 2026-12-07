@@ -363,7 +363,14 @@ function createAIQuestionBank({env = process.env, fetcher = fetch, now = Date.no
           if (data?.status !== 'approved' || data?.reviewCount !== 1 || !data.question) return null;
           if(Visual.questionIssue(data.question))return null;
           const format = inspectQuestionFormat(data.question);
-          if (!format.damaged) return data;
+          if (!format.damaged) {
+            // Older approved stock also has to pass the current formula gate.
+            if (require('./public/cultivation/math-guard.js').inspectQuestionField && [data.question.q,data.question.correct,...(data.question.wrong||[]),data.question.exp].some(v=>!require('./public/cultivation/math-guard.js').inspectQuestionField(Visual.plainText(v)).valid)) {
+              persistFormatUpdate(file.id,{...data,status:'quarantined',quarantineReason:'invalid-tex-format'});
+              return null;
+            }
+            return data;
+          }
           const safeRepair = format.question && !questionQualityIssue(format.question);
           const updated = safeRepair
             ? { ...data, question: format.question }
@@ -413,6 +420,7 @@ function createAIQuestionBank({env = process.env, fetcher = fetch, now = Date.no
     if(Visual.questionIssue(question))return false;
     const format = inspectQuestionFormat(question);
     if (!format.question || (format.damaged && questionQualityIssue(format.question))) return false;
+    if ([format.question.q,format.question.correct,...format.question.wrong,format.question.exp].some(v=>!require('./public/cultivation/math-guard.js').inspectQuestionField(Visual.plainText(v)).valid)) return false;
     question = format.question;
     const id = scopeCode(target);
     const key = fingerprint(question);

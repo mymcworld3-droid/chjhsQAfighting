@@ -74,6 +74,7 @@ export function createSoloQuestionCache(storage) {
       Array.isArray(q.opts) && q.opts.length >= 2 &&
       !globalThis.QAQuestionVisualEngine?.answerIssue(q.q,q.opts) &&
       globalThis.QAQuestionVisualEngine?.inspectInline(q.exp).valid!==false &&
+      [q.q,...q.opts,q.exp].every(v=>globalThis.QAMathGuard?.inspectQuestionField?.(globalThis.QAQuestionVisualEngine?.plainText(v)??v).valid!==false) &&
       Number.isInteger(q.ans) && q.ans >= 0 && q.ans < q.opts.length &&
       typeof item.rank === 'string' && typeof item.badge === 'string';
   }

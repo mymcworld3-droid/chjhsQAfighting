@@ -5,6 +5,7 @@ const crypto=require('node:crypto'),path=require('node:path');
 const S=require('./sparring-contract.cjs'),Scope=require('./trial-tower-scope.cjs');
 const Receipt=require('./solo-question-receipt.cjs'),Exclusions=require('./quiz-scope-exclusions.cjs');
 const Visual=require('./public/cultivation/question-visual-engine.js');
+const MathGuard=require('./public/cultivation/math-guard.js');
 const catalog=require('./bank-catalog.cjs').createBankCatalog(path.join(__dirname,'public'));
 const COLLECTION='sparringQuestionBuffers',MAX=10;
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
@@ -17,6 +18,7 @@ function canonical(raw){
   const q=text(raw?.q,4000),exp=text(raw?.exp,5000),correct=text(raw?.correct,1000);
   const wrong=Array.isArray(raw?.wrong)?raw.wrong.map(v=>text(v,1000)):[];
   if(!q||!exp||!correct||wrong.length!==3||wrong.some(v=>!v)||new Set([correct,...wrong]).size!==4||Visual.answerIssue(q,[correct,...wrong])||!Visual.inspectInline(exp).valid)return null;
+  if([q,exp,correct,...wrong].some(v=>!MathGuard.inspectQuestionField(Visual.plainText(v)).valid))return null;
   return {q,exp,correct,wrong,subject:String(raw.subject||'綜合').slice(0,40),topic:String(raw.topic||raw.sub_topic||'綜合').slice(0,240),difficulty:['easy','medium','hard'].includes(raw.difficulty)?raw.difficulty:'medium'};
 }
 function decode(uid,user,items,{verifyProof=Receipt.read,bank=catalog}={}){
