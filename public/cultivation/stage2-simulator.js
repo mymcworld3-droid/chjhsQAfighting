@@ -375,9 +375,9 @@ async function startFormal(){
   const player=source.actors.find(a=>!a.bot);if(!player)throw Error('未找到玩家');
   UID=player.uid;story=M.create();facing=null;fx=[];serverRound=2;state=structuredClone(source);
   clearTimeout(speechTimer);speechGate?.stop();$('speech').hidden=true;
-  // Copy the cleared battlefield, not a hard-coded stage-two seed.
+  // Preserve the actual first-round battlefield and living beasts, including player position and stamina.
   Object.assign(state,{status:'active',winner:null,finishReason:'',turnUid:UID,turn:1,events:[],effects:[],objective:{type:'story',completed:false},newEnemies:[]});
-  delete state.bowState;delete state.weaponObjects;delete state.pveMetrics;
+  delete state.bowState;delete state.weaponObjects;delete state.pveMetrics;delete state.moyuanFirstRound;delete state.moyuanPending;
   Object.assign(hero(),{actions:0,attacks:0,questions:0,guard:0,counter:0,slow:0});
   if(!native){
   $('stage-title').textContent=source.trial?.title||'第 '+source.trial?.stage+' 關';
