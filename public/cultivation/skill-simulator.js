@@ -123,7 +123,7 @@ function prepareCast(){
 function demoBattle(){
   const battle=newBattle(),player=battle.actors[0];
   let positions=[[4,4],[5,3],[6,5],[7,4],[5,4],[7,3],[3,6]];
-  if(isBow(chosen)){positions=chosen.kind==='fan'?[[5,2],[6,4],[5,6]]:chosen.kind==='guard'?[[6,4],[7,5]]:chosen.kind==='trap'?[[8,4],[8,5]]:chosen.id==='bow-moon-distance'?[[11,4]]:[[7,4],[7,3],[7,5],[8,4]];if(chosen.id==='bow-star-side')positions=[[7,4],[9,5]];}
+  if(isBow(chosen)){positions=chosen.kind==='fan'?[[5,2],[6,4],[5,6]]:chosen.kind==='guard'?[[6,4],[7,5]]:chosen.kind==='trap'?[[8,4],[8,5]]:chosen.id==='bow-moon-distance'?[[11,4]]:[[7,4],[7,3],[7,5],[8,4]];if(chosen.id==='bow-star-side')positions=[[7,4],[7,3],[8,5],[9,5]];}
   if(chosen.kind==='flying-sword')positions.splice(0,1);
   if(chosen.kind==='mirror-swap')positions.splice(3,1); // keep symmetric landing free
   if(chosen.kind==='gravity-crash'||chosen.kind==='gravity-core')positions.splice(0,1);
