@@ -217,9 +217,11 @@ test('new triple arrows preserve three distinct visual beats and fan paths',()=>
  assert.equal(C.BOOKS.find(b=>b.id==='bow-star').tierRealm,'金丹');assert.equal(C.BOOKS.find(b=>b.id==='bow-trap').tierRealm,'築基');
 });
 
-test('star ruin: self cast, four width-three arms, deduplicated hits, no pull or second wave',()=>{
- const sk=skill('bow-star-core'),origin=p(7,7),large={width:15,height:15,blocked:()=>false};
- const plan=B.selected(large,origin,sk,origin);
+test('star ruin: own core cast, four width-three arms, deduplicated hits, no pull or second wave',()=>{
+ const sk=skill('bow-star-core'),origin=p(4,7),core=p(7,7),large={width:15,height:15,blocked:()=>false,waveCore:core};
+ const plan=B.selected(large,origin,sk,core);
+ assert.equal(B.selected({...large,waveCore:null},origin,sk,core),null);
+ assert.equal(B.selected(large,origin,sk,origin),null);
  assert.equal(plan.cells.length,68);
  assert.equal(B.plans(large,origin,sk).aims.length,1);
  assert.equal(B.selected(large,origin,sk,p(8,7)),null);
@@ -229,8 +231,9 @@ test('star ruin: self cast, four width-three arms, deduplicated hits, no pull or
  assert.equal(hits.length,2);assert.ok(hits.every(h=>h.power===1.6&&h.beat===0));
  assert.equal(B.hitIntents(plan,sk,origin,targets,{phase:'final'}).length,0);
  assert.equal(B.moveIntents(large,plan,sk,actor('p',7,7,'player'),targets,targets).length,0);
- const clipped=B.selected({...large,blocked:q=>q.x===7&&q.y===6},origin,sk,origin);
+ const clipped=B.selected({...large,blocked:q=>q.x===7&&q.y===6},origin,sk,core);
  assert.ok(!clipped.cells.some(q=>q.x===7&&q.y===6));
  assert.ok(clipped.cells.some(q=>q.x===7&&q.y===5));
  assert.equal(B.timeline(plan,sk,origin,hits).segments.length,1);
+ assert.deepEqual(B.timeline(plan,sk,origin,hits).segments[0].origin,core);
 });
