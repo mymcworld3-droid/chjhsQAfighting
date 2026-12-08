@@ -367,3 +367,5 @@
   #weapon-dungeons-panel .wd-reward-label small{font-size:13px}
   #weapon-dungeons-panel .wd-reward-label b,#weapon-dungeons-panel .wd-reward-item small,#weapon-dungeons-panel .wd-no-drop{font-size:12px}
 }
+
+#weapon-dungeons-panel .wd-hero.wd-forest{background:radial-gradient(ellipse at 55% 25%,#527b4f66,transparent 65%),linear-gradient(145deg,#334a36,#17291f 78%);color:#e9f2d4}
