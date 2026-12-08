@@ -89,7 +89,7 @@
   const basicFor=()=>BASIC;
   const focusTurns=a=>a.fistFocusUntil?Math.max(0,Math.min(2,a.fistFocusUntil-a.turns+1)):0;
   const attackLimit=a=>focusTurns(a)?3:LIMITS.attacks;
-  const techniqueCost=(a,sk,state)=>bow()?.supports(sk)?bow().skillCost(state?.bowState,a.uid,sk):focusTurns(a)&&sk.school==='body'&&sk.kind!=='fist-focus'?Math.ceil(sk.cost/2):sk.cost;
+  const techniqueCost=(a,sk,state)=>sk.school==='bow'&&bow()?bow().skillCost(state?.bowState,a.uid,sk):focusTurns(a)&&sk.school==='body'&&sk.kind!=='fist-focus'?Math.ceil(sk.cost/2):sk.cost;
   function validateAttackLimit(a){
     if(a.attacks>=attackLimit(a))fail(focusTurns(a)?'本回合已使用三次攻擊／技能':'本回合已使用兩次攻擊／技能');
   }
@@ -1604,7 +1604,7 @@
     if(gravityPlan){
       castEvent.animation.gravityPlan=gravityPlan;
       if(sk.kind==='gravity-core'){
-        s.weaponObjects=gravity().place(s.weaponObjects,gravityPlan,{uid:a.uid,board:prism().boardForTrial(s),clock:s.sparringRealtime?s.realtimeAtMs:2*s.turn,level:sk.level,refinement:a.manualRefinements?.[sk.manualId]||0,combatVersion:sk.combatVersion});
+        s.weaponObjects=gravity().place(s.weaponObjects,gravityPlan,{uid:a.uid,board:prism().boardForTrial(s),clock:s.sparringRealtime?s.realtimeAtMs:2*s.turn,level:sk.level,refinement:a.manualRefinements?.[sk.manualId]||0,combatVersion:sk.combatVersion,sourceSkillId:sk.id});
         castEvent.animation.gravityBeat=gravityTrigger(s,a,s.sparringRealtime?s.realtimeAtMs:2*s.turn,castEvent);
       }else{
         const records=[];
@@ -2211,13 +2211,14 @@
     const obj=gravity().core(s.weaponObjects,a.uid);
     if(obj.remainingTriggers<=0||obj.lastTrigger!==null&&obj.lastTrigger>=step)return null;
     const event=existing||log(s,a.name+'的引力星核共鳴','cast',{actor:a.uid,skill:'gravity-core',animation:{kind:'cast',style:'gravity-core',origin:point(a),target:obj.position,cells:gravity().area(prism().boardForTrial(s),obj.position,3)}});
+    const sourceSkill=obj.sourceSkillId||'gravity-core',sourceWeapon=obj.sourceSkillId==='bow-star-side'?'bow-star':'body-gravity';
     const records=[];
     const out=gravity().trigger(s.weaponObjects,a.uid,step,{
       board:prism().boardForTrial(s),actors:s.actors,targets:s.actors.filter(t=>t.team!==a.team),alive,
       forbidden:[...(s.objective?.shrine?[s.objective.shrine]:[]),...(s.objective?.points||[]).filter(q=>!q.activated),...(s.demonDomain&&s.safeZone?Array.from({length:s.safeZone.width*s.safeZone.height},(_,i)=>({x:s.safeZone.x+i%s.safeZone.width,y:s.safeZone.y+Math.floor(i/s.safeZone.width)})):[])],
       canMove:t=>!t.boss||!!t.trackingAttack||soloDungeonBeast(s,t),
       move:(t,to,from)=>{Object.assign(t,to);motion(s,t,[from,to],'push',t.name+'受到引力牽引',event.id);if(t.bot)interruptMonster(t);},
-      apply:(t,power,cell)=>{const shield=t.shield;const dealt=damage(s,a,t,a.atk*power,{skill:'gravity-core',manualId:'body-gravity',weaponHit:{group:event.id,rayId:0,cell,records}});return {damage:dealt,absorbed:shield-t.shield};}
+      apply:(t,power,cell)=>{const shield=t.shield;const dealt=damage(s,a,t,a.atk*power,{skill:sourceSkill,manualId:sourceWeapon,weaponHit:{group:event.id,rayId:0,cell,records}});return {damage:dealt,absorbed:shield-t.shield};}
     });
     s.weaponObjects=out.state;
     if(out.beat){event.animation.gravityBeat=out.beat;event.animation.gravityRecords=records;event.animation.weaponTimeline=gravity().timeline({cells:out.beat.cells},gravity().skillFor(obj),records,{uid:a.uid,beat:out.beat,automatic:!existing});event.animation.weaponGroup=event.id;event.animation.changes=s.actors.filter(t=>t.uid===a.uid||out.beat.moves.some(m=>m.uid===t.uid)).map(t=>({...appearance(t),x:t.x,y:t.y}));}
@@ -2556,7 +2557,7 @@
   function sparringRealtimeCoreTick(state,uid,at){
     if(state.mode!=='pvp'||state.sparringRealtime!==true||state.actors.length!==2||state.actors.some(a=>a.bot))fail('即時切磋戰場無效');
     const s=clone(state),a=s.actors.find(a=>a.uid===uid);
-    if(!alive(a)||!a.manualSkills.includes('gravity-core'))fail('即時星核來源無效');
+    if(!alive(a)||!gravity().core(s.weaponObjects,a.uid)||!a.manualSkills.some(id=>id==='gravity-core'||id==='bow-star-side'))fail('即時星核來源無效');
     gravityTrigger(s,a,at);
     return s;
   }
