@@ -16,7 +16,7 @@ function dungeon(enemy,blocks=[]){
 test('bow authorization agrees with the release gate',()=>{
  for(const b of C.BOOKS){assert.equal(M.BY_BOOK[b.id],C.RELEASED?b:undefined);for(const s of b.skills)assert.equal(M.BY_SKILL[s.id],C.RELEASED?s:undefined);}
 });
-test('piercing geometry and damage agree between tactical preview and dungeon cast',()=>{
+test('triple-arrow geometry and damage agree between tactical preview and dungeon cast',()=>{
  const id='bow-cloud-pierce',enemy=p(9,6),walls=[p(7,6)];
  const s=trial(enemy,walls),saved=JSON.stringify(s);
  const out=R.previewCast(s,s.actors[0],sk(id),enemy);
@@ -26,6 +26,8 @@ test('piercing geometry and damage agree between tactical preview and dungeon ca
  assert.equal(cast.result.totalDamage,80);assert.equal(cast.members.u.explorationStamina,8);
  assert.equal(JSON.stringify(s),saved);assert.equal(JSON.stringify(room),before);
  assert.deepEqual(out.cells,cast.cells);
+ assert.deepEqual(out.bowPlan.arrows,cast.result.bowPlan.arrows);
+ assert.deepEqual(cast.result.hits.map(h=>h.beat),[1]);
 });
 test('pull, backward displacement and selectable side agree between adapters',()=>{
  for(const [id,enemy,first,expected,hero] of [
@@ -93,4 +95,61 @@ test('side preview shows both validated endpoints; invalid choice rejected',()=>
  assert.ok(plan.byPair['9,5|9,6']);assert.ok(plan.byPair['9,7|9,6']);
  let rejected=false;try{R.previewCast(s,s.actors[0],skill,enemy,p(12,12));}catch(e){rejected=e.status===409;}
  assert.equal(rejected,true);
+});
+
+test('volley buff queues in both adapters and next owner turn gives discounted bow casts',()=>{
+ const enemy=p(8,6),volley=sk('bow-volley-ten'),arrow=sk('bow-cloud-pierce');
+ const s=trial(enemy);const first=R.previewCast(s,s.actors[0],volley,enemy);
+ assert.equal(first.cost,5);assert.equal(B.volleyActive(first.bowState,'u'),false);
+ s.bowState=first.bowState;s.actors[1].intent={kind:'wait',cells:[]};
+ assert.equal(R.previewCast(s,s.actors[0],arrow,enemy).cost,2);
+ const next=R.apply(s,'u',{type:'end'},now+1);
+ assert.equal(B.volleyActive(next.bowState,'u'),true);
+ assert.equal(R.previewCast(next,next.actors[0],arrow,enemy).cost,1);
+ assert.equal(R.techniqueCost(next.actors[0],R.BASIC,next),2);
+ next.actors[1].intent={kind:'wait',cells:[]};
+ const after=R.apply(next,'u',{type:'end'},now+2);
+ assert.equal(R.previewCast(after,after.actors[0],arrow,enemy).cost,2);
+ const {room,map}=dungeon(enemy),cast=D.resolveCast(room,'u',map,volley,{target:enemy,seq:1,base:100});
+ assert.equal(cast.result.cost,5);assert.equal(B.volleyActive(cast.bowState,'u'),false);
+ const activeRoom={...room,bowState:B.expireOwner(cast.bowState,'u')};
+ const discounted=D.resolveCast(activeRoom,'u',map,arrow,{target:enemy,seq:2,base:100});
+ assert.equal(discounted.result.cost,1);assert.equal(discounted.members.u.explorationStamina,9);
+ assert.equal(discounted.result.hits[0].slow,1);
+});
+
+test('ten-arrow three-path range agrees between tactical and dungeon for a side target',()=>{
+ const enemy=p(7,7),aim=p(9,6),volley=sk('bow-volley-ten');
+ const s=trial(enemy),out=R.previewCast(s,s.actors[0],volley,aim);
+ const {room,map}=dungeon(enemy),cast=D.resolveCast(room,'u',map,volley,{target:aim,seq:1,base:100});
+ assert.equal(out.cells.length,10);assert.deepEqual(out.cells,cast.cells);
+ assert.deepEqual(out.bowPlan.paths,cast.result.bowPlan.paths);
+ assert.equal(out.hits.length,10);assert.equal(cast.result.hits.length,10);
+ assert.equal(cast.result.hits.filter(h=>h.slow).length,1);
+});
+
+test('split-light three-path geometry agrees between tactical and dungeon adapters',()=>{
+ const enemy=p(8,7),aim=p(8,6),skill=sk('bow-volley-second');
+ const s=trial(enemy),out=R.previewCast(s,s.actors[0],skill,aim);
+ const {room,map}=dungeon(enemy),cast=D.resolveCast(room,'u',map,skill,{target:aim,seq:1,base:100});
+ assert.equal(out.cells.length,7);assert.deepEqual(out.cells,cast.cells);
+ assert.deepEqual(out.bowPlan.paths,cast.result.bowPlan.paths);
+ assert.equal(out.hits.length,5);assert.equal(cast.result.hits.length,5);
+ assert.equal(out.cost,3);assert.equal(cast.result.cost,3);
+});
+
+test('star arrows hit each original target once and pull them toward caster in both adapters',()=>{
+ const skill=sk('bow-star-pull'),aim=p(10,6),enemy=p(8,6);
+ const s=trial(enemy),template=s.actors[1];
+ for(const [uid,x] of [['star-middle',9],['star-far',10]])s.actors.push({...template,uid,x,y:6});
+ const out=R.previewCast(s,s.actors[0],skill,aim);
+ const {room,map}=dungeon(enemy);
+ for(const [id,x] of [['star-middle',9],['star-far',10]])room.enemies.push({...room.enemies[0],id,position:p(x,6)});
+ const cast=D.resolveCast(room,'u',map,skill,{target:aim,seq:1,base:100});
+ assert.deepEqual(out.bowPlan.arrows,cast.result.bowPlan.arrows);
+ assert.deepEqual(out.hits.map(h=>[h.strike,h.damage]),[[0,80],[1,80],[2,80]]);
+ assert.deepEqual(cast.result.hits.map(h=>[h.beat,h.damage]),[[0,80],[1,80],[2,80]]);
+ assert.deepEqual(cast.enemies.map(e=>e.position.x),[6,7,8]);
+ assert.deepEqual([template.uid,'star-middle','star-far'].map(uid=>out.finalPositions.find(p=>p.uid===uid).x),[6,7,8]);
+ assert.equal(cast.result.cost,2);
 });
