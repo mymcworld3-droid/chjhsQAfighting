@@ -27,13 +27,13 @@
   const prism=()=>typeof module==='object'&&module.exports?require('./prism-weapon-rules.js'):globalThis.QAPrismRules;
   // Bow catalog remains private; no new player authorization is granted here.
   const bow=()=>typeof module==='object'&&module.exports?require('./bow-weapon-rules.js'):globalThis.QABowRules;
-  const bowBoard=s=>prism().boardForTrial(s);
+  const bowBoard=(s,a,sk)=>({...prism().boardForTrial(s),...(sk?.kind==='crosswave'?{waveCore:gravity().core(s.weaponObjects,a.uid)?.position}: {})});
   const bowSelection=(s,a,sk,p,first=null)=>{
-    const plan=bow().selected(bowBoard(s),a,sk,p);
+    const plan=bow().selected(bowBoard(s,a,sk),a,sk,p);
     if(!plan||!sk.side||!first)return plan;
     const d=plan.direction,offset={x:first.x-p.x,y:first.y-p.y};
     if(offset.x===-d.y&&offset.y===d.x)return plan;
-    if(offset.x===d.y&&offset.y===-d.x)return bow().selected(bowBoard(s),a,sk,p,-1);
+    if(offset.x===d.y&&offset.y===-d.x)return bow().selected(bowBoard(s,a,sk),a,sk,p,-1);
     return null;
   };
   const LIMITS=Object.freeze({stamina:10,correct:4,wrong:1,questions:2,attacks:2,actions:16,events:64,turns:60,turnMs:30000,answerMs:50000});
@@ -1239,7 +1239,7 @@
   }
   function aimCells(s,a,sk){
     if(!a||!alive(a)||demonSafe(s,a))return [];
-    if(bow()?.supports(sk))return bow().plans(bowBoard(s),a,sk).aims;
+    if(bow()?.supports(sk))return bow().plans(bowBoard(s,a,sk),a,sk).aims;
     if(gravity()?.supports(sk))return gravityGeometry(s,a,sk).aims;
     if(time()?.supports(sk))return timeGeometry(s,a,sk).aims;
     if(mirror()?.supports(sk))return mirrorGeometry(s,a,sk).aims;
@@ -1299,7 +1299,7 @@
       if(a.stamina<techniqueCost(a,sk,s))fail('體力不足，先答題補充');
       validateAttackLimit(a);
     }
-    if(bow()?.supports(sk)){if(!bowSelection(s,a,sk,p,first))fail('請選擇合法弓箭目標及位移方向');return;}
+    if(bow()?.supports(sk)){if(!bowSelection(s,a,sk,p,first))fail(sk.kind==='crosswave'?'請先布置並選擇自己的引力星核':'請選擇合法弓箭目標及位移方向');return;}
     if(gravity()?.supports(sk)){const selection=gravitySelection(s,a,sk,p);if(!selection.plan)fail(selection.reason);return;}
     if(time()?.supports(sk)){const selection=timeSelection(s,a,sk,p);if(!selection.plan)fail(selection.reason);return;}
     if(mirror()?.supports(sk)){
@@ -1407,7 +1407,7 @@
     const result={aims:[],cells:[],byAim:{}};
     if(!alive(a)||!sk)return result;
     if(bow()?.supports(sk)&&sk.side){
-      const geometry=bow().plans(bowBoard(s),a,sk);result.aims=geometry.aims;result.cells=geometry.cells;result.byPair={};result.pairs=[];
+      const geometry=bow().plans(bowBoard(s,a,sk),a,sk);result.aims=geometry.aims;result.cells=geometry.cells;result.byPair={};result.pairs=[];
       for(const aim of geometry.aims){const plan=geometry.byAim[key(aim)],d=plan.direction;
         result.byAim[key(aim)]=previewCast(s,a,sk,aim);
         for(const sign of [1,-1]){const first={x:aim.x-d.y*sign,y:aim.y+d.x*sign};if(!inside(s,first))continue;
@@ -1499,7 +1499,7 @@
     const rules=bow(),origin=point(a),plan=bowSelection(s,a,sk,p,first);
     const targets=s.actors.filter(t=>alive(t)&&t.team!==a.team&&!demonSafe(s,t));
     const event=log(s,a.name+'施展「'+sk.name+'」','cast',{actor:a.uid,skill:sk.id,x:p.x,y:p.y,
-      animation:{kind:'cast',style:'bow-'+sk.kind,origin,target:point(p),cells:plan.cells,bowPlan:plan,changes:[appearance(a)],color:'#95c5e6'}});
+      animation:{kind:'cast',style:'bow-'+sk.kind,origin:plan.core||origin,target:point(p),cells:plan.cells,bowPlan:plan,changes:[appearance(a)],color:'#95c5e6'}});
     const initial=rules.hitIntents(plan,sk,origin,targets,{state:s.bowState,owner:a.uid});
     const hitIds=new Set(),eligible=new Set(initial.map(h=>h.uid)),records=[],visualMoves=[];
     let phase=0;
