@@ -227,9 +227,9 @@
     const profile=monsterProfile(m.species);
     if(Array.isArray(m.dungeonSkills)&&m.dungeonSkills.length){
       const sk=m.dungeonSkills.find(sk=>sk.id===m.intent?.skillId)||m.dungeonSkills[0];
-      return {...profile,name:m.name,attackName:sk.name,attack:{...sk},move:{kind:'heavy',steps:1},moveName:'重步',
+      return {...profile,name:m.name,attackName:sk.name,attack:{...sk},move:m.dungeonRole==='vine'?{kind:'rooted',steps:0}:{kind:'heavy',steps:1},moveName:m.dungeonRole==='vine'?'盤根':'重步',
         attackText:m.dungeonSkills.map(sk=>sk.name).join('、')+(sk.warning==='locked'?'；預告鎖定後不追蹤。':'；蓄勢會追蹤合法方向及射程。'),
-        moveText:m.trackingAttack?'普通移動最多一格；穿刺突進另有合法技能位移。':m.dungeonSkills.some(sk=>sk.shape==='charge')?'普通移動最多一格；衝撞沿鎖定路徑逐格推動修士。':'普通移動最多一格。',
+        moveText:m.dungeonRole==='vine'?'固定原地，接受妖藤菁英指揮。':m.trackingAttack?'普通移動最多一格；穿刺突進另有合法技能位移。':m.dungeonSkills.some(sk=>sk.shape==='charge')?'普通移動最多一格；衝撞沿鎖定路徑逐格推動修士。':'普通移動最多一格。',
         tip:sk.warning==='locked'?'離開已顯示的危險格，或成功擊退打斷蓄勢。'+(m.dungeonResistanceEvery?'重甲可週期性抵消一格擊退。':''):'避開合法攻擊線或射程，或成功擊退打斷蓄勢。'};
     }
     if(m.escapeHunt===true&&!m.trackingAttack&&!m.boss){
@@ -689,7 +689,43 @@
   function at(s,p){return s.actors.find(a=>alive(a)&&covers(a,p));}
   function canOccupy(s,a,p,ignoreCoreOwner=null){return footprint({...a,...p}).every(c=>!(a.bot&&demonSafe(s,c))&&!movementBlocked(s,c,ignoreCoreOwner)&&(!at(s,c)||at(s,c).uid===a.uid));}
   function neighbours(s,p){return [{x:p.x+1,y:p.y},{x:p.x-1,y:p.y},{x:p.x,y:p.y+1},{x:p.x,y:p.y-1}].filter(n=>!movementBlocked(s,n));}
+  const isVineForest=s=>s.weaponDungeon?.id==='vine-forest';
+  function forestDanger(s){
+    const danger=new Set();
+    if(isVineForest(s))for(const m of s.actors.filter(a=>a.bot&&alive(a)&&a.intent?.kind==='attack'))
+      for(const p of m.intent.cells||[])danger.add(key(p));
+    return danger;
+  }
+  const forestStepCost=(s,a,p,danger=forestDanger(s))=>1+Number(isVineForest(s)&&!a.bot&&danger.has(key(p)));
+  function routeCost(s,a,route){
+    if(!route)return 0;
+    const danger=forestDanger(s);
+    return route.slice(1).reduce((sum,p)=>sum+forestStepCost(s,a,p,danger),0);
+  }
+  // A warning tile costs two stamina to enter. The same weighted search drives
+  // previews, route execution and the commander escape check. No stacked taxes.
+  function forestSearch(s,a,limit=Infinity,maxSteps=Infinity,danger=forestDanger(s)){
+    const origin=point(a),queue=[{p:origin,cost:0,steps:0,route:[origin]}],best=new Map(),results=new Map();
+    const stateKey=(p,steps)=>key(p)+(Number.isFinite(maxSteps)?':'+steps:'');
+    best.set(stateKey(origin,0),0);
+    while(queue.length){
+      queue.sort((a,b)=>a.cost-b.cost||a.steps-b.steps);
+      const q=queue.shift(),k=stateKey(q.p,q.steps);
+      if(best.get(k)!==q.cost)continue;
+      if(!results.has(key(q.p)))results.set(key(q.p),q);
+      if(q.steps>=maxSteps)continue;
+      for(const p of neighbours(s,q.p)){
+        if(!canOccupy(s,a,p))continue;
+        const cost=q.cost+forestStepCost(s,a,p,danger),steps=q.steps+1,k=stateKey(p,steps);
+        if(cost>limit||best.has(k)&&best.get(k)<=cost)continue;
+        best.set(k,cost);queue.push({p,cost,steps,route:[...q.route,p]});
+      }
+    }
+    return results;
+  }
   function path(s,from,to,ignoreUid=''){
+    if(isVineForest(s)&&ignoreUid===from.uid&&!from.bot)
+      return forestSearch(s,from,Infinity,from.slow?2:Infinity).get(key(to))?.route||null;
     if(movementBlocked(s,to)||(at(s,to)&&at(s,to).uid!==ignoreUid))return null;
     const queue=[{x:from.x,y:from.y}],seen=new Map([[key(from),null]]);
     for(let i=0;i<queue.length;i++){
@@ -704,6 +740,8 @@
   }
   function moveCells(s,a){
     if(!a||!alive(a)||a.actions>=LIMITS.actions)return [];
+    if(isVineForest(s)&&!a.bot)return [...forestSearch(s,a,a.stamina,a.slow?2:Infinity).values()]
+      .filter(q=>q.steps>0&&key(q.p)!==key(a)).map(q=>({...q.p,cost:q.cost}));
     // One traversed cell always costs one stamina; slow caps the next move at 2 cells.
     const limit=(a.slow||0)>0?Math.min(a.stamina,2):a.stamina;
     const queue=[{x:a.x,y:a.y,cost:0}],seen=new Set([key(a)]),cells=[];
@@ -1828,6 +1866,8 @@
     // route handles both one-cell guards and large lords, with a one-step budget.
     const dungeonBeast=soloDungeonBeast(s,m);
     if(dungeonBeast&&m.slow)return [point(m)];
+    if(isVineForest(s)&&m.dungeonRole==='vine')return [point(m)];
+    if(isVineForest(s)&&m.intent?.flankTarget)hero=m.intent.flankTarget;
     if(m.boss||dungeonBeast){
       const origin=point(m),queue=[origin],parents=new Map([[key(origin),null]]);
       for(let i=0;i<queue.length;i++)for(const [dx,dy] of CARDINALS){
@@ -1956,6 +1996,52 @@
         text:ready?'下次：'+name:'下次：'+profile.moveName+(profile.move.steps?' '+profile.move.steps+' 格':'')};
     }
     coordinateWildIntents(s,hero,preserveDungeonIntents);
+    if(!onlyUid)coordinateVineIntents(s,hero,preserveDungeonIntents);
+  }
+  // Forest commands are committed once per player window. Predict the last
+  // voluntary movement direction; allocate different threatened exit cells.
+  // Never inspect a future answer or replace a warning during player actions.
+  function coordinateVineIntents(s,hero,preserve){
+    if(!isVineForest(s))return;
+    const actors=s.actors.filter(m=>m.bot&&alive(m));
+    const commander=actors.find(m=>m.dungeonRole==='vine-elite');
+    if(!commander)return;
+    const options=dungeonEscapeCells(s,hero,4).map(({x,y,steps})=>({x,y,steps}));
+    const d=commander.intent?.kind==='stagger'?{x:0,y:0}:hero.vineLastDirection||{x:0,y:0};
+    const projected={x:hero.x+d.x*2,y:hero.y+d.y*2};
+    const score=p=>dist(p,projected)+Math.abs(p.steps-2)*.25;
+    const reserved=new Set(),danger=new Set();
+    for(const m of actors)if(preserve&&m.intent?.kind==='stagger')reserved.add(key(m));
+    const ordered=[commander,...actors.filter(m=>m!==commander)];
+    for(const m of ordered){
+      if(preserve&&m.intent?.kind==='stagger')continue;
+      const candidates=options.slice().sort((a,b)=>
+        Number(reserved.has(key(a)))-Number(reserved.has(key(b)))||
+        Number(danger.has(key(a)))-Number(danger.has(key(b)))||
+        (score(a)+dist(m,a)*.15)-(score(b)+dist(m,b)*.15)||
+        a.y-b.y||a.x-b.x);
+      let chosen=null;
+      for(const p of candidates){
+        if(reserved.has(key(p)))continue;
+        const intent=dungeonIntent(s,m,p);
+        if(intent.kind!=='attack')continue;
+        const union=new Set([...danger,...intent.cells.map(key)]);
+        // Refuse an extra attack if all reachable exits would be threatened,
+        // accounting for the same movement tax the player actually pays.
+        const safe=[...forestSearch(s,hero,4,hero.slow?2:Infinity,union).values()].some(q=>q.steps>0&&!union.has(key(q.p)));
+        if(!safe)continue;
+        chosen={...intent,flankTarget:point(p),text:'下次：'+intent.skillName+'（妖藤合圍 · 鎖定）'};
+        for(const q of intent.cells)danger.add(key(q));
+        reserved.add(key(p));break;
+      }
+      if(!chosen){
+        const p=candidates.find(p=>!reserved.has(key(p)));
+        if(p)reserved.add(key(p));
+        chosen={version:3,kind:'advance',cells:[],origin:point(m),target:p?point(p):point(hero),
+          ...(p?{flankTarget:point(p)}:{}),text:m.dungeonRole==='vine'?'下次：盤根待命':'下次：側翼包抄'};
+      }
+      m.intent=chosen;
+    }
   }
   // Finalize new Wilds warnings only at the start of a player window, after
   // every enemy has moved. Never replan an interrupted warning or re-aim
@@ -2375,7 +2461,7 @@
     const taken=[point(a)];let spent=0,stopped=false;
     for(const to of route.slice(1)){
       if(!alive(a)||!canOccupy(s,a,to))break;
-      const from=point(a),base=charge?1:Math.max(1,dist(from,to));
+      const from=point(a),base=charge?forestStepCost(s,a,to):Math.max(1,dist(from,to));
       const ownerPositions=Object.fromEntries(s.actors.filter(alive).map(t=>[t.uid,point(t)]));
       const liveOwners=new Set(Object.keys(ownerPositions));
       const state={...s.bowState,zones:s.bowState.zones.filter(z=>liveOwners.has(z.owner))};
@@ -2428,10 +2514,11 @@
     if(command.type==='sword-move'){
       moveFlyingSword(s,a,p);
     }else if(command.type==='move'){
-      const route=path(s,a,p,a.uid),cost=route?route.length-1:0;
+      const route=path(s,a,p,a.uid),cost=routeCost(s,a,route);
       if(!route||route.length<2)fail('此地格無法到達');
-      if(a.slow&&cost>2)fail('緩速中，本次最多移動 2 格');
+      if(a.slow&&route.length-1>2)fail('緩速中，本次最多移動 2 格');
       if(cost>a.stamina)fail('體力不足以走到這裡');
+      if(isVineForest(s)&&!a.bot){const previous=route.at(-2),last=route.at(-1);a.vineLastDirection={x:last.x-previous.x,y:last.y-previous.y};}
       if(s.bowState?.zones?.length&&bow()){
         const moved=bowWalk(s,a,route,a.stamina,true);
         if(moved.route.length<2)fail('體力不足以穿越箭陣');
@@ -2590,5 +2677,5 @@
     if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
     log(s,s.actors.find(a=>a.uid===uid).name+'收法離場','forfeit',{actor:uid,animation:{kind:'withdraw'}});return s;
   }
-  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,bowPracticeSkill,bowPracticeCast,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringRealtimeBowMove,sparringRealtimeCoreTick,sparringStartWindow,sparringCloseWindow,sparringCharge});
+  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,bowPracticeSkill,bowPracticeCast,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,routeCost,forestDanger,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringRealtimeBowMove,sparringRealtimeCoreTick,sparringStartWindow,sparringCloseWindow,sparringCharge});
 });
