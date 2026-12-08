@@ -147,3 +147,18 @@ test('verified battle events deduplicate receipt and reject unsupported outcomes
   assert.equal([...buckets.get('playerAnalyticsDaily').values()][0].verifiedBattles,1);
   assert.equal(buckets.get('playerAnalyticsEvents').size,1);
 });
+
+test('dashboard uses distinct accounts, Taiwan dates and separates verified from legacy counts',()=>{
+  const now=new Date('2026-12-08T15:00:00Z');
+  const days=[{uid:'a',day:'2026-12-08',presenceAtMs:now.getTime(),presenceSeconds:60,soloAnswers:3},{uid:'a',day:'2026-12-07'},{uid:'b',day:'2026-12-05'},{uid:'c',day:'2026-11-20'},{uid:'old',day:'2026-11-01'}];
+  const samples=[{day:'2026-12-08',type:'verified_answer',mode:'trial',correct:true},{day:'2026-12-08',type:'answer_completed',mode:'solo'},{day:'2026-12-08',type:'verified_battle',mode:'sparring',outcome:'loss'}];
+  const o=register.__test.overview({now,days,samples,accounts:[{stats:{totalScore:20}},{stats:{totalScore:0}}],range:7});
+  assert.deepEqual([o.dau,o.wau,o.mau,o.online,o.seconds,o.answers,o.correct,o.battles],[1,2,3,1,60,1,1,1]);
+  assert.equal(o.modes[0].answers,3);assert.equal(o.trend.at(-1).active,1);assert.equal(o.accounts,2);
+  assert.equal(o.realms.find(x=>x.label==='築基').count,1);
+});
+test('immutable verified projection stores no question text and is keyed by trusted receipt',async()=>{
+  const {db,buckets}=fakeFirestore();
+  await db.runTransaction(async tx=>{for(let i=0;i<2;i++)register.__test.writeVerifiedSample(tx,db,'alice','receipt','trial','verified_answer',true,Date.parse('2026-12-08T10:00:00Z'));});
+  const rows=[...buckets.get('playerAnalyticsEvents').values()];assert.equal(rows.length,1);assert.equal(rows[0].correct,true);assert.equal(rows[0].question,undefined);
+});

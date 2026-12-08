@@ -585,6 +585,7 @@ async function settle(tx,db,s,userOverrides={}){
       patch['stats.battleMatches']=Rules.num(u.stats?.battleMatches)+1;
       const field=reward.win?'battleWins':reward.draw?'battleDraws':'battleLosses';patch['stats.'+field]=Rules.num(u.stats?.[field])+1;
     }
+    if(['hp','objective','timeout','time-limit'].includes(s.finishReason)&&s.winner!=null) require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,a.uid,s.id,s.weaponDungeon?'weaponDungeon':s.mode==='pve'?'trial':'duel','verified_battle',s.winner===a.team?'win':s.winner==='draw'?'draw':'loss',s.updatedAtMs);
     if(Object.keys(patch).length){tx.update(db.collection('users').doc(a.uid),patch);updates[a.uid]=patchedUser(u,patch);}
   });
   return updates;
@@ -1091,6 +1092,7 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
       timestamp:FieldValue.serverTimestamp(),
       timeTaken:Math.max(0,Math.min(86400,Number(input.timeTaken)||0))
     });
+    require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,logId,s.weaponDungeon?'weaponDungeon':s.mode==='pve'?'trial':'duel','verified_answer',correct,now);
     tx.set(db.collection(ROOMS).doc(s.id),s);return withProgress(s,uid,patchedUser(updates[uid]||user,patch));
   });
 }

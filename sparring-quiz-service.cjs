@@ -205,6 +205,7 @@ async function answer(db,uid,input,{clock=Date.now,betaFinish}={}){
     p.review={questionId:q.id,correct,choice:input.choice,answerIndex:q.answerIndex,explanation:String(q.explanation||''),gain};
     p.history=[...p.history,q.q].slice(-24);p.pending=null;p.lease=null;
     tx.set(rr,{uid,matchId:c.match.id,round:input.round,questionId:q.id,choice:input.choice,gain,correct,learningKind:q.beta?'adaptive-ledger':'sparring-answer',createdAtMs:now});
+    require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,hash([c.match.id,input.round,q.id]),'sparring','verified_answer',correct,now);
     save(tx,c,now);return project(c.match,s,uid,now);
   });
 }

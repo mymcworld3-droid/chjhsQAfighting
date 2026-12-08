@@ -187,6 +187,7 @@ async function answer(db,uid,request={},now=Date.now()) {
       finishedAtMs:done?now:0,masteryCount,title};
     tx.update(userRef,patch);
     tx.set(ref,newState);
+    require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,pending.id,'enlightenment','verified_answer',correct,now);
     return {ok:true,review,state:snapshot(newState),balances:{
       gold:newMastery?patch['stats.gold']:count(stats.gold),
       totalScore:newMastery?patch['stats.totalScore']:count(stats.totalScore)

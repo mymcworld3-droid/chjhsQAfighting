@@ -30,7 +30,7 @@ function write(tx,db,match,receipt){
       finishedAtMs:result.finishedAtMs,durationMs:result.finishedAtMs-match.createdAtMs,
       outcome:result.winner==='draw'?'draw':result.winner===p.uid?'win':'loss'};
   });
-  for(const e of entries)tx.set(db.collection(scope(e.ownerUid)).doc(e.receiptId),e);
+  for(const e of entries){tx.set(db.collection(scope(e.ownerUid)).doc(e.receiptId),e);require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,e.ownerUid,e.receiptId,'sparring','verified_battle',e.outcome,e.finishedAtMs);}
 }
 async function list(db,uid,input){
   if(!uidOk(uid))fail('登入身分無效',401);

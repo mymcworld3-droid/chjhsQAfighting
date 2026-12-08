@@ -5,12 +5,12 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
   'use strict';
   const ID = 'admin-player-analytics';
   let loading = false, queued = false, requestId = 0, loaded = false, range = 7;
-  const NAMES = {
+  const NAMES = { verified_answer:'伺服器確認作答', verified_battle:'伺服器確認戰鬥',
     question_started: '進入問道題目', answer_completed: '完成有效作答',
     social_participated: '參與多人玩法', question_load_failed: '題目載入失敗',
     app_load_success: '功能模組成功載入', app_load_failed: '功能模組載入失敗', battle_completed: '已驗證戰鬥結算'
   };
-  const MODES = { solo: '問道', raid: '團本', duel: '鬥法', meditation: '閉關', dungeon: '武器副本', other: '其他' };
+  const MODES = { trial:'問道試煉', weaponDungeon:'武器副本', sparring:'玩家切磋', enlightenment:'悟道試煉', solo: '問道', raid: '團本', duel: '鬥法', meditation: '閉關', dungeon: '武器副本', other: '其他' };
   function authUser() {
     try { return getAuth(getApp()).currentUser; } catch (_) { return null; }
   }
@@ -44,6 +44,12 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
       '#admin-player-analytics .apa-stat{background:rgba(19,18,16,.76);border:1px solid rgba(216,177,93,.14);border-radius:10px;padding:11px;min-width:0}',
       '#admin-player-analytics .apa-label{font-size:11px;color:#b7a584;font-weight:800}',
       '#admin-player-analytics .apa-number{font-size:23px;color:#f0dfb7;font-weight:900;margin:3px 0;font-variant-numeric:tabular-nums}',
+      '#admin-player-analytics[hidden],#admin-player-analytics [hidden]{display:none!important}',
+      '#admin-player-analytics .apa-trend{display:flex;align-items:end;gap:6px;overflow-x:auto;min-height:120px;padding:8px;background:#101b1b;border-radius:8px}',
+      '#admin-player-analytics .apa-trend-col{flex:1 0 37px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px}',
+      '#admin-player-analytics .apa-hbar{display:grid;grid-template-columns:minmax(65px,1fr) minmax(50px,2fr) auto;align-items:center;gap:10px;margin:8px 0}',
+      '#admin-player-analytics .apa-track{height:10px;background:#253433;border-radius:4px;overflow:hidden}',
+      '#admin-player-analytics .apa-fill{height:100%;background:#65a99d;border-radius:4px}',
       '#admin-player-analytics .apa-section{margin:16px 0 7px;font-size:13px;font-weight:800;color:#dcc18c}',
       '#admin-player-analytics .apa-chart{display:flex;align-items:end;gap:8px;height:112px;padding:13px 7px 0;background:#100f0d;border:1px solid rgba(216,177,93,.14);border-radius:9px}',
       '#admin-player-analytics .apa-barcol{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:4px;height:100%}',
@@ -68,7 +74,8 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
     style();
     const panel = node('section', 'glass-panel p-4 rounded-xl mb-4');
     panel.id = ID;
-    panel.dataset.adminSectionTitle = '玩家事件與留存分析';
+    panel.dataset.adminSectionTitle = '營運與玩家分析';
+    panel.dataset.adminDashboard = '1';
     panel.dataset.adminSectionSummary = '首題、首三題、D1／D7、學習及多人參與';
     panel.dataset.adminSectionIcon = 'fa-chart-simple';
     panel.innerHTML = [
@@ -78,10 +85,15 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
       '<button type="button" data-range="30" aria-pressed="false">近 30 日</button>',
       '<button type="button" id="apa-refresh">更新</button></div></div>',
       '<p id="apa-status" class="apa-note" role="status">讀取中…</p>',
-      '<div class="apa-grid" id="apa-grid"></div>',
-      '<h4 class="apa-section">最近 7 天有效答題量</h4><div class="apa-chart" id="apa-chart"></div>',
-      '<h4 class="apa-section">最近玩家事件（最多 25 筆）</h4><div class="apa-events" id="apa-events"></div>',
-      '<div class="apa-defs">',
+      '<div id="apa-overview" data-analytics-area="overview"></div>',
+      '<div data-analytics-area="engagement"><div class="apa-grid" id="apa-grid"></div></div>',
+      '<div id="apa-modes" data-analytics-area="modes"></div>',
+      '<div id="apa-learning" data-analytics-area="learning"></div>',
+      '<div id="apa-battle" data-analytics-area="battle"></div>',
+      '<div id="apa-system" data-analytics-area="system"></div>',
+      '<div data-analytics-area="learning"><h4 class="apa-section">最近 7 天有效答題量（舊事件）</h4><div class="apa-chart" id="apa-chart"></div></div>',
+      '<div data-analytics-area="engagement"><h4 class="apa-section">最近玩家事件（最多 25 筆）</h4><div class="apa-events" id="apa-events"></div></div>',
+      '<div class="apa-defs" data-analytics-area="engagement">',
       '<p class="apa-note">首題開始率：所選期間已結束的 7／30 個台灣日曆日中，首次到訪並在當日成功顯示問道題目的瀏覽器比例；清除 Cookie 或換裝置會成為新訪客。</p>',
       '<p class="apa-note">首三題完成率：同期新建玩家帳號中，已滿首題開始後 24 小時觀察期，且在首題後 24 小時內完成 3 題的比例；略過題目不計。</p>',
       '<p class="apa-note">D1／D7：依 Firebase 帳號建立日期固定分群，第 1／7 個台灣日曆日有回訪即算留存。只使用已結束的完整觀察日（不含今天），分母另行顯示。</p>',
@@ -99,6 +111,7 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
       void load();
     }));
     panel.querySelector('#apa-refresh').addEventListener('click', () => void load());
+    selectArea();
     return panel;
   }
   function card(parent, label, metric, subtitle) {
@@ -106,11 +119,57 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
     el.append(node('div', 'apa-label', label), node('div', 'apa-number', metric), note(subtitle));
     parent.append(el);
   }
+  function selectArea(){
+    const panel=document.getElementById(ID),area=document.getElementById('page-admin')?.dataset.adminArea||'overview';
+    if(!panel)return;
+    panel.hidden=!['overview','engagement','modes','learning','battle','system'].includes(area);
+    panel.querySelectorAll('[data-analytics-area]').forEach(el=>{el.hidden=el.dataset.analyticsArea!==area;});
+  }
+  function bars(parent,title,rows){
+    parent.append(node('h4','apa-section',title));
+    if(!rows.length){parent.append(note('尚無資料'));return;}
+    const max=Math.max(1,...rows.map(r=>r.count));
+    for(const r of rows){
+      const line=node('div','apa-hbar'),track=node('div','apa-track'),fill=node('div','apa-fill');
+      fill.style.width=(r.count/max*100)+'%';track.append(fill);
+      line.append(node('span','',r.label),track,node('strong','',value(r.count)));parent.append(line);
+    }
+  }
+  function renderOverview(data,panel){
+    const o=data.overview;if(!o)return;
+    const target=panel.querySelector('#apa-overview');target.replaceChildren();
+    const grid=node('div','apa-grid');target.append(grid);
+    card(grid,'近期活躍在線',value(o.online),'最近 90 秒；截至 '+new Date(o.asOf).toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei'}));
+    for(const [label,n,desc] of [['DAU',o.dau,'今日活躍'],['WAU',o.wau,'近 7 日活躍'],['MAU',o.mau,'近 30 日活躍'],['帳號總數',o.accounts,'現有玩家文件']])card(grid,label,n==null?'—':value(n),desc);
+    card(grid,'有效遊玩估計',o.sampledPlayers?(o.seconds/3600).toFixed(1)+' 小時':'—',value(o.sampledPlayers)+' 位抽樣玩家');
+    card(grid,'D1 留存',ratio(data.d1.rate),value(data.d1.eligible)+' 位成熟玩家');
+    card(grid,'D7 留存',ratio(data.d7.rate),value(data.d7.eligible)+' 位成熟玩家');
+    const trend=node('div','apa-trend');target.append(node('h4','apa-section','每日活躍玩家 · '+o.from+' ～ '+o.to),trend);
+    const max=Math.max(1,...o.trend.map(r=>r.active));
+    for(const r of o.trend){const col=node('div','apa-trend-col'),b=node('div','apa-bar');b.style.height=Math.max(1,r.active/max*82)+'px';b.title=r.day+'：'+r.active;col.append(node('small','',r.active),b,node('small','',r.day.slice(5)));trend.append(col);}
+    bars(target,'境界分布（主要境界，不含真仙席位判定）',o.realms||[]);
+    bars(target,'熱門玩法 · 已驗證參戰人次',o.verifiedModes.filter(r=>r.battles>0).map(r=>({label:MODES[r.key]||r.key,count:r.battles})).sort((a,b)=>b.count-a.count));
+    target.append(note('活躍包含登入或事件；未接入玩法不列為零。今天尚未結束。'));
+    const modes=panel.querySelector('#apa-modes');modes.replaceChildren();
+    bars(modes,'舊版各玩法作答事件（非防作弊成績）',o.modes.map(r=>({label:MODES[r.key]||r.key,count:r.answers})));
+    bars(modes,'新版可信作答次數',o.verifiedModes.filter(r=>r.answers>0).map(r=>({label:MODES[r.key]||r.key,count:r.answers})));
+    modes.append(note('兩個來源分開，不相加；尚未覆蓋全部玩法。'));
+    const learn=panel.querySelector('#apa-learning');learn.replaceChildren();const lg=node('div','apa-grid');learn.append(lg);
+    card(lg,'伺服器驗證作答',value(o.answers),'目前已接入的玩法');card(lg,'可信正確率',ratio(o.answers?100*o.correct/o.answers:null),value(o.correct)+'／'+value(o.answers)+' 題');
+    const battle=panel.querySelector('#apa-battle');battle.replaceChildren();const bg=node('div','apa-grid');battle.append(bg);
+    card(bg,'可信戰鬥人次',value(o.battles),'每位參戰者分別計算');card(bg,'勝利人次',value(o.wins),'非武器勝率');
+    bars(battle,'新接入戰鬥模式',o.verifiedModes.filter(r=>r.battles>0).map(r=>({label:MODES[r.key]||r.key,count:r.battles})));
+    const sys=panel.querySelector('#apa-system');sys.replaceChildren();const sg=node('div','apa-grid');sys.append(sg);
+    card(sg,'題目載入失敗率（7日）',ratio(data.loading.rate),value(data.loading.failed)+' 次');
+    card(sg,'模組載入失敗率（7日）',ratio(data.loading.appRate),value(data.loading.appFailures)+' 次');
+    selectArea();
+  }
   function render(data) {
     const panel = document.getElementById(ID);
     if (!panel) return;
     const grid = panel.querySelector('#apa-grid');
     grid.replaceChildren();
+    renderOverview(data,panel);
     if (data.engagement) {
       const e = data.engagement;
       card(grid, '近期活躍在線', value(e.online), '最近 90 秒收到有效互動樣本');
@@ -169,7 +228,7 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
   async function load() {
     const panel = mount();
     if (!panel || !isAdmin()) return;
-    if (loading) { queued = true; return; }
+    if (loading) { queued = true; requestId++; return; }
     const user = authUser(), id = ++requestId;
     loading = true;
     panel.querySelector('#apa-status').textContent = '正在彙整事件與固定玩家群組…';
@@ -195,6 +254,7 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
   }
   function boot() {
     mount();
+    window.addEventListener('xiuxian:admin-area',selectArea);
     window.addEventListener('xiuxian:user-ready', () => { if (mount() && !loaded) void load(); });
     window.addEventListener('xiuxian:user-data-ready', () => { if (mount() && !loaded) void load(); });
     // Layouts that were already mounted may become visible after role changes.

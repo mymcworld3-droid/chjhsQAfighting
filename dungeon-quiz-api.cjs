@@ -301,6 +301,7 @@ async function answer(dbA,dbC,uid,input,now=Date.now(),betaGame=BetaGame){
       timestamp:FieldValue.serverTimestamp(),
       timeTaken:Math.max(0,Math.min(86400,Number(input.timeTaken)||0))
     });
+    require('./player-analytics-api.cjs').writeVerifiedSample(tx,dbA,uid,q.id,'dungeon','verified_answer',correct,now);
     tx.update(userRef,patch);tx.set(recordRef,s);
     // Only the current user sees their already-committed progress. This is
     // the same post-grade client refresh used by the main PvE question UI;

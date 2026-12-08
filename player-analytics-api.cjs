@@ -198,7 +198,38 @@ async function recordVerifiedBattle(db, uid, receipt, mode, outcome, now = new D
     return true;
   });
 }
-function buildReport({ visitors, players, days, events, now, range, truncated }) {
+// Server-only immutable projection of an already guarded gameplay transaction.
+function writeVerifiedSample(tx,db,uid,receipt,mode,kind,result,atMs) {
+  if (!['trial','weaponDungeon','sparring','dungeon','duel','enlightenment'].includes(mode) ||
+      !Number.isSafeInteger(atMs)||atMs<0 ||
+      !(kind==='verified_answer'?typeof result==='boolean':kind==='verified_battle'&&['win','loss','draw'].includes(result))) return;
+  const at=new Date(atMs),id=crypto.createHash('sha256').update(JSON.stringify(['analytics-v2',kind,mode,uid,receipt])).digest('hex');
+  tx.set(db.collection('playerAnalyticsEvents').doc(id),{uid,day:dayOf(at),type:kind,mode,
+    ...(kind==='verified_answer'?{correct:result}:{outcome:result}),at,expireAt:new Date(atMs+90*DAY_MS)});
+}
+function overview({days,samples=[],accounts=null,now,range,truncated=false}) {
+  const today=dayOf(now),start=plusDays(today,1-range),month=plusDays(today,-29);
+  const valid=days.filter(d=>d.uid&&d.day>=month&&d.day<=today);
+  const distinct=n=>new Set(valid.filter(d=>d.day>=plusDays(today,1-n)).map(d=>d.uid)).size;
+  const chosen=valid.filter(d=>d.day>=start),sum=(rows,key)=>rows.reduce((n,d)=>n+(Number(d[key])||0),0);
+  const observed=samples.filter(e=>e.day>=start&&e.day<=today);
+  const answers=observed.filter(e=>e.type==='verified_answer'&&typeof e.correct==='boolean'),battles=observed.filter(e=>e.type==='verified_battle');
+  const presence=chosen.filter(d=>Number(d.presenceAtMs)>0);
+  const modes=['solo','raid','duel','meditation'].map(key=>({key,answers:sum(chosen,key+'Answers')}));
+  const verifiedModes=['trial','weaponDungeon','sparring','dungeon','duel','enlightenment'].map(key=>({key,answers:answers.filter(e=>e.mode===key).length,battles:battles.filter(e=>e.mode===key).length}));
+  const realms={};
+  if(accounts!==null){
+    const {PATH_REALMS,attainedPathScore}=require('./public/cultivation/quest-rules.js');
+    for(const user of accounts){const score=attainedPathScore(user.stats||{}),name=!user.stats?'未建立修為':PATH_REALMS.find(r=>r.score===score)?.name||'未知';realms[name]=(realms[name]||0)+1;}
+  }
+  return {from:start,to:today,asOf:now.toISOString(),dau:distinct(1),wau:distinct(7),mau:distinct(30),
+    online:new Set(valid.filter(d=>Number(d.presenceAtMs)>=now.getTime()-90000&&Number(d.presenceAtMs)<=now.getTime()).map(d=>d.uid)).size,
+    active:distinct(range),sampledPlayers:new Set(presence.map(d=>d.uid)).size,seconds:sum(presence,'presenceSeconds'),
+    answers:answers.length,correct:answers.filter(e=>e.correct).length,battles:battles.length+sum(chosen,'verifiedBattles'),wins:battles.filter(e=>e.outcome==='win').length+sum(chosen,'verifiedWins'),
+    modes,verifiedModes,realms:accounts===null?null:Object.entries(realms).map(([label,count])=>({label,count})),accounts:accounts===null?null:accounts.length,truncated,
+    trend:Array.from({length:range},(_,i)=>{const day=plusDays(start,i),rows=chosen.filter(d=>d.day===day);return {day,active:new Set(rows.map(d=>d.uid)).size,seconds:sum(rows,'presenceSeconds')};})};
+}
+function buildReport({ visitors, players, days, events, now, range, truncated, samples=[], accounts=null }) {
   const today = dayOf(now), first = plusDays(today, -range), cohortEnd = plusDays(today, -1);
   const recent = plusDays(today, -6);
   const visitorCohorts = visitors.filter(v => v.firstDay >= first && v.firstDay <= cohortEnd);
@@ -240,6 +271,7 @@ function buildReport({ visitors, players, days, events, now, range, truncated })
   };
   return {
     range, from: first, to: cohortEnd, timezone: 'Asia/Taipei',
+    overview: overview({days,samples,accounts,now,range,truncated}),
     visitors: { total: visitorCohorts.length, started: startedVisitors, rate: percent(startedVisitors, visitorCohorts.length) },
     firstThree: { completed: threePlayers, started: startedPlayers, rate: percent(threePlayers, startedPlayers) },
     d1, d7,
@@ -272,11 +304,13 @@ function buildReport({ visitors, players, days, events, now, range, truncated })
 }
 async function report(db, now, range) {
   const today = dayOf(now), first = plusDays(today, -range), recent = plusDays(today, -6);
-  const [v, p, d, e] = await Promise.all([
+  const [v, p, d, e, s, u] = await Promise.all([
     db.collection('playerAnalyticsVisitors').where('firstDay', '>=', first).limit(LIMIT).get(),
     db.collection('playerAnalyticsPlayers').where('firstDay', '>=', plusDays(first, -7)).limit(LIMIT).get(),
-    db.collection('playerAnalyticsDaily').where('day', '>=', recent).limit(LIMIT).get(),
-    db.collection('playerAnalyticsEvents').orderBy('at', 'desc').limit(25).get()
+    db.collection('playerAnalyticsDaily').where('day', '>=', plusDays(today,-29)).limit(LIMIT).get(),
+    db.collection('playerAnalyticsEvents').orderBy('at', 'desc').limit(25).get(),
+    db.collection('playerAnalyticsEvents').where('day','>=',plusDays(today,1-range)).limit(LIMIT).get(),
+    db.collection('users').limit(LIMIT).get()
   ]);
   return buildReport({
     visitors: v.docs.map(s => s.data()),
@@ -284,7 +318,8 @@ async function report(db, now, range) {
     days: d.docs.map(s => s.data()),
     events: e.docs.map(s => s.data()),
     now, range,
-    truncated: [v, p, d].some(s => s.size >= LIMIT)
+    samples:s.docs.map(x=>x.data()),accounts:u.docs.map(x=>x.data()),
+    truncated: [v,p,d,s,u].some(s => s.size >= LIMIT)
   });
 }
 function registerPlayerAnalytics(app, { resolve = role => adminProject(role), logger = console, cleanup = queueAnalyticsCleanup } = {}) {
@@ -329,4 +364,5 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
 }
 module.exports = registerPlayerAnalytics;
 module.exports.recordVerifiedBattle = recordVerifiedBattle;
-module.exports.__test = { recordPresence, recordVerifiedBattle, dayOf, plusDays, percent, buildReport, daysWith, newPlayerData, recordEvent, recordVisit };
+module.exports.writeVerifiedSample = writeVerifiedSample;
+module.exports.__test = { overview, writeVerifiedSample, recordPresence, recordVerifiedBattle, dayOf, plusDays, percent, buildReport, daysWith, newPlayerData, recordEvent, recordVisit };
