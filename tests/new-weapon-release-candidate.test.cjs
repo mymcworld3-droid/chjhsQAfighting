@@ -93,7 +93,7 @@ test('all 24 candidate artwork mappings resolve to existing approved assets',()=
   assert.ok(bytes[20]&16,'WebP alpha flag');assert.equal(bytes.readUIntLE(24,3)+1,1024);assert.equal(bytes.readUIntLE(27,3)+1,1024);
   assert.ok(artSource.includes('/'+weapon),weapon+' mapped');
   assert.equal(require('../public/cultivation/weapon-presentation.js').art(b.id),'/'+weapon);
-  for(const sk of b.skills){const file=sk.id==='prism-slash'?'assets/skills/wind-slash.png':'assets/skills/'+sk.id+((hdSkills.has(sk.id)||BLACK_SKILLS.has(sk.id))?'.webp':'.svg');assert.ok(fs.existsSync(path.join(root,file)),file);assert.equal(skillArt(sk),'/'+file);if(BLACK_SKILLS.has(sk.id)){const image=fs.readFileSync(path.join(root,file));assert.equal(image.toString('ascii',8,16),'WEBPVP8 ');assert.equal(image.subarray(23,26).toString('hex'),'9d012a');assert.equal(image.readUInt16LE(26)&0x3fff,512);assert.equal(image.readUInt16LE(28)&0x3fff,512);}}
+  for(const sk of b.skills){const file=sk.id==='prism-slash'?'assets/skills/wind-slash.png':'assets/skills/'+sk.id+((hdSkills.has(sk.id)||BLACK_SKILLS.has(sk.id))?'.webp':'.svg');assert.ok(fs.existsSync(path.join(root,file)),file);assert.equal(skillArt(sk),'/'+file);if(BLACK_SKILLS.has(sk.id)){const image=fs.readFileSync(path.join(root,file));if(sk.id==='gravity-core'){assert.equal(image.toString('ascii',8,16),'WEBPVP8X');assert.ok(image[20]&16);assert.equal(image.readUIntLE(24,3)+1,512);assert.equal(image.readUIntLE(27,3)+1,512);}else{assert.equal(image.toString('ascii',8,16),'WEBPVP8 ');assert.equal(image.subarray(23,26).toString('hex'),'9d012a');assert.equal(image.readUInt16LE(26)&0x3fff,512);assert.equal(image.readUInt16LE(28)&0x3fff,512);}}}
  }
 });
 

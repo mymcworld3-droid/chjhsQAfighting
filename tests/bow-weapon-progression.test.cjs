@@ -8,7 +8,8 @@ test('bow weapon attributes use the same realm and star table; live catalog foll
   assert.equal(M.BY_BOOK[b.id],C.RELEASED?b:undefined);
   assert.deepEqual(M.weaponStats(b.id),M.WEAPON_STATS[b.tierRealm]);
   const stats=M.weaponStats(b.id,5);assert.equal(stats.attack,Math.round(M.WEAPON_STATS[b.tierRealm].attack*1.25));
-  assert.equal(W.art(b.id),'/assets/weapons/'+b.id+'.svg');
+  assert.equal(W.art(b.id),'/assets/weapons/'+b.id+'-hd.webp');
+  const image=fs.readFileSync(path.join(__dirname,'../public',W.art(b.id).slice(1)));assert.equal(image.toString('ascii',8,16),'WEBPVP8X');assert.ok(image[20]&16);assert.equal(image.readUIntLE(24,3)+1,768);assert.equal(image.readUIntLE(27,3)+1,768);
   assert.ok(b.description&&b.skills.every(s=>s.description));
  }
 });
