@@ -216,3 +216,21 @@ test('new triple arrows preserve three distinct visual beats and fan paths',()=>
  assert.equal(t.segments.length,3);assert.equal(t.segments[1].impact-t.segments[0].impact,160);assert.equal(t.segments[2].hits[0].damage,80);
  assert.equal(C.BOOKS.find(b=>b.id==='bow-star').tierRealm,'金丹');assert.equal(C.BOOKS.find(b=>b.id==='bow-trap').tierRealm,'築基');
 });
+
+test('star ruin: self cast, four width-three arms, deduplicated hits, no pull or second wave',()=>{
+ const sk=skill('bow-star-core'),origin=p(7,7),large={width:15,height:15,blocked:()=>false};
+ const plan=B.selected(large,origin,sk,origin);
+ assert.equal(plan.cells.length,68);
+ assert.equal(B.plans(large,origin,sk).aims.length,1);
+ assert.equal(B.selected(large,origin,sk,p(8,7)),null);
+ for(const q of plan.cells){const x=Math.abs(q.x-7),y=Math.abs(q.y-7);assert.ok(Math.max(x,y)<=6&&Math.min(x,y)<=1&&(x+y)>0);}
+ const targets=[actor('overlap',8,8),actor('north',7,1),actor('outside',9,9)];
+ const hits=B.hitIntents(plan,sk,origin,targets);
+ assert.equal(hits.length,2);assert.ok(hits.every(h=>h.power===1.6&&h.beat===0));
+ assert.equal(B.hitIntents(plan,sk,origin,targets,{phase:'final'}).length,0);
+ assert.equal(B.moveIntents(large,plan,sk,actor('p',7,7,'player'),targets,targets).length,0);
+ const clipped=B.selected({...large,blocked:q=>q.x===7&&q.y===6},origin,sk,origin);
+ assert.ok(!clipped.cells.some(q=>q.x===7&&q.y===6));
+ assert.ok(clipped.cells.some(q=>q.x===7&&q.y===5));
+ assert.equal(B.timeline(plan,sk,origin,hits).segments.length,1);
+});
