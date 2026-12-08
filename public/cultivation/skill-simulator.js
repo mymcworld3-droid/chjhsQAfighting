@@ -28,7 +28,7 @@ const bookFor=sk=>books.find(b=>b.id===sk.manualId);
 const isBow=sk=>sk.school==='bow';
 const skillFor=(player,sk)=>isBow(sk)?R.bowPracticeSkill(sk.id):R.manualSkillFor(player,sk.id);
 const castSkill=(battle,sk,aim,first=null)=>isBow(sk)?R.bowPracticeCast(battle,uid,sk.id,aim,first):R.apply(battle,uid,{type:'manual',skillId:sk.id,...aim,...(first?{first}:{})});
-const bowDescription=sk=>{const parts=[sk.kind==='trap'||sk.kind==='guard'?'觸發傷害 '+Math.round(sk.power*100)+'%':'總傷害 '+Math.round(sk.power*100)+'% 攻擊力'];if(sk.minRange)parts.push('最短射程 '+sk.minRange+' 格');if(sk.pierce)parts.push('可穿牆');if(sk.selfBack)parts.push('後撤 '+sk.selfBack+' 格');if(sk.push)parts.push('擊退 '+sk.push+' 格');if(sk.pull)parts.push('牽引 '+sk.pull+' 格');if(sk.side)parts.push('選擇左右橫移 '+sk.side+' 格');if(sk.groupPull)parts.push('聚怪後爆發');if(sk.hits)parts.push(sk.hits+' 段');if(sk.slow)parts.push('緩速');if(sk.staminaLoss)parts.push('扣除 '+sk.staminaLoss+' 體力');if(sk.duration)parts.push('持續 '+sk.duration+' 回合');if(sk.zone==='line')parts.push('每格額外消耗 1 體力');if(sk.kind==='trap'||sk.zone==='field')parts.push('中斷自主移動');if(sk.mark)parts.push('追月印記');if(sk.kind==='guard')parts.push('敵人進入警戒區反擊一次');if(sk.distanceBonus)parts.push('超過 2 格後每格 +10%，有印記 +25%，上限 210%');return parts.join(' · ');};
+const bowDescription=sk=>{const parts=[sk.kind==='trap'||sk.kind==='guard'?'觸發傷害 '+Math.round(sk.power*100)+'%':'總傷害 '+Math.round(sk.power*100)+'% 攻擊力'];if(sk.minRange)parts.push('最短射程 '+sk.minRange+' 格');if(sk.pierce)parts.push('可穿牆');if(sk.selfBack)parts.push('後撤 '+sk.selfBack+' 格');if(sk.push)parts.push('擊退 '+sk.push+' 格');if(sk.pull)parts.push('牽引 '+sk.pull+' 格');if(sk.side)parts.push('選擇左右橫移 '+sk.side+' 格');if(sk.kind==='crosswave')parts.push('自身四向 · 寬三格 · 每向六格 · 單次命中');if(sk.groupPull)parts.push('聚怪後爆發');if(sk.hits)parts.push(sk.hits+' 段');if(sk.slow)parts.push('緩速');if(sk.staminaLoss)parts.push('扣除 '+sk.staminaLoss+' 體力');if(sk.duration)parts.push('持續 '+sk.duration+' 回合');if(sk.zone==='line')parts.push('每格額外消耗 1 體力');if(sk.kind==='trap'||sk.zone==='field')parts.push('中斷自主移動');if(sk.mark)parts.push('追月印記');if(sk.kind==='guard')parts.push('敵人進入警戒區反擊一次');if(sk.distanceBonus)parts.push('超過 2 格後每格 +10%，有印記 +25%，上限 210%');return parts.join(' · ');};
 let chosen=techniques[0],tool='cast',state,renderer,nextBeast=0,selection=null,battleSerial=0;
 const hero=()=>state.actors.find(actor=>actor.uid===uid);
 const announce=text=>{$('#message').textContent=text;};
@@ -123,7 +123,7 @@ function prepareCast(){
 function demoBattle(){
   const battle=newBattle(),player=battle.actors[0];
   let positions=[[4,4],[5,3],[6,5],[7,4],[5,4],[7,3],[3,6]];
-  if(isBow(chosen)){positions=chosen.kind==='fan'?[[5,2],[6,4],[5,6]]:chosen.kind==='guard'?[[6,4],[7,5]]:chosen.kind==='trap'?[[8,4],[8,5]]:chosen.id==='bow-moon-distance'?[[11,4]]:[[7,4],[7,3],[7,5],[8,4]];if(chosen.id==='bow-star-side')positions=[[7,4],[7,3],[8,5],[9,5]];}
+  if(isBow(chosen)){positions=chosen.kind==='fan'?[[5,2],[6,4],[5,6]]:chosen.kind==='guard'?[[6,4],[7,5]]:chosen.kind==='trap'?[[8,4],[8,5]]:chosen.id==='bow-moon-distance'?[[11,4]]:[[7,4],[7,3],[7,5],[8,4]];if(chosen.id==='bow-star-side')positions=[[7,4],[7,3],[8,5],[9,5]];if(chosen.kind==='crosswave')positions=[[5,4],[6,3],[2,2],[3,6],[1,4]];}
   if(chosen.kind==='flying-sword')positions.splice(0,1);
   if(chosen.kind==='mirror-swap')positions.splice(3,1); // keep symmetric landing free
   if(chosen.kind==='gravity-crash'||chosen.kind==='gravity-core')positions.splice(0,1);
