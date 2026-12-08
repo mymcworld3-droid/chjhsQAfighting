@@ -34,6 +34,18 @@
     if(!supports(sk)||!G.open(board,origin)||!G.open(board,aim))return null;
     const n=dist(origin,aim),d=direction(origin,aim),aligned=origin.x===aim.x||origin.y===aim.y;
     if(sk.kind==='guard')return same(origin,aim)?{aim:point(aim),cells:area(board,origin,sk.radius,square),direction:d}:null;
+    if(sk.kind==='crosswave'){
+      if(!same(origin,aim))return null;
+      const cells=[];
+      for(const dir of G.CARDINAL){
+        const lateral={x:-dir.y,y:dir.x};
+        for(let step=1;step<=sk.range;step++)for(let offset=-1;offset<=1;offset++){
+          const p=translate(translate(origin,dir,step),lateral,offset);
+          if(G.open(board,p))cells.push(p);
+        }
+      }
+      return {aim:point(origin),direction:{x:0,y:0},cells:unique(cells),flight:[]};
+    }
     if(n<(sk.minRange||1)||n>sk.range)return null;
     let cells,flight=[],arrows,paths;
     if(sk.kind==='ray'){
@@ -237,7 +249,7 @@
       if(old)old.path.push(...path.slice(1).map(point));
       else paths.set(m.uid,{uid:m.uid,path:path.map(point),style:m.style||'slide'});
     }
-    const kind=['diamond','square','trap','guard','crossline'].includes(sk.kind)?'domain':'ray';
+    const kind=['diamond','square','trap','guard','crossline','crosswave'].includes(sk.kind)?'domain':'ray';
     let flight=plan.flight||[];
     if(sk.firstOnly&&records.length){const at=flight.findIndex(p=>same(p,records[0].cell));if(at>=0)flight=flight.slice(0,at+1);}
     const rays=plan.paths?.length?plan.paths.filter(p=>p.cells.length).map(p=>({cells:[point(origin),...p.cells.map(point)],tone})):sk.kind==='ray'&&flight.length?[{cells:[point(origin),...flight.map(point)],tone}]:[];
