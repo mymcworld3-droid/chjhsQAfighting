@@ -28,6 +28,7 @@
       if(d.positionMode==='fixed'&&!validPoint(o.position))continue;
       const row={id,type:o.type,ownerUid:o.ownerUid,weaponId:d.weaponId,skillId:d.skillId,positionMode:d.positionMode,sequence:o.sequence,
         ...(o.combatVersion===4?{combatVersion:4}:{}),
+        ...(o.type==='core'&&o.sourceSkillId==='bow-star-side'?{sourceSkillId:'bow-star-side'}:{}),
         generatedAt:o.generatedAt,level:Manuals.skillLevel(o.level),refinement:Manuals.refinement(o.refinement),active:true,
         remainingTriggers:o.type==='core'?Math.min(Drafts.BY_SKILL['gravity-core'].maxTriggers,integer(o.remainingTriggers)?o.remainingTriggers:0):0,
         lastTrigger:integer(o.lastTrigger)?o.lastTrigger:null,exhaustedAt:integer(o.exhaustedAt)?o.exhaustedAt:null};
@@ -48,7 +49,7 @@
     return {version:1,nextSequence:Math.max(max+1,integer(raw.nextSequence)&&raw.nextSequence>=1?raw.nextSequence:1),objects};
   }
   function owned(state,ownerUid,type){return normalize(state).objects.filter(o=>o.ownerUid===ownerUid&&(!type||o.type===type));}
-  function add(state,{type,ownerUid,position,center,generatedAt,level=1,refinement=0,combatVersion,board,occupied=()=>false}={}){
+  function add(state,{type,ownerUid,position,center,generatedAt,level=1,refinement=0,combatVersion,sourceSkillId,board,occupied=()=>false}={}){
     const s=normalize(state);
     if(!Object.hasOwn(definitions,type)||!validOwner(ownerUid)||!integer(generatedAt)||s.nextSequence>=Number.MAX_SAFE_INTEGER)throw new RangeError('invalid special object');
     const d=definitions[type],fixed=d.positionMode==='fixed';
@@ -58,7 +59,7 @@
     const old=s.objects.filter(o=>o.ownerUid===ownerUid&&o.type===type);
     if(type==='mark'&&old.some(o=>G.key(o.position)===G.key(position)))return s;
     const sequence=s.nextSequence,object={id:identity(ownerUid,sequence),type,ownerUid,weaponId:d.weaponId,skillId:d.skillId,positionMode:d.positionMode,
-      sequence,generatedAt,...(combatVersion===4?{combatVersion:4}:{}),level:Manuals.skillLevel(level),refinement:Manuals.refinement(refinement),active:true,
+      sequence,generatedAt,...(combatVersion===4?{combatVersion:4}:{}),...(type==='core'&&sourceSkillId==='bow-star-side'?{sourceSkillId}:{}),level:Manuals.skillLevel(level),refinement:Manuals.refinement(refinement),active:true,
       remainingTriggers:type==='core'?Drafts.BY_SKILL['gravity-core'].maxTriggers:0,lastTrigger:null,exhaustedAt:null,
       ...(fixed?{position:point(position)}:{}),...(type==='mirror'&&validPoint(center)?{center:point(center)}:{})};
     const remove=new Set(old.slice(0,Math.max(0,old.length-d.limit+1)).map(o=>o.id));
@@ -74,7 +75,7 @@
   }
   function reconcileEquipment(state,ownerUid,weaponIds){
     const s=normalize(state),allowed=new Set(Array.isArray(weaponIds)?weaponIds:[]);
-    return {...s,objects:s.objects.filter(o=>o.ownerUid!==ownerUid||allowed.has(o.weaponId))};
+    return {...s,objects:s.objects.filter(o=>o.ownerUid!==ownerUid||allowed.has(o.weaponId)||o.type==='core'&&allowed.has('bow-star'))};
   }
   // 'step' is an authoritative monotonically increasing logical event ordinal,
   // not a client timestamp. Repeated or stale steps must never trigger twice.
