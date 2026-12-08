@@ -33,6 +33,9 @@ test('forest layout has valid footprints, rooted vines and deterministic locked 
    assert.equal(s.actors[1].dungeonRole,'vine-elite');
    assert.equal(s.actors.filter(a=>a.dungeonRole==='vine').length,3);
    assert.equal(s.actors.filter(a=>a.dungeonRole==='flanker').length,3);
+   assert.equal(s.actors[1].species,5);
+   assert(s.actors.filter(a=>a.dungeonRole==='vine').every(a=>a.species===5));
+   assert(s.actors.filter(a=>a.dungeonRole==='flanker').every(a=>a.species===2));
    const footprints=s.actors.flatMap(a=>R.footprint(a));
    assert.equal(new Set(footprints.map(R.key)).size,footprints.length);
    assert(footprints.every(p=>!R.blocked(s,p)));
