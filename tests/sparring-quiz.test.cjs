@@ -214,7 +214,7 @@ test('B9 D1 transaction prevents racing distinct commands and exact duplicate do
 });
 
 test('B10 simultaneous settlement persists one receipt and isolates all non-sparring records',async()=>{
-  const h=await setup(),before=structuredClone([...h.db.records].filter(([k])=>!k.startsWith('sparring')));
+  const h=await setup(),before=structuredClone([...h.db.records].filter(([k])=>!k.startsWith('sparring')&&!k.startsWith('playerAnalyticsEvents/')));
   await h.state('u1');h.set(at+7000000);
   const [a,b]=await Promise.all([h.state('u1'),h.state('u2')]);
   assert.equal(a.battle.settlement.winner,'draw');assert.deepEqual(a.battle.settlement,b.battle.settlement);
@@ -229,7 +229,11 @@ test('B10 simultaneous settlement persists one receipt and isolates all non-spar
   assert.ok(!JSON.stringify(a).includes(h.inputs.u2.seatId));
   await assert.rejects(V.state(h.db,'u3',h.inputs.u1,h.opts));
   await assert.rejects(V.state(h.db,'u2',h.inputs.u1,h.opts));
-  assert.deepEqual([...h.db.records].filter(([k])=>!k.startsWith('sparring')),before);
+  assert.deepEqual([...h.db.records].filter(([k])=>!k.startsWith('sparring')&&!k.startsWith('playerAnalyticsEvents/')),before);
+  const analytics=[...h.db.records].filter(([k])=>k.startsWith('playerAnalyticsEvents/')).map(([,v])=>v);
+  assert.equal(analytics.length,2);
+  assert.deepEqual(analytics.map(v=>[v.uid,v.type,v.outcome]).sort(),[['u1','verified_battle','draw'],['u2','verified_battle','draw']]);
+  assert.ok(analytics.every(v=>v.mode==='sparring'&&!('question' in v)&&!('choice' in v)));
   await h.run('u1','leave',{roomId:h.room.id,seatId:h.inputs.u1.seatId});
   assert.equal((await h.run('u1','status')).room,null);
   assert.equal((await h.run('u2','status')).room.status,'finished');

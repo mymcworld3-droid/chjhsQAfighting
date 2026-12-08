@@ -39,7 +39,7 @@ test('B11 independent timeline starts atomically at server reservation, two view
   assert.deepEqual(match(h),m);
 });
 test('B11 exact deadline, immutable receipt, no permanent data changes, reconnect and separate return',async()=>{
-  const h=await setup(),before=structuredClone([...h.db.records].filter(([k])=>!k.startsWith('sparring')));
+  const h=await setup(),before=structuredClone([...h.db.records].filter(([k])=>!k.startsWith('sparring')&&!k.startsWith('playerAnalyticsEvents/')));
   h.set(at+179999);assert.equal((await h.state('u1')).phase,'active');
   h.set(at+180000);
   const [a,b]=await Promise.all([h.state('u1'),h.state('u2')]);
@@ -53,7 +53,11 @@ test('B11 exact deadline, immutable receipt, no permanent data changes, reconnec
   assert.equal((await h.run('u2','status')).room.status,'finished');
   await h.leave('u2');assert.equal((await h.run('u2','status')).room,null);
   assert.deepEqual((await h.state('u2')).settlement,a.settlement);
-  assert.deepEqual([...h.db.records].filter(([k])=>!k.startsWith('sparring')),before);
+  assert.deepEqual([...h.db.records].filter(([k])=>!k.startsWith('sparring')&&!k.startsWith('playerAnalyticsEvents/')),before);
+  const analytics=[...h.db.records].filter(([k])=>k.startsWith('playerAnalyticsEvents/')).map(([,v])=>v);
+  assert.equal(analytics.length,2);
+  assert.deepEqual(analytics.map(v=>[v.uid,v.type,v.outcome]).sort(),[['u1','verified_battle','draw'],['u2','verified_battle','draw']]);
+  assert.ok(analytics.every(v=>v.mode==='sparring'&&!('question' in v)&&!('choice' in v)));
 });
 test('B11 mode, account, seat, request clock and operation spoofing are rejected',async()=>{
   const h=await setup();
@@ -256,7 +260,7 @@ test('B13 all legal maps share original geometry and spawns; movement path costs
 });
 test('B13 simultaneous independent moves and same-cell competition; first committed wins',async()=>{
   const h=await setup();h.set(at+100);
-  const before=structuredClone([...h.db.records].filter(([k])=>!k.startsWith('sparring')));
+  const before=structuredClone([...h.db.records].filter(([k])=>!k.startsWith('sparring')&&!k.startsWith('playerAnalyticsEvents/')));
   const both=await Promise.all([moving(h,'u1',moveBody(h,'u1',2,3)),moving(h,'u2',moveBody(h,'u2',4,3))]);
   assert.equal(both.length,2);assert.deepEqual((await h.state('u1')).actors.map(a=>[a.x,a.y,a.stamina]),[[2,3,9],[4,3,9]]);
   const results=await Promise.allSettled([moving(h,'u1',moveBody(h,'u1',3,3,1)),moving(h,'u2',moveBody(h,'u2',3,3,1))]);
@@ -264,7 +268,7 @@ test('B13 simultaneous independent moves and same-cell competition; first commit
   assert.equal(results.filter(a=>a.status==='rejected'&&a.reason.status===409).length,1);
   const v=await h.state('u1');assert.equal(v.actors.filter(a=>a.x===3&&a.y===3).length,1);
   assert.deepEqual(v.actors.map(a=>a.stamina).sort(),[8,9]);assert.equal(v.sequence,4);
-  assert.deepEqual([...h.db.records].filter(([k])=>!k.startsWith('sparring')),before);
+  assert.deepEqual([...h.db.records].filter(([k])=>!k.startsWith('sparring')&&!k.startsWith('playerAnalyticsEvents/')),before);
 });
 test('B13 obstacles, occupied cells, bad positions, stale tabs, receipt replay and spoofing',async()=>{
   const h=await setup();h.set(at+250);
@@ -506,7 +510,7 @@ test('B15 core ticks do not run at deadline and concurrent D1 polls trigger once
 const liveManuals=require('../public/cultivation/manual-rules.js');
 for(const book of liveManuals.BOOKS)for(const sk of book.skills)test('B15 live catalog acceptance '+book.id+'/'+sk.id,async()=>{
   const db=database();equip(db,'u1',book.id);const h=await setup(db);
-  const before=structuredClone([...db.records].filter(([k])=>!k.startsWith('sparring')));
+  const before=structuredClone([...db.records].filter(([k])=>!k.startsWith('sparring')&&!k.startsWith('playerAnalyticsEvents/')));
   const cast=async(id,x,y,first)=>{
     const v=await h.state('u1'),a=energy(v);
     const input={...attackBody(h,'u1',x,y,a.positionRevision,id),...(first?{first}:{})};
@@ -540,7 +544,7 @@ for(const book of liveManuals.BOOKS)for(const sk of book.skills)test('B15 live c
   assert.equal(result.operation.skillId,sk.id);assert.equal(result.operation.cost,sk.cost);
   assert.equal(state.pendingAttack,undefined);
   const repeated=await attacking(h,'u1',input);assert.equal(repeated.replayed,true);assert.deepEqual(repeated.operation,result.operation);
-  assert.deepEqual([...db.records].filter(([k])=>!k.startsWith('sparring')),before);
+  assert.deepEqual([...db.records].filter(([k])=>!k.startsWith('sparring')&&!k.startsWith('playerAnalyticsEvents/')),before);
 });
 test('B15 live D1 core due race persists one trigger, repeat cast replaces original clock',async()=>{
   const {setup:local}=require('./helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
