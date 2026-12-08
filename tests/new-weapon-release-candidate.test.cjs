@@ -70,9 +70,10 @@ test('new swords drop and refine in Peak Stone; totems remain available through 
   if(b.weaponType==='sword'){
    const rng=max=>max===100?value:pool.findIndex(x=>x.id===b.id);
    assert.equal(Drops.roll(room,'u',record,rng).id,b.id);assert.ok(record.books[b.id]);
-   Drops.roll(room,'u',record,rng);assert.equal(M.refinementFor(record.books[b.id]),1);
+   assert.equal(Drops.roll(room,'u',record,()=>{throw Error('replay');}).id,b.id);assert.equal(M.refinementFor(record.books[b.id]),0);
+   Drops.roll({weaponDungeon:room.weaponDungeon},'u',record,rng);assert.equal(M.refinementFor(record.books[b.id]),1);
   }else{
-   for(let i=0;i<pool.length;i++)assert.notEqual(Drops.roll(room,'u',record,max=>max===100?value:i)?.id,b.id);
+   for(let i=0;i<pool.length;i++)assert.notEqual(Drops.roll({weaponDungeon:room.weaponDungeon},'u',record,max=>max===100?value:i)?.id,b.id);
    assert.equal(record.books[b.id],undefined);
    const eligible=M.BOOKS.filter(x=>!record.books[x.id]&&x.school===b.school);
    const other=OtherDrops.roll({},'u',record,max=>max===100?0:eligible.findIndex(x=>x.id===b.id));

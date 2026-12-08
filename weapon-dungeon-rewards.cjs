@@ -18,8 +18,11 @@ function roll(room,uid,record,randomInt=crypto.randomInt){
   if(Object.hasOwn(room.weaponDropReceipts||{},uid))return room.weaponDropReceipts[uid].drop;
   if(room.manualDrops?.[uid])return room.manualDrops[uid];
   const info=room.weaponDungeon;
-  const tier=W.DIFFICULTIES[info?.difficulty],id=info?.id||W.ID;
-  if(!Number.isInteger(info?.difficulty)||!tier||tier.name!==info.realm||!W.CATALOG.some(d=>d.id===id))return null;
+  const id=info?.id||W.ID;
+  // Legacy Peak snapshots may have only the realm, never Forest snapshots.
+  const legacy=info?.difficulty==null&&id===W.ID;
+  const tier=legacy?W.DIFFICULTIES.find(d=>d.name===info?.realm):W.DIFFICULTIES[info?.difficulty];
+  if((!legacy&&!Number.isInteger(info?.difficulty))||!tier||tier.name!==info.realm||!W.CATALOG.some(d=>d.id===id))return null;
   const finish=drop=>{(room.weaponDropReceipts||={})[uid]={drop};return drop;};
   const value=randomInt(100);
   // Exactly one roll: 30% current, 20% lower, 50% no weapon. No pity or reroll.

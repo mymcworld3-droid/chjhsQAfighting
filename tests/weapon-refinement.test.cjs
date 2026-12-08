@@ -7,7 +7,7 @@ test('fixed realm, legacy copies count, maximum five stars and no XP loss',()=>{
  assert.equal(b.tierRealm,'築基');assert.equal(b.refinement,3);assert.equal(b.copies['築基'],4);assert.equal(b.exp,180);
  const room={weaponDungeon:{realm:'築基',nextRealm:'金丹'}};
  const drop=R.roll(room,'u',n,()=>0);assert.equal(drop.previousRefinement,3);assert.equal(drop.refinement,4);
- R.roll(room,'u',n,()=>0);R.roll(room,'u',n,()=>0);
+ R.roll({weaponDungeon:room.weaponDungeon},'u',n,()=>0);R.roll({weaponDungeon:room.weaponDungeon},'u',n,()=>0);
  assert.equal(M.refinementFor(n.books['sword-flight']),5);assert.equal(M.copyCount(n.books['sword-flight']),7);
  assert.equal(n.books['sword-flight'].exp,180);
  assert.equal(R.roll({weaponDungeon:{realm:'真仙'}},'u',n,()=>0),null);
