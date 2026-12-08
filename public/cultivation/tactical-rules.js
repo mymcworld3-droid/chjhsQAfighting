@@ -89,7 +89,7 @@
   const basicFor=()=>BASIC;
   const focusTurns=a=>a.fistFocusUntil?Math.max(0,Math.min(2,a.fistFocusUntil-a.turns+1)):0;
   const attackLimit=a=>focusTurns(a)?3:LIMITS.attacks;
-  const techniqueCost=(a,sk)=>focusTurns(a)&&sk.school==='body'&&sk.kind!=='fist-focus'?Math.ceil(sk.cost/2):sk.cost;
+  const techniqueCost=(a,sk,state)=>bow()?.supports(sk)?bow().skillCost(state?.bowState,a.uid,sk):focusTurns(a)&&sk.school==='body'&&sk.kind!=='fist-focus'?Math.ceil(sk.cost/2):sk.cost;
   function validateAttackLimit(a){
     if(a.attacks>=attackLimit(a))fail(focusTurns(a)?'本回合已使用三次攻擊／技能':'本回合已使用兩次攻擊／技能');
   }
@@ -1296,7 +1296,7 @@
   function validateSkill(s,a,sk,p,{geometryOnly=false,first=null}={}){
     if(demonSafe(s,a))fail('安全區內不可攻擊，請先離開安全區');
     if(!geometryOnly){
-      if(a.stamina<techniqueCost(a,sk))fail('體力不足，先答題補充');
+      if(a.stamina<techniqueCost(a,sk,s))fail('體力不足，先答題補充');
       validateAttackLimit(a);
     }
     if(bow()?.supports(sk)){if(!bowSelection(s,a,sk,p,first))fail('請選擇合法弓箭目標及位移方向');return;}
@@ -1348,7 +1348,7 @@
   // so repeated damage, shields, boss footprints and displacement stay authoritative.
   // The public server apply() never passes preview=true.
   function previewCast(s,a,sk,p,first=null){
-    const aim=point(p),cost=techniqueCost(a,sk);
+    const aim=point(p),cost=techniqueCost(a,sk,s);
     validateSkill(s,a,sk,aim,{geometryOnly:true,first});
     const simulation=clone({...s,events:[]}),fighter=simulation.actors.find(t=>t.uid===a.uid);
     const events=[];
@@ -1530,6 +1530,7 @@
       }
       if(sk.groupPull){phase=1;rules.hitIntents(plan,sk,origin,remaining.filter(alive),{state:s.bowState,owner:a.uid,phase:'final'}).forEach(apply);}
       if(sk.zone||sk.kind==='trap'||sk.kind==='guard')s.bowState=rules.install(s.bowState,plan,sk,{owner:a.uid,team:a.team,castId:event.id,attack:a.atk,origin,initialHitIds:[...hitIds]});
+      if(sk.nextTurnBowBuff)s.bowState=rules.queueVolley(s.bowState,a.uid);
     }
     event.animation.weaponTimeline=rules.timeline(plan,sk,origin,records,visualMoves);
     event.animation.weaponGroup=event.id;
@@ -1538,7 +1539,7 @@
     if(!s.events.includes(event)){s.events.unshift(event);if(s.events.length>LIMITS.events)s.events.splice(1,1);}
   }
   function castInternal(s,a,sk,p,preview=false,first=null){
-    validateSkill(s,a,sk,p,{geometryOnly:preview,first});const cost=techniqueCost(a,sk);a.stamina-=cost;a.attacks++;
+    validateSkill(s,a,sk,p,{geometryOnly:preview,first});const cost=techniqueCost(a,sk,s);a.stamina-=cost;a.attacks++;
     if(s.pveMetrics){s.pveMetrics.staminaSpent+=cost;if(sk.manualId)s.pveMetrics.manualCasts[sk.id]=(s.pveMetrics.manualCasts[sk.id]||0)+1;}
     if(bow()?.supports(sk)){castBow(s,a,sk,p,first);return;}
     const fixedTarget=sealAt(s,p);
@@ -2392,6 +2393,7 @@
         const event=log(s,source.name+'觸發「'+skill.name+'」','cast',{actor:source.uid,skill:skill.id,x:target.x,y:target.y,
           animation:{kind:'cast',style:'bow-trigger',origin,target,cells:[target],changes:[]}});
         damage(s,source,a,hit.attack*hit.power,{skill:hit.skillId,manualId:skill.manualId,weaponHit:{group:event.id,rayId:0,cell:target,records}});
+        if(alive(a)&&hit.slow){a.slow=Math.max(a.slow||0,hit.slow);a.slowUntil=Math.max(a.slowUntil||0,(a.turns||0)+1);if(s.sparringRealtime)a.bowSlowUntilMs=s.realtimeAtMs+10000;}
         if(alive(a)&&hit.push){const before=point(a);push(s,source,a,hit.push,undefined,event.id);if(key(before)!==key(a)){stopped=true;moves.push({uid:a.uid,from:before,to:point(a),style:'slide'});}}
         event.animation.weaponTimeline=bow().timeline({aim:target,cells:[target]},skill,origin,records,moves,'trigger');
         event.animation.weaponGroup=event.id;event.animation.changes=[source,a].map(t=>({...appearance(t),x:t.x,y:t.y}));
