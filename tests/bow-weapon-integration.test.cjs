@@ -79,13 +79,16 @@ test('owner turn expiry removes guard and retreat cannot pass a wall',()=>{
  const next=R.apply(s,'u',{type:'end'},now+1);
  assert.equal(next.bowState.zones.length,0);
 });
-test('group pull gives two-phase damage in both engines',()=>{
- const enemy=p(10,6),aim=p(9,6),id='bow-star-core',s=trial(enemy);
+test('star ruin is a single four-way shockwave in both engines',()=>{
+ const enemy=p(6,7),aim=origin,id='bow-star-core',s=trial(enemy);
  const out=R.previewCast(s,s.actors[0],sk(id),aim);
  const {room,map}=dungeon(enemy),cast=D.resolveCast(room,'u',map,sk(id),{target:aim,seq:1,base:100});
- assert.deepEqual(out.hits.map(h=>h.damage),[60,100]);
- assert.deepEqual(cast.result.hits.map(h=>h.damage),[60,100]);
- assert.deepEqual(cast.enemies[0].position,aim);
+ assert.deepEqual(out.hits.map(h=>h.damage),[160]);
+ assert.deepEqual(cast.result.hits.map(h=>h.damage),[160]);
+ assert.deepEqual(cast.enemies[0].position,enemy);
+ assert.deepEqual(out.cells,cast.cells);
+ assert.equal(out.weaponTimeline.segments.length,1);
+ assert.equal(cast.result.weaponTimeline.segments.length,1);
 });
 test('star bow places a shared gravity core at Manhattan range 3–4, and totem can consume it',()=>{
  const G=require('../public/cultivation/gravity-weapon-rules.js'),O=require('../public/cultivation/weapon-special-objects.js');
