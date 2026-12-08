@@ -34,16 +34,43 @@
     const n=dist(origin,aim),d=direction(origin,aim),aligned=origin.x===aim.x||origin.y===aim.y;
     if(sk.kind==='guard')return same(origin,aim)?{aim:point(aim),cells:area(board,origin,sk.radius,square),direction:d}:null;
     if(n<(sk.minRange||1)||n>sk.range)return null;
-    let cells,flight=[];
+    let cells,flight=[],arrows,paths;
     if(sk.kind==='ray'){
       if(!aligned)return null;
       flight=ray(board,origin,d,sk);
       if(!flight.some(p=>same(p,aim)))return null;
       cells=flight.filter((p,i)=>i+1>=(sk.minRange||1)&&G.open(board,p));
+      if(sk.arrowSequence){
+        // Separate arrow endpoints; keep empty/blocked slots in the visual sequence.
+        arrows=Array.from({length:3},(_,beat)=>{
+          const cell=translate(origin,d,(sk.minRange||1)+beat);
+          return {cell,beat,delayMs:beat*sk.arrowIntervalMs,valid:G.open(board,cell)&&flight.some(p=>same(p,cell))};
+        });
+        cells=arrows.filter(a=>a.valid).map(a=>a.cell);
+      }
     }else if(sk.kind==='fan'){
       if(!aligned||!isCardinal(d))return null;
-      const dirs=[G.rotate(d,-1),d,G.rotate(d,1)];
-      cells=unique(dirs.flatMap(dir=>G.traceRay(board,origin,dir,sk.range).cells));
+      if(sk.tipWidth){
+        // Rasterize three straight shots to the maximum-range tile and its two
+        // adjacent tiles. Stop each path independently at walls or edges.
+        const perpendicular={x:-d.y,y:d.x},w=sk.tipWidth;
+        const local={width:sk.range+1,height:2*w+1,blocked:()=>false};
+        paths=Array.from({length:2*w+1},(_,i)=>{
+          const offset=i-w,endpoint=translate(translate(origin,d,sk.range),perpendicular,offset);
+          const route=G.segment(local,{x:0,y:w},{x:sk.range,y:i}).cells.slice(1);
+          let prev=origin;const cells=[];
+          for(const q of route){
+            const next=translate(translate(origin,d,q.x),perpendicular,q.y-w);
+            if(G.collision(board,prev,{x:next.x-prev.x,y:next.y-prev.y}))break;
+            cells.push(next);prev=next;
+          }
+          return {endpoint,cells};
+        });
+        cells=unique(paths.flatMap(path=>path.cells));
+      }else{
+        const dirs=[G.rotate(d,-1),d,G.rotate(d,1)];
+        cells=unique(dirs.flatMap(dir=>G.traceRay(board,origin,dir,sk.range).cells));
+      }
       if(!cells.some(p=>same(p,aim)))return null;
     }else{
       if(!sk.pierce&&!G.segment(board,origin,aim).valid)return null;
@@ -56,7 +83,7 @@
         cells=Array.from({length:sk.length},(_,i)=>translate(aim,perpendicular,i-Math.floor((sk.length-1)/2))).filter(p=>G.open(board,p));
       }else return null;
     }
-    return {aim:point(aim),direction:d,side:side===-1?-1:1,flight,cells:unique(cells)};
+    return {aim:point(aim),direction:d,side:side===-1?-1:1,flight,cells:unique(cells),...(arrows?{arrows}:{}),...(paths?{paths}:{})};
   }
   function plans(board,origin,sk){
     const aims=[],byAim={},all=[];
@@ -79,6 +106,15 @@
     return p;
   }
   const targets=(plan,actors)=>actors.filter(live).map(a=>({a,cell:plan.cells.find(p=>covers(a,p))})).filter(x=>x.cell).sort((a,b)=>plan.cells.findIndex(p=>same(p,a.cell))-plan.cells.findIndex(p=>same(p,b.cell))||id(a.a).localeCompare(id(b.a)));
+  const volleyActive=(state,owner)=> (state?.volley||[]).some(b=>b.owner===owner&&b.remaining===1);
+  const skillCost=(state,owner,sk)=>supports(sk)&&volleyActive(state,owner)?Math.max(0,sk.cost-1):sk.cost;
+  const skillSlow=(state,owner,sk)=>Math.max(sk.slow||0,supports(sk)&&volleyActive(state,owner)?1:0);
+  function queueVolley(state,owner){
+    const s=copy(state);
+    // Keep an existing active turn while refreshing (not stacking) the next one.
+    s.volley=s.volley.filter(b=>b.owner!==owner||b.remaining!==2);
+    s.volley.push({owner,remaining:2});return s;
+  }
   function marked(state,owner,target){return (state?.marks||[]).some(m=>m.owner===owner&&m.target===target&&m.remaining>0);}
   // Returns ordered intents, not final damage. Existing server owns attack
   // scaling, shields, resistance, HP, resource deduction and commit.
@@ -92,8 +128,9 @@
       const uid=id(a),hasMark=marked(state,owner,uid);
       const power=phase==='final'?sk.finalPower:(sk.initialPower??sk.power)+(sk.distanceBonus||0)*Math.max(0,dist(origin,cell)-(sk.minRange||1))+(hasMark?(sk.markBonus||0):0);
       const count=sk.hits||1;
-      for(let i=0;i<count;i++)out.push({uid,cell:point(cell),power:power/count,beat:i,
-        ...(i===count-1?{slow:sk.slow||0,staminaLoss:sk.staminaLoss||0,mark:sk.mark||0,consumeMark:!!(hasMark&&sk.markBonus)}:{})});
+      const arrow=sk.arrowSequence?plan.arrows?.find(q=>q.valid&&same(q.cell,cell)):null;
+      for(let i=0;i<count;i++)out.push({uid,cell:point(cell),power:power/count,beat:arrow?arrow.beat:i,...(arrow?{delayMs:arrow.delayMs}:{}),
+        ...(i===count-1?{slow:skillSlow(state,owner,sk),staminaLoss:sk.staminaLoss||0,mark:sk.mark||0,consumeMark:!!(hasMark&&sk.markBonus)}:{})});
     }
     return out;
   }
@@ -121,15 +158,15 @@
   // Serializable, battle-local status. Expiry is driven by completed owner
   // turns, not wall-clock time. Trap and guard hooks must run before each
   // voluntary movement step is committed.
-  const fresh=()=>({zones:[],marks:[]});
-  const copy=s=>({zones:(s?.zones||[]).map(z=>({...z,cells:z.cells.map(point),used:[...z.used]})),marks:(s?.marks||[]).map(m=>({...m}))});
+  const fresh=()=>({zones:[],marks:[],volley:[]});
+  const copy=s=>({zones:(s?.zones||[]).map(z=>({...z,cells:z.cells.map(point),used:[...z.used]})),marks:(s?.marks||[]).map(m=>({...m})),volley:(s?.volley||[]).map(b=>({...b}))});
   function install(state,plan,sk,{owner,team,castId,attack,origin,initialHitIds=[]}){
     const s=copy(state);
     if(!plan||!supports(sk)||!Number.isFinite(attack)||attack<0||typeof castId!=='string')return s;
     if(sk.kind!=='trap'&&sk.kind!=='guard'&&!sk.zone)return s;
     if(s.zones.some(z=>z.castId===castId))return s;
     const type=sk.zone||(sk.kind==='trap'?'trap':'guard');
-    s.zones.push({castId,owner,team,skillId:sk.id,attack,type,origin:point(origin),cells:plan.cells.map(point),used:type==='line'?[...new Set(initialHitIds.map(String))]:[],remaining:sk.duration,power:sk.triggerPower??sk.power,extraMoveCost:sk.extraMoveCost||0});
+    s.zones.push({castId,owner,team,skillId:sk.id,attack,type,origin:point(origin),cells:plan.cells.map(point),used:type==='line'?[...new Set(initialHitIds.map(String))]:[],remaining:sk.duration,power:sk.triggerPower??sk.power,extraMoveCost:sk.extraMoveCost||0,slow:skillSlow(state,owner,sk)});
     return s;
   }
   function applyMark(state,owner,target,remaining){
@@ -140,6 +177,7 @@
     const s=copy(state);
     s.zones=s.zones.map(z=>z.owner===owner?{...z,remaining:z.remaining-1}:z).filter(z=>z.remaining>0);
     s.marks=s.marks.map(m=>m.owner===owner?{...m,remaining:m.remaining-1}:m).filter(m=>m.remaining>0);
+    s.volley=s.volley.map(b=>b.owner===owner?{...b,remaining:b.remaining-1}:b).filter(b=>b.remaining>0);
     return s;
   }
   // Real-time adapters use their authoritative integer clocks. Existing
@@ -148,7 +186,7 @@
   function timed(state,now,interval){
     if(!Number.isSafeInteger(now)||now<0||!Number.isSafeInteger(interval)||interval<1)throw new RangeError('invalid bow clock');
     const s=copy(state),stamp=row=>Number.isSafeInteger(row.expiresAt)?row:{...row,expiresAt:now+row.remaining*interval};
-    return {zones:s.zones.map(stamp).filter(z=>z.expiresAt>now),marks:s.marks.map(stamp).filter(m=>m.expiresAt>now)};
+    return {zones:s.zones.map(stamp).filter(z=>z.expiresAt>now),marks:s.marks.map(stamp).filter(m=>m.expiresAt>now),volley:s.volley};
   }
   // Pure path probe for a trusted movement transaction. Caller commits the
   // returned state only after charging the cost and resolving actual hits.
@@ -175,7 +213,7 @@
       if(z.type==='line')extraMoveCost+=z.extraMoveCost;
       if(z.used.includes(id(actor)))continue;
       z.used.push(id(actor));
-      const event={uid:id(actor),owner:z.owner,skillId:z.skillId,castId:z.castId,power:z.power,attack:z.attack,cell:point(to)};
+      const event={uid:id(actor),owner:z.owner,skillId:z.skillId,castId:z.castId,power:z.power,attack:z.attack,cell:point(to),...(z.slow?{slow:z.slow}:{})};
       if(z.type==='trap'||z.type==='field')stop=true;
       if(z.type==='guard'&&marked(s,z.owner,id(actor)))event.push=1;
       events.push(event);
@@ -188,8 +226,8 @@
   // Records contain only committed hit amounts and movement paths.
   function timeline(plan,sk,origin,records=[],moves=[],phase='cast'){
     const tone=sk.manualId==='bow-star'?'violet':sk.manualId==='bow-trap'?'jade':sk.manualId==='bow-mountain'?'copper':sk.manualId==='bow-volley'?'gold':'ice';
-    const count=phase==='trigger'?1:sk.groupPull?2:Math.max(1,sk.hits||1);
-    const durationMs=count>1?650:570,segments=[];
+    const count=phase==='trigger'?1:sk.groupPull?2:sk.arrowSequence?3:Math.max(1,sk.hits||1);
+    const durationMs=sk.arrowSequence?850:count>1?650:570,segments=[];
     const paths=new Map();
     for(const m of moves){
       const old=paths.get(m.uid);
@@ -201,16 +239,16 @@
     const kind=['diamond','square','trap','guard','crossline'].includes(sk.kind)?'domain':'ray';
     let flight=plan.flight||[];
     if(sk.firstOnly&&records.length){const at=flight.findIndex(p=>same(p,records[0].cell));if(at>=0)flight=flight.slice(0,at+1);}
-    const rays=sk.kind==='ray'&&flight.length?[{cells:[point(origin),...flight.map(point)],tone}]:[];
+    const rays=plan.paths?.length?plan.paths.filter(p=>p.cells.length).map(p=>({cells:[point(origin),...p.cells.map(point)],tone})):sk.kind==='ray'&&flight.length?[{cells:[point(origin),...flight.map(point)],tone}]:[];
     for(let i=0;i<count;i++){
-      const impact=count===1?290:sk.groupPull?(i===0?185:475):190+Math.round(i*260/(count-1));
+      const impact=sk.arrowSequence&&phase!=='trigger'?230+i*(sk.arrowIntervalMs||160):count===1?290:sk.groupPull?(i===0?185:475):190+Math.round(i*260/(count-1));
       const start=Math.max(0,impact-(sk.groupPull&&i===1?95:145));
       const end=sk.groupPull&&i===0?445:Math.min(durationMs,impact+200);
       segments.push({kind,start,impact,end,tone,origin:point(origin),target:point(plan.aim),
-        cells:plan.cells.map(point),rays,hits:records.filter(h=>(h.beat||0)===i).map(h=>({uid:h.uid,damage:h.damage,absorbed:h.absorbed||0,cell:point(h.cell)})),
+        cells:sk.arrowSequence&&plan.arrows?.[i]?(plan.arrows[i].valid?[point(plan.arrows[i].cell)]:[]):plan.cells.map(point),rays:sk.arrowSequence&&plan.arrows?.[i]?.valid?[{cells:[point(origin),...flight.filter(p=>dist(origin,p)<=dist(origin,plan.arrows[i].cell)).map(point)],tone}]:sk.arrowSequence?[]:rays,hits:records.filter(h=>(h.beat||0)===i).map(h=>({uid:h.uid,damage:h.damage,absorbed:h.absorbed||0,cell:point(h.cell)})),
         moves:i===(sk.groupPull?0:count-1)?[...paths.values()]:[]});
     }
     return {version:2,durationMs,segments};
   }
-  return Object.freeze({supports,selected,plans,hitIntents,displacement,moveIntents,fresh,install,applyMark,expireOwner,timed,probeRoute,enter,timeline});
+  return Object.freeze({supports,selected,plans,hitIntents,displacement,moveIntents,fresh,install,applyMark,expireOwner,timed,probeRoute,enter,timeline,volleyActive,queueVolley,skillCost});
 });
