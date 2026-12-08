@@ -66,6 +66,7 @@ module.exports=async function({make,db,rooms,assert,path,output,bowCandidate=fal
       if(sk.id==='mirror-swap')await cast('mirror-summon',1,2);
       if(['time-double','time-union'].includes(sk.id))await cast('time-slash',1,2);
       if(sk.id==='gravity-crash')await cast('gravity-core',1,2);
+      if(sk.id==='bow-star-core')await cast('bow-star-side',3,2);
       // Each browser mounts the same pre-cast authoritative snapshot first.
       await Promise.all([x,y].map(async(v,i)=>{
         assert.equal(await v.evaluate(async input=>{window.QA_SPARRING_PUBLIC_ENABLED=true;return window.openTacticalCombat('sparring-preview',input);},inputs[i]),true);

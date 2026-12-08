@@ -607,7 +607,7 @@ test('manual realm tiers are explicit and independent of original skill/possessi
     'sword-wind':'煉氣','sword-flight':'築基','sword-sky':'金丹',
     'body-rock':'煉氣','body-dragon':'金丹','body-tiger':'築基',
     ...(Catalog.RELEASE_NEW_WEAPONS?{'sword-prism':'煉氣','body-bell':'煉氣','sword-weave':'築基','body-mirror':'築基','sword-time':'金丹','body-gravity':'金丹'}:{}),
-    ...(Catalog.RELEASE_BOW_WEAPONS?{'bow-cloud':'煉氣','bow-mountain':'煉氣','bow-volley':'築基','bow-star':'築基','bow-trap':'金丹','bow-moon':'金丹'}:{})
+    ...(Catalog.RELEASE_BOW_WEAPONS?{'bow-cloud':'煉氣','bow-mountain':'煉氣','bow-volley':'築基','bow-star':'金丹','bow-trap':'築基','bow-moon':'金丹'}:{})
   });
   assert(Catalog.BY_BOOK['sword-sky'].skills.every(skill=>!Object.hasOwn(skill,'realmRequired')));
   const publicBook=Catalog.publicState({books:{'sword-sky':{exp:0}}}).library[0];

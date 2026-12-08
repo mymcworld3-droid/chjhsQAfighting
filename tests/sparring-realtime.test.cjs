@@ -518,6 +518,7 @@ for(const book of liveManuals.BOOKS)for(const sk of book.skills)test('B15 live c
   if(sk.id==='mirror-swap')await cast('mirror-summon',1,2);
   if(['time-double','time-union'].includes(sk.id))await cast('time-slash',1,2);
   if(sk.id==='gravity-crash')await cast('gravity-core',1,2);
+  if(sk.id==='bow-star-core')await cast('bow-star-side',3,2);
   let chosen=null;
   if(sk.id==='weave-thread')chosen={x:1,y:2,first:{x:1,y:3}};
   else{

@@ -55,13 +55,21 @@ async function main(){
       }
      }
      await page.selectOption('#skill','bow-star-side');await page.locator('#reset').click();
-     assert.equal(await page.locator('#bow-left').isDisabled(),true);
-     await page.evaluate(()=>window.bowRenderer.onSelect({x:6,y:4}));
-     assert.equal(await page.locator('#bow-left').isDisabled(),false);
-     await page.locator('#bow-left').click();
+     assert.equal(await page.locator('#bow-direction').isVisible(),false);
+     await page.evaluate(()=>window.bowRenderer.onSelect({x:7,y:4}));
      await page.waitForFunction(()=>!document.querySelector('#demo').disabled);
-     assert.equal(await page.locator('#bow-left').isDisabled(),true);
-     assert.equal(await page.evaluate(()=>window.bowRenderer.state.events.some(e=>e.skill==='bow-star-side'&&e.type==='cast')),true);
+     const placed=await page.evaluate(()=>window.bowRenderer.state.weaponObjects?.objects.find(o=>o.type==='core'));
+     assert.equal(placed?.sourceSkillId,'bow-star-side');
+     assert.deepEqual(placed.position,{x:7,y:4});
+     await page.selectOption('#skill','bow-star-core');
+     await page.evaluate(()=>window.bowRenderer.onSelect({x:7,y:4}));
+     await page.waitForFunction(()=>!document.querySelector('#demo').disabled);
+     const wave=await page.evaluate(()=>({
+       cast:window.bowRenderer.state.events.find(e=>e.skill==='bow-star-core'&&e.type==='cast'),
+       object:window.bowRenderer.state.weaponObjects?.objects.find(o=>o.type==='core')
+     }));
+     assert.deepEqual(wave.cast?.animation?.weaponTimeline?.segments[0]?.origin,placed.position);
+     assert.equal(wave.object?.id,placed.id,'crosswave does not consume the core');
      await page.emulateMedia({reducedMotion:'reduce'});
      await page.selectOption('#skill','bow-moon-guard');await page.locator('#demo').click();
      await page.waitForFunction(()=>!document.querySelector('#demo').disabled);

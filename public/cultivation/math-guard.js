@@ -226,6 +226,9 @@
   // without unbalancing dollar signs or braces. Never guess the missing symbol.
   const badControl=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\ufffd]/u;
   const lostPrefix=/(?:^|[\s=+\-*/(,])(?:rac|rac12|ext|imes|heta|neq|eq|ightarrow|egin|ar|eta|ho|u|abla|ight|loor|oxed)\s*(?=\{)/;
+  // JSON can swallow \r at the start of an argument-free TeX arrow.
+  // Match before normalization turns a carriage return into an ordinary line break.
+  const lostArrow=/\r(?:ightarrow|ightleftharpoons|ightleftarrows|ightharpoon(?:up|down))(?=[^A-Za-z]|$)/;
   const lostEscape=/[\t\n\r](?:rac|ext|imes|heta|au|an|frac|binom|egin|eta|ar|oxed|ight|ho|loor|eq|e|ot|abla|u)(?=[^A-Za-z]|$)/;
   const knownCommands=new Set((
     'frac dfrac tfrac cfrac sqrt binom dbinom tbinom vec overrightarrow overleftarrow overleftrightarrow overline underline bar hat widehat tilde widetilde dot ddot acute grave breve check mathring '+
@@ -284,7 +287,7 @@
   }
   function inspectQuestionField(value){
     if(typeof value!=='string')return {valid:true};
-    if(badControl.test(value)||/[\t\n\r](?:ext|imes|heta|au|an|rac|egin|ightarrow|ight|ho|eq|abla|u|ot)(?=\{)/.test(value))
+    if(badControl.test(value)||lostArrow.test(value)||/[\t\n\r](?:ext|imes|heta|au|an|rac|egin|ightarrow|ight|ho|eq|abla|u|ot)(?=\{)/.test(value))
       return {valid:false,reason:'damaged-escape'};
     const normalized=normalizeMathText(value),basic=inspect(normalized);
     if(!basic.valid)return basic;

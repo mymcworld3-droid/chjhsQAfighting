@@ -37,14 +37,14 @@ test('release candidate realtime trap stops the accepted route, charges traverse
  assert.equal(m.realtime.events.filter(e=>e.type==='bow-reaction').length,1);
  assert.equal(T.advance(m,at+3),m.realtime);
 });
-test('release candidate realtime storm deducts stamina and caps next move; expiry and reconnect do not reset it',()=>{
+test('release candidate realtime storm preserves opponent stamina and caps next move; expiry and reconnect do not reset it',()=>{
  let m=match('bow-mountain');m=cast(m,'bow-mountain-storm',p(5,3));
- const a=m.realtime.actors[1];assert.equal(a.stamina,9);
+ const a=m.realtime.actors[1];assert.equal(a.stamina,10);assert.equal(m.realtime.actors[0].stamina,5);
  assert.equal(a.combat.bowSlowUntilMs,at+10001);
  assert.equal(T.view(m,'u2',at+2).actors[1].bowSlowUntilMs,at+10001);
  assert.throws(()=>move(m,'u2',p(3,3)),/緩速/);
  m=move(m,'u2',p(4,3));assert.equal(m.realtime.actors[1].combat.bowSlowUntilMs,undefined);
- assert.equal(m.realtime.actors[1].stamina,7);T.validate(m);
+ assert.equal(m.realtime.actors[1].stamina,8);T.validate(m);
 });
 test('realtime trap expires on original server deadline without requiring movement',()=>{
  let m=cast(match('bow-trap'),'bow-trap-single',p(3,3));

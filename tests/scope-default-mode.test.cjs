@@ -20,6 +20,7 @@ function settingsHarness(gameSettings) {
     },
     document: { getElementById: id => nodes.get(id) || null },
     window: {
+      QAReadingScope: require('../public/cultivation/reading-scope.js'),
       toggleSourceMode: () => calls.push('toggle'),
       renderSelectedUnitsList: () => calls.push('render')
     },

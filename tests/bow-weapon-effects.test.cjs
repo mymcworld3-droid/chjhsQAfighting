@@ -21,6 +21,11 @@ for(const book of C.BOOKS)for(const sk of book.skills.filter(s=>s.kind!=='gravit
  assert.ok(plan);
  const timeline=W.normalize(B.timeline(plan,sk,origin,[]));
  assert.ok(timeline);
+ if(sk.arrowSequence){
+   assert.equal(timeline.durationMs,850);
+   assert.deepEqual(timeline.segments.map(s=>s.impact),[230,390,550]);
+   assert.equal(W.normalize({...timeline,durationMs:851}),null);
+ }
  assert.equal(timeline.segments.length,sk.groupPull?2:sk.arrowSequence?3:sk.hits||1);
  assert.ok(F.profiles[sk.id]);
  const c=canvas();

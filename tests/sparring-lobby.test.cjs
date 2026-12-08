@@ -3,7 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const S=require('../sparring-contract.cjs');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const src=read('public/cultivation/sparring-lobby.js');
-const load=()=>import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
+const {pathToFileURL}=require('node:url');
+// Load the real module so its static presentation dependencies resolve.
+const load=()=>import(pathToFileURL(path.join(__dirname,'../public/cultivation/sparring-lobby.js')).href);
 test('A1 public loading gate is false, preview has no boot side effects or transport',async()=>{
   const main=read('public/main.js');assert.match(main,/window\.QA_SPARRING_PUBLIC_ENABLED = false;/);
   assert.match(main,/QA_SPARRING_PUBLIC_ENABLED === true \? \['\.\/cultivation\/sparring-lobby\.js'\] : \[\]/);

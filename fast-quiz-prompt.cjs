@@ -24,7 +24,7 @@ function quickQuizPrompt({ mode, subject, level, topic, rank, difficulty, previo
     reasoning_steps: quick ? 1 : (Number.parseInt(quality.steps,10) || 2)
   };
   return [
-    Knowledge.subject(subject)==='英文' ? '你是台灣國教專業教師。只出一道高品質英文科單選題；依本科核對規則選擇語言，解析使用繁體中文，回傳純 JSON。' : '你是台灣國教專業教師。只出一道高品質繁體中文單選題，回傳純 JSON。',
+    Knowledge.subject(subject)==='英文' ? '你是台灣國教專業教師。只出一道高品質英文科單選題；依本科核對規則選擇語言，解析使用繁體中文，回傳純 JSON。' : '你是台灣國教教師。出一道繁中單選題，只回傳 JSON。',
     ANSWER_AND_EXPLANATION_RULES,
     ['focused-fast','comprehensive-fast'].includes(mode) ? '快速題必須使用完整純文字及 TeX，不依賴圖形、圖表或外部資料；只考一步基本觀念或計算。' : COMPACT_VISUAL_PROMPT,
     subjectReliabilityPrompt(subject),
@@ -38,10 +38,10 @@ function quickQuizPrompt({ mode, subject, level, topic, rank, difficulty, previo
     !quick && quality.instruction ? '深度要求：'+safe(quality.instruction,300) : '',
     '獨立解題，唯一正解，三個錯誤選項互不等價。',
     Knowledge.promptFor(subject, knowledgePointId),
-    '發現錯題直接重寫 q、correct、wrong、exp；數學式用 $...$。解析不留「本題有錯」「答案錯誤」「更正」等修訂註記。',
+    '錯題須重寫 q、correct、wrong、exp；數學式用 $...$。解析不留「本題有錯」「答案錯誤」「更正」等修訂註記。',
     '最近題目：'+JSON.stringify(previous),
     '近期考點／骨架／形式：'+JSON.stringify(previousForms),
-    retryIssue ? '上次失敗：'+safe(retryIssue,280)+'。完整重新生成 JSON，禁止僅在解析註記錯誤。' : '',
+    retryIssue ? '前次錯誤：'+safe(retryIssue,280)+'。重新生成 JSON，不得僅改解析。' : '',
     '只回傳這個 JSON 結構（內容請依題目替換）：'+JSON.stringify(spec)
   ].filter(Boolean).join('\n');
 }

@@ -1152,6 +1152,9 @@ async function main(){
       assert.deepEqual(errors,[]);return;
     }
     if(process.env.TACTICAL_SPARRING_ONLY){
+      const lobbyCheckpoint=structuredClone([...sparringDb.records]);
+      await require('./test-sparring-lobby-browser.cjs')({browser,base,output,assert,path});
+      sparringDb.records.clear();for(const [k,v] of lobbyCheckpoint)sparringDb.records.set(k,v);
       await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output,captureTrialGeometry});
     await require('./test-sparring-realtime-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
       await require('./test-sparring-newbie-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});

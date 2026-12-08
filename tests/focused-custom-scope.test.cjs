@@ -6,7 +6,7 @@ const legacy = readFileSync(require.resolve('../public/main-legacy.js'), 'utf8')
 const opportunity = require('../public/cultivation/opportunity-rules.js');
 
 function customPicker() {
-  const window = { CurriculumRangeRules: require('../public/cultivation/curriculum-range-rules.js'),
+  const window = { QAReadingScope: require('../public/cultivation/reading-scope.js'), CurriculumRangeRules: require('../public/cultivation/curriculum-range-rules.js'),
     soloSelectedUnits: [], soloComprehensiveUnits: [{ path: '英文', detail: '保留綜合範圍' }] };
   const mode={value:'focused',dispatchEvent(){this.changes=(this.changes||0)+1;}};
   const context = vm.createContext({ window, grade: '國中二年級', subject: '數學',
@@ -16,7 +16,9 @@ function customPicker() {
     el: id=>id==='set-source-mode'?mode:null, Event:class {},
     notifySelectionList() { window.updated = true; } });
   const start = selector.indexOf('function addFocusedCustom('), end = selector.indexOf('function displayUnits(){', start);
-  vm.runInContext(selector.slice(start, end) + '\nthis.addRange=addFocusedCustom; this.organize=organizeSelected; this.importList=importSelection; this.mode=el("set-source-mode");', context);
+  const reading = selector.match(/^const readingSubject=.*;$/m);
+  assert.ok(reading);
+  vm.runInContext(reading[0] + '\n' + selector.slice(start, end) + '\nthis.addRange=addFocusedCustom; this.organize=organizeSelected; this.importList=importSelection; this.mode=el("set-source-mode");', context);
   return context;
 }
 
@@ -91,7 +93,7 @@ test('saving focused custom ranges persists them and both solo quizzes and oppor
   assert.equal(writes.length, 1); assert.equal(writes[0].ref.id, 'u1');
   assert.equal(writes[0].value.gameSettings.focusedUnits[0].detail, '一次函數的斜率');
   assert.equal(writes[0].value.gameSettings.comprehensiveUnits, undefined, 'saving removes obsolete comprehensive custom ranges');
-  const quizStart = legacy.indexOf('async function fetchOneQuestion(preferredUnit, prefetch) {'), quizEnd = legacy.indexOf('async function handleAnswer', quizStart);
+  const quizStart = legacy.indexOf('function readingFollowups(data,rankName,sourceMode,difficulty){'), quizEnd = legacy.indexOf('async function handleAnswer', quizStart);
   context.authenticatedMainFetch = context.fetch;
   vm.runInContext(legacy.slice(quizStart, quizEnd) + '\nthis.fetchQuiz = fetchOneQuestion;', context);
   await context.fetchQuiz();

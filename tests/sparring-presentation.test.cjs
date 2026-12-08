@@ -50,6 +50,7 @@ for(const book of M.BOOKS)for(const sk of book.skills)test('shared realtime pres
   if(sk.id==='mirror-swap')h.cast('mirror-summon',1,2);
   if(['time-double','time-union'].includes(sk.id))h.cast('time-slash',1,2);
   if(sk.id==='gravity-crash')h.cast('gravity-core',1,2);
+  if(sk.id==='bow-star-core')h.cast('bow-star-side',3,2);
   const before=h.view(),target=legal(h,sk),after=h.cast(sk.id,target.x,target.y,target.first);
   const snapshot=JSON.stringify([before,after]);
   const own=scenes(before,after),peer=scenes({...before,viewerUid:'u2'},after,'u2');

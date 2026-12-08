@@ -19,13 +19,15 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Full game startup and shared WebSocket flow
         run: node scripts/test-sparring-startup-browser.cjs
-      - name: B8 real local API and both stage geometries
+      - name: Portrait lobby and B8 local API acceptance
         run: TACTICAL_SPARRING_ONLY=1 node scripts/test-tactical-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sparring-browser-screenshots
-          path: /tmp/tactical-browser/sparring-b8-*.png
+          path: |
+            /tmp/tactical-browser/sparring-b8-*.png
+            /tmp/tactical-browser/sparring-fullbleed-*.png
           if-no-files-found: ignore
 
   bow-browser:

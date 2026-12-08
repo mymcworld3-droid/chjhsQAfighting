@@ -575,16 +575,24 @@ async function main(){
       const Bow=require('../public/cultivation/bow-weapon-rules.js'),C=require('../public/cultivation/bow-weapon-catalog.js'),Prism=require('../public/cultivation/prism-weapon-rules.js');
       clearInterval(clockLoop);clockLoop=null;fixtureFrozen=true;
       const board=Prism.boardForDungeon(map),same=(a,b)=>a.x===b.x&&a.y===b.y;
+      const Gravity=require('../public/cultivation/gravity-weapon-rules.js');
+      const coreSkill=C.BY_SKILL['bow-star-side'];
+      const gravityPlans=(from,actors)=>Gravity.plans(board,from,coreSkill,null,'a',actors);
+      const bowPlans=(from,sk,core,actors=[])=>sk.kind==='gravity-core'?gravityPlans(from,actors):
+        Bow.plans(sk.kind==='crosswave'?{...board,waveCore:core}:board,from,sk);
       const points=[];for(let y=0;y<map.height;y++)for(let x=0;x<map.width;x++)if(map.tiles[y*map.width+x])points.push({x,y});
-      const origin=points.find(p=>C.BOOKS.every(b=>b.skills.every(s=>Bow.plans(board,p,s).aims.length)));
+      const origin=points.find(p=>{
+        const core=gravityPlans(p,[]).aims[0];
+        return core&&C.BOOKS.every(b=>b.skills.every(sk=>bowPlans(p,sk,core).aims.length));
+      });
       assert.ok(origin,'generated map must allow every bow skill');
       for(const {page} of [a,b])await page.evaluate(()=>{
-        const original=window.QABowEffects;
-        if(!original)throw Error('bow painter not loaded');
+        const original=window.QATacticalSkillEffects;
+        if(!original)throw Error('shared skill painter not loaded');
         window.__bowDungeonFrames=[];
-        window.QABowEffects={...original,draw(ctx,scene,progress,view,above){
+        window.QATacticalSkillEffects={...original,draw(ctx,scene,progress,view,above){
           const drawn=original.draw(ctx,scene,progress,view,above);
-          if(drawn&&ctx.canvas.matches('[data-dm-world]'))window.__bowDungeonFrames.push({skill:scene.skill,progress,above,style:scene.style,hits:scene.weaponTimeline?.segments.flatMap(s=>s.hits).length||0});
+          if(drawn&&scene.skill?.startsWith('bow-')&&ctx.canvas.matches('[data-dm-world]'))window.__bowDungeonFrames.push({skill:scene.skill,progress,above,style:scene.style,hits:scene.weaponTimeline?.segments.flatMap(s=>s.hits).length||0});
           return drawn;
         }};
       });
@@ -599,7 +607,15 @@ async function main(){
         room.bowState=Bow.fresh();room.bowEvents=[];room.weaponObjects={};room.enemies=[];
         assert.ok(room.members.a.dungeonSkillIds.includes(sk.id),sk.id);
         if(sk.side)assert.equal(room.members.a.dungeonSkills.find(s=>s.id===sk.id).side,2);
-        const plans=Bow.plans(board,origin,sk);
+        const actors=[{uid:'b',...mate,hp:room.members.b.battleHealth}];
+        const core=gravityPlans(origin,actors).aims[0];
+        if(sk.kind==='crosswave'){
+          assert.ok(core,'shared gravity core prerequisite has an unoccupied tile');
+          const placed=SkillCombat.castSkill(room,'a',map,activeManual,{skillId:coreSkill.id,target:core,seq:seq+1});
+          Object.assign(room,{members:placed.members,enemies:placed.enemies,weaponObjects:placed.weaponObjects});
+          assert.deepEqual(Gravity.core(room.weaponObjects,'a').position,core);
+        }
+        const plans=bowPlans(origin,sk,core,actors);
         const aim=plans.aims.find(p=>!same(p,mate)&&plans.byAim[p.x+','+p.y].cells.some(q=>!same(q,origin)&&!same(q,mate)))||plans.aims[0];
         const plan=plans.byAim[aim.x+','+aim.y];
         const enemyCell=plan.cells.find(p=>!same(p,origin)&&!same(p,mate));
@@ -618,7 +634,7 @@ async function main(){
           await inner.waitFor({timeout:15000});
         }catch(error){console.error('[Dungeon bow equipment diagnostics]',engine,sk.id,await a.page.evaluate(()=>({wheel:document.querySelector('[data-dm-wheel]')?.innerText,visibility:document.visibilityState})),errors);throw error;}
         finally{clearInterval(setupPulse);}
-        const payload={action:'skill',roomId:room.id,skillId:sk.id,target:aim,seq:seq+1};
+        const payload={action:'skill',roomId:room.id,skillId:sk.id,target:aim,seq:room.members.a.skillSeq+1};
         if(sk.side){const d=plan.direction;payload.first={x:aim.x-d.y,y:aim.y+d.x};}
         const result=await a.page.evaluate(async body=>{const response=await fetch('/api/dungeon/room',{method:'POST',headers:{'content-type':'application/json','x-test-user':'a'},body:JSON.stringify(body)});return {status:response.status,body:await response.json()};},payload);
         assert.equal(result.status,200,JSON.stringify(result.body));assert.equal(room.members.a.lastSkill.skillId,sk.id);

@@ -5,7 +5,7 @@ const R=require('../../public/cultivation/tactical-rules.js');
 const NOW=2000000000000;
 const Manuals=require('../../public/cultivation/manual-rules.js');
 const Weave=require('../../public/cultivation/weave-weapon-rules.js'),Prism=require('../../public/cultivation/prism-weapon-rules.js'),Objects=require('../../public/cultivation/weapon-special-objects.js');
-const prerequisites={'weave-thread':'weave-mark','weave-domain':'weave-mark','mirror-swap':'mirror-summon','time-double':'time-slash','time-union':'time-slash','gravity-crash':'gravity-core'};
+const prerequisites={'weave-thread':'weave-mark','weave-domain':'weave-mark','mirror-swap':'mirror-summon','time-double':'time-slash','time-union':'time-slash','gravity-crash':'gravity-core','bow-star-core':'bow-star-side'};
 // Compare the eighteen currently equipped manual techniques, not retired
 // golden-core actions. The plain attack remains an explicit baseline.
 const variants=Object.freeze([

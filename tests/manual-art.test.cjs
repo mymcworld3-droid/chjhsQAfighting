@@ -31,7 +31,7 @@ test('all skills resolve to their approved artwork, including shared moves',()=>
   const moves=new Set();
   for(const book of BOOKS)for(const skill of book.skills){
     moves.add(skill.moveId);
-    if(book.school==='bow'){assert.equal(skillArt(skill),bookArt(book.id));assert.ok(fs.existsSync(path.join(__dirname,'../public',skillArt(skill).slice(1))));continue;}
+    if(book.school==='bow'){assert.equal(skillArt(skill),skill.id==='bow-star-side'?skillArt('gravity-core'):bookArt(book.id));assert.ok(fs.existsSync(path.join(__dirname,'../public',skillArt(skill).slice(1))));continue;}
     if(!book.release)imageExists(skillArt(skill),'skills');else{const url=skillArt(skill);assert.equal(url,skill.id==='prism-slash'?'/assets/skills/wind-slash.png':'/assets/skills/'+skill.id+((HD_SKILLS.has(skill.id)||BLACK_SKILLS.has(skill.id))?'.webp':'.svg'));const file=path.join(__dirname,'../public',url.slice(1));assert.ok(fs.existsSync(file));if(BLACK_SKILLS.has(skill.id))assertBlackSkillWebp(fs.readFileSync(file));if(HD_SKILLS.has(skill.id)){const bytes=fs.readFileSync(file);assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');assert.equal(bytes.toString('ascii',12,16),'VP8X');assert.ok(bytes[20]&16,'WebP alpha flag');assert.equal(bytes.readUIntLE(24,3)+1,512);assert.equal(bytes.readUIntLE(27,3)+1,512);}}
   }
   assert.equal(moves.size,(RELEASE_NEW_WEAPONS?31:13)+(RELEASE_BOW_WEAPONS?18:0));
