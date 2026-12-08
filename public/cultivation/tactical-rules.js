@@ -227,9 +227,9 @@
     const profile=monsterProfile(m.species);
     if(Array.isArray(m.dungeonSkills)&&m.dungeonSkills.length){
       const sk=m.dungeonSkills.find(sk=>sk.id===m.intent?.skillId)||m.dungeonSkills[0];
-      return {...profile,name:m.name,attackName:sk.name,attack:{...sk},move:{kind:'heavy',steps:1},moveName:'重步',
+      return {...profile,name:m.name,attackName:sk.name,attack:{...sk},move:m.dungeonRole==='vine'?{kind:'rooted',steps:0}:{kind:'heavy',steps:1},moveName:m.dungeonRole==='vine'?'盤根':'重步',
         attackText:m.dungeonSkills.map(sk=>sk.name).join('、')+(sk.warning==='locked'?'；預告鎖定後不追蹤。':'；蓄勢會追蹤合法方向及射程。'),
-        moveText:m.trackingAttack?'普通移動最多一格；穿刺突進另有合法技能位移。':m.dungeonSkills.some(sk=>sk.shape==='charge')?'普通移動最多一格；衝撞沿鎖定路徑逐格推動修士。':'普通移動最多一格。',
+        moveText:m.dungeonRole==='vine'?'固定原地，接受妖藤菁英指揮。':m.trackingAttack?'普通移動最多一格；穿刺突進另有合法技能位移。':m.dungeonSkills.some(sk=>sk.shape==='charge')?'普通移動最多一格；衝撞沿鎖定路徑逐格推動修士。':'普通移動最多一格。',
         tip:sk.warning==='locked'?'離開已顯示的危險格，或成功擊退打斷蓄勢。'+(m.dungeonResistanceEvery?'重甲可週期性抵消一格擊退。':''):'避開合法攻擊線或射程，或成功擊退打斷蓄勢。'};
     }
     if(m.escapeHunt===true&&!m.trackingAttack&&!m.boss){
