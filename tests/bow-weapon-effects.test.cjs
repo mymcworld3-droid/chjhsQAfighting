@@ -16,8 +16,8 @@ function canvas(){
  return c;
 }
 for(const book of C.BOOKS)for(const sk of book.skills.filter(s=>s.kind!=='gravity-core'))test('bow painter '+sk.id,()=>{
- const at=['guard','crosswave'].includes(sk.kind)?origin:sk.kind==='fan'?point(6,4):aim;
- const plan=B.selected(board,origin,sk,at);
+ const at=sk.kind==='guard'?origin:sk.kind==='fan'?point(6,4):aim;
+ const plan=B.selected(sk.kind==='crosswave'?{...board,waveCore:at}:board,origin,sk,at);
  assert.ok(plan);
  const timeline=W.normalize(B.timeline(plan,sk,origin,[]));
  assert.ok(timeline);
@@ -32,16 +32,16 @@ test('all eighteen skills have a distinct painter profile',()=>{
  assert.equal(new Set(Object.values(F.profiles).map(p=>p[0])).size,18);
 });
 test('shockwave timeline preserves one committed hit and shield absorption',()=>{
- const sk=C.BY_SKILL['bow-star-core'],plan=B.selected(board,origin,sk,origin);
- const records=[{uid:'e',damage:160,absorbed:5,cell:point(7,4),beat:0}];
+ const sk=C.BY_SKILL['bow-star-core'],plan=B.selected({...board,waveCore:aim},origin,sk,aim);
+ const records=[{uid:'e',damage:160,absorbed:5,cell:point(8,4),beat:0}];
  const timeline=W.normalize(B.timeline(plan,sk,origin,records));
  assert.ok(timeline);assert.equal(timeline.segments.length,1);
  assert.equal(timeline.segments[0].hits[0].damage,160);
  assert.equal(timeline.segments[0].hits[0].absorbed,5);
  assert.equal(timeline.segments[0].moves.length,0);
- const actors=[{uid:'e',x:7,y:4,hp:1000,shield:5}];
+ const actors=[{uid:'e',x:8,y:4,hp:1000,shield:5}];
  const before=W.sample(timeline,actors,[],0)[0],after=W.sample(timeline,actors,[],.99)[0];
- assert.equal(before.hp,1000);assert.equal(after.hp,840);assert.equal(after.x,7);assert.equal(after.shield,0);
+ assert.equal(before.hp,1000);assert.equal(after.hp,840);assert.equal(after.x,8);assert.equal(after.shield,0);
 });
 test('persistent runes and moon marks draw without leaking Canvas state',()=>{
  const c=canvas(),actors=[{uid:'p',x:3,y:4,hp:100},{uid:'e',x:7,y:4,hp:100}];
