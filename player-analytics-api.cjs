@@ -353,6 +353,14 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     const result = await recordEvent(a.db, a, uid, vid, req.body, dayOf(now), now);
     res.json({ ok: true, ...result });
   }));
+  app.post('/api/admin/player-analytics/online', route(async(req,res,a)=>{
+    const uid=await identity(req,a),admin=await a.db.collection('users').doc(uid).get();
+    if(admin.data()?.isAdmin!==true)throw httpError(403,'沒有管理員權限。');
+    const now=new Date(),min=now.getTime()-90000;
+    const snap=await a.db.collection('playerAnalyticsDaily').where('presenceAtMs','>=',min).limit(LIMIT).get();
+    const online=new Set(snap.docs.map(s=>s.data()).filter(d=>d.uid&&Number(d.presenceAtMs)<=now.getTime()).map(d=>d.uid)).size;
+    res.json({online,asOf:now.toISOString(),truncated:snap.size>=LIMIT});
+  }));
   app.post('/api/admin/player-analytics', route(async (req, res, a) => {
     const uid = await identity(req, a);
     const admin = await a.db.collection('users').doc(uid).get();

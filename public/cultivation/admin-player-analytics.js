@@ -103,7 +103,9 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
       '</div>'
     ].join('');
     const heading = page.querySelector('h2');
-    if (heading?.nextSibling) page.insertBefore(panel, heading.nextSibling);
+    const nav=page.querySelector('#admin-dashboard-nav');
+    if(nav)nav.after(panel);
+    else if (heading?.nextSibling) page.insertBefore(panel, heading.nextSibling);
     else page.prepend(panel);
     panel.querySelectorAll('[data-range]').forEach(button => button.addEventListener('click', () => {
       range = Number(button.dataset.range);
@@ -140,6 +142,7 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
     const target=panel.querySelector('#apa-overview');target.replaceChildren();
     const grid=node('div','apa-grid');target.append(grid);
     card(grid,'近期活躍在線',value(o.online),'最近 90 秒；截至 '+new Date(o.asOf).toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei'}));
+    grid.lastElementChild.id='apa-live-online';
     for(const [label,n,desc] of [['DAU',o.dau,'今日活躍'],['WAU',o.wau,'近 7 日活躍'],['MAU',o.mau,'近 30 日活躍'],['帳號總數',o.accounts,'現有玩家文件']])card(grid,label,n==null?'—':value(n),desc);
     card(grid,'有效遊玩估計',o.sampledPlayers?(o.seconds/3600).toFixed(1)+' 小時':'—',value(o.sampledPlayers)+' 位抽樣玩家');
     card(grid,'D1 留存',ratio(data.d1.rate),value(data.d1.eligible)+' 位成熟玩家');
@@ -252,14 +255,32 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
       if (queued) { queued = false; void load(); }
     }
   }
+  let onlinePending=false;
+  async function refreshOnline(){
+    const page=document.getElementById('page-admin'),el=document.getElementById('apa-live-online'),user=authUser();
+    if(onlinePending||!user||!isAdmin()||!el||!page||page.classList.contains('hidden')||page.dataset.adminArea!=='overview'||document.visibilityState!=='visible')return;
+    onlinePending=true;
+    try{
+      const token=await user.getIdToken();
+      const response=await fetch('/api/admin/player-analytics/online',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}'});
+      if(!response.ok)throw Error('online');
+      const data=await response.json();
+      const current=document.getElementById('apa-live-online');
+      if(!current||authUser()?.uid!==user.uid||!isAdmin())return;
+      current.querySelector('.apa-number').textContent=(data.truncated?'至少 ':'')+value(data.online);
+      current.querySelector('.apa-note').textContent='最近 90 秒；截至 '+new Date(data.asOf).toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei'});
+    }catch(_){if(authUser()?.uid===user.uid&&isAdmin())document.getElementById('apa-live-online')?.querySelector('.apa-note')?.replaceChildren('在線更新失敗；保留上次數字');}
+    finally{onlinePending=false;}
+  }
   function boot() {
     mount();
-    window.addEventListener('xiuxian:admin-area',selectArea);
+    window.addEventListener('xiuxian:admin-area',()=>{selectArea();void refreshOnline();});
+    setInterval(refreshOnline,60000);
     window.addEventListener('xiuxian:user-ready', () => { if (mount() && !loaded) void load(); });
     window.addEventListener('xiuxian:user-data-ready', () => { if (mount() && !loaded) void load(); });
     // Layouts that were already mounted may become visible after role changes.
     document.addEventListener('click', event => {
-      if (event.target.closest?.('#nav-admin') && mount() && !loaded) void load();
+      if (event.target.closest?.('#nav-admin') && mount()) { if(!loaded)void load();else void refreshOnline(); }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true});

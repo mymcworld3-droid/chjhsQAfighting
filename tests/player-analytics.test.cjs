@@ -162,3 +162,23 @@ test('immutable verified projection stores no question text and is keyed by trus
   await db.runTransaction(async tx=>{for(let i=0;i<2;i++)register.__test.writeVerifiedSample(tx,db,'alice','receipt','trial','verified_answer',true,Date.parse('2026-12-08T10:00:00Z'));});
   const rows=[...buckets.get('playerAnalyticsEvents').values()];assert.equal(rows.length,1);assert.equal(rows[0].correct,true);assert.equal(rows[0].question,undefined);
 });
+
+test('raw analytics documents cannot be read or written through the generic D1 browser API even by admins',()=>{
+  const {mayRead,authorizeWrite}=require('../d1-browser-api.cjs');
+  for(const col of ['playerAnalyticsVisitors','playerAnalyticsPlayers','playerAnalyticsDaily','playerAnalyticsEvents']){
+    const path=col+'/example';
+    for(const admin of [true,false]){
+      assert.equal(mayRead({role:'A',path,data:{uid:'alice'},uid:'alice',admin}),false);
+      assert.throws(()=>authorizeWrite({role:'A',path,before:null,after:{uid:'alice'},context:{uid:'alice',admin}}),/無權/);
+    }
+  }
+});
+test('online endpoint rejects non-admin and missing credentials before querying analytics',async()=>{
+  const routes=new Map(),a={db:{collection(name){assert.equal(name,'users');return {doc(){return {get:async()=>({data:()=>({isAdmin:false})})};}};}},auth:{verifyIdToken:async()=>({uid:'alice',aud:'question-learning',iss:'https://securetoken.google.com/question-learning'})}};
+  register({post(path,h){routes.set(path,h);}},{resolve:()=>a,logger:{error(){}}});
+  for(const [token,expected] of [['',401],['Bearer fake-token',403]]){
+    const res={code:200,set(){},status(n){this.code=n;return this;},json(){}};
+    await routes.get('/api/admin/player-analytics/online')({get:()=>token},res);
+    assert.equal(res.code,expected);
+  }
+});
