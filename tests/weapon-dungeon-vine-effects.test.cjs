@@ -6,7 +6,7 @@ const room=()=>R.create({id:'vine-vfx',players:[{uid:'hero',atk:200,maxHp:10000}
 function canvas(){let depth=0;const calls=[];const c=new Proxy({calls},{get(o,k){if(k in o)return o[k];return (...args)=>{assert(args.every(v=>typeof v!=='number'||Number.isFinite(v)));if(k==='save')depth++;if(k==='restore')assert(--depth>=0);calls.push([k,...args]);};},set(o,k,v){if(typeof v==='number')assert(Number.isFinite(v));o[k]=v;return true;}});return {c,depth:()=>depth};}
 test('forest casts replay committed cells and merge real damage at contact; misses have no damage numbers',()=>{
  for(const role of ['vine-elite','vine','flanker'])for(const hit of [true,false]){
-  const s=room(),hero=s.actors[0],m=s.actors.find(a=>a.dungeonRole===role);s.actors=[hero,m];s.blocks=[];Object.assign(hero,{x:5,y:10});Object.assign(m,{x:4,y:7});
+  const s=room(),hero=s.actors[0],m=s.actors.find(a=>a.dungeonRole===role);s.actors=[hero,m];s.blocks=[];Object.assign(hero,{x:5,y:10});Object.assign(m,{x:4,y:8});
   const target=hit?{x:5,y:10}:{x:4,y:10};const sk=m.dungeonSkills[0];
   m.intent=R.dungeonIntent(s,m,target);assert.equal(m.intent.kind,'attack');if(!hit&&m.intent.cells.some(p=>R.key(p)===R.key(hero)))Object.assign(hero,{x:8,y:12});
   const cells=structuredClone(m.intent.cells),next=R.apply(s,hero.uid,{type:'end'},now),scenes=A.plan(s,next,hero.uid),cast=scenes.find(v=>v.kind==='cast'&&v.skill===sk.id);
