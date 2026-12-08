@@ -89,6 +89,8 @@ function speech(line){
 function dialogue(who,line,art=who==='玩家'?playerArt():portrait,isCG=false,{index=1,total=1}={}){
  return new Promise((resolve,reject)=>{
    if(disposed)return reject(Error('劇情已關閉'));
+   // Never leave a stale combat notice or a floating speech bubble behind the dialogue.
+   say('');clearTimeout(speechTimer);speechGate?.stop();$('speech').hidden=true;
    const onAbort=()=>reject(Error('劇情已關閉'));events.signal.addEventListener('abort',onAbort,{once:true});
    const modal=$('story-modal');modal.className='story-modal'+(native?' tc-moyuan-dialogue':'')+(who==='玩家'?' player':'')+(isCG?' cg':'');
    modal.querySelector('.story-dialogue')?.remove();

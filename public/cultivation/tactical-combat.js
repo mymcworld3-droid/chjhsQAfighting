@@ -93,7 +93,7 @@ async function launchShenEncounter(kind='rescue'){
  const session={nodes:[],controller:null};
  shenEncounter=session;
  const current=()=>shenEncounter===session&&valid(e,account)&&shenRoomKey(state)===key&&renderer===battleRenderer;
- hideBossBanner();beastInspector?.dismiss();sealInspector?.dismiss();loadoutMenuOpen=false;renderBattleLoadouts();
+ hideBossBanner();notice('');beastInspector?.dismiss();sealInspector?.dismiss();loadoutMenuOpen=false;renderBattleLoadouts();
  clearTimeout(poll);modalOpen=true;
  $('[data-main]').inert=true;$('[data-close]').disabled=true;
  root.classList.add('tc-shen-active');
@@ -322,7 +322,11 @@ async function api(path,body,signal){
   }
 }
 function valid(e,account){return opened&&e===epoch&&account===getMainUser()?.uid;}
-function notice(text){globalThis.QABattlePresentation.notice($('[data-notice]'),text);}
+function notice(text){
+ // Cinematic narration belongs in the dialogue, not the battle status strip.
+ const storyVisible=!!document.querySelector('#story-modal:not([hidden])');
+ globalThis.QABattlePresentation.notice($('[data-notice]'),shenEncounter||storyVisible?'':text);
+}
 let weaponToastTimer=null;
 function clearWeaponToast(){
   clearTimeout(weaponToastTimer);weaponToastTimer=null;

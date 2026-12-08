@@ -48,7 +48,7 @@ function reset(){
  render();renderer.resetView();say('先擊破巖甲巨獸的第一管生命。');
 }
 async function opening(){preloadStoryPortraits(hero().gender);await dialogue([['玩家','牠怎麼又站起來了！？','confused'],['玩家','不好！牠還有更多幫手！','confused']]);}
-function dialogue(lines){return (async()=>{renderer.setPaused(true);try{for(let i=0;i<lines.length;i++){
+function dialogue(lines){return (async()=>{say('');renderer.setPaused(true);try{for(let i=0;i<lines.length;i++){
  const [who,line,expression='neutral']=lines[i],modal=$('story-modal'),isPlayer=who==='玩家',isNarrator=who==='旁白';
  if(disposed)throw Error('劇情已關閉');
  modal.className='story-modal'+(native?' tc-shen-dialogue':'')+(isPlayer?' player':'');
@@ -117,9 +117,9 @@ async function rescue(){
  const center=()=>tilePoint(h),c=()=>renderer.cell;
  // The player is critically wounded. This last strike is narrative only.
  try{
- if(threat){say('靈獸凝聚最後一擊……');await fxFrame(TIMES.threat,t=>{const a=tilePoint(threat),b=center();ring(a,c()*(.3+in3(t)*.6),.65);beam(a,b,t*.55,c()*.08);});}
+ if(threat){await fxFrame(TIMES.threat,t=>{const a=tilePoint(threat),b=center();ring(a,c()*(.3+in3(t)*.6),.65);beam(a,b,t*.55,c()*.08);});}
  state={...state,actors:state.actors.map(a=>a.bot?{...a,intent:null}:a)};render();
- say('青霄御劍陣');
+ say('');
  await fxFrame(TIMES.form,t=>{const p=center(),size=c();ctx.save();ctx.globalAlpha=.8;ctx.fillStyle='#caffee';for(let i=0;i<32;i++){const q=polar(p,size*(.1+3*(1-in3(t))),i*2.39996);ctx.fillRect(q.x,q.y,2,2);}ctx.restore();formation(p,size*out4(t),t);});
  await fxFrame(TIMES.fall,t=>{const p=center(),size=c();formation(p,size,1);
  for(let i=0;i<COUNT;i++){const f=fallProgress(t,i);if(f<=0)continue;const q=polar(p,3*size,angle(i)),y=q.y-size*5*(1-in3(f));
@@ -144,7 +144,7 @@ async function rescue(){
  // Each blade owns a single target. One synchronized volley, including the giant.
  if(plan.swords.length){
  const hitById=new Map(plan.hits.map(hit=>[hit.uid,hit]));
- say('萬劍歸一');
+ say('');
  await fxFrame(plan.duration,t=>{
    const ms=t*plan.duration,p=center(),size=c();
    formation(p,size,1,.55*(1-out3(t)*.5));
@@ -176,7 +176,7 @@ async function rescue(){
  sisterCell=null;
  await fxFrame(450,(t,w,height)=>{ctx.save();ctx.globalAlpha=inOut(t);ctx.fillStyle='#080e0d';ctx.fillRect(0,0,w,height);ctx.restore();});
  }finally{renderer.storyActorPose=null;sisterCell=null;ctx.clearRect(0,0,overlay.width,overlay.height);if(!disposed)renderer.draw();}
- phase='won';say('此關已破 · 絕境逢生');if(encounter)encounter.complete();
+ phase='won';say(encounter?'':'此關已破 · 絕境逢生');if(encounter)encounter.complete();
 }
 if(native){
  renderer=native.renderer;
