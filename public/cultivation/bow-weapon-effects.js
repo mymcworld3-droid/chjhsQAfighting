@@ -58,10 +58,10 @@
        else if(type==='screen'||type==='line'){for(const cell of cells.slice(0,5))arrow(c,from,center(v,cell),q,ink,size,{ghost:true});}
        else if(type==='split'||type==='volley'){
          const d={x:Math.sign(s.target.x-s.origin.x),y:Math.sign(s.target.y-s.origin.y)};
-         const ends=[-1,0,1].map(k=>cells.filter(p=>{const x=p.x-s.origin.x,y=p.y-s.origin.y;return x*d.y-y*d.x===k*(x*d.x+y*d.y);}).sort((a,b)=>Math.hypot(b.x-s.origin.x,b.y-s.origin.y)-Math.hypot(a.x-s.origin.x,a.y-s.origin.y))[0]).filter(Boolean);
+         const ends=s.rays.length?s.rays.map(r=>r.cells.at(-1)).filter(Boolean):[-1,0,1].map(k=>cells.filter(p=>{const x=p.x-s.origin.x,y=p.y-s.origin.y;return x*d.y-y*d.x===k*(x*d.x+y*d.y);}).sort((a,b)=>Math.hypot(b.x-s.origin.x,b.y-s.origin.y)-Math.hypot(a.x-s.origin.x,a.y-s.origin.y))[0]).filter(Boolean);
          for(const cell of ends)arrow(c,from,center(v,cell),q,ink,size);
        }else if(type==='core'&&index===1){ring(c,to,size*(1.9-1.65*q),size*.06,q,ink);}
-       else{
+       else if(!['pierce','tether'].includes(type)||s.rays.length){
          arrow(c,from,rayTo,q,ink,size,{heavy:['heavy','storm','lunar'].includes(type),moon:['mark','lunar'].includes(type),ghost:type==='pierce'});
          if(type==='storm'||type==='lunar')for(const k of [-1,1]){const a=mix(from,rayTo,q);ring(c,a,size*(.2+.15*q),size*.025,.45,ink,k*t*.016,k*t*.016+2.1);}
        }
