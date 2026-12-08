@@ -1440,11 +1440,11 @@ function updateControls(){
     else if(R.at(state,selection))error='飛劍落點必須是空地';
     else if(steps/2>me.stamina)error='體力不足';
   }else if(action==='move'&&selection){
-    const route=R.path(state,me,selection,uid),cost=route?route.length-1:0;
+    const route=R.path(state,me,selection,uid),cost=R.routeCost?R.routeCost(state,me,route):route?route.length-1:0;
     if(route&&route.length>1)moveStamina=cost;
     label=route&&route.length>1?`移動至此 · ${cost} 體力`:'無法移動至此';
     if(!route||route.length<2)error='此地格無法到達';
-    else if(me.slow&&cost>2)error='緩速中，一次最多移動 2 格';
+    else if(me.slow&&route.length-1>2)error='緩速中，一次最多移動 2 格';
     else if(cost>me.stamina)error='體力不足';
   }else if(selection){
     if(action==='manual'&&!chosenSkill)error='尚未裝備此功法技能';
