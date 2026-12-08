@@ -12,7 +12,8 @@
   const square=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
   const direction=(a,b)=>({x:Math.sign(b.x-a.x),y:Math.sign(b.y-a.y)});
   const unique=ps=>[...new Map(ps.map(p=>[key(p),point(p)])).values()];
-  const supports=sk=>!!C.BY_SKILL[sk?.id];
+  const isBowSkill=sk=>!!C.BY_SKILL[sk?.id];
+  const supports=sk=>isBowSkill(sk)&&sk.kind!=='gravity-core';
   const translate=(p,d,n=1)=>({x:p.x+d.x*n,y:p.y+d.y*n});
   const covers=(a,p)=>G.footprint(a,pos(a)).some(q=>same(p,q));
   const isCardinal=d=>Math.abs(d.x)+Math.abs(d.y)===1;
@@ -107,7 +108,7 @@
   }
   const targets=(plan,actors)=>actors.filter(live).map(a=>({a,cell:plan.cells.find(p=>covers(a,p))})).filter(x=>x.cell).sort((a,b)=>plan.cells.findIndex(p=>same(p,a.cell))-plan.cells.findIndex(p=>same(p,b.cell))||id(a.a).localeCompare(id(b.a)));
   const volleyActive=(state,owner)=> (state?.volley||[]).some(b=>b.owner===owner&&b.remaining===1);
-  const skillCost=(state,owner,sk)=>supports(sk)&&volleyActive(state,owner)?Math.max(0,sk.cost-1):sk.cost;
+  const skillCost=(state,owner,sk)=>isBowSkill(sk)&&volleyActive(state,owner)?Math.max(0,sk.cost-1):sk.cost;
   const skillSlow=(state,owner,sk)=>Math.max(sk.slow||0,supports(sk)&&volleyActive(state,owner)?1:0);
   function queueVolley(state,owner){
     const s=copy(state);
