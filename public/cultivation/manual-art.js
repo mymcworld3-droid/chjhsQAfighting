@@ -50,6 +50,7 @@ const MOVE_ART=Object.freeze({
   'time-union':'/assets/skills/time-union.webp',
   'gravity-strike':'/assets/skills/gravity-strike.webp',
   'gravity-core':'/assets/skills/gravity-core.webp',
+  'bow-star-side':'/assets/skills/gravity-core.webp',
   'gravity-crash':'/assets/skills/gravity-crash.webp'
 });
 const SHARED_MOVES=Object.freeze({

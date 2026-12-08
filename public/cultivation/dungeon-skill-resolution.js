@@ -14,8 +14,9 @@
   const bell=()=>typeof module==='object'&&module.exports?require('./bell-weapon-rules.js'):globalThis.QABellRules;
   const prism=()=>typeof module==='object'&&module.exports?require('./prism-weapon-rules.js'):globalThis.QAPrismRules;
   const bow=()=>typeof module==='object'&&module.exports?require('./bow-weapon-rules.js'):globalThis.QABowRules;
-  const bowSelection=(map,origin,sk,target,first=null)=>{
-    const board=prism().boardForDungeon(map),plan=bow().selected(board,origin,sk,target);
+  const bowBoard=(map,room,uid,sk)=>({...prism().boardForDungeon(map),...(sk.kind==='crosswave'?{waveCore:gravity().core(room.weaponObjects,uid)?.position}:{})});
+  const bowSelection=(map,origin,sk,target,first=null,room,uid)=>{
+    const board=bowBoard(map,room,uid,sk),plan=bow().selected(board,origin,sk,target);
     if(!plan||!sk.side||!first)return plan;
     const d=plan.direction,offset={x:first.x-target.x,y:first.y-target.y};
     if(offset.x===-d.y&&offset.y===d.x)return plan;
@@ -133,7 +134,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
   const swordSteps=swordPath?swordPath.length-1:0;
   if(moveSword&&(!swordSteps||swordSteps%2))
     throw fail('飛劍必須沿最短路徑移動正偶數格',409);
-  const cost=moveSword?swordSteps/2:focusCost(member,sk);
+  const cost=moveSword?swordSteps/2:sk.school==='bow'&&bow()?bow().skillCost(room.bowState,uid,sk):focusCost(member,sk);
   const stamina=staminaFor(member);
   if(!preview&&stamina<cost)throw fail('探索體力不足，無法施放技能',409);
   const enemies=(room.enemies||[]).map(e=>({...e,position:{...e.position}}));
@@ -222,9 +223,9 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
   const bellPlan=bell()?.supports(sk)?bell().selected(prism().boardForDungeon(map),origin,sk,target):null;
   let bellSteps=null;
   const prismPlan=prism()?.supports(sk)?prism().selected(prism().boardForDungeon(map),origin,sk,target):null;
-  const bowPlan=bow()?.supports(sk)?bowSelection(map,origin,sk,target,first):null;
+  const bowPlan=bow()?.supports(sk)?bowSelection(map,origin,sk,target,first,room,uid):null;
   if(bow()?.supports(sk)){
-    if(!bowPlan)throw fail('請選擇合法弓箭目標及位移方向',409);
+    if(!bowPlan)throw fail(sk.kind==='crosswave'?'請先布置並選擇自己的引力星核':'請選擇合法弓箭目標及位移方向',409);
     cells=bowPlan.cells;
     const rules=bow();bowState=rules.timed(bowState,room.battleAppliedTick||0,10);
     const initial=rules.hitIntents(bowPlan,sk,origin,enemies.filter(e=>healthy(e)>0),{state:bowState,owner:uid});
@@ -250,12 +251,13 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     if(sk.groupPull){bowPhase=1;rules.hitIntents(bowPlan,sk,origin,remaining.filter(e=>healthy(e)>0),{state:bowState,owner:uid,phase:'final'}).forEach(applyHit);}
     bowTimeline=rules.timeline(bowPlan,sk,origin,hits.map(h=>({uid:h.enemyId,damage:h.damage,absorbed:h.shieldDamage||0,cell:h.cell,beat:h.beat})),bowMoves);
     if(sk.zone||sk.kind==='trap'||sk.kind==='guard')bowState=rules.install(bowState,bowPlan,sk,{owner:uid,team:'player',castId:uid+':'+seq,attack:base,origin,initialHitIds:[...hitIds]});
+    if(sk.nextTurnBowBuff)bowState=rules.queueVolley(bowState,uid);
     bowState=rules.timed(bowState,room.battleAppliedTick||0,10);
   }else if(gravitySelection){
     if(!gravityPlan)throw fail(gravitySelection.reason,409);
     cells=gravityPlan.cells;
     if(sk.kind==='gravity-core'){
-      weaponObjects=gravity().place(room.weaponObjects,gravityPlan,{uid,board:prism().boardForDungeon(map),clock:tick,level:sk.level,refinement,combatVersion:sk.combatVersion});
+      weaponObjects=gravity().place(room.weaponObjects,gravityPlan,{uid,board:prism().boardForDungeon(map),clock:tick,level:sk.level,refinement,combatVersion:sk.combatVersion,sourceSkillId:sk.id});
       const out=gravity().trigger(weaponObjects,uid,tick,{board:prism().boardForDungeon(map),actors:gravityActors,targets:enemies,alive:e=>healthy(e)>0,
         canMove:e=>e.kind!=='boss',move:(e,to)=>{e.position={...to};e.attack=null;},
         apply:(e,power,cell)=>{apply(e,power);const hit=hits.at(-1);hit.cell=cell;return {damage:hit.damage,absorbed:hit.shieldDamage||0};}
@@ -511,7 +513,7 @@ function previewPlan(room,uid,map,skill){
     return plan;
   }
   if(bow()?.supports(sk)&&sk.side){
-    const geometry=bow().plans(prism().boardForDungeon(map),from,sk);
+    const geometry=bow().plans(bowBoard(map,room,uid,sk),from,sk);
     plan.aims=geometry.aims;plan.cells=geometry.cells;plan.byPair={};plan.pairs=[];
     const scheme=(target,first=null)=>{const out=resolveCast(room,uid,map,sk,{target,first,seq:(member.skillSeq||0)+1,base,preview:true,refinement:skill.refinement||0});return {aim:target,first,cells:out.cells,path:[],cost:out.result.cost,valid:staminaFor(member)>=out.result.cost,hits:out.result.hits,landings:out.result.visualMoves.map(m=>m.to),totalDamage:out.result.totalDamage,bowPlan:out.result.bowPlan,weaponTimeline:out.result.weaponTimeline};};
     for(const aim of geometry.aims){const d=geometry.byAim[key(aim)].direction;plan.byAim[key(aim)]=scheme(aim);
@@ -520,7 +522,7 @@ function previewPlan(room,uid,map,skill){
   }
   const candidates=[];
   const prismGeometry=prism()?.supports(sk)?prism().plans(prism().boardForDungeon(map),from,sk):null;
-  if(bow()?.supports(sk))candidates.push(...bow().plans(prism().boardForDungeon(map),from,sk).aims);
+  if(bow()?.supports(sk))candidates.push(...bow().plans(bowBoard(map,room,uid,sk),from,sk).aims);
   else if(gravity()?.supports(sk)){
     const geometry=gravity().plans(prism().boardForDungeon(map),from,sk,room.weaponObjects,uid,[...(room.enemies||[]),...Object.entries(room.members).map(([id,m])=>({...m,uid:id}))]);
     candidates.push(...geometry.aims);plan.reason=geometry.reason;

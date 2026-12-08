@@ -870,7 +870,7 @@ function renderModernWeaponWheel(hero,locked,mine){
   [...inner.children].forEach((button,i)=>{
     const entry=detail[i],available=entry.skill?R.manualSkillFor(hero,entry.skill.id):null;
     const unlocked=!entry.skill||!!available;
-    const cost=available?R.techniqueCost(hero,available):null;
+    const cost=available?R.techniqueCost(hero,available,state):null;
     const price=entry.skill?(unlocked?cost+' 體力':'未解鎖'):entry.cost;
     const selected=entry.skill?action==='manual'&&selectedManualSkill===entry.skill.id:
       entry.value==='player'?action==='move':action==='sword-move';
@@ -938,7 +938,7 @@ function updateWheelChoices(container,options,selected,moveCost,hero,locked){
     container.replaceChildren(...buttons);
   }
   for(const [index,option] of options.entries()){
-    const button=container.children[index],cost=option.skill?R.techniqueCost(hero,option.skill):null;
+    const button=container.children[index],cost=option.skill?R.techniqueCost(hero,option.skill,state):null;
     const empowered=!!option.skill&&R.focusTurns(hero)>0&&
       option.skill.school==='body'&&option.skill.kind!=='fist-focus';
     const price=cost===null?(option.value==='sword'?'每 2 格 1 體力':moveCost):cost+' 體力';
@@ -1418,7 +1418,7 @@ function updateControls(){
   const t=selection?R.at(state,selection):null;
   const selectedSeal=selection?R.sealInfo(state,selection):null;
   const directional=['line','cleave','fist-sweep','fist-throw','fist-chain'].includes(shown.kind);
-  const quarter=root.classList.contains('tc-quarter-layout'),cost=R.techniqueCost(me,shown);
+  const quarter=root.classList.contains('tc-quarter-layout'),cost=R.techniqueCost(me,shown,state);
   const basicTab=$('[data-action="attack"]');
   if(basicTab&&!quarter&&basicTab.dataset.action==='attack')basicTab.textContent='普通攻擊 · '+basic.cost;
   let label=action==='move'?'選擇移動位置':action==='sword-move'?'選擇飛劍移動位置':directional?'選擇攻擊方向':
@@ -1501,7 +1501,7 @@ function updateControls(){
     if(!quarter&&b.dataset.action.startsWith('manual:')){
       const technique=R.manualSkillFor(me,b.dataset.action.slice(7));
       if(technique){
-        const cost=R.techniqueCost(me,technique);
+        const cost=R.techniqueCost(me,technique,state);
         showPvpSkill(b,technique,cost,me.atk,!!me.flyingSword);
         
       }

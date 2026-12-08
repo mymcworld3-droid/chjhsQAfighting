@@ -36,9 +36,9 @@
     if(sk.kind==='gravity-strike'){
       for(const d of G.CARDINAL){const cells=G.traceRay(board,origin,d,sk.range).cells;for(const aim of cells)add(aim,cells,{direction:p(d)});}
     }else if(sk.kind==='gravity-core'){
-      for(const q of area(board,origin,sk.range))if(!occupied(q)&&!others.has(key(q))&&canLand(q))
+      for(const q of area(board,origin,sk.range))if(dist(origin,q)>=(sk.minRange||0)&&!occupied(q)&&!others.has(key(q))&&canLand(q))
         add(q,area(board,q,sk.radius),{core:p(q)});
-      out.reason='請選擇兩格內未被占用的空地';
+      out.reason=sk.minRange?'請選擇距離 '+sk.minRange+' 至 '+sk.range+' 格未被占用的空地':'請選擇兩格內未被占用的空地';
     }else{
       if(!existing){out.reason='場上沒有引力星核';return out;}
       const q=existing.position;
@@ -53,8 +53,8 @@
     const g=plans(board,origin,sk,state,owner,actors,canLand);
     return {plan:g.byAim[key(aim)]||null,reason:g.reason||'請選擇合法出拳方向或星核'};
   }
-  function place(state,plan,{uid,board,clock,level,refinement,combatVersion}){
-    return O.add(state,{type:'core',ownerUid:uid,position:plan.core,board,generatedAt:clock,level,refinement,combatVersion});
+  function place(state,plan,{uid,board,clock,level,refinement,combatVersion,sourceSkillId}){
+    return O.add(state,{type:'core',ownerUid:uid,position:plan.core,board,generatedAt:clock,level,refinement,combatVersion,sourceSkillId});
   }
   function trigger(state,owner,step,{board,actors,targets,alive,move,apply,canMove=()=>true,forbidden=[]}){
     const result=O.triggerCore(state,owner,step);

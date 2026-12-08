@@ -104,13 +104,12 @@ for(const book of require('../public/cultivation/bow-weapon-catalog.js').BOOKS)f
   assert.ok(W.normalize(cast.animation.weaponTimeline),skill.id);
   assert.equal(Manuals.BY_SKILL[skill.id],Manuals.RELEASE_BOW_WEAPONS?skill:undefined);
 });
-test('bow side controls wait for a target and commit selected direction',()=>{
+test('star bow core uses common gravity placement and hides obsolete side controls',()=>{
   const app=boot(),{els}=app;els.school.value='bow';els.school.fire('change');
   els.skill.value='bow-star-side';els.skill.fire('change');
-  assert.equal(els['bow-direction'].hidden,false);assert.equal(els['bow-left'].disabled,true);
-  app.renderer.select({x:6,y:4});
-  assert.equal(els['bow-left'].disabled,false);
-  els['bow-left'].fire();
-  assert.ok(app.renderer.state.events.some(e=>e.type==='cast'&&e.skill==='bow-star-side'));
-  assert.equal(els['bow-left'].disabled,true);
+  assert.equal(els['bow-direction'].hidden,true);
+  els.demo.fire();
+  const cast=app.renderer.state.events.find(e=>e.type==='cast'&&e.skill==='bow-star-side');
+  assert.ok(cast);assert.equal(cast.animation.weaponTimeline.segments[0].gravity,'birth');
+  assert.ok(app.renderer.state.weaponObjects.objects.some(o=>o.type==='core'));
 });

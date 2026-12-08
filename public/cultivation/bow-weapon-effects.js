@@ -7,7 +7,7 @@
  'bow-cloud-pierce':['pierce','#91dfff'], 'bow-cloud-retreat':['retreat','#a6e6fc'], 'bow-cloud-rain':['rain','#bcecff'],
  'bow-mountain-push':['heavy','#e8ad63'], 'bow-mountain-screen':['screen','#f4ca86'], 'bow-mountain-storm':['storm','#ffb469'],
  'bow-volley-first':['chain','#ffcf74'], 'bow-volley-second':['split','#f8df96'], 'bow-volley-ten':['volley','#ffba53'],
- 'bow-star-pull':['tether','#c6a2ff'], 'bow-star-side':['orbit','#ae85f6'], 'bow-star-core':['core','#c69bff'],
+ 'bow-star-pull':['tether','#c6a2ff'], 'bow-star-side':['orbit','#ae85f6'], 'bow-star-core':['crosswave','#c69bff'],
  'bow-trap-single':['trap','#82f1bc'], 'bow-trap-line':['line','#8ee5b3'], 'bow-trap-field':['field','#c9eb9e'],
  'bow-moon-mark':['mark','#a4d5ff'], 'bow-moon-guard':['guard','#b6dfff'], 'bow-moon-distance':['lunar','#c5e5ff']
  });
@@ -33,6 +33,7 @@
    for(let i=0;i<4;i++){const th=Math.PI/4+i*Math.PI/2;line(c,{x:a.x+Math.cos(th)*size*.14,y:a.y+Math.sin(th)*size*.14},{x:a.x+Math.cos(th)*size*.31,y:a.y+Math.sin(th)*size*.31},size*.024,alpha,ink);}
  }
  function draw(c,scene,p,v,above){
+   if(scene.weaponTimeline?.segments?.some(s=>s.gravity))return false;
    const profile=profiles[scene.skill];if(!profile||scene.kind!=='cast'||!scene.weaponTimeline)return false;
    const [type,ink]=profile,size=v.cell,t=p*scene.weaponTimeline.durationMs,segments=scene.weaponTimeline.segments;
    c.save();c.lineCap='round';c.lineJoin='round';c.shadowColor=ink;c.shadowBlur=scene.reducedMotion?0:Math.min(12,size*.12);
@@ -41,6 +42,22 @@
      const q=clamp((t-s.start)/Math.max(1,s.impact-s.start)),impact=t>=s.impact,b=clamp((t-s.impact)/Math.max(1,s.end-s.impact));
      const from=center(v,s.origin),to=center(v,s.target),cells=s.cells||[],hitCells=s.hits.map(h=>h.cell).filter(Boolean);
      const end=s.rays[0]?.cells.at(-1),rayTo=end?center(v,end):to;
+     if(type==='crosswave'){
+       // One simultaneous outward pulse, clipped to the exact committed cells.
+       const reach=Math.max(1,...cells.map(p=>Math.max(Math.abs(p.x-s.origin.x),Math.abs(p.y-s.origin.y))));
+       const front=reach*(impact?1:q);
+       for(const cell of cells){
+         const r=Math.max(Math.abs(cell.x-s.origin.x),Math.abs(cell.y-s.origin.y));
+         const wave=Math.max(0,1-Math.abs(front-r)/1.65);
+         const trail=r<=front?(impact?(1-b)*.22:.18):0;
+         const a=center(v,cell);
+         if(!above){c.globalAlpha=Math.min(.72,trail+wave*(impact?1-b:.9)*.5);c.fillStyle=ink;c.fillRect(a.x-size*.49,a.y-size*.49,size*.98,size*.98);}
+         else if(wave>.05){c.globalAlpha=wave*(impact?1-b:.95);c.fillStyle='#ede0ff';c.fillRect(a.x-size*.46,a.y-size*.46,size*.92,size*.92);}
+       }
+       if(above){ring(c,from,size*(.25+q*.65),size*.055,(impact?1-b:q)*.85,ink);
+         if(impact)for(const cell of hitCells.slice(0,20)){const a=center(v,cell);ring(c,a,size*(.15+b*.55),size*.04,1-b,ink);if(!scene.reducedMotion)sparks(c,a,size,b,ink,9);}}
+       continue;
+     }
      if(!above){
        if(['trap','line','field','guard','screen','rain','core'].includes(type)){
          for(const cell of cells){const a=center(v,cell);c.globalAlpha=(impact?1-b:q)*.10;c.fillStyle=ink;c.fillRect(a.x-size*.46,a.y-size*.46,size*.92,size*.92);
@@ -58,10 +75,10 @@
        else if(type==='screen'||type==='line'){for(const cell of cells.slice(0,5))arrow(c,from,center(v,cell),q,ink,size,{ghost:true});}
        else if(type==='split'||type==='volley'){
          const d={x:Math.sign(s.target.x-s.origin.x),y:Math.sign(s.target.y-s.origin.y)};
-         const ends=[-1,0,1].map(k=>cells.filter(p=>{const x=p.x-s.origin.x,y=p.y-s.origin.y;return x*d.y-y*d.x===k*(x*d.x+y*d.y);}).sort((a,b)=>Math.hypot(b.x-s.origin.x,b.y-s.origin.y)-Math.hypot(a.x-s.origin.x,a.y-s.origin.y))[0]).filter(Boolean);
+         const ends=s.rays.length?s.rays.map(r=>r.cells.at(-1)).filter(Boolean):[-1,0,1].map(k=>cells.filter(p=>{const x=p.x-s.origin.x,y=p.y-s.origin.y;return x*d.y-y*d.x===k*(x*d.x+y*d.y);}).sort((a,b)=>Math.hypot(b.x-s.origin.x,b.y-s.origin.y)-Math.hypot(a.x-s.origin.x,a.y-s.origin.y))[0]).filter(Boolean);
          for(const cell of ends)arrow(c,from,center(v,cell),q,ink,size);
        }else if(type==='core'&&index===1){ring(c,to,size*(1.9-1.65*q),size*.06,q,ink);}
-       else{
+       else if(!['pierce','tether'].includes(type)||s.rays.length){
          arrow(c,from,rayTo,q,ink,size,{heavy:['heavy','storm','lunar'].includes(type),moon:['mark','lunar'].includes(type),ghost:type==='pierce'});
          if(type==='storm'||type==='lunar')for(const k of [-1,1]){const a=mix(from,rayTo,q);ring(c,a,size*(.2+.15*q),size*.025,.45,ink,k*t*.016,k*t*.016+2.1);}
        }

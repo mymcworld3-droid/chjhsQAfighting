@@ -27,13 +27,13 @@
   const prism=()=>typeof module==='object'&&module.exports?require('./prism-weapon-rules.js'):globalThis.QAPrismRules;
   // Bow catalog remains private; no new player authorization is granted here.
   const bow=()=>typeof module==='object'&&module.exports?require('./bow-weapon-rules.js'):globalThis.QABowRules;
-  const bowBoard=s=>prism().boardForTrial(s);
+  const bowBoard=(s,a,sk)=>({...prism().boardForTrial(s),...(sk?.kind==='crosswave'?{waveCore:gravity().core(s.weaponObjects,a.uid)?.position}: {})});
   const bowSelection=(s,a,sk,p,first=null)=>{
-    const plan=bow().selected(bowBoard(s),a,sk,p);
+    const plan=bow().selected(bowBoard(s,a,sk),a,sk,p);
     if(!plan||!sk.side||!first)return plan;
     const d=plan.direction,offset={x:first.x-p.x,y:first.y-p.y};
     if(offset.x===-d.y&&offset.y===d.x)return plan;
-    if(offset.x===d.y&&offset.y===-d.x)return bow().selected(bowBoard(s),a,sk,p,-1);
+    if(offset.x===d.y&&offset.y===-d.x)return bow().selected(bowBoard(s,a,sk),a,sk,p,-1);
     return null;
   };
   const LIMITS=Object.freeze({stamina:10,correct:4,wrong:1,questions:2,attacks:2,actions:16,events:64,turns:60,turnMs:30000,answerMs:50000});
@@ -89,7 +89,7 @@
   const basicFor=()=>BASIC;
   const focusTurns=a=>a.fistFocusUntil?Math.max(0,Math.min(2,a.fistFocusUntil-a.turns+1)):0;
   const attackLimit=a=>focusTurns(a)?3:LIMITS.attacks;
-  const techniqueCost=(a,sk)=>focusTurns(a)&&sk.school==='body'&&sk.kind!=='fist-focus'?Math.ceil(sk.cost/2):sk.cost;
+  const techniqueCost=(a,sk,state)=>sk.school==='bow'&&bow()?bow().skillCost(state?.bowState,a.uid,sk):focusTurns(a)&&sk.school==='body'&&sk.kind!=='fist-focus'?Math.ceil(sk.cost/2):sk.cost;
   function validateAttackLimit(a){
     if(a.attacks>=attackLimit(a))fail(focusTurns(a)?'本回合已使用三次攻擊／技能':'本回合已使用兩次攻擊／技能');
   }
@@ -1239,7 +1239,7 @@
   }
   function aimCells(s,a,sk){
     if(!a||!alive(a)||demonSafe(s,a))return [];
-    if(bow()?.supports(sk))return bow().plans(bowBoard(s),a,sk).aims;
+    if(bow()?.supports(sk))return bow().plans(bowBoard(s,a,sk),a,sk).aims;
     if(gravity()?.supports(sk))return gravityGeometry(s,a,sk).aims;
     if(time()?.supports(sk))return timeGeometry(s,a,sk).aims;
     if(mirror()?.supports(sk))return mirrorGeometry(s,a,sk).aims;
@@ -1296,10 +1296,10 @@
   function validateSkill(s,a,sk,p,{geometryOnly=false,first=null}={}){
     if(demonSafe(s,a))fail('安全區內不可攻擊，請先離開安全區');
     if(!geometryOnly){
-      if(a.stamina<techniqueCost(a,sk))fail('體力不足，先答題補充');
+      if(a.stamina<techniqueCost(a,sk,s))fail('體力不足，先答題補充');
       validateAttackLimit(a);
     }
-    if(bow()?.supports(sk)){if(!bowSelection(s,a,sk,p,first))fail('請選擇合法弓箭目標及位移方向');return;}
+    if(bow()?.supports(sk)){if(!bowSelection(s,a,sk,p,first))fail(sk.kind==='crosswave'?'請先布置並選擇自己的引力星核':'請選擇合法弓箭目標及位移方向');return;}
     if(gravity()?.supports(sk)){const selection=gravitySelection(s,a,sk,p);if(!selection.plan)fail(selection.reason);return;}
     if(time()?.supports(sk)){const selection=timeSelection(s,a,sk,p);if(!selection.plan)fail(selection.reason);return;}
     if(mirror()?.supports(sk)){
@@ -1348,7 +1348,7 @@
   // so repeated damage, shields, boss footprints and displacement stay authoritative.
   // The public server apply() never passes preview=true.
   function previewCast(s,a,sk,p,first=null){
-    const aim=point(p),cost=techniqueCost(a,sk);
+    const aim=point(p),cost=techniqueCost(a,sk,s);
     validateSkill(s,a,sk,aim,{geometryOnly:true,first});
     const simulation=clone({...s,events:[]}),fighter=simulation.actors.find(t=>t.uid===a.uid);
     const events=[];
@@ -1407,7 +1407,7 @@
     const result={aims:[],cells:[],byAim:{}};
     if(!alive(a)||!sk)return result;
     if(bow()?.supports(sk)&&sk.side){
-      const geometry=bow().plans(bowBoard(s),a,sk);result.aims=geometry.aims;result.cells=geometry.cells;result.byPair={};result.pairs=[];
+      const geometry=bow().plans(bowBoard(s,a,sk),a,sk);result.aims=geometry.aims;result.cells=geometry.cells;result.byPair={};result.pairs=[];
       for(const aim of geometry.aims){const plan=geometry.byAim[key(aim)],d=plan.direction;
         result.byAim[key(aim)]=previewCast(s,a,sk,aim);
         for(const sign of [1,-1]){const first={x:aim.x-d.y*sign,y:aim.y+d.x*sign};if(!inside(s,first))continue;
@@ -1499,7 +1499,7 @@
     const rules=bow(),origin=point(a),plan=bowSelection(s,a,sk,p,first);
     const targets=s.actors.filter(t=>alive(t)&&t.team!==a.team&&!demonSafe(s,t));
     const event=log(s,a.name+'施展「'+sk.name+'」','cast',{actor:a.uid,skill:sk.id,x:p.x,y:p.y,
-      animation:{kind:'cast',style:'bow-'+sk.kind,origin,target:point(p),cells:plan.cells,bowPlan:plan,changes:[appearance(a)],color:'#95c5e6'}});
+      animation:{kind:'cast',style:'bow-'+sk.kind,origin:plan.core||origin,target:point(p),cells:plan.cells,bowPlan:plan,changes:[appearance(a)],color:'#95c5e6'}});
     const initial=rules.hitIntents(plan,sk,origin,targets,{state:s.bowState,owner:a.uid});
     const hitIds=new Set(),eligible=new Set(initial.map(h=>h.uid)),records=[],visualMoves=[];
     let phase=0;
@@ -1530,6 +1530,7 @@
       }
       if(sk.groupPull){phase=1;rules.hitIntents(plan,sk,origin,remaining.filter(alive),{state:s.bowState,owner:a.uid,phase:'final'}).forEach(apply);}
       if(sk.zone||sk.kind==='trap'||sk.kind==='guard')s.bowState=rules.install(s.bowState,plan,sk,{owner:a.uid,team:a.team,castId:event.id,attack:a.atk,origin,initialHitIds:[...hitIds]});
+      if(sk.nextTurnBowBuff)s.bowState=rules.queueVolley(s.bowState,a.uid);
     }
     event.animation.weaponTimeline=rules.timeline(plan,sk,origin,records,visualMoves);
     event.animation.weaponGroup=event.id;
@@ -1538,7 +1539,7 @@
     if(!s.events.includes(event)){s.events.unshift(event);if(s.events.length>LIMITS.events)s.events.splice(1,1);}
   }
   function castInternal(s,a,sk,p,preview=false,first=null){
-    validateSkill(s,a,sk,p,{geometryOnly:preview,first});const cost=techniqueCost(a,sk);a.stamina-=cost;a.attacks++;
+    validateSkill(s,a,sk,p,{geometryOnly:preview,first});const cost=techniqueCost(a,sk,s);a.stamina-=cost;a.attacks++;
     if(s.pveMetrics){s.pveMetrics.staminaSpent+=cost;if(sk.manualId)s.pveMetrics.manualCasts[sk.id]=(s.pveMetrics.manualCasts[sk.id]||0)+1;}
     if(bow()?.supports(sk)){castBow(s,a,sk,p,first);return;}
     const fixedTarget=sealAt(s,p);
@@ -1603,7 +1604,7 @@
     if(gravityPlan){
       castEvent.animation.gravityPlan=gravityPlan;
       if(sk.kind==='gravity-core'){
-        s.weaponObjects=gravity().place(s.weaponObjects,gravityPlan,{uid:a.uid,board:prism().boardForTrial(s),clock:s.sparringRealtime?s.realtimeAtMs:2*s.turn,level:sk.level,refinement:a.manualRefinements?.[sk.manualId]||0,combatVersion:sk.combatVersion});
+        s.weaponObjects=gravity().place(s.weaponObjects,gravityPlan,{uid:a.uid,board:prism().boardForTrial(s),clock:s.sparringRealtime?s.realtimeAtMs:2*s.turn,level:sk.level,refinement:a.manualRefinements?.[sk.manualId]||0,combatVersion:sk.combatVersion,sourceSkillId:sk.id});
         castEvent.animation.gravityBeat=gravityTrigger(s,a,s.sparringRealtime?s.realtimeAtMs:2*s.turn,castEvent);
       }else{
         const records=[];
@@ -2210,13 +2211,14 @@
     const obj=gravity().core(s.weaponObjects,a.uid);
     if(obj.remainingTriggers<=0||obj.lastTrigger!==null&&obj.lastTrigger>=step)return null;
     const event=existing||log(s,a.name+'的引力星核共鳴','cast',{actor:a.uid,skill:'gravity-core',animation:{kind:'cast',style:'gravity-core',origin:point(a),target:obj.position,cells:gravity().area(prism().boardForTrial(s),obj.position,3)}});
+    const sourceSkill=obj.sourceSkillId||'gravity-core',sourceWeapon=obj.sourceSkillId==='bow-star-side'?'bow-star':'body-gravity';
     const records=[];
     const out=gravity().trigger(s.weaponObjects,a.uid,step,{
       board:prism().boardForTrial(s),actors:s.actors,targets:s.actors.filter(t=>t.team!==a.team),alive,
       forbidden:[...(s.objective?.shrine?[s.objective.shrine]:[]),...(s.objective?.points||[]).filter(q=>!q.activated),...(s.demonDomain&&s.safeZone?Array.from({length:s.safeZone.width*s.safeZone.height},(_,i)=>({x:s.safeZone.x+i%s.safeZone.width,y:s.safeZone.y+Math.floor(i/s.safeZone.width)})):[])],
       canMove:t=>!t.boss||!!t.trackingAttack||soloDungeonBeast(s,t),
       move:(t,to,from)=>{Object.assign(t,to);motion(s,t,[from,to],'push',t.name+'受到引力牽引',event.id);if(t.bot)interruptMonster(t);},
-      apply:(t,power,cell)=>{const shield=t.shield;const dealt=damage(s,a,t,a.atk*power,{skill:'gravity-core',manualId:'body-gravity',weaponHit:{group:event.id,rayId:0,cell,records}});return {damage:dealt,absorbed:shield-t.shield};}
+      apply:(t,power,cell)=>{const shield=t.shield;const dealt=damage(s,a,t,a.atk*power,{skill:sourceSkill,manualId:sourceWeapon,weaponHit:{group:event.id,rayId:0,cell,records}});return {damage:dealt,absorbed:shield-t.shield};}
     });
     s.weaponObjects=out.state;
     if(out.beat){event.animation.gravityBeat=out.beat;event.animation.gravityRecords=records;event.animation.weaponTimeline=gravity().timeline({cells:out.beat.cells},gravity().skillFor(obj),records,{uid:a.uid,beat:out.beat,automatic:!existing});event.animation.weaponGroup=event.id;event.animation.changes=s.actors.filter(t=>t.uid===a.uid||out.beat.moves.some(m=>m.uid===t.uid)).map(t=>({...appearance(t),x:t.x,y:t.y}));}
@@ -2392,6 +2394,7 @@
         const event=log(s,source.name+'觸發「'+skill.name+'」','cast',{actor:source.uid,skill:skill.id,x:target.x,y:target.y,
           animation:{kind:'cast',style:'bow-trigger',origin,target,cells:[target],changes:[]}});
         damage(s,source,a,hit.attack*hit.power,{skill:hit.skillId,manualId:skill.manualId,weaponHit:{group:event.id,rayId:0,cell:target,records}});
+        if(alive(a)&&hit.slow){a.slow=Math.max(a.slow||0,hit.slow);a.slowUntil=Math.max(a.slowUntil||0,(a.turns||0)+1);if(s.sparringRealtime)a.bowSlowUntilMs=s.realtimeAtMs+10000;}
         if(alive(a)&&hit.push){const before=point(a);push(s,source,a,hit.push,undefined,event.id);if(key(before)!==key(a)){stopped=true;moves.push({uid:a.uid,from:before,to:point(a),style:'slide'});}}
         event.animation.weaponTimeline=bow().timeline({aim:target,cells:[target]},skill,origin,records,moves,'trigger');
         event.animation.weaponGroup=event.id;event.animation.changes=[source,a].map(t=>({...appearance(t),x:t.x,y:t.y}));
@@ -2554,7 +2557,7 @@
   function sparringRealtimeCoreTick(state,uid,at){
     if(state.mode!=='pvp'||state.sparringRealtime!==true||state.actors.length!==2||state.actors.some(a=>a.bot))fail('即時切磋戰場無效');
     const s=clone(state),a=s.actors.find(a=>a.uid===uid);
-    if(!alive(a)||!a.manualSkills.includes('gravity-core'))fail('即時星核來源無效');
+    if(!alive(a)||!gravity().core(s.weaponObjects,a.uid)||!a.manualSkills.some(id=>id==='gravity-core'||id==='bow-star-side'))fail('即時星核來源無效');
     gravityTrigger(s,a,at);
     return s;
   }

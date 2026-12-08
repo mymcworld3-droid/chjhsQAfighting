@@ -41,7 +41,7 @@
     const sk=mode.startsWith('manual:')?
       (rules.manualSkillFor(me,mode.slice(7))||(me?.uid==='practice-player'?rules.bowPracticeSkill?.(mode.slice(7)):null)):rules.basicFor(me);
     if(!sk){result.label='尚未裝備技能';return result;}
-    result.cost=rules.techniqueCost(me,sk);
+    result.cost=rules.techniqueCost(me,sk,s);
     result.remaining=(Number(me.stamina)||0)-result.cost;
     result.label=String(sk.name||'技能')+' · '+result.cost+' 體力';
     // The same server-side skill-validation routine decides whether an action
