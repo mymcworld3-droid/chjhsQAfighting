@@ -63,6 +63,33 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     void window.trackPlayerAnalytics?.('app_load_failed', { mode:'other' });
   });
 
+  // Activity sampling: never count a hidden tab or time spent idle.
+  // The server deduplicates simultaneous tabs; no background polling when idle.
+  let lastInput = 0, lastPulse = 0, pulsePending = false;
+  function activity() {
+    if (document.visibilityState !== 'visible') return;
+    lastInput = Date.now();
+    void pulse();
+  }
+  async function pulse() {
+    const now = Date.now(), current = user();
+    if (!current || pulsePending || document.visibilityState !== 'visible' ||
+        now-lastInput > 75000 || now-lastPulse < 60000) return;
+    pulsePending = true;
+    lastPulse = now;
+    try {
+      const token = await current.getIdToken();
+      if (user()?.uid === current.uid && document.visibilityState === 'visible')
+        await send('/api/analytics/presence', {}, token);
+    } catch (_) { /* best effort; never blocks gameplay */ }
+    finally { pulsePending = false; }
+  }
+  for (const event of ['pointerdown','keydown','touchstart','wheel']) {
+    window.addEventListener(event, activity, { passive:true });
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') lastInput = 0; });
+  setInterval(() => { if (document.visibilityState === 'visible') void pulse(); }, 15000);
+
   window.newPlayerAnalyticsEventId = key;
   window.trackPlayerAnalytics = async function (type, options = {}) {
     if (!EVENTS.has(type)) return false;
@@ -74,6 +101,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     const dedup = current.uid + ':' + id;
     if (once.has(dedup)) return true;
     once.add(dedup);
+    if (once.size > 2048) once.delete(once.values().next().value);
     try {
       await initialVisit;
       const token = await current.getIdToken();

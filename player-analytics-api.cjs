@@ -168,6 +168,36 @@ async function recordEvent(db, a, uid, vid, item, today, now) {
     return { duplicate: false };
   });
 }
+// One server-timed sample per player across tabs and devices. No client duration.
+async function recordPresence(db, uid, now) {
+  const day = dayOf(now), ms = now.getTime();
+  const ref = db.collection('playerAnalyticsDaily').doc(crypto.createHash('sha256').update(uid + ':' + day).digest('hex'));
+  return db.runTransaction(async tx => {
+    const snap = await tx.get(ref), d = snap.exists ? snap.data() : {};
+    const prev = Number(d.presenceAtMs) || 0, gap = ms - prev;
+    if (prev && gap < 45000) return { duplicate: true };
+    const seconds = prev && gap <= 90000 ? Math.min(60, Math.floor(gap / 1000)) : 0;
+    tx.set(ref, { uid, day, presenceAtMs: ms, presenceSeconds: (Number(d.presenceSeconds) || 0) + seconds }, { merge: true });
+    return { duplicate: false };
+  });
+}
+// Server-only: verified reward/settlement receipts, never public event input.
+async function recordVerifiedBattle(db, uid, receipt, mode, outcome, now = new Date()) {
+  if (!['duel','dungeon'].includes(mode) || !['win','loss','draw'].includes(outcome)) return false;
+  const day = dayOf(now);
+  const id = crypto.createHash('sha256').update(JSON.stringify(['verified-battle-v1',uid,mode,receipt])).digest('hex');
+  const event = db.collection('playerAnalyticsEvents').doc(id);
+  const daily = db.collection('playerAnalyticsDaily').doc(crypto.createHash('sha256').update(uid + ':' + day).digest('hex'));
+  return db.runTransaction(async tx => {
+    const [old, snap] = await Promise.all([tx.get(event),tx.get(daily)]);
+    if (old.exists) return false;
+    const d = snap.exists ? snap.data() : {};
+    tx.create(event,{uid,day,type:'battle_completed',mode,outcome,at:now,expireAt:new Date(now.getTime()+90*DAY_MS)});
+    tx.set(daily,{uid,day,verifiedBattles:(Number(d.verifiedBattles)||0)+1,
+      verifiedWins:(Number(d.verifiedWins)||0)+(outcome==='win'?1:0)}, {merge:true});
+    return true;
+  });
+}
 function buildReport({ visitors, players, days, events, now, range, truncated }) {
   const today = dayOf(now), first = plusDays(today, -range), cohortEnd = plusDays(today, -1);
   const recent = plusDays(today, -6);
@@ -215,6 +245,12 @@ function buildReport({ visitors, players, days, events, now, range, truncated })
     d1, d7,
     weekly: { answers: sum('answers'), active: active.size,
       solo: sum('soloAnswers'), raid: sum('raidAnswers'), duel: sum('duelAnswers'), meditation: sum('meditationAnswers') },
+    engagement: {
+      online: new Set(days.filter(d => Number(d.presenceAtMs) >= now.getTime()-90000 && Number(d.presenceAtMs) <= now.getTime()).map(d => d.uid)).size,
+      sampledPlayers: new Set(weeklyDays.filter(d => Number(d.presenceAtMs)>0).map(d => d.uid)).size,
+      sampledSeconds: sum('presenceSeconds'),
+      verifiedBattles: sum('verifiedBattles'), verifiedWins: sum('verifiedWins')
+    },
     social: { participants: social.size, active: active.size, rate: percent(social.size, active.size),
       cohortD1Social: cohortD1(socialCohort), cohortD1Other: cohortD1(nonSocialCohort) },
     failureRetention: { cohortD1Failure: cohortD1(failCohort), cohortD1Other: cohortD1(noFailCohort) },
@@ -227,7 +263,7 @@ function buildReport({ visitors, players, days, events, now, range, truncated })
         failures: entries.reduce((n, d) => n + (Number(d.loadFailures) || 0), 0) };
     }),
     recentEvents: events.slice(0, 25).map(e => ({
-      day: e.day, type: e.type, mode: e.mode,
+      day: e.day, type: e.type, mode: e.mode, ...(e.type === 'battle_completed' ? { outcome: e.outcome } : {}),
       player: crypto.createHash('sha256').update(String(e.uid || '')).digest('hex').slice(0, 8),
       at: e.at?.toDate?.()?.toISOString?.() || (e.at instanceof Date ? e.at.toISOString() : null)
     })),
@@ -272,6 +308,10 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     res.json({ ok: true });
     if (uid) void cleanup(a.db, { logger });
   }));
+  app.post('/api/analytics/presence', route(async (req, res, a) => {
+    const uid = await identity(req, a);
+    res.json({ ok: true, ...await recordPresence(a.db, uid, new Date()) });
+  }));
   app.post('/api/analytics/event', route(async (req, res, a) => {
     const uid = await identity(req, a);
     const vid = readVisitor(req, res), now = new Date();
@@ -288,4 +328,5 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
   }));
 }
 module.exports = registerPlayerAnalytics;
-module.exports.__test = { dayOf, plusDays, percent, buildReport, daysWith, newPlayerData, recordEvent, recordVisit };
+module.exports.recordVerifiedBattle = recordVerifiedBattle;
+module.exports.__test = { recordPresence, recordVerifiedBattle, dayOf, plusDays, percent, buildReport, daysWith, newPlayerData, recordEvent, recordVisit };

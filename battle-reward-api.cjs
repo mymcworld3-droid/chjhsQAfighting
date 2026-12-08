@@ -76,7 +76,10 @@ function createHandler({resolveA=()=>playerRepository.resolve(),resolveC=()=>bat
     const result=await award(identity.a.db,identity.uid,roomId,reward,room),marker=result.role==='host'?'hostResultRecorded':'guestResultRecorded';
     const poolPatch=result.cultivationPool===undefined?{}:{battleCultivationSummary:{host:result.hostCultivation,guest:result.guestCultivation,pool:result.cultivationPool}};
     try{await ref.update({[marker]:true,...poolPatch,updatedAt:FieldValue.serverTimestamp()});}catch(error){logger.warn('[Battle reward] C marker deferred:',error?.message||error);}
-    return res.json({ok:true,roomId,...result});
+    const response = res.json({ok:true,roomId,...result});
+    if (result.awarded) void require('./player-analytics-api.cjs').recordVerifiedBattle(identity.a.db,identity.uid,claimId(roomId,identity.uid),'duel',result.outcome)
+      .catch(()=>logger.warn?.('[Analytics] Verified battle sample unavailable'));
+    return response;
   }catch(error){logger.error('[Battle reward] settlement failed:',error?.code||error?.message||error);return res.status(503).json({ok:false,error:'鬥法獎勵尚未完成入帳，請稍後重試'});}
  };
 }

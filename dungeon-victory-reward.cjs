@@ -125,7 +125,7 @@ async function recent(dbA,dbC,uid){
 async function claim(db,roomId,room,uid,now=Date.now()){
   const proof=validate(roomId,room,uid);
   const id=receiptId(roomId,proof.session,uid);
-  return db.runTransaction(async tx=>{
+  const result=await db.runTransaction(async tx=>{
     const claimRef=db.collection(RECEIPTS).doc(id);
     const userRef=db.collection('users').doc(uid);
     const manualRef=db.collection('tacticalManuals').doc(uid);
@@ -165,6 +165,9 @@ async function claim(db,roomId,room,uid,now=Date.now()){
       cultivationBalance:patch['stats.totalScore'],
       roomId,session:proof.session,claimedAtMs:now};
   });
+  if(result.awarded) void require('./player-analytics-api.cjs').recordVerifiedBattle(db,uid,id,'dungeon','win')
+    .catch(()=>{});
+  return result;
 }
 module.exports={GOLD,CULTIVATION,RECEIPTS,ARCHIVES,INBOXES,MAX_RECENT,
   receiptId,validate,makeArchive,verifiedArchive,prepareArchive,recent,claim};

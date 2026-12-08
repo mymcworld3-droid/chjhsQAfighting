@@ -8,9 +8,9 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
   const NAMES = {
     question_started: '進入問道題目', answer_completed: '完成有效作答',
     social_participated: '參與多人玩法', question_load_failed: '題目載入失敗',
-    app_load_success: '功能模組成功載入', app_load_failed: '功能模組載入失敗'
+    app_load_success: '功能模組成功載入', app_load_failed: '功能模組載入失敗', battle_completed: '已驗證戰鬥結算'
   };
-  const MODES = { solo: '問道', raid: '團本', duel: '鬥法', meditation: '閉關', other: '其他' };
+  const MODES = { solo: '問道', raid: '團本', duel: '鬥法', meditation: '閉關', dungeon: '武器副本', other: '其他' };
   function authUser() {
     try { return getAuth(getApp()).currentUser; } catch (_) { return null; }
   }
@@ -111,6 +111,13 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
     if (!panel) return;
     const grid = panel.querySelector('#apa-grid');
     grid.replaceChildren();
+    if (data.engagement) {
+      const e = data.engagement;
+      card(grid, '近期活躍在線', value(e.online), '最近 90 秒收到有效互動樣本');
+      card(grid, '有效遊玩估計（7 天）', e.sampledPlayers ? (e.sampledSeconds/3600).toFixed(1)+' 小時' : '—', value(e.sampledPlayers)+' 位有互動樣本的玩家');
+      card(grid, '每人平均有效遊玩（7 天）', e.sampledPlayers ? (e.sampledSeconds/e.sampledPlayers/60).toFixed(1)+' 分鐘' : '—', '不含背景及長時間未互動');
+      card(grid, '已驗證戰鬥結算（7 天）', value(e.verifiedBattles), '已驗證勝利 '+value(e.verifiedWins)+' 次；目前僅已接入的結算');
+    }
     card(grid, '首題開始率', ratio(data.visitors.rate),
       value(data.visitors.started) + '／' + value(data.visitors.total) + ' 位新訪客');
     card(grid, '首三題完成率', ratio(data.firstThree.rate),

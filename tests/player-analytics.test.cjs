@@ -125,3 +125,25 @@ test('admin report rejects non-admin tokens and missing tokens', async () => {
   assert.equal((await request('')).code, 401);
   assert.equal((await request('Bearer fake-token')).code, 403);
 });
+
+test('presence uses server time, deduplicates tabs and does not count idle gaps', async () => {
+  const {db,buckets}=fakeFirestore();
+  const {recordPresence}=register.__test;
+  const start=Date.parse('2026-12-08T01:00:00Z');
+  for(const delta of [0,1000,60000,61000,240000,300000]) await recordPresence(db,'alice',new Date(start+delta));
+  const daily=[...buckets.get('playerAnalyticsDaily').values()][0];
+  assert.equal(daily.presenceSeconds,120);
+  assert.equal(daily.presenceAtMs,start+300000);
+  await recordPresence(db,'alice',new Date('2026-12-08T16:00:00Z'));
+  assert.equal([...buckets.get('playerAnalyticsDaily').values()][1].presenceSeconds,0);
+});
+test('verified battle events deduplicate receipt and reject unsupported outcomes', async () => {
+  const {db,buckets}=fakeFirestore();
+  const {recordVerifiedBattle}=register.__test;
+  const now=new Date('2026-12-08T01:00:00Z');
+  assert.equal(await recordVerifiedBattle(db,'alice','receipt','duel','win',now),true);
+  assert.equal(await recordVerifiedBattle(db,'alice','receipt','duel','win',now),false);
+  assert.equal(await recordVerifiedBattle(db,'alice','receipt2','dungeon','invalid',now),false);
+  assert.equal([...buckets.get('playerAnalyticsDaily').values()][0].verifiedBattles,1);
+  assert.equal(buckets.get('playerAnalyticsEvents').size,1);
+});
