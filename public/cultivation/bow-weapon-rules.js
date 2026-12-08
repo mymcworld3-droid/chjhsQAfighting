@@ -31,20 +31,21 @@
   };
   // Never trust a client-supplied cell list. The aim is revalidated every cast.
   function selected(board,origin,sk,aim,side=1){
-    if(!supports(sk)||!G.open(board,origin)||!G.open(board,aim))return null;
+    if(!supports(sk)||!G.open(board,origin)||!(sk.kind==='crosswave'?G.inside(board,aim):G.open(board,aim)))return null;
     const n=dist(origin,aim),d=direction(origin,aim),aligned=origin.x===aim.x||origin.y===aim.y;
     if(sk.kind==='guard')return same(origin,aim)?{aim:point(aim),cells:area(board,origin,sk.radius,square),direction:d}:null;
     if(sk.kind==='crosswave'){
-      if(!same(origin,aim))return null;
+      const core=board.waveCore;
+      if(!core||!same(core,aim)||!G.inside(board,core))return null;
       const cells=[];
       for(const dir of G.CARDINAL){
         const lateral={x:-dir.y,y:dir.x};
         for(let step=1;step<=sk.range;step++)for(let offset=-1;offset<=1;offset++){
-          const p=translate(translate(origin,dir,step),lateral,offset);
+          const p=translate(translate(core,dir,step),lateral,offset);
           if(G.open(board,p))cells.push(p);
         }
       }
-      return {aim:point(origin),direction:{x:0,y:0},cells:unique(cells),flight:[]};
+      return {aim:point(core),core:point(core),direction:{x:0,y:0},cells:unique(cells),flight:[]};
     }
     if(n<(sk.minRange||1)||n>sk.range)return null;
     let cells,flight=[],arrows,paths;
@@ -238,6 +239,7 @@
   // One bounded, Firestore-safe V2 timeline for all eighteen attacks.
   // Records contain only committed hit amounts and movement paths.
   function timeline(plan,sk,origin,records=[],moves=[],phase='cast'){
+    if(sk.kind==='crosswave')origin=plan.core;
     const tone=sk.manualId==='bow-star'?'violet':sk.manualId==='bow-trap'?'jade':sk.manualId==='bow-mountain'?'copper':sk.manualId==='bow-volley'?'gold':'ice';
     const count=phase==='trigger'?1:sk.groupPull?2:sk.arrowSequence?3:Math.max(1,sk.hits||1);
     const durationMs=sk.arrowSequence?850:count>1?650:570,segments=[];
