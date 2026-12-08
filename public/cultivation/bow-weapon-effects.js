@@ -33,6 +33,7 @@
    for(let i=0;i<4;i++){const th=Math.PI/4+i*Math.PI/2;line(c,{x:a.x+Math.cos(th)*size*.14,y:a.y+Math.sin(th)*size*.14},{x:a.x+Math.cos(th)*size*.31,y:a.y+Math.sin(th)*size*.31},size*.024,alpha,ink);}
  }
  function draw(c,scene,p,v,above){
+   if(scene.weaponTimeline?.segments?.some(s=>s.gravity))return false;
    const profile=profiles[scene.skill];if(!profile||scene.kind!=='cast'||!scene.weaponTimeline)return false;
    const [type,ink]=profile,size=v.cell,t=p*scene.weaponTimeline.durationMs,segments=scene.weaponTimeline.segments;
    c.save();c.lineCap='round';c.lineJoin='round';c.shadowColor=ink;c.shadowBlur=scene.reducedMotion?0:Math.min(12,size*.12);
