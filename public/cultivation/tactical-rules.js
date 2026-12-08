@@ -692,8 +692,8 @@
   const isVineForest=s=>s.weaponDungeon?.id==='vine-forest';
   function forestDanger(s){
     const danger=new Set();
-    if(isVineForest(s))for(const m of s.actors.filter(a=>a.bot&&alive(a)&&a.intent?.kind==='attack'))
-      for(const p of m.intent.cells||[])danger.add(key(p));
+    if(isVineForest(s))for(const m of s.actors.filter(a=>a.bot&&alive(a)&&a.intent?.kind==='attack'&&(!a.intent.origin||key(a.intent.origin)===key(a))))
+      for(const p of m.intent.cells||[])if(inside(s,p))danger.add(key(p));
     return danger;
   }
   const forestStepCost=(s,a,p,danger=forestDanger(s))=>1+Number(isVineForest(s)&&!a.bot&&danger.has(key(p)));
@@ -2073,7 +2073,7 @@
     // The wind-up effect stays at the origin; motion/impact use only actual
     // step events, never the speculative end of the warning.
     log(s,m.name+'施展「'+intent.skillName+'」','monster-attack',{actor:m.uid,skill:skillId,
-      animation:{kind:'cast',style:'wild-charge',origin,target:{x:origin.x+dx,y:origin.y+dy},cells:[origin],direction,color:'#d9a080'}});
+      animation:{kind:'cast',style:'wild-charge',origin,target:{x:origin.x+dx,y:origin.y+dy},cells:[origin],direction,color:isVineForest(s)?'#a5e57b':'#d9a080'}});
     for(const next of (intent.path||[]).slice(0,Math.max(0,Math.min(intent.maxDistance||0,Math.max(s.width,s.height))))){
       if(s.status!=='active'||!alive(m)||!alive(hero)||next.x!==m.x+dx||next.y!==m.y+dy)break;
       const body=footprint({...m,...next});

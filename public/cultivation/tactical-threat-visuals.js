@@ -27,6 +27,7 @@
       const key=K(p);
       let record=byKey[key];
       if(!record){record={x:p.x,y:p.y,attackers:[],boss:false,hazard:false};byKey[key]=record;}
+      if(state.weaponDungeon?.id==='vine-forest'&&source!=='hazard')record.vine=true;
       if(source==='hazard')record.hazard=true;
       else if(!record.attackers.includes(source))record.attackers.push(source);
       if(boss)record.boss=true;
@@ -86,6 +87,13 @@
     ctx.beginPath();ctx.rect(ox,oy,view.width*cell,view.height*cell);ctx.clip();
     for(const p of plan.cells){
       const x=ox+p.x*cell,y=oy+p.y*cell;
+      if(p.vine&&!p.hazard){
+        ctx.fillStyle='rgba(66,137,77,.27)';ctx.fillRect(x+1,y+1,Math.max(0,cell-2),Math.max(0,cell-2));
+        ctx.save();ctx.strokeStyle='#b5e597';ctx.lineWidth=Math.max(1,cell*.045);ctx.lineCap='round';
+        for(const flip of [-1,1]){ctx.beginPath();ctx.moveTo(x+cell*.5,y+cell*.86);ctx.quadraticCurveTo(x+cell*(.5+flip*.38),y+cell*.52,x+cell*(.5+flip*.23),y+cell*.16);ctx.stroke();}
+        if(cell>=24){ctx.fillStyle='#b5e597';ctx.beginPath();ctx.ellipse(x+cell*.72,y+cell*.40,cell*.09,cell*.045,.5,0,Math.PI*2);ctx.fill();}
+        ctx.restore();continue;
+      }
       ctx.fillStyle=p.boss?'rgba(180,63,45,.17)':
         p.hazard?'rgba(178,92,36,.18)':'rgba(204,60,45,.15)';
       ctx.fillRect(x+1,y+1,Math.max(0,cell-2),Math.max(0,cell-2));
@@ -130,7 +138,7 @@
     const inset=Math.max(1.5,cell*.043);
     for(const p of plan.cells){
       const x=ox+p.x*cell,y=oy+p.y*cell;
-      ctx.strokeStyle=p.boss?'#ffc69b':p.hazard?'#ffe0a1':'#f5a28b';
+      ctx.strokeStyle=p.vine&&!p.hazard?'#a5e58c':p.boss?'#ffc69b':p.hazard?'#ffe0a1':'#f5a28b';
       ctx.lineWidth=p.boss?Math.max(2.1,cell*.049):Math.max(1.35,cell*.035);
       const border=(n,dir)=>{
         const c=plan.byKey[(p.x+(dir==='x'?n:0))+','+(p.y+(dir==='y'?n:0))];

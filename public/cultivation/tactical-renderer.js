@@ -535,7 +535,7 @@ export class TacticalRenderer{
     };
     c.save();c.beginPath();c.rect(ox,Math.max(0,oy-size*.35),size*this.state.width,size*(this.state.height+.35));c.clip();
     const view={cell:size,ox,oy,width:this.state.width,height:this.state.height};
-    const manualCast=SkillEffects.draw(c,scene.weaponTimeline?{...scene,reducedMotion:this.reducedMotion.matches}:scene,p,view,above);
+    const manualCast=SkillEffects.draw(c,scene.weaponTimeline||String(scene.skill||'').startsWith('vine-')?{...scene,reducedMotion:this.reducedMotion.matches}:scene,p,view,above);
     if(scene.weaponTimeline&&manualCast){
       if(above)globalThis.QAWeaponEffects.drawNumbers(c,scene.weaponTimeline,p,view,scene.before);
       c.restore();return;
@@ -979,22 +979,6 @@ export class TacticalRenderer{
     }
     if(!animating){
       for(const e of s.effects)for(const p of e.cells)fill(p,'#9b7aec55','#d5b8ff');
-      if(s.weaponDungeon?.id==='vine-forest'){
-        const danger=new Set();
-        for(const a of s.actors.filter(a=>a.bot&&R.alive(a)&&a.intent?.kind==='attack'))for(const p of a.intent.cells||[]){
-          const k=p.x+','+p.y;if(danger.has(k))continue;danger.add(k);
-          fill(p,'#58a66d50','#91e4a0');
-          const x=ox+p.x*cell,y=oy+p.y*cell,t=reduced?0:(now/900+p.x*.4+p.y*.3);
-          c.save();c.globalAlpha=.8;c.strokeStyle='#b8e99c';c.lineWidth=Math.max(1,cell*.06);
-          for(const flip of [-1,1]){
-            c.beginPath();c.moveTo(x+cell*.5,y+cell*.88);
-            c.quadraticCurveTo(x+cell*(.5+flip*(.38+.04*Math.sin(t))),y+cell*.55,x+cell*(.5+flip*.22),y+cell*.15);
-            c.stroke();
-            c.fillStyle='#a4d877';c.beginPath();c.ellipse(x+cell*(.5+flip*.25),y+cell*.42,cell*.12,cell*.05,flip*.7,0,Math.PI*2);c.fill();
-          }
-          c.restore();
-        }
-      }
       if(s.mode==='pve'&&!s.demonRealtime)Threats.drawGround(c,this.threatPlan,
         {ox,oy,cell,width:s.width,height:s.height});
       else if(!s.demonRealtime){

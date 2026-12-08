@@ -14,7 +14,7 @@
   const moves=new Set([
     'wind-slash','wind-step','wind-thousand','flight-summon','sky-cloud','sky-sever',
     'rock-fist','rock-quake','rock-break','dragon-guard','dragon-roar','tiger-step','tiger-throw',
-    'peak-sword-line','peak-sword-sweep','peak-sword-thrust','peak-sword-rain','wild-charge','wild-charge-wall','wild-shock','wild-echo'
+    'peak-sword-line','peak-sword-sweep','peak-sword-thrust','peak-sword-rain','wild-charge','wild-charge-wall','wild-shock','wild-echo','vine-command','vine-root','vine-flank'
   ]);
   const heavyMoves=new Set(['rock-fist','rock-quake','rock-break','dragon-guard','tiger-step','tiger-throw','wind-thousand','sky-sever']);
   const clamp=n=>Math.max(0,Math.min(1,n));
@@ -57,7 +57,63 @@
     const p=segment.impactProgress<0?start+(at-start)*segment.travel:at+(end-at)*segment.impactProgress;
     return drawLegacy(ctx,beat,p,view,above);
   }
+  const vineMoves=new Set(['vine-command','vine-root','vine-flank']);
+  // The warning snapshot is the only geometry source. Clip even the bright
+  // release to committed tiles; no synthetic target, particles or hit cells.
+  function drawVine(c,scene,progress,view,above){
+    if(scene.kind!=='cast'||!vineMoves.has(scene.skill))return false;
+    const {ox,oy,cell:s,width,height}=view,p=clamp(progress);
+    const cells=[...new Map((scene.cells||[]).filter(q=>Number.isInteger(q.x)&&Number.isInteger(q.y)&&q.x>=0&&q.y>=0&&q.x<width&&q.y<height).map(q=>[q.x+','+q.y,q])).values()];
+    if(!cells.length||p<=0||p>=1)return true;
+    const contact=scene.impactStart??({'vine-command':.48,'vine-root':.42,'vine-flank':.32}[scene.skill]);
+    const rise=clamp(p/contact),fade=1-clamp((p-contact)/(1-contact)),energy=Math.min(rise,fade);
+    const light=scene.skill==='vine-flank'?'#d9fbe7':scene.skill==='vine-command'?'#d2efa2':'#a5e57b';
+    const compact=scene.reducedMotion||s<24||width*height>400;
+    c.save();c.beginPath();for(const q of cells)c.rect(ox+q.x*s,oy+q.y*s,s,s);c.clip();
+    c.lineCap='round';c.lineJoin='round';c.shadowBlur=0;
+    for(const q of cells){
+      const x=ox+(q.x+.5)*s,y=oy+(q.y+.5)*s;
+      if(!above){
+        c.globalAlpha=.20*energy;c.fillStyle='#427e43';c.fillRect(x-s*.49,y-s*.49,s*.98,s*.98);
+        c.globalAlpha=.7*energy;c.strokeStyle=light;c.lineWidth=Math.max(1,s*.035);
+        c.beginPath();c.ellipse(x,y,s*(.17+.23*rise),s*(.10+.18*rise),0,0,Math.PI*2);c.stroke();
+        continue;
+      }
+      if(scene.skill==='vine-command'){
+        // Converging jade sigil and four coiling spokes in each threatened tile.
+        c.globalAlpha=.85*energy;c.strokeStyle=light;c.lineWidth=Math.max(1,s*.035);
+        for(let i=0;i<(compact?2:4);i++){const a=i*Math.PI/(compact?1:2)+.5*(1-rise);
+          c.beginPath();c.arc(x,y,s*(.22+.15*rise),a,a+1.1);c.stroke();}
+        c.beginPath();c.moveTo(x-s*.23*rise,y);c.lineTo(x,y-s*.23*rise);c.lineTo(x+s*.23*rise,y);c.lineTo(x,y+s*.23*rise);c.closePath();c.stroke();
+      }else if(scene.skill==='vine-root'){
+        // Roots rise out of the marked ground and curl inward, then recede.
+        for(const flip of [-1,1]){
+          c.globalAlpha=.85*energy;c.strokeStyle='#315a35';c.lineWidth=Math.max(2,s*.12);
+          c.beginPath();c.moveTo(x+flip*s*.36,y+s*.35);
+          c.quadraticCurveTo(x+flip*s*.04,y+s*.18,x+flip*s*.17,y-s*.39*rise);c.stroke();
+          c.globalAlpha=.9*energy;c.strokeStyle=light;c.lineWidth=Math.max(1,s*.028);c.stroke();
+          if(!compact){c.fillStyle='#83c56d';c.beginPath();c.ellipse(x+flip*s*.17,y-s*.18*rise,s*.09,s*.045,flip*.6,0,Math.PI*2);c.fill();}
+        }
+      }else{
+        // Claw streaks have no fictional leap/position change. Actual pursuit
+        // is replayed separately from the committed movement event.
+        const o=scene.origin||q,a=Math.atan2(q.y-o.y,q.x-o.x);
+        c.save();c.translate(x,y);c.rotate(a);
+        for(let i=0;i<(compact?2:3);i++){
+          const off=(i-1)*s*.13;
+          c.globalAlpha=.9*energy;c.strokeStyle=light;c.lineWidth=Math.max(1,s*.045);
+          c.beginPath();c.moveTo(-s*.34,off+s*.13);c.quadraticCurveTo(0,off-s*.18,s*.34*rise,off-s*.12);c.stroke();
+        }c.restore();
+      }
+      // A short contact ring on the affected tile, including misses; actual
+      // victim flashes/HP/numbers come only from the damage event.
+      if(p>=contact){const q=clamp((p-contact)/.28);c.globalAlpha=(1-q)*.9;c.strokeStyle='#efffe1';c.lineWidth=Math.max(1,s*.045);
+        c.beginPath();c.ellipse(x,y,s*(.15+.29*q),s*(.11+.22*q),0,0,Math.PI*2);c.stroke();}
+    }
+    c.restore();return true;
+  }
   function draw(ctx,scene,progress,view,above){
+    if(drawVine(ctx,scene,progress,view,above))return true;
     const bows=typeof module==='object'&&module.exports?require('./bow-weapon-effects.js'):globalThis.QABowEffects;
     if(bows?.draw(ctx,scene,progress,view,above))return true;
     if(scene.weaponTimeline){

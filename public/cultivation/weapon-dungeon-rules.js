@@ -124,7 +124,7 @@
     const mirror=x=>h%2?width-1-x:x,spawn={x:5,y:13},blocks=[];
     for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(x===0||x===width-1||y===0||y===height-1)blocks.push({x,y,kind:'tree'});
     for(const [x,y] of [[2,3],[8,3],[2,7],[8,7],[1,10],[9,10]])blocks.push({x:mirror(x),y,kind:'tree'});
-    const skill=(id,name,range,radius,power)=>({id,name,shape:'blast',range,radius,power,sight:false,warning:'locked',animation:'blast',slow:true});
+    const skill=(id,name,range,radius,power)=>({id,name,shape:'blast',range,radius,power,sight:false,warning:'locked',animation:id,slow:true});
     const enemies=[{x:h%2?width-2-5:5,y:5,species:5,name:'妖藤菁英',boss:true,bossKind:'vine',weaponDungeonLord:true,dungeonRole:'vine-elite',
       dungeonSkills:[skill('vine-command','天羅合圍',8,1,1)],hpFactor:7+index*1.2,attackFactor:1+index*.12,moveSteps:1,level:definition.stage}];
     for(const [x,y,role] of [[3,5,'vine'],[8,6,'vine'],[2,9,'vine'],[7,9,'flanker'],[3,12,'flanker'],[7,12,'flanker']]){
