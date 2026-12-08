@@ -80,9 +80,19 @@ test('owner turn expiry removes guard and retreat cannot pass a wall',()=>{
  assert.equal(next.bowState.zones.length,0);
 });
 test('star ruin is a single four-way shockwave in both engines',()=>{
- const enemy=p(6,7),aim=origin,id='bow-star-core',s=trial(enemy);
+ const enemy=p(9,7),aim=p(8,6),id='bow-star-core',s=trial(enemy);
+ const G=require('../public/cultivation/gravity-weapon-rules.js');
+ const board={width:13,height:13,blocked:()=>false};
+ const {room,map}=dungeon(enemy);
+ assert.throws(()=>D.resolveCast(room,'u',map,sk(id),{target:aim,seq:1,base:100}));
+ assert.equal(R.skillPreviewPlan(s,s.actors[0],sk(id)).aims.length,0);
+ s.weaponObjects=G.place(null,{core:aim},{uid:'u',board,clock:0,level:1});
+ room.weaponObjects=s.weaponObjects;
  const out=R.previewCast(s,s.actors[0],sk(id),aim);
- const {room,map}=dungeon(enemy),cast=D.resolveCast(room,'u',map,sk(id),{target:aim,seq:1,base:100});
+ const cast=D.resolveCast(room,'u',map,sk(id),{target:aim,seq:1,base:100});
+ assert.deepEqual(out.weaponTimeline.segments[0].origin,aim);
+ assert.deepEqual(cast.result.weaponTimeline.segments[0].origin,aim);
+ assert.deepEqual(R.skillPreviewPlan(s,s.actors[0],sk(id)).aims,[aim]);
  assert.deepEqual(out.hits.map(h=>h.damage),[160]);
  assert.deepEqual(cast.result.hits.map(h=>h.damage),[160]);
  assert.deepEqual(cast.enemies[0].position,enemy);
