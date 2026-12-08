@@ -67,7 +67,7 @@ function detail(d){
     return `<button type="button" data-wd-difficulty="${t.index}" data-qy-difficulty="${badge.key}" class="${t.index===selectedTier?'active ':''}${t.locked?'locked':''}" aria-pressed="${t.index===selectedTier}" ${loading?'disabled':''}><i class="fa-solid ${t.locked?'fa-lock':cleared?'fa-circle-check':resume?'fa-play':'fa-diamond'}" aria-hidden="true"></i><strong>${globalThis.QAWeaponPresentation.realmMarkup(t.name,{kind:'difficulty'})}</strong><small>${esc(resume?'續戰':t.locked?'未解鎖':cleared?'已通關':'可挑戰')}</small></button>`;
   }).join('')}</div>
   <div class="wd-tier-preview" data-wd-preview aria-live="polite">${tierPreview(d)}</div>
-  <details class="wd-intel"><summary>秘境情報與掉落規則</summary><p>${esc(d.description)}</p><ol>${d.tactics.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol><p>通關時擲一次，三種結果互斥。若該階沒有可掉落武器，則不發放。重複武器累計持有數，保留最高等階。</p></details><div class="wd-action"><button type="button" class="wd-enter" data-wd-enter ${canEnter(d,currentTier(d))?'':'disabled'}>${tierAction(d)}</button><small class="wd-cost">新挑戰消耗 ${weaponDungeonTicketMarkup(1)}；失敗或中途離場不退券。收起戰場可續戰。</small></div></section></div>`;
+  <details class="wd-intel"><summary>秘境情報與掉落規則</summary><p>${esc(d.description)}</p><ol>${d.tactics.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol><p>通關時擲一次，三種結果互斥。若該階沒有可掉落武器，則不發放。重複武器累計持有數，精煉提升一星（最高五星），不改變原有武器等階。</p></details><div class="wd-action"><button type="button" class="wd-enter" data-wd-enter ${canEnter(d,currentTier(d))?'':'disabled'}>${tierAction(d)}</button><small class="wd-cost">新挑戰消耗 ${weaponDungeonTicketMarkup(1)}；失敗或中途離場不退券。收起戰場可續戰。</small></div></section></div>`;
 }
 const defaultTier=d=>d&&data?.active&&activeId()===d.id&&d.difficulties.some(t=>t.index===data.active.difficulty)?data.active.difficulty:0;
 const currentTier=d=>d?.difficulties.find(t=>t.index===selectedTier);
@@ -84,10 +84,11 @@ function tierAction(d){
 }
 function rewardGroup(d,realm,chance,next=false){
   const pool=(d.rewardPools??data?.rewardPools)?.[realm],known=Array.isArray(pool);
+  const individual=known&&pool.length?chance/pool.length:null;
   const art=globalThis.QAWeaponPresentation.art;
   const items=known?pool.map(book=>{
     const url=art(book.id);
-    return '<div class="wd-reward-item" data-wd-reward-id="'+esc(book.id)+'">'+(url?'<img src="'+esc(url)+'" alt="" decoding="async" draggable="false">':'<i class="fa-solid fa-gem" aria-hidden="true"></i>')+'<small>'+esc(book.name)+'</small></div>';
+    return '<div class="wd-reward-item" data-wd-reward-id="'+esc(book.id)+'">'+(url?'<img src="'+esc(url)+'" alt="" decoding="async" draggable="false">':'<i class="fa-solid fa-gem" aria-hidden="true"></i>')+'<small>'+esc(book.name)+(d.id==='vine-forest'&&individual!==null?' · '+Number(individual.toFixed(2))+'%':'')+'</small></div>';
   }).join(''):'';
   return '<section class="wd-reward'+(next?' wd-reward-next':'')+'"><div class="wd-reward-label"><small>'+chance+'% '+esc(realm)+'武器</small><b>'+(!known?'掉落池待同步':pool.length?(next?'低一階掉落':'當階掉落'):'此階暫無武器')+'</b></div>'+(items?'<div class="wd-reward-items" aria-label="'+esc(realm)+'可掉落武器">'+items+'</div>':'')+'</section>';
 }
@@ -97,10 +98,8 @@ function tierPreview(d){
   const badge=globalThis.QAWeaponPresentation.difficultyState({locked:t.locked,clears:Number(d.clears[t.index])||0,resume:isResume(d,t.index)});
   const pools=d.rewardPools??data?.rewardPools;
   const lower=t.lowerRealm??globalThis.QAWeaponDungeons.lowerRealm(t.name);
-  const current=pools?.[t.name],next=pools?.[lower];
-  const known=Array.isArray(current)&&Array.isArray(next);
-  const none=50+(known&&!current.length?30:0)+(known&&!next.length?20:0);
-  return '<div class="wd-preview-title"><strong>可能獲得'+(d.rewardWeaponType==='sword'?' · 僅劍類':'')+'</strong><small>'+globalThis.QAWeaponPresentation.realmMarkup(t.name,{kind:'difficulty'})+' · '+esc(badge.label)+'</small></div><div class="wd-reward-pair">'+rewardGroup(d,t.name,30)+rewardGroup(d,lower,20,true)+'</div><small class="wd-no-drop">'+(known?'實際未掉落武器機率 '+none+'%':'基礎未掉落機率 50%（空池時增加）')+'</small>';
+  const odds=globalThis.QAWeaponDungeons.dropOdds(t.name,pools),{known,none}=odds;
+  return '<div class="wd-preview-title"><strong>可能獲得'+(d.rewardWeaponType==='sword'?' · 僅劍類':d.rewardWeaponType==='bow'?' · 僅弓類':'')+'</strong><small>'+globalThis.QAWeaponPresentation.realmMarkup(t.name,{kind:'difficulty'})+' · '+esc(badge.label)+'</small></div><div class="wd-reward-pair">'+rewardGroup(d,t.name,odds.current)+rewardGroup(d,lower,odds.lower,true)+'</div><small class="wd-no-drop">'+(known?'實際未掉落武器機率 '+none+'%':'基礎未掉落機率 50%（空池時增加）')+'</small>';
 }
 function selectDifficulty(index){
   const d=selected();

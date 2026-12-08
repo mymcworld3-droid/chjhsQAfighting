@@ -54,6 +54,13 @@
   const WEAPON_REALMS=Object.freeze(['煉氣',...DIFFICULTIES.map(d=>d.name),'真仙']);
   // The drop ladder follows the six dungeon difficulties, with 煉氣 below 築基.
   const lowerRealm=realm=>WEAPON_REALMS[WEAPON_REALMS.indexOf(realm)-1]||null;
+  const DROP_RATES=Object.freeze({current:30,lower:20,none:50});
+  function dropOdds(realm,pools){
+    const lower=lowerRealm(realm),currentPool=pools?.[realm],lowerPool=pools?.[lower];
+    const known=Array.isArray(currentPool)&&Array.isArray(lowerPool);
+    const current=known&&!currentPool.length?0:DROP_RATES.current,previous=known&&!lowerPool.length?0:DROP_RATES.lower;
+    return {known,current,lower:previous,none:100-current-previous};
+  }
   const day=now=>Math.floor((Number(now)+8*3600000)/86400000);
   function progress(raw,now=Date.now()){
     const today=day(now),previous=Number.isSafeInteger(raw?.grantDay)?raw.grantDay:today-1;
@@ -189,5 +196,5 @@
     if(Array.isArray(room.ground)&&room.ground.includes(13))room.ground=room.ground.map(t=>t===13?STONE_TERRAIN:t);
     return room;
   }
-  return Object.freeze({ID,NAME,DAILY_TICKETS,MAX_TICKETS,STONE_TERRAIN,DESERT_TERRAIN,WILD_ID,WILD_NAME,VINE_ID,VINE_NAME,VINE_UNLOCK_MESSAGE,unlockMessage,VINE_BALANCE,PEAK_SKILLS,WILD_CHARGE,WILD_SHOCK,wildSkills,wildResistance,restoreTerrain,DIFFICULTIES,WEAPON_REALMS,CATALOG,lowerRealm,day,progress,progressFor,recordClear,dungeonLocked,WILD_UNLOCK_MESSAGE,catalog,selection,layout});
+  return Object.freeze({ID,NAME,DAILY_TICKETS,MAX_TICKETS,STONE_TERRAIN,DESERT_TERRAIN,WILD_ID,WILD_NAME,VINE_ID,VINE_NAME,VINE_UNLOCK_MESSAGE,unlockMessage,VINE_BALANCE,PEAK_SKILLS,WILD_CHARGE,WILD_SHOCK,wildSkills,wildResistance,restoreTerrain,DIFFICULTIES,WEAPON_REALMS,CATALOG,lowerRealm,DROP_RATES,dropOdds,day,progress,progressFor,recordClear,dungeonLocked,WILD_UNLOCK_MESSAGE,catalog,selection,layout});
 });

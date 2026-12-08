@@ -520,8 +520,8 @@ async function settle(tx,db,s,userOverrides={}){
     Promise.all(people.map(a=>tx.get(db.collection('questStates').doc(a.uid))))
   ]);
   people.forEach((a,i)=>{
-    const u=userOverrides[a.uid]||exists(users[i]);if(!u)return;const reward=rewardFor(s,a,u);
-    s.rewarded.push(a.uid);s.rewards||={};s.rewards[a.uid]=reward||{gold:0,cultivation:0,win:s.winner===a.team};
+    const u=userOverrides[a.uid]||exists(users[i]);if(!u)return;let reward=rewardFor(s,a,u);
+    s.rewarded.push(a.uid);s.rewards||={};
     const patch={};
     const pointer=exists(pointers[i]),campaign=pointer?.trial;
     let gatePointer=pointer,weaponCleared=false;
@@ -534,6 +534,9 @@ async function settle(tx,db,s,userOverrides={}){
     const soloCleared=!!(s.mode==='pve'&&s.weaponDungeon&&s.winner===a.team&&['hp','objective'].includes(s.finishReason)&&
        currentRoomId(pointer,'weapon-dungeon')===s.id&&
        s.actors.some(enemy=>enemy.bot&&enemy.weaponDungeonLord&&!Rules.alive(enemy)));
+    // Stale or non-victorious weapon rooms must not pay gold/cultivation.
+    if(s.weaponDungeon&&!soloCleared)reward=null;
+    s.rewards[a.uid]=reward||{gold:0,cultivation:0,win:!s.weaponDungeon?s.winner===a.team:soloCleared};
     // Solo weapon dungeons already allow a real lord kill without answering.
     if((cleared&&a.answered>0)||soloCleared){
       const worn=Rules.equippedWeaponIds(a),owned=Manuals.normalize(exists(manualRecords[i])).books;
