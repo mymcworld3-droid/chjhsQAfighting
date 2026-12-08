@@ -118,7 +118,21 @@
       attempt:0,layoutHash:WILD_ID+':v1:'+index+':'+h.toString(16),blocks:blocks.filter(p=>!occupied.has(p.x+','+p.y)),
       ground:Array(width*height).fill(DESERT_TERRAIN),spawn,enemies,objective:{type:'boss',bossUid:'monster-0',completed:false},weaponDungeon:definition};
   }
+  // Stage-five calibration: HP and damage scale from trusted base attack,
+  // not equipped attack. Each role has its own curve. New rooms snapshot it.
+  const VINE_BALANCE=Object.freeze([
+    [5.8,.78,6,1.8,.45,4,1.7,.52,3,3,8,1],
+    [6.6,.86,6,2.0,.50,4,1.9,.58,3,3,10,1],
+    [7.4,.94,7,2.2,.55,5,2.1,.64,3,4,12,2],
+    [8.2,1.02,7,2.4,.60,5,2.3,.70,3,4,14,2],
+    [9.2,1.10,8,2.6,.65,5,2.5,.76,4,5,16,2],
+    [10.2,1.18,8,2.8,.70,6,2.7,.82,4,6,18,2]
+  ].map(([bossHp,bossAtk,bossRange,rootHp,rootAtk,rootRange,wolfHp,wolfAtk,wolfRange,maxAttacks,maxDanger,predict],index)=>Object.freeze({
+    version:2,index,bossHp,bossAtk,bossRange,rootHp,rootAtk,rootRange,wolfHp,wolfAtk,wolfRange,maxAttacks,maxDanger,predict,escapeBudget:2,
+    bossPower:1,rootPower:.65,wolfPower:.8
+  })));
   function vineLayout(seed,index,definition){
+    const balance=VINE_BALANCE[index];
     const width=11,height=15,terrain=0;
     let h=0;for(const ch of String(seed))h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;
     const mirror=x=>h%2?width-1-x:x,spawn={x:5,y:13},blocks=[];
@@ -126,17 +140,17 @@
     for(const [x,y] of [[2,3],[8,3],[2,7],[8,7],[1,10],[9,10]])blocks.push({x:mirror(x),y,kind:'tree'});
     const skill=(id,name,range,radius,power)=>({id,name,shape:'blast',range,radius,power,sight:false,warning:'locked',animation:id,slow:true});
     const enemies=[{x:h%2?width-2-5:5,y:5,species:5,name:'妖藤菁英',boss:true,bossKind:'vine',weaponDungeonLord:true,dungeonRole:'vine-elite',
-      dungeonSkills:[skill('vine-command','天羅合圍',8,1,1)],hpFactor:7+index*1.2,attackFactor:1+index*.12,moveSteps:1,level:definition.stage}];
+      dungeonSkills:[skill('vine-command','天羅合圍',balance.bossRange,1,balance.bossPower)],hpFactor:balance.bossHp,attackFactor:balance.bossAtk,moveSteps:1,level:definition.stage}];
     for(const [x,y,role] of [[3,5,'vine'],[8,6,'vine'],[2,9,'vine'],[7,9,'flanker'],[3,12,'flanker'],[7,12,'flanker']]){
       enemies.push({x:mirror(x),y,species:role==='vine'?5:2,name:role==='vine'?'纏根妖藤':'竹林靈狼',
-        dungeonRole:role,dungeonSkills:[role==='vine'?skill('vine-root','纏根封路',5,1,.65):skill('vine-flank','側翼突襲',3,0,.8)],
-        hpFactor:2.5+index*.35,attackFactor:.65+index*.09,moveSteps:1,level:definition.stage});
+        dungeonRole:role,dungeonSkills:[role==='vine'?skill('vine-root','纏根封路',balance.rootRange,1,balance.rootPower):skill('vine-flank','側翼突襲',balance.wolfRange,0,balance.wolfPower)],
+        hpFactor:role==='vine'?balance.rootHp:balance.wolfHp,attackFactor:role==='vine'?balance.rootAtk:balance.wolfAtk,moveSteps:1,level:definition.stage});
     }
     const occupied=new Set([spawn.x+','+spawn.y,...enemies.flatMap(a=>Array.from({length:a.boss?4:1},(_,i)=>(a.x+(a.boss?i%2:0))+','+(a.y+(a.boss?Math.floor(i/2):0))))]);
     return {id:VINE_ID,map:VINE_ID,seed,stage:definition.stage,layoutVersion:4,title:VINE_NAME+' · '+definition.realm,
       width,height,terrain,biome:'forest',mode:'elimination',variant:'vine-encirclement',structure:'forest-crossroads',attempt:0,
-      layoutHash:VINE_ID+':v1:'+index+':'+h.toString(16),blocks:blocks.filter(p=>!occupied.has(p.x+','+p.y)),ground:Array(width*height).fill(terrain),
-      spawn,enemies,objective:{type:'boss',bossUid:'monster-0',completed:false},weaponDungeon:definition};
+      layoutHash:VINE_ID+':v2:'+index+':'+h.toString(16),blocks:blocks.filter(p=>!occupied.has(p.x+','+p.y)),ground:Array(width*height).fill(terrain),
+      spawn,enemies,objective:{type:'boss',bossUid:'monster-0',completed:false},weaponDungeon:{...definition,vineBalance:{...balance}}};
   }
   function layout(seed,index,dungeonId=ID){
     // Internal room construction must support hidden saved rooms. Public entry
@@ -175,5 +189,5 @@
     if(Array.isArray(room.ground)&&room.ground.includes(13))room.ground=room.ground.map(t=>t===13?STONE_TERRAIN:t);
     return room;
   }
-  return Object.freeze({ID,NAME,DAILY_TICKETS,MAX_TICKETS,STONE_TERRAIN,DESERT_TERRAIN,WILD_ID,WILD_NAME,VINE_ID,VINE_NAME,VINE_UNLOCK_MESSAGE,unlockMessage,PEAK_SKILLS,WILD_CHARGE,WILD_SHOCK,wildSkills,wildResistance,restoreTerrain,DIFFICULTIES,WEAPON_REALMS,CATALOG,lowerRealm,day,progress,progressFor,recordClear,dungeonLocked,WILD_UNLOCK_MESSAGE,catalog,selection,layout});
+  return Object.freeze({ID,NAME,DAILY_TICKETS,MAX_TICKETS,STONE_TERRAIN,DESERT_TERRAIN,WILD_ID,WILD_NAME,VINE_ID,VINE_NAME,VINE_UNLOCK_MESSAGE,unlockMessage,VINE_BALANCE,PEAK_SKILLS,WILD_CHARGE,WILD_SHOCK,wildSkills,wildResistance,restoreTerrain,DIFFICULTIES,WEAPON_REALMS,CATALOG,lowerRealm,day,progress,progressFor,recordClear,dungeonLocked,WILD_UNLOCK_MESSAGE,catalog,selection,layout});
 });

@@ -1867,6 +1867,7 @@
     const dungeonBeast=soloDungeonBeast(s,m);
     if(dungeonBeast&&m.slow)return [point(m)];
     if(isVineForest(s)&&m.dungeonRole==='vine')return [point(m)];
+    const forestHero=isVineForest(s)&&s.weaponDungeon.vineBalance?s.actors[0]:null;
     if(isVineForest(s)&&m.intent?.flankTarget)hero=m.intent.flankTarget;
     if(m.boss||dungeonBeast){
       const origin=point(m),queue=[origin],parents=new Map([[key(origin),null]]);
@@ -1877,7 +1878,16 @@
       const distance=p=>Math.min(...footprint({...m,...p}).map(c=>dist(c,hero)));
       queue.sort((a,b)=>distance(a)-distance(b)||dist(origin,a)-dist(origin,b));
       let p=queue[0],route=[];while(p){route.unshift(p);p=parents.get(key(p));}
-      return route.slice(0,1+(m.escapeHunt===true&&m.boss?Math.max(1,Math.floor(3/(1+(m.slow||0)))):1));
+      const step=route.slice(0,1+(m.escapeHunt===true&&m.boss?Math.max(1,Math.floor(3/(1+(m.slow||0)))):1));
+      if(forestHero&&step.length>1){
+        // A pursuing monster must not occupy the last physical exit. No board
+        // mutation is retained by this lookahead; skills retain their snapshots.
+        const exits=()=>neighbours(s,forestHero).filter(p=>canOccupy(s,forestHero,p)).length;
+        const before=exits(),old=point(m);let after;
+        try{Object.assign(m,step.at(-1));after=exits();}finally{Object.assign(m,old);}
+        if(before>0&&after===0)return [origin];
+      }
+      return step;
     }
     if((m.role==='guard'||m.role==='patrol')&&m.home&&dist(m.home,hero)>(m.role==='guard'?4:5))hero=m.home;
     const profile=monsterProfileFor(m),move=profile.move,budget=Math.floor(move.steps/(1+(m.slow||0))),origin={x:m.x,y:m.y};
@@ -2006,13 +2016,22 @@
     const actors=s.actors.filter(m=>m.bot&&alive(m));
     const commander=actors.find(m=>m.dungeonRole==='vine-elite');
     if(!commander)return;
+    const balance=s.weaponDungeon.vineBalance;
+    const budget=balance?.escapeBudget??4;
     const options=dungeonEscapeCells(s,hero,4).map(({x,y,steps})=>({x,y,steps}));
     const d=commander.intent?.kind==='stagger'?{x:0,y:0}:hero.vineLastDirection||{x:0,y:0};
-    const projected={x:hero.x+d.x*2,y:hero.y+d.y*2};
+    const prediction=balance?.predict??2;
+    const projected={x:hero.x+d.x*prediction,y:hero.y+d.y*prediction};
     const score=p=>dist(p,projected)+Math.abs(p.steps-2)*.25;
     const reserved=new Set(),danger=new Set();
     for(const m of actors)if(preserve&&m.intent?.kind==='stagger')reserved.add(key(m));
-    const ordered=[commander,...actors.filter(m=>m!==commander)];
+    const rest=actors.filter(m=>m!==commander);
+    // Rotate subordinate priority to give both rooted and flanking units turns.
+    const rotation=balance?((s.turn-1)%Math.max(1,rest.length)):0;
+    const ordered=[commander,...rest.slice(rotation),...rest.slice(0,rotation)];
+    let attacks=0;
+    const freeExits=[...forestSearch(s,hero,budget,hero.slow?2:Infinity,new Set()).values()].filter(q=>q.steps>0).length;
+    const requiredSafe=Math.min(freeExits,balance&&balance.index<2?2:1);
     for(const m of ordered){
       if(preserve&&m.intent?.kind==='stagger')continue;
       const candidates=options.slice().sort((a,b)=>
@@ -2022,14 +2041,17 @@
         a.y-b.y||a.x-b.x);
       let chosen=null;
       for(const p of candidates){
+        if(balance&&attacks>=balance.maxAttacks)break;
         if(reserved.has(key(p)))continue;
         const intent=dungeonIntent(s,m,p);
         if(intent.kind!=='attack')continue;
         const union=new Set([...danger,...intent.cells.map(key)]);
         // Refuse an extra attack if all reachable exits would be threatened,
         // accounting for the same movement tax the player actually pays.
-        const safe=[...forestSearch(s,hero,4,hero.slow?2:Infinity,union).values()].some(q=>q.steps>0&&!union.has(key(q.p)));
-        if(!safe)continue;
+        if(balance&&union.size>balance.maxDanger)continue;
+        const safe=[...forestSearch(s,hero,budget,hero.slow?2:Infinity,union).values()].filter(q=>q.steps>0&&!union.has(key(q.p))).length;
+        if(!requiredSafe||safe<requiredSafe)continue;
+        attacks++;
         chosen={...intent,flankTarget:point(p),text:'下次：'+intent.skillName+'（妖藤合圍 · 鎖定）'};
         for(const q of intent.cells)danger.add(key(q));
         reserved.add(key(p));break;
