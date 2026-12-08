@@ -336,3 +336,20 @@ test('unpublished vine forest art is not requested while preloading the current 
  assert(imageRequests.includes('/assets/dungeons/dungeon-button.png'));
  assert(!imageRequests.includes('/assets/dungeons/vine-forest.png'));
 });
+
+test('forest reward preview displays only bows and actual individual and empty-pool odds',async()=>{
+ const h=harness(),p=W.progress(null,0);
+ W.recordClear(p,W.WILD_ID,0);
+ for(let i=0;i<5;i++)W.recordClear(p,W.VINE_ID,i);
+ const data={...p,active:null,dungeonId:W.ID,dungeons:W.catalog(p,{allowHidden:true}).map(d=>({...d,rewardPools:Rewards.previewPools(W.WEAPON_REALMS,d.id)}))};
+ const opening=h.open(W.VINE_ID);h.respond(data);await opening;
+ let html=h.dialog().innerHTML;
+ assert.match(html,/可能獲得 · 僅弓類/);
+ assert.match(html,/萬箭靈弓 · 15%/);assert.match(html,/穿雲靈弓 · 10%/);
+ assert.doesNotMatch(html,/data-wd-reward-id="(?:sword|body)-/);
+ await h.click(2);html=h.dialog().innerHTML;
+ assert.match(html,/0% 元嬰武器/);assert.match(html,/20% 金丹武器/);
+ assert.match(html,/逐月天弓 · 10%/);assert.match(html,/實際未掉落武器機率 80%/);
+ await h.click(5);html=h.dialog().innerHTML;
+ assert.match(html,/實際未掉落武器機率 100%/);assert.doesNotMatch(html,/data-wd-reward-id=/);
+});

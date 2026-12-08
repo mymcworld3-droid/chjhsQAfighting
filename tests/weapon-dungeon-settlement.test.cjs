@@ -41,3 +41,11 @@ test('retry action only opens the settled room once eligible and never forwards 
  ctx.state.status='active';ctx.state.weaponDungeonResult={cleared:true,tickets:1};await ctx.retryWeaponDungeon();
  assert.equal(calls.length,1);
 });
+
+test('forest settlement identifies the actual defeated lord, shared bow reward and maximum refinement',()=>{
+ const drop={id:'bow-volley',name:'萬箭靈弓',tierRealm:'築基',quantity:1,duplicate:true,previousRefinement:5,refinement:5};
+ const html=render({info:{id:W.VINE_ID,name:W.VINE_NAME,realm:'築基',difficulty:0},drop,weaponDrop:drop,dungeonCards:Feedback.renderSettlement({weapon:drop})});
+ assert.match(html,/已擊敗妖藤菁英/);assert.match(html,/萬箭靈弓/);assert.match(html,/武器已達滿星/);assert.match(html,/額外武器已保留/);assert.doesNotMatch(html,/石域領主/);
+ const high=render({info:{id:W.VINE_ID,name:W.VINE_NAME,realm:'化神',difficulty:3},result:{cleared:true,unlocked:4,newlyUnlocked:4,tickets:1},drop:null,weaponDrop:null,dungeonCards:Feedback.renderSettlement({})});
+ assert.match(high,/尚無弓系武器/);assert.doesNotMatch(high,/mr-reward-item--weapon/);
+});

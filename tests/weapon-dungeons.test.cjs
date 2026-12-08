@@ -918,3 +918,26 @@ test('compact Peak Stone leaves an already saved large board and its ticket rece
  assert.equal(resumed.actors[0].x,6);assert.equal(resumed.actors[0].y,19);
  assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
 });
+
+test('forest server unlock and duplicate command settlement consume exactly one ticket and at most one bow',async()=>{
+ const db=database();own(db);
+ const progress=W.progress(null,NOW);W.recordClear(progress,W.WILD_ID,0);
+ db.records.set(API.PLAYERS+'/u1',{weaponDungeonV1:progress});
+ const input={activity:'weapon-dungeon',dungeonId:W.VINE_ID,difficulty:0,requestId:'forest-reward-start-001'};
+ await assert.rejects(API.start(db,'u1',input,NOW),e=>e.status===400);
+ const start=await API.start(db,'u1',input,NOW,{allowHidden:true});
+ const raw=db.records.get(API.ROOMS+'/'+start.id),lord=raw.actors.find(a=>a.weaponDungeonLord);
+ raw.blocks=[];Object.assign(raw.actors[0],{x:lord.x,y:lord.y+2,stamina:10,answered:1,correct:1});lord.hp=1;R.prepareIntents(raw);
+ const action={roomId:start.id,type:'manual',skillId:'rock-fist',x:lord.x,y:lord.y+1,revision:raw.revision,requestId:'forest-reward-hit-001'};
+ const win=await API.command(db,'u1',action,NOW);
+ assert.equal(win.weaponDungeonResult.cleared,true);
+ assert.equal(win.weaponDungeonResult.newlyUnlocked,1);
+ if(win.weaponDungeonResult.drop)assert.equal(M.BY_BOOK[win.weaponDungeonResult.drop.id].weaponType,'bow');
+ const record=structuredClone(db.records.get(API.MANUALS+'/u1'));
+ const repeat=await API.command(db,'u1',action,NOW);
+ assert.deepEqual(repeat.weaponDungeonResult,win.weaponDungeonResult);
+ assert.deepEqual(db.records.get(API.MANUALS+'/u1'),record);
+ const state=await API.weaponDungeonState(db,'u1',NOW,{allowHidden:true});
+ assert.equal(state.tickets,2);assert.equal(state.dungeons.find(d=>d.id===W.VINE_ID).clears[0],1);
+ assert.equal(state.dungeons.find(d=>d.id===W.WILD_ID).clears[0],1);
+});
