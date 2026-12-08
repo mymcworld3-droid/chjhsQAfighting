@@ -26,12 +26,12 @@
         result.label='無法到達';result.hint='請選擇可通行的灰色地格';return result;
       }
       result.route=route.map(p=>({x:p.x,y:p.y}));
-      result.cost=route.length-1;
+      result.cost=rules.routeCost?rules.routeCost(s,me,route):route.length-1;
       result.remaining=(Number(me.stamina)||0)-result.cost;
       result.threatened=!!threats?.byKey?.[key(selection)];
       const reachable=rules.moveCells(s,me).some(p=>key(p)===key(selection));
       result.valid=currentTurn&&reachable&&(Number(me.actions)||0)<rules.LIMITS.actions;
-      result.label=result.cost+' 體力 · '+result.cost+' 格';
+      result.label=result.cost+' 體力 · '+(route.length-1)+' 格';
       result.hint=!currentTurn?'等待行動回合':
         result.remaining<0?'體力不足':
         !reachable?'目前無法移動到此格':
