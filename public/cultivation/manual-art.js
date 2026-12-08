@@ -21,6 +21,23 @@ const BOOK_ART=Object.freeze({
   'body-gravity':'/assets/weapons/body-gravity-hd.webp'
 });
 const MOVE_ART=Object.freeze({
+  'bow-cloud-pierce':'/assets/skills/bow-cloud-pierce.webp',
+  'bow-cloud-rain':'/assets/skills/bow-cloud-rain.webp',
+  'bow-cloud-retreat':'/assets/skills/bow-cloud-retreat.webp',
+  'bow-moon-distance':'/assets/skills/bow-moon-distance.webp',
+  'bow-moon-guard':'/assets/skills/bow-moon-guard.webp',
+  'bow-moon-mark':'/assets/skills/bow-moon-mark.webp',
+  'bow-mountain-push':'/assets/skills/bow-mountain-push.webp',
+  'bow-mountain-screen':'/assets/skills/bow-mountain-screen.webp',
+  'bow-mountain-storm':'/assets/skills/bow-mountain-storm.webp',
+  'bow-star-core':'/assets/skills/bow-star-core.webp',
+  'bow-star-pull':'/assets/skills/bow-star-pull.webp',
+  'bow-trap-field':'/assets/skills/bow-trap-field.webp',
+  'bow-trap-line':'/assets/skills/bow-trap-line.webp',
+  'bow-trap-single':'/assets/skills/bow-trap-single.webp',
+  'bow-volley-first':'/assets/skills/bow-volley-first.webp',
+  'bow-volley-second':'/assets/skills/bow-volley-second.webp',
+  'bow-volley-ten':'/assets/skills/bow-volley-ten.webp',
   'wind-slash':'/assets/skills/wind-slash.png',
   'wind-step':'/assets/skills/wind-step.png',
   'wind-thousand':'/assets/skills/wind-thousand.png',
