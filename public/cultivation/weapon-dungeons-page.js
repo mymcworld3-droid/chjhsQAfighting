@@ -270,7 +270,7 @@ function refreshAtlasTickets(){
   atlasTicketRequest={account,epoch,promise};
   return promise;
 }
-const atlasArt={ 'peak-stone':'/assets/dungeons/peak-stone.png','beast-wilds':'/assets/dungeons/beast-wilds.png' };
+const atlasArt={ 'peak-stone':'/assets/dungeons/peak-stone.png','beast-wilds':'/assets/dungeons/beast-wilds.png','vine-forest':'/assets/dungeons/vine-forest.png' };
 const artRequests=new Map();
 function preloadArt(url){
   if(!url||typeof Image!=='function')return Promise.resolve();
@@ -288,7 +288,10 @@ function preloadArt(url){
   return task;
 }
 function preloadAtlasArt(){
-  return Promise.all([...Object.values(atlasArt),'/assets/dungeons/dungeon-button.png','/assets/scenes/mountains-landscape-ai.webp'].map(preloadArt));
+  // Only warm published destinations; development-only art must not delay existing entries.
+  const entries=atlasEntries||globalThis.QAWeaponDungeons?.CATALOG?.filter(d=>!d.hidden)||[];
+  const islands=entries.map(d=>atlasArt[d.id]).filter(Boolean);
+  return Promise.all([...new Set([...islands,'/assets/dungeons/dungeon-button.png','/assets/scenes/mountains-landscape-ai.webp'])].map(preloadArt));
 }
 function preloadDetailArt(state,d){
   const pools=d.rewardPools??state.rewardPools;

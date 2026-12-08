@@ -6,7 +6,7 @@ const Rewards=require('../weapon-dungeon-rewards.cjs');
 const resourceCode=fs.readFileSync(require.resolve('../public/cultivation/spirit-stone-ui.js'),'utf8');
 const weaponDungeonTicketMarkup=vm.runInNewContext(resourceCode.replace(/^export /gm,'')+'\nweaponDungeonTicketMarkup');
 const source=fs.readFileSync(require.resolve('../public/cultivation/weapon-dungeons-page.js'),'utf8');
-function harness({wide=false,sparringFirst=false}={}){
+function harness({wide=false,sparringFirst=false,imageRequests=null}={}){
  const elements=new Map(),events=new Map(),entered=[],requests=[],toasts=[];let uid='u1';
  class Element{
    constructor(tag){this.tagName=tag;this.handlers={};this.hidden=true;this.innerHTML='';this.attributes={};this.children=[];this.dataset={};}
@@ -28,7 +28,7 @@ function harness({wide=false,sparringFirst=false}={}){
  const window={getCurrentUserData:()=>({uid,stats:{totalScore:200}}),matchMedia:()=>({matches:wide}),addEventListener:(type,handler)=>{
    const previous=events.get(type);events.set(type,previous?event=>{previous(event);handler(event);}:handler);
  },showToast:message=>toasts.push(message)};
- const context=vm.createContext({...require('./helpers/presentations.cjs'),QATrainingAccessRules:require('../public/cultivation/training-access-rules.js'),QAWeaponDungeons:W,document,window,weaponDungeonTicketMarkup,getMainUser:()=>uid?{uid}:null,
+ const context=vm.createContext({...(imageRequests?{Image:class{set src(url){imageRequests.push(url);this.onload?.();}},setTimeout,clearTimeout}:{}),...require('./helpers/presentations.cjs'),QATrainingAccessRules:require('../public/cultivation/training-access-rules.js'),QAWeaponDungeons:W,document,window,weaponDungeonTicketMarkup,getMainUser:()=>uid?{uid}:null,
    authenticatedMainFetch:()=>new Promise(resolve=>requests.push(resolve)),
    loadBattle:async()=>({openTacticalCombat:async(...args)=>entered.push(args)})});
  vm.runInContext(source.replace(/^import .*;\n/gm,'').replaceAll('export ','')
@@ -325,4 +325,14 @@ test('warm repeated openings do not blank balances; close and ticket updates inv
  assert.match(atlas.ticketSlot.innerHTML,/>2<\/b>/);
  await h.open(W.ID);assert.match(h.dialog().innerHTML,/副本券 .*?>2<\/b>/);
  assert.equal(h.requests.length,2);
+});
+
+test('unpublished vine forest art is not requested while preloading the current atlas',async()=>{
+ const imageRequests=[],h=harness({imageRequests});
+ const pending=h.preload();h.respond();await pending;
+ assert.match(source,/['\"]vine-forest['\"]:\s*['\"]\/assets\/dungeons\/vine-forest\.png['\"]/);
+ assert(imageRequests.includes('/assets/dungeons/peak-stone.png'));
+ assert(imageRequests.includes('/assets/dungeons/beast-wilds.png'));
+ assert(imageRequests.includes('/assets/dungeons/dungeon-button.png'));
+ assert(!imageRequests.includes('/assets/dungeons/vine-forest.png'));
 });
