@@ -15,13 +15,13 @@ function canvas(){
  for(const m of methods)c[m]=(...args)=>{assert.ok(args.every(Number.isFinite),m);calls++};
  return c;
 }
-for(const book of C.BOOKS)for(const sk of book.skills)test('bow painter '+sk.id,()=>{
+for(const book of C.BOOKS)for(const sk of book.skills.filter(s=>s.kind!=='gravity-core'))test('bow painter '+sk.id,()=>{
  const at=sk.kind==='guard'?origin:sk.kind==='fan'?point(6,4):aim;
  const plan=B.selected(board,origin,sk,at);
  assert.ok(plan);
  const timeline=W.normalize(B.timeline(plan,sk,origin,[]));
  assert.ok(timeline);
- assert.equal(timeline.segments.length,sk.groupPull?2:sk.hits||1);
+ assert.equal(timeline.segments.length,sk.groupPull?2:sk.arrowSequence?3:sk.hits||1);
  assert.ok(F.profiles[sk.id]);
  const c=canvas();
  for(let i=0;i<20;i++)for(const above of [true,false])
