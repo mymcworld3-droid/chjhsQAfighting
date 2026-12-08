@@ -651,7 +651,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
     const stored=priorId?exists(await tx.get(db.collection(ROOMS).doc(priorId))):null;
     // Existing active rooms may finish without spending another ticket; new Wilds runs require a recorded Peak Stone clear.
     const existingDungeon=stored?.status==='active'&&stored.weaponDungeon&&(stored.weaponDungeon.id||WeaponDungeons.ID)===dungeonChoice?.id&&stored.weaponDungeon.difficulty===dungeonChoice?.difficulty;
-    if(weapon&&WeaponDungeons.dungeonLocked(dungeonProgress,dungeonChoice.id)&&!existingDungeon)throw error(WeaponDungeons.WILD_UNLOCK_MESSAGE,403);
+    if(weapon&&WeaponDungeons.dungeonLocked(dungeonProgress,dungeonChoice.id)&&!existingDungeon)throw error(WeaponDungeons.unlockMessage(dungeonChoice.id),403);
     if(weapon&&dungeonChoice.difficulty>WeaponDungeons.progressFor(dungeonProgress,dungeonChoice.id).unlocked)throw error('請先通過前一個難度',403);
     // A legacy account may only have roomId. The first weapon dungeon must
     // retain that unfinished trial before replacing the legacy last-room pointer.

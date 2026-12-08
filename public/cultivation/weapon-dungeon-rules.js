@@ -3,7 +3,7 @@
   'use strict';
   const ID='peak-stone',NAME='尖峰石域',DAILY_TICKETS=3,MAX_TICKETS=5;
   // grid-world ground atlas: zero-based 16 = stone, 13 = desert.
-  const STONE_TERRAIN=16,DESERT_TERRAIN=13,WILD_ID='beast-wilds',WILD_NAME='萬獸險域';
+  const STONE_TERRAIN=16,DESERT_TERRAIN=13,WILD_ID='beast-wilds',WILD_NAME='萬獸險域',VINE_ID='vine-forest',VINE_NAME='妖藤密林';
   const DIFFICULTIES=Object.freeze([
     ['foundation','築基',5],['golden','金丹',10],['nascent','元嬰',20],
     ['divine','化神',35],['unity','合體',80],['tribulation','渡劫',110]
@@ -26,7 +26,11 @@
     Object.freeze({id:WILD_ID,name:WILD_NAME,hidden:false,subtitle:'赤砂荒原 · 群獸之試',theme:'desert',rewardWeaponType:'totem',
       description:'穿越赤砂荒原，擊敗中央領主即可通關。',traits:['鎖定衝撞','方形震波','重型靈獸'],
       bonus:'弦修技能傷害 +15%',tactics:['預告鎖定後不追蹤玩家；側移避開衝撞。','震地一次命中；連環震地逐層擊退，可能再次命中。','成功擊退可打斷；高階重型靈獸可能抵抗部分擊退。','擊敗領主立即通關。'],
-      totemDamageMultiplier:1,bowDamageMultiplier:1.15})]);
+      totemDamageMultiplier:1,bowDamageMultiplier:1.15}),
+    Object.freeze({id:VINE_ID,name:VINE_NAME,hidden:true,subtitle:'幽深密林 · 合圍之試',theme:'forest',rewardWeaponType:'bow',
+      description:'妖藤菁英預判走位並指揮靈獸及妖藤包圍修士，擊敗菁英即可通關。',
+      traits:['預判走位','協同包圍','妖藤緩速'],bonus:'無額外流派傷害加成',
+      tactics:['綠色藤紋預告格每踏入一格額外消耗一點體力；重疊不疊加。','菁英預警於玩家回合開始時鎖定，不能在玩家移動後改變。','優先打斷或擊敗指揮者以解除後續協同。'],totemDamageMultiplier:1})]);
   // Old rooms retain their saved development-only attack snapshots; no new
   // room uses them. Stage eight will tune the provisional combat values.
   // Stage eight will tune these provisional ranges and collision multiplier.
@@ -73,11 +77,13 @@
     return next;
   }
   const WILD_UNLOCK_MESSAGE='先通關尖峰石域一次，即可解鎖萬獸險域';
-  const dungeonLocked=(p,id)=>id===WILD_ID&&!p?.clears?.some(value=>Number(value)>0);
+  const VINE_UNLOCK_MESSAGE='先通關萬獸險域一次，即可解鎖妖藤密林';
+  const dungeonLocked=(p,id)=>id===WILD_ID?!p?.clears?.some(value=>Number(value)>0):id===VINE_ID?!progressFor(p||{},WILD_ID).clears.some(value=>value>0):false;
+  const unlockMessage=id=>id===VINE_ID?VINE_UNLOCK_MESSAGE:WILD_UNLOCK_MESSAGE;
   function catalog(p,{allowHidden=false}={}){
     return CATALOG.filter(entry=>!entry.hidden||allowHidden===true).map(entry=>{const current=progressFor(p,entry.id);
       const locked=dungeonLocked(p,entry.id);
-      return {...entry,...current,locked,unlockMessage:locked?WILD_UNLOCK_MESSAGE:null,difficulties:DIFFICULTIES.map(d=>({...d,locked:locked||d.index>current.unlocked,nextRealm:lowerRealm(d.name),lowerRealm:lowerRealm(d.name)}))};});
+      return {...entry,...current,locked,unlockMessage:locked?unlockMessage(entry.id):null,difficulties:DIFFICULTIES.map(d=>({...d,locked:locked||d.index>current.unlocked,nextRealm:lowerRealm(d.name),lowerRealm:lowerRealm(d.name)}))};});
   }
   function selection(input,{allowHidden=false}={}){
     const entry=CATALOG.find(d=>d.id===input?.dungeonId&&(!d.hidden||allowHidden===true));
@@ -112,11 +118,32 @@
       attempt:0,layoutHash:WILD_ID+':v1:'+index+':'+h.toString(16),blocks:blocks.filter(p=>!occupied.has(p.x+','+p.y)),
       ground:Array(width*height).fill(DESERT_TERRAIN),spawn,enemies,objective:{type:'boss',bossUid:'monster-0',completed:false},weaponDungeon:definition};
   }
+  function vineLayout(seed,index,definition){
+    const width=11,height=15,terrain=0;
+    let h=0;for(const ch of String(seed))h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;
+    const mirror=x=>h%2?width-1-x:x,spawn={x:5,y:13},blocks=[];
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(x===0||x===width-1||y===0||y===height-1)blocks.push({x,y,kind:'tree'});
+    for(const [x,y] of [[2,3],[8,3],[2,7],[8,7],[1,10],[9,10]])blocks.push({x:mirror(x),y,kind:'tree'});
+    const skill=(id,name,range,radius,power)=>({id,name,shape:'blast',range,radius,power,sight:false,warning:'locked',animation:'blast',slow:true});
+    const enemies=[{x:h%2?width-2-5:5,y:5,species:5,name:'妖藤菁英',boss:true,bossKind:'vine',weaponDungeonLord:true,dungeonRole:'vine-elite',
+      dungeonSkills:[skill('vine-command','天羅合圍',8,1,1)],hpFactor:7+index*1.2,attackFactor:1+index*.12,moveSteps:1,level:definition.stage}];
+    for(const [x,y,role] of [[3,5,'vine'],[8,6,'vine'],[2,9,'vine'],[7,9,'flanker'],[3,12,'flanker'],[7,12,'flanker']]){
+      enemies.push({x:mirror(x),y,species:role==='vine'?5:2,name:role==='vine'?'纏根妖藤':'竹林靈狼',
+        dungeonRole:role,dungeonSkills:[role==='vine'?skill('vine-root','纏根封路',5,1,.65):skill('vine-flank','側翼突襲',3,0,.8)],
+        hpFactor:2.5+index*.35,attackFactor:.65+index*.09,moveSteps:1,level:definition.stage});
+    }
+    const occupied=new Set([spawn.x+','+spawn.y,...enemies.flatMap(a=>Array.from({length:a.boss?4:1},(_,i)=>(a.x+(a.boss?i%2:0))+','+(a.y+(a.boss?Math.floor(i/2):0))))]);
+    return {id:VINE_ID,map:VINE_ID,seed,stage:definition.stage,layoutVersion:4,title:VINE_NAME+' · '+definition.realm,
+      width,height,terrain,biome:'forest',mode:'elimination',variant:'vine-encirclement',structure:'forest-crossroads',attempt:0,
+      layoutHash:VINE_ID+':v1:'+index+':'+h.toString(16),blocks:blocks.filter(p=>!occupied.has(p.x+','+p.y)),ground:Array(width*height).fill(terrain),
+      spawn,enemies,objective:{type:'boss',bossUid:'monster-0',completed:false},weaponDungeon:definition};
+  }
   function layout(seed,index,dungeonId=ID){
     // Internal room construction must support hidden saved rooms. Public entry
     // is checked separately by the authenticated server start endpoint.
     const definition=selection({dungeonId,difficulty:index},{allowHidden:true});
     if(dungeonId===WILD_ID)return wildLayout(seed,index,definition);
+    if(dungeonId===VINE_ID)return vineLayout(seed,index,definition);
     const width=11,height=15;
     let h=0;for(const c of String(seed))h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;
     const blocks=[];
@@ -148,5 +175,5 @@
     if(Array.isArray(room.ground)&&room.ground.includes(13))room.ground=room.ground.map(t=>t===13?STONE_TERRAIN:t);
     return room;
   }
-  return Object.freeze({ID,NAME,DAILY_TICKETS,MAX_TICKETS,STONE_TERRAIN,DESERT_TERRAIN,WILD_ID,WILD_NAME,PEAK_SKILLS,WILD_CHARGE,WILD_SHOCK,wildSkills,wildResistance,restoreTerrain,DIFFICULTIES,WEAPON_REALMS,CATALOG,lowerRealm,day,progress,progressFor,recordClear,dungeonLocked,WILD_UNLOCK_MESSAGE,catalog,selection,layout});
+  return Object.freeze({ID,NAME,DAILY_TICKETS,MAX_TICKETS,STONE_TERRAIN,DESERT_TERRAIN,WILD_ID,WILD_NAME,VINE_ID,VINE_NAME,VINE_UNLOCK_MESSAGE,unlockMessage,PEAK_SKILLS,WILD_CHARGE,WILD_SHOCK,wildSkills,wildResistance,restoreTerrain,DIFFICULTIES,WEAPON_REALMS,CATALOG,lowerRealm,day,progress,progressFor,recordClear,dungeonLocked,WILD_UNLOCK_MESSAGE,catalog,selection,layout});
 });
