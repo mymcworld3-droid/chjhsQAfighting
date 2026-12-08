@@ -59,18 +59,19 @@ test('production generator preserves the trusted intersection instead of reselec
   const source=require('node:fs').readFileSync(require.resolve('../server.js'),'utf8');
   const start=source.indexOf('    const sharedSparringQuestion='),end=source.indexOf('    // Tactics consume the same independently approved',start);
   assert.ok(start>0&&end>start);
-  const run=new (async function(){}).constructor('tacticalContext','sparringMode','adaptiveLearning',`
+  const run=new (async function(){}).constructor('tacticalContext','sparringMode','adaptiveLearning','ReadingScope',`
     const towerMode=false,towerContext=null,dungeonMode=false,dungeonContext=null,tacticalMode=true,req={body:{}},quizMode='sparring';
     let adaptiveContext=null,subject=tacticalContext.subject,level=tacticalContext.level,specificTopic=tacticalContext.topic,topic=specificTopic,difficulty='medium',knowledgeMap=null;
     const res={status(){return this},json(body){return {error:body.error}}};
     ${source.slice(start,end)}
     return {subject,level,topic};
   `);
+  const readingScope=require('../public/cultivation/reading-scope.js');
   let called=0;const personal={prepare:async()=>{called++;throw Object.assign(Error('personal selection must not replace the intersection'),{status:409});}};
   const context={sharedQuestion:true,subject:'數學',level:'高中二年級',topic:'僅共同的向量內積',adaptiveScope:unit(['內積'])};
-  assert.deepEqual(await run(context,true,personal),{subject:context.subject,level:context.level,topic:context.topic});
+  assert.deepEqual(await run(context,true,personal,readingScope),{subject:context.subject,level:context.level,topic:context.topic});
   assert.equal(called,0);
-  assert.match((await run({...context,sharedQuestion:false},false,personal)).error,/personal selection/);assert.equal(called,1);
+  assert.match((await run({...context,sharedQuestion:false},false,personal,readingScope)).error,/personal selection/);assert.equal(called,1);
 });
 
 test('selection prefers exact intersection and falls back symmetrically to shared subject foundations',()=>{

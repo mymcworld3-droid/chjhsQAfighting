@@ -46,8 +46,8 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     }
     await x.locator(lobby+' [data-sp="start"]:enabled').click();
     for(const v of [x,y]){
-      await v.locator(lobby+' [data-sp="battle-preview"]').click();
       await v.locator(root+' canvas').waitFor();
+      assert.equal(await v.locator(lobby).isVisible(),false,'realtime start enters the battle for both seats');
       await v.waitForFunction(()=>document.querySelector('[data-sp-vital="self"]').textContent.includes('2,000 / 2,000'));
     }
     const a=(await roomStatus('u1')).room,b=(await roomStatus('u2')).room;

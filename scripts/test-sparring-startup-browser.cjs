@@ -1,18 +1,23 @@
 'use strict';
 // Full production bootstrap and shared game socket; only Auth/AI are fixtures.
 const assert=require('node:assert/strict');
+const {VERSION:readingVersion}=require('../public/cultivation/reading-scope.js');
 const {createFixture,soloBufferEntry}=require('../tests/helpers/sparring-flow-fixture.cjs');
 async function main(){
   const f=await createFixture(),contexts=[],errors=[],messages=[];
+  const aProfile=f.db.doc('users/u1');
+  await aProfile.set({...((await aProfile.get()).data()),storyProgressV1:{gender:'female'}});
+  await f.db.doc('tacticalManuals/u1').set({version:3,weaponIds:['sword-wind','body-rock'],books:{'sword-wind':{exp:0},'body-rock':{exp:0}}});
+  await f.db.doc('tacticalManuals/u2').set({version:3,weaponIds:['sword-flight',null],books:{'sword-flight':{exp:0}}});
   await new Promise(resolve=>f.server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+f.server.address().port;
-  const browser=await require('playwright').chromium.launch({headless:true,args:['--no-sandbox']});
+  const browser=await require('playwright').chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.TACTICAL_CHROMIUM?{executablePath:process.env.TACTICAL_CHROMIUM}:{})});
   try{
     async function player(uid,viewport){
       const context=await browser.newContext({viewport});contexts.push(context);
       const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
       page.on('websocket',ws=>ws.on('framesent',packet=>{try{const p=JSON.parse(packet.payload);if(p.type==='request')messages.push(p.method);}catch(_){}}));
-      const scope=JSON.stringify({mode:'focused',source:'',units:[{path:'數學/國中一年級/整數',detail:'',topics:[]}],level:'國中一年級',weakSubjects:'',exclusionRevision:'',language:'zh-TW'});
+      const scope=JSON.stringify({mode:'focused',source:'',units:[{path:'數學/國中一年級/整數',detail:'',topics:[]}],level:'國中一年級',weakSubjects:'',exclusionRevision:'',language:'zh-TW',readingVersion});
       await page.addInitScript(({uid,scope,entry})=>{
         if(location.pathname==='/app.html')localStorage.setItem('xiuxian:solo-unanswered:v1',JSON.stringify({version:2,uid,scope,active:null,queue:[entry],history:[]}));
       },{uid,scope,entry:soloBufferEntry(uid)});
@@ -32,6 +37,16 @@ async function main(){
     await a.at('[data-sp="room-friends"]:visible').click();await a.at('[data-sp="invite-friend"]').click();
     await b.at('#sp-invite-popup[open] [data-invite="accept"]').click();
     await a.at('[data-sp-tab="lobby"]').click();
+    for(const [p,gender,firstArt,gearCount] of [[a,'female','sword-wind',2],[b,'male','sword-flight',1]]){
+      const self=p.at('.sp-duelist[data-self="true"]'),other=p.at('.sp-duelist[data-self="false"]');
+      await self.locator('.sp-duelist-portrait').waitFor();
+      assert.ok((await self.locator('.sp-duelist-portrait').getAttribute('src')).endsWith('player-'+gender+'-determined.png'));
+      assert.equal(await self.locator('.sp-duelist-weapon').count(),gearCount);
+      assert.match(await self.locator('.sp-duelist-weapon img').first().getAttribute('src'),new RegExp(firstArt));
+      await other.locator('.sp-duelist-portrait').waitFor();
+      assert.equal(await other.locator('.sp-duelist-weapon').count(),3-gearCount);
+      await p.at('#sparring-lobby').evaluate(root=>Promise.all([...root.querySelectorAll('.sp-duelist img')].map(img=>img.decode())));
+    }
     for(const p of [a,b]){await p.at('[data-sp="ready"]:enabled').click();await p.at('[data-sp="ready"]').filter({hasText:'取消準備'}).waitFor();}
     for(const uid of ['u1','u2']){
       const saved=(await f.db.doc('sparringQuestionBuffers/'+uid).get()).data();
@@ -39,7 +54,10 @@ async function main(){
       assert.equal(saved.items[0].q,soloBufferEntry(uid).data.q);
     }
     await a.at('[data-sp="start"]:enabled').click();
-    for(const p of [a,b])await p.at('[data-sp="battle-preview"]:visible').click();
+    for(const p of [a,b]){
+      await p.at('#tactical-combat:not([hidden]) canvas').waitFor();
+      assert.equal(await p.at('#sparring-lobby').isVisible(),false,'confirmed start automatically closes both lobbies');
+    }
     // Hold both players on question one until the shared next slot is stored.
     // This verifies actual background preparation, not just faster auto-next.
     const roomForPreload=(await f.rooms.perform(f.db,'u1',{action:'status'})).room;

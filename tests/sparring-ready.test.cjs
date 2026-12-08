@@ -135,3 +135,26 @@ test('A4 start colliding random match ID retries without overwriting existing re
   const p=(await start(db,'u1',r,{}, {makeMatch:()=>({matchId:ids.shift(),seed:'c'.repeat(32)})})).room;
   assert.equal(p.matchId,fresh);assert.deepEqual(record(db,C.matches,occupied),{sentinel:true});
 });
+test('preparation art follows both seats, exposes only equipped IDs, and matches the frozen battle',async()=>{
+  const db=database();
+  db.records.get('users/u1').storyProgressV1={gender:'female',privateFlag:'never publish'};
+  db.records.get('users/u1').email='private@example.invalid';
+  const kit=(...ids)=>({version:3,weaponIds:ids,books:Object.fromEntries([...ids.filter(Boolean),'sword-sky'].map(id=>[id,{exp:0}]))});
+  db.records.set('tacticalManuals/u1',kit('sword-wind','body-rock'));
+  const [a,b]=await pair(db,'public');
+  assert.deepEqual(a.members.map(m=>m.appearance),[
+    {gender:'female',weaponIds:['sword-wind','body-rock']},{gender:'male',weaponIds:[]}
+  ]);
+  assert.deepEqual(b.members,a.members);
+  assert.doesNotMatch(JSON.stringify(b),/private@example|privateFlag|sword-sky|masteryLevel/);
+  assert.equal(R.streamView(record(db,C.rooms,a.id),'u3',at),null);
+  db.records.set('tacticalManuals/u2',kit('sword-flight',null));
+  const r=await both(db,a,b);
+  assert.deepEqual(r.members[1].appearance,{gender:'male',weaponIds:['sword-flight']});
+  const live=(await start(db,'u1',r)).room;
+  const draft=record(db,C.matches,live.matchId);
+  for(let i=0;i<2;i++){
+    assert.deepEqual(live.members[i].appearance.weaponIds,draft.powerSnapshots[i].actor.manualWeaponIds.filter(Boolean));
+    assert.equal(live.members[i].appearance.gender,draft.powerSnapshots[i].gender);
+  }
+});

@@ -5,6 +5,13 @@ const crypto=require('node:crypto');
 const S=require('./sparring-contract.cjs');
 const Release=require('./sparring-release-policy.cjs').policy;
 const Power=require('./sparring-power-snapshot.cjs');
+const Manuals=require('./public/cultivation/manual-rules.js');
+const appearance=(gender,weaponIds)=>({
+  gender:gender==='female'?'female':'male',
+  weaponIds:(Array.isArray(weaponIds)?weaponIds:[]).slice(0,2).filter(id=>typeof id==='string'&&Object.hasOwn(Manuals.BY_BOOK,id))
+});
+const lobbyAppearance=(user,manual)=>appearance(user?.storyProgressV1?.gender,Manuals.weaponize(manual).weaponIds);
+const matchAppearances=(members,snapshots)=>members.map((m,i)=>({...m,appearance:appearance(snapshots[i].gender,snapshots[i].actor.manualWeaponIds)}));
 const Realtime=require('./sparring-realtime-rules.cjs'),RealtimeService=require('./sparring-realtime-service.cjs');
 const C=Object.freeze({...S.COLLECTIONS,lobbyReceipts:'sparringLobbyReceipts',discovery:'sparringDiscovery',inviteIndex:'sparringInviteIndex',limits:'sparringRateLimits'});
 const TTL_MS=2*60*60*1000,INVITE_TTL_MS=2*60*1000,MAX_PUBLIC=32,MAX_INVITES=20;
@@ -95,7 +102,10 @@ function belongs(room,uid,now){
 function view(room,uid,now){
   if(!belongs(room,uid,now)||!Release.allowedRoom(room)||!Release.allows(uid))return null;
   // Code is deliberately visible only to authenticated current members.
-  return {...S.memberRoomView(room,uid),code:room.code,expiresAtMs:room.expiresAtMs,
+  const projected=S.memberRoomView(room,uid);
+  projected.members=projected.members.map((m,i)=>room.members[i].appearance?
+    {...m,appearance:appearance(room.members[i].appearance.gender,room.members[i].appearance.weaponIds)}:m);
+  return {...projected,code:room.code,expiresAtMs:room.expiresAtMs,
     seatId:room.members.find(m=>m.uid===uid).seatId,settingsVersion:settingsVersion(room),
     readyVersion:readyVersion(room.members.find(m=>m.uid===uid)),...(room.matchId?Series.project(room,uid,now):{}),...(room.matchId?{matchStatus:room.status==='finished'?'finished':room.realtimeVersion===Realtime.VERSION?'active':'pending',powerCaptured:room.powerSnapshotVersion===Power.VERSION}:{})};
 }
@@ -283,6 +293,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
         const room={...S.createRoom({roomId:candidate.roomId,hostUid:uid,visibility:p.visibility,settings:p.settings,now:at}),
           code:candidate.code,expiresAtMs:at+TTL_MS};
         room.members[0].seatId=seatId;
+        room.members[0].appearance=lobbyAppearance(user,await read(tx,ref(db,'tacticalManuals',uid)));
         tx.set(roomRef,room);tx.set(indexRef,{mode:S.MODE,rulesVersion:S.VERSION,roomId:room.id,expiresAtMs:room.expiresAtMs});
         tx.set(memberRef,{...S.membership(room,uid),seatId});saveReceipt(room.id,seatId);writeDiscovery(tx,publicIndex,room,at);
         return {room:view(room,uid,at)};
@@ -311,7 +322,8 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
         // Validate the complete existing membership shape before updating it.
         S.memberRoomView(room,room.hostUid);
         if(room.members.length!==1||room.members.some(m=>m.uid===uid))fail('房間已滿或無法加入',409);
-        const next={...room,members:[resetReady(room.members[0]),{uid,team:1,ready:false,seatId,readyVersion:0}],status:'waiting',
+        const art=lobbyAppearance(user,await read(tx,ref(db,'tacticalManuals',uid)));
+        const next={...room,members:[resetReady(room.members[0]),{uid,team:1,ready:false,seatId,readyVersion:0,appearance:art}],status:'waiting',
           revision:room.revision+1,updatedAtMs:at};
         tx.set(roomRef,next);tx.set(memberRef,{...S.membership(next,uid),seatId});saveReceipt(next.id,seatId,invitation?.id);writeDiscovery(tx,publicIndex,next,at);
         if(invitation)finishInvite('accepted');
@@ -353,7 +365,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
             let draft=S.createMatchDraft(base,{...matchCandidate,now:at});
             draft={...draft,expiresAtMs:base.expiresAtMs,settingsVersion:settingsVersion(base),powerSnapshotVersion:Power.VERSION,
               powerSnapshots:Power.createPair(base,records),powerCapturedAtMs:at};
-            next={...base,status:'active',matchId:draft.id,powerSnapshotVersion:Power.VERSION,revision:live.revision+1,updatedAtMs:at};
+            next={...base,status:'active',matchId:draft.id,powerSnapshotVersion:Power.VERSION,members:matchAppearances(base.members,draft.powerSnapshots),revision:live.revision+1,updatedAtMs:at};
             if(draft.settings.battleMode==='realtime'){draft={...draft,status:'active',realtime:Realtime.initial(draft,at)};next.realtimeVersion=Realtime.VERSION;}
             tx.set(matchRef,draft);
             for(const ptr of pointers)tx.set(ptr.r,{...pointer(ptr.uid,live.id),seatId:ptr.seatId});
@@ -376,7 +388,8 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
           if(settingsVersion(live)!==p.settingsVersion||readyVersion(me)!==p.readyVersion)fail('設定或準備狀態已變更，請重新整理',409);
           if(live.members.length!==2)fail('需有兩位玩家才能準備',409);
           if(me.ready===p.ready){saveReceipt(live.id,own.seatId);return {room:view(live,uid,at)};}
-          next.members=live.members.map(m=>m.uid===uid?{...m,ready:p.ready,readyVersion:readyVersion(m)+1}:m);
+          const art=lobbyAppearance(user,await read(tx,ref(db,'tacticalManuals',uid)));
+          next.members=live.members.map(m=>m.uid===uid?{...m,ready:p.ready,readyVersion:readyVersion(m)+1,appearance:art}:m);
           next.status=next.members.every(m=>m.ready)?'ready':'waiting';
         }else{
           if(live.revision!==p.expectedRevision)fail('房間版本已變更，請重新整理',409);
@@ -406,7 +419,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
             const powerSnapshots=Power.createPair(live,records);
             draft={...draft,expiresAtMs:live.expiresAtMs,settingsVersion:settingsVersion(live),
               powerSnapshotVersion:Power.VERSION,powerSnapshots,powerCapturedAtMs:at};
-            next={...next,status:'active',matchId:draft.id,powerSnapshotVersion:Power.VERSION};
+            next={...next,status:'active',matchId:draft.id,powerSnapshotVersion:Power.VERSION,members:matchAppearances(live.members,powerSnapshots)};
             if(draft.settings.battleMode==='realtime'){
               const timeline=Realtime.initial(draft,at);
               draft={...draft,status:'active',realtime:timeline};

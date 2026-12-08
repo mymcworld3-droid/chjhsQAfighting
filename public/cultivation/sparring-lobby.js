@@ -1,5 +1,8 @@
-// A4: explicit hidden lobby preview. A1 remains offline by default;
-// injected room service can reserve a pending match, never enter combat.
+// Without the injected room and battle services this remains an offline preview.
+import './manual-rules.js?v=20261129-skill-balance-v2';
+import {bookArt} from './manual-art.js';
+const Manuals=globalThis.QAManuals;
+const portrait=gender=>'/assets/story/characters/player-'+(gender==='female'?'female':'male')+'-determined.png';
 const mounted=new WeakMap();
 const options=Object.freeze({
   visibility:Object.freeze([['private','私人房間'],['public','公開房間'],['friends','好友房間']]),
@@ -29,7 +32,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   if(!target)return null;
   const win=doc.defaultView;
   const link=doc.createElement('link');link.rel='stylesheet';link.id='sparring-preview-style';
-  link.href='/styles/sparring-lobby.css?v=20261208-duel-fullbleed';doc.head.append(link);
+  link.href='/styles/sparring-lobby.css?v=20261208-duel-ready-art';doc.head.append(link);
   const entry=doc.createElement('button');entry.type='button';entry.id='gameplay-sparring-entry';
   entry.className='gameplay-dungeon-entry';entry.setAttribute('aria-expanded','false');
   entry.setAttribute('aria-controls','sparring-lobby');
@@ -197,12 +200,27 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   }
   function show(view,moveFocus=true){
     if(view==='room'&&!room)view='lobby';
-    for(const section of root.querySelectorAll('[data-sp-view]'))section.hidden=section.dataset.spView!==view;
+    const selected=$('[data-sp-view="'+view+'"]'),changed=selected.hidden;
+    for(const section of root.querySelectorAll('[data-sp-view]'))section.hidden=section!==selected;
+    if(changed)$('.sp-content').scrollTop=0;
     for(const button of root.querySelectorAll('[data-sp-tab]'))button.setAttribute('aria-pressed',String(button.dataset.spTab===(['create','room'].includes(view)?'lobby':view)));
     announce();
     if(moveFocus){
-      const selected=$('[data-sp-view="'+view+'"]');
-      (selected.querySelector('button,select,input')||$('[data-sp-tab="'+view+'"]'))?.focus();
+      (selected.querySelector('button,select,input')||$('[data-sp-tab="'+view+'"]'))?.focus({preventScroll:changed});
+    }
+  }
+  const battleReady=r=>r?.matchId&&r.powerCaptured&&['turnBased','realtime'].includes(r.settings?.battleMode);
+  let entering=false;
+  async function enterBattle(){
+    if(entering||!isOpen()||!sameOwner()||typeof openBattle!=='function'||!battleReady(room))return;
+    const target=room,token=generation;
+    const input={matchId:target.matchId,seatId:target.seatId,...(target.settings.battleMode==='realtime'?{battleMode:'realtime'}:{})};
+    entering=true;close();
+    let ok=false;
+    try{ok=(await openBattle(input))!==false;}catch(_){}
+    finally{entering=false;}
+    if(!ok&&token===generation&&sameOwner()&&room?.matchId===target.matchId&&doc.getElementById('page-gameplay')?.classList.contains('active-page')){
+      open();announce('無法進入戰場，請按「進入切磋戰場」重試。');
     }
   }
   function renderRoom(next,background=false){
@@ -231,7 +249,24 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       avatar.innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M24 3 45 24 24 45 3 24Z"/><path d="m15 33 17-17 3-7-7 3-17 17m6-2 6 6m-9 1 4 4"/></svg>';
       const name=doc.createElement('strong');name.textContent=(member.uid===room.hostUid?'房主':'訪客')+(member.uid===room.viewerUid?'（我方）':'');
       const status=doc.createElement('span');status.className='sp-duelist-status';status.textContent=member.ready?'已準備':'未準備';
-      line.append(avatar,name,status);list.append(line);
+      if(member.appearance){
+        const figure=doc.createElement('img');figure.className='sp-duelist-portrait';figure.alt='';
+        figure.src=portrait(member.appearance.gender);figure.decoding='async';
+        figure.addEventListener('error',()=>figure.replaceWith(avatar),{once:true});
+        line.append(figure);
+      }else line.append(avatar);
+      line.append(name,status);
+      const gear=doc.createElement('span');gear.className='sp-duelist-gear';
+      const ids=Array.isArray(member.appearance?.weaponIds)?member.appearance.weaponIds.slice(0,2):[];
+      for(const id of ids){
+        if(typeof id!=='string'||!Object.hasOwn(Manuals.BY_BOOK,id))continue;
+        const item=doc.createElement('span');item.className='sp-duelist-weapon';
+        const art=bookArt(id);
+        if(art){const icon=doc.createElement('img');icon.src=art;icon.alt='';icon.decoding='async';item.append(icon);}
+        const title=doc.createElement('span');title.textContent=Manuals.BY_BOOK[id].name;item.append(title);gear.append(item);
+      }
+      if(!gear.children.length)gear.textContent=member.appearance?'未裝備武器':'武器資料尚未同步';
+      line.append(gear);list.append(line);
     }
     if(members.length===1){
       const empty=doc.createElement('div');empty.className='sp-duelist sp-duelist-empty';
@@ -249,6 +284,9 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
     $('[data-sp="leave"]').textContent=room.status==='finished'?'返回大廳':reserved?'取消場次並退出':'退出房間';
     if(!background||!same||room.matchId&&!prior?.matchId){editing=null;show('room');}
     updateBusy();syncStream();
+    // A waiting seat follows the authoritative start event once. Restored
+    // matches and finished series keep their existing manual entry controls.
+    if(same&&prior&&!prior.matchId&&room.status==='active'&&battleReady(room)&&!doc.hidden)void enterBattle();
   }
   function row(container,text,actions){
     const line=doc.createElement('div');line.className='sp-discovery-row';
@@ -401,7 +439,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       case 'edit-settings':if(room&&room.viewerUid===room.hostUid&&!room.matchId)settingsForm(true);break;
       case 'ready':if(room&&!room.matchId){const me=room.members.find(m=>m.uid===room.viewerUid);if(me)void send('ready',{roomId:room.id,seatId:room.seatId,settingsVersion:room.settingsVersion,readyVersion:room.readyVersion,ready:!me.ready});}break;
       case 'start':if(room&&room.viewerUid===room.hostUid&&room.status==='ready'&&!room.matchId)void send('start',{roomId:room.id,seatId:room.seatId,expectedRevision:room.revision});break;
-      case 'battle-preview':if(typeof openBattle==='function'&&room?.matchId&&room.powerCaptured&&['turnBased','realtime'].includes(room.settings.battleMode)){const input={matchId:room.matchId,seatId:room.seatId,...(room.settings.battleMode==='realtime'?{battleMode:'realtime'}:{})};close();void openBattle(input);}break;
+      case 'battle-preview':void enterBattle();break;
       case 'rematch-offer':case 'rematch-accept':case 'rematch-decline':case 'rematch-cancel':if(room?.canRematch){const action=button.dataset.sp;void send(action,{roomId:room.id,seatId:room.seatId,matchId:room.matchId,...(action==='rematch-offer'?{expectedRevision:room.revision}:{offerId:room.rematch?.id})});}break;
       case 'refresh':case 'refresh-room':void send('status');break;
       case 'leave':if(room)void send('leave',{roomId:room.id,seatId:room.seatId});break;
