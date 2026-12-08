@@ -133,7 +133,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
   const swordSteps=swordPath?swordPath.length-1:0;
   if(moveSword&&(!swordSteps||swordSteps%2))
     throw fail('飛劍必須沿最短路徑移動正偶數格',409);
-  const cost=moveSword?swordSteps/2:bow()?.supports(sk)?bow().skillCost(room.bowState,uid,sk):focusCost(member,sk);
+  const cost=moveSword?swordSteps/2:sk.school==='bow'&&bow()?bow().skillCost(room.bowState,uid,sk):focusCost(member,sk);
   const stamina=staminaFor(member);
   if(!preview&&stamina<cost)throw fail('探索體力不足，無法施放技能',409);
   const enemies=(room.enemies||[]).map(e=>({...e,position:{...e.position}}));
@@ -256,7 +256,7 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
     if(!gravityPlan)throw fail(gravitySelection.reason,409);
     cells=gravityPlan.cells;
     if(sk.kind==='gravity-core'){
-      weaponObjects=gravity().place(room.weaponObjects,gravityPlan,{uid,board:prism().boardForDungeon(map),clock:tick,level:sk.level,refinement,combatVersion:sk.combatVersion});
+      weaponObjects=gravity().place(room.weaponObjects,gravityPlan,{uid,board:prism().boardForDungeon(map),clock:tick,level:sk.level,refinement,combatVersion:sk.combatVersion,sourceSkillId:sk.id});
       const out=gravity().trigger(weaponObjects,uid,tick,{board:prism().boardForDungeon(map),actors:gravityActors,targets:enemies,alive:e=>healthy(e)>0,
         canMove:e=>e.kind!=='boss',move:(e,to)=>{e.position={...to};e.attack=null;},
         apply:(e,power,cell)=>{apply(e,power);const hit=hits.at(-1);hit.cell=cell;return {damage:hit.damage,absorbed:hit.shieldDamage||0};}
