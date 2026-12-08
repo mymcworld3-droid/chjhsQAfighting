@@ -220,7 +220,7 @@
   }
   function combatSkillAtLevel(skill,level,stars=0){
     const legacy=skillAtLevel(skill,level,stars);
-    if(skill.kind==='fist-focus'||skill.school==='bow')return {...legacy,combatVersion:4};
+    if(skill.kind==='fist-focus'||skill.school==='bow'&&skill.kind!=='gravity-core')return {...legacy,combatVersion:4};
     const factor=skillAttackCalibration(skill),scaled=value=>value*factor;
     return {...legacy,combatVersion:4,power:scaled(legacy.power),
       ...(legacy.centerPower!==undefined?{centerPower:scaled(legacy.centerPower)}:{}),
@@ -271,6 +271,7 @@
       return {damage:0,direct:false,label:'召劍（0 傷害）',potential:hit(power),
         note:'本次先召喚飛劍，不造成傷害；下次移動飛劍才會命中'};
     }
+    if(skill.school==='bow'&&skill.kind==='gravity-core')return {damage:hit(power),direct:true,label:'每波傷害 '+hit(power),potential:hit(power)*skill.maxTriggers,note:'引力星核最多共鳴 '+skill.maxTriggers+' 次，與星隕圖騰共用同一核心'};
     if(skill.school==='bow'){
       const count=Math.max(1,skill.hits||1),base=hit((skill.initialPower??power)/count);
       const upper=skill.distanceBonus?hit(power+skill.distanceBonus*Math.max(0,skill.range-(skill.minRange||1))+(skill.markBonus||0)):
