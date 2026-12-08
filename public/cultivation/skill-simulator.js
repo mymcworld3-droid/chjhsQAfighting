@@ -73,7 +73,7 @@ function refreshControls(){
   $('#weapon-name').textContent=bookFor(chosen).name;
   $('#cast-self').disabled=busy||state.status!=='active';
   $('#next-turn').disabled=busy||state.status!=='active';
-  const glyph=$('#glyph'),art=isBow(chosen)?bookArt(chosen.manualId):skillArt(chosen);
+  const glyph=$('#glyph'),art=skillArt(chosen)||bookArt(chosen.manualId);
   glyph.textContent=art?'':isBow(chosen)?'弓':chosen.school==='sword'?'劍':'拳';
   glyph.style.backgroundImage=art?'url(".'+art+'")':'';
   glyph.classList.toggle('has-art',!!art);

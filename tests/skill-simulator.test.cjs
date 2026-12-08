@@ -95,7 +95,8 @@ for(const book of require('../public/cultivation/bow-weapon-catalog.js').BOOKS)f
   assert.equal(els.skill.children.length,18);
   els.skill.value=skill.id;els.skill.fire('change');
   assert.equal(els['weapon-name'].textContent,book.name);
-  assert.match(els.glyph.style.backgroundImage,/bow-.*\.svg/);
+  assert.equal(els.glyph.style.backgroundImage,'url(".'+skillArt(skill)+'")');
+  assert.equal(bookArt(book.id),'/assets/weapons/'+book.id+'-hd.webp');
   els.demo.fire();
   assert.match(els.message.textContent,/已演示/);
   const cast=app.renderer.state.events.find(e=>e.type==='cast'&&e.skill===skill.id);

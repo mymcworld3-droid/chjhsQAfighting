@@ -5,7 +5,7 @@
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ids=new Set(['sword-wind','sword-flight','sword-sky','body-rock','body-dragon','body-tiger','sword-prism','sword-weave','sword-time','body-bell','body-mirror','body-gravity']);
   const bows=new Set(['bow-cloud','bow-mountain','bow-volley','bow-star','bow-trap','bow-moon']);
-  const art=id=>bows.has(id)?'/assets/weapons/'+id+'.svg':ids.has(id)?'/assets/weapons/'+id+'-hd.webp':'';
+  const art=id=>(bows.has(id)||ids.has(id))?'/assets/weapons/'+id+'-hd.webp':'';
   const count=v=>Number.isFinite(Number(v))?Math.max(0,Math.trunc(Number(v))):0;
   const fmt=v=>count(v).toLocaleString('zh-TW');
   const levelText=book=>'Lv. '+Math.max(1,Math.min(20,count(book?.level)||1));
