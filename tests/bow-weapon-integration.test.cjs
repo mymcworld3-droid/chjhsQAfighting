@@ -32,9 +32,7 @@ test('triple-arrow geometry and damage agree between tactical preview and dungeo
 test('pull, backward displacement and selectable side agree between adapters',()=>{
  for(const [id,enemy,first,expected,hero] of [
  ['bow-star-pull',p(10,6),null,p(8,6),origin],
- ['bow-cloud-retreat',p(9,6),null,p(9,6),p(2,6)],
- ['bow-star-side',p(9,6),p(9,5),p(9,4),origin],
- ['bow-star-side',p(9,6),p(9,7),p(9,8),origin]]){
+ ['bow-cloud-retreat',p(9,6),null,p(9,6),p(2,6)]]){
   const s=trial(enemy),out=R.previewCast(s,s.actors[0],sk(id),enemy,first);
   const {map,room}=dungeon(enemy),cast=D.resolveCast(room,'u',map,sk(id),{target:enemy,seq:1,base:100,first});
   assert.deepEqual(cast.enemies[0].position,expected);assert.deepEqual(cast.members.u.position,hero);
@@ -89,12 +87,31 @@ test('group pull gives two-phase damage in both engines',()=>{
  assert.deepEqual(cast.result.hits.map(h=>h.damage),[60,100]);
  assert.deepEqual(cast.enemies[0].position,aim);
 });
-test('side preview shows both validated endpoints; invalid choice rejected',()=>{
- const enemy=p(9,6),s=trial(enemy),skill=sk('bow-star-side');
+test('star bow places a shared gravity core at Manhattan range 3–4, and totem can consume it',()=>{
+ const G=require('../public/cultivation/gravity-weapon-rules.js'),O=require('../public/cultivation/weapon-special-objects.js');
+ const skill=sk('bow-star-side'),aim=p(9,6),enemy=p(10,6),s=trial(enemy);
  const plan=R.skillPreviewPlan(s,s.actors[0],skill);
- assert.ok(plan.byPair['9,5|9,6']);assert.ok(plan.byPair['9,7|9,6']);
- let rejected=false;try{R.previewCast(s,s.actors[0],skill,enemy,p(12,12));}catch(e){rejected=e.status===409;}
- assert.equal(rejected,true);
+ assert.equal(skill.name,'引力星核');assert.equal(skill.kind,'gravity-core');
+ assert.ok(plan.byAim['9,6']);assert.ok(plan.byAim['8,6']);
+ assert.equal(plan.byAim['7,6'],undefined);assert.equal(plan.byAim['10,6'],undefined);
+ const out=R.previewCast(s,s.actors[0],skill,aim);
+ const {room,map}=dungeon(enemy),cast=D.resolveCast(room,'u',map,skill,{target:aim,seq:1,base:100});
+ assert.equal(out.cost,3);assert.equal(cast.result.cost,3);
+ assert.equal(G.core(out.weaponObjects,'u').remainingTriggers,4);
+ assert.equal(G.core(cast.weaponObjects,'u').remainingTriggers,4);
+ assert.equal(G.core(out.weaponObjects,'u').sourceSkillId,'bow-star-side');
+ assert.equal(G.core(cast.weaponObjects,'u').sourceSkillId,'bow-star-side');
+ assert.ok(G.core(O.reconcileEquipment(out.weaponObjects,'u',['bow-star']),'u'));
+ assert.equal(out.hits.reduce((sum,h)=>sum+h.damage,0),cast.result.totalDamage);
+ assert.equal(out.weaponTimeline.segments[0].gravity,'birth');
+ const next=trial(enemy);next.weaponObjects=out.weaponObjects;
+ Object.assign(next.actors[0],{x:7,y:6});
+ const crash=R.previewCast(next,next.actors[0],M.BY_SKILL['gravity-crash'],aim);
+ assert.equal(G.core(crash.weaponObjects,'u'),null);
+ assert.equal(crash.finalPositions.find(a=>a.uid==='u').x,9);
+ const replacement=G.place(out.weaponObjects,{core:p(8,5)},{uid:'u',board:{width:13,height:13,blocked:()=>false},clock:3,level:1});
+ assert.equal(O.owned(replacement,'u','core').length,1);
+ assert.deepEqual(G.core(replacement,'u').position,p(8,5));
 });
 
 test('volley buff queues in both adapters and next owner turn gives discounted bow casts',()=>{
