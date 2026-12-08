@@ -16,7 +16,7 @@ function harness({wide=false,sparringFirst=false,imageRequests=null}={}){
    append(child){this.insertBefore(child,null);}
    insertBefore(child,before){elements.set(child.id,child);child.parentElement=this;const index=before?this.children.indexOf(before):this.children.length;this.children.splice(index,0,child);}
    focus(){}
-   querySelector(selector){if(selector==='[data-atlas-tickets]'&&this.id==='gameplay-dungeon-atlas')return this.ticketSlot||=( {innerHTML:'',dataset:{}} );if(selector==='[data-atlas-resume-slot]'&&this.id==='gameplay-dungeon-atlas')return this.resumeSlot||=({innerHTML:''});return null;}
+   querySelector(selector){if(selector==='[data-wd-preview]'&&this.id==='weapon-dungeons-panel')return this.previewSlot||=({innerHTML:''});if(selector==='[data-atlas-tickets]'&&this.id==='gameplay-dungeon-atlas')return this.ticketSlot||=( {innerHTML:'',dataset:{}} );if(selector==='[data-atlas-resume-slot]'&&this.id==='gameplay-dungeon-atlas')return this.resumeSlot||=({innerHTML:''});return null;}
    querySelectorAll(selector){if(selector==='[data-atlas-progress]'&&this.id==='gameplay-dungeon-atlas')return [this.progressSlot||=({dataset:{atlasProgress:W.ID},innerHTML:''})];return [];}
    getBoundingClientRect(){return {left:0,right:500,top:0,bottom:500};}
  }
@@ -347,9 +347,9 @@ test('forest reward preview displays only bows and actual individual and empty-p
  assert.match(html,/可能獲得 · 僅弓類/);
  assert.match(html,/萬箭靈弓 · 15%/);assert.match(html,/穿雲靈弓 · 10%/);
  assert.doesNotMatch(html,/data-wd-reward-id="(?:sword|body)-/);
- await h.click(2);html=h.dialog().innerHTML;
+ await h.click(2);html=h.dialog().previewSlot.innerHTML;
  assert.match(html,/0% 元嬰武器/);assert.match(html,/20% 金丹武器/);
  assert.match(html,/逐月天弓 · 10%/);assert.match(html,/實際未掉落武器機率 80%/);
- await h.click(5);html=h.dialog().innerHTML;
+ await h.click(5);html=h.dialog().previewSlot.innerHTML;
  assert.match(html,/實際未掉落武器機率 100%/);assert.doesNotMatch(html,/data-wd-reward-id=/);
 });
