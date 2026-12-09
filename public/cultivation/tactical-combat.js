@@ -241,7 +241,15 @@ async function launchMoyuanEncounter(){
 }
 let modalOpen=false,lastTrigger=null,clockOffset=0,deadlineSyncAt=0,introDemo=null;
 let bossIntroSeenRoom='',bossTransitionPending=null,bossBannerTimer=null;
-let dungeonPortal=null;
+let dungeonPortal=null,dungeonCameraOpening=false;
+const dungeonCameraRooms=new Set();
+function newDungeonCamera(next,account){
+  if(!next?.weaponDungeon||next.status!=='active'||next.turn!==1||next.revision!==0||weaponDungeonSelection?.resumeRoomId||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches||!next.actors?.some(a=>a.bot&&a.weaponDungeonLord&&a.hp>0))return false;
+  const key=account+':'+next.id;
+  if(dungeonCameraRooms.has(key))return false;
+  try{if(sessionStorage.getItem('qingyun:dungeon-camera:'+key))return false;sessionStorage.setItem('qingyun:dungeon-camera:'+key,'1');}catch(_){}
+  dungeonCameraRooms.add(key);if(dungeonCameraRooms.size>128)dungeonCameraRooms.delete(dungeonCameraRooms.values().next().value);return true;
+}
 let warmedCombatAudioRoomId='';
 let autoQuizKey='',quizContext=null;
 let sparringAdvanceTimer=null;
@@ -609,7 +617,7 @@ function ensure(){
   $('[data-close]').onclick=close;
   root.addEventListener('click',event=>{
     const b=event.target.closest('button');if(!b||b.disabled)return;
-    if(shenEncounter)return;
+    if(shenEncounter||dungeonCameraOpening)return;
     if(b.closest('.tc-quarter-action')&&Date.now()<wheelIgnoreClickUntil)return;
     if(isSparring()&&b.dataset.choice!==undefined){void sparringAnswer(Number(b.dataset.choice));return;}
     if(isSparring()&&b.hasAttribute('data-sparring-retry')){void showSparringQuestion();return;}
@@ -1385,7 +1393,7 @@ function paint({preserveModal=false}={}){
     });
   }
   // Resume/open through room-state polling also prefetches before any click.
-  if(moyuanEncounter)return;
+  if(moyuanEncounter||dungeonCameraOpening)return;
   if(state.moyuanPending&&!renderer.isSettling&&!modalOpen&&maybeLaunchMoyuan())return;
   if(!modalOpen&&!isSparring())preloadTacticalQuestions();
   if(state.status==='finished'&&!renderer.isSettling&&!modalOpen){if(isSparring())sparringResult();else resultDialog();}
@@ -2582,20 +2590,35 @@ async function enterTrial(e,account){
   const reveal=async()=>{
     const result=await prepared;if(!valid(e,account))return;
     if(result.error)throw result.error;
-    root.hidden=false;accept(result.value.state,++op);$('[data-close]').focus();
+    const next=result.value.state;
+    dungeonCameraOpening=battleChannel==='weapon-dungeon'&&newDungeonCamera(next,account);
+    root.hidden=false;accept(next,++op);
+    if(dungeonCameraOpening){
+      const hero=myActor(),boss=state.actors.find(a=>a.bot&&a.weaponDungeonLord);
+      if(!renderer?.prepareDungeonIntro(hero,boss))dungeonCameraOpening=false;
+      else{root.dataset.dungeonCamera='opening';root.inert=true;}
+    }
+    if(!dungeonCameraOpening)$('[data-close]').focus();
     tutorialEvent('entered');
   };
   try{
     if(battleChannel==='weapon-dungeon')await playDungeonPortal(reveal,{isCurrent:()=>valid(e,account),selection:weaponDungeonSelection});
     else if(typeof window.playStartupCloudCurtain==='function')await window.playStartupCloudCurtain(reveal,{isCurrent:()=>valid(e,account),blockInput:true});
     else await reveal();
+    if(dungeonCameraOpening&&valid(e,account)&&renderer){
+      const battleRenderer=renderer,room=state.id,hero=myActor(),boss=state.actors.find(a=>a.bot&&a.weaponDungeonLord);
+      await battleRenderer.playDungeonIntro(hero,boss,()=>valid(e,account)&&renderer===battleRenderer&&state?.id===room,phase=>{
+        if(phase==='boss'&&valid(e,account))showBossBanner('entry',boss.name);
+      });
+      if(valid(e,account)){bossIntroSeenRoom=room;dungeonCameraOpening=false;root.inert=false;delete root.dataset.dungeonCamera;$('[data-close]').focus();}
+    }
   }catch(error){
     if(!valid(e,account))return;
     root.hidden=false;hideModal();destroyRenderer(); $('[data-title]').textContent=battleChannel==='weapon-dungeon'?'武器副本':'問道試煉';$('[data-turn]').textContent='';
     $('[data-main]').className='tc-main tc-waiting';
     $('[data-main]').innerHTML=`<div><h2>暫時未能進入試煉</h2><p>${esc(error.message)}</p><button type="button" class="tc-primary" data-retry-entry>重新進入</button><button type="button" ${battleChannel==='weapon-dungeon'?'data-weapon-dungeon-menu':'data-exit'}>${battleChannel==='weapon-dungeon'?'返回武器副本':'返回宗門'}</button></div>`;
   }finally{
-    if(valid(e,account)){busy=false;if($('canvas'))paint();schedule();}
+    if(valid(e,account)){dungeonCameraOpening=false;root.inert=false;delete root.dataset.dungeonCamera;busy=false;if($('canvas'))paint();schedule();}
   }
 }
 async function enterDemonDomain(e,account){
@@ -2667,6 +2690,7 @@ function close(){
   removeMoyuanEncounter();removeShenEncounter();
   if(isSparring()){clearTimeout(sparringAdvanceTimer);sparringAdvanceTimer=null;sparringWatchStop?.();sparringWatchStop=null;sparringRefreshQueued=false;sparringPending=null;sparringSyncError=false;sparringRetryAt=0;sparringRetryCount=0;sparringRealtime=false;sparringAbort?.abort();sparringAbort=null;sparringHudObserver?.disconnect();sparringHudObserver=null;loadoutMenuOpen=false;sparringInput=null;sparringRead=false;sparringQuestion=null;sparringRound=0;sparringPrefetchKey=null;state=null;root.querySelector('[data-sparring-vitals]')?.remove();root.style.removeProperty('--sp-quiz-top');}
   removeDungeonPortal();
+  dungeonCameraOpening=false;root.inert=false;delete root.dataset.dungeonCamera;renderer?.cancelDungeonIntro();
   warmedCombatAudioRoomId='';
   const completedFirstStage=mode==='pve'&&state?.trial?.stage===1&&state.status==='finished'&&
     state.winner==='player'&&tutorialStep()===9;

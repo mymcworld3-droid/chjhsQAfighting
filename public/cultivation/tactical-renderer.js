@@ -474,8 +474,42 @@ export class TacticalRenderer{
     this.setHoverPreview(null);
     this.draw();return true;
   }
+  prepareDungeonIntro(hero,boss){
+    if(!hero||!boss||!this.state||this.destroyed||this.reducedMotion.matches)return false;
+    const r=this.canvas.getBoundingClientRect();if(!r.width||!r.height)return false;
+    const view={x:0,y:0,width:this.state.width,height:this.state.height};
+    this.camera=Camera.dungeonIntroFrame(0,r.width,r.height,view,hero,boss).camera;
+    this.canvas.dataset.dungeonCameraPhase='player';this.draw();return true;
+  }
+  playDungeonIntro(hero,boss,isCurrent,onPhase){
+    this.cancelDungeonIntro();
+    if(!hero||!boss||this.destroyed||this.reducedMotion.matches||document.hidden)return Promise.resolve();
+    return new Promise(resolve=>{
+      const room=this.state.id,start=performance.now();let frame=0,finished=false,phase='';
+      const finish=()=>{if(finished)return;finished=true;cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',visibility);this.cancelDungeonIntroRun=null;
+        if(!this.destroyed&&this.state?.id===room){const r=this.canvas.getBoundingClientRect();if(r.width&&r.height)this.camera=Camera.dungeonIntroFrame(Camera.DUNGEON_INTRO_MS,r.width,r.height,{x:0,y:0,width:this.state.width,height:this.state.height},hero,boss).camera;
+          this.canvas.dataset.dungeonCameraPhase='done';this.draw();}
+        resolve();
+      };
+      const visibility=()=>{if(document.hidden)finish();};
+      const tick=now=>{
+        if(finished)return;
+        if(this.destroyed||this.state?.id!==room||!isCurrent()||document.hidden||this.reducedMotion.matches){finish();return;}
+        const elapsed=now-start,r=this.canvas.getBoundingClientRect();
+        if(r.width&&r.height){
+          const sample=Camera.dungeonIntroFrame(elapsed,r.width,r.height,{x:0,y:0,width:this.state.width,height:this.state.height},hero,boss);
+          this.camera=sample.camera;this.canvas.dataset.dungeonCameraPhase=sample.phase;
+          if(phase!==sample.phase){phase=sample.phase;onPhase?.(phase);}
+          this.draw();
+        }
+        if(elapsed>=Camera.DUNGEON_INTRO_MS)finish();else frame=requestAnimationFrame(tick);
+      };
+      this.cancelDungeonIntroRun=finish;document.addEventListener('visibilitychange',visibility);frame=requestAnimationFrame(tick);
+    });
+  }
+  cancelDungeonIntro(){this.cancelDungeonIntroRun?.();}
   resetView(){this.camera=this.state?.demonRealtime?{zoom:Camera.DEMON_ZOOM,fixedZoom:true}:Camera.create();this.focusBeastIndex=0;this.setHoverPreview(null);this.draw();}
-  destroy(){this.destroyed=true;for(const aura of this.focusAuras.values())aura.remove();this.focusAuras.clear();this.canvas.removeEventListener('click',this.onCanvasClick);this.canvas.removeEventListener('keydown',this.onCanvasKeyDown);this.queue=[];this.scene=null;this.realtimeScenes=[];this.realtimeMotion?.clear();this.meteorCraterScenes=[];this.objectiveCues=[];this.touches.clear();this.ambienceLayer=null;this.ambience=null;this.stageKey=null;this.forestViewport=null;clearTimeout(this.ambientTimer);this.ambientTimer=null;this.clearLongPress();this.canvas.removeEventListener('pointerleave',this.onPointerLeave);this.canvas.removeEventListener('contextmenu',this.onContextMenu);this.resize?.disconnect();if(!this.resize)window.removeEventListener('resize',this.refresh);cancelAnimationFrame(this.frame);cancelAnimationFrame(this.gestureFrame);this.gestureFrame=0;document.removeEventListener('visibilitychange',this.refresh);if(this.reducedMotion.removeEventListener)this.reducedMotion.removeEventListener('change',this.refresh);else this.reducedMotion.removeListener?.(this.refresh);for(const img of Object.values(this.images)){img.onload=null;img.onerror=null;}for(const [name,fn]of [['pointerdown',this.onPointerDown],['pointermove',this.onPointerMove],['pointerup',this.onPointerEnd],['pointercancel',this.onPointerEnd],['lostpointercapture',this.onPointerEnd],['wheel',this.onWheel]])this.canvas.removeEventListener(name,fn);}
+  destroy(){this.destroyed=true;this.cancelDungeonIntro();for(const aura of this.focusAuras.values())aura.remove();this.focusAuras.clear();this.canvas.removeEventListener('click',this.onCanvasClick);this.canvas.removeEventListener('keydown',this.onCanvasKeyDown);this.queue=[];this.scene=null;this.realtimeScenes=[];this.realtimeMotion?.clear();this.meteorCraterScenes=[];this.objectiveCues=[];this.touches.clear();this.ambienceLayer=null;this.ambience=null;this.stageKey=null;this.forestViewport=null;clearTimeout(this.ambientTimer);this.ambientTimer=null;this.clearLongPress();this.canvas.removeEventListener('pointerleave',this.onPointerLeave);this.canvas.removeEventListener('contextmenu',this.onContextMenu);this.resize?.disconnect();if(!this.resize)window.removeEventListener('resize',this.refresh);cancelAnimationFrame(this.frame);cancelAnimationFrame(this.gestureFrame);this.gestureFrame=0;document.removeEventListener('visibilitychange',this.refresh);if(this.reducedMotion.removeEventListener)this.reducedMotion.removeEventListener('change',this.refresh);else this.reducedMotion.removeListener?.(this.refresh);for(const img of Object.values(this.images)){img.onload=null;img.onerror=null;}for(const [name,fn]of [['pointerdown',this.onPointerDown],['pointermove',this.onPointerMove],['pointerup',this.onPointerEnd],['pointercancel',this.onPointerEnd],['lostpointercapture',this.onPointerEnd],['wheel',this.onWheel]])this.canvas.removeEventListener(name,fn);}
   sprite(id,sx,sy,sw,sh,x,y,w,h){
     const img=this.images[id];if(!img?.complete||!img.naturalWidth)return false;
     this.ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);return true;

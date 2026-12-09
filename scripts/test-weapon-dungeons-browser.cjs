@@ -219,6 +219,9 @@ async function main(){
   await page.locator('[data-wd-difficulty="0"]').click();
   await page.locator('[data-wd-enter]').click();
   await page.locator('#tactical-combat canvas').waitFor();
+  await page.waitForFunction(()=>document.querySelector('#tactical-combat canvas')?.dataset.dungeonCameraPhase==='boss');
+  assert.equal(await page.locator('#tactical-combat').evaluate(el=>el.inert),true);
+  await page.waitForFunction(()=>document.querySelector('#tactical-combat canvas')?.dataset.dungeonCameraPhase==='done'&&!document.querySelector('#tactical-combat').inert);
   await page.waitForFunction(()=>!document.querySelector('#tactical-combat [data-quiz]').disabled);
   const read=()=>API.state(db,'u1',Date.now(),'weapon-dungeon');
   let room=await read();assert(room.weaponDungeon);assert.equal((await API.state(db,'u1',Date.now(),'pve')).id,ordinary.id);
