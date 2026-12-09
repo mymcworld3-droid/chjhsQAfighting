@@ -18,7 +18,7 @@ test('every major gate preserves earned cultivation, requires explicit target an
  for(const realm of R.PATH_REALMS.slice(1)){
   const isImmortal=realm.id==='path-immortal',before=Gate.status(stats,{},state,isImmortal);
   assert.equal(before.next.id,realm.id);
-  assert.equal(before.ready,undefined);
+  assert.equal(before.next.ready,true,realm.id);
   if(isImmortal)assert.equal(Gate.promote(stats,state,realm.id,false),null);
   const next=Gate.promote(stats,state,realm.id,isImmortal);
   assert.ok(next,realm.id);
@@ -35,4 +35,26 @@ test('cross-tab merge is idempotent and does not emit storage write on unchanged
  l.update('a',null,s);const pending=l.peek('a',s,true);assert.ok(pending);
  l.mergeSeen('a',[pending.id]);const n=writes;l.mergeSeen('a',[pending.id]);assert.equal(writes,n);
  assert.equal(l.peek('a',s,true),null);l.update('b',null,s);assert.ok(l.peek('b',s,true));
+});
+
+test('actual quest transaction serializes competing device display requests and retains account isolation',async()=>{
+ const {questTransaction}=require('../quest-api.cjs').__test;
+ const {fenceRef}=require('../analytics-privacy.cjs');
+ const store=new Map(),clone=v=>structuredClone(v),player=uid=>({uid,stats:{totalScore:19,totalCorrect:1,realmDungeonGateV1:{manualPromotion:true,highestScore:0,reserve:1}},questProgress:{totals:{weaponUpgrade:3}}});
+ store.set('users/a',player('a'));store.set('users/b',player('b'));
+ let queue=Promise.resolve();
+ const db={collection:c=>({doc:id=>c+'/'+id}),runTransaction(fn){
+  const run=queue.then(()=>fn({get:async key=>({exists:store.has(key),data:()=>clone(store.get(key))}),set:(key,value)=>store.set(key,clone(value)),update:(key,value)=>store.set(key,{...store.get(key),...clone(value)})}));
+  queue=run.catch(()=>{});return run;
+ }};
+ const k=id('path-qi-five','path-foundation','ready'),request={kind:'guidance-present',id:k},now=new Date('2026-12-09T08:00:00Z');
+ const results=await Promise.all([questTransaction(db,'a',request,now),questTransaction(db,'a',request,now)]);
+ assert.equal(results.filter(r=>r.reminderGranted).length,1);
+ assert.ok(results.every(r=>r.quests.realmReminderSeen.includes(k)));
+ assert.equal((await questTransaction(db,'b',request,now)).reminderGranted,true);
+ store.set(fenceRef(db,'a'),{blocked:true});
+ assert.equal((await questTransaction(db,'a',request,now)).reminderGranted,undefined);
+ assert.equal((await questTransaction(db,'a',request,now)).reminderAccepted,false);
+ assert.equal(store.get('users/a').stats.totalScore,19);
+ assert.equal(store.get('users/b').stats.totalScore,19);
 });

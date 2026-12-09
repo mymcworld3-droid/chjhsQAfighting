@@ -651,6 +651,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       snapshot.weeklyKey !== window.XianxiaQuestRules.weekKey())) invalidate(); }, 60000);
   window.refreshCultivationQuests = () => refresh(true);
   window.getRealmUserUid = () => getMainUser()?.uid || null;
+  window.getRealmGuidanceAccountEpoch=()=>accountEpoch;
   window.getRealmPromotionGuidance = guidance;
   window.getRealmActionableTasks = actionablePathTasks;
   window.isRealmGuidanceSettlementSafe = safeReminderContext;

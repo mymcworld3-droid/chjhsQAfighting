@@ -200,17 +200,18 @@
     if(guidanceSession?.host===host&&guidanceSession.receiptId===options.receiptId)return true;
     detachGuidance();
     let card=null,event=null,shown=false,frame=0,observer=null,intersection=null,exposure=null,grant=null,asking=false,attempted=null;
-    const owner=options.uid,doc=host.ownerDocument;
+    const owner=options.uid,doc=host.ownerDocument,ownerEpoch=root.getRealmGuidanceAccountEpoch?.();
     const session={host,receiptId:options.receiptId,stop(){
       if(frame)root.cancelAnimationFrame?.(frame);
       observer?.disconnect();intersection?.disconnect();
       for(const name of events)root.removeEventListener(name,schedule);
       root.removeEventListener('online',retry);root.removeEventListener('xiuxian:realm-guidance-updated',retry);
       doc.removeEventListener('visibilitychange',schedule);
+      doc.removeEventListener('scroll',schedule,true);
       card?.remove();
     }};
     const events=['xiuxian:realm-guidance-updated','xiuxian:user-data-ready','xiuxian:user-ready','xiuxian:story-chapter-completed','xiuxian:solo-cultivation-feedback-end','online','resize'];
-    function current(){return guidanceSession===session&&host.isConnected&&options.isCurrent()&&(!root.getRealmUserUid||root.getRealmUserUid()===owner);}
+    function current(){return guidanceSession===session&&host.isConnected&&options.isCurrent()&&(!root.getRealmUserUid||root.getRealmUserUid()===owner)&&(!root.getRealmGuidanceAccountEpoch||root.getRealmGuidanceAccountEpoch()===ownerEpoch)&&!root.analyticsAccountDeletionPending;}
     function removeCard(){intersection?.disconnect();card?.remove();card=null;event=null;}
     function visible(){
       if(!card?.isConnected||doc.hidden)return false;
@@ -283,6 +284,7 @@
     for(const name of events)root.addEventListener(name,schedule);
     root.addEventListener('online',retry);root.addEventListener('xiuxian:realm-guidance-updated',retry);
     doc.addEventListener('visibilitychange',schedule);
+    doc.addEventListener('scroll',schedule,{capture:true,passive:true});
     if(typeof root.MutationObserver==='function'){
       observer=new root.MutationObserver(schedule);
       observer.observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','class']});
