@@ -32,7 +32,8 @@ function metadata(q,user,now){
       if(standard&&standard.subject===subject&&standard.grades.includes(grade))concept=standard.name;
     }
     const normalized=typeof q.q==='string'?q.q.normalize('NFKC').replace(/\s+/g,'').toLowerCase().slice(0,4000):'';
-    return {version:1,subject:subject||null,grade,publisher,chapter,concept,points:K.labels(q,subject).slice(0,8).map(x=>x.name),
+    let qualityHash=null;try{qualityHash=require('./question-quality-analytics.cjs').questionKey(q.q);}catch(_){}
+    return {version:1,qualityHash,subject:subject||null,grade,publisher,chapter,concept,points:K.labels(q,subject).slice(0,8).map(x=>x.name),
       form:forms.includes(meta.question_form)?meta.question_form:null,difficulty:difficulty(q.difficulty||q.adaptive?.difficulty),
       questionHash:normalized?digest(normalized):null,elapsedMs:Number.isSafeInteger(q.createdAtMs)&&q.createdAtMs>0?validMs(now-q.createdAtMs):null};
   }catch(_){return null;}
@@ -89,9 +90,9 @@ function coverage(){
   for(const [file,v] of files){const key=v.grade+'／'+v.subject,r=groups.get(key)||{grade:v.grade,subject:v.subject,groups:0,covered:0,approved:0};r.groups++;const n=counts.get(file)||0;r.covered+=Number(n>0);r.approved+=n;groups.set(key,r);}
   return coverageCache={indexedGroups:files.size,coveredGroups:new Set(approved.values()).size,approvedQuestions:approved.size,rows:[...groups.values()].map(r=>({...r,rate:pct(r.covered,r.groups)}))};
 }
-function summarize(events,{individual=false,filters={}}={}){
+function summarize(events,{individual=false,filters={},invalidHashes=new Set()}={}){
   const verified=events.filter(e=>e.type==='verified_answer'&&typeof e.correct==='boolean');
-  const rows=verified.filter(e=>e.learning?.version===1&&e.uid).sort((a,b)=>stamp(a.at)-stamp(b.at));
+  const rows=verified.filter(e=>e.learning?.version===1&&e.uid&&!invalidHashes.has(e.learning.qualityHash)).sort((a,b)=>stamp(a.at)-stamp(b.at));
   const seen=new Set(),annotated=rows.map(e=>{const q=e.learning.questionHash,key=q?e.uid+':'+q:null,repeat=key?seen.has(key):null;if(key)seen.add(key);return {...e,repeat};});
   const dims=['grade','subject','publisher','chapter','concept','form','difficulty'];
   const f=Object.fromEntries(dims.filter(k=>typeof filters?.[k]==='string'&&filters[k].length<=120&&filters[k]).map(k=>[k,filters[k]]));

@@ -85,6 +85,7 @@ async function claim(db, uid, input, now = Date.now()) {
       claimedAtMs: now,
     };
     tx.set(receiptRef, receipt);
+    require('./economy-analytics.cjs').write(tx,db,uid,completed.date,'vocabulary',{gold:rules.DAILY_REWARD.gold,cultivation:rules.DAILY_REWARD.cultivation},now);
     tx.update(userRef, { 'stats.gold': gold, 'stats.totalScore': totalScore });
     return { ...receipt, gold, totalScore, alreadyClaimed: false };
   });

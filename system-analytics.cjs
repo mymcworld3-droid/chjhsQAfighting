@@ -7,7 +7,7 @@ const maps={api:new Map(),database:new Map(),ai:new Map()};
 const numeric=v=>Number.isSafeInteger(v)&&v>=0?v:0;
 function record(kind,label,ms,status){
  const map=maps[kind];if(!map)return;
- const key=kind==='api'?(FEATURES.has(label)?label:'other-api'):kind==='database'?(['D1','Firebase','unknown'].includes(label)?label:'unknown'):(MODELS.has(label)?label:'other');
+ const key=kind==='api'?(FEATURES.has(label)?label:'other-api'):kind==='database'?(['D1','D1 gateway','Firebase','unknown'].includes(label)?label:'unknown'):(MODELS.has(label)?label:'other');
  const row=map.get(key)||{calls:0,failures:0,clientErrors:0,aborted:0,ms:0,buckets:BUCKETS.map(()=>0),tokenSamples:0,input:0,output:0,thought:0,cached:0,totalTokens:0};
  const elapsed=Math.max(0,Number.isFinite(ms)?ms:0);row.calls++;row.ms+=elapsed;row.failures+=Number(status==='failed'||status>=500);row.clientErrors+=Number(status>=400&&status<500);row.aborted+=Number(status==='aborted');row.buckets[BUCKETS.findIndex(x=>elapsed<=x)]++;map.set(key,row);return row;
 }

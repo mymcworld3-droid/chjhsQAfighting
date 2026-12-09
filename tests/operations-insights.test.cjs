@@ -40,3 +40,17 @@ test('insights route denies unauthenticated and non-admin reads',async()=>{
  const res={code:200,set(){},status(n){this.code=n;return this;},json(){}};
  await routes.get('/api/admin/player-analytics/insights')({get:()=>token,body:{range:7}},res);assert.equal(res.code,code);}
 });
+
+test('quality-confirmed question hashes exclude affected future telemetry without returning hashes',()=>{
+ const rows=Array.from({length:30},(_,i)=>({uid:'private'+i,day,at,type:'verified_answer',correct:false,learning:{version:1,grade:'高中二年級',subject:'數學',difficulty:'hard',points:['數與運算'],questionHash:'question'+i,qualityHash:'invalid'}}));
+ const invalidHashes=new Set(['invalid']);
+ assert.equal(I.report({today,range:7,events:rows,invalidHashes}).learning.rows.length,0);
+ assert.equal(I.report({today,range:7,events:rows,truncated:{quality:true}}).learning.tested,0);
+ assert.equal(require('../learning-analytics.cjs').summarize(rows,{invalidHashes}).covered,null);
+});
+test('D1 gateway monitoring records actual successful and failed invocations',async()=>{
+ const S=require('../system-analytics.cjs'),D=require('../d1-usage.cjs');
+ const ok=D.wrapGateway(async()=>[{meta:{rows_read:1,rows_written:0}}]),fail=D.wrapGateway(async()=>{throw Error('unavailable');});
+ await ok([{sql:'SELECT 1'}]);await assert.rejects(fail([{sql:'SELECT 1'}]));
+ const row=S.snapshot().database.find(x=>x.label==='D1 gateway');assert.equal(row.calls,2);assert.equal(row.failures,1);
+});

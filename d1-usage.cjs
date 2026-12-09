@@ -27,6 +27,7 @@ function wrapGateway(gateway){
     finally{
       const rows=(Array.isArray(result)?result:[]).reduce((a,r)=>({rowsRead:a.rowsRead+(Number(r?.meta?.rows_read)||0),rowsWritten:a.rowsWritten+(Number(r?.meta?.rows_written)||0)}),{rowsRead:0,rowsWritten:0});
       record('gateway','all',{...rows,statements:statements.length,errors:result?0:1,ms:Date.now()-at});
+      require('./system-analytics.cjs').record('database','D1 gateway',Date.now()-at,result?'ok':'failed');
       // Missing meta on a failed request is unknown, not proof of zero billed rows.
       if(result?.some(r=>!Number.isFinite(r?.meta?.rows_read)||!Number.isFinite(r?.meta?.rows_written)))record('gateway-meta-missing');
     }

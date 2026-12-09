@@ -4,7 +4,7 @@ const W=require('./public/cultivation/weapon-dungeon-rules.js');
 const M=require('./public/cultivation/manual-rules.js');
 const DAY=86400000,day=ms=>new Date(ms+28800000).toISOString().slice(0,10);
 const RES=['gold','cultivation','materials','tickets','fragments','artifacts','weapons'];
-const SOURCES=['trial','weaponDungeon','duel','dungeon','raid','quest','meditation','meditationCoop','dismantle','answer','enlightenment','weaponEntry','weaponRefill'];
+const SOURCES=['trial','weaponDungeon','duel','dungeon','raid','quest','meditation','meditationCoop','dismantle','answer','enlightenment','weaponEntry','weaponRefill','vocabulary'];
 const n=v=>Number.isSafeInteger(v)&&v>=0?v:0;
 const signed=v=>Number.isSafeInteger(v)?v:0;
 const sumInventory=v=>Object.values(v&&typeof v==='object'?v:{}).reduce((s,x)=>s+n(x),0);

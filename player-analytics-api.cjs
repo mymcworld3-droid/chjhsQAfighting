@@ -398,12 +398,13 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     for(const [k,v] of cache)if(now-v.at>=120000)cache.delete(k);
     const S=require('./system-analytics.cjs');
     const promise=(async()=>{
-      const [p,d,e,m]=await Promise.all([
+      const [p,d,e,m,q]=await Promise.all([
         S.dbQuery(db,()=>db.collection('playerAnalyticsPlayers').limit(cap).get()),
         S.dbQuery(db,()=>db.collection('playerAnalyticsDaily').where('day','>=',from).limit(LIMIT).get()),
         S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get()),
-        S.dbQuery(db,()=>db.collection('marketListings').where('completedAtMs','>=',Date.parse(from+'T00:00:00+08:00')).limit(cap).get())]);
-      return require('./operations-insights.cjs').report({profiles:p.docs.map(x=>x.data()),days:d.docs.map(x=>x.data()).filter(x=>x.day<=today),events:e.docs.map(x=>x.data()).filter(x=>x.day<=today),listings:m.docs.map(x=>x.data()),process:S.snapshot(),today,range,truncated:{profiles:p.size>=cap,days:d.size>=LIMIT,events:e.size>=LIMIT,listings:m.size>=cap}});
+        S.dbQuery(db,()=>db.collection('marketListings').where('completedAtMs','>=',Date.parse(from+'T00:00:00+08:00')).limit(cap).get()),
+        S.dbQuery(db,()=>db.collection('questionQualityQuestions').where('confirmed','==',true).limit(cap).get())]);
+      return require('./operations-insights.cjs').report({profiles:p.docs.map(x=>x.data()),days:d.docs.map(x=>x.data()).filter(x=>x.day<=today),events:e.docs.map(x=>x.data()).filter(x=>x.day<=today),listings:m.docs.map(x=>x.data()),invalidHashes:new Set(q.docs.map(x=>x.id)),process:S.snapshot(),today,range,truncated:{profiles:p.size>=cap,days:d.size>=LIMIT,events:e.size>=LIMIT,listings:m.size>=cap,quality:q.size>=cap}});
     })();
     cache.set(key,{at:now,promise});
     try{return res.json(await promise);}catch(error){if(cache.get(key)?.promise===promise)cache.delete(key);throw error;}
@@ -423,9 +424,9 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
   }));
   app.post('/api/admin/player-analytics/learning',route(async(req,res,a)=>{
     await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
-    const today=dayOf(new Date()),from=plusDays(today,1-range),s=await a.db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get();
+    const today=dayOf(new Date()),from=plusDays(today,1-range),[s,q]=await Promise.all([a.db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get(),a.db.collection('questionQualityQuestions').where('confirmed','==',true).limit(2000).get()]);
     const events=s.docs.map(x=>x.data()).filter(e=>e.day>=from&&e.day<=today),L=require('./learning-analytics.cjs');
-    res.json({from,to:today,truncated:s.size>=LIMIT,learning:L.summarize(events,{filters:req.body?.filters||{}}),operations:L.operations(events),referenceCoverage:L.coverage(),quality:await require('./question-quality-analytics.cjs').summary(a.db)});
+    res.json({from,to:today,truncated:s.size>=LIMIT||q.size>=2000,learning:L.summarize(events,{filters:req.body?.filters||{},invalidHashes:new Set(q.docs.map(x=>x.id))}),operations:L.operations(events),referenceCoverage:L.coverage(),quality:await require('./question-quality-analytics.cjs').summary(a.db)});
   }));
   app.post('/api/admin/player-analytics/balance',route(async(req,res,a)=>{
     await requireAdmin(req,a);

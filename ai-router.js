@@ -260,6 +260,7 @@ async function requestGeminiGrounding(provider,query,{authorize=()=>false,fetche
  if(permission?.education!==true||permission?.grounding!==true||(purpose==='reference'&&permission?.referenceDiscovery!==true))throw Object.assign(Error('Gemini Grounding authorization unverified'),{code:'gemini-grounding-authorization-unverified',status:503});
  if(provider?.type!=='gemini'||!isLiteModel(provider.model)||typeof provider.key!=='string'||!provider.key||typeof query!=='string'||!query.trim()||query.length>600)throw Object.assign(Error('Invalid Gemini curriculum search'),{code:'invalid-gemini-search',status:400});
  reserveGeminiRequest(provider);
+ const monitorStarted=Date.now();
  try{
   const response=await fetcher('https://generativelanguage.googleapis.com/v1beta/interactions',{
    method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
@@ -272,8 +273,9 @@ async function requestGeminiGrounding(provider,query,{authorize=()=>false,fetche
   try{while(true){const x=await reader.read();if(x.done)break;n+=x.value.byteLength;if(n>512*1024){await reader.cancel();throw Error('Gemini search response too large');}parts.push(Buffer.from(x.value));}}
   finally{reader.releaseLock();}
   const payload=JSON.parse(Buffer.concat(parts,n).toString('utf8'));
+  require('./system-analytics.cjs').aiAttempt(provider.model,Date.now()-monitorStarted,'ok');
   recordAttempt(provider,'success');return payload;
- }catch(e){recordAttempt(provider,'failed',e);throw Object.assign(Error('Gemini curriculum search failed'),{code:'gemini-search-failed',httpStatus:Number(e?.httpStatus)||null,status:502});}
+ }catch(e){require('./system-analytics.cjs').aiAttempt(provider.model,Date.now()-monitorStarted,'failed');recordAttempt(provider,'failed',e);throw Object.assign(Error('Gemini curriculum search failed'),{code:'gemini-search-failed',httpStatus:Number(e?.httpStatus)||null,status:502});}
 }
 
 async function callProvider(provider, prompt, timeoutMs, thinkingLevel) {

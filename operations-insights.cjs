@@ -59,8 +59,8 @@ function stageRows(events){
  if(a.high<30||a.low>90||exit.low>20){const v=JSON.parse(k);output.push({stratum:v.slice(0,6).concat([v[6].map(w=>[M.BY_BOOK[w[0]].name,w[1],w[2]])]),clear:a,exit,direction:a.high<30?'low':a.low>90?'high':'exit'});}}
  return {tested,rows:output.slice(0,40)};
 }
-function learningRows(events){
- const rows=events.filter(e=>e.uid&&e.type==='verified_answer'&&typeof e.correct==='boolean'&&e.learning?.version===1&&e.learning.questionHash&&['easy','medium','hard'].includes(e.learning.difficulty)&&e.learning.grade&&e.learning.subject).sort((a,b)=>stamp(a.at)-stamp(b.at));
+function learningRows(events,invalidHashes=new Set()){
+ const rows=events.filter(e=>e.uid&&e.type==='verified_answer'&&typeof e.correct==='boolean'&&e.learning?.version===1&&!invalidHashes.has(e.learning.qualityHash)&&e.learning.questionHash&&['easy','medium','hard'].includes(e.learning.difficulty)&&e.learning.grade&&e.learning.subject).sort((a,b)=>stamp(a.at)-stamp(b.at));
  const seen=new Map(),groups=new Map();
  for(const e of rows){if(!seen.has(e.uid))seen.set(e.uid,new Set());const hashes=seen.get(e.uid);if(hashes.has(e.learning.questionHash))continue;hashes.add(e.learning.questionHash);
  const l=e.learning;for(const point of (Array.isArray(l.points)?l.points:[]).slice(0,8)){if(!known(point))continue;const k=JSON.stringify([l.grade,l.subject,l.difficulty,point]);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e);}}
@@ -90,7 +90,7 @@ function economic(events,listings,start,end,previousStart){
   const baseline=med(av),recent=med(bv),mad=med(av.map(v=>Math.abs(v-baseline)));
   if(baseline>0&&recent>=2*baseline&&recent>baseline+3*1.4826*mad)rows.push({resource,baseline,recent,baselineDays:av.length,recentDays:bv.length,previousEvents:a.length,currentEvents:b.length});
  }
- const sold=listings.filter(x=>x.status==='sold'&&['material','artifact','recipe'].includes(x.type)&&safeGroup(x.itemId)&&Number.isSafeInteger(x.price)&&x.price>0&&Number.isSafeInteger(x.quantity)&&x.quantity>0&&Number.isSafeInteger(x.completedAtMs)&&x.buyerUid&&x.sellerUid&&x.buyerUid!==x.sellerUid);
+ const sold=listings.filter(x=>x.status==='sold'&&['material','artifact','recipe'].includes(x.type)&&safeGroup(x.itemId)&&Number.isSafeInteger(x.price)&&x.price>0&&Number.isSafeInteger(x.quantity)&&x.quantity>0&&Number.isSafeInteger(x.completedAtMs)&&x.completedAtMs>=0&&x.completedAtMs<=8640000000000000-28800000&&x.buyerUid&&x.sellerUid&&x.buyerUid!==x.sellerUid);
  const groups=grouped(sold,x=>x.type+':'+x.itemId),trades=[];
  for(const [key,xs] of groups){
   const before=xs.filter(x=>{const d=Eng.dayOf(x.completedAtMs);return d>=previousStart&&d<start;}),after=xs.filter(x=>{const d=Eng.dayOf(x.completedAtMs);return d>=start&&d<=end;});
@@ -101,13 +101,13 @@ function economic(events,listings,start,end,previousStart){
  }
  return {resources:rows,trades:trades.slice(0,20)};
 }
-function report({profiles=[],days=[],events=[],listings=[],process={},today,range,truncated={}}){
+function report({profiles=[],days=[],events=[],listings=[],invalidHashes=new Set(),process={},today,range,truncated={}}){
  const end=Eng.shift(today,-1),start=Eng.shift(today,-range),previousStart=Eng.shift(start,-range);
  const inRange=e=>e.day>=start&&e.day<=end,window=events.filter(inRange),d=days.filter(inRange);
  const limited=!!truncated.events||!!truncated.days;
  const active=activity(profiles,days,window,today);
  const empty=()=>({tested:0,rows:[]});
- const weapons=truncated.events?empty():weaponRows(window),stages=truncated.events?empty():stageRows(window),learning=truncated.events?empty():learningRows(window);
+ const weapons=truncated.events?empty():weaponRows(window),stages=truncated.events?empty():stageRows(window),learning=truncated.events||truncated.quality?empty():learningRows(window,invalidHashes);
  const economy=economic(truncated.events?[]:events,truncated.listings?[]:listings,start,end,previousStart);
  const history=Array.from({length:range*2},(_,i)=>{const day=Eng.shift(previousStart,i),ds=days.filter(x=>x.day===day),es=events.filter(x=>x.day===day);const users=new Set(ds.map(x=>x.uid).filter(Boolean)).size;
  const answers=es.filter(x=>x.type==='verified_answer'),gold=es.filter(x=>x.type==='economy_flow'&&Number.isSafeInteger(x.amounts?.gold));

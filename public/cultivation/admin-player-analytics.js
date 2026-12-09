@@ -378,7 +378,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     catch(e){if(seq===learningSeq)root?.replaceChildren(note(e.message));}finally{if(seq===learningSeq)learningBusy=false;}
   }
   const resourceLabels={gold:'金幣／靈石',cultivation:'修為',materials:'材料（件）',tickets:'武器副本券',fragments:'煉器碎片',artifacts:'法寶（件）',weapons:'兵器（把）'};
-  const sourceLabels={trial:'問道試煉',weaponDungeon:'武器副本',duel:'鬥法',dungeon:'多人副本',raid:'團本',quest:'任務',meditation:'閉關',meditationCoop:'好友共修',dismantle:'分解',answer:'答題',enlightenment:'悟道',weaponEntry:'副本入場',weaponRefill:'副本券補發'};
+  const sourceLabels={trial:'問道試煉',weaponDungeon:'武器副本',duel:'鬥法',dungeon:'多人副本',raid:'團本',quest:'任務',meditation:'閉關',meditationCoop:'好友共修',dismantle:'分解',answer:'答題',enlightenment:'悟道',weaponEntry:'副本入場',weaponRefill:'副本券補發',vocabulary:'每日單字'};
   function invalidateOps(){opsSeq++;opsCache.clear();opsBusy.clear();}
   function renderEconomy(root,d){
     root.replaceChildren();root.append(note((d.truncated?'資料達查詢上限，僅為部分樣本。 ':'')+'資源流水只含已接入且提交成功的伺服器交易；未接入的來源不可視為零。資產為當下快照，不隨日期篩選改變。'));
@@ -409,7 +409,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     balanceTable(root,'API 服務效能',['功能','請求','5xx／失敗','4xx','中斷','平均ms','P95上界ms'],p.api.map(r=>[r.label,r.calls,r.failures,r.clientErrors,r.aborted,fmt(r.meanMs),fmt(r.p95Ms)]));
     balanceTable(root,'管理查詢資料庫樣本',['後端','查詢','失敗','平均ms','P95上界ms'],p.database.map(r=>[r.label,r.calls,r.failures,fmt(r.meanMs),fmt(r.p95Ms)]));
     balanceTable(root,'D1 Gateway 實際用量',['分類','呼叫','讀取列','寫入列','SQL敘述','錯誤','耗時ms'],Object.entries(p.d1.counters).filter(([k])=>k.startsWith('gateway')).map(([k,r])=>[k,r.calls,r.rowsRead,r.rowsWritten,r.statements,r.errors,r.ms]));
-    root.append(note('D1 用量依 Gateway 回應 metadata；Firebase 目前僅計管理查詢樣本，非全站計費。'));
+    root.append(note('D1 Gateway 另有實際呼叫延遲及錯誤統計；Firebase 目前僅計管理查詢樣本，非全站計費。'));
     balanceTable(root,'AI 模型用量',['模型','嘗試','失敗','平均ms','Token樣本','輸入','輸出','思考','快取','總Token','設定費率估算USD','實際成本'],p.ai.map(r=>[r.label,r.calls,r.failures,fmt(r.meanMs),r.tokenSamples,r.tokenSamples?r.input:'—',r.tokenSamples?r.output:'—',r.tokenSamples?r.thought:'—',r.tokenSamples?r.cached:'—',r.tokenSamples?r.totalTokens:'—',r.estimatedCostUsd==null?'—':r.estimatedCostUsd.toFixed(6),'未接入帳單']));
     root.append(note('僅在伺服器設定費率且該模型每次嘗試皆有Token資料時估算；不含帳單折扣、搜尋、儲存或稅金。'));
     const o=d.operations.find(x=>x.kind==='generation');if(o)card(grid,'已辨識來源快取命中',ratio(o.cacheHitRate),'分母 '+value(o.cacheDenominator)+' 次');
@@ -455,7 +455,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     balanceTable(root,'資源異常產出',['資源','前期每日中位數','本期每日中位數','前／本期觀測日','本期事件'],d.economy.resources.map(r=>[resourceLabels[r.resource],fmt(r.baseline),fmt(r.recent),r.baselineDays+'／'+r.recentDays,r.currentEvents]));
     balanceTable(root,'市集價格離群（非舞弊判定）',['類別','歷史單價中位數','離群單價中位數','離群筆數','比較筆數'],d.economy.trades.map(r=>[r.category,fmt(r.baseline),fmt(r.observed),r.count,r.reference]));
     balanceTable(root,'題目品質及回報',['觀測項目','數量'],[['生成請求',fmt(d.quality.generatedRequests)],['失敗請求',fmt(d.quality.failedRequests)],...d.quality.reportIssues.map(r=>[r.issue,r.count])]);
-    root.append(note('回報事件不是獨立已確認錯題；出題成功也不等於內容正確。資源變化可能源於新接入事件而非實際通膨。'));
+    root.append(note('新紀錄可排除已由品質系統確認的錯題；舊題雜湊未對應者無法回溯。回報事件不是獨立已確認錯題；出題成功也不等於內容正確。資源變化可能源於新接入事件而非實際通膨。'));
     balanceTable(root,'歷史趨勢（缺樣本不補零）',['日期','活躍玩家','可信作答','金幣淨流水'],d.history.map(r=>[r.day,fmt(r.active),fmt(r.answers),fmt(r.goldNet)]));
   }
   async function loadInsights(){
