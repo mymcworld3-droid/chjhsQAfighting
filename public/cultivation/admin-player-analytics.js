@@ -4,6 +4,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
 (function () {
   'use strict';
   const ID = 'admin-player-analytics';
+  let balanceSeq=0,balanceCache=null,balanceBusy=false,balanceFilters={};
   const STATUS={high:'高活躍',regular:'一般活躍',light:'輕度活躍',risk:'潛在流失',dormant:'沉睡',unknown:'尚無追蹤'};
   let listPage=0,listSeq=0,detailSeq=0,owner=null,selected=null,listLoaded=false;
   let loading = false, queued = false, requestId = 0, loaded = false, range = 7;
@@ -39,6 +40,10 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       '#admin-player-analytics h3{font-size:15px;font-weight:850;color:#f0dab2}',
       '#admin-player-analytics .apa-note{color:#968c7d;line-height:1.65;font-size:11px}',
       '#admin-player-analytics .apa-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}',
+      '#admin-player-analytics .apa-balance-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;margin:8px 0 14px}',
+      '#admin-player-analytics .apa-balance-table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap;text-align:left}',
+      '#admin-player-analytics .apa-balance-table th,#admin-player-analytics .apa-balance-table td{padding:8px;border-bottom:1px solid #40514b}',
+      '#admin-player-analytics .apa-balance-table th{color:#e0ca9c}',
       '#admin-player-analytics .apa-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:12px 0}',
       '#admin-player-analytics .apa-filters input,#admin-player-analytics .apa-filters select{min-width:0;width:100%;box-sizing:border-box;font-size:16px;padding:8px;background:#151e1d;color:#eee;border:1px solid #49655d;border-radius:6px}',
       '#admin-player-analytics .apa-player-list{display:grid;gap:7px;margin:8px 0}',
@@ -114,6 +119,8 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       '<div id="apa-modes" data-analytics-area="modes"></div>',
       '<div id="apa-learning" data-analytics-area="learning"></div>',
       '<div id="apa-battle" data-analytics-area="battle"></div>',
+      '<div id="apa-balance" data-analytics-area="battle"></div>',
+      '<div id="apa-mode-participation" data-analytics-area="modes"></div>',
       '<div id="apa-system" data-analytics-area="system"></div>',
       '<div data-analytics-area="learning"><h4 class="apa-section">最近 7 天有效答題量（舊事件）</h4><div class="apa-chart" id="apa-chart"></div></div>',
       '<div data-analytics-area="engagement"><h4 class="apa-section">最近玩家事件（最多 25 筆）</h4><div class="apa-events" id="apa-events"></div></div>',
@@ -135,9 +142,10 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       range = Number(button.dataset.range);
       panel.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.range) === range)));
       if(selected)void loadDetail(selected);
+      balanceCache=null;balanceSeq++;balanceBusy=false;void loadBalance();
       void load();
     }));
-    panel.querySelector('#apa-refresh').addEventListener('click', () => void load());
+    panel.querySelector('#apa-refresh').addEventListener('click', () => {balanceCache=null;balanceSeq++;balanceBusy=false;void loadBalance();void load();});
     const form=panel.querySelector('#apa-player-filters');
     for(const [key,label] of Object.entries(STATUS)){const option=node('option','',label);option.value=key;form.elements.status.append(option);}
     form.addEventListener('submit',e=>{e.preventDefault();listPage=0;void loadPlayers();});
@@ -157,6 +165,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     panel.hidden=!['overview','players','engagement','modes','learning','battle','system'].includes(area);
     panel.querySelectorAll('[data-analytics-area]').forEach(el=>{el.hidden=el.dataset.analyticsArea!==area;});
     if(area==='players'&&!listLoaded&&isAdmin())void loadPlayers();
+    if(['modes','battle'].includes(area)&&isAdmin())void loadBalance();
   }
   function bars(parent,title,rows){
     parent.append(node('h4','apa-section',title));
@@ -246,8 +255,55 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
   }
   function clearPrivate(){
     const panel=document.getElementById(ID);if(!panel)return;
-    requestId++;listSeq++;detailSeq++;loaded=false;listLoaded=false;listPage=0;selected=null;
+    requestId++;listSeq++;detailSeq++;balanceSeq++;balanceCache=null;balanceBusy=false;balanceFilters={};loaded=false;listLoaded=false;listPage=0;selected=null;
     panel.remove();owner=null;
+  }
+  function balanceTable(parent,title,headers,rows){
+    parent.append(node('h4','apa-section',title));
+    if(!rows.length){parent.append(note('尚無符合條件的可信樣本。'));return;}
+    const wrap=node('div','apa-balance-scroll'),table=node('table','apa-balance-table'),head=node('thead'),tr=node('tr');
+    headers.forEach(h=>{const th=node('th','',h);th.scope='col';tr.append(th);});head.append(tr);table.append(head);
+    const body=node('tbody');for(const row of rows){const tr=node('tr');row.forEach(x=>tr.append(node('td','',x==null?'—':x)));body.append(tr);}
+    table.append(body);wrap.append(table);parent.append(wrap);
+  }
+  const fmt=n=>n==null?'—':value(n);
+  const powerLabel=k=>({fair:'公平',free:'自由',turnBased:'回合制',realtime:'即時'})[k]||k||'—';
+  function renderBalance(d){
+    const root=document.getElementById('apa-balance'),modes=document.getElementById('apa-mode-participation');if(!root||!modes)return;
+    root.replaceChildren();modes.replaceChildren();
+    const msg=d.truncated?'資料達查詢上限；以下為部分樣本。':'來源：已提交的伺服器事件；不補算歷史。';
+    modes.append(note(msg+' 分母為期間有活動或可信事件的不同帳號；各玩法可重疊。'));
+    balanceTable(modes,'玩法參與（已接入）',['玩法','玩家數','參與率','可信作答','結算人次','退出'],d.modes.filter(r=>r.participants>0).map(r=>[r.label,r.participants,ratio(r.rate),r.answers,r.battles,r.exits]));
+    root.append(note(msg+' 現有武器庫存為當下快照，不受歷史戰鬥篩選。'));
+    const grid=node('div','apa-grid');root.append(grid);card(grid,'有詳細戰鬥樣本',value(d.coverage.selected),'全期間 '+value(d.coverage.enriched)+' 人次');card(grid,'有技能追蹤樣本',value(d.coverage.skills),'未完整技能分組 '+value(d.coverage.partial)+' 人次');card(grid,'武器庫存涵蓋',value(d.inventoryAccounts),'帳號 '+value(d.accounts)+' 人');
+    const form=node('form','apa-filters'),labels={mode:'玩法',realm:'境界',dungeon:'副本',difficulty:'難度索引',stage:'關卡',powerMode:'切磋戰力模式',level:'武器等級',stars:'武器星級'};
+    for(const [k,label] of Object.entries(labels)){const select=node('select');select.name=k;select.setAttribute('aria-label',label);const all=node('option','','所有'+label);all.value='';select.append(all);
+      for(const v of d.options[k]||[]){const o=node('option','',k==='mode'?(MODES[v]||v):k==='powerMode'?powerLabel(v):v);o.value=v;select.append(o);}
+      select.value=d.filters[k]||'';form.append(select);}
+    const submit=node('button','','套用戰鬥篩選');submit.type='submit';form.append(submit);
+    form.addEventListener('submit',e=>{e.preventDefault();balanceFilters=Object.fromEntries(new FormData(form));balanceCache=null;balanceBusy=false;balanceSeq++;void loadBalance();});
+    root.append(form);
+    balanceTable(root,'武器持有、裝備及戰鬥表現',['武器','持有數／率','裝備數／持有率','結算裝備人次','勝率','技能使用人次／率','樣本提示'],d.weapons.map(w=>[w.name,w.owned+'／'+ratio(w.ownershipRate),w.equipped+'／'+ratio(w.equipRate),w.settled,ratio(w.winRate),w.usedBattles+'／'+ratio(w.useRate),w.sampleWarning?'少於30筆':'僅描述統計']));
+    root.append(note('勝率依結算時裝備計算，同場兩把武器均可計入，不代表單一武器造成勝負。使用率分母為有技能追蹤的篩選樣本。'));
+    balanceTable(root,'技能施放與傷害',['技能','施放','立即造成傷害或吸收護盾的施放比例','命中次數','實扣HP','護盾吸收','每次施放平均HP傷害','消耗體力'],d.skills.map(s=>[s.name,s.casts,ratio(s.damageCastRate),s.hits,s.damage,s.absorbed,fmt(s.damagePerCast),s.stamina]));
+    root.append(note('命中比例只計立即生命／護盾傷害；純輔助、延遲及控場技能不可直接比較。延遲傷害另累計於傷害量；數字為實際扣血而非技能倍率。'));
+    balanceTable(root,'關卡與難度 · 已結算或退出樣本',['玩法','副本','難度','關卡','結束樣本','通關／勝率','失敗率','退出率','平均勝利秒數','重試樣本','平均體力'],d.stages.map(s=>[MODES[s.mode]||s.mode,s.dungeon,s.difficulty,s.stage,s.attempts,ratio(s.clearRate),ratio(s.lossRate),ratio(s.exitRate),fmt(s.clearSeconds),s.retryObserved?s.retries+'／'+s.retryObserved:'—',fmt(s.meanStamina)]));
+    root.append(note('未結束的戰鬥不在分母；重試為已識別的問道試煉重試，不是全玩法重試數。'));
+    balanceTable(root,'敵人造成的實際傷害',['敵人種類 ID','命中','總扣血','每次平均扣血','致死次數'],d.enemies.map(r=>[r.id,r.hits,r.damage,fmt(r.damagePerHit),r.deaths]));
+    balanceTable(root,'死亡原因',['原因','玩家人次'],d.causes.map(r=>[r.cause==='hazard'?'陣眼危害':r.cause==='opponent'?'對手':r.cause,r.count]));
+    balanceTable(root,'切磋配對 · 戰力差距',['戰力模式','戰鬥模式','參戰人次','平均攻擊比','平均生命比','任一戰力差距≥1.5倍比例','平手率'],d.pairs.map(r=>[powerLabel(r.powerMode),powerLabel(r.battleMode),r.participants,fmt(r.meanAttackRatio),fmt(r.meanHpRatio),ratio(r.gapRate),ratio(r.drawRate)]));
+    root.append(note('戰力差距為較大值除以較小值；此指標不等於配對等待時間或技術實力。'));
+  }
+  async function loadBalance(){
+    const area=document.getElementById('page-admin')?.dataset.adminArea;
+    if(!['modes','battle'].includes(area)||!isAdmin()||balanceBusy)return;
+    if(balanceCache){renderBalance(balanceCache);return;}
+    const seq=++balanceSeq;balanceBusy=true;
+    const target=document.getElementById(area==='battle'?'apa-balance':'apa-mode-participation');
+    target?.replaceChildren(note('讀取可信戰鬥樣本…'));
+    try{const data=await adminPost('balance',{range,filters:balanceFilters});if(seq!==balanceSeq||!isAdmin())return;balanceCache=data;renderBalance(data);}
+    catch(e){if(seq===balanceSeq)target?.replaceChildren(note(e.message));}
+    finally{if(seq===balanceSeq)balanceBusy=false;}
   }
   function renderOverview(data,panel){
     const o=data.overview;if(!o)return;

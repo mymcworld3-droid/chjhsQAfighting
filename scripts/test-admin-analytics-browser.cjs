@@ -27,6 +27,7 @@ const server=http.createServer(async(req,res)=>{
     const input=JSON.parse(body||'{}');calls.push({p,input});
     if(p.endsWith('/players'))return send({...E.queryPlayers(E.playerRows({accounts:[user],profiles:[profile],days,today:day}),input),truncated:false});
     if(p.endsWith('/player'))return send(E.details({user,profile,days,events:samples,now:now.getTime(),range:input.range,truncated:false}));
+    if(p.endsWith('/balance'))return send(require('../combat-balance.cjs').report({accounts:[user.uid],manuals:[],days,events:samples,from:day,to:day,filters:input.filters}));
     if(p.endsWith('/online'))return send({online:1,asOf:now.toISOString(),truncated:false});
     return send(buildReport({visitors:[],players:[profile],days,events:samples,samples,accounts:[user],now,range:input.range,truncated:false}));
   }
@@ -65,6 +66,19 @@ async function run(engine,name,origin){
     for(const width of [320,390,768,1280]){
       await page.setViewportSize({width,height:844});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no page-wide overflow at '+width);
+    }
+    assert.equal(calls.filter(x=>x.p.endsWith('/balance')).length,0,'balance is lazy');
+    await page.locator('button[data-area="battle"]').click();
+    await page.locator('#apa-balance form').waitFor();
+    assert.match(await page.locator('#apa-balance').innerText(),/武器持有、裝備及戰鬥表現/);
+    await page.locator('#apa-balance form button').click();
+    await page.locator('#apa-balance form').waitFor();
+    await page.locator('button[data-area="modes"]').click();
+    await page.locator('#apa-mode-participation table').waitFor();
+    assert.match(await page.locator('#apa-mode-participation').innerText(),/問道試煉/);
+    for(const width of [320,390,768,1280]){
+      await page.setViewportSize({width,height:844});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'balance overflow at '+width);
     }
     await page.evaluate(()=>window.logoutFixture());
     await page.locator('#admin-player-analytics').waitFor({state:'detached'});

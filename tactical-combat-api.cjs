@@ -74,7 +74,7 @@ function ensureIntroductions(s,uid,pointer){
 }
 function snapshot(s,uid){
   if(!s)return null;member(s,uid);
-  const out=disarm(copy(s));delete out.pending;delete out.reviews;delete out.receipts;delete out.answerStamina;delete out.questionRefunds;
+  const out=disarm(copy(s));delete out.analyticsCombat;delete out.pending;delete out.reviews;delete out.receipts;delete out.answerStamina;delete out.questionRefunds;
   // Only the requesting player's manual progress and loot are public.
   delete out.manualApplied;delete out.manualAppliedExp;delete out.manualClearEligible;
   if(out.manualExp)out.manualExp=out.manualExp[uid]?{[uid]:out.manualExp[uid]}:{};
@@ -585,7 +585,10 @@ async function settle(tx,db,s,userOverrides={}){
       patch['stats.battleMatches']=Rules.num(u.stats?.battleMatches)+1;
       const field=reward.win?'battleWins':reward.draw?'battleDraws':'battleLosses';patch['stats.'+field]=Rules.num(u.stats?.[field])+1;
     }
-    if(['hp','objective','timeout','time-limit'].includes(s.finishReason)&&s.winner!=null) require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,a.uid,s.id,s.weaponDungeon?'weaponDungeon':s.mode==='pve'?'trial':'duel','verified_battle',s.winner===a.team?'win':s.winner==='draw'?'draw':'loss',s.updatedAtMs);
+    const analytics=require('./player-analytics-api.cjs'),mode=s.weaponDungeon?'weaponDungeon':s.mode==='pve'?'trial':'duel';
+    const balance=require('./combat-balance.cjs').tacticalSummary(s,a);
+    if(['hp','objective','timeout','time-limit'].includes(s.finishReason)&&s.winner!=null) analytics.writeVerifiedSample(tx,db,a.uid,s.id,mode,'verified_battle',s.winner===a.team?'win':s.winner==='draw'?'draw':'loss',s.updatedAtMs,balance);
+    else if(s.finishReason==='forfeit'&&balance)analytics.writeVerifiedSample(tx,db,a.uid,s.id,mode,'verified_exit','exit',s.updatedAtMs,balance);
     if(Object.keys(patch).length){tx.update(db.collection('users').doc(a.uid),patch);updates[a.uid]=patchedUser(u,patch);}
   });
   return updates;
@@ -713,6 +716,8 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       s.actors[0].baseAtk=a.baseAtk;s.actors[0].baseMaxHp=a.baseMaxHp;s.actors[0].trainingAccessScore=a.trainingAccessScore;
     }
     if(s.mode==='pvp'&&s.actors.length===2){const p=s.actors.find(p=>p.uid===uid);p.baseAtk=a.baseAtk;p.baseMaxHp=a.baseMaxHp;p.trainingAccessScore=a.trainingAccessScore;}
+    if(!s.analyticsCombat)s.analyticsCombat={version:1,startedAtMs:now,players:{},retry:!!(mode==='pve'&&!weapon&&prior?.trial?.seed===campaign.seed&&prior?.trial?.stage===campaign.stage&&prior?.winner!=='player')};
+    if(s.mode==='pvp'&&s.status==='active')s.analyticsCombat.startedAtMs=now;
     ensureIntroductions(s,uid,pointer);
     if(prior?.status==='waiting'&&prior.id!==s.id)tx.set(db.collection(ROOMS).doc(prior.id),Rules.forfeit(prior,uid,now));
     tx.set(db.collection(ROOMS).doc(s.id),s);tx.set(pointerRef,{...pointer,roomId:s.id,roomIds:{...roomIds,[channel]:s.id},...(mode==='pve'&&!weapon?{trial:campaign}:{}),

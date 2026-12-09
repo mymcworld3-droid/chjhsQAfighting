@@ -1036,6 +1036,20 @@
     const prior=s.manualClearEligible[a.uid];
     s.manualClearEligible[a.uid]=Array.isArray(prior)?prior.filter(id=>equipped.includes(id)):equipped;
   }
+  // Optional server-created counters, carried inside the existing room commit.
+  // Preview clients never send these values back to the server.
+  function combatTelemetry(s,a){
+    if(!s.analyticsCombat||a.bot)return null;
+    return s.analyticsCombat.players[a.uid]||=( {skills:{},enemies:{},damage:0,taken:0,deathCause:null,stamina:0} );
+  }
+  function telemetrySkill(s,a,id){
+    const p=combatTelemetry(s,a),skill=manuals()?.BY_SKILL?.[id];
+    if(!p||!skill)return null;
+    const level=a.manualSkillLevels?.[id]||1,stars=a.manualRefinements?.[skill.manualId]||0;
+    const key=id+'_'+level+'_'+stars;
+    if(!p.skills[key]&&Object.keys(p.skills).length>=48){p.partial=true;return null;}
+    return p.skills[key]||=( {id,weapon:skill.manualId,level,stars,casts:0,damagingCasts:0,hits:0,damage:0,absorbed:0,stamina:0} );
+  }
   function damage(s,source,target,raw,opts={}){
     if(!alive(source)||!alive(target))return 0;
     if(s.objective?.stage5Rescue&&s.objective.type==='escape'&&s.objective.rescueReady)return 0;
@@ -1051,6 +1065,14 @@
     const firstBar=s.objective?.stage5Rescue===true&&s.objective.type==='boss'&&s.objective.bossUid===target.uid&&target.boss;
     const escapeHit=source.bot&&!target.bot&&s.objective?.stage5Rescue===true&&s.objective.type==='escape';
     const dealt=Math.min(escapeHit?Math.max(0,target.hp-1):target.hp,amount);target.hp-=dealt;
+    if(s.analyticsCombat){
+      const from=combatTelemetry(s,source),to=combatTelemetry(s,target),skill=telemetrySkill(s,source,opts.skill);
+      if(from)from.damage+=dealt;
+      if(skill){skill.damage+=dealt;skill.absorbed+=absorbed;if(dealt>0||absorbed>0)skill.hits++;}
+      if(to){to.taken+=dealt;if(target.hp<=0)to.deathCause=source.bot?'enemy:'+source.species:'opponent';
+        if(source.bot){const key=String(source.species),row=to.enemies[key]||=( {damage:0,hits:0,deaths:0} );
+          row.damage+=dealt;if(dealt>0)row.hits++;if(target.hp<=0)row.deaths++;}}
+    }
     if(escapeHit&&amount>0&&target.hp<=Math.max(1,Math.floor(target.maxHp*.10)))s.objective.rescueReady=true;
     if(opts.weaponHit)opts.weaponHit.records.push({uid:target.uid,rayId:opts.weaponHit.rayId,damage:dealt,absorbed,
       cell:opts.reflected?point(target):opts.weaponHit.cell});
@@ -1500,6 +1522,12 @@
   // Compatibility for old saves: old cooldown timestamps cannot prevent casting.
   function cooldownUntil(){return 0;}
   function cast(s,a,sk,p,preview=false,first=null){
+    const t=preview?null:telemetrySkill(s,a,sk.id),before=t?.hits||0;
+    const result=castTracked(s,a,sk,p,preview,first);
+    if(t&&t.hits>before)t.damagingCasts++;
+    return result;
+  }
+  function castTracked(s,a,sk,p,preview=false,first=null){
     const needs=mirror()?.supports(sk)||(!bell()?.supports(sk)&&mirror()?.canCopy(sk)&&mirror().active(s.weaponObjects,a.uid));
     if(!needs)return castInternal(s,a,sk,p,preview,first);
     const frame={events:[],layer:1,avatar:false};mirrorFrames.set(s,frame);
@@ -1578,6 +1606,7 @@
   }
   function castInternal(s,a,sk,p,preview=false,first=null){
     validateSkill(s,a,sk,p,{geometryOnly:preview,first});const cost=techniqueCost(a,sk,s);a.stamina-=cost;a.attacks++;
+    if(!preview){const p=combatTelemetry(s,a),t=telemetrySkill(s,a,sk.id);if(p)p.stamina+=cost;if(t){t.casts++;t.stamina+=cost;}}
     if(s.pveMetrics){s.pveMetrics.staminaSpent+=cost;if(sk.manualId)s.pveMetrics.manualCasts[sk.id]=(s.pveMetrics.manualCasts[sk.id]||0)+1;}
     if(bow()?.supports(sk)){castBow(s,a,sk,p,first);return;}
     const fixedTarget=sealAt(s,p);
@@ -2381,6 +2410,7 @@
       const hero=s.actors[0],escapeAtStart=s.objective?.stage5Rescue===true&&s.objective.type==='escape';
       if(s.trial?.layoutVersion===4&&s.objective?.type==='sealing'&&s.objective.hazards?.some(p=>key(p)===key(hero))){
         const hit=Math.min(hero.hp,Math.max(1,Math.round(hero.maxHp*SEAL_TYPES.hazard.maxHpDamageRatio)));hero.hp-=hit;
+         const telemetry=combatTelemetry(s,hero);if(telemetry){telemetry.taken+=hit;if(hero.hp<=0)telemetry.deathCause='hazard';}
         log(s,'妖煞陣爆發 −'+hit,'damage',{target:hero.uid,damage:hit,animation:{kind:'damage',changes:[appearance(hero)],numbers:[{uid:hero.uid,damage:hit}]}});
       }
       gravityRound(s,2*s.turn+1);
@@ -2546,10 +2576,12 @@
         if(moved.route.length<2)fail('體力不足以穿越箭陣');
         a.slow=0;
         if(s.pveMetrics)s.pveMetrics.staminaSpent+=moved.cost;
+        const telemetry=combatTelemetry(s,a);if(telemetry)telemetry.stamina+=moved.cost;
         log(s,a.name+'移動 '+(moved.route.length-1)+' 格，消耗 '+moved.cost+' 體力','info',{actor:a.uid,animation:{kind:'update',changes:[appearance(a)]}});
       }else{
         a.stamina-=cost;a.x=p.x;a.y=p.y;a.slow=0;
         if(s.pveMetrics)s.pveMetrics.staminaSpent+=cost;
+        const telemetry=combatTelemetry(s,a);if(telemetry)telemetry.stamina+=cost;
         log(s,a.name+'移動 '+(route.length-1)+' 格，消耗 '+cost+' 體力','move',{actor:a.uid,path:route,animation:{kind:'move',style:'walk',changes:[appearance(a)]}});
       }
     }else if(command.type==='skill'){

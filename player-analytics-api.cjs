@@ -215,13 +215,13 @@ async function recordDungeonPhase(db,uid,receipt,phase,now=new Date()){
   });
 }
 // Server-only immutable projection of an already guarded gameplay transaction.
-function writeVerifiedSample(tx,db,uid,receipt,mode,kind,result,atMs) {
+function writeVerifiedSample(tx,db,uid,receipt,mode,kind,result,atMs,balance=null) {
   if (!['trial','weaponDungeon','sparring','dungeon','duel','enlightenment'].includes(mode) ||
       !Number.isSafeInteger(atMs)||atMs<0 ||
-      !(kind==='verified_answer'?typeof result==='boolean':kind==='verified_battle'&&['win','loss','draw'].includes(result))) return;
+      !(kind==='verified_answer'?typeof result==='boolean':(kind==='verified_battle'&&['win','loss','draw'].includes(result)||kind==='verified_exit'&&result==='exit'))) return;
   const at=new Date(atMs),id=crypto.createHash('sha256').update(JSON.stringify(['analytics-v2',kind,mode,uid,receipt])).digest('hex');
   tx.set(db.collection('playerAnalyticsEvents').doc(id),{uid,day:dayOf(at),type:kind,mode,
-    ...(kind==='verified_answer'?{correct:result}:{outcome:result}),at,expireAt:new Date(atMs+90*DAY_MS)});
+    ...(kind==='verified_answer'?{correct:result}:{outcome:result}),...(balance&&kind!=='verified_answer'?{balance}:{}),at,expireAt:new Date(atMs+90*DAY_MS)});
 }
 function overview({days,samples=[],accounts=null,now,range,truncated=false}) {
   const today=dayOf(now),start=plusDays(today,1-range),month=plusDays(today,-29);
@@ -386,6 +386,13 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     if(snap.data()?.isAdmin!==true)throw httpError(403,'沒有管理員權限。');
     return uid;
   }
+  app.post('/api/admin/player-analytics/balance',route(async(req,res,a)=>{
+    await requireAdmin(req,a);
+    const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
+    const now=new Date(),today=dayOf(now),start=plusDays(today,1-range),cap=2000;
+    const [u,m,d,e]=await Promise.all([a.db.collection('users').limit(cap).get(),a.db.collection('tacticalManuals').limit(cap).get(),a.db.collection('playerAnalyticsDaily').where('day','>=',start).limit(LIMIT).get(),a.db.collection('playerAnalyticsEvents').where('day','>=',start).limit(LIMIT).get()]);
+    res.json(require('./combat-balance.cjs').report({accounts:u.docs.map(x=>x.id),manuals:m.docs.map(x=>({uid:x.id,raw:x.data()})),days:d.docs.map(x=>x.data()),events:e.docs.map(x=>x.data()).filter(x=>x.day>=start&&x.day<=today),from:start,to:today,truncated:[u,m].some(x=>x.size>=cap)||[d,e].some(x=>x.size>=LIMIT),filters:req.body?.filters||{}}));
+  }));
   app.post('/api/admin/player-analytics/players',route(async(req,res,a)=>{
     await requireAdmin(req,a);
     const input=req.body||{},today=dayOf(new Date()),cap=2000;
