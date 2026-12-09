@@ -15,6 +15,22 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   // written into the legacy player document (which is also saved by gameplay).
   let serverSnapshot = null, confirmedRevision=-1, accountEpoch=0, previousGuidance=null;
   let guidanceLedger=null;
+  const reminderOutbox=new Map(),reminderSending=new Set();
+  function outboxKey(uid){return 'qingyun:realm-reminder-outbox:v1:'+uid;}
+  function queuedAcks(uid){if(!reminderOutbox.has(uid)){let ids=[];try{ids=JSON.parse(window.localStorage?.getItem(outboxKey(uid))||'[]');}catch(_){}reminderOutbox.set(uid,new Set(Array.isArray(ids)?ids.filter(id=>typeof id==='string'&&id.length<=256).slice(0,300):[]));}return reminderOutbox.get(uid);}
+  function saveAcks(uid){try{window.localStorage?.setItem(outboxKey(uid),JSON.stringify([...queuedAcks(uid)]));}catch(_){} }
+  async function flushReminderAcks(uid){
+    if(!uid||uid!==getMainUser()?.uid||reminderSending.has(uid)||window.analyticsAccountDeletionPending)return;
+    const epoch=accountEpoch;reminderSending.add(uid);
+    try{for(const id of [...queuedAcks(uid)]){
+      if(getMainUser()?.uid!==uid||accountEpoch!==epoch||window.analyticsAccountDeletionPending)break;
+      const result=await request('/api/quests/claim',{kind:'guidance-ack',id});
+      if(getMainUser()?.uid!==uid||accountEpoch!==epoch)break;
+      // An invalid or obsolete gate is not retried indefinitely. Network errors retain the outbox.
+      queuedAcks(uid).delete(id);saveAcks(uid);
+      reminderLedger().mergeSeen(uid,result.quests?.realmReminderSeen);
+    }}catch(_){}finally{reminderSending.delete(uid);}
+  }
   function guidance(){
     return window.QARealmGuidance.select(serverSnapshot,{uid:getMainUser()?.uid,owner:account,fresh:confirmedRevision===revision,promoting});
   }
@@ -32,13 +48,15 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     projectClaims();
     const current=guidance();
     if(current.kind!=='unknown'&&current.kind!=='promoting'){
+      reminderLedger().mergeSeen(account,value?.realmReminderSeen);
       reminderLedger().update(account,previousGuidance,current);
+      if(value?.realmReminderSeen&&queuedAcks(account).size)void flushReminderAcks(account);
       previousGuidance=current;
     }
   }
   function safeReminderContext(host){
     if(document.hidden||window.isXiuxianBattleBusy?.()||window.isSoloCultivationFeedbackActive?.()||
-      document.querySelector?.('#xiuxian-story-layer,#story-modal:not([hidden]),#realm-breakthrough-feedback,#battle-result-overlay:not([hidden])'))return false;
+      document.querySelector?.('#xiuxian-story-layer,#story-modal:not([hidden]),#realm-breakthrough-feedback,#battle-result-overlay:not([hidden]),#newbie-tutorial-layer'))return false;
     const opportunity=document.querySelector?.('#opportunity-overlay');
     const confirmedOpportunity=!!(opportunity&&host&&opportunity.contains(host)&&host.closest?.('[data-realm-confirmed-settlement]'));
     if(opportunity&&!confirmedOpportunity)return false;
@@ -54,7 +72,11 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     return !host||host.isConnected===true;
   }
   function peekGuidanceReminder(safe=false,host){return reminderLedger().peek(getMainUser()?.uid,guidance(),safe&&safeReminderContext(host));}
-  function acknowledgeGuidanceReminder(id,safe=false,host){return reminderLedger().acknowledge(getMainUser()?.uid,guidance(),id,safe&&safeReminderContext(host));}
+  function acknowledgeGuidanceReminder(id,safe=false,host){
+    const uid=getMainUser()?.uid;
+    if(!reminderLedger().acknowledge(uid,guidance(),id,safe&&safeReminderContext(host)))return false;
+    queuedAcks(uid).add(id);saveAcks(uid);void flushReminderAcks(uid);return true;
+  }
   const pendingClaims = new Map();
   const claimKey = (kind,q,period) => JSON.stringify([kind,q.id,period,!!q.supplemental]);
   function optimisticSnapshot(base, pending) {
@@ -614,6 +636,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   setInterval(() => { if (snapshot && (snapshot.date !== window.XianxiaQuestRules.dateKey() ||
       snapshot.weeklyKey !== window.XianxiaQuestRules.weekKey())) invalidate(); }, 60000);
   window.refreshCultivationQuests = () => refresh(true);
+  window.getRealmUserUid = () => getMainUser()?.uid || null;
   window.getRealmPromotionGuidance = guidance;
   window.getRealmActionableTasks = actionablePathTasks;
   window.isRealmGuidanceSettlementSafe = safeReminderContext;

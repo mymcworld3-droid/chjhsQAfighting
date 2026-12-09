@@ -89,7 +89,13 @@
       }
       save(uid,v);return true;
     }
-    return Object.freeze({update,peek,acknowledge});
+    function mergeSeen(uid,ids){
+      if(!uid||!Array.isArray(ids))return;
+      const v=load(uid);
+      for(const id of ids)if(typeof id==='string'&&id.length<=256){v.seen.add(id);v.pending.delete(id);}
+      save(uid,v);
+    }
+    return Object.freeze({update,peek,acknowledge,mergeSeen});
   }
   // Only actionable rows from the same fresh server snapshot. Do not derive
   // tasks from unlocked UI, reward receipts, or a guessed next realm.

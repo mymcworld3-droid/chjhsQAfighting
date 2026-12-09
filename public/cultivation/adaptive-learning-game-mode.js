@@ -32,7 +32,7 @@ export async function openAdaptiveSolo(){
    onConfirmedReward:(host,id)=>{
     if(!active()||!id)return;
     host.setAttribute('data-realm-confirmed-settlement','');
-    globalThis.QARewardPresentation?.attachGuidance?.(host,{uid:owner,receiptId:'adaptive:'+id,isCurrent:()=>active()&&host.isConnected&&host.hasAttribute('data-realm-confirmed-settlement')});
+    globalThis.QARewardPresentation?.attachGuidance?.(host,{uid:owner,receiptId:'adaptive:'+id,isCurrent:()=>active()&&host.isConnected&&host.hasAttribute('data-realm-confirmed-settlement'),beforeNavigate:()=>{if(!active())return false;closeAdaptiveSolo();return true;}});
    },
    onReceiptEnd:host=>{globalThis.QARewardPresentation?.detachGuidance?.(host);host.removeAttribute('data-realm-confirmed-settlement');}
   });};

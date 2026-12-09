@@ -1770,6 +1770,12 @@ class DungeonMapView{
         this.enemyReactionScenes.delete(this.enemyReactionScenes.keys().next().value);
     }
     this.room=room;
+    if(this.canvas){
+      // Latest confirmed input and bounded queued visual keys help isolate a lost stream from a stalled painter.
+      this.canvas.dataset.roomRevision=String(room.revision);
+      this.canvas.dataset.skillReceipts=JSON.stringify(Object.entries(room.members||{}).map(([uid,m])=>[uid,m.lastSkill?.seq||0,m.lastSkill?.skillId||'']));
+      this.canvas.dataset.queuedVisuals=JSON.stringify([...this.visualScenes.keys()]);
+    }
     if(room.status==='assembled'){
       this.ensureCharacterSprites(room);
       void globalThis.QAContextualAssets?.warmImages(

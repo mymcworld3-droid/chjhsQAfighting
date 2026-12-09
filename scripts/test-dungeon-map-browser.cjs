@@ -634,6 +634,15 @@ async function main(){
           await inner.waitFor({timeout:15000});
         }catch(error){console.error('[Dungeon bow equipment diagnostics]',engine,sk.id,await a.page.evaluate(()=>({wheel:document.querySelector('[data-dm-wheel]')?.innerText,visibility:document.visibilityState})),errors);throw error;}
         finally{clearInterval(setupPulse);}
+        // Both clients must receive the prerequisite snapshot, not just the caster's wheel.
+        // Otherwise a frozen fixture can replace the star-side setup with the next cast
+        // before the teammate has observed its baseline. Keep all original VFX assertions.
+        const setupRevision=room.revision,baseline=room.members.a.lastSkill?.seq||0;
+        const syncPulse=setInterval(publish,500);
+        try{for(const {page} of [a,b])await page.waitForFunction(({revision,baseline})=>{
+          const d=document.querySelector('[data-dm-world]')?.dataset;
+          return Number(d?.roomRevision)>=revision&&JSON.parse(d?.skillReceipts||'[]').some(([uid,seq])=>uid==='a'&&seq===baseline);
+        },{revision:setupRevision,baseline},{timeout:15000});}finally{clearInterval(syncPulse);}
         const payload={action:'skill',roomId:room.id,skillId:sk.id,target:aim,seq:room.members.a.skillSeq+1};
         if(sk.side){const d=plan.direction;payload.first={x:aim.x-d.y,y:aim.y+d.x};}
         const result=await a.page.evaluate(async body=>{const response=await fetch('/api/dungeon/room',{method:'POST',headers:{'content-type':'application/json','x-test-user':'a'},body:JSON.stringify(body)});return {status:response.status,body:await response.json()};},payload);
@@ -642,7 +651,7 @@ async function main(){
         const framePulse=setInterval(publish,500);
         try{for(const {page} of [a,b]){
           try{await page.waitForFunction(id=>window.__bowDungeonFrames.some(f=>f.skill===id&&f.progress>.6),sk.id,{timeout:15000});}
-          catch(error){console.error('[Dungeon bow diagnostics]',engine,sk.id,page===a.page?'caster':'teammate',await page.evaluate(()=>({frames:window.__bowDungeonFrames,motion:document.querySelector('[data-dm-world]')?.dataset.motion,visible:document.visibilityState})),errors);throw error;}
+          catch(error){console.error('[Dungeon bow diagnostics]',engine,sk.id,page===a.page?'caster':'teammate',await page.evaluate(()=>({frames:window.__bowDungeonFrames,motion:document.querySelector('[data-dm-world]')?.dataset.motion,revision:document.querySelector('[data-dm-world]')?.dataset.roomRevision,receipts:document.querySelector('[data-dm-world]')?.dataset.skillReceipts,queue:document.querySelector('[data-dm-world]')?.dataset.queuedVisuals,visible:document.visibilityState})),errors);throw error;}
           const frames=await page.evaluate(id=>window.__bowDungeonFrames.filter(f=>f.skill===id),sk.id);
           assert.ok(frames.length>=2,sk.id);
         }}finally{clearInterval(framePulse);}

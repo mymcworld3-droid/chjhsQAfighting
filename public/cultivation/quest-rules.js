@@ -211,7 +211,7 @@
       return target ? (pathTicketAmounts[id]||0)>=target : (pathTicketAmounts[id]||0)>0;
     });
     const next = PATH.findIndex(q => !pathClaimed.includes(q.id));
-    return { version: 2, pathClaimed, pathSatisfied: PATH.filter(q=>Array.isArray(raw?.pathSatisfied)&&raw.pathSatisfied.includes(q.id)).map(q=>q.id), pathTicketsClaimed, pathTicketAmounts, pathIndex: next < 0 ? PATH.length : next, dailyDate: date,
+    return { version: 2, ...(Array.isArray(raw?.realmReminderSeen)?{realmReminderSeen:raw.realmReminderSeen.filter(id=>typeof id==='string'&&id.length<=256).slice(0,300)}:{}), pathClaimed, pathSatisfied: PATH.filter(q=>Array.isArray(raw?.pathSatisfied)&&raw.pathSatisfied.includes(q.id)).map(q=>q.id), pathTicketsClaimed, pathTicketAmounts, pathIndex: next < 0 ? PATH.length : next, dailyDate: date,
       dailyClaimed: raw?.dailyDate === date && Array.isArray(raw.dailyClaimed) ? raw.dailyClaimed.filter(id => DAILY.some(q => q.id === id)) : [],
       commissionDate:raw?.commissionDate===date ? date : '',
       commissionIds:raw?.commissionDate===date && Array.isArray(raw.commissionIds) ? raw.commissionIds.filter(id => COMMISSION_POOL.some(q=>q.id===id)).slice(0,2) : [],
