@@ -485,7 +485,9 @@ export class TacticalRenderer{
     this.cancelDungeonIntro();
     if(!hero||!boss||this.destroyed||this.reducedMotion.matches||document.hidden)return Promise.resolve();
     return new Promise(resolve=>{
-      const room=this.state.id,start=performance.now();let frame=0,finished=false,phase='';
+      const room=this.state.id;let frame=0,finished=false,phase='',previousTime=null,elapsed=0;
+      // Use the first presented frame as the clock origin. Under a slow WebKit
+      // frame or asset decode, do not skip the boss reveal entirely.
       const finish=()=>{if(finished)return;finished=true;cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',visibility);this.cancelDungeonIntroRun=null;
         if(!this.destroyed&&this.state?.id===room){const r=this.canvas.getBoundingClientRect();if(r.width&&r.height)this.camera=Camera.dungeonIntroFrame(Camera.DUNGEON_INTRO_MS,r.width,r.height,{x:0,y:0,width:this.state.width,height:this.state.height},hero,boss).camera;
           this.canvas.dataset.dungeonCameraPhase='done';this.draw();}
@@ -495,8 +497,13 @@ export class TacticalRenderer{
       const tick=now=>{
         if(finished)return;
         if(this.destroyed||this.state?.id!==room||!isCurrent()||document.hidden||this.reducedMotion.matches){finish();return;}
-        const elapsed=now-start,r=this.canvas.getBoundingClientRect();
+        const delta=previousTime===null?0:Math.max(0,now-previousTime);previousTime=now;
+        const r=this.canvas.getBoundingClientRect();
         if(r.width&&r.height){
+          const next=Math.min(Camera.DUNGEON_INTRO_MS,elapsed+delta);
+          // Preserve the full boss hold even if one delayed frame crosses the
+          // entire pan/hold interval. Normal frame timing is unchanged.
+          elapsed=elapsed<1450&&next>=1450?1450:elapsed>=1450&&elapsed<2000?Math.min(next,elapsed+100):next;
           const sample=Camera.dungeonIntroFrame(elapsed,r.width,r.height,{x:0,y:0,width:this.state.width,height:this.state.height},hero,boss);
           this.camera=sample.camera;this.canvas.dataset.dungeonCameraPhase=sample.phase;
           if(phase!==sample.phase){phase=sample.phase;onPhase?.(phase);}

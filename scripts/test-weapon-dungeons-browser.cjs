@@ -56,7 +56,7 @@ async function main(){
  try{
   const engine=process.env.BATTLE_BROWSER_ENGINE||'chromium';
   browser=await playwright[engine].launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.TACTICAL_CHROMIUM?{executablePath:process.env.TACTICAL_CHROMIUM}:{})}:{})});
-  page=await browser.newPage({viewport:{width:393,height:852}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  page=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'no-preference'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:'+server.address().port+'/test');
   await page.waitForFunction(()=>typeof window.preloadWeaponDungeons==='function');
   if(forestOnly){
@@ -217,11 +217,27 @@ async function main(){
   assert.match(await page.locator('[data-wd-preview]').textContent(),/20% 築基武器/);
   assert.equal((await API.weaponDungeonState(db,'u1')).tickets,3);
   await page.locator('[data-wd-difficulty="0"]').click();
+  // Observe actual phase mutations before entry, rather than racing a short
+  // live phase with Playwright's RAF polling on loaded WebKit runners.
+  await page.evaluate(()=>{
+   window.__dungeonCameraEvidence=[];
+   const observer=new MutationObserver(records=>{
+    for(const record of records){
+     const canvas=record.target;
+     if(canvas.tagName!=='CANVAS'||canvas.closest('#tactical-combat')===null)continue;
+     const phase=canvas.dataset.dungeonCameraPhase;
+     if(phase)window.__dungeonCameraEvidence.push({phase,inert:canvas.closest('#tactical-combat').inert});
+    }
+   });
+   observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-dungeon-camera-phase']});
+   window.__dungeonCameraObserver=observer;
+  });
   await page.locator('[data-wd-enter]').click();
   await page.locator('#tactical-combat canvas').waitFor();
-  await page.waitForFunction(()=>document.querySelector('#tactical-combat canvas')?.dataset.dungeonCameraPhase==='boss');
-  assert.equal(await page.locator('#tactical-combat').evaluate(el=>el.inert),true);
+  await page.waitForFunction(()=>window.__dungeonCameraEvidence.some(e=>e.phase==='boss'&&e.inert));
   await page.waitForFunction(()=>document.querySelector('#tactical-combat canvas')?.dataset.dungeonCameraPhase==='done'&&!document.querySelector('#tactical-combat').inert);
+  const cameraEvidence=await page.evaluate(()=>{window.__dungeonCameraObserver.disconnect();return window.__dungeonCameraEvidence;});
+  assert(cameraEvidence.some(e=>e.phase==='boss'&&e.inert),'boss reveal must actually render while input is locked');
   await page.waitForFunction(()=>!document.querySelector('#tactical-combat [data-quiz]').disabled);
   const read=()=>API.state(db,'u1',Date.now(),'weapon-dungeon');
   let room=await read();assert(room.weaponDungeon);assert.equal((await API.state(db,'u1',Date.now(),'pve')).id,ordinary.id);
