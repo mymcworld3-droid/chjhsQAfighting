@@ -128,6 +128,11 @@ test('concurrent winner/loser claims and retries deposit their pooled amounts on
   assert.deepEqual(flows.map(data => data.amounts.gold).sort((a,b) => a-b), [200,500]);
   assert.ok(flows.every(data => data.source === 'legacyDuel' && !Object.hasOwn(data, 'uid')));
   assert.equal(flows.find(data => data.amounts.gold === 500).amounts.cultivation, 3);
+  assert.equal(flows.find(data => data.amounts.gold === 200).amounts.cultivation, 1.5);
+  const samples=[...docs.values()].filter(data=>data.type==='battle_completed');
+  assert.equal(samples.length,2,'both settlement projections are atomic and unique');
+  assert.deepEqual(samples.map(x=>x.outcome).sort(),['loss','win']);
+  assert.equal([...docs.values()].filter(x=>x.verifiedBattles===1).length,2);
 });
 
 function nascentUser(uid,level,patch={}) {
@@ -260,4 +265,13 @@ test('reward endpoint derives the pool from the room and ignores caller-selected
     { set() {}, status() { return this; }, json: data => { payload = data; } });
   assert.equal(paid.uid, 'g'); assert.equal(paid.reward.cultivation, 1.5);
   assert.equal(payload.cultivationAdded, 1.5); assert.equal(payload.ok, true);
+});
+
+test('legacy battle reward settlement cannot resurrect deleted owner analytics',async()=>{
+ const {db,docs}=memoryDb(),r=room({battleCultivationLedger:{1:{host:true,guest:true}}});
+ const mark=require('../analytics-privacy.cjs').fenceRef(db,'h');docs.set(mark.key,{version:1,blocked:true,complete:true});
+ const award=await api.awardBattle(db,'h','room12345',api.battleReward(r,'h'));
+ assert.equal(award.awarded,true);assert.equal(docs.get('users/h').stats.gold,500);
+ assert.equal([...docs.values()].filter(x=>x.type==='battle_completed'||x.verifiedBattles).length,0);
+ assert.equal([...docs.values()].filter(x=>x.type==='economy_flow').length,1,'anonymous flow stays anonymous');
 });

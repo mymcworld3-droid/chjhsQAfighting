@@ -75,3 +75,20 @@ test('transactional owner analytics fence prevents a stale transaction from recr
   assert.equal((await db.collection('playerAnalyticsEvents').where('uid','==','u2').get()).size,1);
  }finally{sql.close();}
 });
+
+test('scheduled D1 retention is bounded without a login and preserves fresh and other namespaces',async()=>{
+ const {db,secondary,sql,gateway}=setup(),worker=(await import('../cloudflare/d1/src/worker.mjs')).default;
+ const now=Date.now();
+ try{
+  for(let i=0;i<501;i++)await db.doc('playerAnalyticsEvents/expired-'+i).set({expireAt:new Date(now-60000)});
+  await db.doc('playerAnalyticsEvents/fresh').set({expireAt:new Date(now+3600000)});
+  await secondary.doc('playerAnalyticsEvents/other').set({expireAt:new Date(now-60000)});
+  const env={DB:{prepare(query){return {bind(...params){return {sql:query,params};}};},batch:gateway}};
+  await worker.scheduled({},env);
+  assert.equal((await db.collection('playerAnalyticsEvents').get()).size,2);
+  assert.equal((await db.doc('playerAnalyticsEvents/fresh').get()).exists,true);
+  assert.equal((await secondary.doc('playerAnalyticsEvents/other').get()).exists,true);
+  await worker.scheduled({},env);
+  assert.deepEqual((await db.collection('playerAnalyticsEvents').get()).docs.map(x=>x.id),['fresh']);
+ }finally{sql.close();}
+});

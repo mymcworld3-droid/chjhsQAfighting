@@ -6,14 +6,16 @@ const DAY=86400000,day=ms=>new Date(ms+28800000).toISOString().slice(0,10);
 const RES=['gold','cultivation','materials','tickets','fragments','artifacts','weapons'];
 const SOURCES=['trial','weaponDungeon','duel','dungeon','raid','quest','meditation','meditationCoop','dismantle','answer','enlightenment','weaponEntry','weaponRefill','vocabulary','questionCompensation','legacyDuel'];
 const n=v=>Number.isSafeInteger(v)&&v>=0?v:0;
-const signed=v=>Number.isSafeInteger(v)?v:0;
+// Legacy duels can settle half-point cultivation; other resources remain integers.
+const validAmount=(resource,v)=>resource==='cultivation'?Number.isFinite(v)&&Number.isSafeInteger(v*2):Number.isSafeInteger(v);
+const signed=(resource,v)=>validAmount(resource,v)?v:0;
 const sumInventory=v=>Object.values(v&&typeof v==='object'?v:{}).reduce((s,x)=>s+n(x),0);
 const pct=(a,b)=>b?Math.round(a/b*1000)/10:null;
 const sum=(rows,key)=>rows.reduce((s,r)=>s+n(r[key]),0);
 const median=xs=>{if(!xs.length)return null;const s=[...xs].sort((a,b)=>a-b);return (s[Math.floor((s.length-1)/2)]+s[Math.floor(s.length/2)])/2;};
 function write(tx,db,uid,receipt,source,delta,now,drop=null){
   if(!SOURCES.includes(source)||!Number.isSafeInteger(now)||now<0||typeof receipt!=='string'||!receipt)return;
-  const amounts=Object.fromEntries(RES.filter(k=>signed(delta[k])!==0).map(k=>[k,signed(delta[k])]));
+  const amounts=Object.fromEntries(RES.filter(k=>signed(k,delta[k])!==0).map(k=>[k,signed(k,delta[k])]));
   // No UID, inventory, item names, free text or account balances in the record.
   const loot=drop&&drop.observed===true?{observed:true,weapon:M.BY_BOOK[drop.weapon]?drop.weapon:null}:null;
   if(!Object.keys(amounts).length&&!loot)return;
@@ -33,9 +35,9 @@ function distribution(values){
 }
 function report({accounts=[],pointers=[],events=[],listings=[],from,to,now=Date.now(),truncated=false}){
   const flow=events.filter(e=>e.type==='economy_flow'&&SOURCES.includes(e.source)&&e.day>=from&&e.day<=to);
-  const aggregate=rows=>RES.map(resource=>{const observed=rows.filter(e=>Number.isSafeInteger(e.amounts?.[resource]));const produced=observed.reduce((s,e)=>s+Math.max(0,e.amounts[resource]),0),consumed=observed.reduce((s,e)=>s+Math.max(0,-e.amounts[resource]),0);return {resource,observations:observed.length,produced:observed.length?produced:null,consumed:observed.length?consumed:null,net:observed.length?produced-consumed:null};});
+  const aggregate=rows=>RES.map(resource=>{const observed=rows.filter(e=>validAmount(resource,e.amounts?.[resource]));const produced=observed.reduce((s,e)=>s+Math.max(0,e.amounts[resource]),0),consumed=observed.reduce((s,e)=>s+Math.max(0,-e.amounts[resource]),0);return {resource,observations:observed.length,produced:observed.length?produced:null,consumed:observed.length?consumed:null,net:observed.length?produced-consumed:null};});
   const accountIds=new Set(accounts.map(a=>a.uid)),resources={gold:[],cultivation:[],materials:[],artifacts:[],fragments:[],tickets:[]};
-  for(const a of accounts){const u=a.raw||{};if(u.isAdmin===true){accountIds.delete(a.uid);continue;}for(const [k,v] of [['gold',u.stats?.gold],['cultivation',u.stats?.totalScore],['fragments',u.forgeFragments]])if(Number.isSafeInteger(v)&&v>=0)resources[k].push(v);
+  for(const a of accounts){const u=a.raw||{};if(u.isAdmin===true){accountIds.delete(a.uid);continue;}for(const [k,v] of [['gold',u.stats?.gold],['cultivation',u.stats?.totalScore],['fragments',u.forgeFragments]])if(validAmount(k,v)&&v>=0)resources[k].push(v);
     if(u.materialSystem?.inventory)resources.materials.push(sumInventory(u.materialSystem.inventory));if(u.artifactSystem?.inventory)resources.artifacts.push(sumInventory(u.artifactSystem.inventory));}
   for(const p of pointers)if(accountIds.has(p.uid)&&Number.isSafeInteger(p.raw?.weaponDungeonV1?.tickets)&&p.raw.weaponDungeonV1.tickets>=0)resources.tickets.push(p.raw.weaponDungeonV1.tickets);
   const marketRows=listings.filter(x=>['material','artifact','recipe'].includes(x.type)&&['active','sold','cancelled','canceled'].includes(x.status)&&n(x.price)>0&&n(x.quantity)>0);
@@ -53,4 +55,4 @@ function report({accounts=[],pointers=[],events=[],listings=[],from,to,now=Date.
       types:['material','artifact','recipe'].map(type=>({type,sales:sales.filter(x=>x.type===type).length,volume:sum(sales.filter(x=>x.type===type),'price')}))},
     drops:SOURCES.flatMap(source=>{const rows=loot.filter(e=>e.source===source);if(!rows.length)return [];const hits=rows.filter(e=>e.loot.weapon);return [{source,rolls:rows.length,drops:hits.length,rate:pct(hits.length,rows.length),items:[...new Set(hits.map(e=>e.loot.weapon))].map(id=>({id,name:M.BY_BOOK[id]?.name||'未知',count:hits.filter(e=>e.loot.weapon===id).length}))}];})};
 }
-module.exports={write,writeRefill,report,sumInventory,distribution};
+module.exports={write,writeRefill,report,sumInventory,distribution,validAmount};

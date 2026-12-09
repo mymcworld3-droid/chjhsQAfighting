@@ -193,14 +193,16 @@ async function recordPresence(db, uid, now) {
   });
 }
 // Server-only: verified reward/settlement receipts, never public event input.
-async function recordVerifiedBattle(db, uid, receipt, mode, outcome, now = new Date(), balance=null) {
-  if (!['duel','dungeon'].includes(mode) || !['win','loss','draw'].includes(outcome)) return false;
+// Prepare all reads before a caller's reward transaction writes. The returned
+// projection is committed atomically with the reward receipt and deletion fence.
+async function prepareVerifiedBattle(tx,db,uid,receipt,mode,outcome,now=new Date(),balance=null) {
+  if (!['duel','dungeon'].includes(mode) || !['win','loss','draw'].includes(outcome)) return ()=>false;
   const day = dayOf(now);
   const id = crypto.createHash('sha256').update(JSON.stringify(['verified-battle-v1',uid,mode,receipt])).digest('hex');
   const event = db.collection('playerAnalyticsEvents').doc(id);
   const daily = db.collection('playerAnalyticsDaily').doc(crypto.createHash('sha256').update(uid + ':' + day).digest('hex'));
-  return db.runTransaction(async tx => {
-    const [old,snap,fence]=await Promise.all([tx.get(event),tx.get(daily),tx.get(fenceRef(db,uid))]);
+  const [old,snap,fence]=await Promise.all([tx.get(event),tx.get(daily),tx.get(fenceRef(db,uid))]);
+  return ()=>{
     if(fence.exists)return false;
     if (old.exists) {if(balance&&!old.data().balance)tx.update(event,{balance});return false;}
     const d = snap.exists ? snap.data() : {};
@@ -208,7 +210,11 @@ async function recordVerifiedBattle(db, uid, receipt, mode, outcome, now = new D
     tx.set(daily,{uid,day,verifiedBattles:(Number(d.verifiedBattles)||0)+1,
       verifiedWins:(Number(d.verifiedWins)||0)+(outcome==='win'?1:0)}, {merge:true});
     return true;
-  });
+  };
+}
+async function recordVerifiedBattle(db,uid,receipt,mode,outcome,now=new Date(),balance=null) {
+  if (!['duel','dungeon'].includes(mode) || !['win','loss','draw'].includes(outcome)) return false;
+  return db.runTransaction(async tx=>(await prepareVerifiedBattle(tx,db,uid,receipt,mode,outcome,now,balance))());
 }
 // Server-only cooperative dungeon phase event. It does not assert a loss.
 async function recordDungeonPhase(db,uid,receipt,phase,now=new Date(),balance=null){
@@ -479,6 +485,7 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
 }
 module.exports = registerPlayerAnalytics;
 module.exports.recordVerifiedBattle = recordVerifiedBattle;
+module.exports.prepareVerifiedBattle = prepareVerifiedBattle;
 module.exports.recordDungeonPhase = recordDungeonPhase;
 module.exports.writeVerifiedSample = writeVerifiedSample;
 module.exports.__test = { overview, writeVerifiedSample, recordPresence, recordVerifiedBattle, dayOf, plusDays, percent, buildReport, daysWith, newPlayerData, recordEvent, recordVisit };

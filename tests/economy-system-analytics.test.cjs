@@ -53,3 +53,14 @@ test('asset stock counts persisted tickets without hypothetical refills',()=>{
  const row=E.report({accounts,pointers,from:day,to:day,now}).assets.find(r=>r.resource==='tickets');
  assert.equal(row.total,5);assert.equal(row.median,1);
 });
+
+test('economic projection keeps exact half-point cultivation but rejects fractional items and gold',()=>{
+ const rows=new Map(),db={collection:()=>({doc:id=>id})},tx={set:(id,v)=>rows.set(id,v)};
+ E.write(tx,db,'u','receipt','legacyDuel',{cultivation:1.5,gold:0.5,tickets:1.5},now);
+ E.write(tx,db,'u','receipt','legacyDuel',{cultivation:1.5,gold:0.5,tickets:1.5},now);
+ E.write(tx,db,'u','cost','answer',{cultivation:-0.5},now);
+ assert.equal(rows.size,2);assert.deepEqual([...rows.values()][0].amounts,{cultivation:1.5});
+ const r=E.report({from:day,to:day,events:[...rows.values()],accounts:Array.from({length:5},(_,i)=>({uid:'u'+i,raw:{stats:{totalScore:1.5}}}))});
+ assert.deepEqual(r.flows.find(x=>x.resource==='cultivation'),{resource:'cultivation',observations:2,produced:1.5,consumed:0.5,net:1});
+ assert.equal(r.assets.find(x=>x.resource==='cultivation').total,7.5);
+});

@@ -88,7 +88,8 @@ function economic(events,listings,start,end,previousStart){
  const current=events.filter(e=>e.day>=start&&e.day<=end&&e.type==='economy_flow'),prior=events.filter(e=>e.day>=previousStart&&e.day<start&&e.type==='economy_flow');
  const rows=[];
  for(const resource of ['gold','cultivation','materials','tickets','fragments','artifacts','weapons']){
-  const a=prior.filter(e=>Number.isSafeInteger(e.amounts?.[resource])),b=current.filter(e=>Number.isSafeInteger(e.amounts?.[resource]));
+  const valid=require('./economy-analytics.cjs').validAmount;
+  const a=prior.filter(e=>valid(resource,e.amounts?.[resource])),b=current.filter(e=>valid(resource,e.amounts?.[resource]));
   const daily=xs=>[...grouped(xs,e=>e.day).values()].map(ds=>ds.reduce((s,e)=>s+Math.max(0,e.amounts[resource]),0));
   const av=daily(a),bv=daily(b);if(a.length<MIN||b.length<MIN||av.length<5||bv.length<5)continue;
   const baseline=med(av),recent=med(bv),mad=med(av.map(v=>Math.abs(v-baseline)));

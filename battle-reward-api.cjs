@@ -51,13 +51,15 @@ async function awardBattle(db,uid,roomId,reward,room){
         }
         settled=battleReward(room,uid,totals);
       }
+      const at=new Date(),projectBattle=await require('./player-analytics-api.cjs').prepareVerifiedBattle(tx,db,uid,claimId(roomId,uid),'duel',settled.outcome,at);
       const st=user.stats||{},patch={questProgress:recordEvent(user.questProgress,'battle'),'stats.battleMatches':Math.max(0,Number(st.battleMatches)||0)+1};
       if(settled.outcome==='win')patch['stats.battleWins']=Math.max(0,Number(st.battleWins)||0)+1;
       else if(settled.outcome==='loss')patch['stats.battleLosses']=Math.max(0,Number(st.battleLosses)||0)+1;
       else patch['stats.battleDraws']=Math.max(0,Number(st.battleDraws)||0)+1;
       if(settled.gold)patch['stats.gold']=Math.max(0,Number(st.gold)||0)+settled.gold;
       if(settled.cultivation)patch['stats.totalScore']=Math.max(0,Number(st.totalScore)||0)+settled.cultivation;
-      require('./economy-analytics.cjs').write(tx,db,uid,claimId(roomId,uid),'legacyDuel',{gold:settled.gold,cultivation:settled.cultivation},Date.now());
+      require('./economy-analytics.cjs').write(tx,db,uid,claimId(roomId,uid),'legacyDuel',{gold:settled.gold,cultivation:settled.cultivation},at.getTime());
+      projectBattle();
       tx.update(userRef,patch);
       return {outcome:settled.outcome,goldAdded:settled.gold,cultivationAdded:settled.cultivation,role:settled.role,...cultivationBreakdown(settled)};
     },createReceipt:r=>({uid,roomId,...r})});
@@ -77,10 +79,7 @@ function createHandler({resolveA=()=>playerRepository.resolve(),resolveC=()=>bat
     const result=await award(identity.a.db,identity.uid,roomId,reward,room),marker=result.role==='host'?'hostResultRecorded':'guestResultRecorded';
     const poolPatch=result.cultivationPool===undefined?{}:{battleCultivationSummary:{host:result.hostCultivation,guest:result.guestCultivation,pool:result.cultivationPool}};
     try{await ref.update({[marker]:true,...poolPatch,updatedAt:FieldValue.serverTimestamp()});}catch(error){logger.warn('[Battle reward] C marker deferred:',error?.message||error);}
-    const response = res.json({ok:true,roomId,...result});
-    if (result.awarded) void require('./player-analytics-api.cjs').recordVerifiedBattle(identity.a.db,identity.uid,claimId(roomId,identity.uid),'duel',result.outcome)
-      .catch(()=>logger.warn?.('[Analytics] Verified battle sample unavailable'));
-    return response;
+    return res.json({ok:true,roomId,...result});
   }catch(error){logger.error('[Battle reward] settlement failed:',error?.code||error?.message||error);return res.status(503).json({ok:false,error:'鬥法獎勵尚未完成入帳，請稍後重試'});}
  };
 }
