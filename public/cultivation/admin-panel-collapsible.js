@@ -25,7 +25,7 @@
     const nav=page.querySelector('#admin-dashboard-nav');
     nav?.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.area===area)));
     const empty=nav?.querySelector('.admin-area-note');
-    const message=area==='economy'?'資源流量統計待接入，現有管理工具如下。':area==='players'?'保留帳號管理；個別玩家活動時間軸將於第三階段接入。':area==='tools'?'既有管理功能及資料工具。':'';
+    const message=area==='economy'?'資源流量統計待接入，現有管理工具如下。':area==='players'?'玩家活動履歷及原有帳號管理。':area==='tools'?'既有管理功能及資料工具。':'';
     if(empty&&empty.textContent!==message)empty.textContent=message;
   }
   function mountNav(page){

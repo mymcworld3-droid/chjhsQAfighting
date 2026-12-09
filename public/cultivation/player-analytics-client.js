@@ -67,13 +67,13 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
   // The server deduplicates simultaneous tabs; no background polling when idle.
   let lastInput = 0, lastPulse = 0, pulsePending = false;
   function activity() {
-    if (document.visibilityState !== 'visible') return;
+    if (document.visibilityState !== 'visible' || !document.getElementById('page-admin')?.classList.contains('hidden') && document.getElementById('page-admin')) return;
     lastInput = Date.now();
     void pulse();
   }
   async function pulse() {
     const now = Date.now(), current = user();
-    if (!current || pulsePending || document.visibilityState !== 'visible' ||
+    if (!current || pulsePending || document.visibilityState !== 'visible' || (document.getElementById('page-admin')&&!document.getElementById('page-admin').classList.contains('hidden')) ||
         now-lastInput > 75000 || now-lastPulse < 60000) return;
     pulsePending = true;
     lastPulse = now;

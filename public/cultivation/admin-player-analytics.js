@@ -1,9 +1,11 @@
 import { getApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
-import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 
 (function () {
   'use strict';
   const ID = 'admin-player-analytics';
+  const STATUS={high:'高活躍',regular:'一般活躍',light:'輕度活躍',risk:'潛在流失',dormant:'沉睡',unknown:'尚無追蹤'};
+  let listPage=0,listSeq=0,detailSeq=0,owner=null,selected=null,listLoaded=false;
   let loading = false, queued = false, requestId = 0, loaded = false, range = 7;
   const NAMES = { verified_answer:'伺服器確認作答', verified_battle:'伺服器確認戰鬥',
     question_started: '進入問道題目', answer_completed: '完成有效作答',
@@ -36,7 +38,20 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
       '#admin-player-analytics .apa-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}',
       '#admin-player-analytics h3{font-size:15px;font-weight:850;color:#f0dab2}',
       '#admin-player-analytics .apa-note{color:#968c7d;line-height:1.65;font-size:11px}',
-      '#admin-player-analytics .apa-actions{display:flex;gap:7px;align-items:center}',
+      '#admin-player-analytics .apa-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}',
+      '#admin-player-analytics .apa-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:12px 0}',
+      '#admin-player-analytics .apa-filters input,#admin-player-analytics .apa-filters select{min-width:0;width:100%;box-sizing:border-box;font-size:16px;padding:8px;background:#151e1d;color:#eee;border:1px solid #49655d;border-radius:6px}',
+      '#admin-player-analytics .apa-player-list{display:grid;gap:7px;margin:8px 0}',
+      '#admin-player-analytics .apa-player-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;min-height:46px;overflow-wrap:anywhere}',
+      '#admin-player-analytics .apa-player-row span{display:block;overflow-wrap:anywhere}',
+      '#admin-player-analytics .apa-heat-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}',
+      '#admin-player-analytics .apa-heat{display:grid;grid-template-columns:32px repeat(24,minmax(20px,1fr));min-width:550px;gap:3px;align-items:center;font-size:10px;text-align:center}',
+      '#admin-player-analytics .apa-heat-cell{height:20px;border-radius:3px;background:#253432}',
+      '#admin-player-analytics .apa-detail{margin:12px 0;border-top:1px solid #43574c;padding-top:10px}',
+      '#admin-player-analytics .apa-timeline{max-height:350px;overflow:auto;display:grid;gap:6px}',
+      '#admin-player-analytics .apa-timeline > div{padding:8px;border-bottom:1px solid #35433e;overflow-wrap:anywhere}',
+      '#admin-player-analytics .apa-note{overflow-wrap:anywhere}',
+      '@media(max-width:520px){#admin-player-analytics .apa-player-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#admin-player-analytics .apa-player-row>span:last-child{grid-column:1/-1}#admin-player-analytics .apa-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}',
       '#admin-player-analytics button{padding:7px 10px;border:1px solid rgba(216,177,93,.25);border-radius:8px;background:#191711;color:#ddcba4;cursor:pointer;font-size:11px}',
       '#admin-player-analytics button[aria-pressed="true"]{background:#41341c;border-color:#c5a15a;color:#ffe7ab}',
       '#admin-player-analytics button:disabled{opacity:.5;cursor:default}',
@@ -67,6 +82,7 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
   }
   function mount() {
     if (!isAdmin()) return null;
+    const uid=authUser()?.uid;if(owner&&owner!==uid)clearPrivate();owner=uid;
     const page = document.getElementById('page-admin');
     if (!page) return null;
     const exists = document.getElementById(ID);
@@ -86,6 +102,14 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
       '<button type="button" id="apa-refresh">更新</button></div></div>',
       '<p id="apa-status" class="apa-note" role="status">讀取中…</p>',
       '<div id="apa-overview" data-analytics-area="overview"></div>',
+      '<div data-analytics-area="players"><h4 class="apa-section">玩家活動履歷</h4><form id="apa-player-filters" class="apa-filters">',
+      '<input name="search" maxlength="100" placeholder="暱稱或 UID" aria-label="搜尋暱稱或 UID"><select name="realm" aria-label="境界"><option value="">所有境界</option></select>',
+      '<select name="status" aria-label="活躍分類"><option value="">所有活躍狀態</option></select>',
+      '<select name="tag" aria-label="玩家標籤"><option value="">所有標籤</option><option value="new">新玩家</option><option value="returning">回流玩家</option></select>',
+      '<button type="submit">搜尋／更新</button></form><p id="apa-list-status" class="apa-note" role="status"></p><div id="apa-player-list" class="apa-player-list"></div>',
+      '<div class="apa-actions"><button id="apa-prev" type="button">上一頁</button><button id="apa-next" type="button">下一頁</button></div>',
+      '<section id="apa-player-detail" class="apa-detail" hidden></section></div>',
+      '<div id="apa-participation" data-analytics-area="engagement"></div>',
       '<div data-analytics-area="engagement"><div class="apa-grid" id="apa-grid"></div></div>',
       '<div id="apa-modes" data-analytics-area="modes"></div>',
       '<div id="apa-learning" data-analytics-area="learning"></div>',
@@ -110,9 +134,15 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
     panel.querySelectorAll('[data-range]').forEach(button => button.addEventListener('click', () => {
       range = Number(button.dataset.range);
       panel.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.range) === range)));
+      if(selected)void loadDetail(selected);
       void load();
     }));
     panel.querySelector('#apa-refresh').addEventListener('click', () => void load());
+    const form=panel.querySelector('#apa-player-filters');
+    for(const [key,label] of Object.entries(STATUS)){const option=node('option','',label);option.value=key;form.elements.status.append(option);}
+    form.addEventListener('submit',e=>{e.preventDefault();listPage=0;void loadPlayers();});
+    panel.querySelector('#apa-prev').addEventListener('click',()=>{listPage=Math.max(0,listPage-1);void loadPlayers();});
+    panel.querySelector('#apa-next').addEventListener('click',()=>{listPage++;void loadPlayers();});
     selectArea();
     return panel;
   }
@@ -124,8 +154,9 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
   function selectArea(){
     const panel=document.getElementById(ID),area=document.getElementById('page-admin')?.dataset.adminArea||'overview';
     if(!panel)return;
-    panel.hidden=!['overview','engagement','modes','learning','battle','system'].includes(area);
+    panel.hidden=!['overview','players','engagement','modes','learning','battle','system'].includes(area);
     panel.querySelectorAll('[data-analytics-area]').forEach(el=>{el.hidden=el.dataset.analyticsArea!==area;});
+    if(area==='players'&&!listLoaded&&isAdmin())void loadPlayers();
   }
   function bars(parent,title,rows){
     parent.append(node('h4','apa-section',title));
@@ -136,6 +167,86 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
       fill.style.width=(r.count/max*100)+'%';track.append(fill);
       line.append(node('span','',r.label),track,node('strong','',value(r.count)));parent.append(line);
     }
+  }
+  const minutes=s=>s==null?'—':(s/60).toFixed(1)+' 分鐘';
+  function heat(parent,data){
+    parent.append(node('h4','apa-section','每週活躍時段 · 台灣時間'));
+    if(!data?.sampledDays){parent.append(note('尚無分時互動樣本；不以舊登入紀錄推估。'));return;}
+    const wrap=node('div','apa-heat-scroll'),grid=node('div','apa-heat');wrap.append(grid);parent.append(wrap);
+    grid.append(node('span','','時間'));
+    for(let h=0;h<24;h++)grid.append(node('span','',String(h).padStart(2,'0')));
+    const max=Math.max(1,...data.cells.flat());
+    data.cells.forEach((row,d)=>{grid.append(node('span','','一二三四五六日'[d]));row.forEach((s,h)=>{const cell=node('div','apa-heat-cell');cell.style.backgroundColor='rgba(100,190,160,'+(.10+.9*s/max)+')';cell.title='週'+'一二三四五六日'[d]+' '+h+'時：'+minutes(s);cell.setAttribute('aria-label',cell.title);grid.append(cell);});});
+    parent.append(note('色深代表有效互動抽樣時長；'+data.sampledDays+' 筆玩家日樣本，未追蹤不代表沒有活動。'));
+  }
+  function participation(data,panel){
+    const root=panel.querySelector('#apa-participation'),p=data.participation;root.replaceChildren();
+    const grid=node('div','apa-grid');root.append(grid);
+    for(const n of [1,7,14,30]){const r=data['d'+n];if(r)card(grid,'D'+n+' 留存',ratio(r.rate),value(r.returned)+'／'+value(r.eligible)+' 位成熟玩家');}
+    if(!p)return;
+    card(grid,'回流玩家（7日）',value(p.returning),'至少14個完整日未活動後回訪');
+    card(grid,'新玩家（7日）',value(p.newPlayers),'註冊日已有追蹤');
+    bars(root,'已追蹤玩家活躍分類',Object.entries(p.classification).map(([k,count])=>({label:STATUS[k]||k,count})));
+    bars(root,'新手流失漏斗 · 同批成熟帳號',p.funnel.steps.map(x=>({label:x.label,count:x.count})));
+    root.append(note('漏斗使用首題及前三題既有事件；非新手教學完成率。每階段皆為前一階段子集合。'));
+    heat(root,p.heatmap);
+  }
+  async function adminPost(path,body){
+    const user=authUser();if(!user||!isAdmin())throw Error('沒有管理員權限');
+    const token=await user.getIdToken();
+    if(authUser()?.uid!==user.uid||!isAdmin())throw Error('登入已變更');
+    const res=await fetch('/api/admin/player-analytics/'+path,{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data=await res.json().catch(()=>({}));
+    if(res.status===401||res.status===403){clearPrivate();throw Error('登入或權限已失效');}
+    if(!res.ok)throw Error(data.error||'資料讀取失敗');
+    if(authUser()?.uid!==user.uid||!isAdmin())throw Error('登入已變更');
+    return data;
+  }
+  function clearDetail(panel){selected=null;detailSeq++;const el=panel.querySelector('#apa-player-detail');el.hidden=true;el.replaceChildren();}
+  async function loadPlayers(){
+    const panel=document.getElementById(ID);if(!panel||!isAdmin())return;
+    const f=panel.querySelector('#apa-player-filters'),status=panel.querySelector('#apa-list-status'),list=panel.querySelector('#apa-player-list');
+    const seq=++listSeq;listLoaded=true;clearDetail(panel);list.replaceChildren();status.textContent='讀取玩家資料…';
+    const input={search:f.elements.search.value,realm:f.elements.realm.value,status:f.elements.status.value,returning:f.elements.tag.value==='returning',newOnly:f.elements.tag.value==='new',page:listPage};
+    try{
+      const d=await adminPost('players',input);if(seq!==listSeq||!isAdmin())return;
+      listPage=d.page;const realm=f.elements.realm,old=input.realm;realm.replaceChildren();const all=node('option','','所有境界');all.value='';realm.append(all);
+      d.realms.forEach(r=>{const o=node('option','',r);o.value=r;realm.append(o);});realm.value=old;
+      status.textContent=(d.truncated?'資料達查詢上限，僅列可取得結果。 ':'')+value(d.total)+' 位符合；第 '+(d.page+1)+'／'+Math.max(1,Math.ceil(d.total/25))+' 頁';
+      panel.querySelector('#apa-prev').disabled=d.page===0;panel.querySelector('#apa-next').disabled=(d.page+1)*25>=d.total;
+      for(const r of d.rows){const b=node('button','apa-player-row');b.type='button';const first=node('span');first.append(node('strong','',r.name),node('small','apa-note',r.uid));
+        const second=node('span','',r.realm+' · '+STATUS[r.classification]+(r.returning?' · 回流':'')+(r.newPlayer?' · 新玩家':''));
+        b.append(first,second,node('span','apa-note','近7日 '+r.active7+'天 · 30日 '+minutes(r.seconds30)));b.addEventListener('click',()=>void loadDetail(r.uid));list.append(b);}
+      if(!d.rows.length)list.append(note('沒有符合條件的玩家。'));
+    }catch(e){if(seq===listSeq){status.textContent=e.message;listLoaded=false;}}
+  }
+  async function loadDetail(uid){
+    const panel=document.getElementById(ID),root=panel?.querySelector('#apa-player-detail');if(!root||!isAdmin())return;
+    selected=uid;const seq=++detailSeq;root.hidden=false;root.replaceChildren(note('讀取玩家活動履歷…'));
+    try{
+      const d=await adminPost('player',{uid,range});if(seq!==detailSeq||!isAdmin())return;
+      root.replaceChildren(node('h3','',d.name+' · '+d.realm));
+      const close=node('button','','關閉履歷');close.type='button';close.addEventListener('click',()=>clearDetail(panel));root.append(close);
+      const grid=node('div','apa-grid');root.append(grid);
+      card(grid,'活躍狀態',STATUS[d.classification],d.lastDay?'最近 '+d.lastDay:'尚無追蹤');
+      card(grid,'有效遊玩估計',minutes(d.seconds),d.from+' ～ '+d.to);
+      card(grid,'活躍天數',d.active7+'／7',d.active30+'／30 日');
+      card(grid,'可信作答',value(d.verifiedAnswers),'正確率 '+ratio(d.accuracy)+'；舊事件 '+value(d.legacyAnswers)+' 題（不相加）');
+      card(grid,'戰鬥結算',value(d.battles),'勝利 '+value(d.wins)+' 次');
+      card(grid,'回流狀態',d.returning?'近期回流':'未觀察到回流',d.returnDays.join('、')||'最近7日');
+      if(d.truncated)root.append(note('資料達查詢上限，履歷與統計可能不完整。'));
+      bars(root,'每日有效遊玩分鐘（僅有抽樣的日期）',d.daily.filter(r=>r.seconds!==null).map(r=>({label:r.day.slice(5),count:Math.round(r.seconds/60*10)/10})));
+      heat(root,d.heatmap);root.append(node('h4','apa-section','最近活動時間軸（最多100筆）'));
+      const timeline=node('div','apa-timeline');root.append(timeline);
+      for(const e of d.timeline){const at=e.at?new Date(e.at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}):e.day;
+        timeline.append(node('div','',at+' · '+(NAMES[e.type]||'遊戲事件')+' · '+(MODES[e.mode]||'其他')+(typeof e.correct==='boolean'?(e.correct?' · 正確':' · 錯誤'):'')+(e.outcome?' · '+({win:'勝利',loss:'失敗',draw:'平手'}[e.outcome]||'') :'')));}
+      if(!d.timeline.length)timeline.append(note('此期間沒有事件。'));
+    }catch(e){if(seq===detailSeq)root.replaceChildren(note(e.message));}
+  }
+  function clearPrivate(){
+    const panel=document.getElementById(ID);if(!panel)return;
+    requestId++;listSeq++;detailSeq++;loaded=false;listLoaded=false;listPage=0;selected=null;
+    panel.remove();owner=null;
   }
   function renderOverview(data,panel){
     const o=data.overview;if(!o)return;
@@ -173,6 +284,7 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
     const grid = panel.querySelector('#apa-grid');
     grid.replaceChildren();
     renderOverview(data,panel);
+    participation(data,panel);
     if (data.engagement) {
       const e = data.engagement;
       card(grid, '近期活躍在線', value(e.online), '最近 90 秒收到有效互動樣本');
@@ -244,6 +356,7 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
         body:JSON.stringify({range})
       });
       const data = await res.json().catch(() => ({}));
+      if(res.status===401||res.status===403){clearPrivate();return;}
       if (!res.ok) throw new Error(data.error || '統計服務讀取失敗：' + res.status);
       if (id !== requestId || authUser()?.uid !== user.uid || !isAdmin()) return;
       render(data); loaded = true;
@@ -274,10 +387,12 @@ import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth
   }
   function boot() {
     mount();
+    try{onAuthStateChanged(getAuth(getApp()),u=>{if(!u||owner&&owner!==u.uid)clearPrivate();});}catch(_){}
+    window.addEventListener('xiuxian:user-data-ready',()=>{if(!isAdmin())clearPrivate();});
     window.addEventListener('xiuxian:admin-area',()=>{selectArea();void refreshOnline();});
     setInterval(refreshOnline,60000);
-    window.addEventListener('xiuxian:user-ready', () => { if (mount() && !loaded) void load(); });
-    window.addEventListener('xiuxian:user-data-ready', () => { if (mount() && !loaded) void load(); });
+    window.addEventListener('xiuxian:user-ready', () => { if (mount() && !loaded && !document.getElementById('page-admin')?.classList.contains('hidden')) void load(); });
+    window.addEventListener('xiuxian:user-data-ready', () => { if (mount() && !loaded && !document.getElementById('page-admin')?.classList.contains('hidden')) void load(); });
     // Layouts that were already mounted may become visible after role changes.
     document.addEventListener('click', event => {
       if (event.target.closest?.('#nav-admin') && mount()) { if(!loaded)void load();else void refreshOnline(); }

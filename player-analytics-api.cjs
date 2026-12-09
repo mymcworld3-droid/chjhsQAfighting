@@ -3,6 +3,7 @@
 // Anonymous browser cohorts + authenticated player cohorts. Never store quiz text,
 // answers, e-mail, IP addresses or user-agent strings in analytics.
 const crypto = require('node:crypto');
+const Engagement = require('./player-engagement.cjs');
 const { queueAnalyticsCleanup } = require('./analytics-retention.cjs');
 const { adminProject, PROJECT_IDS } = require('./firebase-admin-projects.cjs');
 const COOKIE = 'qa_analytics_vid';
@@ -177,7 +178,11 @@ async function recordPresence(db, uid, now) {
     const prev = Number(d.presenceAtMs) || 0, gap = ms - prev;
     if (prev && gap < 45000) return { duplicate: true };
     const seconds = prev && gap <= 90000 ? Math.min(60, Math.floor(gap / 1000)) : 0;
-    tx.set(ref, { uid, day, presenceAtMs: ms, presenceSeconds: (Number(d.presenceSeconds) || 0) + seconds }, { merge: true });
+    if(!prev){
+      const player=db.collection('playerAnalyticsPlayers').doc(uid),p=await tx.get(player);
+      if(p.exists&&p.data().lastDay!==day)tx.update(player,{lastDay:day,lastAt:now,seenDays:daysWith(p.data().seenDays,day)});
+    }
+    tx.set(ref, { uid, day, presenceAtMs: ms, presenceSeconds: (Number(d.presenceSeconds) || 0) + seconds, presenceHours: Engagement.addHours(d.presenceHours,ms,seconds) }, { merge: true });
     return { duplicate: false };
   });
 }
@@ -254,7 +259,7 @@ function buildReport({ visitors, players, days, events, now, range, truncated, s
     const returned = matured.filter(p => (p.seenDays || []).includes(plusDays(p.firstDay, n))).length;
     return { returned, eligible: matured.length, rate: percent(returned, matured.length) };
   };
-  const d1 = retained(1), d7 = retained(7);
+  const d1 = retained(1), d7 = retained(7), d14=retained(14), d30=retained(30);
   const weeklyDays = days.filter(d => d.day >= recent && d.day <= today);
   const active = new Set(weeklyDays.map(d => d.uid));
   const social = new Set(weeklyDays.filter(d => (Number(d.social) || 0) > 0).map(d => d.uid));
@@ -274,7 +279,8 @@ function buildReport({ visitors, players, days, events, now, range, truncated, s
     overview: overview({days,samples,accounts,now,range,truncated}),
     visitors: { total: visitorCohorts.length, started: startedVisitors, rate: percent(startedVisitors, visitorCohorts.length) },
     firstThree: { completed: threePlayers, started: startedPlayers, rate: percent(threePlayers, startedPlayers) },
-    d1, d7,
+    d1, d7, d14, d30,
+    participation: Engagement.summary(players,days,today,range),
     weekly: { answers: sum('answers'), active: active.size,
       solo: sum('soloAnswers'), raid: sum('raidAnswers'), duel: sum('duelAnswers'), meditation: sum('meditationAnswers') },
     engagement: {
@@ -304,23 +310,26 @@ function buildReport({ visitors, players, days, events, now, range, truncated, s
 }
 async function report(db, now, range) {
   const today = dayOf(now), first = plusDays(today, -range), recent = plusDays(today, -6);
-  const [v, p, d, e, s, u] = await Promise.all([
+  const [v, p, d, e, s, u, allPlayers] = await Promise.all([
     db.collection('playerAnalyticsVisitors').where('firstDay', '>=', first).limit(LIMIT).get(),
-    db.collection('playerAnalyticsPlayers').where('firstDay', '>=', plusDays(first, -7)).limit(LIMIT).get(),
+    db.collection('playerAnalyticsPlayers').where('firstDay', '>=', plusDays(first, -30)).limit(LIMIT).get(),
     db.collection('playerAnalyticsDaily').where('day', '>=', plusDays(today,-29)).limit(LIMIT).get(),
     db.collection('playerAnalyticsEvents').orderBy('at', 'desc').limit(25).get(),
     db.collection('playerAnalyticsEvents').where('day','>=',plusDays(today,1-range)).limit(LIMIT).get(),
-    db.collection('users').limit(LIMIT).get()
+    db.collection('users').limit(LIMIT).get(),
+    db.collection('playerAnalyticsPlayers').limit(LIMIT).get()
   ]);
-  return buildReport({
+  const result=buildReport({
     visitors: v.docs.map(s => s.data()),
     players: p.docs.map(s => s.data()),
     days: d.docs.map(s => s.data()),
     events: e.docs.map(s => s.data()),
     now, range,
     samples:s.docs.map(x=>x.data()),accounts:u.docs.map(x=>x.data()),
-    truncated: [v,p,d,s,u].some(s => s.size >= LIMIT)
+    truncated: [v,p,d,s,u,allPlayers].some(s => s.size >= LIMIT)
   });
+  result.participation=Engagement.summary(allPlayers.docs.map(x=>x.data()),d.docs.map(x=>x.data()),today,range);
+  return result;
 }
 function registerPlayerAnalytics(app, { resolve = role => adminProject(role), logger = console, cleanup = queueAnalyticsCleanup } = {}) {
   function route(fn) {
@@ -360,6 +369,36 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     const snap=await a.db.collection('playerAnalyticsDaily').where('presenceAtMs','>=',min).limit(LIMIT).get();
     const online=new Set(snap.docs.map(s=>s.data()).filter(d=>d.uid&&Number(d.presenceAtMs)<=now.getTime()).map(d=>d.uid)).size;
     res.json({online,asOf:now.toISOString(),truncated:snap.size>=LIMIT});
+  }));
+  async function requireAdmin(req,a){
+    const uid=await identity(req,a),snap=await a.db.collection('users').doc(uid).get();
+    if(snap.data()?.isAdmin!==true)throw httpError(403,'沒有管理員權限。');
+    return uid;
+  }
+  app.post('/api/admin/player-analytics/players',route(async(req,res,a)=>{
+    await requireAdmin(req,a);
+    const input=req.body||{},today=dayOf(new Date()),cap=2000;
+    if(input.status&&!Object.hasOwn(Engagement.labels,input.status))throw httpError(400,'活躍分類無效');
+    const [u,p,d]=await Promise.all([
+      a.db.collection('users').limit(cap).get(),
+      a.db.collection('playerAnalyticsPlayers').limit(cap).get(),
+      a.db.collection('playerAnalyticsDaily').where('day','>=',plusDays(today,-29)).limit(LIMIT).get()
+    ]);
+    const rows=Engagement.playerRows({accounts:u.docs.map(x=>({...x.data(),uid:x.id})),profiles:p.docs.map(x=>x.data()),days:d.docs.map(x=>x.data()),today});
+    res.json({...Engagement.queryPlayers(rows,input),truncated:u.size>=cap||p.size>=cap||d.size>=LIMIT});
+  }));
+  app.post('/api/admin/player-analytics/player',route(async(req,res,a)=>{
+    await requireAdmin(req,a);
+    const {uid,range}=req.body||{};
+    if(!Engagement.uidOk(uid)||![7,30].includes(range))throw httpError(400,'玩家或日期範圍無效');
+    const now=new Date(),today=dayOf(now),db=a.db;
+    const [u,p,d,e]=await Promise.all([
+      db.collection('users').doc(uid).get(),db.collection('playerAnalyticsPlayers').doc(uid).get(),
+      db.collection('playerAnalyticsDaily').where('uid','==',uid).limit(400).get(),
+      db.collection('playerAnalyticsEvents').where('uid','==',uid).limit(2000).get()
+    ]);
+    if(!u.exists)throw httpError(404,'玩家不存在');
+    res.json(Engagement.details({user:u.data(),profile:p.data(),days:d.docs.map(x=>x.data()),events:e.docs.map(x=>x.data()),now,range,truncated:d.size>=400||e.size>=2000}));
   }));
   app.post('/api/admin/player-analytics', route(async (req, res, a) => {
     const uid = await identity(req, a);
