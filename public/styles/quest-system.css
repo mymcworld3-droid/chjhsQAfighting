@@ -237,24 +237,38 @@
   0%,100%{filter:drop-shadow(0 0 2px #e7b95a66) drop-shadow(0 0 4px #f2cc7555)}
   50%{filter:drop-shadow(0 0 5px #ffdc8ddd) drop-shadow(0 0 12px #e6b34dbb)}
 }
-html.qa-realm-promotion-ready #bottom-nav [data-target="page-home"],
-html.qa-realm-promotion-ready [data-home-action="path"],
-html.qa-realm-promotion-ready #bottom-nav [data-target="page-path"]{
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready #bottom-nav [data-target="page-home"],
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready [data-home-action="path"],
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready #bottom-nav [data-target="page-path"]{
   animation:qa-realm-promotion-gold 1.7s ease-in-out infinite;
   outline:1px solid #e6bd70;outline-offset:-3px;
 }
-html.qa-realm-promotion-ready #bottom-nav :is([data-target="page-home"],[data-target="page-path"]) :is(i,span),
-html.qa-realm-promotion-ready [data-home-action="path"] :is(i,span){
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready #bottom-nav :is([data-target="page-home"],[data-target="page-path"]) :is(i,span),
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready [data-home-action="path"] :is(i,span){
   color:#ffe0a0!important;text-shadow:0 0 8px #c9974288;
 }
-#page-path .path-promotion button.path-promotion-ready:not(:disabled){
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) #page-path .path-promotion button.path-promotion-ready:not(:disabled){
   animation:qa-realm-promotion-gold 1.7s ease-in-out infinite;
   outline:1px solid #ffedbd;outline-offset:2px;
 }
 @media(prefers-reduced-motion:reduce){
-  html.qa-realm-promotion-ready #bottom-nav :is([data-target="page-home"],[data-target="page-path"]),
-  html.qa-realm-promotion-ready [data-home-action="path"],
-  #page-path .path-promotion button.path-promotion-ready:not(:disabled){
+  html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready #bottom-nav :is([data-target="page-home"],[data-target="page-path"]),
+  html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready [data-home-action="path"],
+  html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) #page-path .path-promotion button.path-promotion-ready:not(:disabled){
     animation:none;filter:drop-shadow(0 0 5px #e6bd70aa);
   }
 }
+
+/* Stage 3: reuse the existing progress row and home shortcut. */
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-capped [data-home-action="path"],html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-capped #bottom-nav [data-target="page-path"]{outline:1px solid #bc965b;outline-offset:-3px}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-capped [data-home-action="path"] :is(i,span){color:#dcb477!important}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-capped [data-home-action="path"]::after,html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready [data-home-action="path"]::after{position:absolute;inset:auto 4px 3px auto;line-height:1;font-size:12px;font-weight:800;color:#ffde96;pointer-events:none;content:"!"}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready [data-home-action="path"]::after{content:"↑"}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) body #page-home #xiuxian-panel:is([data-realm-guidance="capped"],[data-realm-guidance="ready"]) :is(#xiuxian-progress-label,#xiuxian-next){color:#f4d28d!important;font-size:clamp(11px,2.8vw,13px)!important;white-space:nowrap;letter-spacing:0}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) body #page-home #xiuxian-panel #xiuxian-next[role="button"]{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) body #page-home #xiuxian-panel #xiuxian-next[role="button"]:focus-visible{outline:2px solid #f6dca4;outline-offset:2px}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) body #page-home #xiuxian-panel[data-realm-guidance="capped"] .xiuxian-bar>#xiuxian-progress{background:linear-gradient(90deg,#8c652f,#d9ac64)!important}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) body #page-home #xiuxian-panel[data-realm-guidance="ready"] .xiuxian-bar>#xiuxian-progress{background:linear-gradient(90deg,#b68a3e,#ffe6a0,#d7ae59)!important;animation:qa-realm-bar-breathe 2s ease-in-out infinite}
+@keyframes qa-realm-bar-breathe{0%,100%{opacity:.82}50%{opacity:1}}
+html:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden])) #xiuxian-panel:is([data-realm-guidance="capped"],[data-realm-guidance="ready"],[data-realm-guidance="promoting"]) :is(#xiuxian-progress-label,#xiuxian-next),html:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden])) #home-path-ready-dot{visibility:hidden!important;pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){#page-home #xiuxian-panel #xiuxian-progress{animation:none!important}}

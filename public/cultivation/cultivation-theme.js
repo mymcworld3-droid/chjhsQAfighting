@@ -204,6 +204,9 @@
     const sub = document.getElementById('xiuxian-sub');
     if (sub) sub.textContent = realm.sub;
 
+    // Once loaded, the live renderer is the only writer of progress guidance.
+    if (window.refreshXiuxianLiveSync) window.refreshXiuxianLiveSync(value);
+    else {
     const bar = document.getElementById('xiuxian-progress');
     if (bar) bar.style.width = `${pct(value)}%`;
 
@@ -213,6 +216,7 @@
     const label = document.getElementById('xiuxian-progress-label');
     if (label) label.textContent = next?.name === '真仙' && value >= next.need ? '半仙已成 · 爭奪真仙席位' : next ? `下一境界：${next.name} ${next.sub}` : '榜上有名，位列真仙';
 
+    }
     window.refreshDailyMeditationPanel?.();
   }
 

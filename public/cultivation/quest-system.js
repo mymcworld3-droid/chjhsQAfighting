@@ -33,7 +33,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     }
   }
   function safeReminderContext(){
-    return !document.hidden&&!window.isXiuxianBattleBusy?.()&&!document.querySelector?.('.story-playing');
+    return !document.hidden&&!window.isXiuxianBattleBusy?.()&&!document.querySelector?.('#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden])');
   }
   function peekGuidanceReminder(safe=false){return reminderLedger().peek(getMainUser()?.uid,guidance(),safe&&safeReminderContext());}
   function acknowledgeGuidanceReminder(id,safe=false){return reminderLedger().acknowledge(getMainUser()?.uid,guidance(),id,safe&&safeReminderContext());}
@@ -171,6 +171,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       if(typeof CustomEvent==='function')window.dispatchEvent?.(new CustomEvent('xiuxian:realm-guidance-updated',{detail:state}));
     }
     document.documentElement?.classList.toggle('qa-realm-promotion-ready',canPromote);
+    document.documentElement?.classList.toggle('qa-realm-promotion-capped',state.kind==='capped');
     const ready = q => q?.claimable && !q.claimed && !q.locked;
     const current = account === getMainUser()?.uid ? snapshot : null;
     const pathReady = !!current && (!!(current.pathRows||[current.path]).some(ready));
@@ -181,7 +182,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const available = dailyReady || weeklyReady;
     if ($('quest-ready-dot')) $('quest-ready-dot').hidden = !available;
     if ($('home-path-ready-dot')) $('home-path-ready-dot').hidden = !pathReady;
-    document.querySelector?.('[data-home-action="path"]')?.setAttribute('aria-label', canPromote ? '仙道，可晉升境界' : pathReady ? '仙道，有獎勵可領取' : '仙道');
+    document.querySelector?.('[data-home-action="path"]')?.setAttribute('aria-label', canPromote ? '仙道，可晉升境界' : state.kind==='capped' ? (state.needsSeat?'仙道，修為滿溢，尚需仙位':'仙道，修為滿溢，尚有仙道任務') : pathReady ? '仙道，有獎勵可領取' : '仙道');
     document.querySelector?.('[data-home-action="quest"]')?.setAttribute('aria-label', available ? '任務，有獎勵可領取' : '任務');
     for (const [key, pending] of [['path', pathReady], ['daily', dailyReady], ['weekly', weeklyReady]]) {
       if ($('quest-' + key + '-dot')) $('quest-' + key + '-dot').hidden = !pending;
