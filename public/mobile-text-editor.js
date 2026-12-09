@@ -9,9 +9,9 @@
 
   const hostDocument = host.document;
   const viewport = host.visualViewport;
-  const scopes = '#scope-studio, #quiz-helper-panel, .quiz-helper-panel, #dongtian-overlay, .dt-modal, #page-teacher-dongtian, #dt-source-text, #dt-shared-code';
+  const scopes = '#scope-studio, #quiz-helper-panel, .quiz-helper-panel, [data-qy-report-form], #dongtian-overlay, .dt-modal, #page-teacher-dongtian, #dt-source-text, #dt-shared-code';
   const fields = 'textarea, input:not([type]), input[type="text"], input[type="search"], input[type="url"], input[type="email"], input[type="tel"]';
-  let touchField, active, frame, unlockTimer;
+  let touch, active, frame, unlockTimer;
 
   function getField(event) {
     const field = event.target.closest?.(fields);
@@ -113,19 +113,29 @@
   }
 
   document.addEventListener('pointerdown', event => {
-    touchField = event.pointerType === 'touch' || event.pointerType === 'pen' ? getField(event) : null;
-    if (touchField) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
+    const field = getField(event);
+    if (!field || !['touch', 'pen'].includes(event.pointerType)) return;
+    touch = { field, id: event.pointerId, x: event.clientX, y: event.clientY };
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  document.addEventListener('pointerup', event => {
+    if (touch?.id !== event.pointerId) return;
+    const { field, x, y } = touch;
+    touch = null;
+    if (getField(event) !== field || Math.hypot(event.clientX - x, event.clientY - y) > 12) return;
+    // WebKit can suppress the click after a cancelled pointerdown. Focus
+    // directly during the tap's pointerup to retain keyboard activation.
+    event.preventDefault();
+    open(field);
+  }, true);
+  document.addEventListener('pointercancel', event => {
+    if (touch?.id === event.pointerId) touch = null;
   }, true);
   document.addEventListener('click', event => {
     const field = getField(event);
-    const touch = event.pointerType === 'touch' || event.pointerType === 'pen' || field && field === touchField;
-    touchField = null;
-    if (!field || !touch) return;
+    if (!field || !['touch', 'pen'].includes(event.pointerType)) return;
     event.preventDefault();
-    open(field);
   }, true);
   viewport?.addEventListener('resize', schedule, { passive: true });
   viewport?.addEventListener('scroll', schedule, { passive: true });

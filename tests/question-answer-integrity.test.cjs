@@ -14,6 +14,31 @@ test('an explicit solution answer cannot disagree with the stored correct choice
   assert.deepEqual(explicitSolutionAnswer('答案為 4，因此正解為 4。'), ['4', '4']);
 });
 
+test('the reported work and energy question requires the false statement named in the solution', () => {
+  const zeroWork = '作用力與位移垂直時，該力對物體作功為零';
+  const friction = '摩擦力作功一定會使物體的力學能增加';
+  const others = ['動能的單位與功的單位相同，皆為焦耳', '保守力作功與路徑無關，僅與起點和終點的位置有關'];
+  const reported = {
+    q: '關於功與能量的觀念，下列敘述何者錯誤？',
+    correct: zeroWork, wrong: [friction, ...others],
+    exp: '摩擦力作功不一定使物體的力學能增加。答案為〈' + friction + '〉。'
+  };
+  assert.match(questionQualityIssue(reported), /最終答案與 correct 不一致/);
+  assert.equal(questionQualityIssue({ ...reported, correct: friction, wrong: [zeroWork, ...others] }), '');
+});
+
+test('explicit choice quotes preserve spaces, punctuation and math', () => {
+  const correct = 'Force is perpendicular to displacement (angle is 90°), so work is zero';
+  const question = { q: '選出正確的敘述。', correct, wrong: ['Force', 'Velocity', 'Weight'] };
+  for (const [open, close] of ['〈〉', '《》', '「」', '『』', '“”', '""']) {
+    const exp = '答案為' + open + correct + close + '。';
+    assert.deepEqual(explicitSolutionAnswer(exp), [correct.replace(/\s/g, '').toLowerCase()]);
+    assert.equal(questionIntegrityIssue({ ...question, exp }), '');
+    assert.match(questionIntegrityIssue({ ...question, correct: 'Force', wrong: [correct, 'Velocity', 'Weight'], exp }), /最終答案/);
+  }
+  assert.deepEqual(explicitSolutionAnswer('答案為〈$\\frac{7}{5}$〉。'), ['7/5']);
+});
+
 test('a mathematically wrong numeric answer cannot be published even if the explanation repeats it', () => {
   const wrong = { q: '2 + 2 = ?', correct: '5', wrong: ['3', '4', '6'], exp: '2 + 2 = 5。' };
   assert.equal(arithmeticExpected(wrong.q), '4');
