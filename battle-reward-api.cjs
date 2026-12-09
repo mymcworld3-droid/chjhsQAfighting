@@ -57,6 +57,7 @@ async function awardBattle(db,uid,roomId,reward,room){
       else patch['stats.battleDraws']=Math.max(0,Number(st.battleDraws)||0)+1;
       if(settled.gold)patch['stats.gold']=Math.max(0,Number(st.gold)||0)+settled.gold;
       if(settled.cultivation)patch['stats.totalScore']=Math.max(0,Number(st.totalScore)||0)+settled.cultivation;
+      require('./economy-analytics.cjs').write(tx,db,uid,claimId(roomId,uid),'legacyDuel',{gold:settled.gold,cultivation:settled.cultivation},Date.now());
       tx.update(userRef,patch);
       return {outcome:settled.outcome,goldAdded:settled.gold,cultivationAdded:settled.cultivation,role:settled.role,...cultivationBreakdown(settled)};
     },createReceipt:r=>({uid,roomId,...r})});

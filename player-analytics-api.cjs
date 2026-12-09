@@ -4,6 +4,7 @@
 // answers, e-mail, IP addresses or user-agent strings in analytics.
 const crypto = require('node:crypto');
 const Engagement = require('./player-engagement.cjs');
+const {fenceRef}=require('./analytics-privacy.cjs');
 const { queueAnalyticsCleanup } = require('./analytics-retention.cjs');
 const { adminProject, PROJECT_IDS } = require('./firebase-admin-projects.cjs');
 const COOKIE = 'qa_analytics_vid';
@@ -77,9 +78,10 @@ async function recordVisit(db, a, uid, vid, today, now) {
   const prior = playerRef ? await playerRef.get() : null;
   const createdDay = uid && !prior.exists ? await createdDayFor(a, uid, today) : null;
   await db.runTransaction(async tx => {
-    const [visitor, player, daily] = await Promise.all([
-      tx.get(visitorRef), playerRef ? tx.get(playerRef) : null, dailyRef ? tx.get(dailyRef) : null
+    const [visitor, player, daily, fence] = await Promise.all([
+      tx.get(visitorRef), playerRef ? tx.get(playerRef) : null, dailyRef ? tx.get(dailyRef) : null,uid?tx.get(fenceRef(db,uid)):null
     ]);
+    if(fence?.exists)return;
     if (!visitor.exists) {
       tx.set(visitorRef, { firstDay: today, firstAt: now, lastDay: today, lastAt: now, started: false, firstStartDay: null });
     } else if (visitor.data().lastDay !== today) {
@@ -111,9 +113,10 @@ async function recordEvent(db, a, uid, vid, item, today, now) {
   const prior = await playerRef.get();
   const createdDay = prior.exists ? null : await createdDayFor(a, uid, today);
   return db.runTransaction(async tx => {
-    const [existing, player, visitor, daily] = await Promise.all([
-      tx.get(eventRef), tx.get(playerRef), tx.get(visitorRef), tx.get(dailyRef)
+    const [existing, player, visitor, daily, fence] = await Promise.all([
+      tx.get(eventRef), tx.get(playerRef), tx.get(visitorRef), tx.get(dailyRef),tx.get(fenceRef(db,uid))
     ]);
+    if(fence.exists)return {duplicate:true};
     if (existing.exists) return { duplicate: true };
     const p = player.exists ? player.data() : newPlayerData(uid, createdDay, today, now);
     const d = daily.exists ? daily.data() : {};
@@ -175,7 +178,9 @@ async function recordPresence(db, uid, now) {
   const day = dayOf(now), ms = now.getTime();
   const ref = db.collection('playerAnalyticsDaily').doc(crypto.createHash('sha256').update(uid + ':' + day).digest('hex'));
   return db.runTransaction(async tx => {
-    const snap = await tx.get(ref), d = snap.exists ? snap.data() : {};
+    const [snap,fence]=await Promise.all([tx.get(ref),tx.get(fenceRef(db,uid))]);
+    if(fence.exists)return {duplicate:true};
+    const d=snap.exists?snap.data():{};
     const prev = Number(d.presenceAtMs) || 0, gap = ms - prev;
     if (prev && gap < 45000) return { duplicate: true };
     const seconds = prev && gap <= 90000 ? Math.min(60, Math.floor(gap / 1000)) : 0;
@@ -195,7 +200,8 @@ async function recordVerifiedBattle(db, uid, receipt, mode, outcome, now = new D
   const event = db.collection('playerAnalyticsEvents').doc(id);
   const daily = db.collection('playerAnalyticsDaily').doc(crypto.createHash('sha256').update(uid + ':' + day).digest('hex'));
   return db.runTransaction(async tx => {
-    const [old, snap] = await Promise.all([tx.get(event),tx.get(daily)]);
+    const [old,snap,fence]=await Promise.all([tx.get(event),tx.get(daily),tx.get(fenceRef(db,uid))]);
+    if(fence.exists)return false;
     if (old.exists) {if(balance&&!old.data().balance)tx.update(event,{balance});return false;}
     const d = snap.exists ? snap.data() : {};
     tx.create(event,{uid,day,type:'battle_completed',mode,outcome,...(balance?{balance}:{}),at:now,expireAt:new Date(now.getTime()+90*DAY_MS)});
@@ -210,7 +216,8 @@ async function recordDungeonPhase(db,uid,receipt,phase,now=new Date(),balance=nu
   const id=crypto.createHash('sha256').update(JSON.stringify(['dungeon-phase-v1',uid,receipt,phase])).digest('hex');
   const ref=db.collection('playerAnalyticsEvents').doc(id);
   return db.runTransaction(async tx=>{
-    if((await tx.get(ref)).exists)return false;
+    const [old,fence]=await Promise.all([tx.get(ref),tx.get(fenceRef(db,uid))]);
+    if(old.exists||fence.exists)return false;
     tx.set(ref,{uid,day:dayOf(now),type:phase==='start'?'dungeon_started':'dungeon_exit',mode:'dungeon',phase,...(balance?{balance}:{}),at:now,expireAt:new Date(now.getTime()+90*DAY_MS)});
     return true;
   });
@@ -352,7 +359,7 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
         return await fn(req, res, a);
       } catch (error) {
         const status = Number(error.status) || 500;
-        if (status >= 500) logger.error('[Player Analytics]', error);
+        if (status >= 500) logger.error('[Player Analytics] request failed',status);
         res.status(status).json({ error: status >= 500 ? '分析服務目前無法使用。' : error.message });
       }
     };

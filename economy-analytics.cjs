@@ -4,7 +4,7 @@ const W=require('./public/cultivation/weapon-dungeon-rules.js');
 const M=require('./public/cultivation/manual-rules.js');
 const DAY=86400000,day=ms=>new Date(ms+28800000).toISOString().slice(0,10);
 const RES=['gold','cultivation','materials','tickets','fragments','artifacts','weapons'];
-const SOURCES=['trial','weaponDungeon','duel','dungeon','raid','quest','meditation','meditationCoop','dismantle','answer','enlightenment','weaponEntry','weaponRefill','vocabulary','questionCompensation'];
+const SOURCES=['trial','weaponDungeon','duel','dungeon','raid','quest','meditation','meditationCoop','dismantle','answer','enlightenment','weaponEntry','weaponRefill','vocabulary','questionCompensation','legacyDuel'];
 const n=v=>Number.isSafeInteger(v)&&v>=0?v:0;
 const signed=v=>Number.isSafeInteger(v)?v:0;
 const sumInventory=v=>Object.values(v&&typeof v==='object'?v:{}).reduce((s,x)=>s+n(x),0);
@@ -37,7 +37,7 @@ function report({accounts=[],pointers=[],events=[],listings=[],from,to,now=Date.
   const accountIds=new Set(accounts.map(a=>a.uid)),resources={gold:[],cultivation:[],materials:[],artifacts:[],fragments:[],tickets:[]};
   for(const a of accounts){const u=a.raw||{};if(u.isAdmin===true){accountIds.delete(a.uid);continue;}for(const [k,v] of [['gold',u.stats?.gold],['cultivation',u.stats?.totalScore],['fragments',u.forgeFragments]])if(Number.isSafeInteger(v)&&v>=0)resources[k].push(v);
     if(u.materialSystem?.inventory)resources.materials.push(sumInventory(u.materialSystem.inventory));if(u.artifactSystem?.inventory)resources.artifacts.push(sumInventory(u.artifactSystem.inventory));}
-  for(const p of pointers)if(accountIds.has(p.uid)&&p.raw?.weaponDungeonV1)resources.tickets.push(W.progress(p.raw.weaponDungeonV1,now).tickets);
+  for(const p of pointers)if(accountIds.has(p.uid)&&Number.isSafeInteger(p.raw?.weaponDungeonV1?.tickets)&&p.raw.weaponDungeonV1.tickets>=0)resources.tickets.push(p.raw.weaponDungeonV1.tickets);
   const marketRows=listings.filter(x=>['material','artifact','recipe'].includes(x.type)&&['active','sold','cancelled','canceled'].includes(x.status)&&n(x.price)>0&&n(x.quantity)>0);
   const created=marketRows.filter(x=>Number.isSafeInteger(x.createdAtMs)&&day(x.createdAtMs)>=from&&day(x.createdAtMs)<=to);
   const sales=marketRows.filter(x=>x.status==='sold'&&Number.isSafeInteger(x.completedAtMs)&&day(x.completedAtMs)>=from&&day(x.completedAtMs)<=to&&x.buyerUid&&x.sellerUid&&x.buyerUid!==x.sellerUid);

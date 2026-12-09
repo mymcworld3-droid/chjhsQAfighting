@@ -136,3 +136,12 @@ test('rollback keeps D1 privacy cleanup functional and a racing stale write cann
     assert.equal((await db.doc('users/u1').get()).data().stats.gold,2);
   }finally{sql.close();}
 });
+
+test('account deletion response waits for owner analytics cleanup even without Beta storage',async()=>{
+ let calls=0;
+ const options={env:{GAME_DATA_BACKEND:'firestore'},verify,analyticsCleanup:async(owner,db)=>{assert.equal(owner,'u1');assert.equal(db,null);return {complete:++calls===2};}};
+ assert.equal((await call(options,makeReq('u1'))).body.complete,false);
+ assert.equal((await call(options,makeReq('u1'))).body.complete,true);
+ assert.equal((await call(options,makeReq('u1',{ownerId:'u2'}))).code,400);
+ assert.equal(calls,2);
+});

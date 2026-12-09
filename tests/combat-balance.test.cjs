@@ -32,3 +32,8 @@ test('balance report rejects unauthenticated and non-admin requests before any a
     await routes.get('/api/admin/player-analytics/balance')({get:()=>token,body:{range:7}},res);assert.equal(res.code,code);
   }
 });
+
+test('missing duration is not treated as a zero-time clear and newer learning modes are visible',()=>{
+ const events=[{uid:'u',day,type:'verified_battle',mode:'trial',outcome:'win',balance:{version:1,stage:1,realm:'築基'}},{uid:'v',day,type:'verified_battle',mode:'trial',outcome:'win',balance:{version:1,stage:1,realm:'築基',durationMs:8000}},{uid:'u',day,type:'verified_answer',mode:'meditation',correct:true}];
+ const report=B.report({events});assert.equal(report.stages[0].clearSeconds,8);assert.equal(report.stages[0].clearTimed,1);assert.equal(report.modes.find(r=>r.key==='meditation').answers,1);
+});

@@ -378,7 +378,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     catch(e){if(seq===learningSeq)root?.replaceChildren(note(e.message));}finally{if(seq===learningSeq)learningBusy=false;}
   }
   const resourceLabels={gold:'金幣／靈石',cultivation:'修為',materials:'材料（件）',tickets:'武器副本券',fragments:'煉器碎片',artifacts:'法寶（件）',weapons:'兵器（把）'};
-  const sourceLabels={trial:'問道試煉',weaponDungeon:'武器副本',duel:'鬥法',dungeon:'多人副本',raid:'團本',quest:'任務',meditation:'閉關',meditationCoop:'好友共修',dismantle:'分解',answer:'答題',enlightenment:'悟道',weaponEntry:'副本入場',weaponRefill:'副本券補發',vocabulary:'每日單字'};
+  const sourceLabels={trial:'問道試煉',weaponDungeon:'武器副本',duel:'鬥法',dungeon:'多人副本',raid:'團本',quest:'任務',meditation:'閉關',meditationCoop:'好友共修',dismantle:'分解',answer:'答題',enlightenment:'悟道',weaponEntry:'副本入場',weaponRefill:'副本券補發',vocabulary:'每日單字',questionCompensation:'錯題補償',legacyDuel:'舊版鬥法入帳'};
   function invalidateOps(){opsSeq++;opsCache.clear();opsBusy.clear();}
   function renderEconomy(root,d){
     root.replaceChildren();root.append(note((d.truncated?'資料達查詢上限，僅為部分樣本。 ':'')+'資源流水只含已接入且提交成功的伺服器交易；未接入的來源不可視為零。資產為當下快照，不隨日期篩選改變。'));
@@ -396,7 +396,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     root.append(note('期間刊登 '+value(d.market.listed)+' 筆；同期間成交 '+value(d.market.soldFromListed)+' 筆；售出比例 '+ratio(d.market.sellThrough)+'。以儲存的刊登狀態為準，不等同商店購買率；D1 市集寫入目前停用。價格變動不是全面通膨率。'));
     balanceTable(root,'伺服器武器掉落觀測',['來源','觀測次數','掉落次數','觀測比例'],d.drops.map(r=>[sourceLabels[r.source],r.rolls,r.drops,ratio(r.rate)]));
     for(const r of d.drops)if(r.items.length)bars(root,(sourceLabels[r.source]||r.source)+'掉落武器',r.items.map(i=>({label:i.name,count:i.count})));
-    root.append(note('只含已記錄的獎勵機會（含保底及新手贈予），不等同設定機率。已接入的副本券補發僅計實際保存的補發；尚未接入的法寶抽取、商店購買與客戶端資源異動不推估。'));
+    root.append(note('只含已記錄的獎勵機會（含保底及新手贈予），不等同設定機率。已接入的副本券補發僅計實際保存的補發；尚未接入的法寶抽取、商店購買與客戶端資源異動不推估。副本券存量只計已保存數量，不預先補發。'));
   }
   function renderSystem(root,d){
     root.replaceChildren();const p=d.process;

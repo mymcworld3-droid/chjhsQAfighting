@@ -35,3 +35,25 @@ test('90-day expiry removes due events only and does not resurrect stale writes'
  await gateway(cleanupStatements(now));assert.equal((await old.get()).exists,false);assert.equal((await fresh.get()).exists,true);
  await assert.rejects(stale.commit(),e=>e.code==='aborted');sql.close();
 });
+
+test('account analytics deletion is owner scoped, paged, and fences subsequent client and cross-store events',async()=>{
+ const {db,sql}=setup(),P=require('../analytics-privacy.cjs'),A=require('../player-analytics-api.cjs');
+ try{
+  const uid='u1',now=new Date('2026-12-09T04:00:00Z');
+  await db.doc('playerAnalyticsPlayers/u1').set({uid,lastDay:'2026-12-09'});
+  for(let i=0;i<3;i++){await db.doc('playerAnalyticsDaily/u1-'+i).set({uid,day:'2026-12-09'});await db.doc('playerAnalyticsEvents/u1-'+i).set({uid,day:'2026-12-09'});}
+  await db.doc('playerAnalyticsEvents/u2').set({uid:'u2'});await db.doc('playerAnalyticsEvents/anonymous').set({type:'economy_flow'});
+  assert.equal((await P.purgeOwnerBatch(db,uid,{pageSize:2})).complete,false);
+  assert.equal(await A.recordVerifiedBattle(db,uid,'receipt','duel','win',now),false);
+  assert.equal(await A.recordDungeonPhase(db,uid,'receipt','start',now),false);
+  assert.equal((await A.__test.recordPresence(db,uid,now)).duplicate,true);
+  assert.equal((await A.__test.recordEvent(db,{auth:{getUser:async()=>({metadata:{}})}},uid,'a'.repeat(32),{type:'answer_completed',mode:'solo',eventId:'test-event'},'2026-12-09',now)).duplicate,true);
+  assert.equal((await P.purgeOwnerBatch(db,uid,{pageSize:2})).complete,true);
+  assert.equal((await db.doc('playerAnalyticsPlayers/u1').get()).exists,false);
+  assert.equal((await db.collection('playerAnalyticsEvents').where('uid','==',uid).get()).size,0);
+  assert.equal((await db.collection('playerAnalyticsDaily').where('uid','==',uid).get()).size,0);
+  assert.equal((await db.doc('playerAnalyticsEvents/u2').get()).exists,true);
+  assert.equal((await db.doc('playerAnalyticsEvents/anonymous').get()).exists,true);
+  const fence=await P.fenceRef(db,uid).get();assert.deepEqual(fence.data(),{version:1,blocked:true,complete:true});
+ }finally{sql.close();}
+});

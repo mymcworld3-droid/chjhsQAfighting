@@ -5,7 +5,7 @@ const {mayCommitDiscovery}=require('./refinery-discovery-commit.cjs');
 const {listed:publicDongtian}=require('./dongtian-access.cjs');
 const RealmGate=require('./realm-dungeon-gate.cjs');
 const {isBetaPath,requireCleanupComplete}=require('./adaptive-learning-engine-beta-store.cjs');
-const isAnalyticsPath=path=>typeof path==='string'&&/^playerAnalytics(?:Visitors|Players|Daily|Events)(?:\/|$)/.test(path);
+const isAnalyticsPath=path=>typeof path==='string'&&/^playerAnalytics(?:Visitors|Players|Daily|Events|DeletionFences)(?:\/|$)/.test(path);
 const isSparringPath=path=>typeof path==='string'&&/^sparring[A-Z][^/]*(?:\/|$)/.test(path);
 const fail=(message='無權存取這筆資料',status=403,code='permission-denied')=>Object.assign(Error(message),{status,code});
 const same=(a,b)=>JSON.stringify(Codec.encode(a??null))===JSON.stringify(Codec.encode(b??null));

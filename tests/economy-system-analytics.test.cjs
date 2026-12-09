@@ -46,3 +46,10 @@ test('cost estimate requires explicit rates and complete observed token samples'
  assert.equal(S.estimateCost(model,row,env),1.3);
  assert.equal(S.estimateCost(model,{...row,calls:2},env),null);
 });
+
+test('asset stock counts persisted tickets without hypothetical refills',()=>{
+ const accounts=Array.from({length:5},(_,i)=>({uid:'u'+i,raw:{}}));
+ const pointers=accounts.map(a=>({uid:a.uid,raw:{weaponDungeonV1:{tickets:1,grantDay:0}}}));
+ const row=E.report({accounts,pointers,from:day,to:day,now}).assets.find(r=>r.resource==='tickets');
+ assert.equal(row.total,5);assert.equal(row.median,1);
+});

@@ -165,7 +165,7 @@ test('immutable verified projection stores no question text and is keyed by trus
 
 test('raw analytics documents cannot be read or written through the generic D1 browser API even by admins',()=>{
   const {mayRead,authorizeWrite}=require('../d1-browser-api.cjs');
-  for(const col of ['playerAnalyticsVisitors','playerAnalyticsPlayers','playerAnalyticsDaily','playerAnalyticsEvents']){
+  for(const col of ['playerAnalyticsVisitors','playerAnalyticsPlayers','playerAnalyticsDaily','playerAnalyticsEvents','playerAnalyticsDeletionFences']){
     const path=col+'/example';
     for(const admin of [true,false]){
       assert.equal(mayRead({role:'A',path,data:{uid:'alice'},uid:'alice',admin}),false);

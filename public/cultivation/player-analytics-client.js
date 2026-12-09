@@ -21,6 +21,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     try { return getAuth(getApp()).currentUser; } catch (_) { return null; }
   }
   async function send(path, data, token = '') {
+    if(window.analyticsAccountDeletionPending)return {ok:false};
     const response = await fetch(path, {
       method: 'POST', credentials: 'same-origin', cache: 'no-store',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },

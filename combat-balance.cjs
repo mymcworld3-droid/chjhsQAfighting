@@ -6,7 +6,7 @@ const pct=(n,d)=>d?Math.round(n/d*1000)/10:null;
 const avg=(n,d)=>d?Math.round(n/d*10)/10:null;
 const known=(v,max=100)=>typeof v==='string'&&v.length<=max?v:null;
 const integer=v=>Number.isSafeInteger(v)&&v>=0?v:null;
-const modeLabel={trial:'問道試煉',weaponDungeon:'武器副本',dungeon:'多人副本',sparring:'玩家切磋',duel:'戰棋鬥法',enlightenment:'悟道試煉'};
+const modeLabel={trial:'問道試煉',weaponDungeon:'武器副本',dungeon:'多人副本',sparring:'玩家切磋',duel:'戰棋鬥法',enlightenment:'悟道試煉',meditation:'閉關',tower:'試煉之塔',immortal:'化身問鼎'};
 const getWeapon=(id,level,stars)=>Manuals.BY_BOOK[id]?{id,level:integer(level),stars:integer(stars)}:null;
 function tacticalSummary(s,a){
   const t=s.analyticsCombat;if(t?.version!==1||!Number.isSafeInteger(t.startedAtMs)||s.updatedAtMs<t.startedAtMs||s.demonDomain)return null;
@@ -58,9 +58,9 @@ function report({accounts=[],manuals=[],days=[],events=[],from,to,truncated=fals
   for(const e of selected){
     const b=e.balance,win=e.outcome==='win',exit=['verified_exit','dungeon_exit'].includes(e.type),loss=e.outcome==='loss';
     const k=JSON.stringify([e.mode,b.dungeon??null,b.difficulty??null,b.stage??null,b.variant??null,b.powerMode??null,b.battleMode??null]);
-    const g=groups[k]||=( {mode:e.mode,dungeon:b.dungeon??null,difficulty:b.difficulty??null,stage:b.stage??null,variant:b.variant??null,powerMode:b.powerMode??null,battleMode:b.battleMode??null,attempts:0,wins:0,losses:0,draws:0,exits:0,clearMs:0,retries:0,retryObserved:0,stamina:0,staminaObserved:0} );
+    const g=groups[k]||=( {mode:e.mode,dungeon:b.dungeon??null,difficulty:b.difficulty??null,stage:b.stage??null,variant:b.variant??null,powerMode:b.powerMode??null,battleMode:b.battleMode??null,attempts:0,wins:0,losses:0,draws:0,exits:0,clearMs:0,clearTimed:0,retries:0,retryObserved:0,stamina:0,staminaObserved:0} );
     g.attempts++;g.wins+=Number(win);g.losses+=Number(loss);g.draws+=Number(e.outcome==='draw');g.exits+=Number(exit);
-    if(win)g.clearMs+=num(b.durationMs);if(typeof b.retry==='boolean'){g.retryObserved++;g.retries+=Number(b.retry);}
+    if(win&&Number.isFinite(b.durationMs)&&b.durationMs>=0){g.clearMs+=b.durationMs;g.clearTimed++;}if(typeof b.retry==='boolean'){g.retryObserved++;g.retries+=Number(b.retry);}
     if(Number.isFinite(b.stamina)){g.stamina+=b.stamina;g.staminaObserved++;}
     for(const [id,casts] of Object.entries(b.realtimeCasts||{})){if(Manuals.BY_SKILL[id]&&!f.level&&!f.stars)realtimeCasts[id]=(realtimeCasts[id]||0)+num(casts);}
     const equipped=new Set(),used=new Set();
@@ -93,7 +93,7 @@ function report({accounts=[],manuals=[],days=[],events=[],from,to,truncated=fals
     coverage:{enriched:battles.length,selected:selected.length,skills:selected.filter(e=>e.balance.skillCoverage).length,partial:selected.filter(e=>e.balance.partial).length},
     realtimeCasts:Object.entries(realtimeCasts).map(([id,casts])=>({id,name:Manuals.BY_SKILL[id].name,casts})).sort((a,b)=>b.casts-a.casts),
     weapons:weaponRows,skills:Object.entries(skills).map(([id,r])=>({id,name:Manuals.BY_SKILL[id].name,...r,damageCastRate:pct(r.damagingCasts,r.casts),damagePerCast:avg(r.damage,r.casts)})).sort((a,b)=>b.casts-a.casts),
-    stages:Object.values(groups).map(g=>({...g,clearRate:pct(g.wins,g.attempts),lossRate:pct(g.losses,g.attempts),exitRate:pct(g.exits,g.attempts),clearSeconds:avg(g.clearMs/1000,g.wins),meanStamina:avg(g.stamina,g.staminaObserved)})).sort((a,b)=>b.attempts-a.attempts).slice(0,100),
+    stages:Object.values(groups).map(g=>({...g,clearRate:pct(g.wins,g.attempts),lossRate:pct(g.losses,g.attempts),exitRate:pct(g.exits,g.attempts),clearSeconds:avg(g.clearMs/1000,g.clearTimed),meanStamina:avg(g.stamina,g.staminaObserved)})).sort((a,b)=>b.attempts-a.attempts).slice(0,100),
     enemies:Object.entries(enemies).map(([id,r])=>({id,...r,damagePerHit:avg(r.damage,r.hits)})).sort((a,b)=>b.damage-a.damage),causes:Object.entries(causes).map(([cause,count])=>({cause,count})),
     pairs:Object.values(pairs).map(r=>({...r,meanAttackRatio:avg(r.attackRatio,r.participants),meanHpRatio:avg(r.hpRatio,r.participants),gapRate:pct(r.largeGap,r.participants),drawRate:pct(r.draws,r.participants)}))};
 }
