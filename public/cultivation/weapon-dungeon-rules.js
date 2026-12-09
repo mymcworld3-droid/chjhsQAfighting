@@ -27,7 +27,7 @@
       description:'穿越赤砂荒原，擊敗中央領主即可通關。',traits:['鎖定衝撞','方形震波','重型靈獸'],
       bonus:'弦修技能傷害 +15%',tactics:['預告鎖定後不追蹤玩家；側移避開衝撞。','震地一次命中；連環震地逐層擊退，可能再次命中。','成功擊退可打斷；高階重型靈獸可能抵抗部分擊退。','擊敗領主立即通關。'],
       totemDamageMultiplier:1,bowDamageMultiplier:1.15}),
-    Object.freeze({id:VINE_ID,name:VINE_NAME,hidden:true,subtitle:'幽深密林 · 合圍之試',theme:'forest',rewardWeaponType:'bow',
+    Object.freeze({id:VINE_ID,name:VINE_NAME,hidden:false,subtitle:'幽深密林 · 合圍之試',theme:'forest',rewardWeaponType:'bow',
       description:'妖藤菁英預判走位並指揮靈獸及妖藤包圍修士，擊敗菁英即可通關。',
       traits:['預判走位','協同包圍','妖藤緩速'],bonus:'無額外流派傷害加成',
       tactics:['綠色藤紋預告格每踏入一格額外消耗一點體力；重疊不疊加。','菁英預警於玩家回合開始時鎖定，不能在玩家移動後改變。','優先打斷或擊敗指揮者以解除後續協同。'],totemDamageMultiplier:1})]);

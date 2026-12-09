@@ -327,21 +327,21 @@ test('warm repeated openings do not blank balances; close and ticket updates inv
  assert.equal(h.requests.length,2);
 });
 
-test('unpublished vine forest art is not requested while preloading the current atlas',async()=>{
+test('public vine forest art is requested while preloading the current atlas',async()=>{
  const imageRequests=[],h=harness({imageRequests});
  const pending=h.preload();h.respond();await pending;
  assert.match(source,/['\"]vine-forest['\"]:\s*['\"]\/assets\/dungeons\/vine-forest\.png['\"]/);
  assert(imageRequests.includes('/assets/dungeons/peak-stone.png'));
  assert(imageRequests.includes('/assets/dungeons/beast-wilds.png'));
  assert(imageRequests.includes('/assets/dungeons/dungeon-button.png'));
- assert(!imageRequests.includes('/assets/dungeons/vine-forest.png'));
+ assert(imageRequests.includes('/assets/dungeons/vine-forest.png'));
 });
 
 test('forest reward preview displays only bows and actual individual and empty-pool odds',async()=>{
  const h=harness(),p=W.progress(null,0);
  W.recordClear(p,W.WILD_ID,0);
  for(let i=0;i<5;i++)W.recordClear(p,W.VINE_ID,i);
- const data={...p,active:null,dungeonId:W.ID,dungeons:W.catalog(p,{allowHidden:true}).map(d=>({...d,rewardPools:Rewards.previewPools(W.WEAPON_REALMS,d.id)}))};
+ const data={...p,active:null,dungeonId:W.ID,dungeons:W.catalog(p).map(d=>({...d,rewardPools:Rewards.previewPools(W.WEAPON_REALMS,d.id)}))};
  const opening=h.open(W.VINE_ID);h.respond(data);await opening;
  let html=h.dialog().innerHTML;
  assert.match(html,/可能獲得 · 僅弓類/);
@@ -357,7 +357,7 @@ test('forest reward preview displays only bows and actual individual and empty-p
 test('forest atlas reserves a third island and preloads all six bow images with a usable art fallback',async()=>{
  const imageRequests=[],h=harness({wide:true,imageRequests,failForestArt:true}),p=W.progress(null,0);
  W.recordClear(p,W.WILD_ID,0);
- const data={...p,active:null,dungeonId:W.ID,dungeons:W.catalog(p,{allowHidden:true}).map(d=>({...d,rewardPools:Rewards.previewPools(W.WEAPON_REALMS,d.id)}))};
+ const data={...p,active:null,dungeonId:W.ID,dungeons:W.catalog(p).map(d=>({...d,rewardPools:Rewards.previewPools(W.WEAPON_REALMS,d.id)}))};
  const opening=h.open(W.VINE_ID);h.respond(data);await opening;
  assert.match(h.dialog().innerHTML,/wd-forest/);assert.match(h.dialog().innerHTML,/landscape-island-secret\.webp/);
  for(const id of ['cloud','mountain','volley','trap','star','moon'])assert(imageRequests.includes('/assets/weapons/bow-'+id+'-hd.webp'));

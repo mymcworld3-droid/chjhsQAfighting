@@ -198,7 +198,7 @@ function setAtlasTickets(value){
 }
 function progressMarkup(id){
   const d=atlasProgress.get(id);
-  if(id==='beast-wilds'&&d?.locked)return '<span class="wd-atlas-lock"><i class="fa-solid fa-lock" aria-hidden="true"></i> 先通關尖峰石域一次</span>';
+  if((id==='beast-wilds'||id==='vine-forest')&&d?.locked)return '<span class="wd-atlas-lock"><i class="fa-solid fa-lock" aria-hidden="true"></i> '+esc(d.unlockMessage||globalThis.QAWeaponDungeons.unlockMessage(id))+'</span>';
   if(!d)return '<span>進度同步中</span>';
   const cleared=count(d),total=d.difficulties.length;
   return '<span class="wd-atlas-pips" aria-hidden="true">'+d.difficulties.map(t=>'<i class="'+(Number(d.clears[t.index])>0?'is-cleared':t.locked?'is-locked':'is-ready')+'"></i>').join('')+'</span><span>已征服 '+cleared+' / '+total+'</span>';

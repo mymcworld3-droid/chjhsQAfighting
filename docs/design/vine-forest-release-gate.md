@@ -8,3 +8,7 @@ Required checks: six-tier balance, deterministic layout, locked warnings, escape
 
 
 The browser acceptance now requires the exact approved PNG and verifies its SHA-256, manifest Git blob hash, browser-decoded size and nonempty transparent/opaque pixel regions. Fallback artwork cannot pass this release acceptance.
+
+## Release decision — 2026-12-09
+
+The owner explicitly authorized opening the public forest before the remaining physical-device acceptance was available. This is a release exception, not a passing real-device result. iOS Safari frame pacing, low-end device performance and repeated entry/exit memory review remain open. Existing gameplay, unlock, reward and regression checks remain required; the public browser fixture must not use the hidden-content override. Revert the public catalog flag and regenerate the module manifest if a blocking issue is found. No production deployment is implied by the Online branch change.

@@ -7,9 +7,11 @@ const NOW=Date.UTC(2026,11,8);
 function room(difficulty=0,seed='vines'){
  return R.create({id:'vine-test',players:[{uid:'hero',atk:200,maxHp:10000}],trial:{seed,weaponDungeon:{id:W.VINE_ID,difficulty}},now:NOW});
 }
-test('forest is a hidden third development dungeon, unlocks after Wilds, and has bow-only rewards',()=>{
+test('forest is a public third dungeon, unlocks after Wilds, and has bow-only rewards',()=>{
  const p=W.progress(null,NOW);
- assert.equal(W.catalog(p).some(d=>d.id===W.VINE_ID),false);
+ assert.equal(W.catalog(p).at(-1).id,W.VINE_ID);
+ assert.equal(W.catalog(p).at(-1).locked,true);
+ assert.ok(W.catalog(p).at(-1).difficulties.every(d=>d.locked));
  assert.equal(W.catalog(p,{allowHidden:true}).at(-1).id,W.VINE_ID);
  assert.equal(W.dungeonLocked(p,W.VINE_ID),true);
  W.recordClear(p,W.ID,0);
@@ -18,7 +20,8 @@ test('forest is a hidden third development dungeon, unlocks after Wilds, and has
  assert.equal(W.dungeonLocked(p,W.VINE_ID),false);
  assert.equal(W.catalog(p,{allowHidden:true}).at(-1).locked,false);
  assert.equal(W.progressFor(p,W.VINE_ID).unlocked,0);
- assert.throws(()=>W.selection({dungeonId:W.VINE_ID,difficulty:0}));
+ assert.equal(W.selection({dungeonId:W.VINE_ID,difficulty:0}).id,W.VINE_ID);
+ assert.throws(()=>W.selection({dungeonId:W.VINE_ID,difficulty:6}),/副本難度無效/);
  for(const realm of ['煉氣','築基','金丹']){
    const pool=Rewards.poolFor(realm,W.VINE_ID);
    assert.equal(pool.length,2);

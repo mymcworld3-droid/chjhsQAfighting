@@ -34,7 +34,7 @@ async function main(){
  }catch(e){res.status(e.status||500).json({error:e.message});}});
  let menuReads=0;
  app.use('/api/tactical/weapon-dungeons',(_req,_res,next)=>{menuReads++;setTimeout(next,250);});
- register(app,{resolve:()=>({db}),verify:async()=> 'u1',allowHiddenWeaponDungeons:forestOnly});
+ register(app,{resolve:()=>({db}),verify:async()=> 'u1',allowHiddenWeaponDungeons:false});
  app.get('/test',(_,res)=>res.type('html').send(`<!doctype html><html><head>
   <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles/gameplay-page.css">
   <style>body{margin:0;background:#14251e;color:#ede5cf}#fixture-study{position:fixed;inset:0;z-index:1000;background:#14251e;padding:20px}button{min-height:32px}</style></head>
@@ -60,7 +60,7 @@ async function main(){
   await page.goto('http://127.0.0.1:'+server.address().port+'/test');
   await page.waitForFunction(()=>typeof window.preloadWeaponDungeons==='function');
   if(forestOnly){
-   const read=()=>API.state(db,'u1',Date.now(),'weapon-dungeon'),progress=()=>API.weaponDungeonState(db,'u1',Date.now(),{allowHidden:true});
+   const read=()=>API.state(db,'u1',Date.now(),'weapon-dungeon'),progress=()=>API.weaponDungeonState(db,'u1',Date.now());
    await page.evaluate(()=>window.preloadWeaponDungeons());
    await page.locator('#gameplay-weapon-dungeon-entry').click();
    const forest=page.locator('[data-atlas-dungeon="vine-forest"]');await forest.waitFor();
@@ -115,7 +115,7 @@ async function main(){
    await page.waitForFunction(()=>document.querySelector('[data-sync]')?.disabled===false);
    await page.evaluate(()=>document.querySelector('[data-sync]').click());await page.locator('[data-wd-result="cleared"]').waitFor();
    assert.match(await page.locator('.tc-dialog').textContent(),/已擊敗妖藤菁英/);
-   assert.deepEqual(errors,[]);console.log('Forest development browser: responsive selector, start, resume, full reload, settlement and replay passed '+engine);
+   assert.deepEqual(errors,[]);console.log('Public forest browser: responsive selector, start, resume, full reload, settlement and replay passed '+engine);
    return;
   }
   // Loading begins before any click. Repeated preloads share one request.
@@ -311,14 +311,15 @@ async function main(){
   assert.match(await page.locator('.wd-tickets').textContent(),/補發上限 5 張/);
   assert.equal((await API.weaponDungeonState(db,'u1')).clears[0],1);assert.deepEqual(errors,[]);
   console.log('Weapon dungeon verified: responsive selector, hidden locked skills, two signed quiz answers, free resume, victory and next-tier unlock.');
-  // Both dungeons are public; forged flags cannot bypass locked difficulties.
+  // All three dungeons are public; forged flags cannot bypass locked difficulties or prerequisites.
   const publicGate=await page.evaluate(async()=>{
    const list=await(await fetch('/api/tactical/weapon-dungeons?allowHidden=true')).json();
    const denied=await fetch('/api/tactical/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
     activity:'weapon-dungeon',dungeonId:'beast-wilds',difficulty:1,requestId:'locked-browser-denied',allowHidden:true,allowHiddenWeaponDungeons:true})});
-   return {ids:list.state.dungeons.map(d=>d.id),status:denied.status};
+   const forestDenied=await fetch('/api/tactical/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({activity:'weapon-dungeon',dungeonId:'vine-forest',difficulty:0,requestId:'locked-forest-browser-denied',allowHidden:true,allowHiddenWeaponDungeons:true})});
+   return {ids:list.state.dungeons.map(d=>d.id),status:denied.status,forestStatus:forestDenied.status};
   });
-  assert.deepEqual(publicGate,{ids:['peak-stone','beast-wilds'],status:403});
+  assert.deepEqual(publicGate,{ids:['peak-stone','beast-wilds','vine-forest'],status:403,forestStatus:403});
   assert.equal((await API.weaponDungeonState(db,'u1')).tickets,1);
   const wildPage=await browser.newPage({viewport:{width:393,height:852}}),wildErrors=[];
   wildPage.on('pageerror',e=>wildErrors.push(e.message));
@@ -326,7 +327,7 @@ async function main(){
    await wildPage.goto('http://127.0.0.1:'+server.address().port+'/test');
    await wildPage.locator('#gameplay-weapon-dungeon-entry').click();
    await wildPage.locator('[data-atlas-dungeon="beast-wilds"]').waitFor();
-   assert.equal(await wildPage.locator('[data-atlas-dungeon]').count(),2);
+   assert.equal(await wildPage.locator('[data-atlas-dungeon]').count(),3);
    const wildArt=wildPage.locator('[data-atlas-dungeon="beast-wilds"] img');
    assert.equal(await wildArt.getAttribute('src'),'/assets/dungeons/beast-wilds.png');
    await wildPage.waitForFunction(()=>{const el=document.querySelector('[data-atlas-dungeon="beast-wilds"] img');return el?.complete&&el.naturalWidth>0});
@@ -338,14 +339,15 @@ async function main(){
     const fit=await wildPage.locator('[data-atlas-dungeon="beast-wilds"]').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&el.querySelector('img').complete&&el.querySelector('img').naturalWidth>0});
     assert.ok(fit,'Wilds atlas '+viewport.width+'x'+viewport.height);
      const placement=await wildPage.evaluate(()=>{
-      const peak=document.querySelector('[data-atlas-dungeon="peak-stone"]'),wild=document.querySelector('[data-atlas-dungeon="beast-wilds"]');
-      const p=peak.getBoundingClientRect(),w=wild.getBoundingClientRect(),pn=peak.querySelector('.gameplay-atlas-name').getBoundingClientRect(),wn=wild.querySelector('.gameplay-atlas-name').getBoundingClientRect();
+      const nodes=[...document.querySelectorAll('[data-atlas-dungeon]')],rects=nodes.map(el=>el.getBoundingClientRect());
       const footer=document.querySelector('.wd-atlas-footer').getBoundingClientRect();
-      return {left:p.right<=w.left+1,lower:w.top>p.top+12,lowerName:wn.top>pn.top+12,
-       within:p.left>=-1&&w.right<=innerWidth+1,footerClear:footer.top>=Math.max(p.bottom,w.bottom)-1,
-       nameplates:[peak,wild].every(el=>getComputedStyle(el.querySelector('.gameplay-atlas-name')).backgroundImage.includes('dungeon-button.png'))};
+      const separated=rects.every((a,i)=>rects.slice(i+1).every(b=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1));
+      const [p,w,f]=rects,portrait=matchMedia('(orientation:portrait)').matches;
+      return {separated,ordered:p.right<=w.left+1&&(portrait?f.top>=Math.max(p.bottom,w.bottom)-1:w.right<=f.left+1),
+       within:rects.every(r=>r.left>=-1&&r.right<=innerWidth+1&&r.width>0&&r.height>0),footerClear:footer.top>=Math.max(...rects.map(r=>r.bottom))-1,
+       nameplates:nodes.every(el=>getComputedStyle(el.querySelector('.gameplay-atlas-name')).backgroundImage.includes('dungeon-button.png'))};
      });
-     assert.deepEqual(placement,{left:true,lower:true,lowerName:true,within:true,footerClear:true,nameplates:true},'Diagonal weapon atlas '+viewport.width+'x'+viewport.height);
+     assert.deepEqual(placement,{separated:true,ordered:true,within:true,footerClear:true,nameplates:true},'Three-island weapon atlas '+viewport.width+'x'+viewport.height);
      await wildPage.screenshot({path:path.join(output,'wild-atlas-'+viewport.width+'.png')});
    }
    await wildPage.locator('[data-atlas-dungeon="beast-wilds"]').click();
