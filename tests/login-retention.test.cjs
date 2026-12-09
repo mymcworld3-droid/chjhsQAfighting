@@ -60,9 +60,13 @@ test('only authenticated arrivals trigger cleanup, after the response, without a
   assert.equal(await visit('Bearer bad'),401);assert.equal(cleanupCalls,0);
   assert.equal(await visit('Bearer good'),200);assert.equal(cleanupCalls,1);
 });
-test('Worker configuration removes fixed cron invocations',async()=>{
+test('Worker configuration has no fixed cron and scheduled cleanup fails closed without opt-in',async()=>{
   const config=JSON.parse(fs.readFileSync(require.resolve('../cloudflare/d1/wrangler.jsonc'),'utf8'));
   assert.deepEqual(config.triggers.crons,[]);
   const {default:worker}=await import('../cloudflare/d1/src/worker.mjs');
-  assert.equal(worker.scheduled,undefined);
+  assert.equal(typeof worker.scheduled,'function');
+  let calls=0;
+  const DB={prepare(){calls++;throw Error('must not query without opt-in');}};
+  for(const flag of [undefined,'false','1','TRUE'])await worker.scheduled({}, {DB,ANALYTICS_RETENTION_SCHEDULED:flag});
+  assert.equal(calls,0);
 });

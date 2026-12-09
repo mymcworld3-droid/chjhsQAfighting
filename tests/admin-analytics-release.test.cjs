@@ -83,7 +83,7 @@ test('scheduled D1 retention is bounded without a login and preserves fresh and 
   for(let i=0;i<501;i++)await db.doc('playerAnalyticsEvents/expired-'+i).set({expireAt:new Date(now-60000)});
   await db.doc('playerAnalyticsEvents/fresh').set({expireAt:new Date(now+3600000)});
   await secondary.doc('playerAnalyticsEvents/other').set({expireAt:new Date(now-60000)});
-  const env={DB:{prepare(query){return {bind(...params){return {sql:query,params};}};},batch:gateway}};
+  const env={ANALYTICS_RETENTION_SCHEDULED:'true',DB:{prepare(query){return {bind(...params){return {sql:query,params};}};},batch:gateway}};
   await worker.scheduled({},env);
   assert.equal((await db.collection('playerAnalyticsEvents').get()).size,2);
   assert.equal((await db.doc('playerAnalyticsEvents/fresh').get()).exists,true);

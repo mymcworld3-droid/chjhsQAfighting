@@ -3,6 +3,8 @@ import {cleanupAnalytics} from './analytics-retention.mjs';
 export default {
   // Independent of player arrivals; one bounded indexed transaction per tick.
   async scheduled(controller,env) {
+    // Preserve the default login-only cost policy; explicit operator opt-in is required.
+    if(env.ANALYTICS_RETENTION_SCHEDULED!=='true')return;
     const result=await cleanupAnalytics(env);
     const removed=result[1]?.meta?.changes;
     if(Number.isSafeInteger(removed))console.info('[Analytics retention] expired events removed',removed);
