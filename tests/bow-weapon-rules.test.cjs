@@ -22,7 +22,7 @@ test('diamond is 13 cells; six hits share total power',()=>{
   const sk=skill('bow-cloud-rain'),plan=B.selected(board(),p(1,5),sk,p(5,5));
   assert.equal(plan.cells.length,13);
   const hits=B.hitIntents(plan,sk,p(1,5),[actor('e',5,5)]);
-  assert.equal(hits.length,6);assert.ok(Math.abs(hits.reduce((s,h)=>s+h.power,0)-1.5)<1e-10);
+  assert.equal(hits.length,6);assert.ok(Math.abs(hits.reduce((s,h)=>s+h.power,0)-1.65)<1e-10);
 });
 test('fan applies slow only once per target without draining stamina',()=>{
   const sk=skill('bow-volley-ten'),plan=B.selected(board(),p(2,5),sk,p(5,5));
@@ -60,15 +60,15 @@ test('field includes 25 tiles; entry and exit trigger once per enemy',()=>{
   assert.equal(plan.cells.length,25);
   const s=B.install(B.fresh(),plan,sk,{owner:'p',team:'player',castId:'c3',attack:450,origin});
   const args={actor:actor('e',7,5),from:p(7,5),to:p(8,5)};
-  const result=B.enter(s,args);assert.equal(result.stop,true);assert.equal(result.events[0].power,.95);
+  const result=B.enter(s,args);assert.equal(result.stop,true);assert.equal(result.events[0].power,.9);
   assert.equal(B.enter(result.state,args).events.length,0);
 });
-test('moon mark gives 180% at eight tiles; guard triggers once from outside',()=>{
+test('moon mark gives 200% at eight tiles; guard triggers once from outside',()=>{
   const origin=p(1,5),sk=skill('bow-moon-distance'),e=actor('e',9,5);
   const state=B.applyMark(B.fresh(),'p','e',2);
   const plan=B.selected(board(),origin,sk,e.position);
   const h=B.hitIntents(plan,sk,origin,[e],{state,owner:'p'})[0];
-  assert.ok(Math.abs(h.power-1.8)<1e-10);assert.equal(h.consumeMark,true);
+  assert.ok(Math.abs(h.power-2)<1e-10);assert.equal(h.consumeMark,true);
   const guard=skill('bow-moon-guard');
   const s=B.install(state,B.selected(board(),origin,guard,origin),guard,{owner:'p',team:'player',castId:'c4',attack:450,origin});
   const result=B.enter(s,{actor:e,from:p(4,5),to:p(3,5),board:board()});
@@ -80,7 +80,7 @@ test('triple arrows hit three different cells in order; empty slots do not shift
   assert.equal(sk.name,'三重箭矢');
   const plan=B.selected(board(),origin,sk,p(6,4));
   const hits=B.hitIntents(plan,sk,origin,[actor('far',6,4),actor('near',4,4),actor('middle',5,4)]);
-  assert.deepEqual(hits.map(h=>[h.uid,h.beat,h.power]),[['near',0,.6],['middle',1,.6],['far',2,.6]]);
+  assert.deepEqual(hits.map(h=>[h.uid,h.beat,h.power]),[['near',0,.72],['middle',1,.72],['far',2,.72]]);
   assert.deepEqual(B.hitIntents(plan,sk,origin,[actor('far',6,4)]).map(h=>h.beat),[2]);
   const wall=B.selected(board([p(5,4)]),origin,sk,p(6,4));
   assert.deepEqual(wall.arrows.map(a=>a.valid),[true,false,true]);
@@ -99,7 +99,7 @@ test('all six third bow skills have no enemy stamina drain; cast cost is unchang
   const origin=p(2,5),sk=skill('bow-mountain-storm'),aim=p(5,5);
   const hits=B.hitIntents(B.selected(board(),origin,sk,aim),sk,origin,[actor('e',5,5)]);
   assert.equal(hits.length,1);assert.equal(hits[0].staminaLoss||0,0);
-  assert.equal(hits[0].slow,1);assert.equal(sk.push,3);assert.equal(hits[0].power,1.5);
+  assert.equal(hits[0].slow,1);assert.equal(sk.push,3);assert.equal(hits[0].power,1.58);
   assert.equal(skill('bow-trap-line').extraMoveCost,1);
 });
 
@@ -239,13 +239,30 @@ test('star ruin: own core cast, four width-three arms, deduplicated hits, no pul
 });
 
 
-test('bow reference first-skill output is within one percent of same-realm sword at equal equipment',()=>{
+test('round-two first skill targets are exact and isolated Star bonus never increases crowd output',()=>{
  const M=require('../public/cultivation/manual-rules.js');
- for(const b of C.BOOKS){
-  const sword=M.BOOKS.find(w=>w.school==='sword'&&w.tierRealm===b.tierRealm);
-  const atk=200+2*M.weaponStats(b.id).attack;
-  const bow=M.combatSkillAtLevel(b.skills[0],1),blade=M.combatSkillAtLevel(sword.skills[0],1);
-  const actual=atk*bow.power/bow.cost,expected=atk*blade.power/blade.cost;
-  assert.ok(Math.abs(actual/expected-1)<.01,b.id+' '+actual+' vs '+expected);
- }
+ const expected={'bow-cloud':.72,'bow-mountain':.66,'bow-volley':.67,'bow-trap':.95,'bow-star':.73,'bow-moon':.82};
+ for(const b of C.BOOKS)assert.equal(M.combatSkillAtLevel(b.skills[0],1).power,expected[b.id]);
+ const origin=p(1,4),sk=skill('bow-star-pull'),plan=B.selected(board(),origin,sk,p(6,4));
+ const one=B.hitIntents(plan,sk,origin,[actor('e',6,4)]);
+ assert.equal(one.length,1);assert.ok(Math.abs(one[0].power-.90)<1e-10);
+ const many=B.hitIntents(plan,sk,origin,[actor('e',6,4),actor('f',5,4)]);
+ assert.equal(many.length,2);assert.ok(many.every(h=>h.power===.73));
+});
+test('occupied trap deals immediate damage, cannot hit same enemy twice, and can still catch a new enemy',()=>{
+ const sk=skill('bow-trap-single'),origin=p(1,5),aim=p(4,5),plan=B.selected(board(),origin,sk,aim);
+ const enemy=actor('e',4,5),hit=B.hitIntents(plan,sk,origin,[enemy]);
+ assert.equal(hit.length,1);assert.equal(hit[0].power,.85);
+ const s=B.install(B.fresh(),plan,sk,{owner:'p',team:'player',castId:'occupied',attack:100,origin,initialHitIds:['e']});
+ const left=B.enter(s,{actor:enemy,from:aim,to:p(5,5)});
+ assert.equal(left.events.length,0);assert.equal(left.stop,false);
+ const back=B.enter(left.state,{actor:enemy,from:p(5,5),to:aim});assert.equal(back.events.length,0);
+ const caught=B.enter(back.state,{actor:actor('f',5,5),from:p(5,5),to:aim});
+ assert.equal(caught.events.length,1);assert.equal(caught.events[0].power,.95);assert.equal(caught.stop,true);assert.equal(caught.state.zones.length,0);
+});
+test('Star ruin isolated target bonus is capped at one hit',()=>{
+ const sk=skill('bow-star-core'),origin=p(4,7),core=p(7,7),large={width:15,height:15,blocked:()=>false,waveCore:core};
+ const plan=B.selected(large,origin,sk,core);
+ const h=B.hitIntents(plan,sk,origin,[actor('one',8,8)]);
+ assert.equal(h.length,1);assert.equal(h[0].power,1.85);
 });

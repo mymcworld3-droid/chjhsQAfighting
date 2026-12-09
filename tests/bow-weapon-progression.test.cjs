@@ -16,7 +16,7 @@ test('bow weapon attributes use the same realm and star table; live catalog foll
 test('every bow phase scales by +50% at mastery 20; the shared core retains totem calibration',()=>{
  for(const b of C.BOOKS)for(const s of b.skills){
   const one=M.combatSkillAtLevel(s,1),max=M.combatSkillAtLevel(s,20),stars=M.combatSkillAtLevel(s,20,5);
-  for(const k of ['power','initialPower','finalPower','triggerPower','distanceBonus','markBonus']){
+  for(const k of ['power','initialPower','finalPower','triggerPower','distanceBonus','markBonus','soloBonus']){
    if(s[k]===undefined)continue;
    const reference=s.id==='bow-star-side'?(M.BY_SKILL['gravity-core']||require('../public/cultivation/new-weapon-drafts.js').BY_SKILL['gravity-core']):null;
    const referencePower=reference?M.combatSkillAtLevel(reference,1)[k]:s[k];

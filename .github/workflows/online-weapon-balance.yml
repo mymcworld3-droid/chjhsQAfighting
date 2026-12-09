@@ -4,6 +4,9 @@ on:
     branches: [Online]
     paths:
       - 'public/cultivation/bow-weapon-catalog.js'
+      - 'public/cultivation/bow-weapon-rules.js'
+      - 'public/cultivation/manual-rules.js'
+      - 'public/cultivation/weapon-dungeon-rules.js'
       - 'scripts/accept-online-weapon-balance.cjs'
       - 'scripts/summarize-online-weapon-balance.cjs'
       - '.github/workflows/online-weapon-balance.yml'
@@ -26,7 +29,7 @@ jobs:
           node-version: '24'
       - name: Prepare frozen pre-change baseline with identical measurement harness
         run: |
-          git worktree add --detach /tmp/online-before ef08dc70205a058c1a876d4583ef6478f0659af6
+          git worktree add --detach /tmp/online-before 4b5a5444b1beef4d533333c4e7e3badbd76e1da4
           cp scripts/accept-new-weapon-balance.cjs /tmp/online-before/scripts/
           cp scripts/lib/tactical-balance.cjs /tmp/online-before/scripts/lib/
       - name: Run matched real-engine battles

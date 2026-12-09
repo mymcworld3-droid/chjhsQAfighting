@@ -25,8 +25,8 @@ test('scatter reaches its increased cap against a real one-cell target in both c
   const board={width:9,height:9,blocked:()=>false},origin=point(4,4),aim=point(5,4);
   const plan=P.selected(board,origin,scatter,aim);
   const intents=P.hitIntents(plan,scatter,[{uid:'enemy',...point(0,0)}]);
-  assert.deepEqual(intents.map(h=>h.power),[1,1]);
-  assert.equal(intents.reduce((n,h)=>n+h.power,0),2);
+  assert.deepEqual(intents.map(h=>h.power),[.8,.8]);
+  assert.equal(intents.reduce((n,h)=>n+h.power,0),1.6);
   assert.ok(scatter.maxTargetPower>reflect.maxTargetPower);
 
   const state=R.create({id:'scatter-progression',mode:'pve',now:2000000000000,
@@ -35,17 +35,17 @@ test('scatter reaches its increased cap against a real one-cell target in both c
   Object.assign(state.actors[0],{...origin,atk:400,stamina:10,manualRulesVersion:4});
   Object.assign(state.actors[1],{uid:'enemy',...point(0,0),hp:10000,maxHp:10000,shield:0,guard:0,footprint:1});
   const preview=R.skillPreviewPlan(state,state.actors[0],scatter).byAim['5,4'];
-  assert.equal(preview.hits.reduce((n,h)=>n+h.damage,0),800);
+  assert.equal(preview.hits.reduce((n,h)=>n+h.damage,0),640);
   const cast=R.apply(state,'hero',{type:'manual',skillId:'prism-scatter',...aim},2000000000000);
-  assert.equal(cast.actors[1].hp,9200);
+  assert.equal(cast.actors[1].hp,9360);
 
   const room={status:'assembled',battleAppliedTick:0,
     members:{hero:{uid:'hero',position:origin,battleHealth:1000,explorationStamina:10}},
     enemies:[{id:'enemy',kind:'wolf',position:point(0,0),battleHealth:10000,battleMaxHealth:10000}]};
   const map={width:9,height:9,tiles:Array(81).fill(1)};
   const out=C.resolveCast(room,'hero',map,scatter,{target:aim,seq:1,base:400});
-  assert.equal(out.result.hits.reduce((n,h)=>n+h.damage,0),800);
-  assert.equal(out.enemies[0].battleHealth,9200);
+  assert.equal(out.result.hits.reduce((n,h)=>n+h.damage,0),640);
+  assert.equal(out.enemies[0].battleHealth,9360);
   assert.equal(out.members.hero.explorationStamina,6);
-  assert.match(M.descriptionWithDamage(400,scatter),/第二段 100%/);
+  assert.match(M.descriptionWithDamage(400,scatter),/第二段 80%/);
 });
