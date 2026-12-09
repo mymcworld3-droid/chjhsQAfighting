@@ -72,3 +72,10 @@ body.meditation-reward-open{overflow:hidden!important}
 .mr-reward-skip,.mr-reward-footer button.mr-reward-skip{min-width:0;min-height:32px;padding:5px 10px;background:transparent;color:#d6c3a0;border:1px solid #b9954c66;border-radius:6px;font-size:12px;cursor:pointer;box-shadow:none}
 .mr-reward-skip[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.mr-reward-skip{display:none!important}.mr-reward-item{animation:none!important}}
+
+/* Inline realm guidance uses the existing confirmed receipt, not another overlay. */
+.mr-realm-guidance{box-sizing:border-box;min-width:0;max-width:100%;margin:10px 0;padding:10px 12px;border:1px solid #b99a5b77;border-radius:8px;background:#29271e;color:#efdbb2;text-align:left;line-height:1.45;overflow-wrap:anywhere}
+.mr-realm-guidance strong{display:block;font-size:15px;color:#f0ce89}
+.mr-realm-guidance p{margin:4px 0 8px!important;font-size:12px!important;color:#d2c6ad!important}
+.mr-realm-guidance button{display:block;width:100%;min-height:44px;border:1px solid #c6a66b;border-radius:6px;background:#e1c28a;color:#34291a!important;font:700 13px/1.4 inherit;cursor:pointer;padding:8px}
+html:has(#xiuxian-story-layer,#story-modal:not([hidden]),#page-quiz.active-page,#realm-breakthrough-feedback) .mr-realm-guidance{display:none!important}

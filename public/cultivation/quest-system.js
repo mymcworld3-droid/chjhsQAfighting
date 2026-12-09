@@ -32,11 +32,17 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       previousGuidance=current;
     }
   }
-  function safeReminderContext(){
-    return !document.hidden&&!window.isXiuxianBattleBusy?.()&&!document.querySelector?.('#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden])');
+  function safeReminderContext(host){
+    if(document.hidden||window.isXiuxianBattleBusy?.()||window.isSoloCultivationFeedbackActive?.()||
+      document.querySelector?.('#xiuxian-story-layer,#story-modal:not([hidden]),#page-quiz.active-page,#realm-breakthrough-feedback,#battle-result-overlay:not([hidden])'))return false;
+    const battle=document.querySelector?.('#tactical-combat:not([hidden])');
+    if(battle&&(!host||!battle.contains(host)||!host.closest?.('[data-realm-confirmed-settlement]')))return false;
+    const cave=document.querySelector?.('#dongtian-overlay');
+    if(cave&&(!host||!cave.contains(host)||!host.closest?.('[data-realm-confirmed-settlement]')))return false;
+    return !host||host.isConnected===true;
   }
-  function peekGuidanceReminder(safe=false){return reminderLedger().peek(getMainUser()?.uid,guidance(),safe&&safeReminderContext());}
-  function acknowledgeGuidanceReminder(id,safe=false){return reminderLedger().acknowledge(getMainUser()?.uid,guidance(),id,safe&&safeReminderContext());}
+  function peekGuidanceReminder(safe=false,host){return reminderLedger().peek(getMainUser()?.uid,guidance(),safe&&safeReminderContext(host));}
+  function acknowledgeGuidanceReminder(id,safe=false,host){return reminderLedger().acknowledge(getMainUser()?.uid,guidance(),id,safe&&safeReminderContext(host));}
   const pendingClaims = new Map();
   const claimKey = (kind,q,period) => JSON.stringify([kind,q.id,period,!!q.supplemental]);
   function optimisticSnapshot(base, pending) {
@@ -570,7 +576,10 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       snapshot.weeklyKey !== window.XianxiaQuestRules.weekKey())) invalidate(); }, 60000);
   window.refreshCultivationQuests = () => refresh(true);
   window.getRealmPromotionGuidance = guidance;
+  window.isRealmGuidanceSettlementSafe = safeReminderContext;
   window.peekRealmGuidanceReminder = peekGuidanceReminder;
+  window.addEventListener('online',invalidate);
+  window.addEventListener('xiuxian:immortals-updated',invalidate);
   window.acknowledgeRealmGuidanceReminder = acknowledgeGuidanceReminder;
   void refresh();
 })();
