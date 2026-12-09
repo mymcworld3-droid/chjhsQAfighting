@@ -12,11 +12,11 @@ const seen=new Map();let permits=0,failed=0;
    const ctx=await browser.newContext(),page=await ctx.newPage();let attempt=0;
    await page.route(root+'/**',async route=>{
     const url=new URL(route.request().url()),path=url.pathname;
-    const send=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
-    if(path==='/')return route.fulfill({contentType:'text/html',body:'<main id="page-quiz" class="active-page"><div id="quiz-container"></div></main><script src="/realm-guidance.js"></script><script src="/daily-meditation-rewards.js"></script><script type="module" src="/boot.js"></script>'});
-    if(path==='/boot.js')return route.fulfill({contentType:'text/javascript',body:
-     "import {openAdaptiveSolo,closeAdaptiveSolo} from './adaptive-learning-game-mode.js';window.closeAdaptiveSolo=closeAdaptiveSolo;window.openAdaptiveSolo=openAdaptiveSolo;window.owner="+JSON.stringify(owner)+";window.state=QARealmGuidance.select("+JSON.stringify(snap)+",{uid:owner,owner,fresh:true});window.L=QARealmGuidance.ledger();L.update(owner,null,state);window.getRealmUserUid=()=>owner;window.getRealmPromotionGuidance=()=>state;window.peekRealmGuidanceReminder=()=>L.peek(owner,state,true);window.acknowledgeRealmGuidanceReminder=()=>false;window.isRealmGuidanceSettlementSafe=h=>h.isConnected&&h.hasAttribute('data-realm-confirmed-settlement')&&!document.getElementById('xiuxian-story-layer');window.requestRealmGuidanceDisplay=async(id)=>{try{const r=await fetch('/permit',{method:'POST',body:JSON.stringify({id,owner})});if(!r.ok)return {granted:false,retry:true};const d=await r.json();L.mergeSeen(owner,d.seen);return d;}catch{return {granted:false,retry:true};}};window.openCultivationPathQuests=()=>window.navigated=true;window.switchToPage=()=>{};openAdaptiveSolo();"});
-    if(path==='/data/project-repository.js')return route.fulfill({contentType:'text/javascript',body:"export const getMainUser=()=>({uid:window.owner});export const authenticatedMainFetch=(url,init)=>fetch(url,init);"});
+    const send=(body,status=200)=>route.fulfill({status,contentType:'application/json; charset=utf-8',body:JSON.stringify(body)});
+    if(path==='/')return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><meta charset="utf-8"><main id="page-quiz" class="active-page"><div id="quiz-container"></div></main><script src="/realm-guidance.js"></script><script src="/daily-meditation-rewards.js"></script><script type="module" src="/boot.js"></script>'});
+    if(path==='/boot.js')return route.fulfill({contentType:'text/javascript; charset=utf-8',body:
+     "import {openAdaptiveSolo,closeAdaptiveSolo} from './adaptive-learning-game-mode.js';window.closeAdaptiveSolo=closeAdaptiveSolo;window.openAdaptiveSolo=openAdaptiveSolo;window.owner="+JSON.stringify(owner)+";window.state=QARealmGuidance.select("+JSON.stringify(snap)+",{uid:owner,owner,fresh:true});window.L=QARealmGuidance.ledger();L.update(owner,null,state);window.getRealmUserUid=()=>owner;window.getRealmPromotionGuidance=()=>state;window.peekRealmGuidanceReminder=()=>L.peek(owner,state,true);window.acknowledgeRealmGuidanceReminder=()=>false;window.isRealmGuidanceSettlementSafe=h=>h.isConnected&&h.hasAttribute('data-realm-confirmed-settlement')&&!document.getElementById('xiuxian-story-layer');window.requestRealmGuidanceDisplay=async(id)=>{try{const r=await fetch('/permit',{method:'POST',body:JSON.stringify({id,owner})});if(!r.ok)return {granted:false,retry:true};const d=await r.json();L.mergeSeen(owner,d.seen);return d;}catch{return {granted:false,retry:true};}finally{window.permitFinished=true;}};window.openCultivationPathQuests=()=>window.navigated=true;window.switchToPage=()=>{};openAdaptiveSolo();"});
+    if(path==='/data/project-repository.js')return route.fulfill({contentType:'text/javascript; charset=utf-8',body:"export const getMainUser=()=>({uid:window.owner});export const authenticatedMainFetch=(url,init)=>fetch(url,init);"});
     if(path==='/permit'){
      if(offline&&attempt++===0){failed++;return send({},503);}
      const {id,owner:uid}=route.request().postDataJSON();const result=S.present(seen.get(uid)||[],id,snap);seen.set(uid,result.seen);if(result.granted)permits++;
@@ -31,7 +31,7 @@ const seen=new Map();let permits=0,failed=0;
      return send({ok:true});
     }
     const filename=dir+path.slice(1);
-    if(fs.existsSync(filename)&&/\.(m?js)$/.test(filename))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(filename,'utf8')});
+    if(fs.existsSync(filename)&&/\.(m?js)$/.test(filename))return route.fulfill({contentType:'text/javascript; charset=utf-8',body:fs.readFileSync(filename,'utf8')});
     return route.fulfill({status:404});
    });
    await page.goto(root+'/');
@@ -43,15 +43,16 @@ const seen=new Map();let permits=0,failed=0;
   await Promise.all([a.answer(),b.answer()]);await a.page.waitForFunction(()=>document.querySelector('[data-realm-confirmed-settlement]'));
   await Promise.all([a.page.waitForFunction(()=>L.peek(owner,state,true)===null),b.page.waitForFunction(()=>L.peek(owner,state,true)===null)]);
   assert.equal(permits,1);
-  const winner=await a.page.locator('.mr-realm-guidance').count()?a:b;
+  const winner=await Promise.race([a,b].map(x=>x.page.locator('.mr-realm-guidance').waitFor({timeout:15000}).then(()=>x)));
   await winner.page.locator('.mr-realm-guidance').waitFor();assert.match(await winner.page.locator('.mr-realm-guidance').innerText(),/突破契機已至/);
   assert.equal(await a.page.locator('.mr-realm-guidance').count()+await b.page.locator('.mr-realm-guidance').count(),1);
   await winner.page.getByRole('button',{name:'下一題'}).click();await winner.page.getByText('作答中；答案由伺服器批改。').waitFor();assert.equal(await winner.page.locator('.mr-realm-guidance').count(),0);
-  const c=await device('b',true);await c.answer();
+  const c=await device('b',true),failedResponse=c.page.waitForResponse(r=>r.url().endsWith('/permit')&&r.status()===503);await c.answer();await failedResponse;
   await c.page.waitForFunction(()=>document.querySelector('[data-realm-confirmed-settlement]'));
   // A known failed transport before commit must not consume the pending reminder.
-  while(failed===0)await new Promise(resolve=>setTimeout(resolve,10));
+  assert.equal(failed,1);
   assert.equal(await c.page.locator('.mr-realm-guidance').count(),0);
+  await c.page.waitForFunction(()=>window.permitFinished===true);
   await c.page.evaluate(()=>window.dispatchEvent(new Event('online')));
   await c.page.locator('.mr-realm-guidance').waitFor();assert.equal(permits,2);
   await c.page.evaluate(()=>{window.owner='c';window.dispatchEvent(new Event('xiuxian:user-ready'));});

@@ -199,7 +199,7 @@
       typeof root.peekRealmGuidanceReminder!=='function'||typeof root.acknowledgeRealmGuidanceReminder!=='function')return false;
     if(guidanceSession?.host===host&&guidanceSession.receiptId===options.receiptId)return true;
     detachGuidance();
-    let card=null,event=null,shown=false,frame=0,observer=null,intersection=null,exposure=null,grant=null,asking=false,attempted=null;
+    let card=null,event=null,shown=false,frame=0,observer=null,intersection=null,intersectionVisible=false,exposure=null,grant=null,asking=false,attempted=null;
     const owner=options.uid,doc=host.ownerDocument,ownerEpoch=root.getRealmGuidanceAccountEpoch?.();
     const session={host,receiptId:options.receiptId,stop(){
       if(frame)root.cancelAnimationFrame?.(frame);
@@ -212,9 +212,9 @@
     }};
     const events=['xiuxian:realm-guidance-updated','xiuxian:user-data-ready','xiuxian:user-ready','xiuxian:story-chapter-completed','xiuxian:solo-cultivation-feedback-end','online','resize'];
     function current(){return guidanceSession===session&&host.isConnected&&options.isCurrent()&&(!root.getRealmUserUid||root.getRealmUserUid()===owner)&&(!root.getRealmGuidanceAccountEpoch||root.getRealmGuidanceAccountEpoch()===ownerEpoch)&&!root.analyticsAccountDeletionPending;}
-    function removeCard(){intersection?.disconnect();card?.remove();card=null;event=null;}
+    function removeCard(){intersection?.disconnect();intersectionVisible=false;card?.remove();card=null;event=null;}
     function visible(){
-      if(!card?.isConnected||doc.hidden)return false;
+      if(!card?.isConnected||doc.hidden||(typeof root.IntersectionObserver==='function'&&!intersectionVisible))return false;
       const style=root.getComputedStyle(card),r=card.getBoundingClientRect();
       return style.display!=='none'&&style.visibility==='visible'&&r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<root.innerHeight&&r.left<root.innerWidth;
     }
@@ -274,7 +274,7 @@
       if(footer)host.insertBefore(card,footer);else host.append(card);
       // Acknowledge only when the card has actually entered the visible settlement.
       if(typeof root.IntersectionObserver==='function'){
-        intersection=new root.IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting&&e.intersectionRatio>0))confirm();});
+        intersection=new root.IntersectionObserver(entries=>{const e=entries.at(-1);intersectionVisible=!!(e&&e.target===card&&e.isIntersecting&&e.intersectionRatio>0);if(intersectionVisible)confirm();});
         intersection.observe(card);
       }else schedule();
     }
