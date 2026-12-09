@@ -64,7 +64,7 @@ test('gameplay entry opens an authenticated inline panel with six difficulties, 
 });
 test('an active dungeon can resume with zero tickets and other challenges remain unavailable',async()=>{
  const h=harness(),opening=h.open(W.ID);h.respond(h.state({tickets:0,active:{roomId:'arena-active',difficulty:0}}));await opening;
- assert.match(h.dialog().innerHTML,/繼續挑戰 · 不耗券/);
+ assert.match(h.dialog().innerHTML,/繼續挑戰/);assert.doesNotMatch(h.dialog().innerHTML,/不耗券|不退券|新挑戰消耗/);
  assert.doesNotMatch(h.dialog().innerHTML,/data-wd-difficulty="0"[^>]* disabled/);
  await h.click(0);assert.equal(h.entered.length,0);await h.enter();assert.equal(h.entered.length,1);
 });
@@ -225,7 +225,7 @@ test('expedition has one return control with both legacy selectors and compact d
 test('atlas one-tap resume opens exact active room, even with zero tickets; account switch removes it',async()=>{
  const h=harness(),opening=h.open();h.respond(h.state({tickets:0,active:{roomId:'arena-active',difficulty:0}}));await opening;
  const atlas=h.elements.get('gameplay-dungeon-atlas');
- assert.match(atlas.resumeSlot.innerHTML,/繼續挑戰/);assert.match(atlas.resumeSlot.innerHTML,/不耗券/);
+ assert.match(atlas.resumeSlot.innerHTML,/繼續挑戰/);assert.doesNotMatch(atlas.resumeSlot.innerHTML,/不耗券|扣券/);
  const click=()=>atlas.handlers.click({target:{closest:s=>s==='[data-atlas-resume]'?{}:null}});
  click();click();await new Promise(resolve=>setImmediate(resolve));
  assert.equal(h.entered.length,1);assert.equal(h.entered[0][1].resumeRoomId,'arena-active');

@@ -18,7 +18,7 @@ test('replayed or repeated clear has no new celebration',()=>{
 });
 test('failure and exhausted tickets are explicit and do not unlock or imply a reward',()=>{
  const html=render({win:false,reason:'forfeit',result:{cleared:false,unlocked:1,newlyUnlocked:null,tickets:0},drop:null,weaponDrop:null,dungeonCards:Feedback.renderSettlement({})});
- assert.match(html,/data-wd-result="failed"/);assert.match(html,/副本券不退還/);assert.match(html,/data-weapon-dungeon-retry disabled/);assert.doesNotMatch(html,/wd-result-unlock|is-fresh|mr-reward-item--weapon/);
+ assert.match(html,/data-wd-result="failed"/);assert.match(html,/已離開戰場/);assert.doesNotMatch(html,/不退還|不耗券|消耗.*券/);assert.match(html,/data-weapon-dungeon-retry disabled/);assert.doesNotMatch(html,/wd-result-unlock|is-fresh|mr-reward-item--weapon/);
 });
 test('unconfirmed victory is not a clear and cannot trigger a paid retry',()=>{
  const html=render({result:null,confirmed:false,drop:null,weaponDrop:null,dungeonCards:Feedback.renderSettlement(null)});

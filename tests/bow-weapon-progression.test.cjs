@@ -38,12 +38,15 @@ test('isolated release candidate reuses owned weapon normalization, unlocks and 
   assert.equal(Q.killExpAwards(5,[b.id],b.id)[b.id],Q.expForBeast(5));
  }
 });
-test('candidate Wild pools contain the two matching-realm bows and Peak stays sword-only; live pools unchanged',()=>{
+test('candidate and live Forest pools contain matching-realm bows; Wild stays totem-only and Peak sword-only',()=>{
  for(const realm of ['煉氣','築基','金丹']){
   const catalog=[...M.BOOKS.filter(b=>b.school!=='bow'),...C.BOOKS];
-  assert.equal(Rewards.poolFor(realm,D.WILD_ID,catalog).filter(b=>b.school==='bow').length,2);
+  assert.equal(Rewards.poolFor(realm,D.VINE_ID,catalog).filter(b=>b.school==='bow').length,2);
+  assert.ok(Rewards.poolFor(realm,D.WILD_ID,catalog).every(b=>b.weaponType==='totem'));
+  assert.equal(Rewards.poolFor(realm,D.WILD_ID,catalog).filter(b=>b.school==='bow').length,0);
   assert.equal(Rewards.poolFor(realm,D.ID,catalog).some(b=>b.school==='bow'),false);
-  assert.equal(Rewards.poolFor(realm,D.WILD_ID).filter(b=>b.school==='bow').length,C.RELEASED?2:0);
+  assert.equal(Rewards.poolFor(realm,D.WILD_ID).filter(b=>b.school==='bow').length,0);
+  assert.equal(Rewards.poolFor(realm,D.VINE_ID).filter(b=>b.school==='bow').length,C.RELEASED?2:0);
  }
  assert.equal(Rewards.poolFor('金丹','unknown',[...M.BOOKS,...C.BOOKS]).length,0);
 });
