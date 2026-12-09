@@ -1,11 +1,14 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const W=require('../public/cultivation/weapon-dungeon-rules.js');
-test('forest stays hidden until explicit development access and unlocks after a wild clear',()=>{
+test('public forest is visible but locked until a wild clear',()=>{
  const p=W.progress(null,0);
- assert(!W.catalog(p).some(d=>d.id===W.VINE_ID));
- assert.throws(()=>W.selection({dungeonId:W.VINE_ID,difficulty:0}));
- const forest=()=>W.catalog(p,{allowHidden:true}).find(d=>d.id===W.VINE_ID);
+ assert.equal(W.catalog(p).at(-1).id,W.VINE_ID);
+ assert.equal(W.selection({dungeonId:W.VINE_ID,difficulty:0}).id,W.VINE_ID);
+ assert.throws(()=>W.selection({dungeonId:W.VINE_ID,difficulty:6}),/副本難度無效/);
+ const forest=()=>W.catalog(p).find(d=>d.id===W.VINE_ID);
+ assert(W.dungeonLocked(p,W.VINE_ID));
+ assert(forest().difficulties.every(d=>d.locked));
  assert.equal(forest().locked,true);
  assert.equal(forest().unlockMessage,W.VINE_UNLOCK_MESSAGE);
  W.recordClear(p,W.ID,0);assert.equal(forest().locked,true);
