@@ -57,3 +57,21 @@ test('account analytics deletion is owner scoped, paged, and fences subsequent c
   const fence=await P.fenceRef(db,uid).get();assert.deepEqual(fence.data(),{version:1,blocked:true,complete:true});
  }finally{sql.close();}
 });
+
+test('transactional owner analytics fence prevents a stale transaction from recreating deleted samples',async()=>{
+ const {db,sql}=setup(),P=require('../analytics-privacy.cjs'),A=require('../player-analytics-api.cjs'),{Transaction}=require('../d1-store.cjs');
+ try{
+  const uid='u1',at=Date.parse('2026-12-09T04:00:00Z'),stale=new Transaction(db);
+  assert.equal(await P.mayWriteOwnerAnalytics(stale,db,uid),true);
+  A.writeVerifiedSample(stale,db,uid,'before','trial','verified_answer',true,at);
+  await P.purgeOwnerBatch(db,uid);
+  await assert.rejects(stale.commit(),e=>e.code==='aborted');
+  await db.runTransaction(async tx=>{
+   assert.equal(await P.mayWriteOwnerAnalytics(tx,db,uid),false);
+   assert.equal(await P.mayWriteOwnerAnalytics(tx,db,'u2'),true);
+   A.writeVerifiedSample(tx,db,'u2','other','trial','verified_answer',true,at);
+  });
+  assert.equal((await db.collection('playerAnalyticsEvents').where('uid','==',uid).get()).size,0);
+  assert.equal((await db.collection('playerAnalyticsEvents').where('uid','==','u2').get()).size,1);
+ }finally{sql.close();}
+});

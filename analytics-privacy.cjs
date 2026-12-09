@@ -35,4 +35,8 @@ async function requireAnalyticsCleanupComplete(tx,db,uid){
  const mark=(await tx.get(fenceRef(db,uid))).data();
  if(mark?.version!==1||mark.blocked!==true||mark.complete!==true)throw Object.assign(Error('Complete analytics cleanup before deleting the player'),{status:409,code:'failed-precondition'});
 }
-module.exports={fenceRef,purgeOwnerBatch,requireAnalyticsCleanupComplete};
+// Read before any transaction writes (Firestore requires all reads first).
+async function mayWriteOwnerAnalytics(tx,db,uid){
+ return !(await tx.get(fenceRef(db,uid))).exists;
+}
+module.exports={fenceRef,purgeOwnerBatch,requireAnalyticsCleanupComplete,mayWriteOwnerAnalytics};

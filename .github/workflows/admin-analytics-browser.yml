@@ -7,6 +7,12 @@ on:
       - 'public/cultivation/admin-panel-collapsible.js'
       - 'player-analytics-api.cjs'
       - 'player-engagement.cjs'
+      - 'analytics-privacy.cjs'
+      - 'd1-browser-api.cjs'
+      - 'economy-analytics.cjs'
+      - 'combat-balance.cjs'
+      - 'analytics-retention.cjs'
+      - 'tests/admin-analytics-release.test.cjs'
       - 'scripts/test-admin-analytics-browser.cjs'
       - '.github/workflows/admin-analytics-browser.yml'
   workflow_dispatch:

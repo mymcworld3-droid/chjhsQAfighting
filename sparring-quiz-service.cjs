@@ -196,6 +196,7 @@ async function answer(db,uid,input,{clock=Date.now,betaFinish}={}){
     if(q.sharedQuestionId){
       if(q.sharedRound!==s.round||q.sharedSlot!==p.answered||s.sharedQuestions?.questions?.[p.answered]?.id!==q.sharedQuestionId)fail('共同待答題已失效');
     }else if(scopeOf(user).scopeKey!==q.scopeKey)fail('待答題已失效');
+    const analyticsAllowed=await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid);
     if(q.beta){
       const finish=betaFinish||require('./adaptive-learning-engine-beta-game-bridge.cjs').finish;
       q=await finish(db,tx,uid,q,input.choice,binding(uid,c.match.id,s.round,p.answered));
@@ -205,7 +206,7 @@ async function answer(db,uid,input,{clock=Date.now,betaFinish}={}){
     p.review={questionId:q.id,correct,choice:input.choice,answerIndex:q.answerIndex,explanation:String(q.explanation||''),gain};
     p.history=[...p.history,q.q].slice(-24);p.pending=null;p.lease=null;
     tx.set(rr,{uid,matchId:c.match.id,round:input.round,questionId:q.id,choice:input.choice,gain,correct,learningKind:q.beta?'adaptive-ledger':'sparring-answer',createdAtMs:now});
-    require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,hash([c.match.id,input.round,q.id]),'sparring','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
+    if(analyticsAllowed)require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,hash([c.match.id,input.round,q.id]),'sparring','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
     save(tx,c,now);return project(c.match,s,uid,now);
   });
 }

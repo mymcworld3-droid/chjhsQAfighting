@@ -513,11 +513,12 @@ async function upgradeSkill(){
 async function settle(tx,db,s,userOverrides={}){
   const updates={};if(s.status!=='finished'||s.moyuanQuizOnly)return updates;
   const people=s.actors.filter(a=>!a.bot&&!s.rewarded.includes(a.uid));
-  const [users,pointers,manualRecords,questRecords]=await Promise.all([
+  const [users,pointers,manualRecords,questRecords,analyticsAllowed]=await Promise.all([
     Promise.all(people.map(a=>tx.get(db.collection('users').doc(a.uid)))),
     Promise.all(people.map(a=>tx.get(db.collection(PLAYERS).doc(a.uid)))),
     Promise.all(people.map(a=>tx.get(db.collection(MANUALS).doc(a.uid)))),
-    Promise.all(people.map(a=>tx.get(db.collection('questStates').doc(a.uid))))
+    Promise.all(people.map(a=>tx.get(db.collection('questStates').doc(a.uid)))),
+    Promise.all(people.map(a=>require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,a.uid)))
   ]);
   people.forEach((a,i)=>{
     const u=userOverrides[a.uid]||exists(users[i]);if(!u)return;let reward=rewardFor(s,a,u);
@@ -590,8 +591,8 @@ async function settle(tx,db,s,userOverrides={}){
     const drop=s.manualDrops?.[a.uid],rollObserved=!!s.weaponDropReceipts?.[a.uid]||(cleared&&!!reward);
     require('./economy-analytics.cjs').write(tx,db,a.uid,s.id,mode,{gold:reward?patch['stats.gold']-Rules.num(u.stats?.gold):0,cultivation:Number.isSafeInteger(patch['stats.totalScore'])?patch['stats.totalScore']-Rules.num(u.stats?.totalScore):0,weapons:drop?1:0},s.updatedAtMs,rollObserved?{observed:true,weapon:drop?.id}:null);
     const balance=require('./combat-balance.cjs').tacticalSummary(s,a);
-    if(['hp','objective','timeout','time-limit'].includes(s.finishReason)&&s.winner!=null) analytics.writeVerifiedSample(tx,db,a.uid,s.id,mode,'verified_battle',s.winner===a.team?'win':s.winner==='draw'?'draw':'loss',s.updatedAtMs,balance);
-    else if(s.finishReason==='forfeit'&&balance)analytics.writeVerifiedSample(tx,db,a.uid,s.id,mode,'verified_exit','exit',s.updatedAtMs,balance);
+    if(analyticsAllowed[i]&&['hp','objective','timeout','time-limit'].includes(s.finishReason)&&s.winner!=null) analytics.writeVerifiedSample(tx,db,a.uid,s.id,mode,'verified_battle',s.winner===a.team?'win':s.winner==='draw'?'draw':'loss',s.updatedAtMs,balance);
+    else if(analyticsAllowed[i]&&s.finishReason==='forfeit'&&balance)analytics.writeVerifiedSample(tx,db,a.uid,s.id,mode,'verified_exit','exit',s.updatedAtMs,balance);
     if(Object.keys(patch).length){tx.update(db.collection('users').doc(a.uid),patch);updates[a.uid]=patchedUser(u,patch);}
   });
   return updates;
@@ -1004,6 +1005,7 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
     } else if(q.scopeKey!==StudyScope.key(StudyScope.snapshot(user))) {
       throw error('修習範圍已變更，請重新取得題目');
     }
+    const analyticsAllowed=await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid);
     if(q.beta)q=await betaGame.finish(db,tx,uid,q,input.choice,BetaGame.binding(uid,'tactical',raw.id,raw.turn,raw.quizRound||0,member(raw,uid).answered));
     const correct=input.choice===q.answerIndex,s=Rules.answer(raw,uid,correct,now),before=member(raw,uid),after=member(s,uid);
     s.reviews||={};s.reviews[uid]={questionId:q.id,q:q.q,opts:q.opts,subject:q.subject,topic:q.topic,correct,choice:input.choice,answerIndex:q.answerIndex,explanation:q.explanation,gain:after.stamina-before.stamina,...(q.beta?{adaptiveMode:true,beta:q.beta}:{})};
@@ -1104,7 +1106,7 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
       timestamp:FieldValue.serverTimestamp(),
       timeTaken:Math.max(0,Math.min(86400,Number(input.timeTaken)||0))
     });
-    require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,logId,s.weaponDungeon?'weaponDungeon':s.mode==='pve'?'trial':'duel','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
+    if(analyticsAllowed)require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,logId,s.weaponDungeon?'weaponDungeon':s.mode==='pve'?'trial':'duel','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
     tx.set(db.collection(ROOMS).doc(s.id),s);return withProgress(s,uid,patchedUser(updates[uid]||user,patch));
   });
 }

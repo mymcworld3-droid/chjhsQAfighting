@@ -163,7 +163,7 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
       s.answers.push({questionId:q.id,q:q.data.q,options:q.data.opts,correctIdx:q.data.ans,userIdx:body.choice,
         isCorrect:body.choice===q.data.ans,exp:q.data.exp || '',source:q.source,subject:q.subject||'',...Knowledge.metadata(q.data,q.subject),activeMs});
       const analytics=require('./player-analytics-api.cjs'),L=require('./learning-analytics.cjs');
-      analytics.writeVerifiedSample(tx,db,uid,s.runId+':'+q.id,'meditation','verified_answer',body.choice===q.data.ans,now(),null,L.metadata({...q.data,subject:q.subject,level:s.level,createdAtMs:s.issuedAtMs},c.user,now()));
+      if(await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid))analytics.writeVerifiedSample(tx,db,uid,s.runId+':'+q.id,'meditation','verified_answer',body.choice===q.data.ans,now(),null,L.metadata({...q.data,subject:q.subject,level:s.level,createdAtMs:s.issuedAtMs},c.user,now()));
       tx.set(c.refs.session,s);return {session:publicSession(s)};
     });
   }
