@@ -307,7 +307,9 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     content.classList.toggle('quest-daily-grid', tab === 'daily' || tab === 'weekly');
     const oldRail=content.querySelector('.path-stage-rail'),oldTasks=content.querySelector('.path-stage-tasks');
     const oldJourney=content.querySelector('.path-journey');
-    const sharedScroll=oldJourney?.scrollTop;
+    const activeControl=document.activeElement?.closest?.('[data-path-stage],[data-quest-id],[data-path-promote],[data-path-current],[data-path-task-jump]');
+    const focusAttr=activeControl&&['data-path-stage','data-quest-id','data-path-promote','data-path-current','data-path-task-jump'].find(k=>activeControl.hasAttribute(k));
+    const focusValue=focusAttr&&activeControl.getAttribute(focusAttr);
     const oldSelected=oldJourney?.querySelector('[data-path-stage][aria-pressed="true"]')?.dataset.pathStage;
     const railScroll=oldRail?.scrollTop,railLeft=oldRail?.scrollLeft,taskScroll=oldTasks?.scrollTop,detailScroll=oldJourney?.querySelector('.path-stage-detail')?.scrollTop;
     content.innerHTML = tab === 'path' ? pathMarkup(snapshot) : tab === 'daily' ?
@@ -330,6 +332,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       const detail=journey?.querySelector('.path-stage-detail');
       if(detail&&same&&detailScroll!=null)detail.scrollTop=detailScroll;
       locatePathStage=false;
+      if(focusAttr&&!focusPathTask){const control=[...content.querySelectorAll('['+focusAttr+']')].find(e=>e.getAttribute(focusAttr)===focusValue&&!e.disabled);control?.focus({preventScroll:true});}
       if(focusPathTask&&guidance().kind!=='unknown'){
         const task=[...content.querySelectorAll('[data-path-task]')].find(node=>node.dataset.pathTask===focusPathTask);
         focusPathTask=null;

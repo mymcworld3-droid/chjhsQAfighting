@@ -298,3 +298,8 @@
   .realm-breakthrough-card { opacity: 1; transform: none; }
   .realm-breakthrough-feedback.show { opacity: 1; }
 }
+
+.realm-breakthrough-results{display:grid;gap:3px;margin:12px auto 0;padding:9px 12px;border-top:1px solid #b9945355;text-align:left;max-width:100%;box-sizing:border-box}
+.realm-breakthrough-results p{margin:0;letter-spacing:0;font-size:13px;overflow-wrap:anywhere}
+.realm-breakthrough-results h3{font-size:13px;margin:4px 0 0;color:#f1d48e}
+@media(orientation:landscape) and (max-height:450px){.realm-breakthrough-card{padding:12px 18px;margin-bottom:24px;max-height:calc(100dvh - 58px)}.realm-breakthrough-feedback.major .realm-breakthrough-icon{width:48px;height:48px;margin:5px auto}.realm-breakthrough-title{font-size:20px}.realm-breakthrough-realm{font-size:25px}.realm-breakthrough-divider{margin:6px auto}}

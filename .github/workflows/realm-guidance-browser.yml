@@ -18,6 +18,9 @@ jobs:
       - run: npm ci
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/test-realm-path-map-browser.cjs
+        env:
+          REALM_BROWSER: ${{ matrix.engine }}
       - run: node scripts/test-realm-task-links-browser.cjs
         env:
           REALM_BROWSER: ${{ matrix.engine }}

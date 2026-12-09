@@ -199,7 +199,7 @@
     const uid=owner();
     if(uid!==lastOwner){activeFeedback?.dispose();pendingPromotion=null;lastOwner=uid;initialized=false;}
     if(blocked()){if(activeFeedback&&uid)activeFeedback.dispose();return;}
-    if(pendingPromotion&&uid===pendingPromotion.uid){const p=pendingPromotion;pendingPromotion=null;showBreakthrough(p.from,p.to,p.summary);}
+    if(pendingPromotion&&uid===pendingPromotion.uid&&document.getElementById('page-path')?.classList.contains('active-page')){const p=pendingPromotion;pendingPromotion=null;showBreakthrough(p.from,p.to,p.summary);}
     // 問道收益先完成光球吸收與進度條；保留舊境界，結束後才檢查跨境。
     if (window.isSoloCultivationFeedbackActive?.()) return;
     const value = currentScore();
@@ -231,7 +231,7 @@
     const key=JSON.stringify([uid,fromId,toId]);if(playedPromotions.has(key))return;
     playedPromotions.add(key);lastOwner=uid;
     loadStyle();initialized=true;lastRealmIndex=realmIndexFor(currentScore()||0);
-    if(blocked()){pendingPromotion={uid,from,to,summary:receipt.summary};return;}
+    if(blocked()||!document.getElementById('page-path')?.classList.contains('active-page')){pendingPromotion={uid,from,to,summary:receipt.summary};return;}
     return showBreakthrough(from,to,receipt.summary);
   };
   window.showFirstQiBreakthrough = async () => {
