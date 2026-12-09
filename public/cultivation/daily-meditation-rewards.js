@@ -199,7 +199,7 @@
       typeof root.peekRealmGuidanceReminder!=='function'||typeof root.acknowledgeRealmGuidanceReminder!=='function')return false;
     if(guidanceSession?.host===host&&guidanceSession.receiptId===options.receiptId)return true;
     detachGuidance();
-    let card=null,event=null,shown=false,frame=0,observer=null,intersection=null;
+    let card=null,event=null,shown=false,frame=0,observer=null,intersection=null,exposure=null;
     const owner=options.uid,doc=host.ownerDocument;
     const session={host,receiptId:options.receiptId,stop(){
       if(frame)root.cancelAnimationFrame?.(frame);
@@ -218,7 +218,11 @@
     }
     function confirm(){
       if(!current()||shown||!event||!visible()||!root.isRealmGuidanceSettlementSafe?.(host))return;
-      if(root.acknowledgeRealmGuidanceReminder(event.id,true,host))shown=true;
+      if(root.acknowledgeRealmGuidanceReminder(event.id,true,host)){
+        shown=true;
+        const signal={target:session.targetId,type:event.type,taskId:event.taskId};
+        exposure=Promise.resolve(root.trackRealmReminderAnalytics?.(owner,signal,'exposure')).catch(()=>false);
+      }
     }
     function update(){
       frame=0;
@@ -244,7 +248,11 @@
         const latest=root.getRealmPromotionGuidance?.();
         if(!latest||latest.kind==='unknown'||latest.targetId!==session.targetId||event?.type==='ready'&&latest.kind!=='ready')return;
         if(typeof root.openCultivationPathQuests!=='function')return;
+        const signal={target:session.targetId,type:event?.type,taskId:event?.taskId};
+        // Capture the visible acknowledgement before navigation can remove the card.
+        confirm();
         if(options.beforeNavigate?.()===false)return;
+        if(shown&&signal.type)void Promise.resolve(exposure).then(ok=>ok||root.trackRealmReminderAnalytics?.(owner,signal,'exposure')).then(ok=>{if(ok)return root.trackRealmReminderAnalytics?.(owner,signal,'click');}).catch(()=>{});
         root.openCultivationPathQuests();
       });
       card.append(title,body,button);

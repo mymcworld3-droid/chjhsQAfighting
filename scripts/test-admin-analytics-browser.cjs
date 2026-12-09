@@ -33,7 +33,9 @@ const server=http.createServer(async(req,res)=>{
     if(p.endsWith('/learning'))return send({from:day,to:day,learning:require('../learning-analytics.cjs').summarize(samples),operations:require('../learning-analytics.cjs').operations([]),referenceCoverage:{indexedGroups:0,coveredGroups:0,approvedQuestions:0,rows:[]},quality:{byDifficulty:{}}});
     if(p.endsWith('/balance'))return send(require('../combat-balance.cjs').report({accounts:[user.uid],manuals:[],days,events:samples,from:day,to:day,filters:input.filters}));
     if(p.endsWith('/online'))return send({online:1,asOf:now.toISOString(),truncated:false});
-    return send(buildReport({visitors:[],players:[profile],days,events:samples,samples,accounts:[user],now,range:input.range,truncated:false}));
+    const result=buildReport({visitors:[],players:[profile],days,events:samples,samples,accounts:[user],now,range:input.range,truncated:false});
+    result.realmGuidance=require('../realm-analytics.cjs').report({events:[],from:day,to:day,now:now.getTime()});
+    return send(result);
   }
   return send('not found','text/plain',404);
 });
@@ -45,6 +47,10 @@ async function run(engine,name,origin){
     await page.locator('#nav-admin').click();
     await page.locator('#apa-overview .apa-stat').first().waitFor();
     assert.equal(await page.locator('#admin-dashboard-nav button').count(),9);
+    assert.match(await page.locator('#apa-overview').innerText(),/仙道晉升引導/);
+    assert.match(await page.locator('#apa-overview').innerText(),/各境界成長漏斗/);
+    assert.match(await page.locator('#apa-overview').innerText(),/各仙道任務未完成率/);
+    assert.match(await page.locator('#apa-overview').innerText(),/前端自報/);
     assert.equal(calls.filter(x=>x.p.endsWith('/players')).length,0,'player list is lazy');
     await page.locator('button[data-area="players"]').click();
     await page.locator('#apa-player-list button').first().waitFor();

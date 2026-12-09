@@ -28,3 +28,22 @@ test('reminder input accepts only enumerated gate, task and action',()=>{
  assert.equal(A.reminderSpec({target,type:'task',taskId:'free text',action:'exposure'}),null);
  assert.equal(A.reminderSpec({target,type:'ready',taskId:task,action:'exposure'}),null);
 });
+test('reminder transaction deduplicates and requires same owner observation and exposure before click',async()=>{
+ const store=new Map(),ref=(c,id)=>c+'/'+id,db={collection:c=>({doc:id=>ref(c,id)}),runTransaction:async fn=>fn({
+  get:async r=>({exists:store.has(r),data:()=>store.get(r)}),set:(r,v)=>store.set(r,v),update:(r,v)=>store.set(r,{...store.get(r),...v})
+ })};
+ const {fenceRef}=require('../analytics-privacy.cjs');
+ const a={target,type:'ready',action:'exposure'},click={...a,action:'click'};
+ const tx={get:async r=>({exists:store.has(r),data:()=>store.get(r)}),set:(r,v)=>store.set(r,v)};
+ assert.equal((await A.reminder(db,'a',click,now)).accepted,false);
+ const ctx=await A.prepare(tx,db,'a',now);A.record(tx,ctx,snapshot(true,true));
+ assert.equal((await A.reminder(db,'b',a,now)).accepted,false);
+ assert.equal((await A.reminder(db,'a',a,now)).accepted,true);
+ assert.equal((await A.reminder(db,'a',a,now+100)).accepted,true);
+ assert.equal((await A.reminder(db,'a',click,now+200)).accepted,true);
+ assert.equal((await A.reminder(db,'a',click,now+300)).accepted,true);
+ const events=[...store.values()].filter(e=>e.type===A.REMINDER);assert.equal(events.length,1);assert.equal(events[0].exposedAt,now);assert.equal(events[0].clickedAt,now+200);
+ store.set(fenceRef(db,'a'),{blocked:true});
+ assert.equal(await A.prepare(tx,db,'a',now),null);
+ assert.equal((await A.reminder(db,'a',a,now)).accepted,false);
+});

@@ -14,7 +14,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webki
   await page.addScriptTag({content:ledger});await page.addScriptTag({content:presentation});
   await page.addScriptTag({content:safe+'\nwindow.isRealmGuidanceSettlementSafe=safeReminderContext;'});
   await page.evaluate(()=>{
-   window.owner='a';window.getRealmUserUid=()=>owner;window.L=QARealmGuidance.ledger();
+   window.owner='a';window.getRealmUserUid=()=>owner;window.telemetry=[];window.trackRealmReminderAnalytics=async(uid,event,action)=>{window.telemetry.push({uid,event,action});return true;};window.L=QARealmGuidance.ledger();
    window.state={kind:'capped',currentId:'qi',targetId:'foundation',targetRealm:'築基',full:true,missingTasks:[{id:'weapon',metric:'weaponUpgrade'}]};
    window.getRealmPromotionGuidance=()=>state;
    window.peekRealmGuidanceReminder=(safe,host)=>L.peek(owner,state,safe&&isRealmGuidanceSettlementSafe(host));
@@ -27,14 +27,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webki
   await page.waitForTimeout(100);
   assert.equal(await page.locator('.mr-realm-guidance').count(),0);
   assert.equal(await page.evaluate(()=>L.peek(owner,state,true)?.type),'capped');
+  assert.equal(await page.evaluate(()=>telemetry.length),0);
   await page.evaluate(()=>document.getElementById('xiuxian-story-layer').remove());
   await page.locator('.mr-realm-guidance').waitFor();
   await page.waitForFunction(()=>L.peek(owner,state,true)===null);
+  await page.waitForFunction(()=>telemetry.some(e=>e.action==='exposure'));
   assert.match(await page.locator('.mr-realm-guidance').innerText(),/修為已滿溢/);
   for(const viewport of [{width:320,height:568},{width:390,height:844},{width:667,height:375},{width:1440,height:900}]){
    await page.setViewportSize(viewport);assert.ok(await page.locator('#result').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   }
   await page.locator('.mr-realm-guidance button').click();assert.equal(await page.evaluate(()=>window.navigations),1);
+  await page.waitForFunction(()=>telemetry.some(e=>e.action==='click'));
+  assert.deepEqual(await page.evaluate(()=>telemetry.map(e=>[e.uid,e.event.target,e.action])),[['a','foundation','exposure'],['a','foundation','click']]);
   await page.evaluate(()=>{QARewardPresentation.detachGuidance();mountReceipt();});
   await page.waitForTimeout(100);assert.equal(await page.locator('.mr-realm-guidance').count(),0,'same gate does not repeat');
   await page.evaluate(()=>{const old=state;state={...state,kind:'ready',missingTasks:[],ready:true};L.update(owner,old,state);window.dispatchEvent(new Event('xiuxian:realm-guidance-updated'));});

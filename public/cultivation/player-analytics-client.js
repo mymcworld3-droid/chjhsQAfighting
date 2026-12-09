@@ -96,6 +96,17 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
   document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') lastInput = 0; });
   setInterval(() => { if (document.visibilityState === 'visible') void pulse(); }, 15000);
 
+  // Authenticated, best-effort UI telemetry; no task text, UID, score or time sent.
+  window.trackRealmReminderAnalytics=async(owner,event,action)=>{
+    const current=user();
+    if(!current||current.uid!==owner||window.analyticsAccountDeletionPending||!event)return false;
+    try{
+      const token=await current.getIdToken();
+      if(user()?.uid!==owner||window.analyticsAccountDeletionPending)return false;
+      const result=await send('/api/analytics/realm-reminder',{target:event.target,type:event.type,taskId:event.taskId||'',action},token);
+      return result?.accepted===true;
+    }catch(_){return false;}
+  };
   window.newPlayerAnalyticsEventId = key;
   window.trackPlayerAnalytics = async function (type, options = {}) {
     if (!EVENTS.has(type)) return false;
