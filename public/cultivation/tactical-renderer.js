@@ -485,10 +485,10 @@ export class TacticalRenderer{
     this.cancelDungeonIntro();
     if(!hero||!boss||this.destroyed||this.reducedMotion.matches||document.hidden)return Promise.resolve();
     return new Promise(resolve=>{
-      const room=this.state.id;let frame=0,finished=false,phase='',previousTime=null,elapsed=0;
+      const room=this.state.id;let frame=0,watchdog=0,finished=false,phase='',previousTime=null,elapsed=0;
       // Use the first presented frame as the clock origin. Under a slow WebKit
       // frame or asset decode, do not skip the boss reveal entirely.
-      const finish=()=>{if(finished)return;finished=true;cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',visibility);this.cancelDungeonIntroRun=null;
+      const finish=()=>{if(finished)return;finished=true;cancelAnimationFrame(frame);clearTimeout(watchdog);document.removeEventListener('visibilitychange',visibility);this.cancelDungeonIntroRun=null;
         if(!this.destroyed&&this.state?.id===room){const r=this.canvas.getBoundingClientRect();if(r.width&&r.height)this.camera=Camera.dungeonIntroFrame(Camera.DUNGEON_INTRO_MS,r.width,r.height,{x:0,y:0,width:this.state.width,height:this.state.height},hero,boss).camera;
           this.canvas.dataset.dungeonCameraPhase='done';this.draw();}
         resolve();
@@ -511,7 +511,10 @@ export class TacticalRenderer{
         }
         if(elapsed>=Camera.DUNGEON_INTRO_MS)finish();else frame=requestAnimationFrame(tick);
       };
-      this.cancelDungeonIntroRun=finish;document.addEventListener('visibilitychange',visibility);frame=requestAnimationFrame(tick);
+      this.cancelDungeonIntroRun=finish;document.addEventListener('visibilitychange',visibility);
+      // A missing layout or suspended frame callback must never lock input forever.
+      // The browser acceptance still requires a genuinely displayed boss phase.
+      watchdog=setTimeout(finish,8000);frame=requestAnimationFrame(tick);
     });
   }
   cancelDungeonIntro(){this.cancelDungeonIntroRun?.();}
