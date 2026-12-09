@@ -170,6 +170,7 @@ export async function openWeaponDungeons(dungeonId=null,origin=null){
     if(!ready){window.showToast?.('副本資料同步失敗，請稍後重試');return;}
     const destination=ready.dungeons?.find(d=>d.id===dungeonId);
     if(!destination){window.showToast?.('此秘境目前未開放');return;}
+    if(destination.locked&&(ready.active?.dungeonId||ready.dungeonId)!==destination.id){window.showToast?.(destination.unlockMessage||'請先完成前一座秘境');return;}
     await preloadDetailArt(ready,destination);
     if(serial!==token||getMainUser()?.uid!==account||!unlocked('weapon-dungeon'))return;
     data=ready;selectedId=dungeonId;selectedTier=defaultTier(destination);loading=false;
@@ -383,8 +384,12 @@ function mountAtlas(target){
     if(event.target.closest('[data-atlas-sandbox]')){if(atlasCategory==='sandbox'&&requireActivity('sandbox'))window.showToast?.('沙盒探索尚未開放');return;}
     if(event.target.closest('[data-atlas-resume]')){void quickResume();return;}
     const node=event.target.closest('[data-atlas-dungeon]');
-    if(node){if(detailOpening||atlasOpening||quickResumeBusy||panel&&!panel.hidden)return;
-      const entry=atlasProgress.get(node.dataset.atlasDungeon);if(entry?.locked&&atlasActive?.dungeonId!==entry.id){window.showToast?.(entry.unlockMessage||'請先完成前一座秘境');return;}
+    if(node){if(detailOpening||quickResumeBusy||panel&&!panel.hidden)return;
+      // Returning from battle leaves the atlas visible during its refresh. A
+      // destination click supersedes that navigation, sharing the same fresh
+      // server snapshot rather than silently dropping the player's input.
+      if(atlasOpening&&!atlasShown&&!landscape())return;
+      const entry=atlasProgress.get(node.dataset.atlasDungeon);if(!atlasOpening&&entry?.locked&&atlasActive?.dungeonId!==entry.id){window.showToast?.(entry.unlockMessage||'請先完成前一座秘境');return;}
       void openWeaponDungeons(node.dataset.atlasDungeon,node);return;}
     if(event.target.closest('[data-atlas-coop]')&&window.QA_COOP_DUNGEON_ENABLED===true)void window.openDungeonLobby?.();
   });

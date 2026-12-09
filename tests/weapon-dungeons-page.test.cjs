@@ -363,3 +363,15 @@ test('forest atlas reserves a third island and preloads all six bow images with 
  for(const id of ['cloud','mountain','volley','trap','star','moon'])assert(imageRequests.includes('/assets/weapons/bow-'+id+'-hd.webp'));
  const atlas=h.elements.get('gameplay-dungeon-atlas');assert.match(atlas.innerHTML,/wd-three-islands/);assert.match(atlas.innerHTML,/data-atlas-dungeon="vine-forest"/);
 });
+
+test('returning from battle accepts one visible island click during refresh and uses newly unlocked server progress',async()=>{
+ for(const wide of [false,true]){
+  const h=harness({wide}),opened=h.open();h.respond();await opened;
+  h.events.get('xiuxian:weapon-dungeon-closed')();const returning=h.open();
+  h.choose(W.ID);h.choose(W.ID);assert.equal(h.requests.length,2);
+  h.respond(h.state({tickets:1,unlocked:1,clears:[1,0,0,0,0,0]}),1);
+  await returning;await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(h.dialog().hidden,false);assert.match(h.dialog().innerHTML,/data-wd-difficulty="1" data-qy-difficulty="ready"/);
+  assert.match(h.dialog().innerHTML,/副本券 .*?>1<\/b>/);assert.equal(h.requests.length,2);
+ }
+});

@@ -292,6 +292,7 @@ async function main(){
   await page.locator('[data-wd-result="failed"]').waitFor();assert.equal(await page.locator('.wd-result-unlock').count(),0);
   await page.screenshot({path:path.join(output,'failure-settlement.png'),animations:'disabled'});
   await page.locator('[data-weapon-dungeon-menu]').click();
+  assert.equal((await API.weaponDungeonState(db,'u1')).clears[0],1);
   await page.locator('[data-atlas-dungeon="peak-stone"]').click();
   await page.waitForFunction(()=>document.querySelector('[data-wd-difficulty="1"]')?.dataset.qyDifficulty==='ready');
   await page.locator('[data-wd-difficulty="1"]').click();assert.equal(await page.locator('[data-wd-enter]').isDisabled(),false);
@@ -357,7 +358,7 @@ async function main(){
    assert.deepEqual(wildErrors,[]);
   }finally{await wildPage.close();}
   console.log('Public Beast Wilds verified: locked tier rejected, public atlas and 11x15 battlefield, shared ticket consumed once.');
- }catch(error){if(page)console.error('Dungeon browser diagnostic',await page.evaluate(()=>({notice:document.querySelector('[data-notice]')?.textContent,modal:document.querySelector('[data-modal]')?.textContent,portal:!!document.querySelector('.wd-portal'),syncDisabled:document.querySelector('[data-sync]')?.disabled,entryError:document.querySelector('.wd-message')?.textContent})).catch(()=>null));if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});throw error;}
+ }catch(error){if(page)console.error('Dungeon browser diagnostic',await page.evaluate(()=>({notice:document.querySelector('[data-notice]')?.textContent,modal:document.querySelector('[data-modal]')?.textContent,portal:!!document.querySelector('.wd-portal'),syncDisabled:document.querySelector('[data-sync]')?.disabled,entryError:document.querySelector('.wd-message')?.textContent,detailHidden:document.querySelector('#weapon-dungeons-panel')?.hidden,tiers:[...document.querySelectorAll('[data-wd-difficulty]')].map(n=>[n.dataset.wdDifficulty,n.dataset.qyDifficulty]),atlasVisible:document.querySelector('.gameplay-shell')?.dataset.wdAtlas})).catch(()=>null));if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});throw error;}
  finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
