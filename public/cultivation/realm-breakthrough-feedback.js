@@ -51,7 +51,7 @@
     panel.id='foundation-dungeon-guide';
     panel.className='foundation-dungeon-guide';
     panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','foundation-guide-title');
-    panel.innerHTML=`<section><small>築基 · 新玩法</small><h2 id="foundation-guide-title">武器副本</h2><p>築基之後，你可以前往秘境尋找更強的武器。</p><ol><li><b>選擇秘境</b><span>從歷練進入尖峰石域；通關後依序解鎖萬獸險域、妖藤密林。</span></li><li><b>挑戰與續戰</b><span>每次新挑戰消耗一張副本券，每日補發三張，補發上限五張。收起戰場可續戰，不再扣券。</span></li><li><b>擊敗領主</b><span>擊敗領主即通關，無須清除所有守衛。成功後解鎖下一難度，並有機會取得武器。</span></li><li><b>專屬武器</b><span>尖峰石域掉落劍類、萬獸險域掉落圖騰類、妖藤密林掉落弓類。</span></li></ol><footer><button type="button" data-guide-later>稍後再去</button><button type="button" data-guide-enter>前往武器副本</button></footer></section>`;
+    panel.innerHTML=`<section><small>築基 · 新玩法</small><h2 id="foundation-guide-title">武器副本</h2><p>築基之後，你可以前往秘境尋找更強的武器。</p><ol><li><b>選擇秘境</b><span>從歷練進入尖峰石域；通關後依序解鎖萬獸險域、妖藤密林。</span></li><li><b>挑戰與續戰</b><span>每日補發三張副本券，補發上限五張。收起戰場可續戰。</span></li><li><b>擊敗領主</b><span>擊敗領主即通關，無須清除所有守衛。成功後解鎖下一難度，並有機會取得武器。</span></li><li><b>專屬武器</b><span>尖峰石域掉落劍類、萬獸險域掉落圖騰類、妖藤密林掉落弓類。</span></li></ol><footer><button type="button" data-guide-later>稍後再去</button><button type="button" data-guide-enter>前往武器副本</button></footer></section>`;
     function dismiss(completed=false,navigate=false){
       if(dungeonGuide?.panel!==panel)return;
       dungeonGuide=null;panel.remove();document.removeEventListener('keydown',keys,true);

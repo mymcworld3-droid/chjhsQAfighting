@@ -134,13 +134,13 @@ test('realm gate rejects early entry and preserves tickets and trial progress',a
  db.records.get('users/u1').stats.totalScore=20;
  assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,3);
  const s=await API.start(db,'u1',input(),NOW);
- assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,3);
  db.records.get('users/u1').stats.totalScore=19;
  await assert.rejects(API.start(db,'u1',input(),NOW),e=>e.status===403);
  await assert.rejects(API.state(db,'u1',NOW,'weapon-dungeon'),e=>e.status===403);
  db.records.get('users/u1').trainingAccess={version:2,highestRealmScore:20};
  assert.equal((await API.start(db,'u1',input(),NOW)).id,s.id);
- assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,3);
 });
 test('ticket claims are atomic; unlocked difficulties and both solo room pointers are independent',async()=>{
  const db=database();own(db);
@@ -149,20 +149,21 @@ test('ticket claims are atomic; unlocked difficulties and both solo room pointer
  assert.equal(a.tickets,3);assert.equal(b.tickets,3);
  await assert.rejects(API.start(db,'u1',input('locked-room-01',1),NOW),/前一個難度/);
  const [first,replay]=await Promise.all([API.start(db,'u1',input(),NOW),API.start(db,'u1',input(),NOW)]);
- assert.equal(first.id,replay.id);assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
+ assert.equal(first.id,replay.id);assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,3);
  assert.equal((await API.start(db,'u1',input('another-resume-id'),NOW)).id,first.id);
  assert.equal((await API.state(db,'u1',NOW,'pve')).id,ordinary.id);
  assert.equal((await API.state(db,'u1',NOW,'weapon-dungeon')).id,first.id);
  await assert.rejects(API.start(db,'u1',{...input('pvp-invalid-01'),mode:'pvp'},NOW),/單人/);
 });
-test('failed attempts spend one ticket each; retry receipts cannot spend twice even after a room finishes',async()=>{
+test('failed attempts never spend tickets; retry receipts remain idempotent after a room finishes',async()=>{
  const db=database();
  for(let i=0;i<3;i++){
    const request=input('ticket-start-'+i),s=await API.start(db,'u1',request,NOW);
    await API.command(db,'u1',{roomId:s.id,type:'leave',requestId:'leave-room-'+i},NOW);
    assert.equal((await API.start(db,'u1',request,NOW)).id,s.id);
  }
- assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,0);
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,3);
+ const pointer=db.records.get(API.PLAYERS+'/u1');pointer.weaponDungeonV1.tickets=0;
  await assert.rejects(API.start(db,'u1',input('exhausted-ticket'),NOW),/副本券不足/);
  assert.equal((await API.weaponDungeonState(db,'u1',NOW+86400000)).tickets,3);
 });
@@ -289,7 +290,7 @@ test('resume-only request cannot create a new dungeon or consume tickets if room
  const first=await API.start(db,'u1',input('resume-original-001'),NOW);
  await assert.rejects(API.start(db,'u1',{...input('resume-wrong-001'),resumeRoomId:'arena-wrong'},NOW),/原副本已結束或變更/);
  const again=await API.start(db,'u1',{...input('resume-correct-001'),resumeRoomId:first.id},NOW);
- assert.equal(again.id,first.id);assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
+ assert.equal(again.id,first.id);assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,3);
 });
 
 test('preview pools contain precisely the live reward catalog, including empty tiers',async()=>{
@@ -311,15 +312,18 @@ test('settlement retry is room-bound and idempotent; failed and repeated clears 
  const retry={...input('settle-retry-001'),retryFromRoomId:first.id};
  const second=await API.start(db,'u1',retry,NOW);const replay=await API.start(db,'u1',retry,NOW);
  assert.equal(second.id,replay.id);assert.notEqual(first.id,second.id);
- assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,1);
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
  await assert.rejects(API.start(db,'u1',{...input('settle-stale-001'),retryFromRoomId:first.id},NOW),/原結算已失效/);
  const loss=await API.command(db,'u1',{roomId:second.id,type:'leave',requestId:'settle-leave-001'},NOW);
- assert.equal(loss.weaponDungeonResult.cleared,false);assert.equal(loss.weaponDungeonResult.newlyUnlocked,null);assert.equal(loss.weaponDungeonResult.tickets,1);
+ assert.equal(loss.weaponDungeonResult.cleared,false);assert.equal(loss.weaponDungeonResult.newlyUnlocked,null);assert.equal(loss.weaponDungeonResult.tickets,2);
  const third=await API.start(db,'u1',{...input('settle-retry-002'),retryFromRoomId:second.id},NOW);
  const raw3=db.records.get(API.ROOMS+'/'+third.id);raw3.blocks=[];Object.assign(raw3.actors[0],{x:6,y:3,stamina:10});raw3.actors.find(a=>a.weaponDungeonLord).hp=1;R.prepareIntents(raw3);
  const repeated=await API.command(db,'u1',{roomId:third.id,type:'manual',skillId:'rock-fist',x:6,y:2,revision:raw3.revision,requestId:'settle-kill-002'},NOW);
- assert.equal(repeated.weaponDungeonResult.newlyUnlocked,null);assert.equal(repeated.weaponDungeonResult.tickets,0);
- await assert.rejects(API.start(db,'u1',{...input('settle-retry-003'),retryFromRoomId:third.id},NOW),/副本券不足/);
+ assert.equal(repeated.weaponDungeonResult.newlyUnlocked,null);assert.equal(repeated.weaponDungeonResult.tickets,1);
+ const fourth=await API.start(db,'u1',{...input('settle-retry-003'),retryFromRoomId:third.id},NOW);
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,1);
+ await API.command(db,'u1',{roomId:fourth.id,type:'leave',requestId:'settle-leave-004'},NOW);
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,1);
  assert.deepEqual((await API.weaponDungeonState(db,'u1',NOW)).clears,[2,0,0,0,0,0]);
 });
 
@@ -354,7 +358,7 @@ test('Peak Stone legacy desert terrain is restored to grid-world stone without c
  // projections and separately assert the persisted actors are unchanged.
  assert.deepEqual(resumed.actors,first.actors);
  assert.deepEqual(db.records.get(API.ROOMS+'/'+first.id).actors,expected);
- assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,3);
  const ordinary={terrain:13,ground:[13,4]};assert.deepEqual(W.restoreTerrain(ordinary),{terrain:13,ground:[13,4]});
  const A=require('../public/cultivation/tactical-ambience.js');
  assert.equal(A.themeFor(resumed),'stone');assert.equal(A.themeFor(ordinary),'desert');
@@ -598,9 +602,9 @@ test('Beast Wilds is public, locked difficulties and unknown dungeon IDs cannot 
  const s=await API.start(db,'u1',wildInput('public-wild-start'),NOW);
  assert.equal(s.weaponDungeon.id,W.WILD_ID);
  const active=await API.weaponDungeonState(db,'u1',NOW);
- assert.equal(active.tickets,1);assert.equal(active.active.roomId,s.id);assert.equal(active.active.dungeonId,W.WILD_ID);
+ assert.equal(active.tickets,2);assert.equal(active.active.roomId,s.id);assert.equal(active.active.dungeonId,W.WILD_ID);
  const resumed=await API.start(db,'u1',{...wildInput('public-wild-resume'),resumeRoomId:s.id},NOW);
- assert.equal(resumed.id,s.id);assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,1);
+ assert.equal(resumed.id,s.id);assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
 });
 test('six tiers and many seeds produce legal 11x15 red desert layouts, full lord mobility, and six distinct guards',()=>{
  const hashes=new Set(),positions=new Set();
@@ -632,10 +636,10 @@ test('wild and stone share atomic tickets and one active room while independentl
  const stone=await API.start(db,'u1',input('stone-before-wild'),NOW);
  await assert.rejects(API.start(db,'u1',wildInput('parallel-wild'),NOW),/通關尖峰石域/);
  await API.command(db,'u1',{roomId:stone.id,type:'leave',requestId:'leave-before-wild'},NOW);
- let p=await API.weaponDungeonState(db,'u1',NOW);assert.equal(p.tickets,2);
+ let p=await API.weaponDungeonState(db,'u1',NOW);assert.equal(p.tickets,3);
  assert.equal(p.dungeons.find(d=>d.id===W.WILD_ID).locked,true);
  await assert.rejects(API.start(db,'u1',wildInput('after-forfeit'),NOW),/通關尖峰石域/);
- assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,3);
  // Preserve a real legacy top-level progress record through every wild win.
  const pointer=db.records.get(API.PLAYERS+'/u1');pointer.weaponDungeonV1.unlocked=2;pointer.weaponDungeonV1.clears=[3,1,0,0,0,0];
  for(let d=0;d<6;d++){
@@ -655,7 +659,7 @@ test('wild and stone share atomic tickets and one active room while independentl
   p=await API.weaponDungeonState(db,'u1',now);
   assert.equal(p.unlocked,2);assert.deepEqual(p.clears,[3,1,0,0,0,0]);
   assert.deepEqual(p.byDungeon[W.WILD_ID],{unlocked:Math.min(5,d+1),clears:Array.from({length:6},(_,i)=>Number(i<=d))});
-  assert.equal(p.tickets,2-(d+1)%3);
+  assert.equal(p.tickets,3-(d+1)%3);
   // Wilds is now public; a fresh ordinary state read must preserve its actual progress.
   const reloaded=await API.weaponDungeonState(db,'u1',now);
   assert.deepEqual(reloaded.byDungeon,p.byDungeon);
@@ -922,7 +926,7 @@ test('compact Peak Stone leaves an already saved large board and its ticket rece
  assert.deepEqual(resumed.ground,snapshot.ground);assert.deepEqual(resumed.blocks,snapshot.blocks);
  assert.equal(resumed.trial.layoutHash,snapshot.trial.layoutHash);
  assert.equal(resumed.actors[0].x,6);assert.equal(resumed.actors[0].y,19);
- assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
+ assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,3);
 });
 
 test('forest server unlock and duplicate command settlement consume exactly one ticket and at most one bow',async()=>{
@@ -950,4 +954,21 @@ test('forest server unlock and duplicate command settlement consume exactly one 
  const state=await API.weaponDungeonState(db,'u1',NOW);
  assert.equal(state.tickets,2);assert.equal(state.dungeons.find(d=>d.id===W.VINE_ID).clears[0],1);
  assert.equal(state.dungeons.find(d=>d.id===W.WILD_ID).clears[0],1);
+});
+
+ test('legacy prepaid active rooms refund failure once and do not pay twice on victory',async()=>{
+ const db=database();own(db);
+ const first=await API.start(db,'u1',input('legacy-prepaid-fail'),NOW);
+ const p=db.records.get(API.PLAYERS+'/u1');p.weaponDungeonV1.tickets--;
+ delete db.records.get(API.ROOMS+'/'+first.id).weaponDungeonTicketPolicy;
+ const leave={roomId:first.id,type:'leave',requestId:'legacy-prepaid-leave'};
+ const failed=await API.command(db,'u1',leave,NOW);assert.equal(failed.weaponDungeonResult.tickets,3);
+ await API.command(db,'u1',leave,NOW);assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,3);
+ const s=await API.start(db,'u1',input('legacy-prepaid-win'),NOW);
+ db.records.get(API.PLAYERS+'/u1').weaponDungeonV1.tickets--;
+ const raw=db.records.get(API.ROOMS+'/'+s.id);delete raw.weaponDungeonTicketPolicy;raw.blocks=[];
+ Object.assign(raw.actors[0],{x:6,y:3,stamina:10});raw.actors.find(a=>a.weaponDungeonLord).hp=1;R.prepareIntents(raw);
+ const cmd={roomId:s.id,type:'manual',skillId:'rock-fist',x:6,y:2,revision:raw.revision,requestId:'legacy-prepaid-kill'};
+ const win=await API.command(db,'u1',cmd,NOW);assert.equal(win.weaponDungeonResult.cleared,true);assert.equal(win.weaponDungeonResult.tickets,2);
+ await API.command(db,'u1',cmd,NOW);assert.equal((await API.weaponDungeonState(db,'u1',NOW)).tickets,2);
 });

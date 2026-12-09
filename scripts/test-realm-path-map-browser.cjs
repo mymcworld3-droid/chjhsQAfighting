@@ -35,7 +35,7 @@ await page.waitForFunction(()=>document.querySelector('#realm-breakthrough-conti
 await overlay.press('Enter');await overlay.waitFor({state:'detached'});
 const guide=page.locator('#foundation-dungeon-guide');await guide.waitFor();
 assert.match(await guide.innerText(),/尖峰石域/);assert.match(await guide.innerText(),/萬獸險域/);assert.match(await guide.innerText(),/妖藤密林/);
-assert.match(await guide.innerText(),/每次新挑戰消耗一張副本券/);
+assert.match(await guide.innerText(),/每日補發三張副本券/);assert.doesNotMatch(await guide.innerText(),/耗券|扣券|不退券|消耗一張/);
 assert.equal(await page.evaluate(()=>window.dungeonVisits||0),0);
 await guide.getByRole('button',{name:'前往武器副本'}).click();await guide.waitFor({state:'detached'});
 assert.equal(await page.evaluate(()=>window.dungeonVisits),1);

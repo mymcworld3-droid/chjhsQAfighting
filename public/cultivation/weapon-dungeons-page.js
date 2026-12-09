@@ -67,7 +67,7 @@ function detail(d){
     return `<button type="button" data-wd-difficulty="${t.index}" data-qy-difficulty="${badge.key}" class="${t.index===selectedTier?'active ':''}${t.locked?'locked':''}" aria-pressed="${t.index===selectedTier}" ${loading?'disabled':''}><i class="fa-solid ${t.locked?'fa-lock':cleared?'fa-circle-check':resume?'fa-play':'fa-diamond'}" aria-hidden="true"></i><strong>${globalThis.QAWeaponPresentation.realmMarkup(t.name,{kind:'difficulty'})}</strong><small>${esc(resume?'續戰':t.locked?'未解鎖':cleared?'已通關':'可挑戰')}</small></button>`;
   }).join('')}</div>
   <div class="wd-tier-preview" data-wd-preview aria-live="polite">${tierPreview(d)}</div>
-  <details class="wd-intel"><summary>秘境情報與掉落規則</summary><p>${esc(d.description)}</p><ol>${d.tactics.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol><p>通關時擲一次，三種結果互斥。若該階沒有可掉落武器，則不發放。重複武器累計持有數，精煉提升一星（最高五星），不改變原有武器等階。</p></details><div class="wd-action"><button type="button" class="wd-enter" data-wd-enter ${canEnter(d,currentTier(d))?'':'disabled'}>${tierAction(d)}</button><small class="wd-cost">新挑戰消耗 ${weaponDungeonTicketMarkup(1)}；失敗或中途離場不退券。收起戰場可續戰。</small></div></section></div>`;
+  <details class="wd-intel"><summary>秘境情報與掉落規則</summary><p>${esc(d.description)}</p><ol>${d.tactics.map(t=>'<li>'+esc(t)+'</li>').join('')}</ol><p>通關時擲一次，三種結果互斥。若該階沒有可掉落武器，則不發放。重複武器累計持有數，精煉提升一星（最高五星），不改變原有武器等階。</p></details><div class="wd-action"><button type="button" class="wd-enter" data-wd-enter ${canEnter(d,currentTier(d))?'':'disabled'}>${tierAction(d)}</button></div></section></div>`;
 }
 const defaultTier=d=>d&&data?.active&&activeId()===d.id&&d.difficulties.some(t=>t.index===data.active.difficulty)?data.active.difficulty:0;
 const currentTier=d=>d?.difficulties.find(t=>t.index===selectedTier);
@@ -75,7 +75,7 @@ function tierAction(d){
   const t=currentTier(d);
   if(!t)return '選擇挑戰境界';
   if(loading)return '正在進入秘境…';
-  if(isResume(d,t.index))return '繼續挑戰 · 不耗券';
+  if(isResume(d,t.index))return '繼續挑戰';
   if(d.locked)return d.unlockMessage||'先通關尖峰石域一次';
   if(t.locked)return '通過前一難度解鎖';
   if(data.active)return '其他挑戰進行中';
@@ -120,7 +120,7 @@ function paint(message=''){
   const d=selected(),destination=(atlasEntries||globalThis.QAWeaponDungeons?.CATALOG?.filter(entry=>!entry.hidden)||[]).find(entry=>entry.id===selectedId);
   panel.innerHTML=`<header><div class="wd-heading"><button type="button" data-wd-close data-wd-back data-qy-nav-action="back" aria-label="返回秘境選擇"><svg class="wd-nav-glyph" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="weapon-dungeons-title" tabindex="-1">武器秘境</h2></div><details class="wd-tickets"><summary><strong>副本券 ${data?weaponDungeonTicketMarkup(data.tickets):'同步中'}</strong><svg class="wd-info-glyph" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></summary><span class="wd-ticket-help">每日補發 3 張 · 補發上限 5 張<br>臺灣時間 00:00</span></details></header>
     <div class="wd-body">
-    ${data?.active?'<div class="wd-active">已有進行中的挑戰，續戰不耗券；完成或離場後才能開啟其他挑戰。</div>':''}
+    ${data?.active?'<div class="wd-active">已有進行中的挑戰，完成或離場後才能開啟其他挑戰。</div>':''}
     ${!data?(destination?'<div class="wd-expedition wd-loading">'+sceneHero(destination)+'<section class="wd-preparation wd-pending" aria-busy="'+loading+'"><p data-qy-state="'+(loading?'loading':'error')+'">'+(loading?'正在讀取秘境資料…':'秘境資料未能同步，請返回後重新開啟。')+'</p></section></div>':'<p data-qy-state="'+(loading?'loading':'error')+'">'+(loading?'正在讀取秘境資料…':'秘境資料未能同步，請返回後重新開啟。')+'</p>'):d?detail(d):'<p data-qy-state="error">此秘境目前未開放，請返回島嶼選擇。</p>'}
     <p class="wd-message" role="status" aria-live="polite"${message?' data-qy-state="'+(loading?'syncing':'error')+'"':''}>${esc(message)}</p></div>`;
 
@@ -225,7 +225,7 @@ function setAtlasActive(state){
   if(slot){const markup=atlasResumeMarkup();if(slot.innerHTML!==markup)slot.innerHTML=markup;}
 }
 function atlasResumeMarkup(){
-  return atlasActive?'<button type="button" class="wd-quick-resume" data-atlas-resume '+(quickResumeBusy?'disabled':'')+'><i class="fa-solid fa-play" aria-hidden="true"></i><span><strong>繼續挑戰</strong><small>'+esc(atlasActive.name)+' · '+esc(atlasActive.realm)+'</small></span><small>不耗券</small></button>':'';
+  return atlasActive?'<button type="button" class="wd-quick-resume" data-atlas-resume '+(quickResumeBusy?'disabled':'')+'><i class="fa-solid fa-play" aria-hidden="true"></i><span><strong>繼續挑戰</strong><small>'+esc(atlasActive.name)+' · '+esc(atlasActive.realm)+'</small></span></button>':'';
 }
 async function quickResume(){
   const active=atlasActive;

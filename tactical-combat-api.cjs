@@ -525,7 +525,7 @@ async function settle(tx,db,s,userOverrides={}){
     s.rewarded.push(a.uid);s.rewards||={};
     const patch={};
     const pointer=exists(pointers[i]),campaign=pointer?.trial;
-    let gatePointer=pointer,weaponCleared=false;
+    let gatePointer=pointer,weaponCleared=false,ticketDelta=0;
     const manualRef=db.collection(MANUALS).doc(a.uid);
     const cleared=s.mode==='pve'&&!s.weaponDungeon&&s.trial&&s.winner===a.team&&['hp','objective'].includes(s.finishReason)&&currentRoomId(pointer,'pve')===s.id&&
        campaign?.seed===s.trial.seed&&campaign.stage===s.trial.stage;
@@ -567,6 +567,12 @@ async function settle(tx,db,s,userOverrides={}){
     if(soloCleared){
       const dungeon=WeaponDungeons.progress(pointer?.weaponDungeonV1,s.updatedAtMs);
       require('./economy-analytics.cjs').writeRefill(tx,db,a.uid,pointer?.weaponDungeonV1,dungeon,s.updatedAtMs);
+      // New rooms pay once, atomically with the existing reward receipt.
+      // Legacy rooms were already charged at entry; never charge them again.
+      if(s.weaponDungeonTicketPolicy==='settlement-v1'){
+        if(dungeon.tickets<1)throw error('武器副本券不足',403);
+        dungeon.tickets--;ticketDelta=-1;
+      }
       const index=s.weaponDungeon.difficulty;
       const before=WeaponDungeons.progressFor(dungeon,s.weaponDungeon.id||WeaponDungeons.ID).unlocked;
       const clearedProgress=WeaponDungeons.recordClear(dungeon,s.weaponDungeon.id||WeaponDungeons.ID,index);
@@ -576,6 +582,13 @@ async function settle(tx,db,s,userOverrides={}){
       s.weaponDungeonResult={cleared:true,difficulty:index,unlocked:clearedProgress.unlocked,newlyUnlocked:clearedProgress.unlocked>before?clearedProgress.unlocked:null,tickets:dungeon.tickets,drop};
     }else if(s.weaponDungeon&&currentRoomId(pointer,'weapon-dungeon')===s.id){
       const dungeon=WeaponDungeons.progress(pointer?.weaponDungeonV1,s.updatedAtMs);
+      // A pre-update active room has already paid. Refund only this verified
+      // current unfinished room on failure, never historical completed rooms.
+      if(s.weaponDungeonTicketPolicy!=='settlement-v1'){
+        require('./economy-analytics.cjs').writeRefill(tx,db,a.uid,pointer?.weaponDungeonV1,dungeon,s.updatedAtMs);
+        dungeon.tickets++;ticketDelta=1;
+        tx.set(db.collection(PLAYERS).doc(a.uid),{...pointer,weaponDungeonV1:dungeon});
+      }
       const progress=WeaponDungeons.progressFor(dungeon,s.weaponDungeon.id||WeaponDungeons.ID);
       s.weaponDungeonResult={cleared:false,difficulty:s.weaponDungeon.difficulty,unlocked:progress.unlocked,newlyUnlocked:null,tickets:dungeon.tickets,drop:null};
     }
@@ -589,7 +602,7 @@ async function settle(tx,db,s,userOverrides={}){
     }
     const analytics=require('./player-analytics-api.cjs'),mode=s.weaponDungeon?'weaponDungeon':s.mode==='pve'?'trial':'duel';
     const drop=s.manualDrops?.[a.uid],rollObserved=!!s.weaponDropReceipts?.[a.uid]||(cleared&&!!reward);
-    require('./economy-analytics.cjs').write(tx,db,a.uid,s.id,mode,{gold:reward?patch['stats.gold']-Rules.num(u.stats?.gold):0,cultivation:Number.isSafeInteger(patch['stats.totalScore'])?patch['stats.totalScore']-Rules.num(u.stats?.totalScore):0,weapons:drop?1:0},s.updatedAtMs,rollObserved?{observed:true,weapon:drop?.id}:null);
+    require('./economy-analytics.cjs').write(tx,db,a.uid,s.id,mode,{gold:reward?patch['stats.gold']-Rules.num(u.stats?.gold):0,cultivation:Number.isSafeInteger(patch['stats.totalScore'])?patch['stats.totalScore']-Rules.num(u.stats?.totalScore):0,weapons:drop?1:0,tickets:ticketDelta},s.updatedAtMs,rollObserved?{observed:true,weapon:drop?.id}:null);
     const balance=require('./combat-balance.cjs').tacticalSummary(s,a);
     if(analyticsAllowed[i]&&['hp','objective','timeout','time-limit'].includes(s.finishReason)&&s.winner!=null) analytics.writeVerifiedSample(tx,db,a.uid,s.id,mode,'verified_battle',s.winner===a.team?'win':s.winner==='draw'?'draw':'loss',s.updatedAtMs,balance);
     else if(analyticsAllowed[i]&&s.finishReason==='forfeit'&&balance)analytics.writeVerifiedSample(tx,db,a.uid,s.id,mode,'verified_exit','exit',s.updatedAtMs,balance);
@@ -723,13 +736,14 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
     if(s.mode==='pvp'&&s.actors.length===2){const p=s.actors.find(p=>p.uid===uid);p.baseAtk=a.baseAtk;p.baseMaxHp=a.baseMaxHp;p.trainingAccessScore=a.trainingAccessScore;}
     if(!s.analyticsCombat)s.analyticsCombat={version:1,startedAtMs:s.status==='active'?now:null,players:{},retry:!!(mode==='pve'&&!weapon&&prior?.trial?.seed===campaign.seed&&prior?.trial?.stage===campaign.stage&&prior?.winner!=='player')};
     if(s.mode==='pvp'&&s.status==='active')s.analyticsCombat.startedAtMs=now;
+    if(weapon)s.weaponDungeonTicketPolicy='settlement-v1';
     ensureIntroductions(s,uid,pointer);
     if(prior?.status==='waiting'&&prior.id!==s.id)tx.set(db.collection(ROOMS).doc(prior.id),Rules.forfeit(prior,uid,now));
     tx.set(db.collection(ROOMS).doc(s.id),s);tx.set(pointerRef,{...pointer,roomId:s.id,roomIds:{...roomIds,[channel]:s.id},...(mode==='pve'&&!weapon?{trial:campaign}:{}),
-      ...(weapon?{weaponDungeonV1:{...dungeonProgress,tickets:dungeonProgress.tickets-1},
+      ...(weapon?{weaponDungeonV1:dungeonProgress,
         weaponDungeonStarts:[...(pointer.weaponDungeonStarts||[]),{requestId:startRequest,roomId:s.id,dungeonId:dungeonChoice.id,difficulty:dungeonChoice.difficulty}].slice(-32)}:{})});
     const preferences={['tacticalPreferences.'+a.core]:a.branch,...(mode==='pve'&&!weapon?{tacticalTrialV1:campaign}:{})};
-    if(weapon){const E=require('./economy-analytics.cjs');E.writeRefill(tx,db,uid,pointer.weaponDungeonV1,dungeonProgress,now);E.write(tx,db,uid,s.id,'weaponEntry',{tickets:-1},now);}
+    if(weapon){const E=require('./economy-analytics.cjs');E.writeRefill(tx,db,uid,pointer.weaponDungeonV1,dungeonProgress,now);}
     tx.update(userRef,preferences);return snapshot(s,uid);
   });
 }
