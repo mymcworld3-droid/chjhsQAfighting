@@ -92,8 +92,9 @@
     function mergeSeen(uid,ids){
       if(!uid||!Array.isArray(ids))return;
       const v=load(uid);
-      for(const id of ids)if(typeof id==='string'&&id.length<=256){v.seen.add(id);v.pending.delete(id);}
-      save(uid,v);
+      let changed=false;
+      for(const id of ids)if(typeof id==='string'&&id.length<=256){if(!v.seen.has(id)){v.seen.add(id);changed=true;}if(v.pending.delete(id))changed=true;}
+      if(changed)save(uid,v);
     }
     return Object.freeze({update,peek,acknowledge,mergeSeen});
   }

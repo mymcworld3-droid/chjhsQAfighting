@@ -19,6 +19,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webki
    window.getRealmPromotionGuidance=()=>state;
    window.peekRealmGuidanceReminder=(safe,host)=>L.peek(owner,state,safe&&isRealmGuidanceSettlementSafe(host));
    window.acknowledgeRealmGuidanceReminder=(id,safe,host)=>L.acknowledge(owner,state,id,safe&&isRealmGuidanceSettlementSafe(host));
+   window.requestRealmGuidanceDisplay=async(id,host)=>({granted:L.acknowledge(owner,state,id,isRealmGuidanceSettlementSafe(host))});
    window.openCultivationPathQuests=()=>window.navigations=(window.navigations||0)+1;
    window.mountReceipt=()=>{const uid=owner;QARewardPresentation.attachGuidance(document.getElementById('result'),{uid,receiptId:'receipt-'+uid,isCurrent:()=>owner===uid});};
    L.update(owner,null,state);

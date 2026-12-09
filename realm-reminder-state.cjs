@@ -27,4 +27,14 @@ function acknowledge(raw,id,view){
  if(e.type!=='task')for(const row of rows)if(complete(row)&&decode(JSON.stringify([scope,'task',row.id])))add('task',row.id);
  return {seen:normalize(seen),accepted:true};
 }
-module.exports={decode,normalize,acknowledge};
+// A display permit is consumed atomically with the existing account receipt.
+// A duplicate acknowledgement is idempotent, but can never grant another display.
+function present(raw,id,view){
+ const prior=normalize(raw),e=decode(id);
+ if(!e||prior.includes(id))return {seen:prior,accepted:prior.includes(id),granted:false};
+ const state=G.select(view,{uid:'verified',owner:'verified',fresh:true});
+ if(e.type==='capped'&&state.ready)return {seen:prior,accepted:false,granted:false};
+ const result=acknowledge(prior,id,view);
+ return {...result,granted:result.accepted&&!prior.includes(id)};
+}
+module.exports={decode,normalize,acknowledge,present};

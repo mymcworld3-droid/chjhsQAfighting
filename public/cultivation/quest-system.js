@@ -15,7 +15,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   // written into the legacy player document (which is also saved by gameplay).
   let serverSnapshot = null, confirmedRevision=-1, accountEpoch=0, previousGuidance=null;
   let guidanceLedger=null;
-  const reminderOutbox=new Map(),reminderSending=new Set();
+  const reminderOutbox=new Map(),reminderSending=new Set(),presenting=new Map();
   function outboxKey(uid){return 'qingyun:realm-reminder-outbox:v1:'+uid;}
   function queuedAcks(uid){if(!reminderOutbox.has(uid)){let ids=[];try{ids=JSON.parse(window.localStorage?.getItem(outboxKey(uid))||'[]');}catch(_){}reminderOutbox.set(uid,new Set(Array.isArray(ids)?ids.filter(id=>typeof id==='string'&&id.length<=256).slice(0,300):[]));}return reminderOutbox.get(uid);}
   function saveAcks(uid){try{window.localStorage?.setItem(outboxKey(uid),JSON.stringify([...queuedAcks(uid)]));}catch(_){} }
@@ -30,6 +30,20 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       queuedAcks(uid).delete(id);saveAcks(uid);
       reminderLedger().mergeSeen(uid,result.quests?.realmReminderSeen);
     }}catch(_){}finally{reminderSending.delete(uid);}
+  }
+  async function requestGuidanceDisplay(id,host){
+    const uid=getMainUser()?.uid,epoch=accountEpoch;
+    if(!uid||uid!==account||window.analyticsAccountDeletionPending||!safeReminderContext(host)||window.navigator?.onLine===false)return {granted:false,retry:true};
+    if(presenting.has(uid))return {granted:false,retry:true};
+    if(peekGuidanceReminder(true,host)?.id!==id)return {granted:false};
+    const token={};presenting.set(uid,token);
+    try{
+      const result=await request('/api/quests/claim',{kind:'guidance-present',id});
+      if(getMainUser()?.uid!==uid||accountEpoch!==epoch||window.analyticsAccountDeletionPending)return {granted:false};
+      reminderLedger().mergeSeen(uid,result.quests?.realmReminderSeen);
+      return {granted:result.reminderGranted===true};
+    }catch(_){return {granted:false,retry:true};}
+    finally{if(presenting.get(uid)===token)presenting.delete(uid);}
   }
   function guidance(){
     return window.QARealmGuidance.select(serverSnapshot,{uid:getMainUser()?.uid,owner:account,fresh:confirmedRevision===revision,promoting});
@@ -641,8 +655,10 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   window.getRealmActionableTasks = actionablePathTasks;
   window.isRealmGuidanceSettlementSafe = safeReminderContext;
   window.peekRealmGuidanceReminder = peekGuidanceReminder;
-  window.addEventListener('online',invalidate);
+  window.addEventListener('online',()=>{const uid=reconcileAccount();if(uid)void flushReminderAcks(uid);invalidate();});
+  window.addEventListener('storage',e=>{const uid=getMainUser()?.uid;if(uid&&e.key===outboxKey(uid)){reminderOutbox.delete(uid);void flushReminderAcks(uid);}if(uid&&e.key==='qingyun:realm-guidance:v1:'+uid){try{reminderLedger().mergeSeen(uid,JSON.parse(e.newValue||'{}').seen);}catch(_){} }});
   window.addEventListener('xiuxian:immortals-updated',invalidate);
   window.acknowledgeRealmGuidanceReminder = acknowledgeGuidanceReminder;
+  window.requestRealmGuidanceDisplay = requestGuidanceDisplay;
   void refresh();
 })();

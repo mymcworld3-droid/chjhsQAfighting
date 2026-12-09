@@ -199,12 +199,13 @@
       typeof root.peekRealmGuidanceReminder!=='function'||typeof root.acknowledgeRealmGuidanceReminder!=='function')return false;
     if(guidanceSession?.host===host&&guidanceSession.receiptId===options.receiptId)return true;
     detachGuidance();
-    let card=null,event=null,shown=false,frame=0,observer=null,intersection=null,exposure=null;
+    let card=null,event=null,shown=false,frame=0,observer=null,intersection=null,exposure=null,grant=null,asking=false,attempted=null;
     const owner=options.uid,doc=host.ownerDocument;
     const session={host,receiptId:options.receiptId,stop(){
       if(frame)root.cancelAnimationFrame?.(frame);
       observer?.disconnect();intersection?.disconnect();
       for(const name of events)root.removeEventListener(name,schedule);
+      root.removeEventListener('online',retry);root.removeEventListener('xiuxian:realm-guidance-updated',retry);
       doc.removeEventListener('visibilitychange',schedule);
       card?.remove();
     }};
@@ -218,7 +219,7 @@
     }
     function confirm(){
       if(!current()||shown||!event||!visible()||!root.isRealmGuidanceSettlementSafe?.(host))return;
-      if(root.acknowledgeRealmGuidanceReminder(event.id,true,host)){
+      if(grant?.id===event.id){
         shown=true;
         const signal={target:session.targetId,type:event.type,taskId:event.taskId};
         exposure=Promise.resolve(root.trackRealmReminderAnalytics?.(owner,signal,'exposure')).catch(()=>false);
@@ -235,8 +236,20 @@
         if(event&&((event.type==='ready'&&state.kind!=='ready')||(event.type==='capped'&&!state.full)||state.targetId!==session.targetId))removeCard();
         return;
       }
-      const pending=root.peekRealmGuidanceReminder(true,host),copy=guidanceCopy(pending,state);
+      const pending=grant||root.peekRealmGuidanceReminder(true,host),copy=guidanceCopy(pending,state);
       if(!pending||!copy){removeCard();return;}
+      if(grant&&(state.targetId!==grant.target||grant.type==='ready'&&state.kind!=='ready'||grant.type==='capped'&&!state.full||grant.type==='task'&&state.missingTasks?.some(q=>q.id===grant.taskId))){grant=null;removeCard();return;}
+      if(!grant){
+        if(asking||attempted===pending.id||typeof root.requestRealmGuidanceDisplay!=='function')return;
+        const r=host.getBoundingClientRect();
+        if(r.width<=0||r.height<=0||r.bottom<=0||r.right<=0||r.top>=root.innerHeight||r.left>=root.innerWidth)return;
+        asking=true;attempted=pending.id;
+        const target=state.targetId;
+        Promise.resolve(root.requestRealmGuidanceDisplay(pending.id,host)).then(result=>{
+          if(current()&&result?.granted===true)grant={...pending,target};
+        }).catch(()=>{}).finally(()=>{asking=false;if(current())schedule();});
+        return;
+      }
       if(event?.id===pending.id&&card?.isConnected){confirm();return;}
       removeCard();event=pending;session.targetId=state.targetId;
       card=doc.createElement('aside');card.className='mr-realm-guidance';card.dataset.realmReminder=pending.type;
@@ -265,8 +278,10 @@
       }else schedule();
     }
     function schedule(){if(!frame)frame=root.requestAnimationFrame(update);}
+    function retry(){attempted=null;schedule();}
     guidanceSession=session;
     for(const name of events)root.addEventListener(name,schedule);
+    root.addEventListener('online',retry);root.addEventListener('xiuxian:realm-guidance-updated',retry);
     doc.addEventListener('visibilitychange',schedule);
     if(typeof root.MutationObserver==='function'){
       observer=new root.MutationObserver(schedule);
