@@ -1298,6 +1298,12 @@ export const featureReady = (async () => {
     }
     document.getElementById('dt-back').onclick = closeAfterSession;
     const receiptUid=uid();
+    if(s.settlementReward!=null){
+      const host=overlay.querySelector('.dt-reward');
+      host?.setAttribute('data-realm-confirmed-settlement','');
+      presentation.attachGuidance?.(host,{uid:receiptUid,receiptId:'dongtian:'+s.runId,isCurrent:()=>uid()===receiptUid&&state.session===s,
+        beforeNavigate:()=>{closeAfterSession();return true;}});
+    }
     if(reward.applied===true) presentation.animateInline(overlay.querySelector('[data-trial-reward-list]'),{
       uid:receiptUid,receiptId:'dongtian:'+s.runId,reward:settlementReward,
       isCurrent:()=>uid()===receiptUid&&state.session===s

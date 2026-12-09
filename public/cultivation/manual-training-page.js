@@ -14,6 +14,7 @@ import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
 import {reconnectDungeonRoom,leaveDungeonRoom} from './dungeon-room.js';
 
 const Catalog=globalThis.QAManuals;
+let pendingRealmUpgrade=null;
 let root=null,current=null,busy=false,loadedFor='',renderedFor='',lastFetch=0,sequence=0,selectedLoadout=0,featuredBookId='',selectedSkillId=null,pickerSlot=null,libraryFilter='all',celebrationTimer=null;
 let trainingDialogOpen=false,trainingDialogTrigger=null;
 let toastTimer=null,pickerTrigger=null,collectionScroll=null;
@@ -277,7 +278,17 @@ function showManualCelebration(reward){
   const sound=reward.kind==='unlock'||reward.kind==='discovery'?'grand-reveal':'spirit-pulse';
   try{globalThis.QAGameAudio?.play(sound,{volume:.70});}catch(_){}
   const duration=reward.kind==='discovery'?3700:reward.kind==='unlock'?2700:1700;
-  celebrationTimer=setTimeout(()=>{host.replaceChildren();celebrationTimer=null;},duration);
+  celebrationTimer=setTimeout(()=>{host.replaceChildren();celebrationTimer=null;flushRealmUpgrade();},duration);
+}
+function flushRealmUpgrade(){
+  const entry=pendingRealmUpgrade;pendingRealmUpgrade=null;
+  if(!entry||getMainUser()?.uid!==entry.uid||!visible()||busy)return;
+  const host=root?.querySelector(trainingDialogOpen?'[data-manual-dialog-status]':'[data-manual-status]');
+  if(!host)return;
+  if(toastTimer!==null){clearTimeout(toastTimer);toastTimer=null;}
+  globalThis.QARewardPresentation?.attachGuidance?.(host,{uid:entry.uid,receiptId:entry.id,
+    isCurrent:()=>getMainUser()?.uid===entry.uid&&visible()&&!busy&&!root?.querySelector('[data-manual-celebration-host]')?.firstChild,
+    beforeNavigate:()=>{closeTrainingDialog({restoreFocus:false});closeManualPicker({restoreFocus:false});return true;}});
 }
 function tutorialManualEvent(kind,details={}){
   const uid=getMainUser()?.uid;
@@ -485,6 +496,7 @@ async function mutate(url,body){
       const previous=before?.library?.find(book=>book.id===body.bookId);
       if(target?.owned&&Number(target.level)>Number(previous?.level||0)){
         tutorialManualEvent('weapon-upgraded',{verified:true,weaponId:target.id,level:target.level});
+        pendingRealmUpgrade={uid,id:JSON.stringify(['weapon-upgrade',target.id,target.level])};
         window.dispatchEvent(new CustomEvent('xiuxian:manual-growth-updated',{detail:{uid,weaponId:target.id,level:target.level}}));
       }
       message=!reward?'武器資料已同步，等級沒有變更。':
@@ -507,7 +519,7 @@ async function mutate(url,body){
     busy=false;
     if(getMainUser()?.uid===uid){
       paint(message,{kind:successful?'':'error'});
-      if(successful)showManualCelebration(reward);
+      if(successful){showManualCelebration(reward);if(!root?.querySelector('[data-manual-celebration-host]')?.firstChild)flushRealmUpgrade();}
       if(successful&&url.endsWith('/loadout')&&Array.isArray(body?.skillIds)
         &&Number.isInteger(equippedSlot)&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
         const card=root?.querySelector('[data-manual-slot="'+equippedSlot+'"]');
@@ -571,7 +583,7 @@ function boot(){
     const weaponDialog=root?.querySelector('[data-manual-weapon-dialog]');
     if(event.target===weaponDialog){const rect=weaponDialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom){closeManualPicker();paint();return;}}
     if(event.target.closest('[data-manual-celebration-dismiss]')){
-      clearManualCelebration();return;
+      clearManualCelebration();flushRealmUpgrade();return;
     }
     if(busy)return;
     const button=event.target.closest('button');if(!button)return;
@@ -789,7 +801,7 @@ function boot(){
       setTimeout(()=>void load({force:true}),0);
     }
   },true);
-  window.addEventListener('xiuxian:user-data-ready',()=>{ensureNav();const uid=getMainUser()?.uid||'';if(uid!==loadedFor){resetWeaponChanges();closeTrainingDialog({restoreFocus:false});clearManualCelebration();current=null;loadedFor='';featuredBookId='';selectedSkillId=null;pickerSlot=null;libraryFilter='all';}if(visible())void load({force:true});});
+  window.addEventListener('xiuxian:user-data-ready',()=>{ensureNav();const uid=getMainUser()?.uid||'';if(uid!==loadedFor){pendingRealmUpgrade=null;resetWeaponChanges();closeTrainingDialog({restoreFocus:false});clearManualCelebration();current=null;loadedFor='';featuredBookId='';selectedSkillId=null;pickerSlot=null;libraryFilter='all';}if(visible())void load({force:true});});
   document.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!visible()||root?.querySelector('[data-manual-weapon-dialog]')?.open)return;
     if(trainingDialogOpen){
@@ -797,7 +809,7 @@ function boot(){
       if(!selectedSkillId||busy){closeTrainingDialog();return;}
     }
     if(root?.querySelector('[data-manual-celebration-host]')?.firstChild){
-      clearManualCelebration();return;
+      clearManualCelebration();flushRealmUpgrade();return;
     }
     if(selectedSkillId&&visible()&&!busy){
       const closingSkill=selectedSkillId;

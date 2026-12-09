@@ -1687,6 +1687,15 @@ function maybeLaunchMoyuan(){
   if(!renderer||renderer.isSettling||modalOpen)return false;
   void launchMoyuanEncounter();return true;
 }
+function attachRealmBattleSettlement(host,receiptId){
+  if(!host||state?.status!=='finished'||renderer?.isSettling||renderer?.isAnimating||!state.rewarded?.includes(uid)||isSparring()||isDemonDomain()||moyuanEncounter||shenEncounter)return;
+  const account=uid,room=state.id,stage=state.trial?.stage,session=epoch;
+  host.setAttribute('data-realm-confirmed-settlement','');
+  globalThis.QARewardPresentation?.attachGuidance?.(host,{
+    uid:account,receiptId,isCurrent:()=>valid(session,account)&&state?.id===room&&state?.trial?.stage===stage&&state?.status==='finished'&&state.rewarded?.includes(account)&&modalOpen&&!renderer?.isSettling&&!renderer?.isAnimating,
+    beforeNavigate:()=>{close();return true;}
+  });
+}
 function resultDialog(){
   if(battleChannel==='pve'&&state?.trial?.stage===5&&state.objective?.stage5Rescue&&state.objective.type==='escape'&&state.objective.completed&&state.status==='finished'&&state.winner==='player'&&!shenWatchedRooms.has(shenRoomKey(state))){if(state.rewarded?.includes(uid))launchShenEncounter();return;}
   if(maybeLaunchMoyuan())return;
@@ -1726,6 +1735,7 @@ function resultDialog(){
       uid:receiptUid,receiptId:JSON.stringify(['weapon-dungeon',receiptRoom.id,info.difficulty,receiptRoom.createdAtMs??null]),reward:dungeonReward,
       isCurrent:()=>valid(receiptEpoch,receiptUid)&&state?.id===receiptRoom.id&&state?.status==='finished'&&state?.weaponDungeon?.difficulty===info.difficulty
     });
+    if(result?.cleared===true||result?.cleared===false)attachRealmBattleSettlement($('[data-modal] .wd-result-body'),receiptIdentity);
     if(manualRecap)void refreshManualRecap();return;
   }
   if(state.mode==='pve'){
@@ -1742,6 +1752,7 @@ function resultDialog(){
       uid:receiptUid,receiptId:JSON.stringify(['trial',receiptRoom.id,stage,receiptRoom.createdAtMs??null]),reward:settlementReward,
       isCurrent:()=>valid(receiptEpoch,receiptUid)&&state?.id===receiptRoom.id&&state?.trial?.stage===receiptRoom.trial?.stage&&state?.status==='finished'
     });
+    attachRealmBattleSettlement($('[data-modal] .tc-dialog'),receiptIdentity);
     if(manualRecap)void refreshManualRecap();
     return;
   }
