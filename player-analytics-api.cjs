@@ -387,6 +387,27 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     if(snap.data()?.isAdmin!==true)throw httpError(403,'沒有管理員權限。');
     return uid;
   }
+  // Same aggregate projection for all verified administrators; short cache limits repeated scans.
+  const insightsCache=new WeakMap();
+  app.post('/api/admin/player-analytics/insights',route(async(req,res,a)=>{
+    await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
+    const now=Date.now(),today=dayOf(new Date(now)),from=plusDays(today,-range*2),db=a.db,cap=2000;
+    let cache=insightsCache.get(db);if(!cache){cache=new Map();insightsCache.set(db,cache);}
+    const key=range+':'+today,existing=cache.get(key);
+    if(existing&&now-existing.at<120000)return res.json(await existing.promise);
+    for(const [k,v] of cache)if(now-v.at>=120000)cache.delete(k);
+    const S=require('./system-analytics.cjs');
+    const promise=(async()=>{
+      const [p,d,e,m]=await Promise.all([
+        S.dbQuery(db,()=>db.collection('playerAnalyticsPlayers').limit(cap).get()),
+        S.dbQuery(db,()=>db.collection('playerAnalyticsDaily').where('day','>=',from).limit(LIMIT).get()),
+        S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get()),
+        S.dbQuery(db,()=>db.collection('marketListings').where('completedAtMs','>=',Date.parse(from+'T00:00:00+08:00')).limit(cap).get())]);
+      return require('./operations-insights.cjs').report({profiles:p.docs.map(x=>x.data()),days:d.docs.map(x=>x.data()).filter(x=>x.day<=today),events:e.docs.map(x=>x.data()).filter(x=>x.day<=today),listings:m.docs.map(x=>x.data()),process:S.snapshot(),today,range,truncated:{profiles:p.size>=cap,days:d.size>=LIMIT,events:e.size>=LIMIT,listings:m.size>=cap}});
+    })();
+    cache.set(key,{at:now,promise});
+    try{return res.json(await promise);}catch(error){if(cache.get(key)?.promise===promise)cache.delete(key);throw error;}
+  }));
   app.post('/api/admin/player-analytics/economy',route(async(req,res,a)=>{
     await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
     const now=Date.now(),today=dayOf(new Date(now)),from=plusDays(today,1-range),cap=2000,S=require('./system-analytics.cjs'),db=a.db;

@@ -125,6 +125,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       '<div id="apa-balance" data-analytics-area="battle"></div>',
       '<div id="apa-mode-participation" data-analytics-area="modes"></div>',
       '<div id="apa-system" data-analytics-area="system"></div>',
+      '<div data-analytics-area="system" id="apa-insights"></div>',
       '<div id="apa-system-detail" data-analytics-area="system"></div>',
       '<div id="apa-economy" data-analytics-area="economy"></div>',
       '<div data-analytics-area="learning"><h4 class="apa-section">最近 7 天有效答題量（舊事件）</h4><div class="apa-chart" id="apa-chart"></div></div>',
@@ -421,10 +422,48 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     const area=document.getElementById('page-admin')?.dataset.adminArea;if(!['economy','system'].includes(area)||!isAdmin())return;
     const root=document.getElementById(area==='economy'?'apa-economy':'apa-system-detail');if(!root||opsBusy.has(area))return;
     const render=area==='economy'?renderEconomy:renderSystem;
+    if(area==='system')void loadInsights();
     if(opsCache.has(area)){render(root,opsCache.get(area));return;}
     const seq=opsSeq;opsBusy.set(area,seq);root.replaceChildren(note('讀取營運資料…'));
     try{const d=await adminPost(area,{range});if(seq!==opsSeq||!isAdmin())return;opsCache.set(area,d);render(root,d);}
     catch(e){if(seq===opsSeq)root.replaceChildren(note(e.message));}finally{if(opsBusy.get(area)===seq)opsBusy.delete(area);}
+  }
+  const insightCategories={engagement:'參與度',integrity:'資料／行為異常',balance:'武器平衡',dungeon:'關卡',learning:'學習',economy:'經濟',market:'交易',quality:'題庫品質',system:'服務'};
+  const ci=r=>r?ratio(r.rate)+'（'+ratio(r.low)+'–'+ratio(r.high)+'；n='+r.n+'）':'—';
+  const strata=a=>a.map(x=>Array.isArray(x)?x.flat().join(' / '):MODES[x]||x||'—').join(' · ');
+  function renderInsights(root,d){
+    root.replaceChildren();root.append(node('h3','apa-section','智慧營運與異常偵測'));
+    root.append(note('本期 '+d.start+' ～ '+d.end+'（完整台灣日）；對照期自 '+d.previousStart+'。只供人工複核，不是作弊、流失或失衡的定論。'));
+    if(Object.values(d.truncated||{}).some(Boolean))root.append(note('部分來源達查詢上限：'+Object.entries(d.truncated).filter(([,v])=>v).map(([k])=>k).join('、')+'；相關推論暫停。'));
+    const grid=node('div','apa-grid');root.append(grid);
+    card(grid,'待人工複核',value(d.alertCount),'候選訊號，非違規數');
+    card(grid,'近期未回訪族群',fmt(d.active?.risk),'7–13日未觀測到活動');
+    card(grid,'沉睡族群',fmt(d.active?.dormant),'至少14日未觀測到活動');
+    card(grid,'回流族群',fmt(d.active?.returning),'依既有回流定義');
+    const filter=node('select');filter.setAttribute('aria-label','警示類別');const all=node('option','','所有類別');all.value='';filter.append(all);
+    for(const [key,label] of Object.entries(insightCategories)){const option=node('option','',label);option.value=key;filter.append(option);}
+    root.append(filter);const alertRoot=node('div');root.append(alertRoot);
+    const renderAlerts=()=>{alertRoot.replaceChildren();const rows=d.alerts.filter(a=>!filter.value||a.category===filter.value);
+      balanceTable(alertRoot,'整合警示及建議',['分類','候選訊號','判定依據','樣本','建議人工檢查'],rows.map(a=>[insightCategories[a.category],a.title,a.detail,a.samples,a.action]));
+      if(!rows.length)alertRoot.append(note('沒有達門檻的可見訊號；不能解讀為全部正常。'));};
+    filter.addEventListener('change',renderAlerts);renderAlerts();
+    root.append(note('稀少族群不顯示（不足5人）；不列出玩家姓名、UID或行為名單。高作答量是觀測候選，不是作弊證據。'));
+    balanceTable(root,'武器差異候選（'+d.weapons.tested+' 組符合比較門檻）',['武器','固定條件','首次觀測勝率（95%區間）','比較組勝率（95%區間）','方向'],d.weapons.rows.map(r=>[r.weapon,strata(r.stratum),ci(r.observed),ci(r.reference),r.direction==='high'?'偏高':'偏低']));
+    balanceTable(root,'副本難度候選（'+d.stages.tested+' 組）',['固定條件','通關率（95%區間）','退出率（95%區間）','方向'],d.stages.rows.map(r=>[strata(r.stratum),ci(r.clear),ci(r.exit),r.direction==='low'?'通關偏低':r.direction==='high'?'通關偏高':'退出偏高']));
+    balanceTable(root,'學習弱點候選（'+d.learning.tested+' 組）',['年級／科目／難度／觀念','首次觀測正確率（95%區間）'],d.learning.rows.map(r=>[strata(r.stratum),ci(r.observed)]));
+    root.append(note('每組至少30位不同玩家，每人只取首次觀測；武器比較組排除重疊玩家，固定境界、等級、星級、第二武器、玩法與關卡等已知條件。95% Wilson 區間為探索性估計，仍可能有技能、配對、群組及多重比較偏差。'));
+    balanceTable(root,'資源異常產出',['資源','前期每日中位數','本期每日中位數','前／本期觀測日','本期事件'],d.economy.resources.map(r=>[resourceLabels[r.resource],fmt(r.baseline),fmt(r.recent),r.baselineDays+'／'+r.recentDays,r.currentEvents]));
+    balanceTable(root,'市集價格離群（非舞弊判定）',['類別','歷史單價中位數','離群單價中位數','離群筆數','比較筆數'],d.economy.trades.map(r=>[r.category,fmt(r.baseline),fmt(r.observed),r.count,r.reference]));
+    balanceTable(root,'題目品質及回報',['觀測項目','數量'],[['生成請求',fmt(d.quality.generatedRequests)],['失敗請求',fmt(d.quality.failedRequests)],...d.quality.reportIssues.map(r=>[r.issue,r.count])]);
+    root.append(note('回報事件不是獨立已確認錯題；出題成功也不等於內容正確。資源變化可能源於新接入事件而非實際通膨。'));
+    balanceTable(root,'歷史趨勢（缺樣本不補零）',['日期','活躍玩家','可信作答','金幣淨流水'],d.history.map(r=>[r.day,fmt(r.active),fmt(r.answers),fmt(r.goldNet)]));
+  }
+  async function loadInsights(){
+    const area=document.getElementById('page-admin')?.dataset.adminArea,root=document.getElementById('apa-insights');if(area!=='system'||!root||!isAdmin()||opsBusy.has('insights'))return;
+    if(opsCache.has('insights')){renderInsights(root,opsCache.get('insights'));return;}
+    const seq=opsSeq;opsBusy.set('insights',seq);root.replaceChildren(note('讀取異常分析…'));
+    try{const d=await adminPost('insights',{range});if(seq!==opsSeq||!isAdmin())return;opsCache.set('insights',d);renderInsights(root,d);}
+    catch(e){if(seq===opsSeq)root.replaceChildren(note(e.message));}finally{if(opsBusy.get('insights')===seq)opsBusy.delete('insights');}
   }
   function renderOverview(data,panel){
     const o=data.overview;if(!o)return;
@@ -442,6 +481,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     bars(target,'境界分布（主要境界，不含真仙席位判定）',o.realms||[]);
     bars(target,'熱門玩法 · 已驗證參戰人次',o.verifiedModes.filter(r=>r.battles>0).map(r=>({label:MODES[r.key]||r.key,count:r.battles})).sort((a,b)=>b.count-a.count));
     target.append(note('活躍包含登入或事件；未接入玩法不列為零。今天尚未結束。'));
+    const insights=node('button','','查看智慧營運與異常偵測');insights.type='button';insights.addEventListener('click',()=>document.querySelector('#admin-dashboard-nav button[data-area="system"]')?.click());target.append(insights);
     const modes=panel.querySelector('#apa-modes');modes.replaceChildren();
     bars(modes,'舊版各玩法作答事件（非防作弊成績）',o.modes.map(r=>({label:MODES[r.key]||r.key,count:r.answers})));
     bars(modes,'新版可信作答次數',o.verifiedModes.filter(r=>r.answers>0).map(r=>({label:MODES[r.key]||r.key,count:r.answers})));
