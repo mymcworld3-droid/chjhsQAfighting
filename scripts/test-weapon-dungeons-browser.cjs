@@ -362,6 +362,10 @@ async function main(){
    assert.equal(await wildPage.locator('[data-wd-difficulty]').count(),6);
    assert.match(await wildPage.locator('.wd-bonus').textContent(),/弦修/);
    assert.equal(await wildPage.locator('.wd-island').getAttribute('src'),'/assets/dungeons/beast-wilds.png');
+   assert.match(await wildPage.locator('[data-wd-preview]').textContent(),/僅圖騰類/);
+   for(const id of await wildPage.locator('[data-wd-preview] [data-wd-reward-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.wdRewardId))){
+    assert.equal(require('../public/cultivation/manual-rules.js').BY_BOOK[id].weaponType,'totem');
+   }
    for(const viewport of [{width:320,height:568},{width:393,height:852},{width:768,height:1024},{width:667,height:375},{width:1180,height:820}]){
     await wildPage.setViewportSize(viewport);await wildPage.waitForFunction(()=>{const el=document.querySelector('.wd-island');return el?.complete&&el.naturalWidth>0});
     const fit=await wildPage.locator('#weapon-dungeons-panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.querySelector('.wd-island').complete&&el.querySelector('.wd-island').naturalWidth>0);

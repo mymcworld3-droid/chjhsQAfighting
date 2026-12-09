@@ -3,12 +3,12 @@ const crypto=require('node:crypto');
 const Manuals=require('./public/cultivation/manual-rules.js');
 const W=require('./public/cultivation/weapon-dungeon-rules.js');
 // Resolve the reward restriction from the authoritative dungeon catalog, not room/client flags.
-// Peak is sword-only, Wild keeps its existing totem/bow distribution,
-// and Forest awards only released bows of the exact rolled realm.
+// Peak awards swords, Wild awards totems, and Forest awards bows.
+// All rewards use the exact rolled realm.
 function poolFor(realm,dungeonId,catalog=Manuals.BOOKS){
   const definition=W.CATALOG.find(d=>d.id===dungeonId);
   if(!definition?.rewardWeaponType)return [];
-  return catalog.filter(book=>book.tierRealm===realm&&(book.weaponType===definition.rewardWeaponType||definition.id===W.WILD_ID&&book.weaponType==='bow'));
+  return catalog.filter(book=>book.tierRealm===realm&&book.weaponType===definition.rewardWeaponType);
 }
 function previewPools(realms,dungeonId=W.ID){
   return Object.fromEntries([...new Set(realms)].map(realm=>[realm,poolFor(realm,dungeonId).map(({id,name,tierRealm})=>({id,name,tierRealm}))]));

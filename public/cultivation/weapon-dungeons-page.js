@@ -99,7 +99,7 @@ function tierPreview(d){
   const pools=d.rewardPools??data?.rewardPools;
   const lower=t.lowerRealm??globalThis.QAWeaponDungeons.lowerRealm(t.name);
   const odds=globalThis.QAWeaponDungeons.dropOdds(t.name,pools),{known,none}=odds;
-  return '<div class="wd-preview-title"><strong>可能獲得'+(d.rewardWeaponType==='sword'?' · 僅劍類':d.rewardWeaponType==='bow'?' · 僅弓類':'')+'</strong><small>'+globalThis.QAWeaponPresentation.realmMarkup(t.name,{kind:'difficulty'})+' · '+esc(badge.label)+'</small></div><div class="wd-reward-pair">'+rewardGroup(d,t.name,odds.current)+rewardGroup(d,lower,odds.lower,true)+'</div><small class="wd-no-drop">'+(known?'實際未掉落武器機率 '+none+'%':'基礎未掉落機率 50%（空池時增加）')+'</small>';
+  return '<div class="wd-preview-title"><strong>可能獲得'+(d.rewardWeaponType==='sword'?' · 僅劍類':d.rewardWeaponType==='bow'?' · 僅弓類':d.rewardWeaponType==='totem'?' · 僅圖騰類':'')+'</strong><small>'+globalThis.QAWeaponPresentation.realmMarkup(t.name,{kind:'difficulty'})+' · '+esc(badge.label)+'</small></div><div class="wd-reward-pair">'+rewardGroup(d,t.name,odds.current)+rewardGroup(d,lower,odds.lower,true)+'</div><small class="wd-no-drop">'+(known?'實際未掉落武器機率 '+none+'%':'基礎未掉落機率 50%（空池時增加）')+'</small>';
 }
 function selectDifficulty(index){
   const d=selected();

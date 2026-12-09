@@ -668,16 +668,22 @@ test('wild and stone share atomic tickets and one active room while independentl
   assert.deepEqual(visibleWild.difficulties.map(tier=>tier.locked),Array.from({length:6},(_,i)=>i>visibleWild.unlocked));
  }
 });
-test('wild reward uses the live totem and enabled bow pool and one 30/20/50 roll, no re-roll or swords',()=>{
+test('Wild awards only totems in all six difficulties; no bow, sword, or reroll',()=>{
  for(let d=0;d<6;d++){
   const info=W.selection(wildInput('pool-test',d),wildAccess);
   for(let roll=0;roll<100;roll++){
-   const expected=roll>=50?[]:M.BOOKS.filter(b=>['totem','bow'].includes(b.weaponType)&&b.tierRealm===(roll<30?info.realm:info.lowerRealm));
-   let rolls=0;
-   const rec=M.normalize({}),drop=Rewards.roll({weaponDungeon:{...info,rewardWeaponType:'sword'}},'u1',rec,max=>{rolls++;return max===100?roll:0});
-   assert.equal(drop?.id??null,expected[0]?.id??null);assert.equal(rolls,expected.length?2:1);
+   const expected=roll>=50?[]:M.BOOKS.filter(b=>b.weaponType==='totem'&&b.tierRealm===(roll<30?info.realm:info.lowerRealm));
+   for(let index=0;index<Math.max(1,expected.length);index++){
+    let rolls=0;
+    const room={weaponDungeon:{...info,rewardWeaponType:'bow'}},rec=M.normalize({});
+    const drop=Rewards.roll(room,'u1',rec,max=>{rolls++;return max===100?roll:index});
+    assert.equal(drop?.id??null,expected[index]?.id??null);
+    assert.equal(rolls,expected.length?2:1);
+    assert.ok(Object.keys(rec.books).every(id=>M.BY_BOOK[id].weaponType==='totem'));
+    assert.deepEqual(Rewards.roll(room,'u1',rec,()=>{throw Error('duplicate roll');}),drop);
+   }
   }
-  assert.deepEqual(Rewards.previewPools([info.realm],W.WILD_ID)[info.realm],M.BOOKS.filter(b=>['totem','bow'].includes(b.weaponType)&&b.tierRealm===info.realm).map(({id,name,tierRealm})=>({id,name,tierRealm})));
+  assert.deepEqual(Rewards.previewPools([info.realm],W.WILD_ID)[info.realm],M.BOOKS.filter(b=>b.weaponType==='totem'&&b.tierRealm===info.realm).map(({id,name,tierRealm})=>({id,name,tierRealm})));
  }
 });
 test('only bow receives wild bonus; real sword and totem attacks remain unboosted',()=>{
