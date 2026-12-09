@@ -129,13 +129,13 @@
   // not equipped attack. Each role has its own curve. New rooms snapshot it.
   const VINE_BALANCE=Object.freeze([
     [5.8,.78,6,1.8,.45,4,1.7,.52,3,3,8,1],
-    [6.6,.86,6,2.0,.50,4,1.9,.58,3,3,10,1],
-    [7.4,.94,7,2.2,.55,5,2.1,.64,3,4,12,2],
-    [8.2,1.02,7,2.4,.60,5,2.3,.70,3,4,14,2],
-    [9.2,1.10,8,2.6,.65,5,2.5,.76,4,5,16,2],
-    [10.2,1.18,8,2.8,.70,6,2.7,.82,4,6,18,2]
+    [7.2,.95,6,2.1,.52,4,2.0,.62,3,3,10,1],
+    [9.0,1.15,7,2.5,.65,5,2.4,.76,3,4,12,2],
+    [11.5,1.40,7,3.0,.80,5,2.9,.94,4,4,14,2],
+    [14.5,1.65,8,3.6,.95,6,3.5,1.12,4,5,16,3],
+    [18.0,1.95,8,4.3,1.10,6,4.2,1.30,5,6,18,3]
   ].map(([bossHp,bossAtk,bossRange,rootHp,rootAtk,rootRange,wolfHp,wolfAtk,wolfRange,maxAttacks,maxDanger,predict],index)=>Object.freeze({
-    version:2,index,bossHp,bossAtk,bossRange,rootHp,rootAtk,rootRange,wolfHp,wolfAtk,wolfRange,maxAttacks,maxDanger,predict,escapeBudget:2,
+    version:3,index,bossHp,bossAtk,bossRange,rootHp,rootAtk,rootRange,wolfHp,wolfAtk,wolfRange,maxAttacks,maxDanger,predict,escapeBudget:2,
     bossPower:1,rootPower:.65,wolfPower:.8
   })));
   function vineLayout(seed,index,definition){
@@ -156,7 +156,7 @@
     const occupied=new Set([spawn.x+','+spawn.y,...enemies.flatMap(a=>Array.from({length:a.boss?4:1},(_,i)=>(a.x+(a.boss?i%2:0))+','+(a.y+(a.boss?Math.floor(i/2):0))))]);
     return {id:VINE_ID,map:VINE_ID,seed,stage:definition.stage,layoutVersion:4,title:VINE_NAME+' · '+definition.realm,
       width,height,terrain,biome:'forest',mode:'elimination',variant:'vine-encirclement',structure:'forest-crossroads',attempt:0,
-      layoutHash:VINE_ID+':v2:'+index+':'+h.toString(16),blocks:blocks.filter(p=>!occupied.has(p.x+','+p.y)),ground:Array(width*height).fill(terrain),
+      layoutHash:VINE_ID+':v3:'+index+':'+h.toString(16),blocks:blocks.filter(p=>!occupied.has(p.x+','+p.y)),ground:Array(width*height).fill(terrain),
       spawn,enemies,objective:{type:'boss',bossUid:'monster-0',completed:false},weaponDungeon:{...definition,vineBalance:{...balance}}};
   }
   function layout(seed,index,dungeonId=ID){

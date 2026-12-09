@@ -133,14 +133,14 @@
   // Returns ordered intents, not final damage. Existing server owns attack
   // scaling, shields, resistance, HP, resource deduction and commit.
   function hitIntents(plan,sk,origin,enemies,{state,owner,phase='initial'}={}){
-    if(!plan||!supports(sk)||sk.kind==='trap'||sk.kind==='guard')return [];
+    if(!plan||!supports(sk)||sk.kind==='trap'&&sk.initialPower==null||sk.kind==='guard')return [];
     if(phase==='final'&&!sk.groupPull)return [];
     const list=targets(plan,enemies);
     if(sk.firstOnly)list.splice(1);
     const out=[];
     for(const {a,cell} of list){
       const uid=id(a),hasMark=marked(state,owner,uid);
-      const power=phase==='final'?sk.finalPower:(sk.initialPower??sk.power)+(sk.distanceBonus||0)*Math.max(0,dist(origin,cell)-(sk.minRange||1))+(hasMark?(sk.markBonus||0):0);
+      const power=phase==='final'?sk.finalPower:(sk.initialPower??sk.power)+(sk.distanceBonus||0)*Math.max(0,dist(origin,cell)-(sk.minRange||1))+(hasMark?(sk.markBonus||0):0)+(list.length===1?(sk.soloBonus||0):0);
       const count=sk.hits||1;
       const arrow=sk.arrowSequence?plan.arrows?.find(q=>q.valid&&same(q.cell,cell)):null;
       for(let i=0;i<count;i++)out.push({uid,cell:point(cell),power:power/count,beat:arrow?arrow.beat:i,...(arrow?{delayMs:arrow.delayMs}:{}),
@@ -180,7 +180,7 @@
     if(sk.kind!=='trap'&&sk.kind!=='guard'&&!sk.zone)return s;
     if(s.zones.some(z=>z.castId===castId))return s;
     const type=sk.zone||(sk.kind==='trap'?'trap':'guard');
-    s.zones.push({castId,owner,team,skillId:sk.id,attack,type,origin:point(origin),cells:plan.cells.map(point),used:type==='line'?[...new Set(initialHitIds.map(String))]:[],remaining:sk.duration,power:sk.triggerPower??sk.power,extraMoveCost:sk.extraMoveCost||0,slow:skillSlow(state,owner,sk)});
+    s.zones.push({castId,owner,team,skillId:sk.id,attack,type,origin:point(origin),cells:plan.cells.map(point),used:type==='line'||type==='trap'?[...new Set(initialHitIds.map(String))]:[],remaining:sk.duration,power:sk.triggerPower??sk.power,extraMoveCost:sk.extraMoveCost||0,slow:skillSlow(state,owner,sk)});
     return s;
   }
   function applyMark(state,owner,target,remaining){
@@ -221,7 +221,7 @@
     for(const z of s.zones){
       if(z.team===actor.team||z.owner===id(actor))continue;
       const inside=p=>z.type==='guard'?square(ownerPositions[z.owner]||z.origin,p)<=2:z.cells.some(c=>same(c,p));
-      if(!inside(to)&&!(z.type==='field'&&inside(from)))continue;
+      if(!inside(to)&&!(['field','trap'].includes(z.type)&&inside(from)))continue;
       if(z.type==='guard'&&inside(from))continue;
       if(z.type==='guard'&&board&&!G.segment(board,ownerPositions[z.owner]||z.origin,to).valid)continue;
       if(z.type==='line')extraMoveCost+=z.extraMoveCost;

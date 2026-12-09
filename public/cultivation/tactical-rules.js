@@ -1589,7 +1589,7 @@
       if(h.staminaLoss)t.stamina=Math.max(0,(t.stamina||0)-h.staminaLoss);
       if(h.mark||h.consumeMark)s.bowState=rules.applyMark(s.bowState,a.uid,t.uid,h.consumeMark?0:h.mark);
     };
-    if(!['trap','guard'].includes(sk.kind))strikeSeals(s,plan.cells);
+    if(sk.kind!=='guard'&&(sk.kind!=='trap'||sk.initialPower!=null))strikeSeals(s,plan.cells);
     initial.forEach(apply);
     if(alive(a)){
       // First-target arrows cannot retarget after the original target dies.

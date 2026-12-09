@@ -221,7 +221,10 @@
   function combatSkillAtLevel(skill,level,stars=0){
     const legacy=skillAtLevel(skill,level,stars);
     if(skill.kind==='fist-focus'||skill.school==='bow'&&skill.kind!=='gravity-core')return {...legacy,combatVersion:4};
-    const factor=skillAttackCalibration(skill),scaled=value=>value*factor;
+    // Keep the legacy catalog for old room snapshots; tune the current v4
+    // prism output without changing reflection geometry, costs or ray count.
+    const prismFactor=skill.id==='prism-reflect'?.85:skill.id==='prism-scatter'?.8:1;
+    const factor=skillAttackCalibration(skill)*prismFactor,scaled=value=>value*factor;
     return {...legacy,combatVersion:4,power:scaled(legacy.power),
       ...(legacy.centerPower!==undefined?{centerPower:scaled(legacy.centerPower)}:{}),
       ...(legacy.collisionPower!==undefined?{collisionPower:scaled(legacy.collisionPower)}:{}),
@@ -248,7 +251,7 @@
     const factor=(1+skillDamageBonus(level))*(1+refinementPercent(stars)/100);
     const scaled=power=>power*factor;
     return {...skill,...growth,power:scaled(skill.power),
-      ...Object.fromEntries(['initialPower','finalPower','triggerPower','distanceBonus','markBonus'].filter(key=>Number.isFinite(skill[key])).map(key=>[key,scaled(skill[key])])),
+      ...Object.fromEntries(['initialPower','finalPower','triggerPower','distanceBonus','markBonus','soloBonus'].filter(key=>Number.isFinite(skill[key])).map(key=>[key,scaled(skill[key])])),
       ...(skill.centerPower!==undefined?{centerPower:scaled(skill.centerPower)}:{}),
       ...(skill.collisionPower!==undefined?{collisionPower:scaled(skill.collisionPower)}:{}),
       ...(skill.movePower!==undefined?{movePower:scaled(skill.movePower)}:{}),
@@ -275,8 +278,9 @@
     if(skill.school==='bow'){
       const count=Math.max(1,skill.hits||1),base=hit((skill.initialPower??power)/count);
       const upper=skill.distanceBonus?hit(power+skill.distanceBonus*Math.max(0,skill.range-(skill.minRange||1))+(skill.markBonus||0)):
-        skill.initialPower!=null?hit(skill.initialPower)+hit(skill.finalPower??skill.triggerPower??0):count*base;
-      const triggered=skill.kind==='guard'||skill.kind==='trap';
+        skill.kind==='trap'&&skill.initialPower!=null?Math.max(hit(skill.initialPower),hit(skill.triggerPower??power)):
+        skill.initialPower!=null?hit(skill.initialPower)+hit(skill.finalPower??skill.triggerPower??0):count*hit((power+(skill.soloBonus||0))/count);
+      const triggered=skill.kind==='guard'||skill.kind==='trap'&&skill.initialPower==null;
       return {damage:base,direct:!triggered,label:triggered?'觸發傷害 '+base:'單次攻擊力 '+base,
         potential:upper,note:'單一目標最高 '+upper+' 傷害（未扣除防禦；依命中、距離或觸發條件）'};
     }
@@ -373,6 +377,7 @@
     if(skill.school==='bow'){
       if(skill.distanceBonus)return '基礎 '+percent(skill.power)+'、每格 '+percent(skill.distanceBonus)+'、印記 '+percent(skill.markBonus||0)+'（最高 '+percent(skill.power+skill.distanceBonus*(skill.range-(skill.minRange||1))+(skill.markBonus||0))+ '）';
       if(skill.initialPower!=null)return '初段 '+percent(skill.initialPower)+'、'+(skill.finalPower!=null?'爆發 '+percent(skill.finalPower):'觸發 '+percent(skill.triggerPower||0));
+      if(skill.soloBonus)return percent(skill.power)+'（僅命中一敵 '+percent(skill.power+skill.soloBonus)+'）';
       if(skill.hits>1)return '每擊 '+percent(skill.power/skill.hits)+' × '+skill.hits;
       return percent(skill.power);
     }
