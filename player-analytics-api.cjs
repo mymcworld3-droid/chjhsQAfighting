@@ -215,13 +215,13 @@ async function recordDungeonPhase(db,uid,receipt,phase,now=new Date(),balance=nu
   });
 }
 // Server-only immutable projection of an already guarded gameplay transaction.
-function writeVerifiedSample(tx,db,uid,receipt,mode,kind,result,atMs,balance=null) {
+function writeVerifiedSample(tx,db,uid,receipt,mode,kind,result,atMs,balance=null,learning=null) {
   if (!['trial','weaponDungeon','sparring','dungeon','duel','enlightenment'].includes(mode) ||
       !Number.isSafeInteger(atMs)||atMs<0 ||
       !(kind==='verified_answer'?typeof result==='boolean':(kind==='verified_battle'&&['win','loss','draw'].includes(result)||kind==='verified_exit'&&result==='exit'))) return;
   const at=new Date(atMs),id=crypto.createHash('sha256').update(JSON.stringify(['analytics-v2',kind,mode,uid,receipt])).digest('hex');
   tx.set(db.collection('playerAnalyticsEvents').doc(id),{uid,day:dayOf(at),type:kind,mode,
-    ...(kind==='verified_answer'?{correct:result}:{outcome:result}),...(balance&&kind!=='verified_answer'?{balance}:{}),at,expireAt:new Date(atMs+90*DAY_MS)});
+    ...(kind==='verified_answer'?{correct:result}:{outcome:result}),...(balance&&kind!=='verified_answer'?{balance}:{}),...(learning&&kind==='verified_answer'?{learning}:{}),at,expireAt:new Date(atMs+90*DAY_MS)});
 }
 function overview({days,samples=[],accounts=null,now,range,truncated=false}) {
   const today=dayOf(now),start=plusDays(today,1-range),month=plusDays(today,-29);
@@ -386,6 +386,12 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     if(snap.data()?.isAdmin!==true)throw httpError(403,'沒有管理員權限。');
     return uid;
   }
+  app.post('/api/admin/player-analytics/learning',route(async(req,res,a)=>{
+    await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
+    const today=dayOf(new Date()),from=plusDays(today,1-range),s=await a.db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get();
+    const events=s.docs.map(x=>x.data()).filter(e=>e.day>=from&&e.day<=today),L=require('./learning-analytics.cjs');
+    res.json({from,to:today,truncated:s.size>=LIMIT,learning:L.summarize(events,{filters:req.body?.filters||{}}),operations:L.operations(events),referenceCoverage:L.coverage(),quality:await require('./question-quality-analytics.cjs').summary(a.db)});
+  }));
   app.post('/api/admin/player-analytics/balance',route(async(req,res,a)=>{
     await requireAdmin(req,a);
     const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');

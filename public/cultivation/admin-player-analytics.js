@@ -5,6 +5,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
   'use strict';
   const ID = 'admin-player-analytics';
   let balanceSeq=0,balanceCache=null,balanceBusy=false,balanceFilters={};
+  let learningSeq=0,learningCache=null,learningBusy=false,learningFilters={};
   const STATUS={high:'高活躍',regular:'一般活躍',light:'輕度活躍',risk:'潛在流失',dormant:'沉睡',unknown:'尚無追蹤'};
   let listPage=0,listSeq=0,detailSeq=0,owner=null,selected=null,listLoaded=false;
   let loading = false, queued = false, requestId = 0, loaded = false, range = 7;
@@ -118,6 +119,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       '<div data-analytics-area="engagement"><div class="apa-grid" id="apa-grid"></div></div>',
       '<div id="apa-modes" data-analytics-area="modes"></div>',
       '<div id="apa-learning" data-analytics-area="learning"></div>',
+      '<div id="apa-learning-detail" data-analytics-area="learning"></div>',
       '<div id="apa-battle" data-analytics-area="battle"></div>',
       '<div id="apa-balance" data-analytics-area="battle"></div>',
       '<div id="apa-mode-participation" data-analytics-area="modes"></div>',
@@ -142,10 +144,10 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       range = Number(button.dataset.range);
       panel.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.range) === range)));
       if(selected)void loadDetail(selected);
-      balanceCache=null;balanceSeq++;balanceBusy=false;void loadBalance();
+      balanceCache=null;balanceSeq++;balanceBusy=false;void loadBalance();learningCache=null;learningSeq++;learningBusy=false;void loadLearning();
       void load();
     }));
-    panel.querySelector('#apa-refresh').addEventListener('click', () => {balanceCache=null;balanceSeq++;balanceBusy=false;void loadBalance();void load();});
+    panel.querySelector('#apa-refresh').addEventListener('click', () => {balanceCache=null;balanceSeq++;balanceBusy=false;void loadBalance();learningCache=null;learningSeq++;learningBusy=false;void loadLearning();void load();});
     const form=panel.querySelector('#apa-player-filters');
     for(const [key,label] of Object.entries(STATUS)){const option=node('option','',label);option.value=key;form.elements.status.append(option);}
     form.addEventListener('submit',e=>{e.preventDefault();listPage=0;void loadPlayers();});
@@ -166,6 +168,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     panel.querySelectorAll('[data-analytics-area]').forEach(el=>{el.hidden=el.dataset.analyticsArea!==area;});
     if(area==='players'&&!listLoaded&&isAdmin())void loadPlayers();
     if(['modes','battle'].includes(area)&&isAdmin())void loadBalance();
+    if(area==='learning'&&isAdmin())void loadLearning();
   }
   function bars(parent,title,rows){
     parent.append(node('h4','apa-section',title));
@@ -246,7 +249,9 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       card(grid,'回流狀態',d.returning?'近期回流':'未觀察到回流',d.returnDays.join('、')||'最近7日');
       if(d.truncated)root.append(note('資料達查詢上限，履歷與統計可能不完整。'));
       bars(root,'每日有效遊玩分鐘（僅有抽樣的日期）',d.daily.filter(r=>r.seconds!==null).map(r=>({label:r.day.slice(5),count:Math.round(r.seconds/60*10)/10})));
-      heat(root,d.heatmap);root.append(node('h4','apa-section','最近活動時間軸（最多100筆）'));
+      heat(root,d.heatmap);
+      if(d.learning){learningBreakdown(root,'個別玩家每日分難度進步曲線',d.learning.trend);learningBreakdown(root,'個別玩家弱點候選',d.learning.weakness);root.append(note('僅本玩家的可信樣本；不是公開排行榜。'));}
+      root.append(node('h4','apa-section','最近活動時間軸（最多100筆）'));
       const timeline=node('div','apa-timeline');root.append(timeline);
       for(const e of d.timeline){const at=e.at?new Date(e.at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}):e.day;
         timeline.append(node('div','',at+' · '+(NAMES[e.type]||'遊戲事件')+' · '+(MODES[e.mode]||'其他')+(typeof e.correct==='boolean'?(e.correct?' · 正確':' · 錯誤'):'')+(e.outcome?' · '+({win:'勝利',loss:'失敗',draw:'平手'}[e.outcome]||'') :'')+(e.phase?' · '+({start:'集結出發',left:'主動離隊',disbanded:'隊伍解散',cancelled:'取消出發'}[e.phase]||''):'')));}
@@ -255,7 +260,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
   }
   function clearPrivate(){
     const panel=document.getElementById(ID);if(!panel)return;
-    requestId++;listSeq++;detailSeq++;balanceSeq++;balanceCache=null;balanceBusy=false;balanceFilters={};loaded=false;listLoaded=false;listPage=0;selected=null;
+    requestId++;listSeq++;detailSeq++;balanceSeq++;balanceCache=null;balanceBusy=false;balanceFilters={};learningSeq++;learningCache=null;learningBusy=false;learningFilters={};loaded=false;listLoaded=false;listPage=0;selected=null;
     panel.remove();owner=null;
   }
   function balanceTable(parent,title,headers,rows){
@@ -304,6 +309,54 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     try{const data=await adminPost('balance',{range,filters:balanceFilters});if(seq!==balanceSeq||!isAdmin())return;balanceCache=data;renderBalance(data);}
     catch(e){if(seq===balanceSeq)target?.replaceChildren(note(e.message));}
     finally{if(seq===balanceSeq)balanceBusy=false;}
+  }
+  const learningDimensions={grade:'年級',subject:'科目',publisher:'出版社／版本',chapter:'章節',concept:'標準觀念',form:'題型',difficulty:'難度'};
+  const learningLabels={easy:'簡單',medium:'中等',hard:'困難','direct-application':'直接應用','inverse-reasoning':'反向推理','error-analysis':'錯誤分析','scenario-modeling':'情境建模','data-interpretation':'資料判讀',comparison:'比較','multi-step':'多步推理','concept-transfer':'觀念遷移'};
+  const learningName=v=>learningLabels[v]||v;
+  const learningRows=rows=>rows.map(r=>[learningName(r.label),r.n,r.players,ratio(r.accuracy),r.firstN,ratio(r.firstAccuracy),r.repeatN,ratio(r.repeatAccuracy),r.timed,r.meanMs==null?'—':(r.meanMs/1000).toFixed(1)]);
+  function learningBreakdown(root,title,rows){
+    balanceTable(root,title,['分類','作答','玩家','正確率','首次觀測','首次正確率','重複','重複正確率','時間樣本','平均秒數'],learningRows(rows||[]));
+  }
+  function renderLearning(d){
+    const root=document.getElementById('apa-learning-detail');if(!root)return;
+    root.replaceChildren();const l=d.learning;
+    root.append(note((d.truncated?'資料達查詢上限，統計不完整。 ':'')+'僅採可信作答；聚合分類至少5位不同玩家，不足不公開。首次為所選期間首次觀測，不是終身首次；時間含預載等待。'));
+    const grid=node('div','apa-grid');root.append(grid);
+    card(grid,'可信作答總數',fmt(l.verified),'所選期間（小樣本隱藏）');
+    card(grid,'有分類資料的作答',fmt(l.covered?.n),'符合篩選條件');
+    card(grid,'首次觀測正確率',ratio(l.covered?.firstAccuracy),fmt(l.covered?.firstN)+' 次');
+    card(grid,'重複作答正確率',ratio(l.covered?.repeatAccuracy),fmt(l.covered?.repeatN)+' 次');
+    const form=node('form','apa-filters');
+    for(const [k,label] of Object.entries(learningDimensions)){const select=node('select');select.name=k;select.setAttribute('aria-label',label);const all=node('option','','所有'+label);all.value='';select.append(all);
+      for(const v of l.options[k]||[]){const option=node('option','',learningName(v));option.value=v;select.append(option);}select.value=l.filters[k]||'';form.append(select);}
+    const apply=node('button','','套用學習篩選');apply.type='submit';form.append(apply);
+    form.addEventListener('submit',e=>{e.preventDefault();learningFilters=Object.fromEntries(new FormData(form));learningCache=null;learningBusy=false;learningSeq++;void loadLearning();});root.append(form);
+    for(const [k,label] of Object.entries(learningDimensions))learningBreakdown(root,label+'表現',l.byDimension[k]);
+    learningBreakdown(root,'固定知識點表現（多標籤可重疊）',l.points);
+    learningBreakdown(root,'弱點候選（首次觀測至少10題且低於60%）',l.weakness);
+    learningBreakdown(root,'每日分難度學習趨勢',l.trend);
+    root.append(note('同難度、首次觀測是描述性比較，不能證明學習因果。出版社與章節僅在官方教材唯一對應時顯示。'));
+    const quality=d.quality;
+    balanceTable(root,'歷史題目品質 · 已記錄的不同題目',['難度','已記錄題目','AI審核確認有誤','確認比例'],Object.entries(quality.byDifficulty||{}).map(([k,v])=>[learningName(k),v.generated,v.confirmed,ratio(v.rate)]));
+    root.append(note('此表為原品質系統累計值，非期間統計；AI 確認不是人工證明。'));
+    const opLabels={generation:'出題',helper:'問道助手',report:'錯題回報'};
+    for(const o of d.operations){
+      balanceTable(root,opLabels[o.kind]+' · 請求結果',['指標','數值'],[['已觀測請求',o.total],['平均回應毫秒',fmt(o.meanMs)],...Object.entries(o.counts).map(([k,v])=>[k,v]),...(o.kind==='generation'?[['已辨識來源的快取命中比例',ratio(o.cacheHitRate)],['來源分母',o.cacheDenominator]]:[])]);
+      if(o.source.length)bars(root,opLabels[o.kind]+'來源',o.source.map(x=>({label:x.key,count:x.count})));
+      if(o.issues.length)bars(root,opLabels[o.kind]+'問題類型',o.issues.map(x=>({label:x.key,count:x.count})));
+    }
+    root.append(note('生成時間為請求端到端服務時間，非純模型推理；助手使用量與成功率不代表學習成效；診斷問題不是已確認錯題。'));
+    const cov=d.referenceCoverage;
+    const cg=node('div','apa-grid');root.append(cg);card(cg,'已索引參考觀念',fmt(cov.indexedGroups),'以索引檔案分組');card(cg,'有人類核准原題的觀念',fmt(cov.coveredGroups),'已核准 '+fmt(cov.approvedQuestions)+' 題');
+    balanceTable(root,'人工參考題庫覆蓋（不含生成題）',['年級','科目','已索引觀念','已核准覆蓋','已核准題數','覆蓋比例'],cov.rows.map(r=>[r.grade,r.subject,r.groups,r.covered,r.approved,ratio(r.rate)]));
+    root.append(note('分母僅為現有索引的觀念檔案，不代表全課綱；核准須通過既有來源及權利政策。'));
+  }
+  async function loadLearning(){
+    if(document.getElementById('page-admin')?.dataset.adminArea!=='learning'||!isAdmin()||learningBusy)return;
+    if(learningCache){renderLearning(learningCache);return;}
+    const seq=++learningSeq;learningBusy=true;const root=document.getElementById('apa-learning-detail');root?.replaceChildren(note('讀取學習及題庫統計…'));
+    try{const data=await adminPost('learning',{range,filters:learningFilters});if(seq!==learningSeq||!isAdmin())return;learningCache=data;renderLearning(data);}
+    catch(e){if(seq===learningSeq)root?.replaceChildren(note(e.message));}finally{if(seq===learningSeq)learningBusy=false;}
   }
   function renderOverview(data,panel){
     const o=data.overview;if(!o)return;

@@ -27,6 +27,7 @@ const server=http.createServer(async(req,res)=>{
     const input=JSON.parse(body||'{}');calls.push({p,input});
     if(p.endsWith('/players'))return send({...E.queryPlayers(E.playerRows({accounts:[user],profiles:[profile],days,today:day}),input),truncated:false});
     if(p.endsWith('/player'))return send(E.details({user,profile,days,events:samples,now:now.getTime(),range:input.range,truncated:false}));
+    if(p.endsWith('/learning'))return send({from:day,to:day,learning:require('../learning-analytics.cjs').summarize(samples),operations:require('../learning-analytics.cjs').operations([]),referenceCoverage:{indexedGroups:0,coveredGroups:0,approvedQuestions:0,rows:[]},quality:{byDifficulty:{}}});
     if(p.endsWith('/balance'))return send(require('../combat-balance.cjs').report({accounts:[user.uid],manuals:[],days,events:samples,from:day,to:day,filters:input.filters}));
     if(p.endsWith('/online'))return send({online:1,asOf:now.toISOString(),truncated:false});
     return send(buildReport({visitors:[],players:[profile],days,events:samples,samples,accounts:[user],now,range:input.range,truncated:false}));
@@ -79,6 +80,16 @@ async function run(engine,name,origin){
     for(const width of [320,390,768,1280]){
       await page.setViewportSize({width,height:844});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'balance overflow at '+width);
+    }
+    assert.equal(calls.filter(x=>x.p.endsWith('/learning')).length,0,'learning analytics lazy');
+    await page.locator('button[data-area="learning"]').click();
+    await page.locator('#apa-learning-detail form').waitFor();
+    assert.match(await page.locator('#apa-learning-detail').innerText(),/首次觀測正確率/);
+    await page.locator('#apa-learning-detail form button').click();
+    await page.locator('#apa-learning-detail form').waitFor();
+    for(const width of [320,390,768,1280]){
+      await page.setViewportSize({width,height:844});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'learning overflow at '+width);
     }
     await page.evaluate(()=>window.logoutFixture());
     await page.locator('#admin-player-analytics').waitFor({state:'detached'});

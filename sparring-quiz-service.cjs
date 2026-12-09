@@ -125,11 +125,11 @@ async function prepare(db,uid,input,{clock=Date.now,wait=true,waitMs=5000}={}){
       if(cached){
         const opts=[cached.correct,...cached.wrong];
         for(let i=opts.length-1;i>0;i--){const j=crypto.randomInt(i+1);[opts[i],opts[j]]=[opts[j],opts[i]];}
-        const shared={id:crypto.randomUUID(),q:cached.q,opts,answerIndex:opts.indexOf(cached.correct),explanation:cached.exp,subject:cached.subject,topic:cached.topic,difficulty:cached.difficulty,scopeKey:pool.scopeKey};
+        const shared={id:crypto.randomUUID(),q:cached.q,opts,answerIndex:opts.indexOf(cached.correct),explanation:cached.exp,subject:cached.subject,topic:cached.topic,difficulty:cached.difficulty,level:pool.contexts[slot]?.level,scopeKey:pool.scopeKey};
         pool.questions[slot]=shared;pool.leases[slot]=null;
         s.bufferUsed=[...new Set([...(s.bufferUsed||[]),Buffers.fingerprint(shared.q)])].slice(-120);
         const pending=prefetch?{preloaded:true}:attachShared(p,shared,s);
-        s.revision++;save(tx,c,now);return {pending};
+        s.revision++;save(tx,c,now);return {pending,analyticsSource:'player-buffer'};
       }
       const rateRef=ref(db,'sparringRateLimits',hash([uid,'quiz-generate'])),rate=await get(tx,rateRef),window=Math.floor(now/60000);
       const count=rate?.window===window?Number(rate.count)||0:0;
@@ -155,7 +155,7 @@ async function commit(db,uid,ctx,parsed,{clock=Date.now,adaptive=false}={}){
   let answerIndex=0;
   for(let i=3;i>0;i--){const j=crypto.randomInt(i+1);[opts[i],opts[j]]=[opts[j],opts[i]];if(answerIndex===i)answerIndex=j;else if(answerIndex===j)answerIndex=i;}
   const q={id:crypto.randomUUID(),q:Visual.transportText(parsed.q,4000),opts,answerIndex,explanation:Visual.transportText(parsed.exp,5000),
-    subject:ctx.subject||String(parsed.subject||'題庫').slice(0,40),topic:ctx.topic||'',difficulty:ctx.difficulty||'medium',scopeKey:ctx.scopeKey};
+    subject:ctx.subject||String(parsed.subject||'題庫').slice(0,40),topic:ctx.topic||'',difficulty:ctx.difficulty||'medium',level:ctx.level,meta:{...require('./public/cultivation/knowledge-points.js').metadata(parsed,ctx.subject),question_form:parsed.question_form||''},scopeKey:ctx.scopeKey};
   if(!q.explanation)fail('題目解析缺失');
   if(require('./quiz-scope-exclusions.cjs').exclusionIssue(q,ctx.sharedExclusions||[]))fail('共同題目涉及雙方已排除的範圍');
   if(!q.q||q.opts.some(v=>!v)||new Set(q.opts).size!==q.opts.length)fail('題目內容未通過驗證');
@@ -205,7 +205,7 @@ async function answer(db,uid,input,{clock=Date.now,betaFinish}={}){
     p.review={questionId:q.id,correct,choice:input.choice,answerIndex:q.answerIndex,explanation:String(q.explanation||''),gain};
     p.history=[...p.history,q.q].slice(-24);p.pending=null;p.lease=null;
     tx.set(rr,{uid,matchId:c.match.id,round:input.round,questionId:q.id,choice:input.choice,gain,correct,learningKind:q.beta?'adaptive-ledger':'sparring-answer',createdAtMs:now});
-    require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,hash([c.match.id,input.round,q.id]),'sparring','verified_answer',correct,now);
+    require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,hash([c.match.id,input.round,q.id]),'sparring','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
     save(tx,c,now);return project(c.match,s,uid,now);
   });
 }

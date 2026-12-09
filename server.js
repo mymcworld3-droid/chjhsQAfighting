@@ -199,6 +199,7 @@ app.post('/api/analyze-subjects', async (req, res) => {
 // API: 題目旁的問道助手
 // ==========================================
 app.post('/api/question-helper', async (req, res) => {
+    require('./learning-analytics.cjs').observe(req,res,'helper',()=>playerRepository.resolve().db);
     try {
         const question = VisualEngine.transportText(req.body?.question,3000);
         const userMessage = String(req.body?.message || '').trim().slice(0, 600);
@@ -625,7 +626,7 @@ async function generateQuiz(req, res) {
                 const q=await require('./adaptive-learning-engine-beta-game-bridge.cjs').prepare(db,uid,req,tacticalContext);
                 return res.json({tacticalQuestion:await (tacticalProvider||tacticalCombat).commitAdaptiveQuestion(db,uid,tacticalContext,q),provider:'adaptive-beta'});
             }
-            if (tacticalContext.pending) return res.json({tacticalQuestion:tacticalContext.pending});
+            if (tacticalContext.pending) {req.__learningSource=tacticalContext.analyticsSource||'pending';return res.json({tacticalQuestion:tacticalContext.pending});}
             if (tacticalContext.bankSource) {
                 // The player selected 使用題庫: serve a real question from that
                 // authorized file/folder, not an unrelated AI-generated one.
@@ -1243,6 +1244,7 @@ async function generateQuiz(req, res) {
                 const bankResult = await aiQuestionBank.find(
                     bankTarget, previousQuestions, (q, old) => isTooSimilarQuestion(q, [old]));
                 if (bankResult.question && await eligibleBankCandidate(bankResult.question, bankTarget)) {
+                    req.__learningSource='ai-bank';
                     const bankQuestion = {...bankResult.question};
                     if (adaptiveContext) {
                         const f = adaptiveContext.target(0);
@@ -1299,6 +1301,7 @@ async function generateQuiz(req, res) {
             // Every generated candidate still undergoes the SAME server-side
             // TeX, quality, answer consistency, and duplicate validation below.
             const saved = attempts === 0 ? (adaptiveContext?quizSparePool.takeMatching(spareKey,validateCandidate,data=>adaptiveContext.decision.targets.findIndex(f=>f.id===data.adaptive_facet_id&&f.difficulty===data.adaptive_difficulty)):quizSparePool.take(spareKey, validateCandidate)) : null;
+            req.__learningSource=saved?'spare':'generated';
             const routed = saved || await aiRouter.generateJSON(prompt, {
                 task:'quiz-generate',
                 thinkingLevelForAttempt:index=>{
@@ -1521,6 +1524,7 @@ async function generateQuiz(req, res) {
     }
 }
 app.post('/api/generate-quiz', (req, res) => {
+    require('./learning-analytics.cjs').observe(req,res,'generation',()=>playerRepository.resolve().db);
     return generateQuiz(req, res).catch(error => {
         console.error('[Quiz generation] unexpected failure:', error.code || error.message);
         if (!res.headersSent) return res.status(503).json({

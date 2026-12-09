@@ -208,6 +208,7 @@ function createHandler({ resolve = () => adminProject('A'), review = reviewQuest
       });
     }
     const uid = verified.uid;
+    require('./learning-analytics.cjs').observe(req,res,'report',()=>project.db);
     const claimRef = project.db.collection('questionErrorCompensations').doc(reportKey(uid, input.question));
     let phase = 'duplicate-check';
     try {

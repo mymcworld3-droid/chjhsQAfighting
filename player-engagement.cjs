@@ -81,7 +81,7 @@ function details({user,profile,days,events,now,range,truncated}){
   const relevant=events.filter(e=>e.day>=start&&e.day<=today);
   const answers=relevant.filter(e=>e.type==='verified_answer'&&typeof e.correct==='boolean'),battles=relevant.filter(e=>['verified_battle','battle_completed'].includes(e.type));
   const sampled=rows.filter(d=>num(d.presenceAtMs)>0);
-  return {name:typeof user.displayName==='string'?user.displayName.slice(0,80):'未命名修士',realm:realm(user),...activity(profile,days,today),
+  return {learning:require('./learning-analytics.cjs').summarize(relevant,{individual:true}),name:typeof user.displayName==='string'?user.displayName.slice(0,80):'未命名修士',realm:realm(user),...activity(profile,days,today),
     from:start,to:today,seconds:sampled.length?sampled.reduce((n,d)=>n+num(d.presenceSeconds),0):null,
     legacyAnswers:rows.reduce((n,d)=>n+num(d.answers),0),verifiedAnswers:answers.length,accuracy:percent(answers.filter(e=>e.correct).length,answers.length),
     battles:battles.length,wins:battles.filter(e=>e.outcome==='win').length,dungeonStarts:relevant.filter(e=>e.type==='dungeon_started').length,dungeonExits:relevant.filter(e=>e.type==='dungeon_exit').length,
