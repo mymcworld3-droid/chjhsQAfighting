@@ -223,6 +223,7 @@ function createHandler({ resolve = () => adminProject('A'), review = reviewQuest
       const trusted = !!receipt && receipt.answerIndex === input.correctIndex &&
         normalizeText(receipt.explanation, 2500) === input.explanation;
       const result = await review(input, { trusted });
+      req.__learningIssue=result.issueType;
       if (result.status === 'unavailable') return res.status(503).json({ ...result, phase, valid: null, compensated: false });
       if (result.status !== 'confirmed') return res.json({ ...result, valid: false, compensated: false });
       phase = 'compensation';

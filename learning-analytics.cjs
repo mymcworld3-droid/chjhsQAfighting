@@ -41,10 +41,11 @@ const opKinds=['generation','helper','report'];
 const sources=['ai-bank','spare','player-buffer','pending','selected-bank','reading-practice','adaptive-beta','generated','unknown'];
 const statuses=['ok','failed','confirmed','rejected','unavailable','duplicate','limit','issue','uncertain','valid'];
 const issues=['answer','ambiguity','fact','calculation','conditions','duplicate','wording','scope','math-render','chemistry-render','answer-controls','none'];
-let pending=0;
+let pending=0,minute=-1,writes=0;
 function recordOperational(resolve,kind,raw,receipt=null){
   if(!opKinds.includes(kind)||pending>=32)return;
-  const now=Date.now(),record={type:'learning_operation',kind,day:day(now),at:new Date(now),expireAt:new Date(now+90*DAY),
+  const now=Date.now(),window=Math.floor(now/60000);if(window!==minute){minute=window;writes=0;}if(writes>=120)return;writes++;
+  const record={type:'learning_operation',kind,day:day(now),at:new Date(now),expireAt:new Date(now+90*DAY),
     source:sources.includes(raw.source)?raw.source:'unknown',status:statuses.includes(raw.status)?raw.status:'failed',
     subject:K.subject(raw.subject)||null,issue:issues.includes(raw.issue)?raw.issue:null,
     durationMs:validMs(raw.durationMs),review:raw.review==='not-reviewed'?'not-reviewed':raw.review==='reviewed'?'reviewed':null};
@@ -62,13 +63,15 @@ function observe(req,res,kind,resolve){
       if(kind==='generation'&&(req.body?.quizMode==='classroom-draft'||req.body?.quizMode==='tactical-bank-fill'))return;
       const source=kind==='generation'?(req.__learningSource||(sources.includes(p.provider)?p.provider:ok&&(p.text||p.tacticalQuestion||p.dungeonQuestion||p.trialQuestion||p.avatarQuestion||p.towerQuestion||p.meditationSession)?'unknown':'unknown')):'unknown';
       const subject=K.subject(req.body?.subject);
-      const issue=p.interfaceIssue?.kind==='math-render'&&subject==='化學'?'chemistry-render':p.interfaceIssue?.kind||p.issueType;
+      const issue=p.interfaceIssue?.kind==='math-render'&&subject==='化學'?'chemistry-render':p.interfaceIssue?.kind||req.__learningIssue||p.issueType;
       const status=kind==='report'?(statuses.includes(p.status)?p.status:ok?'rejected':'unavailable'):kind==='helper'&&ok&&statuses.includes(p.checkStatus)?p.checkStatus:ok?'ok':'failed';
       recordOperational(resolve,kind,{source,status,subject,issue,durationMs:Date.now()-started,review:p.reviewStatus});
     }catch(_){}
   });
 }
+let coverageCache;
 function coverage(){
+  if(coverageCache)return coverageCache;
   const index=require('./question-references/index.json'),policy=require('./human-reference-policy.cjs');
   const registry=require('./curriculum-data/human-reference-provenance.json');
   const files=new Map();
@@ -77,13 +80,14 @@ function coverage(){
     files.set(key,{subject,grade,label});
   }
   const approved=new Map();
-  for(const row of registry.approvals||[]){
+  for(const row of Array.isArray(registry.approvals)?registry.approvals:[]){
     if(!files.has(row.file)||approved.has(row.file+':'+row.referenceHash))continue;
     try{const group=require(path.join(__dirname,row.file));const q=group.references.find(r=>r.id===row.referenceId&&policy.isApproved(r,row.file));if(q)approved.set(row.file+':'+row.referenceHash,row.file);}catch(_){}
   }
+  const counts=new Map();for(const file of approved.values())counts.set(file,(counts.get(file)||0)+1);
   const groups=new Map();
-  for(const [file,v] of files){const key=v.grade+'／'+v.subject,r=groups.get(key)||{grade:v.grade,subject:v.subject,groups:0,covered:0,approved:0};r.groups++;const n=[...approved.values()].filter(f=>f===file).length;r.covered+=Number(n>0);r.approved+=n;groups.set(key,r);}
-  return {indexedGroups:files.size,coveredGroups:new Set(approved.values()).size,approvedQuestions:approved.size,rows:[...groups.values()].map(r=>({...r,rate:pct(r.covered,r.groups)}))};
+  for(const [file,v] of files){const key=v.grade+'／'+v.subject,r=groups.get(key)||{grade:v.grade,subject:v.subject,groups:0,covered:0,approved:0};r.groups++;const n=counts.get(file)||0;r.covered+=Number(n>0);r.approved+=n;groups.set(key,r);}
+  return coverageCache={indexedGroups:files.size,coveredGroups:new Set(approved.values()).size,approvedQuestions:approved.size,rows:[...groups.values()].map(r=>({...r,rate:pct(r.covered,r.groups)}))};
 }
 function summarize(events,{individual=false,filters={}}={}){
   const verified=events.filter(e=>e.type==='verified_answer'&&typeof e.correct==='boolean');

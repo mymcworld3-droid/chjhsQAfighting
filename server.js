@@ -199,7 +199,7 @@ app.post('/api/analyze-subjects', async (req, res) => {
 // API: 題目旁的問道助手
 // ==========================================
 app.post('/api/question-helper', async (req, res) => {
-    require('./learning-analytics.cjs').observe(req,res,'helper',()=>playerRepository.resolve().db);
+    if(typeof res.once==='function')require('./learning-analytics.cjs').observe(req,res,'helper',()=>playerRepository.resolve().db);
     try {
         const question = VisualEngine.transportText(req.body?.question,3000);
         const userMessage = String(req.body?.message || '').trim().slice(0, 600);

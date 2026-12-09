@@ -89,6 +89,7 @@ function registerQuizScopeExclusions(app, {
           return next;
         });
       }
+      if(action==='add')require('./learning-analytics.cjs').recordOperational(()=>db,'report',{status:'ok',issue:'scope'});
       return res.json({ok:true,state,rules:state.rules.filter(item=>item.unitKey===unitId).map(item=>({id:item.id,text:item.text}))});
     } catch(error) {
       return res.status(error.status || 503).json({error:error.status?error.message:'學習範圍排除規則暫時無法儲存'});
