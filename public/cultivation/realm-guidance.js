@@ -54,12 +54,12 @@
       if(cache.has(uid))return cache.get(uid);
       let data;
       try{data=JSON.parse(storage?.getItem('qingyun:realm-guidance:v1:'+uid)||'null');}catch(_){}
-      const value={seen:new Set(Array.isArray(data?.seen)?data.seen.filter(x=>typeof x==='string'):[]),
+      const value={previous:data?.previous&&Array.isArray(data.previous.missingTasks)?data.previous:null,seen:new Set(Array.isArray(data?.seen)?data.seen.filter(x=>typeof x==='string'):[]),
         pending:new Map((Array.isArray(data?.pending)?data.pending:[]).filter(x=>x&&typeof x.id==='string'&&typeof x.scope==='string'&&Object.hasOwn(priorities,x.type)).map(x=>[x.id,x]))};
       cache.set(uid,value);return value;
     }
     function save(uid,v){
-      try{storage?.setItem('qingyun:realm-guidance:v1:'+uid,JSON.stringify({seen:[...v.seen],pending:[...v.pending.values()]}));}catch(_){}
+      try{storage?.setItem('qingyun:realm-guidance:v1:'+uid,JSON.stringify({previous:v.previous,seen:[...v.seen],pending:[...v.pending.values()]}));}catch(_){}
     }
     function update(uid,previous,current){
       if(!uid||current?.kind==='unknown'||current?.kind==='promoting')return;
@@ -67,7 +67,8 @@
       for(const [id,e] of v.pending)
         if(e.scope!==key||(e.type==='ready'&&current.kind!=='ready')||(e.type==='capped'&&!current.full)||
           (e.type==='task'&&current.missingTasks.some(q=>q.id===e.taskId)))v.pending.delete(id);
-      for(const e of candidates(previous,current))if(!v.seen.has(e.id)&&!v.pending.has(e.id))v.pending.set(e.id,e);
+      for(const e of candidates(previous||v.previous,current))if(!v.seen.has(e.id)&&!v.pending.has(e.id))v.pending.set(e.id,e);
+      v.previous={kind:current.kind,currentId:current.currentId,targetId:current.targetId,missingTasks:current.missingTasks.map(q=>({id:q.id,metric:q.metric}))};
       save(uid,v);
     }
     function peek(uid,current,safe=false){

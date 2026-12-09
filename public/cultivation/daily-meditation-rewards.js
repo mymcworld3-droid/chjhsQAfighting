@@ -223,9 +223,10 @@
     function update(){
       frame=0;
       if(!current()){detachGuidance(host);return;}
-      if(!root.isRealmGuidanceSettlementSafe?.(host)){removeCard();return;}
+      if(!root.isRealmGuidanceSettlementSafe?.(host)){if(card)card.hidden=true;return;}
       const state=root.getRealmPromotionGuidance?.();
-      if(!state||state.kind==='unknown'||state.kind==='promoting'){removeCard();return;}
+      if(!state||state.kind==='unknown'||state.kind==='promoting'){if(card)card.hidden=true;return;}
+      if(card?.hidden)card.hidden=false;
       if(shown){
         if(event&&((event.type==='ready'&&state.kind!=='ready')||(event.type==='capped'&&!state.full)||state.targetId!==session.targetId))removeCard();
         return;
@@ -246,7 +247,9 @@
         if(options.beforeNavigate?.()===false)return;
         root.openCultivationPathQuests();
       });
-      card.append(title,body,button);host.append(card);
+      card.append(title,body,button);
+      const footer=host.querySelector?.(':scope > .mr-reward-footer');
+      if(footer)host.insertBefore(card,footer);else host.append(card);
       // Acknowledge only when the card has actually entered the visible settlement.
       if(typeof root.IntersectionObserver==='function'){
         intersection=new root.IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting&&e.intersectionRatio>0))confirm();});
