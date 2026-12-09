@@ -7,7 +7,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
   const STATUS={high:'高活躍',regular:'一般活躍',light:'輕度活躍',risk:'潛在流失',dormant:'沉睡',unknown:'尚無追蹤'};
   let listPage=0,listSeq=0,detailSeq=0,owner=null,selected=null,listLoaded=false;
   let loading = false, queued = false, requestId = 0, loaded = false, range = 7;
-  const NAMES = { verified_answer:'伺服器確認作答', verified_battle:'伺服器確認戰鬥',
+  const NAMES = { dungeon_started:'多人副本開始',dungeon_exit:'多人副本退出',verified_answer:'伺服器確認作答', verified_battle:'伺服器確認戰鬥',
     question_started: '進入問道題目', answer_completed: '完成有效作答',
     social_participated: '參與多人玩法', question_load_failed: '題目載入失敗',
     app_load_success: '功能模組成功載入', app_load_failed: '功能模組載入失敗', battle_completed: '已驗證戰鬥結算'
@@ -233,13 +233,14 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       card(grid,'活躍天數',d.active7+'／7',d.active30+'／30 日');
       card(grid,'可信作答',value(d.verifiedAnswers),'正確率 '+ratio(d.accuracy)+'；舊事件 '+value(d.legacyAnswers)+' 題（不相加）');
       card(grid,'戰鬥結算',value(d.battles),'勝利 '+value(d.wins)+' 次');
+      card(grid,'多人副本',value(d.dungeonStarts)+' 次開始',value(d.dungeonExits)+' 次退出／解散（非戰敗）');
       card(grid,'回流狀態',d.returning?'近期回流':'未觀察到回流',d.returnDays.join('、')||'最近7日');
       if(d.truncated)root.append(note('資料達查詢上限，履歷與統計可能不完整。'));
       bars(root,'每日有效遊玩分鐘（僅有抽樣的日期）',d.daily.filter(r=>r.seconds!==null).map(r=>({label:r.day.slice(5),count:Math.round(r.seconds/60*10)/10})));
       heat(root,d.heatmap);root.append(node('h4','apa-section','最近活動時間軸（最多100筆）'));
       const timeline=node('div','apa-timeline');root.append(timeline);
       for(const e of d.timeline){const at=e.at?new Date(e.at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}):e.day;
-        timeline.append(node('div','',at+' · '+(NAMES[e.type]||'遊戲事件')+' · '+(MODES[e.mode]||'其他')+(typeof e.correct==='boolean'?(e.correct?' · 正確':' · 錯誤'):'')+(e.outcome?' · '+({win:'勝利',loss:'失敗',draw:'平手'}[e.outcome]||'') :'')));}
+        timeline.append(node('div','',at+' · '+(NAMES[e.type]||'遊戲事件')+' · '+(MODES[e.mode]||'其他')+(typeof e.correct==='boolean'?(e.correct?' · 正確':' · 錯誤'):'')+(e.outcome?' · '+({win:'勝利',loss:'失敗',draw:'平手'}[e.outcome]||'') :'')+(e.phase?' · '+({start:'集結出發',left:'主動離隊',disbanded:'隊伍解散',cancelled:'取消出發'}[e.phase]||''):'')));}
       if(!d.timeline.length)timeline.append(note('此期間沒有事件。'));
     }catch(e){if(seq===detailSeq)root.replaceChildren(note(e.message));}
   }
@@ -376,6 +377,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     try{
       const token=await user.getIdToken();
       const response=await fetch('/api/admin/player-analytics/online',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}'});
+      if(response.status===401||response.status===403){clearPrivate();return;}
       if(!response.ok)throw Error('online');
       const data=await response.json();
       const current=document.getElementById('apa-live-online');

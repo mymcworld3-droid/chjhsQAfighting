@@ -203,6 +203,17 @@ async function recordVerifiedBattle(db, uid, receipt, mode, outcome, now = new D
     return true;
   });
 }
+// Server-only cooperative dungeon phase event. It does not assert a loss.
+async function recordDungeonPhase(db,uid,receipt,phase,now=new Date()){
+  if(!['start','left','disbanded','cancelled'].includes(phase)||!Engagement.uidOk(uid))return false;
+  const id=crypto.createHash('sha256').update(JSON.stringify(['dungeon-phase-v1',uid,receipt,phase])).digest('hex');
+  const ref=db.collection('playerAnalyticsEvents').doc(id);
+  return db.runTransaction(async tx=>{
+    if((await tx.get(ref)).exists)return false;
+    tx.set(ref,{uid,day:dayOf(now),type:phase==='start'?'dungeon_started':'dungeon_exit',mode:'dungeon',phase,at:now,expireAt:new Date(now.getTime()+90*DAY_MS)});
+    return true;
+  });
+}
 // Server-only immutable projection of an already guarded gameplay transaction.
 function writeVerifiedSample(tx,db,uid,receipt,mode,kind,result,atMs) {
   if (!['trial','weaponDungeon','sparring','dungeon','duel','enlightenment'].includes(mode) ||
@@ -301,7 +312,7 @@ function buildReport({ visitors, players, days, events, now, range, truncated, s
         failures: entries.reduce((n, d) => n + (Number(d.loadFailures) || 0), 0) };
     }),
     recentEvents: events.slice(0, 25).map(e => ({
-      day: e.day, type: e.type, mode: e.mode, ...(e.type === 'battle_completed' ? { outcome: e.outcome } : {}),
+      day: e.day, type: e.type, mode: e.mode, ...(['battle_completed','verified_battle'].includes(e.type)?{outcome:e.outcome}:{}),
       player: crypto.createHash('sha256').update(String(e.uid || '')).digest('hex').slice(0, 8),
       at: e.at?.toDate?.()?.toISOString?.() || (e.at instanceof Date ? e.at.toISOString() : null)
     })),
@@ -411,5 +422,6 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
 }
 module.exports = registerPlayerAnalytics;
 module.exports.recordVerifiedBattle = recordVerifiedBattle;
+module.exports.recordDungeonPhase = recordDungeonPhase;
 module.exports.writeVerifiedSample = writeVerifiedSample;
 module.exports.__test = { overview, writeVerifiedSample, recordPresence, recordVerifiedBattle, dayOf, plusDays, percent, buildReport, daysWith, newPlayerData, recordEvent, recordVisit };

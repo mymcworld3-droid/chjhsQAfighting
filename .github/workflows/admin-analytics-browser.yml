@@ -1,0 +1,25 @@
+name: Admin analytics browser acceptance
+on:
+  push:
+    branches: [Online, main]
+    paths:
+      - 'public/cultivation/admin-player-analytics.js'
+      - 'public/cultivation/admin-panel-collapsible.js'
+      - 'player-analytics-api.cjs'
+      - 'player-engagement.cjs'
+      - 'scripts/test-admin-analytics-browser.cjs'
+      - '.github/workflows/admin-analytics-browser.yml'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node scripts/test-admin-analytics-browser.cjs

@@ -84,9 +84,9 @@ function details({user,profile,days,events,now,range,truncated}){
   return {name:typeof user.displayName==='string'?user.displayName.slice(0,80):'未命名修士',realm:realm(user),...activity(profile,days,today),
     from:start,to:today,seconds:sampled.length?sampled.reduce((n,d)=>n+num(d.presenceSeconds),0):null,
     legacyAnswers:rows.reduce((n,d)=>n+num(d.answers),0),verifiedAnswers:answers.length,accuracy:percent(answers.filter(e=>e.correct).length,answers.length),
-    battles:battles.length,wins:battles.filter(e=>e.outcome==='win').length,
+    battles:battles.length,wins:battles.filter(e=>e.outcome==='win').length,dungeonStarts:relevant.filter(e=>e.type==='dungeon_started').length,dungeonExits:relevant.filter(e=>e.type==='dungeon_exit').length,
     daily:Array.from({length:range},(_,i)=>{const day=shift(start,i),r=byDay.get(day);return {day,seconds:num(r?.presenceAtMs)>0?num(r.presenceSeconds):null,legacyAnswers:r?num(r.answers):null};}),
     heatmap:heatmap(rows),truncated,
-    timeline:relevant.filter(e=>['question_started','answer_completed','social_participated','question_load_failed','app_load_success','app_load_failed','verified_answer','verified_battle','battle_completed','mode_enter','mode_exit'].includes(e.type)).sort((a,b)=>msOf(b.at)-msOf(a.at)).slice(0,100).map(e=>({day:e.day,at:msOf(e.at)||null,type:e.type,mode:e.mode,...(typeof e.correct==='boolean'&&e.type==='verified_answer'?{correct:e.correct}:{}),...(['win','loss','draw'].includes(e.outcome)?{outcome:e.outcome}:{})}))};
+    timeline:relevant.filter(e=>['question_started','answer_completed','social_participated','question_load_failed','app_load_success','app_load_failed','verified_answer','verified_battle','battle_completed','mode_enter','mode_exit','dungeon_started','dungeon_exit'].includes(e.type)).sort((a,b)=>msOf(b.at)-msOf(a.at)).slice(0,100).map(e=>({day:e.day,at:msOf(e.at)||null,type:e.type,mode:e.mode,...(['start','left','disbanded','cancelled'].includes(e.phase)?{phase:e.phase}:{}),...(typeof e.correct==='boolean'&&e.type==='verified_answer'?{correct:e.correct}:{}),...(['win','loss','draw'].includes(e.outcome)?{outcome:e.outcome}:{})}))};
 }
 module.exports={dayOf,shift,uidOk,labels,activity,playerRows,queryPlayers,heatmap,addHours,funnel,summary,details};

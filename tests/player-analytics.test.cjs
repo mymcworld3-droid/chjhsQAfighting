@@ -182,3 +182,31 @@ test('online endpoint rejects non-admin and missing credentials before querying 
     assert.equal(res.code,expected);
   }
 });
+
+test('server-only dungeon phases deduplicate by player, session and phase and never claim a loss',async()=>{
+  const {db,buckets}=fakeFirestore();
+  const now=new Date('2026-12-09T10:00:00Z');
+  assert.equal(await register.recordDungeonPhase(db,'alice','session','start',now),true);
+  assert.equal(await register.recordDungeonPhase(db,'alice','session','start',now),false);
+  assert.equal(await register.recordDungeonPhase(db,'alice','session','left',now),true);
+  assert.equal(await register.recordDungeonPhase(db,'alice','session','loss',now),false);
+  const rows=[...buckets.get('playerAnalyticsEvents').values()];
+  assert.deepEqual(rows.map(r=>r.type),['dungeon_started','dungeon_exit']);
+  assert.ok(rows.every(r=>!('outcome' in r)&&!('roomId' in r)));
+  const detail=require('../player-engagement.cjs').details({user:{},profile:null,days:[],events:rows,now:now.getTime(),range:7});
+  assert.equal(detail.dungeonStarts,1);assert.equal(detail.dungeonExits,1);assert.equal(detail.battles,0);
+});
+test('cooperative transition projects each actual member without persisting private room data',async()=>{
+  const {markAnalytics,flushAnalytics}=require('../dungeon-room-api.cjs').__test;
+  const {db,buckets}=fakeFirestore(),at=Date.parse('2026-12-09T10:00:00Z');
+  const source={status:'assembled',assembledAtMs:at-10000,members:{alice:{uid:'alice'},bob:{uid:'bob'}},bossEncounter:{status:'defeated'}};
+  const marked=markAnalytics({...source},'room-id',source,'win',at);
+  assert.deepEqual(JSON.parse(JSON.stringify(marked)),source);
+  flushAnalytics(marked,()=>({db}),{warn(){}});await new Promise(resolve=>setImmediate(resolve));
+  const events=buckets.get('playerAnalyticsEvents');assert.equal(events.size,2);
+  // Reward receipt uses the same ID as the automatic victory projection.
+  const id=require('../dungeon-victory-reward.cjs').receiptId('room-id','room-id:'+source.assembledAtMs,'alice');
+  assert.equal(await register.recordVerifiedBattle(db,'alice',id,'dungeon','win',new Date(at)),false);
+  flushAnalytics(markAnalytics({},'room-id',source,'left',at,'alice'),()=>({db}),{warn(){}});
+  await new Promise(resolve=>setImmediate(resolve));assert.equal(events.size,2);
+});
