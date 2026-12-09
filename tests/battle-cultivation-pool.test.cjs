@@ -97,7 +97,12 @@ function memoryDb() {
             }
             pending.set(ref.key, data);
           },
-          create(ref, data) { writing = true; assert.ok(!docs.has(ref.key)); pending.set(ref.key, data); }
+          set(ref, data, options) {
+            writing = true;
+            const previous = pending.get(ref.key) || docs.get(ref.key) || {};
+            pending.set(ref.key, structuredClone(options?.merge ? { ...previous, ...data } : data));
+          },
+          create(ref, data) { writing = true; assert.ok(!docs.has(ref.key) && !pending.has(ref.key)); pending.set(ref.key, structuredClone(data)); }
         });
         for (const [key, data] of pending) docs.set(key, data);
         return value;
@@ -118,6 +123,11 @@ test('concurrent winner/loser claims and retries deposit their pooled amounts on
   assert.equal(docs.get('users/g').stats.battleMatches, 1);
   const retry = await api.awardBattle(db, 'g', 'room12345', { role: 'guest', outcome: 'loss', gold: 999, cultivation: 999 });
   assert.equal(retry.cultivationAdded, 1.5); assert.equal(retry.goldAdded, 200);
+  const flows = [...docs.entries()].filter(([key, data]) => key.startsWith('playerAnalyticsEvents/') && data.type === 'economy_flow').map(([, data]) => data);
+  assert.equal(flows.length, 2, 'each first claim records exactly one economic flow; retries never add flows');
+  assert.deepEqual(flows.map(data => data.amounts.gold).sort((a,b) => a-b), [200,500]);
+  assert.ok(flows.every(data => data.source === 'legacyDuel' && !Object.hasOwn(data, 'uid')));
+  assert.equal(flows.find(data => data.amounts.gold === 500).amounts.cultivation, 3);
 });
 
 function nascentUser(uid,level,patch={}) {
