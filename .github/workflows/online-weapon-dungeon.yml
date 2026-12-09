@@ -2,20 +2,7 @@ name: Online weapon dungeon preload acceptance
 on:
   push:
     branches: [Online]
-    paths:
-      - 'public/cultivation/weapon-dungeons-page.js'
-      - 'public/cultivation/weapon-dungeon-rules.js'
-      - 'public/cultivation/tactical-*.js'
-      - 'public/assets/dungeons/vine-forest.png'
-      - 'public/styles/weapon-dungeons.css'
-      - 'public/styles/gameplay-page.css'
-      - 'public/styles/battle-shell.css'
-      - 'weapon-dungeon-rewards.cjs'
-      - 'tactical-combat-api.cjs'
-      - 'tests/weapon-dungeon-vine-*.test.cjs'
-      - 'tests/weapon-dungeons-page.test.cjs'
-      - 'scripts/test-weapon-dungeons-browser.cjs'
-      - '.github/workflows/online-weapon-dungeon.yml'
+    # Run on every Online candidate, including shared server and analytics changes.
   workflow_dispatch:
 jobs:
   preload:
