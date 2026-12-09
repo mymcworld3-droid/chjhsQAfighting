@@ -158,6 +158,7 @@ async function awardOnce(db, uid, input, result, { today = dateInTaiwan, fieldVa
       'stats.totalScore': fieldValue.increment(cultivationAdded),
       questionReportDaily: { date: day, count: used + 1 }
     });
+    require('./economy-analytics.cjs').write(tx,db,uid,key,'questionCompensation',{gold:goldReward,cultivation:cultivationAdded},Date.now());
     return {
       status: 'confirmed', compensated: true, goldAdded: goldReward, newGold: gold + goldReward,
       cultivationRefund, cultivationBonus: BONUS_CULTIVATION, cultivationAdded,

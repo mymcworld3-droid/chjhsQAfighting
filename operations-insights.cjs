@@ -11,6 +11,7 @@ function wilson(k,n,z=1.959963984540054){
  const p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
  return {n,k,rate:pct(k,n),low:round(Math.max(0,c-h)*100),high:round(Math.min(1,c+h)*100)};
 }
+function simultaneous(r,m){if(!r)return null;const radius=Math.sqrt(Math.log(2*Math.max(1,m)/0.05)/(2*r.n));const p=r.k/r.n;return {low:Math.max(0,p-radius)*100,high:Math.min(1,p+radius)*100};}
 function grouped(rows,key){const map=new Map();for(const r of rows){const k=key(r);if(k==null)continue;if(!map.has(k))map.set(k,[]);map.get(k).push(r);}return map;}
 function firstPer(rows){const m=new Map();for(const r of rows)if(r.uid&&!m.has(r.uid))m.set(r.uid,r);return [...m.values()];}
 function binary(rows,test){const xs=firstPer(rows);return wilson(xs.filter(test).length,xs.length);}
@@ -35,6 +36,7 @@ function weaponRows(events){
    const key=JSON.stringify(stratum);if(!strata.has(key))strata.set(key,[]);strata.get(key).push({uid:e.uid,weapon:w.id,outcome:e.outcome,stratum});
   }
  }
+ const comparisons=[...strata.values()].reduce((n,xs)=>n+new Set(xs.map(x=>x.weapon)).size,0),family=Math.max(1,2*comparisons);
  const results=[];let tested=0;
  for(const xs of strata.values()){
   const groups=grouped(xs,x=>x.weapon);
@@ -43,30 +45,32 @@ function weaponRows(events){
    if(target.length<MIN||control.length<MIN)continue;
    tested++;
    const a=binary(target,x=>x.outcome==='win'),b=binary(control,x=>x.outcome==='win');
-   const high=a.low>b.high&&a.rate-b.rate>=15,low=a.high<b.low&&b.rate-a.rate>=15;
-   if(high||low)results.push({weapon:M.BY_BOOK[id].name,stratum:target[0].stratum,observed:a,reference:b,direction:high?'high':'low'});
+   const ac=simultaneous(a,family),bc=simultaneous(b,family);
+   const high=ac.low>bc.high&&100*(a.k/a.n-b.k/b.n)>=15,low=ac.high<bc.low&&100*(b.k/b.n-a.k/a.n)>=15;
+   if(high||low)results.push({weapon:M.BY_BOOK[id].name,stratum:target[0].stratum,observed:a,reference:b,adjustedObserved:ac,adjustedReference:bc,direction:high?'high':'low'});
   }
  }
- return {tested,rows:results.sort((a,b)=>Math.abs(b.observed.rate-b.reference.rate)-Math.abs(a.observed.rate-a.reference.rate)).slice(0,40)};
+ return {tested,family,rows:results.sort((a,b)=>Math.abs(b.observed.rate-b.reference.rate)-Math.abs(a.observed.rate-a.reference.rate)).slice(0,40)};
 }
 function stageRows(events){
  const rows=events.filter(e=>e.uid&&['trial','weaponDungeon'].includes(e.mode)&&e.balance?.version===1&&['verified_battle','verified_exit'].includes(e.type)&&['win','loss','exit'].includes(e.outcome)).sort((a,b)=>stamp(a.at)-stamp(b.at));
  const groups=grouped(rows,e=>{const b=e.balance,ws=b.weapons||[];if(!realm(b.realm)||integer(b.stage)==null||!ws.length||ws.length>2||ws.some(w=>!M.BY_BOOK[w.id]||integer(w.level)==null||integer(w.stars)==null))return null;
  if(e.mode==='weaponDungeon'&&(!safeGroup(b.dungeon)||integer(b.difficulty)==null))return null;
  return JSON.stringify([e.mode,b.realm,b.dungeon??null,b.difficulty??null,b.stage,b.variant??null,ws.map(w=>[w.id,w.level,w.stars]).sort()]);});
- let tested=0;const output=[];
+ const family=Math.max(1,2*groups.size);let tested=0;const output=[];
  for(const [k,xs] of groups){const a=binary(xs,x=>x.outcome==='win'),exit=binary(xs,x=>x.outcome==='exit');if(!a||a.n<MIN)continue;tested++;
- if(a.high<30||a.low>90||exit.low>20){const v=JSON.parse(k);output.push({stratum:v.slice(0,6).concat([v[6].map(w=>[M.BY_BOOK[w[0]].name,w[1],w[2]])]),clear:a,exit,direction:a.high<30?'low':a.low>90?'high':'exit'});}}
- return {tested,rows:output.slice(0,40)};
+ const ac=simultaneous(a,family),ec=simultaneous(exit,family);
+ if(ac.high<30||ac.low>90||ec.low>20){const v=JSON.parse(k);output.push({stratum:v.slice(0,6).concat([v[6].map(w=>[M.BY_BOOK[w[0]].name,w[1],w[2]])]),clear:a,exit,adjustedClear:ac,adjustedExit:ec,direction:ac.high<30?'low':ac.low>90?'high':'exit'});}}
+ return {tested,family,rows:output.slice(0,40)};
 }
 function learningRows(events,invalidHashes=new Set()){
  const rows=events.filter(e=>e.uid&&e.type==='verified_answer'&&typeof e.correct==='boolean'&&e.learning?.version===1&&!invalidHashes.has(e.learning.qualityHash)&&e.learning.questionHash&&['easy','medium','hard'].includes(e.learning.difficulty)&&e.learning.grade&&e.learning.subject).sort((a,b)=>stamp(a.at)-stamp(b.at));
  const seen=new Map(),groups=new Map();
  for(const e of rows){if(!seen.has(e.uid))seen.set(e.uid,new Set());const hashes=seen.get(e.uid);if(hashes.has(e.learning.questionHash))continue;hashes.add(e.learning.questionHash);
  const l=e.learning;for(const point of (Array.isArray(l.points)?l.points:[]).slice(0,8)){if(!known(point))continue;const k=JSON.stringify([l.grade,l.subject,l.difficulty,point]);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(e);}}
- let tested=0;const result=[];
- for(const [k,xs] of groups){const a=binary(xs,x=>x.correct);if(!a||a.n<MIN)continue;tested++;if(a.high<60)result.push({stratum:JSON.parse(k),observed:a});}
- return {tested,rows:result.sort((a,b)=>a.observed.rate-b.observed.rate).slice(0,40)};
+ const family=Math.max(1,groups.size);let tested=0;const result=[];
+ for(const [k,xs] of groups){const a=binary(xs,x=>x.correct);if(!a||a.n<MIN)continue;tested++;const adjusted=simultaneous(a,family);if(adjusted.high<60)result.push({stratum:JSON.parse(k),observed:a,adjusted});}
+ return {tested,family,rows:result.sort((a,b)=>a.observed.rate-b.observed.rate).slice(0,40)};
 }
 function activity(profiles,days,events,today){
  const groups=grouped(days,d=>d.uid),counts={tracked:0,risk:0,dormant:0,returning:0};
@@ -128,4 +132,4 @@ function report({profiles=[],days=[],events=[],listings=[],invalidHashes=new Set
  for(const a of (process.alerts||[]).slice(0,60))add('system',a.kind+'／'+a.label,a.reason==='p95'?'P95 上界 '+a.value+' ms':'失敗率 '+a.value+'%',a.samples,'核對程序計數及供應商狀態。');
  return {start,end,previousStart,range,truncated,active:limited||truncated.profiles?null:active,weapons,stages,learning,economy,quality,history,alerts:alerts.slice(0,120),alertCount:alerts.length,minimum:MIN};
 }
-module.exports={wilson,report,weaponRows,stageRows,learningRows,economic,activity};
+module.exports={wilson,simultaneous,report,weaponRows,stageRows,learningRows,economic,activity};

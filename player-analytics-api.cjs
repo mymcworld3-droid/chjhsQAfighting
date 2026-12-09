@@ -412,7 +412,7 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
   app.post('/api/admin/player-analytics/economy',route(async(req,res,a)=>{
     await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
     const now=Date.now(),today=dayOf(new Date(now)),from=plusDays(today,1-range),cap=2000,S=require('./system-analytics.cjs'),db=a.db;
-    const [u,p,e,m]=await Promise.all([S.dbQuery(db,()=>db.collection('users').limit(cap).get()),S.dbQuery(db,()=>db.collection('tacticalBattlePlayers').limit(cap).get()),S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('type','==','economy_flow').limit(LIMIT).get()),S.dbQuery(db,()=>db.collection('marketListings').limit(cap).get())]);
+    const [u,p,e,m]=await Promise.all([S.dbQuery(db,()=>db.collection('users').limit(cap).get()),S.dbQuery(db,()=>db.collection('tacticalBattlePlayers').limit(cap).get()),S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('day','>=',from).where('day','<=',today).limit(LIMIT).get()),S.dbQuery(db,()=>db.collection('marketListings').limit(cap).get())]);
     res.json(require('./economy-analytics.cjs').report({accounts:u.docs.map(x=>({uid:x.id,raw:x.data()})),pointers:p.docs.map(x=>({uid:x.id,raw:x.data()})),events:e.docs.map(x=>x.data()),listings:m.docs.map(x=>x.data()),from,to:today,now,truncated:[u,p,m].some(x=>x.size>=cap)||e.size>=LIMIT}));
   }));
   app.post('/api/admin/player-analytics/system',route(async(req,res,a)=>{
@@ -452,13 +452,14 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     const {uid,range}=req.body||{};
     if(!Engagement.uidOk(uid)||![7,30].includes(range))throw httpError(400,'玩家或日期範圍無效');
     const now=new Date(),today=dayOf(now),db=a.db;
-    const [u,p,d,e]=await Promise.all([
+    const [u,p,d,e,q]=await Promise.all([
       db.collection('users').doc(uid).get(),db.collection('playerAnalyticsPlayers').doc(uid).get(),
-      db.collection('playerAnalyticsDaily').where('uid','==',uid).limit(400).get(),
-      db.collection('playerAnalyticsEvents').where('uid','==',uid).limit(2000).get()
+      db.collection('playerAnalyticsDaily').where('uid','==',uid).where('day','>=',plusDays(today,1-range)).orderBy('day','desc').limit(400).get(),
+      db.collection('playerAnalyticsEvents').where('uid','==',uid).where('day','>=',plusDays(today,1-range)).orderBy('day','desc').limit(2000).get(),
+      db.collection('questionQualityQuestions').where('confirmed','==',true).limit(2000).get()
     ]);
     if(!u.exists)throw httpError(404,'玩家不存在');
-    res.json(Engagement.details({user:u.data(),profile:p.data(),days:d.docs.map(x=>x.data()),events:e.docs.map(x=>x.data()),now,range,truncated:d.size>=400||e.size>=2000}));
+    res.json(Engagement.details({user:u.data(),profile:p.data(),days:d.docs.map(x=>x.data()),events:e.docs.map(x=>x.data()),now,range,invalidHashes:new Set(q.docs.map(x=>x.id)),truncated:d.size>=400||e.size>=2000||q.size>=2000}));
   }));
   app.post('/api/admin/player-analytics', route(async (req, res, a) => {
     const uid = await identity(req, a);

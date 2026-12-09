@@ -214,7 +214,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     if(authUser()?.uid!==user.uid||!isAdmin())throw Error('登入已變更');
     const res=await fetch('/api/admin/player-analytics/'+path,{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data=await res.json().catch(()=>({}));
-    if(res.status===401||res.status===403){clearPrivate();throw Error('登入或權限已失效');}
+    if(res.status===401||res.status===403){if(authUser()?.uid===user.uid)clearPrivate();throw Error('登入或權限已失效');}
     if(!res.ok)throw Error(data.error||'資料讀取失敗');
     if(authUser()?.uid!==user.uid||!isAdmin())throw Error('登入已變更');
     return data;
@@ -429,7 +429,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     catch(e){if(seq===opsSeq)root.replaceChildren(note(e.message));}finally{if(opsBusy.get(area)===seq)opsBusy.delete(area);}
   }
   const insightCategories={engagement:'參與度',integrity:'資料／行為異常',balance:'武器平衡',dungeon:'關卡',learning:'學習',economy:'經濟',market:'交易',quality:'題庫品質',system:'服務'};
-  const ci=r=>r?ratio(r.rate)+'（'+ratio(r.low)+'–'+ratio(r.high)+'；n='+r.n+'）':'—';
+  const ci=(r,adjusted)=>r?ratio(r.rate)+'（Wilson '+ratio(r.low)+'–'+ratio(r.high)+'；n='+r.n+(adjusted?'；校正界限 '+ratio(adjusted.low)+'–'+ratio(adjusted.high):'')+'）':'—';
   const strata=a=>a.map(x=>Array.isArray(x)?x.flat().join(' / '):MODES[x]||x||'—').join(' · ');
   function renderInsights(root,d){
     root.replaceChildren();root.append(node('h3','apa-section','智慧營運與異常偵測'));
@@ -448,10 +448,10 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       if(!rows.length)alertRoot.append(note('沒有達門檻的可見訊號；不能解讀為全部正常。'));};
     filter.addEventListener('change',renderAlerts);renderAlerts();
     root.append(note('稀少族群不顯示（不足5人）；不列出玩家姓名、UID或行為名單。高作答量是觀測候選，不是作弊證據。'));
-    balanceTable(root,'武器差異候選（'+d.weapons.tested+' 組符合比較門檻）',['武器','固定條件','首次觀測勝率（95%區間）','比較組勝率（95%區間）','方向'],d.weapons.rows.map(r=>[r.weapon,strata(r.stratum),ci(r.observed),ci(r.reference),r.direction==='high'?'偏高':'偏低']));
-    balanceTable(root,'副本難度候選（'+d.stages.tested+' 組）',['固定條件','通關率（95%區間）','退出率（95%區間）','方向'],d.stages.rows.map(r=>[strata(r.stratum),ci(r.clear),ci(r.exit),r.direction==='low'?'通關偏低':r.direction==='high'?'通關偏高':'退出偏高']));
-    balanceTable(root,'學習弱點候選（'+d.learning.tested+' 組）',['年級／科目／難度／觀念','首次觀測正確率（95%區間）'],d.learning.rows.map(r=>[strata(r.stratum),ci(r.observed)]));
-    root.append(note('每組至少30位不同玩家，每人只取首次觀測；武器比較組排除重疊玩家，固定境界、等級、星級、第二武器、玩法與關卡等已知條件。95% Wilson 區間為探索性估計，仍可能有技能、配對、群組及多重比較偏差。'));
+    balanceTable(root,'武器差異候選（'+d.weapons.tested+' 組符合比較門檻）',['武器','固定條件','首次觀測勝率（95%區間）','比較組勝率（95%區間）','方向'],d.weapons.rows.map(r=>[r.weapon,strata(r.stratum),ci(r.observed,r.adjustedObserved),ci(r.reference,r.adjustedReference),r.direction==='high'?'偏高':'偏低']));
+    balanceTable(root,'副本難度候選（'+d.stages.tested+' 組）',['固定條件','通關率（95%區間）','退出率（95%區間）','方向'],d.stages.rows.map(r=>[strata(r.stratum),ci(r.clear,r.adjustedClear),ci(r.exit,r.adjustedExit),r.direction==='low'?'通關偏低':r.direction==='high'?'通關偏高':'退出偏高']));
+    balanceTable(root,'學習弱點候選（'+d.learning.tested+' 組）',['年級／科目／難度／觀念','首次觀測正確率（95%區間）'],d.learning.rows.map(r=>[strata(r.stratum),ci(r.observed,r.adjusted)]));
+    root.append(note('每組至少30位不同玩家，每人只取首次觀測；武器比較組排除重疊玩家，固定境界、等級、星級、第二武器、玩法與關卡等已知條件。表內95% Wilson區間為描述性估計；警示另以各分析族群 Bonferroni–Hoeffding 同時界限判定，並非因果證明；玩家相關性仍可能造成偏差。'));
     balanceTable(root,'資源異常產出',['資源','前期每日中位數','本期每日中位數','前／本期觀測日','本期事件'],d.economy.resources.map(r=>[resourceLabels[r.resource],fmt(r.baseline),fmt(r.recent),r.baselineDays+'／'+r.recentDays,r.currentEvents]));
     balanceTable(root,'市集價格離群（非舞弊判定）',['類別','歷史單價中位數','離群單價中位數','離群筆數','比較筆數'],d.economy.trades.map(r=>[r.category,fmt(r.baseline),fmt(r.observed),r.count,r.reference]));
     balanceTable(root,'題目品質及回報',['觀測項目','數量'],[['生成請求',fmt(d.quality.generatedRequests)],['失敗請求',fmt(d.quality.failedRequests)],...d.quality.reportIssues.map(r=>[r.issue,r.count])]);

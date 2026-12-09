@@ -54,3 +54,9 @@ test('D1 gateway monitoring records actual successful and failed invocations',as
  await ok([{sql:'SELECT 1'}]);await assert.rejects(fail([{sql:'SELECT 1'}]));
  const row=S.snapshot().database.find(x=>x.label==='D1 gateway');assert.equal(row.calls,2);assert.equal(row.failures,1);
 });
+
+test('simultaneous bounds widen with family size and never exclude observed proportion',()=>{
+ const r=I.wilson(15,30),a=I.simultaneous(r,1),b=I.simultaneous(r,100);
+ assert.ok(a.low<=50&&a.high>=50);assert.ok(b.low<a.low&&b.high>a.high);
+ assert.ok(I.simultaneous(I.wilson(0,30),10).high>0);
+});

@@ -108,6 +108,16 @@ async function run(engine,name,origin){
     assert.match(await page.locator('#apa-insights').innerText(),/智慧營運與異常偵測/);
     await page.locator('#apa-insights select').selectOption('balance');
     assert.match(await page.locator('#apa-insights').innerText(),/沒有達門檻/);
+    // Exercise all nine navigation destinations at each supported width, including tools.
+    for(const width of [320,390,768,1024,1280,1920]){
+      await page.setViewportSize({width,height:844});
+      for(const area of ['overview','players','engagement','modes','learning','battle','economy','system','tools']){
+        const button=page.locator('button[data-area="'+area+'"]');await button.click();
+        assert.equal(await button.getAttribute('aria-pressed'),'true');
+        assert.equal(await page.locator('#page-admin').getAttribute('data-admin-area'),area);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'overflow '+area+' at '+width);
+      }
+    }
     await page.evaluate(()=>window.logoutFixture());
     await page.locator('#admin-player-analytics').waitFor({state:'detached'});
     assert.deepEqual(errors,[]);
