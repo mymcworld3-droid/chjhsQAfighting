@@ -185,6 +185,7 @@ async function answer(db,uid,request={},now=Date.now()) {
       history:[...(state.history||[]),pending.q].slice(-TOTAL),status:done?'completed':'active',
       success:success||false,rewarded:!!newMastery,reward:done?reward:null,
       finishedAtMs:done?now:0,masteryCount,title};
+    if(newMastery)require('./economy-analytics.cjs').write(tx,db,uid,state.runId,'enlightenment',{gold:PRIZE.gold,cultivation:PRIZE.cultivation},now);
     tx.update(userRef,patch);
     tx.set(ref,newState);
     require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,pending.id,'enlightenment','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(pending,user,now));

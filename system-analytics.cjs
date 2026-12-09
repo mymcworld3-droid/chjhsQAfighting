@@ -23,9 +23,19 @@ function aiTokens(model,usage){
  const row=maps.ai.get(model)||{calls:0,failures:0,clientErrors:0,aborted:0,ms:0,buckets:BUCKETS.map(()=>0),tokenSamples:0,input:0,output:0,thought:0,cached:0,totalTokens:0};
  row.tokenSamples++;row.input+=numeric(usage.promptTokenCount);row.output+=numeric(usage.candidatesTokenCount);row.thought+=numeric(usage.thoughtsTokenCount);row.cached+=numeric(usage.cachedContentTokenCount);row.totalTokens+=numeric(usage.totalTokenCount);maps.ai.set(model,row);
 }
+// Optional explicitly configured USD / million token rates; never assume prices.
+// Estimate only observed usage; it excludes invoice credits, taxes, grounding and storage.
+function estimateCost(model,row,env=process.env){
+ if(!row.tokenSamples||row.tokenSamples!==row.calls)return null;
+ try{const config=JSON.parse(env.ADMIN_AI_TOKEN_RATES_JSON||'{}'),r=config[model];
+ if(!r||!['input','output','cached'].every(k=>typeof r[k]==='number'&&Number.isFinite(r[k])&&r[k]>=0)||row.cached>row.input)return null;
+ const total=((row.input-row.cached)*r.input+row.cached*r.cached+(row.output+row.thought)*r.output)/1000000;
+ return Number.isFinite(total)?Math.round(total*1000000)/1000000:null;
+ }catch(_){return null;}
+}
 function snapshot(){
  const rows=kind=>[...maps[kind]].map(([label,r])=>{let count=0,p95=null;for(let i=0;i<BUCKETS.length;i++){count+=r.buckets[i];if(r.calls&&count>=Math.ceil(r.calls*.95)){p95=Number.isFinite(BUCKETS[i])?BUCKETS[i]:null;break;}}
- return {label,calls:r.calls,failures:r.failures,clientErrors:r.clientErrors,aborted:r.aborted,meanMs:r.calls?Math.round(r.ms/r.calls):null,p95Ms:p95,...(kind==='ai'?{tokenSamples:r.tokenSamples,input:r.input,output:r.output,thought:r.thought,cached:r.cached,totalTokens:r.totalTokens,actualCost:null}:{})};});
+ return {label,calls:r.calls,failures:r.failures,clientErrors:r.clientErrors,aborted:r.aborted,meanMs:r.calls?Math.round(r.ms/r.calls):null,p95Ms:p95,...(kind==='ai'?{tokenSamples:r.tokenSamples,input:r.input,output:r.output,thought:r.thought,cached:r.cached,totalTokens:r.totalTokens,estimatedCostUsd:estimateCost(label,r),actualCost:null}:{})};});
  const api=rows('api'),database=rows('database'),ai=rows('ai'),alerts=[];
  for(const row of [...api.map(x=>({...x,kind:'api'})),...database.map(x=>({...x,kind:'database'})),...ai.map(x=>({...x,kind:'ai'}))]){
  if(row.calls>=20&&row.failures/row.calls>=.05)alerts.push({kind:row.kind,label:row.label,reason:'error-rate',value:Math.round(row.failures/row.calls*1000)/10,samples:row.calls});
@@ -43,4 +53,4 @@ function bufferSummary(rows,now=Date.now()){
  const valid=rows.filter(x=>Number.isSafeInteger(x.expiresAtMs)&&x.expiresAtMs>now&&Array.isArray(x.items));
  return {observed:rows.length,active:valid.length,expired:rows.filter(x=>Number.isSafeInteger(x.expiresAtMs)&&x.expiresAtMs<=now).length,items:valid.reduce((s,x)=>s+Math.min(10,x.items.length),0)};
 }
-module.exports={record,middleware,dbQuery,aiAttempt,aiTokens,snapshot,clientSummary,bufferSummary};
+module.exports={record,middleware,dbQuery,aiAttempt,aiTokens,snapshot,clientSummary,bufferSummary,estimateCost};

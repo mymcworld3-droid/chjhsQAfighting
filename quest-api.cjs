@@ -105,6 +105,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
         if (request.kind === 'path') {
           if(reward.weaponDungeonTicket){
             const progress=WeaponDungeons.progress(dungeonPointer.weaponDungeonV1,now.getTime());
+            require('./economy-analytics.cjs').writeRefill(tx,db,uid,dungeonPointer.weaponDungeonV1,progress,now.getTime());
             progress.tickets+=reward.weaponDungeonTicket;
             weaponDungeonTickets=progress.tickets;
             tx.set(dungeonRef,{...dungeonPointer,weaponDungeonV1:progress});

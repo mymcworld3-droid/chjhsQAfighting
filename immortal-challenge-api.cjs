@@ -161,6 +161,7 @@ async function answer(db,uid,body={},now=Date.now()){
       knowledgePoints:Knowledge.labels(q,ROLES[state.role].subject),timeTaken:0});
     if(point)tx.update(db.collection('users').doc(uid),{
       'stats.knowledgePointMapV1':Knowledge.record(user.stats?.knowledgePointMapV1||{},q,correct)});
+    require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,logKey,'immortal','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
     tx.set(ref(db,uid),next);return {ok:true,state:snapshot(next,now)};
   });
 }

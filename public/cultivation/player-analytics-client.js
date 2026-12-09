@@ -105,13 +105,14 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     if (!current) return false;
     const dedup = current.uid + ':' + id;
     if (once.has(dedup)) return true;
+    const device=['app_load_success','app_load_failed'].includes(type)?deviceSample():null;
     once.add(dedup);
     if (once.size > 2048) once.delete(once.values().next().value);
     try {
       await initialVisit;
       const token = await current.getIdToken();
       if (user()?.uid !== current.uid) return false;
-      await send('/api/analytics/event', { type, mode, eventId: id,...(['app_load_success','app_load_failed'].includes(type)?{device:deviceSample()}:{}) }, token);
+      await send('/api/analytics/event', { type, mode, eventId: id,...(device?{device}:{}) }, token);
       return true;
     } catch (_) {
       once.delete(dedup); // retry with the SAME event ID is safe on the backend.

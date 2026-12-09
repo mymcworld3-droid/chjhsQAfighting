@@ -28,3 +28,21 @@ test('economy and system routes require admin before reading data',async()=>{
  await routes.get('/api/admin/player-analytics/'+path)({get:()=>token,body:{range:7}},res);assert.equal(res.code,code);
  }
 });
+
+test('refill records only persisted grant-day advancement and separates spending',()=>{
+ const rows=new Map(),db={collection:()=>({doc:id=>id})},tx={set:(id,v)=>rows.set(id,v)};
+ E.writeRefill(tx,db,'u','invalid',{grantDay:1,tickets:3},now);
+ E.writeRefill(tx,db,'u',{grantDay:1,tickets:3},{grantDay:1,tickets:3},now);
+ E.writeRefill(tx,db,'u',{grantDay:1,tickets:3},{grantDay:2,tickets:5},now);
+ E.write(tx,db,'u','entry','weaponEntry',{tickets:-1},now);
+ const r=E.report({from:day,to:day,events:[...rows.values()]});
+ assert.equal(r.flows.find(x=>x.resource==='tickets').produced,5);
+ assert.equal(r.flows.find(x=>x.resource==='tickets').consumed,1);
+});
+test('cost estimate requires explicit rates and complete observed token samples',()=>{
+ const model='gemini-3.5-flash-lite',row={calls:1,tokenSamples:1,input:1000000,cached:200000,output:100000,thought:100000};
+ assert.equal(S.estimateCost(model,row,{}),null);
+ const env={ADMIN_AI_TOKEN_RATES_JSON:JSON.stringify({[model]:{input:1,output:2,cached:0.5}})};
+ assert.equal(S.estimateCost(model,row,env),1.3);
+ assert.equal(S.estimateCost(model,{...row,calls:2},env),null);
+});

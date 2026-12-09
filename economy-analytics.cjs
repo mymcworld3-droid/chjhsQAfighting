@@ -4,7 +4,7 @@ const W=require('./public/cultivation/weapon-dungeon-rules.js');
 const M=require('./public/cultivation/manual-rules.js');
 const DAY=86400000,day=ms=>new Date(ms+28800000).toISOString().slice(0,10);
 const RES=['gold','cultivation','materials','tickets','fragments','artifacts','weapons'];
-const SOURCES=['trial','weaponDungeon','duel','dungeon','raid','quest','meditation','meditationCoop','dismantle','answer','enlightenment','weaponEntry'];
+const SOURCES=['trial','weaponDungeon','duel','dungeon','raid','quest','meditation','meditationCoop','dismantle','answer','enlightenment','weaponEntry','weaponRefill'];
 const n=v=>Number.isSafeInteger(v)&&v>=0?v:0;
 const signed=v=>Number.isSafeInteger(v)?v:0;
 const sumInventory=v=>Object.values(v&&typeof v==='object'?v:{}).reduce((s,x)=>s+n(x),0);
@@ -19,6 +19,11 @@ function write(tx,db,uid,receipt,source,delta,now,drop=null){
   if(!Object.keys(amounts).length&&!loot)return;
   const id=crypto.createHash('sha256').update(JSON.stringify(['economy-v1',source,uid,receipt])).digest('hex');
   tx.set(db.collection('playerAnalyticsEvents').doc(id),{type:'economy_flow',source,day:day(now),at:new Date(now),expireAt:new Date(now+90*DAY),amounts,...(loot?{loot}:{})});
+}
+function writeRefill(tx,db,uid,previous,progress,now){
+ const difference=n(progress?.tickets)-n(previous?.tickets);
+ if(difference>0&&Number.isSafeInteger(progress?.grantDay)&&(!Number.isSafeInteger(previous?.grantDay)||progress.grantDay>previous.grantDay))
+  write(tx,db,uid,String(progress.grantDay),'weaponRefill',{tickets:difference},now);
 }
 function distribution(values){
   if(values.length<5)return {samples:values.length,total:null,median:null,p90:null,bands:[]};
@@ -48,4 +53,4 @@ function report({accounts=[],pointers=[],events=[],listings=[],from,to,now=Date.
       types:['material','artifact','recipe'].map(type=>({type,sales:sales.filter(x=>x.type===type).length,volume:sum(sales.filter(x=>x.type===type),'price')}))},
     drops:SOURCES.flatMap(source=>{const rows=loot.filter(e=>e.source===source);if(!rows.length)return [];const hits=rows.filter(e=>e.loot.weapon);return [{source,rolls:rows.length,drops:hits.length,rate:pct(hits.length,rows.length),items:[...new Set(hits.map(e=>e.loot.weapon))].map(id=>({id,name:M.BY_BOOK[id]?.name||'未知',count:hits.filter(e=>e.loot.weapon===id).length}))}];})};
 }
-module.exports={write,report,sumInventory,distribution};
+module.exports={write,writeRefill,report,sumInventory,distribution};

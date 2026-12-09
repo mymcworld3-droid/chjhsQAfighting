@@ -565,6 +565,7 @@ async function settle(tx,db,s,userOverrides={}){
     }
     if(soloCleared){
       const dungeon=WeaponDungeons.progress(pointer?.weaponDungeonV1,s.updatedAtMs);
+      require('./economy-analytics.cjs').writeRefill(tx,db,a.uid,pointer?.weaponDungeonV1,dungeon,s.updatedAtMs);
       const index=s.weaponDungeon.difficulty;
       const before=WeaponDungeons.progressFor(dungeon,s.weaponDungeon.id||WeaponDungeons.ID).unlocked;
       const clearedProgress=WeaponDungeons.recordClear(dungeon,s.weaponDungeon.id||WeaponDungeons.ID,index);
@@ -610,6 +611,7 @@ async function weaponDungeonState(db,uid,now=Date.now(),{allowHidden=false}={}){
     const pointer=exists(saved)||{},progress=WeaponDungeons.progress(pointer.weaponDungeonV1,now);
     const id=currentRoomId(pointer,'weapon-dungeon');
     const room=id?exists(await tx.get(db.collection(ROOMS).doc(id))):null;
+    require('./economy-analytics.cjs').writeRefill(tx,db,uid,pointer.weaponDungeonV1,progress,now);
     tx.set(ref,{...pointer,weaponDungeonV1:progress});
     const {byDungeon,...publicProgress}=progress;
     const visibleDungeons=WeaponDungeons.catalog(progress,{allowHidden});
@@ -726,7 +728,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       ...(weapon?{weaponDungeonV1:{...dungeonProgress,tickets:dungeonProgress.tickets-1},
         weaponDungeonStarts:[...(pointer.weaponDungeonStarts||[]),{requestId:startRequest,roomId:s.id,dungeonId:dungeonChoice.id,difficulty:dungeonChoice.difficulty}].slice(-32)}:{})});
     const preferences={['tacticalPreferences.'+a.core]:a.branch,...(mode==='pve'&&!weapon?{tacticalTrialV1:campaign}:{})};
-    if(weapon)require('./economy-analytics.cjs').write(tx,db,uid,s.id,'weaponEntry',{tickets:-1},now);
+    if(weapon){const E=require('./economy-analytics.cjs');E.writeRefill(tx,db,uid,pointer.weaponDungeonV1,dungeonProgress,now);E.write(tx,db,uid,s.id,'weaponEntry',{tickets:-1},now);}
     tx.update(userRef,preferences);return snapshot(s,uid);
   });
 }

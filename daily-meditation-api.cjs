@@ -238,6 +238,7 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
       let weaponDungeonTickets;
       if(reward.weaponDungeonTicket){
         const progress=WeaponDungeons.progress(pointer.weaponDungeonV1,now());
+        require('./economy-analytics.cjs').writeRefill(tx,db,uid,pointer.weaponDungeonV1,progress,now());
         progress.tickets+=reward.weaponDungeonTicket;weaponDungeonTickets=progress.tickets;
         tx.set(dungeonRef,{...pointer,weaponDungeonV1:progress});
       }

@@ -15,7 +15,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     social_participated: '參與多人玩法', question_load_failed: '題目載入失敗',
     app_load_success: '功能模組成功載入', app_load_failed: '功能模組載入失敗', battle_completed: '已驗證戰鬥結算'
   };
-  const MODES = { trial:'問道試煉', weaponDungeon:'武器副本', sparring:'玩家切磋', enlightenment:'悟道試煉', solo: '問道', raid: '團本', duel: '鬥法', meditation: '閉關', dungeon: '多人副本', other: '其他' };
+  const MODES = { tower:'試煉之塔',immortal:'化身問鼎',trial:'問道試煉', weaponDungeon:'武器副本', sparring:'玩家切磋', enlightenment:'悟道試煉', solo: '問道', raid: '團本', duel: '鬥法', meditation: '閉關', dungeon: '多人副本', other: '其他' };
   function authUser() {
     try { return getAuth(getApp()).currentUser; } catch (_) { return null; }
   }
@@ -377,7 +377,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     catch(e){if(seq===learningSeq)root?.replaceChildren(note(e.message));}finally{if(seq===learningSeq)learningBusy=false;}
   }
   const resourceLabels={gold:'金幣／靈石',cultivation:'修為',materials:'材料（件）',tickets:'武器副本券',fragments:'煉器碎片',artifacts:'法寶（件）',weapons:'兵器（把）'};
-  const sourceLabels={trial:'問道試煉',weaponDungeon:'武器副本',duel:'鬥法',dungeon:'多人副本',raid:'團本',quest:'任務',meditation:'閉關',meditationCoop:'好友共修',dismantle:'分解',answer:'答題',enlightenment:'悟道',weaponEntry:'副本入場'};
+  const sourceLabels={trial:'問道試煉',weaponDungeon:'武器副本',duel:'鬥法',dungeon:'多人副本',raid:'團本',quest:'任務',meditation:'閉關',meditationCoop:'好友共修',dismantle:'分解',answer:'答題',enlightenment:'悟道',weaponEntry:'副本入場',weaponRefill:'副本券補發'};
   function invalidateOps(){opsSeq++;opsCache.clear();opsBusy.clear();}
   function renderEconomy(root,d){
     root.replaceChildren();root.append(note((d.truncated?'資料達查詢上限，僅為部分樣本。 ':'')+'資源流水只含已接入且提交成功的伺服器交易；未接入的來源不可視為零。資產為當下快照，不隨日期篩選改變。'));
@@ -395,7 +395,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     root.append(note('期間刊登 '+value(d.market.listed)+' 筆；同期間成交 '+value(d.market.soldFromListed)+' 筆；售出比例 '+ratio(d.market.sellThrough)+'。以儲存的刊登狀態為準，不等同商店購買率；D1 市集寫入目前停用。價格變動不是全面通膨率。'));
     balanceTable(root,'伺服器武器掉落觀測',['來源','觀測次數','掉落次數','觀測比例'],d.drops.map(r=>[sourceLabels[r.source],r.rolls,r.drops,ratio(r.rate)]));
     for(const r of d.drops)if(r.items.length)bars(root,(sourceLabels[r.source]||r.source)+'掉落武器',r.items.map(i=>({label:i.name,count:i.count})));
-    root.append(note('只含已記錄的獎勵機會（含保底及新手贈予），不等同設定機率。尚未接入的法寶抽取、商店購買、日補發與客戶端資源異動不推估。'));
+    root.append(note('只含已記錄的獎勵機會（含保底及新手贈予），不等同設定機率。已接入的副本券補發僅計實際保存的補發；尚未接入的法寶抽取、商店購買與客戶端資源異動不推估。'));
   }
   function renderSystem(root,d){
     root.replaceChildren();const p=d.process;
@@ -403,13 +403,14 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     const grid=node('div','apa-grid');root.append(grid);
     card(grid,'目前資料後端',d.backend,'僅伺服器判定');
     card(grid,'營運警示',value(p.alerts.length),'預設至少20筆樣本');
-    card(grid,'有效 Buffer 文件',value(d.buffer.active),'未過期 '+value(d.buffer.items)+' 題；不顯示題目');
+    card(grid,'有效 Buffer 文件',value(d.buffer.active),'未過期 '+value(d.buffer.items)+' 題；最多100份文件');
     card(grid,'程序記憶體',fmt(Math.round(p.memory.rss/1048576))+' MB','RSS；非玩家裝置記憶體');
     balanceTable(root,'API 服務效能',['功能','請求','5xx／失敗','4xx','中斷','平均ms','P95上界ms'],p.api.map(r=>[r.label,r.calls,r.failures,r.clientErrors,r.aborted,fmt(r.meanMs),fmt(r.p95Ms)]));
     balanceTable(root,'管理查詢資料庫樣本',['後端','查詢','失敗','平均ms','P95上界ms'],p.database.map(r=>[r.label,r.calls,r.failures,fmt(r.meanMs),fmt(r.p95Ms)]));
     balanceTable(root,'D1 Gateway 實際用量',['分類','呼叫','讀取列','寫入列','SQL敘述','錯誤','耗時ms'],Object.entries(p.d1.counters).filter(([k])=>k.startsWith('gateway')).map(([k,r])=>[k,r.calls,r.rowsRead,r.rowsWritten,r.statements,r.errors,r.ms]));
     root.append(note('D1 用量依 Gateway 回應 metadata；Firebase 目前僅計管理查詢樣本，非全站計費。'));
-    balanceTable(root,'AI 模型用量',['模型','嘗試','失敗','平均ms','Token樣本','輸入','輸出','思考','快取','總Token','實際成本'],p.ai.map(r=>[r.label,r.calls,r.failures,fmt(r.meanMs),r.tokenSamples,r.tokenSamples?r.input:'—',r.tokenSamples?r.output:'—',r.tokenSamples?r.thought:'—',r.tokenSamples?r.cached:'—',r.tokenSamples?r.totalTokens:'—','未接入帳單']));
+    balanceTable(root,'AI 模型用量',['模型','嘗試','失敗','平均ms','Token樣本','輸入','輸出','思考','快取','總Token','設定費率估算USD','實際成本'],p.ai.map(r=>[r.label,r.calls,r.failures,fmt(r.meanMs),r.tokenSamples,r.tokenSamples?r.input:'—',r.tokenSamples?r.output:'—',r.tokenSamples?r.thought:'—',r.tokenSamples?r.cached:'—',r.tokenSamples?r.totalTokens:'—',r.estimatedCostUsd==null?'—':r.estimatedCostUsd.toFixed(6),'未接入帳單']));
+    root.append(note('僅在伺服器設定費率且該模型每次嘗試皆有Token資料時估算；不含帳單折扣、搜尋、儲存或稅金。'));
     const o=d.operations.find(x=>x.kind==='generation');if(o)card(grid,'已辨識來源快取命中',ratio(o.cacheHitRate),'分母 '+value(o.cacheDenominator)+' 次');
     balanceTable(root,'裝置載入觀測（前端自報）',['瀏覽器','裝置','樣本','失敗','失敗率','平均載入ms'],d.devices.map(r=>[r.browser==='safari'?'Safari':'其他',r.kind,r.samples,r.failures,ratio(r.samples?100*r.failures/r.samples:null),fmt(r.meanMs)]));
     root.append(note('瀏覽器粗分類及載入時間為前端診斷，非可信績效數據；未登入或無法送出事件的故障未涵蓋。'));

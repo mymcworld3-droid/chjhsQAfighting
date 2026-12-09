@@ -217,7 +217,7 @@ async function recordDungeonPhase(db,uid,receipt,phase,now=new Date(),balance=nu
 }
 // Server-only immutable projection of an already guarded gameplay transaction.
 function writeVerifiedSample(tx,db,uid,receipt,mode,kind,result,atMs,balance=null,learning=null) {
-  if (!['trial','weaponDungeon','sparring','dungeon','duel','enlightenment','meditation'].includes(mode) ||
+  if (!['trial','weaponDungeon','sparring','dungeon','duel','enlightenment','meditation','tower','immortal'].includes(mode) ||
       !Number.isSafeInteger(atMs)||atMs<0 ||
       !(kind==='verified_answer'?typeof result==='boolean':(kind==='verified_battle'&&['win','loss','draw'].includes(result)||kind==='verified_exit'&&result==='exit'))) return;
   const at=new Date(atMs),id=crypto.createHash('sha256').update(JSON.stringify(['analytics-v2',kind,mode,uid,receipt])).digest('hex');
@@ -233,7 +233,7 @@ function overview({days,samples=[],accounts=null,now,range,truncated=false}) {
   const answers=observed.filter(e=>e.type==='verified_answer'&&typeof e.correct==='boolean'),battles=observed.filter(e=>e.type==='verified_battle');
   const presence=chosen.filter(d=>Number(d.presenceAtMs)>0);
   const modes=['solo','raid','duel','meditation'].map(key=>({key,answers:sum(chosen,key+'Answers')}));
-  const verifiedModes=['trial','weaponDungeon','sparring','dungeon','duel','enlightenment'].map(key=>({key,answers:answers.filter(e=>e.mode===key).length,battles:battles.filter(e=>e.mode===key).length}));
+  const verifiedModes=['trial','weaponDungeon','sparring','dungeon','duel','enlightenment','meditation','tower','immortal'].map(key=>({key,answers:answers.filter(e=>e.mode===key).length,battles:battles.filter(e=>e.mode===key).length}));
   const realms={};
   if(accounts!==null){
     const {PATH_REALMS,attainedPathScore}=require('./public/cultivation/quest-rules.js');
@@ -312,7 +312,7 @@ function buildReport({ visitors, players, days, events, now, range, truncated, s
       return { day, answers: entries.reduce((n, d) => n + (Number(d.answers) || 0), 0),
         failures: entries.reduce((n, d) => n + (Number(d.loadFailures) || 0), 0) };
     }),
-    recentEvents: events.slice(0, 25).map(e => ({
+    recentEvents: events.filter(e=>e.uid).slice(0, 25).map(e => ({
       day: e.day, type: e.type, mode: e.mode, ...(['battle_completed','verified_battle'].includes(e.type)?{outcome:e.outcome}:{}),
       player: crypto.createHash('sha256').update(String(e.uid || '')).digest('hex').slice(0, 8),
       at: e.at?.toDate?.()?.toISOString?.() || (e.at instanceof Date ? e.at.toISOString() : null)
@@ -396,9 +396,9 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
   app.post('/api/admin/player-analytics/system',route(async(req,res,a)=>{
     await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
     const now=Date.now(),today=dayOf(new Date(now)),from=plusDays(today,1-range),S=require('./system-analytics.cjs'),db=a.db;
-    const [e,b]=await Promise.all([S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get()),S.dbQuery(db,()=>db.collection('sparringQuestionBuffers').limit(2000).get())]);
+    const [e,b]=await Promise.all([S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get()),S.dbQuery(db,()=>db.collection('sparringQuestionBuffers').limit(100).get())]);
     const events=e.docs.map(x=>x.data()).filter(x=>x.day>=from&&x.day<=today);
-    res.json({from,to:today,truncated:e.size>=LIMIT||b.size>=2000,process:S.snapshot(),backend:db.isD1?'D1':'Firebase',devices:S.clientSummary(events),buffer:S.bufferSummary(b.docs.map(x=>x.data()),now),operations:require('./learning-analytics.cjs').operations(events)});
+    res.json({from,to:today,truncated:e.size>=LIMIT||b.size>=100,process:S.snapshot(),backend:db.isD1?'D1':'Firebase',devices:S.clientSummary(events),buffer:S.bufferSummary(b.docs.map(x=>x.data()),now),operations:require('./learning-analytics.cjs').operations(events)});
   }));
   app.post('/api/admin/player-analytics/learning',route(async(req,res,a)=>{
     await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');

@@ -221,6 +221,7 @@ async function act(db,uid,action,body={},now=Date.now()){
    if(q.scopeKey!==StudyScope.key(StudyScope.snapshot(user)))throw fail('出題範圍已變更，請同步戰場後重新取得題目');
    q.help=Math.max(count(q.help),Math.min(3,count(body.help)));
    const settled=settleQuestion(record,user,q,body.choice,now);granted=settled.granted;
+   require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,settled.logKey,'tower','verified_answer',settled.log.isCorrect,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
    tx.set(db.collection('exam_logs').doc(settled.logKey),settled.log);
    if(granted)tx.update(db.collection('users').doc(uid),granted.patch);
   }
