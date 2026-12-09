@@ -31,4 +31,8 @@ async function purgeOwnerBatch(db,uid,{pageSize=100}={}){
  });
  return {complete,removed};
 }
-module.exports={fenceRef,purgeOwnerBatch};
+async function requireAnalyticsCleanupComplete(tx,db,uid){
+ const mark=(await tx.get(fenceRef(db,uid))).data();
+ if(mark?.version!==1||mark.blocked!==true||mark.complete!==true)throw Object.assign(Error('Complete analytics cleanup before deleting the player'),{status:409,code:'failed-precondition'});
+}
+module.exports={fenceRef,purgeOwnerBatch,requireAnalyticsCleanupComplete};

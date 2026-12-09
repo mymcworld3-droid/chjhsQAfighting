@@ -111,7 +111,16 @@ test('D1 canonical account deletion cannot bypass cleanup once Beta persistence 
     assert.equal((await purgeOwnerBatch(db,'u1',{pageSize:1})).complete,false);
     await assert.rejects(executeCommit(db,input,ctx),e=>e.status===409);
     assert.equal((await purgeOwnerBatch(db,'u1',{pageSize:1})).complete,true);
+    const analytics=require('../analytics-privacy.cjs');
+    await db.doc('playerAnalyticsEvents/owner-event').set({uid:'u1'});
+    await db.doc('playerAnalyticsEvents/other-event').set({uid:'u2'});
+    await assert.rejects(executeCommit(db,input,ctx),e=>e.status===409);
+    await assert.rejects(executeCommit(db,input,{...ctx,betaStorageRequired:false}),e=>e.status===409);
+    assert.equal((await analytics.purgeOwnerBatch(db,'u1',{pageSize:1})).complete,false);
+    await assert.rejects(executeCommit(db,input,ctx),e=>e.status===409);
+    assert.equal((await analytics.purgeOwnerBatch(db,'u1',{pageSize:1})).complete,true);
     await executeCommit(db,input,ctx);
+    assert.equal((await db.doc('playerAnalyticsEvents/other-event').get()).exists,true);
     assert.equal((await db.doc('users/u1').get()).exists,false);
     assert.ok((await db.doc('users/u2').get()).exists);
   }finally{sql.close();}
