@@ -50,7 +50,7 @@ test('path title, atlas and refresh share one heading row without a stray tab co
 test('task and home progress claims show queued modals only for confirmed server awards',async()=>{
  const vm=require('node:vm');
  const reward={gold:120,weaponDungeonTicket:1},serverReward={gold:80,weaponDungeonTicket:1};
- async function run(kind,{awarded=true,fail=false,stale=false,home=false,supplemental=false}={}){
+ async function run(kind,{awarded=true,fail=false,stale=false,epochChanged=false,home=false,supplemental=false}={}){
   let uid='u1',resolveRequest;
   const calls=[],data={stats:{gold:7,totalScore:0}};
   const q={id:'mission',title:'初戰靈獸',claimable:true,complete:true,reward,supplemental};
@@ -59,7 +59,8 @@ test('task and home progress claims show queued modals only for confirmed server
   const context=vm.createContext({
    busy:false,snapshot,serverSnapshot:snapshot,pendingClaims:pending,
    claimKey:(k,q,p)=>JSON.stringify([k,q.id,p,!!q.supplemental]),
-   projectClaims(){},dirty:false,loadError:'',applyingReward:false,
+   projectClaims(){},dirty:false,loadError:'',applyingReward:false,revision:0,accountEpoch:0,confirmedRevision:0,
+   acceptSnapshot(value,revision){this.serverSnapshot=value;this.confirmedRevision=revision;},
    reconcileAccount:()=>uid,getMainUser:()=>({uid}),
    render(){},visible:()=>false,refresh(){},pathVisible:()=>!home&&kind==='path',
    status:(...args)=>calls.push(['status',...args]),rewardText:r=>String(r.gold),
@@ -67,7 +68,7 @@ test('task and home progress claims show queued modals only for confirmed server
    window:{XianxiaQuestRules:{dateKey:()=>snapshot.date,weekKey:()=>snapshot.weeklyKey},
      getCurrentUserData:()=>data,dispatchEvent(){}},
    CustomEvent:class{},console,
-   request:(path,body)=>{calls.push(['request',path,body]);return new Promise((resolve,reject)=>{resolveRequest=()=>{if(stale)uid='u2';if(fail)reject(Error('未入帳'));else resolve({awarded,reward:awarded?serverReward:null,balances:{gold:87,totalScore:0},materials:{},quests:snapshot});};});},
+   request:(path,body)=>{calls.push(['request',path,body]);return new Promise((resolve,reject)=>{resolveRequest=()=>{if(stale)uid='u2';if(epochChanged)context.accountEpoch+=2;if(fail)reject(Error('未入帳'));else resolve({awarded,reward:awarded?serverReward:null,balances:{gold:87,totalScore:0},materials:{},quests:snapshot});};});},
    QARewardPresentation:{showQueued:options=>{calls.push(['modal',options]);return true;},celebrate:options=>calls.push(['sound',options])}
   });
   const begin=ui.indexOf('  function claim(q, kind)'),end=ui.indexOf('  function go(',begin);
@@ -94,10 +95,10 @@ test('task and home progress claims show queued modals only for confirmed server
   assert.equal(calls.some(c=>c[0]==='sound'),false);
   assert.equal(calls.some(c=>c[0]==='status'&&c[4]==='claimed'),true);
  }
- for(const opt of [{awarded:false},{fail:true},{stale:true}]){
+ for(const opt of [{awarded:false},{fail:true},{stale:true},{epochChanged:true}]){
   const {calls,data}=await run('path',opt);
   assert.equal(calls.some(c=>['modal','inline','sound'].includes(c[0])),false);
-  if(opt.fail||opt.stale)assert.equal(data.stats.gold,7);
+  if(opt.fail||opt.stale||opt.epochChanged)assert.equal(data.stats.gold,7);
   if(opt.fail)assert.equal(calls.at(-1)[4],'unconfirmed');
  }
  for(const kind of ['daily','commission','weekly']){

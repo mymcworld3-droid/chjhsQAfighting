@@ -234,7 +234,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       <div class="path-stage-detail">
       <section class="path-stage-summary" aria-label="${esc(group.name)}階段">
         <div class="path-stage-aura" aria-hidden="true"></div>${badge(group,true)}
-        <h2>${esc(group.name)}</h2><span class="path-stage-status is-${state(group)}">${group.locked?'尚未突破此境界':group.id===activeId?(next?.ready?'突破條件已達成':'當前仙道階段'):group.done?'此階段條件已達成':'後續仙道階段'}</span>
+        <h2>${esc(group.name)}</h2><span class="path-stage-status is-${state(group)}">${group.locked?'尚未突破此境界':group.id===activeId?(promotionReady()?'突破條件已達成':guidance().kind==='unknown'?'同步晉升條件中':'當前仙道階段'):group.done?'此階段條件已達成':'後續仙道階段'}</span>
         <div class="path-unlocks"><h3>此境界解鎖玩法</h3><div class="path-unlock-grid">${unlockMarkup}</div>${introMarkup}${reserveMarkup}</div>${promotionMarkup}
       </section>
       <section class="path-stage-tasks" aria-label="階段任務"><header><h3>${esc(group.name)} · 修行任務</h3><small>${s.pathCompleted??s.pathIndex} / ${s.pathTotal} 全程領獎進度</small></header>${rows}
@@ -397,7 +397,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
         status('已獲得 '+rewardText(reward)+'。',reward,'。','claimed');
         const presentation=globalThis.QARewardPresentation;
         const options={uid,receiptId:JSON.stringify(['quest',kind,q.id,period,!!q.supplemental]),
-          reward,important:false,isCurrent:()=>getMainUser()?.uid===uid};
+          reward,important:false,isCurrent:()=>getMainUser()?.uid===uid&&accountEpoch===startedEpoch};
         try{
           // All manual claims, including the home 今日進度 shortcut, share the queued receipt.
           const kicker=({path:'仙道任務',daily:'日常任務',weekly:'每週任務',commission:'宗門委託'})[kind]||'修行任務';
@@ -407,7 +407,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
         }catch(error){console.warn('[Quest] reward presentation unavailable:',error);}
       }else status('獎勵已領取，已同步最新資料。',null,'','claimed');
     }catch(e){
-      if(getMainUser()?.uid===uid&&pendingClaims.get(key)===job){
+      if(getMainUser()?.uid===uid&&accountEpoch===startedEpoch&&pendingClaims.get(key)===job){
         pendingClaims.delete(key);projectClaims();
         loadError=e.message||'任務領獎失敗';dirty=true;confirmedRevision=-1;
         status(loadError+'，請重試。',null,'','unconfirmed');
