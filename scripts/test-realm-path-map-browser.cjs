@@ -3,12 +3,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webki
 (async()=>{const b=await (process.env.REALM_BROWSER==='webkit'?webkit:chromium).launch({headless:true});
 try{const page=await b.newPage();
 const css=fs.readFileSync('public/styles/quest-system.css','utf8');
-await page.setContent('<style>'+css+' body{margin:0}#page-path{height:100dvh} .path-journey{height:100%;width:100%}</style><main id="page-path"><div class="path-journey"><nav class="path-stage-rail path-island-map">'+Array.from({length:10},(_,i)=>'<button class="path-stage-node" aria-pressed="'+(i===5)+'"><span class="path-island"><span class="path-emblem"></span><svg viewBox="0 0 100 42"><path d="M2 10L50 0 98 13 57 41Z"/></svg></span><span>境界 '+i+'</span><small>任務</small></button>').join('')+'</nav><div class="path-stage-detail"><section class="path-stage-summary"><h2>當前境界</h2><div class="path-promotion"><button data-path-promote>晉升</button></div></section><section class="path-stage-tasks">'+Array.from({length:8},(_,i)=>'<article class="path-task"><h4>任務 '+i+'</h4><button>前往</button></article>').join('')+'</section></div></div></main>');
+await page.setContent('<style>'+css+' body{margin:0}#page-path{height:100dvh} .path-journey{height:100%;width:100%}</style><main id="page-path"><div class="path-journey"><nav class="path-stage-rail path-realm-rail">'+Array.from({length:10},(_,i)=>'<button class="path-stage-node" aria-pressed="'+(i===5)+'"><span class="path-emblem"></span><span>境界 '+i+'</span><small>任務</small></button>').join('')+'</nav><div class="path-stage-detail"><section class="path-stage-summary"><h2>當前境界</h2><div class="path-promotion"><button data-path-promote>晉升</button></div></section><section class="path-stage-tasks">'+Array.from({length:8},(_,i)=>'<article class="path-task"><h4>任務 '+i+'</h4><button>前往</button></article>').join('')+'</section></div></div></main>');
 for(const [width,height] of [[320,568],[390,844],[768,1024],[667,375],[1440,900]]){
  await page.setViewportSize({width,height});
- const map=page.locator('.path-island-map'),n=await map.evaluate(e=>({x:e.scrollWidth-e.clientWidth,y:e.scrollHeight-e.clientHeight,ox:getComputedStyle(e).overflowX,oy:getComputedStyle(e).overflowY,dash:getComputedStyle(e.firstElementChild,'::after').borderTopStyle,verticalDash:getComputedStyle(e.firstElementChild,'::after').borderLeftStyle}));
- if(width<height){assert.ok(n.y>0&&n.oy==='auto'&&n.verticalDash==='dashed');}else{assert.equal(n.ox,'auto');assert.equal(n.dash,'dashed');if(width<900)assert.ok(n.x>0);}
+ const map=page.locator('.path-realm-rail'),n=await map.evaluate(e=>({x:e.scrollWidth-e.clientWidth,y:e.scrollHeight-e.clientHeight,ox:getComputedStyle(e).overflowX,oy:getComputedStyle(e).overflowY,dash:getComputedStyle(e.firstElementChild,'::after').borderTopStyle,verticalDash:getComputedStyle(e.firstElementChild,'::after').borderLeftStyle}));
+ if(width<height){assert.ok(n.x>0&&n.ox==='auto'&&n.oy==='hidden'&&n.dash==='dashed');assert.ok(n.y<=1);}else{assert.equal(n.oy,'auto');assert.equal(n.ox,'hidden');assert.equal(n.verticalDash,'dashed');assert.ok(n.x<=1);if(height<500)assert.ok(n.y>0);}
+ assert.equal(await map.locator('.path-island').count(),0);
+ const first=await map.locator('.path-stage-node').first().boundingBox(),second=await map.locator('.path-stage-node').nth(1).boundingBox();
+ if(width<height){assert.ok(second.x>=first.x+first.width&&Math.abs(second.y-first.y)<1);}else{assert.ok(second.y>=first.y+first.height&&Math.abs(second.x-first.x)<1);}
  const target=map.locator('[aria-pressed="true"]');await target.scrollIntoViewIfNeeded();assert.ok(await target.isVisible());
+ const last=map.locator('.path-stage-node').last();await last.scrollIntoViewIfNeeded();assert.ok(await last.isVisible());
+ assert.ok(await last.evaluate(e=>{const a=e.getBoundingClientRect(),v=e.parentElement.getBoundingClientRect();return a.left>=v.left-1&&a.right<=v.right+1&&a.top>=v.top-1&&a.bottom<=v.bottom+1;}),'last realm fully reachable');
  await page.locator('[data-path-promote]').scrollIntoViewIfNeeded();assert.ok(await page.locator('[data-path-promote]').isVisible());
 }
 const f=fs.readFileSync('public/cultivation/realm-breakthrough-feedback.js','utf8');
@@ -24,5 +29,5 @@ const overlay=page.locator('#realm-breakthrough-feedback');await overlay.waitFor
 await page.evaluate(()=>{window.owner='b';window.dispatchEvent(new Event('xiuxian:stats-updated'));});await overlay.waitFor({state:'detached'});
 await page.evaluate(()=>{window.owner='a';window.dispatchEvent(new Event('xiuxian:stats-updated'));window.showPathRealmPromotion('path-foundation','path-golden',{uid:'a'});});
 assert.equal(await overlay.count(),0,'same receipt cannot replay after account switch');
-console.log('Island map orientation and manual promotion receipt guards passed.');
+console.log('Realm emblem rail orientation and manual promotion receipt guards passed.');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

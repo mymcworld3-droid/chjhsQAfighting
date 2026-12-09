@@ -290,7 +290,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const gate=guidance(),missing=gate.missingTasks||[];
     const missingMarkup=gate.kind==='unknown'?'<small>正在確認晉升條件</small>':missing.filter(row=>row.metric!=='score').map(row=>`<button type="button" class="path-task-jump" data-path-task-jump="${esc(row.id)}" ${actionablePathTasks().some(t=>t.id===row.id)?'':'disabled'}>○ ${esc(row.title)}</button>`).join('');
     const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 本階段任務 ${group.completed} / ${group.rows.length}</small><button type="button" class="${promotionReady()&&next.ready?'path-promotion-ready':''}" data-path-promote="${esc(next.id)}" ${!promotionReady()||busy||pendingClaims.size?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}<div class="path-promotion-checks">${missingMarkup}</div>${earlierMarkup}</div>`:'';
-    const rail=groups.map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" ${g.id===activeId?'aria-current="step"':''} aria-label="${esc(g.name)}，${g.completed}/${g.rows.length} 項達標"><span class="path-island">${badge(g)}<svg viewBox="0 0 100 42" aria-hidden="true"><path d="M2 10L22 2 53 5 82 1 98 13 73 24 57 41 43 29 24 25Z" fill="#665641"/><path d="M2 10L22 2 53 5 82 1 98 13 73 19 36 19Z" fill="#829077"/><path d="M23 19L43 29 57 41 52 21 73 24" fill="#382d25" opacity=".6"/></svg></span><span>${esc(g.name)}</span><small>${g.id===activeId?'當前境界':g.locked?'未解鎖':g.completed+'/'+g.rows.length+' 達標'}</small></button>`).join('');
+    const rail=groups.map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" ${g.id===activeId?'aria-current="step"':''} aria-label="${esc(g.name)}，${g.completed}/${g.rows.length} 項達標">${badge(g)}<span>${esc(g.name)}</span><small>${g.id===activeId?'當前境界':g.locked?'未解鎖':g.completed+'/'+g.rows.length+' 達標'}</small></button>`).join('');
     const rows=[...group.rows].sort((a,b)=>Number(a.complete||a.claimed)-Number(b.complete||b.claimed)||Number(a.locked)-Number(b.locked)).map(q=>{
       const locked=q.locked;
       const routeLabels={solo:'前往自由問道',trial:'前往問道試煉',weaponTraining:'前往武器修煉',weaponDungeon:'前往武器副本'};
@@ -302,7 +302,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
         <div class="path-task-rewards">${rewardMarkup(q.reward)}</div></div>
         <button class="path-task-action${q.claimable?' is-claim':''}" type="button" data-quest-kind="path" data-quest-id="${esc(q.id)}" ${q.claimed||locked||(q.complete&&!q.claimable)?'disabled':''}>${q.claimed?'<i class="fa-solid fa-check" aria-hidden="true"></i> ':locked?'<i class="fa-solid fa-lock" aria-hidden="true"></i> ':''}${label}</button></article>`;
     }).join('');
-    return `<div class="path-journey"><nav class="path-stage-rail path-island-map" aria-label="仙道境界進程">${rail}</nav>
+    return `<div class="path-journey"><nav class="path-stage-rail path-realm-rail" aria-label="仙道境界進程">${rail}</nav>
       <div class="path-stage-detail">
       <section class="path-stage-summary" aria-label="${esc(group.name)}階段">
         <div class="path-stage-aura" aria-hidden="true"></div>${badge(group,true)}

@@ -29,11 +29,13 @@ test('realm summary shows unlocks directly below the stage status without duplic
  assert.match(ui,/class="path-stage-status[^\n]*\n\s*<div class="path-unlocks">/);
 });
 
-test('portrait island rail scrolls vertically, landscape scrolls horizontally, detail remains reachable',()=>{
+test('portrait realm rail scrolls horizontally, landscape scrolls vertically, detail remains reachable',()=>{
  const css=read('public/styles/quest-system.css');
  assert.match(ui,/class="path-stage-detail"/);
- assert.match(css,/\.path-stage-rail\.path-island-map\{[^}]*overflow-x:auto;overflow-y:hidden/);
- assert.match(css,/\.path-stage-rail\.path-island-map\{flex-direction:column;[^}]*overflow-y:auto;overflow-x:hidden/);
+ assert.doesNotMatch(ui,/class="path-island"|path-island-map/);
+ assert.match(ui,/\$\{badge\(g\)\}<span>/);
+ assert.match(css,/\.path-stage-rail\.path-realm-rail\{[^}]*flex-direction:column;[^}]*overflow-y:auto;overflow-x:hidden/);
+ assert.match(css,/\.path-stage-rail\.path-realm-rail\{[^}]*flex-direction:row;[^}]*overflow-x:auto;overflow-y:hidden/);
  assert.match(css,/\.path-stage-detail\{display:flex;flex-direction:column;overflow-y:auto/);
  assert.match(ui,/rail\.scrollLeft\+=a\.left-b\.left/);
  assert.match(ui,/rail\.scrollTop\+=a\.top-b\.top/);
