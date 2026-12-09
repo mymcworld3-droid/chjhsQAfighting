@@ -81,7 +81,10 @@ module.exports=async function({make,db,rooms,assert,path,output}){
       await v.locator(lobby+' [data-sp-tab="history"]').click();
       await v.locator(lobby+' [data-sp-outcome="'+outcome+'"]').waitFor();
     }
-    assert.deepEqual([...db.records].filter(([k])=>!k.startsWith('sparring')),permanent);
+    const analytics=[...db.records].filter(([k])=>k.startsWith('playerAnalyticsEvents/'));
+    assert.equal(analytics.length,2,'one verified battle event per participant');
+    assert.deepEqual(analytics.map(([,e])=>[e.uid,e.type,e.mode,e.outcome]).sort(),[['u1','verified_battle','sparring','win'],['u2','verified_battle','sparring','loss']]);
+    assert.deepEqual([...db.records].filter(([k])=>!k.startsWith('sparring')&&!k.startsWith('playerAnalyticsEvents/')),permanent);
     console.log('B20 zero-score no-weapon novice preview: lobby, join, ready, combat, win/loss, return and history passed on two mobile orientations');
   }finally{
     await x.page.context().close();await y.page.context().close();

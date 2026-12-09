@@ -28,3 +28,7 @@ jobs:
       - run: node scripts/test-weapon-dungeons-browser.cjs
         env:
           BATTLE_BROWSER_ENGINE: ${{ matrix.engine }}
+      - run: node scripts/test-weapon-dungeons-browser.cjs /tmp/vine-forest-browser
+        env:
+          BATTLE_BROWSER_ENGINE: ${{ matrix.engine }}
+          VINE_FOREST_ACCEPTANCE: '1'

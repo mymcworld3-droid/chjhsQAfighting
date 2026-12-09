@@ -5,7 +5,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
 const express=require('express'),playwright=require('playwright');
 const register=require('../tactical-combat-api.cjs'),API=register.__test;
 const M=require('../public/cultivation/manual-rules.js'),R=require('../public/cultivation/tactical-rules.js');
-const Rewards=require('../weapon-dungeon-rewards.cjs');
+const Rewards=require('../weapon-dungeon-rewards.cjs'),W=require('../public/cultivation/weapon-dungeon-rules.js');
+const forestOnly=process.env.VINE_FOREST_ACCEPTANCE==='1';
 const Receipt=require('../solo-question-receipt.cjs'),{database}=require('../tests/helpers/tactical-db.cjs');
 const output=path.resolve(process.argv[2]||'/tmp/weapon-dungeon-browser');fs.mkdirSync(output,{recursive:true});
 async function main(){
@@ -13,6 +14,13 @@ async function main(){
  db.records.get('users/u1').stats.totalScore=20;
  db.records.set(API.MANUALS+'/u1',M.weaponize({books:{'body-rock':{exp:1080},'sword-wind':{exp:0}},weaponIds:['body-rock','sword-wind']}));
  const ordinary=await API.start(db,'u1',{mode:'pve'});
+ if(forestOnly){
+  const player=db.records.get(API.PLAYERS+'/u1'),progress=W.progress(null,Date.now());
+  W.recordClear(progress,W.ID,0);W.recordClear(progress,W.WILD_ID,0);
+  player.weaponDungeonV1=progress;
+ }
+ // Isolated fixture uses HTTP, without importing Firebase or connecting to a real database.
+ app.get('/data-store.js',(_,res)=>res.type('text/javascript').send('export const gameRealtimeEnabled=false;'));
  db.records.get(API.PLAYERS+'/u1').bestiary={version:1,seen:Array.from({length:20},(_,i)=>i)};
  app.get('/cultivation/data/project-repository.js',(_,res)=>res.type('text/javascript').send(
   "export const getMainUser=()=>({uid:'u1'});export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{...init.headers,'Content-Type':'application/json'}});"));
@@ -26,7 +34,7 @@ async function main(){
  }catch(e){res.status(e.status||500).json({error:e.message});}});
  let menuReads=0;
  app.use('/api/tactical/weapon-dungeons',(_req,_res,next)=>{menuReads++;setTimeout(next,250);});
- register(app,{resolve:()=>({db}),verify:async()=> 'u1'});
+ register(app,{resolve:()=>({db}),verify:async()=> 'u1',allowHiddenWeaponDungeons:forestOnly});
  app.get('/test',(_,res)=>res.type('html').send(`<!doctype html><html><head>
   <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/styles/gameplay-page.css">
   <style>body{margin:0;background:#14251e;color:#ede5cf}#fixture-study{position:fixed;inset:0;z-index:1000;background:#14251e;padding:20px}button{min-height:32px}</style></head>
@@ -51,6 +59,54 @@ async function main(){
   page=await browser.newPage({viewport:{width:393,height:852}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:'+server.address().port+'/test');
   await page.waitForFunction(()=>typeof window.preloadWeaponDungeons==='function');
+  if(forestOnly){
+   const read=()=>API.state(db,'u1',Date.now(),'weapon-dungeon'),progress=()=>API.weaponDungeonState(db,'u1',Date.now(),{allowHidden:true});
+   await page.evaluate(()=>window.preloadWeaponDungeons());
+   await page.locator('#gameplay-weapon-dungeon-entry').click();
+   const forest=page.locator('[data-atlas-dungeon="vine-forest"]');await forest.waitFor();
+   assert.equal(await page.locator('[data-atlas-dungeon]').count(),3);
+   await forest.click();await page.locator('[data-wd-difficulty="0"]').waitFor();
+   assert.match(await page.locator('[data-wd-preview]').textContent(),/僅弓類/);
+   assert.equal(await page.locator('[data-wd-difficulty]').count(),6);
+   assert.equal(await page.locator('[data-wd-difficulty="1"]').getAttribute('data-qy-difficulty'),'locked');
+   const imagePresent=fs.existsSync(path.join(__dirname,'../public/assets/dungeons/vine-forest.png'));
+   if(imagePresent)assert.equal(await page.locator('.wd-island').getAttribute('src'),'/assets/dungeons/vine-forest.png');
+   else console.warn('RELEASE BLOCKED: official forest image is not committed; development UI tests the existing fallback only.');
+   await page.waitForFunction(()=>{const im=document.querySelector('.wd-island');return im?.complete&&im.naturalWidth>0;});
+   for(const viewport of [{width:320,height:568},{width:393,height:852},{width:844,height:390},{width:768,height:1024},{width:1280,height:720}]){
+    await page.setViewportSize(viewport);assert(await page.locator('#weapon-dungeons-panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.locator('[data-wd-enter]').scrollIntoViewIfNeeded();assert(await page.locator('[data-wd-enter]').isVisible());
+   }
+   await page.setViewportSize({width:393,height:852});await page.locator('[data-wd-enter]').click();
+   await page.locator('#tactical-combat canvas').waitFor();await page.waitForFunction(()=>document.querySelector('[data-objective]')?.textContent.includes('妖藤密林'));
+   const room=await read();assert.equal(room.weaponDungeon.id,W.VINE_ID);assert.equal(room.width,11);assert.equal(room.height,15);assert.equal((await progress()).tickets,2);
+   for(const viewport of [{width:320,height:568},{width:844,height:390},{width:393,height:852}]){
+    await page.setViewportSize(viewport);
+    await page.waitForFunction(()=>{const c=document.querySelector('#tactical-combat canvas');return c?.width>0&&c?.height>0&&c.dataset.forestQuality==='compact';});
+    await page.screenshot({path:path.join(output,'forest-battle-'+viewport.width+'.png')});
+   }
+   await page.locator('[data-close]').click();await page.evaluate(()=>window.openWeaponDungeons());
+   await page.locator('[data-atlas-resume]').waitFor();await page.locator('[data-atlas-resume]').click();
+   await page.locator('#tactical-combat canvas').waitFor();await page.locator('.wd-portal').waitFor({state:'detached'});
+   assert.equal((await read()).id,room.id);assert.equal((await progress()).tickets,2);
+   // A full reload simulates loss of the frontend session, not a new dungeon.
+   await page.reload();await page.waitForFunction(()=>typeof window.preloadWeaponDungeons==='function');
+   await page.evaluate(()=>window.openWeaponDungeons());await page.locator('[data-atlas-resume]').waitFor();await page.locator('[data-atlas-resume]').click();
+   await page.locator('#tactical-combat canvas').waitFor();await page.locator('.wd-portal').waitFor({state:'detached'});
+   assert.equal((await read()).id,room.id);assert.equal((await progress()).tickets,2);
+   const raw=db.records.get(API.ROOMS+'/'+room.id),lord=raw.actors.find(a=>a.weaponDungeonLord);
+   raw.blocks=[];Object.assign(raw.actors[0],{x:lord.x,y:lord.y+2,stamina:10});lord.hp=1;R.prepareIntents(raw);
+   const cmd={roomId:room.id,type:'manual',skillId:'rock-fist',x:lord.x,y:lord.y+1,revision:raw.revision,requestId:'forest-browser-final-blow'};
+   const win=await API.command(db,'u1',cmd,Date.now());assert.equal(win.weaponDungeonResult.cleared,true);
+   const inventory=structuredClone(db.records.get(API.MANUALS+'/u1'));
+   assert.deepEqual((await API.command(db,'u1',cmd,Date.now())).weaponDungeonResult,win.weaponDungeonResult);
+   assert.deepEqual(db.records.get(API.MANUALS+'/u1'),inventory);assert.equal((await progress()).tickets,2);
+   await page.waitForFunction(()=>document.querySelector('[data-sync]')?.disabled===false);
+   await page.evaluate(()=>document.querySelector('[data-sync]').click());await page.locator('[data-wd-result="cleared"]').waitFor();
+   assert.match(await page.locator('.tc-dialog').textContent(),/已擊敗妖藤菁英/);
+   assert.deepEqual(errors,[]);console.log('Forest development browser: responsive selector, start, resume, full reload, settlement and replay passed '+engine);
+   return;
+  }
   // Loading begins before any click. Repeated preloads share one request.
   const warmed=await page.evaluate(()=>Promise.all([window.preloadWeaponDungeons(),window.preloadWeaponDungeons()]));
   assert.equal(warmed[0].tickets,3);assert.deepEqual(warmed[0],warmed[1]);
@@ -301,7 +357,7 @@ async function main(){
    assert.deepEqual(wildErrors,[]);
   }finally{await wildPage.close();}
   console.log('Public Beast Wilds verified: locked tier rejected, public atlas and 11x15 battlefield, shared ticket consumed once.');
- }catch(error){if(page)console.error('Dungeon browser diagnostic',await page.evaluate(()=>({notice:document.querySelector('[data-notice]')?.textContent,modal:document.querySelector('[data-modal]')?.textContent,portal:!!document.querySelector('.wd-portal'),syncDisabled:document.querySelector('[data-sync]')?.disabled})).catch(()=>null));if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});throw error;}
+ }catch(error){if(page)console.error('Dungeon browser diagnostic',await page.evaluate(()=>({notice:document.querySelector('[data-notice]')?.textContent,modal:document.querySelector('[data-modal]')?.textContent,portal:!!document.querySelector('.wd-portal'),syncDisabled:document.querySelector('[data-sync]')?.disabled,entryError:document.querySelector('.wd-message')?.textContent})).catch(()=>null));if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});throw error;}
  finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
