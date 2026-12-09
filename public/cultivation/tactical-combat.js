@@ -291,6 +291,7 @@ function syncEquippedAttack(hero=myActor()){
   return skills;
 }
 const myAction=()=>!shenEncounter&&!state?.moyuanPending&&(!moyuanEncounter||(!modalOpen&&moyuanEncounter.controller?.live()))&&state?.status==='active'&&(isRealtimeSparring()?Date.now()+clockOffset<state.deadlineMs&&myActor()?.hp>0:state.turnUid===uid&&(!state.quizRound||state.phase==='action'));
+const canAdminCharge=()=>localUser().isAdmin===true&&state?.mode==='pve'&&!state.quizRound&&!isSparring()&&!isDemonDomain()&&!moyuanEncounter&&!shenEncounter&&!state.moyuanPending&&!state.moyuanQuizOnly;
 function canQuestion(){if(shenEncounter)return false;if(moyuanEncounter)return !modalOpen&&!!moyuanEncounter.controller?.live()&&myActor()?.questions<R.LIMITS.questions;if(state?.sparringRealtime||state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
 
 async function api(path,body,signal){
@@ -1356,18 +1357,18 @@ function paint({preserveModal=false}={}){
       objective.type==='story'?`討伐 · 剩餘 ${living} 隻靈獸`:
       objective.type==='escape'?'絕境求生 · 盡力抵抗獸群':
       objective.type==='boss'?'首領 · 擊敗大型靈獸':`討伐 · 剩餘 ${living} 隻靈獸`;
-    objectiveNode.textContent=objective.completed&&objective.type!=='escape'&&!state.weaponDungeon&&!me.answered?'目標完成 · 請先作答一題':text;
+    objectiveNode.textContent=objective.completed&&objective.type!=='escape'&&!state.weaponDungeon&&!me.answered&&!me.adminCharges?'目標完成 · 請先作答一題':text;
   }
   $('[data-actors]').innerHTML=state.actors.map(a=>`<div class="tc-actor ${a.uid===uid?'is-self':''} ${a.hp<=0?'is-down':''}" aria-label="${esc(a.name)}，生命 ${a.hp} / ${a.maxHp}"><div><b>${esc(a.name)}</b><span>${globalThis.QABattlePresentation.health(a).text}</span></div>${globalThis.QABattlePresentation.healthMarkup(a)}${a.bot&&!isDemonDomain()?`<small>${Manuals.realmForStage(a.level).name}境 · 功法 +${Manuals.expForBeast(a.level)} EXP</small>`:''}${a.shield||a.slow?`<small>${[a.shield?'護盾 '+a.shield:'',a.slow?'緩速':''].filter(Boolean).join(' · ')}</small>`:''}</div>`).join('');
   $('[data-combat-info]').innerHTML=isDemonDomain()?'':state.actors.filter(a=>a.hp>0&&a.intent).map(a=>'<p><b>'+esc(a.name)+'</b><span>'+esc(a.intent.text)+'</span></p>').join('');
   $('[data-stamina]').innerHTML=`<b>體力 <strong>${me.stamina}</strong><span> / ${R.LIMITS.stamina}</span></b><div>${Array.from({length:10},(_,i)=>`<i class="${i<me.stamina?'filled':''}"></i>`).join('')}</div><small>${(isDemonDomain()||isRealtimeSparring())?'每秒 +1 體力':`出手 ${me.attacks}/${R.attackLimit(me)}`}</small>`;
   if(root.classList.contains('tc-quarter-layout')){
     const amount=Math.max(0,Math.min(R.LIMITS.stamina,me.stamina));
-    updateResourceOrb($('.tc-quarter-energy'),{value:amount,maximum:R.LIMITS.stamina,label:(isDemonDomain()||isRealtimeSparring())?'每秒 +1 體力':state.mode==='pvp'?`雙方答題（${me.questions}/${R.LIMITS.questions}）`:`答題充能（${me.questions}/${R.LIMITS.questions}）`});
+    updateResourceOrb($('.tc-quarter-energy'),{value:amount,maximum:R.LIMITS.stamina,label:(isDemonDomain()||isRealtimeSparring())?'每秒 +1 體力':state.mode==='pvp'?`雙方答題（${me.questions}/${R.LIMITS.questions}）`:`${canAdminCharge()?'自動充能':'答題充能'}（${me.questions}/${R.LIMITS.questions}）`});
     const quizButton=$('[data-quiz]');
     quizButton.title=isDemonDomain()?'每秒自動回復 1 點體力':`本回合充能 ${me.questions} / ${R.LIMITS.questions} 次`;
-    quizButton.setAttribute('aria-label',isDemonDomain()?`自動回復體力，目前 ${amount} / ${R.LIMITS.stamina}`:state.mode==='pvp'?`雙方限時答題，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}`:`答題充能，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}，答對增加 4，答錯增加 1`);
-  }else $('[data-quiz]').textContent=canQuestion()?`答題 ${me.questions}/2`:state.quizRound&&me.questions>=2?'答題完成':myTurn?'無法再答題':'等待對手';
+    quizButton.setAttribute('aria-label',isDemonDomain()?`自動回復體力，目前 ${amount} / ${R.LIMITS.stamina}`:state.mode==='pvp'?`雙方限時答題，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}`:canAdminCharge()?`自動充能，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}，直接增加 4 點體力`:`答題充能，${quizButton.title}，目前能量 ${amount} / ${R.LIMITS.stamina}，答對增加 4，答錯增加 1`);
+  }else $('[data-quiz]').textContent=canQuestion()?`${canAdminCharge()?'自動充能':'答題'} ${me.questions}/2`:state.quizRound&&me.questions>=2?'答題完成':myTurn?'無法再答題':'等待對手';
   $('[data-log]').innerHTML=state.events.slice(-5).map(e=>`<p class="is-${esc(e.type)}">${esc(e.text)}</p>`).join('');
   // Scene-specific warmup: only current players, objective art and the
   // actively equipped weapons. No six-weapon/whole-game asset sweep.
@@ -1412,7 +1413,7 @@ function updateControls(){
     const ready=!quizButton.disabled&&!modalOpen;
     quizButton.classList.toggle('is-charge-ready',ready);
     quizButton.setAttribute('aria-description',isDemonDomain()?'每秒自動回復 1 點，無須答題':ready?
-      '可以答題充能，按下開始答題':'目前無法答題充能');
+      (canAdminCharge()?'按下直接充能，無須答題':'可以答題充能，按下開始答題'):'目前無法充能');
   }
   $('[data-guard]').disabled=!mine||locked||me.attacks>=R.attackLimit(me);
   $('[data-end]').disabled=!mine||locked;
@@ -2052,6 +2053,7 @@ async function question(){
   if(moyuanEncounter){const session=moyuanEncounter;if(!canQuestion()||busy)return;if(!window.QATrialQuestion||localUser()?.gameSettings?.sourceMode==='adaptive')showModal('<h2>正在取得題目…</h2>'+globalThis.QAQuestionPresentation.learningStatusMarkup('preparing','正在準備本回合的充能題目。'),{quiz:true});try{await session.controller.question();}finally{if(moyuanEncounter===session&&modalOpen)hideModal();if(moyuanEncounter===session)updateControls();}return;}
   if(isSparring())return showSparringQuestion();
   if(!state||busy||root.hidden||!canQuestion()||renderer?.isAnimating&&!modalOpen)return;
+  if(canAdminCharge()){if(!modalOpen)await send({type:'admin-charge'});return;}
   const adaptivePve=state.mode==='pve'&&localUser()?.gameSettings?.sourceMode==='adaptive';
   if(state.mode==='pve'&&!adaptivePve)return soloBattleQuestion();
   const e=epoch,account=uid,roomId=state.id;

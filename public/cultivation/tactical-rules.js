@@ -989,7 +989,7 @@
         else if(o.type==='defense'||o.type==='escape')o.completed=o.completedRounds>=o.rounds;
         else if(o.type==='boss')o.completed=!!s.actors.find(a=>a.uid===o.bossUid&&!alive(a));
         else if(o.type==='elimination')o.completed=!s.actors.some(a=>a.bot&&alive(a));
-        if(o.completed&&(s.weaponDungeon||hero.answered>0||o.type==='escape'&&o.stage5Rescue)){
+        if(o.completed&&(s.weaponDungeon||hero.answered>0||hero.adminCharges>0||o.type==='escape'&&o.stage5Rescue)){
           s.status='finished';s.winner=hero.team;s.finishReason='objective';
           if(s.weaponDungeon)log(s,(s.weaponDungeon.id==='vine-forest'?'妖藤菁英':s.weaponDungeon.id==='beast-wilds'?'萬獸險域領主':'石域領主')+'已被擊敗，武器副本通關','objective');
         }
@@ -2618,6 +2618,19 @@
     }
     s.revision++;if(s.quizRound)s.actionRevision=s.revision;s.updatedAtMs=now;checkFinished(s);return s;
   }
+  // Server-only authorization is enforced in tactical-combat-api, never by
+  // a client flag or a fabricated correct answer.
+  function adminCharge(state,uid,now=Date.now()){
+    if(state.mode!=='pve'||state.quizRound||state.demonDomain||state.demonRealtime||state.moyuanPending||state.moyuanQuizOnly)fail('此戰場不支援自動充能');
+    const s=clone(state),a=canAnswer(s,uid,now),before=a.stamina;
+    a.stamina=Math.min(LIMITS.stamina,a.stamina+LIMITS.correct);
+    a.questions++;a.adminCharges=num(a.adminCharges)+1;
+    delete s.pending?.[uid];delete s.pendingFollowup?.[uid];
+    log(s,a.name+'自動充能，體力 +'+(a.stamina-before),'admin-charge',{actor:uid,gain:a.stamina-before,animation:{kind:'answer',changes:[appearance(a)],numbers:[{uid,gain:a.stamina-before}]}});
+    s.revision++;s.updatedAtMs=now;
+    if(s.trial?.layoutVersion>=3)checkFinished(s);
+    return s;
+  }
   function answer(state,uid,correct,now=Date.now()){
     // A late response may arrive after the opponent's action clock. Resolve it
     // before accepting this answer so the second player still gets 30 seconds.
@@ -2731,5 +2744,5 @@
     if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
     log(s,s.actors.find(a=>a.uid===uid).name+'收法離場','forfeit',{actor:uid,animation:{kind:'withdraw'}});return s;
   }
-  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,bowPracticeSkill,bowPracticeCast,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,routeCost,forestDanger,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringRealtimeBowMove,sparringRealtimeCoreTick,sparringStartWindow,sparringCloseWindow,sparringCharge});
+  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,bowPracticeSkill,bowPracticeCast,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,routeCost,forestDanger,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,adminCharge,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringRealtimeBowMove,sparringRealtimeCoreTick,sparringStartWindow,sparringCloseWindow,sparringCharge});
 });

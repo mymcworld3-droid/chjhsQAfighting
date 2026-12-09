@@ -787,7 +787,12 @@ async function command(db,uid,input,now=Date.now()){
     const expired=input.type==='leave'?raw:Rules.expire(raw,now);
     if(expired!==raw){const updates=await settle(tx,db,expired);tx.set(db.collection(ROOMS).doc(expired.id),expired);return withProgress(expired,uid,updates[uid]);}
     if(input.type!=='leave'&&Number(input.revision)!==raw.revision&&!(raw.quizRound&&Number.isInteger(input.actionRevision)&&input.actionRevision===raw.actionRevision))throw error('戰場已更新，請重新選擇行動');
-    let s=input.type==='leave'?Rules.forfeit(raw,uid,now):Rules.apply(raw,uid,input,now);
+    let s;
+    if(input.type==='admin-charge'){
+      const user=exists(await tx.get(db.collection('users').doc(uid)));
+      if(user?.isAdmin!==true||raw.mode!=='pve'||raw.quizRound||raw.demonDomain||raw.demonRealtime||raw.moyuanQuizOnly)throw error('只有管理員可在單人戰場自動充能',403);
+      s=Rules.adminCharge(raw,uid,now);
+    }else s=input.type==='leave'?Rules.forfeit(raw,uid,now):Rules.apply(raw,uid,input,now);
     if(s.turn!==raw.turn||s.moyuanPending||input.type==='leave'){delete s.pending?.[uid];delete s.pendingFollowup?.[uid];}
     s.receipts=[...(s.receipts||[]),{uid,id}].slice(-48);
     let pointer=null,pointerRef=null;
