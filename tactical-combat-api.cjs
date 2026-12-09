@@ -716,7 +716,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       s.actors[0].baseAtk=a.baseAtk;s.actors[0].baseMaxHp=a.baseMaxHp;s.actors[0].trainingAccessScore=a.trainingAccessScore;
     }
     if(s.mode==='pvp'&&s.actors.length===2){const p=s.actors.find(p=>p.uid===uid);p.baseAtk=a.baseAtk;p.baseMaxHp=a.baseMaxHp;p.trainingAccessScore=a.trainingAccessScore;}
-    if(!s.analyticsCombat)s.analyticsCombat={version:1,startedAtMs:now,players:{},retry:!!(mode==='pve'&&!weapon&&prior?.trial?.seed===campaign.seed&&prior?.trial?.stage===campaign.stage&&prior?.winner!=='player')};
+    if(!s.analyticsCombat)s.analyticsCombat={version:1,startedAtMs:s.status==='active'?now:null,players:{},retry:!!(mode==='pve'&&!weapon&&prior?.trial?.seed===campaign.seed&&prior?.trial?.stage===campaign.stage&&prior?.winner!=='player')};
     if(s.mode==='pvp'&&s.status==='active')s.analyticsCombat.startedAtMs=now;
     ensureIntroductions(s,uid,pointer);
     if(prior?.status==='waiting'&&prior.id!==s.id)tx.set(db.collection(ROOMS).doc(prior.id),Rules.forfeit(prior,uid,now));

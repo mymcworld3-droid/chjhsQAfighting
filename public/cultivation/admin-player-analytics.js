@@ -13,7 +13,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     social_participated: '參與多人玩法', question_load_failed: '題目載入失敗',
     app_load_success: '功能模組成功載入', app_load_failed: '功能模組載入失敗', battle_completed: '已驗證戰鬥結算'
   };
-  const MODES = { trial:'問道試煉', weaponDungeon:'武器副本', sparring:'玩家切磋', enlightenment:'悟道試煉', solo: '問道', raid: '團本', duel: '鬥法', meditation: '閉關', dungeon: '武器副本', other: '其他' };
+  const MODES = { trial:'問道試煉', weaponDungeon:'武器副本', sparring:'玩家切磋', enlightenment:'悟道試煉', solo: '問道', raid: '團本', duel: '鬥法', meditation: '閉關', dungeon: '多人副本', other: '其他' };
   function authUser() {
     try { return getAuth(getApp()).currentUser; } catch (_) { return null; }
   }
@@ -287,7 +287,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     root.append(note('勝率依結算時裝備計算，同場兩把武器均可計入，不代表單一武器造成勝負。使用率分母為有技能追蹤的篩選樣本。'));
     balanceTable(root,'技能施放與傷害',['技能','施放','立即造成傷害或吸收護盾的施放比例','命中次數','實扣HP','護盾吸收','每次施放平均HP傷害','消耗體力'],d.skills.map(s=>[s.name,s.casts,ratio(s.damageCastRate),s.hits,s.damage,s.absorbed,fmt(s.damagePerCast),s.stamina]));
     root.append(note('命中比例只計立即生命／護盾傷害；純輔助、延遲及控場技能不可直接比較。延遲傷害另累計於傷害量；數字為實際扣血而非技能倍率。'));
-    balanceTable(root,'關卡與難度 · 已結算或退出樣本',['玩法','副本','難度','關卡','結束樣本','通關／勝率','失敗率','退出率','平均勝利秒數','重試樣本','平均體力'],d.stages.map(s=>[MODES[s.mode]||s.mode,s.dungeon,s.difficulty,s.stage,s.attempts,ratio(s.clearRate),ratio(s.lossRate),ratio(s.exitRate),fmt(s.clearSeconds),s.retryObserved?s.retries+'／'+s.retryObserved:'—',fmt(s.meanStamina)]));
+    balanceTable(root,'關卡與難度 · 已結算或退出樣本',['玩法','副本','難度','關卡','切磋模式','結束樣本','通關／勝率','失敗率','退出率','平均勝利秒數','重試樣本','平均體力'],d.stages.map(s=>[MODES[s.mode]||s.mode,s.dungeon,s.difficulty,s.stage,[s.powerMode,s.battleMode].filter(Boolean).map(powerLabel).join('／')||'—',s.attempts,ratio(s.clearRate),ratio(s.lossRate),ratio(s.exitRate),fmt(s.clearSeconds),s.retryObserved?s.retries+'／'+s.retryObserved:'—',fmt(s.meanStamina)]));
     root.append(note('未結束的戰鬥不在分母；重試為已識別的問道試煉重試，不是全玩法重試數。'));
     balanceTable(root,'敵人造成的實際傷害',['敵人種類 ID','命中','總扣血','每次平均扣血','致死次數'],d.enemies.map(r=>[r.id,r.hits,r.damage,fmt(r.damagePerHit),r.deaths]));
     balanceTable(root,'死亡原因',['原因','玩家人次'],d.causes.map(r=>[r.cause==='hazard'?'陣眼危害':r.cause==='opponent'?'對手':r.cause,r.count]));

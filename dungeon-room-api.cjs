@@ -111,14 +111,14 @@ function markAnalytics(next,roomId,source,phase,at,onlyUid=null){
   if(!['start','win','left','disbanded','cancelled'].includes(phase))return next;
   if(phase!=='win'&&phase!=='start'&&source.bossEncounter?.status==='defeated')return next;
   const members=Object.keys(membersOf(source)).filter(uid=>onlyUid===null||uid===onlyUid);
-  Object.defineProperty(next,ANALYTICS,{value:members.map(uid=>({uid,phase,at,receipt:Victory.receiptId(roomId,roomId+':'+source.assembledAtMs,uid)}))});
+  Object.defineProperty(next,ANALYTICS,{value:members.map(uid=>({uid,phase,at,receipt:Victory.receiptId(roomId,roomId+':'+source.assembledAtMs,uid),balance:phase==='start'?null:{version:1,dungeon:'cooperative',realm:typeof source.members[uid]?.realm==='string'?source.members[uid].realm:null,durationMs:Math.max(0,at-source.assembledAtMs),reason:phase,skillCoverage:false,weapons:[]}}))});
   return next;
 }
 function flushAnalytics(next,resolveA,logger){
   for(const item of next?.[ANALYTICS]||[]){
     void Promise.resolve().then(()=>{
       const a=resolveA().db,api=require('./player-analytics-api.cjs'),at=new Date(item.at);
-      return item.phase==='win'?api.recordVerifiedBattle(a,item.uid,item.receipt,'dungeon','win',at):api.recordDungeonPhase(a,item.uid,item.receipt,item.phase,at);
+      return item.phase==='win'?api.recordVerifiedBattle(a,item.uid,item.receipt,'dungeon','win',at,item.balance):api.recordDungeonPhase(a,item.uid,item.receipt,item.phase,at,item.balance);
     }).catch(()=>logger.warn?.('[Dungeon analytics] projection unavailable'));
   }
 }

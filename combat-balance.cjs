@@ -40,7 +40,7 @@ function report({accounts=[],manuals=[],days=[],events=[],from,to,truncated=fals
   const ids=new Set(accounts),inventory=Object.create(null),ownedAccounts=new Set();
   for(const row of manuals){if(!ids.has(row.uid))continue;ownedAccounts.add(row.uid);
     const m=Manuals.weaponize(row.raw);for(const id of Object.keys(m.books)){if(!Manuals.BY_BOOK[id])continue;const w=inventory[id]||=( {owned:0,equipped:0} );w.owned++;if(m.weaponIds.includes(id))w.equipped++;}}
-  const battles=accepted.filter(e=>['verified_battle','verified_exit'].includes(e.type)&&e.balance?.version===1);
+  const battles=accepted.filter(e=>['verified_battle','verified_exit','battle_completed','dungeon_exit'].includes(e.type)&&e.balance?.version===1);
   const allowed=['mode','realm','difficulty','stage','dungeon','powerMode','level','stars'];
   const f=Object.fromEntries(allowed.filter(k=>filters[k]!==undefined&&filters[k]!==null&&filters[k]!=='').map(k=>[k,String(filters[k]).slice(0,100)]));
   const options=Object.fromEntries(allowed.map(k=>[k,[...new Set(battles.flatMap(e=>{
@@ -52,9 +52,9 @@ function report({accounts=[],manuals=[],days=[],events=[],from,to,truncated=fals
     (!f.level&&!f.stars||[...(e.balance.weapons||[]),...(e.balance.skills||[])].some(w=>dimMatch(e.balance,w))));
   const weapons=Object.create(null),skills=Object.create(null),groups=Object.create(null),enemies=Object.create(null),causes=Object.create(null),pairs=Object.create(null);
   for(const e of selected){
-    const b=e.balance,win=e.outcome==='win',exit=e.type==='verified_exit',loss=e.outcome==='loss';
-    const k=JSON.stringify([e.mode,b.dungeon??null,b.difficulty??null,b.stage??null,b.variant??null]);
-    const g=groups[k]||=( {mode:e.mode,dungeon:b.dungeon??null,difficulty:b.difficulty??null,stage:b.stage??null,variant:b.variant??null,attempts:0,wins:0,losses:0,draws:0,exits:0,clearMs:0,retries:0,retryObserved:0,stamina:0,staminaObserved:0} );
+    const b=e.balance,win=e.outcome==='win',exit=['verified_exit','dungeon_exit'].includes(e.type),loss=e.outcome==='loss';
+    const k=JSON.stringify([e.mode,b.dungeon??null,b.difficulty??null,b.stage??null,b.variant??null,b.powerMode??null,b.battleMode??null]);
+    const g=groups[k]||=( {mode:e.mode,dungeon:b.dungeon??null,difficulty:b.difficulty??null,stage:b.stage??null,variant:b.variant??null,powerMode:b.powerMode??null,battleMode:b.battleMode??null,attempts:0,wins:0,losses:0,draws:0,exits:0,clearMs:0,retries:0,retryObserved:0,stamina:0,staminaObserved:0} );
     g.attempts++;g.wins+=Number(win);g.losses+=Number(loss);g.draws+=Number(e.outcome==='draw');g.exits+=Number(exit);
     if(win)g.clearMs+=num(b.durationMs);if(typeof b.retry==='boolean'){g.retryObserved++;g.retries+=Number(b.retry);}
     if(Number.isFinite(b.stamina)){g.stamina+=b.stamina;g.staminaObserved++;}

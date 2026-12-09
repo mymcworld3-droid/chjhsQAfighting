@@ -187,7 +187,7 @@ async function recordPresence(db, uid, now) {
   });
 }
 // Server-only: verified reward/settlement receipts, never public event input.
-async function recordVerifiedBattle(db, uid, receipt, mode, outcome, now = new Date()) {
+async function recordVerifiedBattle(db, uid, receipt, mode, outcome, now = new Date(), balance=null) {
   if (!['duel','dungeon'].includes(mode) || !['win','loss','draw'].includes(outcome)) return false;
   const day = dayOf(now);
   const id = crypto.createHash('sha256').update(JSON.stringify(['verified-battle-v1',uid,mode,receipt])).digest('hex');
@@ -195,22 +195,22 @@ async function recordVerifiedBattle(db, uid, receipt, mode, outcome, now = new D
   const daily = db.collection('playerAnalyticsDaily').doc(crypto.createHash('sha256').update(uid + ':' + day).digest('hex'));
   return db.runTransaction(async tx => {
     const [old, snap] = await Promise.all([tx.get(event),tx.get(daily)]);
-    if (old.exists) return false;
+    if (old.exists) {if(balance&&!old.data().balance)tx.update(event,{balance});return false;}
     const d = snap.exists ? snap.data() : {};
-    tx.create(event,{uid,day,type:'battle_completed',mode,outcome,at:now,expireAt:new Date(now.getTime()+90*DAY_MS)});
+    tx.create(event,{uid,day,type:'battle_completed',mode,outcome,...(balance?{balance}:{}),at:now,expireAt:new Date(now.getTime()+90*DAY_MS)});
     tx.set(daily,{uid,day,verifiedBattles:(Number(d.verifiedBattles)||0)+1,
       verifiedWins:(Number(d.verifiedWins)||0)+(outcome==='win'?1:0)}, {merge:true});
     return true;
   });
 }
 // Server-only cooperative dungeon phase event. It does not assert a loss.
-async function recordDungeonPhase(db,uid,receipt,phase,now=new Date()){
+async function recordDungeonPhase(db,uid,receipt,phase,now=new Date(),balance=null){
   if(!['start','left','disbanded','cancelled'].includes(phase)||!Engagement.uidOk(uid))return false;
   const id=crypto.createHash('sha256').update(JSON.stringify(['dungeon-phase-v1',uid,receipt,phase])).digest('hex');
   const ref=db.collection('playerAnalyticsEvents').doc(id);
   return db.runTransaction(async tx=>{
     if((await tx.get(ref)).exists)return false;
-    tx.set(ref,{uid,day:dayOf(now),type:phase==='start'?'dungeon_started':'dungeon_exit',mode:'dungeon',phase,at:now,expireAt:new Date(now.getTime()+90*DAY_MS)});
+    tx.set(ref,{uid,day:dayOf(now),type:phase==='start'?'dungeon_started':'dungeon_exit',mode:'dungeon',phase,...(balance?{balance}:{}),at:now,expireAt:new Date(now.getTime()+90*DAY_MS)});
     return true;
   });
 }
