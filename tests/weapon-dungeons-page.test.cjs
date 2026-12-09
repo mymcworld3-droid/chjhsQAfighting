@@ -6,7 +6,7 @@ const Rewards=require('../weapon-dungeon-rewards.cjs');
 const resourceCode=fs.readFileSync(require.resolve('../public/cultivation/spirit-stone-ui.js'),'utf8');
 const weaponDungeonTicketMarkup=vm.runInNewContext(resourceCode.replace(/^export /gm,'')+'\nweaponDungeonTicketMarkup');
 const source=fs.readFileSync(require.resolve('../public/cultivation/weapon-dungeons-page.js'),'utf8');
-function harness({wide=false,sparringFirst=false,imageRequests=null}={}){
+function harness({wide=false,sparringFirst=false,imageRequests=null,failForestArt=false}={}){
  const elements=new Map(),events=new Map(),entered=[],requests=[],toasts=[];let uid='u1';
  class Element{
    constructor(tag){this.tagName=tag;this.handlers={};this.hidden=true;this.innerHTML='';this.attributes={};this.children=[];this.dataset={};}
@@ -28,7 +28,7 @@ function harness({wide=false,sparringFirst=false,imageRequests=null}={}){
  const window={getCurrentUserData:()=>({uid,stats:{totalScore:200}}),matchMedia:()=>({matches:wide}),addEventListener:(type,handler)=>{
    const previous=events.get(type);events.set(type,previous?event=>{previous(event);handler(event);}:handler);
  },showToast:message=>toasts.push(message)};
- const context=vm.createContext({...(imageRequests?{Image:class{set src(url){imageRequests.push(url);this.onload?.();}},setTimeout,clearTimeout}:{}),...require('./helpers/presentations.cjs'),QATrainingAccessRules:require('../public/cultivation/training-access-rules.js'),QAWeaponDungeons:W,document,window,weaponDungeonTicketMarkup,getMainUser:()=>uid?{uid}:null,
+ const context=vm.createContext({...(imageRequests?{Image:class{set src(url){imageRequests.push(url);if(failForestArt&&url.endsWith('/vine-forest.png'))this.onerror?.();else this.onload?.();}},setTimeout,clearTimeout}:{}),...require('./helpers/presentations.cjs'),QATrainingAccessRules:require('../public/cultivation/training-access-rules.js'),QAWeaponDungeons:W,document,window,weaponDungeonTicketMarkup,getMainUser:()=>uid?{uid}:null,
    authenticatedMainFetch:()=>new Promise(resolve=>requests.push(resolve)),
    loadBattle:async()=>({openTacticalCombat:async(...args)=>entered.push(args)})});
  vm.runInContext(source.replace(/^import .*;\n/gm,'').replaceAll('export ','')
@@ -352,4 +352,14 @@ test('forest reward preview displays only bows and actual individual and empty-p
  assert.match(html,/逐月天弓 · 10%/);assert.match(html,/實際未掉落武器機率 80%/);
  await h.click(5);html=h.dialog().previewSlot.innerHTML;
  assert.match(html,/實際未掉落武器機率 100%/);assert.doesNotMatch(html,/data-wd-reward-id=/);
+});
+
+test('forest atlas reserves a third island and preloads all six bow images with a usable art fallback',async()=>{
+ const imageRequests=[],h=harness({wide:true,imageRequests,failForestArt:true}),p=W.progress(null,0);
+ W.recordClear(p,W.WILD_ID,0);
+ const data={...p,active:null,dungeonId:W.ID,dungeons:W.catalog(p,{allowHidden:true}).map(d=>({...d,rewardPools:Rewards.previewPools(W.WEAPON_REALMS,d.id)}))};
+ const opening=h.open(W.VINE_ID);h.respond(data);await opening;
+ assert.match(h.dialog().innerHTML,/wd-forest/);assert.match(h.dialog().innerHTML,/landscape-island-secret\.webp/);
+ for(const id of ['cloud','mountain','volley','trap','star','moon'])assert(imageRequests.includes('/assets/weapons/bow-'+id+'-hd.webp'));
+ const atlas=h.elements.get('gameplay-dungeon-atlas');assert.match(atlas.innerHTML,/wd-three-islands/);assert.match(atlas.innerHTML,/data-atlas-dungeon="vine-forest"/);
 });

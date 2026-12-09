@@ -211,6 +211,8 @@ function setAtlasProgress(state){
   atlas?.querySelectorAll?.('[data-atlas-progress]').forEach(slot=>{const markup=progressMarkup(slot.dataset.atlasProgress);if(slot.innerHTML!==markup)slot.innerHTML=markup;});
   const wild=atlasProgress.get('beast-wilds'),node=atlas?.querySelector?.('[data-atlas-dungeon="beast-wilds"]');
   if(node){node.dataset.dungeonLocked=wild?.locked===false?'false':'true';node.setAttribute('aria-label',wild?.locked===false?'選擇萬獸險域':wild?'萬獸險域：先通關尖峰石域一次':'萬獸險域：解鎖狀態同步中');}
+  const forest=atlasProgress.get('vine-forest'),forestNode=atlas?.querySelector?.('[data-atlas-dungeon="vine-forest"]');
+  if(forestNode){forestNode.dataset.dungeonLocked=forest?.locked===false?'false':'true';forestNode.setAttribute('aria-label',forest?.locked===false?'選擇妖藤密林':forest?.unlockMessage||'妖藤密林：解鎖狀態同步中');}
   const route=atlas?.querySelector?.('.wd-atlas-route');if(route)route.dataset.unlocked=String(wild?.locked===false);
 }
 function setAtlasActive(state){
@@ -335,7 +337,7 @@ function atlasMarkup(category){
   }
   const entries=atlasEntries||globalThis.QAWeaponDungeons?.CATALOG?.filter(d=>!d.hidden)||[];
   return `<div class="gameplay-atlas-heading"><button type="button" class="gameplay-atlas-back" data-atlas-back aria-label="返回歷練">‹ 返回</button><h3>武器副本</h3><span class="gameplay-atlas-tickets" data-atlas-tickets aria-live="polite">${atlasTicketMarkup()}</span></div>
-    <div class="gameplay-atlas-sites">${entries.some(d=>d.id==='peak-stone')&&entries.some(d=>d.id==='beast-wilds')?`<svg class="wd-atlas-route" data-unlocked="${atlasProgress.get('beast-wilds')?.locked===false}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M 27 39 C 42 39 58 61 73 61" vector-effect="non-scaling-stroke"/></svg>`:''}${entries.map(d=>`<button type="button" class="gameplay-atlas-node" data-atlas-dungeon="${esc(d.id)}" data-atlas-theme="${esc(d.theme)}" ${d.id==='beast-wilds'?`data-dungeon-locked="${atlasProgress.get(d.id)?.locked!==false}"`:''} aria-label="${d.id==='beast-wilds'&&atlasProgress.get(d.id)?.locked!==false?'萬獸險域：先通關尖峰石域一次':'選擇'+esc(d.name)}">
+    <div class="gameplay-atlas-sites${entries.some(d=>d.id==='vine-forest')?' wd-three-islands':''}">${!entries.some(d=>d.id==='vine-forest')&&entries.some(d=>d.id==='peak-stone')&&entries.some(d=>d.id==='beast-wilds')?`<svg class="wd-atlas-route" data-unlocked="${atlasProgress.get('beast-wilds')?.locked===false}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M 27 39 C 42 39 58 61 73 61" vector-effect="non-scaling-stroke"/></svg>`:''}${entries.map(d=>`<button type="button" class="gameplay-atlas-node" data-atlas-dungeon="${esc(d.id)}" data-atlas-theme="${esc(d.theme)}" ${d.id!==globalThis.QAWeaponDungeons.ID?`data-dungeon-locked="${atlasProgress.get(d.id)?.locked!==false}"`:''} aria-label="${d.id!==globalThis.QAWeaponDungeons.ID&&atlasProgress.get(d.id)?.locked!==false?esc(d.name+'：'+(d.unlockMessage||'解鎖狀態同步中')):'選擇'+esc(d.name)}">
       <img src="${esc(islandArt(d.id))}" alt="" draggable="false">
       <span class="gameplay-atlas-name"><span>${esc(d.name)}</span></span>
       <small>${esc(d.subtitle)}</small><span class="wd-atlas-progress" data-atlas-progress="${esc(d.id)}">${progressMarkup(d.id)}</span></button>`).join('')}</div>
@@ -382,7 +384,7 @@ function mountAtlas(target){
     if(event.target.closest('[data-atlas-resume]')){void quickResume();return;}
     const node=event.target.closest('[data-atlas-dungeon]');
     if(node){if(detailOpening||atlasOpening||quickResumeBusy||panel&&!panel.hidden)return;
-      if(node.dataset.atlasDungeon==='beast-wilds'&&atlasProgress.get('beast-wilds')?.locked&&atlasActive?.dungeonId!=='beast-wilds'){window.showToast?.(atlasProgress.get('beast-wilds').unlockMessage||'先通關尖峰石域一次');return;}
+      const entry=atlasProgress.get(node.dataset.atlasDungeon);if(entry?.locked&&atlasActive?.dungeonId!==entry.id){window.showToast?.(entry.unlockMessage||'請先完成前一座秘境');return;}
       void openWeaponDungeons(node.dataset.atlasDungeon,node);return;}
     if(event.target.closest('[data-atlas-coop]')&&window.QA_COOP_DUNGEON_ENABLED===true)void window.openDungeonLobby?.();
   });

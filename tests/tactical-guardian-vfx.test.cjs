@@ -97,5 +97,5 @@ test('renderer loads guardian only in defense mode and keeps it below actors',()
   const actors=draw.indexOf('const positions=actors.filter(A.visibleActor).sort((a,b)=>a.y-b.y);');
   assert(shrine>=0&&seal>shrine&&fx>seal&&actors>fx);
   assert.equal(draw.indexOf("this.sprite('guardian'",actors),-1);
-  assert(draw.includes('objectiveFxActive||ambienceActive'));
+  assert(draw.includes('objectiveFxActive||(ambienceActive&&!this.forestCompact)'));
 });
