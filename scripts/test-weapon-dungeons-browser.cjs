@@ -69,10 +69,21 @@ async function main(){
    assert.match(await page.locator('[data-wd-preview]').textContent(),/僅弓類/);
    assert.equal(await page.locator('[data-wd-difficulty]').count(),6);
    assert.equal(await page.locator('[data-wd-difficulty="1"]').getAttribute('data-qy-difficulty'),'locked');
-   const imagePresent=fs.existsSync(path.join(__dirname,'../public/assets/dungeons/vine-forest.png'));
-   if(imagePresent)assert.equal(await page.locator('.wd-island').getAttribute('src'),'/assets/dungeons/vine-forest.png');
-   else console.warn('RELEASE BLOCKED: official forest image is not committed; development UI tests the existing fallback only.');
+   const imageBytes=fs.readFileSync(path.join(__dirname,'../public/assets/dungeons/vine-forest.png'));
+   assert.equal(require('node:crypto').createHash('sha256').update(imageBytes).digest('hex'),'39a747ad8adf2f50cc0f0e2c18ac977bd610ffea12dfd02c61c1567570dacab4','approved forest artwork must match the original bytes');
+   const manifest=require('../public/module-versions.json');
+   assert.equal(manifest.files['assets/dungeons/vine-forest.png'],require('node:crypto').createHash('sha1').update('blob '+imageBytes.length+'\0').update(imageBytes).digest('hex'));
    await page.waitForFunction(()=>{const im=document.querySelector('.wd-island');return im?.complete&&im.naturalWidth>0;});
+   assert.equal(await page.locator('.wd-island').getAttribute('src'),'/assets/dungeons/vine-forest.png');
+   const rgba=await page.locator('.wd-island').evaluate(img=>{
+    const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+    const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+    const data=ctx.getImageData(0,0,c.width,c.height).data;let transparent=0,opaque=0;
+    for(let i=3;i<data.length;i+=4){if(data[i]===0)transparent++;if(data[i]===255)opaque++;}
+    return {width:c.width,height:c.height,transparent,opaque};
+   });
+   assert.equal(rgba.width,1254);assert.equal(rgba.height,1254);
+   assert(rgba.transparent>0&&rgba.opaque>0,'official forest asset must have transparent and opaque pixels');
    for(const viewport of [{width:320,height:568},{width:393,height:852},{width:844,height:390},{width:768,height:1024},{width:1280,height:720}]){
     await page.setViewportSize(viewport);assert(await page.locator('#weapon-dungeons-panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await page.locator('[data-wd-enter]').scrollIntoViewIfNeeded();assert(await page.locator('[data-wd-enter]').isVisible());
