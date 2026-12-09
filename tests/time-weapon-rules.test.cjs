@@ -85,3 +85,27 @@ test('each successful temporal skill creates exactly one new identity, including
   state=out.weaponObjects;
  }
 });
+
+
+test('equipped Time Sword creates one echo on other-slot casts in tactical and cooperative combat, including misses and dash origin',()=>{
+ const from=p(5,6),aim=p(7,6),enemy=p(12,12);
+ const M=require('../public/cultivation/manual-rules.js');
+ const wind=M.skillAtLevel(M.BY_SKILL['wind-slash'],1,0),dash=M.skillAtLevel(M.BY_SKILL['wind-step'],1,0);
+ const equip=['sword-time','sword-wind'];
+ for(const skill of [wind,dash]){
+  const s=trial(enemy,[],undefined,from);Object.assign(s.actors[0],{manualWeaponIds:equip,manualSkills:['time-slash','wind-slash','wind-step']});
+  const before=JSON.stringify(s),out=R.previewCast(s,s.actors[0],skill,aim);
+  assert.equal(JSON.stringify(s),before);assert.equal(out.hits.length,0);
+  assert.deepEqual(O.owned(out.weaponObjects,'u','echo').map(e=>e.position),[from]);
+  const actual=R.apply(s,'u',{type:'manual',skillId:skill.id,...aim},2000000000000);
+  assert.deepEqual(O.owned(actual.weaponObjects,'u','echo').map(e=>e.position),[from]);
+  const {room,map}=dungeon(enemy,[],undefined,from);
+  Object.assign(room.members.u,{dungeonWeaponIds:equip,dungeonSkillIds:['time-slash','wind-slash','wind-step']});
+  const resolved=C.resolveCast(room,'u',map,skill,{target:aim,seq:1,base:100});
+  assert.deepEqual(O.owned(resolved.weaponObjects,'u','echo').map(e=>e.position),[from]);
+  s.actors[0].manualWeaponIds=['sword-wind',null];
+  assert.equal(O.owned(R.previewCast(s,s.actors[0],skill,aim).weaponObjects,'u','echo').length,0);
+  room.members.u.dungeonWeaponIds=['sword-wind',null];
+  assert.equal(O.owned(C.resolveCast(room,'u',map,skill,{target:aim,seq:1,base:100}).weaponObjects,'u','echo').length,0);
+ }
+});

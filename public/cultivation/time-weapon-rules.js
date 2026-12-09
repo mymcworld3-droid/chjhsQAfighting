@@ -51,11 +51,14 @@
   }
   // All successful time-sword casts leave one echo at the caster's release tile.
   const birthPosition=plan=>point(plan.origin);
+  function leaveEcho(state,origin,{uid,board,clock,level,refinement}){
+    return O.add(state,{type:'echo',ownerUid:uid,position:point(origin),board,generatedAt:clock,level,refinement});
+  }
   function update(state,plan,sk,{uid,board,clock,level,refinement}){
     // The old echoes participate in this cast; the new one is created only
     // after their attack intents are determined, including on an empty hit.
     const next=sk.consumeEchoes?O.clear(state,uid,'echo'):state;
-    return O.add(next,{type:'echo',ownerUid:uid,position:birthPosition(plan),board,generatedAt:clock,level,refinement});
+    return leaveEcho(next,birthPosition(plan),{uid,board,clock,level,refinement});
   }
   function resolve(plan,enemies,covers,alive,apply,canContinue=()=>true){
     for(const ray of plan.rays)for(const enemy of enemies){
@@ -78,5 +81,5 @@
       segments.push({kind:'echo',time:true,timeEcho:true,timeConsume:true,start,impact,end:durationMs,chargeMs:start,tone:'gold',origin:point(echo.position),hits:[],rays:[]});
     return {version:2,durationMs,segments};
   }
-  return Object.freeze({supports,plans,selected,update,resolve,timeline});
+  return Object.freeze({supports,plans,selected,leaveEcho,update,resolve,timeline});
 });

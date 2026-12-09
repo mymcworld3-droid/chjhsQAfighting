@@ -162,7 +162,7 @@
       skill('mirror-summon','金蟬脫殼',4,3,'mirror-summon',2.8,'選擇曼哈頓距離一至三格的合法對稱中心，召喚或重新布置唯一蜃影，於蜃影位置及周圍八格造成傷害。',{radius:1,objectType:'mirror',noMirrorCopy:true}),
       skill('mirror-swap','虛實互換',4,0,'mirror-swap',1.6,'與蜃影合法換位，兩處各釋放九格攻擊，交換連線沿途另造成一次強化傷害。',{radius:1,hits:3,powers:{endpoint:1.6,path:2.4},maxTargetPower:5.6,noMirrorCopy:true})
     ],{mirrorCopyFactor:.3}),
-    book('sword-time','歲輪天劍','sword','金丹','每次施放均留下新殘影，最多保留三道，與本體多重合擊。',[
+    book('sword-time','歲輪天劍','sword','金丹','裝備時施放任一武器技能（含另一把武器）均於本體施放原點留下新殘影，最多保留三道，與本體多重合擊。',[
       skill('time-slash','刻時斬',2,3,'time-slash',1.9,'攻擊直線三格，於施放原點留下殘影。',{maxEchoes:3,objectType:'echo'}),
       skill('time-double','昔影重斬',4,4,'time-double',2,'本體與最新殘影各自向同一目標出劍，施放後於本體施放原點留下新殘影。',{minEchoes:1,maxSources:2,maxTargetPower:4}),
       skill('time-union','三世歸一',6,4,'time-union',2.3,'本體與所有舊殘影合擊，消耗舊殘影後於本體施放原點留下新殘影。',{minEchoes:1,maxSources:4,maxTargetPower:9.2,consumeEchoes:true})

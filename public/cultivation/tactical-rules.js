@@ -1453,6 +1453,7 @@
     const bellSteps=castAnimation?.bellSteps;
     const rayPlan=prism()?.supports(sk)?prism().selected(prism().boardForTrial(s),a,sk,aim):null;
     return {aim,cost,valid:!reason,reason,cells:[...cells.values()],path,hits,moves,finalPositions,
+      ...(sk.manualId&&equippedWeaponIds(a).includes('sword-time')?{weaponObjects:simulation.weaponObjects||null}:{}),
       ...(mirrorSteps?.length?{mirrorSteps,weaponTimeline:castAnimation.weaponTimeline}:{}),
       ...(gravity()?.supports(sk)?{weaponObjects:simulation.weaponObjects||null,gravityPlan:castAnimation?.gravityPlan,gravityBeat:castAnimation?.gravityBeat,weaponTimeline:castAnimation?.weaponTimeline}:{}),
       ...(time()?.supports(sk)?{weaponObjects:simulation.weaponObjects||null,timePlan:castAnimation?.timePlan,weaponTimeline:castAnimation?.weaponTimeline}:{}),
@@ -1523,7 +1524,14 @@
   function cooldownUntil(){return 0;}
   function cast(s,a,sk,p,preview=false,first=null){
     const t=preview?null:telemetrySkill(s,a,sk.id),before=t?.hits||0;
+    // Equipped Time Sword grants one echo for every accepted weapon cast,
+    // including the other slot. Capture origin before dash/retreat/swap.
+    const passive=!!sk.manualId&&!time()?.supports(sk)&&equippedWeaponIds(a).includes('sword-time');
+    const origin=passive?point(a):null;
     const result=castTracked(s,a,sk,p,preview,first);
+    if(passive&&s.status==='active')s.weaponObjects=time().leaveEcho(s.weaponObjects,origin,{
+      uid:a.uid,board:prism().boardForTrial(s),clock:s.eventSequence||0,
+      level:a.manualSkillLevels?.['time-slash']||1,refinement:a.manualRefinements?.['sword-time']||0});
     if(t&&t.hits>before)t.damagingCasts++;
     return result;
   }

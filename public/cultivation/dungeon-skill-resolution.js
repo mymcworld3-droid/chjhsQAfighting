@@ -450,6 +450,15 @@ function resolveCast(room,uid,map,sk,{target,seq,moveSword=false,base,preview=fa
   const mirrorTimeline=mirrorPlan?mirror().timeline(sk,mirror().baseBeats(mirrorPlan,sk,uid,hits.map(asHit),
     position&&!same(origin,position)?[{uid,path:[{...origin},{...position}],style:'swap'}]:[])):
     mirrorBeats.length&&!bellPlan?mirror().timeline(sk,mirrorBeats):null;
+  // Use the server-owned equipment snapshot, not ownership or the cast's
+  // weapon. A flying sword move is movement, not another skill cast.
+  const equipped=Array.isArray(member.dungeonWeaponIds)&&member.dungeonWeaponIds.length===2?
+    member.dungeonWeaponIds:(member.dungeonSkillIds||[]).map(id=>Manuals.BY_SKILL[id]?.manualId);
+  if(!moveSword&&sk.manualId&&!timePlan&&equipped.includes('sword-time')){
+    const timeSkill=member.dungeonSkills?.find(s=>s.id==='time-slash');
+    weaponObjects=time().leaveEcho(weaponObjects||room.weaponObjects,origin,{uid,board:prism().boardForDungeon(map),clock:tick,
+      level:timeSkill?.level||1,refinement:timeSkill?.refinement||0});
+  }
   const surviving=enemies.filter(e=>healthy(e)>0);
   const chargeBefore=Math.max(0,Math.min(6,member.focusCharges||0));
   if(empowered)player.focusCharges=chargeBefore-1;
