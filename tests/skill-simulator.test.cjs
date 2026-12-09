@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const R=require('../public/cultivation/tactical-rules.js'),Manuals=require('../public/cultivation/manual-rules.js');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../public/cultivation/skill-simulator.js'),'utf8');
 const artSource=fs.readFileSync(require('node:path').join(__dirname,'../public/cultivation/manual-art.js'),'utf8');
-const {skillArt}=new Function(artSource.replace(/^export const /gm,'const ')+String.fromCharCode(10)+'return {skillArt};')();
+const {skillArt,bookArt}=new Function(artSource.replace(/^export const /gm,'const ')+String.fromCharCode(10)+'return {skillArt,bookArt};')();
 function boot(){
   class Element{
     constructor(){this.listeners={};this.dataset={};this.value='';this.children=[];this.hidden=false;this.disabled=false;this.checked=false;this.textContent='';this.style={};this.classList={toggle(){}};}
@@ -13,7 +13,7 @@ function boot(){
     fire(name='click'){return this.listeners[name]?.({target:this});}
   }
   const ids=['battle','school','skill','reset','reset-view','next-turn','cast-self','free-cast',
-    'message','actor-status','battle-status','tool-hint','glyph','skill-name','skill-stats','skill-description','skill-count','weapon-name','demo'];
+    'message','actor-status','battle-status','tool-hint','glyph','skill-name','skill-stats','skill-description','skill-count','weapon-name','demo','bow-direction','bow-left','bow-right'];
   const els=Object.fromEntries(ids.map(id=>[id,new Element()]));
   els.school.value='sword';els['free-cast'].checked=true;
   const tools=['cast','hero','monster','block'].map(tool=>{const b=new Element();b.dataset.tool=tool;return b;});
@@ -28,10 +28,12 @@ function boot(){
     querySelectorAll:selector=>selector==='[data-tool]'?tools:[],
     getElementById:id=>els[id],createElement:()=>new Element()
   };
-  const context={document,TacticalRenderer,structuredClone,console,skillArt};
+  const context={document,TacticalRenderer,structuredClone,console,skillArt,bookArt};
   context.globalThis=context;context.QATactical=R;context.QAManuals=Manuals;
   context.QAWeaponObjects=require('../public/cultivation/weapon-special-objects.js');
   context.QAWeaveRules=require('../public/cultivation/weave-weapon-rules.js');
+  context.QABowCatalog=require('../public/cultivation/bow-weapon-catalog.js');
+  context.QABowRules=require('../public/cultivation/bow-weapon-rules.js');
   vm.runInNewContext(source.replace(/^import .*;$/gm,''),context);
   return {els,tools,get renderer(){return render;}};
 }
@@ -76,7 +78,7 @@ test('summoned sword can be moved through a second cast in free mode',()=>{
   assert.equal(app.renderer.state.actors[0].flyingSword.x,5);
 });
 
-for(const book of Manuals.BOOKS)for(const skill of book.skills)test('simulator demo: '+skill.id,()=>{
+for(const book of Manuals.BOOKS.filter(b=>b.school!=='bow'))for(const skill of book.skills)test('simulator demo: '+skill.id,()=>{
   const app=boot(),{els}=app;
   els.school.value=book.school;els.school.fire('change');
   assert.ok(els.skill.children.some(o=>o.value===skill.id&&o.textContent.includes(book.name)));
@@ -85,4 +87,30 @@ for(const book of Manuals.BOOKS)for(const skill of book.skills)test('simulator d
   els.demo.fire();
   assert.match(els.message.textContent,/已演示/);
   assert.ok(app.renderer.state.events.some(e=>e.type==='cast'&&e.actor==='practice-player'),skill.id);
+});
+
+for(const book of require('../public/cultivation/bow-weapon-catalog.js').BOOKS)for(const skill of book.skills)test('bow practice demo: '+skill.id,()=>{
+  const app=boot(),{els}=app;
+  els.school.value='bow';els.school.fire('change');
+  assert.equal(els.skill.children.length,18);
+  els.skill.value=skill.id;els.skill.fire('change');
+  assert.equal(els['weapon-name'].textContent,book.name);
+  assert.equal(els.glyph.style.backgroundImage,'url(".'+skillArt(skill)+'")');
+  assert.equal(bookArt(book.id),'/assets/weapons/'+book.id+'-hd.webp');
+  els.demo.fire();
+  assert.match(els.message.textContent,/已演示/);
+  const cast=app.renderer.state.events.find(e=>e.type==='cast'&&e.skill===skill.id);
+  assert.ok(cast,skill.id);
+  const W=require('../public/cultivation/weapon-effects.js');
+  assert.ok(W.normalize(cast.animation.weaponTimeline),skill.id);
+  assert.equal(Manuals.BY_SKILL[skill.id],Manuals.RELEASE_BOW_WEAPONS?skill:undefined);
+});
+test('star bow core uses common gravity placement and hides obsolete side controls',()=>{
+  const app=boot(),{els}=app;els.school.value='bow';els.school.fire('change');
+  els.skill.value='bow-star-side';els.skill.fire('change');
+  assert.equal(els['bow-direction'].hidden,true);
+  els.demo.fire();
+  const cast=app.renderer.state.events.find(e=>e.type==='cast'&&e.skill==='bow-star-side');
+  assert.ok(cast);assert.equal(cast.animation.weaponTimeline.segments[0].gravity,'birth');
+  assert.ok(app.renderer.state.weaponObjects.objects.some(o=>o.type==='core'));
 });

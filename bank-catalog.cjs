@@ -2,6 +2,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const MathGuard=require('./public/cultivation/math-guard.js');
+const Visual=require('./public/cultivation/question-visual-engine.js');
 
 function createBankCatalog(publicDir) {
   const root = path.join(publicDir, 'banks');
@@ -54,7 +56,7 @@ function createBankCatalog(publicDir) {
         const key = fingerprint(q);
         if (seen.has(key)) { result.duplicates++; continue; }
         seen.add(key); result.total++;
-        if (q.reviewRequired) { result.pendingReview++; continue; }
+        if (q.reviewRequired || [q.q,q.correct,...q.wrong,q.exp].some(v=>!MathGuard.inspectQuestionField(Visual.plainText(v)).valid)) { result.pendingReview++; continue; }
         if (!ready(q)) { result.pendingImages++; continue; }
         result.questions.push(q);
       }

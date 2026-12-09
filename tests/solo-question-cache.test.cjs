@@ -29,13 +29,36 @@ function createMemoryStorage() {
   };
 }
 function cacheAPI() {
-  const context = { JSON, Number, Array, String, Object, QAQuestionVisualEngine:require('../public/cultivation/question-visual-engine.js') };
+  const context = {
+    JSON, Number, Array, String, Object,
+    QAQuestionVisualEngine: require('../public/cultivation/question-visual-engine.js'),
+    QAAnswerConclusion: require('../public/cultivation/answer-conclusion.js')
+  };
   vm.createContext(context);
   vm.runInContext(cacheSource.replaceAll('export const ', 'const ')
     .replaceAll('export function ', 'function ')
     + '\n;globalThis.__cache = { createSoloQuestionCache, SOLO_QUESTION_CACHE_KEY };', context);
   return context.__cache;
 }
+
+test('reload drops a conflicting signed active question and preserves valid prefetched questions', () => {
+  assert.ok(index.indexOf('src="cultivation/answer-conclusion.js"') > 0);
+  assert.ok(index.indexOf('src="cultivation/answer-conclusion.js"') < index.indexOf('src="main.js?v='));
+  const { createSoloQuestionCache, SOLO_QUESTION_CACHE_KEY } = cacheAPI();
+  const storage = createMemoryStorage();
+  const opts = ['正確敘述', '錯誤敘述'];
+  const exp = '答案為〈錯誤敘述〉。';
+  const uid = 'uid-1';
+  const range = scope();
+  const bad = { ...makeQuiz('何者錯誤？'), soloProof: 'signed', data: { q: '何者錯誤？', opts, ans: 0, exp } };
+  const valid = { ...bad, data: { ...bad.data, q: '找出錯誤選項。', ans: 1 } };
+  storage.setItem(SOLO_QUESTION_CACHE_KEY, JSON.stringify({ version: 2, uid, scope: range, active: bad, queue: [valid] }));
+  const cache = createSoloQuestionCache(storage);
+  cache.activate(uid, range);
+  assert.equal(cache.getActive(), null);
+  assert.equal(cache.takeNext().data.ans, 1);
+  assert.equal(cache.append(bad), false);
+});
 
 test('corrections retain origin and priority after reload without replacing an unfinished ordinary question', () => {
   const { createSoloQuestionCache } = cacheAPI();

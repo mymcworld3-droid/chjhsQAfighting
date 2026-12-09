@@ -49,12 +49,16 @@
     const geometry=plans(board,origin,sk,state,uid);
     return {plan:geometry.byAim[key(aim)]||null,reason:geometry.reason||'目標超出射程或受到障礙阻擋'};
   }
-  const birthPosition=(plan,sk)=>point(sk.kind==='time-slash'?plan.origin:plan.aim);
+  // All successful time-sword casts leave one echo at the caster's release tile.
+  const birthPosition=plan=>point(plan.origin);
+  function leaveEcho(state,origin,{uid,board,clock,level,refinement}){
+    return O.add(state,{type:'echo',ownerUid:uid,position:point(origin),board,generatedAt:clock,level,refinement});
+  }
   function update(state,plan,sk,{uid,board,clock,level,refinement}){
     // The old echoes participate in this cast; the new one is created only
     // after their attack intents are determined, including on an empty hit.
     const next=sk.consumeEchoes?O.clear(state,uid,'echo'):state;
-    return O.add(next,{type:'echo',ownerUid:uid,position:birthPosition(plan,sk),board,generatedAt:clock,level,refinement});
+    return leaveEcho(next,birthPosition(plan),{uid,board,clock,level,refinement});
   }
   function resolve(plan,enemies,covers,alive,apply,canContinue=()=>true){
     for(const ray of plan.rays)for(const enemy of enemies){
@@ -71,11 +75,11 @@
       tone:ray.echoId?'gold':'violet',origin:point(ray.origin),cells:ray.cells.map(point),rays:[{cells:[point(ray.origin),...ray.cells.map(point)],tone:ray.echoId?'gold':'violet'}],
       hits:hits.filter(h=>h.rayId===ray.id).map(h=>({uid:h.uid??h.enemyId,damage:h.damage,absorbed:h.absorbed??h.shieldDamage??0,...(h.cell?{cell:point(h.cell)}:{})}))}));
     // Exactly one birth marker, independent of the number of attacking rays.
-    segments[0].timeBirth=true;segments[0].timeBirthAt=birthPosition(plan,sk);
+    segments[0].timeBirth=true;segments[0].timeBirthAt=birthPosition(plan);
     // A consumed but obstructed echo fades in place, without fabricating a ray.
     if(union)for(const echo of plan.echoes)if(!plan.rays.some(r=>r.echoId===echo.id))
       segments.push({kind:'echo',time:true,timeEcho:true,timeConsume:true,start,impact,end:durationMs,chargeMs:start,tone:'gold',origin:point(echo.position),hits:[],rays:[]});
     return {version:2,durationMs,segments};
   }
-  return Object.freeze({supports,plans,selected,update,resolve,timeline});
+  return Object.freeze({supports,plans,selected,leaveEcho,update,resolve,timeline});
 });

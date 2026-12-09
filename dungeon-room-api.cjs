@@ -76,6 +76,8 @@ const publicRoom=(roomId,room,at=Date.now(),viewerUid='')=>({
   // Presentational snapshots expose only the current NPC action state,
   // never the secret map seed or server-side patrol/decision internals.
   ...(room.weaponObjects?{weaponObjects:room.weaponObjects}:{}),
+  ...(room.bowState?{bowState:room.bowState}:{}),
+  ...(Array.isArray(room.bowEvents)?{bowEvents:room.bowEvents.slice(-16)}:{}),
   ...(Array.isArray(room.gravityEvents)?{gravityEvents:room.gravityEvents.slice(-16)}:{}),
   enemies:Array.isArray(room.enemies)?room.enemies.map(e=>({
     id:e.id,name:e.name,kind:e.kind,position:e.position,
@@ -101,13 +103,32 @@ const publicRoom=(roomId,room,at=Date.now(),viewerUid='')=>({
       ...(room.status==='assembled'?{explorationStamina:staminaFor(member)}:{}),
       online:memberOnline(member,at)}]))
 });
+// C-side transitions are authoritative; A-side analytics is best effort and
+// never participates in the combat transaction. Receipt IDs match boss claims.
+const ANALYTICS=Symbol('committed-dungeon-analytics');
+function markAnalytics(next,roomId,source,phase,at,onlyUid=null){
+  if(source?.status!=='assembled'||!Number.isSafeInteger(source.assembledAtMs)||source.assembledAtMs<=0)return next;
+  if(!['start','win','left','disbanded','cancelled'].includes(phase))return next;
+  if(phase!=='win'&&phase!=='start'&&source.bossEncounter?.status==='defeated')return next;
+  const members=Object.keys(membersOf(source)).filter(uid=>onlyUid===null||uid===onlyUid);
+  Object.defineProperty(next,ANALYTICS,{value:members.map(uid=>({uid,phase,at,receipt:Victory.receiptId(roomId,roomId+':'+source.assembledAtMs,uid),balance:phase==='start'?null:{version:1,dungeon:'cooperative',realm:typeof source.members[uid]?.realm==='string'?source.members[uid].realm:null,durationMs:Math.max(0,at-source.assembledAtMs),reason:phase,skillCoverage:false,weapons:[]}}))});
+  return next;
+}
+function flushAnalytics(next,resolveA,logger){
+  for(const item of next?.[ANALYTICS]||[]){
+    void Promise.resolve().then(()=>{
+      const a=resolveA().db,api=require('./player-analytics-api.cjs'),at=new Date(item.at);
+      return item.phase==='win'?api.recordVerifiedBattle(a,item.uid,item.receipt,'dungeon','win',at,item.balance):api.recordDungeonPhase(a,item.uid,item.receipt,item.phase,at,item.balance);
+    }).catch(()=>logger.warn?.('[Dungeon analytics] projection unavailable'));
+  }
+}
 // A clock pulse can kill the boss before any requested action executes.
 async function commitClockVictory(tx,db,roomRef,roomId,current,delta,at){
   if(current.bossEncounter?.status!=='fighting'||delta?.bossEncounter?.status!=='defeated')return null;
   const next={...current,...delta,revision:current.revision+1};
   const save=await Victory.prepareArchive(tx,db,roomId,next,at);
   tx.update(roomRef,{...delta,manualExp:next.manualExp,manualClearExp:next.manualClearExp,manualClearAwarded:next.manualClearAwarded,revision:next.revision});save();
-  return next;
+  return markAnalytics(next,roomId,next,'win',at);
 }
 const safeName=(value,uid)=>{
   const name=String(value||'').trim().slice(0,32);
@@ -178,7 +199,7 @@ function createHandler({
         const room=roomSnap.exists?roomSnap.data():null;
         return sessionRoom(room,at)&&hasMember(room,uid)?{id:pointed,room}:null;
       };
-      const respond=(roomId,room)=>res.json({ok:true,roomId:roomId||null,room:room?publicRoom(roomId,room,at,uid):null});
+      const respond=(roomId,room)=>{const response=res.json({ok:true,roomId:roomId||null,room:room?publicRoom(roomId,room,at,uid):null});flushAnalytics(room,resolveA,logger);return response;};
       // A member may already be exploring when this version is deployed or
       // may gain/lose administrator permissions while a room stays active.
       // Revalidate the Firebase A flag on reconnect/get/stream-open, then
@@ -383,7 +404,7 @@ function createHandler({
       // A shared Firestore cursor makes clock ticks idempotent even if all four
       // participants connect through different Render processes.
       const syncBattleClock=async()=>{
-        return db.runTransaction(async tx=>{
+        const updated=await db.runTransaction(async tx=>{
           const snap=await tx.get(roomRef),current=snap.exists?snap.data():null;
           if(!current||!hasMember(current,uid))
             throw err('你不是此副本的隊員',403);
@@ -398,6 +419,7 @@ function createHandler({
           tx.update(roomRef,{...delta,revision:next.revision});
           return next;
         });
+        flushAnalytics(updated,resolveA,logger);return updated;
       };
       if(action==='clock'){
         const result=await syncBattleClock();
@@ -462,8 +484,9 @@ function createHandler({
         });
         // Heartbeats acknowledge the request without echoing a potentially
         // stale room: the snapshot stream is the source of state updates.
-        return res.json({ok:true,roomId,revision:updated.revision,
+        const response=res.json({ok:true,roomId,revision:updated.revision,
           heartbeatAtMs:Number(membersOf(updated)[uid]?.heartbeatAtMs)||0});
+        flushAnalytics(updated,resolveA,logger);return response;
       }
       if(action==='claim-manual-exp'){
         // A receipt may need recovery after a disconnect, a closed lobby,
@@ -547,6 +570,7 @@ function createHandler({
             ...(bossEncounter?{bossEncounter}:{}),
             revision:current.revision+1};
           if(next.bossEncounter?.status==='defeated'&&next.weaponObjects)next.weaponObjects=WeaponObjects.finish(next.weaponObjects);
+          if(next.bossEncounter?.status==='defeated'&&next.bowState)next.bowState={zones:[],marks:[]};
           const saveVictory=evolved.bossEncounter?.status==='fighting'&&
             bossEncounter?.status==='defeated'?
             await Victory.prepareArchive(tx,db,roomId,next,at):null;
@@ -555,11 +579,12 @@ function createHandler({
             ...(next.manualExp!==evolved.manualExp?{manualExp:next.manualExp,manualProgressSession:next.manualProgressSession||next.assembledAtMs}:{}),
             ...(saveVictory?{manualClearAwarded:next.manualClearAwarded,manualClearExp:next.manualClearExp}:{}),
             ...(next.weaponObjects!==evolved.weaponObjects?{weaponObjects:next.weaponObjects}:{}),
+            ...(next.bowState!==evolved.bowState?{bowState:next.bowState}:{}),
             ...(progress!==evolved.dungeonProgress?{dungeonProgress:progress}:{}),
             ...(bossEncounter!==evolved.bossEncounter?{bossEncounter}:{}),
             revision:next.revision});
           saveVictory?.();
-          return next;
+          return saveVictory?markAnalytics(next,roomId,next,'win',at):next;
         });
         if(updated.manualExp?.[uid]){
           try{await ManualProgress.claim(resolveA().db,roomId,updated,uid);}
@@ -607,6 +632,7 @@ function createHandler({
             Boss.onDefeat(evolved,outcome.enemies,uid):evolved.bossEncounter;
           const next={...evolved,members:outcome.members,
             ...(outcome.weaponObjects?{weaponObjects:outcome.weaponObjects}:{}),
+            ...(outcome.bowState?{bowState:outcome.bowState}:{}),
             ...(mastery?{
               manualExp:mastery.ledger,
               // Mid-session migration: retain the original session even if
@@ -625,6 +651,7 @@ function createHandler({
             await Victory.prepareArchive(tx,db,roomId,next,at):null;
           tx.update(roomRef,{...(battleDelta||{}),members:next.members,
             ...(next.weaponObjects!==evolved.weaponObjects?{weaponObjects:next.weaponObjects}:{}),
+            ...(next.bowState!==evolved.bowState?{bowState:next.bowState}:{}),
             ...(next.manualExp!==evolved.manualExp?{manualExp:next.manualExp,
               manualProgressSession:next.manualProgressSession||next.assembledAtMs}:{}),
             ...(saveVictory?{manualClearAwarded:next.manualClearAwarded,manualClearExp:next.manualClearExp}:{}),
@@ -633,7 +660,7 @@ function createHandler({
             ...(bossEncounter!==evolved.bossEncounter?{bossEncounter}:{}),
             revision:next.revision});
           saveVictory?.();
-          return next;
+          return saveVictory?markAnalytics(next,roomId,next,'win',at):next;
         });
         if(action==='skill'&&updated.manualExp?.[uid]){
           try{await ManualProgress.claim(resolveA().db,roomId,updated,uid);}
@@ -688,6 +715,7 @@ function createHandler({
           const next={...outcome.room,revision:current.revision+1};
           if(outcome.transitioned&&evolved.weaponObjects)next.weaponObjects=WeaponObjects.finish(evolved.weaponObjects);
           if(outcome.transitioned&&evolved.gravityEvents)next.gravityEvents=[];
+          if(outcome.transitioned&&evolved.bowState){next.bowState={zones:[],marks:[]};next.bowEvents=[];}
           tx.update(roomRef,{
             ...(delta||{}),members:next.members,
             bossPortalReady:next.bossPortalReady,
@@ -695,6 +723,7 @@ function createHandler({
               dungeonArena:'boss',bossEncounter:next.bossEncounter,
               ...(next.weaponObjects?{weaponObjects:next.weaponObjects}:{}),
               ...(next.gravityEvents?{gravityEvents:next.gravityEvents}:{}),
+              ...(next.bowState?{bowState:next.bowState,bowEvents:next.bowEvents||[]}:{}),
               enemies:next.enemies,battleAppliedTick:next.battleAppliedTick,
               battleAppliedAtMs:next.battleAppliedAtMs
             }:{}),
@@ -914,7 +943,7 @@ function createHandler({
                 }:{})};
               startingMembers[id]={...trustedMember,...Skills.initialCombatLoadout(trustedMember,manualByUid[id].manual)};
             }
-            const clockState={...initialClock(at),...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} )};
+            const clockState={...initialClock(at),...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]},bowEvents:[]}:{})};
             const objectives=Objectives.spawn(map,initialEnemies(map));
             const enemyState={enemyAiVersion:ENEMY_AI_VERSION,
               enemies:objectives.enemies,dungeonProgress:objectives.progress};
@@ -930,7 +959,7 @@ function createHandler({
               ...clockState,...enemyState,members:startingMembers,
               manualProgressSession:at,manualExp:{},manualClearExp:{},manualClearAwarded:false,
               revision:next.revision});
-            return next;
+            return markAnalytics(next,roomId,next,'start',at);
           }
           if(room.status==='waiting')return room;
           if(room.status!=='assembled')throw err('隊伍尚未集結',409);
@@ -950,12 +979,12 @@ function createHandler({
             }));
           const clockState={battleClockVersion:null,battleStartedAtMs:null,
             battleAppliedTick:0,battleAppliedAtMs:null,assembledAtMs:null,
-            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} )};
+            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]},bowEvents:[]}:{})};
           const next={...room,status:'waiting',...clockState,members,
             revision:room.revision+1};
           tx.update(roomRef,{status:'waiting',...clockState,members,
             revision:next.revision});
-          return next;
+          return markAnalytics(next,roomId,room,'cancelled',at);
         });
         return respond(roomId,updated);
       }
@@ -994,7 +1023,7 @@ function createHandler({
           const codeSnap=await tx.get(codeRef);
           const cleared={battleClockVersion:null,battleStartedAtMs:null,
             battleAppliedTick:0,battleAppliedAtMs:null,assembledAtMs:null,
-            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} )};
+            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]},bowEvents:[]}:{})};
           const next={...room,status:'closed',closedAtMs:at,...cleared,
             revision:room.revision+1};
           tx.update(roomRef,{status:'closed',closedAtMs:at,...cleared,
@@ -1005,7 +1034,7 @@ function createHandler({
           });
           if(codeSnap.exists&&codeSnap.data()?.roomId===roomId)
             tx.set(codeRef,{roomId,status:'closed',expiresAtMs:room.expiresAtMs});
-          return next;
+          return markAnalytics(next,roomId,room,'disbanded',at);
         });
         if(updated.manualExp?.[uid]){
           try{await ManualProgress.claim(resolveA().db,roomId,updated,uid);}
@@ -1037,7 +1066,7 @@ function createHandler({
           const reset=closed&&room.status==='assembled'?{
             battleClockVersion:null,battleStartedAtMs:null,
             battleAppliedTick:0,battleAppliedAtMs:null,assembledAtMs:null,
-            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} )
+            enemyAiVersion:null,enemies:[],dungeonProgress:null,dungeonArena:null,bossEncounter:null,bossPortalReady:null,...(room.weaponObjects?{weaponObjects:WeaponObjects.finish(room.weaponObjects)}:{}),...(room.gravityEvents?{gravityEvents:[]}:{} ),...(room.bowState?{bowState:{zones:[],marks:[]},bowEvents:[]}:{})
           }:{};
           const votes={...(room.bossPortalReady?.votes||{})};
           delete votes[uid];
@@ -1056,7 +1085,7 @@ function createHandler({
           tx.set(pointerRef,{roomId:null,updatedAtMs:at});
           if(closed&&codeSnap?.exists&&codeSnap.data()?.roomId===roomId)
             tx.set(codeRef,{roomId,status:'closed',expiresAtMs:room.expiresAtMs});
-          return {id:roomId,room:updated};
+          return {id:roomId,room:markAnalytics(updated,roomId,room,'left',at,uid)};
         });
         if(outcome?.room?.manualExp?.[uid]){
           try{await ManualProgress.claim(resolveA().db,roomId,outcome.room,uid);}
@@ -1075,4 +1104,4 @@ function registerDungeonRoomApi(app){app.post('/api/dungeon/room',createHandler(
 module.exports=registerDungeonRoomApi;
 module.exports.__test={ROOMS,CODES,MEMBERSHIPS,VERSION,MAX_MEMBERS,LOBBY_TTL_MS,
   safeRoomId,safeCode,validRoom,sessionRoom,hasMember,memberOnline,publicRoom,recruitmentCard,listPublicRooms,makeMember,createHandler,
-  HEARTBEAT_MIN_MS,PRESENCE_STALE_MS,RENEW_IF_LESS_THAN_MS};
+  HEARTBEAT_MIN_MS,PRESENCE_STALE_MS,RENEW_IF_LESS_THAN_MS,markAnalytics,flushAnalytics};

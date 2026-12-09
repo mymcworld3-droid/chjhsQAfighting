@@ -3,7 +3,7 @@
 // Commands go through the real isolated service; both clients independently
 // receive committed effects through the existing authenticated state endpoint.
 // No fake response events, renderer stubs, production data or release changes.
-module.exports=async function({make,db,rooms,assert,path,output}){
+module.exports=async function({make,db,rooms,assert,path,output,bowCandidate=false}){
   const M=require('../public/cultivation/manual-rules.js');
   const T=require('../sparring-realtime-rules.cjs'),V=require('../sparring-realtime-service.cjs');
   const {database}=require('../tests/helpers/tactical-db.cjs');
@@ -14,9 +14,16 @@ module.exports=async function({make,db,rooms,assert,path,output}){
   const op=()=> 'b20-browser-'+(++serial);
   const run=(uid,action,data={})=>rooms.perform(db,uid,{action,...(action==='status'?{}:{operationId:op()}),...data});
   try{
-    assert.equal(M.BOOKS.length,12);assert.equal(M.BOOKS.flatMap(b=>b.skills).length,36);
+    const books=M.BOOKS.filter(b=>bowCandidate?b.school==='bow':b.school!=='bow');
+    assert.equal(M.BOOKS.length,12+(M.RELEASE_BOW_WEAPONS?6:0));assert.equal(books.flatMap(b=>b.skills).length,bowCandidate?18:36);
     for(const v of [x,y])await v.evaluate(async()=>{
-      const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261203-sparring-event-clock');
+      // Observe the actual renderer module used by the entry point, not a stale
+        // query-string version (ES modules with different URLs have different prototypes).
+        const entry=new URL('/cultivation/tactical-combat.js',location.origin);
+        const source=await (await fetch(entry)).text();
+        const specifier=source.match(/from\s+['"](\.\/tactical-renderer\.js(?:\?[^'"]*)?)['"]/)?.[1];
+        if(!specifier)throw Error('Cannot resolve the live tactical renderer import');
+        const {TacticalRenderer}=await import(new URL(specifier,entry).href);
       const original=TacticalRenderer.prototype.drawEffect;
       window.__spB20Draws=[];
       TacticalRenderer.prototype.drawEffect=function(scene,...args){
@@ -28,8 +35,8 @@ module.exports=async function({make,db,rooms,assert,path,output}){
         return result;
       };
     });
-    for(const book of M.BOOKS)for(const sk of book.skills){
-      if(verified===18)await x.setViewportSize({width:667,height:375});
+    for(const book of books)for(const sk of book.skills){
+      if(verified===(bowCandidate?9:18))await x.setViewportSize({width:667,height:375});
       db.records.clear();
       for(const [k,v] of database().records)db.records.set(k,v);
       db.records.set('tacticalManuals/u1',{weaponIds:[book.id,null],books:{[book.id]:{exp:M.totalExpForLevel(20)}}});
@@ -59,6 +66,7 @@ module.exports=async function({make,db,rooms,assert,path,output}){
       if(sk.id==='mirror-swap')await cast('mirror-summon',1,2);
       if(['time-double','time-union'].includes(sk.id))await cast('time-slash',1,2);
       if(sk.id==='gravity-crash')await cast('gravity-core',1,2);
+      if(sk.id==='bow-star-core')await cast('bow-star-side',3,2);
       // Each browser mounts the same pre-cast authoritative snapshot first.
       await Promise.all([x,y].map(async(v,i)=>{
         assert.equal(await v.evaluate(async input=>{window.QA_SPARRING_PUBLIC_ENABLED=true;return window.openTacticalCombat('sparring-preview',input);},inputs[i]),true);
@@ -99,8 +107,8 @@ module.exports=async function({make,db,rooms,assert,path,output}){
         await v.locator(root).waitFor({state:'hidden'});
       }));
     }
-    assert.equal(verified,36);
-    console.log('B20 real dual-browser current catalog 36/36 rendered; phone portrait/landscape and desktop');
+    assert.equal(verified,bowCandidate?18:36);
+    console.log('B20 real dual-browser '+verified+'/'+verified+' rendered; phone portrait/landscape and desktop');
   }finally{
     await x.page.context().close();await y.page.context().close();
     db.records.clear();for(const [k,v] of baseline)db.records.set(k,v);

@@ -44,9 +44,27 @@
       panX:finite(x,w/2)-worldX*next.cell-next.ox,
       panY:finite(y,h/2)-worldY*next.cell-next.oy},w,h,view);
   }
+  // Keep the world point beneath the viewport center during orientation changes.
+  function resizeAroundCenter(camera,previous,w,h,view){
+    if(!previous?.width||!previous?.height||camera?.fixedZoom||camera?.follow)return normalize(camera,w,h,view);
+    const before=geometry(camera,previous.width,previous.height,view),next=geometry({zoom:before.zoom},w,h,view);
+    const wx=(previous.width/2-before.ox)/before.cell,wy=(previous.height/2-before.oy)/before.cell;
+    return normalize({zoom:before.zoom,panX:w/2-next.ox-wx*next.cell,panY:h/2-next.oy-wy*next.cell},w,h,view);
+  }
   function tileAt(camera,x,y,w,h,view){
     const g=geometry(camera,w,h,view);
     return {x:Math.floor((x-g.ox)/g.cell),y:Math.floor((y-g.oy)/g.cell)};
   }
-  return Object.freeze({MIN_ZOOM,MAX_ZOOM,DEMON_ZOOM,create,geometry,normalize,pan,zoomAt,tileAt});
+  // World-coordinate cinematic. No combat positions or server state change.
+  const DUNGEON_INTRO_MS=2700;
+  function dungeonIntroFrame(elapsed,w,h,view,hero,boss){
+    const t=clamp(finite(elapsed),0,DUNGEON_INTRO_MS),ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+    const p=t<250?0:t<1450?ease((t-250)/1200):t<2000?1:1-ease((t-2000)/700);
+    const a=geometry(create(),w,h,view),z=clamp(44/a.cell,1,2.2),zoom=z+(clamp(54/a.cell,z,MAX_ZOOM)-z)*p;
+    const center=a=>({x:finite(a.x)+(finite(a.footprint?.width,1))/2,y:finite(a.y)+(finite(a.footprint?.height,1))/2});
+    const h0=center(hero),b0=center(boss),x=h0.x+(b0.x-h0.x)*p,y=h0.y+(b0.y-h0.y)*p;
+    const g=geometry({zoom},w,h,view);
+    return {camera:normalize({zoom,panX:w/2-g.ox-x*g.cell,panY:h/2-g.oy-y*g.cell},w,h,view),phase:t<250?'player':t<1450?'pan':t<2000?'boss':t<DUNGEON_INTRO_MS?'return':'done',progress:p};
+  }
+  return Object.freeze({MIN_ZOOM,MAX_ZOOM,DEMON_ZOOM,create,geometry,normalize,pan,zoomAt,resizeAroundCenter,tileAt,dungeonIntroFrame,DUNGEON_INTRO_MS});
 });

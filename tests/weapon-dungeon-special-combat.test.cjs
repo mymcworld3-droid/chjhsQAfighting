@@ -55,9 +55,10 @@ for(const id of [D.ID,D.WILD_ID]){
   let s=scene(id,['sword-weave','sword-time']);const uid=s.actors[1].uid;
   Object.assign(s.actors[1],p(5,5));
   s=cast(s,'weave-mark',p(4,5));
+  assert.equal(O.owned(s.weaponObjects,'u','echo').length,1);
   s=cast(s,'time-slash',p(5,5));
   assert.equal(O.owned(s.weaponObjects,'u','mark').length,1);
-  assert.equal(O.owned(s.weaponObjects,'u','echo').length,1);
+  assert.equal(O.owned(s.weaponObjects,'u','echo').length,2);
   // Advance with the real turn and answer commands. The enemy may pursue;
   // choose a legal aim with two actual rays that hit a living opponent.
   s=R.apply({...s,events:[]},'u',{type:'end'},NOW);

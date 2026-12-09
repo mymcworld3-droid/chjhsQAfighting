@@ -589,3 +589,30 @@ test('a flying sword remains separate from the player and can move two cells per
   assert.ok(next.actors[1].hp<800);
   assert.equal(next.actors[0].attacks,1,'moving a sword does not spend a second skill cast');
 });
+
+
+test('administrator auto charge uses the existing stamina and turn limits without recording a correct answer',async()=>{
+ const db=database(),s=await api.start(db,'u1',{mode:'pve'},fixed);
+ const input={roomId:s.id,revision:s.revision,requestId:'admin-charge-0001',type:'admin-charge'};
+ await assert.rejects(api.command(db,'u1',{...input,isAdmin:true},fixed),/只有管理員/);
+ const user=db.records.get('users/u1');db.records.set('users/u1',{...user,isAdmin:true});
+ const before=structuredClone(db.records.get('users/u1')),initial=s.actors[0];
+ const first=await api.command(db,'u1',input,fixed);
+ const actor=first.actors.find(a=>a.uid==='u1');
+ assert.equal(actor.stamina,Math.min(R.LIMITS.stamina,initial.stamina+4));
+ assert.equal(actor.questions,initial.questions+1);
+ assert.equal(actor.answered,initial.answered);assert.equal(actor.correct,initial.correct);
+ assert.deepEqual(db.records.get('users/u1'),before);
+ assert.equal((await api.command(db,'u1',input,fixed)).revision,first.revision);
+ const second=await api.command(db,'u1',{...input,requestId:'admin-charge-0002',revision:first.revision},fixed);
+ await assert.rejects(api.command(db,'u1',{...input,requestId:'admin-charge-0003',revision:second.revision},fixed),/兩題/);
+ db.records.set('users/u1',{...before,isAdmin:false});
+ await assert.rejects(api.command(db,'u1',{...input,requestId:'admin-charge-0004',revision:second.revision},fixed),/只有管理員/);
+});
+test('auto charge is unavailable in PvP and does not count as learning',()=>{
+ const s=battle();const n=R.adminCharge(s,'u1',fixed);
+ assert.equal(n.actors[0].answered,0);assert.equal(n.actors[0].correct,0);
+ assert.equal(n.actors[0].adminCharges,1);assert.equal(n.actors[0].stamina,6);
+ assert.throws(()=>R.adminCharge(battle('pvp'),'u1',fixed),/不支援/);
+ assert.throws(()=>R.adminCharge({...s,moyuanPending:true},'u1',fixed),/不支援/);
+});

@@ -9,24 +9,14 @@ const register = require('../game-stage.cjs');
 const read = name => fs.readFileSync(path.join(__dirname,'..',name),'utf8');
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-8,`${a} vs ${b}`);
 
-test('landscape and portrait canvases fit and center inside every viewport without distortion or cropping',()=>{
+test('stage fills the safe viewport in CSS pixels at different window sizes',()=>{
   for(const [width,height] of [[1920,1080],[1440,900],[2560,1080],[1024,768],[800,800],
-    [390,844],[320,568],[768,1024],[1080,1920],[3840,2160],[300,1200],[1,1]]){
+    [390,844],[320,568],[768,1024],[844,390],[300,1200],[1,1]]){
     const result=rules.fit({width,height,left:12,top:24});
-    close(result.width/result.height,width>=height?16/9:9/16);
-    assert.ok(result.width<=width+.00001&&result.height<=height+.00001);
-    close(result.left-12,(width-result.width)/2);close(result.top-24,(height-result.height)/2);
+    assert.equal(result.width,width);assert.equal(result.height,height);
+    assert.equal(result.designWidth,width);assert.equal(result.designHeight,height);
+    assert.equal(result.scale,1);assert.equal(result.left,12);assert.equal(result.top,24);
   }
-});
-
-test('doubling screen pixels doubles every displayed dimension while logical layout remains unchanged',()=>{
-  for(const [width,height] of [[390,844],[1440,900]]){
-    const first=rules.fit({width,height}),second=rules.fit({width:width*2,height:height*2});
-    assert.equal(first.designWidth,second.designWidth);assert.equal(first.designHeight,second.designHeight);
-    for(const key of ['scale','width','height','left','top'])close(second[key],first[key]*2);
-  }
-  const keyboard=rules.fit({width:390,height:300,mode:'portrait'});
-  close(keyboard.width/keyboard.height,9/16);
 });
 
 function stageRuntime() {
@@ -85,14 +75,14 @@ test('Safari browser bar height changes refit the shell even when root clientHei
 });
 
 
-test('software keyboard never resizes or rotates the scaled iframe while editing',()=>{
+test('software keyboard never resizes the iframe while editing',()=>{
   const h=stageRuntime();
   const original=h.window.QAGameStage.getState();
   h.window.QAGameStage.setKeyboardEditing(true);
   Object.assign(h.bounds,{height:320});
   h.handlers.resize();h.flush();
   assert.deepEqual(h.window.QAGameStage.getState(),original,
-    'keyboard must not change 9:16 design into a landscape canvas');
+    'keyboard must not change the layout during editing');
   h.window.scrollY=120;
   h.handlers.scroll();
   assert.equal(h.window.scrollY,120,

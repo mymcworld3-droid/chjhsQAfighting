@@ -16,7 +16,7 @@
   const amount=n=>Number.isFinite(n)&&n>=0?n:0;
   const lerp=(a,b,p)=>({x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p});
   function normalize(raw){
-    if(raw?.version!==2||!Number.isInteger(raw.durationMs)||raw.durationMs<250||raw.durationMs>650||!Array.isArray(raw.segments)||!raw.segments.length||raw.segments.length>24)return null;
+    if(raw?.version!==2||!Number.isInteger(raw.durationMs)||raw.durationMs<250||raw.durationMs>850||!Array.isArray(raw.segments)||!raw.segments.length||raw.segments.length>24)return null;
     const segments=[];let lastImpact=-1;
     for(const s of raw.segments){
       if(!s||!kinds.has(s.kind)||![s.start,s.impact,s.end].every(Number.isInteger)||s.start<0||s.impact<s.start||s.impact>=s.end||s.end>raw.durationMs||s.impact<lastImpact)return null;

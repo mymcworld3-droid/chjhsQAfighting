@@ -13,7 +13,7 @@
   const positive=n=>Math.max(0,Number(n)||0);
   function bossFor(state){
     if(state?.mode==='pve'&&state.weaponDungeon)return state.actors?.find(a=>a.weaponDungeonLord&&a.boss)||null;
-    if(state?.mode!=='pve'||state?.objective?.type!=='boss')return null;
+    if(state?.mode!=='pve'||!(state?.objective?.type==='boss'||state?.objective?.type==='escape'&&state.objective.stage5Rescue))return null;
     const boss=state.actors?.find(a=>a.uid===state.objective.bossUid&&a.boss);
     return boss||null;
   }

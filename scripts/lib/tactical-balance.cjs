@@ -5,7 +5,7 @@ const R=require('../../public/cultivation/tactical-rules.js');
 const NOW=2000000000000;
 const Manuals=require('../../public/cultivation/manual-rules.js');
 const Weave=require('../../public/cultivation/weave-weapon-rules.js'),Prism=require('../../public/cultivation/prism-weapon-rules.js'),Objects=require('../../public/cultivation/weapon-special-objects.js');
-const prerequisites={'weave-thread':'weave-mark','weave-domain':'weave-mark','mirror-swap':'mirror-summon','time-double':'time-slash','time-union':'time-slash','gravity-crash':'gravity-core'};
+const prerequisites={'weave-thread':'weave-mark','weave-domain':'weave-mark','mirror-swap':'mirror-summon','time-double':'time-slash','time-union':'time-slash','gravity-crash':'gravity-core','bow-star-core':'bow-star-side'};
 // Compare the eighteen currently equipped manual techniques, not retired
 // golden-core actions. The plain attack remains an explicit baseline.
 const variants=Object.freeze([
@@ -55,7 +55,7 @@ function options(s,a,budget=a.stamina){
   if(a.attacks>=R.attackLimit(a)||a.actions>=R.LIMITS.actions)return results;
   for(const manualId of manualIds){
   const selected=manualId?R.manualSkillFor(a,manualId):R.BASIC;if(!selected)continue;
-  const cost=R.techniqueCost(a,selected);
+  const cost=R.techniqueCost(a,selected,s);
   const maxTargets=8;
   // Aim with the same geometry supplied to real players. Prioritize cells
   // near enemies while retaining all four cardinal directions for line attacks.
@@ -87,6 +87,11 @@ function options(s,a,budget=a.stamina){
     if(selected.kind==='fist-focus'&&(Number(after.fistFocusUntil)||0)>(Number(a.fistFocusUntil)||0))value+=a.atk;
     const setup=Object.values(prerequisites).includes(manualId);
     if(setup){const prev=Objects.owned(s.weaponObjects,a.uid).length,afterCount=Objects.owned(next.weaponObjects,a.uid).length;if(afterCount>prev)value+=a.atk*.9;}
+    if(selected.school==='bow'){
+      const zones=next.bowState?.zones||[],prior=s.bowState?.zones||[];
+      if(zones.some(z=>z.owner===a.uid&&!prior.some(old=>old.castId===z.castId)))value+=a.atk*.75;
+      if((next.bowState?.marks||[]).length>(s.bowState?.marks||[]).length)value+=a.atk*.25;
+    }
     if(value>1)results.push({command,value,cost,id:manualId||'attack'});
   }
   }
@@ -183,7 +188,7 @@ function playTurn(state,uid,{accuracy=.7,seed='0',audit=null,metrics=null,flight
     if(audit)audit({type:'action',uid,command,before,after:s});
     if(command.type==='move'){moves++;visited.add(R.key(me(s,uid)));}
   };
-  for(let step=0;step<14&&s.status==='active'&&s.turnUid===uid;step++){
+  for(let step=0;step<14&&s.status==='active'&&!s.moyuanPending&&s.turnUid===uid;step++){
     const a=me(s,uid);
     if(a.questions<2&&a.stamina<=6){
       const before=s,correct=outcomes[a.questions];s=R.answer(emptyHistory(s),uid,correct,NOW);if(audit)audit({type:'answer',uid,correct,before,after:s});continue;
@@ -196,7 +201,7 @@ function playTurn(state,uid,{accuracy=.7,seed='0',audit=null,metrics=null,flight
     }
     execute(command);if(command.type==='end')return s;
   }
-  if(s.status==='active'&&s.turnUid===uid)execute({type:'end'});return s;
+  if(s.status==='active'&&!s.moyuanPending&&s.turnUid===uid)execute({type:'end'});return s;
 }
 function fighter(v,uid,{atk=200,maxHp=1000}={}){return {
   uid,name:v.id,atk,maxHp,trainingAccessScore:68,

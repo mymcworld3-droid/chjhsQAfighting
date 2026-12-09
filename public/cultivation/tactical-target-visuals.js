@@ -26,12 +26,12 @@
         result.label='無法到達';result.hint='請選擇可通行的灰色地格';return result;
       }
       result.route=route.map(p=>({x:p.x,y:p.y}));
-      result.cost=route.length-1;
+      result.cost=rules.routeCost?rules.routeCost(s,me,route):route.length-1;
       result.remaining=(Number(me.stamina)||0)-result.cost;
       result.threatened=!!threats?.byKey?.[key(selection)];
       const reachable=rules.moveCells(s,me).some(p=>key(p)===key(selection));
       result.valid=currentTurn&&reachable&&(Number(me.actions)||0)<rules.LIMITS.actions;
-      result.label=result.cost+' 體力 · '+result.cost+' 格';
+      result.label=result.cost+' 體力 · '+(route.length-1)+' 格';
       result.hint=!currentTurn?'等待行動回合':
         result.remaining<0?'體力不足':
         !reachable?'目前無法移動到此格':
@@ -39,9 +39,9 @@
       return result;
     }
     const sk=mode.startsWith('manual:')?
-      rules.manualSkillFor(me,mode.slice(7)):rules.basicFor(me);
+      (rules.manualSkillFor(me,mode.slice(7))||(me?.uid==='practice-player'?rules.bowPracticeSkill?.(mode.slice(7)):null)):rules.basicFor(me);
     if(!sk){result.label='尚未裝備技能';return result;}
-    result.cost=rules.techniqueCost(me,sk);
+    result.cost=rules.techniqueCost(me,sk,s);
     result.remaining=(Number(me.stamina)||0)-result.cost;
     result.label=String(sk.name||'技能')+' · '+result.cost+' 體力';
     // The same server-side skill-validation routine decides whether an action
@@ -52,7 +52,7 @@
         (sk.kind==='ring'||sk.range===0)&&key(selection)===key(me);
       result.valid=currentTurn&&permitted&&(Number(me.actions)||0)<rules.LIMITS.actions;
       if(!permitted){result.hint='不在可指定的攻擊範圍';return result;}
-      const simulated=skillPlan?.byAim?.[key(selection)];
+      const simulated=selection.first&&skillPlan?.byPair?.[key(selection.first)+'|'+key(selection)]||skillPlan?.byAim?.[key(selection)];
       const preview=simulated||rules.techniquePreview(s,me,sk,selection);
       result.cells=(preview.cells||[]).map(p=>({x:p.x,y:p.y}));
       const affected=new Map();

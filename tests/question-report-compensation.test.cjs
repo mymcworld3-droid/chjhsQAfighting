@@ -79,6 +79,7 @@ function fakeDatabase(gold = 100, score = 28, lastQuizAnswer = null) {
             return { exists: claims.has(target.id), data: () => claims.get(target.id) };
           },
           create(target, data) { creates.push([target, data]); },
+          set(target,data) { assert.equal(target.collection,'playerAnalyticsEvents'); assert.equal(data.type,'economy_flow'); assert.equal(data.uid,undefined); },
           update(target, data) { updates.push([target, data]); }
         };
         const result = await fn(tx);

@@ -347,3 +347,10 @@
 #tactical-combat .tc-range-hit{border:1px solid #ffc078;background:#f18b3680}
 #tactical-combat .tc-range-danger{border:1px solid #ff8871;background:repeating-linear-gradient(135deg,#e2564580 0 2px,transparent 2px 4px)}
 #tactical-combat.tc-quarter-layout .tc-range-key{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px)}
+
+/* Keep the battlefield visible, but do not overlay story announcements or HUD tips during cinematics. */
+#tactical-combat.tc-shen-active [data-notice],
+body:has(#story-modal:not([hidden])) #tactical-combat [data-notice]{display:none!important}
+#tactical-combat.tc-shen-active :is([data-objective],[data-boss-announcement],[data-action-feedback],[data-selection],[data-range-legend],[data-attack-range-key],[data-focus-indicator],[data-seal-target-hint],[data-seal-guide],[data-boss-hud],[data-turn]),
+body:has(#story-modal:not([hidden])) #tactical-combat :is([data-objective],[data-boss-announcement],[data-action-feedback],[data-selection],[data-range-legend],[data-attack-range-key],[data-focus-indicator],[data-seal-target-hint],[data-seal-guide],[data-boss-hud],[data-turn]),
+body:has(#story-modal:not([hidden])) #tactical-combat .tc-moyuan-speech{visibility:hidden!important}

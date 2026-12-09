@@ -154,6 +154,7 @@ import {
     }
 
     deleting = true;
+    window.analyticsAccountDeletionPending=true;
     const originalHtml = button?.innerHTML || '<i class="fa-solid fa-user-xmark mr-2"></i> 刪除帳號';
     setButtonState(button, true, '<i class="fa-solid fa-spinner fa-spin mr-2"></i> 驗證身分中...');
 
@@ -212,6 +213,7 @@ import {
       window.alert?.(message);
     } finally {
       deleting = false;
+      window.analyticsAccountDeletionPending=false;
       if (auth().currentUser) setButtonState(button, false, originalHtml);
     }
   }

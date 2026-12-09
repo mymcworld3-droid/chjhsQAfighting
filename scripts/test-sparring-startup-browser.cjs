@@ -1,23 +1,34 @@
 'use strict';
 // Full production bootstrap and shared game socket; only Auth/AI are fixtures.
 const assert=require('node:assert/strict');
-const {createFixture}=require('../tests/helpers/sparring-flow-fixture.cjs');
+const {VERSION:readingVersion}=require('../public/cultivation/reading-scope.js');
+const {createFixture,soloBufferEntry}=require('../tests/helpers/sparring-flow-fixture.cjs');
 async function main(){
   const f=await createFixture(),contexts=[],errors=[],messages=[];
+  const aProfile=f.db.doc('users/u1');
+  await aProfile.set({...((await aProfile.get()).data()),storyProgressV1:{gender:'female'}});
+  await f.db.doc('tacticalManuals/u1').set({version:3,weaponIds:['sword-wind','body-rock'],books:{'sword-wind':{exp:0},'body-rock':{exp:0}}});
+  await f.db.doc('tacticalManuals/u2').set({version:3,weaponIds:['sword-flight',null],books:{'sword-flight':{exp:0}}});
   await new Promise(resolve=>f.server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+f.server.address().port;
-  const browser=await require('playwright').chromium.launch({headless:true,args:['--no-sandbox']});
+  const browser=await require('playwright').chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.TACTICAL_CHROMIUM?{executablePath:process.env.TACTICAL_CHROMIUM}:{})});
   try{
     async function player(uid,viewport){
       const context=await browser.newContext({viewport});contexts.push(context);
       const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
       page.on('websocket',ws=>ws.on('framesent',packet=>{try{const p=JSON.parse(packet.payload);if(p.type==='request')messages.push(p.method);}catch(_){}}));
+      const scope=JSON.stringify({mode:'focused',source:'',units:[{path:'數學/國中一年級/整數',detail:'',topics:[]}],level:'國中一年級',weakSubjects:'',exclusionRevision:'',language:'zh-TW',readingVersion});
+      await page.addInitScript(({uid,scope,entry})=>{
+        if(location.pathname==='/app.html')localStorage.setItem('xiuxian:solo-unanswered:v1',JSON.stringify({version:2,uid,scope,active:null,queue:[entry],history:[]}));
+      },{uid,scope,entry:soloBufferEntry(uid)});
       await page.goto(base+'/?qa=1&testUser='+uid);
       const frame=page.frameLocator('#game-frame');
       await frame.locator('#page-home.active-page').waitFor({timeout:60000});
       await frame.locator('#game-startup-gate').waitFor({state:'detached',timeout:60000});
       await frame.locator('#sp-invite-popup').waitFor({state:'attached',timeout:15000});
       assert.equal(await frame.locator('#gameplay-sparring-entry[data-sp-launcher]').count(),0,'authorization must complete after full startup without a retry');
+      const count=await frame.locator('body').evaluate(body=>body.ownerDocument.defaultView.QASoloQuestionQueue.sparringBuffer().length);
+      assert.equal(count,1,'actual browser solo queue must contain one signed question');
       return {page,frame,at:s=>frame.locator(s)};
     }
     const a=await player('u1',{width:393,height:852}),b=await player('u2',{width:1280,height:720});
@@ -26,9 +37,27 @@ async function main(){
     await a.at('[data-sp="room-friends"]:visible').click();await a.at('[data-sp="invite-friend"]').click();
     await b.at('#sp-invite-popup[open] [data-invite="accept"]').click();
     await a.at('[data-sp-tab="lobby"]').click();
+    for(const [p,gender,firstArt,gearCount] of [[a,'female','sword-wind',2],[b,'male','sword-flight',1]]){
+      const self=p.at('.sp-duelist[data-self="true"]'),other=p.at('.sp-duelist[data-self="false"]');
+      await self.locator('.sp-duelist-portrait').waitFor();
+      assert.ok((await self.locator('.sp-duelist-portrait').getAttribute('src')).endsWith('player-'+gender+'-determined.png'));
+      assert.equal(await self.locator('.sp-duelist-weapon').count(),gearCount);
+      assert.match(await self.locator('.sp-duelist-weapon img').first().getAttribute('src'),new RegExp(firstArt));
+      await other.locator('.sp-duelist-portrait').waitFor();
+      assert.equal(await other.locator('.sp-duelist-weapon').count(),3-gearCount);
+      await p.at('#sparring-lobby').evaluate(root=>Promise.all([...root.querySelectorAll('.sp-duelist img')].map(img=>img.decode())));
+    }
     for(const p of [a,b]){await p.at('[data-sp="ready"]:enabled').click();await p.at('[data-sp="ready"]').filter({hasText:'取消準備'}).waitFor();}
+    for(const uid of ['u1','u2']){
+      const saved=(await f.db.doc('sparringQuestionBuffers/'+uid).get()).data();
+      assert.equal(saved?.items?.length,1,'ready uploads the actual player buffer');
+      assert.equal(saved.items[0].q,soloBufferEntry(uid).data.q);
+    }
     await a.at('[data-sp="start"]:enabled').click();
-    for(const p of [a,b])await p.at('[data-sp="battle-preview"]:visible').click();
+    for(const p of [a,b]){
+      await p.at('#tactical-combat:not([hidden]) canvas').waitFor();
+      assert.equal(await p.at('#sparring-lobby').isVisible(),false,'confirmed start automatically closes both lobbies');
+    }
     // Hold both players on question one until the shared next slot is stored.
     // This verifies actual background preparation, not just faster auto-next.
     const roomForPreload=(await f.rooms.perform(f.db,'u1',{action:'status'})).room;
@@ -40,8 +69,8 @@ async function main(){
     const preloaded=(await f.db.doc(f.rooms.COLLECTIONS.matches+'/'+roomForPreload.matchId).get()).data().quiz;
     assert.ok(preloaded.sharedQuestions.questions[1],'second shared slot must be ready before either answer');
     assert.ok(preloaded.players.every(p=>p.answered===0));
-    assert.equal(f.generated,2);
-    console.log('Second shared question preloaded while both players are still on their first.');
+    assert.equal(f.generated,0);
+    console.log('Second shared question preloaded from both signed browser buffers; zero AI generation.');
     const questions=[];
     for(let slot=0;slot<2;slot++){
       for(const p of [a,b]){
@@ -68,7 +97,8 @@ async function main(){
       questions.push(await a.at('[data-question-text]').textContent());
       for(const p of [a,b]){await p.at('[data-choice]').filter({hasText:'3'}).click();await p.at('[data-qy-verdict="correct"]').waitFor();}
     }
-    assert.notEqual(questions[0],questions[1]);assert.equal(f.generated,2,'one generation per shared slot');
+    assert.deepEqual(new Set(questions.map(q=>q.trim())),new Set(['u1','u2'].map(uid=>soloBufferEntry(uid).data.q)));
+    assert.equal(f.generated,0,'both slots use the combined browser buffers');
     for(const p of [a,b])await p.at('#tactical-combat [data-modal]').waitFor({state:'hidden'});
     // Exercise the actual next-round transition without pressing charge or
     // injecting the next quiz. Both players complete their action windows.
@@ -76,7 +106,14 @@ async function main(){
     await b.at('#tactical-combat [data-end]:enabled').click();
     const secondRound=[];
     for(let slot=0;slot<2;slot++){
-      for(const p of [a,b])await p.at('#tactical-combat [data-pair-entry="'+slot+'"] [data-choice]:enabled').first().waitFor();
+      for(const p of [a,b])try{
+        await p.at('#tactical-combat [data-pair-entry="'+slot+'"] [data-choice]:enabled').first().waitFor();
+      }catch(error){
+        const snap=await f.db.doc(f.rooms.COLLECTIONS.matches+'/'+roomForPreload.matchId).get();
+        const q=snap.data()?.quiz;
+        console.error('[Sparring next-round diagnostics]',{slot,round:q?.round,phase:q?.phase,turnUid:q?.turnUid,players:q?.players?.map(v=>({uid:v.uid,answered:v.answered,acted:v.acted,expired:v.expired,pending:!!v.pending})),generated:f.generated,messages:messages.slice(-30),errors,ui:await p.at('#tactical-combat').evaluate(root=>({turn:root.querySelector('[data-turn]')?.textContent,modal:root.querySelector('[data-modal]')?.innerText,notice:root.querySelector('[data-notice]')?.textContent}))});
+        throw error;
+      }
       const stem=await a.at('[data-question-text]').textContent();
       assert.equal(stem,await b.at('[data-question-text]').textContent());
       assert.deepEqual(await a.at('[data-choice]').allTextContents(),await b.at('[data-choice]').allTextContents());
@@ -88,7 +125,7 @@ async function main(){
       await b.at('[data-qy-verdict="wrong"]').waitFor();
     }
     assert.notEqual(secondRound[0],secondRound[1]);
-    assert.equal(f.generated,4,'two rounds each generate exactly two shared questions');
+    assert.equal(f.generated,2,'once both buffers are exhausted, the next round generates only two shared questions');
     for(const p of [a,b])await p.at('#tactical-combat [data-modal]').waitFor({state:'hidden'});
     console.log('Second round automatically opens for both players; shared questions, independent correct/wrong feedback and return passed.');
     // Advance only the isolated server clock through the real turn-limit

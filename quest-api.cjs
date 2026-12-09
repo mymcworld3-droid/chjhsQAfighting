@@ -3,7 +3,12 @@ const { playerRepository } = require('./server-repositories.cjs');
 const { PROJECT_IDS } = require('./firebase-admin-projects.cjs');
 const rules = require('./public/cultivation/quest-rules.js');
 const Manuals = require('./public/cultivation/manual-rules.js');
+const WeaponDungeons = require('./public/cultivation/weapon-dungeon-rules.js');
 const RealmGate = require('./realm-dungeon-gate.cjs');
+const RealmAnalytics=require('./realm-analytics.cjs');
+const ReminderState=require('./realm-reminder-state.cjs');
+const PathJourney = require('./public/cultivation/quest-path-journey.js');
+const TrainingAccess = require('./public/cultivation/training-access-rules.js');
 const {educationCohort,ROLE_IDS}=require('./world-immortals-cleanup-api.cjs').__test;
 const error = (message, status = 409) => Object.assign(new Error(message), { status });
 
@@ -19,6 +24,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
     if (!userSnap.exists) throw error('玩家資料不存在', 404);
     const user = userSnap.data() || {}, rawState = stateSnap.exists ? stateSnap.data() : {};
     if (user.uid && user.uid !== uid) throw error('玩家身分不符', 403);
+    const analytics=await RealmAnalytics.prepare(tx,db,uid,now.getTime());
     const state = rules.normalizeState(rawState, date);
     const verifiedTrial = enlightenmentSnap.exists ? enlightenmentSnap.data() : null;
     let stateChanged = false;
@@ -46,7 +52,8 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
       state.commissionIds = state.commissionIds.map(id => id === 'commission-raid' ? replacement : id);
       stateChanged = true;
     }
-    let awarded = false, reward = null, promotion=null;
+    let awarded = false, reward = null, promotion=null, promotionSummary=null, weaponDungeonTickets, reminderAccepted, reminderGranted;
+    const reminderSeen=ReminderState.normalize(rawState.realmReminderSeen);
     // The same authoritative pointer records cleared trial stages and weapon dungeons.
     const weaponLevelFive=Object.values(Manuals.normalize(manualSnap.exists?manualSnap.data():null).books).filter(book=>Manuals.levelForExp(book.exp)>=5).length;
     const dungeonPointer = dungeonSnap.exists ? dungeonSnap.data() : {};
@@ -54,15 +61,21 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
     const seats=group&&Number(user.stats?.totalScore)>=1920?await Promise.all([...ROLE_IDS].map(role=>tx.get(db.collection('worldImmortals').doc(group+'__'+role)))):[];
     const immortal=seats.some(s=>s.exists&&s.data()?.uid===uid&&s.data()?.cohort===group);
     const promotionContext={user,pointer:dungeonPointer,weaponLevelFive,date};
-    if(request?.kind==='promote'){
+    if(['guidance-ack','guidance-present'].includes(request?.kind)){
+      const view={...rules.view(user,state,date,verifiedTrial,dungeonPointer,immortal,weaponLevelFive),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal,promotionContext)};
+      if(analytics){const result=request.kind==='guidance-present'?ReminderState.present(reminderSeen,request.id,view):ReminderState.acknowledge(reminderSeen,request.id,view);reminderAccepted=result.accepted;reminderGranted=result.granted;if(result.seen.length!==reminderSeen.length){state.realmReminderSeen=result.seen;stateChanged=true;}}
+      else reminderAccepted=false;
+    }else if(request?.kind==='promote'){
       const next=RealmGate.promote(user.stats,state,request.id,immortal,promotionContext);
       if(!next)throw error('晉升條件尚未完成，請重新同步仙道');
       const rank=[0,1,5,9,13,17,20,40,60,80,120,240,480,840,1320,1920].findLastIndex(x=>x<=next.score);
       const patch={'stats.totalScore':next.score,'stats.realmDungeonGateV1':next.state,'stats.rankLevel':next.immortal?16:rank,...(next.immortal?{'stats.realmPathImmortalReady':true}:{})};
+      const before={...user,stats:{...user.stats}};
       tx.update(userRef,patch);user.stats={...user.stats,totalScore:next.score,rankLevel:patch['stats.rankLevel'],realmDungeonGateV1:next.state,...(next.immortal?{realmPathImmortalReady:true}:{})};
       state.pathSatisfied=[...new Set([...state.pathSatisfied,...next.satisfied])];
       stateChanged=true;
       promotion={from:next.from,to:next.to};
+      promotionSummary=PathJourney.promotionSummary(before,user,TrainingAccess);
     }else if (request) {
       if (!['path', 'daily', 'commission', 'weekly'].includes(request.kind)) throw error('任務類型無效', 400);
       if (['daily','commission'].includes(request.kind) && request.date !== date)
@@ -92,6 +105,8 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
           'stats.gold': Math.max(0, Number(user.stats?.gold) || 0) + reward.gold,
           ...RealmGate.patch(user.stats,Math.max(0, Number(user.stats?.totalScore) || 0) + reward.cultivation,dungeonPointer,state)
         };
+        const economy=require('./economy-analytics.cjs');
+        economy.write(tx,db,uid,JSON.stringify([request.kind,request.id,request.kind==='path'?'once':request.kind==='weekly'?rules.weekKey(date):date]),'quest',{gold:patch['stats.gold']-Math.max(0,Number(user.stats?.gold)||0),cultivation:patch['stats.totalScore']-Math.max(0,Number(user.stats?.totalScore)||0),materials:economy.sumInventory(reward.materials),tickets:reward.weaponDungeonTicket||0},now.getTime());
         user.stats = { ...(user.stats || {}), gold: patch['stats.gold'], totalScore: patch['stats.totalScore'],
           ...(patch['stats.realmDungeonGateV1']?{realmDungeonGateV1:patch['stats.realmDungeonGateV1']}:{}) };
         for (const [id, amount] of Object.entries(reward.materials)) {
@@ -100,6 +115,14 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
           user.materialSystem = { ...(user.materialSystem || {}), inventory: { ...(user.materialSystem?.inventory || {}), [id]: quantity } };
         }
         if (request.kind === 'path') {
+          if(reward.weaponDungeonTicket){
+            const progress=WeaponDungeons.progress(dungeonPointer.weaponDungeonV1,now.getTime());
+            require('./economy-analytics.cjs').writeRefill(tx,db,uid,dungeonPointer.weaponDungeonV1,progress,now.getTime());
+            progress.tickets+=reward.weaponDungeonTicket;
+            weaponDungeonTickets=progress.tickets;
+            tx.set(dungeonRef,{...dungeonPointer,weaponDungeonV1:progress});
+            state.pathTicketAmounts[q.id]=(state.pathTicketAmounts[q.id]||0)+reward.weaponDungeonTicket;
+          }
           Object.assign(state, rules.normalizeState(state, date));
         } else if (request.kind === 'commission') state.commissionClaimed.push(request.id);
         else if (request.kind === 'weekly') {
@@ -113,8 +136,11 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
       }
     }
     const immortalReady=user.stats?.realmPathImmortalReady===true;
-    if (stateChanged) tx.set(stateRef, state);
-    return { ok: true, awarded, reward, ...(promotion?{promotion}:{}), quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal, weaponLevelFive),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal,promotionContext)},
+    if(stateChanged){const seen=ReminderState.normalize(state.realmReminderSeen);if(seen.length)state.realmReminderSeen=seen;else delete state.realmReminderSeen;tx.set(stateRef,state);}
+    const quests={...rules.view(user,state,date,verifiedTrial,dungeonPointer,immortal,weaponLevelFive),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal,promotionContext)};
+    quests.realmReminderSeen=ReminderState.normalize(state.realmReminderSeen);
+    RealmAnalytics.record(tx,analytics,quests,promotion);
+    return { ok: true, awarded, reward, ...(reminderAccepted===undefined?{}:{reminderAccepted}), ...(reminderGranted===undefined?{}:{reminderGranted}), ...(weaponDungeonTickets!==undefined?{weaponDungeonTickets}:{}), ...(promotion?{promotion,promotionSummary}:{}), quests,
       balances: { gold: Math.max(0, Number(user.stats?.gold) || 0), totalScore: Math.max(0, Number(user.stats?.totalScore) || 0), ...(user.stats?.realmDungeonGateV1?{realmDungeonGateV1:user.stats.realmDungeonGateV1}:{}), ...(immortalReady?{realmPathImmortalReady:true}:{}) },
       materials: Object.fromEntries(['raid-refine-key-ii', 'raid-refine-key-iii'].map(id => [id, Math.max(0, Number(user.materialSystem?.inventory?.[id]) || 0)])) };
   });

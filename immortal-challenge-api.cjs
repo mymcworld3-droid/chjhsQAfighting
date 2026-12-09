@@ -127,6 +127,7 @@ async function answer(db,uid,body={},now=Date.now()){
       pendingQuestion:null,lastRequest:signature,history:[...state.history,q.q].slice(-MAX_ROUNDS),
       lastReview:{questionId:q.id,correct,correctIndex:verified.answerIndex,selectedChoice:choice,explanation:Visual.transportText(raw.explanation,3000),
         tactic,round:outcome.round,notes:outcome.notes,logs:outcome.logs,activations:outcome.activations}};
+    const analyticsAllowed=await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid);
     if(outcome.finished){
       const roleKeys=Object.keys(ROLES),seatRefs=roleKeys.map(id=>db.collection('worldImmortals').doc(seatId(state.cohort,id)));
       const seats=await Promise.all(seatRefs.map(r=>tx.get(r))),targetIndex=roleKeys.indexOf(state.role);
@@ -161,6 +162,7 @@ async function answer(db,uid,body={},now=Date.now()){
       knowledgePoints:Knowledge.labels(q,ROLES[state.role].subject),timeTaken:0});
     if(point)tx.update(db.collection('users').doc(uid),{
       'stats.knowledgePointMapV1':Knowledge.record(user.stats?.knowledgePointMapV1||{},q,correct)});
+    if(analyticsAllowed)require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,logKey,'immortal','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
     tx.set(ref(db,uid),next);return {ok:true,state:snapshot(next,now)};
   });
 }

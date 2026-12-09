@@ -2,6 +2,9 @@ import {drawBattleBackground} from './battle-background.js?v=20261130-background
 import './battle-presentation.js';
 import './weapon-effects.js?v=20261202-time-straight-v1';
 import './weapon-geometry.js';
+import './bow-weapon-catalog.js';
+import './bow-weapon-rules.js';
+import './bow-weapon-effects.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js?v=20261129-skill-balance-v2';
 import './manual-rules.js?v=20261129-skill-balance-v2';
@@ -12,8 +15,8 @@ import './mirror-weapon-rules.js?v=20261129-skill-balance-v2';
 import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
-import './tactical-rules.js?v=20261129-stage5-boss-v1';
-import './tactical-animation.js?v=20261203-sparring-event-clock';
+import './tactical-rules.js?v=20261206-stage5-near-death-v1';
+import './tactical-animation.js?v=20261206-stage5-near-death-v1';
 import './tactical-skill-effects.js?v=20261129-core-fist-v2';
 import './tactical-camera.js';
 import './tactical-ambience.js?v=20261118-pve-visual-v2';
@@ -25,7 +28,7 @@ import './tactical-seal-ranges.js?v=20261119-seal-ranges-v1';
 import './tactical-seal-targeting.js?v=20261119-seal-target-v1';
 import './tactical-objective-visuals.js?v=20261119-objective-vfx-v1';
 const R=globalThis.QATactical;
-const attackSkill=(actor,mode)=>mode.startsWith('manual:')?(R.manualSkillFor(actor,mode.slice(7))||R.basicFor(actor)):R.basicFor(actor);
+const attackSkill=(actor,mode)=>mode.startsWith('manual:')?(R.manualSkillFor(actor,mode.slice(7))||(actor?.uid==='practice-player'?R.bowPracticeSkill?.(mode.slice(7)):null)||R.basicFor(actor)):R.basicFor(actor);
 const A=globalThis.QATacticalAnimation;
 const SkillEffects=globalThis.QATacticalSkillEffects;
 const Camera=globalThis.QATacticalCamera;
@@ -48,7 +51,7 @@ export class TacticalRenderer{
   constructor(canvas,onSelect,onActivity=()=>{},onInspect=()=>{},onSealPeek=()=>{},assetRoot=''){
     this.assetRoot=assetRoot;this.canvas=canvas;this.ctx=canvas.getContext('2d');this.onSelect=onSelect;this.onActivity=onActivity;this.onInspect=onInspect;this.onSealPeek=onSealPeek;this.images={};this.frame=0;this.gestureFrame=0;this.ambientTimer=null;this.ambience=null;this.ambienceLayer=null;this.stageKey=null;this.destroyed=false;this.paused=false;this.range=[];this.threatPlan=null;this.targetPlan=null;this.hoverSelection=null;this.hoverPlan=null;this.compassMarkers=[];this.focusBeastIndex=0;this.queue=[];this.scene=null;this.focusAuras=new Map();this.heldAt=null;this.camera=Camera.create();this.touches=new Map();this.dragging=false;this.suppressClickUntil=0;this.pinch=null;this.hoverUid=null;this.inspectedUid=null;this.longPressTimer=null;this.longPressTriggered=false;this.sealRangePlan={seals:[]};this.sealRangeMode='all';this.sealRangeFocusId=null;this.sealTargetPlan={seals:[]};this.objectiveCues=[];this.meteorCraterScenes=[];
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion:reduce)');
-    this.refresh=()=>this.draw();document.addEventListener('visibilitychange',this.refresh);this.reducedMotion.addEventListener('change',this.refresh);
+    this.refresh=()=>this.draw();document.addEventListener('visibilitychange',this.refresh);if(this.reducedMotion.addEventListener)this.reducedMotion.addEventListener('change',this.refresh);else this.reducedMotion.addListener?.(this.refresh);
     // Only terrain and monsters are universal to every arena. Character
     // atlases are requested when their gender actually appears in a room.
     for(const id of ['ground','props','monsters']){
@@ -57,7 +60,7 @@ export class TacticalRenderer{
       img.onerror=()=>{if(!this.destroyed)this.requestDraw();};
       img.src=this.assetRoot+SOURCES[id];this.images[id]=img;
     }
-    this.resize=new ResizeObserver(()=>this.requestDraw());this.resize.observe(canvas);
+    if(typeof ResizeObserver==='function'){this.resize=new ResizeObserver(()=>this.requestDraw());this.resize.observe(canvas);}else{this.resize=null;window.addEventListener('resize',this.refresh);}
 
     // Pointer Events support one-finger/map drag, two-finger pinch and
     // mouse drag. A dragged gesture is NEVER interpreted as a grid command.
@@ -324,6 +327,7 @@ export class TacticalRenderer{
         }
       }
     }
+    if(newStage)this.forestViewport=null;
     this.stageKey=stageKey;
     if(!newStage&&!this.reducedMotion.matches){
       const planned=A.paceScenes(A.plan(this.state,state,uid));
@@ -384,7 +388,7 @@ export class TacticalRenderer{
     const alert=this.canvas.parentElement?.querySelector('[data-threat-a11y]');
     if(state.mode==='pve'){
       const message=state.demonRealtime?'靈獸接近後即時攻擊，沒有攻擊預警。':this.threatPlan.description+
-        '。紅色斜紋框為目前預告範圍，青綠標記只能避開目前已標示的危險格。';
+        (state.weaponDungeon?.id==='vine-forest'?'。綠色藤紋為鎖定預警；進入每格額外消耗一點體力，重疊不疊加。':'。紅色斜紋框為目前預告範圍，青綠標記只能避開目前已標示的危險格。');
       this.canvas.setAttribute('aria-description',message+
         (this.targetPlan?'。選取目標：'+this.targetPlan.label+'。'+this.targetPlan.hint:'')+
         (state.demonRealtime?'。鏡頭持續鎖定玩家，視野比例固定，不可縮放。':'。視野外方向標記可點選定位。Home定位自己，B定位首領，N切換靈獸，0重設鏡頭。'));
@@ -470,8 +474,52 @@ export class TacticalRenderer{
     this.setHoverPreview(null);
     this.draw();return true;
   }
+  prepareDungeonIntro(hero,boss){
+    if(!hero||!boss||!this.state||this.destroyed||this.reducedMotion.matches)return false;
+    const r=this.canvas.getBoundingClientRect();if(!r.width||!r.height)return false;
+    const view={x:0,y:0,width:this.state.width,height:this.state.height};
+    this.camera=Camera.dungeonIntroFrame(0,r.width,r.height,view,hero,boss).camera;
+    this.canvas.dataset.dungeonCameraPhase='player';this.draw();return true;
+  }
+  playDungeonIntro(hero,boss,isCurrent,onPhase){
+    this.cancelDungeonIntro();
+    if(!hero||!boss||this.destroyed||this.reducedMotion.matches||document.hidden)return Promise.resolve();
+    return new Promise(resolve=>{
+      const room=this.state.id;let frame=0,watchdog=0,finished=false,phase='',previousTime=null,elapsed=0;
+      // Use the first presented frame as the clock origin. Under a slow WebKit
+      // frame or asset decode, do not skip the boss reveal entirely.
+      const finish=()=>{if(finished)return;finished=true;cancelAnimationFrame(frame);clearTimeout(watchdog);document.removeEventListener('visibilitychange',visibility);this.cancelDungeonIntroRun=null;
+        if(!this.destroyed&&this.state?.id===room){const r=this.canvas.getBoundingClientRect();if(r.width&&r.height)this.camera=Camera.dungeonIntroFrame(Camera.DUNGEON_INTRO_MS,r.width,r.height,{x:0,y:0,width:this.state.width,height:this.state.height},hero,boss).camera;
+          this.canvas.dataset.dungeonCameraPhase='done';this.draw();}
+        resolve();
+      };
+      const visibility=()=>{if(document.hidden)finish();};
+      const tick=now=>{
+        if(finished)return;
+        if(this.destroyed||this.state?.id!==room||!isCurrent()||document.hidden||this.reducedMotion.matches){finish();return;}
+        const delta=previousTime===null?0:Math.max(0,now-previousTime);previousTime=now;
+        const r=this.canvas.getBoundingClientRect();
+        if(r.width&&r.height){
+          const next=Math.min(Camera.DUNGEON_INTRO_MS,elapsed+delta);
+          // Preserve the full boss hold even if one delayed frame crosses the
+          // entire pan/hold interval. Normal frame timing is unchanged.
+          elapsed=elapsed<1450&&next>=1450?1450:elapsed>=1450&&elapsed<2000?Math.min(next,elapsed+100):next;
+          const sample=Camera.dungeonIntroFrame(elapsed,r.width,r.height,{x:0,y:0,width:this.state.width,height:this.state.height},hero,boss);
+          this.camera=sample.camera;this.canvas.dataset.dungeonCameraPhase=sample.phase;
+          if(phase!==sample.phase){phase=sample.phase;onPhase?.(phase);}
+          this.draw();
+        }
+        if(elapsed>=Camera.DUNGEON_INTRO_MS)finish();else frame=requestAnimationFrame(tick);
+      };
+      this.cancelDungeonIntroRun=finish;document.addEventListener('visibilitychange',visibility);
+      // A missing layout or suspended frame callback must never lock input forever.
+      // The browser acceptance still requires a genuinely displayed boss phase.
+      watchdog=setTimeout(finish,8000);frame=requestAnimationFrame(tick);
+    });
+  }
+  cancelDungeonIntro(){this.cancelDungeonIntroRun?.();}
   resetView(){this.camera=this.state?.demonRealtime?{zoom:Camera.DEMON_ZOOM,fixedZoom:true}:Camera.create();this.focusBeastIndex=0;this.setHoverPreview(null);this.draw();}
-  destroy(){this.destroyed=true;for(const aura of this.focusAuras.values())aura.remove();this.focusAuras.clear();this.canvas.removeEventListener('click',this.onCanvasClick);this.canvas.removeEventListener('keydown',this.onCanvasKeyDown);this.queue=[];this.scene=null;this.ambienceLayer=null;this.ambience=null;this.stageKey=null;clearTimeout(this.ambientTimer);this.ambientTimer=null;this.clearLongPress();this.canvas.removeEventListener('pointerleave',this.onPointerLeave);this.canvas.removeEventListener('contextmenu',this.onContextMenu);this.resize.disconnect();cancelAnimationFrame(this.frame);cancelAnimationFrame(this.gestureFrame);this.gestureFrame=0;document.removeEventListener('visibilitychange',this.refresh);this.reducedMotion.removeEventListener('change',this.refresh);for(const img of Object.values(this.images)){img.onload=null;img.onerror=null;}for(const [name,fn]of [['pointerdown',this.onPointerDown],['pointermove',this.onPointerMove],['pointerup',this.onPointerEnd],['pointercancel',this.onPointerEnd],['lostpointercapture',this.onPointerEnd],['wheel',this.onWheel]])this.canvas.removeEventListener(name,fn);}
+  destroy(){this.destroyed=true;this.cancelDungeonIntro();for(const aura of this.focusAuras.values())aura.remove();this.focusAuras.clear();this.canvas.removeEventListener('click',this.onCanvasClick);this.canvas.removeEventListener('keydown',this.onCanvasKeyDown);this.queue=[];this.scene=null;this.realtimeScenes=[];this.realtimeMotion?.clear();this.meteorCraterScenes=[];this.objectiveCues=[];this.touches.clear();this.ambienceLayer=null;this.ambience=null;this.stageKey=null;this.forestViewport=null;clearTimeout(this.ambientTimer);this.ambientTimer=null;this.clearLongPress();this.canvas.removeEventListener('pointerleave',this.onPointerLeave);this.canvas.removeEventListener('contextmenu',this.onContextMenu);this.resize?.disconnect();if(!this.resize)window.removeEventListener('resize',this.refresh);cancelAnimationFrame(this.frame);cancelAnimationFrame(this.gestureFrame);this.gestureFrame=0;document.removeEventListener('visibilitychange',this.refresh);if(this.reducedMotion.removeEventListener)this.reducedMotion.removeEventListener('change',this.refresh);else this.reducedMotion.removeListener?.(this.refresh);for(const img of Object.values(this.images)){img.onload=null;img.onerror=null;}for(const [name,fn]of [['pointerdown',this.onPointerDown],['pointermove',this.onPointerMove],['pointerup',this.onPointerEnd],['pointercancel',this.onPointerEnd],['lostpointercapture',this.onPointerEnd],['wheel',this.onWheel]])this.canvas.removeEventListener(name,fn);}
   sprite(id,sx,sy,sw,sh,x,y,w,h){
     const img=this.images[id];if(!img?.complete||!img.naturalWidth)return false;
     this.ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);return true;
@@ -532,7 +580,7 @@ export class TacticalRenderer{
     };
     c.save();c.beginPath();c.rect(ox,Math.max(0,oy-size*.35),size*this.state.width,size*(this.state.height+.35));c.clip();
     const view={cell:size,ox,oy,width:this.state.width,height:this.state.height};
-    const manualCast=SkillEffects.draw(c,scene.weaponTimeline?{...scene,reducedMotion:this.reducedMotion.matches}:scene,p,view,above);
+    const manualCast=SkillEffects.draw(c,scene.weaponTimeline||String(scene.skill||'').startsWith('vine-')?{...scene,reducedMotion:this.reducedMotion.matches,compactEffects:this.forestCompact}:scene,p,view,above);
     if(scene.weaponTimeline&&manualCast){
       if(above)globalThis.QAWeaponEffects.drawNumbers(c,scene.weaponTimeline,p,view,scene.before);
       c.restore();return;
@@ -772,7 +820,11 @@ export class TacticalRenderer{
     const animating=!realtime&&(!!scene||this.isAnimating);
     const {canvas,ctx:c,state:s}=this,rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
     const w=rect.width,h=rect.height;
-    const dpr=Ambience.pixelRatioFor(w,h,window.devicePixelRatio||1,navigator.deviceMemory);
+    const forest=s.weaponDungeon?.id==='vine-forest'&&!this.preview;
+    const forestQuality=forest?Ambience.forestQuality(w,h,window.devicePixelRatio||1,navigator.deviceMemory):null;
+    const dpr=forestQuality?.ratio??Ambience.pixelRatioFor(w,h,window.devicePixelRatio||1,navigator.deviceMemory);
+    this.forestCompact=!!forestQuality?.compact;
+    if(forest)canvas.dataset.forestQuality=this.forestCompact?'compact':'normal';else delete canvas.dataset.forestQuality;
     if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
     c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
     c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
@@ -781,6 +833,7 @@ export class TacticalRenderer{
     // painted: never mirror or repeat terrain outside the server's grid.
     const frameless=!this.preview&&!!canvas.closest('#tactical-combat.tc-quarter-layout');
     if(realtime&&s.demonRealtime){const hero=s.actors.find(a=>a.uid===this.uid);if(hero){const at=this.reducedMotion.matches?hero:this.realtimePosition(hero,now);this.camera={...this.camera,zoom:Camera.DEMON_ZOOM,fixedZoom:true,follow:{x:at.x,y:at.y}};}}
+    if(forest){const prev=this.forestViewport;if(prev&&(prev.width!==w||prev.height!==h))this.camera=Camera.resizeAroundCenter(this.camera,prev,w,h,view);this.forestViewport={width:w,height:h};}
     const g=Camera.geometry(this.camera,w,h,view);this.camera=Camera.normalize(this.camera,w,h,view);
     const cell=this.cell=g.cell,ox=this.ox=g.ox,oy=this.oy=g.oy;
     if(frameless&&(s.mode==='pve'||s.mode==='pvp')){
@@ -875,10 +928,10 @@ export class TacticalRenderer{
     // It cannot conceal danger telegraphs or create deceptive walkable tiles.
     const ambienceActive=s.mode==='pve'&&!this.preview&&!!this.ambience;
     if(ambienceActive){
-      const visual={ox,oy,cell},quality=(cell<25||w*h>1350000)?'low':'normal';
+      const visual={ox,oy,cell},quality=(this.forestCompact||cell<25||w*h>1350000)?'low':'normal';
       if(this.ambienceLayer)c.drawImage(this.ambienceLayer,ox,oy,cell*s.width,cell*s.height);
       else Ambience.drawDetails(c,this.ambience,visual);
-      Ambience.drawAtmosphere(c,this.ambience,visual,now,reduced,quality);
+      Ambience.drawAtmosphere(c,this.ambience,visual,now,reduced||this.forestCompact,quality);
     }
     if(s.mode==='pve'&&!this.preview){
       Impact.drawBossPresence(c,Impact.bossFor(s),{ox,oy,cell,width:s.width,height:s.height},now,reduced);
@@ -1003,7 +1056,7 @@ export class TacticalRenderer{
         c.fill();c.restore();
       }
       let propDrawn=false;
-      if(ambienceActive&&p.kind==='tree'&&!reduced){
+      if(ambienceActive&&p.kind==='tree'&&!reduced&&!this.forestCompact){
         // A small canopy movement pivots around the grounded trunk.
         c.save();c.translate(x+cell*.5,y+cell*.85);
         c.rotate(.012*Math.sin(now*.0012+p.x*1.3+p.y*.87));
@@ -1040,7 +1093,7 @@ export class TacticalRenderer{
     // glow cannot cover the hero or spirit beast.
     const tutorialGuideStep=!this.preview&&s.mode==='pve'&&s.trial?.stage===1
       ? window.firstAnswerGuideStep?.(this.uid) : -1;
-    const guideTarget=tutorialGuideStep===5?R.TUTORIAL_STAGE1?.move:
+    const guideTarget=tutorialGuideStep===5&&window.firstAnswerGuideMoveSelected?.(this.uid)?R.TUTORIAL_STAGE1?.move:
       tutorialGuideStep===7?R.TUTORIAL_STAGE1?.enemy:null;
     if(guideTarget&&!animating){
       const x=ox+guideTarget.x*cell,y=oy+guideTarget.y*cell;
@@ -1063,9 +1116,10 @@ export class TacticalRenderer{
       if(a.bot)return pose;
       const health=A.pendingHealth(this.realtimeScenes,a,now);
       return {...pose,...health,flash:Math.max(pose.flash||0,A.realtimeHitFlash(concurrent,a.uid,now)),visualDying:a.hp<=0&&this.isSettling,opacity:a.hp<=0&&health.hp<=0?.65:pose.opacity};
-    }):scene?A.sample(scene,progress):s.actors;
+    }):scene?A.sample(scene,progress):typeof this.storyActorPose==='function'?s.actors.map(this.storyActorPose):s.actors;
     for(const crater of craters)W?.drawMeteorCrater?.(c,crater,{ox,oy,cell,width:s.width,height:s.height});
     for(const scar of timeScars)W?.drawTimeScars?.(c,scar,{ox,oy,cell,width:s.width,height:s.height});
+    globalThis.QABowEffects?.drawZones(c,s.bowState,actors,{ox,oy,cell,width:s.width,height:s.height},now,reduced);
     globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,coreEffects:W?.coreEffectTiles?.(activeScenes)||[],blocked:p=>R.blocked(s,p),summoningOwners:activeScenes.filter(q=>q.skill==='mirror-summon').map(q=>q.actor),timeBirths:activeScenes.flatMap(scene=>scene.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...(q.timeBirthAt||q.origin)}))||[])});
     if(realtime){for(const q of concurrent)this.drawEffect(q,A.playbackProgress(q,now-q.started),false);}
     else if(scene)this.drawEffect(scene,progress,false);
@@ -1259,10 +1313,10 @@ export class TacticalRenderer{
     if(!this.preview&&(animating||craters.length||timeScars.length||realtime&&(this.realtimeScenes.length||this.realtimeMotion?.size))){
       // Combat animations keep their original smooth frame timing.
       this.frame=requestAnimationFrame(()=>this.draw());
-    }else if(!this.preview&&!reduced&&(guideTarget||objectiveFxActive||ambienceActive||this.focusAuras.size||s.weaponObjects?.objects?.some(o=>o.active&&o.type==='core')||
+    }else if(!this.preview&&!reduced&&(guideTarget||objectiveFxActive||(ambienceActive&&!this.forestCompact)||this.focusAuras.size||s.weaponObjects?.objects?.some(o=>o.active&&o.type==='core')||
       myTurn&&this.mode==='move'&&this.range.length)){
       // Lightweight, capped ambient refresh; no perpetual 60fps idle redraw.
-      this.ambientTimer=setTimeout(()=>this.draw(),w*h>1350000?100:66);
+      this.ambientTimer=setTimeout(()=>this.draw(),forestQuality?.ambientDelay??(w*h>1350000?100:66));
     }
   }
 }

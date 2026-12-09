@@ -158,6 +158,7 @@ async function awardOnce(db, uid, input, result, { today = dateInTaiwan, fieldVa
       'stats.totalScore': fieldValue.increment(cultivationAdded),
       questionReportDaily: { date: day, count: used + 1 }
     });
+    require('./economy-analytics.cjs').write(tx,db,uid,key,'questionCompensation',{gold:goldReward,cultivation:cultivationAdded},Date.now());
     return {
       status: 'confirmed', compensated: true, goldAdded: goldReward, newGold: gold + goldReward,
       cultivationRefund, cultivationBonus: BONUS_CULTIVATION, cultivationAdded,
@@ -208,6 +209,7 @@ function createHandler({ resolve = () => adminProject('A'), review = reviewQuest
       });
     }
     const uid = verified.uid;
+    require('./learning-analytics.cjs').observe(req,res,'report',()=>project.db);
     const claimRef = project.db.collection('questionErrorCompensations').doc(reportKey(uid, input.question));
     let phase = 'duplicate-check';
     try {
@@ -222,6 +224,7 @@ function createHandler({ resolve = () => adminProject('A'), review = reviewQuest
       const trusted = !!receipt && receipt.answerIndex === input.correctIndex &&
         normalizeText(receipt.explanation, 2500) === input.explanation;
       const result = await review(input, { trusted });
+      req.__learningIssue=result.issueType;
       if (result.status === 'unavailable') return res.status(503).json({ ...result, phase, valid: null, compensated: false });
       if (result.status !== 'confirmed') return res.json({ ...result, valid: false, compensated: false });
       phase = 'compensation';

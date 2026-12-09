@@ -125,3 +125,88 @@ test('admin report rejects non-admin tokens and missing tokens', async () => {
   assert.equal((await request('')).code, 401);
   assert.equal((await request('Bearer fake-token')).code, 403);
 });
+
+test('presence uses server time, deduplicates tabs and does not count idle gaps', async () => {
+  const {db,buckets}=fakeFirestore();
+  const {recordPresence}=register.__test;
+  const start=Date.parse('2026-12-08T01:00:00Z');
+  for(const delta of [0,1000,60000,61000,240000,300000]) await recordPresence(db,'alice',new Date(start+delta));
+  const daily=[...buckets.get('playerAnalyticsDaily').values()][0];
+  assert.equal(daily.presenceSeconds,120);
+  assert.equal(daily.presenceAtMs,start+300000);
+  await recordPresence(db,'alice',new Date('2026-12-08T16:00:00Z'));
+  assert.equal([...buckets.get('playerAnalyticsDaily').values()][1].presenceSeconds,0);
+});
+test('verified battle events deduplicate receipt and reject unsupported outcomes', async () => {
+  const {db,buckets}=fakeFirestore();
+  const {recordVerifiedBattle}=register.__test;
+  const now=new Date('2026-12-08T01:00:00Z');
+  assert.equal(await recordVerifiedBattle(db,'alice','receipt','duel','win',now),true);
+  assert.equal(await recordVerifiedBattle(db,'alice','receipt','duel','win',now),false);
+  assert.equal(await recordVerifiedBattle(db,'alice','receipt2','dungeon','invalid',now),false);
+  assert.equal([...buckets.get('playerAnalyticsDaily').values()][0].verifiedBattles,1);
+  assert.equal(buckets.get('playerAnalyticsEvents').size,1);
+});
+
+test('dashboard uses distinct accounts, Taiwan dates and separates verified from legacy counts',()=>{
+  const now=new Date('2026-12-08T15:00:00Z');
+  const days=[{uid:'a',day:'2026-12-08',presenceAtMs:now.getTime(),presenceSeconds:60,soloAnswers:3},{uid:'a',day:'2026-12-07'},{uid:'b',day:'2026-12-05'},{uid:'c',day:'2026-11-20'},{uid:'old',day:'2026-11-01'}];
+  const samples=[{day:'2026-12-08',type:'verified_answer',mode:'trial',correct:true},{day:'2026-12-08',type:'answer_completed',mode:'solo'},{day:'2026-12-08',type:'verified_battle',mode:'sparring',outcome:'loss'}];
+  const o=register.__test.overview({now,days,samples,accounts:[{stats:{totalScore:20}},{stats:{totalScore:0}}],range:7});
+  assert.deepEqual([o.dau,o.wau,o.mau,o.online,o.seconds,o.answers,o.correct,o.battles],[1,2,3,1,60,1,1,1]);
+  assert.equal(o.modes[0].answers,3);assert.equal(o.trend.at(-1).active,1);assert.equal(o.accounts,2);
+  assert.equal(o.realms.find(x=>x.label==='築基').count,1);
+});
+test('immutable verified projection stores no question text and is keyed by trusted receipt',async()=>{
+  const {db,buckets}=fakeFirestore();
+  await db.runTransaction(async tx=>{for(let i=0;i<2;i++)register.__test.writeVerifiedSample(tx,db,'alice','receipt','trial','verified_answer',true,Date.parse('2026-12-08T10:00:00Z'));});
+  const rows=[...buckets.get('playerAnalyticsEvents').values()];assert.equal(rows.length,1);assert.equal(rows[0].correct,true);assert.equal(rows[0].question,undefined);
+});
+
+test('raw analytics documents cannot be read or written through the generic D1 browser API even by admins',()=>{
+  const {mayRead,authorizeWrite}=require('../d1-browser-api.cjs');
+  for(const col of ['playerAnalyticsVisitors','playerAnalyticsPlayers','playerAnalyticsDaily','playerAnalyticsEvents','playerAnalyticsDeletionFences']){
+    const path=col+'/example';
+    for(const admin of [true,false]){
+      assert.equal(mayRead({role:'A',path,data:{uid:'alice'},uid:'alice',admin}),false);
+      assert.throws(()=>authorizeWrite({role:'A',path,before:null,after:{uid:'alice'},context:{uid:'alice',admin}}),/無權/);
+    }
+  }
+});
+test('online endpoint rejects non-admin and missing credentials before querying analytics',async()=>{
+  const routes=new Map(),a={db:{collection(name){assert.equal(name,'users');return {doc(){return {get:async()=>({data:()=>({isAdmin:false})})};}};}},auth:{verifyIdToken:async()=>({uid:'alice',aud:'question-learning',iss:'https://securetoken.google.com/question-learning'})}};
+  register({post(path,h){routes.set(path,h);}},{resolve:()=>a,logger:{error(){}}});
+  for(const [token,expected] of [['',401],['Bearer fake-token',403]]){
+    const res={code:200,set(){},status(n){this.code=n;return this;},json(){}};
+    await routes.get('/api/admin/player-analytics/online')({get:()=>token},res);
+    assert.equal(res.code,expected);
+  }
+});
+
+test('server-only dungeon phases deduplicate by player, session and phase and never claim a loss',async()=>{
+  const {db,buckets}=fakeFirestore();
+  const now=new Date('2026-12-09T10:00:00Z');
+  assert.equal(await register.recordDungeonPhase(db,'alice','session','start',now),true);
+  assert.equal(await register.recordDungeonPhase(db,'alice','session','start',now),false);
+  assert.equal(await register.recordDungeonPhase(db,'alice','session','left',now),true);
+  assert.equal(await register.recordDungeonPhase(db,'alice','session','loss',now),false);
+  const rows=[...buckets.get('playerAnalyticsEvents').values()];
+  assert.deepEqual(rows.map(r=>r.type),['dungeon_started','dungeon_exit']);
+  assert.ok(rows.every(r=>!('outcome' in r)&&!('roomId' in r)));
+  const detail=require('../player-engagement.cjs').details({user:{},profile:null,days:[],events:rows,now:now.getTime(),range:7});
+  assert.equal(detail.dungeonStarts,1);assert.equal(detail.dungeonExits,1);assert.equal(detail.battles,0);
+});
+test('cooperative transition projects each actual member without persisting private room data',async()=>{
+  const {markAnalytics,flushAnalytics}=require('../dungeon-room-api.cjs').__test;
+  const {db,buckets}=fakeFirestore(),at=Date.parse('2026-12-09T10:00:00Z');
+  const source={status:'assembled',assembledAtMs:at-10000,members:{alice:{uid:'alice'},bob:{uid:'bob'}},bossEncounter:{status:'defeated'}};
+  const marked=markAnalytics({...source},'room-id',source,'win',at);
+  assert.deepEqual(JSON.parse(JSON.stringify(marked)),source);
+  flushAnalytics(marked,()=>({db}),{warn(){}});await new Promise(resolve=>setImmediate(resolve));
+  const events=buckets.get('playerAnalyticsEvents');assert.equal(events.size,2);
+  // Reward receipt uses the same ID as the automatic victory projection.
+  const id=require('../dungeon-victory-reward.cjs').receiptId('room-id','room-id:'+source.assembledAtMs,'alice');
+  assert.equal(await register.recordVerifiedBattle(db,'alice',id,'dungeon','win',new Date(at)),false);
+  flushAnalytics(markAnalytics({},'room-id',source,'left',at,'alice'),()=>({db}),{warn(){}});
+  await new Promise(resolve=>setImmediate(resolve));assert.equal(events.size,2);
+});

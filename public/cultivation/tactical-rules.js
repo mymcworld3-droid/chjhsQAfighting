@@ -25,6 +25,17 @@
   const weave=()=>typeof module==='object'&&module.exports?require('./weave-weapon-rules.js'):globalThis.QAWeaveRules;
   const bell=()=>typeof module==='object'&&module.exports?require('./bell-weapon-rules.js'):globalThis.QABellRules;
   const prism=()=>typeof module==='object'&&module.exports?require('./prism-weapon-rules.js'):globalThis.QAPrismRules;
+  // Bow catalog remains private; no new player authorization is granted here.
+  const bow=()=>typeof module==='object'&&module.exports?require('./bow-weapon-rules.js'):globalThis.QABowRules;
+  const bowBoard=(s,a,sk)=>({...prism().boardForTrial(s),...(sk?.kind==='crosswave'?{waveCore:gravity().core(s.weaponObjects,a.uid)?.position}: {})});
+  const bowSelection=(s,a,sk,p,first=null)=>{
+    const plan=bow().selected(bowBoard(s,a,sk),a,sk,p);
+    if(!plan||!sk.side||!first)return plan;
+    const d=plan.direction,offset={x:first.x-p.x,y:first.y-p.y};
+    if(offset.x===-d.y&&offset.y===d.x)return plan;
+    if(offset.x===d.y&&offset.y===-d.x)return bow().selected(bowBoard(s,a,sk),a,sk,p,-1);
+    return null;
+  };
   const LIMITS=Object.freeze({stamina:10,correct:4,wrong:1,questions:2,attacks:2,actions:16,events:64,turns:60,turnMs:30000,answerMs:50000});
   const MAPS=Object.freeze([
     {id:'courtyard',name:'演武庭',width:7,height:7,terrain:2,description:'開闊石庭，練習近身與迂迴。'},
@@ -78,7 +89,7 @@
   const basicFor=()=>BASIC;
   const focusTurns=a=>a.fistFocusUntil?Math.max(0,Math.min(2,a.fistFocusUntil-a.turns+1)):0;
   const attackLimit=a=>focusTurns(a)?3:LIMITS.attacks;
-  const techniqueCost=(a,sk)=>focusTurns(a)&&sk.school==='body'&&sk.kind!=='fist-focus'?Math.ceil(sk.cost/2):sk.cost;
+  const techniqueCost=(a,sk,state)=>sk.school==='bow'&&bow()?bow().skillCost(state?.bowState,a.uid,sk):focusTurns(a)&&sk.school==='body'&&sk.kind!=='fist-focus'?Math.ceil(sk.cost/2):sk.cost;
   function validateAttackLimit(a){
     if(a.attacks>=attackLimit(a))fail(focusTurns(a)?'本回合已使用三次攻擊／技能':'本回合已使用兩次攻擊／技能');
   }
@@ -216,10 +227,14 @@
     const profile=monsterProfile(m.species);
     if(Array.isArray(m.dungeonSkills)&&m.dungeonSkills.length){
       const sk=m.dungeonSkills.find(sk=>sk.id===m.intent?.skillId)||m.dungeonSkills[0];
-      return {...profile,name:m.name,attackName:sk.name,attack:{...sk},move:{kind:'heavy',steps:1},moveName:'重步',
+      return {...profile,name:m.name,attackName:sk.name,attack:{...sk},move:m.dungeonRole==='vine'?{kind:'rooted',steps:0}:{kind:'heavy',steps:1},moveName:m.dungeonRole==='vine'?'盤根':'重步',
         attackText:m.dungeonSkills.map(sk=>sk.name).join('、')+(sk.warning==='locked'?'；預告鎖定後不追蹤。':'；蓄勢會追蹤合法方向及射程。'),
-        moveText:m.trackingAttack?'普通移動最多一格；穿刺突進另有合法技能位移。':m.dungeonSkills.some(sk=>sk.shape==='charge')?'普通移動最多一格；衝撞沿鎖定路徑逐格推動修士。':'普通移動最多一格。',
+        moveText:m.dungeonRole==='vine'?'固定原地，接受妖藤菁英指揮。':m.trackingAttack?'普通移動最多一格；穿刺突進另有合法技能位移。':m.dungeonSkills.some(sk=>sk.shape==='charge')?'普通移動最多一格；衝撞沿鎖定路徑逐格推動修士。':'普通移動最多一格。',
         tip:sk.warning==='locked'?'離開已顯示的危險格，或成功擊退打斷蓄勢。'+(m.dungeonResistanceEvery?'重甲可週期性抵消一格擊退。':''):'避開合法攻擊線或射程，或成功擊退打斷蓄勢。'};
+    }
+    if(m.escapeHunt===true&&!m.trackingAttack&&!m.boss){
+      const steps=Math.min(4,Math.max(3,profile.move.steps+1));
+      return {...profile,move:{...profile.move,steps},moveText:'狂暴追擊：每回合最多 '+steps+' 格；攻擊後仍可追近。'};
     }
     if(!m.trackingAttack)return profile;
     return {...profile,name:m.name,attackName:m.weaponDungeonLord?'尖峰崩裂':'追蹤落石',
@@ -674,7 +689,43 @@
   function at(s,p){return s.actors.find(a=>alive(a)&&covers(a,p));}
   function canOccupy(s,a,p,ignoreCoreOwner=null){return footprint({...a,...p}).every(c=>!(a.bot&&demonSafe(s,c))&&!movementBlocked(s,c,ignoreCoreOwner)&&(!at(s,c)||at(s,c).uid===a.uid));}
   function neighbours(s,p){return [{x:p.x+1,y:p.y},{x:p.x-1,y:p.y},{x:p.x,y:p.y+1},{x:p.x,y:p.y-1}].filter(n=>!movementBlocked(s,n));}
+  const isVineForest=s=>s.weaponDungeon?.id==='vine-forest';
+  function forestDanger(s){
+    const danger=new Set();
+    if(isVineForest(s))for(const m of s.actors.filter(a=>a.bot&&alive(a)&&a.intent?.kind==='attack'&&(!a.intent.origin||key(a.intent.origin)===key(a))))
+      for(const p of m.intent.cells||[])if(inside(s,p))danger.add(key(p));
+    return danger;
+  }
+  const forestStepCost=(s,a,p,danger=forestDanger(s))=>1+Number(isVineForest(s)&&!a.bot&&danger.has(key(p)));
+  function routeCost(s,a,route){
+    if(!route)return 0;
+    const danger=forestDanger(s);
+    return route.slice(1).reduce((sum,p)=>sum+forestStepCost(s,a,p,danger),0);
+  }
+  // A warning tile costs two stamina to enter. The same weighted search drives
+  // previews, route execution and the commander escape check. No stacked taxes.
+  function forestSearch(s,a,limit=Infinity,maxSteps=Infinity,danger=forestDanger(s)){
+    const origin=point(a),queue=[{p:origin,cost:0,steps:0,route:[origin]}],best=new Map(),results=new Map();
+    const stateKey=(p,steps)=>key(p)+(Number.isFinite(maxSteps)?':'+steps:'');
+    best.set(stateKey(origin,0),0);
+    while(queue.length){
+      queue.sort((a,b)=>a.cost-b.cost||a.steps-b.steps);
+      const q=queue.shift(),k=stateKey(q.p,q.steps);
+      if(best.get(k)!==q.cost)continue;
+      if(!results.has(key(q.p)))results.set(key(q.p),q);
+      if(q.steps>=maxSteps)continue;
+      for(const p of neighbours(s,q.p)){
+        if(!canOccupy(s,a,p))continue;
+        const cost=q.cost+forestStepCost(s,a,p,danger),steps=q.steps+1,k=stateKey(p,steps);
+        if(cost>limit||best.has(k)&&best.get(k)<=cost)continue;
+        best.set(k,cost);queue.push({p,cost,steps,route:[...q.route,p]});
+      }
+    }
+    return results;
+  }
   function path(s,from,to,ignoreUid=''){
+    if(isVineForest(s)&&ignoreUid===from.uid&&!from.bot)
+      return forestSearch(s,from,Infinity,from.slow?2:Infinity).get(key(to))?.route||null;
     if(movementBlocked(s,to)||(at(s,to)&&at(s,to).uid!==ignoreUid))return null;
     const queue=[{x:from.x,y:from.y}],seen=new Map([[key(from),null]]);
     for(let i=0;i<queue.length;i++){
@@ -689,6 +740,8 @@
   }
   function moveCells(s,a){
     if(!a||!alive(a)||a.actions>=LIMITS.actions)return [];
+    if(isVineForest(s)&&!a.bot)return [...forestSearch(s,a,a.stamina,a.slow?2:Infinity).values()]
+      .filter(q=>q.steps>0&&key(q.p)!==key(a)).map(q=>({...q.p,cost:q.cost}));
     // One traversed cell always costs one stamina; slow caps the next move at 2 cells.
     const limit=(a.slow||0)>0?Math.min(a.stamina,2):a.stamina;
     const queue=[{x:a.x,y:a.y,cost:0}],seen=new Set([key(a)]),cells=[];
@@ -730,9 +783,9 @@
       ...(num(raw.enemyScaleAttack)?{enemyScaleAttack:num(raw.enemyScaleAttack)}:{}),
       ...(raw.bot?{level:Math.max(1,num(raw.level)||1),...(raw.trackingAttack?{trackingAttack:true}:{}),...(raw.weaponDungeonLord?{weaponDungeonLord:true}:{})}:{}),
       ...(raw.bot&&Array.isArray(raw.dungeonSkills)?{dungeonSkills:clone(raw.dungeonSkills)}:{}),
-      ...(raw.bot&&['charge','shock','lord'].includes(raw.dungeonRole)?{dungeonRole:raw.dungeonRole}:{}),
+      ...(raw.bot&&['charge','shock','lord','vine','vine-elite','flanker'].includes(raw.dungeonRole)?{dungeonRole:raw.dungeonRole}:{}),
       ...(raw.bot&&raw.dungeonAiVersion===1?{dungeonAiVersion:1,dungeonResistanceEvery:Math.max(0,Math.trunc(num(raw.dungeonResistanceEvery))),dungeonResistanceAttempts:0,dungeonChargeStreak:0}:{}),
-      ...(raw.bot&&raw.role?{role:raw.role,home:raw.home}:{}),
+      ...(raw.bot&&raw.role?{role:raw.role,...(raw.home!=null?{home:raw.home}:{})}:{}),
       ...(raw.boss?{boss:true,footprint:{width:2,height:2},...(raw.bossKind?{bossKind:raw.bossKind}:{})}:{}),
       atk:Math.max(1,num(raw.atk)||200),baseAtk:num(raw.baseAtk),baseMaxHp:num(raw.baseMaxHp),trainingAccessScore:num(raw.trainingAccessScore),
       maxHp,hp:maxHp,stamina:2,shield:num(raw.shield),
@@ -774,6 +827,7 @@
     s.actors=players.map((p,i)=>actor({...p,team:mode==='pvp'?p.uid:'player'},layout?layout.spawn:{x:i?m.width-2:1,y:mid}));
     if(layout?.layoutVersion===4)s.pveMetrics={mode:layout.mode,answers:0,staminaSpent:0,manualCasts:{},loadout:[...(s.actors[0].manualSkills||[])]};
     if(layout?.weaponDungeon)s.weaponDungeon={...layout.weaponDungeon};
+    if(mode==='pve'&&!s.weaponDungeon&&s.trial?.stage===5&&s.trial.layoutVersion===4&&trial?.stage5Rescue===true&&s.objective?.type==='boss')s.objective.stage5Rescue=true;
     const enemyScaleAttack=s.actors[0].enemyScaleAttack||s.actors[0].atk;
     if(s.trial?.layoutVersion===4&&s.objective?.type==='defense'){
       // Scale with the same trusted attack snapshot used for monster damage,
@@ -783,7 +837,7 @@
     }
     if(layout){
       for(const [i,m]of layout.enemies.entries())s.actors.push(actor({...m,uid:'monster-'+i,bot:true,team:'monster',
-        atk:Math.round(enemyScaleAttack*m.attackFactor),maxHp:Math.max(1,Math.round(s.weaponDungeon?enemyScaleAttack*m.hpFactor:trialMonsterHp(m.level,m.species,enemyScaleAttack*m.hpFactor)*(m.boss?1.7:1)))},{x:m.x,y:m.y}));
+        atk:Math.round(enemyScaleAttack*m.attackFactor),maxHp:layout.variant==='tutorial'?600:Math.max(1,Math.round(s.weaponDungeon?enemyScaleAttack*m.hpFactor:trialMonsterHp(m.level,m.species,enemyScaleAttack*m.hpFactor)*(m.boss?1.7:1)))},{x:m.x,y:m.y}));
     }else if(mode==='pve'){
       const count=m.id==='courtyard'?1:m.id==='bamboo'?2:3;
       for(let i=0;i<count;i++){
@@ -793,6 +847,10 @@
           atk:Math.round(enemyScaleAttack*(.55+i*.1)),maxHp:trial?trialMonsterHp(level,species,scaledHp):Math.round(scaledHp)},
         {x:m.width-2,y:mid+(i===1?-2:i===2?2:0)}));
       }
+    }
+    if(s.objective?.stage5Rescue===true){
+      const boss=s.actors.find(a=>a.uid===s.objective.bossUid&&a.boss);
+      if(boss)boss.hp=boss.maxHp=978;
     }
     if(mode==='pve'&&s.trial)s.manualClearExp={};
     current(s).turns=1;
@@ -832,7 +890,7 @@
     log(s,a.name+(hp?'回復 '+hp+' 生命':'')+(shield?' · 護盾 +'+shield:''),'restore',
       {actor:a.uid,animation:{kind:'restore',changes:[appearance(a)],numbers:[{uid:a.uid,heal:hp,shield}]}});
   }
-  function canAct(s,uid){if(s.status!=='active'||s.turnUid!==uid||s.quizRound&&s.phase!=='action'||!alive(current(s)))fail('目前不是你的行動回合');}
+  function canAct(s,uid){if(s.moyuanPending||s.status!=='active'||s.turnUid!==uid||s.quizRound&&s.phase!=='action'||!alive(current(s)))fail('目前不是你的行動回合');}
   function canAnswer(s,uid,now=Date.now()){
     const a=s.actors.find(a=>a.uid===uid&&!a.bot);
     if(!s.quizRound){canAct(s,uid);if(s.mode==='pvp'&&now>=s.deadlineMs)fail('行動時間已結束');}
@@ -840,16 +898,77 @@
     if(a.questions>=LIMITS.questions)fail('本回合已完成兩題，請行動或結束回合');
     return a;
   }
+  // Only newly created stage-five campaign encounters opt in.
+  function stage5Wave(s,count){
+    const o=s.objective,hero=s.actors[0];
+    const pool=[2,0,3,4,7,12].filter(id=>MONSTERS[id]?.unlockStage<=5);
+    let added=0;
+    for(let i=0;i<count;i++){
+      const serial=o.spawnIndex,species=pool[serial%pool.length]??0;
+      const a=actor({uid:'stage5-wave-'+serial,bot:true,team:'monster',species,name:TRIAL_ENEMIES[species],level:5,role:'chase',
+        atk:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*.90)),maxHp:Math.max(1,Math.round((hero.enemyScaleAttack||hero.atk)*3.4))},{x:0,y:0});
+      a.escapeHunt=true;
+      // Use the current hero position and existing living enemies, not a
+      // fixed angle sequence. Prefer uncovered approach directions, including
+      // legal edge cells, while leaving all immediately adjacent tiles free.
+      // Living actors are temporary occupants, not terrain barriers. Search
+      // through their cells so an encircled hero does not halt reinforcements.
+      // Actual spawn destinations must still pass canOccupy below.
+      const origin=point(hero),reachable=new Set([key(origin)]),queue=[origin];
+      for(let j=0;j<queue.length;j++)for(const p of neighbours(s,queue[j])){
+        if(reachable.has(key(p)))continue;
+        reachable.add(key(p));queue.push(p);
+      }
+      const occupied=s.actors.filter(m=>m.bot&&alive(m)).flatMap(footprint);
+      const angles=occupied.map(p=>Math.atan2(p.y-hero.y,p.x-hero.x));
+      const angularGap=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+      const rotation=serial*2.399963229728653;
+      const options=queue.filter(p=>dist(p,hero)>=2&&canOccupy(s,a,p));
+      // Keep waves close enough to threaten the next turn. Expand only when
+      // terrain or an already crowded battlefield leaves no near legal cells.
+      const nearby=options.filter(p=>dist(p,hero)<=4);
+      const candidates=nearby.length?nearby:options;
+      const score=p=>{
+        const angle=Math.atan2(p.y-hero.y,p.x-hero.x);
+        const gap=angles.length?Math.min(...angles.map(v=>angularGap(angle,v))):Math.PI;
+        const separation=occupied.length?Math.min(...occupied.map(v=>dist(p,v))):4;
+        return gap*5+Math.min(3,separation)*.6-Math.abs(dist(p,hero)-3)*1.2-angularGap(angle,rotation)*.05;
+      };
+      candidates.sort((p,q)=>score(q)-score(p)||p.y-q.y||p.x-q.x);
+      if(!candidates.length)break;
+      Object.assign(a,candidates[0]);s.actors.push(a);o.spawnIndex++;added++;
+      prepareIntents(s,false,a.uid);
+    }
+    if(added)log(s,added+' 隻靈獸加入圍攻','objective');
+  }
+  // The enraged stage-five boss should nearly kill a full-health player with
+  // one unguarded hit, regardless of equipment or character HP scaling.
+  // Normal warning cells, guard, shield and the existing rescue HP floor remain.
+  const stage5BossDamage=(boss,hero)=>Math.max(boss.atk,Math.ceil(hero.maxHp*.95));
+  function beginStage5Escape(s,boss){
+    const o=s.objective;
+    if(o?.type!=='boss'||o.stage5Rescue!==true||o.bossUid!==boss.uid)return;
+    s.objective={type:'escape',stage5Rescue:true,bossUid:boss.uid,spawnIndex:0,completed:false,rescueReady:false};
+    s.trial.mode='escape';if(s.pveMetrics)s.pveMetrics.mode='escape';
+    boss.hp=boss.maxHp=2600;boss.atk=Math.max(1,Math.round(boss.atk*1.8));boss.atk=stage5BossDamage(boss,s.actors[0]);boss.escapeHunt=true;boss.phase=2;
+    boss.stage5RevivedRevision=s.revision;
+    log(s,'巖甲巨獸仰天怒吼，召集靈獸！目標變更：在獸群圍攻中求生','objective',
+      {actor:boss.uid,animation:{kind:'cast',style:'blast',origin:point(boss),target:point(boss),cells:footprint(boss),color:'#f0a36a',changes:[{...appearance(boss),maxHp:boss.maxHp}]}});
+    stage5Wave(s,4);prepareIntents(s,false,boss.uid);
+  }
   function checkFinished(s){
     const human=s.actors.filter(a=>!a.bot),teams=[...new Set(s.actors.filter(alive).map(a=>a.team))];
     if(s.status!=='active')return;
+    // The Moyuan prelude reserves the clear until the cinematic has completed.
+    if(s.moyuanFirstRound&&alive(human[0])&&(s.trial?.stage===4||s.moyuanPending))return;
     if(s.demonRealtime){
       // The world remains open even when every beast is waiting to respawn.
       if(alive(human[0]))return;
       s.status='finished';s.winner='monster';s.finishReason='hp';
     }else if(s.mode==='pve'&&s.trial?.layoutVersion>=3&&s.objective){
       const hero=human[0],o=s.objective;
-      if(!alive(hero)){s.status='finished';s.winner='monster';s.finishReason='hp';}
+      if(o.type==='escape'&&o.stage5Rescue&&o.rescueReady&&alive(hero)){o.completed=true;s.status='finished';s.winner=hero.team;s.finishReason='objective';}
+      else if(!alive(hero)){s.status='finished';s.winner='monster';s.finishReason='hp';}
       else if(o.type==='defense'&&o.hp<=0){s.status='finished';s.winner='monster';s.finishReason='shrine';}
       else {
         // Weapon dungeons end the instant their unique lord falls, even if
@@ -866,23 +985,25 @@
         }else if(o.type==='sealing'){
           if(s.trial.layoutVersion===3)for(const p of o.points||[])if(!p.activated&&key(hero)===key(p)){p.activated=true;log(s,'陣眼已啟動','objective');}
           o.completed=!!o.points?.length&&o.points.every(p=>p.activated);
-        }else if(o.type==='defense')o.completed=o.completedRounds>=o.rounds;
+        }else if(o.type==='escape'&&o.stage5Rescue)o.completed=o.rescueReady===true;
+        else if(o.type==='defense'||o.type==='escape')o.completed=o.completedRounds>=o.rounds;
         else if(o.type==='boss')o.completed=!!s.actors.find(a=>a.uid===o.bossUid&&!alive(a));
         else if(o.type==='elimination')o.completed=!s.actors.some(a=>a.bot&&alive(a));
-        if(o.completed&&(s.weaponDungeon||hero.answered>0)){
+        if(o.completed&&(s.weaponDungeon||hero.answered>0||hero.adminCharges>0||o.type==='escape'&&o.stage5Rescue)){
           s.status='finished';s.winner=hero.team;s.finishReason='objective';
-          if(s.weaponDungeon)log(s,(s.weaponDungeon.id==='beast-wilds'?'萬獸險域領主':'石域領主')+'已被擊敗，武器副本通關','objective');
+          if(s.weaponDungeon)log(s,(s.weaponDungeon.id==='vine-forest'?'妖藤菁英':s.weaponDungeon.id==='beast-wilds'?'萬獸險域領主':'石域領主')+'已被擊敗，武器副本通關','objective');
         }
         else if(o.completed&&!o.awaitingAnswer){o.awaitingAnswer=true;log(s,'目標已完成，請先完成一題作答','objective');}
       }
     }else if(teams.length<2){s.status='finished';s.winner=teams[0]||'draw';s.finishReason='hp';}
-    if(s.status==='active'&&!s.demonDomain&&s.turn>LIMITS.turns){
+    if(s.status==='active'&&!s.demonDomain&&s.turn>LIMITS.turns&&!(s.objective?.stage5Rescue&&s.objective.type==='escape')){
       s.status='finished';s.finishReason='turn-limit';
       if(s.mode==='pve')s.winner='monster';else{
         const [a,b]=human,delta=a.hp/a.maxHp-b.hp/b.maxHp;s.winner=Math.abs(delta)<1e-9?'draw':delta>0?a.team:b.team;
       }
     }
     if(s.status==='finished'){
+      if(s.bowState)delete s.bowState;
       if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
       s.deadlineMs=0;
       if(s.pveMetrics&&!s.pveMetrics.outcome){
@@ -915,9 +1036,25 @@
     const prior=s.manualClearEligible[a.uid];
     s.manualClearEligible[a.uid]=Array.isArray(prior)?prior.filter(id=>equipped.includes(id)):equipped;
   }
+  // Optional server-created counters, carried inside the existing room commit.
+  // Preview clients never send these values back to the server.
+  function combatTelemetry(s,a){
+    if(!s.analyticsCombat||a.bot)return null;
+    return s.analyticsCombat.players[a.uid]||=( {skills:{},enemies:{},damage:0,taken:0,deathCause:null,stamina:0} );
+  }
+  function telemetrySkill(s,a,id){
+    const p=combatTelemetry(s,a),skill=manuals()?.BY_SKILL?.[id];
+    if(!p||!skill)return null;
+    const level=a.manualSkillLevels?.[id]||1,stars=a.manualRefinements?.[skill.manualId]||0;
+    const key=id+'_'+level+'_'+stars;
+    if(!p.skills[key]&&Object.keys(p.skills).length>=48){p.partial=true;return null;}
+    return p.skills[key]||=( {id,weapon:skill.manualId,level,stars,casts:0,damagingCasts:0,hits:0,damage:0,absorbed:0,stamina:0} );
+  }
   function damage(s,source,target,raw,opts={}){
     if(!alive(source)||!alive(target))return 0;
+    if(s.objective?.stage5Rescue&&s.objective.type==='escape'&&s.objective.rescueReady)return 0;
     if(demonSafe(s,source)||demonSafe(s,target))return 0;
+    if(target.boss&&s.objective?.stage5Rescue&&target.stage5RevivedRevision===s.revision)return 0;
     const manual=manuals()?.BY_BOOK?.[opts.manualId||manuals()?.BY_SKILL?.[opts.skill]?.manualId];
     if(s.weaponDungeon&&!source.bot&&target.bot)raw*=dungeonDamageMultiplier(s.weaponDungeon,manual?.weaponType);
     const active=s.trial?.layoutVersion===4&&s.objective?.type==='sealing'?s.objective.points.filter(p=>!p.activated):[];
@@ -925,12 +1062,25 @@
     if(target.bot&&active.some(p=>p.kind==='shield'&&dist(p,target)<=SEAL_TYPES.shield.range.radius)&&!opts.pierce)raw*=SEAL_TYPES.shield.damageMultiplier;
     let amount=Math.max(0,Math.round(raw));if(!opts.pierce)amount=Math.round(amount*(1-(target.guard||0)));
     const shieldScale=opts.shieldMultiplier||1,absorbed=opts.pierce?0:Math.min(target.shield,Math.round(amount*shieldScale));target.shield-=absorbed;amount=Math.max(0,amount-Math.ceil(absorbed/shieldScale));
-    const dealt=Math.min(target.hp,amount);target.hp-=dealt;
+    const firstBar=s.objective?.stage5Rescue===true&&s.objective.type==='boss'&&s.objective.bossUid===target.uid&&target.boss;
+    const escapeHit=source.bot&&!target.bot&&s.objective?.stage5Rescue===true&&s.objective.type==='escape';
+    const dealt=Math.min(escapeHit?Math.max(0,target.hp-1):target.hp,amount);target.hp-=dealt;
+    if(s.analyticsCombat){
+      const from=combatTelemetry(s,source),to=combatTelemetry(s,target),skill=telemetrySkill(s,source,opts.skill);
+      if(from)from.damage+=dealt;
+      if(skill){skill.damage+=dealt;skill.absorbed+=absorbed;if(dealt>0||absorbed>0)skill.hits++;}
+      if(to){to.taken+=dealt;if(target.hp<=0)to.deathCause=source.bot?'enemy:'+source.species:'opponent';
+        if(source.bot){const key=String(source.species),row=to.enemies[key]||=( {damage:0,hits:0,deaths:0} );
+          row.damage+=dealt;if(dealt>0)row.hits++;if(target.hp<=0)row.deaths++;}}
+    }
+    if(escapeHit&&amount>0&&target.hp<=Math.max(1,Math.floor(target.maxHp*.10)))s.objective.rescueReady=true;
     if(opts.weaponHit)opts.weaponHit.records.push({uid:target.uid,rayId:opts.weaponHit.rayId,damage:dealt,absorbed,
       cell:opts.reflected?point(target):opts.weaponHit.cell});
     log(s,source.name+' → '+target.name+' −'+dealt+(absorbed?'（護盾 '+absorbed+'）':''),'damage',{actor:source.uid,target:target.uid,damage:dealt,skill:opts.skill||'attack',x:target.x,y:target.y,
       animation:{kind:'damage',style:opts.skill||'attack',origin:point(source),target:point(target),changes:[appearance(target)],numbers:[{uid:target.uid,damage:dealt,absorbed}],
         ...(Number.isInteger(opts.strike)?{strike:opts.strike}:{}),...(opts.weaponHit?{weaponGroup:opts.weaponHit.group}:{})}});
+    if(firstBar&&target.hp<=0)beginStage5Escape(s,target);
+    if(escapeHit&&s.objective.rescueReady){log(s,'主角已陷入瀕死絕境','objective');return dealt;}
     if(opts.leech&&dealt){const heal=Math.min(source.maxHp-source.hp,Math.round(dealt*opts.leech));source.hp+=heal;recovery(s,source,heal);}
     const Manuals=manuals();
     // damage() only accepts living targets; the lethal HP transition is
@@ -1149,6 +1299,7 @@
   }
   function aimCells(s,a,sk){
     if(!a||!alive(a)||demonSafe(s,a))return [];
+    if(bow()?.supports(sk))return bow().plans(bowBoard(s,a,sk),a,sk).aims;
     if(gravity()?.supports(sk))return gravityGeometry(s,a,sk).aims;
     if(time()?.supports(sk))return timeGeometry(s,a,sk).aims;
     if(mirror()?.supports(sk))return mirrorGeometry(s,a,sk).aims;
@@ -1179,6 +1330,7 @@
     return cells;
   }
   function skillCells(s,a,sk,p,first=null){
+    if(bow()?.supports(sk))return bowSelection(s,a,sk,p,first)?.cells||[];
     if(gravity()?.supports(sk))return gravitySelection(s,a,sk,p).plan?.cells||[];
     if(time()?.supports(sk))return timeSelection(s,a,sk,p).plan?.cells||[];
     if(mirror()?.supports(sk))return mirrorSelection(s,a,sk,p).plan?.cells||[];
@@ -1204,9 +1356,10 @@
   function validateSkill(s,a,sk,p,{geometryOnly=false,first=null}={}){
     if(demonSafe(s,a))fail('安全區內不可攻擊，請先離開安全區');
     if(!geometryOnly){
-      if(a.stamina<techniqueCost(a,sk))fail('體力不足，先答題補充');
+      if(a.stamina<techniqueCost(a,sk,s))fail('體力不足，先答題補充');
       validateAttackLimit(a);
     }
+    if(bow()?.supports(sk)){if(!bowSelection(s,a,sk,p,first))fail(sk.kind==='crosswave'?'請先布置並選擇自己的引力星核':'請選擇合法弓箭目標及位移方向');return;}
     if(gravity()?.supports(sk)){const selection=gravitySelection(s,a,sk,p);if(!selection.plan)fail(selection.reason);return;}
     if(time()?.supports(sk)){const selection=timeSelection(s,a,sk,p);if(!selection.plan)fail(selection.reason);return;}
     if(mirror()?.supports(sk)){
@@ -1255,7 +1408,7 @@
   // so repeated damage, shields, boss footprints and displacement stay authoritative.
   // The public server apply() never passes preview=true.
   function previewCast(s,a,sk,p,first=null){
-    const aim=point(p),cost=techniqueCost(a,sk);
+    const aim=point(p),cost=techniqueCost(a,sk,s);
     validateSkill(s,a,sk,aim,{geometryOnly:true,first});
     const simulation=clone({...s,events:[]}),fighter=simulation.actors.find(t=>t.uid===a.uid);
     const events=[];
@@ -1300,6 +1453,7 @@
     const bellSteps=castAnimation?.bellSteps;
     const rayPlan=prism()?.supports(sk)?prism().selected(prism().boardForTrial(s),a,sk,aim):null;
     return {aim,cost,valid:!reason,reason,cells:[...cells.values()],path,hits,moves,finalPositions,
+      ...(sk.manualId&&equippedWeaponIds(a).includes('sword-time')?{weaponObjects:simulation.weaponObjects||null}:{}),
       ...(mirrorSteps?.length?{mirrorSteps,weaponTimeline:castAnimation.weaponTimeline}:{}),
       ...(gravity()?.supports(sk)?{weaponObjects:simulation.weaponObjects||null,gravityPlan:castAnimation?.gravityPlan,gravityBeat:castAnimation?.gravityBeat,weaponTimeline:castAnimation?.weaponTimeline}:{}),
       ...(time()?.supports(sk)?{weaponObjects:simulation.weaponObjects||null,timePlan:castAnimation?.timePlan,weaponTimeline:castAnimation?.weaponTimeline}:{}),
@@ -1307,11 +1461,20 @@
       ...(weave()?.supports(sk)?{first:first?point(first):null,weaponObjects:simulation.weaponObjects,weavePlan:events.find(e=>e.type==='cast'&&e.actor===a.uid)?.animation?.weavePlan,weaponTimeline:events.find(e=>e.type==='cast'&&e.actor===a.uid)?.animation?.weaponTimeline}:{}),
       ...(bellSteps?{bellSteps,weaponTimeline:events.find(e=>e.type==='cast'&&e.actor===a.uid)?.animation?.weaponTimeline}:{}),
       ...(rayPlan?{rays:rayPlan.rays,weaponTimeline:events.find(e=>e.type==='cast'&&e.actor===a.uid)?.animation?.weaponTimeline}:{}),
+      ...(bow()?.supports(sk)?{bowPlan:castAnimation?.bowPlan,bowState:simulation.bowState||null,weaponTimeline:castAnimation?.weaponTimeline,first:first?point(first):null}:{}),
       landings:finalPositions.filter(t=>t.uid!==a.uid).map(point)};
   }
   function skillPreviewPlan(s,a,sk){
     const result={aims:[],cells:[],byAim:{}};
     if(!alive(a)||!sk)return result;
+    if(bow()?.supports(sk)&&sk.side){
+      const geometry=bow().plans(bowBoard(s,a,sk),a,sk);result.aims=geometry.aims;result.cells=geometry.cells;result.byPair={};result.pairs=[];
+      for(const aim of geometry.aims){const plan=geometry.byAim[key(aim)],d=plan.direction;
+        result.byAim[key(aim)]=previewCast(s,a,sk,aim);
+        for(const sign of [1,-1]){const first={x:aim.x-d.y*sign,y:aim.y+d.x*sign};if(!inside(s,first))continue;
+          result.pairs.push({first,second:aim});result.byPair[key(first)+'|'+key(aim)]=previewCast(s,a,sk,aim,first);}
+      }return result;
+    }
     if(gravity()?.supports(sk)){
       const geometry=gravityGeometry(s,a,sk);result.aims=geometry.aims;result.cells=geometry.cells;result.reason=geometry.reason;
       for(const aim of geometry.aims)result.byAim[key(aim)]=previewCast(s,a,sk,aim);
@@ -1360,6 +1523,19 @@
   // Compatibility for old saves: old cooldown timestamps cannot prevent casting.
   function cooldownUntil(){return 0;}
   function cast(s,a,sk,p,preview=false,first=null){
+    const t=preview?null:telemetrySkill(s,a,sk.id),before=t?.hits||0;
+    // Equipped Time Sword grants one echo for every accepted weapon cast,
+    // including the other slot. Capture origin before dash/retreat/swap.
+    const passive=!!sk.manualId&&!time()?.supports(sk)&&equippedWeaponIds(a).includes('sword-time');
+    const origin=passive?point(a):null;
+    const result=castTracked(s,a,sk,p,preview,first);
+    if(passive&&s.status==='active')s.weaponObjects=time().leaveEcho(s.weaponObjects,origin,{
+      uid:a.uid,board:prism().boardForTrial(s),clock:s.eventSequence||0,
+      level:a.manualSkillLevels?.['time-slash']||1,refinement:a.manualRefinements?.['sword-time']||0});
+    if(t&&t.hits>before)t.damagingCasts++;
+    return result;
+  }
+  function castTracked(s,a,sk,p,preview=false,first=null){
     const needs=mirror()?.supports(sk)||(!bell()?.supports(sk)&&mirror()?.canCopy(sk)&&mirror().active(s.weaponObjects,a.uid));
     if(!needs)return castInternal(s,a,sk,p,preview,first);
     const frame={events:[],layer:1,avatar:false};mirrorFrames.set(s,frame);
@@ -1393,9 +1569,54 @@
       if(!s.events.includes(firstCast)){s.events.unshift(firstCast);if(s.events.length>LIMITS.events)s.events.splice(1,1);}
     }finally{mirrorFrames.delete(s);}
   }
+  function castBow(s,a,sk,p,first){
+    const rules=bow(),origin=point(a),plan=bowSelection(s,a,sk,p,first);
+    const targets=s.actors.filter(t=>alive(t)&&t.team!==a.team&&!demonSafe(s,t));
+    const event=log(s,a.name+'施展「'+sk.name+'」','cast',{actor:a.uid,skill:sk.id,x:p.x,y:p.y,
+      animation:{kind:'cast',style:'bow-'+sk.kind,origin:plan.core||origin,target:point(p),cells:plan.cells,bowPlan:plan,changes:[appearance(a)],color:'#95c5e6'}});
+    const initial=rules.hitIntents(plan,sk,origin,targets,{state:s.bowState,owner:a.uid});
+    const hitIds=new Set(),eligible=new Set(initial.map(h=>h.uid)),records=[],visualMoves=[];
+    let phase=0;
+    const apply=h=>{
+      const t=s.actors.find(x=>x.uid===h.uid);
+      if(!alive(a)||!alive(t))return;
+      const start=records.length;
+      damage(s,a,t,a.atk*h.power,{skill:sk.id,manualId:sk.manualId,strike:h.beat,weaponHit:{group:event.id,rayId:phase||h.beat,cell:h.cell,records}});
+      for(const record of records.slice(start))record.beat=phase||h.beat;
+      hitIds.add(t.uid);
+      if(!alive(t))return;
+      if(h.slow){t.slow=Math.max(t.slow||0,h.slow);t.slowUntil=Math.max(t.slowUntil||0,(t.turns||0)+1);if(s.sparringRealtime)t.bowSlowUntilMs=s.realtimeAtMs+10000;}
+      if(h.staminaLoss)t.stamina=Math.max(0,(t.stamina||0)-h.staminaLoss);
+      if(h.mark||h.consumeMark)s.bowState=rules.applyMark(s.bowState,a.uid,t.uid,h.consumeMark?0:h.mark);
+    };
+    if(sk.kind!=='guard'&&(sk.kind!=='trap'||sk.initialPower!=null))strikeSeals(s,plan.cells);
+    initial.forEach(apply);
+    if(alive(a)){
+      // First-target arrows cannot retarget after the original target dies.
+      const remaining=targets.filter(t=>alive(t)&&eligible.has(t.uid));
+      const movementBoard={...bowBoard(s),blocked:q=>movementBlocked(s,q)||demonSafe(s,q)||!!sealAt(s,q)||key(s.objective?.shrine||{})===key(q)};
+      const moves=rules.moveIntents(movementBoard,plan,sk,a,remaining,s.actors,t=>!t.boss&&!t.immobilized);
+      for(const m of moves){
+        const t=s.actors.find(x=>x.uid===m.uid);if(!alive(t)||!canOccupy(s,t,m.to))continue;
+        Object.assign(t,m.to);motion(s,t,[m.from,m.to],t===a?'dash':'push',t.name+'受到弓技位移',event.id);
+        visualMoves.push({...m,style:t===a?'dash':'slide'});
+        if(t.bot)interruptMonster(t);
+      }
+      if(sk.groupPull){phase=1;rules.hitIntents(plan,sk,origin,remaining.filter(alive),{state:s.bowState,owner:a.uid,phase:'final'}).forEach(apply);}
+      if(sk.zone||sk.kind==='trap'||sk.kind==='guard')s.bowState=rules.install(s.bowState,plan,sk,{owner:a.uid,team:a.team,castId:event.id,attack:a.atk,origin,initialHitIds:[...hitIds]});
+      if(sk.nextTurnBowBuff)s.bowState=rules.queueVolley(s.bowState,a.uid);
+    }
+    event.animation.weaponTimeline=rules.timeline(plan,sk,origin,records,visualMoves);
+    event.animation.weaponGroup=event.id;
+    const affected=new Set([a.uid,...hitIds,...records.map(h=>h.uid),...visualMoves.map(m=>m.uid)]);
+    event.animation.changes=s.actors.filter(t=>affected.has(t.uid)).map(t=>({...appearance(t),x:t.x,y:t.y}));
+    if(!s.events.includes(event)){s.events.unshift(event);if(s.events.length>LIMITS.events)s.events.splice(1,1);}
+  }
   function castInternal(s,a,sk,p,preview=false,first=null){
-    validateSkill(s,a,sk,p,{geometryOnly:preview,first});const cost=techniqueCost(a,sk);a.stamina-=cost;a.attacks++;
+    validateSkill(s,a,sk,p,{geometryOnly:preview,first});const cost=techniqueCost(a,sk,s);a.stamina-=cost;a.attacks++;
+    if(!preview){const p=combatTelemetry(s,a),t=telemetrySkill(s,a,sk.id);if(p)p.stamina+=cost;if(t){t.casts++;t.stamina+=cost;}}
     if(s.pveMetrics){s.pveMetrics.staminaSpent+=cost;if(sk.manualId)s.pveMetrics.manualCasts[sk.id]=(s.pveMetrics.manualCasts[sk.id]||0)+1;}
+    if(bow()?.supports(sk)){castBow(s,a,sk,p,first);return;}
     const fixedTarget=sealAt(s,p);
     const gravityPlan=gravity()?.supports(sk)?gravitySelection(s,a,sk,p).plan:null;
     const timePlan=time()?.supports(sk)?timeSelection(s,a,sk,p).plan:null;
@@ -1458,7 +1679,7 @@
     if(gravityPlan){
       castEvent.animation.gravityPlan=gravityPlan;
       if(sk.kind==='gravity-core'){
-        s.weaponObjects=gravity().place(s.weaponObjects,gravityPlan,{uid:a.uid,board:prism().boardForTrial(s),clock:s.sparringRealtime?s.realtimeAtMs:2*s.turn,level:sk.level,refinement:a.manualRefinements?.[sk.manualId]||0,combatVersion:sk.combatVersion});
+        s.weaponObjects=gravity().place(s.weaponObjects,gravityPlan,{uid:a.uid,board:prism().boardForTrial(s),clock:s.sparringRealtime?s.realtimeAtMs:2*s.turn,level:sk.level,refinement:a.manualRefinements?.[sk.manualId]||0,combatVersion:sk.combatVersion,sourceSkillId:sk.id});
         castEvent.animation.gravityBeat=gravityTrigger(s,a,s.sparringRealtime?s.realtimeAtMs:2*s.turn,castEvent);
       }else{
         const records=[];
@@ -1682,6 +1903,9 @@
     // route handles both one-cell guards and large lords, with a one-step budget.
     const dungeonBeast=soloDungeonBeast(s,m);
     if(dungeonBeast&&m.slow)return [point(m)];
+    if(isVineForest(s)&&m.dungeonRole==='vine')return [point(m)];
+    const forestHero=isVineForest(s)&&s.weaponDungeon.vineBalance?s.actors[0]:null;
+    if(isVineForest(s)&&m.intent?.flankTarget)hero=m.intent.flankTarget;
     if(m.boss||dungeonBeast){
       const origin=point(m),queue=[origin],parents=new Map([[key(origin),null]]);
       for(let i=0;i<queue.length;i++)for(const [dx,dy] of CARDINALS){
@@ -1691,7 +1915,16 @@
       const distance=p=>Math.min(...footprint({...m,...p}).map(c=>dist(c,hero)));
       queue.sort((a,b)=>distance(a)-distance(b)||dist(origin,a)-dist(origin,b));
       let p=queue[0],route=[];while(p){route.unshift(p);p=parents.get(key(p));}
-      return route.slice(0,2);
+      const step=route.slice(0,1+(m.escapeHunt===true&&m.boss?Math.max(1,Math.floor(3/(1+(m.slow||0)))):1));
+      if(forestHero&&step.length>1){
+        // A pursuing monster must not occupy the last physical exit. No board
+        // mutation is retained by this lookahead; skills retain their snapshots.
+        const exits=()=>neighbours(s,forestHero).filter(p=>canOccupy(s,forestHero,p)).length;
+        const before=exits(),old=point(m);let after;
+        try{Object.assign(m,step.at(-1));after=exits();}finally{Object.assign(m,old);}
+        if(before>0&&after===0)return [origin];
+      }
+      return step;
     }
     if((m.role==='guard'||m.role==='patrol')&&m.home&&dist(m.home,hero)>(m.role==='guard'?4:5))hero=m.home;
     const profile=monsterProfileFor(m),move=profile.move,budget=Math.floor(move.steps/(1+(m.slow||0))),origin={x:m.x,y:m.y};
@@ -1730,11 +1963,12 @@
   // v4 boss patterns are computed once when the warning is shown. The saved
   // cells, not the player's later position, determine the next enemy attack.
   function bossPatternV4(s,m,hero){
-    const phase=m.hp/m.maxHp<.5?2:1,alternate=s.turn%2===0;
+    const phase=s.objective?.stage5Rescue?(s.objective.type==='escape'?2:1):(m.hp/m.maxHp<.5?2:1),alternate=s.turn%2===0;
     const center={x:m.x+.5,y:m.y+.5};
     const dx=Math.abs(hero.x-center.x)>=Math.abs(hero.y-center.y)?(hero.x<center.x?-1:1):0;
     const dy=dx?0:(hero.y<center.y?-1:1),side={x:-dy,y:dx};
     const cells=[];let name='',slow=false;
+    const hunt=m.escapeHunt===true;
     const add=p=>{if(!covers(m,p)&&!blocked(s,p))cells.push(p);};
     if(m.bossKind==='vine'){
       name=alternate?'藤蔓封鎖':'纏根突襲';slow=true;
@@ -1749,12 +1983,12 @@
         add({x:edge.x+dx*depth+side.x*offset,y:edge.y+dy*depth+side.y*offset});
     }else if(alternate){
       name='直線衝擊';const edge=dx?{x:dx>0?m.x+1:m.x,y:m.y}:{x:m.x,y:dy>0?m.y+1:m.y};
-      for(let lane=0;lane<2;lane++)for(let depth=1;depth<=(phase===2?5:4);depth++){
+      for(let lane=0;lane<2;lane++)for(let depth=1;depth<=(hunt?5:phase===2?5:4);depth++){
         const p={x:edge.x+dx*depth+(dy?lane:0),y:edge.y+dy*depth+(dx?lane:0)};
         if(blocked(s,p))break;add(p);
       }
     }else{
-      name='震地';const radius=phase===2?2:1;
+      name='震地';const radius=hunt||phase===2?2:1;
       for(let y=m.y-radius;y<m.y+2+radius;y++)for(let x=m.x-radius;x<m.x+2+radius;x++)add({x,y});
     }
     return {phase,cells:[...new Map(cells.map(p=>[key(p),p])).values()],name,slow};
@@ -1809,6 +2043,64 @@
         text:ready?'下次：'+name:'下次：'+profile.moveName+(profile.move.steps?' '+profile.move.steps+' 格':'')};
     }
     coordinateWildIntents(s,hero,preserveDungeonIntents);
+    if(!onlyUid)coordinateVineIntents(s,hero,preserveDungeonIntents);
+  }
+  // Forest commands are committed once per player window. Predict the last
+  // voluntary movement direction; allocate different threatened exit cells.
+  // Never inspect a future answer or replace a warning during player actions.
+  function coordinateVineIntents(s,hero,preserve){
+    if(!isVineForest(s))return;
+    const actors=s.actors.filter(m=>m.bot&&alive(m));
+    const commander=actors.find(m=>m.dungeonRole==='vine-elite');
+    if(!commander)return;
+    const balance=s.weaponDungeon.vineBalance;
+    const budget=balance?.escapeBudget??4;
+    const options=dungeonEscapeCells(s,hero,4).map(({x,y,steps})=>({x,y,steps}));
+    const d=commander.intent?.kind==='stagger'?{x:0,y:0}:hero.vineLastDirection||{x:0,y:0};
+    const prediction=balance?.predict??2;
+    const projected={x:hero.x+d.x*prediction,y:hero.y+d.y*prediction};
+    const score=p=>dist(p,projected)+Math.abs(p.steps-2)*.25;
+    const reserved=new Set(),danger=new Set();
+    for(const m of actors)if(preserve&&m.intent?.kind==='stagger')reserved.add(key(m));
+    const rest=actors.filter(m=>m!==commander);
+    // Rotate subordinate priority to give both rooted and flanking units turns.
+    const rotation=balance?((s.turn-1)%Math.max(1,rest.length)):0;
+    const ordered=[commander,...rest.slice(rotation),...rest.slice(0,rotation)];
+    let attacks=0;
+    const freeExits=[...forestSearch(s,hero,budget,hero.slow?2:Infinity,new Set()).values()].filter(q=>q.steps>0).length;
+    const requiredSafe=Math.min(freeExits,balance&&balance.index<2?2:1);
+    for(const m of ordered){
+      if(preserve&&m.intent?.kind==='stagger')continue;
+      const candidates=options.slice().sort((a,b)=>
+        Number(reserved.has(key(a)))-Number(reserved.has(key(b)))||
+        Number(danger.has(key(a)))-Number(danger.has(key(b)))||
+        (score(a)+dist(m,a)*.15)-(score(b)+dist(m,b)*.15)||
+        a.y-b.y||a.x-b.x);
+      let chosen=null;
+      for(const p of candidates){
+        if(balance&&attacks>=balance.maxAttacks)break;
+        if(reserved.has(key(p)))continue;
+        const intent=dungeonIntent(s,m,p);
+        if(intent.kind!=='attack')continue;
+        const union=new Set([...danger,...intent.cells.map(key)]);
+        // Refuse an extra attack if all reachable exits would be threatened,
+        // accounting for the same movement tax the player actually pays.
+        if(balance&&union.size>balance.maxDanger)continue;
+        const safe=[...forestSearch(s,hero,budget,hero.slow?2:Infinity,union).values()].filter(q=>q.steps>0&&!union.has(key(q.p))).length;
+        if(!requiredSafe||safe<requiredSafe)continue;
+        attacks++;
+        chosen={...intent,flankTarget:point(p),text:'下次：'+intent.skillName+'（妖藤合圍 · 鎖定）'};
+        for(const q of intent.cells)danger.add(key(q));
+        reserved.add(key(p));break;
+      }
+      if(!chosen){
+        const p=candidates.find(p=>!reserved.has(key(p)));
+        if(p)reserved.add(key(p));
+        chosen={version:3,kind:'advance',cells:[],origin:point(m),target:p?point(p):point(hero),
+          ...(p?{flankTarget:point(p)}:{}),text:m.dungeonRole==='vine'?'下次：盤根待命':'下次：側翼包抄'};
+      }
+      m.intent=chosen;
+    }
   }
   // Finalize new Wilds warnings only at the start of a player window, after
   // every enemy has moved. Never replan an interrupted warning or re-aim
@@ -1840,7 +2132,7 @@
     // The wind-up effect stays at the origin; motion/impact use only actual
     // step events, never the speculative end of the warning.
     log(s,m.name+'施展「'+intent.skillName+'」','monster-attack',{actor:m.uid,skill:skillId,
-      animation:{kind:'cast',style:'wild-charge',origin,target:{x:origin.x+dx,y:origin.y+dy},cells:[origin],direction,color:'#d9a080'}});
+      animation:{kind:'cast',style:'wild-charge',origin,target:{x:origin.x+dx,y:origin.y+dy},cells:[origin],direction,color:isVineForest(s)?'#a5e57b':'#d9a080'}});
     for(const next of (intent.path||[]).slice(0,Math.max(0,Math.min(intent.maxDistance||0,Math.max(s.width,s.height))))){
       if(s.status!=='active'||!alive(m)||!alive(hero)||next.x!==m.x+dx||next.y!==m.y+dy)break;
       const body=footprint({...m,...next});
@@ -1956,10 +2248,22 @@
     if(s.status!=='active'||!alive(m)||!alive(hero))return;
     const route=monsterRoute(s,m,hero),end=route.at(-1);m.slow=0;
     if(route.length>1){
-      Object.assign(m,end);
-      log(s,m.name+'以'+monsterProfileFor(m).moveName+'移動','monster-move',{actor:m.uid,path:route,animation:{kind:'move',style:monsterProfileFor(m).move.kind}});
+      if(s.bowState?.zones?.length&&bow())bowWalk(s,m,route,route.slice(1).reduce((sum,p,i)=>sum+Math.max(1,dist(route[i],p)),0),false,monsterProfileFor(m).move.kind);
+      else {Object.assign(m,end);
+      log(s,m.name+'以'+monsterProfileFor(m).moveName+'移動','monster-move',{actor:m.uid,path:route,animation:{kind:'move',style:monsterProfileFor(m).move.kind}});}
     }
     m.intent=dungeonIntent(s,m,hero);
+  }
+  // Stage 3 preview opts in explicitly; normal trial and dungeon actors are unchanged.
+  function escapeFollow(s,m,hero,steps){
+    if(m.escapeHunt!==true||!alive(m)||!alive(hero))return;
+    const route=monsterRoute(s,m,hero),profile=monsterProfileFor(m);
+    const jump=!m.boss&&['leap','hop','fly','teleport'].includes(profile.move.kind);
+    // A follow-up is shorter than a normal pursuit, even for flying units.
+    const short=jump?route.filter((p,i)=>i===0||dist(route[0],p)<=steps):route.slice(0,steps+1);
+    if(short.length<2)return;
+    if(s.bowState?.zones?.length&&bow())bowWalk(s,m,short,short.slice(1).reduce((sum,p,i)=>sum+Math.max(1,dist(short[i],p)),0),false,jump?profile.move.kind:'dash');
+    else{Object.assign(m,short.at(-1));motion(s,m,short,jump?profile.move.kind:'dash',m.name+'追擊');}
   }
   function monsterTurn(s,m,hero){
     if(demonSafe(s,hero))return;
@@ -1987,24 +2291,28 @@
       queue.sort((a,b)=>dist(a,goal)-dist(b,goal)||dist(a,origin)-dist(b,origin));
       let p=queue[0],route=[];while(p){route.unshift(p);p=parents.get(key(p));}
       route=route.slice(0,1+Math.max(1,Math.floor(2/(1+(m.slow||0)))));m.slow=0;
-      if(route.length>1){Object.assign(m,route.at(-1));motion(s,m,route,'walk',m.name+'逼近靈陣');}
+      if(route.length>1){if(s.bowState?.zones?.length&&bow())bowWalk(s,m,route,route.length-1);else{Object.assign(m,route.at(-1));motion(s,m,route,'walk',m.name+'逼近靈陣');}}
       return;
     }
     if(m.boss&&intent?.kind==='boss-attack'){
       if(intent.origin&&key(intent.origin)!==key(m))return;
       log(s,m.name+'發動蓄勢攻擊','monster-attack',{actor:m.uid,animation:{kind:'cast',style:'blast',origin:point(m),target:intent.target,cells:intent.cells,color:'#e4a06d'}});
-      if(intent.cells.some(p=>key(p)===key(hero))){damage(s,m,hero,m.atk,{skill:'monster-boss'});if(alive(hero)&&intent.slow){hero.slow=1;hero.slowUntil=hero.turns+1;}}
+      if(intent.cells.some(p=>key(p)===key(hero))){
+        // Apply the same floor to existing escape rooms created before this change.
+        const enraged=s.objective?.stage5Rescue===true&&s.objective.type==='escape'&&s.objective.bossUid===m.uid;
+        damage(s,m,hero,enraged?stage5BossDamage(m,hero):m.atk,{skill:'monster-boss'});if(alive(hero)&&intent.slow){hero.slow=1;hero.slowUntil=hero.turns+1;}}
       else log(s,hero.name+'避開了'+m.name+'的攻擊','dodge',{actor:hero.uid,animation:{kind:'dodge'}});
+      if(s.objective?.stage5Rescue&&s.objective.rescueReady)return;
       if(intent.charge){
         const d=attackDirection({x:m.x+.5,y:m.y+.5},intent.target),route=[point(m)];
         for(let i=0;d&&i<2;i++){const p={x:m.x+d.x,y:m.y+d.y};if(!canOccupy(s,m,p))break;Object.assign(m,p);route.push(point(m));}
         motion(s,m,route,'dash',m.name+'向前衝撞');
-      }
+      }else escapeFollow(s,m,hero,2);
       return;
     }
     if(m.boss){
       const route=monsterRoute(s,m,hero),end=route.at(-1);
-      if(route.length>1){m.x=end.x;m.y=end.y;motion(s,m,route,'walk',m.name+'逼近');}
+      if(route.length>1){if(s.bowState?.zones?.length&&bow())bowWalk(s,m,route,route.length-1);else{m.x=end.x;m.y=end.y;motion(s,m,route,m.escapeHunt===true?'dash':'walk',m.name+'逼近');}}
       else log(s,m.name+'觀察戰局','wait',{actor:m.uid,animation:{kind:'guard'}});
       return;
     }
@@ -2033,14 +2341,14 @@
       if(alive(m)&&['pounce','dive'].includes(intent.shape)){
         const spots=area(s,intent.target,1).filter(p=>!demonSafe(s,p)&&!movementBlocked(s,p)&&!at(s,p)).sort((a,b)=>dist(a,intent.target)-dist(b,intent.target)||dist(m,a)-dist(m,b));
         if(spots[0]){const origin=point(m);m.x=spots[0].x;m.y=spots[0].y;motion(s,m,[origin,point(m)],intent.shape==='dive'?'fly':'leap');}
-      }
+      }else if(intent.shape!=='charge')escapeFollow(s,m,hero,2);
       return;
     }
     if(intent?.kind==='stagger'||intent?.kind==='wait'){
       log(s,m.name+(intent.kind==='stagger'?'重新蓄勢':'等待時機'),'wait',{actor:m.uid,animation:{kind:'guard'}});return;
     }
     const route=monsterRoute(s,m,hero),end=route.at(-1);m.slow=0;
-    if(route.length>1){m.x=end.x;m.y=end.y;log(s,m.name+'以'+monsterProfileFor(m).moveName+'移動','monster-move',{actor:m.uid,path:route,animation:{kind:'move',style:monsterProfileFor(m).move.kind}});}
+    if(route.length>1){if(s.bowState?.zones?.length&&bow())bowWalk(s,m,route,route.slice(1).reduce((sum,p,i)=>sum+Math.max(1,dist(route[i],p)),0),false,monsterProfileFor(m).move.kind);else{m.x=end.x;m.y=end.y;log(s,m.name+'以'+monsterProfileFor(m).moveName+'移動','monster-move',{actor:m.uid,path:route,animation:{kind:'move',style:monsterProfileFor(m).move.kind}});}}
     else log(s,m.name+'觀察戰局','wait',{actor:m.uid,animation:{kind:'guard'}});
   }
   function gravityTrigger(s,a,step,existing=null){
@@ -2048,13 +2356,14 @@
     const obj=gravity().core(s.weaponObjects,a.uid);
     if(obj.remainingTriggers<=0||obj.lastTrigger!==null&&obj.lastTrigger>=step)return null;
     const event=existing||log(s,a.name+'的引力星核共鳴','cast',{actor:a.uid,skill:'gravity-core',animation:{kind:'cast',style:'gravity-core',origin:point(a),target:obj.position,cells:gravity().area(prism().boardForTrial(s),obj.position,3)}});
+    const sourceSkill=obj.sourceSkillId||'gravity-core',sourceWeapon=obj.sourceSkillId==='bow-star-side'?'bow-star':'body-gravity';
     const records=[];
     const out=gravity().trigger(s.weaponObjects,a.uid,step,{
       board:prism().boardForTrial(s),actors:s.actors,targets:s.actors.filter(t=>t.team!==a.team),alive,
       forbidden:[...(s.objective?.shrine?[s.objective.shrine]:[]),...(s.objective?.points||[]).filter(q=>!q.activated),...(s.demonDomain&&s.safeZone?Array.from({length:s.safeZone.width*s.safeZone.height},(_,i)=>({x:s.safeZone.x+i%s.safeZone.width,y:s.safeZone.y+Math.floor(i/s.safeZone.width)})):[])],
       canMove:t=>!t.boss||!!t.trackingAttack||soloDungeonBeast(s,t),
       move:(t,to,from)=>{Object.assign(t,to);motion(s,t,[from,to],'push',t.name+'受到引力牽引',event.id);if(t.bot)interruptMonster(t);},
-      apply:(t,power,cell)=>{const shield=t.shield;const dealt=damage(s,a,t,a.atk*power,{skill:'gravity-core',manualId:'body-gravity',weaponHit:{group:event.id,rayId:0,cell,records}});return {damage:dealt,absorbed:shield-t.shield};}
+      apply:(t,power,cell)=>{const shield=t.shield;const dealt=damage(s,a,t,a.atk*power,{skill:sourceSkill,manualId:sourceWeapon,weaponHit:{group:event.id,rayId:0,cell,records}});return {damage:dealt,absorbed:shield-t.shield};}
     });
     s.weaponObjects=out.state;
     if(out.beat){event.animation.gravityBeat=out.beat;event.animation.gravityRecords=records;event.animation.weaponTimeline=gravity().timeline({cells:out.beat.cells},gravity().skillFor(obj),records,{uid:a.uid,beat:out.beat,automatic:!existing});event.animation.weaponGroup=event.id;event.animation.changes=s.actors.filter(t=>t.uid===a.uid||out.beat.moves.some(m=>m.uid===t.uid)).map(t=>({...appearance(t),x:t.x,y:t.y}));}
@@ -2066,6 +2375,7 @@
     for(const a of s.actors.filter(a=>!a.bot&&alive(a)))gravityTrigger(s,a,step);
   }
   function begin(s,a,now){
+    if(s.bowState&&bow())s.bowState=bow().expireOwner(s.bowState,a.uid);
     s.turnUid=a.uid;a.turns++;if(!s.quizRound)a.questions=0;a.attacks=0;a.actions=0;a.guard=0;a.counter=0;
     if(s.quizRound){s.phase='action';s.actionRevision=s.revision+1;}
     if(a.fistFocusUntil<a.turns)delete a.fistFocusUntil;
@@ -2105,9 +2415,10 @@
       s.turn++;checkFinished(s);s.phase=s.status==='finished'?'finished':'waiting-answer';s.turnUid='';s.deadlineMs=0;return;
     }
     if(s.mode==='pve'){
-      const hero=s.actors[0];
+      const hero=s.actors[0],escapeAtStart=s.objective?.stage5Rescue===true&&s.objective.type==='escape';
       if(s.trial?.layoutVersion===4&&s.objective?.type==='sealing'&&s.objective.hazards?.some(p=>key(p)===key(hero))){
         const hit=Math.min(hero.hp,Math.max(1,Math.round(hero.maxHp*SEAL_TYPES.hazard.maxHpDamageRatio)));hero.hp-=hit;
+         const telemetry=combatTelemetry(s,hero);if(telemetry){telemetry.taken+=hit;if(hero.hp<=0)telemetry.deathCause='hazard';}
         log(s,'妖煞陣爆發 −'+hit,'damage',{target:hero.uid,damage:hit,animation:{kind:'damage',changes:[appearance(hero)],numbers:[{uid:hero.uid,damage:hit}]}});
       }
       gravityRound(s,2*s.turn+1);
@@ -2115,9 +2426,9 @@
       for(const m of s.actors.filter(a=>a.bot&&alive(a))){
         if(s.demonDomain&&(demonSafe(s,hero)||dist(m,hero)>9))continue;
         if(!alive(hero)||s.objective?.type==='defense'&&s.objective.hp<=0)break;
-        if(s.weaponDungeon&&!alive(m))continue;
+        if(!alive(m))continue;
         monsterTurn(s,m,hero);
-        if(s.weaponDungeon){checkFinished(s);if(s.status!=='active')return;}
+        if(s.weaponDungeon||s.objective?.stage5Rescue&&s.objective.rescueReady){checkFinished(s);if(s.status!=='active')return;}
         if(!alive(hero))break;
       }
       if(s.trial?.layoutVersion===4&&s.objective?.type==='defense'){
@@ -2135,6 +2446,10 @@
             s.actors.push(newcomer);log(s,newcomer.name+'加入戰場','objective');
           }
         }
+      }
+      if(escapeAtStart&&alive(hero)&&!s.objective.rescueReady){
+        // Reinforcements continue until rescue, limited only by free board cells.
+        stage5Wave(s,3);
       }
       s.turn++;checkFinished(s);if(s.status==='active'){begin(s,hero,now);if(s.status==='active'||!s.weaponDungeon)prepareIntents(s,!!s.weaponDungeon);}
     }else if(s.quizRound){
@@ -2158,7 +2473,7 @@
       log(s,m.name+'以'+profile.moveName+'移動','monster-move',{actor:m.uid,path:route,animation:{kind:'move',style:profile.move.kind}});
     }
     const cells=monsterCells(s,m,h,profile).filter(p=>!demonSafe(s,p));
-    if(alive(h)&&dist(m,h)>=(profile.move.minDistance||0)&&cells.some(p=>key(p)===key(h))){
+    if(alive(m)&&alive(h)&&dist(m,h)>=(profile.move.minDistance||0)&&cells.some(p=>key(p)===key(h))){
       // The shared attack executor preserves damage, knockback, slow and VFX.
       // Its intent is transient within this atomic action, not a warning.
       m.intent={kind:'attack',origin:point(m),target:point(h),cells,shape:attack.shape,power:attack.power||1,slow:!!attack.slow,push:attack.push||0};
@@ -2200,6 +2515,53 @@
           skill:'flight-summon',manualId:a.flyingSwordManualId||'sword-flight'});
       }
   }
+  // Resolve an accepted voluntary route one step at a time. Previewing or
+  // rejecting an unaffordable step cannot consume an enemy's trap.
+  function bowWalk(s,a,route,budget,charge=false,style='walk'){
+    const taken=[point(a)];let spent=0,stopped=false;
+    for(const to of route.slice(1)){
+      if(!alive(a)||!canOccupy(s,a,to))break;
+      const from=point(a),base=charge?forestStepCost(s,a,to):Math.max(1,dist(from,to));
+      const ownerPositions=Object.fromEntries(s.actors.filter(alive).map(t=>[t.uid,point(t)]));
+      const liveOwners=new Set(Object.keys(ownerPositions));
+      const state={...s.bowState,zones:s.bowState.zones.filter(z=>liveOwners.has(z.owner))};
+      const out=bow().enter(state,{actor:a,from,to,ownerPositions,board:bowBoard(s)});
+      const cost=base+out.extraMoveCost;if(spent+cost>budget)break;
+      if(charge&&cost>a.stamina)break;
+      if(charge)a.stamina-=cost;
+      spent+=cost;Object.assign(a,to);taken.push(point(a));s.bowState=out.state;
+      motion(s,a,[from,point(a)],style,a.name+'移動');
+      for(const hit of out.events){
+        const source=s.actors.find(t=>t.uid===hit.owner);
+        if(!alive(source)||!alive(a)||demonSafe(s,a)||demonSafe(s,source))continue;
+        const skill=bowPracticeSkill(hit.skillId);
+        if(!skill)continue;
+        const origin=point(source),target=point(a),records=[],moves=[];
+        const event=log(s,source.name+'觸發「'+skill.name+'」','cast',{actor:source.uid,skill:skill.id,x:target.x,y:target.y,
+          animation:{kind:'cast',style:'bow-trigger',origin,target,cells:[target],changes:[]}});
+        damage(s,source,a,hit.attack*hit.power,{skill:hit.skillId,manualId:skill.manualId,weaponHit:{group:event.id,rayId:0,cell:target,records}});
+        if(alive(a)&&hit.slow){a.slow=Math.max(a.slow||0,hit.slow);a.slowUntil=Math.max(a.slowUntil||0,(a.turns||0)+1);if(s.sparringRealtime)a.bowSlowUntilMs=s.realtimeAtMs+10000;}
+        if(alive(a)&&hit.push){const before=point(a);push(s,source,a,hit.push,undefined,event.id);if(key(before)!==key(a)){stopped=true;moves.push({uid:a.uid,from:before,to:point(a),style:'slide'});}}
+        event.animation.weaponTimeline=bow().timeline({aim:target,cells:[target]},skill,origin,records,moves,'trigger');
+        event.animation.weaponGroup=event.id;event.animation.changes=[source,a].map(t=>({...appearance(t),x:t.x,y:t.y}));
+      }
+      if(out.stop&&!a.boss)stopped=true;
+      if(stopped||!alive(a))break;
+    }
+    return {route:taken,cost:spent,stopped};
+  }
+  // Explicit local practice API. Normal apply() and multiplayer skill
+  // authorization still require the released catalog; never route requests here.
+  function bowPracticeSkill(id){
+    const catalog=typeof module==='object'&&module.exports?require('./bow-weapon-catalog.js'):globalThis.QABowCatalog;
+    return catalog?.BY_SKILL?.[id]||null;
+  }
+  function bowPracticeCast(state,uid,id,p,first=null,now=Date.now()){
+    if(state.mode!=='pve'||state.trial||state.weaponDungeon||state.demonDomain||state.sparringCombat||!String(state.id).startsWith('manual-practice-'))fail('僅限本機演武');
+    const s=clone(state);canAct(s,uid);const a=current(s),sk=bowPracticeSkill(id);
+    if(!sk||a.actions>=LIMITS.actions)fail('無法施放演武弓技');
+    cast(s,a,sk,p,false,first);a.actions++;s.revision++;s.updatedAtMs=now;checkFinished(s);return s;
+  }
   function apply(state,uid,command,now=Date.now()){
     if(state.demonRealtime&&command.type==='end'){canAct(state,uid);return demonPlayerPulse(state,now);}
     const s=clone(state);canAct(s,uid);const a=current(s),wasSafe=demonSafe(s,a);
@@ -2212,13 +2574,24 @@
     if(command.type==='sword-move'){
       moveFlyingSword(s,a,p);
     }else if(command.type==='move'){
-      const route=path(s,a,p,a.uid),cost=route?route.length-1:0;
+      const route=path(s,a,p,a.uid),cost=routeCost(s,a,route);
       if(!route||route.length<2)fail('此地格無法到達');
-      if(a.slow&&cost>2)fail('緩速中，本次最多移動 2 格');
+      if(a.slow&&route.length-1>2)fail('緩速中，本次最多移動 2 格');
       if(cost>a.stamina)fail('體力不足以走到這裡');
-      a.stamina-=cost;a.x=p.x;a.y=p.y;a.slow=0;
-      if(s.pveMetrics)s.pveMetrics.staminaSpent+=cost;
-      log(s,a.name+'移動 '+(route.length-1)+' 格，消耗 '+cost+' 體力','move',{actor:a.uid,path:route,animation:{kind:'move',style:'walk',changes:[appearance(a)]}});
+      if(isVineForest(s)&&!a.bot){const previous=route.at(-2),last=route.at(-1);a.vineLastDirection={x:last.x-previous.x,y:last.y-previous.y};}
+      if(s.bowState?.zones?.length&&bow()){
+        const moved=bowWalk(s,a,route,a.stamina,true);
+        if(moved.route.length<2)fail('體力不足以穿越箭陣');
+        a.slow=0;
+        if(s.pveMetrics)s.pveMetrics.staminaSpent+=moved.cost;
+        const telemetry=combatTelemetry(s,a);if(telemetry)telemetry.stamina+=moved.cost;
+        log(s,a.name+'移動 '+(moved.route.length-1)+' 格，消耗 '+moved.cost+' 體力','info',{actor:a.uid,animation:{kind:'update',changes:[appearance(a)]}});
+      }else{
+        a.stamina-=cost;a.x=p.x;a.y=p.y;a.slow=0;
+        if(s.pveMetrics)s.pveMetrics.staminaSpent+=cost;
+        const telemetry=combatTelemetry(s,a);if(telemetry)telemetry.stamina+=cost;
+        log(s,a.name+'移動 '+(route.length-1)+' 格，消耗 '+cost+' 體力','move',{actor:a.uid,path:route,animation:{kind:'move',style:'walk',changes:[appearance(a)]}});
+      }
     }else if(command.type==='skill'){
       // Golden-core techniques are retired from tactical combat, including
       // clients still sending an old 'skill' command.
@@ -2236,7 +2609,7 @@
       validateAttackLimit(a);a.guard=Math.max(.4,a.guard);a.attacks++;log(s,a.name+'凝神護身，下次自身回合前減傷 40%','guard',{actor:a.uid,animation:{kind:'guard',changes:[appearance(a)]}});
     }else if(!endsTurn)fail('未知的戰場行動');
     if(s.demonDomain&&wasSafe!==demonSafe(s,a)){
-      if(demonSafe(s,a)){s.effects=[];delete s.weaponObjects;delete a.flyingSword;}
+      if(demonSafe(s,a)){s.effects=[];delete s.weaponObjects;delete s.bowState;delete a.flyingSword;}
       prepareIntents(s);
     }
     if(command.type!=='end')retargetTrackingIntents(s);
@@ -2244,11 +2617,30 @@
     a.actions++;if(s.demonRealtime){a.actions=0;a.attacks=0;endsTurn=false;}(s.turnTimeouts||={})[uid]=0;
     // A displacement or the last hit can finish an objective before enemies act.
     if(s.mode==='pve'&&s.trial?.layoutVersion>=3)checkFinished(s);
-    if(endsTurn&&s.status==='active'){
+    const moyuanPrelude=()=>s.status==='active'&&s.mode==='pve'&&!s.weaponDungeon&&s.trial?.stage===4&&s.moyuanFirstRound&&alive(a);
+    const beastsDefeated=()=>!s.actors.some(p=>p.bot&&alive(p));
+    if(moyuanPrelude()&&(beastsDefeated()||endsTurn&&s.turn>=2)){
+      s.moyuanPending=true;
+      s.deadlineMs=0;
+    }else if(endsTurn&&s.status==='active'&&s.objective?.type!=='story'){
       log(s,s.mode==='pve'?'妖獸開始行動':a.name+'結束回合','turn',{actor:a.uid,animation:{kind:'turn'}});
       end(s,now);
+      if(moyuanPrelude()&&beastsDefeated()){s.moyuanPending=true;s.deadlineMs=0;}
     }
     s.revision++;if(s.quizRound)s.actionRevision=s.revision;s.updatedAtMs=now;checkFinished(s);return s;
+  }
+  // Server-only authorization is enforced in tactical-combat-api, never by
+  // a client flag or a fabricated correct answer.
+  function adminCharge(state,uid,now=Date.now()){
+    if(state.mode!=='pve'||state.quizRound||state.demonDomain||state.demonRealtime||state.moyuanPending||state.moyuanQuizOnly)fail('此戰場不支援自動充能');
+    const s=clone(state),a=canAnswer(s,uid,now),before=a.stamina;
+    a.stamina=Math.min(LIMITS.stamina,a.stamina+LIMITS.correct);
+    a.questions++;a.adminCharges=num(a.adminCharges)+1;
+    delete s.pending?.[uid];delete s.pendingFollowup?.[uid];
+    log(s,a.name+'自動充能，體力 +'+(a.stamina-before),'admin-charge',{actor:uid,gain:a.stamina-before,animation:{kind:'answer',changes:[appearance(a)],numbers:[{uid,gain:a.stamina-before}]}});
+    s.revision++;s.updatedAtMs=now;
+    if(s.trial?.layoutVersion>=3)checkFinished(s);
+    return s;
   }
   function answer(state,uid,correct,now=Date.now()){
     // A late response may arrive after the opponent's action clock. Resolve it
@@ -2317,10 +2709,20 @@
     cast(s,a,sk,p,false,first);
     return s;
   }
+  function sparringRealtimeBowMove(state,uid,route,budget){
+    if(state.mode!=='pvp'||state.sparringRealtime!==true||state.actors.length!==2||state.actors.some(a=>a.bot))fail('即時切磋戰場無效');
+    const s=clone(state),a=s.actors.find(a=>a.uid===uid);
+    if(!alive(a)||!Array.isArray(route)||route.length<2||key(route[0])!==key(a)||route.slice(1).some((p,i)=>dist(route[i],p)!==1))fail('移動路徑無效');
+    if(a.bowSlowUntilMs>s.realtimeAtMs&&route.length>3)fail('緩速中，本次最多移動 2 格');
+    const moved=bowWalk(s,a,route,budget,true);
+    if(moved.route.length<2)fail('體力不足以穿越箭陣');
+    delete a.bowSlowUntilMs;a.slow=0;
+    return {state:s,...moved};
+  }
   function sparringRealtimeCoreTick(state,uid,at){
     if(state.mode!=='pvp'||state.sparringRealtime!==true||state.actors.length!==2||state.actors.some(a=>a.bot))fail('即時切磋戰場無效');
     const s=clone(state),a=s.actors.find(a=>a.uid===uid);
-    if(!alive(a)||!a.manualSkills.includes('gravity-core'))fail('即時星核來源無效');
+    if(!alive(a)||!gravity().core(s.weaponObjects,a.uid)||!a.manualSkills.some(id=>id==='gravity-core'||id==='bow-star-side'))fail('即時星核來源無效');
     gravityTrigger(s,a,at);
     return s;
   }
@@ -2349,8 +2751,9 @@
     if(s.status==='finished')return s;
     s.status='finished';s.winner=s.mode==='pve'?'monster':s.actors.find(a=>a.uid!==uid)?.team||'draw';s.finishReason='forfeit';s.deadlineMs=0;s.revision++;s.updatedAtMs=now;
     if(s.pveMetrics)Object.assign(s.pveMetrics,{outcome:'loss',reason:'forfeit',turns:s.actors.find(a=>a.uid===uid)?.turns||0});
+    if(s.bowState)delete s.bowState;
     if(s.weaponObjects)s.weaponObjects=weave().finish(s.weaponObjects);
     log(s,s.actors.find(a=>a.uid===uid).name+'收法離場','forfeit',{actor:uid,animation:{kind:'withdraw'}});return s;
   }
-  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringRealtimeCoreTick,sparringStartWindow,sparringCloseWindow,sparringCharge});
+  return Object.freeze({SEAL_MAX_DURABILITY,SEAL_HIT_DAMAGE,SEAL_TYPES,SEAL_KINDS,sealDefinition,sealInfo,sealInfos,sealEffectCells,LIMITS,MAPS,CORES,BASIC,basicFor,manualSkillFor,bowPracticeSkill,bowPracticeCast,equippedWeaponIds,trackTrialWeapons,attackDirection,SPIRIT_BRANCHES,spiritBranch,savedBranch,seeded,stageLayout,TUTORIAL_STAGE1,MONSTERS,monsterProfile,monsterProfileFor,trackingCells,DUNGEON_ENEMY_SKILLS,dungeonDamageMultiplier,dungeonEscapeCells,dungeonSkillPlan,dungeonIntent,retargetTrackingIntents,monsterCells,monsterRoute,prepareIntents,TRIAL_TERRAINS,TRIAL_ENEMIES,num,dist,key,alive,current,mapFor,branchFor,inside,blocked,movementBlocked,at,footprint,covers,canOccupy,neighbours,path,moveCells,routeCost,forestDanger,swordRoute,swordMoveCells,sight,area,line,actor,create,join,aimCells,skillCells,crossedSwordLines,techniquePath,techniquePreview,previewCast,skillPreviewPlan,focusTurns,attackLimit,techniqueCost,cooldownUntil,validateSkill,canAnswer,adminCharge,apply,demonBeastStep,demonPlayerPulse,answer,expire,forfeit,restoreVitals,sparringRealtimeCast,sparringRealtimeBowMove,sparringRealtimeCoreTick,sparringStartWindow,sparringCloseWindow,sparringCharge});
 });

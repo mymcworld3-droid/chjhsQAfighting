@@ -16,6 +16,7 @@ import './cultivation/quest-rules.js';
 import './cultivation/first-visit.js?v=20261120-google-binding-button-v1';
 import { resolvePlayerAvatar } from './cultivation/profile-avatar.js';
 import './cultivation/curriculum-range-rules.js';
+import './cultivation/reading-scope.js';
 import { subscribeSocialFeed } from './cultivation/social-feed.js';
 import { beginSceneTransition, sceneTheme } from './cultivation/scene-transitions.js';
 import './cultivation/true-immortal.js';
@@ -146,7 +147,7 @@ function soloQuestionScope() {
     const settings = currentUserData?.gameSettings || {};
     const profile = currentUserData?.profile || {};
     const mode = settings.sourceMode || 'random';
-    const activeUnits = mode === 'focused' ? settings.focusedUnits : [];
+    const activeUnits = mode === 'focused' ? window.QAReadingScope.normalizeUnits(settings.focusedUnits,profile.educationLevel) : [];
     const units = Array.isArray(activeUnits)
         ? activeUnits.map((unit) => ({
             path: String(unit?.path || ''),
@@ -162,7 +163,7 @@ function soloQuestionScope() {
         level: String(profile.educationLevel || ''),
         weakSubjects: mode === 'focused' ? String(profile.weakSubjects || '') : '',
         exclusionRevision: mode === 'focused' ? String(currentUserData?.questionScopeExclusions?.revision || '') : '',
-        language: 'zh-TW'
+        language: 'zh-TW',readingVersion:mode==='bank'?'':window.QAReadingScope.VERSION
     });
 }
 
@@ -2479,7 +2480,7 @@ async function updateSettingsInputs() {
         }
 
         // 初始化專注練習清單
-        window.soloSelectedUnits = (Array.isArray(settings.focusedUnits) ? settings.focusedUnits : []).filter(u => String(u?.path || '').split('/')[0] !== '資訊科技');
+        window.soloSelectedUnits = window.QAReadingScope.normalizeUnits((Array.isArray(settings.focusedUnits) ? settings.focusedUnits : []).filter(u => String(u?.path || '').split('/')[0] !== '資訊科技'),currentUserData.profile?.educationLevel);
         window.renderSelectedUnitsList();
         try {
             const res = await fetch('/api/units');
@@ -2537,7 +2538,7 @@ window.saveProfile = async (triggerButton = null) => {
         sourceMode: sourceMode,
         ...(sourceMode==='adaptive'?{adaptiveScopeId:currentUserData.gameSettings.adaptiveScopeId}:{}),
         source: source, 
-        focusedUnits: [...(window.soloSelectedUnits || [])].filter(u => String(u?.path || '').split('/')[0] !== '資訊科技')
+        focusedUnits: window.QAReadingScope.normalizeUnits([...(window.soloSelectedUnits || [])].filter(u => String(u?.path || '').split('/')[0] !== '資訊科技'),level)
     };
 
     const selectionChanged = oldScopeSignature !== scopeSignature(newSettings,level);
@@ -2674,8 +2675,10 @@ async function fillBuffer({ firstReady = false } = {}) {
                         const template = question?.meta?.template_id;
                         const recent = [...soloQuestionCache.getQueue(),soloQuestionCache.getActive(),...soloQuestionCache.getHistory().slice(-18)];
                         if (aiStudy && template && recent.some(q=>(q?.meta?.template_id||q?.template_id)===template)) return;
+                        const followups=question.readingFollowups||[];delete question.readingFollowups;
                         if (!soloQuestionCache.append(question)) return;
                         added++;
+                        for(const next of followups)if(soloQuestionCache.append(next))added++;
                         quizBuffer = soloQuestionCache.getQueue();
                         if (target && !matchesSoloChallenge(question, target)) challengeMiss = true;
                         signalNext();
@@ -2732,11 +2735,13 @@ async function takeSoloQuestion({ isCurrent = () => true, onEmpty = () => {} } =
         const generated = await fetchOneQuestion(challenge?.unit, {slot:0,warmup:!challenge});
         if (!current()) return null;
         quiz = takeNext();
+        const followups=generated.readingFollowups||[];delete generated.readingFollowups;
         if (quiz) soloQuestionCache.append(generated);
         else {
             soloQuestionCache.setActive(generated);
             quiz = generated;
         }
+        for(const next of followups)soloQuestionCache.append(next);
     }
     soloDraws.set(quiz, revision);
     quizBuffer = soloQuestionCache.getQueue();
@@ -2746,6 +2751,25 @@ async function takeSoloQuestion({ isCurrent = () => true, onEmpty = () => {} } =
 
 window.QASoloQuestionQueue = Object.freeze({
     take: takeSoloQuestion,
+    // Publish only unanswered queued questions; the server validates every
+    // signed receipt or canonical bank ID and never trusts local answer data.
+    sparringBuffer() {
+        syncSoloQuestionCache();
+        if(currentUserData?.gameSettings?.sourceMode==='adaptive')return [];
+        return soloQuestionCache.getQueue().filter(q=>!q.recoveryOrigin&&!q.extendedPractice&&q.adaptive?.role!=='challenge')
+          .map(q=>q.bankQuestionId?{bankQuestionId:q.bankQuestionId}:q.soloProof?{proof:q.soloProof,question:q.data.q,options:q.data.opts}:null)
+          .filter(Boolean).slice(0,10);
+    },
+    async publishSparringBuffer(roomId,seatId) {
+        const uid=auth.currentUser?.uid;
+        if(!uid)return;
+        const items=window.QASoloQuestionQueue.sparringBuffer();
+        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);
+        try{
+            const response=await authenticatedMainFetch('/api/sparring/buffer',{method:'POST',body:JSON.stringify({roomId,seatId,items}),signal:controller.signal});
+            if(!response.ok)throw Error('切磋題目緩衝尚未同步');
+        }finally{clearTimeout(timer);}
+    },
     isCurrent(quiz) {
         syncSoloQuestionCache();
         return !!quiz && soloDraws.get(quiz) === soloCacheRevision && !!auth.currentUser?.uid;
@@ -3071,6 +3095,15 @@ window.renderSelectedUnitsList = () => {
     });
 };
 
+function readingFollowups(data,rankName,sourceMode,difficulty){
+    return (Array.isArray(data?.readingFollowups)?data.readingFollowups:[]).slice(0,2).flatMap(item=>{
+        try{
+            const raw=JSON.parse(item.text);if(!raw.reading||!item.soloProof)return [];
+            const opts=shuffleArray([raw.correct,...raw.wrong]);
+            return [{data:{q:raw.q,opts,ans:opts.indexOf(raw.correct),exp:raw.exp},soloProof:item.soloProof,meta:quizMetaFromRaw(raw),rank:rankName,sourceMode,badge:'🎯 '+raw.subject+' | 閱讀理解 '+raw.reading.index+'/3',learningSubject:raw.subject,learningTopic:'閱讀理解',learningDifficulty:difficulty}];
+        }catch(_){return [];}
+    });
+}
 async function fetchOneQuestion(preferredUnit, prefetch) {
     const settings = currentUserData.gameSettings || { sourceMode: 'random', source: 'ai', difficulty: 'auto', focusedUnits: [] };
     const rankName = getRankName(currentUserData.stats.rankLevel || 0);
@@ -3080,7 +3113,7 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
     if(sourceMode==='adaptive')throw Error('自適應練習使用獨立的伺服器驗證出題流程。');
 
     // 1. 專注練習 (AI)
-    const practiceUnits = sourceMode === 'focused' ? settings.focusedUnits : [];
+    const practiceUnits = sourceMode === 'focused' ? window.QAReadingScope.normalizeUnits(settings.focusedUnits,currentUserData.profile?.educationLevel) : [];
     if (Array.isArray(practiceUnits) && practiceUnits.length > 0) {
         const randomUnit = preferredUnit || practiceUnits[Math.floor(Math.random() * practiceUnits.length)];
         const parts = randomUnit.path.split('/');
@@ -3143,7 +3176,8 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
                 adaptive: rawData.adaptive,
                 rank: rankName,
                 sourceMode:'focused',
-                badge: `🎯 ${subject} | ${rawData.sub_topic || '精選'}`,
+                readingFollowups:readingFollowups(data,rankName,'focused',finalDifficulty),
+                badge: rawData.reading ? `🎯 ${subject} | 閱讀理解 ${rawData.reading.index}/3` : `🎯 ${subject} | ${rawData.sub_topic || '精選'}`,
                 learningSubject:subject, learningTopic:rawData.sub_topic || '精選', learningDifficulty:rawData.adaptive?.difficulty || finalDifficulty
             };
         } catch (e) {
@@ -3234,7 +3268,8 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
                 soloProof: data.soloProof,
                 meta: quizMetaFromRaw(rawData),
                 rank: rankName,
-                badge: `🎯 ${rawData.subject} | ${rawData.sub_topic || '綜合'}`,
+                readingFollowups:readingFollowups(data,rankName,'random',finalDifficulty),
+                badge: rawData.reading ? `🎯 ${rawData.subject} | 閱讀理解 ${rawData.reading.index}/3` : `🎯 ${rawData.subject} | ${rawData.sub_topic || '綜合'}`,
                 learningSubject:rawData.subject || targetSubject, learningTopic:rawData.sub_topic || '綜合', learningDifficulty:finalDifficulty
             };
         } catch (e) {
@@ -3634,6 +3669,25 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
         answerSaved = true;
     } catch (e) { console.error("Firebase Error", e); void window.QAAdaptiveLearning?.flush(answerUser.uid); }
     finally { cultivationFeedback?.cancel(); }
+
+    // A free-question explanation is a settlement only after the reward write
+    // and the cultivation animation finish. Never attach to a tactical quiz.
+    if(answerSaved&&shouldSaveAnswer&&isCorrect&&quiz&&quiz.mode!=='trial-tower'&&
+        window.currentActiveQuiz===quiz&&auth.currentUser?.uid===answerUser.uid&&
+        (typeof trialQuestionSession==='undefined'||!trialQuestionSession)&&
+        !document.getElementById('newbie-tutorial-layer')&&
+        globalThis.QARewardPresentation?.attachGuidance&&fbSection?.setAttribute){
+        const owner=answerUser.uid;
+        fbSection.setAttribute('data-realm-confirmed-settlement','');
+        globalThis.QARewardPresentation.attachGuidance(fbSection,{
+            uid:owner,receiptId:'solo:'+String(quiz.id||stats.lastQuizAnswer?.answeredAtMs||window.quizStartTime),
+            isCurrent:()=>auth.currentUser?.uid===owner&&window.currentActiveQuiz===quiz&&
+                document.getElementById('page-quiz')?.classList.contains('active-page')&&
+                !fbSection.classList.contains('hidden')&&!document.getElementById('newbie-tutorial-layer')&&
+                (typeof trialQuestionSession==='undefined'||!trialQuestionSession),
+            beforeNavigate:()=>{if(soloNextBusy)return false;return true;}
+        });
+    }
 
     if (answerSaved && userIdx >= 0) {
         const eventId = quiz ? (quiz.analyticsAnswerEventId ||= window.newPlayerAnalyticsEventId?.()) : window.newPlayerAnalyticsEventId?.();
@@ -4398,7 +4452,7 @@ function displaySoloQuiz(quiz) {
             window.currentActiveQuiz !== quiz || answeredSoloQuizzes.has(quiz)) return;
         const guideStep = window.firstAnswerGuideStep?.(auth.currentUser?.uid);
         if (guideStep===2) { window.showToast?.('請先設定並儲存學習範圍。'); return; }
-        if (guideStep===3 && index!==0) { window.showToast?.('新手教學請先選擇 A。'); return; }
+        if (guideStep===3 && index!==0) { window.showToast?.('請選擇正確的選項！'); return; }
         if (!quiz.bankQuestionId && !quiz.soloProof) {
             window.QASoloQuestionQueue.refreshUnverified();
             if (quiz.extendedPractice) window.currentActiveQuiz = null;
@@ -4422,10 +4476,6 @@ function displaySoloQuiz(quiz) {
             }
             const { review } = settlement;
             await handleAnswer(review.choice, review.answerIndex, quiz.data.q, review.explanation, settlement);
-            // Only a confirmed first tutorial answer bypasses the manual return.
-            // Progress and answer consumption above must finish before closing.
-            if (settlement.startTutorialActions === true && review.correct === true &&
-                trialQuestionSession === session && window.currentActiveQuiz === quiz) session.back();
         } catch (error) {
             if (trialQuestionSession !== session || window.currentActiveQuiz !== quiz) return;
             for (const button of options.children) button.disabled = false;
@@ -4488,6 +4538,8 @@ window.QATrialQuestion = Object.freeze({
 });
 
 function renderQuiz(data, rank, topic, {study = false, onAnswer = null} = {}) {
+    const priorReceipt=document.getElementById('feedback-section');
+    if(priorReceipt){globalThis.QARewardPresentation?.detachGuidance?.(priorReceipt);priorReceipt.removeAttribute?.('data-realm-confirmed-settlement');}
     document.getElementById('solo-correction-practice')?.remove();
     document.getElementById('solo-correction-hint')?.remove();
     const quizPage = document.getElementById('page-quiz');

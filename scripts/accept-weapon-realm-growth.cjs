@@ -34,7 +34,7 @@ function profiles(){
  'sword-time':[cycle('刻時＋昔影',['time-slash','time-double'],hit('time-slash')+2*hit('time-double')),cycle('兩次刻時＋三世',['time-slash','time-slash','time-union'],2*hit('time-slash')+3*hit('time-union'),1,'兩次布置均命中，額外走一格')],
  'body-gravity':[cycle('兩波＋中距墜擊',['gravity-core','gravity-crash'],2*hit('gravity-core')+S('gravity-crash').powers.middle),cycle('五波＋近距墜擊',['gravity-core','gravity-crash'],5*hit('gravity-core')+S('gravity-crash').powers.near,0,'理想五波皆中')]
  };
- return M.BOOKS.map(b=>{
+ return M.BOOKS.filter(b=>b.school!=='bow').map(b=>{
   const skill=M.skillAtLevel(b.skills[0],1,0),base=skill.power/skill.cost;
   const advanced=b.skills.slice(1).map(s=>({id:s.id,kind:s.kind,cost:s.cost,power:s.power,powers:s.powers,centerPower:s.centerPower,collisionPower:s.collisionPower,movePower:s.movePower,maxTargetPower:s.maxTargetPower,hits:s.hits,steps:s.steps}));
   return {id:b.id,name:b.name,tier:b.tierRealm,school:b.school,base:round(base),target:round((b.school==='sword'?.6:.65)*factor(b.id)),advanced,cycles:rows[b.id]};
@@ -44,13 +44,14 @@ function profiles(){
 // Each room has 3 source kills (one alternating source) and one successful
 // clear, no gold, no drops, no other progression or player data writes.
 function longGrowth(){
- let raw=M.weaponize({books:Object.fromEntries(M.BOOKS.map(b=>[b.id,{exp:0}])),weaponIds:[null,null]});
+ const legacyBooks=M.BOOKS.filter(b=>b.school!=='bow');
+ let raw=M.weaponize({books:Object.fromEntries(legacyBooks.map(b=>[b.id,{exp:0}])),weaponIds:[null,null]});
  let bonusState=null,answerCultivation=0,answers=0,rows=[];
  const realms=M.REALMS.map(r=>r.stage);
  for(let room=1;room<=720;room++){
   const stage=realms[Math.min(realms.length-1,Math.floor((room-1)/80))];
-  const ordered=M.BOOKS.filter(b=>M.levelForExp(raw.books[b.id].exp)<M.MAX_LEVEL);
-  const pair=[...ordered,...M.BOOKS.filter(b=>!ordered.includes(b))].slice(0,2).map(b=>b.id);
+  const ordered=legacyBooks.filter(b=>M.levelForExp(raw.books[b.id].exp)<M.MAX_LEVEL);
+  const pair=[...ordered,...legacyBooks.filter(b=>!ordered.includes(b))].slice(0,2).map(b=>b.id);
   raw=M.weaponize({...raw,weaponIds:pair});
   const exp={};
   for(let k=0;k<3;k++)for(const [id,n] of Object.entries(M.killExpAwards(stage,pair,pair[k%2])))exp[id]=(exp[id]||0)+n;

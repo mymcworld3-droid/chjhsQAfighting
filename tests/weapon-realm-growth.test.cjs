@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const M=require('../public/cultivation/manual-rules.js');
 const {profiles,weighted,longGrowth}=require('../scripts/accept-weapon-realm-growth.cjs');
 test('all tier basics have equal-cost numeric advantage and all special cycles count setup',()=>{
- if(M.BOOKS.length!==12)return;
+ if(!M.RELEASE_NEW_WEAPONS)return;
  const rows=profiles();assert.equal(rows.length,12);
  for(const school of ['sword','body']){
   const groups=['煉氣','築基','金丹'].map(tier=>rows.filter(r=>r.school===school&&r.tier===tier));
@@ -15,13 +15,13 @@ test('all tier basics have equal-cost numeric advantage and all special cycles c
  assert.equal(rows.find(r=>r.id==='body-gravity').cycles[0].stamina,9);
 });
 test('long-growth sensitivity caps mastery and preserves XP receipts and flat live attack rule',()=>{
- if(M.BOOKS.length!==12)return;
+ if(!M.RELEASE_NEW_WEAPONS)return;
  const {rows}=longGrowth();assert.equal(rows.at(-1).maxed,12);assert.equal(rows.at(-1).current,0);assert.equal(rows.at(-1).proposed,308);
  const one={books:{'sword-time':{exp:M.MAX_EXP}}};assert.equal(M.manualAttackBonus(one),0);assert.equal(weighted(one),32);
 });
 
 test('matched advanced source and paid setup cycles meet realm efficiency references',()=>{
- if(M.BOOKS.length!==12)return;
+ if(!M.RELEASE_NEW_WEAPONS)return;
  const rows=profiles();
  const wind=M.BY_SKILL['wind-thousand'],flight=M.BY_SKILL['flight-break'];
  assert.equal(flight.cost,wind.cost);assert(flight.power>wind.power);

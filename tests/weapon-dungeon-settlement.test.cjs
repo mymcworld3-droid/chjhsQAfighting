@@ -18,7 +18,7 @@ test('replayed or repeated clear has no new celebration',()=>{
 });
 test('failure and exhausted tickets are explicit and do not unlock or imply a reward',()=>{
  const html=render({win:false,reason:'forfeit',result:{cleared:false,unlocked:1,newlyUnlocked:null,tickets:0},drop:null,weaponDrop:null,dungeonCards:Feedback.renderSettlement({})});
- assert.match(html,/data-wd-result="failed"/);assert.match(html,/副本券不退還/);assert.match(html,/data-weapon-dungeon-retry disabled/);assert.doesNotMatch(html,/wd-result-unlock|is-fresh|mr-reward-item--weapon/);
+ assert.match(html,/data-wd-result="failed"/);assert.match(html,/已離開戰場/);assert.doesNotMatch(html,/不退還|不耗券|消耗.*券/);assert.match(html,/data-weapon-dungeon-retry disabled/);assert.doesNotMatch(html,/wd-result-unlock|is-fresh|mr-reward-item--weapon/);
 });
 test('unconfirmed victory is not a clear and cannot trigger a paid retry',()=>{
  const html=render({result:null,confirmed:false,drop:null,weaponDrop:null,dungeonCards:Feedback.renderSettlement(null)});
@@ -40,4 +40,12 @@ test('retry action only opens the settled room once eligible and never forwards 
  ctx.state.weaponDungeonResult={};await ctx.retryWeaponDungeon();
  ctx.state.status='active';ctx.state.weaponDungeonResult={cleared:true,tickets:1};await ctx.retryWeaponDungeon();
  assert.equal(calls.length,1);
+});
+
+test('forest settlement identifies the actual defeated lord, shared bow reward and maximum refinement',()=>{
+ const drop={id:'bow-volley',name:'萬箭靈弓',tierRealm:'築基',quantity:1,duplicate:true,previousRefinement:5,refinement:5};
+ const html=render({info:{id:W.VINE_ID,name:W.VINE_NAME,realm:'築基',difficulty:0},drop,weaponDrop:drop,dungeonCards:Feedback.renderSettlement({weapon:drop})});
+ assert.match(html,/已擊敗妖藤菁英/);assert.match(html,/萬箭靈弓/);assert.match(html,/武器已達滿星/);assert.match(html,/額外武器已保留/);assert.doesNotMatch(html,/石域領主/);
+ const high=render({info:{id:W.VINE_ID,name:W.VINE_NAME,realm:'化神',difficulty:3},result:{cleared:true,unlocked:4,newlyUnlocked:4,tickets:1},drop:null,weaponDrop:null,dungeonCards:Feedback.renderSettlement({})});
+ assert.match(high,/尚無弓系武器/);assert.doesNotMatch(high,/mr-reward-item--weapon/);
 });

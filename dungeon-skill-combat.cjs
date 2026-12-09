@@ -39,6 +39,7 @@ const loadout=(record,score,index,member=null)=>{
       const preview=Manuals.singleHitDamage(attackPower(s,member),skill);
       return {id,weaponId:skill.manualId,name:skill.name,kind:skill.kind,school:skill.school,
         cost:skill.cost,range:skill.range,level:skill.level,combatVersion:4,
+        ...(skill.side?{side:skill.side}:{}),
         refinement:Manuals.refinementFor(s.books[skill.manualId]),
         singleHitDamage:preview.damage||preview.potential||0,
         ...(preview.center!==undefined?{centerHitDamage:preview.center}:{}),

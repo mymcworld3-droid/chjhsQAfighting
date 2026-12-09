@@ -122,7 +122,7 @@ async function commitQuestion(db,uid,expected,parsed,now=Date.now()) {
   const fresh={id,q:Visual.transportText(parsed.q,3000),opts,ticket:token,
     subject:expected.subject,topic:expected.topic,level:expected.level,
     ...Knowledge.metadata(parsed, expected.subject),
-    expiresAtMs:ticket.expiresAtMs};
+    expiresAtMs:ticket.expiresAtMs,createdAtMs:now,difficulty:parsed.difficulty||null,meta:{...Knowledge.metadata(parsed,expected.subject),question_form:parsed.question_form||''}};
   const ref=db.collection(COLLECTION).doc(uid);
   return db.runTransaction(async tx => {
     const snap=await tx.get(ref),state=snap.exists?snap.data()||{}:{};
@@ -185,8 +185,11 @@ async function answer(db,uid,request={},now=Date.now()) {
       history:[...(state.history||[]),pending.q].slice(-TOTAL),status:done?'completed':'active',
       success:success||false,rewarded:!!newMastery,reward:done?reward:null,
       finishedAtMs:done?now:0,masteryCount,title};
+    const analyticsAllowed=await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid);
+    if(newMastery)require('./economy-analytics.cjs').write(tx,db,uid,state.runId,'enlightenment',{gold:PRIZE.gold,cultivation:PRIZE.cultivation},now);
     tx.update(userRef,patch);
     tx.set(ref,newState);
+    if(analyticsAllowed)require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,pending.id,'enlightenment','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(pending,user,now));
     return {ok:true,review,state:snapshot(newState),balances:{
       gold:newMastery?patch['stats.gold']:count(stats.gold),
       totalScore:newMastery?patch['stats.totalScore']:count(stats.totalScore)

@@ -37,13 +37,15 @@ test('only unique owned and equipped weapons contribute; mastery and collection 
  assert.equal(M.equippedWeaponStats(record(['sword-wind'],0,1)).attack,M.equippedWeaponStats(record(['sword-wind'],0,20)).attack);
  assert.equal(M.manualAttackBonus(extra),0);
 });
-test('same-realm zero-star pairs preserve every original damage channel at base attack 200',()=>{
+// Round-two documented v4 balance factors; keep the legacy snapshot as the independent reference.
+const roundTwoDamageFactor=raw=>raw.id==='prism-reflect'?.85:raw.id==='prism-scatter'?.80:1;
+test('same-realm zero-star pairs preserve every damage channel with the documented modern prism tuning at base attack 200',()=>{
  for(const book of M.BOOKS)for(const level of [1,5,10,20])for(const raw of book.skills){
   const other=M.BOOKS.find(b=>b.tierRealm===book.tierRealm&&b.id!==book.id);
   const state=record([book.id,other.id],0,level),total=M.weaponCombatStats({attack:200,maxHp:1000},state);
   const old=M.skillAtLevel(raw,level),next=M.skillForWeapon(raw,state);
   if(raw.kind==='fist-focus'){assert.equal(next.cost,old.cost);continue;}
-  for(const [key,value]of Object.entries(fields(old)))near(fields(next)[key]*total.attack,value*200);
+  for(const [key,value]of Object.entries(fields(old)))near(fields(next)[key]*total.attack,value*(book.school==='bow'&&raw.id!=='bow-star-side'?total.attack:200*roundTwoDamageFactor(raw)));
  }
 });
 test('same-realm pairs stay calibrated and mixed gear retains each realm attack contribution',()=>{
@@ -59,9 +61,11 @@ test('same-realm pairs stay calibrated and mixed gear retains each realm attack 
    const before=fields(M.skillAtLevel(raw,20,stars)),after=fields(M.skillForWeapon(raw,state));
    for(const [key,value]of Object.entries(before))if(value>0){
     const ratio=total.attack*after[key]/(200*value);low=Math.min(low,ratio);high=Math.max(high,ratio);count++;
-    assert(ratio>=.69&&ratio<=1.313,raw.id+' '+ratio);
+    if(book.school==='bow'&&raw.id!=='bow-star-side'){near(ratio,total.attack/200);continue;}
+    const tuning=roundTwoDamageFactor(raw),equipmentRatio=ratio/tuning;
+    assert(equipmentRatio>=.69&&equipmentRatio<=1.313,raw.id+' '+equipmentRatio);
     const ownAttack=M.weaponStats(book.id,stars).attack,otherAttack=other?M.weaponStats(other.id,otherStars).attack:0;
-    near(ratio,(200+ownAttack+otherAttack)/(200+2*M.WEAPON_STATS[book.tierRealm].attack));
+    near(ratio,tuning*(200+ownAttack+otherAttack)/(200+2*M.WEAPON_STATS[book.tierRealm].attack));
    }
   }
  }

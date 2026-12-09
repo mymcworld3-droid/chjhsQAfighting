@@ -30,7 +30,7 @@ async function main(){
           await page.selectOption('#school','body');assert.equal(await page.locator('#skill option').count(),18);
           await page.selectOption('#school','sword');
           await page.evaluate(async()=>{
-            const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261202-sparring-feel-v1');
+            const {TacticalRenderer}=await import('/cultivation/tactical-renderer.js?v=20261206-stage5-near-death-v1');
             const draw=TacticalRenderer.prototype.drawEffect;
             TacticalRenderer.prototype.drawEffect=function(scene,p,above){
               const start=performance.now(),curves=window.swordVfx.curves;
@@ -47,7 +47,7 @@ async function main(){
             };
           });
           const resources=await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name));
-          for(const [name,version] of [['tactical-renderer','20261202-time-straight-v1'],['weapon-effects','20261202-time-straight-v1'],['tactical-animation','20261202-time-straight-v1']])assert.ok(resources.some(url=>url.includes(name+'.js?v='+version)),name);
+          for(const [name,version] of [['tactical-renderer','20261206-stage5-near-death-v1'],['weapon-effects','20261202-time-straight-v1'],['tactical-animation','20261206-stage5-near-death-v1']])assert.ok(resources.some(url=>url.includes(name+'.js?v='+version)),name);
           for(const id of skills){
             await page.selectOption('#skill',id);
             await page.evaluate(()=>{window.swordVfx.frames=[];window.swordVfx.last=null;window.swordVfx.scars=0;window.swordVfx.beams=0;});

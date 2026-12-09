@@ -239,6 +239,7 @@ async function requestGeminiHigh(provider, prompt, images = [], options = {}) {
     });
   }
   const payload = await response.json();
+  require('./system-analytics.cjs').aiTokens(model,payload?.usageMetadata);
   const candidate = payload?.candidates?.[0];
   const output = (candidate?.content?.parts || [])
     .filter(part => part && !part.thought && typeof part.text === 'string')
@@ -259,6 +260,7 @@ async function requestGeminiGrounding(provider,query,{authorize=()=>false,fetche
  if(permission?.education!==true||permission?.grounding!==true||(purpose==='reference'&&permission?.referenceDiscovery!==true))throw Object.assign(Error('Gemini Grounding authorization unverified'),{code:'gemini-grounding-authorization-unverified',status:503});
  if(provider?.type!=='gemini'||!isLiteModel(provider.model)||typeof provider.key!=='string'||!provider.key||typeof query!=='string'||!query.trim()||query.length>600)throw Object.assign(Error('Invalid Gemini curriculum search'),{code:'invalid-gemini-search',status:400});
  reserveGeminiRequest(provider);
+ const monitorStarted=Date.now();
  try{
   const response=await fetcher('https://generativelanguage.googleapis.com/v1beta/interactions',{
    method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
@@ -271,8 +273,9 @@ async function requestGeminiGrounding(provider,query,{authorize=()=>false,fetche
   try{while(true){const x=await reader.read();if(x.done)break;n+=x.value.byteLength;if(n>512*1024){await reader.cancel();throw Error('Gemini search response too large');}parts.push(Buffer.from(x.value));}}
   finally{reader.releaseLock();}
   const payload=JSON.parse(Buffer.concat(parts,n).toString('utf8'));
+  require('./system-analytics.cjs').aiAttempt(provider.model,Date.now()-monitorStarted,'ok');
   recordAttempt(provider,'success');return payload;
- }catch(e){recordAttempt(provider,'failed',e);throw Object.assign(Error('Gemini curriculum search failed'),{code:'gemini-search-failed',httpStatus:Number(e?.httpStatus)||null,status:502});}
+ }catch(e){require('./system-analytics.cjs').aiAttempt(provider.model,Date.now()-monitorStarted,'failed');recordAttempt(provider,'failed',e);throw Object.assign(Error('Gemini curriculum search failed'),{code:'gemini-search-failed',httpStatus:Number(e?.httpStatus)||null,status:502});}
 }
 
 async function callProvider(provider, prompt, timeoutMs, thinkingLevel) {
@@ -338,10 +341,12 @@ async function generateJSON(prompt, options = {}) {
       const data = JSON.parse(text);
       if (typeof options.validate === 'function') options.validate(data, {index, provider:provider.name, model:provider.model});
       recordAttempt(provider, 'success');
+      require('./system-analytics.cjs').aiAttempt(provider.model,Date.now()-started,'ok');
       console.log(`[AI Router] ${provider.name}/${provider.model} success`);
       return { data, text, provider: provider.name, model: provider.model };
     } catch (error) {
       recordAttempt(provider, 'failed', error);
+      require('./system-analytics.cjs').aiAttempt(provider.model,Date.now()-started,'failed');
       let message = error?.name === 'AbortError' ? 'timeout' : safeProviderError(error,provider);
       // A proxy error may echo more than the active credential. Redact every
       // configured provider key/header before aggregating diagnostics.

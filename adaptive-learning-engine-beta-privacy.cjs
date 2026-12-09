@@ -38,7 +38,7 @@ function createProductionStore({env=process.env,verify,store=getD1Store}={}){
   const db=resolveCleanupStore(env,store);
   return createStore({db,verify});
 }
-function createCleanupHandler({env=process.env,verify=req=>verifyDeletionIdentity(req,{resolve:()=>adminProject('A',{env})}),store=getD1Store,purge=purgeOwnerBatch}={}){
+function createCleanupHandler({env=process.env,verify=req=>verifyDeletionIdentity(req,{resolve:()=>adminProject('A',{env})}),store=getD1Store,purge=purgeOwnerBatch,analyticsCleanup=null}={}){
   return async(req,res)=>{
     res.set('Cache-Control','private, no-store');
     try{
@@ -46,14 +46,23 @@ function createCleanupHandler({env=process.env,verify=req=>verifyDeletionIdentit
       const owner=await verify(req);
       if(!isUid(owner))throw error(401);
       const db=resolveCleanupStore(env,store);
-      if(!db)return res.json({ok:true,complete:true,storage:'not-configured'});
-      const result=await purge(db,owner);
-      return res.json({ok:true,complete:result.complete,storage:'d1'});
+      const result=db?await purge(db,owner):{complete:true};
+      const analytics=result.complete&&analyticsCleanup?await analyticsCleanup(owner,db):{complete:true};
+      return res.json({ok:true,complete:result.complete&&analytics.complete,storage:db?'d1':'not-configured'});
     }catch(e){
       const status=[400,401,403].includes(e?.status)?e.status:503;
       return res.status(status).json({ok:false,complete:false,error:status===403?'請重新驗證帳號身分':'學習資料尚未完成清除，請重試'});
     }
   };
 }
-function register(app,options){app.post('/api/adaptive-learning-engine-beta/delete-my-data',createCleanupHandler(options));}
+function register(app,options={}){
+ const env=options.env||process.env;
+ const analyticsCleanup=options.analyticsCleanup|| (async(owner,betaDb)=>{
+  const active=adminProject('A',{env}).db,clean=require('./analytics-privacy.cjs').purgeOwnerBatch;
+  const first=await clean(active,owner);
+  const second=betaDb&&betaDb!==active&&!active.isD1?await clean(betaDb,owner):{complete:true};
+  return {complete:first.complete&&second.complete};
+ });
+ app.post('/api/adaptive-learning-engine-beta/delete-my-data',createCleanupHandler({...options,analyticsCleanup}));
+}
 module.exports={register,createCleanupHandler,verifyDeletionIdentity,resolveCleanupStore,createProductionStore};

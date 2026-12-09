@@ -4,6 +4,7 @@
 const crypto=require('node:crypto'),Scope=require('./trial-tower-scope.cjs');
 const Beta=require('./adaptive-learning-engine-beta-contract.cjs');
 const Exclusions=require('./quiz-scope-exclusions.cjs');
+const ReadingScope=require('./public/cultivation/reading-scope.js');
 const fail=message=>{throw Object.assign(Error(message),{status:409});};
 const noOverlap=message=>{throw Object.assign(Error(message),{status:409,code:'SPARRING_NO_OVERLAP'});};
 const hash=(owner,id)=>crypto.createHash('sha256').update(JSON.stringify([owner,id])).digest('hex');
@@ -60,6 +61,8 @@ function intersect(a,b){
   }
   const units=[];
   for(const x of a.units)for(const y of b.units){
+    const lx=ReadingScope.subject(x.path.split('/')[0]),ly=ReadingScope.subject(y.path.split('/')[0]);
+    if(lx&&lx===ly){const n=Math.min(ReadingScope.grade(x.path.split('/')[1]||a.level),ReadingScope.grade(y.path.split('/')[1]||b.level));units.push({...ReadingScope.unit(lx,ReadingScope.name(n)),sharedExclusions:[...new Set([...(x.sharedExclusions||[]),...(y.sharedExclusions||[])])]});continue;}
     if(normalized(x.path)!==normalized(y.path))continue;
     if((x.curriculum||y.curriculum)&&(!x.curriculum||!y.curriculum||x.curriculum.bookId!==y.curriculum.bookId||x.curriculum.edition!==y.curriculum.edition||x.curriculum.term!==y.curriculum.term||x.curriculum.schoolYear!==y.curriculum.schoolYear))continue;
     const left=x.sub_topics||[],right=y.sub_topics||[];

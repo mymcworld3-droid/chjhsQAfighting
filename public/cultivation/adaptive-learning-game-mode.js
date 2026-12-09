@@ -28,7 +28,14 @@ export async function openAdaptiveSolo(){
   const r=await api({action:'active'});
   if(r.mode!=='adaptive'||!r.scope){error('尚未啟用有效的自適應範圍，請重新設定。');return;}
   if(!['confirmed','partial'].includes(r.scope.resolutionStatus)){error('已儲存範圍仍待教材證據確認，暫不能出題。');return;}
-  const mount=scope=>{dispose?.();dispose=mountPractice(root,{api,scope,active,onClose:leave,onScopeChanged:mount});};
+  const mount=scope=>{dispose?.();dispose=mountPractice(root,{api,scope,active,onClose:leave,onScopeChanged:mount,
+   onConfirmedReward:(host,id)=>{
+    if(!active()||!id)return;
+    host.setAttribute('data-realm-confirmed-settlement','');
+    globalThis.QARewardPresentation?.attachGuidance?.(host,{uid:owner,receiptId:'adaptive:'+id,isCurrent:()=>active()&&host.isConnected&&host.hasAttribute('data-realm-confirmed-settlement'),beforeNavigate:()=>{if(!active())return false;closeAdaptiveSolo();return true;}});
+   },
+   onReceiptEnd:host=>{globalThis.QARewardPresentation?.detachGuidance?.(host);host.removeAttribute('data-realm-confirmed-settlement');}
+  });};
   mount(r.scope);
  }catch(e){error(e.message==='beta-storage-not-configured'?'尚未配置安全學習資料儲存。':'自適應出題暫時不可用，請核對已啟用範圍與伺服器設定。');}
 }

@@ -57,6 +57,13 @@
     const budget=Number(memoryGB)>0&&Number(memoryGB)<=4?2200000:3300000;
     return clamp(Math.min(ratio,Math.sqrt(budget/pixels)),1,3);
   }
+  // Safari does not expose deviceMemory. Use CSS viewport size as a conservative
+  // fallback, never disable gameplay effects or change the animation clock.
+  function forestQuality(width,height,deviceRatio=1,memoryGB=null){
+    const compact=Math.min(width,height)<420||Number(memoryGB)>0&&Number(memoryGB)<=4;
+    const ratio=pixelRatioFor(width,height,Math.min(Number(deviceRatio)||1,compact?1.5:2),memoryGB);
+    return {compact,ratio,ambientDelay:compact?125:83};
+  }
   function random(seed){
     let h=seed>>>0;
     return ()=>{h+=0x6D2B79F5;let t=Math.imul(h^(h>>>15),1|h);
@@ -208,5 +215,5 @@
     }
     ctx.restore();
   }
-  return Object.freeze({themes,themeFor,hash,stageIdentity,mapIdentity,pixelRatioFor,prepare,idlePose,drawDetails,drawAtmosphere,rasterize});
+  return Object.freeze({themes,themeFor,hash,stageIdentity,mapIdentity,pixelRatioFor,forestQuality,prepare,idlePose,drawDetails,drawAtmosphere,rasterize});
 });

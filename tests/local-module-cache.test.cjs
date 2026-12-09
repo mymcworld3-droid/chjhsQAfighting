@@ -242,3 +242,20 @@ test('standalone simulator navigation refreshes the manifest and only changed VF
   assert.equal(await sw.resource('skill-simulator.html','navigate'),'file:skill-simulator.html');
   assert.equal(await sw.resource('cultivation/weapon-effects.js'),'file:cultivation/weapon-effects.js');
 });
+
+// The ambush preview used to skip navigation refresh, leaving its motion and FX modules stale.
+test('stage two simulator navigation refreshes changed movement modules even with old URL versions',async()=>{
+  const sw=mockWorker();
+  const page='stage2-simulator.html',modules=['cultivation/stage2-simulator.js','cultivation/moyuan-story-rules.js','cultivation/moyuan-entrance-fx.js','styles/stage2-simulator.css'];
+  for(const p of [page,...modules])sw.versions.files[p]='a'.repeat(40);
+  await sw.resource(page,'navigate');
+  for(const p of modules)await sw.resource(p+'?v=old');
+  for(const p of [page,...modules.slice(0,3)])sw.versions.files[p]='b'.repeat(40);
+  assert.equal(await sw.resource(page+'?v=old','navigate'),'file:'+page);
+  for(const p of modules)assert.equal(await sw.resource(p+'?v=old'),'file:'+p);
+  for(const p of [page,...modules.slice(0,3),'module-versions.json'])assert.equal(sw.networkCalls.filter(c=>c.path===p).length,2,p);
+  assert.equal(sw.networkCalls.filter(c=>c.path===modules[3]).length,1);
+  sw.setOffline(true);
+  assert.equal(await sw.resource(page,'navigate'),'file:'+page);
+  assert.equal(await sw.resource(modules[0]),'file:'+modules[0]);
+});

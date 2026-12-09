@@ -160,3 +160,32 @@ test('matching spare selection preserves other valid fine methods and rejects ne
   pool.offer(key,a);pool.offer(key,b);assert.equal(pool.takeMatching(key,()=>true,d=>d.adaptive_facet_id==='b'?0:-1),b);assert.equal(pool.count(key),1);
   assert.equal(pool.takeMatching(key,()=>false,()=>0),null);assert.equal(pool.count(key),0);assert.equal(pool.offer(key,b),false);
 });
+
+test('new custom ranges prepare immediately without an AI outline request and preserve exact saved scope',async()=>{
+  const custom={path:'化學/高中三年級/自訂/化學',detail:'氧化還原反應與半反應式',sub_topics:['氧化數','半反應式']};
+  const db=database({profile:{educationLevel:'高中三年級'},gameSettings:{sourceMode:'focused',focusedUnits:[custom]},stats:{}});
+  let calls=0;
+  const create=()=>Api.createAdaptiveLearning({resolve:()=>({db}),verify:async()=> 'u1',generate:async()=>{calls++;throw Error('custom first question must not require model analysis');},logger:{warn(){}}});
+  const req={uid:'u1',body:{adaptiveScope:custom,focusedWarmup:true}};
+  const api=create();
+  const [a,b]=await Promise.all([api.prepare(req),api.prepare(req)]);
+  assert.equal(calls,0);assert.equal(a.scope.topic,custom.detail);assert.equal(a.scope.level,'高中三年級');
+  assert.deepEqual(a.plan.concepts.map(c=>c.name),['半反應式','氧化數']);
+  assert.equal(a.plan.facets.length,6);assert.equal(a.plan.provisional,true);
+  assert.equal(a.plan.version,b.plan.version);
+  assert.equal((await create().prepare(req)).plan.version,a.plan.version);
+  assert.match(api.prompt(a,0),/氧化還原反應與半反應式/);
+  assert.equal(db.docs.size,1,'local plan is not falsely persisted as AI-reviewed');
+  await assert.rejects(api.prepare({...req,body:{adaptiveScope:{...custom,detail:'化學平衡'}}}),e=>e.status===409);
+});
+test('previously saved custom AI outlines retain their exact IDs and existing mastery history',async()=>{
+  const custom={path:'數學/高中二年級/自訂/數學',detail:'空間向量',sub_topics:[]};
+  const user={profile:{educationLevel:'高中二年級'},gameSettings:{sourceMode:'focused',focusedUnits:[custom]},stats:{}};
+  const db=database(user),scope=Api.scopeFor(custom,user.profile);
+  const outline={concepts:Api.seedConcepts(scope)};
+  db.docs.set('adaptiveScopePlans/'+scope.scopeId,{schema:1,outline});
+  const api=Api.createAdaptiveLearning({resolve:()=>({db}),verify:async()=> 'u1',generate:async()=>{throw Error('stored plan must be used');}});
+  const context=await api.prepare({uid:'u1',body:{adaptiveScope:custom}});
+  assert.equal(context.plan.source,'ai');
+  assert.equal(context.plan.version,Api.normalizePlan(outline,scope).version);
+});

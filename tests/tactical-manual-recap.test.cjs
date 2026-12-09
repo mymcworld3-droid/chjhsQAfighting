@@ -62,7 +62,7 @@ test('unknown books and invalid/negative/non-finite XP values are never rendered
 });
 test('reward breakdown is readable while authoritative mastery snapshot is loading',()=>{
   const html=renderManualBattleRecap(room(),'u1',manuals,null,options);
-  assert.match(html,/本場熟練度成果/);
+  assert.match(html,/功法熟練度/);
   assert.match(html,/\+170/);
   assert.match(html,/流風劍訣/);
   assert.match(html,/玄嶽鍛體訣/);
@@ -101,7 +101,7 @@ test('failed post-battle mastery sync never pretends to be loading forever',()=>
   const html=renderManualBattleRecap(room(),'u1',manuals,null,
     {...options,syncFailed:true});
   assert.match(html,/最新功法等級暫時無法取得/);
-  assert.doesNotMatch(html,/正在同步功法等級與下一招目標/);
+  assert.doesNotMatch(html,/正在同步功法等級/);
   assert.match(html,/\+170/);
 });
 test('zero EXP gives an accurate empty recap rather than a fabricated gain',()=>{
@@ -149,4 +149,20 @@ test('recap displays separate authoritative clear and kill XP without double-cou
   assert.match(renderManualEarningsSummary(manualBattleEarnings(coop,'u1',manuals),esc),/擊殺 \+20 \/ 通關 \+40/);
   assert.equal(manualBattleEarnings({...coop,bossEncounter:{status:'fighting'}},'u1',manuals),null);
   assert.equal(manualBattleEarnings(coop,'u2',manuals),null);
+});
+
+test('settlement default shows one level, gain and progress per weapon; optional details stay collapsed',()=>{
+  const weaponManuals={...manuals,BY_BOOK:{...manuals.BY_BOOK,'sword-wind':{...manuals.BY_BOOK['sword-wind'],weaponType:'sword'}}};
+  const state={library:[book(4,{weaponType:'sword',copies:{'煉氣':1},upgrade:{gold:2,targetLevel:5}})]};
+  const html=renderManualBattleRecap(room({manualExp:{u1:{'sword-wind':157}},manualKills:{},manualClearExp:{u1:{'sword-wind':70}}}),'u1',weaponManuals,state,options);
+  const visible=html.split('<details')[0];
+  assert.match(visible,/武器熟練度/);
+  assert.equal((visible.match(/Lv\. 4/g)||[]).length,1);
+  assert.match(visible,/\+157/);
+  assert.match(visible,/40 \/ 100 EXP/);
+  assert.match(visible,/aria-valuenow="40"/);
+  assert.doesNotMatch(visible,/持有：|擊殺|通關|尚需|下一招|兵器閣|本場累積/);
+  assert.match(html,/<details class="tc-manual-recap-details"><summary>經驗明細<\/summary>/);
+  assert.match(html,/擊殺 \+87 EXP · 通關 \+70 EXP/);
+  assert.match(html,/兵器閣 · 2 靈石可升至 Lv\. 5/);
 });

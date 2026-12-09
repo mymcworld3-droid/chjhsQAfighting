@@ -1,0 +1,43 @@
+[hidden]{display:none!important}.stage2-canvas{position:relative;overflow:hidden;isolation:isolate;min-height:320px}.stage2-canvas #battle{display:block;width:100%;height:100%;touch-action:none}.stage2-canvas #story-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.stage2-canvas #speech{position:absolute;z-index:3;left:50%;top:8%;transform:translateX(-50%);padding:10px 15px;background:linear-gradient(145deg,rgba(17,18,15,.91),rgba(5,6,5,.94));border:1px solid rgba(216,177,93,.3);border-radius:12px;max-width:85%;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.4)}.story-modal{position:fixed;inset:0;z-index:16000;isolation:isolate;overflow:hidden;background:rgba(2,5,3,.42);color:#eee6d4;font-family:var(--xq-serif,'Noto Sans TC',sans-serif);backdrop-filter:blur(1.5px) saturate(.82);cursor:pointer}.story-art{position:absolute;inset:0;pointer-events:none}.story-art img{position:absolute;right:clamp(-60px,-3vw,-12px);bottom:0;height:min(89dvh,900px);width:min(48vw,620px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 18px 35px rgba(0,0,0,.56))}.story-modal.player .story-art img{right:auto;left:clamp(-60px,-3vw,-12px)}.story-modal.cg .story-art img{inset:0;width:100%;height:100%;max-height:100%;object-fit:contain;object-position:center;filter:none}#story-modal .story-dialogue{box-sizing:border-box}#story-modal .story-next{cursor:pointer}#story-modal .story-next:disabled{opacity:.45;cursor:default}.controls #end{width:100%;margin-top:12px}.controls label{display:grid;gap:6px;margin-top:10px}.controls input,.controls select{width:100%;box-sizing:border-box;color:inherit;background:#17241d;border:1px solid #6e705c;border-radius:5px;padding:.6em}.stage2-canvas.shake{animation:stage2shake .2s ease-out}@keyframes stage2shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}@media(max-width:650px){.stage2-canvas{min-height:300px;height:min(64vw,48vh)}}@media(prefers-reduced-motion:reduce){.stage2-canvas.shake{animation:none}}
+.story-modal.cg-opening .story-art img{transition:transform 1.2s ease;transform-origin:63% 47%}.story-modal.cg-zoom .story-art img{transform:scale(1.12)}@media(prefers-reduced-motion:reduce){.story-modal.cg-zoom .story-art img{transform:none}}
+
+.stage2-canvas #speech .story-text{min-height:0;margin:4px 0 0;font-size:clamp(12px,2.8vw,15px);white-space:normal}
+@media(max-width:680px){.story-modal:not(.cg) .story-art img{height:70dvh;width:78vw;right:-22vw}.story-modal.player:not(.cg) .story-art img{left:-22vw;right:auto}}
+
+/* Two distinct entrance impacts; both return precisely to the original layout. */
+.stage2-canvas.rift-cut-shake{animation:riftCutShake 110ms linear both}
+.stage2-canvas.rift-settle-shake{animation:riftSettleShake 170ms ease-out both}
+@keyframes riftCutShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,0)}}
+@keyframes riftSettleShake{0%,100%{transform:translate(0,0)}15%{transform:translate(6px,-5px)}35%{transform:translate(-5px,4px)}55%{transform:translate(3px,-2px)}75%{transform:translate(-1px,1px)}}
+@media(prefers-reduced-motion:reduce){.stage2-canvas.rift-cut-shake,.stage2-canvas.rift-settle-shake{animation:none}}
+
+/* Final blow: a stronger, damped collision distinct from the initial strike. */
+.stage2-canvas.wall-hit-shake{animation:wallHitShake 230ms ease-out both}
+@keyframes wallHitShake{0%,100%{transform:translate(0,0)}12%{transform:translate(-9px,6px)}27%{transform:translate(8px,-5px)}43%{transform:translate(-5px,3px)}59%{transform:translate(4px,-2px)}76%{transform:translate(-2px,1px)}90%{transform:translate(1px,0)}}
+@media(prefers-reduced-motion:reduce){.stage2-canvas.wall-hit-shake{animation:none}}
+
+/* Approved wide cinematic inserts: hard cuts, no stretching or cropping. */
+.story-modal.cg.cg-cutaway{background:#08090e;backdrop-filter:none}
+.story-modal.cg.cg-cutaway .story-art img{object-fit:contain;object-position:center;transform:none;transition:none}
+#story-modal.cg-silent .story-dialogue{visibility:hidden;pointer-events:none}
+
+/* Directional fades on the two approved close-ups. */
+.story-modal.cg.cg-cutaway .story-art img.cg-from-right{animation:moyuanFadeRight .85s ease-out both}
+.story-modal.cg.cg-cutaway .story-art img.cg-from-left{animation:moyuanFadeLeft .85s ease-out both}
+@keyframes moyuanFadeRight{from{opacity:0;transform:translateX(7vw)}to{opacity:1;transform:translateX(0)}}
+@keyframes moyuanFadeLeft{from{opacity:0;transform:translateX(-7vw)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.story-modal.cg.cg-cutaway .story-art img.cg-from-right,.story-modal.cg.cg-cutaway .story-art img.cg-from-left{animation:none}}
+
+.formal-encounter .controls>.panel:last-child{display:none}
+.formal-encounter .workspace{min-height:0}
+.formal-quiz{position:fixed;inset:0;z-index:17000;display:grid;place-items:center;background:#070b09d9;padding:16px;box-sizing:border-box}
+.formal-quiz section{width:min(680px,100%);max-height:88dvh;overflow:auto;background:#17241d;border:1px solid #92805a;padding:24px;box-sizing:border-box;border-radius:12px;color:#e9dfc9}
+.formal-quiz #formal-question{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}
+.formal-quiz #formal-options{display:grid;gap:9px;margin:15px 0}
+.formal-quiz #formal-options button{text-align:left;white-space:normal;overflow-wrap:anywhere;padding:12px;background:#26372d;color:inherit;border:1px solid #746e54;border-radius:6px}
+.formal-quiz #formal-options button.correct-choice{border-color:#8bc69b;color:#c6f7d2}
+
+/* Dialogue cannot be advanced while the line is revealing or being read. */
+#story-modal.story-reading{cursor:default}
+#story-modal.story-reading .story-next:disabled{opacity:.42;cursor:default;pointer-events:none}
+#story-modal.story-reading .story-actions-left span:last-child{color:#a89a7e}

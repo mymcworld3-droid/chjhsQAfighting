@@ -203,7 +203,7 @@ self.addEventListener('fetch', event => {
   if (!path || path === 'module-versions.json' || path === 'sw.js') return;
   if (event.request.mode === 'navigate') {
     // 頁面導覽時只核對小型版本表；獨立演武頁也必須更新，避免 HTML 與特效模組版本不一致。
-    if (!['index.html','app.html','stage.html','skill-simulator.html'].includes(path)) return;
+    if (!['index.html','app.html','stage.html','skill-simulator.html','stage2-simulator.html','trial-moyuan.html','trial-shen.html'].includes(path)) return;
     event.respondWith((async () => {
       const manifest = await loadManifest(true);
       const documentPath = path === 'app.html' ? 'index.html'

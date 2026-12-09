@@ -38,6 +38,8 @@ const roomChannel=s=>s?.weaponDungeon?'weapon-dungeon':s?.mode;
 function disarm(s){
   if(!s)return s;
   WeaponDungeons.restoreTerrain(s);
+  // Old stage-two rooms that have not reserved the story can now clear normally.
+  if(s.trial?.stage===2&&!s.moyuanPending)delete s.moyuanFirstRound;
   for(const a of s.actors||[]){
     const w=a.weapon;
     if(w&&!a.bot){
@@ -74,7 +76,7 @@ function ensureIntroductions(s,uid,pointer){
 }
 function snapshot(s,uid){
   if(!s)return null;member(s,uid);
-  const out=disarm(copy(s));delete out.pending;delete out.reviews;delete out.receipts;delete out.answerStamina;delete out.questionRefunds;
+  const out=disarm(copy(s));delete out.analyticsCombat;delete out.pending;delete out.reviews;delete out.receipts;delete out.answerStamina;delete out.questionRefunds;
   // Only the requesting player's manual progress and loot are public.
   delete out.manualApplied;delete out.manualAppliedExp;delete out.manualClearEligible;
   if(out.manualExp)out.manualExp=out.manualExp[uid]?{[uid]:out.manualExp[uid]}:{};
@@ -211,7 +213,7 @@ function refreshWeaponGrowth(room,uid,raw){
     actor.manualRefinements,actor.flyingSwordPower,room.weaponObjects,actor.atk,actor.maxHp]);
 }
 async function syncRoomWeaponGrowth(tx,db,room,uid){
-  if(!['active','waiting'].includes(room.status))return false;
+  if(room.moyuanQuizOnly||!['active','waiting'].includes(room.status))return false;
   let changed=false;
   for(const actor of room.actors.filter(a=>!a.bot&&
       (a.uid===uid||needsWeaponSlotUpgrade(a)))){
@@ -298,11 +300,10 @@ function manualResponse(record,user,gold=Rules.num(user.stats?.gold)){
   const state=Manuals.publicState(record,TrainingAccess.score(user));
   return {...state,library:Manuals.sortedOwnedWeapons(state.library,state.weaponIds),gold,battleAttack,battleMaxHp:totals.maxHp,baseAttack:totals.baseAttack,baseMaxHp:totals.baseMaxHp,trialStage};
 }
-// Release gift: ensure each authoritative admin owns one of the six new
-// weapons. Never add copies/refinement to an existing weapon. Ordinary GETs
-// stay read-only; the transaction rechecks the role and ownership on retry.
-const adminReleaseBooks=()=>Manuals.RELEASE_NEW_WEAPONS?
-  Manuals.DEVELOPMENT_BOOKS.filter(book=>Object.hasOwn(Manuals.BY_BOOK,book.id)):[];
+// Admin collection: grant one of every released weapon, including future
+// catalog additions. Never add copies/refinement to an existing weapon.
+// Ordinary GETs stay read-only; recheck role and ownership in the transaction.
+const adminReleaseBooks=()=>Manuals.BOOKS;
 function needsAdminReleaseGift(user,record){
   return user?.isAdmin===true&&adminReleaseBooks().some(book=>!Object.hasOwn(record?.books||{},book.id));
 }
@@ -499,7 +500,10 @@ async function upgradeManual(db,uid,input){
     if(expectedGold!==quote.gold)throw error('升級費用已更新，請先同步功法',409);
     if(gold<quote.gold)throw error('靈石不足');
     book.exp=quote.targetExp;
-    tx.set(manualRef,state);tx.update(userRef,{'stats.gold':gold-quote.gold});
+    // Only successful paid level upgrades count. Retried receipts, failed
+    // purchases and passive combat EXP must never advance this path task.
+    const questProgress=recordEvent(user.questProgress,'weaponUpgrade');
+    tx.set(manualRef,state);tx.update(userRef,{'stats.gold':gold-quote.gold,questProgress});
     return manualResponse(state,user,gold-quote.gold);
   });
 }
@@ -509,20 +513,21 @@ async function upgradeSkill(){
 }
 
 async function settle(tx,db,s,userOverrides={}){
-  const updates={};if(s.status!=='finished')return updates;
+  const updates={};if(s.status!=='finished'||s.moyuanQuizOnly)return updates;
   const people=s.actors.filter(a=>!a.bot&&!s.rewarded.includes(a.uid));
-  const [users,pointers,manualRecords,questRecords]=await Promise.all([
+  const [users,pointers,manualRecords,questRecords,analyticsAllowed]=await Promise.all([
     Promise.all(people.map(a=>tx.get(db.collection('users').doc(a.uid)))),
     Promise.all(people.map(a=>tx.get(db.collection(PLAYERS).doc(a.uid)))),
     Promise.all(people.map(a=>tx.get(db.collection(MANUALS).doc(a.uid)))),
-    Promise.all(people.map(a=>tx.get(db.collection('questStates').doc(a.uid))))
+    Promise.all(people.map(a=>tx.get(db.collection('questStates').doc(a.uid)))),
+    Promise.all(people.map(a=>require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,a.uid)))
   ]);
   people.forEach((a,i)=>{
-    const u=userOverrides[a.uid]||exists(users[i]);if(!u)return;const reward=rewardFor(s,a,u);
-    s.rewarded.push(a.uid);s.rewards||={};s.rewards[a.uid]=reward||{gold:0,cultivation:0,win:s.winner===a.team};
+    const u=userOverrides[a.uid]||exists(users[i]);if(!u)return;let reward=rewardFor(s,a,u);
+    s.rewarded.push(a.uid);s.rewards||={};
     const patch={};
     const pointer=exists(pointers[i]),campaign=pointer?.trial;
-    let gatePointer=pointer,weaponCleared=false;
+    let gatePointer=pointer,weaponCleared=false,ticketDelta=0;
     const manualRef=db.collection(MANUALS).doc(a.uid);
     const cleared=s.mode==='pve'&&!s.weaponDungeon&&s.trial&&s.winner===a.team&&['hp','objective'].includes(s.finishReason)&&currentRoomId(pointer,'pve')===s.id&&
        campaign?.seed===s.trial.seed&&campaign.stage===s.trial.stage;
@@ -532,6 +537,9 @@ async function settle(tx,db,s,userOverrides={}){
     const soloCleared=!!(s.mode==='pve'&&s.weaponDungeon&&s.winner===a.team&&['hp','objective'].includes(s.finishReason)&&
        currentRoomId(pointer,'weapon-dungeon')===s.id&&
        s.actors.some(enemy=>enemy.bot&&enemy.weaponDungeonLord&&!Rules.alive(enemy)));
+    // Stale or non-victorious weapon rooms must not pay gold/cultivation.
+    if(s.weaponDungeon&&!soloCleared)reward=null;
+    s.rewards[a.uid]=reward||{gold:0,cultivation:0,win:!s.weaponDungeon?s.winner===a.team:soloCleared};
     // Solo weapon dungeons already allow a real lord kill without answering.
     if((cleared&&a.answered>0)||soloCleared){
       const worn=Rules.equippedWeaponIds(a),owned=Manuals.normalize(exists(manualRecords[i])).books;
@@ -550,11 +558,23 @@ async function settle(tx,db,s,userOverrides={}){
     if(cleared){
       const next={...campaign,stage:Math.min(1000000,campaign.stage+1),best:Math.max(campaign.best||0,campaign.stage)};
       patch.tacticalTrialV1=next;s.nextStage=next.stage;
-      tx.set(db.collection(PLAYERS).doc(a.uid),{...pointer,trial:next});
+      // Record story completion together with the authoritative campaign clear.
+      const oldStory=pointer?.moyuanStoryV1;
+      // Reservation occurs at the stage-four trigger; settlement marks it completed.
+      const moyuanStoryV1=s.moyuanCompletedAtMs?{...oldStory,version:1,sourceRoomId:s.id,stage:s.trial.stage,completedAtMs:s.moyuanCompletedAtMs}:oldStory;
+      
+      tx.set(db.collection(PLAYERS).doc(a.uid),{...pointer,trial:next,...(moyuanStoryV1?{moyuanStoryV1}:{})});
       if(reward){const dropped=rollManualDrop(s,a.uid,manuals);manuals=dropped.state;manualChanged=manualChanged||dropped.changed;}
     }
     if(soloCleared){
       const dungeon=WeaponDungeons.progress(pointer?.weaponDungeonV1,s.updatedAtMs);
+      require('./economy-analytics.cjs').writeRefill(tx,db,a.uid,pointer?.weaponDungeonV1,dungeon,s.updatedAtMs);
+      // New rooms pay once, atomically with the existing reward receipt.
+      // Legacy rooms were already charged at entry; never charge them again.
+      if(s.weaponDungeonTicketPolicy==='settlement-v1'){
+        if(dungeon.tickets<1)throw error('武器副本券不足',403);
+        dungeon.tickets--;ticketDelta=-1;
+      }
       const index=s.weaponDungeon.difficulty;
       const before=WeaponDungeons.progressFor(dungeon,s.weaponDungeon.id||WeaponDungeons.ID).unlocked;
       const clearedProgress=WeaponDungeons.recordClear(dungeon,s.weaponDungeon.id||WeaponDungeons.ID,index);
@@ -564,6 +584,13 @@ async function settle(tx,db,s,userOverrides={}){
       s.weaponDungeonResult={cleared:true,difficulty:index,unlocked:clearedProgress.unlocked,newlyUnlocked:clearedProgress.unlocked>before?clearedProgress.unlocked:null,tickets:dungeon.tickets,drop};
     }else if(s.weaponDungeon&&currentRoomId(pointer,'weapon-dungeon')===s.id){
       const dungeon=WeaponDungeons.progress(pointer?.weaponDungeonV1,s.updatedAtMs);
+      // A pre-update active room has already paid. Refund only this verified
+      // current unfinished room on failure, never historical completed rooms.
+      if(s.weaponDungeonTicketPolicy!=='settlement-v1'){
+        require('./economy-analytics.cjs').writeRefill(tx,db,a.uid,pointer?.weaponDungeonV1,dungeon,s.updatedAtMs);
+        dungeon.tickets++;ticketDelta=1;
+        tx.set(db.collection(PLAYERS).doc(a.uid),{...pointer,weaponDungeonV1:dungeon});
+      }
       const progress=WeaponDungeons.progressFor(dungeon,s.weaponDungeon.id||WeaponDungeons.ID);
       s.weaponDungeonResult={cleared:false,difficulty:s.weaponDungeon.difficulty,unlocked:progress.unlocked,newlyUnlocked:null,tickets:dungeon.tickets,drop:null};
     }
@@ -575,6 +602,12 @@ async function settle(tx,db,s,userOverrides={}){
       patch['stats.battleMatches']=Rules.num(u.stats?.battleMatches)+1;
       const field=reward.win?'battleWins':reward.draw?'battleDraws':'battleLosses';patch['stats.'+field]=Rules.num(u.stats?.[field])+1;
     }
+    const analytics=require('./player-analytics-api.cjs'),mode=s.weaponDungeon?'weaponDungeon':s.mode==='pve'?'trial':'duel';
+    const drop=s.manualDrops?.[a.uid],rollObserved=!!s.weaponDropReceipts?.[a.uid]||(cleared&&!!reward);
+    require('./economy-analytics.cjs').write(tx,db,a.uid,s.id,mode,{gold:reward?patch['stats.gold']-Rules.num(u.stats?.gold):0,cultivation:Number.isSafeInteger(patch['stats.totalScore'])?patch['stats.totalScore']-Rules.num(u.stats?.totalScore):0,weapons:drop?1:0,tickets:ticketDelta},s.updatedAtMs,rollObserved?{observed:true,weapon:drop?.id}:null);
+    const balance=require('./combat-balance.cjs').tacticalSummary(s,a);
+    if(analyticsAllowed[i]&&['hp','objective','timeout','time-limit'].includes(s.finishReason)&&s.winner!=null) analytics.writeVerifiedSample(tx,db,a.uid,s.id,mode,'verified_battle',s.winner===a.team?'win':s.winner==='draw'?'draw':'loss',s.updatedAtMs,balance);
+    else if(analyticsAllowed[i]&&s.finishReason==='forfeit'&&balance)analytics.writeVerifiedSample(tx,db,a.uid,s.id,mode,'verified_exit','exit',s.updatedAtMs,balance);
     if(Object.keys(patch).length){tx.update(db.collection('users').doc(a.uid),patch);updates[a.uid]=patchedUser(u,patch);}
   });
   return updates;
@@ -594,6 +627,7 @@ async function weaponDungeonState(db,uid,now=Date.now(),{allowHidden=false}={}){
     const pointer=exists(saved)||{},progress=WeaponDungeons.progress(pointer.weaponDungeonV1,now);
     const id=currentRoomId(pointer,'weapon-dungeon');
     const room=id?exists(await tx.get(db.collection(ROOMS).doc(id))):null;
+    require('./economy-analytics.cjs').writeRefill(tx,db,uid,pointer.weaponDungeonV1,progress,now);
     tx.set(ref,{...pointer,weaponDungeonV1:progress});
     const {byDungeon,...publicProgress}=progress;
     const visibleDungeons=WeaponDungeons.catalog(progress,{allowHidden});
@@ -644,13 +678,17 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
     const stored=priorId?exists(await tx.get(db.collection(ROOMS).doc(priorId))):null;
     // Existing active rooms may finish without spending another ticket; new Wilds runs require a recorded Peak Stone clear.
     const existingDungeon=stored?.status==='active'&&stored.weaponDungeon&&(stored.weaponDungeon.id||WeaponDungeons.ID)===dungeonChoice?.id&&stored.weaponDungeon.difficulty===dungeonChoice?.difficulty;
-    if(weapon&&WeaponDungeons.dungeonLocked(dungeonProgress,dungeonChoice.id)&&!existingDungeon)throw error(WeaponDungeons.WILD_UNLOCK_MESSAGE,403);
+    if(weapon&&WeaponDungeons.dungeonLocked(dungeonProgress,dungeonChoice.id)&&!existingDungeon)throw error(WeaponDungeons.unlockMessage(dungeonChoice.id),403);
     if(weapon&&dungeonChoice.difficulty>WeaponDungeons.progressFor(dungeonProgress,dungeonChoice.id).unlocked)throw error('請先通過前一個難度',403);
     // A legacy account may only have roomId. The first weapon dungeon must
     // retain that unfinished trial before replacing the legacy last-room pointer.
     const legacyId=pointer.roomId!==priorId&&!Object.values(pointer.roomIds||{}).includes(pointer.roomId)?pointer.roomId:null;
     const legacy=legacyId?exists(await tx.get(db.collection(ROOMS).doc(legacyId))):null;
     const prior=roomChannel(stored)===channel?disarm(stored):null;
+    if(mode==='pve'&&!weapon&&selection.moyuanStory===true&&[2,4].includes(pointer.moyuanStoryV1?.stage)&&pointer.moyuanStoryV1?.sourceRoomId&&!pointer.moyuanStoryV1.completedAtMs){
+      const source=pointer.moyuanStoryV1.sourceRoomId===prior?.id?prior:exists(await tx.get(db.collection(ROOMS).doc(pointer.moyuanStoryV1.sourceRoomId)));
+      if(source?.trial?.stage===pointer.moyuanStoryV1.stage&&((source.status==='active'&&source.moyuanPending&&source.moyuanFirstRound)||(source.status==='finished'&&source.winner==='player'&&source.rewarded?.includes(uid)))){source.moyuanPending=true;return withProgress(source,uid,user);}
+    }
     // Resume is never permission to spend a ticket on a replacement room.
     if(weapon&&selection.resumeRoomId!=null&&(prior?.status!=='active'||prior.id!==selection.resumeRoomId))throw error('原副本已結束或變更，請返回秘境重新選擇',409);
     // A settlement retry may only spend a ticket against the exact finished room.
@@ -662,6 +700,13 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       if(weapon&&((prior.weaponDungeon.id||WeaponDungeons.ID)!==dungeonChoice.id||prior.weaponDungeon.difficulty!==dungeonChoice.difficulty))throw error('已有進行中的武器副本，請先完成或離場',409);
       // Resume old unfinished trials without moving actors or discarding a question.
       let changed=false;
+      if(mode==='pve'&&!weapon&&prior.trial?.stage===4&&!pointer.moyuanStoryV1?.completedAtMs){
+        if(!prior.moyuanFirstRound){prior.moyuanFirstRound=true;changed=true;}
+        if(!prior.moyuanPending&&Rules.alive(member(prior,uid))&&(prior.turn>2||!prior.actors.some(a=>a.bot&&Rules.alive(a)))){
+          prior.moyuanPending=true;prior.deadlineMs=0;prior.revision++;delete prior.pending?.[uid];delete prior.pendingFollowup?.[uid];changed=true;
+          tx.set(pointerRef,{...pointer,moyuanStoryV1:{version:1,sourceRoomId:prior.id,stage:4}});
+        }
+      }
       if(prior.mode==='pve'&&!prior.trial){
         prior.trial={version:1,seed:campaign.seed,stage:campaign.stage,layoutVersion:0,title:Rules.mapFor(prior.map).name};
         changed=true;tx.set(pointerRef,{...pointer,trial:campaign});
@@ -690,18 +735,23 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       const retry=mode==='pve'&&!weapon&&prior?.trial?.seed===campaign.seed&&prior.trial.stage===campaign.stage&&prior.winner!=='player';
       if(weapon&&dungeonProgress.tickets<1)throw error('武器副本券不足，每日補發 3 張至 5 張',403);
       const trial=weapon?{seed,stage:dungeonChoice.stage,layoutVersion:4,weaponDungeon:dungeonChoice}:
-        {...campaign,layoutVersion:retry?(prior.trial.layoutVersion??1):4};
+        {...campaign,layoutVersion:retry?(prior.trial.layoutVersion??1):4,stage5Rescue:campaign.stage===5};
       s=attachScopes(Rules.create({id:newId,mode,map:retry&&trial.layoutVersion===0?prior.map:map,players:[a],trial:mode==='pve'?trial:null,now}),[a]);
+      if(mode==='pve'&&!weapon&&campaign.stage===4&&!pointer.moyuanStoryV1?.completedAtMs)s.moyuanFirstRound=true;
       // Actor construction deliberately limits public combat fields.
       s.actors[0].baseAtk=a.baseAtk;s.actors[0].baseMaxHp=a.baseMaxHp;s.actors[0].trainingAccessScore=a.trainingAccessScore;
     }
     if(s.mode==='pvp'&&s.actors.length===2){const p=s.actors.find(p=>p.uid===uid);p.baseAtk=a.baseAtk;p.baseMaxHp=a.baseMaxHp;p.trainingAccessScore=a.trainingAccessScore;}
+    if(!s.analyticsCombat)s.analyticsCombat={version:1,startedAtMs:s.status==='active'?now:null,players:{},retry:!!(mode==='pve'&&!weapon&&prior?.trial?.seed===campaign.seed&&prior?.trial?.stage===campaign.stage&&prior?.winner!=='player')};
+    if(s.mode==='pvp'&&s.status==='active')s.analyticsCombat.startedAtMs=now;
+    if(weapon)s.weaponDungeonTicketPolicy='settlement-v1';
     ensureIntroductions(s,uid,pointer);
     if(prior?.status==='waiting'&&prior.id!==s.id)tx.set(db.collection(ROOMS).doc(prior.id),Rules.forfeit(prior,uid,now));
     tx.set(db.collection(ROOMS).doc(s.id),s);tx.set(pointerRef,{...pointer,roomId:s.id,roomIds:{...roomIds,[channel]:s.id},...(mode==='pve'&&!weapon?{trial:campaign}:{}),
-      ...(weapon?{weaponDungeonV1:{...dungeonProgress,tickets:dungeonProgress.tickets-1},
+      ...(weapon?{weaponDungeonV1:dungeonProgress,
         weaponDungeonStarts:[...(pointer.weaponDungeonStarts||[]),{requestId:startRequest,roomId:s.id,dungeonId:dungeonChoice.id,difficulty:dungeonChoice.difficulty}].slice(-32)}:{})});
     const preferences={['tacticalPreferences.'+a.core]:a.branch,...(mode==='pve'&&!weapon?{tacticalTrialV1:campaign}:{})};
+    if(weapon){const E=require('./economy-analytics.cjs');E.writeRefill(tx,db,uid,pointer.weaponDungeonV1,dungeonProgress,now);}
     tx.update(userRef,preferences);return snapshot(s,uid);
   });
 }
@@ -753,14 +803,24 @@ async function command(db,uid,input,now=Date.now()){
   const id=requestId(input.requestId);if(!id)throw error('行動識別碼無效',400);
   return db.runTransaction(async tx=>{
     const raw=await readRoom(tx,db,input.roomId,uid);
+    if(raw.moyuanQuizOnly)throw error('劇情充能房間不可執行一般戰鬥指令',403);
     if(raw.receipts?.some(r=>r.uid===uid&&r.id===id))return raw.status==='finished'?withProgress(raw,uid,exists(await tx.get(db.collection('users').doc(uid)))):snapshot(raw,uid);
+    if(raw.moyuanPending)throw error('墨淵劇情尚未結束，請返回試煉繼續',409);
     const expired=input.type==='leave'?raw:Rules.expire(raw,now);
     if(expired!==raw){const updates=await settle(tx,db,expired);tx.set(db.collection(ROOMS).doc(expired.id),expired);return withProgress(expired,uid,updates[uid]);}
     if(input.type!=='leave'&&Number(input.revision)!==raw.revision&&!(raw.quizRound&&Number.isInteger(input.actionRevision)&&input.actionRevision===raw.actionRevision))throw error('戰場已更新，請重新選擇行動');
-    let s=input.type==='leave'?Rules.forfeit(raw,uid,now):Rules.apply(raw,uid,input,now);
-    if(s.turn!==raw.turn||input.type==='leave'){delete s.pending?.[uid];delete s.pendingFollowup?.[uid];}
+    let s;
+    if(input.type==='admin-charge'){
+      const user=exists(await tx.get(db.collection('users').doc(uid)));
+      if(user?.isAdmin!==true||raw.mode!=='pve'||raw.quizRound||raw.demonDomain||raw.demonRealtime||raw.moyuanQuizOnly)throw error('只有管理員可在單人戰場自動充能',403);
+      s=Rules.adminCharge(raw,uid,now);
+    }else s=input.type==='leave'?Rules.forfeit(raw,uid,now):Rules.apply(raw,uid,input,now);
+    if(s.turn!==raw.turn||s.moyuanPending||input.type==='leave'){delete s.pending?.[uid];delete s.pendingFollowup?.[uid];}
     s.receipts=[...(s.receipts||[]),{uid,id}].slice(-48);
+    let pointer=null,pointerRef=null;
+    if(s.moyuanPending){pointerRef=db.collection(PLAYERS).doc(uid);pointer=exists(await tx.get(pointerRef));if(currentRoomId(pointer,'pve')!==s.id||pointer?.trial?.stage!==4||s.trial?.stage!==4||pointer?.moyuanStoryV1?.completedAtMs)throw error('劇情關卡已更新',409);}
     const updates=s.status==='finished'?await settle(tx,db,s):(await saveManualKills(tx,db,s,uid),{});
+    if(pointerRef)tx.set(pointerRef,{...pointer,moyuanStoryV1:{version:1,sourceRoomId:s.id,stage:4}});
     tx.set(db.collection(ROOMS).doc(s.id),s);return withProgress(s,uid,updates[uid]);
   });
 }
@@ -772,7 +832,7 @@ async function switchBattleLoadout(db,uid,input,now=Date.now()){
   if(!request)throw error('配置切換識別碼無效',400);
   return db.runTransaction(async tx=>{
     const s=await readRoom(tx,db,input.roomId,uid);
-    if(s.mode!=='pve')throw error('只有問道試煉期間可以切換配置',403);
+    if(s.moyuanQuizOnly||s.moyuanPending||s.mode!=='pve')throw error('只有問道試煉期間可以切換配置',403);
     if(s.receipts?.some(receipt=>receipt.uid===uid&&receipt.id===request))return snapshot(s,uid);
     if(s.status!=='active')throw error('目前不是進行中的戰鬥');
     const userRef=db.collection('users').doc(uid),manualRef=db.collection(MANUALS).doc(uid);
@@ -837,7 +897,7 @@ async function prepareQuestion(db,uid,id,now=Date.now(),requestedSlot=0){
   Rules.canAnswer(s,uid,now);
   if(a.questions+batchSlot>=Rules.LIMITS.questions)throw error('此輪剩餘題數不足');
   const pending=batchSlot===1?s.pendingFollowup?.[uid]:s.pending?.[uid];
-  if(!s.quizRound&&a.stamina>=Rules.LIMITS.stamina&&!pending)
+  if(!s.moyuanQuizOnly&&!s.quizRound&&a.stamina>=Rules.LIMITS.stamina&&!pending)
     throw error('請先使用體力，或結束回合');
   if(study.mode==='adaptive'){
     if(s.mode!=='pve')throw error('自適應個人範圍不適用於共同鬥法題，請切換其他出題模式');
@@ -972,6 +1032,7 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
     } else if(q.scopeKey!==StudyScope.key(StudyScope.snapshot(user))) {
       throw error('修習範圍已變更，請重新取得題目');
     }
+    const analyticsAllowed=await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid);
     if(q.beta)q=await betaGame.finish(db,tx,uid,q,input.choice,BetaGame.binding(uid,'tactical',raw.id,raw.turn,raw.quizRound||0,member(raw,uid).answered));
     const correct=input.choice===q.answerIndex,s=Rules.answer(raw,uid,correct,now),before=member(raw,uid),after=member(s,uid);
     s.reviews||={};s.reviews[uid]={questionId:q.id,q:q.q,opts:q.opts,subject:q.subject,topic:q.topic,correct,choice:input.choice,answerIndex:q.answerIndex,explanation:q.explanation,gain:after.stamina-before.stamina,...(q.beta?{adaptiveMode:true,beta:q.beta}:{})};
@@ -1049,7 +1110,9 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
       cultivation, gold:0, learning:[learningReward.message,AnswerBonus.message(answerBonus)].filter(Boolean).join('；'), ...(answerBonus?{answerBonus}:{})
     };
     s.reviewHistory[q.id].reward=s.reviews[uid].reward;
+    const answerScore=patch['stats.totalScore'];
     const updates=s.status==='finished'?await settle(tx,db,s,{[uid]:patchedUser(user,patch)}):{};
+    if(Number.isSafeInteger(answerScore))require('./economy-analytics.cjs').write(tx,db,uid,logId,'answer',{cultivation:answerScore-previousScore},now);
     if(updates[uid]?.stats?.totalScore!==undefined)patch['stats.totalScore']=updates[uid].stats.totalScore;
     if(updates[uid]?.stats?.realmDungeonGateV1)patch['stats.realmDungeonGateV1']=updates[uid].stats.realmDungeonGateV1;
     tx.update(userRef,patch);
@@ -1070,6 +1133,7 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
       timestamp:FieldValue.serverTimestamp(),
       timeTaken:Math.max(0,Math.min(86400,Number(input.timeTaken)||0))
     });
+    if(analyticsAllowed)require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,logId,s.weaponDungeon?'weaponDungeon':s.mode==='pve'?'trial':'duel','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
     tx.set(db.collection(ROOMS).doc(s.id),s);return withProgress(s,uid,patchedUser(updates[uid]||user,patch));
   });
 }
@@ -1195,6 +1259,62 @@ async function reviewMathIssue(db,uid,input,{review,readReceipt=readSoloReceipt}
   // Background reviews cannot reveal answers or race grading for compensation.
   return {status:result.status,submitted:true};
 }
+// Separate verified question room: never grant a second campaign settlement.
+async function moyuanBegin(db,uid,input,now=Date.now()){
+ return db.runTransaction(async tx=>{
+   const pointerRef=db.collection(PLAYERS).doc(uid),pointer=exists(await tx.get(pointerRef)),progress=pointer?.moyuanStoryV1;
+   if(progress?.completedAtMs){const saved=progress.sourceRoomId?exists(await tx.get(db.collection(ROOMS).doc(progress.sourceRoomId))):null;const user=exists(await tx.get(db.collection('users').doc(uid)));return {seen:true,...(saved?{scene:withProgress(saved,uid,user)}:{})};}
+   if(![2,4].includes(progress?.stage)||!progress.sourceRoomId||progress.sourceRoomId!==input.sourceRoomId)throw error('沒有待播放的突襲劇情',403);
+   const sourceRef=db.collection(ROOMS).doc(progress.sourceRoomId),source=exists(await tx.get(sourceRef));
+   if(!source||source.trial?.stage!==progress.stage||source.weaponDungeon||source.mode!=='pve'||!source.moyuanPending||!((source.status==='active'&&source.moyuanFirstRound)||(source.status==='finished'&&source.winner==='player'&&source.rewarded?.includes(uid))))throw error('尚未到達墨淵突襲劇情',403);
+   const player=member(source,uid),id='arena-'+crypto.randomBytes(8).toString('hex');
+   const oldRef=progress.quizRoomId?db.collection(ROOMS).doc(progress.quizRoomId):null;
+   const old=oldRef?exists(await tx.get(oldRef)):null;
+   if(old?.moyuanQuizOnly)tx.set(oldRef,{...old,status:'finished',winner:null,finishReason:'story-restarted',pending:{},pendingFollowup:{}});
+   const quiz={version:1,id,mode:'pve',map:source.map,width:source.width,height:source.height,terrain:source.terrain||'courtyard',blocks:source.blocks||[],
+     trial:{...source.trial,layoutVersion:4},objective:{type:'story',completed:false},actors:[{...copy(player),hp:player.hp,stamina:player.stamina,questions:0,answered:0,correct:0,actions:0,attacks:0,turns:2}],
+     status:'active',turn:2,turnUid:uid,revision:0,createdAtMs:now,updatedAtMs:now,deadlineMs:0,events:[],effects:[],receipts:[],rewarded:[],pending:{},reviews:{},turnTimeouts:{},moyuanQuizOnly:true};
+   tx.set(db.collection(ROOMS).doc(id),quiz);
+   tx.set(pointerRef,{...pointer,moyuanStoryV1:{...progress,quizRoomId:id}});
+   return {quizRoomId:id,scene:snapshot(source,uid)};
+ });
+}
+async function moyuanStep(db,uid,input,complete=false,now=Date.now()){
+ return db.runTransaction(async tx=>{
+   const pointerRef=db.collection(PLAYERS).doc(uid),pointer=exists(await tx.get(pointerRef)),progress=pointer?.moyuanStoryV1;
+   if(complete&&progress?.completedAtMs){const saved=progress.sourceRoomId?exists(await tx.get(db.collection(ROOMS).doc(progress.sourceRoomId))):null;const user=exists(await tx.get(db.collection('users').doc(uid)));return {seen:true,...(saved?{scene:withProgress(saved,uid,user)}:{})};}
+   if(!progress||progress.completedAtMs||progress.quizRoomId!==input.roomId)throw error('劇情已更新，請重新進入',409);
+   const ref=db.collection(ROOMS).doc(progress.quizRoomId),s=exists(await tx.get(ref));
+   if(!s?.moyuanQuizOnly||s.status!=='active')throw error('劇情充能已結束',409);
+   const a=member(s,uid);
+   if(complete){
+     if(s.turn!==4)throw error('劇情尚未完成',409);
+     const sourceRef=db.collection(ROOMS).doc(progress.sourceRoomId),source=exists(await tx.get(sourceRef));
+     if(!source||source.trial?.stage!==progress.stage||![2,4].includes(progress.stage)||!source.moyuanPending)throw error('原關卡不存在或劇情已更新',409);
+      const user=exists(await tx.get(db.collection('users').doc(uid)));
+      let updated=user;
+      source.moyuanPending=false;
+      if(source.status==='active'&&source.moyuanFirstRound){
+        if(currentRoomId(pointer,'pve')!==source.id||pointer.trial?.stage!==progress.stage)throw error('劇情關卡已更新',409);
+        const player=member(source,uid);player.answered=(player.answered||0)+(a.answered||0);player.correct=(player.correct||0)+(a.correct||0);
+        source.actors=source.actors.filter(p=>!p.bot);source.turn=4;source.status='finished';source.winner='player';source.finishReason='objective';source.deadlineMs=0;source.revision++;source.updatedAtMs=now;source.moyuanCompletedAtMs=now;delete source.moyuanFirstRound;
+        source.objective={type:'story',completed:true};source.events=[];source.effects=[];
+        const updates=await settle(tx,db,source);updated=updates[uid]||user;
+      }else if(source.status==='finished'&&source.winner==='player'&&source.rewarded?.includes(uid)){
+        tx.set(pointerRef,{...pointer,moyuanStoryV1:{...progress,completedAtMs:now}});
+      }else throw error('原關卡狀態不正確',409);
+      tx.set(ref,{...s,status:'finished',winner:null,finishReason:'story-watched',pending:{},pendingFollowup:{}});
+      tx.set(sourceRef,source);
+      return {seen:true,scene:withProgress(source,uid,updated)};
+   }
+   const turn=Number(input.round);
+   if(turn===s.turn)return {round:turn};
+   if(turn!==s.turn+1||turn>4)throw error('劇情回合不同步',409);
+   Object.assign(a,{questions:0,actions:0,attacks:0,stamina:0,turns:turn});
+   Object.assign(s,{turn,revision:s.revision+1,updatedAtMs:now,pending:{},pendingFollowup:{}});
+   tx.set(ref,s);return {round:turn};
+ });
+}
 // Only trusted server construction can enable development dungeons. Never read
 // this flag from query/body/headers or a client-side preference.
 function register(app,{resolve=()=>playerRepository.resolve(),verify=verifyMainIdentity,logger=console,allowHiddenWeaponDungeons=false}={}){
@@ -1218,6 +1338,9 @@ function register(app,{resolve=()=>playerRepository.resolve(),verify=verifyMainI
   app.post('/api/tactical/manuals/upgrade',route((db,uid,req)=>upgradeManual(db,uid,req.body)));
   app.post('/api/tactical/manuals/skills/upgrade',route((db,uid,req)=>upgradeSkill(db,uid,req.body)));
   app.post('/api/tactical/start',route((db,uid,req)=>start(db,uid,req.body,Date.now(),dungeonAccess)));
+  app.post('/api/tactical/moyuan/begin',route((db,uid,req)=>moyuanBegin(db,uid,req.body)));
+  app.post('/api/tactical/moyuan/round',route((db,uid,req)=>moyuanStep(db,uid,req.body)));
+  app.post('/api/tactical/moyuan/complete',route((db,uid,req)=>moyuanStep(db,uid,req.body,true)));
   app.post('/api/tactical/action',route((db,uid,req)=>command(db,uid,req.body)));
   app.post('/api/tactical/loadout',route((db,uid,req)=>switchBattleLoadout(db,uid,req.body)));
   app.post('/api/tactical/answer',route((db,uid,req)=>answer(db,uid,req.body)));
@@ -1226,4 +1349,4 @@ function register(app,{resolve=()=>playerRepository.resolve(),verify=verifyMainI
   app.post('/api/tactical/review-math-issue',route((db,uid,req)=>reviewMathIssue(db,uid,req.body)));
 }
 module.exports=register;
-module.exports.__test={weaponDungeonState,settle,ROOMS,PLAYERS,MANUALS,reviewMathIssue,manualsState,chooseSchool,equipManualSkills,updateLoadout,switchBattleLoadout,upgradeManual,upgradeSkill,refreshWeaponGrowth,applyManualKills,rollManualDrop,roomId,member,snapshot,playerActor,trialProgress,rewardFor,start,state,command,acknowledgeEnemy,prepareQuestion,commitQuestion,commitAdaptiveQuestion,answer,reportQuestion};
+module.exports.__test={moyuanBegin,moyuanStep,weaponDungeonState,settle,ROOMS,PLAYERS,MANUALS,reviewMathIssue,manualsState,chooseSchool,equipManualSkills,updateLoadout,switchBattleLoadout,upgradeManual,upgradeSkill,refreshWeaponGrowth,applyManualKills,rollManualDrop,roomId,member,snapshot,playerActor,trialProgress,rewardFor,start,state,command,acknowledgeEnemy,prepareQuestion,commitQuestion,commitAdaptiveQuestion,answer,reportQuestion};

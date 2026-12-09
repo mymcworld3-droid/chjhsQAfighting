@@ -25,7 +25,49 @@
 
   let initialized = false;
   let lastRealmIndex = 0;
-  let activeFeedback = null;
+  let activeFeedback = null, lastOwner=null, pendingPromotion=null;
+  const playedPromotions=new Set();
+  const taughtFoundation=new Set();
+  let pendingDungeonGuide=null, dungeonGuide=null;
+  const owner=()=>window.getRealmUserUid?.()||null;
+  function blocked(){return !!(document.hidden||window.isXiuxianBattleBusy?.()||window.isSoloCultivationFeedbackActive?.()||document.getElementById('xiuxian-story-layer')||document.getElementById('opportunity-overlay')||document.getElementById('dongtian-overlay')||document.getElementById('newbie-tutorial-layer'));}
+  function summaryMarkup(s){
+    if(!s)return '';
+    const rows=[];
+    if(Number.isFinite(s.scoreBefore)&&Number.isFinite(s.scoreAfter)&&s.scoreBefore!==s.scoreAfter)rows.push('有效修為 '+s.scoreBefore+' → '+s.scoreAfter);
+    if(Number.isFinite(s.reserveBefore)&&Number.isFinite(s.reserveAfter)&&s.reserveBefore!==s.reserveAfter)rows.push('暫存修為 '+s.reserveBefore+' → '+s.reserveAfter);
+    if(Number.isFinite(s.hpBonusDelta)&&s.hpBonusDelta>0)rows.push('境界生命上限加成 +'+s.hpBonusDelta);
+    const unlocks=Array.isArray(s.unlocked)?s.unlocked.filter(n=>['武器副本','魔域','五仙問鼎','每日閉關','問道試煉','武器修煉'].includes(n)):[];
+    return rows.length||unlocks.length?'<div class="realm-breakthrough-results">'+rows.map(v=>'<p>'+escapeHtml(v)+'</p>').join('')+(unlocks.length?'<h3>新玩法解鎖</h3>'+unlocks.map(v=>'<p>'+escapeHtml(v)+'</p>').join(''):'')+'</div>':'';
+  }
+  // Only a confirmed first foundation promotion queues this tutorial.
+  // No ticket is spent and no battle is started by the tutorial itself.
+  function showDungeonGuide(uid){
+    if(uid!==owner()||blocked()||activeFeedback||dungeonGuide||!document.getElementById('page-path')?.classList.contains('active-page'))return;
+    const key='qingyun:weapon-dungeon-guide:v1:'+uid;
+    try{if(localStorage.getItem(key)==='done'){pendingDungeonGuide=null;return;}}catch(_){}
+    if(taughtFoundation.has(uid)){pendingDungeonGuide=null;return;}
+    const panel=document.createElement('div'),previousFocus=document.activeElement;
+    panel.id='foundation-dungeon-guide';
+    panel.className='foundation-dungeon-guide';
+    panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','foundation-guide-title');
+    panel.innerHTML=`<section><small>築基 · 新玩法</small><h2 id="foundation-guide-title">武器副本</h2><p>築基之後，你可以前往秘境尋找更強的武器。</p><ol><li><b>選擇秘境</b><span>從歷練進入尖峰石域；通關後依序解鎖萬獸險域、妖藤密林。</span></li><li><b>挑戰與續戰</b><span>每日補發三張副本券，補發上限五張。收起戰場可續戰。</span></li><li><b>擊敗領主</b><span>擊敗領主即通關，無須清除所有守衛。成功後解鎖下一難度，並有機會取得武器。</span></li><li><b>專屬武器</b><span>尖峰石域掉落劍類、萬獸險域掉落圖騰類、妖藤密林掉落弓類。</span></li></ol><footer><button type="button" data-guide-later>稍後再去</button><button type="button" data-guide-enter>前往武器副本</button></footer></section>`;
+    function dismiss(completed=false,navigate=false){
+      if(dungeonGuide?.panel!==panel)return;
+      dungeonGuide=null;panel.remove();document.removeEventListener('keydown',keys,true);
+      if(completed&&owner()===uid){taughtFoundation.add(uid);pendingDungeonGuide=null;try{localStorage.setItem(key,'done');}catch(_){}}
+      if(previousFocus?.isConnected)previousFocus.focus?.({preventScroll:true});
+      if(navigate&&owner()===uid&&!blocked())void window.openWeaponDungeons?.();
+    }
+    function keys(e){
+      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dismiss(true);}
+      else if(e.key==='Tab'){const buttons=[...panel.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}
+    }
+    dungeonGuide={panel,uid,dismiss};
+    panel.querySelector('[data-guide-later]').onclick=()=>dismiss(true);
+    panel.querySelector('[data-guide-enter]').onclick=()=>{if(owner()===uid&&!blocked()&&typeof window.openWeaponDungeons==='function')dismiss(true,true);};
+    document.body.appendChild(panel);document.addEventListener('keydown',keys,true);panel.querySelector('[data-guide-enter]').focus();
+  }
   const CONTINUE_AFTER_MS = 1000;
   const EXIT_MS = 240;
 
@@ -72,12 +114,13 @@
     }).join('');
   }
 
-  function showBreakthrough(fromIndex, toIndex) {
+  function showBreakthrough(fromIndex, toIndex, summary=null) {
     const from = REALMS[Math.max(0, fromIndex)] || REALMS[0];
     const to = REALMS[Math.max(0, toIndex)] || REALMS[0];
     const major = from.name !== to.name;
     const firstQi = fromIndex === 0 && toIndex === 1;
 
+    dungeonGuide?.dismiss();
     activeFeedback?.dispose();
     globalThis.QAGameAudio?.play(major ? 'grand-reveal' : 'spirit-pulse', { key:'realm:'+fromIndex+':'+toIndex });
     let resolveCompletion;
@@ -107,7 +150,7 @@
         <div class="realm-breakthrough-divider"><span></span><b>◆</b><span></span></div>
         <div class="realm-breakthrough-route">${escapeHtml(from.name)} ${escapeHtml(from.sub)} <i class="fa-solid fa-arrow-right-long"></i> ${escapeHtml(to.name)} ${escapeHtml(to.sub)}</div>
         <p>${firstQi ? '一念明悟，靈氣入體。你的第一步，已刻入仙途。' : major ? '天地共鳴，道途再開。' : '靈台清明，修為更進一境。'}</p>
-        ${major&&to.name==='築基'?'<p>武器副本已解鎖！前往歷練，消耗副本券挑戰尖峰石域或萬獸險域，擊敗領主即可通關並有機會獲得武器。</p>':''}
+        ${summaryMarkup(summary)}
       </section>
       <p id="realm-breakthrough-continue" class="realm-breakthrough-continue" aria-live="polite" aria-hidden="true">按任何地方以繼續</p>
     `;
@@ -184,6 +227,12 @@
   }
 
   function checkRealm() {
+    const uid=owner();
+    if(uid!==lastOwner){activeFeedback?.dispose();dungeonGuide?.dismiss();pendingPromotion=null;pendingDungeonGuide=null;lastOwner=uid;initialized=false;}
+    if(blocked()){if(activeFeedback&&uid)activeFeedback.dispose();dungeonGuide?.dismiss();return;}
+    if(dungeonGuide&&!document.getElementById('page-path')?.classList.contains('active-page'))dungeonGuide.dismiss();
+    if(pendingPromotion&&uid===pendingPromotion.uid&&document.getElementById('page-path')?.classList.contains('active-page')){const p=pendingPromotion;pendingPromotion=null;showBreakthrough(p.from,p.to,p.summary);}
+    if(pendingDungeonGuide===uid&&uid&&!activeFeedback&&!pendingPromotion)showDungeonGuide(uid);
     // 問道收益先完成光球吸收與進度條；保留舊境界，結束後才檢查跨境。
     if (window.isSoloCultivationFeedbackActive?.()) return;
     const value = currentScore();
@@ -199,6 +248,7 @@
     if (currentIndex > lastRealmIndex) {
       const previousIndex = lastRealmIndex;
       lastRealmIndex = currentIndex;
+      if(window.getCurrentUserData?.()?.stats?.realmDungeonGateV1?.manualPromotion&&REALMS[previousIndex].name!==REALMS[currentIndex].name&&previousIndex!==0)return;
       showBreakthrough(previousIndex, currentIndex);
       return;
     }
@@ -206,12 +256,17 @@
     if (currentIndex < lastRealmIndex) lastRealmIndex = currentIndex;
   }
 
-  window.showPathRealmPromotion = (fromId,toId) => {
+  window.showPathRealmPromotion = (fromId,toId,receipt) => {
     const names={'path-qi-five':'煉氣','path-foundation':'築基','path-golden':'金丹','path-nascent':'元嬰','path-spirit':'化神','path-void':'煉虛','path-union':'合體','path-mahayana':'渡劫','path-tribulation':'半仙','path-immortal':'真仙'};
     const from=REALMS.findLastIndex(r=>r.name===names[fromId]),to=REALMS.findIndex(r=>r.name===names[toId]);
-    if(from<0||to<0)return;
+    const uid=owner();
+    if(from<0||to<=from||!uid||receipt?.uid!==uid)return;
+    const key=JSON.stringify([uid,fromId,toId]);if(playedPromotions.has(key))return;
+    playedPromotions.add(key);lastOwner=uid;
+    if(fromId==='path-qi-five'&&toId==='path-foundation'&&receipt.summary?.unlocked?.includes('武器副本'))pendingDungeonGuide=uid;
     loadStyle();initialized=true;lastRealmIndex=realmIndexFor(currentScore()||0);
-    return showBreakthrough(from,to);
+    if(blocked()||!document.getElementById('page-path')?.classList.contains('active-page')){pendingPromotion={uid,from,to,summary:receipt.summary};return;}
+    return showBreakthrough(from,to,receipt.summary);
   };
   window.showFirstQiBreakthrough = async () => {
     await window.waitForSoloCultivationFeedback?.();

@@ -1,0 +1,135 @@
+{
+  "method": "Deterministic scripted heuristic; 18 turn cap; not human playtest",
+  "rulesCommit": "629aaa593d00493df4918181d253e76487ef0d76",
+  "total": {
+    "n": 324,
+    "wins": 311,
+    "losses": 13,
+    "capped": 0,
+    "meanTurns": 4.53,
+    "stuck": 0
+  },
+  "tiers": [
+    {
+      "realm": "築基",
+      "n": 54,
+      "wins": 54,
+      "losses": 0,
+      "meanTurns": 3.15,
+      "stuck": 0
+    },
+    {
+      "realm": "金丹",
+      "n": 54,
+      "wins": 54,
+      "losses": 0,
+      "meanTurns": 3.78,
+      "stuck": 0
+    },
+    {
+      "realm": "元嬰",
+      "n": 54,
+      "wins": 53,
+      "losses": 1,
+      "meanTurns": 4.31,
+      "stuck": 0
+    },
+    {
+      "realm": "化神",
+      "n": 54,
+      "wins": 52,
+      "losses": 2,
+      "meanTurns": 4.78,
+      "stuck": 0
+    },
+    {
+      "realm": "合體",
+      "n": 54,
+      "wins": 53,
+      "losses": 1,
+      "meanTurns": 5.07,
+      "stuck": 0
+    },
+    {
+      "realm": "渡劫",
+      "n": 54,
+      "wins": 45,
+      "losses": 9,
+      "meanTurns": 6.07,
+      "stuck": 0
+    }
+  ],
+  "builds": [
+    {
+      "name": "sword",
+      "n": 108,
+      "wins": 104
+    },
+    {
+      "name": "totem",
+      "n": 108,
+      "wins": 106
+    },
+    {
+      "name": "bow",
+      "n": 108,
+      "wins": 101
+    }
+  ],
+  "profiles": [
+    {
+      "name": "fragile",
+      "n": 108,
+      "wins": 97
+    },
+    {
+      "name": "standard",
+      "n": 108,
+      "wins": 106
+    },
+    {
+      "name": "refined",
+      "n": 108,
+      "wins": 108
+    }
+  ],
+  "strategies": [
+    {
+      "strategy": "direct",
+      "n": 162,
+      "wins": 149
+    },
+    {
+      "strategy": "avoid",
+      "n": 162,
+      "wins": 162
+    }
+  ],
+  "accuracy": [
+    {
+      "accuracy": 0.5,
+      "n": 108,
+      "wins": 102
+    },
+    {
+      "accuracy": 0.75,
+      "n": 108,
+      "wins": 102
+    },
+    {
+      "accuracy": 1,
+      "n": 108,
+      "wins": 107
+    }
+  ],
+  "escapeChecks": {
+    "passed": 360,
+    "total": 360
+  },
+  "limitations": [
+    "High win rates may indicate overly forgiving tuning",
+    "Heuristic uses only two selected skills per weapon family",
+    "No live device or human playtesting",
+    "Not exhaustive reachability proof"
+  ]
+}

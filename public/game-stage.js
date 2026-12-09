@@ -5,14 +5,14 @@
   let state, queued = 0;
   let keyboardEditing = false;
   function sync() {
-    // Mobile virtual keyboards can shrink the CSS viewport enough to flip
-    // the aspect mode. Never refit or rescale the iframe during text editing.
+    // Mobile virtual keyboards can shrink the CSS viewport enough to change
+    // the available height. Keep the layout stable during text editing.
     if (keyboardEditing && state) return;
     const root = document.documentElement;
     const layoutWidth = Math.max(1, Number(root.clientWidth) || Number(window.innerWidth) || 1);
     const layoutHeight = Math.max(1, Number(root.clientHeight) || Number(window.innerHeight) || 1);
     // The dynamic CSS viewport follows Safari's browser bars without following
-    // keyboard/visual-viewport panning. Keep the iframe's logical canvas intact.
+    // keyboard/visual-viewport panning. Use its actual CSS-pixel dimensions.
     const bounds = safeArea.getBoundingClientRect();
     const viewportWidth = Number(bounds.width) || layoutWidth;
     const viewportHeight = Number(bounds.height) || layoutHeight;
@@ -20,7 +20,7 @@
     const safe = key => Math.max(0,parseFloat(inset[key])||0);
     const width = Math.max(1,viewportWidth-safe('paddingLeft')-safe('paddingRight'));
     const height = Math.max(1,viewportHeight-safe('paddingTop')-safe('paddingBottom'));
-    // Fit the page layout; a keyboard or visual-viewport pan does not resize the game.
+    // Fill the safe area; a keyboard or visual-viewport pan does not resize the game.
     const mode = viewportWidth >= viewportHeight ? 'landscape' : 'portrait';
     state = window.QAGameStageRules.fit({width,height,mode,
       left:safe('paddingLeft'),top:safe('paddingTop')});

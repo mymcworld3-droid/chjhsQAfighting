@@ -46,8 +46,8 @@ module.exports=async function({make,db,rooms,assert,path,output}){
     }
     await x.locator(lobby+' [data-sp="start"]:enabled').click();
     for(const v of [x,y]){
-      await v.locator(lobby+' [data-sp="battle-preview"]').click();
       await v.locator(root+' canvas').waitFor();
+      assert.equal(await v.locator(lobby).isVisible(),false,'realtime start enters the battle for both seats');
       await v.waitForFunction(()=>document.querySelector('[data-sp-vital="self"]').textContent.includes('2,000 / 2,000'));
     }
     const a=(await roomStatus('u1')).room,b=(await roomStatus('u2')).room;
@@ -81,7 +81,10 @@ module.exports=async function({make,db,rooms,assert,path,output}){
       await v.locator(lobby+' [data-sp-tab="history"]').click();
       await v.locator(lobby+' [data-sp-outcome="'+outcome+'"]').waitFor();
     }
-    assert.deepEqual([...db.records].filter(([k])=>!k.startsWith('sparring')),permanent);
+    const analytics=[...db.records].filter(([k])=>k.startsWith('playerAnalyticsEvents/'));
+    assert.equal(analytics.length,2,'one verified battle event per participant');
+    assert.deepEqual(analytics.map(([,e])=>[e.uid,e.type,e.mode,e.outcome]).sort(),[['u1','verified_battle','sparring','win'],['u2','verified_battle','sparring','loss']]);
+    assert.deepEqual([...db.records].filter(([k])=>!k.startsWith('sparring')&&!k.startsWith('playerAnalyticsEvents/')),permanent);
     console.log('B20 zero-score no-weapon novice preview: lobby, join, ready, combat, win/loss, return and history passed on two mobile orientations');
   }finally{
     await x.page.context().close();await y.page.context().close();

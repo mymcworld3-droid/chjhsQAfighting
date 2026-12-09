@@ -51,6 +51,7 @@ function fakeDb(initialUser) {
         const pending=new Map();let writing=false;
         const tx={get:async target=>{assert.equal(writing,false,'all reads precede writes');return snap(target);},
           create(target,value){writing=true;if(docs.has(target.key)||pending.has(target.key))throw Error('already-exists');pending.set(target.key,structuredClone(value));},
+          set(target,value){writing=true;pending.set(target.key,structuredClone(value));},
           update(target,value){writing=true;pending.set(target.key,{...structuredClone(docs.get(target.key)),...structuredClone(value)});}};
         const result=await worker(tx);for(const [key,value] of pending)docs.set(key,value);return result;
       });queue=job.catch(()=>{});return job;
@@ -91,6 +92,8 @@ test('raid reward grants three material rolls plus refinement seals exactly once
   const second = await api.awardRaidReward(db, 'u1', 'room_12345678', validation, { fieldValue });
   assert.equal(second.status, 'duplicate');
   assert.deepEqual(db.docs.get('users/u1').materialSystem.inventory,before);
+  const analytics=[...db.docs].filter(([k])=>k.startsWith('playerAnalyticsEvents/')).map(([,v])=>v);
+  assert.equal(analytics.length,1);assert.equal(analytics[0].amounts.materials,Object.values(first.rewards).reduce((a,b)=>a+b,0));assert.equal(analytics[0].uid,undefined);
 });
 
 test('raid reward API is registered and client claims through settlement repository', () => {

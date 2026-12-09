@@ -237,24 +237,86 @@
   0%,100%{filter:drop-shadow(0 0 2px #e7b95a66) drop-shadow(0 0 4px #f2cc7555)}
   50%{filter:drop-shadow(0 0 5px #ffdc8ddd) drop-shadow(0 0 12px #e6b34dbb)}
 }
-html.qa-realm-promotion-ready #bottom-nav [data-target="page-home"],
-html.qa-realm-promotion-ready [data-home-action="path"],
-html.qa-realm-promotion-ready #bottom-nav [data-target="page-path"]{
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready #bottom-nav [data-target="page-home"],
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready [data-home-action="path"],
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready #bottom-nav [data-target="page-path"]{
   animation:qa-realm-promotion-gold 1.7s ease-in-out infinite;
   outline:1px solid #e6bd70;outline-offset:-3px;
 }
-html.qa-realm-promotion-ready #bottom-nav :is([data-target="page-home"],[data-target="page-path"]) :is(i,span),
-html.qa-realm-promotion-ready [data-home-action="path"] :is(i,span){
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready #bottom-nav :is([data-target="page-home"],[data-target="page-path"]) :is(i,span),
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready [data-home-action="path"] :is(i,span){
   color:#ffe0a0!important;text-shadow:0 0 8px #c9974288;
 }
-#page-path .path-promotion button.path-promotion-ready:not(:disabled){
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) #page-path .path-promotion button.path-promotion-ready:not(:disabled){
   animation:qa-realm-promotion-gold 1.7s ease-in-out infinite;
   outline:1px solid #ffedbd;outline-offset:2px;
 }
 @media(prefers-reduced-motion:reduce){
-  html.qa-realm-promotion-ready #bottom-nav :is([data-target="page-home"],[data-target="page-path"]),
-  html.qa-realm-promotion-ready [data-home-action="path"],
-  #page-path .path-promotion button.path-promotion-ready:not(:disabled){
+  html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready #bottom-nav :is([data-target="page-home"],[data-target="page-path"]),
+  html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready [data-home-action="path"],
+  html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) #page-path .path-promotion button.path-promotion-ready:not(:disabled){
     animation:none;filter:drop-shadow(0 0 5px #e6bd70aa);
   }
+}
+
+/* Stage 3: reuse the existing progress row and home shortcut. */
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-capped [data-home-action="path"],html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-capped #bottom-nav [data-target="page-path"]{outline:1px solid #bc965b;outline-offset:-3px}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-capped [data-home-action="path"] :is(i,span){color:#dcb477!important}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-capped [data-home-action="path"]::after,html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready [data-home-action="path"]::after{position:absolute;inset:auto 4px 3px auto;line-height:1;font-size:12px;font-weight:800;color:#ffde96;pointer-events:none;content:"!"}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))).qa-realm-promotion-ready [data-home-action="path"]::after{content:"↑"}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) body #page-home #xiuxian-panel:is([data-realm-guidance="capped"],[data-realm-guidance="ready"]) :is(#xiuxian-progress-label,#xiuxian-next){color:#f4d28d!important;font-size:clamp(11px,2.8vw,13px)!important;white-space:nowrap;letter-spacing:0}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) body #page-home #xiuxian-panel #xiuxian-next[role="button"]{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) body #page-home #xiuxian-panel #xiuxian-next[role="button"]:focus-visible{outline:2px solid #f6dca4;outline-offset:2px}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) body #page-home #xiuxian-panel[data-realm-guidance="capped"] .xiuxian-bar>#xiuxian-progress{background:linear-gradient(90deg,#8c652f,#d9ac64)!important}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]))) body #page-home #xiuxian-panel[data-realm-guidance="ready"] .xiuxian-bar>#xiuxian-progress{background:linear-gradient(90deg,#b68a3e,#ffe6a0,#d7ae59)!important;animation:qa-realm-bar-breathe 2s ease-in-out infinite}
+@keyframes qa-realm-bar-breathe{0%,100%{opacity:.82}50%{opacity:1}}
+html:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden])) #xiuxian-panel:is([data-realm-guidance="capped"],[data-realm-guidance="ready"],[data-realm-guidance="promoting"]) :is(#xiuxian-progress-label,#xiuxian-next),html:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden])) #home-path-ready-dot{visibility:hidden!important;pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){#page-home #xiuxian-panel #xiuxian-progress{animation:none!important}}
+
+/* Stage 5: lightweight marks on existing controls. No new homepage panel.
+   Task destination is authoritative; there is no particular dungeon/difficulty
+   requirement for the lifetime clear tasks, so only the category is marked. */
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]),#opportunity-overlay,#dongtian-overlay,#realm-breakthrough-feedback,[data-qy-celebration="weapon"],#newbie-tutorial-layer,#dungeon-map-view:not([hidden])))[data-realm-task-routes~="solo"] #btn-home-free-quiz:not(:disabled)::before,
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]),#opportunity-overlay,#dongtian-overlay,#realm-breakthrough-feedback,[data-qy-celebration="weapon"],#newbie-tutorial-layer,#dungeon-map-view:not([hidden])))[data-realm-task-routes~="trial"] #btn-home-start:not(:disabled) .font-sci::after,
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]),#opportunity-overlay,#dongtian-overlay,#realm-breakthrough-feedback,[data-qy-celebration="weapon"],#newbie-tutorial-layer,#dungeon-map-view:not([hidden])))[data-realm-task-routes~="weaponDungeon"] #gameplay-weapon-dungeon-entry:not([aria-disabled="true"]) strong::after,
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]),#opportunity-overlay,#dongtian-overlay,#realm-breakthrough-feedback,[data-qy-celebration="weapon"],#newbie-tutorial-layer,#dungeon-map-view:not([hidden])))[data-realm-task-routes~="weaponDungeon"] #gameplay-dungeon-atlas .gameplay-atlas-heading:has(+.wd-atlas-scroll,+.gameplay-atlas-sites [data-atlas-dungeon]) h3::after{
+  content:"◇ 仙道任務";display:inline-block;margin-inline-start:5px;font:700 10px/1.2 system-ui,sans-serif;color:#d5ad6e;white-space:nowrap;vertical-align:middle
+}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]),#opportunity-overlay,#dongtian-overlay,#realm-breakthrough-feedback,[data-qy-celebration="weapon"],#newbie-tutorial-layer,#dungeon-map-view:not([hidden])))[data-realm-task-routes~="trial"] #btn-home-start:not(:disabled) .font-sci::after{color:#594019;background:#fff2ca88;border-radius:3px;padding:2px 3px}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]),#opportunity-overlay,#dongtian-overlay,#realm-breakthrough-feedback,[data-qy-celebration="weapon"],#newbie-tutorial-layer,#dungeon-map-view:not([hidden])))[data-realm-task-routes~="solo"] #btn-home-free-quiz:not(:disabled)::before{margin-inline:0 5px}
+html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:not([hidden]),#page-quiz.active-page,#battle-result-overlay:not([hidden]),#opportunity-overlay,#dongtian-overlay,#realm-breakthrough-feedback,[data-qy-celebration="weapon"],#newbie-tutorial-layer,#dungeon-map-view:not([hidden])))[data-realm-task-routes~="weaponTraining"] #nav-training:not(:disabled) .training-nav-orb::after{
+  content:"◇";position:absolute;right:-3px;top:-3px;font:900 12px/1 system-ui;color:#efcb83;pointer-events:none
+}
+.path-task[data-path-task]:focus-within{outline:2px solid #a4824d;outline-offset:-2px}
+
+.path-task-jump{min-height:36px;white-space:normal;font-size:12px;border:1px solid #9d8255;border-radius:5px;padding:5px 8px;background:#fbefd6;color:#624823}
+
+/* Realm emblems only. Landscape: vertical rail; portrait: horizontal rail. */
+#page-path .path-journey{display:grid;grid-template-columns:clamp(76px,12%,112px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(8px,1.5vw,16px);overflow:hidden}
+#page-path .path-stage-rail.path-realm-rail{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:7px 5px;overscroll-behavior:contain;align-self:stretch}
+#page-path .path-realm-rail .path-stage-node{width:100%;min-height:70px;flex:none;align-self:center;gap:3px;padding:3px 0;outline-offset:-1px;align-content:center}
+#page-path .path-realm-rail .path-stage-node:not(:last-child)::after{top:100%;left:50%;width:0;height:14px;border:0;border-left:2px dashed #b79a6b;background:none}
+#page-path .path-realm-rail .path-stage-node small{font-size:10px;font-weight:500;color:#d4bc91}
+#page-path .path-realm-rail .path-stage-node[aria-current="step"]{box-shadow:inset 0 0 16px #e2bb6938;color:#ffe1a1}
+#page-path .path-stage-detail{display:grid;grid-column:2;grid-row:1;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);min-height:0;min-width:0;overflow:hidden;position:static;align-self:stretch;gap:12px}
+#page-path .path-stage-summary{grid-column:1;grid-row:1;overflow-y:auto;justify-content:flex-start;min-height:0}
+#page-path .path-stage-tasks{grid-column:2;grid-row:1;overflow-y:auto;min-height:0;overscroll-behavior:contain}
+#page-path .path-promotion-checks{display:grid;gap:4px}
+#page-path .path-promotion-checks button{text-align:left;font-size:12px}
+#page-path .path-promotion button[data-path-promote]{min-height:44px}
+#page-path .path-task-action{min-height:40px;white-space:normal}
+#page-path .path-task-state{font-size:10px;font-weight:500;color:#755637}
+#page-path .path-current-jump{font:inherit;font-size:12px;color:#ffe2a3;background:#493723;border:1px solid #977348;border-radius:5px;padding:6px;cursor:pointer}
+@media(orientation:portrait){
+ #page-path .path-journey{grid-template-columns:minmax(0,1fr);grid-template-rows:100px minmax(0,1fr)}
+ #page-path .path-stage-rail.path-realm-rail{grid-column:1;grid-row:1;flex-direction:row;align-items:center;gap:18px;overflow-x:auto;overflow-y:hidden;padding:5px 8px}
+ #page-path .path-realm-rail .path-stage-node{width:76px;min-height:74px}
+ #page-path .path-realm-rail .path-stage-node:not(:last-child)::after{top:50%;left:100%;height:0;width:18px;border:0;border-top:2px dashed #b79a6b}
+ #page-path .path-stage-detail{grid-column:1;grid-row:2;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;gap:10px}
+ #page-path .path-stage-summary{flex:none;overflow:visible}
+ #page-path .path-stage-tasks{flex:none;overflow:visible}
+}
+@media(orientation:landscape) and (max-height:450px){
+ #page-path .path-realm-rail .path-stage-node{min-height:64px}
+ #page-path .path-realm-rail .path-emblem{width:34px}
 }

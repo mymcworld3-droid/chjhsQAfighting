@@ -6,6 +6,8 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const aiRouter = require('./ai-router');
+const ReadingScope=require('./public/cultivation/reading-scope.js');
+const ReadingPractice=require('./reading-practice.cjs').createService(aiRouter);
 const { createAIQuestionBank } = require('./ai-question-bank.cjs');
 const { createTacticalBankPrewarmer } = require('./tactical-bank-prewarm.cjs');
 const { QUESTION_FORMS, createQuizTaskPlan } = require('./quiz-generation-tasks.cjs');
@@ -70,6 +72,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(cors());
+app.use('/api',require('./system-analytics.cjs').middleware);
 app.use(express.json({ limit: '20mb' }));
 // Serve a standalone maintenance screen for page navigations before game HTML/scripts
 // are served. Do not interfere with the administrator migration API.
@@ -197,6 +200,7 @@ app.post('/api/analyze-subjects', async (req, res) => {
 // API: 題目旁的問道助手
 // ==========================================
 app.post('/api/question-helper', async (req, res) => {
+    if(typeof res.once==='function')require('./learning-analytics.cjs').observe(req,res,'helper',()=>playerRepository.resolve().db);
     try {
         const question = VisualEngine.transportText(req.body?.question,3000);
         const userMessage = String(req.body?.message || '').trim().slice(0, 600);
@@ -623,7 +627,7 @@ async function generateQuiz(req, res) {
                 const q=await require('./adaptive-learning-engine-beta-game-bridge.cjs').prepare(db,uid,req,tacticalContext);
                 return res.json({tacticalQuestion:await (tacticalProvider||tacticalCombat).commitAdaptiveQuestion(db,uid,tacticalContext,q),provider:'adaptive-beta'});
             }
-            if (tacticalContext.pending) return res.json({tacticalQuestion:tacticalContext.pending});
+            if (tacticalContext.pending) {req.__learningSource=tacticalContext.analyticsSource||'pending';return res.json({tacticalQuestion:tacticalContext.pending});}
             if (tacticalContext.bankSource) {
                 // The player selected 使用題庫: serve a real question from that
                 // authorized file/folder, not an unrelated AI-generated one.
@@ -814,6 +818,41 @@ async function generateQuiz(req, res) {
         }
     }
     const sharedSparringQuestion=sparringMode&&tacticalContext?.sharedQuestion===true;
+    // Reading is an ordinary signed practice question, not a textbook concept
+    // or a special literacy/correction/extension task. Bank and adaptive-beta
+    // tickets have already followed their own authoritative selection routes.
+    const regularSolo=!quizMode||quizMode==='solo';
+    const readingSubject=ReadingScope.subject(subject);
+    if(readingSubject&&!correction&&!req.body?.soloExtension&&(regularSolo||tacticalMode||dungeonMode||towerMode)){
+        try{
+            let exclusions=[...(tacticalContext?.sharedExclusions||[])];
+            const unit=(tacticalContext||dungeonContext||towerContext)?.adaptiveScope||req.body?.adaptiveScope;
+            if(unit&&!sharedSparringQuestion){
+                const identity=(tacticalContext||dungeonContext||towerContext)?.uid||await verifyMainIdentity(req);
+                if(regularSolo)soloIdentity=identity;
+                const snap=await playerRepository.resolve().db.collection('users').doc(identity).get(),user=snap.data()||{};
+                const canonical=ReadingScope.unit(readingSubject,level);
+                const matches=(user.gameSettings?.focusedUnits||[]).filter(u=>ReadingScope.normalizeUnits([u],user.profile?.educationLevel)[0]?.path===canonical.path);
+                if(regularSolo&&(user.gameSettings?.sourceMode!=='focused'||!matches.length))throw Object.assign(Error('閱讀年級不在已儲存的學習範圍內'),{status:409});
+                exclusions.push(...matches.flatMap(u=>QuizScopeExclusions.activeRules(user,u)));
+            }
+            const rows=await ReadingPractice.pick({subject:readingSubject,level,difficulty,
+                history:(Array.isArray(avoidQuestions)?avoidQuestions:[]).slice(-80),historyMeta:(Array.isArray(avoidQuestionMeta)?avoidQuestionMeta:[]).slice(-80),
+                exclusions:[...new Set(exclusions)].sort(),slot:tacticalContext?.batchSlot||dungeonContext?.slot||0,group:regularSolo});
+            const parsed=rows[0];difficulty=parsed.difficulty;
+            if(tacticalMode)return res.json({tacticalQuestion:await (tacticalProvider||tacticalCombat).commitQuestion(tacticalContext.db,tacticalContext.uid,tacticalContext,parsed),provider:'reading-practice'});
+            if(dungeonMode)return res.json({dungeonQuestion:await dungeonQuiz.commitQuestion(dungeonContext.db,dungeonContext.uid,dungeonContext,parsed),provider:'reading-practice'});
+            if(towerMode)return res.json({towerQuestion:await trialTower.commitQuestion(towerContext.db,towerContext.uid,towerContext,parsed),provider:'reading-practice'});
+            // Each member of a set carries a separately signed answer receipt.
+            // Unauthenticated legacy clients still get only the ordinary response.
+            const readingFollowups=[];
+            try{
+                soloIdentity ||= await verifyMainIdentity(req);
+                for(const q of rows.slice(1))readingFollowups.push({text:JSON.stringify(q),soloProof:soloQuestionReceipt.issue(soloIdentity,q,{difficulty:q.difficulty})});
+            }catch(_){}
+            return soloResponse(parsed,{provider:'reading-practice',readingFollowups});
+        }catch(error){return res.status(error.status||503).json({error:error.status?error.message:'閱讀題組暫時無法準備，請稍後重試。'});}
+    }
     if(towerMode&&towerContext.adaptiveScope){
         try{
             adaptiveContext=await adaptiveLearning.prepare(req,{adaptiveScope:towerContext.adaptiveScope,adaptiveConceptId:towerContext.adaptiveConceptId||''});
@@ -1206,6 +1245,7 @@ async function generateQuiz(req, res) {
                 const bankResult = await aiQuestionBank.find(
                     bankTarget, previousQuestions, (q, old) => isTooSimilarQuestion(q, [old]));
                 if (bankResult.question && await eligibleBankCandidate(bankResult.question, bankTarget)) {
+                    req.__learningSource='ai-bank';
                     const bankQuestion = {...bankResult.question};
                     if (adaptiveContext) {
                         const f = adaptiveContext.target(0);
@@ -1262,6 +1302,7 @@ async function generateQuiz(req, res) {
             // Every generated candidate still undergoes the SAME server-side
             // TeX, quality, answer consistency, and duplicate validation below.
             const saved = attempts === 0 ? (adaptiveContext?quizSparePool.takeMatching(spareKey,validateCandidate,data=>adaptiveContext.decision.targets.findIndex(f=>f.id===data.adaptive_facet_id&&f.difficulty===data.adaptive_difficulty)):quizSparePool.take(spareKey, validateCandidate)) : null;
+            req.__learningSource=saved?'spare':'generated';
             const routed = saved || await aiRouter.generateJSON(prompt, {
                 task:'quiz-generate',
                 thinkingLevelForAttempt:index=>{
@@ -1484,6 +1525,7 @@ async function generateQuiz(req, res) {
     }
 }
 app.post('/api/generate-quiz', (req, res) => {
+    require('./learning-analytics.cjs').observe(req,res,'generation',()=>playerRepository.resolve().db);
     return generateQuiz(req, res).catch(error => {
         console.error('[Quiz generation] unexpected failure:', error.code || error.message);
         if (!res.headersSent) return res.status(503).json({

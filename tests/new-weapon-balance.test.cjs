@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const M=require('../public/cultivation/manual-rules.js'),D=require('../public/cultivation/new-weapon-drafts.js'),R=require('../public/cultivation/tactical-rules.js'),P=require('../public/cultivation/tactical-power-rules.js');
-const books=[...new Map([...M.BOOKS,...D.BOOKS].map(b=>[b.id,b])).values()];
+const books=[...new Map([...M.BOOKS.filter(b=>b.school!=='bow'),...D.BOOKS].map(b=>[b.id,b])).values()];
 const tiers=['煉氣','築基','金丹'],attack=200;
 test('twelve weapons keep tier base damage and stamina efficiency at equal development',()=>{
  assert.equal(books.length,12);

@@ -15,9 +15,12 @@ import { manualXpDelta, renderManualXpToast, renderManualXpProgress, renderManua
 import {manualBattleEarnings,renderManualEarningsSummary} from './tactical-manual-recap.js';
 import {manualAnticipation,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 // The trial's original shared manual catalog, animation timing and VFX.
+import './bow-weapon-catalog.js';
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import './weapon-effects.js?v=20261202-time-straight-v1';
 import './weapon-geometry.js';
+import './bow-weapon-rules.js';
+import './bow-weapon-effects.js';
 import './prism-weapon-rules.js';
 import './bell-weapon-rules.js?v=20261129-skill-balance-v2';
 import './new-weapon-drafts.js';
@@ -1000,7 +1003,8 @@ class DungeonMapView{
         id:'flight-summon',name:'移動飛劍',kind:'flying-sword'}:null);
     if(!skill)return;
     const target=requestedTarget||this.targetFor(skill);
-    const first=skill.kind==='weave-thread'?(requestedFirst||this.weaveSelection?.first||null):null;
+    const first=skill.kind==='weave-thread'||skill.side?(requestedFirst||this.weaveSelection?.first||null):null;
+    if(skill.side&&!first){this.skillAlert('請先選擇目標及橫移方向');return;}
     if(skill.kind==='weave-thread'&&!first){this.skillAlert('請先選擇牽絲的兩個端點');return;}
     if(!target){this.skillAlert('請先選擇同一直線上的目標，或空白地格');return;}
     if(this.skillPending){
@@ -1023,7 +1027,7 @@ class DungeonMapView{
       const response=await castDungeonSkill(roomId,skillId,target,seq,moveSword,first);
       if(!this.isCurrent()||this.seq!==token||this.roomId!==roomId)return;
       if(response?.room){
-        if(skill.kind==='weave-thread'){this.weaveSelection=null;this.aimTile=null;}
+        if(skill.kind==='weave-thread'||skill.side){this.weaveSelection=null;this.aimTile=null;}
         this.updateRoom(response.room);
         committed=true;
         window.dispatchEvent(new CustomEvent('xiuxian:dungeon-room-state',{
@@ -1262,6 +1266,19 @@ class DungeonMapView{
     if(this.room?.members?.[this.uid]&&
         this.weaponWheelSlot>=0&&this.wheelMode!=='attack'){
       this.actionFeedback('請先選擇武器內圈的技能');return;
+    }
+    if(this.wheelMode==='attack'&&this.selectedSkillId==='bow-star-side'){
+      this.updateRangePlan();const p={x,y},key=q=>q.x+','+q.y;
+      if(this.weaveSelection?.choosing){
+        const target=this.weaveSelection;
+        if(this.skillPreview?.byPair?.[key(p)+'|'+key(target)]){
+          this.weaveSelection=null;this.aimTile={x:target.x,y:target.y};
+          void this.cast('bow-star-side',this.aimTile,false,p);return;
+        }
+      }
+      if(this.skillPreview?.byAim?.[key(p)]){this.weaveSelection={...p,choosing:true};this.aimTile=p;this.actionFeedback('選擇目標左側或右側相鄰地格');this.drawSoon();}
+      else this.actionFeedback('請選擇合法射擊目標及橫移方向');
+      return;
     }
     if(this.wheelMode==='attack'&&this.selectedSkillId==='weave-thread'){
       this.updateRangePlan();
@@ -1753,6 +1770,12 @@ class DungeonMapView{
         this.enemyReactionScenes.delete(this.enemyReactionScenes.keys().next().value);
     }
     this.room=room;
+    if(this.canvas){
+      // Latest confirmed input and bounded queued visual keys help isolate a lost stream from a stalled painter.
+      this.canvas.dataset.roomRevision=String(room.revision);
+      this.canvas.dataset.skillReceipts=JSON.stringify(Object.entries(room.members||{}).map(([uid,m])=>[uid,m.lastSkill?.seq||0,m.lastSkill?.skillId||'']));
+      this.canvas.dataset.queuedVisuals=JSON.stringify([...this.visualScenes.keys()]);
+    }
     if(room.status==='assembled'){
       this.ensureCharacterSprites(room);
       void globalThis.QAContextualAssets?.warmImages(
@@ -2158,7 +2181,17 @@ class DungeonMapView{
     const reduceMotion=typeof window!=='undefined'&&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let travelActive=false,heroTravelActive=false;
-    const authored=[...this.visualScenes.values()].map(e=>({...e.scene,started:e.startedAt}));
+    // Keep the actual authored bow impact visible under WebKit frame stalls.
+    // Shift only the presentation clock, never the authoritative world clock.
+    const entries=[...this.visualScenes.values()];
+    const authored=entries.map(e=>({...e.scene,started:e.startedAt,visualFrameAt:e.visualFrameAt}));
+    if(!reduceMotion){
+      A?.preserveRealtimeFrames?.(authored,now);
+      for(let i=0;i<entries.length;i++){
+        entries[i].startedAt=authored[i].started;
+        entries[i].visualFrameAt=authored[i].visualFrameAt;
+      }
+    }
     const visualActor=(actor,key)=>{
       const uid=actor.uid||actor.id;
       if(!reduceMotion){
@@ -2257,6 +2290,7 @@ class DungeonMapView{
     const paintEffects=(context,view,above)=>{
       const renderer=globalThis.QATacticalSkillEffects;
       if(!above)for(const crater of craters){if(crater.rays)W?.drawTimeScars?.(context,crater,view);else W?.drawMeteorCrater?.(context,crater,view);}
+      if(!above)globalThis.QABowEffects?.drawZones(context,this.room?.bowState,[...visualMembers.map(m=>({uid:m.uid,...m.position,hp:m.battleHealth})),...this.creatures().map(e=>({uid:e.id,...e.position,hp:e.battleHealth}))],{...view,width:m.width,height:m.height},now,reduceMotion);
       if(!above)globalThis.QAWeaponEffects?.drawObjects(context,this.room?.weaponObjects,visualMembers.map(m=>({uid:m.uid,...m.position})),{...view,width:m.width,height:m.height},now,{reduced:reduceMotion,coreEffects:W?.coreEffectTiles?.(scenes.map(q=>q.scene))||[],blocked:p=>m.tiles[p.y*m.width+p.x]===0,summoningOwners:scenes.filter(q=>q.scene.skill==='mirror-summon').map(q=>q.scene.actor),timeBirths:scenes.flatMap(q=>q.scene.weaponTimeline?.segments.filter(s=>s.timeBirth).map(s=>({uid:q.scene.actor,...(s.timeBirthAt||s.origin)}))||[])});
       for(const {scene,p} of scenes){
         try{

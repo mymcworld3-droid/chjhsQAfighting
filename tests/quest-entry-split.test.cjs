@@ -7,7 +7,7 @@ test('仙道 and regular tasks use separate entry views and preserve atlas acces
   assert.match(read('public/index.html'),/data-home-action="path" aria-label="仙道"[^>]*>.*<span>仙道<\/span>/);
   assert.match(read('public/cultivation/home-wireframe.js'),/case 'path':return window.openCultivationPathQuests/);
   assert.match(ui,/entry.addEventListener\('click', \(\) => openView\('tasks'\)\)/);
-  assert.match(ui,/window.openCultivationPathQuests = \(\) => openView\('path'\)/);
+  assert.match(ui,/window.openCultivationPathQuests = taskId => openView\('path',taskId\)/);
   assert.match(ui,/\$\('quest-tab-path'\)\.hidden = !pathMode/);
   assert.match(ui,/\$\('quest-tab-daily'\)\.hidden = pathMode/);
   assert.match(ui,/\$\('quest-tab-weekly'\)\.hidden = pathMode/);
@@ -29,14 +29,18 @@ test('realm summary shows unlocks directly below the stage status without duplic
  assert.match(ui,/class="path-stage-status[^\n]*\n\s*<div class="path-unlocks">/);
 });
 
-test('portrait uses one shared scroll area for the realm rail and detail while landscape retains three columns',()=>{
+test('portrait realm rail scrolls horizontally, landscape scrolls vertically, detail remains reachable',()=>{
  const css=read('public/styles/quest-system.css');
  assert.match(ui,/class="path-stage-detail"/);
- assert.match(css,/\.path-stage-detail\{display:contents\}/);
- assert.match(css,/#page-path \.path-journey\{\s*grid-template-rows:auto;[^}]*overflow-y:auto/);
- assert.match(css,/#page-path \.path-stage-rail\{grid-column:1;grid-row:1;overflow:visible/);
- assert.match(css,/#page-path \.path-stage-tasks\{overflow:visible/);
- assert.match(ui,/journey\.scrollTop=sharedScroll/);
+ assert.doesNotMatch(ui,/class="path-island"|path-island-map/);
+ assert.match(ui,/\$\{badge\(g\)\}<span>/);
+ assert.match(css,/\.path-stage-rail\.path-realm-rail\{[^}]*flex-direction:column;[^}]*overflow-y:auto;overflow-x:hidden/);
+ assert.match(css,/\.path-stage-rail\.path-realm-rail\{[^}]*flex-direction:row;[^}]*overflow-x:auto;overflow-y:hidden/);
+ assert.match(css,/\.path-stage-detail\{[^}]*display:flex;flex-direction:column;overflow-y:auto/);
+ assert.match(ui,/rail\.scrollLeft\+=a\.left-b\.left/);
+ assert.match(ui,/rail\.scrollTop\+=a\.top-b\.top/);
+ assert.match(ui,/data-path-current/);
+ assert.match(ui,/aria-current="step"/);
 });
 
 test('path title, atlas and refresh share one heading row without a stray tab count',()=>{
@@ -50,7 +54,7 @@ test('path title, atlas and refresh share one heading row without a stray tab co
 test('task and home progress claims show queued modals only for confirmed server awards',async()=>{
  const vm=require('node:vm');
  const reward={gold:120,weaponDungeonTicket:1},serverReward={gold:80,weaponDungeonTicket:1};
- async function run(kind,{awarded=true,fail=false,stale=false,home=false,supplemental=false}={}){
+ async function run(kind,{awarded=true,fail=false,stale=false,epochChanged=false,home=false,supplemental=false}={}){
   let uid='u1',resolveRequest;
   const calls=[],data={stats:{gold:7,totalScore:0}};
   const q={id:'mission',title:'初戰靈獸',claimable:true,complete:true,reward,supplemental};
@@ -59,7 +63,8 @@ test('task and home progress claims show queued modals only for confirmed server
   const context=vm.createContext({
    busy:false,snapshot,serverSnapshot:snapshot,pendingClaims:pending,
    claimKey:(k,q,p)=>JSON.stringify([k,q.id,p,!!q.supplemental]),
-   projectClaims(){},dirty:false,loadError:'',applyingReward:false,
+   projectClaims(){},dirty:false,loadError:'',applyingReward:false,revision:0,accountEpoch:0,confirmedRevision:0,
+   acceptSnapshot(value,revision){context.serverSnapshot=value;context.confirmedRevision=revision;},
    reconcileAccount:()=>uid,getMainUser:()=>({uid}),
    render(){},visible:()=>false,refresh(){},pathVisible:()=>!home&&kind==='path',
    status:(...args)=>calls.push(['status',...args]),rewardText:r=>String(r.gold),
@@ -67,7 +72,7 @@ test('task and home progress claims show queued modals only for confirmed server
    window:{XianxiaQuestRules:{dateKey:()=>snapshot.date,weekKey:()=>snapshot.weeklyKey},
      getCurrentUserData:()=>data,dispatchEvent(){}},
    CustomEvent:class{},console,
-   request:(path,body)=>{calls.push(['request',path,body]);return new Promise((resolve,reject)=>{resolveRequest=()=>{if(stale)uid='u2';if(fail)reject(Error('未入帳'));else resolve({awarded,reward:awarded?serverReward:null,balances:{gold:87,totalScore:0},materials:{},quests:snapshot});};});},
+   request:(path,body)=>{calls.push(['request',path,body]);return new Promise((resolve,reject)=>{resolveRequest=()=>{if(stale)uid='u2';if(epochChanged)context.accountEpoch+=2;if(fail)reject(Error('未入帳'));else resolve({awarded,reward:awarded?serverReward:null,balances:{gold:87,totalScore:0},materials:{},quests:snapshot});};});},
    QARewardPresentation:{showQueued:options=>{calls.push(['modal',options]);return true;},celebrate:options=>calls.push(['sound',options])}
   });
   const begin=ui.indexOf('  function claim(q, kind)'),end=ui.indexOf('  function go(',begin);
@@ -94,10 +99,10 @@ test('task and home progress claims show queued modals only for confirmed server
   assert.equal(calls.some(c=>c[0]==='sound'),false);
   assert.equal(calls.some(c=>c[0]==='status'&&c[4]==='claimed'),true);
  }
- for(const opt of [{awarded:false},{fail:true},{stale:true}]){
+ for(const opt of [{awarded:false},{fail:true},{stale:true},{epochChanged:true}]){
   const {calls,data}=await run('path',opt);
   assert.equal(calls.some(c=>['modal','inline','sound'].includes(c[0])),false);
-  if(opt.fail||opt.stale)assert.equal(data.stats.gold,7);
+  if(opt.fail||opt.stale||opt.epochChanged)assert.equal(data.stats.gold,7);
   if(opt.fail)assert.equal(calls.at(-1)[4],'unconfirmed');
  }
  for(const kind of ['daily','commission','weekly']){

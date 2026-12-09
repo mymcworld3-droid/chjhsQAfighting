@@ -17,13 +17,13 @@ function fixture() {
     return elements.get(id);
   } };
   const ctx = vm.createContext({ document, getMainUser: () => user,
-    window: { XianxiaQuestRules: { dateKey: () => day, weekKey: () => week } },
+    window: { QARealmGuidance: require('../public/cultivation/realm-guidance.js'), XianxiaQuestRules: { dateKey: () => day, weekKey: () => week } },
     authenticatedMainFetch() { throw Error('rendering must never fetch'); } });
   vm.runInContext(source.slice(source.indexOf('  let snapshot'), source.indexOf('  function mount()')) + `
     this.load = value => { snapshot = value; account = 'u1'; };
     this.setBusy = value => { busy = value; };
     this.setPromotion = value => { promoting=value; };
-    this.setServer = value => { serverSnapshot=value; };\n    this.claimKey = claimKey;
+    this.setServer = value => { serverSnapshot=value; confirmedRevision=revision; };\n    this.markStale = () => { revision+=1; };\n    this.claimKey = claimKey;
   `, ctx);
   const meter={hidden:true,max:1,value:0};
   document.getElementById('quest-spotlight').querySelector=selector=>selector==='.home-v2-quest-meter'?meter:null;
@@ -164,7 +164,7 @@ test('a later ready path task is recommended even if the first task is incomplet
 test('promotion glow requires a current-account confirmed ready state and stops after settlement',()=>{
  const {ctx,data,rootClasses,user}=fixture();
  const flag='qa-realm-promotion-ready';
- data.realmGate={next:{ready:true}};
+ data.pathRows=[];data.realmGate={currentId:'path-qi-five',earned:20,reserve:1,next:{id:'path-foundation',realm:'築基',score:20,missingTasks:[],needsSeat:false,ready:true}};
  ctx.syncQuestIndicator();
  assert.equal(rootClasses.has(flag),false,'optimistic data cannot enable glow');
  ctx.setServer(data);ctx.syncQuestIndicator();
@@ -173,7 +173,8 @@ test('promotion glow requires a current-account confirmed ready state and stops 
  assert.equal(rootClasses.has(flag),false);
  ctx.setPromotion(false);ctx.syncQuestIndicator();
  assert.equal(rootClasses.has(flag),true);
- ctx.setServer({...data,realmGate:{next:{ready:false}}});ctx.syncQuestIndicator();
+ ctx.markStale();ctx.syncQuestIndicator();assert.equal(rootClasses.has(flag),false,'invalidated server data cannot enable glow');
+  ctx.setServer({...data,realmGate:{...data.realmGate,next:{...data.realmGate.next,ready:false}}});ctx.syncQuestIndicator();
  assert.equal(rootClasses.has(flag),false);
  ctx.setServer(data);user({uid:'u2'});ctx.syncQuestIndicator();
  assert.equal(rootClasses.has(flag),false);

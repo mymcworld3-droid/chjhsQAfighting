@@ -1,0 +1,57 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webkit}=require('playwright');
+(async()=>{
+ const engine=process.env.REALM_BROWSER==='webkit'?webkit:chromium,browser=await engine.launch({headless:true});
+ try{
+  const page=await browser.newPage();
+  const css=fs.readFileSync('public/styles/daily-meditation-rewards.css','utf8');
+  const ledger=fs.readFileSync('public/cultivation/realm-guidance.js','utf8');
+  const presentation=fs.readFileSync('public/cultivation/daily-meditation-rewards.js','utf8');
+  const quest=fs.readFileSync('public/cultivation/quest-system.js','utf8');
+  const safe=quest.slice(quest.indexOf('  function safeReminderContext('),quest.indexOf('  function peekGuidanceReminder('));
+  assert.ok(safe.includes('data-realm-confirmed-settlement'));
+  await page.setContent('<style>'+css+'</style><main id="result" style="width:min(300px,100%);padding:4px;box-sizing:border-box"><h2>已確認結算</h2><p>獲得修為</p></main>');
+  await page.addScriptTag({content:ledger});await page.addScriptTag({content:presentation});
+  await page.addScriptTag({content:safe+'\nwindow.isRealmGuidanceSettlementSafe=safeReminderContext;'});
+  await page.evaluate(()=>{
+   window.owner='a';window.getRealmUserUid=()=>owner;window.telemetry=[];window.trackRealmReminderAnalytics=async(uid,event,action)=>{window.telemetry.push({uid,event,action});return true;};window.L=QARealmGuidance.ledger();
+   window.state={kind:'capped',currentId:'qi',targetId:'foundation',targetRealm:'築基',full:true,missingTasks:[{id:'weapon',metric:'weaponUpgrade'}]};
+   window.getRealmPromotionGuidance=()=>state;
+   window.peekRealmGuidanceReminder=(safe,host)=>L.peek(owner,state,safe&&isRealmGuidanceSettlementSafe(host));
+   window.acknowledgeRealmGuidanceReminder=(id,safe,host)=>L.acknowledge(owner,state,id,safe&&isRealmGuidanceSettlementSafe(host));
+   window.requestRealmGuidanceDisplay=async(id,host)=>({granted:L.acknowledge(owner,state,id,isRealmGuidanceSettlementSafe(host))});
+   window.openCultivationPathQuests=()=>window.navigations=(window.navigations||0)+1;
+   window.mountReceipt=()=>{const uid=owner;QARewardPresentation.attachGuidance(document.getElementById('result'),{uid,receiptId:'receipt-'+uid,isCurrent:()=>owner===uid});};
+   L.update(owner,null,state);
+   const story=document.createElement('div');story.id='xiuxian-story-layer';document.body.append(story);mountReceipt();
+  });
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator('.mr-realm-guidance').count(),0);
+  assert.equal(await page.evaluate(()=>L.peek(owner,state,true)?.type),'capped');
+  assert.equal(await page.evaluate(()=>telemetry.length),0);
+  await page.evaluate(()=>document.getElementById('xiuxian-story-layer').remove());
+  await page.locator('.mr-realm-guidance').waitFor();
+  await page.waitForFunction(()=>L.peek(owner,state,true)===null);
+  await page.waitForFunction(()=>telemetry.some(e=>e.action==='exposure'));
+  assert.match(await page.locator('.mr-realm-guidance').innerText(),/修為已滿溢/);
+  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:667,height:375},{width:1440,height:900}]){
+   await page.setViewportSize(viewport);assert.ok(await page.locator('#result').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  }
+  await page.locator('.mr-realm-guidance button').click();assert.equal(await page.evaluate(()=>window.navigations),1);
+  await page.waitForFunction(()=>telemetry.some(e=>e.action==='click'));
+  assert.deepEqual(await page.evaluate(()=>telemetry.map(e=>[e.uid,e.event.target,e.action])),[['a','foundation','exposure'],['a','foundation','click']]);
+  await page.evaluate(()=>{QARewardPresentation.detachGuidance();mountReceipt();});
+  await page.waitForTimeout(100);assert.equal(await page.locator('.mr-realm-guidance').count(),0,'same gate does not repeat');
+  await page.evaluate(()=>{const old=state;state={...state,kind:'ready',missingTasks:[],ready:true};L.update(owner,old,state);window.dispatchEvent(new Event('xiuxian:realm-guidance-updated'));});
+  await page.locator('.mr-realm-guidance').waitFor();assert.match(await page.locator('.mr-realm-guidance').innerText(),/突破契機已至/);
+  await page.evaluate(()=>{owner='b';window.dispatchEvent(new Event('xiuxian:user-ready'));});await page.locator('.mr-realm-guidance').waitFor({state:'detached'});
+  await page.evaluate(()=>{L.update(owner,null,state);const battle=document.createElement('div');battle.id='tactical-combat';document.body.append(battle);battle.append(document.getElementById('result'));mountReceipt();});
+  await page.waitForTimeout(100);assert.equal(await page.locator('.mr-realm-guidance').count(),0,'live battle not allowed');
+  await page.evaluate(()=>document.getElementById('result').setAttribute('data-realm-confirmed-settlement',''));
+  // A confirmed settlement must signal the state/receipt transition; a live battle must never consume a reminder.
+  await page.evaluate(()=>window.dispatchEvent(new Event('xiuxian:realm-guidance-updated')));
+  await page.locator('.mr-realm-guidance').waitFor();assert.match(await page.locator('.mr-realm-guidance').innerText(),/突破契機已至/);
+  await page.evaluate(()=>document.getElementById('tactical-combat').remove());
+  console.log('Confirmed settlement guidance, deferred story, priority, account and battle guards passed.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

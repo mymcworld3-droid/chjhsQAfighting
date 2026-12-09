@@ -125,7 +125,7 @@ async function recent(dbA,dbC,uid){
 async function claim(db,roomId,room,uid,now=Date.now()){
   const proof=validate(roomId,room,uid);
   const id=receiptId(roomId,proof.session,uid);
-  return db.runTransaction(async tx=>{
+  const result=await db.runTransaction(async tx=>{
     const claimRef=db.collection(RECEIPTS).doc(id);
     const userRef=db.collection('users').doc(uid);
     const manualRef=db.collection('tacticalManuals').doc(uid);
@@ -159,12 +159,16 @@ async function claim(db,roomId,room,uid,now=Date.now()){
     tx.update(userRef,patch);
     if(rolled.changed)tx.set(manualRef,rolled.state);
     tx.set(claimRef,receipt);
+    require('./economy-analytics.cjs').write(tx,db,uid,id,'dungeon',{gold:GOLD,cultivation:CULTIVATION,weapons:manualDrop?1:0},now,rolled.changed?{observed:true,weapon:manualDrop?.id}:null);
     return {status:'awarded',awarded:true,gold:GOLD,
       cultivation:CULTIVATION,manualDrop,
       goldBalance:patch['stats.gold'],
       cultivationBalance:patch['stats.totalScore'],
       roomId,session:proof.session,claimedAtMs:now};
   });
+  if(result.awarded) void require('./player-analytics-api.cjs').recordVerifiedBattle(db,uid,id,'dungeon','win')
+    .catch(()=>{});
+  return result;
 }
 module.exports={GOLD,CULTIVATION,RECEIPTS,ARCHIVES,INBOXES,MAX_RECENT,
   receiptId,validate,makeArchive,verifiedArchive,prepareArchive,recent,claim};

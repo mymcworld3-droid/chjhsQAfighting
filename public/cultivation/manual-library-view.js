@@ -9,7 +9,7 @@ export function filterOwnedManuals(state, filter='all') {
   const owned=Array.isArray(state?.weaponIds)&&typeof globalThis.QAManuals?.sortedOwnedWeapons==='function'
     ?globalThis.QAManuals.sortedOwnedWeapons(state.library,state.weaponIds)
     :(state?.library||[]).filter(book=>book?.owned===true);
-  return filter==='sword'||filter==='body'
+  return ['sword','body','bow'].includes(filter)
     ?owned.filter(book=>book.school===filter):owned;
 }
 
@@ -20,6 +20,7 @@ export function renderManualCollectionHeader(state, filter, {esc}) {
     {id:'sword',title:'劍修',count:owned.filter(book=>book.school==='sword').length},
     {id:'body',title:'體修',count:owned.filter(book=>book.school==='body').length}
   ];
+  if(owned.some(book=>book.school==='bow')||globalThis.QAManuals?.RELEASE_BOW_WEAPONS)options.push({id:'bow',title:'弓修',count:owned.filter(book=>book.school==='bow').length});
   const tabs=options.map(item=>{
     const selected=item.id===filter;
     return `<button type="button" class="manual-library-filter ${selected?'is-selected':''}"
@@ -42,7 +43,7 @@ export function renderManualCollectionHeader(state, filter, {esc}) {
 export function renderManualCollectionSummary(book,focusId,equipped,{esc,bookArt,label,totalExpForLevel}) {
   if(book.weaponType){
     const selected=book.id===focusId;
-    const school=({sword:'劍修',body:'體修'})[book.school]||label(book.school);
+    const school=({sword:'劍修',body:'體修',bow:'弓修'})[book.school]||label(book.school);
     const worn=Array.isArray(equipped)&&equipped.includes(book.id);
     const tier=({'煉氣':'qi','築基':'foundation','金丹':'golden','元嬰':'nascent','化神':'ascended','合體':'union','渡劫':'tribulation'})[book.tierRealm]||'unknown';
     const mastery=globalThis.QAWeaponPresentation.mastery(book);

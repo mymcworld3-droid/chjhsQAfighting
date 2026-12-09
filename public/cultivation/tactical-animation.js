@@ -12,7 +12,8 @@
   const moveFor=id=>manuals()?.BY_SKILL?.[id]?.moveId||id;
   const heavyMoves=new Set(['rock-fist','rock-quake','rock-break','dragon-guard','tiger-step','tiger-throw','wind-thousand','sky-sever']);
   const hitTime={'wind-slash':.40,'wind-step':.32,'wind-thousand':.45,'flight-summon':.45,
-    'sky-cloud':.25,'sky-sever':.46,'rock-fist':.46,'rock-quake':.32,'rock-break':.40,'tiger-step':.32};
+    'sky-cloud':.25,'sky-sever':.46,'rock-fist':.46,'rock-quake':.32,'rock-break':.40,'tiger-step':.32,'vine-command':.48,'vine-root':.42,'vine-flank':.32};
+  const vineDuration={'vine-command':560,'vine-root':460,'vine-flank':360};
   const quickSwordCast=move=>move==='sky-cloud'||move==='sky-sever';
   const throwProgress=(scene,p)=>clamp((p-.25)/(scene.impactStart-.25));
   function strikeTime(scene,index){
@@ -56,6 +57,7 @@
       if(['dash','rush','push'].includes(scene.style))return 300;
       return Math.min(800,180+Math.max(...scene.moves.map(m=>m.path.length-1))*105);
     }
+    if(scene.kind==='cast'&&vineDuration[scene.skill])return vineDuration[scene.skill];
     if(scene.kind==='cast'&&scene.style==='wild-charge')return 260;
     if(scene.kind==='cast'&&scene.style==='wild-charge-wall')return 300;
     if(scene.kind==='cast'&&['wild-shock','wild-echo'].includes(scene.skill))return scene.skill==='wild-echo'?260:360;
@@ -148,7 +150,7 @@
   function combineManualImpact(scenes){
     for(let i=0;i<scenes.length;i++){
       const cast=scenes[i];
-      if(cast.kind!=='cast'||cast.weaponTimeline||cast.parallelImpact||cast.style==='fist-chain'||(!manuals()?.BY_SKILL?.[cast.skill]&&!String(cast.skill||'').startsWith('peak-sword-')&&!['wild-shock','wild-echo','wild-charge-wall'].includes(cast.skill)))continue;
+      if(cast.kind!=='cast'||cast.weaponTimeline||cast.parallelImpact||cast.style==='fist-chain'||(!manuals()?.BY_SKILL?.[cast.skill]&&!String(cast.skill||'').startsWith('peak-sword-')&&!['wild-shock','wild-echo','wild-charge-wall'].includes(cast.skill)&&!vineDuration[cast.skill]))continue;
       let j=i+1;const hits=new Set(),numbers=[],reflections=[],strikeImpacts=[[],[]];
       for(;j<scenes.length;j++){
         const scene=scenes[j];if(scene.eventRevision!==cast.eventRevision||scene.kind!=='damage')break;
@@ -174,7 +176,7 @@
       if(!hits.size)continue;
       const separateHits=strikeImpacts.some(beat=>beat.length),move=moveFor(cast.skill);
       Object.assign(cast,{parallelImpact:true,impactStart:cast.impactStart??hitTime[move]??(cast.skill==='peak-sword-rain'?.65:.4),
-        numbers,reflections,after:scenes[j-1].after,duration:cast.throwImpact?cast.duration:flyingSwordPose(cast,0)?swordFlightDuration(cast):quickSwordCast(move)?500:cast.skill==='wild-echo'?340:cast.skill==='wild-shock'?460:cast.skill==='wild-charge-wall'?360:separateHits?740:600,
+        numbers,reflections,after:scenes[j-1].after,duration:cast.throwImpact?cast.duration:flyingSwordPose(cast,0)?swordFlightDuration(cast):quickSwordCast(move)?500:cast.skill==='wild-echo'?340:cast.skill==='wild-shock'?460:cast.skill==='wild-charge-wall'?360:vineDuration[cast.skill]|| (separateHits?740:600),
         ...(separateHits?{strikeImpacts}:{})});
       scenes.splice(i+1,j-i-1);
     }
@@ -277,7 +279,7 @@
     combineChainAdvance(scenes);
     combineManualThrow(scenes);
     combineManualImpact(scenes);
-    if(previous.status!=='finished'&&next.status==='finished'){
+    if(previous.status!=='finished'&&next.status==='finished'&&!(next.objective?.stage5Rescue&&next.objective.type==='escape'&&next.objective.completed&&next.winner==='player')){
       const me=next.actors.find(a=>a.uid===uid),won=next.winner!=null&&(me?.team===next.winner||uid===next.winner),draw=next.winner==='draw';
       const scene={kind:'finish',style:won?'victory':draw?'draw':'defeat',actor:uid,label:draw?'平分秋色':won?next.mode==='pve'?'此關已破':'克敵制勝':'整裝再戰',before:copy(next.actors),after:copy(next.actors),moves:[],numbers:[]};
       scene.duration=duration(scene);scenes.push(scene);
@@ -329,7 +331,7 @@
     if(scene.kind==='cast'&&moveFor(scene.skill)==='dragon-guard')return chainPace(scene);
     const meteor=weaponEffects()?.meteorClock(scene);if(meteor)return {...scene,...meteor};
     const core=weaponEffects()?.coreClock?.(scene);if(core)return {...scene,...core};
-    if(scene.kind!=='cast'||!manuals()?.BY_SKILL?.[scene.skill]||scene.before?.find(a=>a.uid===scene.actor)?.bot)return scene;
+    if(scene.kind!=='cast'||(!manuals()?.BY_SKILL?.[scene.skill]&&!scene.skill?.startsWith('bow-'))||scene.before?.find(a=>a.uid===scene.actor)?.bot)return scene;
     const move=moveFor(scene.skill),heavy=finishers.has(move),medium=weighted.has(move),chain=move==='dragon-guard';
     const profile=heavy?{pre:300,hold:105,tail:250}:medium?{pre:205,hold:72,tail:190}:{pre:125,hold:42,tail:145};
     // New sword V2 casts keep authored contacts but use a deliberate visual beat.
@@ -379,8 +381,9 @@
       ...(s.pace?{pace:{...s.pace,knots:s.pace.knots.map(k=>({...k,ms:k.ms*scale}))}}:{})});
   }
   const guardedSwordMoves=new Set(['prism-slash','weave-mark','weave-thread','weave-domain','time-slash','time-double','time-union']);
+  const guardedFrame=scene=>guardedSwordMoves.has(moveFor(scene.skill))||scene.skill?.startsWith('bow-');
   function preserveSwordFrame(scene,now){
-    if(!scene?.pace||!scene.weaponTimeline||!guardedSwordMoves.has(moveFor(scene.skill)))return scene;
+    if(!scene?.pace||!scene.weaponTimeline||!guardedFrame(scene))return scene;
     const last=scene.visualFrameAt??scene.started;
     // Clamp elapsed presentation, not server time. Normal refresh rates
     // preserve the authored pace; even a WebKit stall cannot skip impact.
@@ -389,7 +392,7 @@
     return scene;
   }
   function preserveRealtimeFrames(scenes,now){
-    const guarded=scenes.filter(s=>s.started<=now&&s.pace&&s.weaponTimeline&&guardedSwordMoves.has(moveFor(s.skill)));
+    const guarded=scenes.filter(s=>s.started<=now&&s.pace&&s.weaponTimeline&&guardedFrame(s));
     const lost=Math.max(0,...guarded.map(s=>now-(s.visualFrameAt??s.started)-64));
     // Shift the entire pending presentation together so a stalled frame
     // cannot let a later movement overtake its sword strike. Server time and
@@ -577,6 +580,8 @@
       if(a.bot&&scene.actor===a.uid&&scene.kind==='cast'){
         const target=scene.target||a,dx=target.x-a.x,dy=target.y-a.y,length=Math.hypot(dx,dy)||1;
         a.x+=dx/length*beat*.12;a.y+=dy/length*beat*.12;a.scaleX=1+beat*.06;a.scaleY=1+beat*.06;
+        if(scene.skill==='vine-root'||scene.skill==='vine-command'){a.x-=dx/length*beat*.12;a.y-=dy/length*beat*.12;a.scaleY*=1+.10*beat;}
+        if(scene.skill==='vine-flank'){a.scaleX*=1+.09*beat;a.scaleY*=1-.12*beat;}
         if(scene.skill==='wild-charge'){a.scaleY*=1-.23*beat;a.scaleX*=1+.13*beat;}
         if(['wild-shock','wild-echo'].includes(scene.skill)){a.scaleY*=1-.18*beat;a.lift=.10*Math.sin(Math.PI*Math.min(1,p*2));}
         if(weight){a.scaleX*=1+weight*.10;a.scaleY*=1-weight*.08;}

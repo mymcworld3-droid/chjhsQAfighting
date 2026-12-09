@@ -19,11 +19,74 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Full game startup and shared WebSocket flow
         run: node scripts/test-sparring-startup-browser.cjs
-      - name: B8 real local API and both stage geometries
+      - name: Portrait lobby and B8 local API acceptance
         run: TACTICAL_SPARRING_ONLY=1 node scripts/test-tactical-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sparring-browser-screenshots
-          path: /tmp/tactical-browser/sparring-b8-*.png
+          path: |
+            /tmp/tactical-browser/sparring-b8-*.png
+            /tmp/tactical-browser/sparring-fullbleed-*.png
           if-no-files-found: ignore
+
+  bow-browser:
+    if: github.ref == 'refs/heads/Online'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - name: Bow progression and control regression
+        run: node --test tests/bow-weapon-*.test.cjs tests/bow-multiplayer-release-candidate.test.cjs tests/skill-simulator.test.cjs
+      - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: All eighteen bow skills in portrait and landscape
+        run: node scripts/test-bow-simulator-browser.cjs /tmp/bow-simulator
+      - name: Isolated candidate two-player browser acceptance (no release or deploy)
+        run: |
+          file=public/cultivation/bow-weapon-catalog.js
+          cp "$file" /tmp/bow-catalog-original.js
+          trap 'cp /tmp/bow-catalog-original.js "$file"' EXIT
+          sed -i 's/RELEASED:false/RELEASED:true/' "$file"
+          grep -q 'RELEASED:true' "$file"
+          TACTICAL_BOW_CANDIDATE_ONLY=1 node scripts/test-tactical-browser.cjs /tmp/bow-simulator
+          BATTLE_BROWSER_ENGINE=webkit TACTICAL_BOW_CANDIDATE_ONLY=1 node scripts/test-tactical-browser.cjs /tmp/bow-simulator
+      - name: Isolated candidate two-client dungeon acceptance
+        run: |
+          file=public/cultivation/bow-weapon-catalog.js
+          cp "$file" /tmp/bow-catalog-original.js
+          trap 'cp /tmp/bow-catalog-original.js "$file"' EXIT
+          sed -i 's/RELEASED:false/RELEASED:true/' "$file"
+          grep -q 'RELEASED:true' "$file"
+          DUNGEON_BOW_CANDIDATE_ONLY=1 node scripts/test-dungeon-map-browser.cjs /tmp/bow-simulator
+          BATTLE_BROWSER_ENGINE=webkit DUNGEON_BOW_CANDIDATE_ONLY=1 node scripts/test-dungeon-map-browser.cjs /tmp/bow-simulator
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bow-simulator-mobile
+          path: /tmp/bow-simulator
+          if-no-files-found: ignore
+
+  bow-candidate-regression:
+    if: github.ref == 'refs/heads/Online'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - name: Full regression with the isolated released catalog
+        run: |
+          file=public/cultivation/bow-weapon-catalog.js
+          cp "$file" /tmp/bow-catalog-original.js
+          trap 'cp /tmp/bow-catalog-original.js "$file"' EXIT
+          sed -i 's/RELEASED:false/RELEASED:true/' "$file"
+          node -e "if(!require('./public/cultivation/manual-rules.js').RELEASE_BOW_WEAPONS)process.exit(1)"
+          npm run build:module-versions
+          npm test

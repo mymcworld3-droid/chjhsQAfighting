@@ -1,0 +1,30 @@
+name: Online weapon dungeon preload acceptance
+on:
+  push:
+    branches: [Online]
+    # Run on every Online candidate, including shared server and analytics changes.
+  workflow_dispatch:
+jobs:
+  preload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/weapon-dungeons-page.test.cjs
+      - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/test-weapon-dungeons-browser.cjs
+        env:
+          BATTLE_BROWSER_ENGINE: ${{ matrix.engine }}
+      - run: node scripts/test-weapon-dungeons-browser.cjs /tmp/vine-forest-browser
+        env:
+          BATTLE_BROWSER_ENGINE: ${{ matrix.engine }}
+          VINE_FOREST_ACCEPTANCE: '1'

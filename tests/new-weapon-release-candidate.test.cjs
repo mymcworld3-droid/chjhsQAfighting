@@ -18,7 +18,7 @@ function objects(id){
  return state;
 }
 test('release candidate canonical catalog, growth, ownership and two equipped weapons',()=>{
- assert.equal(M.RELEASE_NEW_WEAPONS,true);assert.equal(M.BOOKS.length,12);assert.equal(Object.keys(M.BY_SKILL).length,36);
+ assert.equal(M.RELEASE_NEW_WEAPONS,true);assert.equal(M.BOOKS.length,12+(M.RELEASE_BOW_WEAPONS?6:0));assert.equal(Object.keys(M.BY_SKILL).length,36+(M.RELEASE_BOW_WEAPONS?18:0));
  for(const b of D.BOOKS){
   assert.equal(M.BY_BOOK[b.id],b);
   if(!regular.RELEASE_NEW_WEAPONS)assert.equal(regular.BY_BOOK[b.id],undefined);
@@ -70,9 +70,10 @@ test('new swords drop and refine in Peak Stone; totems remain available through 
   if(b.weaponType==='sword'){
    const rng=max=>max===100?value:pool.findIndex(x=>x.id===b.id);
    assert.equal(Drops.roll(room,'u',record,rng).id,b.id);assert.ok(record.books[b.id]);
-   Drops.roll(room,'u',record,rng);assert.equal(M.refinementFor(record.books[b.id]),1);
+   assert.equal(Drops.roll(room,'u',record,()=>{throw Error('replay');}).id,b.id);assert.equal(M.refinementFor(record.books[b.id]),0);
+   Drops.roll({weaponDungeon:room.weaponDungeon},'u',record,rng);assert.equal(M.refinementFor(record.books[b.id]),1);
   }else{
-   for(let i=0;i<pool.length;i++)assert.notEqual(Drops.roll(room,'u',record,max=>max===100?value:i)?.id,b.id);
+   for(let i=0;i<pool.length;i++)assert.notEqual(Drops.roll({weaponDungeon:room.weaponDungeon},'u',record,max=>max===100?value:i)?.id,b.id);
    assert.equal(record.books[b.id],undefined);
    const eligible=M.BOOKS.filter(x=>!record.books[x.id]&&x.school===b.school);
    const other=OtherDrops.roll({},'u',record,max=>max===100?0:eligible.findIndex(x=>x.id===b.id));
@@ -93,7 +94,7 @@ test('all 24 candidate artwork mappings resolve to existing approved assets',()=
   assert.ok(bytes[20]&16,'WebP alpha flag');assert.equal(bytes.readUIntLE(24,3)+1,1024);assert.equal(bytes.readUIntLE(27,3)+1,1024);
   assert.ok(artSource.includes('/'+weapon),weapon+' mapped');
   assert.equal(require('../public/cultivation/weapon-presentation.js').art(b.id),'/'+weapon);
-  for(const sk of b.skills){const file=sk.id==='prism-slash'?'assets/skills/wind-slash.png':'assets/skills/'+sk.id+((hdSkills.has(sk.id)||BLACK_SKILLS.has(sk.id))?'.webp':'.svg');assert.ok(fs.existsSync(path.join(root,file)),file);assert.equal(skillArt(sk),'/'+file);if(BLACK_SKILLS.has(sk.id)){const image=fs.readFileSync(path.join(root,file));assert.equal(image.toString('ascii',8,16),'WEBPVP8 ');assert.equal(image.subarray(23,26).toString('hex'),'9d012a');assert.equal(image.readUInt16LE(26)&0x3fff,512);assert.equal(image.readUInt16LE(28)&0x3fff,512);}}
+  for(const sk of b.skills){const file=sk.id==='prism-slash'?'assets/skills/wind-slash.png':'assets/skills/'+sk.id+((hdSkills.has(sk.id)||BLACK_SKILLS.has(sk.id))?'.webp':'.svg');assert.ok(fs.existsSync(path.join(root,file)),file);assert.equal(skillArt(sk),'/'+file);if(BLACK_SKILLS.has(sk.id)){const image=fs.readFileSync(path.join(root,file));if(sk.id==='gravity-core'){assert.equal(image.toString('ascii',8,16),'WEBPVP8X');assert.ok(image[20]&16);assert.equal(image.readUIntLE(24,3)+1,512);assert.equal(image.readUIntLE(27,3)+1,512);}else{assert.equal(image.toString('ascii',8,16),'WEBPVP8 ');assert.equal(image.subarray(23,26).toString('hex'),'9d012a');assert.equal(image.readUInt16LE(26)&0x3fff,512);assert.equal(image.readUInt16LE(28)&0x3fff,512);}}}
  }
 });
 

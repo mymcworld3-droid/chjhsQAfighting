@@ -162,10 +162,10 @@
       skill('mirror-summon','金蟬脫殼',4,3,'mirror-summon',2.8,'選擇曼哈頓距離一至三格的合法對稱中心，召喚或重新布置唯一蜃影，於蜃影位置及周圍八格造成傷害。',{radius:1,objectType:'mirror',noMirrorCopy:true}),
       skill('mirror-swap','虛實互換',4,0,'mirror-swap',1.6,'與蜃影合法換位，兩處各釋放九格攻擊，交換連線沿途另造成一次強化傷害。',{radius:1,hits:3,powers:{endpoint:1.6,path:2.4},maxTargetPower:5.6,noMirrorCopy:true})
     ],{mirrorCopyFactor:.3}),
-    book('sword-time','歲輪天劍','sword','金丹','每次施放均留下新殘影，最多保留三道，與本體多重合擊。',[
+    book('sword-time','歲輪天劍','sword','金丹','裝備時施放任一武器技能（含另一把武器）均於本體施放原點留下新殘影，最多保留三道，與本體多重合擊。',[
       skill('time-slash','刻時斬',2,3,'time-slash',1.9,'攻擊直線三格，於施放原點留下殘影。',{maxEchoes:3,objectType:'echo'}),
-      skill('time-double','昔影重斬',4,4,'time-double',2,'本體與最新殘影各自向同一目標出劍，施放後於目標留下新殘影。',{minEchoes:1,maxSources:2,maxTargetPower:4}),
-      skill('time-union','三世歸一',6,4,'time-union',2.3,'本體與所有舊殘影合擊，消耗舊殘影後於目標留下新殘影。',{minEchoes:1,maxSources:4,maxTargetPower:9.2,consumeEchoes:true})
+      skill('time-double','昔影重斬',4,4,'time-double',2,'本體與最新殘影各自向同一目標出劍，施放後於本體施放原點留下新殘影。',{minEchoes:1,maxSources:2,maxTargetPower:4}),
+      skill('time-union','三世歸一',6,4,'time-union',2.3,'本體與所有舊殘影合擊，消耗舊殘影後於本體施放原點留下新殘影。',{minEchoes:1,maxSources:4,maxTargetPower:9.2,consumeEchoes:true})
     ]),
     book('body-gravity','星隕圖騰','body','金丹','以持續右旋吸引的星核布置高傷害墜擊。',[
       skill('gravity-strike','沉星拳',2,2,'gravity-strike',2,'攻擊前方直線兩格。'),
@@ -174,7 +174,11 @@
     ])
   ]);
   })();
-  const BOOKS=Object.freeze(RELEASE_NEW_WEAPONS?[...ORIGINAL_BOOKS,...DEVELOPMENT_BOOKS]:[...ORIGINAL_BOOKS]);
+  // Keep the canonical bow data independent of release authorization.
+  const bowCatalog=()=>typeof module==='object'&&module.exports?require('./bow-weapon-catalog.js'):globalThis.QABowCatalog;
+  const bowBooks=()=>bowCatalog()?.BOOKS||[];
+  const RELEASE_BOW_WEAPONS=bowCatalog()?.RELEASED===true;
+  const BOOKS=Object.freeze([...(RELEASE_NEW_WEAPONS?[...ORIGINAL_BOOKS,...DEVELOPMENT_BOOKS]:ORIGINAL_BOOKS),...(RELEASE_BOW_WEAPONS?bowBooks():[])]);
   const BY_BOOK=Object.freeze(Object.fromEntries(BOOKS.map(book=>[book.id,book])));
   const BY_SKILL=Object.freeze(Object.fromEntries(BOOKS.flatMap(book=>book.skills.map(skill=>[skill.id,skill]))));
   // Equipment is a fixed, per-realm contribution, independent of mastery.
@@ -185,7 +189,7 @@
   });
   const WEAPON_STAT_REFERENCE_ATTACK=200;
   function weaponStats(id,stars=0){
-    const book=BY_BOOK[id]||DEVELOPMENT_BOOKS.find(book=>book.id===id);
+    const book=BY_BOOK[id]||DEVELOPMENT_BOOKS.find(book=>book.id===id)||bowBooks().find(book=>book.id===id);
     const base=WEAPON_STATS[book?.tierRealm],factor=1+refinementPercent(stars)/100;
     return {attack:base?Math.round(base.attack*factor):0,
       maxHp:base?Math.round(base.maxHp*factor):0};
@@ -216,8 +220,11 @@
   }
   function combatSkillAtLevel(skill,level,stars=0){
     const legacy=skillAtLevel(skill,level,stars);
-    if(skill.kind==='fist-focus')return {...legacy,combatVersion:4};
-    const factor=skillAttackCalibration(skill),scaled=value=>value*factor;
+    if(skill.kind==='fist-focus'||skill.school==='bow'&&skill.kind!=='gravity-core')return {...legacy,combatVersion:4};
+    // Keep the legacy catalog for old room snapshots; tune the current v4
+    // prism output without changing reflection geometry, costs or ray count.
+    const prismFactor=skill.id==='prism-reflect'?.85:skill.id==='prism-scatter'?.8:1;
+    const factor=skillAttackCalibration(skill)*prismFactor,scaled=value=>value*factor;
     return {...legacy,combatVersion:4,power:scaled(legacy.power),
       ...(legacy.centerPower!==undefined?{centerPower:scaled(legacy.centerPower)}:{}),
       ...(legacy.collisionPower!==undefined?{collisionPower:scaled(legacy.collisionPower)}:{}),
@@ -244,6 +251,7 @@
     const factor=(1+skillDamageBonus(level))*(1+refinementPercent(stars)/100);
     const scaled=power=>power*factor;
     return {...skill,...growth,power:scaled(skill.power),
+      ...Object.fromEntries(['initialPower','finalPower','triggerPower','distanceBonus','markBonus','soloBonus'].filter(key=>Number.isFinite(skill[key])).map(key=>[key,scaled(skill[key])])),
       ...(skill.centerPower!==undefined?{centerPower:scaled(skill.centerPower)}:{}),
       ...(skill.collisionPower!==undefined?{collisionPower:scaled(skill.collisionPower)}:{}),
       ...(skill.movePower!==undefined?{movePower:scaled(skill.movePower)}:{}),
@@ -265,6 +273,16 @@
     if(skill.kind==='flying-sword'&&flyingSwordReady===false){
       return {damage:0,direct:false,label:'召劍（0 傷害）',potential:hit(power),
         note:'本次先召喚飛劍，不造成傷害；下次移動飛劍才會命中'};
+    }
+    if(skill.school==='bow'&&skill.kind==='gravity-core')return {damage:hit(power),direct:true,label:'每波傷害 '+hit(power),potential:hit(power)*skill.maxTriggers,note:'引力星核最多共鳴 '+skill.maxTriggers+' 次，與星隕圖騰共用同一核心'};
+    if(skill.school==='bow'){
+      const count=Math.max(1,skill.hits||1),base=hit((skill.initialPower??power)/count);
+      const upper=skill.distanceBonus?hit(power+skill.distanceBonus*Math.max(0,skill.range-(skill.minRange||1))+(skill.markBonus||0)):
+        skill.kind==='trap'&&skill.initialPower!=null?Math.max(hit(skill.initialPower),hit(skill.triggerPower??power)):
+        skill.initialPower!=null?hit(skill.initialPower)+hit(skill.finalPower??skill.triggerPower??0):count*hit((power+(skill.soloBonus||0))/count);
+      const triggered=skill.kind==='guard'||skill.kind==='trap'&&skill.initialPower==null;
+      return {damage:base,direct:!triggered,label:triggered?'觸發傷害 '+base:'單次攻擊力 '+base,
+        potential:upper,note:'單一目標最高 '+upper+' 傷害（未扣除防禦；依命中、距離或觸發條件）'};
     }
     const split=skill.hits===2&&skill.kind!=='mirror-swap';
     const damage=hit(power/(split?2:1));
@@ -299,6 +317,7 @@
     const fmt=n=>Math.max(0,Math.round(n)).toLocaleString('zh-TW');
     let suffix='';
     const hit=p=>fmt(Number(attack)*p);
+    if(skill.school==='bow')return description+' '+value.label+'；'+value.note+'。';
     const special={
       'prism-reflect':()=> '初段 '+hit(skill.powers.initial)+'、法線反射 '+hit(skill.powers.reflected)+' 傷害（反射為初段兩倍）。',
       'prism-scatter':()=> '初段 '+hit(skill.powers.initial)+'、第一次漫射 '+hit(skill.powers.first)+'、第二次漫射 '+hit(skill.powers.second)+' 傷害；每敵傷害上限 '+hit(skill.maxTargetPower)+'（逐擊取整）。',
@@ -355,6 +374,13 @@
   function skillAttackPercentText(skill){
     if(!skill||skill.kind==='fist-focus')return '無直接傷害';
     const percent=n=>Number((n*100).toFixed(2)).toLocaleString('zh-TW')+'%';
+    if(skill.school==='bow'){
+      if(skill.distanceBonus)return '基礎 '+percent(skill.power)+'、每格 '+percent(skill.distanceBonus)+'、印記 '+percent(skill.markBonus||0)+'（最高 '+percent(skill.power+skill.distanceBonus*(skill.range-(skill.minRange||1))+(skill.markBonus||0))+ '）';
+      if(skill.initialPower!=null)return '初段 '+percent(skill.initialPower)+'、'+(skill.finalPower!=null?'爆發 '+percent(skill.finalPower):'觸發 '+percent(skill.triggerPower||0));
+      if(skill.soloBonus)return percent(skill.power)+'（僅命中一敵 '+percent(skill.power+skill.soloBonus)+'）';
+      if(skill.hits>1)return '每擊 '+percent(skill.power/skill.hits)+' × '+skill.hits;
+      return percent(skill.power);
+    }
     if(skill.powers){
       const labels={initial:'初段',reflected:'反射',first:'第一段',second:'第二段',third:'第三段',fourth:'第四段',
         two:'兩痕',collinear:'共線',polygon:'三角陣',endpoint:'端點',path:'沿途',near:'近距',middle:'中距',outer:'外圈'};
@@ -505,5 +531,5 @@
   // Compatibility field for older clients. Ownership and collection grant no attack.
   function manualAttackBonus(){return 0;}
   const starterFor=school=>school==='sword'?'sword-wind':school==='body'?'body-rock':null;
-  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,WEAPON_STATS,WEAPON_STAT_REFERENCE_ATTACK,weaponStats,equippedWeaponStats,weaponCombatStats,skillAttackCalibration,combatSkillAtLevel,skillAttackPercentText,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillDamageBonus,skillForWeapon,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
+  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,RELEASE_BOW_WEAPONS,bowBooks,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,WEAPON_STATS,WEAPON_STAT_REFERENCE_ATTACK,weaponStats,equippedWeaponStats,weaponCombatStats,skillAttackCalibration,combatSkillAtLevel,skillAttackPercentText,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillDamageBonus,skillForWeapon,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
 });

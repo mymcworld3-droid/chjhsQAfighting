@@ -9,7 +9,7 @@ const {database}=require('./helpers/tactical-db.cjs');
 const at=2000000000000;
 let serial=0;
 const op=()=> 'b20-operation-'+(++serial);
-const permanent=db=>structuredClone([...db.records].filter(([key])=>!key.startsWith('sparring')));
+const permanent=db=>structuredClone([...db.records].filter(([key])=>!key.startsWith('sparring')&&!key.startsWith('playerAnalyticsEvents/')));
 async function open(db,settings,entry){
   let now=at;const clock=()=>now;
   const run=(uid,action,data={})=>R.perform(db,uid,{action,...(['status','list-public','list-history','list-invites'].includes(action)?{}:{operationId:op()}),...data},{now:clock});
@@ -112,6 +112,11 @@ for(const mapId of S.MAP_IDS)test('B20 full 1v1 '+[entry,battleMode,powerMode,ma
   }
   assert.deepEqual((await H.list(db,'u3',{})).history,[]);
   assert.deepEqual(permanent(db),before);
+  const analytics=[...db.records].filter(([k])=>k.startsWith('playerAnalyticsEvents/')).map(([,v])=>v);
+  const battles=analytics.filter(v=>v.type==='verified_battle'),answers=analytics.filter(v=>v.type==='verified_answer');
+  assert.equal(analytics.length,rt?2:4);assert.equal(answers.length,rt?0:2);
+  assert.deepEqual(battles.map(v=>[v.uid,v.outcome]).sort(),[['u1','win'],['u2','loss']]);
+  assert.ok(analytics.every(v=>v.mode==='sparring'&&!('question' in v)&&!('choice' in v)));
 });
 
 for(const series of ['bo3','bo5'])test('B20 full cross-D1 '+series+' series, competing tabs, seat rotation and immutable history',async()=>{

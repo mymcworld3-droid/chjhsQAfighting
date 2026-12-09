@@ -4,6 +4,40 @@
 
   const STORAGE_KEY = 'adminPanelCollapseV1';
   const wrapped = new WeakSet();
+  const AREAS=[['overview','營運總覽'],['players','玩家管理'],['engagement','參與度'],['modes','玩法分析'],['learning','學習分析'],['battle','戰鬥平衡'],['economy','遊戲經濟'],['system','系統監控'],['tools','管理工具']];
+  function areaFor(card){
+    const key=card.dataset.adminCollapseKey||'',title=card.querySelector('.admin-collapse-title')?.textContent||'';
+    if(key==='statistics')return 'learning';
+    if(key==='system')return 'system';
+    if(/帳號|玩家管理|班級/.test(title))return 'players';
+    if(/商城|材料|靈石|商品|資源/.test(title))return 'economy';
+    if(/法寶|武器|技能/.test(title))return 'battle';
+    if(/題目|題庫|學習|教學/.test(title))return 'learning';
+    if(/副本|玩法|關卡/.test(title))return 'modes';
+    return 'tools';
+  }
+  function updateAreas(page){
+    const area=page.dataset.adminArea||'overview';
+    for(const card of [...page.children].filter(el=>el.classList.contains('admin-collapse-card'))){
+      const group=areaFor(card);if(card.dataset.adminArea!==group)card.dataset.adminArea=group;
+      card.hidden=group!==area;
+    }
+    const nav=page.querySelector('#admin-dashboard-nav');
+    nav?.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.area===area)));
+    const empty=nav?.querySelector('.admin-area-note');
+    const message=area==='economy'?'資源流水、資產及市集統計；保留原有管理工具。':area==='players'?'玩家活動履歷及原有帳號管理。':area==='system'?'智慧營運警示及系統監控。':area==='tools'?'既有管理功能及資料工具。':'';
+    if(empty&&empty.textContent!==message)empty.textContent=message;
+  }
+  function mountNav(page){
+    if(page.querySelector('#admin-dashboard-nav'))return;
+    const nav=document.createElement('nav');nav.id='admin-dashboard-nav';nav.setAttribute('aria-label','管理後台功能區域');
+    const heading=document.createElement('h3');heading.textContent='青雲問道 · 營運中心';nav.append(heading);
+    const buttons=document.createElement('div');buttons.className='admin-area-buttons';nav.append(buttons);
+    for(const [key,label] of AREAS){const b=document.createElement('button');b.type='button';b.dataset.area=key;b.textContent=label;
+      b.addEventListener('click',()=>{page.dataset.adminArea=key;updateAreas(page);window.dispatchEvent(new Event('xiuxian:admin-area'));});buttons.append(b);}
+    const note=document.createElement('p');note.className='admin-area-note';nav.append(note);
+    page.dataset.adminArea='overview';const h=page.querySelector('h2');if(h)h.after(nav);else page.prepend(nav);
+  }
 
   function isAdmin() {
     try { return window.getCurrentUserData?.()?.isAdmin === true; } catch (_) { return false; }
@@ -15,8 +49,9 @@
     style.id = 'admin-panel-collapsible-style';
     style.textContent = `
       #page-admin{padding-bottom:110px}
+      #admin-dashboard-nav{padding:12px;margin:0 0 12px;border:1px solid #324a45;border-radius:12px;background:#101b1b;color:#e3e9e3} #admin-dashboard-nav h3{font-size:17px;font-weight:800;margin:0 0 10px} .admin-area-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px} .admin-area-buttons button{min-height:44px;padding:7px;border:1px solid #3b5550;border-radius:7px;background:#1b2a29;color:#dce7df;font-size:12px} .admin-area-buttons button[aria-pressed="true"]{background:#315a51;border-color:#78b7a5;color:white} .admin-area-buttons button:focus-visible,.admin-collapse-head:focus-visible{outline:2px solid #a7d9c7;outline-offset:2px}.admin-area-note{font-size:12px;margin-top:8px;color:#a5bdb5} #page-admin>.admin-collapse-card[hidden]{display:none!important} @media(max-width:560px){.admin-area-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}}
       .admin-collapse-card{margin-bottom:10px;border:1px solid rgba(216,177,93,.14);border-radius:16px;overflow:hidden;background:linear-gradient(145deg,rgba(15,14,12,.94),rgba(7,7,7,.97))}
-      .admin-collapse-head{width:100%;min-height:52px;display:grid;grid-template-columns:32px minmax(0,1fr) 24px;align-items:center;gap:9px;padding:9px 12px;border:0;background:linear-gradient(90deg,rgba(216,177,93,.055),rgba(255,255,255,.012));color:inherit;text-align:left;cursor:pointer}.admin-collapse-head:hover{background:linear-gradient(90deg,rgba(216,177,93,.09),rgba(255,255,255,.018))}.admin-collapse-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;border:1px solid rgba(216,177,93,.18);background:rgba(216,177,93,.055);color:#d8b15d;font-size:12px}.admin-collapse-copy{min-width:0}.admin-collapse-title{display:block;color:#eee1c6;font-size:11px;font-weight:900}.admin-collapse-summary{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#796f5e;font-size:7px}.admin-collapse-chevron{color:#8e8066;font-size:9px;transition:transform .18s}.admin-collapse-head[aria-expanded="true"] .admin-collapse-chevron{transform:rotate(180deg);color:#d8b15d}.admin-collapse-body{padding:10px}.admin-collapse-body[hidden]{display:none!important}.admin-collapse-body>.glass-panel,.admin-collapse-body>#admin-artifact-manager{margin:0!important}.admin-collapse-body>#admin-product-list{margin-top:10px!important}
+      .admin-collapse-head{width:100%;min-height:52px;display:grid;grid-template-columns:32px minmax(0,1fr) 24px;align-items:center;gap:9px;padding:9px 12px;border:0;background:linear-gradient(90deg,rgba(216,177,93,.055),rgba(255,255,255,.012));color:inherit;text-align:left;cursor:pointer}.admin-collapse-head:hover{background:linear-gradient(90deg,rgba(216,177,93,.09),rgba(255,255,255,.018))}.admin-collapse-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;border:1px solid rgba(216,177,93,.18);background:rgba(216,177,93,.055);color:#d8b15d;font-size:12px}.admin-collapse-copy{min-width:0}.admin-collapse-title{display:block;color:#eee1c6;font-size:14px;font-weight:900}.admin-collapse-summary{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b7aa92;font-size:12px}.admin-collapse-chevron{color:#8e8066;font-size:9px;transition:transform .18s}.admin-collapse-head[aria-expanded="true"] .admin-collapse-chevron{transform:rotate(180deg);color:#d8b15d}.admin-collapse-body{padding:10px}.admin-collapse-body[hidden]{display:none!important}.admin-collapse-body>.glass-panel,.admin-collapse-body>#admin-artifact-manager{margin:0!important}.admin-collapse-body>#admin-product-list{margin-top:10px!important}
       @media(max-width:560px){.admin-collapse-head{grid-template-columns:29px minmax(0,1fr) 22px;padding:8px 10px;min-height:49px}.admin-collapse-icon{width:28px;height:28px}.admin-collapse-body{padding:8px}}
     `;
     document.head.appendChild(style);
@@ -94,12 +129,14 @@
     ensureStyle();
     const page = document.getElementById('page-admin');
     if (!page) return;
+    mountNav(page);
     groupProducts(page);
     [...page.children].forEach((node) => {
-      if (node.tagName === 'H2' || node.classList?.contains('admin-collapse-card')) return;
+      if (node.tagName === 'H2' || node.id==='admin-dashboard-nav' || node.dataset.adminDashboard==='1' || node.classList?.contains('admin-collapse-card')) return;
       if (node.id === 'admin-product-list' && node.closest('.admin-collapse-card')) return;
       wrapNode(node);
     });
+    updateAreas(page);
   }
 
   function boot() {

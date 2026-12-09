@@ -120,7 +120,7 @@ async function main(){
       reload:async()=>{await page.reload();await ready();},setViewportSize:async size=>{
         await page.setViewportSize(size);
         await page.waitForFunction(target=>{const s=window.QAGameStage.getState(),f=document.getElementById('game-frame');
-          const landscape=innerWidth>=innerHeight;return s.designWidth===(landscape?1280:360)&&f.contentDocument.documentElement.clientWidth===s.designWidth&&Math.abs(s.width-target.width)<.15&&Math.abs(s.height-target.height)<.15;},Stage.fit(size));
+          return s.mode===target.mode&&Math.abs(s.designWidth-target.designWidth)<.15&&Math.abs(f.contentDocument.documentElement.clientWidth-s.designWidth)<=1&&Math.abs(s.width-target.width)<.15&&Math.abs(s.height-target.height)<.15;},Stage.fit(size));
       }};}
   // Annular buttons have a quarter-circle bounding box, but their actual
   // clickable wedge is narrow. Playwright's default box-center click lands in
@@ -825,7 +825,16 @@ async function main(){
     await view.locator('[data-manual-recap-book="sword-wind"] .tc-manual-recap-progress-meta').waitFor();
     assert.match(await view.locator('.tc-manual-recap-total').textContent(),/\+70/);
     assert.match(await view.locator('[data-manual-recap-book="sword-wind"] .tc-manual-recap-level').textContent(),/Lv\. 2/);
-    assert.match(await view.locator('[data-manual-recap-book="sword-wind"] .tc-manual-recap-goal').textContent(),/下一招.*突進橫斬/);
+    const disclosure=view.locator('.tc-manual-recap-details');
+    assert.equal(await disclosure.evaluate(el=>el.open),false);
+    assert.equal(await disclosure.locator('.tc-manual-recap-goal').isVisible(),false);
+    assert.match(await view.locator('[data-manual-recap-book="sword-wind"]').textContent(),/Lv\. 2/);
+    const compactHeight=await view.locator('[data-manual-recap-book="sword-wind"]').evaluate(el=>el.getBoundingClientRect().height);
+    assert(compactHeight<125,'compact default weapon row height: '+compactHeight);
+    await disclosure.locator('summary').click();
+    assert.equal(await disclosure.locator('.tc-manual-recap-goal').isVisible(),true);
+    assert.match(await disclosure.locator('.tc-manual-recap-goal').textContent(),/下一招.*突進橫斬/);
+    await disclosure.locator('summary').click();
     const mobileExpRecap=await view.locator('[data-manual-recap]').evaluate(node=>({scroll:node.scrollWidth,client:node.clientWidth}));
     assert(mobileExpRecap.scroll<=mobileExpRecap.client+2,
       'battle EXP recap must fit portrait: '+JSON.stringify(mobileExpRecap));
@@ -1021,10 +1030,135 @@ async function main(){
     }finally{await a.page.context().close();await b.page.context().close();}
   }
   try{
+    if(process.env.TACTICAL_SHEN_ONLY){
+      const now=Date.now(),seed='0123456789abcdef0123456789abcdef';
+      db.records.set(service.PLAYERS+'/u1',{trial:{version:1,seed,stage:5,best:4}});
+      const original=await service.start(db,'u1',{mode:'pve'},now);
+      const raw=db.records.get(service.ROOMS+'/'+original.id);
+      raw.blocks=[];raw.pendingIntroductions={};
+      Object.assign(raw.actors[0],{x:2,y:3,stamina:10,answered:1,correct:1});
+      Object.assign(raw.actors[1],{x:4,y:3,hp:1});
+      const escaped=await service.command(db,'u1',{roomId:original.id,revision:raw.revision,requestId:'shen-browser-attack',type:'attack',x:4,y:3},now);
+      assert.equal(escaped.objective.type,'escape');assert.equal(escaped.status,'active');
+      const source=db.records.get(service.ROOMS+'/'+original.id),h=source.actors[0],boss=source.actors.find(a=>a.boss);
+      Object.assign(h,{hp:h.maxHp,shield:0,guard:0,counter:0});
+      assert.ok(boss.atk>=Math.ceil(h.maxHp*.95));
+      Object.assign(boss,{intent:{version:2,kind:'boss-attack',cells:[{x:h.x,y:h.y}],origin:{x:boss.x,y:boss.y},target:{x:h.x,y:h.y},power:1}});
+      const pointer=db.records.get(service.PLAYERS+'/u1');pointer.bestiary={version:1,seen:[...new Set(source.actors.filter(a=>a.bot).map(a=>a.species))]};source.pendingIntroductions={};
+      const view=await make('u1',{width:393,height:852});await view.page.emulateMedia({reducedMotion:'reduce'});
+      await view.evaluate(()=>{
+        const observe=()=>{const c=document.querySelector('#tactical-combat .tc-arena>canvas');if(c&&!window.__firstTrialCanvas)window.__firstTrialCanvas=c;};
+        new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});observe();
+      });
+      const nextLine=async()=>{
+        await view.waitForFunction(()=>{const b=document.querySelector('#story-modal .story-next');return b&&!b.disabled&&!b.closest('[hidden]');},undefined,{timeout:30000});
+        await view.locator('#story-modal .story-next').click();
+      };
+      const verifyBoard=async()=>{
+        const v=await view.evaluate(()=>{
+          const root=document.getElementById('tactical-combat'),board=root.querySelector('.tc-arena>canvas'),fx=root.querySelector('.tc-shen-fx');
+          return {same:board===window.__firstTrialCanvas,visible:!root.hidden&&board.getBoundingClientRect().width>0,frames:document.querySelectorAll('iframe[src*="simulator"],iframe[src*="trial-shen"]').length,wheel:!!root.querySelector('.tc-quarter-action'),energy:!!root.querySelector('.tc-quarter-energy'),background:getComputedStyle(fx).backgroundColor,pointer:getComputedStyle(fx).pointerEvents};
+        });
+        assert.deepEqual(v,{same:true,visible:true,frames:0,wheel:true,energy:true,background:'rgba(0, 0, 0, 0)',pointer:'none'});
+      };
+      await view.locator('#entry').click();
+      await view.locator('#tactical-combat.tc-shen-active').waitFor({timeout:30000});
+      await verifyBoard();await nextLine();await nextLine();
+      await view.waitForFunction(()=>!document.querySelector('#story-modal')&&!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
+      assert.equal(db.records.get(service.ROOMS+'/'+source.id).status,'active');
+      await view.evaluate(()=>document.querySelector('[data-end]').click());
+      await view.locator('#tactical-combat.tc-shen-active').waitFor({timeout:30000});
+      await verifyBoard();
+      const rescued=db.records.get(service.ROOMS+'/'+source.id);assert.equal(rescued.objective.rescueReady,true);assert.ok(rescued.actors[0].hp>=1&&rescued.actors[0].hp<=Math.max(1,Math.floor(h.maxHp*.1)));
+      await view.waitForFunction(()=>document.querySelector('#story-modal .story-text')?.textContent.includes('大師姐'),undefined,{timeout:30000});
+      await verifyBoard();
+      // Two arrival lines, twelve aftermath lines and seven departure lines.
+      for(let i=0;i<21;i++)await nextLine();
+      await view.waitForFunction(()=>!document.querySelector('#story-modal')&&!document.querySelector('.tc-shen-fx')&&!document.querySelector('#tactical-combat').classList.contains('tc-shen-active')&&!document.querySelector('[data-modal]').hidden,undefined,{timeout:30000});
+      assert.equal(db.records.get(service.ROOMS+'/'+source.id).status,'finished');
+      assert.equal(db.records.get(service.PLAYERS+'/u1').trial.stage,6);
+      assert.deepEqual(errors,[]);
+      console.log('Native Shen opening, arrival, formation, dialogue and settlement verified',engine);
+      return;
+    }
+    if(process.env.TACTICAL_MOYUAN_ONLY){
+      const now=Date.now(),seed='0123456789abcdef0123456789abcdef';
+      db.records.set(service.PLAYERS+'/u1',{trial:{version:1,seed,stage:4,best:3}});
+      const original=await service.start(db,'u1',{mode:'pve'},now);
+      const source=db.records.get(service.ROOMS+'/'+original.id);
+      Object.assign(source.actors[0],{answered:1,correct:1,stamina:0,x:3,y:3,hp:10000,maxHp:10000});
+      source.blocks=[];source.pendingIntroductions={};
+      const pointer=db.records.get(service.PLAYERS+'/u1');
+      pointer.bestiary={version:1,seen:[...new Set(source.actors.filter(a=>a.bot).map(a=>a.species))]};
+      assert.equal(source.moyuanPending,undefined);
+      assert.ok(source.actors.some(a=>a.bot&&a.hp>0));
+      const gold=db.records.get('users/u1').stats.gold;
+      const view=await make('u1',{width:393,height:852});
+      await view.page.emulateMedia({reducedMotion:'reduce'});
+      await view.evaluate(()=>{
+        const observe=()=>{const c=document.querySelector('#tactical-combat .tc-arena canvas:not(.tc-moyuan-fx)');if(c&&!window.__firstTrialCanvas)window.__firstTrialCanvas=c;};
+        new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});observe();
+      });
+      await view.locator('#entry').click();
+      await view.waitForFunction(()=>document.querySelector('[data-turn]')?.textContent.includes('第 1 回合')&&document.querySelector('[data-end]')&&!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
+      assert.equal(await view.locator('#tactical-combat.tc-moyuan-active').count(),0);
+      assert.equal(await view.locator('#story-modal').count(),0);
+      assert.equal(await view.locator('[data-turn]').textContent(),'第 1 回合 · 你的行動');
+      await view.evaluate(()=>document.querySelector('[data-end]').click());
+      await view.waitForFunction(()=>document.querySelector('[data-turn]')?.textContent.includes('第 2 回合')&&!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
+      assert.equal(await view.locator('#tactical-combat.tc-moyuan-active').count(),0);
+      assert.notEqual(db.records.get(service.ROOMS+'/'+source.id).moyuanPending,true);
+      await view.evaluate(()=>document.querySelector('[data-end]').click());
+      await view.locator('#tactical-combat.tc-moyuan-active').waitFor({timeout:30000});
+      assert.doesNotMatch(await view.locator('[data-turn]').textContent(),/墨淵|突襲|劇情|異動/);
+      for(let i=0;i<3;i++){
+        await view.waitForFunction(()=>{const b=document.querySelector('#story-modal .story-next');return b&&!b.disabled&&!b.closest('[hidden]');},undefined,{timeout:30000});
+        await view.locator('#story-modal .story-next').click();
+      }
+      await view.waitForFunction(()=>document.querySelector('[data-turn]')?.textContent.includes('第 2 回合')&&!document.querySelector('[data-quiz]').disabled,undefined,{timeout:30000});
+      const layout=await view.evaluate(()=>{
+        const board=document.querySelector('#tactical-combat .tc-arena canvas:not(.tc-moyuan-fx)'),fx=document.querySelector('.tc-moyuan-fx'),a=board.getBoundingClientRect(),b=fx.getBoundingClientRect();
+        const style=getComputedStyle(fx),ctx=board.getContext('2d'),pixel=ctx.getImageData(Math.floor(board.width/2),Math.floor(board.height/2),1,1).data;
+        return {header:document.querySelector('[data-turn]').textContent,fxBackground:style.backgroundColor,fxPointer:style.pointerEvents,fxDirectChild:fx.parentElement===board.parentElement,boardPainted:pixel[3]>0, same:board===window.__firstTrialCanvas,frames:document.querySelectorAll('iframe[src*="simulator"],iframe[src*="trial-moyuan"]').length,wheel:!!document.querySelector('.tc-quarter-action'),energy:!!document.querySelector('.tc-quarter-energy'),overlay:[Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.width-b.width),Math.abs(a.height-b.height)]};
+      });
+      assert.equal(layout.same,true,'the existing battlefield canvas must survive the story transition');
+      assert.equal(layout.header,'第 2 回合 · 你的行動');
+      assert.equal(layout.fxBackground,'rgba(0, 0, 0, 0)','FX canvas must not cover the actual board with the ordinary canvas background');
+      assert.equal(layout.fxPointer,'none');assert.equal(layout.fxDirectChild,false);assert.equal(layout.boardPainted,true);
+      assert.equal(layout.frames,0);assert.equal(layout.wheel,true);assert.equal(layout.energy,true);
+      assert.ok(layout.overlay.every(n=>n<3),JSON.stringify(layout));
+      await view.evaluate(()=>document.querySelector('[data-quiz]').click());
+      await view.locator('.tc-quiz [data-moyuan-choice]').first().waitFor({timeout:30000});
+      const storyId=db.records.get(service.PLAYERS+'/u1').moyuanStoryV1.quizRoomId;
+      const storyRoom=db.records.get(service.ROOMS+'/'+storyId);
+      assert.equal(storyRoom.moyuanQuizOnly,true);
+      const answerIndex=storyRoom.pending.u1.answerIndex;
+      await view.locator('[data-moyuan-choice="'+answerIndex+'"]').click();
+      await view.locator('.tc-quiz [data-qy-verdict="correct"]').waitFor({timeout:30000});
+      await view.locator('[data-moyuan-return]').click();
+      await view.waitForFunction(()=>!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
+      await view.evaluate(()=>document.querySelector('[data-end]').click());
+      await view.waitForFunction(()=>document.querySelector('[data-turn]')?.textContent.includes('第 3 回合')&&!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
+      assert.equal(db.records.get(service.ROOMS+'/'+source.id).status,'active');
+      assert.equal(db.records.get(service.ROOMS+'/'+source.id).moyuanPending,true);
+      assert.equal(db.records.get('users/u1').stats.gold,gold);
+      await view.locator('[data-close]').click();
+      await view.waitForFunction(()=>!document.querySelector('#story-modal')&&!document.querySelector('.tc-moyuan-fx')&&document.querySelector('#tactical-combat').hidden);
+      assert.deepEqual(errors,[]);
+      console.log('Native Moyuan battlefield, verified quiz, next round and cleanup passed');
+      return;
+    }
     if(process.env.TACTICAL_PVP_ONLY){await sharedPvpChecks();assert.deepEqual(errors,[]);return;}
     // The focused battle-layout job does not run the separate legacy
     // navigation/quiz harness, which has its own entry mode and fixtures.
+    if(process.env.TACTICAL_BOW_CANDIDATE_ONLY){
+      await require('./test-sparring-catalog-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output,bowCandidate:true});
+      assert.deepEqual(errors,[]);return;
+    }
     if(process.env.TACTICAL_SPARRING_ONLY){
+      const lobbyCheckpoint=structuredClone([...sparringDb.records]);
+      await require('./test-sparring-lobby-browser.cjs')({browser,base,output,assert,path});
+      sparringDb.records.clear();for(const [k,v] of lobbyCheckpoint)sparringDb.records.set(k,v);
       await require('./test-sparring-battle-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output,captureTrialGeometry});
     await require('./test-sparring-realtime-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});
       await require('./test-sparring-newbie-browser.cjs')({make,db:sparringDb,rooms:sparringRooms,assert,path,output});

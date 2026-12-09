@@ -461,6 +461,12 @@ function render({ focus = '', resetScroll = false, motion = resetScroll ? 'enter
     const options={uid:window.getRealmUserUid?.(),receiptId:'vocabulary:'+date,reward,important:false,isCurrent:()=>key===rewardKey&&isOpen()};
     if(!presentation.animateInline(slot.querySelector('.dv-reward-amounts'),options))presentation.celebrate(options);
   }
+  if(screen==='result'&&progress.rewardHistory?.[progress.lesson.date]?.status==='claimed'){
+    const rewardKey=key,date=progress.lesson.date,owner=window.getRealmUserUid?.();
+    globalThis.QARewardPresentation?.attachGuidance?.(slot.querySelector('.dv-reward'),{
+      uid:owner,receiptId:'vocabulary:'+date,isCurrent:()=>key===rewardKey&&isOpen()&&screen==='result'&&progress.lesson.date===date
+    });
+  }
   showSaveNote();
   if (resetScroll) page.closest('main').scrollTop = 0;
   if (focus) {

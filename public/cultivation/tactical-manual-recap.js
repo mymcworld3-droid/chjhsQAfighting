@@ -55,59 +55,46 @@ export function renderManualBattleRecap(battle,uid,manuals,manualState=null,{esc
   if(!result.books.length){
     return `<section class="tc-manual-recap tc-manual-recap--empty" data-manual-recap
       aria-label="本場功法修煉紀錄">
-      <div class="tc-manual-recap-title"><span>功法修煉</span><small>本場紀錄</small></div>
-      <p>本場沒有記錄功法 EXP。裝備武器並完成擊殺或符合通關參與條件，即可累積經驗。</p>
+      <div class="tc-manual-recap-title"><span>武器熟練度</span></div>
+      <p>本場沒有記錄功法 EXP。</p>
     </section>`;
   }
   const weaponMode=result.books.some(row=>row.weaponType);
   const kind=weaponMode?'武器':'功法';
   const library=new Map((manualState?.library||[]).filter(x=>x.owned).map(book=>[book.id,book]));
-  const details=result.books.map(row=>{
-    const server=library.get(row.id);
-    const mastery=masteryHint(server,manuals);
+  const rows=result.books.map(row=>{
+    const server=library.get(row.id),mastery=masteryHint(server,manuals);
     const weapon=server?.weaponType?globalThis.QAWeaponPresentation.artMarkup(server):'';
     const image=art(row.id);
-    const imageMarkup=weapon|| (image?`<img src="${escape(image)}" alt="" decoding="async" loading="lazy">`:
+    const imageMarkup=weapon||(image?`<img src="${escape(image)}" alt="" decoding="async" loading="lazy">`:
       '<i class="fa-solid fa-book-open" aria-hidden="true"></i>');
-    const levelMarkup=mastery?`<span class="tc-manual-recap-level">Lv. ${mastery.level}</span>`:'';
-    const bar=server?.weaponType?globalThis.QAWeaponPresentation.masteryMarkup(server):mastery?`
-      <div class="tc-manual-recap-progress-meta">
-        <span>${mastery.maxed?'功法已達最高等級':'本級熟練度 · 尚需 '+format(mastery.remaining)+' EXP 升級'}</span>
-        <small>${mastery.maxed?'100%':format(mastery.expInLevel)+' / '+format(mastery.expToNext)}</small>
+    const known=mastery&&(mastery.maxed||server.expInLevel!=null&&server.expToNext!=null&&Number.isFinite(Number(server.expInLevel))&&Number.isFinite(Number(server.expToNext))&&mastery.expToNext>0);
+    const level=mastery?`<span class="tc-manual-recap-level">Lv. ${mastery.level}</span>`:'';
+    const progress=known?`<div class="tc-manual-recap-progress-meta"><span>${mastery.maxed?'已滿級':format(mastery.expInLevel)+' / '+format(mastery.expToNext)+' EXP'}</span></div>
+      <div class="tc-manual-recap-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${mastery.maxed?100:mastery.progress}" aria-label="${escape(row.name)}熟練度"><span style="width:${mastery.maxed?100:mastery.progress}%"></span></div>`:
+      `<p class="tc-manual-recap-sync">${syncFailed?'最新功法等級暫時無法取得':'正在同步功法等級…'}</p>`;
+    const summary=`<article class="tc-manual-recap-card tc-manual-recap--${row.school==='body'?'body':'sword'}" data-manual-recap-book="${escape(row.id)}">
+      <span class="tc-manual-recap-icon">${imageMarkup}</span>
+      <div class="tc-manual-recap-info">
+        <div class="tc-manual-recap-card-top">
+          <span class="tc-manual-recap-name"><strong>${escape(row.name)}</strong>${level}</span>
+          <span class="tc-manual-recap-exp">+${format(row.earned)} <small>EXP</small></span>
+        </div>
+        ${progress}
       </div>
-      <div class="tc-manual-recap-track" role="progressbar" aria-valuemin="0"
-        aria-valuemax="100" aria-valuenow="${mastery.maxed?100:mastery.progress}"
-        aria-label="${escape(row.name)}熟練度">
-        <span style="width:${mastery.maxed?100:mastery.progress}%"></span>
-      </div>
-      <div class="tc-manual-recap-goal">${mastery.skillName?
-        `<strong>下一招 · ${escape(mastery.skillName)}</strong>`:''}
-        <small>${escape(mastery.headline)}</small>
-      </div>`:null;
-    const progress=bar!==null?bar:`<p class="tc-manual-recap-sync">${syncFailed?'最新功法等級暫時無法取得':'正在同步功法等級與下一招目標…'}</p>`;
-    return `<article class="tc-manual-recap-card tc-manual-recap--${row.school==='body'?'body':'sword'}"
-      data-manual-recap-book="${escape(row.id)}">
-      <div class="tc-manual-recap-card-top">
-        <span class="tc-manual-recap-icon">${imageMarkup}</span>
-        <span class="tc-manual-recap-name"><strong>${escape(row.name)}</strong>
-          <small>${row.school==='body'?'體修':'劍修'}${kind} · 本場累積</small></span>
-        <span class="tc-manual-recap-exp">+${format(row.earned)} <small>EXP</small></span>
-      </div>
-      ${row.clear!==undefined?`<small class="tc-manual-exp-sources">擊殺 +${format(row.earned-row.clear)} EXP · 通關 +${format(row.clear)} EXP</small>`:'<small class="tc-manual-exp-sources">舊紀錄 · 未區分經驗來源</small>'}
-      ${levelMarkup}
-      ${server?.weaponType&&globalThis.QAWeaponPresentation.copiesText(server)?'<small>持有：'+escape(globalThis.QAWeaponPresentation.copiesText(server))+'</small>':''}
-      ${progress}
-      ${server?.upgrade&&Number.isSafeInteger(server.upgrade.gold)&&server.upgrade.gold>0&&server.upgrade.targetLevel===server.level+1&&server.upgrade.targetLevel<=10?`<small class="tc-manual-gold-hint">兵器閣 · ${format(server.upgrade.gold)} 靈石可升至 Lv. ${server.upgrade.targetLevel}</small>`:''}
     </article>`;
-  }).join('');
-  return `<section class="tc-manual-recap" data-manual-recap
-    aria-label="本場功法修煉紀錄">
+    const sources=row.clear!==undefined?'擊殺 +'+format(row.earned-row.clear)+' EXP · 通關 +'+format(row.clear)+' EXP':'舊紀錄 · 未區分經驗來源';
+    const goal=mastery?`<div class="tc-manual-recap-goal"><small>${mastery.maxed?'功法已達最高等級':'尚需 '+format(mastery.remaining)+' EXP 升級'}</small>${mastery.skillName?`<strong>下一招 · ${escape(mastery.skillName)}</strong>`:''}<small>${escape(mastery.headline)}</small></div>`:'';
+    const upgrade=server?.upgrade&&Number.isSafeInteger(server.upgrade.gold)&&server.upgrade.gold>0&&server.upgrade.targetLevel===server.level+1&&server.upgrade.targetLevel<=10?`<small class="tc-manual-gold-hint">兵器閣 · ${format(server.upgrade.gold)} 靈石可升至 Lv. ${server.upgrade.targetLevel}</small>`:'';
+    return {summary,detail:`<div class="tc-manual-recap-detail-row"><strong>${escape(row.name)}</strong><small class="tc-manual-exp-sources">${sources}</small>${goal}${upgrade}</div>`};
+  });
+  return `<section class="tc-manual-recap tc-manual-recap--compact" data-manual-recap aria-label="本場功法修煉紀錄">
     <div class="tc-manual-recap-title">
-      <div><small>戰鬥結算 · ${kind}修煉</small><strong>本場熟練度成果</strong></div>
+      <strong>${kind}熟練度</strong>
       <span class="tc-manual-recap-total">+${format(result.total)} <small>EXP</small></span>
     </div>
-    <div class="tc-manual-recap-list">${details}</div>
-    <p class="tc-manual-recap-note">本場 EXP 依戰鬥紀錄計算；${kind}等級與下一招進度以最新資料確認。${manualState?'':'同步期間可先查看本場紀錄。'}</p>
+    <div class="tc-manual-recap-list">${rows.map(row=>row.summary).join('')}</div>
+    <details class="tc-manual-recap-details"><summary>經驗明細</summary>${rows.map(row=>row.detail).join('')}</details>
   </section>`;
 }
 

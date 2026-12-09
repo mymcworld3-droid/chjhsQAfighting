@@ -214,7 +214,7 @@ test('B9 D1 transaction prevents racing distinct commands and exact duplicate do
 });
 
 test('B10 simultaneous settlement persists one receipt and isolates all non-sparring records',async()=>{
-  const h=await setup(),before=structuredClone([...h.db.records].filter(([k])=>!k.startsWith('sparring')));
+  const h=await setup(),before=structuredClone([...h.db.records].filter(([k])=>!k.startsWith('sparring')&&!k.startsWith('playerAnalyticsEvents/')));
   await h.state('u1');h.set(at+7000000);
   const [a,b]=await Promise.all([h.state('u1'),h.state('u2')]);
   assert.equal(a.battle.settlement.winner,'draw');assert.deepEqual(a.battle.settlement,b.battle.settlement);
@@ -229,7 +229,11 @@ test('B10 simultaneous settlement persists one receipt and isolates all non-spar
   assert.ok(!JSON.stringify(a).includes(h.inputs.u2.seatId));
   await assert.rejects(V.state(h.db,'u3',h.inputs.u1,h.opts));
   await assert.rejects(V.state(h.db,'u2',h.inputs.u1,h.opts));
-  assert.deepEqual([...h.db.records].filter(([k])=>!k.startsWith('sparring')),before);
+  assert.deepEqual([...h.db.records].filter(([k])=>!k.startsWith('sparring')&&!k.startsWith('playerAnalyticsEvents/')),before);
+  const analytics=[...h.db.records].filter(([k])=>k.startsWith('playerAnalyticsEvents/')).map(([,v])=>v);
+  assert.equal(analytics.length,2);
+  assert.deepEqual(analytics.map(v=>[v.uid,v.type,v.outcome]).sort(),[['u1','verified_battle','draw'],['u2','verified_battle','draw']]);
+  assert.ok(analytics.every(v=>v.mode==='sparring'&&!('question' in v)&&!('choice' in v)));
   await h.run('u1','leave',{roomId:h.room.id,seatId:h.inputs.u1.seatId});
   assert.equal((await h.run('u1','status')).room,null);
   assert.equal((await h.run('u2','status')).room.status,'finished');
@@ -490,4 +494,52 @@ test('failed prefetch releases only its own lease; stale round cannot generate o
   await assert.rejects(V.prepare(h.db,'u2',{...h.inputs.u2,prefetchRound:1},h.opts),/變更/);
   const fresh=await h.question('u2','round-two');
   assert.equal((await h.state('u2')).question.id,fresh.id);
+});
+
+test('draw from both actual signed solo buffers, share the same slots and skip AI until exhausted',async()=>{
+  const Buffers=require('../sparring-question-buffer.cjs'),Receipt=require('../solo-question-receipt.cjs');
+  const key=Buffer.from('fixture-only-sparring-buffer-key');
+  const h=await setup();
+  const parsed=label=>({q:'Buffer question '+label,correct:'A',wrong:['B','C','D'],exp:'Explanation '+label,subject:'數學',sub_topic:'整數',difficulty:'easy'});
+  const item=(uid,label)=>{const q=parsed(label);return {proof:Receipt.issue(uid,q,{difficulty:q.difficulty},key),question:q.q,options:['B','A','D','C']};};
+  const publish=(uid,items)=>Buffers.publish(h.db,uid,{roomId:h.room.id,seatId:h.inputs[uid].seatId,items},{...h.opts,verifyProof:(owner,body)=>Receipt.read(owner,body,key)});
+  // The foreign signature, altered stem and duplicate cannot populate either queue.
+  const altered={...item('u1','altered'),question:'Tampered question'};
+  assert.deepEqual(await publish('u1',[item('u1','A'),item('u1','A'),item('u2','foreign'),altered]),{accepted:1});
+  assert.deepEqual(await publish('u2',[item('u2','B')]),{accepted:1});
+  await assert.rejects(Buffers.publish(h.db,'u3',{roomId:h.room.id,seatId:h.inputs.u1.seatId,items:[]},h.opts),/席位/);
+  const [a,b]=await Promise.all(['u1','u2'].map(uid=>V.prepare(h.db,uid,h.inputs[uid],h.opts)));
+  assert.ok(a.pending&&b.pending&&!a.leaseId&&!b.leaseId);
+  assert.equal(a.pending.q,b.pending.q);assert.deepEqual(a.pending.opts,b.pending.opts);
+  assert.notEqual(a.pending.id,b.pending.id);assert.ok(!('answerIndex' in a.pending)&&!('explanation' in a.pending));
+  const prefetch=await V.prepare(h.db,'u1',{...h.inputs.u1,prefetchRound:1},h.opts);
+  assert.deepEqual(prefetch.pending,{preloaded:true});
+  assert.equal((await h.state('u1')).question.id,a.pending.id);
+  await h.answer('u1',a.pending);await h.answer('u2',b.pending,'B');
+  const [a2,b2]=await Promise.all(['u1','u2'].map(uid=>V.prepare(h.db,uid,h.inputs[uid],h.opts)));
+  assert.equal(a2.pending.q,b2.pending.q);assert.deepEqual(a2.pending.opts,b2.pending.opts);
+  assert.deepEqual(new Set([a.pending.q,a2.pending.q]),new Set([parsed('A').q,parsed('B').q]));
+  assert.equal([...h.db.records.keys()].filter(k=>['u1','u2'].some(uid=>k==='sparringRateLimits/'+require('node:crypto').createHash('sha256').update(JSON.stringify([uid,'quiz-generate'])).digest('hex'))).length,0);
+  assert.equal((await h.answer('u1',a2.pending)).review.correct,true);
+  assert.equal((await h.answer('u2',b2.pending,'B')).review.correct,false);
+  await h.end('u1');await h.end('u2');
+  const fallback=await V.prepare(h.db,'u1',h.inputs.u1,h.opts);
+  assert.ok(fallback.leaseId&&!fallback.pending,'no buffered stem can be reused in later rounds');
+  await assert.rejects(V.commit(h.db,'u1',fallback,parsed('A'),h.opts),/重複/);
+  await V.release(h.db,'u1',fallback,h.opts);
+});
+test('buffer bank IDs resolve only from the saved bank; stale scopes cannot enter shared draw',async()=>{
+  const B=require('../sparring-question-buffer.cjs');
+  const db=database();
+  const row={id:'bank-a',q:'Bank question',correct:'A',wrong:['B','C','D'],exp:'Trusted solution',subject:'數學',difficulty:'easy'};
+  db.records.get('users/u1').gameSettings={sourceMode:'bank',source:'math/a.json'};
+  const h=await setup(db);
+  const bank={load(source){assert.equal(source,'math/a.json');return {questions:[row]};}};
+  assert.deepEqual(await B.publish(db,'u1',{roomId:h.room.id,seatId:h.inputs.u1.seatId,items:[{bankQuestionId:'wrong-id'},{bankQuestionId:'bank-a',answerIndex:3,exp:'forged'}]},{...h.opts,bank}),{accepted:1});
+  const saved=db.records.get(B.COLLECTION+'/u1');
+  assert.equal(saved.items[0].exp,'Trusted solution');assert.equal(saved.items[0].correct,'A');
+  db.records.get('users/u1').gameSettings={sourceMode:'random'};
+  const q=await V.prepare(db,'u2',h.inputs.u2,h.opts);
+  assert.ok(q.leaseId&&!q.pending,'outdated buffer scope cannot be used');
+  await V.release(db,'u2',q,h.opts);
 });

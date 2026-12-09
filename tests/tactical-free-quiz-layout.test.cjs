@@ -103,6 +103,7 @@ test('PvE returns to the battlefield after each answer and can reopen charging u
   const soloPage=source.slice(source.indexOf('async function soloBattleQuestion()'),source.indexOf('async function question()'));
   const setup=new Function('R','state','study',`
     const uid='hero',epoch=0,clockOffset=0,root={hidden:false},renderer={setPaused(){}};
+    const moyuanEncounter=null,shenEncounter=null;
     const window={QATrialQuestion:study},document={querySelector:()=>null};
     const myActor=()=>state.actors[0],valid=()=>true,close=()=>{},hideModal=()=>{},paint=()=>{},$=()=>null;
     const tutorialStep=()=>-1,tutorialEvent=()=>{};

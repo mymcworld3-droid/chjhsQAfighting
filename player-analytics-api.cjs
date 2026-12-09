@@ -3,6 +3,8 @@
 // Anonymous browser cohorts + authenticated player cohorts. Never store quiz text,
 // answers, e-mail, IP addresses or user-agent strings in analytics.
 const crypto = require('node:crypto');
+const Engagement = require('./player-engagement.cjs');
+const {fenceRef}=require('./analytics-privacy.cjs');
 const { queueAnalyticsCleanup } = require('./analytics-retention.cjs');
 const { adminProject, PROJECT_IDS } = require('./firebase-admin-projects.cjs');
 const COOKIE = 'qa_analytics_vid';
@@ -76,9 +78,10 @@ async function recordVisit(db, a, uid, vid, today, now) {
   const prior = playerRef ? await playerRef.get() : null;
   const createdDay = uid && !prior.exists ? await createdDayFor(a, uid, today) : null;
   await db.runTransaction(async tx => {
-    const [visitor, player, daily] = await Promise.all([
-      tx.get(visitorRef), playerRef ? tx.get(playerRef) : null, dailyRef ? tx.get(dailyRef) : null
+    const [visitor, player, daily, fence] = await Promise.all([
+      tx.get(visitorRef), playerRef ? tx.get(playerRef) : null, dailyRef ? tx.get(dailyRef) : null,uid?tx.get(fenceRef(db,uid)):null
     ]);
+    if(fence?.exists)return;
     if (!visitor.exists) {
       tx.set(visitorRef, { firstDay: today, firstAt: now, lastDay: today, lastAt: now, started: false, firstStartDay: null });
     } else if (visitor.data().lastDay !== today) {
@@ -110,9 +113,10 @@ async function recordEvent(db, a, uid, vid, item, today, now) {
   const prior = await playerRef.get();
   const createdDay = prior.exists ? null : await createdDayFor(a, uid, today);
   return db.runTransaction(async tx => {
-    const [existing, player, visitor, daily] = await Promise.all([
-      tx.get(eventRef), tx.get(playerRef), tx.get(visitorRef), tx.get(dailyRef)
+    const [existing, player, visitor, daily, fence] = await Promise.all([
+      tx.get(eventRef), tx.get(playerRef), tx.get(visitorRef), tx.get(dailyRef),tx.get(fenceRef(db,uid))
     ]);
+    if(fence.exists)return {duplicate:true};
     if (existing.exists) return { duplicate: true };
     const p = player.exists ? player.data() : newPlayerData(uid, createdDay, today, now);
     const d = daily.exists ? daily.data() : {};
@@ -163,12 +167,99 @@ async function recordEvent(db, a, uid, vid, item, today, now) {
     }, { merge: true });
     tx.create(eventRef, {
       uid, day: today, type, mode, at: now,
+      ...(['app_load_success','app_load_failed'].includes(type)&&['safari','other'].includes(item.device?.browser)&&['mobile','desktop','unknown'].includes(item.device?.kind)?{device:{browser:item.device.browser,kind:item.device.kind,loadMs:Number.isSafeInteger(item.device.loadMs)&&item.device.loadMs>=0&&item.device.loadMs<=120000?item.device.loadMs:null}}:{}),
       expireAt: new Date(now.getTime() + 90 * DAY_MS)
     });
     return { duplicate: false };
   });
 }
-function buildReport({ visitors, players, days, events, now, range, truncated }) {
+// One server-timed sample per player across tabs and devices. No client duration.
+async function recordPresence(db, uid, now) {
+  const day = dayOf(now), ms = now.getTime();
+  const ref = db.collection('playerAnalyticsDaily').doc(crypto.createHash('sha256').update(uid + ':' + day).digest('hex'));
+  return db.runTransaction(async tx => {
+    const [snap,fence]=await Promise.all([tx.get(ref),tx.get(fenceRef(db,uid))]);
+    if(fence.exists)return {duplicate:true};
+    const d=snap.exists?snap.data():{};
+    const prev = Number(d.presenceAtMs) || 0, gap = ms - prev;
+    if (prev && gap < 45000) return { duplicate: true };
+    const seconds = prev && gap <= 90000 ? Math.min(60, Math.floor(gap / 1000)) : 0;
+    if(!prev){
+      const player=db.collection('playerAnalyticsPlayers').doc(uid),p=await tx.get(player);
+      if(p.exists&&p.data().lastDay!==day)tx.update(player,{lastDay:day,lastAt:now,seenDays:daysWith(p.data().seenDays,day)});
+    }
+    tx.set(ref, { uid, day, presenceAtMs: ms, presenceSeconds: (Number(d.presenceSeconds) || 0) + seconds, presenceHours: Engagement.addHours(d.presenceHours,ms,seconds) }, { merge: true });
+    return { duplicate: false };
+  });
+}
+// Server-only: verified reward/settlement receipts, never public event input.
+// Prepare all reads before a caller's reward transaction writes. The returned
+// projection is committed atomically with the reward receipt and deletion fence.
+async function prepareVerifiedBattle(tx,db,uid,receipt,mode,outcome,now=new Date(),balance=null) {
+  if (!['duel','dungeon'].includes(mode) || !['win','loss','draw'].includes(outcome)) return ()=>false;
+  const day = dayOf(now);
+  const id = crypto.createHash('sha256').update(JSON.stringify(['verified-battle-v1',uid,mode,receipt])).digest('hex');
+  const event = db.collection('playerAnalyticsEvents').doc(id);
+  const daily = db.collection('playerAnalyticsDaily').doc(crypto.createHash('sha256').update(uid + ':' + day).digest('hex'));
+  const [old,snap,fence]=await Promise.all([tx.get(event),tx.get(daily),tx.get(fenceRef(db,uid))]);
+  return ()=>{
+    if(fence.exists)return false;
+    if (old.exists) {if(balance&&!old.data().balance)tx.update(event,{balance});return false;}
+    const d = snap.exists ? snap.data() : {};
+    tx.create(event,{uid,day,type:'battle_completed',mode,outcome,...(balance?{balance}:{}),at:now,expireAt:new Date(now.getTime()+90*DAY_MS)});
+    tx.set(daily,{uid,day,verifiedBattles:(Number(d.verifiedBattles)||0)+1,
+      verifiedWins:(Number(d.verifiedWins)||0)+(outcome==='win'?1:0)}, {merge:true});
+    return true;
+  };
+}
+async function recordVerifiedBattle(db,uid,receipt,mode,outcome,now=new Date(),balance=null) {
+  if (!['duel','dungeon'].includes(mode) || !['win','loss','draw'].includes(outcome)) return false;
+  return db.runTransaction(async tx=>(await prepareVerifiedBattle(tx,db,uid,receipt,mode,outcome,now,balance))());
+}
+// Server-only cooperative dungeon phase event. It does not assert a loss.
+async function recordDungeonPhase(db,uid,receipt,phase,now=new Date(),balance=null){
+  if(!['start','left','disbanded','cancelled'].includes(phase)||!Engagement.uidOk(uid))return false;
+  const id=crypto.createHash('sha256').update(JSON.stringify(['dungeon-phase-v1',uid,receipt,phase])).digest('hex');
+  const ref=db.collection('playerAnalyticsEvents').doc(id);
+  return db.runTransaction(async tx=>{
+    const [old,fence]=await Promise.all([tx.get(ref),tx.get(fenceRef(db,uid))]);
+    if(old.exists||fence.exists)return false;
+    tx.set(ref,{uid,day:dayOf(now),type:phase==='start'?'dungeon_started':'dungeon_exit',mode:'dungeon',phase,...(balance?{balance}:{}),at:now,expireAt:new Date(now.getTime()+90*DAY_MS)});
+    return true;
+  });
+}
+// Server-only immutable projection of an already guarded gameplay transaction.
+function writeVerifiedSample(tx,db,uid,receipt,mode,kind,result,atMs,balance=null,learning=null) {
+  if (!['trial','weaponDungeon','sparring','dungeon','duel','enlightenment','meditation','tower','immortal'].includes(mode) ||
+      !Number.isSafeInteger(atMs)||atMs<0 ||
+      !(kind==='verified_answer'?typeof result==='boolean':(kind==='verified_battle'&&['win','loss','draw'].includes(result)||kind==='verified_exit'&&result==='exit'))) return;
+  const at=new Date(atMs),id=crypto.createHash('sha256').update(JSON.stringify(['analytics-v2',kind,mode,uid,receipt])).digest('hex');
+  tx.set(db.collection('playerAnalyticsEvents').doc(id),{uid,day:dayOf(at),type:kind,mode,
+    ...(kind==='verified_answer'?{correct:result}:{outcome:result}),...(balance&&kind!=='verified_answer'?{balance}:{}),...(learning&&kind==='verified_answer'?{learning}:{}),at,expireAt:new Date(atMs+90*DAY_MS)});
+}
+function overview({days,samples=[],accounts=null,now,range,truncated=false}) {
+  const today=dayOf(now),start=plusDays(today,1-range),month=plusDays(today,-29);
+  const valid=days.filter(d=>d.uid&&d.day>=month&&d.day<=today);
+  const distinct=n=>new Set(valid.filter(d=>d.day>=plusDays(today,1-n)).map(d=>d.uid)).size;
+  const chosen=valid.filter(d=>d.day>=start),sum=(rows,key)=>rows.reduce((n,d)=>n+(Number(d[key])||0),0);
+  const observed=samples.filter(e=>e.day>=start&&e.day<=today);
+  const answers=observed.filter(e=>e.type==='verified_answer'&&typeof e.correct==='boolean'),battles=observed.filter(e=>e.type==='verified_battle');
+  const presence=chosen.filter(d=>Number(d.presenceAtMs)>0);
+  const modes=['solo','raid','duel','meditation'].map(key=>({key,answers:sum(chosen,key+'Answers')}));
+  const verifiedModes=['trial','weaponDungeon','sparring','dungeon','duel','enlightenment','meditation','tower','immortal'].map(key=>({key,answers:answers.filter(e=>e.mode===key).length,battles:battles.filter(e=>e.mode===key).length}));
+  const realms={};
+  if(accounts!==null){
+    const {PATH_REALMS,attainedPathScore}=require('./public/cultivation/quest-rules.js');
+    for(const user of accounts){const score=attainedPathScore(user.stats||{}),name=!user.stats?'未建立修為':PATH_REALMS.find(r=>r.score===score)?.name||'未知';realms[name]=(realms[name]||0)+1;}
+  }
+  return {from:start,to:today,asOf:now.toISOString(),dau:distinct(1),wau:distinct(7),mau:distinct(30),
+    online:new Set(valid.filter(d=>Number(d.presenceAtMs)>=now.getTime()-90000&&Number(d.presenceAtMs)<=now.getTime()).map(d=>d.uid)).size,
+    active:distinct(range),sampledPlayers:new Set(presence.map(d=>d.uid)).size,seconds:sum(presence,'presenceSeconds'),
+    answers:answers.length,correct:answers.filter(e=>e.correct).length,battles:battles.length+sum(chosen,'verifiedBattles'),wins:battles.filter(e=>e.outcome==='win').length+sum(chosen,'verifiedWins'),
+    modes,verifiedModes,realms:accounts===null?null:Object.entries(realms).map(([label,count])=>({label,count})),accounts:accounts===null?null:accounts.length,truncated,
+    trend:Array.from({length:range},(_,i)=>{const day=plusDays(start,i),rows=chosen.filter(d=>d.day===day);return {day,active:new Set(rows.map(d=>d.uid)).size,seconds:sum(rows,'presenceSeconds')};})};
+}
+function buildReport({ visitors, players, days, events, now, range, truncated, samples=[], accounts=null }) {
   const today = dayOf(now), first = plusDays(today, -range), cohortEnd = plusDays(today, -1);
   const recent = plusDays(today, -6);
   const visitorCohorts = visitors.filter(v => v.firstDay >= first && v.firstDay <= cohortEnd);
@@ -193,7 +284,7 @@ function buildReport({ visitors, players, days, events, now, range, truncated })
     const returned = matured.filter(p => (p.seenDays || []).includes(plusDays(p.firstDay, n))).length;
     return { returned, eligible: matured.length, rate: percent(returned, matured.length) };
   };
-  const d1 = retained(1), d7 = retained(7);
+  const d1 = retained(1), d7 = retained(7), d14=retained(14), d30=retained(30);
   const weeklyDays = days.filter(d => d.day >= recent && d.day <= today);
   const active = new Set(weeklyDays.map(d => d.uid));
   const social = new Set(weeklyDays.filter(d => (Number(d.social) || 0) > 0).map(d => d.uid));
@@ -210,11 +301,19 @@ function buildReport({ visitors, players, days, events, now, range, truncated })
   };
   return {
     range, from: first, to: cohortEnd, timezone: 'Asia/Taipei',
+    overview: overview({days,samples,accounts,now,range,truncated}),
     visitors: { total: visitorCohorts.length, started: startedVisitors, rate: percent(startedVisitors, visitorCohorts.length) },
     firstThree: { completed: threePlayers, started: startedPlayers, rate: percent(threePlayers, startedPlayers) },
-    d1, d7,
+    d1, d7, d14, d30,
+    participation: Engagement.summary(players,days,today,range),
     weekly: { answers: sum('answers'), active: active.size,
       solo: sum('soloAnswers'), raid: sum('raidAnswers'), duel: sum('duelAnswers'), meditation: sum('meditationAnswers') },
+    engagement: {
+      online: new Set(days.filter(d => Number(d.presenceAtMs) >= now.getTime()-90000 && Number(d.presenceAtMs) <= now.getTime()).map(d => d.uid)).size,
+      sampledPlayers: new Set(weeklyDays.filter(d => Number(d.presenceAtMs)>0).map(d => d.uid)).size,
+      sampledSeconds: sum('presenceSeconds'),
+      verifiedBattles: sum('verifiedBattles'), verifiedWins: sum('verifiedWins')
+    },
     social: { participants: social.size, active: active.size, rate: percent(social.size, active.size),
       cohortD1Social: cohortD1(socialCohort), cohortD1Other: cohortD1(nonSocialCohort) },
     failureRetention: { cohortD1Failure: cohortD1(failCohort), cohortD1Other: cohortD1(noFailCohort) },
@@ -226,8 +325,8 @@ function buildReport({ visitors, players, days, events, now, range, truncated })
       return { day, answers: entries.reduce((n, d) => n + (Number(d.answers) || 0), 0),
         failures: entries.reduce((n, d) => n + (Number(d.loadFailures) || 0), 0) };
     }),
-    recentEvents: events.slice(0, 25).map(e => ({
-      day: e.day, type: e.type, mode: e.mode,
+    recentEvents: events.filter(e=>e.uid&&!['realm_observation','realm_reminder'].includes(e.type)).slice(0, 25).map(e => ({
+      day: e.day, type: e.type, mode: e.mode, ...(['battle_completed','verified_battle'].includes(e.type)?{outcome:e.outcome}:{}),
       player: crypto.createHash('sha256').update(String(e.uid || '')).digest('hex').slice(0, 8),
       at: e.at?.toDate?.()?.toISOString?.() || (e.at instanceof Date ? e.at.toISOString() : null)
     })),
@@ -236,20 +335,27 @@ function buildReport({ visitors, players, days, events, now, range, truncated })
 }
 async function report(db, now, range) {
   const today = dayOf(now), first = plusDays(today, -range), recent = plusDays(today, -6);
-  const [v, p, d, e] = await Promise.all([
+  const [v, p, d, e, s, u, allPlayers] = await Promise.all([
     db.collection('playerAnalyticsVisitors').where('firstDay', '>=', first).limit(LIMIT).get(),
-    db.collection('playerAnalyticsPlayers').where('firstDay', '>=', plusDays(first, -7)).limit(LIMIT).get(),
-    db.collection('playerAnalyticsDaily').where('day', '>=', recent).limit(LIMIT).get(),
-    db.collection('playerAnalyticsEvents').orderBy('at', 'desc').limit(25).get()
+    db.collection('playerAnalyticsPlayers').where('firstDay', '>=', plusDays(first, -30)).limit(LIMIT).get(),
+    db.collection('playerAnalyticsDaily').where('day', '>=', plusDays(today,-29)).limit(LIMIT).get(),
+    db.collection('playerAnalyticsEvents').orderBy('at', 'desc').limit(25).get(),
+    db.collection('playerAnalyticsEvents').where('day','>=',plusDays(today,1-range)).limit(LIMIT).get(),
+    db.collection('users').limit(LIMIT).get(),
+    db.collection('playerAnalyticsPlayers').limit(LIMIT).get()
   ]);
-  return buildReport({
+  const result=buildReport({
     visitors: v.docs.map(s => s.data()),
     players: p.docs.map(s => s.data()),
     days: d.docs.map(s => s.data()),
     events: e.docs.map(s => s.data()),
     now, range,
-    truncated: [v, p, d].some(s => s.size >= LIMIT)
+    samples:s.docs.map(x=>x.data()),accounts:u.docs.map(x=>x.data()),
+    truncated: [v,p,d,s,u,allPlayers].some(s => s.size >= LIMIT)
   });
+  result.realmGuidance=require('./realm-analytics.cjs').report({events:s.docs.map(x=>x.data()),from:plusDays(today,1-range),to:today,now:now.getTime(),truncated:s.size>=LIMIT});
+  result.participation=Engagement.summary(allPlayers.docs.map(x=>x.data()),d.docs.map(x=>x.data()),today,range);
+  return result;
 }
 function registerPlayerAnalytics(app, { resolve = role => adminProject(role), logger = console, cleanup = queueAnalyticsCleanup } = {}) {
   function route(fn) {
@@ -260,7 +366,7 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
         return await fn(req, res, a);
       } catch (error) {
         const status = Number(error.status) || 500;
-        if (status >= 500) logger.error('[Player Analytics]', error);
+        if (status >= 500) logger.error('[Player Analytics] request failed',status);
         res.status(status).json({ error: status >= 500 ? '分析服務目前無法使用。' : error.message });
       }
     };
@@ -272,11 +378,106 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     res.json({ ok: true });
     if (uid) void cleanup(a.db, { logger });
   }));
+  app.post('/api/analytics/presence', route(async (req, res, a) => {
+    const uid = await identity(req, a);
+    res.json({ ok: true, ...await recordPresence(a.db, uid, new Date()) });
+  }));
   app.post('/api/analytics/event', route(async (req, res, a) => {
     const uid = await identity(req, a);
     const vid = readVisitor(req, res), now = new Date();
     const result = await recordEvent(a.db, a, uid, vid, req.body, dayOf(now), now);
     res.json({ ok: true, ...result });
+  }));
+  app.post('/api/analytics/realm-reminder',route(async(req,res,a)=>{
+    const uid=await identity(req,a);
+    res.json({ok:true,...await require('./realm-analytics.cjs').reminder(a.db,uid,req.body,Date.now())});
+  }));
+  app.post('/api/admin/player-analytics/online', route(async(req,res,a)=>{
+    const uid=await identity(req,a),admin=await a.db.collection('users').doc(uid).get();
+    if(admin.data()?.isAdmin!==true)throw httpError(403,'沒有管理員權限。');
+    const now=new Date(),min=now.getTime()-90000;
+    const snap=await a.db.collection('playerAnalyticsDaily').where('presenceAtMs','>=',min).limit(LIMIT).get();
+    const online=new Set(snap.docs.map(s=>s.data()).filter(d=>d.uid&&Number(d.presenceAtMs)<=now.getTime()).map(d=>d.uid)).size;
+    res.json({online,asOf:now.toISOString(),truncated:snap.size>=LIMIT});
+  }));
+  async function requireAdmin(req,a){
+    const uid=await identity(req,a),snap=await a.db.collection('users').doc(uid).get();
+    if(snap.data()?.isAdmin!==true)throw httpError(403,'沒有管理員權限。');
+    return uid;
+  }
+  // Same aggregate projection for all verified administrators; short cache limits repeated scans.
+  const insightsCache=new WeakMap();
+  app.post('/api/admin/player-analytics/insights',route(async(req,res,a)=>{
+    await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
+    const now=Date.now(),today=dayOf(new Date(now)),from=plusDays(today,-range*2),db=a.db,cap=2000;
+    let cache=insightsCache.get(db);if(!cache){cache=new Map();insightsCache.set(db,cache);}
+    const key=range+':'+today,existing=cache.get(key);
+    if(existing&&now-existing.at<120000)return res.json(await existing.promise);
+    for(const [k,v] of cache)if(now-v.at>=120000)cache.delete(k);
+    const S=require('./system-analytics.cjs');
+    const promise=(async()=>{
+      const [p,d,e,m,q]=await Promise.all([
+        S.dbQuery(db,()=>db.collection('playerAnalyticsPlayers').limit(cap).get()),
+        S.dbQuery(db,()=>db.collection('playerAnalyticsDaily').where('day','>=',from).limit(LIMIT).get()),
+        S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get()),
+        S.dbQuery(db,()=>db.collection('marketListings').where('completedAtMs','>=',Date.parse(from+'T00:00:00+08:00')).limit(cap).get()),
+        S.dbQuery(db,()=>db.collection('questionQualityQuestions').where('confirmed','==',true).limit(cap).get())]);
+      return require('./operations-insights.cjs').report({profiles:p.docs.map(x=>x.data()),days:d.docs.map(x=>x.data()).filter(x=>x.day<=today),events:e.docs.map(x=>x.data()).filter(x=>x.day<=today),listings:m.docs.map(x=>x.data()),invalidHashes:new Set(q.docs.map(x=>x.id)),process:S.snapshot(),today,range,truncated:{profiles:p.size>=cap,days:d.size>=LIMIT,events:e.size>=LIMIT,listings:m.size>=cap,quality:q.size>=cap}});
+    })();
+    cache.set(key,{at:now,promise});
+    try{return res.json(await promise);}catch(error){if(cache.get(key)?.promise===promise)cache.delete(key);throw error;}
+  }));
+  app.post('/api/admin/player-analytics/economy',route(async(req,res,a)=>{
+    await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
+    const now=Date.now(),today=dayOf(new Date(now)),from=plusDays(today,1-range),cap=2000,S=require('./system-analytics.cjs'),db=a.db;
+    const [u,p,e,m]=await Promise.all([S.dbQuery(db,()=>db.collection('users').limit(cap).get()),S.dbQuery(db,()=>db.collection('tacticalBattlePlayers').limit(cap).get()),S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('day','>=',from).where('day','<=',today).limit(LIMIT).get()),S.dbQuery(db,()=>db.collection('marketListings').limit(cap).get())]);
+    res.json(require('./economy-analytics.cjs').report({accounts:u.docs.map(x=>({uid:x.id,raw:x.data()})),pointers:p.docs.map(x=>({uid:x.id,raw:x.data()})),events:e.docs.map(x=>x.data()),listings:m.docs.map(x=>x.data()),from,to:today,now,truncated:[u,p,m].some(x=>x.size>=cap)||e.size>=LIMIT}));
+  }));
+  app.post('/api/admin/player-analytics/system',route(async(req,res,a)=>{
+    await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
+    const now=Date.now(),today=dayOf(new Date(now)),from=plusDays(today,1-range),S=require('./system-analytics.cjs'),db=a.db;
+    const [e,b]=await Promise.all([S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get()),S.dbQuery(db,()=>db.collection('sparringQuestionBuffers').limit(100).get())]);
+    const events=e.docs.map(x=>x.data()).filter(x=>x.day>=from&&x.day<=today);
+    res.json({from,to:today,truncated:e.size>=LIMIT||b.size>=100,process:S.snapshot(),backend:db.isD1?'D1':'Firebase',devices:S.clientSummary(events),buffer:S.bufferSummary(b.docs.map(x=>x.data()),now),operations:require('./learning-analytics.cjs').operations(events)});
+  }));
+  app.post('/api/admin/player-analytics/learning',route(async(req,res,a)=>{
+    await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
+    const today=dayOf(new Date()),from=plusDays(today,1-range),[s,q]=await Promise.all([a.db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get(),a.db.collection('questionQualityQuestions').where('confirmed','==',true).limit(2000).get()]);
+    const events=s.docs.map(x=>x.data()).filter(e=>e.day>=from&&e.day<=today),L=require('./learning-analytics.cjs');
+    res.json({from,to:today,truncated:s.size>=LIMIT||q.size>=2000,learning:L.summarize(events,{filters:req.body?.filters||{},invalidHashes:new Set(q.docs.map(x=>x.id))}),operations:L.operations(events),referenceCoverage:L.coverage(),quality:await require('./question-quality-analytics.cjs').summary(a.db)});
+  }));
+  app.post('/api/admin/player-analytics/balance',route(async(req,res,a)=>{
+    await requireAdmin(req,a);
+    const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
+    const now=new Date(),today=dayOf(now),start=plusDays(today,1-range),cap=2000;
+    const [u,m,d,e]=await Promise.all([a.db.collection('users').limit(cap).get(),a.db.collection('tacticalManuals').limit(cap).get(),a.db.collection('playerAnalyticsDaily').where('day','>=',start).limit(LIMIT).get(),a.db.collection('playerAnalyticsEvents').where('day','>=',start).limit(LIMIT).get()]);
+    res.json(require('./combat-balance.cjs').report({accounts:u.docs.map(x=>x.id),manuals:m.docs.map(x=>({uid:x.id,raw:x.data()})),days:d.docs.map(x=>x.data()),events:e.docs.map(x=>x.data()).filter(x=>x.day>=start&&x.day<=today),from:start,to:today,truncated:[u,m].some(x=>x.size>=cap)||[d,e].some(x=>x.size>=LIMIT),filters:req.body?.filters||{}}));
+  }));
+  app.post('/api/admin/player-analytics/players',route(async(req,res,a)=>{
+    await requireAdmin(req,a);
+    const input=req.body||{},today=dayOf(new Date()),cap=2000;
+    if(input.status&&!Object.hasOwn(Engagement.labels,input.status))throw httpError(400,'活躍分類無效');
+    const [u,p,d]=await Promise.all([
+      a.db.collection('users').limit(cap).get(),
+      a.db.collection('playerAnalyticsPlayers').limit(cap).get(),
+      a.db.collection('playerAnalyticsDaily').where('day','>=',plusDays(today,-29)).limit(LIMIT).get()
+    ]);
+    const rows=Engagement.playerRows({accounts:u.docs.map(x=>({...x.data(),uid:x.id})),profiles:p.docs.map(x=>x.data()),days:d.docs.map(x=>x.data()),today});
+    res.json({...Engagement.queryPlayers(rows,input),truncated:u.size>=cap||p.size>=cap||d.size>=LIMIT});
+  }));
+  app.post('/api/admin/player-analytics/player',route(async(req,res,a)=>{
+    await requireAdmin(req,a);
+    const {uid,range}=req.body||{};
+    if(!Engagement.uidOk(uid)||![7,30].includes(range))throw httpError(400,'玩家或日期範圍無效');
+    const now=new Date(),today=dayOf(now),db=a.db;
+    const [u,p,d,e,q]=await Promise.all([
+      db.collection('users').doc(uid).get(),db.collection('playerAnalyticsPlayers').doc(uid).get(),
+      db.collection('playerAnalyticsDaily').where('uid','==',uid).where('day','>=',plusDays(today,1-range)).orderBy('day','desc').limit(400).get(),
+      db.collection('playerAnalyticsEvents').where('uid','==',uid).where('day','>=',plusDays(today,1-range)).orderBy('day','desc').limit(2000).get(),
+      db.collection('questionQualityQuestions').where('confirmed','==',true).limit(2000).get()
+    ]);
+    if(!u.exists)throw httpError(404,'玩家不存在');
+    res.json(Engagement.details({user:u.data(),profile:p.data(),days:d.docs.map(x=>x.data()),events:e.docs.map(x=>x.data()),now,range,invalidHashes:new Set(q.docs.map(x=>x.id)),truncated:d.size>=400||e.size>=2000||q.size>=2000}));
   }));
   app.post('/api/admin/player-analytics', route(async (req, res, a) => {
     const uid = await identity(req, a);
@@ -288,4 +489,8 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
   }));
 }
 module.exports = registerPlayerAnalytics;
-module.exports.__test = { dayOf, plusDays, percent, buildReport, daysWith, newPlayerData, recordEvent, recordVisit };
+module.exports.recordVerifiedBattle = recordVerifiedBattle;
+module.exports.prepareVerifiedBattle = prepareVerifiedBattle;
+module.exports.recordDungeonPhase = recordDungeonPhase;
+module.exports.writeVerifiedSample = writeVerifiedSample;
+module.exports.__test = { overview, writeVerifiedSample, recordPresence, recordVerifiedBattle, dayOf, plusDays, percent, buildReport, daysWith, newPlayerData, recordEvent, recordVisit };

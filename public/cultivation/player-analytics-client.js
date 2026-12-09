@@ -21,6 +21,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     try { return getAuth(getApp()).currentUser; } catch (_) { return null; }
   }
   async function send(path, data, token = '') {
+    if(window.analyticsAccountDeletionPending)return {ok:false};
     const response = await fetch(path, {
       method: 'POST', credentials: 'same-origin', cache: 'no-store',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
@@ -56,6 +57,11 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     }
   }
   installAuthObserver();
+  function deviceSample(){
+    const ua=navigator.userAgent||'',safari=/Safari\//.test(ua)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|Android/.test(ua);
+    const mobile=/Android|iPhone|iPad|iPod/.test(ua)||(navigator.maxTouchPoints>1&&/Macintosh/.test(ua));
+    return {browser:safari?'safari':'other',kind:mobile?'mobile':'desktop',loadMs:Math.min(120000,Math.round(performance.now()))};
+  }
   window.addEventListener('xiuxian:features-ready', () => {
     void window.trackPlayerAnalytics?.('app_load_success', { mode:'other' });
   });
@@ -63,6 +69,44 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     void window.trackPlayerAnalytics?.('app_load_failed', { mode:'other' });
   });
 
+  // Activity sampling: never count a hidden tab or time spent idle.
+  // The server deduplicates simultaneous tabs; no background polling when idle.
+  let lastInput = 0, lastPulse = 0, pulsePending = false;
+  function activity() {
+    if (document.visibilityState !== 'visible' || !document.getElementById('page-admin')?.classList.contains('hidden') && document.getElementById('page-admin')) return;
+    lastInput = Date.now();
+    void pulse();
+  }
+  async function pulse() {
+    const now = Date.now(), current = user();
+    if (!current || pulsePending || document.visibilityState !== 'visible' || (document.getElementById('page-admin')&&!document.getElementById('page-admin').classList.contains('hidden')) ||
+        now-lastInput > 75000 || now-lastPulse < 60000) return;
+    pulsePending = true;
+    lastPulse = now;
+    try {
+      const token = await current.getIdToken();
+      if (user()?.uid === current.uid && document.visibilityState === 'visible')
+        await send('/api/analytics/presence', {}, token);
+    } catch (_) { /* best effort; never blocks gameplay */ }
+    finally { pulsePending = false; }
+  }
+  for (const event of ['pointerdown','keydown','touchstart','wheel']) {
+    window.addEventListener(event, activity, { passive:true });
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') lastInput = 0; });
+  setInterval(() => { if (document.visibilityState === 'visible') void pulse(); }, 15000);
+
+  // Authenticated, best-effort UI telemetry; no task text, UID, score or time sent.
+  window.trackRealmReminderAnalytics=async(owner,event,action)=>{
+    const current=user();
+    if(!current||current.uid!==owner||window.analyticsAccountDeletionPending||!event)return false;
+    try{
+      const token=await current.getIdToken();
+      if(user()?.uid!==owner||window.analyticsAccountDeletionPending)return false;
+      const result=await send('/api/analytics/realm-reminder',{target:event.target,type:event.type,taskId:event.taskId||'',action},token);
+      return result?.accepted===true;
+    }catch(_){return false;}
+  };
   window.newPlayerAnalyticsEventId = key;
   window.trackPlayerAnalytics = async function (type, options = {}) {
     if (!EVENTS.has(type)) return false;
@@ -73,12 +117,14 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     if (!current) return false;
     const dedup = current.uid + ':' + id;
     if (once.has(dedup)) return true;
+    const device=['app_load_success','app_load_failed'].includes(type)?deviceSample():null;
     once.add(dedup);
+    if (once.size > 2048) once.delete(once.values().next().value);
     try {
       await initialVisit;
       const token = await current.getIdToken();
       if (user()?.uid !== current.uid) return false;
-      await send('/api/analytics/event', { type, mode, eventId: id }, token);
+      await send('/api/analytics/event', { type, mode, eventId: id,...(device?{device}:{}) }, token);
       return true;
     } catch (_) {
       once.delete(dedup); // retry with the SAME event ID is safe on the backend.

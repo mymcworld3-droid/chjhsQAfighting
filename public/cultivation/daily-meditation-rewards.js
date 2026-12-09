@@ -181,10 +181,125 @@
     });
     return true;
   }
+  // A guidance receipt is decoration of a confirmed settlement, never a new dialog.
+  let guidanceSession=null;
+  function guidanceCopy(event,state){
+    if(event?.type==='ready')return {title:'突破契機已至',body:'已達成所有晉升條件，可晉升'+state.targetRealm+'境。',action:'前往晉升'};
+    if(event?.type==='capped')return {title:'修為已滿溢',body:state.needsSeat?'尚須取得仙榜仙位。':'完成剩餘仙道任務，即可晉升下一境界。',action:state.needsSeat?'查看仙位條件':'查看仙道任務'};
+    if(event?.type==='task')return {title:'仙道任務完成',body:'仙道進度已更新，繼續完成晉升條件。',action:'查看仙道任務'};
+    return null;
+  }
+  function detachGuidance(host){
+    const session=guidanceSession;
+    if(!session||(host&&session.host!==host))return;
+    guidanceSession=null;session.stop();
+  }
+  function attachGuidance(host,options={}){
+    if(!host?.isConnected||!options.uid||!options.receiptId||typeof options.isCurrent!=='function'||!options.isCurrent()||
+      typeof root.peekRealmGuidanceReminder!=='function'||typeof root.acknowledgeRealmGuidanceReminder!=='function')return false;
+    if(guidanceSession?.host===host&&guidanceSession.receiptId===options.receiptId)return true;
+    detachGuidance();
+    let card=null,event=null,shown=false,frame=0,observer=null,intersection=null,intersectionVisible=false,exposure=null,grant=null,asking=false,attempted=null;
+    const owner=options.uid,doc=host.ownerDocument,ownerEpoch=root.getRealmGuidanceAccountEpoch?.();
+    const session={host,receiptId:options.receiptId,stop(){
+      if(frame)root.cancelAnimationFrame?.(frame);
+      observer?.disconnect();intersection?.disconnect();
+      for(const name of events)root.removeEventListener(name,schedule);
+      root.removeEventListener('online',retry);root.removeEventListener('xiuxian:realm-guidance-updated',retry);
+      doc.removeEventListener('visibilitychange',schedule);
+      doc.removeEventListener('scroll',schedule,true);
+      card?.remove();
+    }};
+    const events=['xiuxian:realm-guidance-updated','xiuxian:user-data-ready','xiuxian:user-ready','xiuxian:story-chapter-completed','xiuxian:solo-cultivation-feedback-end','online','resize'];
+    function current(){return guidanceSession===session&&host.isConnected&&options.isCurrent()&&(!root.getRealmUserUid||root.getRealmUserUid()===owner)&&(!root.getRealmGuidanceAccountEpoch||root.getRealmGuidanceAccountEpoch()===ownerEpoch)&&!root.analyticsAccountDeletionPending;}
+    function removeCard(){intersection?.disconnect();intersectionVisible=false;card?.remove();card=null;event=null;}
+    function visible(){
+      if(!card?.isConnected||doc.hidden||(typeof root.IntersectionObserver==='function'&&!intersectionVisible))return false;
+      const style=root.getComputedStyle(card),r=card.getBoundingClientRect();
+      return style.display!=='none'&&style.visibility==='visible'&&r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<root.innerHeight&&r.left<root.innerWidth;
+    }
+    function confirm(){
+      if(!current()||shown||!event||!visible()||!root.isRealmGuidanceSettlementSafe?.(host))return;
+      if(grant?.id===event.id){
+        shown=true;
+        const signal={target:session.targetId,type:event.type,taskId:event.taskId};
+        exposure=Promise.resolve(root.trackRealmReminderAnalytics?.(owner,signal,'exposure')).catch(()=>false);
+      }
+    }
+    function update(){
+      frame=0;
+      if(!current()){detachGuidance(host);return;}
+      if(!root.isRealmGuidanceSettlementSafe?.(host)){if(card)card.hidden=true;return;}
+      const state=root.getRealmPromotionGuidance?.();
+      if(!state||state.kind==='unknown'||state.kind==='promoting'){if(card)card.hidden=true;return;}
+      if(card?.hidden)card.hidden=false;
+      if(shown){
+        if(event&&((event.type==='ready'&&state.kind!=='ready')||(event.type==='capped'&&!state.full)||state.targetId!==session.targetId))removeCard();
+        return;
+      }
+      const pending=grant||root.peekRealmGuidanceReminder(true,host),copy=guidanceCopy(pending,state);
+      if(!pending||!copy){removeCard();return;}
+      if(grant&&(state.targetId!==grant.target||grant.type==='ready'&&state.kind!=='ready'||grant.type==='capped'&&!state.full||grant.type==='task'&&state.missingTasks?.some(q=>q.id===grant.taskId))){grant=null;removeCard();return;}
+      if(!grant){
+        if(asking||attempted===pending.id||typeof root.requestRealmGuidanceDisplay!=='function')return;
+        const r=host.getBoundingClientRect();
+        if(r.width<=0||r.height<=0||r.bottom<=0||r.right<=0||r.top>=root.innerHeight||r.left>=root.innerWidth)return;
+        asking=true;attempted=pending.id;
+        const target=state.targetId;
+        Promise.resolve(root.requestRealmGuidanceDisplay(pending.id,host)).then(result=>{
+          if(current()&&result?.granted===true)grant={...pending,target};
+        }).catch(()=>{}).finally(()=>{asking=false;if(current())schedule();});
+        return;
+      }
+      if(event?.id===pending.id&&card?.isConnected){confirm();return;}
+      removeCard();event=pending;session.targetId=state.targetId;
+      card=doc.createElement('aside');card.className='mr-realm-guidance';card.dataset.realmReminder=pending.type;
+      const title=doc.createElement('strong');title.textContent=copy.title;
+      const body=doc.createElement('p');body.textContent=copy.body;
+      const button=doc.createElement('button');button.type='button';button.textContent=copy.action;
+      button.addEventListener('click',()=>{
+        if(!current()||!root.isRealmGuidanceSettlementSafe?.(host))return;
+        const latest=root.getRealmPromotionGuidance?.();
+        if(!latest||latest.kind==='unknown'||latest.targetId!==session.targetId||event?.type==='ready'&&latest.kind!=='ready')return;
+        if(typeof root.openCultivationPathQuests!=='function')return;
+        const signal={target:session.targetId,type:event?.type,taskId:event?.taskId};
+        // Capture the visible acknowledgement before navigation can remove the card.
+        confirm();
+        if(options.beforeNavigate?.()===false)return;
+        if(shown&&signal.type)void Promise.resolve(exposure).then(ok=>ok||root.trackRealmReminderAnalytics?.(owner,signal,'exposure')).then(ok=>{if(ok)return root.trackRealmReminderAnalytics?.(owner,signal,'click');}).catch(()=>{});
+        root.openCultivationPathQuests();
+      });
+      card.append(title,body,button);
+      const footer=host.querySelector?.(':scope > .mr-reward-footer');
+      if(footer)host.insertBefore(card,footer);else host.append(card);
+      // Acknowledge only when the card has actually entered the visible settlement.
+      if(typeof root.IntersectionObserver==='function'){
+        intersection=new root.IntersectionObserver(entries=>{const e=entries.at(-1);intersectionVisible=!!(e&&e.target===card&&e.isIntersecting&&e.intersectionRatio>0);if(intersectionVisible)confirm();});
+        intersection.observe(card);
+      }else schedule();
+    }
+    function schedule(){if(!frame)frame=root.requestAnimationFrame(update);}
+    function retry(){attempted=null;schedule();}
+    guidanceSession=session;
+    for(const name of events)root.addEventListener(name,schedule);
+    root.addEventListener('online',retry);root.addEventListener('xiuxian:realm-guidance-updated',retry);
+    doc.addEventListener('visibilitychange',schedule);
+    doc.addEventListener('scroll',schedule,{capture:true,passive:true});
+    if(typeof root.MutationObserver==='function'){
+      observer=new root.MutationObserver(schedule);
+      observer.observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','class']});
+    }
+    schedule();
+    // One refresh per settlement, no API polling. Pending ledger survives closing/offline.
+    if(root.getRealmPromotionGuidance?.()?.kind==='unknown')void root.refreshCultivationQuests?.();
+    return true;
+  }
   function clear(restoreFocus = false) {
     const receipt = active;
     if (!receipt) return;
     active = null;
+    const guidanceHost=receipt.overlay.querySelector?.('.mr-reward-panel');
+    if(guidanceHost)detachGuidance(guidanceHost);
     root.cancelAnimationFrame?.(receipt.frame); root.clearTimeout(receipt.timer);
     receipt.animations.forEach(animation => animation.cancel());
     if (receipt.overlay.open && typeof receipt.overlay.close === 'function') receipt.overlay.close();
@@ -234,6 +349,7 @@
     if (typeof overlay.showModal === 'function') overlay.showModal(); else overlay.setAttribute('open','');
     remember(identity(options));
     animateAmounts(receipt,()=>{if(active!==receipt)return false;if(!receipt.isCurrent()){clear();return false;}return true;});
+    if(options.isCurrent)attachGuidance(overlay.querySelector('.mr-reward-panel'),{uid:options.uid,receiptId:options.receiptId,isCurrent:()=>active===receipt&&!receipt.collecting&&receipt.isCurrent(),beforeNavigate:()=>{if(options.beforeGuidanceNavigate?.()===false)return false;clear(false);return true;}});
     cue(options); return true;
   }
   // Concurrent committed claims must each be visible, in settlement order.
@@ -251,5 +367,5 @@
   }
   // Fetch the small stylesheet before a claim, so the first receipt cannot flash unstyled.
   if (typeof document === 'object' && document.head) ensureStyle();
-  return Object.freeze({entries,renderList,renderFeedback,renderStatus,renderSettlement,animateInline,skipInline,celebrate,celebrateEvent,show,showQueued,clear});
+  return Object.freeze({entries,renderList,renderFeedback,renderStatus,renderSettlement,animateInline,skipInline,celebrate,celebrateEvent,show,showQueued,clear,attachGuidance,detachGuidance,guidanceCopy});
 });

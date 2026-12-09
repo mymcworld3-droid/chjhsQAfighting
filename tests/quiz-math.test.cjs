@@ -20,6 +20,8 @@ test('MathJax loads the source-preserving error fallback before startup', () => 
   const mj = context.window.MathJax;
   assert.ok(mj.loader.load.includes('[tex]/noerrors'));
   assert.ok(mj.tex.packages['[+]'].includes('noerrors'));
+  assert.ok(mj.loader.load.includes('[tex]/mhchem'));
+  assert.ok(mj.tex.packages['[+]'].includes('mhchem'));
   assert.equal(mj.startup.typeset, false);
 });
 

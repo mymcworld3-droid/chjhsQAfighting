@@ -5,6 +5,7 @@ const S=require('./sparring-contract.cjs');
 const Power=require('./sparring-power-snapshot.cjs');
 const Rules=require('./public/cultivation/tactical-rules.js');
 const Combat=require('./sparring-realtime-combat.cjs');
+const Bow=require('./public/cultivation/bow-weapon-rules.js');
 const {durationMs:DURATION_MS,regenMs:REGEN_MS,maxStamina:MAX_STAMINA}=S.RULES.realtime;
 const VERSION=1, STAMINA_VERSION=1, MOVEMENT_VERSION=1;
 const MOVE_COST=S.RULES.realtime.moveCost, MAX_MOVES=2*(MAX_STAMINA+Math.floor((DURATION_MS-1)/REGEN_MS));
@@ -90,7 +91,7 @@ function validateMovement(match,s){
         (e.skillId==='sword-move'&&Combat.skill(match,e.uid,e.skillId).kind!=='sword-move')||pending.length>=2||pending.some(q=>q.uid===e.uid))fail('即時切磋攻擊事件無效');
       pending.push(e);continue;
     }
-    if(e.type==='attack-resolve'||e.type==='core-tick'){
+    if(e.type==='attack-resolve'||e.type==='core-tick'||e.type==='bow-reaction'){
       if((e.type==='attack-resolve'?!pending.length:pending.length!==0||e.atMs>=s.deadlineMs)||!Array.isArray(e.intents)||!Array.isArray(e.changes)||e.changes.length!==2||
         JSON.stringify(e.intents)!==JSON.stringify(pending.map(q=>q.sequence))||
         e.changes.some((v,i)=>v.uid!==pos[i].uid||!Rules.inside(g,v)||Rules.blocked(g,v)||
@@ -103,7 +104,7 @@ function validateMovement(match,s){
     }
     if(pending.length||s.movementVersion!==MOVEMENT_VERSION||e.type!=='move'||!a||e.atMs>=s.deadlineMs||
       !Array.isArray(e.path)||e.path.length<2||e.path.length>MAX_STAMINA+1||
-      e.cost!==(e.path.length-1)*MOVE_COST||!equalPoint(e.path[0],a)||
+      e.cost!==(e.path.length-1)*MOVE_COST+(e.bowExtraCost||0)||!Number.isInteger(e.bowExtraCost||0)||(e.bowExtraCost||0)<0||e.cost>MAX_STAMINA||!equalPoint(e.path[0],a)||
       e.positionRevision!==a.positionRevision+1)fail('即時切磋移動事件無效');
     const board={...g,actors:pos};
     const seen=new Set([Rules.key(a)]);
@@ -135,6 +136,20 @@ function move(match,uid,input,now){
   if(!Rules.inside(board,target)||!Rules.canOccupy(board,a,target))fail('此地格無法到達');
   const route=Rules.path(board,a,target,uid);
   if(!route||route.length<2)fail('此地格無法到達');
+  const slowed=(a.combat?.bowSlowUntilMs||0)>now;
+  if(slowed&&route.length>3)fail('緩速中，本次最多移動 2 格');
+  if(s.bowState?.zones?.length||slowed){
+    const budget=staminaAt(s,a,now).stamina;
+    if((route.length-1)*MOVE_COST>budget)fail('體力不足以走到這裡');
+    const effect=Combat.bowMove(match,s,actors.map(v=>({...v,...staminaAt(s,v,now)})),uid,route,now,budget);
+    const next=spendStamina(match,uid,effect.cost,now);
+    next.movementVersion=MOVEMENT_VERSION;next.bowState=effect.bowState;
+    const moved=next.actors.find(v=>v.uid===uid);
+    Object.assign(moved,point(effect.path.at(-1)),{positionRevision:a.positionRevision+1});
+    append(next,'move',now,{uid,path:effect.path,cost:effect.cost,bowExtraCost:effect.cost-(effect.path.length-1)*MOVE_COST,positionRevision:moved.positionRevision});
+    const extra={bowReaction:true,uid};
+    return resolveAttack(next,now,effect.effects,next.weaponObjects,[],extra,[effect.visuals]);
+  }
   const cost=(route.length-1)*MOVE_COST;
   if(cost>MAX_STAMINA)fail('體力不足以走到這裡');
   const next=spendStamina(match,uid,cost,now);
@@ -168,7 +183,7 @@ function resolveAttack(s,at,effects,objects,intents,extra={},frames=[]){
     return {...a,...point(v),hp:v.hp,shield:v.shield,combat:clone(v.combat||{}),
       positionRevision:a.positionRevision+(equalPoint(a,v)?0:1)};
   });
-  append(s,extra.coreId?'core-tick':'attack-resolve',at,{...extra,intents,changes:s.actors.map(a=>({uid:a.uid,...point(a),hp:a.hp,shield:a.shield,positionRevision:a.positionRevision}))});
+  append(s,extra.bowReaction?'bow-reaction':extra.coreId?'core-tick':'attack-resolve',at,{...extra,intents,changes:s.actors.map(a=>({uid:a.uid,...point(a),hp:a.hp,shield:a.shield,positionRevision:a.positionRevision}))});
   for(const [i,frame] of frames.entries())visuals(s,(frame||[]).map(e=>({...e,id:i+':'+e.id,animation:e.animation?{...e.animation,...(e.animation.weaponGroup?{weaponGroup:i+':'+e.animation.weaponGroup}:{})}:undefined})),frames.length>1?'rt-'+s.sequence:null);
   if(s.actors.some(a=>a.hp===0)){
     checkpoint(s,at);append(s,'ko',at);s.phase='finished';s.finishedAtMs=at;
@@ -201,7 +216,11 @@ function attack(match,uid,input,now){
     resolveAttack(next,now,combined,effect.objects,[q.sequence,event.sequence],{},[q.effect.visuals,effect.visuals]);
   }else if(effect.pairable&&now+ATTACK_WINDOW_MS<next.deadlineMs){
     next.pendingAttack={uid,sequence:event.sequence,resolveAtMs:now+ATTACK_WINDOW_MS,effect};
-  }else resolveAttack(next,now,effect.effects,effect.objects,[event.sequence],{},[effect.visuals]);
+  }else {
+    if(effect.bowState)next.bowState=effect.bowState;
+    for(const loss of effect.staminaLoss||[]){const v=next.actors.find(a=>a.uid===loss.uid);v.stamina=Math.max(0,v.stamina-loss.loss);}
+    resolveAttack(next,now,effect.effects,effect.objects,[event.sequence],{},[effect.visuals]);
+  }
   return {next,event};
 }
 // B12: one shared absolute tick grid anchored at the match start. Whole
@@ -279,6 +298,7 @@ function advance(match,now,{flush=false}={}){
     resolveAttack(s,job.at,effect.effects,effect.objects,[],{coreId:job.object.id,uid:job.object.ownerUid},[effect.visuals]);
     if(s.phase==='finished')return s;
   }
+  if(s.bowState){const fresh=Bow.timed(s.bowState,now,Combat.BOW_WINDOW_MS);if(JSON.stringify(fresh)!==JSON.stringify(s.bowState)){if(s===prior)s=clone(prior);s.bowState=fresh;}}
   if(now<s.deadlineMs)return s;
   if(s===prior)s=clone(prior);
   checkpoint(s,s.deadlineMs);append(s,'deadline',s.deadlineMs);
@@ -305,11 +325,12 @@ function view(match,uid,now){
     s.phase==='finished'?s.finishedAtMs-s.startedAtMs:Math.min(DURATION_MS,serverNowMs-s.startedAtMs);
   // A client need not poll an idle battlefield. The next actual server-clock
   // transition is the earliest deadline, effect, focus expiry or stamina tick.
-  const due=[s.deadlineMs,s.pendingAttack?.resolveAtMs,Combat.nextCore(s)?.at];
+  const due=[s.deadlineMs,s.pendingAttack?.resolveAtMs,Combat.nextCore(s)?.at,...(s.bowState?.zones||[]).map(z=>z.expiresAt),...(s.bowState?.marks||[]).map(m=>m.expiresAt)];
   for(const a of actors){
     const energy=staminaAt(s,a,serverNowMs);
     if(energy.stamina<MAX_STAMINA)due.push(energy.staminaTickMs+REGEN_MS);
     if((a.combat?.focusUntilMs||0)>serverNowMs)due.push(a.combat.focusUntilMs);
+    if((a.combat?.bowSlowUntilMs||0)>serverNowMs)due.push(a.combat.bowSlowUntilMs);
   }
   const nextSyncAtMs=s.phase==='active'?Math.min(...due.filter(Number.isSafeInteger)):null;
   return {matchId:match.id,roomId:match.roomId,battleMode:'realtime',phase:s.phase,viewerUid:uid,nextSyncAtMs,
@@ -318,12 +339,12 @@ function view(match,uid,now){
     staminaRegenMs:REGEN_MS,maxStamina:MAX_STAMINA,moveCost:MOVE_COST,
     map:g.map,width:g.width,height:g.height,terrain:g.terrain,blocks:g.blocks,
     attackWindowMs:ATTACK_WINDOW_MS,focusDurationMs:Combat.FOCUS_MS,coreTickMs:Combat.CORE_TICK_MS,...(s.pendingAttack?{pendingAttack:{uid:s.pendingAttack.uid,sequence:s.pendingAttack.sequence,resolveAtMs:s.pendingAttack.resolveAtMs}}:{}),
-    weaponObjects:clone(s.weaponObjects||{}),weaponEffectsActive:s.phase==='active',visualEvents:clone(s.visualEvents||[]),
+    weaponObjects:clone(s.weaponObjects||{}),...(s.bowState?{bowState:s.phase==='active'?Bow.timed(s.bowState,serverNowMs,Combat.BOW_WINDOW_MS):Bow.fresh()}:{}),weaponEffectsActive:s.phase==='active',visualEvents:clone(s.visualEvents||[]),
     loadouts:match.powerSnapshots.map(p=>({uid:p.uid,manualWeaponIds:clone(p.actor.manualWeaponIds),manualSkills:clone(p.actor.manualSkills),sparringSkillStats:clone(p.skillStats),gender:p.gender})),
     actors:actors.map(({staminaTickMs,combat,...a})=>{
       const energy=staminaAt(s,{...a,staminaTickMs},s.phase==='active'?serverNowMs:stopAt(s));
       const next=energy.staminaTickMs+REGEN_MS;
-      return {...a,...(combat?.flyingSword?{flyingSword:clone(combat.flyingSword)}:{}),focusUntilMs:s.phase==='active'&&(combat?.focusUntilMs||0)>serverNowMs?combat.focusUntilMs:null,stamina:energy.stamina,nextStaminaAtMs:s.phase==='active'&&
+      return {...a,...(combat?.flyingSword?{flyingSword:clone(combat.flyingSword)}:{}),focusUntilMs:s.phase==='active'&&(combat?.focusUntilMs||0)>serverNowMs?combat.focusUntilMs:null,...(combat?.bowSlowUntilMs>serverNowMs&&s.phase==='active'?{bowSlowUntilMs:combat.bowSlowUntilMs}:{}),stamina:energy.stamina,nextStaminaAtMs:s.phase==='active'&&
         energy.stamina<MAX_STAMINA&&next<=s.deadlineMs?next:null};
     }),events:clone(s.events),
     ...(s.phase==='finished'?{settlement:clone(match.result)}:{})};

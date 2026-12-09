@@ -25,7 +25,19 @@ async function finishTactical(db,mode,pair,now,round){
  const req={roomId:start.id,revision:raw.revision,requestId:'phase6-'+mode+'-win-'+round,type:'manual',skillId:skill.id,x:mode==='trial'?2:6,y:mode==='trial'?3:2};
  const base=M.expForBeast(stage),clear=2*base;
  const expected={[pair[0]]:base+clear,[pair[1]]:Math.floor(base/2)+clear};
- const [win,replay]=await Promise.all([API.command(db,UID,req,now),API.command(db,UID,req,now)]);
+ let [win,replay]=await Promise.all([API.command(db,UID,req,now),API.command(db,UID,req,now)]);
+ if(win.moyuanFirstRound){
+   // Stage two's weapon kill remains credited, but its stage-clear XP waits
+   // for the real story receipt. This is an accounting test, not a dodge simulation.
+   assert.equal(win.status,'active');assert.deepEqual(win.manualExp[UID],{[pair[0]]:base,[pair[1]]:Math.floor(base/2)});
+   if(!win.moyuanPending)win=await API.command(db,UID,{roomId:win.id,revision:win.revision,requestId:'phase6-story-end-'+round,type:'end'},now);
+   assert.equal(win.moyuanPending,true);assert.equal(win.manualClearExp?.[UID],undefined);
+   const story=await API.moyuanBegin(db,UID,{sourceRoomId:win.id},now);
+   await API.moyuanStep(db,UID,{roomId:story.quizRoomId,round:3},false,now);
+   await API.moyuanStep(db,UID,{roomId:story.quizRoomId,round:4},false,now);
+   win=(await API.moyuanStep(db,UID,{roomId:story.quizRoomId},true,now)).scene;
+   replay=await API.command(db,UID,req,now);
+ }
  assert.equal(win.status,'finished');assert.equal(win.winner,'player');
  assert.deepEqual(win.manualExp[UID],expected);
  assert.deepEqual(win.manualClearExp[UID],{[pair[0]]:clear,[pair[1]]:clear});
@@ -77,9 +89,10 @@ async function coop(db,dbC,pair,now,round){
  return expected;
 }
 test('phase6: same legacy account rotates all twelve weapons across three PvE modes with concurrent and stale receipts',async()=>{
- if(M.BOOKS.length!==12)return;
+ if(!M.RELEASE_NEW_WEAPONS)return;
+ const legacyBooks=M.BOOKS.filter(b=>b.school!=='bow');assert.equal(legacyBooks.length,12);
  const db=database(),dbC=database();
- const books=Object.fromEntries(M.BOOKS.map((b,i)=>[b.id,{exp:i>=10?4170:0}]));
+ const books=Object.fromEntries([...legacyBooks.map((b,i)=>[b.id,{exp:i>=10?4170:0}]),...M.BOOKS.filter(b=>b.school==='bow').map(b=>[b.id,{exp:0}])]);
  books['sword-wind']={kills:8,copies:{'煉氣':2},tierRealm:'煉氣'};
  books['body-rock']={kills:3};
  db.records.set(KEY,{version:1,school:'sword',books,equipped:['wind-slash','wind-step','wind-thousand'],skillLevels:{'wind-step':3},starterClaimed:true});
@@ -88,7 +101,7 @@ test('phase6: same legacy account rotates all twelve weapons across three PvE mo
  assert.equal(xp(db)['sword-wind'],1080);assert.equal(xp(db)['body-rock'],280);
  const rows=[];
  for(let round=0;round<6;round++){
-  const pair=M.BOOKS.slice(2*round,2*round+2).map(b=>b.id),now=NOW+round*86400000;
+  const pair=legacyBooks.slice(2*round,2*round+2).map(b=>b.id),now=NOW+round*86400000;
   // Empty both slots between rooms, then equip each independently.
   await API.updateLoadout(db,UID,{index:0,weaponId:null});
   await API.updateLoadout(db,UID,{index:1,weaponId:null});

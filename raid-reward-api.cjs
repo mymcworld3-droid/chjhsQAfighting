@@ -136,6 +136,7 @@ async function awardRaidReward(db, uid, roomId, validation, {
         Object.keys(granted).map(id => [id, Number(materialSystem.inventory[id]) || 0])
       );
       tx.update(userRef, { materialSystem, raidProgress, questProgress: recordEvent(user.questProgress, 'raid') });
+      const E=require('./economy-analytics.cjs');E.write(tx,db,uid,roomId,'raid',{materials:E.sumInventory(granted)},Date.now());
       if (dailyFirstVictory) tx.create(dailyRef, {uid,roomId,bossId:RAID_BOSS_ID,date});
       return { inventory, rewards:granted, firstVictory, dailyFirstVictory, date,
         difficulty:tier.id, essenceGranted:tier.fragments, memento:firstVictory ? MEMENTO : null };

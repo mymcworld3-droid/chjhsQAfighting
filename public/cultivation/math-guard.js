@@ -25,8 +25,8 @@
     approx:'≈',equiv:'≡',infty:'∞',pi:'π',theta:'θ',alpha:'α',beta:'β',gamma:'γ',delta:'δ',Delta:'Δ',lambda:'λ',mu:'μ',
     sigma:'σ',Sigma:'Σ',omega:'ω',Omega:'Ω',phi:'φ',epsilon:'ε',rho:'ρ',tau:'τ',nu:'ν',eta:'η',degree:'°',
     in:'∈',notin:'∉',subset:'⊂',subseteq:'⊆',cup:'∪',cap:'∩',emptyset:'∅',to:'→',rightarrow:'→',leftarrow:'←',leftrightarrow:'↔',
-    Rightarrow:'⇒',Leftrightarrow:'⇔',therefore:'∴',because:'∵',ldots:'…',cdots:'⋯',angle:'∠',perp:'⊥',parallel:'∥'});
-  const argumentsFor = Object.freeze({frac:2,dfrac:2,tfrac:2,sqrt:1,vec:1,overline:1,bar:1,hat:1,mathrm:1,mathbf:1,text:1,underline:1,binom:2});
+    Rightarrow:'⇒',Leftrightarrow:'⇔',rightleftharpoons:'⇌',leftrightharpoons:'⇋',rightleftarrows:'⇄',leftrightarrows:'⇆',uparrow:'↑',downarrow:'↓',longrightarrow:'⟶',longleftarrow:'⟵',longleftrightarrow:'⟷',therefore:'∴',because:'∵',ldots:'…',cdots:'⋯',angle:'∠',perp:'⊥',parallel:'∥'});
+  const argumentsFor = Object.freeze({frac:2,dfrac:2,tfrac:2,sqrt:1,vec:1,overline:1,bar:1,hat:1,mathrm:1,mathbf:1,text:1,underline:1,binom:2,ce:1,pu:1});
   function decodeEntities(value) {
     const named = {lt:'<',gt:'>',amp:'&',quot:'"',apos:"'",nbsp:' ',times:'×',divide:'÷',plusmn:'±',radic:'√',infin:'∞',
       le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',...symbols};
@@ -65,6 +65,19 @@
         args.push(arg.body); end = arg.end;
       }
       if (argumentsFor[name] && args.length === argumentsFor[name]) {
+        // Keep a bare upright element's explicit atom count/charge inside
+        // the same math expression, e.g. \mathrm{SO}_4^{2-}.
+        if(!plain&&name==='mathrm'){
+          for(let k=0;k<2&&/[_^]/.test(prose[end]||'');k++){
+            const script=argument(prose,end+1);
+            if(script){end=script.end;continue;}
+            const single=/^[0-9]/.exec(prose.slice(end+1));
+            if(!single)break;
+            // Only a single unambiguous digit; do not infer an unbraced charge.
+            if(/[0-9+-]/.test(prose[end+2]||''))break;
+            end+=2;
+          }
+        }
         if (!plain) output += '\\(' + prose.slice(i,end) + '\\)';
         else {
           const values = args.map(value => bareMath(value,true));
@@ -89,7 +102,7 @@
     const text = decodeEntities(expandTextEscapes(value));
     const pattern = /(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)\\\[[\s\S]*?\\\]|(?<!\\)\\\([\s\S]*?\\\)|(?<!\\)\$(?!\$)(?:\\.|[^$\\])*?\$/g;
     const prose = value => {
-      const repaired = value.replace(/\\\\(?=(?:frac|dfrac|tfrac|sqrt|vec|overline|bar|hat|mathrm|mathbf|text|underline|binom|times|div|cdot|leq|geq|neq|pi|theta|alpha|beta|gamma|infty)\b|[()[\]])/g, '\\');
+      const repaired = value.replace(/\\\\(?=(?:frac|dfrac|tfrac|sqrt|vec|overline|bar|hat|mathrm|mathbf|text|underline|binom|times|div|cdot|leq|geq|neq|pi|theta|alpha|beta|gamma|infty|ce|pu|rightleftharpoons|leftrightharpoons|rightarrow|leftarrow|longrightarrow|uparrow|downarrow)\b|[()[\]])/g, '\\');
       return repaired === value ? bareMath(value) : normalizeMathText(repaired);
     };
     let output = '', start = 0;
@@ -208,9 +221,99 @@
     }
     return mode ? { valid: false, reason: 'unclosed-math' } : { valid: true, expressions: checked };
   }
+  // Check the original bytes as well as the exact normalized rendering input.
+  // JSON escapes such as \f, \b, \t and \n can consume TeX command prefixes
+  // without unbalancing dollar signs or braces. Never guess the missing symbol.
+  const badControl=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\ufffd]/u;
+  const lostPrefix=/(?:^|[\s=+\-*/(,])(?:rac|rac12|ext|imes|heta|neq|eq|ightarrow|egin|ar|eta|ho|u|abla|ight|loor|oxed)\s*(?=\{)/;
+  // JSON can swallow \r at the start of an argument-free TeX arrow.
+  // Match before normalization turns a carriage return into an ordinary line break.
+  const lostArrow=/\r(?:ightarrow|ightleftharpoons|ightleftarrows|ightharpoon(?:up|down))(?=[^A-Za-z]|$)/;
+  const lostEscape=/[\t\n\r](?:rac|ext|imes|heta|au|an|frac|binom|egin|eta|ar|oxed|ight|ho|loor|eq|e|ot|abla|u)(?=[^A-Za-z]|$)/;
+  const knownCommands=new Set((
+    'frac dfrac tfrac cfrac sqrt binom dbinom tbinom vec overrightarrow overleftarrow overleftrightarrow overline underline bar hat widehat tilde widetilde dot ddot acute grave breve check mathring '+
+    'alpha beta gamma delta epsilon varepsilon zeta eta theta vartheta iota kappa varkappa lambda mu nu xi omicron pi varpi rho varrho sigma varsigma tau upsilon phi varphi chi psi omega Gamma Delta Theta Lambda Xi Pi Sigma Upsilon Phi Psi Omega digamma '+
+    'times cdot div pm mp ast star circ bullet cap cup uplus sqcap sqcup vee wedge land lor setminus smallsetminus wr oplus ominus otimes oslash odot bigcirc triangleleft triangleright '+
+    'le leq ge geq ne neq lneq gneq leqslant geqslant approx sim simeq cong equiv propto asymp doteq coloneqq ll gg lesssim gtrsim in notin ni subset subseteq supset supseteq subsetneq supsetneq nsubseteq nsupseteq parallel nparallel perp mid nmid models vdash dashv prec succ preceq succeq '+
+    'to gets mapsto rightarrow leftarrow leftrightarrow Rightarrow Leftarrow Leftrightarrow longrightarrow longleftarrow longleftrightarrow Longrightarrow Longleftarrow Longleftrightarrow uparrow downarrow updownarrow Uparrow Downarrow Updownarrow nearrow searrow nwarrow swarrow hookrightarrow hookleftarrow xrightarrow xleftarrow rightleftharpoons leftrightharpoons rightleftarrows leftrightarrows rightharpoonup rightharpoondown leftharpoonup leftharpoondown longrightleftharpoons longleftrightarrows longLeftrightharpoons longRightleftharpoons xleftrightarrow xrightleftharpoons xLeftrightharpoons xRightleftharpoons tripledash '+
+    'sum prod coprod int iint iiint oint oiint lim limsup liminf min max sup inf sin cos tan cot sec csc arcsin arccos arctan sinh cosh tanh coth exp log ln lg det dim ker gcd mod pmod bmod operatorname '+
+    'infty partial nabla forall exists nexists neg lnot emptyset varnothing angle measuredangle triangle square Box Diamond top bot hbar ell imath jmath Re Im aleph prime degree therefore because ldots cdots vdots ddots dots dotsb dotsc '+
+    'left right middle big Big bigg Bigg bigl bigr Bigl Bigr biggl biggr Biggl Biggr langle rangle lceil rceil lfloor rfloor lvert rvert lVert rVert vert Vert backslash '+
+    'mathrm mathbf mathit mathsf mathtt mathbb mathcal mathscr mathfrak boldsymbol bm text textrm textbf textit textsf texttt mbox hbox textnormal displaystyle textstyle scriptstyle scriptscriptstyle mathop mathord mathrel mathbin mathopen mathclose mathpunct mathinner '+
+    'begin end cases matrix pmatrix bmatrix vmatrix Vmatrix array aligned alignedat gathered split equation tag notag nonumber over atop choose boxed overset underset stackrel substack limits nolimits overbrace underbrace phantom hphantom vphantom smash strut mathstrut '+
+    'quad qquad enspace thinspace medspace thickspace negthinspace hspace kern mkern color textcolor cancel bcancel xcancel cancelto ce pu unicode percent complement surd checkmark blacksquare blacktriangle blacktriangledown lozenge'
+  ).split(/\s+/));
+  function tokenArgument(body,at){
+    let i=at;while(i<body.length&&/\s/.test(body[i]))i++;
+    if(i>=body.length||/[}^_&]/.test(body[i]))return -1;
+    if(body[i]==='{'){const a=argument(body,i);return a&&a.body.trim()?a.end:-1;}
+    if(body[i]==='\\'){const c=/^\\(?:[a-zA-Z]+|[^a-zA-Z])/.exec(body.slice(i));return c?i+c[0].length:-1;}
+    return i+1;
+  }
+  function strictBody(body){
+    if(!body.trim()||badControl.test(body)||lostEscape.test(body)||lostPrefix.test(body))return false;
+    let delimiters=0;
+    for(let i=0;i<body.length;i++){
+      if(body[i]==='\\'&&!isEscaped(body,i)){
+        if(body[i+1]==='\\'){
+          if(!/\\begin\{(?:aligned|alignedat|gathered|split|cases|array|[pbvBV]?matrix)\*?\}/.test(body))return false;
+          i++;continue;
+        }
+        const c=/^\\([a-zA-Z]+)/.exec(body.slice(i));
+        if(!c)continue;
+        const name=c[1];let end=i+c[0].length;
+        if(!knownCommands.has(name))return false;
+        // mhchem commands always require a nonempty braced argument.
+        if(name==='ce'||name==='pu'){
+          const a=argument(body,end);
+          if(!a||!a.body.trim()||badControl.test(a.body)||lostEscape.test(a.body))return false;
+          // The mhchem parser accepts its own bond/charge syntax. Do not
+          // treat reaction arrows or atom counts as ordinary TeX operands.
+        }
+        if(name==='left')delimiters++;
+        if(name==='right'&&--delimiters<0)return false;
+        if(['frac','dfrac','tfrac','cfrac','binom','dbinom','tbinom','sqrt'].includes(name)){
+          if(name==='sqrt'){
+            while(/\s/.test(body[end]||'')&&end<body.length)end++;
+            if(body[end]==='['){const close=body.indexOf(']',end+1);if(close<0||!body.slice(end+1,close).trim())return false;end=close+1;}
+          }
+          for(let k=0;k<(name==='sqrt'?1:2);k++){end=tokenArgument(body,end);if(end<0)return false;}
+        }
+        i+=c[0].length-1;continue;
+      }
+      if((body[i]==='^'||body[i]==='_')&&!isEscaped(body,i)&&tokenArgument(body,i+1)<0)return false;
+    }
+    return delimiters===0;
+  }
+  function inspectQuestionField(value){
+    if(typeof value!=='string')return {valid:true};
+    if(badControl.test(value)||lostArrow.test(value)||/[\t\n\r](?:ext|imes|heta|au|an|rac|egin|ightarrow|ight|ho|eq|abla|u|ot)(?=\{)/.test(value))
+      return {valid:false,reason:'damaged-escape'};
+    const normalized=normalizeMathText(value),basic=inspect(normalized);
+    if(!basic.valid)return basic;
+    let mode=null,start=0,prose='';
+    for(let i=0;i<normalized.length;){
+      const t=tokenAt(normalized,i);
+      if(!mode){
+        if(t?.open){mode=t.kind;start=i+t.mark.length;i=start;continue;}
+        prose+=normalized[i++];continue;
+      }
+      const close=t&&(mode==='inline-dollar'&&t.mark==='$'||mode==='display-dollar'&&t.mark==='$$'||mode==='inline-bracket'&&t.mark==='\\)'||mode==='display-bracket'&&t.mark==='\\]');
+      if(close){
+        if(!strictBody(normalized.slice(start,i)))return {valid:false,reason:'invalid-tex-command-or-argument'};
+        mode=null;i+=t.mark.length;continue;
+      }
+      i++;
+    }
+    // Outside math, reject demonstrably broken structured commands rather
+    // than silently display e.g. "\frac{1}" or an unknown "\frca{1}{2}".
+    if(/(?<!\\)\\(?:ce|pu)\b/.test(prose)||/(?<!\\)\\[a-zA-Z]{2,}\s*\{/.test(prose)||/(?:^|[\s=+\-*/(,])(?:rac|ext|imes|heta|egin|ightarrow)\s*\{/.test(prose))
+      return {valid:false,reason:'bare-damaged-command'};
+    return {valid:true,expressions:basic.expressions};
+  }
   function fallback(value) {
     return '<span class="tex2jax_ignore quiz-math-fallback" title="原始數學式未能安全排版">' +
       escape(readableMath(value)).replace(/\n/g, '<br>') + '</span>';
   }
-  return Object.freeze({ inspect, fallback, escape, expandTextEscapes, normalizeMathText, readableMath });
+  return Object.freeze({ inspect, inspectQuestionField, fallback, escape, expandTextEscapes, normalizeMathText, readableMath });
 });

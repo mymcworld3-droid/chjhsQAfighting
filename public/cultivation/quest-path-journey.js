@@ -10,7 +10,7 @@
  const modes=Object.freeze([
   {stage:'path-qi-five',name:'問道試煉',icon:'khanda',threshold:0},
   {stage:'path-qi-five',name:'武器修煉',icon:'book-open',threshold:0},
-  {stage:'path-foundation',name:'武器副本',icon:'mountain',threshold:20,description:'消耗副本券挑戰尖峰石域或萬獸險域，擊敗領主即可通關並有機會取得武器；成功通關解鎖下一難度。'},
+  {stage:'path-foundation',name:'武器副本',icon:'mountain',threshold:20},
   {stage:'path-qi-five',name:'每日閉關',icon:'yin-yang',threshold:0},
   {stage:'path-golden',name:'魔域',icon:'fire',threshold:80},
   {stage:'path-golden',name:'沙盒探索',icon:'compass',threshold:80,planned:true},
@@ -30,5 +30,10 @@
   const active=groups.find(g=>g.id===snapshot?.realmGate?.currentId)||groups.find(g=>!g.locked&&!g.done)||groups.filter(g=>!g.locked).at(-1)||groups[0]||null;
   return {groups,activeId:active?.id||null};
  }
- return Object.freeze({journey,unlocks});
+ function promotionSummary(before,after,access){
+  const a=access.score(before),b=access.score(after),scoreBefore=Number(before.stats?.totalScore)||0,scoreAfter=Number(after.stats?.totalScore)||0;
+  return {scoreBefore,scoreAfter,reserveBefore:Number(before.stats?.realmDungeonGateV1?.reserve)||0,reserveAfter:Number(after.stats?.realmDungeonGateV1?.reserve)||0,hpBonusDelta:access.hpBonus(after)-access.hpBonus(before),
+   unlocked:modes.filter(m=>!m.planned&&m.threshold>(m.currentScoreOnly?scoreBefore:a)&&m.threshold<=(m.currentScoreOnly?scoreAfter:b)).map(m=>m.name)};
+ }
+ return Object.freeze({journey,unlocks,promotionSummary});
 });

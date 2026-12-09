@@ -314,6 +314,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
       kicker:stars?stars+' 星共修':'今日閉關',
       sound:true,
       isCurrent:()=>uid()===owner,
+      beforeGuidanceNavigate:()=>{if(busy)return false;close();return !node('daily-meditation-overlay');},
       focusTarget:()=>node('dm-close'),
       target:()=>stars?node('dm-content')?.querySelector('[data-dm-claim="'+stars+'"]'):node('dm-content')?.querySelector('.dm-summary')
     });

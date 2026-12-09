@@ -167,3 +167,45 @@
 }
 
 #tactical-combat .tc-manual-exp-sources{color:#d7c79e;font-size:11px;overflow-wrap:anywhere}
+
+/* Settlement summary: a single list instead of nested oversized cards. */
+#tactical-combat .tc-manual-recap--compact{
+  gap:8px;padding:12px;border-radius:10px;box-shadow:none;
+  background:rgba(19,35,29,.56);
+}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-title>strong{font-size:15px}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-total{
+  padding:0;border:0;background:none;font-size:20px;border-radius:0
+}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-list{gap:0}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-card{
+  grid-template-columns:48px minmax(0,1fr);align-items:center;gap:10px;
+  border:0;border-top:1px solid #8eb3a32b;border-radius:0;
+  padding:10px 0;background:none;box-shadow:none
+}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-icon{
+  width:48px;height:48px;min-width:0;border-radius:6px
+}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-icon>*{min-width:0;max-width:100%;max-height:100%}
+#tactical-combat .tc-manual-recap-info{display:grid;gap:4px;min-width:0}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-card-top{gap:8px}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-name{
+  flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:3px 7px
+}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-level{font-size:11px;white-space:nowrap}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-exp{font-size:18px;animation:none}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-progress-meta{font-size:10px;justify-content:flex-end}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-track{height:6px;padding:0;border:0}
+#tactical-combat .tc-manual-recap--compact .tc-manual-recap-track>span{box-shadow:none;animation:none}
+#tactical-combat .tc-manual-recap-details{min-width:0;color:#c5cdb7;font-size:11px;border-top:1px solid #8eb3a32b}
+#tactical-combat .tc-manual-recap-details>summary{cursor:pointer;list-style:none;padding:6px 0 0;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+#tactical-combat .tc-manual-recap-details>summary::-webkit-details-marker{display:none}
+#tactical-combat .tc-manual-recap-details>summary:after{content:"+";font-size:15px}
+#tactical-combat .tc-manual-recap-details[open]>summary:after{content:"−"}
+#tactical-combat .tc-manual-recap-detail-row{display:grid;gap:3px;padding:7px 0;border-top:1px solid #8eb3a31f}
+@media(max-width:490px){
+  #tactical-combat .tc-manual-recap--compact{padding:9px;gap:5px}
+  #tactical-combat .tc-manual-recap--compact .tc-manual-recap-card{grid-template-columns:38px minmax(0,1fr);gap:7px;padding:8px 0}
+  #tactical-combat .tc-manual-recap--compact .tc-manual-recap-icon{width:38px;height:38px}
+  #tactical-combat .tc-manual-recap--compact .tc-manual-recap-exp{font-size:16px}
+}

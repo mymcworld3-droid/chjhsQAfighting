@@ -50,7 +50,7 @@ function save(tx,c,now){
   if(c.state.phase==='finished'){
     const receipt=Settlement.build(c.match,c.room,c.state,now);
     next.status='finished';next.result=receipt.result;
-    tx.set(c.settlementRef,receipt);History.write(tx,c.db,c.match,receipt);
+    tx.set(c.settlementRef,receipt);History.write(tx,c.db,{...c.match,quiz:c.state,result:receipt.result},receipt);
     tx.set(c.roomRef,{...require('./sparring-series.cjs').finish(c.room,receipt.result),status:'finished',returnedUids:[],revision:c.room.revision+1,updatedAtMs:now});
   }
   tx.set(c.mref,next);c.match=next;
@@ -58,6 +58,7 @@ function save(tx,c,now){
 function scopeOf(user){const scope=Scope.snapshot(user);return {scope,scopeKey:Scope.key(scope)};}
 function matching(p,context){return p.lease?.id===context.leaseId&&p.lease.scopeKey===context.scopeKey;}
 const SharedScope=require('./sparring-shared-scope.cjs');
+const Buffers=require('./sparring-question-buffer.cjs');
 const sharedWaiters=new WeakMap();
 const sharedKey=(id,round,slot)=>[id,round,slot].join(':');
 function wakeShared(db,key){for(const done of sharedWaiters.get(db)?.get(key)||[])done();}
@@ -119,6 +120,17 @@ async function prepare(db,uid,input,{clock=Date.now,wait=true,waitMs=5000}={}){
         if((lease.uid===uid&&!lease.prefetch)||!wait)fail('共同題目正在產生中',429);
         return {waiting:sharedKey(input.matchId,s.round,slot),round:s.round,slot};
       }
+      const history=[...new Set([...pool.questions.filter(Boolean).map(q=>q.q),...s.players.flatMap(x=>x.history)])].slice(-24);
+      const cached=await Buffers.draw(tx,db,{...c,now},history);
+      if(cached){
+        const opts=[cached.correct,...cached.wrong];
+        for(let i=opts.length-1;i>0;i--){const j=crypto.randomInt(i+1);[opts[i],opts[j]]=[opts[j],opts[i]];}
+        const shared={id:crypto.randomUUID(),q:cached.q,opts,answerIndex:opts.indexOf(cached.correct),explanation:cached.exp,subject:cached.subject,topic:cached.topic,difficulty:cached.difficulty,level:pool.contexts[slot]?.level,scopeKey:pool.scopeKey};
+        pool.questions[slot]=shared;pool.leases[slot]=null;
+        s.bufferUsed=[...new Set([...(s.bufferUsed||[]),Buffers.fingerprint(shared.q)])].slice(-120);
+        const pending=prefetch?{preloaded:true}:attachShared(p,shared,s);
+        s.revision++;save(tx,c,now);return {pending,analyticsSource:'player-buffer'};
+      }
       const rateRef=ref(db,'sparringRateLimits',hash([uid,'quiz-generate'])),rate=await get(tx,rateRef),window=Math.floor(now/60000);
       const count=rate?.window===window?Number(rate.count)||0:0;
       if(count>=6)fail('切磋出題過於頻繁，請稍後再試',429);
@@ -143,7 +155,7 @@ async function commit(db,uid,ctx,parsed,{clock=Date.now,adaptive=false}={}){
   let answerIndex=0;
   for(let i=3;i>0;i--){const j=crypto.randomInt(i+1);[opts[i],opts[j]]=[opts[j],opts[i]];if(answerIndex===i)answerIndex=j;else if(answerIndex===j)answerIndex=i;}
   const q={id:crypto.randomUUID(),q:Visual.transportText(parsed.q,4000),opts,answerIndex,explanation:Visual.transportText(parsed.exp,5000),
-    subject:ctx.subject||String(parsed.subject||'題庫').slice(0,40),topic:ctx.topic||'',difficulty:ctx.difficulty||'medium',scopeKey:ctx.scopeKey};
+    subject:ctx.subject||String(parsed.subject||'題庫').slice(0,40),topic:ctx.topic||'',difficulty:ctx.difficulty||'medium',level:ctx.level,meta:{...require('./public/cultivation/knowledge-points.js').metadata(parsed,ctx.subject),question_form:parsed.question_form||''},scopeKey:ctx.scopeKey};
   if(!q.explanation)fail('題目解析缺失');
   if(require('./quiz-scope-exclusions.cjs').exclusionIssue(q,ctx.sharedExclusions||[]))fail('共同題目涉及雙方已排除的範圍');
   if(!q.q||q.opts.some(v=>!v)||new Set(q.opts).size!==q.opts.length)fail('題目內容未通過驗證');
@@ -153,7 +165,7 @@ async function commit(db,uid,ctx,parsed,{clock=Date.now,adaptive=false}={}){
     const lease=pool?.leases?.[ctx.slot];
     const validPosition=ctx.prefetch?ctx.slot===1&&p.answered<=1&&lease?.prefetch===true&&p.totalAnswered+(ctx.slot-p.answered)===ctx.index:p.answered===ctx.slot&&p.totalAnswered===ctx.index&&matching(p,ctx)&&!lease?.prefetch;
     if(!validPosition||pool?.round!==ctx.round||pool.scopeKey!==ctx.scopeKey||lease?.id!==ctx.leaseId||lease.uid!==uid||lease.expiresAtMs<=now)fail('待答題已變更');
-    if([...pool.questions.filter(Boolean).map(q=>q.q),...s.players.flatMap(x=>x.history)].some(v=>fingerprint(v)===fingerprint(q.q)))fail('本場題目重複，請重新取得');
+    if((s.bufferUsed||[]).includes(Buffers.fingerprint(q.q))||[...pool.questions.filter(Boolean).map(q=>q.q),...s.players.flatMap(x=>x.history)].some(v=>fingerprint(v)===fingerprint(q.q)))fail('本場題目重複，請重新取得');
     pool.questions[ctx.slot]=q;pool.leases[ctx.slot]=null;
     // Prefetch only fills the shared pool: no private pending ID or answer
     // is published until that player requests the next unlocked slot.
@@ -184,6 +196,7 @@ async function answer(db,uid,input,{clock=Date.now,betaFinish}={}){
     if(q.sharedQuestionId){
       if(q.sharedRound!==s.round||q.sharedSlot!==p.answered||s.sharedQuestions?.questions?.[p.answered]?.id!==q.sharedQuestionId)fail('共同待答題已失效');
     }else if(scopeOf(user).scopeKey!==q.scopeKey)fail('待答題已失效');
+    const analyticsAllowed=await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid);
     if(q.beta){
       const finish=betaFinish||require('./adaptive-learning-engine-beta-game-bridge.cjs').finish;
       q=await finish(db,tx,uid,q,input.choice,binding(uid,c.match.id,s.round,p.answered));
@@ -193,6 +206,7 @@ async function answer(db,uid,input,{clock=Date.now,betaFinish}={}){
     p.review={questionId:q.id,correct,choice:input.choice,answerIndex:q.answerIndex,explanation:String(q.explanation||''),gain};
     p.history=[...p.history,q.q].slice(-24);p.pending=null;p.lease=null;
     tx.set(rr,{uid,matchId:c.match.id,round:input.round,questionId:q.id,choice:input.choice,gain,correct,learningKind:q.beta?'adaptive-ledger':'sparring-answer',createdAtMs:now});
+    if(analyticsAllowed)require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,hash([c.match.id,input.round,q.id]),'sparring','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
     save(tx,c,now);return project(c.match,s,uid,now);
   });
 }
@@ -216,7 +230,7 @@ function normalizeCommand(input){
     if(type==='manual'){
       if(typeof input.skillId!=='string'||!/^[a-z0-9-]{1,64}$/.test(input.skillId))fail('技能無效',400);
       command.skillId=input.skillId;
-      if(input.skillId==='weave-thread'){if(!point(input.first))fail('第一端點無效',400);command.first={x:input.first.x,y:input.first.y};}
+      if(input.skillId==='weave-thread'||input.skillId==='bow-star-side'){if(!point(input.first))fail('第一端點無效',400);command.first={x:input.first.x,y:input.first.y};}
       else if(Object.hasOwn(input,'first'))fail('技能不接受第一端點',400);
     }else if(['skillId','first'].some(k=>Object.hasOwn(input,k)))fail('指令不接受技能參數',400);
   }

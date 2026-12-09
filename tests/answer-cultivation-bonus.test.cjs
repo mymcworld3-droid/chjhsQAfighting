@@ -22,7 +22,7 @@ test('bonuses add rather than multiply and saved remainder is preserved',()=>{
 });
 
 test('six mastered weapons grant 600% and enlightenment adds another 100%',()=>{
- const raw={books:Object.fromEntries(M.BOOKS.filter(book=>!book.release).map(book=>[book.id,{exp:M.MAX_EXP}])),weaponIds:[null,null]};
+ const raw={books:Object.fromEntries(M.BOOKS.filter(book=>!book.release&&book.school!=='bow').map(book=>[book.id,{exp:M.MAX_EXP}])),weaponIds:[null,null]};
  const count=B.maxedWeapons(raw,M);
  assert.equal(count,6);assert.equal(B.PER_WEAPON,100);
  assert.equal(M.publicState(raw).cultivationBonusPercent,600);
@@ -32,7 +32,7 @@ test('six mastered weapons grant 600% and enlightenment adds another 100%',()=>{
 
 test('all released mastered weapons grant 100 percent per distinct weapon',()=>{
  const raw={books:Object.fromEntries(M.BOOKS.map(book=>[book.id,{exp:M.MAX_EXP}]))};
- const count=M.RELEASE_NEW_WEAPONS?12:6;
+ const count=(M.RELEASE_NEW_WEAPONS?12:6)+(M.RELEASE_BOW_WEAPONS?6:0);
  assert.equal(B.maxedWeapons(raw,M),count);assert.equal(M.publicState(raw).cultivationBonusPercent,100*count);
  assert.equal(B.award(null,10,true,count).gain,10+10*count);
 });

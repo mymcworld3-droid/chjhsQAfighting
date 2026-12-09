@@ -269,6 +269,8 @@ test('subject, stage, grade and concept map into human-readable folders',()=>{
 });
 test('legacy flat files remain usable and cannot be re-uploaded during directory migration',async()=>{
   const id='legacy-file-1',targetQuestion=approved(target);
+  const invalidId = 'legacy-file-2';
+  const invalidQuestion = { ...question, exp: '答案為〈v = ω/r〉。' };
   let uploads=0,lists=0;
   const bank=createAIQuestionBank({
     env:{
@@ -282,20 +284,25 @@ test('legacy flat files remain usable and cannot be re-uploaded during directory
         return {ok:true,json:async()=>({access_token:'token',expires_in:3600})};
       if(url.includes('/drive/v3/files/'+id))
         return {ok:true,json:async()=>targetQuestion};
+      if (url.includes('/drive/v3/files/' + invalidId))
+        return {ok:true,json:async()=>({ ...targetQuestion, question: invalidQuestion })};
       if(url.includes('upload/drive/v3/files')){uploads++;throw Error('should not upload');}
       if(url.includes('/drive/v3/files?')){
         lists++;
         const q=new URL(url).searchParams.get('q');
         if(q.includes("application/vnd.google-apps.folder"))return {ok:true,json:async()=>({files:[]})};
         if(q.includes("'root-folder' in parents"))
-          return {ok:true,json:async()=>({files:[{id,name:'aiq_'+scopeCode(target)+'_legacy.json',mimeType:'application/json'}]})};
+          return {ok:true,json:async()=>({files:[id, invalidId].map(fileId =>
+            ({id:fileId,name:'aiq_'+scopeCode(target)+'_'+fileId+'.json',mimeType:'application/json'}))})};
       }
       throw Error('Unexpected request '+url);
     }
   });
   const found=await bank.find(target);
   assert.equal(found.ready,true);
+  assert.equal(found.count,1);
   assert.equal(found.question.q,question.q);
+  assert.equal(await bank.publish(target,invalidQuestion,{approved:true}),false);
   assert.equal(await bank.publish(target,question,{approved:true}),false);
   assert.equal(uploads,0);
   assert(lists>=2);

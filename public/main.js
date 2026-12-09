@@ -34,7 +34,7 @@ void import('./cultivation/data/index.js').catch((error) => {
 });
 
 // 帳號刪除是登入核心旁的獨立增強；載入失敗也不能阻斷 Google 登入。
-void import('./account-delete.js?v=20261128-adaptive-privacy-v1').catch((error) => {
+void import('./account-delete.js?v=20261209-analytics-privacy-v1').catch((error) => {
   console.error('[Account Delete] failed to load account deletion controls', error);
 });
 
@@ -221,7 +221,7 @@ async function loadXiuxianFeaturesSafely() {
       } else if (modulePath === './cultivation/friend-requests.js') {
         loadedModule = await import(`${modulePath}?v=20261202-d1-realtime-v1`);
       } else if (modulePath === './cultivation/tactical-combat.js') {
-        loadedModule = await import(`${modulePath}?v=20261202-shared-quiz-v1`);
+        loadedModule = await import(`${modulePath}?v=20261204-moyuan-after-clear-v1`);
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261125-stone-reward-icon-v2`);
       } else if (modulePath === './cultivation/home-wireframe.js') {
