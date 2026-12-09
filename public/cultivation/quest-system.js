@@ -2,6 +2,7 @@ import './weapon-presentation.js';
 import './community-presentation.js';
 import './daily-meditation-rewards.js';
 import './quest-rules.js';
+import './realm-guidance.js';
 import './quest-path-journey.js?v=20261204-remove-dungeon-intro';
 import './realm-icons.js';
 import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
@@ -12,7 +13,30 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   let selectedStage = null, previousActiveStage = null, promoting=false;
   // Only the server commits balances. Optimistic task receipts must never be
   // written into the legacy player document (which is also saved by gameplay).
-  let serverSnapshot = null;
+  let serverSnapshot = null, confirmedRevision=-1, accountEpoch=0, previousGuidance=null;
+  let guidanceLedger=null;
+  function guidance(){
+    return window.QARealmGuidance.select(serverSnapshot,{uid:getMainUser()?.uid,owner:account,fresh:confirmedRevision===revision,promoting});
+  }
+  function reminderLedger(){
+    if(!guidanceLedger){let storage;try{storage=window.localStorage;}catch(_){}guidanceLedger=window.QARealmGuidance.ledger({storage});}
+    return guidanceLedger;
+  }
+  function acceptSnapshot(value,startedRevision){
+    serverSnapshot=value;
+    confirmedRevision=startedRevision;
+    projectClaims();
+    const current=guidance();
+    if(current.kind!=='unknown'&&current.kind!=='promoting'){
+      reminderLedger().update(account,previousGuidance,current);
+      previousGuidance=current;
+    }
+  }
+  function safeReminderContext(){
+    return !document.hidden&&!window.isXiuxianBattleBusy?.()&&!document.querySelector?.('.story-playing');
+  }
+  function peekGuidanceReminder(safe=false){return reminderLedger().peek(getMainUser()?.uid,guidance(),safe&&safeReminderContext());}
+  function acknowledgeGuidanceReminder(id,safe=false){return reminderLedger().acknowledge(getMainUser()?.uid,guidance(),id,safe&&safeReminderContext());}
   const pendingClaims = new Map();
   const claimKey = (kind,q,period) => JSON.stringify([kind,q.id,period,!!q.supplemental]);
   function optimisticSnapshot(base, pending) {
@@ -135,11 +159,17 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     button.setAttribute('aria-label', `${title}${q ? `，進度 ${q.current}／${q.target}` : ''}，${reward}，${action}`);
   }
   function promotionReady(){
-    return !!account&&account===getMainUser()?.uid&&serverSnapshot?.realmGate?.next?.ready===true&&!promoting;
+    return guidance().ready;
   }
   function syncQuestIndicator() {
     // One authoritative flag also covers dynamically rebuilt navigation.
     const canPromote=promotionReady();
+    const state=guidance();
+    const signature=JSON.stringify(state);
+    if(syncQuestIndicator.guidanceSignature!==signature){
+      syncQuestIndicator.guidanceSignature=signature;
+      if(typeof CustomEvent==='function')window.dispatchEvent?.(new CustomEvent('xiuxian:realm-guidance-updated',{detail:state}));
+    }
     document.documentElement?.classList.toggle('qa-realm-promotion-ready',canPromote);
     const ready = q => q?.claimable && !q.claimed && !q.locked;
     const current = account === getMainUser()?.uid ? snapshot : null;
@@ -188,7 +218,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const unlockMarkup=modes.length?modes.map(m=>`<div class="path-unlock-item${m.unlocked?' is-unlocked':' is-locked'}"><i class="fa-solid fa-${m.icon}" aria-hidden="true"></i><span>${esc(m.name)}</span><small>${m.planned?'尚未推出':m.unlocked?'已開放':'未解鎖'}</small></div>`).join(''):'<p class="path-unlock-empty">此境界暫無新增玩法</p>';
     const introMarkup=modes.filter(m=>m.description).map(m=>`<p class="path-mode-intro"><strong>${esc(m.name)}</strong>：${esc(m.description)}</p>`).join('');
     const next=s.realmGate?.next;
-    const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 任務達標 ${group.completed} / ${group.rows.length}</small><button type="button" class="${promotionReady()&&next.ready?'path-promotion-ready':''}" data-path-promote="${esc(next.id)}" ${!next.ready||promoting||busy||pendingClaims.size?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}</div>`:'';
+    const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 任務達標 ${group.completed} / ${group.rows.length}</small><button type="button" class="${promotionReady()&&next.ready?'path-promotion-ready':''}" data-path-promote="${esc(next.id)}" ${!promotionReady()||busy||pendingClaims.size?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}</div>`:'';
     const rail=[...groups].reverse().map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" aria-label="${esc(g.name)}，${g.claimed}/${g.rows.length} 項已領取">${badge(g)}<span>${esc(g.name)}</span></button>`).join('');
     const rows=group.rows.map(q=>{
       const locked=q.locked;
@@ -285,33 +315,32 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   }
   function reconcileAccount() {
     const uid = getMainUser()?.uid || '';
-    if (uid !== account) { account = uid; snapshot = null; serverSnapshot = null; pendingClaims.clear(); selectedStage=null; previousActiveStage=null; loadError = ''; dirty = true; status(''); render(); }
+    if (uid !== account) { account = uid; accountEpoch+=1; confirmedRevision=-1; previousGuidance=null; snapshot = null; serverSnapshot = null; pendingClaims.clear(); selectedStage=null; previousActiveStage=null; loadError = ''; dirty = true; status(''); render(); }
     return uid;
   }
   async function refresh(force = false) {
     const uid = reconcileAccount();
-    if (!uid || busy || (!force && (!dirty || !visible()))) return;
-    const startedRevision = revision;
+    if (!uid || busy || (!force && !dirty)) return;
+    const startedRevision = revision, startedEpoch=accountEpoch;
     busy = true; dirty = false;
     try {
       const result = await request('/api/quests');
-      if (getMainUser()?.uid !== uid) return;
-      serverSnapshot = result.quests;
+      if (getMainUser()?.uid !== uid || accountEpoch!==startedEpoch || revision!==startedRevision) return;
+      acceptSnapshot(result.quests,startedRevision);
       const player=window.getCurrentUserData?.();
       if(player?.stats&&result.balances?.realmDungeonGateV1){
         const changed=player.stats.realmPathImmortalReady!==result.balances.realmPathImmortalReady;
         Object.assign(player.stats,result.balances);window.refreshCultivationRealmUI?.();
         if(changed&&result.balances.realmPathImmortalReady===true)window.dispatchEvent(new Event('xiuxian:immortals-updated'));
       }
-      projectClaims();
       if(loadError){loadError=''; status('');}
     } catch (e) {
-      dirty = true;
-      if (getMainUser()?.uid === uid) { loadError = e.message || '同步失敗'; status(`${e.message}，請重試。`); }
+      dirty = true; confirmedRevision=-1;
+      if (getMainUser()?.uid === uid&&accountEpoch===startedEpoch) { loadError = e.message || '同步失敗'; status(`${e.message}，請重試。`); }
     } finally {
       busy = false; reconcileAccount(); render();
       void drainClaims();
-      if ((revision !== startedRevision || getMainUser()?.uid !== uid) && visible()) invalidate();
+      if (revision !== startedRevision || accountEpoch!==startedEpoch || getMainUser()?.uid !== uid) invalidate();
     }
   }
   function invalidate() {
@@ -331,7 +360,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     if(pendingClaims.has(key))return;
     // Lock only this receipt, never the whole page. Independent claims queue
     // behind the current network request without blocking navigation.
-    if(!serverSnapshot)serverSnapshot=snapshot;
+    if(!serverSnapshot)return;
     pendingClaims.set(key,{uid,q,kind,date,weeklyKey,period});
     projectClaims();
     render();
@@ -344,11 +373,12 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const {uid,q,kind,date,weeklyKey,period}=job;
     if(uid!==getMainUser()?.uid){reconcileAccount();return;}
     busy=true;
+    const startedRevision=revision,startedEpoch=accountEpoch;
     try{
       const result=await request('/api/quests/claim',{kind,id:q.id,date,weeklyKey});
-      if(getMainUser()?.uid!==uid||pendingClaims.get(key)!==job)return;
+      if(getMainUser()?.uid!==uid||accountEpoch!==startedEpoch||pendingClaims.get(key)!==job)return;
       pendingClaims.delete(key);
-      serverSnapshot=result.quests;projectClaims();
+      acceptSnapshot(result.quests,startedRevision);
       const data=window.getCurrentUserData?.();
       if(data?.stats){
         Object.assign(data.stats,result.balances);
@@ -379,22 +409,25 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     }catch(e){
       if(getMainUser()?.uid===uid&&pendingClaims.get(key)===job){
         pendingClaims.delete(key);projectClaims();
-        loadError=e.message||'任務領獎失敗';dirty=true;
+        loadError=e.message||'任務領獎失敗';dirty=true;confirmedRevision=-1;
         status(loadError+'，請重試。',null,'','unconfirmed');
       }
     }finally{
       busy=false;reconcileAccount();render();
       if(pendingClaims.size)void drainClaims();
-      else if(dirty&&visible()&&!loadError)void refresh();
+      else if(dirty&&!loadError)void refresh();
     }
   }
   async function promoteRealm(target){
-    const uid=getMainUser()?.uid;
-    if(!uid||busy||promoting||pendingClaims.size||!serverSnapshot?.realmGate?.next?.ready||serverSnapshot.realmGate.next.id!==target)return;
+    const uid=reconcileAccount();
+    const state=guidance();
+    if(!uid||busy||promoting||pendingClaims.size||!state.ready||state.targetId!==target)return;
+    const startedRevision=revision,startedEpoch=accountEpoch;
     busy=true;promoting=true;render();
     try{
       const result=await request('/api/quests/claim',{kind:'promote',id:target});
-      if(getMainUser()?.uid!==uid||!result.promotion)return;
+      if(getMainUser()?.uid!==uid||accountEpoch!==startedEpoch)return;
+      if(!result.promotion)throw new Error('晉升結果尚未確認');
       const data=window.getCurrentUserData?.();
       if(data?.stats){
         Object.assign(data.stats,result.balances);
@@ -404,8 +437,8 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
         window.updateUIStats?.();window.refreshCultivationRealmUI?.();
         window.dispatchEvent(new CustomEvent('xiuxian:stats-updated',{detail:{source:'quest-reward',...result.balances}}));
       }
-      serverSnapshot=result.quests;projectClaims();selectedStage=result.promotion.to;status('');
-    }catch(e){status(e.message||'晉升失敗，請重試。');dirty=true;}
+      promoting=false;acceptSnapshot(result.quests,startedRevision);selectedStage=result.promotion.to;status('');
+    }catch(e){if(getMainUser()?.uid===uid&&accountEpoch===startedEpoch){status(e.message||'晉升失敗，請重試。');dirty=true;confirmedRevision=-1;}}
     finally{busy=false;promoting=false;reconcileAccount();render();if(pendingClaims.size)void drainClaims();else if(dirty)void refresh(true);}
   }
   function go(destination, q = {}) {
@@ -535,5 +568,8 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   setInterval(() => { if (snapshot && (snapshot.date !== window.XianxiaQuestRules.dateKey() ||
       snapshot.weeklyKey !== window.XianxiaQuestRules.weekKey())) invalidate(); }, 60000);
   window.refreshCultivationQuests = () => refresh(true);
+  window.getRealmPromotionGuidance = guidance;
+  window.peekRealmGuidanceReminder = peekGuidanceReminder;
+  window.acknowledgeRealmGuidanceReminder = acknowledgeGuidanceReminder;
   void refresh();
 })();
