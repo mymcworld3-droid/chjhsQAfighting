@@ -30,5 +30,10 @@
   const active=groups.find(g=>g.id===snapshot?.realmGate?.currentId)||groups.find(g=>!g.locked&&!g.done)||groups.filter(g=>!g.locked).at(-1)||groups[0]||null;
   return {groups,activeId:active?.id||null};
  }
- return Object.freeze({journey,unlocks});
+ function promotionSummary(before,after,access){
+  const a=access.score(before),b=access.score(after),scoreBefore=Number(before.stats?.totalScore)||0,scoreAfter=Number(after.stats?.totalScore)||0;
+  return {scoreBefore,scoreAfter,reserveBefore:Number(before.stats?.realmDungeonGateV1?.reserve)||0,reserveAfter:Number(after.stats?.realmDungeonGateV1?.reserve)||0,hpBonusDelta:access.hpBonus(after)-access.hpBonus(before),
+   unlocked:modes.filter(m=>!m.planned&&m.threshold>(m.currentScoreOnly?scoreBefore:a)&&m.threshold<=(m.currentScoreOnly?scoreAfter:b)).map(m=>m.name)};
+ }
+ return Object.freeze({journey,unlocks,promotionSummary});
 });

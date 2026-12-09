@@ -29,14 +29,16 @@ test('realm summary shows unlocks directly below the stage status without duplic
  assert.match(ui,/class="path-stage-status[^\n]*\n\s*<div class="path-unlocks">/);
 });
 
-test('portrait uses one shared scroll area for the realm rail and detail while landscape retains three columns',()=>{
+test('portrait island rail scrolls vertically, landscape scrolls horizontally, detail remains reachable',()=>{
  const css=read('public/styles/quest-system.css');
  assert.match(ui,/class="path-stage-detail"/);
- assert.match(css,/\.path-stage-detail\{display:contents\}/);
- assert.match(css,/#page-path \.path-journey\{\s*grid-template-rows:auto;[^}]*overflow-y:auto/);
- assert.match(css,/#page-path \.path-stage-rail\{grid-column:1;grid-row:1;overflow:visible/);
- assert.match(css,/#page-path \.path-stage-tasks\{overflow:visible/);
- assert.match(ui,/journey\.scrollTop=sharedScroll/);
+ assert.match(css,/\.path-stage-rail\.path-island-map\{[^}]*overflow-x:auto;overflow-y:hidden/);
+ assert.match(css,/\.path-stage-rail\.path-island-map\{flex-direction:column;[^}]*overflow-y:auto;overflow-x:hidden/);
+ assert.match(css,/\.path-stage-detail\{display:flex;flex-direction:column;overflow-y:auto/);
+ assert.match(ui,/rail\.scrollLeft\+=a\.left-b\.left/);
+ assert.match(ui,/rail\.scrollTop\+=a\.top-b\.top/);
+ assert.match(ui,/data-path-current/);
+ assert.match(ui,/aria-current="step"/);
 });
 
 test('path title, atlas and refresh share one heading row without a stray tab count',()=>{

@@ -25,7 +25,19 @@
 
   let initialized = false;
   let lastRealmIndex = 0;
-  let activeFeedback = null;
+  let activeFeedback = null, lastOwner=null, pendingPromotion=null;
+  const playedPromotions=new Set();
+  const owner=()=>window.getRealmUserUid?.()||null;
+  function blocked(){return !!(document.hidden||window.isXiuxianBattleBusy?.()||window.isSoloCultivationFeedbackActive?.()||document.getElementById('xiuxian-story-layer')||document.getElementById('opportunity-overlay')||document.getElementById('dongtian-overlay')||document.getElementById('newbie-tutorial-layer'));}
+  function summaryMarkup(s){
+    if(!s)return '';
+    const rows=[];
+    if(Number.isFinite(s.scoreBefore)&&Number.isFinite(s.scoreAfter)&&s.scoreBefore!==s.scoreAfter)rows.push('有效修為 '+s.scoreBefore+' → '+s.scoreAfter);
+    if(Number.isFinite(s.reserveBefore)&&Number.isFinite(s.reserveAfter)&&s.reserveBefore!==s.reserveAfter)rows.push('暫存修為 '+s.reserveBefore+' → '+s.reserveAfter);
+    if(Number.isFinite(s.hpBonusDelta)&&s.hpBonusDelta>0)rows.push('境界生命上限加成 +'+s.hpBonusDelta);
+    const unlocks=Array.isArray(s.unlocked)?s.unlocked.filter(n=>['武器副本','魔域','五仙問鼎','每日閉關','問道試煉','武器修煉'].includes(n)):[];
+    return rows.length||unlocks.length?'<div class="realm-breakthrough-results">'+rows.map(v=>'<p>'+escapeHtml(v)+'</p>').join('')+(unlocks.length?'<h3>新玩法解鎖</h3>'+unlocks.map(v=>'<p>'+escapeHtml(v)+'</p>').join(''):'')+'</div>':'';
+  }
   const CONTINUE_AFTER_MS = 1000;
   const EXIT_MS = 240;
 
@@ -72,7 +84,7 @@
     }).join('');
   }
 
-  function showBreakthrough(fromIndex, toIndex) {
+  function showBreakthrough(fromIndex, toIndex, summary=null) {
     const from = REALMS[Math.max(0, fromIndex)] || REALMS[0];
     const to = REALMS[Math.max(0, toIndex)] || REALMS[0];
     const major = from.name !== to.name;
@@ -107,7 +119,7 @@
         <div class="realm-breakthrough-divider"><span></span><b>◆</b><span></span></div>
         <div class="realm-breakthrough-route">${escapeHtml(from.name)} ${escapeHtml(from.sub)} <i class="fa-solid fa-arrow-right-long"></i> ${escapeHtml(to.name)} ${escapeHtml(to.sub)}</div>
         <p>${firstQi ? '一念明悟，靈氣入體。你的第一步，已刻入仙途。' : major ? '天地共鳴，道途再開。' : '靈台清明，修為更進一境。'}</p>
-        ${major&&to.name==='築基'?'<p>武器副本已解鎖！前往歷練，消耗副本券挑戰尖峰石域或萬獸險域，擊敗領主即可通關並有機會獲得武器。</p>':''}
+        ${summaryMarkup(summary)}
       </section>
       <p id="realm-breakthrough-continue" class="realm-breakthrough-continue" aria-live="polite" aria-hidden="true">按任何地方以繼續</p>
     `;
@@ -184,6 +196,10 @@
   }
 
   function checkRealm() {
+    const uid=owner();
+    if(uid!==lastOwner){activeFeedback?.dispose();pendingPromotion=null;lastOwner=uid;initialized=false;}
+    if(blocked()){if(activeFeedback&&uid)activeFeedback.dispose();return;}
+    if(pendingPromotion&&uid===pendingPromotion.uid){const p=pendingPromotion;pendingPromotion=null;showBreakthrough(p.from,p.to,p.summary);}
     // 問道收益先完成光球吸收與進度條；保留舊境界，結束後才檢查跨境。
     if (window.isSoloCultivationFeedbackActive?.()) return;
     const value = currentScore();
@@ -199,6 +215,7 @@
     if (currentIndex > lastRealmIndex) {
       const previousIndex = lastRealmIndex;
       lastRealmIndex = currentIndex;
+      if(window.getCurrentUserData?.()?.stats?.realmDungeonGateV1?.manualPromotion&&REALMS[previousIndex].name!==REALMS[currentIndex].name&&previousIndex!==0)return;
       showBreakthrough(previousIndex, currentIndex);
       return;
     }
@@ -206,12 +223,16 @@
     if (currentIndex < lastRealmIndex) lastRealmIndex = currentIndex;
   }
 
-  window.showPathRealmPromotion = (fromId,toId) => {
+  window.showPathRealmPromotion = (fromId,toId,receipt) => {
     const names={'path-qi-five':'煉氣','path-foundation':'築基','path-golden':'金丹','path-nascent':'元嬰','path-spirit':'化神','path-void':'煉虛','path-union':'合體','path-mahayana':'渡劫','path-tribulation':'半仙','path-immortal':'真仙'};
     const from=REALMS.findLastIndex(r=>r.name===names[fromId]),to=REALMS.findIndex(r=>r.name===names[toId]);
-    if(from<0||to<0)return;
+    const uid=owner();
+    if(from<0||to<=from||!uid||receipt?.uid!==uid)return;
+    const key=JSON.stringify([uid,fromId,toId]);if(playedPromotions.has(key))return;
+    playedPromotions.add(key);lastOwner=uid;
     loadStyle();initialized=true;lastRealmIndex=realmIndexFor(currentScore()||0);
-    return showBreakthrough(from,to);
+    if(blocked()){pendingPromotion={uid,from,to,summary:receipt.summary};return;}
+    return showBreakthrough(from,to,receipt.summary);
   };
   window.showFirstQiBreakthrough = async () => {
     await window.waitForSoloCultivationFeedback?.();
