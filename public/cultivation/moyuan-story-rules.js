@@ -1,4 +1,4 @@
-/* Moyuan stage-two story: deterministic, side-effect-free rules.
+/* Moyuan stage-four story: deterministic, side-effect-free rules.
  * Shared by the isolated simulator; production settlement must be integrated separately.
  */
 (function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.QAMoyuanStory=api;})(globalThis,function(){

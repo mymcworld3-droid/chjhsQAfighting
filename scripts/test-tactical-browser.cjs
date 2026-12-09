@@ -1083,10 +1083,10 @@ async function main(){
     }
     if(process.env.TACTICAL_MOYUAN_ONLY){
       const now=Date.now(),seed='0123456789abcdef0123456789abcdef';
-      db.records.set(service.PLAYERS+'/u1',{trial:{version:1,seed,stage:2,best:1}});
+      db.records.set(service.PLAYERS+'/u1',{trial:{version:1,seed,stage:4,best:3}});
       const original=await service.start(db,'u1',{mode:'pve'},now);
       const source=db.records.get(service.ROOMS+'/'+original.id);
-      Object.assign(source.actors[0],{answered:1,correct:1,stamina:0,x:3,y:3});
+      Object.assign(source.actors[0],{answered:1,correct:1,stamina:0,x:3,y:3,hp:10000,maxHp:10000});
       source.blocks=[];source.pendingIntroductions={};
       const pointer=db.records.get(service.PLAYERS+'/u1');
       pointer.bestiary={version:1,seen:[...new Set(source.actors.filter(a=>a.bot).map(a=>a.species))]};
@@ -1104,6 +1104,10 @@ async function main(){
       assert.equal(await view.locator('#tactical-combat.tc-moyuan-active').count(),0);
       assert.equal(await view.locator('#story-modal').count(),0);
       assert.equal(await view.locator('[data-turn]').textContent(),'第 1 回合 · 你的行動');
+      await view.evaluate(()=>document.querySelector('[data-end]').click());
+      await view.waitForFunction(()=>document.querySelector('[data-turn]')?.textContent.includes('第 2 回合')&&!document.querySelector('[data-end]').disabled,undefined,{timeout:30000});
+      assert.equal(await view.locator('#tactical-combat.tc-moyuan-active').count(),0);
+      assert.notEqual(db.records.get(service.ROOMS+'/'+source.id).moyuanPending,true);
       await view.evaluate(()=>document.querySelector('[data-end]').click());
       await view.locator('#tactical-combat.tc-moyuan-active').waitFor({timeout:30000});
       assert.doesNotMatch(await view.locator('[data-turn]').textContent(),/墨淵|突襲|劇情|異動/);

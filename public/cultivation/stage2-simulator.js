@@ -59,7 +59,7 @@ function refresh(){
  if(disposed)return;
  if(native){native.refresh({phase:story?.phase,round:story?.round,ready:live(),retry:!busy&&(formalSaving||formalError||story?.phase==='defeated'),saving:formalSaving});return;}
  if(!state)return;const p=hero(),disabled=!live();
- $('round').textContent=formal&&['normal','entrance'].includes(story.phase)?'墨淵突襲 · 劇情開始':formal&&story.phase==='defeated'?'挑戰失敗':'第 '+story.round+' 回合';
+ $('round').textContent=formal&&['normal','entrance'].includes(story.phase)?'墨淵突襲 · 劇情開始':formal&&story.phase==='defeated'?'挑戰失敗':'第 '+(story.phase==='normal'?state.turn:story.round)+' 回合';
  $('actor-status').textContent='體力 '+p.stamina+' / '+R.LIMITS.stamina+' · 出手 '+p.attacks+' / '+R.attackLimit(p);
  $('hp').textContent='生命 '+p.hp+' / '+p.maxHp;
  for(const id of ['move','attack','correct','wrong','skill','end','reset','reset-view','seed','gender'])if($(id))$(id).disabled=disabled;
@@ -74,7 +74,8 @@ function reset(){
  if(formal){void startFormal();return;}
  if(busy||dialogueResolve)return;
  clearTimeout(speechTimer);speechGate?.stop();$('speech').hidden=true;fx=[];facing=null;story=M.create();
- state=R.create({id:'stage2-preview-'+(++serial),mode:'pve',players:[{uid:UID,name:'修士',gender:$('gender').value,atk:200,maxHp:1000}],trial:{stage:2,seed:$('seed').value.trim()||'stage-2-preview',layoutVersion:4}});
+ state=R.create({id:'stage2-preview-'+(++serial),mode:'pve',players:[{uid:UID,name:'修士',gender:$('gender').value,atk:200,maxHp:1000}],trial:{stage:4,seed:$('seed').value.trim()||'stage-4-preview',layoutVersion:4}});
+  state.moyuanFirstRound=true;
  $('stage-title').textContent=state.trial.title;state.turnUid=UID;mode='move';$('skill').value='basic';say('');render();renderer.resetView();
 }
 function speech(line){
@@ -328,7 +329,13 @@ async function finale(){
 }
 async function end(forced=false){
  if(disposed||(!forced&&!live()))return;busy=true;refresh();say('');
- try{if(formal)await syncFormalRound();advance('end');if(story.phase==='entrance')await entrance();else if(story.phase==='cross')await cross();else if(story.phase==='swords')await swords();else if(story.phase==='final')await finale();}
+ try{if(!formal&&story.phase==='normal'){
+   if(!state.moyuanPending)state=R.apply(state,UID,{type:'end'});
+   if(!state.moyuanPending){render();return;}
+   delete state.moyuanPending;delete state.moyuanFirstRound;state.objective={type:'story',completed:false};
+   while(renderer.isAnimating&&!disposed)await wait(40);
+  }
+  if(formal)await syncFormalRound();advance('end');if(story.phase==='entrance')await entrance();else if(story.phase==='cross')await cross();else if(story.phase==='swords')await swords();else if(story.phase==='final')await finale();}
  catch(e){if(!disposed){formalError=formal;say('演出中斷：'+e.message+'。請重新挑戰。');console.error(e);}}finally{busy=false;refresh();}
 }
 function charge(correct){if(!live())return;if(formal){void askFormal();return;}try{state=R.answer(state,UID,correct);preserveActive();render();if(!correct&&boss())speech(L.wrong);say('');}catch(e){say(e.message);}}
@@ -358,9 +365,10 @@ async function tile(p,requested=null){
     }
   }
   state=next;preserveActive();
-  if(autoEnd)busy=true;
+  const preludeTrigger=!formal&&story.phase==='normal'&&state.moyuanPending;
+  if(autoEnd||preludeTrigger)busy=true;
   render();checkRun(old);say('');
-  if(autoEnd){while(renderer.isAnimating&&!disposed)await wait(40);if(!disposed)await end(true);}
+  if(autoEnd||preludeTrigger){while(renderer.isAnimating&&!disposed)await wait(40);if(!disposed)await end(true);}
  }catch(e){say(e.message);}finally{if(busy){busy=false;refresh();}}
 }
 async function syncFormalRound(){
@@ -377,17 +385,17 @@ async function startFormal(){
  busy=true;formalError=false;
  try{
   const source=await bridge.begin();if(disposed||!source)return;
-  if(source.trial?.stage!==2)throw Error('第二關劇情資料不正確，請返回宗門重新進入。');
+  if(![2,4].includes(source.trial?.stage))throw Error('墨淵劇情資料不正確，請返回宗門重新進入。');
   const player=source.actors.find(a=>!a.bot);if(!player)throw Error('未找到玩家');
   UID=player.uid;story=M.create();facing=null;fx=[];serverRound=2;state=structuredClone(source);
   clearTimeout(speechTimer);speechGate?.stop();$('speech').hidden=true;
-  // Preserve the actual first-round battlefield and living beasts, including player position and stamina.
+  // Preserve the actual prelude battlefield and living beasts, including player position and stamina.
   Object.assign(state,{status:'active',winner:null,finishReason:'',turnUid:UID,turn:1,events:[],effects:[],objective:{type:'story',completed:false},newEnemies:[]});
   delete state.bowState;delete state.weaponObjects;delete state.pveMetrics;delete state.moyuanFirstRound;delete state.moyuanPending;
   Object.assign(hero(),{actions:0,attacks:0,questions:0,guard:0,counter:0,slow:0});
   if(!native){
   $('stage-title').textContent=source.trial?.title||'第 '+source.trial?.stage+' 關';
-  const title='問道試煉 · 第 2 關';document.title=title;document.querySelector('.brand h1').textContent=title;
+  const title='問道試煉 · 第 '+source.trial.stage+' 關';document.title=title;document.querySelector('.brand h1').textContent=title;
   const choices=$('skill');choices.replaceChildren();
   for(const id of hero().manualSkills||[]){const skill=R.manualSkillFor(hero(),id);if(skill)choices.add(new Option(skill.name,id));}
   if(!choices.options.length)choices.add(new Option('普通攻擊','basic'));

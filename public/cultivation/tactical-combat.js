@@ -145,7 +145,7 @@ function removeMoyuanEncounter(){
   state=session.source;
 }
 async function launchMoyuanEncounter(){
-  if(moyuanEncounter||newbieGuideActive()||state?.trial?.stage!==2||!state.moyuanPending||!renderer)return;
+  if(moyuanEncounter||newbieGuideActive()||![2,4].includes(state?.trial?.stage)||!state.moyuanPending||!renderer)return;
   const source=state,account=uid,e=epoch,key=source.id;
   const session={source,nodes:[],controller:null,rendering:false,resolve:null,phase:'loading',round:1,arena:$('canvas').parentElement};
   moyuanEncounter=session;
@@ -225,7 +225,7 @@ async function launchMoyuanEncounter(){
   // While the script is loading, keep controls locked without replacing the board.
   notice('');updateControls();
   try{
-    const {createMoyuanEncounter}=await import('./stage2-simulator.js?v=20261207-native-quiz-layer');
+    const {createMoyuanEncounter}=await import('./stage2-simulator.js?v=20261209-stage4-trigger');
     if(!current())return;
     session.controller=createMoyuanEncounter({
       bridge,canvas,renderer,elements:{'story-fx':overlay,'speech':speech,'story-modal':dialogue,'portrait':dialogue.querySelector('img')},
@@ -1692,7 +1692,7 @@ async function retryWeaponDungeon(){
   await open('weapon-dungeon',{dungeonId:info.id||'peak-stone',difficulty:info.difficulty,retryFromRoomId:state.id});
 }
 function maybeLaunchMoyuan(){
-  if(battleChannel!=='pve'||state?.mode!=='pve'||state.weaponDungeon||state.trial?.stage!==2||!state.moyuanPending||newbieGuideActive())return false;
+  if(battleChannel!=='pve'||state?.mode!=='pve'||state.weaponDungeon||![2,4].includes(state.trial?.stage)||!state.moyuanPending||newbieGuideActive())return false;
   if(!renderer||renderer.isSettling||modalOpen)return false;
   void launchMoyuanEncounter();return true;
 }
