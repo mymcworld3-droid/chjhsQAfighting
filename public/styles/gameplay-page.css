@@ -347,3 +347,12 @@ html body.ui-cleanup #page-gameplay.gameplay-page.active-page:not(.hidden) > .ga
   #page-gameplay .wd-atlas-scroll>.wd-three-islands .gameplay-atlas-node img{height:clamp(142px,24dvh,215px)}
   #page-gameplay .wd-atlas-scroll>.wd-three-islands .gameplay-atlas-name{font-size:clamp(15px,4.1vw,21px)}
 }
+
+/* Short landscape: keep all island content inside the map, retaining route anchors. */
+@media(orientation:landscape) and (max-height:450px){
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands>[data-atlas-dungeon]{width:200px;min-height:0;padding:0 3px}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands .gameplay-atlas-node img{height:48px;flex:none}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands .gameplay-atlas-name{font-size:14px;line-height:1.1}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands .gameplay-atlas-node>small{font-size:11px;line-height:1.25;margin-top:2px}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands .wd-atlas-progress{margin-top:2px}
+}

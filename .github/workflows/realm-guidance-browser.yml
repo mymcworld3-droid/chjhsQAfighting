@@ -1,0 +1,23 @@
+name: Realm guidance browser acceptance
+on:
+  push:
+    branches: [Online]
+  workflow_dispatch:
+jobs:
+  guidance:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/test-realm-guidance-browser.cjs
+        env:
+          REALM_BROWSER: ${{ matrix.engine }}

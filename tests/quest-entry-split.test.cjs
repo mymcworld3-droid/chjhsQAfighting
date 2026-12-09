@@ -60,7 +60,7 @@ test('task and home progress claims show queued modals only for confirmed server
    busy:false,snapshot,serverSnapshot:snapshot,pendingClaims:pending,
    claimKey:(k,q,p)=>JSON.stringify([k,q.id,p,!!q.supplemental]),
    projectClaims(){},dirty:false,loadError:'',applyingReward:false,revision:0,accountEpoch:0,confirmedRevision:0,
-   acceptSnapshot(value,revision){this.serverSnapshot=value;this.confirmedRevision=revision;},
+   acceptSnapshot(value,revision){context.serverSnapshot=value;context.confirmedRevision=revision;},
    reconcileAccount:()=>uid,getMainUser:()=>({uid}),
    render(){},visible:()=>false,refresh(){},pathVisible:()=>!home&&kind==='path',
    status:(...args)=>calls.push(['status',...args]),rewardText:r=>String(r.gold),
