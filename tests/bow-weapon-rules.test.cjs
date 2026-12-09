@@ -22,7 +22,7 @@ test('diamond is 13 cells; six hits share total power',()=>{
   const sk=skill('bow-cloud-rain'),plan=B.selected(board(),p(1,5),sk,p(5,5));
   assert.equal(plan.cells.length,13);
   const hits=B.hitIntents(plan,sk,p(1,5),[actor('e',5,5)]);
-  assert.equal(hits.length,6);assert.ok(Math.abs(hits.reduce((s,h)=>s+h.power,0)-1.6)<1e-10);
+  assert.equal(hits.length,6);assert.ok(Math.abs(hits.reduce((s,h)=>s+h.power,0)-1.5)<1e-10);
 });
 test('fan applies slow only once per target without draining stamina',()=>{
   const sk=skill('bow-volley-ten'),plan=B.selected(board(),p(2,5),sk,p(5,5));
@@ -60,15 +60,15 @@ test('field includes 25 tiles; entry and exit trigger once per enemy',()=>{
   assert.equal(plan.cells.length,25);
   const s=B.install(B.fresh(),plan,sk,{owner:'p',team:'player',castId:'c3',attack:450,origin});
   const args={actor:actor('e',7,5),from:p(7,5),to:p(8,5)};
-  const result=B.enter(s,args);assert.equal(result.stop,true);assert.equal(result.events[0].power,1);
+  const result=B.enter(s,args);assert.equal(result.stop,true);assert.equal(result.events[0].power,.95);
   assert.equal(B.enter(result.state,args).events.length,0);
 });
-test('moon mark gives 210% at eight tiles; guard triggers once from outside',()=>{
+test('moon mark gives 180% at eight tiles; guard triggers once from outside',()=>{
   const origin=p(1,5),sk=skill('bow-moon-distance'),e=actor('e',9,5);
   const state=B.applyMark(B.fresh(),'p','e',2);
   const plan=B.selected(board(),origin,sk,e.position);
   const h=B.hitIntents(plan,sk,origin,[e],{state,owner:'p'})[0];
-  assert.ok(Math.abs(h.power-2.1)<1e-10);assert.equal(h.consumeMark,true);
+  assert.ok(Math.abs(h.power-1.8)<1e-10);assert.equal(h.consumeMark,true);
   const guard=skill('bow-moon-guard');
   const s=B.install(state,B.selected(board(),origin,guard,origin),guard,{owner:'p',team:'player',castId:'c4',attack:450,origin});
   const result=B.enter(s,{actor:e,from:p(4,5),to:p(3,5),board:board()});
@@ -80,7 +80,7 @@ test('triple arrows hit three different cells in order; empty slots do not shift
   assert.equal(sk.name,'三重箭矢');
   const plan=B.selected(board(),origin,sk,p(6,4));
   const hits=B.hitIntents(plan,sk,origin,[actor('far',6,4),actor('near',4,4),actor('middle',5,4)]);
-  assert.deepEqual(hits.map(h=>[h.uid,h.beat,h.power]),[['near',0,.8],['middle',1,.8],['far',2,.8]]);
+  assert.deepEqual(hits.map(h=>[h.uid,h.beat,h.power]),[['near',0,.6],['middle',1,.6],['far',2,.6]]);
   assert.deepEqual(B.hitIntents(plan,sk,origin,[actor('far',6,4)]).map(h=>h.beat),[2]);
   const wall=B.selected(board([p(5,4)]),origin,sk,p(6,4));
   assert.deepEqual(wall.arrows.map(a=>a.valid),[true,false,true]);
@@ -99,7 +99,7 @@ test('all six third bow skills have no enemy stamina drain; cast cost is unchang
   const origin=p(2,5),sk=skill('bow-mountain-storm'),aim=p(5,5);
   const hits=B.hitIntents(B.selected(board(),origin,sk,aim),sk,origin,[actor('e',5,5)]);
   assert.equal(hits.length,1);assert.equal(hits[0].staminaLoss||0,0);
-  assert.equal(hits[0].slow,1);assert.equal(sk.push,3);assert.equal(hits[0].power,1.6);
+  assert.equal(hits[0].slow,1);assert.equal(sk.push,3);assert.equal(hits[0].power,1.5);
   assert.equal(skill('bow-trap-line').extraMoveCost,1);
 });
 
@@ -167,7 +167,7 @@ test('ten-arrow volley covers three paths to fourth tile and its immediate neigh
 
 test('split-light arrows use the same three paths at their original three-tile range',()=>{
  const sk=skill('bow-volley-second'),origin=p(5,5);
- assert.equal(sk.range,3);assert.equal(sk.tipWidth,1);assert.equal(sk.cost,3);assert.equal(sk.power,1.15);assert.equal(sk.hits,5);
+ assert.equal(sk.range,3);assert.equal(sk.tipWidth,1);assert.equal(sk.cost,3);assert.equal(sk.power,1);assert.equal(sk.hits,5);
  for(const d of G.CARDINAL){
    const side=p(-d.y,d.x),tip=p(origin.x+3*d.x,origin.y+3*d.y);
    const plan=B.selected(board(),origin,sk,tip);
@@ -176,7 +176,7 @@ test('split-light arrows use the same three paths at their original three-tile r
    assert.deepEqual(plan.cells.map(G.key).sort(),expected.map(G.key).sort());
    assert.deepEqual(plan.paths.map(r=>r.endpoint),[-1,0,1].map(n=>p(tip.x+n*side.x,tip.y+n*side.y)));
    const hits=B.hitIntents(plan,sk,origin,[actor('wing',tip.x+side.x,tip.y+side.y)]);
-   assert.equal(hits.length,5);assert.ok(Math.abs(hits.reduce((n,h)=>n+h.power,0)-1.15)<1e-10);
+   assert.equal(hits.length,5);assert.ok(Math.abs(hits.reduce((n,h)=>n+h.power,0)-1)<1e-10);
    assert.equal(B.hitIntents(plan,sk,origin,[actor('shared',origin.x+d.x,origin.y+d.y)]).length,5);
  }
  const plan=B.selected(board([p(7,6)]),origin,sk,p(8,5));
@@ -190,13 +190,13 @@ test('split-light arrows use the same three paths at their original three-tile r
 
 test('star arrows share triple-arrow endpoints and timing, preserve pull and wall blocking',()=>{
  const sk=skill('bow-star-pull'),cloud=skill('bow-cloud-pierce'),origin=p(5,5),a=actor('p',5,5,'player');
- assert.equal(sk.cost,2);assert.equal(sk.power,.8);assert.equal(sk.pull,2);
+ assert.equal(sk.cost,2);assert.equal(sk.power,.73);assert.equal(sk.pull,2);
  for(const d of G.CARDINAL){
    const at=n=>p(origin.x+n*d.x,origin.y+n*d.y),aim=at(5);
    const plan=B.selected(board(),origin,sk,aim),ref=B.selected(board(),origin,cloud,aim);
    assert.deepEqual(plan.arrows,ref.arrows);assert.deepEqual(plan.cells,ref.cells);
    const foes=[5,4,3,2,1].map(n=>actor('e'+n,at(n).x,at(n).y));
-   assert.deepEqual(B.hitIntents(plan,sk,origin,foes).map(h=>[h.uid,h.beat,h.delayMs,h.power]),[['e3',0,0,.8],['e4',1,160,.8],['e5',2,320,.8]]);
+   assert.deepEqual(B.hitIntents(plan,sk,origin,foes).map(h=>[h.uid,h.beat,h.delayMs,h.power]),[['e3',0,0,.73],['e4',1,160,.73],['e5',2,320,.73]]);
    assert.deepEqual(B.moveIntents(board(),plan,sk,a,foes.slice(0,3),[a,...foes.slice(0,3)]),[3,4,5].map(n=>({uid:'e'+n,from:at(n),to:at(n-2)})));
    const blocked=B.selected(board([at(4)]),origin,sk,at(3));
    assert.deepEqual(blocked.arrows.map(q=>q.valid),[true,false,false]);
@@ -236,4 +236,16 @@ test('star ruin: own core cast, four width-three arms, deduplicated hits, no pul
  assert.ok(clipped.cells.some(q=>q.x===7&&q.y===5));
  assert.equal(B.timeline(plan,sk,origin,hits).segments.length,1);
  assert.deepEqual(B.timeline(plan,sk,origin,hits).segments[0].origin,core);
+});
+
+
+test('bow reference first-skill output is within one percent of same-realm sword at equal equipment',()=>{
+ const M=require('../public/cultivation/manual-rules.js');
+ for(const b of C.BOOKS){
+  const sword=M.BOOKS.find(w=>w.school==='sword'&&w.tierRealm===b.tierRealm);
+  const atk=200+2*M.weaponStats(b.id).attack;
+  const bow=M.combatSkillAtLevel(b.skills[0],1),blade=M.combatSkillAtLevel(sword.skills[0],1);
+  const actual=atk*bow.power/bow.cost,expected=atk*blade.power/blade.cost;
+  assert.ok(Math.abs(actual/expected-1)<.01,b.id+' '+actual+' vs '+expected);
+ }
 });

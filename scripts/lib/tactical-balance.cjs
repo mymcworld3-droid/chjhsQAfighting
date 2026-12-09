@@ -55,7 +55,7 @@ function options(s,a,budget=a.stamina){
   if(a.attacks>=R.attackLimit(a)||a.actions>=R.LIMITS.actions)return results;
   for(const manualId of manualIds){
   const selected=manualId?R.manualSkillFor(a,manualId):R.BASIC;if(!selected)continue;
-  const cost=R.techniqueCost(a,selected);
+  const cost=R.techniqueCost(a,selected,s);
   const maxTargets=8;
   // Aim with the same geometry supplied to real players. Prioritize cells
   // near enemies while retaining all four cardinal directions for line attacks.

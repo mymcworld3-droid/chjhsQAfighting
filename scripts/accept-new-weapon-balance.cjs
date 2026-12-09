@@ -20,13 +20,14 @@ const seeds=[{seed:'stage19-a',accuracy:1},{seed:'stage19-b',accuracy:.7}];
 function interruptedWarning(before,after){
  return Boolean(before.intent?.cells?.length&&after.hp>0&&after.intent?.kind==='stagger'&&R.dist(before,after)>0);
 }
-function runBattle(books,scenario,{seed,accuracy},level,stars,{flightPolicy=false,masteryLevel=10,attack=200,enemyScaleAttack=attack,maxHp=1000}={}){
+function runBattle(books,scenario,{seed,accuracy},level,stars,{flightPolicy=false,masteryLevel=10,attack=200,enemyScaleAttack=attack,maxHp=1000,modernStats=false}={}){
  const weaponIds=books.map(b=>b.id),skills=books.flatMap(b=>b.skills.filter(s=>s.levelRequired<=masteryLevel).map(s=>s.id));
  const record={books:Object.fromEntries(books.map(b=>[b.id,{exp:M.totalExpForLevel(masteryLevel),refinement:stars}])),
   weaponIds,skillLevels:Object.fromEntries(skills.map(id=>[id,level]))};
  const equipped=M.normalize(record).equipped;
  assert.deepEqual([...equipped].sort(),[...skills].sort());
- const raw={uid:'seat0',atk:attack,enemyScaleAttack,maxHp,manualSkills:equipped,manualSkillLevels:Object.fromEntries(equipped.map(id=>[id,masteryLevel])),
+ const combat=modernStats?M.weaponCombatStats({baseAttack:attack,baseMaxHp:maxHp},record):null;
+ const raw={uid:'seat0',atk:combat?.attack??attack,enemyScaleAttack,maxHp:combat?.maxHp??maxHp,...(combat?{manualRulesVersion:4,manualBaseAttack:attack,manualBaseMaxHp:maxHp,manualEquipmentAttack:combat.equipment.attack,manualEquipmentMaxHp:combat.equipment.maxHp}:{}),manualSkills:equipped,manualSkillLevels:Object.fromEntries(equipped.map(id=>[id,masteryLevel])),
   manualRefinements:Object.fromEntries(weaponIds.map(id=>[id,stars])),manualWeaponMode:true,manualWeaponIds:weaponIds};
  const trial=scenario.mode==='trial'?{seed,stage:scenario.stage,layoutVersion:4}:{seed,weaponDungeon:{id:scenario.dungeonId||D.ID,difficulty:scenario.difficulty}};
  // Controlled diagnostic only: one equal-HP opponent and no mode-specific
@@ -104,7 +105,7 @@ function v4DropPools(){
   const current=pools[realm],lower=pools[lowerRealm];
   let drops=0,empty=0;
   for(let value=0;value<100;value++){
-   const room={weaponDungeon:{id:dungeonId,realm}},record={books:{}};
+   const room={weaponDungeon:{id:dungeonId,realm,difficulty:scenario.difficulty}},record={books:{}};
    let calls=0;
    const drop=Rewards.roll(room,'balance',record,max=>{calls++;return max===100?value:0;});
    const expected=value<30?current:value<50?lower:[];
