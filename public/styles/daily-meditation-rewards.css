@@ -85,3 +85,5 @@ html:has(#xiuxian-story-layer,#story-modal:not([hidden]),#page-quiz.active-page,
 /* A server-completed opportunity result is a safe overlay over the paused quiz; ordinary questions still hide guidance. */
 html:has(#page-quiz.active-page):not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#realm-breakthrough-feedback,#tactical-combat:not([hidden]),#newbie-tutorial-layer)) #opportunity-overlay [data-realm-confirmed-settlement] .mr-realm-guidance:not([hidden]),
 html:has(#page-quiz.active-page):not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#realm-breakthrough-feedback,#tactical-combat:not([hidden]),#newbie-tutorial-layer,#opportunity-overlay)) #feedback-section[data-realm-confirmed-settlement]:not(.hidden) .mr-realm-guidance:not([hidden]){display:block!important}
+
+html:has(#page-quiz.active-page):not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#realm-breakthrough-feedback,#tactical-combat:not([hidden]),#newbie-tutorial-layer,#opportunity-overlay)) #adaptive-game-practice [data-realm-confirmed-settlement] .mr-realm-guidance:not([hidden]){display:block!important}

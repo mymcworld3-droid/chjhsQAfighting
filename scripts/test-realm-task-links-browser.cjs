@@ -32,12 +32,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webki
   const quiz=document.getElementById('page-quiz'),host=document.getElementById('feedback-section');
   quiz.classList.add('active-page');
   const before=safe(host);host.setAttribute('data-realm-confirmed-settlement','');const after=safe(host);
+  const adaptive=document.createElement('section');adaptive.id='adaptive-game-practice';quiz.append(adaptive);const receipt=document.createElement('div');adaptive.append(receipt);const adaptiveBefore=safe(receipt);receipt.setAttribute('data-realm-confirmed-settlement','');const adaptiveAfter=safe(receipt);adaptive.remove();
   host.classList.add('hidden');const hidden=safe(host);
   const op=document.createElement('div');op.id='opportunity-overlay';document.body.append(op);
   const pending=safe(op);op.setAttribute('data-realm-confirmed-settlement','');const settled=safe(op);
   const story=document.createElement('div');story.id='xiuxian-story-layer';document.body.append(story);const blocked=safe(op);
-  return [before,after,hidden,pending,settled,blocked];
- }),[false,true,false,false,true,false]);
+  return [before,after,hidden,pending,settled,blocked,adaptiveBefore,adaptiveAfter];
+ }),[false,true,false,false,true,false,false,true]);
  console.log('Realm task links, exact route markers and confirmed settlement guards passed.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

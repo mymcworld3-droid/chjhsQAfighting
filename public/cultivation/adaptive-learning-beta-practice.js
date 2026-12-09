@@ -3,7 +3,7 @@ import {recordQualityAnswer} from './learning-quality-survey.mjs';
 const URL='/api/adaptive-learning-engine-beta/study';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 const button=(label,fn)=>{const b=el('button',label);b.type='button';b.addEventListener('click',fn);return b;};
-export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conceptNames={}}){
+export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conceptNames={},onConfirmedReward,onReceiptEnd}){
  let disposed=false,busy=false,current=null,last=null,submission=null,controls=[];
  const alive=()=>!disposed&&active();
  const call=(action,extra={})=>api({action,scopeId:scope.scopeId,scopeRevision:scope.revision,...extra},URL);
@@ -73,7 +73,7 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
   void call('prefetch').catch(()=>{});
  }
  async function load(){
-  if(!alive()||busy||current)return;busy=true;sync();status.textContent='正在準備題目…';
+  if(!alive()||busy||current)return;onReceiptEnd?.(body);busy=true;sync();status.textContent='正在準備題目…';
   try{const r=await call('next');if(!alive())return;
    if(r.status==='presented'&&r.question)show(r.question);else{const reason={'awaiting-governance':'題目已完成程式驗證，仍等待獨立治理核准。','busy-or-budget':'出題配額或並行容量暫時不足。','supply-insufficient':'目前沒有符合範圍及品質要求的題目。','candidate-rejected':'候選題未通過品質驗證，未派發。','retry-later':'題目驗證暫未完成，請稍後重試。'}[r.preparationStatus]||'符合品質要求的題目準備中或供應不足，請稍後重試。';const config={'trusted-registry-not-configured':'尚未配置獨立來源及題目核准儲存庫。','model-configuration-missing':'既有 Gemini 出題服務尚未就緒。'}[r.configurationNotice];status.textContent=[reason,config].filter(Boolean).join(' ');}
   }catch(e){if(alive())status.textContent=e.message==='beta-storage-not-configured'?'既有 D1 A 或帳號驗證服務尚未就緒。':e.message==='study-correction-pending'?'正在分批更正學習紀錄，請再次領題。':'領題失敗，請重新載入範圍或重試。';}finally{busy=false;if(alive())sync();}
@@ -92,11 +92,12 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
     const answer=q.type==='numeric'?String(r.answer.value)+' '+r.answer.unit:r.answer.indices.map(i=>String.fromCharCode(65+i)+'. '+q.options[i]).join('、');
     body.append(el('strong','正確答案：'+answer),el('p',r.solution));
    }
+   if(action==='answer'&&r.result==='correct'&&r.reward&&r.presentationId===q.presentationId)onConfirmedReward?.(body,q.presentationId);
    next.textContent='下一題';void list();
    if(action==='answer'&&['correct','incorrect'].includes(r.result))recordQualityAnswer('adaptive',q.presentationId);
   }catch(e){if(alive())status.textContent=e.message==='study-idempotency-conflict'?'此題已在另一裝置處理，請重新開啟練習。':'提交未確認，請用同一答案重試。';}
   finally{busy=false;if(alive())sync();}
  }
  sync();void list();void load();
- return ()=>{disposed=true;root.replaceChildren();};
+ return ()=>{disposed=true;onReceiptEnd?.(body);root.replaceChildren();};
 }

@@ -44,7 +44,9 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     if(opportunity&&!confirmedOpportunity)return false;
     const quizPage=document.querySelector?.('#page-quiz.active-page');
     const confirmedSolo=!!(quizPage&&host&&quizPage.contains(host)&&host.id==='feedback-section'&&host.hasAttribute('data-realm-confirmed-settlement')&&!host.classList.contains('hidden'));
-    if(quizPage&&!confirmedOpportunity&&!confirmedSolo)return false;
+    const adaptive=quizPage?.querySelector?.('#adaptive-game-practice');
+    const confirmedAdaptive=!!(adaptive&&host&&adaptive.contains(host)&&host.hasAttribute('data-realm-confirmed-settlement'));
+    if(quizPage&&!confirmedOpportunity&&!confirmedSolo&&!confirmedAdaptive)return false;
     const battle=document.querySelector?.('#tactical-combat:not([hidden])');
     if(battle&&(!host||!battle.contains(host)||!host.closest?.('[data-realm-confirmed-settlement]')))return false;
     const cave=document.querySelector?.('#dongtian-overlay');
