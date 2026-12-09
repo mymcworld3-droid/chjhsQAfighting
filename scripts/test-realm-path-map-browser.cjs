@@ -29,5 +29,17 @@ const overlay=page.locator('#realm-breakthrough-feedback');await overlay.waitFor
 await page.evaluate(()=>{window.owner='b';window.dispatchEvent(new Event('xiuxian:stats-updated'));});await overlay.waitFor({state:'detached'});
 await page.evaluate(()=>{window.owner='a';window.dispatchEvent(new Event('xiuxian:stats-updated'));window.showPathRealmPromotion('path-foundation','path-golden',{uid:'a'});});
 assert.equal(await overlay.count(),0,'same receipt cannot replay after account switch');
-console.log('Realm emblem rail orientation and manual promotion receipt guards passed.');
+await page.evaluate(()=>{window.owner='foundation-fixture';window.score=19;window.dispatchEvent(new Event('xiuxian:stats-updated'));window.openWeaponDungeons=()=>window.dungeonVisits=(window.dungeonVisits||0)+1;window.score=20;window.showPathRealmPromotion('path-qi-five','path-foundation',{uid:window.owner,summary:{scoreBefore:19,scoreAfter:20,unlocked:['武器副本']}});});
+await overlay.waitFor();assert.equal(await page.locator('#foundation-dungeon-guide').count(),0);
+await page.waitForFunction(()=>document.querySelector('#realm-breakthrough-continue')?.getAttribute('aria-hidden')==='false');
+await overlay.press('Enter');await overlay.waitFor({state:'detached'});
+const guide=page.locator('#foundation-dungeon-guide');await guide.waitFor();
+assert.match(await guide.innerText(),/尖峰石域/);assert.match(await guide.innerText(),/萬獸險域/);assert.match(await guide.innerText(),/妖藤密林/);
+assert.match(await guide.innerText(),/每次新挑戰消耗一張副本券/);
+assert.equal(await page.evaluate(()=>window.dungeonVisits||0),0);
+await guide.getByRole('button',{name:'前往武器副本'}).click();await guide.waitFor({state:'detached'});
+assert.equal(await page.evaluate(()=>window.dungeonVisits),1);
+await page.evaluate(()=>window.showPathRealmPromotion('path-qi-five','path-foundation',{uid:window.owner,summary:{unlocked:['武器副本']}}));
+assert.equal(await guide.count(),0);assert.equal(await overlay.count(),0);
+console.log('Realm emblem rail, promotion receipt guards and foundation dungeon tutorial passed.');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
