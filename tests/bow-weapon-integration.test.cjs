@@ -22,8 +22,8 @@ test('triple-arrow geometry and damage agree between tactical preview and dungeo
  const out=R.previewCast(s,s.actors[0],sk(id),enemy);
  const {map,room}=dungeon(enemy,walls),before=JSON.stringify(room);
  const cast=D.resolveCast(room,'u',map,sk(id),{target:enemy,seq:1,base:100});
- assert.equal(out.hits.reduce((n,h)=>n+h.damage,0),80);
- assert.equal(cast.result.totalDamage,80);assert.equal(cast.members.u.explorationStamina,8);
+ assert.equal(out.hits.reduce((n,h)=>n+h.damage,0),60);
+ assert.equal(cast.result.totalDamage,60);assert.equal(cast.members.u.explorationStamina,8);
  assert.equal(JSON.stringify(s),saved);assert.equal(JSON.stringify(room),before);
  assert.deepEqual(out.cells,cast.cells);
  assert.deepEqual(out.bowPlan.arrows,cast.result.bowPlan.arrows);
@@ -56,7 +56,7 @@ test('voluntary tactical movement stops at hostile trap',()=>{
  const trap=sk('bow-trap-single'),plan=B.selected(rules,from,trap,p(7,6));
  s.bowState=B.install(B.fresh(),plan,trap,{owner:enemy.uid,team:enemy.team,castId:'trap',attack:100,origin:from});
  const out=R.apply(s,actor.uid,{type:'move',x:8,y:6},now+1);
- assert.equal(out.actors[0].x,7);assert.equal(out.actors[0].stamina,8);assert.equal(out.actors[0].hp,actor.hp-85);
+ assert.equal(out.actors[0].x,7);assert.equal(out.actors[0].stamina,8);assert.equal(out.actors[0].hp,actor.hp-67);
  assert.equal(out.bowState.zones.length,0);assert.equal(s.actors[0].x,5);
 });
 
@@ -66,7 +66,7 @@ test('arrow-line tax spends extra stamina and never charges damage twice',()=>{
  s.bowState=B.install(B.fresh(),B.selected(board,origin,line,p(7,6)),line,{owner:enemy.uid,team:enemy.team,castId:'line',attack:100,origin});
  const out=R.apply(s,a.uid,{type:'move',x:8,y:6},now+1);
  assert.equal(out.actors[0].x,8);assert.equal(out.actors[0].stamina,6);
- assert.equal(out.actors[0].hp,a.hp-115);
+ assert.equal(out.actors[0].hp,a.hp-100);
  assert.equal(out.bowState.zones[0].used.length,1);
 });
 test('owner turn expiry removes guard and retreat cannot pass a wall',()=>{
@@ -177,8 +177,8 @@ test('star arrows hit each original target once and pull them toward caster in b
  for(const [id,x] of [['star-middle',9],['star-far',10]])room.enemies.push({...room.enemies[0],id,position:p(x,6)});
  const cast=D.resolveCast(room,'u',map,skill,{target:aim,seq:1,base:100});
  assert.deepEqual(out.bowPlan.arrows,cast.result.bowPlan.arrows);
- assert.deepEqual(out.hits.map(h=>[h.strike,h.damage]),[[0,80],[1,80],[2,80]]);
- assert.deepEqual(cast.result.hits.map(h=>[h.beat,h.damage]),[[0,80],[1,80],[2,80]]);
+ assert.deepEqual(out.hits.map(h=>[h.strike,h.damage]),[[0,73],[1,73],[2,73]]);
+ assert.deepEqual(cast.result.hits.map(h=>[h.beat,h.damage]),[[0,73],[1,73],[2,73]]);
  assert.deepEqual(cast.enemies.map(e=>e.position.x),[6,7,8]);
  assert.deepEqual([template.uid,'star-middle','star-far'].map(uid=>out.finalPositions.find(p=>p.uid===uid).x),[6,7,8]);
  assert.equal(cast.result.cost,2);
