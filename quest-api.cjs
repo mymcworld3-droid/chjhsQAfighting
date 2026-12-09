@@ -93,6 +93,8 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
           'stats.gold': Math.max(0, Number(user.stats?.gold) || 0) + reward.gold,
           ...RealmGate.patch(user.stats,Math.max(0, Number(user.stats?.totalScore) || 0) + reward.cultivation,dungeonPointer,state)
         };
+        const economy=require('./economy-analytics.cjs');
+        economy.write(tx,db,uid,JSON.stringify([request.kind,request.id,request.kind==='path'?'once':request.kind==='weekly'?rules.weekKey(date):date]),'quest',{gold:patch['stats.gold']-Math.max(0,Number(user.stats?.gold)||0),cultivation:patch['stats.totalScore']-Math.max(0,Number(user.stats?.totalScore)||0),materials:economy.sumInventory(reward.materials),tickets:reward.weaponDungeonTicket||0},now.getTime());
         user.stats = { ...(user.stats || {}), gold: patch['stats.gold'], totalScore: patch['stats.totalScore'],
           ...(patch['stats.realmDungeonGateV1']?{realmDungeonGateV1:patch['stats.realmDungeonGateV1']}:{}) };
         for (const [id, amount] of Object.entries(reward.materials)) {

@@ -6,6 +6,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
   const ID = 'admin-player-analytics';
   let balanceSeq=0,balanceCache=null,balanceBusy=false,balanceFilters={};
   let learningSeq=0,learningCache=null,learningBusy=false,learningFilters={};
+  let opsSeq=0;const opsCache=new Map(),opsBusy=new Map();
   const STATUS={high:'高活躍',regular:'一般活躍',light:'輕度活躍',risk:'潛在流失',dormant:'沉睡',unknown:'尚無追蹤'};
   let listPage=0,listSeq=0,detailSeq=0,owner=null,selected=null,listLoaded=false;
   let loading = false, queued = false, requestId = 0, loaded = false, range = 7;
@@ -124,6 +125,8 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       '<div id="apa-balance" data-analytics-area="battle"></div>',
       '<div id="apa-mode-participation" data-analytics-area="modes"></div>',
       '<div id="apa-system" data-analytics-area="system"></div>',
+      '<div id="apa-system-detail" data-analytics-area="system"></div>',
+      '<div id="apa-economy" data-analytics-area="economy"></div>',
       '<div data-analytics-area="learning"><h4 class="apa-section">最近 7 天有效答題量（舊事件）</h4><div class="apa-chart" id="apa-chart"></div></div>',
       '<div data-analytics-area="engagement"><h4 class="apa-section">最近玩家事件（最多 25 筆）</h4><div class="apa-events" id="apa-events"></div></div>',
       '<div class="apa-defs" data-analytics-area="engagement">',
@@ -144,10 +147,10 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       range = Number(button.dataset.range);
       panel.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.range) === range)));
       if(selected)void loadDetail(selected);
-      balanceCache=null;balanceSeq++;balanceBusy=false;void loadBalance();learningCache=null;learningSeq++;learningBusy=false;void loadLearning();
+      balanceCache=null;balanceSeq++;balanceBusy=false;void loadBalance();learningCache=null;learningSeq++;learningBusy=false;void loadLearning();invalidateOps();void loadOps();
       void load();
     }));
-    panel.querySelector('#apa-refresh').addEventListener('click', () => {balanceCache=null;balanceSeq++;balanceBusy=false;void loadBalance();learningCache=null;learningSeq++;learningBusy=false;void loadLearning();void load();});
+    panel.querySelector('#apa-refresh').addEventListener('click', () => {balanceCache=null;balanceSeq++;balanceBusy=false;void loadBalance();learningCache=null;learningSeq++;learningBusy=false;void loadLearning();invalidateOps();void loadOps();void load();});
     const form=panel.querySelector('#apa-player-filters');
     for(const [key,label] of Object.entries(STATUS)){const option=node('option','',label);option.value=key;form.elements.status.append(option);}
     form.addEventListener('submit',e=>{e.preventDefault();listPage=0;void loadPlayers();});
@@ -164,11 +167,12 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
   function selectArea(){
     const panel=document.getElementById(ID),area=document.getElementById('page-admin')?.dataset.adminArea||'overview';
     if(!panel)return;
-    panel.hidden=!['overview','players','engagement','modes','learning','battle','system'].includes(area);
+    panel.hidden=!['overview','players','engagement','modes','learning','battle','economy','system'].includes(area);
     panel.querySelectorAll('[data-analytics-area]').forEach(el=>{el.hidden=el.dataset.analyticsArea!==area;});
     if(area==='players'&&!listLoaded&&isAdmin())void loadPlayers();
     if(['modes','battle'].includes(area)&&isAdmin())void loadBalance();
     if(area==='learning'&&isAdmin())void loadLearning();
+    if(['economy','system'].includes(area)&&isAdmin())void loadOps();
   }
   function bars(parent,title,rows){
     parent.append(node('h4','apa-section',title));
@@ -260,7 +264,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
   }
   function clearPrivate(){
     const panel=document.getElementById(ID);if(!panel)return;
-    requestId++;listSeq++;detailSeq++;balanceSeq++;balanceCache=null;balanceBusy=false;balanceFilters={};learningSeq++;learningCache=null;learningBusy=false;learningFilters={};loaded=false;listLoaded=false;listPage=0;selected=null;
+    requestId++;listSeq++;detailSeq++;balanceSeq++;balanceCache=null;balanceBusy=false;balanceFilters={};learningSeq++;learningCache=null;learningBusy=false;learningFilters={};invalidateOps();loaded=false;listLoaded=false;listPage=0;selected=null;
     panel.remove();owner=null;
   }
   function balanceTable(parent,title,headers,rows){
@@ -371,6 +375,55 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     const seq=++learningSeq;learningBusy=true;const root=document.getElementById('apa-learning-detail');root?.replaceChildren(note('讀取學習及題庫統計…'));
     try{const data=await adminPost('learning',{range,filters:learningFilters});if(seq!==learningSeq||!isAdmin())return;learningCache=data;renderLearning(data);}
     catch(e){if(seq===learningSeq)root?.replaceChildren(note(e.message));}finally{if(seq===learningSeq)learningBusy=false;}
+  }
+  const resourceLabels={gold:'金幣／靈石',cultivation:'修為',materials:'材料（件）',tickets:'武器副本券',fragments:'煉器碎片',artifacts:'法寶（件）',weapons:'兵器（把）'};
+  const sourceLabels={trial:'問道試煉',weaponDungeon:'武器副本',duel:'鬥法',dungeon:'多人副本',raid:'團本',quest:'任務',meditation:'閉關',meditationCoop:'好友共修',dismantle:'分解',answer:'答題',enlightenment:'悟道',weaponEntry:'副本入場'};
+  function invalidateOps(){opsSeq++;opsCache.clear();opsBusy.clear();}
+  function renderEconomy(root,d){
+    root.replaceChildren();root.append(note((d.truncated?'資料達查詢上限，僅為部分樣本。 ':'')+'資源流水只含已接入且提交成功的伺服器交易；未接入的來源不可視為零。資產為當下快照，不隨日期篩選改變。'));
+    const grid=node('div','apa-grid');root.append(grid);
+    card(grid,'已記錄資源交易',value(d.events),'近'+range+'日');
+    card(grid,'市集成交筆數',value(d.market.sales),'歷史儲存紀錄，非新增貨幣');
+    card(grid,'市集成交金額',value(d.market.volume),'雙方轉移，不計產出');
+    card(grid,'同品項價格變動',ratio(d.market.priceChange),'前後半段各至少5筆，同品項 '+value(d.market.matchedItems)+' 種');
+    balanceTable(root,'資源產出／消耗／淨流量',['資源','觀測筆數','產出','消耗','淨變動'],d.flows.map(r=>[resourceLabels[r.resource],r.observations,fmt(r.produced),fmt(r.consumed),fmt(r.net)]));
+    balanceTable(root,'資源來源及用途',['來源','資源','交易筆數','產出','消耗'],d.sources.flatMap(s=>s.flows.filter(r=>r.observations).map(r=>[sourceLabels[s.source]||s.source,resourceLabels[r.resource],r.observations,fmt(r.produced),fmt(r.consumed)])));
+    balanceTable(root,'每日資源流量',['日期','資源','產出','消耗','淨變動'],d.daily.flatMap(x=>x.flows.filter(r=>r.observations).map(r=>[x.day,resourceLabels[r.resource],fmt(r.produced),fmt(r.consumed),fmt(r.net)])));
+    balanceTable(root,'玩家資產分布（不含管理員）',['資源','觀測帳號','總量','中位數','第90百分位'],d.assets.map(r=>[resourceLabels[r.resource],r.samples,fmt(r.total),fmt(r.median),fmt(r.p90)]));
+    for(const r of d.assets.filter(x=>x.bands.some(b=>b.count!=null)))bars(root,resourceLabels[r.resource]+'資產級距（不足5人隱藏）',r.bands.filter(b=>b.count!=null).map(b=>({label:b.max==null?b.min+' 以上':b.min+' ～ '+(b.max-1),count:b.count})));
+    balanceTable(root,'玩家市集流通',['類別','成交筆數','成交金額'],d.market.types.map(r=>[({material:'材料',artifact:'法寶',recipe:'配方'})[r.type],r.sales,r.volume]));
+    root.append(note('期間刊登 '+value(d.market.listed)+' 筆；同期間成交 '+value(d.market.soldFromListed)+' 筆；售出比例 '+ratio(d.market.sellThrough)+'。以儲存的刊登狀態為準，不等同商店購買率；D1 市集寫入目前停用。價格變動不是全面通膨率。'));
+    balanceTable(root,'伺服器武器掉落觀測',['來源','觀測次數','掉落次數','觀測比例'],d.drops.map(r=>[sourceLabels[r.source],r.rolls,r.drops,ratio(r.rate)]));
+    for(const r of d.drops)if(r.items.length)bars(root,(sourceLabels[r.source]||r.source)+'掉落武器',r.items.map(i=>({label:i.name,count:i.count})));
+    root.append(note('只含已記錄的獎勵機會（含保底及新手贈予），不等同設定機率。尚未接入的法寶抽取、商店購買、日補發與客戶端資源異動不推估。'));
+  }
+  function renderSystem(root,d){
+    root.replaceChildren();const p=d.process;
+    root.append(note((d.truncated?'部分樣本。 ':'')+'API、AI、資料庫計數為本程序啟動至今；非跨實例、非7／30日歷史。裝置與出題事件使用所選日期。'));
+    const grid=node('div','apa-grid');root.append(grid);
+    card(grid,'目前資料後端',d.backend,'僅伺服器判定');
+    card(grid,'營運警示',value(p.alerts.length),'預設至少20筆樣本');
+    card(grid,'有效 Buffer 文件',value(d.buffer.active),'未過期 '+value(d.buffer.items)+' 題；不顯示題目');
+    card(grid,'程序記憶體',fmt(Math.round(p.memory.rss/1048576))+' MB','RSS；非玩家裝置記憶體');
+    balanceTable(root,'API 服務效能',['功能','請求','5xx／失敗','4xx','中斷','平均ms','P95上界ms'],p.api.map(r=>[r.label,r.calls,r.failures,r.clientErrors,r.aborted,fmt(r.meanMs),fmt(r.p95Ms)]));
+    balanceTable(root,'管理查詢資料庫樣本',['後端','查詢','失敗','平均ms','P95上界ms'],p.database.map(r=>[r.label,r.calls,r.failures,fmt(r.meanMs),fmt(r.p95Ms)]));
+    balanceTable(root,'D1 Gateway 實際用量',['分類','呼叫','讀取列','寫入列','SQL敘述','錯誤','耗時ms'],Object.entries(p.d1.counters).filter(([k])=>k.startsWith('gateway')).map(([k,r])=>[k,r.calls,r.rowsRead,r.rowsWritten,r.statements,r.errors,r.ms]));
+    root.append(note('D1 用量依 Gateway 回應 metadata；Firebase 目前僅計管理查詢樣本，非全站計費。'));
+    balanceTable(root,'AI 模型用量',['模型','嘗試','失敗','平均ms','Token樣本','輸入','輸出','思考','快取','總Token','實際成本'],p.ai.map(r=>[r.label,r.calls,r.failures,fmt(r.meanMs),r.tokenSamples,r.tokenSamples?r.input:'—',r.tokenSamples?r.output:'—',r.tokenSamples?r.thought:'—',r.tokenSamples?r.cached:'—',r.tokenSamples?r.totalTokens:'—','未接入帳單']));
+    const o=d.operations.find(x=>x.kind==='generation');if(o)card(grid,'已辨識來源快取命中',ratio(o.cacheHitRate),'分母 '+value(o.cacheDenominator)+' 次');
+    balanceTable(root,'裝置載入觀測（前端自報）',['瀏覽器','裝置','樣本','失敗','失敗率','平均載入ms'],d.devices.map(r=>[r.browser==='safari'?'Safari':'其他',r.kind,r.samples,r.failures,ratio(r.samples?100*r.failures/r.samples:null),fmt(r.meanMs)]));
+    root.append(note('瀏覽器粗分類及載入時間為前端診斷，非可信績效數據；未登入或無法送出事件的故障未涵蓋。'));
+    balanceTable(root,'異常警示（非自動處分）',['服務','項目','原因','值','樣本'],p.alerts.map(r=>[r.kind,r.label,r.reason==='error-rate'?'失敗率≥5%':'P95≥5000ms',r.reason==='error-rate'?r.value+'%':r.value+' ms',r.samples]));
+    if(!p.alerts.length)root.append(note('目前未觀測到達門檻的警示，不代表服務一定正常。'));
+  }
+  async function loadOps(){
+    const area=document.getElementById('page-admin')?.dataset.adminArea;if(!['economy','system'].includes(area)||!isAdmin())return;
+    const root=document.getElementById(area==='economy'?'apa-economy':'apa-system-detail');if(!root||opsBusy.has(area))return;
+    const render=area==='economy'?renderEconomy:renderSystem;
+    if(opsCache.has(area)){render(root,opsCache.get(area));return;}
+    const seq=opsSeq;opsBusy.set(area,seq);root.replaceChildren(note('讀取營運資料…'));
+    try{const d=await adminPost(area,{range});if(seq!==opsSeq||!isAdmin())return;opsCache.set(area,d);render(root,d);}
+    catch(e){if(seq===opsSeq)root.replaceChildren(note(e.message));}finally{if(opsBusy.get(area)===seq)opsBusy.delete(area);}
   }
   function renderOverview(data,panel){
     const o=data.overview;if(!o)return;

@@ -56,6 +56,11 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     }
   }
   installAuthObserver();
+  function deviceSample(){
+    const ua=navigator.userAgent||'',safari=/Safari\//.test(ua)&&!/Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|Android/.test(ua);
+    const mobile=/Android|iPhone|iPad|iPod/.test(ua)||(navigator.maxTouchPoints>1&&/Macintosh/.test(ua));
+    return {browser:safari?'safari':'other',kind:mobile?'mobile':'desktop',loadMs:Math.min(120000,Math.round(performance.now()))};
+  }
   window.addEventListener('xiuxian:features-ready', () => {
     void window.trackPlayerAnalytics?.('app_load_success', { mode:'other' });
   });
@@ -106,7 +111,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       await initialVisit;
       const token = await current.getIdToken();
       if (user()?.uid !== current.uid) return false;
-      await send('/api/analytics/event', { type, mode, eventId: id }, token);
+      await send('/api/analytics/event', { type, mode, eventId: id,...(['app_load_success','app_load_failed'].includes(type)?{device:deviceSample()}:{}) }, token);
       return true;
     } catch (_) {
       once.delete(dedup); // retry with the SAME event ID is safe on the backend.

@@ -27,6 +27,8 @@ const server=http.createServer(async(req,res)=>{
     const input=JSON.parse(body||'{}');calls.push({p,input});
     if(p.endsWith('/players'))return send({...E.queryPlayers(E.playerRows({accounts:[user],profiles:[profile],days,today:day}),input),truncated:false});
     if(p.endsWith('/player'))return send(E.details({user,profile,days,events:samples,now:now.getTime(),range:input.range,truncated:false}));
+    if(p.endsWith('/economy'))return send(require('../economy-analytics.cjs').report({accounts:[],pointers:[],events:[],listings:[],from:day,to:day}));
+    if(p.endsWith('/system'))return send({from:day,to:day,backend:'D1',process:require('../system-analytics.cjs').snapshot(),devices:[],buffer:{active:0,items:0},operations:[]});
     if(p.endsWith('/learning'))return send({from:day,to:day,learning:require('../learning-analytics.cjs').summarize(samples),operations:require('../learning-analytics.cjs').operations([]),referenceCoverage:{indexedGroups:0,coveredGroups:0,approvedQuestions:0,rows:[]},quality:{byDifficulty:{}}});
     if(p.endsWith('/balance'))return send(require('../combat-balance.cjs').report({accounts:[user.uid],manuals:[],days,events:samples,from:day,to:day,filters:input.filters}));
     if(p.endsWith('/online'))return send({online:1,asOf:now.toISOString(),truncated:false});
@@ -90,6 +92,16 @@ async function run(engine,name,origin){
     for(const width of [320,390,768,1280]){
       await page.setViewportSize({width,height:844});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'learning overflow at '+width);
+    }
+    for(const [area,id,title] of [['economy','apa-economy','資源產出'],['system','apa-system-detail','API 服務效能']]){
+      assert.equal(calls.filter(x=>x.p.endsWith('/'+area)).length,0,'lazy '+area);
+      await page.locator('button[data-area="'+area+'"]').click();
+      await page.locator('#'+id+' .apa-stat').first().waitFor();
+      assert.ok((await page.locator('#'+id).innerText()).includes(title));
+      for(const width of [320,390,768,1280]){
+        await page.setViewportSize({width,height:844});
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'ops overflow '+area+' '+width);
+      }
     }
     await page.evaluate(()=>window.logoutFixture());
     await page.locator('#admin-player-analytics').waitFor({state:'detached'});

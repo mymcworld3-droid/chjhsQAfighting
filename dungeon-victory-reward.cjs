@@ -159,6 +159,7 @@ async function claim(db,roomId,room,uid,now=Date.now()){
     tx.update(userRef,patch);
     if(rolled.changed)tx.set(manualRef,rolled.state);
     tx.set(claimRef,receipt);
+    require('./economy-analytics.cjs').write(tx,db,uid,id,'dungeon',{gold:GOLD,cultivation:CULTIVATION,weapons:manualDrop?1:0},now,rolled.changed?{observed:true,weapon:manualDrop?.id}:null);
     return {status:'awarded',awarded:true,gold:GOLD,
       cultivation:CULTIVATION,manualDrop,
       goldBalance:patch['stats.gold'],

@@ -586,6 +586,8 @@ async function settle(tx,db,s,userOverrides={}){
       const field=reward.win?'battleWins':reward.draw?'battleDraws':'battleLosses';patch['stats.'+field]=Rules.num(u.stats?.[field])+1;
     }
     const analytics=require('./player-analytics-api.cjs'),mode=s.weaponDungeon?'weaponDungeon':s.mode==='pve'?'trial':'duel';
+    const drop=s.manualDrops?.[a.uid],rollObserved=!!s.weaponDropReceipts?.[a.uid]||(cleared&&!!reward);
+    require('./economy-analytics.cjs').write(tx,db,a.uid,s.id,mode,{gold:reward?patch['stats.gold']-Rules.num(u.stats?.gold):0,cultivation:Number.isSafeInteger(patch['stats.totalScore'])?patch['stats.totalScore']-Rules.num(u.stats?.totalScore):0,weapons:drop?1:0},s.updatedAtMs,rollObserved?{observed:true,weapon:drop?.id}:null);
     const balance=require('./combat-balance.cjs').tacticalSummary(s,a);
     if(['hp','objective','timeout','time-limit'].includes(s.finishReason)&&s.winner!=null) analytics.writeVerifiedSample(tx,db,a.uid,s.id,mode,'verified_battle',s.winner===a.team?'win':s.winner==='draw'?'draw':'loss',s.updatedAtMs,balance);
     else if(s.finishReason==='forfeit'&&balance)analytics.writeVerifiedSample(tx,db,a.uid,s.id,mode,'verified_exit','exit',s.updatedAtMs,balance);
@@ -724,6 +726,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       ...(weapon?{weaponDungeonV1:{...dungeonProgress,tickets:dungeonProgress.tickets-1},
         weaponDungeonStarts:[...(pointer.weaponDungeonStarts||[]),{requestId:startRequest,roomId:s.id,dungeonId:dungeonChoice.id,difficulty:dungeonChoice.difficulty}].slice(-32)}:{})});
     const preferences={['tacticalPreferences.'+a.core]:a.branch,...(mode==='pve'&&!weapon?{tacticalTrialV1:campaign}:{})};
+    if(weapon)require('./economy-analytics.cjs').write(tx,db,uid,s.id,'weaponEntry',{tickets:-1},now);
     tx.update(userRef,preferences);return snapshot(s,uid);
   });
 }
@@ -1076,7 +1079,9 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
       cultivation, gold:0, learning:[learningReward.message,AnswerBonus.message(answerBonus)].filter(Boolean).join('；'), ...(answerBonus?{answerBonus}:{})
     };
     s.reviewHistory[q.id].reward=s.reviews[uid].reward;
+    const answerScore=patch['stats.totalScore'];
     const updates=s.status==='finished'?await settle(tx,db,s,{[uid]:patchedUser(user,patch)}):{};
+    if(Number.isSafeInteger(answerScore))require('./economy-analytics.cjs').write(tx,db,uid,logId,'answer',{cultivation:answerScore-previousScore},now);
     if(updates[uid]?.stats?.totalScore!==undefined)patch['stats.totalScore']=updates[uid].stats.totalScore;
     if(updates[uid]?.stats?.realmDungeonGateV1)patch['stats.realmDungeonGateV1']=updates[uid].stats.realmDungeonGateV1;
     tx.update(userRef,patch);

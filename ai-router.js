@@ -239,6 +239,7 @@ async function requestGeminiHigh(provider, prompt, images = [], options = {}) {
     });
   }
   const payload = await response.json();
+  require('./system-analytics.cjs').aiTokens(model,payload?.usageMetadata);
   const candidate = payload?.candidates?.[0];
   const output = (candidate?.content?.parts || [])
     .filter(part => part && !part.thought && typeof part.text === 'string')
@@ -338,10 +339,12 @@ async function generateJSON(prompt, options = {}) {
       const data = JSON.parse(text);
       if (typeof options.validate === 'function') options.validate(data, {index, provider:provider.name, model:provider.model});
       recordAttempt(provider, 'success');
+      require('./system-analytics.cjs').aiAttempt(provider.model,Date.now()-started,'ok');
       console.log(`[AI Router] ${provider.name}/${provider.model} success`);
       return { data, text, provider: provider.name, model: provider.model };
     } catch (error) {
       recordAttempt(provider, 'failed', error);
+      require('./system-analytics.cjs').aiAttempt(provider.model,Date.now()-started,'failed');
       let message = error?.name === 'AbortError' ? 'timeout' : safeProviderError(error,provider);
       // A proxy error may echo more than the active credential. Redact every
       // configured provider key/header before aggregating diagnostics.

@@ -88,6 +88,7 @@ async function transaction(db, uid, action = 'view', body = {}) {
       user.forgeFragments=nextFragments;
       result = {requestId:body.requestId,fragments:total,items:rows,createdAtMs:Date.now()};
       tx.update(userRef,patch);tx.create(receiptRef,{uid,signature,result});
+      require('./economy-analytics.cjs').write(tx,db,uid,body.requestId,'dismantle',{fragments:total,materials:-rows.filter(r=>r.type==='material').reduce((s,r)=>s+r.quantity,0),artifacts:-rows.filter(r=>r.type==='artifact').reduce((s,r)=>s+r.quantity,0)},result.createdAtMs);
     }
     return {ok:true,result,fragments:fragments.balance(user),version:fragments.VERSION,
       artifactInventory:user.artifactSystem?.inventory||{},materialInventory:user.materialSystem?.inventory||{},items:availableItems(user,config)};

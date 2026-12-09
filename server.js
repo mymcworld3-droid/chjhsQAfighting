@@ -72,6 +72,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(cors());
+app.use('/api',require('./system-analytics.cjs').middleware);
 app.use(express.json({ limit: '20mb' }));
 // Serve a standalone maintenance screen for page navigations before game HTML/scripts
 // are served. Do not interfere with the administrator migration API.

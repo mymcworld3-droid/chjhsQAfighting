@@ -164,6 +164,7 @@ async function recordEvent(db, a, uid, vid, item, today, now) {
     }, { merge: true });
     tx.create(eventRef, {
       uid, day: today, type, mode, at: now,
+      ...(['app_load_success','app_load_failed'].includes(type)&&['safari','other'].includes(item.device?.browser)&&['mobile','desktop','unknown'].includes(item.device?.kind)?{device:{browser:item.device.browser,kind:item.device.kind,loadMs:Number.isSafeInteger(item.device.loadMs)&&item.device.loadMs>=0&&item.device.loadMs<=120000?item.device.loadMs:null}}:{}),
       expireAt: new Date(now.getTime() + 90 * DAY_MS)
     });
     return { duplicate: false };
@@ -216,7 +217,7 @@ async function recordDungeonPhase(db,uid,receipt,phase,now=new Date(),balance=nu
 }
 // Server-only immutable projection of an already guarded gameplay transaction.
 function writeVerifiedSample(tx,db,uid,receipt,mode,kind,result,atMs,balance=null,learning=null) {
-  if (!['trial','weaponDungeon','sparring','dungeon','duel','enlightenment'].includes(mode) ||
+  if (!['trial','weaponDungeon','sparring','dungeon','duel','enlightenment','meditation'].includes(mode) ||
       !Number.isSafeInteger(atMs)||atMs<0 ||
       !(kind==='verified_answer'?typeof result==='boolean':(kind==='verified_battle'&&['win','loss','draw'].includes(result)||kind==='verified_exit'&&result==='exit'))) return;
   const at=new Date(atMs),id=crypto.createHash('sha256').update(JSON.stringify(['analytics-v2',kind,mode,uid,receipt])).digest('hex');
@@ -386,6 +387,19 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     if(snap.data()?.isAdmin!==true)throw httpError(403,'沒有管理員權限。');
     return uid;
   }
+  app.post('/api/admin/player-analytics/economy',route(async(req,res,a)=>{
+    await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
+    const now=Date.now(),today=dayOf(new Date(now)),from=plusDays(today,1-range),cap=2000,S=require('./system-analytics.cjs'),db=a.db;
+    const [u,p,e,m]=await Promise.all([S.dbQuery(db,()=>db.collection('users').limit(cap).get()),S.dbQuery(db,()=>db.collection('tacticalBattlePlayers').limit(cap).get()),S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('type','==','economy_flow').limit(LIMIT).get()),S.dbQuery(db,()=>db.collection('marketListings').limit(cap).get())]);
+    res.json(require('./economy-analytics.cjs').report({accounts:u.docs.map(x=>({uid:x.id,raw:x.data()})),pointers:p.docs.map(x=>({uid:x.id,raw:x.data()})),events:e.docs.map(x=>x.data()),listings:m.docs.map(x=>x.data()),from,to:today,now,truncated:[u,p,m].some(x=>x.size>=cap)||e.size>=LIMIT}));
+  }));
+  app.post('/api/admin/player-analytics/system',route(async(req,res,a)=>{
+    await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
+    const now=Date.now(),today=dayOf(new Date(now)),from=plusDays(today,1-range),S=require('./system-analytics.cjs'),db=a.db;
+    const [e,b]=await Promise.all([S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get()),S.dbQuery(db,()=>db.collection('sparringQuestionBuffers').limit(2000).get())]);
+    const events=e.docs.map(x=>x.data()).filter(x=>x.day>=from&&x.day<=today);
+    res.json({from,to:today,truncated:e.size>=LIMIT||b.size>=2000,process:S.snapshot(),backend:db.isD1?'D1':'Firebase',devices:S.clientSummary(events),buffer:S.bufferSummary(b.docs.map(x=>x.data()),now),operations:require('./learning-analytics.cjs').operations(events)});
+  }));
   app.post('/api/admin/player-analytics/learning',route(async(req,res,a)=>{
     await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
     const today=dayOf(new Date()),from=plusDays(today,1-range),s=await a.db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get();
