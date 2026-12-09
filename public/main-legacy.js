@@ -3670,6 +3670,25 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
     } catch (e) { console.error("Firebase Error", e); void window.QAAdaptiveLearning?.flush(answerUser.uid); }
     finally { cultivationFeedback?.cancel(); }
 
+    // A free-question explanation is a settlement only after the reward write
+    // and the cultivation animation finish. Never attach to a tactical quiz.
+    if(answerSaved&&shouldSaveAnswer&&isCorrect&&quiz&&quiz.mode!=='trial-tower'&&
+        window.currentActiveQuiz===quiz&&auth.currentUser?.uid===answerUser.uid&&
+        (typeof trialQuestionSession==='undefined'||!trialQuestionSession)&&
+        !document.getElementById('newbie-tutorial-layer')&&
+        globalThis.QARewardPresentation?.attachGuidance&&fbSection?.setAttribute){
+        const owner=answerUser.uid;
+        fbSection.setAttribute('data-realm-confirmed-settlement','');
+        globalThis.QARewardPresentation.attachGuidance(fbSection,{
+            uid:owner,receiptId:'solo:'+String(quiz.id||stats.lastQuizAnswer?.answeredAtMs||window.quizStartTime),
+            isCurrent:()=>auth.currentUser?.uid===owner&&window.currentActiveQuiz===quiz&&
+                document.getElementById('page-quiz')?.classList.contains('active-page')&&
+                !fbSection.classList.contains('hidden')&&!document.getElementById('newbie-tutorial-layer')&&
+                (typeof trialQuestionSession==='undefined'||!trialQuestionSession),
+            beforeNavigate:()=>{if(soloNextBusy)return false;return true;}
+        });
+    }
+
     if (answerSaved && userIdx >= 0) {
         const eventId = quiz ? (quiz.analyticsAnswerEventId ||= window.newPlayerAnalyticsEventId?.()) : window.newPlayerAnalyticsEventId?.();
         void window.trackPlayerAnalytics?.('answer_completed', { mode: 'solo', eventId });
@@ -4519,6 +4538,8 @@ window.QATrialQuestion = Object.freeze({
 });
 
 function renderQuiz(data, rank, topic, {study = false, onAnswer = null} = {}) {
+    const priorReceipt=document.getElementById('feedback-section');
+    if(priorReceipt){globalThis.QARewardPresentation?.detachGuidance?.(priorReceipt);priorReceipt.removeAttribute?.('data-realm-confirmed-settlement');}
     document.getElementById('solo-correction-practice')?.remove();
     document.getElementById('solo-correction-hint')?.remove();
     const quizPage = document.getElementById('page-quiz');

@@ -42,7 +42,9 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const opportunity=document.querySelector?.('#opportunity-overlay');
     const confirmedOpportunity=!!(opportunity&&host&&opportunity.contains(host)&&host.closest?.('[data-realm-confirmed-settlement]'));
     if(opportunity&&!confirmedOpportunity)return false;
-    if(document.querySelector?.('#page-quiz.active-page')&&!confirmedOpportunity)return false;
+    const quizPage=document.querySelector?.('#page-quiz.active-page');
+    const confirmedSolo=!!(quizPage&&host&&quizPage.contains(host)&&host.id==='feedback-section'&&host.hasAttribute('data-realm-confirmed-settlement')&&!host.classList.contains('hidden'));
+    if(quizPage&&!confirmedOpportunity&&!confirmedSolo)return false;
     const battle=document.querySelector?.('#tactical-combat:not([hidden])');
     if(battle&&(!host||!battle.contains(host)||!host.closest?.('[data-realm-confirmed-settlement]')))return false;
     const cave=document.querySelector?.('#dongtian-overlay');
@@ -245,7 +247,9 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const unlockMarkup=modes.length?modes.map(m=>`<div class="path-unlock-item${m.unlocked?' is-unlocked':' is-locked'}"><i class="fa-solid fa-${m.icon}" aria-hidden="true"></i><span>${esc(m.name)}</span><small>${m.planned?'尚未推出':m.unlocked?'已開放':'未解鎖'}</small></div>`).join(''):'<p class="path-unlock-empty">此境界暫無新增玩法</p>';
     const introMarkup=modes.filter(m=>m.description).map(m=>`<p class="path-mode-intro"><strong>${esc(m.name)}</strong>：${esc(m.description)}</p>`).join('');
     const next=s.realmGate?.next;
-    const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 任務達標 ${group.completed} / ${group.rows.length}</small><button type="button" class="${promotionReady()&&next.ready?'path-promotion-ready':''}" data-path-promote="${esc(next.id)}" ${!promotionReady()||busy||pendingClaims.size?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}</div>`:'';
+    const earlier=actionablePathTasks().filter(row=>row.stage!==group.id&&next?.missingTasks?.some(task=>task.id===row.id));
+    const earlierMarkup=group.id===activeId&&earlier.length?'<button type="button" class="path-task-jump" data-path-task-jump="'+esc(earlier[0].id)+'">查看前置未完成任務（'+earlier.length+'）</button>':'';
+    const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 任務達標 ${group.completed} / ${group.rows.length}</small><button type="button" class="${promotionReady()&&next.ready?'path-promotion-ready':''}" data-path-promote="${esc(next.id)}" ${!promotionReady()||busy||pendingClaims.size?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}${earlierMarkup}</div>`:'';
     const rail=[...groups].reverse().map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" aria-label="${esc(g.name)}，${g.claimed}/${g.rows.length} 項已領取">${badge(g)}<span>${esc(g.name)}</span></button>`).join('');
     const rows=group.rows.map(q=>{
       const locked=q.locked;
@@ -477,7 +481,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   function go(destination, q = {}) {
     const actions = {
       scope: () => { window.switchToPage?.('page-settings'); window.openCurriculumStudio?.(); },
-      solo: () => { void (window.startFreeQuizFlow||window.startQuizFlow)?.(true); },
+      solo: () => { if(window.startFreeQuizFlow)void window.startFreeQuizFlow();else status('自由問道尚未載入，請稍後再試。'); },
       trial: () => { void window.startQuizFlow?.(true); },
       weaponTraining: () => { if(window.openWeaponTraining)void window.openWeaponTraining();else $('nav-training')?.click(); },
       weaponDungeon: () => { void window.openWeaponDungeons?.(); },
@@ -570,8 +574,10 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     });
     $('quest-refresh').addEventListener('click', () => { void refresh(true); });
     $('quest-content').addEventListener('click', e => {
+      const jump=e.target.closest('[data-path-task-jump]');
+      if(jump&&tab==='path'&&actionablePathTasks().some(row=>row.id===jump.dataset.pathTaskJump)){focusPathTask=jump.dataset.pathTaskJump;render();return;}
       const stage=e.target.closest('[data-path-stage]');
-      if(stage&&tab==='path'&&snapshot){selectedStage=stage.dataset.pathStage;render();$('quest-content').querySelector('[data-path-stage][aria-pressed="true"]')?.focus({preventScroll:true});return;}
+      if(stage&&tab==='path'&&snapshot){focusPathTask=null;selectedStage=stage.dataset.pathStage;render();$('quest-content').querySelector('[data-path-stage][aria-pressed="true"]')?.focus({preventScroll:true});return;}
       const promotion=e.target.closest('[data-path-promote]');
       if(promotion){if(!promotion.disabled)void promoteRealm(promotion.dataset.pathPromote);return;}
       const b = e.target.closest('[data-quest-id]');
