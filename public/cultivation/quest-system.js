@@ -10,13 +10,17 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
 (function () {
   'use strict';
   let snapshot = null, account = '', tab = 'daily', busy = false, dirty = true, timer = null, revision = 0, applyingReward = false, loadError = '';
-  let selectedStage = null, previousActiveStage = null, promoting=false;
+  let selectedStage = null, previousActiveStage = null, promoting=false, focusPathTask=null;
   // Only the server commits balances. Optimistic task receipts must never be
   // written into the legacy player document (which is also saved by gameplay).
   let serverSnapshot = null, confirmedRevision=-1, accountEpoch=0, previousGuidance=null;
   let guidanceLedger=null;
   function guidance(){
     return window.QARealmGuidance.select(serverSnapshot,{uid:getMainUser()?.uid,owner:account,fresh:confirmedRevision===revision,promoting});
+  }
+  function actionablePathTasks(){
+    const state=guidance();
+    return window.QARealmGuidance.activeTasks(serverSnapshot,state);
   }
   function reminderLedger(){
     if(!guidanceLedger){let storage;try{storage=window.localStorage;}catch(_){}guidanceLedger=window.QARealmGuidance.ledger({storage});}
@@ -34,7 +38,11 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   }
   function safeReminderContext(host){
     if(document.hidden||window.isXiuxianBattleBusy?.()||window.isSoloCultivationFeedbackActive?.()||
-      document.querySelector?.('#xiuxian-story-layer,#story-modal:not([hidden]),#page-quiz.active-page,#realm-breakthrough-feedback,#battle-result-overlay:not([hidden])'))return false;
+      document.querySelector?.('#xiuxian-story-layer,#story-modal:not([hidden]),#realm-breakthrough-feedback,#battle-result-overlay:not([hidden])'))return false;
+    const opportunity=document.querySelector?.('#opportunity-overlay');
+    const confirmedOpportunity=!!(opportunity&&host&&opportunity.contains(host)&&host.closest?.('[data-realm-confirmed-settlement]'));
+    if(opportunity&&!confirmedOpportunity)return false;
+    if(document.querySelector?.('#page-quiz.active-page')&&!confirmedOpportunity)return false;
     const battle=document.querySelector?.('#tactical-combat:not([hidden])');
     if(battle&&(!host||!battle.contains(host)||!host.closest?.('[data-realm-confirmed-settlement]')))return false;
     const cave=document.querySelector?.('#dongtian-overlay');
@@ -178,6 +186,16 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     }
     document.documentElement?.classList.toggle('qa-realm-promotion-ready',canPromote);
     document.documentElement?.classList.toggle('qa-realm-promotion-capped',state.kind==='capped');
+    const taskRoutes=window.QARealmGuidance.taskDestinations(actionablePathTasks());
+    const root=document.documentElement;
+    if(root?.getAttribute&&root.getAttribute('data-realm-task-routes')!==taskRoutes.join(' '))root.setAttribute('data-realm-task-routes',taskRoutes.join(' '));
+    for(const [destination,selector] of [['solo','#btn-home-free-quiz'],['trial','#btn-home-start'],['weaponTraining','#nav-training'],['weaponDungeon','#gameplay-weapon-dungeon-entry']]){
+      const entry=document.querySelector?.(selector);
+      if(!entry?.setAttribute)continue;
+      const active=taskRoutes.includes(destination);
+      if(active)entry.setAttribute('aria-description','有未完成的仙道任務');
+      else if(entry.getAttribute?.('aria-description')==='有未完成的仙道任務')entry.removeAttribute?.('aria-description');
+    }
     const ready = q => q?.claimable && !q.claimed && !q.locked;
     const current = account === getMainUser()?.uid ? snapshot : null;
     const pathReady = !!current && (!!(current.pathRows||[current.path]).some(ready));
@@ -211,7 +229,9 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   }
   function pathMarkup(s) {
     const {groups,activeId}=globalThis.QAPathJourney.journey(s,window.XianxiaQuestRules.PATH);
-    if(!groups.some(g=>g.id===selectedStage)||selectedStage===previousActiveStage) selectedStage=activeId;
+    const focused=focusPathTask&&actionablePathTasks().find(q=>q.id===focusPathTask);
+    if(focused&&groups.some(g=>g.id===focused.stage))selectedStage=focused.stage;
+    else if(!groups.some(g=>g.id===selectedStage)||selectedStage===previousActiveStage) selectedStage=activeId;
     previousActiveStage=activeId;
     const group=groups.find(g=>g.id===selectedStage);
     const badge=(g,large=false)=>`<span class="path-emblem${large?' path-emblem-large':''}" aria-hidden="true">${window.getRealmIconMarkup(g.realmIcon)}</span>`;
@@ -229,13 +249,14 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const rail=[...groups].reverse().map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" aria-label="${esc(g.name)}，${g.claimed}/${g.rows.length} 項已領取">${badge(g)}<span>${esc(g.name)}</span></button>`).join('');
     const rows=group.rows.map(q=>{
       const locked=q.locked;
-      const label=q.claimed?'已領取':q.realmLocked?'境界未解鎖':locked?'尚未開啟':q.claimable?'領取獎勵':q.metric==='story'?'觀看劇情':'前往修行';
+      const routeLabels={solo:'前往自由問道',trial:'前往問道試煉',weaponTraining:'前往武器修煉',weaponDungeon:'前往武器副本'};
+      const label=q.claimed?'已領取':q.realmLocked?'境界未解鎖':locked?'尚未開啟':q.claimable?'領取獎勵':q.complete?'已達標':routeLabels[q.destination]||'前往修行';
       const progress=Math.min(100,Math.max(0,Math.round(Number(q.current)/Math.max(1,Number(q.target))*100)));
-      return `<article class="path-task${q.claimed?' is-done':q.claimable?' is-ready':locked?' is-locked':''}">
+      return `<article data-path-task="${esc(q.id)}" class="path-task${q.claimed?' is-done':q.claimable?' is-ready':locked?' is-locked':''}">
         <div class="path-task-copy"><h4>${esc(q.title)}</h4><p>${esc(q.description)}</p>
         <div class="path-task-progress"><span class="path-task-track" role="progressbar" aria-label="${esc(q.title)}" aria-valuemin="0" aria-valuemax="${q.target}" aria-valuenow="${q.current}"><i style="width:${progress}%"></i></span><small>${q.current} / ${q.target}</small></div>
         <div class="path-task-rewards">${rewardMarkup(q.reward)}</div></div>
-        <button class="path-task-action${q.claimable?' is-claim':''}" type="button" data-quest-kind="path" data-quest-id="${esc(q.id)}" ${q.claimed||locked?'disabled':''}>${q.claimed?'<i class="fa-solid fa-check" aria-hidden="true"></i> ':locked?'<i class="fa-solid fa-lock" aria-hidden="true"></i> ':''}${label}</button></article>`;
+        <button class="path-task-action${q.claimable?' is-claim':''}" type="button" data-quest-kind="path" data-quest-id="${esc(q.id)}" ${q.claimed||locked||(q.complete&&!q.claimable)?'disabled':''}>${q.claimed?'<i class="fa-solid fa-check" aria-hidden="true"></i> ':locked?'<i class="fa-solid fa-lock" aria-hidden="true"></i> ':''}${label}</button></article>`;
     }).join('');
     return `<div class="path-journey"><nav class="path-stage-rail" aria-label="仙道境界進程">${rail}</nav>
       <div class="path-stage-detail">
@@ -305,6 +326,11 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
         else {const node=rail.querySelector('[aria-pressed="true"]');if(node)rail.scrollTop=node.offsetTop-rail.offsetTop-(rail.clientHeight-node.offsetHeight)/2;}
       }
       if(tasks&&oldSelected===selectedStage&&taskScroll!=null)tasks.scrollTop=taskScroll;
+      if(focusPathTask&&guidance().kind!=='unknown'){
+        const task=[...content.querySelectorAll('[data-path-task]')].find(node=>node.dataset.pathTask===focusPathTask);
+        focusPathTask=null;
+        if(task){task.scrollIntoView?.({block:'nearest',inline:'nearest'});task.querySelector('button:not([disabled])')?.focus({preventScroll:true});}
+      }
     }
   }
   async function request(path, body) {
@@ -322,7 +348,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   }
   function reconcileAccount() {
     const uid = getMainUser()?.uid || '';
-    if (uid !== account) { account = uid; accountEpoch+=1; confirmedRevision=-1; previousGuidance=null; snapshot = null; serverSnapshot = null; pendingClaims.clear(); selectedStage=null; previousActiveStage=null; loadError = ''; dirty = true; status(''); render(); }
+    if (uid !== account) { account = uid; focusPathTask=null; accountEpoch+=1; confirmedRevision=-1; previousGuidance=null; snapshot = null; serverSnapshot = null; pendingClaims.clear(); selectedStage=null; previousActiveStage=null; loadError = ''; dirty = true; status(''); render(); }
     return uid;
   }
   async function refresh(force = false) {
@@ -451,7 +477,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   function go(destination, q = {}) {
     const actions = {
       scope: () => { window.switchToPage?.('page-settings'); window.openCurriculumStudio?.(); },
-      solo: () => { void window.startQuizFlow?.(true); },
+      solo: () => { void (window.startFreeQuizFlow||window.startQuizFlow)?.(true); },
       trial: () => { void window.startQuizFlow?.(true); },
       weaponTraining: () => { if(window.openWeaponTraining)void window.openWeaponTraining();else $('nav-training')?.click(); },
       weaponDungeon: () => { void window.openWeaponDungeons?.(); },
@@ -486,7 +512,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       taskEntry?.setAttribute('aria-expanded', String(dialog.open && !pathMode));
       pathEntry?.setAttribute('aria-current', pathVisible() ? 'page' : 'false');
     }
-    function openView(mode) {
+    function openView(mode,taskId=null) {
       pathMode = mode === 'path';
       tab = pathMode ? 'path' : 'daily';
       if(pathMode){
@@ -496,7 +522,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       }else{
         dialog.append(panel);
       }
-      selectedStage=null;previousActiveStage=null;
+      selectedStage=null;previousActiveStage=null;focusPathTask=pathMode&&typeof taskId==='string'?taskId:null;
       $('quest-title').textContent = pathMode ? '仙道' : '修行任務';
       $('quest-heading-kicker').textContent = pathMode ? '仙途修行' : '宗門手札';
       panel.setAttribute('aria-label', pathMode ? '仙道任務' : '修行任務');
@@ -510,7 +536,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       status(''); reconcileAccount(); render(); void refresh(true);
     }
     entry.addEventListener('click', () => openView('tasks'));
-    window.openCultivationPathQuests = () => openView('path');
+    window.openCultivationPathQuests = taskId => openView('path',taskId);
     function exitView(){
       if(pathVisible())window.switchToPage?.('page-home');
       else if(dialog.open)dialog.close();
@@ -556,6 +582,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
         : kind === 'weekly' ? (snapshot.weekly||[]).find(q=>q.id===b.dataset.questId)
         : snapshot.daily.find(q => q.id === b.dataset.questId);
       if (!q || q.id !== b.dataset.questId || q.claimed || q.locked) return;
+      if(kind==='path'&&!q.claimable&&!actionablePathTasks().some(row=>row.id===q.id)){status('仙道任務正在同步或已完成，請確認最新進度。');void refresh(true);return;}
       if (q.claimable) void claim(q, kind); else { exitView(); go(q.destination, q); }
     });
     const navigationObserver = new MutationObserver(() => {
@@ -576,6 +603,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       snapshot.weeklyKey !== window.XianxiaQuestRules.weekKey())) invalidate(); }, 60000);
   window.refreshCultivationQuests = () => refresh(true);
   window.getRealmPromotionGuidance = guidance;
+  window.getRealmActionableTasks = actionablePathTasks;
   window.isRealmGuidanceSettlementSafe = safeReminderContext;
   window.peekRealmGuidanceReminder = peekGuidanceReminder;
   window.addEventListener('online',invalidate);

@@ -81,3 +81,7 @@ body.meditation-reward-open{overflow:hidden!important}
 html:has(#xiuxian-story-layer,#story-modal:not([hidden]),#page-quiz.active-page,#realm-breakthrough-feedback) .mr-realm-guidance{display:none!important}
 
 .mr-realm-guidance[hidden]{display:none!important}
+
+/* A server-completed opportunity result is a safe overlay over the paused quiz; ordinary questions still hide guidance. */
+html:has(#page-quiz.active-page) #opportunity-overlay [data-realm-confirmed-settlement] .mr-realm-guidance:not([hidden]){display:block!important}
+html:has(#xiuxian-story-layer,#story-modal:not([hidden]),#realm-breakthrough-feedback) #opportunity-overlay .mr-realm-guidance{display:none!important}

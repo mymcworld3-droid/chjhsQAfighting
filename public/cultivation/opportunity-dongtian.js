@@ -248,6 +248,13 @@ import { playerRepository } from './data/player-repository.js';
     const reward = run.reward;
     overlay().innerHTML = `${header('五重參悟 · 機緣結算')}<div class="op-result"><span class="op-seal" aria-hidden="true">悟</span><h3>${esc(run.title)}</h3><p>已完成同卷五題，答對 ${reward.correct} / 5 題。</p><div class="op-rewards"><span>靈石 <b>+${reward.goldAdded}</b></span><span>修為 <b>+${reward.cultivationAdded}</b></span></div>${reward.soulCultivationAdded ? `<p>修為含元嬰洞天加成 +${reward.soulCultivationAdded}。</p>` : ''}<button class="op-primary" id="op-review" type="button">回顧本文與五題解析</button><button class="op-secondary" id="op-return" type="button">繼續問道</button></div>`;
     $('op-leave').onclick = () => close(); $('op-return').onclick = () => close();
+    if(run.status==='completed'&&run.reward){
+      const account=owner,runId=run.id,host=overlay().querySelector('.op-result');
+      host?.setAttribute('data-realm-confirmed-settlement','');
+      globalThis.QARewardPresentation?.attachGuidance?.(host,{uid:account,receiptId:'opportunity:'+runId,
+        isCurrent:()=>validOwner()&&owner===account&&run?.id===runId&&run?.status==='completed',
+        beforeNavigate:()=>{if(busy||!validOwner()||run?.id!==runId)return false;close(false);return true;}});
+    }
     $('op-review').onclick = () => {
       const el = overlay();
       el.innerHTML = `${header('本文與解析回顧')}<div class="op-workspace">${passageHtml()}<div class="op-review-list">${run.questions.map((q, i) => `<section><h3>${i + 1}. ${rich(q.q)}</h3><p class="op-success">正解：${rich(q.options[q.feedback.correct])}</p><p>${rich(q.feedback.exp)}</p><p>${q.feedback.evidence.map(e => `${esc(e.paragraph)}：${esc(e.quote)}`).join('<br>')}</p></section>`).join('')}<button type="button" id="op-return" class="op-primary">繼續問道</button></div></div>`;

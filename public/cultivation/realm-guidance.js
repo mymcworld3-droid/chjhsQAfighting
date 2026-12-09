@@ -91,5 +91,15 @@
     }
     return Object.freeze({update,peek,acknowledge});
   }
-  return Object.freeze({select,candidates,ledger});
+  // Only actionable rows from the same fresh server snapshot. Do not derive
+  // tasks from unlocked UI, reward receipts, or a guessed next realm.
+  const routes=Object.freeze({score:'solo',solo:'solo',trialStage:'trial',weaponUpgrade:'weaponTraining',weaponLevelFive:'weaponTraining',weaponDungeonClear:'weaponDungeon'});
+  function activeTasks(snapshot,state){
+    if(!state||['unknown','promoting'].includes(state.kind)||!Array.isArray(snapshot?.pathRows))return [];
+    return snapshot.pathRows.filter(q=>q&&q.locked===false&&q.realmLocked!==true&&q.complete===false&&q.claimed===false&&
+      number(q.current)&&number(q.target)&&q.current<q.target&&routes[q.metric]&&routes[q.metric]===q.destination)
+      .map(q=>({id:q.id,title:q.title,metric:q.metric,destination:q.destination,stage:q.realmStage,current:q.current,target:q.target}));
+  }
+  function taskDestinations(tasks){return [...new Set(tasks.map(q=>q.destination))].sort();}
+  return Object.freeze({select,candidates,ledger,activeTasks,taskDestinations});
 });
