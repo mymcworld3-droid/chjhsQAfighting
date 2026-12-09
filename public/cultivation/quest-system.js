@@ -325,6 +325,8 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     $('quest-refresh').disabled = false;
     $('quest-refresh').hidden = !loadError;
     $('quest-content').classList.toggle('quest-path-layout',tab === 'path');
+    $('quest-note').hidden = tab === 'path';
+    if(tab === 'path') $('quest-note').textContent = '';
     if (!snapshot) {
       $('quest-content').innerHTML = loadError ? '<p class="quest-empty" data-qy-state="error">任務讀取失敗，請重試。</p>' : '';
       return;
@@ -337,7 +339,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     $('quest-weekly-count').textContent = weeklyReadyCount ? `${weeklyReadyCount} 項待領`
       : `${weekly.filter(q=>q.claimed).length} / ${weekly.length}`;
     $('quest-note').textContent = tab === 'path'
-      ? '本境界任務可自由選擇順序；所有任務條件及修為達標即可晉升，無須先領獎；未領獎勵可在晉升後補領。'
+      ? ''
       : tab === 'weekly'
         ? `本週 ${snapshot.weeklyKey} 起（台灣時間週一 00:00 重置）· 7 天累積，不需要天天登入。請於週末前領取已完成獎勵。`
         : `今日 ${snapshot.date} · 原有日常任務與隨機宗門委託；台灣時間每日 00:00 重置。`;
