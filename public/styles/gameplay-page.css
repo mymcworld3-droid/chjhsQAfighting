@@ -313,9 +313,37 @@ html body.ui-cleanup #page-gameplay.gameplay-page.active-page:not(.hidden) > .ga
   }
 }
 
-/* Three authorized destinations: override the old two-island diagonal layout. */
-#page-gameplay .gameplay-atlas-sites.wd-three-islands:has([data-atlas-dungeon="peak-stone"]):has([data-atlas-dungeon="beast-wilds"]){grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1vw,18px);align-items:center;--wd-atlas-rise:0px}
-#page-gameplay .gameplay-atlas-sites.wd-three-islands>[data-atlas-dungeon]{grid-column:auto;grid-row:auto;justify-self:center;margin-block:0;width:100%;min-width:0}
-#page-gameplay .gameplay-atlas-sites.wd-three-islands>[data-atlas-dungeon="peak-stone"],#page-gameplay .gameplay-atlas-sites.wd-three-islands>[data-atlas-dungeon="beast-wilds"]{grid-column:auto;grid-row:auto;justify-self:center;margin-block:0}
-#page-gameplay .gameplay-atlas-sites.wd-three-islands .gameplay-atlas-name{width:100%;font-size:clamp(12px,2.4vw,20px)}
-@media(orientation:portrait){#page-gameplay .gameplay-atlas-sites.wd-three-islands:has([data-atlas-dungeon="peak-stone"]):has([data-atlas-dungeon="beast-wilds"]){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#page-gameplay .gameplay-atlas-sites.wd-three-islands>[data-atlas-dungeon="vine-forest"]{grid-column:1/-1;width:50%}#page-gameplay .gameplay-atlas-sites.wd-three-islands .gameplay-atlas-node img{height:clamp(75px,18vh,180px);height:clamp(75px,18dvh,180px)}}
+/* Scrollable expedition: paths and island anchors share one coordinate system. */
+#page-gameplay .gameplay-atlas:has(>.wd-atlas-scroll){grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0}
+#page-gameplay .wd-atlas-scroll{box-sizing:border-box;min-width:0;min-height:0;width:100%;position:relative;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c8af76 #1b2528;outline-offset:-2px}
+#page-gameplay .wd-atlas-scroll:focus-visible{outline:2px solid #e6ce98}
+#page-gameplay .wd-atlas-scroll>.gameplay-atlas-sites.wd-three-islands:has([data-atlas-dungeon="peak-stone"]):has([data-atlas-dungeon="beast-wilds"]){display:block;position:relative;isolation:isolate;min-width:0;min-height:0;box-sizing:border-box}
+#page-gameplay .wd-atlas-scroll>.wd-three-islands>[data-atlas-dungeon]{position:absolute;z-index:1;grid-column:auto;grid-row:auto;justify-self:auto;margin:0;min-width:0;height:auto;max-height:none;transform:translate(-50%,-50%);touch-action:pan-x pan-y}
+#page-gameplay .wd-atlas-scroll>.wd-three-islands .gameplay-atlas-name{width:100%;font-size:clamp(15px,2vw,21px);padding-inline:19%}
+#page-gameplay .wd-atlas-scroll>.wd-three-islands .gameplay-atlas-node>small{font-size:clamp(11px,1.6vh,13px)}
+#page-gameplay .wd-expedition-route{z-index:0;overflow:hidden}
+#page-gameplay .wd-expedition-route path{stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round;opacity:.78}
+#page-gameplay .wd-expedition-route path[data-unlocked="true"]{stroke:#f2d18b;opacity:1;filter:drop-shadow(0 0 3px #dcad4b)}
+#page-gameplay .wd-scroll-landscape,#page-gameplay .wd-route-landscape{display:none}
+#page-gameplay .wd-scroll-portrait,#page-gameplay .wd-route-portrait{display:inline}
+@media(orientation:landscape){
+  #page-gameplay .wd-atlas-scroll{height:clamp(220px,calc(100dvh - 205px),540px);overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain}
+  #page-gameplay .wd-atlas-scroll>.gameplay-atlas-sites.wd-three-islands:has([data-atlas-dungeon="peak-stone"]):has([data-atlas-dungeon="beast-wilds"]){width:max(980px,calc(100% + 180px));height:100%}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands>[data-atlas-dungeon]{width:clamp(200px,24%,310px)}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands>[data-atlas-dungeon="peak-stone"]{left:17%;top:38%}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands>[data-atlas-dungeon="beast-wilds"]{left:51%;top:61%}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands>[data-atlas-dungeon="vine-forest"]{left:84%;top:40%}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands .gameplay-atlas-node img{height:clamp(64px,calc((100dvh - 205px)*.38),210px)}
+  #page-gameplay .wd-scroll-landscape,#page-gameplay .wd-route-landscape{display:inline}
+  #page-gameplay .wd-scroll-portrait,#page-gameplay .wd-route-portrait{display:none}
+}
+@media(orientation:portrait){
+  #page-gameplay .wd-atlas-scroll{height:clamp(220px,calc(100dvh - 255px),780px);overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior-y:contain}
+  #page-gameplay .wd-atlas-scroll>.gameplay-atlas-sites.wd-three-islands:has([data-atlas-dungeon="peak-stone"]):has([data-atlas-dungeon="beast-wilds"]){width:100%;height:max(920px,calc(100% + 180px))}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands>[data-atlas-dungeon]{width:min(66%,310px)}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands>[data-atlas-dungeon="peak-stone"]{left:35%;top:17%}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands>[data-atlas-dungeon="beast-wilds"]{left:65%;top:49%}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands>[data-atlas-dungeon="vine-forest"]{left:39%;top:83%}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands .gameplay-atlas-node img{height:clamp(142px,24dvh,215px)}
+  #page-gameplay .wd-atlas-scroll>.wd-three-islands .gameplay-atlas-name{font-size:clamp(15px,4.1vw,21px)}
+}

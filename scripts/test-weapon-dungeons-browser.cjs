@@ -336,18 +336,25 @@ async function main(){
    for(const viewport of [{width:320,height:568},{width:393,height:852},{width:768,height:1024},{width:667,height:375},{width:1180,height:820}]){
     await wildPage.setViewportSize(viewport);await wildPage.locator('[data-atlas-dungeon="beast-wilds"]').waitFor();
     await wildPage.waitForFunction(()=>{const el=document.querySelector('[data-atlas-dungeon="beast-wilds"] img');return el?.complete&&el.naturalWidth>0});
-    const fit=await wildPage.locator('[data-atlas-dungeon="beast-wilds"]').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&el.querySelector('img').complete&&el.querySelector('img').naturalWidth>0});
-    assert.ok(fit,'Wilds atlas '+viewport.width+'x'+viewport.height);
+    await wildPage.waitForFunction(()=>document.querySelector('.wd-expedition-route [data-route-to="beast-wilds"]')?.dataset.unlocked==='true');
      const placement=await wildPage.evaluate(()=>{
-      const nodes=[...document.querySelectorAll('[data-atlas-dungeon]')],rects=nodes.map(el=>el.getBoundingClientRect());
-      const footer=document.querySelector('.wd-atlas-footer').getBoundingClientRect();
+      const scroll=document.querySelector('.wd-atlas-scroll'),map=scroll.querySelector('.wd-three-islands');
+      scroll.scrollLeft=0;scroll.scrollTop=0;
+      const nodes=[...map.querySelectorAll('[data-atlas-dungeon]')],rects=nodes.map(el=>el.getBoundingClientRect()),m=map.getBoundingClientRect();
+      const [p,w,f]=rects,portrait=matchMedia('(orientation:portrait)').matches,css=getComputedStyle(scroll);
       const separated=rects.every((a,i)=>rects.slice(i+1).every(b=>a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1));
-      const [p,w,f]=rects,portrait=matchMedia('(orientation:portrait)').matches;
-      return {separated,ordered:p.right<=w.left+1&&(portrait?f.top>=Math.max(p.bottom,w.bottom)-1:w.right<=f.left+1),
-       within:rects.every(r=>r.left>=-1&&r.right<=innerWidth+1&&r.width>0&&r.height>0),footerClear:footer.top>=Math.max(...rects.map(r=>r.bottom))-1,
-       nameplates:nodes.every(el=>getComputedStyle(el.querySelector('.gameplay-atlas-name')).backgroundImage.includes('dungeon-button.png'))};
+      const route=map.querySelector(portrait?'.wd-route-portrait':'.wd-route-landscape'),legs=[...route.querySelectorAll('path')];
+      const dashed=legs.length===2&&legs.every(path=>getComputedStyle(path).strokeDasharray!=='none'&&path.getTotalLength()>0);
+      const axis=portrait?css.overflowY==='auto'&&css.overflowX==='hidden'&&scroll.scrollHeight>scroll.clientHeight&&scroll.scrollWidth<=scroll.clientWidth+1:css.overflowX==='auto'&&css.overflowY==='hidden'&&scroll.scrollWidth>scroll.clientWidth&&scroll.scrollHeight<=scroll.clientHeight+1;
+      const ordered=portrait?p.bottom<w.top&&w.bottom<f.top&&w.left>p.left&&w.left>f.left:p.right<w.left&&w.right<f.left&&w.top>p.top&&w.top>f.top;
+      const contained=rects.every(r=>r.left>=m.left-1&&r.right<=m.right+1&&r.top>=m.top-1&&r.bottom<=m.bottom+1&&r.width>0&&r.height>0);
+      const nameplates=nodes.every(el=>getComputedStyle(el.querySelector('.gameplay-atlas-name')).backgroundImage.includes('dungeon-button.png'));
+      const connected=legs.map(path=>path.dataset.routeTo).join(',')==='beast-wilds,vine-forest'&&getComputedStyle(route).display!=='none'&&legs[0].dataset.unlocked==='true'&&legs[1].dataset.unlocked==='false';
+      if(portrait)scroll.scrollTop=scroll.scrollHeight;else scroll.scrollLeft=scroll.scrollWidth;
+      const view=scroll.getBoundingClientRect(),last=nodes[2].getBoundingClientRect(),reachable=(portrait?scroll.scrollTop>0:scroll.scrollLeft>0)&&last.left>=view.left-1&&last.right<=view.right+1&&last.top>=view.top-1&&last.bottom<=view.bottom+1;
+      return {separated,ordered,contained,nameplates,dashed,axis,connected,reachable};
      });
-     assert.deepEqual(placement,{separated:true,ordered:true,within:true,footerClear:true,nameplates:true},'Three-island weapon atlas '+viewport.width+'x'+viewport.height);
+     assert.deepEqual(placement,{separated:true,ordered:true,contained:true,nameplates:true,dashed:true,axis:true,connected:true,reachable:true},'Scrollable staggered weapon atlas '+viewport.width+'x'+viewport.height);
      await wildPage.screenshot({path:path.join(output,'wild-atlas-'+viewport.width+'.png')});
    }
    await wildPage.locator('[data-atlas-dungeon="beast-wilds"]').click();

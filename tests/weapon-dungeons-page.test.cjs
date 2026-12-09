@@ -362,6 +362,10 @@ test('forest atlas reserves a third island and preloads all six bow images with 
  assert.match(h.dialog().innerHTML,/wd-forest/);assert.match(h.dialog().innerHTML,/landscape-island-secret\.webp/);
  for(const id of ['cloud','mountain','volley','trap','star','moon'])assert(imageRequests.includes('/assets/weapons/bow-'+id+'-hd.webp'));
  const atlas=h.elements.get('gameplay-dungeon-atlas');assert.match(atlas.innerHTML,/wd-three-islands/);assert.match(atlas.innerHTML,/data-atlas-dungeon="vine-forest"/);
+ assert.match(atlas.innerHTML,/class="wd-atlas-scroll" tabindex="0"/);
+ for(const orientation of ['landscape','portrait'])assert.match(atlas.innerHTML,new RegExp('wd-route-'+orientation));
+ assert.equal((atlas.innerHTML.match(/data-route-to="beast-wilds"/g)||[]).length,2);
+ assert.equal((atlas.innerHTML.match(/data-route-to="vine-forest"/g)||[]).length,2);
 });
 
 test('returning from battle accepts one visible island click during refresh and uses newly unlocked server progress',async()=>{
