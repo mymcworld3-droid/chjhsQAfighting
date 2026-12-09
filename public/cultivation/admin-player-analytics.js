@@ -465,6 +465,21 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     try{const d=await adminPost('insights',{range});if(seq!==opsSeq||!isAdmin())return;opsCache.set('insights',d);renderInsights(root,d);}
     catch(e){if(seq===opsSeq)root.replaceChildren(note(e.message));}finally{if(opsBusy.get('insights')===seq)opsBusy.delete('insights');}
   }
+  function renderRealmGuidance(target,d){
+    target.append(node('h4','apa-section','仙道晉升引導 · 觀測分析'));
+    if(!d){target.append(note('尚未接入此版本資料'));return;}
+    if(d.truncated){target.append(note('事件查詢已截斷，暫不計算仙道比例，請縮短期間。'));return;}
+    const grid=node('div','apa-grid');target.append(grid);
+    const fraction=r=>fmt(r?.n)+'／'+fmt(r?.d)+' 位';
+    card(grid,'已觀測玩家',fmt(d.observed),'期間內至少一次權威任務同步');
+    card(grid,'修為滿溢比例',ratio(d.full.rate),fraction(d.full)+'（有下一境界）');
+    card(grid,'滿溢且未達晉升條件',ratio(d.blocked.rate),fraction(d.blocked));
+    card(grid,'滿溢停滯觀測時間',d.stagnation.medianHours==null?'—':d.stagnation.medianHours+' 小時',fmt(d.stagnation.samples)+' 位樣本');
+    balanceTable(target,'各境界成長漏斗 · 同批已觀測玩家',['目標境界','觀測','滿溢率','可晉升率','晉升率','可晉升轉換率','確認晉升人數','可晉升至晉升中位小時'],d.funnel.map(r=>[r.realm,fmt(r.observed),ratio(r.full.rate),ratio(r.ready.rate),ratio(r.converted.rate),ratio(r.readyConversion.rate),fmt(r.confirmedPromotions),r.readyDelay.medianHours==null?'—':r.readyDelay.medianHours]));
+    balanceTable(target,'各仙道任務未完成率（已解鎖）',['境界','任務','未完成／觀測','未完成率'],d.tasks.map(r=>[r.stage,r.title,fraction(r),ratio(r.rate)]));
+    balanceTable(target,'結算提醒 · 前端自報（跨裝置按帳號去重）',['類型','點擊／曝光玩家','點擊率'],d.reminders.map(r=>[({ready:'可晉升',capped:'修為滿溢',task:'任務完成'})[r.type],fraction(r),ratio(r.rate)]));
+    target.append(note(d.from+' ～ '+d.to+'；採期間內最後觀測狀態，不等於全服即時狀態。停滯時間從期間首次滿溢觀測至今，可能有未觀測的變化；可晉升延遲只計同期間有前置觀測及確認晉升者。小樣本及互補小群組抑制，— 不代表零。未追蹤、未完成觀察期間及網路中斷不補算；曝光與點擊不是伺服器證明的玩家行為。'));
+  }
   function renderOverview(data,panel){
     const o=data.overview;if(!o)return;
     const target=panel.querySelector('#apa-overview');target.replaceChildren();
@@ -481,6 +496,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     bars(target,'境界分布（主要境界，不含真仙席位判定）',o.realms||[]);
     bars(target,'熱門玩法 · 已驗證參戰人次',o.verifiedModes.filter(r=>r.battles>0).map(r=>({label:MODES[r.key]||r.key,count:r.battles})).sort((a,b)=>b.count-a.count));
     target.append(note('活躍包含登入或事件；未接入玩法不列為零。今天尚未結束。'));
+    renderRealmGuidance(target,data.realmGuidance);
     const insights=node('button','','查看智慧營運與異常偵測');insights.type='button';insights.addEventListener('click',()=>document.querySelector('#admin-dashboard-nav button[data-area="system"]')?.click());target.append(insights);
     const modes=panel.querySelector('#apa-modes');modes.replaceChildren();
     bars(modes,'舊版各玩法作答事件（非防作弊成績）',o.modes.map(r=>({label:MODES[r.key]||r.key,count:r.answers})));

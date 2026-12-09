@@ -325,7 +325,7 @@ function buildReport({ visitors, players, days, events, now, range, truncated, s
       return { day, answers: entries.reduce((n, d) => n + (Number(d.answers) || 0), 0),
         failures: entries.reduce((n, d) => n + (Number(d.loadFailures) || 0), 0) };
     }),
-    recentEvents: events.filter(e=>e.uid).slice(0, 25).map(e => ({
+    recentEvents: events.filter(e=>e.uid&&!['realm_observation','realm_reminder'].includes(e.type)).slice(0, 25).map(e => ({
       day: e.day, type: e.type, mode: e.mode, ...(['battle_completed','verified_battle'].includes(e.type)?{outcome:e.outcome}:{}),
       player: crypto.createHash('sha256').update(String(e.uid || '')).digest('hex').slice(0, 8),
       at: e.at?.toDate?.()?.toISOString?.() || (e.at instanceof Date ? e.at.toISOString() : null)
@@ -353,6 +353,7 @@ async function report(db, now, range) {
     samples:s.docs.map(x=>x.data()),accounts:u.docs.map(x=>x.data()),
     truncated: [v,p,d,s,u,allPlayers].some(s => s.size >= LIMIT)
   });
+  result.realmGuidance=require('./realm-analytics.cjs').report({events:s.docs.map(x=>x.data()),from:plusDays(today,1-range),to:today,now:now.getTime(),truncated:s.size>=LIMIT});
   result.participation=Engagement.summary(allPlayers.docs.map(x=>x.data()),d.docs.map(x=>x.data()),today,range);
   return result;
 }
@@ -386,6 +387,10 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     const vid = readVisitor(req, res), now = new Date();
     const result = await recordEvent(a.db, a, uid, vid, req.body, dayOf(now), now);
     res.json({ ok: true, ...result });
+  }));
+  app.post('/api/analytics/realm-reminder',route(async(req,res,a)=>{
+    const uid=await identity(req,a);
+    res.json({ok:true,...await require('./realm-analytics.cjs').reminder(a.db,uid,req.body,Date.now())});
   }));
   app.post('/api/admin/player-analytics/online', route(async(req,res,a)=>{
     const uid=await identity(req,a),admin=await a.db.collection('users').doc(uid).get();

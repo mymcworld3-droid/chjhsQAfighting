@@ -5,6 +5,7 @@ const rules = require('./public/cultivation/quest-rules.js');
 const Manuals = require('./public/cultivation/manual-rules.js');
 const WeaponDungeons = require('./public/cultivation/weapon-dungeon-rules.js');
 const RealmGate = require('./realm-dungeon-gate.cjs');
+const RealmAnalytics=require('./realm-analytics.cjs');
 const PathJourney = require('./public/cultivation/quest-path-journey.js');
 const TrainingAccess = require('./public/cultivation/training-access-rules.js');
 const {educationCohort,ROLE_IDS}=require('./world-immortals-cleanup-api.cjs').__test;
@@ -22,6 +23,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
     if (!userSnap.exists) throw error('玩家資料不存在', 404);
     const user = userSnap.data() || {}, rawState = stateSnap.exists ? stateSnap.data() : {};
     if (user.uid && user.uid !== uid) throw error('玩家身分不符', 403);
+    const analytics=await RealmAnalytics.prepare(tx,db,uid,now.getTime());
     const state = rules.normalizeState(rawState, date);
     const verifiedTrial = enlightenmentSnap.exists ? enlightenmentSnap.data() : null;
     let stateChanged = false;
@@ -129,7 +131,9 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
     }
     const immortalReady=user.stats?.realmPathImmortalReady===true;
     if (stateChanged) tx.set(stateRef, state);
-    return { ok: true, awarded, reward, ...(weaponDungeonTickets!==undefined?{weaponDungeonTickets}:{}), ...(promotion?{promotion,promotionSummary}:{}), quests: {...rules.view(user, state, date, verifiedTrial, dungeonPointer, immortal, weaponLevelFive),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal,promotionContext)},
+    const quests={...rules.view(user,state,date,verifiedTrial,dungeonPointer,immortal,weaponLevelFive),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal,promotionContext)};
+    RealmAnalytics.record(tx,analytics,quests,promotion);
+    return { ok: true, awarded, reward, ...(weaponDungeonTickets!==undefined?{weaponDungeonTickets}:{}), ...(promotion?{promotion,promotionSummary}:{}), quests,
       balances: { gold: Math.max(0, Number(user.stats?.gold) || 0), totalScore: Math.max(0, Number(user.stats?.totalScore) || 0), ...(user.stats?.realmDungeonGateV1?{realmDungeonGateV1:user.stats.realmDungeonGateV1}:{}), ...(immortalReady?{realmPathImmortalReady:true}:{}) },
       materials: Object.fromEntries(['raid-refine-key-ii', 'raid-refine-key-iii'].map(id => [id, Math.max(0, Number(user.materialSystem?.inventory?.[id]) || 0)])) };
   });
