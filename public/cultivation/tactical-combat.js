@@ -1289,8 +1289,8 @@ function showBossBanner(kind,name){
   if(!node||!state||state.mode!=='pve')return;
   hideBossBanner();node.dataset.kind=kind;
   const wild=state.weaponDungeon?.id==='beast-wilds';
-  const title=state.weaponDungeon?(wild?'萬獸險域領主現身':'石域領主現身'):kind==='phase'?(state.objective?.stage5Rescue&&state.objective.type==='escape'?'獸群圍攻 · 絕境求生':'靈壓暴漲 · 第二階段'):'鎮關靈獸現身';
-  const subtitle=state.weaponDungeon?(wild?'預告鎖定後不追蹤，可閃避或擊退打斷':'留意追蹤攻擊，可退出射程或擊退打斷'):kind==='phase'?(state.objective?.stage5Rescue&&state.objective.type==='escape'?'目標變更：在獸群圍攻中求生':'攻擊形態已改變，留意地面的紅色預告格'):'觀察首領攻擊意圖，避開危險範圍';
+  const title=state.weaponDungeon?(state.weaponDungeon.id==='vine-forest'?'妖藤菁英現身':wild?'萬獸險域領主現身':'石域領主現身'):kind==='phase'?(state.objective?.stage5Rescue&&state.objective.type==='escape'?'獸群圍攻 · 絕境求生':'靈壓暴漲 · 第二階段'):'鎮關靈獸現身';
+  const subtitle=state.weaponDungeon?(state.weaponDungeon.id==='vine-forest'?'綠色藤紋鎖定後不追蹤；踏入每格額外消耗一點體力':wild?'預告鎖定後不追蹤，可閃避或擊退打斷':'留意追蹤攻擊，可退出射程或擊退打斷'):kind==='phase'?(state.objective?.stage5Rescue&&state.objective.type==='escape'?'目標變更：在獸群圍攻中求生':'攻擊形態已改變，留意地面的紅色預告格'):'觀察首領攻擊意圖，避開危險範圍';
   node.innerHTML='<small>'+esc(title)+'</small><strong>'+esc(name)+'</strong><span>'+esc(subtitle)+'</span>';
   // Reinsert only the passive announcement; none of the battle controls move.
   node.hidden=false;
@@ -1349,7 +1349,7 @@ function paint({preserveModal=false}={}){
     // Keep the battlefield objective summary in sync with the server's seal metadata.
     const sealEffects=[...new Set((objective.points||[]).filter(p=>!p.activated)
       .map(p=>R.sealDefinition(p.kind)?.shortEffect).filter(Boolean))].join('／');
-    const text=state.weaponDungeon?`${state.weaponDungeon.name} · ${weaponLord?.hp>0?'擊敗領主即通關':'領主已擊敗'} · ${wild?'弦修 +15%'+(threats?' · 危險：'+threats+' 道鎖定攻擊':''):threats?'危險：'+threats+' 道追蹤攻擊':'圖騰 +'+Math.round(((state.weaponDungeon.totemDamageMultiplier??1.15)-1)*100)+'%'}`:
+    const text=state.weaponDungeon?`${state.weaponDungeon.name} · ${weaponLord?.hp>0?'擊敗領主即通關':'領主已擊敗'} · ${state.weaponDungeon.id==='vine-forest'?(R.forestDanger(state).has(R.key(me))?'危險：鎖定預警格':'留意藤紋 · 每格額外 1 體力'):wild?'弦修 +15%'+(threats?' · 危險：'+threats+' 道鎖定攻擊':''):threats?'危險：'+threats+' 道追蹤攻擊':'圖騰 +'+Math.round(((state.weaponDungeon.totemDamageMultiplier??1.15)-1)*100)+'%'}`:
       objective.type==='transport'?(objective.carrying?`${label} · 將靈物送至交付點`:`${label} · 先取得靈物`):
       objective.type==='defense'?`鎮守 · ${objective.completedRounds} / ${objective.rounds} 回合 · 靈陣 ${objective.hp} / ${objective.maxHp}`:
       objective.type==='sealing'?`封印 · ${objective.points.filter(p=>p.activated).length} / ${objective.points.length} 陣眼${state.trial?.layoutVersion===4?' · 攻擊陣眼'+(sealEffects?' · '+sealEffects:''):''}`:

@@ -44,9 +44,16 @@
       panX:finite(x,w/2)-worldX*next.cell-next.ox,
       panY:finite(y,h/2)-worldY*next.cell-next.oy},w,h,view);
   }
+  // Keep the world point beneath the viewport center during orientation changes.
+  function resizeAroundCenter(camera,previous,w,h,view){
+    if(!previous?.width||!previous?.height||camera?.fixedZoom||camera?.follow)return normalize(camera,w,h,view);
+    const before=geometry(camera,previous.width,previous.height,view),next=geometry({zoom:before.zoom},w,h,view);
+    const wx=(previous.width/2-before.ox)/before.cell,wy=(previous.height/2-before.oy)/before.cell;
+    return normalize({zoom:before.zoom,panX:w/2-next.ox-wx*next.cell,panY:h/2-next.oy-wy*next.cell},w,h,view);
+  }
   function tileAt(camera,x,y,w,h,view){
     const g=geometry(camera,w,h,view);
     return {x:Math.floor((x-g.ox)/g.cell),y:Math.floor((y-g.oy)/g.cell)};
   }
-  return Object.freeze({MIN_ZOOM,MAX_ZOOM,DEMON_ZOOM,create,geometry,normalize,pan,zoomAt,tileAt});
+  return Object.freeze({MIN_ZOOM,MAX_ZOOM,DEMON_ZOOM,create,geometry,normalize,pan,zoomAt,resizeAroundCenter,tileAt});
 });

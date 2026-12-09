@@ -68,7 +68,7 @@
     const contact=scene.impactStart??({'vine-command':.48,'vine-root':.42,'vine-flank':.32}[scene.skill]);
     const rise=clamp(p/contact),fade=1-clamp((p-contact)/(1-contact)),energy=Math.min(rise,fade);
     const light=scene.skill==='vine-flank'?'#d9fbe7':scene.skill==='vine-command'?'#d2efa2':'#a5e57b';
-    const compact=scene.reducedMotion||s<24||width*height>400;
+    const compact=scene.compactEffects||scene.reducedMotion||s<24||width*height>400;
     c.save();c.beginPath();for(const q of cells)c.rect(ox+q.x*s,oy+q.y*s,s,s);c.clip();
     c.lineCap='round';c.lineJoin='round';c.shadowBlur=0;
     for(const q of cells){

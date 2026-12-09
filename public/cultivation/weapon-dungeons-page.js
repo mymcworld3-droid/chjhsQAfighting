@@ -13,7 +13,7 @@ const selected=()=>catalog().find(d=>d.id===selectedId);
 const activeId=()=>data?.active?.dungeonId||data?.dungeonId;
 const isResume=(d,i)=>data?.active&&activeId()===d.id&&data.active.difficulty===i;
 const canEnter=(d,t)=>!loading&&t&&(isResume(d,t.index)||(!d.locked&&!t.locked&&!data.active&&data.tickets>0));
-const theme=d=>d.theme==='stone'?' wd-stone':d.theme==='desert'?' wd-desert':'';
+const theme=d=>d.theme==='stone'?' wd-stone':d.theme==='desert'?' wd-desert':d.theme==='forest'?' wd-forest':'';
 function ensureStyle(){
   if(!document.getElementById('weapon-dungeons-style')){const link=document.createElement('link');link.id='weapon-dungeons-style';link.rel='stylesheet';link.href='/styles/weapon-dungeons.css?v=20261204-reward-responsive';document.head.append(link);}
 }
@@ -56,7 +56,7 @@ function hidePanel(restoreFocus=true){
 const count=d=>d.difficulties.filter(t=>Number(d.clears[t.index])>0).length;
 const traits=d=>'<div class="wd-traits">'+d.traits.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>';
 function sceneHero(d){
-  return `<section class="wd-hero${theme(d)}"><img class="wd-island" src="${esc(atlasArt[d.id]||'/assets/training/layers/landscape-island-secret.webp')}" alt="" draggable="false"><div class="wd-scene-caption"><small>${esc(d.subtitle)} · 單人挑戰</small><h3>${esc(d.name)}</h3>${traits(d)}<div class="wd-bonus"><i class="fa-solid fa-bolt" aria-hidden="true"></i> ${esc(d.bonus)}</div></div></section>`;
+  return `<section class="wd-hero${theme(d)}"><img class="wd-island" src="${esc(islandArt(d.id))}" alt="" draggable="false"><div class="wd-scene-caption"><small>${esc(d.subtitle)} · 單人挑戰</small><h3>${esc(d.name)}</h3>${traits(d)}<div class="wd-bonus"><i class="fa-solid fa-bolt" aria-hidden="true"></i> ${esc(d.bonus)}</div></div></section>`;
 }
 function detail(d){
   return `<div class="wd-expedition">${sceneHero(d)}<section class="wd-preparation" aria-label="挑戰準備">
@@ -271,19 +271,31 @@ function refreshAtlasTickets(){
 }
 const atlasArt={ 'peak-stone':'/assets/dungeons/peak-stone.png','beast-wilds':'/assets/dungeons/beast-wilds.png','vine-forest':'/assets/dungeons/vine-forest.png' };
 const artRequests=new Map();
+const forestArtFallback='/assets/training/layers/landscape-island-secret.webp';
+let forestArtFailed=false;
+function islandArt(id){return id==='vine-forest'&&forestArtFailed?forestArtFallback:atlasArt[id]||forestArtFallback;}
+function refreshForestArt(){
+  for(const node of document.querySelectorAll?.('[data-atlas-dungeon="vine-forest"] img, .wd-forest .wd-island')||[]){
+    const url=islandArt('vine-forest');if(node.getAttribute('src')!==url)node.setAttribute('src',url);
+  }
+}
 function preloadArt(url){
   if(!url||typeof Image!=='function')return Promise.resolve();
   if(artRequests.has(url))return artRequests.get(url);
   const image=new Image();
   const task=new Promise(resolve=>{
     let done=false;
-    const finish=ok=>{if(done)return;done=true;clearTimeout(timer);if(!ok)artRequests.delete(url);resolve();};
+    const finish=ok=>{if(done)return;done=true;clearTimeout(timer);image.onload=null;image.onerror=null;
+      if(url===atlasArt['vine-forest']){forestArtFailed=!ok;refreshForestArt();}
+      resolve(ok);};
     const timer=setTimeout(()=>finish(false),1800);
     image.onload=()=>{if(typeof image.decode==='function')image.decode().then(()=>finish(true),()=>finish(true));else finish(true);};
     image.onerror=()=>finish(false);
     image.src=url;
   });
   artRequests.set(url,task);
+  // Defer cleanup until after insertion, even if a cached image resolves synchronously.
+  void task.then(ok=>{if(!ok&&artRequests.get(url)===task)artRequests.delete(url);});
   return task;
 }
 function preloadAtlasArt(){
@@ -299,7 +311,11 @@ function preloadDetailArt(state,d){
   const realms=tier?[tier.name,tier.lowerRealm??globalThis.QAWeaponDungeons.lowerRealm(tier.name)]:[];
   const art=globalThis.QAWeaponPresentation.art;
   const rewards=realms.flatMap(realm=>(pools?.[realm]||[]).map(book=>art(book.id)));
-  return Promise.all([preloadAtlasArt(),preloadArt(atlasArt[d.id]),...rewards.map(preloadArt)]);
+  // All six forest bows are only six small static icons: warm once, so changing
+  // difficulty never introduces a second visual loading phase.
+  const forestRewards=d.id==='vine-forest'?Object.values(pools||{}).flat().map(book=>art(book.id)):[];
+  const warm=[...new Set([...rewards,...forestRewards])];
+  return Promise.all([preloadAtlasArt(),preloadArt(atlasArt[d.id]),...warm.map(preloadArt)]);
 }
 function preloadWeaponDungeons(){
   if(!getMainUser()?.uid||!unlocked('weapon-dungeon'))return Promise.resolve(null);
@@ -320,7 +336,7 @@ function atlasMarkup(category){
   const entries=atlasEntries||globalThis.QAWeaponDungeons?.CATALOG?.filter(d=>!d.hidden)||[];
   return `<div class="gameplay-atlas-heading"><button type="button" class="gameplay-atlas-back" data-atlas-back aria-label="返回歷練">‹ 返回</button><h3>武器副本</h3><span class="gameplay-atlas-tickets" data-atlas-tickets aria-live="polite">${atlasTicketMarkup()}</span></div>
     <div class="gameplay-atlas-sites">${entries.some(d=>d.id==='peak-stone')&&entries.some(d=>d.id==='beast-wilds')?`<svg class="wd-atlas-route" data-unlocked="${atlasProgress.get('beast-wilds')?.locked===false}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M 27 39 C 42 39 58 61 73 61" vector-effect="non-scaling-stroke"/></svg>`:''}${entries.map(d=>`<button type="button" class="gameplay-atlas-node" data-atlas-dungeon="${esc(d.id)}" data-atlas-theme="${esc(d.theme)}" ${d.id==='beast-wilds'?`data-dungeon-locked="${atlasProgress.get(d.id)?.locked!==false}"`:''} aria-label="${d.id==='beast-wilds'&&atlasProgress.get(d.id)?.locked!==false?'萬獸險域：先通關尖峰石域一次':'選擇'+esc(d.name)}">
-      <img src="${atlasArt[d.id]||'/assets/training/layers/landscape-island-secret.webp'}" alt="" draggable="false">
+      <img src="${esc(islandArt(d.id))}" alt="" draggable="false">
       <span class="gameplay-atlas-name"><span>${esc(d.name)}</span></span>
       <small>${esc(d.subtitle)}</small><span class="wd-atlas-progress" data-atlas-progress="${esc(d.id)}">${progressMarkup(d.id)}</span></button>`).join('')}</div>
     <div class="wd-atlas-footer"><div data-atlas-resume-slot>${atlasResumeMarkup()}</div><p class="gameplay-atlas-hint"><i class="fa-solid fa-compass" aria-hidden="true"></i> 選擇秘境，查看可挑戰的境界</p></div>`;
