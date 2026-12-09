@@ -250,7 +250,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
       if(d.truncated)root.append(note('資料達查詢上限，履歷與統計可能不完整。'));
       bars(root,'每日有效遊玩分鐘（僅有抽樣的日期）',d.daily.filter(r=>r.seconds!==null).map(r=>({label:r.day.slice(5),count:Math.round(r.seconds/60*10)/10})));
       heat(root,d.heatmap);
-      if(d.learning){learningBreakdown(root,'個別玩家每日分難度進步曲線',d.learning.trend);learningBreakdown(root,'個別玩家弱點候選',d.learning.weakness);root.append(note('僅本玩家的可信樣本；不是公開排行榜。'));}
+      if(d.learning){learningTrend(root,d.learning.trend);learningBreakdown(root,'個別玩家每日分難度進步曲線',d.learning.trend);learningBreakdown(root,'個別玩家弱點候選',d.learning.weakness);root.append(note('僅本玩家的可信樣本；不是公開排行榜。'));}
       root.append(node('h4','apa-section','最近活動時間軸（最多100筆）'));
       const timeline=node('div','apa-timeline');root.append(timeline);
       for(const e of d.timeline){const at=e.at?new Date(e.at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}):e.day;
@@ -291,6 +291,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     balanceTable(root,'武器持有、裝備及戰鬥表現',['武器','持有數／率','裝備數／持有率','結算裝備人次','勝率','技能使用人次／率','樣本提示'],d.weapons.map(w=>[w.name,w.owned+'／'+ratio(w.ownershipRate),w.equipped+'／'+ratio(w.equipRate),w.settled,ratio(w.winRate),w.usedBattles+'／'+ratio(w.useRate),w.sampleWarning?'少於30筆':'僅描述統計']));
     root.append(note('勝率依結算時裝備計算，同場兩把武器均可計入，不代表單一武器造成勝負。使用率分母為有技能追蹤的篩選樣本。'));
     balanceTable(root,'技能施放與傷害',['技能','施放','立即造成傷害或吸收護盾的施放比例','命中次數','實扣HP','護盾吸收','每次施放平均HP傷害','消耗體力'],d.skills.map(s=>[s.name,s.casts,ratio(s.damageCastRate),s.hits,s.damage,s.absorbed,fmt(s.damagePerCast),s.stamina]));
+    balanceTable(root,'即時切磋技能施放（伺服器已接受指令，不混入傷害樣本）',['技能','次數'],(d.realtimeCasts||[]).map(r=>[r.name,r.casts]));
     root.append(note('命中比例只計立即生命／護盾傷害；純輔助、延遲及控場技能不可直接比較。延遲傷害另累計於傷害量；數字為實際扣血而非技能倍率。'));
     balanceTable(root,'關卡與難度 · 已結算或退出樣本',['玩法','副本','難度','關卡','切磋模式','結束樣本','通關／勝率','失敗率','退出率','平均勝利秒數','重試樣本','平均體力'],d.stages.map(s=>[MODES[s.mode]||s.mode,s.dungeon,s.difficulty,s.stage,[s.powerMode,s.battleMode].filter(Boolean).map(powerLabel).join('／')||'—',s.attempts,ratio(s.clearRate),ratio(s.lossRate),ratio(s.exitRate),fmt(s.clearSeconds),s.retryObserved?s.retries+'／'+s.retryObserved:'—',fmt(s.meanStamina)]));
     root.append(note('未結束的戰鬥不在分母；重試為已識別的問道試煉重試，不是全玩法重試數。'));
@@ -314,6 +315,18 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
   const learningLabels={easy:'簡單',medium:'中等',hard:'困難','direct-application':'直接應用','inverse-reasoning':'反向推理','error-analysis':'錯誤分析','scenario-modeling':'情境建模','data-interpretation':'資料判讀',comparison:'比較','multi-step':'多步推理','concept-transfer':'觀念遷移'};
   const learningName=v=>learningLabels[v]||v;
   const learningRows=rows=>rows.map(r=>[learningName(r.label),r.n,r.players,ratio(r.accuracy),r.firstN,ratio(r.firstAccuracy),r.repeatN,ratio(r.repeatAccuracy),r.timed,r.meanMs==null?'—':(r.meanMs/1000).toFixed(1)]);
+  function learningTrend(root,rows){
+    const data=(rows||[]).filter(r=>r.firstAccuracy!=null&&r.firstN>0);if(!data.length)return;
+    const dates=[...new Set(data.map(r=>r.label.split('／')[0]))].sort();
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 600 235');svg.setAttribute('width','100%');svg.setAttribute('role','img');svg.setAttribute('aria-label','各難度首次觀測作答每日正確率');
+    const add=(name,attrs,text)=>{const el=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(text!=null)el.textContent=text;svg.append(el);return el;};
+    const start=Date.parse(dates[0]),span=Math.max(86400000,Date.parse(dates.at(-1))-start),x=d=>48+(Date.parse(d)-start)*528/span,y=v=>200-v*1.75;
+    for(const n of [0,25,50,75,100]){add('line',{x1:48,x2:576,y1:y(n),y2:y(n),stroke:'#40514b'});add('text',{x:42,y:y(n)+4,fill:'currentColor','font-size':11,'text-anchor':'end'},n+'%');}
+    dates.forEach((d,i)=>{if(i===0||i===dates.length-1||i%Math.max(1,Math.ceil(dates.length/6))===0)add('text',{x:x(d),y:219,fill:'currentColor','font-size':10,'text-anchor':'middle'},d.slice(5));});
+    for(const [key,color] of [['easy','#6abda7'],['medium','#e0ca9c'],['hard','#e28b86']]){
+      let prev=null;for(const d of dates){const row=data.find(r=>r.label===d+'／'+key);if(!row){prev=null;continue;}const point=[x(d),y(row.firstAccuracy)];if(prev&&Date.parse(d)-Date.parse(prev.day)===86400000)add('line',{x1:prev.x,y1:prev.y,x2:point[0],y2:point[1],stroke:color,'stroke-width':2});const dot=add('circle',{cx:point[0],cy:point[1],r:3,fill:color});const label=document.createElementNS(ns,'title');label.textContent=d+' '+learningName(key)+' '+row.firstAccuracy+'%（'+row.firstN+'題）';dot.append(label);prev={day:d,x:point[0],y:point[1]};}
+    }root.append(svg,note('綠：簡單　金：中等　紅：困難；無樣本日不連線。詳細題數見下表。'));
+  }
   function learningBreakdown(root,title,rows){
     balanceTable(root,title,['分類','作答','玩家','正確率','首次觀測','首次正確率','重複','重複正確率','時間樣本','平均秒數'],learningRows(rows||[]));
   }
@@ -334,6 +347,7 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     for(const [k,label] of Object.entries(learningDimensions))learningBreakdown(root,label+'表現',l.byDimension[k]);
     learningBreakdown(root,'固定知識點表現（多標籤可重疊）',l.points);
     learningBreakdown(root,'弱點候選（首次觀測至少10題且低於60%）',l.weakness);
+    learningTrend(root,l.trend);
     learningBreakdown(root,'每日分難度學習趨勢',l.trend);
     root.append(note('同難度、首次觀測是描述性比較，不能證明學習因果。出版社與章節僅在官方教材唯一對應時顯示。'));
     const quality=d.quality;

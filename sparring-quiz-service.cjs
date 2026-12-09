@@ -50,7 +50,7 @@ function save(tx,c,now){
   if(c.state.phase==='finished'){
     const receipt=Settlement.build(c.match,c.room,c.state,now);
     next.status='finished';next.result=receipt.result;
-    tx.set(c.settlementRef,receipt);History.write(tx,c.db,c.match,receipt);
+    tx.set(c.settlementRef,receipt);History.write(tx,c.db,{...c.match,quiz:c.state,result:receipt.result},receipt);
     tx.set(c.roomRef,{...require('./sparring-series.cjs').finish(c.room,receipt.result),status:'finished',returnedUids:[],revision:c.room.revision+1,updatedAtMs:now});
   }
   tx.set(c.mref,next);c.match=next;

@@ -22,9 +22,13 @@ function tacticalSummary(s,a){
 }
 function sparringSummary(match,e){
   const p=match.powerSnapshots.find(x=>x.uid===e.ownerUid),peer=match.powerSnapshots.find(x=>x.uid!==e.ownerUid);
-  return {version:1,realm:known(p?.realm),durationMs:e.durationMs,powerMode:e.powerMode,battleMode:e.battleMode,map:known(e.mapId),
+  const board=match.quiz?.board,actor=board?.actors?.find(a=>a.uid===e.ownerUid),tracked=actor?tacticalSummary(board,actor):null;
+  const rt=match.realtime?.phase==='finished'?match.realtime:null;
+  const realtimeCasts={};let rtCost=0;
+  for(const event of rt?.events||[]){if(event.uid!==e.ownerUid)continue;if(['attack-intent','move'].includes(event.type))rtCost+=num(event.cost);if(event.type!=='attack-intent')continue;const sk=Manuals.BY_SKILL[event.skillId];if(sk)realtimeCasts[sk.id]=(realtimeCasts[sk.id]||0)+1;}
+  return {version:1,...(tracked||{}),...(rt?{realtimeCasts,stamina:rtCost}:{}),realm:known(p?.realm),durationMs:e.durationMs,powerMode:e.powerMode,battleMode:e.battleMode,map:known(e.mapId),
     weapons:(p?.weapons||[]).filter(Boolean).map(w=>getWeapon(w.id,w.effectiveLevel,w.effectiveStars)).filter(Boolean),
-    skillCoverage:false,attackRatio:p&&peer?Math.max(p.attack,peer.attack)/Math.max(1,Math.min(p.attack,peer.attack)):null,
+    skillCoverage:!!tracked,attackRatio:p&&peer?Math.max(p.attack,peer.attack)/Math.max(1,Math.min(p.attack,peer.attack)):null,
     hpRatio:p&&peer?Math.max(p.maxHp,peer.maxHp)/Math.max(1,Math.min(p.maxHp,peer.maxHp)):null,
     reason:known(match.result?.reason)};
 }
@@ -50,7 +54,7 @@ function report({accounts=[],manuals=[],days=[],events=[],from,to,truncated=fals
   const dimMatch=(b,w)=>['level','stars'].every(k=>!f[k]||String(w[k])===f[k]);
   const selected=battles.filter(e=>allowed.filter(k=>!['level','stars'].includes(k)).every(k=>!f[k]||String(k==='mode'?e.mode:e.balance[k])===f[k])&&
     (!f.level&&!f.stars||[...(e.balance.weapons||[]),...(e.balance.skills||[])].some(w=>dimMatch(e.balance,w))));
-  const weapons=Object.create(null),skills=Object.create(null),groups=Object.create(null),enemies=Object.create(null),causes=Object.create(null),pairs=Object.create(null);
+  const realtimeCasts=Object.create(null);const weapons=Object.create(null),skills=Object.create(null),groups=Object.create(null),enemies=Object.create(null),causes=Object.create(null),pairs=Object.create(null);
   for(const e of selected){
     const b=e.balance,win=e.outcome==='win',exit=['verified_exit','dungeon_exit'].includes(e.type),loss=e.outcome==='loss';
     const k=JSON.stringify([e.mode,b.dungeon??null,b.difficulty??null,b.stage??null,b.variant??null,b.powerMode??null,b.battleMode??null]);
@@ -58,6 +62,7 @@ function report({accounts=[],manuals=[],days=[],events=[],from,to,truncated=fals
     g.attempts++;g.wins+=Number(win);g.losses+=Number(loss);g.draws+=Number(e.outcome==='draw');g.exits+=Number(exit);
     if(win)g.clearMs+=num(b.durationMs);if(typeof b.retry==='boolean'){g.retryObserved++;g.retries+=Number(b.retry);}
     if(Number.isFinite(b.stamina)){g.stamina+=b.stamina;g.staminaObserved++;}
+    for(const [id,casts] of Object.entries(b.realtimeCasts||{})){if(Manuals.BY_SKILL[id]&&!f.level&&!f.stars)realtimeCasts[id]=(realtimeCasts[id]||0)+num(casts);}
     const equipped=new Set(),used=new Set();
     for(const w of b.weapons||[]){if(!Manuals.BY_BOOK[w.id]||!dimMatch(b,w)||equipped.has(w.id))continue;equipped.add(w.id);
       const r=weapons[w.id]||=( {equippedBattles:0,settled:0,wins:0,usedBattles:0} );
@@ -86,6 +91,7 @@ function report({accounts=[],manuals=[],days=[],events=[],from,to,truncated=fals
   });
   return {from,to,truncated,active:active.size,modes,filters:f,options,accounts:ids.size,inventoryAccounts:ownedAccounts.size,
     coverage:{enriched:battles.length,selected:selected.length,skills:selected.filter(e=>e.balance.skillCoverage).length,partial:selected.filter(e=>e.balance.partial).length},
+    realtimeCasts:Object.entries(realtimeCasts).map(([id,casts])=>({id,name:Manuals.BY_SKILL[id].name,casts})).sort((a,b)=>b.casts-a.casts),
     weapons:weaponRows,skills:Object.entries(skills).map(([id,r])=>({id,name:Manuals.BY_SKILL[id].name,...r,damageCastRate:pct(r.damagingCasts,r.casts),damagePerCast:avg(r.damage,r.casts)})).sort((a,b)=>b.casts-a.casts),
     stages:Object.values(groups).map(g=>({...g,clearRate:pct(g.wins,g.attempts),lossRate:pct(g.losses,g.attempts),exitRate:pct(g.exits,g.attempts),clearSeconds:avg(g.clearMs/1000,g.wins),meanStamina:avg(g.stamina,g.staminaObserved)})).sort((a,b)=>b.attempts-a.attempts).slice(0,100),
     enemies:Object.entries(enemies).map(([id,r])=>({id,...r,damagePerHit:avg(r.damage,r.hits)})).sort((a,b)=>b.damage-a.damage),causes:Object.entries(causes).map(([cause,count])=>({cause,count})),

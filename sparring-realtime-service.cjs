@@ -38,7 +38,7 @@ async function finalizeIfDue(tx,db,match,room,now,{returnUid=null,advanced=null}
     seats:room.members.map(m=>({uid:m.uid,seatId:m.seatId})),result};
   const next={...match,status:'finished',realtime:s,result,revision:match.revision+1,updatedAtMs:Math.max(now,s.finishedAtMs)};
   const nextRoom={...require('./sparring-series.cjs').finish(room,result),status:'finished',returnedUids:returnUid?[returnUid]:[],revision:room.revision+1,updatedAtMs:Math.max(now,s.finishedAtMs)};
-  tx.set(rr,receipt);require('./sparring-history.cjs').write(tx,db,match,receipt);tx.set(ref(db,C.matches,match.id),next);tx.set(ref(db,C.rooms,room.id),nextRoom);
+  tx.set(rr,receipt);require('./sparring-history.cjs').write(tx,db,next,receipt);tx.set(ref(db,C.matches,match.id),next);tx.set(ref(db,C.rooms,room.id),nextRoom);
   return {match:next,room:nextRoom};
 }
 function authorizeFinished(match,receipt,uid,seatId){

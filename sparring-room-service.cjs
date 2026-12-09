@@ -477,7 +477,7 @@ async function perform(db,uid,body,{now=Date.now,makeCandidate=newCandidate,make
           if(await read(tx,rr))fail('結算資料不一致',409);
           const receipt=Settlement.build(draft,live,quiz,at);
           const next={...Series.finish(live,receipt.result),status:'finished',returnedUids:[uid],revision:live.revision+1,updatedAtMs:at};
-          tx.set(rr,receipt);History.write(tx,db,draft,receipt);tx.set(matchRef,{...draft,status:'finished',result:receipt.result,quiz,revision:draft.revision+1,updatedAtMs:at});
+          tx.set(rr,receipt);History.write(tx,db,{...draft,quiz,result:receipt.result},receipt);tx.set(matchRef,{...draft,status:'finished',result:receipt.result,quiz,revision:draft.revision+1,updatedAtMs:at});
           tx.set(ref(db,C.rooms,live.id),next);tx.set(memberRef,pointer(uid,null));saveReceipt(live.id);
           writeDiscovery(tx,publicIndex,next,at);return {room:null};
         }

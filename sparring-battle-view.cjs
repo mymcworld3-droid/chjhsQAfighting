@@ -6,7 +6,7 @@ function project(match,quiz,uid,now){
   const own=Q.view(quiz,uid),board=quiz.board;
   // Explicitly strip internal/ordinary PvP receipt/question storage. Actual
   // board contains no quiz bodies; B7 private data stays in quiz.players.
-  const {pending,pendingFollowup,receipts,rewarded,...battle}=board;
+  const {pending,pendingFollowup,receipts,rewarded,analyticsCombat,...battle}=board;
   return {...own,battle:{...battle,sparringPreview:true,viewerUid:uid,revision:quiz.revision,
     serverNowMs:now,question:own.question,review:own.review,...(match.status==='finished'?{settlement:match.result}:{})}};
 }

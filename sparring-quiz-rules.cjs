@@ -13,7 +13,7 @@ function validateMatch(match){
 function initial(match,now){
   validateMatch(match);
   const board=Rules.create({id:match.id,mode:'pvp',map:match.settings.mapId,players:match.powerSnapshots.map(p=>p.actor),now,simultaneous:true});
-  board.sparringCombat=true;board.actionRevision=0;
+  board.sparringCombat=true;board.actionRevision=0;board.analyticsCombat={version:1,startedAtMs:now,players:{}};
   for(const a of board.actors){const p=match.powerSnapshots.find(p=>p.uid===a.uid);a.realm=p.realm;a.sparringSkillStats=clone(p.skillStats);}
   const s={version:1,board,round:1,revision:0,phase:'answer',initiativeUid:null,turnUid:null,
     answerDeadlineMs:now+ABSOLUTE_MS,actionDeadlineMs:null,windows:0,sharedQuestions:null,
