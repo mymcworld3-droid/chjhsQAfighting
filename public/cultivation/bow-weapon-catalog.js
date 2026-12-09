@@ -32,7 +32,7 @@
     bow('bow-moon','逐月天弓','金丹',[
       skill('bow-moon-mark','追月矢','ray',2,7,0.73,{firstOnly:true,mark:2}),
       skill('bow-moon-guard','逆月反狩','guard',3,0,1.1,{radius:2,duration:1}),
-      skill('bow-moon-distance','天涯逐月','ray',5,8,1.1,{minRange:2,firstOnly:true,distanceBonus:.08,markBonus:.22})])
+      skill('bow-moon-distance','天涯逐月','ray',5,8,1.2,{minRange:2,firstOnly:true,distanceBonus:.07,markBonus:.18})])
   ]);
   const BY_SKILL=Object.freeze(Object.fromEntries(BOOKS.flatMap(b=>b.skills.map(s=>[s.id,s]))));
   return Object.freeze({BOOKS,BY_SKILL,RELEASED:true});

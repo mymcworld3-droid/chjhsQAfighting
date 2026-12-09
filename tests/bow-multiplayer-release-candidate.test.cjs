@@ -29,7 +29,7 @@ test('release candidate realtime trap stops the accepted route, charges traverse
  assert.equal(m.realtime.bowState.zones.length,1);
  assert.equal(m.realtime.bowState.zones[0].expiresAt,at+20001);
  m=move(m,'u2',p(2,3));const a=m.realtime.actors[1];
- assert.deepEqual(p(a.x,a.y),p(3,3));assert.equal(a.stamina,8);assert.equal(a.hp,1660);
+ assert.deepEqual(p(a.x,a.y),p(3,3));assert.equal(a.stamina,8);assert.equal(a.hp,1732);
  assert.equal(m.realtime.bowState.zones.length,0);
  const v=T.view(m,'u1',at+2),w=T.view(m,'u2',at+2);
  assert.deepEqual(v.actors,w.actors);assert.deepEqual(v.bowState,w.bowState);
