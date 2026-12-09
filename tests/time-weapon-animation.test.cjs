@@ -25,7 +25,7 @@ test('temporal rays use independent origins, simultaneous impact and committed d
   const actual=C.resolveCast(room,'u',map,sk(id),{target:aim,seq:1,base:100});
   const t=W.normalize(preview.weaponTimeline),d=W.normalize(actual.result.weaponTimeline);
   assert.ok(t&&d);assert.equal(actual.result.visualVersion,2);assert.equal(t.durationMs,duration);
-  assert.equal(t.segments.length,number);assert.equal(t.segments.filter(s=>s.timeBirth).length,1);assert.deepEqual(t.segments.find(s=>s.timeBirth).timeBirthAt,id==='time-slash'?origin:aim);assert.ok(t.segments.every(s=>s.impact===impact&&s.time));
+  assert.equal(t.segments.length,number);assert.equal(t.segments.filter(s=>s.timeBirth).length,1);assert.deepEqual(t.segments.find(s=>s.timeBirth).timeBirthAt,origin);assert.deepEqual(d.segments.find(s=>s.timeBirth).timeBirthAt,origin);assert.ok(t.segments.every(s=>s.impact===impact&&s.time));
   assert.deepEqual(t.segments.map(s=>s.origin),preview.timePlan.rays.map(r=>r.origin));
   assert.deepEqual(d.segments.map(s=>s.origin),t.segments.map(s=>s.origin));
   assert.equal(t.segments.flatMap(s=>s.hits).reduce((n,h)=>n+h.damage,0),actual.result.totalDamage);

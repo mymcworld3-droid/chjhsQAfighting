@@ -130,6 +130,8 @@ for(const [id,from,aim,enemy,hasEcho] of [
   Object.assign(state.actors[1],{...enemy,hp:10000,maxHp:10000,shield:0,guard:0,counter:0,boss:false,footprint:{width:1,height:1}});
   const out=R.previewCast(state,state.actors[0],skill,aim),timeline=W.normalize(out.weaponTimeline);assert.ok(timeline);
   assert.ok(timeline.segments.some(q=>q.time));
+  assert.deepEqual(timeline.segments.find(q=>q.timeBirth).timeBirthAt,from);
+  assert.deepEqual(O.owned(out.weaponObjects,'u','echo').at(-1).position,from);
   const changes=state.actors.map(a=>({...a,...out.finalPositions.find(p=>p.uid===a.uid),hp:a.hp-timeline.segments.flatMap(s=>s.hits).filter(h=>h.uid===a.uid).reduce((n,h)=>n+h.damage,0)}));
   const next={...state,actors:changes,weaponObjects:out.weaponObjects||weaponObjects,revision:2,events:[{id:'2:1',actor:'u',type:'cast',skill:id,animation:{kind:'cast',style:skill.kind,origin:from,target:aim,cells:out.cells,weaponTimeline:timeline,changes}}]};
   const scenes=A.plan(state,next,'u');assert.equal(scenes.length,1);

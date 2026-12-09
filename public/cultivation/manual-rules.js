@@ -164,8 +164,8 @@
     ],{mirrorCopyFactor:.3}),
     book('sword-time','歲輪天劍','sword','金丹','每次施放均留下新殘影，最多保留三道，與本體多重合擊。',[
       skill('time-slash','刻時斬',2,3,'time-slash',1.9,'攻擊直線三格，於施放原點留下殘影。',{maxEchoes:3,objectType:'echo'}),
-      skill('time-double','昔影重斬',4,4,'time-double',2,'本體與最新殘影各自向同一目標出劍，施放後於目標留下新殘影。',{minEchoes:1,maxSources:2,maxTargetPower:4}),
-      skill('time-union','三世歸一',6,4,'time-union',2.3,'本體與所有舊殘影合擊，消耗舊殘影後於目標留下新殘影。',{minEchoes:1,maxSources:4,maxTargetPower:9.2,consumeEchoes:true})
+      skill('time-double','昔影重斬',4,4,'time-double',2,'本體與最新殘影各自向同一目標出劍，施放後於本體施放原點留下新殘影。',{minEchoes:1,maxSources:2,maxTargetPower:4}),
+      skill('time-union','三世歸一',6,4,'time-union',2.3,'本體與所有舊殘影合擊，消耗舊殘影後於本體施放原點留下新殘影。',{minEchoes:1,maxSources:4,maxTargetPower:9.2,consumeEchoes:true})
     ]),
     book('body-gravity','星隕圖騰','body','金丹','以持續右旋吸引的星核布置高傷害墜擊。',[
       skill('gravity-strike','沉星拳',2,2,'gravity-strike',2,'攻擊前方直線兩格。'),

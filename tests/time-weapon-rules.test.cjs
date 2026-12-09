@@ -39,6 +39,8 @@ test('double uses newest echo only, union uses all three independent rays and co
   const {room,map}=dungeon(p(6,6),[],state);
   const actual=C.resolveCast(room,'u',map,sk(id),{target:p(6,6),seq:1,base:100});
   assert.equal(actual.result.totalDamage,damage);assert.equal(O.owned(actual.weaponObjects,'u','echo').length,count);
+  assert.deepEqual(O.owned(actual.weaponObjects,'u','echo').at(-1).position,origin);
+  assert.deepEqual(O.owned(out.weaponObjects,'u','echo').at(-1).position,origin);
   assert.equal(actual.members.u.explorationStamina,10-sk(id).cost);
  }
 });
@@ -51,6 +53,9 @@ test('one blocked or out-of-range origin cannot cancel a valid remaining origin'
  assert.equal(C.resolveCast(room,'u',map,sk('time-double'),{target:aim,seq:1,base:100}).result.totalDamage,200);
  const remote=echo(undefined,p(11,6)),plan=T.selected(board,origin,sk('time-double'),remote,'u',p(12,6)).plan;
  assert.deepEqual(plan.rays.map(r=>r.origin),[p(11,6)]);
+ const next=T.update(remote,plan,sk('time-double'),{uid:'u',board,clock:2});
+ assert.deepEqual(O.owned(next,'u','echo').at(-1).position,origin);
+ assert.deepEqual(T.timeline(plan,sk('time-double'),[]).segments[0].timeBirthAt,origin);
 });
 test('no echo, wall target or all blocked origins rejects without spending resources',()=>{
  for(const id of ['time-double','time-union']){
@@ -74,7 +79,7 @@ test('each successful temporal skill creates exactly one new identity, including
   const aim=p(6,6),s=trial(p(12,12),[],state),out=R.previewCast(s,s.actors[0],sk(id),aim);
   const previous=O.owned(state,'u','echo'),after=O.owned(out.weaponObjects,'u','echo');
   assert.equal(after.filter(e=>!previous.some(q=>q.id===e.id)).length,1,id);
-  assert.deepEqual(after.at(-1).position,id==='time-slash'?origin:aim);
+  assert.deepEqual(after.at(-1).position,origin);
   assert.equal(after.length,id==='time-union'?1:3);assert.equal(out.hits.length,0);
   if(id==='time-union')assert.equal(out.timePlan.rays.length,4);
   state=out.weaponObjects;
