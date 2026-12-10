@@ -20,6 +20,7 @@ function profileModule() {
     sword: {id:'sword',name:'測試仙劍',realm:'元嬰',equipSlot:'本命法寶',effects:[{type:'equip_attack_flat',value:100}]}
   };
   const context = {...require('./helpers/presentations.cjs'),
+    QALaunchWeaponSkins: require('../public/cultivation/launch-weapon-skins.js'),
     window: {
       QATrainingAccessRules: require('../public/cultivation/training-access-rules.js'),
       getGoldenCorePublicDetails: c => ({...c, name:'太初回元丹', effect:'每次悟道回元',equipped:true}),
@@ -113,6 +114,9 @@ test('equipped weapon slots show only supplied public weapons and a clear empty 
  const result=weaponMarkup([{id:'sword-wind',name:'流風靈劍',tierRealm:'煉氣',level:20,refinement:2,skin:'qingyun-liuguang'},null]);
  assert.match(result,/流風靈劍/);assert.match(result,/Lv\. 20/);assert.match(result,/2 星/);
  assert.match(result,/skin-liuguang\.webp/);assert.match(result,/尚未裝備/);
+ const incompatible=weaponMarkup([{id:'sword-prism',name:'折光靈劍',skin:'qingyun-liuguang'}]);
+ assert.match(incompatible,/sword-prism-hd\.webp/);
+ assert.doesNotMatch(incompatible,/skin-liuguang/);
  assert.equal((result.match(/class="xpp-equip /g)||[]).length,2);
  assert.equal(safeFrame('frame-gold'),'frame-gold');assert.equal(safeFrame('/assets/frame.png'),'/assets/frame.png');
  assert.equal(safeFrame('javascript:alert(1)'),'');

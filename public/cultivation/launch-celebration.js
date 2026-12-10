@@ -1,3 +1,4 @@
+import './launch-weapon-skins.js';
 import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
 import { resolvePlayerAvatar } from './profile-avatar.js';
 
@@ -24,7 +25,7 @@ const NAME = {
   'qingyun-first-disciple':'初代修士', 'qingyun-path-begins':'仙途初啟', 'qingyun-builder':'青雲共築者',
   'qingyun-founder-token':'青雲開山令'
 };
-const SKINS = {sword:'qingyun-liuguang',totem:'qingyun-zhenyue',bow:'qingyun-zhuxing'};
+const { SKINS, skinForWeapon, selectedSkin } = globalThis.QALaunchWeaponSkins;
 const SKIN_COLORS = {sword:'#bde7da',totem:'#c5c985',bow:'#bcdfef'};
 const ART = {
   [WEAPON]:['founder-sword.webp','/assets/launch-celebration/founder-sword-icon.webp'],
@@ -478,7 +479,7 @@ function productCard(item, state) {
       <div class="launch-treasure-meta">${limit}</div>${purchase}
     </div></article>`;
   return `<article class="launch-product launch-vault-slot" data-shop-state="${status}" data-kind="${item.category}">
-    <div class="launch-vault-visual">${artwork}<span class="launch-vault-kind">${SHOP_KIND[item.category]}</span>
+    <div class="launch-vault-visual">${artwork}<span class="launch-vault-kind">${item.id===SKINS.sword?'流風靈劍專用':SHOP_KIND[item.category]}</span>
       ${remaining<=0?'<span class="launch-vault-owned">已收藏／兌完</span>':''}</div>
     <div class="launch-vault-description"><h3>${escape(item.name)}</h3>${item.requirement&&!preview?`<p class="launch-vault-requirement">${escape(item.requirement)}</p>`:''}${limit}</div>${purchase}${apply}
   </article>`;
@@ -755,8 +756,8 @@ async function changeAppearance(slot, id) {
   finally{appearanceBusy=false;}
 }
 function skinControl(book) {
-  const type=book?.weaponType,id=SKINS[type];
-  if(!id||collectionOwner!==getMainUser()?.uid||!collection[id])return '';
+  const type=book?.weaponType,id=skinForWeapon(book),uid=getMainUser()?.uid;
+  if(!id||!uid||collectionOwner!==uid||collection[id]?.category!=='skin')return '';
   const equipped=selected[type]===id;
   const original=window.QAWeaponPresentation?.art(book.id,{appearance:false})||'';
   const tile=(value,name,art,active,limited)=>`<button type="button" class="launch-skin-tile" data-launch-slot="${type}" data-launch-skin="${value}" aria-pressed="${active}" ${active?'disabled':''}>
@@ -764,7 +765,7 @@ function skinControl(book) {
     <strong>${escape(name)}</strong><small>${active?'已應用':limited?'開服限定':'原始外觀'}</small>
   </button>`;
   return `<section class="launch-appearance launch-skin-picker" aria-label="武器外觀">
-    <div class="launch-skin-heading"><h4>武器外觀</h4><small>同類武器共用 · 不影響屬性</small></div>
+    <div class="launch-skin-heading"><h4>武器外觀</h4><small>${id===SKINS.sword?'流風靈劍專用':'同類武器共用'} · 不影響屬性</small></div>
     <div class="launch-skin-options" role="group" aria-label="選擇武器外觀">
       ${tile('','原始外觀',asset('',original),!equipped,false)}
       ${tile(id,NAME[id],asset(...ART[id]),equipped,true)}
@@ -1014,15 +1015,21 @@ async function adminSubmit(action, form) {
   finally{adminBusy=false;}
 }
 
+function equippedSkin(weaponId) {
+  const uid=getMainUser()?.uid;
+  if(!uid||collectionOwner!==uid)return '';
+  return selectedSkin(window.QAManuals?.BY_BOOK[weaponId],selected,collection);
+}
+
 window.QALaunchCelebration=Object.freeze({
   creditSolo,decorateProfile,skinControl,
-  skinArt(id) {
-    const book=window.QAManuals?.BY_BOOK[id], equipped=selected[book?.weaponType];
-    return equipped===SKINS[book?.weaponType] && equipped?ASSETS+ART[equipped][0]:'';
+  skinArt(weaponId) {
+    const id=equippedSkin(weaponId);
+    return id ? ASSETS+ART[id][0] : '';
   },
   skinColor(skillId) {
-    const skill=window.QAManuals?.BY_SKILL[skillId], type=window.QAManuals?.BY_BOOK[skill?.manualId]?.weaponType;
-    return selected[type]?SKIN_COLORS[type]:null;
+    const weaponId=window.QAManuals?.BY_SKILL[skillId]?.manualId;
+    return equippedSkin(weaponId) ? SKIN_COLORS[window.QAManuals.BY_BOOK[weaponId].weaponType] : null;
   }
 });
 document.addEventListener('error',event=>{

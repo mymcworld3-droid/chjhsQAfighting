@@ -1,6 +1,7 @@
 'use strict';
 
 const R = require('./launch-celebration-rules.cjs');
+const { selectedSkin } = require('./public/cultivation/launch-weapon-skins.js');
 const Store = require('./launch-celebration-store.cjs');
 const Trial = require('./launch-celebration-trial.cjs');
 const { playerRepository } = require('./server-repositories.cjs');
@@ -136,10 +137,8 @@ async function publicAppearance(db, uid, includeEquipment=false) {
   const weapons=state.weaponIds.map(id=>{
     const book=id&&M.BY_BOOK[id],record=id&&state.books[id];
     if(!book||!record)return null;
-    const skin=R.SKINS[book.weaponType];
-    const applied=skin&&row?.selected?.[book.weaponType]===skin&&row?.collection?.[skin]?.category==='skin';
     return {id:book.id,name:book.name,tierRealm:book.tierRealm,
-      level:M.levelForExp(record.exp),refinement:M.refinementFor(record),skin:applied?skin:null};
+      level:M.levelForExp(record.exp),refinement:M.refinementFor(record),skin:selectedSkin(book,row?.selected,row?.collection)||null};
   });
   return {selected,weapons};
 }

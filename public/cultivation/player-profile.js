@@ -7,6 +7,7 @@ import './training-access-rules.js';
 import { resolvePlayerAvatar } from './profile-avatar.js';
 import { authenticatedMainFetch } from './data/project-repository.js';
 import './weapon-presentation.js';
+import './launch-weapon-skins.js';
 
 // Shared public-facing player card for ranking, friends and global chat.
 // Fetch only the selected users/{uid} document; never render email, friend code,
@@ -48,7 +49,7 @@ import './weapon-presentation.js';
       const w=weapons?.[index];
       if(!w)return '<div class="xpp-equip xpp-weapon-empty"><span>武器 '+(index+1)+'</span><strong class="xpp-empty">尚未裝備</strong></div>';
       const original=globalThis.QAWeaponPresentation?.art(w.id)||'';
-      const image=Object.hasOwn(SKIN_ART,w.skin)?SKIN_ART[w.skin]:original;
+      const image=globalThis.QALaunchWeaponSkins.allowsWeapon(w.skin,w.id)?SKIN_ART[w.skin]:original;
       const stars=Math.max(0,Math.min(10,Math.floor(number(w.refinement))));
       return '<div class="xpp-equip xpp-weapon"><div class="xpp-weapon-art">'+
         (image?'<img src="'+esc(image)+'" data-xpp-original="'+esc(original)+'" alt="" decoding="async">':'')+
