@@ -707,13 +707,13 @@ function wardrobeMarkup(data){
   const owned=Object.entries(data.collection||{}).filter(([id])=>Object.hasOwn(NAME,id));
   const selected=data.selected||{};
   return `<section class="launch-profile-collection launch-wardrobe" data-launch-profile>
-    <header class="launch-wardrobe-head"><h3>我的收藏</h3><span>${owned.filter(([,row])=>WARDROBE_GROUPS.some(([slot])=>slot===row.category)).length} 件</span></header>
+    <header class="launch-wardrobe-head"><h3>收藏</h3><span>${owned.filter(([,row])=>WARDROBE_GROUPS.some(([slot])=>slot===row.category)).length} 件</span></header>
     <nav class="launch-wardrobe-tabs" aria-label="幻化分類">${WARDROBE_GROUPS.map(([slot,label])=>button(label,'wardrobe-tab',slot,`aria-pressed="${wardrobeTab===slot}"`)).join('')}</nav>
     ${WARDROBE_GROUPS.map(([slot,label])=>{
       const ids=owned.filter(([,row])=>row.category===slot).map(([id])=>id);
       const item=(id)=>{
         const active=id?selected[slot]===id:!selected[slot];
-        const art=id?asset(...ART[id]):'<span class="launch-wardrobe-default" aria-hidden="true">◇</span>';
+        const art=id?asset(...ART[id]):'<span class="launch-wardrobe-default" aria-hidden="true"><i class="fa-solid fa-minus"></i></span>';
         return `<button type="button" class="launch-wardrobe-item" data-launch-wardrobe-slot="${slot}" data-launch-wardrobe-id="${id}" aria-pressed="${active}" ${active?'disabled':''}>
           <span class="launch-wardrobe-art">${art}${active?'<span class="launch-wardrobe-check" aria-hidden="true">✓</span>':''}</span>
           <strong>${id?escape(NAME[id]):'不展示'}</strong><small>${active?'使用中':id?'已收藏':'預設'}</small></button>`;
@@ -754,9 +754,11 @@ async function decorateProfile(root, uid, self, isCurrent, supplied=null, option
 
 let wardrobeSequence=0;
 function wardrobeHeader(){
-  return `<header class="launch-bar">${button('返回宗門','wardrobe-home','','class="launch-back"')}
-    <div class="launch-title-lockup"><h2>幻化</h2><span>外觀與收藏</span></div>
-    ${button('雲間坊市','wardrobe-store','','class="launch-wardrobe-store-link"')}</header>`;
+  return `<header class="qy-wardrobe-heading">
+    <button type="button" data-launch="wardrobe-home" class="qy-wardrobe-back" aria-label="返回宗門"><i class="fa-solid fa-angle-left" aria-hidden="true"></i><span>返回</span></button>
+    <h2 id="qy-wardrobe-title">幻化</h2>
+    <button type="button" data-launch="wardrobe-store" class="qy-wardrobe-shop"><i class="fa-solid fa-store" aria-hidden="true"></i><span>雲間坊市</span></button>
+    </header>`;
 }
 function renderWardrobe(){
   const root=$(WARDROBE);
@@ -770,7 +772,8 @@ function renderWardrobe(){
       <span class="launch-wardrobe-kicker">目前裝扮</span>
       <div class="xpp-avatar"><img data-xpp-avatar alt="玩家頭像" ${avatar?'src="'+escape(avatar)+'"':'hidden'}><i class="fa-solid fa-user" ${avatar?'hidden':''} aria-hidden="true"></i></div>
       <div class="xpp-identity"><h2>${escape(name)}</h2></div>
-      <small>裝扮不影響戰鬥屬性</small>
+      <dl class="qy-wardrobe-equipped">${WARDROBE_GROUPS.map(([slot,label])=>`<div><dt>${label}</dt><dd>${escape(NAME[selected[slot]]||'未使用')}</dd></div>`).join('')}</dl>
+      <small>外觀不影響戰鬥屬性</small>
     </section>${wardrobeMarkup(data)}</div>`;
   const portrait=root.querySelector('[data-xpp-avatar]');
   portrait?.addEventListener('error',()=>{portrait.hidden=true;portrait.nextElementSibling.hidden=false;},{once:true});

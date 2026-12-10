@@ -24,7 +24,7 @@ const html = `<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 ${earlyArt}
 <link rel="stylesheet" href="/styles/home-wireframe.css"><link rel="stylesheet" href="/styles/player-profile.css">
-<link rel="stylesheet" href="/styles/content-format.css"><link rel="stylesheet" href="/styles/launch-celebration.css"><style>
+<link rel="stylesheet" href="/styles/content-format.css"><link rel="stylesheet" href="/styles/launch-celebration.css"><link rel="stylesheet" href="/styles/wardrobe-page.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#172b22;color:ivory}body .hidden{display:none!important}
 main{height:100vh;overflow:auto}button{background:none} [hidden]{display:none!important}
 </style><body class="ui-cleanup xianxia-theme"><header class="app-corner-header">宗門標題<span data-launch-own-title hidden></span></header><main>
@@ -286,6 +286,14 @@ async function run(name, options = {}) {
     await page.evaluate(()=>window.openQingyunWardrobe());
     const profile=page.locator('#page-launch-wardrobe');
     await profile.locator('.launch-wardrobe').waitFor();
+    assert.equal(await profile.evaluate(el=>el.classList.contains('launch-page')),false);
+    assert.equal(await profile.locator('.launch-bar,.launch-title-lockup').count(),0);
+    assert.equal(await profile.locator('.qy-wardrobe-equipped>div').count(),3);
+    assert.equal(await profile.locator('.launch-wardrobe-preview').evaluate(el=>{
+      const expected=getComputedStyle(document.documentElement).getPropertyValue('--qy-surface').trim();
+      const probe=document.createElement('span');probe.style.backgroundColor=expected;document.body.append(probe);
+      const same=getComputedStyle(el).backgroundColor===getComputedStyle(probe).backgroundColor;probe.remove();return same;
+    }),true);
     assert.equal(await profile.getByRole('button',{name:'雲間坊市'}).count(),1);
     assert.equal(await profile.getByRole('button',{name:'返回宗門'}).count(),1);
     assert.equal(await profile.locator('.launch-wardrobe-group').count(),3);
@@ -344,7 +352,7 @@ async function run(name, options = {}) {
           if(!contains(rect,art)||!contains(rect,title)||!contains(rect,status)||art.bottom>title.top+tolerance||title.bottom>status.top+tolerance||img&&!contains(art,img))
             problems.push(card.dataset.launchWardrobeId||'default');
         }
-        return {problems,overflow:main.scrollWidth-main.clientWidth,header:root.querySelector('.launch-bar').getBoundingClientRect().top,mainTop:main.getBoundingClientRect().top};
+        return {problems,overflow:main.scrollWidth-main.clientWidth,header:root.querySelector('.qy-wardrobe-heading').getBoundingClientRect().top,mainTop:main.getBoundingClientRect().top};
       });
       assert.deepEqual(layout.problems,[],JSON.stringify(layout));
       assert.ok(layout.overflow<=1.5,JSON.stringify(layout));
