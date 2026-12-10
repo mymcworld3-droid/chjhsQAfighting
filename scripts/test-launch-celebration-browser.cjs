@@ -113,15 +113,16 @@ async function run(name, options = {}) {
     page.on('request',req=>{if(req.url().includes('/assets/launch-celebration/'))warmRequests.push(new URL(req.url()).pathname.split('/').at(-1));});
     // Cold cache: withhold the hero response, ensure the home is not revealed
     // before the actual image has decoded, then release the same request.
-    let releaseHero,heroRequested;
+    let releaseHero,heroRequested,heroContinued;
+    const continued=new Promise(resolve=>{heroContinued=resolve;});
     const held=new Promise(resolve=>{releaseHero=resolve;});
     const requested=new Promise(resolve=>{heroRequested=resolve;});
     const heroRoute='**/assets/launch-celebration/hero-landscape.webp';
-    await page.route(heroRoute,async route=>{heroRequested();await held;await route.continue();});
+    await page.route(heroRoute,async route=>{heroRequested();await held;await route.continue();heroContinued();});
     const navigation=page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
     await requested;await navigation;
     assert.equal(await page.locator('#page-home').isHidden(),true);
-    releaseHero();await page.unroute(heroRoute);
+    releaseHero();await continued;// Released route remains registered; future requests proceed immediately.
     await page.locator('[data-launch-entry][data-launch-phase=earning]').waitFor();
     const first=await page.evaluate(()=>window.__firstHomeArt);
     assert.equal(first.timedOut,false);

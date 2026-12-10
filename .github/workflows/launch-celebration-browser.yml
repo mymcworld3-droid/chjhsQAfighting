@@ -3,6 +3,9 @@ on:
   push:
     branches: [Online, main]
     paths:
+      - 'public/**'
+      - 'tests/helpers/sparring-flow-fixture.cjs'
+      - 'scripts/test-launch-production-browser.cjs'
       - 'public/index.html'
       - 'public/styles/home-wireframe.css'
       - 'public/styles/launch-celebration.css'
@@ -16,7 +19,7 @@ on:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
@@ -30,6 +33,11 @@ jobs:
       - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: node scripts/test-launch-celebration-browser.cjs ${{ matrix.engine }}
+        env:
+          LAUNCH_SCREENSHOT_DIR: artifacts/launch-celebration
+      - name: Production-identical full game startup and celebration acceptance
+        if: always()
+        run: node scripts/test-launch-production-browser.cjs ${{ matrix.engine }}
         env:
           LAUNCH_SCREENSHOT_DIR: artifacts/launch-celebration
       - uses: actions/upload-artifact@v4

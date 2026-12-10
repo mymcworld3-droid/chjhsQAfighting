@@ -1,0 +1,134 @@
+'use strict';
+// Release gate: exact stage.html and index.html bytes, every production stylesheet,
+// real main/bootstrap/navigation, real event API + isolated D1. No replacement
+// HTML, CSS, page switching, preloader, or client-side event implementations.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {createFixture}=require('../tests/helpers/sparring-flow-fixture.cjs');
+const Rules=require('../launch-celebration-rules.cjs'),Store=require('../launch-celebration-store.cjs');
+const {createHandler}=require('../launch-celebration-api.cjs').__test;
+const engine=process.argv[2]||'chromium';
+const publicDir=path.resolve(__dirname,'../public');
+const hero='/assets/launch-celebration/hero-landscape.webp';
+const out=process.env.LAUNCH_SCREENSHOT_DIR||'artifacts/launch-celebration';
+const sizes=[[1180,820],[390,844],[820,1180],[1280,720],[320,568],[780,430]];
+async function main(){
+  const now=Date.now(),config=Rules.draft({startDate:Rules.dateKey(now)}),env={LAUNCH_CELEBRATION_ENABLED:'1',NODE_ENV:'test'};
+  // The published event uses the real rule engine; the test clock is isolated.
+  const eventNow=config.startAt+1000;
+  let holdHero=false,releaseHero,heroRequested;
+  const f=await createFixture({productionHtml:true,
+    assetDelay:async url=>{if(holdHero&&url===hero){heroRequested?.();await new Promise(resolve=>{const previous=releaseHero;releaseHero=()=>{previous?.();resolve();};});}},
+    registerApi(app,{db,verifyToken}){
+      const opts={resolve:()=>({db,auth:{verifyIdToken:verifyToken}}),clock:()=>eventNow,env};
+      for(const action of ['status','collection'])app.get('/api/launch-celebration/'+action,createHandler(action,opts));
+      for(const action of ['admin','solo','redeem','appearance','profile','trial-start','trial-action'])app.post('/api/launch-celebration/'+action,createHandler(action,opts));
+    }
+  });
+  let browser,context;
+  try{
+    await Store.configRef(f.db).set({...config,publishedAt:config.startAt-1});
+    for(const uid of ['u1','u2']){
+      const ref=f.db.doc('users/'+uid),p=(await ref.get()).data();
+      await ref.set({...p,isAdmin:uid==='u2',storyProgressV1:{gender:'female'},stats:{...p.stats,totalScore:120,realmDungeonGateV1:{manualPromotion:true,highestScore:120}}});
+      await f.db.doc('tacticalManuals/'+uid).set({version:3,weaponIds:['sword-wind','body-rock'],books:{'sword-wind':{exp:1080},'body-rock':{exp:1080}}});
+    }
+    await new Promise(resolve=>f.server.listen(0,'127.0.0.1',resolve));
+    const base='http://127.0.0.1:'+f.server.address().port;
+    for(const [url,file] of [['/','stage.html'],['/app.html','index.html']]){
+      const res=await fetch(base+url);assert.equal(res.status,200);
+      assert.deepEqual(Buffer.from(await res.arrayBuffer()),fs.readFileSync(path.join(publicDir,file)),file+' must be byte-identical');
+    }
+    browser=await require('playwright')[engine].launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox']}:{})});
+    fs.mkdirSync(out,{recursive:true});
+    for(const uid of ['u1','u2']){
+      context=await browser.newContext({viewport:{width:1180,height:820},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+      // Only identity SDK is replaced. Allow the actual production CDN assets;
+      // no external database, auth, AI or other production network requests.
+      await context.route('**/*',async route=>{
+        const url=new URL(route.request().url());
+        if(url.origin===base)return route.continue();
+        const sdk=/^\/firebasejs\/10\.7\.1\/firebase-(app|auth|firestore)\.js$/.exec(url.pathname);
+        if(url.hostname==='www.gstatic.com'&&sdk){
+          const response=await context.request.get(base+'/test-sdk/'+sdk[1]+'.js');
+          return route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:await response.body()});
+        }
+        if(['cdn.tailwindcss.com','cdn.jsdelivr.net','cdnjs.cloudflare.com','fonts.googleapis.com','fonts.gstatic.com'].includes(url.hostname)&&route.request().method()==='GET')return route.continue();
+        return route.abort();
+      });
+      const page=await context.newPage(),errors=[],loads=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      page.on('response',response=>{if(response.url().startsWith(base)&&response.status()>=400&&/\.(webp|png|css|js)(\?|$)/.test(response.url()))loads.push(response.url()+' '+response.status());});
+      await page.addInitScript(()=>{
+        if(location.pathname!=='/app.html')return;
+        const seen={first:null,curtain:false};
+        window.__productionHomeAudit=seen;
+        window.addEventListener('xiuxian:startup-cloud-transition-completed',()=>{seen.curtain=true;});
+        const observer=new MutationObserver(()=>{
+          const home=document.querySelector('#page-home.active-page:not(.hidden)');
+          if(!home||seen.first)return;
+          seen.first={images:[...home.querySelectorAll('.home-action-art')].map(img=>({src:img.getAttribute('src'),complete:img.complete,width:img.naturalWidth,decoded:window.QAHomeEntryArt?.has(img.getAttribute('src'))===true})),heroReady:window.QAHomeEntryArt?.has('/assets/launch-celebration/hero-landscape.webp')===true};
+          observer.disconnect();
+        });
+        observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+      });
+      // Real HTTP delay, not a mock image or a Playwright route/unroute race.
+      holdHero=true;
+      const requested=new Promise(resolve=>{heroRequested=resolve;});
+      const nav=page.goto(base+'/?testUser='+uid,{waitUntil:'commit'});
+      await nav;
+      let timer;
+      try{await Promise.race([requested,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('production hero was not requested before home')),30000);})]);}
+      finally{clearTimeout(timer);}
+      const frame=page.frameLocator('#game-frame');
+      try{assert.equal(await frame.locator('#page-home.active-page:not(.hidden)').count(),0,'home revealed before image response');}
+      finally{holdHero=false;releaseHero?.();releaseHero=null;}
+      await frame.locator('#page-home.active-page:not(.hidden)').waitFor({timeout:90000});
+      await frame.locator('#game-startup-gate').waitFor({state:'detached',timeout:90000});
+      await frame.locator('body').evaluate(async body=>{await body.ownerDocument.fonts.ready;});
+      const audit=await frame.locator('body').evaluate(body=>body.ownerDocument.defaultView.__productionHomeAudit);
+      assert.equal(audit.first.heroReady,true,JSON.stringify(audit));
+      assert.equal(audit.first.images.length,4);
+      assert.ok(audit.first.images.every(i=>i.complete&&i.width>0&&i.decoded),JSON.stringify(audit));
+      for(const [width,height] of sizes){
+        await page.setViewportSize({width,height});
+        const entry=frame.locator('[data-launch-entry]');
+        await entry.waitFor();
+        const layers=frame.locator('#page-home .home-action-art');
+        assert.equal(await layers.count(),4);
+        const paint=await layers.evaluateAll(imgs=>imgs.map(img=>{
+          const style=getComputedStyle(img),r=img.getBoundingClientRect(),p=img.parentElement.getBoundingClientRect();
+          return {src:img.currentSrc,ready:img.complete&&img.naturalWidth>0,visible:style.display!=='none'&&style.visibility==='visible'&&Number(style.opacity)>0,position:style.position,w:r.width,h:r.height,pw:p.width,ph:p.height};
+        }));
+        assert.ok(paint.every(p=>p.ready&&p.visible&&p.position==='absolute'&&p.w>0&&p.h>0&&Math.abs(p.w-p.pw)<=4&&Math.abs(p.h-p.ph)<=4),JSON.stringify(paint));
+        await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-home-'+width+'x'+height+'.png'),animations:'disabled'});
+      }
+      await page.setViewportSize({width:1180,height:820});
+      const entry=frame.locator('[data-launch-entry]');
+      await entry.click();
+      const center=frame.locator('#page-launch-celebration.active-page');
+      await center.locator('.launch-overview').waitFor({timeout:30000});
+      assert.equal(await center.locator('.launch-activity-nav button').count(),7);
+      assert.equal(await frame.locator('#bottom-nav').isHidden(),true);
+      assert.equal(await frame.locator('.app-corner-header').isHidden(),true);
+      await center.locator('.launch-overview img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+      await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-celebration.png'),animations:'disabled'});
+      await center.getByRole('button',{name:'前往開山寶閣'}).click();
+      const shop=frame.locator('#page-launch-shop.active-page');
+      await shop.locator('.launch-featured').waitFor();
+      await shop.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+      if(uid==='u2')assert.ok(await shop.locator('[data-launch="buy"]').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>n.disabled)));
+      await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-shop.png'),animations:'disabled'});
+      await shop.getByRole('button',{name:'返回慶典',exact:true}).click();
+      await center.getByRole('button',{name:'返回宗門',exact:true}).click();
+      await frame.locator('#page-home.active-page').waitFor();
+      assert.equal(await frame.locator('#bottom-nav').isVisible(),true);
+      assert.equal(await frame.locator('.app-corner-header').isVisible(),true);
+      assert.deepEqual(loads,[],'production asset responses');
+      assert.deepEqual(errors,[],'uncaught production browser errors');
+      if(uid==='u2')assert.equal((await Store.playerRef(f.db,uid).get()).exists,false,'admin preview must not create event progress');
+      await context.close();context=null;
+      console.log(engine+' '+uid+': byte-identical production startup, first home, six sizes, festival and shop passed');
+    }
+  }finally{holdHero=false;releaseHero?.();if(context)await context.close();if(browser)await browser.close();await f.close();}
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});
