@@ -33,7 +33,7 @@ test('attack range outlines, selected target frames and danger hints paint below
   const underEffect=draw.indexOf("if(scene)this.drawEffect(scene,progress,false);");
   assert.ok(underEffect>0&&underEffect<actorStart,
     'under-sprite effect pass is retained');
-  assert.ok(draw.indexOf('const drawn=a.bot?this.sprite(',actorDraw)>actorDraw,
+  assert.ok(draw.indexOf("const drawn=customDrawn|| (a.bot?this.sprite('monsters',",actorDraw)>actorDraw&&draw.indexOf("const customDrawn=ancestralArt",actorDraw)>actorDraw&&draw.indexOf("const customDrawn=ancestralArt",actorDraw)<actorEnd,
     'hero and beast atlas sprites still paint after all range frames');
   assert.ok(draw.indexOf("c.strokeText(hpText",actorDraw)>actorDraw,
     'HP labels still paint after all range frames');

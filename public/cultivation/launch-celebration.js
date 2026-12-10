@@ -696,7 +696,7 @@ document.addEventListener('submit',event=>{
 // Start on the real home without waiting for the status API, including admin
 // preview and a temporarily unavailable event server. Never run during login.
 const onHome = force => {
-  if(currentId()==='page-home')queueArt('overview');
+  if(currentId()==='page-home'){queueArt('overview');void window.preloadTacticalBattle?.({ancestral:true});}
   void refresh(force).then(showBalanceOnHome);
 };
 function warmOnIntent(event) {
@@ -716,12 +716,13 @@ window.addEventListener('xiuxian:user-data-ready',()=>{
   Promise.resolve(window.QAHomeEntryArt?.ready).then(()=>queueArt('overview'));
   onHome(false);
 });
+window.addEventListener('xiuxian:features-ready',()=>{if(getMainUser()?.uid)void window.preloadTacticalBattle?.({ancestral:true});});
 window.addEventListener('xiuxian:sparring-auth-changed',()=>onHome(false));
 window.addEventListener('xiuxian:page-switched',event=>{
   const page=event.detail?.pageId;
   if (preview && ![CENTER,SHOP,TRIAL].includes(page)) preview=null;
   if (page==='page-home'||page==='page-gameplay') {startupArt=false;onHome(live(state));}
-  if ([CENTER,SHOP,TRIAL].includes(page)) queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);
+  if ([CENTER,SHOP,TRIAL].includes(page)){queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);void window.preloadTacticalBattle?.({ancestral:true});}
   if (page==='page-training') updateCollection();
   if (page==='page-admin'&&$('page-admin')?.dataset.adminArea==='launch') void loadAdmin();
 });

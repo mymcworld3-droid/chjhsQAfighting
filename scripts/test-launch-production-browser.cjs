@@ -125,6 +125,14 @@ async function main(){
       await center.getByRole('button',{name:'開山試煉',exact:true}).click();
       await center.getByRole('button',{name:'進入青雲祖庭'}).click();
       const trial=frame.locator('#page-launch-trial.active-page');
+      const warm=await frame.locator('body').evaluate(async body=>{
+        const win=body.ownerDocument.defaultView;
+        const [styles,sprites]=await win.preloadTacticalBattle({ancestral:true});
+        return {styles,sprites,script:typeof win.openTacticalCombat,root:body.querySelector('#tactical-combat')?.hidden??true};
+      });
+      assert.equal(warm.script,'function');assert.equal(warm.root,true);
+      assert.ok(warm.styles.every(Boolean),JSON.stringify(warm));
+      assert.ok(warm.sprites.every(x=>x.ok)&&warm.sprites.some(x=>x.id==='ancestor-idle'),JSON.stringify(warm));
       const beforePlayer=(await f.db.doc('users/'+uid).get()).data();
       const beforeManual=(await f.db.doc('tacticalManuals/'+uid).get()).data();
       const beforePointer=(await f.db.doc('tacticalBattlePlayers/'+uid).get()).data();
@@ -132,12 +140,17 @@ async function main(){
       const battle=frame.locator('#tactical-combat:not([hidden])');
       await battle.locator('canvas').waitFor({timeout:30000});
       await battle.locator('[data-end]').waitFor();
-      // A real room uses the normal bestiary acknowledgement, not a fake UI.
-      for(let i=0;i<3;i++){
-        const ack=battle.locator('[data-intro-ack]');
-        if(!await ack.isVisible())break;
-        await ack.click();await page.waitForTimeout(250);
+      // Wait for the real intro camera, then acknowledge any actual bestiary
+      // overlay. Enabled wheel buttons alone do not mean the overlay is gone.
+      await frame.locator('#tactical-combat:not([data-dungeon-camera])').waitFor({timeout:30000});
+      for(let i=0;i<8;i++){
+        const modal=battle.locator('[data-modal]:not([hidden])');
+        const ack=modal.locator('[data-intro-ack]');
+        if(await ack.isVisible()){await ack.click();await page.waitForTimeout(300);continue;}
+        if(await modal.isVisible())throw Error('Unexpected battle overlay: '+await modal.innerText());
+        break;
       }
+      await battle.locator('[data-modal]').waitFor({state:'hidden',timeout:20000});
       await battle.locator('[data-end]:enabled').waitFor({timeout:20000});
       assert.match(await battle.locator('[data-actors]').innerText(),/祖庭領主.*祖庭劍靈/s);
       assert.equal(await trial.locator('.launch-board').count(),0);

@@ -130,7 +130,7 @@ async function enter(difficulty){
   if(!requireActivity('weapon-dungeon')||!d||!canEnter(d,tier))return;
   const account=getMainUser()?.uid,token=++serial;loading=true;panel.setAttribute('data-wd-entering','true');paint('正在進入秘境…');
   try{
-    const battle=await import('./tactical-combat.js?v=20261125-weapon-lord-cleared-v1');
+    const battle=await import('./tactical-combat.js?v=20261210-ancestral-preload-result');
     if(serial!==token||getMainUser()?.uid!==account)return;
     loading=false;hidePanel(false);
     await battle.openTacticalCombat('weapon-dungeon',{dungeonId:d.id,difficulty,...(isResume(d,difficulty)&&data.active.roomId?{resumeRoomId:data.active.roomId}:{})});
@@ -236,7 +236,7 @@ async function quickResume(){
   try{
     const fresh=await refreshAtlasTickets();
     if(!fresh||getMainUser()?.uid!==active.account||atlasActive?.roomId!==active.roomId){window.showToast?.('續戰狀態已更新，請重新選擇');return;}
-    const battle=await import('./tactical-combat.js?v=20261125-weapon-lord-cleared-v1');
+    const battle=await import('./tactical-combat.js?v=20261210-ancestral-preload-result');
     if(atlasActive?.roomId!==active.roomId||getMainUser()?.uid!==active.account)return;
     await battle.openTacticalCombat('weapon-dungeon',{dungeonId:active.dungeonId,difficulty:active.difficulty,resumeRoomId:active.roomId});
   }catch(error){window.showToast?.(error.message||'續戰暫時無法開啟');}
@@ -324,6 +324,7 @@ function preloadDetailArt(state,d){
 function preloadWeaponDungeons(){
   if(!getMainUser()?.uid||!unlocked('weapon-dungeon'))return Promise.resolve(null);
   void preloadAtlasArt();
+  void window.preloadTacticalBattle?.();
   return refreshAtlasTickets();
 }
 function expeditionRouteMarkup(){

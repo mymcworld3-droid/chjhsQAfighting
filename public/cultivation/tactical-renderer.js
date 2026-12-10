@@ -47,6 +47,28 @@ const GUARDIAN_FRAME_SIZE=160; // three columns: intact, damaged, collapsed
 const SOURCES={ground:'/assets/world-map/ai/ground-atlas.webp',props:'/assets/world-map/ai/props-atlas.webp',
   monsters:'/assets/world-map/ai/creatures-atlas.webp','ancestor-idle':'/assets/launch-celebration/guardian-idle.webp','ancestor-windup':'/assets/launch-celebration/guardian-windup.webp','ancestor-attack':'/assets/launch-celebration/guardian-attack.webp',male:'/assets/world-map/players/player-male.webp',female:'/assets/world-map/players/player-female.webp'};
 
+const spriteWarmCache=new Map(),spriteWarmPending=new Map();
+function warmSprite(id){
+  const url=SOURCES[id];if(!url||typeof Image!=='function')return Promise.resolve(false);
+  if(spriteWarmCache.has(url))return Promise.resolve(true);
+  if(spriteWarmPending.has(url))return spriteWarmPending.get(url);
+  const job=new Promise(resolve=>{
+    const img=new Image();let done=false;
+    const finish=ok=>{if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;if(ok)spriteWarmCache.set(url,img);resolve(ok);};
+    const timer=setTimeout(()=>finish(false),4000);
+    const decode=()=>Promise.resolve().then(()=>img.decode?.()).then(()=>finish(img.naturalWidth>0),()=>finish(false));
+    img.decoding='async';img.fetchPriority='low';img.onload=decode;img.onerror=()=>finish(false);img.src=url;
+    if(img.complete&&img.naturalWidth)decode();
+  }).finally(()=>spriteWarmPending.delete(url));
+  spriteWarmPending.set(url,job);return job;
+}
+export async function preloadTacticalSprites({ancestral=false,genders=[]}={}){
+  const ids=[...new Set(['ground','props','monsters',...genders.map(g=>g==='female'?'female':'male'),...(ancestral?['ancestor-idle','ancestor-windup','ancestor-attack']:[])])];
+  let cursor=0;const result=[];
+  await Promise.all(Array.from({length:2},async()=>{while(cursor<ids.length){const id=ids[cursor++];result.push({id,ok:await warmSprite(id)});}}));
+  return result;
+}
+
 export class TacticalRenderer{
   constructor(canvas,onSelect,onActivity=()=>{},onInspect=()=>{},onSealPeek=()=>{},assetRoot=''){
     this.assetRoot=assetRoot;this.canvas=canvas;this.ctx=canvas.getContext('2d');this.onSelect=onSelect;this.onActivity=onActivity;this.onInspect=onInspect;this.onSealPeek=onSealPeek;this.images={};this.frame=0;this.gestureFrame=0;this.ambientTimer=null;this.ambience=null;this.ambienceLayer=null;this.stageKey=null;this.destroyed=false;this.paused=false;this.range=[];this.threatPlan=null;this.targetPlan=null;this.hoverSelection=null;this.hoverPlan=null;this.compassMarkers=[];this.focusBeastIndex=0;this.queue=[];this.scene=null;this.focusAuras=new Map();this.heldAt=null;this.camera=Camera.create();this.touches=new Map();this.dragging=false;this.suppressClickUntil=0;this.pinch=null;this.hoverUid=null;this.inspectedUid=null;this.longPressTimer=null;this.longPressTriggered=false;this.sealRangePlan={seals:[]};this.sealRangeMode='all';this.sealRangeFocusId=null;this.sealTargetPlan={seals:[]};this.objectiveCues=[];this.meteorCraterScenes=[];
@@ -55,6 +77,7 @@ export class TacticalRenderer{
     // Only terrain and monsters are universal to every arena. Character
     // atlases are requested when their gender actually appears in a room.
     for(const id of ['ground','props','monsters']){
+      const cached=!this.assetRoot&&spriteWarmCache.get(SOURCES[id]);if(cached){this.images[id]=cached;continue;}
       const img=new Image();img.decoding='async';
       img.onload=()=>{if(!this.destroyed)this.requestDraw();};
       img.onerror=()=>{if(!this.destroyed)this.requestDraw();};
@@ -293,6 +316,7 @@ export class TacticalRenderer{
     if(state?.launchDungeon)for(const pose of ['idle','windup','attack'])genders.add('ancestor-'+pose);
     for(const id of genders){
       if(this.images[id]||this.destroyed)continue;
+      const cached=!this.assetRoot&&spriteWarmCache.get(SOURCES[id]);if(cached){this.images[id]=cached;continue;}
       const img=new Image();img.decoding='async';
       img.onload=()=>{if(!this.destroyed)this.requestDraw();};
       img.onerror=()=>{if(!this.destroyed)this.requestDraw();};
@@ -1277,7 +1301,8 @@ export class TacticalRenderer{
       const ancestralBoss=s.launchDungeon&&a.weaponDungeonLord;
       const ancestralPose=activeScenes.some(scene=>scene.actor===a.uid&&['cast','attack','monster-attack'].includes(scene.kind))?'attack':a.intent?.kind==='attack'?'windup':'idle';
       const ancestralArt=ancestralBoss?this.images['ancestor-'+ancestralPose]:null;
-      const drawn=(ancestralArt?.complete&&ancestralArt.naturalWidth?this.sprite('ancestor-'+ancestralPose,0,0,ancestralArt.naturalWidth,ancestralArt.naturalHeight,actorPx-sw/2,actorPy-sh*.7,sw,sh):false)|| (a.bot?this.sprite('monsters',a.species%5*128,Math.floor(a.species/5)*128,128,128,actorPx-sw/2,actorPy-sh*.7,sw,sh):
+      const customDrawn=ancestralArt?.complete&&ancestralArt.naturalWidth?this.sprite('ancestor-'+ancestralPose,0,0,ancestralArt.naturalWidth,ancestralArt.naturalHeight,actorPx-sw/2,actorPy-sh*.7,sw,sh):false;
+      const drawn=customDrawn|| (a.bot?this.sprite('monsters',a.species%5*128,Math.floor(a.species/5)*128,128,128,actorPx-sw/2,actorPy-sh*.7,sw,sh):
         this.sprite(a.gender,0,0,112,112,actorPx-sw/2,actorPy-sh*.76,sw,sh));
       if(!drawn){c.fillStyle=enemy?'#c57a67':'#e5cc8a';c.beginPath();c.arc(actorPx,actorPy-cell*.12,cell*.24,0,Math.PI*2);c.fill();}
       if(a.shield){c.strokeStyle='#9adcf1';c.lineWidth=2;c.beginPath();c.arc(px,py-cell*.12,cell*.39,0,Math.PI*2);c.stroke();}

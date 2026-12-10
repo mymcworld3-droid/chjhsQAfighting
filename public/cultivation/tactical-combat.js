@@ -19,7 +19,7 @@ import {manualRoomExp,battleBreakthroughEstimate,renderBattleBreakthroughEstimat
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261206-stage5-near-death-v1';
 import './tactical-seal-targeting.js?v=20261119-seal-target-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261210-native-ancestral';
+import {TacticalRenderer,preloadTacticalSprites} from './tactical-renderer.js?v=20261210-native-ancestral-preload';
 import './tactical-impact-presentation.js?v=20261206-stage5-near-death-v1';
 import {EnemyDemo} from './tactical-enemy-demo.js?v=20261116-pve-v4';
 import {BeastInspector} from './tactical-beast-inspector.js?v=20261118-phase4-focus-v1';
@@ -552,10 +552,9 @@ function syncPvpSkillTabs(){
   moveSword.type='button';moveSword.dataset.action='sword-move';moveSword.textContent='移動飛劍';
   tabs.replaceChildren(move,...(actor.flyingSword?[moveSword]:[]),...buttons);tabs.dataset.loadoutKey=key;
 }
-function ensure(){
+function installTacticalStyles(){
   if(!document.getElementById('manual-training-celebration-style')){const link=document.createElement('link');link.id='manual-training-celebration-style';link.rel='stylesheet';link.href='/styles/manual-training-celebration.css?v=20261126-refinement-v1';document.head.append(link);}
-  if(root){keyboardGuard||=installTacticalKeyboardGuard(root);return;}
-  if(!document.getElementById('tactical-style')){const link=document.createElement('link');link.id='tactical-style';link.rel='stylesheet';link.href='/styles/tactical-combat.css?v=20261126-weapon-toast-v1';document.head.append(link);}
+  if(!document.getElementById('tactical-style')){const link=document.createElement('link');link.id='tactical-style';link.rel='stylesheet';link.href='/styles/tactical-combat.css?v=20261210-ancestral-preload-result';document.head.append(link);}
   if(!document.getElementById('tactical-manual-recap-style')){
     const link=document.createElement('link');link.id='tactical-manual-recap-style';link.rel='stylesheet';
     link.href='/styles/tactical-manual-recap.css?v=20261204-compact-recap';document.head.append(link);
@@ -597,6 +596,33 @@ function ensure(){
     document.head.append(link);
   }
   if(!document.getElementById('tactical-pair-style')){const link=document.createElement('link');link.id='tactical-pair-style';link.rel='stylesheet';link.href='/styles/tactical-question-pair.css?v=20261115-field-ink';document.head.append(link);}
+  if(!document.getElementById('qa-battle-shell-style')){const link=document.createElement('link');link.id='qa-battle-shell-style';link.rel='stylesheet';link.href='/styles/battle-shell.css?v=20261201-sparring-hud';document.head.append(link);}
+}
+const tacticalStyleIds=["manual-training-celebration-style","tactical-style","tactical-manual-recap-style","tactical-manual-xp-feedback-style","tactical-manual-anticipation-style","tactical-quarter-style","tactical-quarter-weapons-style","tactical-focus-effects-style","tactical-boss-presentation-style","tactical-beast-style","tactical-seal-inspector-style","tactical-pair-style","qa-battle-shell-style"];
+let styleReady;
+function preloadTacticalStyles(){
+  installTacticalStyles();
+  if(!styleReady)styleReady=Promise.all(tacticalStyleIds.map(id=>new Promise(resolve=>{
+    const link=document.getElementById(id);if(link?.sheet){resolve(true);return;}
+    let timer;const done=ok=>{clearTimeout(timer);link?.removeEventListener('load',loaded);link?.removeEventListener('error',failed);resolve(ok);};
+    const loaded=()=>done(true),failed=()=>done(false);
+    link?.addEventListener('load',loaded,{once:true});link?.addEventListener('error',failed,{once:true});
+    timer=setTimeout(failed,4500);
+  }))).then(results=>{if(results.some(ok=>!ok))styleReady=null;return results;});
+  return styleReady;
+}
+export function preloadTacticalBattle({ancestral=false,room=null}={}){
+  const account=getMainUser()?.uid;
+  if(!account)return Promise.resolve([]);
+  const hero=room?.actors?.find(a=>a.uid===account&&!a.bot);
+  const gender=hero?.gender||window.getCurrentUserData?.()?.storyProgressV1?.gender;
+  const images=preloadTacticalSprites({ancestral:ancestral||!!room?.launchDungeon,genders:room?.actors?.filter(a=>!a.bot).map(a=>a.gender)||[gender]});
+  const icons=hero?AssetWarmup.warmImages([...new Set([...(hero.manualWeaponIds||[]).filter(Boolean).map(id=>globalThis.QAWeaponPresentation?.art(id,{appearance:true})||bookArt(id)),...(hero.manualSkills||[]).map(id=>skillArt(Manuals.BY_SKILL[id]||id))])],{max:8}):Promise.resolve([]);
+  return Promise.all([preloadTacticalStyles(),images,icons]);
+}
+function ensure(){
+  installTacticalStyles();
+  if(root){keyboardGuard||=installTacticalKeyboardGuard(root);return;}
   root=document.createElement('section');root.id='tactical-combat';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','戰棋修行');
   root.innerHTML=`<header class="tc-top"><h1 data-title>問道試煉</h1><div class="tc-top-right"><span data-turn></span><button type="button" class="tc-loadout-toggle" data-loadout-toggle aria-expanded="false" hidden>配置</button><button type="button" data-close data-qy-nav-action="collapse" aria-label="收起戰場">收起</button></div><div class="tc-weapon-toast" data-weapon-toast role="status" aria-live="polite" aria-atomic="true" hidden></div></header>
     <div class="tc-loadout-popover" data-loadout-menu role="group" aria-label="戰場功法配置" hidden></div>
@@ -1671,25 +1697,25 @@ async function refreshManualRecap({force=false}={}){
     }
   }
 }
-function dungeonSettlementMarkup({info,result,win,drop,weaponDrop,celebrateFresh,dungeonCards,manualRecap,metrics,reason,confirmed}){
+function dungeonSettlementMarkup({info,result,win,drop,weaponDrop,celebrateFresh,dungeonCards,manualRecap,metrics,reason,confirmed,launch=false,practice=false}){
   const cleared=result?.cleared===true;
   const failed=result?.cleared===false||(!win&&confirmed);
   const outcome=cleared?'cleared':failed?'failed':'pending';
   const fresh=cleared&&celebrateFresh;
   const title=cleared?'秘境已破':failed?'整裝再戰':'結算待確認';
   const status=cleared?'通關':failed?'挑戰結束':'待確認';
-  const unlocked=cleared&&result.unlocked>info.difficulty?info.difficulty+1:null;
+  const unlocked=!launch&&cleared&&result.unlocked>info.difficulty?info.difficulty+1:null;
   const next=globalThis.QAWeaponDungeons?.DIFFICULTIES?.find(d=>d.index===unlocked);
   const newUnlock=next&&result.newlyUnlocked===unlocked;
   const tickets=Number.isSafeInteger(result?.tickets)&&result.tickets>=0?result.tickets:null;
   const retryAllowed=(cleared||failed)&&tickets!==0;
   const mark=cleared?'M5 12l4 4L19 6':failed?'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3z M12 7l-2 5 3 2-1 3':'M6 3h12M6 21h12M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4';
-  const explanation=cleared?(info.id==='vine-forest'?'已擊敗妖藤菁英，副本通關；剩餘妖藤與竹林靈狼不影響結算。':info.id==='beast-wilds'?'已擊敗萬獸險域領主，副本通關；剩餘守衛不影響結算。':'已擊敗石域領主，副本通關；剩餘守衛不影響結算。'):failed?(reason==='forfeit'?'已離開戰場。':'本次未能通關，調整武器與走位後再戰。'):'尚未確認通關紀錄，請返回秘境同步進度。';
+  const explanation=cleared?(launch?'已擊敗祖庭領主，開山試煉通關。':info.id==='vine-forest'?'已擊敗妖藤菁英，副本通關；剩餘妖藤與竹林靈狼不影響結算。':info.id==='beast-wilds'?'已擊敗萬獸險域領主，副本通關；剩餘守衛不影響結算。':'已擊敗石域領主，副本通關；剩餘守衛不影響結算。'):failed?(reason==='forfeit'?'已離開戰場。':'本次未能通關，調整武器與走位後再戰。'):'尚未確認通關紀錄，請返回秘境同步進度。';
   const unlock=next?'<div class="wd-result-unlock'+(fresh&&newUnlock?' is-new':'')+'" role="status"><i class="fa-solid fa-lock-open" aria-hidden="true"></i><span><small>'+(newUnlock?'首次解鎖':'已開放境界')+'</small><strong>'+esc(next.name)+'</strong></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div>':cleared&&info.difficulty===5?'<p class="wd-result-final">已完成最高難度 · 渡劫</p>':'';
   const refinement=drop?.duplicate&&Number.isInteger(drop.refinement)?`<div class="tc-refinement-result" role="status"><strong>${drop.refinement>drop.previousRefinement?'武器精煉成功':'武器已達滿星'}</strong>${globalThis.QAWeaponPresentation.refinementStars(drop,{previous:fresh?drop.previousRefinement:drop.refinement})}<small>${esc(drop.name)} · ${drop.refinement>drop.previousRefinement?'精煉 '+drop.previousRefinement+' → '+drop.refinement+' 星':'額外武器已保留'}</small></div>`:drop?.duplicate?'<p>重複武器已收入收藏。</p>':'';
-  const missingDrop=cleared&&!drop?'<p class="wd-result-no-drop">'+(info.id==='vine-forest'&&info.difficulty>=3?'目前此境界與低一階尚無弓系武器，仍保留通關進度及符合資格的既有獎勵。':'本次未掉落武器。')+'</p>':'';
+  const missingDrop=!launch&&cleared&&!drop?'<p class="wd-result-no-drop">'+(info.id==='vine-forest'&&info.difficulty>=3?'目前此境界與低一階尚無弓系武器，仍保留通關進度及符合資格的既有獎勵。':'本次未掉落武器。')+'</p>':'';
   const fallback=drop&&!weaponDrop?`<p class="tc-manual-loot">獲得 ${esc(drop.tierRealm)}武器：${esc(drop.name)}</p>`:'';
-  return `<div class="wd-result wd-result--${outcome}${fresh?' is-fresh':''}" data-wd-result="${outcome}"><header class="wd-result-hero"><div class="wd-result-crest" aria-hidden="true"><i></i><i></i><svg class="wd-result-glyph" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${mark}"/></svg></div><small>${esc(info.name)} · ${esc(info.realm)} · ${status}</small><h2>${title}</h2><p>${explanation}</p></header><div class="wd-result-body">${metrics}${unlock}${dungeonCards}${refinement}${missingDrop}${fallback}${manualRecap}</div><footer class="wd-result-actions"><small class="wd-result-ticket">${tickets===null?'副本券以伺服器最新資料為準':'結算時剩餘副本券 '+tickets+' 張'}</small><div><button type="button" data-weapon-dungeon-menu>返回武器副本</button><button type="button" class="tc-primary" data-weapon-dungeon-retry ${retryAllowed?'':'disabled'}>${tickets===0?'副本券不足':'再次挑戰'}</button></div><button type="button" class="wd-result-collapse" data-exit>收起</button></footer></div>`;
+  return `<div class="wd-result wd-result--${outcome}${fresh?' is-fresh':''}" data-wd-result="${outcome}"><header class="wd-result-hero"><div class="wd-result-crest" aria-hidden="true"><i></i><i></i><svg class="wd-result-glyph" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${mark}"/></svg></div><small>${esc(info.name)} · ${esc(info.realm)} · ${status}</small><h2>${title}</h2><p>${explanation}</p></header><div class="wd-result-body">${metrics}${unlock}${dungeonCards}${refinement}${missingDrop}${fallback}${manualRecap}</div><footer class="wd-result-actions"><small class="wd-result-ticket">${launch?(practice?'管理員唯讀試玩 · 不記錄、不發獎勵':'開山試煉 · 不消耗副本券'):tickets===null?'副本券以伺服器最新資料為準':'結算時剩餘副本券 '+tickets+' 張'}</small><div><button type="button" data-weapon-dungeon-menu>${launch?'返回開山試煉':'返回武器副本'}</button><button type="button" class="tc-primary" data-weapon-dungeon-retry ${retryAllowed?'':'disabled'}>${tickets===0?'副本券不足':'再次挑戰'}</button></div><button type="button" class="wd-result-collapse" data-exit>收起</button></footer></div>`;
 }
 async function retryWeaponDungeon(){
   if(busy||state?.status!=='finished'||!state.weaponDungeon)return;
@@ -1741,9 +1767,17 @@ function resultDialog(){
   if(celebrateFresh)freshRewardReceipt='';
   if(state.launchDungeon){
     const result=state.launchDungeonResult,practice=isLaunchPractice();
-    const cleared=practice?win:result?.cleared===true;
-    const text=practice?'管理員唯讀試玩，不記錄、不發獎勵。':result?.seals?`獲得開山令印 ×${result.seals}`:result?.weaponGranted?'青雲開山劍已收入武器庫。':cleared?'本次沒有額外令印。':'未通關，不發放令印。';
-    showModal(`<div class="wd-result wd-result--${cleared?'cleared':'failed'}" data-wd-result="${cleared?'cleared':'failed'}"><header class="wd-result-hero"><small>青雲祖庭 · 金丹${practice?' · 試玩':''}</small><h2>${cleared?'秘境已破':'整裝再戰'}</h2><p>${esc(text)}</p></header><div class="wd-result-body">${globalThis.QABattlePresentation.resultMetrics(me,globalThis.QAQuestionPresentation)}</div><footer class="wd-result-actions"><div><button type="button" data-weapon-dungeon-menu>返回開山試煉</button><button type="button" class="tc-primary" data-weapon-dungeon-retry>再次挑戰</button></div></footer></div>`,{dungeonResult:true});return;
+    const confirmed=practice||state.rewarded?.includes(uid)===true;
+    const settled=practice?{cleared:win}:result;
+    const seals=!practice&&result?.cleared===true&&Number.isSafeInteger(result.seals)&&result.seals>0?result.seals:0;
+    const cards=practice?'<p class="wd-result-no-drop">本次為唯讀試玩，不發放獎勵。</p>':
+      settled?.cleared===true?('<section class="wd-launch-reward"><h3>通關獎勵</h3>'+ 
+        (seals?'<div class="wd-launch-reward-item"><img src="/assets/launch-celebration/seal-mark.webp" alt=""><div><strong>開山令印</strong><small>已發放至慶典</small></div><b>× '+seals+'</b></div>':
+        result?.weaponGranted?'<div class="wd-launch-reward-item"><img src="/assets/launch-celebration/founder-sword-icon.webp" alt=""><div><strong>青雲開山劍</strong><small>已收入武器庫</small></div><b>× 1</b></div>':
+        '<p class="wd-result-no-drop">本次沒有額外令印。</p>')+'</section>'):
+      settled?.cleared===false?'<p class="wd-result-no-drop">未通關，不發放令印。</p>':'';
+    showModal(dungeonSettlementMarkup({info:{...state.weaponDungeon,name:'青雲祖庭'},result:settled,win,celebrateFresh:celebrateFresh&&!practice,
+      dungeonCards:cards,manualRecap:'',metrics:globalThis.QABattlePresentation.resultMetrics(me,globalThis.QAQuestionPresentation),reason:state.finishReason,confirmed,launch:true,practice}),{dungeonResult:true});return;
   }
   if(state.weaponDungeon){
     const info=state.weaponDungeon,result=state.weaponDungeonResult;
@@ -2610,6 +2644,8 @@ async function enterTrial(e,account){
     const result=await prepared;if(!valid(e,account))return;
     if(result.error)throw result.error;
     const next=result.value.state;
+    // Keep the existing portal in front until the shared first-frame resources are ready (bounded).
+    if(isDungeonChannel()){await Promise.race([preloadTacticalBattle({room:next}),new Promise(resolve=>setTimeout(resolve,4500))]);if(!valid(e,account))return;}
     dungeonCameraOpening=isDungeonChannel()&&newDungeonCamera(next,account);
     root.hidden=false;accept(next,++op);
     if(dungeonCameraOpening){
@@ -2724,6 +2760,7 @@ function close(){
   else if(battleChannel==='weapon-dungeon')window.dispatchEvent(new CustomEvent('xiuxian:weapon-dungeon-closed'));
 }
 window.openTacticalCombat=open;
+window.preloadTacticalBattle=preloadTacticalBattle;
 window.startQuizFlow=()=>open('pve');
 window.startBattleMatchmaking=()=>open('pvp');
 window.joinBattleRoomV2=code=>{void open('pvp').then(()=>{if(valid(epoch,uid))void start(String(code||''));});};
