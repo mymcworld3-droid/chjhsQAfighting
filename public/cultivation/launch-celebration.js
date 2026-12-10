@@ -359,7 +359,7 @@ function productCard(item, state) {
     <div class="launch-treasure-info"><span class="launch-treasure-kicker">開山至寶</span><h3>${escape(item.name)}</h3>
       <p class="launch-treasure-lore">一劍開山，萬道歸宗。</p><p>開服首鑄 · 可提前收藏，化神境解鎖裝備</p>
       <div class="launch-treasure-attributes"><span>攻擊 <b>+220</b></span><span>生命 <b>+100</b></span></div>
-      <div class="launch-treasure-meta">${limit}<a href="/skill-simulator.html?launch=1&amp;skill=qingyun-cut-cloud" target="_blank" rel="noopener">查看技能 ›</a></div>${purchase}
+      <div class="launch-treasure-meta">${limit}</div>${purchase}
     </div></article>`;
   return `<article class="launch-product launch-vault-slot" data-shop-state="${status}" data-kind="${item.category}">
     <div class="launch-vault-visual">${artwork}<span class="launch-vault-kind">${SHOP_KIND[item.category]}</span>
@@ -496,6 +496,12 @@ async function openPreview(phase) {
 }
 
 async function perform(action, value) {
+  if(action==='wardrobe'){
+    const uid=getMainUser()?.uid;
+    if(uid&&typeof window.openPlayerProfileByUid==='function')void window.openPlayerProfileByUid(uid);
+    else window.showToast?.('個人裝扮尚未就緒，請稍後再試。');
+    return;
+  }
   if (action==='preview-phase') { if (preview?.view.phase!==value) await openPreview(value); return; }
   if (action==='preview-close'||(action==='home'&&preview)) { const exit=preview?.origin||'page-home';preview=null;clearTimeout(guardianTimer);guardianStrike=null;show(exit);return; }
   if (action==='home') { show('page-home'); return; }
@@ -598,73 +604,101 @@ function showBalanceOnHome() {
   }
 }
 
+let appearanceBusy=false;
 async function changeAppearance(slot, id) {
   const uid=getMainUser()?.uid;
+  if(!uid||appearanceBusy)return false;
+  appearanceBusy=true;
   try {
     const data=await api('appearance',{slot,id:id||null});
-    if (getMainUser()?.uid!==uid) return;
-    collection=data.collection;selected=data.selected;
+    if(getMainUser()?.uid!==uid)return false;
+    collection=data.collection||{};selected=data.selected||{};
+    if(state){state.collection=collection;state.selected=selected;}
+    if(preview?.uid===uid){preview.view.collection=collection;preview.view.selected=selected;}
     window.dispatchEvent(new Event('xiuxian:celebration-appearance'));
     window.showToast?.('外觀已更新');
-  } catch(error){window.showToast?.(error.message);}
+    return true;
+  } catch(error){window.showToast?.(error.message);return false;}
+  finally{appearanceBusy=false;}
 }
-function skinControl(type) {
-  const id=SKINS[type];
-  if (!collection[id]) return '';
+function skinControl(book) {
+  const type=book?.weaponType,id=SKINS[type];
+  if(!id||!collection[id])return '';
   const equipped=selected[type]===id;
-  const [file,fallback]=ART[id];
-  return `<details class="launch-appearance"><summary>外觀</summary><div>${asset(file,fallback,NAME[id])}
-    <div><strong>${NAME[id]}</strong><p>${equipped?'目前已裝備':'已收藏'} · 外觀及技能視覺</p>
-    <button type="button" data-launch-slot="${type}" data-launch-skin="${equipped?'':id}">${equipped?'恢復原始外觀':'裝備此外觀'}</button>
-    <a href="/skill-simulator.html?skin=${type}" target="_blank" rel="noopener">預覽特效</a></div></div></details>`;
+  const original=window.QAWeaponPresentation?.art(book.id,{appearance:false})||'';
+  const tile=(value,name,art,active,limited)=>`<button type="button" class="launch-skin-tile" data-launch-slot="${type}" data-launch-skin="${value}" aria-pressed="${active}" ${active?'disabled':''}>
+    <span class="launch-skin-art">${art||'<span aria-hidden="true">◇</span>'}${active?'<i aria-hidden="true" class="launch-skin-check">✓</i>':''}</span>
+    <strong>${escape(name)}</strong><small>${active?'已應用':limited?'開服限定':'原始外觀'}</small>
+  </button>`;
+  return `<section class="launch-appearance launch-skin-picker" aria-label="武器外觀">
+    <div class="launch-skin-heading"><h4>武器外觀</h4><small>同類武器共用 · 不影響屬性</small></div>
+    <div class="launch-skin-options" role="group" aria-label="選擇武器外觀">
+      ${tile('','原始外觀',asset('',original),!equipped,false)}
+      ${tile(id,NAME[id],asset(...ART[id]),equipped,true)}
+    </div></section>`;
 }
 
-const profileSelect = (slot,label,owned,chosen) => owned.length?`<label>${label}<select data-launch-slot="${slot}">
-  <option value="">原始設定</option>${owned.map(id=>`<option value="${id}" ${chosen===id?'selected':''}>${NAME[id]}</option>`).join('')}</select></label>`:'';
+const WARDROBE_GROUPS=[['title','稱號'],['frame','頭像框'],['memento','紀念信物']];
+function wardrobeMarkup(data){
+  const owned=Object.entries(data.collection||{}).filter(([id])=>Object.hasOwn(NAME,id));
+  const selected=data.selected||{};
+  return `<section class="launch-profile-collection launch-wardrobe" data-launch-profile>
+    <header class="launch-wardrobe-head"><div><h3>個人裝扮</h3><p>已收藏的裝扮可隨時更換，不影響戰鬥屬性。</p></div><span>${owned.filter(([,row])=>WARDROBE_GROUPS.some(([slot])=>slot===row.category)).length} 件收藏</span></header>
+    ${WARDROBE_GROUPS.map(([slot,label])=>{
+      const ids=owned.filter(([,row])=>row.category===slot).map(([id])=>id);
+      const item=(id)=>{
+        const active=id?selected[slot]===id:!selected[slot];
+        const art=id?asset(...ART[id]):'<span class="launch-wardrobe-default" aria-hidden="true">◇</span>';
+        return `<button type="button" class="launch-wardrobe-item" data-launch-wardrobe-slot="${slot}" data-launch-wardrobe-id="${id}" aria-pressed="${active}" ${active?'disabled':''}>
+          <span class="launch-wardrobe-art">${art}${active?'<span class="launch-wardrobe-check" aria-hidden="true">✓</span>':''}</span>
+          <strong>${id?escape(NAME[id]):'不展示'}</strong><small>${active?'使用中':id?'已收藏':'預設'}</small></button>`;
+      };
+      return `<section class="launch-wardrobe-group" data-wardrobe-group="${slot}"><h4>${label}</h4>${ids.length?`<div class="launch-wardrobe-grid" role="group" aria-label="${label}">${item('')}${ids.map(item).join('')}</div>`:'<p class="launch-wardrobe-empty">尚未取得收藏</p>'}</section>`;
+    }).join('')}
+    </section>`;
+}
 async function decorateProfile(root, uid, self, isCurrent) {
   const paint = data => {
     root.querySelector('.launch-profile-title')?.remove();
     root.querySelector('.launch-profile-frame')?.remove();
     root.querySelector('.launch-profile-memento')?.remove();
+    root.querySelector('[data-launch-profile]')?.remove();
+    if (data.selected?.title && NAME[data.selected.title]) {
+      const title=data.selected.title;
+      const label=document.createElement('p');label.className='launch-profile-title';
+      label.innerHTML=`${asset(...(ART[title]||[]))}<strong>${escape(NAME[title])}</strong>`;
+      root.querySelector('.xpp-identity')?.prepend(label);
+    }
     if(data.selected?.memento==='qingyun-founder-token'){
       const badge=document.createElement('p');badge.className='launch-profile-memento';
       badge.innerHTML=`${asset('founder-token.webp','','')}<strong>青雲開山令</strong>`;
       root.querySelector('.xpp-identity')?.append(badge);
     }
-    root.querySelector('[data-launch-profile]')?.remove();
-    if (data.selected?.title && NAME[data.selected.title]) {
-      const title = data.selected.title;
-      const label=document.createElement('p');label.className='launch-profile-title';
-      label.innerHTML=`${asset(...(ART[title] || []))}<strong>${escape(NAME[title])}</strong>`;
-      root.querySelector('.xpp-identity')?.prepend(label);
-    }
     const avatar=root.querySelector('[data-xpp-avatar]')?.parentElement;
     const hasFrame=data.selected?.frame===FRAME;
     avatar?.classList.toggle('launch-frame-holder',hasFrame);
-    if (avatar && hasFrame) avatar.insertAdjacentHTML('beforeend',`<span class="launch-profile-frame" aria-hidden="true">${asset('frame-first-light.png')}</span>`);
-    if (!self) return;
-    const entries=Object.entries(data.collection||{}).filter(([id])=>Object.hasOwn(NAME,id));
-    if (!entries.length) return;
-    const titles=entries.filter(([,row])=>row.category==='title').map(([id])=>id);
-    const frames=entries.filter(([,row])=>row.category==='frame').map(([id])=>id);
-    const mementos=entries.filter(([,row])=>row.category==='memento');
-    root.insertAdjacentHTML('beforeend',`<section class="launch-profile-collection" data-launch-profile><h3>開服收藏</h3>
-      ${profileSelect('title','稱號',titles,data.selected.title)}${profileSelect('frame','頭像框',frames,data.selected.frame)}${profileSelect('memento','紀念信物',mementos.map(([id])=>id),data.selected.memento)}
-      ${mementos.length?`<details><summary>收藏圖鑑</summary>${mementos.map(([id])=>`${asset(...ART[id],NAME[id])} <span>${NAME[id]}</span>`).join('')}</details>`:''}</section>`);
+    if(avatar&&hasFrame)avatar.insertAdjacentHTML('beforeend',`<span class="launch-profile-frame" aria-hidden="true">${asset('frame-first-light.png')}</span>`);
+    if(self)root.insertAdjacentHTML('beforeend',wardrobeMarkup(data));
   };
   try {
     const data=self?await api('collection'):await api('profile',{uid});
-    if (!isCurrent()) return;
-    if (self) { collection=data.collection;selected=data.selected; }
+    if(!isCurrent())return;
+    if(self){collection=data.collection||{};selected=data.selected||{};}
     paint(data);
-    if (self) root.onchange=async event=>{
-      const input=event.target.closest('select[data-launch-slot]');
-      if (!input) return;
-      input.disabled=true;
-      await changeAppearance(input.dataset.launchSlot,input.value);
-      if (isCurrent()) paint({collection,selected});
+    if(self)root.onclick=async event=>{
+      const control=event.target.closest('button[data-launch-wardrobe-slot]');
+      if(!control||control.disabled||appearanceBusy||getMainUser()?.uid!==uid||!isCurrent())return;
+      const wardrobe=root.querySelector('[data-launch-profile]');
+      if(!wardrobe?.contains(control))return;
+      const slot=control.dataset.launchWardrobeSlot,id=control.dataset.launchWardrobeId;
+      wardrobe.querySelectorAll('button').forEach(b=>b.disabled=true);
+      await changeAppearance(slot,id);
+      if(isCurrent()&&getMainUser()?.uid===uid){
+        paint({collection,selected});
+        [...root.querySelectorAll('[data-launch-wardrobe-slot]')].find(b=>b.dataset.launchWardrobeSlot===slot&&b.getAttribute('aria-pressed')==='true')?.focus();
+      }
     };
-  } catch (_) { /* Cosmetics have no bearing on opening a profile. */ }
+  }catch(_){/* Cosmetics cannot prevent viewing a profile. */}
 }
 
 function updateCollection() {
@@ -797,7 +831,9 @@ document.addEventListener('click',async event=>{
       if (getMainUser()?.uid!==uid || currentId()!==origin) return;
       if (state?.permanentUnlocked) {show(TRIAL);render();}
     }
-  } else if (target.hasAttribute('data-launch-skin')) void changeAppearance(target.dataset.launchSlot,target.dataset.launchSkin);
+  } else if (target.hasAttribute('data-launch-skin')) {
+    if(!target.disabled&&!appearanceBusy)void changeAppearance(target.dataset.launchSlot,target.dataset.launchSkin);
+  }
   else if (target.dataset.launch==='publish') void adminSubmit('publish');
   else if (target.dataset.launch==='admin-preview') void openPreview('earning');
   else void perform(target.dataset.launch,target.dataset.value||'');

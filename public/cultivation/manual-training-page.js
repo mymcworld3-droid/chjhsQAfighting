@@ -3,7 +3,7 @@ import './daily-meditation-rewards.js';
 import './bow-weapon-catalog.js';
 import './manual-rules.js?v=20261125-native-main-cultivation-v1';
 import {bookArt,skillArt} from './manual-art.js';
-import {renderManualHero} from './manual-hero-view.js?v=20261203-mastery-bonus-100';
+import {renderManualHero} from './manual-hero-view.js?v=20261210-appearance-picker';
 import {nextManualExpedition,renderManualExpedition} from './manual-expedition-guide.js';
 import {renderManualLoadout,selectSkillForSlot} from './manual-loadout-view.js?v=20261130-moonlit-armory-v2';
 import './contextual-asset-preloader.js';
@@ -132,7 +132,8 @@ function featuredHeroMarkup(){
   const view=renderManualHero(current,featuredBookId,{
     esc,bookArt,skillArt,label,totalExpForLevel:Catalog.totalExpForLevel,
     selectedSkillId,descriptionWithDamage:Catalog.descriptionWithDamage,
-    moveIdOf:id=>Catalog.BY_SKILL[id]?.moveId,equipped,attack
+    moveIdOf:id=>Catalog.BY_SKILL[id]?.moveId,equipped,attack,
+    skinMarkup:book=>trainingDialogOpen?(window.QALaunchCelebration?.skinControl(book)||''):''
   });
   if(view.bookId!==featuredBookId)selectedSkillId=null;
   featuredBookId=view.bookId;
@@ -196,8 +197,7 @@ function markup(){
       <span class="manual-training-screen-spacer" aria-hidden="true"></span>
     </header>
     <div class="manual-training-screen-body">${hero}
-      ${window.QALaunchCelebration?.skinControl(current.library.find(book=>book.id===featuredBookId)?.weaponType)||''}
-      ${expedition}
+       ${expedition}
       </div><div class="manual-toast" data-manual-dialog-status role="status" aria-live="polite"></div></section>`:hero;
   const cards=filterOwnedManuals(current,libraryFilter).map(book=>
     `<article class="manual-book ${book.school==='sword'?'is-sword':'is-body'} ${book.id===featuredBookId?'is-featured':''}"

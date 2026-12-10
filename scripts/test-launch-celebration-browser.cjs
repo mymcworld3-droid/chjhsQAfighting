@@ -289,12 +289,13 @@ async function run(name, options = {}) {
       await window.QALaunchCelebration.decorateProfile(profile,owner,true,()=>true);
     },uid);
     const profile=shop.locator('#launch-test-profile');
-    await profile.locator('select[data-launch-slot=title]').selectOption('qingyun-pioneer');
+    assert.equal(await profile.locator('.launch-wardrobe-group').count(),3);
+    assert.equal(await shop.locator('a[href*="skill-simulator"]').count(),0);
+    await profile.locator('[data-launch-wardrobe-slot=title][data-launch-wardrobe-id=qingyun-pioneer]').click();
     const title=profile.locator('.launch-profile-title');
     await title.getByText('青雲先行者').waitFor();
     assert.deepEqual(await decodedFiles(title.locator('img')),['title-pioneer.webp']);
-    const frame=profile.locator('select[data-launch-slot=frame]');
-    await frame.selectOption('qingyun-first-light');
+    await profile.locator('[data-launch-wardrobe-slot=frame][data-launch-wardrobe-id=qingyun-first-light]').click();
     const frameImage=profile.locator('.launch-profile-frame img');
     await frameImage.evaluate(img=>img.decode());
     const fit=await frameImage.evaluate(img=>{
@@ -310,9 +311,11 @@ async function run(name, options = {}) {
     assert.equal(fit.overflow,'visible');
     assert.ok(fit.frameWidth>fit.avatarWidth);
     assert.equal(fit.centerAlpha,0);
-    await frame.selectOption('');
+    await profile.locator('[data-launch-wardrobe-slot=frame][data-launch-wardrobe-id=""]').click();
     await profile.locator('.launch-profile-frame').waitFor({state:'detached'});
     assert.equal(await profile.locator('.xpp-avatar').evaluate(el=>getComputedStyle(el).overflow),'hidden');
+    assert.equal(await profile.locator('[data-launch-wardrobe-slot=frame][data-launch-wardrobe-id=""]').getAttribute('aria-pressed'),'true');
+    assert.equal(await profile.locator('select').count(),0);
     assert.deepEqual(await page.evaluate(async()=>{
       const {art}=window.QAWeaponPresentation;
       const urls=[art('sword-qingyun-founder'),art('sword-qingyun-founder',{detail:true})];

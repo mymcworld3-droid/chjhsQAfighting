@@ -20,7 +20,7 @@ void import('./cultivation/training-render-guard.js').catch(error => {
 void import('./cultivation/player-analytics-client.js?v=20261016-events1').catch(error => {
   console.warn('[Player Analytics] optional tracking module unavailable', error);
 });
-void import('./cultivation/launch-celebration.js?v=20261210-admin-shop').catch(error => console.warn('[Launch celebration]', error));
+void import('./cultivation/launch-celebration.js?v=20261210-wardrobe').catch(error => console.warn('[Launch celebration]', error));
 void import('./cultivation/game-issue-report.js').catch(error => console.warn('[Game issue report]', error));
 void import('./cultivation/quiz-scope-exclusion.js?v=20261120-battle-scope-parity-v1').catch(error => console.warn('[Quiz scope exclusion]', error));
 void import('./cultivation/classroom.js').catch(error => {
@@ -228,7 +228,7 @@ async function loadXiuxianFeaturesSafely() {
       } else if (modulePath === './cultivation/home-wireframe.js') {
         loadedModule = await import(`${modulePath}?v=20261125-home-scene-preload-v6`);
       } else if (modulePath === './cultivation/manual-training-page.js') {
-        loadedModule = await import(`${modulePath}?v=20261125-stone-price-art-v1`);
+        loadedModule = await import(`${modulePath}?v=20261210-appearance-picker`);
       } else {
         loadedModule = await import(`${modulePath}?v=${XIUXIAN_FEATURE_BUILD}`);
       }

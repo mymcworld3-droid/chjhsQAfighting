@@ -154,13 +154,40 @@ body.ui-cleanup #page-home .celebration-entry>.home-wireframe-alert{background:#
 .launch-profile-frame{position:absolute;inset:-5%;pointer-events:none;border:2px solid #dfc48c;border-radius:50%;box-shadow:0 0 5px #83ad91}
 .launch-profile-frame:has(img:not([hidden])){inset:-13%;border:0;box-shadow:none}
 .launch-profile-frame img{width:100%;height:100%;object-fit:contain}
-.launch-profile-collection label,.launch-profile-collection details,.launch-appearance{display:block;margin-top:8px}
-.launch-profile-collection select{margin-left:6px;color:#ededde;background:#1b3129;border:1px solid #668673;padding:5px}
-.launch-profile-collection img{width:34px;display:inline-block}
-.launch-appearance{background:#192f24;border:1px solid #547263;border-radius:8px;padding:9px;color:#dfc48c}
-.launch-appearance>div{display:flex;align-items:center;gap:10px;padding:10px 0}
-.launch-appearance img{width:64px;height:64px;object-fit:contain}
-.launch-appearance a{margin-left:8px;text-decoration:underline}
+/* Cosmetics remain part of the native weapon and profile surfaces. */
+#manual-training-root .launch-skin-picker{min-width:0;width:100%;padding:10px 0 0;margin:0;color:#dfc48c;border-top:1px solid #b69b6050;grid-column:1/-1}
+.launch-skin-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin-bottom:7px}
+.launch-skin-heading h4{font-size:13px;margin:0;color:#e4c88e}
+.launch-skin-heading small{font-size:10px;color:#b9ab91}
+.launch-skin-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#manual-training-root .launch-skin-tile,.launch-wardrobe .launch-wardrobe-item{position:relative;min-width:0;display:grid;justify-items:center;align-content:start;gap:4px;padding:7px 5px;color:#e9d9b3;background:linear-gradient(145deg,#302a1f,#1a1c17);border:1px solid #a78e594f;border-radius:6px;cursor:pointer;text-align:center}
+#manual-training-root .launch-skin-tile[aria-pressed=true],.launch-wardrobe .launch-wardrobe-item[aria-pressed=true]{border-color:#dbbd78;background:radial-gradient(ellipse at top,#7e69363b,transparent 70%),#28271d;box-shadow:inset 0 0 0 1px #dbbd7850;opacity:1;cursor:default}
+.launch-skin-tile:focus-visible,.launch-wardrobe-item:focus-visible,.launch-wardrobe-entry:focus-visible{outline:2px solid #e4c88e;outline-offset:2px}
+.launch-skin-art,.launch-wardrobe-art{position:relative;display:grid;place-items:center;width:100%;height:clamp(46px,8vw,76px);min-width:0}
+.launch-skin-art img,.launch-wardrobe-art img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px #0006)}
+.launch-skin-check,.launch-wardrobe-check{position:absolute;right:0;top:0;display:grid;place-items:center;width:17px;height:17px;background:#dac17f;color:#29241a;font-size:11px;font-style:normal;border-radius:50%}
+.launch-skin-tile strong,.launch-wardrobe-item strong{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.launch-skin-tile small,.launch-wardrobe-item small{font-size:10px;color:#b9ad94}
+.launch-wardrobe{margin-top:18px;padding:12px;border:1px solid #ba9c6050;border-radius:9px;background:linear-gradient(150deg,#30281c66,#1b1b1766);color:#ebdcb8}
+.launch-wardrobe-head{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.launch-wardrobe-head h3{margin:0;font-size:17px;color:#e9ce96}
+.launch-wardrobe-head p{font-size:11px;line-height:1.5;color:#b6a88c;margin:4px 0 0}
+.launch-wardrobe-head>span{font-size:11px;color:#d2bb83;white-space:nowrap}
+.launch-wardrobe-group{margin-top:12px;border-top:1px solid #bca06538;padding-top:9px}
+.launch-wardrobe-group h4{font-size:13px;color:#d9bf88;margin:0 0 6px}
+.launch-wardrobe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.launch-wardrobe-grid .launch-wardrobe-item{min-height:96px}
+.launch-wardrobe-art{height:56px}
+.launch-wardrobe-default{color:#ad9b73;font-size:27px}
+.launch-wardrobe-group[data-wardrobe-group=title] .launch-wardrobe-art img{max-height:32px}
+.launch-wardrobe-empty{margin:0;color:#9e957e;font-size:12px}
+#page-settings .launch-wardrobe-entry{width:100%;min-height:58px;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;padding:9px 12px;border:1px solid #bca46c80;border-radius:8px;background:linear-gradient(115deg,#45382177,#231e17);color:#e9d0a0}
+.launch-wardrobe-entry>span:nth-child(2){display:grid;gap:3px}
+.launch-wardrobe-entry strong{font-size:14px}
+.launch-wardrobe-entry small{font-size:11px;color:#bcaf95}
+.launch-wardrobe-entry-mark{font-size:24px;text-align:center;color:#dfc181}
+@media(max-width:380px){.launch-wardrobe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 #admin-launch-celebration input{max-width:100%;color:inherit;background:#182b24;border:1px solid #668673;padding:5px}
 #admin-launch-celebration :is(form,fieldset,label,details){margin:6px 0}
 #admin-launch-celebration label{display:block}
