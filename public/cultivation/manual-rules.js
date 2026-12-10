@@ -84,7 +84,7 @@
   // Each book keeps its own unlock and EXP source even for a shared move.
   const shared=(move,id,power)=>({...move,id,moveId:move.id,power});
   const straight=technique('wind-slash','流風斬',2,3,'line',1.2,'選擇一個方向，斬擊前方直線三格。');
-  const breakLine=technique('wind-thousand','遠線破擊',4,null,'line',2.6,
+  const breakLine=technique('wind-thousand','遠線破擊',6,null,'line',2.6,
     '劍氣沿直線延伸至石障或邊界。命中後將存活敵人推至最遠的可落腳格。',{unlimited:true,pushToEdge:true});
   const straightFist=technique('rock-fist','直拳',2,2,'line',1.3,'攻擊前方直線兩格。');
   const ORIGINAL_BOOKS=Object.freeze([
