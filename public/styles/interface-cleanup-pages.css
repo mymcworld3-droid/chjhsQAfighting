@@ -13,13 +13,12 @@ html body.ui-cleanup #page-social>.ui-social-heading {
   min-height:0;margin:0 0 18px;padding:0 0 16px;border:0;border-bottom:1px solid var(--review-line);
   background:var(--xq-ink)!important;box-shadow:none!important;backdrop-filter:none;
 }
-html body.ui-cleanup :is(#page-settings,#page-admin)>h2,
+html body.ui-cleanup #page-admin>h2,
 html body.ui-cleanup #page-rank>h2 {min-height:0;margin:0 0 12px;padding:0 0 12px;border:0;text-shadow:none!important}
 html body.ui-cleanup :is(#page-store,#page-rank,#page-social,#page-settings,#page-history,#page-admin) h2 {
   font:500 var(--qy-title-page)/1.4 var(--ui-title-font)!important;color:var(--review-paper)!important;letter-spacing:.06em;
 }
 html body.ui-cleanup :is(#page-store,#page-rank,#page-social,#page-settings,#page-history,#page-admin) h2>i {font-size:19px;color:#c3ab78!important}
-.ui-page-caption {margin:0 0 24px;color:var(--review-muted);font-size:12px;line-height:1.7}
 html body.ui-cleanup :is(#page-store,#page-rank,#page-social,#page-settings,#page-history,#page-admin) .glass-panel {
   border-color:var(--review-line)!important;background:var(--review-surface)!important;box-shadow:none!important;
 }
@@ -30,14 +29,14 @@ html body.ui-cleanup :is(#page-store,#page-social,#page-settings) :is(.store-tab
 /* Settings use readable disclosure rows, with support/history as secondary links. */
 html body.ui-cleanup #page-settings {max-width:860px}
 html body.ui-cleanup #page-settings .dongfu-collapse-card {border:0!important;border-bottom:1px solid var(--review-line)!important;border-radius:0!important;margin-bottom:0!important;background:transparent!important}
-html body.ui-cleanup #page-settings .dongfu-collapse-head {min-height:78px;padding:16px 0;grid-template-columns:32px minmax(0,1fr) 24px;gap:16px;background:transparent!important}
+html body.ui-cleanup #page-settings .dongfu-collapse-head {min-height:60px;padding:10px 0;grid-template-columns:32px minmax(0,1fr) 24px;gap:12px;background:transparent!important}
 html body.ui-cleanup #page-settings .dongfu-collapse-icon {border:0;background:transparent;border-radius:0;font-size:19px;color:#b8a16e}
-html body.ui-cleanup #page-settings .dongfu-collapse-copy {display:grid;gap:6px}
-html body.ui-cleanup #page-settings .dongfu-collapse-title {font-size:15px;font-weight:500;letter-spacing:.04em}
-html body.ui-cleanup #page-settings .dongfu-collapse-summary {font-size:12px;font-weight:400;color:#9b9585;white-space:normal;line-height:1.6}
+html body.ui-cleanup #page-settings .dongfu-collapse-copy {display:grid;gap:3px}
+html body.ui-cleanup #page-settings .dongfu-collapse-title {font-size:var(--qy-title-item);font-weight:600;color:var(--qy-paper)}
+html body.ui-cleanup #page-settings .dongfu-collapse-summary {font-size:var(--qy-small);font-weight:400;color:var(--qy-muted);white-space:normal;line-height:1.5}
 html body.ui-cleanup #page-settings .dongfu-collapse-body {padding:10px 0 22px}
-html body.ui-cleanup #page-settings .dongfu-collapse-body label {font-size:12px!important;font-weight:400!important;margin-bottom:7px}
-html body.ui-cleanup #page-settings .dongfu-profile-card .space-y-4 {display:grid;grid-template-columns:1fr 1fr;gap:18px 24px}
+html body.ui-cleanup #page-settings .dongfu-collapse-body label {font-size:var(--qy-small)!important;color:var(--qy-muted)!important;font-weight:500!important;margin-bottom:6px}
+html body.ui-cleanup #page-settings .dongfu-profile-card .space-y-4 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--qy-space-4) var(--qy-space-5)}
 html body.ui-cleanup #page-settings .dongfu-profile-card .space-y-4>* {margin:0}
 html body.ui-cleanup #page-settings .dongfu-profile-card .space-y-4>:is(p,button,.grid) {grid-column:1/-1}
 .ui-settings-links {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:28px 0 16px}
@@ -239,7 +238,7 @@ html body.ui-cleanup :is(.quest-dialog,.xpp-dialog,.dm-card,.uib-modal) {border-
   html body.ui-cleanup :is(#page-store,#page-rank,#page-social,#page-settings,#page-history,#page-admin) {padding-inline:16px}
   html body.ui-cleanup :is(#page-store,#page-rank,#page-social,#page-settings,#page-history,#page-admin) h2 {font-size:21px!important}
   html body.ui-cleanup :is(#page-store,#page-history)>.sticky {gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px}
-  html body.ui-cleanup #page-settings .dongfu-collapse-head {min-height:78px;gap:10px}
+  html body.ui-cleanup #page-settings .dongfu-collapse-head {gap:10px}
   html body.ui-cleanup #page-settings .dongfu-collapse-title {font-size:14px}
   html body.ui-cleanup #page-settings .dongfu-collapse-summary {font-size:11px}
   html body.ui-cleanup #page-settings .dongfu-profile-card .space-y-4 {grid-template-columns:minmax(0,1fr);gap:16px}

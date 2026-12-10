@@ -69,7 +69,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="styles/first-visit.css?v=20261120-google-binding-button-v1">
     <link rel="stylesheet" href="styles/social-compact.css?v=20261120-single-row-v1">
-    <link rel="stylesheet" href="styles/gameplay-page.css?v=20261208-sparring-fullbleed">
+    <link rel="stylesheet" href="styles/gameplay-page.css?v=20261210-page-hierarchy">
     <link id="weapon-dungeons-style" rel="stylesheet" href="styles/weapon-dungeons.css">
     <link rel="stylesheet" href="styles/in-app-select.css">
     <link rel="stylesheet" href="styles/notification-dots.css?v=20261125-u10-feedback-v1">
@@ -681,12 +681,12 @@ body.xianxia-theme main:has(#page-training.active-page),
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <link rel="stylesheet" href="xianxia-bright-accents.css?v=20261115-field-ink">
     <link rel="stylesheet" href="styles/page-layout-unified.css?v=20261125-compact-header-v1">
-    <link rel="stylesheet" href="styles/content-format.css?v=20261126-warm-ink-gold-v2">
+    <link rel="stylesheet" href="styles/content-format.css?v=20261210-page-hierarchy">
     <link rel="stylesheet" href="styles/xianxia-quiet.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup.css?v=20261125-u12-visual-tokens-v1">
-    <link rel="stylesheet" href="styles/interface-cleanup-pages.css?v=20261203-shared-trial-frame">
+    <link rel="stylesheet" href="styles/interface-cleanup-pages.css?v=20261210-compact-settings">
     <link rel="stylesheet" href="styles/home-wireframe.css?v=20261210-quiz-insight">
-    <link rel="stylesheet" href="styles/learning-page.css?v=20261115-vocabulary-starry-button-space">
+    <link rel="stylesheet" href="styles/learning-page.css?v=20261210-page-hierarchy">
     <link rel="stylesheet" href="styles/scene-art-shell.css?v=20261126-warm-ink-gold-v2">
     <link rel="stylesheet" href="styles/shared-controls.css?v=20261125-u08-controls-v1">
     <link rel="stylesheet" href="styles/shared-dialogs.css?v=20261125-u09-dialogs-v1">
@@ -946,11 +946,11 @@ body.xianxia-theme main:has(#page-training.active-page),
         <section id="page-launch-trial" class="page-section hidden launch-page" aria-label="青雲祖庭" data-static-layout="1"></section>
 
         <section id="page-learning" class="page-section hidden" aria-labelledby="learning-page-title">
-            <header class="learning-heading">
+            <header class="learning-heading qy-page-heading">
+                <h2 id="learning-page-title">學習</h2>
                 <button type="button" class="learning-back" data-qy-nav-action="back" onclick="switchToPage('page-home')" aria-label="返回宗門">
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 宗門
                 </button>
-                <h2 id="learning-page-title">學習</h2>
             </header>
             <ul class="learning-features">
                 <li>
@@ -967,14 +967,14 @@ body.xianxia-theme main:has(#page-training.active-page),
 
         <section id="page-daily-vocabulary" class="page-section hidden" aria-labelledby="daily-vocabulary-title">
             <div class="dv-shell">
-                <header class="dv-header">
-                    <button type="button" class="learning-back" data-qy-nav-action="back" data-dv-back aria-label="回到學習">
-                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span data-dv-back-label>回到學習</span>
-                    </button>
+                <header class="dv-header qy-page-heading">
                     <div>
                         <h2 id="daily-vocabulary-title">每日英文單字</h2>
                         <time data-dv-date></time>
                     </div>
+                    <button type="button" class="learning-back" data-qy-nav-action="back" data-dv-back aria-label="回到學習">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span data-dv-back-label>回到學習</span>
+                    </button>
                 </header>
                 <div data-dv-view><p class="dv-panel" role="status">正在準備字卡…</p></div>
                 <p class="dv-save-note" data-dv-save-note></p>
@@ -983,8 +983,7 @@ body.xianxia-theme main:has(#page-training.active-page),
 
         <section id="page-gameplay" class="page-section hidden px-4 gameplay-page" aria-labelledby="gameplay-page-title">
             <div class="gameplay-shell">
-                <header class="gameplay-heading">
-                    <small>問道遊歷</small>
+                <header class="gameplay-heading qy-page-heading">
                     <h2 id="gameplay-page-title">歷練</h2>
                 </header>
                 <div class="gameplay-entries" aria-label="選擇歷練項目"><button type="button" id="gameplay-sparring-entry" class="gameplay-dungeon-entry" data-sp-launcher aria-expanded="false"><i class="fa-solid fa-chess-knight" aria-hidden="true"></i><span><strong>玩家切磋</strong><small>雙人對戰 · 武器與戰術練習</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="gameplay-dungeon-entry" data-launch-permanent hidden><i class="fa-solid fa-mountain" aria-hidden="true"></i><span><strong>青雲祖庭</strong><small>化神境 · 常駐試煉</small></span></button></div>
@@ -1213,15 +1212,12 @@ body.xianxia-theme main:has(#page-training.active-page),
             </div>
         </div>
 
-        <div id="page-settings" class="page-section hidden px-4">
-            <h2 class="text-xl font-bold mb-4 flex items-center gap-2 text-green-400 mt-4">
-                <i class="fa-solid fa-sliders"></i> <span data-i18n="settings_title">設定</span>
-            </h2>
-            <p class="ui-page-caption">個人資料、出題範圍與修行紀錄。</p>
+        <div id="page-settings" class="page-section hidden px-4" aria-labelledby="settings-page-title">
+            <header class="qy-page-heading">
+                <h2 id="settings-page-title" data-i18n="settings_title">設定</h2>
+            </header>
             
             <div class="glass-panel p-6 rounded-2xl mb-6 relative overflow-hidden">
-                <div class="absolute -top-10 -right-10 w-32 h-32 bg-green-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
                 <div class="space-y-4">
                     <p class="text-xs text-gray-400">年級、擅長科目與想加強的科目都可選填；出題範圍可另外設定。</p>
                     <button id="btn-bind-guest" type="button" onclick="openFirstVisitAccountBinding()" class="hidden btn-cyber-primary w-full py-3 rounded-xl">綁定帳號，保存修行</button>
@@ -1630,9 +1626,9 @@ body.xianxia-theme main:has(#page-training.active-page),
     <script type="module" src="cultivation/in-app-select.js"></script>
     <script src="cultivation/answer-conclusion.js"></script>
     <link rel="stylesheet" href="/styles/launch-celebration.css?v=22-living-festival">
-    <link rel="stylesheet" href="/styles/wardrobe-page.css?v=20261210-owned-wardrobe">
+    <link rel="stylesheet" href="/styles/wardrobe-page.css?v=20261210-compact-wardrobe">
     <link rel="stylesheet" href="/styles/quiz-insight.css?v=20261210-spirit-flame">
-    <script type="module" src="main.js?v=20261210-quiz-insight"></script>
+    <script type="module" src="main.js?v=20261210-page-hierarchy"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>

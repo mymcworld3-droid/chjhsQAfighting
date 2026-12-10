@@ -215,6 +215,27 @@ body.xianxia-theme #scope-studio .ss-tabs button {
   font: 700 13px/1.4 var(--ui-font) !important;
 }
 
+/* Standard heading for utility pages and in-game menus. */
+.qy-page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qy-space-2) var(--qy-space-3);
+  min-height: 52px;
+  margin: 0 0 var(--qy-space-3);
+  padding: var(--qy-space-1) 0 var(--qy-space-2);
+  border-bottom: 1px solid var(--qy-line);
+}
+html body.xianxia-theme .qy-page-heading > h2,
+html body.xianxia-theme .qy-page-heading > div > h2 {
+  margin: 0;
+  color: var(--qy-paper);
+  font: 600 var(--qy-title-page)/1.35 var(--qy-font-title) !important;
+  letter-spacing: .06em;
+  text-shadow: none;
+}
+
 /* Page, section and dialog headings are distinct levels, not per-feature sizes. */
 body.xianxia-theme :is(.xianxia-page-heading h2,.bv2-head h2,.raid-heading h2),
 body.xianxia-theme :is(#page-rank,#page-settings,#page-history,#page-admin,#page-social) > h2,
