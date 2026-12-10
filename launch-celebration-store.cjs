@@ -341,4 +341,37 @@ async function erase(db, uid) {
   });
 }
 
-module.exports = { SHARDS, enabled, configRef, playerRef, shardRef, rosterRef, auditRef, earnedRealm, active, prepareActivity, prepareMilestones, transact, erase, preview };
+// Native tactical rooms use an independent pointer and the same atomic event
+// ledger. No ticket, ordinary weapon drop, or duplicate clear is granted.
+async function nativeTrialAccess(tx,db,uid,stage,permanent,now,env=process.env){
+  const [config,context]=await Promise.all([read(tx,configRef(db)),ownerContext(tx,db,uid,{loadEvidence:true})]);
+  const effective=R.effectiveConfig(config),phase=enabled(db,env)?R.phase(effective,now):'inactive';
+  if(!context.user||context.blocked||context.user.isAdmin===true)throw R.fail('管理員僅可唯讀試玩',403);
+  if(!Number.isInteger(stage)||stage<0||stage>=R.TRIALS.length||typeof permanent!=='boolean')throw R.fail('試煉階段無效',400);
+  if(permanent?phase!=='ended'||stage!==2||earnedRealm(context.user)<240:phase!=='earning')throw R.fail('青雲祖庭尚未向你開放',403);
+  const state=context.state||initial();
+  if(!permanent&&stage>0&&!state.trialWins.includes(stage-1))throw R.fail('請先通過前一階段',403);
+  return {config:effective,context,state};
+}
+async function settleNativeTrial(tx,db,uid,room,now){
+  const meta=room.launchDungeon;
+  const {config,context,state}=await nativeTrialAccess(tx,db,uid,meta.stage,meta.permanent,now);
+  const previous=snapshot(state);
+  const cleared=room.winner==='player'&&['hp','objective'].includes(room.finishReason)&&room.actors.some(a=>a.bot&&a.weaponDungeonLord&&a.hp<=0);
+  let seals=0,weaponGranted=false;
+  if(cleared){
+    if(meta.permanent){
+      state.permanentWins++;
+      if(!context.manual?.books?.[R.WEAPON_ID]||state.permanentWins%5===0&&Manuals.refinementFor(context.manual.books[R.WEAPON_ID])<5){
+        tx.set(db.collection('tacticalManuals').doc(uid),addWeapon(context.manual,now,{copy:true}));weaponGranted=true;
+      }
+    }else if(!state.trialWins.includes(meta.stage)){
+      state.trialWins.push(meta.stage);grant(state,'trial/'+meta.stage,config.rules.trials[meta.stage],now);
+      seals=state.earned-previous.earned;
+    }
+    save(tx,db,uid,context,state,previous,now);
+  }
+  return {cleared,seals,weaponGranted,permanent:meta.permanent,stage:meta.stage};
+}
+
+module.exports = { nativeTrialAccess, settleNativeTrial, SHARDS, enabled, configRef, playerRef, shardRef, rosterRef, auditRef, earnedRealm, active, prepareActivity, prepareMilestones, transact, erase, preview };

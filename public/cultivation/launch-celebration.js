@@ -323,16 +323,16 @@ function renderShop(state) {
 }
 
 function renderTrial(state) {
-  const root = $(TRIAL), run = state.run;
+  const root = $(TRIAL), run = null;
   const permanent = state.permanentUnlocked;
   const stages = permanent ? [[2,{name:'挑戰祖庭'}]] : state.trials.map((row,index)=>[index,row]);
   root.innerHTML = header('青雲祖庭',permanent?'home':'center',state,!permanent) +
     `<div class="launch-trial-poster launch-guardian-poster"><div><h3>${permanent?'常駐青雲祖庭':'開山試煉'}</h3>
-    <p>${permanent?`有效通關 ${state.permanentWins} 次。首次取得青雲開山劍，每五次通關可取得一個升星複本。`:'金丹難度 · 自備武器 · 擊敗領主即可通關。免費挑戰，每回合回復體力；前三次勝利依序發放令印。'}</p></div>
+    <p>${permanent?`有效通關 ${state.permanentWins} 次。首次取得青雲開山劍，每五次通關可取得一個升星複本。`:'金丹難度 · 自備武器 · 擊敗領主即可通關。免費挑戰，答題充能及戰鬥操作與武器副本相同；前三次勝利依序發放令印。'}</p></div>
     ${asset('guardian-portrait.webp','','祖庭劍靈・守山')}</div>
     <div class="launch-stage-list">${stages.map(([index,row])=>button(run?.status==='active'&&run.stage===index?'繼續'+row.name:row.name,'start',index,
       !preview&&!permanent&&index>0&&!state.trials[index-1].cleared?'disabled':'')).join('')}${run?.status==='active'?button('重新挑戰','restart',run.stage):''}</div>` +
-    (run ? battle(run) : '');
+    '<p class="launch-rules">進入正式戰場；尚未完成的挑戰會自動續戰。</p>';
   if (trialFocus) root.querySelector(`[data-launch="cell"][data-value="${trialFocus}"]`)?.focus({preventScroll:true});
 }
 
@@ -500,6 +500,12 @@ async function perform(action, value) {
   if (action==='trial') { window.startQuizFlow?.(); return; }
   if (action==='dungeon') { window.openWeaponDungeons?.(); return; }
   if (working || (!state && !preview) || (adminAccount() && !preview)) return;
+  if(action==='start'||action==='restart'){
+    const view=preview?.view||state;
+    if(typeof window.openTacticalCombat!=='function'){message('戰鬥系統尚未就緒，請稍後再試。',true);return;}
+    working=true;try{await window.openTacticalCombat('launch-dungeon',{stage:Number(value),permanent:view.permanentUnlocked===true,preview:!!preview});}
+    catch(error){message(error.message,true);}finally{working=false;}return;
+  }
   const uid = getMainUser()?.uid;
   working = true;
   try {
@@ -797,6 +803,7 @@ window.addEventListener('xiuxian:page-switched',event=>{
   if (page==='page-training') updateCollection();
   if (page==='page-admin'&&$('page-admin')?.dataset.adminArea==='launch') void loadAdmin();
 });
+window.addEventListener('xiuxian:launch-dungeon-closed',()=>{if(currentId()!==TRIAL)return;if(preview)render();else void refresh(true).then(render);});
 window.addEventListener('xiuxian:admin-area',()=>{if($('page-admin')?.dataset.adminArea==='launch')void loadAdmin();});
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible')return;

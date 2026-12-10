@@ -10,7 +10,7 @@ import './daily-meditation-rewards.js';
 import {stoneCostMarkup,cultivationMarkup} from './spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './bow-weapon-catalog.js';
 import './manual-rules.js?v=20261129-skill-balance-v2';
-import './weapon-dungeon-rules.js?v=20261125-weapon-lord-cleared-v1';
+import './weapon-dungeon-rules.js?v=20261210-native-ancestral';
 import './contextual-asset-preloader.js';
 import {skillArt,bookArt} from './manual-art.js';
 import {manualBattleEarnings,renderManualBattleRecap} from './tactical-manual-recap.js?v=20261204-compact-recap';
@@ -40,6 +40,10 @@ const id=()=>globalThis.crypto.randomUUID();
 const localUser=()=>window.getCurrentUserData?.()||{};
 let battleChannel='pve',weaponDungeonSelection=null;
 const isDemonDomain=()=>battleChannel==='demon-domain';
+const isLaunchDungeon=()=>battleChannel==='launch-dungeon';
+const isLaunchPractice=()=>isLaunchDungeon()&&weaponDungeonSelection?.preview===true;
+const isDungeonChannel=()=>battleChannel==='weapon-dungeon'||isLaunchDungeon();
+const dungeonStartOptions=()=>isDungeonChannel()?{activity:battleChannel,...weaponDungeonSelection}:{moyuanStory:true};
 const isSparring=()=>battleChannel==='sparring-preview';
 let sparringRealtime=false;
 const isRealtimeSparring=()=>isSparring()&&sparringRealtime;
@@ -303,6 +307,7 @@ const canAdminCharge=()=>localUser().isAdmin===true&&state?.mode==='pve'&&!state
 function canQuestion(){if(shenEncounter)return false;if(moyuanEncounter)return !modalOpen&&!!moyuanEncounter.controller?.live()&&myActor()?.questions<R.LIMITS.questions;if(state?.sparringRealtime||state?.demonDomain)return false;try{R.canAnswer(state,uid,Date.now()+clockOffset);return state.mode==='pve'||!!state.quizRound||myActor().stamina<R.LIMITS.stamina||!!state.question||!!state.questionFollowup;}catch(_){return false;}}
 
 async function api(path,body,signal){
+  if(isLaunchPractice()&&path!=='/api/launch-celebration/admin')throw Error('管理員祖庭試玩不連線修改正式資料');
   // Same full solo prompt/adaptive analysis can need more time than the old
   // short combat prompt. Fetch starts before charge, so keep its own deadline
   // without unnecessarily interrupting the player at 65 seconds.
@@ -355,7 +360,7 @@ function tutorialStep(){
     ? (window.firstAnswerGuideStep?.(uid)??-1) : -1;
 }
 function tutorialEvent(kind,details={}){
-  if(mode==='pve'&&uid&&!isDemonDomain())window.dispatchEvent(new CustomEvent('qingyun:tactical-tutorial',{
+  if(mode==='pve'&&uid&&!isDemonDomain()&&!isLaunchDungeon())window.dispatchEvent(new CustomEvent('qingyun:tactical-tutorial',{
     detail:{uid,kind,roomId:state?.id,stage:state?.trial?.stage,...details}
   }));
 }
@@ -402,7 +407,7 @@ function renderBattleLoadouts(){
   const toggle=$('[data-loadout-toggle]'),menu=$('[data-loadout-menu]');
   if(!toggle||!menu)return;
   if(moyuanEncounter){toggle.hidden=state?.status!=='active';toggle.disabled=true;menu.hidden=true;return;}
-  if(isSparring()){
+  if(isSparring()||isLaunchPractice()){
     const actor=myActor(),active=!!actor;
     toggle.hidden=!active;toggle.disabled=modalOpen;toggle.textContent='武器 '+(actor?.manualWeaponIds?.filter(Boolean).length||0)+'/2';
     toggle.setAttribute('aria-expanded',String(active&&loadoutMenuOpen));
@@ -443,7 +448,7 @@ function renderBattleLoadouts(){
     }).join('');
 }
 async function refreshBattleLoadouts(){
-  if(isDemonDomain())return;
+  if(isDemonDomain()||isLaunchPractice())return;
   const account=uid,room=state?.id,e=epoch;
   if(!room||!valid(e,account)||state.status!=='active'||state.mode!=='pve'||loadoutFetchedFor===account||
     loadoutFetchingFor===account+':'+room)return;
@@ -625,6 +630,7 @@ function ensure(){
     if(moyuanEncounter&&b.hasAttribute('data-moyuan-retry')){const session=moyuanEncounter;session.retryOpen=false;hideModal();void session.controller?.start();return;}
     if(moyuanEncounter&&b.hasAttribute('data-moyuan-exit')){close();return;}
     if(moyuanEncounter&&b.hasAttribute('data-leave')){close();return;}
+    if(isLaunchPractice()&&b.matches('[data-loadout-index],[data-battle-equip],[data-battle-unequip],[data-battle-weapon-picker],[data-intro-ack]'))return;
     if(moyuanEncounter&&b.matches('[data-sync],[data-loadout-toggle],[data-loadout-index],[data-battle-equip],[data-battle-unequip],[data-battle-weapon-picker],[data-intro-ack]'))return;
     if(b.hasAttribute('data-beast-toggle')){sealInspector?.dismiss();loadoutMenuOpen=false;renderBattleLoadouts();}
     if(sealInspector?.handleButton(b))return;
@@ -636,7 +642,7 @@ function ensure(){
     else if(b.hasAttribute('data-resume'))paint();
     else if(b.hasAttribute('data-hub')){hideModal();mode==='pve'?close():renderHub();}
     else if(b.hasAttribute('data-tutorial-collapse'))close();
-    else if(b.hasAttribute('data-weapon-dungeon-menu')){close();void window.openWeaponDungeons?.();}
+    else if(b.hasAttribute('data-weapon-dungeon-menu')){const launch=isLaunchDungeon();close();if(!launch)void window.openWeaponDungeons?.();}
     else if(b.hasAttribute('data-weapon-dungeon-retry'))void retryWeaponDungeon();
     else if(b.hasAttribute('data-retry-entry'))void open(battleChannel,{...weaponDungeonSelection,reuseStartRequest:true});
     else if(b.hasAttribute('data-next-stage')){if(battleChannel==='pve'&&state?.status==='finished'&&state.winner==='player'&&newbieGuideActive()){close();window.refreshFirstAnswerGuide?.();}else void open(battleChannel,weaponDungeonSelection||{});}
@@ -1298,8 +1304,8 @@ function showBossBanner(kind,name){
   if(!node||!state||state.mode!=='pve')return;
   hideBossBanner();node.dataset.kind=kind;
   const wild=state.weaponDungeon?.id==='beast-wilds';
-  const title=state.weaponDungeon?(state.weaponDungeon.id==='vine-forest'?'妖藤菁英現身':wild?'萬獸險域領主現身':'石域領主現身'):kind==='phase'?(state.objective?.stage5Rescue&&state.objective.type==='escape'?'獸群圍攻 · 絕境求生':'靈壓暴漲 · 第二階段'):'鎮關靈獸現身';
-  const subtitle=state.weaponDungeon?(state.weaponDungeon.id==='vine-forest'?'綠色藤紋鎖定後不追蹤；踏入每格額外消耗一點體力':wild?'預告鎖定後不追蹤，可閃避或擊退打斷':'留意追蹤攻擊，可退出射程或擊退打斷'):kind==='phase'?(state.objective?.stage5Rescue&&state.objective.type==='escape'?'目標變更：在獸群圍攻中求生':'攻擊形態已改變，留意地面的紅色預告格'):'觀察首領攻擊意圖，避開危險範圍';
+  const title=state.weaponDungeon?(state.weaponDungeon.id==='ancestral-hall'?'祖庭領主現身':state.weaponDungeon.id==='vine-forest'?'妖藤菁英現身':wild?'萬獸險域領主現身':'石域領主現身'):kind==='phase'?(state.objective?.stage5Rescue&&state.objective.type==='escape'?'獸群圍攻 · 絕境求生':'靈壓暴漲 · 第二階段'):'鎮關靈獸現身';
+  const subtitle=state.weaponDungeon?(state.weaponDungeon.id==='ancestral-hall'?'劍靈與領主同場，留意追蹤劍氣':state.weaponDungeon.id==='vine-forest'?'綠色藤紋鎖定後不追蹤；踏入每格額外消耗一點體力':wild?'預告鎖定後不追蹤，可閃避或擊退打斷':'留意追蹤攻擊，可退出射程或擊退打斷'):kind==='phase'?(state.objective?.stage5Rescue&&state.objective.type==='escape'?'目標變更：在獸群圍攻中求生':'攻擊形態已改變，留意地面的紅色預告格'):'觀察首領攻擊意圖，避開危險範圍';
   node.innerHTML='<small>'+esc(title)+'</small><strong>'+esc(name)+'</strong><span>'+esc(subtitle)+'</span>';
   // Reinsert only the passive announcement; none of the battle controls move.
   node.hidden=false;
@@ -1686,6 +1692,7 @@ function dungeonSettlementMarkup({info,result,win,drop,weaponDrop,celebrateFresh
 }
 async function retryWeaponDungeon(){
   if(busy||state?.status!=='finished'||!state.weaponDungeon)return;
+  if(isLaunchDungeon()){await open('launch-dungeon',{...weaponDungeonSelection,reuseStartRequest:false});return;}
   const result=state.weaponDungeonResult;
   if(result?.tickets===0||!(result?.cleared===true||result?.cleared===false||state.rewarded?.includes(uid)&&state.winner!==myActor()?.team))return;
   const info=state.weaponDungeon;
@@ -1731,6 +1738,12 @@ function resultDialog(){
   const receiptIdentity=JSON.stringify([uid,state.id,state.trial?.stage??null,state.weaponDungeon?.difficulty??null,state.createdAtMs??null]);
   const celebrateFresh=freshRewardReceipt===receiptIdentity;
   if(celebrateFresh)freshRewardReceipt='';
+  if(state.launchDungeon){
+    const result=state.launchDungeonResult,practice=isLaunchPractice();
+    const cleared=practice?win:result?.cleared===true;
+    const text=practice?'管理員唯讀試玩，不記錄、不發獎勵。':result?.seals?`獲得開山令印 ×${result.seals}`:result?.weaponGranted?'青雲開山劍已收入武器庫。':cleared?'本次沒有額外令印。':'未通關，不發放令印。';
+    showModal(`<div class="wd-result wd-result--${cleared?'cleared':'failed'}" data-wd-result="${cleared?'cleared':'failed'}"><header class="wd-result-hero"><small>青雲祖庭 · 金丹${practice?' · 試玩':''}</small><h2>${cleared?'秘境已破':'整裝再戰'}</h2><p>${esc(text)}</p></header><div class="wd-result-body">${globalThis.QABattlePresentation.resultMetrics(me,globalThis.QAQuestionPresentation)}</div><footer class="wd-result-actions"><div><button type="button" data-weapon-dungeon-menu>返回開山試煉</button><button type="button" class="tc-primary" data-weapon-dungeon-retry>再次挑戰</button></div></footer></div>`,{dungeonResult:true});return;
+  }
   if(state.weaponDungeon){
     const info=state.weaponDungeon,result=state.weaponDungeonResult;
     const presentation=globalThis.QARewardPresentation;
@@ -1787,7 +1800,7 @@ function accept(next,serial){
   const oldQuestion=state?.question?.id;
   // UI-only: compare two server revisions from the SAME PvE room.
   // New rooms, repeated snapshots and older revisions must not replay XP.
-  const expDelta=manualXpDelta(state,next,uid,Manuals);
+  const expDelta=isLaunchDungeon()?null:manualXpDelta(state,next,uid,Manuals);
   const keepSelection=next?.quizRound&&next.id===state?.id&&next.actionRevision===state.actionRevision&&next.phase===state.phase&&next.turnUid===state.turnUid;
   const bossTransition=CombatImpact.phaseTransition(state,next);
   // A new stage may reuse the same room ID: never keep the previous stage's
@@ -1826,7 +1839,7 @@ function accept(next,serial){
   if(expDelta){showLiveManualXp(expDelta);if(next?.status==='active')void confirmLiveManualXp(expDelta);}
 }
 function applyProgress(next){
-  if(!next?.progress||getMainUser()?.uid!==uid)return;const local=localUser();local.stats||={};
+  if(isLaunchPractice()||!next?.progress||getMainUser()?.uid!==uid)return;const local=localUser();local.stats||={};
   Object.assign(local.stats,next.progress.stats);if(next.progress.questProgress)local.questProgress=next.progress.questProgress;
   if(next.progress.tacticalTrialV1)local.tacticalTrialV1=next.progress.tacticalTrialV1;
   window.dispatchEvent(new CustomEvent('xiuxian:stats-updated',{detail:{totalScore:local.stats.totalScore,gold:local.stats.gold,source:'tactical'}}));
@@ -1843,7 +1856,7 @@ async function task(work,{render=true}={}){
 async function start(code=''){
   await task(async()=>{const result=await api('/api/tactical/start',{mode,map,...(battleChannel==='weapon-dungeon'?{activity:'weapon-dungeon',...weaponDungeonSelection}:{}),...(code?{code}:{})});return result.state;});
 }
-async function sync(){if(moyuanEncounter||shenEncounter)return;if(isSparring())return refreshSparring();if(isDemonDomain())return;await task(async()=>{const result=await api('/api/tactical/state?mode='+battleChannel);return result.state;});}
+async function sync(){if(moyuanEncounter||shenEncounter)return;if(isSparring())return refreshSparring();if(isDemonDomain()||isLaunchPractice())return;await task(async()=>{const result=await api('/api/tactical/state?mode='+battleChannel);return result.state;});}
 async function send(command){
   if(shenEncounter)return;
   if(state?.moyuanPending&&!moyuanEncounter)return;
@@ -1856,6 +1869,11 @@ async function send(command){
     const next=await sparringMutation('command',request);if(next){selection=null;updateControls();}return;
   }
   if(!state||renderer?.isAnimating&&command.type!=='leave')return;
+  if(isLaunchPractice()){
+    if(busy)return;
+    try{const next=command.type==='admin-charge'?R.adminCharge(state,uid,Date.now()):command.type==='leave'?R.forfeit(state,uid,Date.now()):R.apply(state,uid,command,Date.now());accept(next,++op);if(command.type==='leave')close();}
+    catch(error){notice(error.message);}return;
+  }
   if(isDemonDomain()){
     if(command.type==='leave'){close();return;}
     try{const previous=state;state=R.apply(state,uid,command,Date.now());globalThis.QADemonDomain.observeDeaths(R.alive,state,demonClock,performance.now());selection=null;notice('');paint();if(command.type==='move'||previous.actors[0].x!==myActor().x||previous.actors[0].y!==myActor().y)renderer?.focusCameraOn(myActor());}
@@ -2561,7 +2579,7 @@ async function playDungeonPortal(reveal,{isCurrent,selection}){
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches===true;
   if(reduced){await reveal();return;}
   removeDungeonPortal();
-  const definition=globalThis.QAWeaponDungeons?.CATALOG?.find(d=>d.id===selection?.dungeonId);
+  const definition=selection?.dungeonId==='ancestral-hall'?{name:'青雲祖庭'}:globalThis.QAWeaponDungeons?.CATALOG?.find(d=>d.id===selection?.dungeonId);
   const realm=globalThis.QAWeaponDungeons?.DIFFICULTIES?.find(d=>d.index===selection?.difficulty);
   const portal=document.createElement('div');portal.className='wd-portal';portal.setAttribute('role','status');portal.setAttribute('aria-live','polite');
   portal.innerHTML='<div class="wd-portal-array" aria-hidden="true"><i></i><i></i><i></i><span></span>'+Array.from({length:12},(_,i)=>'<b style="--wd-ray:'+i+'"></b>').join('')+'</div><div class="wd-portal-title"><small></small><strong></strong><span></span></div>';
@@ -2586,12 +2604,12 @@ async function playDungeonPortal(reveal,{isCurrent,selection}){
 async function enterTrial(e,account){
   // Start preparation immediately while the existing full-screen clouds close.
   // Resolve failures into values so a slow curtain cannot cause an unhandled rejection.
-  const prepared=api('/api/tactical/start',{mode:'pve',...(battleChannel==='weapon-dungeon'?{activity:'weapon-dungeon',...weaponDungeonSelection}:{moyuanStory:true})}).then(value=>({value}),error=>({error}));
+  const prepared=(isLaunchPractice()?api('/api/launch-celebration/admin',{action:'preview-battle',stage:weaponDungeonSelection.stage,permanent:weaponDungeonSelection.permanent}):api('/api/tactical/start',{mode:'pve',...dungeonStartOptions()})).then(value=>({value}),error=>({error}));
   const reveal=async()=>{
     const result=await prepared;if(!valid(e,account))return;
     if(result.error)throw result.error;
     const next=result.value.state;
-    dungeonCameraOpening=battleChannel==='weapon-dungeon'&&newDungeonCamera(next,account);
+    dungeonCameraOpening=isDungeonChannel()&&newDungeonCamera(next,account);
     root.hidden=false;accept(next,++op);
     if(dungeonCameraOpening){
       const hero=myActor(),boss=state.actors.find(a=>a.bot&&a.weaponDungeonLord);
@@ -2602,7 +2620,7 @@ async function enterTrial(e,account){
     tutorialEvent('entered');
   };
   try{
-    if(battleChannel==='weapon-dungeon')await playDungeonPortal(reveal,{isCurrent:()=>valid(e,account),selection:weaponDungeonSelection});
+    if(isDungeonChannel())await playDungeonPortal(reveal,{isCurrent:()=>valid(e,account),selection:weaponDungeonSelection});
     else if(typeof window.playStartupCloudCurtain==='function')await window.playStartupCloudCurtain(reveal,{isCurrent:()=>valid(e,account),blockInput:true});
     else await reveal();
     if(dungeonCameraOpening&&valid(e,account)&&renderer){
@@ -2663,7 +2681,7 @@ async function open(nextMode='pve',options={}){
   if(opened)close();
   if(battleChannel!==requestedChannel)state=null;
   lastTrigger=document.activeElement;mode=nextMode;battleChannel=requestedChannel;
-  weaponDungeonSelection=battleChannel==='weapon-dungeon'?{dungeonId:options.dungeonId||'peak-stone',difficulty:options.difficulty,requestId:options.reuseStartRequest&&options.requestId?options.requestId:id(),...(options.resumeRoomId?{resumeRoomId:options.resumeRoomId}:{}),...(options.retryFromRoomId?{retryFromRoomId:options.retryFromRoomId}:{})}:null;root.dataset.mode=mode;
+  weaponDungeonSelection=isLaunchDungeon()?{dungeonId:'ancestral-hall',difficulty:1,stage:options.stage,permanent:options.permanent===true,preview:options.preview===true,requestId:options.reuseStartRequest&&options.requestId?options.requestId:id()}:battleChannel==='weapon-dungeon'?{dungeonId:options.dungeonId||'peak-stone',difficulty:options.difficulty,requestId:options.reuseStartRequest&&options.requestId?options.requestId:id(),...(options.resumeRoomId?{resumeRoomId:options.resumeRoomId}:{}),...(options.retryFromRoomId?{retryFromRoomId:options.retryFromRoomId}:{})}:null;root.dataset.mode=mode;
   action='move';attackChoice='attack';selectedManualSkill='';selection=null;
   sealPeekPosition=null;sealGuideForced=false;
   const accountUid=getMainUser()?.uid||'';if(uid!==accountUid||state?.mode!==nextMode)state=null;uid=accountUid;
@@ -2701,7 +2719,8 @@ function close(){
   root.hidden=true;root.classList.remove('tc-quarter-layout');unmountBattleShell(root);document.body.classList.remove('tactical-open');lastTrigger?.focus?.();
   if(completedFirstStage)tutorialEvent('battle-closed');
   if(isDemonDomain()){demonClock=null;state=null;}
-  if(battleChannel==='weapon-dungeon')window.dispatchEvent(new CustomEvent('xiuxian:weapon-dungeon-closed'));
+  if(isLaunchDungeon()){state=null;window.dispatchEvent(new CustomEvent('xiuxian:launch-dungeon-closed'));}
+  else if(battleChannel==='weapon-dungeon')window.dispatchEvent(new CustomEvent('xiuxian:weapon-dungeon-closed'));
 }
 window.openTacticalCombat=open;
 window.startQuizFlow=()=>open('pve');

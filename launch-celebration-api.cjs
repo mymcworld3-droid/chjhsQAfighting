@@ -38,6 +38,14 @@ async function administration(db, uid, input, now, env) {
     ]);
     if (user?.isAdmin !== true) throw R.fail('需要管理員權限', 403);
     if (action === 'preview') return { preview: Store.preview(config, input.phase, now) };
+    if (action === 'preview-battle') {
+      const {stage,permanent}=input;
+      if(!Number.isInteger(stage)||stage<0||stage>=R.TRIALS.length||typeof permanent!=='boolean'||permanent&&stage!==2)throw R.fail('試煉階段無效',400);
+      const manual=await read(tx,db.collection('tacticalManuals').doc(uid));
+      const battle=require('./tactical-combat-api.cjs').createLaunchBattle(uid,user,manual,stage,permanent,now,'launch-practice-'+stage,'launch-practice');
+      battle.launchDungeon.preview=true;
+      return {state:battle};
+    }
     if (action === 'preview-trial') {
       const { stage, permanent, commands } = input;
       if (!Number.isInteger(stage) || stage < 0 || stage >= R.TRIALS.length ||
@@ -125,6 +133,7 @@ function createHandler(action, { resolve = () => playerRepository.resolve(), clo
           identity.iss !== 'https://securetoken.google.com/' + PROJECT_IDS.A) throw R.fail('身分驗證失敗', 401);
       const now = clock(), input = req.body || {};
       if (typeof input !== 'object' || Array.isArray(input)) throw R.fail('慶典資料格式無效', 400);
+      if (['trial-start','trial-action'].includes(action)) throw R.fail('開山試煉已更新，請重新進入正式戰場',410);
       const result = action === 'admin' ? await administration(db, identity.uid, input, now, env)
         : action === 'solo' ? await freeAnswer(db, identity.uid, input, now, env)
         : action === 'profile' ? await publicAppearance(db, input.uid)

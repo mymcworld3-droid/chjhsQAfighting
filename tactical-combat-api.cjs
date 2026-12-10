@@ -32,8 +32,8 @@ const requestId=value=>/^[A-Za-z0-9_-]{8,100}$/.test(String(value))?String(value
 const copy=v=>JSON.parse(JSON.stringify(v));
 const exists=s=>s?.exists?s.data():null;
 // Keep the legacy pointer for older clients, but resume each mode independently.
-const currentRoomId=(pointer,mode)=>pointer?.roomIds?.[mode]||(mode==='weapon-dungeon'?null:pointer?.roomId);
-const roomChannel=s=>s?.weaponDungeon?'weapon-dungeon':s?.mode;
+const currentRoomId=(pointer,mode)=>pointer?.roomIds?.[mode]||(['weapon-dungeon','launch-dungeon'].includes(mode)?null:pointer?.roomId);
+const roomChannel=s=>s?.launchDungeon?'launch-dungeon':s?.weaponDungeon?'weapon-dungeon':s?.mode;
 // Legacy in-progress battles had snapshot weapon multipliers; remove them once.
 function disarm(s){
   if(!s)return s;
@@ -283,7 +283,7 @@ function applyManualKills(s,uid,raw){
   return {state:next,changed};
 }
 async function saveManualKills(tx,db,s,uid){
-  if(!s.manualKills?.[uid]&&!s.manualExp?.[uid])return;
+  if(s.launchDungeon||!s.manualKills?.[uid]&&!s.manualExp?.[uid])return;
   const ref=db.collection(MANUALS).doc(uid);
   const applied=applyManualKills(s,uid,exists(await tx.get(ref)));
   if(applied.changed){
@@ -523,6 +523,13 @@ async function upgradeSkill(){
 
 async function settle(tx,db,s,userOverrides={},celebration=true){
   const updates={};if(s.status!=='finished'||s.moyuanQuizOnly)return updates;
+  if(s.launchDungeon){
+    const a=s.actors.find(a=>!a.bot);if(!a||s.rewarded.includes(a.uid))return updates;
+    const pointer=exists(await tx.get(db.collection(PLAYERS).doc(a.uid)));
+    if(currentRoomId(pointer,'launch-dungeon')!==s.id)throw error('祖庭場次已更新',409);
+    s.launchDungeonResult=await require('./launch-celebration-store.cjs').settleNativeTrial(tx,db,a.uid,s,s.updatedAtMs);
+    s.rewarded.push(a.uid);return updates;
+  }
   const people=s.actors.filter(a=>!a.bot&&!s.rewarded.includes(a.uid));
   const [users,pointers,manualRecords,questRecords,analyticsAllowed]=await Promise.all([
     Promise.all(people.map(a=>tx.get(db.collection('users').doc(a.uid)))),
@@ -630,7 +637,11 @@ async function settle(tx,db,s,userOverrides={},celebration=true){
 async function readRoom(tx,db,id,uid){
   if(!roomId(id))throw error('戰場代碼無效',400);
   const s=disarm(exists(await tx.get(db.collection(ROOMS).doc(id))));if(!s)throw error('戰場不存在',404);member(s,uid);
-  if(s.weaponDungeon&&!TrainingAccess.activityAllows(exists(await tx.get(db.collection('users').doc(uid))),'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
+  if(s.launchDungeon){
+    const pointer=exists(await tx.get(db.collection(PLAYERS).doc(uid)));
+    if(currentRoomId(pointer,'launch-dungeon')!==s.id)throw error('祖庭場次已更新',409);
+    if(s.status==='active')await require('./launch-celebration-store.cjs').nativeTrialAccess(tx,db,uid,s.launchDungeon.stage,s.launchDungeon.permanent,Date.now());
+  }else if(s.weaponDungeon&&!TrainingAccess.activityAllows(exists(await tx.get(db.collection('users').doc(uid))),'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
   await syncRoomWeaponGrowth(tx,db,s,uid);return s;
 }
 async function weaponDungeonState(db,uid,now=Date.now(),{allowHidden=false}={}){
@@ -655,7 +666,40 @@ async function weaponDungeonState(db,uid,now=Date.now(),{allowHidden=false}={}){
       active:room?.status==='active'&&room.weaponDungeon&&visibleIds.has(room.weaponDungeon.id||WeaponDungeons.ID)?{roomId:room.id,dungeonId:room.weaponDungeon.id||WeaponDungeons.ID,difficulty:room.weaponDungeon.difficulty}:null};
   });
 }
+function createLaunchBattle(uid,user,manual,stage,permanent,now,id,seed,catalog={}){
+  const actor=playerActor(user,uid,{},catalog,manual);
+  if(!actor.manualSkills.length)throw error('請先在武器修煉裝備至少一把武器',403);
+  const room=attachScopes(Rules.create({id,now,mode:'pve',players:[actor],trial:{seed,stage:10,layoutVersion:4,weaponDungeon:{id:'ancestral-hall',difficulty:1}}}),[actor]);
+  Object.assign(room.actors[0],{baseAtk:actor.baseAtk,baseMaxHp:actor.baseMaxHp,trainingAccessScore:actor.trainingAccessScore});
+  room.launchDungeon={stage,permanent};return room;
+}
+async function startLaunchDungeon(db,uid,selection,now){
+  const {stage,permanent}=selection;
+  if(selection.mode==='pvp'||selection.code||!requestId(selection.requestId))throw error('祖庭挑戰識別碼無效',400);
+  const Store=require('./launch-celebration-store.cjs');
+  return db.runTransaction(async tx=>{
+    const {context}=await Store.nativeTrialAccess(tx,db,uid,stage,permanent,now);
+    const pointer=context.pointer||{},priorId=currentRoomId(pointer,'launch-dungeon');
+    const prior=priorId?exists(await tx.get(db.collection(ROOMS).doc(priorId))):null;
+    if(prior?.launchDungeon?.requestId===selection.requestId){
+      if(prior.launchDungeon.stage!==stage||prior.launchDungeon.permanent!==permanent)throw error('挑戰識別碼已使用',409);
+      return snapshot(prior,uid);
+    }
+    if(prior?.status==='active'){
+      if(prior.launchDungeon.stage!==stage||prior.launchDungeon.permanent!==permanent)throw error('請先完成或離開進行中的祖庭挑戰',409);
+      return snapshot(prior,uid);
+    }
+    const catalog=exists(await tx.get(db.collection('gameConfig').doc('artifactCatalogV1')))||{};
+    const room=createLaunchBattle(uid,context.user,context.manual,stage,permanent,now,'arena-'+crypto.randomBytes(8).toString('hex'),crypto.randomBytes(16).toString('hex'),catalog);
+    room.launchDungeon.requestId=selection.requestId;
+    ensureIntroductions(room,uid,pointer);
+    tx.set(db.collection(ROOMS).doc(room.id),room);
+    tx.set(db.collection(PLAYERS).doc(uid),{...pointer,roomIds:{...pointer.roomIds,'launch-dungeon':room.id}});
+    return snapshot(room,uid);
+  });
+}
 async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
+  if(selection.activity==='launch-dungeon')return startLaunchDungeon(db,uid,selection,now);
   const weapon=selection.activity==='weapon-dungeon';
   if(weapon&&(selection.mode==='pvp'||selection.code))throw error('武器副本僅限單人挑戰',400);
   const dungeonChoice=weapon?WeaponDungeons.selection(selection,{allowHidden}):null;
@@ -771,11 +815,17 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
   });
 }
 async function state(db,uid,now=Date.now(),mode=''){
-  if(mode&&!['pve','pvp','weapon-dungeon'].includes(mode))throw error('戰場模式無效',400);
+  if(mode&&!['pve','pvp','weapon-dungeon','launch-dungeon'].includes(mode))throw error('戰場模式無效',400);
   const pointer=exists(await db.collection(PLAYERS).doc(uid).get()),id=mode?currentRoomId(pointer,mode):pointer?.roomId;if(!id)return null;
   // No write for ordinary reads. Only an expired PvP turn requires a transaction.
   const stored=disarm(exists(await db.collection(ROOMS).doc(id).get()));if(!stored||mode&&roomChannel(stored)!==mode)return null;
   member(stored,uid);
+  if(stored.launchDungeon){
+    const user=exists(await db.collection('users').doc(uid).get());
+    if(user?.isAdmin===true)throw error('管理員僅可唯讀試玩',403);
+    if(stored.status==='active')return db.runTransaction(async tx=>snapshot(await readRoom(tx,db,stored.id,uid),uid));
+    return snapshot(stored,uid);
+  }
   if(stored.weaponDungeon&&!TrainingAccess.activityAllows(exists(await db.collection('users').doc(uid).get()),'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
   // Persist the two-weapon projection before returning a resumed old room.
   // A display-only conversion would fail as soon as the player casts a skill.
@@ -1367,4 +1417,5 @@ function register(app,{resolve=()=>playerRepository.resolve(),verify=verifyMainI
 }
 module.exports=register;
 module.exports.playerActor=playerActor;
+module.exports.createLaunchBattle=createLaunchBattle;
 module.exports.__test={moyuanBegin,moyuanStep,weaponDungeonState,settle,ROOMS,PLAYERS,MANUALS,reviewMathIssue,manualsState,chooseSchool,equipManualSkills,updateLoadout,switchBattleLoadout,upgradeManual,upgradeSkill,refreshWeaponGrowth,applyManualKills,rollManualDrop,roomId,member,snapshot,playerActor,trialProgress,rewardFor,start,state,command,acknowledgeEnemy,prepareQuestion,commitQuestion,commitAdaptiveQuestion,sharedSoloQuestion,answer,reportQuestion};
