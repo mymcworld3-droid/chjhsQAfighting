@@ -89,7 +89,7 @@ async function run(name, options = {}) {
       await page.evaluate(async url=>{const img=new Image();img.src=url;await img.decode();},src);
     };
     await page.goto('http://127.0.0.1:'+server.address().port);
-    await page.locator('[data-launch-entry]').waitFor();
+    await page.locator('[data-launch-entry][data-launch-phase=earning]').waitFor();
     for(const viewport of [{width:320,height:568},{width:390,height:844},{width:699,height:900},{width:820,height:1180},{width:780,height:430},{width:1280,height:720}]){
       await page.setViewportSize(viewport);
       await page.waitForFunction(()=>{
@@ -256,7 +256,7 @@ async function run(name, options = {}) {
     now=start.earnEnd;
     await totals.set({answers:7999});
     await page.reload();
-    await page.locator('[data-launch-entry]').waitFor();
+    await page.locator('[data-launch-entry][data-launch-phase=exchange]').waitFor();
     await checkBackground(page.locator('[data-launch-entry]'),'promo-seals.webp');
     await page.locator('[data-launch-entry]').click();
     await checkBackground(center.locator('.launch-hero'),'promo-seals.webp');
@@ -273,7 +273,18 @@ async function run(name, options = {}) {
     const playerRef=Store.playerRef(db,uid);
     const playerBeforePreview=(await playerRef.get()).data();
     await page.reload();
-    assert.equal(await page.locator('[data-launch-entry]').isHidden(),true);
+    await page.locator('[data-launch-entry][data-launch-phase=inactive]').waitFor();
+    // A visible pre-launch entry is informational only, even for regular accounts.
+    await page.evaluate(()=>{window.getCurrentUserData=()=>({uid:'browser-player',isAdmin:false,stats:{}});});
+    await page.locator('[data-launch-entry]').click();
+    await center.getByRole('heading',{name:'開服慶典尚未開放'}).waitFor();
+    assert.equal(await center.getByRole('button',{name:'前往開山寶閣'}).count(),0);
+    assert.equal(await center.getByRole('button',{name:'管理員預覽'}).count(),0);
+    assert.equal(await center.locator('.launch-seals').count(),0);
+    assert.deepEqual((await playerRef.get()).data(),playerBeforePreview);
+    await center.getByRole('button',{name:'返回宗門'}).click();
+    await page.reload();
+    await page.locator('[data-launch-entry][data-launch-phase=inactive]').waitFor();
     await page.locator('#open-admin').click();
     await page.locator('[data-area=launch]').click();
     const previewPanel=page.getByRole('button',{name:/慶典營運.*點擊展開/});
@@ -302,8 +313,22 @@ async function run(name, options = {}) {
     await trial.getByRole('button',{name:'返回慶典營運',exact:true}).click();
     await page.locator('#page-admin.active-page').waitFor();
     assert.deepEqual((await playerRef.get()).data(),playerBeforePreview);
+    // A failed status request must not remove the entry or expose a live shop.
+    await page.route('**/api/launch-celebration/status',route=>route.fulfill({status:503,contentType:'application/json',body:'{"ok":false,"error":"status unavailable"}'}));
+    await page.reload();
+    await page.locator('[data-launch-entry]').click();
+    await center.getByText('暫時無法確認活動狀態，請稍後再試。',{exact:true}).waitFor();
+    assert.equal(await center.getByRole('button',{name:'前往開山寶閣'}).count(),0);
+    await page.unroute('**/api/launch-celebration/status');
+    // Only a verified completed event removes the home entry.
+    env.LAUNCH_CELEBRATION_ENABLED='1';
+    await Store.configRef(db).set({...start,publishedAt:start.startAt-1});
+    now=start.shopEnd;
+    await page.reload();
+    await page.waitForFunction(()=>document.querySelector('[data-launch-entry]')?.dataset.launchPhase==='ended');
+    assert.equal(await page.locator('[data-launch-entry]').isHidden(),true);
     assert.deepEqual(errors,[]);
-    console.log(name+': responsive celebration, real D1 redemption, trial and isolated admin preview passed');
+    console.log(name+': responsive celebration, pre-launch discovery, real D1 redemption, trial and isolated admin preview passed');
   } finally {
     env.LAUNCH_CELEBRATION_ENABLED='1';
     await browser?.close();

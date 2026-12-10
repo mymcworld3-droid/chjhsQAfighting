@@ -75,10 +75,15 @@ const message = (text = '', error = false) => {
 function banner() {
   const entry = document.querySelector('[data-launch-entry]');
   if (entry) {
-    entry.hidden = !live(state);
+    // Homepage discovery is independent of the server's reward/publication gate.
+    // Keep the entry visible before launch and during status failures; retire it only
+    // after a verified end. A draft or unavailable status never enables transactions.
+    entry.hidden = state?.phase === 'ended';
+    entry.dataset.launchPhase = state?.phase || 'unknown';
     entry.classList.toggle('is-exchange',state?.phase==='exchange');
-    entry.querySelector('b').hidden = !(state?.balance > 0);
-    entry.querySelector('small').textContent = state?.phase === 'exchange' ? '開山寶閣兌換中' : '限定武器・外觀';
+    entry.querySelector('b').hidden = !(live(state) && state.balance > 0);
+    entry.querySelector('small').textContent = state?.phase === 'exchange' ? '開山寶閣兌換中'
+      : state?.phase === 'earning' ? '限定武器・外觀' : state?.phase === 'inactive' ? '尚未開放・查看慶典' : '查看慶典';
   }
   const permanent = document.querySelector('[data-launch-permanent]');
   if (permanent) permanent.hidden = !state?.permanentUnlocked;
@@ -264,10 +269,30 @@ function battle(run) {
     <p class="launch-log">${escape(run.events.at(-1)?.text || '')}</p></section>`;
 }
 
+function renderAnnouncement(view) {
+  const root = $(CENTER);
+  if (!root) return;
+  const inactive = view?.phase === 'inactive';
+  const ended = view?.phase === 'ended';
+  const heading = ended ? '慶典已落幕' : inactive ? '開服慶典尚未開放' : '開服慶典';
+  const detail = ended ? '本期令印取得與寶閣兌換已結束。'
+    : inactive ? '正式開放後，即可累積開山令印並兌換限定獎勵。'
+    : '目前尚未確認活動狀態，請重新確認。';
+  root.innerHTML = header('青雲慶典','home',view || {},false) +
+    `<div class="launch-hero"><h3>${heading}</h3><p>${detail}</p><p>青雲初啟・萬道爭鳴</p></div>
+    <div class="launch-content"><h3>開山寶閣珍品</h3>
+      <p>化神武器青雲開山劍、三款武器外觀、限定頭像框及紀念收藏。</p>
+      <figure class="launch-community-scene">${asset('promo-collection.webp','','慶典限定收藏介紹')}</figure>
+      <p class="launch-rules">此頁僅供查看活動介紹，正式開放前不會發放令印或獎勵。</p>
+    </div><footer class="launch-bottom">${ended?'':button('重新確認活動狀態','refresh-status')}
+    ${window.getCurrentUserData?.()?.isAdmin===true?button('管理員預覽','admin-preview'):''}</footer>`;
+}
+
 function render() {
   const view = preview?.view || state;
-  if (!view) return;
   const page = currentId();
+  if (page===CENTER && !preview && !live(view)) { renderAnnouncement(view); return; }
+  if (!view) return;
   const renderPage = { [CENTER]:renderCenter,[SHOP]:renderShop,[TRIAL]:renderTrial }[page];
   if (!renderPage) return;
   if (!live(view) && (page!==TRIAL || !view.permanentUnlocked)) { show('page-home'); return; }
@@ -351,6 +376,11 @@ async function perform(action, value) {
   if (action==='preview-phase') { if (preview?.view.phase!==value) await openPreview(value); return; }
   if (action==='preview-close'||(action==='home'&&preview)) { preview=null;show('page-admin');return; }
   if (action==='home') { show('page-home'); return; }
+  if (action==='refresh-status') {
+    const data = await refresh(true);
+    if (currentId()===CENTER && !preview && !data) message('暫時無法確認活動狀態，請稍後再試。',true);
+    return;
+  }
   if (action==='center') { visitCenter(); return; }
   if (action==='tab') { tab=value; render(); $(CENTER).querySelector('.launch-center-wrap [aria-pressed="true"]')?.focus({preventScroll:true}); return; }
   if (action==='category') { category=value; render(); $(SHOP).querySelector('[data-launch="category"][aria-pressed="true"]')?.focus({preventScroll:true}); return; }
@@ -608,9 +638,18 @@ document.addEventListener('click',async event=>{
   const target=event.target.closest('[data-launch-entry],[data-launch-permanent],[data-launch],[data-launch-skin]');
   if (!target) return;
   if (target.matches('[data-launch-entry],[data-launch-permanent]')) {
-    await refresh(true);
-    if (target.hasAttribute('data-launch-permanent')&&state?.permanentUnlocked) {show(TRIAL);render();}
-    else if (live(state)) {tab='overview';centerScroll=0;visitCenter();}
+    const uid = getMainUser()?.uid || '';
+    const origin = currentId();
+    if (target.hasAttribute('data-launch-entry')) {
+      tab='overview';centerScroll=0;visitCenter();
+      const data = await refresh(true);
+      if (currentId()===CENTER && !preview && !data && !live(state))
+        message('暫時無法確認活動狀態，請稍後再試。',true);
+    } else {
+      await refresh(true);
+      if (getMainUser()?.uid!==uid || currentId()!==origin) return;
+      if (state?.permanentUnlocked) {show(TRIAL);render();}
+    }
   } else if (target.hasAttribute('data-launch-skin')) void changeAppearance(target.dataset.launchSlot,target.dataset.launchSkin);
   else if (target.dataset.launch==='publish') void adminSubmit('publish');
   else if (target.dataset.launch==='admin-preview') void openPreview('earning');
