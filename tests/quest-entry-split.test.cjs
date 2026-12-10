@@ -33,7 +33,7 @@ test('portrait realm rail scrolls horizontally, landscape scrolls vertically, de
  const css=read('public/styles/quest-system.css');
  assert.match(ui,/class="path-stage-detail"/);
  assert.doesNotMatch(ui,/class="path-island"|path-island-map/);
- assert.match(ui,/\$\{badge\(g\)\}<span>/);
+ assert.match(ui,/class="path-rail-emblem">\$\{badge\(g\)\}\$\{g\.claimable\?`<span class="path-realm-claim-dot"/);
  assert.match(css,/\.path-stage-rail\.path-realm-rail\{[^}]*flex-direction:column;[^}]*overflow-y:auto;overflow-x:hidden/);
  assert.match(css,/\.path-stage-rail\.path-realm-rail\{[^}]*flex-direction:row;[^}]*overflow-x:auto;overflow-y:hidden/);
  assert.match(css,/\.path-stage-detail\{[^}]*display:flex;flex-direction:column;overflow-y:auto/);

@@ -20,7 +20,7 @@ for(const [width,height] of [[320,568],[390,844],[768,1024],[667,375],[1440,900]
 const source=fs.readFileSync('public/cultivation/quest-system.js','utf8');
 const railSource=source.slice(source.indexOf('  function pathStageRail('),source.indexOf('  function pathMarkup('));
 await page.addScriptTag({content:fs.readFileSync('public/cultivation/quest-path-journey.js','utf8')});
-await page.addScriptTag({content:railSource+'\\nwindow.renderRail=pathStageRail;'});
+await page.addScriptTag({content:railSource+'\nwindow.renderRail=pathStageRail;'});
 await page.evaluate(()=>{
  window.esc=s=>String(s);const row=(id,stage,extra={})=>({id,realmStage:stage,realmScore:0,complete:true,claimable:true,claimed:false,locked:false,realmLocked:false,...extra});
  window.dotRows=[row('a','path-qi-five'),row('b','path-qi-five'),row('c','path-foundation'),row('d','path-golden',{realmLocked:true}),row('e','path-nascent',{claimable:false})];
