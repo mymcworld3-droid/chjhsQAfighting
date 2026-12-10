@@ -1,17 +1,17 @@
 .celebration-entry[hidden],[data-launch-permanent][hidden],.launch-page[hidden]{display:none!important}
-/* The festival is a real shortcut directly after Demon Domain, not a detached banner. */
+/* Compact festival entry shares the height of the other home shortcuts. */
 body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry{
   --home-v2-action-base:#26392a;
   --home-v2-action-art:url('/assets/launch-celebration/hero-landscape.webp');
-  height:calc(max(var(--home-wide-height,52px),var(--home-v2-hit,44px)) + 36px);
+  height:max(var(--home-wide-height,52px),var(--home-v2-hit,44px));
   flex-shrink:0;grid-template-columns:32px minmax(0,1fr) 12px;grid-template-rows:auto auto;
   column-gap:9px;row-gap:4px;padding:8px 10px;
-  color:#fff1c8;border:2px solid #e9c77e;
+  color:#fff1c8;border:1px solid #c6a46d80;
   background-color:#26392a;
   background-image:linear-gradient(90deg,#182a20f5 0%,#26392ad9 48%,#26392a28 100%),var(--home-v2-action-art);
   background-position:center,right center;background-size:cover;
-  box-shadow:inset 0 0 0 2px #b08b453b,inset 0 1px 0 #fff2be80,0 0 12px #e5b75d55,0 4px 12px #0005;
-  font-size:clamp(16px,1.65vw,24px);font-weight:800;
+  box-shadow:none;
+  font-size:clamp(13px,1.4vw,17px);font-weight:650;
 }
 body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry.is-exchange{
   --home-v2-action-art:url('/assets/launch-celebration/promo-seals.webp');
@@ -21,17 +21,17 @@ body.ui-cleanup #page-home .celebration-entry>.celebration-entry-icon{
   filter:drop-shadow(0 1px 4px #e6c17c80);pointer-events:none;
 }
 body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry>span{
-  color:#fff0bd;line-height:1.25;white-space:normal;overflow-wrap:anywhere;
+  grid-row:1 / 3;align-self:center;color:#fff0bd;line-height:1.25;white-space:normal;overflow-wrap:anywhere;
   text-shadow:0 1px 4px #111b13;
 }
 body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry>.home-v2-activity-sub{
-  display:block;color:#f3dfac;font-size:11px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;
+  display:none;
 }
 body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry::after{grid-row:1 / 3;color:#ffdea0;font-size:20px}
 body.ui-cleanup #page-home .celebration-entry>.home-wireframe-alert{background:#f6cd76;box-shadow:0 0 6px #f5c66a}
 @media (min-width:700px){
   /* Existing rails use display:contents; auto placement finds the first full-width
-     row after the explicitly placed demon row, in both the 4- and 2-column grids.
+     row after the learning entry, in both the 4- and 2-column grids.
      A hidden entry occupies no row. */
   body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry{grid-column:1/-1;grid-row:auto}
 }
@@ -39,11 +39,11 @@ body.ui-cleanup #page-home .celebration-entry>.home-wireframe-alert{background:#
   /* Narrow phones keep the original vertical shortcut rail. */
   body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry{
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:5px;padding:4px 2px;font-size:14px;text-align:center;
+    gap:3px;padding:4px 2px;font-size:12px;text-align:center;
     background-image:linear-gradient(#182a2080,#182a20e8),var(--home-v2-action-art);
     background-position:center,75% center;
   }
-  body.ui-cleanup #page-home .celebration-entry>.celebration-entry-icon{width:26px;height:26px}
+  body.ui-cleanup #page-home .celebration-entry>.celebration-entry-icon{width:20px;height:20px}
   body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry>span{max-width:100%;line-height:1.2}
   body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry>.home-v2-activity-sub,
   body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry::after{display:none}

@@ -149,10 +149,11 @@ test('portrait keeps full-width realm and existing supporting content after tria
   assert.match(portrait,/\.home-shortcut--diamond::before\{display:none!important\}/);
   assert.match(portrait,/\.home-practice\{width:min\(76%,350px\)/);
   assert.match(portrait,/:has\(#home-learning-slot:empty\)/);
-  assert.match(portrait,/:has\(\.home-daily-progress>#quest-spotlight-slot\[hidden\]\):has\(#home-learning-slot:empty\)/);
+  assert.match(portrait, /:not\(:has\(\.home-daily-progress>#quest-spotlight-slot:not\(\[hidden\]\) \.quest-spotlight-ready\)\):has\(#home-learning-slot:empty\)/);
+  assert.match(css, /home-daily-progress:not\(:has\(/);
   assert.doesNotMatch(css,/position:\s*fixed/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261210-novice-home/);
+  assert.match(html,/home-wireframe\.css\?v=20261210-clean-home/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -167,17 +168,17 @@ test('daily progress, records and correction host preserve single instances and 
 });
 
 
-test('landscape follows approved unequal column proportions and the same seven shortcuts',()=>{
+test('landscape follows approved unequal column proportions and the same six shortcuts',()=>{
   assert.match(css,/grid-template-columns:minmax\(0,26fr\) minmax\(0,44fr\) minmax\(0,30fr\)/);
   assert.match(css,/\.home-practice\{[\s\S]*?width:min\(100%,360px\)/);
   assert.match(css,/\.home-shortcut-column\{\s*grid-area:shortcuts;display:grid/);
   const rail=html.match(/<div class="home-shortcut-column" id="home-shortcuts">([\s\S]*?)<\/div>/)?.[1];
   assert.ok(rail);
-  assert.equal((rail.match(/data-home-action="/g)||[]).length,7);
+  assert.equal((rail.match(/data-home-action="/g)||[]).length,6);
 });
 
-test('the four secondary homepage actions are diamonds and meditation/learning/demon domain are wide rectangles',()=>{
-  const diamonds=['path','rank','store','quest'],wide=['meditation','learning','demon-domain'];
+test('the four secondary homepage actions are diamonds and meditation and learning are wide rectangles',()=>{
+  const diamonds=['path','rank','store','quest'],wide=['meditation','learning'];
   for(const action of diamonds){
     const markup=html.match(new RegExp('<button class="home-wireframe-shortcut ([^"]+)"[^>]*data-home-action="'+action+'"'));
     assert.ok(markup,'shortcut '+action+' exists');
@@ -190,7 +191,7 @@ test('the four secondary homepage actions are diamonds and meditation/learning/d
     assert.equal(markup[1],'home-shortcut--wide',action+' is a wide rectangle');
   }
   assert.equal((html.match(/home-shortcut--diamond"/g)||[]).length,4);
-  assert.equal((html.match(/home-shortcut--wide"/g)||[]).length,3);
+  assert.equal((html.match(/home-shortcut--wide"/g)||[]).length,2);
   assert.match(css,/\.home-shortcut--diamond::before\s*\{[^}]*rotate\(45deg\)/s);
   assert.match(css,/\.home-shortcut--wide\s*\{[^}]*width:100%/s);
   assert.match(css,/\.home-shortcut--wide\s*\{[^}]*max-width:none/s);
@@ -203,7 +204,7 @@ test('the four secondary homepage actions are diamonds and meditation/learning/d
 
 
 
-test('landscape has four utility diamonds and three full-width stacked meditation, learning and demon domain buttons',()=>{
+test('landscape has four utility diamonds and two compact full-width meditation and learning shortcuts',()=>{
   assert.match(html,/<output id="home-spirit-stones"[^>]*aria-live="polite"/);
   assert.match(html,/<strong id="home-spirit-stones-count">—<\/strong>/);
   assert.doesNotMatch(html,/class="home-wide-actions"/);
@@ -211,12 +212,12 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   const right=html.match(/<aside class="home-wireframe-rail is-right"[^>]*>([\s\S]*?)<\/aside>/)?.[1];
   assert.ok(left&&right);
   assert.deepEqual([...left.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['path','rank','store']);
-  assert.deepEqual([...right.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['quest','meditation','learning','demon-domain']);
-  assert.match(css,/"stones stones"\s*"path quest"\s*"rank store"\s*"meditation meditation"\s*"learning learning"\s*"demon demon"/);
-  assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
+  assert.deepEqual([...right.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['quest','meditation','learning']);
+  assert.match(css,/"stones stones"\s*"path quest"\s*"rank store"\s*"meditation meditation"\s*"learning learning"/);
+  assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"/);
   assert.match(css,/\.home-shortcut--wide\{[^}]*width:100%;[^}]*max-width:none;[^}]*flex-direction:row/s);
   assert.match(css,/\.home-wireframe-rail\{display:contents\}/);
-  assert.match(html,/home-wireframe\.css\?v=20261210-novice-home/);
+  assert.match(html,/home-wireframe\.css\?v=20261210-clean-home/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -242,15 +243,16 @@ test('spirit-stone readout formats actual signed-in stats, tracks changes, and c
 
 
 
-test('two approved orientations keep trial/free quiz and the three activity rows',()=>{
+test('two orientations keep trial/free quiz and available activity rows',()=>{
   assert.match(css,/--home-cta-height:64px/);
   assert.match(css,/--home-cta-height:54px/);
   assert.match(css,/#btn-home-free-quiz\{[^}]*min-height:44px/s);
-  assert.match(css,/"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
+  assert.match(css,/"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"/);
   assert.match(css,/"realm realm realm"\s*"left emblem right"\s*"practice practice practice"\s*"daily daily daily"\s*"records records records"\s*"learning learning learning"/);
   assert.match(html,/id="btn-home-start"[^>]*onclick="startQuizFlow\(\)"/);
   assert.ok(html.indexOf('id="home-trial-ecology-image"')<html.indexOf('id="btn-home-start"'));
-  for(const action of ['meditation','learning','demon-domain'])assert.equal((html.match(new RegExp('data-home-action="'+action+'"','g'))||[]).length,1);
+  assert.doesNotMatch(html,/data-home-action="demon-domain"/);
+  for(const action of ['meditation','learning'])assert.equal((html.match(new RegExp('data-home-action="'+action+'"','g'))||[]).length,1);
 });
 
 test('home no longer displays answer mastery or insight HUD',()=>{
@@ -332,7 +334,7 @@ test('eleven approved realm rings use the existing rank gate; unknown and accoun
   uid='';refresh();assert.equal(slot.dataset.homeV2Badge,undefined);
 });
 test('approved activity art and accessible interaction states preserve controls',()=>{
-  for(const n of ['meditation','learning','demon'])assert.match(css,new RegExp('action-'+n+'\\.webp'));
+  for(const n of ['meditation','learning'])assert.match(css,new RegExp('action-'+n+'\\.webp'));
   assert.match(css,/clip-path:polygon\(10px 0/);
   assert.match(css,/outline:2px solid #E5CEA0!important;outline-offset:3px/);
   assert.match(css,/brightness\(1\.06\)/);
@@ -405,7 +407,7 @@ test('home reconnect uses confirmed server snapshot; ignores old account and old
 });
 test('all approved biome and badge variants fit the declared single-current-scene first-screen budget',()=>{
   const size=name=>fs.statSync(path.join(base,'public/assets/home-v2',name)).size;
-  const fixed=['action-demon.webp','action-learning.webp','action-meditation.webp','portal-ring.svg'].reduce((s,n)=>s+size(n),0)+Math.max(...Array.from({length:11},(_,i)=>size('badge-'+String(i).padStart(2,'0')+'.svg')));
+  const fixed=['action-learning.webp','action-meditation.webp','portal-ring.svg'].reduce((s,n)=>s+size(n),0)+Math.max(...Array.from({length:11},(_,i)=>size('badge-'+String(i).padStart(2,'0')+'.svg')));
   for(const id of ['bamboo','desert','snow','water','ruins']){
     assert.ok(fixed+size('sect-landscape.webp')+size('portal-'+id+'.webp')<=450000);
     assert.ok(fixed+size('sect-portrait-540.webp')+size('portal-'+id+'.webp')<=300000);

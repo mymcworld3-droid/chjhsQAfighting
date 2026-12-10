@@ -286,26 +286,16 @@ test('closing portrait atlas prevents late navigation but safely retains same-ac
  await h.open();assert.equal(h.requests.length,1);assert.equal(h.shell.attributes['data-wd-atlas'],'true');
 });
 
-test('sandbox category is between weapon and sparring, reuses island atlas and stays isolated',async()=>{
+test('sandbox is absent in both layouts and weapon dungeons still precede sparring',async()=>{
  for(const wide of [false,true]){
   for(const sparringFirst of [false,true]){
    const h=harness({wide,sparringFirst}),atlas=h.elements.get('gameplay-dungeon-atlas');
-   if(!sparringFirst){const late={id:'gameplay-sparring-entry'};h.entries.append(late);}
-   assert.deepEqual(h.entries.children.map(el=>el.id),['gameplay-weapon-dungeon-entry','gameplay-sandbox-entry','gameplay-sparring-entry']);
-   h.elements.get('gameplay-sandbox-entry').handlers.click();
-   assert.match(atlas.innerHTML,/class="gameplay-atlas-node" data-atlas-sandbox/);
-   assert.match(atlas.innerHTML,/src="\/assets\/dungeons\/demon-sandbox\.png"/);
-   assert.match(atlas.innerHTML,/gameplay-atlas-name"><span>沙盒探索/);
-   assert.match(atlas.innerHTML,/尚未開放/);
-   assert.doesNotMatch(atlas.innerHTML,/data-atlas-dungeon=|武器副本券/);
-   assert.equal(h.requests.length,1,'one background weapon preload; sandbox makes no additional request');assert.equal(h.entered.length,0);
-   if(!wide)assert.equal(h.shell.attributes['data-wd-atlas'],'true');
-   else assert.equal(h.elements.get('gameplay-sandbox-entry').attributes['aria-pressed'],'true');
-   atlas.handlers.click({target:{closest:s=>s==='[data-atlas-sandbox]'?{}:null}});
-   assert.deepEqual(h.toasts,['沙盒探索尚未開放']);assert.equal(h.requests.length,1);
-   if(!wide){atlas.handlers.click({target:{closest:s=>s==='[data-atlas-back]'?{}:null}});assert.equal(h.shell.attributes['data-wd-atlas'],undefined);}
+   if(!sparringFirst)h.entries.append({id:'gameplay-sparring-entry'});
+   assert.deepEqual(h.entries.children.map(el=>el.id),['gameplay-weapon-dungeon-entry','gameplay-sparring-entry']);
+   assert.doesNotMatch(atlas.innerHTML,/data-atlas-sandbox|沙盒探索/);
+   assert.equal(h.requests.length,1);
    h.elements.get('gameplay-weapon-dungeon-entry').handlers.click();
-   assert.equal(h.requests.length,1);h.respond();await new Promise(resolve=>setImmediate(resolve));
+   h.respond();await new Promise(resolve=>setImmediate(resolve));
    assert.match(atlas.innerHTML,/data-atlas-dungeon="peak-stone"/);
   }
  }

@@ -3,7 +3,7 @@ import './community-presentation.js';
 import './daily-meditation-rewards.js';
 import './quest-rules.js';
 import './realm-guidance.js';
-import './quest-path-journey.js?v=20261210-realm-claim-dot';
+import './quest-path-journey.js?v=20261210-clean-home';
 import './realm-icons.js';
 import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
 

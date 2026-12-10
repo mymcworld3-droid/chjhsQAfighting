@@ -48,7 +48,7 @@ assert.equal(await page.locator('#realm-breakthrough-feedback').count(),0,'sync 
 await page.evaluate(()=>{const story=document.createElement('div');story.id='xiuxian-story-layer';document.body.append(story);window.showPathRealmPromotion('path-foundation','path-golden',{uid:'a',summary:{scoreBefore:79,scoreAfter:80,hpBonusDelta:100,unlocked:['魔域','沙盒探索']}});});
 assert.equal(await page.locator('#realm-breakthrough-feedback').count(),0,'story defers receipt');
 await page.evaluate(()=>{document.getElementById('xiuxian-story-layer').remove();window.dispatchEvent(new Event('xiuxian:stats-updated'));});
-const overlay=page.locator('#realm-breakthrough-feedback');await overlay.waitFor();assert.match(await overlay.innerText(),/魔域/);assert.doesNotMatch(await overlay.innerText(),/沙盒探索/);
+const overlay=page.locator('#realm-breakthrough-feedback');await overlay.waitFor();assert.doesNotMatch(await overlay.innerText(),/魔域|沙盒探索/);
 await page.evaluate(()=>{window.owner='b';window.dispatchEvent(new Event('xiuxian:stats-updated'));});await overlay.waitFor({state:'detached'});
 await page.evaluate(()=>{window.owner='a';window.dispatchEvent(new Event('xiuxian:stats-updated'));window.showPathRealmPromotion('path-foundation','path-golden',{uid:'a'});});
 assert.equal(await overlay.count(),0,'same receipt cannot replay after account switch');

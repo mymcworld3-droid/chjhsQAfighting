@@ -140,12 +140,12 @@ async function run(name, options = {}) {
     const first=await page.evaluate(()=>window.__firstHomeArt);
     assert.equal(first.timedOut,false);
     assert.equal(first.ready.length,first.total);
-    assert.equal(first.total,19);
+    assert.equal(first.total,18);
     for(const file of ['portal-bamboo-320.webp','portal-water-320.webp','portal-desert-320.webp','portal-snow-320.webp','portal-ruins-320.webp','portal-ring.svg'])
       assert.ok(first.ready.includes('/assets/home-v2/'+file),file);
     const layers=page.locator('#page-home .home-action-art');
-    assert.equal(await layers.count(),4);
-    assert.deepEqual(await decodedFiles(layers),['action-meditation.webp','action-learning.webp','action-demon.webp','hero-landscape.webp']);
+    assert.equal(await layers.count(),3);
+    assert.deepEqual(await decodedFiles(layers),['action-meditation.webp','action-learning.webp','hero-landscape.webp']);
     for(const layer of await layers.all()){
       const paint=await layer.evaluate(el=>{const css=getComputedStyle(el),rect=el.getBoundingClientRect(),parent=el.parentElement.getBoundingClientRect();return {visible:css.display!=='none'&&css.visibility==='visible'&&Number(css.opacity)>0,position:css.position,width:rect.width,height:rect.height,parentWidth:parent.width,parentHeight:parent.height,mask:css.maskImage||css.webkitMaskImage};});
       assert.ok(paint.visible&&paint.position==='absolute'&&paint.width>0&&paint.height>0&&Math.abs(paint.width-paint.parentWidth)<=4&&Math.abs(paint.height-paint.parentHeight)<=4&&paint.mask.includes('gradient'),JSON.stringify(paint));
@@ -169,13 +169,12 @@ async function run(name, options = {}) {
       await page.waitForFunction(()=>{
         const entry=document.querySelector('[data-launch-entry]');
         const home=entry.closest('.home-layout');
-        const demon=home.querySelector('[data-home-action=demon-domain]');
-        const meditation=home.querySelector('[data-home-action=meditation]');
-        const d=demon.getBoundingClientRect(),m=meditation.getBoundingClientRect(),actual=entry.getBoundingClientRect();
-        return entry.previousElementSibling===demon&&entry.parentElement===demon.parentElement
-          &&actual.top>=d.bottom-1&&actual.top-d.bottom<=12
-          &&Math.abs(actual.left-d.left)<=1&&Math.abs(actual.width-d.width)<=1
-          &&actual.height>=Math.max(d.height,m.height)+24
+        const learning=home.querySelector('[data-home-action=learning]');
+        const l=learning.getBoundingClientRect(),actual=entry.getBoundingClientRect();
+        return entry.previousElementSibling===learning&&entry.parentElement===learning.parentElement
+          &&actual.top>=l.bottom-1&&actual.top-l.bottom<=12
+          &&Math.abs(actual.left-l.left)<=1&&Math.abs(actual.width-l.width)<=1
+          &&actual.height>=44&&actual.height<=l.height+6
           &&actual.left>=0&&actual.right<=window.innerWidth+1;
       });
       assert.equal(await page.locator('[data-launch-entry]').count(),1);

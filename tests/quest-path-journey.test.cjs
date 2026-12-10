@@ -27,7 +27,7 @@ test('stage unlock labels match active gates and permanent access without invent
  assert.equal(J.unlocks('path-foundation',{score:19,accessScore:20})[0].unlocked,true);
  assert.equal(J.unlocks('path-mahayana',{score:1319,accessScore:1920})[0].unlocked,false);
  assert.equal(J.unlocks('path-mahayana',{score:1320})[0].unlocked,true);
- assert.equal(J.unlocks('path-golden',{score:1000}).length,2);
+ assert.equal(J.unlocks('path-golden',{score:1000}).length,0);
 });
 
 test('every journey emblem uses the canonical atlas realm glyph',()=>{
@@ -45,9 +45,7 @@ test('Foundation dungeon unlock remains without a redundant introduction',()=>{
  assert.ok(dungeon.unlocked);assert.equal(dungeon.description,undefined);
  assert.ok(!J.unlocks('path-qi-five').some(x=>x.name==='武器副本'));
  const golden=J.unlocks('path-golden',{score:80});
- assert.equal(golden.find(x=>x.name==='魔域').unlocked,true);
- assert.equal(golden.find(x=>x.name==='沙盒探索').planned,true);
- assert.equal(golden.find(x=>x.name==='沙盒探索').unlocked,false);
+ assert.deepEqual(golden,[]);
 });
 
 test('actual realm remains the active stage when earlier rewards are unclaimed',()=>{

@@ -37,7 +37,7 @@
     if(Number.isFinite(s.scoreBefore)&&Number.isFinite(s.scoreAfter)&&s.scoreBefore!==s.scoreAfter)rows.push('有效修為 '+s.scoreBefore+' → '+s.scoreAfter);
     if(Number.isFinite(s.reserveBefore)&&Number.isFinite(s.reserveAfter)&&s.reserveBefore!==s.reserveAfter)rows.push('暫存修為 '+s.reserveBefore+' → '+s.reserveAfter);
     if(Number.isFinite(s.hpBonusDelta)&&s.hpBonusDelta>0)rows.push('境界生命上限加成 +'+s.hpBonusDelta);
-    const unlocks=Array.isArray(s.unlocked)?s.unlocked.filter(n=>['武器副本','魔域','五仙問鼎','每日閉關','問道試煉','武器修煉'].includes(n)):[];
+    const unlocks=Array.isArray(s.unlocked)?s.unlocked.filter(n=>['武器副本','五仙問鼎','每日閉關','問道試煉','武器修煉'].includes(n)):[];
     return rows.length||unlocks.length?'<div class="realm-breakthrough-results">'+rows.map(v=>'<p>'+escapeHtml(v)+'</p>').join('')+(unlocks.length?'<h3>新玩法解鎖</h3>'+unlocks.map(v=>'<p>'+escapeHtml(v)+'</p>').join(''):'')+'</div>':'';
   }
   // Only a confirmed first foundation promotion queues this tutorial.

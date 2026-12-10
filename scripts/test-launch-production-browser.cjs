@@ -90,14 +90,14 @@ async function main(){
       const audit=await frame.locator('body').evaluate(body=>body.ownerDocument.defaultView.__productionHomeAudit);
       assert.equal(audit.first.heroReady,true,JSON.stringify(audit));
       assert.equal(audit.first.sceneReady,true,JSON.stringify(audit));
-      assert.equal(audit.first.images.length,4);
+      assert.equal(audit.first.images.length,3);
       assert.ok(audit.first.images.every(i=>i.complete&&i.width>0&&i.decoded),JSON.stringify(audit));
       for(const [width,height] of sizes){
         await page.setViewportSize({width,height});
         const entry=frame.locator('[data-launch-entry]');
         await entry.waitFor();
         const layers=frame.locator('#page-home .home-action-art');
-        assert.equal(await layers.count(),4);
+        assert.equal(await layers.count(),3);
         const paint=await layers.evaluateAll(imgs=>imgs.map(img=>{
           const style=getComputedStyle(img),r=img.getBoundingClientRect(),p=img.parentElement.getBoundingClientRect();
           return {src:img.currentSrc,ready:img.complete&&img.naturalWidth>0,visible:style.display!=='none'&&style.visibility==='visible'&&Number(style.opacity)>0,position:style.position,w:r.width,h:r.height,pw:p.width,ph:p.height};

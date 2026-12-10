@@ -29,9 +29,9 @@ test('movement spends stamina and remote beasts do not chase; domain survives ol
   assert.equal(next.status,'active');assert.equal(next.turn,61);
   assert.equal(next.actors.at(-1).x,remote.x);assert.equal(next.actors.at(-1).y,remote.y);
 });
-test('home shortcut follows learning and passive mode has no question adapter',()=>{
+test('home conceals Demon Domain and its battle adapter stays isolated',()=>{
   const html=fs.readFileSync('public/index.html','utf8');
-  assert.match(html,/data-home-action="learning"[^\n]*\n\s*<button[^\n]*data-home-action="demon-domain"/);
+  assert.doesNotMatch(html,/data-home-action="demon-domain"/);
   const shell=fs.readFileSync('public/cultivation/battle-shell.js','utf8');
   assert.match(shell,/'demon-domain':Object.freeze\(\{timing:'real-time',questions:'none'/);
 });

@@ -19,11 +19,10 @@
     <link rel="preload" as="image" href="/assets/launch-celebration/seal-mark.webp">
     <link rel="preload" as="image" href="/assets/home-v2/action-meditation.webp">
     <link rel="preload" as="image" href="/assets/home-v2/action-learning.webp">
-    <link rel="preload" as="image" href="/assets/home-v2/action-demon.webp">
     <script id="home-entry-art-preload">
     (function(){
       const home=['/assets/launch-celebration/hero-landscape.webp','/assets/launch-celebration/seal-mark.webp',
-        '/assets/home-v2/action-meditation.webp','/assets/home-v2/action-learning.webp','/assets/home-v2/action-demon.webp'];
+        '/assets/home-v2/action-meditation.webp','/assets/home-v2/action-learning.webp'];
       const overview=['promo-seals','activity-login','activity-daily','activity-starter','activity-realm','activity-community','activity-trial']
         .map(id=>'/assets/launch-celebration/'+id+'.webp');
       // All five compact portal scenes are small enough to warm once; the
@@ -685,7 +684,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="styles/xianxia-quiet.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup-pages.css?v=20261210-scope-share-room">
-    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261210-novice-home">
+    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261210-clean-home">
     <link rel="stylesheet" href="styles/learning-page.css?v=20261210-page-hierarchy">
     <link rel="stylesheet" href="styles/scene-art-shell.css?v=20261126-warm-ink-gold-v2">
     <link rel="stylesheet" href="styles/shared-controls.css?v=20261125-u08-controls-v1">
@@ -809,8 +808,8 @@ body.xianxia-theme main:has(#page-training.active-page),
                     </div>
                     <div class="xiuxian-row"><span class="xiuxian-label" id="xiuxian-meditation-streak">連續閉關 0 日 · 累計 0 日</span></div>
                 </section>
-                <section class="home-daily-progress" aria-label="今日進度與待辦事項">
-                    <h3 class="home-mini-label">今日進度</h3>
+                <section class="home-daily-progress" aria-label="待領獎勵">
+                    <h3 class="home-mini-label">待領獎勵</h3>
                 <div id="quest-spotlight-slot" hidden>
                     <button id="quest-spotlight" class="quest-spotlight" type="button" aria-label="查看當前任務">
                         <span class="quest-spotlight-heading"><span id="quest-spotlight-kind">當前任務</span><span id="quest-spotlight-progress"></span></span>
@@ -901,7 +900,6 @@ body.xianxia-theme main:has(#page-training.active-page),
                         <button class="home-wireframe-shortcut home-shortcut--diamond" type="button" data-home-action="quest" aria-label="任務" aria-haspopup="dialog" aria-controls="quest-dialog" aria-expanded="false"><i class="fa-solid fa-scroll" aria-hidden="true"></i><span>任務</span><b class="home-wireframe-alert" data-home-alert="quest" hidden aria-hidden="true"></b></button>
                         <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="meditation" aria-label="閉關"><i class="fa-solid fa-yin-yang" aria-hidden="true"></i><span>閉關</span><small class="home-v2-activity-sub" aria-hidden="true">靜心聚氣</small><b class="home-wireframe-alert" data-home-alert="meditation" hidden aria-hidden="true"></b><img class="home-action-art" src="/assets/home-v2/action-meditation.webp" alt="" aria-hidden="true" decoding="async" loading="eager" width="640" height="256"></button>
                         <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="learning" aria-label="學習"><span class="home-learning-star" aria-hidden="true">✦</span><span>學習</span><small class="home-v2-activity-sub" aria-hidden="true">研習天地之理</small><img class="home-action-art" src="/assets/home-v2/action-learning.webp" alt="" aria-hidden="true" decoding="async" loading="eager" width="640" height="256"></button>
-                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="demon-domain" aria-label="魔域"><i class="fa-solid fa-fire" aria-hidden="true"></i><span>魔域</span><small class="home-v2-activity-sub" aria-hidden="true">踏入凶險之境</small><img class="home-action-art" src="/assets/home-v2/action-demon.webp" alt="" aria-hidden="true" decoding="async" loading="eager" width="640" height="256"></button>
                         <button class="home-wireframe-shortcut home-shortcut--wide celebration-entry" type="button" data-launch-entry data-launch-phase="unknown" aria-label="開服慶典" aria-controls="page-launch-celebration">
                             <img class="celebration-entry-icon" src="/assets/launch-celebration/seal-mark.webp" alt="" aria-hidden="true" width="32" height="32" decoding="async"><span>開服慶典</span><small class="home-v2-activity-sub">查看慶典</small><b class="home-wireframe-alert" hidden aria-hidden="true"></b>
                             <img class="home-action-art" src="/assets/launch-celebration/hero-landscape.webp" alt="" aria-hidden="true" decoding="async" loading="eager" width="640" height="256">
@@ -1630,10 +1628,10 @@ body.xianxia-theme main:has(#page-training.active-page),
     <script src="answer-zoom-policy.js?v=20261007-answer-zoom2"></script>
     <script type="module" src="cultivation/in-app-select.js"></script>
     <script src="cultivation/answer-conclusion.js"></script>
-    <link rel="stylesheet" href="/styles/launch-celebration.css?v=22-living-festival">
+    <link rel="stylesheet" href="/styles/launch-celebration.css?v=20261210-compact-entry">
     <link rel="stylesheet" href="/styles/wardrobe-page.css?v=20261210-compact-wardrobe">
     <link rel="stylesheet" href="/styles/quiz-insight.css?v=20261210-spirit-flame">
-    <script type="module" src="main.js?v=20261210-novice-home"></script>
+    <script type="module" src="main.js?v=20261210-clean-home"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>

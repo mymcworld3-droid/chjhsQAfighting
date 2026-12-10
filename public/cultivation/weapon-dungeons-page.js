@@ -335,13 +335,8 @@ function expeditionRouteMarkup(){
   </svg>`;
 }
 function atlasMarkup(category){
-  const gate=category==='sandbox'?'sandbox':category==='weapon'?'weapon-dungeon':null;
+  const gate=category==='weapon'?'weapon-dungeon':null;
   if(gate&&!unlocked(gate))return '<div class="gameplay-atlas-heading"><button type="button" class="gameplay-atlas-back" data-atlas-back aria-label="返回歷練">‹ 返回</button><h3>'+esc(access.ACTIVITIES[gate].name)+'</h3></div><p class="gameplay-atlas-hint" role="status"><i class="fa-solid fa-lock" aria-hidden="true"></i> '+esc(access.activityMessage(gate))+'</p>';
-  if(category==='sandbox'){
-    return `<div class="gameplay-atlas-heading"><button type="button" class="gameplay-atlas-back" data-atlas-back aria-label="返回歷練">‹ 返回</button><h3>沙盒探索</h3></div>
-      <div class="gameplay-atlas-sites"><button type="button" class="gameplay-atlas-node" data-atlas-sandbox aria-label="沙盒探索（尚未開放）"><img src="/assets/dungeons/demon-sandbox.png" alt="" draggable="false"><span class="gameplay-atlas-name"><span>沙盒探索</span></span><small>尚未開放</small></button></div>
-      <p class="gameplay-atlas-hint">探索玩法尚未開放</p>`;
-  }
   if(category==='coop'&&window.QA_COOP_DUNGEON_ENABLED===true){
     return `<div class="gameplay-atlas-heading"><h3>合作副本</h3></div><div class="gameplay-atlas-sites"><button type="button" class="gameplay-atlas-node" data-atlas-coop><img src="/assets/training/layers/landscape-island-secret.webp" alt="" draggable="false"><span class="gameplay-atlas-name"><span>合作秘境</span></span><small>組隊挑戰</small></button></div>`;
   }
@@ -357,13 +352,13 @@ function atlasMarkup(category){
 }
 function selectCategory(category='weapon'){
   if(detailOpening||panel&&!panel.hidden)hidePanel(false);
-  atlasCategory=category==='sandbox'?'sandbox':category==='coop'&&window.QA_COOP_DUNGEON_ENABLED===true?'coop':'weapon';
+  atlasCategory=category==='coop'&&window.QA_COOP_DUNGEON_ENABLED===true?'coop':'weapon';
   if(!atlas)return;
-  const gate=atlasCategory==='sandbox'?'sandbox':atlasCategory==='weapon'?'weapon-dungeon':null;
+  const gate=atlasCategory==='weapon'?'weapon-dungeon':null;
   atlas.dataset.realmLocked=String(!!gate&&!unlocked(gate));
   const renderKey=atlasCategory+':'+atlas.dataset.realmLocked;
   if(atlasRenderedKey!==renderKey){atlas.innerHTML=atlasMarkup(atlasCategory);atlasRenderedKey=renderKey;}
-  for(const [id,key] of [['gameplay-weapon-dungeon-entry','weapon'],['gameplay-sandbox-entry','sandbox'],['gameplay-dungeon-entry','coop']]){
+  for(const [id,key] of [['gameplay-weapon-dungeon-entry','weapon'],['gameplay-dungeon-entry','coop']]){
     const button=document.getElementById(id);
     if(landscape())button?.setAttribute('aria-pressed',String(atlas.parentElement?.dataset.sparringActive!=='true'&&key===atlasCategory));
     else button?.removeAttribute?.('aria-pressed');
@@ -381,7 +376,7 @@ function closeAtlas(restoreFocus=true){
   atlasShown=false;atlas?.parentElement?.removeAttribute('data-wd-atlas');
   if(restoreFocus){
     const page=document.getElementById('page-gameplay');if(page)page.scrollTop=0;
-    document.getElementById(atlasCategory==='sandbox'?'gameplay-sandbox-entry':'gameplay-weapon-dungeon-entry')?.focus?.({preventScroll:true});
+    document.getElementById('gameplay-weapon-dungeon-entry')?.focus?.({preventScroll:true});
   }
 }
 function mountAtlas(target){
@@ -392,7 +387,6 @@ function mountAtlas(target){
   atlas.setAttribute('aria-label','副本選擇');shell.append(atlas);shell.dataset.atlasReady='true';
   atlas.addEventListener('click',event=>{
     if(event.target.closest('[data-atlas-back]')){closeAtlas();return;}
-    if(event.target.closest('[data-atlas-sandbox]')){if(atlasCategory==='sandbox'&&requireActivity('sandbox'))window.showToast?.('沙盒探索尚未開放');return;}
     if(event.target.closest('[data-atlas-resume]')){void quickResume();return;}
     const node=event.target.closest('[data-atlas-dungeon]');
     if(node){if(detailOpening||quickResumeBusy||panel&&!panel.hidden)return;
@@ -410,7 +404,7 @@ function mountAtlas(target){
     event.preventDefault();event.stopImmediatePropagation();selectCategory('coop');
   },true);
   const media=window.matchMedia?.('(orientation: landscape)');
-  media?.addEventListener?.('change',()=>{if(!panel||panel.hidden)selectCategory(atlasCategory==='sandbox'?'sandbox':'weapon');});
+  media?.addEventListener?.('change',()=>{if(!panel||panel.hidden)selectCategory('weapon');});
   const page=document.getElementById('page-gameplay');
   let active=page?.classList.contains('active-page');
   const refreshVisible=()=>{
@@ -443,7 +437,7 @@ function mountAtlas(target){
       if(!unlocked('weapon-dungeon'))invalidateAtlasTickets({clear:true});
       else if(event!=='xiuxian:stats-updated'||['daily-meditation','quest-reward'].includes(e.detail?.source))void preloadWeaponDungeons();
       if(!panel||panel.hidden){
-        const gate=atlasCategory==='sandbox'?'sandbox':atlasCategory==='weapon'?'weapon-dungeon':null;
+        const gate=atlasCategory==='weapon'?'weapon-dungeon':null;
         const locked=!!gate&&!unlocked(gate);
         if(locked!==(atlas.dataset.realmLocked==='true')){selectCategory(atlasCategory);if(!locked&&page?.classList.contains('active-page'))refreshVisible();}
       }
@@ -455,15 +449,15 @@ function mountAtlas(target){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void preloadWeaponDungeons();});
 }
 function updateActivityEntries(){
-  for(const [elementId,id,description] of [
-    ['gameplay-weapon-dungeon-entry','weapon-dungeon','單人秘境 · 武器掉落 · 六階挑戰'],
-    ['gameplay-sandbox-entry','sandbox','自由探索 · 尚未開放']
-  ]){
-    const entry=document.getElementById(elementId);if(!entry)continue;
-    const locked=!unlocked(id);entry.dataset.realmLocked=String(locked);entry.setAttribute('aria-disabled',String(locked));
-    const hint=entry.querySelector('small');if(hint)hint.textContent=locked?access.activityMessage(id):description;
-    const icon=entry.querySelector('i:last-child');if(icon)icon.className='fa-solid '+(locked?'fa-lock':'fa-chevron-right');
-  }
+  const entry=document.getElementById('gameplay-weapon-dungeon-entry');
+  if(!entry)return;
+  const locked=!unlocked('weapon-dungeon');
+  entry.dataset.realmLocked=String(locked);
+  entry.setAttribute('aria-disabled',String(locked));
+  const hint=entry.querySelector('small');
+  if(hint)hint.textContent=locked?access.activityMessage('weapon-dungeon'):'單人秘境 · 武器掉落 · 六階挑戰';
+  const icon=entry.querySelector('i:last-child');
+  if(icon)icon.className='fa-solid '+(locked?'fa-lock':'fa-chevron-right');
 }
 function mount(){
   const target=document.querySelector('#page-gameplay .gameplay-entries');
@@ -471,13 +465,10 @@ function mount(){
   const button=document.createElement('button');button.type='button';button.id='gameplay-weapon-dungeon-entry';button.className='gameplay-dungeon-entry';
   button.innerHTML='<i class="fa-solid fa-mountain" aria-hidden="true"></i><span><strong>武器副本</strong><small>單人秘境 · 武器掉落 · 六階挑戰</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
   button.addEventListener('click',()=>{if(atlasOpening||!requireActivity('weapon-dungeon'))return;if(landscape()&&atlas){selectCategory('weapon');void preloadWeaponDungeons();}else void openWeaponDungeons();});
-  const sandbox=document.createElement('button');sandbox.type='button';sandbox.id='gameplay-sandbox-entry';sandbox.className='gameplay-dungeon-entry';
-  sandbox.innerHTML='<i class="fa-solid fa-compass" aria-hidden="true"></i><span><strong>沙盒探索</strong><small>自由探索 · 尚未開放</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
-  sandbox.addEventListener('click',()=>{if(!requireActivity('sandbox'))return;if(atlasOpening){serial++;atlasOpening=false;}if(landscape()&&atlas)selectCategory('sandbox');else openAtlas('sandbox');});
   // Sparring may mount before or after weapon dungeons; preserve the same relative order.
   const sparring=document.getElementById('gameplay-sparring-entry');
-  if(sparring?.parentElement===target){target.insertBefore(button,sparring);target.insertBefore(sandbox,sparring);}
-  else{target.append(button);target.append(sandbox);}
+  if(sparring?.parentElement===target)target.insertBefore(button,sparring);
+  else target.append(button);
   updateActivityEntries();mountAtlas(target);
 }
 window.openWeaponDungeons=openWeaponDungeons;
