@@ -1,7 +1,6 @@
 import './tactical-rules.js';
 import './home-trial-ecology.js';
 import './training-access-rules.js';
-import './answer-cultivation-bonus.js';
 import './manual-rules.js';
 import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
 
@@ -203,22 +202,6 @@ async function syncTrialState(){
   query=task;
   try{await task;}finally{if(query===task)query=null;}
 }
-function renderAnswerBonus(){
-  const node=$('home-answer-bonus'),rules=globalThis.QAAnswerCultivationBonus;
-  if(!node||!rules)return;
-  const uid=currentUid(),player=window.getCurrentUserData?.();
-  node.hidden=!uid||!player||(player.uid&&player.uid!==uid);
-  if(node.hidden)return;
-  const state=rules.normalize(player.stats?.answerCultivationV1),manual=window.getCurrentTacticalManualState?.();
-  const parts=[];
-  // Show only known mastery data; fetching it must not become a visible status.
-  if(manual)parts.push('武器精通 +'+(rules.maxedWeapons(manual,globalThis.QAManuals,window.getCurrentUserData?.()?.stats)*rules.PER_WEAPON)+'%');
-  parts.push(state.remaining?'頓悟 +100% · 剩餘 '+state.remaining+' 題':'悟道值 '+state.progress+' / 10');
-  const label=parts.join(' · ');
-  if(node.textContent!==label)node.textContent=label;
-  node.classList.toggle('is-awake',!!state.remaining);
-}
-
 const homeRealmBadges=Object.freeze({凡人:'00',煉氣:'01',築基:'02',金丹:'03',元嬰:'04',化神:'05',煉虛:'06',合體:'07',渡劫:'08',半仙:'09',真仙:'10'});
 function refreshRealmDecoration(){
   const slot=$('xiuxian-avatar-slot'),panel=$('xiuxian-panel'),bar=$('xiuxian-progress');
@@ -251,7 +234,6 @@ function updateDemonDomainEntry(){
 }
 function update(){
   refreshRealmDecoration();updateDemonDomainEntry();
-  renderAnswerBonus();
   refreshSpiritStones();
   refreshFromProgress();
   if(visible())void syncTrialState();

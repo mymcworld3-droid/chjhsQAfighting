@@ -1,6 +1,6 @@
 // 核心登入模組必須優先且獨立載入。
 // Google 登入本身不被附加模組阻斷；登入後的遊戲則必須等所有修仙模組載入成功才開始。
-import './main-legacy.js?v=20261210-owned-wardrobe';
+import './main-legacy.js?v=20261210-quiz-insight';
 import './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './cultivation/dongtian-entry.js';
 // Presentation only: the existing route handlers retain ownership.
@@ -228,7 +228,7 @@ async function loadXiuxianFeaturesSafely() {
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261125-stone-reward-icon-v2`);
       } else if (modulePath === './cultivation/home-wireframe.js') {
-        loadedModule = await import(`${modulePath}?v=20261125-home-wardrobe-v7`);
+        loadedModule = await import(`${modulePath}?v=20261210-quiz-insight`);
       } else if (modulePath === './cultivation/manual-training-page.js') {
         loadedModule = await import(`${modulePath}?v=20261210-appearance-picker`);
       } else {

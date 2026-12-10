@@ -685,7 +685,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="styles/xianxia-quiet.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup-pages.css?v=20261203-shared-trial-frame">
-    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261210-scene-preload">
+    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261210-quiz-insight">
     <link rel="stylesheet" href="styles/learning-page.css?v=20261115-vocabulary-starry-button-space">
     <link rel="stylesheet" href="styles/scene-art-shell.css?v=20261126-warm-ink-gold-v2">
     <link rel="stylesheet" href="styles/shared-controls.css?v=20261125-u08-controls-v1">
@@ -867,7 +867,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                     <span id="home-trial-ecology-stage" class="home-disc-caption" role="status">試煉場地隨關卡變化</span>
                 </section>
                 <section class="home-practice" aria-label="今日修行">
-                    <h3 class="home-section-label">今日修行</h3><div id="home-answer-bonus" class="home-answer-bonus" aria-live="polite" hidden></div>
+                    <h3 class="home-section-label">今日修行</h3>
         <div class="xiuxian-quick-actions" aria-label="修行快捷入口">
 <button id="btn-home-start" type="button" onclick="startQuizFlow()" class="xiuxian-quick-btn group"><span class="home-v2-cta-glow" aria-hidden="true"></span>
                     <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center group-hover:bg-blue-500/40 transition border border-blue-500/30">
@@ -1012,6 +1012,22 @@ body.xianxia-theme main:has(#page-training.active-page),
             </div>
 
             <div id="quiz-container" class="hidden mt-4">
+                <section id="quiz-insight" class="qy-insight" aria-label="悟道" hidden>
+                    <div class="qy-insight-emblem" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" focusable="false"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M24 3 45 24 24 45 3 24Z" fill="none" stroke="currentColor" stroke-opacity=".55"/><path class="qy-insight-symbol" d="M24 8C26 17 36 20 34 30 33 37 27 40 22 38 12 36 11 26 18 20 18 25 21 26 22 24 26 19 22 14 24 8Z" fill="currentColor"/><path d="M24 24Q31 31 24 35Q17 31 24 24Z" fill="#172b25"/></svg>
+                    </div>
+                    <div class="qy-insight-body">
+                        <div class="qy-insight-heading"><strong>悟道</strong><span data-insight-status role="status" aria-live="polite" aria-atomic="true"></span></div>
+                        <div class="qy-insight-track" role="progressbar" aria-label="悟道值" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+                            <div class="qy-insight-seals" aria-hidden="true"></div>
+                            <svg class="qy-insight-flames" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                                <defs><linearGradient id="qy-insight-fire-color" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#e66727"/><stop offset=".48" stop-color="#ffc252"/><stop offset="1" stop-color="#fff0ad" stop-opacity=".15"/></linearGradient></defs>
+                                <g fill="url(#qy-insight-fire-color)"><path d="M0 38Q8 29 12 18Q13 29 23 30Q35 20 38 5Q48 18 46 27Q56 25 61 16Q70 31 76 38Z"/><path d="M64 38Q75 26 81 10Q87 18 88 28Q96 26 105 2Q119 18 115 27Q126 25 130 15Q138 30 140 38Z"/><path d="M124 38Q136 24 142 14Q147 29 154 25Q162 15 165 1Q179 18 175 28Q185 23 191 12Q199 31 204 38Z"/><path d="M188 38Q199 25 205 10Q211 18 211 28Q222 23 226 3Q239 19 236 29Q245 25 251 14Q260 31 266 38Z"/><path d="M250 38Q258 22 266 14Q270 29 278 24Q288 13 290 4Q303 18 299 28L300 38Z"/></g>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="qy-insight-value" aria-hidden="true"><b data-insight-value>0</b><small data-insight-unit>/ 10</small></div>
+                </section>
                 <aside id="quiz-correction-notice" class="quiz-correction-notice" aria-label="訂正練習" hidden>
                     <strong>訂正練習</strong><span>這是先前錯題的同觀念變式，請重新思考後作答。</span>
                 </aside>
@@ -1615,7 +1631,8 @@ body.xianxia-theme main:has(#page-training.active-page),
     <script src="cultivation/answer-conclusion.js"></script>
     <link rel="stylesheet" href="/styles/launch-celebration.css?v=22-living-festival">
     <link rel="stylesheet" href="/styles/wardrobe-page.css?v=20261210-owned-wardrobe">
-    <script type="module" src="main.js?v=20261210-living-festival"></script>
+    <link rel="stylesheet" href="/styles/quiz-insight.css?v=20261210-spirit-flame">
+    <script type="module" src="main.js?v=20261210-quiz-insight"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>

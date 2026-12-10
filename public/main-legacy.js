@@ -34,6 +34,7 @@ import {
 
 import { applyCultivationReward, showCultivationFeedback } from './cultivation-rules.js';
 import './cultivation/answer-cultivation-bonus.js';
+import './cultivation/quiz-insight.js?v=20261210-spirit-flame';
 import { soulCultivationBonusForPlayer } from './cultivation/nascent-soul-rules.js';
 import { beginSoloCultivationFeedback } from './cultivation/solo-cultivation-feedback.js';
 
@@ -68,6 +69,7 @@ let firstLoginUid = '';
 window.isXiuxianFirstLogin = () => Boolean(firstLoginUid && auth.currentUser?.uid === firstLoginUid);
 // 🔥 新增這行：將玩家資料開放給修仙模組讀取
 window.getCurrentUserData = () => currentUserData;
+window.QAQuizInsight?.install({getUid:()=>auth.currentUser?.uid||'',getPlayer:()=>currentUserData});
 
 function hasCompletedPlayerProfile(profile = currentUserData?.profile) {
     // 年級與強弱項皆為設定內的選填設定，不再是遊戲門檻。

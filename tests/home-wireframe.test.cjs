@@ -152,7 +152,7 @@ test('portrait keeps full-width realm and existing supporting content after tria
   assert.match(portrait,/:has\(\.home-daily-progress>#quest-spotlight-slot\[hidden\]\):has\(#home-learning-slot:empty\)/);
   assert.doesNotMatch(css,/position:\s*fixed/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261210-scene-preload/);
+  assert.match(html,/home-wireframe\.css\?v=20261210-quiz-insight/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -216,7 +216,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
   assert.match(css,/\.home-shortcut--wide\{[^}]*width:100%;[^}]*max-width:none;[^}]*flex-direction:row/s);
   assert.match(css,/\.home-wireframe-rail\{display:contents\}/);
-  assert.match(html,/home-wireframe\.css\?v=20261210-scene-preload/);
+  assert.match(html,/home-wireframe\.css\?v=20261210-quiz-insight/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -253,28 +253,13 @@ test('two approved orientations keep trial/free quiz and the three activity rows
   for(const action of ['meditation','learning','demon-domain'])assert.equal((html.match(new RegExp('data-home-action="'+action+'"','g'))||[]).length,1);
 });
 
-test('home bonus shows real available mastery only, no syncing label or cross-account value',()=>{
-  const node={hidden:true,textContent:'',classList:{toggle(name,value){this[name]=value;}}};
-  let uid='u1',player={uid:'u1',stats:{answerCultivationV1:{progress:3,remaining:0}}},manual;
-  const document={readyState:'loading',addEventListener(){},getElementById:id=>id==='home-answer-bonus'?node:null};
-  const bonusRules={normalize:state=>state,maxedWeapons:value=>{assert.ok(value);return value.count;},PER_WEAPON:15};
-  const context=vm.createContext({document,getMainUser:()=>uid?{uid}:null,
-    window:{getCurrentUserData:()=>player,getCurrentTacticalManualState:()=>manual},
-    globalThis:{QAAnswerCultivationBonus:bonusRules}});
-  vm.runInContext(js.replace(/^import .*$/gm,''),context);
-  const render=()=>vm.runInContext('renderAnswerBonus()',context);
-  render();assert.equal(node.hidden,false);assert.equal(node.textContent,'悟道值 3 / 10');
-  assert.equal(node.classList['is-awake'],false);
-  manual={count:2};render();assert.equal(node.textContent,'武器精通 +30% · 悟道值 3 / 10');
-  manual={count:0};render();assert.equal(node.textContent,'武器精通 +0% · 悟道值 3 / 10');
-  player.stats.answerCultivationV1.remaining=4;render();
-  assert.equal(node.textContent,'武器精通 +0% · 頓悟 +100% · 剩餘 4 題');
-  assert.equal(node.classList['is-awake'],true);
-  uid='u2';render();assert.equal(node.hidden,true);
-  uid='';render();assert.equal(node.hidden,true);
-  assert.doesNotMatch(js,/武器精通同步中/);
+test('home no longer displays answer mastery or insight HUD',()=>{
+  assert.doesNotMatch(html,/id="home-answer-bonus"/);
+  assert.doesNotMatch(js,/renderAnswerBonus|武器精通|悟道值/);
+  assert.doesNotMatch(css,/\.home-answer-bonus/);
+  const home=html.slice(html.indexOf('id="page-home"'),html.indexOf('id="page-quiz"'));
+  assert.doesNotMatch(home,/id="quiz-insight"/);
 });
-
 
 test('stage 2 approved art and explicit boss markers do not change terrain or invent stage',()=>{
   assert.match(html,/class="home-v2-background" aria-hidden="true"/);

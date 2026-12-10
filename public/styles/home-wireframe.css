@@ -188,9 +188,6 @@ body.ui-cleanup #page-home .home-practice{
   width:min(100%,360px);align-self:center;
 }
 body.ui-cleanup #page-home .home-practice>.home-section-label{display:none!important}
-body.ui-cleanup #page-home .home-answer-bonus{font-size:11px;line-height:1.4;color:#bfa979;text-align:center;margin:2px 0 5px;overflow-wrap:anywhere}
-body.ui-cleanup #page-home .home-answer-bonus[hidden]{display:none!important}
-body.ui-cleanup #page-home .home-answer-bonus.is-awake{color:#f3d28a;text-shadow:0 0 8px #d8b15d44}
 body.ui-cleanup #page-home .home-practice .xiuxian-quick-actions{display:flex;flex-direction:column;align-items:center;gap:4px}
 body.ui-cleanup #page-home .home-practice #btn-home-start{
   width:100%;min-height:var(--home-cta-height)!important;padding:8px 10px;justify-content:center!important;
@@ -425,7 +422,6 @@ body.ui-cleanup #page-home .home-practice #btn-home-start .font-sci{font-weight:
 body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{opacity:1;color:#EFE4CA!important;font-size:14px;text-shadow:0 1px 4px #171511,0 1px 8px #171511}
 body.ui-cleanup #page-home .home-practice #btn-home-free-quiz::after{content:" →";font-size:12px}
 body.ui-cleanup #page-home .home-practice #btn-home-free-quiz:is(:hover,:focus-visible){text-decoration:underline}
-body.ui-cleanup #page-home .home-answer-bonus{color:#E5CEA0;font-size:12px;background:rgba(23,21,17,.88);border-radius:5px;padding:2px 5px}
 body.ui-cleanup #page-home .home-wireframe-shortcut{color:#EFE4CA}
 body.ui-cleanup #page-home .home-shortcut--diamond>span{text-shadow:0 1px 3px #171511,0 0 6px #171511}
 body.ui-cleanup #page-home .home-shortcut--wide{
@@ -563,7 +559,6 @@ body.ui-cleanup #page-home .home-spirit-stones>span{flex:none}
 body.ui-cleanup #page-home .home-spirit-stones[data-home-v2-long="true"]{max-width:43%;flex-wrap:wrap;gap:2px 4px}
 body.ui-cleanup #page-home .home-spirit-stones[data-home-v2-long="true"]>strong{font-size:12px;max-width:100%}
 body.ui-cleanup #page-home .home-wireframe-shortcut:not(.home-shortcut--wide)>span{color:#EFE4CA}
-body.ui-cleanup #page-home .home-answer-bonus.is-awake{color:#E5CEA0}
 
 /* First-screen art: a compact scene exists behind the actual image at all
    times, including WebKit decode failures and scene changes. */
