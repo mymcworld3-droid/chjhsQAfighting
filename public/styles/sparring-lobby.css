@@ -309,8 +309,12 @@
 @media(prefers-reduced-motion:reduce){#sparring-lobby .sp-action-main{transition:none;transform:none}}
 
 /* Preparation cards show the actual protagonist and both equipped slots. */
-#sparring-lobby .sp-duelist-portrait{display:block;width:100%;height:clamp(110px,23dvh,260px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 12px #0009)}
+#sparring-lobby .sp-duelist-portrait{display:block;width:100%;height:clamp(96px,19dvh,200px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 12px #0009)}
 #sparring-lobby .sp-duelist-gear{display:grid;gap:4px;width:100%;max-width:260px;min-width:0;font-size:.76rem;color:#d1c4a9}
 #sparring-lobby .sp-duelist-weapon{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;overflow-wrap:anywhere}
-#sparring-lobby .sp-duelist-weapon img{width:24px;height:24px;flex:none;object-fit:contain}
-@media(max-width:420px){#sparring-lobby .sp-duelist-portrait{height:clamp(95px,19dvh,155px)}}
+#sparring-lobby .sp-duelist-weapon img{width:30px;height:30px;flex:none;object-fit:contain}
+@media(max-width:420px){#sparring-lobby .sp-duelist-portrait{height:clamp(84px,16dvh,145px)}}
+@media(orientation:landscape) and (max-height:550px){
+  #sparring-lobby .sp-duelist-portrait{height:clamp(70px,16dvh,100px)}
+  #sparring-lobby .sp-duelist-gear{display:flex;flex-wrap:wrap;justify-content:center;column-gap:12px}
+}

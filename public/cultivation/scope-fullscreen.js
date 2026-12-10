@@ -83,30 +83,53 @@ import { playerRepository } from './data/player-repository.js';
     return true;
   }
 
-  function transferPanel(mode) {
+  function transferPanel(mode, shared = null) {
     if (saving || sharing || !opened) return;
     const panel = $('ss-transfer-panel'), input = $('ss-transfer-text');
-    if (mode === 'share') {
-      const result = window.shareCustomCurriculumRanges?.();
-      if (!result?.ok) { feedback(result?.message || '清單尚未準備好。'); return; }
-      input.value = result.text;
-    } else input.value = '';
+    const sharingSelection = mode === 'share';
+    const pasteImport = mode === 'import';
+    const displayUnits = shared?.units || (sharingSelection ? units() : []);
+    const result = shared || (sharingSelection ? window.shareCustomCurriculumRanges?.() : null);
+    if (sharingSelection && !result?.ok) {
+      feedback(result?.message || '請先選擇要分享的修習範圍。');
+      return;
+    }
+    input.value = result?.text || '';
+    input.readOnly = !pasteImport;
+    $('ss-transfer-code').hidden = !pasteImport;
+    const list = $('ss-transfer-units');
+    list.hidden = pasteImport;
+    list.replaceChildren(...displayUnits.map(unit => {
+      const row = document.createElement('li');
+      const path = unit.path.replaceAll('/', '／');
+      if (!unit.detail) row.textContent = path;
+      else {
+        const title = document.createElement('strong');
+        title.textContent = unit.detail;
+        const context = document.createElement('small');
+        context.textContent = path;
+        row.append(title, context);
+      }
+      return row;
+    }));
     panel.dataset.mode = mode;
-    input.readOnly = mode === 'share';
-    $('ss-transfer-title').textContent = mode === 'share' ? '分享已選清單' : '匯入修習清單';
-    $('ss-transfer-help').textContent = mode === 'share' ? '填寫標題後可分享到全服聊天室，其他修士可查看並加入；也可複製分享內容。' : '貼上收到的完整分享內容或分享碼，會加入目前清單並略過重複項目。完成後記得儲存。';
-    $('ss-share-title-field').hidden = mode !== 'share';
-    $('ss-transfer-chat').hidden = mode !== 'share';
-    $('ss-transfer-copy').hidden = mode !== 'share';
-    $('ss-transfer-native').hidden = mode !== 'share' || typeof navigator.share !== 'function';
-    $('ss-transfer-apply').hidden = mode !== 'import';
+    $('ss-transfer-title').textContent = shared?.title || (sharingSelection ? '分享修習清單' : '匯入修習清單');
+    $('ss-transfer-help').textContent = shared
+      ? displayUnits.length + ' 個範圍。加入後，請儲存出題範圍。'
+      : sharingSelection ? displayUnits.length + ' 個範圍將分享至仙盟。'
+      : '貼上完整分享內容或分享碼，系統會略過重複項目。';
+    $('ss-share-title-field').hidden = !sharingSelection;
+    $('ss-transfer-chat').hidden = !sharingSelection;
+    $('ss-transfer-copy').hidden = !sharingSelection;
+    $('ss-transfer-native').hidden = !sharingSelection || typeof navigator.share !== 'function';
+    $('ss-transfer-apply').hidden = sharingSelection;
     feedback('');
     if (!panel.open) {
       transferFocus = document.activeElement;
       panel.hidden = false;
       panel.showModal();
     }
-    (mode === 'share' ? $('ss-share-title') : input).focus({ preventScroll:true });
+    (sharingSelection ? $('ss-share-title') : pasteImport ? input : $('ss-transfer-apply')).focus({ preventScroll:true });
     updateSummary();
   }
 
@@ -137,9 +160,9 @@ import { playerRepository } from './data/player-repository.js';
     }
     const importedShare = window.CurriculumRangeRules.shareSelection(shared.units);
     if (!importedShare.ok) { window.showToast?.(importedShare.message); return false; }
-    open(); setView('cart'); transferPanel('import');
-    $('ss-transfer-text').value = importedShare.text;
-    $('ss-transfer-help').textContent = '「' + shared.title + '」共 ' + shared.units.length + ' 個範圍。確認下方清單後按「加入修習卷」，再儲存出題範圍。';
+    open();
+    setView('cart');
+    transferPanel('preview', {title:shared.title,units:shared.units,text:importedShare.text});
     return true;
   }
 
@@ -152,6 +175,7 @@ import { playerRepository } from './data/player-repository.js';
       await navigator.clipboard.writeText(result.text);
       feedback('清單已複製，可分享給其他修士。');
     } catch (_) {
+      $('ss-transfer-code').hidden = false;
       input.focus({ preventScroll:true }); input.select();
       feedback('已選取分享內容，請用複製功能或 Ctrl／⌘＋C 複製。');
     }
@@ -207,7 +231,7 @@ import { playerRepository } from './data/player-repository.js';
     if (!mount() || opened) return;
     const activePage = document.querySelector('.page-section.active-page')?.id;
     returnPage = options?.returnPage || activePage || 'page-settings';
-    const backLabel = returnPage === 'page-quiz' ? '返回問道試煉' : '返回設定';
+    const backLabel = ({'page-quiz':'返回問道試煉','page-social':'返回仙盟'})[returnPage] || '返回設定';
     const closeButton = $('ss-close');
     closeButton?.setAttribute('aria-label', backLabel);
     if (closeButton?.querySelector('span')) closeButton.querySelector('span').textContent = backLabel;
@@ -235,6 +259,10 @@ import { playerRepository } from './data/player-repository.js';
     updateSummary();
     $('ss-close')?.focus({ preventScroll: true });
     finishTransition?.();
+    if (options?.mode === 'share') {
+      setView('cart');
+      transferPanel('share');
+    }
     // Optional independent preview; a failed module/API never blocks the existing picker.
     if (returnPage === 'page-settings') {
       void import('./adaptive-learning-engine-beta.js').then(m=>m.openBetaContext()).catch(()=>{});
@@ -332,7 +360,7 @@ import { playerRepository } from './data/player-repository.js';
     const link = document.createElement('link');
     link.id = 'ss-studio-style';
     link.rel = 'stylesheet';
-    link.href = './styles/curriculum-studio.css?v=20261201-adaptive-footer2';
+    link.href = './styles/curriculum-studio.css?v=20261210-scope-share-room';
     if (!$('ss-studio-style')) document.head.append(link);
 
     studio = document.createElement('section');
@@ -397,8 +425,11 @@ import { playerRepository } from './data/player-repository.js';
             <input id="ss-share-title" type="text" placeholder="例如：物理段考複習" aria-describedby="ss-share-title-count" autocomplete="off">
             <small id="ss-share-title-count" aria-live="polite">0 / 20 字</small>
           </div>
-          <label for="ss-transfer-text" class="ss-transfer-label">清單分享內容</label>
-          <textarea id="ss-transfer-text" rows="5" maxlength="64000" aria-describedby="ss-transfer-help"></textarea>
+          <ul id="ss-transfer-units" aria-label="修習範圍" hidden></ul>
+          <div id="ss-transfer-code" hidden>
+            <label for="ss-transfer-text" class="ss-transfer-label">清單分享內容</label>
+            <textarea id="ss-transfer-text" rows="5" maxlength="64000" aria-describedby="ss-transfer-help"></textarea>
+          </div>
         </div>
         <p id="ss-transfer-feedback" role="status" aria-live="polite"></p>
         <div class="ss-transfer-actions">

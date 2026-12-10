@@ -1,6 +1,6 @@
 // 核心登入模組必須優先且獨立載入。
 // Google 登入本身不被附加模組阻斷；登入後的遊戲則必須等所有修仙模組載入成功才開始。
-import './main-legacy.js?v=20261210-page-hierarchy';
+import './main-legacy.js?v=20261210-scope-share-room';
 import './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './cultivation/dongtian-entry.js';
 // Presentation only: the existing route handlers retain ownership.
@@ -20,7 +20,7 @@ void import('./cultivation/training-render-guard.js').catch(error => {
 void import('./cultivation/player-analytics-client.js?v=20261016-events1').catch(error => {
   console.warn('[Player Analytics] optional tracking module unavailable', error);
 });
-void import('./cultivation/launch-celebration.js?v=20261210-compact-wardrobe').catch(error => console.warn('[Launch celebration]', error));
+void import('./cultivation/launch-celebration.js?v=20261210-scope-share-room').catch(error => console.warn('[Launch celebration]', error));
 void import('./cultivation/game-issue-report.js').catch(error => console.warn('[Game issue report]', error));
 void import('./cultivation/quiz-scope-exclusion.js?v=20261120-battle-scope-parity-v1').catch(error => console.warn('[Quiz scope exclusion]', error));
 void import('./cultivation/classroom.js').catch(error => {
@@ -114,7 +114,7 @@ let xiuxianFeatureLoadStarted = false;
 let xiuxianReadyTimer = null;
 let resolveXiuxianFeatureGate;
 const xiuxianFeatureGate = new Promise((resolve) => { resolveXiuxianFeatureGate = resolve; });
-const XIUXIAN_FEATURE_BUILD = '20261210-page-hierarchy';
+const XIUXIAN_FEATURE_BUILD = '20261210-scope-share-room';
 const BATTLE_FEATURE_BUILD = '20261022-ocean-balance1';
 
 // Optional and fail-closed: never delay login or the other feature modules.
@@ -135,7 +135,7 @@ async function loadSparringPilotSafely({open=false}={}){
     if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
     if(!capability){sparringPilotController?.destroy();sparringPilotController=null;window.QA_SPARRING_PUBLIC_ENABLED=false;notify('玩家切磋目前未開放，或伺服器尚未更新。請確認後再試。');return;}
     if(!sparringPilotController){
-      const [ui,popup]=await Promise.all([import('./cultivation/sparring-lobby.js?v=20261202-shared-quiz-v1'),import('./cultivation/sparring-invite-popup.js?v=20261202-shared-quiz-v1')]);
+      const [ui,popup]=await Promise.all([import('./cultivation/sparring-lobby.js?v=20261210-scope-share-room'),import('./cultivation/sparring-invite-popup.js?v=20261202-shared-quiz-v1')]);
       if(epoch!==sparringPilotEpoch||request.signal.aborted||client.currentSparringUid()!==owner)return;
       sparringPilotController=ui.mountSparringPreview(document,{roomService:client.requestRoom,subscribeRoom:client.subscribeRoom,currentUid:client.currentSparringUid,openBattle:input=>window.openTacticalCombat?.('sparring-preview',input),pilot:capability.pilot,fairOnly:capability.fairOnly,invitePopup:(doc,options)=>popup.mountInvitePopup(doc,{...options,...(capability.websocket?{subscribeChanges:client.subscribeInviteChanges}:{})})});
       window.QA_SPARRING_PUBLIC_ENABLED=!!sparringPilotController;
@@ -265,7 +265,7 @@ async function loadXiuxianFeaturesSafely() {
   window.dispatchEvent(new CustomEvent('xiuxian:user-ready'));
   // Friend chat is optional: a slow BD connection must never block login,
   // quizzes, battles or the existing global chat.
-  void import('./cultivation/alliance-friend-chat.js?v=20261202-d1-realtime-v1')
+  void import('./cultivation/alliance-friend-chat.js?v=20261210-scope-share-room')
     .catch(error => console.warn('[Alliance chat] optional module unavailable:', error));
   resolveXiuxianFeatureGate(result);
   // 遊戲已可開始，再載入市集。市集若故障不影響其餘功能。

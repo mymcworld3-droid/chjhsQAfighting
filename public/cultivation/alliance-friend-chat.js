@@ -1,4 +1,5 @@
 import './community-presentation.js';
+import {socialFeedKind} from './social-feed.js';
 import {subscribeGameEvents} from './sparring-socket.js';
 import { collection, query, orderBy, limit, onSnapshot } from '../data-store.js';
 import { getProjectServices, getMainUser, authenticatedMainFetch } from './data/project-repository.js';
@@ -8,7 +9,8 @@ const state = {
   timer: null, polling: false, loading: false, sending: false,
   liveStop:null,live:false,singleWriter:false,lastPollAt:0,queued:false,
   friendCount: null, friendSignature: '', failures: 0, retryAt: 0,
-  globalUnsub: null, globalListenGeneration: 0, globalLatest: '', globalUnread: false
+  globalUnsub: null, globalListenGeneration: 0, globalLatest: '', globalUnread: false,
+  scopeLatest: '', scopeUnread: false
 };
 const $ = id => document.getElementById(id);
 const currentUid = () => getMainUser()?.uid || '';
@@ -24,6 +26,7 @@ function updateBadges() {
   showBadge('alliance-chat-nav-unread', total > 0);
   showBadge('alliance-chat-title-unread', total > 0, total);
   showBadge('alliance-friend-unread', total > 0, total);
+  showBadge('alliance-scope-unread', state.scopeUnread);
   showBadge('alliance-global-unread', state.globalUnread); // NEVER light navigation for global chat.
   document.querySelectorAll('[data-friend-chat-unread]').forEach(el => {
     const count = state.conversations.get(el.dataset.friendChatUnread)?.unread || 0;
@@ -148,7 +151,8 @@ function reset(uid) {
   close(); state.uid = uid; state.conversations.clear();
   state.friendCount = null; state.friendSignature = ''; state.failures = 0; state.retryAt = 0;
   stopGlobalListener();
-  state.globalLatest = ''; state.globalUnread = false; updateBadges();
+  state.globalLatest = ''; state.globalUnread = false;
+  state.scopeLatest = ''; state.scopeUnread = false; updateBadges();
 }
 async function poll({ force = false } = {}) {
   const uid = currentUid();
@@ -182,15 +186,39 @@ async function poll({ force = false } = {}) {
     console.warn('[Friend chat] inbox unavailable:', error.message);
   } finally { state.polling = false;if(state.queued){state.queued=false;if(currentUid()===state.uid)void poll({force:true});} }
 }
-const globalChatVisible = () => $('page-social')?.classList.contains('active-page') &&
-  !$('section-chat')?.classList.contains('hidden');
-function ackGlobalChat() {
-  state.globalUnread = false;
-  if (state.uid && state.globalLatest) {
-    try { localStorage.setItem('xiuxian-global-chat-seen:' + state.uid, state.globalLatest); }
+const publicChannels = {
+  chat: { latest: 'globalLatest', unread: 'globalUnread', storage: 'xiuxian-global-chat-seen:' },
+  shares: { latest: 'scopeLatest', unread: 'scopeUnread', storage: 'xiuxian-scope-shares-seen:' }
+};
+function publicChannelVisible(kind) {
+  return !!$('page-social')?.classList.contains('active-page') && $('section-' + kind)?.classList.contains('hidden') === false;
+}
+function ackPublicChannel(kind) {
+  const channel = publicChannels[kind];
+  state[channel.unread] = false;
+  if (state.uid && state[channel.latest]) {
+    try { localStorage.setItem(channel.storage + state.uid, state[channel.latest]); }
     catch (_) {}
   }
   updateBadges();
+}
+const ackGlobalChat = () => ackPublicChannel('chat');
+const ackScopeShares = () => ackPublicChannel('shares');
+
+function updatePublicChannel(kind, latest, uid) {
+  if (!latest) return;
+  const channel = publicChannels[kind];
+  const key = channel.storage + uid;
+  let seen = '';
+  try { seen = localStorage.getItem(key) || ''; } catch (_) {}
+  if (!seen) {
+    // First visit treats existing messages as seen.
+    seen = latest.id;
+    try { localStorage.setItem(key, seen); } catch (_) {}
+  }
+  state[channel.latest] = latest.id;
+  if (publicChannelVisible(kind) || latest.data()?.uid === uid) ackPublicChannel(kind);
+  else state[channel.unread] = latest.id !== seen;
 }
 async function listenGlobal() {
   const uid = state.uid;
@@ -200,20 +228,11 @@ async function listenGlobal() {
     const { db } = await getProjectServices('A', { authenticateSecondary: false });
     if (state.uid !== uid || generation !== state.globalListenGeneration || document.visibilityState === 'hidden') return;
     state.globalUnsub = onSnapshot(query(collection(db, 'global_chat'),
-      orderBy('timestamp', 'desc'), limit(1)), snap => {
+      orderBy('timestamp', 'desc'), limit(25)), snap => {
       if (uid !== state.uid || generation !== state.globalListenGeneration || document.visibilityState === 'hidden') return;
-      const latest = snap.docs[0]?.id || '';
-      const key = 'xiuxian-global-chat-seen:' + uid;
-      let lastSeen = '';
-      try { lastSeen = localStorage.getItem(key) || ''; } catch (_) {}
-      if (latest && !lastSeen) {
-        try { localStorage.setItem(key, latest); } catch (_) {}
-        lastSeen = latest; // No false alert for messages predating first login.
+      for (const kind of ['chat', 'shares']) {
+        updatePublicChannel(kind, snap.docs.find(row => socialFeedKind(row.data()) === kind), uid);
       }
-      state.globalLatest = latest;
-      const mine = snap.docs[0]?.data()?.uid === uid;
-      state.globalUnread = Boolean(latest && latest !== lastSeen && !mine && !globalChatVisible());
-      if (globalChatVisible() || (mine && latest)) ackGlobalChat();
       updateBadges();
     }, err => {
       if (generation !== state.globalListenGeneration) return;
@@ -253,6 +272,6 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('xiuxian:user-ready', start);
 window.addEventListener('xiuxian:features-ready', start);
-window.QAFriendChat = Object.freeze({ start, poll, open, close, updateBadges, ackGlobalChat,
+window.QAFriendChat = Object.freeze({ start, poll, open, close, updateBadges, ackGlobalChat, ackScopeShares,
   unreadFor: peer => state.conversations.get(peer)?.unread || 0 });
 if (currentUid() && $('page-social')) start();

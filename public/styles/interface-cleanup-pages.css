@@ -80,8 +80,8 @@ html body.ui-cleanup #page-social>.ui-social-heading {flex:0 0 auto;margin-botto
 html body.ui-cleanup #page-social .ui-social-heading h2 {padding:0 0 16px}
 html body.ui-cleanup #page-social .ui-social-tabs {gap:24px;margin:0;padding:0}
 html body.ui-cleanup #page-social .ui-social-tabs>button {flex:0 0 auto;min-height:44px;padding:8px 2px;border-radius:0;box-shadow:none!important;background:transparent!important;font-weight:500;color:#9e9786}
-html body.ui-cleanup #page-social:has(#section-friends:not(.hidden)) #tab-btn-friends,
-html body.ui-cleanup #page-social:has(#section-chat:not(.hidden)) #tab-btn-chat {color:#e2c58a!important;border-bottom:2px solid #c2a46a}
+html body.ui-cleanup #page-social .ui-social-tabs>button {border-bottom:2px solid transparent}
+html body.ui-cleanup #page-social .ui-social-tabs>button[aria-selected="true"] {color:var(--qy-jade)!important;border-bottom-color:var(--qy-gold)}
 html body.ui-cleanup #page-social #section-friends {padding:22px 0 14px;min-height:0}
 html body.ui-cleanup #page-social .ui-friend-code {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border:1px solid var(--review-line);border-radius:9px;background:#ffffff03!important;margin:0 0 14px}
 html body.ui-cleanup #page-social .ui-friend-code>div:first-child {font-size:12px;color:#aaa18c;margin:0}
@@ -98,6 +98,46 @@ html body.ui-cleanup #page-social #chat-messages {padding:20px 0;min-height:0}
 html body.ui-cleanup #page-social .ui-chat-compose {padding:10px 0;background:var(--xq-ink)!important;border-color:var(--review-line);gap:10px}
 html body.ui-cleanup #page-social #chat-input {min-height:44px;border-radius:7px;font-size:13px}
 html body.ui-cleanup #page-social .ui-chat-compose>button {flex:0 0 44px;width:44px;height:44px;border-radius:7px;background:#c9ad72;color:#28241a;box-shadow:none}
+/* Scope shares use a feed with their own layout and scroll region. */
+.ui-scope-share-heading {
+  display:flex;flex:0 0 auto;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:var(--qy-space-2);padding:var(--qy-space-2) 2px;
+  border-bottom:1px solid var(--qy-line);
+}
+.ui-scope-share-heading h3 {margin:0;color:var(--qy-paper);font-size:var(--qy-title-item);font-weight:600}
+.ui-scope-share-action,.ui-scope-share-open {
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--qy-space-2);
+  min-height:44px;padding:6px var(--qy-space-3);border-radius:var(--qy-radius-control);
+  border:1px solid var(--qy-line);font-size:var(--qy-small);font-weight:600;
+}
+.ui-scope-share-action {background:var(--qy-gold);border-color:var(--qy-gold);color:var(--qy-ink)}
+.ui-scope-share-open {background:var(--qy-inset);color:var(--qy-paper);margin-inline-start:auto}
+#scope-share-messages {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));
+  align-content:start;gap:var(--qy-space-3);flex:1;min-height:0;
+  overflow:auto;overscroll-behavior:contain;padding:var(--qy-space-3) 2px;
+}
+#scope-share-messages > .ui-social-status {grid-column:1/-1;color:var(--qy-muted);font-size:var(--qy-text);padding:var(--qy-space-4)}
+.ui-scope-share-card {
+  display:flex;flex-direction:column;justify-content:space-between;gap:var(--qy-space-3);
+  min-width:0;padding:var(--qy-space-3) var(--qy-space-4);overflow-wrap:anywhere;
+  border:1px solid var(--qy-line);border-radius:var(--qy-radius-card);background:var(--qy-surface);
+}
+.ui-scope-share-details :is(h4,strong) {margin:0;color:var(--qy-paper);font-size:var(--qy-title-item);font-weight:650}
+.ui-scope-share-details p {margin:var(--qy-space-1) 0 0;color:var(--qy-muted);font-size:var(--qy-small);line-height:1.5}
+.ui-scope-share-card footer {display:flex;align-items:center;flex-wrap:wrap;gap:4px var(--qy-space-2);border-top:1px solid var(--qy-line);padding-top:var(--qy-space-1)}
+.ui-scope-share-author {
+  display:flex!important;align-items:center;gap:6px;min-height:44px;min-width:0;max-width:100%;
+  color:var(--qy-paper);font-size:var(--qy-small);text-align:start;
+}
+.ui-scope-share-author>span:last-child {min-width:0;overflow-wrap:anywhere}
+.ui-scope-share-card time {color:var(--qy-muted);font-size:var(--qy-small);white-space:nowrap;font-variant-numeric:tabular-nums}
+:is(.ui-scope-share-action,.ui-scope-share-open,.ui-scope-share-author,#scope-share-messages):focus-visible {
+  outline:2px solid var(--qy-gold);outline-offset:-2px;
+}
+#chat-messages .ui-scope-share-card {margin-top:var(--qy-space-2)}
+#chat-messages .ui-chat-timestamp {position:static;opacity:1;white-space:nowrap;display:block;text-align:end;margin-top:4px}
+
 /* History and ranking are lists, rather than grids of large decorative cards. */
 html body.ui-cleanup #page-history .ui-history-panel {padding:18px 20px;margin:0;border-radius:10px!important}
 html body.ui-cleanup #page-history #history-list {margin-top:18px}

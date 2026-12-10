@@ -42,7 +42,7 @@ async function main(){
       await self.locator('.sp-duelist-portrait').waitFor();
       assert.ok((await self.locator('.sp-duelist-portrait').getAttribute('src')).endsWith('player-'+gender+'-determined.png'));
       assert.equal(await self.locator('.sp-duelist-weapon').count(),gearCount);
-      assert.match(await self.locator('.sp-duelist-weapon img').first().getAttribute('src'),new RegExp(firstArt));
+      assert.equal(await self.locator('.sp-duelist-weapon img').first().getAttribute('src'),'/assets/weapons/'+firstArt+'-hd.webp');
       await other.locator('.sp-duelist-portrait').waitFor();
       assert.equal(await other.locator('.sp-duelist-weapon').count(),3-gearCount);
       await p.at('#sparring-lobby').evaluate(root=>Promise.all([...root.querySelectorAll('.sp-duelist img')].map(img=>img.decode())));

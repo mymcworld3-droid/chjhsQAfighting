@@ -27,9 +27,9 @@ const NAME = {
 const SKINS = {sword:'qingyun-liuguang',totem:'qingyun-zhenyue',bow:'qingyun-zhuxing'};
 const SKIN_COLORS = {sword:'#bde7da',totem:'#c5c985',bow:'#bcdfef'};
 const ART = {
-  [WEAPON]:['founder-sword.webp','/assets/weapons/sword-wind-hd.webp'],
-  'qingyun-liuguang':['skin-liuguang.webp','/assets/weapons/sword-sky-hd.webp'],
-  'qingyun-zhenyue':['skin-zhenyue.webp','/assets/books/body-rock.png'],
+  [WEAPON]:['founder-sword.webp','/assets/launch-celebration/founder-sword-icon.webp'],
+  'qingyun-liuguang':['skin-liuguang.webp',''],
+  'qingyun-zhenyue':['skin-zhenyue.webp',''],
   'qingyun-zhuxing':['skin-zhuxing.webp',''],
   [FRAME]:['frame-first-light.png',''],
   'qingyun-first-disciple':['title-first-disciple.webp',''],
@@ -1030,13 +1030,14 @@ document.addEventListener('error',event=>{
   if (!media?.matches?.('img[src*="/assets/launch-celebration/"],img[data-launch-fallback],.launch-page img,.launch-appearance img,.launch-profile-collection img,.launch-profile-frame img,.launch-reveal img')) return;
   const path=new URL(media.src,location.href).pathname;
   const replacement={
-    'founder-sword-icon.webp':'/assets/weapons/sword-wind-hd.webp',
-    'qingyun-cut-cloud.webp':'/assets/books/sword-wind.png',
-    'qingyun-return-wind.webp':'/assets/books/sword-flight.png',
-    'qingyun-open-sky.webp':'/assets/books/sword-sky.png'
+    'founder-sword-icon.webp':'/assets/launch-celebration/founder-sword.webp'
   };
   const fallback=media.dataset.launchFallback||replacement[path.split('/').at(-1)];
-  if (fallback) { delete media.dataset.launchFallback;media.src=fallback; }
+  if (fallback && !media.dataset.launchAttemptedFallback) {
+    delete media.dataset.launchFallback;
+    media.dataset.launchAttemptedFallback='true';
+    media.src=fallback;
+  }
   else media.hidden=true;
 },true);
 document.addEventListener('click',async event=>{

@@ -1670,8 +1670,13 @@ function injectSocialUI() {
 
         <div id="section-classes" role="tabpanel" aria-labelledby="tab-btn-classes" class="hidden flex-1 overflow-y-auto p-4 pb-20" aria-label="教師與班級"><p role="status">正在準備班級功能…</p></div>
         <div id="section-shares" role="tabpanel" aria-labelledby="tab-btn-shares" class="hidden flex-1 flex flex-col overflow-hidden">
-            <div class="ui-scope-share-heading"><p>查看道友分享的修習範圍，加入自己的清單。</p><button type="button" class="btn-cyber-ghost" onclick="window.openCurriculumStudio?.()">分享我的範圍</button></div>
-            <div id="scope-share-messages" class="flex-1 overflow-y-auto p-4" aria-label="範圍分享清單"><p role="status">正在讀取範圍分享…</p></div>
+            <header class="ui-scope-share-heading">
+                <h3 id="scope-share-title">道友的修習清單</h3>
+                <button type="button" class="ui-scope-share-action" onclick="window.openCurriculumStudio ? window.openCurriculumStudio({ mode: 'share' }) : window.showToast?.('修習清單功能載入中，請稍後再試。')">
+                    <i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span>分享我的範圍</span>
+                </button>
+            </header>
+            <div id="scope-share-messages" aria-labelledby="scope-share-title" role="region" tabindex="0"><p class="ui-social-status" role="status">正在讀取範圍分享…</p></div>
         </div>
         <div id="section-chat" role="tabpanel" aria-labelledby="tab-btn-chat" class="hidden flex-1 flex flex-col overflow-hidden relative pb-16">
             <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 scroll-smooth">
@@ -1712,7 +1717,7 @@ window.switchSocialTab = (tab) => {
     else if (tab === 'classes') void window.QAClassrooms?.open();
     else {
         listenToGlobalChat(tab);
-        if (tab === 'shares') window.QAFriendChat?.ackScopeShares();
+        if (tab === 'shares') window.QAFriendChat?.ackScopeShares?.();
         else window.QAFriendChat?.ackGlobalChat();
     }
     window.QAFriendChat?.updateBadges();
@@ -1727,20 +1732,82 @@ function listenToGlobalChat(kind = 'chat') {
     chatUnsub = subscribeSocialFeed(db, kind, 25, docs => {
         if (auth.currentUser?.uid !== uid) return;
         container.replaceChildren();
-        if (!docs.length) {
+        const ordered = kind === 'shares' ? docs : docs.slice().reverse();
+        for (const doc of ordered) {
+            const message = {id: doc.id, ...doc.data()};
+            if (kind === 'shares') {
+                const card = createScopeShareCard(message);
+                if (card) container.appendChild(card);
+            } else renderChatMessage(message, container);
+        }
+        if (!container.childElementCount) {
             const empty = document.createElement('p');
             empty.className = 'ui-social-status';
+            empty.setAttribute('role', 'status');
             empty.textContent = kind === 'shares' ? '還沒有範圍分享，先分享你的修習清單吧。' : '歡迎來到全服聊天室，請保持友善發言。';
             container.appendChild(empty);
         }
-        const ordered = kind === 'shares' ? docs : docs.slice().reverse();
-        ordered.forEach(doc => renderChatMessage({id: doc.id, ...doc.data()}, container));
         if (kind === 'chat') container.scrollTop = container.scrollHeight;
     }, error => {
         if (auth.currentUser?.uid !== uid) return;
-        container.textContent = '讀取失敗，請重新開啟此分頁。';
+        const status = document.createElement('p');
+        status.className = 'ui-social-status';
+        status.setAttribute('role', 'status');
+        status.textContent = '讀取失敗，請重新開啟此分頁。';
+        container.replaceChildren(status);
         console.warn('[Social feed]', error);
     });
+}
+
+function createScopeShareCard(message, { showAuthor = true } = {}) {
+    const shared = window.CurriculumRangeRules.readChatShare(message);
+    if (!shared.ok) return null;
+
+    const card = document.createElement('article');
+    card.className = 'ui-scope-share-card';
+    const title = document.createElement(showAuthor ? 'h4' : 'strong');
+    title.textContent = shared.title;
+    const summary = document.createElement('p');
+    const examples = shared.units.slice(0, 3).map(unit => unit.detail || unit.path);
+    summary.textContent = shared.units.length + ' 個範圍 · ' + examples.join('、') + (shared.units.length > 3 ? '…' : '');
+    const details = document.createElement('div');
+    details.className = 'ui-scope-share-details';
+    details.append(title, summary);
+    card.append(details);
+
+    const footer = document.createElement('footer');
+    if (showAuthor) {
+        const author = document.createElement('button');
+        author.type = 'button';
+        author.className = 'ui-scope-share-author xpp-profile-trigger';
+        const name = message.displayName || '修士';
+        author.innerHTML = getAvatarHtml({frame: message.frame || '', avatar: message.avatar || ''}, 'w-6 h-6');
+        author.append(document.createElement('span'));
+        author.lastElementChild.textContent = name;
+        author.setAttribute('aria-label', '查看 ' + name + ' 的資料');
+        if (message.uid) author.dataset.xiuxianProfile = message.uid;
+        else author.disabled = true;
+        footer.append(author);
+
+        const date = readTimestampDate(message.timestamp);
+        if (date && Number.isFinite(date.getTime())) {
+            const stamp = document.createElement('time');
+            stamp.dateTime = date.toISOString();
+            stamp.textContent = globalThis.QACommunityPresentation.messageTime(date.getTime());
+            footer.append(stamp);
+        }
+    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'ui-scope-share-open';
+    button.textContent = '查看清單';
+    button.onclick = () => {
+        if (window.openSharedCurriculum) window.openSharedCurriculum(message);
+        else window.showToast?.('修習清單功能載入中，請稍後再試。');
+    };
+    footer.append(button);
+    card.append(footer);
+    return card;
 }
 
 function renderChatMessage(msg, container) {
@@ -1766,7 +1833,7 @@ function renderChatMessage(msg, container) {
             </div>
             <div class="px-4 py-2 rounded-2xl text-sm break-words relative shadow-md ${isMe ? 'bg-cyan-600 text-white rounded-tr-none' : 'bg-slate-700 text-gray-200 rounded-tl-none'}">
                 ${escapeHtml(msg.text)}
-                <time class="text-[9px] opacity-50 absolute bottom-0.5 ${isMe ? 'left-[-30px]' : 'right-[-30px]'} w-8 text-center">${time}</time>
+                <time class="ui-chat-timestamp">${time}</time>
             </div>
         </div>
     `;
@@ -1782,28 +1849,8 @@ function renderChatMessage(msg, container) {
         div.querySelector('.break-words').appendChild(button);
     }
     if (msg.type === 'curriculum-share') {
-        const shared = window.CurriculumRangeRules.readChatShare(msg);
-        if (shared.ok) {
-            const card = document.createElement('div');
-            card.className = 'mt-2 p-3 rounded-lg border border-white/20 bg-black/20';
-            card.style.overflowWrap = 'anywhere';
-            const title = document.createElement('strong');
-            title.className = 'block';
-            title.textContent = shared.title;
-            const summary = document.createElement('p');
-            summary.className = 'text-xs mt-1';
-            summary.textContent = shared.units.length + ' 個範圍 · ' + shared.units.slice(0, 3).map(u => u.detail || u.path).join('、') + (shared.units.length > 3 ? '…' : '');
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'block mt-2 px-3 py-2 rounded-lg bg-cyan-700 text-white text-xs';
-            button.textContent = '查看並加入清單';
-            button.onclick = () => {
-                if (window.openSharedCurriculum) window.openSharedCurriculum(msg);
-                else alert('修習清單功能載入中，請稍後再試。');
-            };
-            card.append(title, summary, button);
-            div.querySelector('.break-words').appendChild(card);
-        }
+        const card = createScopeShareCard(msg, { showAuthor: false });
+        if (card) div.querySelector('.break-words').appendChild(card);
     }
     globalThis.QACommunityPresentation.decorateMessage(div,{mine:isMe,time:readTimestampDate(msg.timestamp)?.getTime()});
     container.appendChild(div);
