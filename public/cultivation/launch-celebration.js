@@ -252,6 +252,50 @@ function rows(items) {
     </li>`).join('')}</ul>`;
 }
 
+function communityBody(state) {
+  const r = state.rules, goals = r.goals;
+  const completed = goals.filter(goal => state.global >= goal).length;
+  const next = goals[completed], previous = goals[completed-1] || 0;
+  const phase = completed ? COMMUNITY_STAGES[completed-1] : '靈脈沉寂';
+  const scene = Math.max(1,completed);
+  const qualified = state.contribution >= 20;
+  const finished = completed === goals.length;
+  const progress = (value,max) => Math.max(0,Math.min(100,100*value/Math.max(1,max)));
+  const day = Math.max(0,Math.min(20,state.today || 0));
+  const credited = index => Array.isArray(state.ledger)
+    ? state.ledger.some(entry=>entry.id==='community/'+index)
+    : !preview && qualified && state.global>=goals[index];
+  const stageCards = goals.map((goal,index)=>{
+    const reached = state.global >= goal, paid = credited(index);
+    const status = paid ? '已入帳' : reached ? (qualified ? '已達成' : '待個人達標')
+      : index===completed ? '復甦中' : '尚未復甦';
+    return `<li class="launch-vein-node ${reached?'is-awake':index===completed?'is-next':'is-dormant'}" data-stage="${index+1}" data-state="${reached?'reached':index===completed?'next':'locked'}">
+      <div class="launch-vein-art">${asset(`community-stage-${index+1}.webp`,'','','launch-stage-thumb')}<span class="launch-vein-rank">${['壹','貳','參','肆','伍'][index]}</span></div>
+      <div class="launch-vein-node-copy"><strong>${COMMUNITY_STAGES[index]}</strong><small>${fmt(goal)} 題</small>
+      <span class="launch-vein-reward">${seal(r.community)}</span><span class="launch-vein-status">${status}</span></div></li>`;
+  }).join('');
+  return `<section class="launch-vein" data-completed="${completed}">
+    <figure class="launch-community-scene launch-vein-scene">
+      ${asset(`community-stage-${scene}.webp`,'','目前靈脈景象')}
+      <div class="launch-vein-aura" aria-hidden="true"></div>
+      <div class="launch-vein-heading"><span>宗門共築 · 全服同心</span><h3>青雲共築</h3><p>同心修行，復甦靈脈</p></div>
+      <figcaption><span class="launch-vein-phase">靈脈 · ${phase}</span><strong>${completed} / ${goals.length} 階</strong></figcaption>
+    </figure>
+    <div class="launch-vein-meter"><div class="launch-vein-meter-top"><span>全服靈氣</span><strong>${fmt(state.global)} <small>/ ${fmt(goals.at(-1))} 題</small></strong></div>
+      <div class="launch-vein-track" role="progressbar" aria-label="全服有效答題" aria-valuemin="0" aria-valuemax="${goals.at(-1)}" aria-valuenow="${Math.min(state.global,goals.at(-1))}"><i style="width:${progress(state.global,goals.at(-1))}%"></i></div>
+      <div class="launch-vein-next"><span>${finished?'五階靈脈已全部復甦':`下一階 · ${COMMUNITY_STAGES[completed]}`}</span><span>${finished?'仙門大開':`尚需 ${fmt(next-state.global)} 題`}</span></div>
+      ${finished?'':`<div class="launch-vein-track launch-vein-track-next" role="progressbar" aria-label="下一階復甦進度" aria-valuemin="0" aria-valuemax="${next-previous}" aria-valuenow="${Math.max(0,state.global-previous)}"><i style="width:${progress(state.global-previous,next-previous)}%"></i></div>`}
+    </div>
+    <h4 class="launch-vein-path-title">靈脈復甦之路</h4>
+    <ol class="launch-vein-path" aria-label="五階靈脈里程碑">${stageCards}</ol>
+    <section class="launch-vein-personal"><div class="launch-vein-personal-head">${asset('activity-community.webp','','','launch-vein-emblem')}<div><h4>吾之修行</h4><span class="launch-vein-qualification">${qualified?'已取得全服獎勵資格':'累計貢獻 20 題，解鎖全服獎勵'}</span></div></div>
+      <div class="launch-vein-personal-stats"><div><small>我的貢獻</small><strong>${fmt(state.contribution)} <small>題</small></strong><div class="launch-vein-track" role="progressbar" aria-label="個人領獎資格" aria-valuemin="0" aria-valuemax="20" aria-valuenow="${Math.min(state.contribution,20)}"><i style="width:${progress(state.contribution,20)}%"></i></div></div>
+      <div><small>今日已計入</small><strong>${day} <small>/ 20 題</small></strong><div class="launch-vein-track" role="progressbar" aria-label="今日共築貢獻" aria-valuemin="0" aria-valuemax="20" aria-valuenow="${day}"><i style="width:${progress(day,20)}%"></i></div></div></div>
+      <p>${state.phase==='exchange'?'共築已結束，目前僅開放寶閣兌換。':'有效作答自動匯入靈脈，每日最多計入 20 題；達標獎勵自動入帳。'}</p>
+      ${state.phase==='earning'?button('前往問道 · 匯聚靈氣','solo','','class="launch-primary launch-vein-cta"'):''}
+    </section></section>`;
+}
+
 function centerBody(state) {
   const { rules:r } = state;
   if (tab === 'overview') return `<div class="launch-hero${state.phase==='exchange'?' is-exchange':''}">
@@ -272,14 +316,7 @@ function centerBody(state) {
     amount:r.task,credited:task.credited,action:task.action})));
   if (tab === 'realm') return `<p>完成仙道的正式晉升可取得令印。</p>` + rows(state.realms.map(realm=>({
     name:realm.name,amount:r.realm,credited:realm.credited,action:'path',label:'前往仙道'})));
-  if (tab === 'community') {
-    const stage = Math.max(0,r.goals.findLastIndex(goal => state.global>=goal));
-    return `<figure class="launch-community-scene">${asset(`community-stage-${stage+1}.webp`)}<figcaption>${COMMUNITY_STAGES[stage]}</figcaption></figure>
-      <p>我的貢獻 ${fmt(state.contribution)} / 20 題 · 每日最多計入 20 題</p>
-      <p>全服有效答題 ${metric(state.global,r.goals.at(-1))}</p>` + rows(r.goals.map((goal,index)=>({
-      name:COMMUNITY_STAGES[index],art:`community-stage-${index+1}.webp`,detail:fmt(goal)+' 題',amount:r.community,
-      credited:state.global>=goal&&state.contribution>=20,badge:state.global>=goal?'待達個人門檻':'共築中'})));
-  }
+  if (tab === 'community') return communityBody(state);
   return `<div class="launch-trial-poster"><h3>青雲祖庭</h3><p>使用目前裝備的武器；金丹級領主與劍靈同場。免費挑戰，前三次通關共可獲得 ${r.trials.reduce((a,b)=>a+b,0)} 枚令印。</p></div>` + rows(state.trials.map((trial,index)=>({
     name:trial.name,detail:escape(trial.hint),amount:trial.reward,credited:trial.cleared,badge:preview?'可試玩':index&&!state.trials[index-1].cleared?'待解鎖':'可挑戰'
   }))) + (state.phase==='earning'?button('進入青雲祖庭','trial-ui'):'');
@@ -293,7 +330,7 @@ function tabs(choices, active, action, label) {
 function renderCenter(state) {
   const root = $(CENTER);
   root.innerHTML = header('青雲慶典','home',state) + `<div class="launch-center-wrap">
-    ${tabs(TABS,tab,'tab','慶典活動')}<div class="launch-content" data-activity="${tab}">${tab==='overview'?'':`<div class="launch-section-heading">${asset(`activity-${tab}.webp`)}<div><h3>${TABS.find(row=>row[0]===tab)[1]}</h3><p>${ACTIVITY_COPY[tab]}</p></div></div>`}${centerBody(state)}</div></div>
+    ${tabs(TABS,tab,'tab','慶典活動')}<div class="launch-content" data-activity="${tab}">${['overview','community'].includes(tab)?'':`<div class="launch-section-heading">${asset(`activity-${tab}.webp`)}<div><h3>${TABS.find(row=>row[0]===tab)[1]}</h3><p>${ACTIVITY_COPY[tab]}</p></div></div>`}${centerBody(state)}</div></div>
     <footer class="launch-bottom">${button('前往開山寶閣','shop','','class="launch-primary launch-treasure-cta" aria-label="前往開山寶閣"')}<small>以開山令印兌換限定珍寶</small></footer>`;
   root.querySelector('.launch-center-wrap [aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }

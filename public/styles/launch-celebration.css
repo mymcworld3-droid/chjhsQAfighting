@@ -434,3 +434,70 @@ html body.ui-cleanup #page-home .celebration-entry>.home-action-art{
     mask-image:linear-gradient(180deg,#000 0%,#0008 45%,transparent 90%);
   }
 }
+
+/* Community event: a living spiritual landscape, not a generic quest list. */
+.launch-page .launch-vein{display:grid;gap:12px;min-width:0}
+.launch-page .launch-vein-scene{isolation:isolate;width:100%;max-width:none;margin:0;border:1px solid #e2c17d;border-radius:9px;background:#102c30;box-shadow:0 5px 16px #061b23a6}
+.launch-page .launch-vein-scene>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.launch-vein-scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#071e27d9,transparent 36%,transparent 57%,#071e26ed);z-index:1}
+.launch-vein-heading{position:absolute;inset:clamp(9px,2.5vw,24px) auto auto clamp(12px,3vw,28px);z-index:2;max-width:88%;text-shadow:0 2px 5px #06171e,0 0 10px #06171e}
+.launch-vein-heading>span{color:#f0d497;font-size:clamp(10px,1.3vw,14px);letter-spacing:.15em}
+.launch-page .launch-vein-heading h3{font:800 clamp(24px,4vw,48px)/1.15 "Noto Serif TC",serif;color:#ffedbd;margin:3px 0}
+.launch-page .launch-vein-heading p{margin:0;color:#e0eee5;font-size:clamp(11px,1.5vw,17px)}
+.launch-page .launch-vein-scene figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;background:none;z-index:2;padding:clamp(9px,2vw,20px);font-size:clamp(13px,2vw,23px);line-height:1.35}
+.launch-vein-phase{color:#fff0c6;letter-spacing:.06em}
+.launch-vein-scene figcaption strong{font:700 clamp(14px,2.2vw,26px)/1.2 system-ui,sans-serif;color:#c7f0d9;white-space:nowrap}
+.launch-vein-aura{position:absolute;inset:25% 15% 10%;background:radial-gradient(ellipse,#90f9d522,transparent 66%);pointer-events:none;animation:launch-vein-breathe 5s ease-in-out infinite alternate}
+@keyframes launch-vein-breathe{from{opacity:.25}to{opacity:.95}}
+.launch-vein-meter,.launch-vein-personal{min-width:0;border:1px solid #b79b65;border-radius:8px;padding:clamp(11px,2vw,19px);background:linear-gradient(130deg,#123f3c,#102d35);box-shadow:inset 0 0 0 3px #d0ad6912,0 3px 9px #061b2370}
+.launch-vein-meter-top,.launch-vein-next{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#dcebe1}
+.launch-vein-meter-top strong{font-size:clamp(19px,3vw,30px);color:#ffe4a7;font-variant-numeric:tabular-nums}
+.launch-vein-meter-top small,.launch-vein-personal-stats strong small{font-size:.58em;color:#d8e1d8}
+.launch-vein-track{height:9px;margin:8px 0;background:#071f27;border:1px solid #6f9e8a;border-radius:10px;overflow:hidden;box-shadow:inset 0 2px 3px #06141c}
+.launch-vein-track>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4fb39a,#a4f0c2 72%,#ffe0a0);box-shadow:0 0 8px #bdf5c5;transition:width .35s ease}
+.launch-vein-next{font-size:12px;color:#e7d6ad}
+.launch-vein-track-next{height:5px;margin:7px 0 0;border-color:#537d73}
+.launch-page .launch-vein-path-title,.launch-vein-personal h4{font:700 clamp(16px,2vw,22px)/1.3 "Noto Serif TC",serif;color:#f8dfa4;margin:0}
+.launch-vein-path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.launch-vein-node{position:relative;min-width:0;display:flex;flex-direction:column;gap:4px;padding:5px;border:1px solid #68857d;border-radius:7px;background:#102d33;text-align:center}
+.launch-vein-node:not(:last-child)::after{content:"";position:absolute;top:36px;left:100%;width:11px;border-top:2px dashed #71978a;z-index:2;pointer-events:none}
+.launch-vein-node.is-awake{border-color:#8fbc95;background:linear-gradient(#235349,#133830)}
+.launch-vein-node.is-awake::after{border-color:#d7c681}
+.launch-vein-node.is-next{border-color:#ffe0a0;box-shadow:0 0 10px #c4ebaa50,inset 0 0 0 2px #e9c47a30}
+.launch-vein-art{position:relative;width:100%;min-width:0}
+.launch-page .launch-vein-art .launch-stage-thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
+.launch-vein-node.is-dormant .launch-stage-thumb{filter:saturate(.45) brightness(.67)}
+.launch-vein-rank{position:absolute;top:3px;left:3px;min-width:22px;padding:2px;background:#0d252cde;border:1px solid #cbb47c;border-radius:3px;color:#f9e4b5;font-size:11px}
+.launch-vein-node-copy{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.launch-vein-node-copy>strong{font-size:clamp(12px,1.4vw,17px);color:#f6e3b8}
+.launch-vein-node-copy>small{font-size:11px;color:#cfdfd4}
+.launch-vein-reward .launch-seals{gap:2px;padding:0;background:none;border:0;box-shadow:none}
+.launch-vein-reward .launch-seals img{width:19px;height:19px;object-fit:contain}
+.launch-vein-reward .launch-seals b{font-size:13px}
+.launch-vein-reward .launch-seals small{font-size:10px}
+.launch-vein-status{font-size:11px;color:#c4d5ce;line-height:1.3}
+.launch-vein-node.is-next .launch-vein-status{color:#ffdda0}
+.launch-vein-node.is-awake .launch-vein-status{color:#b6ebc8}
+.launch-vein-personal-head{display:flex;align-items:center;gap:10px}
+.launch-vein-emblem{width:44px;height:44px;object-fit:contain}
+.launch-vein-qualification{font-size:12px;color:#d8e9d6}
+.launch-vein-personal-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
+.launch-vein-personal-stats>div{min-width:0}
+.launch-vein-personal-stats>div>small{display:block;color:#d3e3db;font-size:12px}
+.launch-vein-personal-stats strong{display:block;color:#ffe0a0;font-size:clamp(20px,3vw,28px)}
+.launch-vein-personal p{font-size:12px;color:#d4e2db;margin:6px 0 10px;line-height:1.5}
+.launch-page .launch-vein-cta{display:block;width:100%;min-height:44px;font-size:16px;letter-spacing:.05em}
+@media(max-width:950px){
+  .launch-vein-path{grid-template-columns:1fr;gap:12px;padding:0 3px}
+  .launch-vein-node{width:88%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;padding:6px}
+  .launch-vein-node:nth-child(even){justify-self:end}
+  .launch-vein-node:not(:last-child)::after{top:100%;left:50%;height:13px;width:0;border-top:0;border-left:2px dashed #71978a}
+  .launch-vein-node.is-awake::after{border-color:#d7c681}
+  .launch-vein-node-copy>strong{font-size:15px}
+}
+@media(max-width:350px){
+  .launch-vein-node{width:94%}
+  .launch-vein-heading>span{letter-spacing:.05em}
+  .launch-vein-personal-stats{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){.launch-vein-aura{animation:none}.launch-vein-track>i{transition:none}}

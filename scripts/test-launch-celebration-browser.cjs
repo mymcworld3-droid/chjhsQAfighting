@@ -207,6 +207,23 @@ async function run(name, options = {}) {
     assert.deepEqual(await decodedFiles(center.locator('.launch-stage-thumb')),
       [1,2,3,4,5].map(stage=>`community-stage-${stage}.webp`));
     assert.deepEqual(await decodedFiles(center.locator('.launch-community-scene img')),['community-stage-1.webp']);
+    assert.equal(await center.locator('.launch-vein-node').count(),5);
+    assert.equal(await center.locator('.launch-vein[data-completed="0"]').count(),1);
+    assert.equal(await center.locator('.launch-vein-node[data-state="next"]').count(),1);
+    assert.match(await center.locator('.launch-vein-phase').innerText(),/靈脈沉寂/);
+    assert.equal(await center.getByRole('button',{name:'前往問道 · 匯聚靈氣'}).isEnabled(),true);
+    for(const [width,height] of [[320,568],[390,844],[820,1180],[1180,820],[1280,720],[780,430]]){
+      await page.setViewportSize({width,height});
+      const layout=await center.locator('.launch-vein').evaluate(el=>{
+        const main=el.closest('main'),scene=el.querySelector('.launch-vein-scene'),path=el.querySelector('.launch-vein-path');
+        return {overflow:main.scrollWidth-main.clientWidth,scene:scene.getBoundingClientRect().width,
+          width:el.getBoundingClientRect().width,columns:getComputedStyle(path).gridTemplateColumns.split(' ').length};
+      });
+      assert.ok(layout.overflow<=1&&layout.scene<=layout.width+1,JSON.stringify(layout));
+      assert.equal(layout.columns,width<=950?1:5);
+      if(width===1180||width===390){await page.locator('main').evaluate(el=>el.scrollTop=0);await capture('community-'+width);}
+    }
+    await page.setViewportSize({width:390,height:844});
     await center.getByRole('button',{name:'七日仙緣',exact:true}).first().click();
     assert.match(await center.innerText(),/累計登入 1 \/ 7 日/);
     assert.equal(await center.locator('.launch-tabs').evaluate(el=>getComputedStyle(el).flexDirection),'row');
@@ -317,11 +334,17 @@ async function run(name, options = {}) {
     await checkBackground(center.locator('.launch-hero'),'promo-seals.webp');
     await center.getByRole('button',{name:'青雲共築',exact:true}).click();
     assert.deepEqual(await decodedFiles(center.locator('.launch-community-scene img')),['community-stage-4.webp']);
+    assert.equal(await center.locator('.launch-vein-node[data-state="reached"]').count(),4);
+    assert.equal(await center.locator('.launch-vein-node[data-state="next"]').count(),1);
+    assert.equal(await center.locator('.launch-vein-cta').count(),0);
     await totals.set({answers:8000});
     await page.reload();
     await page.locator('[data-launch-entry]').click();
     await center.getByRole('button',{name:'青雲共築',exact:true}).click();
     assert.deepEqual(await decodedFiles(center.locator('.launch-community-scene img')),['community-stage-5.webp']);
+    assert.equal(await center.locator('.launch-vein-node[data-state="reached"]').count(),5);
+    assert.equal(await center.locator('.launch-vein-node[data-state="next"]').count(),0);
+    assert.match(await center.locator('.launch-vein-next').innerText(),/五階靈脈已全部復甦/);
 
     env.LAUNCH_CELEBRATION_ENABLED='0';
     await Store.configRef(db).set(start);
