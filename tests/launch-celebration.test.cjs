@@ -43,6 +43,38 @@ test('drafts preserve the 570-seal economy and use Taipei midnight for all bound
   assert.throws(()=>R.draft({startDate:'2027-01-01',rules:{...R.DEFAULT,login:21}}),/570/);
 });
 
+test('admin preview is available before publication and keeps purchases, trials and sample balances out of player data', async () => {
+  const { db }=setup();
+  const disabled = { LAUNCH_CELEBRATION_ENABLED:'0', NODE_ENV:'test' };
+  await db.doc('users/u1').set({...user,isAdmin:false});
+  const admin = input => Admin.administration(db,'u1',input,live,disabled);
+  await assert.rejects(admin({action:'preview',phase:'earning'}),{status:403});
+  await assert.rejects(admin({action:'preview-trial',stage:2,permanent:false,commands:[]}),{status:403});
+  await db.doc('users/u1').set({...user,isAdmin:true});
+  const clean = (await admin({action:'preview',phase:'earning'})).preview;
+  assert.equal(clean.balance,570);
+  assert.equal(clean.products.length,R.PRODUCTS.length);
+  assert.equal(clean.trials.length,3);
+  assert.equal(clean.tasks.length,6);
+  assert.ok(clean.products.every(item=>item.eligible&&item.bought===0));
+  await Store.configRef(db).set(draft);
+  const exchange = (await admin({action:'preview',phase:'exchange'})).preview;
+  assert.equal(exchange.shopEnd,shopEnd);
+  assert.equal(exchange.phase,'exchange');
+  assert.equal((await admin({action:'preview',phase:'ended'})).preview.permanentUnlocked,true);
+  await assert.rejects(admin({action:'preview-trial',stage:0,permanent:true,commands:[]}),{status:400});
+  await assert.rejects(admin({action:'preview-trial',stage:2,permanent:false,commands:Array(97).fill({type:'end'})}),{status:400});
+  const result = await admin({action:'preview-trial',stage:0,permanent:false,
+    commands:[{type:'manual',skillId:'qingyun-cut-cloud',x:3,y:3}]});
+  assert.equal(result.run.won,true);
+  assert.equal((await Store.transact(db,'u1','status',{},live,disabled)).phase,'inactive');
+  assert.equal((await admin({action:'overview'})).config.publishedAt,null);
+  assert.equal((await Store.playerRef(db,'u1').get()).exists,false);
+  assert.equal((await db.doc('tacticalManuals/u1').get()).exists,false);
+  assert.equal((await Store.auditRef(db).get()).exists,false);
+  assert.equal((await Store.shardRef(db,0).get()).exists,false);
+});
+
 test('D1 retains authoritative earning evidence, deduplicates repeated submissions and caps community contribution per day', async () => {
   const { db }=setup();
   await started(db);

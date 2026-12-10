@@ -2,6 +2,7 @@
 
 const R = require('./launch-celebration-rules.cjs');
 const Store = require('./launch-celebration-store.cjs');
+const Trial = require('./launch-celebration-trial.cjs');
 const { playerRepository } = require('./server-repositories.cjs');
 const { PROJECT_IDS } = require('./firebase-admin-projects.cjs');
 
@@ -35,6 +36,20 @@ async function administration(db, uid, input, now, env) {
       read(tx, db.collection('users').doc(uid)), read(tx, ref), read(tx, audit)
     ]);
     if (user?.isAdmin !== true) throw R.fail('需要管理員權限', 403);
+    if (action === 'preview') return { preview: Store.preview(config, input.phase, now) };
+    if (action === 'preview-trial') {
+      const { stage, permanent, commands } = input;
+      if (!Number.isInteger(stage) || stage < 0 || stage >= R.TRIALS.length ||
+          typeof permanent !== 'boolean' || (permanent && stage !== 2) ||
+          !Array.isArray(commands) || commands.length > 96 ||
+          commands.some(command => !command || typeof command !== 'object' || Array.isArray(command)))
+        throw R.fail('試煉預覽指令無效，請重新挑戰', 400);
+      // Derive a fresh practice run from the accepted commands. No player records are needed.
+      let run = Trial.start('launch-preview-' + stage, uid, stage, now, permanent);
+      for (const command of commands)
+        run = Trial.act(run, uid, { ...command, revision: run.combat.revision }, now);
+      return { run: Trial.view(run) };
+    }
     if (action === 'ledger') {
       if (!validUid(input.uid)) throw R.fail('玩家 UID 無效', 400);
       const [row, manual] = await Promise.all([

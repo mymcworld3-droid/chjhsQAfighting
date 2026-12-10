@@ -260,9 +260,45 @@ async function run(name, options = {}) {
     await page.locator('[data-launch-entry]').click();
     await center.getByRole('button',{name:'青雲共築',exact:true}).click();
     assert.deepEqual(await decodedFiles(center.locator('.launch-community-scene img')),['community-stage-5.webp']);
+
+    env.LAUNCH_CELEBRATION_ENABLED='0';
+    await Store.configRef(db).set(start);
+    const playerRef=Store.playerRef(db,uid);
+    const playerBeforePreview=(await playerRef.get()).data();
+    await page.reload();
+    assert.equal(await page.locator('[data-launch-entry]').isHidden(),true);
+    await page.locator('#open-admin').click();
+    await page.locator('[data-area=launch]').click();
+    const previewPanel=page.getByRole('button',{name:/慶典營運.*點擊展開/});
+    if(await previewPanel.getAttribute('aria-expanded')==='false') await previewPanel.click();
+    await admin.getByRole('button',{name:'預覽完整慶典'}).click();
+    await center.getByText('管理員預覽',{exact:true}).waitFor();
+    assert.equal(await center.locator('.launch-overview button').count(),6);
+    await center.getByRole('button',{name:'前往開山寶閣'}).click();
+    await shop.getByRole('button',{name:'頭像框',exact:true}).click();
+    await shop.locator('[data-launch=buy]').click();
+    await shop.getByText('模擬兌換完成',{exact:true}).waitFor();
+    assert.equal(await shop.locator('.launch-bar .launch-seals b').innerText(),'530');
+    await shop.getByRole('button',{name:'返回慶典',exact:true}).click();
+    await center.getByRole('button',{name:'開山試煉',exact:true}).click();
+    await center.getByRole('button',{name:'進入青雲祖庭'}).click();
+    await trial.getByRole('button',{name:'開山之證',exact:true}).click();
+    await trial.locator('[data-boss-pose=idle]').waitFor();
+    await trial.getByRole('button',{name:'結束回合'}).click();
+    await trial.getByText(/回合 2 ·/).waitFor();
+    await trial.getByRole('button',{name:'最後兌換',exact:true}).click();
+    await checkBackground(center.locator('.launch-hero'),'promo-seals.webp');
+    await center.getByRole('button',{name:'常駐祖庭',exact:true}).click();
+    await trial.getByText('常駐青雲祖庭',{exact:true}).waitFor();
+    await trial.getByRole('button',{name:'開山之證',exact:true}).click();
+    await trial.locator('[data-boss-pose=idle]').waitFor();
+    await trial.getByRole('button',{name:'返回慶典營運',exact:true}).click();
+    await page.locator('#page-admin.active-page').waitFor();
+    assert.deepEqual((await playerRef.get()).data(),playerBeforePreview);
     assert.deepEqual(errors,[]);
-    console.log(name+': responsive celebration, real D1 redemption, trial and admin passed');
+    console.log(name+': responsive celebration, real D1 redemption, trial and isolated admin preview passed');
   } finally {
+    env.LAUNCH_CELEBRATION_ENABLED='1';
     await browser?.close();
     await new Promise(resolve=>server.close(resolve));
   }

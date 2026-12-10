@@ -53,6 +53,10 @@
 .launch-seals b{font-size:17px}
 .launch-message{min-height:1.3em;margin:4px 0;color:#b4d4ac}
 .launch-message.is-error{color:#ffad9e}
+.launch-preview-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;
+  border:1px solid #a48f57;border-radius:8px;background:#302c1d;color:#f0dfad}
+.launch-preview-bar>button{margin-inline-start:auto}
+.launch-preview-bar>.launch-tabs{flex-basis:100%;padding-bottom:2px}
 .launch-center-wrap{display:grid;grid-template-columns:minmax(130px,200px) minmax(0,1fr);gap:16px}
 .launch-tabs{display:flex;align-items:stretch;align-self:start;gap:6px;padding:0 1px 8px;overflow:auto;scrollbar-width:thin}
 .launch-center-wrap>.launch-tabs{flex-direction:column}
@@ -165,5 +169,6 @@
   .launch-catalog{grid-template-columns:1fr}
   .launch-bar button,.launch-tabs button,.launch-rows button{padding-inline:8px}
   .launch-rows li{padding-inline:6px}
+  .launch-preview-bar>button{margin-inline-start:0}
 }
 @media (prefers-reduced-motion:reduce){.launch-reveal>div,.launch-board .has-trail{animation:none}}

@@ -217,6 +217,16 @@ function playerView(state, details, config, phase, now, { includeLedger = true }
   };
 }
 
+function preview(config, phase, now) {
+  if (!['earning', 'exchange', 'ended'].includes(phase)) throw R.fail('慶典預覽階段無效', 400);
+  const event = config || R.draft({ startDate: R.dateKey(now) });
+  const state = { ...initial(), earned: R.MAX_SEALS };
+  return playerView(state, {
+    realm: 240, global: 0, progress: Object.fromEntries(R.TASKS.map(task => [task.id, 0])),
+    qualifies: { founder: true, golden: true, community: true }
+  }, event, phase, now, { includeLedger: false });
+}
+
 function selectCosmetic(state, input) {
   const slot = input.slot;
   if (!['sword', 'totem', 'bow', 'title', 'frame'].includes(slot)) throw R.fail('外觀欄位無效', 400);
@@ -327,4 +337,4 @@ async function erase(db, uid) {
   });
 }
 
-module.exports = { SHARDS, enabled, configRef, playerRef, shardRef, rosterRef, auditRef, earnedRealm, active, prepareActivity, prepareMilestones, transact, erase };
+module.exports = { SHARDS, enabled, configRef, playerRef, shardRef, rosterRef, auditRef, earnedRealm, active, prepareActivity, prepareMilestones, transact, erase, preview };
