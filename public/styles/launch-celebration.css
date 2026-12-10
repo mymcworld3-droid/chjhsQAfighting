@@ -244,7 +244,7 @@ body.xianxia-theme .launch-page :is(.launch-title-lockup h2,.launch-hero h3,.lau
 }
 .launch-page button:not(.launch-tile):active:not(:disabled){filter:brightness(1.16)}
 .launch-page button:not(.launch-tile):focus-visible{outline:2px solid #fff1bc;outline-offset:2px}
-.launch-page .launch-back{font-size:clamp(12px,1.4vw,16px);border-radius:22px;padding:8px clamp(10px,1.8vw,22px);white-space:nowrap}
+.launch-page button.launch-back{font-size:clamp(12px,1.4vw,16px);border-radius:22px;padding:8px clamp(10px,1.8vw,22px);white-space:nowrap}
 .launch-back::before{content:"‹";font-size:1.25em;line-height:0;margin-right:6px}
 .launch-bar>.launch-seals{background:#0b272bd9;border:1px solid #b79b62;border-radius:22px;padding:6px 12px;box-shadow:inset 0 0 10px #b9b66b18}
 .launch-page .launch-message{margin:5px 0;font-size:13px}
@@ -271,7 +271,7 @@ body.xianxia-theme .launch-page :is(.launch-title-lockup h2,.launch-hero h3,.lau
   padding:5px 9px;text-align:left;font-size:clamp(13px,1.35vw,17px);border-radius:7px;
 }
 .launch-activity-nav img{width:28px;height:28px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 3px #051c1d)}
-.launch-page button[aria-pressed="true"]:not(.launch-tile),.launch-page .launch-primary{
+.launch-page button[aria-pressed="true"]:not(.launch-tile),.launch-page button.launch-primary:not(.launch-tile){
   background:linear-gradient(180deg,#fff1ba 0%,#edcb82 48%,#c79749 100%);
   color:#362713;border-color:#fff1bd;box-shadow:inset 0 0 0 2px #a9783855,inset 0 1px 0 #ffffdf,0 0 12px #e2b76336;
   font-weight:800;text-shadow:0 1px #fff4b44d;
@@ -318,7 +318,7 @@ body.xianxia-theme .launch-page :is(.launch-title-lockup h2,.launch-hero h3,.lau
   position:relative;bottom:auto;display:flex;flex-direction:column;align-items:center;gap:5px;
   background:none;border:0;padding:10px 0 4px;margin:10px 0 0;
 }
-.launch-page .launch-treasure-cta{
+.launch-page button.launch-treasure-cta:not(.launch-tile){
   position:relative;min-height:50px;min-width:min(100%,250px);padding:10px 35px;border-radius:24px;
   font-size:clamp(19px,2.1vw,27px);letter-spacing:.08em;
   box-shadow:inset 0 0 0 3px #a6793c80,inset 0 1px 2px #fff7db,0 0 16px #f5ca7455,0 5px 12px #051a1d;
@@ -363,7 +363,7 @@ body.xianxia-theme .launch-page :is(.launch-title-lockup h2,.launch-hero h3,.lau
 @media(min-width:1060px) and (orientation:landscape){
   .launch-page .launch-overview{grid-template-columns:repeat(3,minmax(0,1fr))}
   .launch-page .launch-catalog{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .launch-page .launch-center-wrap[data-activity=overview]{align-items:start}
+  .launch-page .launch-center-wrap{align-items:start}
 }
 @media(max-width:720px),(orientation:portrait){
   .launch-page .launch-bar{grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) minmax(0,1fr);padding:11px 0}
@@ -385,7 +385,7 @@ body.xianxia-theme .launch-page :is(.launch-title-lockup h2,.launch-hero h3,.lau
   .launch-page .launch-bar{grid-template-columns:auto minmax(0,1fr) auto;gap:5px}
   .launch-page .launch-title-lockup h2{font-size:clamp(23px,6vw,32px);letter-spacing:.025em}
   .launch-title-lockup>span{letter-spacing:.015em;font-size:10px}
-  .launch-page .launch-back{padding:7px;font-size:11px;min-height:42px}
+  .launch-page button.launch-back{padding:7px;font-size:11px;min-height:42px}
   .launch-back::before{margin-right:2px}
   .launch-page .launch-overview-copy strong{font-size:16px}
   .launch-page .launch-overview-description{font-size:11px}

@@ -86,6 +86,16 @@ async function run(name, options = {}) {
     })));
     const checkBackground=async (locator,file)=>{
       await locator.waitFor();
+      // Wait for the actual expected artwork, not merely the presence of a
+      // hero element: a status refresh may replace the announcement hero.
+      await page.waitForFunction(({selector,file})=>{
+        const el=document.querySelector(selector);
+        return !!el&&getComputedStyle(el).backgroundImage.includes('/'+file);
+      },{selector:await locator.evaluate(el=>{
+        const page=el.closest('.page-section');
+        const cls=Array.from(el.classList).find(name=>name.startsWith('launch-')||name==='celebration-entry');
+        return page&&cls?'#'+page.id+' .'+cls:el.id?'#'+el.id:'.'+cls;
+      }),file});
       const css=await locator.evaluate(el=>getComputedStyle(el).backgroundImage);
       const src=css.match(/url\("?([^"\)]+)"?\)/)?.[1];
       assert.ok(src?.endsWith('/'+file),css);
@@ -141,6 +151,8 @@ async function run(name, options = {}) {
       assert.equal(layout.cards,6);
       assert.ok(layout.gap>=0&&layout.position!=='sticky'&&layout.position!=='fixed',JSON.stringify(layout));
       assert.ok(layout.overflow<=1&&layout.header>0,JSON.stringify(layout));
+      assert.match(await center.locator('.launch-treasure-cta').evaluate(el=>getComputedStyle(el).backgroundImage),/gradient/);
+      assert.equal(await center.locator('.launch-treasure-cta').evaluate(el=>getComputedStyle(el).color),'rgb(54, 39, 19)');
       if(width===1180||width===390){await page.locator('main').evaluate(el=>el.scrollTop=0);await capture('overview-'+width);}
     }
     await page.setViewportSize({width:390,height:844});

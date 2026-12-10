@@ -142,7 +142,8 @@ function header(title, back, state, balance = true) {
     <span>唯讀試玩 · 不計進度、不發獎勵</span>${back==='center'?button(exitLabel,'preview-close'):''}
     ${tabs(PREVIEW_PHASES,state.phase,'preview-phase','預覽階段')}</aside>` : '';
   const subtitle = title==='青雲慶典' ? '青雲初啟・萬道爭鳴' : title==='開山寶閣' ? '開山令印・限定珍藏' : '開山之試・以劍證道';
-  return `<header class="launch-bar">${button(back === 'center' ? '返回慶典' : exitLabel,back,'','class="launch-back"')}
+  const backLabel = back === 'center' ? '返回慶典' : exitLabel;
+  return `<header class="launch-bar">${button(backLabel,back,'',`class="launch-back" aria-label="${backLabel}"`)}
     <div class="launch-title-lockup"><h2>${title}</h2><span>${subtitle}</span></div>${balance && !preview ? seal(state.balance) : ''}</header>
     ${previewBar}<p class="launch-message" role="status" aria-live="polite" data-launch-message></p>`;
 }
@@ -196,7 +197,7 @@ function renderCenter(state) {
   const root = $(CENTER);
   root.innerHTML = header('青雲慶典','home',state) + `<div class="launch-center-wrap">
     ${tabs(TABS,tab,'tab','慶典活動')}<div class="launch-content" data-activity="${tab}">${tab==='overview'?'':`<div class="launch-section-heading">${asset(`activity-${tab}.webp`)}<div><h3>${TABS.find(row=>row[0]===tab)[1]}</h3><p>${ACTIVITY_COPY[tab]}</p></div></div>`}${centerBody(state)}</div></div>
-    <footer class="launch-bottom">${button('前往開山寶閣','shop','','class="launch-primary launch-treasure-cta"')}<small>以開山令印兌換限定珍寶</small></footer>`;
+    <footer class="launch-bottom">${button('前往開山寶閣','shop','','class="launch-primary launch-treasure-cta" aria-label="前往開山寶閣"')}<small>以開山令印兌換限定珍寶</small></footer>`;
   root.querySelector('.launch-center-wrap [aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 
