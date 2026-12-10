@@ -692,7 +692,7 @@ let wardrobeSequence=0;
 function wardrobeHeader(){
   return `<header class="launch-bar">${button('返回宗門','wardrobe-home','','class="launch-back"')}
     <div class="launch-title-lockup"><h2>幻化</h2><span>仙姿百相 · 珍藏隨身</span></div>
-    ${button('雲間坊市','wardrobe-store','','class="launch-back"')}</header>`;
+    ${button('雲間坊市','wardrobe-store','','class="launch-wardrobe-store-link"')}</header>`;
 }
 function renderWardrobe(){
   const root=$(WARDROBE);
@@ -718,6 +718,8 @@ async function openWardrobe(){
   const sequence=++wardrobeSequence;
   show(WARDROBE);
   if(currentId()!==WARDROBE)return;
+  const scroller=root.closest('main');
+  if(scroller)scroller.scrollTop=0;
   root.innerHTML=wardrobeHeader()+'<p class="launch-wardrobe-loading" role="status">讀取幻化收藏…</p>';
   try{
     const data=await api('collection');
@@ -734,11 +736,13 @@ document.addEventListener('click',async event=>{
   const control=event.target.closest?.('#'+WARDROBE+' [data-launch-wardrobe-slot]');
   if(!control||control.disabled||appearanceBusy||currentId()!==WARDROBE)return;
   const uid=getMainUser()?.uid,sequence=wardrobeSequence,slot=control.dataset.launchWardrobeSlot,id=control.dataset.launchWardrobeId;
+  const scroller=$(WARDROBE).closest('main');
   $(WARDROBE).querySelectorAll('[data-launch-wardrobe-slot]').forEach(b=>b.disabled=true);
   await changeAppearance(slot,id);
   if(sequence!==wardrobeSequence||getMainUser()?.uid!==uid||currentId()!==WARDROBE)return;
+  const scrollTop=scroller?.scrollTop||0;
   renderWardrobe();
-  [...$(WARDROBE).querySelectorAll('[data-launch-wardrobe-slot]')].find(b=>b.dataset.launchWardrobeSlot===slot&&b.getAttribute('aria-pressed')==='true')?.focus();
+  if(scroller)scroller.scrollTop=scrollTop;
 });
 
 function updateCollection() {

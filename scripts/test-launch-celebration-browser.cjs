@@ -313,9 +313,32 @@ async function run(name, options = {}) {
     assert.equal(await profile.locator('.xpp-avatar').evaluate(el=>getComputedStyle(el).overflow),'hidden');
     assert.equal(await profile.locator('[data-launch-wardrobe-slot=frame][data-launch-wardrobe-id=""]').getAttribute('aria-pressed'),'true');
     assert.equal(await profile.locator('select').count(),0);
-    for(const [width,height] of [[320,568],[390,844],[1180,820]]){
+    const checkWardrobeGeometry=async()=>{
+      const layout=await profile.evaluate(root=>{
+        const tolerance=1.5, main=root.closest('main');
+        const contains=(outer,inner)=>inner.left>=outer.left-tolerance&&inner.right<=outer.right+tolerance&&inner.top>=outer.top-tolerance&&inner.bottom<=outer.bottom+tolerance;
+        const problems=[];
+        for(const card of root.querySelectorAll('.launch-wardrobe-item')){
+          const rect=card.getBoundingClientRect(),art=card.querySelector('.launch-wardrobe-art').getBoundingClientRect(),
+            title=card.querySelector('strong').getBoundingClientRect(),status=card.querySelector('small').getBoundingClientRect();
+          const img=card.querySelector('img')?.getBoundingClientRect();
+          if(!contains(rect,art)||!contains(rect,title)||!contains(rect,status)||art.bottom>title.top+tolerance||title.bottom>status.top+tolerance||img&&!contains(art,img))
+            problems.push(card.dataset.launchWardrobeId||'default');
+        }
+        return {problems,overflow:main.scrollWidth-main.clientWidth,header:root.querySelector('.launch-bar').getBoundingClientRect().top,mainTop:main.getBoundingClientRect().top};
+      });
+      assert.deepEqual(layout.problems,[],JSON.stringify(layout));
+      assert.ok(layout.overflow<=1.5,JSON.stringify(layout));
+      assert.ok(layout.header>=layout.mainTop-1.5,JSON.stringify(layout));
+    };
+    for(const [width,height] of [[320,568],[390,844],[768,1024],[820,1180],[1180,820],[1473,835]]){
       await page.setViewportSize({width,height});
+      await profile.locator('.launch-wardrobe-item img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
       assert.ok(await profile.locator('.launch-wardrobe-layout').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await checkWardrobeGeometry();
+      await page.locator('main').evaluate(el=>{el.scrollTop=el.scrollHeight;});
+      await checkWardrobeGeometry();
+      await page.locator('main').evaluate(el=>{el.scrollTop=0;});
     }
     await page.setViewportSize({width:390,height:844});
     await page.evaluate(async owner=>{
@@ -464,6 +487,14 @@ async function run(name, options = {}) {
     assert.equal(adminBought.adminShop.spent,10);
     assert.equal(adminBought.spent,playerBeforePreview.spent);
     assert.deepEqual(adminBought.purchases,playerBeforePreview.purchases);
+    await page.evaluate(()=>window.openQingyunWardrobe());
+    await profile.locator('[data-launch-wardrobe-id="qingyun-founder-token"]').waitFor();
+    for(const [width,height] of [[320,568],[390,844],[1180,820]]){
+      await page.setViewportSize({width,height});
+      await profile.locator('[data-launch-wardrobe-id="qingyun-founder-token"] img').evaluate(img=>img.decode());
+      await checkWardrobeGeometry();
+    }
+    await page.setViewportSize({width:390,height:844});
     // A failed status request must not remove the entry or expose a live shop.
     await setAdmin(false);
     await page.route('**/api/launch-celebration/status',route=>route.fulfill({status:503,contentType:'application/json',body:'{"ok":false,"error":"status unavailable"}'}));
