@@ -22,7 +22,10 @@ test('homepage retains original player realm card, six shortcuts and main PvE ac
     assert.equal(html.split('id="'+id+'"').length-1,1,id);
   }
   assert.match(html,/id="btn-home-start"[^>]+onclick="startQuizFlow\(\)"/);
-  assert.match(js,/window\.switchToPage\?\.\('page-store'\)/);
+  assert.match(js,/window\.openQingyunWardrobe\(\)/);
+  assert.match(html,/data-home-action="store" aria-label="幻化"/);
+  assert.match(html,/id="page-launch-wardrobe"/);
+  assert.doesNotMatch(html,/class="launch-wardrobe-entry"/);
   assert.doesNotMatch(html,/data-target="page-store"/);
   assert.doesNotMatch(html,/id="btn-home-pvp"|>鬥法論道<|我的訂正進度|home-correction-panel|home-correction-meter|home-correction-open/);
   assert.doesNotMatch(css,/btn-home-pvp|home-correction-card/);
@@ -213,7 +216,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
   assert.match(css,/\.home-shortcut--wide\{[^}]*width:100%;[^}]*max-width:none;[^}]*flex-direction:row/s);
   assert.match(css,/\.home-wireframe-rail\{display:contents\}/);
-  assert.match(html,/home-wireframe\.css\?v=20261204-responsive-home1/);
+  assert.match(html,/home-wireframe\.css\?v=20261210-scene-preload/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 

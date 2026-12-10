@@ -273,7 +273,7 @@ function activate(action){
     case 'rank':
       window.switchToPage?.('page-rank');window.loadLeaderboard?.();return;
     case 'store':
-      window.loadStoreItems?.();window.switchToPage?.('page-store');return;
+      return window.openQingyunWardrobe ? window.openQingyunWardrobe() : window.showToast?.('幻化尚未就緒，請稍後再試。');
   }
 }
 function mirrorAlert(sourceId,action){

@@ -281,16 +281,13 @@ async function run(name, options = {}) {
     assert.equal(await shop.locator('.launch-vault-slot[data-shop-state="sold"]').count(),1);
     assert.equal(await shop.locator('[data-launch=buy]').isDisabled(),true);
     assert.equal((await db.doc('launchCelebrationPlayers/'+uid).get()).data().spent,40);
-    await page.evaluate(async owner=>{
-      const profile=document.createElement('div');
-      profile.id='launch-test-profile';
-      profile.innerHTML='<div class="xpp-avatar"><img data-xpp-avatar alt="" hidden></div><div class="xpp-identity"></div>';
-      document.querySelector('#page-launch-shop').append(profile);
-      await window.QALaunchCelebration.decorateProfile(profile,owner,true,()=>true);
-    },uid);
-    const profile=shop.locator('#launch-test-profile');
+    await page.evaluate(()=>window.openQingyunWardrobe());
+    const profile=page.locator('#page-launch-wardrobe');
+    await profile.locator('.launch-wardrobe').waitFor();
+    assert.equal(await profile.getByRole('button',{name:'雲間坊市'}).count(),1);
+    assert.equal(await profile.getByRole('button',{name:'返回宗門'}).count(),1);
     assert.equal(await profile.locator('.launch-wardrobe-group').count(),3);
-    assert.equal(await shop.locator('a[href*="skill-simulator"]').count(),0);
+    assert.equal(await profile.locator('a[href*="skill-simulator"]').count(),0);
     await profile.locator('[data-launch-wardrobe-slot=title][data-launch-wardrobe-id=qingyun-pioneer]').click();
     const title=profile.locator('.launch-profile-title');
     await title.getByText('青雲先行者').waitFor();
@@ -316,6 +313,20 @@ async function run(name, options = {}) {
     assert.equal(await profile.locator('.xpp-avatar').evaluate(el=>getComputedStyle(el).overflow),'hidden');
     assert.equal(await profile.locator('[data-launch-wardrobe-slot=frame][data-launch-wardrobe-id=""]').getAttribute('aria-pressed'),'true');
     assert.equal(await profile.locator('select').count(),0);
+    for(const [width,height] of [[320,568],[390,844],[1180,820]]){
+      await page.setViewportSize({width,height});
+      assert.ok(await profile.locator('.launch-wardrobe-layout').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.evaluate(async owner=>{
+      const publicCard=document.createElement('div');
+      publicCard.innerHTML='<div class="xpp-avatar"><img data-xpp-avatar alt="" hidden></div><div class="xpp-identity"></div>';
+      document.querySelector('#page-launch-wardrobe').append(publicCard);
+      await window.QALaunchCelebration.decorateProfile(publicCard,owner,true,()=>true);
+      if(publicCard.querySelector('[data-launch-profile]'))throw Error('duplicate wardrobe in profile');
+      publicCard.remove();
+    },uid);
+    await page.evaluate(()=>switchToPage('page-launch-shop'));
     assert.deepEqual(await page.evaluate(async()=>{
       const {art}=window.QAWeaponPresentation;
       const urls=[art('sword-qingyun-founder'),art('sword-qingyun-founder',{detail:true})];

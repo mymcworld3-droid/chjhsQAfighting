@@ -658,3 +658,23 @@ html body.ui-cleanup #page-home .celebration-entry>.home-action-art{
 #page-launch-shop .launch-vault-slot .launch-shop-apply{width:100%;min-height:44px;border-color:#9cc5a8;color:#cfeacf}
 .launch-profile-memento{display:flex;align-items:center;justify-content:center;gap:6px;margin:5px 0;color:#e6ca8a;font-size:12px}
 .launch-profile-memento img{width:30px;height:30px;object-fit:contain}
+
+/* Permanent wardrobe takes the former home store shortcut. The original
+   marketplace still owns its catalog and purchase handlers. */
+#page-launch-wardrobe{background:radial-gradient(ellipse at 25% 28%,#45392555,transparent 56%),#191813;color:#ecd8aa}
+#page-launch-wardrobe .launch-wardrobe-layout{max-width:1100px;margin:14px auto;display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.5fr);align-items:start;gap:16px}
+#page-launch-wardrobe .launch-wardrobe-preview{min-width:0;display:grid;justify-items:center;gap:14px;text-align:center;padding:clamp(18px,4vw,40px) 10px;border:1px solid #a98d57;border-radius:8px;background:radial-gradient(ellipse at 50% 35%,#6b593741,transparent 65%),#29251c}
+.launch-wardrobe-preview .xpp-avatar{width:clamp(80px,13vw,150px);height:clamp(80px,13vw,150px);margin:8px}
+.launch-wardrobe-preview .xpp-identity{display:grid;justify-items:center;gap:7px;max-width:100%}
+.launch-wardrobe-preview .xpp-identity h2{font-size:clamp(17px,2.4vw,27px);margin:0;overflow-wrap:anywhere}
+.launch-wardrobe-preview>small,.launch-wardrobe-kicker{font-size:12px;color:#c6b187}
+#page-launch-wardrobe .launch-wardrobe{margin:0;padding:clamp(10px,2vw,20px)}
+#page-launch-wardrobe .launch-wardrobe-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#page-launch-wardrobe .launch-wardrobe-item[aria-pressed=true]{opacity:1;background:#373020;color:#f7df9f;border-color:#dbbd78}
+#page-launch-wardrobe .launch-wardrobe-art{height:clamp(50px,7vw,90px)}
+#page-launch-wardrobe .launch-wardrobe-item{min-height:100px}
+#page-launch-wardrobe .launch-wardrobe-item strong{font-size:clamp(12px,1.4vw,16px)}
+#page-launch-wardrobe .launch-wardrobe-loading{text-align:center;padding:24px;color:#d5c397}
+#page-store .launch-return-wardrobe{margin:8px 0;padding:8px 14px;min-height:44px;color:#e9d0a0;border:1px solid #b59c6655;border-radius:7px;background:#29241b}
+@media(max-width:700px){#page-launch-wardrobe .launch-wardrobe-layout{grid-template-columns:minmax(0,1fr);gap:10px}#page-launch-wardrobe .launch-wardrobe-preview{padding:14px 10px;gap:6px}#page-launch-wardrobe .launch-wardrobe-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:380px){#page-launch-wardrobe .launch-wardrobe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

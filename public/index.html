@@ -888,7 +888,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                     <aside class="home-wireframe-rail is-left" aria-label="左側快捷操作">
                         <button class="home-wireframe-shortcut home-shortcut--diamond" type="button" data-home-action="path" aria-label="仙道" aria-controls="page-path"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>仙道</span><b id="home-path-ready-dot" class="home-wireframe-alert" data-home-alert="path" hidden aria-hidden="true"></b></button>
                         <button class="home-wireframe-shortcut home-shortcut--diamond" type="button" data-home-action="rank" aria-label="排行"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span>排行</span></button>
-                        <button class="home-wireframe-shortcut home-shortcut--diamond" type="button" data-home-action="store" aria-label="商店"><i class="fa-solid fa-store" aria-hidden="true"></i><span>商店</span></button>
+                        <button class="home-wireframe-shortcut home-shortcut--diamond" type="button" data-home-action="store" aria-label="幻化" aria-controls="page-launch-wardrobe"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>幻化</span></button>
                     </aside>
                     <aside class="home-wireframe-rail is-right" aria-label="右側每日活動">
                         <button class="home-wireframe-shortcut home-shortcut--diamond" type="button" data-home-action="quest" aria-label="任務" aria-haspopup="dialog" aria-controls="quest-dialog" aria-expanded="false"><i class="fa-solid fa-scroll" aria-hidden="true"></i><span>任務</span><b class="home-wireframe-alert" data-home-alert="quest" hidden aria-hidden="true"></b></button>
@@ -939,6 +939,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         </div>
 
         <section id="page-launch-celebration" class="page-section hidden launch-page" aria-label="青雲慶典" data-static-layout="1"></section>
+        <section id="page-launch-wardrobe" class="page-section hidden launch-page" aria-label="幻化" data-static-layout="1"></section>
         <section id="page-launch-shop" class="page-section hidden launch-page" aria-label="開山寶閣" data-static-layout="1"></section>
         <section id="page-launch-trial" class="page-section hidden launch-page" aria-label="青雲祖庭" data-static-layout="1"></section>
 
@@ -1133,6 +1134,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         </div>
 
         <div id="page-store" class="page-section hidden px-4">
+            <button type="button" class="launch-return-wardrobe" data-launch="wardrobe" aria-label="返回幻化">‹ 返回幻化</button>
             <div class="sticky top-0 bg-slate-950/95 backdrop-blur-md z-20 py-4 border-b border-slate-800 flex justify-between items-center mb-4">
                 <h2 class="text-xl font-bold text-pink-400 flex items-center gap-2">
                     <i class="fa-solid fa-store"></i> <span data-i18n="store_title">雲間坊市</span>
@@ -1215,9 +1217,6 @@ body.xianxia-theme main:has(#page-training.active-page),
                         <input type="text" id="set-display-name" class="input-cyber w-full text-sm" placeholder="輸入新的名稱">
                     </div>
                     
-                    <button type="button" class="launch-wardrobe-entry" data-launch="wardrobe">
-                        <span class="launch-wardrobe-entry-mark" aria-hidden="true">◇</span><span><strong>個人裝扮</strong><small>稱號 · 頭像框 · 紀念信物</small></span><span aria-hidden="true">›</span>
-                    </button>
                     <div class="form-group">
                         <label class="text-[10px] font-bold text-gray-400 mb-1 block uppercase" data-i18n="label_level">年級／身分</label>
                         <select id="set-level" class="input-cyber w-full">
@@ -1612,8 +1611,8 @@ body.xianxia-theme main:has(#page-training.active-page),
     <script src="answer-zoom-policy.js?v=20261007-answer-zoom2"></script>
     <script type="module" src="cultivation/in-app-select.js"></script>
     <script src="cultivation/answer-conclusion.js"></script>
-    <link rel="stylesheet" href="/styles/launch-celebration.css?v=16-wardrobe">
-    <script type="module" src="main.js?v=20261210-wardrobe"></script>
+    <link rel="stylesheet" href="/styles/launch-celebration.css?v=17-home-wardrobe">
+    <script type="module" src="main.js?v=20261210-home-wardrobe"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>

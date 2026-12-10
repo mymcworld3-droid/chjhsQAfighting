@@ -3,6 +3,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
 const CENTER = 'page-launch-celebration';
 const SHOP = 'page-launch-shop';
 const TRIAL = 'page-launch-trial';
+const WARDROBE = 'page-launch-wardrobe';
 const PREVIEW_PHASES = [['earning','活動期間'],['exchange','最後兌換'],['ended','常駐祖庭']];
 const TABS = [['overview','慶典總覽'],['login','七日仙緣'],['daily','日常修行'],
   ['starter','初入仙途'],['realm','問道登仙'],['community','青雲共築'],['trial','開山試煉']];
@@ -496,12 +497,13 @@ async function openPreview(phase) {
 }
 
 async function perform(action, value) {
-  if(action==='wardrobe'){
-    const uid=getMainUser()?.uid;
-    if(uid&&typeof window.openPlayerProfileByUid==='function')void window.openPlayerProfileByUid(uid);
-    else window.showToast?.('個人裝扮尚未就緒，請稍後再試。');
+  if(action==='wardrobe')return openWardrobe();
+  if(action==='wardrobe-store'){
+    show('page-store');
+    if(currentId()==='page-store')void window.loadStoreItems?.();
     return;
   }
+  if(action==='wardrobe-home'){show('page-home');return;}
   if (action==='preview-phase') { if (preview?.view.phase!==value) await openPreview(value); return; }
   if (action==='preview-close'||(action==='home'&&preview)) { const exit=preview?.origin||'page-home';preview=null;clearTimeout(guardianTimer);guardianStrike=null;show(exit);return; }
   if (action==='home') { show('page-home'); return; }
@@ -643,7 +645,7 @@ function wardrobeMarkup(data){
   const owned=Object.entries(data.collection||{}).filter(([id])=>Object.hasOwn(NAME,id));
   const selected=data.selected||{};
   return `<section class="launch-profile-collection launch-wardrobe" data-launch-profile>
-    <header class="launch-wardrobe-head"><div><h3>個人裝扮</h3><p>已收藏的裝扮可隨時更換，不影響戰鬥屬性。</p></div><span>${owned.filter(([,row])=>WARDROBE_GROUPS.some(([slot])=>slot===row.category)).length} 件收藏</span></header>
+    <header class="launch-wardrobe-head"><div><h3>幻化收藏</h3><p>已收藏的裝扮可隨時更換，不影響戰鬥屬性。</p></div><span>${owned.filter(([,row])=>WARDROBE_GROUPS.some(([slot])=>slot===row.category)).length} 件收藏</span></header>
     ${WARDROBE_GROUPS.map(([slot,label])=>{
       const ids=owned.filter(([,row])=>row.category===slot).map(([id])=>id);
       const item=(id)=>{
@@ -657,12 +659,10 @@ function wardrobeMarkup(data){
     }).join('')}
     </section>`;
 }
-async function decorateProfile(root, uid, self, isCurrent) {
-  const paint = data => {
+function paintProfileDecorations(root,data){
     root.querySelector('.launch-profile-title')?.remove();
     root.querySelector('.launch-profile-frame')?.remove();
     root.querySelector('.launch-profile-memento')?.remove();
-    root.querySelector('[data-launch-profile]')?.remove();
     if (data.selected?.title && NAME[data.selected.title]) {
       const title=data.selected.title;
       const label=document.createElement('p');label.className='launch-profile-title';
@@ -678,28 +678,68 @@ async function decorateProfile(root, uid, self, isCurrent) {
     const hasFrame=data.selected?.frame===FRAME;
     avatar?.classList.toggle('launch-frame-holder',hasFrame);
     if(avatar&&hasFrame)avatar.insertAdjacentHTML('beforeend',`<span class="launch-profile-frame" aria-hidden="true">${asset('frame-first-light.png')}</span>`);
-    if(self)root.insertAdjacentHTML('beforeend',wardrobeMarkup(data));
-  };
-  try {
+
+}
+async function decorateProfile(root, uid, self, isCurrent) {
+  try{
     const data=self?await api('collection'):await api('profile',{uid});
     if(!isCurrent())return;
-    if(self){collection=data.collection||{};selected=data.selected||{};}
-    paint(data);
-    if(self)root.onclick=async event=>{
-      const control=event.target.closest('button[data-launch-wardrobe-slot]');
-      if(!control||control.disabled||appearanceBusy||getMainUser()?.uid!==uid||!isCurrent())return;
-      const wardrobe=root.querySelector('[data-launch-profile]');
-      if(!wardrobe?.contains(control))return;
-      const slot=control.dataset.launchWardrobeSlot,id=control.dataset.launchWardrobeId;
-      wardrobe.querySelectorAll('button').forEach(b=>b.disabled=true);
-      await changeAppearance(slot,id);
-      if(isCurrent()&&getMainUser()?.uid===uid){
-        paint({collection,selected});
-        [...root.querySelectorAll('[data-launch-wardrobe-slot]')].find(b=>b.dataset.launchWardrobeSlot===slot&&b.getAttribute('aria-pressed')==='true')?.focus();
-      }
-    };
+    paintProfileDecorations(root,data);
   }catch(_){/* Cosmetics cannot prevent viewing a profile. */}
 }
+
+let wardrobeSequence=0;
+function wardrobeHeader(){
+  return `<header class="launch-bar">${button('返回宗門','wardrobe-home','','class="launch-back"')}
+    <div class="launch-title-lockup"><h2>幻化</h2><span>仙姿百相 · 珍藏隨身</span></div>
+    ${button('雲間坊市','wardrobe-store','','class="launch-back"')}</header>`;
+}
+function renderWardrobe(){
+  const root=$(WARDROBE);
+  if(!root||currentId()!==WARDROBE)return;
+  const player=window.getCurrentUserData?.()||{};
+  const avatar=player.equipped?.avatar||player.photoURL||'';
+  const name=player.displayName||player.name||'修士';
+  const data={collection,selected};
+  root.innerHTML=wardrobeHeader()+`<div class="launch-wardrobe-layout">
+    <section class="launch-wardrobe-preview" aria-label="目前幻化">
+      <span class="launch-wardrobe-kicker">目前幻化</span>
+      <div class="xpp-avatar"><img data-xpp-avatar alt="玩家頭像" ${avatar?'src="'+escape(avatar)+'"':'hidden'}><i class="fa-solid fa-user" ${avatar?'hidden':''} aria-hidden="true"></i></div>
+      <div class="xpp-identity"><h2>${escape(name)}</h2></div>
+      <small>選擇收藏即可更換展示</small>
+    </section>${wardrobeMarkup(data)}</div>`;
+  const portrait=root.querySelector('[data-xpp-avatar]');
+  portrait?.addEventListener('error',()=>{portrait.hidden=true;portrait.nextElementSibling.hidden=false;},{once:true});
+  paintProfileDecorations(root,data);
+}
+async function openWardrobe(){
+  const uid=getMainUser()?.uid,root=$(WARDROBE);
+  if(!uid||!root)return;
+  const sequence=++wardrobeSequence;
+  show(WARDROBE);
+  if(currentId()!==WARDROBE)return;
+  root.innerHTML=wardrobeHeader()+'<p class="launch-wardrobe-loading" role="status">讀取幻化收藏…</p>';
+  try{
+    const data=await api('collection');
+    if(sequence!==wardrobeSequence||getMainUser()?.uid!==uid||currentId()!==WARDROBE)return;
+    collection=data.collection||{};selected=data.selected||{};
+    renderWardrobe();
+  }catch(error){
+    if(sequence!==wardrobeSequence||getMainUser()?.uid!==uid||currentId()!==WARDROBE)return;
+    root.innerHTML=wardrobeHeader()+`<div class="launch-wardrobe-loading" role="status"><p>${escape(error.message)}</p>${button('重新讀取','wardrobe')}</div>`;
+  }
+}
+window.openQingyunWardrobe=openWardrobe;
+document.addEventListener('click',async event=>{
+  const control=event.target.closest?.('#'+WARDROBE+' [data-launch-wardrobe-slot]');
+  if(!control||control.disabled||appearanceBusy||currentId()!==WARDROBE)return;
+  const uid=getMainUser()?.uid,sequence=wardrobeSequence,slot=control.dataset.launchWardrobeSlot,id=control.dataset.launchWardrobeId;
+  $(WARDROBE).querySelectorAll('[data-launch-wardrobe-slot]').forEach(b=>b.disabled=true);
+  await changeAppearance(slot,id);
+  if(sequence!==wardrobeSequence||getMainUser()?.uid!==uid||currentId()!==WARDROBE)return;
+  renderWardrobe();
+  [...$(WARDROBE).querySelectorAll('[data-launch-wardrobe-slot]')].find(b=>b.dataset.launchWardrobeSlot===slot&&b.getAttribute('aria-pressed')==='true')?.focus();
+});
 
 function updateCollection() {
   const uid=getMainUser()?.uid;
@@ -867,6 +907,7 @@ document.addEventListener('pointerover',warmOnIntent,{passive:true});
 document.addEventListener('focusin',warmOnIntent);
 document.addEventListener('pointerdown',warmOnIntent,{passive:true});
 window.addEventListener('xiuxian:user-data-ready',()=>{
+  if(currentId()===WARDROBE)void openWardrobe();
   startupArt=true;
   Promise.resolve(window.QAHomeEntryArt?.ready).then(()=>queueArt('overview'));
   onHome(false);
@@ -878,6 +919,7 @@ window.addEventListener('xiuxian:page-switched',event=>{
   if (preview && ![CENTER,SHOP,TRIAL].includes(page)) preview=null;
   if (page==='page-home'||page==='page-gameplay') {startupArt=false;onHome(live(state));}
   if ([CENTER,SHOP,TRIAL].includes(page)){queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);void window.preloadTacticalBattle?.({ancestral:true});}
+  if (page!==WARDROBE)wardrobeSequence++;
   if (page==='page-training') updateCollection();
   if (page==='page-admin'&&$('page-admin')?.dataset.adminArea==='launch') void loadAdmin();
 });
