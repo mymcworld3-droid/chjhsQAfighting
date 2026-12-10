@@ -54,6 +54,9 @@ async function run(name, options = {}) {
   const { db } = setup();
   await db.doc('users/' + uid).set({uid,isAdmin:true,stats:{gold:0,realmDungeonGateV1:{manualPromotion:true,highestScore:120}}});
   await Store.configRef(db).set({...start,publishedAt:start.startAt-1});
+  await db.doc('launchCelebrationTesters/'+uid).set({verifiedAt:start.startAt-2,evidence:'browser fixture'});
+  const totals = db.doc(`launchCelebrationTotals/${Rules.ID}-0`);
+  let now = start.startAt + 1000;
   const auth={ verifyIdToken:async token=>{
     assert.equal(token,'fixture-token');
     return {uid,aud:PROJECT_IDS.A,iss:'https://securetoken.google.com/'+PROJECT_IDS.A};
@@ -66,9 +69,9 @@ async function run(name, options = {}) {
     export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{Authorization:'Bearer fixture-token','Content-Type':'application/json'}});
   `));
   for(const action of ['status','collection'])
-    app.get('/api/launch-celebration/'+action,createHandler(action,{resolve:()=>({db,auth}),clock:()=>start.startAt+1000,env}));
+    app.get('/api/launch-celebration/'+action,createHandler(action,{resolve:()=>({db,auth}),clock:()=>now,env}));
   for(const action of ['admin','redeem','appearance','trial-start','trial-action'])
-    app.post('/api/launch-celebration/'+action,createHandler(action,{resolve:()=>({db,auth}),clock:()=>start.startAt+1000,env}));
+    app.post('/api/launch-celebration/'+action,createHandler(action,{resolve:()=>({db,auth}),clock:()=>now,env}));
   app.use(express.static(sprites));
   const server=await new Promise(resolve=>{const listener=app.listen(0,'127.0.0.1',()=>resolve(listener));});
   let browser;
@@ -77,6 +80,16 @@ async function run(name, options = {}) {
     const page=await browser.newPage({viewport:{width:390,height:844}});
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
+    const decodedFiles=locator=>locator.evaluateAll(images=>Promise.all(images.map(async img=>{
+      await img.decode();
+      return new URL(img.currentSrc||img.src).pathname.split('/').at(-1);
+    })));
+    const checkBackground=async (locator,file)=>{
+      const css=await locator.evaluate(el=>getComputedStyle(el).backgroundImage);
+      const src=css.match(/url\("?([^"\)]+)"?\)/)?.[1];
+      assert.ok(src?.endsWith('/'+file),css);
+      await page.evaluate(async url=>{const img=new Image();img.src=url;await img.decode();},src);
+    };
     await page.goto('http://127.0.0.1:'+server.address().port);
     await page.locator('[data-launch-entry]').waitFor();
     for(const viewport of [{width:390,height:844},{width:820,height:1180},{width:780,height:430}]){
@@ -93,6 +106,13 @@ async function run(name, options = {}) {
     await page.setViewportSize({width:390,height:844});
     await page.locator('[data-launch-entry]').click();
     const center=page.locator('#page-launch-celebration');
+    await checkBackground(center.locator('.launch-hero'),'hero-landscape.webp');
+    assert.deepEqual(await decodedFiles(center.locator('.launch-overview img')),
+      ['login','daily','starter','realm','community','trial'].map(name=>`activity-${name}.webp`));
+    await center.getByRole('button',{name:'青雲共築',exact:true}).click();
+    assert.deepEqual(await decodedFiles(center.locator('.launch-stage-thumb')),
+      [1,2,3,4,5].map(stage=>`community-stage-${stage}.webp`));
+    assert.deepEqual(await decodedFiles(center.locator('.launch-community-scene img')),['community-stage-1.webp']);
     await center.getByRole('button',{name:'七日仙緣',exact:true}).first().click();
     assert.match(await center.innerText(),/累計登入 1 \/ 7 日/);
     assert.equal(await center.locator('.launch-tabs').evaluate(el=>getComputedStyle(el).flexDirection),'row');
@@ -100,6 +120,15 @@ async function run(name, options = {}) {
     assert.equal(await noOverflow(),true);
     await center.getByRole('button',{name:'前往開山寶閣'}).click();
     const shop=page.locator('#page-launch-shop');
+    await checkBackground(shop.locator('.launch-shop-scene'),'shop-portrait.webp');
+    await page.setViewportSize({width:1100,height:680});
+    await checkBackground(shop.locator('.launch-shop-scene'),'shop-landscape.webp');
+    await page.setViewportSize({width:390,height:844});
+    await shop.getByText('限定收藏揭曉',{exact:true}).click();
+    assert.deepEqual(await decodedFiles(shop.locator('.launch-shelf-promo img')),['promo-collection.webp']);
+    await shop.getByText('限定收藏揭曉',{exact:true}).click();
+    assert.deepEqual(await decodedFiles(shop.locator('.launch-title-art img')),
+      ['title-first-disciple.webp','title-path-begins.webp','title-builder.webp']);
     await page.waitForFunction(expected=>{
       const images=Array.from(document.querySelectorAll('#page-launch-shop img'));
       return Object.entries(expected).every(([name,size])=>images.some(img=>
@@ -117,11 +146,15 @@ async function run(name, options = {}) {
     await page.evaluate(async owner=>{
       const profile=document.createElement('div');
       profile.id='launch-test-profile';
-      profile.innerHTML='<div class="xpp-avatar"><img data-xpp-avatar alt="" hidden></div>';
+      profile.innerHTML='<div class="xpp-avatar"><img data-xpp-avatar alt="" hidden></div><div class="xpp-identity"></div>';
       document.querySelector('#page-launch-shop').append(profile);
       await window.QALaunchCelebration.decorateProfile(profile,owner,true,()=>true);
     },uid);
     const profile=shop.locator('#launch-test-profile');
+    await profile.locator('select[data-launch-slot=title]').selectOption('qingyun-pioneer');
+    const title=profile.locator('.launch-profile-title');
+    await title.getByText('青雲先行者').waitFor();
+    assert.deepEqual(await decodedFiles(title.locator('img')),['title-pioneer.webp']);
     const frame=profile.locator('select[data-launch-slot=frame]');
     await frame.selectOption('qingyun-first-light');
     const frameImage=profile.locator('.launch-profile-frame img');
@@ -155,6 +188,8 @@ async function run(name, options = {}) {
     await center.getByRole('button',{name:'開山試煉',exact:true}).click();
     await center.getByRole('button',{name:'進入青雲祖庭'}).click();
     const trial=page.locator('#page-launch-trial');
+    await checkBackground(trial.locator('.launch-trial-poster'),'ancestral-hall-entry.webp');
+    assert.deepEqual(await decodedFiles(trial.locator('.launch-guardian-poster img')),['guardian-portrait.webp']);
     await trial.getByRole('button',{name:'初識青雲',exact:true}).click();
     await trial.locator('.launch-skill-action img').last().waitFor();
     const skillImages=await trial.locator('.launch-skill-action img').evaluateAll(images=>
@@ -163,6 +198,45 @@ async function run(name, options = {}) {
     await trial.getByRole('button',{name:'開雲斬 · 2'}).click();
     await trial.getByRole('button',{name:'4 欄 4 列 劍靈',exact:true}).click();
     await trial.getByText('試煉通關',{exact:true}).waitFor();
+    await trial.getByRole('button',{name:'劍心之試',exact:true}).click();
+    await trial.getByRole('button',{name:/^迴風離塵 ·/}).click();
+    await trial.getByRole('button',{name:'6 欄 4 列 劍靈',exact:true}).click();
+    await trial.getByText('試煉通關',{exact:true}).waitFor();
+    await trial.getByRole('button',{name:'開山之證',exact:true}).click();
+    const board=trial.locator('.launch-board');
+    const guardian=board.locator('.launch-guardian');
+    await guardian.waitFor();
+    await checkBackground(board,'ancestral-hall-board.webp');
+    assert.equal(await guardian.getAttribute('data-boss-pose'),'idle');
+    assert.deepEqual(await decodedFiles(guardian.locator('img')),
+      ['guardian-idle.webp','guardian-windup.webp','guardian-attack.webp']);
+    await page.setViewportSize({width:390,height:844});
+    const footprints=await board.evaluate(el=>{
+      const cell=el.querySelector('.is-guardian').getBoundingClientRect();
+      const sprite=el.querySelector('.launch-guardian').getBoundingClientRect();
+      return {square:Math.abs(cell.width-cell.height)<1,aligned:Math.abs(cell.left-sprite.left)<1&&Math.abs(cell.top-sprite.top)<1,
+        cells:el.querySelectorAll('.is-guardian').length,pointer:getComputedStyle(el.querySelector('.launch-guardian')).pointerEvents};
+    });
+    assert.deepEqual(footprints,{square:true,aligned:true,cells:4,pointer:'none'});
+    for(let turn=2;turn<=5;turn++){
+      await trial.getByRole('button',{name:'結束回合'}).click();
+      await trial.getByText(new RegExp(`回合 ${turn} ·`)).waitFor();
+    }
+    await board.locator('[data-boss-pose=windup]').waitFor();
+    assert.ok(await board.locator('.in-danger').count()>0);
+    await trial.getByRole('button',{name:'開雲斬 · 2'}).click();
+    await trial.getByRole('button',{name:'3 欄 4 列 劍靈',exact:true}).click();
+    const hp = trial.locator('.launch-vitals progress');
+    await page.waitForFunction(()=>document.querySelectorAll('.launch-vitals progress')[1]?.value<1760);
+    assert.equal(await guardian.getAttribute('data-boss-pose'),'windup');
+    assert.equal(await hp.nth(0).getAttribute('value'),'1100');
+    await trial.getByRole('button',{name:'結束回合'}).click();
+    const attack=board.locator('[data-boss-pose=attack]');
+    await attack.waitFor();
+    assert.equal(await hp.nth(0).getAttribute('value'),'935');
+    await board.locator('[data-boss-pose=windup]').waitFor();
+    await trial.getByRole('button',{name:'移動',exact:true}).click();
+    assert.equal(await guardian.getAttribute('data-boss-pose'),'windup');
     await trial.getByRole('button',{name:'返回慶典'}).click();
     await center.getByRole('button',{name:'返回宗門'}).click();
     await page.locator('#open-admin').click();
@@ -174,6 +248,18 @@ async function run(name, options = {}) {
     await admin.getByPlaceholder('玩家 UID').fill(uid);
     await admin.getByRole('button',{name:'查詢',exact:true}).click();
     await admin.getByText('已讀取真實流水').waitFor();
+    now=start.earnEnd;
+    await totals.set({answers:7999});
+    await page.reload();
+    await page.locator('[data-launch-entry]').click();
+    await checkBackground(center.locator('.launch-hero'),'promo-seals.webp');
+    await center.getByRole('button',{name:'青雲共築',exact:true}).click();
+    assert.deepEqual(await decodedFiles(center.locator('.launch-community-scene img')),['community-stage-4.webp']);
+    await totals.set({answers:8000});
+    await page.reload();
+    await page.locator('[data-launch-entry]').click();
+    await center.getByRole('button',{name:'青雲共築',exact:true}).click();
+    assert.deepEqual(await decodedFiles(center.locator('.launch-community-scene img')),['community-stage-5.webp']);
     assert.deepEqual(errors,[]);
     console.log(name+': responsive celebration, real D1 redemption, trial and admin passed');
   } finally {

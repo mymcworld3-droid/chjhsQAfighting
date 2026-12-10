@@ -57,14 +57,14 @@ function view(run) {
   return {
     id: combat.id, stage: run.stage, permanent: run.permanent, name: TRIALS[run.stage].name,
     hint: TRIALS[run.stage].hint, width: combat.width, height: combat.height, blocks: combat.blocks,
-    actors: combat.actors.map(({ uid, name, bot, x, y, hp, maxHp, stamina, footprint, intent }) =>
-      ({ uid, name, bot, x, y, hp, maxHp, stamina, ...(footprint ? { footprint } : {}), ...(intent ? { intent } : {}) })),
+    actors: combat.actors.map(({ uid, name, bot, boss, x, y, hp, maxHp, stamina, footprint, intent }) =>
+      ({ uid, name, bot, x, y, hp, maxHp, stamina, ...(boss ? { boss } : {}), ...(footprint ? { footprint } : {}), ...(intent ? { intent } : {}) })),
     turn: combat.turn, revision: combat.revision, status: combat.status, won: combat.winner === 'player' && run.demonstrated,
     demonstrated: run.demonstrated, skills: SKILLS.map(id => {
       const { name, cost, range, description } = Manuals.BY_SKILL[id];
       return { id, name, cost, range, description };
     }),
-    events: combat.events.slice(-8).map(({ id, text, skill, animation }) => ({ id, text, skill, animation }))
+    events: combat.events.slice(-8).map(({ id, type, actor, text, skill, animation }) => ({ id, type, actor, text, skill, animation }))
   };
 }
 module.exports = { start, act, view };

@@ -1,7 +1,8 @@
 .celebration-entry[hidden],[data-launch-permanent][hidden],.launch-page[hidden]{display:none!important}
 .celebration-entry{grid-area:launch;position:relative;min-width:0;width:100%;height:clamp(100px,13vh,144px);
   text-align:left;padding:14px 18px;border:1px solid #9e895e;border-radius:8px;color:#f4ead2;
-  background:linear-gradient(90deg,#12251ded,#14291b49),url('/assets/launch-celebration/entry-landscape.webp') center/cover,url('/assets/home-v2/portal-bamboo.webp') center/cover;}
+  background:linear-gradient(90deg,#10241ae6 0%,#132c2290 50%,transparent 100%),url('/assets/launch-celebration/hero-landscape.webp') right 45%/cover #172b22;}
+.celebration-entry.is-exchange{background-image:linear-gradient(90deg,#10241ae6 0%,#132c2290 50%,transparent 100%),url('/assets/launch-celebration/promo-seals.webp')}
 @media (min-width:700px){
   body.ui-cleanup #page-home .home-shortcut-column>.celebration-entry{grid-area:auto;grid-column:1/-1;grid-row:-1}
 }
@@ -33,8 +34,7 @@
   }
 }
 @media (orientation:portrait), (max-width:699px){
-  body.ui-cleanup #page-home .celebration-entry{height:clamp(80px,11vh,110px);
-    background-image:linear-gradient(90deg,#12251ded,#14291b49),url('/assets/launch-celebration/entry-portrait.webp'),url('/assets/home-v2/portal-bamboo.webp')}
+  body.ui-cleanup #page-home .celebration-entry{height:clamp(80px,11vh,110px)}
 }
 .launch-page{--launch-gold:#dfc48c;--launch-text:#f0e9d7;--launch-border:#547263;--launch-muted:#b8c9bd;
   color:var(--launch-text);margin-inline:auto;width:min(100%,1250px);padding:0 clamp(10px,3vw,28px) 12px;background:#111f1a}
@@ -59,26 +59,41 @@
 .launch-tabs>button{flex-shrink:0;white-space:nowrap}
 .launch-page button[aria-pressed="true"]{border-color:#dfc48c;background:#415844;color:#fff1bf}
 .launch-hero,.launch-trial-poster{border:1px solid #527362;border-radius:10px;padding:25px clamp(14px,4vw,38px);
-  background:linear-gradient(90deg,#111d17f2,#14271b5c),url('/assets/launch-celebration/hero-landscape.webp') center/cover,url('/assets/home-v2/sect-landscape-960.webp') center/cover;}
-.launch-trial-poster{background-image:linear-gradient(90deg,#111d17f2,#14271b5c),url('/assets/launch-celebration/ancestral-hall-entry.webp'),url('/assets/home-v2/portal-ruins.webp');}
+  display:grid;align-content:center;min-height:clamp(176px,29vw,330px);
+  background:linear-gradient(90deg,#0b191fff,#0d252641 64%,transparent),url('/assets/launch-celebration/hero-landscape.webp') right center/cover #172b22;}
+.launch-hero.is-exchange{background-image:linear-gradient(90deg,#0b191fff,#0d252641 64%,transparent),url('/assets/launch-celebration/promo-seals.webp')}
+.launch-trial-poster{background-image:linear-gradient(90deg,#101d21fa,#182d2a21 78%),url('/assets/launch-celebration/ancestral-hall-entry.webp')}
+.launch-guardian-poster{grid-template-columns:minmax(0,1fr) clamp(95px,30%,245px);gap:8px;align-items:center;padding-block:12px}
+.launch-guardian-poster img{display:block;width:100%;max-height:245px;object-fit:contain;filter:drop-shadow(0 3px 8px #142031)}
 .launch-hero h3,.launch-trial-poster h3,.launch-featured h3{font:700 clamp(23px,4vw,40px)/1.2 "Noto Serif TC",serif;color:#f2ddb6}
 .launch-hero p,.launch-trial-poster p,.launch-content>p{margin:9px 0;color:var(--launch-muted)}
 .launch-overview,.launch-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.launch-overview>button{text-align:left;display:grid;gap:2px}
+.launch-overview>button{text-align:left;display:grid;grid-template-columns:clamp(32px,8vw,64px) minmax(0,1fr);column-gap:8px;align-items:center;align-content:center}
+.launch-overview>button img{grid-row:span 2;width:100%;aspect-ratio:1;object-fit:contain}
 .launch-overview>button span,.launch-rules{color:var(--launch-muted)}
 .launch-rows{display:grid;padding:0;gap:7px;margin:10px 0;list-style:none}
 .launch-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(46px,auto);gap:8px;align-items:center;padding:8px 12px;background:#1b3127;border:1px solid #426052;border-radius:8px}
+.launch-row-content{display:flex;align-items:center;gap:8px}
+.launch-stage-thumb{width:clamp(37px,10vw,84px);aspect-ratio:16/9;object-fit:cover;border-radius:4px}
+.launch-community-scene{position:relative;max-width:768px;margin:0 auto 12px;border:1px solid #527362;border-radius:10px;overflow:hidden;background:#172b22}
+.launch-community-scene img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.launch-community-scene figcaption{position:absolute;inset:auto 0 0;padding:12px;background:linear-gradient(transparent,#10231c);font:700 clamp(18px,4vw,30px) "Noto Serif TC",serif;color:#f2ddb6}
 .launch-rows .launch-detail{color:var(--launch-muted);margin:3px 0}
 .launch-earned{color:#b9dfc7}
 .launch-page progress{width:min(90px,100%);accent-color:#a2c2a5;vertical-align:middle}
 .launch-bottom{position:sticky;bottom:0;background:#162b22ee;border-top:1px solid #456858;text-align:center;padding:9px 4px;margin-top:12px}
 .launch-page .launch-primary{color:#172b22;background:#dfc48c;border-color:#f1d8a1;font-weight:800}
-.launch-catalog{background:linear-gradient(#14251d8c,#14251d8c),url('/assets/launch-celebration/shop-landscape.webp') center/cover fixed;}
+.launch-shop-scene{aspect-ratio:16/7;max-height:320px;border:1px solid #527362;border-radius:10px;
+  background:linear-gradient(transparent 72%,#111f1a),url('/assets/launch-celebration/shop-landscape.webp') center top/cover #172b22}
+.launch-shelf-promo{margin:10px 0;padding:8px 12px;border:1px solid #527362;border-radius:8px;color:var(--launch-gold);background:#1b3127}
+.launch-shelf-promo summary{cursor:pointer;min-height:28px}
+.launch-shelf-promo img{display:block;width:min(100%,960px);height:auto;margin:8px auto 0;border-radius:6px}
 .launch-product{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;padding:12px;border:1px solid #537564;border-radius:9px;background:#1b3129ec;min-width:0}
 .launch-product p,.launch-product small{color:var(--launch-muted);font-size:13px}
 .launch-product .launch-buy{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:10px}
 .launch-product .launch-art{width:clamp(44px,8vw,96px);height:clamp(44px,8vw,96px);object-fit:contain}
 .launch-product-art{width:clamp(45px,8vw,100px);min-height:45px;display:grid;place-items:center;border-radius:8px;background:radial-gradient(circle,#9abc9a55,transparent 75%)}
+.launch-title-art .launch-art{width:100%;height:auto}
 .launch-product-art:has(img[hidden]),.launch-product-art:empty{min-height:45px;background:linear-gradient(135deg,#416a50,#172b22)}
 .launch-featured{grid-column:1/-1;grid-template-columns:minmax(85px,1fr) minmax(0,1.5fr);min-height:185px;border-color:#b59d67;background:radial-gradient(ellipse at left,#527b5e,#1c3429 53%,#183025)}
 .launch-featured .launch-product-art,.launch-featured .launch-art{width:100%;height:min(200px,29vw);min-height:118px}
@@ -88,12 +103,20 @@
 .launch-skill-action img[hidden]{display:none}
 .launch-battle{max-width:720px;margin-inline:auto}
 .launch-vitals{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0}
-.launch-board{display:grid;grid-template-columns:repeat(var(--launch-cols),minmax(0,1fr));gap:3px;width:min(100%,630px);margin-inline:auto;
-  background:linear-gradient(#1833287a,#142b2090),url('/assets/launch-celebration/ancestral-hall-board.webp') center/cover;padding:4px;border:1px solid #668673}
-.launch-board .launch-tile{height:auto;min-height:0;aspect-ratio:1/1;border-radius:3px;padding:0;background:#2946389e;font-size:0}
+.launch-board{--launch-tile-gap:3px;--launch-board-inset:4px;position:relative;display:grid;
+  grid-template-columns:repeat(var(--launch-cols),minmax(0,1fr));gap:var(--launch-tile-gap);width:min(100%,630px);margin-inline:auto;
+  background:linear-gradient(#142b201f,#142b2040),url('/assets/launch-celebration/ancestral-hall-board.webp') center/100% 100% #3c5053;
+  padding:var(--launch-board-inset);border:1px solid #668673}
+.launch-board .launch-tile{position:relative;height:auto;min-height:0;aspect-ratio:1/1;border-radius:3px;padding:0;background:#19313133;border-color:#d4e3d356;font-size:0}
 .launch-board .is-player{color:#fff;background:#356657;font-size:clamp(9px,2.1vw,17px)}
 .launch-board .is-enemy{color:#fff;background:#784639;font-size:clamp(9px,2.1vw,17px)}
-.launch-board .in-danger{border:2px solid #f68572;box-shadow:inset 0 0 11px #e35643}
+.launch-board .in-danger::after{content:"";position:absolute;inset:0;z-index:2;border:2px solid #f68572;box-shadow:inset 0 0 11px #e35643;pointer-events:none}
+.launch-board .is-guardian{background:#213c4870}
+.launch-sprites{position:absolute;inset:var(--launch-board-inset);display:grid;gap:var(--launch-tile-gap);pointer-events:none;
+  grid-template-columns:repeat(var(--launch-cols),minmax(0,1fr));grid-template-rows:repeat(var(--launch-rows),minmax(0,1fr))}
+.launch-guardian{position:relative;z-index:1}
+.launch-guardian img{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 3px #12222d)}
+.launch-guardian[data-boss-pose="idle"] .idle,.launch-guardian[data-boss-pose="windup"] .windup,.launch-guardian[data-boss-pose="attack"] .attack{display:block}
 .launch-board .is-rock{background:#46514b;opacity:1}
 .launch-board .has-trail{animation:launch-trail .7s ease-out}
 .launch-board .is-long-trail{animation-duration:1.55s}
@@ -105,7 +128,11 @@
 .launch-reveal strong{display:block;font:700 30px "Noto Serif TC",serif;color:#f0dca9}
 .launch-reveal form{display:flex;justify-content:center;gap:10px;margin-top:12px}
 @keyframes launch-reveal{from{opacity:.35;transform:scale(.88);filter:brightness(1.5)}to{opacity:1;transform:none;filter:none}}
-.launch-profile-title{color:#dfc48c}
+.xpp-identity .launch-profile-title{position:relative;display:grid;grid-template-areas:"title";align-items:center;justify-items:center;
+  width:max-content;max-width:100%;min-height:32px;color:#f4dfab;background:#1a3028;border-radius:5px;padding:2px 15px;text-align:center}
+.launch-profile-title>*{grid-area:title}
+.launch-profile-title img{width:100%;height:36px;object-fit:fill}
+.launch-profile-title strong{z-index:1;text-shadow:0 1px 3px #101b17}
 .xpp-avatar.launch-frame-holder,body.xianxia-theme .xpp-avatar.launch-frame-holder{overflow:visible;border-color:transparent}
 .launch-frame-holder>img[data-xpp-avatar]{border-radius:50%}
 .launch-profile-frame{position:absolute;inset:-5%;pointer-events:none;border:2px solid #dfc48c;border-radius:50%;box-shadow:0 0 5px #83ad91}
@@ -130,8 +157,9 @@
 @media (max-width:720px), (orientation:portrait){
   .launch-center-wrap{display:block}
   .launch-center-wrap>.launch-tabs{flex-direction:row}
-  .launch-hero{background-image:linear-gradient(90deg,#111d17f2,#14271b60),url('/assets/launch-celebration/hero-portrait.webp'),url('/assets/home-v2/sect-portrait-540.webp')}
-  .launch-catalog{background-image:linear-gradient(#14251d8c,#14251d8c),url('/assets/launch-celebration/shop-portrait.webp')}
+}
+@media (orientation:portrait){
+  .launch-shop-scene{aspect-ratio:4/3;max-height:360px;background-image:linear-gradient(transparent 72%,#111f1a),url('/assets/launch-celebration/shop-portrait.webp')}
 }
 @media (max-width:520px){
   .launch-catalog{grid-template-columns:1fr}

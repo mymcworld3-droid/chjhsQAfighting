@@ -22,14 +22,13 @@
 | 開山劍立繪、庫存圖示 | `founder-sword.webp`、`founder-sword-icon.webp` | 1024 × 1024 與 256 × 256 透明 WebP |
 | 開山劍三招圖示 | `qingyun-cut-cloud.webp`、`qingyun-return-wind.webp`、`qingyun-open-sky.webp` | 每張 512 × 512 WebP |
 | 三款限定皮膚 | `skin-liuguang.webp`、`skin-zhenyue.webp`、`skin-zhuxing.webp` | 每張 1024 × 1024 透明 WebP |
-| 首頁慶典入口 | `entry-landscape.webp`、`entry-portrait.webp` | 960 × 480、1080 × 360 WebP，左側留文字區 |
-| 慶典主視覺 | `hero-landscape.webp`、`hero-portrait.webp` | 1600 × 900、1080 × 1440 WebP |
+| 首頁慶典入口與慶典主視覺 | `hero-landscape.webp` | 已接入橫式原畫，直式視窗使用同圖取景。獨立直式與首頁橫幅如要替換，建議 1080 × 1440、1080 × 360、960 × 480，左側留文字區 |
 | 開山寶閣背景 | `shop-landscape.webp`、`shop-portrait.webp` | 1600 × 900、1080 × 1440 WebP |
 | 祖庭入口、戰場 | `ancestral-hall-entry.webp`、`ancestral-hall-board.webp` | 1280 × 720、1440 × 1120 WebP。戰場為 9 × 7，格線由遊戲繪製 |
-| 劍靈・守山 | 識別大圖及站立、蓄勢、攻擊、受擊圖層 | 原畫 1024 × 1024；圖層透明 PNG 或 WebP |
+| 劍靈・守山 | `guardian-portrait.webp`、`guardian-idle.webp`、`guardian-windup.webp`、`guardian-attack.webp` | 透明 WebP。承受傷害時維持目前姿勢，血條顯示傷害 |
 | 技能及限定皮膚特效 | 開山劍 3 組、限定系列 3 組 | 透明 PNG 分層，平面劍氣、殘影、震波、碎片、箭光及拖尾 |
-| 活動圖示、共築階段、稱號裝飾 | 六項活動、五段靈脈、四款稱號 | 256 × 256 圖示、768 × 432 靈脈、512 × 128 稱號裝飾 |
-| 宣傳圖 | 開服、限定收藏、最後兌換提醒共 3 張 | 1600 × 900 版面，預留標題與日期 |
+| 活動圖示、共築階段、稱號裝飾 | `activity-*.webp`、`community-stage-1.webp` 至 `community-stage-5.webp`、`title-*.webp` | 256 × 256 圖示、768 × 432 靈脈、640 × 213 稱號裝飾 |
+| 宣傳圖 | `hero-landscape.webp`、`promo-collection.webp`、`promo-seals.webp` | 慶典入口與總覽、寶閣限定收藏、最後兌換提醒 |
 
 主色使用玄青 `#172B22`、青玉 `#416A50`、靈光 `#A5C7AF`、古金 `#CDB078`、玉白 `#EDE5CD`。
 

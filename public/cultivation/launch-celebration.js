@@ -9,6 +9,7 @@ const CATEGORIES = [['all','全部'],['weapon','武器'],['skin','武器外觀']
 const ASSETS = '/assets/launch-celebration/';
 const WEAPON = 'sword-qingyun-founder';
 const FRAME = 'qingyun-first-light';
+const COMMUNITY_STAGES = ['靈脈初醒','靈氣匯聚','青雲鼎盛','萬道齊鳴','仙門大開'];
 const NAME = {
   [WEAPON]:'青雲開山劍', 'qingyun-liuguang':'青雲・流光', 'qingyun-zhenyue':'青雲・鎮岳',
   'qingyun-zhuxing':'青雲・逐星', [FRAME]:'青雲初啟', 'qingyun-pioneer':'青雲先行者',
@@ -23,6 +24,10 @@ const ART = {
   'qingyun-zhenyue':['skin-zhenyue.webp','/assets/books/body-rock.png'],
   'qingyun-zhuxing':['skin-zhuxing.webp',''],
   [FRAME]:['frame-first-light.png',''],
+  'qingyun-first-disciple':['title-first-disciple.webp',''],
+  'qingyun-path-begins':['title-path-begins.webp',''],
+  'qingyun-builder':['title-builder.webp',''],
+  'qingyun-pioneer':['title-pioneer.webp',''],
   'qingyun-founder-token':['founder-token.webp',''],
   'spirit-stones':['','/assets/items/gold.webp'],
   'weapon-dungeon-ticket':['','']
@@ -38,6 +43,7 @@ let state = null, owner = '', tab = 'overview', category = 'all', working = fals
 let collection = {}, selected = {}, armedAction = 'move', centerScroll = 0, trialFocus = '';
 let requestSequence = 0, refreshPromise = null, soloQueue = Promise.resolve(), lastSeen = 0, receipt = null;
 let countdown = null;
+let guardianStrike = null, guardianTimer = null;
 
 async function api(path, input) {
   const response = await authenticatedMainFetch('/api/launch-celebration/' + path, input === undefined ? {} : {
@@ -78,6 +84,7 @@ function banner() {
   const entry = document.querySelector('[data-launch-entry]');
   if (entry) {
     entry.hidden = !live(state);
+    entry.classList.toggle('is-exchange',state?.phase==='exchange');
     entry.querySelector('b').hidden = !(state?.balance > 0);
     entry.querySelector('small').textContent = state?.phase === 'exchange' ? '開山寶閣兌換中' : '青雲初啟・萬道爭鳴';
   }
@@ -99,6 +106,7 @@ async function refresh(force = false) {
   const uid = getMainUser()?.uid || '';
   if (uid !== owner) {
     owner = uid; state = null; collection = {}; selected = {}; lastSeen = 0; receipt = null;
+    clearTimeout(guardianTimer); guardianStrike = null;
     requestSequence++; refreshPromise = null; lastCheck = 0; banner();
   }
   if (!uid) return;
@@ -125,8 +133,8 @@ function header(title, back, balance = true) {
     <p class="launch-message" role="status" aria-live="polite" data-launch-message></p>`;
 }
 function rows(items) {
-  return `<ul class="launch-rows">${items.map(({ name, detail, amount, credited, action, label, badge }) =>
-    `<li><div><strong>${escape(name)}</strong>${detail ? `<div class="launch-detail">${detail}</div>` : ''}</div>
+  return `<ul class="launch-rows">${items.map(({ name, detail, amount, credited, action, label, badge, art }) =>
+    `<li><div class="launch-row-content">${art ? asset(art,'','','launch-stage-thumb') : ''}<div><strong>${escape(name)}</strong>${detail ? `<div class="launch-detail">${detail}</div>` : ''}</div></div>
       ${amount ? seal(amount) : ''}
       ${credited ? '<small class="launch-earned">已入帳</small>' : action ? button(label || '前往', action) : `<small>${escape(badge || '未達成')}</small>`}
     </li>`).join('')}</ul>`;
@@ -134,12 +142,12 @@ function rows(items) {
 
 function centerBody() {
   const { rules:r } = state;
-  if (tab === 'overview') return `<div class="launch-hero"><h3>青雲初啟・萬道爭鳴</h3>
+  if (tab === 'overview') return `<div class="launch-hero${state.phase==='exchange'?' is-exchange':''}"><h3>${state.phase==='exchange'?'開山寶閣兌換中':'青雲初啟・萬道爭鳴'}</h3>
     <p>聚天下之靈，鑄開山之劍。</p><p>${state.phase === 'exchange' ? '兌換截止 ' + time(state.shopEnd) : '活動截止 ' + time(state.earnEnd)}</p></div>
     <div class="launch-overview">${[
       ['login', r.login * 7], ['daily',r.daily * 28 + r.meditation * 4], ['starter',r.task * 6],
       ['realm',r.realm * 3], ['community',r.community * 5], ['trial',r.trials.reduce((a,b)=>a+b,0)]
-    ].map(([id, maximum]) => `<button type="button" data-launch="tab" data-value="${id}"><strong>${TABS.find(row=>row[0]===id)[1]}</strong><span>最多 ${maximum} 枚</span></button>`).join('')}</div>`;
+    ].map(([id, maximum]) => `<button type="button" data-launch="tab" data-value="${id}">${asset(`activity-${id}.webp`)}<strong>${TABS.find(row=>row[0]===id)[1]}</strong><span>最多 ${maximum} 枚</span></button>`).join('')}</div>`;
   if (tab === 'login') return `<p>累計登入 ${state.login} / 7 日，每日首次登入自動入帳。</p>` + rows(
     Array.from({length:7},(_,i)=>({name:`第 ${i+1} 日`,amount:r.login,credited:state.login>i,badge:'未解鎖'})));
   if (tab === 'daily') return `<p>每日台灣時間 00:00 重置。答對與答錯均計入有效作答。</p>` + rows([
@@ -150,10 +158,14 @@ function centerBody() {
     amount:r.task,credited:task.credited,action:task.action})));
   if (tab === 'realm') return `<p>完成仙道的正式晉升可取得令印。</p>` + rows(state.realms.map(realm=>({
     name:realm.name,amount:r.realm,credited:realm.credited,action:'path',label:'前往仙道'})));
-  if (tab === 'community') return `<p>我的貢獻 ${fmt(state.contribution)} / 20 題 · 每日最多計入 20 題</p>
-    <p>全服有效答題 ${metric(state.global,r.goals.at(-1))}</p>` + rows(r.goals.map((goal,index)=>({
-    name:['靈脈初醒','靈氣匯聚','青雲鼎盛','萬道齊鳴','仙門大開'][index],detail:fmt(goal)+' 題',amount:r.community,
-    credited:state.global>=goal&&state.contribution>=20,badge:state.global>=goal?'待達個人門檻':'共築中'})));
+  if (tab === 'community') {
+    const stage = Math.max(0,r.goals.findLastIndex(goal => state.global>=goal));
+    return `<figure class="launch-community-scene">${asset(`community-stage-${stage+1}.webp`)}<figcaption>${COMMUNITY_STAGES[stage]}</figcaption></figure>
+      <p>我的貢獻 ${fmt(state.contribution)} / 20 題 · 每日最多計入 20 題</p>
+      <p>全服有效答題 ${metric(state.global,r.goals.at(-1))}</p>` + rows(r.goals.map((goal,index)=>({
+      name:COMMUNITY_STAGES[index],art:`community-stage-${index+1}.webp`,detail:fmt(goal)+' 題',amount:r.community,
+      credited:state.global>=goal&&state.contribution>=20,badge:state.global>=goal?'待達個人門檻':'共築中'})));
+  }
   return `<div class="launch-trial-poster"><h3>青雲祖庭</h3><p>以 Lv.10 青雲開山劍應戰，免費挑戰。</p></div>` + rows(state.trials.map((trial,index)=>({
     name:trial.name,detail:escape(trial.hint),amount:trial.reward,credited:trial.cleared,badge:index&&!state.trials[index-1].cleared?'待解鎖':'可挑戰'
   }))) + (state.phase==='earning'?button('進入青雲祖庭','trial-ui'):'');
@@ -177,7 +189,7 @@ function productCard(item) {
   const label = remaining <= 0 ? (item.limit === 1 ? '已兌換' : '已達上限') : !item.eligible ? '資格未達' : !priceOK ? '令印不足' : weapon ? '兌換武器' : '兌換';
   const subtitle = weapon ? '化神境 · 開服首鑄 · 可提前收藏' : item.requirement || ({skin:'限定武器外觀',frame:'特殊頭像框',title:'限定稱號',memento:'永久紀念信物',resource:'修行資源'})[item.category];
   return `<article class="launch-product ${weapon?'launch-featured':''}">
-    ${art ? `<div class="launch-product-art" data-item="${item.id}">${asset(...art, '', 'launch-art')}</div>` : ''}
+    ${art ? `<div class="launch-product-art${item.category==='title'?' launch-title-art':''}" data-item="${item.id}">${asset(...art, '', 'launch-art')}</div>` : ''}
     <div><h3>${escape(item.name)}</h3><p>${escape(subtitle)}</p>
       ${weapon ? '<p>基礎攻擊 +220 · 基礎生命 +100</p><a href="/skill-simulator.html?launch=1&amp;skill=qingyun-cut-cloud" target="_blank" rel="noopener">查看技能</a>' : ''}<small>剩餘 ${remaining} / ${item.limit}</small></div>
     <div class="launch-buy">${seal(item.price)}${button(label,'buy',item.id,remaining>0&&item.eligible&&priceOK?'class="launch-primary"':'disabled')}</div>
@@ -187,7 +199,9 @@ function renderShop() {
   const root = $(SHOP), filtered = state.products.filter(item => category==='all' || item.category===category ||
       category==='keepsakes' && ['title','memento'].includes(item.category) ||
       category==='affordable' && item.eligible && item.bought<item.limit && item.price<=state.balance);
-  root.innerHTML = header('開山寶閣','center') + tabs(CATEGORIES,category,'category','寶閣商品') +
+  root.innerHTML = header('開山寶閣','center') + `<div class="launch-shop-scene" aria-hidden="true"></div>
+    <details class="launch-shelf-promo"><summary>限定收藏揭曉</summary><img src="${ASSETS}promo-collection.webp" loading="lazy" width="1600" height="900"
+      alt="開服紀念收藏：流光劍、鎮岳圖騰、青雲開山劍、逐星弓、紀念頭像框、紀念信物與開山令印"></details>` + tabs(CATEGORIES,category,'category','寶閣商品') +
     `<div class="launch-catalog">${filtered.length?filtered.map(productCard).join(''):'<p>這個分類目前沒有可用商品。</p>'}</div>
     <footer class="launch-rules">台灣時間 ${time(state.shopEnd)} 截止兌換，未使用的令印到期失效。</footer>`;
 }
@@ -197,31 +211,53 @@ function renderTrial() {
   const permanent = state.permanentUnlocked;
   const stages = permanent ? [[2,{name:'開山之證'}]] : state.trials.map((row,index)=>[index,row]);
   root.innerHTML = header('青雲祖庭',permanent?'home':'center',!permanent) +
-    `<div class="launch-trial-poster"><h3>${permanent?'常駐青雲祖庭':'開山試煉'}</h3>
+    `<div class="launch-trial-poster launch-guardian-poster"><div><h3>${permanent?'常駐青雲祖庭':'開山試煉'}</h3>
     <p>${permanent?`有效通關 ${state.permanentWins} 次。首次取得青雲開山劍，每五次通關可取得一個升星複本。`:'免費挑戰，結束回合會回復試煉體力。'}</p></div>
+    ${asset('guardian-portrait.webp','','祖庭劍靈・守山')}</div>
     <div class="launch-stage-list">${stages.map(([index,row])=>button(run?.status==='active'&&run.stage===index?'繼續'+row.name:row.name,'start',index,
       !permanent&&index>0&&!state.trials[index-1].cleared?'disabled':'')).join('')}${run?.status==='active'?button('重新挑戰','restart',run.stage):''}</div>` +
     (run ? battle(run) : '');
   if (trialFocus) root.querySelector(`[data-launch="cell"][data-value="${trialFocus}"]`)?.focus({preventScroll:true});
 }
 
+function playGuardianStrike(before, after) {
+  const enemy = after?.actors[1];
+  if (!enemy?.boss || before.id!==after.id) return;
+  const attack = run => run.events.findLast(event=>event.type==='monster-attack'&&event.actor===enemy.uid);
+  const next = attack(after);
+  if (!next || next.id===attack(before)?.id) return;
+  clearTimeout(guardianTimer);
+  guardianStrike = after.id;
+  guardianTimer = setTimeout(()=>{
+    guardianStrike = null;
+    const sprite = $(TRIAL)?.querySelector('[data-boss-pose="attack"]');
+    if (sprite) sprite.dataset.bossPose = sprite.dataset.bossRestPose;
+  },420);
+}
+
 function battle(run) {
   const [hero, enemy] = run.actors;
-  const cast = [...run.events].reverse().find(event => event.animation?.kind==='cast' && event.skill);
+  const restPose = enemy.intent?.kind==='boss-attack' ? 'windup' : 'idle';
+  const hasGuardian = enemy.boss && enemy.hp>0;
+  const sprite = hasGuardian ? `<div class="launch-sprites" aria-hidden="true"><div class="launch-guardian"
+    style="grid-area:${enemy.y+1} / ${enemy.x+1} / span ${enemy.footprint?.height||1} / span ${enemy.footprint?.width||1}"
+    data-boss-pose="${guardianStrike===run.id?'attack':restPose}" data-boss-rest-pose="${restPose}">
+    ${['idle','windup','attack'].map(pose=>asset(`guardian-${pose}.webp`,'','',pose)).join('')}</div></div>` : '';
+  const cast = run.events.findLast(event => event.actor===hero.uid && event.animation?.kind==='cast' && event.skill);
   const cells = Array.from({length:run.width*run.height},(_,i)=>{
     const x=i%run.width,y=Math.floor(i/run.width),same=p=>p.x===x&&p.y===y;
     const onHero=same(hero), onEnemy=enemy.hp>0&&x>=enemy.x&&y>=enemy.y&&x<enemy.x+(enemy.footprint?.width||1)&&y<enemy.y+(enemy.footprint?.height||1);
     const rock=run.blocks.some(same), danger=enemy.intent?.cells?.some(same);
     const glint=cast?.animation?.cells?.some(same);
     const text=onHero?'修士':onEnemy?'劍靈':rock?'石障':'空地';
-    return button(text,'cell',x+','+y,`class="launch-tile${onHero?' is-player':''}${onEnemy?' is-enemy':''}${rock?' is-rock':''}${danger?' in-danger':''}${glint?' has-trail':''}${glint&&cast.skill==='qingyun-open-sky'?' is-long-trail':''}"
+    return button(text,'cell',x+','+y,`class="launch-tile${onHero?' is-player':''}${onEnemy?(hasGuardian?' is-guardian':' is-enemy'):''}${rock?' is-rock':''}${danger?' in-danger':''}${glint?' has-trail':''}${glint&&cast.skill==='qingyun-open-sky'?' is-long-trail':''}"
        aria-label="${x+1} 欄 ${y+1} 列 ${text}${danger?' 敵方預警':''}" ${rock||run.status!=='active'?'disabled':''}`);
   }).join('');
   return `<section class="launch-battle" aria-label="${escape(run.name)}">
     <p><strong>${escape(run.name)}</strong> · 回合 ${run.turn} · 體力 ${hero.stamina} / 10</p>
     <p>${escape(run.hint)}${run.demonstrated?' · 已完成技能目標':''}</p>
     <div class="launch-vitals"><span>${escape(hero.name)} ${metric(hero.hp,hero.maxHp)}</span><span>${escape(enemy.name)} ${metric(enemy.hp,enemy.maxHp)}</span></div>
-    <div class="launch-board" style="--launch-cols:${run.width}">${cells}</div>
+    <div class="launch-board" style="--launch-cols:${run.width};--launch-rows:${run.height}">${cells}${sprite}</div>
     ${run.status==='active'?`<div class="launch-action-list">${button('移動','arm','move',`aria-pressed="${armedAction==='move'}"`)}
       ${run.skills.map(skill=>`<button type="button" class="launch-skill-action" data-launch="arm" data-value="${escape(skill.id)}"
       title="${escape(skill.description)}" aria-pressed="${armedAction===skill.id}">${asset(skill.id+'.webp')}<span>${escape(skill.name)} · ${fmt(skill.cost)}</span></button>`).join('')}
@@ -292,8 +328,10 @@ async function perform(action, value) {
     } else if (['cell','end'].includes(action) && state.run?.status==='active') {
       const [x,y]=value.split(',').map(Number);
       trialFocus=action==='cell'?value:'';
-      response=await api('trial-action',{runId:state.run.id,revision:state.run.revision,
+      const before = state.run;
+      response=await api('trial-action',{runId:before.id,revision:before.revision,
         ...(action==='end'?{type:'end'}:armedAction==='move'?{type:'move',x,y}:{type:'manual',skillId:armedAction,x,y})});
+      if (getMainUser()?.uid===uid && currentId()===TRIAL) playGuardianStrike(before,response.run);
     }
     if (!response||getMainUser()?.uid!==uid) return;
     applyData(response);render();
@@ -363,7 +401,9 @@ async function decorateProfile(root, uid, self, isCurrent) {
     root.querySelector('.launch-profile-frame')?.remove();
     root.querySelector('[data-launch-profile]')?.remove();
     if (data.selected?.title && NAME[data.selected.title]) {
-      const label=document.createElement('p');label.className='launch-profile-title';label.textContent=NAME[data.selected.title];
+      const title = data.selected.title;
+      const label=document.createElement('p');label.className='launch-profile-title';
+      label.innerHTML=`${asset(...(ART[title] || []))}<strong>${escape(NAME[title])}</strong>`;
       root.querySelector('.xpp-identity')?.prepend(label);
     }
     const avatar=root.querySelector('[data-xpp-avatar]')?.parentElement;
