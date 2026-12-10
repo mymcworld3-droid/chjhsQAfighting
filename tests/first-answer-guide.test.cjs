@@ -399,3 +399,37 @@ test('scope selection scrolls when its button is clipped by a nested panel',()=>
  h.tick();
  assert.match(h.layer().querySelector('h2').textContent,/選擇學習範圍/);
 });
+
+test('the first and eleventh hints point to the actual compact home action',()=>{
+ const home='#page-home.active-page[data-home-novice]';
+ const training='#btn-home-start[data-home-train="true"]';
+ const h=harness();
+ h.setTarget(home);
+ h.window.scheduleFirstAnswerGuide('new-account',true);
+ assert.match(h.layer().querySelector('small').textContent,/· 1 \/ 14/);
+ assert.match(h.layer().querySelector('p').textContent,/開始問道/);
+ h.window.cancelFirstAnswerGuide();
+ h.store.set(key('new-account'),JSON.stringify({status:'pending',step:10,roomId:'arena-newbie'}));
+ h.window.scheduleFirstAnswerGuide('new-account');
+ assert.equal(h.layer(),null,'wait for the home action to switch to training');
+ h.setTarget(training);
+ h.target(training).getBoundingClientRect=()=>({left:30,right:245,top:200,bottom:245});
+ h.tick();
+ assert.match(h.layer().querySelector('small').textContent,/· 11 \/ 14/);
+ assert.match(h.layer().querySelector('p').textContent,/前往修煉・裝備武器/);
+ assert.equal(h.layer().querySelector('.fag-highlight').style.top,'195px');
+});
+test('step four frames A alone and waits if A is unavailable',()=>{
+ const h=harness();
+ const a=h.target('#option-btn-0');
+ h.target('#options-container').getBoundingClientRect=()=>({left:12,right:325,top:130,bottom:430});
+ a.getBoundingClientRect=()=>({left:20,right:300,top:180,bottom:224});
+ h.window.scheduleFirstAnswerGuide('new-account',true);
+ h.event('entered');h.page('battle');h.event('question');h.page('page-quiz');h.event('scope-saved','page-quiz');
+ assert.match(h.layer().querySelector('h2').textContent,/完成第一題/);
+ assert.equal(h.layer().querySelector('.fag-highlight').style.top,'180px');
+ assert.equal(h.layer().querySelector('.fag-highlight').style.height,'44px');
+ a.disabled=true;
+ h.tick();
+ assert.equal(h.layer(),null);
+});

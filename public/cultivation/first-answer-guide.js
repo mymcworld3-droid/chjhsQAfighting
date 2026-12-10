@@ -7,7 +7,7 @@
     { target: '#btn-home-start', title: '進入問道試煉', text: '點選「問道試煉」，進入你的第一場戰鬥。' },
     { target: '#tactical-combat [data-quiz]', title: '答題充能', text: '先按左側的「答題充能」，答題可以補充移動與攻擊需要的體力。' },
     { target: '#btn-giveup', title: '選擇學習範圍', text: '按「設定範圍」，選擇適合自己的年級、科目及章節，儲存後會返回這道試煉題目。' },
-    { target: '#options-container', title: '完成第一題', text: '請選擇正確的選項！' },
+    { target: '#option-btn-0', title: '完成第一題', text: '點選 A，完成第一題。' },
     { target: '#btn-next-step, #tactical-combat .tc-pair-next[data-dismiss]', title: '返回戰場', text: '看完答題結果後，點選「返回戰場」，繼續戰鬥教學。' },
     { target: '#tactical-combat canvas', title: '向右移動一格', text: '已選擇移動！請點選角色正右方第一格，只移動一格，靠近靈狼。' },
     { target: '#tactical-combat [data-wheel-action="attack-ring"], #tactical-combat [data-action="attack"]', title: '選擇攻擊', text: '移動完成！請先按右盤的「攻擊」按鈕（若已裝備武器，請選擇武器與招式），再選擇戰場格子。' },
@@ -72,14 +72,12 @@
   }
   function available() {
     if (blocked()) return false;
-    const home = document.querySelector('#page-home.active-page[data-home-novice]');
-    if (home && (step === 0 || step === 10)) return false;
     if (step === 0) return visible(document.querySelector('#page-home'));
     if (step === 2 || step === 3 || step === 4)
       return (visible(document.querySelector('#page-quiz')) &&
         visible(document.querySelector('#quiz-container'))) ||
         (step === 4 && visible(document.querySelector('#tactical-combat')));
-    if (step === 10) return visible(document.querySelector('#nav-training'));
+    if (step === 10) return visible(document.querySelector('#page-home')) || visible(document.querySelector('#nav-training'));
     if (step >= 11) return visible(document.querySelector('#page-training'));
     return visible(document.querySelector('#tactical-combat'));
   }
@@ -154,10 +152,11 @@
     const {rect} = visiblePortion(target,bounds);
     if (rect.right <= rect.left || rect.bottom <= rect.top) { hide(); return; }
     const width = document.documentElement.clientWidth, height = document.documentElement.clientHeight;
-    const left = Math.max(bounds.left + 4, rect.left - 5);
-    const top = Math.max(bounds.top + 4, rect.top - 5);
-    const right = Math.max(left, Math.min(bounds.right - 4, rect.right + 5));
-    const bottom = Math.max(top, Math.min(bounds.bottom - 4, rect.bottom + 5));
+    const padding = step === 3 ? 0 : 5;
+    const left = Math.max(bounds.left, rect.left - padding);
+    const top = Math.max(bounds.top, rect.top - padding);
+    const right = Math.min(bounds.right, rect.right + padding);
+    const bottom = Math.min(bounds.bottom, rect.bottom + padding);
     Object.assign(layer.querySelector('.fag-highlight').style, {
       left: left + 'px', top: top + 'px', width: (right - left) + 'px', height: (bottom - top) + 'px'
     });
@@ -210,20 +209,16 @@
   function tick() {
     if (!account) return;
     if (window.getCurrentUserData?.()?.uid !== account) { cancel(); return; }
-    if (!available()) {
-      hide();
-      if (!blocked() && (step === 0 || step === 10) && document.querySelector('#page-home.active-page[data-home-novice]')) {
-        const action = document.querySelector('#btn-home-start');
-        if (actionable(action)) {
-          reveal(action, viewportBounds(action));
-          return;
-        }
-      }
-      scrollRequest = null;
-      return;
-    }
+    if (!available()) { scrollRequest = null; hide(); return; }
     let guide=currentGuide(),target=null;
-    if(step===4){
+    const noviceHome = (step === 0 || step === 10) &&
+      visible(document.querySelector('#page-home.active-page[data-home-novice]'));
+    if(noviceHome){
+      target=document.querySelector(step===0?'#btn-home-start':'#btn-home-start[data-home-train="true"]');
+      guide={...guide,text:step===0
+        ? '點選「開始問道」，進入你的第一場試煉。'
+        : '點選「前往修煉・裝備武器」，到兵器閣裝備剛獲得的武器。'};
+    }else if(step===4){
       // The server answer event can precede the actual feedback render. Wait
       // for the visible return button rather than scrolling a hidden/stale one.
       target=Array.from(document.querySelectorAll(guide.target)).find(el=>actionable(el)&&el.textContent.includes('返回戰場'))||null;
@@ -256,8 +251,7 @@
       if(!visible(target))target=document.querySelector(guide.target);
     }else target=document.querySelector(guide.target);
     if (!actionable(target)) { scrollRequest = null; hide(); return; }
-    const scrollTarget = step === 3 ? target.querySelector('button:not(:disabled)') || target : target;
-    if (!reveal(scrollTarget, viewportBounds(scrollTarget))) { hide(); return; }
+    if (!reveal(target, viewportBounds(target))) { hide(); return; }
     show(target,guide);
   }
   window.scheduleFirstAnswerGuide = (uid, newAccount = false) => {
