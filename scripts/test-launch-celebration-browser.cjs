@@ -13,7 +13,7 @@ const { PROJECT_IDS } = require('../firebase-admin-projects.cjs');
 
 const sprites = path.resolve(__dirname, '../public');
 const index = fs.readFileSync(path.join(sprites, 'index.html'), 'utf8');
-const entry = index.match(/<button class="celebration-entry"[\s\S]+?<\/button>/)[0];
+const shortcuts = index.match(/<div class="home-shortcut-column">[\s\S]+?<\/div>/)[0];
 const sections = index.match(/<section id="page-launch-[^>]+><\/section>/g).join('');
 const start = Rules.draft({ startDate: '2027-01-01' });
 const uid = 'browser-player';
@@ -28,9 +28,7 @@ main{height:100vh;overflow:auto}button{background:none} [hidden]{display:none!im
 </style><body class="ui-cleanup xianxia-theme"><main>
 <section class="page-section active-page" id="page-home"><div class="home-layout">
  <div class="home-profile-column">宗門</div><div class="home-trial-column">問道試煉</div>
- <div class="home-shortcut-column"><aside class="home-wireframe-rail is-left">
- <button class="home-wireframe-shortcut" data-home-action="store">商店</button></aside><aside class="home-wireframe-rail is-right">
- <button class="home-wireframe-shortcut" data-home-action="demon-domain">魔域</button></aside>${entry}</div></div>
+ ${shortcuts}</div>
 <button id="open-admin" onclick="switchToPage('page-admin')">管理</button></section>
 ${sections}
 <section id="page-admin" class="page-section hidden"><h2>管理後台</h2>
@@ -92,16 +90,23 @@ async function run(name, options = {}) {
     };
     await page.goto('http://127.0.0.1:'+server.address().port);
     await page.locator('[data-launch-entry]').waitFor();
-    for(const viewport of [{width:390,height:844},{width:820,height:1180},{width:780,height:430}]){
+    for(const viewport of [{width:320,height:568},{width:390,height:844},{width:699,height:900},{width:820,height:1180},{width:780,height:430},{width:1280,height:720}]){
       await page.setViewportSize(viewport);
-      await page.waitForFunction(({width,height})=>{
+      await page.waitForFunction(()=>{
         const entry=document.querySelector('[data-launch-entry]');
         const home=entry.closest('.home-layout');
         const demon=home.querySelector('[data-home-action=demon-domain]');
-        const available=(width<height?home:entry.parentElement).getBoundingClientRect();
-        const actual=entry.getBoundingClientRect();
-        return actual.top>=demon.getBoundingClientRect().bottom&&actual.width>=available.width-(width<height?48:2);
-      },viewport);
+        const meditation=home.querySelector('[data-home-action=meditation]');
+        const d=demon.getBoundingClientRect(),m=meditation.getBoundingClientRect(),actual=entry.getBoundingClientRect();
+        return entry.previousElementSibling===demon&&entry.parentElement===demon.parentElement
+          &&actual.top>=d.bottom-1&&actual.top-d.bottom<=12
+          &&Math.abs(actual.left-d.left)<=1&&Math.abs(actual.width-d.width)<=1
+          &&actual.height>=Math.max(d.height,m.height)+24
+          &&actual.left>=0&&actual.right<=window.innerWidth+1;
+      });
+      assert.equal(await page.locator('[data-launch-entry]').count(),1);
+      await checkBackground(page.locator('[data-launch-entry]'),'hero-landscape.webp');
+      assert.deepEqual(await decodedFiles(page.locator('[data-launch-entry] img')),['seal-mark.webp']);
     }
     await page.setViewportSize({width:390,height:844});
     await page.locator('[data-launch-entry]').click();
@@ -251,6 +256,8 @@ async function run(name, options = {}) {
     now=start.earnEnd;
     await totals.set({answers:7999});
     await page.reload();
+    await page.locator('[data-launch-entry]').waitFor();
+    await checkBackground(page.locator('[data-launch-entry]'),'promo-seals.webp');
     await page.locator('[data-launch-entry]').click();
     await checkBackground(center.locator('.launch-hero'),'promo-seals.webp');
     await center.getByRole('button',{name:'青雲共築',exact:true}).click();

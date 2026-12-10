@@ -1,40 +1,52 @@
 .celebration-entry[hidden],[data-launch-permanent][hidden],.launch-page[hidden]{display:none!important}
-.celebration-entry{grid-area:launch;position:relative;min-width:0;width:100%;height:clamp(100px,13vh,144px);
-  text-align:left;padding:14px 18px;border:1px solid #9e895e;border-radius:8px;color:#f4ead2;
-  background:linear-gradient(90deg,#10241ae6 0%,#132c2290 50%,transparent 100%),url('/assets/launch-celebration/hero-landscape.webp') right 45%/cover #172b22;}
-.celebration-entry.is-exchange{background-image:linear-gradient(90deg,#10241ae6 0%,#132c2290 50%,transparent 100%),url('/assets/launch-celebration/promo-seals.webp')}
+/* The festival is a real shortcut directly after Demon Domain, not a detached banner. */
+body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry{
+  --home-v2-action-base:#26392a;
+  --home-v2-action-art:url('/assets/launch-celebration/hero-landscape.webp');
+  height:calc(max(var(--home-wide-height,52px),var(--home-v2-hit,44px)) + 36px);
+  flex-shrink:0;grid-template-columns:32px minmax(0,1fr) 12px;grid-template-rows:auto auto;
+  column-gap:9px;row-gap:4px;padding:8px 10px;
+  color:#fff1c8;border:2px solid #e9c77e;
+  background-color:#26392a;
+  background-image:linear-gradient(90deg,#182a20f5 0%,#26392ad9 48%,#26392a28 100%),var(--home-v2-action-art);
+  background-position:center,right center;background-size:cover;
+  box-shadow:inset 0 0 0 2px #b08b453b,inset 0 1px 0 #fff2be80,0 0 12px #e5b75d55,0 4px 12px #0005;
+  font-size:clamp(16px,1.65vw,24px);font-weight:800;
+}
+body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry.is-exchange{
+  --home-v2-action-art:url('/assets/launch-celebration/promo-seals.webp');
+}
+body.ui-cleanup #page-home .celebration-entry>.celebration-entry-icon{
+  grid-column:1;grid-row:1 / 3;align-self:center;width:32px;height:32px;object-fit:contain;
+  filter:drop-shadow(0 1px 4px #e6c17c80);pointer-events:none;
+}
+body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry>span{
+  color:#fff0bd;line-height:1.25;white-space:normal;overflow-wrap:anywhere;
+  text-shadow:0 1px 4px #111b13;
+}
+body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry>.home-v2-activity-sub{
+  display:block;color:#f3dfac;font-size:11px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;
+}
+body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry::after{grid-row:1 / 3;color:#ffdea0;font-size:20px}
+body.ui-cleanup #page-home .celebration-entry>.home-wireframe-alert{background:#f6cd76;box-shadow:0 0 6px #f5c66a}
 @media (min-width:700px){
-  body.ui-cleanup #page-home .home-shortcut-column>.celebration-entry{grid-area:auto;grid-column:1/-1;grid-row:-1}
+  /* Existing rails use display:contents; auto placement finds the first full-width
+     row after the explicitly placed demon row, in both the 4- and 2-column grids.
+     A hidden entry occupies no row. */
+  body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry{grid-column:1/-1;grid-row:auto}
 }
-@media (min-width:700px) and (orientation:portrait){
-  body.ui-cleanup #page-home>.home-layout:has(>.celebration-entry:not([hidden])){
-    grid-template-areas:"realm emblem shortcuts" "launch launch launch"!important;
-  }
-}
-.celebration-entry strong,.celebration-entry small{display:block}
-.celebration-entry strong{font:700 clamp(16px,2.2vw,24px)/1.2 "Noto Serif TC",serif}
-.celebration-entry small{color:#e0d0a6;margin-top:5px}
-.celebration-entry b{position:absolute;top:11px;right:11px;width:8px;height:8px;border-radius:50%;background:#e4be68;box-shadow:0 0 8px #e4be68}
 @media (max-width:699px){
-  body.ui-cleanup #page-home>.home-layout:has(.celebration-entry:not([hidden])){
-    grid-template-areas:"realm realm realm" "left emblem right" "launch launch launch" "practice practice practice"
-      "daily daily daily" "records records records" "learning learning learning"!important;
+  /* Narrow phones keep the original vertical shortcut rail. */
+  body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:5px;padding:4px 2px;font-size:14px;text-align:center;
+    background-image:linear-gradient(#182a2080,#182a20e8),var(--home-v2-action-art);
+    background-position:center,75% center;
   }
-  body.ui-cleanup #page-home>.home-layout:has(.celebration-entry:not([hidden])):has(.home-daily-progress>#quest-spotlight-slot[hidden]){
-    grid-template-areas:"realm realm realm" "left emblem right" "launch launch launch" "practice practice practice"
-      "records records records" "learning learning learning"!important;
-  }
-  body.ui-cleanup #page-home>.home-layout:has(.celebration-entry:not([hidden])):has(#home-learning-slot:empty){
-    grid-template-areas:"realm realm realm" "left emblem right" "launch launch launch" "practice practice practice"
-      "daily daily daily" "records records records"!important;
-  }
-  body.ui-cleanup #page-home>.home-layout:has(.celebration-entry:not([hidden])):has(.home-daily-progress>#quest-spotlight-slot[hidden]):has(#home-learning-slot:empty){
-    grid-template-areas:"realm realm realm" "left emblem right" "launch launch launch" "practice practice practice"
-      "records records records"!important;
-  }
-}
-@media (orientation:portrait), (max-width:699px){
-  body.ui-cleanup #page-home .celebration-entry{height:clamp(80px,11vh,110px)}
+  body.ui-cleanup #page-home .celebration-entry>.celebration-entry-icon{width:26px;height:26px}
+  body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry>span{max-width:100%;line-height:1.2}
+  body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry>.home-v2-activity-sub,
+  body.ui-cleanup #page-home .home-shortcut--wide.celebration-entry::after{display:none}
 }
 .launch-page{--launch-gold:#dfc48c;--launch-text:#f0e9d7;--launch-border:#547263;--launch-muted:#b8c9bd;
   color:var(--launch-text);margin-inline:auto;width:min(100%,1250px);padding:0 clamp(10px,3vw,28px) 12px;background:#111f1a}

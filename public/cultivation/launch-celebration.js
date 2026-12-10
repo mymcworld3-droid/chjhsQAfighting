@@ -72,23 +72,13 @@ const message = (text = '', error = false) => {
   else if (text && error) window.showToast?.(text);
 };
 
-const tabletPortrait=window.matchMedia('(min-width:700px) and (orientation:portrait)');
-function positionEntry() {
-  const entry=document.querySelector('[data-launch-entry]');
-  const home=$('page-home')?.querySelector('.home-layout');
-  const destination=tabletPortrait.matches?home:home?.querySelector('.home-shortcut-column');
-  if(entry&&destination&&entry.parentElement!==destination)destination.append(entry);
-}
-tabletPortrait.addEventListener('change',positionEntry);
-
 function banner() {
-  positionEntry();
   const entry = document.querySelector('[data-launch-entry]');
   if (entry) {
     entry.hidden = !live(state);
     entry.classList.toggle('is-exchange',state?.phase==='exchange');
     entry.querySelector('b').hidden = !(state?.balance > 0);
-    entry.querySelector('small').textContent = state?.phase === 'exchange' ? '開山寶閣兌換中' : '青雲初啟・萬道爭鳴';
+    entry.querySelector('small').textContent = state?.phase === 'exchange' ? '開山寶閣兌換中' : '限定武器・外觀';
   }
   const permanent = document.querySelector('[data-launch-permanent]');
   if (permanent) permanent.hidden = !state?.permanentUnlocked;
