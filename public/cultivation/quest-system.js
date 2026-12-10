@@ -3,7 +3,7 @@ import './community-presentation.js';
 import './daily-meditation-rewards.js';
 import './quest-rules.js';
 import './realm-guidance.js';
-import './quest-path-journey.js?v=20261204-remove-dungeon-intro';
+import './quest-path-journey.js?v=20261210-realm-claim-dot';
 import './realm-icons.js';
 import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
 
@@ -267,6 +267,9 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       <button type="button" data-quest-id="${esc(q.id)}" data-quest-kind="${kind}" ${q.claimed || q.locked ? 'disabled' : ''} class="quest-action ${q.claimable ? 'quest-claim' : ''}">${label}</button>
     </article>`;
   }
+  function pathStageRail(groups,activeId,selectedStage,badge,state) {
+    return groups.map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" ${g.id===activeId?'aria-current="step"':''} aria-label="${esc(g.name)}，${g.completed}/${g.rows.length} 項達標${g.claimable?`，${g.claimable} 項待領獎`:``}"><span class="path-rail-emblem">${badge(g)}${g.claimable?`<span class="path-realm-claim-dot" aria-hidden="true"></span>`:``}</span><span>${esc(g.name)}</span><small>${g.id===activeId?'當前境界':g.locked?'未解鎖':g.completed+'/'+g.rows.length+' 達標'}</small></button>`).join('');
+  }
   function pathMarkup(s) {
     const {groups,activeId}=globalThis.QAPathJourney.journey(s,window.XianxiaQuestRules.PATH);
     const focused=focusPathTask&&actionablePathTasks().find(q=>q.id===focusPathTask);
@@ -290,7 +293,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const gate=guidance(),missing=gate.missingTasks||[];
     const missingMarkup=gate.kind==='unknown'?'<small>正在確認晉升條件</small>':missing.filter(row=>row.metric!=='score').map(row=>`<button type="button" class="path-task-jump" data-path-task-jump="${esc(row.id)}" ${actionablePathTasks().some(t=>t.id===row.id)?'':'disabled'}>○ ${esc(row.title)}</button>`).join('');
     const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 本階段任務 ${group.completed} / ${group.rows.length}</small><button type="button" class="${promotionReady()&&next.ready?'path-promotion-ready':''}" data-path-promote="${esc(next.id)}" ${!promotionReady()||busy||pendingClaims.size?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}<div class="path-promotion-checks">${missingMarkup}</div>${earlierMarkup}</div>`:'';
-    const rail=groups.map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" ${g.id===activeId?'aria-current="step"':''} aria-label="${esc(g.name)}，${g.completed}/${g.rows.length} 項達標">${badge(g)}<span>${esc(g.name)}</span><small>${g.id===activeId?'當前境界':g.locked?'未解鎖':g.completed+'/'+g.rows.length+' 達標'}</small></button>`).join('');
+    const rail=pathStageRail(groups,activeId,selectedStage,badge,state);
     const rows=[...group.rows].sort((a,b)=>Number(a.complete||a.claimed)-Number(b.complete||b.claimed)||Number(a.locked)-Number(b.locked)).map(q=>{
       const locked=q.locked;
       const routeLabels={solo:'前往自由問道',trial:'前往問道試煉',weaponTraining:'前往武器修煉',weaponDungeon:'前往武器副本'};
@@ -543,7 +546,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     if ($('quest-panel')) return;
     const entry = $('quest-open');
     if (!entry) return;
-    const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = '/styles/quest-system.css?v=20261203-promotion-glow'; document.head.append(link);
+    const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = '/styles/quest-system.css?v=20261210-realm-claim-dot'; document.head.append(link);
     const dialog = document.createElement('dialog'); dialog.id = 'quest-dialog'; dialog.className = 'quest-dialog'; dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); dialog.setAttribute('aria-labelledby', 'quest-title');
     const panel = document.createElement('section'); panel.id = 'quest-panel'; panel.className = 'quest-panel'; panel.setAttribute('aria-label', '修行任務');
     panel.innerHTML = `<header class="quest-heading"><div><small id="quest-heading-kicker">宗門手札</small><h3 id="quest-title">修行任務</h3></div><div class="quest-heading-actions"><button type="button" id="quest-atlas-open" class="quest-atlas-open" hidden><i class="fa-solid fa-book-open" aria-hidden="true"></i> 境界圖錄</button><button type="button" id="quest-refresh" hidden aria-label="重試任務">重試</button><button type="button" id="quest-close" aria-label="關閉任務">✕</button></div></header>

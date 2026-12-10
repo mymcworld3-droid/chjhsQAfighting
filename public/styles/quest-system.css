@@ -320,3 +320,7 @@ html:not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#tactical-combat:n
  #page-path .path-realm-rail .path-stage-node{min-height:64px}
  #page-path .path-realm-rail .path-emblem{width:34px}
 }
+
+/* Keep the per-realm reward dot outside the clipped hexagonal emblem. */
+#page-path .path-realm-rail .path-rail-emblem{position:relative;display:inline-grid;place-items:center;overflow:visible;isolation:isolate}
+#page-path .path-realm-rail .path-realm-claim-dot{position:absolute;z-index:2;top:0;right:0;width:11px;height:11px;box-sizing:border-box;border:1px solid #ffd2ca;border-radius:50%;background:#e94545;box-shadow:0 0 0 1px #4c1b1b,0 0 5px #e9454555;pointer-events:none}
