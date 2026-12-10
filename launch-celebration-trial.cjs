@@ -2,12 +2,9 @@
 const Combat = require('./public/cultivation/tactical-rules.js');
 const Manuals = require('./public/cultivation/manual-rules.js');
 const Dungeons = require('./public/cultivation/weapon-dungeon-rules.js');
-const { fail } = require('./launch-celebration-rules.cjs');
+const { fail, TRIALS } = require('./launch-celebration-rules.cjs');
 const VERSION = 2;
-const gold = Dungeons.layout('launch-golden',1,Dungeons.ID);
-const lord = gold.enemies.find(e=>e.weaponDungeonLord);
-const spirit = gold.enemies.find(e=>e.name==='尖峰石靈');
-// Same enemy multipliers as Gold Core Peak Stone, at the standard base attack.
+// Use the matching Peak Stone difficulty multipliers at the standard base attack.
 const SCALE = 200;
 function loadout(uid,user,manual) {
   if (!user) throw fail('找不到玩家資料',404);
@@ -17,10 +14,13 @@ function loadout(uid,user,manual) {
 }
 function start(id,uid,stage,now,permanent,user,manual) {
   const level=permanent?2:stage,own=loadout(uid,user,manual);
+  const difficulty=TRIALS[level].difficulty, definition=Dungeons.DIFFICULTIES[difficulty];
+  const layout=Dungeons.layout('launch-'+level,difficulty,Dungeons.ID);
+  const lord=layout.enemies.find(e=>e.weaponDungeonLord),spirit=layout.enemies.find(e=>e.name==='尖峰石靈');
   const combat=Combat.create({id,now,players:[own]});
   Object.assign(combat,{width:9,height:9,blocks:[{x:1,y:3},{x:7,y:3},{x:1,y:6},{x:7,y:6}],
-    trial:{version:1,stage:10,layoutVersion:4,title:'青雲祖庭・金丹'},
-    weaponDungeon:{id:'ancestral-hall',difficulty:1,realm:'金丹',totemDamageMultiplier:1},
+    trial:{version:1,stage:definition.stage,layoutVersion:4,title:'青雲祖庭・'+definition.name},
+    weaponDungeon:{id:'ancestral-hall',difficulty,realm:definition.name,totemDamageMultiplier:1},
     objective:{type:'boss',bossUid:'ancestral-guardian',completed:false}});
   const player=combat.actors[0];
   Object.assign(player,{x:4,y:7,stamina:Combat.LIMITS.stamina});
@@ -50,7 +50,7 @@ function act(run,uid,input,now) {
 function view(run) {
   if(!run||run.version!==VERSION)return null;
   const {combat}=run,hero=combat.actors[0];
-  return {id:combat.id,stage:run.stage,permanent:run.permanent,name:'青雲祖庭・金丹',hint:'擊敗祖庭領主即可通關；劍靈會同時追擊。',
+  return {id:combat.id,stage:run.stage,permanent:run.permanent,name:'青雲祖庭・'+combat.weaponDungeon.realm,hint:'擊敗祖庭領主即可通關；劍靈會同時追擊。',
     width:combat.width,height:combat.height,blocks:combat.blocks,
     actors:combat.actors.map(({uid,name,bot,boss,x,y,hp,maxHp,stamina,footprint,intent,atk})=>({uid,name,bot,x,y,hp,maxHp,stamina,atk,...(boss?{boss}:{}),...(footprint?{footprint}:{}),...(intent?{intent}:{})})),
     weapons:(hero.manualWeaponIds||[]).filter(Boolean).map(id=>({id,name:Manuals.BY_BOOK[id].name,level:Math.max(...Manuals.BY_BOOK[id].skills.map(skill=>hero.manualSkillLevels?.[skill.id]||1)),stars:hero.manualRefinements?.[id]||0})),

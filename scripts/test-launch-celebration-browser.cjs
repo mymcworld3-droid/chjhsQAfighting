@@ -326,11 +326,19 @@ async function run(name, options = {}) {
     const trial=page.locator('#page-launch-trial');
     await checkBackground(trial.locator('.launch-trial-poster'),'ancestral-hall-entry.webp');
     assert.deepEqual(await decodedFiles(trial.locator('.launch-guardian-poster img')),['guardian-portrait.webp']);
-    await trial.getByRole('button',{name:'初次通關',exact:true}).click();
+    assert.equal(await trial.locator('[data-launch=start]').count(),1);
+    assert.deepEqual(await trial.locator('.launch-trial-node strong').allTextContents(),['築基','金丹','化神']);
+    assert.equal(await trial.locator('.launch-trial-node[data-locked=true]').count(),2);
+    for(const [width,height] of [[320,568],[390,844],[820,1180],[1180,820],[1280,720],[780,430]]){
+      await page.setViewportSize({width,height});
+      assert.ok(await trial.locator('.launch-trial-world').evaluate(el=>el.closest('main').scrollWidth<=el.closest('main').clientWidth+1));
+      if(width===390||width===1180){await page.locator('main').evaluate(el=>el.scrollTop=0);await capture('trial-'+width);}
+    }
+    await trial.getByRole('button',{name:'開始挑戰',exact:true}).click();
     await page.waitForFunction(()=>window.__launchHandoff?.mode==='launch-dungeon');
     assert.deepEqual(await page.evaluate(()=>window.__launchHandoff.options),{stage:0,permanent:false,preview:false});
     assert.equal(await trial.locator('.launch-board').count(),0);
-    assert.equal(await trial.getByRole('button',{name:'二次通關',exact:true}).isDisabled(),true);
+    assert.equal(await trial.locator('.launch-trial-node[data-stage="1"]').getAttribute('data-locked'),'true');
     await trial.getByRole('button',{name:'返回慶典'}).click();
     await center.getByRole('button',{name:'返回宗門'}).click();
     assert.equal(await page.locator('#bottom-nav').isVisible(),true);
@@ -412,7 +420,8 @@ async function run(name, options = {}) {
     await shop.getByRole('button',{name:'返回慶典',exact:true}).click();
     await center.getByRole('button',{name:'開山試煉',exact:true}).click();
     await center.getByRole('button',{name:'進入青雲祖庭'}).click();
-    await trial.getByRole('button',{name:'三次通關',exact:true}).click();
+    await trial.locator('[data-launch-preview-difficulty]').selectOption('2');
+    await trial.getByRole('button',{name:'開始挑戰',exact:true}).click();
     await page.waitForFunction(()=>window.__launchHandoff?.options.stage===2);
     assert.deepEqual(await page.evaluate(()=>window.__launchHandoff.options),{stage:2,permanent:false,preview:true});
     assert.equal(await page.locator('#bottom-nav').isHidden(),true);
@@ -420,7 +429,7 @@ async function run(name, options = {}) {
     await checkBackground(center.locator('.launch-hero'),'promo-seals.webp');
     await center.getByRole('button',{name:'常駐祖庭',exact:true}).click();
     await trial.getByText('常駐青雲祖庭',{exact:true}).waitFor();
-    await trial.getByRole('button',{name:'挑戰祖庭',exact:true}).click();
+    await trial.getByRole('button',{name:'開始挑戰',exact:true}).click();
     await page.waitForFunction(()=>window.__launchHandoff?.options.permanent===true);
     assert.deepEqual(await page.evaluate(()=>window.__launchHandoff.options),{stage:2,permanent:true,preview:true});
     await trial.getByRole('button',{name:'返回慶典營運',exact:true}).click();

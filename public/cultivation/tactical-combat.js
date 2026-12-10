@@ -10,7 +10,7 @@ import './daily-meditation-rewards.js';
 import {stoneCostMarkup,cultivationMarkup} from './spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './bow-weapon-catalog.js';
 import './manual-rules.js?v=20261129-skill-balance-v2';
-import './weapon-dungeon-rules.js?v=20261210-native-ancestral';
+import './weapon-dungeon-rules.js?v=20261210-ancestral-tiers';
 import './contextual-asset-preloader.js';
 import {skillArt,bookArt} from './manual-art.js';
 import {manualBattleEarnings,renderManualBattleRecap} from './tactical-manual-recap.js?v=20261204-compact-recap';
@@ -2718,7 +2718,7 @@ async function open(nextMode='pve',options={}){
   if(opened)close();
   if(battleChannel!==requestedChannel)state=null;
   lastTrigger=document.activeElement;mode=nextMode;battleChannel=requestedChannel;
-  weaponDungeonSelection=isLaunchDungeon()?{dungeonId:'ancestral-hall',difficulty:1,stage:options.stage,permanent:options.permanent===true,preview:options.preview===true,requestId:options.reuseStartRequest&&options.requestId?options.requestId:id()}:battleChannel==='weapon-dungeon'?{dungeonId:options.dungeonId||'peak-stone',difficulty:options.difficulty,requestId:options.reuseStartRequest&&options.requestId?options.requestId:id(),...(options.resumeRoomId?{resumeRoomId:options.resumeRoomId}:{}),...(options.retryFromRoomId?{retryFromRoomId:options.retryFromRoomId}:{})}:null;root.dataset.mode=mode;
+  weaponDungeonSelection=isLaunchDungeon()?{dungeonId:'ancestral-hall',difficulty:[0,1,3][options.permanent?2:options.stage],stage:options.stage,permanent:options.permanent===true,preview:options.preview===true,requestId:options.reuseStartRequest&&options.requestId?options.requestId:id()}:battleChannel==='weapon-dungeon'?{dungeonId:options.dungeonId||'peak-stone',difficulty:options.difficulty,requestId:options.reuseStartRequest&&options.requestId?options.requestId:id(),...(options.resumeRoomId?{resumeRoomId:options.resumeRoomId}:{}),...(options.retryFromRoomId?{retryFromRoomId:options.retryFromRoomId}:{})}:null;root.dataset.mode=mode;
   action='move';attackChoice='attack';selectedManualSkill='';selection=null;
   sealPeekPosition=null;sealGuideForced=false;
   const accountUid=getMainUser()?.uid||'';if(uid!==accountUid||state?.mode!==nextMode)state=null;uid=accountUid;

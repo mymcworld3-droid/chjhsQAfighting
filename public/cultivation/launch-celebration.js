@@ -9,7 +9,7 @@ const TABS = [['overview','慶典總覽'],['login','七日仙緣'],['daily','日
 const ACTIVITY_COPY = {
   overview:'青雲初啟・萬道爭鳴', login:'累計登入，七日仙緣', daily:'每日問道與靜心閉關',
   starter:'六項修行，初踏仙途', realm:'突破境界，循道登仙',
-  community:'同心修行，復甦靈脈', trial:'自備武器，挑戰金丹領主'
+  community:'同心修行，復甦靈脈', trial:'自備武器・築基、金丹、化神'
 };
 const CATEGORIES = [['all','全部'],['weapon','武器'],['skin','武器外觀'],['frame','頭像框'],['keepsakes','紀念收藏'],['resource','資源'],['affordable','可兌換']];
 const ASSETS = '/assets/launch-celebration/';
@@ -317,9 +317,7 @@ function centerBody(state) {
   if (tab === 'realm') return `<p>完成仙道的正式晉升可取得令印。</p>` + rows(state.realms.map(realm=>({
     name:realm.name,amount:r.realm,credited:realm.credited,action:'path',label:'前往仙道'})));
   if (tab === 'community') return communityBody(state);
-  return `<div class="launch-trial-poster"><h3>青雲祖庭</h3><p>使用目前裝備的武器；金丹級領主與劍靈同場。免費挑戰，前三次通關共可獲得 ${r.trials.reduce((a,b)=>a+b,0)} 枚令印。</p></div>` + rows(state.trials.map((trial,index)=>({
-    name:trial.name,detail:escape(trial.hint),amount:trial.reward,credited:trial.cleared,badge:preview?'可試玩':index&&!state.trials[index-1].cleared?'待解鎖':'可挑戰'
-  }))) + (state.phase==='earning'?button('進入青雲祖庭','trial-ui'):'');
+  return trialScene(state,false);
 }
 function tabs(choices, active, action, label) {
   return `<nav class="launch-tabs${action==='tab'?' launch-activity-nav':''}" aria-label="${label}">${choices.map(([id,name])=>action==='tab'?
@@ -330,7 +328,7 @@ function tabs(choices, active, action, label) {
 function renderCenter(state) {
   const root = $(CENTER);
   root.innerHTML = header('青雲慶典','home',state) + `<div class="launch-center-wrap">
-    ${tabs(TABS,tab,'tab','慶典活動')}<div class="launch-content" data-activity="${tab}">${['overview','community'].includes(tab)?'':`<div class="launch-section-heading">${asset(`activity-${tab}.webp`)}<div><h3>${TABS.find(row=>row[0]===tab)[1]}</h3><p>${ACTIVITY_COPY[tab]}</p></div></div>`}${centerBody(state)}</div></div>
+    ${tabs(TABS,tab,'tab','慶典活動')}<div class="launch-content" data-activity="${tab}">${['overview','community','trial'].includes(tab)?'':`<div class="launch-section-heading">${asset(`activity-${tab}.webp`)}<div><h3>${TABS.find(row=>row[0]===tab)[1]}</h3><p>${ACTIVITY_COPY[tab]}</p></div></div>`}${centerBody(state)}</div></div>
     <footer class="launch-bottom">${button('前往開山寶閣','shop','','class="launch-primary launch-treasure-cta" aria-label="前往開山寶閣"')}<small>以開山令印兌換限定珍寶</small></footer>`;
   root.querySelector('.launch-center-wrap [aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
@@ -384,17 +382,42 @@ function renderShop(state) {
     <footer class="launch-rules">台灣時間 ${time(state.shopEnd)} 截止兌換，未使用的令印到期失效。</footer></div>`;
 }
 
+function trialSelection(view) {
+  if(view.permanentUnlocked)return 2;
+  if(view.nativeActive&&!view.nativeActive.permanent&&[0,1,2].includes(view.nativeActive.stage))return view.nativeActive.stage;
+  if(preview&&/^[012]$/.test(trialFocus))return Number(trialFocus);
+  const next=view.trials.findIndex(row=>!row.cleared);
+  return next<0?2:next;
+}
+function trialScene(view,detail) {
+  const permanent=view.permanentUnlocked, selected=trialSelection(view), row=view.trials[selected];
+  const active=!!view.nativeActive&&view.nativeActive.permanent===permanent;
+  const cleared=view.trials.filter(t=>t.cleared).length;
+  const realm=active&&view.nativeActive.realm?view.nativeActive.realm:row.name;
+  const stages=view.trials.map((t,i)=>{
+    const locked=!preview&&!permanent&&i>0&&!view.trials[i-1].cleared;
+    const status=t.cleared?'已通關':locked?'尚未解鎖':i===selected?'當前挑戰':preview?'可預覽':'已解鎖';
+    return `<li class="launch-trial-node ${i===selected?'is-current':''} ${locked?'is-locked':t.cleared?'is-cleared':''}" data-stage="${i}" data-locked="${locked}"><span class="launch-trial-glyph" aria-hidden="true">${['壹','貳','參'][i]}</span><strong>${escape(t.name)}</strong><small>${status}</small>${seal(t.reward)}</li>`;
+  }).join('');
+  const title=permanent?'常駐青雲祖庭':'開山試煉';
+  const enabled=view.phase==='earning'||permanent;
+  return `<section class="launch-trial-world" data-selected="${selected}">
+    <div class="launch-trial-poster launch-guardian-poster launch-trial-world-poster">
+      <div class="launch-trial-world-copy"><span class="launch-trial-kicker">宗門秘境 · 青雲祖庭</span><h3>${title}</h3>
+        <p class="launch-trial-motto">以劍問道，破境登天。</p><p>自備武器 · 擊敗祖庭領主 · 免費挑戰</p>
+        <span class="launch-trial-current">當前難度 · ${escape(realm)}</span></div>
+      <div class="launch-trial-guardian">${asset('guardian-portrait.webp','','祖庭領主・守山')}<span>祖庭領主・守山</span></div>
+    </div>
+    ${permanent?`<div class="launch-trial-summary">有效通關 ${view.permanentWins} 次 · 首次取得開山劍，每五次通關可取得升星複本。</div>`:`<div class="launch-trial-road"><div class="launch-trial-road-heading"><h4>破境之路</h4><span>${cleared} / 3 已通關</span></div><ol class="launch-trial-road-nodes">${stages}</ol></div>`}
+    <div class="launch-trial-command"><div><span>${permanent?'常駐挑戰':active?'尚有進行中的挑戰':cleared===3?'三境已破 · 可再次挑戰':'下一關 · '+escape(row.name)}</span>
+      <strong>${!permanent&&!row.cleared?seal(row.reward):permanent?'祖庭傳承':'已取得首次通關獎勵'}</strong></div>
+      ${detail&&preview&&!permanent?`<label class="launch-trial-preview-select">管理員試玩難度<select data-launch-preview-difficulty>${view.trials.map((t,i)=>`<option value="${i}" ${i===selected?'selected':''}>${escape(t.name)}</option>`).join('')}</select></label>`:''}
+      ${enabled?detail?button(active?'繼續挑戰':'開始挑戰','start',selected,'class="launch-primary launch-trial-enter"'):button('進入青雲祖庭','trial-ui','','class="launch-primary launch-trial-enter"'):'<span class="launch-trial-closed">活動挑戰已結束</span>'}
+      <p>${permanent?'沿用武器副本戰鬥及答題充能。':'通關前一難度才會解鎖下一難度；首次通關獎勵自動入帳。'}${active?' 進行中的戰鬥將保留。':''}</p></div></section>`;
+}
 function renderTrial(state) {
-  const root = $(TRIAL);
-  const permanent = state.permanentUnlocked;
-  const stages = permanent ? [[2,{name:'挑戰祖庭'}]] : state.trials.map((row,index)=>[index,row]);
-  root.innerHTML = header('青雲祖庭',permanent?'home':'center',state,!permanent) +
-    `<div class="launch-trial-poster launch-guardian-poster"><div><h3>${permanent?'常駐青雲祖庭':'開山試煉'}</h3>
-    <p>${permanent?`有效通關 ${state.permanentWins} 次。首次取得青雲開山劍，每五次通關可取得一個升星複本。`:'金丹難度 · 自備武器 · 擊敗領主即可通關。免費挑戰，答題充能及戰鬥操作與武器副本相同；前三次勝利依序發放令印。'}</p></div>
-    ${asset('guardian-portrait.webp','','祖庭劍靈・守山')}</div>
-    <div class="launch-stage-list">${stages.map(([index,row])=>button(row.name,'start',index,
-      !preview&&!permanent&&index>0&&!state.trials[index-1].cleared?'disabled':'')).join('')}</div>` +
-    '<p class="launch-rules">進入正式戰場；尚未完成的挑戰會自動續戰。</p>';
+  const root = $(TRIAL), permanent=state.permanentUnlocked;
+  root.innerHTML=header('青雲祖庭',permanent?'home':'center',state,!permanent)+trialScene(state,true);
 }
 
 function renderAnnouncement(view) {
@@ -494,6 +517,8 @@ async function perform(action, value) {
   if (working || (!state && !preview) || (adminAccount() && !preview)) return;
   if(action==='start'||action==='restart'){
     const view=preview?.view||state;
+    if(view.phase!=='earning'&&!view.permanentUnlocked)return;
+    if(Number(value)!==trialSelection(view))return;
     if(typeof window.openTacticalCombat!=='function'){message('戰鬥系統尚未就緒，請稍後再試。',true);return;}
     working=true;try{await window.openTacticalCombat('launch-dungeon',{stage:Number(value),permanent:view.permanentUnlocked===true,preview:!!preview});}
     catch(error){message(error.message,true);}finally{working=false;}return;
@@ -749,6 +774,11 @@ document.addEventListener('click',async event=>{
   else if (target.dataset.launch==='publish') void adminSubmit('publish');
   else if (target.dataset.launch==='admin-preview') void openPreview('earning');
   else void perform(target.dataset.launch,target.dataset.value||'');
+});
+document.addEventListener('change',event=>{
+  if(event.target.matches('[data-launch-preview-difficulty]')&&preview&&/^[012]$/.test(event.target.value)){
+    trialFocus=event.target.value;render();$(TRIAL)?.querySelector('[data-launch-preview-difficulty]')?.focus({preventScroll:true});
+  }
 });
 document.addEventListener('submit',event=>{
   const form=event.target.closest('[data-launch-admin]');

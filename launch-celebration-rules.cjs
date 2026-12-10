@@ -20,9 +20,9 @@ const TASKS = Object.freeze([
 ].map(([id, name, target, description, action]) => Object.freeze({ id, name, target, description, action })));
 const REALMS = Object.freeze([[20, '築基'], [80, '金丹'], [120, '元嬰']]);
 const TRIALS = Object.freeze([
-  { name: '初次通關', hint: '以自己的武器擊敗祖庭領主' },
-  { name: '二次通關', hint: '再次挑戰金丹級祖庭領主' },
-  { name: '三次通關', hint: '第三次擊敗祖庭領主' }
+  { name: '築基', hint: '初入祖庭', difficulty: 0 },
+  { name: '金丹', hint: '劍靈試煉', difficulty: 1 },
+  { name: '化神', hint: '問劍祖庭', difficulty: 3 }
 ].map(Object.freeze));
 const PRODUCTS = Object.freeze([
   [WEAPON_ID, '青雲開山劍', 'weapon', 150],

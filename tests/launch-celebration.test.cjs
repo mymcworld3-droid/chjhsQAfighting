@@ -290,6 +290,11 @@ test('native ancestral dungeon uses standard tactical charge/turn rules, separat
   const selection={mode:'pve',activity:'launch-dungeon',stage:0,permanent:false,requestId:'native-launch-start-01'};
   const room=await Tactical.start(db,'u1',selection,now);
   assert.equal(room.weaponDungeon.id,'ancestral-hall');assert.equal(room.actors.length,3);
+  assert.equal(room.weaponDungeon.realm,'築基');
+  assert.equal(room.weaponDungeon.difficulty,0);
+  await assert.rejects(Tactical.start(db,'u1',{...selection,stage:1,requestId:'native-locked-stage-01'},now),{status:403});
+  await assert.rejects(Tactical.start(db,'u1',{...selection,stage:2,requestId:'native-locked-stage-02'},now),{status:403});
+  assert.equal((await status(db,now)).nativeActive.stage,0);
   assert.equal(room.actors[0].stamina,2);assert.equal(room.actors.filter(a=>a.weaponDungeonLord).length,1);
   assert.equal(room.actors.filter(a=>a.name==='祖庭劍靈').length,1);
   assert.equal((await Tactical.start(db,'u1',selection,now)).id,room.id);
@@ -314,6 +319,12 @@ test('native ancestral dungeon uses standard tactical charge/turn rules, separat
   assert.equal(ledger.grants['trial/0'].amount,40);
   await db.runTransaction(tx=>Tactical.settle(tx,db,finished));
   assert.deepEqual((await Store.playerRef(db,'u1').get()).data(),ledger);
+  assert.equal((await status(db,now)).nativeActive,null);
+  const second=await Tactical.start(db,'u1',{...selection,stage:1,requestId:'native-launch-start-02'},now);
+  assert.equal(second.weaponDungeon.realm,'金丹');
+  assert.equal(second.weaponDungeon.difficulty,1);
+  assert.equal((await status(db,now)).nativeActive.stage,1);
+  await assert.rejects(Tactical.start(db,'u1',{...selection,stage:2,requestId:'native-launch-start-03'},now),{status:403});
   await db.doc('users/u1').set({...user,isAdmin:true});
   await assert.rejects(Tactical.start(db,'u1',{...selection,requestId:'native-admin-start-01'},now),{status:403});
   const before=(await Store.playerRef(db,'u1').get()).data();
@@ -322,4 +333,16 @@ test('native ancestral dungeon uses standard tactical charge/turn rules, separat
   assert.equal(preview.actors[0].stamina,2);
   assert.deepEqual((await Store.playerRef(db,'u1').get()).data(),before);
  }finally{if(old===undefined)delete process.env.LAUNCH_CELEBRATION_ENABLED;else process.env.LAUNCH_CELEBRATION_ENABLED=old;}
+});
+
+test('ancestral tiers reuse increasing canonical dungeon enemy multipliers',()=>{
+ const D=require('../public/cultivation/weapon-dungeon-rules.js');
+ const layouts=R.TRIALS.map(t=>D.layout('tier-test',t.difficulty,'ancestral-hall'));
+ assert.deepEqual(layouts.map(l=>l.weaponDungeon.realm),['築基','金丹','化神']);
+ assert.deepEqual(layouts.map(l=>l.weaponDungeon.difficulty),[0,1,3]);
+ for(let i=1;i<layouts.length;i++)for(let enemy=0;enemy<2;enemy++){
+  assert.ok(layouts[i].enemies[enemy].hpFactor>layouts[i-1].enemies[enemy].hpFactor);
+  assert.ok(layouts[i].enemies[enemy].attackFactor>layouts[i-1].enemies[enemy].attackFactor);
+ }
+ assert.throws(()=>D.layout('tier-test',2,'ancestral-hall'));
 });

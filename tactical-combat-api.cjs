@@ -669,7 +669,9 @@ async function weaponDungeonState(db,uid,now=Date.now(),{allowHidden=false}={}){
 function createLaunchBattle(uid,user,manual,stage,permanent,now,id,seed,catalog={}){
   const actor=playerActor(user,uid,{},catalog,manual);
   if(!actor.manualSkills.length)throw error('請先在武器修煉裝備至少一把武器',403);
-  const room=attachScopes(Rules.create({id,now,mode:'pve',players:[actor],trial:{seed,stage:10,layoutVersion:4,weaponDungeon:{id:'ancestral-hall',difficulty:1}}}),[actor]);
+  const difficulty=require('./launch-celebration-rules.cjs').TRIALS[permanent?2:stage]?.difficulty;
+  if(difficulty==null)throw error('試煉階段無效',400);
+  const room=attachScopes(Rules.create({id,now,mode:'pve',players:[actor],trial:{seed,stage:WeaponDungeons.DIFFICULTIES[difficulty].stage,layoutVersion:4,weaponDungeon:{id:'ancestral-hall',difficulty}}}),[actor]);
   Object.assign(room.actors[0],{baseAtk:actor.baseAtk,baseMaxHp:actor.baseMaxHp,trainingAccessScore:actor.trainingAccessScore});
   room.launchDungeon={stage,permanent};return room;
 }

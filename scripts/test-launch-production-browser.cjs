@@ -136,7 +136,7 @@ async function main(){
       const beforePlayer=(await f.db.doc('users/'+uid).get()).data();
       const beforeManual=(await f.db.doc('tacticalManuals/'+uid).get()).data();
       const beforePointer=(await f.db.doc('tacticalBattlePlayers/'+uid).get()).data();
-      await trial.getByRole('button',{name:'初次通關',exact:true}).click();
+      await trial.getByRole('button',{name:'開始挑戰',exact:true}).click();
       const battle=frame.locator('#tactical-combat:not([hidden])');
       await battle.locator('canvas').waitFor({timeout:30000});
       await battle.locator('[data-end]').waitFor();

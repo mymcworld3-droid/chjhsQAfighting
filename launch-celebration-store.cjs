@@ -261,6 +261,12 @@ async function transact(db, uid, action, input, now, env = process.env) {
       }
       return { collection: state.collection, selected: state.selected };
     }
+    const roomId=context.pointer?.roomIds?.['launch-dungeon'];
+    const nativeRoom=roomId&&action==='status'?await read(tx,db.collection('tacticalBattleRooms').doc(roomId)):null;
+    const nativeActive=nativeRoom?.status==='active'&&nativeRoom.launchDungeon&&
+      nativeRoom.actors?.some(actor=>actor.uid===uid&&!actor.bot)&&
+      (nativeRoom.launchDungeon.permanent?phase==='ended':phase==='earning')
+      ? {stage:nativeRoom.launchDungeon.stage,permanent:nativeRoom.launchDungeon.permanent,realm:nativeRoom.weaponDungeon?.realm||null}:null;
     const before = JSON.stringify(state);
     const details = settleStatus(state, context, config, phase, now);
     let redeemed = null, balances = null;
@@ -329,7 +335,7 @@ async function transact(db, uid, action, input, now, env = process.env) {
       }
     }
     if (JSON.stringify(state) !== before) save(tx, db, uid, context, state, previous, now);
-    return { ...playerView(state, details, config, phase, now), ...(redeemed ? { redeemed, balances } : {}) };
+    return { ...playerView(state, details, config, phase, now), nativeActive, ...(redeemed ? { redeemed, balances } : {}) };
   });
 }
 
