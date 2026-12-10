@@ -62,6 +62,7 @@ function harness(initial = {}) {
   const window = {
     dispatchEvent(event) { if(event.type==='qingyun:first-guide-progress')progress.push(event.detail.uid); },
     getCurrentUserData: () => ({ uid: owner }),
+    getComputedStyle: node => node.computedStyle,
     addEventListener(name, callback) { listeners.set(name, callback); },
     showToast() { launched++; }
   };
@@ -373,6 +374,28 @@ test('return-to-battle guide waits for feedback then scrolls exactly once per vi
  h.tick();assert.equal(h.scrolls.length,1);assert.equal(h.scrolls[0].options.block,'center');assert.equal(h.scrolls[0].options.behavior,'smooth');assert.equal(h.layer(),null);
  target.getBoundingClientRect=()=>({left:20,top:410,right:190,bottom:455,height:45});
  h.tick();h.tick();assert.equal(h.scrolls.length,1);assert.match(h.layer().querySelector('h2').textContent,/返回戰場/);
- h.setTarget(selector);h.tick();assert.equal(h.scrolls.length,2,'re-rendered feedback may scroll once');
+ h.setTarget(selector);
+ h.tick();assert.equal(h.scrolls.length,1,'an already reachable replacement does not jump');
+ h.target(selector).getBoundingClientRect=()=>({left:20,top:1200,right:190,bottom:1245,height:45});
+ h.tick();assert.equal(h.scrolls.length,2,'an offscreen replacement gets its own scroll');
  h.event('battle-returned');h.page('battle');h.tick();assert.equal(h.scrolls.length,2);
+});
+
+test('scope selection scrolls when its button is clipped by a nested panel',()=>{
+ const h=harness();
+ const button=h.target('#btn-giveup');
+ const panel={clientLeft:0,clientTop:0,clientWidth:350,clientHeight:180,
+   computedStyle:{overflowX:'hidden',overflowY:'auto'},
+   getBoundingClientRect:()=>({left:0,top:50})};
+ button.parentElement=panel;
+ button.getBoundingClientRect=()=>({left:20,right:170,top:210,bottom:254});
+ h.window.scheduleFirstAnswerGuide('new-account',true);
+ h.event('entered');h.page('battle');h.event('question');h.page('page-quiz');
+ h.tick();h.tick();
+ assert.equal(h.layer(),null);
+ assert.equal(h.scrolls.length,1);
+ assert.equal(h.scrolls[0].id,'btn-giveup');
+ button.getBoundingClientRect=()=>({left:20,right:170,top:95,bottom:139});
+ h.tick();
+ assert.match(h.layer().querySelector('h2').textContent,/選擇學習範圍/);
 });

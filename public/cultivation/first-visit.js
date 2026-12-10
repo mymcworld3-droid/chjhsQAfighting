@@ -1,5 +1,5 @@
 import './first-visit-rules.js';
-import './first-answer-guide.js';
+import './first-answer-guide.js?v=20261210-guide-auto-scroll';
 
 // Welcome and account invitations load with the auth core, before optional modules.
 (function () {
