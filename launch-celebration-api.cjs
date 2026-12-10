@@ -112,11 +112,22 @@ async function administration(db, uid, input, now, env) {
   });
 }
 
+const PUBLIC_TITLES=new Set([R.TESTER,...R.PRODUCTS.filter(p=>p.category==='title').map(p=>p.id)]);
+function publicTitle(row){
+  const title=row?.selected?.title;
+  return PUBLIC_TITLES.has(title)&&row?.collection?.[title]?.category==='title'?title:null;
+}
 async function publicAppearance(db, uid) {
   if (!validUid(uid)) throw R.fail('玩家資料無效', 400);
-  const snap = await Store.playerRef(db, uid).get();
-  const { frame, title, memento } = snap.data()?.selected || {};
-  return { selected: { frame: frame || null, title: title || null, memento: memento===R.MEMENTO?memento:null } };
+  const row=(await Store.playerRef(db, uid).get()).data();
+  const { frame, memento } = row?.selected || {};
+  return { selected: { frame: frame || null, title: publicTitle(row), memento: memento===R.MEMENTO?memento:null } };
+}
+async function publicTitles(db,uids){
+  if(!Array.isArray(uids)||uids.length<1||uids.length>50||!uids.every(validUid))throw R.fail('稱號查詢資料無效',400);
+  const ids=[...new Set(uids)];
+  const rows=await Promise.all(ids.map(async uid=>[uid,publicTitle((await Store.playerRef(db,uid).get()).data())]));
+  return {titles:Object.fromEntries(rows)};
 }
 
 function createHandler(action, { resolve = () => playerRepository.resolve(), clock = Date.now, env = process.env, logger = console } = {}) {
@@ -137,7 +148,7 @@ function createHandler(action, { resolve = () => playerRepository.resolve(), clo
       if (['trial-start','trial-action'].includes(action)) throw R.fail('開山試煉已更新，請重新進入正式戰場',410);
       const result = action === 'admin' ? await administration(db, identity.uid, input, now, env)
         : action === 'solo' ? await freeAnswer(db, identity.uid, input, now, env)
-        : action === 'profile' ? await publicAppearance(db, input.uid)
+        : action === 'profile' ? (Object.hasOwn(input,'uids')?await publicTitles(db,input.uids):await publicAppearance(db,input.uid))
         : await Store.transact(db, identity.uid, action, input, now, env);
       return res.json({ ok: true, ...result });
     } catch (error) {
@@ -152,4 +163,4 @@ module.exports = app => {
   for (const action of ['admin', 'solo', 'redeem', 'appearance', 'profile', 'trial-start', 'trial-action'])
     app.post('/api/launch-celebration/' + action, createHandler(action));
 };
-module.exports.__test = { createHandler, administration, freeAnswer };
+module.exports.__test = { createHandler, administration, freeAnswer, publicTitles, publicAppearance };

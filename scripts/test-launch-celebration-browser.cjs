@@ -27,9 +27,9 @@ ${earlyArt}
 <link rel="stylesheet" href="/styles/content-format.css"><link rel="stylesheet" href="/styles/launch-celebration.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#172b22;color:ivory}body .hidden{display:none!important}
 main{height:100vh;overflow:auto}button{background:none} [hidden]{display:none!important}
-</style><body class="ui-cleanup xianxia-theme"><header class="app-corner-header">宗門標題</header><main>
+</style><body class="ui-cleanup xianxia-theme"><header class="app-corner-header">宗門標題<span data-launch-own-title hidden></span></header><main>
 <section class="page-section hidden" id="page-home"><div class="home-layout">
- <div class="home-profile-column">宗門</div><div class="home-trial-column">問道試煉</div>
+ <div class="home-profile-column">宗門<span data-launch-own-title hidden></span><span data-launch-player-title="peer-title" hidden></span><span data-launch-player-title="peer-invalid" hidden></span></div><div class="home-trial-column">問道試煉</div>
  ${shortcuts}</div>
 <button id="open-admin" onclick="switchToPage('page-admin')">管理</button></section>
 ${sections}
@@ -58,6 +58,8 @@ window.QAHomeEntryArt.ready.then(result=>{
 
 async function run(name, options = {}) {
   const { db } = setup();
+  await db.doc('launchCelebrationPlayers/peer-title').set({eventId:Rules.ID,collection:{'qingyun-builder':{category:'title'}},selected:{title:'qingyun-builder'}});
+  await db.doc('launchCelebrationPlayers/peer-invalid').set({eventId:Rules.ID,collection:{},selected:{title:'qingyun-builder'}});
   await db.doc('users/' + uid).set({uid,isAdmin:false,stats:{gold:0,realmDungeonGateV1:{manualPromotion:true,highestScore:120}}});
   await db.doc('tacticalManuals/'+uid).set({books:{'sword-wind':{exp:1080}},weaponIds:['sword-wind',null]});
   let adminMode=false;
@@ -79,7 +81,7 @@ async function run(name, options = {}) {
   `));
   for(const action of ['status','collection'])
     app.get('/api/launch-celebration/'+action,createHandler(action,{resolve:()=>({db,auth}),clock:()=>now,env}));
-  for(const action of ['admin','redeem','appearance','trial-start','trial-action'])
+  for(const action of ['admin','redeem','appearance','profile','trial-start','trial-action'])
     app.post('/api/launch-celebration/'+action,createHandler(action,{resolve:()=>({db,auth}),clock:()=>now,env}));
   app.use(express.static(sprites));
   const server=await new Promise(resolve=>{const listener=app.listen(0,'127.0.0.1',()=>resolve(listener));});
@@ -291,7 +293,19 @@ async function run(name, options = {}) {
     await profile.locator('[data-launch-wardrobe-slot=title][data-launch-wardrobe-id=qingyun-pioneer]').click();
     const title=profile.locator('.launch-profile-title');
     await title.getByText('青雲先行者').waitFor();
+    await profile.getByRole('button',{name:'返回宗門'}).click();
+    await page.locator('#page-home [data-launch-own-title]').getByText('青雲先行者').waitFor();
+    await page.evaluate(()=>{const node=document.createElement('span');node.dataset.launchPlayerTitle='peer-title';node.hidden=true;document.querySelector('#page-home').append(node);});
+    await page.locator('#page-home [data-launch-player-title=peer-title]').last().getByText('青雲共築者').waitFor();
+    assert.equal(await page.locator('[data-launch-player-title=peer-invalid]').isHidden(),true);
+    await page.evaluate(()=>window.openQingyunWardrobe());
+    await profile.locator('.launch-profile-title').getByText('青雲先行者').waitFor();
     assert.deepEqual(await decodedFiles(title.locator('img')),['title-pioneer.webp']);
+    await profile.locator('[data-launch-wardrobe-slot=title][data-launch-wardrobe-id=""]').click();
+    await profile.locator('.launch-profile-title').waitFor({state:'detached'});
+    assert.equal(await page.locator('#page-home [data-launch-own-title]').getAttribute('hidden'),'');
+    await profile.locator('[data-launch-wardrobe-slot=title][data-launch-wardrobe-id=qingyun-pioneer]').click();
+    await title.getByText('青雲先行者').waitFor();
     await profile.locator('[data-launch-wardrobe-slot=frame][data-launch-wardrobe-id=qingyun-first-light]').click();
     const frameImage=profile.locator('.launch-profile-frame img');
     await frameImage.evaluate(img=>img.decode());

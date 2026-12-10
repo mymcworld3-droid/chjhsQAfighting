@@ -1760,7 +1760,7 @@ function renderChatMessage(msg, container) {
         <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[75%]">
             <div class="flex items-baseline gap-2 mb-1">
                 <span class="text-[10px] text-yellow-500 font-mono border border-yellow-500/30 px-1 rounded bg-black/20">${rankName}</span>
-                <button type="button" class="xpp-profile-trigger text-xs text-gray-400 font-bold" ${chatProfile} ${msg.uid ? '' : 'disabled'}>${escapeHtml(msg.displayName || '修士')}</button>
+                <button type="button" class="xpp-profile-trigger text-xs text-gray-400 font-bold" ${chatProfile} ${msg.uid ? '' : 'disabled'}><span class="launch-named-player">${msg.uid?'<span data-launch-player-title="'+escapeHtml(msg.uid)+'" hidden></span>':''}<span>${escapeHtml(msg.displayName || '修士')}</span></span></button>
             </div>
             <div class="px-4 py-2 rounded-2xl text-sm break-words relative shadow-md ${isMe ? 'bg-cyan-600 text-white rounded-tr-none' : 'bg-slate-700 text-gray-200 rounded-tl-none'}">
                 ${escapeHtml(msg.text)}
@@ -2044,7 +2044,7 @@ window.loadFriendList = async () => {
                 <button type="button" class="xpp-profile-trigger" data-xiuxian-profile="${escapeHtml(d.id)}" aria-label="查看 ${escapeHtml(fData.displayName || '修士')} 的資料">${getAvatarHtml(fData.equipped, "w-12 h-12", fData.photoURL)}</button>
                 <div class="flex-1 min-w-0">
                     <div class="flex justify-between items-center">
-                        <button type="button" class="xpp-profile-trigger font-bold text-white" data-xiuxian-profile="${escapeHtml(d.id)}">${globalThis.QACommunityPresentation.identityMarkup({name:fData.displayName||'修士'})}</button>
+                        <button type="button" class="xpp-profile-trigger font-bold text-white" data-xiuxian-profile="${escapeHtml(d.id)}"><span class="launch-named-player"><span data-launch-player-title="${escapeHtml(d.id)}" hidden></span>${globalThis.QACommunityPresentation.identityMarkup({name:fData.displayName||'修士'})}</span></button>
                         <span class="text-xs text-yellow-500 font-mono">${getRankMarkup(calculateRankFromScore(fData.stats?.totalScore || 0, d.id), d.id, fData.stats?.totalScore)}</span>
                     </div>
                     <div class="flex justify-between items-center mt-1">
@@ -6955,7 +6955,7 @@ window.loadLeaderboard = async ({ force = false } = {}) => {
                     <td class="px-4 py-4 font-bold ${i===1?'text-yellow-400':(i===2?'text-gray-300':(i===3?'text-orange-400':'text-gray-500'))}">${i}</td>
                     <td class="px-4 py-4 flex items-center gap-3" data-qy-player>
                         <button type="button" class="xpp-profile-trigger" data-xiuxian-profile="${escapeHtml(record.id)}" aria-label="查看 ${escapeHtml(d.displayName || '修士')} 的資料">${avatarHtml}</button>
-                        <button type="button" class="xpp-profile-trigger ${isMe ? 'text-blue-300 font-bold' : ''}" data-xiuxian-profile="${escapeHtml(record.id)}">${globalThis.QACommunityPresentation.identityMarkup({name:d.displayName||'修士'})}</button>
+                        <button type="button" class="xpp-profile-trigger ${isMe ? 'text-blue-300 font-bold' : ''}" data-xiuxian-profile="${escapeHtml(record.id)}"><span class="launch-named-player"><span data-launch-player-title="${escapeHtml(record.id)}" hidden></span>${globalThis.QACommunityPresentation.identityMarkup({name:d.displayName||'修士'})}</span></button>
                     </td>
                     <td class="px-4 py-4 text-right font-mono text-blue-300">
                         ${getRankMarkup(calculateRankFromScore(score, record.id), record.id, score)} <span class="text-xs text-gray-500 block">${score} 修為</span>

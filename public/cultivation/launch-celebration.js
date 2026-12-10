@@ -53,6 +53,59 @@ let requestSequence = 0, refreshPromise = null, soloQueue = Promise.resolve(), l
 let countdown = null;
 let guardianStrike = null, guardianTimer = null;
 let preview = null;
+const TITLE_IDS=new Set(['qingyun-pioneer','qingyun-first-disciple','qingyun-path-begins','qingyun-builder']);
+let collectionOwner='',collectionRead=null,collectionReadAt=0,appearanceRevision=0;
+const remoteTitles=new Map();
+let titlesScheduled=false,titlesPending=false,titleEpoch=0;
+function titleMarkup(id){
+  return TITLE_IDS.has(id)?`<span class="launch-live-title"><strong>${escape(NAME[id])}</strong>${asset(...ART[id])}</span>`:'';
+}
+function paintTitle(node,id){
+  const valid=TITLE_IDS.has(id)?id:'';
+  if(node.dataset.launchRenderedTitle===valid&&node.hidden===!valid)return;
+  node.dataset.launchRenderedTitle=valid;
+  node.innerHTML=titleMarkup(valid);node.hidden=!valid;
+}
+function syncTitles(){
+  const uid=getMainUser()?.uid||'';
+  const own=uid&&collectionOwner===uid?selected.title:null;
+  document.querySelectorAll('[data-launch-own-title]').forEach(node=>paintTitle(node,own));
+  const now=Date.now(), missing=new Set();
+  document.querySelectorAll('[data-launch-player-title]').forEach(node=>{
+    const target=node.dataset.launchPlayerTitle;
+    if(!uid||!/^[a-zA-Z0-9_-]{1,128}$/.test(target)){paintTitle(node,null);return;}
+    if(target===uid){paintTitle(node,own);return;}
+    const entry=remoteTitles.get(target);
+    paintTitle(node,entry?.id);
+    if(!entry||now-entry.at>60000)missing.add(target);
+  });
+  if(!uid||titlesPending||!missing.size)return;
+  const ids=[...missing].slice(0,50),epoch=titleEpoch;
+  titlesPending=true;
+  let success=false;
+  void api('profile',{uids:ids}).then(data=>{
+    if(epoch!==titleEpoch||getMainUser()?.uid!==uid)return;
+    ids.forEach(id=>remoteTitles.set(id,{id:TITLE_IDS.has(data.titles?.[id])?data.titles[id]:null,at:Date.now()}));
+    while(remoteTitles.size>1000)remoteTitles.delete(remoteTitles.keys().next().value);
+    success=true;
+  }).catch(()=>{}).finally(()=>{
+    if(epoch!==titleEpoch)return;
+    titlesPending=false;
+    if(success)scheduleTitles();
+  });
+}
+function scheduleTitles(){
+  if(titlesScheduled)return;
+  titlesScheduled=true;
+  queueMicrotask(()=>{titlesScheduled=false;syncTitles();});
+}
+function acceptCollection(data,uid){
+  if(!uid||getMainUser()?.uid!==uid||!data?.selected)return;
+  collection=data.collection||{};selected=data.selected||{};
+  collectionOwner=uid;collectionReadAt=Date.now();
+  scheduleTitles();
+}
+
 
 async function api(path, input) {
   const response = await authenticatedMainFetch('/api/launch-celebration/' + path, input === undefined ? {} : {
@@ -194,8 +247,7 @@ function banner() {
 
 function applyData(data) {
   state = data;
-  collection = data.collection || collection;
-  selected = data.selected || selected;
+  if(data.selected)acceptCollection(data,getMainUser()?.uid);
   banner();
   if (currentId()==='page-home') queueArt('overview');
   if (countdown) clearTimeout(countdown);
@@ -211,6 +263,8 @@ async function refresh(force = false) {
   }
   if (uid !== owner) {
     owner = uid; state = null; collection = {}; selected = {}; lastSeen = 0; receipt = null;
+    collectionOwner='';collectionRead=null;collectionReadAt=0;appearanceRevision++;
+    remoteTitles.clear();titleEpoch++;titlesPending=false;scheduleTitles();
     clearTimeout(guardianTimer); guardianStrike = null;
     requestSequence++; refreshPromise = null; lastCheck = 0; banner();
   }
@@ -219,11 +273,12 @@ async function refresh(force = false) {
   if (preview || adminAccount()) { banner(); return state; }
   if (refreshPromise) return refreshPromise;
   if (!force && Date.now() - lastCheck < 30000) return state;
-  const sequence = ++requestSequence;
+  const sequence = ++requestSequence,revision=appearanceRevision;
   refreshPromise = (async () => {
     const data = await api('status');
     if (sequence !== requestSequence || getMainUser()?.uid !== uid) return null;
     lastCheck = Date.now();
+    if(revision!==appearanceRevision&&data.selected){data.selected=selected;data.collection=collection;}
     applyData(data);
     if ([CENTER, SHOP, TRIAL].includes(currentId())) render();
     return data;
@@ -485,7 +540,7 @@ async function openPreview(phase) {
     const { preview: view } = await api('admin',{action:'preview',phase});
     if (getMainUser()?.uid!==uid || currentId()!==origin) return;
     preview = { uid, view, commands: [], origin:exitPage };
-    collection=view.collection||{};selected=view.selected||{};
+    acceptCollection(view,uid);
     tab='overview'; category='all'; centerScroll=0; trialFocus=''; armedAction='move';
     clearTimeout(guardianTimer); guardianStrike=null;
     show(phase==='ended'?TRIAL:CENTER); queueArt(phase==='ended'?'trial':'overview',true); render();
@@ -547,7 +602,7 @@ async function perform(action, value) {
       if(!slot||!view.collection?.[value])return;
       const data=await api('appearance',{slot,id:view.selected?.[slot]===value?null:value});
       if(getMainUser()?.uid!==uid)return;
-      collection=data.collection;selected=data.selected;
+      appearanceRevision++;acceptCollection(data,uid);
       view.collection=collection;view.selected=selected;
       window.dispatchEvent(new Event('xiuxian:celebration-appearance'));
       render();message('外觀已更新');return;
@@ -565,7 +620,7 @@ async function perform(action, value) {
     }
     if (!response||getMainUser()?.uid!==uid) return;
     if(preview&&response.preview){
-      preview.view=response.preview;collection=response.preview.collection;selected=response.preview.selected;
+      preview.view=response.preview;acceptCollection(response.preview,uid);
       window.dispatchEvent(new Event('xiuxian:celebration-appearance'));
     }else applyData(response);
     render();
@@ -614,7 +669,7 @@ async function changeAppearance(slot, id) {
   try {
     const data=await api('appearance',{slot,id:id||null});
     if(getMainUser()?.uid!==uid)return false;
-    collection=data.collection||{};selected=data.selected||{};
+    appearanceRevision++;acceptCollection(data,uid);
     if(state){state.collection=collection;state.selected=selected;}
     if(preview?.uid===uid){preview.view.collection=collection;preview.view.selected=selected;}
     window.dispatchEvent(new Event('xiuxian:celebration-appearance'));
@@ -724,7 +779,7 @@ async function openWardrobe(){
   try{
     const data=await api('collection');
     if(sequence!==wardrobeSequence||getMainUser()?.uid!==uid||currentId()!==WARDROBE)return;
-    collection=data.collection||{};selected=data.selected||{};
+    acceptCollection(data,uid);
     renderWardrobe();
   }catch(error){
     if(sequence!==wardrobeSequence||getMainUser()?.uid!==uid||currentId()!==WARDROBE)return;
@@ -745,15 +800,17 @@ document.addEventListener('click',async event=>{
   if(scroller)scroller.scrollTop=scrollTop;
 });
 
-function updateCollection() {
+function updateCollection(force=false) {
   const uid=getMainUser()?.uid;
-  if (!uid) return;
-  void api('collection').then(data=>{
-    if(getMainUser()?.uid!==uid)return;
+  if(!uid||collectionRead||(!force&&collectionOwner===uid&&Date.now()-collectionReadAt<60000))return;
+  const revision=appearanceRevision;
+  const task=api('collection').then(data=>{
+    if(getMainUser()?.uid!==uid||revision!==appearanceRevision)return;
     const changed=JSON.stringify(data.collection)!==JSON.stringify(collection)||JSON.stringify(data.selected)!==JSON.stringify(selected);
-    collection=data.collection;selected=data.selected;
+    acceptCollection(data,uid);
     if(changed)window.dispatchEvent(new Event('xiuxian:celebration-appearance'));
-  }).catch(()=>{});
+  }).catch(()=>{}).finally(()=>{if(collectionRead===task)collectionRead=null;});
+  collectionRead=task;
 }
 
 const adminRoot=()=> $('admin-launch-celebration');
@@ -897,6 +954,7 @@ document.addEventListener('submit',event=>{
 const onHome = force => {
   if(currentId()==='page-home'){queueArt('overview');void window.preloadTacticalBattle?.({ancestral:true});}
   void refresh(force).then(showBalanceOnHome);
+  updateCollection();scheduleTitles();
 };
 function warmOnIntent(event) {
   const target=event.target.closest?.('[data-launch-entry],[data-launch-permanent],[data-launch]');
@@ -925,6 +983,7 @@ window.addEventListener('xiuxian:page-switched',event=>{
   if ([CENTER,SHOP,TRIAL].includes(page)){queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);void window.preloadTacticalBattle?.({ancestral:true});}
   if (page!==WARDROBE)wardrobeSequence++;
   if (page==='page-training') updateCollection();
+  scheduleTitles();
   if (page==='page-admin'&&$('page-admin')?.dataset.adminArea==='launch') void loadAdmin();
 });
 window.addEventListener('xiuxian:launch-dungeon-closed',()=>{if(currentId()!==TRIAL)return;if(preview)render();else void refresh(true).then(render);});
@@ -935,4 +994,14 @@ document.addEventListener('visibilitychange',()=>{
   if(['page-home','page-gameplay',CENTER,SHOP,TRIAL].includes(page))onHome(false);
   if([CENTER,SHOP,TRIAL].includes(page))queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);
 });
+// Only new explicit player-title slots trigger a batched lookup; ordinary
+// combat DOM changes do not trigger reads or polling.
+if(typeof MutationObserver==='function'){
+  const selector='[data-launch-player-title],[data-launch-own-title]';
+  new MutationObserver(records=>{
+    if(records.some(record=>Array.from(record.addedNodes).some(node=>node.nodeType===1&&(node.matches(selector)||node.querySelector(selector)))))scheduleTitles();
+  }).observe(document.body,{childList:true,subtree:true});
+}
+window.addEventListener('xiuxian:celebration-appearance',scheduleTitles);
+window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleTitles();});
 onHome(false);

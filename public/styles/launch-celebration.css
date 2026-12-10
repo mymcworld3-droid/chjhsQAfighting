@@ -751,3 +751,19 @@ html body.ui-cleanup #page-home .celebration-entry>.home-action-art{
   #page-launch-wardrobe .launch-bar{grid-template-columns:auto minmax(0,1fr) auto}
   #page-launch-wardrobe .launch-title-lockup>span{font-size:9px;letter-spacing:0}
 }
+
+/* Equipped titles are a real identity ornament, independent of event pages. */
+[data-launch-own-title][hidden],[data-launch-player-title][hidden]{display:none!important}
+.launch-named-player{display:inline-flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;gap:1px}
+.launch-live-title{display:inline-grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 9px;align-items:center;justify-items:center;position:relative;min-width:0;max-width:100%;width:max-content;line-height:1.2;color:#f5dda3;text-shadow:0 1px 3px #100f0a}
+.launch-live-title>strong{font-size:clamp(10px,1.1vw,13px);font-weight:700;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.launch-live-title>img{display:block;grid-row:2;width:100%;height:100%;min-width:0;max-width:128px;object-fit:contain;pointer-events:none}
+#launch-header-title{flex:none;max-width:105px}
+#launch-header-title .launch-live-title>strong{font-size:11px}
+#launch-home-title{display:block;max-width:100%;margin:0 auto 3px;text-align:center}
+#launch-home-title .launch-live-title>strong{font-size:13px}
+#launch-home-title .launch-live-title{grid-template-rows:auto 11px}
+.xpp-identity .launch-profile-title{display:grid;grid-template-areas:"name" "ornament";grid-template-rows:auto 13px;gap:1px;max-width:100%;padding:4px 8px;background:transparent;min-height:0}
+.xpp-identity .launch-profile-title>strong{grid-area:name;font-size:14px;line-height:1.3;color:#f5dda3;text-shadow:0 1px 3px #100f0a}
+.xpp-identity .launch-profile-title>img{grid-area:ornament;width:100%;max-width:150px;height:13px;object-fit:contain}
+@media(max-width:520px){#launch-header-title{max-width:68px}#launch-header-title .launch-live-title>strong{font-size:10px}#launch-home-title .launch-live-title>strong{font-size:11px}}

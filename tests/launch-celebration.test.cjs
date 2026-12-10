@@ -374,3 +374,17 @@ test('admin self-only shop persists ownership and applied cosmetics without publ
  await db.doc('users/u1').set({...user,isAdmin:false});
  await assert.rejects(buy('spirit-stones','admin-gold-buy-002'),{status:403});
 });
+
+test('public title lookup returns only legitimate equipped titles, not collection or private player data',async()=>{
+ const {db}=setup();
+ const title='qingyun-first-disciple';
+ await Store.playerRef(db,'u1').set({eventId:R.ID,collection:{[title]:{category:'title'}},selected:{title},earned:123});
+ await Store.playerRef(db,'u2').set({eventId:R.ID,collection:{},selected:{title}});
+ assert.deepEqual(await Admin.publicTitles(db,['u1','u2','missing','u1']),{titles:{u1:title,u2:null,missing:null}});
+ assert.equal((await Admin.publicAppearance(db,'u1')).selected.title,title);
+ assert.equal((await Admin.publicAppearance(db,'u2')).selected.title,null);
+ await assert.rejects(Admin.publicTitles(db,Array(51).fill('u1')),{status:400});
+ await assert.rejects(Admin.publicTitles(db,['bad/uid']),{status:400});
+ await Store.playerRef(db,'u1').set({selected:{}},{merge:true});
+ assert.equal((await Admin.publicTitles(db,['u1'])).titles.u1,null);
+});
