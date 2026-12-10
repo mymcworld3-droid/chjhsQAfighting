@@ -280,3 +280,41 @@ test('published celebration denies administrator reward writes, progress and liv
   for(let i=0;i<Store.SHARDS;i++) assert.equal((await Store.shardRef(db,i).get()).exists,false);
   assert.equal((await Store.auditRef(db).get()).exists,false);
 });
+
+test('native ancestral dungeon uses standard tactical charge/turn rules, separate room pointer, and atomic seal settlement',async()=>{
+ const {db}=setup(),now=Date.now(),config=R.draft({startDate:R.dateKey(now)});
+ const old=process.env.LAUNCH_CELEBRATION_ENABLED;process.env.LAUNCH_CELEBRATION_ENABLED='1';
+ try{
+  await Store.configRef(db).set({...config,publishedAt:config.startAt-1});
+  await equip(db,{...user,profile:{educationLevel:'國中一年級'},gameSettings:{sourceMode:'focused',focusedUnits:[{path:'數學/國中一年級/整數',sub_topics:[]}]}});
+  const selection={mode:'pve',activity:'launch-dungeon',stage:0,permanent:false,requestId:'native-launch-start-01'};
+  const room=await Tactical.start(db,'u1',selection,now);
+  assert.equal(room.weaponDungeon.id,'ancestral-hall');assert.equal(room.actors.length,3);
+  assert.equal(room.actors[0].stamina,2);assert.equal(room.actors.filter(a=>a.weaponDungeonLord).length,1);
+  assert.equal(room.actors.filter(a=>a.name==='祖庭劍靈').length,1);
+  assert.equal((await Tactical.start(db,'u1',selection,now)).id,room.id);
+  const cmd={roomId:room.id,revision:room.revision,type:'end',requestId:'native-launch-end-001'};
+  const next=await Tactical.command(db,'u1',cmd,now);
+  assert.equal(next.turn,2);assert.ok(next.actors[0].stamina<10);
+  assert.equal((await Tactical.command(db,'u1',cmd,now)).revision,next.revision);
+  assert.equal((await Tactical.state(db,'u1',now,'launch-dungeon')).id,room.id);
+  // A finished-room fixture isolates the transactional settlement from combat
+  // balance; the ordinary command and turn path above is independently real.
+  const finished=(await db.doc(Tactical.ROOMS+'/'+room.id).get()).data();
+  finished.status='finished';finished.winner='player';finished.finishReason='objective';
+  finished.actors.find(a=>a.weaponDungeonLord).hp=0;
+  await db.runTransaction(async tx=>{await Tactical.settle(tx,db,finished);tx.set(db.doc(Tactical.ROOMS+'/'+room.id),finished);});
+  assert.equal(finished.launchDungeonResult.seals,40);
+  const ledger=(await Store.playerRef(db,'u1').get()).data();
+  assert.equal(ledger.grants['trial/0'].amount,40);
+  await db.runTransaction(tx=>Tactical.settle(tx,db,finished));
+  assert.deepEqual((await Store.playerRef(db,'u1').get()).data(),ledger);
+  await db.doc('users/u1').set({...user,isAdmin:true});
+  await assert.rejects(Tactical.start(db,'u1',{...selection,requestId:'native-admin-start-01'},now),{status:403});
+  const before=(await Store.playerRef(db,'u1').get()).data();
+  const preview=(await Admin.administration(db,'u1',{action:'preview-battle',stage:0,permanent:false},now,env)).state;
+  assert.equal(preview.launchDungeon.preview,true);assert.equal(preview.actors.length,3);
+  assert.equal(preview.actors[0].stamina,2);
+  assert.deepEqual((await Store.playerRef(db,'u1').get()).data(),before);
+ }finally{if(old===undefined)delete process.env.LAUNCH_CELEBRATION_ENABLED;else process.env.LAUNCH_CELEBRATION_ENABLED=old;}
+});

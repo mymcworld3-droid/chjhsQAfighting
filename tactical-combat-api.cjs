@@ -685,8 +685,8 @@ async function startLaunchDungeon(db,uid,selection,now){
       if(prior.launchDungeon.stage!==stage||prior.launchDungeon.permanent!==permanent)throw error('挑戰識別碼已使用',409);
       return snapshot(prior,uid);
     }
-    if(prior?.status==='active'){
-      if(prior.launchDungeon.stage!==stage||prior.launchDungeon.permanent!==permanent)throw error('請先完成或離開進行中的祖庭挑戰',409);
+    if(prior?.status==='active'&&prior.launchDungeon?.permanent===permanent){
+      if(prior.launchDungeon.stage!==stage)throw error('請先完成或離開進行中的祖庭挑戰',409);
       return snapshot(prior,uid);
     }
     const catalog=exists(await tx.get(db.collection('gameConfig').doc('artifactCatalogV1')))||{};

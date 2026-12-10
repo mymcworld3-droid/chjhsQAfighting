@@ -323,62 +323,16 @@ function renderShop(state) {
 }
 
 function renderTrial(state) {
-  const root = $(TRIAL), run = null;
+  const root = $(TRIAL);
   const permanent = state.permanentUnlocked;
   const stages = permanent ? [[2,{name:'挑戰祖庭'}]] : state.trials.map((row,index)=>[index,row]);
   root.innerHTML = header('青雲祖庭',permanent?'home':'center',state,!permanent) +
     `<div class="launch-trial-poster launch-guardian-poster"><div><h3>${permanent?'常駐青雲祖庭':'開山試煉'}</h3>
     <p>${permanent?`有效通關 ${state.permanentWins} 次。首次取得青雲開山劍，每五次通關可取得一個升星複本。`:'金丹難度 · 自備武器 · 擊敗領主即可通關。免費挑戰，答題充能及戰鬥操作與武器副本相同；前三次勝利依序發放令印。'}</p></div>
     ${asset('guardian-portrait.webp','','祖庭劍靈・守山')}</div>
-    <div class="launch-stage-list">${stages.map(([index,row])=>button(run?.status==='active'&&run.stage===index?'繼續'+row.name:row.name,'start',index,
-      !preview&&!permanent&&index>0&&!state.trials[index-1].cleared?'disabled':'')).join('')}${run?.status==='active'?button('重新挑戰','restart',run.stage):''}</div>` +
+    <div class="launch-stage-list">${stages.map(([index,row])=>button(row.name,'start',index,
+      !preview&&!permanent&&index>0&&!state.trials[index-1].cleared?'disabled':'')).join('')}</div>` +
     '<p class="launch-rules">進入正式戰場；尚未完成的挑戰會自動續戰。</p>';
-  if (trialFocus) root.querySelector(`[data-launch="cell"][data-value="${trialFocus}"]`)?.focus({preventScroll:true});
-}
-
-function playGuardianStrike(before, after) {
-  const enemy = after?.actors.find(a=>a.boss);
-  if (!enemy?.boss || before.id!==after.id) return;
-  const attack = run => run.events.findLast(event=>event.type==='monster-attack'&&event.actor===enemy.uid);
-  const next = attack(after);
-  if (!next || next.id===attack(before)?.id) return;
-  clearTimeout(guardianTimer);
-  guardianStrike = after.id;
-  guardianTimer = setTimeout(()=>{
-    guardianStrike = null;
-    const sprite = $(TRIAL)?.querySelector('[data-boss-pose="attack"]');
-    if (sprite) sprite.dataset.bossPose = sprite.dataset.bossRestPose;
-  },420);
-}
-
-function battle(run) {
-  const [hero,...enemies] = run.actors, enemy=enemies.find(a=>a.boss)||enemies[0];
-  const restPose = ['boss-attack','attack'].includes(enemy.intent?.kind) ? 'windup' : 'idle';
-  const hasGuardian = enemy.boss && enemy.hp>0;
-  const sprite = hasGuardian ? `<div class="launch-sprites" aria-hidden="true"><div class="launch-guardian"
-    style="grid-area:${enemy.y+1} / ${enemy.x+1} / span ${enemy.footprint?.height||1} / span ${enemy.footprint?.width||1}"
-    data-boss-pose="${guardianStrike===run.id?'attack':restPose}" data-boss-rest-pose="${restPose}">
-    ${['idle','windup','attack'].map(pose=>asset(`guardian-${pose}.webp`,'','',pose)).join('')}</div></div>` : '';
-  const cast = run.events.findLast(event => event.actor===hero.uid && event.animation?.kind==='cast' && event.skill);
-  const cells = Array.from({length:run.width*run.height},(_,i)=>{
-    const x=i%run.width,y=Math.floor(i/run.width),same=p=>p.x===x&&p.y===y;
-    const onHero=same(hero), onEnemy=enemies.find(a=>a.hp>0&&x>=a.x&&y>=a.y&&x<a.x+(a.footprint?.width||1)&&y<a.y+(a.footprint?.height||1));
-    const rock=run.blocks.some(same), danger=enemies.some(a=>a.hp>0&&a.intent?.cells?.some(same));
-    const glint=cast?.animation?.cells?.some(same);
-    const text=onHero?'修士':onEnemy?(onEnemy.boss?'領主':'劍靈'):rock?'石障':'空地';
-    return button(text,'cell',x+','+y,`class="launch-tile${onHero?' is-player':''}${onEnemy?(onEnemy.boss?' is-guardian':' is-enemy'):''}${rock?' is-rock':''}${danger?' in-danger':''}${glint?' has-trail':''}${glint&&cast.skill==='qingyun-open-sky'?' is-long-trail':''}"
-       aria-label="${x+1} 欄 ${y+1} 列 ${text}${danger?' 敵方預警':''}" ${rock||run.status!=='active'?'disabled':''}`);
-  }).join('');
-  return `<section class="launch-battle" aria-label="${escape(run.name)}">
-    <p><strong>${escape(run.name)}</strong> · 回合 ${run.turn} · 體力 ${hero.stamina} / 10</p>
-    <p>${escape(run.hint)}${run.weapons?.length?' · '+run.weapons.map(w=>escape(w.name)+' Lv.'+w.level).join('／'):''}${preview?' · 試玩不記錄':''}</p>
-    <div class="launch-vitals"><span>${escape(hero.name)} ${metric(hero.hp,hero.maxHp)}</span>${enemies.map(a=>`<span>${escape(a.name)} ${metric(a.hp,a.maxHp)}</span>`).join('')}</div>
-    <div class="launch-board" style="--launch-cols:${run.width};--launch-rows:${run.height}">${cells}${sprite}</div>
-    ${run.status==='active'?`<div class="launch-action-list">${button('移動','arm','move',`aria-pressed="${armedAction==='move'}"`)}
-      ${run.skills.map(skill=>`<button type="button" class="launch-skill-action" data-launch="arm" data-value="${escape(skill.id)}"
-      title="${escape(skill.description)}" aria-pressed="${armedAction===skill.id}">${skill.id.startsWith('qingyun-')?asset(skill.id+'.webp'):''}<span>${escape(skill.name)} · ${fmt(skill.cost)}</span></button>`).join('')}
-      ${button('結束回合','end')}</div>`:`<p role="status">${run.won?(preview?'試玩通關・不記錄、不發獎勵':'試煉通關'):'試煉結束，可以重新挑戰'}</p>`}
-    <p class="launch-log">${escape(run.events.at(-1)?.text || '')}</p></section>`;
 }
 
 function renderAnnouncement(view) {
@@ -451,30 +405,6 @@ async function openPreview(phase) {
   } finally { working=false; }
 }
 
-function trialCommand(action,value) {
-  if (action==='end') { trialFocus=''; return {type:'end'}; }
-  trialFocus=value;
-  const [x,y]=value.split(',').map(Number);
-  return armedAction==='move'?{type:'move',x,y}:{type:'manual',skillId:armedAction,x,y};
-}
-
-async function performPreview(action,value,session) {
-  const { view } = session;
-  if (action==='buy') { message('管理員試玩不可兌換或領取獎勵。'); return; }
-  const reset=action==='start'||action==='restart';
-  if (!reset && (!['cell','end'].includes(action) || view.run?.status!=='active')) return;
-  const commands=reset?[]:[...session.commands,trialCommand(action,value)];
-  const stage=reset?Number(value):view.run.stage;
-  const { run } = await api('admin',{action:'preview-trial',stage,permanent:view.permanentUnlocked,commands});
-  if (preview!==session || getMainUser()?.uid!==session.uid) return;
-  if (reset) {
-    clearTimeout(guardianTimer); guardianStrike=null; trialFocus=''; armedAction='move';
-  } else if (currentId()===TRIAL) playGuardianStrike(view.run,run);
-  session.commands=commands; view.run=run;
-  // Only transient combat state changes; no task completion or simulated rewards.
-  render();
-}
-
 async function perform(action, value) {
   if (action==='preview-phase') { if (preview?.view.phase!==value) await openPreview(value); return; }
   if (action==='preview-close'||(action==='home'&&preview)) { const exit=preview?.origin||'page-home';preview=null;clearTimeout(guardianTimer);guardianStrike=null;show(exit);return; }
@@ -509,7 +439,7 @@ async function perform(action, value) {
   const uid = getMainUser()?.uid;
   working = true;
   try {
-    if (preview) { await performPreview(action,value,preview); return; }
+    if (preview) { message('管理員唯讀試玩，不可兌換或領取獎勵。'); return; }
     let response;
     if (action==='buy') {
       const item = state.products.find(product=>product.id===value);
@@ -520,14 +450,6 @@ async function perform(action, value) {
       receipt=null;
       if (response.balances?.gold!==undefined && window.getCurrentUserData?.()?.stats)
         window.getCurrentUserData().stats.gold=response.balances.gold;
-    } else if (action==='start'||action==='restart') {
-      if (action==='restart'&&!await confirm('捨棄目前戰局並重新挑戰？','重新挑戰','重新開始')) return;
-      response=await api('trial-start',{stage:Number(value),restart:action==='restart'});
-      trialFocus=''; armedAction='move';
-    } else if (['cell','end'].includes(action) && state.run?.status==='active') {
-      const before = state.run;
-      response=await api('trial-action',{runId:before.id,revision:before.revision,...trialCommand(action,value)});
-      if (getMainUser()?.uid===uid && currentId()===TRIAL) playGuardianStrike(before,response.run);
     }
     if (!response||getMainUser()?.uid!==uid) return;
     applyData(response);render();

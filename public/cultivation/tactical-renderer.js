@@ -45,7 +45,7 @@ const SEAL_FRAME_SIZE=128; // 4 columns: shield, hazard, rage, maze; 3 rows: int
 const GUARDIAN_ATLAS='/assets/shrines/guardian-atlas.webp';
 const GUARDIAN_FRAME_SIZE=160; // three columns: intact, damaged, collapsed
 const SOURCES={ground:'/assets/world-map/ai/ground-atlas.webp',props:'/assets/world-map/ai/props-atlas.webp',
-  monsters:'/assets/world-map/ai/creatures-atlas.webp',male:'/assets/world-map/players/player-male.webp',female:'/assets/world-map/players/player-female.webp'};
+  monsters:'/assets/world-map/ai/creatures-atlas.webp','ancestor-idle':'/assets/launch-celebration/guardian-idle.webp','ancestor-windup':'/assets/launch-celebration/guardian-windup.webp','ancestor-attack':'/assets/launch-celebration/guardian-attack.webp',male:'/assets/world-map/players/player-male.webp',female:'/assets/world-map/players/player-female.webp'};
 
 export class TacticalRenderer{
   constructor(canvas,onSelect,onActivity=()=>{},onInspect=()=>{},onSealPeek=()=>{},assetRoot=''){
@@ -290,6 +290,7 @@ export class TacticalRenderer{
   ensureCharacterSprites(state){
     const genders=new Set((state?.actors||[]).filter(a=>!a.bot)
       .map(a=>a.gender==='female'?'female':'male'));
+    if(state?.launchDungeon)for(const pose of ['idle','windup','attack'])genders.add('ancestor-'+pose);
     for(const id of genders){
       if(this.images[id]||this.destroyed)continue;
       const img=new Image();img.decoding='async';
@@ -1273,8 +1274,11 @@ export class TacticalRenderer{
       const readyCharge=!animating&&s.weaponDungeon?.id==='beast-wilds'&&a.bot&&a.intent?.kind==='attack'&&a.intent.shape==='charge';
       const crouch=readyCharge?.88:1;
       const size=cell*1.18*sizeFactor,sw=size*(a.scaleX||1)*pose.sx*(readyCharge?1.055:1),sh=size*(a.scaleY||1)*pose.sy*crouch;
-      const drawn=a.bot?this.sprite('monsters',a.species%5*128,Math.floor(a.species/5)*128,128,128,actorPx-sw/2,actorPy-sh*.7,sw,sh):
-        this.sprite(a.gender,0,0,112,112,actorPx-sw/2,actorPy-sh*.76,sw,sh);
+      const ancestralBoss=s.launchDungeon&&a.weaponDungeonLord;
+      const ancestralPose=activeScenes.some(scene=>scene.actor===a.uid&&['cast','attack','monster-attack'].includes(scene.kind))?'attack':a.intent?.kind==='attack'?'windup':'idle';
+      const ancestralArt=ancestralBoss?this.images['ancestor-'+ancestralPose]:null;
+      const drawn=(ancestralArt?.complete&&ancestralArt.naturalWidth?this.sprite('ancestor-'+ancestralPose,0,0,ancestralArt.naturalWidth,ancestralArt.naturalHeight,actorPx-sw/2,actorPy-sh*.7,sw,sh):false)|| (a.bot?this.sprite('monsters',a.species%5*128,Math.floor(a.species/5)*128,128,128,actorPx-sw/2,actorPy-sh*.7,sw,sh):
+        this.sprite(a.gender,0,0,112,112,actorPx-sw/2,actorPy-sh*.76,sw,sh));
       if(!drawn){c.fillStyle=enemy?'#c57a67':'#e5cc8a';c.beginPath();c.arc(actorPx,actorPy-cell*.12,cell*.24,0,Math.PI*2);c.fill();}
       if(a.shield){c.strokeStyle='#9adcf1';c.lineWidth=2;c.beginPath();c.arc(px,py-cell*.12,cell*.39,0,Math.PI*2);c.stroke();}
       if(a.guard){c.strokeStyle='#e3ca89a0';c.lineWidth=1.5;c.beginPath();c.arc(px,py-cell*.12,cell*.44,-Math.PI*.85,-Math.PI*.15);c.stroke();}

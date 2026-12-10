@@ -12,6 +12,7 @@ const hero='/assets/launch-celebration/hero-landscape.webp';
 const out=process.env.LAUNCH_SCREENSHOT_DIR||'artifacts/launch-celebration';
 const sizes=[[1180,820],[390,844],[820,1180],[1280,720],[320,568],[780,430]];
 async function main(){
+  process.env.LAUNCH_CELEBRATION_ENABLED='1';
   const now=Date.now(),config=Rules.draft({startDate:Rules.dateKey(now)}),env={LAUNCH_CELEBRATION_ENABLED:'1',NODE_ENV:'test'};
   // The published event uses the real rule engine; the test clock is isolated.
   const eventNow=config.startAt+1000;
@@ -19,6 +20,7 @@ async function main(){
   const f=await createFixture({productionHtml:true,
     assetDelay:async url=>{if(holdHero&&url===hero){heroRequested?.();await new Promise(resolve=>{const previous=releaseHero;releaseHero=()=>{previous?.();resolve();};});}},
     registerApi(app,{db,verifyToken}){
+      require('../tactical-combat-api.cjs')(app,{resolve:()=>({db}),verify:async req=>(await verifyToken(String(req.get('authorization')||'').replace(/^Bearer /,''))).uid});
       const opts={resolve:()=>({db,auth:{verifyIdToken:verifyToken}}),clock:()=>eventNow,env};
       for(const action of ['status','collection'])app.get('/api/launch-celebration/'+action,createHandler(action,opts));
       for(const action of ['admin','solo','redeem','appearance','profile','trial-start','trial-action'])app.post('/api/launch-celebration/'+action,createHandler(action,opts));
@@ -103,6 +105,7 @@ async function main(){
         await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-home-'+width+'x'+height+'.png'),animations:'disabled'});
       }
       await page.setViewportSize({width:1180,height:820});
+      const headerWasVisible=await frame.locator('.app-corner-header').isVisible();
       const entry=frame.locator('[data-launch-entry]');
       await entry.click();
       const center=frame.locator('#page-launch-celebration.active-page');
@@ -119,10 +122,53 @@ async function main(){
       if(uid==='u2')assert.ok(await shop.locator('[data-launch="buy"]').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>n.disabled)));
       await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-shop.png'),animations:'disabled'});
       await shop.getByRole('button',{name:'返回慶典',exact:true}).click();
+      await center.getByRole('button',{name:'開山試煉',exact:true}).click();
+      await center.getByRole('button',{name:'進入青雲祖庭'}).click();
+      const trial=frame.locator('#page-launch-trial.active-page');
+      const beforePlayer=(await f.db.doc('users/'+uid).get()).data();
+      const beforeManual=(await f.db.doc('tacticalManuals/'+uid).get()).data();
+      const beforePointer=(await f.db.doc('tacticalBattlePlayers/'+uid).get()).data();
+      await trial.getByRole('button',{name:'初次通關',exact:true}).click();
+      const battle=frame.locator('#tactical-combat:not([hidden])');
+      await battle.locator('canvas').waitFor({timeout:30000});
+      await battle.locator('[data-end]').waitFor();
+      // A real room uses the normal bestiary acknowledgement, not a fake UI.
+      for(let i=0;i<3;i++){
+        const ack=battle.locator('[data-intro-ack]');
+        if(!await ack.isVisible())break;
+        await ack.click();await page.waitForTimeout(250);
+      }
+      await battle.locator('[data-end]:enabled').waitFor({timeout:20000});
+      assert.match(await battle.locator('[data-actors]').innerText(),/祖庭領主.*祖庭劍靈/s);
+      assert.equal(await trial.locator('.launch-board').count(),0);
+      assert.equal(await battle.locator('[data-quiz]').isVisible(),true);
+      const pointer=(await f.db.doc('tacticalBattlePlayers/'+uid).get()).data();
+      if(uid==='u1'){
+        const roomId=pointer.roomIds['launch-dungeon'];
+        const before=(await f.db.doc('tacticalBattleRooms/'+roomId).get()).data();
+        assert.equal(before.actors.length,3);assert.equal(before.actors[0].stamina,2);
+        assert.deepEqual(before.actors[0].manualWeaponIds,['sword-wind','body-rock']);
+        await battle.locator('[data-end]').click();
+        await battle.locator('[data-turn]').filter({hasText:'第 2 回合'}).waitFor({timeout:20000});
+        const after=(await f.db.doc('tacticalBattleRooms/'+roomId).get()).data();
+        assert.equal(after.turn,2);assert.ok(after.actors[0].stamina<10);
+        assert.equal(pointer.roomIds['weapon-dungeon'],beforePointer?.roomIds?.['weapon-dungeon']);
+      }else{
+        await battle.locator('[data-quiz]:enabled').click();
+        await battle.locator('[data-end]:enabled').waitFor({timeout:20000});
+        await battle.locator('[data-end]').click();
+        await battle.locator('[data-turn]').filter({hasText:'第 2 回合'}).waitFor({timeout:20000});
+        assert.deepEqual((await f.db.doc('users/'+uid).get()).data(),beforePlayer);
+        assert.deepEqual((await f.db.doc('tacticalManuals/'+uid).get()).data(),beforeManual);
+        assert.deepEqual((await f.db.doc('tacticalBattlePlayers/'+uid).get()).data(),beforePointer);
+      }
+      await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-ancestral.png'),animations:'disabled'});
+      await battle.locator('[data-close]').click();
+      await trial.getByRole('button',{name:'返回慶典',exact:true}).click();
       await center.getByRole('button',{name:'返回宗門',exact:true}).click();
       await frame.locator('#page-home.active-page').waitFor();
       assert.equal(await frame.locator('#bottom-nav').isVisible(),true);
-      assert.equal(await frame.locator('.app-corner-header').isVisible(),true);
+      assert.equal(await frame.locator('.app-corner-header').isVisible(),headerWasVisible);
       assert.deepEqual(loads,[],'production asset responses');
       assert.deepEqual(errors,[],'uncaught production browser errors');
       if(uid==='u2')assert.equal((await Store.playerRef(f.db,uid).get()).exists,false,'admin preview must not create event progress');
