@@ -112,7 +112,10 @@ async function run(name, options = {}) {
       window.__launchWarmup.active===0,{},{timeout:45000});
     const warmed=await page.evaluate(()=>window.__launchWarmup);
     assert.equal(warmed.failed.length,0);
-    assert.equal(warmed.total,36);
+    const expectedArt=fs.readdirSync(path.join(sprites,'assets/launch-celebration'))
+      .filter(file=>/\.(webp|png)$/i.test(file)).map(file=>'/assets/launch-celebration/'+file);
+    expectedArt.push('/assets/items/gold.webp');
+    assert.deepEqual(warmed.ready.slice().sort(),expectedArt.sort());
     assert.equal(await page.locator('#page-home').isVisible(),true);
     for(const file of ['hero-landscape.webp','activity-login.webp','promo-seals.webp','shop-portrait.webp','shop-landscape.webp','skin-liuguang.webp','frame-first-light.png','community-stage-5.webp','ancestral-hall-board.webp','guardian-attack.webp','qingyun-open-sky.webp']){
       assert.ok(warmRequests.includes(file),'not preloaded: '+file);
