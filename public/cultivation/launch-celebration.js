@@ -78,6 +78,94 @@ const message = (text = '', error = false) => {
   else if (text && error) window.showToast?.(text);
 };
 
+
+/* Warm real event artwork after entering the signed-in home, independently of
+   reward/status requests. Two low-priority decoders prevent a burst of large
+   images from competing with login, questions or the battle renderer. */
+const ART_GROUPS = {
+  overview: ['hero-landscape.webp','seal-mark.webp', ...TABS.slice(1).map(([id])=>`activity-${id}.webp`),'promo-seals.webp'],
+  shop: ['shop-landscape.webp','shop-portrait.webp','founder-sword.webp','promo-collection.webp',
+    ...Object.values(ART).map(([file])=>file).filter(Boolean),'founder-sword-icon.webp','/assets/items/gold.webp'],
+  community: Array.from({length:5},(_,i)=>`community-stage-${i+1}.webp`),
+  trial: ['ancestral-hall-entry.webp','guardian-portrait.webp','ancestral-hall-board.webp',
+    'guardian-idle.webp','guardian-windup.webp','guardian-attack.webp',
+    'qingyun-cut-cloud.webp','qingyun-return-wind.webp','qingyun-open-sky.webp']
+};
+const artUrl = file => file.startsWith('/') ? file : ASSETS + file;
+const allArt = [...new Set(Object.values(ART_GROUPS).flat().map(artUrl))];
+const artLoaded = new Set(), artRunning = new Set(), artAttempts = new Map();
+const artFailed = new Set(), artRetryAt = new Map(), artPinned = new Map();
+const artCritical = new Set(ART_GROUPS.overview.slice(0,8).map(artUrl));
+let artQueue = [], artTimer = null;
+function artAllowed() {
+  if (!getMainUser()?.uid || document.visibilityState === 'hidden') return false;
+  const page = currentId();
+  if ([CENTER,SHOP,TRIAL].includes(page)) return true;
+  return page === 'page-home' && (state?.phase !== 'ended' || adminAccount());
+}
+function artProgress() {
+  window.dispatchEvent(new CustomEvent('xiuxian:launch-art-warmup',{detail:{
+    total:allArt.length, ready:[...artLoaded], failed:[...artFailed], pending:artQueue.length, active:artRunning.size
+  }}));
+}
+function warmArt(url) {
+  return new Promise(resolve=>{
+    const image = new Image();
+    let done=false;
+    const finish=ok=>{
+      if(done)return;
+      done=true;clearTimeout(timer);image.onload=image.onerror=null;
+      if(ok && artCritical.has(url)) artPinned.set(url,image);
+      if(!ok) image.removeAttribute('src');
+      resolve(ok);
+    };
+    const timer=setTimeout(()=>finish(false),8000);
+    image.decoding='async';image.loading='eager';image.fetchPriority='low';
+    const decode=()=>Promise.resolve().then(()=>image.decode?.()).then(()=>finish(image.naturalWidth>0),()=>finish(image.naturalWidth>0));
+    image.onload=decode;image.onerror=()=>finish(false);
+    image.src=url;
+    if(image.complete && image.naturalWidth>0) decode();
+  });
+}
+function scheduleArt(delay=80) {
+  if(artTimer!==null) return;
+  artTimer=setTimeout(()=>{artTimer=null;pumpArt();},delay);
+}
+function pumpArt() {
+  if(!artAllowed())return;
+  while(artRunning.size<2) {
+    const index=artQueue.findIndex(url=>!artRunning.has(url)&&!artLoaded.has(url)&&!artFailed.has(url)&&(artRetryAt.get(url)||0)<=Date.now());
+    if(index<0)break;
+    const [url]=artQueue.splice(index,1);
+    artRunning.add(url);artAttempts.set(url,(artAttempts.get(url)||0)+1);
+    void warmArt(url).then(ok=>{
+      artRunning.delete(url);
+      if(ok){artLoaded.add(url);artRetryAt.delete(url);}
+      else if(artAttempts.get(url)<2){artRetryAt.set(url,Date.now()+1500);artQueue.push(url);}
+      else artFailed.add(url);
+      artProgress();scheduleArt(30);
+    });
+  }
+  if(artQueue.length && artRunning.size===0) {
+    const next=Math.min(...artQueue.map(url=>artRetryAt.get(url)||Date.now()));
+    scheduleArt(Math.max(80,next-Date.now()));
+  }
+  artProgress();
+}
+function queueArt(group='overview',urgent=false) {
+  if(!artAllowed())return;
+  const preferred=ART_GROUPS[group]||ART_GROUPS.overview;
+  const ordered=group==='shop' && window.matchMedia?.('(orientation: portrait)')?.matches
+    ? ['shop-portrait.webp',...preferred] : preferred;
+  artQueue=[...new Set([...ordered.map(artUrl),...artQueue,...allArt])]
+    .filter(url=>!artLoaded.has(url)&&!artRunning.has(url)&&!artFailed.has(url));
+  // Only a user intent can accelerate the existing queue; never await images
+  // before navigation. Already loaded resources stay deduplicated.
+  if(urgent && artTimer!==null){clearTimeout(artTimer);artTimer=null;}
+  if(artQueue.length)scheduleArt(urgent?0:100);
+  artProgress();
+}
+
 function banner() {
   const entry = document.querySelector('[data-launch-entry]');
   if (entry) {
@@ -100,6 +188,7 @@ function applyData(data) {
   collection = data.collection || collection;
   selected = data.selected || selected;
   banner();
+  if (currentId()==='page-home') queueArt('overview');
   if (countdown) clearTimeout(countdown);
   const deadline = data.phase === 'earning' ? data.earnEnd : data.phase === 'exchange' ? data.shopEnd : null;
   if (deadline) countdown = setTimeout(() => void refresh(true), Math.max(1000, deadline - data.now + 100));
@@ -317,7 +406,7 @@ function render() {
   if (scroll) scroll.scrollTop = before;
 }
 function visitCenter() {
-  show(CENTER); render();
+  show(CENTER); queueArt('overview',true); render();
   requestAnimationFrame(() => { const main=document.querySelector('main'); if(main)main.scrollTop=centerScroll; });
 }
 async function confirm(message, title, label) {
@@ -346,7 +435,7 @@ async function openPreview(phase) {
     preview = { uid, view, commands: [], origin:exitPage };
     tab='overview'; category='all'; centerScroll=0; trialFocus=''; armedAction='move';
     clearTimeout(guardianTimer); guardianStrike=null;
-    show(phase==='ended'?TRIAL:CENTER); render();
+    show(phase==='ended'?TRIAL:CENTER); queueArt(phase==='ended'?'trial':'overview',true); render();
   } catch(error) {
     const status=adminRoot()?.querySelector('[data-launch-admin-status]');
     if (currentId()==='page-admin' && status) status.textContent=error.message;
@@ -388,10 +477,10 @@ async function perform(action, value) {
     return;
   }
   if (action==='center') { visitCenter(); return; }
-  if (action==='tab') { tab=value; render(); $(CENTER).querySelector('.launch-center-wrap [aria-pressed="true"]')?.focus({preventScroll:true}); return; }
+  if (action==='tab') { tab=value; queueArt(value==='community'?'community':value==='trial'?'trial':'overview',true); render(); $(CENTER).querySelector('.launch-center-wrap [aria-pressed="true"]')?.focus({preventScroll:true}); return; }
   if (action==='category') { category=value; render(); $(SHOP).querySelector('[data-launch="category"][aria-pressed="true"]')?.focus({preventScroll:true}); return; }
-  if (action==='shop') { centerScroll=document.querySelector('main')?.scrollTop||0; show(SHOP); render(); return; }
-  if (action==='trial-ui') { trialFocus=''; show(TRIAL); render(); return; }
+  if (action==='shop') { centerScroll=document.querySelector('main')?.scrollTop||0; show(SHOP); queueArt('shop',true); render(); return; }
+  if (action==='trial-ui') { trialFocus=''; show(TRIAL); queueArt('trial',true); render(); return; }
   if (preview && ['solo','meditation','path','weapon','trial','dungeon'].includes(action)) {
     message('唯讀試玩不會進入正式玩法或累計活動進度；可前往開山試煉自由挑戰。'); return;
   }
@@ -668,16 +757,39 @@ document.addEventListener('submit',event=>{
   if (!form) return;
   event.preventDefault();void adminSubmit(form.dataset.launchAdmin,form);
 });
-const onHome = force => void refresh(force).then(showBalanceOnHome);
+// Start on the real home without waiting for the status API, including admin
+// preview and a temporarily unavailable event server. Never run during login.
+const onHome = force => {
+  if(currentId()==='page-home')queueArt('overview');
+  void refresh(force).then(showBalanceOnHome);
+};
+function warmOnIntent(event) {
+  const target=event.target.closest?.('[data-launch-entry],[data-launch-permanent],[data-launch]');
+  if(!target)return;
+  const action=target.dataset.launch,value=target.dataset.value;
+  if(target.hasAttribute('data-launch-entry'))queueArt('overview',true);
+  else if(target.hasAttribute('data-launch-permanent')||action==='trial-ui'||(action==='tab'&&value==='trial'))queueArt('trial',true);
+  else if(action==='shop')queueArt('shop',true);
+  else if(action==='tab'&&value==='community')queueArt('community',true);
+}
+document.addEventListener('pointerover',warmOnIntent,{passive:true});
+document.addEventListener('focusin',warmOnIntent);
+document.addEventListener('pointerdown',warmOnIntent,{passive:true});
 window.addEventListener('xiuxian:user-data-ready',()=>onHome(false));
 window.addEventListener('xiuxian:sparring-auth-changed',()=>onHome(false));
 window.addEventListener('xiuxian:page-switched',event=>{
   const page=event.detail?.pageId;
   if (preview && ![CENTER,SHOP,TRIAL].includes(page)) preview=null;
   if (page==='page-home'||page==='page-gameplay') onHome(live(state));
+  if ([CENTER,SHOP,TRIAL].includes(page)) queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);
   if (page==='page-training') updateCollection();
   if (page==='page-admin'&&$('page-admin')?.dataset.adminArea==='launch') void loadAdmin();
 });
 window.addEventListener('xiuxian:admin-area',()=>{if($('page-admin')?.dataset.adminArea==='launch')void loadAdmin();});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&['page-home','page-gameplay',CENTER,SHOP,TRIAL].includes(currentId()))onHome(false);});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible')return;
+  const page=currentId();
+  if(['page-home','page-gameplay',CENTER,SHOP,TRIAL].includes(page))onHome(false);
+  if([CENTER,SHOP,TRIAL].includes(page))queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);
+});
 onHome(false);

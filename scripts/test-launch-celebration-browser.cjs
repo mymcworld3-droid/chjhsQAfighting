@@ -36,6 +36,7 @@ ${sections}
 <script>
 window.getCurrentUserData=()=>({uid:'${uid}',isAdmin:false,stats:{}});
 window.QADialogs={confirmAction:async()=>true};
+window.addEventListener('xiuxian:launch-art-warmup',event=>{window.__launchWarmup=event.detail;});
 window.switchToPage=id=>{
   document.querySelectorAll('.page-section').forEach(el=>{
     el.classList.toggle('active-page',el.id===id);el.classList.toggle('hidden',el.id!==id);
@@ -101,8 +102,21 @@ async function run(name, options = {}) {
       assert.ok(src?.endsWith('/'+file),css);
       await page.evaluate(async url=>{const img=new Image();img.src=url;await img.decode();},src);
     };
+    const warmRequests=[];
+    page.on('request',req=>{if(req.url().includes('/assets/launch-celebration/'))warmRequests.push(new URL(req.url()).pathname.split('/').at(-1));});
     await page.goto('http://127.0.0.1:'+server.address().port);
     await page.locator('[data-launch-entry][data-launch-phase=earning]').waitFor();
+    // All real event assets must be requested and decoded before entering.
+    await page.waitForFunction(()=>window.__launchWarmup?.total>0 &&
+      window.__launchWarmup.ready.length===window.__launchWarmup.total &&
+      window.__launchWarmup.active===0,{},{timeout:45000});
+    const warmed=await page.evaluate(()=>window.__launchWarmup);
+    assert.equal(warmed.failed.length,0);
+    assert.equal(warmed.total,36);
+    assert.equal(await page.locator('#page-home').isVisible(),true);
+    for(const file of ['hero-landscape.webp','activity-login.webp','promo-seals.webp','shop-portrait.webp','shop-landscape.webp','skin-liuguang.webp','frame-first-light.png','community-stage-5.webp','ancestral-hall-board.webp','guardian-attack.webp','qingyun-open-sky.webp']){
+      assert.ok(warmRequests.includes(file),'not preloaded: '+file);
+    }
     for(const viewport of [{width:320,height:568},{width:390,height:844},{width:699,height:900},{width:820,height:1180},{width:780,height:430},{width:1280,height:720}]){
       await page.setViewportSize(viewport);
       await page.waitForFunction(()=>{
@@ -334,6 +348,7 @@ async function run(name, options = {}) {
     await center.getByRole('button',{name:'返回宗門'}).click();
     await setAdmin(true);
     await page.reload();
+    await page.waitForFunction(()=>window.__launchWarmup?.ready.includes('/assets/launch-celebration/hero-landscape.webp'));
     await page.locator('[data-launch-entry]').click();
     await center.getByText('管理員預覽',{exact:true}).waitFor();
     assert.equal(await page.locator('#bottom-nav').isHidden(),true);
