@@ -315,13 +315,13 @@ body.ui-cleanup #page-home .home-spirit-stones[data-balance-loaded="false"]>stro
     grid-template-rows:none!important;gap:8px!important;align-items:center!important;
     padding:12px clamp(10px,3vw,16px)!important;
   }
-  body.ui-cleanup #page-home>.home-layout:has(.home-daily-progress>#quest-spotlight-slot[hidden]){
+  body.ui-cleanup #page-home:not([data-home-novice])>.home-layout:has(.home-daily-progress>#quest-spotlight-slot[hidden]){
     grid-template-areas:"realm realm realm" "left emblem right" "practice practice practice" "records records records" "learning learning learning"!important;
   }
-  body.ui-cleanup #page-home>.home-layout:has(#home-learning-slot:empty){
+  body.ui-cleanup #page-home:not([data-home-novice])>.home-layout:has(#home-learning-slot:empty){
     grid-template-areas:"realm realm realm" "left emblem right" "practice practice practice" "daily daily daily" "records records records"!important;
   }
-  body.ui-cleanup #page-home>.home-layout:has(.home-daily-progress>#quest-spotlight-slot[hidden]):has(#home-learning-slot:empty){
+  body.ui-cleanup #page-home:not([data-home-novice])>.home-layout:has(.home-daily-progress>#quest-spotlight-slot[hidden]):has(#home-learning-slot:empty){
     grid-template-areas:"realm realm realm" "left emblem right" "practice practice practice" "records records records"!important;
   }
   /* Only generic div wrappers flatten; real shortcut asides and buttons keep their semantics. */
@@ -576,3 +576,67 @@ body.ui-cleanup #page-home>.home-layout{position:relative;z-index:1}
 body.ui-cleanup #page-home .home-v2-backdrop-art{display:block;position:absolute;inset:0;pointer-events:none}
 body.ui-cleanup #page-home .home-v2-backdrop-art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 body.ui-cleanup #page-home>.home-v2-background::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(23,21,17,.76),transparent 62%),linear-gradient(90deg,rgba(23,21,17,.62),rgba(23,21,17,.14) 50%,rgba(23,21,17,.62))}
+
+/* The active first-answer guide owns this layout for the signed-in learner. */
+body.ui-cleanup #page-home[data-home-novice] {
+  --home-avatar-size:48px;
+  --home-realm-size:23px;
+  --home-profile-pad:12px;
+  --home-scene-size:clamp(150px,min(48vw,44dvh),380px);
+}
+body.ui-cleanup #page-home[data-home-novice] > .home-layout {
+  grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)!important;
+  grid-template-areas:"realm emblem shortcuts"!important;
+  align-items:start!important;
+}
+body.ui-cleanup #page-home[data-home-novice] :is(.home-daily-progress,.home-records,#home-learning-slot,.home-spirit-stones,#launch-home-title),
+body.ui-cleanup #page-home[data-home-novice] #xiuxian-panel :is(.xiuxian-kicker,.xiuxian-bar,.xiuxian-row:has(#xiuxian-next)),
+body.ui-cleanup #page-home[data-home-novice] #btn-home-start :is(.home-trial-label,.font-mono),
+body.ui-cleanup #page-home[data-home-novice] .home-disc-caption:not([data-home-stage-known]),
+body.ui-cleanup #page-home[data-home-novice]:not(:has(#home-novice-more[aria-expanded="true"])) :is(.home-shortcut-column,#btn-home-free-quiz,#home-novice-skip) {
+  display:none!important;
+}
+body.ui-cleanup #page-home[data-home-novice] #xiuxian-panel .xiuxian-identity {
+  flex-direction:row;text-align:left;padding-inline-end:0;
+}
+body.ui-cleanup #page-home[data-home-novice] .home-novice-tools:not([hidden]) {
+  display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;
+}
+body.ui-cleanup #page-home :is(.home-novice-tools,#home-novice-action-label)[hidden] {display:none!important}
+body.ui-cleanup #page-home .home-novice-tools button {
+  min-height:44px;padding:4px 8px;color:var(--home-v2-paper);
+  font-size:var(--qy-small,12px);text-shadow:0 1px 7px #171511;
+}
+body.ui-cleanup #page-home .home-novice-tools button:is(:hover,:focus-visible) {
+  color:var(--qy-jade);text-decoration:underline;
+}
+body.ui-cleanup #page-home[data-home-novice] .home-shortcut-column {
+  grid-area:shortcuts;display:flex;flex-wrap:wrap;justify-content:center;align-content:start;gap:6px;
+}
+body.ui-cleanup #page-home[data-home-novice] .home-wireframe-rail {display:contents}
+body.ui-cleanup #page-home[data-home-novice] .home-shortcut-column .home-wireframe-shortcut {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+  width:64px;height:58px;min-height:44px;padding:3px;
+  border:1px solid var(--qy-line);border-radius:var(--qy-radius-control);
+  background:var(--qy-surface)!important;font-size:12px;
+}
+body.ui-cleanup #page-home[data-home-novice] .home-wireframe-shortcut :is(i,.home-learning-star) {font-size:17px}
+body.ui-cleanup #page-home[data-home-novice] .home-wireframe-shortcut > span {margin:0}
+body.ui-cleanup #page-home[data-home-novice] .home-wireframe-shortcut :is(.home-action-art,.home-v2-activity-sub),
+body.ui-cleanup #page-home[data-home-novice] .home-wireframe-shortcut::before,
+body.ui-cleanup #page-home[data-home-novice] .home-wireframe-shortcut::after {display:none!important}
+@media(max-width:699px) {
+  body.ui-cleanup #page-home[data-home-novice] > .home-layout {
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"realm" "emblem" "practice" "shortcuts"!important;
+    justify-items:center;row-gap:8px!important;
+  }
+  body.ui-cleanup #page-home[data-home-novice] #xiuxian-panel {
+    width:min(100%,360px);display:grid;align-items:center;
+    grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 12px!important;
+  }
+  body.ui-cleanup #page-home[data-home-novice] #xiuxian-panel .xiuxian-identity {margin:0!important}
+  body.ui-cleanup #page-home[data-home-novice] #xiuxian-panel .xiuxian-row {margin:0!important}
+  body.ui-cleanup #page-home[data-home-novice] #xiuxian-panel .xiuxian-row .xiuxian-label {display:none}
+  body.ui-cleanup #page-home[data-home-novice] .home-practice {width:min(94%,360px)}
+}

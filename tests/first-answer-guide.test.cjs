@@ -58,13 +58,15 @@ function harness(initial = {}) {
     body: { append(node) { layer = node; } },
     addEventListener(name, callback) { listeners.set('doc:' + name, callback); }
   };
+  const progress = [];
   const window = {
+    dispatchEvent(event) { if(event.type==='qingyun:first-guide-progress')progress.push(event.detail.uid); },
     getCurrentUserData: () => ({ uid: owner }),
     addEventListener(name, callback) { listeners.set(name, callback); },
     showToast() { launched++; }
   };
   const ctx = vm.createContext({
-    document, window, localStorage: {
+    document, window, CustomEvent: class {constructor(type, {detail}) { this.type = type; this.detail = detail; }}, localStorage: {
       getItem: key => store.get(key) || null,
       setItem: (key, val) => store.set(key, val)
     },
@@ -73,7 +75,7 @@ function harness(initial = {}) {
   });
   vm.runInContext(read('cultivation/first-answer-guide.js'), ctx);
   return {
-    window, store, timers, scrolls, layer: () => layer, notices: () => launched,
+    window, store, timers, scrolls, progress, layer: () => layer, notices: () => launched,
     target:selector=>nodes.get(selector),
     setTarget(selector,shown=true){if(shown)nodes.set(selector,element(selector));else nodes.delete(selector);},
     page(value) { current = value; },
@@ -95,6 +97,16 @@ test('new accounts begin at the real trial entry, without submitting a demo ques
   assert.match(h.layer().querySelector('h2').textContent, /進入問道試煉/);
   h.block(true); h.tick(); assert.equal(h.layer(), null);
   h.block(false); h.tick(); assert.ok(h.layer());
+});
+test('skipping from the home page clears the active guide and notifies the same account', () => {
+  const h = harness();
+  h.window.scheduleFirstAnswerGuide('new-account', true);
+  h.window.skipFirstAnswerGuide('another-account');
+  assert.equal(h.window.firstAnswerGuideStep('new-account'), 0);
+  h.window.skipFirstAnswerGuide('new-account');
+  assert.equal(h.window.firstAnswerGuideStep('new-account'), -1);
+  assert.equal(JSON.parse(h.store.get(key('new-account'))).status, 'done');
+  assert.deepEqual(h.progress, ['new-account', 'new-account']);
 });
 test('battle onboarding proceeds through the first real victory, closing and verified skill equipment', () => {
   const h = harness(); h.window.scheduleFirstAnswerGuide('new-account', true);

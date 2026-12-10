@@ -33,12 +33,23 @@
   function read(uid) {
     try { return JSON.parse(localStorage.getItem(KEY + uid) || 'null'); } catch (_) { return null; }
   }
+  function notifyProgress(uid) {
+    window.dispatchEvent?.(new CustomEvent('qingyun:first-guide-progress', { detail:{uid} }));
+  }
   function persist(status) {
     if (!account) return;
     try { localStorage.setItem(KEY + account, JSON.stringify({ status, step, roomId, guidedAttacks, endTurnLearned })); } catch (_) {}
   }
   function hide() { layer?.remove(); layer = null; highlightedTarget = null; }
-  function cancel() { if (timer !== null) clearInterval(timer); timer = null; hide(); account = ''; roomId = ''; scrolledStep = -1; scrolledReturnTarget=null; guidedAttacks=0; endTurnLearned=false; moveSelected=false; weaponSelected=false; }
+  function cancel() {
+    const previousAccount=account;
+    if (timer !== null) clearInterval(timer);
+    timer = null;
+    hide();
+    account = ''; roomId = ''; scrolledStep = -1; scrolledReturnTarget=null;
+    guidedAttacks=0; endTurnLearned=false; moveSelected=false; weaponSelected=false;
+    if(previousAccount)notifyProgress(previousAccount);
+  }
   function finish() {
     if (account) persist('done');
     window.showToast?.('好了，接下來開始盡情修煉吧！');
@@ -57,6 +68,8 @@
   }
   function available() {
     if (blocked()) return false;
+    const home = document.querySelector('#page-home.active-page[data-home-novice]');
+    if (home && (step === 0 || step === 10)) return false;
     if (step === 0) return visible(document.querySelector('#page-home'));
     if (step === 2 || step === 3 || step === 4)
       return (visible(document.querySelector('#page-quiz')) &&
@@ -192,11 +205,13 @@
     if(!battleVisible&&previous?.status==='pending'&&nextStage>=2&&step<10)step=10;
     else if(resume&&!battleVisible&&step===9)step=10;
     persist('pending');
+    notifyProgress(account);
     timer = setInterval(tick, 160);
     tick();
   };
   window.cancelFirstAnswerGuide = cancel;
   window.refreshFirstAnswerGuide = tick;
+  window.skipFirstAnswerGuide = uid => { if (uid && uid === account) finish(); };
   window.firstAnswerGuideStep = uid => uid && uid === account ? step : -1;
   window.firstAnswerGuideMoveSelected = uid => uid === account && step === 5 && moveSelected;
   // A solo receipt authenticates the option multiset, not presentation order.
@@ -247,6 +262,7 @@
     moveSelected=false;weaponSelected=false;
     step++;
     persist('pending');
+    notifyProgress(account);
     hide();
     tick();
   });

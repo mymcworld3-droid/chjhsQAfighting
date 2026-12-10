@@ -685,7 +685,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="styles/xianxia-quiet.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup-pages.css?v=20261210-scope-share-room">
-    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261210-quiz-insight">
+    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261210-novice-home">
     <link rel="stylesheet" href="styles/learning-page.css?v=20261210-page-hierarchy">
     <link rel="stylesheet" href="styles/scene-art-shell.css?v=20261126-warm-ink-gold-v2">
     <link rel="stylesheet" href="styles/shared-controls.css?v=20261125-u08-controls-v1">
@@ -874,16 +874,21 @@ body.xianxia-theme main:has(#page-training.active-page),
                         <i class="fa-solid fa-scroll text-blue-400 text-lg group-hover:scale-110 transition-transform"></i>
                     </div>
                     <div class="flex flex-col items-start">
-                        <span class="font-sci text-sm font-bold text-white tracking-widest" data-i18n="btn_solo">問道試煉</span>
+                        <span class="home-trial-label font-sci text-sm font-bold text-white tracking-widest" data-i18n="btn_solo">問道試煉</span>
+                        <span id="home-novice-action-label" class="font-sci" hidden></span>
                         <span class="text-[9px] text-blue-300 font-mono">答題蓄力 · 走位獵妖</span>
                     </div>
                 </button>
                 <button id="btn-home-free-quiz" type="button" class="home-free-quiz" onclick="startFreeQuizFlow()">自由問道</button>
 
         </div>
+                <div class="home-novice-tools" hidden>
+                    <button id="home-novice-more" type="button" aria-expanded="false" aria-controls="home-shortcuts">更多功能</button>
+                    <button id="home-novice-skip" type="button">略過教學</button>
+                </div>
                 </section>
                 </div>
-                <div class="home-shortcut-column">
+                <div class="home-shortcut-column" id="home-shortcuts">
                     <output id="home-spirit-stones" class="home-spirit-stones" role="status" aria-label="目前靈石餘額" aria-live="polite" aria-atomic="true">
                         <img class="game-stone-icon" src="/assets/items/gold.webp" alt="" aria-hidden="true" width="22" height="22"><span>靈石</span><strong id="home-spirit-stones-count">—</strong>
                     </output>
@@ -1612,7 +1617,7 @@ body.xianxia-theme main:has(#page-training.active-page),
           // player's next destination; warming a whole game is never needed.
           const intent = event => {
             const element = event.target?.closest?.('#btn-home-start');
-            if (element) window.prefetchXiuxianContext('trial');
+            if (element) window.prefetchXiuxianContext(element.dataset.homeTrain === 'true' ? 'manuals' : 'trial');
           };
           document.addEventListener('pointerover', intent, { passive: true });
           document.addEventListener('focusin', intent);
@@ -1628,7 +1633,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="/styles/launch-celebration.css?v=22-living-festival">
     <link rel="stylesheet" href="/styles/wardrobe-page.css?v=20261210-compact-wardrobe">
     <link rel="stylesheet" href="/styles/quiz-insight.css?v=20261210-spirit-flame">
-    <script type="module" src="main.js?v=20261210-scope-share-room"></script>
+    <script type="module" src="main.js?v=20261210-novice-home"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>

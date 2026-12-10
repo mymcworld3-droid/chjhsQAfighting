@@ -163,9 +163,12 @@ function display(preview){
     : '問道試煉場地生態預覽圖片';
   if(name)name.textContent=preview.name;
   const kind=Ecology.KINDS[preview.kind];
-  if(stage)stage.textContent=preview.stage
-    ? '問道試煉 · 第 '+preview.stage+' 關'+(kind?' · '+kind:'')
-    : '進入試煉後顯示目前關卡';
+  if(stage){
+    stage.toggleAttribute('data-home-stage-known',Boolean(preview.stage));
+    stage.textContent=preview.stage
+      ? '問道試煉 · 第 '+preview.stage+' 關'+(kind?' · '+kind:'')
+      : '進入試煉後顯示目前關卡';
+  }
   renderPreviewImage(preview);
 }
 function refreshFromProgress(){
@@ -232,7 +235,29 @@ function updateDemonDomainEntry(){
   const hint=button.querySelector('small');if(hint)hint.textContent=locked?'金丹期解鎖':'踏入凶險之境';
   const icon=button.querySelector('i');if(icon)icon.className='fa-solid '+(locked?'fa-lock':'fa-fire');
 }
+function refreshNoviceHome(){
+  const root=$('page-home'),button=$('btn-home-start'),label=$('home-novice-action-label');
+  const more=$('home-novice-more'),tools=more?.parentElement;
+  if(!root||!button||!label||!tools)return;
+  const step=window.firstAnswerGuideStep?.(currentUid())??-1;
+  const novice=step>=0;
+  const training=step>=10;
+  if(novice)root.dataset.homeNovice=training?'training':'trial';
+  else {
+    delete root.dataset.homeNovice;
+    more.setAttribute('aria-expanded','false');
+  }
+  label.hidden=!novice;
+  tools.hidden=!novice;
+  if(training)button.dataset.homeTrain='true';
+  else delete button.dataset.homeTrain;
+  if(novice){
+    const text=training?(step>=13?'繼續武器修煉':'前往修煉・裝備武器'):(step===0?'開始問道':'繼續試煉');
+    if(label.textContent!==text)label.textContent=text;
+  }
+}
 function update(){
+  refreshNoviceHome();
   refreshRealmDecoration();updateDemonDomainEntry();
   refreshSpiritStones();
   refreshFromProgress();
@@ -280,6 +305,22 @@ function init(){
   window.addEventListener('realm-breakthrough',onConfirmedRealmBreakthrough);
   $('xiuxian-panel')?.addEventListener('animationend',event=>{
     if(event.animationName==='home-v2-upgrade')delete $('xiuxian-panel').dataset.homeV2Upgrade;
+  });
+  window.addEventListener('qingyun:first-guide-progress',refreshNoviceHome);
+  $('btn-home-start')?.addEventListener('click',event=>{
+    if(event.currentTarget.dataset.homeTrain!=='true')return;
+    event.stopImmediatePropagation();
+    const training=$('nav-training');
+    if(training&&!training.hidden&&!training.disabled&&!training.classList.contains('hidden'))training.click();
+    else window.showToast?.('修煉正在準備，請稍後再試。');
+  },true);
+  $('home-novice-more')?.addEventListener('click',event=>{
+    const button=event.currentTarget;
+    button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
+  });
+  $('home-novice-skip')?.addEventListener('click',()=>{
+    window.skipFirstAnswerGuide?.(currentUid());
+    $('btn-home-start')?.focus({preventScroll:true});
   });
   root.addEventListener('click',event=>{
     const button=event.target.closest?.('[data-home-action]');

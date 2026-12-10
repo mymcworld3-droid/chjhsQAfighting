@@ -152,7 +152,7 @@ test('portrait keeps full-width realm and existing supporting content after tria
   assert.match(portrait,/:has\(\.home-daily-progress>#quest-spotlight-slot\[hidden\]\):has\(#home-learning-slot:empty\)/);
   assert.doesNotMatch(css,/position:\s*fixed/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261210-quiz-insight/);
+  assert.match(html,/home-wireframe\.css\?v=20261210-novice-home/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -171,7 +171,7 @@ test('landscape follows approved unequal column proportions and the same seven s
   assert.match(css,/grid-template-columns:minmax\(0,26fr\) minmax\(0,44fr\) minmax\(0,30fr\)/);
   assert.match(css,/\.home-practice\{[\s\S]*?width:min\(100%,360px\)/);
   assert.match(css,/\.home-shortcut-column\{\s*grid-area:shortcuts;display:grid/);
-  const rail=html.match(/<div class="home-shortcut-column">([\s\S]*?)<\/div>/)?.[1];
+  const rail=html.match(/<div class="home-shortcut-column" id="home-shortcuts">([\s\S]*?)<\/div>/)?.[1];
   assert.ok(rail);
   assert.equal((rail.match(/data-home-action="/g)||[]).length,7);
 });
@@ -216,7 +216,7 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
   assert.match(css,/\.home-shortcut--wide\{[^}]*width:100%;[^}]*max-width:none;[^}]*flex-direction:row/s);
   assert.match(css,/\.home-wireframe-rail\{display:contents\}/);
-  assert.match(html,/home-wireframe\.css\?v=20261210-quiz-insight/);
+  assert.match(html,/home-wireframe\.css\?v=20261210-novice-home/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -281,7 +281,7 @@ test('stage 2 approved art and explicit boss markers do not change terrain or in
 });
 test('decoded portal art uses fallback and discards stale account decodes, without replacing labels',async()=>{
   let uid='a',pending=[];
-  const disc={dataset:{}},image={src:'',srcset:'',sizes:'',alt:''},name={},stage={};
+  const disc={dataset:{}},image={src:'',srcset:'',sizes:'',alt:''},name={},stage={toggleAttribute(_name,known){this.known=known;}};
   const nodes={'page-home':{classList:{contains:()=>true}},'home-trial-ecology-image':image,'home-trial-ecology-name':name,'home-trial-ecology-stage':stage};
   class FakeImage{decode(){return new Promise((resolve,reject)=>pending.push({resolve,reject,src:this.src}))}}
   const document={readyState:'loading',addEventListener(){},querySelector:()=>disc,getElementById:id=>nodes[id]};
@@ -296,7 +296,7 @@ test('decoded portal art uses fallback and discards stale account decodes, witho
   pending.shift().reject(Error('404'));await tick();
   assert.match(pending[0].src,/portal-bamboo-320\.webp$/);pending.shift().resolve();await tick();
   assert.equal(disc.dataset.imageState,'ready');assert.match(image.src,/portal-bamboo-320\.webp$/);
-  assert.equal(name.textContent,'雪地');assert.equal(stage.textContent,'問道試煉 · 第 8 關');
+  assert.equal(name.textContent,'雪地');assert.equal(stage.textContent,'問道試煉 · 第 8 關');assert.equal(stage.known,true);
   run("display(Ecology.resolveFromTerrain(2,'水庭',9,'boss'))");await tick();
   pending.shift().reject(Error('404'));await tick();pending.shift().reject(Error('404'));await tick();
   assert.equal(disc.dataset.imageState,'failed');assert.equal(disc.dataset.trialKind,'boss');
@@ -377,7 +377,7 @@ test('confirmed same-account realm increase animates once; first load, stale, hi
 test('home reconnect uses confirmed server snapshot; ignores old account and older stage without writes',async()=>{
   let uid='a',time=100000,player={uid:'a',stats:{gold:100},tacticalTrialV1:{seed:'seed-a',stage:4,layoutVersion:4}};
   const pending=[],requests=[];
-  const disc={dataset:{}},image={src:'',srcset:'',sizes:'',alt:''},name={},stage={};
+  const disc={dataset:{}},image={src:'',srcset:'',sizes:'',alt:''},name={},stage={toggleAttribute(_name,known){this.known=known;}};
   const nodes={'page-home':{dataset:{},classList:{contains:()=>true}},'home-trial-ecology-image':image,'home-trial-ecology-name':name,'home-trial-ecology-stage':stage};
   const doc={readyState:'loading',addEventListener(){},querySelector:()=>disc,getElementById:id=>nodes[id]};
   class FakeImage{decode(){return Promise.resolve()}}
