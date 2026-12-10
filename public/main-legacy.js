@@ -1245,6 +1245,14 @@ async function enterHomeWithStartupCloudCurtain() {
     // The early head preloader has a bounded deadline. The normal startup
     // curtain covers first-screen decoding without blocking login indefinitely.
     await window.QAHomeEntryArt?.ready;
+    // Prepare the account's known scene while the home is still hidden.
+    // The compact preloaded CSS fallback remains visible if decode is slow.
+    if(window.QAPrepareHomeScene){
+        let sceneTimer;
+        try{await Promise.race([window.QAPrepareHomeScene(),new Promise(resolve=>{sceneTimer=setTimeout(resolve,1600);})]);}
+        catch(_){/* Scene art cannot prevent login. */}
+        finally{clearTimeout(sceneTimer);}
+    }
     await playStartupCloudCurtain(() => {
         document.getElementById('bottom-nav')?.classList.remove('hidden');
         switchToPage('page-home');

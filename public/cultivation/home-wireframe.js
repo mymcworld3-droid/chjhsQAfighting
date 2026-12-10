@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);
 const Ecology=globalThis.QAHomeTrialEcology;
 const Tactical=globalThis.QATactical;
 let initialized=false,selectedUid='',loadedPreview=null,query=null,lastQueryAt=0;
-let previewImageKey='',previewImageRequest=0,previewImageFallback=false,previewAccountEpoch=0;
+let previewImageKey='',previewImageRequest=0,previewImageFallback=false,previewAccountEpoch=0,previewImagePending=null;
 
 function currentUid(){return getMainUser?.()?.uid||'';}
 function visible(){return $('page-home')?.classList.contains('active-page')===true;}
@@ -82,49 +82,73 @@ function onConfirmedRealmBreakthrough(event){
   const panel=$('xiuxian-panel');if(panel?.dataset)panel.dataset.homeV2Upgrade='true';
 }
 function clearPreviewImage(){
-  previewImageRequest++;previewAccountEpoch++;previewImageKey='';previewImageFallback=false;
+  previewImageRequest++;previewAccountEpoch++;previewImageKey='';previewImageFallback=false;previewImagePending=null;
   const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
-  if(disc)disc.dataset.imageState='loading';
+  if(disc){disc.dataset.imageState='loading';disc.dataset.ecology='preview';}
+}
+function decodeScene(url){
+  const absolute='/'+url.replace(/^\//,'');
+  if(window.QAHomeEntryArt?.has(absolute))return Promise.resolve();
+  // Some Safari versions can reject or stall decode() even after load.
+  // An actual loaded image is usable; a bounded timeout permits fallback.
+  return new Promise((resolve,reject)=>{
+    const loader=new Image();let done=false,timer;
+    const finish=ok=>{if(done)return;done=true;window.clearTimeout?.(timer);loader.onload=loader.onerror=null;ok?resolve():reject(Error('scene art unavailable'));};
+    loader.decoding='async';loader.fetchPriority='high';
+    loader.onload=()=>finish(loader.naturalWidth>0);
+    loader.onerror=()=>finish(false);
+    timer=window.setTimeout?.(()=>finish(loader.complete&&loader.naturalWidth>0),2200);
+    loader.src=url;
+    if(loader.complete&&loader.naturalWidth>0){finish(true);return;}
+    if(typeof loader.decode==='function')Promise.resolve().then(()=>loader.decode()).then(()=>finish(true),()=>{
+      if(loader.complete)finish(loader.naturalWidth>0);
+      else if(!window.setTimeout)finish(false);
+    });
+  });
 }
 function renderPreviewImage(preview,fallbackOnly=false){
   const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
   const image=$('home-trial-ecology-image');
-  if(!disc||!image||!visible())return;
-  const key=preview.image;
-  if(previewImageKey===key&&!fallbackOnly)return;
+  if(!disc||!image)return Promise.resolve();
+  const key=preview.image+'|'+compactArt();
+  if(previewImageKey===key&&!fallbackOnly)return previewImagePending||Promise.resolve();
   previewImageKey=key;previewImageFallback=fallbackOnly;
   const request=++previewImageRequest,uid=currentUid();
   disc.dataset.imageState='loading';
   const isCurrent=()=>request===previewImageRequest&&uid===currentUid();
-  const load=async scene=>{
-    const loader=new Image();
-    loader.decoding='async';
-    loader.fetchPriority='high';
-    loader.sizes=previewSizes;
-    loader.srcset=compactArt()?'':scene.smallImage+' 320w, '+scene.image+' 640w';
-    loader.src=scene.smallImage;
-    await loader.decode();
+  const commit=url=>{
     if(!isCurrent())return;
-    // The chosen responsive image is already decoded. No change in geometry.
-    image.sizes=previewSizes;
-    image.srcset=loader.srcset;
-    image.src=scene.smallImage;
+    // No responsive candidate reselection after decoding: the real element
+    // receives the exact URL that succeeded, not an independent srcset.
+    image.srcset='';image.sizes='';image.src=url;
     disc.dataset.imageState='ready';
   };
-  void (async()=>{
-    try{await load(fallbackOnly?Ecology.DEFAULT:preview);}
-    catch(_){
-      if(!isCurrent())return;
+  const task=(async()=>{
+    const scene=fallbackOnly?Ecology.DEFAULT:preview;
+    const candidates=[scene.smallImage,...(scene.smallImage!==Ecology.DEFAULT.smallImage?[Ecology.DEFAULT.smallImage]:[])];
+    for(const url of candidates){
       try{
-        if(fallbackOnly||preview.image===Ecology.DEFAULT.image)throw Error('preview art unavailable');
-        previewImageFallback=true;
-        await load(Ecology.DEFAULT);
-      }catch(_){
-        if(isCurrent())disc.dataset.imageState='failed';
-      }
+        await decodeScene(url);
+        if(!isCurrent())return;
+        previewImageFallback=url!==preview.smallImage;
+        commit(url);
+        // Upgrade only after showing a working compact image. A failed
+        // upgrade never clears the scene or blocks first paint.
+        if(!compactArt()&&!previewImageFallback&&scene.image!==url){
+          void decodeScene(scene.image).then(()=>commit(scene.image),()=>{});
+        }
+        return;
+      }catch(_){if(!isCurrent())return;}
     }
+    if(isCurrent()){disc.dataset.imageState='failed';previewImageKey='';}
   })();
+  previewImagePending=task;
+  return task;
 }
+window.QAPrepareHomeScene=async()=>{
+  refreshFromProgress();
+  await previewImagePending;
+};
 function display(preview){
   if(!preview)return;
   loadedPreview=preview;
@@ -297,9 +321,13 @@ function init(){
     const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
     const image=$('home-trial-ecology-image');
     if(disc&&disc.dataset.imageState==='ready'&&image?.complete&&!image.naturalWidth){
-      if(loadedPreview&&!previewImageFallback&&loadedPreview.image!==Ecology.DEFAULT.image){
+      // A late high-resolution image failure restores the already warmed
+      // compact artwork of the SAME scene before attempting a default.
+      if(loadedPreview&&!previewImageFallback&&!image.src.endsWith(loadedPreview.smallImage)){
+        image.srcset='';image.src=loadedPreview.smallImage;
+      }else if(loadedPreview&&!previewImageFallback&&loadedPreview.image!==Ecology.DEFAULT.image){
         renderPreviewImage(loadedPreview,true);
-      }else disc.dataset.imageState='failed';
+      }else{disc.dataset.imageState='failed';previewImageKey='';}
     }
   });
   const realmObserver=new MutationObserver(refreshRealmDecoration);

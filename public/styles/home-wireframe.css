@@ -564,3 +564,20 @@ body.ui-cleanup #page-home .home-spirit-stones[data-home-v2-long="true"]{max-wid
 body.ui-cleanup #page-home .home-spirit-stones[data-home-v2-long="true"]>strong{font-size:12px;max-width:100%}
 body.ui-cleanup #page-home .home-wireframe-shortcut:not(.home-shortcut--wide)>span{color:#EFE4CA}
 body.ui-cleanup #page-home .home-answer-bonus.is-awake{color:#E5CEA0}
+
+/* First-screen art: a compact scene exists behind the actual image at all
+   times, including WebKit decode failures and scene changes. */
+body.ui-cleanup #page-home .home-v2-scene-mask{
+  background-image:url('/assets/home-v2/portal-bamboo-320.webp');background-position:center;background-size:cover
+}
+body.ui-cleanup #page-home .home-realm-disc[data-ecology="water"] .home-v2-scene-mask{background-image:url('/assets/home-v2/portal-water-320.webp')}
+body.ui-cleanup #page-home .home-realm-disc[data-ecology="desert"] .home-v2-scene-mask{background-image:url('/assets/home-v2/portal-desert-320.webp')}
+body.ui-cleanup #page-home .home-realm-disc[data-ecology="snow"] .home-v2-scene-mask{background-image:url('/assets/home-v2/portal-snow-320.webp')}
+body.ui-cleanup #page-home .home-realm-disc[data-ecology="ruins"] .home-v2-scene-mask{background-image:url('/assets/home-v2/portal-ruins-320.webp')}
+body.ui-cleanup #page-home.active-page:not(.hidden)>.home-v2-background{
+  z-index:0;isolation:isolate
+}
+body.ui-cleanup #page-home>.home-layout{position:relative;z-index:1}
+body.ui-cleanup #page-home .home-v2-backdrop-art{display:block;position:absolute;inset:0;pointer-events:none}
+body.ui-cleanup #page-home .home-v2-backdrop-art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+body.ui-cleanup #page-home>.home-v2-background::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(23,21,17,.76),transparent 62%),linear-gradient(90deg,rgba(23,21,17,.62),rgba(23,21,17,.14) 50%,rgba(23,21,17,.62))}

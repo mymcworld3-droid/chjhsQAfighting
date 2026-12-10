@@ -68,7 +68,7 @@ async function main(){
         const observer=new MutationObserver(()=>{
           const home=document.querySelector('#page-home.active-page:not(.hidden)');
           if(!home||seen.first)return;
-          seen.first={images:[...home.querySelectorAll('.home-action-art')].map(img=>({src:img.getAttribute('src'),complete:img.complete,width:img.naturalWidth,decoded:window.QAHomeEntryArt?.has(img.getAttribute('src'))===true})),heroReady:window.QAHomeEntryArt?.has('/assets/launch-celebration/hero-landscape.webp')===true};
+          seen.first={images:[...home.querySelectorAll('.home-action-art')].map(img=>({src:img.getAttribute('src'),complete:img.complete,width:img.naturalWidth,decoded:window.QAHomeEntryArt?.has(img.getAttribute('src'))===true})),sceneReady:['bamboo','water','desert','snow','ruins'].every(id=>window.QAHomeEntryArt?.has('/assets/home-v2/portal-'+id+'-320.webp')===true),heroReady:window.QAHomeEntryArt?.has('/assets/launch-celebration/hero-landscape.webp')===true};
           observer.disconnect();
         });
         observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
@@ -89,6 +89,7 @@ async function main(){
       await frame.locator('body').evaluate(async body=>{await body.ownerDocument.fonts.ready;});
       const audit=await frame.locator('body').evaluate(body=>body.ownerDocument.defaultView.__productionHomeAudit);
       assert.equal(audit.first.heroReady,true,JSON.stringify(audit));
+      assert.equal(audit.first.sceneReady,true,JSON.stringify(audit));
       assert.equal(audit.first.images.length,4);
       assert.ok(audit.first.images.every(i=>i.complete&&i.width>0&&i.decoded),JSON.stringify(audit));
       for(const [width,height] of sizes){

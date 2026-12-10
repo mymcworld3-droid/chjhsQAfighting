@@ -149,7 +149,7 @@ test('portrait keeps full-width realm and existing supporting content after tria
   assert.match(portrait,/:has\(\.home-daily-progress>#quest-spotlight-slot\[hidden\]\):has\(#home-learning-slot:empty\)/);
   assert.doesNotMatch(css,/position:\s*fixed/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261204-responsive-home1/);
+  assert.match(html,/home-wireframe\.css\?v=20261210-scene-preload/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -303,16 +303,22 @@ test('decoded portal art uses fallback and discards stale account decodes, witho
   const tick=()=>new Promise(resolve=>setImmediate(resolve));
   run("display(Ecology.resolveFromTerrain(13,'沙地',3))");
   assert.equal(disc.dataset.imageState,'loading');assert.equal(name.textContent,'沙地');
-  const stale=pending.shift();uid='b';run("clearPreviewImage();display(Ecology.resolveFromTerrain(14,'雪地',8))");
+  await tick();const stale=pending.shift();uid='b';run("clearPreviewImage();display(Ecology.resolveFromTerrain(14,'雪地',8))");
   stale.resolve();await tick();assert.equal(image.src,'');
   pending.shift().reject(Error('404'));await tick();
   assert.match(pending[0].src,/portal-bamboo-320\.webp$/);pending.shift().resolve();await tick();
   assert.equal(disc.dataset.imageState,'ready');assert.match(image.src,/portal-bamboo-320\.webp$/);
   assert.equal(name.textContent,'雪地');assert.equal(stage.textContent,'問道試煉 · 第 8 關');
-  run("display(Ecology.resolveFromTerrain(2,'水庭',9,'boss'))");
+  run("display(Ecology.resolveFromTerrain(2,'水庭',9,'boss'))");await tick();
   pending.shift().reject(Error('404'));await tick();pending.shift().reject(Error('404'));await tick();
   assert.equal(disc.dataset.imageState,'failed');assert.equal(disc.dataset.trialKind,'boss');
   assert.equal(stage.textContent,'問道試煉 · 第 9 關 · 首領');
+  // The same scene can retry on reconnect instead of remaining blank forever.
+  run("display(Ecology.resolveFromTerrain(2,'水庭',9,'boss'))");await tick();
+  pending.shift().resolve();await tick();
+  assert.equal(disc.dataset.imageState,'ready');assert.match(image.src,/portal-water-320\.webp$/);
+  pending.shift().reject(Error('high resolution failed'));await tick();
+  assert.match(image.src,/portal-water-320\.webp$/);
 });
 
 test('eleven approved realm rings use the existing rank gate; unknown and account mismatch clear decoration',()=>{

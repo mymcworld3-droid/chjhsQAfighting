@@ -1,6 +1,6 @@
 // 核心登入模組必須優先且獨立載入。
 // Google 登入本身不被附加模組阻斷；登入後的遊戲則必須等所有修仙模組載入成功才開始。
-import './main-legacy.js?v=20261210-ancestral-preload-result';
+import './main-legacy.js?v=20261210-home-scene-preload';
 import './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './cultivation/dongtian-entry.js';
 // Presentation only: the existing route handlers retain ownership.
@@ -226,7 +226,7 @@ async function loadXiuxianFeaturesSafely() {
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261125-stone-reward-icon-v2`);
       } else if (modulePath === './cultivation/home-wireframe.js') {
-        loadedModule = await import(`${modulePath}?v=20261125-home-stones-grid-v5`);
+        loadedModule = await import(`${modulePath}?v=20261125-home-scene-preload-v6`);
       } else if (modulePath === './cultivation/manual-training-page.js') {
         loadedModule = await import(`${modulePath}?v=20261125-stone-price-art-v1`);
       } else {

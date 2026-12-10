@@ -128,7 +128,9 @@ async function run(name, options = {}) {
     const first=await page.evaluate(()=>window.__firstHomeArt);
     assert.equal(first.timedOut,false);
     assert.equal(first.ready.length,first.total);
-    assert.equal(first.total,12);
+    assert.equal(first.total,19);
+    for(const file of ['portal-bamboo-320.webp','portal-water-320.webp','portal-desert-320.webp','portal-snow-320.webp','portal-ruins-320.webp','portal-ring.svg'])
+      assert.ok(first.ready.includes('/assets/home-v2/'+file),file);
     const layers=page.locator('#page-home .home-action-art');
     assert.equal(await layers.count(),4);
     assert.deepEqual(await decodedFiles(layers),['action-meditation.webp','action-learning.webp','action-demon.webp','hero-landscape.webp']);

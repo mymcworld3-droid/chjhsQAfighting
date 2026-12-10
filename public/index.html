@@ -26,7 +26,12 @@
         '/assets/home-v2/action-meditation.webp','/assets/home-v2/action-learning.webp','/assets/home-v2/action-demon.webp'];
       const overview=['promo-seals','activity-login','activity-daily','activity-starter','activity-realm','activity-community','activity-trial']
         .map(id=>'/assets/launch-celebration/'+id+'.webp');
-      const urls=[...home,...overview], records=new Map(), pinned=new Map();
+      // All five compact portal scenes are small enough to warm once; the
+      // currently selected high-resolution scene is decoded separately.
+      const width=window.innerWidth, high=window.devicePixelRatio>=2;
+      const backdrop=width<700?(high?'sect-portrait.webp':'sect-portrait-540.webp'):width<=960?'sect-landscape-960.webp':'sect-landscape.webp';
+      const sceneArt=['portal-bamboo-320.webp','portal-water-320.webp','portal-desert-320.webp','portal-snow-320.webp','portal-ruins-320.webp','portal-ring.svg',backdrop].map(file=>'/assets/home-v2/'+file);
+      const urls=[...home,...sceneArt,...overview], records=new Map(), pinned=new Map();
       const queue=urls.slice();
       let finished=0;
       function warm(url){
@@ -36,7 +41,7 @@
             if(ok)pinned.set(url,im);else im.removeAttribute('src');
             finished++;resolve(ok);};
           const timer=setTimeout(()=>finish(false),4500);
-          im.decoding='async';im.fetchPriority=home.includes(url)?'high':'auto';
+          im.decoding='async';im.fetchPriority=home.includes(url)||sceneArt.includes(url)?'high':'auto';
           const decode=()=>Promise.resolve().then(()=>im.decode?.()).then(()=>finish(im.naturalWidth>0),()=>finish(im.naturalWidth>0));
           im.onload=decode;im.onerror=()=>finish(false);im.src=url;
           if(im.complete&&im.naturalWidth>0)decode();
@@ -680,7 +685,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="styles/xianxia-quiet.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup.css?v=20261125-u12-visual-tokens-v1">
     <link rel="stylesheet" href="styles/interface-cleanup-pages.css?v=20261203-shared-trial-frame">
-    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261204-responsive-home1">
+    <link rel="stylesheet" href="styles/home-wireframe.css?v=20261210-scene-preload">
     <link rel="stylesheet" href="styles/learning-page.css?v=20261115-vocabulary-starry-button-space">
     <link rel="stylesheet" href="styles/scene-art-shell.css?v=20261126-warm-ink-gold-v2">
     <link rel="stylesheet" href="styles/shared-controls.css?v=20261125-u08-controls-v1">
@@ -740,7 +745,12 @@ body.xianxia-theme main:has(#page-training.active-page),
 
         <div id="page-home" class="page-section hidden px-4 relative"><script>/* Home only: read the existing stage scale before loading art. */
 (function(){var h=document.getElementById('page-home');if(!h)return;try{var s=window.parent.QAGameStage.getState(),w=window.parent.innerWidth;if(s&&s.scale>0){h.style.setProperty('--home-v2-hit',Math.ceil(44/s.scale)+'px');h.dataset.homeV2Compact=String(s.mode==='landscape'&&(w<=899||s.scale<.58));h.dataset.homeV2Narrow=String(w<=899);}}catch(_){}})();</script>
-            <div class="home-v2-background" aria-hidden="true"><span class="home-v2-mist"></span></div>
+            <div class="home-v2-background" aria-hidden="true"><picture class="home-v2-backdrop-art">
+                <source media="(max-width:699px) and (min-resolution:2dppx)" srcset="/assets/home-v2/sect-portrait.webp">
+                <source media="(max-width:699px)" srcset="/assets/home-v2/sect-portrait-540.webp">
+                <source media="(max-width:960px)" srcset="/assets/home-v2/sect-landscape-960.webp">
+                <img src="/assets/home-v2/sect-landscape.webp" alt="" decoding="async" loading="eager">
+              </picture><span class="home-v2-mist"></span></div>
             <div class="xianxia-page-heading">
                 <div><div class="xianxia-eyebrow">青雲問道</div><h2>宗門</h2><p>今日修行，由此開始。</p></div>
 
@@ -847,7 +857,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                     <div class="home-realm-disc" data-ecology="preview" data-image-state="ready">
                         <div class="home-v2-scene-mask">
                         <img id="home-trial-ecology-image" data-home-v2-initial-art="bamboo" width="640" height="640"
-                             alt="問道試煉場地預覽" decoding="async" loading="eager" fetchpriority="high"><script>(function(){var h=document.getElementById('page-home'),im=document.getElementById('home-trial-ecology-image');if(!im)return;var compact=h.dataset.homeV2Compact==='true',portrait=window.innerWidth<window.innerHeight;var small='assets/home-v2/portal-bamboo-320.webp',large='assets/home-v2/portal-bamboo.webp';if(!compact){im.sizes=portrait?'220px':'360px';im.srcset=small+' 320w, '+large+' 640w';}im.src=small;})();</script>
+                             alt="問道試煉場地預覽" src="/assets/home-v2/portal-bamboo-320.webp" decoding="async" loading="eager" fetchpriority="high">
                         <span id="home-trial-ecology-name" class="home-ecology-name">問道試煉</span>
                         </div>
                         <span class="home-v2-portal-ring" aria-hidden="true"></span>
@@ -1600,7 +1610,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <script type="module" src="cultivation/in-app-select.js"></script>
     <script src="cultivation/answer-conclusion.js"></script>
     <link rel="stylesheet" href="/styles/launch-celebration.css?v=14-ancestral-tiers">
-    <script type="module" src="main.js?v=20261210-ancestral-tiers"></script>
+    <script type="module" src="main.js?v=20261210-home-scene-preload"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>
