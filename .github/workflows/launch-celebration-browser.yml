@@ -1,0 +1,32 @@
+name: Launch celebration browser acceptance
+on:
+  push:
+    branches: [Online, main]
+    paths:
+      - 'public/index.html'
+      - 'public/styles/home-wireframe.css'
+      - 'public/styles/launch-celebration.css'
+      - 'public/cultivation/launch-celebration.js'
+      - 'public/assets/launch-celebration/**'
+      - 'public/module-versions.json'
+      - 'launch-celebration-*.cjs'
+      - 'scripts/test-launch-celebration-browser.cjs'
+      - '.github/workflows/launch-celebration-browser.yml'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/test-launch-celebration-browser.cjs ${{ matrix.engine }}
