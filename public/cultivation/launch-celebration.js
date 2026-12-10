@@ -73,6 +73,8 @@ function syncTitles(){
   const now=Date.now(), missing=new Set();
   document.querySelectorAll('[data-launch-player-title]').forEach(node=>{
     const target=node.dataset.launchPlayerTitle;
+    const page=node.closest('.page-section');
+    if(page&&!page.classList.contains('active-page'))return;
     if(!uid||!/^[a-zA-Z0-9_-]{1,128}$/.test(target)){paintTitle(node,null);return;}
     if(target===uid){paintTitle(node,own);return;}
     const entry=remoteTitles.get(target);
@@ -553,6 +555,13 @@ async function openPreview(phase) {
 
 async function perform(action, value) {
   if(action==='wardrobe')return openWardrobe();
+  if(action==='wardrobe-tab'){
+    if(currentId()!==WARDROBE||appearanceBusy||!WARDROBE_GROUPS.some(([slot])=>slot===value))return;
+    wardrobeTab=value;
+    renderWardrobe();
+    $(WARDROBE).querySelector('[data-launch="wardrobe-tab"][aria-pressed="true"]')?.focus({preventScroll:true});
+    return;
+  }
   if(action==='wardrobe-store'){
     show('page-store');
     if(currentId()==='page-store')void window.loadStoreItems?.();
@@ -600,11 +609,8 @@ async function perform(action, value) {
       const item=view.products.find(p=>p.id===value);
       const slot=Object.keys(SKINS).find(type=>SKINS[type]===value)||(['title','frame','memento'].includes(item?.category)?item.category:'');
       if(!slot||!view.collection?.[value])return;
-      const data=await api('appearance',{slot,id:view.selected?.[slot]===value?null:value});
-      if(getMainUser()?.uid!==uid)return;
-      appearanceRevision++;acceptCollection(data,uid);
-      view.collection=collection;view.selected=selected;
-      window.dispatchEvent(new Event('xiuxian:celebration-appearance'));
+      const ok=await changeAppearance(slot,view.selected?.[slot]===value?null:value);
+      if(!ok||getMainUser()?.uid!==uid||currentId()!==SHOP)return;
       render();message('外觀已更新');return;
     }
     if (action==='buy') {
@@ -680,7 +686,7 @@ async function changeAppearance(slot, id) {
 }
 function skinControl(book) {
   const type=book?.weaponType,id=SKINS[type];
-  if(!id||!collection[id])return '';
+  if(!id||collectionOwner!==getMainUser()?.uid||!collection[id])return '';
   const equipped=selected[type]===id;
   const original=window.QAWeaponPresentation?.art(book.id,{appearance:false})||'';
   const tile=(value,name,art,active,limited)=>`<button type="button" class="launch-skin-tile" data-launch-slot="${type}" data-launch-skin="${value}" aria-pressed="${active}" ${active?'disabled':''}>
@@ -696,11 +702,13 @@ function skinControl(book) {
 }
 
 const WARDROBE_GROUPS=[['title','稱號'],['frame','頭像框'],['memento','紀念信物']];
+let wardrobeTab='title';
 function wardrobeMarkup(data){
   const owned=Object.entries(data.collection||{}).filter(([id])=>Object.hasOwn(NAME,id));
   const selected=data.selected||{};
   return `<section class="launch-profile-collection launch-wardrobe" data-launch-profile>
-    <header class="launch-wardrobe-head"><div><h3>幻化收藏</h3><p>已收藏的裝扮可隨時更換，不影響戰鬥屬性。</p></div><span>${owned.filter(([,row])=>WARDROBE_GROUPS.some(([slot])=>slot===row.category)).length} 件收藏</span></header>
+    <header class="launch-wardrobe-head"><h3>我的收藏</h3><span>${owned.filter(([,row])=>WARDROBE_GROUPS.some(([slot])=>slot===row.category)).length} 件</span></header>
+    <nav class="launch-wardrobe-tabs" aria-label="幻化分類">${WARDROBE_GROUPS.map(([slot,label])=>button(label,'wardrobe-tab',slot,`aria-pressed="${wardrobeTab===slot}"`)).join('')}</nav>
     ${WARDROBE_GROUPS.map(([slot,label])=>{
       const ids=owned.filter(([,row])=>row.category===slot).map(([id])=>id);
       const item=(id)=>{
@@ -710,7 +718,7 @@ function wardrobeMarkup(data){
           <span class="launch-wardrobe-art">${art}${active?'<span class="launch-wardrobe-check" aria-hidden="true">✓</span>':''}</span>
           <strong>${id?escape(NAME[id]):'不展示'}</strong><small>${active?'使用中':id?'已收藏':'預設'}</small></button>`;
       };
-      return `<section class="launch-wardrobe-group" data-wardrobe-group="${slot}"><h4>${label}</h4>${ids.length?`<div class="launch-wardrobe-grid" role="group" aria-label="${label}">${item('')}${ids.map(item).join('')}</div>`:'<p class="launch-wardrobe-empty">尚未取得收藏</p>'}</section>`;
+      return `<section class="launch-wardrobe-group" data-wardrobe-group="${slot}" aria-label="${label}" ${wardrobeTab===slot?'':'hidden'}>${ids.length?`<div class="launch-wardrobe-grid" role="group" aria-label="${label}">${item('')}${ids.map(item).join('')}</div>`:'<p class="launch-wardrobe-empty">尚未取得收藏</p>'}</section>`;
     }).join('')}
     </section>`;
 }
@@ -718,10 +726,10 @@ function paintProfileDecorations(root,data){
     root.querySelector('.launch-profile-title')?.remove();
     root.querySelector('.launch-profile-frame')?.remove();
     root.querySelector('.launch-profile-memento')?.remove();
-    if (data.selected?.title && NAME[data.selected.title]) {
+    if (TITLE_IDS.has(data.selected?.title)) {
       const title=data.selected.title;
       const label=document.createElement('p');label.className='launch-profile-title';
-      label.innerHTML=`${asset(...(ART[title]||[]))}<strong>${escape(NAME[title])}</strong>`;
+      label.innerHTML=titleMarkup(title);
       root.querySelector('.xpp-identity')?.prepend(label);
     }
     if(data.selected?.memento==='qingyun-founder-token'){
@@ -746,7 +754,7 @@ async function decorateProfile(root, uid, self, isCurrent) {
 let wardrobeSequence=0;
 function wardrobeHeader(){
   return `<header class="launch-bar">${button('返回宗門','wardrobe-home','','class="launch-back"')}
-    <div class="launch-title-lockup"><h2>幻化</h2><span>仙姿百相 · 珍藏隨身</span></div>
+    <div class="launch-title-lockup"><h2>幻化</h2><span>外觀與收藏</span></div>
     ${button('雲間坊市','wardrobe-store','','class="launch-wardrobe-store-link"')}</header>`;
 }
 function renderWardrobe(){
@@ -758,10 +766,10 @@ function renderWardrobe(){
   const data={collection,selected};
   root.innerHTML=wardrobeHeader()+`<div class="launch-wardrobe-layout">
     <section class="launch-wardrobe-preview" aria-label="目前幻化">
-      <span class="launch-wardrobe-kicker">目前幻化</span>
+      <span class="launch-wardrobe-kicker">目前裝扮</span>
       <div class="xpp-avatar"><img data-xpp-avatar alt="玩家頭像" ${avatar?'src="'+escape(avatar)+'"':'hidden'}><i class="fa-solid fa-user" ${avatar?'hidden':''} aria-hidden="true"></i></div>
       <div class="xpp-identity"><h2>${escape(name)}</h2></div>
-      <small>選擇收藏即可更換展示</small>
+      <small>裝扮不影響戰鬥屬性</small>
     </section>${wardrobeMarkup(data)}</div>`;
   const portrait=root.querySelector('[data-xpp-avatar]');
   portrait?.addEventListener('error',()=>{portrait.hidden=true;portrait.nextElementSibling.hidden=false;},{once:true});
@@ -770,7 +778,8 @@ function renderWardrobe(){
 async function openWardrobe(){
   const uid=getMainUser()?.uid,root=$(WARDROBE);
   if(!uid||!root)return;
-  const sequence=++wardrobeSequence;
+  const sequence=++wardrobeSequence,revision=appearanceRevision;
+  if(currentId()!==WARDROBE)wardrobeTab='title';
   show(WARDROBE);
   if(currentId()!==WARDROBE)return;
   const scroller=root.closest('main');
@@ -779,7 +788,7 @@ async function openWardrobe(){
   try{
     const data=await api('collection');
     if(sequence!==wardrobeSequence||getMainUser()?.uid!==uid||currentId()!==WARDROBE)return;
-    acceptCollection(data,uid);
+    if(revision===appearanceRevision)acceptCollection(data,uid);
     renderWardrobe();
   }catch(error){
     if(sequence!==wardrobeSequence||getMainUser()?.uid!==uid||currentId()!==WARDROBE)return;

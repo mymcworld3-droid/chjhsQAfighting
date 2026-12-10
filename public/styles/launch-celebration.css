@@ -144,11 +144,7 @@ body.ui-cleanup #page-home .celebration-entry>.home-wireframe-alert{background:#
 .launch-reveal strong{display:block;font:700 30px "Noto Serif TC",serif;color:#f0dca9}
 .launch-reveal form{display:flex;justify-content:center;gap:10px;margin-top:12px}
 @keyframes launch-reveal{from{opacity:.35;transform:scale(.88);filter:brightness(1.5)}to{opacity:1;transform:none;filter:none}}
-.xpp-identity .launch-profile-title{position:relative;display:grid;grid-template-areas:"title";align-items:center;justify-items:center;
-  width:max-content;max-width:100%;min-height:32px;color:#f4dfab;background:#1a3028;border-radius:5px;padding:2px 15px;text-align:center}
-.launch-profile-title>*{grid-area:title}
-.launch-profile-title img{width:100%;height:36px;object-fit:fill}
-.launch-profile-title strong{z-index:1;text-shadow:0 1px 3px #101b17}
+.xpp-identity .launch-profile-title{margin:0;max-width:100%;text-align:center}
 .xpp-avatar.launch-frame-holder,body.xianxia-theme .xpp-avatar.launch-frame-holder{overflow:visible;border-color:transparent}
 .launch-frame-holder>img[data-xpp-avatar]{border-radius:50%}
 .launch-profile-frame{position:absolute;inset:-5%;pointer-events:none;border:2px solid #dfc48c;border-radius:50%;box-shadow:0 0 5px #83ad91}
@@ -181,11 +177,6 @@ body.ui-cleanup #page-home .celebration-entry>.home-wireframe-alert{background:#
 .launch-wardrobe-default{color:#ad9b73;font-size:27px}
 .launch-wardrobe-group[data-wardrobe-group=title] .launch-wardrobe-art img{max-height:32px}
 .launch-wardrobe-empty{margin:0;color:#9e957e;font-size:12px}
-#page-settings .launch-wardrobe-entry{width:100%;min-height:58px;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;padding:9px 12px;border:1px solid #bca46c80;border-radius:8px;background:linear-gradient(115deg,#45382177,#231e17);color:#e9d0a0}
-.launch-wardrobe-entry>span:nth-child(2){display:grid;gap:3px}
-.launch-wardrobe-entry strong{font-size:14px}
-.launch-wardrobe-entry small{font-size:11px;color:#bcaf95}
-.launch-wardrobe-entry-mark{font-size:24px;text-align:center;color:#dfc181}
 @media(max-width:380px){.launch-wardrobe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #admin-launch-celebration input{max-width:100%;color:inherit;background:#182b24;border:1px solid #668673;padding:5px}
@@ -763,7 +754,24 @@ html body.ui-cleanup #page-home .celebration-entry>.home-action-art{
 #launch-home-title{display:block;max-width:100%;margin:0 auto 3px;text-align:center}
 #launch-home-title .launch-live-title>strong{font-size:13px}
 #launch-home-title .launch-live-title{grid-template-rows:auto 11px}
-.xpp-identity .launch-profile-title{display:grid;grid-template-areas:"name" "ornament";grid-template-rows:auto 13px;gap:1px;max-width:100%;padding:4px 8px;background:transparent;min-height:0}
-.xpp-identity .launch-profile-title>strong{grid-area:name;font-size:14px;line-height:1.3;color:#f5dda3;text-shadow:0 1px 3px #100f0a}
-.xpp-identity .launch-profile-title>img{grid-area:ornament;width:100%;max-width:150px;height:13px;object-fit:contain}
+.xpp-identity .launch-profile-title .launch-live-title{grid-template-rows:auto 16px}
+.xpp-identity .launch-profile-title .launch-live-title>strong{font-size:16px}
+.xpp-identity .launch-profile-title .launch-live-title>img{max-width:160px}
 @media(max-width:520px){#launch-header-title{max-width:68px}#launch-header-title .launch-live-title>strong{font-size:10px}#launch-home-title .launch-live-title>strong{font-size:11px}}
+
+/* A single identity per screen; compact text in high-density lists. */
+body:has(#page-home.active-page) #launch-header-title{display:none!important}
+.launch-named-player .launch-live-title{display:inline;line-height:1.25}
+.launch-named-player .launch-live-title>img{display:none}
+.launch-named-player .launch-live-title>strong{font-size:10px;color:#d8be84}
+#page-launch-wardrobe .launch-wardrobe-layout{grid-template-columns:minmax(200px,.72fr) minmax(0,1.5fr);align-items:start}
+#page-launch-wardrobe .launch-wardrobe-head{align-items:center}
+#page-launch-wardrobe .launch-wardrobe-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+#page-launch-wardrobe .launch-wardrobe-tabs>button{min-width:0;min-height:44px;padding:7px 4px;font-size:clamp(12px,1.6vw,16px);background:#242119;border-color:#6e5d3e;box-shadow:none;color:#c9b690}
+#page-launch-wardrobe .launch-wardrobe-tabs>button[aria-pressed=true]{background:#3d3322;border-color:#d5b779;color:#f3dba2;box-shadow:inset 0 -2px #d5b779}
+#page-launch-wardrobe .launch-wardrobe-group[hidden]{display:none!important}
+#page-launch-wardrobe .launch-wardrobe-group{border-top:0;margin-top:10px;padding-top:0}
+#page-launch-wardrobe .launch-wardrobe-item>.launch-wardrobe-art{height:clamp(64px,8vw,112px)}
+#page-launch-wardrobe .launch-wardrobe-preview{gap:10px}
+#page-launch-wardrobe .launch-wardrobe-empty{padding:22px 8px;text-align:center}
+@media(max-width:700px){#page-launch-wardrobe .launch-wardrobe-layout{grid-template-columns:minmax(0,1fr)}#page-launch-wardrobe .launch-wardrobe-item>.launch-wardrobe-art{height:72px}}
