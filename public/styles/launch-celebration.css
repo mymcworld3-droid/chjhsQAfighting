@@ -1,11 +1,15 @@
 .celebration-entry[hidden],[data-launch-permanent][hidden],.launch-page[hidden]{display:none!important}
-body.ui-cleanup #page-home .home-shortcut-column:has(.celebration-entry:not([hidden])){
-  grid-template-areas:"stones stones stones stones" "path rank quest store"
-    "meditation meditation meditation meditation" "learning learning learning learning" "demon demon demon demon" "launch launch launch launch";
-}
 .celebration-entry{grid-area:launch;position:relative;min-width:0;width:100%;height:clamp(100px,13vh,144px);
   text-align:left;padding:14px 18px;border:1px solid #9e895e;border-radius:8px;color:#f4ead2;
   background:linear-gradient(90deg,#12251ded,#14291b49),url('/assets/launch-celebration/entry-landscape.webp') center/cover,url('/assets/home-v2/portal-bamboo.webp') center/cover;}
+@media (min-width:700px){
+  body.ui-cleanup #page-home .home-shortcut-column>.celebration-entry{grid-area:auto;grid-column:1/-1;grid-row:-1}
+}
+@media (min-width:700px) and (orientation:portrait){
+  body.ui-cleanup #page-home>.home-layout:has(>.celebration-entry:not([hidden])){
+    grid-template-areas:"realm emblem shortcuts" "launch launch launch"!important;
+  }
+}
 .celebration-entry strong,.celebration-entry small{display:block}
 .celebration-entry strong{font:700 clamp(16px,2.2vw,24px)/1.2 "Noto Serif TC",serif}
 .celebration-entry small{color:#e0d0a6;margin-top:5px}

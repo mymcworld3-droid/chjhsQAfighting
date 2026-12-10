@@ -21,11 +21,15 @@ const env = { LAUNCH_CELEBRATION_ENABLED: '1', NODE_ENV: 'test' };
 
 const html = `<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="/styles/launch-celebration.css"><style>
+<link rel="stylesheet" href="/styles/home-wireframe.css"><link rel="stylesheet" href="/styles/launch-celebration.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#172b22;color:ivory}body .hidden{display:none!important}
 main{height:100vh;overflow:auto}button{background:none} [hidden]{display:none!important}
 </style><body class="ui-cleanup"><main>
-<section class="page-section active-page" id="page-home"><div class="home-shortcut-column">${entry}</div>
+<section class="page-section active-page" id="page-home"><div class="home-layout">
+ <div class="home-profile-column">宗門</div><div class="home-trial-column">問道試煉</div>
+ <div class="home-shortcut-column"><aside class="home-wireframe-rail is-left">
+ <button class="home-wireframe-shortcut" data-home-action="store">商店</button></aside><aside class="home-wireframe-rail is-right">
+ <button class="home-wireframe-shortcut" data-home-action="demon-domain">魔域</button></aside>${entry}</div></div>
 <button id="open-admin" onclick="switchToPage('page-admin')">管理</button></section>
 ${sections}
 <section id="page-admin" class="page-section hidden"><h2>管理後台</h2>
@@ -72,6 +76,19 @@ async function run(name, options = {}) {
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto('http://127.0.0.1:'+server.address().port);
+    await page.locator('[data-launch-entry]').waitFor();
+    for(const viewport of [{width:390,height:844},{width:820,height:1180},{width:780,height:430}]){
+      await page.setViewportSize(viewport);
+      await page.waitForFunction(({width,height})=>{
+        const entry=document.querySelector('[data-launch-entry]');
+        const home=entry.closest('.home-layout');
+        const demon=home.querySelector('[data-home-action=demon-domain]');
+        const available=(width<height?home:entry.parentElement).getBoundingClientRect();
+        const actual=entry.getBoundingClientRect();
+        return actual.top>=demon.getBoundingClientRect().bottom&&actual.width>=available.width-(width<height?48:2);
+      },viewport);
+    }
+    await page.setViewportSize({width:390,height:844});
     await page.locator('[data-launch-entry]').click();
     const center=page.locator('#page-launch-celebration');
     await center.getByRole('button',{name:'七日仙緣',exact:true}).first().click();

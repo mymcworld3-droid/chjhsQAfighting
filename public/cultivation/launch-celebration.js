@@ -64,7 +64,17 @@ const message = (text = '', error = false) => {
   else if (text && error) window.showToast?.(text);
 };
 
+const tabletPortrait=window.matchMedia('(min-width:700px) and (orientation:portrait)');
+function positionEntry() {
+  const entry=document.querySelector('[data-launch-entry]');
+  const home=$('page-home')?.querySelector('.home-layout');
+  const destination=tabletPortrait.matches?home:home?.querySelector('.home-shortcut-column');
+  if(entry&&destination&&entry.parentElement!==destination)destination.append(entry);
+}
+tabletPortrait.addEventListener('change',positionEntry);
+
 function banner() {
+  positionEntry();
   const entry = document.querySelector('[data-launch-entry]');
   if (entry) {
     entry.hidden = !live(state);
