@@ -298,6 +298,11 @@ test('native ancestral dungeon uses standard tactical charge/turn rules, separat
   assert.equal(next.turn,2);assert.ok(next.actors[0].stamina<10);
   assert.equal((await Tactical.command(db,'u1',cmd,now)).revision,next.revision);
   assert.equal((await Tactical.state(db,'u1',now,'launch-dungeon')).id,room.id);
+  const prepared=await Tactical.prepareQuestion(db,'u1',room.id,now);
+  const question=await Tactical.commitQuestion(db,'u1',prepared,{q:'1 + 2 = ?',correct:'3',wrong:['1','2','4'],exp:'1 + 2 = 3。',sub_topic:'整數'},now);
+  const charged=await Tactical.answer(db,'u1',{roomId:room.id,questionId:question.id,choice:question.opts.indexOf('3')},now);
+  assert.equal(charged.actors[0].stamina,Math.min(10,next.actors[0].stamina+4));
+  assert.equal(charged.actors[0].answered,next.actors[0].answered+1);
   // A finished-room fixture isolates the transactional settlement from combat
   // balance; the ordinary command and turn path above is independently real.
   const finished=(await db.doc(Tactical.ROOMS+'/'+room.id).get()).data();

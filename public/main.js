@@ -1,6 +1,6 @@
 // 核心登入模組必須優先且獨立載入。
 // Google 登入本身不被附加模組阻斷；登入後的遊戲則必須等所有修仙模組載入成功才開始。
-import './main-legacy.js?v=20261210-native-ancestral';
+import './main-legacy.js?v=20261210-native-ancestral-v2';
 import './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './cultivation/dongtian-entry.js';
 // Presentation only: the existing route handlers retain ownership.
@@ -20,7 +20,7 @@ void import('./cultivation/training-render-guard.js').catch(error => {
 void import('./cultivation/player-analytics-client.js?v=20261016-events1').catch(error => {
   console.warn('[Player Analytics] optional tracking module unavailable', error);
 });
-void import('./cultivation/launch-celebration.js?v=20261210-native-ancestral').catch(error => console.warn('[Launch celebration]', error));
+void import('./cultivation/launch-celebration.js?v=20261210-native-ancestral-v2').catch(error => console.warn('[Launch celebration]', error));
 void import('./cultivation/game-issue-report.js').catch(error => console.warn('[Game issue report]', error));
 void import('./cultivation/quiz-scope-exclusion.js?v=20261120-battle-scope-parity-v1').catch(error => console.warn('[Quiz scope exclusion]', error));
 void import('./cultivation/classroom.js').catch(error => {
@@ -114,7 +114,7 @@ let xiuxianFeatureLoadStarted = false;
 let xiuxianReadyTimer = null;
 let resolveXiuxianFeatureGate;
 const xiuxianFeatureGate = new Promise((resolve) => { resolveXiuxianFeatureGate = resolve; });
-const XIUXIAN_FEATURE_BUILD = '20261210-native-ancestral';
+const XIUXIAN_FEATURE_BUILD = '20261210-native-ancestral-v2';
 const BATTLE_FEATURE_BUILD = '20261022-ocean-balance1';
 
 // Optional and fail-closed: never delay login or the other feature modules.
@@ -222,7 +222,7 @@ async function loadXiuxianFeaturesSafely() {
       } else if (modulePath === './cultivation/friend-requests.js') {
         loadedModule = await import(`${modulePath}?v=20261202-d1-realtime-v1`);
       } else if (modulePath === './cultivation/tactical-combat.js') {
-        loadedModule = await import(`${modulePath}?v=20261210-native-ancestral`);
+        loadedModule = await import(`${modulePath}?v=20261210-native-ancestral-v2`);
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261125-stone-reward-icon-v2`);
       } else if (modulePath === './cultivation/home-wireframe.js') {

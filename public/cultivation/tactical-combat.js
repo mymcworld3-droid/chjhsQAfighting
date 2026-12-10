@@ -1693,7 +1693,7 @@ function dungeonSettlementMarkup({info,result,win,drop,weaponDrop,celebrateFresh
 }
 async function retryWeaponDungeon(){
   if(busy||state?.status!=='finished'||!state.weaponDungeon)return;
-  if(isLaunchDungeon()){await open('launch-dungeon',{...weaponDungeonSelection,reuseStartRequest:false});return;}
+  if(state.launchDungeon){await open('launch-dungeon',{...weaponDungeonSelection,reuseStartRequest:false});return;}
   const result=state.weaponDungeonResult;
   if(result?.tickets===0||!(result?.cleared===true||result?.cleared===false||state.rewarded?.includes(uid)&&state.winner!==myActor()?.team))return;
   const info=state.weaponDungeon;
@@ -1801,7 +1801,7 @@ function accept(next,serial){
   const oldQuestion=state?.question?.id;
   // UI-only: compare two server revisions from the SAME PvE room.
   // New rooms, repeated snapshots and older revisions must not replay XP.
-  const expDelta=isLaunchDungeon()?null:manualXpDelta(state,next,uid,Manuals);
+  const expDelta=next?.launchDungeon?null:manualXpDelta(state,next,uid,Manuals);
   const keepSelection=next?.quizRound&&next.id===state?.id&&next.actionRevision===state.actionRevision&&next.phase===state.phase&&next.turnUid===state.turnUid;
   const bossTransition=CombatImpact.phaseTransition(state,next);
   // A new stage may reuse the same room ID: never keep the previous stage's

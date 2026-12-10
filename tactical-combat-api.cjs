@@ -938,6 +938,13 @@ async function prepareQuestion(db,uid,id,now=Date.now(),requestedSlot=0){
   ]);
   let s=disarm(exists(roomSnap)),a=member(s,uid);
   const user=exists(userSnap);if(!user)throw error('玩家資料不存在',404);
+  if(s.launchDungeon){
+    await db.runTransaction(async tx=>{
+      const pointer=exists(await tx.get(db.collection(PLAYERS).doc(uid)));
+      if(currentRoomId(pointer,'launch-dungeon')!==s.id)throw error('祖庭場次已更新',409);
+      await require('./launch-celebration-store.cjs').nativeTrialAccess(tx,db,uid,s.launchDungeon.stage,s.launchDungeon.permanent,now);
+    });
+  }
   const study=StudyScope.snapshot(user),scopeKey=StudyScope.key(study);
   if(!study.level)throw error('請先設定修習年級');
   // Old questions from a previous selection must not be handed out. Clear
