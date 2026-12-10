@@ -144,7 +144,7 @@ async function run(name, options = {}) {
     assert.equal(warmed.failed.length,0);
     const expectedArt=fs.readdirSync(path.join(sprites,'assets/launch-celebration'))
       .filter(file=>/\.(webp|png)$/i.test(file)).map(file=>'/assets/launch-celebration/'+file);
-    expectedArt.push('/assets/items/gold.webp');
+    expectedArt.push('/assets/items/gold.webp','/assets/items/weapon-dungeon-ticket.webp');
     assert.deepEqual(warmed.ready.slice().sort(),expectedArt.sort());
     assert.equal(await page.locator('#page-home').isVisible(),true);
     for(const file of ['hero-landscape.webp','activity-login.webp','promo-seals.webp','shop-portrait.webp','shop-landscape.webp','skin-liuguang.webp','frame-first-light.png','community-stage-5.webp','ancestral-hall-board.webp','guardian-attack.webp','qingyun-open-sky.webp']){
@@ -232,6 +232,28 @@ async function run(name, options = {}) {
     await center.getByRole('button',{name:'前往開山寶閣'}).click();
     const shop=page.locator('#page-launch-shop');
     await checkBackground(shop.locator('.launch-shop-scene'),'shop-portrait.webp');
+    assert.equal(await shop.locator('.launch-vault-group').count(),4);
+    assert.equal(await shop.locator('.launch-treasure-feature').count(),1);
+    assert.equal(await shop.locator('.launch-vault-slot').count(),10);
+    assert.deepEqual(await decodedFiles(shop.locator('[data-item="weapon-dungeon-ticket"] img')),['weapon-dungeon-ticket.webp']);
+    for(const [width,height] of [[320,568],[390,844],[820,1180],[1180,820],[1280,720],[780,430]]){
+      await page.setViewportSize({width,height});
+      const layout=await shop.locator('.launch-vault').evaluate(el=>{
+        const main=el.closest('main'),grid=el.querySelector('[data-shelf=appearance] .launch-catalog'),feature=el.querySelector('.launch-treasure-feature');
+        return {overflow:main.scrollWidth-main.clientWidth,width:el.getBoundingClientRect().width,
+          columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+          feature:getComputedStyle(feature).gridTemplateColumns.split(' ').length,
+          slotsFit:Array.from(grid.children).every(slot=>slot.scrollWidth<=slot.clientWidth+1)};
+      });
+      assert.ok(layout.overflow<=1&&layout.slotsFit,JSON.stringify(layout));
+      assert.equal(layout.columns,width<=850?2:4);
+      assert.equal(layout.feature,width<=600?1:2);
+      if(width===390){await page.locator('main').evaluate(el=>el.scrollTop=0);await capture('shop-390');}
+    }
+    await shop.getByRole('button',{name:'武器外觀',exact:true}).click();
+    assert.equal(await shop.locator('.launch-vault-slot').count(),3);
+    assert.equal(await shop.locator('.launch-treasure-feature').count(),0);
+    await shop.getByRole('button',{name:'全部',exact:true}).click();
     await page.setViewportSize({width:1100,height:680});
     await checkBackground(shop.locator('.launch-shop-scene'),'shop-landscape.webp');
     await page.locator('main').evaluate(el=>el.scrollTop=0);await capture('shop-1100');
@@ -254,6 +276,8 @@ async function run(name, options = {}) {
     await shop.locator('[data-launch=buy]').click();
     await shop.getByText('兌換成功，獎勵已入帳。').waitFor();
     assert.match(await shop.innerText(),/已兌換/);
+    assert.equal(await shop.locator('.launch-vault-slot[data-shop-state="sold"]').count(),1);
+    assert.equal(await shop.locator('[data-launch=buy]').isDisabled(),true);
     assert.equal((await db.doc('launchCelebrationPlayers/'+uid).get()).data().spent,40);
     await page.evaluate(async owner=>{
       const profile=document.createElement('div');

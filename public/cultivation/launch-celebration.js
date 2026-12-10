@@ -36,7 +36,7 @@ const ART = {
   'qingyun-pioneer':['title-pioneer.webp',''],
   'qingyun-founder-token':['founder-token.webp',''],
   'spirit-stones':['','/assets/items/gold.webp'],
-  'weapon-dungeon-ticket':['','']
+  'weapon-dungeon-ticket':['','/assets/items/weapon-dungeon-ticket.webp']
 };
 const $ = id => document.getElementById(id);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -85,7 +85,7 @@ const message = (text = '', error = false) => {
 const ART_GROUPS = {
   overview: ['hero-landscape.webp','seal-mark.webp', ...TABS.slice(1).map(([id])=>`activity-${id}.webp`),'promo-seals.webp'],
   shop: ['shop-landscape.webp','shop-portrait.webp','founder-sword.webp','promo-collection.webp',
-    ...Object.values(ART).map(([file])=>file).filter(Boolean),'founder-sword-icon.webp','/assets/items/gold.webp'],
+    ...Object.values(ART).map(([file])=>file).filter(Boolean),'founder-sword-icon.webp','/assets/items/gold.webp','/assets/items/weapon-dungeon-ticket.webp'],
   community: Array.from({length:5},(_,i)=>`community-stage-${i+1}.webp`),
   trial: ['ancestral-hall-entry.webp','guardian-portrait.webp','ancestral-hall-board.webp',
     'guardian-idle.webp','guardian-windup.webp','guardian-attack.webp',
@@ -335,28 +335,53 @@ function renderCenter(state) {
   root.querySelector('.launch-center-wrap [aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 
+const SHOP_GROUPS = [
+  {id:'weapon',name:'鎮閣至寶',hint:'化神靈劍・開服首鑄',categories:['weapon']},
+  {id:'appearance',name:'霓裳珍藏',hint:'限定武器外觀與頭像框',categories:['skin','frame']},
+  {id:'keepsakes',name:'青雲紀藏',hint:'稱號與開山信物',categories:['title','memento']},
+  {id:'resource',name:'修行補給',hint:'靈石與副本券',categories:['resource']}
+];
+const SHOP_KIND = {weapon:'化神境',skin:'限定外觀',frame:'限定頭像框',title:'限定稱號',memento:'永久紀念',resource:'修行資源'};
 function productCard(item, state) {
   const remaining = item.limit - item.bought;
   const art = ART[item.id], weapon = item.category === 'weapon';
   const priceOK = state.balance >= item.price;
   const label = preview ? '僅供預覽' : remaining <= 0 ? (item.limit === 1 ? '已兌換' : '已達上限') : !item.eligible ? '資格未達' : !priceOK ? '令印不足' : weapon ? '兌換武器' : '兌換';
-  const subtitle = weapon ? '化神境 · 開服首鑄 · 可提前收藏' : item.requirement || ({skin:'限定武器外觀',frame:'特殊頭像框',title:'限定稱號',memento:'永久紀念信物',resource:'修行資源'})[item.category];
-  return `<article class="launch-product ${weapon?'launch-featured':''}">
-    ${art ? `<div class="launch-product-art${item.category==='title'?' launch-title-art':''}" data-item="${item.id}">${asset(...art, '', 'launch-art')}</div>` : ''}
-    <div><h3>${escape(item.name)}</h3><p>${escape(subtitle)}</p>
-      ${weapon ? '<p>基礎攻擊 +220 · 基礎生命 +100</p><a href="/skill-simulator.html?launch=1&amp;skill=qingyun-cut-cloud" target="_blank" rel="noopener">查看技能</a>' : ''}<small>剩餘 ${remaining} / ${item.limit}</small></div>
-    <div class="launch-buy">${seal(item.price)}${button(label,'buy',item.id,!preview&&remaining>0&&item.eligible&&priceOK?'class="launch-primary"':'disabled')}</div>
+  const available = !preview&&remaining>0&&item.eligible&&priceOK;
+  const status = remaining<=0 ? 'sold' : !item.eligible ? 'locked' : available ? 'available' : 'unavailable';
+  const artwork = art ? `<div class="launch-product-art${item.category==='title'?' launch-title-art':''}" data-item="${item.id}">${asset(...art, '', 'launch-art')}</div>` : '';
+  const purchase = `<div class="launch-buy">${seal(item.price)}${button(label,'buy',item.id,available?'class="launch-primary"':'disabled')}</div>`;
+  const limit = `<small class="launch-stock">剩餘 ${remaining} / ${item.limit}</small>`;
+  if (weapon) return `<article class="launch-product launch-featured launch-treasure-feature" data-shop-state="${status}">
+    <div class="launch-treasure-display"><div class="launch-treasure-halo" aria-hidden="true"></div>${artwork}<span class="launch-treasure-insignia">化神 · 首鑄</span></div>
+    <div class="launch-treasure-info"><span class="launch-treasure-kicker">開山至寶</span><h3>${escape(item.name)}</h3>
+      <p class="launch-treasure-lore">一劍開山，萬道歸宗。</p><p>開服首鑄 · 可提前收藏，化神境解鎖裝備</p>
+      <div class="launch-treasure-attributes"><span>攻擊 <b>+220</b></span><span>生命 <b>+100</b></span></div>
+      <div class="launch-treasure-meta">${limit}<a href="/skill-simulator.html?launch=1&amp;skill=qingyun-cut-cloud" target="_blank" rel="noopener">查看技能 ›</a></div>${purchase}
+    </div></article>`;
+  return `<article class="launch-product launch-vault-slot" data-shop-state="${status}" data-kind="${item.category}">
+    <div class="launch-vault-visual">${artwork}<span class="launch-vault-kind">${SHOP_KIND[item.category]}</span>
+      ${remaining<=0?'<span class="launch-vault-owned">已收藏／兌完</span>':''}</div>
+    <div class="launch-vault-description"><h3>${escape(item.name)}</h3>${item.requirement?`<p class="launch-vault-requirement">${escape(item.requirement)}</p>`:''}${limit}</div>${purchase}
   </article>`;
 }
 function renderShop(state) {
   const root = $(SHOP), filtered = state.products.filter(item => category==='all' || item.category===category ||
       category==='keepsakes' && ['title','memento'].includes(item.category) ||
       category==='affordable' && item.eligible && item.bought<item.limit && item.price<=state.balance);
-  root.innerHTML = header('開山寶閣','center',state) + `<div class="launch-shop-scene"><div><span>開服珍藏</span><h3>開山寶閣</h3><p>化神靈劍・限定外觀・修行資源</p></div></div>
+  const groups=SHOP_GROUPS.map(group=>({...group,items:filtered.filter(item=>group.categories.includes(item.category))})).filter(group=>group.items.length);
+  const owned=state.products.filter(item=>item.limit===1&&item.bought>=item.limit).length;
+  const collectible=state.products.filter(item=>item.limit===1).length;
+  root.innerHTML = header('開山寶閣','center',state) + `<div class="launch-vault">
+    <div class="launch-shop-scene"><div><span>青雲宗 · 藏寶之所</span><h3>開山寶閣</h3><p>聚令印，覓仙珍。</p></div><span class="launch-vault-collection">珍藏 ${owned} / ${collectible}</span></div>
+    ${tabs(CATEGORIES,category,'category','寶閣商品')}
+    <div class="launch-vault-shelves">${groups.length?groups.map(group=>`<section class="launch-vault-group" data-shelf="${group.id}">
+      <div class="launch-vault-shelf-title"><h4>${group.name}</h4><span>${group.hint}</span></div>
+      <div class="launch-catalog">${group.items.map(item=>productCard(item,state)).join('')}</div>
+      </section>`).join(''):'<p class="launch-vault-empty">這個分類目前沒有可用商品。</p>'}</div>
     <details class="launch-shelf-promo"><summary>限定收藏揭曉</summary><img src="${ASSETS}promo-collection.webp" loading="lazy" width="1600" height="900"
-      alt="開服紀念收藏：流光劍、鎮岳圖騰、青雲開山劍、逐星弓、紀念頭像框、紀念信物與開山令印"></details>` + tabs(CATEGORIES,category,'category','寶閣商品') +
-    `<div class="launch-catalog">${filtered.length?filtered.map(item=>productCard(item,state)).join(''):'<p>這個分類目前沒有可用商品。</p>'}</div>
-    <footer class="launch-rules">台灣時間 ${time(state.shopEnd)} 截止兌換，未使用的令印到期失效。</footer>`;
+      alt="開服紀念收藏：流光劍、鎮岳圖騰、青雲開山劍、逐星弓、紀念頭像框、紀念信物與開山令印"></details>
+    <footer class="launch-rules">台灣時間 ${time(state.shopEnd)} 截止兌換，未使用的令印到期失效。</footer></div>`;
 }
 
 function renderTrial(state) {

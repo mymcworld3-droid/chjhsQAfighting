@@ -501,3 +501,77 @@ html body.ui-cleanup #page-home .celebration-entry>.home-action-art{
   .launch-vein-personal-stats{gap:8px}
 }
 @media(prefers-reduced-motion:reduce){.launch-vein-aura{animation:none}.launch-vein-track>i{transition:none}}
+
+/* Opening treasury: the sword rests on a spirit array; the rest are actual vault slots. */
+#page-launch-shop .launch-vault{min-width:0;max-width:1440px;margin-inline:auto;display:grid;gap:12px}
+#page-launch-shop .launch-shop-scene{min-width:0;aspect-ratio:auto;min-height:clamp(116px,14vw,190px);max-height:none;grid-template-columns:minmax(0,1fr) auto;gap:8px;background-size:cover;background-position:center}
+#page-launch-shop .launch-shop-scene>div{max-width:none;min-width:0;position:relative;z-index:1}
+#page-launch-shop .launch-shop-scene .launch-vault-collection{align-self:end;position:relative;z-index:1;letter-spacing:.03em;white-space:nowrap;font-size:clamp(11px,1.4vw,15px);padding:6px 10px;border:1px solid #d7b77899;border-radius:4px;background:#0b252bdc;color:#ffe6a7}
+#page-launch-shop .launch-vault>.launch-tabs{width:100%;min-width:0;box-sizing:border-box;gap:6px;padding:4px 3px 7px;background:linear-gradient(90deg,#0b282d,#173e3c,#0b282d);border-block:1px solid #a68d5a}
+#page-launch-shop .launch-vault>.launch-tabs button{flex:1 0 auto;min-height:44px;padding:7px 12px}
+#page-launch-shop .launch-vault-shelves{display:grid;gap:16px;min-width:0}
+#page-launch-shop .launch-vault-group{min-width:0}
+#page-launch-shop .launch-vault-shelf-title{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding:0 2px 7px;border-bottom:1px solid #bba36a70}
+#page-launch-shop .launch-vault-shelf-title h4{font:700 clamp(20px,2.8vw,29px)/1.2 var(--launch-title-font);color:#f9e1ab;margin:0;letter-spacing:.1em}
+#page-launch-shop .launch-vault-shelf-title h4::before{content:"◆";font-size:.55em;margin-right:8px;vertical-align:middle;color:#ddbe7c}
+#page-launch-shop .launch-vault-shelf-title>span{font-size:12px;color:#c4d6cc}
+#page-launch-shop .launch-vault-group .launch-catalog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 0}
+#page-launch-shop .launch-vault-group[data-shelf=weapon] .launch-catalog{grid-template-columns:minmax(0,1fr)}
+#page-launch-shop .launch-treasure-feature{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(12px,3vw,44px);padding:clamp(12px,3vw,32px);min-height:300px;overflow:hidden;background:radial-gradient(ellipse at 24% 45%,#76ba8f44,transparent 45%),linear-gradient(90deg,#102d36bc,#0b2830f2 66%),url('/assets/launch-celebration/shop-landscape.webp') center/cover;border:1px solid #e8ca83;box-shadow:inset 0 0 0 4px #102c32,inset 0 0 0 5px #bca06680,0 6px 22px #061a1e}
+#page-launch-shop .launch-treasure-feature::before{content:"";position:absolute;inset:9px;border:1px solid #e5c38036;pointer-events:none}
+#page-launch-shop .launch-treasure-display{position:relative;isolation:isolate;min-width:0;display:grid;place-items:center;min-height:250px}
+#page-launch-shop .launch-treasure-display .launch-product-art{position:relative;width:100%;height:auto;min-height:0;max-width:440px;aspect-ratio:1;background:none}
+#page-launch-shop .launch-treasure-display .launch-art{width:100%;height:100%;min-height:0;max-height:400px;object-fit:contain;filter:drop-shadow(0 0 14px #c1f5cf77)}
+#page-launch-shop .launch-treasure-halo{position:absolute;inset:8% 8%;border:1px solid #c7d99266;border-radius:50%;background:radial-gradient(circle,#b8eab32b,transparent 70%);box-shadow:0 0 24px #93e1ad26,inset 0 0 23px #a9e6bc30;animation:launch-treasure-glow 6s ease-in-out infinite alternate;pointer-events:none}
+#page-launch-shop .launch-treasure-halo::after{content:"";position:absolute;inset:9%;border:1px dashed #d9c88790;border-radius:50%}
+@keyframes launch-treasure-glow{from{opacity:.55}to{opacity:1}}
+#page-launch-shop .launch-treasure-insignia{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 14px;color:#f4dca2;border:1px solid #c9ab6c;background:#0b262dde;border-radius:3px;font-size:12px;letter-spacing:.15em}
+#page-launch-shop .launch-treasure-info{min-width:0;display:grid;gap:9px;align-content:center}
+#page-launch-shop .launch-treasure-kicker{font-size:12px;letter-spacing:.2em;color:#ead19a}
+#page-launch-shop .launch-treasure-info h3{font-size:clamp(27px,4.5vw,54px);line-height:1.15;color:#ffeab5;text-shadow:0 2px 5px #06191e,0 0 12px #e5c67b55;margin:0}
+#page-launch-shop .launch-treasure-info p{font-size:13px;line-height:1.5;margin:0;color:#d6e5da}
+#page-launch-shop .launch-treasure-info .launch-treasure-lore{font:700 clamp(15px,2vw,21px)/1.3 var(--launch-title-font);color:#f3dba4}
+#page-launch-shop .launch-treasure-attributes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#page-launch-shop .launch-treasure-attributes span{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px;padding:8px;border:1px solid #bda66b70;background:#0a272bcc;color:#d4e0d5;font-size:13px}
+#page-launch-shop .launch-treasure-attributes b{color:#f8d991;font-size:clamp(17px,2.5vw,24px)}
+#page-launch-shop .launch-treasure-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#page-launch-shop .launch-treasure-meta a{color:#d8f0db;text-decoration:underline;text-underline-offset:4px;padding:5px 0}
+#page-launch-shop .launch-treasure-info .launch-buy{grid-column:auto;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid #b8a26880;padding-top:12px}
+#page-launch-shop .launch-treasure-info .launch-buy .launch-seals b{font-size:26px}
+#page-launch-shop .launch-treasure-info .launch-buy button{flex:1;min-width:100px;min-height:48px;font-size:17px}
+#page-launch-shop .launch-vault-slot{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:7px;position:relative;border:1px solid #ba9f6488;border-radius:7px;background:linear-gradient(145deg,#1b4845,#0c2a30 65%);box-shadow:inset 0 0 0 2px #a78c5424,0 4px 8px #041a1f66}
+#page-launch-shop .launch-vault-slot[data-shop-state=available]{border-color:#ddbd7a}
+#page-launch-shop .launch-vault-slot[data-shop-state=sold] .launch-vault-visual{filter:saturate(.65)}
+#page-launch-shop .launch-vault-visual{position:relative;display:grid;place-items:center;min-width:0;min-height:0;aspect-ratio:1;border:1px solid #c1a96a60;border-radius:4px;background:radial-gradient(ellipse at 50% 45%,#53967c55,transparent 70%),linear-gradient(135deg,#1e4945,#0c252d);overflow:hidden}
+#page-launch-shop .launch-vault-visual::before{content:"";position:absolute;inset:5px;border:1px solid #bba77536;pointer-events:none}
+#page-launch-shop .launch-vault-visual .launch-product-art{width:85%;height:85%;min-height:0;background:none;display:grid;place-items:center}
+#page-launch-shop .launch-vault-visual .launch-art{width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 4px 5px #061c23aa)}
+#page-launch-shop .launch-vault-visual .launch-title-art .launch-art{height:auto}
+#page-launch-shop .launch-vault-kind{position:absolute;top:5px;left:5px;padding:3px 5px;color:#f5e1b5;background:#10252bdf;border:1px solid #c9ae7166;border-radius:3px;font-size:10px;line-height:1.2}
+#page-launch-shop .launch-vault-owned{position:absolute;bottom:5px;right:5px;background:#0d2b2ae8;border:1px solid #99bf9a;color:#d1f0d1;padding:3px 5px;font-size:10px;border-radius:3px}
+#page-launch-shop .launch-vault-description{min-width:0;flex:1;display:grid;align-content:start;gap:4px;padding:1px 3px}
+#page-launch-shop .launch-vault-description h3{font-size:clamp(14px,1.9vw,21px);line-height:1.3;overflow-wrap:anywhere;color:#ffebbb;margin:0}
+#page-launch-shop .launch-vault-description p{font-size:11px;line-height:1.4;color:#d2dcd2;margin:0;overflow-wrap:anywhere}
+#page-launch-shop .launch-stock{font-size:12px;color:#b9d0c6}
+#page-launch-shop .launch-vault-slot .launch-buy{display:flex;flex-wrap:wrap;gap:5px;padding-top:6px;border-top:1px solid #a48e5a55;justify-content:space-between}
+#page-launch-shop .launch-vault-slot .launch-buy .launch-seals{gap:3px}
+#page-launch-shop .launch-vault-slot .launch-buy .launch-seals img{width:20px;height:20px}
+#page-launch-shop .launch-vault-slot .launch-buy .launch-seals small{font-size:10px}
+#page-launch-shop .launch-vault-slot .launch-buy button{flex:1;min-height:44px;padding:6px 8px;font-size:13px;white-space:normal}
+#page-launch-shop .launch-vault-empty{padding:24px;text-align:center;color:#d7d9c8;border:1px dashed #b79c67}
+#page-launch-shop .launch-shelf-promo{margin:0}
+#page-launch-shop .launch-rules{text-align:center;line-height:1.5}
+@media(max-width:850px){#page-launch-shop .launch-vault-group .launch-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  #page-launch-shop .launch-shop-scene{min-height:116px;padding:13px;background-position:center,center 45%}
+  #page-launch-shop .launch-treasure-feature{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0;padding:12px}
+  #page-launch-shop .launch-treasure-display{min-height:0;max-height:310px}
+  #page-launch-shop .launch-treasure-display .launch-product-art{max-width:280px}
+  #page-launch-shop .launch-treasure-halo{inset:7% 18%}
+  #page-launch-shop .launch-treasure-info{gap:7px}
+  #page-launch-shop .launch-vault-group .launch-catalog{gap:8px}
+  #page-launch-shop .launch-vault-slot .launch-buy{flex-direction:column;align-items:stretch}
+  #page-launch-shop .launch-vault-slot .launch-buy .launch-seals{justify-content:center}
+  #page-launch-shop .launch-vault-slot .launch-buy button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){#page-launch-shop .launch-treasure-halo{animation:none}}
