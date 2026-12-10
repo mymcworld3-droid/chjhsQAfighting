@@ -722,9 +722,9 @@ function wardrobeMarkup(data){
     }).join('')}
     </section>`;
 }
-function paintProfileDecorations(root,data){
+function paintProfileDecorations(root,data,{skipFrame=false}={}){
     root.querySelector('.launch-profile-title')?.remove();
-    root.querySelector('.launch-profile-frame')?.remove();
+    if(!skipFrame)root.querySelector('.launch-profile-frame')?.remove();
     root.querySelector('.launch-profile-memento')?.remove();
     if (TITLE_IDS.has(data.selected?.title)) {
       const title=data.selected.title;
@@ -737,17 +737,18 @@ function paintProfileDecorations(root,data){
       badge.innerHTML=`${asset('founder-token.webp','','')}<strong>青雲開山令</strong>`;
       root.querySelector('.xpp-identity')?.append(badge);
     }
+    if(skipFrame)return;
     const avatar=root.querySelector('[data-xpp-avatar]')?.parentElement;
     const hasFrame=data.selected?.frame===FRAME;
     avatar?.classList.toggle('launch-frame-holder',hasFrame);
     if(avatar&&hasFrame)avatar.insertAdjacentHTML('beforeend',`<span class="launch-profile-frame" aria-hidden="true">${asset('frame-first-light.png')}</span>`);
 
 }
-async function decorateProfile(root, uid, self, isCurrent) {
+async function decorateProfile(root, uid, self, isCurrent, supplied=null, options={}) {
   try{
-    const data=self?await api('collection'):await api('profile',{uid});
+    const data=supplied||(self?await api('collection'):await api('profile',{uid}));
     if(!isCurrent())return;
-    paintProfileDecorations(root,data);
+    paintProfileDecorations(root,data,options);
   }catch(_){/* Cosmetics cannot prevent viewing a profile. */}
 }
 

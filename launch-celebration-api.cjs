@@ -117,11 +117,31 @@ function publicTitle(row){
   const title=row?.selected?.title;
   return PUBLIC_TITLES.has(title)&&row?.collection?.[title]?.category==='title'?title:null;
 }
-async function publicAppearance(db, uid) {
+async function publicAppearance(db, uid, includeEquipment=false) {
   if (!validUid(uid)) throw R.fail('玩家資料無效', 400);
   const row=(await Store.playerRef(db, uid).get()).data();
   const { frame, memento } = row?.selected || {};
-  return { selected: { frame: frame || null, title: publicTitle(row), memento: memento===R.MEMENTO?memento:null } };
+  const selected={
+    frame:frame===R.FRAME&&row?.collection?.[frame]?.category==='frame'?frame:null,
+    title:publicTitle(row),
+    memento:memento===R.MEMENTO&&row?.collection?.[memento]?.category==='memento'?memento:null
+  };
+  if(!includeEquipment)return {selected};
+  const [player,manual]=await Promise.all([
+    db.collection('users').doc(uid).get(),db.collection('tacticalManuals').doc(uid).get()
+  ]);
+  if(!player.exists)throw R.fail('玩家資料不存在',404);
+  const M=require('./public/cultivation/manual-rules.js');
+  const state=M.weaponize(M.enforceLaunchRealm(manual.data(),player.data()?.stats));
+  const weapons=state.weaponIds.map(id=>{
+    const book=id&&M.BY_BOOK[id],record=id&&state.books[id];
+    if(!book||!record)return null;
+    const skin=R.SKINS[book.weaponType];
+    const applied=skin&&row?.selected?.[book.weaponType]===skin&&row?.collection?.[skin]?.category==='skin';
+    return {id:book.id,name:book.name,tierRealm:book.tierRealm,
+      level:M.levelForExp(record.exp),refinement:M.refinementFor(record),skin:applied?skin:null};
+  });
+  return {selected,weapons};
 }
 async function publicTitles(db,uids){
   if(!Array.isArray(uids)||uids.length<1||uids.length>50||!uids.every(validUid))throw R.fail('稱號查詢資料無效',400);
@@ -148,7 +168,7 @@ function createHandler(action, { resolve = () => playerRepository.resolve(), clo
       if (['trial-start','trial-action'].includes(action)) throw R.fail('開山試煉已更新，請重新進入正式戰場',410);
       const result = action === 'admin' ? await administration(db, identity.uid, input, now, env)
         : action === 'solo' ? await freeAnswer(db, identity.uid, input, now, env)
-        : action === 'profile' ? (Object.hasOwn(input,'uids')?await publicTitles(db,input.uids):await publicAppearance(db,input.uid))
+        : action === 'profile' ? (Object.hasOwn(input,'uids')?await publicTitles(db,input.uids):await publicAppearance(db,input.uid,input.includeEquipment===true))
         : await Store.transact(db, identity.uid, action, input, now, env);
       return res.json({ ok: true, ...result });
     } catch (error) {

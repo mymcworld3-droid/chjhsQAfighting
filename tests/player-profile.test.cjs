@@ -35,7 +35,7 @@ function profileModule() {
     Number, String, Math, Set, Object
   };
   vm.runInNewContext(read('public/cultivation/profile-avatar.js').replace(/^export /gm, ''), context);
-  vm.runInNewContext(source.slice(from,to)+'\nthis.profile={projectProfile,profileMarkup,safeImage};', context);
+  vm.runInNewContext(source.slice(from,to)+'\nthis.profile={projectProfile,profileMarkup,safeImage,safeFrame,weaponMarkup};', context);
   return context.profile;
 }
 
@@ -106,4 +106,18 @@ test('responsive dialog supports keyboard Escape, close button, loading and erro
   assert.match(style,/\.xpp-equipment\{display:grid/);
   assert.match(style,/@media\(max-width:500px\)/);
   assert.match(coreSource,/window\.getGoldenCorePublicDetails = function/);
+});
+
+test('equipped weapon slots show only supplied public weapons and a clear empty slot',()=>{
+ const {weaponMarkup,safeFrame,projectProfile,profileMarkup}=profileModule();
+ const result=weaponMarkup([{id:'sword-wind',name:'流風靈劍',tierRealm:'煉氣',level:20,refinement:2,skin:'qingyun-liuguang'},null]);
+ assert.match(result,/流風靈劍/);assert.match(result,/Lv\. 20/);assert.match(result,/2 星/);
+ assert.match(result,/skin-liuguang\.webp/);assert.match(result,/尚未裝備/);
+ assert.equal((result.match(/class="xpp-equip /g)||[]).length,2);
+ assert.equal(safeFrame('frame-gold'),'frame-gold');assert.equal(safeFrame('/assets/frame.png'),'/assets/frame.png');
+ assert.equal(safeFrame('javascript:alert(1)'),'');
+ const p=projectProfile('uid',{equipped:{frame:'frame-gold'}});
+ assert.equal(p.frame,'frame-gold');assert.match(profileMarkup(p),/目前裝備武器/);
+ assert.match(source,/includeEquipment:true/);
+ assert.match(source,/skipFrame:true/);
 });

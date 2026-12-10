@@ -388,3 +388,19 @@ test('public title lookup returns only legitimate equipped titles, not collectio
  await Store.playerRef(db,'u1').set({selected:{}},{merge:true});
  assert.equal((await Admin.publicTitles(db,['u1'])).titles.u1,null);
 });
+
+test('public profile equipment exposes only two owned equipped weapons and validated selected cosmetics',async()=>{
+ const {db}=setup(),title='qingyun-first-disciple',skin=R.SKINS.sword;
+ await equip(db);
+ await db.doc('tacticalManuals/u1').set({books:{'sword-wind':{exp:Manuals.totalExpForLevel(5),refinement:2},'sword-flight':{exp:500},'body-rock':{exp:100}},weaponIds:['sword-wind','body-rock']});
+ await Store.playerRef(db,'u1').set({collection:{[title]:{category:'title'},[skin]:{category:'skin'},[R.FRAME]:{category:'frame'}},selected:{title,sword:skin,frame:R.FRAME},earned:123});
+ const data=await Admin.publicAppearance(db,'u1',true);
+ assert.deepEqual(Object.keys(data).sort(),['selected','weapons']);
+ assert.equal(data.selected.frame,R.FRAME);assert.equal(data.selected.title,title);
+ assert.deepEqual(data.weapons.map(w=>w.id),['sword-wind','body-rock']);
+ assert.equal(data.weapons[0].level,5);assert.equal(data.weapons[0].refinement,2);assert.equal(data.weapons[0].skin,skin);
+ assert.equal(data.weapons[1].skin,null);assert.equal(Object.hasOwn(data.weapons[0],'exp'),false);
+ await db.doc('tacticalManuals/u1').set({books:{'sword-wind':{exp:0}},weaponIds:['sword-wind','body-rock']});
+ assert.equal((await Admin.publicAppearance(db,'u1',true)).weapons[1],null);
+ await assert.rejects(Admin.publicAppearance(db,'missing',true),{status:404});
+});
