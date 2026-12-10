@@ -627,3 +627,7 @@ html body.ui-cleanup #page-home .celebration-entry>.home-action-art{
  .launch-trial-command{grid-template-columns:minmax(0,1fr)}
  .launch-trial-command>button{width:100%}
 }
+
+#page-launch-shop .launch-vault-slot .launch-shop-apply{width:100%;min-height:44px;border-color:#9cc5a8;color:#cfeacf}
+.launch-profile-memento{display:flex;align-items:center;justify-content:center;gap:6px;margin:5px 0;color:#e6ca8a;font-size:12px}
+.launch-profile-memento img{width:30px;height:30px;object-fit:contain}

@@ -184,7 +184,7 @@ function banner() {
     const src=ASSETS+(state?.phase==='exchange'?'promo-seals.webp':'hero-landscape.webp');
     if(art && art.getAttribute('src')!==src) art.src=src;
     entry.querySelector('b').hidden = adminAccount() || !(live(state) && state.balance > 0);
-    entry.querySelector('small').textContent = adminAccount() ? '管理員試玩・無獎勵' : state?.phase === 'exchange' ? '開山寶閣兌換中'
+    entry.querySelector('small').textContent = adminAccount() ? '管理員試玩・專用兌換' : state?.phase === 'exchange' ? '開山寶閣兌換中'
       : state?.phase === 'earning' ? '限定武器・外觀' : state?.phase === 'inactive' ? '尚未開放・查看慶典' : '查看慶典';
   }
   const permanent = document.querySelector('[data-launch-permanent]');
@@ -236,12 +236,12 @@ async function refresh(force = false) {
 function header(title, back, state, balance = true) {
   const exitLabel = preview?.origin === 'page-admin' ? '返回慶典營運' : '返回宗門';
   const previewBar = preview ? `<aside class="launch-preview-bar"><strong>管理員預覽</strong>
-    <span>唯讀試玩 · 不計進度、不發獎勵</span>${back==='center'?button(exitLabel,'preview-close'):''}
+    <span>戰鬥試玩不計進度 · 寶閣可使用管理員專用額度</span>${back==='center'?button(exitLabel,'preview-close'):''}
     ${tabs(PREVIEW_PHASES,state.phase,'preview-phase','預覽階段')}</aside>` : '';
   const subtitle = title==='青雲慶典' ? '青雲初啟・萬道爭鳴' : title==='開山寶閣' ? '開山令印・限定珍藏' : '開山之試・以劍證道';
   const backLabel = back === 'center' ? '返回慶典' : exitLabel;
   return `<header class="launch-bar">${button(backLabel,back,'',`class="launch-back" aria-label="${backLabel}"`)}
-    <div class="launch-title-lockup"><h2>${title}</h2><span>${subtitle}</span></div>${balance && !preview ? seal(state.balance) : ''}</header>
+    <div class="launch-title-lockup"><h2>${title}</h2><span>${subtitle}</span></div>${balance && (!preview || title==='開山寶閣') ? seal(state.balance) : ''}</header>
     ${previewBar}<p class="launch-message" role="status" aria-live="polite" data-launch-message></p>`;
 }
 function rows(items) {
@@ -344,12 +344,16 @@ function productCard(item, state) {
   const remaining = item.limit - item.bought;
   const art = ART[item.id], weapon = item.category === 'weapon';
   const priceOK = state.balance >= item.price;
-  const label = preview ? '僅供預覽' : remaining <= 0 ? (item.limit === 1 ? '已兌換' : '已達上限') : !item.eligible ? '資格未達' : !priceOK ? '令印不足' : weapon ? '兌換武器' : '兌換';
-  const available = !preview&&remaining>0&&item.eligible&&priceOK;
+  const label = remaining <= 0 ? (item.limit === 1 ? '已兌換' : '已達上限') : !item.eligible ? '資格未達' : !priceOK ? '令印不足' : weapon ? '兌換武器' : '兌換';
+  const available = remaining>0&&item.eligible&&priceOK;
   const status = remaining<=0 ? 'sold' : !item.eligible ? 'locked' : available ? 'available' : 'unavailable';
   const artwork = art ? `<div class="launch-product-art${item.category==='title'?' launch-title-art':''}" data-item="${item.id}">${asset(...art, '', 'launch-art')}</div>` : '';
   const purchase = `<div class="launch-buy">${seal(item.price)}${button(label,'buy',item.id,available?'class="launch-primary"':'disabled')}</div>`;
-  const limit = `<small class="launch-stock">剩餘 ${remaining} / ${item.limit}</small>`;
+  const limit = `<small class="launch-stock">剩餘 ${Math.max(0,remaining)} / ${item.limit}</small>`;
+  const slot=Object.keys(SKINS).find(type=>SKINS[type]===item.id)||(['title','frame','memento'].includes(item.category)?item.category:'');
+  const owned=!!state.collection?.[item.id];
+  const applied=slot&&state.selected?.[slot]===item.id;
+  const apply=slot&&owned?button(applied?'取消應用':slot==='memento'?'展示信物':'立即應用','shop-apply',item.id,'class="launch-shop-apply"'):'';
   if (weapon) return `<article class="launch-product launch-featured launch-treasure-feature" data-shop-state="${status}">
     <div class="launch-treasure-display"><div class="launch-treasure-halo" aria-hidden="true"></div>${artwork}<span class="launch-treasure-insignia">化神 · 首鑄</span></div>
     <div class="launch-treasure-info"><span class="launch-treasure-kicker">開山至寶</span><h3>${escape(item.name)}</h3>
@@ -360,7 +364,7 @@ function productCard(item, state) {
   return `<article class="launch-product launch-vault-slot" data-shop-state="${status}" data-kind="${item.category}">
     <div class="launch-vault-visual">${artwork}<span class="launch-vault-kind">${SHOP_KIND[item.category]}</span>
       ${remaining<=0?'<span class="launch-vault-owned">已收藏／兌完</span>':''}</div>
-    <div class="launch-vault-description"><h3>${escape(item.name)}</h3>${item.requirement?`<p class="launch-vault-requirement">${escape(item.requirement)}</p>`:''}${limit}</div>${purchase}
+    <div class="launch-vault-description"><h3>${escape(item.name)}</h3>${item.requirement&&!preview?`<p class="launch-vault-requirement">${escape(item.requirement)}</p>`:''}${limit}</div>${purchase}${apply}
   </article>`;
 }
 function renderShop(state) {
@@ -379,7 +383,7 @@ function renderShop(state) {
       </section>`).join(''):'<p class="launch-vault-empty">這個分類目前沒有可用商品。</p>'}</div>
     <details class="launch-shelf-promo"><summary>限定收藏揭曉</summary><img src="${ASSETS}promo-collection.webp" loading="lazy" width="1600" height="900"
       alt="開服紀念收藏：流光劍、鎮岳圖騰、青雲開山劍、逐星弓、紀念頭像框、紀念信物與開山令印"></details>
-    <footer class="launch-rules">台灣時間 ${time(state.shopEnd)} 截止兌換，未使用的令印到期失效。</footer></div>`;
+    <footer class="launch-rules">${preview?'管理員專用額度 · 兌換及應用會永久保存至自己的帳號，不計入全服慶典統計。':'台灣時間 '+time(state.shopEnd)+' 截止兌換，未使用的令印到期失效。'}</footer></div>`;
 }
 
 function trialSelection(view) {
@@ -480,6 +484,7 @@ async function openPreview(phase) {
     const { preview: view } = await api('admin',{action:'preview',phase});
     if (getMainUser()?.uid!==uid || currentId()!==origin) return;
     preview = { uid, view, commands: [], origin:exitPage };
+    collection=view.collection||{};selected=view.selected||{};
     tab='overview'; category='all'; centerScroll=0; trialFocus=''; armedAction='move';
     clearTimeout(guardianTimer); guardianStrike=null;
     show(phase==='ended'?TRIAL:CENTER); queueArt(phase==='ended'?'trial':'overview',true); render();
@@ -526,20 +531,36 @@ async function perform(action, value) {
   const uid = getMainUser()?.uid;
   working = true;
   try {
-    if (preview) { message('管理員唯讀試玩，不可兌換或領取獎勵。'); return; }
+    const view=preview?.view||state;
     let response;
+    if(action==='shop-apply'){
+      const item=view.products.find(p=>p.id===value);
+      const slot=Object.keys(SKINS).find(type=>SKINS[type]===value)||(['title','frame','memento'].includes(item?.category)?item.category:'');
+      if(!slot||!view.collection?.[value])return;
+      const data=await api('appearance',{slot,id:view.selected?.[slot]===value?null:value});
+      if(getMainUser()?.uid!==uid)return;
+      collection=data.collection;selected=data.selected;
+      view.collection=collection;view.selected=selected;
+      window.dispatchEvent(new Event('xiuxian:celebration-appearance'));
+      render();message('外觀已更新');return;
+    }
     if (action==='buy') {
-      const item = state.products.find(product=>product.id===value);
-      if (!item || !await confirm(`花費 ${item.price} 枚開山令印兌換「${item.name}」？`,'確認兌換','兌換')) return;
+      const item = view.products.find(product=>product.id===value);
+      if (!item || !await confirm(`花費 ${item.price} 枚${preview?'管理員專用':'開山'}令印兌換「${item.name}」？${preview?'商品將實際加入自己的帳號。':''}`,'確認兌換','兌換')) return;
       if (getMainUser()?.uid!==uid) return;
       if (receipt?.id!==value) receipt={id:value,requestId:crypto.randomUUID()};
-      response=await api('redeem',receipt);
+      response=preview?await api('admin',{action:'admin-redeem',phase:view.phase,...receipt}):await api('redeem',receipt);
       receipt=null;
+      if (getMainUser()?.uid!==uid)return;
       if (response.balances?.gold!==undefined && window.getCurrentUserData?.()?.stats)
         window.getCurrentUserData().stats.gold=response.balances.gold;
     }
     if (!response||getMainUser()?.uid!==uid) return;
-    applyData(response);render();
+    if(preview&&response.preview){
+      preview.view=response.preview;collection=response.preview.collection;selected=response.preview.selected;
+      window.dispatchEvent(new Event('xiuxian:celebration-appearance'));
+    }else applyData(response);
+    render();
     if (response.redeemed?.id===WEAPON && currentId()===SHOP) reveal();
     else if (response.redeemed) message('兌換成功，獎勵已入帳。');
   } catch(error) {
@@ -604,6 +625,12 @@ async function decorateProfile(root, uid, self, isCurrent) {
   const paint = data => {
     root.querySelector('.launch-profile-title')?.remove();
     root.querySelector('.launch-profile-frame')?.remove();
+    root.querySelector('.launch-profile-memento')?.remove();
+    if(data.selected?.memento==='qingyun-founder-token'){
+      const badge=document.createElement('p');badge.className='launch-profile-memento';
+      badge.innerHTML=`${asset('founder-token.webp','','')}<strong>青雲開山令</strong>`;
+      root.querySelector('.xpp-identity')?.append(badge);
+    }
     root.querySelector('[data-launch-profile]')?.remove();
     if (data.selected?.title && NAME[data.selected.title]) {
       const title = data.selected.title;
@@ -622,7 +649,7 @@ async function decorateProfile(root, uid, self, isCurrent) {
     const frames=entries.filter(([,row])=>row.category==='frame').map(([id])=>id);
     const mementos=entries.filter(([,row])=>row.category==='memento');
     root.insertAdjacentHTML('beforeend',`<section class="launch-profile-collection" data-launch-profile><h3>開服收藏</h3>
-      ${profileSelect('title','稱號',titles,data.selected.title)}${profileSelect('frame','頭像框',frames,data.selected.frame)}
+      ${profileSelect('title','稱號',titles,data.selected.title)}${profileSelect('frame','頭像框',frames,data.selected.frame)}${profileSelect('memento','紀念信物',mementos.map(([id])=>id),data.selected.memento)}
       ${mementos.length?`<details><summary>收藏圖鑑</summary>${mementos.map(([id])=>`${asset(...ART[id],NAME[id])} <span>${NAME[id]}</span>`).join('')}</details>`:''}</section>`);
   };
   try {

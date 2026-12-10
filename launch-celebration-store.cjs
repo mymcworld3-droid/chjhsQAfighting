@@ -217,23 +217,64 @@ function playerView(state, details, config, phase, now, { includeLedger = true }
   };
 }
 
-function preview(config, phase, now) {
+function preview(config, phase, now, actual = null) {
   if (!['earning', 'exchange', 'ended'].includes(phase)) throw R.fail('慶典預覽階段無效', 400);
   const event = R.effectiveConfig(config) || R.draft({ startDate: R.dateKey(now) });
-  const state = { ...initial(), earned: R.MAX_SEALS };
+  const state = { ...initial(), earned: R.MAX_SEALS, spent: actual?.adminShop?.spent || 0,
+    collection: actual?.collection || {}, selected: actual?.selected || {},
+    purchases: Object.fromEntries(event.rules.products.map(item=>[item.id,Math.min(item.limit,
+      (actual?.purchases?.[item.id]||0)+(actual?.adminShop?.purchases?.[item.id]||0)||
+      Number(!!actual?.collection?.[item.id]))])) };
   return playerView(state, {
     realm: 240, global: 0, progress: Object.fromEntries(R.TASKS.map(task => [task.id, 0])),
     qualifies: { founder: true, golden: true, community: true }
   }, event, phase, now, { includeLedger: false });
 }
 
+// Admin purchases are real, self-only, and recorded separately from public
+// event earnings, purchases, participation and global contribution.
+async function adminRedeem(db, uid, input, now) {
+  return db.runTransaction(async tx=>{
+    const [config,context]=await Promise.all([read(tx,configRef(db)),ownerContext(tx,db,uid,{loadEvidence:true})]);
+    if(context.user?.isAdmin!==true||context.blocked||(context.user.uid&&context.user.uid!==uid))throw R.fail('需要管理員權限',403);
+    if(!['earning','exchange'].includes(input.phase))throw R.fail('請在寶閣預覽階段兌換',400);
+    const {id,requestId}=input;
+    if(typeof requestId!=='string'||!/^[a-zA-Z0-9_-]{16,64}$/.test(requestId))throw R.fail('兌換識別碼無效',400);
+    const event=R.effectiveConfig(config)||R.draft({startDate:R.dateKey(now)});
+    const state=context.state||initial();
+    const wallet=state.adminShop||={spent:0,purchases:{},receipts:{}};
+    const old=Object.hasOwn(wallet.receipts,requestId)?wallet.receipts[requestId]:null;
+    if(old&&old.id!==id)throw R.fail('兌換識別碼已用於其他商品');
+    if(old)return {preview:preview(event,input.phase,now,state),redeemed:{...old,replayed:true},
+      balances:{gold:Number(context.user.stats?.gold)||0,tickets:Dungeons.progress(context.pointer?.weaponDungeonV1,now).tickets}};
+    const item=event.rules.products.find(p=>p.id===id);
+    if(!item)throw R.fail('找不到兌換商品',404);
+    const bought=(state.purchases[id]||0)+(wallet.purchases[id]||0);
+    if(bought>=item.limit||item.limit===1&&state.collection[id])throw R.fail('已達商品兌換上限');
+    if(R.MAX_SEALS-wallet.spent<item.price)throw R.fail('管理員令印不足');
+    wallet.spent+=item.price;wallet.purchases[id]=(wallet.purchases[id]||0)+1;
+    const redeemed={id,price:item.price,at:now,admin:true};wallet.receipts[requestId]=redeemed;
+    let balances=null;
+    if(id===R.WEAPON_ID)tx.set(db.collection('tacticalManuals').doc(uid),addWeapon(context.manual,now,{firstForge:true}));
+    else if(id==='spirit-stones'){
+      const gold=Math.max(0,Math.floor(Number(context.user.stats?.gold)||0))+200;
+      tx.update(db.collection('users').doc(uid),{'stats.gold':gold});balances={gold};
+    }else if(id==='weapon-dungeon-ticket'){
+      const pointer=context.pointer||{},progress=Dungeons.progress(pointer.weaponDungeonV1,now);
+      progress.tickets++;tx.set(db.collection('tacticalBattlePlayers').doc(uid),{...pointer,weaponDungeonV1:progress});balances={tickets:progress.tickets};
+    }else state.collection[id]={category:item.category,at:now,admin:true};
+    tx.set(context.ownerRef,state);
+    return {preview:preview(event,input.phase,now,state),redeemed,balances};
+  });
+}
+
 function selectCosmetic(state, input) {
   const slot = input.slot;
-  if (!['sword', 'totem', 'bow', 'title', 'frame'].includes(slot)) throw R.fail('外觀欄位無效', 400);
+  if (!['sword', 'totem', 'bow', 'title', 'frame', 'memento'].includes(slot)) throw R.fail('外觀欄位無效', 400);
   const id = input.id;
   if (id !== null) {
     const owned = typeof id === 'string' && Object.hasOwn(state.collection, id) && state.collection[id];
-    if (!owned || (slot === 'title' || slot === 'frame' ? owned.category !== slot : id !== R.SKINS[slot]))
+    if (!owned || (slot === 'title' || slot === 'frame' || slot === 'memento' ? owned.category !== slot : id !== R.SKINS[slot]))
       throw R.fail('尚未收藏此外觀', 403);
     state.selected[slot] = id;
   } else delete state.selected[slot];
@@ -245,11 +286,11 @@ async function transact(db, uid, action, input, now, env = process.env) {
     const config = R.effectiveConfig(await read(tx, configRef(db)));
     const phase = enabled(db, env) ? R.phase(config, now) : 'inactive';
     if (action === 'status' && phase === 'inactive') return { phase, now };
-    if (!config?.publishedAt && action !== 'collection') throw R.fail('慶典尚未開放', 403);
     const isCollection = action === 'collection' || action === 'appearance';
     const context = await ownerContext(tx, db, uid, { allShards: !isCollection, loadEvidence: !isCollection });
     if (!context.user || (context.user.uid && context.user.uid !== uid) || context.blocked) throw R.fail('玩家資料不存在', 404);
-    if (context.user.isAdmin === true && action !== 'collection') {
+    if (!config?.publishedAt && action !== 'collection' && !(context.user.isAdmin===true&&action==='appearance')) throw R.fail('慶典尚未開放',403);
+    if (context.user.isAdmin === true && !isCollection) {
       if (action === 'status') return { phase: 'admin-preview', now };
       throw R.fail('管理員僅可試玩，不能修改慶典資料或領取獎勵', 403);
     }
@@ -285,7 +326,7 @@ async function transact(db, uid, action, input, now, env = process.env) {
         const item = config.rules.products.find(product => product.id === id);
         if (!item) throw R.fail('找不到兌換商品', 404);
         if (item.condition && !details.qualifies[item.condition]) throw R.fail(R.CONDITIONS[item.condition], 403);
-        if ((state.purchases[id] || 0) >= item.limit) throw R.fail('已達商品兌換上限');
+        if ((state.purchases[id] || 0)+(state.adminShop?.purchases?.[id]||0) >= item.limit) throw R.fail('已達商品兌換上限');
         if (state.earned - state.spent < item.price) throw R.fail('開山令印不足');
         state.spent += item.price;
         state.purchases[id] = (state.purchases[id] || 0) + 1;
@@ -380,4 +421,4 @@ async function settleNativeTrial(tx,db,uid,room,now){
   return {cleared,seals,weaponGranted,permanent:meta.permanent,stage:meta.stage};
 }
 
-module.exports = { nativeTrialAccess, settleNativeTrial, SHARDS, enabled, configRef, playerRef, shardRef, rosterRef, auditRef, earnedRealm, active, prepareActivity, prepareMilestones, transact, erase, preview };
+module.exports = { adminRedeem, nativeTrialAccess, settleNativeTrial, SHARDS, enabled, configRef, playerRef, shardRef, rosterRef, auditRef, earnedRealm, active, prepareActivity, prepareMilestones, transact, erase, preview };

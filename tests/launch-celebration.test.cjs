@@ -270,7 +270,7 @@ test('published celebration denies administrator reward writes, progress and liv
     const apply=await Store.prepareMilestones(tx,db,'u1',live,{user:{...user,isAdmin:true}});
     apply({});
   });
-  for (const [action,input] of [['redeem',{id:R.WEAPON_ID,requestId:'admin-redemption-01'}],['trial-start',{stage:0}],['trial-action',{}],['appearance',{slot:'frame',id:null}]])
+  for (const [action,input] of [['redeem',{id:R.WEAPON_ID,requestId:'admin-redemption-01'}],['trial-start',{stage:0}],['trial-action',{}]])
     await assert.rejects(state(db,action,input),{status:403});
   const practice=await Admin.administration(db,'u1',{action:'preview-trial',stage:0,permanent:false,commands:[{type:'manual',skillId:'wind-thousand',x:4,y:2}]},live,env);
   assert.equal(practice.run.won,true);
@@ -345,4 +345,32 @@ test('ancestral tiers reuse increasing canonical dungeon enemy multipliers',()=>
   assert.ok(layouts[i].enemies[enemy].attackFactor>layouts[i-1].enemies[enemy].attackFactor);
  }
  assert.throws(()=>D.layout('tier-test',2,'ancestral-hall'));
+});
+
+test('admin self-only shop persists ownership and applied cosmetics without public celebration credits',async()=>{
+ const {db}=setup(),disabled={...env,LAUNCH_CELEBRATION_ENABLED:'0'};
+ await equip(db,{...battleUser,isAdmin:true});
+ const admin=input=>Admin.administration(db,'u1',input,live,disabled);
+ const buy=(id,requestId)=>admin({action:'admin-redeem',phase:'earning',id,requestId});
+ const first=await buy(R.MEMENTO,'admin-token-buy-001');
+ assert.equal(first.preview.balance,660);assert.equal(first.preview.collection[R.MEMENTO].category,'memento');
+ assert.equal((await buy(R.MEMENTO,'admin-token-buy-001')).redeemed.replayed,true);
+ await assert.rejects(buy(R.MEMENTO,'admin-token-buy-002'),/上限/);
+ const data=await Store.transact(db,'u1','appearance',{slot:'memento',id:R.MEMENTO},live,disabled);
+ assert.equal(data.selected.memento,R.MEMENTO);
+ await buy(R.FRAME,'admin-frame-buy-001');
+ await Store.transact(db,'u1','appearance',{slot:'frame',id:R.FRAME},live,disabled);
+ await buy(R.WEAPON_ID,'admin-sword-buy-001');
+ assert.ok((await db.doc('tacticalManuals/u1').get()).data().books[R.WEAPON_ID]);
+ await buy('spirit-stones','admin-gold-buy-001');
+ await buy('weapon-dungeon-ticket','admin-ticket-buy-001');
+ assert.equal((await db.doc('users/u1').get()).data().stats.gold,user.stats.gold+200);
+ const view=(await admin({action:'preview',phase:'exchange'})).preview;
+ assert.equal(view.selected.memento,R.MEMENTO);assert.equal(view.selected.frame,R.FRAME);
+ assert.equal(view.balance,456);assert.equal(view.products.find(p=>p.id===R.WEAPON_ID).bought,1);
+ const stored=(await Store.playerRef(db,'u1').get()).data();
+ assert.equal(stored.earned,0);assert.equal(stored.spent,0);assert.deepEqual(stored.purchases,{});
+ for(let i=0;i<Store.SHARDS;i++)assert.equal((await Store.shardRef(db,i).get()).exists,false);
+ await db.doc('users/u1').set({...user,isAdmin:false});
+ await assert.rejects(buy('spirit-stones','admin-gold-buy-002'),{status:403});
 });

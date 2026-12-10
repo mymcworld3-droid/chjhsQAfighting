@@ -416,8 +416,8 @@ async function run(name, options = {}) {
     await center.getByRole('button',{name:'前往開山寶閣'}).click();
     await shop.getByRole('button',{name:'頭像框',exact:true}).click();
     assert.equal(await shop.locator('[data-launch=buy]').isDisabled(),true);
-    assert.equal(await shop.locator('[data-launch=buy]').innerText(),'僅供預覽');
-    assert.equal(await shop.locator('.launch-bar .launch-seals').count(),0);
+    assert.equal(await shop.locator('[data-launch=buy]').innerText(),'已兌換');
+    assert.equal(await shop.locator('.launch-bar .launch-seals').count(),1);
     assert.equal(await page.locator('#bottom-nav').isHidden(),true);
     await shop.getByRole('button',{name:'返回慶典',exact:true}).click();
     await center.getByRole('button',{name:'開山試煉',exact:true}).click();
@@ -437,6 +437,19 @@ async function run(name, options = {}) {
     await trial.getByRole('button',{name:'返回慶典營運',exact:true}).click();
     await page.locator('#page-admin.active-page').waitFor();
     assert.deepEqual((await playerRef.get()).data(),playerBeforePreview);
+    await admin.getByRole('button',{name:'預覽完整慶典'}).click();
+    await center.getByRole('button',{name:'前往開山寶閣'}).click();
+    await shop.getByRole('button',{name:'紀念收藏',exact:true}).click();
+    const token=shop.locator('.launch-vault-slot').filter({has:shop.locator('[data-item="qingyun-founder-token"]')});
+    await token.locator('[data-launch=buy]').click();
+    await shop.getByText('兌換成功，獎勵已入帳。').waitFor();
+    await token.getByRole('button',{name:'展示信物'}).click();
+    await token.getByRole('button',{name:'取消應用'}).waitFor();
+    const adminBought=(await playerRef.get()).data();
+    assert.equal(adminBought.selected.memento,'qingyun-founder-token');
+    assert.equal(adminBought.adminShop.spent,10);
+    assert.equal(adminBought.spent,playerBeforePreview.spent);
+    assert.deepEqual(adminBought.purchases,playerBeforePreview.purchases);
     // A failed status request must not remove the entry or expose a live shop.
     await setAdmin(false);
     await page.route('**/api/launch-celebration/status',route=>route.fulfill({status:503,contentType:'application/json',body:'{"ok":false,"error":"status unavailable"}'}));

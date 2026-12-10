@@ -30,6 +30,7 @@ async function freeAnswer(db, uid, input, now, env) {
 }
 
 async function administration(db, uid, input, now, env) {
+  if(input.action==='admin-redeem')return Store.adminRedeem(db,uid,input,now);
   return db.runTransaction(async tx => {
     const action = input.action || 'overview';
     const ref = Store.configRef(db), audit = Store.auditRef(db);
@@ -37,7 +38,7 @@ async function administration(db, uid, input, now, env) {
       read(tx, db.collection('users').doc(uid)), read(tx, ref), read(tx, audit)
     ]);
     if (user?.isAdmin !== true) throw R.fail('需要管理員權限', 403);
-    if (action === 'preview') return { preview: Store.preview(config, input.phase, now) };
+    if (action === 'preview') return { preview: Store.preview(config, input.phase, now, await read(tx,Store.playerRef(db,uid))) };
     if (action === 'preview-battle') {
       const {stage,permanent}=input;
       if(!Number.isInteger(stage)||stage<0||stage>=R.TRIALS.length||typeof permanent!=='boolean'||permanent&&stage!==2)throw R.fail('試煉階段無效',400);
@@ -67,7 +68,7 @@ async function administration(db, uid, input, now, env) {
       ]);
       const M = require('./public/cultivation/manual-rules.js'), weapon = M.normalize(manual).books[R.WEAPON_ID];
       return { ledger: row ? { earned: row.earned, spent: row.spent, grants: row.grants, purchases: row.purchases,
-        receipts: row.receipts, trialWins: row.trialWins, permanentWins: row.permanentWins } : null,
+        receipts: row.receipts, trialWins: row.trialWins, permanentWins: row.permanentWins, ...(row.adminShop?{adminShop:row.adminShop}:{}) } : null,
       weapon: weapon ? { level: M.levelForExp(weapon.exp), stars: M.refinementFor(weapon), firstForge: !!weapon.launchFirstForgeAt } : null };
     }
     if (action === 'overview') {
@@ -114,8 +115,8 @@ async function administration(db, uid, input, now, env) {
 async function publicAppearance(db, uid) {
   if (!validUid(uid)) throw R.fail('玩家資料無效', 400);
   const snap = await Store.playerRef(db, uid).get();
-  const { frame, title } = snap.data()?.selected || {};
-  return { selected: { frame: frame || null, title: title || null } };
+  const { frame, title, memento } = snap.data()?.selected || {};
+  return { selected: { frame: frame || null, title: title || null, memento: memento===R.MEMENTO?memento:null } };
 }
 
 function createHandler(action, { resolve = () => playerRepository.resolve(), clock = Date.now, env = process.env, logger = console } = {}) {
