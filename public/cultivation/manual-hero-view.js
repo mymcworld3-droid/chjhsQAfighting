@@ -56,7 +56,7 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
   const bonusText=Number(damageBonus.toFixed(2)).toLocaleString('zh-TW');
   const cover=bookArt(book.id),skin=globalThis.QALaunchCelebration?.skinArt(book.id);
   const coverMarkup=weaponMode?
-    globalThis.QAWeaponPresentation.artMarkup(book,{className:'manual-hero-cover'}):
+    globalThis.QAWeaponPresentation.artMarkup(book,{className:'manual-hero-cover',detail:true,appearance:true}):
     cover?`<img class="manual-hero-cover" src="${esc(skin||cover)}" ${skin?`data-launch-fallback="${esc(cover)}"`:''} alt="${esc(book.name)}封面" decoding="async" fetchpriority="high">`:
     '<span class="manual-hero-cover-fallback" aria-hidden="true">卷</span>';
   const steps=book.skills.map((skill,index)=>{

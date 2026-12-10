@@ -833,7 +833,7 @@ function renderModernWeaponWheel(hero,locked,mine){
       const label=document.createElement('span');
       label.className='tc-rw-sector-label';
       placeActionStation(button,label,i,count,'outer');
-      renderWeaponStationLabel(button,label,entry,equipped[entry.slot],id=>globalThis.QAWeaponPresentation?.art(id)||bookArt(id));
+      renderWeaponStationLabel(button,label,entry,equipped[entry.slot],id=>globalThis.QAWeaponPresentation?.art(id,{appearance:true})||bookArt(id));
       button.append(label);
       button.title=i===0?'移動：選擇角色或飛劍':
         entry.name+(entry.value==='attack'?'：普通攻擊':'：選擇技能');

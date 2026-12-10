@@ -223,7 +223,8 @@ function battle(run) {
     <div class="launch-vitals"><span>${escape(hero.name)} ${metric(hero.hp,hero.maxHp)}</span><span>${escape(enemy.name)} ${metric(enemy.hp,enemy.maxHp)}</span></div>
     <div class="launch-board" style="--launch-cols:${run.width}">${cells}</div>
     ${run.status==='active'?`<div class="launch-action-list">${button('移動','arm','move',`aria-pressed="${armedAction==='move'}"`)}
-      ${run.skills.map(skill=>button(skill.name+' · '+skill.cost,'arm',skill.id,`title="${escape(skill.description)}" aria-pressed="${armedAction===skill.id}"`)).join('')}
+      ${run.skills.map(skill=>`<button type="button" class="launch-skill-action" data-launch="arm" data-value="${escape(skill.id)}"
+      title="${escape(skill.description)}" aria-pressed="${armedAction===skill.id}">${asset(skill.id+'.webp')}<span>${escape(skill.name)} · ${fmt(skill.cost)}</span></button>`).join('')}
       ${button('結束回合','end')}</div>`:`<p role="status">${run.won?'試煉通關':hero.hp>0?'本場結束，尚未完成指定技能目標':'試煉結束，可以重新挑戰'}</p>`}
     <p class="launch-log">${escape(run.events.at(-1)?.text || '')}</p></section>`;
 }
@@ -365,13 +366,10 @@ async function decorateProfile(root, uid, self, isCurrent) {
       const label=document.createElement('p');label.className='launch-profile-title';label.textContent=NAME[data.selected.title];
       root.querySelector('.xpp-identity')?.prepend(label);
     }
-    if (data.selected?.frame===FRAME) {
-      const avatar=root.querySelector('[data-xpp-avatar]')?.parentElement;
-      if (avatar) {
-        avatar.classList.add('launch-frame-holder');
-        avatar.insertAdjacentHTML('beforeend',`<span class="launch-profile-frame">${asset('frame-first-light.png')}</span>`);
-      }
-    }
+    const avatar=root.querySelector('[data-xpp-avatar]')?.parentElement;
+    const hasFrame=data.selected?.frame===FRAME;
+    avatar?.classList.toggle('launch-frame-holder',hasFrame);
+    if (avatar && hasFrame) avatar.insertAdjacentHTML('beforeend',`<span class="launch-profile-frame" aria-hidden="true">${asset('frame-first-light.png')}</span>`);
     if (!self) return;
     const entries=Object.entries(data.collection||{}).filter(([id])=>Object.hasOwn(NAME,id));
     if (!entries.length) return;
@@ -487,7 +485,7 @@ window.QALaunchCelebration=Object.freeze({
   creditSolo,decorateProfile,skinControl,
   skinArt(id) {
     const book=window.QAManuals?.BY_BOOK[id], equipped=selected[book?.weaponType];
-    return equipped?ASSETS+ART[equipped][0]:'';
+    return equipped===SKINS[book?.weaponType] && equipped?ASSETS+ART[equipped][0]:'';
   },
   skinColor(skillId) {
     const skill=window.QAManuals?.BY_SKILL[skillId], type=window.QAManuals?.BY_BOOK[skill?.manualId]?.weaponType;

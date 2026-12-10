@@ -21,10 +21,11 @@ const env = { LAUNCH_CELEBRATION_ENABLED: '1', NODE_ENV: 'test' };
 
 const html = `<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="/styles/home-wireframe.css"><link rel="stylesheet" href="/styles/launch-celebration.css"><style>
+<link rel="stylesheet" href="/styles/home-wireframe.css"><link rel="stylesheet" href="/styles/player-profile.css">
+<link rel="stylesheet" href="/styles/content-format.css"><link rel="stylesheet" href="/styles/launch-celebration.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#172b22;color:ivory}body .hidden{display:none!important}
 main{height:100vh;overflow:auto}button{background:none} [hidden]{display:none!important}
-</style><body class="ui-cleanup"><main>
+</style><body class="ui-cleanup xianxia-theme"><main>
 <section class="page-section active-page" id="page-home"><div class="home-layout">
  <div class="home-profile-column">宗門</div><div class="home-trial-column">問道試煉</div>
  <div class="home-shortcut-column"><aside class="home-wireframe-rail is-left">
@@ -46,6 +47,7 @@ window.switchToPage=id=>{
 };
 </script>
 <script src="/cultivation/admin-panel-collapsible.js"></script>
+<script src="/cultivation/manual-rules.js"></script><script src="/cultivation/weapon-presentation.js"></script>
 <script type="module" src="/cultivation/launch-celebration.js"></script></body></html>`;
 
 async function run(name, options = {}) {
@@ -65,7 +67,7 @@ async function run(name, options = {}) {
   `));
   for(const action of ['status','collection'])
     app.get('/api/launch-celebration/'+action,createHandler(action,{resolve:()=>({db,auth}),clock:()=>start.startAt+1000,env}));
-  for(const action of ['admin','redeem','trial-start','trial-action'])
+  for(const action of ['admin','redeem','appearance','trial-start','trial-action'])
     app.post('/api/launch-celebration/'+action,createHandler(action,{resolve:()=>({db,auth}),clock:()=>start.startAt+1000,env}));
   app.use(express.static(sprites));
   const server=await new Promise(resolve=>{const listener=app.listen(0,'127.0.0.1',()=>resolve(listener));});
@@ -98,11 +100,53 @@ async function run(name, options = {}) {
     assert.equal(await noOverflow(),true);
     await center.getByRole('button',{name:'前往開山寶閣'}).click();
     const shop=page.locator('#page-launch-shop');
+    await page.waitForFunction(expected=>{
+      const images=Array.from(document.querySelectorAll('#page-launch-shop img'));
+      return Object.entries(expected).every(([name,size])=>images.some(img=>
+        new URL(img.currentSrc||img.src,location.href).pathname==='/assets/launch-celebration/'+name&&
+        img.complete&&img.naturalWidth===size&&img.naturalHeight===size));
+    },{
+      'seal-mark.webp':256,'founder-sword.webp':1024,'founder-token.webp':512,'frame-first-light.png':512,
+      'skin-liuguang.webp':1024,'skin-zhenyue.webp':1024,'skin-zhuxing.webp':1024
+    });
     await shop.getByRole('button',{name:'頭像框',exact:true}).click();
     await shop.locator('[data-launch=buy]').click();
     await shop.getByText('兌換成功，獎勵已入帳。').waitFor();
     assert.match(await shop.innerText(),/已兌換/);
     assert.equal((await db.doc('launchCelebrationPlayers/'+uid).get()).data().spent,40);
+    await page.evaluate(async owner=>{
+      const profile=document.createElement('div');
+      profile.id='launch-test-profile';
+      profile.innerHTML='<div class="xpp-avatar"><img data-xpp-avatar alt="" hidden></div>';
+      document.querySelector('#page-launch-shop').append(profile);
+      await window.QALaunchCelebration.decorateProfile(profile,owner,true,()=>true);
+    },uid);
+    const profile=shop.locator('#launch-test-profile');
+    const frame=profile.locator('select[data-launch-slot=frame]');
+    await frame.selectOption('qingyun-first-light');
+    const frameImage=profile.locator('.launch-profile-frame img');
+    await frameImage.evaluate(img=>img.decode());
+    const fit=await frameImage.evaluate(img=>{
+      const avatar=img.closest('.xpp-avatar'),frame=img.getBoundingClientRect(),face=avatar.getBoundingClientRect();
+      const canvas=document.createElement('canvas');
+      canvas.width=img.naturalWidth;
+      canvas.height=img.naturalHeight;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0);
+      return {overflow:getComputedStyle(avatar).overflow,frameWidth:frame.width,avatarWidth:face.width,
+        centerAlpha:ctx.getImageData(canvas.width/2,canvas.height/2,1,1).data[3]};
+    });
+    assert.equal(fit.overflow,'visible');
+    assert.ok(fit.frameWidth>fit.avatarWidth);
+    assert.equal(fit.centerAlpha,0);
+    await frame.selectOption('');
+    await profile.locator('.launch-profile-frame').waitFor({state:'detached'});
+    assert.equal(await profile.locator('.xpp-avatar').evaluate(el=>getComputedStyle(el).overflow),'hidden');
+    assert.deepEqual(await page.evaluate(async()=>{
+      const {art}=window.QAWeaponPresentation;
+      const urls=[art('sword-qingyun-founder'),art('sword-qingyun-founder',{detail:true})];
+      return await Promise.all(urls.map(async url=>{const img=new Image();img.src=url;await img.decode();return img.naturalWidth;}));
+    }),[256,1024]);
     await shop.getByRole('button',{name:'返回慶典'}).click();
     assert.match(await center.innerText(),/累計登入 1 \/ 7 日/);
     await page.setViewportSize({width:1100,height:680});
@@ -112,6 +156,10 @@ async function run(name, options = {}) {
     await center.getByRole('button',{name:'進入青雲祖庭'}).click();
     const trial=page.locator('#page-launch-trial');
     await trial.getByRole('button',{name:'初識青雲',exact:true}).click();
+    await trial.locator('.launch-skill-action img').last().waitFor();
+    const skillImages=await trial.locator('.launch-skill-action img').evaluateAll(images=>
+      Promise.all(images.map(async img=>{await img.decode();return [new URL(img.src).pathname.split('/').at(-1),img.naturalWidth];})));
+    assert.deepEqual(skillImages,[['qingyun-cut-cloud.webp',512],['qingyun-return-wind.webp',512],['qingyun-open-sky.webp',512]]);
     await trial.getByRole('button',{name:'開雲斬 · 2'}).click();
     await trial.getByRole('button',{name:'4 欄 4 列 劍靈',exact:true}).click();
     await trial.getByText('試煉通關',{exact:true}).waitFor();

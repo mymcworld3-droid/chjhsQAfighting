@@ -66,3 +66,18 @@ test('all nine totem skill assets resolve even when new weapons are hidden',()=>
     assertBlackSkillWebp(fs.readFileSync(path.join(__dirname,'../public',url.slice(1))),id);
   }
 });
+
+test('launch weapon uses a small inventory icon, a full portrait, and the owned appearance when selected',()=>{
+  const id='sword-qingyun-founder';
+  assert.equal(presentation.art(id),bookArt(id));
+  assert.match(presentation.artMarkup({id},{detail:true}),/founder-sword\.webp/);
+  const previous=globalThis.QALaunchCelebration;
+  globalThis.QALaunchCelebration={skinArt:weapon=>weapon===id?'/assets/launch-celebration/skin-liuguang.webp':''};
+  try {
+    assert.match(presentation.artMarkup({id},{detail:true,appearance:true}),/skin-liuguang\.webp/);
+    assert.match(presentation.art(id),/founder-sword-icon\.webp/);
+  } finally {
+    if(previous)globalThis.QALaunchCelebration=previous;
+    else delete globalThis.QALaunchCelebration;
+  }
+});
