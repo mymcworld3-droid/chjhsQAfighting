@@ -195,7 +195,9 @@ function markup(){
       <h2 id="manual-training-screen-title">${esc(current.library.find(book=>book.id===featuredBookId)?.name||'武器')} · 武器修煉</h2>
       <span class="manual-training-screen-spacer" aria-hidden="true"></span>
     </header>
-    <div class="manual-training-screen-body">${hero}${expedition}
+    <div class="manual-training-screen-body">${hero}
+      ${window.QALaunchCelebration?.skinControl(current.library.find(book=>book.id===featuredBookId)?.weaponType)||''}
+      ${expedition}
       </div><div class="manual-toast" data-manual-dialog-status role="status" aria-live="polite"></div></section>`:hero;
   const cards=filterOwnedManuals(current,libraryFilter).map(book=>
     `<article class="manual-book ${book.school==='sword'?'is-sword':'is-body'} ${book.id===featuredBookId?'is-featured':''}"
@@ -801,6 +803,7 @@ function boot(){
       setTimeout(()=>void load({force:true}),0);
     }
   },true);
+  window.addEventListener('xiuxian:celebration-appearance',()=>{if(visible()&&!busy)paint();});
   window.addEventListener('xiuxian:user-data-ready',()=>{ensureNav();const uid=getMainUser()?.uid||'';if(uid!==loadedFor){pendingRealmUpgrade=null;resetWeaponChanges();closeTrainingDialog({restoreFocus:false});clearManualCelebration();current=null;loadedFor='';featuredBookId='';selectedSkillId=null;pickerSlot=null;libraryFilter='all';}if(visible())void load({force:true});});
   document.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!visible()||root?.querySelector('[data-manual-weapon-dialog]')?.open)return;

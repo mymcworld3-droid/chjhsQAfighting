@@ -143,6 +143,7 @@ require('./sparring-quiz-api.cjs')(app);
 require('./sparring-realtime-api.cjs')(app);
 registerFriendRequestsApi(app, { hub: invitationHub });
 registerQuestApi(app);
+require('./launch-celebration-api.cjs')(app);
 registerEnlightenmentTrialApi(app);
 registerTacticalCombatApi(app);
 app.use('/api/weapons',(_req,res)=>res.status(410).json({ok:false,error:'武器系統已停用，不再提供抽取、升階或裝備。'}));

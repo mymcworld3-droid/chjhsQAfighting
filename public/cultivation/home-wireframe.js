@@ -188,7 +188,7 @@ function renderAnswerBonus(){
   const state=rules.normalize(player.stats?.answerCultivationV1),manual=window.getCurrentTacticalManualState?.();
   const parts=[];
   // Show only known mastery data; fetching it must not become a visible status.
-  if(manual)parts.push('武器精通 +'+(rules.maxedWeapons(manual,globalThis.QAManuals)*rules.PER_WEAPON)+'%');
+  if(manual)parts.push('武器精通 +'+(rules.maxedWeapons(manual,globalThis.QAManuals,window.getCurrentUserData?.()?.stats)*rules.PER_WEAPON)+'%');
   parts.push(state.remaining?'頓悟 +100% · 剩餘 '+state.remaining+' 題':'悟道值 '+state.progress+' / 10');
   const label=parts.join(' · ');
   if(node.textContent!==label)node.textContent=label;

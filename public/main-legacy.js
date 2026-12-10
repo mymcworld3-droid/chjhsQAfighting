@@ -3350,6 +3350,8 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
 
     const timeTaken = (Date.now() - (window.quizStartTime || Date.now())) / 1000;
     const isCorrect = userIdx === correctIdx;
+    if (!settlement && quiz?.mode !== 'trial-tower' && userIdx >= 0)
+        window.QALaunchCelebration?.creditSolo(quiz, userIdx);
     const adaptiveRows = settlement ? [] : window.QAAdaptiveLearning?.answer(quiz, isCorrect, userIdx < 0) || [];
     if (quiz?.mode!=='trial-tower' && !extendedPracticeState.active && !quiz?.adaptive) void fillBuffer();
     globalThis.QAGameAudio?.answer(isCorrect, 'solo:' + (window.quizStartTime || '') + ':' + (quiz?.id || questionText));
@@ -3473,7 +3475,7 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
     if(isCorrect&&!masteryState&&window.refreshCurrentTacticalManualState)
       masteryState=await window.refreshCurrentTacticalManualState();
     if(auth.currentUser?.uid!==bonusUid||currentUserData?.stats!==stats)return;
-    const masteryCount=globalThis.QAAnswerCultivationBonus?.maxedWeapons(masteryState,globalThis.QAManuals)||0;
+    const masteryCount=globalThis.QAAnswerCultivationBonus?.maxedWeapons(masteryState,globalThis.QAManuals,currentUserData.stats)||0;
     let scoreGain = 0;
     if (quiz) quiz.answerSelectedIndex = userIdx;
     const learningRules = window.QASoloLearningRules || globalThis.QASoloLearningRules;
@@ -6357,6 +6359,8 @@ async function processBattleWin(loserData, msgEl) {
 // [修改] 處理對戰答題 (標記 done)
 async function handleBattleAnswer(roomId, userIdx, correctIdx, isHost) {
     const isCorrect = userIdx === correctIdx;
+    if (!settlement && quiz?.mode !== 'trial-tower' && userIdx >= 0)
+        window.QALaunchCelebration?.creditSolo(quiz, userIdx);
     if (navigator.vibrate) navigator.vibrate(isCorrect ? 50 : 200);
 
     const btns = document.querySelectorAll('#battle-options button');

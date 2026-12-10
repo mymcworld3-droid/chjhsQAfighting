@@ -1,0 +1,128 @@
+'use strict';
+
+const R = require('./launch-celebration-rules.cjs');
+const Store = require('./launch-celebration-store.cjs');
+const { playerRepository } = require('./server-repositories.cjs');
+const { PROJECT_IDS } = require('./firebase-admin-projects.cjs');
+
+const validUid = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
+const read = async (tx, ref) => (await tx.get(ref)).data();
+
+async function freeAnswer(db, uid, input, now, env) {
+  if (!Store.enabled(db, env)) return { credited: false };
+  const { question, options, proof, bankId, drawId, choice } = input;
+  if (typeof question !== 'string' || question.length > 24000 || !Array.isArray(options) ||
+      !Number.isInteger(choice) || choice < 0 || choice >= options.length ||
+      options.some(option => typeof option !== 'string' || option.length > 24000)) throw R.fail('作答資料無效', 400);
+  return db.runTransaction(async tx => {
+    const config = await read(tx, Store.configRef(db));
+    if (R.phase(config, now) !== 'earning') return { credited: false };
+    const user = await read(tx, db.collection('users').doc(uid));
+    if (!user || user.uid && user.uid !== uid) throw R.fail('找不到玩家資料', 404);
+    const questionId = bankId ? 'bank-' + drawId : 'solo-' + String(proof || '').split('.')[1];
+    const q = require('./tactical-combat-api.cjs').__test.sharedSoloQuestion(uid, user, { mode: 'pve' },
+      { questionId, soloQuestion: { question, options, proof, bankId, drawId } });
+    const apply = await Store.prepareActivity(tx, db, uid, { now, question: q.q, receipt: q.id, user, env });
+    return { credited: apply() === true };
+  });
+}
+
+async function administration(db, uid, input, now, env) {
+  return db.runTransaction(async tx => {
+    const action = input.action || 'overview';
+    const ref = Store.configRef(db), audit = Store.auditRef(db);
+    const [user, config, history] = await Promise.all([
+      read(tx, db.collection('users').doc(uid)), read(tx, ref), read(tx, audit)
+    ]);
+    if (user?.isAdmin !== true) throw R.fail('需要管理員權限', 403);
+    if (action === 'ledger') {
+      if (!validUid(input.uid)) throw R.fail('玩家 UID 無效', 400);
+      const [row, manual] = await Promise.all([
+        read(tx, Store.playerRef(db, input.uid)), read(tx, db.collection('tacticalManuals').doc(input.uid))
+      ]);
+      const M = require('./public/cultivation/manual-rules.js'), weapon = M.normalize(manual).books[R.WEAPON_ID];
+      return { ledger: row ? { earned: row.earned, spent: row.spent, grants: row.grants, purchases: row.purchases,
+        receipts: row.receipts, trialWins: row.trialWins, permanentWins: row.permanentWins } : null,
+      weapon: weapon ? { level: M.levelForExp(weapon.exp), stars: M.refinementFor(weapon), firstForge: !!weapon.launchFirstForgeAt } : null };
+    }
+    if (action === 'overview') {
+      const shards = await Promise.all(Array.from({ length: Store.SHARDS }, (_, index) => read(tx, Store.shardRef(db, index))));
+      const totals = { participants: 0, answers: 0, earned: 0, spent: 0, grants: {}, purchases: {} };
+      for (const row of shards.filter(Boolean)) {
+        for (const key of ['participants', 'answers', 'earned', 'spent']) totals[key] += row[key] || 0;
+        for (const key of ['grants', 'purchases']) for (const [id, count] of Object.entries(row[key] || {}))
+          totals[key][id] = (totals[key][id] || 0) + count;
+      }
+      return { config: config || null, defaults: R.DEFAULT, enabled: Store.enabled(db, env), totals, audit: history?.entries || [] };
+    }
+    if (config?.publishedAt) throw R.fail('慶典已公告，規則及先行者名單已鎖定');
+    let next = config;
+    if (action === 'draft') {
+      next = R.draft(input);
+      if (next.startAt <= now) throw R.fail('慶典開始日必須在未來', 400);
+      tx.set(ref, next);
+    } else if (action === 'publish') {
+      if (!Store.enabled(db, env)) throw R.fail('伺服器尚未啟用慶典發布');
+      if (!config || config.startAt <= now) throw R.fail('請先儲存未來日期的活動草稿');
+      next = { ...config, publishedAt: now };
+      tx.set(ref, next);
+    } else if (action === 'tester') {
+      if (!config || !validUid(input.uid) || typeof input.evidence !== 'string' ||
+          input.evidence.trim().length < 6 || input.evidence.length > 250) throw R.fail('請提供玩家 UID 及可查證的測試紀錄識別碼', 400);
+      const roomId = input.evidence.trim();
+      if (!/^[\w-]{6,100}$/.test(roomId)) throw R.fail('測試戰場識別碼格式無效', 400);
+      const [player, room] = await Promise.all([
+        read(tx, db.collection('users').doc(input.uid)), read(tx, db.collection('tacticalBattleRooms').doc(roomId))
+      ]);
+      if (!player) throw R.fail('找不到測試帳號', 404);
+      if (!Number.isFinite(room?.createdAtMs) || room.createdAtMs >= config.startAt ||
+          !room.actors?.some(actor => actor.uid === input.uid && !actor.bot && (actor.answered > 0 || actor.actions > 0)))
+        throw R.fail('戰場存檔缺少這位玩家的開服前參與紀錄', 403);
+      tx.set(Store.rosterRef(db, input.uid), { verifiedAt: now, evidence: input.evidence.trim() });
+    } else throw R.fail('管理操作無效', 400);
+    const record = { action, by: uid, at: now, ...(action === 'tester' ? { target: input.uid } : {}) };
+    tx.set(audit, { entries: [...(history?.entries || []), record].slice(-100) });
+    return { config: next };
+  });
+}
+
+async function publicAppearance(db, uid) {
+  if (!validUid(uid)) throw R.fail('玩家資料無效', 400);
+  const snap = await Store.playerRef(db, uid).get();
+  const { frame, title } = snap.data()?.selected || {};
+  return { selected: { frame: frame || null, title: title || null } };
+}
+
+function createHandler(action, { resolve = () => playerRepository.resolve(), clock = Date.now, env = process.env, logger = console } = {}) {
+  return async (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    try {
+      if (action === 'status' && env.LAUNCH_CELEBRATION_ENABLED !== '1') return res.json({ ok: true, phase: 'inactive', now: clock() });
+      const bearer = /^Bearer ([A-Za-z0-9_.-]+)$/.exec(String(req.get('authorization') || ''));
+      if (!bearer) throw R.fail('請先登入', 401);
+      const { auth, db } = resolve();
+      let identity;
+      try { identity = await auth.verifyIdToken(bearer[1], true); }
+      catch (_) { throw R.fail('登入狀態已失效', 401); }
+      if (!validUid(identity?.uid) || identity.aud !== PROJECT_IDS.A ||
+          identity.iss !== 'https://securetoken.google.com/' + PROJECT_IDS.A) throw R.fail('身分驗證失敗', 401);
+      const now = clock(), input = req.body || {};
+      if (typeof input !== 'object' || Array.isArray(input)) throw R.fail('慶典資料格式無效', 400);
+      const result = action === 'admin' ? await administration(db, identity.uid, input, now, env)
+        : action === 'solo' ? await freeAnswer(db, identity.uid, input, now, env)
+        : action === 'profile' ? await publicAppearance(db, input.uid)
+        : await Store.transact(db, identity.uid, action, input, now, env);
+      return res.json({ ok: true, ...result });
+    } catch (error) {
+      if (!error.status) logger.error('[Launch celebration]', action, error.code || error.message);
+      return res.status(error.status || 503).json({ ok: false, error: error.status ? error.message : '慶典資料同步暫時中斷，請稍後再試' });
+    }
+  };
+}
+
+module.exports = app => {
+  for (const action of ['status', 'collection']) app.get('/api/launch-celebration/' + action, createHandler(action));
+  for (const action of ['admin', 'solo', 'redeem', 'appearance', 'profile', 'trial-start', 'trial-action'])
+    app.post('/api/launch-celebration/' + action, createHandler(action));
+};
+module.exports.__test = { createHandler, administration, freeAnswer };

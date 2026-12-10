@@ -12,7 +12,7 @@
   const rules=()=>typeof module==='object'&&module.exports
     ?require('./tactical-rules.js'):globalThis.QATactical;
   const moves=new Set([
-    'wind-slash','wind-step','wind-thousand','flight-summon','sky-cloud','sky-sever',
+    'wind-slash','wind-step','wind-thousand','flight-summon','sky-cloud','sky-sever','qingyun-return-wind',
     'rock-fist','rock-quake','rock-break','dragon-guard','dragon-roar','tiger-step','tiger-throw',
     'peak-sword-line','peak-sword-sweep','peak-sword-thrust','peak-sword-rain','wild-charge','wild-charge-wall','wild-shock','wild-echo','vine-command','vine-root','vine-flank'
   ]);
@@ -127,7 +127,7 @@
   }
   function drawLegacy(ctx,scene,progress,view,above){
     const move=moveFor(scene.skill);
-    if(!move||scene.kind!=='cast')return false;
+    if(!move||move==='qingyun-return-wind'||scene.kind!=='cast')return false;
     const p=clamp(progress),beat=pulse(p),{cell:size,ox,oy,width,height}=view;
     const c=ctx,center=pos=>({x:ox+(pos.x+.5)*size,y:oy+(pos.y+.5)*size});
     const origin=scene.origin||scene.before?.find(a=>a.uid===scene.actor)||{x:0,y:0};
@@ -538,7 +538,7 @@
     if(!move||!['dash','throw'].includes(scene.style))return false;
     const p=clamp(progress),beat=pulse(p),{cell:size,ox,oy,width,height}=view,c=ctx;
     const center=pos=>({x:ox+(pos.x+.5)*size,y:oy+(pos.y+.5)*size});
-    const sword=move==='wind-step'||move==='peak-sword-thrust',color=sword?'#a5f6da':'#ffc77b';
+    const sword=move==='wind-step'||move==='peak-sword-thrust'||move==='qingyun-return-wind',color=sword?'#a5f6da':'#ffc77b';
     c.save();c.beginPath();c.rect(ox,Math.max(0,oy-size*.35),size*width,size*(height+.35));c.clip();
     c.strokeStyle=color;c.lineCap='round';c.lineJoin='round';c.shadowColor=color;c.shadowBlur=size*.16;
     for(const motion of scene.moves||[]){

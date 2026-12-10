@@ -46,7 +46,8 @@ async function run(engine,name,origin){
     await page.goto(origin);await page.locator('#admin-dashboard-nav').waitFor({state:'attached'});
     await page.locator('#nav-admin').click();
     await page.locator('#apa-overview .apa-stat').first().waitFor();
-    assert.equal(await page.locator('#admin-dashboard-nav button').count(),9);
+    assert.equal(await page.locator('#admin-dashboard-nav button').count(),10);
+    assert.equal(await page.locator('button[data-area=launch]').innerText(),'慶典營運');
     assert.match(await page.locator('#apa-overview').innerText(),/仙道晉升引導/);
     assert.match(await page.locator('#apa-overview').innerText(),/各境界成長漏斗/);
     assert.match(await page.locator('#apa-overview').innerText(),/各仙道任務未完成率/);
@@ -114,10 +115,10 @@ async function run(engine,name,origin){
     assert.match(await page.locator('#apa-insights').innerText(),/智慧營運與異常偵測/);
     await page.locator('#apa-insights select').selectOption('balance');
     assert.match(await page.locator('#apa-insights').innerText(),/沒有達門檻/);
-    // Exercise all nine navigation destinations at each supported width, including tools.
+    // Exercise the navigation destinations at each supported width, including tools.
     for(const width of [320,390,768,1024,1280,1920]){
       await page.setViewportSize({width,height:844});
-      for(const area of ['overview','players','engagement','modes','learning','battle','economy','system','tools']){
+      for(const area of ['overview','players','engagement','modes','learning','battle','economy','launch','system','tools']){
         const button=page.locator('button[data-area="'+area+'"]');await button.click();
         assert.equal(await button.getAttribute('aria-pressed'),'true');
         assert.equal(await page.locator('#page-admin').getAttribute('data-admin-area'),area);
@@ -133,4 +134,4 @@ async function run(engine,name,origin){
 (async()=>{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));try{
   const origin='http://127.0.0.1:'+server.address().port;
   for(const [engine,name] of [[chromium,'chromium'],[webkit,'webkit']]){calls.length=0;await run(engine,name,origin);}
-}finally{server.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+}finally{server.close();}})().then(()=>require('./test-launch-celebration-browser.cjs').runAll()).catch(e=>{console.error(e);process.exitCode=1;});

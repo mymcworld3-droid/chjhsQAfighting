@@ -432,7 +432,7 @@
     for(const p of cells)ctx.rect(v.ox+p.x*v.cell,v.oy+p.y*v.cell,v.cell,v.cell);
     ctx.clip();
   }
-  const TIME_SCAR_MS=Object.freeze({'time-slash':1800,'time-double':2200,'time-union':2600});
+  const TIME_SCAR_MS=Object.freeze({'time-slash':1800,'time-double':2200,'time-union':2600,'qingyun-cut-cloud':420,'qingyun-return-wind':620,'qingyun-open-sky':2200});
   // Temporal rays are exact center-to-center straight blades, not the
   // staircase formed by the discrete hit cells. Clip to authoritative tiles.
   function timeRay(ctx,ray,v,q,alpha,echo,scar=false,reduced=false){
@@ -487,6 +487,8 @@
     ctx.restore();
   }
   function timeImpactMs(scene){
+    if(scene?.kind==='cast'&&String(scene.skill).startsWith('qingyun-')&&scene.origin&&scene.cells?.length)
+      return scene.duration*.18;
     const t=scene?.weaponTimeline,s=t?.segments?.find(s=>s.time&&s.rays.length);if(!s)return null;
     const at=s.impact/t.durationMs,knots=scene.pace?.knots;
     if(knots)for(let i=1;i<knots.length;i++){const a=knots[i-1],b=knots[i];if(b.p>=at&&b.p>a.p)return a.ms+(b.ms-a.ms)*(at-a.p)/(b.p-a.p);}
@@ -496,12 +498,20 @@
     const impact=timeImpactMs(scene);if(impact===null)return null;
     const lifetime=TIME_SCAR_MS[scene.skill]||1800,age=elapsed-impact;
     if(age<0||age>=lifetime)return null;
+    if(String(scene.skill).startsWith('qingyun-'))return {founder:true,origin:scene.origin,cells:scene.cells,age,lifetime};
     const rays=scene.weaponTimeline.segments.filter(s=>s.time).flatMap(s=>s.rays.map(ray=>({ray,echo:s.timeEcho}))).slice(0,4);
     return rays.length?{rays,age,lifetime}:null;
   }
   function drawTimeScars(ctx,residue,v){
     if(!residue||residue.age<0||residue.age>=residue.lifetime)return false;
     const fade=(1-clamp((residue.age-residue.lifetime*.35)/(residue.lifetime*.65)))**1.35;
+    if(residue.founder){
+      const points=[residue.origin,...residue.cells].map(p=>center(v,p));
+      ctx.save();ctx.lineCap='round';ctx.strokeStyle='#c2db9d';ctx.globalAlpha=.46*fade;
+      ctx.lineWidth=v.cell*.18;line(ctx,points);
+      ctx.strokeStyle='#f4d997';ctx.globalAlpha=.84*fade;ctx.lineWidth=Math.max(1,v.cell*.043);line(ctx,points);
+      ctx.restore();return true;
+    }
     for(const {ray,echo} of residue.rays)timeRay(ctx,ray,v,1,.87*fade,echo,true);
     return true;
   }

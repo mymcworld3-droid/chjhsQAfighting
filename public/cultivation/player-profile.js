@@ -104,6 +104,7 @@ import { resolvePlayerAvatar } from './profile-avatar.js';
       if (!snap.exists()) { body.innerHTML = '<p class="xpp-loading">查無此修士或帳號已刪除。</p>'; return; }
       const profile = projectProfile(uid, snap.data(), self);
       body.innerHTML = profileMarkup(profile);
+      window.QALaunchCelebration?.decorateProfile(body, uid, self, () => token === requestToken);
       if (!self) {
         const add = document.createElement('button');
         add.type = 'button'; add.className = 'friend-request-action';

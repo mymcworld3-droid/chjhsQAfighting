@@ -1,0 +1,133 @@
+.celebration-entry[hidden],[data-launch-permanent][hidden],.launch-page[hidden]{display:none!important}
+body.ui-cleanup #page-home .home-shortcut-column:has(.celebration-entry:not([hidden])){
+  grid-template-areas:"stones stones stones stones" "path rank quest store"
+    "meditation meditation meditation meditation" "learning learning learning learning" "demon demon demon demon" "launch launch launch launch";
+}
+.celebration-entry{grid-area:launch;position:relative;min-width:0;width:100%;height:clamp(100px,13vh,144px);
+  text-align:left;padding:14px 18px;border:1px solid #9e895e;border-radius:8px;color:#f4ead2;
+  background:linear-gradient(90deg,#12251ded,#14291b49),url('/assets/launch-celebration/entry-landscape.webp') center/cover,url('/assets/home-v2/portal-bamboo.webp') center/cover;}
+.celebration-entry strong,.celebration-entry small{display:block}
+.celebration-entry strong{font:700 clamp(16px,2.2vw,24px)/1.2 "Noto Serif TC",serif}
+.celebration-entry small{color:#e0d0a6;margin-top:5px}
+.celebration-entry b{position:absolute;top:11px;right:11px;width:8px;height:8px;border-radius:50%;background:#e4be68;box-shadow:0 0 8px #e4be68}
+@media (max-width:699px){
+  body.ui-cleanup #page-home>.home-layout:has(.celebration-entry:not([hidden])){
+    grid-template-areas:"realm realm realm" "left emblem right" "launch launch launch" "practice practice practice"
+      "daily daily daily" "records records records" "learning learning learning"!important;
+  }
+  body.ui-cleanup #page-home>.home-layout:has(.celebration-entry:not([hidden])):has(.home-daily-progress>#quest-spotlight-slot[hidden]){
+    grid-template-areas:"realm realm realm" "left emblem right" "launch launch launch" "practice practice practice"
+      "records records records" "learning learning learning"!important;
+  }
+  body.ui-cleanup #page-home>.home-layout:has(.celebration-entry:not([hidden])):has(#home-learning-slot:empty){
+    grid-template-areas:"realm realm realm" "left emblem right" "launch launch launch" "practice practice practice"
+      "daily daily daily" "records records records"!important;
+  }
+  body.ui-cleanup #page-home>.home-layout:has(.celebration-entry:not([hidden])):has(.home-daily-progress>#quest-spotlight-slot[hidden]):has(#home-learning-slot:empty){
+    grid-template-areas:"realm realm realm" "left emblem right" "launch launch launch" "practice practice practice"
+      "records records records"!important;
+  }
+}
+@media (orientation:portrait), (max-width:699px){
+  body.ui-cleanup #page-home .celebration-entry{height:clamp(80px,11vh,110px);
+    background-image:linear-gradient(90deg,#12251ded,#14291b49),url('/assets/launch-celebration/entry-portrait.webp'),url('/assets/home-v2/portal-bamboo.webp')}
+}
+.launch-page{--launch-gold:#dfc48c;--launch-text:#f0e9d7;--launch-border:#547263;--launch-muted:#b8c9bd;
+  color:var(--launch-text);margin-inline:auto;width:min(100%,1250px);padding:0 clamp(10px,3vw,28px) 12px;background:#111f1a}
+.launch-page button,.launch-reveal button,.launch-appearance button,#admin-launch-celebration button{
+  padding:8px 14px;min-height:44px;border-radius:7px;color:inherit;background:#223a2f;border:1px solid #668673;cursor:pointer;
+}
+.launch-page button:disabled{opacity:.54;cursor:default}
+.launch-page button:focus-visible,.celebration-entry:focus-visible{outline:2px solid #ecce86;outline-offset:2px}
+.launch-bar{position:sticky;z-index:3;top:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;
+  min-height:66px;background:#162b22;border-bottom:1px solid #5a7666;padding:8px 0}
+.launch-bar button{justify-self:start}
+.launch-bar h2{font:700 clamp(18px,3vw,27px)/1.2 "Noto Serif TC",serif}
+.launch-bar .launch-seals{justify-self:end}
+.launch-seals{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;color:var(--launch-gold,#dfc48c);font-variant-numeric:tabular-nums}
+.launch-seals img{width:21px;height:21px;object-fit:contain}
+.launch-seals b{font-size:17px}
+.launch-message{min-height:1.3em;margin:4px 0;color:#b4d4ac}
+.launch-message.is-error{color:#ffad9e}
+.launch-center-wrap{display:grid;grid-template-columns:minmax(130px,200px) minmax(0,1fr);gap:16px}
+.launch-tabs{display:flex;align-items:stretch;align-self:start;gap:6px;padding:0 1px 8px;overflow:auto;scrollbar-width:thin}
+.launch-center-wrap>.launch-tabs{flex-direction:column}
+.launch-tabs>button{flex-shrink:0;white-space:nowrap}
+.launch-page button[aria-pressed="true"]{border-color:#dfc48c;background:#415844;color:#fff1bf}
+.launch-hero,.launch-trial-poster{border:1px solid #527362;border-radius:10px;padding:25px clamp(14px,4vw,38px);
+  background:linear-gradient(90deg,#111d17f2,#14271b5c),url('/assets/launch-celebration/hero-landscape.webp') center/cover,url('/assets/home-v2/sect-landscape-960.webp') center/cover;}
+.launch-trial-poster{background-image:linear-gradient(90deg,#111d17f2,#14271b5c),url('/assets/launch-celebration/ancestral-hall-entry.webp'),url('/assets/home-v2/portal-ruins.webp');}
+.launch-hero h3,.launch-trial-poster h3,.launch-featured h3{font:700 clamp(23px,4vw,40px)/1.2 "Noto Serif TC",serif;color:#f2ddb6}
+.launch-hero p,.launch-trial-poster p,.launch-content>p{margin:9px 0;color:var(--launch-muted)}
+.launch-overview,.launch-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.launch-overview>button{text-align:left;display:grid;gap:2px}
+.launch-overview>button span,.launch-rules{color:var(--launch-muted)}
+.launch-rows{display:grid;padding:0;gap:7px;margin:10px 0;list-style:none}
+.launch-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(46px,auto);gap:8px;align-items:center;padding:8px 12px;background:#1b3127;border:1px solid #426052;border-radius:8px}
+.launch-rows .launch-detail{color:var(--launch-muted);margin:3px 0}
+.launch-earned{color:#b9dfc7}
+.launch-page progress{width:min(90px,100%);accent-color:#a2c2a5;vertical-align:middle}
+.launch-bottom{position:sticky;bottom:0;background:#162b22ee;border-top:1px solid #456858;text-align:center;padding:9px 4px;margin-top:12px}
+.launch-page .launch-primary{color:#172b22;background:#dfc48c;border-color:#f1d8a1;font-weight:800}
+.launch-catalog{background:linear-gradient(#14251d8c,#14251d8c),url('/assets/launch-celebration/shop-landscape.webp') center/cover fixed;}
+.launch-product{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;padding:12px;border:1px solid #537564;border-radius:9px;background:#1b3129ec;min-width:0}
+.launch-product p,.launch-product small{color:var(--launch-muted);font-size:13px}
+.launch-product .launch-buy{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.launch-product .launch-art{width:clamp(44px,8vw,96px);height:clamp(44px,8vw,96px);object-fit:contain}
+.launch-product-art{width:clamp(45px,8vw,100px);min-height:45px;display:grid;place-items:center;border-radius:8px;background:radial-gradient(circle,#9abc9a55,transparent 75%)}
+.launch-product-art:has(img[hidden]),.launch-product-art:empty{min-height:45px;background:linear-gradient(135deg,#416a50,#172b22)}
+.launch-featured{grid-column:1/-1;grid-template-columns:minmax(85px,1fr) minmax(0,1.5fr);min-height:185px;border-color:#b59d67;background:radial-gradient(ellipse at left,#527b5e,#1c3429 53%,#183025)}
+.launch-featured .launch-product-art,.launch-featured .launch-art{width:100%;height:min(200px,29vw);min-height:118px}
+.launch-stage-list,.launch-action-list{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.launch-battle{max-width:720px;margin-inline:auto}
+.launch-vitals{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0}
+.launch-board{display:grid;grid-template-columns:repeat(var(--launch-cols),minmax(0,1fr));gap:3px;width:min(100%,630px);margin-inline:auto;
+  background:linear-gradient(#1833287a,#142b2090),url('/assets/launch-celebration/ancestral-hall-board.webp') center/cover;padding:4px;border:1px solid #668673}
+.launch-board .launch-tile{height:auto;min-height:0;aspect-ratio:1/1;border-radius:3px;padding:0;background:#2946389e;font-size:0}
+.launch-board .is-player{color:#fff;background:#356657;font-size:clamp(9px,2.1vw,17px)}
+.launch-board .is-enemy{color:#fff;background:#784639;font-size:clamp(9px,2.1vw,17px)}
+.launch-board .in-danger{border:2px solid #f68572;box-shadow:inset 0 0 11px #e35643}
+.launch-board .is-rock{background:#46514b;opacity:1}
+.launch-board .has-trail{animation:launch-trail .7s ease-out}
+.launch-board .is-long-trail{animation-duration:1.55s}
+@keyframes launch-trail{0%{background-color:#efdc8e;box-shadow:inset 0 0 20px #f9f1ad}100%{box-shadow:none}}
+.launch-reveal{padding:20px;color:#f4ead6;background:#172b22;border:1px solid #dfc48c;border-radius:12px;text-align:center}
+.launch-reveal::backdrop{background:#07130ddc}
+.launch-reveal>div{animation:launch-reveal 2.6s ease both}
+.launch-reveal img{display:block;width:min(240px,60vw);height:min(240px,45dvh);margin:auto;object-fit:contain}
+.launch-reveal strong{display:block;font:700 30px "Noto Serif TC",serif;color:#f0dca9}
+.launch-reveal form{display:flex;justify-content:center;gap:10px;margin-top:12px}
+@keyframes launch-reveal{from{opacity:.35;transform:scale(.88);filter:brightness(1.5)}to{opacity:1;transform:none;filter:none}}
+.launch-profile-title{color:#dfc48c}
+.launch-frame-holder{position:relative}
+.launch-profile-frame{position:absolute;inset:-5%;pointer-events:none;border:2px solid #dfc48c;border-radius:50%;box-shadow:0 0 5px #83ad91}
+.launch-profile-frame:has(img:not([hidden])){border:0;box-shadow:none}
+.launch-profile-frame img{width:100%;height:100%;object-fit:contain}
+.launch-profile-collection label,.launch-profile-collection details,.launch-appearance{display:block;margin-top:8px}
+.launch-profile-collection select{margin-left:6px;color:#ededde;background:#1b3129;border:1px solid #668673;padding:5px}
+.launch-profile-collection img{width:34px;display:inline-block}
+.launch-appearance{background:#192f24;border:1px solid #547263;border-radius:8px;padding:9px;color:#dfc48c}
+.launch-appearance>div{display:flex;align-items:center;gap:10px;padding:10px 0}
+.launch-appearance img{width:64px;height:64px;object-fit:contain}
+.launch-appearance a{margin-left:8px;text-decoration:underline}
+#admin-launch-celebration input{max-width:100%;color:inherit;background:#182b24;border:1px solid #668673;padding:5px}
+#admin-launch-celebration :is(form,fieldset,label,details){margin:6px 0}
+#admin-launch-celebration label{display:block}
+#admin-launch-celebration input[type=number]{width:72px}
+#admin-launch-celebration pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.launch-admin-stats,.launch-admin-amounts{display:flex;gap:12px;flex-wrap:wrap}
+.launch-admin-stats div{padding:7px 10px;border:1px solid #537564;border-radius:6px}
+.launch-admin-table{overflow:auto}
+.launch-admin-table :is(td,th){padding:4px 8px;text-align:left}
+@media (max-width:720px), (orientation:portrait){
+  .launch-center-wrap{display:block}
+  .launch-center-wrap>.launch-tabs{flex-direction:row}
+  .launch-hero{background-image:linear-gradient(90deg,#111d17f2,#14271b60),url('/assets/launch-celebration/hero-portrait.webp'),url('/assets/home-v2/sect-portrait-540.webp')}
+  .launch-catalog{background-image:linear-gradient(#14251d8c,#14251d8c),url('/assets/launch-celebration/shop-portrait.webp')}
+}
+@media (max-width:520px){
+  .launch-catalog{grid-template-columns:1fr}
+  .launch-bar button,.launch-tabs button,.launch-rows button{padding-inline:8px}
+  .launch-rows li{padding-inline:6px}
+}
+@media (prefers-reduced-motion:reduce){.launch-reveal>div,.launch-board .has-trail{animation:none}}

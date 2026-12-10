@@ -1,0 +1,528 @@
+import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
+
+const CENTER = 'page-launch-celebration';
+const SHOP = 'page-launch-shop';
+const TRIAL = 'page-launch-trial';
+const TABS = [['overview','慶典總覽'],['login','七日仙緣'],['daily','日常修行'],
+  ['starter','初入仙途'],['realm','問道登仙'],['community','青雲共築'],['trial','開山試煉']];
+const CATEGORIES = [['all','全部'],['weapon','武器'],['skin','武器外觀'],['frame','頭像框'],['keepsakes','紀念收藏'],['resource','資源'],['affordable','可兌換']];
+const ASSETS = '/assets/launch-celebration/';
+const WEAPON = 'sword-qingyun-founder';
+const FRAME = 'qingyun-first-light';
+const NAME = {
+  [WEAPON]:'青雲開山劍', 'qingyun-liuguang':'青雲・流光', 'qingyun-zhenyue':'青雲・鎮岳',
+  'qingyun-zhuxing':'青雲・逐星', [FRAME]:'青雲初啟', 'qingyun-pioneer':'青雲先行者',
+  'qingyun-first-disciple':'初代修士', 'qingyun-path-begins':'仙途初啟', 'qingyun-builder':'青雲共築者',
+  'qingyun-founder-token':'青雲開山令'
+};
+const SKINS = {sword:'qingyun-liuguang',totem:'qingyun-zhenyue',bow:'qingyun-zhuxing'};
+const SKIN_COLORS = {sword:'#bde7da',totem:'#c5c985',bow:'#bcdfef'};
+const ART = {
+  [WEAPON]:['founder-sword.webp','/assets/weapons/sword-wind-hd.webp'],
+  'qingyun-liuguang':['skin-liuguang.webp','/assets/weapons/sword-sky-hd.webp'],
+  'qingyun-zhenyue':['skin-zhenyue.webp','/assets/books/body-rock.png'],
+  'qingyun-zhuxing':['skin-zhuxing.webp',''],
+  [FRAME]:['frame-first-light.png',''],
+  'qingyun-founder-token':['founder-token.webp',''],
+  'spirit-stones':['','/assets/items/gold.webp'],
+  'weapon-dungeon-ticket':['','']
+};
+const $ = id => document.getElementById(id);
+const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const fmt = value => Number(value || 0).toLocaleString('zh-TW');
+const time = value => new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',dateStyle:'medium',timeStyle:'short',hour12:false}).format(value);
+const currentId = () => document.querySelector('.page-section.active-page')?.id;
+const show = id => window.switchToPage?.(id);
+const live = value => value && ['earning','exchange'].includes(value.phase);
+let state = null, owner = '', tab = 'overview', category = 'all', working = false, lastCheck = 0;
+let collection = {}, selected = {}, armedAction = 'move', centerScroll = 0, trialFocus = '';
+let requestSequence = 0, refreshPromise = null, soloQueue = Promise.resolve(), lastSeen = 0, receipt = null;
+let countdown = null;
+
+async function api(path, input) {
+  const response = await authenticatedMainFetch('/api/launch-celebration/' + path, input === undefined ? {} : {
+    method:'POST', body:JSON.stringify(input)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.ok) throw Object.assign(new Error(result.error || '慶典連線中斷，請稍後再試'), { status:response.status });
+  return result;
+}
+
+function asset(file, fallback = '', alt = '', classes = '') {
+  if (!file && !fallback) return '';
+  return `<img class="${classes}" src="${escape(file ? ASSETS + file : fallback)}" alt="${escape(alt)}"
+    ${file && fallback ? `data-launch-fallback="${escape(fallback)}"` : ''} decoding="async">`;
+}
+
+const seal = amount => `<span class="launch-seals">${asset('seal-mark.webp','/assets/interface/battle-resource-jade.svg')}<b>${fmt(amount)}</b><small>令印</small></span>`;
+const button = (label, action, value = '', extra = '') =>
+  `<button type="button" data-launch="${action}" data-value="${escape(value)}" ${extra}>${escape(label)}</button>`;
+const metric = (value, max) => `<progress max="${max}" value="${Math.min(max,value)}"></progress> <span>${fmt(value)} / ${fmt(max)}</span>`;
+const message = (text = '', error = false) => {
+  const output = $(currentId())?.querySelector('[data-launch-message]');
+  if (output) { output.textContent = text; output.classList.toggle('is-error', error); }
+  else if (text && error) window.showToast?.(text);
+};
+
+function banner() {
+  const entry = document.querySelector('[data-launch-entry]');
+  if (entry) {
+    entry.hidden = !live(state);
+    entry.querySelector('b').hidden = !(state?.balance > 0);
+    entry.querySelector('small').textContent = state?.phase === 'exchange' ? '開山寶閣兌換中' : '青雲初啟・萬道爭鳴';
+  }
+  const permanent = document.querySelector('[data-launch-permanent]');
+  if (permanent) permanent.hidden = !state?.permanentUnlocked;
+}
+
+function applyData(data) {
+  state = data;
+  collection = data.collection || collection;
+  selected = data.selected || selected;
+  banner();
+  if (countdown) clearTimeout(countdown);
+  const deadline = data.phase === 'earning' ? data.earnEnd : data.phase === 'exchange' ? data.shopEnd : null;
+  if (deadline) countdown = setTimeout(() => void refresh(true), Math.max(1000, deadline - data.now + 100));
+}
+
+async function refresh(force = false) {
+  const uid = getMainUser()?.uid || '';
+  if (uid !== owner) {
+    owner = uid; state = null; collection = {}; selected = {}; lastSeen = 0; receipt = null;
+    requestSequence++; refreshPromise = null; lastCheck = 0; banner();
+  }
+  if (!uid) return;
+  if (refreshPromise) return refreshPromise;
+  if (!force && Date.now() - lastCheck < 30000) return state;
+  const sequence = ++requestSequence;
+  refreshPromise = (async () => {
+    const data = await api('status');
+    if (sequence !== requestSequence || getMainUser()?.uid !== uid) return null;
+    lastCheck = Date.now();
+    applyData(data);
+    if ([CENTER, SHOP, TRIAL].includes(currentId())) render();
+    return data;
+  })().catch(error => {
+    if ([CENTER, SHOP, TRIAL].includes(currentId())) message(error.message, true);
+    return null;
+  }).finally(() => { if (sequence === requestSequence) refreshPromise = null; });
+  return refreshPromise;
+}
+
+function header(title, back, balance = true) {
+  return `<header class="launch-bar">${button(back === 'center' ? '返回慶典' : '返回宗門',back)}
+    <h2>${title}</h2>${balance ? seal(state.balance) : ''}</header>
+    <p class="launch-message" role="status" aria-live="polite" data-launch-message></p>`;
+}
+function rows(items) {
+  return `<ul class="launch-rows">${items.map(({ name, detail, amount, credited, action, label, badge }) =>
+    `<li><div><strong>${escape(name)}</strong>${detail ? `<div class="launch-detail">${detail}</div>` : ''}</div>
+      ${amount ? seal(amount) : ''}
+      ${credited ? '<small class="launch-earned">已入帳</small>' : action ? button(label || '前往', action) : `<small>${escape(badge || '未達成')}</small>`}
+    </li>`).join('')}</ul>`;
+}
+
+function centerBody() {
+  const { rules:r } = state;
+  if (tab === 'overview') return `<div class="launch-hero"><h3>青雲初啟・萬道爭鳴</h3>
+    <p>聚天下之靈，鑄開山之劍。</p><p>${state.phase === 'exchange' ? '兌換截止 ' + time(state.shopEnd) : '活動截止 ' + time(state.earnEnd)}</p></div>
+    <div class="launch-overview">${[
+      ['login', r.login * 7], ['daily',r.daily * 28 + r.meditation * 4], ['starter',r.task * 6],
+      ['realm',r.realm * 3], ['community',r.community * 5], ['trial',r.trials.reduce((a,b)=>a+b,0)]
+    ].map(([id, maximum]) => `<button type="button" data-launch="tab" data-value="${id}"><strong>${TABS.find(row=>row[0]===id)[1]}</strong><span>最多 ${maximum} 枚</span></button>`).join('')}</div>`;
+  if (tab === 'login') return `<p>累計登入 ${state.login} / 7 日，每日首次登入自動入帳。</p>` + rows(
+    Array.from({length:7},(_,i)=>({name:`第 ${i+1} 日`,amount:r.login,credited:state.login>i,badge:'未解鎖'})));
+  if (tab === 'daily') return `<p>每日台灣時間 00:00 重置。答對與答錯均計入有效作答。</p>` + rows([
+    ...[5,10].map((max,index)=>({name:'每日問道・'+(index?'貳':'壹'),detail:metric(state.today,max),amount:r.daily,credited:state.today>=max,action:'solo',label:'前往問道'})),
+    {name:'靜心閉關',detail:metric(state.meditation,4)+' 日',amount:r.meditation,credited:state.meditation===4,action:'meditation',label:'前往閉關'}
+  ]);
+  if (tab === 'starter') return rows(state.tasks.map(task=>({name:task.name,detail:escape(task.description)+' · '+metric(task.progress,task.target),
+    amount:r.task,credited:task.credited,action:task.action})));
+  if (tab === 'realm') return `<p>完成仙道的正式晉升可取得令印。</p>` + rows(state.realms.map(realm=>({
+    name:realm.name,amount:r.realm,credited:realm.credited,action:'path',label:'前往仙道'})));
+  if (tab === 'community') return `<p>我的貢獻 ${fmt(state.contribution)} / 20 題 · 每日最多計入 20 題</p>
+    <p>全服有效答題 ${metric(state.global,r.goals.at(-1))}</p>` + rows(r.goals.map((goal,index)=>({
+    name:['靈脈初醒','靈氣匯聚','青雲鼎盛','萬道齊鳴','仙門大開'][index],detail:fmt(goal)+' 題',amount:r.community,
+    credited:state.global>=goal&&state.contribution>=20,badge:state.global>=goal?'待達個人門檻':'共築中'})));
+  return `<div class="launch-trial-poster"><h3>青雲祖庭</h3><p>以 Lv.10 青雲開山劍應戰，免費挑戰。</p></div>` + rows(state.trials.map((trial,index)=>({
+    name:trial.name,detail:escape(trial.hint),amount:trial.reward,credited:trial.cleared,badge:index&&!state.trials[index-1].cleared?'待解鎖':'可挑戰'
+  }))) + (state.phase==='earning'?button('進入青雲祖庭','trial-ui'):'');
+}
+function tabs(choices, active, action, label) {
+  return `<nav class="launch-tabs" aria-label="${label}">${choices.map(([id,name])=>button(name,action,id,`aria-pressed="${id===active}"`)).join('')}</nav>`;
+}
+
+function renderCenter() {
+  const root = $(CENTER);
+  root.innerHTML = header('青雲慶典','home') + `<div class="launch-center-wrap">
+    ${tabs(TABS,tab,'tab','慶典活動')}<div class="launch-content">${centerBody()}</div></div>
+    <footer class="launch-bottom">${button('前往開山寶閣','shop','','class="launch-primary"')}</footer>`;
+  root.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+
+function productCard(item) {
+  const remaining = item.limit - item.bought;
+  const art = ART[item.id], weapon = item.category === 'weapon';
+  const priceOK = state.balance >= item.price;
+  const label = remaining <= 0 ? (item.limit === 1 ? '已兌換' : '已達上限') : !item.eligible ? '資格未達' : !priceOK ? '令印不足' : weapon ? '兌換武器' : '兌換';
+  const subtitle = weapon ? '化神境 · 開服首鑄 · 可提前收藏' : item.requirement || ({skin:'限定武器外觀',frame:'特殊頭像框',title:'限定稱號',memento:'永久紀念信物',resource:'修行資源'})[item.category];
+  return `<article class="launch-product ${weapon?'launch-featured':''}">
+    ${art ? `<div class="launch-product-art" data-item="${item.id}">${asset(...art, '', 'launch-art')}</div>` : ''}
+    <div><h3>${escape(item.name)}</h3><p>${escape(subtitle)}</p>
+      ${weapon ? '<p>基礎攻擊 +220 · 基礎生命 +100</p><a href="/skill-simulator.html?launch=1&amp;skill=qingyun-cut-cloud" target="_blank" rel="noopener">查看技能</a>' : ''}<small>剩餘 ${remaining} / ${item.limit}</small></div>
+    <div class="launch-buy">${seal(item.price)}${button(label,'buy',item.id,remaining>0&&item.eligible&&priceOK?'class="launch-primary"':'disabled')}</div>
+  </article>`;
+}
+function renderShop() {
+  const root = $(SHOP), filtered = state.products.filter(item => category==='all' || item.category===category ||
+      category==='keepsakes' && ['title','memento'].includes(item.category) ||
+      category==='affordable' && item.eligible && item.bought<item.limit && item.price<=state.balance);
+  root.innerHTML = header('開山寶閣','center') + tabs(CATEGORIES,category,'category','寶閣商品') +
+    `<div class="launch-catalog">${filtered.length?filtered.map(productCard).join(''):'<p>這個分類目前沒有可用商品。</p>'}</div>
+    <footer class="launch-rules">台灣時間 ${time(state.shopEnd)} 截止兌換，未使用的令印到期失效。</footer>`;
+}
+
+function renderTrial() {
+  const root = $(TRIAL), run = state.run;
+  const permanent = state.permanentUnlocked;
+  const stages = permanent ? [[2,{name:'開山之證'}]] : state.trials.map((row,index)=>[index,row]);
+  root.innerHTML = header('青雲祖庭',permanent?'home':'center',!permanent) +
+    `<div class="launch-trial-poster"><h3>${permanent?'常駐青雲祖庭':'開山試煉'}</h3>
+    <p>${permanent?`有效通關 ${state.permanentWins} 次。首次取得青雲開山劍，每五次通關可取得一個升星複本。`:'免費挑戰，結束回合會回復試煉體力。'}</p></div>
+    <div class="launch-stage-list">${stages.map(([index,row])=>button(run?.status==='active'&&run.stage===index?'繼續'+row.name:row.name,'start',index,
+      !permanent&&index>0&&!state.trials[index-1].cleared?'disabled':'')).join('')}${run?.status==='active'?button('重新挑戰','restart',run.stage):''}</div>` +
+    (run ? battle(run) : '');
+  if (trialFocus) root.querySelector(`[data-launch="cell"][data-value="${trialFocus}"]`)?.focus({preventScroll:true});
+}
+
+function battle(run) {
+  const [hero, enemy] = run.actors;
+  const cast = [...run.events].reverse().find(event => event.animation?.kind==='cast' && event.skill);
+  const cells = Array.from({length:run.width*run.height},(_,i)=>{
+    const x=i%run.width,y=Math.floor(i/run.width),same=p=>p.x===x&&p.y===y;
+    const onHero=same(hero), onEnemy=enemy.hp>0&&x>=enemy.x&&y>=enemy.y&&x<enemy.x+(enemy.footprint?.width||1)&&y<enemy.y+(enemy.footprint?.height||1);
+    const rock=run.blocks.some(same), danger=enemy.intent?.cells?.some(same);
+    const glint=cast?.animation?.cells?.some(same);
+    const text=onHero?'修士':onEnemy?'劍靈':rock?'石障':'空地';
+    return button(text,'cell',x+','+y,`class="launch-tile${onHero?' is-player':''}${onEnemy?' is-enemy':''}${rock?' is-rock':''}${danger?' in-danger':''}${glint?' has-trail':''}${glint&&cast.skill==='qingyun-open-sky'?' is-long-trail':''}"
+       aria-label="${x+1} 欄 ${y+1} 列 ${text}${danger?' 敵方預警':''}" ${rock||run.status!=='active'?'disabled':''}`);
+  }).join('');
+  return `<section class="launch-battle" aria-label="${escape(run.name)}">
+    <p><strong>${escape(run.name)}</strong> · 回合 ${run.turn} · 體力 ${hero.stamina} / 10</p>
+    <p>${escape(run.hint)}${run.demonstrated?' · 已完成技能目標':''}</p>
+    <div class="launch-vitals"><span>${escape(hero.name)} ${metric(hero.hp,hero.maxHp)}</span><span>${escape(enemy.name)} ${metric(enemy.hp,enemy.maxHp)}</span></div>
+    <div class="launch-board" style="--launch-cols:${run.width}">${cells}</div>
+    ${run.status==='active'?`<div class="launch-action-list">${button('移動','arm','move',`aria-pressed="${armedAction==='move'}"`)}
+      ${run.skills.map(skill=>button(skill.name+' · '+skill.cost,'arm',skill.id,`title="${escape(skill.description)}" aria-pressed="${armedAction===skill.id}"`)).join('')}
+      ${button('結束回合','end')}</div>`:`<p role="status">${run.won?'試煉通關':hero.hp>0?'本場結束，尚未完成指定技能目標':'試煉結束，可以重新挑戰'}</p>`}
+    <p class="launch-log">${escape(run.events.at(-1)?.text || '')}</p></section>`;
+}
+
+function render() {
+  if (!state) return;
+  const page = currentId();
+  const renderPage = { [CENTER]:renderCenter,[SHOP]:renderShop,[TRIAL]:renderTrial }[page];
+  if (!renderPage) return;
+  if (!live(state) && (page!==TRIAL || !state.permanentUnlocked)) { show('page-home'); return; }
+  const scroll = document.querySelector('main');
+  const before = scroll?.scrollTop || 0;
+  renderPage();
+  if (scroll) scroll.scrollTop = before;
+}
+function visitCenter() {
+  show(CENTER); render();
+  requestAnimationFrame(() => { const main=document.querySelector('main'); if(main)main.scrollTop=centerScroll; });
+}
+async function confirm(message, title, label) {
+  return window.QADialogs?.confirmAction ? window.QADialogs.confirmAction(message,{title,confirmLabel:label}) : window.confirm(message);
+}
+function reveal() {
+  const dialog = document.createElement('dialog');
+  dialog.className='launch-reveal';
+  dialog.innerHTML=`<div>${asset(...ART[WEAPON], '青雲開山劍')}<strong>青雲開山劍</strong>
+    <p>開服首鑄 · 永久收藏</p><p>正式晉升化神後可裝備</p>
+    <form method="dialog"><button aria-label="略過動畫">返回寶閣</button><button value="weapon">查看武器</button></form></div>`;
+  dialog.addEventListener('close',()=>{const weapon=dialog.returnValue==='weapon';dialog.remove();if(weapon)show('page-training');});
+  document.body.append(dialog);dialog.showModal();
+}
+
+async function perform(action, value) {
+  if (action==='home') { show('page-home'); return; }
+  if (action==='center') { visitCenter(); return; }
+  if (action==='tab') { tab=value; render(); $(CENTER).querySelector('[aria-pressed="true"]')?.focus({preventScroll:true}); return; }
+  if (action==='category') { category=value; render(); $(SHOP).querySelector('[aria-pressed="true"]')?.focus({preventScroll:true}); return; }
+  if (action==='shop') { centerScroll=document.querySelector('main')?.scrollTop||0; show(SHOP); render(); return; }
+  if (action==='trial-ui') { trialFocus=''; show(TRIAL); render(); return; }
+  if (action==='solo') { window.startFreeQuizFlow?.(); return; }
+  if (action==='meditation') { window.openDailyMeditation?.(); return; }
+  if (action==='arm') { armedAction=value; render(); return; }
+  const page = {path:'page-path',weapon:'page-training'}[action];
+  if (page) { show(page); return; }
+  if (action==='trial') { window.startQuizFlow?.(); return; }
+  if (action==='dungeon') { window.openWeaponDungeons?.(); return; }
+  if (working || !state) return;
+  const uid = getMainUser()?.uid;
+  working = true;
+  try {
+    let response;
+    if (action==='buy') {
+      const item = state.products.find(product=>product.id===value);
+      if (!item || !await confirm(`花費 ${item.price} 枚開山令印兌換「${item.name}」？`,'確認兌換','兌換')) return;
+      if (getMainUser()?.uid!==uid) return;
+      if (receipt?.id!==value) receipt={id:value,requestId:crypto.randomUUID()};
+      response=await api('redeem',receipt);
+      receipt=null;
+      if (response.balances?.gold!==undefined && window.getCurrentUserData?.()?.stats)
+        window.getCurrentUserData().stats.gold=response.balances.gold;
+    } else if (action==='start'||action==='restart') {
+      if (action==='restart'&&!await confirm('捨棄目前戰局並重新挑戰？','重新挑戰','重新開始')) return;
+      response=await api('trial-start',{stage:Number(value),restart:action==='restart'});
+      trialFocus=''; armedAction='move';
+    } else if (['cell','end'].includes(action) && state.run?.status==='active') {
+      const [x,y]=value.split(',').map(Number);
+      trialFocus=action==='cell'?value:'';
+      response=await api('trial-action',{runId:state.run.id,revision:state.run.revision,
+        ...(action==='end'?{type:'end'}:armedAction==='move'?{type:'move',x,y}:{type:'manual',skillId:armedAction,x,y})});
+    }
+    if (!response||getMainUser()?.uid!==uid) return;
+    applyData(response);render();
+    if (response.redeemed?.id===WEAPON && currentId()===SHOP) reveal();
+    else if (response.redeemed) message('兌換成功，獎勵已入帳。');
+  } catch(error) {
+    if (action==='buy' && error.status && error.status<500) receipt=null;
+    message(error.message,true);
+    if (error.status===409 && ['cell','end'].includes(action)) void refresh(true);
+  } finally { working=false; }
+}
+
+function creditSolo(quiz, choice) {
+  const uid = getMainUser()?.uid;
+  if (!uid || state?.phase!=='earning' || !quiz?.data || !(quiz.soloProof || quiz.bankQuestionId)) return;
+  const input={question:quiz.data.q,options:quiz.data.opts,proof:quiz.soloProof,bankId:quiz.bankQuestionId,drawId:quiz.soloDrawId||crypto.randomUUID(),choice};
+  soloQueue=soloQueue.then(async()=>{
+    if (getMainUser()?.uid!==uid) return;
+    try { await api('solo',input); }
+    catch(error) {
+      if (!error.status || error.status>=500) {
+        await new Promise(resolve=>setTimeout(resolve,500));
+        if (getMainUser()?.uid===uid) await api('solo',input);
+      }
+    }
+  }).catch(()=>{});
+}
+
+function showBalanceOnHome() {
+  if (!state || !live(state) || currentId()!=='page-home') return;
+  let baseline=lastSeen;
+  try { baseline ||= Number(sessionStorage.getItem('launch-seals:'+owner))||0; } catch (_) {}
+  if (state.earned>baseline) {
+    const entry=document.querySelector('[data-launch-entry] small');
+    if (entry) entry.textContent=`獲得開山令印 ×${state.earned-baseline}`;
+    lastSeen=state.earned;
+    try { sessionStorage.setItem('launch-seals:'+owner,String(lastSeen)); } catch (_) {}
+  }
+}
+
+async function changeAppearance(slot, id) {
+  const uid=getMainUser()?.uid;
+  try {
+    const data=await api('appearance',{slot,id:id||null});
+    if (getMainUser()?.uid!==uid) return;
+    collection=data.collection;selected=data.selected;
+    window.dispatchEvent(new Event('xiuxian:celebration-appearance'));
+    window.showToast?.('外觀已更新');
+  } catch(error){window.showToast?.(error.message);}
+}
+function skinControl(type) {
+  const id=SKINS[type];
+  if (!collection[id]) return '';
+  const equipped=selected[type]===id;
+  const [file,fallback]=ART[id];
+  return `<details class="launch-appearance"><summary>外觀</summary><div>${asset(file,fallback,NAME[id])}
+    <div><strong>${NAME[id]}</strong><p>${equipped?'目前已裝備':'已收藏'} · 外觀及技能視覺</p>
+    <button type="button" data-launch-slot="${type}" data-launch-skin="${equipped?'':id}">${equipped?'恢復原始外觀':'裝備此外觀'}</button>
+    <a href="/skill-simulator.html?skin=${type}" target="_blank" rel="noopener">預覽特效</a></div></div></details>`;
+}
+
+const profileSelect = (slot,label,owned,chosen) => owned.length?`<label>${label}<select data-launch-slot="${slot}">
+  <option value="">原始設定</option>${owned.map(id=>`<option value="${id}" ${chosen===id?'selected':''}>${NAME[id]}</option>`).join('')}</select></label>`:'';
+async function decorateProfile(root, uid, self, isCurrent) {
+  const paint = data => {
+    root.querySelector('.launch-profile-title')?.remove();
+    root.querySelector('.launch-profile-frame')?.remove();
+    root.querySelector('[data-launch-profile]')?.remove();
+    if (data.selected?.title && NAME[data.selected.title]) {
+      const label=document.createElement('p');label.className='launch-profile-title';label.textContent=NAME[data.selected.title];
+      root.querySelector('.xpp-identity')?.prepend(label);
+    }
+    if (data.selected?.frame===FRAME) {
+      const avatar=root.querySelector('[data-xpp-avatar]')?.parentElement;
+      if (avatar) {
+        avatar.classList.add('launch-frame-holder');
+        avatar.insertAdjacentHTML('beforeend',`<span class="launch-profile-frame">${asset('frame-first-light.png')}</span>`);
+      }
+    }
+    if (!self) return;
+    const entries=Object.entries(data.collection||{}).filter(([id])=>Object.hasOwn(NAME,id));
+    if (!entries.length) return;
+    const titles=entries.filter(([,row])=>row.category==='title').map(([id])=>id);
+    const frames=entries.filter(([,row])=>row.category==='frame').map(([id])=>id);
+    const mementos=entries.filter(([,row])=>row.category==='memento');
+    root.insertAdjacentHTML('beforeend',`<section class="launch-profile-collection" data-launch-profile><h3>開服收藏</h3>
+      ${profileSelect('title','稱號',titles,data.selected.title)}${profileSelect('frame','頭像框',frames,data.selected.frame)}
+      ${mementos.length?`<details><summary>收藏圖鑑</summary>${mementos.map(([id])=>`${asset(...ART[id],NAME[id])} <span>${NAME[id]}</span>`).join('')}</details>`:''}</section>`);
+  };
+  try {
+    const data=self?await api('collection'):await api('profile',{uid});
+    if (!isCurrent()) return;
+    if (self) { collection=data.collection;selected=data.selected; }
+    paint(data);
+    if (self) root.onchange=async event=>{
+      const input=event.target.closest('select[data-launch-slot]');
+      if (!input) return;
+      input.disabled=true;
+      await changeAppearance(input.dataset.launchSlot,input.value);
+      if (isCurrent()) paint({collection,selected});
+    };
+  } catch (_) { /* Cosmetics have no bearing on opening a profile. */ }
+}
+
+function updateCollection() {
+  const uid=getMainUser()?.uid;
+  if (!uid) return;
+  void api('collection').then(data=>{
+    if(getMainUser()?.uid!==uid)return;
+    const changed=JSON.stringify(data.collection)!==JSON.stringify(collection)||JSON.stringify(data.selected)!==JSON.stringify(selected);
+    collection=data.collection;selected=data.selected;
+    if(changed)window.dispatchEvent(new Event('xiuxian:celebration-appearance'));
+  }).catch(()=>{});
+}
+
+const adminRoot=()=> $('admin-launch-celebration');
+function adminForm(data) {
+  const { config, defaults, enabled, totals, audit }=data, rule=config?.rules||defaults, locked=!!config?.publishedAt;
+  const sums=[['參與玩家',totals.participants],['全服有效答題',totals.answers],['令印總產出',totals.earned],
+    ['令印總消耗',totals.spent],['尚未花費',totals.earned-totals.spent],['化神武器兌換量',totals.purchases[WEAPON]||0],
+    ['限定收藏',rule.products.filter(p=>['skin','frame','title','memento'].includes(p.category)).reduce((n,p)=>n+(totals.purchases[p.id]||0),0)]];
+  const tasks=[['answers','初識大道'],['meditation','靜心悟道'],['weapon','百兵初識'],
+    ['trial','初試鋒芒'],['path','仙道有成'],['dungeon','秘境尋寶']];
+  const taskRates=tasks.map(([id,title])=>{
+    const complete=totals.grants['task/'+id]||0;
+    return `<li>${title} · ${fmt(complete)} / ${fmt(totals.participants)}${totals.participants?'（'+(100*complete/totals.participants).toFixed(1)+'%）':''}</li>`;
+  }).join('');
+  const input=(name,value,max=570)=>`<input name="${name}" type="number" required min="1" max="${max}" value="${value}" aria-label="${name}">`;
+  return `<h3>開服慶典</h3><p>${locked?'規則已鎖定 · '+time(config.startAt):enabled?'草稿 · 可排程發布':'草稿 · 伺服器發布開關尚未啟用'}</p>
+    <dl class="launch-admin-stats">${sums.map(([label,count])=>`<div><dt>${label}</dt><dd>${fmt(count)}</dd></div>`).join('')}</dl>
+    <form data-launch-admin="draft"><fieldset ${locked?'disabled':''}><legend>活動規則及開山寶閣</legend>
+    <label>台灣開始日期 <input type="date" name="startDate" value="${escape(config?.startDate||'')}" required></label>
+    <div class="launch-admin-amounts">${[['login','七日仙緣'],['daily','每日問道每段'],['meditation','靜心閉關'],['task','初入仙途'],['realm','境界晉升'],['community','共築每段']].map(([id,label])=>`<label>${label} ${input(id,rule[id])}</label>`).join('')}
+    ${rule.trials.map((n,i)=>`<label>試煉第 ${i+1} 階 ${input('trial'+i,n)}</label>`).join('')}
+    ${rule.goals.map((n,i)=>`<label>共築第 ${i+1} 階 ${input('goal'+i,n,10000000)}</label>`).join('')}</div>
+    <div class="launch-admin-table"><table><thead><tr><th>商品</th><th>價格</th><th>上限</th><th>兌換量</th></tr></thead><tbody>
+    ${rule.products.map(p=>`<tr><th>${escape(p.name)}</th><td>${input(p.id+'-price',p.price)}</td><td>${input(p.id+'-limit',p.limit,30)}</td><td>${fmt(totals.purchases[p.id]||0)}</td></tr>`).join('')}</tbody></table></div>
+    <button type="submit">儲存草稿</button></fieldset></form>
+    ${!locked&&config?`<form data-launch-admin="tester"><label>先行者 UID <input name="uid" required maxlength="128"></label>
+      <label>已核對的測試戰場代碼 <input name="evidence" required minlength="6" maxlength="250"></label><button>登錄先行者</button></form>
+      ${button('公告並鎖定規則','publish','',enabled?'':'disabled')}`:''}
+    <form data-launch-admin="ledger"><label>令印流水與武器紀錄 <input name="uid" placeholder="玩家 UID" required maxlength="128"></label><button>查詢</button></form>
+    <output data-launch-admin-status role="status"></output><pre data-launch-admin-ledger hidden></pre>
+    <details><summary>初入仙途任務完成率</summary><ul>${taskRates}</ul></details>
+    <details><summary>令印入帳次數與管理操作</summary><pre>${escape(JSON.stringify({grants:totals.grants,audit},null,2))}</pre></details>`;
+}
+let adminData, adminBusy=false;
+async function loadAdmin() {
+  const root=adminRoot(), uid=getMainUser()?.uid;
+  if (!root||!uid||adminBusy||!window.getCurrentUserData?.()?.isAdmin) return;
+  root.hidden=false; adminBusy=true;
+  try {
+    const data=await api('admin',{action:'overview'});
+    if (getMainUser()?.uid===uid){adminData=data;root.innerHTML=adminForm(data);}
+  } catch(error){root.textContent=error.message;}
+  finally{adminBusy=false;}
+}
+async function adminSubmit(action, form) {
+  if (adminBusy || !adminData) return;
+  const root=adminRoot(), uid=getMainUser()?.uid;
+  const status=root.querySelector('[data-launch-admin-status]');
+  adminBusy=true;
+  try {
+    const fields=form?new FormData(form):null;
+    const input={action};
+    if (action==='draft') {
+      const n=key=>Number(fields.get(key)), products=adminData.defaults.products;
+      input.startDate=fields.get('startDate');
+      input.rules=Object.fromEntries(['login','daily','meditation','task','realm','community'].map(id=>[id,n(id)]));
+      input.rules.trials=Array.from({length:3},(_,i)=>n('trial'+i));
+      input.rules.goals=Array.from({length:5},(_,i)=>n('goal'+i));
+      input.rules.products=products.map(({id})=>({id,price:n(id+'-price'),limit:n(id+'-limit')}));
+    } else if (action==='ledger'||action==='tester') {
+      input.uid=fields.get('uid').trim();
+      if (action==='tester') input.evidence=fields.get('evidence');
+    } else if (action==='publish' && !await confirm('公告後會鎖定日期、產出、價格和名單，並依指定日期開放。確定公告？','發布開服慶典','公告')) return;
+    const data=await api('admin',input);
+    if (getMainUser()?.uid!==uid) return;
+    if (action==='ledger') {
+      const ledger=root.querySelector('[data-launch-admin-ledger]');
+      ledger.hidden=false;ledger.textContent=JSON.stringify({ledger:data.ledger,weapon:data.weapon},null,2);
+      status.textContent=data.ledger?'已讀取真實流水':'這個帳號目前沒有慶典流水';
+    } else {
+      adminBusy=false;await loadAdmin();
+      root.querySelector('[data-launch-admin-status]').textContent='已儲存';
+    }
+  } catch(error){status.textContent=error.message;}
+  finally{adminBusy=false;}
+}
+
+window.QALaunchCelebration=Object.freeze({
+  creditSolo,decorateProfile,skinControl,
+  skinArt(id) {
+    const book=window.QAManuals?.BY_BOOK[id], equipped=selected[book?.weaponType];
+    return equipped?ASSETS+ART[equipped][0]:'';
+  },
+  skinColor(skillId) {
+    const skill=window.QAManuals?.BY_SKILL[skillId], type=window.QAManuals?.BY_BOOK[skill?.manualId]?.weaponType;
+    return selected[type]?SKIN_COLORS[type]:null;
+  }
+});
+document.addEventListener('error',event=>{
+  const media=event.target;
+  if (!media?.matches?.('img[src*="/assets/launch-celebration/"],img[data-launch-fallback],.launch-page img,.launch-appearance img,.launch-profile-collection img,.launch-profile-frame img,.launch-reveal img')) return;
+  const path=new URL(media.src,location.href).pathname;
+  const replacement={
+    'founder-sword-icon.webp':'/assets/weapons/sword-wind-hd.webp',
+    'qingyun-cut-cloud.webp':'/assets/books/sword-wind.png',
+    'qingyun-return-wind.webp':'/assets/books/sword-flight.png',
+    'qingyun-open-sky.webp':'/assets/books/sword-sky.png'
+  };
+  const fallback=media.dataset.launchFallback||replacement[path.split('/').at(-1)];
+  if (fallback) { delete media.dataset.launchFallback;media.src=fallback; }
+  else media.hidden=true;
+},true);
+document.addEventListener('click',async event=>{
+  const target=event.target.closest('[data-launch-entry],[data-launch-permanent],[data-launch],[data-launch-skin]');
+  if (!target) return;
+  if (target.matches('[data-launch-entry],[data-launch-permanent]')) {
+    await refresh(true);
+    if (target.hasAttribute('data-launch-permanent')&&state?.permanentUnlocked) {show(TRIAL);render();}
+    else if (live(state)) {tab='overview';centerScroll=0;visitCenter();}
+  } else if (target.hasAttribute('data-launch-skin')) void changeAppearance(target.dataset.launchSlot,target.dataset.launchSkin);
+  else if (target.dataset.launch==='publish') void adminSubmit('publish');
+  else void perform(target.dataset.launch,target.dataset.value||'');
+});
+document.addEventListener('submit',event=>{
+  const form=event.target.closest('[data-launch-admin]');
+  if (!form) return;
+  event.preventDefault();void adminSubmit(form.dataset.launchAdmin,form);
+});
+const onHome = force => void refresh(force).then(showBalanceOnHome);
+window.addEventListener('xiuxian:user-data-ready',()=>onHome(false));
+window.addEventListener('xiuxian:sparring-auth-changed',()=>onHome(false));
+window.addEventListener('xiuxian:page-switched',event=>{
+  const page=event.detail?.pageId;
+  if (page==='page-home'||page==='page-gameplay') onHome(live(state));
+  if (page==='page-training') updateCollection();
+  if (page==='page-admin'&&$('page-admin')?.dataset.adminArea==='launch') void loadAdmin();
+});
+window.addEventListener('xiuxian:admin-area',()=>{if($('page-admin')?.dataset.adminArea==='launch')void loadAdmin();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&['page-home','page-gameplay',CENTER,SHOP,TRIAL].includes(currentId()))onHome(false);});
+onHome(false);

@@ -494,6 +494,9 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
      if(action==='answer'&&!game){
       const userRef=db.collection('users').doc(owner),user=await read(tx,userRef);
       if(user?.gameSettings?.sourceMode==='adaptive'&&user.gameSettings.adaptiveScopeId===scopeId){
+       const creditCelebration=await require('./launch-celebration-store.cjs').prepareActivity(tx,db,owner,{
+        now:at,question:q.stem,receipt:'adaptive:'+presentationId,user
+       });
        const stats=user.stats||{},number=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0,score=number(stats.totalScore);
        let cultivation=0;
        const gold=g.correct?Gold.perCorrect(score):0,patch={};
@@ -503,7 +506,7 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
        if(g.correct){
         const manual=await read(tx,db.collection('tacticalManuals').doc(owner));
         const base=(score>=80?2:1)+Growth.cultivation(user,'solo');
-        const bonus=AnswerBonus.award(stats.answerCultivationV1,base,true,AnswerBonus.maxedWeapons(manual,Manuals));
+        const bonus=AnswerBonus.award(stats.answerCultivationV1,base,true,AnswerBonus.maxedWeapons(manual,Manuals,stats));
         cultivation=bonus.gain;
         patch['stats.answerCultivationV1']=bonus.state;
         patch.questProgress=Quest.recordEvent(user.questProgress,'solo',Quest.dateKey(new Date(at)));
@@ -519,6 +522,7 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
        reward={cultivation,gold};
        // Incorrect adaptive answers still do not deduct resources. Mastery
        // lives in the adaptive ledger, not a duplicate legacy learning ledger.
+       creditCelebration();
        tx.update(userRef,{...patch,'stats.gold':number(stats.gold)+gold,
         'stats.totalAnswered':number(stats.totalAnswered)+1,'stats.totalCorrect':number(stats.totalCorrect)+(g.correct?1:0)});
       }

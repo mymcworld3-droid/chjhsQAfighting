@@ -559,7 +559,12 @@ export class TacticalRenderer{
     c.restore();
   }
   drawEffect(scene,p,above){
-    const c=this.ctx,size=this.cell,{ox,oy}=this,beat=Math.sin(Math.PI*p),color=scene.color||'#e6ca8c';
+    const own=scene.actor===this.uid;
+    const preview=globalThis.QALaunchPreviewSkin;
+    const skill=globalThis.QAManuals?.BY_SKILL[scene.skill],kind=globalThis.QAManuals?.BY_BOOK[skill?.manualId]?.weaponType;
+    const previewColors={sword:'#bde7da',totem:'#c5c985',bow:'#bcdfef'};
+    const palette=own&&(preview===kind?previewColors[kind]:globalThis.QALaunchCelebration?.skinColor(scene.skill));
+    const c=this.ctx,size=this.cell,{ox,oy}=this,beat=Math.sin(Math.PI*p),color=palette||scene.color||'#e6ca8c';
     const center=a=>({x:ox+(a.x+.5)*size,y:oy+(a.y+.45)*size});
     const actor=scene.before.find(a=>a.uid===scene.actor),origin=scene.origin||actor||{x:3,y:3},target=scene.target||origin;
     const from=center(origin),to=center(target),cells=scene.cells||[];
@@ -580,6 +585,16 @@ export class TacticalRenderer{
     };
     c.save();c.beginPath();c.rect(ox,Math.max(0,oy-size*.35),size*this.state.width,size*(this.state.height+.35));c.clip();
     const view={cell:size,ox,oy,width:this.state.width,height:this.state.height};
+    if(palette&&!above&&scene.kind==='cast'&&cells.length){
+      c.save();
+      for(const cell of cells){
+        const at=center(cell);
+        if(kind==='totem')ring(at,.15+.23*p,beat*.52,palette);
+        else if(kind==='bow')motes(at,palette,3,.34);
+        else beam({x:at.x-size*.28,y:at.y+size*.08},{x:at.x+size*.28,y:at.y-size*.08},palette);
+      }
+      c.restore();
+    }
     const manualCast=SkillEffects.draw(c,scene.weaponTimeline||String(scene.skill||'').startsWith('vine-')?{...scene,reducedMotion:this.reducedMotion.matches,compactEffects:this.forestCompact}:scene,p,view,above);
     if(scene.weaponTimeline&&manualCast){
       if(above)globalThis.QAWeaponEffects.drawNumbers(c,scene.weaponTimeline,p,view,scene.before);

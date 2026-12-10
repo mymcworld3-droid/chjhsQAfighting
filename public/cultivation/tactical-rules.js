@@ -1859,6 +1859,14 @@
       if(sk.slow&&alive(t)){t.slow=1;t.slowUntil=t.turns+1;}if(sk.push&&alive(t))push(s,a,t,sk.push,pushForward);
     }
     if(sk.pushToEdge)for(const t of hit)if(alive(t))push(s,a,t,boardSpan(s));
+    if(sk.retreat&&alive(a)){
+      const direction=attackDirection(origin,p);
+      const landing={x:origin.x-direction.x*sk.retreat,y:origin.y-direction.y*sk.retreat};
+      if(canOccupy(s,a,landing)){
+        Object.assign(a,landing);
+        motion(s,a,[origin,landing],'dash',a.name+'向後退開');
+      }
+    }
     if(copy)copy(point(a),{direction:aim||attackDirection(a,p),power:sk.power,layer:1});
   }
   function interruptMonster(m){m.intent={version:2,kind:'stagger',cells:[],text:'位移打斷：下回合重新蓄勢'};}

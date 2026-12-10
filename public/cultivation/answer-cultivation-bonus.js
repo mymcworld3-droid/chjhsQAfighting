@@ -7,9 +7,9 @@
     const remaining=int(raw?.remaining,DURATION);
     return {version:1,carry:int(raw?.carry,99),progress:remaining?0:int(raw?.progress,COUNT-1),remaining};
   }
-  function maxedWeapons(raw,manuals){
+  function maxedWeapons(raw,manuals,stats={}){
     if(!raw||!manuals?.normalize||!manuals?.levelForExp)return 0;
-    return Object.values(manuals.normalize(raw).books).filter(b=>manuals.levelForExp(b.exp)>=20).length;
+    return Object.entries(manuals.normalize(raw).books).filter(([id,b])=>manuals.levelForExp(b.exp)>=20&&(!manuals.allowedWeapon||manuals.allowedWeapon(id,stats))).length;
   }
   function award(raw,base,correct,weaponCount){
     const state=normalize(raw),count=int(weaponCount,100),original=int(base,1000000000);

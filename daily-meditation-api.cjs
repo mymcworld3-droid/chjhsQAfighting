@@ -162,8 +162,10 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
       if(typeof body.activeMs!=='number'||!Number.isFinite(body.activeMs)||body.activeMs<0)throw fail('作答時間無效，請重新同步',400);
       s.answers.push({questionId:q.id,q:q.data.q,options:q.data.opts,correctIdx:q.data.ans,userIdx:body.choice,
         isCorrect:body.choice===q.data.ans,exp:q.data.exp || '',source:q.source,subject:q.subject||'',...Knowledge.metadata(q.data,q.subject),activeMs});
+      const creditCelebration=await require('./launch-celebration-store.cjs').prepareActivity(tx,db,uid,{now:now(),question:q.data.q,receipt:s.runId+':'+q.id,user:c.user});
       const analytics=require('./player-analytics-api.cjs'),L=require('./learning-analytics.cjs');
       if(await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid))analytics.writeVerifiedSample(tx,db,uid,s.runId+':'+q.id,'meditation','verified_answer',body.choice===q.data.ans,now(),null,L.metadata({...q.data,subject:q.subject,level:s.level,createdAtMs:s.issuedAtMs},c.user,now()));
+      creditCelebration();
       tx.set(c.refs.session,s);return {session:publicSession(s)};
     });
   }
@@ -205,6 +207,8 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
       const questSnap=RealmGate.needsRead(user.stats,desired)?await tx.get(db.collection('questStates').doc(uid)):null;
       const patch={dailyMeditation:record,questProgress:Quests.recordEvent(user.questProgress,'meditation',date),
         ...RealmGate.patch(user.stats,desired,gateSnap?.exists?gateSnap.data():null,questSnap?.exists?questSnap.data():{}),'stats.gold':count(user.stats?.gold)+reward.gold};
+      const creditCelebration=await require('./launch-celebration-store.cjs').prepareActivity(tx,db,uid,{now:now(),meditation:true,user});
+      creditCelebration();
       require('./economy-analytics.cjs').write(tx,db,uid,date,'meditation',{gold:reward.gold,cultivation:patch['stats.totalScore']-score},now());
       tx.update(c.refs.user,patch);
       const result={uid,date,completed:true,total,stars:correct,answerTimeMs,rewardScore:score,claimed:[],bestStars:correct,finishedAtMs:now()};

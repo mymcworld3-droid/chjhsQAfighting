@@ -22,8 +22,11 @@ const hints={
   block:'點擊空格放置障礙，再點障礙可移除。'
 };
 // Keep every weapon-specific skill ID, including shared moves with different power.
+const search=globalThis.location?.search?new URLSearchParams(globalThis.location.search):null;
+const previewSkin=search?.get('skin');
+if(['sword','totem','bow'].includes(previewSkin))globalThis.QALaunchPreviewSkin=previewSkin;
 const bowBooks=globalThis.QABowCatalog?.BOOKS||[];
-const books=[...new Map([...Manuals.BOOKS,...bowBooks].map(b=>[b.id,b])).values()],techniques=books.flatMap(book=>book.skills);
+const books=[...new Map([...Manuals.BOOKS,...bowBooks,...(search?.has('launch')?[Manuals.LAUNCH_WEAPON]:[])].map(b=>[b.id,b])).values()],techniques=books.flatMap(book=>book.skills);
 const bookFor=sk=>books.find(b=>b.id===sk.manualId);
 const isBow=sk=>sk.school==='bow';
 const skillFor=(player,sk)=>isBow(sk)?R.bowPracticeSkill(sk.id):R.manualSkillFor(player,sk.id);
@@ -253,9 +256,10 @@ function start(){
   });
   updateSkillOptions();
   // Shareable preset URLs use the real demo rather than a second VFX renderer.
-  if(globalThis.location?.search){
-    const params=new URLSearchParams(globalThis.location.search),preset=techniques.find(sk=>sk.id===params.get('skill'));
-    if(preset){$('#school').value=preset.school;updateSkillOptions();$('#skill').value=preset.id;setSkill(preset.id);if(params.get('demo')==='1')demonstrate();}
+  if(search){
+    if(globalThis.QALaunchPreviewSkin){$('#school').value=({sword:'sword',totem:'body',bow:'bow'})[previewSkin];updateSkillOptions();}
+  const preset=techniques.find(sk=>sk.id===search.get('skill'));
+    if(preset){$('#school').value=preset.school;updateSkillOptions();$('#skill').value=preset.id;setSkill(preset.id);if(search.get('demo')==='1')demonstrate();}
   }
 }
 start();

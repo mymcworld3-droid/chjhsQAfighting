@@ -847,6 +847,9 @@ body.xianxia-theme main:has(#page-training.active-page),
                         <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="learning" aria-label="學習"><span class="home-learning-star" aria-hidden="true">✦</span><span>學習</span><small class="home-v2-activity-sub" aria-hidden="true">研習天地之理</small></button>
                         <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="demon-domain" aria-label="魔域"><i class="fa-solid fa-fire" aria-hidden="true"></i><span>魔域</span><small class="home-v2-activity-sub" aria-hidden="true">踏入凶險之境</small></button>
                     </aside>
+                    <button class="celebration-entry" type="button" data-launch-entry hidden>
+                        <span><strong>開服慶典</strong><small>青雲初啟・萬道爭鳴</small></span><b aria-hidden="true"></b>
+                    </button>
 
                 </div>
 
@@ -884,6 +887,10 @@ body.xianxia-theme main:has(#page-training.active-page),
 
 
         </div>
+
+        <section id="page-launch-celebration" class="page-section hidden launch-page" aria-label="青雲慶典" data-static-layout="1"></section>
+        <section id="page-launch-shop" class="page-section hidden launch-page" aria-label="開山寶閣" data-static-layout="1"></section>
+        <section id="page-launch-trial" class="page-section hidden launch-page" aria-label="青雲祖庭" data-static-layout="1"></section>
 
         <section id="page-learning" class="page-section hidden" aria-labelledby="learning-page-title">
             <header class="learning-heading">
@@ -927,7 +934,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                     <small>問道遊歷</small>
                     <h2 id="gameplay-page-title">歷練</h2>
                 </header>
-                <div class="gameplay-entries" aria-label="選擇歷練項目"><button type="button" id="gameplay-sparring-entry" class="gameplay-dungeon-entry" data-sp-launcher aria-expanded="false"><i class="fa-solid fa-chess-knight" aria-hidden="true"></i><span><strong>玩家切磋</strong><small>雙人對戰 · 武器與戰術練習</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></div>
+                <div class="gameplay-entries" aria-label="選擇歷練項目"><button type="button" id="gameplay-sparring-entry" class="gameplay-dungeon-entry" data-sp-launcher aria-expanded="false"><i class="fa-solid fa-chess-knight" aria-hidden="true"></i><span><strong>玩家切磋</strong><small>雙人對戰 · 武器與戰術練習</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="gameplay-dungeon-entry" data-launch-permanent hidden><i class="fa-solid fa-mountain" aria-hidden="true"></i><span><strong>青雲祖庭</strong><small>化神境 · 常駐試煉</small></span></button></div>
             </div>
         </section>
 
@@ -1300,6 +1307,8 @@ body.xianxia-theme main:has(#page-training.active-page),
         <div id="page-admin" class="page-section hidden px-4">
             <h2 class="text-xl font-bold text-red-500 mb-4 font-sci mt-4">管理後台</h2>
 
+            <section id="admin-launch-celebration" class="glass-panel p-4 rounded-xl mb-4" data-admin-section-title="慶典營運" data-admin-section-icon="fa-scroll" hidden></section>
+
             <section id="admin-artifact-manager" class="glass-panel p-4 rounded-xl mb-4 admin-preload-shell" data-static-layout="1" data-admin-section-title="法寶管理" data-admin-section-icon="fa-hammer">
                 <div class="aam-head">
                     <div><h3><i class="fa-solid fa-hammer"></i> 法寶管理</h3><p>法寶資料載入後會直接填入此區，不重新插入面板。</p></div>
@@ -1550,7 +1559,8 @@ body.xianxia-theme main:has(#page-training.active-page),
     <script src="answer-zoom-policy.js?v=20261007-answer-zoom2"></script>
     <script type="module" src="cultivation/in-app-select.js"></script>
     <script src="cultivation/answer-conclusion.js"></script>
-    <script type="module" src="main.js?v=20261202-shared-quiz-v1"></script>
+    <link rel="stylesheet" href="/styles/launch-celebration.css?v=1">
+    <script type="module" src="main.js?v=20261210-launch-celebration"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>
