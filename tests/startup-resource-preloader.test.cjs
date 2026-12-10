@@ -113,3 +113,17 @@ test('do not select images until the rendering-profile decision has completed',a
   assert.equal((await context.ready).ok,true);
   assert.equal(collected,1);
 });
+
+test('home entry art starts before external scripts and first home reveal waits for the bounded decode gate',()=>{
+  const index=read('public/index.html');
+  const head=index.indexOf('id="home-entry-art-preload"');
+  assert.ok(head>0&&head<index.indexOf('https://cdn.tailwindcss.com'));
+  assert.match(index,/Promise\.race\(\[work,new Promise\(resolve=>\{timer=setTimeout\(resolve,6500\)/);
+  assert.match(index,/im\.decode\?\.\(\)/);
+  assert.match(legacy,/async function enterHomeWithStartupCloudCurtain\(\) \{[\s\S]*?await window\.QAHomeEntryArt\?\.ready;\s*await playStartupCloudCurtain/);
+  assert.equal((index.match(/class="home-action-art"/g)||[]).length,4);
+  for(const file of ['launch-celebration/hero-landscape.webp','launch-celebration/seal-mark.webp','home-v2/action-meditation.webp','home-v2/action-learning.webp','home-v2/action-demon.webp']){
+    assert.ok(index.includes('rel="preload" as="image" href="/assets/'+file+'"'));
+    assert.ok(fs.existsSync(path.join(__dirname,'../public/assets',file)));
+  }
+});

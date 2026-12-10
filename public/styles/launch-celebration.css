@@ -409,3 +409,28 @@ body.xianxia-theme .launch-page :is(.launch-title-lockup h2,.launch-hero h3,.lau
 .launch-page .launch-vitals{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
 .launch-page .launch-tile.is-enemy{color:#e5f8ff;background:radial-gradient(ellipse,#9ae8ed88,#12495f99 70%);box-shadow:inset 0 0 0 1px #9debf4}
 .launch-page .launch-tile.is-enemy.in-danger{box-shadow:inset 0 0 0 2px #e77c64}
+
+/* Use a real, predecoded image layer rather than relying solely on CSS
+   backgrounds (the shared native-control theme can repaint those). */
+html body.ui-cleanup #page-home .home-shortcut--wide:has(>.home-action-art){
+  position:relative;isolation:isolate;overflow:hidden;
+}
+html body.ui-cleanup #page-home .home-shortcut--wide>.home-action-art{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:right center;
+  z-index:-1!important;pointer-events:none;opacity:1!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent 23%,#000 77%);
+  mask-image:linear-gradient(90deg,transparent 23%,#000 77%);
+}
+html body.ui-cleanup #page-home .celebration-entry>.home-action-art{
+  object-position:78% center;
+  -webkit-mask-image:linear-gradient(90deg,transparent 12%,#000 70%);
+  mask-image:linear-gradient(90deg,transparent 12%,#000 70%);
+}
+@media(max-width:699px){
+  html body.ui-cleanup #page-home .home-shortcut--wide>.home-action-art{
+    object-position:75% center;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,#0008 45%,transparent 90%);
+    mask-image:linear-gradient(180deg,#000 0%,#0008 45%,transparent 90%);
+  }
+}

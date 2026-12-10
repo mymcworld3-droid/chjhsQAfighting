@@ -14,6 +14,45 @@
     <link rel="preload" as="image" href="assets/scenes/loading-landscape-ai.webp" media="(orientation: landscape)" fetchpriority="high">
     <link rel="preload" as="image" href="assets/scenes/loading-portrait-ai.webp" media="(orientation: portrait)" fetchpriority="high">
     
+    <!-- Decode first-screen art while the login/startup curtain is still visible. -->
+    <link rel="preload" as="image" href="/assets/launch-celebration/hero-landscape.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/launch-celebration/seal-mark.webp">
+    <link rel="preload" as="image" href="/assets/home-v2/action-meditation.webp">
+    <link rel="preload" as="image" href="/assets/home-v2/action-learning.webp">
+    <link rel="preload" as="image" href="/assets/home-v2/action-demon.webp">
+    <script id="home-entry-art-preload">
+    (function(){
+      const home=['/assets/launch-celebration/hero-landscape.webp','/assets/launch-celebration/seal-mark.webp',
+        '/assets/home-v2/action-meditation.webp','/assets/home-v2/action-learning.webp','/assets/home-v2/action-demon.webp'];
+      const overview=['promo-seals','activity-login','activity-daily','activity-starter','activity-realm','activity-community','activity-trial']
+        .map(id=>'/assets/launch-celebration/'+id+'.webp');
+      const urls=[...home,...overview], records=new Map(), pinned=new Map();
+      const queue=urls.slice();
+      let finished=0;
+      function warm(url){
+        return new Promise(resolve=>{
+          const im=new Image();let settled=false;
+          const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);im.onload=im.onerror=null;
+            if(ok)pinned.set(url,im);else im.removeAttribute('src');
+            finished++;resolve(ok);};
+          const timer=setTimeout(()=>finish(false),4500);
+          im.decoding='async';im.fetchPriority=home.includes(url)?'high':'auto';
+          const decode=()=>Promise.resolve().then(()=>im.decode?.()).then(()=>finish(im.naturalWidth>0),()=>finish(im.naturalWidth>0));
+          im.onload=decode;im.onerror=()=>finish(false);im.src=url;
+          if(im.complete&&im.naturalWidth>0)decode();
+        });
+      }
+      // Each resource has one shared promise, including resources waiting in the queue.
+      const resolves=new Map();
+      urls.forEach(url=>records.set(url,new Promise(resolve=>resolves.set(url,resolve))));
+      async function worker(){while(queue.length){const url=queue.shift();resolves.get(url)(await warm(url));}}
+      const work=Promise.all(Array.from({length:3},worker));
+      let timer;
+      const ready=Promise.race([work,new Promise(resolve=>{timer=setTimeout(resolve,6500);})])
+        .then(()=>{clearTimeout(timer);return {ready:[...pinned.keys()],total:urls.length,timedOut:finished<urls.length};});
+      window.QAHomeEntryArt={ready,get:url=>records.get(url),has:url=>pinned.has(url)};
+    })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -843,11 +882,12 @@ body.xianxia-theme main:has(#page-training.active-page),
                     </aside>
                     <aside class="home-wireframe-rail is-right" aria-label="右側每日活動">
                         <button class="home-wireframe-shortcut home-shortcut--diamond" type="button" data-home-action="quest" aria-label="任務" aria-haspopup="dialog" aria-controls="quest-dialog" aria-expanded="false"><i class="fa-solid fa-scroll" aria-hidden="true"></i><span>任務</span><b class="home-wireframe-alert" data-home-alert="quest" hidden aria-hidden="true"></b></button>
-                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="meditation" aria-label="閉關"><i class="fa-solid fa-yin-yang" aria-hidden="true"></i><span>閉關</span><small class="home-v2-activity-sub" aria-hidden="true">靜心聚氣</small><b class="home-wireframe-alert" data-home-alert="meditation" hidden aria-hidden="true"></b></button>
-                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="learning" aria-label="學習"><span class="home-learning-star" aria-hidden="true">✦</span><span>學習</span><small class="home-v2-activity-sub" aria-hidden="true">研習天地之理</small></button>
-                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="demon-domain" aria-label="魔域"><i class="fa-solid fa-fire" aria-hidden="true"></i><span>魔域</span><small class="home-v2-activity-sub" aria-hidden="true">踏入凶險之境</small></button>
+                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="meditation" aria-label="閉關"><i class="fa-solid fa-yin-yang" aria-hidden="true"></i><span>閉關</span><small class="home-v2-activity-sub" aria-hidden="true">靜心聚氣</small><b class="home-wireframe-alert" data-home-alert="meditation" hidden aria-hidden="true"></b><img class="home-action-art" src="/assets/home-v2/action-meditation.webp" alt="" aria-hidden="true" decoding="async" loading="eager" width="640" height="256"></button>
+                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="learning" aria-label="學習"><span class="home-learning-star" aria-hidden="true">✦</span><span>學習</span><small class="home-v2-activity-sub" aria-hidden="true">研習天地之理</small><img class="home-action-art" src="/assets/home-v2/action-learning.webp" alt="" aria-hidden="true" decoding="async" loading="eager" width="640" height="256"></button>
+                        <button class="home-wireframe-shortcut home-shortcut--wide" type="button" data-home-action="demon-domain" aria-label="魔域"><i class="fa-solid fa-fire" aria-hidden="true"></i><span>魔域</span><small class="home-v2-activity-sub" aria-hidden="true">踏入凶險之境</small><img class="home-action-art" src="/assets/home-v2/action-demon.webp" alt="" aria-hidden="true" decoding="async" loading="eager" width="640" height="256"></button>
                         <button class="home-wireframe-shortcut home-shortcut--wide celebration-entry" type="button" data-launch-entry data-launch-phase="unknown" aria-label="開服慶典" aria-controls="page-launch-celebration">
                             <img class="celebration-entry-icon" src="/assets/launch-celebration/seal-mark.webp" alt="" aria-hidden="true" width="32" height="32" decoding="async"><span>開服慶典</span><small class="home-v2-activity-sub">查看慶典</small><b class="home-wireframe-alert" hidden aria-hidden="true"></b>
+                            <img class="home-action-art" src="/assets/launch-celebration/hero-landscape.webp" alt="" aria-hidden="true" decoding="async" loading="eager" width="640" height="256">
                         </button>
                     </aside>
 
@@ -1559,8 +1599,8 @@ body.xianxia-theme main:has(#page-training.active-page),
     <script src="answer-zoom-policy.js?v=20261007-answer-zoom2"></script>
     <script type="module" src="cultivation/in-app-select.js"></script>
     <script src="cultivation/answer-conclusion.js"></script>
-    <link rel="stylesheet" href="/styles/launch-celebration.css?v=10-ancestral-dungeon">
-    <script type="module" src="main.js?v=20261210-ancestral-dungeon"></script>
+    <link rel="stylesheet" href="/styles/launch-celebration.css?v=11-first-paint">
+    <script type="module" src="main.js?v=20261210-home-art-first-paint"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>

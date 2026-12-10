@@ -96,11 +96,12 @@ const allArt = [...new Set(Object.values(ART_GROUPS).flat().map(artUrl))];
 const artLoaded = new Set(), artRunning = new Set(), artAttempts = new Map();
 const artFailed = new Set(), artRetryAt = new Map(), artPinned = new Map();
 const artCritical = new Set(ART_GROUPS.overview.slice(0,8).map(artUrl));
-let artQueue = [], artTimer = null;
+let artQueue = [], artTimer = null, startupArt = false;
 function artAllowed() {
   if (!getMainUser()?.uid || document.visibilityState === 'hidden') return false;
   const page = currentId();
   if ([CENTER,SHOP,TRIAL].includes(page)) return true;
+  if (startupArt && !window.__xiuxianFeaturesReady) return true;
   return page === 'page-home' && (state?.phase !== 'ended' || adminAccount());
 }
 function artProgress() {
@@ -108,7 +109,11 @@ function artProgress() {
     total:allArt.length, ready:[...artLoaded], failed:[...artFailed], pending:artQueue.length, active:artRunning.size
   }}));
 }
-function warmArt(url) {
+async function warmArt(url) {
+  const early=window.QAHomeEntryArt;
+  if (early?.has(url)) return true;
+  const pending=early?.get(url);
+  if (pending && await pending) return true;
   return new Promise(resolve=>{
     const image = new Image();
     let done=false;
@@ -175,6 +180,9 @@ function banner() {
     entry.hidden = state?.phase === 'ended' && !adminAccount();
     entry.dataset.launchPhase = state?.phase || 'unknown';
     entry.classList.toggle('is-exchange',state?.phase==='exchange');
+    const art=entry.querySelector('.home-action-art');
+    const src=ASSETS+(state?.phase==='exchange'?'promo-seals.webp':'hero-landscape.webp');
+    if(art && art.getAttribute('src')!==src) art.src=src;
     entry.querySelector('b').hidden = adminAccount() || !(live(state) && state.balance > 0);
     entry.querySelector('small').textContent = adminAccount() ? '管理員試玩・無獎勵' : state?.phase === 'exchange' ? '開山寶閣兌換中'
       : state?.phase === 'earning' ? '限定武器・外觀' : state?.phase === 'inactive' ? '尚未開放・查看慶典' : '查看慶典';
@@ -775,12 +783,16 @@ function warmOnIntent(event) {
 document.addEventListener('pointerover',warmOnIntent,{passive:true});
 document.addEventListener('focusin',warmOnIntent);
 document.addEventListener('pointerdown',warmOnIntent,{passive:true});
-window.addEventListener('xiuxian:user-data-ready',()=>onHome(false));
+window.addEventListener('xiuxian:user-data-ready',()=>{
+  startupArt=true;
+  Promise.resolve(window.QAHomeEntryArt?.ready).then(()=>queueArt('overview'));
+  onHome(false);
+});
 window.addEventListener('xiuxian:sparring-auth-changed',()=>onHome(false));
 window.addEventListener('xiuxian:page-switched',event=>{
   const page=event.detail?.pageId;
   if (preview && ![CENTER,SHOP,TRIAL].includes(page)) preview=null;
-  if (page==='page-home'||page==='page-gameplay') onHome(live(state));
+  if (page==='page-home'||page==='page-gameplay') {startupArt=false;onHome(live(state));}
   if ([CENTER,SHOP,TRIAL].includes(page)) queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);
   if (page==='page-training') updateCollection();
   if (page==='page-admin'&&$('page-admin')?.dataset.adminArea==='launch') void loadAdmin();

@@ -1242,6 +1242,9 @@ function playStartupCloudCurtain(onClosed, { isCurrent = () => true, blockInput 
 window.playStartupCloudCurtain = playStartupCloudCurtain;
 
 async function enterHomeWithStartupCloudCurtain() {
+    // The early head preloader has a bounded deadline. The normal startup
+    // curtain covers first-screen decoding without blocking login indefinitely.
+    await window.QAHomeEntryArt?.ready;
     await playStartupCloudCurtain(() => {
         document.getElementById('bottom-nav')?.classList.remove('hidden');
         switchToPage('page-home');

@@ -15,18 +15,20 @@ const sprites = path.resolve(__dirname, '../public');
 const index = fs.readFileSync(path.join(sprites, 'index.html'), 'utf8');
 const shortcuts = index.match(/<div class="home-shortcut-column">[\s\S]+?<\/div>/)[0];
 const sections = index.match(/<section id="page-launch-[^>]+><\/section>/g).join('');
+const earlyArt=index.match(/<script id="home-entry-art-preload">[\s\S]*?<\/script>/)[0];
 const start = Rules.draft({ startDate: '2027-01-01' });
 const uid = 'browser-player';
 const env = { LAUNCH_CELEBRATION_ENABLED: '1', NODE_ENV: 'test' };
 
 const html = `<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+${earlyArt}
 <link rel="stylesheet" href="/styles/home-wireframe.css"><link rel="stylesheet" href="/styles/player-profile.css">
 <link rel="stylesheet" href="/styles/content-format.css"><link rel="stylesheet" href="/styles/launch-celebration.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#172b22;color:ivory}body .hidden{display:none!important}
 main{height:100vh;overflow:auto}button{background:none} [hidden]{display:none!important}
 </style><body class="ui-cleanup xianxia-theme"><header class="app-corner-header">宗門標題</header><main>
-<section class="page-section active-page" id="page-home"><div class="home-layout">
+<section class="page-section hidden" id="page-home"><div class="home-layout">
  <div class="home-profile-column">宗門</div><div class="home-trial-column">問道試煉</div>
  ${shortcuts}</div>
 <button id="open-admin" onclick="switchToPage('page-admin')">管理</button></section>
@@ -44,6 +46,10 @@ window.switchToPage=id=>{
   document.querySelector('main').scrollTo(0,0);
   window.dispatchEvent(new CustomEvent('xiuxian:page-switched',{detail:{pageId:id}}));
 };
+window.QAHomeEntryArt.ready.then(result=>{
+  window.__firstHomeArt=result;
+  window.switchToPage('page-home');
+});
 </script>
 <script src="/cultivation/admin-panel-collapsible.js"></script>
 <script src="/cultivation/manual-rules.js"></script><script src="/cultivation/weapon-presentation.js"></script>
@@ -105,8 +111,29 @@ async function run(name, options = {}) {
     };
     const warmRequests=[];
     page.on('request',req=>{if(req.url().includes('/assets/launch-celebration/'))warmRequests.push(new URL(req.url()).pathname.split('/').at(-1));});
-    await page.goto('http://127.0.0.1:'+server.address().port);
+    // Cold cache: withhold the hero response, ensure the home is not revealed
+    // before the actual image has decoded, then release the same request.
+    let releaseHero,heroRequested;
+    const held=new Promise(resolve=>{releaseHero=resolve;});
+    const requested=new Promise(resolve=>{heroRequested=resolve;});
+    const heroRoute='**/assets/launch-celebration/hero-landscape.webp';
+    await page.route(heroRoute,async route=>{heroRequested();await held;await route.continue();});
+    const navigation=page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
+    await requested;await navigation;
+    assert.equal(await page.locator('#page-home').isHidden(),true);
+    releaseHero();await page.unroute(heroRoute);
     await page.locator('[data-launch-entry][data-launch-phase=earning]').waitFor();
+    const first=await page.evaluate(()=>window.__firstHomeArt);
+    assert.equal(first.timedOut,false);
+    assert.equal(first.ready.length,first.total);
+    assert.equal(first.total,12);
+    const layers=page.locator('#page-home .home-action-art');
+    assert.equal(await layers.count(),4);
+    assert.deepEqual(await decodedFiles(layers),['action-meditation.webp','action-learning.webp','action-demon.webp','hero-landscape.webp']);
+    for(const layer of await layers.all()){
+      const paint=await layer.evaluate(el=>{const css=getComputedStyle(el),rect=el.getBoundingClientRect(),parent=el.parentElement.getBoundingClientRect();return {visible:css.display!=='none'&&css.visibility==='visible'&&Number(css.opacity)>0,position:css.position,width:rect.width,height:rect.height,parentWidth:parent.width,parentHeight:parent.height,mask:css.maskImage||css.webkitMaskImage};});
+      assert.ok(paint.visible&&paint.position==='absolute'&&paint.width>0&&paint.height>0&&Math.abs(paint.width-paint.parentWidth)<=4&&Math.abs(paint.height-paint.parentHeight)<=4&&paint.mask.includes('gradient'),JSON.stringify(paint));
+    }
     // All real event assets must be requested and decoded before entering.
     await page.waitForFunction(()=>window.__launchWarmup?.total>0 &&
       window.__launchWarmup.ready.length===window.__launchWarmup.total &&
@@ -137,7 +164,7 @@ async function run(name, options = {}) {
       });
       assert.equal(await page.locator('[data-launch-entry]').count(),1);
       await checkBackground(page.locator('[data-launch-entry]'),'hero-landscape.webp');
-      assert.deepEqual(await decodedFiles(page.locator('[data-launch-entry] img')),['seal-mark.webp']);
+      assert.deepEqual(await decodedFiles(page.locator('[data-launch-entry] img')),['seal-mark.webp','hero-landscape.webp']);
     }
     await page.setViewportSize({width:390,height:844});
     await page.locator('[data-launch-entry]').click();
@@ -302,6 +329,7 @@ async function run(name, options = {}) {
     await page.reload();
     await page.locator('[data-launch-entry][data-launch-phase=exchange]').waitFor();
     await checkBackground(page.locator('[data-launch-entry]'),'promo-seals.webp');
+    assert.deepEqual(await decodedFiles(page.locator('[data-launch-entry] .home-action-art')),['promo-seals.webp']);
     await page.locator('[data-launch-entry]').click();
     await center.locator('.launch-hero.is-exchange').waitFor();
     await checkBackground(center.locator('.launch-hero'),'promo-seals.webp');
