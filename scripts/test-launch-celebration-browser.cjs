@@ -194,6 +194,21 @@ async function run(name, options = {}) {
       ['login','daily','starter','realm','community','trial'].map(name=>`activity-${name}.webp`));
     assert.equal(await center.locator('.launch-activity-nav button').count(),7);
     assert.equal(await center.locator('.launch-overview button').count(),6);
+    assert.equal(await center.locator('.launch-card-track').count(),6);
+    assert.match(await center.locator('.launch-overview [data-value=login]').innerText(),/1\/7 日/);
+    assert.match(await center.locator('.launch-overview [data-value=trial]').innerText(),/0\/3 階/);
+    const clock=center.locator('[data-festival-countdown]');
+    await clock.waitFor();
+    const firstClock=await clock.innerText();
+    assert.match(firstClock,/\d+ 日 \d\d:\d\d:\d\d/);
+    await page.waitForFunction(initial=>document.querySelector('[data-festival-countdown]')?.textContent!==initial,firstClock);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await center.locator('.launch-festival-mist').evaluate(el=>getComputedStyle(el).animationName),'none');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await center.getByRole('button',{name:'繼續修行',exact:true}).click();
+    assert.equal(await center.locator('.launch-content').getAttribute('data-activity'),'daily');
+    assert.equal(await center.locator('[data-festival-countdown]').count(),0);
+    await center.getByRole('button',{name:'慶典總覽',exact:true}).click();
     const screenshotDir=process.env.LAUNCH_SCREENSHOT_DIR;
     const capture=async label=>{
       if(!screenshotDir)return;

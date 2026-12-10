@@ -51,7 +51,7 @@ const adminAccount = () => window.getCurrentUserData?.()?.isAdmin === true || st
 let state = null, owner = '', tab = 'overview', category = 'all', working = false, lastCheck = 0;
 let collection = {}, selected = {}, armedAction = 'move', centerScroll = 0, trialFocus = '';
 let requestSequence = 0, refreshPromise = null, soloQueue = Promise.resolve(), lastSeen = 0, receipt = null;
-let countdown = null;
+let countdown = null, festivalClock = null, festivalClockAnchor = 0, festivalClockServer = 0, festivalEnter = true;
 let guardianStrike = null, guardianTimer = null;
 let preview = null;
 const TITLE_IDS=new Set(['qingyun-pioneer','qingyun-first-disciple','qingyun-path-begins','qingyun-builder']);
@@ -250,6 +250,7 @@ function banner() {
 
 function applyData(data) {
   state = data;
+  festivalClockAnchor=Date.now();festivalClockServer=Number(data.now)||festivalClockAnchor;
   if(data.selected)acceptCollection(data,getMainUser()?.uid);
   banner();
   if (currentId()==='page-home') queueArt('overview');
@@ -355,18 +356,73 @@ function communityBody(state) {
     </section></section>`;
 }
 
+// Read only verified progress already supplied by the event server.
+function festivalActivities(view){
+  const r=view.rules, count=rows=>rows.filter(row=>row.credited).length;
+  const clamp=(value,max)=>Math.max(0,Math.min(max,Number(value)||0));
+  const daily=clamp(view.today,10), meditation=clamp(view.meditation,4);
+  const global=clamp(view.global,r.goals.at(-1)), trial=view.trials.filter(row=>row.cleared).length;
+  return [
+    {id:'login',value:clamp(view.login,7),max:7,detail:'累計登入',unit:'日',reward:r.login*7},
+    {id:'daily',value:daily,max:10,detail:'今日問道',unit:'題',reward:r.daily*28+r.meditation*4,extra:'閉關 '+meditation+'/4 日',complete:daily===10&&meditation===4},
+    {id:'starter',value:count(view.tasks),max:view.tasks.length,detail:'已完成任務',unit:'項',reward:r.task*6},
+    {id:'realm',value:count(view.realms),max:view.realms.length,detail:'已達境界',unit:'階',reward:r.realm*3},
+    {id:'community',value:global,max:r.goals.at(-1),detail:'全服有效答題',unit:'題',reward:r.community*5,extra:'我的貢獻 '+fmt(view.contribution)+' 題',complete:global>=r.goals.at(-1)&&view.contribution>=20},
+    {id:'trial',value:trial,max:view.trials.length,detail:'已通關',unit:'階',reward:r.trials.reduce((a,b)=>a+b,0)}
+  ].map(item=>({...item,complete:item.complete??item.value>=item.max}));
+}
+function festivalMotion(){
+  return '<span class="launch-festival-atmosphere" aria-hidden="true"><i class="launch-festival-mist"></i>'+Array.from({length:8},(_,i)=>`<i class="launch-festival-mote" style="--mote-x:${12+i*10}%;--mote-y:${28+(i*17)%55}%;--mote-delay:-${i*1.7}s;--mote-duration:${7+i%4*2}s"></i>`).join('')+'</span>';
+}
+function stopFestivalClock(){if(festivalClock!==null)clearInterval(festivalClock);festivalClock=null;}
+function startFestivalClock(){
+  stopFestivalClock();
+  const target=$(CENTER)?.querySelector('[data-festival-countdown]');
+  if(!target||preview||currentId()!==CENTER||document.visibilityState==='hidden')return;
+  const deadline=Number(target.dataset.festivalCountdown);
+  if(!Number.isFinite(deadline))return;
+  const tick=()=>{
+    if(!target.isConnected||currentId()!==CENTER||preview||document.visibilityState==='hidden'){stopFestivalClock();return;}
+    const now=festivalClockServer+Math.max(0,Date.now()-festivalClockAnchor);
+    const seconds=Math.max(0,Math.ceil((deadline-now)/1000));
+    const days=Math.floor(seconds/86400),hours=Math.floor(seconds%86400/3600),mins=Math.floor(seconds%3600/60),secs=seconds%60;
+    target.textContent=seconds?`${days} 日 ${String(hours).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`:'活動階段確認中';
+    if(!seconds)stopFestivalClock();
+  };
+  tick();if(deadline>festivalClockServer+Math.max(0,Date.now()-festivalClockAnchor))festivalClock=setInterval(tick,1000);
+}
 function centerBody(state) {
   const { rules:r } = state;
-  if (tab === 'overview') return `<div class="launch-hero${state.phase==='exchange'?' is-exchange':''}">
-    <span class="launch-hero-kicker">壹・開服限定慶典</span>
-    <h3>${state.phase==='exchange'?'開山寶閣兌換中':'青雲初啟・萬道爭鳴'}</h3>
-    <p>聚天下之靈，鑄開山之劍。</p><p class="launch-deadline">${state.phase === 'exchange' ? '兌換截止 ' + time(state.shopEnd) : '活動截止 ' + time(state.earnEnd)}</p></div>
-    <div class="launch-overview">${[
-      ['login', r.login * 7], ['daily',r.daily * 28 + r.meditation * 4], ['starter',r.task * 6],
-      ['realm',r.realm * 3], ['community',r.community * 5], ['trial',r.trials.reduce((a,b)=>a+b,0)]
-    ].map(([id, maximum]) => `<button type="button" data-launch="tab" data-value="${id}">${asset(`activity-${id}.webp`)}<div class="launch-overview-copy"><strong>${TABS.find(row=>row[0]===id)[1]}</strong><span class="launch-overview-description">${ACTIVITY_COPY[id]}</span><span class="launch-card-reward">最多 <b>${maximum}</b> 枚令印</span></div></button>`).join('')}</div>`;
-  if (tab === 'login') return `<p>累計登入 ${state.login} / 7 日，每日首次登入自動入帳。</p>` + rows(
-    Array.from({length:7},(_,i)=>({name:`第 ${i+1} 日`,amount:r.login,credited:state.login>i,badge:'未解鎖'})));
+  if (tab === 'overview') {
+    const activities=festivalActivities(state), exchange=state.phase==='exchange';
+    const daily=activities.find(row=>row.id==='daily');
+    const recommendation=activities.find(row=>row.id==='daily'&&!row.complete)||activities.find(row=>!row.complete);
+    const deadline=exchange?state.shopEnd:state.earnEnd;
+    return `<div class="launch-hero${exchange?' is-exchange':''}">
+      ${festivalMotion()}
+      <div class="launch-hero-copy"><span class="launch-hero-kicker"><i aria-hidden="true"></i>${exchange?'最後兌換':'開服限定慶典'}</span>
+      <h3>${exchange?'開山寶閣兌換中':'青雲初啟・萬道爭鳴'}</h3>
+      <p>聚天下之靈，鑄開山之劍。</p>
+      <div class="launch-festival-time"><p class="launch-deadline">${exchange?'兌換截止 ':'活動截止 '}${time(deadline)}</p>
+      ${preview?'<small>管理員階段預覽</small>':`<span class="launch-festival-countdown" data-festival-countdown="${deadline}" aria-label="活動剩餘時間"></span>`}</div></div></div>
+      <div class="launch-festival-summary">
+        <div><small>${preview?'管理員專用令印':'可用令印'}</small><strong>${seal(state.balance)}</strong></div>
+        <div><small>${exchange?'今日問道（已結算）':'今日問道'}</small><strong>${daily.value}<small> / 10 題</small></strong></div>
+        <div><small>開山試煉</small><strong>${activities.at(-1).value}<small> / 3 階</small></strong></div>
+        ${exchange?button('前往兌換','shop','','class="launch-summary-action"'):recommendation?button('繼續修行','tab',recommendation.id,'class="launch-summary-action"'):''}
+      </div>
+      <div class="launch-festival-section-label"><h4>慶典活動</h4><span>${exchange?'獎勵取得已結束':'選擇活動，繼續修行'}</span></div>
+      <div class="launch-overview">${activities.map(item=>`<button type="button" data-launch="tab" data-value="${item.id}" data-activity-complete="${item.complete}">
+        ${asset(`activity-${item.id}.webp`)}
+        <div class="launch-overview-copy"><strong>${TABS.find(row=>row[0]===item.id)[1]}</strong><span class="launch-overview-description">${ACTIVITY_COPY[item.id]}</span>
+        <span class="launch-card-progress-label"><span>${item.detail}</span><b>${fmt(item.value)}/${fmt(item.max)} ${item.unit}</b></span>
+        <span class="launch-card-track" aria-hidden="true"><i style="width:${100*item.value/Math.max(1,item.max)}%"></i></span>
+        ${item.extra?`<span class="launch-card-extra">${item.extra}</span>`:''}
+        <span class="launch-card-reward">最多 <b>${item.reward}</b> 枚令印</span></div>
+        <span class="launch-card-arrow" aria-hidden="true">${item.complete?'✓':'›'}</span></button>`).join('')}</div>`;
+  }
+  if (tab === 'login') return `<div class="launch-login-progress"><p>累計登入 ${state.login} / 7 日，每日首次登入自動入帳。</p><div class="launch-card-track"><i style="width:${Math.min(100,state.login/7*100)}%"></i></div></div>` + rows(
+    Array.from({length:7},(_,i)=>({name:`第 ${i+1} 日`,amount:r.login,credited:state.login>i,badge:state.login===i&&state.phase==='earning'?'下次登入':'未解鎖'})));
   if (tab === 'daily') return `<p>每日台灣時間 00:00 重置。答對與答錯均計入有效作答。</p>` + rows([
     ...[5,10].map((max,index)=>({name:'每日問道・'+(index?'貳':'壹'),detail:metric(state.today,max),amount:r.daily,credited:state.today>=max,action:'solo',label:'前往問道'})),
     {name:'靜心閉關',detail:metric(state.meditation,4)+' 日',amount:r.meditation,credited:state.meditation===4,action:'meditation',label:'前往閉關'}
@@ -387,9 +443,10 @@ function tabs(choices, active, action, label) {
 function renderCenter(state) {
   const root = $(CENTER);
   root.innerHTML = header('青雲慶典','home',state) + `<div class="launch-center-wrap">
-    ${tabs(TABS,tab,'tab','慶典活動')}<div class="launch-content" data-activity="${tab}">${['overview','community','trial'].includes(tab)?'':`<div class="launch-section-heading">${asset(`activity-${tab}.webp`)}<div><h3>${TABS.find(row=>row[0]===tab)[1]}</h3><p>${ACTIVITY_COPY[tab]}</p></div></div>`}${centerBody(state)}</div></div>
+    ${tabs(TABS,tab,'tab','慶典活動')}<div class="launch-content" data-activity="${tab}" data-festival-enter="${festivalEnter}">${['overview','community','trial'].includes(tab)?'':`<div class="launch-section-heading">${asset(`activity-${tab}.webp`)}<div><h3>${TABS.find(row=>row[0]===tab)[1]}</h3><p>${ACTIVITY_COPY[tab]}</p></div></div>`}${centerBody(state)}</div></div>
     <footer class="launch-bottom">${button('前往開山寶閣','shop','','class="launch-primary launch-treasure-cta" aria-label="前往開山寶閣"')}<small>以開山令印兌換限定珍寶</small></footer>`;
-  root.querySelector('.launch-center-wrap [aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+  festivalEnter=false;
+  startFestivalClock();
 }
 
 const SHOP_GROUPS = [
@@ -505,6 +562,7 @@ function renderAnnouncement(view) {
 function render() {
   const view = preview?.view || state;
   const page = currentId();
+  stopFestivalClock();
   if (page===CENTER && !preview && !live(view)) { renderAnnouncement(view); return; }
   if (!view) return;
   const renderPage = { [CENTER]:renderCenter,[SHOP]:renderShop,[TRIAL]:renderTrial }[page];
@@ -516,7 +574,7 @@ function render() {
   if (scroll) scroll.scrollTop = before;
 }
 function visitCenter() {
-  show(CENTER); queueArt('overview',true); render();
+  festivalEnter=true;show(CENTER); queueArt('overview',true); render();
   requestAnimationFrame(() => { const main=document.querySelector('main'); if(main)main.scrollTop=centerScroll; });
 }
 async function confirm(message, title, label) {
@@ -544,7 +602,7 @@ async function openPreview(phase) {
     if (getMainUser()?.uid!==uid || currentId()!==origin) return;
     preview = { uid, view, commands: [], origin:exitPage };
     acceptCollection(view,uid);
-    tab='overview'; category='all'; centerScroll=0; trialFocus=''; armedAction='move';
+    tab='overview'; festivalEnter=true; category='all'; centerScroll=0; trialFocus=''; armedAction='move';
     clearTimeout(guardianTimer); guardianStrike=null;
     show(phase==='ended'?TRIAL:CENTER); queueArt(phase==='ended'?'trial':'overview',true); render();
   } catch(error) {
@@ -578,7 +636,18 @@ async function perform(action, value) {
     return;
   }
   if (action==='center') { visitCenter(); return; }
-  if (action==='tab') { tab=value; queueArt(value==='community'?'community':value==='trial'?'trial':'overview',true); render(); $(CENTER).querySelector('.launch-center-wrap [aria-pressed="true"]')?.focus({preventScroll:true}); return; }
+  if (action==='tab') {
+    if(!TABS.some(([id])=>id===value))return;
+    if(tab===value)return;
+    tab=value;festivalEnter=true;queueArt(value==='community'?'community':value==='trial'?'trial':'overview',true);
+    const main=$(CENTER)?.closest('main');if(main)main.scrollTop=0;
+    render();
+    const active=$(CENTER)?.querySelector('.launch-activity-nav [aria-pressed="true"]');
+    active?.focus({preventScroll:true});
+    const nav=active?.parentElement;
+    if(nav&&nav.scrollWidth>nav.clientWidth){nav.scrollLeft+=active.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-active.clientWidth)/2;}
+    return;
+  }
   if (action==='category') { category=value; render(); $(SHOP).querySelector('[data-launch="category"][aria-pressed="true"]')?.focus({preventScroll:true}); return; }
   if (action==='shop') { centerScroll=document.querySelector('main')?.scrollTop||0; show(SHOP); queueArt('shop',true); render(); return; }
   if (action==='trial-ui') { trialFocus=''; show(TRIAL); queueArt('trial',true); render(); return; }
@@ -1035,6 +1104,7 @@ window.addEventListener('xiuxian:features-ready',()=>{if(getMainUser()?.uid)void
 window.addEventListener('xiuxian:sparring-auth-changed',()=>onHome(false));
 window.addEventListener('xiuxian:page-switched',event=>{
   const page=event.detail?.pageId;
+  if(page!==CENTER)stopFestivalClock();
   if (preview && ![CENTER,SHOP,TRIAL].includes(page)) preview=null;
   if (page==='page-home'||page==='page-gameplay') {startupArt=false;onHome(live(state));}
   if ([CENTER,SHOP,TRIAL].includes(page)){queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);void window.preloadTacticalBattle?.({ancestral:true});}
@@ -1046,7 +1116,8 @@ window.addEventListener('xiuxian:page-switched',event=>{
 window.addEventListener('xiuxian:launch-dungeon-closed',()=>{if(currentId()!==TRIAL)return;if(preview)render();else void refresh(true).then(render);});
 window.addEventListener('xiuxian:admin-area',()=>{if($('page-admin')?.dataset.adminArea==='launch')void loadAdmin();});
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible')return;
+  if(document.visibilityState!=='visible'){stopFestivalClock();return;}
+  if(currentId()===CENTER)startFestivalClock();
   const page=currentId();
   if(['page-home','page-gameplay',CENTER,SHOP,TRIAL].includes(page))onHome(false);
   if([CENTER,SHOP,TRIAL].includes(page))queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);
