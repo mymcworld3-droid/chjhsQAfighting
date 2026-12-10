@@ -991,7 +991,7 @@
         else if(o.type==='elimination')o.completed=!s.actors.some(a=>a.bot&&alive(a));
         if(o.completed&&(s.weaponDungeon||hero.answered>0||hero.adminCharges>0||o.type==='escape'&&o.stage5Rescue)){
           s.status='finished';s.winner=hero.team;s.finishReason='objective';
-          if(s.weaponDungeon)log(s,(s.weaponDungeon.id==='vine-forest'?'妖藤菁英':s.weaponDungeon.id==='beast-wilds'?'萬獸險域領主':'石域領主')+'已被擊敗，武器副本通關','objective');
+          if(s.weaponDungeon)log(s,(s.weaponDungeon.id==='ancestral-hall'?'祖庭領主':s.weaponDungeon.id==='vine-forest'?'妖藤菁英':s.weaponDungeon.id==='beast-wilds'?'萬獸險域領主':'石域領主')+'已被擊敗，武器副本通關','objective');
         }
         else if(o.completed&&!o.awaitingAnswer){o.awaitingAnswer=true;log(s,'目標已完成，請先完成一題作答','objective');}
       }

@@ -45,8 +45,9 @@ async function administration(db, uid, input, now, env) {
           !Array.isArray(commands) || commands.length > 96 ||
           commands.some(command => !command || typeof command !== 'object' || Array.isArray(command)))
         throw R.fail('試煉預覽指令無效，請重新挑戰', 400);
-      // Derive a fresh practice run from the accepted commands. No player records are needed.
-      let run = Trial.start('launch-preview-' + stage, uid, stage, now, permanent);
+      // Read actual equipment and replay in memory. No practice writes.
+      const manual=await read(tx,db.collection('tacticalManuals').doc(uid));
+      let run = Trial.start('launch-preview-' + stage, uid, stage, now, permanent,user,manual);
       for (const command of commands)
         run = Trial.act(run, uid, { ...command, revision: run.combat.revision }, now);
       return { run: Trial.view(run) };
@@ -69,7 +70,7 @@ async function administration(db, uid, input, now, env) {
         for (const key of ['grants', 'purchases']) for (const [id, count] of Object.entries(row[key] || {}))
           totals[key][id] = (totals[key][id] || 0) + count;
       }
-      return { config: config || null, defaults: R.DEFAULT, enabled: Store.enabled(db, env), totals, audit: history?.entries || [] };
+      return { config: R.effectiveConfig(config) || null, defaults: R.DEFAULT, enabled: Store.enabled(db, env), totals, audit: history?.entries || [] };
     }
     if (config?.publishedAt) throw R.fail('慶典已公告，規則及先行者名單已鎖定');
     let next = config;

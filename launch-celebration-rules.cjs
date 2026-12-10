@@ -2,7 +2,9 @@
 
 const DAY = 86400000;
 const ID = 'qingyun-launch-1';
-const MAX_SEALS = 570;
+const SHOP_TOTAL = 570;
+const MAX_SEALS = 670;
+const TRIAL_BONUS = Object.freeze([30,35,35]);
 const WEAPON_ID = 'sword-qingyun-founder';
 const SKINS = Object.freeze({ sword: 'qingyun-liuguang', totem: 'qingyun-zhenyue', bow: 'qingyun-zhuxing' });
 const FRAME = 'qingyun-first-light';
@@ -18,9 +20,9 @@ const TASKS = Object.freeze([
 ].map(([id, name, target, description, action]) => Object.freeze({ id, name, target, description, action })));
 const REALMS = Object.freeze([[20, '築基'], [80, '金丹'], [120, '元嬰']]);
 const TRIALS = Object.freeze([
-  { name: '初識青雲', hint: '以開雲斬命中練劍傀儡' },
-  { name: '劍心之試', hint: '以迴風離塵命中練劍傀儡，並成功後退一格' },
-  { name: '開山之證', hint: '使用一劍開青雲，擊敗祖庭劍靈・守山' }
+  { name: '初次通關', hint: '以自己的武器擊敗祖庭領主' },
+  { name: '二次通關', hint: '再次挑戰金丹級祖庭領主' },
+  { name: '三次通關', hint: '第三次擊敗祖庭領主' }
 ].map(Object.freeze));
 const PRODUCTS = Object.freeze([
   [WEAPON_ID, '青雲開山劍', 'weapon', 150],
@@ -37,7 +39,7 @@ const PRODUCTS = Object.freeze([
 ].map(([id, name, category, price, limit = 1, condition = '']) => Object.freeze({ id, name, category, price, limit, condition })));
 const DEFAULT = Object.freeze({
   login: 20, daily: 5, meditation: 10, task: 20, realm: 10, community: 10,
-  trials: Object.freeze([10, 15, 25]), goals: Object.freeze([500, 1500, 3000, 5000, 8000]),
+  trials: Object.freeze([40, 50, 60]), goals: Object.freeze([500, 1500, 3000, 5000, 8000]),
   products: PRODUCTS
 });
 const CONDITIONS = Object.freeze({
@@ -71,14 +73,20 @@ function draft(input = {}) {
     const row = entries.find(item => item?.id === product.id);
     return { ...product, price: number(row?.price), limit: number(row?.limit, product.category === 'resource' ? 30 : 1) };
   });
-  if (totalProduced(rules) !== MAX_SEALS || totalPrice(rules) !== MAX_SEALS) throw fail('令印總產出與寶閣總價皆需為 570 枚', 400);
-  return { id: ID, version: 1, startDate: date, startAt, earnEnd: startAt + 14 * DAY, shopEnd: startAt + 17 * DAY, rules, publishedAt: null };
+  if (totalProduced(rules) !== MAX_SEALS || totalPrice(rules) !== SHOP_TOTAL) throw fail('令印總產出須為 670 枚、寶閣總價須為 570 枚', 400);
+  return { id: ID, version: 2, startDate: date, startAt, earnEnd: startAt + 14 * DAY, shopEnd: startAt + 17 * DAY, rules, publishedAt: null };
 }
 
+// Preserve announced prices and all settled receipts. Only new trial clears
+// earn the extra reward under the upgraded dungeon rules.
+function effectiveConfig(config) {
+  if (!config || config.version >= 2) return config;
+  return {...config,version:2,rules:{...config.rules,trials:config.rules.trials.map((n,i)=>n+TRIAL_BONUS[i])}};
+}
 function phase(config, now) {
   if (!config?.publishedAt || now < config.startAt) return 'inactive';
   if (now < config.earnEnd) return 'earning';
   return now < config.shopEnd ? 'exchange' : 'ended';
 }
 
-module.exports = { ID, DAY, MAX_SEALS, WEAPON_ID, SKINS, FRAME, TESTER, MEMENTO, TASKS, REALMS, TRIALS, PRODUCTS, DEFAULT, CONDITIONS, dateKey, totalProduced, totalPrice, draft, phase, fail };
+module.exports = { ID, DAY, MAX_SEALS, SHOP_TOTAL, effectiveConfig, WEAPON_ID, SKINS, FRAME, TESTER, MEMENTO, TASKS, REALMS, TRIALS, PRODUCTS, DEFAULT, CONDITIONS, dateKey, totalProduced, totalPrice, draft, phase, fail };

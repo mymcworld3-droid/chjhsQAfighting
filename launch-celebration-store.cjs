@@ -219,7 +219,7 @@ function playerView(state, details, config, phase, now, { includeLedger = true }
 
 function preview(config, phase, now) {
   if (!['earning', 'exchange', 'ended'].includes(phase)) throw R.fail('慶典預覽階段無效', 400);
-  const event = config || R.draft({ startDate: R.dateKey(now) });
+  const event = R.effectiveConfig(config) || R.draft({ startDate: R.dateKey(now) });
   const state = { ...initial(), earned: R.MAX_SEALS };
   return playerView(state, {
     realm: 240, global: 0, progress: Object.fromEntries(R.TASKS.map(task => [task.id, 0])),
@@ -242,7 +242,7 @@ function selectCosmetic(state, input) {
 async function transact(db, uid, action, input, now, env = process.env) {
   if (!enabled(db, env) && action === 'status') return { phase: 'inactive', now };
   return db.runTransaction(async tx => {
-    const config = await read(tx, configRef(db));
+    const config = R.effectiveConfig(await read(tx, configRef(db)));
     const phase = enabled(db, env) ? R.phase(config, now) : 'inactive';
     if (action === 'status' && phase === 'inactive') return { phase, now };
     if (!config?.publishedAt && action !== 'collection') throw R.fail('慶典尚未開放', 403);
@@ -308,10 +308,10 @@ async function transact(db, uid, action, input, now, env = process.env) {
         const stage = permanent ? 2 : input.stage;
         if (!Number.isInteger(stage) || stage < 0 || stage >= R.TRIALS.length) throw R.fail('試煉階段無效', 400);
         if (!permanent && stage > 0 && !state.trialWins.includes(stage - 1)) throw R.fail('請先通過前一階段', 403);
-        if (state.run?.combat.status === 'active' && state.run.permanent === permanent && input.restart !== true && state.run.stage !== stage)
+        if (state.run?.version === Trial.VERSION && state.run?.combat.status === 'active' && state.run.permanent === permanent && input.restart !== true && state.run.stage !== stage)
           throw R.fail('已有進行中的試煉，請先繼續或重新挑戰');
-        if (state.run?.combat.status !== 'active' || state.run.permanent !== permanent || input.restart === true)
-          state.run = Trial.start(require('node:crypto').randomUUID(), uid, stage, now, permanent);
+        if (state.run?.version !== Trial.VERSION || state.run?.combat.status !== 'active' || state.run.permanent !== permanent || input.restart === true)
+          state.run = Trial.start(require('node:crypto').randomUUID(), uid, stage, now, permanent, context.user, context.manual);
       } else {
         if (!state.run || state.run.combat.id !== input.runId || state.run.permanent !== permanent) throw R.fail('試煉場次已更新');
         state.run = Trial.act(state.run, uid, input, now);

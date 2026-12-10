@@ -404,3 +404,8 @@ body.xianxia-theme .launch-page :is(.launch-title-lockup h2,.launch-hero h3,.lau
   .launch-page button:not(.launch-tile):hover:not(:disabled){filter:brightness(1.12);border-color:#f1d59b}
 }
 @media(prefers-reduced-motion:reduce){.launch-page button{transition:none}}
+
+/* Distinguish both enemies and keep all HP bars independently readable. */
+.launch-page .launch-vitals{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.launch-page .launch-tile.is-enemy{color:#e5f8ff;background:radial-gradient(ellipse,#9ae8ed88,#12495f99 70%);box-shadow:inset 0 0 0 1px #9debf4}
+.launch-page .launch-tile.is-enemy.in-danger{box-shadow:inset 0 0 0 2px #e77c64}

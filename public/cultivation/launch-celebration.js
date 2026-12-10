@@ -9,7 +9,7 @@ const TABS = [['overview','慶典總覽'],['login','七日仙緣'],['daily','日
 const ACTIVITY_COPY = {
   overview:'青雲初啟・萬道爭鳴', login:'累計登入，七日仙緣', daily:'每日問道與靜心閉關',
   starter:'六項修行，初踏仙途', realm:'突破境界，循道登仙',
-  community:'同心修行，復甦靈脈', trial:'試用化神靈劍，挑戰祖庭'
+  community:'同心修行，復甦靈脈', trial:'自備武器，挑戰金丹領主'
 };
 const CATEGORIES = [['all','全部'],['weapon','武器'],['skin','武器外觀'],['frame','頭像框'],['keepsakes','紀念收藏'],['resource','資源'],['affordable','可兌換']];
 const ASSETS = '/assets/launch-celebration/';
@@ -272,7 +272,7 @@ function centerBody(state) {
       name:COMMUNITY_STAGES[index],art:`community-stage-${index+1}.webp`,detail:fmt(goal)+' 題',amount:r.community,
       credited:state.global>=goal&&state.contribution>=20,badge:state.global>=goal?'待達個人門檻':'共築中'})));
   }
-  return `<div class="launch-trial-poster"><h3>青雲祖庭</h3><p>以 Lv.10 青雲開山劍應戰，免費挑戰。</p></div>` + rows(state.trials.map((trial,index)=>({
+  return `<div class="launch-trial-poster"><h3>青雲祖庭</h3><p>使用目前裝備的武器；金丹級領主與劍靈同場。免費挑戰，前三次通關共可獲得 ${r.trials.reduce((a,b)=>a+b,0)} 枚令印。</p></div>` + rows(state.trials.map((trial,index)=>({
     name:trial.name,detail:escape(trial.hint),amount:trial.reward,credited:trial.cleared,badge:preview?'可試玩':index&&!state.trials[index-1].cleared?'待解鎖':'可挑戰'
   }))) + (state.phase==='earning'?button('進入青雲祖庭','trial-ui'):'');
 }
@@ -317,10 +317,10 @@ function renderShop(state) {
 function renderTrial(state) {
   const root = $(TRIAL), run = state.run;
   const permanent = state.permanentUnlocked;
-  const stages = permanent ? [[2,{name:'開山之證'}]] : state.trials.map((row,index)=>[index,row]);
+  const stages = permanent ? [[2,{name:'挑戰祖庭'}]] : state.trials.map((row,index)=>[index,row]);
   root.innerHTML = header('青雲祖庭',permanent?'home':'center',state,!permanent) +
     `<div class="launch-trial-poster launch-guardian-poster"><div><h3>${permanent?'常駐青雲祖庭':'開山試煉'}</h3>
-    <p>${permanent?`有效通關 ${state.permanentWins} 次。首次取得青雲開山劍，每五次通關可取得一個升星複本。`:'免費挑戰，結束回合會回復試煉體力。'}</p></div>
+    <p>${permanent?`有效通關 ${state.permanentWins} 次。首次取得青雲開山劍，每五次通關可取得一個升星複本。`:'金丹難度 · 自備武器 · 擊敗領主即可通關。免費挑戰，每回合回復體力；前三次勝利依序發放令印。'}</p></div>
     ${asset('guardian-portrait.webp','','祖庭劍靈・守山')}</div>
     <div class="launch-stage-list">${stages.map(([index,row])=>button(run?.status==='active'&&run.stage===index?'繼續'+row.name:row.name,'start',index,
       !preview&&!permanent&&index>0&&!state.trials[index-1].cleared?'disabled':'')).join('')}${run?.status==='active'?button('重新挑戰','restart',run.stage):''}</div>` +
@@ -329,7 +329,7 @@ function renderTrial(state) {
 }
 
 function playGuardianStrike(before, after) {
-  const enemy = after?.actors[1];
+  const enemy = after?.actors.find(a=>a.boss);
   if (!enemy?.boss || before.id!==after.id) return;
   const attack = run => run.events.findLast(event=>event.type==='monster-attack'&&event.actor===enemy.uid);
   const next = attack(after);
@@ -344,8 +344,8 @@ function playGuardianStrike(before, after) {
 }
 
 function battle(run) {
-  const [hero, enemy] = run.actors;
-  const restPose = enemy.intent?.kind==='boss-attack' ? 'windup' : 'idle';
+  const [hero,...enemies] = run.actors, enemy=enemies.find(a=>a.boss)||enemies[0];
+  const restPose = ['boss-attack','attack'].includes(enemy.intent?.kind) ? 'windup' : 'idle';
   const hasGuardian = enemy.boss && enemy.hp>0;
   const sprite = hasGuardian ? `<div class="launch-sprites" aria-hidden="true"><div class="launch-guardian"
     style="grid-area:${enemy.y+1} / ${enemy.x+1} / span ${enemy.footprint?.height||1} / span ${enemy.footprint?.width||1}"
@@ -354,22 +354,22 @@ function battle(run) {
   const cast = run.events.findLast(event => event.actor===hero.uid && event.animation?.kind==='cast' && event.skill);
   const cells = Array.from({length:run.width*run.height},(_,i)=>{
     const x=i%run.width,y=Math.floor(i/run.width),same=p=>p.x===x&&p.y===y;
-    const onHero=same(hero), onEnemy=enemy.hp>0&&x>=enemy.x&&y>=enemy.y&&x<enemy.x+(enemy.footprint?.width||1)&&y<enemy.y+(enemy.footprint?.height||1);
-    const rock=run.blocks.some(same), danger=enemy.intent?.cells?.some(same);
+    const onHero=same(hero), onEnemy=enemies.find(a=>a.hp>0&&x>=a.x&&y>=a.y&&x<a.x+(a.footprint?.width||1)&&y<a.y+(a.footprint?.height||1));
+    const rock=run.blocks.some(same), danger=enemies.some(a=>a.hp>0&&a.intent?.cells?.some(same));
     const glint=cast?.animation?.cells?.some(same);
-    const text=onHero?'修士':onEnemy?'劍靈':rock?'石障':'空地';
-    return button(text,'cell',x+','+y,`class="launch-tile${onHero?' is-player':''}${onEnemy?(hasGuardian?' is-guardian':' is-enemy'):''}${rock?' is-rock':''}${danger?' in-danger':''}${glint?' has-trail':''}${glint&&cast.skill==='qingyun-open-sky'?' is-long-trail':''}"
+    const text=onHero?'修士':onEnemy?(onEnemy.boss?'領主':'劍靈'):rock?'石障':'空地';
+    return button(text,'cell',x+','+y,`class="launch-tile${onHero?' is-player':''}${onEnemy?(onEnemy.boss?' is-guardian':' is-enemy'):''}${rock?' is-rock':''}${danger?' in-danger':''}${glint?' has-trail':''}${glint&&cast.skill==='qingyun-open-sky'?' is-long-trail':''}"
        aria-label="${x+1} 欄 ${y+1} 列 ${text}${danger?' 敵方預警':''}" ${rock||run.status!=='active'?'disabled':''}`);
   }).join('');
   return `<section class="launch-battle" aria-label="${escape(run.name)}">
     <p><strong>${escape(run.name)}</strong> · 回合 ${run.turn} · 體力 ${hero.stamina} / 10</p>
-    <p>${escape(run.hint)}${run.demonstrated?' · 已完成技能目標':''}${preview?' · 試玩不記錄':''}</p>
-    <div class="launch-vitals"><span>${escape(hero.name)} ${metric(hero.hp,hero.maxHp)}</span><span>${escape(enemy.name)} ${metric(enemy.hp,enemy.maxHp)}</span></div>
+    <p>${escape(run.hint)}${run.weapons?.length?' · '+run.weapons.map(w=>escape(w.name)+' Lv.'+w.level).join('／'):''}${preview?' · 試玩不記錄':''}</p>
+    <div class="launch-vitals"><span>${escape(hero.name)} ${metric(hero.hp,hero.maxHp)}</span>${enemies.map(a=>`<span>${escape(a.name)} ${metric(a.hp,a.maxHp)}</span>`).join('')}</div>
     <div class="launch-board" style="--launch-cols:${run.width};--launch-rows:${run.height}">${cells}${sprite}</div>
     ${run.status==='active'?`<div class="launch-action-list">${button('移動','arm','move',`aria-pressed="${armedAction==='move'}"`)}
       ${run.skills.map(skill=>`<button type="button" class="launch-skill-action" data-launch="arm" data-value="${escape(skill.id)}"
-      title="${escape(skill.description)}" aria-pressed="${armedAction===skill.id}">${asset(skill.id+'.webp')}<span>${escape(skill.name)} · ${fmt(skill.cost)}</span></button>`).join('')}
-      ${button('結束回合','end')}</div>`:`<p role="status">${run.won?(preview?'試玩通關・不記錄、不發獎勵':'試煉通關'):hero.hp>0?'本場結束，尚未完成指定技能目標':'試煉結束，可以重新挑戰'}</p>`}
+      title="${escape(skill.description)}" aria-pressed="${armedAction===skill.id}">${skill.id.startsWith('qingyun-')?asset(skill.id+'.webp'):''}<span>${escape(skill.name)} · ${fmt(skill.cost)}</span></button>`).join('')}
+      ${button('結束回合','end')}</div>`:`<p role="status">${run.won?(preview?'試玩通關・不記錄、不發獎勵':'試煉通關'):'試煉結束，可以重新挑戰'}</p>`}
     <p class="launch-log">${escape(run.events.at(-1)?.text || '')}</p></section>`;
 }
 
@@ -640,14 +640,14 @@ function adminForm(data) {
     const complete=totals.grants['task/'+id]||0;
     return `<li>${title} · ${fmt(complete)} / ${fmt(totals.participants)}${totals.participants?'（'+(100*complete/totals.participants).toFixed(1)+'%）':''}</li>`;
   }).join('');
-  const input=(name,value,max=570)=>`<input name="${name}" type="number" required min="1" max="${max}" value="${value}" aria-label="${name}">`;
+  const input=(name,value,max=670)=>`<input name="${name}" type="number" required min="1" max="${max}" value="${value}" aria-label="${name}">`;
   return `<h3>開服慶典</h3><p>${locked?'規則已鎖定 · '+time(config.startAt):enabled?'草稿 · 可排程發布':'草稿 · 伺服器發布開關尚未啟用'}</p>
     ${button('預覽完整慶典','admin-preview')}
     <dl class="launch-admin-stats">${sums.map(([label,count])=>`<div><dt>${label}</dt><dd>${fmt(count)}</dd></div>`).join('')}</dl>
     <form data-launch-admin="draft"><fieldset ${locked?'disabled':''}><legend>活動規則及開山寶閣</legend>
     <label>台灣開始日期 <input type="date" name="startDate" value="${escape(config?.startDate||'')}" required></label>
     <div class="launch-admin-amounts">${[['login','七日仙緣'],['daily','每日問道每段'],['meditation','靜心閉關'],['task','初入仙途'],['realm','境界晉升'],['community','共築每段']].map(([id,label])=>`<label>${label} ${input(id,rule[id])}</label>`).join('')}
-    ${rule.trials.map((n,i)=>`<label>試煉第 ${i+1} 階 ${input('trial'+i,n)}</label>`).join('')}
+    ${rule.trials.map((n,i)=>`<label>試煉第 ${i+1} 次通關 ${input('trial'+i,n)}</label>`).join('')}
     ${rule.goals.map((n,i)=>`<label>共築第 ${i+1} 階 ${input('goal'+i,n,10000000)}</label>`).join('')}</div>
     <div class="launch-admin-table"><table><thead><tr><th>商品</th><th>價格</th><th>上限</th><th>兌換量</th></tr></thead><tbody>
     ${rule.products.map(p=>`<tr><th>${escape(p.name)}</th><td>${input(p.id+'-price',p.price)}</td><td>${input(p.id+'-limit',p.limit,30)}</td><td>${fmt(totals.purchases[p.id]||0)}</td></tr>`).join('')}</tbody></table></div>

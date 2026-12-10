@@ -18,6 +18,19 @@ const { startAt, earnEnd, shopEnd } = draft;
 const live = startAt + 1000;
 const config = { ...draft, publishedAt: startAt - 1000 };
 const user = { uid: 'u1', stats: { totalScore: 850, gold: 800, realmDungeonGateV1: { version: 2, manualPromotion: true, highestScore: 120 } } };
+const equipped={books:{'sword-wind':{exp:Manuals.totalExpForLevel(10)}},weaponIds:['sword-wind',null]};
+const battleUser={...user,stats:{...user.stats,attack:2000}};
+const equip=async(db,player=battleUser)=>{await db.doc('users/u1').set(player);await db.doc('tacticalManuals/u1').set(equipped);};
+async function clearRun(db,run,now){
+  // The high-attack test character is explicitly equipped; no simulated
+  // victory or fabricated receipt. Cast the actual unlocked long-line skill.
+  for(let attempt=0;attempt<12&&run.status==='active';attempt++){
+    const lord=run.actors.find(a=>a.boss);
+    run=(await state(db,'trial-action',{runId:run.id,revision:run.revision,type:'manual',skillId:'wind-thousand',x:lord.x,y:lord.y+1},now)).run;
+    if(run.status==='active')run=(await state(db,'trial-action',{runId:run.id,revision:run.revision,type:'end'},now)).run;
+  }
+  assert.equal(run.won,true);return run;
+}
 const started = async db => {
   await Store.configRef(db).set(config);
   await db.collection('users').doc('u1').set(user);
@@ -29,8 +42,8 @@ const credit = (db, now, question, receipt, meditation) => db.runTransaction(asy
   return write();
 });
 
-test('drafts preserve the 570-seal economy and use Taipei midnight for all boundaries', () => {
-  assert.equal(R.totalProduced(draft.rules),570);
+test('drafts preserve shop prices and the increased 670-seal supply and use Taipei midnight for all boundaries', () => {
+  assert.equal(R.totalProduced(draft.rules),670);
   assert.equal(R.totalPrice(draft.rules),570);
   assert.equal(new Date(startAt).toISOString(),'2026-12-31T16:00:00.000Z');
   assert.equal(R.phase(draft,live),'inactive');
@@ -40,7 +53,7 @@ test('drafts preserve the 570-seal economy and use Taipei midnight for all bound
   assert.equal(R.phase(config,earnEnd),'exchange');
   assert.equal(R.phase(config,shopEnd),'ended');
   assert.throws(()=>R.draft({startDate:'2027-02-30'}),/日期/);
-  assert.throws(()=>R.draft({startDate:'2027-01-01',rules:{...R.DEFAULT,login:21}}),/570/);
+  assert.throws(()=>R.draft({startDate:'2027-01-01',rules:{...R.DEFAULT,login:21}}),/670/);
 });
 
 test('admin preview is available before publication and keeps purchases, trials and sample balances out of player data', async () => {
@@ -50,9 +63,9 @@ test('admin preview is available before publication and keeps purchases, trials 
   const admin = input => Admin.administration(db,'u1',input,live,disabled);
   await assert.rejects(admin({action:'preview',phase:'earning'}),{status:403});
   await assert.rejects(admin({action:'preview-trial',stage:2,permanent:false,commands:[]}),{status:403});
-  await db.doc('users/u1').set({...user,isAdmin:true});
+  await equip(db,{...battleUser,isAdmin:true});
   const clean = (await admin({action:'preview',phase:'earning'})).preview;
-  assert.equal(clean.balance,570);
+  assert.equal(clean.balance,670);
   assert.equal(clean.products.length,R.PRODUCTS.length);
   assert.equal(clean.trials.length,3);
   assert.equal(clean.tasks.length,6);
@@ -65,12 +78,13 @@ test('admin preview is available before publication and keeps purchases, trials 
   await assert.rejects(admin({action:'preview-trial',stage:0,permanent:true,commands:[]}),{status:400});
   await assert.rejects(admin({action:'preview-trial',stage:2,permanent:false,commands:Array(97).fill({type:'end'})}),{status:400});
   const result = await admin({action:'preview-trial',stage:0,permanent:false,
-    commands:[{type:'manual',skillId:'qingyun-cut-cloud',x:3,y:3}]});
+    commands:[{type:'manual',skillId:'wind-thousand',x:4,y:2}]});
   assert.equal(result.run.won,true);
+  assert.equal(result.run.actors.length,3);
   assert.equal((await Store.transact(db,'u1','status',{},live,disabled)).phase,'inactive');
   assert.equal((await admin({action:'overview'})).config.publishedAt,null);
   assert.equal((await Store.playerRef(db,'u1').get()).exists,false);
-  assert.equal((await db.doc('tacticalManuals/u1').get()).exists,false);
+  assert.deepEqual((await db.doc('tacticalManuals/u1').get()).data(),equipped);
   assert.equal((await Store.auditRef(db).get()).exists,false);
   assert.equal((await Store.shardRef(db,0).get()).exists,false);
 });
@@ -107,7 +121,7 @@ test('D1 retains authoritative earning evidence, deduplicates repeated submissio
 test('all activities allow every item to be redeemed once at its configured quantity', async () => {
   const { db }=setup();
   await started(db);
-  await db.collection('tacticalManuals').doc('u1').set({books:{'sword-wind':{exp:Manuals.totalExpForLevel(5)}}});
+  await equip(db);
   await db.collection('tacticalBattlePlayers').doc('u1').set({trial:{stage:2,best:1},weaponDungeonV1:{clears:[1,0,0,0,0,0]}});
   const { PATH }=require('../public/cultivation/quest-rules.js');
   await db.collection('questStates').doc('u1').set({pathClaimed:PATH.slice(0,3).map(q=>q.id)});
@@ -117,27 +131,24 @@ test('all activities allow every item to be redeemed once at its configured quan
     for (let question=0;question<10;question++) await credit(db,now,`題組 ${day} · ${question}`,`verified-${day}-${question}`);
     if (day<4) await credit(db,now,null,null,true);
   }
-  const enemySkill=['qingyun-cut-cloud','qingyun-return-wind','qingyun-open-sky'];
   for (let stage=0;stage<3;stage++) {
-    const opened = await state(db,'trial-start',{stage},earnEnd-1000);
-    let run=opened.run;
-    for (let attempt=0;attempt<5&&run.status==='active';attempt++) {
-      const enemy=run.actors[1];
-      const cast=await state(db,'trial-action',{runId:run.id,revision:run.revision,type:'manual',
-        skillId:enemySkill[stage],x:enemy.x,y:enemy.y},earnEnd-1000);
-      run=cast.run;
-      if (run.status==='active') run=(await state(db,'trial-action',{runId:run.id,revision:run.revision,type:'end'},earnEnd-1000)).run;
-    }
-    assert.equal(run.won,true,'stage '+stage+' is winnable through authoritative actions');
+    const opened=await state(db,'trial-start',{stage},earnEnd-1000);
+    assert.equal(opened.run.actors.length,3);
+    assert.deepEqual(opened.run.weapons.map(w=>w.id),['sword-wind']);
+    const run=await clearRun(db,opened.run,earnEnd-1000);
+    await assert.rejects(state(db,'trial-action',{runId:run.id,revision:run.revision,type:'end'},earnEnd-1000),/已結束/);
   }
+  const beforeRepeat=await status(db,earnEnd-1000);
+  await clearRun(db,(await state(db,'trial-start',{stage:2},earnEnd-1000)).run,earnEnd-1000);
+  assert.equal((await status(db,earnEnd-1000)).earned,beforeRepeat.earned,'repeat clear grants nothing');
   const current=await status(db,earnEnd-1);
-  assert.equal(current.earned,520);
+  assert.equal(current.earned,620);
   // Add the already-verified contributions of the other participating players.
   const other=Array.from({length:Store.SHARDS},(_,i)=>Store.shardRef(db,i));
   for (const ref of other){const snap=await ref.get();if(!snap.exists){await ref.set({eventId:R.ID,answers:7860,participants:35});break;}}
   const full=await status(db,earnEnd);
   assert.equal(full.global,8000);
-  assert.equal(full.balance,570);
+  assert.equal(full.balance,670);
   for (const product of full.products) {
     for (let i=0;i<product.limit;i++) {
       const requestId='redemption-'+product.id+'-'+i;
@@ -152,8 +163,8 @@ test('all activities allow every item to be redeemed once at its configured quan
     }
   }
   const depleted=await status(db,shopEnd-1);
-  assert.equal(depleted.balance,0);
-  assert.equal(depleted.earned,570);
+  assert.equal(depleted.balance,100);
+  assert.equal(depleted.earned,670);
   assert.equal(depleted.spent,570);
   assert.equal((await db.doc('users/u1').get()).data().stats.gold,3800);
   const manual=(await db.doc('tacticalManuals/u1').get()).data();
@@ -163,7 +174,7 @@ test('all activities allow every item to be redeemed once at its configured quan
   assert.equal((await state(db,'appearance',{slot:'frame',id:R.FRAME},shopEnd)).selected.frame,R.FRAME);
   await db.doc('users/admin').set({uid:'admin',isAdmin:true});
   const audit=await Admin.administration(db,'admin',{action:'overview'},shopEnd,env);
-  assert.equal(audit.totals.earned,570);
+  assert.equal(audit.totals.earned,670);
   assert.equal(audit.totals.spent,570);
   assert.equal(audit.totals.purchases['weapon-dungeon-ticket'],10);
   await assert.rejects(state(db,'redeem',{id:R.WEAPON_ID,requestId:'too-late-redemption'},shopEnd),/已關閉/);
@@ -190,16 +201,27 @@ test('weapon can be collected below 化神 while both legacy and modern equipmen
   assert.deepEqual(Manuals.weaponStats(R.WEAPON_ID,5),{attack:275,maxHp:125});
 });
 
-test('trial aim stops at obstacles and landings stay illegal on blocked cells', () => {
-  const run=Trial.start('run','u1',1,live,false);
-  run.combat.blocks.push({x:1,y:3});
-  const second=Trial.act(run,'u1',{type:'manual',skillId:'qingyun-return-wind',x:5,y:3,revision:0},live);
-  assert.equal(second.combat.actors[0].x,2);
-  assert.equal(Trial.view(second).won,false);
-  const baseline=Trial.start('run2','u1',0,live,false);
-  baseline.combat.blocks.push({x:2,y:3});
-  assert.throws(()=>Trial.act(baseline,'u1',{type:'manual',skillId:'qingyun-cut-cloud',x:3,y:3,revision:0},live),/石障擋住了視線/);
-  assert.throws(()=>Trial.act(baseline,'u1',{type:'move',x:2,y:3,revision:1},live),/已更新/);
+test('real equipped skills, two opponents and Gold Core baseline are authoritative',()=>{
+  const run=Trial.start('run','u1',0,live,false,user,equipped);
+  const [hero,lord,spirit]=run.combat.actors;
+  const gold=require('../public/cultivation/weapon-dungeon-rules.js').layout('fixture',1);
+  assert.equal(lord.maxHp,Math.round(200*gold.enemies.find(e=>e.weaponDungeonLord).hpFactor));
+  assert.equal(lord.atk,Math.round(200*gold.enemies.find(e=>e.weaponDungeonLord).attackFactor));
+  assert.equal(spirit.boss,undefined);assert.equal(spirit.hp,spirit.maxHp);
+  assert.deepEqual(hero.manualWeaponIds,['sword-wind',null]);assert.equal(hero.atk,300);
+  assert.throws(()=>Trial.start('empty','u1',0,live,false,user,null),/裝備/);
+  assert.throws(()=>Trial.act(run,'u1',{type:'manual',skillId:'qingyun-open-sky',x:4,y:2,revision:0},live),/尚未裝備/);
+  const level1={...equipped,books:{'sword-wind':{exp:0}}};
+  assert.deepEqual(Trial.view(Trial.start('lv1','u1',0,live,false,user,level1)).skills.map(s=>s.id),['wind-slash']);
+  run.combat.blocks.push({x:4,y:6});
+  assert.throws(()=>Trial.act(run,'u1',{type:'manual',skillId:'wind-thousand',x:4,y:2,revision:0},live),/石障|視線/);
+  assert.throws(()=>Trial.act(run,'u1',{type:'move',x:4,y:6,revision:1},live),/已更新/);
+});
+test('legacy configuration receives extra trial rewards without rewriting prices',()=>{
+ const legacy={...draft,version:1,rules:{...R.DEFAULT,trials:[10,15,25]}};
+ const next=R.effectiveConfig(legacy);
+ assert.deepEqual(next.rules.trials,[40,50,60]);assert.equal(R.totalPrice(next.rules),570);
+ assert.equal(R.totalProduced(next.rules),670);assert.deepEqual(R.effectiveConfig(next),next);
 });
 
 test('admin draft locks on publication and browser access cannot read or mutate celebration records', async () => {
@@ -223,18 +245,11 @@ test('permanent ancestral hall grants a first weapon and every fifth verified cl
   const { db }=setup();
   await started(db);
   await assert.rejects(state(db,'trial-start',{},shopEnd),/尚未向你開放/);
-  await db.doc('users/u1').set({...user,stats:{...user.stats,realmDungeonGateV1:{manualPromotion:true,highestScore:240}}});
+  await equip(db,{...battleUser,stats:{...battleUser.stats,realmDungeonGateV1:{manualPromotion:true,highestScore:240}}});
   for (let count=1;count<=5;count++) {
     const current=await state(db,'trial-start',{},shopEnd+count*1000);
     assert.equal(current.run.permanent,true);
-    let run=current.run;
-    for (let attempt=0;attempt<5&&run.status==='active';attempt++) {
-      const enemy=run.actors[1];
-      run=(await state(db,'trial-action',{runId:run.id,revision:run.revision,type:'manual',
-        skillId:'qingyun-open-sky',x:enemy.x,y:enemy.y},shopEnd+count*1000)).run;
-      if(run.status==='active')run=(await state(db,'trial-action',{runId:run.id,revision:run.revision,type:'end'},shopEnd+count*1000)).run;
-    }
-    assert.equal(run.won,true);
+    await clearRun(db,current.run,shopEnd+count*1000);
     const book=(await db.doc('tacticalManuals/u1').get()).data().books[R.WEAPON_ID];
     assert.equal(Manuals.refinementFor(book),Number(count===5));
     assert.equal(book.launchFirstForgeAt,undefined);
@@ -247,7 +262,7 @@ test('permanent ancestral hall grants a first weapon and every fifth verified cl
 test('published celebration denies administrator reward writes, progress and live trial even when endpoints are called directly', async () => {
   const { db }=setup();
   await started(db);
-  await db.doc('users/u1').set({...user,isAdmin:true});
+  await equip(db,{...battleUser,isAdmin:true});
   assert.equal((await status(db)).phase,'admin-preview');
   assert.equal(await credit(db,live,'admin answer','admin-proof'),false);
   assert.equal(await credit(db,live,null,null,true),false);
@@ -257,10 +272,10 @@ test('published celebration denies administrator reward writes, progress and liv
   });
   for (const [action,input] of [['redeem',{id:R.WEAPON_ID,requestId:'admin-redemption-01'}],['trial-start',{stage:0}],['trial-action',{}],['appearance',{slot:'frame',id:null}]])
     await assert.rejects(state(db,action,input),{status:403});
-  const practice=await Admin.administration(db,'u1',{action:'preview-trial',stage:0,permanent:false,commands:[{type:'manual',skillId:'qingyun-cut-cloud',x:3,y:3}]},live,env);
+  const practice=await Admin.administration(db,'u1',{action:'preview-trial',stage:0,permanent:false,commands:[{type:'manual',skillId:'wind-thousand',x:4,y:2}]},live,env);
   assert.equal(practice.run.won,true);
   assert.equal((await Store.playerRef(db,'u1').get()).exists,false);
-  assert.equal((await db.doc('tacticalManuals/u1').get()).exists,false);
+  assert.deepEqual((await db.doc('tacticalManuals/u1').get()).data(),equipped);
   assert.equal((await db.doc('users/u1').get()).data().stats.gold,user.stats.gold);
   for(let i=0;i<Store.SHARDS;i++) assert.equal((await Store.shardRef(db,i).get()).exists,false);
   assert.equal((await Store.auditRef(db).get()).exists,false);

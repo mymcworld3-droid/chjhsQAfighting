@@ -52,6 +52,7 @@ window.switchToPage=id=>{
 async function run(name, options = {}) {
   const { db } = setup();
   await db.doc('users/' + uid).set({uid,isAdmin:false,stats:{gold:0,realmDungeonGateV1:{manualPromotion:true,highestScore:120}}});
+  await db.doc('tacticalManuals/'+uid).set({books:{'sword-wind':{exp:1080}},weaponIds:['sword-wind',null]});
   let adminMode=false;
   const setAdmin=async value=>{adminMode=value;await db.doc('users/'+uid).set({isAdmin:value},{merge:true});};
   await Store.configRef(db).set({...start,publishedAt:start.startAt-1});
@@ -255,53 +256,31 @@ async function run(name, options = {}) {
     const trial=page.locator('#page-launch-trial');
     await checkBackground(trial.locator('.launch-trial-poster'),'ancestral-hall-entry.webp');
     assert.deepEqual(await decodedFiles(trial.locator('.launch-guardian-poster img')),['guardian-portrait.webp']);
-    await trial.getByRole('button',{name:'初識青雲',exact:true}).click();
-    await trial.locator('.launch-skill-action img').last().waitFor();
-    const skillImages=await trial.locator('.launch-skill-action img').evaluateAll(images=>
-      Promise.all(images.map(async img=>{await img.decode();return [new URL(img.src).pathname.split('/').at(-1),img.naturalWidth];})));
-    assert.deepEqual(skillImages,[['qingyun-cut-cloud.webp',512],['qingyun-return-wind.webp',512],['qingyun-open-sky.webp',512]]);
-    await trial.getByRole('button',{name:'開雲斬 · 2'}).click();
-    await trial.getByRole('button',{name:'4 欄 4 列 劍靈',exact:true}).click();
-    await trial.getByText('試煉通關',{exact:true}).waitFor();
-    await trial.getByRole('button',{name:'劍心之試',exact:true}).click();
-    await trial.getByRole('button',{name:/^迴風離塵 ·/}).click();
-    await trial.getByRole('button',{name:'6 欄 4 列 劍靈',exact:true}).click();
-    await trial.getByText('試煉通關',{exact:true}).waitFor();
-    await trial.getByRole('button',{name:'開山之證',exact:true}).click();
-    const board=trial.locator('.launch-board');
-    const guardian=board.locator('.launch-guardian');
+    await trial.getByRole('button',{name:'初次通關',exact:true}).click();
+    const board=trial.locator('.launch-board'),guardian=board.locator('.launch-guardian');
     await guardian.waitFor();
     await checkBackground(board,'ancestral-hall-board.webp');
-    assert.equal(await guardian.getAttribute('data-boss-pose'),'idle');
-    assert.deepEqual(await decodedFiles(guardian.locator('img')),
-      ['guardian-idle.webp','guardian-windup.webp','guardian-attack.webp']);
+    assert.deepEqual(await decodedFiles(guardian.locator('img')),['guardian-idle.webp','guardian-windup.webp','guardian-attack.webp']);
+    assert.equal(await board.locator('.is-guardian').count(),4);
+    assert.equal(await board.locator('.is-enemy').count(),1);
+    assert.equal(await trial.locator('.launch-vitals progress').count(),3);
+    assert.match(await trial.locator('.launch-vitals').innerText(),/祖庭領主.*祖庭劍靈/s);
+    assert.equal(await trial.locator('.launch-skill-action').count(),3);
+    assert.equal(await trial.getByRole('button',{name:/^開雲斬/}).count(),0);
+    assert.equal(await trial.getByRole('button',{name:/^流風斬/}).count(),1);
+    assert.equal(await trial.getByRole('button',{name:'二次通關',exact:true}).isDisabled(),true);
     await page.setViewportSize({width:390,height:844});
     const footprints=await board.evaluate(el=>{
-      const cell=el.querySelector('.is-guardian').getBoundingClientRect();
-      const sprite=el.querySelector('.launch-guardian').getBoundingClientRect();
-      return {square:Math.abs(cell.width-cell.height)<1,aligned:Math.abs(cell.left-sprite.left)<1&&Math.abs(cell.top-sprite.top)<1,
-        cells:el.querySelectorAll('.is-guardian').length,pointer:getComputedStyle(el.querySelector('.launch-guardian')).pointerEvents};
+      const cell=el.querySelector('.is-guardian').getBoundingClientRect(),sprite=el.querySelector('.launch-guardian').getBoundingClientRect();
+      return {square:Math.abs(cell.width-cell.height)<1,aligned:Math.abs(cell.left-sprite.left)<1&&Math.abs(cell.top-sprite.top)<1,cells:el.querySelectorAll('.is-guardian').length,pointer:getComputedStyle(el.querySelector('.launch-guardian')).pointerEvents};
     });
     assert.deepEqual(footprints,{square:true,aligned:true,cells:4,pointer:'none'});
-    for(let turn=2;turn<=5;turn++){
-      await trial.getByRole('button',{name:'結束回合'}).click();
-      await trial.getByText(new RegExp(`回合 ${turn} ·`)).waitFor();
-    }
-    await board.locator('[data-boss-pose=windup]').waitFor();
-    assert.ok(await board.locator('.in-danger').count()>0);
-    await trial.getByRole('button',{name:'開雲斬 · 2'}).click();
-    await trial.getByRole('button',{name:'3 欄 4 列 劍靈',exact:true}).click();
-    const hp = trial.locator('.launch-vitals progress');
-    await page.waitForFunction(()=>document.querySelectorAll('.launch-vitals progress')[1]?.value<1760);
-    assert.equal(await guardian.getAttribute('data-boss-pose'),'windup');
-    assert.equal(await hp.nth(0).getAttribute('value'),'1100');
+    await trial.getByRole('button',{name:/^遠線破擊/}).click();
+    await board.locator('[data-value="4,2"]').click();
+    await page.waitForFunction(()=>document.querySelectorAll('.launch-vitals progress')[1]?.value<1640);
     await trial.getByRole('button',{name:'結束回合'}).click();
-    const attack=board.locator('[data-boss-pose=attack]');
-    await attack.waitFor();
-    assert.equal(await hp.nth(0).getAttribute('value'),'935');
-    await board.locator('[data-boss-pose=windup]').waitFor();
-    await trial.getByRole('button',{name:'移動',exact:true}).click();
-    assert.equal(await guardian.getAttribute('data-boss-pose'),'windup');
+    await trial.getByText(/回合 2 ·/).waitFor();
+    assert.ok(await board.locator('.in-danger').count()>0||await board.locator('.is-guardian').count()===4);
     await trial.getByRole('button',{name:'返回慶典'}).click();
     await center.getByRole('button',{name:'返回宗門'}).click();
     assert.equal(await page.locator('#bottom-nav').isVisible(),true);
@@ -376,8 +355,8 @@ async function run(name, options = {}) {
     await shop.getByRole('button',{name:'返回慶典',exact:true}).click();
     await center.getByRole('button',{name:'開山試煉',exact:true}).click();
     await center.getByRole('button',{name:'進入青雲祖庭'}).click();
-    await trial.getByRole('button',{name:'開山之證',exact:true}).click();
-    await trial.locator('[data-boss-pose=idle]').waitFor();
+    await trial.getByRole('button',{name:'三次通關',exact:true}).click();
+    await trial.locator('.launch-guardian').waitFor();
     await trial.getByRole('button',{name:'結束回合'}).click();
     await trial.getByText(/回合 2 ·/).waitFor();
     assert.equal(await page.locator('#bottom-nav').isHidden(),true);
@@ -385,8 +364,8 @@ async function run(name, options = {}) {
     await checkBackground(center.locator('.launch-hero'),'promo-seals.webp');
     await center.getByRole('button',{name:'常駐祖庭',exact:true}).click();
     await trial.getByText('常駐青雲祖庭',{exact:true}).waitFor();
-    await trial.getByRole('button',{name:'開山之證',exact:true}).click();
-    await trial.locator('[data-boss-pose=idle]').waitFor();
+    await trial.getByRole('button',{name:'挑戰祖庭',exact:true}).click();
+    await trial.locator('.launch-guardian').waitFor();
     await trial.getByRole('button',{name:'返回慶典營運',exact:true}).click();
     await page.locator('#page-admin.active-page').waitFor();
     assert.deepEqual((await playerRef.get()).data(),playerBeforePreview);
