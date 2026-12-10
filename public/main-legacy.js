@@ -7677,12 +7677,42 @@ window.buyItem = async (pid, price) => {
     } catch(e) { console.error(e); alert("購買失敗：" + e.message); }
 };
 
+// Wardrobe reads the same owned product IDs as the existing marketplace.
+window.loadOwnedWardrobeItems = async () => {
+    const user = auth.currentUser, player = currentUserData;
+    if (!user || !player) throw Error('尚未登入');
+    const ids = new Set(Array.isArray(player.inventory) ? player.inventory : []);
+    if (!ids.size) return [];
+    const snap = await getDocs(collection(db, "products"));
+    if (auth.currentUser?.uid !== user.uid || currentUserData !== player) throw Error('帳號已切換');
+    const items = [];
+    snap.forEach(row => {
+        const item = row.data();
+        if (ids.has(row.id) && player.inventory?.includes(row.id) && ['avatar','frame'].includes(item.type) && typeof item.value === 'string' && item.value)
+            items.push({id:row.id,type:item.type,name:String(item.name||'未命名外觀'),value:item.value});
+    });
+    return items;
+};
+window.equipOwnedWardrobeItem = async (type, pid) => {
+    const user=auth.currentUser, player=currentUserData;
+    if (!user || !player || !['avatar','frame'].includes(type)) return false;
+    if (!pid) return window.equipItem(type,'','');
+    if (!player.inventory?.includes(pid)) return false;
+    try {
+        const row=await getDoc(doc(db,"products",pid)), item=row.data();
+        if (auth.currentUser?.uid!==user.uid || currentUserData!==player || !player.inventory?.includes(pid) ||
+            !row.exists() || item?.type!==type || typeof item.value!=='string' || !item.value) return false;
+        if (player.equipped?.[type]===item.value) return true;
+        return window.equipItem(type,pid,item.value);
+    } catch (e) { console.error(e); return false; }
+};
+
 let cosmeticEquipBusy = false;
 window.unequipAvatar = () => window.equipItem('avatar', '', '');
 window.equipItem = async (type, pid, value) => {
     const user = auth.currentUser;
     const player = currentUserData;
-    if (!user || !player || !['avatar', 'frame'].includes(type) || cosmeticEquipBusy) return;
+    if (!user || !player || !['avatar', 'frame'].includes(type) || cosmeticEquipBusy) return false;
     const nextValue = type === 'avatar' && player.equipped?.avatar === value ? '' : value;
     cosmeticEquipBusy = true;
     const resetAvatar = document.getElementById('store-avatar-reset');
@@ -7692,17 +7722,18 @@ window.equipItem = async (type, pid, value) => {
         const patch = { [`equipped.${type}`]: nextValue };
         if (user.photoURL) patch.photoURL = user.photoURL;
         await updateDoc(userRef, patch);
-        if (auth.currentUser?.uid !== user.uid || currentUserData !== player) return;
+        if (auth.currentUser?.uid !== user.uid || currentUserData !== player) return false;
         player.equipped ||= { frame: '', avatar: '' };
         player.equipped[type] = nextValue;
         if (user.photoURL) player.photoURL = user.photoURL;
         updateUserAvatarDisplay();
         invalidateLeaderboardCache();
         refreshVisibleLeaderboard();
-        void loadStoreItems();
+        if(document.getElementById('page-store')?.classList.contains('active-page')) void loadStoreItems();
         window.dispatchEvent(new CustomEvent('xiuxian:appearance-updated'));
         if(document.getElementById('page-settings')?.classList.contains('active-page')) void renderInventory();
-    } catch (e) { console.error(e); alert("裝備失敗"); }
+        return true;
+    } catch (e) { console.error(e); alert("裝備失敗"); return false; }
     finally {
         cosmeticEquipBusy = false;
         if (resetAvatar) resetAvatar.disabled = false;

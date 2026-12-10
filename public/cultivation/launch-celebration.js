@@ -1,4 +1,5 @@
 import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
+import { resolvePlayerAvatar } from './profile-avatar.js';
 
 const CENTER = 'page-launch-celebration';
 const SHOP = 'page-launch-shop';
@@ -556,7 +557,7 @@ async function openPreview(phase) {
 async function perform(action, value) {
   if(action==='wardrobe')return openWardrobe();
   if(action==='wardrobe-tab'){
-    if(currentId()!==WARDROBE||appearanceBusy||!WARDROBE_GROUPS.some(([slot])=>slot===value))return;
+    if(currentId()!==WARDROBE||appearanceBusy||wardrobeEquipBusy||!WARDROBE_GROUPS.some(([slot])=>slot===value))return;
     wardrobeTab=value;
     renderWardrobe();
     $(WARDROBE).querySelector('[data-launch="wardrobe-tab"][aria-pressed="true"]')?.focus({preventScroll:true});
@@ -701,26 +702,50 @@ function skinControl(book) {
     </div></section>`;
 }
 
-const WARDROBE_GROUPS=[['title','稱號'],['frame','頭像框'],['memento','紀念信物']];
-let wardrobeTab='title';
-function wardrobeMarkup(data){
+const WARDROBE_GROUPS=[['avatar','頭像'],['frame','頭像框'],['title','稱號'],['memento','紀念信物']];
+let wardrobeTab='title', wardrobeProducts=[], wardrobeProductsOwner='', wardrobeProductsFailed=false, wardrobeEquipBusy=false;
+const frameClass=value=>typeof value==='string'&&/^frame-[a-z0-9_-]{1,60}$/i.test(value);
+function wardrobeImage(value,classes=''){
+  if(typeof value!=='string'||! /^(?:https?:\/\/|\/?assets\/)/i.test(value))return '';
+  return asset('',value,'',classes);
+}
+function ordinaryWardrobeArt(type,value){
+  if(type==='frame'&&frameClass(value))return `<span class="qy-wardrobe-frame-sample ${escape(value)}"><i class="fa-solid fa-user" aria-hidden="true"></i></span>`;
+  return wardrobeImage(value,type==='avatar'?'qy-wardrobe-avatar-art':'');
+}
+function wardrobeMarkup(data,player){
   const owned=Object.entries(data.collection||{}).filter(([id])=>Object.hasOwn(NAME,id));
-  const selected=data.selected||{};
+  const selected=data.selected||{}, equipped=player.equipped||{};
+  const products=wardrobeProductsOwner===getMainUser()?.uid?wardrobeProducts:[];
   return `<section class="launch-profile-collection launch-wardrobe" data-launch-profile>
-    <header class="launch-wardrobe-head"><h3>收藏</h3><span>${owned.filter(([,row])=>WARDROBE_GROUPS.some(([slot])=>slot===row.category)).length} 件</span></header>
+    <header class="launch-wardrobe-head"><h3>收藏</h3><span>${products.length+owned.filter(([,row])=>WARDROBE_GROUPS.some(([slot])=>slot===row.category)).length} 件</span></header>
     <nav class="launch-wardrobe-tabs" aria-label="幻化分類">${WARDROBE_GROUPS.map(([slot,label])=>button(label,'wardrobe-tab',slot,`aria-pressed="${wardrobeTab===slot}"`)).join('')}</nav>
     ${WARDROBE_GROUPS.map(([slot,label])=>{
-      const ids=owned.filter(([,row])=>row.category===slot).map(([id])=>id);
-      const item=(id)=>{
-        const active=id?selected[slot]===id:!selected[slot];
-        const art=id?asset(...ART[id]):'<span class="launch-wardrobe-default" aria-hidden="true"><i class="fa-solid fa-minus"></i></span>';
-        return `<button type="button" class="launch-wardrobe-item" data-launch-wardrobe-slot="${slot}" data-launch-wardrobe-id="${id}" aria-pressed="${active}" ${active?'disabled':''}>
-          <span class="launch-wardrobe-art">${art}${active?'<span class="launch-wardrobe-check" aria-hidden="true">✓</span>':''}</span>
-          <strong>${id?escape(NAME[id]):'不展示'}</strong><small>${active?'使用中':id?'已收藏':'預設'}</small></button>`;
-      };
-      return `<section class="launch-wardrobe-group" data-wardrobe-group="${slot}" aria-label="${label}" ${wardrobeTab===slot?'':'hidden'}>${ids.length?`<div class="launch-wardrobe-grid" role="group" aria-label="${label}">${item('')}${ids.map(item).join('')}</div>`:'<p class="launch-wardrobe-empty">尚未取得收藏</p>'}</section>`;
+      const normal=products.filter(item=>item.type===slot);
+      const limited=owned.filter(([,row])=>row.category===slot).map(([id])=>({id,name:NAME[id],art:asset(...ART[id]),source:'celebration',active:selected[slot]===id}));
+      const ordinary=normal.map(item=>({id:item.id,name:item.name,art:ordinaryWardrobeArt(slot,item.value),source:'store',
+        active:equipped[slot]===item.value&&(slot!=='frame'||!selected.frame)}));
+      const defaultActive=slot==='avatar'?!equipped.avatar:slot==='frame'?!selected.frame&&!equipped.frame:!selected[slot];
+      const defaultArt=slot==='avatar'?wardrobeImage(resolvePlayerAvatar({...player,equipped:{}},getMainUser()),'qy-wardrobe-avatar-art'):'';
+      const fallback='<span class="launch-wardrobe-default" aria-hidden="true"><i class="fa-solid fa-minus"></i></span>';
+      const item=row=>`<button type="button" class="launch-wardrobe-item" data-launch-wardrobe-slot="${slot}" data-launch-wardrobe-id="${escape(row.id)}" data-wardrobe-source="${row.source}" aria-pressed="${row.active}" ${row.active?'disabled':''}>
+          <span class="launch-wardrobe-art">${row.art||fallback}${row.active?'<span class="launch-wardrobe-check" aria-hidden="true">✓</span>':''}</span>
+          <strong>${escape(row.name)}</strong><small>${row.active?'使用中':row.id?'已收藏':'預設'}</small></button>`;
+      const rows=[{id:'',name:slot==='avatar'?'帳號頭像':'不展示',art:defaultArt,source:'default',active:defaultActive},...ordinary,...limited];
+      return `<section class="launch-wardrobe-group" data-wardrobe-group="${slot}" aria-label="${label}" ${wardrobeTab===slot?'':'hidden'}>
+        ${wardrobeProductsFailed&&['avatar','frame'].includes(slot)?'<p class="launch-wardrobe-empty">普通收藏暫時無法讀取，請重新讀取。</p>':''}
+        <div class="launch-wardrobe-grid" role="group" aria-label="${label}">${rows.map(item).join('')}</div>
+        ${rows.length===1&&!wardrobeProductsFailed?'<p class="launch-wardrobe-empty">尚未取得其他收藏</p>':''}</section>`;
     }).join('')}
     </section>`;
+}
+function paintOrdinaryWardrobeFrame(root,player){
+  if(selected.frame===FRAME)return;
+  const avatar=root.querySelector('.xpp-avatar'),value=player.equipped?.frame;
+  if(!avatar||!value)return;
+  if(frameClass(value)){avatar.classList.add(value);return;}
+  const art=wardrobeImage(value);
+  if(art){avatar.classList.add('qy-wardrobe-standard-frame-holder');avatar.insertAdjacentHTML('beforeend',`<span class="qy-wardrobe-standard-frame" aria-hidden="true">${art}</span>`);}
 }
 function paintProfileDecorations(root,data,{skipFrame=false}={}){
     root.querySelector('.launch-profile-title')?.remove();
@@ -764,7 +789,7 @@ function renderWardrobe(){
   const root=$(WARDROBE);
   if(!root||currentId()!==WARDROBE)return;
   const player=window.getCurrentUserData?.()||{};
-  const avatar=player.equipped?.avatar||player.photoURL||'';
+  const avatar=resolvePlayerAvatar(player,getMainUser());
   const name=player.displayName||player.name||'修士';
   const data={collection,selected};
   root.innerHTML=wardrobeHeader()+`<div class="launch-wardrobe-layout">
@@ -772,26 +797,31 @@ function renderWardrobe(){
       <span class="launch-wardrobe-kicker">目前裝扮</span>
       <div class="xpp-avatar"><img data-xpp-avatar alt="玩家頭像" ${avatar?'src="'+escape(avatar)+'"':'hidden'}><i class="fa-solid fa-user" ${avatar?'hidden':''} aria-hidden="true"></i></div>
       <div class="xpp-identity"><h2>${escape(name)}</h2></div>
-      <dl class="qy-wardrobe-equipped">${WARDROBE_GROUPS.map(([slot,label])=>`<div><dt>${label}</dt><dd>${escape(NAME[selected[slot]]||'未使用')}</dd></div>`).join('')}</dl>
+      <dl class="qy-wardrobe-equipped">${WARDROBE_GROUPS.map(([slot,label])=>`<div><dt>${label}</dt><dd>${escape(NAME[selected[slot]]||(['avatar','frame'].includes(slot)?wardrobeProducts.find(item=>item.type===slot&&item.value===player.equipped?.[slot])?.name||(player.equipped?.[slot]?'已裝備':slot==='avatar'?'帳號頭像':'未使用'):'未使用'))}</dd></div>`).join('')}</dl>
       <small>外觀不影響戰鬥屬性</small>
-    </section>${wardrobeMarkup(data)}</div>`;
+    </section>${wardrobeMarkup(data,player)}</div>`;
   const portrait=root.querySelector('[data-xpp-avatar]');
   portrait?.addEventListener('error',()=>{portrait.hidden=true;portrait.nextElementSibling.hidden=false;},{once:true});
   paintProfileDecorations(root,data);
+  paintOrdinaryWardrobeFrame(root,player);
 }
 async function openWardrobe(){
   const uid=getMainUser()?.uid,root=$(WARDROBE);
   if(!uid||!root)return;
   const sequence=++wardrobeSequence,revision=appearanceRevision;
-  if(currentId()!==WARDROBE)wardrobeTab='title';
+  if(currentId()!==WARDROBE)wardrobeTab='avatar';
   show(WARDROBE);
   if(currentId()!==WARDROBE)return;
   const scroller=root.closest('main');
   if(scroller)scroller.scrollTop=0;
   root.innerHTML=wardrobeHeader()+'<p class="launch-wardrobe-loading" role="status">讀取幻化收藏…</p>';
   try{
-    const data=await api('collection');
+    const [data,products]=await Promise.all([
+      api('collection'),
+      Promise.resolve().then(()=>window.loadOwnedWardrobeItems?.()||[]).then(items=>({items,failed:false}),()=>({items:[],failed:true}))
+    ]);
     if(sequence!==wardrobeSequence||getMainUser()?.uid!==uid||currentId()!==WARDROBE)return;
+    wardrobeProducts=products.items;wardrobeProductsOwner=uid;wardrobeProductsFailed=products.failed;
     if(revision===appearanceRevision)acceptCollection(data,uid);
     renderWardrobe();
   }catch(error){
@@ -802,11 +832,25 @@ async function openWardrobe(){
 window.openQingyunWardrobe=openWardrobe;
 document.addEventListener('click',async event=>{
   const control=event.target.closest?.('#'+WARDROBE+' [data-launch-wardrobe-slot]');
-  if(!control||control.disabled||appearanceBusy||currentId()!==WARDROBE)return;
+  if(!control||control.disabled||appearanceBusy||wardrobeEquipBusy||currentId()!==WARDROBE)return;
   const uid=getMainUser()?.uid,sequence=wardrobeSequence,slot=control.dataset.launchWardrobeSlot,id=control.dataset.launchWardrobeId;
   const scroller=$(WARDROBE).closest('main');
   $(WARDROBE).querySelectorAll('[data-launch-wardrobe-slot]').forEach(b=>b.disabled=true);
-  await changeAppearance(slot,id);
+  const source=control.dataset.wardrobeSource;
+  wardrobeEquipBusy=true;
+  try{
+    if(source==='store'||(source==='default'&&['avatar','frame'].includes(slot))){
+      const player=window.getCurrentUserData?.()||{};
+      const needsWrite=source==='store'||!!player.equipped?.[slot];
+      const ok=!needsWrite||await window.equipOwnedWardrobeItem?.(slot,id);
+      if(!ok)throw Error('裝備更新失敗');
+      if(getMainUser()?.uid!==uid)return;
+      // Limited frames take precedence, so clear that choice when selecting
+      // an ordinary frame or the no-frame option. Never write both overlays.
+      if(slot==='frame'&&selected.frame&&!await changeAppearance('frame',null))throw Error('限定頭像框未能取消，請重試');
+    }else await changeAppearance(slot,id);
+  }catch(error){window.showToast?.(error.message);}
+  finally{wardrobeEquipBusy=false;}
   if(sequence!==wardrobeSequence||getMainUser()?.uid!==uid||currentId()!==WARDROBE)return;
   const scrollTop=scroller?.scrollTop||0;
   renderWardrobe();

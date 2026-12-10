@@ -35,7 +35,7 @@ function harness({ fail = false, deferred = false } = {}) {
 
 test('unequip saves account photo and preserves the frame, inventory and currency; re-equipping restores the chosen avatar', async () => {
   const h = harness();
-  await h.context.window.unequipAvatar();
+  assert.equal(await h.context.window.unequipAvatar(),true);
   assert.deepEqual(h.writes[0], { ref: { collection: 'users', uid: 'me' }, patch: { 'equipped.avatar': '', photoURL: photo } });
   assert.equal(h.player.equipped.avatar, '');
   assert.equal(h.player.equipped.frame, 'assets/frame.png');
@@ -51,7 +51,7 @@ test('unequip saves account photo and preserves the frame, inventory and currenc
 
 test('failed saves retain the current avatar and restore the controls', async () => {
   const h = harness({ fail: true });
-  await h.context.window.unequipAvatar();
+  assert.equal(await h.context.window.unequipAvatar(),false);
   assert.equal(h.player.equipped.avatar, 'assets/custom.png');
   assert.deepEqual(h.events, []);
   assert.equal(h.button.disabled, false);

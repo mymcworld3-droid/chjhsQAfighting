@@ -36,7 +36,17 @@ ${sections}
 <section id="page-admin" class="page-section hidden"><h2>管理後台</h2>
 <section id="admin-launch-celebration" data-admin-section-title="慶典營運" hidden></section></section></main><nav id="bottom-nav">主要導覽</nav>
 <script>
-window.getCurrentUserData=()=>({uid:'${uid}',isAdmin:false,stats:{}});
+window.__wardrobePlayer={uid:'${uid}',isAdmin:false,stats:{},equipped:{avatar:'',frame:''}};
+window.getCurrentUserData=()=>window.__wardrobePlayer;
+window.loadOwnedWardrobeItems=async()=>[
+  {id:'fixture-avatar',type:'avatar',name:'測試頭像',value:'/assets/launch-celebration/guardian-portrait.webp'},
+  {id:'fixture-frame',type:'frame',name:'測試頭像框',value:'/assets/launch-celebration/frame-first-light.png'}
+];
+window.equipOwnedWardrobeItem=async(type,id)=>{
+  const items=await window.loadOwnedWardrobeItems(),row=items.find(i=>i.id===id&&i.type===type);
+  if(id&&!row)return false;
+  window.__wardrobePlayer.equipped[type]=row?.value||'';return true;
+};
 window.QADialogs={confirmAction:async()=>true};
 window.openTacticalCombat=async(mode,options)=>{window.__launchHandoff={mode,options};};
 window.addEventListener('xiuxian:launch-art-warmup',event=>{window.__launchWarmup=event.detail;});
@@ -288,7 +298,7 @@ async function run(name, options = {}) {
     await profile.locator('.launch-wardrobe').waitFor();
     assert.equal(await profile.evaluate(el=>el.classList.contains('launch-page')),false);
     assert.equal(await profile.locator('.launch-bar,.launch-title-lockup').count(),0);
-    assert.equal(await profile.locator('.qy-wardrobe-equipped>div').count(),3);
+    assert.equal(await profile.locator('.qy-wardrobe-equipped>div').count(),4);
     assert.equal(await profile.locator('.launch-wardrobe-preview').evaluate(el=>{
       const expected=getComputedStyle(document.documentElement).getPropertyValue('--qy-surface').trim();
       const probe=document.createElement('span');probe.style.backgroundColor=expected;document.body.append(probe);
@@ -296,10 +306,16 @@ async function run(name, options = {}) {
     }),true);
     assert.equal(await profile.getByRole('button',{name:'雲間坊市'}).count(),1);
     assert.equal(await profile.getByRole('button',{name:'返回宗門'}).count(),1);
-    assert.equal(await profile.locator('.launch-wardrobe-group').count(),3);
+    assert.equal(await profile.locator('.launch-wardrobe-group').count(),4);
     assert.equal(await profile.locator('.launch-wardrobe-group:visible').count(),1);
-    assert.equal(await profile.locator('[data-wardrobe-group=title]').isVisible(),true);
+    assert.equal(await profile.locator('[data-wardrobe-group=avatar]').isVisible(),true);
     assert.equal(await profile.locator('a[href*="skill-simulator"]').count(),0);
+    await profile.locator('[data-launch-wardrobe-id=fixture-avatar]').click();
+    await profile.locator('.xpp-avatar>img[data-xpp-avatar][src*="guardian-portrait"]').waitFor();
+    await profile.locator('[data-launch-wardrobe-id=fixture-avatar][aria-pressed=true]').waitFor();
+    await profile.locator('[data-launch-wardrobe-slot=avatar][data-launch-wardrobe-id=""]').click();
+    await profile.locator('[data-launch-wardrobe-slot=avatar][data-launch-wardrobe-id=""][aria-pressed=true]').waitFor();
+    await profile.getByRole('button',{name:'稱號',exact:true}).click();
     await profile.locator('[data-launch-wardrobe-slot=title][data-launch-wardrobe-id=qingyun-pioneer]').click();
     const title=profile.locator('.launch-profile-title');
     await title.getByText('青雲先行者').waitFor();
@@ -310,6 +326,7 @@ async function run(name, options = {}) {
     assert.equal(await page.locator('[data-launch-player-title=peer-invalid]').isHidden(),true);
     await page.evaluate(()=>window.openQingyunWardrobe());
     await profile.locator('.launch-profile-title').getByText('青雲先行者').waitFor();
+    await profile.getByRole('button',{name:'稱號',exact:true}).click();
     assert.deepEqual(await decodedFiles(title.locator('img')),['title-pioneer.webp']);
     await profile.locator('[data-launch-wardrobe-slot=title][data-launch-wardrobe-id=""]').click();
     await profile.locator('.launch-profile-title').waitFor({state:'detached'});
@@ -334,6 +351,10 @@ async function run(name, options = {}) {
     assert.equal(fit.overflow,'visible');
     assert.ok(fit.frameWidth>fit.avatarWidth);
     assert.equal(fit.centerAlpha,0);
+    await profile.locator('[data-launch-wardrobe-id=fixture-frame]').click();
+    await profile.locator('.qy-wardrobe-standard-frame').waitFor();
+    assert.equal(await profile.locator('.launch-profile-frame').count(),0);
+    assert.equal(await profile.locator('[data-launch-wardrobe-id=fixture-frame]').getAttribute('aria-pressed'),'true');
     await profile.locator('[data-launch-wardrobe-slot=frame][data-launch-wardrobe-id=""]').click();
     await profile.locator('.launch-profile-frame').waitFor({state:'detached'});
     assert.equal(await profile.locator('.xpp-avatar').evaluate(el=>getComputedStyle(el).overflow),'hidden');
@@ -360,7 +381,7 @@ async function run(name, options = {}) {
     };
     for(const [width,height] of [[320,568],[390,844],[768,1024],[820,1180],[1180,820],[1473,835]]){
       await page.setViewportSize({width,height});
-      for(const label of ['稱號','頭像框','紀念信物']){
+      for(const label of ['頭像','稱號','頭像框','紀念信物']){
         await profile.getByRole('button',{name:label,exact:true}).click();
         assert.equal(await profile.locator('.launch-wardrobe-group:visible').count(),1);
         await profile.locator('.launch-wardrobe-group:visible .launch-wardrobe-item img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
