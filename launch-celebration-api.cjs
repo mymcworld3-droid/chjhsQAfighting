@@ -20,6 +20,7 @@ async function freeAnswer(db, uid, input, now, env) {
     if (R.phase(config, now) !== 'earning') return { credited: false };
     const user = await read(tx, db.collection('users').doc(uid));
     if (!user || user.uid && user.uid !== uid) throw R.fail('找不到玩家資料', 404);
+    if (user.isAdmin === true) return { credited: false };
     const questionId = bankId ? 'bank-' + drawId : 'solo-' + String(proof || '').split('.')[1];
     const q = require('./tactical-combat-api.cjs').__test.sharedSoloQuestion(uid, user, { mode: 'pve' },
       { questionId, soloQuestion: { question, options, proof, bankId, drawId } });

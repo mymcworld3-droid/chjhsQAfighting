@@ -107,7 +107,6 @@ test('D1 retains authoritative earning evidence, deduplicates repeated submissio
 test('all activities allow every item to be redeemed once at its configured quantity', async () => {
   const { db }=setup();
   await started(db);
-  await db.collection('users').doc('u1').set({...user,isAdmin:true});
   await db.collection('tacticalManuals').doc('u1').set({books:{'sword-wind':{exp:Manuals.totalExpForLevel(5)}}});
   await db.collection('tacticalBattlePlayers').doc('u1').set({trial:{stage:2,best:1},weaponDungeonV1:{clears:[1,0,0,0,0,0]}});
   const { PATH }=require('../public/cultivation/quest-rules.js');
@@ -162,7 +161,8 @@ test('all activities allow every item to be redeemed once at its configured quan
   assert.ok(manual.books[R.WEAPON_ID].launchFirstForgeAt);
   await assert.rejects(state(db,'appearance',{slot:'bow',id:R.SKINS.sword},shopEnd),/尚未收藏/);
   assert.equal((await state(db,'appearance',{slot:'frame',id:R.FRAME},shopEnd)).selected.frame,R.FRAME);
-  const audit=await Admin.administration(db,'u1',{action:'overview'},shopEnd,env);
+  await db.doc('users/admin').set({uid:'admin',isAdmin:true});
+  const audit=await Admin.administration(db,'admin',{action:'overview'},shopEnd,env);
   assert.equal(audit.totals.earned,570);
   assert.equal(audit.totals.spent,570);
   assert.equal(audit.totals.purchases['weapon-dungeon-ticket'],10);
@@ -242,4 +242,26 @@ test('permanent ancestral hall grants a first weapon and every fifth verified cl
   const result=await status(db,shopEnd+10000);
   assert.equal(result.earned,0);
   assert.equal(result.permanentWins,5);
+});
+
+test('published celebration denies administrator reward writes, progress and live trial even when endpoints are called directly', async () => {
+  const { db }=setup();
+  await started(db);
+  await db.doc('users/u1').set({...user,isAdmin:true});
+  assert.equal((await status(db)).phase,'admin-preview');
+  assert.equal(await credit(db,live,'admin answer','admin-proof'),false);
+  assert.equal(await credit(db,live,null,null,true),false);
+  await db.runTransaction(async tx=>{
+    const apply=await Store.prepareMilestones(tx,db,'u1',live,{user:{...user,isAdmin:true}});
+    apply({});
+  });
+  for (const [action,input] of [['redeem',{id:R.WEAPON_ID,requestId:'admin-redemption-01'}],['trial-start',{stage:0}],['trial-action',{}],['appearance',{slot:'frame',id:null}]])
+    await assert.rejects(state(db,action,input),{status:403});
+  const practice=await Admin.administration(db,'u1',{action:'preview-trial',stage:0,permanent:false,commands:[{type:'manual',skillId:'qingyun-cut-cloud',x:3,y:3}]},live,env);
+  assert.equal(practice.run.won,true);
+  assert.equal((await Store.playerRef(db,'u1').get()).exists,false);
+  assert.equal((await db.doc('tacticalManuals/u1').get()).exists,false);
+  assert.equal((await db.doc('users/u1').get()).data().stats.gold,user.stats.gold);
+  for(let i=0;i<Store.SHARDS;i++) assert.equal((await Store.shardRef(db,i).get()).exists,false);
+  assert.equal((await Store.auditRef(db).get()).exists,false);
 });

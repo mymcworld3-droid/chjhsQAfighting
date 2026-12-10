@@ -25,16 +25,16 @@ const html = `<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
 <link rel="stylesheet" href="/styles/content-format.css"><link rel="stylesheet" href="/styles/launch-celebration.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#172b22;color:ivory}body .hidden{display:none!important}
 main{height:100vh;overflow:auto}button{background:none} [hidden]{display:none!important}
-</style><body class="ui-cleanup xianxia-theme"><main>
+</style><body class="ui-cleanup xianxia-theme"><header class="app-corner-header">宗門標題</header><main>
 <section class="page-section active-page" id="page-home"><div class="home-layout">
  <div class="home-profile-column">宗門</div><div class="home-trial-column">問道試煉</div>
  ${shortcuts}</div>
 <button id="open-admin" onclick="switchToPage('page-admin')">管理</button></section>
 ${sections}
 <section id="page-admin" class="page-section hidden"><h2>管理後台</h2>
-<section id="admin-launch-celebration" data-admin-section-title="慶典營運" hidden></section></section></main>
+<section id="admin-launch-celebration" data-admin-section-title="慶典營運" hidden></section></section></main><nav id="bottom-nav">主要導覽</nav>
 <script>
-window.getCurrentUserData=()=>({uid:'${uid}',isAdmin:true,stats:{}});
+window.getCurrentUserData=()=>({uid:'${uid}',isAdmin:false,stats:{}});
 window.QADialogs={confirmAction:async()=>true};
 window.switchToPage=id=>{
   document.querySelectorAll('.page-section').forEach(el=>{
@@ -50,7 +50,9 @@ window.switchToPage=id=>{
 
 async function run(name, options = {}) {
   const { db } = setup();
-  await db.doc('users/' + uid).set({uid,isAdmin:true,stats:{gold:0,realmDungeonGateV1:{manualPromotion:true,highestScore:120}}});
+  await db.doc('users/' + uid).set({uid,isAdmin:false,stats:{gold:0,realmDungeonGateV1:{manualPromotion:true,highestScore:120}}});
+  let adminMode=false;
+  const setAdmin=async value=>{adminMode=value;await db.doc('users/'+uid).set({isAdmin:value},{merge:true});};
   await Store.configRef(db).set({...start,publishedAt:start.startAt-1});
   await db.doc('launchCelebrationTesters/'+uid).set({verifiedAt:start.startAt-2,evidence:'browser fixture'});
   const totals = db.doc(`launchCelebrationTotals/${Rules.ID}-0`);
@@ -61,7 +63,7 @@ async function run(name, options = {}) {
   }};
   const app = express();
   app.use(express.json());
-  app.get('/',(req,res)=>res.type('html').send(html));
+  app.get('/',(req,res)=>res.type('html').send(adminMode?html.replace('isAdmin:false,stats:{}','isAdmin:true,stats:{}'):html));
   app.get('/cultivation/data/project-repository.js',(req,res)=>res.type('js').send(`
     export const getMainUser=()=>({uid:'${uid}'});
     export const authenticatedMainFetch=(url,init={})=>fetch(url,{...init,headers:{Authorization:'Bearer fixture-token','Content-Type':'application/json'}});
@@ -83,6 +85,7 @@ async function run(name, options = {}) {
       return new URL(img.currentSrc||img.src).pathname.split('/').at(-1);
     })));
     const checkBackground=async (locator,file)=>{
+      await locator.waitFor();
       const css=await locator.evaluate(el=>getComputedStyle(el).backgroundImage);
       const src=css.match(/url\("?([^"\)]+)"?\)/)?.[1];
       assert.ok(src?.endsWith('/'+file),css);
@@ -112,6 +115,10 @@ async function run(name, options = {}) {
     await page.locator('[data-launch-entry]').click();
     const center=page.locator('#page-launch-celebration');
     await checkBackground(center.locator('.launch-hero'),'hero-landscape.webp');
+    assert.equal(await page.locator('#bottom-nav').isHidden(),true);
+    assert.equal(await page.locator('.app-corner-header').isHidden(),true);
+    const full=await page.locator('main').boundingBox();
+    assert.ok(Math.abs(full.x)<=1&&Math.abs(full.y)<=1&&Math.abs(full.width-390)<=1&&Math.abs(full.height-844)<=1);
     assert.deepEqual(await decodedFiles(center.locator('.launch-overview img')),
       ['login','daily','starter','realm','community','trial'].map(name=>`activity-${name}.webp`));
     await center.getByRole('button',{name:'青雲共築',exact:true}).click();
@@ -244,6 +251,10 @@ async function run(name, options = {}) {
     assert.equal(await guardian.getAttribute('data-boss-pose'),'windup');
     await trial.getByRole('button',{name:'返回慶典'}).click();
     await center.getByRole('button',{name:'返回宗門'}).click();
+    assert.equal(await page.locator('#bottom-nav').isVisible(),true);
+    assert.equal(await page.locator('.app-corner-header').isVisible(),true);
+    await setAdmin(true);
+    await page.reload();
     await page.locator('#open-admin').click();
     await page.locator('[data-area=launch]').click();
     await page.getByRole('button',{name:/慶典營運.*點擊展開/}).click();
@@ -253,12 +264,14 @@ async function run(name, options = {}) {
     await admin.getByPlaceholder('玩家 UID').fill(uid);
     await admin.getByRole('button',{name:'查詢',exact:true}).click();
     await admin.getByText('已讀取真實流水').waitFor();
+    await setAdmin(false);
     now=start.earnEnd;
     await totals.set({answers:7999});
     await page.reload();
     await page.locator('[data-launch-entry][data-launch-phase=exchange]').waitFor();
     await checkBackground(page.locator('[data-launch-entry]'),'promo-seals.webp');
     await page.locator('[data-launch-entry]').click();
+    await center.locator('.launch-hero.is-exchange').waitFor();
     await checkBackground(center.locator('.launch-hero'),'promo-seals.webp');
     await center.getByRole('button',{name:'青雲共築',exact:true}).click();
     assert.deepEqual(await decodedFiles(center.locator('.launch-community-scene img')),['community-stage-4.webp']);
@@ -283,8 +296,13 @@ async function run(name, options = {}) {
     assert.equal(await center.locator('.launch-seals').count(),0);
     assert.deepEqual((await playerRef.get()).data(),playerBeforePreview);
     await center.getByRole('button',{name:'返回宗門'}).click();
+    await setAdmin(true);
     await page.reload();
-    await page.locator('[data-launch-entry][data-launch-phase=inactive]').waitFor();
+    await page.locator('[data-launch-entry]').click();
+    await center.getByText('管理員預覽',{exact:true}).waitFor();
+    assert.equal(await page.locator('#bottom-nav').isHidden(),true);
+    await center.getByRole('button',{name:'返回宗門'}).click();
+    assert.equal(await page.locator('#page-home').isVisible(),true);
     await page.locator('#open-admin').click();
     await page.locator('[data-area=launch]').click();
     const previewPanel=page.getByRole('button',{name:/慶典營運.*點擊展開/});
@@ -294,9 +312,10 @@ async function run(name, options = {}) {
     assert.equal(await center.locator('.launch-overview button').count(),6);
     await center.getByRole('button',{name:'前往開山寶閣'}).click();
     await shop.getByRole('button',{name:'頭像框',exact:true}).click();
-    await shop.locator('[data-launch=buy]').click();
-    await shop.getByText('模擬兌換完成',{exact:true}).waitFor();
-    assert.equal(await shop.locator('.launch-bar .launch-seals b').innerText(),'530');
+    assert.equal(await shop.locator('[data-launch=buy]').isDisabled(),true);
+    assert.equal(await shop.locator('[data-launch=buy]').innerText(),'僅供預覽');
+    assert.equal(await shop.locator('.launch-bar .launch-seals').count(),0);
+    assert.equal(await page.locator('#bottom-nav').isHidden(),true);
     await shop.getByRole('button',{name:'返回慶典',exact:true}).click();
     await center.getByRole('button',{name:'開山試煉',exact:true}).click();
     await center.getByRole('button',{name:'進入青雲祖庭'}).click();
@@ -304,6 +323,7 @@ async function run(name, options = {}) {
     await trial.locator('[data-boss-pose=idle]').waitFor();
     await trial.getByRole('button',{name:'結束回合'}).click();
     await trial.getByText(/回合 2 ·/).waitFor();
+    assert.equal(await page.locator('#bottom-nav').isHidden(),true);
     await trial.getByRole('button',{name:'最後兌換',exact:true}).click();
     await checkBackground(center.locator('.launch-hero'),'promo-seals.webp');
     await center.getByRole('button',{name:'常駐祖庭',exact:true}).click();
@@ -314,6 +334,7 @@ async function run(name, options = {}) {
     await page.locator('#page-admin.active-page').waitFor();
     assert.deepEqual((await playerRef.get()).data(),playerBeforePreview);
     // A failed status request must not remove the entry or expose a live shop.
+    await setAdmin(false);
     await page.route('**/api/launch-celebration/status',route=>route.fulfill({status:503,contentType:'application/json',body:'{"ok":false,"error":"status unavailable"}'}));
     await page.reload();
     await page.locator('[data-launch-entry]').click();

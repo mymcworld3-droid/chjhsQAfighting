@@ -40,6 +40,7 @@ const time = value => new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',da
 const currentId = () => document.querySelector('.page-section.active-page')?.id;
 const show = id => window.switchToPage?.(id);
 const live = value => value && ['earning','exchange'].includes(value.phase);
+const adminAccount = () => window.getCurrentUserData?.()?.isAdmin === true || state?.phase === 'admin-preview';
 let state = null, owner = '', tab = 'overview', category = 'all', working = false, lastCheck = 0;
 let collection = {}, selected = {}, armedAction = 'move', centerScroll = 0, trialFocus = '';
 let requestSequence = 0, refreshPromise = null, soloQueue = Promise.resolve(), lastSeen = 0, receipt = null;
@@ -78,15 +79,15 @@ function banner() {
     // Homepage discovery is independent of the server's reward/publication gate.
     // Keep the entry visible before launch and during status failures; retire it only
     // after a verified end. A draft or unavailable status never enables transactions.
-    entry.hidden = state?.phase === 'ended';
+    entry.hidden = state?.phase === 'ended' && !adminAccount();
     entry.dataset.launchPhase = state?.phase || 'unknown';
     entry.classList.toggle('is-exchange',state?.phase==='exchange');
-    entry.querySelector('b').hidden = !(live(state) && state.balance > 0);
-    entry.querySelector('small').textContent = state?.phase === 'exchange' ? '開山寶閣兌換中'
+    entry.querySelector('b').hidden = adminAccount() || !(live(state) && state.balance > 0);
+    entry.querySelector('small').textContent = adminAccount() ? '管理員試玩・無獎勵' : state?.phase === 'exchange' ? '開山寶閣兌換中'
       : state?.phase === 'earning' ? '限定武器・外觀' : state?.phase === 'inactive' ? '尚未開放・查看慶典' : '查看慶典';
   }
   const permanent = document.querySelector('[data-launch-permanent]');
-  if (permanent) permanent.hidden = !state?.permanentUnlocked;
+  if (permanent) permanent.hidden = !state?.permanentUnlocked || adminAccount();
 }
 
 function applyData(data) {
@@ -111,6 +112,8 @@ async function refresh(force = false) {
     requestSequence++; refreshPromise = null; lastCheck = 0; banner();
   }
   if (!uid) return;
+  // Preview never calls the settling status endpoint. Server independently rejects admin earning.
+  if (preview || adminAccount()) { banner(); return state; }
   if (refreshPromise) return refreshPromise;
   if (!force && Date.now() - lastCheck < 30000) return state;
   const sequence = ++requestSequence;
@@ -129,11 +132,12 @@ async function refresh(force = false) {
 }
 
 function header(title, back, state, balance = true) {
+  const exitLabel = preview?.origin === 'page-admin' ? '返回慶典營運' : '返回宗門';
   const previewBar = preview ? `<aside class="launch-preview-bar"><strong>管理員預覽</strong>
-    <span>使用測試進度與令印</span>${back==='center'?button('返回慶典營運','preview-close'):''}
+    <span>唯讀試玩 · 不計進度、不發獎勵</span>${back==='center'?button(exitLabel,'preview-close'):''}
     ${tabs(PREVIEW_PHASES,state.phase,'preview-phase','預覽階段')}</aside>` : '';
-  return `<header class="launch-bar">${button(back === 'center' ? '返回慶典' : preview ? '返回慶典營運' : '返回宗門',back)}
-    <h2>${title}</h2>${balance ? seal(state.balance) : ''}</header>
+  return `<header class="launch-bar">${button(back === 'center' ? '返回慶典' : exitLabel,back)}
+    <h2>${title}</h2>${balance && !preview ? seal(state.balance) : ''}</header>
     ${previewBar}<p class="launch-message" role="status" aria-live="polite" data-launch-message></p>`;
 }
 function rows(items) {
@@ -190,13 +194,13 @@ function productCard(item, state) {
   const remaining = item.limit - item.bought;
   const art = ART[item.id], weapon = item.category === 'weapon';
   const priceOK = state.balance >= item.price;
-  const label = remaining <= 0 ? (item.limit === 1 ? '已兌換' : '已達上限') : !item.eligible ? '資格未達' : !priceOK ? '令印不足' : weapon ? '兌換武器' : '兌換';
+  const label = preview ? '僅供預覽' : remaining <= 0 ? (item.limit === 1 ? '已兌換' : '已達上限') : !item.eligible ? '資格未達' : !priceOK ? '令印不足' : weapon ? '兌換武器' : '兌換';
   const subtitle = weapon ? '化神境 · 開服首鑄 · 可提前收藏' : item.requirement || ({skin:'限定武器外觀',frame:'特殊頭像框',title:'限定稱號',memento:'永久紀念信物',resource:'修行資源'})[item.category];
   return `<article class="launch-product ${weapon?'launch-featured':''}">
     ${art ? `<div class="launch-product-art${item.category==='title'?' launch-title-art':''}" data-item="${item.id}">${asset(...art, '', 'launch-art')}</div>` : ''}
     <div><h3>${escape(item.name)}</h3><p>${escape(subtitle)}</p>
       ${weapon ? '<p>基礎攻擊 +220 · 基礎生命 +100</p><a href="/skill-simulator.html?launch=1&amp;skill=qingyun-cut-cloud" target="_blank" rel="noopener">查看技能</a>' : ''}<small>剩餘 ${remaining} / ${item.limit}</small></div>
-    <div class="launch-buy">${seal(item.price)}${button(label,'buy',item.id,remaining>0&&item.eligible&&priceOK?'class="launch-primary"':'disabled')}</div>
+    <div class="launch-buy">${seal(item.price)}${button(label,'buy',item.id,!preview&&remaining>0&&item.eligible&&priceOK?'class="launch-primary"':'disabled')}</div>
   </article>`;
 }
 function renderShop(state) {
@@ -259,13 +263,13 @@ function battle(run) {
   }).join('');
   return `<section class="launch-battle" aria-label="${escape(run.name)}">
     <p><strong>${escape(run.name)}</strong> · 回合 ${run.turn} · 體力 ${hero.stamina} / 10</p>
-    <p>${escape(run.hint)}${run.demonstrated?' · 已完成技能目標':''}</p>
+    <p>${escape(run.hint)}${run.demonstrated?' · 已完成技能目標':''}${preview?' · 試玩不記錄':''}</p>
     <div class="launch-vitals"><span>${escape(hero.name)} ${metric(hero.hp,hero.maxHp)}</span><span>${escape(enemy.name)} ${metric(enemy.hp,enemy.maxHp)}</span></div>
     <div class="launch-board" style="--launch-cols:${run.width};--launch-rows:${run.height}">${cells}${sprite}</div>
     ${run.status==='active'?`<div class="launch-action-list">${button('移動','arm','move',`aria-pressed="${armedAction==='move'}"`)}
       ${run.skills.map(skill=>`<button type="button" class="launch-skill-action" data-launch="arm" data-value="${escape(skill.id)}"
       title="${escape(skill.description)}" aria-pressed="${armedAction===skill.id}">${asset(skill.id+'.webp')}<span>${escape(skill.name)} · ${fmt(skill.cost)}</span></button>`).join('')}
-      ${button('結束回合','end')}</div>`:`<p role="status">${run.won?'試煉通關':hero.hp>0?'本場結束，尚未完成指定技能目標':'試煉結束，可以重新挑戰'}</p>`}
+      ${button('結束回合','end')}</div>`:`<p role="status">${run.won?(preview?'試玩通關・不記錄、不發獎勵':'試煉通關'):hero.hp>0?'本場結束，尚未完成指定技能目標':'試煉結束，可以重新挑戰'}</p>`}
     <p class="launch-log">${escape(run.events.at(-1)?.text || '')}</p></section>`;
 }
 
@@ -323,11 +327,12 @@ async function openPreview(phase) {
   const uid = getMainUser()?.uid;
   if (!uid) return;
   const origin = currentId();
+  const exitPage = preview?.origin || (origin==='page-admin'?'page-admin':'page-home');
   working = true;
   try {
     const { preview: view } = await api('admin',{action:'preview',phase});
     if (getMainUser()?.uid!==uid || currentId()!==origin) return;
-    preview = { uid, view, commands: [] };
+    preview = { uid, view, commands: [], origin:exitPage };
     tab='overview'; category='all'; centerScroll=0; trialFocus=''; armedAction='move';
     clearTimeout(guardianTimer); guardianStrike=null;
     show(phase==='ended'?TRIAL:CENTER); render();
@@ -347,16 +352,7 @@ function trialCommand(action,value) {
 
 async function performPreview(action,value,session) {
   const { view } = session;
-  if (action==='buy') {
-    const item = view.products.find(product=>product.id===value);
-    if (!item?.eligible || item.bought>=item.limit || item.price>view.balance) return;
-    const agreed = await confirm(`試用 ${item.price} 枚預覽令印兌換「${item.name}」？`,'模擬兌換','兌換');
-    if (!agreed || preview!==session || getMainUser()?.uid!==session.uid) return;
-    item.bought++; view.balance-=item.price;
-    render(); message('模擬兌換完成');
-    if (item.id===WEAPON && currentId()===SHOP) reveal(true);
-    return;
-  }
+  if (action==='buy') { message('管理員試玩不可兌換或領取獎勵。'); return; }
   const reset=action==='start'||action==='restart';
   if (!reset && (!['cell','end'].includes(action) || view.run?.status!=='active')) return;
   const commands=reset?[]:[...session.commands,trialCommand(action,value)];
@@ -367,14 +363,13 @@ async function performPreview(action,value,session) {
     clearTimeout(guardianTimer); guardianStrike=null; trialFocus=''; armedAction='move';
   } else if (currentId()===TRIAL) playGuardianStrike(view.run,run);
   session.commands=commands; view.run=run;
-  if (run.won && !view.permanentUnlocked) view.trials[run.stage].cleared=true;
-  if (run.won && view.permanentUnlocked) view.permanentWins++;
+  // Only transient combat state changes; no task completion or simulated rewards.
   render();
 }
 
 async function perform(action, value) {
   if (action==='preview-phase') { if (preview?.view.phase!==value) await openPreview(value); return; }
-  if (action==='preview-close'||(action==='home'&&preview)) { preview=null;show('page-admin');return; }
+  if (action==='preview-close'||(action==='home'&&preview)) { const exit=preview?.origin||'page-home';preview=null;clearTimeout(guardianTimer);guardianStrike=null;show(exit);return; }
   if (action==='home') { show('page-home'); return; }
   if (action==='refresh-status') {
     const data = await refresh(true);
@@ -387,7 +382,7 @@ async function perform(action, value) {
   if (action==='shop') { centerScroll=document.querySelector('main')?.scrollTop||0; show(SHOP); render(); return; }
   if (action==='trial-ui') { trialFocus=''; show(TRIAL); render(); return; }
   if (preview && ['solo','meditation','path','weapon','trial','dungeon'].includes(action)) {
-    message('此項活動透過正式玩法累計進度。'); return;
+    message('唯讀試玩不會進入正式玩法或累計活動進度；可前往開山試煉自由挑戰。'); return;
   }
   if (action==='solo') { window.startFreeQuizFlow?.(); return; }
   if (action==='meditation') { window.openDailyMeditation?.(); return; }
@@ -396,7 +391,7 @@ async function perform(action, value) {
   if (page) { show(page); return; }
   if (action==='trial') { window.startQuizFlow?.(); return; }
   if (action==='dungeon') { window.openWeaponDungeons?.(); return; }
-  if (working || (!state && !preview)) return;
+  if (working || (!state && !preview) || (adminAccount() && !preview)) return;
   const uid = getMainUser()?.uid;
   working = true;
   try {
@@ -433,7 +428,7 @@ async function perform(action, value) {
 
 function creditSolo(quiz, choice) {
   const uid = getMainUser()?.uid;
-  if (!uid || state?.phase!=='earning' || !quiz?.data || !(quiz.soloProof || quiz.bankQuestionId)) return;
+  if (preview || adminAccount() || !uid || state?.phase!=='earning' || !quiz?.data || !(quiz.soloProof || quiz.bankQuestionId)) return;
   const input={question:quiz.data.q,options:quiz.data.opts,proof:quiz.soloProof,bankId:quiz.bankQuestionId,drawId:quiz.soloDrawId||crypto.randomUUID(),choice};
   soloQueue=soloQueue.then(async()=>{
     if (getMainUser()?.uid!==uid) return;
@@ -448,7 +443,7 @@ function creditSolo(quiz, choice) {
 }
 
 function showBalanceOnHome() {
-  if (!state || !live(state) || currentId()!=='page-home') return;
+  if (adminAccount() || preview || !state || !live(state) || currentId()!=='page-home') return;
   let baseline=lastSeen;
   try { baseline ||= Number(sessionStorage.getItem('launch-seals:'+owner))||0; } catch (_) {}
   if (state.earned>baseline) {
@@ -641,8 +636,10 @@ document.addEventListener('click',async event=>{
     const uid = getMainUser()?.uid || '';
     const origin = currentId();
     if (target.hasAttribute('data-launch-entry')) {
+      if (adminAccount()) { await openPreview('earning'); return; }
       tab='overview';centerScroll=0;visitCenter();
       const data = await refresh(true);
+      if (currentId()===CENTER && adminAccount() && !preview) { await openPreview('earning'); return; }
       if (currentId()===CENTER && !preview && !data && !live(state))
         message('暫時無法確認活動狀態，請稍後再試。',true);
     } else {

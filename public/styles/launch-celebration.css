@@ -184,3 +184,21 @@ body.ui-cleanup #page-home .celebration-entry>.home-wireframe-alert{background:#
   .launch-preview-bar>button{margin-inline-start:0}
 }
 @media (prefers-reduced-motion:reduce){.launch-reveal>div,.launch-board .has-trail{animation:none}}
+
+/* Only the shared game chrome disappears. The celebration's own return and tabs
+   remain reachable; CSS derives the state from the actual active page so exit,
+   account changes and unrelated navigation cannot leave a stale fullscreen flag. */
+html body:has(>.page-section.launch-page.active-page:not(.hidden)),
+html body:has(>main>.launch-page.active-page:not(.hidden)){overflow:hidden}
+html body:has(>main>.launch-page.active-page:not(.hidden))>:is(header.app-corner-header,#bottom-nav){display:none!important}
+html body:has(>main>.launch-page.active-page:not(.hidden))>main{
+  position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;margin:0!important;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;box-sizing:border-box;
+}
+html body:has(>main>.launch-page.active-page:not(.hidden))>main>.launch-page.active-page{
+  width:100%!important;max-width:none!important;min-height:100%!important;
+  margin:0!important;box-sizing:border-box;
+}
+.launch-page .launch-preview-bar{font-size:12px}

@@ -142,7 +142,7 @@ async function prepareActivity(tx, db, uid, { now, question, receipt, meditation
   const config = await read(tx, configRef(db));
   if (R.phase(config, now) !== 'earning') return () => false;
   const context = await ownerContext(tx, db, uid, { user });
-  if (!context.user || context.blocked) return () => false;
+  if (!context.user || context.blocked || context.user.isAdmin === true) return () => false;
   const state = context.state || initial(), previous = snapshot(state), key = R.dateKey(now);
   const bucket = day(state, key);
   let changed = false;
@@ -174,7 +174,7 @@ async function prepareMilestones(tx, db, uid, now, known) {
   const config = await read(tx, configRef(db));
   if (R.phase(config, now) !== 'earning') return () => {};
   const context = await ownerContext(tx, db, uid, { user: known.user });
-  if (!context.user || context.blocked) return () => {};
+  if (!context.user || context.blocked || context.user.isAdmin === true) return () => {};
   const state = context.state || initial(), previous = snapshot(state);
   return updates => {
     const actual = { ...context, ...known, ...updates };
@@ -249,6 +249,10 @@ async function transact(db, uid, action, input, now, env = process.env) {
     const isCollection = action === 'collection' || action === 'appearance';
     const context = await ownerContext(tx, db, uid, { allShards: !isCollection, loadEvidence: !isCollection });
     if (!context.user || (context.user.uid && context.user.uid !== uid) || context.blocked) throw R.fail('玩家資料不存在', 404);
+    if (context.user.isAdmin === true && action !== 'collection') {
+      if (action === 'status') return { phase: 'admin-preview', now };
+      throw R.fail('管理員僅可試玩，不能修改慶典資料或領取獎勵', 403);
+    }
     const state = context.state || initial(), previous = snapshot(state);
     if (isCollection) {
       if (action === 'appearance') {
