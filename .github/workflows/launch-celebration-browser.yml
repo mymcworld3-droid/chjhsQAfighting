@@ -30,3 +30,11 @@ jobs:
       - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: node scripts/test-launch-celebration-browser.cjs ${{ matrix.engine }}
+        env:
+          LAUNCH_SCREENSHOT_DIR: artifacts/launch-celebration
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-celebration-${{ matrix.engine }}-screenshots
+          path: artifacts/launch-celebration
+          if-no-files-found: ignore

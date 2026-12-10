@@ -121,6 +121,29 @@ async function run(name, options = {}) {
     assert.ok(Math.abs(full.x)<=1&&Math.abs(full.y)<=1&&Math.abs(full.width-390)<=1&&Math.abs(full.height-844)<=1);
     assert.deepEqual(await decodedFiles(center.locator('.launch-overview img')),
       ['login','daily','starter','realm','community','trial'].map(name=>`activity-${name}.webp`));
+    assert.equal(await center.locator('.launch-activity-nav button').count(),7);
+    assert.equal(await center.locator('.launch-overview button').count(),6);
+    const screenshotDir=process.env.LAUNCH_SCREENSHOT_DIR;
+    const capture=async label=>{
+      if(!screenshotDir)return;
+      fs.mkdirSync(screenshotDir,{recursive:true});
+      await page.evaluate(async()=>{await document.fonts.ready;await Promise.all(Array.from(document.querySelectorAll('.active-page img')).filter(img=>!img.hidden).map(img=>img.decode().catch(()=>{})));});
+      await page.screenshot({path:path.join(screenshotDir,name+'-'+label+'.png'),animations:'disabled'});
+    };
+    for(const [width,height] of [[320,568],[390,844],[820,1180],[1180,820],[1280,720],[780,430]]){
+      await page.setViewportSize({width,height});
+      const layout=await center.evaluate(el=>{
+        const footer=el.querySelector('.launch-bottom'),cards=el.querySelector('.launch-overview'),main=el.closest('main');
+        return {gap:footer.getBoundingClientRect().top-cards.getBoundingClientRect().bottom,
+          position:getComputedStyle(footer).position,overflow:main.scrollWidth-main.clientWidth,
+          cards:cards.children.length,header:el.querySelector('.launch-title-lockup h2').getBoundingClientRect().width};
+      });
+      assert.equal(layout.cards,6);
+      assert.ok(layout.gap>=0&&layout.position!=='sticky'&&layout.position!=='fixed',JSON.stringify(layout));
+      assert.ok(layout.overflow<=1&&layout.header>0,JSON.stringify(layout));
+      if(width===1180||width===390){await page.locator('main').evaluate(el=>el.scrollTop=0);await capture('overview-'+width);}
+    }
+    await page.setViewportSize({width:390,height:844});
     await center.getByRole('button',{name:'青雲共築',exact:true}).click();
     assert.deepEqual(await decodedFiles(center.locator('.launch-stage-thumb')),
       [1,2,3,4,5].map(stage=>`community-stage-${stage}.webp`));
@@ -135,6 +158,7 @@ async function run(name, options = {}) {
     await checkBackground(shop.locator('.launch-shop-scene'),'shop-portrait.webp');
     await page.setViewportSize({width:1100,height:680});
     await checkBackground(shop.locator('.launch-shop-scene'),'shop-landscape.webp');
+    await page.locator('main').evaluate(el=>el.scrollTop=0);await capture('shop-1100');
     await page.setViewportSize({width:390,height:844});
     await shop.getByText('限定收藏揭曉',{exact:true}).click();
     assert.deepEqual(await decodedFiles(shop.locator('.launch-shelf-promo img')),['promo-collection.webp']);
@@ -301,6 +325,9 @@ async function run(name, options = {}) {
     await page.locator('[data-launch-entry]').click();
     await center.getByText('管理員預覽',{exact:true}).waitFor();
     assert.equal(await page.locator('#bottom-nav').isHidden(),true);
+    await page.setViewportSize({width:1180,height:820});
+    await page.locator('main').evaluate(el=>el.scrollTop=0);await capture('admin-overview-1180');
+    await page.setViewportSize({width:390,height:844});
     await center.getByRole('button',{name:'返回宗門'}).click();
     assert.equal(await page.locator('#page-home').isVisible(),true);
     await page.locator('#open-admin').click();

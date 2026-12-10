@@ -6,6 +6,11 @@ const TRIAL = 'page-launch-trial';
 const PREVIEW_PHASES = [['earning','活動期間'],['exchange','最後兌換'],['ended','常駐祖庭']];
 const TABS = [['overview','慶典總覽'],['login','七日仙緣'],['daily','日常修行'],
   ['starter','初入仙途'],['realm','問道登仙'],['community','青雲共築'],['trial','開山試煉']];
+const ACTIVITY_COPY = {
+  overview:'青雲初啟・萬道爭鳴', login:'累計登入，七日仙緣', daily:'每日問道與靜心閉關',
+  starter:'六項修行，初踏仙途', realm:'突破境界，循道登仙',
+  community:'同心修行，復甦靈脈', trial:'試用化神靈劍，挑戰祖庭'
+};
 const CATEGORIES = [['all','全部'],['weapon','武器'],['skin','武器外觀'],['frame','頭像框'],['keepsakes','紀念收藏'],['resource','資源'],['affordable','可兌換']];
 const ASSETS = '/assets/launch-celebration/';
 const WEAPON = 'sword-qingyun-founder';
@@ -136,8 +141,9 @@ function header(title, back, state, balance = true) {
   const previewBar = preview ? `<aside class="launch-preview-bar"><strong>管理員預覽</strong>
     <span>唯讀試玩 · 不計進度、不發獎勵</span>${back==='center'?button(exitLabel,'preview-close'):''}
     ${tabs(PREVIEW_PHASES,state.phase,'preview-phase','預覽階段')}</aside>` : '';
-  return `<header class="launch-bar">${button(back === 'center' ? '返回慶典' : exitLabel,back)}
-    <h2>${title}</h2>${balance && !preview ? seal(state.balance) : ''}</header>
+  const subtitle = title==='青雲慶典' ? '青雲初啟・萬道爭鳴' : title==='開山寶閣' ? '開山令印・限定珍藏' : '開山之試・以劍證道';
+  return `<header class="launch-bar">${button(back === 'center' ? '返回慶典' : exitLabel,back,'','class="launch-back"')}
+    <div class="launch-title-lockup"><h2>${title}</h2><span>${subtitle}</span></div>${balance && !preview ? seal(state.balance) : ''}</header>
     ${previewBar}<p class="launch-message" role="status" aria-live="polite" data-launch-message></p>`;
 }
 function rows(items) {
@@ -150,12 +156,14 @@ function rows(items) {
 
 function centerBody(state) {
   const { rules:r } = state;
-  if (tab === 'overview') return `<div class="launch-hero${state.phase==='exchange'?' is-exchange':''}"><h3>${state.phase==='exchange'?'開山寶閣兌換中':'青雲初啟・萬道爭鳴'}</h3>
-    <p>聚天下之靈，鑄開山之劍。</p><p>${state.phase === 'exchange' ? '兌換截止 ' + time(state.shopEnd) : '活動截止 ' + time(state.earnEnd)}</p></div>
+  if (tab === 'overview') return `<div class="launch-hero${state.phase==='exchange'?' is-exchange':''}">
+    <span class="launch-hero-kicker">壹・開服限定慶典</span>
+    <h3>${state.phase==='exchange'?'開山寶閣兌換中':'青雲初啟・萬道爭鳴'}</h3>
+    <p>聚天下之靈，鑄開山之劍。</p><p class="launch-deadline">${state.phase === 'exchange' ? '兌換截止 ' + time(state.shopEnd) : '活動截止 ' + time(state.earnEnd)}</p></div>
     <div class="launch-overview">${[
       ['login', r.login * 7], ['daily',r.daily * 28 + r.meditation * 4], ['starter',r.task * 6],
       ['realm',r.realm * 3], ['community',r.community * 5], ['trial',r.trials.reduce((a,b)=>a+b,0)]
-    ].map(([id, maximum]) => `<button type="button" data-launch="tab" data-value="${id}">${asset(`activity-${id}.webp`)}<strong>${TABS.find(row=>row[0]===id)[1]}</strong><span>最多 ${maximum} 枚</span></button>`).join('')}</div>`;
+    ].map(([id, maximum]) => `<button type="button" data-launch="tab" data-value="${id}">${asset(`activity-${id}.webp`)}<div class="launch-overview-copy"><strong>${TABS.find(row=>row[0]===id)[1]}</strong><span class="launch-overview-description">${ACTIVITY_COPY[id]}</span><span class="launch-card-reward">最多 <b>${maximum}</b> 枚令印</span></div></button>`).join('')}</div>`;
   if (tab === 'login') return `<p>累計登入 ${state.login} / 7 日，每日首次登入自動入帳。</p>` + rows(
     Array.from({length:7},(_,i)=>({name:`第 ${i+1} 日`,amount:r.login,credited:state.login>i,badge:'未解鎖'})));
   if (tab === 'daily') return `<p>每日台灣時間 00:00 重置。答對與答錯均計入有效作答。</p>` + rows([
@@ -179,14 +187,16 @@ function centerBody(state) {
   }))) + (state.phase==='earning'?button('進入青雲祖庭','trial-ui'):'');
 }
 function tabs(choices, active, action, label) {
-  return `<nav class="launch-tabs" aria-label="${label}">${choices.map(([id,name])=>button(name,action,id,`aria-pressed="${id===active}"`)).join('')}</nav>`;
+  return `<nav class="launch-tabs${action==='tab'?' launch-activity-nav':''}" aria-label="${label}">${choices.map(([id,name])=>action==='tab'?
+    `<button type="button" data-launch="tab" data-value="${id}" aria-pressed="${id===active}">${asset(id==='overview'?'seal-mark.webp':`activity-${id}.webp`)}<span>${name}</span></button>`:
+    button(name,action,id,`aria-pressed="${id===active}"`)).join('')}</nav>`;
 }
 
 function renderCenter(state) {
   const root = $(CENTER);
   root.innerHTML = header('青雲慶典','home',state) + `<div class="launch-center-wrap">
-    ${tabs(TABS,tab,'tab','慶典活動')}<div class="launch-content">${centerBody(state)}</div></div>
-    <footer class="launch-bottom">${button('前往開山寶閣','shop','','class="launch-primary"')}</footer>`;
+    ${tabs(TABS,tab,'tab','慶典活動')}<div class="launch-content" data-activity="${tab}">${tab==='overview'?'':`<div class="launch-section-heading">${asset(`activity-${tab}.webp`)}<div><h3>${TABS.find(row=>row[0]===tab)[1]}</h3><p>${ACTIVITY_COPY[tab]}</p></div></div>`}${centerBody(state)}</div></div>
+    <footer class="launch-bottom">${button('前往開山寶閣','shop','','class="launch-primary launch-treasure-cta"')}<small>以開山令印兌換限定珍寶</small></footer>`;
   root.querySelector('.launch-center-wrap [aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 
@@ -207,7 +217,7 @@ function renderShop(state) {
   const root = $(SHOP), filtered = state.products.filter(item => category==='all' || item.category===category ||
       category==='keepsakes' && ['title','memento'].includes(item.category) ||
       category==='affordable' && item.eligible && item.bought<item.limit && item.price<=state.balance);
-  root.innerHTML = header('開山寶閣','center',state) + `<div class="launch-shop-scene" aria-hidden="true"></div>
+  root.innerHTML = header('開山寶閣','center',state) + `<div class="launch-shop-scene"><div><span>開服珍藏</span><h3>開山寶閣</h3><p>化神靈劍・限定外觀・修行資源</p></div></div>
     <details class="launch-shelf-promo"><summary>限定收藏揭曉</summary><img src="${ASSETS}promo-collection.webp" loading="lazy" width="1600" height="900"
       alt="開服紀念收藏：流光劍、鎮岳圖騰、青雲開山劍、逐星弓、紀念頭像框、紀念信物與開山令印"></details>` + tabs(CATEGORIES,category,'category','寶閣商品') +
     `<div class="launch-catalog">${filtered.length?filtered.map(item=>productCard(item,state)).join(''):'<p>這個分類目前沒有可用商品。</p>'}</div>
