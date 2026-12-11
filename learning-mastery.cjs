@@ -80,7 +80,7 @@ function summarize(rows,{invalidHashes=new Set(),helperExposures=[],from,to,cove
  if(!Array.isArray(helperExposures)||helperExposures.length>20000)throw Error('Invalid helper exposures');
  const exposureTimes=new Map();const mark=(q,t)=>{if(hashOk(q)&&Number.isSafeInteger(t)&&t>=0)exposureTimes.set(q,Math.min(exposureTimes.get(q)??Infinity,t));};
  for(const r of ordered)if(r.exposedAt!==undefined){if(!Number.isSafeInteger(r.exposedAt)||r.exposedAt<0||r.exposedAt>=r.at)throw Error('Invalid prior exposure');mark(r.question,r.exposedAt);}
- for(const h of helperExposures)mark(h.question,h.at);
+ for(const h of helperExposures){if(!h||!hashOk(h.question)||!Number.isSafeInteger(h.at)||h.at<0||!validDay(h.day)||h.day>to||dayOf(h.at)!==h.day)throw Error('Invalid helper exposure');mark(h.question,h.at);}
  const mappingCoverage={settled:0,identified:0,reviewed:0,unknown:0};
  const seen=new Set(),groups=new Map(),excluded={signed:0,confirmedInvalid:0,unresolved:0,missingQuality:0,unknownQuestion:0,unknownConcept:0,ambiguousFirst:0}, totals={firstObserved:0,repeat:0,unknownIdentity:0,ambiguousOrder:0};
  for(let i=0;i<ordered.length;){
