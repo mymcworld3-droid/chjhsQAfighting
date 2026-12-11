@@ -118,3 +118,11 @@ d1-usage.cjs process-local bounded counters；不寫 D1、不保留 SQL、bindin
 ## 9. 第一階段驗收狀態
 已實作：source inventory runner、資料字典/路徑盤點、功能監控、測試與隔離基準 runner、研究保留命名空間預設拒絕。未變更事件採集行為、遊戲交易、TTL、正式 D1、研究資料及部署。
 待核實：完整分支 inventory artifact、CI 結果、隔離 SQLite artifact；正式 D1/Worker meta、帳單、資料集合實際數量/bytes、索引 EXPLAIN、Render 確切部署 SHA、真機/跨 instance 工作負載、研究授權及 Firebase 正式規則。尚未取得不能簽核第一階段全部門檻。第二階段開發前保留此差異清單，不使用假資料作實測或對外報告。
+
+
+### 2026-12-11 第一階段隔離驗收紀錄
+- 受測提交：`fc4cea900e386a65b35fdf9ea952eaead9c793ab`；[Education research D1 baseline](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/48707913068)，Node.js 24.22.3，fresh checkout、SQLite :memory:。
+- 專項測試 55/55 通過；已產生 [education-isolated-baseline](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/48707913068/artifacts/16483892737)（含來源盤點與成本基準）。這是隔離實測，不是正式學生資料。
+- 首次慶典查詢：1 次操作、3 批、30 SQL、8 SQLite 變更列；重複查詢：20 次、40 批、480 SQL、0 變更列；收藏：20 次、40 批、100 SQL、0 變更列；50 人稱號：5 次、10 批、250 SQL、0 變更列。共 46 次操作、93 批、860 SQL、8 變更列。Cloudflare rows read/written 未取得，不以 SQLite 數字替代。
+- [完整回歸](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/48707912944) 尚未通過，9 項失敗：快取版本契約2、開山劍退身動畫1（-0/0）、副本鏡頭 fixture2（export 語法）、武器副本頁面4（含恢復入口／境界選擇）。[武器副本專項](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/48707912853) 亦未通過。未降低門檻或更改測試以宣稱全綠。盤點階段前 Online 的全站回歸也為失敗，但不能據此證明目前每項失敗均屬既有。後續需逐項修復與重新驗證。
+- 第一階段程式與隔離證據已交付；正式 D1 及全站驗收仍阻擋完整簽核。未修改遊戲平衡、正式資料或 TTL，未開放研究匯出、未部署 Render、未合併 main。
