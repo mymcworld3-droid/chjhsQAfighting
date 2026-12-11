@@ -1141,6 +1141,7 @@ window.addEventListener('xiuxian:page-switched',event=>{
 window.addEventListener('xiuxian:launch-dungeon-closed',()=>{if(currentId()!==TRIAL)return;if(preview)render();else void refresh(true).then(render);});
 window.addEventListener('xiuxian:admin-area',()=>{if($('page-admin')?.dataset.adminArea==='launch')void loadAdmin();});
 document.addEventListener('visibilitychange',()=>{
+  document.documentElement.classList.toggle('launch-motion-paused',document.visibilityState==='hidden');
   if(document.visibilityState!=='visible'){stopFestivalClock();return;}
   if(currentId()===CENTER)startFestivalClock();
   const page=currentId();
