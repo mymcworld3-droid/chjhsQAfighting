@@ -122,7 +122,7 @@
   function ensureStyle() {
     if (document.getElementById('meditation-reward-style')) return;
     const style = document.createElement('link'); style.id = 'meditation-reward-style'; style.rel = 'stylesheet';
-    style.href = '/styles/daily-meditation-rewards.css'; document.head.appendChild(style);
+    style.href = '/styles/daily-meditation-rewards.css?v=20261211-promotion-primary'; document.head.appendChild(style);
   }
   function finishNumbers(receipt) {
     receipt.elements.forEach((element, i) => { element.textContent = amountText(receipt.items[i]); });
@@ -257,6 +257,7 @@
       const title=doc.createElement('strong');title.textContent=copy.title;
       const body=doc.createElement('p');body.textContent=copy.body;
       const button=doc.createElement('button');button.type='button';button.textContent=copy.action;
+      if(pending.type==='ready')button.className='mr-realm-promote-primary';
       button.addEventListener('click',()=>{
         if(!current()||!root.isRealmGuidanceSettlementSafe?.(host))return;
         const latest=root.getRealmPromotionGuidance?.();
@@ -271,7 +272,12 @@
       });
       card.append(title,body,button);
       const footer=host.querySelector?.(':scope > .mr-reward-footer');
-      if(footer)host.insertBefore(card,footer);else host.append(card);
+      // On confirmed battle results, put the ready action before continuing
+      // to the next stage. Keep capped/task guidance in its existing position.
+      const nextAction=pending.type==='ready'&&host.hasAttribute('data-realm-confirmed-settlement')
+        ?host.querySelector(':scope > [data-next-stage], :scope > [data-manual-training], :scope > [data-exit]'):null;
+      if(nextAction)host.insertBefore(card,nextAction);
+      else if(footer)host.insertBefore(card,footer);else host.append(card);
       // Acknowledge only when the card has actually entered the visible settlement.
       if(typeof root.IntersectionObserver==='function'){
         intersection=new root.IntersectionObserver(entries=>{const e=entries.at(-1);intersectionVisible=!!(e&&e.target===card&&e.isIntersecting&&e.intersectionRatio>0);if(intersectionVisible)confirm();});
