@@ -47,10 +47,19 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webki
   await page.evaluate(()=>{owner='b';window.dispatchEvent(new Event('xiuxian:user-ready'));});await page.locator('.mr-realm-guidance').waitFor({state:'detached'});
   await page.evaluate(()=>{L.update(owner,null,state);const battle=document.createElement('div');battle.id='tactical-combat';document.body.append(battle);battle.append(document.getElementById('result'));mountReceipt();});
   await page.waitForTimeout(100);assert.equal(await page.locator('.mr-realm-guidance').count(),0,'live battle not allowed');
-  await page.evaluate(()=>document.getElementById('result').setAttribute('data-realm-confirmed-settlement',''));
+  await page.evaluate(()=>{
+    const host=document.getElementById('result');host.setAttribute('data-realm-confirmed-settlement','');host.classList.add('tc-dialog');
+    document.body.classList.add('xianxia-theme','ui-cleanup');
+    const next=document.createElement('button');next.setAttribute('data-next-stage','');next.textContent='前往第 5 關';host.append(next);
+    const competing=document.createElement('style');competing.textContent='#tactical-combat button{background:#1b1812!important;color:#34291a!important}';document.head.append(competing);
+  });
   // A confirmed settlement must signal the state/receipt transition; a live battle must never consume a reminder.
   await page.evaluate(()=>window.dispatchEvent(new Event('xiuxian:realm-guidance-updated')));
   await page.locator('.mr-realm-guidance').waitFor();assert.match(await page.locator('.mr-realm-guidance').innerText(),/突破契機已至/);
+  const primary=page.locator('.mr-realm-promote-primary');await primary.waitFor();
+  const style=await primary.evaluate(button=>{const css=getComputedStyle(button);return {bg:css.backgroundImage,height:button.getBoundingClientRect().height,opacity:css.opacity,beforeNext:!!(button.parentElement.compareDocumentPosition(document.querySelector('[data-next-stage]'))&Node.DOCUMENT_POSITION_FOLLOWING)};});
+  assert.match(style.bg,/linear-gradient/);assert.ok(style.height>=48);assert.equal(style.opacity,'1');assert.equal(style.beforeNext,true);
+  await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await primary.evaluate(b=>getComputedStyle(b).animationName),'none');
   await page.evaluate(()=>document.getElementById('tactical-combat').remove());
   console.log('Confirmed settlement guidance, deferred story, priority, account and battle guards passed.');
  }finally{await browser.close();}
