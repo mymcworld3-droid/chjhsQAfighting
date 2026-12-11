@@ -47,6 +47,102 @@
     let context = null, master = null, compressor = null, unlocked = false;
     let current = null, fading = null, pending = null, flushTimer = null, epoch = 0;
     let installed = false, disposed = false, localPreference = false;
+    // Dedicated scene audio never competes with the existing single foreground
+    // cue queue. Long music streams instead of decoding a two-minute buffer.
+    let titleActive=false,titleReady=false,titleRevealed=false,titleEpoch=0,cloudEpoch=0;
+    let titleMusic=null,titleReveal=null,titleCloud=null,musicPending=false,revealPending=false;
+    const sceneIds=['title-reveal','title-cloud'];
+    function stopSceneVoice(voice,fade=0){
+      if(!voice)return;
+      try{
+        const t=context.currentTime;
+        if(fade>0){
+          voice.gain.gain.cancelScheduledValues(t);
+          voice.gain.gain.setValueAtTime(voice.gain.gain.value,t);
+          voice.gain.gain.linearRampToValueAtTime(0,t+fade);
+          if(voice.media){
+            later(()=>{try{voice.media.pause();voice.media.removeAttribute('src');voice.media.load();voice.source.disconnect();voice.gain.disconnect();}catch(_){}},fade*1000);
+          }else{voice.source.stop(t+fade);}
+        }else if(voice.media){
+          voice.media.pause();voice.media.removeAttribute('src');voice.media.load();
+          voice.source.disconnect();voice.gain.disconnect();
+        }else{voice.source.stop();voice.source.disconnect();voice.gain.disconnect();}
+      }catch(_){}
+    }
+    function stopTitleVoices(fade=0){
+      titleEpoch++;musicPending=false;revealPending=false;
+      stopSceneVoice(titleMusic,fade);stopSceneVoice(titleReveal,fade);
+      titleMusic=titleReveal=null;
+    }
+    function stopTitleCloud(fade=0){
+      cloudEpoch++;stopSceneVoice(titleCloud,fade);titleCloud=null;
+    }
+    function beginTitle(){
+      stopTitleVoices();stopTitleCloud();
+      titleActive=true;titleReady=false;titleRevealed=false;
+    }
+    function endTitle(){
+      titleActive=false;titleReady=false;stopTitleVoices(.20);
+      // No decoded music buffer is retained. The short reveal is discarded.
+      raw.delete('title-reveal');buffers.delete('title-reveal');
+    }
+    function startSceneBuffer(buffer,gainValue,limit){
+      if(!buffer||!context)return null;
+      try{
+        const source=context.createBufferSource(),gain=context.createGain(),t=context.currentTime;
+        const length=Math.min(buffer.duration,limit);
+        if(!(length>0))return null;
+        source.buffer=buffer;
+        gain.gain.setValueAtTime(0,t);
+        gain.gain.linearRampToValueAtTime(gainValue,t+Math.min(.10,length/3));
+        gain.gain.setValueAtTime(gainValue,Math.max(t+.10,t+length-.25));
+        gain.gain.linearRampToValueAtTime(0,t+length);
+        source.connect(gain);gain.connect(master);
+        const voice={source,gain};
+        source.onended=()=>{try{source.disconnect();gain.disconnect();}catch(_){}if(titleReveal===voice)titleReveal=null;if(titleCloud===voice)titleCloud=null;};
+        source.start(t,0,length);return voice;
+      }catch(_){return null;}
+    }
+    function startTitleMusic(){
+      if(titleMusic||musicPending||typeof env.Audio!=='function'||!context?.createMediaElementSource)return;
+      const token=titleEpoch;
+      try{
+        const media=new env.Audio();media.preload='auto';media.loop=true;media.src='assets/audio/title-bgm.mp3';
+        const source=context.createMediaElementSource(media),gain=context.createGain();
+        gain.gain.value=.62;source.connect(gain);gain.connect(master);
+        const voice={media,source,gain};titleMusic=voice;musicPending=true;
+        // play() is invoked directly in the gesture/unlock path. A blocked
+        // Safari autoplay may be retried on the next genuine title gesture.
+        Promise.resolve(media.play()).then(()=>{
+          if(token!==titleEpoch||titleMusic!==voice)return;
+          musicPending=false;
+        },()=>{
+          if(token!==titleEpoch||titleMusic!==voice)return;
+          musicPending=false;titleMusic=null;stopSceneVoice(voice);
+        });
+      }catch(_){musicPending=false;}
+    }
+    function maybeStartTitle(){
+      if(!titleActive||!titleReady||!allowed()||!unlocked||context?.state!=='running')return;
+      startTitleMusic();
+      if(titleRevealed||revealPending)return;
+      revealPending=true;const token=titleEpoch;
+      void loadBuffer('title-reveal').then(buffer=>{
+        if(token!==titleEpoch)return;
+        revealPending=false;
+        if(!titleActive||!allowed()||!unlocked||context?.state!=='running')return;
+        if(buffer){titleReveal=startSceneBuffer(buffer,.78,13.04);titleRevealed=!!titleReveal;}
+      });
+    }
+    function playTitleCloud(){
+      stop();endTitle();
+      if(!allowed()||!unlocked||context?.state!=='running')return;
+      const token=++cloudEpoch,requested=now();
+      void loadBuffer('title-cloud').then(buffer=>{
+        if(token!==cloudEpoch||!allowed()||!unlocked||context?.state!=='running'||now()-requested>900)return;
+        titleCloud=startSceneBuffer(buffer,.85,4.8);
+      });
+    }
     let settings = { enabled: true, volume: .35 };
     const counts = { played: 0, dropped: 0, peakVoices: 0 };
     try {
@@ -78,6 +174,7 @@
     function stop() {
       epoch++; pending = null; cancel(flushTimer); flushTimer = null;
       [...voices].forEach(halt); current = fading = null;
+      stopTitleVoices();stopTitleCloud();
     }
     function ensureContext() {
       if (context) return context;
@@ -141,7 +238,7 @@
       try {
         if (context.state !== 'running') await context.resume();
         unlocked = context.state === 'running';
-        if (unlocked) void preload();
+        if (unlocked) { void preload(); maybeStartTitle(); }
         return unlocked;
       } catch (_) { unlocked = false; return false; }
     }
@@ -224,7 +321,7 @@
       try { env.localStorage?.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
       if (!settings.enabled || settings.volume === 0) stop();
       if (master) master.gain.setTargetAtTime(settings.volume, context.currentTime, .01);
-      syncControls(); return preferences();
+      syncControls(); if(settings.enabled&&settings.volume>0)maybeStartTitle(); return preferences();
     }
     function listen(target, name, fn, options) {
       target?.addEventListener?.(name, fn, options);
@@ -269,8 +366,11 @@
         try { void context?.suspend?.()?.catch(() => {}); } catch (_) {}
       });
       listen(env, 'pagehide', () => { stop(); unlocked = false; });
+      listen(doc,'pointerdown',event=>{if(titleActive&&event.isTrusted&&event.button===0)void unlock();},{capture:true,passive:true});
+      listen(doc,'keydown',event=>{if(titleActive&&event.isTrusted&&!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey)void unlock();},true);
       listen(env, 'xiuxian:user-data-ready', () => {
         stop();seen.clear();lastPlayed.clear();groups.clear();syncControls();
+        if(titleActive){titleReady=true;if(preferences().enabled){void Promise.allSettled(sceneIds.map(loadRaw));maybeStartTitle();}}
         // Only a signed-in player's actual audio preferences justify requests.
         if(preferences().enabled)void preload();
       });
@@ -282,13 +382,13 @@
     function diagnostics() {
       return { ...counts, contextState: context?.state || 'locked', active: current?.id || null,
         voices: voices.size, pending: pending?.id || null, decoded: buffers.size, failed: [...failedAt.keys()],
-        settings: preferences(), unlocked };
+        settings: preferences(), unlocked, titleActive,titleReady,titleMusic:!!titleMusic,titleReveal:!!titleReveal,titleCloud:!!titleCloud };
     }
     function dispose() {
       stop(); disposed = true; listeners.splice(0).forEach(remove => remove());
       try { void context?.close?.()?.catch(() => {}); } catch (_) {}
     }
-    return Object.freeze({ play, answer, transition, stop, unlock, preload, preferences, setPreferences, diagnostics, install, dispose });
+    return Object.freeze({ play, answer, transition, stop, unlock, preload, preferences, setPreferences, diagnostics, install, dispose, beginTitle,endTitle,playTitleCloud,stopTitleCloud });
   }
   return Object.freeze({ SOUNDS, createAudioManager });
 });
