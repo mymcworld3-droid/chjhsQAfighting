@@ -13,7 +13,7 @@ const { PROJECT_IDS } = require('../firebase-admin-projects.cjs');
 
 const sprites = path.resolve(__dirname, '../public');
 const index = fs.readFileSync(path.join(sprites, 'index.html'), 'utf8');
-const shortcuts = index.match(/<div class="home-shortcut-column">[\s\S]+?<\/div>/)[0];
+const shortcuts = index.match(/<div class="home-shortcut-column"[^>]*>[\s\S]+?<\/div>/)[0];
 const sections = index.match(/<section id="page-launch-[^>]+><\/section>/g).join('');
 const earlyArt=index.match(/<script id="home-entry-art-preload">[\s\S]*?<\/script>/)[0];
 const start = Rules.draft({ startDate: '2027-01-01' });
@@ -157,7 +157,8 @@ async function run(name, options = {}) {
     const warmed=await page.evaluate(()=>window.__launchWarmup);
     assert.equal(warmed.failed.length,0);
     const expectedArt=fs.readdirSync(path.join(sprites,'assets/launch-celebration'))
-      .filter(file=>/\.(webp|png)$/i.test(file)).map(file=>'/assets/launch-celebration/'+file);
+      .filter(file=>/\.(webp|png)$/i.test(file)&&!['founder-sword-icon.webp','promo-collection.webp'].includes(file))
+      .map(file=>'/assets/launch-celebration/'+file);
     expectedArt.push('/assets/items/gold.webp','/assets/items/weapon-dungeon-ticket.webp');
     assert.deepEqual(warmed.ready.slice().sort(),expectedArt.sort());
     assert.equal(await page.locator('#page-home').isVisible(),true);
@@ -287,7 +288,9 @@ async function run(name, options = {}) {
     await page.locator('main').evaluate(el=>el.scrollTop=0);await capture('shop-1100');
     await page.setViewportSize({width:390,height:844});
     await shop.getByText('限定收藏揭曉',{exact:true}).click();
-    assert.deepEqual(await decodedFiles(shop.locator('.launch-shelf-promo img')),['promo-collection.webp']);
+    assert.deepEqual(await decodedFiles(shop.locator('.launch-shelf-promo img')),
+      ['founder-sword.webp','skin-liuguang.webp','skin-zhenyue.webp','skin-zhuxing.webp','frame-first-light.png','founder-token.webp','seal-mark.webp']);
+    assert.deepEqual(await shop.locator('.launch-collection-weapons li').allTextContents(),['青雲開山劍','流風','玄嶽','牽星']);
     await shop.getByText('限定收藏揭曉',{exact:true}).click();
     assert.deepEqual(await decodedFiles(shop.locator('.launch-title-art img')),
       ['title-first-disciple.webp','title-path-begins.webp','title-builder.webp']);
@@ -420,7 +423,7 @@ async function run(name, options = {}) {
       const {art}=window.QAWeaponPresentation;
       const urls=[art('sword-qingyun-founder'),art('sword-qingyun-founder',{detail:true})];
       return await Promise.all(urls.map(async url=>{const img=new Image();img.src=url;await img.decode();return img.naturalWidth;}));
-    }),[256,1024]);
+    }),[1024,1024]);
     await shop.getByRole('button',{name:'返回慶典'}).click();
     assert.match(await center.innerText(),/累計登入 1 \/ 7 日/);
     await page.setViewportSize({width:1100,height:680});
@@ -493,6 +496,7 @@ async function run(name, options = {}) {
     await page.evaluate(()=>{window.getCurrentUserData=()=>({uid:'browser-player',isAdmin:false,stats:{}});});
     await page.locator('[data-launch-entry]').click();
     await center.getByRole('heading',{name:'開服慶典尚未開放'}).waitFor();
+    assert.deepEqual(await center.locator('.launch-collection-weapons li').allTextContents(),['青雲開山劍','流風','玄嶽','牽星']);
     assert.equal(await center.getByRole('button',{name:'前往開山寶閣'}).count(),0);
     assert.equal(await center.getByRole('button',{name:'管理員預覽'}).count(),0);
     assert.equal(await center.locator('.launch-seals').count(),0);
@@ -543,7 +547,7 @@ async function run(name, options = {}) {
     await admin.getByRole('button',{name:'預覽完整慶典'}).click();
     await center.getByRole('button',{name:'前往開山寶閣'}).click();
     await shop.getByRole('button',{name:'紀念收藏',exact:true}).click();
-    const token=shop.locator('.launch-vault-slot').filter({has:shop.locator('[data-item="qingyun-founder-token"]')});
+    const token=shop.locator('.launch-vault-slot').filter({has:page.locator('[data-item="qingyun-founder-token"]')});
     await token.locator('[data-launch=buy]').click();
     await shop.getByText('兌換成功，獎勵已入帳。').waitFor();
     await token.getByRole('button',{name:'展示信物'}).click();

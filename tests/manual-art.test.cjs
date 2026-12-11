@@ -67,15 +67,17 @@ test('all nine totem skill assets resolve even when new weapons are hidden',()=>
   }
 });
 
-test('launch weapon uses a small inventory icon, a full portrait, and the owned appearance when selected',()=>{
+test('launch weapon uses the full portrait for every size, and the Wind Sword can show its selected appearance',()=>{
   const id='sword-qingyun-founder';
-  assert.equal(presentation.art(id),bookArt(id));
+  const portrait='/assets/launch-celebration/founder-sword.webp';
+  assert.equal(bookArt(id),portrait);
+  assert.equal(presentation.art(id),portrait);
   assert.match(presentation.artMarkup({id},{detail:true}),/founder-sword\.webp/);
   const previous=globalThis.QALaunchCelebration;
-  globalThis.QALaunchCelebration={skinArt:weapon=>weapon===id?'/assets/launch-celebration/skin-liuguang.webp':''};
+  globalThis.QALaunchCelebration={skinArt:weapon=>weapon==='sword-wind'?'/assets/launch-celebration/skin-liuguang.webp':''};
   try {
-    assert.match(presentation.artMarkup({id},{detail:true,appearance:true}),/skin-liuguang\.webp/);
-    assert.match(presentation.art(id),/founder-sword-icon\.webp/);
+    assert.match(presentation.artMarkup({id:'sword-wind'},{appearance:true}),/skin-liuguang\.webp/);
+    assert.equal(presentation.art(id,{appearance:true}),portrait);
   } finally {
     if(previous)globalThis.QALaunchCelebration=previous;
     else delete globalThis.QALaunchCelebration;

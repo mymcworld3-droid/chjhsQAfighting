@@ -224,6 +224,22 @@ test('legacy configuration receives extra trial rewards without rewriting prices
  assert.equal(R.totalProduced(next.rules),670);assert.deepEqual(R.effectiveConfig(next),next);
 });
 
+test('published shops expose current skin names under their existing product IDs',async()=>{
+  const { db }=setup();
+  const oldNames=['青雲・流光','青雲・鎮岳','青雲・逐星'];
+  const products=config.rules.products.map(item=>item.category==='skin'?{
+    ...item,name:oldNames[Object.values(R.SKINS).indexOf(item.id)]
+  }:item);
+  await Store.configRef(db).set({...config,rules:{...config.rules,products}});
+  await db.doc('users/u1').set(user);
+  const result=await status(db);
+  assert.deepEqual(result.products.filter(item=>item.category==='skin').map(({id,name,price})=>[id,name,price]),[
+    [R.SKINS.sword,'流風',50],[R.SKINS.totem,'玄嶽',50],[R.SKINS.bow,'牽星',50]
+  ]);
+  const saved=(await Store.configRef(db).get()).data().rules.products;
+  assert.deepEqual(saved,products);
+});
+
 test('admin draft locks on publication and browser access cannot read or mutate celebration records', async () => {
   const { db }=setup();
   await db.doc('users/admin').set({uid:'admin',isAdmin:true});

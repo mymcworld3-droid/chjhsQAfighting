@@ -1773,7 +1773,7 @@ function resultDialog(){
     const cards=practice?'<p class="wd-result-no-drop">本次為唯讀試玩，不發放獎勵。</p>':
       settled?.cleared===true?('<section class="wd-launch-reward"><h3>通關獎勵</h3>'+ 
         (seals?'<div class="wd-launch-reward-item"><img src="/assets/launch-celebration/seal-mark.webp" alt=""><div><strong>開山令印</strong><small>已發放至慶典</small></div><b>× '+seals+'</b></div>':
-        result?.weaponGranted?'<div class="wd-launch-reward-item"><img src="/assets/launch-celebration/founder-sword-icon.webp" alt=""><div><strong>青雲開山劍</strong><small>已收入武器庫</small></div><b>× 1</b></div>':
+        result?.weaponGranted?'<div class="wd-launch-reward-item"><img src="'+bookArt('sword-qingyun-founder')+'" alt=""><div><strong>青雲開山劍</strong><small>已收入武器庫</small></div><b>× 1</b></div>':
         '<p class="wd-result-no-drop">本次沒有額外令印。</p>')+'</section>'):
       settled?.cleared===false?'<p class="wd-result-no-drop">未通關，不發放令印。</p>':'';
     showModal(dungeonSettlementMarkup({info:{...state.weaponDungeon,name:'青雲祖庭'},result:settled,win,celebrateFresh:celebrateFresh&&!practice,

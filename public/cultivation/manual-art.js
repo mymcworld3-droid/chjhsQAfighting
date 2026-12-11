@@ -10,6 +10,7 @@ const BOOK_ART=Object.freeze({
   'sword-wind':'/assets/books/sword-wind.png',
   'sword-flight':'/assets/books/sword-flight.png',
   'sword-sky':'/assets/books/sword-sky.png',
+  'sword-qingyun-founder':'/assets/launch-celebration/founder-sword.webp',
   'body-rock':'/assets/books/body-rock.png',
   'body-dragon':'/assets/books/body-dragon.png',
   'body-tiger':'/assets/books/body-tiger.png',
@@ -75,7 +76,7 @@ const SHARED_MOVES=Object.freeze({
   'flight-break':'wind-thousand', 'dragon-strike':'rock-fist',
   'tiger-fist':'rock-fist'
 });
-export const bookArt=id=>(id==='sword-qingyun-founder'?'/assets/launch-celebration/founder-sword-icon.webp':BOOK_ART[id])||'';
+export const bookArt=id=>BOOK_ART[id]||'';
 export const skillArt=skill=>{
   const id=typeof skill==='string'?skill:(skill?.moveId||skill?.id);
   if(typeof id==='string'&&/^qingyun-(cut-cloud|return-wind|open-sky)$/.test(id))return '/assets/launch-celebration/'+id+'.webp';

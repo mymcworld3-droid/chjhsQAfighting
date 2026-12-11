@@ -6,7 +6,7 @@ const SHOP_TOTAL = 570;
 const MAX_SEALS = 670;
 const TRIAL_BONUS = Object.freeze([30,35,35]);
 const WEAPON_ID = 'sword-qingyun-founder';
-const { SKINS } = require('./public/cultivation/launch-weapon-skins.js');
+const { SKINS, SKIN_NAMES } = require('./public/cultivation/launch-weapon-skins.js');
 const FRAME = 'qingyun-first-light';
 const TESTER = 'qingyun-pioneer';
 const MEMENTO = 'qingyun-founder-token';
@@ -26,9 +26,9 @@ const TRIALS = Object.freeze([
 ].map(Object.freeze));
 const PRODUCTS = Object.freeze([
   [WEAPON_ID, '青雲開山劍', 'weapon', 150],
-  [SKINS.sword, '青雲・流光', 'skin', 50],
-  [SKINS.totem, '青雲・鎮岳', 'skin', 50],
-  [SKINS.bow, '青雲・逐星', 'skin', 50],
+  [SKINS.sword, SKIN_NAMES[SKINS.sword], 'skin', 50],
+  [SKINS.totem, SKIN_NAMES[SKINS.totem], 'skin', 50],
+  [SKINS.bow, SKIN_NAMES[SKINS.bow], 'skin', 50],
   [FRAME, '青雲初啟', 'frame', 40],
   ['qingyun-first-disciple', '初代修士', 'title', 10, 1, 'founder'],
   ['qingyun-path-begins', '仙途初啟', 'title', 10, 1, 'golden'],
@@ -80,8 +80,14 @@ function draft(input = {}) {
 // Preserve announced prices and all settled receipts. Only new trial clears
 // earn the extra reward under the upgraded dungeon rules.
 function effectiveConfig(config) {
-  if (!config || config.version >= 2) return config;
-  return {...config,version:2,rules:{...config.rules,trials:config.rules.trials.map((n,i)=>n+TRIAL_BONUS[i])}};
+  if (!config) return config;
+  const rules = config.rules;
+  const products = rules.products.map(item => {
+    const name = SKIN_NAMES[item.id];
+    return name && name !== item.name ? { ...item, name } : item;
+  });
+  if (config.version >= 2) return { ...config, rules: { ...rules, products } };
+  return { ...config, version: 2, rules: { ...rules, products, trials: rules.trials.map((n,i) => n + TRIAL_BONUS[i]) } };
 }
 function phase(config, now) {
   if (!config?.publishedAt || now < config.startAt) return 'inactive';

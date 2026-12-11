@@ -103,7 +103,22 @@ body.ui-cleanup #page-home .celebration-entry>.home-wireframe-alert{background:#
   background:linear-gradient(transparent 72%,#111f1a),url('/assets/launch-celebration/shop-landscape.webp') center top/cover #172b22}
 .launch-shelf-promo{margin:10px 0;padding:8px 12px;border:1px solid #527362;border-radius:8px;color:var(--launch-gold);background:#1b3127}
 .launch-shelf-promo summary{cursor:pointer;min-height:28px}
-.launch-shelf-promo img{display:block;width:min(100%,960px);height:auto;margin:8px auto 0;border-radius:6px}
+.launch-collection-preview{
+  width:min(100%,960px);margin:10px auto 0;padding:clamp(8px,2vw,20px);border:1px solid #c3a467;border-radius:8px;
+  background:linear-gradient(#0b2529c4,#0b2529f2),url('/assets/launch-celebration/shop-landscape.webp') center/cover;
+}
+.launch-collection-preview ul{display:grid;gap:clamp(5px,1vw,12px);margin:0;padding:0;list-style:none}
+.launch-collection-weapons{grid-template-columns:repeat(4,minmax(0,1fr))}
+.launch-collection-preview .launch-collection-keepsakes{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px auto 0;max-width:480px}
+.launch-collection-preview li{
+  display:grid;justify-items:center;align-content:end;gap:6px;min-width:0;padding:6px 4px;color:#ffe5ac;
+  background:radial-gradient(ellipse at 50% 40%,#b5975945,transparent 65%),#0d292ed1;
+  border:1px solid #bfa16870;border-radius:6px;text-align:center;font-size:clamp(12px,1.6vw,18px);
+}
+.launch-collection-weapons li:first-child{border-color:#e3c582}
+.launch-collection-preview img{width:100%;height:clamp(78px,14vw,170px);object-fit:contain}
+.launch-collection-keepsakes img{height:clamp(40px,9vw,80px)}
+@media(max-width:480px){.launch-collection-weapons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .launch-product{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;padding:12px;border:1px solid #537564;border-radius:9px;background:#1b3129ec;min-width:0}
 .launch-product p,.launch-product small{color:var(--launch-muted);font-size:13px}
 .launch-product .launch-buy{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:10px}

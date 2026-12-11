@@ -11,6 +11,11 @@
     totem: 'qingyun-zhenyue',
     bow: 'qingyun-zhuxing'
   });
+  const SKIN_NAMES = Object.freeze({
+    [SKINS.sword]: '流風',
+    [SKINS.totem]: '玄嶽',
+    [SKINS.bow]: '牽星'
+  });
 
   function allowsWeapon(skin, weaponId) {
     return skin === SKINS.sword ? weaponId === 'sword-wind' : skin === SKINS.totem || skin === SKINS.bow;
@@ -27,5 +32,5 @@
     return skin && selected?.[book.weaponType] === skin && collection?.[skin]?.category === 'skin' ? skin : '';
   }
 
-  return Object.freeze({ SKINS, allowsWeapon, skinForWeapon, selectedSkin });
+  return Object.freeze({ SKINS, SKIN_NAMES, allowsWeapon, skinForWeapon, selectedSkin });
 });

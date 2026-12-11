@@ -18,20 +18,19 @@ const CATEGORIES = [['all','全部'],['weapon','武器'],['skin','武器外觀']
 const ASSETS = '/assets/launch-celebration/';
 const WEAPON = 'sword-qingyun-founder';
 const FRAME = 'qingyun-first-light';
+const { SKINS, SKIN_NAMES, skinForWeapon, selectedSkin } = globalThis.QALaunchWeaponSkins;
 const COMMUNITY_STAGES = ['靈脈初醒','靈氣匯聚','青雲鼎盛','萬道齊鳴','仙門大開'];
 const NAME = {
-  [WEAPON]:'青雲開山劍', 'qingyun-liuguang':'青雲・流光', 'qingyun-zhenyue':'青雲・鎮岳',
-  'qingyun-zhuxing':'青雲・逐星', [FRAME]:'青雲初啟', 'qingyun-pioneer':'青雲先行者',
+  ...SKIN_NAMES, [WEAPON]:'青雲開山劍', [FRAME]:'青雲初啟', 'qingyun-pioneer':'青雲先行者',
   'qingyun-first-disciple':'初代修士', 'qingyun-path-begins':'仙途初啟', 'qingyun-builder':'青雲共築者',
   'qingyun-founder-token':'青雲開山令'
 };
-const { SKINS, skinForWeapon, selectedSkin } = globalThis.QALaunchWeaponSkins;
 const SKIN_COLORS = {sword:'#bde7da',totem:'#c5c985',bow:'#bcdfef'};
 const ART = {
-  [WEAPON]:['founder-sword.webp','/assets/launch-celebration/founder-sword-icon.webp'],
-  'qingyun-liuguang':['skin-liuguang.webp',''],
-  'qingyun-zhenyue':['skin-zhenyue.webp',''],
-  'qingyun-zhuxing':['skin-zhuxing.webp',''],
+  [WEAPON]:['founder-sword.webp',''],
+  [SKINS.sword]:['skin-liuguang.webp',''],
+  [SKINS.totem]:['skin-zhenyue.webp',''],
+  [SKINS.bow]:['skin-zhuxing.webp',''],
   [FRAME]:['frame-first-light.png',''],
   'qingyun-first-disciple':['title-first-disciple.webp',''],
   'qingyun-path-begins':['title-path-begins.webp',''],
@@ -142,8 +141,8 @@ const message = (text = '', error = false) => {
    images from competing with login, questions or the battle renderer. */
 const ART_GROUPS = {
   overview: ['hero-landscape.webp','seal-mark.webp', ...TABS.slice(1).map(([id])=>`activity-${id}.webp`),'promo-seals.webp'],
-  shop: ['shop-landscape.webp','shop-portrait.webp','founder-sword.webp','promo-collection.webp',
-    ...Object.values(ART).map(([file])=>file).filter(Boolean),'founder-sword-icon.webp','/assets/items/gold.webp','/assets/items/weapon-dungeon-ticket.webp'],
+  shop: ['shop-landscape.webp','shop-portrait.webp',
+    ...Object.values(ART).map(([file])=>file).filter(Boolean),'/assets/items/gold.webp','/assets/items/weapon-dungeon-ticket.webp'],
   community: Array.from({length:5},(_,i)=>`community-stage-${i+1}.webp`),
   trial: ['ancestral-hall-entry.webp','guardian-portrait.webp','ancestral-hall-board.webp',
     'guardian-idle.webp','guardian-windup.webp','guardian-attack.webp',
@@ -461,7 +460,16 @@ const SHOP_GROUPS = [
   {id:'resource',name:'修行補給',hint:'靈石與副本券',categories:['resource']}
 ];
 const SHOP_KIND = {weapon:'化神境',skin:'限定外觀',frame:'限定頭像框',title:'限定稱號',memento:'永久紀念',resource:'修行資源'};
+function collectionPreview() {
+  const tile = (name, image) => `<li>${image}<span>${escape(name)}</span></li>`;
+  const item = id => tile(NAME[id], asset(...ART[id]));
+  return `<div class="launch-collection-preview">
+    <ul class="launch-collection-weapons" aria-label="武器與限定外觀">${[WEAPON,...Object.values(SKINS)].map(item).join('')}</ul>
+    <ul class="launch-collection-keepsakes" aria-label="慶典紀念品">${item(FRAME)}${item('qingyun-founder-token')}${tile('開山令印',asset('seal-mark.webp'))}</ul>
+  </div>`;
+}
 function productCard(item, state) {
+  const name = SKIN_NAMES[item.id] || item.name;
   const remaining = item.limit - item.bought;
   const art = ART[item.id], weapon = item.category === 'weapon';
   const priceOK = state.balance >= item.price;
@@ -477,7 +485,7 @@ function productCard(item, state) {
   const apply=slot&&owned?button(applied?'取消應用':slot==='memento'?'展示信物':'立即應用','shop-apply',item.id,'class="launch-shop-apply"'):'';
   if (weapon) return `<article class="launch-product launch-featured launch-treasure-feature" data-shop-state="${status}">
     <div class="launch-treasure-display"><div class="launch-treasure-halo" aria-hidden="true"></div>${artwork}<span class="launch-treasure-insignia">化神 · 首鑄</span></div>
-    <div class="launch-treasure-info"><span class="launch-treasure-kicker">開山至寶</span><h3>${escape(item.name)}</h3>
+    <div class="launch-treasure-info"><span class="launch-treasure-kicker">開山至寶</span><h3>${escape(name)}</h3>
       <p class="launch-treasure-lore">一劍開山，萬道歸宗。</p><p>開服首鑄 · 可提前收藏，化神境解鎖裝備</p>
       <div class="launch-treasure-attributes"><span>攻擊 <b>+220</b></span><span>生命 <b>+100</b></span></div>
       <div class="launch-treasure-meta">${limit}</div>${purchase}
@@ -485,7 +493,7 @@ function productCard(item, state) {
   return `<article class="launch-product launch-vault-slot" data-shop-state="${status}" data-kind="${item.category}">
     <div class="launch-vault-visual">${artwork}<span class="launch-vault-kind">${item.id===SKINS.sword?'流風靈劍專用':SHOP_KIND[item.category]}</span>
       ${remaining<=0?'<span class="launch-vault-owned">已收藏／兌完</span>':''}</div>
-    <div class="launch-vault-description"><h3>${escape(item.name)}</h3>${item.requirement&&!preview?`<p class="launch-vault-requirement">${escape(item.requirement)}</p>`:''}${limit}</div>${purchase}${apply}
+    <div class="launch-vault-description"><h3>${escape(name)}</h3>${item.requirement&&!preview?`<p class="launch-vault-requirement">${escape(item.requirement)}</p>`:''}${limit}</div>${purchase}${apply}
   </article>`;
 }
 function renderShop(state) {
@@ -502,8 +510,7 @@ function renderShop(state) {
       <div class="launch-vault-shelf-title"><h4>${group.name}</h4><span>${group.hint}</span></div>
       <div class="launch-catalog">${group.items.map(item=>productCard(item,state)).join('')}</div>
       </section>`).join(''):'<p class="launch-vault-empty">這個分類目前沒有可用商品。</p>'}</div>
-    <details class="launch-shelf-promo"><summary>限定收藏揭曉</summary><img src="${ASSETS}promo-collection.webp" loading="lazy" width="1600" height="900"
-      alt="開服紀念收藏：流光劍、鎮岳圖騰、青雲開山劍、逐星弓、紀念頭像框、紀念信物與開山令印"></details>
+    <details class="launch-shelf-promo"><summary>限定收藏揭曉</summary>${collectionPreview()}</details>
     <footer class="launch-rules">${preview?'管理員專用額度 · 兌換及應用會永久保存至自己的帳號，不計入全服慶典統計。':'台灣時間 '+time(state.shopEnd)+' 截止兌換，未使用的令印到期失效。'}</footer></div>`;
 }
 
@@ -558,7 +565,7 @@ function renderAnnouncement(view) {
     `<div class="launch-hero">${festivalMotion()}<div class="launch-hero-copy"><h3>${heading}</h3><p>${detail}</p><p>青雲初啟・萬道爭鳴</p></div></div>
     <div class="launch-content"><h3>開山寶閣珍品</h3>
       <p>化神武器青雲開山劍、三款武器外觀、限定頭像框及紀念收藏。</p>
-      <figure class="launch-community-scene">${asset('promo-collection.webp','','慶典限定收藏介紹')}</figure>
+      ${collectionPreview()}
       <p class="launch-rules">此頁僅供查看活動介紹，正式開放前不會發放令印或獎勵。</p>
     </div><footer class="launch-bottom">${ended?'':button('重新確認活動狀態','refresh-status')}
     ${window.getCurrentUserData?.()?.isAdmin===true?button('管理員預覽','admin-preview'):''}</footer>`;
@@ -690,7 +697,7 @@ async function perform(action, value) {
     }
     if (action==='buy') {
       const item = view.products.find(product=>product.id===value);
-      if (!item || !await confirm(`花費 ${item.price} 枚${preview?'管理員專用':'開山'}令印兌換「${item.name}」？${preview?'商品將實際加入自己的帳號。':''}`,'確認兌換','兌換')) return;
+      if (!item || !await confirm(`花費 ${item.price} 枚${preview?'管理員專用':'開山'}令印兌換「${SKIN_NAMES[item.id] || item.name}」？${preview?'商品將實際加入自己的帳號。':''}`,'確認兌換','兌換')) return;
       if (getMainUser()?.uid!==uid) return;
       if (receipt?.id!==value) receipt={id:value,requestId:crypto.randomUUID()};
       response=preview?await api('admin',{action:'admin-redeem',phase:view.phase,...receipt}):await api('redeem',receipt);
@@ -1039,11 +1046,7 @@ window.QALaunchCelebration=Object.freeze({
 document.addEventListener('error',event=>{
   const media=event.target;
   if (!media?.matches?.('img[src*="/assets/launch-celebration/"],img[data-launch-fallback],.launch-page img,.launch-appearance img,.launch-profile-collection img,.launch-profile-frame img,.launch-reveal img')) return;
-  const path=new URL(media.src,location.href).pathname;
-  const replacement={
-    'founder-sword-icon.webp':'/assets/launch-celebration/founder-sword.webp'
-  };
-  const fallback=media.dataset.launchFallback||replacement[path.split('/').at(-1)];
+  const fallback=media.dataset.launchFallback;
   if (fallback && !media.dataset.launchAttemptedFallback) {
     delete media.dataset.launchFallback;
     media.dataset.launchAttemptedFallback='true';
