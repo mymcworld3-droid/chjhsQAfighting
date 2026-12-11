@@ -107,7 +107,7 @@ html body:is(.xianxia-theme,.ui-cleanup) :is(#tactical-combat,#dungeon-map-view)
   border:1px solid #fff2bc!important;border-radius:7px;
   color:#302005!important;font-weight:850!important;font-size:clamp(15px,2vw,18px)!important;
   text-shadow:none!important;opacity:1!important;cursor:pointer;
-  box-shadow:0 0 0 1px #d9b56488,0 0 14px #ffc95455,inset 0 1px 0 #fff6cf!important;
+  box-shadow:0 0 0 1px #d9b56488,0 0 14px #ffc95455,inset 0 1px 0 #fff6cf;
   animation:mr-realm-ready-glow 2.4s ease-in-out infinite;
 }
 .mr-realm-promote-primary::before{
