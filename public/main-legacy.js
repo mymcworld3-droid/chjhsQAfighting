@@ -1239,14 +1239,16 @@ function ensureStartupCloudCurtain() {
 
 let startupCloudTransitionPromise = Promise.resolve();
 
-function playStartupCloudCurtain(onClosed, { isCurrent = () => true, blockInput = false, holdMs = 180, coverArrival = false } = {}) {
+function playStartupCloudCurtain(onClosed, { isCurrent = () => true, blockInput = false, holdMs = 180, coverArrival = false, titleAudio = false } = {}) {
     // Startup and subsequent navigation share one curtain and one motion.
     // Queue requests so an opening curtain cannot be reset by another caller.
     const transition = startupCloudTransitionPromise.then(async () => {
         await preloadStartupCloudImages();
         if (!isCurrent()) return false;
         const curtain = ensureStartupCloudCurtain();
-        globalThis.QAGameAudio?.transition();
+        const audio = globalThis.QAGameAudio;
+        if(titleAudio && audio?.playTitleCloud)audio.playTitleCloud();
+        else audio?.transition();
         const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
         try {
             if (blockInput) {
@@ -1277,6 +1279,7 @@ function playStartupCloudCurtain(onClosed, { isCurrent = () => true, blockInput 
             else await waitForStartupCloudTransform(curtain, 1800);
             return true;
         } finally {
+            if(titleAudio)audio?.stopTitleCloud?.(.18);
             curtain.remove();
             if (blockInput) document.body.classList.remove('training-cloud-navigating');
         }
@@ -1305,7 +1308,7 @@ async function enterHomeWithStartupCloudCurtain() {
         document.getElementById('bottom-nav')?.classList.remove('hidden');
         switchToPage('page-home');
         hideGameStartupGate();
-    }, { isCurrent: () => isCurrentGameEntry(entry) });
+    }, { isCurrent: () => isCurrentGameEntry(entry), titleAudio:true });
     if (entered && isCurrentGameEntry(entry)) {
         window.dispatchEvent(new CustomEvent('xiuxian:startup-cloud-transition-completed'));
     }
@@ -1616,7 +1619,7 @@ onAuthStateChanged(auth, async (user) => {
                     handled = await window.handleFirstVisitReady?.(user, currentUserData, firstLoginUid === user.uid);
                 };
                 if (entry.screen) {
-                    await playStartupCloudCurtain(revealArrival, { isCurrent: () => isCurrentGameEntry(entry), coverArrival: true });
+                    await playStartupCloudCurtain(revealArrival, { isCurrent: () => isCurrentGameEntry(entry), coverArrival: true, titleAudio:true });
                 } else {
                     await revealArrival();
                 }
