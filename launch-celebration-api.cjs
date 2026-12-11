@@ -152,11 +152,30 @@ async function publicAppearance(db, uid, includeEquipment=false) {
   });
   return {selected,weapons};
 }
-async function publicTitles(db,uids){
+async function publicTitles(db,uids,{cache=true}={}){
   if(!Array.isArray(uids)||uids.length<1||uids.length>50||!uids.every(validUid))throw R.fail('稱號查詢資料無效',400);
   const ids=[...new Set(uids)];
-  const rows=await Promise.all(ids.map(async uid=>[uid,publicTitle((await Store.playerRef(db,uid).get()).data())]));
+  const load=async uid=>publicTitle((await Store.playerRef(db,uid).get()).data());
+  const rows=await Promise.all(ids.map(async uid=>[uid,cache&&db.isD1===true?await Store.displayCache(db).read('title:'+uid,'launchCelebrationPlayers',()=>load(uid)):await load(uid)]));
   return {titles:Object.fromEntries(rows)};
+}
+
+// Bounded, per-process protection for read-only festival endpoints. Does
+// not rate-limit answer evidence, reward claims, or combat actions.
+const readLimits=new WeakMap();
+function acquireRead(db,uid,action,now){
+ if(!['status','collection','profile'].includes(action))return ()=>{};
+ let limits=readLimits.get(db);if(!limits){limits={keys:new Map(),active:0};readLimits.set(db,limits);}
+ const key=uid+':'+action;let entry=limits.keys.get(key);
+ if(!entry||now-entry.start>=60000&&entry.active===0){
+   if(!entry&&limits.keys.size>=8192){for(const [k,v] of limits.keys){if(v.active===0&&now-v.start>=60000)limits.keys.delete(k);}}
+   if(!entry&&limits.keys.size>=8192)throw R.fail('慶典查詢繁忙，請稍後再試',429);
+   entry={start:now,count:0,active:0};limits.keys.set(key,entry);
+ }
+ const budget=action==='profile'?90:30;
+ if(entry.count>=budget||entry.active>=4||limits.active>=128)throw R.fail('慶典查詢過於頻繁，請稍後再試',429);
+ entry.count++;entry.active++;limits.active++;
+ let released=false;return ()=>{if(!released){released=true;entry.active--;limits.active--;}};
 }
 
 function createHandler(action, { resolve = () => playerRepository.resolve(), clock = Date.now, env = process.env, logger = console } = {}) {
@@ -175,13 +194,17 @@ function createHandler(action, { resolve = () => playerRepository.resolve(), clo
       const now = clock(), input = req.body || {};
       if (typeof input !== 'object' || Array.isArray(input)) throw R.fail('慶典資料格式無效', 400);
       if (['trial-start','trial-action'].includes(action)) throw R.fail('開山試煉已更新，請重新進入正式戰場',410);
-      const result = action === 'admin' ? await administration(db, identity.uid, input, now, env)
+      const release=env.LAUNCH_READ_LIMIT==='0'?()=>{}:acquireRead(db,identity.uid,action,now);
+      let result;
+      try{result = action === 'admin' ? await administration(db, identity.uid, input, now, env)
         : action === 'solo' ? await freeAnswer(db, identity.uid, input, now, env)
-        : action === 'profile' ? (Object.hasOwn(input,'uids')?await publicTitles(db,input.uids):await publicAppearance(db,input.uid,input.includeEquipment===true))
+        : action === 'profile' ? (Object.hasOwn(input,'uids')?await publicTitles(db,input.uids,{cache:env.LAUNCH_DISPLAY_CACHE!=='0'}):await publicAppearance(db,input.uid,input.includeEquipment===true))
         : await Store.transact(db, identity.uid, action, input, now, env);
+      }finally{release();}
       return res.json({ ok: true, ...result });
     } catch (error) {
       if (!error.status) logger.error('[Launch celebration]', action, error.code || error.message);
+      if(error.status===429)res.set('Retry-After','60');
       return res.status(error.status || 503).json({ ok: false, error: error.status ? error.message : '慶典資料同步暫時中斷，請稍後再試' });
     }
   };
@@ -192,4 +215,4 @@ module.exports = app => {
   for (const action of ['admin', 'solo', 'redeem', 'appearance', 'profile', 'trial-start', 'trial-action'])
     app.post('/api/launch-celebration/' + action, createHandler(action));
 };
-module.exports.__test = { createHandler, administration, freeAnswer, publicTitles, publicAppearance };
+module.exports.__test = { createHandler, administration, freeAnswer, publicTitles, publicAppearance, acquireRead };
