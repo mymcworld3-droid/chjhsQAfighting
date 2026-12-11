@@ -204,12 +204,19 @@
     c.save();
     try{
       c.lineCap='round';c.lineJoin='round';
-      // Clip attack body to the actual straight lane including the caster.
-      c.beginPath();for(const z of [origin,...cells])c.rect(v.ox+z.x*size,v.oy+z.y*size,size,size);c.clip();
+      // Only the board clips the artwork. The committed cells determine
+      // direction and reach, not the width of cosmetic sword pressure.
+      c.beginPath();c.rect(v.ox,v.oy,v.width*size,v.height*size);c.clip();
       if(!above){
         if(!hit){light(a,ultimate?1.05:.65,charge*.65);for(let i=0;i<(compact?2:4);i++)arc(a,.20+(1-charge)*(.65+i*.12),.60,Math.atan2(u.y,u.x)+p*3,charge*.7,i%2?jade:gold);}
-        if(tip>.01){blade(0,tip,ultimate?1.50:retreat?.95:.82,peak*.78);weave(tip,peak*.82,ultimate?.70:.42,ultimate?4:2.5);}
-        if(hit){blade(0,range,ultimate?.72:.40,fade*.48);arc(end,.16+b*.76,.7,Math.atan2(u.y,u.x),fade*.65,gold,.055);}
+        if(tip>.01){
+          blade(0,tip,ultimate?3.10:retreat?1.95:1.65,peak*.26);
+          blade(0,tip,ultimate?2.05:retreat?1.30:1.15,peak*.55);
+          blade(0,tip,ultimate?.95:retreat?.65:.53,peak*.78);
+          weave(tip,peak*.58,ultimate?1.20:.68,ultimate?4:2.5);
+        }
+        if(hit){blade(0,range,ultimate?2.50:1.45,fade*.28);blade(0,range,ultimate?.72:.40,fade*.48);
+          arc(end,.20+b*(ultimate?1.65:1.05),.7,Math.atan2(u.y,u.x),fade*.65,gold,.055);}
       }else{
         if(!hit&&charge>0){const gather=1-charge;for(let j=0;j<(compact?3:8);j++){
           const angle=j*2.39996+p*8,r=(.18+gather*.8)*size;
@@ -226,13 +233,15 @@
             line([pt(back,0),tipPt],white,.056,peak);
             line([pt(back,-.34),pt(back,.34)],gold,.06,peak);
             weave(tip,peak,.64,5);
+            // Faint, broad cloud blades flank the bright straight damage axis.
+            blade(0,tip,1.45,peak*.32,1.02);blade(0,tip,1.45,peak*.32,-1.02);
             for(let j=0;j<(compact?3:9);j++){const k=(j+.5)/(compact?3:9),x=tip*k,side=j%2?1:-1;line([pt(Math.max(0,x-.75),side*.36),pt(x,side*.12)],j%3?jade:gold,.036,peak*.85);}
           }else{
             const head=pt(tip,0),w=(retreat?.60:.54)*(.65+.35*travel),forward=pt(tip+.12,0),left=pt(Math.max(0,tip-.40),-w),right=pt(Math.max(0,tip-.40),w),inside=pt(Math.max(0,tip-.32),0);
             c.globalAlpha=peak;c.fillStyle=retreat?jade:gold;c.strokeStyle=white;c.lineWidth=Math.max(1,size*.035);
             c.beginPath();c.moveTo(left.x,left.y);c.quadraticCurveTo(forward.x,forward.y,right.x,right.y);c.quadraticCurveTo(inside.x,inside.y,left.x,left.y);c.fill();c.stroke();
             blade(Math.max(0,tip-(retreat?2.4:1.8)),tip,.78,peak);
-            if(retreat){blade(Math.max(0,tip-1.75),tip,.42,peak*.78,.36);blade(Math.max(0,tip-1.75),tip,.42,peak*.78,-.36);}
+            if(retreat){blade(Math.max(0,tip-2.1),tip,.85,peak*.44,.86);blade(Math.max(0,tip-2.1),tip,.85,peak*.44,-.86);}
             weave(tip,peak*.92,retreat?.40:.28,retreat?4:3);
             if(retreat){for(let j=0;j<3;j++){const z=pt(Math.max(0,tip-j*.48),0);arc(z,.26+j*.09,.48,Math.atan2(u.y,u.x)+Math.PI/2,peak*(.55-j*.10),jade,.024);}}
             light(head,.31,peak*.46);
@@ -243,9 +252,9 @@
           const contacts=(scene.numbers||[]).map(h=>scene.before?.find(x=>x.uid===h.uid)).filter(Boolean);
           const impactPoints=[end,...contacts.map(at)].slice(0,6),seen=new Set();
           for(const z of impactPoints){const key=Math.round(z.x)+','+Math.round(z.y);if(seen.has(key))continue;seen.add(key);
-            light(z,(ultimate?1.20:.78)+b*.48,fade*.95);
-            arc(z,.12+b*(ultimate?.87:.52),.70,0,fade*.86,gold,.045);
-            for(let j=0;j<(compact?5:18);j++){const angle=j*2.39996,rr=size*(.12+b*(.42+(j%4)*.13));const tail={x:z.x+Math.cos(angle)*rr*.48,y:z.y+Math.sin(angle)*rr*.48},head={x:z.x+Math.cos(angle)*rr,y:z.y+Math.sin(angle)*rr};line([tail,head],j%3?jade:gold,.023,fade*.9);}
+            light(z,(ultimate?1.55:1.05)+b*.68,fade*.82);
+            arc(z,.16+b*(ultimate?1.35:.82),.70,0,fade*.86,gold,.045);
+            for(let j=0;j<(compact?5:18);j++){const angle=j*2.39996,rr=size*(.12+b*((ultimate?.88:.60)+(j%4)*.19));const tail={x:z.x+Math.cos(angle)*rr*.48,y:z.y+Math.sin(angle)*rr*.48},head={x:z.x+Math.cos(angle)*rr,y:z.y+Math.sin(angle)*rr};line([tail,head],j%3?jade:gold,.023,fade*.9);}
           }
         }
       }
