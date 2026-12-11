@@ -307,3 +307,13 @@ test('legacy flat files remain usable and cannot be re-uploaded during directory
   assert.equal(uploads,0);
   assert(lists>=2);
 });
+
+test('knowledge king uses a separate directory and cannot reuse old curriculum questions',()=>{
+ const king={...target,bankMode:'knowledge-king-v1'};
+ const {questionFolderSegments}=require('../ai-question-bank.cjs');
+ assert.deepEqual(questionFolderSegments(king),['知識王','高中','物理','高二','圓周運動']);
+ assert.notEqual(scopeCode(king),scopeCode(target));
+ assert.equal(compatible(approved(),king),false);
+ assert.equal(compatible(approved(king),target),false);
+ assert.equal(compatible(approved(king),king),true);
+});
