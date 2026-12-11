@@ -230,6 +230,14 @@ function queueArt(group='overview',urgent=false) {
   artProgress();
 }
 
+// Display only an actual server-published schedule; a draft or an
+// unavailable server must not turn into a fabricated countdown.
+const validSchedule=view=>[view?.startAt,view?.earnEnd,view?.shopEnd].every(Number.isFinite)&&view.startAt<view.earnEnd&&view.earnEnd<view.shopEnd;
+const shortDate=value=>new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric'}).format(value);
+function scheduleMarkup(view){
+  if(!validSchedule(view))return '';
+  return `<div class="launch-public-schedule" aria-label="活動時間（台灣時間）"><small>活動時間 · 台灣時間</small><span>慶典開放 <b>${time(view.startAt)}</b></span><span>令印取得截止 <b>${time(view.earnEnd)}</b></span><span>寶閣兌換截止 <b>${time(view.shopEnd)}</b></span></div>`;
+}
 function banner() {
   const entry = document.querySelector('[data-launch-entry]');
   if (entry) {
@@ -243,8 +251,11 @@ function banner() {
     const src=ASSETS+(state?.phase==='exchange'?'promo-seals.webp':'hero-landscape.webp');
     if(art && art.getAttribute('src')!==src) art.src=src;
     entry.querySelector('b').hidden = adminAccount() || !(live(state) && state.balance > 0);
-    entry.querySelector('small').textContent = adminAccount() ? '管理員試玩・專用兌換' : state?.phase === 'exchange' ? '開山寶閣兌換中'
-      : state?.phase === 'earning' ? '限定武器・外觀' : state?.phase === 'inactive' ? '尚未開放・查看慶典' : '查看慶典';
+    entry.querySelector('small').textContent = adminAccount() ? '管理員預覽'
+      : validSchedule(state) && state.phase==='exchange' ? shortDate(state.shopEnd)+' 兌換截止'
+      : validSchedule(state) && state.phase==='earning' ? shortDate(state.earnEnd)+' 活動截止'
+      : validSchedule(state) && state.phase==='inactive' ? shortDate(state.startAt)+' 開放'
+      : state?.phase==='inactive' ? '尚未開放' : '查看慶典';
   }
   const permanent = document.querySelector('[data-launch-permanent]');
   if (permanent) permanent.hidden = !state?.permanentUnlocked || adminAccount();
@@ -257,8 +268,8 @@ function applyData(data) {
   banner();
   if (currentId()==='page-home') queueArt('overview');
   if (countdown) clearTimeout(countdown);
-  const deadline = data.phase === 'earning' ? data.earnEnd : data.phase === 'exchange' ? data.shopEnd : null;
-  if (deadline) countdown = setTimeout(() => void refresh(true), Math.max(1000, deadline - data.now + 100));
+  const deadline = data.phase === 'earning' ? data.earnEnd : data.phase === 'exchange' ? data.shopEnd : data.phase==='inactive'&&validSchedule(data)?data.startAt:null;
+  if (deadline) countdown = setTimeout(() => void refresh(true), Math.min(2147483000,Math.max(1000, deadline - data.now + 100)));
 }
 
 async function refresh(force = false) {
@@ -420,6 +431,7 @@ function centerBody(state) {
       <p>聚天下之靈，鑄開山之劍。</p>
       <div class="launch-festival-time"><p class="launch-deadline">${exchange?'兌換截止 ':'活動截止 '}${time(deadline)}</p>
       ${preview?'<small>管理員階段預覽</small>':`<span class="launch-festival-countdown" data-festival-countdown="${deadline}" aria-label="活動剩餘時間"></span>`}</div></div></div>
+      ${preview?'':scheduleMarkup(state)}
       <div class="launch-festival-summary">
         <div><small>${preview?'管理員專用令印':'可用令印'}</small><strong>${seal(state.balance)}</strong></div>
         <div><small>${exchange?'今日問道（已結算）':'今日問道'}</small><strong>${daily.value}<small> / 10 題</small></strong></div>
@@ -578,6 +590,7 @@ function renderAnnouncement(view) {
     : '目前尚未確認活動狀態，請重新確認。';
   root.innerHTML = header('青雲慶典','home',view || {},false) +
     `<div class="launch-hero">${festivalMotion()}<div class="launch-hero-copy"><h3>${heading}</h3><p>${detail}</p><p>青雲初啟・萬道爭鳴</p></div></div>
+    ${scheduleMarkup(view)}
     <div class="launch-content"><h3>開山寶閣珍品</h3>
       <p>化神武器青雲開山劍、三款武器外觀、限定頭像框及紀念收藏。</p>
       ${collectionPreview()}
