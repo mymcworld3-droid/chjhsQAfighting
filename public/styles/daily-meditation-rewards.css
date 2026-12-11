@@ -87,3 +87,37 @@ html:has(#page-quiz.active-page):not(:has(#xiuxian-story-layer,#story-modal:not(
 html:has(#page-quiz.active-page):not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#realm-breakthrough-feedback,#tactical-combat:not([hidden]),#newbie-tutorial-layer,#opportunity-overlay)) #feedback-section[data-realm-confirmed-settlement]:not(.hidden) .mr-realm-guidance:not([hidden]){display:block!important}
 
 html:has(#page-quiz.active-page):not(:has(#xiuxian-story-layer,#story-modal:not([hidden]),#realm-breakthrough-feedback,#tactical-combat:not([hidden]),#newbie-tutorial-layer,#opportunity-overlay)) #adaptive-game-practice [data-realm-confirmed-settlement] .mr-realm-guidance:not([hidden]){display:block!important}
+
+/* Ready-to-promote is a real primary action, not a muted secondary button.
+   Scope the cascade correction to this server-confirmed state only. */
+.mr-realm-guidance[data-realm-reminder="ready"]{
+  flex:0 0 auto;margin:2px 0 6px;padding:12px 14px;
+  border:1px solid #efd285;border-radius:9px;
+  background:linear-gradient(120deg,#493b20,#2d3223 65%,#3e321c);
+  box-shadow:0 0 14px #e7b74b26,inset 0 0 14px #ffe7a00d;
+}
+.mr-realm-guidance[data-realm-reminder="ready"]>strong{
+  color:#ffe8a6;font-size:clamp(16px,2.1vw,19px);font-weight:800;
+}
+html body .mr-realm-guidance[data-realm-reminder="ready"]>button.mr-realm-promote-primary,
+html body:is(.xianxia-theme,.ui-cleanup) :is(#tactical-combat,#dungeon-map-view) .tc-dialog .mr-realm-guidance[data-realm-reminder="ready"]>button.mr-realm-promote-primary{
+  display:flex!important;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-height:48px!important;padding:11px 12px!important;
+  background:linear-gradient(115deg,#fff1b5,#f6d47a 45%,#d9a644)!important;
+  border:1px solid #fff2bc!important;border-radius:7px;
+  color:#302005!important;font-weight:850!important;font-size:clamp(15px,2vw,18px)!important;
+  text-shadow:none!important;opacity:1!important;cursor:pointer;
+  box-shadow:0 0 0 1px #d9b56488,0 0 14px #ffc95455,inset 0 1px 0 #fff6cf!important;
+  animation:mr-realm-ready-glow 2.4s ease-in-out infinite;
+}
+.mr-realm-promote-primary::before{
+  content:"";display:inline-block;width:15px;height:20px;flex:none;
+  background:currentColor;
+  clip-path:polygon(50% 0,100% 40%,100% 56%,50% 16%,0 56%,0 40%,50% 0,50% 40%,100% 80%,100% 96%,50% 56%,0 96%,0 80%,50% 40%);
+}
+.mr-realm-promote-primary:focus-visible{outline:2px solid #fff6c4!important;outline-offset:3px}
+@keyframes mr-realm-ready-glow{
+  0%,100%{box-shadow:0 0 0 1px #d9b56488,0 0 10px #ffc95444,inset 0 1px 0 #fff6cf}
+  50%{box-shadow:0 0 0 1px #fff1b5,0 0 20px #ffc95488,inset 0 1px 0 #fff6cf}
+}
+@media(prefers-reduced-motion:reduce){.mr-realm-promote-primary{animation:none!important}}
