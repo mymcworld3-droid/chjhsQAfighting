@@ -51,3 +51,15 @@ test('real isolated store counts retries and labels background watches separatel
   assert(delta(before,read('gateway-feature:d1-watch'),'statements')>=1);
  }finally{sql.close();}
 });
+
+test('reserved research collections deny even generic admin access until authorized research APIs exist',()=>{
+ const B=require('../d1-browser-api.cjs');
+ const db={role:'A'};
+ for(const root of ['learningEvidence','learningDaily','learningConceptState','learningFollowup','researchProjects','researchParticipants','researchAssessments','researchAggregates','researchExportAudit','analyticsOperationsDaily']){
+   for(const admin of [false,true]){
+     assert.equal(B.mayRead({role:'A',path:root+'/fixture',data:{uid:'fixture'},uid:'fixture',admin}),false);
+     assert.throws(()=>B.buildTarget(db,{role:'A',kind:'doc',path:root+'/fixture'}),{status:403});
+     assert.throws(()=>B.authorizeWrite({role:'A',path:root+'/fixture',context:{uid:'fixture',admin},operation:{type:'set'}}),{status:403});
+   }
+ }
+});
