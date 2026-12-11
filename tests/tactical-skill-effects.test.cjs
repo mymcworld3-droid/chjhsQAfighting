@@ -603,3 +603,29 @@ test('Qingyun comet nucleus has its own idle appearance and only applies to its 
   assert(exclusive.calls.some(a=>a[0]==='createRadialGradient'));
   assert.notDeepEqual(original.calls,exclusive.calls);
 });
+
+test('founder sword uses three distinct continuous animations and impact-timed persistent scars',()=>{
+  const W=require('../public/cultivation/weapon-effects.js'),view={cell:48,ox:0,oy:0,width:12,height:9};
+  const results=[];
+  for(const [skill,impactStart,duration,len,scar] of [['qingyun-cut-cloud',.40,550,3,700],['qingyun-return-wind',.42,650,3,1000],['qingyun-open-sky',.48,950,5,3200]]){
+    const scene={kind:'cast',actor:'hero',skill,origin:{x:2,y:4},cells:Array.from({length:len},(_,i)=>({x:i+3,y:4})),before:[{uid:'enemy',x:4,y:4}],numbers:[{uid:'enemy',damage:100}],moves:[{uid:'hero',path:[{x:2,y:4},{x:1,y:4}]}],impactStart,duration};
+    const snapshot=JSON.stringify(scene),calls=[];
+    for(const reducedMotion of [false,true]){
+      const c=context();
+      for(const p of [0,.1,.2,.35,impactStart,.55,.7,.95,1])for(const above of [false,true])assert.equal(Effects.draw(c,{...scene,reducedMotion},p,view,above),true);
+      assert.equal(c.calls.filter(x=>x[0]==='save').length,c.calls.filter(x=>x[0]==='restore').length);
+      assert(c.calls.some(x=>x[0]==='createLinearGradient'));
+      assert(!c.calls.some(x=>x[0]==='fillRect'),'no per-cell decorations');
+      calls.push(c.calls);
+    }
+    assert(calls[1].length<calls[0].length);results.push(JSON.stringify(calls[0]));
+    assert.equal(JSON.stringify(scene),snapshot);
+    const ms=W.timeImpactMs(scene);assert.equal(ms,duration*impactStart);
+    assert.equal(W.TIME_SCAR_MS[skill],scar);
+    assert.equal(W.timeResidue(scene,ms-1),null);
+    const c=context();assert.equal(W.drawTimeScars(c,W.timeResidue(scene,ms+100),view),true);
+    assert.equal(c.calls.filter(x=>x[0]==='save').length,c.calls.filter(x=>x[0]==='restore').length);
+    assert.equal(W.timeResidue(scene,ms+scar),null);
+  }
+  assert.equal(new Set(results).size,3);
+});
