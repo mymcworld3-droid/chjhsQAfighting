@@ -201,6 +201,9 @@ self.addEventListener('fetch', event => {
 
   const path = relativePath(event.request.url);
   if (!path || path === 'module-versions.json' || path === 'sw.js') return;
+  // Safari media playback sends byte ranges; leave those requests to the origin
+  // rather than returning a cached 200 response in place of the required 206.
+  if(path==='assets/audio/title-bgm.mp3'&&event.request.headers?.has('Range'))return;
   if (event.request.mode === 'navigate') {
     // 頁面導覽時只核對小型版本表；獨立演武頁也必須更新，避免 HTML 與特效模組版本不一致。
     if (!['index.html','app.html','stage.html','skill-simulator.html','stage2-simulator.html','trial-moyuan.html','trial-shen.html'].includes(path)) return;
