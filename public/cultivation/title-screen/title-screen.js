@@ -39,7 +39,7 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
       <h1 id="qy-title-name" lang="zh-Hant"><span>青雲問道</span><img src="${wordmark}" alt="" hidden></h1>
       <p><span></span>一念入青雲，自此踏仙途。<span></span></p>
     </div>
-    <div class="qy-title-action"><button type="button" data-title-enter><img class="qy-title-enter-art" src="assets/title-screen/entrance-jade.png" alt="" aria-hidden="true" decoding="async" fetchpriority="high"><span>踏入青雲</span></button></div>
+    <div class="qy-title-action"><button type="button" data-title-enter><span>踏入青雲</span></button></div>
     <footer class="qy-title-footer" aria-label="標題頁選單">
       <button type="button" data-title-menu="settings">${titleIcon('settings')}<span>設定</span></button>
       <button type="button" data-title-menu="notices">${titleIcon('notices')}<span>公告</span></button>

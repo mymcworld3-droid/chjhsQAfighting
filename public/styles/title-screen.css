@@ -178,33 +178,6 @@
   .qy-title-action button { min-height: 44px; }
 }
 
-/* Raster jade artwork; the real HTML button retains keyboard and touch behavior. */
-#qy-title-screen .qy-title-action { z-index: 2; width: min(87vw, 350px); }
-#qy-title-screen .qy-title-action button {
-  box-sizing: border-box; isolation: isolate; display: grid; place-items: center;
-  width: 100%; min-width: 0; min-height: clamp(60px, 9vh, 85px); padding: 8px 17%;
-  border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible;
-  color: #f6e6bf; text-shadow: 0 2px 3px #0a211e, 0 0 8px #061b18;
-  transition: transform .2s ease, filter .2s ease;
-}
-#qy-title-screen .qy-title-action button::before,
-#qy-title-screen .qy-title-action button::after { content: none; }
-#qy-title-screen .qy-title-action button > span {
-  position: relative; z-index: 2; display: block; font-size: clamp(20px, 2.4vw, 28px);
-  font-weight: 700; letter-spacing: .19em; padding-inline-start: .19em; white-space: nowrap;
-}
-.qy-title-enter-art {
-  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
-  pointer-events: none; object-fit: fill; filter: drop-shadow(0 5px 7px #001719aa);
-}
-#qy-title-screen .qy-title-action button:hover { box-shadow: none; }
-#qy-title-screen .qy-title-action button:focus-visible { outline: 2px solid #fff0bd; outline-offset: 4px; }
-#qy-title-screen .qy-title-action button:active:not(:disabled) { transform: scale(.98); filter: brightness(1.07); }
-@media (hover: hover) and (pointer: fine) {
-  #qy-title-screen .qy-title-action button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.13); }
-}
-#qy-title-screen .qy-title-action button:disabled { filter: saturate(.75); }
-#qy-title-screen.qy-title-still .qy-title-action button { transition: none; }
 #qy-title-screen .qy-title-footer { z-index: 2; gap: clamp(8px, 2vw, 26px); }
 #qy-title-screen .qy-title-footer button {
   display: flex; align-items: center; justify-content: center; gap: 7px;
@@ -264,11 +237,5 @@
 #qy-title-screen .qy-title-notice { margin: 0; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; border: 1px solid #bca77955; background: #102d2c88; }
 @media (max-width: 380px) { #qy-title-screen .qy-title-footer button { padding-inline: 7px; gap: 4px; } }
 @media (max-height: 480px) and (orientation: landscape) {
-  #qy-title-screen .qy-title-action { width: min(62vw, 320px); bottom: 19%; }
-  #qy-title-screen .qy-title-action button { min-height: 52px; padding-block: 6px; }
-  #qy-title-screen .qy-title-action button > span { font-size: 21px; }
   #qy-title-screen .qy-title-panel { padding: 18px 24px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  #qy-title-screen .qy-title-action button { transition: none; }
 }
