@@ -49,7 +49,7 @@
     let installed = false, disposed = false, localPreference = false;
     // Dedicated scene audio never competes with the existing single foreground
     // cue queue. Long music streams instead of decoding a two-minute buffer.
-    let titleActive=false,titleReady=false,titleRevealed=false,titleEpoch=0,cloudEpoch=0;
+    let titleActive=false,titleReady=false,titleRevealed=false,titleSeen=false,titleEpoch=0,cloudEpoch=0;
     let titleMusic=null,titleReveal=null,titleCloud=null,musicPending=false,revealPending=false;
     const sceneIds=['title-reveal','title-cloud'];
     function stopSceneVoice(voice,fade=0){
@@ -79,7 +79,7 @@
     }
     function beginTitle(){
       stopTitleVoices();stopTitleCloud();
-      titleActive=true;titleReady=false;titleRevealed=false;
+      titleActive=true;titleReady=false;titleRevealed=false;titleSeen=true;
     }
     function endTitle(){
       titleActive=false;titleReady=false;stopTitleVoices(.20);
@@ -128,7 +128,7 @@
       if(titleRevealed||revealPending)return;
       revealPending=true;const token=titleEpoch;
       void loadBuffer('title-reveal').then(buffer=>{
-        if(token!==titleEpoch)return;
+        if(token!==titleEpoch){if(!titleActive){raw.delete('title-reveal');buffers.delete('title-reveal');}return;}
         revealPending=false;
         if(!titleActive||!allowed()||!unlocked||context?.state!=='running')return;
         if(buffer){titleReveal=startSceneBuffer(buffer,.78,13.04);titleRevealed=!!titleReveal;}
@@ -141,6 +141,7 @@
       void loadBuffer('title-cloud').then(buffer=>{
         if(token!==cloudEpoch||!allowed()||!unlocked||context?.state!=='running'||now()-requested>900)return;
         titleCloud=startSceneBuffer(buffer,.85,4.8);
+        if(!titleCloud)play('cloud-whoosh');
       });
     }
     let settings = { enabled: true, volume: .35 };
@@ -348,10 +349,10 @@
       if (installed || !doc) return; installed = true;
       const playerReady=()=>!!env.getCurrentUserData?.()?.stats;
       listen(doc, 'pointerdown', event => {
-        if (playerReady() && event.isTrusted && event.button === 0) void unlock();
+        if ((titleActive||playerReady()) && event.isTrusted && event.button === 0) void unlock();
       }, { capture: true, passive: true });
       listen(doc, 'keydown', event => {
-        if (playerReady() && event.isTrusted && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey)
+        if ((titleActive||playerReady()) && event.isTrusted && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey)
           void unlock();
       }, true);
       listen(doc, 'click', event => {
@@ -366,17 +367,19 @@
         try { void context?.suspend?.()?.catch(() => {}); } catch (_) {}
       });
       listen(env, 'pagehide', () => { stop(); unlocked = false; });
-      listen(doc,'pointerdown',event=>{if(titleActive&&event.isTrusted&&event.button===0)void unlock();},{capture:true,passive:true});
-      listen(doc,'keydown',event=>{if(titleActive&&event.isTrusted&&!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey)void unlock();},true);
       listen(env, 'xiuxian:user-data-ready', () => {
         stop();seen.clear();lastPlayed.clear();groups.clear();syncControls();
-        if(titleActive){titleReady=true;if(preferences().enabled){void Promise.allSettled(sceneIds.map(loadRaw));maybeStartTitle();}}
+        if(titleSeen&&preferences().enabled){void Promise.allSettled((titleActive?sceneIds:['title-cloud']).map(id=>context?loadBuffer(id):loadRaw(id)));}
+        if(titleActive){titleReady=true;maybeStartTitle();}
         // Only a signed-in player's actual audio preferences justify requests.
         if(preferences().enabled)void preload();
       });
       listen(env, 'xiuxian:friend-request', () => play('reward-chime', { priority: 30, volume: .6 }));
       listen(env, 'xiuxian:features-ready', mount);
       if (doc.readyState === 'loading') listen(doc, 'DOMContentLoaded', mount, { once: true }); else mount();
+      // The asynchronous audio import may finish after the title has mounted.
+      const mountedTitle=doc.getElementById('qy-title-screen');
+      if(mountedTitle&&!mountedTitle.classList?.contains('qy-title-entering')){beginTitle();if(playerReady()){titleReady=true;if(preferences().enabled)void Promise.allSettled(sceneIds.map(loadRaw));}}
       // No MP3 download on the Google login screen.
     }
     function diagnostics() {
