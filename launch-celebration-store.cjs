@@ -11,7 +11,7 @@ const {PublicReadCache}=require('./d1-public-cache.cjs');
 const displayCaches=new WeakMap();
 function displayCache(db){let c=displayCaches.get(db);if(!c){c=new PublicReadCache({ttlMs:15000,max:2048});displayCaches.set(db,c);}return c;}
 function invalidateDisplay(db,groups){displayCaches.get(db)?.invalidate(groups);}
-function displayShards(db){return displayCache(db).read('totals','launchCelebrationTotals',async()=>Object.fromEntries(await Promise.all(Array.from({length:16},async(_,i)=>[i,(await shardRef(db,i).get()).data()]))));}
+function displayShards(db){return displayCache(db).read('totals','launchCelebrationTotals',async()=>{const ids=Array.from({length:SHARDS},(_,i)=>shardRef(db,i).id);const rows=await db.collection('launchCelebrationTotals').where('__name__','in',ids).get();return Object.fromEntries(rows.docs.map(d=>[ids.indexOf(d.id),d.data()]));});}
 
 const hash = value => createHash('sha256').update(String(value)).digest('hex');
 const SHARDS = 16;
