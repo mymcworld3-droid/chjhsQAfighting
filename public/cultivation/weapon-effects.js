@@ -514,12 +514,15 @@
       const nx=-(last.y-first.y)/length,ny=(last.x-first.x)/length,ultimate=residue.skill==='qingyun-open-sky';
       const age=residue.age/residue.lifetime,scale=ultimate?1.35:.85;
       ctx.save();try{
-        clipTiles(ctx,v,[residue.origin,...residue.cells]);ctx.lineCap='round';
+        // The glowing fringe may spill outside the original damage lane.
+        // Other weapon scars retain their original tile clipping.
+        ctx.beginPath();ctx.rect(v.ox,v.oy,v.width*v.cell,v.height*v.cell);ctx.clip();ctx.lineCap='round';
+        ctx.strokeStyle='#57c6b6';ctx.globalAlpha=.14*fade;ctx.lineWidth=v.cell*(ultimate?1.75:1.10);line(ctx,[first,last]);
         for(const [ink,width,alpha] of [['#194e51',.48,.5],['#50b5a2',.29,.65],['#e8ca82',.12,.9],['#fffae1',.037,.98]]){
           ctx.strokeStyle=ink;ctx.globalAlpha=alpha*fade;ctx.lineWidth=Math.max(1,v.cell*width*scale);line(ctx,[first,last]);
         }
         for(let j=0;j<3;j++){
-          const pts=[];for(let i=0;i<=24;i++){const t=i/24,base=lerp(first,last,t),offset=Math.sin(t*Math.PI*4-age*7+j*2.1)*Math.sin(t*Math.PI)*v.cell*.16*scale;
+          const pts=[];for(let i=0;i<=24;i++){const t=i/24,base=lerp(first,last,t),offset=Math.sin(t*Math.PI*4-age*7+j*2.1)*Math.sin(t*Math.PI)*v.cell*.28*scale;
             pts.push({x:base.x+nx*offset,y:base.y+ny*offset});}
           ctx.strokeStyle=j===0?'#fff3be':'#8ce3cc';ctx.globalAlpha=fade*(.70-j*.12);ctx.lineWidth=Math.max(1,v.cell*.018);line(ctx,pts);
         }
