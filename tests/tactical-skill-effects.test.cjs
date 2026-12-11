@@ -656,3 +656,21 @@ test('founder retreat plays simultaneously with its attack for all four directio
     assert.equal(JSON.stringify([before,after]),snapshot);
   }
 });
+
+test('founder sword pressure and afterglow extend beyond the damage lane without changing the cast',()=>{
+  const W=require('../public/cultivation/weapon-effects.js'),view={cell:48,ox:0,oy:0,width:12,height:9};
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])for(const skill of ['qingyun-cut-cloud','qingyun-return-wind','qingyun-open-sky']){
+    const origin={x:5,y:4},cells=Array.from({length:3},(_,i)=>({x:origin.x+dx*(i+1),y:origin.y+dy*(i+1)}));
+    const scene={kind:'cast',skill,actor:'hero',origin,cells,before:[],numbers:[],moves:[],impactStart:.42,duration:760};
+    const snapshot=JSON.stringify(scene),c=context();
+    for(const above of [false,true])assert(Effects.draw(c,scene,.55,view,above));
+    const bounds=c.calls.filter(a=>a[0]==='rect');
+    assert(bounds.length>0);assert(bounds.every(a=>a[1]===0&&a[2]===0&&a[3]===576&&a[4]===432),'board clipping only');
+    const side=([x,y])=>Math.abs((x-(origin.x+.5)*48)*dy-(y-(origin.y+.5)*48)*dx);
+    assert(c.calls.some(a=>a[0]==='quadraticCurveTo'&&side(a.slice(1,3))>48),'broad pressure crosses damage lane');
+    const scar=context();assert(W.drawTimeScars(scar,W.timeResidue(scene,400),view));
+    assert(scar.calls.filter(a=>a[0]==='rect').every(a=>a[3]===576&&a[4]===432));
+    assert.equal(JSON.stringify(scene),snapshot);
+    assert.equal(c.calls.filter(a=>a[0]==='save').length,c.calls.filter(a=>a[0]==='restore').length);
+  }
+});
