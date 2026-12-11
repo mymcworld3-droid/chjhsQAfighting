@@ -210,8 +210,11 @@ test('floating level-ups belong to each confirmed weapon and cannot replay',()=>
   const options={esc:escape,floating:true};
   assert.equal(renderManualGrowth(null,after,delta,'floating-user',options),'');
   const html=renderManualGrowth(before,after,delta,'floating-user',options);
-  assert.match(html,/data-manual-xp-weapon="sword-wind"[\s\S]*等級提升！ Lv\. 5/);
-  assert.match(html,/data-manual-xp-weapon="body-rock"[\s\S]*等級提升！ Lv\. 10/);
+  assert.match(html,/data-manual-xp-weapon="sword-wind"[\s\S]*等級提升 <svg class="tc-level-up-mark"[\s\S]*?<\/svg> Lv\. 5/);
+  assert.match(html,/data-manual-xp-weapon="body-rock"[\s\S]*等級提升 <svg class="tc-level-up-mark"[\s\S]*?<\/svg> Lv\. 10/);
+  assert.equal((html.match(/class="tc-level-up-mark"/g)||[]).length,2);
+  assert.match(html,/M3 8L8 3L13 8M3 14L8 9L13 14/);
+  assert.doesNotMatch(html,/等級提升！/);
   assert.doesNotMatch(html,/class="tc-manual-growth"/);
   assert.equal(renderManualGrowth(before,after,delta,'floating-user',options),'');
 });
