@@ -209,7 +209,7 @@ html body:has(>main>.launch-page.active-page:not(.hidden))>main>.launch-page.act
 
 /* Festival art direction: layered mountain scenery, gilded jade plaques and
    a real, responsive UI. All controls and data remain live HTML. */
-.launch-page{
+:is(body.xianxia-theme .launch-page,.launch-page){
   --launch-gold:#f3d99b;--launch-text:#f7ecd6;--launch-muted:#c7d8ce;
   --launch-title-font:"Kaiti TC","STKaiti","DFKai-SB","Noto Serif TC","Songti TC",serif;
   --launch-frame:#c8a96b;--launch-panel:linear-gradient(120deg,#103b38f5,#0d292aeb 60%,#194441ed);
