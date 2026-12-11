@@ -214,7 +214,22 @@ test('floating level-ups belong to each confirmed weapon and cannot replay',()=>
   assert.match(html,/data-manual-xp-weapon="body-rock"[\s\S]*等級提升 <svg class="tc-level-up-mark"[\s\S]*?<\/svg> Lv\. 10/);
   assert.equal((html.match(/class="tc-level-up-mark"/g)||[]).length,2);
   assert.match(html,/M3 8L8 3L13 8M3 14L8 9L13 14/);
+  assert.equal((html.match(/class="tc-level-up-burst"/g)||[]).length,2);
+  assert.match(html,/data-manual-xp-burst="sword-wind"/);
+  assert.match(html,/data-manual-xp-burst="body-rock"/);
+  assert.equal((html.match(/class="tc-level-up-halo"/g)||[]).length,2);
+  assert.equal((html.match(/class="tc-level-up-sparks"/g)||[]).length,2);
   assert.doesNotMatch(html,/等級提升！/);
   assert.doesNotMatch(html,/class="tc-manual-growth"/);
   assert.equal(renderManualGrowth(before,after,delta,'floating-user',options),'');
+});
+
+test('ascension effects remain pointer-transparent, weapon-local and respect reduced motion',()=>{
+  const css=fs.readFileSync(path.join(__dirname,'../public/styles/tactical-manual-xp-feedback.css'),'utf8');
+  assert.match(css,/\.tc-level-up-burst\{[\s\S]*?pointer-events:none/);
+  assert.match(css,/@keyframes tc-level-halo/);
+  assert.match(css,/@keyframes tc-level-sparks/);
+  assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{[\s\S]*?\.tc-level-up-burst\{display:none!important\}/);
+  assert.match(source,/dataset\.weaponArtStation===burst\.dataset\.manualXpBurst/);
+  assert.doesNotMatch(renderManualXpToast({books:[{id:'sword-wind',name:'流風',earned:35}]},{...opts,floating:true}),/tc-level-up-burst/);
 });
