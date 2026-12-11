@@ -176,6 +176,18 @@ class Transaction {
     this.learningScope={params,signature:r.signature};
     return JSON.parse(r.signature);
   }
+  async getLearningDayPage(ids){
+    if(!this.learningScope||!Array.isArray(ids)||ids.length>100||ids.some(id=>typeof id!=='string'||!id||id.includes('/')))throw Error('Invalid learning page');
+    if(!ids.length)return [];
+    // Each IN query is bounded to the adapter's existing 30-value contract.
+    // Scoped commit guard detects missing/new rows; individual versions also
+    // guard the exact rows consumed, without unrelated collection revisions.
+    const queries=[];
+    for(let i=0;i<ids.length;i+=30)queries.push(compileQuery(this.db.collection('playerAnalyticsEvents').where('__name__','in',ids.slice(i,i+30))));
+    const rows=await this.db.gateway(queries),byId=new Map();
+    for(const result of rows)for(const row of result.results){const snap=new Snapshot(this.db.doc(row.path),row);this._read(snap);byId.set(snap.id,snap);}
+    return ids.map(id=>byId.get(id));
+  }
   _read(snap){const prev=this.reads.get(snap.ref.path);if(prev&&prev.version!==snap.version)throw conflict();this.reads.set(snap.ref.path,snap);}
   // A callback can encounter mixed-version reads before its write CAS is
   // reached. Validate rejected and read-only decisions against one SQL
