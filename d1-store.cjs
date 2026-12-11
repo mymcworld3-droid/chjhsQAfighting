@@ -42,6 +42,7 @@ function compileQuery(query) {
     [ ['worldImmortals'], "collection_path='worldImmortals'" ],
     [ ['marketListings'], "collection_path='marketListings'" ],
     [ ['playerAnalyticsDaily'], "collection_path='playerAnalyticsDaily'" ],
+    [ ['learningDaily'], "collection_path='learningDaily'" ],
     [ ['playerAnalyticsEvents'], "collection_path='playerAnalyticsEvents'" ],
     [ ['questionQualityQuestions'], "collection_path='questionQualityQuestions'" ],
     [ ['playerAnalyticsVisitors','playerAnalyticsPlayers'], "collection_path IN ('playerAnalyticsVisitors','playerAnalyticsPlayers')" ],
