@@ -1109,7 +1109,7 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
     const analyticsAllowed=await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid);
     const Evidence=require('./learning-evidence.cjs');
     const evidenceMode=raw.weaponDungeon?'weaponDungeon':raw.mode==='pve'?'trial':'duel';
-    const signedEvidence=shared&&Evidence.fresh(q,now)?await Evidence.prepareSigned(tx,db,uid,q,user,input.choice,now,{authority:true,mode:evidenceMode,analyticsAllowed}):null;
+    const signedEvidence=shared&&Evidence.issued(q,now)?await Evidence.prepareSigned(tx,db,uid,q,user,input.choice,now,{authority:true,mode:evidenceMode,analyticsAllowed}):null;
     const creditCelebration=await require('./launch-celebration-store.cjs').prepareActivity(tx,db,uid,{now,question:q.q,receipt:shared?q.id:logId,user});
     if(q.beta)q=await betaGame.finish(db,tx,uid,q,input.choice,BetaGame.binding(uid,'tactical',raw.id,raw.turn,raw.quizRound||0,member(raw,uid).answered));
     const correct=input.choice===q.answerIndex,s=Rules.answer(raw,uid,correct,now),before=member(raw,uid),after=member(s,uid);
