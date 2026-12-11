@@ -48,6 +48,15 @@ function runtime({ saved, remote = {}, supported = true, failed = false, holdDec
       sources.push(source); return source;
     }
   }
+  const media=[];
+  env.Audio=class {
+    constructor(){this.paused=true;this.playCount=0;media.push(this);}
+    async play(){this.paused=false;this.playCount++;}
+    pause(){this.paused=true;}
+    removeAttribute(key){if(key==='src')this.src='';}
+    load(){}
+  };
+  Audio.prototype.createMediaElementSource=function(element){return {element,connect(){},disconnect(){}};};
   if (supported) env.AudioContext = Audio;
   const settle = async () => { for (let i = 0; i < 15; i++) await Promise.resolve(); };
   async function advance(ms) {
@@ -60,7 +69,7 @@ function runtime({ saved, remote = {}, supported = true, failed = false, holdDec
     time = end; await settle();
   }
   const manager = createAudioManager(env);
-  return { manager, env, contexts, sources, requests, decodes, storage, advance, settle,
+  return { manager, env, contexts, sources, requests, decodes, storage, media, advance, settle,
     async ready() { await manager.unlock(); await manager.preload(); await settle(); },
     async decode() { holdDecode = false; waiting.splice(0).forEach(resolve => resolve()); await settle(); },
     emit(target, name, detail) { for (const fn of listeners.get(target + ':' + name) || []) fn({ detail }); },
@@ -192,4 +201,36 @@ test('programmatic clicks do not produce sounds and disposal releases the sole c
   r.manager.play('reward-chime'); await r.advance(30); r.manager.dispose(); await r.settle();
   assert.equal(r.manager.diagnostics().voices, 0); assert.equal(r.contexts[0].state, 'closed');
   assert.equal(r.manager.play('grand-reveal'), false);
+});
+
+test('title streams supplied background music, reveals once and ends on entry without replacing gameplay cue queue',async()=>{
+ const r=runtime();r.manager.install();r.manager.beginTitle();
+ await r.settle();assert.equal(r.media.length,0,'no autoplay before trusted gesture');
+ r.emit('window','xiuxian:user-data-ready');await r.settle();
+ r.emitEvent('document','pointerdown',{isTrusted:true,button:0});await r.settle();
+ assert.equal(r.media.length,1);assert.equal(r.media[0].src,'assets/audio/title-bgm.mp3');assert.equal(r.media[0].loop,true);assert.equal(r.media[0].paused,false);
+ assert.equal(r.manager.diagnostics().titleReveal,true);
+ await r.advance(30);assert.equal(r.manager.diagnostics().voices,0);
+ await r.manager.unlock();assert.equal(r.media.length,1);
+ r.manager.endTitle();await r.advance(250);
+ assert.equal(r.media[0].paused,true);assert.equal(r.manager.diagnostics().titleActive,false);
+ r.manager.playTitleCloud();await r.settle();
+ assert.equal(r.manager.diagnostics().titleCloud,true);assert.ok(r.requests.includes('assets/audio/title-cloud.mp3'));
+ r.manager.stopTitleCloud(.18);await r.advance(250);
+ assert.equal(r.manager.diagnostics().titleCloud,false);
+ assert.equal(r.manager.play('answer-correct'),true);await r.advance(30);assert.equal(r.manager.diagnostics().active,'answer-correct');
+});
+test('hidden or muted title stops all scene audio; the next trusted gesture may resume music without replaying reveal',async()=>{
+ const r=runtime();r.manager.install();r.manager.beginTitle();r.emit('window','xiuxian:user-data-ready');await r.ready();
+ assert.equal(r.media.length,1);assert.equal(r.manager.diagnostics().titleReveal,true);
+ r.env.document.hidden=true;r.emit('document','visibilitychange');await r.settle();
+ assert.equal(r.media[0].paused,true);assert.equal(r.manager.diagnostics().titleReveal,false);
+ r.env.document.hidden=false;await r.manager.unlock();await r.settle();
+ assert.equal(r.media.length,2);assert.equal(r.manager.diagnostics().titleReveal,false);
+ r.manager.setPreferences({enabled:false});assert.equal(r.media[1].paused,true);
+ r.manager.endTitle();r.manager.setPreferences({enabled:true});await r.manager.unlock();assert.equal(r.media.length,2);
+});
+test('a slow cloud decode cannot start a sound after the curtain has already been removed',async()=>{
+ const r=runtime({holdDecode:true});await r.manager.unlock();r.manager.playTitleCloud();r.manager.stopTitleCloud();await r.decode();
+ assert.equal(r.manager.diagnostics().titleCloud,false);
 });
