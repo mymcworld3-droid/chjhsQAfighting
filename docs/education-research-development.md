@@ -154,3 +154,17 @@ d1-usage.cjs process-local bounded counters；不寫 D1、不保留 SQL、bindin
 - tests/learning-evidence.test.cjs：真實 HMAC 驗證、改題/跨帳號、過期、SQLite concurrent/replay、管理員與刪除 fence、不改獎勵、共享題升格及小群組；既有 Beta stage21/22 測試追加 terminal/replay/hint/skip/清除對帳。
 - scripts/baseline-education-d1.cjs：保留第一階段四個 workload（共46次、93批、860 SQL、8 SQLite changes 基準），新增一次新簽章與20次重送，要求1筆證據、重送零 SQLite 變更。Cloudflare meta 缺失維持 null；不得把 SQLite 變更當正式計費。
 - 尚無正式 D1、全玩家收據或研究同意資料；完整第二階段驗收尚待 CI、跨玩法對帳、正式環境隔離驗證。未合併 main、未部署 Render、未操作正式資料。
+
+
+### 第二階段 CI 複核（2026-12-11）
+受測提交 0f6d6a30621a5dcce1f6bf26687a6588735e3135。Education research D1 baseline 150/150 通過（run 48716133540）；Cultivation regression、weapon dungeon preload Chromium/WebKit、realm guidance 皆通過。切磋 browser run 48716133532 查核時仍進行中。第一階段九項回歸失敗已排除。隔離四項原基準仍為93批、860 SQL、8 SQLite changes；簽章首次作答4批、9 SQL、5 SQLite changes，重送20次60批、60 SQL、0 changes，仍只有一份證據。正式 D1 列數未知。第二階段未完成一般問道權威結算、跨庫團本 outbox、洞天與舊題庫等覆蓋，不停用舊事件。
+
+## 11. 第三階段：分級保存與每日聚合（隔離候選）
+- learning-daily-aggregation.cjs：只供內部隔離驗證，無 HTTP route、無排程、自動執行或管理報表接入；預設 enabled=false。使用既有 D1 A repository，僅接受過去89日內已結束的台灣日期。現有 90 日原始事件 TTL 不變。無法證明完整歷史，coverage=observed-retained-source-only；不能推論正式學生全量。
+- learningDaily 每位 owner/day 一個有界文件（schemaVersion、uid、day、status、cursor、sourceVersion、qualityVersion、scanned、counters、coverage、updatedAt）。每批最多100筆，預設50，掃描原始 event ID 排序；交易同時讀取來源與品質集合 revision、owner、deletion fence，原子提交計數及 cursor。重啟從 durable checkpoint 繼續，相同版本完成後重跑不寫入；若來源或品質 revision 改變，從頭重算而非加總到舊結果。因目前使用全集合 revision，其他帳號的寫入也會失效，高流量可能頻繁重啟，須在下一階段改細粒度 dirty-day/outbox 或封存契約後才允許正式排程。
+- 不將 verified_submission 混進 verified_answer；各自保存 observed/correct、notFlagged/notFlaggedCorrect、confirmedInvalid、unresolved、missingQuality、unknownMetadata、固定難度/玩法/輔助分桶；客戶端自報僅 ignored，不重算作答。notFlagged 表示未被目前品質資料標記，不代表人工審核有效。未解決 Beta 品質修正及缺少 hash 不計入 notFlagged。尚未建長期首次或精確知識點聚合，不儲存題幹、答案、完整對話、題目 hash 清單。原始 canonical receipt 仍是唯一來源。
+- migration 0007_learning_daily.sql：窄索引 uid/day/id，支援 owner 清除；只在 CI SQLite 套用，未執行正式 migration。現有 source uid/day 索引沿用。既有 analytics-privacy.purgeOwnerBatch 增列 learningDaily，原 fence 阻止刪除中／已刪除帳號重建；通用 browser API 仍拒絕 learningDaily（包括 admin）。隔離備份模擬驗證保留較新 fence 可阻止重建；真正備份復原須先重放 fence 並清掉已恢復的私有原始資料、完成對帳，才可開放。尚無正式備份/restore 授權或演練。
+- RETENTION/retentionDecision 僅提出分類審核結果：操作7日、錯誤14日、營運聚合180日、可信作答90日、每日摘要365日。未核准或未對帳不得列為到期候選；權威/研究/fence 保護，不觸發實際清除，不變更目前 TTL。舊原始證據在現行90日清理前若未完成可驗證封存，不能宣稱365日歷史可重建。第三階段正式啟用前需設計封存、品質後續更正、政策授權、停止/回滾與來源逐日對帳。
+- 修正第一階段實際 D1Store 建立 ReadBatcher 時未轉交 features options 的缺口；加入真實 adapter 跨功能合併測試（shared-read 只計一次）。
+- tests/learning-daily-aggregation.test.cjs：分頁／重啟、重跑、來源升格、品質更正、owner 刪除與隔離、較新 fence 防重建、保存政策、真實 read-batch 功能歸因。scripts/baseline-learning-daily.cjs：120 筆隔離樣本的原始查詢、三頁建置、重跑、直接讀摘要（僅 fixture，非正式 freshness 安全報表）、品質修正重建，紀錄 SQL/批次/SQLite 變更；無 Cloudflare meta 則 null。既有第二階段 workload 與測試保留。
+- 本階段尚未啟用正式聚合、清理、研究授權、匯出；須完成 CI 與成本量測後才簽核隔離候選。正式跨玩法收據覆蓋、權限及保留政策、Cloudflare D1 實測、高流量細粒度 checkpoint 與封存仍為發布阻擋事項。未修改遊戲平衡、未合併 main、未部署 Render。
