@@ -72,6 +72,21 @@ async function step(db,uid,day,{now=Date.now(),pageSize=50,enabled=false}={}){
   return {status,scanned,restarted:!!prior&&!same};
  }));
 }
+// A readiness check is not an archive and never authorizes expiry. A durable
+// archive with correction provenance and an approved retention policy is
+// deliberately a separate release gate; the current summary alone is insufficient.
+async function verifyForArchive(db,uid,day,{now=Date.now(),enabled=false}={}){
+ if(enabled!==true)throw Error('Archive verification is not enabled');
+ validate(db,uid,day,now,50);
+ return U.withUsage('learning',()=>db.runTransaction(async tx=>{
+  const [user,fence,row]=await Promise.all([tx.get(db.doc('users/'+uid)),tx.get(fenceRef(db,uid)),tx.get(ref(db,uid,day))]);
+  if(!user.exists||fence.exists||user.data()?.isAdmin===true||user.data()?.isTestAccount===true)return {status:'blocked',deletionAuthorized:false};
+  const prior=row.data(),scope=await tx.getLearningDayScope(uid,day);
+  const current=prior?.uid===uid&&prior?.day===day&&prior?.status==='complete'&&prior.fingerprint===digest(scope)&&prior.scanned===scope.length;
+  await tx.assertReadVersions();
+  return {status:current?'reconciled-not-archived':'rebuild-required',deletionAuthorized:false};
+ }));
+}
 // Policy proposal only. No deletion routine or change to the existing 90-day TTL.
 // Research consent cannot be inferred from normal use or administrator status.
 const RETENTION=Object.freeze({operationDays:7,errorDays:14,operationalAggregateDays:180,answerDays:90,dailyDays:365});
@@ -83,4 +98,4 @@ function retentionDecision(kind,{ageDays,approved=false,sourceReconciled=false,a
  if(!approved||!sourceReconciled)return 'hold-unverified';
  return 'eligible-for-review'; // Never permission to execute a delete.
 }
-module.exports={step,ref,RETENTION,retentionDecision};
+module.exports={step,ref,verifyForArchive,RETENTION,retentionDecision};
