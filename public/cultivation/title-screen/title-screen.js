@@ -124,7 +124,7 @@ export function mountTitleScreen({ user, onEnter, onSignOut, getAnnouncement, ve
       audioToggle.disabled = volume.disabled = !audio;
       motionToggle.checked = reduced || media.matches;
       motionToggle.disabled = media.matches;
-      audioToggle.onchange = () => audio.setPreferences({ enabled: audioToggle.checked });
+      audioToggle.onchange = () => {audio.setPreferences({ enabled: audioToggle.checked });if(audioToggle.checked)void audio.unlock();};
       volume.oninput = () => audio.setPreferences({ volume: Number(volume.value) / 100 });
       motionToggle.onchange = () => {
         reduced = motionToggle.checked;
@@ -152,6 +152,7 @@ export function mountTitleScreen({ user, onEnter, onSignOut, getAnnouncement, ve
 
   madeInert.forEach(element => { element.inert = true; });
   document.body.append(screen);
+  window.QAGameAudio?.beginTitle?.();
   screen.addEventListener('error', event => {
     if (event.target.tagName === 'IMG') event.target.hidden = true;
   }, { capture: true, signal });
@@ -162,6 +163,7 @@ export function mountTitleScreen({ user, onEnter, onSignOut, getAnnouncement, ve
     enter.disabled = true;
     menu.inert = true;
     screen.setAttribute('aria-busy', 'true');
+    window.QAGameAudio?.endTitle?.();
     void window.QAGameAudio?.unlock();
     gotoTimer = setTimeout(onEnter, reduced || media.matches ? 0 : 220);
   }, { signal });
@@ -204,6 +206,7 @@ export function mountTitleScreen({ user, onEnter, onSignOut, getAnnouncement, ve
 
   return {
     destroy() {
+      window.QAGameAudio?.endTitle?.();
       clearTimeout(gotoTimer);
       resetParallax();
       controller.abort();
