@@ -94,14 +94,29 @@ export function trackManualXpFloats(host){
       const artRect=art?.getBoundingClientRect();
       const rect=artRect?.width&&artRect?.height?artRect:station?.getBoundingClientRect();
       row.classList.toggle('is-unanchored',!rect);
+      const burst=row.querySelector('.tc-level-up-burst');
+      if(burst){
+        burst.hidden=!rect;
+        if(rect){
+          // Counter the floating label's displacement so the burst stays near
+          // its own weapon, including when two weapons gain EXP together.
+          burst.style.setProperty('--burst-size',Math.max(32,Math.min(72,Math.max(rect.width,rect.height)+12))+'px');
+        }
+      }
       const size={width:row.offsetWidth,height:row.offsetHeight};
       const key=rect?id:'fallback';
       const offset=offsets.get(key)||0;
       const x=rect?rect.left+rect.width/2-frame.left:frame.width-85;
       const y=rect?rect.top-frame.top-8:frame.height-110;
       // Reserve the text width and height so small portrait screens never clip it.
-      row.style.left=Math.max(size.width/2+4,Math.min(frame.width-size.width/2-4,x))+'px';
-      row.style.top=Math.max(size.height+10,y-offset)+'px';
+      const labelX=Math.max(size.width/2+4,Math.min(frame.width-size.width/2-4,x));
+      const labelY=Math.max(size.height+10,y-offset);
+      row.style.left=labelX+'px';
+      row.style.top=labelY+'px';
+      if(burst&&rect){
+        burst.style.left=(size.width/2+x-labelX)+'px';
+        burst.style.top=(size.height+rect.top+rect.height/2-frame.top-labelY)+'px';
+      }
       offsets.set(key,offset+size.height+6);
     }
     requestAnimationFrame(tick);
@@ -194,7 +209,7 @@ export function renderManualGrowth(before,after,earnings,uid,{esc,floating=false
     for(const s of unlocks)seen.skills.add(s.id);
     shownGrowth.set(key,seen);
     if(floating){
-      rows.push(`<div class="tc-manual-xp-float tc-manual-xp-float--growth" data-manual-xp-weapon="${escape(book.id)}" aria-label="${escape(book.name)}"><small class="tc-manual-xp-fallback-name">${escape(book.name)}</small>${levelUp?`<b class="tc-level-up-label">等級提升 <svg class="tc-level-up-mark" viewBox="0 0 16 18" width="16" height="18" fill="none" aria-hidden="true" focusable="false"><path d="M3 8L8 3L13 8M3 14L8 9L13 14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Lv. ${book.level}</b>`:''}${unlocks.map(skill=>`<small>領悟 · ${escape(skill.name)}</small>`).join('')}</div>`);
+      rows.push(`<div class="tc-manual-xp-float tc-manual-xp-float--growth" data-manual-xp-weapon="${escape(book.id)}" aria-label="${escape(book.name)}"><small class="tc-manual-xp-fallback-name">${escape(book.name)}</small>${levelUp?`<span class="tc-level-up-burst" aria-hidden="true"><span class="tc-level-up-halo"></span><span class="tc-level-up-core"></span><svg class="tc-level-up-sparks" viewBox="0 0 100 100" fill="none" focusable="false"><path d="M50 6v13M50 81v13M6 50h13M81 50h13M19 19l9 9M72 72l9 9M19 81l9-9M72 28l9-9" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M35 12l1 5m29 66 1 5M12 65l5-1m66-29 5-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b class="tc-level-up-label">等級提升 <svg class="tc-level-up-mark" viewBox="0 0 16 18" width="16" height="18" fill="none" aria-hidden="true" focusable="false"><path d="M3 8L8 3L13 8M3 14L8 9L13 14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> Lv. ${book.level}</b>`:''}${unlocks.map(skill=>`<small>領悟 · ${escape(skill.name)}</small>`).join('')}</div>`);
       continue;
     }
     rows.push(`<div class="tc-manual-growth-row"><strong>${escape(book.name)}</strong>${levelUp?`<span>Lv. ${previous.level} → ${book.level}</span>`:''}${unlocks.map(s=>`<small>第${s.levelRequired===5?'二':'三'}招領悟 · ${escape(s.name)}</small>`).join('')}</div>`);
