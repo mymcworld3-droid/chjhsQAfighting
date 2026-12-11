@@ -35,7 +35,7 @@ function metadata(q,user,now){
     }
     const normalized=typeof q.q==='string'?q.q.normalize('NFKC').replace(/\s+/g,'').toLowerCase().slice(0,4000):'';
     let qualityHash=null;try{qualityHash=require('./question-quality-analytics.cjs').questionKey(q.q);}catch(_){}
-    return {version:1,qualityHash,subject:subject||null,grade,publisher,chapter,concept,conceptId,conceptRegistryRevision:conceptId?C.revision:null,points:K.labels(q,subject).slice(0,8).map(x=>x.name),
+    return {version:1,qualityHash,subject:subject||null,grade,publisher,chapter,concept,conceptId,conceptRegistryRevision:conceptId?require('./concept-registry/index.json').revision:null,points:K.labels(q,subject).slice(0,8).map(x=>x.name),
       form:forms.includes(meta.question_form)?meta.question_form:null,difficulty:difficulty(q.difficulty||q.adaptive?.difficulty),...(q.beta?{betaEvidence:true,qualityStatus:'beta-correction-unreconciled'}:{}),
       questionHash:normalized?digest(normalized):null,elapsedMs:Number.isSafeInteger(q.createdAtMs)&&q.createdAtMs>0?validMs(now-q.createdAtMs):null};
   }catch(_){return null;}
