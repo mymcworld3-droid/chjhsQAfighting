@@ -69,7 +69,7 @@ function summarize(rows,{invalidHashes=new Set(),from,to,coverage='observed-hist
  if(!validDay(from)||!validDay(to)||from>to||!Array.isArray(rows)||rows.length>20000)throw Error('Invalid or oversized mastery history');
  const unique=new Map();
  for(const row of rows){
-  if(!row||!hashOk(row.key)||!Number.isSafeInteger(row.version)||row.version<1||!validDay(row.day)||row.day>to||!Number.isSafeInteger(row.at)||dayOf(row.at)!==row.day||!['settled','signed'].includes(row.authority)||typeof row.correct!=='boolean')throw Error('Invalid projected learning row');
+  if(!row||!hashOk(row.key)||!Number.isSafeInteger(row.version)||row.version<1||!validDay(row.day)||row.day>to||!Number.isSafeInteger(row.at)||dayOf(row.at)!==row.day||!['settled','signed'].includes(row.authority)||typeof row.correct!=='boolean'||!difficultyKeys.includes(row.difficulty)||!helpKeys.includes(row.assistance)||!(row.question===null||hashOk(row.question))||!(row.quality===null||hashOk(row.quality))||typeof row.unresolved!=='boolean'||typeof row.reviewed!=='boolean'||!(row.conceptId===null||typeof row.conceptId==='string'&&row.conceptId.length<=128)||![null,'registry-id','unique-name'].includes(row.mapping))throw Error('Invalid projected learning row');
   const prior=unique.get(row.key);
   if(!prior||row.version>prior.version)unique.set(row.key,row);
   else if(row.version===prior.version&&JSON.stringify(row)!==JSON.stringify(prior))throw Error('Conflicting canonical receipt version');
@@ -92,13 +92,14 @@ function summarize(rows,{invalidHashes=new Set(),from,to,coverage='observed-hist
    if(exposure==='ambiguousOrder'){excluded.ambiguousFirst++;continue;}
    const concept=C.concept(r.conceptId);
    if(!concept){excluded.unknownConcept++;continue;}
-   const k=JSON.stringify([r.conceptId,r.difficulty]),group=groups.get(k)||{conceptId:r.conceptId,name:concept.name,difficulty:r.difficulty,registryReviewed:concept.status==='scope-reviewed',first:cell(),repeat:cell(),assistance:Object.fromEntries(helpKeys.map(x=>[x,cell()])),daily:new Map(),eligible:cell()};
+   const k=JSON.stringify([r.conceptId,r.difficulty]),group=groups.get(k)||{conceptId:r.conceptId,name:concept.name,difficulty:r.difficulty,registryReviewed:concept.status==='scope-reviewed',first:cell(),repeat:cell(),assistance:Object.fromEntries(helpKeys.map(x=>[x,cell()])),mapping:{'registry-id':cell(),'unique-name':cell()},daily:new Map(),eligible:cell()};
    const daily=group.daily.get(r.day)||{day:r.day,first:cell(),repeat:cell(),eligible:cell(),assistance:Object.fromEntries(helpKeys.map(x=>[x,cell()]))};
    const kind=exposure==='firstObserved'?'first':'repeat',help=helpKeys.includes(r.assistance)?r.assistance:'unknown';
    for(const x of [group,daily]){plus(x[kind],r.correct);plus(x.assistance[help],r.correct);}
    // No-observed-hint is a proxy, not proof of independent student effort.
    // Unreviewed registry mappings and unknown difficulty are descriptive only.
    if(kind==='first'&&help==='no-observed-hint'&&r.difficulty!=='unknown'&&group.registryReviewed&&r.reviewed){plus(group.eligible,r.correct);plus(daily.eligible,r.correct);}
+   if(group.mapping[r.mapping])plus(group.mapping[r.mapping],r.correct);
    group.daily.set(r.day,daily);groups.set(k,group);
   }
   for(let j=i;j<end;j++)if(ordered[j].question)seen.add(ordered[j].question);
