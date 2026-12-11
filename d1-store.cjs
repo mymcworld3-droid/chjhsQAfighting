@@ -43,6 +43,7 @@ function compileQuery(query) {
     [ ['marketListings'], "collection_path='marketListings'" ],
     [ ['playerAnalyticsDaily'], "collection_path='playerAnalyticsDaily'" ],
     [ ['learningDaily'], "collection_path='learningDaily'" ],
+    [ ['learningEvidence'], "collection_path='learningEvidence'" ],
     [ ['playerAnalyticsEvents'], "collection_path='playerAnalyticsEvents'" ],
     [ ['questionQualityQuestions'], "collection_path='questionQualityQuestions'" ],
     [ ['playerAnalyticsVisitors','playerAnalyticsPlayers'], "collection_path IN ('playerAnalyticsVisitors','playerAnalyticsPlayers')" ],
