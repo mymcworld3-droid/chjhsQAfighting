@@ -95,6 +95,10 @@ function generationHarness(candidates) {
     quizSparePool:{key:()=>'',take:()=>null,markServed(){},offer(){}},
     aiRouter:{async generateJSON(prompt,options){
       prompts.push(prompt);
+      if(options.task==='quiz-review'){
+        const data={approved:true,validIndices:[0],excluded:false,reason:'獨立確認'};
+        options.validate(data);return {data,provider:'test',model:'review'};
+      }
       const task=JSON.parse(prompt.split('\n').find(line=>line.startsWith('任務規格 JSON：')).slice('任務規格 JSON：'.length));
       const candidate=candidates[Math.min(calls++,candidates.length-1)];
       const data={...candidate,question_form:candidate.question_form||task.question_form,
@@ -152,4 +156,15 @@ test('combat history transaction counts a tagged answer once and leaves old unta
   assert.equal(rows.get('exam_logs/duel_u_round1').subTopic,'七上第三章');
   await context.save('duel_u_round2',{subject:'數學',subTopic:'方程與不等式',isCorrect:false});
   assert.equal(rows.get('users/u').stats.knowledgePointMapV1.數學['math-3'].total,1);
+});
+
+test('knowledge king changes the topic to encyclopedia knowledge and always reviews',async()=>{
+ const candidate={q:'圓周率 π 表示圓的哪兩個量之比？',correct:'周長與直徑',wrong:['周長與半徑','面積與直徑','半徑與直徑'],exp:'圓周率是圓周長除以直徑的比值。',subject:'數學',knowledge_points:[{subject:'數學',id:'math-5',name:'幾何與向量'}]};
+ const h=generationHarness([candidate]);
+ const result=await h.invoke({subject:'數學',difficulty:'medium',knowledgeKing:true});
+ const q=JSON.parse(result.body.text);
+ assert.equal(q.sub_topic,'百科知識：數學趣聞與生活數感');
+ assert.match(h.prompts[0],/百科知識競答/);
+ assert.ok(h.prompts.some(p=>p.includes('獨立題庫審核員')&&p.includes('若不是百科知識競答')));
+ assert.equal(result.body.reviewStatus,undefined);
 });
