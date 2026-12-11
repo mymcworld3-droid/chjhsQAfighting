@@ -734,8 +734,8 @@ async function perform(action, value) {
 
 function creditSolo(quiz, choice) {
   const uid = getMainUser()?.uid;
-  if (preview || adminAccount() || !uid || state?.phase!=='earning' || !quiz?.data || !(quiz.soloProof || quiz.bankQuestionId)) return;
-  const input={question:quiz.data.q,options:quiz.data.opts,proof:quiz.soloProof,bankId:quiz.bankQuestionId,drawId:quiz.soloDrawId||crypto.randomUUID(),choice};
+  if (preview || adminAccount() || !uid || !quiz?.data || !(quiz.soloProof || (state?.phase==='earning' && quiz.bankQuestionId))) return;
+  const input={question:quiz.data.q,options:quiz.data.opts,proof:quiz.soloProof,bankId:quiz.bankQuestionId,drawId:quiz.soloDrawId|| (quiz.soloDrawId=crypto.randomUUID()),choice};
   soloQueue=soloQueue.then(async()=>{
     if (getMainUser()?.uid!==uid) return;
     try { await api('solo',input); }
