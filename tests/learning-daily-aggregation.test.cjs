@@ -119,3 +119,17 @@ test('scope guard rejects a concurrent relevant update before committing the sum
   assert.equal((await db.doc('learningDaily/guard-fixture').get()).data().n,2);
  }finally{sql.close();}
 });
+
+test('archive readiness never authorizes deletion and becomes stale on relevant corrections',async()=>{
+ const {db,sql}=setup();try{
+  await db.doc('users/'+uid).set({uid});await write(db,'1',event());
+  assert.equal((await A.verifyForArchive(db,uid,day,opts)).status,'rebuild-required');
+  await finish(db);
+  assert.deepEqual(await A.verifyForArchive(db,uid,day,opts),{status:'reconciled-not-archived',deletionAuthorized:false});
+  await db.doc('questionQualityQuestions/'+hash).set({confirmed:true});
+  assert.equal((await A.verifyForArchive(db,uid,day,opts)).status,'rebuild-required');
+  await P.fenceRef(db,uid).set({blocked:true,complete:false,version:1});
+  assert.equal((await A.verifyForArchive(db,uid,day,opts)).status,'blocked');
+  assert((await db.doc('playerAnalyticsEvents/1').get()).exists);
+ }finally{sql.close();}
+});
