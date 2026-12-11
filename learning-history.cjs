@@ -54,7 +54,7 @@ async function profile(db,uid,{historyFrom,from,to,now=Date.now(),enabled=false,
   const [user,fence]=await Promise.all([tx.get(db.doc('users/'+uid)),tx.get(fenceRef(db,uid))]);
   if(blocked(user,fence))return {status:'blocked'};
   const liveFrom=historyFrom>boundary?historyFrom:boundary;
-  const live=liveFrom<=to?await tx.get(db.collection(SOURCE).where('uid','==',uid).where('day','>=',liveFrom).where('day','<=',to).where('type','in',(followup?['verified_answer','verified_submission','learning_helper']:['verified_answer','verified_submission'])).limit(10001)):null;
+  const live=liveFrom<=to?await tx.get(db.collection(SOURCE).where('uid','==',uid).where('day','>=',liveFrom).where('day','<=',to).where('type','in',['verified_answer','verified_submission','learning_helper']).limit(10001)):null;
   if(live&&live.size>10000)throw Error('History exceeds bounded read; partition required');
   const rows=[],helpers=[];let rejected=0;
   for(const d of live?.docs||[]){const e=d.data();if(e.uid!==uid||e.day<liveFrom||e.day>to)throw Error('Learning history owner mismatch');const p=M.project(d.id,d.version,e),h=Helper.project(d.id,d.version,e);if(p)rows.push(p);else if(h)helpers.push(h);else rejected++;}
@@ -65,7 +65,7 @@ async function profile(db,uid,{historyFrom,from,to,now=Date.now(),enabled=false,
    if(archives.size>=366)throw Error('Archive range exceeds bound');
    for(const d of archives.docs){
     const a=d.data();if(a.uid!==uid||a.day<historyFrom||a.day>last||a.schemaVersion!==1||a.registryRevision!==M.registryRevision||!Array.isArray(a.rows)||a.rows.length>2000||a.sourceCount!==a.rows.length+(a.helpers?.length||0)+a.rejected||a.rows.some(r=>r.day!==a.day))throw Error('Archive schema or registry mismatch');
-    rows.push(...a.rows);if(followup&&Array.isArray(a.helpers))helpers.push(...a.helpers);rejected+=a.rejected;archiveDays.push(a.day);
+    rows.push(...a.rows);if(Array.isArray(a.helpers))helpers.push(...a.helpers);rejected+=a.rejected;archiveDays.push(a.day);
     if(rows.length+helpers.length>20000)throw Error('History exceeds bounded model');
    }
   }
@@ -76,7 +76,7 @@ async function profile(db,uid,{historyFrom,from,to,now=Date.now(),enabled=false,
    const q=await tx.get(db.collection(QUALITY).where('__name__','in',keys.slice(i,i+30)));
    for(const d of q.docs)if(d.data()?.confirmed===true)invalid.add(d.id);
   }
-  const result=M.summarize(rows,{invalidHashes:invalid,from,to,coverage:archiveDays.length?'retained-source-plus-staged-archive-incomplete-history':'observed-retained-source-only'});
+  const result=M.summarize(rows,{invalidHashes:invalid,helperExposures:helpers,from,to,coverage:archiveDays.length?'retained-source-plus-staged-archive-incomplete-history':'observed-retained-source-only'});
   await tx.assertReadVersions();
   return {status:'observed',historyFrom,archiveDays:archiveDays.sort(),rejected,...result,...(followup?{followup:Followup.summarize(rows,{helpers,invalidHashes:invalid,from,to})}:{})};
  }));
