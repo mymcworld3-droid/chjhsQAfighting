@@ -3410,8 +3410,7 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
 
     const timeTaken = (Date.now() - (window.quizStartTime || Date.now())) / 1000;
     const isCorrect = userIdx === correctIdx;
-    if (!settlement && quiz?.mode !== 'trial-tower' && userIdx >= 0)
-        window.QALaunchCelebration?.creditSolo(quiz, userIdx);
+    const festivalSubmissionQueued=!settlement&&quiz?.mode!=='trial-tower'&&userIdx>=0&&window.QALaunchCelebration?.creditSolo(quiz,userIdx)===true;
     const adaptiveRows = settlement ? [] : window.QAAdaptiveLearning?.answer(quiz, isCorrect, userIdx < 0) || [];
     if (quiz?.mode!=='trial-tower' && !extendedPracticeState.active && !quiz?.adaptive) void fillBuffer();
     globalThis.QAGameAudio?.answer(isCorrect, 'solo:' + (window.quizStartTime || '') + ':' + (quiz?.id || questionText));
@@ -3752,6 +3751,7 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
     }
 
     if (answerSaved && userIdx >= 0) {
+        if(!festivalSubmissionQueued&&quiz?.mode!=='trial-tower'&&auth.currentUser?.uid===answerUser.uid)window.QALaunchCelebration?.creditSolo(quiz,userIdx,{evidenceOnly:true});
         const eventId = quiz ? (quiz.analyticsAnswerEventId ||= window.newPlayerAnalyticsEventId?.()) : window.newPlayerAnalyticsEventId?.();
         void window.trackPlayerAnalytics?.('answer_completed', { mode: 'solo', eventId });
         if(quiz?.sourceMode==='focused'&&quiz.mode!=='trial-tower')recordQualityAnswer('focused',eventId||(quiz.surveyAnswerId ||= crypto.randomUUID()),answerUser.uid);
