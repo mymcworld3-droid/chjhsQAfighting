@@ -29,6 +29,6 @@ function betaMetadata(q,scope,user,now,hintCount){
  const part=scope.editor??scope.bundle?.parts?.find(p=>q.conceptIds.every(id=>p.selectedIds?.includes(id)));
  const L=require('./learning-analytics.cjs');
  const data=L.metadata({q:q.stem,subject:part?.selection?.subject,level:part?.selection?.grade,difficulty:q.difficulty<=2?'easy':q.difficulty===3?'medium':'hard'},user,now);
- return data?{...data,conceptIds:q.conceptIds.slice(0,100),questionId:q.questionId,questionRevision:q.revision,qualityStatus:'beta-correction-unreconciled',hintObserved:hintCount>0}:null;
+ return {...(data||{version:1}),betaEvidence:true,conceptIds:q.conceptIds.slice(0,100),questionId:q.questionId,questionRevision:q.revision,qualityStatus:'beta-correction-unreconciled',hintObserved:hintCount>0};
 }
 module.exports={issued,fresh,allowed,provenance,prepareSigned,betaMetadata};
