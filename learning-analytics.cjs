@@ -15,6 +15,8 @@ const validMs=x=>Number.isSafeInteger(x)&&x>=0&&x<=3600000?x:null;
 // Only canonical curriculum labels, never custom scope text, options or answers.
 function metadata(q,user,now){
   try{
+    // Only the server-side Beta game bridge sets this on a verified question.
+    if(q.beta&&q.serverLearningEvidence?.betaEvidence===true)return q.serverLearningEvidence;
     const subject=K.subject(q.subject),grade=grades.has(q.level)?q.level:grades.has(user?.profile?.educationLevel)?user.profile.educationLevel:null;
     const meta=q.meta||q,topic=String(q.learningTopic||q.topic||'');
     let publisher=null,chapter=null,concept=null;
@@ -34,7 +36,7 @@ function metadata(q,user,now){
     const normalized=typeof q.q==='string'?q.q.normalize('NFKC').replace(/\s+/g,'').toLowerCase().slice(0,4000):'';
     let qualityHash=null;try{qualityHash=require('./question-quality-analytics.cjs').questionKey(q.q);}catch(_){}
     return {version:1,qualityHash,subject:subject||null,grade,publisher,chapter,concept,points:K.labels(q,subject).slice(0,8).map(x=>x.name),
-      form:forms.includes(meta.question_form)?meta.question_form:null,difficulty:difficulty(q.difficulty||q.adaptive?.difficulty),
+      form:forms.includes(meta.question_form)?meta.question_form:null,difficulty:difficulty(q.difficulty||q.adaptive?.difficulty),...(q.beta?{betaEvidence:true,qualityStatus:'beta-correction-unreconciled'}:{}),
       questionHash:normalized?digest(normalized):null,elapsedMs:Number.isSafeInteger(q.createdAtMs)&&q.createdAtMs>0?validMs(now-q.createdAtMs):null};
   }catch(_){return null;}
 }
