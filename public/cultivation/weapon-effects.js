@@ -432,7 +432,7 @@
     for(const p of cells)ctx.rect(v.ox+p.x*v.cell,v.oy+p.y*v.cell,v.cell,v.cell);
     ctx.clip();
   }
-  const TIME_SCAR_MS=Object.freeze({'time-slash':1800,'time-double':2200,'time-union':2600,'qingyun-cut-cloud':700,'qingyun-return-wind':1000,'qingyun-open-sky':3200});
+  const TIME_SCAR_MS=Object.freeze({'time-slash':1800,'time-double':2200,'time-union':2600,'qingyun-cut-cloud':700,'qingyun-return-wind':1000,'qingyun-open-sky':4000});
   // Temporal rays are exact center-to-center straight blades, not the
   // staircase formed by the discrete hit cells. Clip to authoritative tiles.
   function timeRay(ctx,ray,v,q,alpha,echo,scar=false,reduced=false){
@@ -512,7 +512,7 @@
       const first=points[0],last=points.reduce((best,p)=>Math.hypot(p.x-first.x,p.y-first.y)>Math.hypot(best.x-first.x,best.y-first.y)?p:best,first);
       const length=Math.hypot(last.x-first.x,last.y-first.y);if(length<1)return true;
       const nx=-(last.y-first.y)/length,ny=(last.x-first.x)/length,ultimate=residue.skill==='qingyun-open-sky';
-      const age=residue.age/residue.lifetime,scale=ultimate?1:.65;
+      const age=residue.age/residue.lifetime,scale=ultimate?1.35:.85;
       ctx.save();try{
         clipTiles(ctx,v,[residue.origin,...residue.cells]);ctx.lineCap='round';
         for(const [ink,width,alpha] of [['#194e51',.48,.5],['#50b5a2',.29,.65],['#e8ca82',.12,.9],['#fffae1',.037,.98]]){
