@@ -373,7 +373,11 @@ function festivalActivities(view){
   ].map(item=>({...item,complete:item.complete??item.value>=item.max}));
 }
 function festivalMotion(){
-  return '<span class="launch-festival-atmosphere" aria-hidden="true"><i class="launch-festival-mist"></i>'+Array.from({length:8},(_,i)=>`<i class="launch-festival-mote" style="--mote-x:${12+i*10}%;--mote-y:${28+(i*17)%55}%;--mote-delay:-${i*1.7}s;--mote-duration:${7+i%4*2}s"></i>`).join('')+'</span>';
+  const motes=Array.from({length:9},(_,i)=>`<i class="launch-festival-mote" style="--mote-x:${18+i*9}%;--mote-y:${32+(i*19)%58}%;--mote-size:${3+i%3}px;--mote-delay:${-i*1.2}s;--mote-duration:${5+i%4}s"></i>`).join('');
+  return `<span class="launch-festival-atmosphere" aria-hidden="true">
+    <i class="launch-festival-mist"></i>${motes}
+    <span class="launch-festival-lanterns"><i class="launch-festival-lantern"></i><i class="launch-festival-lantern"></i><i class="launch-festival-lantern"></i></span>
+  </span>`;
 }
 function stopFestivalClock(){if(festivalClock!==null)clearInterval(festivalClock);festivalClock=null;}
 function startFestivalClock(){
@@ -551,7 +555,7 @@ function renderAnnouncement(view) {
     : inactive ? '正式開放後，即可累積開山令印並兌換限定獎勵。'
     : '目前尚未確認活動狀態，請重新確認。';
   root.innerHTML = header('青雲慶典','home',view || {},false) +
-    `<div class="launch-hero"><h3>${heading}</h3><p>${detail}</p><p>青雲初啟・萬道爭鳴</p></div>
+    `<div class="launch-hero">${festivalMotion()}<div class="launch-hero-copy"><h3>${heading}</h3><p>${detail}</p><p>青雲初啟・萬道爭鳴</p></div></div>
     <div class="launch-content"><h3>開山寶閣珍品</h3>
       <p>化神武器青雲開山劍、三款武器外觀、限定頭像框及紀念收藏。</p>
       <figure class="launch-community-scene">${asset('promo-collection.webp','','慶典限定收藏介紹')}</figure>

@@ -36,7 +36,7 @@ body.xianxia-theme::before {
   filter: saturate(.55) brightness(.8) !important;
 }
 body.xianxia-theme main,
-body.xianxia-theme .page-section { background-image: none !important; }
+body.xianxia-theme .page-section:not(.launch-page) { background-image: none !important; }
 
 body.xianxia-theme > header,
 body.xianxia-theme .glass-strip,

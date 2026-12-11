@@ -111,6 +111,13 @@ async function main(){
       await entry.click();
       const center=frame.locator('#page-launch-celebration.active-page');
       await center.locator('.launch-overview').waitFor({timeout:30000});
+      assert.ok(await center.evaluate((el,hero)=>getComputedStyle(el).backgroundImage.includes(hero),hero));
+      const lanterns=center.locator('.launch-festival-lantern');
+      assert.equal(await lanterns.count(),3);
+      assert.equal(await lanterns.first().evaluate(el=>getComputedStyle(el).animationName),'festival-lantern');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      assert.equal(await lanterns.first().evaluate(el=>getComputedStyle(el).animationName),'none');
+      await page.emulateMedia({reducedMotion:'no-preference'});
       assert.equal(await center.locator('.launch-activity-nav button').count(),7);
       assert.equal(await frame.locator('#bottom-nav').isHidden(),true);
       assert.equal(await frame.locator('.app-corner-header').isHidden(),true);
