@@ -607,7 +607,7 @@ test('Qingyun comet nucleus has its own idle appearance and only applies to its 
 test('founder sword uses three distinct continuous animations and impact-timed persistent scars',()=>{
   const W=require('../public/cultivation/weapon-effects.js'),view={cell:48,ox:0,oy:0,width:12,height:9};
   const results=[];
-  for(const [skill,impactStart,duration,len,scar] of [['qingyun-cut-cloud',.40,550,3,700],['qingyun-return-wind',.42,650,3,1000],['qingyun-open-sky',.48,950,5,3200]]){
+  for(const [skill,impactStart,duration,len,scar] of [['qingyun-cut-cloud',.40,620,3,700],['qingyun-return-wind',.42,760,3,1000],['qingyun-open-sky',.48,1250,5,4000]]){
     const scene={kind:'cast',actor:'hero',skill,origin:{x:2,y:4},cells:Array.from({length:len},(_,i)=>({x:i+3,y:4})),before:[{uid:'enemy',x:4,y:4}],numbers:[{uid:'enemy',damage:100}],moves:[{uid:'hero',path:[{x:2,y:4},{x:1,y:4}]}],impactStart,duration};
     const snapshot=JSON.stringify(scene),calls=[];
     for(const reducedMotion of [false,true]){
@@ -628,4 +628,31 @@ test('founder sword uses three distinct continuous animations and impact-timed p
     assert.equal(W.timeResidue(scene,ms+scar),null);
   }
   assert.equal(new Set(results).size,3);
+});
+
+test('founder retreat plays simultaneously with its attack for all four directions, with or without a hit',()=>{
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])for(const hit of [true,false])for(const blocked of [true,false]){
+    const origin={x:5,y:4},target={x:5+dx,y:4+dy},landing={x:5-dx,y:4-dy};
+    const actors=[{uid:'hero',...origin,hp:1000,shield:0},{uid:'enemy',...target,hp:1000,shield:0}];
+    const before={id:'founder',revision:1,width:12,height:9,status:'active',actors,events:[]};
+    const events=[{id:'1:0',type:'cast',actor:'hero',skill:'qingyun-return-wind',animation:{kind:'cast',style:'line',origin,target,cells:[target]}}];
+    if(hit)events.push({id:'1:1',type:'damage',actor:'hero',skill:'qingyun-return-wind',animation:{kind:'damage',numbers:[{uid:'enemy',damage:100}],changes:[{uid:'enemy',hp:900,shield:0}]}});
+    if(!blocked)events.push({id:'1:2',type:'displace',actor:'hero',path:[origin,landing],animation:{kind:'move',style:'dash'}});
+    const after={...before,revision:2,events,actors:[{...actors[0],...(blocked?origin:landing)},{...actors[1],hp:hit?900:1000}]};
+    const snapshot=JSON.stringify([before,after]),scenes=A.plan(before,after,'hero');
+    assert.equal(scenes.length,1,'no standalone retreat after cast');
+    const cast=scenes[0];assert.equal(cast.skill,'qingyun-return-wind');
+    assert.equal(cast.moves.some(m=>m.timing==='founder-retreat'),!blocked);
+    const actorAt=p=>A.sample(cast,p).find(a=>a.uid==='hero');
+    const distance=p=>(actorAt(p).x-origin.x)*-dx+(actorAt(p).y-origin.y)*-dy;
+    assert.equal(distance(0),0);
+    if(!blocked){assert(distance(.30)>0);assert(distance(.42)>distance(.30));assert(distance(.42)<1);assert.equal(distance(.7),1);}
+    else assert.equal(distance(.42),0);
+    assert.equal(actorAt(1).x,(blocked?origin:landing).x);assert.equal(actorAt(1).y,(blocked?origin:landing).y);
+    if(hit){assert.equal(A.sample(cast,.30).find(a=>a.uid==='enemy').hp,1000);assert.equal(A.sample(cast,1).find(a=>a.uid==='enemy').hp,900);}
+    const c=context(),view={cell:48,ox:0,oy:0,width:12,height:9};
+    for(const p of [.1,.3,.42,.6,.9])for(const above of [false,true])assert(Effects.draw(c,cast,p,view,above));
+    assert.equal(c.calls.filter(a=>a[0]==='save').length,c.calls.filter(a=>a[0]==='restore').length);
+    assert.equal(JSON.stringify([before,after]),snapshot);
+  }
 });
