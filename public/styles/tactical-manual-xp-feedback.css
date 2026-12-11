@@ -154,3 +154,33 @@
 @media(orientation:landscape) and (max-height:620px){
   :is(#tactical-combat,#dungeon-map-view) .tc-manual-xp-host .tc-manual-xp-progress{display:none}
 }
+
+/* Live weapon feedback: no panel, no progress card, no hit target. */
+:is(#tactical-combat,#dungeon-map-view) .tc-manual-xp-host:has(.tc-manual-xp-floats){
+  inset:0;width:auto;transform:none;z-index:28;display:block;pointer-events:none;
+  overflow:hidden;
+}
+.tc-manual-xp-floats{position:absolute;inset:0;pointer-events:none}
+.tc-manual-xp-float{
+  position:absolute;left:75%;top:75%;width:max-content;max-width:calc(100% - 12px);
+  display:grid;justify-items:center;gap:2px;text-align:center;pointer-events:none;
+  color:#b4ffd9;font-family:inherit;font-size:clamp(12px,2.1vmin,19px);
+  font-weight:900;line-height:1.2;white-space:nowrap;
+  text-shadow:0 1px 2px #07130e,0 0 3px #07130e,0 0 9px #163a29;
+  animation:tc-manual-xp-float-up 2.1s ease-out both;
+}
+.tc-manual-xp-float b{font-variant-numeric:tabular-nums}
+.tc-manual-xp-float--growth{color:#ffe79c;font-size:clamp(13px,2.4vmin,21px);
+  text-shadow:0 1px 2px #1e1406,0 0 4px #1e1406,0 0 12px #d29436}
+.tc-manual-xp-float small{font-size:.76em;line-height:1.15}
+.tc-manual-xp-float .tc-manual-xp-fallback-name{display:none}
+.tc-manual-xp-float.is-unanchored .tc-manual-xp-fallback-name{display:block}
+@keyframes tc-manual-xp-float-up{
+  0%{opacity:0;transform:translate(-50%,-85%) scale(.94)}
+  12%{opacity:1;transform:translate(-50%,-100%) scale(1)}
+  74%{opacity:1;transform:translate(-50%,-115%)}
+  100%{opacity:0;transform:translate(-50%,-140%)}
+}
+@media(prefers-reduced-motion:reduce){
+  .tc-manual-xp-float{animation:none!important;transform:translate(-50%,-100%)}
+}
