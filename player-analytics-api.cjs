@@ -110,15 +110,14 @@ async function recordEvent(db, a, uid, vid, item, today, now) {
   const visitorRef = db.collection('playerAnalyticsVisitors').doc(vid);
   const playerRef = db.collection('playerAnalyticsPlayers').doc(uid);
   const dailyRef = db.collection('playerAnalyticsDaily').doc(crypto.createHash('sha256').update(uid + ':' + today).digest('hex'));
-  const prior = await playerRef.get();
-  const createdDay = prior.exists ? null : await createdDayFor(a, uid, today);
+  let creationLookup;
   return db.runTransaction(async tx => {
     const [existing, player, visitor, daily, fence] = await Promise.all([
       tx.get(eventRef), tx.get(playerRef), tx.get(visitorRef), tx.get(dailyRef),tx.get(fenceRef(db,uid))
     ]);
     if(fence.exists)return {duplicate:true};
     if (existing.exists) return { duplicate: true };
-    const p = player.exists ? player.data() : newPlayerData(uid, createdDay, today, now);
+    const p = player.exists ? player.data() : newPlayerData(uid, await (creationLookup||=createdDayFor(a,uid,today)), today, now);
     const d = daily.exists ? daily.data() : {};
     const increment = (name, bool) => (Number(d[name]) || 0) + (bool ? 1 : 0);
     const isAnswer = type === 'answer_completed';
@@ -436,13 +435,13 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
   app.post('/api/admin/player-analytics/system',route(async(req,res,a)=>{
     await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
     const now=Date.now(),today=dayOf(new Date(now)),from=plusDays(today,1-range),S=require('./system-analytics.cjs'),db=a.db;
-    const [e,b]=await Promise.all([S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get()),S.dbQuery(db,()=>db.collection('sparringQuestionBuffers').limit(100).get())]);
+    const [e,b]=await Promise.all([S.dbQuery(db,()=>db.collection('playerAnalyticsEvents').where('type','in',['app_load_success','app_load_failed','learning_operation']).where('day','>=',from).where('day','<=',today).limit(LIMIT).get()),S.dbQuery(db,()=>db.collection('sparringQuestionBuffers').limit(100).get())]);
     const events=e.docs.map(x=>x.data()).filter(x=>x.day>=from&&x.day<=today);
     res.json({from,to:today,truncated:e.size>=LIMIT||b.size>=100,process:S.snapshot(),backend:db.isD1?'D1':'Firebase',devices:S.clientSummary(events),buffer:S.bufferSummary(b.docs.map(x=>x.data()),now),operations:require('./learning-analytics.cjs').operations(events)});
   }));
   app.post('/api/admin/player-analytics/learning',route(async(req,res,a)=>{
     await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
-    const today=dayOf(new Date()),from=plusDays(today,1-range),[s,q]=await Promise.all([a.db.collection('playerAnalyticsEvents').where('day','>=',from).limit(LIMIT).get(),a.db.collection('questionQualityQuestions').where('confirmed','==',true).limit(2000).get()]);
+    const today=dayOf(new Date()),from=plusDays(today,1-range),[s,q]=await Promise.all([a.db.collection('playerAnalyticsEvents').where('type','in',['verified_answer','verified_submission','learning_operation']).where('day','>=',from).where('day','<=',today).limit(LIMIT).get(),a.db.collection('questionQualityQuestions').where('confirmed','==',true).limit(2000).get()]);
     const events=s.docs.map(x=>x.data()).filter(e=>e.day>=from&&e.day<=today),L=require('./learning-analytics.cjs');
     res.json({from,to:today,truncated:s.size>=LIMIT||q.size>=2000,learning:L.summarize(events,{filters:req.body?.filters||{},invalidHashes:new Set(q.docs.map(x=>x.id))}),operations:L.operations(events),referenceCoverage:L.coverage(),quality:await require('./question-quality-analytics.cjs').summary(a.db)});
   }));
