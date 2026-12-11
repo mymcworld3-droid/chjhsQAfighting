@@ -58,11 +58,12 @@ async function step(db,uid,day,{now=Date.now(),pageSize=50,enabled=false}={}){
   const start=same?prior.scanned:0;
   if(!Number.isSafeInteger(start)||start<0||start>scope.length)throw Error('Invalid daily checkpoint');
   const part=scope.slice(start,start+pageSize);
-  const docs=await Promise.all(part.map(([id])=>tx.get(db.collection(SOURCE).doc(id))));
+  const docs=await tx.getLearningDayPage(part.map(([id])=>id));
   const counters=same?structuredClone(prior.counters):empty();
   for(let i=0;i<docs.length;i++){
-    const d=docs[i],e=d.data(),[id,version,flagged]=part[i];
-    if(!d.exists||d.version!==version)throw Object.assign(Error('Learning source changed'),{code:'aborted'});
+    const d=docs[i],[id,version,flagged]=part[i];
+    if(!d?.exists||d.version!==version)throw Object.assign(Error('Learning source changed'),{code:'aborted'});
+    const e=d.data();
     if(e.uid!==uid||e.day!==day)throw Error('Daily source owner/day mismatch');
     count(counters,e,flagged===1);
   }
