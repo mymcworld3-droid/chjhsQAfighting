@@ -290,7 +290,12 @@ async function transact(db, uid, action, input, now, env = process.env) {
   return db.runTransaction(async tx => {
     const config = R.effectiveConfig(await read(tx, configRef(db)));
     const phase = enabled(db, env) ? R.phase(config, now) : 'inactive';
-    if (action === 'status' && phase === 'inactive') return { phase, now };
+    if (action === 'status' && phase === 'inactive') {
+      // Announced dates are public, but drafts and disabled events remain private.
+      return config?.publishedAt && enabled(db, env) && now < config.startAt
+        ? { phase, now, startAt:config.startAt, earnEnd:config.earnEnd, shopEnd:config.shopEnd }
+        : { phase, now };
+    }
     const isCollection = action === 'collection' || action === 'appearance';
     const displayStatus=action==='status'&&db.isD1===true&&env.LAUNCH_DISPLAY_CACHE!=='0';
     const context = await ownerContext(tx, db, uid, { allShards: !isCollection&&!displayStatus, loadEvidence: !isCollection });
