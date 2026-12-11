@@ -1,0 +1,120 @@
+# 青雲問道｜教育研究與 D1 資料治理（Online）
+基準程式：5015f6388a1b567939b3fab419b2d26f6f8ae30b（2026-12-11）。第一階段為程式盤點、量測與預設拒絕研究資料存取；不是正式資料庫稽核簽核。後續階段不可因降低成本而丟失可信證據。不改獎勵、遊戲平衡、正式資料、部署或 main。
+
+## 1. 資料流與邊界
+瀏覽器 → Firebase A 身分／Render domain API → server-repositories → A（玩家／結算／經濟）、BD（洞天）、C（團本／戰鬥）→ D1Store / ReadBatcher → private Worker /query → D1。Firestore fallback 仍存在，正式後端與拓撲須由授權維運者核對。A/C 跨庫投影非同一 SQL 交易時可能漏送，不視為全量。
+可信題目／收據 → 伺服器驗證身份、題目、提交、防重放 → 原有遊戲交易 → writeVerifiedSample → playerAnalyticsEvents → 管理 API 依日查詢、learning-analytics.summarize → 學習分析。遊戲交易/收據是權威，分析投影不得反向影響獎勵。
+非可信客戶端行為 → player-analytics-client → /api/analytics/{visit,event,presence,realm-reminder} → 日摘要／逐筆事件。出題與助手服務結果 → learning-analytics.observe → 非阻塞營運事件。分析資料、教學用途、運營用途、研究授權三者分離。
+
+## 2. 儲存清冊（程式依據；非正式庫完整清單）
+SQL migration 0001–0006；現有 documents(namespace,path,collection_path,id,data,version,updated_at)、document_versions（含 tombstones）、collection_versions、d1_version_guard；管理搬遷 jobs/tasks/documents；collection_inventory、players、caves、battle_rooms 檢視。保留版本與收據，不得當垃圾清除。
+詳細逐檔字面 collection/doc 與 API 路徑、動態引用位置、分析寫入位置由 scripts/audit-education-data.cjs 產生 JSON。它不讀正式資料、不取出題目正文或玩家欄位值；動態名稱、歷史遷移集合與外部寫入需額外核對。以下為用途及權威資料字典，涵蓋已核實的重要來源；實際集合筆數、大小及未使用集合尚未知。
+
+| 類別／代表集合 | 主鍵／重要欄位 | 來源／用途 | 分級／保留 |
+|---|---|---|---|
+| A users、playerProfiles | UID、stats、設定、教育程度 | 角色權威、學習範圍；不是研究成績 | 核心個資，既有帳號生命週期 |
+| A exam_logs | 收據或日／場次 ID、uid、時間、題目／答案（依路徑）、正誤；部分舊路徑含 email | 教學履歷、結算；和分析事件可能重疊 | 私有業務資料，不整批複製至研究庫；逐路徑驗證 |
+| A tacticalManuals、tacticalBattlePlayers、tacticalBattleRooms、questStates | UID／room、裝備、狀態、收據 | 戰棋、任務、試煉；非學習事件 | 核心遊戲資料，不改 |
+| A/BD/C rooms、raidRooms、dungeonRooms、sparringRooms、sparringMatches、sparringInviteIndex | 場次、參與者、版本、結算／邀請 | 權威玩法狀態、即時讀取 | 原有業務生命週期；禁止以分析 TTL 刪除 |
+| A products、marketListings、gameConfig、worldImmortals、system | 商品／設定／公告 | 遊戲與運營 | 核心設定／帳務，不改 |
+| A/BD 好友、allianceFriendChats/messages、friendRequestInboxes/Outboxes、global_chat | 對話、邀請、身份 | 社交；不收正文作教育研究 | 私有或依原規則公開，獨立生命週期 |
+| BD dongtians、dongtianIndex、dongtianPlays、dongtianReports | 洞天／索引／作答／回報 | 教學、玩家內容 | 分清作者、遊玩者與公開範圍；待驗證可信作答 |
+| A launchCelebrationDefinitions/Players/Totals/Testers/Audit | R.ID、uid、16 分片、grant/receipt、答題 hash、資格 | 慶典交易與總量 | 核心活動帳本，不刪、不複製作答；分片唯讀展示待優化 |
+| A playerAnalyticsVisitors | 伺服器 visitor ID、first/lastDay、首題 | 訪客轉換 | 假名化運營，非研究；目前未有完整 TTL |
+| A playerAnalyticsPlayers | uid、first/lastDay、seenDays、totalAnswers、firstQuestionAt/firstThreeAt、socialDays | 營運留存／漏斗 | 現有累計有客戶端自報，不作可信分數；未有完整 TTL |
+| A playerAnalyticsDaily | hash(uid:day)、uid/day、answers/starts/social/loadFailures、presenceAtMs/Seconds/Hours、verifiedBattles/Wins | 日摘要，部分自報與可信混合 | 聚合；既有未有完整 TTL，未來分欄、核准後分級保存 |
+| A playerAnalyticsEvents | 收據／事件雜湊、type、uid（部分無 UID）、day/at/expireAt、mode、learning/balance | 可信與營運混存，詳見第3節 | 現有 90 日原始事件；已索引分批清理 |
+| A playerAnalyticsDeletionFences | hash(uid)、blocked/complete/version | 防刪除後復活 | 安全 metadata，非匿名；不得任意清除 |
+| A questionQualityQuestions / questionQualityTotals | questionKey、confirmed、問題分類、分片總量 | 已確認錯題排除與品質 | 不保存額外題文於研究事件；品質更正需要對帳 |
+| A questionErrorCompensations | 回報收據、補償 | 獎勵權威 | 不重算、不刪收據 |
+| A adaptiveScopePlans、users.stats.adaptiveLearningV1 等 | scope／策略、學習狀態 | legacy 自適應 | 研究接入／可信性待核實 |
+| A adaptiveEngineBetaV1_* | scope/job/queue/attempt/mastery/report、scopeHead/work/delivery/dispatchState/prefetchControl、studyHead/Event/Scheduler/Correction/ReportMeta/Rebuild/LocalWrong/Feedback、deletionFence；共享 edition/section/concept/source/reference/question/review | Beta 私有／共享資料契約；動態前綴見 adaptive-learning-engine-beta-store.cjs | server-only；不可假定正式已開啟；獨立清除與資料版本 |
+| A sparringQuestionBuffers、其他題目緩衝 | 題目、有效期限、UID或範圍 | 出題供給，非答題 | 不複製題庫；到期依原規則 |
+| Firebase Auth／Storage | 身分／媒體物件 | 不屬 D1 文件搬遷 | 不另收研究身份或媒體 |
+
+## 3. 事件資料字典與可信度
+| type／來源 | 欄位與語意 | 分級／處置建議 |
+|---|---|---|
+| verified_answer | uid,day,at,mode,correct:boolean,learning?；ID hash(analytics-v2,kind,mode,uid,receipt) | B 可信觀察，不是正式考試；不可按客戶端 answer_completed 重算 |
+| verified_battle／verified_exit | mode,outcome,balance? | 遊戲參與／結算，非學習分數 |
+| battle_completed／dungeon_started／dungeon_exit | mode/outcome/phase,收據雜湊，balance? | 已驗證結算／跨庫投影，覆蓋不完整；防重 |
+| question_started／answer_completed | uid,mode,at,eventId-derived ID | C/D 客戶端自報，只供漏斗；獨立可信作答已覆蓋的路徑待停逐筆雙寫 |
+| social_participated | uid,mode,at | C 自報參與，不是合作學習證據 |
+| question_load_failed／app_load_success／app_load_failed | uid,mode,at；可選 device 粗類別/loadMs | C 診斷；改日／時分桶，不保存逐次成功 |
+| presence | playerAnalyticsDaily 的 presenceAtMs,Seconds,Hours | C 活動估計，非實際思考時間；60秒取樣、45秒跨頁去重 |
+| learning_operation | kind:generation/helper/report,day,at,expireAt,source,status,subject,issue,durationMs,review | 無 UID，非阻塞最多120次/分鐘、32在途，可能漏記；適合分時聚合，不是助手學習成效 |
+| economy_flow | source,day,at,amounts,loot?；收據 ID | 遊戲經濟，不納學習結果 |
+| realm guidance events | 日觀測／提醒目標、類型、任務與動作，固定 ID | 引導使用，非教育成果 |
+| research assessment（未實作） | 計畫版本、同意、平行題、前/後/延遲測驗、固定評分 | A 研究證據；正式研究授權前禁止寫入／匯出 |
+
+learning metadata v1: qualityHash（確認錯題排除）、subject、grade（課程年級，不等同實際年齡）、publisher/chapter（唯一教材符合時）、concept（核對課綱）、points（最多8）、form、difficulty、questionHash（正規化題幹）、elapsedMs（建立至作答，含預載）、version。缺值為未知；期間內首次不是終身首次；知識點可重疊；同題不同版本仍需品質版本欄位。原始問答、AI 對話、email、IP、UID 不匯出。
+
+## 4. 可信作答接入查核
+| 路徑 | 已確認的程式／收據 | 待處理 |
+|---|---|---|
+| 問道試煉、武器副本、戰棋鬥法 | tactical-combat-api.cjs: logId + writeVerifiedSample（trial/weaponDungeon/duel） | 正常、重送、失敗、中止、各類型完整對帳 |
+| 多人副本作答 | dungeon-quiz-api.cjs: q.id，既有驗證交易 | 核對 C→A 分離、同題跨場次 ID |
+| 切磋 | sparring-quiz-service.cjs: hash(match.id,round,q.id)；sparring-history.cjs 結算 | 雙方各一份，不能重算戰鬥事件 |
+| 閉關 | daily-meditation-api.cjs: runId:q.id | 舊日摘要 exam_logs 非逐題，分開 |
+| 試煉之塔 | martial-trial-api.cjs: settled.logKey | 錯題重審與原始作答分開 |
+| 化身問鼎 | immortal-challenge-api.cjs: logKey | 不複製舊 log 中 email |
+| 悟道 | enlightenment-trial-api.cjs: pending.id | 核對各題型、異常收據 |
+| 一般問道／慶典 | solo-question-receipt.cjs HMAC 綁 UID、題幹與選項；launch-celebration-api/store 的 freeAnswer/prepareActivity | 目前未找到一般問道統一 verified_answer 寫點；不能把慶典貢獻或客戶端自報視為完整可信資料；第二階段驗證防重及補點 |
+| 問道助手 | server.js /api/question-helper observe('helper') | 目前只有匿名營運結果，不能與後續個人表現連接 |
+| 出題／回報 | server.js generation、question-report-api.cjs observe('report')、quiz-scope-exclusions.cjs | 服務結果不是學生作答；重送可能重算 |
+| 自適應／洞天／舊玩法 | adaptive-learning-api.cjs、Beta study ledger、dongtian/teacher routes | 驗證權威收據、上線狀態及跨庫覆蓋後接入 |
+| 慶典開山試煉 | 正式 tactical 戰場；legacy trial-start/action API 410 | 核對是否落入既有 weaponDungeon/trial，不另造學習事件 |
+
+每個路徑後續須核對 accepted unique receipts、分析投影、缺失、重放、跨分頁、測試帳號排除。現有 writeVerifiedSample 確定性 ID 可覆蓋同 ID；不是已證明跨模式全域唯一，也不能靠 ID 推定 exactly-once 聚合。
+
+## 5. 成本風險優先清單
+- P0 player-analytics-api.recordEvent：先讀 player，再交易讀 event/player/visitor/daily/fence；新事件寫 player（有變更才更新）、visitor（有變更）、daily、event。每題的 question_started + answer_completed 可能與 verified_answer 重疊；不先關閉，以免破壞漏斗。
+- P0 launch-celebration.js：refresh(false) 30秒、refreshPromise 合併；page-home/gameplay onHome(live(state)) 期間強制刷新；status transact 設定1 + owner/fence/user3 + evidence4 + allShards16 =24 邏輯文件，另可能有 native room 和寫入/索引/retry。collection 仍讀 config/owner/fence/user/單分片；稱號客戶端60秒快取、每批最多50、server publicTitles 無共用快取。倒數、CSS 動畫、靜態資源預載不讀 D1。
+- P0 d1-store._watch：預設5秒，集合版本不變省全查詢，文件仍讀；共用 watcher、unsubscribe、backoff 已存在。單寫者模式至少60秒須先驗證部署拓撲；多寫者不得任意延長活躍戰鬥讀取。watch-many 最大64、SSE 5分鐘重驗、初始讀及斷線續接成本待量測。
+- P0 /api/admin/player-analytics/{learning,system,insights,...} 大量 scan 型報表（每主要集合上限12000，部分2000），learning 查 confirmed 2000；超限不代表完整。依 type/day、uid/day 與實際 EXPLAIN 專用索引；改增量聚合前先定義正確性。
+- P1 recordOperational 每次服務回應另寫事件；有界但非必然去重；將高頻成功改分時聚合，失敗率分母不丟。
+- P1 /api/data 已認證 API、profile、status 專用頻率/併發限制；不可把登入或單次批量上限當作防濫用已完成。第四階段處理。
+- P1 analytics retention 原始事件90日、有界500筆、登入觸發/冷卻；Worker cron 預設空，正式需核對是否仍有舊排程。刪除本身有讀寫成本；第一階段不改清理。
+- P1 D1 gateway 交易含版本 guard、collection version、index 寫入，不以 logical writes 或 HTTP 數推論計費列。
+
+## 6. 本階段量測契約
+d1-usage.cjs process-local bounded counters；不寫 D1、不保留 SQL、bindings、UID、路徑參數、token、內容。gateway:all 實際 Worker 回傳 metadata（成功部分）與批次數、SQL 敘述數、錯誤批次數、耗時；gateway-feature:<固定功能> 每敘述已知 read/write、缺 metadata 敘述、失敗敘述、觸及批次數。跨功能合併相同 SELECT 計入 shared-read 一次；同批不同 SELECT 分別歸因；批次觸及數不可加總，已知列數及敘述數可對帳。d1-watch 背景輪詢與 analytics-retention 分開；sparring-websocket 保留。transaction-attempt/retry 計現有兩層交易重試，不新增重試，不涵蓋所有外部服務交易。API latency 由 system-analytics 固定標籤統計，P95 是直方圖上界。失敗或 missing metadata 的實際計費未知；不將零當完整數字。程序重啟歸零、跨 instance 未合併；Worker 自身 cron/搬遷或外部 SQL 可能不經 Render 監控，需 Cloudflare 對帳。
+原有 POST /api/admin/d1-usage 及系統管理報表仍須有效 A token 與 fresh users.isAdmin；無新增公開 API。管理介面區分總量、功能列及重試。
+
+### 隔離基準
+- node scripts/audit-education-data.cjs > education-inventory.json
+- node scripts/baseline-education-d1.cjs > education-d1-baseline.json
+- node --test tests/d1-feature-usage.test.cjs tests/game-d1-realtime-optimization.test.cjs tests/d1-store.test.cjs tests/operations-insights.test.cjs
+- 新 CI workflow 在 fresh checkout Node 24，SQLite :memory: 套用 repository migrations，真實 D1Store/慶典 service 及題稱號讀取。測量 first-status、20次 unchanged-status、20次 collection、5次 50-title batch：SQL statements、transport、SQLite returned rows/changes、交易重試與 elapsed；無 Worker meta 就輸出 null，不以 SQLite changes 或返回筆數充當 Cloudflare 計費。fixture 不是學生資料；不可寫入正式庫。
+- 基準須記錄 commit、node/runner、workload version、樣本數、metadata coverage、錯誤；後續同條件前後比較。真實隔離 Cloudflare D1 同樣工作負載（另建 database/Worker、明確授權，禁止 prod id/token）、真實瀏覽器活躍/閒置/多分頁/斷線、管理報表與受控答題/助手流程、p50/p95、各 feature SQL rows、Worker request；正式資料僅查聚合及帳單，不取明文學生資料。尚無 Cloudflare 權限、正式拓撲/用量與實際基準結果簽核；CI artifact 產生後方可記實測。不存在實測即標未測，不能先填示意成本。
+
+## 7. 保留政策與研究隱私（提案，尚未生效）
+| 類別 | 現況 | 擬定政策 |
+|---|---|---|
+| 操作成功、重複 UI 事件 | 原始90日 | 不逐筆保存，必要聚合；一般操作7日 |
+| 系統錯誤／營運聚合 | 混合90日／程序記憶體 | 錯誤14日、聚合180日 |
+| 可信逐題原始資料 | 90日 | 一般90日，先完成對帳聚合；授權研究按核准期間（180日為提案） |
+| 每日個人學習 | 尚未完整TTL | 365日提案、可撤回與刪除 |
+| 研究前後測、假名化縱向資料 | 尚無正式研究集合 | 按研究計畫同意、到期刪除、不得無期限 |
+| 真正匿名群組結果 | 未驗證 | 核准後依研究需求；小群組及差分披露檢查 |
+| 權威交易、帳號、版本、刪除 fence | 原系統規則 | 不套分析 TTL；明確備份/重放證據後審核 |
+
+未成年保護：正式研究與一般遊戲運營目的分離。研究角色需額外授權，不以 isAdmin 自動取得研究匯出權；知情同意、監護人同意（依適用情況）、倫理審查及退出/刪除程序由研究主持人確認。研究 ID 為計畫專用隨機假名，映射表另行受限；hash UID 非真正匿名。預設不採集姓名、email、IP、自由文字、AI 對話或裝置指紋。公開群組預設至少10人、內部至少5人，仍須防交叉篩選差分。不得將研究同意綁獎勵或限制一般遊戲。
+第一階段已在 D1 通用 browser API 對 learningEvidence/learningDaily/learningConceptState/learningFollowup、research*、analyticsOperationsDaily 預設拒絕（包含 generic admin）；未開放研究寫入、讀取、匯出或建立新集合。這不是完整研究授權系統。正式 Firebase Rules、研究 consent/withdrawal、專用角色、刪除 fence 與新增資料清除、備份恢復需第三/七階段完成並獨立驗證。現有運營個別履歷仍受既有管理權限，不得直接當研究資料。
+ 
+## 8. 十階段路線及門檻
+1. 盤點、量測、字典、成本基準；取得隔離基準、動態集合清單、既有CI、正式環境阻擋清單。
+2. 可信作答統一，逐路徑收據對帳、跨玩法防重、舊客戶端逐步退場；缺失不填零。
+3. 分級保存、增量聚合與 checkpoint、品質更正重算、刪除/fence/備份；先隔離 migration，不改正式庫。
+4. 全站節流：慶典讀寫分離、共用統計、稱號快取、頻率/併發限制、背景 watcher、管理查詢；保留戰鬥即時性，對照基準。
+5. 知識點模型：長期首次、新題、難度、樣本量與不確定性；不以重複題推論掌握。
+6. 錯題修正、新題遷移、1/7/30日保留及助手後獨立作答；無追蹤不算錯、輔助作答不當獨立。
+7. 研究計畫及授權、角色、測驗版本、前後測與退出、倫理審查；先審查再收集，非研究玩家不受影響。
+8. 教育研究區：十個子區、真實資料、樣本／缺失、配對分析與效果量；觀察不等同因果。
+9. 匯出：群組 CSV、MATLAB 可讀假名配對（另授權）、圖表、報告、字典、稽核；不帶 UID/email、避免公式注入與重識別。
+10. 完整回歸、隱私/安全、成本、效能、資料統計與真機驗收；獨立批准發布、回滾、禁止自動合併或部署。
+建議門檻（需第一階段基準確認）：重複/無效/測試樣本混入0，可信收據對帳≥99.9%，標準題庫知識點≥95%，低價值逐筆事件減少≥80%，非必要讀減少≥50%，分析額外寫減少≥40%，報表p95≤3s，答題交易p95增加≤5%。不得降低證據或測試標準。
+
+## 9. 第一階段驗收狀態
+已實作：source inventory runner、資料字典/路徑盤點、功能監控、測試與隔離基準 runner、研究保留命名空間預設拒絕。未變更事件採集行為、遊戲交易、TTL、正式 D1、研究資料及部署。
+待核實：完整分支 inventory artifact、CI 結果、隔離 SQLite artifact；正式 D1/Worker meta、帳單、資料集合實際數量/bytes、索引 EXPLAIN、Render 確切部署 SHA、真機/跨 instance 工作負載、研究授權及 Firebase 正式規則。尚未取得不能簽核第一階段全部門檻。第二階段開發前保留此差異清單，不使用假資料作實測或對外報告。
