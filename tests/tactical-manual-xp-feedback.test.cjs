@@ -5,9 +5,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../public/cultivation/tactical-manual-xp-feedback.js'),'utf8');
-const {manualXpDelta,renderManualXpToast,renderManualXpProgress,renderManualGrowth,battleGrowthAlreadyShown,renderManualGoldHint}=vm.runInNewContext(
+const {manualXpDelta,renderManualXpToast,trackManualXpFloats,renderManualXpProgress,renderManualGrowth,battleGrowthAlreadyShown,renderManualGoldHint}=vm.runInNewContext(
   source.replace(/^import .*;\n/gm,'').replaceAll('export function ','function ')+
-    '\n({manualXpDelta,renderManualXpToast,renderManualXpProgress,renderManualGrowth,battleGrowthAlreadyShown,renderManualGoldHint})',require('./helpers/presentations.cjs'),
+    '\n({manualXpDelta,renderManualXpToast,trackManualXpFloats,renderManualXpProgress,renderManualGrowth,battleGrowthAlreadyShown,renderManualGoldHint})',require('./helpers/presentations.cjs'),
   {filename:'tactical-manual-xp-feedback.js'});
 const catalog={
   BY_BOOK:{
@@ -159,7 +159,7 @@ test('live EXP renders during play but cannot cover a finished battle result',()
   const render=new Function('status',`
     const host={innerHTML:''},state={mode:'pve',status},opened=true,root={hidden:false},document={hidden:false};
     const $=()=>host,clearLiveManualXp=()=>{host.innerHTML='';},renderManualXpToast=()=>'<span>+35 EXP</span>',
-      esc=x=>x,bookArt=()=>'',battleBreakthroughEstimate=()=>null,battleLoadouts=null,
+      esc=x=>x,bookArt=()=>'',trackManualXpFloats=()=>{},battleBreakthroughEstimate=()=>null,battleLoadouts=null,
       uid='u1',Manuals={},battleMasteryBaseline=null,window={};
     let manualXpTimer=null;const setTimeout=()=>1;
     ${fn}
@@ -194,4 +194,24 @@ test('confirmed growth reveals both weapons and both skill milestones once, neve
   assert.equal(battleGrowthAlreadyShown('other-user',{kind:'manual-upgrade',bookId:'sword-wind',level:5}),false);
   assert.match(renderManualGoldHint(before.library.find(b=>b.id==='sword-wind'),Manuals),/20 靈石可升至 Lv\. 5/);
   assert.equal(renderManualGoldHint(after.library.find(b=>b.id==='body-rock'),Manuals),'');
+});
+
+test('live text is per weapon with no central card or progress meter',()=>{
+  const html=renderManualXpToast({books:[{id:'sword-wind',name:'流風',earned:35},{id:'body-rock',name:'玄嶽',earned:20}]},{...opts,floating:true});
+  assert.match(html,/data-manual-xp-weapon="sword-wind"[\s\S]*\+35 經驗值/);
+  assert.match(html,/data-manual-xp-weapon="body-rock"[\s\S]*\+20 經驗值/);
+  assert.doesNotMatch(html,/tc-manual-xp-entry|progressbar|<img/);
+  assert.equal(renderManualXpToast(null,{...opts,floating:true}),'');
+});
+test('floating level-ups belong to each confirmed weapon and cannot replay',()=>{
+  const Manuals=require('../public/cultivation/manual-rules.js');
+  const state=(a,b)=>Manuals.publicState({books:{'sword-wind':{exp:a},'body-rock':{exp:b}}});
+  const before=state(270,1070),after=state(280,1080),delta={books:[{id:'sword-wind'},{id:'body-rock'}]};
+  const options={esc:escape,floating:true};
+  assert.equal(renderManualGrowth(null,after,delta,'floating-user',options),'');
+  const html=renderManualGrowth(before,after,delta,'floating-user',options);
+  assert.match(html,/data-manual-xp-weapon="sword-wind"[\s\S]*等級提升！ Lv\. 5/);
+  assert.match(html,/data-manual-xp-weapon="body-rock"[\s\S]*等級提升！ Lv\. 10/);
+  assert.doesNotMatch(html,/class="tc-manual-growth"/);
+  assert.equal(renderManualGrowth(before,after,delta,'floating-user',options),'');
 });
