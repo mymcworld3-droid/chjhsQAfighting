@@ -30,12 +30,15 @@ function metadata(q,user,now){
       }
       const unique=[...new Map(candidates.map(x=>[JSON.stringify(x),x])).values()];
       if(unique.length===1){publisher=unique[0].publisher;chapter=unique[0].chapter;}
-      const standard=C.concept(q.adaptive?.standardConceptId||meta.standard_concept_id||meta.concept_id);
+      const explicit=q.adaptive?.standardConceptId||meta.standard_concept_id||meta.concept_id;
+      const standard=explicit?C.concept(explicit):candidates.length===1?C.resolveConcept({subject,level:grade,name:topic}):null;
       if(standard&&standard.subject===subject&&standard.grades.includes(grade)){concept=standard.name;conceptId=standard.conceptId;}
     }
     const normalized=typeof q.q==='string'?q.q.normalize('NFKC').replace(/\s+/g,'').toLowerCase().slice(0,4000):'';
     let qualityHash=null;try{qualityHash=require('./question-quality-analytics.cjs').questionKey(q.q);}catch(_){}
-    return {version:1,qualityHash,subject:subject||null,grade,publisher,chapter,concept,conceptId,conceptRegistryRevision:conceptId?require('./concept-registry/index.json').revision:null,points:K.labels(q,subject).slice(0,8).map(x=>x.name),
+    const policy=q.adaptive?.policyVersion,role=q.adaptive?.role;
+    const strategy=Number.isSafeInteger(policy)&&policy>=1&&policy<=10000&&['diagnostic','reinforce','review','challenge','practice'].includes(role)&&difficulty(q.adaptive?.difficulty)?{policyVersion:policy,role,targetDifficulty:q.adaptive.difficulty}:null;
+    return {version:1,...(strategy?{strategy}:{}),qualityHash,subject:subject||null,grade,publisher,chapter,concept,conceptId,conceptRegistryRevision:conceptId?require('./concept-registry/index.json').revision:null,points:K.labels(q,subject).slice(0,8).map(x=>x.name),
       form:forms.includes(meta.question_form)?meta.question_form:null,difficulty:difficulty(q.difficulty||q.adaptive?.difficulty),...(q.beta?{betaEvidence:true,qualityStatus:'beta-correction-unreconciled'}:{}),
       questionHash:normalized?digest(normalized):null,elapsedMs:Number.isSafeInteger(q.createdAtMs)&&q.createdAtMs>0?validMs(now-q.createdAtMs):null};
   }catch(_){return null;}
