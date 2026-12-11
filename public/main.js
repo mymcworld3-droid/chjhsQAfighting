@@ -20,7 +20,7 @@ void import('./cultivation/training-render-guard.js').catch(error => {
 void import('./cultivation/player-analytics-client.js?v=20261016-events1').catch(error => {
   console.warn('[Player Analytics] optional tracking module unavailable', error);
 });
-void import('./cultivation/launch-celebration.js?v=20261211-education-v4').catch(error => console.warn('[Launch celebration]', error));
+void import('./cultivation/launch-celebration.js?v=20261211-festival-schedule-v1').catch(error => console.warn('[Launch celebration]', error));
 void import('./cultivation/game-issue-report.js').catch(error => console.warn('[Game issue report]', error));
 void import('./cultivation/quiz-scope-exclusion.js?v=20261120-battle-scope-parity-v1').catch(error => console.warn('[Quiz scope exclusion]', error));
 void import('./cultivation/classroom.js').catch(error => {
