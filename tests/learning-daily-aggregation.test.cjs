@@ -86,3 +86,36 @@ test('actual store forwards batch feature ownership, not only direct ReadBatcher
   assert.equal((U.snapshot().counters['gateway-feature:shared-read']?.statements||0)-before,1);
  }finally{sql.close();}
 });
+
+test('unrelated player writes and unrelated quality corrections never restart owner-day checkpoint',async()=>{
+ const {db,sql}=setup();
+ try{
+  await db.doc('users/'+uid).set({uid});
+  for(let i=0;i<5;i++)await write(db,'e'+i,event());
+  assert.equal((await A.step(db,uid,day,opts)).scanned,2);
+  for(let i=0;i<8;i++)await write(db,'noise'+i,event({uid:'other'}));
+  await db.doc('questionQualityQuestions/'+otherHash).set({confirmed:true});
+  const next=await A.step(db,uid,day,opts);
+  assert.equal(next.restarted,false);assert.equal(next.scanned,4);
+  await finish(db);assert.equal((await read(db)).counters.settled.observed,5);
+  await write(db,'late',event());await finish(db);
+  assert.equal((await read(db)).counters.settled.observed,6);
+  await db.doc('questionQualityQuestions/'+hash).set({confirmed:true});
+  await finish(db);assert.equal((await read(db)).counters.settled.confirmedInvalid,6);
+ }finally{sql.close();}
+});
+test('scope guard rejects a concurrent relevant update before committing the summary',async()=>{
+ const {db,sql,gateway}=setup();
+ try{
+  await db.doc('users/'+uid).set({uid});await write(db,'1',event());
+  let attempts=0;
+  await db.runTransaction(async tx=>{
+   const scope=await tx.getLearningDayScope(uid,day);
+   attempts++;
+   if(attempts===1)await write(db,'2',event());
+   tx.set(db.doc('learningDaily/guard-fixture'),{n:scope.length,uid,day});
+  });
+  assert.equal(attempts,2);
+  assert.equal((await db.doc('learningDaily/guard-fixture').get()).data().n,2);
+ }finally{sql.close();}
+});
