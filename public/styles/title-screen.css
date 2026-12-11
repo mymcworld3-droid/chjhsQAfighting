@@ -178,56 +178,34 @@
   .qy-title-action button { min-height: 44px; }
 }
 
-/* Title entrance: carved jade, restrained gold inlay and layered depth. */
-#qy-title-screen .qy-title-action { z-index: 2; width: min(78vw, 370px); }
+/* Sculpted jade entrance: curved, tapered cloud-plaque silhouette. */
+#qy-title-screen .qy-title-action { z-index: 2; width: min(87vw, 365px); }
 #qy-title-screen .qy-title-action button {
-  box-sizing: border-box; isolation: isolate; width: 100%; min-width: 0;
-  min-height: clamp(62px, 8.5vh, 82px); padding: 12px 42px;
-  border: 1px solid #e7ca91; border-radius: 5px;
-  background:
-    radial-gradient(ellipse at 50% 5%, #b5e1c438, transparent 64%),
-    repeating-linear-gradient(155deg, #e7f8d909 0 1px, transparent 1px 16px),
-    linear-gradient(180deg, #547d70 0%, #315951 12%, #173b37 49%, #122b2c 52%, #264d43 94%, #7b9b7a);
-  box-shadow: 0 0 0 2px #152b2a, 0 0 0 3px #a68b5c, 0 0 0 6px #142e2fbd,
-    0 0 0 7px #d3b47b55, 0 10px 26px #00191cc9, 0 0 30px #a3e5c52c,
-    inset 0 0 0 4px #0d2d2a, inset 0 0 0 5px #c4ac7588, inset 0 0 20px #b8e8be35;
-  color: #fff2ca; text-shadow: 0 2px 2px #081c1b, 0 0 12px #e8c98750;
-  transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
-}
-#qy-title-screen .qy-title-action button > span {
-  z-index: 2; display: block; font-size: clamp(21px, 2.4vw, 30px);
-  font-weight: 800; letter-spacing: .22em; padding-inline-start: .22em; white-space: nowrap;
+  box-sizing: border-box; isolation: isolate; display: grid; place-items: center;
+  width: 100%; min-width: 0; min-height: clamp(66px, 10vh, 86px); padding: 8px 18%;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible;
+  color: #fff2ca; text-shadow: 0 2px 2px #081c1b, 0 0 12px #e8c98770;
+  transition: transform .2s ease, filter .2s ease;
 }
 #qy-title-screen .qy-title-action button::before,
-#qy-title-screen .qy-title-action button::after {
-  z-index: 2; inset-block-start: calc(50% - 9px); width: 18px; height: 18px;
-  background: radial-gradient(circle, #d5edc2 0 13%, #608f79 15% 39%, #143e38 42% 63%, #d2b77f 65% 73%, #1b453e 75%);
-  border: 1px solid #e4c88b; box-shadow: 0 0 8px #a4e9c34d, inset 0 0 4px #e7dcb0;
+#qy-title-screen .qy-title-action button::after { content: none; }
+#qy-title-screen .qy-title-action button > span {
+  position: relative; z-index: 2; display: block; font-size: clamp(20px, 2.4vw, 29px);
+  font-weight: 800; letter-spacing: .2em; padding-inline-start: .2em; white-space: nowrap;
 }
-#qy-title-screen .qy-title-action button::before { left: 15px; }
-#qy-title-screen .qy-title-action button::after { right: 15px; }
-.qy-title-enter-ornament {
-  position: absolute; z-index: 1; inset: 8px; pointer-events: none;
-  background:
-    linear-gradient(#e0c68a,#e0c68a) left top/18px 1px,
-    linear-gradient(#e0c68a,#e0c68a) left top/1px 11px,
-    linear-gradient(#e0c68a,#e0c68a) right top/18px 1px,
-    linear-gradient(#e0c68a,#e0c68a) right top/1px 11px,
-    linear-gradient(#e0c68a,#e0c68a) left bottom/18px 1px,
-    linear-gradient(#e0c68a,#e0c68a) left bottom/1px 11px,
-    linear-gradient(#e0c68a,#e0c68a) right bottom/18px 1px,
-    linear-gradient(#e0c68a,#e0c68a) right bottom/1px 11px;
-  background-repeat: no-repeat;
+.qy-title-enter-plaque {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
+  pointer-events: none; overflow: visible; filter: drop-shadow(0 5px 5px #001719aa);
 }
-.qy-title-enter-shine {
-  position: absolute; z-index: 1; inset: 5px; pointer-events: none;
-  background: linear-gradient(112deg, transparent 35%, #e6f5d526 48%, #fff2c83d 51%, transparent 64%);
-  transform: translateX(-105%); animation: qy-title-jade-sweep 8s ease-in-out infinite;
+.qy-title-enter-glimmer { opacity: 0; animation: qy-title-jade-breathe 6s ease-in-out infinite; }
+@keyframes qy-title-jade-breathe { 0%, 100% { opacity: .1; } 50% { opacity: .8; } }
+#qy-title-screen .qy-title-action button:focus-visible { outline: none; }
+#qy-title-screen .qy-title-action button:focus-visible .qy-title-enter-outline {
+  stroke: #fff5c7; stroke-width: 3;
 }
-@keyframes qy-title-jade-sweep { 0%, 58% { transform: translateX(-105%); } 84%, 100% { transform: translateX(105%); } }
 #qy-title-screen .qy-title-action button:active:not(:disabled) { transform: scale(.97); filter: brightness(1.1); }
 @media (hover: hover) and (pointer: fine) {
-  #qy-title-screen .qy-title-action button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.16); }
+  #qy-title-screen .qy-title-action button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.2); box-shadow: none; }
 }
 #qy-title-screen .qy-title-action button:disabled { filter: saturate(.72); }
 #qy-title-screen .qy-title-footer { z-index: 2; gap: clamp(8px, 2vw, 26px); }
@@ -290,13 +268,13 @@
 @media (max-width: 380px) { #qy-title-screen .qy-title-footer button { padding-inline: 7px; gap: 4px; } }
 @media (max-height: 480px) and (orientation: landscape) {
   #qy-title-screen .qy-title-action { width: min(62vw, 320px); bottom: 19%; }
-  #qy-title-screen .qy-title-action button { min-height: 48px; padding-block: 6px; }
+  #qy-title-screen .qy-title-action button { min-height: 52px; padding-block: 6px; }
   #qy-title-screen .qy-title-action button > span { font-size: 21px; }
   #qy-title-screen .qy-title-panel { padding: 18px 24px; }
 }
-.qy-title-still .qy-title-enter-shine { animation: none; display: none; }
-.qy-title-paused .qy-title-enter-shine { animation-play-state: paused; }
+.qy-title-still .qy-title-enter-glimmer { animation: none; display: none; }
+.qy-title-paused .qy-title-enter-glimmer { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  #qy-title-screen .qy-title-enter-shine { animation: none; display: none; }
+  #qy-title-screen .qy-title-enter-glimmer { animation: none; display: none; }
   #qy-title-screen .qy-title-action button { transition: none; }
 }
