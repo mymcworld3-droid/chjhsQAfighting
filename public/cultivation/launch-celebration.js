@@ -337,7 +337,7 @@ function communityBody(state) {
   return `<section class="launch-vein" data-completed="${completed}">
     <figure class="launch-community-scene launch-vein-scene">
       ${asset(`community-stage-${scene}.webp`,'','目前靈脈景象')}
-      <div class="launch-vein-aura" aria-hidden="true"></div>
+      <div class="launch-vein-aura" aria-hidden="true"></div>${festivalMotion('community')}
       <div class="launch-vein-heading"><span>宗門共築 · 全服同心</span><h3>青雲共築</h3><p>同心修行，復甦靈脈</p></div>
       <figcaption><span class="launch-vein-phase">靈脈 · ${phase}</span><strong>${completed} / ${goals.length} 階</strong></figcaption>
     </figure>
@@ -371,11 +371,18 @@ function festivalActivities(view){
     {id:'trial',value:trial,max:view.trials.length,detail:'已通關',unit:'階',reward:r.trials.reduce((a,b)=>a+b,0)}
   ].map(item=>({...item,complete:item.complete??item.value>=item.max}));
 }
-function festivalMotion(){
-  const motes=Array.from({length:9},(_,i)=>`<i class="launch-festival-mote" style="--mote-x:${18+i*9}%;--mote-y:${32+(i*19)%58}%;--mote-size:${3+i%3}px;--mote-delay:${-i*1.2}s;--mote-duration:${5+i%4}s"></i>`).join('');
-  return `<span class="launch-festival-atmosphere" aria-hidden="true">
-    <i class="launch-festival-mist"></i>${motes}
-    <span class="launch-festival-lanterns"><i class="launch-festival-lantern"></i><i class="launch-festival-lantern"></i><i class="launch-festival-lantern"></i></span>
+// Each festival scene has its own bounded, decorative motion layer.
+// Fixed positions and negative delays avoid random layout or JS animation loops.
+function festivalMotion(theme='overview'){
+  const counts={overview:18,login:9,daily:9,starter:10,realm:12,community:16,shop:12,trial:14};
+  const count=counts[theme]||9;
+  const motes=Array.from({length:count},(_,i)=>`<i class="launch-festival-mote" style="--mote-x:${8+(i*37)%89}%;--mote-y:${12+(i*23)%78}%;--mote-size:${2+i%4}px;--mote-delay:${-i*1.37}s;--mote-duration:${5+i%5}s"></i>`).join('');
+  const ribbons=Array.from({length:3},(_,i)=>`<i class="launch-motion-ribbon" style="--ribbon-i:${i};--ribbon-delay:${-i*4}s"></i>`).join('');
+  const ornaments=theme==='overview'
+    ? '<span class="launch-festival-lanterns"><i class="launch-festival-lantern"></i><i class="launch-festival-lantern"></i><i class="launch-festival-lantern"></i></span><span class="launch-festival-lanterns launch-lanterns-distant"><i class="launch-festival-lantern"></i><i class="launch-festival-lantern"></i></span>'
+    : ['community','realm','trial','shop'].includes(theme)?'<i class="launch-motion-array"></i><i class="launch-motion-array launch-motion-array-inner"></i>':'';
+  return `<span class="launch-festival-atmosphere launch-motion-scene" data-motion-theme="${theme}" aria-hidden="true">
+    <i class="launch-festival-mist"></i>${ribbons}${motes}${ornaments}
   </span>`;
 }
 function stopFestivalClock(){if(festivalClock!==null)clearInterval(festivalClock);festivalClock=null;}
@@ -447,7 +454,7 @@ function tabs(choices, active, action, label) {
 function renderCenter(state) {
   const root = $(CENTER);
   root.innerHTML = header('青雲慶典','home',state) + `<div class="launch-center-wrap">
-    ${tabs(TABS,tab,'tab','慶典活動')}<div class="launch-content" data-activity="${tab}" data-festival-enter="${festivalEnter}">${['overview','community','trial'].includes(tab)?'':`<div class="launch-section-heading">${asset(`activity-${tab}.webp`)}<div><h3>${TABS.find(row=>row[0]===tab)[1]}</h3><p>${ACTIVITY_COPY[tab]}</p></div></div>`}${centerBody(state)}</div></div>
+    ${tabs(TABS,tab,'tab','慶典活動')}<div class="launch-content" data-activity="${tab}" data-festival-enter="${festivalEnter}">${['overview','community','trial'].includes(tab)?'':`<div class="launch-section-heading">${festivalMotion(tab)}${asset(`activity-${tab}.webp`)}<div><h3>${TABS.find(row=>row[0]===tab)[1]}</h3><p>${ACTIVITY_COPY[tab]}</p></div></div>`}${centerBody(state)}</div></div>
     <footer class="launch-bottom">${button('前往開山寶閣','shop','','class="launch-primary launch-treasure-cta" aria-label="前往開山寶閣"')}<small>以開山令印兌換限定珍寶</small></footer>`;
   festivalEnter=false;
   startFestivalClock();
@@ -505,7 +512,7 @@ function renderShop(state) {
   const owned=state.products.filter(item=>item.limit===1&&item.bought>=item.limit).length;
   const collectible=state.products.filter(item=>item.limit===1).length;
   root.innerHTML = header('開山寶閣','center',state) + `<div class="launch-vault">
-    <div class="launch-shop-scene"><div><span>青雲宗 · 藏寶之所</span><h3>開山寶閣</h3><p>聚令印，覓仙珍。</p></div><span class="launch-vault-collection">珍藏 ${owned} / ${collectible}</span></div>
+    <div class="launch-shop-scene">${festivalMotion('shop')}<div><span>青雲宗 · 藏寶之所</span><h3>開山寶閣</h3><p>聚令印，覓仙珍。</p></div><span class="launch-vault-collection">珍藏 ${owned} / ${collectible}</span></div>
     ${tabs(CATEGORIES,category,'category','寶閣商品')}
     <div class="launch-vault-shelves">${groups.length?groups.map(group=>`<section class="launch-vault-group" data-shelf="${group.id}">
       <div class="launch-vault-shelf-title"><h4>${group.name}</h4><span>${group.hint}</span></div>
@@ -539,7 +546,7 @@ function trialScene(view,detail) {
   const enabled=view.phase==='earning'||permanent;
   return `<section class="launch-trial-world" data-selected="${selected}">
     <div class="launch-trial-poster launch-guardian-poster launch-trial-world-poster">
-      <div class="launch-trial-world-copy"><span class="launch-trial-kicker">宗門秘境 · 青雲祖庭</span><h3>${title}</h3>
+      ${permanent?'':festivalMotion('trial')}<div class="launch-trial-world-copy"><span class="launch-trial-kicker">宗門秘境 · 青雲祖庭</span><h3>${title}</h3>
         <p class="launch-trial-motto">以劍問道，破境登天。</p><p>自備武器 · 擊敗祖庭領主 · 免費挑戰</p>
         <span class="launch-trial-current">當前難度 · ${escape(realm)}</span></div>
       <div class="launch-trial-guardian">${asset('guardian-portrait.webp','','祖庭領主・守山')}<span>祖庭領主・守山</span></div>
