@@ -486,6 +486,9 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
      if(await read(tx,eventRef))fail('study-event-conflict');
      const historyRef=ref('dispatchState',owner,'recent'),history=await read(tx,historyRef);
      const fp=G.fingerprints(q,v.e.qualityAssessment),hintCount=receipt.hintCount??0;
+     // Game-bound attempts are projected by their authoritative battle transaction, not twice.
+     const evidenceUser=action==='answer'&&!game?await read(tx,db.collection('users').doc(owner)):null;
+     const evidenceAllowed=!!evidenceUser&&require('./learning-evidence.cjs').allowed(evidenceUser)&&await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,owner);
      await Ledger.terminal(tx,db,owner,s,head.active.sequence,action==='skip'?'skipped':'answered',at,action==='skip'?[]:q.conceptIds.map(conceptId=>({conceptId,correct:g.correct})),{difficulty:q.difficulty,hintCount,questionId:q.questionId,structure:fp.structure,reasoning:fp.reasoning});
      // The selected mode and private scope head were verified in this same
      // transaction. Only the first terminal answer can grant base cultivation.
@@ -528,6 +531,7 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
       }
      }
      const terminal={operationHash,result,durationMs,at,...(reward?{reward}:{})};
+     if(evidenceAllowed)require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,owner,presentationId,'adaptive','verified_answer',g.correct,at,null,require('./learning-evidence.cjs').betaMetadata(q,s,evidenceUser,at,hintCount));
      tx.set(attemptRef,attempt);
      tx.set(eventRef,{version:1,ownerId:owner,id:eventId,kind:action==='skip'?'skipped':'answered',scopeId,scopeRevision:revision,sessionId,presentationId,questionId:q.questionId,questionRevision:q.revision,conceptIds:q.conceptIds,assessmentMode:q.assessmentMode,difficulty:q.difficulty,questionType:q.type,at,result,durationMs,sequence:head.active.sequence??null,role:w.schedulerSelection?.role??'coverage',hintCount,structureFingerprint:fp.structure,reasoningFingerprint:fp.reasoning,results:action==='skip'?[]:q.conceptIds.map(conceptId=>({conceptId,correct:g.correct}))});
      tx.set(receiptRef,{...receipt,terminal});
