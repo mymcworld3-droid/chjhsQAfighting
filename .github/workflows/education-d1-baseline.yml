@@ -12,6 +12,11 @@ on:
       - 'learning-analytics.cjs'
       - 'learning-evidence.cjs'
       - 'learning-daily-aggregation.cjs'
+      - 'learning-history.cjs'
+      - 'learning-mastery.cjs'
+      - 'concept-registry/**'
+      - 'tests/learning-mastery.test.cjs'
+      - 'scripts/baseline-learning-mastery.cjs'
       - 'analytics-privacy.cjs'
       - 'tests/learning-daily-aggregation.test.cjs'
       - 'tests/launch-d1-cost.test.cjs'
@@ -51,8 +56,12 @@ jobs:
         run: |
           node scripts/baseline-learning-daily.cjs > learning-daily-baseline.json
           cat learning-daily-baseline.json
+      - name: Isolated longitudinal mastery and archive baseline
+        run: |
+          node scripts/baseline-learning-mastery.cjs > learning-mastery-baseline.json
+          cat learning-mastery-baseline.json
       - name: Existing and new telemetry and privacy regressions
-        run: node --test --test-timeout=60000 tests/d1-feature-usage.test.cjs tests/game-d1-realtime-optimization.test.cjs tests/d1-store.test.cjs tests/operations-insights.test.cjs tests/idle-usage.test.cjs tests/player-analytics.test.cjs tests/learning-analytics.test.cjs tests/admin-analytics-release.test.cjs tests/learning-evidence.test.cjs tests/learning-daily-aggregation.test.cjs tests/launch-d1-cost.test.cjs tests/launch-celebration.test.cjs tests/d1-browser-client.test.cjs tests/tactical-shared-solo.test.cjs tests/adaptive-learning-engine-beta-reference-patterns.test.cjs
+        run: node --test --test-timeout=60000 tests/d1-feature-usage.test.cjs tests/game-d1-realtime-optimization.test.cjs tests/d1-store.test.cjs tests/operations-insights.test.cjs tests/idle-usage.test.cjs tests/player-analytics.test.cjs tests/learning-analytics.test.cjs tests/admin-analytics-release.test.cjs tests/learning-evidence.test.cjs tests/learning-daily-aggregation.test.cjs tests/learning-mastery.test.cjs tests/launch-d1-cost.test.cjs tests/launch-celebration.test.cjs tests/d1-browser-client.test.cjs tests/tactical-shared-solo.test.cjs tests/adaptive-learning-engine-beta-reference-patterns.test.cjs
       - name: Static resource consistency
         run: npm run check:module-versions
       - uses: actions/upload-artifact@v4
@@ -63,5 +72,6 @@ jobs:
             education-inventory.json
             education-d1-baseline.json
             learning-daily-baseline.json
+            learning-mastery-baseline.json
           if-no-files-found: warn
           retention-days: 30
