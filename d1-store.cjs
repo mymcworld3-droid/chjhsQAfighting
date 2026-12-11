@@ -135,8 +135,18 @@ class Reference {
   onSnapshot(next,error){return this.db._watch(this,next,error);}
   isEqual(other){return other?.path===this.path&&other?.db.role===this.db.role;}
 }
+// Internal owner/day snapshot. No generic browser query accepts this SQL.
+// Bounded identity/version/quality tuples, not question content. Including
+// missing and newly inserted rows prevents phantom changes during aggregation.
+const LEARNING_SCOPE_SQL=`SELECT json_group_array(json_array(id,version,flagged)) AS signature, count(*) AS n FROM (
+ SELECT e.id,e.version,CASE WHEN json_extract(q.data,'$.confirmed')=1 THEN 1 ELSE 0 END AS flagged
+ FROM documents e INDEXED BY analytics_events_uid_day
+ LEFT JOIN documents q ON q.namespace='A' AND q.path='questionQualityQuestions/'||json_extract(e.data,'$.learning.qualityHash')
+ WHERE e.namespace='A' AND e.collection_path='playerAnalyticsEvents'
+ AND json_extract(e.data,'$.uid')=? AND json_extract(e.data,'$.day')=?
+ ORDER BY e.id LIMIT 2001)`;
 class Transaction {
-  constructor(db){this.db=db;this.reads=new Map();this.collections=new Map();this.writes=[];}
+  constructor(db){this.db=db;this.reads=new Map();this.collections=new Map();this.learningScope=null;this.writes=[];}
   async get(ref){
     if(ref instanceof Query){
       if(ref.db!==this.db)throw Error('Cross-namespace transaction is unsupported');
@@ -157,12 +167,21 @@ class Transaction {
     if(this.reads.has(ref.path))return this.reads.get(ref.path);
     const snap=await ref.get();this._read(snap);return snap;
   }
+  async getLearningDayScope(uid,day){
+    if(this.db.role!=='A'||this.learningScope||typeof uid!=='string'||uid.length>128||!/^\d{4}-\d{2}-\d{2}$/.test(day))throw Error('Invalid internal learning scope');
+    const params=[uid,day],rows=await this.db.gateway([{sql:LEARNING_SCOPE_SQL,params}]);
+    const r=rows[0]?.results?.[0];
+    if(!r||!Number.isSafeInteger(r.n)||typeof r.signature!=='string')throw Error('Learning scope unavailable');
+    if(r.n>2000)throw Object.assign(Error('Learning day exceeds bounded snapshot; manual partition required'),{code:'resource-exhausted'});
+    this.learningScope={params,signature:r.signature};
+    return JSON.parse(r.signature);
+  }
   _read(snap){const prev=this.reads.get(snap.ref.path);if(prev&&prev.version!==snap.version)throw conflict();this.reads.set(snap.ref.path,snap);}
   // A callback can encounter mixed-version reads before its write CAS is
   // reached. Validate rejected and read-only decisions against one SQL
   // snapshot; retry only an actual version change, never business conflicts.
   async assertReadVersions(){
-    if(!this.reads.size&&!this.collections.size)return;
+    if(!this.reads.size&&!this.collections.size&&!this.learningScope)return;
     const role=this.db.role,statements=[];
     if(this.reads.size)statements.push({sql:`SELECT CASE WHEN EXISTS (
       SELECT 1 FROM json_each(?) r LEFT JOIN document_versions v ON v.namespace=? AND v.path=json_extract(r.value,'$.path')
@@ -172,6 +191,7 @@ class Transaction {
       SELECT 1 FROM json_each(?) r LEFT JOIN collection_versions v ON v.namespace=? AND v.path=json_extract(r.value,'$.path')
       WHERE COALESCE(v.version,0)<>json_extract(r.value,'$.version')) THEN 0 ELSE 1 END AS valid`,
       params:[JSON.stringify([...this.collections].map(([path,version])=>({path,version}))),role]});
+    if(this.learningScope)statements.push({sql:'SELECT CASE WHEN signature=? THEN 1 ELSE 0 END AS valid FROM ('+LEARNING_SCOPE_SQL+')',params:[this.learningScope.signature,...this.learningScope.params]});
     const rows=await this.db.gateway(statements);
     if(!Array.isArray(rows)||rows.length!==statements.length||rows.some(r=>r.results?.length!==1||![0,1].includes(r.results[0].valid)))throw Error('D1 read validation unavailable');
     if(rows.some(r=>r.results[0].valid===0))throw conflict();
@@ -238,6 +258,10 @@ class Transaction {
       {sql:'DELETE FROM d1_version_guard WHERE id IN (?,?)',params:[guard,guard+':q']}
     ];
     if(!this.collections.size)statements.splice(1,1);
+    if(this.learningScope){
+      statements.unshift({sql:'INSERT INTO d1_version_guard(id,valid) SELECT ?,CASE WHEN signature=? THEN 1 ELSE 0 END FROM ('+LEARNING_SCOPE_SQL+')',params:[guard+':learning',this.learningScope.signature,...this.learningScope.params]});
+      statements.push({sql:'DELETE FROM d1_version_guard WHERE id=?',params:[guard+':learning']});
+    }
     for(const path of prepared.keys())Usage.logical('document-write-attempt',role,path);
     await this.db.gateway([...before,...statements,...after]);
     this.db._notify([...prepared.keys()]);
