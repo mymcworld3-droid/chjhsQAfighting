@@ -24,17 +24,33 @@
 #page-quiz .qy-insight-value{display:flex;align-items:baseline;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#e6d6ad}
 #page-quiz .qy-insight-value>b{font-size:clamp(21px,3vw,27px);line-height:1;font-weight:700}
 #page-quiz .qy-insight-value>small{font-size:12px;color:#b8cbb8}
-#page-quiz .qy-insight-flames{position:absolute;z-index:0;left:0;bottom:2px;width:100%;height:30px;overflow:visible;opacity:0;pointer-events:none}
+/* Fixed-size repeating wisps: never stretch flame silhouettes to tablet width. */
+#page-quiz .qy-insight-flames{
+  position:absolute;z-index:0;inset:auto 0 2px;height:24px;overflow:hidden;
+  opacity:0;pointer-events:none;
+  background:linear-gradient(0deg,#ffad4540,transparent 37%);
+}
+#page-quiz .qy-insight-flames::before,#page-quiz .qy-insight-flames::after{
+  content:"";position:absolute;inset:0;pointer-events:none;background-repeat:repeat-x;
+  background-position:left bottom;transform-origin:center bottom;
+}
+#page-quiz .qy-insight-flames::before{
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22102%22%20height%3D%2228%22%20viewBox%3D%220%200%20102%2028%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%221%22%20x2%3D%220%22%20y2%3D%220%22%3E%3Cstop%20stop-color%3D%22%23ffb441%22%20stop-opacity%3D%22.82%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23ffd98a%22%20stop-opacity%3D%22.52%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffeab3%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22url(%23a)%22%3E%3Cpath%20d%3D%22M4%2028C18%2025%207%2020%2017%2015C22%2012%2020%207%2026%203C23%2010%2033%2015%2029%2020C25%2024%2036%2025%2039%2028Z%22%2F%3E%3Cpath%20d%3D%22M42%2028C47%2024%2043%2020%2052%2016C60%2012%2056%207%2064%201C59%2010%2070%2013%2068%2020C67%2024%2075%2026%2079%2028Z%22%2F%3E%3Cpath%20d%3D%22M81%2028C92%2023%2084%2018%2093%2012C90%2021%2099%2023%20100%2028Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-size:102px 24px;opacity:.75;
+}
+#page-quiz .qy-insight-flames::after{
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2279%22%20height%3D%2228%22%20viewBox%3D%220%200%2079%2028%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%221%22%20x2%3D%220%22%20y2%3D%220%22%3E%3Cstop%20stop-color%3D%22%23ffb441%22%20stop-opacity%3D%22.82%22%2F%3E%3Cstop%20offset%3D%22.48%22%20stop-color%3D%22%23ffd98a%22%20stop-opacity%3D%22.52%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffeab3%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22url(%23a)%22%3E%3Cpath%20d%3D%22M0%2028C8%2026%207%2020%2013%2016C17%2013%2014%2011%2021%207C18%2015%2026%2018%2022%2024C21%2026%2027%2027%2031%2028Z%22%2F%3E%3Cpath%20d%3D%22M31%2028C39%2025%2033%2022%2042%2017C45%2015%2043%2011%2049%209C47%2015%2057%2019%2052%2024C51%2027%2058%2027%2062%2028Z%22%2F%3E%3Cpath%20d%3D%22M63%2028C70%2025%2066%2020%2073%2017C70%2023%2077%2025%2079%2028Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-size:79px 19px;opacity:.85;
+}
 #page-quiz .qy-insight[data-insight-mode=burning]{border-color:#d4a05c;background:linear-gradient(110deg,#39271d,#292d22 70%,#3e2a1b)}
 #page-quiz .qy-insight[data-insight-mode=burning] .qy-insight-emblem{color:#f4c47c}
 #page-quiz .qy-insight[data-insight-mode=burning] .qy-insight-heading>span,#page-quiz .qy-insight[data-insight-mode=burning] .qy-insight-value>small{color:#f2ce92}
 #page-quiz .qy-insight[data-insight-mode=burning] .qy-insight-seal.is-lit{background:#ffe5a3}
 #page-quiz .qy-insight[data-insight-mode=burning] .qy-insight-seal.is-lit::before{background:linear-gradient(180deg,#fff1b6,#e99836 65%,#b65327)}
-#page-quiz .qy-insight[data-insight-mode=burning] .qy-insight-flames{opacity:.88}
-#page-quiz.active-page #quiz-container:not(.hidden) .qy-insight[data-insight-mode=burning][data-insight-paused=false] .qy-insight-flames path{transform-box:fill-box;transform-origin:center bottom;animation:qy-insight-burn 1.6s ease-in-out infinite alternate}
-#page-quiz .qy-insight-flames path:nth-child(2n){animation-delay:-.6s!important;animation-duration:1.25s!important}
-#page-quiz .qy-insight-flames path:nth-child(3n){animation-delay:-1s!important}
-#page-quiz.active-page #quiz-container:not(.hidden) .qy-insight[data-insight-mode=burning][data-insight-paused=false] .qy-insight-symbol{transform-box:fill-box;transform-origin:center bottom;animation:qy-insight-burn 2s ease-in-out infinite alternate}
-@keyframes qy-insight-burn{from{transform:scale(.97,.78);opacity:.65}to{transform:scale(1.02,1);opacity:1}}
+#page-quiz .qy-insight[data-insight-mode=burning] .qy-insight-flames{opacity:1}
+#page-quiz.active-page #quiz-container:not(.hidden) .qy-insight[data-insight-mode=burning][data-insight-paused=false] .qy-insight-flames::before{animation:qy-insight-burn 2.8s ease-in-out infinite alternate}
+#page-quiz.active-page #quiz-container:not(.hidden) .qy-insight[data-insight-mode=burning][data-insight-paused=false] .qy-insight-flames::after{animation:qy-insight-burn-front 2.2s ease-in-out infinite alternate}
+#page-quiz.active-page #quiz-container:not(.hidden) .qy-insight[data-insight-mode=burning][data-insight-paused=false] .qy-insight-symbol{transform-box:fill-box;transform-origin:center bottom;animation:qy-insight-emblem-glow 2.8s ease-in-out infinite alternate}
+@keyframes qy-insight-burn{from{background-position:0 bottom;transform:scaleY(.84);opacity:.52}to{background-position:16px bottom;transform:scaleY(1);opacity:.8}}
+@keyframes qy-insight-burn-front{from{background-position:13px bottom;transform:scaleY(1);opacity:.85}to{background-position:0 bottom;transform:scaleY(.77);opacity:.58}}
+@keyframes qy-insight-emblem-glow{from{opacity:.8}to{opacity:1}}
 @media(max-width:520px){#page-quiz .qy-insight{grid-template-columns:34px minmax(0,1fr) auto;padding:7px 8px;gap:7px}#page-quiz .qy-insight-emblem{width:34px;height:34px}#page-quiz .qy-insight-seals{gap:2px}#page-quiz .qy-insight-heading{gap:3px 6px}#page-quiz .qy-insight-heading strong{font-size:13px}#page-quiz .qy-insight-heading>span{font-size:10px}#page-quiz .qy-insight-value>small{font-size:10px}}
-@media(prefers-reduced-motion:reduce){#page-quiz .qy-insight *{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#page-quiz .qy-insight *,#page-quiz .qy-insight-flames::before,#page-quiz .qy-insight-flames::after{animation:none!important;transition:none!important}}
