@@ -20,11 +20,15 @@ function summarize(rows,{helpers=[],invalidHashes=new Set(),from,to}={}){
  const ordered=[...unique.values()].sort((a,b)=>a.at-b.at||a.key.localeCompare(b.key)),seen=new Set(),annotated=[];
  // Helper exposure BEFORE the answer is also prior exposure to that question.
  const helperRows=[...hs.values()].sort((a,b)=>a.at-b.at||a.key.localeCompare(b.key));
+ const earliest=new Map(),beforeReceipt=new Map();
+ for(const r of ordered)if(r.question&&r.exposedAt!==undefined)earliest.set(r.question,Math.min(earliest.get(r.question)??Infinity,r.exposedAt));
+ for(const h of helperRows)if(h.kind==='discussion-before-known-settlement'||h.kind==='question-check')beforeReceipt.set(h.receiptKey,Math.min(beforeReceipt.get(h.receiptKey)??Infinity,h.at));
+ const unassisted=r=>independent(r)&&(beforeReceipt.get(r.key)??Infinity)>r.at;
  let k=0;for(let i=0;i<ordered.length;){
   let end=i+1;while(end<ordered.length&&ordered[end].at===ordered[i].at)end++;
   while(k<helperRows.length&&helperRows[k].at<=ordered[i].at)seen.add(helperRows[k++].question);
   const ties=new Map();for(let j=i;j<end;j++)if(ordered[j].question)ties.set(ordered[j].question,(ties.get(ordered[j].question)||0)+1);
-  for(let j=i;j<end;j++){const r=ordered[j];annotated.push({...r,first:!!r.question&&!seen.has(r.question)&&ties.get(r.question)===1});}
+  for(let j=i;j<end;j++){const r=ordered[j];annotated.push({...r,first:!!r.question&&!seen.has(r.question)&&(earliest.get(r.question)??Infinity)>r.at&&ties.get(r.question)===1});}
   for(let j=i;j<end;j++)if(ordered[j].question)seen.add(ordered[j].question);i=end;
  }
  const eligible=annotated.filter(r=>good(r,invalidHashes)),groups=new Map();
@@ -32,16 +36,16 @@ function summarize(rows,{helpers=[],invalidHashes=new Set(),from,to}={}){
  const original=cell(),transfer=cell(),transferByHelp={'observed-explanation':cell(),'helper-exposure-unknown':cell()},retention=Object.fromEntries([1,7,30].map(n=>[n,{due:0,completed:0,correct:0,missing:0,pending:0}]));
  const helperUse={discussion:0,explanation:0,check:0,excludedInvalid:0},strategy=new Map();
  for(const h of helperRows.filter(h=>h.day>=from)){if(invalidHashes.has(h.quality)){helperUse.excludedInvalid++;continue;}helperUse[h.kind==='question-check'?'check':h.kind==='explanation-after-settlement'?'explanation':'discussion']++;}
- for(const r of eligible.filter(r=>r.day>=from&&r.first&&independent(r))){
-  const v=r.strategy?.policyVersion;if(!Number.isSafeInteger(v)||v<1||v>10000)continue;
-  const key=JSON.stringify([v,r.difficulty]),s=strategy.get(key)||{policyVersion:v,difficulty:r.difficulty,n:0,correct:0};add(s,r);strategy.set(key,s);
+ for(const r of eligible.filter(r=>r.day>=from&&r.first&&unassisted(r))){
+  const v=r.strategy?.policyVersion,role=r.strategy?.role,target=r.strategy?.targetDifficulty;if(!Number.isSafeInteger(v)||v<1||v>10000||!['diagnostic','reinforce','review','challenge','practice'].includes(role)||!['easy','medium','hard'].includes(target))continue;
+  const key=JSON.stringify([v,role,target,r.difficulty]),s=strategy.get(key)||{policyVersion:v,role,targetDifficulty:target,difficulty:r.difficulty,n:0,correct:0,matched:0};add(s,r);s.matched+=Number(target===r.difficulty);strategy.set(key,s);
  }
  let anchors=0,corrected=0,transferCompleted=0,retentionAnchors=0;const concepts=[];
  for(const rs of groups.values()){
   // One earliest observed wrong baseline per concept/difficulty per report.
   // Subsequent wrong answers do not create overlapping follow-up cohorts.
-  const a=rs.find(r=>r.day>=from&&!r.correct&&independent(r));if(!a)continue;anchors++;
-  const later=rs.filter(r=>r.at>a.at&&independent(r));
+  const a=rs.find(r=>r.day>=from&&!r.correct&&unassisted(r));if(!a)continue;anchors++;
+  const later=rs.filter(r=>r.at>a.at&&unassisted(r));
   const same=later.find(r=>r.question===a.question),fresh=later.find(r=>r.first&&r.question!==a.question);
   if(same){add(original,same);corrected+=Number(same.correct);}
   if(fresh){add(transfer,fresh);transferCompleted++;
@@ -54,12 +58,12 @@ function summarize(rows,{helpers=[],invalidHashes=new Set(),from,to}={}){
   // Exact Taiwan calendar day, first eligible new item, not a scheduled test.
   if(fresh?.correct){retentionAnchors++;for(const n of [1,7,30]){
    const target=offset(fresh.day,n),t=retention[n];if(target>to){t.pending++;continue;}t.due++;
-   const f=rs.find(r=>r.day===target&&r.at>fresh.at&&r.first&&independent(r)&&r.question!==a.question&&r.question!==fresh.question);
+   const f=rs.find(r=>r.day===target&&r.at>fresh.at&&r.first&&unassisted(r)&&r.question!==a.question&&r.question!==fresh.question);
    if(f){t.completed++;t.correct+=Number(f.correct);}else t.missing++;
   }}
   concepts.push(entry);
  }
  const finish=x=>({...x,accuracy:rate(x.correct,x.n)});
- return {schemaVersion:1,definition:'observational-exact-taiwan-day-first-eligible-new-item',anchorDefinition:'earliest-observed-wrong-per-concept-difficulty',causal:false,historyComplete:false,anchors,original:{...finish(original),completion:rate(original.n,anchors),corrected},transfer:{...finish(transfer),completion:rate(transferCompleted,anchors)},retentionAnchors,retention:Object.fromEntries(Object.entries(retention).map(([n,x])=>[n,{...x,completion:rate(x.completed,x.due),accuracy:rate(x.correct,x.completed)}])),helperUse,transferByHelp:Object.fromEntries(Object.entries(transferByHelp).map(([k,v])=>[k,finish(v)])),strategy:[...strategy.values()].map(finish),concepts};
+ return {schemaVersion:1,definition:'observational-exact-taiwan-day-first-eligible-new-item',anchorDefinition:'earliest-observed-wrong-per-concept-difficulty',causal:false,historyComplete:false,anchors,original:{...finish(original),completion:rate(original.n,anchors),corrected},transfer:{...finish(transfer),completion:rate(transferCompleted,anchors)},retentionAnchors,retention:Object.fromEntries(Object.entries(retention).map(([n,x])=>[n,{...x,completion:rate(x.completed,x.due),accuracy:rate(x.correct,x.completed)}])),helperUse,transferByHelp:Object.fromEntries(Object.entries(transferByHelp).map(([k,v])=>[k,finish(v)])),strategy:[...strategy.values()].map(s=>({...finish(s),targetMatchRate:rate(s.matched,s.n)})),concepts};
 }
 module.exports={summarize};
