@@ -45,14 +45,14 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
           <linearGradient id="qy-enter-jade" x2="0" y2="1"><stop stop-color="#6f9e87"/><stop offset=".2" stop-color="#386c5a"/><stop offset=".5" stop-color="#1d443c"/><stop offset=".76" stop-color="#12312f"/><stop offset="1" stop-color="#527c65"/></linearGradient>
           <radialGradient id="qy-enter-light"><stop stop-color="#c9f2d1" stop-opacity=".36"/><stop offset="1" stop-color="#c9f2d1" stop-opacity="0"/></radialGradient>
         </defs>
-        <path d="M3 44 C22 35 34 13 69 12 Q127 12 180 3 Q233 12 291 12 C326 13 338 35 357 44 C338 53 326 75 291 76 Q233 76 180 85 Q127 76 69 76 C34 75 22 53 3 44Z" fill="#102c2b" stroke="#9b8052" stroke-width="1.4"/>
-        <path class="qy-title-enter-outline" d="M11 44 C31 32 42 17 73 17 Q130 17 180 9 Q230 17 287 17 C318 17 329 32 349 44 C329 56 318 71 287 71 Q230 71 180 79 Q130 71 73 71 C42 71 31 56 11 44Z" fill="url(#qy-enter-jade)" stroke="url(#qy-enter-metal)" stroke-width="2.2"/>
-        <path d="M24 44 C44 30 52 22 79 22 Q132 22 180 15 Q228 22 281 22 C308 22 316 30 336 44 C316 58 308 66 281 66 Q228 66 180 73 Q132 66 79 66 C52 66 44 58 24 44Z" fill="none" stroke="#dfc489" stroke-opacity=".65" stroke-width=".9"/>
-        <path class="qy-title-enter-glimmer" d="M45 44 Q82 18 180 15 Q278 18 315 44 Q278 70 180 73 Q82 70 45 44Z" fill="url(#qy-enter-light)"/>
+        <path d="M3 44 L49 8 H311 L357 44 L311 80 H49 Z" fill="#102c2b" stroke="#9b8052" stroke-width="1.4"/>
+        <path class="qy-title-enter-outline" d="M12 44 L52 14 H308 L348 44 L308 74 H52 Z" fill="url(#qy-enter-jade)" stroke="url(#qy-enter-metal)" stroke-width="2.2"/>
+        <path d="M23 44 L56 20 H304 L337 44 L304 68 H56 Z" fill="none" stroke="#dfc489" stroke-opacity=".65" stroke-width=".9"/>
+        <path class="qy-title-enter-glimmer" d="M36 44 L60 23 H300 L324 44 L300 65 H60 Z" fill="url(#qy-enter-light)"/>
         <g fill="none" stroke="#dfc58e" stroke-width="1.2" stroke-linecap="round">
           <path d="M23 44 Q39 38 48 30 Q58 23 67 31 Q74 38 64 40 Q58 40 59 35 M23 44 Q39 50 48 58 Q58 65 67 57 Q74 50 64 48 Q58 48 59 53"/>
           <path d="M337 44 Q321 38 312 30 Q302 23 293 31 Q286 38 296 40 Q302 40 301 35 M337 44 Q321 50 312 58 Q302 65 293 57 Q286 50 296 48 Q302 48 301 53"/>
-          <path d="M159 16 Q170 19 180 12 Q190 19 201 16 M159 72 Q170 69 180 76 Q190 69 201 72"/>
+          <path d="M159 20 H172 L180 24 L188 20 H201 M159 68 H172 L180 64 L188 68 H201"/>
         </g>
         <g fill="#a8d5b0" stroke="#e8ce97" stroke-width="1"><path d="M39 37 46 44 39 51 32 44Z"/><path d="M321 37 328 44 321 51 314 44Z"/></g>
       </svg><span>踏入青雲</span></button></div>
