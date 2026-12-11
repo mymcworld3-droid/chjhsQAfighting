@@ -168,3 +168,19 @@ d1-usage.cjs process-local bounded counters；不寫 D1、不保留 SQL、bindin
 - 修正第一階段實際 D1Store 建立 ReadBatcher 時未轉交 features options 的缺口；加入真實 adapter 跨功能合併測試（shared-read 只計一次）。
 - tests/learning-daily-aggregation.test.cjs：分頁／重啟、重跑、來源升格、品質更正、owner 刪除與隔離、較新 fence 防重建、保存政策、真實 read-batch 功能歸因。scripts/baseline-learning-daily.cjs：120 筆隔離樣本的原始查詢、三頁建置、重跑、直接讀摘要（僅 fixture，非正式 freshness 安全報表）、品質修正重建，紀錄 SQL/批次/SQLite 變更；無 Cloudflare meta 則 null。既有第二階段 workload 與測試保留。
 - 本階段尚未啟用正式聚合、清理、研究授權、匯出；須完成 CI 與成本量測後才簽核隔離候選。正式跨玩法收據覆蓋、權限及保留政策、Cloudflare D1 實測、高流量細粒度 checkpoint 與封存仍為發布阻擋事項。未修改遊戲平衡、未合併 main、未部署 Render。
+
+
+### 第三階段隔離驗收（2026-12-11）
+受測 SHA 11cc7aa83b36e0dd46f7f3977610655d3c052d74：五個 push workflow（教育專項 48718125908、全站回歸 48718126425、武器副本 48718125937、仙道引導 48718126754、切磋 48718126105）全部成功。教育專項155/155。原四情境仍為860 SQL/93批/8 SQLite變更列；簽章首次9 SQL、20次重送60 SQL/0變更列。每日120筆原始查詢1 SQL/120返回列，建置45 SQL/15批/21 SQLite變更列，重跑9 SQL/0變更列，品質重建44 SQL/13批/21變更列。摘要直接讀取1 SQL/1返回列但非正式 freshness 驗證。Cloudflare rows_read/rows_written 未知。
+
+## 12. 第四階段：成本最佳化候選（未正式部署）
+- 聚合：以 owner/day 的有界事件 ID/version/相關 confirmed 品質旗標快照取代整個集合 revision。最多2000筆，超限拒絕而非截斷。交易內以 SQL 版本 guard 再核對快照，保留個別來源版本與 owner/deletion fence；每批最多100筆，IN 查詢每組30。無關玩家／品質變更不重啟；相關插入、修正、刪除或簽章升格使 checkpoint 重建。每頁仍讀整個 owner/day 的輕量識別與版本，不能宣稱 O(1) 成本；超大日資料須另設分區。原有摘要沒有 fingerprint 時重新建置。無正式排程。
+- 封存：verifyForArchive 檢查當前完整摘要與來源/品質指紋是否吻合，始終返回 deletionAuthorized:false。僅表示當下對帳完成，不是持久封存，不可在原始90日到期後重建已過期證據；仍需經授權的保留與品質更正證據、備份/restore 演練。未改既有清理與 TTL。
+- 慶典：一般回首頁/歷練沿用30秒前端快取，隱藏頁面停止非必要刷新，錯誤退避（429 60秒）。明確兌換、戰場結束、時間邊界仍保留必要刷新；不變更結算／獎勵。
+- 全服統計：D1 status 對貢獻未達20題者使用15秒共用展示快取，16 shard 以一個有界 IN 查詢載入；自己的 shard 始終交易即時讀。符合20題者與所有兌換仍交易內讀完整權威 shard，禁止使用展示快取決定獎勵。提交後依集合失效；其他程序最長15秒展示延遲。稱號共用同一有界快取，公開名稱之外不快取私有資料；local commit/delete 失效。LAUNCH_DISPLAY_CACHE=0 可關閉。既有權威結算未變更。
+- 慶典 API：驗證身份後僅 status/collection/profile 套用 per-process 帳號頻率及併發限制（前兩者30/分鐘、profile90/分鐘；每帳號每端點4個在途、全程序128；最大8192個 key，過期回收；429 Retry-After 60）。不對答題、獎勵兌換或戰鬥施加這些限制。LAUNCH_READ_LIMIT=0 可回滾；非分散式防護，不能抵擋所有高頻登入或多帳號濫用。
+- 即時監聽：沿用 hidden/pagehide 暫停、活躍戰鬥正常頻率；重複 pause/resume 和不變 visibility 不重建連線。不調整戰鬥 pollMs，不宣稱全站監聽減量。需實機比較多頁/斷線。
+- 學習與系統報表：僅查各自使用的事件 type 與日期範圍，保留原 cap 和 truncated 標誌；0008_analytics_event_type_day.sql 為隔離索引候選，尚未在正式庫套用。未全面改寫營運/經濟/平衡報表；不以仍有品質 cap 的報表作完整研究證據。
+- 分析寫入：recordEvent 改在交易確認 player 不存在時才取建立日期，移除重複 player 預讀，不改事件計數與收據。保留所有既有客戶端事件直到可信覆蓋對帳完成；未實施逐筆停寫。
+- 隔離比較：原 workloadVersion=1 四情境及簽章 first/replay 保留；加入 phase1-3 已測基準與第四階段 unchanged status <=200 SQL、title-batch-50 <=50 SQL 減量斷言（正確性斷言保留），新增共享快取獎勵資格、title invalidation、頻率/併發、跨 owner/day 噪聲、相關 race、封存拒絕測試。每日 build/rebuild 原 workload 仍保留。第四階段數字須以 CI log/artifact 實測確認，不能先宣稱達標。
+- 阻擋：新 CI、Cloudflare 實際用量/部署拓撲、細粒度長期封存及品質修正、全站權威收據完整覆蓋、分散式限流及管理報表全量、研究授權尚未完成。未操作正式玩家資料、未套用正式 migration、未改戰鬥平衡、未合併 main 或部署 Render。
