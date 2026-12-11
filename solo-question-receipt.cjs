@@ -17,6 +17,7 @@ function signature(key, uid, receipt, question, options) {
 function issue(uid, parsed, { difficulty, recoveryOrigin, practiceTopic } = {}, key = deriveKey()) {
   const metadata = {
     nonce: crypto.randomUUID(),
+    issuedAtMs: Date.now(),
     subject: parsed.subject || '綜合',
     topic: practiceTopic || parsed.sub_topic || '綜合',
     difficulty: parsed.adaptive?.difficulty || difficulty || parsed.difficulty || 'easy',
