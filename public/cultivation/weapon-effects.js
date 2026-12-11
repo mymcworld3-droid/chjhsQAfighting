@@ -770,7 +770,7 @@
     }
     ctx.restore();
   }
-  function drawObjects(ctx,state,actors,v,now=0,{reduced=false,blocked=()=>false,summoningOwners=[],timeBirths=[],coreEffects=[]}={}){
+  function drawObjects(ctx,state,actors,v,now=0,{reduced=false,blocked=()=>false,summoningOwners=[],timeBirths=[],coreEffects=[],drawCore=()=>false}={}){
     if(state?.version!==1||!Array.isArray(state.objects))return false;
     const clock=reduced?0:now/1000;
     ctx.save();ctx.lineWidth=Math.max(1,v.cell*.035);
@@ -799,7 +799,7 @@
       }
       else if(o.type==='core'){
         if(coreEffects.some(p=>p.x===pos.x&&p.y===pos.y))continue;
-        drawCoreBody(ctx,a,v.cell,clock*2.2,{strength:.8,alpha:o.remainingTriggers===0?.65:1,reduced});
+        if(!drawCore(o,a))drawCoreBody(ctx,a,v.cell,clock*2.2,{strength:.8,alpha:o.remainingTriggers===0?.65:1,reduced});
       }
     }
     ctx.restore();return state.objects.length>0;
