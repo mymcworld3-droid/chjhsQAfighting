@@ -526,3 +526,20 @@ test('original golden fist polygon is retained on V1 and V2 mirror body',()=>{
 test('original weapon dispatch recognizes all slots without replacing new weapons',()=>{
   for(const b of Manuals.BOOKS)for(const sk of b.skills)assert.equal(Effects.isLegacySkill(sk.id),!b.release&&b.school!=='bow',sk.id);
 });
+
+test('exclusive preview draws the actual cast without aborting the battlefield frame',()=>{
+  const before=fixture('wind-slash');
+  const after=R.apply(before,'hero',{type:'manual',skillId:'wind-slash',x:5,y:4},now);
+  const cast=A.plan(before,after,'hero').find(scene=>scene.kind==='cast');
+  assert.ok(cast.cells.length);
+  const paint=slot=>{
+    const c=context(),renderer=Object.create(TacticalRenderer.prototype);
+    Object.assign(renderer,{ctx:c,cell:48,ox:0,oy:0,state:after,uid:'hero',practiceSkin:slot,reducedMotion:{matches:false}});
+    for(const above of [false,true])renderer.drawEffect(cast,.5,above);
+    return c.calls;
+  };
+  const original=paint(null);
+  assert.deepEqual(paint('totem'),original,'unrelated skin cannot change this weapon');
+  assert.deepEqual(paint('bow'),original,'unrelated skin cannot change this weapon');
+  assert.ok(paint('sword').length>original.length,'exclusive skin adds its visual layer without throwing');
+});
