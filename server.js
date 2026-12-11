@@ -306,6 +306,17 @@ ${VISUAL_REVIEW}
         const confidence = Number(issue?.confidence);
         const questionIssue = issue?.confirmed === true && Number.isFinite(confidence) && confidence >= 0.8 && confidence <= 1 && issueReason.length >= 6
             ? { confirmed: true, reason: issueReason } : null;
+        // Explicit isolated opt-in only. Production does not collect personal
+        // helper usage before the research authorization stage is complete.
+        if (process.env.NODE_ENV==='test'&&process.env.EDUCATION_HELPER_EVIDENCE==='1'&&req.body?.learningEvidence?.proof) {
+            try {
+                const uid=await verifyMainIdentity(req);
+                await require('./learning-helper-evidence.cjs').record(playerRepository.resolve().db,uid,{
+                    proof:req.body.learningEvidence.proof,question:req.body.learningEvidence.question,options:req.body.learningEvidence.options,
+                    completed:true,intent:checkOnly?'check-question':'discussion'
+                },{enabled:true,isolated:true});
+            } catch (_) { /* analytics must not break a completed helper response */ }
+        }
         if (checkOnly) {
             const checkStatus = questionIssue ? 'issue'
                 : routed.data?.checkStatus === 'valid' && (!issue || issue.confirmed === false) ? 'valid' : 'uncertain';
