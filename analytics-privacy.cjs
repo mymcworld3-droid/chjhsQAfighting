@@ -14,7 +14,7 @@ async function purgeOwnerBatch(db,uid,{pageSize=100}={}){
   if(!prior.exists||prior.data()?.complete)tx.set(fence,{version:1,blocked:true,complete:false});
  });
  let complete=true,removed=0;
- for(const col of ['playerAnalyticsDaily','playerAnalyticsEvents','learningDaily']){
+ for(const col of ['playerAnalyticsDaily','playerAnalyticsEvents','learningDaily','learningEvidence']){
   const count=await db.runTransaction(async tx=>{
    const rows=await tx.get(db.collection(col).where('uid','==',uid).limit(pageSize));
    for(const row of rows.docs){if(row.data()?.uid!==uid)throw Error('Cleanup owner mismatch');tx.delete(row.ref);}
