@@ -24,12 +24,13 @@ function project(id,version,e){
  if(e.type==='verified_submission'&&e.authority!=='signed-submission'||e.type==='verified_answer'&&e.authority&&e.authority!=='server-settlement')return null;
  const at=stamp(e.at);
  if(!Number.isSafeInteger(at)||at<0||at>253402214399999||!validDay(e.day)||dayOf(at)!==e.day)return null;
- const l=e.learning||{},concept=conceptOf(l);
+ const l=e.learning||{},concept=conceptOf(l),s=l.strategy;
+ const strategy=Number.isSafeInteger(s?.policyVersion)&&s.policyVersion>=1&&s.policyVersion<=10000&&['diagnostic','reinforce','review','challenge','practice'].includes(s.role)&&difficultyKeys.slice(0,3).includes(s.targetDifficulty)?{policyVersion:s.policyVersion,role:s.role,targetDifficulty:s.targetDifficulty}:null;
  return {key:hash(['learning-source-v1',id]),version,day:e.day,at,authority:e.type==='verified_answer'?'settled':'signed',correct:e.correct,
    question:hashOk(l.questionHash)?l.questionHash:null,quality:hashOk(l.qualityHash)?l.qualityHash:null,
    unresolved:l.qualityStatus==='beta-correction-unreconciled'||l.betaEvidence===true,
    conceptId:concept?.id??null,mapping:concept?.mapping??null,reviewed:concept?.reviewed??false,
-   difficulty:difficultyKeys.includes(l.difficulty)?l.difficulty:'unknown',
+   difficulty:difficultyKeys.includes(l.difficulty)?l.difficulty:'unknown',...(strategy?{strategy}:{}),
    assistance:helpKeys.includes(e.evidence?.assistance)?e.evidence.assistance:'unknown'};
 }
 // Regularized incomplete beta using a continued fraction (Lentz), with
@@ -75,6 +76,7 @@ function summarize(rows,{invalidHashes=new Set(),from,to,coverage='observed-hist
   else if(row.version===prior.version&&JSON.stringify(row)!==JSON.stringify(prior))throw Error('Conflicting canonical receipt version');
  }
  const ordered=[...unique.values()].sort((a,b)=>a.at-b.at||a.key.localeCompare(b.key));
+ const mappingCoverage={settled:0,identified:0,reviewed:0,unknown:0};
  const seen=new Set(),groups=new Map(),excluded={signed:0,confirmedInvalid:0,unresolved:0,missingQuality:0,unknownQuestion:0,unknownConcept:0,ambiguousFirst:0}, totals={firstObserved:0,repeat:0,unknownIdentity:0,ambiguousOrder:0};
  for(let i=0;i<ordered.length;){
   let end=i+1;while(end<ordered.length&&ordered[end].at===ordered[i].at)end++;
@@ -84,6 +86,7 @@ function summarize(rows,{invalidHashes=new Set(),from,to,coverage='observed-hist
    const exposure=!q?'unknownIdentity':seen.has(q)?'repeat':tied.get(q)>1?'ambiguousOrder':'firstObserved';
    if(r.day<from)continue;totals[exposure]++;
    if(r.authority==='signed'){excluded.signed++;continue;}
+   mappingCoverage.settled++;if(r.conceptId){mappingCoverage.identified++;if(r.reviewed)mappingCoverage.reviewed++;}else mappingCoverage.unknown++;
    if(r.quality&&invalidHashes.has(r.quality)){excluded.confirmedInvalid++;continue;}
    if(r.unresolved){excluded.unresolved++;continue;}
    if(!r.quality){excluded.missingQuality++;continue;}
@@ -109,6 +112,6 @@ function summarize(rows,{invalidHashes=new Set(),from,to,coverage='observed-hist
   const {daily,eligible,...rest}=g;let n=0,c=0;
   return {...rest,mastery:posterior(eligible.correct,eligible.n),daily:[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day)).map(d=>{n+=d.eligible.n;c+=d.eligible.correct;return {...d,cumulative:posterior(c,n)};})};
  }).sort((a,b)=>a.conceptId.localeCompare(b.conceptId)||a.difficulty.localeCompare(b.difficulty));
- return {schemaVersion:1,registryRevision,from,to,coverage,firstDefinition:'first-observed-in-provided-history-not-lifetime-first',assistanceDefinition:'no-observed-hint-is-not-proof-of-independence',qualityDefinition:'not-flagged-is-not-reviewed-valid',totals,excluded,concepts};
+ return {schemaVersion:1,registryRevision,from,to,coverage,firstDefinition:'first-observed-in-provided-history-not-lifetime-first',assistanceDefinition:'no-observed-hint-is-not-proof-of-independence',qualityDefinition:'not-flagged-is-not-reviewed-valid',totals,excluded,mappingCoverage,concepts};
 }
 module.exports={project,posterior,summarize,validDay,dayOf,hash,hashOk,registryRevision};
