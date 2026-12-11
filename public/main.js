@@ -229,6 +229,8 @@ async function loadXiuxianFeaturesSafely() {
         loadedModule = await import(`${modulePath}?v=20261125-stone-reward-icon-v2`);
       } else if (modulePath === './cultivation/home-wireframe.js') {
         loadedModule = await import(`${modulePath}?v=20261210-quiz-insight`);
+      } else if (modulePath === './cultivation/weapon-dungeons-page.js') {
+        loadedModule = await import(`${modulePath}?v=20261211-living-atlas-v1`);
       } else if (modulePath === './cultivation/manual-training-page.js') {
         loadedModule = await import(`${modulePath}?v=20261210-appearance-picker`);
       } else {
