@@ -2,6 +2,7 @@
 // Internal research candidate; no HTTP API, scheduler, or game balance effect.
 const {createHash}=require('node:crypto');
 const C=require('./curriculum-catalog.cjs');
+const registryRevision=require('./concept-registry/index.json').revision;
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const hashOk=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const difficultyKeys=['easy','medium','hard','unknown'];
@@ -13,7 +14,7 @@ const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isF
 // Do not infer a concept from an arbitrary label or a changed registry version.
 function conceptOf(l){
  if(l?.version!==1||!l.subject||!l.grade)return null;
- if(l.conceptRegistryRevision&&l.conceptRegistryRevision!==C.revision)return null;
+ if(l.conceptRegistryRevision&&l.conceptRegistryRevision!==registryRevision)return null;
  const found=l.conceptId?C.concept(l.conceptId):l.concept?C.resolveConcept({subject:l.subject,level:l.grade,name:l.concept}):null;
  if(!found||found.subject!==l.subject||!found.grades.includes(l.grade))return null;
  return {id:found.conceptId,mapping:l.conceptId?'registry-id':'unique-name',reviewed:found.status==='scope-reviewed'};
@@ -107,6 +108,6 @@ function summarize(rows,{invalidHashes=new Set(),from,to,coverage='observed-hist
   const {daily,eligible,...rest}=g;let n=0,c=0;
   return {...rest,mastery:posterior(eligible.correct,eligible.n),daily:[...daily.values()].sort((a,b)=>a.day.localeCompare(b.day)).map(d=>{n+=d.eligible.n;c+=d.eligible.correct;return {...d,cumulative:posterior(c,n)};})};
  }).sort((a,b)=>a.conceptId.localeCompare(b.conceptId)||a.difficulty.localeCompare(b.difficulty));
- return {schemaVersion:1,registryRevision:C.revision,from,to,coverage,firstDefinition:'first-observed-in-provided-history-not-lifetime-first',assistanceDefinition:'no-observed-hint-is-not-proof-of-independence',qualityDefinition:'not-flagged-is-not-reviewed-valid',totals,excluded,concepts};
+ return {schemaVersion:1,registryRevision,from,to,coverage,firstDefinition:'first-observed-in-provided-history-not-lifetime-first',assistanceDefinition:'no-observed-hint-is-not-proof-of-independence',qualityDefinition:'not-flagged-is-not-reviewed-valid',totals,excluded,concepts};
 }
-module.exports={project,posterior,summarize,validDay,dayOf,hash,hashOk};
+module.exports={project,posterior,summarize,validDay,dayOf,hash,hashOk,registryRevision};
