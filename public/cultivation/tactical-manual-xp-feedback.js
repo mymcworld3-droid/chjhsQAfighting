@@ -194,7 +194,7 @@ export function renderManualGrowth(before,after,earnings,uid,{esc,floating=false
     for(const s of unlocks)seen.skills.add(s.id);
     shownGrowth.set(key,seen);
     if(floating){
-      rows.push(`<div class="tc-manual-xp-float tc-manual-xp-float--growth" data-manual-xp-weapon="${escape(book.id)}" aria-label="${escape(book.name)}"><small class="tc-manual-xp-fallback-name">${escape(book.name)}</small>${levelUp?`<b>等級提升！ Lv. ${book.level}</b>`:''}${unlocks.map(skill=>`<small>領悟 · ${escape(skill.name)}</small>`).join('')}</div>`);
+      rows.push(`<div class="tc-manual-xp-float tc-manual-xp-float--growth" data-manual-xp-weapon="${escape(book.id)}" aria-label="${escape(book.name)}"><small class="tc-manual-xp-fallback-name">${escape(book.name)}</small>${levelUp?`<b class="tc-level-up-label">等級提升 <svg class="tc-level-up-mark" viewBox="0 0 16 18" width="16" height="18" fill="none" aria-hidden="true" focusable="false"><path d="M3 8L8 3L13 8M3 14L8 9L13 14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Lv. ${book.level}</b>`:''}${unlocks.map(skill=>`<small>領悟 · ${escape(skill.name)}</small>`).join('')}</div>`);
       continue;
     }
     rows.push(`<div class="tc-manual-growth-row"><strong>${escape(book.name)}</strong>${levelUp?`<span>Lv. ${previous.level} → ${book.level}</span>`:''}${unlocks.map(s=>`<small>第${s.levelRequired===5?'二':'三'}招領悟 · ${escape(s.name)}</small>`).join('')}</div>`);
