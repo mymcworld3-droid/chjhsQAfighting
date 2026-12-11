@@ -2,7 +2,7 @@
 // Bounded process-local aggregate only. Never retain SQL, UIDs, bindings or data.
 const {AsyncLocalStorage}=require('node:async_hooks');
 const context=new AsyncLocalStorage(),counts=new Map(),MAX=512;
-const FEATURES=new Set(['data','alliance-chat','friends','sparring','invitations','raid','raid-room','dungeon','tactical','meditation','quests','quest','generate-quiz','question-helper','verify-report','admin','admin-analytics','admin-d1-usage','refinery','adaptive','adaptive-learning','adaptive-engine','market','dongtian','identity','vocabulary','player','inventory','analytics','learning','launch-celebration','launch-status','launch-profile','launch-collection','launch-redeem','d1-watch','analytics-retention','background','shared-read','other-api']);
+const FEATURES=new Set(['data','alliance-chat','friends','sparring','sparring-websocket','invitations','raid','raid-room','dungeon','tactical','meditation','quests','quest','generate-quiz','question-helper','verify-report','admin','admin-analytics','admin-d1-usage','refinery','adaptive','adaptive-learning','adaptive-engine','market','dongtian','identity','vocabulary','player','inventory','analytics','learning','launch-celebration','launch-status','launch-profile','launch-collection','launch-redeem','d1-watch','analytics-retention','background','shared-read','other-api']);
 function classify(path){const [root,action]=String(path||'').split('/').filter(Boolean);if(root==='admin'&&action==='player-analytics')return 'admin-analytics';if(root==='admin'&&action==='d1-usage')return 'admin-d1-usage';if(root==='launch-celebration'&&['status','profile','collection','redeem'].includes(action))return 'launch-'+action;return FEATURES.has(root)&&!['background','shared-read','d1-watch','analytics-retention'].includes(root)?root:'other-api';}
 const featureLabel=v=>FEATURES.has(v)?v:'other-api';
 const currentFeature=()=>context.getStore()||'background';
@@ -45,7 +45,7 @@ function wrapGateway(gateway){
         v.metadataMissing+=Number(!read||!written);v.errors+=Number(!valid||result[i]?.success===false);
         groups.set(labels[i],v);
       }
-      const total={rowsRead:0,rowsWritten:0,statements:0,metadataMissing:0,errors:Number(!valid||result?.some?.(r=>r.success===false))||0,ms:Date.now()-at};
+      const total={rowsRead:0,rowsWritten:0,statements:0,metadataMissing:0,errors:Number(!valid||result?.some?.(r=>r?.success===false))||0,ms:Date.now()-at};
       for(const [feature,v] of groups){
         for(const k of ['rowsRead','rowsWritten','statements','metadataMissing'])total[k]+=v[k];
         // Calls count batches touching a feature and are not additive.
