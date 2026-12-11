@@ -584,6 +584,126 @@ export class TacticalRenderer{
     c.fillStyle='#f5fffc';c.beginPath();c.arc(0,cell*.27,Math.max(1,cell*.025),0,Math.PI*2);c.fill();
     c.restore();
   }
+  // Decorative layers follow committed animation segments, never change combat cells.
+  drawQingyunTheme(scene,p,above,kind,view){
+    if(scene.kind!=='cast'||!['sword','totem','bow'].includes(kind)||!Number.isFinite(p))return;
+    const c=this.ctx,s=view.cell,compact=this.forestCompact||this.reducedMotion?.matches;
+    if(!Number.isFinite(s)||s<=0)return;
+    const clamp=x=>Math.max(0,Math.min(1,x)),tau=Math.PI*2;
+    const point=a=>a&&Number.isFinite(a.x)&&Number.isFinite(a.y);
+    const center=a=>({x:view.ox+(a.x+.5)*s,y:view.oy+(a.y+.45)*s});
+    const timeline=scene.weaponTimeline;
+    const t=p*(timeline?.durationMs||1);
+    const origin=scene.origin||scene.before?.find(a=>a.uid===scene.actor);
+    const segments=timeline?.segments||[{start:0,impact:scene.impactStart??.4,end:1,origin,target:scene.target,cells:scene.cells,rays:scene.rays?.map(cells=>({cells})),hits:[]}];
+    const palette={sword:['#88c9c1','#d9f4ee','#ffffef'],totem:['#39866b','#9bd7b2','#f3ffe5'],bow:['#699cef','#9edfff','#fff6d9']}[kind];
+    const [dark,light,white]=palette;
+    const arc=(x,y,r,alpha,ink,width=.026,begin=0,end=tau)=>{
+      c.globalAlpha=clamp(alpha);c.strokeStyle=ink;c.lineWidth=Math.max(1,s*width);
+      c.beginPath();c.arc(x,y,Math.max(.1,s*r),begin,end);c.stroke();
+    };
+    const dot=(x,y,r,alpha,ink)=>{
+      c.globalAlpha=clamp(alpha);c.fillStyle=ink;c.beginPath();c.arc(x,y,Math.max(.1,s*r),0,tau);c.fill();
+    };
+    const path=(pts,alpha,ink,width)=>{
+      if(pts.length<2)return;c.globalAlpha=clamp(alpha);c.strokeStyle=ink;c.lineWidth=Math.max(1,s*width);c.beginPath();
+      pts.forEach((a,i)=>i?c.lineTo(a.x,a.y):c.moveTo(a.x,a.y));c.stroke();
+    };
+    const cloud=(a,q,alpha,dx=1,dy=0)=>{
+      for(let i=0;i<(compact?3:6);i++){
+        const drift=(i-2.5)*.12,off=Math.sin(i*2.4+q*3)*.11;
+        const x=a.x+s*(dx*drift-dy*off),y=a.y+s*(dy*drift+dx*off-.05);
+        dot(x,y,.12+(i%3)*.045+q*.04,alpha*.20,i%2?light:dark);
+      }
+      for(let i=0;i<2;i++){
+        const x=a.x+s*(i-.5)*.20,y=a.y-s*.06;
+        arc(x,y,.16+i*.045,alpha*.75,light,.026,Math.PI*.15+q,Math.PI*1.75+q);
+        arc(x+s*.045,y-s*.035,.075,alpha*.66,white,.017,0,Math.PI*1.6);
+      }
+    };
+    const jade=(a,r,angle,alpha)=>{
+      const u={x:Math.cos(angle),y:Math.sin(angle)},v={x:-u.y,y:u.x};
+      const pts=[{x:a.x+u.x*r,y:a.y+u.y*r},{x:a.x+v.x*r*.46,y:a.y+v.y*r*.46},{x:a.x-u.x*r*.8,y:a.y-u.y*r*.8},{x:a.x-v.x*r*.46,y:a.y-v.y*r*.46}];
+      c.globalAlpha=clamp(alpha);c.fillStyle=dark;c.strokeStyle=light;c.lineWidth=Math.max(1,s*.025);
+      c.beginPath();pts.forEach((pt,i)=>i?c.lineTo(pt.x,pt.y):c.moveTo(pt.x,pt.y));c.closePath();c.fill();c.stroke();
+      path([pts[0],a,pts[2]],alpha*.88,white,.017);path([pts[0],a,pts[1]],alpha*.65,light,.012);
+    };
+    const star=(a,r,alpha)=>{
+      c.globalAlpha=clamp(alpha);c.fillStyle=white;c.beginPath();
+      for(let i=0;i<8;i++){const angle=i*Math.PI/4,rr=s*r*(i%2?.22:1);const x=a.x+Math.cos(angle)*rr,y=a.y+Math.sin(angle)*rr;i?c.lineTo(x,y):c.moveTo(x,y);}
+      c.closePath();c.fill();
+    };
+    c.save();
+    try{
+      c.lineCap='round';c.lineJoin='round';
+      // A bounded number of segments and cells keeps Safari/mobile cost predictable.
+      for(const seg of segments.filter(a=>t>=a.start&&t<a.end).slice(0,compact?3:6)){
+        const q=clamp((t-seg.start)/Math.max(timeline?1:.001,seg.impact-seg.start));
+        const impact=t>=seg.impact, b=impact?clamp((t-seg.impact)/Math.max(timeline?1:.001,seg.end-seg.impact)):0;
+        const energy=impact?1-b:Math.sin(q*Math.PI*.5);
+        const start=point(seg.origin)?seg.origin:origin, finish=point(seg.target)?seg.target:scene.target;
+        if(!point(start))continue;
+        const o=center(start),end=point(finish)?center(finish):o;
+        const cells=(seg.cells||scene.cells||[]).filter(point);
+        const contacts=(seg.hits||[]).map(h=>h.cell||scene.before?.find(a=>a.uid===h.uid)).filter(point);
+        const marks=(contacts.length?contacts:cells.length?cells:point(finish)?[finish]:[start]);
+        const stride=Math.max(1,Math.ceil(marks.length/(compact?5:12)));
+        const dx=end.x-o.x,dy=end.y-o.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+        if(!above){
+          if(kind==='sword'){
+            cloud(o,q,.85*energy,ux,uy);
+            arc(o.x,o.y,.36+.12*q,.55*energy,light,.026,.4,5.8);
+            if(impact)for(let i=0;i<marks.length;i+=stride)cloud(center(marks[i]),b,.83*(1-b),ux,uy);
+          }else if(kind==='totem'){
+            arc(o.x,o.y,.37+.12*q,.75*energy,dark,.085);
+            arc(o.x,o.y,.37+.12*q,.65*energy,light,.028);
+            for(let i=0;i<4;i++)arc(o.x,o.y,.52+.1*q,.62*energy,light,.035,i*tau/4+q,i*tau/4+q+.8);
+            if(impact)for(let i=0;i<marks.length;i+=stride){
+              const a=center(marks[i]);arc(a.x,a.y,.18+b*.58,.74*(1-b),light,.065);arc(a.x,a.y,.25+b*.75,.52*(1-b),white,.021);
+            }
+          }else{
+            arc(o.x,o.y,.27+.16*q,.55*energy,light,.024);
+            if(impact)for(let i=0;i<marks.length;i+=stride){const a=center(marks[i]);arc(a.x,a.y,.12+b*.64,.72*(1-b),light,.035);dot(a.x,a.y,.22+b*.13,.16*(1-b),dark);}
+          }
+          continue;
+        }
+        const rays=(seg.rays||[]).filter(r=>Array.isArray(r.cells)&&r.cells.length>1).slice(0,compact?2:5);
+        const tracks=rays.length?rays.map(r=>r.cells.filter(point).map(center)):[[o,end]];
+        if(!impact){
+          if(kind==='sword'){
+            for(const track of tracks){
+              if(track.length<2)continue;const n=Math.min(track.length-1,Math.floor(q*(track.length-1))),a=track[n];
+              cloud(a,q,.95,ux,uy);
+              const pts=[{x:a.x-ux*s*.8-uy*s*.14,y:a.y-uy*s*.8+ux*s*.14},a,{x:a.x+ux*s*.22,y:a.y+uy*s*.22}];
+              path(pts,.58,dark,.15);path(pts,.92,white,.032);
+            }
+          }else if(kind==='totem'){
+            for(let i=0;i<(compact?3:6);i++){const angle=i*tau/6+q*.9;const a={x:o.x+Math.cos(angle)*s*(.45-.16*q),y:o.y+Math.sin(angle)*s*.36-s*.24};jade(a,s*.13,angle,.9*energy);}
+          }else if(scene.skill==='bow-star-side'){
+            for(let i=0;i<3;i++){const angle=i*tau/3+q*tau,a={x:end.x+Math.cos(angle)*s*.32*(1-q),y:end.y+Math.sin(angle)*s*.32*(1-q)};star(a,.11,.85*energy);}
+            star(end,.12+.16*q,.95*energy);
+          }else for(const track of tracks){
+            if(track.length<2)continue;const first=track[0],last=track[track.length-1],x=last.x-first.x,y=last.y-first.y,l=Math.hypot(x,y)||1;
+            const head={x:first.x+x*q,y:first.y+y*q};const tail=Math.min(l*q,s*(compact?1.15:2.35));
+            for(let i=0;i<3;i++){const d=i-1,pts=[{x:head.x-x/l*tail-y/l*s*.09*d,y:head.y-y/l*tail+x/l*s*.09*d},head];path(pts,.56,dark,.13-i*.025);path(pts,.76,light,.035);}
+            star(head,.15,.98);for(let i=1;i<=(compact?3:7);i++)dot(head.x-x/l*tail*i/8-y/l*s*.06*Math.sin(i*7),head.y-y/l*tail*i/8+x/l*s*.06*Math.sin(i*7),.021,.8*(1-i/9),white);
+          }
+        }else{
+          for(let i=0;i<marks.length;i+=stride){
+            const a=center(marks[i]),fade=1-b;
+            if(kind==='sword'){
+              cloud(a,b,fade,ux,uy);arc(a.x,a.y,.17+b*.45,fade*.85,white,.024,b*2,b*2+4.8);
+            }else if(kind==='totem'){
+              for(let j=0;j<(compact?3:6);j++){const angle=j*tau/6+i*.7;const at={x:a.x+Math.cos(angle)*s*(.12+b*.57),y:a.y+Math.sin(angle)*s*(.12+b*.4)-Math.sin(b*Math.PI)*s*.32};jade(at,s*(.11-.055*b),angle+b,fade);}
+            }else{
+              star(a,.12+.18*b,fade);
+              for(let j=0;j<(compact?3:6);j++){const angle=j*tau/6+i*.9,r=s*(.1+b*.62);const tip={x:a.x+Math.cos(angle)*r,y:a.y+Math.sin(angle)*r};path([a,tip],fade*.75,light,.025);star(tip,.05,fade);}
+            }
+          }
+        }
+      }
+    }finally{c.restore();}
+  }
   drawEffect(scene,p,above){
     const own=scene.actor===this.uid;
     // A simulator instance explicitly selects an appearance (null = original).
@@ -617,17 +737,9 @@ export class TacticalRenderer{
     };
     c.save();c.beginPath();c.rect(ox,Math.max(0,oy-size*.35),size*this.state.width,size*(this.state.height+.35));c.clip();
     const view={cell:size,ox,oy,width:this.state.width,height:this.state.height};
-    if(palette&&!above&&scene.kind==='cast'&&cells.length){
-      c.save();
-      for(const cell of cells){
-        const at=center(cell);
-        if(kind==='totem')ring(at,.15+.23*p,beat*.52,palette);
-        else if(kind==='bow')motes(at,palette,3,.34);
-        else beam({x:at.x-size*.28,y:at.y+size*.08},{x:at.x+size*.28,y:at.y-size*.08},palette);
-      }
-      c.restore();
-    }
+    if(palette&&kind&&!above)this.drawQingyunTheme(scene,p,false,kind,view);
     const manualCast=SkillEffects.draw(c,scene.weaponTimeline||String(scene.skill||'').startsWith('vine-')?{...scene,reducedMotion:this.reducedMotion.matches,compactEffects:this.forestCompact}:scene,p,view,above);
+    if(palette&&kind&&above)this.drawQingyunTheme(scene,p,true,kind,view);
     if(scene.weaponTimeline&&manualCast){
       if(above)globalThis.QAWeaponEffects.drawNumbers(c,scene.weaponTimeline,p,view,scene.before);
       c.restore();return;
