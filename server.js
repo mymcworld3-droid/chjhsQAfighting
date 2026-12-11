@@ -308,7 +308,9 @@ ${VISUAL_REVIEW}
             ? { confirmed: true, reason: issueReason } : null;
         // Explicit isolated opt-in only. Production does not collect personal
         // helper usage before the research authorization stage is complete.
-        if (process.env.NODE_ENV==='test'&&process.env.EDUCATION_HELPER_EVIDENCE==='1'&&req.body?.learningEvidence?.proof) {
+        if (process.env.NODE_ENV==='test'&&process.env.EDUCATION_HELPER_EVIDENCE==='1'&&req.body?.learningEvidence?.proof&&
+            VisualEngine.transportText(req.body.learningEvidence.question,3000)===question&&Array.isArray(req.body.learningEvidence.options)&&
+            req.body.learningEvidence.options.length===options.length&&req.body.learningEvidence.options.every((v,i)=>VisualEngine.transportText(v,800)===options[i])) {
             try {
                 const uid=await verifyMainIdentity(req);
                 await require('./learning-helper-evidence.cjs').record(playerRepository.resolve().db,uid,{
