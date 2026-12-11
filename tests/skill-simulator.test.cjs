@@ -40,8 +40,24 @@ function boot(search=''){
 }
 test('festival skin previews open the corresponding weapon in the simulator',()=>{
   for(const [slot,name] of [['sword','流風靈劍'],['totem','玄嶽圖騰'],['bow','牽星靈弓']]){
-    const {els}=boot('?skin='+slot);
-    assert.equal(els['weapon-name'].textContent,name);
+    const app=boot('?skin='+slot),{els}=app;
+    const skins=require('../public/cultivation/launch-weapon-skins.js');
+    const skin=skins.SKINS[slot],bookId=skins.SKIN_WEAPONS[skin].id;
+    assert.equal(els['weapon-name'].textContent,skins.SKIN_NAMES[skin]+' · '+name);
+    assert.equal(els.school.value,'skin:'+slot);
+    assert.equal(app.renderer.practiceSkin,slot);
+    assert.equal(els.skill.children.length,3);
+    for(const option of els.skill.children){
+      const skill=Manuals.BY_SKILL[option.value]||require('../public/cultivation/bow-weapon-catalog.js').BY_SKILL[option.value];
+      assert.equal(skill.manualId,bookId);
+      els.skill.value=option.value;els.skill.fire('change');els.demo.fire();
+      assert.match(els.message.textContent,/已演示/);
+    }
+    els.school.value=slot==='totem'?'body':slot;els.school.fire('change');
+    assert.equal(app.renderer.practiceSkin,null);
+    assert.ok(els.skill.children.length>3);
+    assert.ok(els.skill.children.some(option=>option.textContent.includes(name)));
+    assert.equal(els['weapon-name'].textContent.includes('青雲・'),false);
   }
 });
 test('simulator offers all weapon-specific techniques, casts against the real rules and places pieces',()=>{
