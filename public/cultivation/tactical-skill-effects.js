@@ -149,6 +149,58 @@
         line(pts,j%3===0?gold:j%3===1?white:jade,j===0?.033:.019,alpha*(j===0?.92:.50));
       }
     };
+    // Ceremonial sword formation is anchored to the caster. This is a
+    // cosmetic aura outside the damage lane, never an additional strike.
+    const angle=Math.atan2(u.y,u.x),anticipation=hit?0:Math.sin(Math.PI*clamp(p/contact));
+    const sigil=hit?fade*.45:Math.min(1,charge)*(.7+.3*anticipation);
+    const retreatMove=retreat&&scene.moves?.find(m=>m.uid===scene.actor&&m.timing==='founder-retreat');
+    const retreatQ=retreatMove?animation().founderRetreatProgress(scene,p):0;
+    const landing=retreatMove?at(retreatMove.path.at(-1)):a;
+    const caster={x:a.x+(landing.x-a.x)*retreatQ,y:a.y+(landing.y-a.y)*retreatQ};
+    c.save();try{
+      c.lineCap='round';
+      if(ultimate||!above){
+        const radius=ultimate?1.05:.61;
+        if(!above){
+          light(caster,radius*1.45,sigil*.48);
+          for(let j=0;j<(ultimate?3:2);j++)arc(caster,radius*(.55+j*.24),.58,angle*.1,sigil*(.85-j*.14),j===1?jade:gold,j===0?.065:.028);
+          const count=compact?8:16;
+          for(let i=0;i<count;i++){
+            const th=i*Math.PI*2/count+p*.65,r=radius*size;
+            const a1={x:caster.x+Math.cos(th)*r*.76,y:caster.y+Math.sin(th)*r*.44};
+            const a2={x:caster.x+Math.cos(th)*r*.92,y:caster.y+Math.sin(th)*r*.53};
+            line([a1,a2],i%2?jade:gold,.035,sigil*.84);
+          }
+        }else if(!hit){
+          // Five suspended sword phantoms fold into one great blade.
+          for(let j=-(compact?1:2);j<=(compact?1:2);j++){
+            const th=angle+j*.32*(1-travel),d={x:Math.cos(th),y:Math.sin(th)},side={x:-d.y,y:d.x};
+            const reach=size*(1.0+anticipation*.8),spread=size*j*.37*(1-travel);
+            const base={x:caster.x-d.x*size*.55+side.x*spread,y:caster.y-d.y*size*.55+side.y*spread-size*.25};
+            const tip={x:base.x+d.x*reach,y:base.y+d.y*reach},mid={x:base.x+d.x*reach*.78,y:base.y+d.y*reach*.78};
+            c.globalAlpha=sigil*(j===0?.78:.40);c.fillStyle=j%2?jade:gold;c.strokeStyle=white;c.lineWidth=Math.max(1,size*.018);
+            c.beginPath();c.moveTo(base.x-side.x*size*.065,base.y-side.y*size*.065);
+            c.lineTo(mid.x-side.x*size*.11,mid.y-side.y*size*.11);c.lineTo(tip.x,tip.y);
+            c.lineTo(mid.x+side.x*size*.11,mid.y+side.y*size*.11);c.lineTo(base.x+side.x*size*.065,base.y+side.y*size*.065);c.closePath();c.fill();c.stroke();
+          }
+        }
+      }
+      if(above&&retreatMove&&retreatQ>0&&p<1){
+        const tailAlpha=(1-clamp((p-.65)/.35))*.92;
+        // A wake grows behind the moving caster at the same sampler position.
+        for(let j=0;j<(compact?3:7);j++){
+          const sign=j%2?-1:1,pts=[];
+          for(let i=0;i<=16;i++){
+            const k=i/16,xx=a.x+(caster.x-a.x)*k,yy=a.y+(caster.y-a.y)*k;
+            const wave=Math.sin(k*Math.PI)*Math.sin(k*7-p*10+j)*size*.19;
+            pts.push({x:xx+n.x*(wave+sign*size*.07),y:yy+n.y*(wave+sign*size*.07)-size*.10*(1-k)});
+          }
+          line(pts,j===0?white:j%2?gold:jade,j===0?.065:.026,tailAlpha*(j===0?1:.65));
+        }
+        arc(caster,.24+retreatQ*.19,.55,angle,tailAlpha*.75,jade,.045);
+        light(caster,.42,tailAlpha*.43);
+      }
+    }finally{c.restore();}
     c.save();
     try{
       c.lineCap='round';c.lineJoin='round';
@@ -156,7 +208,7 @@
       c.beginPath();for(const z of [origin,...cells])c.rect(v.ox+z.x*size,v.oy+z.y*size,size,size);c.clip();
       if(!above){
         if(!hit){light(a,ultimate?1.05:.65,charge*.65);for(let i=0;i<(compact?2:4);i++)arc(a,.20+(1-charge)*(.65+i*.12),.60,Math.atan2(u.y,u.x)+p*3,charge*.7,i%2?jade:gold);}
-        if(tip>.01){blade(0,tip,ultimate?.95:retreat?.65:.53,peak*.60);weave(tip,peak*.65,ultimate?.48:.30,ultimate?4:2.5);}
+        if(tip>.01){blade(0,tip,ultimate?1.50:retreat?.95:.82,peak*.78);weave(tip,peak*.82,ultimate?.70:.42,ultimate?4:2.5);}
         if(hit){blade(0,range,ultimate?.72:.40,fade*.48);arc(end,.16+b*.76,.7,Math.atan2(u.y,u.x),fade*.65,gold,.055);}
       }else{
         if(!hit&&charge>0){const gather=1-charge;for(let j=0;j<(compact?3:8);j++){
@@ -167,18 +219,20 @@
           if(ultimate){
             // A radiant straight greatsword emerges from the entire lane,
             // then dissolves into streaming gold-jade light.
-            blade(0,tip,.74,peak);blade(0,tip,.23,peak*.95);
-            const tipPt=pt(tip,0),back=Math.max(0,tip-2.25),shoulder=Math.max(back,tip-.46);
-            const shape=[pt(back,-.13),pt(shoulder,-.28),tipPt,pt(shoulder,.28),pt(back,.13)];
+            blade(0,tip,1.22,peak);blade(0,tip,.64,peak*.94);blade(0,tip,.23,peak);
+            const tipPt=pt(tip,0),back=Math.max(0,tip-3.45),shoulder=Math.max(back,tip-.68);
+            const shape=[pt(back,-.18),pt(shoulder,-.38),tipPt,pt(shoulder,.38),pt(back,.18)];
             c.globalAlpha=peak*.92;c.fillStyle=jade;c.strokeStyle=gold;c.lineWidth=Math.max(1,size*.035);c.beginPath();shape.forEach((z,i)=>i?c.lineTo(z.x,z.y):c.moveTo(z.x,z.y));c.closePath();c.fill();c.stroke();
             line([pt(back,0),tipPt],white,.056,peak);
             line([pt(back,-.34),pt(back,.34)],gold,.06,peak);
-            weave(tip,peak,.44,5);
+            weave(tip,peak,.64,5);
+            for(let j=0;j<(compact?3:9);j++){const k=(j+.5)/(compact?3:9),x=tip*k,side=j%2?1:-1;line([pt(Math.max(0,x-.75),side*.36),pt(x,side*.12)],j%3?jade:gold,.036,peak*.85);}
           }else{
-            const head=pt(tip,0),w=(retreat?.48:.37)*(.65+.35*travel),forward=pt(tip+.12,0),left=pt(Math.max(0,tip-.40),-w),right=pt(Math.max(0,tip-.40),w),inside=pt(Math.max(0,tip-.32),0);
+            const head=pt(tip,0),w=(retreat?.60:.54)*(.65+.35*travel),forward=pt(tip+.12,0),left=pt(Math.max(0,tip-.40),-w),right=pt(Math.max(0,tip-.40),w),inside=pt(Math.max(0,tip-.32),0);
             c.globalAlpha=peak;c.fillStyle=retreat?jade:gold;c.strokeStyle=white;c.lineWidth=Math.max(1,size*.035);
             c.beginPath();c.moveTo(left.x,left.y);c.quadraticCurveTo(forward.x,forward.y,right.x,right.y);c.quadraticCurveTo(inside.x,inside.y,left.x,left.y);c.fill();c.stroke();
-            blade(Math.max(0,tip-(retreat?2.0:1.35)),tip,.48,peak);
+            blade(Math.max(0,tip-(retreat?2.4:1.8)),tip,.78,peak);
+            if(retreat){blade(Math.max(0,tip-1.75),tip,.42,peak*.78,.36);blade(Math.max(0,tip-1.75),tip,.42,peak*.78,-.36);}
             weave(tip,peak*.92,retreat?.40:.28,retreat?4:3);
             if(retreat){for(let j=0;j<3;j++){const z=pt(Math.max(0,tip-j*.48),0);arc(z,.26+j*.09,.48,Math.atan2(u.y,u.x)+Math.PI/2,peak*(.55-j*.10),jade,.024);}}
             light(head,.31,peak*.46);
@@ -189,18 +243,14 @@
           const contacts=(scene.numbers||[]).map(h=>scene.before?.find(x=>x.uid===h.uid)).filter(Boolean);
           const impactPoints=[end,...contacts.map(at)].slice(0,6),seen=new Set();
           for(const z of impactPoints){const key=Math.round(z.x)+','+Math.round(z.y);if(seen.has(key))continue;seen.add(key);
-            light(z,(ultimate?.87:.55)+b*.4,fade*.83);
+            light(z,(ultimate?1.20:.78)+b*.48,fade*.95);
             arc(z,.12+b*(ultimate?.87:.52),.70,0,fade*.86,gold,.045);
-            for(let j=0;j<(compact?4:12);j++){const angle=j*2.39996,rr=size*(.12+b*(.42+(j%4)*.13));const tail={x:z.x+Math.cos(angle)*rr*.48,y:z.y+Math.sin(angle)*rr*.48},head={x:z.x+Math.cos(angle)*rr,y:z.y+Math.sin(angle)*rr};line([tail,head],j%3?jade:gold,.023,fade*.9);}
+            for(let j=0;j<(compact?5:18);j++){const angle=j*2.39996,rr=size*(.12+b*(.42+(j%4)*.13));const tail={x:z.x+Math.cos(angle)*rr*.48,y:z.y+Math.sin(angle)*rr*.48},head={x:z.x+Math.cos(angle)*rr,y:z.y+Math.sin(angle)*rr};line([tail,head],j%3?jade:gold,.023,fade*.9);}
           }
         }
       }
     }finally{c.restore();}
-    // Retreat wake is outside the attack clip but follows the real movement.
-    if(above&&retreat&&hit){
-      const move=scene.moves?.find(m=>m.uid===scene.actor&&m.path?.length>1);
-      if(move){const z=at(move.path.at(-1));c.save();try{line([a,z],jade,.12,fade*.35);line([a,z],white,.029,fade*.85);}finally{c.restore();}}
-    }
+    // The synchronized retreat wake is already rendered at the sampled caster position.
     return true;
   }
   function draw(ctx,scene,progress,view,above){
