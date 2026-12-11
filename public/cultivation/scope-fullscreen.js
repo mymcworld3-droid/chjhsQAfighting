@@ -36,12 +36,12 @@ import { playerRepository } from './data/player-repository.js';
     if (c) c.textContent = String(selected.length);
     if ($('ss-list-count')) $('ss-list-count').textContent = '已選 ' + selected.length + ' / 24 項';
     if (tab && !studio.dataset.adaptiveInline) tab.textContent = String(selected.length);
-    if (sum) sum.textContent = adaptive ? '自適應練習 · 使用已儲存考點' : comprehensive ? '知識王 · 跨科隨機出題' : selected.length ? '已選 ' + selected.length + ' 個複習範圍' : '建立你的專屬修習計畫';
+    if (sum) sum.textContent = adaptive ? '自適應練習 · 使用已儲存考點' : comprehensive ? '知識王 · 百科知識競答' : selected.length ? '已選 ' + selected.length + ' 個複習範圍' : '建立你的專屬修習計畫';
     if (foot) foot.textContent = changed() ? '變更尚未儲存，離開前記得儲存。' : comprehensive ? '無須挑選章節，可以直接儲存開始。' : '可跨科選擇，最多 24 個範圍。';
     if(foot&&adaptive)foot.textContent='儲存後即可啟用自適應出題範圍。';
     if(saveButton&&opened&&adaptive){saveButton.disabled=saving||!studio.dataset.adaptiveInline||!studio.adaptiveCanSave?.();}
     const cardSummary = $('dongfu-scope-card')?.querySelector('.dongfu-collapse-summary');
-    if (cardSummary) cardSummary.textContent = selected.length ? '已選 ' + selected.length + ' 個範圍 · 點擊全螢幕編輯' : comprehensive ? '知識王 · 跨科隨機出題' : '全螢幕選課 · 選章節、定考點';
+    if (cardSummary) cardSummary.textContent = selected.length ? '已選 ' + selected.length + ' 個範圍 · 點擊全螢幕編輯' : comprehensive ? '知識王 · 百科知識競答' : '全螢幕選課 · 選章節、定考點';
     for (const id of ['ss-organize', 'ss-share']) if ($(id)) $(id).disabled = saving || !selected.length;
     if ($('ss-import')) $('ss-import').disabled = saving;
     const title = window.CurriculumRangeRules.validateShareTitle($('ss-share-title')?.value);
