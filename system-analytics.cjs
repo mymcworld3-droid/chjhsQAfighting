@@ -1,7 +1,7 @@
 'use strict';
 // Fixed labels, bounded process-local counters. No request path, body, IP, UID or secrets.
 const started=Date.now(),BUCKETS=[25,50,100,250,500,1000,2500,5000,10000,30000,60000,120000,Infinity];
-const FEATURES=new Set(['data','alliance-chat','friends','sparring','invitations','raid','raid-room','dungeon','tactical','meditation','quests','quest','generate-quiz','question-helper','verify-report','admin','refinery','adaptive','adaptive-learning','adaptive-engine','market','dongtian','identity','vocabulary','player','inventory','analytics','other-api']);
+const FEATURES=new Set(['data','alliance-chat','friends','sparring','invitations','raid','raid-room','dungeon','tactical','meditation','quests','quest','generate-quiz','question-helper','verify-report','admin','refinery','adaptive','adaptive-learning','adaptive-engine','market','dongtian','identity','vocabulary','player','inventory','analytics','learning','launch-celebration','launch-status','launch-profile','launch-collection','launch-redeem','admin-analytics','admin-d1-usage','other-api']);
 const MODELS=new Set(['gemini-3.5-flash-lite','gemini-3.1-flash-lite']);
 const maps={api:new Map(),database:new Map(),ai:new Map()};
 const numeric=v=>Number.isSafeInteger(v)&&v>=0?v:0;
@@ -12,7 +12,7 @@ function record(kind,label,ms,status){
  const elapsed=Math.max(0,Number.isFinite(ms)?ms:0);row.calls++;row.ms+=elapsed;row.failures+=Number(status==='failed'||status>=500);row.clientErrors+=Number(status>=400&&status<500);row.aborted+=Number(status==='aborted');row.buckets[BUCKETS.findIndex(x=>elapsed<=x)]++;map.set(key,row);return row;
 }
 function middleware(req,res,next){
- const begin=Date.now(),feature=String(req.path||'').split('/')[1];let done=false;
+ const begin=Date.now(),feature=require('./d1-usage.cjs').classify(req.path);let done=false;
  const finish=status=>{if(done)return;done=true;record('api',feature,Date.now()-begin,status);};
  res.once('finish',()=>finish(res.statusCode));res.once('close',()=>finish('aborted'));next();
 }
