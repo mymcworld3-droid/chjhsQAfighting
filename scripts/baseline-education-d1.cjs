@@ -35,7 +35,8 @@ async function measure(name,feature,n,work){
  await measure('title-batch-50','launch-profile',5,()=>publicTitles(db,ids));
  const unchanged=results.find(x=>x.name==='unchanged-status');
  assert.equal(unchanged.sqliteChangedRows,0,'unchanged status should not write');
- assert(unchanged.sqlStatements>=20*24,'baseline includes all shard reads');
+ assert(unchanged.sqlStatements<=200,'optimized unchanged status does not reread 16 shards');
+ assert(results.find(x=>x.name==='title-batch-50').sqlStatements<=50,'repeat title batch shares display cache');
  const prior=process.env.FIREBASE_A_SERVICE_ACCOUNT_JSON;
  process.env.FIREBASE_A_SERVICE_ACCOUNT_JSON=JSON.stringify({type:'service_account',project_id:'question-learning',private_key:'ISOLATED FIXTURE PRIVATE KEY',client_email:'fixture@example.invalid'});
  try{
@@ -45,5 +46,5 @@ async function measure(name,feature,n,work){
   await measure('signed-answer-replay','analytics',20,()=>freeAnswer(db,'fixture',input,at,env));
   const evidence=await db.collection('playerAnalyticsEvents').where('uid','==','fixture').get();assert.equal(evidence.size,1);assert.equal(evidence.docs[0].data().correct,true);assert.equal(results.at(-1).sqliteChangedRows,0);
  }finally{if(prior===undefined)delete process.env.FIREBASE_A_SERVICE_ACCOUNT_JSON;else process.env.FIREBASE_A_SERVICE_ACCOUNT_JSON=prior;}
- console.log(JSON.stringify({schemaVersion:1,environment:'SQLite :memory:, real adapter and launch store, synthetic isolated fixture only',costStatus:'Cloudflare billed rows unavailable without actual Worker meta; null is unknown',workloadVersion:1,results},null,2));
+ console.log(JSON.stringify({schemaVersion:1,environment:'SQLite :memory:, real adapter and launch store, synthetic isolated fixture only',costStatus:'Cloudflare billed rows unavailable without actual Worker meta; null is unknown',workloadVersion:1,comparison:{phase1:{originalFourSql:860,originalFourGatewayCalls:93,originalFourSqliteChangedRows:8},phase2:{signedFirstSql:9,signedReplay20Sql:60,signedReplay20SqliteChangedRows:0},phase3:{dailyBuildSql:45,dailyReplaySql:9,qualityRebuildSql:44}},results},null,2));
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>sql.close());
