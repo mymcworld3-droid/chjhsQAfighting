@@ -14,7 +14,7 @@ import './weapon-dungeon-rules.js?v=20261210-ancestral-tiers';
 import './contextual-asset-preloader.js';
 import {skillArt,bookArt} from './manual-art.js';
 import {manualBattleEarnings,renderManualBattleRecap} from './tactical-manual-recap.js?v=20261204-compact-recap';
-import {manualXpDelta,renderManualXpToast,trackManualXpFloats,renderManualGrowth} from './tactical-manual-xp-feedback.js?v=20261211-weapon-floats-v1';
+import {manualXpDelta,renderManualXpToast,trackManualXpFloats,renderManualGrowth} from './tactical-manual-xp-feedback.js?v=20261211-weapon-floats-v2';
 import {manualRoomExp,battleBreakthroughEstimate,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261206-stage5-near-death-v1';
@@ -563,7 +563,7 @@ function installTacticalStyles(){
   }
   if(!document.getElementById('tactical-manual-xp-feedback-style')){
     const link=document.createElement('link');link.id='tactical-manual-xp-feedback-style';link.rel='stylesheet';
-    link.href='/styles/tactical-manual-xp-feedback.css?v=20261211-weapon-floats-v1';
+    link.href='/styles/tactical-manual-xp-feedback.css?v=20261211-weapon-floats-v2';
     document.head.append(link);
   }
   if(!document.getElementById('tactical-manual-anticipation-style')){
