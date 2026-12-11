@@ -543,3 +543,26 @@ test('exclusive preview draws the actual cast without aborting the battlefield f
   assert.deepEqual(paint('bow'),original,'unrelated skin cannot change this weapon');
   assert.ok(paint('sword').length>original.length,'exclusive skin adds its visual layer without throwing');
 });
+
+test('Qingyun cloud, jade and comet layers are distinct, bounded and canvas-state safe',()=>{
+  const snapshot={kind:'cast',actor:'hero',skill:'bow-star-pull',origin:{x:2,y:3},target:{x:6,y:3},before:[],cells:[{x:4,y:3},{x:5,y:3},{x:6,y:3}],
+    weaponTimeline:{durationMs:600,segments:[{start:0,impact:320,end:600,origin:{x:2,y:3},target:{x:6,y:3},cells:[{x:4,y:3},{x:5,y:3},{x:6,y:3}],rays:[{cells:[{x:2,y:3},{x:4,y:3},{x:6,y:3}]}],hits:[{cell:{x:6,y:3}}]}]}};
+  const before=JSON.stringify(snapshot),results=[];
+  for(const kind of ['sword','totem','bow']){
+    const c=context(),renderer=Object.create(TacticalRenderer.prototype);
+    Object.assign(renderer,{ctx:c,reducedMotion:{matches:false}});
+    const view={cell:48,ox:0,oy:0,width:12,height:9};
+    for(const p of [0,.1,.3,.53,.55,.7,.95,1])for(const above of [false,true])renderer.drawQingyunTheme(snapshot,p,above,kind,view);
+    assert(c.calls.some(a=>a[0]==='arc'),kind);
+    assert.equal(c.calls.filter(a=>a[0]==='save').length,c.calls.filter(a=>a[0]==='restore').length,kind);
+    assert(c.calls.length<5000,kind);
+    results.push(c.calls);
+    const low=context();renderer.ctx=low;renderer.reducedMotion.matches=true;
+    for(const p of [.1,.3,.55,.7,.95])for(const above of [false,true])renderer.drawQingyunTheme(snapshot,p,above,kind,view);
+    const high=context();renderer.ctx=high;renderer.reducedMotion.matches=false;
+    for(const p of [.1,.3,.55,.7,.95])for(const above of [false,true])renderer.drawQingyunTheme(snapshot,p,above,kind,view);
+    assert(low.calls.length<high.calls.length,kind+' reduced motion');
+  }
+  assert.notDeepEqual(results[0],results[1]);assert.notDeepEqual(results[1],results[2]);assert.notDeepEqual(results[0],results[2]);
+  assert.equal(JSON.stringify(snapshot),before,'decorations never mutate combat data');
+});
