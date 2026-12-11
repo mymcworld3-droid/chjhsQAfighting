@@ -472,7 +472,7 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
      const q=v.question;
      const g=action==='answer'?grade(q,submission):null,operationHash=hash([action,g?.normalized??null]);
      const result=action==='skip'?'skipped':g.correct?'correct':'incorrect';
-     const output=a=>({presentationId,result:a.result,durationMs:a.durationMs,...(a.result==='skipped'?{}:{answer:q.answer,solution:q.solution}),...(a.reward?{reward:a.reward}:{})});
+     const output=a=>({presentationId,result:a.result,durationMs:a.durationMs,...(a.result==='skipped'?{}:{answer:q.answer,solution:q.solution}),...(a.reward?{reward:a.reward}:{}),...(game?{learningEvidence:require('./learning-evidence.cjs').betaMetadata(q,s,null,at,receipt.hintCount??0)}:{})});
      if(receipt.terminal){
       if(receipt.terminal.operationHash!==operationHash)fail('study-idempotency-conflict');
       tx.set(receiptRef,receipt);return output(receipt.terminal);
