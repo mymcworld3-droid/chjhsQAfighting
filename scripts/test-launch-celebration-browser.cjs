@@ -175,7 +175,7 @@ async function run(name, options = {}) {
         return entry.previousElementSibling===learning&&entry.parentElement===learning.parentElement
           &&actual.top>=l.bottom-1&&actual.top-l.bottom<=12
           &&Math.abs(actual.left-l.left)<=1&&Math.abs(actual.width-l.width)<=1
-          &&actual.height>=44&&actual.height<=l.height+6
+          &&actual.height>=l.height+20&&actual.height<=l.height+36
           &&actual.left>=0&&actual.right<=window.innerWidth+1;
       });
       assert.equal(await page.locator('[data-launch-entry]').count(),1);
@@ -197,6 +197,12 @@ async function run(name, options = {}) {
     assert.equal(await center.locator('.launch-card-track').count(),6);
     assert.match(await center.locator('.launch-overview [data-value=login]').innerText(),/1\/7 日/);
     assert.match(await center.locator('.launch-overview [data-value=trial]').innerText(),/0\/3 階/);
+    const schedule=center.locator('.launch-public-schedule');
+    await schedule.waitFor();
+    assert.equal(await schedule.locator('span').count(),3);
+    assert.match(await schedule.innerText(),/台灣時間/);
+    assert.match(await schedule.innerText(),/令印取得截止/);
+    assert.match(await schedule.innerText(),/寶閣兌換截止/);
     const clock=center.locator('[data-festival-countdown]');
     await clock.waitFor();
     const firstClock=await clock.innerText();
@@ -502,6 +508,7 @@ async function run(name, options = {}) {
     assert.equal(await center.getByRole('button',{name:'前往開山寶閣'}).count(),0);
     assert.equal(await center.getByRole('button',{name:'管理員預覽'}).count(),0);
     assert.equal(await center.locator('.launch-seals').count(),0);
+    assert.equal(await center.locator('.launch-public-schedule').count(),0,'unpublished dates remain private');
     assert.deepEqual((await playerRef.get()).data(),playerBeforePreview);
     await center.getByRole('button',{name:'返回宗門'}).click();
     await setAdmin(true);
