@@ -112,7 +112,99 @@
     }
     c.restore();return true;
   }
+  const founderSkills=new Set(['qingyun-cut-cloud','qingyun-return-wind','qingyun-open-sky']);
+  // A founder sword is a continuous ribbon of sword energy, not a collection
+  // of tile decorations. All attack endpoints come from the committed cast.
+  function drawFounder(c,scene,p,v,above){
+    if(scene.kind!=='cast'||!founderSkills.has(scene.skill))return false;
+    const size=v.cell,compact=scene.reducedMotion||scene.compactEffects;
+    const origin=scene.origin||scene.before?.find(a=>a.uid===scene.actor);
+    const cells=(scene.cells||[]).filter(z=>Number.isFinite(z.x)&&Number.isFinite(z.y));
+    if(!origin||!cells.length||!Number.isFinite(size)||size<=0)return true;
+    const at=z=>({x:v.ox+(z.x+.5)*size,y:v.oy+(z.y+.5)*size});
+    const a=at(origin),end=at(cells.reduce((best,z)=>Math.hypot(z.x-origin.x,z.y-origin.y)>Math.hypot(best.x-origin.x,best.y-origin.y)?z:best,cells[0]));
+    const len=Math.hypot(end.x-a.x,end.y-a.y);if(len<1)return true;
+    const u={x:(end.x-a.x)/len,y:(end.y-a.y)/len},n={x:-u.y,y:u.x},range=len/size+.42;
+    const pt=(x,y)=>({x:a.x+size*(u.x*x+n.x*y),y:a.y+size*(u.y*x+n.y*y)});
+    const ultimate=scene.skill==='qingyun-open-sky',retreat=scene.skill==='qingyun-return-wind';
+    const contact=Math.max(.1,Math.min(.85,scene.impactStart??.4)),travel=clamp((p-contact*.40)/(contact*.60)),charge=clamp(p/(contact*.55));
+    const b=clamp((p-contact)/(1-contact)),hit=p>=contact,fade=hit?(1-b)**1.4:1;
+    const peak=hit?fade:Math.sin(travel*Math.PI/2),tip=range*(1-(1-travel)**2);
+    const green='#58c6ac',jade='#c3ffdf',gold='#f7d68b',white='#ffffec',deep='#226b70';
+    const line=(pts,color,width,alpha)=>{if(pts.length<2||alpha<=0)return;c.globalAlpha=clamp(alpha);c.strokeStyle=color;c.lineWidth=Math.max(.8,size*width);c.beginPath();pts.forEach((z,i)=>i?c.lineTo(z.x,z.y):c.moveTo(z.x,z.y));c.stroke();};
+    const light=(z,r,alpha)=>{if(alpha<=0)return;const g=c.createRadialGradient(z.x,z.y,0,z.x,z.y,Math.max(1,size*r));g.addColorStop(0,white);g.addColorStop(.23,gold);g.addColorStop(.55,'#7ee8bd88');g.addColorStop(1,'#377d7500');c.globalAlpha=clamp(alpha);c.fillStyle=g;c.beginPath();c.arc(z.x,z.y,Math.max(1,size*r),0,Math.PI*2);c.fill();};
+    const arc=(z,r,aspect,angle,alpha,ink=gold,width=.025)=>{if(alpha<=0)return;c.globalAlpha=clamp(alpha);c.strokeStyle=ink;c.lineWidth=Math.max(.8,size*width);c.beginPath();c.ellipse(z.x,z.y,size*r,size*r*aspect,angle,0,Math.PI*2);c.stroke();};
+    const blade=(start,finish,width,alpha,curve=0)=>{
+      if(finish-start<.015||alpha<=0)return;const A=pt(start,0),B=pt(finish,0),mid=(start+finish)/2;
+      const g=c.createLinearGradient(A.x,A.y,B.x,B.y);
+      g.addColorStop(0,'#226b7000');g.addColorStop(.20,deep);g.addColorStop(.58,green);g.addColorStop(.86,gold);g.addColorStop(1,white);
+      const C=pt(mid,width+curve),D=pt(mid,-width+curve);
+      c.globalAlpha=clamp(alpha);c.fillStyle=g;c.beginPath();c.moveTo(A.x,A.y);c.quadraticCurveTo(C.x,C.y,B.x,B.y);c.quadraticCurveTo(D.x,D.y,A.x,A.y);c.closePath();c.fill();
+      c.globalAlpha=clamp(alpha*.95);c.strokeStyle=white;c.lineWidth=Math.max(1,size*.033);c.beginPath();c.moveTo(A.x,A.y);c.quadraticCurveTo(C.x,C.y,B.x,B.y);c.stroke();
+    };
+    const weave=(length,alpha,width,twists)=>{
+      const count=compact?12:28;
+      for(let j=0;j<(compact?2:5);j++){
+        const pts=[];for(let i=0;i<=count;i++){const k=i/count,env=Math.sin(Math.PI*k);pts.push(pt(length*k,Math.sin(k*Math.PI*twists-p*10+j*1.25)*width*env));}
+        line(pts,j%3===0?gold:j%3===1?white:jade,j===0?.033:.019,alpha*(j===0?.92:.50));
+      }
+    };
+    c.save();
+    try{
+      c.lineCap='round';c.lineJoin='round';
+      // Clip attack body to the actual straight lane including the caster.
+      c.beginPath();for(const z of [origin,...cells])c.rect(v.ox+z.x*size,v.oy+z.y*size,size,size);c.clip();
+      if(!above){
+        if(!hit){light(a,ultimate?1.05:.65,charge*.65);for(let i=0;i<(compact?2:4);i++)arc(a,.20+(1-charge)*(.65+i*.12),.60,Math.atan2(u.y,u.x)+p*3,charge*.7,i%2?jade:gold);}
+        if(tip>.01){blade(0,tip,ultimate?.95:retreat?.65:.53,peak*.60);weave(tip,peak*.65,ultimate?.48:.30,ultimate?4:2.5);}
+        if(hit){blade(0,range,ultimate?.72:.40,fade*.48);arc(end,.16+b*.76,.7,Math.atan2(u.y,u.x),fade*.65,gold,.055);}
+      }else{
+        if(!hit&&charge>0){const gather=1-charge;for(let j=0;j<(compact?3:8);j++){
+          const angle=j*2.39996+p*8,r=(.18+gather*.8)*size;
+          const z={x:a.x+Math.cos(angle)*r,y:a.y+Math.sin(angle)*r};line([z,{x:a.x+(z.x-a.x)*.36,y:a.y+(z.y-a.y)*.36}],j%2?jade:gold,.025,charge*.78);
+        }}
+        if(tip>.01){
+          if(ultimate){
+            // A radiant straight greatsword emerges from the entire lane,
+            // then dissolves into streaming gold-jade light.
+            blade(0,tip,.74,peak);blade(0,tip,.23,peak*.95);
+            const tipPt=pt(tip,0),back=Math.max(0,tip-2.25),shoulder=Math.max(back,tip-.46);
+            const shape=[pt(back,-.13),pt(shoulder,-.28),tipPt,pt(shoulder,.28),pt(back,.13)];
+            c.globalAlpha=peak*.92;c.fillStyle=jade;c.strokeStyle=gold;c.lineWidth=Math.max(1,size*.035);c.beginPath();shape.forEach((z,i)=>i?c.lineTo(z.x,z.y):c.moveTo(z.x,z.y));c.closePath();c.fill();c.stroke();
+            line([pt(back,0),tipPt],white,.056,peak);
+            line([pt(back,-.34),pt(back,.34)],gold,.06,peak);
+            weave(tip,peak,.44,5);
+          }else{
+            const head=pt(tip,0),w=(retreat?.48:.37)*(.65+.35*travel),forward=pt(tip+.12,0),left=pt(Math.max(0,tip-.40),-w),right=pt(Math.max(0,tip-.40),w),inside=pt(Math.max(0,tip-.32),0);
+            c.globalAlpha=peak;c.fillStyle=retreat?jade:gold;c.strokeStyle=white;c.lineWidth=Math.max(1,size*.035);
+            c.beginPath();c.moveTo(left.x,left.y);c.quadraticCurveTo(forward.x,forward.y,right.x,right.y);c.quadraticCurveTo(inside.x,inside.y,left.x,left.y);c.fill();c.stroke();
+            blade(Math.max(0,tip-(retreat?2.0:1.35)),tip,.48,peak);
+            weave(tip,peak*.92,retreat?.40:.28,retreat?4:3);
+            if(retreat){for(let j=0;j<3;j++){const z=pt(Math.max(0,tip-j*.48),0);arc(z,.26+j*.09,.48,Math.atan2(u.y,u.x)+Math.PI/2,peak*(.55-j*.10),jade,.024);}}
+            light(head,.31,peak*.46);
+          }
+        }
+        if(hit){
+          // Burst at the actual end and confirmed damaged targets; bounded.
+          const contacts=(scene.numbers||[]).map(h=>scene.before?.find(x=>x.uid===h.uid)).filter(Boolean);
+          const impactPoints=[end,...contacts.map(at)].slice(0,6),seen=new Set();
+          for(const z of impactPoints){const key=Math.round(z.x)+','+Math.round(z.y);if(seen.has(key))continue;seen.add(key);
+            light(z,(ultimate?.87:.55)+b*.4,fade*.83);
+            arc(z,.12+b*(ultimate?.87:.52),.70,0,fade*.86,gold,.045);
+            for(let j=0;j<(compact?4:12);j++){const angle=j*2.39996,rr=size*(.12+b*(.42+(j%4)*.13));const tail={x:z.x+Math.cos(angle)*rr*.48,y:z.y+Math.sin(angle)*rr*.48},head={x:z.x+Math.cos(angle)*rr,y:z.y+Math.sin(angle)*rr};line([tail,head],j%3?jade:gold,.023,fade*.9);}
+          }
+        }
+      }
+    }finally{c.restore();}
+    // Retreat wake is outside the attack clip but follows the real movement.
+    if(above&&retreat&&hit){
+      const move=scene.moves?.find(m=>m.uid===scene.actor&&m.path?.length>1);
+      if(move){const z=at(move.path.at(-1));c.save();try{line([a,z],jade,.12,fade*.35);line([a,z],white,.029,fade*.85);}finally{c.restore();}}
+    }
+    return true;
+  }
   function draw(ctx,scene,progress,view,above){
+    if(drawFounder(ctx,scene,progress,view,above))return true;
     if(drawVine(ctx,scene,progress,view,above))return true;
     const bows=typeof module==='object'&&module.exports?require('./bow-weapon-effects.js'):globalThis.QABowEffects;
     if(bows?.draw(ctx,scene,progress,view,above))return true;
