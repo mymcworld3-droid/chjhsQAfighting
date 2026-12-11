@@ -231,6 +231,8 @@ async function loadXiuxianFeaturesSafely() {
         loadedModule = await import(`${modulePath}?v=20261210-quiz-insight`);
       } else if (modulePath === './cultivation/weapon-dungeons-page.js') {
         loadedModule = await import(`${modulePath}?v=20261211-living-atlas-v1`);
+      } else if (modulePath === './cultivation/scope-fullscreen.js' || modulePath === './cultivation/dongfu-settings-collapsible.js') {
+        loadedModule = await import(`${modulePath}?v=20261211-knowledge-king-v1`);
       } else if (modulePath === './cultivation/manual-training-page.js') {
         loadedModule = await import(`${modulePath}?v=20261210-appearance-picker`);
       } else {
