@@ -1,7 +1,7 @@
 import {drawBattleBackground} from './battle-background.js?v=20261130-background-v1';
 import './battle-presentation.js';
 import './launch-weapon-skins.js';
-import './weapon-effects.js?v=20261211-founder-v2';
+import './weapon-effects.js?v=20261211-founder-v3';
 import './weapon-geometry.js';
 import './bow-weapon-catalog.js';
 import './bow-weapon-rules.js';
@@ -18,7 +18,7 @@ import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261206-stage5-near-death-v1';
 import './tactical-animation.js?v=20261211-founder-v2';
-import './tactical-skill-effects.js?v=20261211-founder-v2';
+import './tactical-skill-effects.js?v=20261211-founder-v3';
 import './tactical-camera.js';
 import './tactical-ambience.js?v=20261118-pve-visual-v2';
 import './tactical-impact-presentation.js?v=20261118-combat-phase3-v1';
