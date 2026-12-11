@@ -39,23 +39,7 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
       <h1 id="qy-title-name" lang="zh-Hant"><span>青雲問道</span><img src="${wordmark}" alt="" hidden></h1>
       <p><span></span>一念入青雲，自此踏仙途。<span></span></p>
     </div>
-    <div class="qy-title-action"><button type="button" data-title-enter><svg class="qy-title-enter-plaque" aria-hidden="true" focusable="false" viewBox="0 0 360 88" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="qy-enter-metal" x2="0" y2="1"><stop stop-color="#f7e8b4"/><stop offset=".35" stop-color="#b28a4f"/><stop offset=".6" stop-color="#73502e"/><stop offset="1" stop-color="#e2c88b"/></linearGradient>
-          <linearGradient id="qy-enter-jade" x2="0" y2="1"><stop stop-color="#6f9e87"/><stop offset=".2" stop-color="#386c5a"/><stop offset=".5" stop-color="#1d443c"/><stop offset=".76" stop-color="#12312f"/><stop offset="1" stop-color="#527c65"/></linearGradient>
-          <radialGradient id="qy-enter-light"><stop stop-color="#c9f2d1" stop-opacity=".36"/><stop offset="1" stop-color="#c9f2d1" stop-opacity="0"/></radialGradient>
-        </defs>
-        <path d="M3 44 L49 8 H311 L357 44 L311 80 H49 Z" fill="#102c2b" stroke="#9b8052" stroke-width="1.4"/>
-        <path class="qy-title-enter-outline" d="M12 44 L52 14 H308 L348 44 L308 74 H52 Z" fill="url(#qy-enter-jade)" stroke="url(#qy-enter-metal)" stroke-width="2.2"/>
-        <path d="M23 44 L56 20 H304 L337 44 L304 68 H56 Z" fill="none" stroke="#dfc489" stroke-opacity=".65" stroke-width=".9"/>
-        <path class="qy-title-enter-glimmer" d="M36 44 L60 23 H300 L324 44 L300 65 H60 Z" fill="url(#qy-enter-light)"/>
-        <g fill="none" stroke="#dfc58e" stroke-width="1.2" stroke-linecap="round">
-          <path d="M23 44 Q39 38 48 30 Q58 23 67 31 Q74 38 64 40 Q58 40 59 35 M23 44 Q39 50 48 58 Q58 65 67 57 Q74 50 64 48 Q58 48 59 53"/>
-          <path d="M337 44 Q321 38 312 30 Q302 23 293 31 Q286 38 296 40 Q302 40 301 35 M337 44 Q321 50 312 58 Q302 65 293 57 Q286 50 296 48 Q302 48 301 53"/>
-          <path d="M159 20 H172 L180 24 L188 20 H201 M159 68 H172 L180 64 L188 68 H201"/>
-        </g>
-        <g fill="#a8d5b0" stroke="#e8ce97" stroke-width="1"><path d="M39 37 46 44 39 51 32 44Z"/><path d="M321 37 328 44 321 51 314 44Z"/></g>
-      </svg><span>踏入青雲</span></button></div>
+    <div class="qy-title-action"><button type="button" data-title-enter><img class="qy-title-enter-art" src="assets/title-screen/entrance-jade.png" alt="" aria-hidden="true" decoding="async" fetchpriority="high"><span>踏入青雲</span></button></div>
     <footer class="qy-title-footer" aria-label="標題頁選單">
       <button type="button" data-title-menu="settings">${titleIcon('settings')}<span>設定</span></button>
       <button type="button" data-title-menu="notices">${titleIcon('notices')}<span>公告</span></button>
