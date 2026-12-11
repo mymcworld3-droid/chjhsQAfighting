@@ -13,6 +13,7 @@ function coordinator() {
   const curtains = [], waits = [], holds = [], events = [], body = { classList: classes() };
   const context = {
     window: { matchMedia: () => ({ matches: false }) }, document: { body },
+    QAGameAudio: {transition:()=>events.push('normal-audio'),playTitleCloud:()=>events.push('title-cloud'),stopTitleCloud:()=>events.push('cloud-ended')},
     preloadStartupCloudImages: async () => {},
     ensureStartupCloudCurtain: () => {
       const curtain = { classList: classes(), style: { removeProperty() {} }, remove() { this.removed = true; } };
@@ -125,4 +126,11 @@ test('closing waits for both cloud banks; a missing event forces its endpoint be
   assert.equal(halves[1].forced, true);
   assert.equal(halves[1].style.transition, '');
   assert.equal(timers.size, 0);
+});
+
+test('only title entry uses supplied cloud cue and cancellation stops it',async()=>{
+ const h=coordinator();const result=h.play(()=>{throw Error('entry failed');},{titleAudio:true});
+ const rejected=assert.rejects(result,/entry failed/);await flush();
+ assert.ok(h.events.includes('title-cloud'));assert.ok(!h.events.includes('normal-audio'));
+ h.waits[0].resolve();await rejected;assert.ok(h.events.includes('cloud-ended'));
 });
