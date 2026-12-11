@@ -5,7 +5,8 @@
 const {performance}=require('node:perf_hooks'),assert=require('node:assert/strict');
 const {setup}=require('../tests/helpers/d1-db.cjs'),{D1Store}=require('../d1-store.cjs');
 const U=require('../d1-usage.cjs'),R=require('../launch-celebration-rules.cjs'),Store=require('../launch-celebration-store.cjs');
-const {publicTitles}=require('../launch-celebration-api.cjs').__test;
+const {publicTitles,freeAnswer}=require('../launch-celebration-api.cjs').__test;
+const Receipt=require('../solo-question-receipt.cjs');
 const {sql,gateway}=setup();
 let transport=0,statements=0,returned=0;
 const db=new D1Store('A',{gateway:U.wrapGateway(async batch=>{
@@ -35,5 +36,14 @@ async function measure(name,feature,n,work){
  const unchanged=results.find(x=>x.name==='unchanged-status');
  assert.equal(unchanged.sqliteChangedRows,0,'unchanged status should not write');
  assert(unchanged.sqlStatements>=20*24,'baseline includes all shard reads');
+ const prior=process.env.FIREBASE_A_SERVICE_ACCOUNT_JSON;
+ process.env.FIREBASE_A_SERVICE_ACCOUNT_JSON=JSON.stringify({type:'service_account',project_id:'question-learning',private_key:'ISOLATED FIXTURE PRIVATE KEY',client_email:'fixture@example.invalid'});
+ try{
+  const q={q:'isolated arithmetic 2+3',correct:'5',wrong:['3','4','6'],subject:'數學',exp:'fixture only'};
+  const input={proof:Receipt.issue('fixture',q,{}),question:q.q,options:['3','5','4','6'],choice:1,evidenceOnly:true},at=Date.now();
+  await measure('signed-answer-first','analytics',1,()=>freeAnswer(db,'fixture',input,at,env));
+  await measure('signed-answer-replay','analytics',20,()=>freeAnswer(db,'fixture',input,at,env));
+  const evidence=await db.collection('playerAnalyticsEvents').where('uid','==','fixture').get();assert.equal(evidence.size,1);assert.equal(evidence.docs[0].data().correct,true);assert.equal(results.at(-1).sqliteChangedRows,0);
+ }finally{if(prior===undefined)delete process.env.FIREBASE_A_SERVICE_ACCOUNT_JSON;else process.env.FIREBASE_A_SERVICE_ACCOUNT_JSON=prior;}
  console.log(JSON.stringify({schemaVersion:1,environment:'SQLite :memory:, real adapter and launch store, synthetic isolated fixture only',costStatus:'Cloudflare billed rows unavailable without actual Worker meta; null is unknown',workloadVersion:1,results},null,2));
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>sql.close());
