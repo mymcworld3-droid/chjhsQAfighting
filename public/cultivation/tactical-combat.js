@@ -14,7 +14,7 @@ import './weapon-dungeon-rules.js?v=20261210-ancestral-tiers';
 import './contextual-asset-preloader.js';
 import {skillArt,bookArt} from './manual-art.js';
 import {manualBattleEarnings,renderManualBattleRecap} from './tactical-manual-recap.js?v=20261204-compact-recap';
-import {manualXpDelta,renderManualXpToast,renderManualXpProgress,renderManualGrowth} from './tactical-manual-xp-feedback.js';
+import {manualXpDelta,renderManualXpToast,trackManualXpFloats,renderManualGrowth} from './tactical-manual-xp-feedback.js?v=20261211-weapon-floats-v1';
 import {manualRoomExp,battleBreakthroughEstimate,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261206-stage5-near-death-v1';
@@ -375,12 +375,8 @@ function showLiveManualXp(delta){
   const host=$('[data-manual-xp-host]');
   if(!host)return;
   clearLiveManualXp();
-  host.innerHTML=renderManualXpToast(delta,{esc,bookArt});
-  // Progress here is an explicitly labelled estimate since the last trusted
-  // manual snapshot. It must NEVER change the underlying combat or manual state.
-  const hint=battleBreakthroughEstimate(battleLoadouts,state,uid,delta,Manuals,battleMasteryBaseline);
-  if(hint)host.firstElementChild?.insertAdjacentHTML('beforeend',
-    renderBattleBreakthroughEstimate(hint,esc));
+  host.innerHTML=renderManualXpToast(delta,{esc,bookArt,floating:true});
+  trackManualXpFloats(host);
   // Only one quiet sound per actual server-ledger change; player mute still wins.
   try{window.QAGameAudio?.play('spirit-pulse',{volume:.25});}catch(_){}
   manualXpTimer=setTimeout(()=>{
@@ -397,10 +393,16 @@ async function confirmLiveManualXp(delta){
     if(request!==manualXpRequest||!valid(e,account)||state?.id!==room||state.status!=='active'||!Array.isArray(result?.library))return;
     const toast=$('[data-manual-xp-toast]');
     if(!toast)return;
-    const progress=renderManualXpProgress(delta,result,Manuals,{esc});
-    const growth=renderManualGrowth(manualGrowthState,result,delta,account,{esc});
+    const growth=renderManualGrowth(manualGrowthState,result,delta,account,{esc,floating:true});
     manualGrowthState=result;
-    if(progress||growth)toast.insertAdjacentHTML('beforeend',progress+growth);
+    toast.setAttribute('data-manual-progress-confirmed','');
+    if(growth){
+      toast.insertAdjacentHTML('beforeend',growth);
+      const host=$('[data-manual-xp-host]');
+      trackManualXpFloats(host);
+      clearTimeout(manualXpTimer);
+      manualXpTimer=setTimeout(()=>{host?.replaceChildren();manualXpTimer=null;},2150);
+    }
   }catch(_){/* The room ledger remains visible; no guessed level-up. */}
 }
 // The menu stays outside the battle canvas so the quarter-circle controls are unchanged.
@@ -561,7 +563,7 @@ function installTacticalStyles(){
   }
   if(!document.getElementById('tactical-manual-xp-feedback-style')){
     const link=document.createElement('link');link.id='tactical-manual-xp-feedback-style';link.rel='stylesheet';
-    link.href='/styles/tactical-manual-xp-feedback.css?v=20261120-dungeon-mastery-v1';
+    link.href='/styles/tactical-manual-xp-feedback.css?v=20261211-weapon-floats-v1';
     document.head.append(link);
   }
   if(!document.getElementById('tactical-manual-anticipation-style')){
