@@ -1,7 +1,7 @@
 import {drawBattleBackground} from './battle-background.js?v=20261130-background-v1';
 import './battle-presentation.js';
 import './launch-weapon-skins.js';
-import './weapon-effects.js?v=20261211-founder-v1';
+import './weapon-effects.js?v=20261211-founder-v2';
 import './weapon-geometry.js';
 import './bow-weapon-catalog.js';
 import './bow-weapon-rules.js';
@@ -17,8 +17,8 @@ import './time-weapon-rules.js?v=20261129-mirror-time-v1';
 import './gravity-weapon-rules.js?v=20261129-core-fist-v2';
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261206-stage5-near-death-v1';
-import './tactical-animation.js?v=20261211-founder-v1';
-import './tactical-skill-effects.js?v=20261211-founder-v1';
+import './tactical-animation.js?v=20261211-founder-v2';
+import './tactical-skill-effects.js?v=20261211-founder-v2';
 import './tactical-camera.js';
 import './tactical-ambience.js?v=20261118-pve-visual-v2';
 import './tactical-impact-presentation.js?v=20261118-combat-phase3-v1';
@@ -904,7 +904,7 @@ export class TacticalRenderer{
       }
       if(scene.parallelImpact&&!scene.throwImpact&&impact>0){
         const sampled=A.sample(scene,p);
-        for(const move of scene.moves.filter(m=>m.timing!=='chain-advance')){
+        for(const move of scene.moves.filter(m=>m.timing!=='chain-advance'&&m.timing!=='founder-retreat')){
           const current=sampled.find(a=>a.uid===move.uid);if(!current)continue;
           const start=center(move.path[0]),end=center(current);
           c.globalAlpha=(1-impact)*.55;c.strokeStyle=color;c.lineWidth=Math.max(2,size*.07);
