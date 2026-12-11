@@ -259,3 +259,10 @@ test('stage two simulator navigation refreshes changed movement modules even wit
   assert.equal(await sw.resource(page,'navigate'),'file:'+page);
   assert.equal(await sw.resource(modules[0]),'file:'+modules[0]);
 });
+
+test('title background audio byte ranges bypass full-response service worker caching',()=>{
+  const sw=mockWorker();
+  sw.versions.files['assets/audio/title-bgm.mp3']='f'.repeat(40);
+  const event={request:{url:new URL('assets/audio/title-bgm.mp3',sw.scope).href,method:'GET',headers:new Headers({Range:'bytes=0-1'})},respondWith(){throw Error('Range request was intercepted');}};
+  assert.doesNotThrow(()=>sw.events.get('fetch')(event));
+});
