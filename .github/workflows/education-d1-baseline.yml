@@ -10,6 +10,11 @@ on:
       - 'launch-celebration*.cjs'
       - 'player-analytics-api.cjs'
       - 'learning-analytics.cjs'
+      - 'learning-evidence.cjs'
+      - 'solo-question-receipt.cjs'
+      - 'adaptive-learning-engine-beta-*.cjs'
+      - 'tactical-combat-api.cjs'
+      - 'tests/learning-evidence.test.cjs'
       - 'cloudflare/d1/**'
       - 'scripts/audit-education-data.cjs'
       - 'scripts/baseline-education-d1.cjs'
@@ -38,7 +43,7 @@ jobs:
           node scripts/baseline-education-d1.cjs > education-d1-baseline.json
           cat education-d1-baseline.json
       - name: Existing and new telemetry and privacy regressions
-        run: node --test --test-timeout=60000 tests/d1-feature-usage.test.cjs tests/game-d1-realtime-optimization.test.cjs tests/d1-store.test.cjs tests/operations-insights.test.cjs tests/idle-usage.test.cjs tests/player-analytics.test.cjs tests/learning-analytics.test.cjs tests/admin-analytics-release.test.cjs
+        run: node --test --test-timeout=60000 tests/d1-feature-usage.test.cjs tests/game-d1-realtime-optimization.test.cjs tests/d1-store.test.cjs tests/operations-insights.test.cjs tests/idle-usage.test.cjs tests/player-analytics.test.cjs tests/learning-analytics.test.cjs tests/admin-analytics-release.test.cjs tests/learning-evidence.test.cjs tests/tactical-shared-solo.test.cjs tests/adaptive-learning-engine-beta-reference-patterns.test.cjs
       - name: Static resource consistency
         run: npm run check:module-versions
       - uses: actions/upload-artifact@v4
