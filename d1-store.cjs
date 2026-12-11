@@ -258,14 +258,14 @@ class D1Store {
     return this.publicCache.read(key,group,()=>ref.get());
   }
   async getAll(...refs){if(refs.some(ref=>ref.db!==this||!(ref instanceof Reference)))throw Error('Cross-namespace or invalid reference');return Promise.all(refs.map(ref=>ref.get()));}
-  async runTransaction(work,{maxAttempts=5}={}){for(let attempt=0;attempt<maxAttempts;attempt++){const tx=new Transaction(this);try{const result=await work(tx);await tx.commit();return result;}catch(e){if(e.code!=='aborted'||attempt===maxAttempts-1)throw e;await new Promise(r=>setTimeout(r,20+Math.random()*60*(attempt+1)));}}}
+  async runTransaction(work,{maxAttempts=5}={}){for(let attempt=0;attempt<maxAttempts;attempt++){Usage.transactionAttempt();const tx=new Transaction(this);try{const result=await work(tx);await tx.commit();return result;}catch(e){if(e.code!=='aborted'||attempt===maxAttempts-1)throw e;Usage.transactionRetry();await new Promise(r=>setTimeout(r,20+Math.random()*60*(attempt+1)));}}}
   batch(){const tx=new Transaction(this);return {set:(...args)=>{tx.set(...args);return tx;},update:(...args)=>{tx.update(...args);return tx;},delete:(...args)=>{tx.delete(...args);return tx;},create:(...args)=>{tx.create(...args);return tx;},commit:()=>tx.commit()};}
   _watch(ref,next,error){
     const key=ref instanceof Query?JSON.stringify(compileQuery(ref)):ref.path;
     let watcher=this.watchers.get(key);
     if(!watcher){
       watcher={ref,listeners:new Set(),timer:null,running:false,dirty:false,last:null,snapshot:null,revision:null,failures:0,stopped:false};
-      const tick=async()=>{
+      const tick=()=>Usage.withUsage('d1-watch',async()=>{
         if(watcher.stopped)return;
         if(watcher.running){watcher.dirty=true;return;}
         clearTimeout(watcher.timer);watcher.running=true;watcher.dirty=false;
@@ -298,7 +298,7 @@ class D1Store {
             watcher.timer=setTimeout(tick,delay);watcher.timer.unref?.();
           }
         }
-      };watcher.tick=tick;this.watchers.set(key,watcher);
+      });watcher.tick=tick;this.watchers.set(key,watcher);
     }
     const listener={next,error};watcher.listeners.add(listener);
     if(watcher.snapshot)queueMicrotask(()=>{if(watcher.listeners.has(listener))try{next(watcher.snapshot);}catch(e){console.error('[D1 listener callback]',e.message);}});else if(!watcher.running)void watcher.tick();
