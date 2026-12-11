@@ -319,7 +319,7 @@ import { playerRepository } from './data/player-repository.js';
       const adaptive = $('set-source-mode')?.value === 'adaptive';
       const result = adaptive ? await studio.adaptiveSave?.() : await window.saveProfile?.(saveButton);
       if (result !== true) {
-        if (feedback) feedback.textContent = adaptive ? (studio.adaptiveSaveError?.()||'尚未啟用，請檢查自適應範圍提示後重試。') : '尚未儲存，請確認暱稱、題庫或至少一個單元。';
+        if (feedback) feedback.textContent = adaptive ? (studio.adaptiveSaveError?.()||'尚未啟用，請檢查自適應範圍提示後重試。') : '尚未儲存，請確認題庫或至少一個單元。';
         return;
       }
       const scopeChanged = changed();
