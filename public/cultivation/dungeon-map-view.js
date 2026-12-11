@@ -11,7 +11,7 @@ import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import { dungeonRoute, dungeonReachableTiles, dungeonAttackTiles, dungeonSwordRoute, dungeonSwordTiles } from './dungeon-map-actions.js';
 import { skillArt, bookArt } from './manual-art.js';
 import './contextual-asset-preloader.js';
-import { manualXpDelta, renderManualXpToast, trackManualXpFloats, renderManualGrowth } from './tactical-manual-xp-feedback.js?v=20261211-weapon-floats-v1';
+import { manualXpDelta, renderManualXpToast, trackManualXpFloats, renderManualGrowth } from './tactical-manual-xp-feedback.js?v=20261211-weapon-floats-v2';
 import {manualBattleEarnings,renderManualEarningsSummary} from './tactical-manual-recap.js';
 import {manualAnticipation,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 // The trial's original shared manual catalog, animation timing and VFX.
@@ -116,7 +116,7 @@ class DungeonMapView{
       const link=document.createElement('link');
       link.id='tactical-manual-xp-feedback-style';
       link.rel='stylesheet';
-      link.href='/styles/tactical-manual-xp-feedback.css?v=20261211-weapon-floats-v1';
+      link.href='/styles/tactical-manual-xp-feedback.css?v=20261211-weapon-floats-v2';
       document.head.append(link);
     }
     if(!document.getElementById('tactical-manual-anticipation-style')){
