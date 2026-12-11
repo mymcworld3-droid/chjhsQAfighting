@@ -1063,6 +1063,11 @@ function equippedSkin(weaponId) {
 
 window.QALaunchCelebration=Object.freeze({
   creditSolo,decorateProfile,skinControl,
+  async getAnnouncement() {
+    const notice = await refresh();
+    if (notice?.phase === 'ended' || !validSchedule(notice)) return '';
+    return `青雲慶典｜開放 ${time(notice.startAt)}，令印取得至 ${time(notice.earnEnd)}，寶閣兌換至 ${time(notice.shopEnd)}（台灣時間）。`;
+  },
   skinArt(weaponId) {
     const id=equippedSkin(weaponId);
     return id ? ASSETS+ART[id][0] : '';

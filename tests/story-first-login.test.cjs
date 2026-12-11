@@ -6,18 +6,39 @@ const { readFileSync } = require('node:fs');
 const legacy = readFileSync(require.resolve('../public/main-legacy.js'), 'utf8');
 const engine = readFileSync(require.resolve('../public/cultivation/story/story-engine.js'), 'utf8');
 
-function loginContext({ failSave = false } = {}) {
+function loginContext({ failSave = false, featureGate, arrival = {} } = {}) {
   const rows = new Map(), auth = { currentUser: null };
   const node = { classList: { add() {}, remove() {} }, removeAttribute() {}, setAttribute() {} };
-  let handler;
+  const gate = { style: {} };
+  const calls = [];
+  let handler, title;
   const ctx = vm.createContext({
     auth, db: {}, firstLoginUid: '', currentUserData: null, immortalBoardUnsub: null, pendingGuestProgress:null,
     calculateRankFromScore:()=>0,
-    window: { setTrueImmortalBoard() {} }, document: { getElementById: () => node },
+    window: {
+      setTrueImmortalBoard() {}, dispatchEvent() {}, getFirstVisitState: () => arrival,
+      handleFirstVisitReady: async () => { calls.push('arrival'); return true; }
+    },
+    document: { getElementById: id => id === 'game-startup-gate' ? gate : node },
     collection: () => ({}), onSnapshot: () => () => {}, updateTexts() {}, injectSocialUI() {},
     // This isolated slice does not evaluate the production identity UI helper.
     syncAccountBindingUI() {},
-    showGameStartupGate() {}, showGameStartupFailure() {}, alert() {},
+    GAME_TITLE_VERSION: 'test',
+    mountTitleScreen: ({ onEnter }) => {
+      calls.push('title');
+      title = { enter: onEnter, destroy: () => { calls.push('remove-title'); } };
+      return title;
+    },
+    showGameStartupGate() {
+      gate.style.display = vm.runInContext('gameTitleEntry?.screen', ctx) ? 'none' : 'block';
+    },
+    showGameStartupFailure() { gate.failed = true; }, hideGameStartupGate() {},
+    checkAdminRole() {}, startInvitationListener() {}, CustomEvent: class {},
+    waitForAllGameScripts: () => { calls.push('preload'); return featureGate; },
+    checkSoloQuestionStock() {}, startPresenceSystem() {}, refreshInvitationListener() {}, listenToSystemCommands() {},
+    updateUserAvatarDisplay() {}, updateSettingsInputs: async () => {}, updateUIStats() {},
+    enterHomeWithStartupCloudCurtain: async () => { calls.push('home'); }, syncSoloQuestionCache() {}, fillBuffer() {},
+    playStartupCloudCurtain: async callback => callback(), URLSearchParams, location: { search: '' },
     doc: (_, collection, uid) => ({ collection, uid }),
     getDoc: async ref => ({ exists: () => rows.has(ref.uid), data: () => rows.get(ref.uid) }),
     setDoc: async (ref, value) => { if (failSave) throw Error('offline'); rows.set(ref.uid, value); },
@@ -30,7 +51,7 @@ function loginContext({ failSave = false } = {}) {
     },
     updateDoc: async () => {},
     // Stop after account initialization; feature loading is unrelated to this decision.
-    waitForVerifiedPlayerMigration: async () => { throw Error('end of account-init test'); },
+    waitForVerifiedPlayerMigration: async () => { if (!featureGate) throw Error('end of account-init test'); },
     console: { error() {}, warn() {} },
     onAuthStateChanged: (_, callback) => { handler = callback; }
   });
@@ -39,9 +60,48 @@ function loginContext({ failSave = false } = {}) {
   const start = legacy.indexOf('onAuthStateChanged(auth, async (user) => {');
   const end = legacy.indexOf("window.addEventListener('xiuxian:stats-updated', ensureGameplayNavigationForReadyProfile);", start);
   const initializer=legacy.slice(legacy.indexOf('function initialPlayerData('),legacy.indexOf('function syncAccountBindingUI('));
-  vm.runInContext(initializer + '\n' + flag + '\n' + legacy.slice(start, end), ctx);
-  return { ctx, rows, login: async uid => { auth.currentUser = { uid }; await handler(auth.currentUser); } };
+  const titleEntry = legacy.slice(legacy.indexOf('let gameTitleEntry ='), legacy.indexOf('function ensureGameStartupGateStyle'));
+  vm.runInContext(titleEntry + '\n' + initializer + '\n' + flag + '\n' + legacy.slice(start, end), ctx);
+  return { ctx, rows, calls, gate, enter: () => title.enter(),
+    login: async (uid, isAnonymous = false) => { auth.currentUser = { uid, isAnonymous }; await handler(auth.currentUser); } };
 }
+
+test('startup preloads behind the post-login title and waits for entry even when fully ready', async () => {
+  const h = loginContext({ featureGate: Promise.resolve({ ok: true }) });
+  h.rows.set('returning', { uid: 'returning', friendCode: 'OLD123', stats: {} });
+  const login = h.login('returning');
+  await new Promise(setImmediate);
+  assert.deepEqual(h.calls, ['title', 'preload']);
+  assert.equal(h.gate.style.display, 'none');
+  h.enter();
+  await login;
+  assert.deepEqual(h.calls, ['title', 'preload', 'home', 'arrival']);
+  assert.equal(h.gate.style.display, 'none');
+});
+
+test('early entry exposes the existing loader and then hands off to guest onboarding', async () => {
+  let ready;
+  const h = loginContext({ featureGate: new Promise(resolve => { ready = resolve; }) });
+  const login = h.login('first-guest', true);
+  await new Promise(setImmediate);
+  assert.deepEqual(h.calls, ['title', 'preload']);
+  h.enter();
+  assert.equal(h.gate.style.display, 'block');
+  assert.deepEqual(h.calls, ['title', 'preload', 'remove-title']);
+  ready({ ok: true });
+  await login;
+  assert.deepEqual(h.calls, ['title', 'preload', 'remove-title', 'arrival']);
+});
+
+test('a background preload failure waits for the player and then exposes the existing retry gate', async () => {
+  const h = loginContext({ featureGate: Promise.resolve({ ok: false, failures: ['/startup/test.js'] }) });
+  await h.login('offline-guest', true);
+  assert.equal(h.gate.failed, true);
+  assert.equal(h.gate.style.display, 'none');
+  h.enter();
+  assert.equal(h.gate.style.display, 'block');
+  assert.deepEqual(h.calls, ['title', 'preload', 'remove-title']);
+});
 
 test('only a successfully created player document grants new-account setup, including after reload', async () => {
   const first = loginContext();

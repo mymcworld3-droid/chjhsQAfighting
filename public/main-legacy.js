@@ -19,6 +19,7 @@ import './cultivation/curriculum-range-rules.js';
 import './cultivation/reading-scope.js';
 import { subscribeSocialFeed } from './cultivation/social-feed.js';
 import { beginSceneTransition, sceneTheme } from './cultivation/scene-transitions.js';
+import { mountTitleScreen } from './cultivation/title-screen/title-screen.js';
 import './cultivation/true-immortal.js';
 import { createSoloQuestionCache } from './solo-question-cache.js';
 import { ensureSecondaryFirebaseAuth } from './cultivation/firebase-projects.js';
@@ -801,6 +802,47 @@ const GAME_STARTUP_TIPS = [
     '遇見其他修士的洞天時，進入前可先查看主人、科目與題數。',
     '煉器任務開始後，即使離開煉器頁面，等待進度仍會保留。'
 ];
+const GAME_TITLE_VERSION = new URL(import.meta.url).searchParams.get('v');
+
+let gameTitleEntry = null;
+
+function isCurrentGameEntry(entry) {
+    return gameTitleEntry === entry && auth.currentUser?.uid === entry.uid;
+}
+
+function removeGameTitle(entry) {
+    entry?.screen?.destroy();
+    if (entry) entry.screen = null;
+}
+
+function beginGameTitleEntry(user) {
+    removeGameTitle(gameTitleEntry);
+    gameTitleEntry?.resolve(false);
+    hideGameStartupGate();
+    const entry = { uid: user.uid, ready: false, screen: null };
+    entry.permission = new Promise(resolve => { entry.resolve = resolve; });
+    gameTitleEntry = entry;
+    entry.screen = mountTitleScreen({
+        user,
+        version: GAME_TITLE_VERSION,
+        onSignOut: () => window.logout(),
+        getAnnouncement: async () => {
+            if (!window.__xiuxianMigrationApproved || !window.QALaunchCelebration) throw new Error('公告服務尚未就緒');
+            return window.QALaunchCelebration.getAnnouncement();
+        },
+        onEnter: () => {
+            if (!isCurrentGameEntry(entry)) return;
+            entry.requested = true;
+            if (!entry.ready) {
+                removeGameTitle(entry);
+                const gate = document.getElementById('game-startup-gate');
+                if (gate) gate.style.display = 'block';
+            }
+            entry.resolve(true);
+        }
+    });
+    return entry;
+}
 
 function ensureGameStartupGateStyle() {
     if (document.getElementById('game-startup-gate-style')) return;
@@ -903,6 +945,7 @@ function ensureGameStartupGateStyle() {
             overflow:hidden;pointer-events:none;opacity:1;visibility:visible;
             contain:layout paint
         }
+        #startup-cloud-curtain.is-covering-arrival{z-index:43000}
         #startup-cloud-curtain .startup-cloud-half{
             position:absolute;inset:0;width:100vw;height:100dvh;
             display:block;overflow:hidden;z-index:2;
@@ -1052,7 +1095,7 @@ function ensureGameStartupGate() {
 
 function showGameStartupGate(message = '正在載入全部功能腳本…') {
     const gate = ensureGameStartupGate();
-    gate.style.display = 'block';
+    gate.style.display = gameTitleEntry?.screen ? 'none' : 'block';
     gate.classList.remove('is-error');
     const text = gate.querySelector('#game-startup-gate-text');
     if (text) text.textContent = message;
@@ -1196,7 +1239,7 @@ function ensureStartupCloudCurtain() {
 
 let startupCloudTransitionPromise = Promise.resolve();
 
-function playStartupCloudCurtain(onClosed, { isCurrent = () => true, blockInput = false, holdMs = 180 } = {}) {
+function playStartupCloudCurtain(onClosed, { isCurrent = () => true, blockInput = false, holdMs = 180, coverArrival = false } = {}) {
     // Startup and subsequent navigation share one curtain and one motion.
     // Queue requests so an opening curtain cannot be reset by another caller.
     const transition = startupCloudTransitionPromise.then(async () => {
@@ -1210,7 +1253,7 @@ function playStartupCloudCurtain(onClosed, { isCurrent = () => true, blockInput 
                 curtain.style.pointerEvents = 'auto';
                 document.body.classList.add('training-cloud-navigating');
             }
-            curtain.className = '';
+            curtain.className = coverArrival ? 'is-covering-arrival' : '';
             await nextStartupFrame();
             curtain.classList.add('is-closing');
             if (reducedMotion) await waitStartupTransition(20);
@@ -1245,6 +1288,7 @@ function playStartupCloudCurtain(onClosed, { isCurrent = () => true, blockInput 
 window.playStartupCloudCurtain = playStartupCloudCurtain;
 
 async function enterHomeWithStartupCloudCurtain() {
+    const entry = gameTitleEntry;
     // The early head preloader has a bounded deadline. The normal startup
     // curtain covers first-screen decoding without blocking login indefinitely.
     await window.QAHomeEntryArt?.ready;
@@ -1256,12 +1300,15 @@ async function enterHomeWithStartupCloudCurtain() {
         catch(_){/* Scene art cannot prevent login. */}
         finally{clearTimeout(sceneTimer);}
     }
-    await playStartupCloudCurtain(() => {
+    const entered = await playStartupCloudCurtain(() => {
+        removeGameTitle(entry);
         document.getElementById('bottom-nav')?.classList.remove('hidden');
         switchToPage('page-home');
         hideGameStartupGate();
-    });
-    window.dispatchEvent(new CustomEvent('xiuxian:startup-cloud-transition-completed'));
+    }, { isCurrent: () => isCurrentGameEntry(entry) });
+    if (entered && isCurrentGameEntry(entry)) {
+        window.dispatchEvent(new CustomEvent('xiuxian:startup-cloud-transition-completed'));
+    }
 }
 
 async function waitForVerifiedPlayerMigration(user) {
@@ -1334,12 +1381,22 @@ async function waitForAllGameScripts() {
         if (Date.now() > deadline) throw new Error('啟動器尚未就緒');
         await new Promise((resolve) => setTimeout(resolve, 25));
     }
-    return window.waitForXiuxianFeatures();
+    let timer;
+    try {
+        return await Promise.race([
+            window.waitForXiuxianFeatures(),
+            new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error('功能腳本載入逾時')), 90000);
+            })
+        ]);
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 window.addEventListener('xiuxian:feature-load-progress', (event) => {
     const detail = event.detail || {};
-    if (!detail.total) return;
+    if (!detail.total || !document.getElementById('game-startup-gate')) return;
     const loaded = Math.min(Number(detail.loaded) || 0, Number(detail.total) || 0);
     const text = document.getElementById('game-startup-gate-text');
     if (text) text.textContent = loaded >= detail.total
@@ -1425,6 +1482,8 @@ onAuthStateChanged(auth, async (user) => {
             userInfoEl.innerHTML = `<i class="fa-solid fa-user-astronaut"></i> ${escapeHtml(user.displayName || '玩家')}`;
         }
 
+        window.__xiuxianMigrationApproved = false;
+        const entry = beginGameTitleEntry(user);
         showGameStartupGate('正在載入玩家資料…');
         window.handleFirstVisitAuthPending?.(user);
         syncAccountBindingUI(user);
@@ -1444,9 +1503,9 @@ onAuthStateChanged(auth, async (user) => {
             } catch (error) {
                 console.warn('[Retired market returns]', error.name);
             }
-            if (auth.currentUser?.uid !== user.uid) return;
+            if (!isCurrentGameEntry(entry)) return;
             const docSnap = await getDoc(userRef);
-            if (auth.currentUser?.uid !== user.uid) return;
+            if (!isCurrentGameEntry(entry)) return;
             
             if (docSnap.exists()) {
                 currentUserData = docSnap.data();
@@ -1478,10 +1537,11 @@ onAuthStateChanged(auth, async (user) => {
                     tx.set(userRef, data);
                     return { created:true, data };
                 });
-                if (auth.currentUser?.uid !== user.uid) return;
+                if (!isCurrentGameEntry(entry)) return;
                 currentUserData = initialized.data;
                 if (initialized.created) firstLoginUid = user.uid;
             }
+            if (!isCurrentGameEntry(entry)) return;
             if (!user.isAnonymous) pendingGuestProgress = null;
 
             // Reuse the trusted per-player BD/C completion marker after the first successful setup.
@@ -1491,11 +1551,12 @@ onAuthStateChanged(auth, async (user) => {
             try {
                 await waitForVerifiedPlayerMigration(user);
             } catch (error) {
+                if (!isCurrentGameEntry(entry)) return;
                 console.error('[Startup migration]', error);
                 showGameStartupFailure(error.message || '資料準備未完成，請重新整理後再試。');
                 return;
             }
-            if (auth.currentUser?.uid !== user.uid) return;
+            if (!isCurrentGameEntry(entry)) return;
             window.__xiuxianMigrationApproved = true;
             // 玩家一完成身分／資料驗證就開始常駐接收鬥法與團本邀請；
             // 若功能模組尚未載入，邀請先暫存在 pendingIncomingInvites。
@@ -1510,10 +1571,12 @@ onAuthStateChanged(auth, async (user) => {
             try {
                 featureGateResult = await waitForAllGameScripts();
             } catch (error) {
+                if (!isCurrentGameEntry(entry)) return;
                 console.error('[Startup gate]', error);
-                showGameStartupFailure('功能腳本啟動器沒有就緒，請重新整理後再試。');
+                showGameStartupFailure('功能腳本尚未載入完成，請重新整理後再試。');
                 return;
             }
+            if (!isCurrentGameEntry(entry)) return;
             if (!featureGateResult?.ok) {
                 const count = featureGateResult?.failures?.length || 0;
                 const modules = (featureGateResult?.failures || []).map(path => path.split('/').pop()).join('、');
@@ -1521,8 +1584,9 @@ onAuthStateChanged(auth, async (user) => {
                 return;
             }
 
-            // 所有腳本都已成功載入，現在才正式啟動其餘監聽與遊戲介面。
-            if (auth.currentUser?.uid !== user.uid) return;
+            // 預載完成不會自動跳過標題頁。玩家確認進入後才接棒遊戲介面。
+            entry.ready = true;
+            if (!await entry.permission || !isCurrentGameEntry(entry)) return;
             checkSoloQuestionStock();
             startPresenceSystem();
             refreshInvitationListener();
@@ -1545,23 +1609,40 @@ onAuthStateChanged(auth, async (user) => {
             if ((user.isAnonymous && !arrival?.completed && new URLSearchParams(location.search).get('qa') !== '1') ||
                 arrival?.joining || firstLoginUid === user.uid && !user.isAnonymous ||
                 arrival?.stage === 'gender') {
-                hideGameStartupGate();
-                const handled = await window.handleFirstVisitReady?.(user, currentUserData, firstLoginUid === user.uid);
-                if (!handled) await enterHomeWithStartupCloudCurtain();
+                let handled;
+                const revealArrival = async () => {
+                    removeGameTitle(entry);
+                    hideGameStartupGate();
+                    handled = await window.handleFirstVisitReady?.(user, currentUserData, firstLoginUid === user.uid);
+                };
+                if (entry.screen) {
+                    await playStartupCloudCurtain(revealArrival, { isCurrent: () => isCurrentGameEntry(entry), coverArrival: true });
+                } else {
+                    await revealArrival();
+                }
+                if (!handled && isCurrentGameEntry(entry)) await enterHomeWithStartupCloudCurtain();
             } else {
                 // 個人資料完成後：雲海由左右合攏，宗門在遮幕後就位，再向兩側打開。
                 await enterHomeWithStartupCloudCurtain();
+                if (!isCurrentGameEntry(entry)) return;
                 await window.handleFirstVisitReady?.(user, currentUserData, firstLoginUid === user.uid);
                 syncSoloQuestionCache();
                 fillBuffer();
             }
 
-        } catch (error) { 
-            console.error("Login Data Error:", error); 
-            alert("資料載入失敗，請檢查網路"); 
+        } catch (error) {
+            if (!isCurrentGameEntry(entry)) return;
+            console.error('Login Data Error:', error);
+            entry.ready = false;
+            if (entry.requested) removeGameTitle(entry);
+            showGameStartupGate('資料載入失敗');
+            showGameStartupFailure('資料載入失敗，請確認網路連線後再試。');
         }
     } else {
         // 👋 登出狀態
+        removeGameTitle(gameTitleEntry);
+        gameTitleEntry?.resolve(false);
+        gameTitleEntry = null;
         linkedGoogleIdentity = null;
         syncAccountBindingUI(null);
         window.__xiuxianMigrationApproved = false;
@@ -5297,6 +5378,7 @@ async function invitationServerRequest(path, body = {}, signal = undefined) {
 }
 
 function inviteHandlerReady(invite) {
+    if (gameTitleEntry?.screen) return false;
     if (Number(invite?.dungeonVersion) > 0) return true;
     if (Number(invite?.raidVersion) > 0) return typeof window.joinRaidRoomInvite === 'function';
     if (Number(invite?.modeVersion) > 0) return typeof window.joinBattleRoomV2 === 'function';
