@@ -332,6 +332,7 @@ class D1Store {
   _notify(paths){
     const documents=paths&&new Set(paths),collections=paths&&new Set(paths.map(path=>path.split('/').slice(0,-1).join('/')));
     this.publicCache.invalidate(collections);
+    if(this.role==='A'&&(!collections||collections.has('launchCelebrationPlayers')||collections.has('launchCelebrationTotals')))require('./launch-celebration-store.cjs').invalidateDisplay(this,collections);
     for(const w of this.watchers.values()){
       if(paths&&!(w.ref instanceof Query?collections.has(w.ref.path):documents.has(w.ref.path)))continue;
       clearTimeout(w.timer);void w.tick();
