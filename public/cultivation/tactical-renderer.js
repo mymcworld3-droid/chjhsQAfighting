@@ -586,6 +586,41 @@ export class TacticalRenderer{
   }
   // Full replacement painters for the nine exclusive skills. The committed
   // animation provides direction, timing, displacement, and legal geometry.
+  // A luminous comet nucleus rather than the original purple gravity well.
+  // Shared by the summon animation and the persistent battlefield object.
+  drawQingyunCore(c,a,size,phase,{alpha=1,scale=1,reduced=false}={}){
+    const r=size*.25*scale,spin=reduced?0:phase;
+    if(!Number.isFinite(r)||r<=0)return;
+    c.save();try{
+      c.translate(a.x,a.y);c.lineCap='round';
+      const aura=c.createRadialGradient(0,0,0,0,0,r*2.5);
+      aura.addColorStop(0,'#f8fdff');aura.addColorStop(.24,'#9eeaff');aura.addColorStop(.52,'#357dd780');aura.addColorStop(1,'#1f54b000');
+      c.globalAlpha=alpha*.88;c.fillStyle=aura;c.beginPath();c.arc(0,0,r*2.5,0,Math.PI*2);c.fill();
+      const body=c.createRadialGradient(-r*.28,-r*.34,r*.04,0,0,r);
+      body.addColorStop(0,'#ffffff');body.addColorStop(.25,'#c0f4ff');body.addColorStop(.62,'#398bd4');body.addColorStop(1,'#152a65');
+      c.globalAlpha=alpha;c.fillStyle=body;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();
+      // Inclined orbit bands, front and back separated by depth.
+      for(let j=0;j<3;j++){
+        const rot=[-.53,.48,-.12][j],angle=spin*(j%2?-1:1)+j*2.1;
+        c.globalAlpha=alpha*(j===0?.83:.48);c.strokeStyle=j===1?'#f5d99b':'#a8eaff';c.lineWidth=Math.max(1,size*(j===0?.035:.017));
+        c.beginPath();c.ellipse(0,0,r*(1.9+j*.26),r*(.55+j*.17),rot,angle,angle+Math.PI*1.65);c.stroke();
+      }
+      for(let i=0;i<(reduced?3:9);i++){
+        const t=spin*1.4+i*2.39996,rr=r*(1.42+i%3*.3),x=Math.cos(t)*rr,y=Math.sin(t)*rr*.57;
+        const dx=-Math.sin(t)*r*.58,dy=Math.cos(t)*r*.34;
+        c.globalAlpha=alpha*.65;c.strokeStyle=i%3?'#7bd7ff':'#f7d99b';c.lineWidth=Math.max(1,size*.024);
+        c.beginPath();c.moveTo(x-dx,y-dy);c.quadraticCurveTo(x-dx*.4,y-dy*.7,x,y);c.stroke();
+        c.globalAlpha=alpha;c.fillStyle='#f8fdff';c.beginPath();c.arc(x,y,Math.max(.8,r*.075),0,Math.PI*2);c.fill();
+      }
+      c.globalAlpha=alpha*.9;c.strokeStyle='#ffffff';c.lineWidth=Math.max(1,size*.018);
+      c.beginPath();c.moveTo(-r*.31,-r*.25);c.lineTo(r*.31,-r*.25);c.moveTo(0,-r*.62);c.lineTo(0,r*.12);c.stroke();
+    }finally{c.restore();}
+  }
+  isQingyunCore(object){
+    if(object?.type!=='core'||object.ownerUid!==this.uid||object.sourceSkillId!=='bow-star-side')return false;
+    if(Object.hasOwn(this,'practiceSkin'))return this.practiceSkin==='bow';
+    return globalThis.QALaunchPreviewSkin==='bow'||!!globalThis.QALaunchCelebration?.skinColor('bow-star-side');
+  }
   drawQingyunTheme(scene,p,above,kind,view){
     const ids={sword:['wind-slash','wind-step','wind-thousand'],totem:['rock-fist','rock-quake','rock-break'],bow:['bow-star-pull','bow-star-side','bow-star-core']};
     if(scene.kind!=='cast'||!ids[kind]?.includes(scene.skill)||!Number.isFinite(p))return false;
@@ -661,6 +696,43 @@ export class TacticalRenderer{
       poly([offset(a,u,-d*.65,-d*.32),offset(a,u,d*.5,-d*.32),offset(a,u,d*.7,-d*.04),offset(a,u,-d*.5,-d*.04)],light,white,alpha*.92);
       stroke([offset(a,u,-d*.36,-d*.28),offset(a,u,-d*.12,-d*.14),offset(a,u,d*.15,-d*.28),offset(a,u,d*.37,-d*.14)],white,.025,alpha);
     };
+    // Continuously deforming calligraphic ribbons, shock fronts and star
+    // trails are anchored to the skill's actual trajectory, not board tiles.
+    const flow=(a,z,q,alpha,width=.32,turns=2)=>{
+      if(alpha<=0)return;
+      const u=axis(a,z),length=Math.hypot(z.x-a.x,z.y-a.y)/s;
+      if(length<.03)return;
+      const n=compact?10:24;
+      for(let j=0;j<(compact?2:4);j++){
+        const pts=[];
+        for(let i=0;i<=n;i++){
+          const k=i/n,travel=Math.min(1,q+.03),w=Math.sin(Math.PI*k)*width*(.65+j*.22);
+          pts.push(offset(mix(a,z,k*travel),u,0,Math.sin(k*Math.PI*turns-q*7+j*1.5)*w));
+        }
+        stroke(pts,j===0?white:j===3?gold:light,j===0?.026:.018,alpha*(j===0?.86:.52));
+      }
+    };
+    const burst=(a,b,alpha,extent=1)=>{
+      if(alpha<=0)return;
+      const radius=(.1+b*extent)*s,n=compact?6:16;
+      for(let i=0;i<n;i++){
+        const angle=i*2.39996,dir={x:Math.cos(angle),y:Math.sin(angle)};
+        const tip={x:a.x+dir.x*radius*(.75+i%4*.16),y:a.y+dir.y*radius*(.65+i%4*.16)};
+        const tail=mix(a,tip,.48+b*.25);
+        stroke([tail,tip],i%4===0?gold:light,.02+(i%3)*.008,alpha*.83);
+        if(kind==='bow'&&i%3===0)star(tip,.045,alpha);
+      }
+    };
+    const vortex=(a,b,alpha,extent=.8)=>{
+      for(let j=0;j<(compact?2:4);j++){
+        const pts=[],n=compact?12:28;
+        for(let i=0;i<=n;i++){
+          const k=i/n,angle=k*Math.PI*1.65+b*3+j*1.57,rr=extent*(.15+.85*k)*(.4+b*.6);
+          pts.push({x:a.x+Math.cos(angle)*rr*s,y:a.y+Math.sin(angle)*rr*s*.58});
+        }
+        stroke(pts,j%2?light:white,.025+j*.007,alpha*(.85-j*.14));
+      }
+    };
     c.save();
     try{
       c.lineCap='round';c.lineJoin='round';
@@ -681,22 +753,34 @@ export class TacticalRenderer{
         if(scene.skill==='wind-slash'){
           const head=mix(a,end,q);
           if(!above){ribbon(a,head,.30,energy*.46,.08);if(hit)ellipse(end,.48+b*.30,.18+b*.12,light,fade*.6,.035);}
-          else{crescent(head,attackAxis,.58,.46,energy);for(let i=1;i<=(compact?1:3);i++){const tail=mix(a,end,Math.max(0,q-i*.12));crescent(tail,attackAxis,.49-i*.045,.34,fade*(.42-i*.09));}ribbon(mix(a,end,Math.max(0,q-.65)),head,.18,fade*.76,.14);if(hit)glow(end,.45+b*.3,fade*.62);}
+          else{crescent(head,attackAxis,.58,.46,energy);for(let i=1;i<=(compact?1:3);i++){const tail=mix(a,end,Math.max(0,q-i*.12));crescent(tail,attackAxis,.49-i*.045,.34,fade*(.42-i*.09));}ribbon(mix(a,end,Math.max(0,q-.65)),head,.18,fade*.76,.14);flow(a,end,q,energy*.85,.46,2.7);if(hit){glow(end,.55+b*.3,fade*.75);vortex(end,b,fade,1.1);burst(end,b,fade,.8);}}
         }else if(scene.skill==='wind-step'){
           const sweep=timeline?energy:Math.max(0,1-Math.abs(p-(p<.5?.30:.68))/.19);
-          if(!above){ribbon(a,at,.29,energy*.52,.08);}
-          else{crescent(at,u,1.48,.78,sweep);crescent(offset(at,u,-.19,0),u,1.37,.48,sweep*.54);ribbon(a,at,.12,energy*.55,-.09);}
+          if(!above){ribbon(a,at,.34,energy*.52,.08);flow(a,at,q,energy*.9,.52,2.5);}
+          else{
+            // Sweep rotates and expands, instead of translating a rigid icon.
+            const angle=Math.atan2(u.y,u.x)+(q-.5)*.8,dir={x:Math.cos(angle),y:Math.sin(angle)};
+            crescent(at,dir,1.48*(.6+.4*q),.96,sweep);
+            crescent(offset(at,dir,-.24,0),dir,1.37,.48,sweep*.54);
+            vortex(at,q,sweep*.72,1.45);ribbon(a,at,.14,energy*.55,-.09);
+            if(hit)burst(at,b,sweep*.72,1.25);
+          }
         }else if(scene.skill==='wind-thousand'){
           const tip=mix(a,end,q);
           if(!above){ribbon(a,tip,.46,energy*.55);if(hit)ribbon(a,end,.31,fade*.45);}
           else{ribbon(a,tip,.27,energy);ribbon(a,tip,.09,energy*.88);
             const tipU=attackAxis;poly([offset(tip,tipU,-1.48,-.12),offset(tip,tipU,-.28,-.24),tip,offset(tip,tipU,-.28,.24),offset(tip,tipU,-1.48,.12)],light,white,energy*.9);
             stroke([offset(tip,tipU,-1.42,-.35),offset(tip,tipU,-1.42,.35)],gold,.055,energy);
-            if(hit)ellipse(end,.28+b*.65,.16+b*.36,white,fade*.72,.04);}
+            flow(a,end,q,energy,.48,4);
+            if(hit){ellipse(end,.28+b*.65,.16+b*.36,white,fade*.72,.04);vortex(end,b,fade,1.3);burst(end,b,fade,1.2);}}
         }else if(scene.skill==='rock-fist'){
           const head=mix(a,end,q);
           if(!above){ribbon(a,head,.28,energy*.42);}
-          else{jadeSeal(head,attackAxis,.40,energy);if(hit){glow(end,.58+b*.25,fade*.62);shards(end,attackAxis,b,fade,8);}}
+          else{
+            const press=hit?1+.25*Math.sin(b*Math.PI):.35+.65*q;
+            jadeSeal(head,attackAxis,.54*press,energy);
+            for(let i=0;i<3;i++)ellipse(offset(head,attackAxis,-i*.19,0),.11+.13*q,.23+i*.09,gold,energy*(.65-i*.14),.028,Math.atan2(attackAxis.y,attackAxis.x));
+            if(hit){glow(end,.68+b*.35,fade*.85);shards(end,attackAxis,b,fade,14);burst(end,b,fade,1.0);}}
         }else if(scene.skill==='rock-quake'||scene.skill==='rock-break'){
           const smash=scene.skill==='rock-quake'?at:aim;
           if(!above){if(scene.skill==='rock-quake')ribbon(a,smash,.30,energy*.55);
@@ -705,21 +789,31 @@ export class TacticalRenderer{
               stroke([offset(smash,u,0,-1.35),offset(smash,u,.30,-.40),offset(smash,u,.73,0),offset(smash,u,.30,.40),offset(smash,u,0,1.35)],light,.05,fade*.78);
             }finally{c.restore();}}
           }else{const head=scene.skill==='rock-quake'?mix(a,smash,q):mix(a,smash,q);
-            jadeSeal(offset(head,u,0,-.30*(1-q)),u,scene.skill==='rock-quake'?.62:.76,energy);
-            if(hit){glow(smash,.85+b*.35,fade*.68);shards(smash,u,b,fade,12);}}
+            const drop=(1-q)**2*1.3;
+            const elevated={x:head.x,y:head.y-s*drop};
+            jadeSeal(elevated,u,(scene.skill==='rock-quake'?.74:.93)*(.45+.55*q),energy);
+            if(!hit){for(let i=0;i<3;i++)stroke([offset(elevated,u,0,(i-1)*.22),offset(smash,u,0,(i-1)*.32)],light,.025,energy*.45);}
+            if(hit){glow(smash,1.02+b*.35,fade*.82);shards(smash,u,b,fade,18);burst(smash,b,fade,1.45);
+              for(let i=0;i<3;i++)ellipse(smash,.3+b*(.7+i*.18),.18+b*(.4+i*.10),i===1?gold:light,fade*(.7-i*.16),.045,Math.atan2(u.y,u.x));}}
         }else if(scene.skill==='bow-star-pull'){
           // Each authored arrow is independent; blocked arrows have no ray.
           if(!seg.rays?.length)continue;
           if(!above){ribbon(a,mix(a,end,q),.22,energy*.42);}
-          else if(!hit){comet(a,end,q,energy,.19);}
-          else{glow(end,.52+b*.38,fade*.68);star(end,.23*(1-b),fade);
+          else if(!hit){comet(a,end,q,energy,.24);flow(a,end,q,energy*.9,.34,3.3);
+            const head=mix(a,end,q);for(let i=0;i<(compact?2:6);i++){const k=Math.max(0,q-i*.07),tail=mix(a,end,k),d=Math.sin(i*2.4+q*8)*.18;star(offset(tail,attackAxis,0,d),.035+i*.004,energy*(.8-i*.08));}
+          }
+          else{glow(end,.72+b*.45,fade*.88);star(end,.38*(1-b),fade);burst(end,b,fade,1.1);vortex(end,b,fade*.72,.76);
             for(const m of (seg.moves||[]).slice(0,8)){if(m.path?.length<2)continue;const A=center(m.path[0]),B=center(m.path.at(-1));ribbon(mix(A,B,b),B,.10,fade*.72);}}
         }else if(scene.skill==='bow-star-side'){
           // Core birth and subsequent gravitational pulls have the same
           // celestial body, centered on the actual core, not the caster.
           const core=aim,spin=compact?0:q*2.2+b*2.4;
-          if(!above){glow(core,.75,energy*.44);ellipse(core,.43+.25*(1-q),.20+.12*(1-q),light,energy*.8,.045,spin);ellipse(core,.66,.27,gold,energy*.62,.022,-spin*.6);}
-          else{glow(core,.37,energy);star(core,.12,energy);
+          if(!above){
+            this.drawQingyunCore(c,core,s,spin,{scale:.4+.6*q,alpha:hit?1:Math.min(1,.4+q),reduced:compact});
+            vortex(core,1-q,energy,2.1);
+            if(hit)ellipse(core,.30+b*.95,.30+b*.95,light,fade*.8,.045);
+          }
+          else{glow(core,.37,energy);star(core,.16,energy);if(hit)burst(core,b,fade,1.3);
             for(let i=0;i<(compact?2:5);i++){const ang=i*tau/5+spin,orb={x:core.x+Math.cos(ang)*s*.53,y:core.y+Math.sin(ang)*s*.26};comet(offset(orb,{x:-Math.sin(ang),y:Math.cos(ang)},-.35,0),orb,1,energy*.7,.07);}
             if(hit)for(const m of (seg.moves||[]).slice(0,8)){if(m.path?.length<2)continue;const A=center(m.path[0]),B=center(m.path.at(-1));comet(A,B,b,fade*.84,.09);}}
         }else if(scene.skill==='bow-star-core'){
@@ -730,9 +824,14 @@ export class TacticalRenderer{
               const reach=Math.max(0,...cells.map(z=>(z.x-start.x)*dir.x+(z.y-start.y)*dir.y));if(!reach)continue;
               const tip=offset(a,dir,reach*q,0);
               if(!above){ribbon(a,tip,1.22,energy*.62);ribbon(a,tip,.63,energy*.55);}
-              else{for(const y of [-.90,0,.90])comet(offset(a,dir,0,y),offset(a,dir,reach,y),q,energy,y===0?.25:.13);crescent(tip,dir,1.43,.52,energy);}
+              else{
+                for(const y of [-.90,0,.90])comet(offset(a,dir,0,y*(.4+.6*q)),offset(a,dir,reach,y),q,energy,y===0?.32:.17);
+                flow(a,offset(a,dir,reach,0),q,energy,1.05,3.6);
+                crescent(tip,dir,1.43,.72,energy);
+                if(hit)burst(tip,b,fade*.75,.85);
+              }
             }
-            if(above){glow(a,.82,energy*.8);star(a,.28,energy);}
+            if(above){glow(a,1.05,energy*.9);star(a,.38,energy);vortex(a,q,energy,1.5);}
           }finally{c.restore();}
         }
       }
@@ -1318,7 +1417,7 @@ export class TacticalRenderer{
     for(const crater of craters)W?.drawMeteorCrater?.(c,crater,{ox,oy,cell,width:s.width,height:s.height});
     for(const scar of timeScars)W?.drawTimeScars?.(c,scar,{ox,oy,cell,width:s.width,height:s.height});
     globalThis.QABowEffects?.drawZones(c,s.bowState,actors,{ox,oy,cell,width:s.width,height:s.height},now,reduced);
-    globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,coreEffects:W?.coreEffectTiles?.(activeScenes)||[],blocked:p=>R.blocked(s,p),summoningOwners:activeScenes.filter(q=>q.skill==='mirror-summon').map(q=>q.actor),timeBirths:activeScenes.flatMap(scene=>scene.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...(q.timeBirthAt||q.origin)}))||[])});
+    globalThis.QAWeaponEffects?.drawObjects(c,s.weaponObjects,actors,{ox,oy,cell,width:s.width,height:s.height},now,{reduced,coreEffects:W?.coreEffectTiles?.(activeScenes)||[],drawCore:(o,a)=>{if(!this.isQingyunCore(o))return false;try{this.drawQingyunCore(c,a,cell,now/480,{alpha:o.remainingTriggers===0?.65:1,reduced});return true;}catch(error){console.error('Qingyun core fallback:',error);return false;}},blocked:p=>R.blocked(s,p),summoningOwners:activeScenes.filter(q=>q.skill==='mirror-summon').map(q=>q.actor),timeBirths:activeScenes.flatMap(scene=>scene.weaponTimeline?.segments.filter(q=>q.timeBirth).map(q=>({uid:scene.actor,...(q.timeBirthAt||q.origin)}))||[])});
     if(realtime){for(const q of concurrent)this.drawEffect(q,A.playbackProgress(q,now-q.started),false);}
     else if(scene)this.drawEffect(scene,progress,false);
     // A dedicated guardian altar replaces the old '守' circle in v4 defense.
