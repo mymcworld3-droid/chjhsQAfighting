@@ -1,14 +1,14 @@
 'use strict';
 // Stage 3 isolated candidate. No HTTP route, scheduler or production activation.
 // Checkpoints and counters share one owner/day document, not one extra row per answer.
-// A whole-collection revision fence is deliberately conservative: any source or
-// quality write invalidates an in-progress snapshot. High churn may require retries.
+// Owner/day scope fingerprints include relevant quality flags and source versions.
+// Unrelated writes do not restart the checkpoint; a changed relevant row does.
 const {createHash}=require('node:crypto');
 const {D1Store}=require('./d1-store.cjs');
 const {uidOk,dayOf,shift}=require('./player-engagement.cjs');
 const {fenceRef}=require('./analytics-privacy.cjs');
 const U=require('./d1-usage.cjs');
-const SOURCE='playerAnalyticsEvents',QUALITY='questionQualityQuestions',DEST='learningDaily';
+const SOURCE='playerAnalyticsEvents',DEST='learningDaily';
 const digest=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const hashOk=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const dayOk=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
@@ -52,24 +52,22 @@ async function step(db,uid,day,{now=Date.now(),pageSize=50,enabled=false}={}){
   if(!user.exists||fence.exists||user.data()?.isAdmin===true||user.data()?.isTestAccount===true)return {status:'blocked'};
   const prior=stored.data();
   if(prior&&(prior.uid!==uid||prior.day!==day||prior.schemaVersion!==1))throw Error('Daily checkpoint identity/version mismatch');
-  const query=db.collection(SOURCE).where('uid','==',uid).where('day','==',day).orderBy('__name__').limit(pageSize);
-  // Read source and quality collection revisions inside the transaction;
-  // Transaction.commit CAS checks both against concurrent changes.
-  let page=await tx.get(prior?.cursor?query.startAfter(prior.cursor):query);
-  await tx.get(db.collection(QUALITY).where('confirmed','==',true).limit(1));
-  const sourceVersion=tx.collections.get(SOURCE),qualityVersion=tx.collections.get(QUALITY);
-  if(!Number.isSafeInteger(sourceVersion)||!Number.isSafeInteger(qualityVersion))throw Error('Revision fence unavailable');
-  const same=prior?.sourceVersion===sourceVersion&&prior?.qualityVersion===qualityVersion;
+  const scope=await tx.getLearningDayScope(uid,day),fingerprint=digest(scope);
+  const same=prior?.fingerprint===fingerprint;
   if(same&&prior.status==='complete'){await tx.assertReadVersions();return {status:'unchanged',scanned:prior.scanned};}
-  if(!same&&prior?.cursor)page=await tx.get(query);
+  const start=same?prior.scanned:0;
+  if(!Number.isSafeInteger(start)||start<0||start>scope.length)throw Error('Invalid daily checkpoint');
+  const part=scope.slice(start,start+pageSize);
+  const docs=await Promise.all(part.map(([id])=>tx.get(db.collection(SOURCE).doc(id))));
   const counters=same?structuredClone(prior.counters):empty();
-  const hashes=[...new Set(page.docs.map(d=>d.data()).filter(e=>['verified_answer','verified_submission'].includes(e.type)).map(e=>e.learning?.qualityHash).filter(hashOk))];
-  const quality=await Promise.all(hashes.map(h=>tx.get(db.collection(QUALITY).doc(h))));
-  const flagged=new Set(quality.filter(d=>d.data()?.confirmed===true).map(d=>d.id));
-  for(const d of page.docs){const e=d.data();if(e.uid!==uid||e.day!==day)throw Error('Daily source owner/day mismatch');count(counters,e,flagged.has(e.learning?.qualityHash));}
-  const scanned=(same?prior.scanned:0)+page.size;
-  const status=page.size<pageSize?'complete':'pending',cursor=page.docs.at(-1)?.id||(same?prior.cursor:null)||null;
-  tx.set(target,{schemaVersion:1,uid,day,status,cursor,sourceVersion,qualityVersion,scanned,counters,coverage:'observed-retained-source-only',updatedAt:new Date(now)});
+  for(let i=0;i<docs.length;i++){
+    const d=docs[i],e=d.data(),[id,version,flagged]=part[i];
+    if(!d.exists||d.version!==version)throw Object.assign(Error('Learning source changed'),{code:'aborted'});
+    if(e.uid!==uid||e.day!==day)throw Error('Daily source owner/day mismatch');
+    count(counters,e,flagged===1);
+  }
+  const scanned=start+part.length,status=scanned===scope.length?'complete':'pending',cursor=part.at(-1)?.[0]||(same?prior.cursor:null)||null;
+  tx.set(target,{schemaVersion:1,uid,day,status,cursor,fingerprint,scanned,counters,coverage:'observed-retained-source-only',updatedAt:new Date(now)});
   return {status,scanned,restarted:!!prior&&!same};
  }));
 }
