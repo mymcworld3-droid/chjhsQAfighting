@@ -12,7 +12,8 @@
   const moveFor=id=>manuals()?.BY_SKILL?.[id]?.moveId||id;
   const heavyMoves=new Set(['rock-fist','rock-quake','rock-break','dragon-guard','tiger-step','tiger-throw','wind-thousand','sky-sever']);
   const hitTime={'wind-slash':.40,'wind-step':.32,'wind-thousand':.45,'flight-summon':.45,
-    'sky-cloud':.25,'sky-sever':.46,'rock-fist':.46,'rock-quake':.32,'rock-break':.40,'tiger-step':.32,'vine-command':.48,'vine-root':.42,'vine-flank':.32};
+    'qingyun-cut-cloud':.40,'qingyun-return-wind':.42,'qingyun-open-sky':.48,'sky-cloud':.25,'sky-sever':.46,'rock-fist':.46,'rock-quake':.32,'rock-break':.40,'tiger-step':.32,'vine-command':.48,'vine-root':.42,'vine-flank':.32};
+  const founderDuration={'qingyun-cut-cloud':550,'qingyun-return-wind':650,'qingyun-open-sky':950};
   const vineDuration={'vine-command':560,'vine-root':460,'vine-flank':360};
   const quickSwordCast=move=>move==='sky-cloud'||move==='sky-sever';
   const throwProgress=(scene,p)=>clamp((p-.25)/(scene.impactStart-.25));
@@ -57,6 +58,7 @@
       if(['dash','rush','push'].includes(scene.style))return 300;
       return Math.min(800,180+Math.max(...scene.moves.map(m=>m.path.length-1))*105);
     }
+    if(scene.kind==='cast'&&founderDuration[scene.skill])return founderDuration[scene.skill];
     if(scene.kind==='cast'&&vineDuration[scene.skill])return vineDuration[scene.skill];
     if(scene.kind==='cast'&&scene.style==='wild-charge')return 260;
     if(scene.kind==='cast'&&scene.style==='wild-charge-wall')return 300;
@@ -176,7 +178,7 @@
       if(!hits.size)continue;
       const separateHits=strikeImpacts.some(beat=>beat.length),move=moveFor(cast.skill);
       Object.assign(cast,{parallelImpact:true,impactStart:cast.impactStart??hitTime[move]??(cast.skill==='peak-sword-rain'?.65:.4),
-        numbers,reflections,after:scenes[j-1].after,duration:cast.throwImpact?cast.duration:flyingSwordPose(cast,0)?swordFlightDuration(cast):quickSwordCast(move)?500:cast.skill==='wild-echo'?340:cast.skill==='wild-shock'?460:cast.skill==='wild-charge-wall'?360:vineDuration[cast.skill]|| (separateHits?740:600),
+        numbers,reflections,after:scenes[j-1].after,duration:cast.throwImpact?cast.duration:flyingSwordPose(cast,0)?swordFlightDuration(cast):quickSwordCast(move)?500:cast.skill==='wild-echo'?340:cast.skill==='wild-shock'?460:cast.skill==='wild-charge-wall'?360:founderDuration[cast.skill]||vineDuration[cast.skill]|| (separateHits?740:600),
         ...(separateHits?{strikeImpacts}:{})});
       scenes.splice(i+1,j-i-1);
     }
