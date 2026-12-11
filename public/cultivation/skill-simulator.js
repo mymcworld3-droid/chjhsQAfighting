@@ -2,7 +2,7 @@ import './bow-weapon-catalog.js';
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {skillArt,bookArt} from './manual-art.js';
 import './tactical-rules.js?v=20261206-stage5-near-death-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261211-separate-skin-options';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261211-qingyun-theme-v2';
 import './launch-weapon-skins.js';
 
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
