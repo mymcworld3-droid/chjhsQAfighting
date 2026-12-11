@@ -2,7 +2,7 @@ import './bow-weapon-catalog.js';
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {skillArt,bookArt} from './manual-art.js';
 import './tactical-rules.js?v=20261206-stage5-near-death-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261211-qingyun-theme-v3';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261211-qingyun-theme-v4';
 import './launch-weapon-skins.js';
 
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
@@ -147,7 +147,7 @@ function demoBattle(){
   const board={width:battle.width,height:battle.height,blocked:p=>R.blocked(battle,p)};
   const add=(type,position)=>{
     battle.weaponObjects=globalThis.QAWeaponObjects.add(battle.weaponObjects,{
-      type,position,board,ownerUid:uid,generatedAt:0,occupied:p=>!!R.at(battle,p)});
+      type,position,board,ownerUid:uid,generatedAt:0,...(type==='core'&&chosen.kind==='crosswave'?{sourceSkillId:'bow-star-side'}:{}),occupied:p=>!!R.at(battle,p)});
   };
   if(['weave-thread','weave-domain'].includes(chosen.kind)){
     add('mark',{x:4,y:2});add('mark',{x:7,y:5});add('mark',{x:5,y:6});
