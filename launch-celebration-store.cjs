@@ -7,6 +7,11 @@ const Manuals = require('./public/cultivation/manual-rules.js');
 const Quests = require('./public/cultivation/quest-rules.js');
 const Dungeons = require('./public/cultivation/weapon-dungeon-rules.js');
 const { fenceRef } = require('./analytics-privacy.cjs');
+const {PublicReadCache}=require('./d1-public-cache.cjs');
+const displayCaches=new WeakMap();
+function displayCache(db){let c=displayCaches.get(db);if(!c){c=new PublicReadCache({ttlMs:15000,max:2048});displayCaches.set(db,c);}return c;}
+function invalidateDisplay(db,groups){displayCaches.get(db)?.invalidate(groups);}
+function displayShards(db){return displayCache(db).read('totals','launchCelebrationTotals',async()=>Object.fromEntries(await Promise.all(Array.from({length:16},async(_,i)=>[i,(await shardRef(db,i).get()).data()]))));}
 
 const hash = value => createHash('sha256').update(String(value)).digest('hex');
 const SHARDS = 16;
@@ -287,7 +292,8 @@ async function transact(db, uid, action, input, now, env = process.env) {
     const phase = enabled(db, env) ? R.phase(config, now) : 'inactive';
     if (action === 'status' && phase === 'inactive') return { phase, now };
     const isCollection = action === 'collection' || action === 'appearance';
-    const context = await ownerContext(tx, db, uid, { allShards: !isCollection, loadEvidence: !isCollection });
+    const displayStatus=action==='status'&&db.isD1===true&&env.LAUNCH_DISPLAY_CACHE!=='0';
+    const context = await ownerContext(tx, db, uid, { allShards: !isCollection&&!displayStatus, loadEvidence: !isCollection });
     if (!context.user || (context.user.uid && context.user.uid !== uid) || context.blocked) throw R.fail('玩家資料不存在', 404);
     if (!config?.publishedAt && action !== 'collection' && !(context.user.isAdmin===true&&action==='appearance')) throw R.fail('慶典尚未開放',403);
     if (context.user.isAdmin === true && !isCollection) {
@@ -308,6 +314,18 @@ async function transact(db, uid, action, input, now, env = process.env) {
       nativeRoom.actors?.some(actor=>actor.uid===uid&&!actor.bot)&&
       (nativeRoom.launchDungeon.permanent?phase==='ended':phase==='earning')
       ? {stage:nativeRoom.launchDungeon.stage,permanent:nativeRoom.launchDungeon.permanent,realm:nativeRoom.weaponDungeon?.realm||null}:null;
+    if(displayStatus){
+      // Community qualification and grants ALWAYS use authoritative transaction
+      // reads. Only players below the contribution threshold can see cached
+      // display totals. Own shard remains authoritative for any settlement.
+      const own=parseInt(hash(uid)[0],16);
+      if(contributed(state)>=20){
+        const fresh=await Promise.all(Array.from({length:SHARDS},(_,i)=>i).filter(i=>i!==own).map(async i=>[i,await read(tx,shardRef(db,i))]));
+        Object.assign(context.shards,Object.fromEntries(fresh));
+      }else{
+        context.shards={...await displayShards(db),...context.shards};
+      }
+    }
     const before = JSON.stringify(state);
     const details = settleStatus(state, context, config, phase, now);
     let redeemed = null, balances = null;
@@ -421,4 +439,4 @@ async function settleNativeTrial(tx,db,uid,room,now){
   return {cleared,seals,weaponGranted,permanent:meta.permanent,stage:meta.stage};
 }
 
-module.exports = { adminRedeem, nativeTrialAccess, settleNativeTrial, SHARDS, enabled, configRef, playerRef, shardRef, rosterRef, auditRef, earnedRealm, active, prepareActivity, prepareMilestones, transact, erase, preview };
+module.exports = { displayCache,invalidateDisplay,adminRedeem, nativeTrialAccess, settleNativeTrial, SHARDS, enabled, configRef, playerRef, shardRef, rosterRef, auditRef, earnedRealm, active, prepareActivity, prepareMilestones, transact, erase, preview };
