@@ -113,10 +113,13 @@ async function main(){
       await center.locator('.launch-overview').waitFor({timeout:30000});
       assert.ok(await center.evaluate((el,hero)=>getComputedStyle(el).backgroundImage.includes(hero),hero));
       const lanterns=center.locator('.launch-festival-lantern');
-      assert.equal(await lanterns.count(),3);
-      assert.equal(await lanterns.first().evaluate(el=>getComputedStyle(el).animationName),'festival-lantern');
+      assert.equal(await lanterns.count(),5);
+      assert.equal(await center.locator('.launch-festival-lanterns:not(.launch-lanterns-distant) .launch-festival-lantern').count(),3);
+      assert.equal(await center.locator('.launch-lanterns-distant .launch-festival-lantern').count(),2);
+      assert.ok((await lanterns.evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).animationName))).every(name=>name==='festival-lantern'));
+      assert.ok((await center.locator('.launch-lanterns-distant .launch-festival-lantern').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).animationDuration))).every(duration=>duration==='7s'));
       await page.emulateMedia({reducedMotion:'reduce'});
-      assert.equal(await lanterns.first().evaluate(el=>getComputedStyle(el).animationName),'none');
+      assert.ok((await lanterns.evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).animationName))).every(name=>name==='none'));
       await page.emulateMedia({reducedMotion:'no-preference'});
       assert.equal(await center.locator('.launch-activity-nav button').count(),7);
       assert.equal(await frame.locator('#bottom-nav').isHidden(),true);
