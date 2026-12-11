@@ -746,3 +746,69 @@ body:has(#page-home.active-page) #launch-header-title{display:none!important}
 @media(max-width:520px){#page-launch-celebration .launch-overview>button{grid-template-columns:30px minmax(0,1fr);padding:9px 12px 9px 6px;gap:5px}.launch-card-arrow{right:3px;font-size:15px}.launch-festival-summary>div{padding-inline:2px}}
 @media(max-width:350px){#page-launch-celebration .launch-overview>button{grid-template-columns:45px minmax(0,1fr);min-height:115px}}
 @media(prefers-reduced-motion:reduce){#page-launch-celebration .launch-festival-atmosphere *,#page-launch-celebration .launch-content[data-festival-enter=true],#page-launch-celebration .launch-vein-node.is-next .launch-vein-art::after,#page-launch-trial .launch-trial-guardian::before,#page-launch-shop .launch-treasure-halo::after{animation:none!important}#page-launch-celebration .launch-overview>button,#page-launch-celebration .launch-card-track>i{transition:none!important}}
+
+/* Festival motion V2: atmosphere behind UI, ornament motion only.
+   No transforms on buttons, text, navigation or progress containers. */
+.launch-motion-scene{--motion-ink:#ffe2a1;--motion-glow:#9bdccb;z-index:0}
+.launch-motion-scene[data-motion-theme=login]{--motion-ink:#ffe7a0;--motion-glow:#e4bd7e}
+.launch-motion-scene[data-motion-theme=daily]{--motion-ink:#d8fff0;--motion-glow:#8fd7b2}
+.launch-motion-scene[data-motion-theme=starter]{--motion-ink:#ffe7b2;--motion-glow:#e9ac6d}
+.launch-motion-scene[data-motion-theme=realm]{--motion-ink:#fff1ce;--motion-glow:#a4bff4}
+.launch-motion-scene[data-motion-theme=community]{--motion-ink:#caffdf;--motion-glow:#62e6b1}
+.launch-motion-scene[data-motion-theme=shop]{--motion-ink:#ffdf94;--motion-glow:#c8efad}
+.launch-motion-scene[data-motion-theme=trial]{--motion-ink:#d9eaff;--motion-glow:#8caedf}
+.launch-motion-scene .launch-festival-mote{background:var(--motion-ink);box-shadow:0 0 7px 1px var(--motion-glow);animation-name:festival-spirit-rise}
+.launch-motion-ribbon{position:absolute;left:-45%;top:calc(27% + var(--ribbon-i)*24%);width:150%;height:28%;border-radius:50%;background:radial-gradient(ellipse at 65% 45%,var(--motion-glow),transparent 64%);opacity:.10;animation:festival-cloud-drift 16s var(--ribbon-delay) ease-in-out infinite alternate}
+.launch-motion-array{position:absolute;right:8%;top:50%;width:clamp(76px,23%,220px);aspect-ratio:1;border:1px solid var(--motion-ink);border-radius:50%;opacity:.30;transform:translateY(-50%);background:repeating-conic-gradient(from 0deg,transparent 0deg 22deg,var(--motion-ink) 23deg 24deg,transparent 25deg 30deg);mask-image:radial-gradient(transparent 59%,#000 60% 66%,transparent 67%);-webkit-mask-image:radial-gradient(transparent 59%,#000 60% 66%,transparent 67%);animation:festival-array-turn 27s linear infinite}
+.launch-motion-array-inner{right:11%;width:clamp(55px,17%,160px);animation-direction:reverse;animation-duration:19s;opacity:.23}
+.launch-lanterns-distant{right:23%;top:-12px;opacity:.55;transform:scale(.72);transform-origin:top right}
+.launch-lanterns-distant .launch-festival-lantern{animation-duration:7s}
+@keyframes festival-cloud-drift{0%{transform:translate3d(-5%,0,0) scaleY(.65);opacity:.09}100%{transform:translate3d(24%,-15%,0) scaleY(1.3);opacity:.27}}
+@keyframes festival-spirit-rise{0%{opacity:0;transform:translate3d(-12px,18px,0) scale(.5)}25%{opacity:.85}75%{opacity:.65}100%{opacity:0;transform:translate3d(20px,-45px,0) scale(.8)}}
+@keyframes festival-array-turn{from{transform:translateY(-50%) rotate(0)}to{transform:translateY(-50%) rotate(360deg)}}
+@keyframes festival-art-hover{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-4px,0)}}
+@keyframes festival-warm-light{0%,100%{opacity:.24}50%{opacity:.78}}
+@keyframes festival-progress-light{from{transform:translateX(-130%)}to{transform:translateX(420%)}}
+@keyframes festival-guardian-breathe{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-3px,0) scale(1.018)}}
+@keyframes festival-image-drift{from{transform:scale(1.015) translate3d(-.35%,0,0)}to{transform:scale(1.045) translate3d(.35%,-.25%,0)}}
+@keyframes festival-trail-flow{0%{transform:translateX(-100%);opacity:0}20%,75%{opacity:.85}100%{transform:translateX(100%);opacity:0}}
+/* Overview and each activity heading. Keep foreground above decorative layers. */
+#page-launch-celebration .launch-section-heading{isolation:isolate;overflow:hidden}
+#page-launch-celebration .launch-section-heading>img,#page-launch-celebration .launch-section-heading>div{position:relative;z-index:1}
+#page-launch-celebration .launch-section-heading>img{animation:festival-art-hover 4.6s ease-in-out infinite}
+#page-launch-celebration .launch-overview>button>img{animation:festival-art-hover 4.5s ease-in-out infinite}
+#page-launch-celebration .launch-overview>button:nth-child(even)>img{animation-delay:-2s}
+#page-launch-celebration .launch-content[data-activity=login] .launch-rows li:has(.launch-earned)::before{animation:festival-art-hover 4.4s ease-in-out infinite}
+#page-launch-celebration .launch-content[data-activity=login] .launch-rows li:nth-child(even)::before{animation-delay:-2.2s}
+#page-launch-celebration :is(.launch-card-track,.launch-vein-track)>i{position:relative;overflow:hidden}
+#page-launch-celebration :is(.launch-card-track,.launch-vein-track)>i::after{content:"";position:absolute;inset:0 auto 0 0;width:30%;background:linear-gradient(90deg,transparent,#fff9ceaa,transparent);pointer-events:none;animation:festival-progress-light 3.6s ease-in-out infinite}
+#page-launch-celebration .launch-hero-kicker>i{animation:festival-warm-light 2.6s ease-in-out infinite}
+#page-launch-celebration .launch-vein-scene>img{animation:festival-image-drift 13s ease-in-out infinite alternate}
+#page-launch-celebration .launch-vein-scene .launch-motion-scene{z-index:1}
+#page-launch-celebration .launch-vein-node:is(.is-awake,.is-next) .launch-vein-art{isolation:isolate;overflow:hidden}
+#page-launch-celebration .launch-vein-node.is-awake .launch-vein-art::before,#page-launch-celebration .launch-vein-node.is-next .launch-vein-art::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,transparent 22%,#b7ffcc55 50%,transparent 75%);animation:festival-trail-flow 5s ease-in-out infinite;pointer-events:none}
+#page-launch-celebration .launch-vein-node.is-awake .launch-vein-art::before{animation-delay:-2s}
+#page-launch-celebration .launch-vein-node.is-awake:not(:last-child)::after{animation:festival-warm-light 3.2s ease-in-out infinite}
+/* Vault: rotating double array, floating treasure and restrained light on rarities. */
+#page-launch-shop .launch-shop-scene{isolation:isolate;overflow:hidden}
+#page-launch-shop .launch-treasure-display .launch-art{animation:festival-art-hover 4.2s ease-in-out infinite}
+#page-launch-shop .launch-treasure-halo::before{content:"";position:absolute;inset:17%;border:1px solid #e6d89790;border-radius:50%;background:repeating-conic-gradient(transparent 0deg 35deg,#e6d89790 36deg 38deg,transparent 39deg 45deg);mask-image:radial-gradient(transparent 57%,#000 58% 66%,transparent 67%);-webkit-mask-image:radial-gradient(transparent 57%,#000 58% 66%,transparent 67%);animation:festival-orbit 21s linear infinite reverse}
+#page-launch-shop .launch-vault-slot[data-shop-state=available]:is([data-kind=skin],[data-kind=frame]) .launch-vault-visual .launch-art{animation:festival-art-hover 5s ease-in-out infinite}
+#page-launch-shop .launch-vault-slot[data-shop-state=available]:is([data-kind=skin],[data-kind=frame]) .launch-vault-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#f4e7b733 50%,transparent 70%);animation:festival-trail-flow 7s ease-in-out infinite;pointer-events:none}
+/* Trial: living guardian and current-stage glow, not moving controls. */
+:is(#page-launch-celebration,#page-launch-trial) .launch-trial-world-poster .launch-motion-scene{z-index:0}
+:is(#page-launch-celebration,#page-launch-trial) .launch-trial-guardian{z-index:1}
+:is(#page-launch-celebration,#page-launch-trial) .launch-trial-world-poster:has(.launch-motion-scene) .launch-trial-guardian img{animation:festival-guardian-breathe 5s ease-in-out infinite}
+:is(#page-launch-celebration,#page-launch-trial) .launch-trial-node.is-current:not(.is-locked) .launch-trial-glyph{animation:festival-glyph-light 3.2s ease-in-out infinite}
+@keyframes festival-glyph-light{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+/* On small displays retain the motion, halve decorative density. */
+@media(max-width:720px),(orientation:portrait){
+ .launch-motion-scene .launch-festival-mote:nth-of-type(n+13),.launch-motion-scene .launch-motion-ribbon:nth-of-type(4),.launch-lanterns-distant{display:none}
+ .launch-motion-scene .launch-festival-mote{box-shadow:0 0 5px var(--motion-glow)}
+}
+@media(prefers-reduced-motion:reduce){
+ .launch-page .launch-motion-scene *,.launch-page .launch-section-heading>img,.launch-page .launch-overview>button>img,.launch-page .launch-content[data-activity=login] .launch-rows li::before,.launch-page :is(.launch-card-track,.launch-vein-track)>i::after,.launch-page .launch-hero-kicker>i,.launch-page .launch-vein-scene>img,.launch-page .launch-vein-art::before,.launch-page .launch-vein-node::after,.launch-page .launch-treasure-display .launch-art,.launch-page .launch-treasure-halo::before,.launch-page .launch-vault-visual .launch-art,.launch-page .launch-vault-visual::after,.launch-page .launch-trial-guardian img,.launch-page .launch-trial-glyph{animation:none!important}
+ .launch-motion-scene .launch-festival-mote{opacity:.35}
+}
+/* A hidden document is not spending time on festival decoration. */
+html.launch-motion-paused .launch-page,html.launch-motion-paused .launch-page *,html.launch-motion-paused .launch-page *::before,html.launch-motion-paused .launch-page *::after{animation-play-state:paused!important}
