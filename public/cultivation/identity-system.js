@@ -163,7 +163,9 @@ import {
     try {
       const approvedBase = await reviewBaseName(requested);
       const approvedName = publicName(approvedBase, isAdmin(player));
+      if(auth.currentUser?.uid!==user.uid||data()!==player)throw Error("登入帳號已變更");
       await updateDoc(doc(db, 'users', user.uid), { displayName: approvedName });
+      if(auth.currentUser?.uid!==user.uid||data()!==player)throw Error("登入帳號已變更");
       player.displayName = approvedName;
       syncVisibleName();
       window.dispatchEvent(new CustomEvent('player-name-updated', { detail: { displayName: approvedName } }));
@@ -178,6 +180,8 @@ import {
     if (baseSaveProfile || typeof window.saveProfile !== 'function') return;
     baseSaveProfile = window.saveProfile;
     window.saveProfile = async function (...args) {
+      // The scope studio only saves its own draft; personal fields have their own reviewed autosave.
+      if(args[0]?.matches?.("button"))return baseSaveProfile.apply(this,args);
       const input = document.getElementById('set-display-name');
       const player = data();
       if (!input || !player) return baseSaveProfile.apply(this, args);
