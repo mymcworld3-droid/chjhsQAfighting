@@ -25,8 +25,9 @@ function project(id,version,e){
  const at=stamp(e.at);
  if(!Number.isSafeInteger(at)||at<0||at>253402214399999||!validDay(e.day)||dayOf(at)!==e.day)return null;
  const l=e.learning||{},concept=conceptOf(l),s=l.strategy;
+ const prior=e.evidence?.priorExposureAtMs;
  const strategy=Number.isSafeInteger(s?.policyVersion)&&s.policyVersion>=1&&s.policyVersion<=10000&&['diagnostic','reinforce','review','challenge','practice'].includes(s.role)&&difficultyKeys.slice(0,3).includes(s.targetDifficulty)?{policyVersion:s.policyVersion,role:s.role,targetDifficulty:s.targetDifficulty}:null;
- return {key:hash(['learning-source-v1',id]),version,day:e.day,at,authority:e.type==='verified_answer'?'settled':'signed',correct:e.correct,
+ return {key:hash(['learning-source-v1',id]),version,day:e.day,at,...(Number.isSafeInteger(prior)&&prior>=0&&prior<at?{exposedAt:prior}:{}),authority:e.type==='verified_answer'?'settled':'signed',correct:e.correct,
    question:hashOk(l.questionHash)?l.questionHash:null,quality:hashOk(l.qualityHash)?l.qualityHash:null,
    unresolved:l.qualityStatus==='beta-correction-unreconciled'||l.betaEvidence===true,
    conceptId:concept?.id??null,mapping:concept?.mapping??null,reviewed:concept?.reviewed??false,
@@ -66,7 +67,7 @@ function posterior(correct,n){
 }
 const cell=()=>({n:0,correct:0});
 const plus=(a,c)=>{a.n++;a.correct+=Number(c);};
-function summarize(rows,{invalidHashes=new Set(),from,to,coverage='observed-history-only'}={}){
+function summarize(rows,{invalidHashes=new Set(),helperExposures=[],from,to,coverage='observed-history-only'}={}){
  if(!validDay(from)||!validDay(to)||from>to||!Array.isArray(rows)||rows.length>20000)throw Error('Invalid or oversized mastery history');
  const unique=new Map();
  for(const row of rows){
@@ -76,6 +77,10 @@ function summarize(rows,{invalidHashes=new Set(),from,to,coverage='observed-hist
   else if(row.version===prior.version&&JSON.stringify(row)!==JSON.stringify(prior))throw Error('Conflicting canonical receipt version');
  }
  const ordered=[...unique.values()].sort((a,b)=>a.at-b.at||a.key.localeCompare(b.key));
+ if(!Array.isArray(helperExposures)||helperExposures.length>20000)throw Error('Invalid helper exposures');
+ const exposureTimes=new Map();const mark=(q,t)=>{if(hashOk(q)&&Number.isSafeInteger(t)&&t>=0)exposureTimes.set(q,Math.min(exposureTimes.get(q)??Infinity,t));};
+ for(const r of ordered)if(r.exposedAt!==undefined){if(!Number.isSafeInteger(r.exposedAt)||r.exposedAt<0||r.exposedAt>=r.at)throw Error('Invalid prior exposure');mark(r.question,r.exposedAt);}
+ for(const h of helperExposures)mark(h.question,h.at);
  const mappingCoverage={settled:0,identified:0,reviewed:0,unknown:0};
  const seen=new Set(),groups=new Map(),excluded={signed:0,confirmedInvalid:0,unresolved:0,missingQuality:0,unknownQuestion:0,unknownConcept:0,ambiguousFirst:0}, totals={firstObserved:0,repeat:0,unknownIdentity:0,ambiguousOrder:0};
  for(let i=0;i<ordered.length;){
@@ -83,7 +88,7 @@ function summarize(rows,{invalidHashes=new Set(),from,to,coverage='observed-hist
   const tied=new Map();for(let j=i;j<end;j++){const q=ordered[j].question;if(q)tied.set(q,(tied.get(q)||0)+1);}
   for(let j=i;j<end;j++){
    const r=ordered[j],q=r.question;
-   const exposure=!q?'unknownIdentity':seen.has(q)?'repeat':tied.get(q)>1?'ambiguousOrder':'firstObserved';
+   const exposure=!q?'unknownIdentity':seen.has(q)||(exposureTimes.get(q)??Infinity)<=r.at?'repeat':tied.get(q)>1?'ambiguousOrder':'firstObserved';
    if(r.day<from)continue;totals[exposure]++;
    if(r.authority==='signed'){excluded.signed++;continue;}
    mappingCoverage.settled++;if(r.conceptId){mappingCoverage.identified++;if(r.reviewed)mappingCoverage.reviewed++;}else mappingCoverage.unknown++;
