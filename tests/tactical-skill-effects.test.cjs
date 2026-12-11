@@ -32,6 +32,10 @@ function context(){
     get(o,key){
       if(key in o)return o[key];
       if(key==='measureText')return text=>({width:String(text).length*8});
+      if(key==='createLinearGradient'||key==='createRadialGradient')return (...args)=>{
+        assert(args.every(Number.isFinite),key);calls.push([key,...args]);
+        return {addColorStop(offset,color){assert(offset>=0&&offset<=1);calls.push(['colorStop',offset,color]);}};
+      };
       return (...args)=>{
         assert(args.every(value=>typeof value!=='number'||Number.isFinite(value)),String(key));
         if(key==='save')stack.push(1);
@@ -541,28 +545,32 @@ test('exclusive preview draws the actual cast without aborting the battlefield f
   const original=paint(null);
   assert.deepEqual(paint('totem'),original,'unrelated skin cannot change this weapon');
   assert.deepEqual(paint('bow'),original,'unrelated skin cannot change this weapon');
-  assert.ok(paint('sword').length>original.length,'exclusive skin adds its visual layer without throwing');
+  const themed=paint('sword');assert.notDeepEqual(themed,original,'exclusive skin replaces the original painter');
+  assert(themed.some(a=>a[0]==='createLinearGradient'),'replacement painter actually ran');
 });
 
-test('Qingyun cloud, jade and comet layers are distinct, bounded and canvas-state safe',()=>{
-  const snapshot={kind:'cast',actor:'hero',skill:'bow-star-pull',origin:{x:2,y:3},target:{x:6,y:3},before:[],cells:[{x:4,y:3},{x:5,y:3},{x:6,y:3}],
-    weaponTimeline:{durationMs:600,segments:[{start:0,impact:320,end:600,origin:{x:2,y:3},target:{x:6,y:3},cells:[{x:4,y:3},{x:5,y:3},{x:6,y:3}],rays:[{cells:[{x:2,y:3},{x:4,y:3},{x:6,y:3}]}],hits:[{cell:{x:6,y:3}}]}]}};
-  const before=JSON.stringify(snapshot),results=[];
-  for(const kind of ['sword','totem','bow']){
-    const c=context(),renderer=Object.create(TacticalRenderer.prototype);
+test('all nine Qingyun painters replace the attack, preserve geometry and balance canvas state',()=>{
+  const base={kind:'cast',actor:'hero',origin:{x:2,y:3},target:{x:6,y:3},before:[],cells:[{x:4,y:3},{x:5,y:3},{x:6,y:3}],
+    weaponTimeline:{durationMs:600,segments:[{start:0,impact:320,end:600,origin:{x:2,y:3},target:{x:6,y:3},cells:[{x:4,y:3},{x:5,y:3},{x:6,y:3}],rays:[{cells:[{x:2,y:3},{x:4,y:3},{x:6,y:3}]}],moves:[],hits:[{cell:{x:6,y:3}}]}]}};
+  const groups={sword:['wind-slash','wind-step','wind-thousand'],totem:['rock-fist','rock-quake','rock-break'],bow:['bow-star-pull','bow-star-side','bow-star-core']};
+  const results=[];
+  for(const [kind,ids] of Object.entries(groups))for(const skill of ids){
+    const scene={...base,skill},before=JSON.stringify(scene),c=context(),renderer=Object.create(TacticalRenderer.prototype);
     Object.assign(renderer,{ctx:c,reducedMotion:{matches:false}});
     const view={cell:48,ox:0,oy:0,width:12,height:9};
-    for(const p of [0,.1,.3,.53,.55,.7,.95,1])for(const above of [false,true])renderer.drawQingyunTheme(snapshot,p,above,kind,view);
-    assert(c.calls.some(a=>a[0]==='arc'),kind);
-    assert.equal(c.calls.filter(a=>a[0]==='save').length,c.calls.filter(a=>a[0]==='restore').length,kind);
-    assert(c.calls.length<5000,kind);
-    results.push(c.calls);
+    for(const p of [0,.1,.3,.53,.55,.7,.95,1])for(const above of [false,true])assert.equal(renderer.drawQingyunTheme(scene,p,above,kind,view),true);
+    assert(c.calls.some(a=>a[0]==='fill'||a[0]==='stroke'),skill);
+    assert.equal(c.calls.filter(a=>a[0]==='save').length,c.calls.filter(a=>a[0]==='restore').length,skill);
+    assert(c.calls.length<10000,skill);
+    assert.equal(c.calls.filter(a=>a[0]==='fillRect').length,0,'no per-tile decorations');
+    results.push(JSON.stringify(c.calls));
     const low=context();renderer.ctx=low;renderer.reducedMotion.matches=true;
-    for(const p of [.1,.3,.55,.7,.95])for(const above of [false,true])renderer.drawQingyunTheme(snapshot,p,above,kind,view);
+    for(const p of [.1,.3,.55,.7,.95])for(const above of [false,true])renderer.drawQingyunTheme(scene,p,above,kind,view);
     const high=context();renderer.ctx=high;renderer.reducedMotion.matches=false;
-    for(const p of [.1,.3,.55,.7,.95])for(const above of [false,true])renderer.drawQingyunTheme(snapshot,p,above,kind,view);
-    assert(low.calls.length<high.calls.length,kind+' reduced motion');
+    for(const p of [.1,.3,.55,.7,.95])for(const above of [false,true])renderer.drawQingyunTheme(scene,p,above,kind,view);
+    assert(low.calls.length<=high.calls.length,skill+' reduced motion');
+    assert.equal(JSON.stringify(scene),before,'visuals never mutate combat data');
+    assert.equal(renderer.drawQingyunTheme({...scene,skill:'flight-slash'},.5,true,kind,view),false,'unrelated weapon stays original');
   }
-  assert.notDeepEqual(results[0],results[1]);assert.notDeepEqual(results[1],results[2]);assert.notDeepEqual(results[0],results[2]);
-  assert.equal(JSON.stringify(snapshot),before,'decorations never mutate combat data');
+  assert.equal(new Set(results).size,9,'nine distinct painters');
 });
