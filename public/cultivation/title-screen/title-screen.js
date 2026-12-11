@@ -7,6 +7,12 @@ const artwork = ([layer, landscape, portrait]) => `<picture class="qy-title-${la
 const { sword, wordmark } = titleArt;
 const reducedMotion = '(prefers-reduced-motion: reduce)';
 const saveKey = 'qingyun-title-reduced-motion';
+const titleIcons = {
+  settings: '<circle cx="12" cy="12" r="9"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5M5.6 5.6l3 3m6.8 6.8 3 3m0-12.8-3 3m-6.8 6.8-3 3"/><circle cx="12" cy="12" r="3"/>',
+  notices: '<path d="M5 4h13a2 2 0 0 1 0 4h-1v12H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m0 16h13a2 2 0 0 0 0-4h-2M8 9h5m-5 3h5"/>',
+  account: '<path fill="#315f50" d="M9 3h6l4 4v12l-3 3H8l-3-3V7z"/><path d="M12 3V1m-5 16 4-6 2 3 2-4 3 7H7z"/><path d="M9 7h6"/>'
+};
+const titleIcon = type => `<span class="qy-title-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${titleIcons[type]}</svg></span>`;
 
 function readReducedMotion() {
   try { return localStorage.getItem(saveKey) === '1'; }
@@ -33,11 +39,11 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
       <h1 id="qy-title-name" lang="zh-Hant"><span>青雲問道</span><img src="${wordmark}" alt="" hidden></h1>
       <p><span></span>一念入青雲，自此踏仙途。<span></span></p>
     </div>
-    <div class="qy-title-action"><button type="button" data-title-enter><span>踏入青雲</span></button></div>
+    <div class="qy-title-action"><button type="button" data-title-enter><i class="qy-title-enter-ornament" aria-hidden="true"></i><i class="qy-title-enter-shine" aria-hidden="true"></i><span>踏入青雲</span></button></div>
     <footer class="qy-title-footer" aria-label="標題頁選單">
-      <button type="button" data-title-menu="settings">設定</button>
-      <button type="button" data-title-menu="notices">公告</button>
-      <button type="button" data-title-menu="account">帳號</button>
+      <button type="button" data-title-menu="settings">${titleIcon('settings')}<span>設定</span></button>
+      <button type="button" data-title-menu="notices">${titleIcon('notices')}<span>公告</span></button>
+      <button type="button" data-title-menu="account">${titleIcon('account')}<span>帳號</span></button>
     </footer>
     <small class="qy-title-version"></small>
     <div class="qy-title-panel-backdrop" hidden>
@@ -106,7 +112,7 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
   function showPanel(button) {
     sourceButton = button;
     const type = button.dataset.titleMenu;
-    screen.querySelector('h2').textContent = button.textContent;
+    screen.querySelector('h2').textContent = ({ settings: '遊戲設定', notices: '宗門公告', account: '修士身分' })[type] || button.textContent;
     panel.hidden = false;
     enter.inert = menu.inert = true;
     close.focus({ preventScroll: true });
@@ -138,9 +144,25 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
       signOut.type = 'button';
       signOut.textContent = '登出';
       signOut.onclick = onSignOut;
-      panelBody.append(identity, signOut);
+      const card = document.createElement('div');
+      card.className = 'qy-title-identity';
+      card.innerHTML = titleIcon('account') + '<div><small>青雲宗 · 修士名籍</small></div>';
+      card.lastElementChild.append(identity);
+      const status = document.createElement('small');
+      status.textContent = user.isAnonymous ? '訪客模式' : '已登入';
+      card.lastElementChild.append(status);
+      const actions = document.createElement('div');
+      actions.className = 'qy-title-panel-actions';
+      signOut.className = 'qy-title-signout';
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.textContent = '返回';
+      back.onclick = closePanel;
+      actions.append(signOut, back);
+      panelBody.append(card, actions);
     } else {
       const update = document.createElement('p');
+      update.className = 'qy-title-notice';
       update.setAttribute('role', 'status');
       update.textContent = '正在讀取公告…';
       panelBody.append(update);
