@@ -170,6 +170,9 @@
   animation:tc-manual-xp-float-up 2.1s ease-out both;
 }
 .tc-manual-xp-float b{font-variant-numeric:tabular-nums}
+.tc-level-up-label{display:inline-flex;align-items:center;justify-content:center;gap:.24em}
+.tc-level-up-mark{width:.92em;height:1.05em;flex:none;filter:drop-shadow(0 0 3px #d29436);vertical-align:middle}
+
 .tc-manual-xp-float--growth{color:#ffe79c;font-size:clamp(13px,2.4vmin,21px);
   text-shadow:0 1px 2px #1e1406,0 0 4px #1e1406,0 0 12px #d29436}
 .tc-manual-xp-float small{font-size:.76em;line-height:1.15}
