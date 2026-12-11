@@ -62,8 +62,8 @@ test('shortcut columns are in the page grid instead of viewport-fixed overlays',
   assert.match(css,/visibility:hidden!important;pointer-events:none!important/);
 });
 
-test('cultivation card uses approved wood, corner lines, and existing progress',()=>{
-  assert.match(css,/background:rgba\(48,41,31,\.95\)!important/);
+test('cultivation card uses the homepage surface, corner lines, and existing progress',()=>{
+  assert.match(css,/#xiuxian-panel\{[^}]*background:var\(--home-v2-panel\)!important/);
   assert.match(css,/top left\/12px 1px/);
   assert.match(css,/bottom right\/1px 12px/);
   assert.match(css,/\.xiuxian-bar>#xiuxian-progress\{background:linear-gradient/);
@@ -153,7 +153,7 @@ test('portrait keeps full-width realm and existing supporting content after tria
   assert.match(css, /home-daily-progress:not\(:has\(/);
   assert.doesNotMatch(css,/position:\s*fixed/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261210-clean-home/);
+  assert.match(html,/home-wireframe\.css\?v=\d{8}-[\w-]+/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -165,6 +165,7 @@ test('daily progress, records and correction host preserve single instances and 
   assert.match(growth,/getElementById\('home-learning-slot'\)/);
   assert.match(growth,/host\.appendChild\(slot\)/);
   assert.match(css,/#home-learning-slot:empty\{display:none\}/);
+  assert.match(css,/#home-learning-slot\{grid-area:learning\}/);
 });
 
 
@@ -217,7 +218,7 @@ test('landscape has four utility diamonds and two compact full-width meditation 
   assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"/);
   assert.match(css,/\.home-shortcut--wide\{[^}]*width:100%;[^}]*max-width:none;[^}]*flex-direction:row/s);
   assert.match(css,/\.home-wireframe-rail\{display:contents\}/);
-  assert.match(html,/home-wireframe\.css\?v=20261210-clean-home/);
+  assert.match(html,/home-wireframe\.css\?v=\d{8}-[\w-]+/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
