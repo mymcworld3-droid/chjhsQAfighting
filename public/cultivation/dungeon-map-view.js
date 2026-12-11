@@ -11,7 +11,7 @@ import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import { dungeonRoute, dungeonReachableTiles, dungeonAttackTiles, dungeonSwordRoute, dungeonSwordTiles } from './dungeon-map-actions.js';
 import { skillArt, bookArt } from './manual-art.js';
 import './contextual-asset-preloader.js';
-import { manualXpDelta, renderManualXpToast, renderManualXpProgress, renderManualGrowth } from './tactical-manual-xp-feedback.js';
+import { manualXpDelta, renderManualXpToast, trackManualXpFloats, renderManualGrowth } from './tactical-manual-xp-feedback.js?v=20261211-weapon-floats-v1';
 import {manualBattleEarnings,renderManualEarningsSummary} from './tactical-manual-recap.js';
 import {manualAnticipation,renderBattleBreakthroughEstimate} from './manual-anticipation.js';
 // The trial's original shared manual catalog, animation timing and VFX.
@@ -116,7 +116,7 @@ class DungeonMapView{
       const link=document.createElement('link');
       link.id='tactical-manual-xp-feedback-style';
       link.rel='stylesheet';
-      link.href='/styles/tactical-manual-xp-feedback.css?v=20261120-dungeon-mastery-v1';
+      link.href='/styles/tactical-manual-xp-feedback.css?v=20261211-weapon-floats-v1';
       document.head.append(link);
     }
     if(!document.getElementById('tactical-manual-anticipation-style')){
@@ -1824,9 +1824,9 @@ class DungeonMapView{
     if(!host)return;
     this.clearLiveManualXp();
     const generation=this.manualXpGeneration,roomId=this.roomId,uid=this.uid;
-    // Exactly the same book art, entry layout, entrance animation and sound
-    // as the existing PvE trial. No speculative client-side damage/EXP.
-    host.innerHTML=renderManualXpToast(delta,{esc:escapeHtml,bookArt});
+    // Same weapon-anchored cue as the trial; only the private server ledger.
+    host.innerHTML=renderManualXpToast(delta,{esc:escapeHtml,bookArt,floating:true});
+    trackManualXpFloats(host);
     try{window.QAGameAudio?.play('spirit-pulse',{volume:.25});}catch(_){}
     // A network failure must not leave an overlay permanently on-screen.
     this.scheduleManualXpClear(generation,6500);
@@ -1856,41 +1856,17 @@ class DungeonMapView{
       if(!response.ok)throw Error('功法等級資料讀取失敗');
       const data=await response.json();
       if(!active()||!data?.state)return;
-      const catalog=globalThis.QAManuals;
-      const progress=renderManualXpProgress(delta,data.state,catalog,{
-        esc:escapeHtml
-      });
-      const library=new Map((data.state.library||[]).map(book=>[book.id,book]));
-      const candidates=delta.books.map(row=>{
-        const hint=manualAnticipation(library.get(row.id),
-          catalog?.totalExpForLevel,0);
-        return hint&&['near','imminent','realm'].includes(hint.status)?
-          {...hint,bookName:row.name}:null;
-      }).filter(Boolean);
-      const priority={imminent:0,realm:1,near:2};
-      candidates.sort((a,b)=>
-        priority[a.status]-priority[b.status]||a.remaining-b.remaining);
-      const breakthrough=candidates.length?
-        renderBattleBreakthroughEstimate(candidates[0],escapeHtml,{
-          confirmed:true
-        }):'';
       const toast=this.$('[data-manual-xp-toast]');
       if(toast){
-        const growth=renderManualGrowth(this.manualGrowthState,data.state,delta,uid,{esc:escapeHtml});
+        const growth=renderManualGrowth(this.manualGrowthState,data.state,delta,uid,{esc:escapeHtml,floating:true});
         this.manualGrowthState=data.state;
-        if(progress||breakthrough||growth)toast.insertAdjacentHTML('beforeend',progress+breakthrough+growth);
+        toast.setAttribute('data-manual-progress-confirmed','');
+        if(growth)toast.insertAdjacentHTML('beforeend',growth);
       }
       this.scheduleManualXpClear(generation,2750);
     }catch(error){
       if(!active())return;
       // A pending account write is NOT labelled as a confirmed level-up.
-      const toast=this.$('[data-manual-xp-toast]');
-      if(toast){
-        const message=document.createElement('small');
-        message.className='tc-manual-xp-more';
-        message.textContent='經驗已記錄，帳號進度同步中；重新連線可補入帳。';
-        toast.append(message);
-      }
       this.scheduleManualXpClear(generation,2750);
     }
   }
