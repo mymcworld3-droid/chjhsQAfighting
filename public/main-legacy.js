@@ -3160,7 +3160,7 @@ function readingFollowups(data,rankName,sourceMode,difficulty){
         try{
             const raw=JSON.parse(item.text);if(!raw.reading||!item.soloProof)return [];
             const opts=shuffleArray([raw.correct,...raw.wrong]);
-            return [{data:{q:raw.q,opts,ans:opts.indexOf(raw.correct),exp:raw.exp},soloProof:item.soloProof,meta:quizMetaFromRaw(raw),rank:rankName,sourceMode,badge:'🎯 '+raw.subject+' | 閱讀理解 '+raw.reading.index+'/3',learningSubject:raw.subject,learningTopic:'閱讀理解',learningDifficulty:difficulty}];
+            return [{data:{q:raw.q,opts,ans:opts.indexOf(raw.correct),exp:raw.exp},soloProof:item.soloProof,...(data.helperEvidenceEnabled===true?{helperEvidenceEnabled:true}:{}),meta:quizMetaFromRaw(raw),rank:rankName,sourceMode,badge:'🎯 '+raw.subject+' | 閱讀理解 '+raw.reading.index+'/3',learningSubject:raw.subject,learningTopic:'閱讀理解',learningDifficulty:difficulty}];
         }catch(_){return [];}
     });
 }
@@ -3232,6 +3232,7 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
             return {
                 data: { q: rawData.q, opts: allOptions, ans: allOptions.indexOf(rawData.correct), exp: rawData.exp },
                 soloProof: data.soloProof,
+                ...(data.helperEvidenceEnabled===true?{helperEvidenceEnabled:true}:{}),
                 meta: quizMetaFromRaw(rawData),
                 adaptive: rawData.adaptive,
                 rank: rankName,
@@ -3326,6 +3327,7 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
             return {
                 data: { q: rawData.q, opts: allOptions, ans: allOptions.indexOf(rawData.correct), exp: rawData.exp },
                 soloProof: data.soloProof,
+                ...(data.helperEvidenceEnabled===true?{helperEvidenceEnabled:true}:{}),
                 meta: quizMetaFromRaw(rawData),
                 rank: rankName,
                 readingFollowups:readingFollowups(data,rankName,'random',finalDifficulty),
@@ -4010,10 +4012,17 @@ async function sendQuizHelperMessage(rawMessage, { intent = 'discussion' } = {})
     try {
         const interfaceState=window.getQuizInterfaceState?.();
         const helperText=value=>window.QAQuestionVisualEngine?.mapText(value,v=>window.QAMathGuard?.normalizeMathText?.(v)??v)??(window.QAMathGuard?.normalizeMathText?.(value)??value);
+        // This flag is returned only by the opted-in isolated server.
+        // Regular gameplay does not send proof or additional identity metadata.
+        let learningEvidence,helperToken;
+        if(requestQuiz?.helperEvidenceEnabled===true&&requestQuiz.soloProof&&requestQuiz.data?.q&&Array.isArray(requestQuiz.data.opts)){
+            try{helperToken=await auth.currentUser?.getIdToken();if(helperToken&&auth.currentUser?.uid===requestUid&&window.currentActiveQuiz===requestQuiz)learningEvidence={proof:requestQuiz.soloProof,question:requestQuiz.data.q,options:requestQuiz.data.opts};}catch(_){}
+        }
         const response = await fetch('/api/question-helper', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json',...(learningEvidence?{Authorization:'Bearer '+helperToken}:{}) },
             body: JSON.stringify({
+                ...(learningEvidence?{learningEvidence}:{}),
                 question: helperText(quizHelperState.question),
                 options: quizHelperState.options.map(helperText),
                 subject: quizHelperState.subject,
@@ -4125,6 +4134,7 @@ async function fetchExtendedPracticeQuestion(practice = extendedPracticeState) {
             exp: rawData.exp
         },
         soloProof: payload.soloProof,
+        ...(payload.helperEvidenceEnabled===true?{helperEvidenceEnabled:true}:{}),
         meta: quizMetaFromRaw(rawData),
         adaptive: rawData.adaptive,
         rank: rankName,
