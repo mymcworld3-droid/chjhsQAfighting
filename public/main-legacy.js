@@ -160,6 +160,7 @@ function soloQuestionScope() {
         : [];
     return JSON.stringify({
         mode,
+        ...(mode==='random'?{knowledgeKingVersion:1}:{}),
         source: mode === 'bank' ? String(settings.source || 'ai') : '',
         units,
         level: String(profile.educationLevel || ''),
@@ -3292,9 +3293,9 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
             learningSubject:displaySubject, learningTopic:rawData.sub_topic || '題庫', learningDifficulty:rawData.difficulty || finalDifficulty
         };
     } 
-    // 3. 綜合題目 (AI Random)
+    // 3. 知識王 (general knowledge)
     else {
-        const allSubjects = ["國文", "英文", "數學", "公民", "歷史", "地理", "物理", "化學", "生物"];
+        const allSubjects = ["國文", "英文", "數學", "公民", "歷史", "地理", "物理", "化學", "生物", "地科"];
         let targetSubject = allSubjects[Math.floor(Math.random() * allSubjects.length)];
         finalDifficulty = getSmartDifficulty(targetSubject);
         // One cold-start basic question, then resume the comprehensive difficulty policy unchanged.
@@ -3305,7 +3306,8 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
                 method: "POST", 
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    subject: targetSubject, 
+                    subject: targetSubject,
+                    knowledgeKing:true,
                     level: currentUserData.profile.educationLevel || "General", 
                     rank: rankName, 
                     difficulty: finalDifficulty,
