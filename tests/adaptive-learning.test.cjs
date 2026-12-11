@@ -189,3 +189,25 @@ test('previously saved custom AI outlines retain their exact IDs and existing ma
   assert.equal(context.plan.source,'ai');
   assert.equal(context.plan.version,Api.normalizePlan(outline,scope).version);
 });
+
+
+test('focused cold start remains medium even with a legacy warmup request',async()=>{
+  const f=fixture();
+  for(const slot of [0,1,2]){
+    const c=await f.api.prepare({...f.req,body:{...f.req.body,focusedWarmup:true,focusedPrefetchSlot:slot}});
+    assert.equal(c.target(0).difficulty,'medium');
+    assert.match(f.api.prompt(c,0),/不能只是直接代入/);
+  }
+});
+test('focused parallel prefetch keeps one easy recovery slot after consecutive mistakes',async()=>{
+  const f=fixture();
+  const target=plan.facets[0];
+  let raw=Rules.record(null,meta(target,{difficulty:'medium'}),{correct:false,help:0,at:1000});
+  raw=Rules.record(raw,meta(target,{difficulty:'medium'}),{correct:false,help:0,at:2000});
+  f.db.docs.get('users/u1').stats.adaptiveLearningV1=raw;
+  for(const slot of [0,1,2]){
+    const c=await f.api.prepare({...f.req,body:{...f.req.body,focusedPrefetchSlot:slot}});
+    assert.equal(c.target(0).conceptId,target.conceptId);
+    assert.equal(c.target(0).difficulty,slot===0?'easy':'medium');
+  }
+});
