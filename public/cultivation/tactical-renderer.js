@@ -586,11 +586,16 @@ export class TacticalRenderer{
   }
   drawEffect(scene,p,above){
     const own=scene.actor===this.uid;
-    const preview=globalThis.QALaunchPreviewSkin;
-    const weaponId=globalThis.QAManuals?.BY_SKILL[scene.skill]?.manualId;
+    // A simulator instance explicitly selects an appearance (null = original).
+    // Real combat continues to use the player's equipped skin.
+    const practice=Object.hasOwn(this,'practiceSkin');
+    const preview=practice?this.practiceSkin:globalThis.QALaunchPreviewSkin;
+    const weaponId=globalThis.QAManuals?.BY_SKILL[scene.skill]?.manualId||globalThis.QABowCatalog?.BY_SKILL[scene.skill]?.manualId;
     const { SKINS, allowsWeapon }=globalThis.QALaunchWeaponSkins;
     const previewColors={sword:'#bde7da',totem:'#c5c985',bow:'#bcdfef'};
-    const palette=own&&(allowsWeapon(SKINS[preview],weaponId)?previewColors[preview]:globalThis.QALaunchCelebration?.skinColor(scene.skill));
+    const previewAllowed=allowsWeapon(SKINS[preview],weaponId);
+    const palette=own&&(previewAllowed?previewColors[preview]:practice?null:globalThis.QALaunchCelebration?.skinColor(scene.skill));
+    const kind=previewAllowed?preview:Object.keys(SKINS).find(slot=>allowsWeapon(SKINS[slot],weaponId));
     const c=this.ctx,size=this.cell,{ox,oy}=this,beat=Math.sin(Math.PI*p),color=palette||scene.color||'#e6ca8c';
     const center=a=>({x:ox+(a.x+.5)*size,y:oy+(a.y+.45)*size});
     const actor=scene.before.find(a=>a.uid===scene.actor),origin=scene.origin||actor||{x:3,y:3},target=scene.target||origin;
