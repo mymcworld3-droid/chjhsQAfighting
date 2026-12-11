@@ -574,3 +574,32 @@ test('all nine Qingyun painters replace the attack, preserve geometry and balanc
   }
   assert.equal(new Set(results).size,9,'nine distinct painters');
 });
+
+test('Qingyun comet nucleus has its own idle appearance and only applies to its source weapon',()=>{
+  const renderer=Object.create(TacticalRenderer.prototype);
+  Object.assign(renderer,{uid:'hero',practiceSkin:'bow'});
+  const bow={type:'core',ownerUid:'hero',sourceSkillId:'bow-star-side'};
+  assert.equal(renderer.isQingyunCore(bow),true);
+  assert.equal(renderer.isQingyunCore({...bow,ownerUid:'enemy'}),false);
+  assert.equal(renderer.isQingyunCore({type:'core',ownerUid:'hero'}),false,'gravity totem retains its own core');
+  renderer.practiceSkin=null;assert.equal(renderer.isQingyunCore(bow),false);
+  renderer.practiceSkin='sword';assert.equal(renderer.isQingyunCore(bow),false);
+  renderer.practiceSkin='bow';
+  const first=context(),later=context(),low=context();
+  renderer.drawQingyunCore(first,{x:100,y:100},48,0);
+  renderer.drawQingyunCore(later,{x:100,y:100},48,2);
+  renderer.drawQingyunCore(low,{x:100,y:100},48,2,{reduced:true});
+  assert.notDeepEqual(first.calls,later.calls);
+  assert(low.calls.length<later.calls.length);
+  for(const c of [first,later,low])assert.equal(c.calls.filter(a=>a[0]==='save').length,c.calls.filter(a=>a[0]==='restore').length);
+  const W=require('../public/cultivation/weapon-effects.js');
+  const state={version:1,objects:[{...bow,active:true,position:{x:2,y:3},remainingTriggers:5}]};
+  const view={cell:48,ox:0,oy:0,width:12,height:9},original=context(),exclusive=context();
+  W.drawObjects(original,state,[],view,1000);
+  W.drawObjects(exclusive,state,[],view,1000,{drawCore:(o,a)=>{
+    if(!renderer.isQingyunCore(o))return false;
+    renderer.drawQingyunCore(exclusive,a,48,2);return true;
+  }});
+  assert(exclusive.calls.some(a=>a[0]==='createRadialGradient'));
+  assert.notDeepEqual(original.calls,exclusive.calls);
+});
