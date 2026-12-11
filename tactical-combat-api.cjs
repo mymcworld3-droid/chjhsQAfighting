@@ -1107,6 +1107,9 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
       throw error('修習範圍已變更，請重新取得題目');
     }
     const analyticsAllowed=await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid);
+    const Evidence=require('./learning-evidence.cjs');
+    const evidenceMode=raw.weaponDungeon?'weaponDungeon':raw.mode==='pve'?'trial':'duel';
+    const signedEvidence=shared&&Evidence.fresh(q,now)?await Evidence.prepareSigned(tx,db,uid,q,user,input.choice,now,{authority:true,mode:evidenceMode,analyticsAllowed}):null;
     const creditCelebration=await require('./launch-celebration-store.cjs').prepareActivity(tx,db,uid,{now,question:q.q,receipt:shared?q.id:logId,user});
     if(q.beta)q=await betaGame.finish(db,tx,uid,q,input.choice,BetaGame.binding(uid,'tactical',raw.id,raw.turn,raw.quizRound||0,member(raw,uid).answered));
     const correct=input.choice===q.answerIndex,s=Rules.answer(raw,uid,correct,now),before=member(raw,uid),after=member(s,uid);
@@ -1209,7 +1212,8 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
       timeTaken:Math.max(0,Math.min(86400,Number(input.timeTaken)||0))
     });
     creditCelebration();
-    if(analyticsAllowed)require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,logId,s.weaponDungeon?'weaponDungeon':s.mode==='pve'?'trial':'duel','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
+    if(signedEvidence)signedEvidence();
+    else if(analyticsAllowed&&Evidence.allowed(user))require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,logId,evidenceMode,'verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
     tx.set(db.collection(ROOMS).doc(s.id),s);return withProgress(s,uid,patchedUser(updates[uid]||user,patch));
   });
 }
