@@ -6419,8 +6419,6 @@ async function processBattleWin(loserData, msgEl) {
 // [修改] 處理對戰答題 (標記 done)
 async function handleBattleAnswer(roomId, userIdx, correctIdx, isHost) {
     const isCorrect = userIdx === correctIdx;
-    if (!settlement && quiz?.mode !== 'trial-tower' && userIdx >= 0)
-        window.QALaunchCelebration?.creditSolo(quiz, userIdx);
     if (navigator.vibrate) navigator.vibrate(isCorrect ? 50 : 200);
 
     const btns = document.querySelectorAll('#battle-options button');
