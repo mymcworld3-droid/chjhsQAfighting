@@ -17,7 +17,9 @@ function harness({wide=false,sparringFirst=false,imageRequests=null,failForestAr
    insertBefore(child,before){elements.set(child.id,child);child.parentElement=this;const index=before?this.children.indexOf(before):this.children.length;this.children.splice(index,0,child);}
    focus(){}
    querySelector(selector){if(selector==='[data-wd-preview]'&&this.id==='weapon-dungeons-panel')return this.previewSlot||=({innerHTML:''});if(selector==='[data-atlas-tickets]'&&this.id==='gameplay-dungeon-atlas')return this.ticketSlot||=( {innerHTML:'',dataset:{}} );if(selector==='[data-atlas-resume-slot]'&&this.id==='gameplay-dungeon-atlas')return this.resumeSlot||=({innerHTML:''});return null;}
-   querySelectorAll(selector){if(selector==='[data-atlas-progress]'&&this.id==='gameplay-dungeon-atlas')return [this.progressSlot||=({dataset:{atlasProgress:W.ID},innerHTML:''})];return [];}
+   querySelectorAll(selector){if(selector==='[data-atlas-dungeon]'&&this.id==='gameplay-dungeon-atlas'){
+     return this.previewNodes||=(W.CATALOG.filter(d=>!d.hidden).map(d=>({dataset:{atlasDungeon:d.id},loot:{innerHTML:''},querySelector(selector){return selector==='[data-atlas-loot]'?this.loot:null;}})));
+   }if(selector==='[data-atlas-progress]'&&this.id==='gameplay-dungeon-atlas')return [this.progressSlot||=({dataset:{atlasProgress:W.ID},innerHTML:''})];return [];}
    getBoundingClientRect(){return {left:0,right:500,top:0,bottom:500};}
  }
  const entries=new Element('div'),trigger=new Element('button'),shell=new Element('div');shell.dataset={};
@@ -367,5 +369,29 @@ test('returning from battle accepts one visible island click during refresh and 
   await returning;await new Promise(resolve=>setImmediate(resolve));
   assert.equal(h.dialog().hidden,false);assert.match(h.dialog().innerHTML,/data-wd-difficulty="1" data-qy-difficulty="ready"/);
   assert.match(h.dialog().innerHTML,/副本券 .*?>1<\/b>/);assert.equal(h.requests.length,2);
+ }
+});
+
+test('living atlas uses real drop pools and distinct ready, locked, empty-ticket and resume states',async()=>{
+ for(const [extra,expected] of [
+   [{tickets:3},'ready'],
+   [{tickets:0},'no-tickets'],
+   [{tickets:0,active:{roomId:'arena-active',difficulty:0}},'resume']
+ ]){
+   const h=harness({wide:true}),atlas=h.elements.get('gameplay-dungeon-atlas');
+   const opening=h.open();h.respond(h.state(extra));await opening;
+   const nodes=atlas.previewNodes,peak=nodes.find(n=>n.dataset.atlasDungeon===W.ID),wild=nodes.find(n=>n.dataset.atlasDungeon===W.WILD_ID);
+   assert.equal(peak.dataset.atlasAvailability,expected);
+   assert.equal(wild.dataset.atlasAvailability,'locked');
+   assert.doesNotMatch(wild.loot.innerHTML,/wd-atlas-loot-icon|可挑戰/);
+   assert.match(peak.loot.innerHTML,/可能掉落/);
+   const pool=h.state(extra).dungeons[0].rewardPools;
+   const valid=new Set([...pool['築基'],...pool['煉氣']].map(b=>b.id));
+   const shown=[...peak.loot.innerHTML.matchAll(/\/assets\/weapons\/([a-z0-9-]+)-hd\.webp/g)].map(m=>m[1]);
+   assert.ok(shown.length>0&&shown.length<=2);
+   assert.ok(shown.every(id=>valid.has(id)));
+   h.setUid('u2');h.events.get('xiuxian:user-data-ready')();
+   assert.equal(peak.dataset.atlasAvailability,'unknown');
+   assert.doesNotMatch(peak.loot.innerHTML,/wd-atlas-loot-icon/);
  }
 });
