@@ -1568,6 +1568,7 @@ onAuthStateChanged(auth, async (user) => {
         checkAdminRole(false);
         window.QAAdaptiveGameMode?.close();
         currentUserData = null;
+        window.resetPersonalProfileAutosave?.();
         window.QAFriendRequests?.reset();
         soloCacheIdentity = '';
         soloCacheRevision += 1;
@@ -2505,6 +2506,9 @@ async function updateSettingsInputs() {
         document.getElementById('set-level').value = currentUserData.profile.educationLevel || '';
         document.getElementById('set-strong').value = currentUserData.profile.strongSubjects || "";
         document.getElementById('set-weak').value = currentUserData.profile.weakSubjects || "";
+        const difficultyInput=document.getElementById("set-difficulty");
+        if(difficultyInput)difficultyInput.value=currentUserData.gameSettings?.difficulty||"auto";
+        window.resetPersonalProfileAutosave?.();
         
         // The scope picker starts in focused mode until the player saves a
         // preference. A previously saved random or bank choice still wins.
@@ -2565,15 +2569,121 @@ async function getCleanSubjects(rawText) {
     } catch (e) { return rawText; }
 }
 
+// Personal fields save independently of the unsaved curriculum selector.
+const personalFields={
+    'set-display-name':'displayName','set-level':'profile.educationLevel',
+    'set-strong':'profile.strongSubjects','set-weak':'profile.weakSubjects',
+    'set-difficulty':'gameSettings.difficulty'
+};
+let personalOwner='',personalTimer=null,personalFlight=null;
+const personalPending=new Map();
+const personalComposing=new Set();
+function personalSavedValue(id,player=currentUserData){
+    return String(id==='set-display-name'?player?.displayName||'':
+        id==='set-difficulty'?player?.gameSettings?.difficulty||'auto':
+        player?.profile?.[personalFields[id]?.split('.')[1]]||'');
+}
+function personalStatus(message,error=false){
+    const node=document.getElementById('personal-profile-save-status');
+    if(node){node.textContent=message;node.dataset.state=error?'error':'normal';}
+}
+window.resetPersonalProfileAutosave=()=>{
+    const uid=auth.currentUser?.uid||'';
+    if(uid===personalOwner&&currentUserData)return;
+    clearTimeout(personalTimer);personalTimer=null;
+    personalOwner=currentUserData?uid:'';personalPending.clear();personalComposing.clear();
+    personalStatus('變更將自動儲存');
+};
+async function persistPersonalField(id,raw,uid){
+    const player=currentUserData;
+    const current=()=>auth.currentUser?.uid===uid&&currentUserData===player&&personalOwner===uid;
+    if(!current())return;
+    const value=String(raw).trim();
+    if(value===personalSavedValue(id,player))return;
+    let saved=value;
+    if(id==='set-display-name'){
+        if(!value)throw Error('玩家名稱不能為空');
+        if(typeof window.updatePlayerDisplayName!=='function')throw Error('名稱功能尚未就緒');
+        saved=await window.updatePlayerDisplayName(value);
+    }else{
+        if(id==='set-strong'||id==='set-weak'){
+            const normalized=await getCleanSubjects(value);
+            saved=typeof normalized==='string'?normalized:value;
+        }
+        if(!current())return;
+        const key=personalFields[id],gradeChanged=id==='set-level'&&saved!==personalSavedValue(id,player);
+        await updateDoc(doc(db,'users',uid),{[key]:saved,...(gradeChanged?{questionScopeExclusions:null}:{})});
+        if(!current())return;
+        if(id==='set-difficulty'){player.gameSettings??={};player.gameSettings.difficulty=saved;}
+        else {player.profile??={};player.profile[key.split('.')[1]]=saved;}
+        if(gradeChanged){player.questionScopeExclusions=null;pendingQuizScopeExclusions=null;}
+        if(gradeChanged||id==='set-weak'){
+            currentBankData=null;localStorage.removeItem('currentQuiz');syncSoloQuestionCache();fillBuffer();
+        }
+        window.dispatchEvent(new CustomEvent('xiuxian:quest-progress-updated'));
+    }
+    if(!current())return;
+    const field=document.getElementById(id);
+    // Never overwrite a newer edit that arrived during normalization or review.
+    if(field&&field.value===raw&&!personalPending.has(id))field.value=saved;
+}
+window.flushPersonalProfileAutosave=async()=>{
+    clearTimeout(personalTimer);personalTimer=null;
+    if(personalFlight){await personalFlight;return !personalPending.size;}
+    if(!personalOwner||personalOwner!==auth.currentUser?.uid||!personalPending.size)return true;
+    const uid=personalOwner;
+    const work=async()=>{
+        let errorMessage='';
+        while(personalOwner===uid&&auth.currentUser?.uid===uid&&personalPending.size){
+            const batch=[...personalPending];personalPending.clear();
+            const failed=[];
+            for(const [id,value] of batch){
+                if(personalOwner!==uid||auth.currentUser?.uid!==uid)break;
+                if(personalComposing.has(id)){failed.push([id,value]);continue;}
+                personalStatus('正在自動儲存…');
+                try{await persistPersonalField(id,value,uid);}
+                catch(error){failed.push([id,value]);errorMessage=String(error?.message||'請檢查網路後再試');}
+            }
+            if(personalOwner!==uid||auth.currentUser?.uid!==uid)return false;
+            if(failed.length){
+                for(const [id,value] of failed)if(!personalPending.has(id))personalPending.set(id,value);
+                personalStatus('尚未儲存：'+(errorMessage||'請完成輸入'),true);return false;
+            }
+        }
+        if(personalOwner===uid)personalStatus('已自動儲存');
+        return true;
+    };
+    personalFlight=work();
+    try{return await personalFlight;}finally{personalFlight=null;}
+};
+function queuePersonalProfile(field,immediate=false){
+    if(!field||!Object.hasOwn(personalFields,field.id)||personalComposing.has(field.id)||!currentUserData||!auth.currentUser?.uid)return;
+    if(personalOwner!==auth.currentUser.uid)window.resetPersonalProfileAutosave();
+    if(!personalOwner)return;
+    personalPending.set(field.id,field.value);personalStatus('變更將自動儲存');
+    clearTimeout(personalTimer);
+    if(immediate)void window.flushPersonalProfileAutosave();
+    else personalTimer=setTimeout(()=>void window.flushPersonalProfileAutosave(),900);
+}
+document.addEventListener('compositionstart',e=>{if(Object.hasOwn(personalFields,e.target?.id))personalComposing.add(e.target.id);});
+document.addEventListener('compositionend',e=>{if(!Object.hasOwn(personalFields,e.target?.id))return;personalComposing.delete(e.target.id);queuePersonalProfile(e.target);});
+document.addEventListener('input',e=>{if(!e.isComposing)queuePersonalProfile(e.target);});
+document.addEventListener('change',e=>queuePersonalProfile(e.target,true));
+document.addEventListener('focusout',e=>{if(Object.hasOwn(personalFields,e.target?.id)&&personalPending.size&&!personalComposing.has(e.target.id))void window.flushPersonalProfileAutosave();});
+window.addEventListener('online',()=>void window.flushPersonalProfileAutosave());
+window.addEventListener('beforeunload',e=>{if(personalPending.size||personalFlight){e.preventDefault();e.returnValue='';}});
+
 window.saveProfile = async (triggerButton = null) => {
-    const displayName = document.getElementById('set-display-name').value.trim();
-    const level = document.getElementById('set-level').value;
+    const scopeOnly=!!triggerButton?.matches?.('button');
+    if(scopeOnly)await window.flushPersonalProfileAutosave?.();
+    const displayName = scopeOnly?currentUserData.displayName:document.getElementById('set-display-name').value.trim();
+    const level = scopeOnly?currentUserData.profile.educationLevel||'':document.getElementById('set-level').value;
     const rawStrong = document.getElementById('set-strong').value;
     const rawWeak = document.getElementById('set-weak').value;
     const sourceMode = document.getElementById('set-source-mode').value;
     const source = document.getElementById('set-source-final-value').value; 
 
-    if (!displayName) { alert("名稱不能為空！"); return false; }
+    if (!scopeOnly&&!displayName) { alert("名稱不能為空！"); return false; }
     if (sourceMode === 'adaptive' && (!currentUserData?.gameSettings?.adaptiveScopeId || currentUserData.gameSettings.sourceMode!=='adaptive')) { alert('請先於自適應範圍設定中啟用已儲存的範圍。'); return false; }
     if (sourceMode === 'bank' && (!source || source === 'ai')) { alert("請選擇題庫檔案！"); return false; }
     if (sourceMode === 'focused' && (!window.soloSelectedUnits || window.soloSelectedUnits.length === 0)) { alert("請至少加入一個單元！"); return false; }
@@ -2584,10 +2694,9 @@ window.saveProfile = async (triggerButton = null) => {
         ? triggerButton : document.querySelector('button[onclick="saveProfile()"]');
     if (btn) { btn.innerText = "儲存中…"; btn.disabled = true; }
     
-    const cleanStrong = await getCleanSubjects(rawStrong);
-    const cleanWeak = await getCleanSubjects(rawWeak);
-    document.getElementById('set-strong').value = cleanStrong;
-    document.getElementById('set-weak').value = cleanWeak;
+    const cleanStrong = scopeOnly?currentUserData.profile.strongSubjects:await getCleanSubjects(rawStrong);
+    const cleanWeak = scopeOnly?currentUserData.profile.weakSubjects:await getCleanSubjects(rawWeak);
+    if(!scopeOnly){document.getElementById('set-strong').value = cleanStrong;document.getElementById('set-weak').value = cleanWeak;}
     
     const scopeSignature = (settings, grade) => JSON.stringify([
         settings?.sourceMode || 'random', String(grade || ''),
@@ -2597,6 +2706,7 @@ window.saveProfile = async (triggerButton = null) => {
     const oldScopeSignature = scopeSignature(currentUserData.gameSettings, currentUserData.profile.educationLevel);
     const newSettings = { 
         sourceMode: sourceMode,
+        ...(currentUserData.gameSettings?.difficulty?{difficulty:currentUserData.gameSettings.difficulty}:{}),
         ...(sourceMode==='adaptive'?{adaptiveScopeId:currentUserData.gameSettings.adaptiveScopeId}:{}),
         source: source, 
         focusedUnits: window.QAReadingScope.normalizeUnits([...(window.soloSelectedUnits || [])].filter(u => String(u?.path || '').split('/')[0] !== '資訊科技'),level)
@@ -2605,17 +2715,14 @@ window.saveProfile = async (triggerButton = null) => {
     const selectionChanged = oldScopeSignature !== scopeSignature(newSettings,level);
     await updateDoc(doc(db, "users", auth.currentUser.uid), {
         ...(selectionChanged ? {"questionScopeExclusions": null} : {}),
-        "displayName": displayName,
-        "profile.educationLevel": level, 
-        "profile.strongSubjects": cleanStrong, 
-        "profile.weakSubjects": cleanWeak, 
+        ...(!scopeOnly?{"displayName":displayName,"profile.educationLevel":level,"profile.strongSubjects":cleanStrong,"profile.weakSubjects":cleanWeak}:{}),
         "gameSettings": newSettings 
     });
     
-    currentUserData.displayName = displayName;
-    currentUserData.profile.educationLevel = level; 
-    currentUserData.profile.strongSubjects = cleanStrong; 
-    currentUserData.profile.weakSubjects = cleanWeak; 
+    if(!scopeOnly){currentUserData.displayName = displayName;
+    currentUserData.profile.educationLevel = level;
+    currentUserData.profile.strongSubjects = cleanStrong;
+    currentUserData.profile.weakSubjects = cleanWeak;} 
     currentUserData.gameSettings = newSettings;
     if (selectionChanged) {
         currentUserData.questionScopeExclusions = null;
