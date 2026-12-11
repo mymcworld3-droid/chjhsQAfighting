@@ -45,7 +45,7 @@ export function renderManualXpToast(delta,{esc,bookArt,floating=false}={}){
   if(floating){
     if(!delta?.books?.length)return '';
     const escape=typeof esc==='function'?esc:v=>String(v);
-    return `<div class="tc-manual-xp-floats" data-manual-xp-toast aria-label="武器經驗增加">${delta.books.slice(0,3).map(book=>`<div class="tc-manual-xp-float" data-manual-xp-weapon="${escape(book.id)}" aria-label="${escape(book.name)}"><b>+${finiteCount(book.earned).toLocaleString('zh-TW')} 經驗值</b></div>`).join('')}</div>`;
+    return `<div class="tc-manual-xp-floats" data-manual-xp-toast aria-label="武器經驗增加">${delta.books.slice(0,3).map(book=>`<div class="tc-manual-xp-float" data-manual-xp-weapon="${escape(book.id)}" aria-label="${escape(book.name)}"><small class="tc-manual-xp-fallback-name">${escape(book.name)}</small><b>+${finiteCount(book.earned).toLocaleString('zh-TW')} 經驗值</b></div>`).join('')}</div>`;
   }
   if(!delta?.books?.length)return '';
   const escape=typeof esc==='function'?esc:v=>String(v);
@@ -91,15 +91,18 @@ export function trackManualXpFloats(host){
       const id=row.dataset.manualXpWeapon;
       const station=stations.find(node=>node.dataset.weaponArtStation===id&&node.getBoundingClientRect().width>0);
       const art=station?.querySelector('.qa-wheel-weapon-art:not([hidden])');
-      const rect=(art||station)?.getBoundingClientRect();
-      const size=row.getBoundingClientRect();
-      const offset=offsets.get(id)||0;
+      const artRect=art?.getBoundingClientRect();
+      const rect=artRect?.width&&artRect?.height?artRect:station?.getBoundingClientRect();
+      row.classList.toggle('is-unanchored',!rect);
+      const size={width:row.offsetWidth,height:row.offsetHeight};
+      const key=rect?id:'fallback';
+      const offset=offsets.get(key)||0;
       const x=rect?rect.left+rect.width/2-frame.left:frame.width-85;
       const y=rect?rect.top-frame.top-8:frame.height-110;
       // Reserve the text width and height so small portrait screens never clip it.
       row.style.left=Math.max(size.width/2+4,Math.min(frame.width-size.width/2-4,x))+'px';
       row.style.top=Math.max(size.height+10,y-offset)+'px';
-      offsets.set(id,offset+size.height+6);
+      offsets.set(key,offset+size.height+6);
     }
     requestAnimationFrame(tick);
   };
@@ -191,7 +194,7 @@ export function renderManualGrowth(before,after,earnings,uid,{esc,floating=false
     for(const s of unlocks)seen.skills.add(s.id);
     shownGrowth.set(key,seen);
     if(floating){
-      rows.push(`<div class="tc-manual-xp-float tc-manual-xp-float--growth" data-manual-xp-weapon="${escape(book.id)}" aria-label="${escape(book.name)}">${levelUp?`<b>等級提升！ Lv. ${book.level}</b>`:''}${unlocks.map(skill=>`<small>領悟 · ${escape(skill.name)}</small>`).join('')}</div>`);
+      rows.push(`<div class="tc-manual-xp-float tc-manual-xp-float--growth" data-manual-xp-weapon="${escape(book.id)}" aria-label="${escape(book.name)}"><small class="tc-manual-xp-fallback-name">${escape(book.name)}</small>${levelUp?`<b>等級提升！ Lv. ${book.level}</b>`:''}${unlocks.map(skill=>`<small>領悟 · ${escape(skill.name)}</small>`).join('')}</div>`);
       continue;
     }
     rows.push(`<div class="tc-manual-growth-row"><strong>${escape(book.name)}</strong>${levelUp?`<span>Lv. ${previous.level} → ${book.level}</span>`:''}${unlocks.map(s=>`<small>第${s.levelRequired===5?'二':'三'}招領悟 · ${escape(s.name)}</small>`).join('')}</div>`);
