@@ -575,7 +575,7 @@ async function generateQuiz(req, res) {
                 // Public/legacy quiz callers can still receive their questions.
             }
         }
-        return res.json({ ...payload, text: JSON.stringify(parsed), ...(soloProof ? { soloProof } : {}) });
+        return res.json({ ...payload, text: JSON.stringify(parsed), ...(soloProof ? { soloProof, ...(process.env.NODE_ENV==='test'&&process.env.EDUCATION_HELPER_EVIDENCE==='1'?{helperEvidenceEnabled:true}:{}) } : {}) });
     };
     if (req.body?.correctionPractice !== undefined) {
         const rawOrigin=String(req.body.correctionPractice?.sourceQuestion || '').trim();
