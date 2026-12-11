@@ -38,3 +38,15 @@ test('HUD only lives in shared quiz page, with lifecycle gates, no network calls
  assert.match(css,/data-insight-mode=burning/);assert.match(css,/qy-insight-burn/);
  assert.match(css,/prefers-reduced-motion:reduce/);assert.match(legacy,/QAQuizInsight\?\.install/);
 });
+
+test('golden spirit wisps retain fixed pixel aspect across wide screens and pause when hidden',()=>{
+ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+ const html=read('public/index.html'),css=read('public/styles/quiz-insight.css');
+ assert.match(html,/<div class="qy-insight-flames" aria-hidden="true"><\/div>/);
+ assert.doesNotMatch(html,/<svg class="qy-insight-flames"/);
+ assert.match(css,/background-repeat:repeat-x/);
+ assert.match(css,/background-size:102px 24px/);
+ assert.match(css,/background-size:79px 19px/);
+ assert.match(css,/data-insight-mode=burning\]\[data-insight-paused=false\] .qy-insight-flames::before/);
+ assert.match(css,/prefers-reduced-motion:reduce[\s\S]*?\.qy-insight-flames::after\{animation:none!important/);
+});
