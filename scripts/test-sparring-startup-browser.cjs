@@ -23,6 +23,7 @@ async function main(){
       },{uid,scope,entry:soloBufferEntry(uid)});
       await page.goto(base+'/?qa=1&testUser='+uid);
       const frame=page.frameLocator('#game-frame');
+      await frame.getByRole('dialog',{name:'青雲問道'}).getByRole('button',{name:'踏入青雲',exact:true}).click({timeout:30000});
       await frame.locator('#page-home.active-page').waitFor({timeout:60000});
       await frame.locator('#game-startup-gate').waitFor({state:'detached',timeout:60000});
       await frame.locator('#sp-invite-popup').waitFor({state:'attached',timeout:15000});

@@ -84,6 +84,12 @@ async function main(){
       const frame=page.frameLocator('#game-frame');
       try{assert.equal(await frame.locator('#page-home.active-page:not(.hidden)').count(),0,'home revealed before image response');}
       finally{holdHero=false;releaseHero?.();releaseHero=null;}
+      const title=frame.getByRole('dialog',{name:'青雲問道'});
+      await title.waitFor({timeout:30000});
+      assert.equal(await frame.locator('#game-startup-gate').isVisible(),false,'loading stays behind the title');
+      assert.equal(await frame.locator('#page-home.active-page:not(.hidden)').count(),0,'preload must wait for player entry');
+      await title.getByRole('button',{name:'踏入青雲',exact:true}).click();
+      await title.waitFor({state:'detached',timeout:90000});
       await frame.locator('#page-home.active-page:not(.hidden)').waitFor({timeout:90000});
       await frame.locator('#game-startup-gate').waitFor({state:'detached',timeout:90000});
       await frame.locator('body').evaluate(async body=>{await body.ownerDocument.fonts.ready;});
