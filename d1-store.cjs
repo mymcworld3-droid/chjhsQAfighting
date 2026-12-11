@@ -244,7 +244,7 @@ class Transaction {
   preview(){const data=new Map();for(const w of this.writes){const old=data.has(w.ref.path)?data.get(w.ref.path):this.reads.get(w.ref.path).data()??null;data.set(w.ref.path,Codec.apply(old,w));}return data;}
 }
 class D1Store {
-  constructor(role,{gateway=createGateway(),pollMs=5000,readBatcher,singleWriter=false}={}){if(!['A','BD','C'].includes(role))throw Error('Invalid namespace');this.role=role;this.gateway=gateway;this.pollMs=pollMs;this.singleWriter=singleWriter;this.publicCache=new PublicReadCache();this.isD1=true;this.watchers=new Map();this.readBatcher=readBatcher||new ReadBatcher(statements=>this.gateway(statements));}
+  constructor(role,{gateway=createGateway(),pollMs=5000,readBatcher,singleWriter=false}={}){if(!['A','BD','C'].includes(role))throw Error('Invalid namespace');this.role=role;this.gateway=gateway;this.pollMs=pollMs;this.singleWriter=singleWriter;this.publicCache=new PublicReadCache();this.isD1=true;this.watchers=new Map();this.readBatcher=readBatcher||new ReadBatcher((statements,options)=>this.gateway(statements,options));}
   collection(path){return new Query(this,path);}
   doc(path){return new Reference(this,path);}
   async _get(ref,options){Usage.logical('document-read',this.role,ref.path);const r=await this.readBatcher.read({sql:'SELECT d.data,v.version FROM document_versions v LEFT JOIN documents d ON d.namespace=v.namespace AND d.path=v.path WHERE v.namespace=? AND v.path=?',params:[this.role,ref.path]},options);if(!r)return;const row=r.results[0];return new Snapshot(ref,row?.data?row:null,row?.version||0);}
