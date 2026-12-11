@@ -1,5 +1,6 @@
 import {drawBattleBackground} from './battle-background.js?v=20261130-background-v1';
 import './battle-presentation.js';
+import './launch-weapon-skins.js';
 import './weapon-effects.js?v=20261202-time-straight-v1';
 import './weapon-geometry.js';
 import './bow-weapon-catalog.js';
@@ -586,9 +587,10 @@ export class TacticalRenderer{
   drawEffect(scene,p,above){
     const own=scene.actor===this.uid;
     const preview=globalThis.QALaunchPreviewSkin;
-    const skill=globalThis.QAManuals?.BY_SKILL[scene.skill],kind=globalThis.QAManuals?.BY_BOOK[skill?.manualId]?.weaponType;
+    const weaponId=globalThis.QAManuals?.BY_SKILL[scene.skill]?.manualId;
+    const { SKINS, allowsWeapon }=globalThis.QALaunchWeaponSkins;
     const previewColors={sword:'#bde7da',totem:'#c5c985',bow:'#bcdfef'};
-    const palette=own&&(preview===kind?previewColors[kind]:globalThis.QALaunchCelebration?.skinColor(scene.skill));
+    const palette=own&&(allowsWeapon(SKINS[preview],weaponId)?previewColors[preview]:globalThis.QALaunchCelebration?.skinColor(scene.skill));
     const c=this.ctx,size=this.cell,{ox,oy}=this,beat=Math.sin(Math.PI*p),color=palette||scene.color||'#e6ca8c';
     const center=a=>({x:ox+(a.x+.5)*size,y:oy+(a.y+.45)*size});
     const actor=scene.before.find(a=>a.uid===scene.actor),origin=scene.origin||actor||{x:3,y:3},target=scene.target||origin;

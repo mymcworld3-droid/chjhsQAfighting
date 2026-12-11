@@ -157,7 +157,7 @@ async function run(name, options = {}) {
     const warmed=await page.evaluate(()=>window.__launchWarmup);
     assert.equal(warmed.failed.length,0);
     const expectedArt=fs.readdirSync(path.join(sprites,'assets/launch-celebration'))
-      .filter(file=>/\.(webp|png)$/i.test(file)&&!['founder-sword-icon.webp','promo-collection.webp'].includes(file))
+      .filter(file=>/\.(webp|png)$/i.test(file)&&file!=='founder-sword-icon.webp')
       .map(file=>'/assets/launch-celebration/'+file);
     expectedArt.push('/assets/items/gold.webp','/assets/items/weapon-dungeon-ticket.webp');
     assert.deepEqual(warmed.ready.slice().sort(),expectedArt.sort());
@@ -281,6 +281,7 @@ async function run(name, options = {}) {
     }
     await shop.getByRole('button',{name:'武器外觀',exact:true}).click();
     assert.equal(await shop.locator('.launch-vault-slot').count(),3);
+    assert.deepEqual(await shop.locator('.launch-vault-kind').allTextContents(),['流風靈劍專用','玄嶽圖騰專用','牽星靈弓專用']);
     assert.equal(await shop.locator('.launch-treasure-feature').count(),0);
     await shop.getByRole('button',{name:'全部',exact:true}).click();
     await page.setViewportSize({width:1100,height:680});
@@ -288,9 +289,10 @@ async function run(name, options = {}) {
     await page.locator('main').evaluate(el=>el.scrollTop=0);await capture('shop-1100');
     await page.setViewportSize({width:390,height:844});
     await shop.getByText('限定收藏揭曉',{exact:true}).click();
-    assert.deepEqual(await decodedFiles(shop.locator('.launch-shelf-promo img')),
-      ['founder-sword.webp','skin-liuguang.webp','skin-zhenyue.webp','skin-zhuxing.webp','frame-first-light.png','founder-token.webp','seal-mark.webp']);
-    assert.deepEqual(await shop.locator('.launch-collection-weapons li').allTextContents(),['青雲開山劍','流風','玄嶽','牽星']);
+    const poster=shop.locator('.launch-shelf-promo img');
+    await poster.scrollIntoViewIfNeeded();
+    assert.deepEqual(await decodedFiles(poster),['promo-collection.webp']);
+    assert.match(await poster.getAttribute('alt'),/青雲・流風、青雲・玄嶽、青雲・牽星/);
     await shop.getByText('限定收藏揭曉',{exact:true}).click();
     assert.deepEqual(await decodedFiles(shop.locator('.launch-title-art img')),
       ['title-first-disciple.webp','title-path-begins.webp','title-builder.webp']);
@@ -496,7 +498,7 @@ async function run(name, options = {}) {
     await page.evaluate(()=>{window.getCurrentUserData=()=>({uid:'browser-player',isAdmin:false,stats:{}});});
     await page.locator('[data-launch-entry]').click();
     await center.getByRole('heading',{name:'開服慶典尚未開放'}).waitFor();
-    assert.deepEqual(await center.locator('.launch-collection-weapons li').allTextContents(),['青雲開山劍','流風','玄嶽','牽星']);
+    assert.deepEqual(await center.locator('.launch-collection-weapons li').allTextContents(),['青雲開山劍','青雲・流風','青雲・玄嶽','青雲・牽星']);
     assert.equal(await center.getByRole('button',{name:'前往開山寶閣'}).count(),0);
     assert.equal(await center.getByRole('button',{name:'管理員預覽'}).count(),0);
     assert.equal(await center.locator('.launch-seals').count(),0);

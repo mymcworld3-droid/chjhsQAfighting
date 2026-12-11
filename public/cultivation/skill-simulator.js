@@ -2,7 +2,8 @@ import './bow-weapon-catalog.js';
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {skillArt,bookArt} from './manual-art.js';
 import './tactical-rules.js?v=20261206-stage5-near-death-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261206-stage5-near-death-v1';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261211-exclusive-skins';
+import './launch-weapon-skins.js';
 
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
 const uid='practice-player',canvas=document.getElementById('battle');
@@ -257,8 +258,9 @@ function start(){
   updateSkillOptions();
   // Shareable preset URLs use the real demo rather than a second VFX renderer.
   if(search){
-    if(globalThis.QALaunchPreviewSkin){$('#school').value=({sword:'sword',totem:'body',bow:'bow'})[previewSkin];updateSkillOptions();}
-  const preset=techniques.find(sk=>sk.id===search.get('skill'));
+    const { SKINS, SKIN_WEAPONS }=globalThis.QALaunchWeaponSkins;
+    const previewWeapon=SKIN_WEAPONS[SKINS[globalThis.QALaunchPreviewSkin]];
+    const preset=techniques.find(sk=>sk.id===search.get('skill'))||books.find(book=>book.id===previewWeapon?.id)?.skills[0];
     if(preset){$('#school').value=preset.school;updateSkillOptions();$('#skill').value=preset.id;setSkill(preset.id);if(search.get('demo')==='1')demonstrate();}
   }
 }

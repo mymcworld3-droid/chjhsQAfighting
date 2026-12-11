@@ -234,7 +234,7 @@ test('published shops expose current skin names under their existing product IDs
   await db.doc('users/u1').set(user);
   const result=await status(db);
   assert.deepEqual(result.products.filter(item=>item.category==='skin').map(({id,name,price})=>[id,name,price]),[
-    [R.SKINS.sword,'流風',50],[R.SKINS.totem,'玄嶽',50],[R.SKINS.bow,'牽星',50]
+    [R.SKINS.sword,'青雲・流風',50],[R.SKINS.totem,'青雲・玄嶽',50],[R.SKINS.bow,'青雲・牽星',50]
   ]);
   const saved=(await Store.configRef(db).get()).data().rules.products;
   assert.deepEqual(saved,products);
@@ -419,6 +419,13 @@ test('public profile equipment exposes only two owned equipped weapons and valid
  await db.doc('tacticalManuals/u1').set({books:{'sword-wind':{exp:0},'sword-prism':{exp:0}},weaponIds:['sword-wind','sword-prism']});
  const swords=(await Admin.publicAppearance(db,'u1',true)).weapons;
  assert.deepEqual(swords.map(w=>[w.id,w.skin]),[['sword-wind',skin],['sword-prism',null]]);
+ const { totem,bow }=R.SKINS;
+ await Store.playerRef(db,'u1').set({collection:{[totem]:{category:'skin'},[bow]:{category:'skin'}},selected:{totem,bow}});
+ for(const [same,other,appearance] of [['body-rock','body-dragon',totem],['bow-star','bow-cloud',bow]]){
+   await db.doc('tacticalManuals/u1').set({books:{[same]:{exp:0},[other]:{exp:0}},weaponIds:[same,other]});
+   const weapons=(await Admin.publicAppearance(db,'u1',true)).weapons;
+   assert.deepEqual(weapons.map(w=>[w.id,w.skin]),[[same,appearance],[other,null]]);
+ }
  await db.doc('tacticalManuals/u1').set({books:{'sword-wind':{exp:0}},weaponIds:['sword-wind','body-rock']});
  assert.equal((await Admin.publicAppearance(db,'u1',true)).weapons[1],null);
  await assert.rejects(Admin.publicAppearance(db,'missing',true),{status:404});

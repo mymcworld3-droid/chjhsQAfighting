@@ -18,7 +18,7 @@ const CATEGORIES = [['all','全部'],['weapon','武器'],['skin','武器外觀']
 const ASSETS = '/assets/launch-celebration/';
 const WEAPON = 'sword-qingyun-founder';
 const FRAME = 'qingyun-first-light';
-const { SKINS, SKIN_NAMES, skinForWeapon, selectedSkin } = globalThis.QALaunchWeaponSkins;
+const { SKINS, SKIN_NAMES, SKIN_WEAPONS, skinForWeapon, selectedSkin } = globalThis.QALaunchWeaponSkins;
 const COMMUNITY_STAGES = ['靈脈初醒','靈氣匯聚','青雲鼎盛','萬道齊鳴','仙門大開'];
 const NAME = {
   ...SKIN_NAMES, [WEAPON]:'青雲開山劍', [FRAME]:'青雲初啟', 'qingyun-pioneer':'青雲先行者',
@@ -141,7 +141,7 @@ const message = (text = '', error = false) => {
    images from competing with login, questions or the battle renderer. */
 const ART_GROUPS = {
   overview: ['hero-landscape.webp','seal-mark.webp', ...TABS.slice(1).map(([id])=>`activity-${id}.webp`),'promo-seals.webp'],
-  shop: ['shop-landscape.webp','shop-portrait.webp',
+  shop: ['shop-landscape.webp','shop-portrait.webp','promo-collection.webp',
     ...Object.values(ART).map(([file])=>file).filter(Boolean),'/assets/items/gold.webp','/assets/items/weapon-dungeon-ticket.webp'],
   community: Array.from({length:5},(_,i)=>`community-stage-${i+1}.webp`),
   trial: ['ancestral-hall-entry.webp','guardian-portrait.webp','ancestral-hall-board.webp',
@@ -470,6 +470,7 @@ function collectionPreview() {
 }
 function productCard(item, state) {
   const name = SKIN_NAMES[item.id] || item.name;
+  const skinWeapon = SKIN_WEAPONS[item.id];
   const remaining = item.limit - item.bought;
   const art = ART[item.id], weapon = item.category === 'weapon';
   const priceOK = state.balance >= item.price;
@@ -491,7 +492,7 @@ function productCard(item, state) {
       <div class="launch-treasure-meta">${limit}</div>${purchase}
     </div></article>`;
   return `<article class="launch-product launch-vault-slot" data-shop-state="${status}" data-kind="${item.category}">
-    <div class="launch-vault-visual">${artwork}<span class="launch-vault-kind">${item.id===SKINS.sword?'流風靈劍專用':SHOP_KIND[item.category]}</span>
+    <div class="launch-vault-visual">${artwork}<span class="launch-vault-kind">${skinWeapon?`${skinWeapon.name}專用`:SHOP_KIND[item.category]}</span>
       ${remaining<=0?'<span class="launch-vault-owned">已收藏／兌完</span>':''}</div>
     <div class="launch-vault-description"><h3>${escape(name)}</h3>${item.requirement&&!preview?`<p class="launch-vault-requirement">${escape(item.requirement)}</p>`:''}${limit}</div>${purchase}${apply}
   </article>`;
@@ -510,7 +511,10 @@ function renderShop(state) {
       <div class="launch-vault-shelf-title"><h4>${group.name}</h4><span>${group.hint}</span></div>
       <div class="launch-catalog">${group.items.map(item=>productCard(item,state)).join('')}</div>
       </section>`).join(''):'<p class="launch-vault-empty">這個分類目前沒有可用商品。</p>'}</div>
-    <details class="launch-shelf-promo"><summary>限定收藏揭曉</summary>${collectionPreview()}</details>
+    <details class="launch-shelf-promo"><summary>限定收藏揭曉</summary>
+      <img src="${ASSETS}promo-collection.webp" decoding="async" width="1600" height="900"
+        alt="限定收藏揭曉：青雲開山劍、${Object.values(SKIN_NAMES).join('、')}、青雲初啟頭像框、開山信物與開山令印">
+    </details>
     <footer class="launch-rules">${preview?'管理員專用額度 · 兌換及應用會永久保存至自己的帳號，不計入全服慶典統計。':'台灣時間 '+time(state.shopEnd)+' 截止兌換，未使用的令印到期失效。'}</footer></div>`;
 }
 
@@ -776,7 +780,7 @@ function skinControl(book) {
     <strong>${escape(name)}</strong><small>${active?'已應用':limited?'開服限定':'原始外觀'}</small>
   </button>`;
   return `<section class="launch-appearance launch-skin-picker" aria-label="武器外觀">
-    <div class="launch-skin-heading"><h4>武器外觀</h4><small>${id===SKINS.sword?'流風靈劍專用':'同類武器共用'} · 不影響屬性</small></div>
+    <div class="launch-skin-heading"><h4>武器外觀</h4><small>${SKIN_WEAPONS[id].name}專用 · 不影響屬性</small></div>
     <div class="launch-skin-options" role="group" aria-label="選擇武器外觀">
       ${tile('','原始外觀',asset('',original),!equipped,false)}
       ${tile(id,NAME[id],asset(...ART[id]),equipped,true)}
