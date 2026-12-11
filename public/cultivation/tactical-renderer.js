@@ -1,7 +1,7 @@
 import {drawBattleBackground} from './battle-background.js?v=20261130-background-v1';
 import './battle-presentation.js';
 import './launch-weapon-skins.js';
-import './weapon-effects.js?v=20261202-time-straight-v1';
+import './weapon-effects.js?v=20261211-qingyun-core-v4';
 import './weapon-geometry.js';
 import './bow-weapon-catalog.js';
 import './bow-weapon-rules.js';
