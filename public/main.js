@@ -1,6 +1,6 @@
 // 核心登入模組必須優先且獨立載入。
 // Google 登入本身不被附加模組阻斷；登入後的遊戲則必須等所有修仙模組載入成功才開始。
-import './main-legacy.js?v=20261211-title-entry-v1';
+import './main-legacy.js?v=20261211-title-audio-v1';
 import './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './cultivation/dongtian-entry.js';
 // Presentation only: the existing route handlers retain ownership.
@@ -9,7 +9,7 @@ void import('./cultivation/shared-controls.js?v=20261125-u08-controls-v1').catch
 void import('./cultivation/shared-dialogs.js?v=20261125-u09-dialogs-v1').catch(error=>console.warn('[Shared dialogs]',error));
 void import('./cultivation/shared-feedback.js?v=20261125-u10-feedback-v1').catch(error=>console.warn('[Shared feedback]',error));
 // Sound is optional and cannot hold up authentication or gameplay readiness.
-void import('./game-audio.js').catch(error => console.warn('[Game audio] unavailable', error));
+void import('./game-audio.js?v=20261211-title-audio-v1').catch(error => console.warn('[Game audio] unavailable', error));
 // Auth-only: administrators can observe/resume migration even during maintenance.
 void import('./cultivation/admin-d1-migration.js').catch(error => console.warn('[Admin D1 migration]', error));
 // Rendering is assessed during the login/loading screen, before scenery loads.
@@ -20,7 +20,7 @@ void import('./cultivation/training-render-guard.js').catch(error => {
 void import('./cultivation/player-analytics-client.js?v=20261016-events1').catch(error => {
   console.warn('[Player Analytics] optional tracking module unavailable', error);
 });
-void import('./cultivation/launch-celebration.js?v=20261211-title-entry-v1').catch(error => console.warn('[Launch celebration]', error));
+void import('./cultivation/launch-celebration.js?v=20261211-title-audio-v1').catch(error => console.warn('[Launch celebration]', error));
 void import('./cultivation/game-issue-report.js').catch(error => console.warn('[Game issue report]', error));
 void import('./cultivation/quiz-scope-exclusion.js?v=20261120-battle-scope-parity-v1').catch(error => console.warn('[Quiz scope exclusion]', error));
 void import('./cultivation/classroom.js').catch(error => {
@@ -114,7 +114,7 @@ let xiuxianFeatureLoadStarted = false;
 let xiuxianReadyTimer = null;
 let resolveXiuxianFeatureGate;
 const xiuxianFeatureGate = new Promise((resolve) => { resolveXiuxianFeatureGate = resolve; });
-const XIUXIAN_FEATURE_BUILD = '20261211-title-entry-v1';
+const XIUXIAN_FEATURE_BUILD = '20261211-title-audio-v1';
 const BATTLE_FEATURE_BUILD = '20261022-ocean-balance1';
 
 // Optional and fail-closed: never delay login or the other feature modules.
