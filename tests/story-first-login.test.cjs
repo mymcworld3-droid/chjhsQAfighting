@@ -10,13 +10,14 @@ function loginContext({ failSave = false, featureGate, arrival = {} } = {}) {
   const rows = new Map(), auth = { currentUser: null };
   const node = { classList: { add() {}, remove() {} }, removeAttribute() {}, setAttribute() {} };
   const gate = { style: {} };
-  const calls = [];
+  const calls = [], musicPhases = [];
   let handler, title;
   const ctx = vm.createContext({
     auth, db: {}, firstLoginUid: '', currentUserData: null, immortalBoardUnsub: null, pendingGuestProgress:null,
     calculateRankFromScore:()=>0,
     window: {
       setTrueImmortalBoard() {}, dispatchEvent() {}, getFirstVisitState: () => arrival,
+      QAGameAudio: { setMusicPhase: phase => musicPhases.push(phase) },
       handleFirstVisitReady: async () => { calls.push('arrival'); return true; }
     },
     document: { getElementById: id => id === 'game-startup-gate' ? gate : node },
@@ -24,9 +25,9 @@ function loginContext({ failSave = false, featureGate, arrival = {} } = {}) {
     // This isolated slice does not evaluate the production identity UI helper.
     syncAccountBindingUI() {},
     GAME_TITLE_VERSION: 'test',
-    mountTitleScreen: ({ onEnter }) => {
+    mountTitleScreen: ({ onEntering, onEnter }) => {
       calls.push('title');
-      title = { enter: onEnter, destroy: () => { calls.push('remove-title'); } };
+      title = { enter: () => { onEntering(); onEnter(); }, destroy: () => { calls.push('remove-title'); } };
       return title;
     },
     showGameStartupGate() {
@@ -62,7 +63,7 @@ function loginContext({ failSave = false, featureGate, arrival = {} } = {}) {
   const initializer=legacy.slice(legacy.indexOf('function initialPlayerData('),legacy.indexOf('function syncAccountBindingUI('));
   const titleEntry = legacy.slice(legacy.indexOf('let gameTitleEntry ='), legacy.indexOf('function ensureGameStartupGateStyle'));
   vm.runInContext(titleEntry + '\n' + initializer + '\n' + flag + '\n' + legacy.slice(start, end), ctx);
-  return { ctx, rows, calls, gate, enter: () => title.enter(),
+  return { ctx, rows, calls, gate, musicPhases, enter: () => title.enter(),
     login: async (uid, isAnonymous = false) => { auth.currentUser = { uid, isAnonymous }; await handler(auth.currentUser); } };
 }
 
@@ -72,9 +73,12 @@ test('startup preloads behind the post-login title and waits for entry even when
   const login = h.login('returning');
   await new Promise(setImmediate);
   assert.deepEqual(h.calls, ['title', 'preload']);
+  assert.deepEqual(h.musicPhases, ['title']);
   assert.equal(h.gate.style.display, 'none');
   h.enter();
+  assert.deepEqual(h.musicPhases, ['title', 'loading']);
   await login;
+  assert.deepEqual(h.musicPhases, ['title', 'loading', 'game']);
   assert.deepEqual(h.calls, ['title', 'preload', 'home', 'arrival']);
   assert.equal(h.gate.style.display, 'none');
 });
@@ -88,9 +92,11 @@ test('early entry exposes the existing loader and then hands off to guest onboar
   h.enter();
   assert.equal(h.gate.style.display, 'block');
   assert.deepEqual(h.calls, ['title', 'preload', 'remove-title']);
+  assert.equal(h.ctx.window.getGameEntryMusicPhase(), 'loading');
   ready({ ok: true });
   await login;
   assert.deepEqual(h.calls, ['title', 'preload', 'remove-title', 'arrival']);
+  assert.equal(h.ctx.window.getGameEntryMusicPhase(), 'game');
 });
 
 test('a background preload failure waits for the player and then exposes the existing retry gate', async () => {
@@ -101,6 +107,7 @@ test('a background preload failure waits for the player and then exposes the exi
   h.enter();
   assert.equal(h.gate.style.display, 'block');
   assert.deepEqual(h.calls, ['title', 'preload', 'remove-title']);
+  assert.equal(h.ctx.window.getGameEntryMusicPhase(), 'loading');
 });
 
 test('only a successfully created player document grants new-account setup, including after reload', async () => {

@@ -13,7 +13,7 @@ function readReducedMotion() {
   catch { return false; }
 }
 
-export function mountTitleScreen({ user, onEnter, onSignOut, getAnnouncement, version }) {
+export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnnouncement, version }) {
   const screen = document.createElement('section');
   screen.id = 'qy-title-screen';
   screen.setAttribute('role', 'dialog');
@@ -152,7 +152,6 @@ export function mountTitleScreen({ user, onEnter, onSignOut, getAnnouncement, ve
 
   madeInert.forEach(element => { element.inert = true; });
   document.body.append(screen);
-  window.QAGameAudio?.beginTitle?.();
   screen.addEventListener('error', event => {
     if (event.target.tagName === 'IMG') event.target.hidden = true;
   }, { capture: true, signal });
@@ -163,7 +162,7 @@ export function mountTitleScreen({ user, onEnter, onSignOut, getAnnouncement, ve
     enter.disabled = true;
     menu.inert = true;
     screen.setAttribute('aria-busy', 'true');
-    window.QAGameAudio?.endTitle?.();
+    onEntering?.();
     void window.QAGameAudio?.unlock();
     gotoTimer = setTimeout(onEnter, reduced || media.matches ? 0 : 220);
   }, { signal });
@@ -206,7 +205,6 @@ export function mountTitleScreen({ user, onEnter, onSignOut, getAnnouncement, ve
 
   return {
     destroy() {
-      window.QAGameAudio?.endTitle?.();
       clearTimeout(gotoTimer);
       resetParallax();
       controller.abort();

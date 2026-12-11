@@ -19,7 +19,7 @@ import './cultivation/curriculum-range-rules.js';
 import './cultivation/reading-scope.js';
 import { subscribeSocialFeed } from './cultivation/social-feed.js';
 import { beginSceneTransition, sceneTheme } from './cultivation/scene-transitions.js';
-import { mountTitleScreen } from './cultivation/title-screen/title-screen.js';
+import { mountTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261211-continuous-bgm-v1';
 import './cultivation/true-immortal.js';
 import { createSoloQuestionCache } from './solo-question-cache.js';
 import { ensureSecondaryFirebaseAuth } from './cultivation/firebase-projects.js';
@@ -805,6 +805,7 @@ const GAME_STARTUP_TIPS = [
 const GAME_TITLE_VERSION = new URL(import.meta.url).searchParams.get('v');
 
 let gameTitleEntry = null;
+window.getGameEntryMusicPhase = () => gameTitleEntry?.musicPhase ?? 'idle';
 
 function isCurrentGameEntry(entry) {
     return gameTitleEntry === entry && auth.currentUser?.uid === entry.uid;
@@ -815,13 +816,21 @@ function removeGameTitle(entry) {
     if (entry) entry.screen = null;
 }
 
+function setGameEntryMusicPhase(entry, phase) {
+    if (!entry) return;
+    entry.musicPhase = phase;
+    window.QAGameAudio?.setMusicPhase?.(phase);
+}
+
 function beginGameTitleEntry(user) {
     removeGameTitle(gameTitleEntry);
+    setGameEntryMusicPhase(gameTitleEntry, 'idle');
     gameTitleEntry?.resolve(false);
     hideGameStartupGate();
     const entry = { uid: user.uid, ready: false, screen: null };
     entry.permission = new Promise(resolve => { entry.resolve = resolve; });
     gameTitleEntry = entry;
+    setGameEntryMusicPhase(entry, 'title');
     entry.screen = mountTitleScreen({
         user,
         version: GAME_TITLE_VERSION,
@@ -829,6 +838,9 @@ function beginGameTitleEntry(user) {
         getAnnouncement: async () => {
             if (!window.__xiuxianMigrationApproved || !window.QALaunchCelebration) throw new Error('公告服務尚未就緒');
             return window.QALaunchCelebration.getAnnouncement();
+        },
+        onEntering: () => {
+            if (isCurrentGameEntry(entry)) setGameEntryMusicPhase(entry, 'loading');
         },
         onEnter: () => {
             if (!isCurrentGameEntry(entry)) return;
@@ -1632,6 +1644,7 @@ onAuthStateChanged(auth, async (user) => {
                 syncSoloQuestionCache();
                 fillBuffer();
             }
+            if (isCurrentGameEntry(entry)) setGameEntryMusicPhase(entry, 'game');
 
         } catch (error) {
             if (!isCurrentGameEntry(entry)) return;
@@ -1644,6 +1657,7 @@ onAuthStateChanged(auth, async (user) => {
     } else {
         // 👋 登出狀態
         removeGameTitle(gameTitleEntry);
+        setGameEntryMusicPhase(gameTitleEntry, 'idle');
         gameTitleEntry?.resolve(false);
         gameTitleEntry = null;
         linkedGoogleIdentity = null;

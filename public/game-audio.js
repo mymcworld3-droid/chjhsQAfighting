@@ -31,6 +31,9 @@
     'ui-click','cloud-whoosh','answer-correct','answer-wrong'
   ]);
   const SETTINGS_KEY = 'qa-game-sfx-v1';
+  const MUSIC_ID = 'title-bgm';
+  const MUSIC_GAIN = .62;
+  const LOADING_MUSIC_GAIN = MUSIC_GAIN * .25;
   const FRESH_MS = 200;
   const FADE_SECONDS = .018;
   const clamp = (value, min, max, fallback) => Number.isFinite(Number(value))
@@ -47,44 +50,71 @@
     let context = null, master = null, compressor = null, unlocked = false;
     let current = null, fading = null, pending = null, flushTimer = null, epoch = 0;
     let installed = false, disposed = false, localPreference = false;
-    // Dedicated scene audio never competes with the existing single foreground
-    // cue queue. Long music streams instead of decoding a two-minute buffer.
-    let titleActive=false,titleReady=false,titleRevealed=false,titleSeen=false,titleEpoch=0,cloudEpoch=0;
-    let titleMusic=null,titleReveal=null,titleCloud=null,musicPending=false,revealPending=false;
-    const sceneIds=['title-reveal','title-cloud'];
-    function stopSceneVoice(voice,fade=0){
-      if(!voice)return;
-      try{
-        const t=context.currentTime;
-        if(fade>0){
+    // Scene cues and music have their own gains on the shared master.
+    let musicPhase = 'idle', musicVoice = null, musicPending = false;
+    let titleReady = false, titleRevealed = false, titleEpoch = 0, cloudEpoch = 0;
+    let titleReveal = null, titleCloud = null, revealPending = false;
+    const sceneIds = ['title-reveal', 'title-cloud'];
+
+    function stopSceneVoice(voice, fade = 0) {
+      if (!voice) return;
+      try {
+        const t = context.currentTime;
+        if (fade > 0) {
           voice.gain.gain.cancelScheduledValues(t);
-          voice.gain.gain.setValueAtTime(voice.gain.gain.value,t);
-          voice.gain.gain.linearRampToValueAtTime(0,t+fade);
-          if(voice.media){
-            later(()=>{try{voice.media.pause();voice.media.removeAttribute('src');voice.media.load();voice.source.disconnect();voice.gain.disconnect();}catch(_){}},fade*1000);
-          }else{voice.source.stop(t+fade);}
-        }else if(voice.media){
-          voice.media.pause();voice.media.removeAttribute('src');voice.media.load();
-          voice.source.disconnect();voice.gain.disconnect();
-        }else{voice.source.stop();voice.source.disconnect();voice.gain.disconnect();}
-      }catch(_){}
+          voice.gain.gain.setValueAtTime(voice.gain.gain.value, t);
+          voice.gain.gain.linearRampToValueAtTime(0, t + fade);
+          voice.source.stop(t + fade);
+        } else {
+          voice.source.stop();
+          voice.source.disconnect();
+          voice.gain.disconnect();
+        }
+      } catch (_) {}
     }
-    function stopTitleVoices(fade=0){
-      titleEpoch++;musicPending=false;revealPending=false;
-      stopSceneVoice(titleMusic,fade);stopSceneVoice(titleReveal,fade);
-      titleMusic=titleReveal=null;
+    function stopTitleReveal(fade = 0) {
+      titleEpoch++;
+      revealPending = false;
+      stopSceneVoice(titleReveal, fade);
+      titleReveal = null;
     }
     function stopTitleCloud(fade=0){
       cloudEpoch++;stopSceneVoice(titleCloud,fade);titleCloud=null;
     }
-    function beginTitle(){
-      stopTitleVoices();stopTitleCloud();
-      titleActive=true;titleReady=false;titleRevealed=false;titleSeen=true;
+    function stopMusic() {
+      stopSceneVoice(musicVoice);
+      musicVoice = null;
     }
-    function endTitle(){
-      titleActive=false;titleReady=false;stopTitleVoices(.20);
-      // No decoded music buffer is retained. The short reveal is discarded.
-      raw.delete('title-reveal');buffers.delete('title-reveal');
+    function preloadMusic() {
+      if (!disposed && preferences().enabled && settings.volume > 0 && !buffers.has(MUSIC_ID)) {
+        void loadRaw(MUSIC_ID);
+      }
+    }
+    function musicGain() {
+      return musicPhase === 'loading' ? LOADING_MUSIC_GAIN : MUSIC_GAIN;
+    }
+    function setMusicPhase(phase) {
+      if (phase === musicPhase) return;
+      const previous = musicPhase;
+      musicPhase = phase;
+      if (phase === 'title') {
+        titleReady = false;
+        titleRevealed = false;
+      } else if (previous === 'title') {
+        stopTitleReveal(phase === 'loading' ? .20 : 0);
+        raw.delete('title-reveal');
+        buffers.delete('title-reveal');
+      }
+      if (phase === 'idle') {
+        stopMusic();
+        stopTitleCloud();
+        return;
+      }
+      if (musicVoice) {
+        musicVoice.gain.gain.setTargetAtTime(musicGain(), context.currentTime, phase === 'loading' ? .05 : .16);
+      }
+      preloadMusic();
+      maybeStartMusic();
     }
     function startSceneBuffer(buffer,gainValue,limit){
       if(!buffer||!context)return null;
@@ -103,39 +133,43 @@
         source.start(t,0,length);return voice;
       }catch(_){return null;}
     }
-    function startTitleMusic(){
-      if(titleMusic||musicPending||typeof env.Audio!=='function'||!context?.createMediaElementSource)return;
-      const token=titleEpoch;
-      try{
-        const media=new env.Audio();media.preload='auto';media.loop=true;media.src='assets/audio/title-bgm.mp3';
-        const source=context.createMediaElementSource(media),gain=context.createGain();
-        gain.gain.value=.62;source.connect(gain);gain.connect(master);
-        const voice={media,source,gain};titleMusic=voice;musicPending=true;
-        // play() is invoked directly in the gesture/unlock path. A blocked
-        // Safari autoplay may be retried on the next genuine title gesture.
-        Promise.resolve(media.play()).then(()=>{
-          if(token!==titleEpoch||titleMusic!==voice)return;
-          musicPending=false;
-        },()=>{
-          if(token!==titleEpoch||titleMusic!==voice)return;
-          musicPending=false;titleMusic=null;stopSceneVoice(voice);
-        });
-      }catch(_){musicPending=false;}
+    function canPlayMusic() {
+      return musicPhase !== 'idle' && allowed() && unlocked && context?.state === 'running';
     }
-    function maybeStartTitle(){
-      if(!titleActive||!titleReady||!allowed()||!unlocked||context?.state!=='running')return;
-      startTitleMusic();
+    function maybeStartMusic() {
+      if (musicVoice || musicPending || !canPlayMusic()) return;
+      musicPending = true;
+      void loadBuffer(MUSIC_ID).then(buffer => {
+        musicPending = false;
+        if (!buffer) return;
+        raw.delete(MUSIC_ID);
+        if (!canPlayMusic()) return;
+        try {
+          const source = context.createBufferSource();
+          const gain = context.createGain();
+          source.buffer = buffer;
+          source.loop = true;
+          gain.gain.value = musicGain();
+          source.connect(gain);
+          gain.connect(master);
+          source.start();
+          musicVoice = { source, gain };
+        } catch (_) {}
+      });
+    }
+    function maybeStartTitleReveal(){
+      if(musicPhase!=='title'||!titleReady||!allowed()||!unlocked||context?.state!=='running')return;
       if(titleRevealed||revealPending)return;
       revealPending=true;const token=titleEpoch;
       void loadBuffer('title-reveal').then(buffer=>{
-        if(token!==titleEpoch){if(!titleActive){raw.delete('title-reveal');buffers.delete('title-reveal');}return;}
+        if(token!==titleEpoch){if(musicPhase!=='title'){raw.delete('title-reveal');buffers.delete('title-reveal');}return;}
         revealPending=false;
-        if(!titleActive||!allowed()||!unlocked||context?.state!=='running')return;
+        if(musicPhase!=='title'||!allowed()||!unlocked||context?.state!=='running')return;
         if(buffer){titleReveal=startSceneBuffer(buffer,.78,13.04);titleRevealed=!!titleReveal;}
       });
     }
     function playTitleCloud(){
-      stop();endTitle();
+      stop();
       if(!allowed()||!unlocked||context?.state!=='running')return;
       const token=++cloudEpoch,requested=now();
       void loadBuffer('title-cloud').then(buffer=>{
@@ -175,7 +209,7 @@
     function stop() {
       epoch++; pending = null; cancel(flushTimer); flushTimer = null;
       [...voices].forEach(halt); current = fading = null;
-      stopTitleVoices();stopTitleCloud();
+      stopTitleReveal();stopTitleCloud();
     }
     function ensureContext() {
       if (context) return context;
@@ -239,7 +273,11 @@
       try {
         if (context.state !== 'running') await context.resume();
         unlocked = context.state === 'running';
-        if (unlocked) { void preload(); maybeStartTitle(); }
+        if (unlocked) {
+          void preload();
+          maybeStartMusic();
+          maybeStartTitleReveal();
+        }
         return unlocked;
       } catch (_) { unlocked = false; return false; }
     }
@@ -320,9 +358,16 @@
         volume: clamp(next.volume ?? settings.volume, 0, 1, settings.volume) };
       localPreference = true;
       try { env.localStorage?.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
-      if (!settings.enabled || settings.volume === 0) stop();
+      if (!settings.enabled || settings.volume === 0) {
+        stop();
+        stopMusic();
+      } else {
+        preloadMusic();
+        maybeStartMusic();
+        maybeStartTitleReveal();
+      }
       if (master) master.gain.setTargetAtTime(settings.volume, context.currentTime, .01);
-      syncControls(); if(settings.enabled&&settings.volume>0)maybeStartTitle(); return preferences();
+      syncControls(); return preferences();
     }
     function listen(target, name, fn, options) {
       target?.addEventListener?.(name, fn, options);
@@ -348,50 +393,57 @@
     function install() {
       if (installed || !doc) return; installed = true;
       const playerReady=()=>!!env.getCurrentUserData?.()?.stats;
+      const canUnlock = () => musicPhase !== 'idle' || playerReady();
       listen(doc, 'pointerdown', event => {
-        if ((titleActive||playerReady()) && event.isTrusted && event.button === 0) void unlock();
+        if (canUnlock() && event.isTrusted && event.button === 0) void unlock();
       }, { capture: true, passive: true });
       listen(doc, 'keydown', event => {
-        if ((titleActive||playerReady()) && event.isTrusted && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey)
+        if (canUnlock() && event.isTrusted && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey)
           void unlock();
       }, true);
       listen(doc, 'click', event => {
         if (!event.isTrusted || event.defaultPrevented) return;
+        if (musicPhase !== 'idle' && !unlocked) void unlock();
         const button = event.target.closest?.('button,a[href],[role="button"]');
         if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true' || button.closest('#game-audio-settings')) return;
         play('ui-click');
       }, true);
       listen(doc, 'visibilitychange', () => {
         if (!doc.hidden) return;
-        stop(); unlocked = false;
+        stop(); stopMusic(); unlocked = false;
         try { void context?.suspend?.()?.catch(() => {}); } catch (_) {}
       });
-      listen(env, 'pagehide', () => { stop(); unlocked = false; });
+      listen(env, 'pagehide', () => { stop(); stopMusic(); unlocked = false; });
       listen(env, 'xiuxian:user-data-ready', () => {
         stop();seen.clear();lastPlayed.clear();groups.clear();syncControls();
-        if(titleSeen&&preferences().enabled){void Promise.allSettled((titleActive?sceneIds:['title-cloud']).map(id=>context?loadBuffer(id):loadRaw(id)));}
-        if(titleActive){titleReady=true;maybeStartTitle();}
+        if (!allowed()) stopMusic();
+        if(musicPhase!=='idle'&&preferences().enabled){void Promise.allSettled((musicPhase==='title'?sceneIds:['title-cloud']).map(id=>context?loadBuffer(id):loadRaw(id)));}
+        if(musicPhase==='title'){titleReady=true;maybeStartTitleReveal();}
         // Only a signed-in player's actual audio preferences justify requests.
         if(preferences().enabled)void preload();
       });
       listen(env, 'xiuxian:friend-request', () => play('reward-chime', { priority: 30, volume: .6 }));
       listen(env, 'xiuxian:features-ready', mount);
       if (doc.readyState === 'loading') listen(doc, 'DOMContentLoaded', mount, { once: true }); else mount();
-      // The asynchronous audio import may finish after the title has mounted.
-      const mountedTitle=doc.getElementById('qy-title-screen');
-      if(mountedTitle&&!mountedTitle.classList?.contains('qy-title-entering')){beginTitle();if(playerReady()){titleReady=true;if(preferences().enabled)void Promise.allSettled(sceneIds.map(loadRaw));}}
-      // No MP3 download on the Google login screen.
+      // Download the music on page startup, even before a gesture can unlock audio.
+      preloadMusic();
+      setMusicPhase(env.getGameEntryMusicPhase?.() ?? 'idle');
+      if (musicPhase === 'title' && playerReady()) {
+        titleReady = true;
+        if (preferences().enabled) void Promise.allSettled(sceneIds.map(loadRaw));
+      }
     }
     function diagnostics() {
       return { ...counts, contextState: context?.state || 'locked', active: current?.id || null,
         voices: voices.size, pending: pending?.id || null, decoded: buffers.size, failed: [...failedAt.keys()],
-        settings: preferences(), unlocked, titleActive,titleReady,titleMusic:!!titleMusic,titleReveal:!!titleReveal,titleCloud:!!titleCloud };
+        settings: preferences(), unlocked, musicPhase, musicPlaying: !!musicVoice,
+        titleReady, titleReveal: !!titleReveal, titleCloud: !!titleCloud };
     }
     function dispose() {
-      stop(); disposed = true; listeners.splice(0).forEach(remove => remove());
+      stop(); stopMusic(); disposed = true; listeners.splice(0).forEach(remove => remove());
       try { void context?.close?.()?.catch(() => {}); } catch (_) {}
     }
-    return Object.freeze({ play, answer, transition, stop, unlock, preload, preferences, setPreferences, diagnostics, install, dispose, beginTitle,endTitle,playTitleCloud,stopTitleCloud });
+    return Object.freeze({ play, answer, transition, stop, unlock, preload, preferences, setPreferences, diagnostics, install, dispose, setMusicPhase, playTitleCloud, stopTitleCloud });
   }
   return Object.freeze({ SOUNDS, createAudioManager });
 });
