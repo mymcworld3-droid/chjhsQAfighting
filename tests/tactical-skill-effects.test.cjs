@@ -644,7 +644,7 @@ test('founder retreat plays simultaneously with its attack for all four directio
     const cast=scenes[0];assert.equal(cast.skill,'qingyun-return-wind');
     assert.equal(cast.moves.some(m=>m.timing==='founder-retreat'),!blocked);
     const actorAt=p=>A.sample(cast,p).find(a=>a.uid==='hero');
-    const distance=p=>(actorAt(p).x-origin.x)*-dx+(actorAt(p).y-origin.y)*-dy;
+    const distance=p=>0+(actorAt(p).x-origin.x)*-dx+(actorAt(p).y-origin.y)*-dy;
     assert.equal(distance(0),0);
     if(!blocked){assert(distance(.30)>0);assert(distance(.42)>distance(.30));assert(distance(.42)<1);assert.equal(distance(.7),1);}
     else assert.equal(distance(.42),0);
