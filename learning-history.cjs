@@ -23,7 +23,7 @@ async function stageDay(db,uid,day,{enabled=false,isolated=false,now=Date.now()}
   if(s?.status!=='complete'||s.uid!==uid||s.day!==day||s.fingerprint!==fingerprint||s.scanned!==scope.length)return {status:'rebuild-required',deletionAuthorized:false};
   const prior=old.data();
   if(prior&&(prior.uid!==uid||prior.day!==day||prior.schemaVersion!==1))throw Error('Archive owner mismatch');
-  if(prior?.fingerprint===fingerprint&&prior.registryRevision===require('./curriculum-catalog.cjs').revision){await tx.assertReadVersions();return {status:'unchanged',deletionAuthorized:false};}
+  if(prior?.fingerprint===fingerprint&&prior.registryRevision===M.registryRevision){await tx.assertReadVersions();return {status:'unchanged',deletionAuthorized:false};}
   const rows=[];let rejected=0;
   for(let i=0;i<scope.length;i+=100){
    const part=scope.slice(i,i+100),docs=await tx.getLearningDayPage(part.map(x=>x[0]));
@@ -35,7 +35,7 @@ async function stageDay(db,uid,day,{enabled=false,isolated=false,now=Date.now()}
   }
   // Store only the fields needed for exposure/difficulty/quality correction.
   // No answer choices, raw question, dialogue, or separate per-answer writes.
-  const data={uid,day,schemaVersion:1,registryRevision:require('./curriculum-catalog.cjs').revision,fingerprint,sourceCount:scope.length,rejected,rows,archivedAt:new Date(now),coverage:'observed-retained-source-only',deletionAuthorized:false};
+  const data={uid,day,schemaVersion:1,registryRevision:M.registryRevision,fingerprint,sourceCount:scope.length,rejected,rows,archivedAt:new Date(now),coverage:'observed-retained-source-only',deletionAuthorized:false};
   if(Buffer.byteLength(JSON.stringify(data),'utf8')>1100000)throw Error('Archive day requires partition');
   tx.set(target,data);
   return {status:'staged',count:rows.length,rejected,deletionAuthorized:false};
@@ -64,7 +64,7 @@ async function profile(db,uid,{historyFrom,from,to,now=Date.now(),enabled=false,
    const archives=await tx.get(db.collection(ARCHIVE).where('uid','==',uid).where('day','>=',historyFrom).where('day','<=',last).limit(366));
    if(archives.size>=366)throw Error('Archive range exceeds bound');
    for(const d of archives.docs){
-    const a=d.data();if(a.uid!==uid||a.day<historyFrom||a.day>last||a.schemaVersion!==1||a.registryRevision!==require('./curriculum-catalog.cjs').revision||!Array.isArray(a.rows)||a.rows.length>2000||a.sourceCount!==a.rows.length+a.rejected||a.rows.some(r=>r.day!==a.day))throw Error('Archive schema or registry mismatch');
+    const a=d.data();if(a.uid!==uid||a.day<historyFrom||a.day>last||a.schemaVersion!==1||a.registryRevision!==M.registryRevision||!Array.isArray(a.rows)||a.rows.length>2000||a.sourceCount!==a.rows.length+a.rejected||a.rows.some(r=>r.day!==a.day))throw Error('Archive schema or registry mismatch');
     rows.push(...a.rows);rejected+=a.rejected;archiveDays.push(a.day);
     if(rows.length>20000)throw Error('History exceeds bounded model');
    }
