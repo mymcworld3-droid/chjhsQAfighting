@@ -437,3 +437,15 @@ test('public profile equipment exposes only two owned equipped weapons and valid
  assert.equal((await Admin.publicAppearance(db,'u1',true)).weapons[1],null);
  await assert.rejects(Admin.publicAppearance(db,'missing',true),{status:404});
 });
+
+test('only a published enabled prelaunch schedule is public, with no reward writes',async()=>{
+ const {db}=setup();
+ await started(db);
+ const before=startAt-1;
+ assert.deepEqual(await status(db,before),{phase:'inactive',now:before,startAt,earnEnd,shopEnd});
+ assert.equal((await Store.playerRef(db,'u1').get()).exists,false);
+ await Store.configRef(db).set(draft);
+ assert.deepEqual(await status(db,before),{phase:'inactive',now:before});
+ await Store.configRef(db).set(config);
+ assert.deepEqual(await Store.transact(db,'u1','status',{},before,{...env,LAUNCH_CELEBRATION_ENABLED:'0'}),{phase:'inactive',now:before});
+});
