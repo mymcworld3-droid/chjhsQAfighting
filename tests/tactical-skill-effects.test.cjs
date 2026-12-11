@@ -1,11 +1,19 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
 const R=require('../public/cultivation/tactical-rules.js');
 const A=require('../public/cultivation/tactical-animation.js');
 const Manuals=require('../public/cultivation/manual-rules.js');
 const Effects=require('../public/cultivation/tactical-skill-effects.js');
 const now=2000000000000;
+const rendererSource=fs.readFileSync(require.resolve('../public/cultivation/tactical-renderer.js'),'utf8')
+  .replace(/^import .*;$/gm,'').replace(/^export /gm,'');
+const TacticalRenderer=new Function('globalThis',rendererSource+'\nreturn TacticalRenderer;')({
+  ...require('./helpers/presentations.cjs'),
+  QATactical:R,QATacticalAnimation:A,QATacticalCamera:{},QATacticalSkillEffects:Effects,QAManuals:Manuals,
+  QALaunchWeaponSkins:require('../public/cultivation/launch-weapon-skins.js')
+});
 
 function fixture(skill){
   const s=R.create({id:'arena-effects',mode:'pve',players:[{
@@ -123,15 +131,9 @@ test('throw damage resolves with the committed landing in one animation',()=>{
 });
 
 test('the battlefield renderer uses manual effects for new and saved cast events',()=>{
-  const fs=require('node:fs'),path=require('node:path');
-  const source=fs.readFileSync(path.join(__dirname,'../public/cultivation/tactical-renderer.js'),'utf8')
-    .replace(/^import .*;$/gm,'').replace('export class TacticalRenderer','class TacticalRenderer');
-  const rendererClass=new Function('globalThis',source+'\nreturn TacticalRenderer;')({
-    ...require('./helpers/presentations.cjs'),QATactical:R,QATacticalAnimation:A,QATacticalCamera:{},QATacticalSkillEffects:Effects
-  });
   const before=fixture('wind-slash'),after=R.apply(before,'hero',{type:'manual',skillId:'wind-slash',x:5,y:4},now);
   const cast=A.plan(before,after,'hero').find(scene=>scene.kind==='cast');
-  const c=context(),renderer=Object.create(rendererClass.prototype);
+  const c=context(),renderer=Object.create(TacticalRenderer.prototype);
   Object.assign(renderer,{ctx:c,cell:48,ox:0,oy:0,state:after});
   for(const above of [false,true])renderer.drawEffect(cast,.5,above);
   assert(c.calls.some(call=>call[0]==='arc'));
@@ -279,15 +281,9 @@ test('body techniques and selected sword techniques land with weight while light
 });
 
 test('renderer carries elapsed time across chain strikes without waiting a frame',()=>{
-  const fs=require('node:fs'),path=require('node:path');
-  const source=fs.readFileSync(path.join(__dirname,'../public/cultivation/tactical-renderer.js'),'utf8')
-    .replace(/^import .*;$/gm,'').replace('export class TacticalRenderer','class TacticalRenderer');
-  const Renderer=new Function('globalThis',source+'\nreturn TacticalRenderer;')({
-    ...require('./helpers/presentations.cjs'),QATactical:R,QATacticalAnimation:A,QATacticalCamera:{},QATacticalSkillEffects:Effects
-  });
   const before=fixture('dragon-guard');before.actors[1].x=5;
   const after=R.apply(before,'hero',{type:'manual',skillId:'dragon-guard',x:5,y:4},now);
-  const renderer=Object.create(Renderer.prototype);
+  const renderer=Object.create(TacticalRenderer.prototype);
   Object.assign(renderer,{queue:A.plan(before,after,'hero'),scene:null,activity(){}});
   assert.equal(renderer.advance(1000),0);
   assert(Math.abs(renderer.advance(1500)-40/460)<1e-9);assert.equal(renderer.scene.step,2);
@@ -474,17 +470,11 @@ test('eight sword points light up before converging together',()=>{
 });
 
 test('damage numbers appear at impact on top of the manual animation',()=>{
-  const fs=require('node:fs'),path=require('node:path');
-  const source=fs.readFileSync(path.join(__dirname,'../public/cultivation/tactical-renderer.js'),'utf8')
-    .replace(/^import .*;$/gm,'').replace('export class TacticalRenderer','class TacticalRenderer');
-  const Renderer=new Function('globalThis',source+'\nreturn TacticalRenderer;')({
-    ...require('./helpers/presentations.cjs'),QATactical:R,QATacticalAnimation:A,QATacticalCamera:{},QATacticalSkillEffects:Effects
-  });
   for(const skill of ['rock-break','tiger-throw']){
     const before=fixture(skill);before.actors[1].x=5;
     const after=R.apply(before,'hero',{type:'manual',skillId:skill,x:5,y:4},now);
     const cast=A.plan(before,after,'hero').find(s=>s.kind==='cast');
-    const early=context(),later=context(),renderer=Object.create(Renderer.prototype);
+    const early=context(),later=context(),renderer=Object.create(TacticalRenderer.prototype);
     Object.assign(renderer,{ctx:early,cell:48,ox:0,oy:0,state:after});renderer.drawEffect(cast,cast.impactStart-.05,true);
     const contact=cast.impactStart+.1;
     renderer.ctx=later;renderer.drawEffect(cast,contact,false);renderer.drawEffect(cast,contact,true);

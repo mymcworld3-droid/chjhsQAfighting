@@ -201,12 +201,19 @@ test('weapon can be collected below 化神 while both legacy and modern equipmen
   assert.deepEqual(Manuals.weaponStats(R.WEAPON_ID,5),{attack:275,maxHp:125});
 });
 
-test('real equipped skills, two opponents and Gold Core baseline are authoritative',()=>{
+test('trial uses equipped skills, two opponents and the matching dungeon tier',()=>{
   const run=Trial.start('run','u1',0,live,false,user,equipped);
-  const [hero,lord,spirit]=run.combat.actors;
-  const gold=require('../public/cultivation/weapon-dungeon-rules.js').layout('fixture',1);
-  assert.equal(lord.maxHp,Math.round(200*gold.enemies.find(e=>e.weaponDungeonLord).hpFactor));
-  assert.equal(lord.atk,Math.round(200*gold.enemies.find(e=>e.weaponDungeonLord).attackFactor));
+  const D=require('../public/cultivation/weapon-dungeon-rules.js');
+  for(const [stage,difficulty,realm] of [[0,0,'築基'],[1,1,'金丹'],[2,3,'化神']]){
+    const {combat}=stage===0?run:Trial.start('tier-'+stage,'u1',stage,live,false,user,equipped);
+    const lord=combat.actors[1];
+    const baseline=D.layout('fixture',difficulty,D.ID).enemies.find(e=>e.weaponDungeonLord);
+    assert.equal(combat.actors.length,3,realm);
+    assert.equal(combat.weaponDungeon.realm,realm);
+    assert.equal(lord.maxHp,Math.round(200*baseline.hpFactor),realm);
+    assert.equal(lord.atk,Math.round(200*baseline.attackFactor),realm);
+  }
+  const [hero,,spirit]=run.combat.actors;
   assert.equal(spirit.boss,undefined);assert.equal(spirit.hp,spirit.maxHp);
   assert.deepEqual(hero.manualWeaponIds,['sword-wind',null]);assert.equal(hero.atk,300);
   assert.throws(()=>Trial.start('empty','u1',0,live,false,user,null),/裝備/);
