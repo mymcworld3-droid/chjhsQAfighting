@@ -18,10 +18,12 @@ async function prepareSigned(tx,db,uid,q,user,choice,now,{authority=false,mode='
  const target=ref(db,uid,q),old=await tx.get(target);
  if(old.exists&&(old.data()?.type==='verified_answer'||!authority))return ()=>false;
  const learning=require('./learning-analytics.cjs').metadata(q,user,now),at=new Date(now);
+ const previous=old.data()?.at,priorMs=previous?.toMillis?.()??(previous instanceof Date?previous.getTime():NaN);
+ const priorExposure=authority&&old.data()?.type==='verified_submission'&&Number.isSafeInteger(priorMs)&&priorMs>=q.issuedAtMs&&priorMs<=now?priorMs:null;
  return ()=>{
   tx.set(target,{uid,day:new Date(now+28800000).toISOString().slice(0,10),type:authority?'verified_answer':'verified_submission',mode,
     correct:choice===q.answerIndex,at,expireAt:new Date(now+90*DAY),...(learning?{learning}:{}),
-    evidence:provenance('signed-solo',q.id,assistance),authority:authority?'server-settlement':'signed-submission'});
+    evidence:{...provenance('signed-solo',q.id,assistance),...(priorExposure!==null?{priorExposureAtMs:priorExposure}:{})},authority:authority?'server-settlement':'signed-submission'});
   return true;
  };
 }
