@@ -19,7 +19,7 @@ function metadata(q,user,now){
     if(q.beta&&q.serverLearningEvidence?.betaEvidence===true)return q.serverLearningEvidence;
     const subject=K.subject(q.subject),grade=grades.has(q.level)?q.level:grades.has(user?.profile?.educationLevel)?user.profile.educationLevel:null;
     const meta=q.meta||q,topic=String(q.learningTopic||q.topic||'');
-    let publisher=null,chapter=null,concept=null;
+    let publisher=null,chapter=null,concept=null,conceptId=null;
     if(subject&&grade){
       const candidates=[];
       for(const scope of (Array.isArray(user?.gameSettings?.focusedUnits)?user.gameSettings.focusedUnits:[]).slice(0,24)){
@@ -31,11 +31,11 @@ function metadata(q,user,now){
       const unique=[...new Map(candidates.map(x=>[JSON.stringify(x),x])).values()];
       if(unique.length===1){publisher=unique[0].publisher;chapter=unique[0].chapter;}
       const standard=C.concept(q.adaptive?.standardConceptId||meta.standard_concept_id||meta.concept_id);
-      if(standard&&standard.subject===subject&&standard.grades.includes(grade))concept=standard.name;
+      if(standard&&standard.subject===subject&&standard.grades.includes(grade)){concept=standard.name;conceptId=standard.conceptId;}
     }
     const normalized=typeof q.q==='string'?q.q.normalize('NFKC').replace(/\s+/g,'').toLowerCase().slice(0,4000):'';
     let qualityHash=null;try{qualityHash=require('./question-quality-analytics.cjs').questionKey(q.q);}catch(_){}
-    return {version:1,qualityHash,subject:subject||null,grade,publisher,chapter,concept,points:K.labels(q,subject).slice(0,8).map(x=>x.name),
+    return {version:1,qualityHash,subject:subject||null,grade,publisher,chapter,concept,conceptId,conceptRegistryRevision:conceptId?C.revision:null,points:K.labels(q,subject).slice(0,8).map(x=>x.name),
       form:forms.includes(meta.question_form)?meta.question_form:null,difficulty:difficulty(q.difficulty||q.adaptive?.difficulty),...(q.beta?{betaEvidence:true,qualityStatus:'beta-correction-unreconciled'}:{}),
       questionHash:normalized?digest(normalized):null,elapsedMs:Number.isSafeInteger(q.createdAtMs)&&q.createdAtMs>0?validMs(now-q.createdAtMs):null};
   }catch(_){return null;}
