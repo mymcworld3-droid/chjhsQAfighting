@@ -92,7 +92,8 @@ function coverage(){
 }
 function summarize(events,{individual=false,filters={},invalidHashes=new Set()}={}){
   const verified=events.filter(e=>e.type==='verified_answer'&&typeof e.correct==='boolean');
-  const rows=verified.filter(e=>e.learning?.version===1&&e.uid&&!invalidHashes.has(e.learning.qualityHash)).sort((a,b)=>stamp(a.at)-stamp(b.at));
+  const submissions=events.filter(e=>e.type==='verified_submission'&&typeof e.correct==='boolean'&&e.uid&&!invalidHashes.has(e.learning?.qualityHash));
+  const rows=verified.filter(e=>e.learning?.version===1&&e.uid&&e.learning.qualityStatus!=='beta-correction-unreconciled'&&!invalidHashes.has(e.learning.qualityHash)).sort((a,b)=>stamp(a.at)-stamp(b.at));
   const seen=new Set(),annotated=rows.map(e=>{const q=e.learning.questionHash,key=q?e.uid+':'+q:null,repeat=key?seen.has(key):null;if(key)seen.add(key);return {...e,repeat};});
   const dims=['grade','subject','publisher','chapter','concept','form','difficulty'];
   const f=Object.fromEntries(dims.filter(k=>typeof filters?.[k]==='string'&&filters[k].length<=120&&filters[k]).map(k=>[k,filters[k]]));
@@ -106,7 +107,7 @@ function summarize(events,{individual=false,filters={},invalidHashes=new Set()}=
   const grouped=(fn)=>{const map=new Map();for(const e of selected)for(const label of fn(e)){if(!label)continue;if(!map.has(label))map.set(label,[]);map.get(label).push(e);}return [...map].flatMap(([label,xs])=>{const c=count(xs);return c?[{label,...c}]:[];}).sort((a,b)=>b.n-a.n).slice(0,100);};
   const byDimension=Object.fromEntries(dims.map(k=>[k,grouped(e=>[e.learning[k]])]));
   const points=grouped(e=>e.learning.points||[]),trend=grouped(e=>[e.day+'／'+(e.learning.difficulty||'未知')]).sort((a,b)=>a.label.localeCompare(b.label));
-  return {verified:individual||new Set(verified.map(e=>e.uid)).size>=MIN_GROUP?verified.length:null,covered:count(selected),options,filters:f,byDimension,points,trend,weakness:points.filter(p=>p.firstN>=10&&p.firstAccuracy<60).sort((a,b)=>a.firstAccuracy-b.firstAccuracy),minimumPlayers:individual?1:MIN_GROUP};
+  return {signedSubmissions:individual||new Set(submissions.map(e=>e.uid)).size>=MIN_GROUP?submissions.length:null,signedSubmissionAccuracy:individual||new Set(submissions.map(e=>e.uid)).size>=MIN_GROUP?pct(submissions.filter(e=>e.correct).length,submissions.length):null,verified:individual||new Set(verified.map(e=>e.uid)).size>=MIN_GROUP?verified.length:null,covered:count(selected),options,filters:f,byDimension,points,trend,weakness:points.filter(p=>p.firstN>=10&&p.firstAccuracy<60).sort((a,b)=>a.firstAccuracy-b.firstAccuracy),minimumPlayers:individual?1:MIN_GROUP};
 }
 function operations(events){
   const rows=events.filter(e=>e.type==='learning_operation'&&opKinds.includes(e.kind));
