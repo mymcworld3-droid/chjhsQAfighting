@@ -340,7 +340,8 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     root.replaceChildren();const l=d.learning;
     root.append(note((d.truncated?'資料達查詢上限，統計不完整。 ':'')+'僅採可信作答；聚合分類至少5位不同玩家，不足不公開。首次為所選期間首次觀測，不是終身首次；時間含預載等待。'));
     const grid=node('div','apa-grid');root.append(grid);
-    card(grid,'可信作答總數',fmt(l.verified),'所選期間（小樣本隱藏）');
+    card(grid,'可信作答總數',fmt(l.verified),'伺服器結算；所選期間（小樣本隱藏）');
+    card(grid,'一般問道已驗證提交',fmt(l.signedSubmissions),'非權威獎勵結算；正確率 '+ratio(l.signedSubmissionAccuracy)+'；不與可信作答相加');
     card(grid,'有分類資料的作答',fmt(l.covered?.n),'符合篩選條件');
     card(grid,'首次觀測正確率',ratio(l.covered?.firstAccuracy),fmt(l.covered?.firstN)+' 次');
     card(grid,'重複作答正確率',ratio(l.covered?.repeatAccuracy),fmt(l.covered?.repeatN)+' 次');
