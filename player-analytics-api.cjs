@@ -230,12 +230,12 @@ async function recordDungeonPhase(db,uid,receipt,phase,now=new Date(),balance=nu
 }
 // Server-only immutable projection of an already guarded gameplay transaction.
 function writeVerifiedSample(tx,db,uid,receipt,mode,kind,result,atMs,balance=null,learning=null) {
-  if (!['trial','weaponDungeon','sparring','dungeon','duel','enlightenment','meditation','tower','immortal'].includes(mode) ||
+  if (!['trial','weaponDungeon','sparring','dungeon','duel','enlightenment','meditation','tower','immortal','adaptive'].includes(mode) ||
       !Number.isSafeInteger(atMs)||atMs<0 ||
       !(kind==='verified_answer'?typeof result==='boolean':(kind==='verified_battle'&&['win','loss','draw'].includes(result)||kind==='verified_exit'&&result==='exit'))) return;
   const at=new Date(atMs),id=crypto.createHash('sha256').update(JSON.stringify(['analytics-v2',kind,mode,uid,receipt])).digest('hex');
   tx.set(db.collection('playerAnalyticsEvents').doc(id),{uid,day:dayOf(at),type:kind,mode,
-    ...(kind==='verified_answer'?{correct:result}:{outcome:result}),...(balance&&kind!=='verified_answer'?{balance}:{}),...(learning&&kind==='verified_answer'?{learning}:{}),at,expireAt:new Date(atMs+90*DAY_MS)});
+    ...(kind==='verified_answer'?{correct:result}:{outcome:result}),...(balance&&kind!=='verified_answer'?{balance}:{}),...(learning&&kind==='verified_answer'?{learning}:{}),...(kind==='verified_answer'?{authority:'server-settlement',evidence:require('./learning-evidence.cjs').provenance(mode,receipt,learning?.hintObserved===true?'observed-hint':learning?.hintObserved===false?'no-observed-hint':'unknown')}:{}),at,expireAt:new Date(atMs+90*DAY_MS)});
 }
 function overview({days,samples=[],accounts=null,now,range,truncated=false}) {
   const today=dayOf(now),start=plusDays(today,1-range),month=plusDays(today,-29);
