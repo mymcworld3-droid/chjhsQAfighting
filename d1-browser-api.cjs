@@ -6,7 +6,7 @@ const {listed:publicDongtian}=require('./dongtian-access.cjs');
 const RealmGate=require('./realm-dungeon-gate.cjs');
 const {isBetaPath,requireCleanupComplete}=require('./adaptive-learning-engine-beta-store.cjs');
 const {requireAnalyticsCleanupComplete}=require('./analytics-privacy.cjs');
-const isAnalyticsPath=path=>typeof path==='string'&&/^playerAnalytics(?:Visitors|Players|Daily|Events|DeletionFences)(?:\/|$)/.test(path);
+const isAnalyticsPath=path=>typeof path==='string'&&/^(?:playerAnalytics[A-Z][^/]*|learningEvidence|learningDaily|learningConceptState|learningFollowup|research[A-Z][^/]*|analyticsOperationsDaily)(?:\/|$)/.test(path);
 const isCelebrationPath=path=>typeof path==='string'&&/^launchCelebration[A-Z][^/]*(?:\/|$)/.test(path);
 const isSparringPath=path=>typeof path==='string'&&/^sparring[A-Z][^/]*(?:\/|$)/.test(path);
 const fail=(message='無權存取這筆資料',status=403,code='permission-denied')=>Object.assign(Error(message),{status,code});
