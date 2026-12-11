@@ -5,14 +5,15 @@
 const {createHash}=require('node:crypto');
 const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const DAY=86400000;
-const fresh=(q,now)=>typeof q?.id==='string'&&/^solo-[A-Za-z0-9_-]{43}$/.test(q.id)&&Number.isSafeInteger(q.issuedAtMs)&&q.issuedAtMs<=now&&now-q.issuedAtMs<=7*DAY;
+const issued=(q,now)=>typeof q?.id==='string'&&/^solo-[A-Za-z0-9_-]{43}$/.test(q.id)&&Number.isSafeInteger(q.issuedAtMs)&&q.issuedAtMs>0&&q.issuedAtMs<=now;
+const fresh=(q,now)=>issued(q,now)&&now-q.issuedAtMs<=7*DAY;
 const ref=(db,uid,q)=>db.collection('playerAnalyticsEvents').doc(digest(['learning-evidence-v2','signed-solo',uid,q.id]));
 const allowed=user=>!!user&&user.isAdmin!==true&&user.isTestAccount!==true;
 function provenance(source,receipt,assistance='unknown'){
  return {schemaVersion:2,source,receiptHash:digest(['learning-receipt-v2',source,receipt]),assistance:['unknown','observed-hint','no-observed-hint','client-reported'].includes(assistance)?assistance:'unknown'};
 }
 async function prepareSigned(tx,db,uid,q,user,choice,now,{authority=false,mode='solo',assistance='unknown',analyticsAllowed}={}){
- if(!allowed(user)||!fresh(q,now)||!Number.isInteger(choice)||choice<0||choice>=q.opts.length||!Number.isInteger(q.answerIndex)||q.answerIndex<0||q.answerIndex>=q.opts.length)return ()=>false;
+ if(!allowed(user)||!(authority?issued(q,now):fresh(q,now))||!Array.isArray(q.opts)||!Number.isInteger(choice)||choice<0||choice>=q.opts.length||!Number.isInteger(q.answerIndex)||q.answerIndex<0||q.answerIndex>=q.opts.length)return ()=>false;
  if(analyticsAllowed===false||analyticsAllowed===undefined&&!await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid))return ()=>false;
  const target=ref(db,uid,q),old=await tx.get(target);
  if(old.exists&&(old.data()?.type==='verified_answer'||!authority))return ()=>false;
@@ -30,4 +31,4 @@ function betaMetadata(q,scope,user,now,hintCount){
  const data=L.metadata({q:q.stem,subject:part?.selection?.subject,level:part?.selection?.grade,difficulty:q.difficulty<=2?'easy':q.difficulty===3?'medium':'hard'},user,now);
  return data?{...data,conceptIds:q.conceptIds.slice(0,100),questionId:q.questionId,questionRevision:q.revision,qualityStatus:'beta-correction-unreconciled',hintObserved:hintCount>0}:null;
 }
-module.exports={fresh,allowed,provenance,prepareSigned,betaMetadata};
+module.exports={issued,fresh,allowed,provenance,prepareSigned,betaMetadata};
