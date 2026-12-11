@@ -732,10 +732,10 @@ async function perform(action, value) {
   } finally { working=false; }
 }
 
-function creditSolo(quiz, choice) {
+function creditSolo(quiz, choice, {evidenceOnly=false}={}) {
   const uid = getMainUser()?.uid;
-  if (preview || adminAccount() || !uid || !quiz?.data || !(quiz.soloProof || (state?.phase==='earning' && quiz.bankQuestionId))) return;
-  const input={question:quiz.data.q,options:quiz.data.opts,proof:quiz.soloProof,bankId:quiz.bankQuestionId,drawId:quiz.soloDrawId|| (quiz.soloDrawId=crypto.randomUUID()),choice};
+  if (preview || adminAccount() || !uid || !quiz?.data || (evidenceOnly?!quiz.soloProof||!!quiz.bankQuestionId:state?.phase!=='earning'||!(quiz.soloProof||quiz.bankQuestionId))) return false;
+  const input={question:quiz.data.q,options:quiz.data.opts,proof:quiz.soloProof,bankId:quiz.bankQuestionId,drawId:quiz.soloDrawId|| (quiz.soloDrawId=crypto.randomUUID()),choice,...(evidenceOnly?{evidenceOnly:true}:{})};
   soloQueue=soloQueue.then(async()=>{
     if (getMainUser()?.uid!==uid) return;
     try { await api('solo',input); }
@@ -746,6 +746,7 @@ function creditSolo(quiz, choice) {
       }
     }
   }).catch(()=>{});
+  return true;
 }
 
 function showBalanceOnHome() {
