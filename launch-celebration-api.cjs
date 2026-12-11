@@ -11,7 +11,7 @@ const validUid = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.
 const read = async (tx, ref) => (await tx.get(ref)).data();
 
 async function freeAnswer(db, uid, input, now, env) {
-  const active=Store.enabled(db,env),{question,options,proof,bankId,drawId,choice}=input;
+  const active=Store.enabled(db,env)&&input.evidenceOnly!==true,{question,options,proof,bankId,drawId,choice}=input;
   // No new bank draw can be proven by a client-generated UUID. Preserve
   // existing festival credits but don't count these as signed evidence.
   if(!active&&(!proof||bankId))return {credited:false};
@@ -19,10 +19,13 @@ async function freeAnswer(db, uid, input, now, env) {
     !Number.isInteger(choice)||choice<0||choice>=options.length||
     options.some(option=>typeof option!=='string'||option.length>24000))throw R.fail('作答資料無效',400);
   const Evidence=require('./learning-evidence.cjs');
-  const signed=proof&&!bankId?require('./solo-question-receipt.cjs').read(uid,{proof,question,options}):null;
+  const verify=()=>proof&&!bankId?require('./solo-question-receipt.cjs').read(uid,{proof,question,options}):null;
+  const standalone=active?null:verify();
+  if(!active&&!Evidence.fresh(standalone,now))return {credited:false};
   return db.runTransaction(async tx=>{
     const config=active?await read(tx,Store.configRef(db)):null;
     const earning=R.phase(config,now)==='earning';
+    const signed=earning?null:active?verify():standalone;
     if(!earning&&!Evidence.fresh(signed,now))return {credited:false};
     const user=await read(tx,db.collection('users').doc(uid));
     if(!user||user.uid&&user.uid!==uid)throw R.fail('找不到玩家資料',404);
