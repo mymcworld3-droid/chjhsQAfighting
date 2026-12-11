@@ -126,3 +126,31 @@ d1-usage.cjs process-local bounded counters；不寫 D1、不保留 SQL、bindin
 - 首次慶典查詢：1 次操作、3 批、30 SQL、8 SQLite 變更列；重複查詢：20 次、40 批、480 SQL、0 變更列；收藏：20 次、40 批、100 SQL、0 變更列；50 人稱號：5 次、10 批、250 SQL、0 變更列。共 46 次操作、93 批、860 SQL、8 變更列。Cloudflare rows read/written 未取得，不以 SQLite 數字替代。
 - [完整回歸](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/48707912944) 尚未通過，9 項失敗：快取版本契約2、開山劍退身動畫1（-0/0）、副本鏡頭 fixture2（export 語法）、武器副本頁面4（含恢復入口／境界選擇）。[武器副本專項](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/48707912853) 亦未通過。未降低門檻或更改測試以宣稱全綠。盤點階段前 Online 的全站回歸也為失敗，但不能據此證明目前每項失敗均屬既有。後續需逐項修復與重新驗證。
 - 第一階段程式與隔離證據已交付；正式 D1 及全站驗收仍阻擋完整簽核。未修改遊戲平衡、正式資料或 TTL，未開放研究匯出、未部署 Render、未合併 main。
+
+
+## 10. 第二階段：可信學習證據整合（開發中）
+### 實作與相容性
+- 原有 playerAnalyticsEvents 保持單一營運分析集合，不新建平行研究資料庫，不改 90 日 TTL。新權威作答增加 evidence.schemaVersion=2、source、receiptHash、assistance、authority；舊資料仍可辨識為原始版本。現有固定 mode/receipt ID 不重新命名、不回填不明來源。非答題結算保持原有格式。
+- 一般問道新 HMAC 收據加入伺服器 issuedAtMs。題幹、完整選項集合、UID、收據皆由 HMAC 綁定；7 日有效期僅限新增分析提交，不改既有題目結算／慶典有效期。未簽發時間的舊收據、客戶端任意 bank draw ID 不當新可信提交。選項正誤由伺服器計算，不接受前端 isCorrect。signed-submission 不是權威結算，報表分列，無法證明獨立作答或學生未抄答案。
+- 保留原慶典 earning 路徑與獎勵；活動之外，原有已驗證 /api/launch-celebration/solo 路徑可 evidenceOnly=true，絕不結算活動獎勵。前端舊慶典路徑已排隊時不再另發 evidenceOnly；非慶典於既有作答保存後送出。仍屬 best-effort 網路回報，不能宣稱完整覆蓋。
+- 同一新簽章共享題於一般問道／問道試煉共用 uid+簽章的 canonical hash；交易讀既有紀錄，重送不覆蓋先前提交；權威戰場結算可升格該文件並以實際結算正誤為準。先結算後重送一般問道不降格。不改戰場 exam_logs、skip、修為、令印與防重領規則。
+- Beta standalone finishStudy 對真實 terminal answer 新增投影，與原 attempt/studyEvent/terminal 同交易；跳過、invalid、重播不新增；game-bound 路徑由既有戰鬥 writeVerifiedSample 投影，不雙計。保留 registry questionId、revision、概念 ID、伺服器已觀測提示，未知輔助不當獨立作答。Beta 後續撤銷／品質修正尚未與全站品質對帳，標記 beta-correction-unreconciled，排除於知識點成效比較；原始可信結算數仍是觀測到的交易數。Beta 清除流程追加僅限 owner 且明確 betaEvidence 標記的投影清理；不執行正式清除。一般 analytics fence 持續有效。研究授權／匯出仍未開放。
+- 已修正第一階段九個全站回歸失敗對應的快取版本同步、測試 fixture ESM 載入、動態 tactical import 版本與 -0/0 比較。保留原本所有行為斷言，另補新對帳測試。最後 CI 尚待查核，不以提交推定通過。
+
+### 逐玩法對帳與剩餘限制
+| 路徑 | 第二階段狀態 | 仍需驗收 |
+|---|---|---|
+| 一般問道（新簽章題） | 已驗證提交、與共享戰場去重 | 正式權威獎勵結算遷移、斷線可靠投遞、簽發覆蓋率；未將客戶端題庫 UUID 視為權威 |
+| 慶典 | 既有活動收據與一般簽章共用投影；evidenceOnly 不發獎 | 活動期／非活動期真機、正式帳本對帳 |
+| 自適應 Beta | standalone 新投影，game-bound 沿用戰場；提示／題目版本 | 撤銷／修正投影對帳、正式開啟狀態與真實資料 |
+| 問道試煉／武器副本／戰棋 | 原有權威樣本加 provenance；共享簽章 canonical | 全遊戲逐路徑對帳、測試帳號過濾舊資料 |
+| 多人副本、切磋、閉關、塔、悟道、化身問鼎 | 原有權威交易經共同 writeVerifiedSample 增加來源與收據雜湊 | 正式覆蓋率及跨庫／同題跨場次鍵稽核 |
+| 清霜團本 raid-room-api | 已定位 C 交易的 lastPlayerResolution、actionId、加密題票 | 尚未接入 A 分析：需 durable cross-store outbox、刪除 fence 及重送對帳，不能僅靠 post-response best-effort 宣稱完整 |
+| 洞天、legacy duel、舊題庫／舊自適應 | 尚未確認完整可信結算 | 後續補權威收據，不從 exam_logs 或客戶端自報推造 |
+| 問道助手 | 仍僅營運觀測 | 第六階段接入伺服器提示與後續獨立新題；不保存對話 |
+保留既有 question_started/answer_completed、exam_logs 及營運事件；現時未達完整替代門檻，不停止寫入，不宣稱 D1 減量。新簽章證據增加必要的讀寫成本；後續依實測取捨。
+
+### 第二階段驗收
+- tests/learning-evidence.test.cjs：真實 HMAC 驗證、改題/跨帳號、過期、SQLite concurrent/replay、管理員與刪除 fence、不改獎勵、共享題升格及小群組；既有 Beta stage21/22 測試追加 terminal/replay/hint/skip/清除對帳。
+- scripts/baseline-education-d1.cjs：保留第一階段四個 workload（共46次、93批、860 SQL、8 SQLite changes 基準），新增一次新簽章與20次重送，要求1筆證據、重送零 SQLite 變更。Cloudflare meta 缺失維持 null；不得把 SQLite 變更當正式計費。
+- 尚無正式 D1、全玩家收據或研究同意資料；完整第二階段驗收尚待 CI、跨玩法對帳、正式環境隔離驗證。未合併 main、未部署 Render、未操作正式資料。
