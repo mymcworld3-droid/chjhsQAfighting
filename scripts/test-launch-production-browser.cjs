@@ -130,7 +130,23 @@ async function main(){
       const shop=frame.locator('#page-launch-shop.active-page');
       await shop.locator('.launch-featured').waitFor();
       await shop.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
-      if(uid==='u2')assert.ok(await shop.locator('[data-launch="buy"]').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>n.disabled)));
+      if(uid==='u2'){
+        // Admin preview has a separate real self-only wallet since the full
+        // admin celebration feature was introduced. Test exact eligibility,
+        // plus denial of the ordinary player redemption route and no writes
+        // from merely opening the shop; dedicated browser tests exercise purchase.
+        const expected=Store.preview({...config,publishedAt:config.startAt-1},'earning',eventNow);
+        const buttons=await shop.locator('[data-launch="buy"]').evaluateAll(nodes=>nodes.map(n=>({id:n.dataset.value,disabled:n.disabled})));
+        assert.equal(buttons.length,expected.products.length);
+        assert.equal(new Set(buttons.map(n=>n.id)).size,expected.products.length);
+        for(const item of expected.products){
+          const actual=buttons.find(n=>n.id===item.id);assert.ok(actual,item.id);
+          assert.equal(actual.disabled,!(item.eligible&&item.bought<item.limit&&item.price<=expected.balance),item.id);
+        }
+        assert.ok(buttons.every(n=>!n.disabled),'fresh admin private wallet supports every configured item');
+        await assert.rejects(Store.transact(f.db,uid,'redeem',{id:expected.products[0].id,requestId:'admin-normal-route-denied'},eventNow,env),{status:403});
+        assert.equal((await Store.playerRef(f.db,uid).get()).exists,false,'preview and rejected ordinary redemption do not write');
+      }
       await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-shop.png'),animations:'disabled'});
       await shop.getByRole('button',{name:'返回慶典',exact:true}).click();
       await center.getByRole('button',{name:'開山試煉',exact:true}).click();
