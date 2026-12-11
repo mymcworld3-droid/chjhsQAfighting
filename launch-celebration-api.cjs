@@ -11,22 +11,29 @@ const validUid = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.
 const read = async (tx, ref) => (await tx.get(ref)).data();
 
 async function freeAnswer(db, uid, input, now, env) {
-  if (!Store.enabled(db, env)) return { credited: false };
-  const { question, options, proof, bankId, drawId, choice } = input;
-  if (typeof question !== 'string' || question.length > 24000 || !Array.isArray(options) ||
-      !Number.isInteger(choice) || choice < 0 || choice >= options.length ||
-      options.some(option => typeof option !== 'string' || option.length > 24000)) throw R.fail('作答資料無效', 400);
-  return db.runTransaction(async tx => {
-    const config = await read(tx, Store.configRef(db));
-    if (R.phase(config, now) !== 'earning') return { credited: false };
-    const user = await read(tx, db.collection('users').doc(uid));
-    if (!user || user.uid && user.uid !== uid) throw R.fail('找不到玩家資料', 404);
-    if (user.isAdmin === true) return { credited: false };
-    const questionId = bankId ? 'bank-' + drawId : 'solo-' + String(proof || '').split('.')[1];
-    const q = require('./tactical-combat-api.cjs').__test.sharedSoloQuestion(uid, user, { mode: 'pve' },
-      { questionId, soloQuestion: { question, options, proof, bankId, drawId } });
-    const apply = await Store.prepareActivity(tx, db, uid, { now, question: q.q, receipt: q.id, user, env });
-    return { credited: apply() === true };
+  const active=Store.enabled(db,env),{question,options,proof,bankId,drawId,choice}=input;
+  // No new bank draw can be proven by a client-generated UUID. Preserve
+  // existing festival credits but don't count these as signed evidence.
+  if(!active&&(!proof||bankId))return {credited:false};
+  if(typeof question!=='string'||question.length>24000||!Array.isArray(options)||
+    !Number.isInteger(choice)||choice<0||choice>=options.length||
+    options.some(option=>typeof option!=='string'||option.length>24000))throw R.fail('作答資料無效',400);
+  const Evidence=require('./learning-evidence.cjs');
+  const signed=proof&&!bankId?require('./solo-question-receipt.cjs').read(uid,{proof,question,options}):null;
+  return db.runTransaction(async tx=>{
+    const config=active?await read(tx,Store.configRef(db)):null;
+    const earning=R.phase(config,now)==='earning';
+    if(!earning&&!Evidence.fresh(signed,now))return {credited:false};
+    const user=await read(tx,db.collection('users').doc(uid));
+    if(!user||user.uid&&user.uid!==uid)throw R.fail('找不到玩家資料',404);
+    if(user.isAdmin===true)return {credited:false};
+    // Existing festival validation/reward unchanged. Independent signed
+    // submission evidence is not a second festival reward or settlement.
+    const q=earning?require('./tactical-combat-api.cjs').__test.sharedSoloQuestion(uid,user,{mode:'pve'},
+      {questionId:bankId?'bank-'+drawId:'solo-'+String(proof||'').split('.')[1],soloQuestion:{question,options,proof,bankId,drawId}}):signed;
+    const evidence=await Evidence.prepareSigned(tx,db,uid,q,user,choice,now);
+    const apply=earning?await Store.prepareActivity(tx,db,uid,{now,question:q.q,receipt:q.id,user,env}):()=>false;
+    return {credited:apply()===true,evidenceRecorded:evidence()};
   });
 }
 
