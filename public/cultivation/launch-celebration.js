@@ -51,6 +51,7 @@ const adminAccount = () => window.getCurrentUserData?.()?.isAdmin === true || st
 let state = null, owner = '', tab = 'overview', category = 'all', working = false, lastCheck = 0;
 let collection = {}, selected = {}, armedAction = 'move', centerScroll = 0, trialFocus = '';
 let requestSequence = 0, refreshPromise = null, soloQueue = Promise.resolve(), lastSeen = 0, receipt = null;
+let statusRetryAt=0,titleRetryAt=0;
 let countdown = null, festivalClock = null, festivalClockAnchor = 0, festivalClockServer = 0, festivalEnter = true;
 let guardianStrike = null, guardianTimer = null;
 let preview = null;
@@ -68,6 +69,7 @@ function paintTitle(node,id){
   node.innerHTML=titleMarkup(valid);node.hidden=!valid;
 }
 function syncTitles(){
+  if(document.visibilityState==='hidden'||Date.now()<titleRetryAt)return;
   const uid=getMainUser()?.uid||'';
   const own=uid&&collectionOwner===uid?selected.title:null;
   document.querySelectorAll('[data-launch-own-title]').forEach(node=>paintTitle(node,own));
@@ -90,8 +92,8 @@ function syncTitles(){
     if(epoch!==titleEpoch||getMainUser()?.uid!==uid)return;
     ids.forEach(id=>remoteTitles.set(id,{id:TITLE_IDS.has(data.titles?.[id])?data.titles[id]:null,at:Date.now()}));
     while(remoteTitles.size>1000)remoteTitles.delete(remoteTitles.keys().next().value);
-    success=true;
-  }).catch(()=>{}).finally(()=>{
+    success=true;titleRetryAt=0;
+  }).catch(error=>{titleRetryAt=Date.now()+(error.status===429?60000:10000);}).finally(()=>{
     if(epoch!==titleEpoch)return;
     titlesPending=false;
     if(success)scheduleTitles();
@@ -270,23 +272,25 @@ async function refresh(force = false) {
     collectionOwner='';collectionRead=null;collectionReadAt=0;appearanceRevision++;
     remoteTitles.clear();titleEpoch++;titlesPending=false;scheduleTitles();
     clearTimeout(guardianTimer); guardianStrike = null;
-    requestSequence++; refreshPromise = null; lastCheck = 0; banner();
+    requestSequence++; refreshPromise = null; lastCheck = 0; statusRetryAt=0; titleRetryAt=0; banner();
   }
   if (!uid) return;
   // Preview never calls the settling status endpoint. Server independently rejects admin earning.
   if (preview || adminAccount()) { banner(); return state; }
   if (refreshPromise) return refreshPromise;
+  if(Date.now()<statusRetryAt)return state;
   if (!force && Date.now() - lastCheck < 30000) return state;
   const sequence = ++requestSequence,revision=appearanceRevision;
   refreshPromise = (async () => {
     const data = await api('status');
     if (sequence !== requestSequence || getMainUser()?.uid !== uid) return null;
-    lastCheck = Date.now();
+    lastCheck = Date.now();statusRetryAt=0;
     if(revision!==appearanceRevision&&data.selected){data.selected=selected;data.collection=collection;}
     applyData(data);
     if ([CENTER, SHOP, TRIAL].includes(currentId())) render();
     return data;
   })().catch(error => {
+    if(sequence===requestSequence)statusRetryAt=Date.now()+(error.status===429?60000:5000);
     if ([CENTER, SHOP, TRIAL].includes(currentId())) message(error.message, true);
     return null;
   }).finally(() => { if (sequence === requestSequence) refreshPromise = null; });
@@ -951,7 +955,7 @@ document.addEventListener('click',async event=>{
 
 function updateCollection(force=false) {
   const uid=getMainUser()?.uid;
-  if(!uid||collectionRead||(!force&&collectionOwner===uid&&Date.now()-collectionReadAt<60000))return;
+  if(!uid||document.visibilityState==='hidden'||collectionRead||(!force&&collectionOwner===uid&&Date.now()-collectionReadAt<60000))return;
   const revision=appearanceRevision;
   const task=api('collection').then(data=>{
     if(getMainUser()?.uid!==uid||revision!==appearanceRevision)return;
@@ -1105,8 +1109,8 @@ document.addEventListener('submit',event=>{
 // preview and a temporarily unavailable event server. Never run during login.
 const onHome = force => {
   if(currentId()==='page-home'){queueArt('overview');void window.preloadTacticalBattle?.({ancestral:true});}
-  void refresh(force).then(showBalanceOnHome);
-  updateCollection();scheduleTitles();
+  if(document.visibilityState==='hidden')return;
+  void refresh(force).then(()=>{showBalanceOnHome();updateCollection();scheduleTitles();});
 };
 function warmOnIntent(event) {
   const target=event.target.closest?.('[data-launch-entry],[data-launch-permanent],[data-launch]');
@@ -1132,7 +1136,7 @@ window.addEventListener('xiuxian:page-switched',event=>{
   const page=event.detail?.pageId;
   if(page!==CENTER)stopFestivalClock();
   if (preview && ![CENTER,SHOP,TRIAL].includes(page)) preview=null;
-  if (page==='page-home'||page==='page-gameplay') {startupArt=false;onHome(live(state));}
+  if (page==='page-home'||page==='page-gameplay') {startupArt=false;onHome(false);}
   if ([CENTER,SHOP,TRIAL].includes(page)){queueArt(page===SHOP?'shop':page===TRIAL?'trial':'overview',true);void window.preloadTacticalBattle?.({ancestral:true});}
   if (page!==WARDROBE)wardrobeSequence++;
   if (page==='page-training') updateCollection();
