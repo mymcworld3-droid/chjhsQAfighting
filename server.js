@@ -96,10 +96,8 @@ app.use('/api', (req,res,next) => {
 });
 // Aggregate fixed feature labels only; never retain URL parameters or player identifiers.
 const D1Usage=require('./d1-usage.cjs');
-const d1Features=new Set(['data','alliance-chat','friends','sparring','invitations','raid','raid-room','dungeon','tactical','meditation','quests','quest','generate-quiz','admin','refinery','adaptive','adaptive-learning','market','dongtian','identity','vocabulary','player','inventory']);
 app.use('/api',(req,res,next)=>{
-    const feature=String(req.path||'').split('/')[1];
-    return D1Usage.withUsage(d1Features.has(feature)?feature:'other-api',next);
+    return D1Usage.withUsage(D1Usage.classify(req.path),next);
 });
 app.post('/api/admin/d1-usage',async(req,res)=>{
     res.set('Cache-Control','private, no-store');
