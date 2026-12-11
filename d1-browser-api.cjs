@@ -309,8 +309,8 @@ function registerD1BrowserApi(app,{env=process.env,resolve=role=>adminProject(ro
       const context={uid:decoded.uid,admin:own?.data()?.isAdmin===true,decoded,betaStorageRequired:env.GAME_DATA_BACKEND==='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED==='1'};
       if(input.action==='commit'){
         for(let attempt=0;;attempt++){
-          try{await executeCommit(db,input,context);break;}
-          catch(e){if(e.code!=='aborted'||input.reads?.length||attempt>=4)throw e;}
+          try{require('./d1-usage.cjs').transactionAttempt();await executeCommit(db,input,context);break;}
+          catch(e){if(e.code!=='aborted'||input.reads?.length||attempt>=4)throw e;require('./d1-usage.cjs').transactionRetry();}
         }
         return res.json({ok:true});
       }
