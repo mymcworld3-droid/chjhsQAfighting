@@ -111,10 +111,10 @@ async function run() {
     await page.setViewportSize({ width:390,height:844 });
     await page.emulateMedia({reducedMotion:'no-preference'});
     await at('#page-home[data-home-v2-motion="on"]').waitFor();
-    assert.equal(await at('.sect-lobby-aura').evaluate(el=>getComputedStyle(el).animationName),'sect-lobby-light');
+    assert.equal(await at('#sect-lobby-portrait').evaluate(el=>getComputedStyle(el).animationName),'sect-lobby-idle');
     await page.emulateMedia({reducedMotion:'reduce'});
     await at('#page-home[data-home-v2-motion="off"]').waitFor();
-    assert.equal(await at('.sect-lobby-aura').evaluate(el=>getComputedStyle(el).animationName),'none');
+    assert.equal(await at('#sect-lobby-portrait').evaluate(el=>getComputedStyle(el).animationName),'none');
 
     const bag = entry.filter({hasText:'行囊'});
     await bag.click();
