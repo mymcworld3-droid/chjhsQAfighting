@@ -8,6 +8,10 @@ async function run() {
   const fixture = await createFixture({productionHtml:true,registerApi(app,{db,verifyToken}) {
     const {createHandler} = require('../quest-api.cjs').__test;
     app.get('/api/quests',createHandler({resolveA:()=>({db,auth:{verifyIdToken:verifyToken}})}));
+    require('../tactical-combat-api.cjs')(app,{
+      resolve:()=>({db}),
+      verify:async req=>(await verifyToken(String(req.get('authorization')||'').replace(/^Bearer /,''))).uid
+    });
   }});
   const engine = process.argv[2] || 'chromium';
   let browser;
@@ -16,7 +20,7 @@ async function run() {
       const profile = fixture.db.doc('users/' + uid);
       await profile.set({
         ...(await profile.get()).data(), isAdmin: uid === 'u2',
-        storyProgressV1: { gender:'female' }
+        storyProgressV1: { gender:uid === 'u2' ? 'male' : 'female' }
       });
     }
     await new Promise(resolve => fixture.server.listen(0, '127.0.0.1', resolve));
@@ -33,6 +37,13 @@ async function run() {
       const tailwind = process.env.SECT_TAILWIND_JS;
       if (url.hostname === 'cdn.tailwindcss.com' && tailwind)
         return route.fulfill({status:200, contentType:'application/javascript', body:await readFile(tailwind)});
+      const fontAwesome = process.env.SECT_FA_CACHE;
+      if (fontAwesome && url.hostname === 'cdnjs.cloudflare.com' && url.pathname.startsWith('/ajax/libs/font-awesome/6.4.0/')) {
+        if (url.pathname.endsWith('/all.min.css'))
+          return route.fulfill({status:200,contentType:'text/css',body:await readFile(join(fontAwesome,'all.min.css'))});
+        if (url.pathname.endsWith('/fa-solid-900.woff2'))
+          return route.fulfill({status:200,contentType:'font/woff2',headers:{'access-control-allow-origin':'*'},body:await readFile(join(fontAwesome,'fa-solid-900.woff2'))});
+      }
       if (url.hostname === 'www.gstatic.com') {
         const sdk = /^\/firebasejs\/10\.7\.1\/firebase-(app|auth|firestore)\.js$/.exec(url.pathname);
         if (sdk) {
@@ -48,7 +59,8 @@ async function run() {
     await page.goto(base + '/?qa=1&testUser=u1', { waitUntil:'domcontentloaded', timeout:45000 });
     const frame = page.frameLocator('#game-frame');
     const at = selector => frame.locator(selector);
-    const entry = at('[data-sect-destination]');
+    const entry = at('.sect-lobby-shortcuts button');
+    const trial = at('#btn-home-start');
     const toggle = at('#sect-menu-open');
     const back = at('#sect-back');
     const menu = at('#sect-menu');
@@ -59,16 +71,22 @@ async function run() {
     await toggle.waitFor();
     assert.equal(await at('#bottom-nav').isVisible(), false);
     assert.equal(await back.isVisible(), false);
-    assert.equal(await entry.count(), 3);
+    await at('#sect-lobby-portrait:not([hidden])').waitFor();
+    assert.equal(await entry.count(), 8);
     for (const [width,height] of [[1440,900],[1920,1080],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[430,932],[932,430],[844,390],[568,320],[320,568]]) {
       await page.setViewportSize({ width,height });
       await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const mainAction = await trial.boundingBox();
+      assert.ok(mainAction.height >= 43 && mainAction.y >= 0 && mainAction.y + mainAction.height <= height+1,JSON.stringify({width,height,mainAction}));
       for (const link of await entry.all()) {
         await link.waitFor();
         const hit = await link.boundingBox();
         assert.ok(hit.width >= 43 && hit.height >= 43, JSON.stringify(hit));
         assert.ok(hit.x >= -1 && hit.y >= -1 && hit.x + hit.width <= width+1 && hit.y + hit.height <= height+1, JSON.stringify({width,height,hit}));
+        assert.ok(mainAction.y+mainAction.height <= hit.y+1, 'shortcut ribbon sits below the trial button');
+        assert.ok(mainAction.width * mainAction.height > 1.6 * hit.width * hit.height, 'trial is the largest action');
       }
+      await at('.home-v2-backdrop-art img').evaluate(img => img.decode().catch(() => {}));
       await capture('home',width,height);
       await toggle.click();
       await menu.waitFor();
@@ -84,7 +102,45 @@ async function run() {
     }
 
     await page.setViewportSize({ width:390,height:844 });
-    await entry.filter({ hasText:'問道' }).click();
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await at('#page-home[data-home-v2-motion="on"]').waitFor();
+    assert.equal(await at('.sect-lobby-aura').evaluate(el=>getComputedStyle(el).animationName),'sect-lobby-light');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await at('#page-home[data-home-v2-motion="off"]').waitFor();
+    assert.equal(await at('.sect-lobby-aura').evaluate(el=>getComputedStyle(el).animationName),'none');
+
+    const bag = entry.filter({hasText:'行囊'});
+    await bag.click();
+    await menu.getByRole('button',{name:/武器裝備/}).waitFor();
+    await menu.getByRole('button',{name:'幻化',exact:true}).waitFor();
+    await page.keyboard.press('Escape');
+    await menu.waitFor({state:'hidden'});
+    assert.equal(await bag.evaluate(el=>el===el.ownerDocument.activeElement),true);
+
+    await trial.click();
+    const battle = at('#tactical-combat:not([hidden])');
+    await battle.locator('canvas[aria-keyshortcuts]').waitFor({timeout:45000});
+    await at('#startup-cloud-curtain').waitFor({state:'detached',timeout:45000});
+    assert.equal(await toggle.isHidden(),true);
+    const acknowledge = battle.locator('[data-intro-ack]');
+    if (await acknowledge.isVisible()) await acknowledge.click();
+    await capture('trial',390,844);
+    await battle.locator('[data-close]:enabled').click();
+    await battle.waitFor({state:'hidden',timeout:30000});
+    await at('#page-home.active-page').waitFor();
+
+    await entry.filter({hasText:'任務'}).click();
+    await at('#quest-dialog[open] .quest-card').first().waitFor();
+    await page.keyboard.press('Escape');
+    await at('#quest-dialog[open]').waitFor({state:'hidden'});
+    for (const [label,selector] of [['坊市','#page-store'],['仙友','#page-social'],['設定','#page-settings']]) {
+      await entry.filter({hasText:label}).click();
+      await at(selector+'.active-page').waitFor();
+      await back.click();
+      await at('#page-home.active-page').waitFor();
+    }
+
+    await entry.filter({ hasText:'學習' }).click();
     await at('#page-learning.active-page').waitFor();
     await capture('learning',390,844);
     await at('#daily-english-vocabulary').click();
@@ -139,13 +195,14 @@ async function run() {
     await adminFrame.getByRole('dialog',{name:'青雲問道'}).getByRole('button',{name:'踏入青雲',exact:true}).click({timeout:45000});
     await adminFrame.locator('#page-home.active-page').waitFor({timeout:60000});
     await adminFrame.locator('#game-startup-gate').waitFor({state:'detached',timeout:60000});
+    await adminFrame.locator('#sect-lobby-portrait[src$="/player-male.webp"]:not([hidden])').waitFor();
     await adminFrame.locator('#sect-menu-open').click();
     await adminFrame.locator('#sect-menu').getByRole('button',{name:'設定',exact:true}).click();
     await adminFrame.locator('#sect-menu').getByRole('button',{name:'管理後台',exact:true}).click();
     await adminFrame.locator('#page-admin.active-page').waitFor();
     await adminPage.close();
 
-    console.log(engine + ': scene entrances, Back, twelve viewports, both permission roles and three dialog flows passed.');
+    console.log(engine + ': main trial entered the real battlefield, eight shortcuts, twelve viewports, both permission roles and three dialog flows passed.');
 
     async function capture(name,width,height) {
       if (!process.env.SECT_SCREENSHOT_DIR) return;

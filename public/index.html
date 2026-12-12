@@ -712,7 +712,8 @@ body.xianxia-theme main:has(#page-training.active-page),
       }
     </style>
     <link rel="stylesheet" href="styles/shared-gameplay.css?v=20261125-v2-final-v1">
-    <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261212-v3">
+    <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261212-lobby">
+    <link rel="stylesheet" href="styles/sect-lobby.css?v=20261212-lobby">
     <link rel="stylesheet" href="styles/sect-pages-v3.css?v=20261212-v3">
 </head>
 <body class="xianxia-theme ui-cleanup font-sans h-[100dvh] flex flex-col overflow-hidden text-slate-100 selection:bg-cyan-500 selection:text-white bg-slate-950">
@@ -728,7 +729,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         <div class="flex items-center gap-3">
             <span id="launch-header-title" data-launch-own-title hidden></span>
             <div id="user-info" class="glass-capsule px-3 py-1 text-xs font-bold text-cyan-300 flex items-center gap-2" data-i18n="not_logged_in">未登入</div>
-            <button id="sect-menu-open" type="button" class="sect-menu-open" aria-haspopup="dialog" aria-controls="sect-menu" aria-expanded="false" hidden><img src="/assets/launch-celebration/seal-mark.webp" width="42" height="42" alt=""><span>宗門令</span></button>
+            <button id="sect-menu-open" type="button" class="sect-menu-open" aria-haspopup="dialog" aria-controls="sect-menu" aria-expanded="false" hidden><img src="/assets/launch-celebration/seal-mark.webp" width="42" height="42" alt=""><span>全部功能</span></button>
         </div>
     </header>
 
@@ -760,18 +761,18 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <source media="(orientation: portrait)" srcset="/assets/home-v2/sect-portrait.webp">
                 <source media="(max-width:960px)" srcset="/assets/home-v2/sect-landscape-960.webp">
                 <img src="/assets/home-v2/sect-landscape.webp" alt="" decoding="async" loading="eager">
-              </picture><span class="home-v2-mist"></span><span class="sect-scene-palace"></span></div>
-            <nav class="sect-scene-destinations" aria-label="宗門場景入口">
-                <button type="button" data-sect-destination="learning"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>問道</span></button>
-                <button type="button" data-sect-destination="training"><i class="fa-solid fa-fan" aria-hidden="true"></i><span>修煉</span></button>
-                <button type="button" data-sect-destination="explore"><i class="fa-solid fa-mountain" aria-hidden="true"></i><span>歷練</span></button>
-            </nav>
+              </picture><span class="home-v2-mist"></span></div>
+            <div class="sect-lobby-art" aria-hidden="true">
+                <span class="sect-lobby-aura"></span>
+                <span class="sect-lobby-sparks"></span>
+                <img id="sect-lobby-portrait" alt="" width="602" height="940" decoding="async" hidden>
+            </div>
             <div class="xianxia-page-heading">
                 <div><div class="xianxia-eyebrow">青雲問道</div><h2>宗門</h2><p>今日修行，由此開始。</p></div>
 
             </div>
     
-            <div class="home-layout"> <div hidden class="glass-panel mt-4 rounded-3xl p-6 relative overflow-hidden group border-t border-cyan-500/30">
+            <div class="home-layout sect-lobby-layout"> <div hidden class="glass-panel mt-4 rounded-3xl p-6 relative overflow-hidden group border-t border-cyan-500/30">
                     <div class="absolute -top-10 -right-10 w-40 h-40 bg-cyan-500/20 rounded-full blur-[60px] pointer-events-none"></div>
             
                     <div class="relative z-10 flex flex-col items-center text-center">
@@ -892,6 +893,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                         <span id="home-novice-action-label" class="font-sci" hidden></span>
                         <span class="text-[9px] text-blue-300 font-mono">答題蓄力 · 走位獵妖</span>
                     </div>
+                    <span class="sect-lobby-enter" aria-hidden="true">›</span>
                 </button>
                 <button id="btn-home-free-quiz" type="button" class="home-free-quiz" onclick="startFreeQuizFlow()">自由問道</button>
 
@@ -925,6 +927,17 @@ body.xianxia-theme main:has(#page-training.active-page),
 
 
 
+
+                <nav class="sect-lobby-shortcuts" aria-label="常用功能">
+                    <button type="button" data-sect-destination="training"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i><span>修煉</span></button>
+                    <button type="button" data-sect-destination="learning"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>學習</span></button>
+                    <button type="button" data-sect-destination="explore"><i class="fa-solid fa-mountain" aria-hidden="true"></i><span>歷練</span></button>
+                    <button type="button" data-sect-menu-group="inventory" aria-haspopup="dialog" aria-controls="sect-menu"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>行囊</span></button>
+                    <button type="button" data-sect-destination="sect" aria-haspopup="dialog" aria-controls="quest-dialog"><i class="fa-solid fa-scroll" aria-hidden="true"></i><span>任務</span><b class="sect-lobby-task-dot" aria-hidden="true"></b></button>
+                    <button type="button" data-sect-destination="market"><i class="fa-solid fa-store" aria-hidden="true"></i><span>坊市</span></button>
+                    <button type="button" data-sect-destination="friends"><i class="fa-solid fa-user-group" aria-hidden="true"></i><span>仙友</span></button>
+                    <button type="button" data-sect-destination="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>設定</span></button>
+                </nav>
 
                 <aside class="sect-actions" aria-label="宗門事務">
                     <button id="quest-open" class="sect-action" type="button" aria-haspopup="dialog" aria-controls="quest-dialog" aria-expanded="false">
@@ -1676,8 +1689,8 @@ body.xianxia-theme main:has(#page-training.active-page),
         window.QAGameAudio?.setMusicPhase?.('title');
       }
     </script>
-    <script type="module" src="main.js?v=20261212-sect-navigation-v3"></script>
-    <script type="module" src="cultivation/sect-navigation-v3.js?v=20261212-v3"></script>
+    <script type="module" src="main.js?v=20261212-lobby"></script>
+    <script type="module" src="cultivation/sect-navigation-v3.js?v=20261212-lobby"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>

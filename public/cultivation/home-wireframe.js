@@ -166,7 +166,7 @@ function display(preview){
     stage.toggleAttribute('data-home-stage-known',Boolean(preview.stage));
     stage.textContent=preview.stage
       ? '問道試煉 · 第 '+preview.stage+' 關'+(kind?' · '+kind:'')
-      : '進入試煉後顯示目前關卡';
+      : '試煉場景預覽';
   }
   renderPreviewImage(preview);
 }
@@ -205,6 +205,22 @@ async function syncTrialState(){
   try{await task;}finally{if(query===task)query=null;}
 }
 const homeRealmBadges=Object.freeze({凡人:'00',煉氣:'01',築基:'02',金丹:'03',元嬰:'04',化神:'05',煉虛:'06',合體:'07',渡劫:'08',半仙:'09',真仙:'10'});
+function refreshLobbyPortrait() {
+  const portrait = $('sect-lobby-portrait');
+  if (!portrait) return;
+  const uid = currentUid(), player = window.getCurrentUserData?.();
+  const gender = uid && (!player?.uid || player.uid === uid) && player?.storyProgressV1?.gender;
+  if ((gender !== 'female' && gender !== 'male') || $('page-home')?.hasAttribute('data-home-novice')) {
+    portrait.hidden = true;
+    portrait.removeAttribute('src');
+    return;
+  }
+  if (!visible()) return;
+  const source = '/assets/home-v2/lobby/player-' + gender + '.webp';
+  if (portrait.getAttribute('src') === source) return;
+  portrait.hidden = true;
+  portrait.src = source;
+}
 function refreshRealmDecoration(){
   const slot=$('xiuxian-avatar-slot'),panel=$('xiuxian-panel'),bar=$('xiuxian-progress');
   if(!slot||!panel)return;
@@ -250,6 +266,7 @@ function refreshNoviceHome(){
 }
 function update(){
   refreshNoviceHome();
+  refreshLobbyPortrait();
   refreshRealmDecoration();
   refreshSpiritStones();
   refreshFromProgress();
@@ -295,7 +312,9 @@ function init(){
   $('xiuxian-panel')?.addEventListener('animationend',event=>{
     if(event.animationName==='home-v2-upgrade')delete $('xiuxian-panel').dataset.homeV2Upgrade;
   });
-  window.addEventListener('qingyun:first-guide-progress',refreshNoviceHome);
+  window.addEventListener('qingyun:first-guide-progress',update);
+  const portrait = $('sect-lobby-portrait');
+  portrait?.addEventListener('load', () => { portrait.hidden = !portrait.naturalWidth; });
   $('btn-home-start')?.addEventListener('click',event=>{
     if(event.currentTarget.dataset.homeTrain!=='true')return;
     event.stopImmediatePropagation();

@@ -1,6 +1,6 @@
 // The original controls retain their listeners, authorization and loading logic.
 const groups = [
-  ['learning', '問道', 'book-open', [
+  ['learning', '學習', 'book-open', [
     ['藏經樓', '#sect-learning-entry', 'page-learning'],
     ['每日英文單字', '#daily-english-vocabulary', 'page-daily-vocabulary'],
     ['自由問道', '#btn-home-free-quiz'],
@@ -56,6 +56,13 @@ const overlay = [
   '#tactical-combat', '#martial-trial-modal', '#scope-studio', '#dungeon-map-view', '#dungeon-lobby'
 ].join(',');
 const hiddenSelector = '[hidden],.hidden,[aria-hidden="true"]';
+const isDisabled = source => source?.disabled === true || source?.getAttribute?.('aria-disabled') === 'true';
+const lobbyEntry = control => groups.find(group => group[0] === control.dataset.sectDestination)?.[3][0];
+
+function activateEntry(entry, source) {
+  if (entry[5]) entry[5](source === true ? null : source);
+  else source.click();
+}
 
 function openStore(source) {
   if (source) { source.click(); return; }
@@ -101,6 +108,7 @@ function init() {
   const dock = document.getElementById('bottom-nav');
   const back = document.getElementById('sect-back');
   const home = document.getElementById('page-home');
+  const lobbyLayout = home.querySelector('.sect-lobby-layout');
   const panels = menu.querySelector('.sect-menu-entries');
   const categories = menu.querySelector('.sect-menu-categories');
   const title = menu.querySelector('.sect-menu-group-title');
@@ -109,6 +117,7 @@ function init() {
   const stack = [];
   let group = '';
   let returning = false;
+  let menuTrigger = toggle;
 
   const activePage = () => main.querySelector('.page-section.active-page:not(.hidden)');
   const shown = element => element && !element.matches(hiddenSelector) && element.getClientRects().length > 0;
@@ -123,13 +132,14 @@ function init() {
 
   function synchronize() {
     const visible = Boolean(controlsAllowed());
+    lobbyLayout?.classList.toggle('home-layout', home.hasAttribute('data-home-novice'));
     toggle.hidden = !visible;
     back.hidden = !visible || activePage().id === 'page-home';
     if (menu.open && !visible) menu.close();
     home.querySelectorAll('[data-sect-destination]').forEach(control => {
-      const entry = groups.find(item => item[0] === control.dataset.sectDestination)?.[3][0];
+      const entry = lobbyEntry(control);
       const source = entry && sourceFor(entry);
-      control.disabled = !source || source.disabled;
+      control.disabled = !source || isDisabled(source);
     });
   }
   function showGroup(key, focus = true) {
@@ -148,7 +158,7 @@ function init() {
       const source = sourceFor(entry);
       if (!source) continue;
       const control = button(entry[0], 'angle-right');
-      const disabled = source.disabled === true || source.getAttribute?.('aria-disabled') === 'true';
+      const disabled = isDisabled(source);
       const reason = disabled ? source.title || '目前無法使用' : entry[4];
       if (reason) {
         const note = document.createElement('small');
@@ -160,10 +170,9 @@ function init() {
         control.setAttribute('aria-current', 'page');
       control.addEventListener('click', () => {
         const live = sourceFor(entry);
-        if (!live || live.disabled || live.getAttribute?.('aria-disabled') === 'true') { showGroup(key); return; }
+        if (!live || isDisabled(live)) { showGroup(key); return; }
         menu.close();
-        if (entry[5]) entry[5](live === true ? null : live);
-        else live.click();
+        activateEntry(entry, live);
         // Home-owned buttons may restore their focus after a dialog closes.
         if (live !== true && activePage()?.contains(live) && shown(live)) return;
         if (!document.activeElement || document.activeElement === document.body) toggle.focus({ preventScroll: true });
@@ -180,16 +189,24 @@ function init() {
     tab.addEventListener('click', () => showGroup(key));
     categories.append(tab);
   }
-  toggle.addEventListener('click', () => {
+  function openMenu(trigger, key = '') {
     if (!controlsAllowed() || menu.open || document.querySelector('dialog[open]')) return;
-    showGroup('', false);
+    menuTrigger = trigger;
+    showGroup(key, false);
     menu.showModal();
     toggle.setAttribute('aria-expanded', 'true');
-    categories.firstElementChild.focus();
+    (key ? panels.querySelector('button:enabled') || detailBack : categories.firstElementChild)?.focus();
+  }
+  toggle.addEventListener('click', () => openMenu(toggle));
+  home.querySelectorAll('[data-sect-menu-group]').forEach(control => {
+    control.addEventListener('click', () => openMenu(control, control.dataset.sectMenuGroup));
   });
   menu.addEventListener('close', () => {
     toggle.setAttribute('aria-expanded', 'false');
-    if (!toggle.hidden && document.activeElement === document.body) toggle.focus({ preventScroll: true });
+    if (document.activeElement === document.body) {
+      if (shown(menuTrigger)) menuTrigger.focus({ preventScroll: true });
+      else if (!toggle.hidden) toggle.focus({ preventScroll: true });
+    }
   });
   menu.addEventListener('click', event => { if (event.target === menu) menu.close(); });
   close.addEventListener('click', () => menu.close());
@@ -201,9 +218,9 @@ function init() {
   home.querySelectorAll('[data-sect-destination]').forEach(control => {
     control.addEventListener('click', () => {
       if (!controlsAllowed()) return;
-      const entry = groups.find(item => item[0] === control.dataset.sectDestination)?.[3][0];
+      const entry = lobbyEntry(control);
       const source = entry && sourceFor(entry);
-      if (source && !source.disabled) source.click();
+      if (source && !isDisabled(source) && !document.querySelector('dialog[open]')) activateEntry(entry, source);
     });
   });
 
@@ -256,7 +273,7 @@ function init() {
   changes.observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] });
   for (const id of ['login-screen', 'page-home', 'page-battle', 'page-quiz']) {
     const node = document.getElementById(id);
-    if (node) changes.observe(node, { attributes: true, attributeFilter: ['class', 'hidden'] });
+    if (node) changes.observe(node, { attributes: true, attributeFilter: ['class', 'hidden', 'data-home-novice'] });
   }
   const gameplay = main.querySelector('.gameplay-shell');
   if (gameplay) changes.observe(gameplay, {attributes:true, attributeFilter:['data-sparring-active']});

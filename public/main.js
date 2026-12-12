@@ -1,6 +1,6 @@
 // 核心登入模組必須優先且獨立載入。
 // Google 登入本身不被附加模組阻斷；登入後的遊戲則必須等所有修仙模組載入成功才開始。
-import './main-legacy.js?v=20261212-sect-navigation-v3';
+import './main-legacy.js?v=20261212-lobby';
 import './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './cultivation/dongtian-entry.js';
 // Presentation only: the existing route handlers retain ownership.
@@ -226,7 +226,7 @@ async function loadXiuxianFeaturesSafely() {
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261125-stone-reward-icon-v2`);
       } else if (modulePath === './cultivation/home-wireframe.js') {
-        loadedModule = await import(`${modulePath}?v=20261210-quiz-insight`);
+        loadedModule = await import(`${modulePath}?v=20261212-lobby`);
       } else if (modulePath === './cultivation/weapon-dungeons-page.js') {
         loadedModule = await import(`${modulePath}?v=20261211-living-atlas-v1`);
       } else if (modulePath === './cultivation/scope-fullscreen.js' || modulePath === './cultivation/dongfu-settings-collapsible.js') {

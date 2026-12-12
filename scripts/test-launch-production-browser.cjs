@@ -111,11 +111,12 @@ async function main(){
           return {src:img.currentSrc,ready:img.complete&&img.naturalWidth>0,visible:style.display!=='none'&&style.visibility==='visible'&&Number(style.opacity)>0,position:style.position,w:r.width,h:r.height,pw:p.width,ph:p.height};
         }));
         assert.ok(paint.every(p=>p.ready),JSON.stringify(paint));
-        const scene=frame.locator('.sect-scene-palace');
-        await scene.waitFor();
-        assert.ok(await scene.evaluate(el=>getComputedStyle(el).backgroundImage.includes('/assets/title-screen/palace.webp')));
-        const links=frame.locator('.sect-scene-destinations button');
-        assert.equal(await links.count(),3);
+        const portrait=frame.locator('#sect-lobby-portrait:not([hidden])');
+        await portrait.waitFor();
+        assert.ok(await portrait.evaluate(el=>el.complete&&el.naturalWidth>0));
+        assert.ok(await frame.locator('#btn-home-start').isVisible());
+        const links=frame.locator('.sect-lobby-shortcuts button');
+        assert.equal(await links.count(),8);
         for(const link of await links.all())assert.ok(await link.isVisible());
         await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-home-'+width+'x'+height+'.png'),animations:'disabled'});
       }

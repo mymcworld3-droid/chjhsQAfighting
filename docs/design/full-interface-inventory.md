@@ -5,8 +5,8 @@
 | 畫面 | 實際入口與 owner | 候選版調整 |
 |---|---|---|
 | 標題、登入、進場 | `title-screen/title-screen.js`、`main-legacy.js` | 沿用標題場景、驗證、踏入與雲幕；入口在全屏流程結束後顯示 |
-| 教學 | `first-visit.js`、`first-answer-guide.js`、`#page-home[data-home-novice]` | 教學保有原操作與目標；一般首頁採三個地點 |
-| 宗門 | `#page-home`、`home-wireframe.js` | 依方向使用既有底圖，疊上獨立大殿，保留玩家修為、靈石與慶典 |
+| 教學 | `first-visit.js`、`first-answer-guide.js`、`#page-home[data-home-novice]` | 教學保有原操作與目標；一般首頁以問道試煉及遊戲角色為焦點 |
+| 宗門 | `#page-home`、`home-wireframe.js` | 依方向使用既有底圖與原作角色，問道試煉及八個常用功能直接呈現；保留修為、靈石與當期活動 |
 | 藏經樓 | `#page-learning` | 藏經樓場景內可開啟單字、自由問道與學習設定 |
 | 每日英文 | `#page-daily-vocabulary`、`daily-vocabulary-page.js` | 保留字卡、測驗與複習步驟，調整標題、操作與資訊面板 |
 | 問道、助手、解析 | `#page-quiz`、`quiz-helper-panel`、`scope-fullscreen.js` | 答題流程自有返回；助手、回報與白板使用墨玉閱讀面板 |
