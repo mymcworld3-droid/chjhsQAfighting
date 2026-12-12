@@ -14,7 +14,7 @@ const menuEntries = [
   ['閉關', 'yin-yang', '#xiuxian-meditate'],
   ['境界圖錄', 'layer-group', '#xiuxian-path'],
   ['劇情', 'book', '#story-archive-launcher'],
-  ['開服慶典', 'gift', '[data-launch-entry]', 'page-launch-celebration'],
+  ['開服慶典', 'gift', '[data-launch-entry]', 'page-launch-celebration', null, () => document.getElementById('page-home').hasAttribute('data-home-novice')],
   ['青雲祖庭', 'torii-gate', '[data-launch-permanent]', 'page-launch-trial'],
   ['仙友', 'user-group', '#nav-grid [data-target="page-social"]', 'page-social'],
   ['九州仙榜', 'ranking-star', '[data-home-action="rank"]', 'page-rank'],

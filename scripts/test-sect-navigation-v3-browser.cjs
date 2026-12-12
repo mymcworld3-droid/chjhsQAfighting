@@ -60,6 +60,7 @@ async function run() {
     const frame = page.frameLocator('#game-frame');
     const at = selector => frame.locator(selector);
     const entry = at('.sect-lobby-shortcuts button');
+    const festival = at('#page-home [data-launch-entry]');
     const trial = at('#btn-home-start');
     const toggle = at('#sect-menu-open');
     const back = at('#sect-back');
@@ -99,6 +100,11 @@ async function run() {
         assert.ok(mainAction.y+mainAction.height <= hit.y+1, 'shortcut ribbon sits below the trial button');
         assert.ok(mainAction.width * mainAction.height > 1.6 * hit.width * hit.height, 'trial is the largest action');
       }
+      const event = await festival.boundingBox();
+      const wallet = await at('#home-spirit-stones').boundingBox();
+      assert.ok(event?.height >= 44 && event.x >= width/2 && event.x+event.width <= width+1 &&
+        event.y >= wallet.y+wallet.height && event.y+event.height <= mainAction.y &&
+        event.x < wallet.x+wallet.width && wallet.x < event.x+event.width,JSON.stringify({width,height,event,wallet}));
       await checkPortrait(at('#sect-lobby-portrait'),width,height);
       await at('.home-v2-backdrop-art img').evaluate(img => img.decode().catch(() => {}));
       await capture('home',width,height);
@@ -111,7 +117,7 @@ async function run() {
         return {x, y, label:control.textContent};
       }));
       assert.ok(rows.every((row,index) => row.x === rows[0].x && (!index || row.y > rows[index-1].y)), JSON.stringify(rows));
-      assert.equal(rows.some(row=>['任務','修煉','學習','歷練','行囊','武器裝備','問道試煉'].includes(row.label)),false);
+      assert.equal(rows.some(row=>['任務','修煉','學習','歷練','行囊','武器裝備','問道試煉','開服慶典'].includes(row.label)),false);
       for (const label of ['坊市','幻化']) assert.equal(rows.filter(row=>row.label===label).length,1,label);
       assert.equal(await menu.getByRole('button',{name:'管理後台',exact:true}).count(),0);
       assert.ok((await menu.evaluate(el=>getComputedStyle(el).backgroundImage)).includes('linear-gradient'));
@@ -132,7 +138,7 @@ async function run() {
     assert.equal(await at('#home-realm-emblem .home-realm-disc').isVisible(),false);
     assert.equal(await at('#page-home .home-records').isVisible(),false);
     assert.equal(await at('#page-home .home-daily-progress').isVisible(),false);
-    assert.equal(await at('#page-home [data-launch-entry]').isVisible(),false);
+    assert.equal(await festival.isVisible(),true);
 
     await trial.click();
     const battle = at('#tactical-combat:not([hidden])');
@@ -217,9 +223,11 @@ async function run() {
     await at('#home-novice-skip').waitFor();
     assert.equal(await at('#home-novice-more').isVisible(),false);
     assert.equal(await entry.first().isVisible(),false);
+    assert.equal(await festival.isVisible(),false);
     await toggle.click();
     await menu.getByRole('button',{name:'修煉',exact:true}).waitFor();
     assert.equal(await menu.getByRole('button',{name:'幻化',exact:true}).count(),1);
+    assert.equal(await menu.getByRole('button',{name:'開服慶典',exact:true}).count(),1);
     await page.keyboard.press('Escape');
     await menu.waitFor({state:'hidden'});
 
@@ -288,7 +296,7 @@ async function checkPortrait(locator,width,height) {
     const y = bounds.top+(bounds.height-paintedHeight)*yAnchor/100;
     // Cover both portraits' hair and faces, including the idle drift.
     const face = {left:x+paintedWidth*.45,right:x+paintedWidth*.74,top:y-3,bottom:y+paintedHeight*.20};
-    const controls = home.querySelectorAll('#xiuxian-panel,.home-records,.home-daily-progress,#home-learning-slot,.home-spirit-stones,.home-trial-column,.sect-lobby-shortcuts');
+    const controls = home.querySelectorAll('#xiuxian-panel,.home-records,.home-daily-progress,#home-learning-slot,.home-spirit-stones,[data-launch-entry],.home-trial-column,.sect-lobby-shortcuts');
     const collisions = [...controls].filter(control => {
       const box = control.getBoundingClientRect();
       return box.width>0 && box.height>0 && face.left<box.right && face.right>box.left && face.top<box.bottom && face.bottom>box.top;

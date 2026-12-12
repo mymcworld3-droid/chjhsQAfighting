@@ -102,7 +102,7 @@ async function main(){
       assert.ok(audit.first.images.every(i=>i.complete&&i.width>0&&i.decoded),JSON.stringify(audit));
       for(const [width,height] of sizes){
         await page.setViewportSize({width,height});
-        assert.equal(await frame.locator('[data-launch-entry]').isVisible(),false);
+        assert.equal(await frame.locator('#home-shortcuts [data-launch-entry]').isVisible(),true);
         const layers=frame.locator('#page-home .home-action-art');
         assert.equal(await layers.count(),3);
         const paint=await layers.evaluateAll(imgs=>imgs.map(img=>{
@@ -121,8 +121,8 @@ async function main(){
       }
       await page.setViewportSize({width:1180,height:820});
       const headerWasVisible=await frame.locator('.app-corner-header').isVisible();
-      await frame.locator('#sect-menu-open').click();
-      await frame.locator('#sect-menu').getByRole('button',{name:'開服慶典',exact:true}).click();
+      await frame.locator('#home-shortcuts [data-launch-entry] .home-action-art').waitFor();
+      await frame.getByRole('button',{name:'開服慶典',exact:true}).click();
       const center=frame.locator('#page-launch-celebration.active-page');
       await center.locator('.launch-overview').waitFor({timeout:30000});
       assert.ok(await center.evaluate((el,hero)=>getComputedStyle(el).backgroundImage.includes(hero),hero));
