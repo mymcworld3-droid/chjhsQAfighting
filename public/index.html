@@ -15,7 +15,7 @@
     <link rel="preload" as="image" href="assets/scenes/loading-landscape-ai.webp" media="(orientation: landscape)" fetchpriority="high">
     <link rel="preload" as="image" href="assets/scenes/loading-portrait-ai.webp" media="(orientation: portrait)" fetchpriority="high">
     <link rel="preload" as="image" href="assets/title-screen/palace.webp" fetchpriority="high">
-    <link rel="modulepreload" href="cultivation/title-screen/title-screen.js?v=20261212-unified-title-v1">
+    <link rel="modulepreload" href="cultivation/title-screen/title-screen.js?v=20261212-unified-title-v2">
     
     <!-- Decode first-screen art while the login/startup curtain is still visible. -->
     <link rel="preload" as="image" href="/assets/launch-celebration/hero-landscape.webp" fetchpriority="high">
@@ -70,7 +70,7 @@
     
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="styles/first-visit.css?v=20261210-guide-auto-scroll">
-    <link rel="stylesheet" href="styles/title-screen.css?v=20261212-unified-title-v1">
+    <link rel="stylesheet" href="styles/title-screen.css?v=20261212-unified-title-v2">
     <link rel="stylesheet" href="styles/social-compact.css?v=20261210-scope-share-room">
     <link rel="stylesheet" href="styles/gameplay-page.css?v=20261210-page-hierarchy">
     <link id="weapon-dungeons-style" rel="stylesheet" href="styles/weapon-dungeons.css">
@@ -1633,14 +1633,14 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="/styles/wardrobe-page.css?v=20261210-compact-wardrobe">
     <link rel="stylesheet" href="/styles/quiz-insight.css?v=20261211-spirit-wisps-v2">
     <script type="module">
-      import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261212-unified-title-v1';
+      import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261212-unified-title-v2';
       if (!document.getElementById('qy-title-screen')) {
-        window.QAInitialTitle = mountUnifiedTitleScreen('20261212-unified-title-v1');
+        window.QAInitialTitle = mountUnifiedTitleScreen('20261212-unified-title-v2');
         window.getGameEntryMusicPhase = () => 'title';
         window.QAGameAudio?.setMusicPhase?.('title');
       }
     </script>
-    <script type="module" src="main.js?v=20261212-unified-title-v1"></script>
+    <script type="module" src="main.js?v=20261212-unified-title-v2"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>

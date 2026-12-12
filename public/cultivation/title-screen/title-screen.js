@@ -41,7 +41,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
     </div>
     <div class="qy-title-action">
       <button type="button" data-title-enter hidden><span>踏入青雲</span></button>
-      <button type="button" id="fv-login" data-title-login hidden><span class="qy-title-google-mark" aria-hidden="true">G</span><span>使用 Google 登入</span></button>
+      <button type="button" id="fv-login" data-title-login hidden><img class="qy-title-google-mark" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" aria-hidden="true"><span>使用 Google 登入</span></button>
       <button type="button" id="${new URLSearchParams(location.search).get('qa') === '1' ? 'btn-anonymous-login' : 'fv-start'}" data-title-guest hidden>免註冊，開始修行</button>
       <p class="qy-title-auth-status" data-title-status role="status" aria-live="polite"></p>
     </div>
@@ -79,16 +79,19 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
   const madeInert = covered.filter(element => !element.inert);
   let gotoTimer, parallaxFrame, sourceButton;
   let entering = false, authenticating = false, authGeneration = 0, authUser = user;
-  let authPending = pending, pendingTimer;
+  let authPending = pending, pendingTimer, identityName = '';
   function setStatus(message = '') { authStatus.textContent = message; }
   function setIdentity(name) {
-    if (authUser && !entering) setStatus(authUser.isAnonymous ? '訪客修行' : `歡迎歸來，${name || authUser.displayName || '道友'}`);
+    if (!authUser) return;
+    identityName = name || authUser.displayName || '道友';
+    if (!entering) setStatus(authUser.isAnonymous ? '訪客修行' : `歡迎歸來，${identityName}`);
   }
   function setAuthState(person, { pending: checking = false } = {}) {
     authGeneration += 1;
     clearTimeout(pendingTimer);
     clearTimeout(gotoTimer);
     authUser = person || null;
+    identityName = '';
     authPending = checking;
     authenticating = entering = false;
     screen.classList.remove('qy-title-entering');
@@ -117,14 +120,26 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
     login.disabled = guest.disabled = true;
     setStatus('正在確認帳號身分…');
     void window.QAGameAudio?.unlock();
+    let awaitingObserver = false;
     try {
       const result = await task();
-      if (!result?.user && generation === authGeneration) setStatus('登入未完成，請再試一次。');
-      // Firebase observer alone transitions to the authenticated state.
+      if (generation !== authGeneration) return;
+      if (!result?.user) setStatus('登入未完成，請再試一次。');
+      else {
+        awaitingObserver = true;
+        // Only the Firebase observer may authorize the transition. Keep controls
+        // locked if the popup resolves before the observer fires.
+        pendingTimer = setTimeout(() => {
+          if (generation !== authGeneration) return;
+          authenticating = false;
+          login.disabled = guest.disabled = false;
+          setStatus('帳號驗證尚未完成，請確認網路或重新登入。');
+        }, 15000);
+      }
     } catch (error) {
       if (generation === authGeneration) setStatus(error?.code === 'auth/popup-blocked' ? '瀏覽器阻擋登入視窗，請允許彈出視窗後重試。' : '登入未完成，請再試一次。');
     } finally {
-      if (generation === authGeneration) {
+      if (generation === authGeneration && !awaitingObserver) {
         authenticating = false;
         login.disabled = guest.disabled = false;
       }
@@ -210,7 +225,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
         return;
       }
       const identity = document.createElement('p');
-      identity.textContent = authUser.isAnonymous ? '訪客身分' : authUser.displayName || 'Google 帳號';
+      identity.textContent = authUser.isAnonymous ? '訪客身分' : identityName || authUser.displayName || 'Google 帳號';
       const signOut = document.createElement('button');
       signOut.type = 'button';
       signOut.textContent = '登出';
