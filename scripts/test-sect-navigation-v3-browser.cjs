@@ -75,7 +75,14 @@ async function run() {
     assert.equal(await entry.count(), 8);
     for (const [width,height] of [[1440,900],[1920,1080],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[430,932],[932,430],[844,390],[568,320],[320,568]]) {
       await page.setViewportSize({ width,height });
-      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      // The outer window and the embedded game's layout settle independently.
+      await page.waitForFunction(({width,height}) => {
+        const frame = document.getElementById('game-frame');
+        const hit = frame?.contentDocument?.getElementById('btn-home-start')?.getBoundingClientRect();
+        const stage = frame?.getBoundingClientRect();
+        return hit?.height >= 43 && Math.abs(stage.width-width) <= 1 &&
+          Math.abs(stage.height-height) <= 1 && stage.top+hit.bottom <= height+1;
+      }, {width,height});
       const mainAction = await trial.boundingBox();
       assert.ok(mainAction.height >= 43 && mainAction.y >= 0 && mainAction.y + mainAction.height <= height+1,JSON.stringify({width,height,mainAction}));
       for (const link of await entry.all()) {

@@ -20,7 +20,7 @@ test('fullscreen and portrait exclusions also release the new scroller margin',(
  const css=read('public/styles/interface-cleanup.css'),quiet=read('public/styles/xianxia-quiet.css'),training=read('public/styles/manual-training-layout.css');
  assert.match(css,/manual-detail-active\)>main\{margin-top:0\}/);
  assert.match(css,/#page-social\)\.active-page\)>main\{margin-top:0\}/);
- assert.match(quiet,/active-page\)\s*> header \{\s*display: none !important/);
+ assert.match(quiet,/active-page\):not\(\.sect-v3-ready\)\s*> header \{\s*display: none !important/);
  assert.match(training,/manual-detail-active\)>header\{\s*display:none!important/);
  assert.match(training,/manual-detail-active\)>main\{\s*padding:0!important/);
 });
