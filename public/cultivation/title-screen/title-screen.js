@@ -19,7 +19,7 @@ function readReducedMotion() {
   catch { return false; }
 }
 
-export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnnouncement, version }) {
+export function mountTitleScreen({ user = null, pending = false, onLogin, onGuest, onEntering, onEnter, onSignOut, getAnnouncement, version }) {
   const screen = document.createElement('section');
   screen.id = 'qy-title-screen';
   screen.setAttribute('role', 'dialog');
@@ -39,7 +39,12 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
       <h1 id="qy-title-name" lang="zh-Hant"><span>青雲問道</span><img src="${wordmark}" alt="" hidden></h1>
       <p><span></span>一念入青雲，自此踏仙途。<span></span></p>
     </div>
-    <div class="qy-title-action"><button type="button" data-title-enter><span>踏入青雲</span></button></div>
+    <div class="qy-title-action">
+      <button type="button" data-title-enter hidden><span>踏入青雲</span></button>
+      <button type="button" id="fv-login" data-title-login hidden><span class="qy-title-google-mark" aria-hidden="true">G</span><span>使用 Google 登入</span></button>
+      <button type="button" id="${new URLSearchParams(location.search).get('qa') === '1' ? 'btn-anonymous-login' : 'fv-start'}" data-title-guest hidden>免註冊，開始修行</button>
+      <p class="qy-title-auth-status" data-title-status role="status" aria-live="polite"></p>
+    </div>
     <footer class="qy-title-footer" aria-label="標題頁選單">
       <button type="button" data-title-menu="settings">${titleIcon('settings')}<span>設定</span></button>
       <button type="button" data-title-menu="notices">${titleIcon('notices')}<span>公告</span></button>
@@ -54,6 +59,10 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
       </section>
     </div>`;
   const enter = screen.querySelector('[data-title-enter]');
+  const action = screen.querySelector('.qy-title-action');
+  const login = screen.querySelector('[data-title-login]');
+  const guest = screen.querySelector('[data-title-guest]');
+  const authStatus = screen.querySelector('[data-title-status]');
   const wordmarkImage = screen.querySelector('#qy-title-name img');
   const panel = screen.querySelector('.qy-title-panel-backdrop');
   const panelBody = screen.querySelector('[data-title-panel-body]');
@@ -69,7 +78,58 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
   const covered = [...document.querySelectorAll('body > main, body > header, #bottom-nav')];
   const madeInert = covered.filter(element => !element.inert);
   let gotoTimer, parallaxFrame, sourceButton;
-  let entering = false;
+  let entering = false, authenticating = false, authGeneration = 0, authUser = user;
+  let authPending = pending, pendingTimer;
+  function setStatus(message = '') { authStatus.textContent = message; }
+  function setIdentity(name) {
+    if (authUser && !entering) setStatus(authUser.isAnonymous ? '訪客修行' : `歡迎歸來，${name || authUser.displayName || '道友'}`);
+  }
+  function setAuthState(person, { pending: checking = false } = {}) {
+    authGeneration += 1;
+    clearTimeout(pendingTimer);
+    clearTimeout(gotoTimer);
+    authUser = person || null;
+    authPending = checking;
+    authenticating = entering = false;
+    screen.classList.remove('qy-title-entering');
+    screen.classList.toggle('qy-title-signed-out', !authUser);
+    screen.removeAttribute('aria-busy');
+    panel.hidden = true;
+    action.inert = menu.inert = false;
+    enter.hidden = !authUser || checking;
+    login.hidden = guest.hidden = !!authUser || checking;
+    enter.disabled = login.disabled = guest.disabled = false;
+    if (checking) {
+      setStatus('正在確認帳號身分…');
+      pendingTimer = setTimeout(() => { if (authPending) setStatus('帳號驗證尚未完成，請確認網路連線或重新整理。'); }, 15000);
+    } else if (authUser) {
+      setIdentity();
+      enter.focus({ preventScroll: true });
+    } else {
+      setStatus('');
+      login.focus({ preventScroll: true });
+    }
+  }
+  async function authenticate(task) {
+    if (authPending || authUser || authenticating || typeof task !== 'function') return;
+    const generation = authGeneration;
+    authenticating = true;
+    login.disabled = guest.disabled = true;
+    setStatus('正在確認帳號身分…');
+    void window.QAGameAudio?.unlock();
+    try {
+      const result = await task();
+      if (!result?.user && generation === authGeneration) setStatus('登入未完成，請再試一次。');
+      // Firebase observer alone transitions to the authenticated state.
+    } catch (error) {
+      if (generation === authGeneration) setStatus(error?.code === 'auth/popup-blocked' ? '瀏覽器阻擋登入視窗，請允許彈出視窗後重試。' : '登入未完成，請再試一次。');
+    } finally {
+      if (generation === authGeneration) {
+        authenticating = false;
+        login.disabled = guest.disabled = false;
+      }
+    }
+  }
   let reduced = readReducedMotion();
   screen.querySelector('.qy-title-version').textContent = version || '';
 
@@ -105,7 +165,7 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
 
   function closePanel() {
     panel.hidden = true;
-    enter.inert = menu.inert = false;
+    action.inert = menu.inert = false;
     sourceButton?.focus({ preventScroll: true });
   }
 
@@ -114,7 +174,7 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
     const type = button.dataset.titleMenu;
     screen.querySelector('h2').textContent = ({ settings: '遊戲設定', notices: '宗門公告', account: '修士身分' })[type] || button.textContent;
     panel.hidden = false;
-    enter.inert = menu.inert = true;
+    action.inert = menu.inert = true;
     close.focus({ preventScroll: true });
     panelBody.replaceChildren();
     if (type === 'settings') {
@@ -138,18 +198,33 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
         syncMotion();
       };
     } else if (type === 'account') {
+      if (!authUser) {
+        const info = document.createElement('p');
+        info.className = 'qy-title-notice';
+        info.textContent = authPending ? '正在確認帳號身分。' : '尚未登入。請返回標題頁，選擇 Google 登入或訪客修行。';
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.textContent = '返回';
+        back.onclick = closePanel;
+        panelBody.append(info, back);
+        return;
+      }
       const identity = document.createElement('p');
-      identity.textContent = user.isAnonymous ? '訪客身分' : user.displayName || 'Google 帳號';
+      identity.textContent = authUser.isAnonymous ? '訪客身分' : authUser.displayName || 'Google 帳號';
       const signOut = document.createElement('button');
       signOut.type = 'button';
       signOut.textContent = '登出';
-      signOut.onclick = onSignOut;
+      signOut.onclick = async () => {
+        signOut.disabled = true;
+        try { await onSignOut?.(); }
+        catch (_) { if (signOut.isConnected) { signOut.disabled = false; status.textContent = '登出未完成，請重試。'; } }
+      };
       const card = document.createElement('div');
       card.className = 'qy-title-identity';
       card.innerHTML = titleIcon('account') + '<div><small>青雲宗 · 修士名籍</small></div>';
       card.lastElementChild.append(identity);
       const status = document.createElement('small');
-      status.textContent = user.isAnonymous ? '訪客模式' : '已登入';
+      status.textContent = authUser.isAnonymous ? '訪客模式' : '已登入';
       card.lastElementChild.append(status);
       const actions = document.createElement('div');
       actions.className = 'qy-title-panel-actions';
@@ -166,6 +241,10 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
       update.setAttribute('role', 'status');
       update.textContent = '正在讀取公告…';
       panelBody.append(update);
+      if (!authUser) {
+        update.textContent = '登入後即可查看宗門公告。';
+        return;
+      }
       Promise.resolve().then(getAnnouncement).then(message => {
         update.textContent = message || '目前沒有可顯示的公告。';
       }, () => { update.textContent = '暫時無法讀取公告。'; });
@@ -177,8 +256,10 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
   screen.addEventListener('error', event => {
     if (event.target.tagName === 'IMG') event.target.hidden = true;
   }, { capture: true, signal });
+  login.addEventListener('click', () => void authenticate(onLogin), { signal });
+  guest.addEventListener('click', () => void authenticate(onGuest), { signal });
   enter.addEventListener('click', () => {
-    if (entering) return;
+    if (entering || !authUser || authPending) return;
     entering = true;
     screen.classList.add('qy-title-entering');
     enter.disabled = true;
@@ -223,10 +304,13 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
   media.addEventListener('change', syncMotion, { signal });
   document.addEventListener('visibilitychange', syncMotion, { signal });
   syncMotion();
-  enter.focus({ preventScroll: true });
+  setAuthState(user, { pending });
 
   return {
+    setAuthState, setIdentity, setStatus,
     destroy() {
+      authGeneration += 1;
+      clearTimeout(pendingTimer);
       clearTimeout(gotoTimer);
       resetParallax();
       controller.abort();
@@ -235,4 +319,19 @@ export function mountTitleScreen({ user, onEntering, onEnter, onSignOut, getAnno
       if (previousFocus?.getClientRects().length) previousFocus.focus({ preventScroll: true });
     }
   };
+}
+
+// One scene is mounted before Firebase finishes initializing; the auth core
+// supplies actions once available and adopts this same scene after verification.
+export function mountUnifiedTitleScreen(version) {
+  const dispatch = (name, ...args) => window.QATitleEntryActions?.[name]?.(...args);
+  return mountTitleScreen({
+    pending: true, version,
+    onLogin: () => dispatch('login'),
+    onGuest: () => dispatch('guest'),
+    onSignOut: () => dispatch('signOut'),
+    getAnnouncement: () => dispatch('announcement'),
+    onEntering: () => dispatch('entering'),
+    onEnter: () => dispatch('enter')
+  });
 }

@@ -124,18 +124,21 @@ import './first-answer-guide.js?v=20261210-guide-first-eleventh';
     store({ stage: 'welcome', completed: false, joining: false, guestUid: '' });
     removeLayer();
     if (QA) return false;
+    if ($('qy-title-screen')) return true;
     welcome();
     return true;
   };
   window.isFirstVisitActive = () => !QA && state.stage === 'gender';
   window.getFirstVisitState = () => ({ ...state });
-  window.handleFirstVisitSignedOut = () => {
+  window.handleFirstVisitSignedOut = ({ integratedTitle = false } = {}) => {
     user = null;
     window.cancelFirstAnswerGuide?.();
     removeLayer();
     document.body.classList.remove('first-visit-active');
     if (state.completed || QA) return false;
-    store({ stage: 'welcome', joining: false }); welcome(); return true;
+    store({ stage: 'welcome', joining: false });
+    if (!integratedTitle) welcome();
+    return true;
   };
   window.handleFirstVisitReady = async (person, data, firstLogin = false) => {
     user = person;

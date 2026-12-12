@@ -13,13 +13,13 @@ import './cultivation/adaptive-learning.js?v=20261112-stamina-main-solo-learning
 import './cultivation/ability-insights-core.js';
 import './cultivation/answer-gold-rules.js';
 import './cultivation/quest-rules.js';
-import './cultivation/first-visit.js?v=20261120-google-binding-button-v1';
+import './cultivation/first-visit.js?v=20261212-unified-title-v1';
 import { resolvePlayerAvatar } from './cultivation/profile-avatar.js';
 import './cultivation/curriculum-range-rules.js';
 import './cultivation/reading-scope.js';
 import { subscribeSocialFeed } from './cultivation/social-feed.js';
 import { beginSceneTransition, sceneTheme } from './cultivation/scene-transitions.js';
-import { mountTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261211-continuous-bgm-v1';
+import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261212-unified-title-v1';
 import './cultivation/true-immortal.js';
 import { createSoloQuestionCache } from './solo-question-cache.js';
 import { ensureSecondaryFirebaseAuth } from './cultivation/firebase-projects.js';
@@ -695,7 +695,7 @@ window.startFirstVisitGuest = async () => {
     await finishAuthenticatedEntry(result.user);
     return result;
 };
-window.googleLogin = async () => {
+window.googleLogin = async (options = {}) => {
     const guest = auth.currentUser;
     if (guest?.isAnonymous && linkedGoogleIdentity?.uid !== guest.uid && currentUserData?.uid === guest.uid) {
         pendingGuestProgress = { uid: guest.uid, data: window.QingyunFirstVisitRules.guestProgress(currentUserData) };
@@ -749,6 +749,7 @@ window.googleLogin = async () => {
         await finishAuthenticatedEntry(result.user);
         return result;
     } catch (error) {
+        if (options?.fromTitle) throw error;
         if (!window.isFirstVisitActive?.() && !document.getElementById('first-visit-layer')) {
             alert('登入未完成，請再試一次。');
             return null;
@@ -772,7 +773,7 @@ window.completeFirstVisitSetup = async (gender = '', name = '') => {
     window.dispatchEvent(new CustomEvent('xiuxian:quest-progress-updated'));
 };
 window.anonymousLogin = () => {
-    const button = document.getElementById('btn-anonymous-login');
+    const button = document.getElementById('btn-anonymous-login-fallback');
     if (button) button.disabled = true;
     signInAnonymously(auth).catch((error) => {
         if (button) button.disabled = false;
@@ -781,14 +782,14 @@ window.anonymousLogin = () => {
     });
 };
 if (new URLSearchParams(location.search).get('qa') === '1') {
-    document.getElementById('btn-anonymous-login')?.classList.remove('hidden');
+    document.getElementById('btn-anonymous-login-fallback')?.classList.remove('hidden');
 }
-window.logout = () => { 
+window.logout = (options = {}) => { 
     localStorage.removeItem('currentQuiz');
     if (inviteUnsub) inviteUnsub(); // 登出時取消監聽
     if (systemUnsub) systemUnsub(); 
     if (chatUnsub) chatUnsub();
-    signOut(auth).then(() => location.reload()); 
+    return signOut(auth).then(() => { if (!options?.stayOnTitle) location.reload(); }); 
 };
 
 // ==========================================
@@ -805,7 +806,9 @@ const GAME_STARTUP_TIPS = [
 const GAME_TITLE_VERSION = new URL(import.meta.url).searchParams.get('v');
 
 let gameTitleEntry = null;
-window.getGameEntryMusicPhase = () => gameTitleEntry?.musicPhase ?? 'idle';
+let welcomeTitleScreen = window.QAInitialTitle || null;
+delete window.QAInitialTitle;
+window.getGameEntryMusicPhase = () => gameTitleEntry?.musicPhase ?? (welcomeTitleScreen ? 'title' : 'idle');
 
 function isCurrentGameEntry(entry) {
     return gameTitleEntry === entry && auth.currentUser?.uid === entry.uid;
@@ -822,38 +825,62 @@ function setGameEntryMusicPhase(entry, phase) {
     window.QAGameAudio?.setMusicPhase?.(phase);
 }
 
+function ensureWelcomeTitleScreen() {
+    if (!welcomeTitleScreen) welcomeTitleScreen = mountUnifiedTitleScreen(GAME_TITLE_VERSION);
+    window.QAGameAudio?.setMusicPhase?.('title');
+    return welcomeTitleScreen;
+}
+
+window.QATitleEntryActions = {
+    login: () => window.googleLogin({ fromTitle: true }),
+    guest: () => window.startFirstVisitGuest(),
+    signOut: () => window.logout({ stayOnTitle: true }),
+    announcement: async () => {
+        if (!auth.currentUser || !window.__xiuxianMigrationApproved || !window.QALaunchCelebration) throw new Error('公告服務尚未就緒');
+        return window.QALaunchCelebration.getAnnouncement();
+    },
+    entering: () => {
+        const entry = gameTitleEntry;
+        if (entry && isCurrentGameEntry(entry)) setGameEntryMusicPhase(entry, 'loading');
+    },
+    enter: () => {
+        const entry = gameTitleEntry;
+        if (!entry || !isCurrentGameEntry(entry)) return;
+        entry.requested = true;
+        if (!entry.ready) {
+            removeGameTitle(entry);
+            const gate = document.getElementById('game-startup-gate');
+            if (gate) gate.style.display = 'block';
+        }
+        entry.resolve(true);
+    }
+};
+
 function beginGameTitleEntry(user) {
-    removeGameTitle(gameTitleEntry);
-    setGameEntryMusicPhase(gameTitleEntry, 'idle');
-    gameTitleEntry?.resolve(false);
+    const previous = gameTitleEntry;
+    const screen = previous?.screen || ensureWelcomeTitleScreen();
+    if (previous) previous.screen = null;
+    previous?.resolve(false);
+    welcomeTitleScreen = null;
     hideGameStartupGate();
-    const entry = { uid: user.uid, ready: false, screen: null };
+    const entry = { uid: user.uid, ready: false, screen };
     entry.permission = new Promise(resolve => { entry.resolve = resolve; });
     gameTitleEntry = entry;
     setGameEntryMusicPhase(entry, 'title');
-    entry.screen = mountTitleScreen({
-        user,
-        version: GAME_TITLE_VERSION,
-        onSignOut: () => window.logout(),
-        getAnnouncement: async () => {
-            if (!window.__xiuxianMigrationApproved || !window.QALaunchCelebration) throw new Error('公告服務尚未就緒');
-            return window.QALaunchCelebration.getAnnouncement();
-        },
-        onEntering: () => {
-            if (isCurrentGameEntry(entry)) setGameEntryMusicPhase(entry, 'loading');
-        },
-        onEnter: () => {
-            if (!isCurrentGameEntry(entry)) return;
-            entry.requested = true;
-            if (!entry.ready) {
-                removeGameTitle(entry);
-                const gate = document.getElementById('game-startup-gate');
-                if (gate) gate.style.display = 'block';
-            }
-            entry.resolve(true);
-        }
-    });
+    screen.setAuthState(user);
     return entry;
+}
+
+function showSignedOutTitle() {
+    const previous = gameTitleEntry;
+    if (previous?.screen) {
+        welcomeTitleScreen = previous.screen;
+        previous.screen = null;
+    }
+    previous?.resolve(false);
+    gameTitleEntry = null;
+    ensureWelcomeTitleScreen().setAuthState(null);
+    document.getElementById('login-screen')?.classList.add('hidden');
 }
 
 function ensureGameStartupGateStyle() {
@@ -1120,6 +1147,7 @@ function showGameStartupGate(message = '正在載入全部功能腳本…') {
 function showGameStartupFailure(message) {
     window.reportXiuxianBug?.('Startup gate', message || '功能腳本載入失敗');
     const gate = ensureGameStartupGate();
+    gameTitleEntry?.screen?.setStatus('資料準備未完成，點擊踏入青雲查看重試指引。');
     gate.classList.add('is-error');
     const text = gate.querySelector('#game-startup-gate-text');
     // 一般玩家僅得到安全的重試指引，不顯示失敗模組與例外細節。
@@ -1478,6 +1506,7 @@ window.addEventListener('xiuxian:quest-progress-updated', () => {
 window.addEventListener('xiuxian:immortals-updated', () => {
     if (currentUserData) updateUIStats();
 });
+ensureWelcomeTitleScreen();
 onAuthStateChanged(auth, async (user) => {
     if (window.QA_SPARRING_PUBLIC_ENABLED === true) window.dispatchEvent(new Event('xiuxian:sparring-auth-changed'));
     firstLoginUid = '';
@@ -1600,6 +1629,7 @@ onAuthStateChanged(auth, async (user) => {
             }
 
             // 預載完成不會自動跳過標題頁。玩家確認進入後才接棒遊戲介面。
+            entry.screen?.setIdentity(currentUserData.displayName || user.displayName);
             entry.ready = true;
             if (!await entry.permission || !isCurrentGameEntry(entry)) return;
             checkSoloQuestionStock();
@@ -1656,10 +1686,7 @@ onAuthStateChanged(auth, async (user) => {
         }
     } else {
         // 👋 登出狀態
-        removeGameTitle(gameTitleEntry);
-        setGameEntryMusicPhase(gameTitleEntry, 'idle');
-        gameTitleEntry?.resolve(false);
-        gameTitleEntry = null;
+        showSignedOutTitle();
         linkedGoogleIdentity = null;
         syncAccountBindingUI(null);
         window.__xiuxianMigrationApproved = false;
@@ -1682,9 +1709,9 @@ onAuthStateChanged(auth, async (user) => {
         }
 
         hideGameStartupGate();
-        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('bottom-nav').classList.add('hidden');
-        window.handleFirstVisitSignedOut?.();
+        window.handleFirstVisitSignedOut?.({ integratedTitle: true });
         
         // 登出時取消常駐監聽與待顯示邀請，節省資源並避免跨帳號殘留。
         if (inviteUnsub) inviteUnsub();

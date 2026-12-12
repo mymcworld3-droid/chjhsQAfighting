@@ -14,7 +14,8 @@
     <link rel="preload" as="image" href="assets/cloud-right.png" fetchpriority="high">
     <link rel="preload" as="image" href="assets/scenes/loading-landscape-ai.webp" media="(orientation: landscape)" fetchpriority="high">
     <link rel="preload" as="image" href="assets/scenes/loading-portrait-ai.webp" media="(orientation: portrait)" fetchpriority="high">
-    <link rel="preload" as="image" href="assets/title-screen/palace.webp" fetchpriority="low">
+    <link rel="preload" as="image" href="assets/title-screen/palace.webp" fetchpriority="high">
+    <link rel="modulepreload" href="cultivation/title-screen/title-screen.js?v=20261212-unified-title-v1">
     
     <!-- Decode first-screen art while the login/startup curtain is still visible. -->
     <link rel="preload" as="image" href="/assets/launch-celebration/hero-landscape.webp" fetchpriority="high">
@@ -69,7 +70,7 @@
     
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="styles/first-visit.css?v=20261210-guide-auto-scroll">
-    <link rel="stylesheet" href="styles/title-screen.css?v=20261212-original-entrance-v6">
+    <link rel="stylesheet" href="styles/title-screen.css?v=20261212-unified-title-v1">
     <link rel="stylesheet" href="styles/social-compact.css?v=20261210-scope-share-room">
     <link rel="stylesheet" href="styles/gameplay-page.css?v=20261210-page-hierarchy">
     <link id="weapon-dungeons-style" rel="stylesheet" href="styles/weapon-dungeons.css">
@@ -728,7 +729,7 @@ body.xianxia-theme main:has(#page-training.active-page),
 
     <main class="flex-1 overflow-y-auto relative scroll-smooth pb-28 pt-16 custom-scrollbar">
         
-        <div id="login-screen" class="flex flex-col items-center justify-center min-h-[80vh] px-6 relative">
+        <div id="login-screen" class="hidden flex flex-col items-center justify-center min-h-[80vh] px-6 relative">
             <div class="xianxia-login-art" aria-hidden="true"></div>
             <div class="relative z-10 text-center xianxia-login-card">
                 <div class="xianxia-login-emblem" aria-hidden="true">道</div>
@@ -740,7 +741,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                     <span data-i18n="btn_login_google">使用 Google 登入</span>
                     <i class="fa-solid fa-arrow-right opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0"></i>
                 </button>
-                <button id="btn-anonymous-login" type="button" onclick="anonymousLogin()" class="hidden btn-cyber-ghost w-full max-w-xs py-3 mt-3 rounded-xl text-sm" aria-label="匿名登入以測試遊戲">
+                <button id="btn-anonymous-login-fallback" type="button" onclick="anonymousLogin()" class="hidden btn-cyber-ghost w-full max-w-xs py-3 mt-3 rounded-xl text-sm" aria-label="匿名登入以測試遊戲">
                     匿名登入 · 測試遊戲
                 </button>
             </div>
@@ -1631,7 +1632,15 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="/styles/launch-celebration.css?v=20261211-festival-schedule-v1">
     <link rel="stylesheet" href="/styles/wardrobe-page.css?v=20261210-compact-wardrobe">
     <link rel="stylesheet" href="/styles/quiz-insight.css?v=20261211-spirit-wisps-v2">
-    <script type="module" src="main.js?v=20261211-continuous-bgm-v1"></script>
+    <script type="module">
+      import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261212-unified-title-v1';
+      if (!document.getElementById('qy-title-screen')) {
+        window.QAInitialTitle = mountUnifiedTitleScreen('20261212-unified-title-v1');
+        window.getGameEntryMusicPhase = () => 'title';
+        window.QAGameAudio?.setMusicPhase?.('title');
+      }
+    </script>
+    <script type="module" src="main.js?v=20261212-unified-title-v1"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>
