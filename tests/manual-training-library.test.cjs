@@ -53,13 +53,17 @@ test('filter all, sword and body only includes actually owned manuals',()=>{
 });
 
 test('header reports ownership counts and offers keyboard-accessible filters',()=>{
-  const head=renderManualCollectionHeader({library},'body',tools);
+  const head=renderManualCollectionHeader({library},'body');
   assert.match(head,/功法收藏/);
   assert.match(head,/2 本/);
   assert.match(head,/data-manual-collection-filter="all"/);
   assert.match(head,/data-manual-collection-filter="sword"/);
   assert.match(head,/data-manual-collection-filter="body" aria-pressed="true"/);
+  assert.match(head,/依武器類型篩選收藏/);
+  assert.match(head,/圖騰<span/);
+  assert.doesNotMatch(head,/劍修|體修/);
   assert.match(head,/data-manual-refresh/);
+  assert.doesNotMatch(renderManualCollectionHeader({library:[]},'all'),/data-manual-collection-filter/);
 });
 
 test('shelf card only displays owned book, current level and one stage',()=>{
@@ -123,15 +127,15 @@ test('a level-10 manual reads 大成, while a level-20 manual is actually 圓滿
 });
 
 test('weapon school badge includes the authoritative weapon realm, not the player realm',()=>{
-  assert.match(draw(book('sword-sky','sword',{weaponType:'sword',tierRealm:'金丹'})),/manual-native-school"[^>]*>劍修 · <span[^>]*data-qy-realm-kind="weapon"[^>]*>金丹<\/span>/);
-  assert.match(draw(book('body-rock','body',{weaponType:'totem',tierRealm:'築基'})),/manual-native-school"[^>]*>體修 · <span[^>]*data-qy-realm-kind="weapon"[^>]*>築基<\/span>/);
-  assert.match(draw(book('sword-wind','sword',{weaponType:'sword',tierRealm:'煉氣'})),/manual-native-school"[^>]*>劍修 · <span[^>]*data-qy-realm-kind="weapon"[^>]*>煉氣<\/span>/);
+  assert.match(draw(book('sword-sky','sword',{weaponType:'sword',tierRealm:'金丹'})),/manual-native-school"[^>]*>靈劍 · <span[^>]*data-qy-realm-kind="weapon"[^>]*>金丹<\/span>/);
+  assert.match(draw(book('body-rock','body',{weaponType:'totem',tierRealm:'築基'})),/manual-native-school"[^>]*>圖騰 · <span[^>]*data-qy-realm-kind="weapon"[^>]*>築基<\/span>/);
+  assert.match(draw(book('sword-wind','sword',{weaponType:'sword',tierRealm:'煉氣'})),/manual-native-school"[^>]*>靈劍 · <span[^>]*data-qy-realm-kind="weapon"[^>]*>煉氣<\/span>/);
 });
 
 test('weapon card uses its actual identity for elemental presentation',()=>{
  const html=draw(book('sword-flight','sword',{weaponType:'sword',tierRealm:'築基'}));
  assert.match(html,/data-ritual-weapon="sword-flight"/);
- assert.match(html,/劍修 · <span[^>]*>築基/);
+ assert.match(html,/靈劍 · <span[^>]*>築基/);
 });
 
 test('weapon collection shows only real equipment state and bounded current-level EXP',()=>{

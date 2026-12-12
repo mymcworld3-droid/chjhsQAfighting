@@ -36,26 +36,28 @@ const makeBook=(id='body-rock',overrides={})=>({
 const draw=(library,selectedBookId='',overrides={})=>
   render({library,school:'body',gold:100,...overrides},selectedBookId,helpers);
 
-test('empty view still offers two school choices and a first-manual explanation',()=>{
+test('empty view points to the first trial reward without offering a school choice',()=>{
   const view=draw([]);
   assert.equal(view.bookId,'');
-  assert.match(view.html,/data-manual-school="sword"/);
-  assert.match(view.html,/data-manual-school="body"/);
-  assert.match(view.html,/免費習得/);
+  assert.doesNotMatch(view.html,/data-manual-school|選擇修行流派/);
+  assert.match(view.html,/通過問道試煉首關即可取得入門武器/);
+  const returning=draw([],undefined,{trialStage:3});
+  assert.match(returning.html,/通過問道試煉有機會取得武器/);
 });
 
-test('show only owned manuals, preferring the currently selected school',()=>{
+test('show owned manuals in collection order without preferring the old school',()=>{
   const sword=makeBook('sword-wind',{name:'流風劍訣',school:'sword'});
   const body=makeBook();
   const hidden=makeBook('body-secret',{name:'尚未得到的功法',owned:false});
   const view=draw([sword,hidden,body]);
-  assert.equal(view.bookId,'body-rock');
+  assert.equal(view.bookId,'sword-wind');
   assert.doesNotMatch(view.html,/尚未得到的功法/);
   assert.doesNotMatch(view.html,/data-feature-book=/);
-  assert.match(view.html,/玄嶽鍛體訣/);
-  const switched=draw([sword,body],'sword-wind');
-  assert.equal(switched.bookId,'sword-wind');
-  assert.match(switched.html,/流風劍訣/);
+  assert.match(view.html,/流風劍訣/);
+  const switched=draw([sword,body],'body-rock');
+  assert.equal(switched.bookId,'body-rock');
+  assert.match(switched.html,/玄嶽鍛體訣/);
+  assert.doesNotMatch(switched.html,/data-manual-school|選擇修行流派/);
   assert.doesNotMatch(switched.html,/manual-hero-roster/);
 });
 

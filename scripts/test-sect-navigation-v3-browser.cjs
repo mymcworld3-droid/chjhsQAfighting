@@ -160,6 +160,9 @@ async function run() {
 
     await entry.filter({ hasText:'修煉' }).click();
     await at('#page-training.active-page').waitFor();
+    const trainingRoot = at('#manual-training-root');
+    await trainingRoot.getByText('通過問道試煉首關即可取得入門武器。', {exact:false}).waitFor();
+    assert.equal(await trainingRoot.locator('[data-manual-school]').count(), 0);
     await capture('training',390,844);
     await back.click();
     await at('#page-home.active-page').waitFor();
@@ -203,13 +206,29 @@ async function run() {
     await adminFrame.locator('#page-home.active-page').waitFor({timeout:60000});
     await adminFrame.locator('#game-startup-gate').waitFor({state:'detached',timeout:60000});
     await adminFrame.locator('#sect-lobby-portrait[src$="/player-male.webp"]:not([hidden])').waitFor();
+    await adminFrame.locator('.sect-lobby-shortcuts button').filter({hasText:'修煉'}).click();
+    const adminTraining = adminFrame.locator('#manual-training-root');
+    const typeFilters = adminTraining.getByRole('group',{name:'依武器類型篩選收藏'});
+    await typeFilters.getByRole('button',{name:/圖騰/}).click();
+    const firstTotem = adminTraining.locator('[data-feature-book][data-ritual-weapon^="body-"]').first();
+    await firstTotem.click();
+    const details = adminTraining.locator('[data-manual-training-screen]:not([hidden])');
+    await details.getByRole('heading',{name:/武器修煉/}).first().waitFor();
+    assert.equal(await details.locator('[data-manual-school]').count(), 0);
+    await details.getByRole('button',{name:'返回武器收藏'}).click();
+    await adminTraining.locator('[data-manual-pick-slot="0"]').click();
+    const weaponPicker = adminTraining.getByRole('dialog',{name:'選擇裝備武器'});
+    await weaponPicker.getByRole('heading',{name:'選擇已持有的武器'}).waitFor();
+    await weaponPicker.getByRole('button',{name:'關閉',exact:true}).click();
+    await adminFrame.locator('#sect-back').click();
+    await adminFrame.locator('#page-home.active-page').waitFor();
     await adminFrame.locator('#sect-menu-open').click();
     await adminFrame.locator('#sect-menu').getByRole('button',{name:'設定',exact:true}).click();
     await adminFrame.locator('#sect-menu').getByRole('button',{name:'管理後台',exact:true}).click();
     await adminFrame.locator('#page-admin.active-page').waitFor();
     await adminPage.close();
 
-    console.log(engine + ': main trial entered the real battlefield, eight shortcuts, twelve viewports, both permission roles and three dialog flows passed.');
+    console.log(engine + ': real battlefield, eight shortcuts, twelve viewports, empty and owned armory flows, both permission roles and three dialogs passed.');
 
     async function capture(name,width,height) {
       if (!process.env.SECT_SCREENSHOT_DIR) return;

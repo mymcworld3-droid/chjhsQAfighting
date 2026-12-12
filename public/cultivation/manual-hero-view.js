@@ -2,36 +2,28 @@ import './weapon-presentation.js';
 import {stoneCostMarkup} from './spirit-stone-ui.js?v=20261125-stone-price-art-v1';
 // Phase 1 of the stamina cultivation redesign: a read-only visual
 // projection of the existing, server-authoritative manual and skill data.
-// Selecting a book here changes only the current view, not the learned school.
+// Selecting a weapon here changes only the current view.
 import {manualVisualState,manualSkillVisualState,renderManualVisualMilestones} from './manual-visual-progression.js';
 import {manualAnticipation} from './manual-anticipation.js';
 import {renderManualSkillDetail} from './manual-skill-detail-view.js?v=20261125-stone-price-art-v1';
 
-export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt, label, totalExpForLevel, selectedSkillId=null, descriptionWithDamage=()=>'', moveIdOf=()=>null, equipped=[], attack=200, skinMarkup=()=>'' }) {
+export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt, totalExpForLevel, selectedSkillId=null, descriptionWithDamage=()=>'', moveIdOf=()=>null, equipped=[], attack=200, skinMarkup=()=>'' }) {
   const weaponMode=Array.isArray(state?.weaponIds);
   const owned=weaponMode&&typeof globalThis.QAManuals?.sortedOwnedWeapons==='function'
     ?globalThis.QAManuals.sortedOwnedWeapons(state.library,state.weaponIds)
     :(state?.library||[]).filter(book=>book.owned);
-  const chosen=owned.find(book=>book.id===selectedBookId)
-    || owned.find(book=>book.school===state?.school)
-    || owned[0] || null;
-  const schoolButtons=['sword','body'].map(school=>
-    `<button type="button" class="manual-hero-school ${state?.school===school?'is-selected':''}"
-      data-manual-school="${school}" aria-pressed="${state?.school===school}">
-      <i class="fa-solid ${school==='sword'?'fa-khanda':'fa-hand-fist'}" aria-hidden="true"></i>
-      ${label(school)}</button>`).join('');
+  const chosen=owned.find(book=>book.id===selectedBookId)||owned[0];
   const heading=`<div class="manual-hero-top">
     <div class="manual-hero-brand"><span class="manual-hero-kicker">問道 · ${weaponMode?'兵器閣':'功法閣'}</span>
       <h2>${weaponMode?'武器修煉':'功法修煉'}</h2></div>
-    <div class="manual-hero-schools" role="group" aria-label="選擇修行流派">${schoolButtons}</div>
   </div>`;
   if(!chosen) return {
     bookId:'',
     html:`<section class="manual-hero manual-hero--empty" aria-label="武器修煉">
       ${heading}<div class="manual-hero-empty-state">
         <i class="fa-solid fa-book-open" aria-hidden="true"></i>
-        <strong>你的修行之路即將開始</strong>
-        <p>選擇劍修或體修，即可免費習得第一件入門武器。</p>
+        <strong>尚未取得武器</strong>
+        <p>${state?.trialStage>1?'通過問道試煉有機會取得武器。':'通過問道試煉首關即可取得入門武器。'}取得後可在這裡裝備與修煉。</p>
       </div></section>`
   };
 

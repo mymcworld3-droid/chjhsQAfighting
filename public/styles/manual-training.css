@@ -9,7 +9,7 @@
 #manual-training-root *{box-sizing:border-box}
 #manual-training-root button{cursor:pointer;touch-action:manipulation}
 #manual-training-root button:disabled{opacity:.52;cursor:not-allowed}
-.manual-school p,.manual-section-title p{font-size:13px;line-height:1.8;color:#a9bbaa;max-width:700px;margin:0}
+.manual-section-title p{font-size:13px;line-height:1.8;color:#a9bbaa;max-width:700px;margin:0}
 .manual-refresh{min-height:34px;padding:6px 10px;border:1px solid #9aa17c80;
   border-radius:8px;color:#ebe2c8;background:#23352b;white-space:nowrap;font-size:12px}
 .manual-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
@@ -17,17 +17,8 @@
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .manual-summary b{font-size:clamp(16px,2.5vw,22px);color:#ecd99e}
 .manual-summary span{font-size:11px;color:#adc0b3}
-.manual-school,.manual-loadout,.manual-library{margin:18px 0 22px}
-.manual-school{display:flex;gap:18px;align-items:center;justify-content:space-between;
-  padding:18px;border:1px solid #c8ad6e54;border-radius:12px;background:#1b3024}
-.manual-school h3,.manual-section-title h3{font-size:19px;color:#f1dca8;font-weight:700;margin:0 0 5px}
-.manual-school-choices{display:flex;gap:10px;flex-shrink:0}
-.manual-school-choices button{min-width:105px;min-height:58px;padding:8px 15px;display:flex;
-  align-items:center;justify-content:center;gap:10px;color:#e7e1cc;border-radius:10px;
-  border:1px solid #b5bca071;background:#1a261f;font-weight:700}
-.manual-school-choices button.selected{border-color:#62d59b;box-shadow:inset 0 0 0 1px #62d59b;
-  background:#244936}
-.manual-school-choices i{font-size:20px}
+.manual-loadout,.manual-library{margin:18px 0 22px}
+.manual-section-title h3{font-size:19px;color:#f1dca8;font-weight:700;margin:0 0 5px}
 .manual-section-title{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin:0 0 12px}
 .manual-slot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .manual-slot{min-height:113px;padding:14px;display:flex;align-items:start;flex-direction:column;gap:6px;
@@ -86,8 +77,6 @@
 @media(max-width:690px){
  
  .manual-book-grid{grid-template-columns:1fr}
- .manual-school{flex-direction:column;align-items:stretch}
- .manual-school-choices{width:100%}.manual-school-choices button{flex:1;min-width:0}
  .manual-slot-grid{gap:6px}
  .manual-slot{padding:9px;min-height:108px}
  .manual-slot strong{font-size:13px}.manual-slot small{font-size:10px}
