@@ -275,10 +275,29 @@
 
 /* 登臨仙門 — finite reveal, separate from the existing idle transforms.
    Individual translate/scale avoid overriding parallax, centering and mist drift. */
+/* Opening curtain uses the two existing cloud-transition PNGs, not a
+   painted gradient, generated frame or a new image. */
 #qy-title-screen .qy-title-intro-veil {
-  inset: 0; pointer-events: none; opacity: 0; visibility: hidden;
-  background: radial-gradient(ellipse at 53% 35%, #b7c9bd55, transparent 66%),
-    linear-gradient(180deg, #10272bdd 0%, #55757180 44%, #0b252aaf 100%);
+  inset: 0; pointer-events: none; opacity: 0; visibility: hidden; overflow: hidden;
+}
+#qy-title-screen .qy-title-intro-cloud {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  object-fit: cover; object-position: center; user-select: none;
+  -webkit-user-drag: none; backface-visibility: hidden;
+}
+#qy-title-screen .qy-title-intro-cloud[hidden] { display: none; }
+#qy-title-screen.qy-title-intro-playing .qy-title-intro-cloud-left {
+  transform: translate3d(-104%, -3%, 0);
+  transition: transform 1900ms cubic-bezier(.18,.72,.14,1) 80ms, opacity 550ms ease;
+}
+#qy-title-screen.qy-title-intro-playing .qy-title-intro-cloud-right {
+  transform: translate3d(104%, 3%, 0);
+  transition: transform 2080ms cubic-bezier(.18,.72,.14,1) 140ms, opacity 550ms ease;
+}
+#qy-title-screen.qy-title-intro .qy-title-art { transform-origin: 50% 56%; }
+#qy-title-screen.qy-title-intro:not(.qy-title-intro-playing) .qy-title-art { scale: 1.065; }
+#qy-title-screen.qy-title-intro-playing .qy-title-art {
+  scale: 1; transition: scale 2800ms cubic-bezier(.18,.65,.25,1);
 }
 #qy-title-screen.qy-title-intro .qy-title-intro-veil { visibility: visible; }
 #qy-title-screen.qy-title-intro {
@@ -294,18 +313,18 @@
   opacity: 0; translate: var(--reveal-x,0px) var(--reveal-y,0px); scale: var(--reveal-scale,1);
 }
 #qy-title-screen.qy-title-intro:not(.qy-title-intro-playing) .qy-title-intro-veil { opacity: 1; }
-#qy-title-screen.qy-title-intro-playing .qy-title-intro-veil { opacity: 0; transition: opacity 1700ms ease 120ms; }
+#qy-title-screen.qy-title-intro-playing .qy-title-intro-veil { opacity: 0; transition: opacity 1450ms ease 720ms; }
 #qy-title-screen.qy-title-intro .qy-title-sky { --reveal-duration: 780ms; }
-#qy-title-screen.qy-title-intro .qy-title-far { --reveal-delay: 160ms; --reveal-duration: 1220ms; --reveal-y: 13px; --reveal-scale: 1.025; }
-#qy-title-screen.qy-title-intro .qy-title-middle { --reveal-delay: 350ms; --reveal-duration: 1220ms; --reveal-y: 20px; --reveal-scale: 1.025; }
+#qy-title-screen.qy-title-intro .qy-title-far { --reveal-delay: 160ms; --reveal-duration: 1220ms; --reveal-y: 20px; --reveal-scale: 1.035; }
+#qy-title-screen.qy-title-intro .qy-title-middle { --reveal-delay: 350ms; --reveal-duration: 1220ms; --reveal-y: 34px; --reveal-scale: 1.045; }
 #qy-title-screen.qy-title-intro .qy-title-sea { --reveal-delay: 400ms; --reveal-duration: 1350ms; --reveal-x: -2vw; --reveal-y: 16px; }
-#qy-title-screen.qy-title-intro .qy-title-palace { --reveal-delay: 740ms; --reveal-duration: 1150ms; --reveal-y: 27px; --reveal-scale: .98; }
+#qy-title-screen.qy-title-intro .qy-title-palace { --reveal-delay: 740ms; --reveal-duration: 1150ms; --reveal-y: 45px; --reveal-scale: .96; }
 #qy-title-screen.qy-title-intro .qy-title-mist-back { --reveal-delay: 780ms; --reveal-duration: 1150ms; --reveal-x: 3vw; }
-#qy-title-screen.qy-title-intro .qy-title-cliff-left { --reveal-delay: 950ms; --reveal-duration: 1180ms; --reveal-x: -3vw; --reveal-y: 15px; }
-#qy-title-screen.qy-title-intro .qy-title-cliff-right { --reveal-delay: 1050ms; --reveal-duration: 1180ms; --reveal-x: 3vw; --reveal-y: 15px; }
+#qy-title-screen.qy-title-intro .qy-title-cliff-left { --reveal-delay: 950ms; --reveal-duration: 1180ms; --reveal-x: -6vw; --reveal-y: 30px; }
+#qy-title-screen.qy-title-intro .qy-title-cliff-right { --reveal-delay: 1050ms; --reveal-duration: 1180ms; --reveal-x: 6vw; --reveal-y: 30px; }
 #qy-title-screen.qy-title-intro .qy-title-altar { --reveal-delay: 1220ms; --reveal-duration: 880ms; --reveal-y: 20px; }
 #qy-title-screen.qy-title-intro .qy-title-formation { --reveal-delay: 1380ms; --reveal-duration: 940ms; --reveal-scale: .94; }
-#qy-title-screen.qy-title-intro .qy-title-sword { --reveal-delay: 1500ms; --reveal-duration: 1080ms; --reveal-y: -55px; --reveal-scale: .94; }
+#qy-title-screen.qy-title-intro .qy-title-sword { --reveal-delay: 1500ms; --reveal-duration: 1080ms; --reveal-y: clamp(-150px, -16vh, -88px); --reveal-scale: .90; }
 #qy-title-screen.qy-title-intro .qy-title-mist-front { --reveal-delay: 1320ms; --reveal-duration: 1300ms; --reveal-x: -3vw; --reveal-y: 13px; }
 #qy-title-screen.qy-title-intro .qy-title-grain { --reveal-duration: 1100ms; }
 #qy-title-screen.qy-title-intro .qy-title-particles { --reveal-delay: 1770ms; --reveal-duration: 960ms; }
@@ -330,3 +349,15 @@
 @media (prefers-reduced-motion: reduce) {
   #qy-title-screen .qy-title-action, #qy-title-screen .qy-title-art img { animation: none; transition: none; }
 }
+
+/* Keep the real sword image still during its descent, then resume its
+   existing synchronized hover and glint without restarting the background. */
+#qy-title-screen.qy-title-intro .qy-title-sword img,
+#qy-title-screen.qy-title-intro .qy-title-sword::after { animation-play-state: paused; }
+#qy-title-screen.qy-title-intro:not(.qy-title-intro-playing) .qy-title-sword { rotate: -3deg; }
+#qy-title-screen.qy-title-intro-playing .qy-title-sword {
+  rotate: 0deg; transition-property: opacity, translate, scale, rotate;
+}
+#qy-title-screen.qy-title-intro .qy-title-art img.qy-title-intro-cloud { pointer-events: none; }
+#qy-title-screen.qy-title-still .qy-title-intro-veil,
+#qy-title-screen:not(.qy-title-intro) .qy-title-intro-veil { display: none; }

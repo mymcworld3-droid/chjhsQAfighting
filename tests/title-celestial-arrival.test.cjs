@@ -73,7 +73,7 @@ test('first paint is locked, layers reveal in order, auth does not restart the s
   h.enter.emit('click');h.advance(220);assert.equal(h.enters,1);
   for(const [layer,delay] of [['far',160],['palace',740],['sword',1500],['footer',2650],['action',2900]])
     assert.ok(css.includes('.qy-title-'+layer+' { --reveal-delay: '+delay+'ms'),layer);
-  assert.ok(css.includes('--reveal-y: -55px'));
+  assert.ok(css.includes('--reveal-y: clamp(-150px, -16vh, -88px)'));
   assert.match(css,/translate var\(--reveal-duration/);
 });
 test('slow pictures cannot block the title; late arrivals fade in and reduced motion skips the sequence',()=>{
@@ -103,4 +103,19 @@ test('login and logout animate only the action area; rapid auth changes invalida
   assert.equal(h.screen.classList.contains('qy-title-intro'),false);
   h.api.setAuthState({uid:'two'});h.api.destroy();h.advance(6000);
   assert.equal(h.removed,true);assert.equal(h.enters,0);
+});
+
+test('arrival uses the repository cloud images instead of drawing a new veil',()=>{
+  assert.match(source,/src="assets\/cloud-left\.png"/);
+  assert.match(source,/src="assets\/cloud-right\.png"/);
+  assert.match(source,/titleIntroArt = 'existing-assets'/);
+  assert.ok(css.includes('translate3d(-104%, -3%, 0)'));
+  assert.ok(css.includes('translate3d(104%, 3%, 0)'));
+  assert.ok(css.includes('scale: 1.065'));
+  const veil=css.match(/#qy-title-screen \.qy-title-intro-veil \{[^}]+\}/)?.[0];
+  assert.ok(veil);
+  assert.ok(!veil.includes('gradient('));
+  const h=harness({slow:true});h.art.classList.add('qy-title-intro-cloud');h.api.setAuthState(null);
+  h.advance(832);h.art.emit('load');
+  assert.equal(h.art.hidden,true,'late opening clouds must not obscure the revealed scene');
 });

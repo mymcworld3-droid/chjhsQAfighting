@@ -30,6 +30,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
   screen.tabIndex = -1;
   screen.classList.add('qy-title-intro');
   screen.dataset.titleIntro = 'preparing';
+  screen.dataset.titleIntroArt = 'existing-assets';
   screen.setAttribute('role', 'dialog');
   screen.setAttribute('aria-modal', 'true');
   screen.setAttribute('aria-labelledby', 'qy-title-name');
@@ -41,7 +42,10 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
       <div class="qy-title-sword" style="--qy-sword: url('${sword}')"><img src="${sword}" alt="" decoding="async"></div>
       ${artwork(titleArt.frontMist)}
       <div class="qy-title-grain"></div>
-      <div class="qy-title-intro-veil" aria-hidden="true"></div>
+      <div class="qy-title-intro-veil" aria-hidden="true">
+        <img class="qy-title-intro-cloud qy-title-intro-cloud-left" src="assets/cloud-left.png" alt="" decoding="async" draggable="false">
+        <img class="qy-title-intro-cloud qy-title-intro-cloud-right" src="assets/cloud-right.png" alt="" decoding="async" draggable="false">
+      </div>
       <div class="qy-title-particles"></div>
     </div>
     <div class="qy-title-brand">
@@ -153,6 +157,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
       const settle = () => {
         if (settled) return;
         settled = true;
+        if (introStarted && img.classList.contains('qy-title-intro-cloud')) img.hidden = true;
         img.classList.remove('qy-title-image-waiting');
         if (--remaining === 0) begin();
       };
