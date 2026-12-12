@@ -712,9 +712,9 @@ body.xianxia-theme main:has(#page-training.active-page),
       }
     </style>
     <link rel="stylesheet" href="styles/shared-gameplay.css?v=20261125-v2-final-v1">
-    <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261212-drawer">
+    <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261212-single-back">
     <link rel="stylesheet" href="styles/sect-lobby.css?v=20261212-free-practice">
-    <link rel="stylesheet" href="styles/sect-pages-v3.css?v=20261212-learning-glass">
+    <link rel="stylesheet" href="styles/sect-pages-v3.css?v=20261212-single-back">
 </head>
 <body class="xianxia-theme ui-cleanup font-sans h-[100dvh] flex flex-col overflow-hidden text-slate-100 selection:bg-cyan-500 selection:text-white bg-slate-950">
 
@@ -974,7 +974,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         <section id="page-learning" class="page-section hidden" aria-labelledby="learning-page-title">
             <header class="learning-heading qy-page-heading">
                 <h2 id="learning-page-title">學習</h2>
-                <button type="button" class="learning-back" data-qy-nav-action="back" onclick="switchToPage('page-home')" aria-label="返回宗門">
+                <button type="button" class="learning-back" data-qy-nav-action="back" data-sect-back-source="route" onclick="switchToPage('page-home')" aria-label="返回宗門">
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 宗門
                 </button>
             </header>
@@ -1004,7 +1004,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                         <h2 id="daily-vocabulary-title">每日英文單字</h2>
                         <time data-dv-date></time>
                     </div>
-                    <button type="button" class="learning-back" data-qy-nav-action="back" data-dv-back aria-label="回到學習">
+                    <button type="button" class="learning-back" data-qy-nav-action="back" data-sect-back-source="local" data-dv-back aria-label="回到學習">
                         <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span data-dv-back-label>回到學習</span>
                     </button>
                 </header>
@@ -1123,7 +1123,6 @@ body.xianxia-theme main:has(#page-training.active-page),
                         <span id="feedback-text" data-qy-explanation></span>
                         </div>
                         <div class="flex gap-3">
-                        <button onclick="switchToPage('page-home')" class="btn-cyber-ghost flex-1 py-3 rounded-lg text-xs" data-i18n="btn_back_home">返回宗門</button>
                         <button id="btn-next-step" onclick="nextQuestion()" class="btn-cyber-primary flex-1 py-3 rounded-lg text-xs" data-i18n="btn_next_q">繼續悟道</button>
                         </div>
                         </div>
@@ -1180,7 +1179,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         </div>
 
         <div id="page-store" class="page-section hidden px-4">
-            <button type="button" class="launch-return-wardrobe" data-launch="wardrobe" aria-label="返回幻化">‹ 返回幻化</button>
+            <button type="button" class="launch-return-wardrobe" data-launch="wardrobe" data-sect-back-source="route" aria-label="返回幻化">‹ 返回幻化</button>
             <div class="sticky top-0 bg-slate-950/95 backdrop-blur-md z-20 py-4 border-b border-slate-800 flex justify-between items-center mb-4">
                 <h2 class="text-xl font-bold text-pink-400 flex items-center gap-2">
                     <i class="fa-solid fa-store"></i> <span data-i18n="store_title">雲間坊市</span>
@@ -1221,7 +1220,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         <section id="page-path" class="page-section hidden quest-dialog-path" data-static-layout="1" aria-label="仙道"></section>
 
         <div id="page-rank" class="page-section hidden px-4">
-            <button type="button" id="leaderboard-back-home" onclick="switchToPage('page-home')" class="btn-cyber-ghost mt-4 px-3 py-2 rounded-lg text-sm"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 返回主頁</button>
+            <button type="button" id="leaderboard-back-home" data-sect-back-source="route" onclick="switchToPage('page-home')" class="btn-cyber-ghost mt-4 px-3 py-2 rounded-lg text-sm"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 返回主頁</button>
             <h2 class="text-xl font-bold mb-4 flex items-center gap-2 text-yellow-400 mt-4">
                 <i class="fa-solid fa-trophy"></i> <span data-i18n="rank_title">九州仙榜</span>
                 <button type="button" id="leaderboard-refresh" onclick="loadLeaderboard({force: true})" class="ml-auto rounded-lg border border-yellow-500/30 px-3 py-2 text-sm text-yellow-200">更新排名</button>

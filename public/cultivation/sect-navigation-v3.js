@@ -33,7 +33,8 @@ const parent = {
 const controlledPages = new Set(['page-onboarding', 'page-quiz', 'page-battle', 'page-raid']);
 const overlay = [
   '#game-startup-gate', '#startup-cloud-curtain', '#xiuxian-story-layer', '#xiuxian-story-archive',
-  '#tactical-combat', '#martial-trial-modal', '#scope-studio', '#dungeon-map-view', '#dungeon-lobby'
+  '#tactical-combat', '#martial-trial-modal', '#scope-studio', '#dungeon-map-view', '#dungeon-lobby',
+  '#daily-meditation-overlay', '#dongtian-overlay', '#opportunity-overlay', '#five-immortal-challenge'
 ].join(',');
 const hiddenSelector = '[hidden],.hidden,[aria-hidden="true"]';
 const isDisabled = source => source?.disabled === true || source?.getAttribute?.('aria-disabled') === 'true';
@@ -83,6 +84,7 @@ function init() {
   if (!menu || typeof menu.showModal !== 'function' || !toggle) return;
 
   const main = document.querySelector('body > main');
+  const header = toggle.closest('.app-corner-header');
   const dock = document.getElementById('bottom-nav');
   const back = document.getElementById('sect-back');
   const home = document.getElementById('page-home');
@@ -96,7 +98,7 @@ function init() {
   const shown = element => element && !element.matches(hiddenSelector) && element.getClientRects().length > 0;
   const controlsAllowed = () => {
     const page = activePage()?.id;
-    return page && !controlledPages.has(page) && !dock.matches(hiddenSelector) &&
+    return page && !controlledPages.has(page) && shown(header) && !dock.matches(hiddenSelector) &&
       !shown(document.getElementById('login-screen')) &&
       !Array.from(document.querySelectorAll(overlay)).some(shown) &&
       !document.querySelector('#page-gameplay.active-page .gameplay-shell[data-sparring-active="true"]') &&
@@ -180,13 +182,24 @@ function init() {
   });
   back.addEventListener('click', async () => {
     if (returning || !controlsAllowed()) return;
-    const page = activePage().id;
-    const canReturn = id => id !== page && !controlledPages.has(id) && document.getElementById(id) &&
+    const page = activePage();
+    // Local subviews keep their original close/return logic. The page-level
+    // Back is the only visible control and falls back to the route history.
+    const sources = matchMedia('(orientation: portrait)').matches
+      ? '[data-sect-back-source="local"], [data-wd-atlas="true"]:not([data-wd-open="true"]) [data-sect-back-source="portrait"]'
+      : '[data-sect-back-source="local"]';
+    const local = [...page.querySelectorAll(sources)].find(control =>
+      !control.closest(`${hiddenSelector},[inert]`) && control.parentElement.getClientRects().length > 0);
+    if (local) {
+      if (!isDisabled(local)) local.click();
+      return;
+    }
+    const canReturn = id => id !== page.id && !controlledPages.has(id) && document.getElementById(id) &&
       (id !== 'page-admin' || window.getCurrentUserData?.()?.isAdmin === true) &&
       (id !== 'page-teacher-dongtian' || availableTeacherNav());
     while (stack.length && !canReturn(stack.at(-1).id)) stack.pop();
     const source = stack.at(-1);
-    const target = source?.id || (canReturn(parent[page]) ? parent[page] : 'page-home');
+    const target = source?.id || (canReturn(parent[page.id]) ? parent[page.id] : 'page-home');
     returning = true;
     try {
       const ok = await window.returnToImmortalPage?.(target);

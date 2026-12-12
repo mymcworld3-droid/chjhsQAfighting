@@ -9,7 +9,6 @@ html body.ui-cleanup #page-learning {
   max-width:1120px;
   padding:clamp(12px,2vw,26px);
 }
-body.sect-v3-ready:has(#sect-back:not([hidden])) :is(#page-learning .learning-back,#leaderboard-back-home) {display:none!important}
 #page-learning .learning-features {
   position:relative;
   display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.64fr);

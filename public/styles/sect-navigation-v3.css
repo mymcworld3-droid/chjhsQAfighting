@@ -17,7 +17,8 @@ html body.sect-v3-ready:has(#sect-menu-open:not([hidden])) > main {
 html body.sect-v3-ready:has(#sect-back:not([hidden])) > main {margin-top:var(--app-header-space)}
 html body.sect-v3-ready > header.app-corner-header > div {max-width:62%;gap:8px}
 html body.sect-v3-ready > header.app-corner-header > div > :is(#user-info,#launch-header-title) {max-width:min(235px,28vw)}
-html body.sect-v3-ready > header.app-corner-header:has(#sect-back:not([hidden])) > h1 {visibility:hidden}
+html body.sect-v3-ready:has(> main > .page-section.active-page:not(#page-home,.hidden)) > header.app-corner-header > .xianxia-brand {display:none!important}
+html body.sect-v3-ready:has(> header #sect-back:not([hidden])) > main > .page-section.active-page [data-sect-back-source] {display:none!important}
 html body.sect-v3-ready > header.app-corner-header:has(#sect-menu-open:not([hidden])) {z-index:49}
 
 .sect-back-control,.sect-menu-open,.sect-menu-panel button {

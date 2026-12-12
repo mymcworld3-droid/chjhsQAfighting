@@ -162,6 +162,7 @@ async function main(){
         assert.equal((await Store.playerRef(f.db,uid).get()).exists,false,'preview and rejected ordinary redemption do not write');
       }
       await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-shop.png'),animations:'disabled'});
+      assert.equal(await frame.locator('#sect-back').isVisible(),false);
       await shop.getByRole('button',{name:'返回慶典',exact:true}).click();
       await center.getByRole('button',{name:'開山試煉',exact:true}).click();
       await center.getByRole('button',{name:'進入青雲祖庭'}).click();
@@ -218,6 +219,7 @@ async function main(){
       }
       await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-ancestral.png'),animations:'disabled'});
       await battle.locator('[data-close]').click();
+      assert.equal(await frame.locator('#sect-back').isVisible(),false);
       await trial.getByRole('button',{name:'返回慶典',exact:true}).click();
       await center.getByRole('button',{name:'返回宗門',exact:true}).click();
       await frame.locator('#page-home.active-page').waitFor();

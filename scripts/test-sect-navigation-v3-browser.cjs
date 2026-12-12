@@ -155,6 +155,7 @@ async function run() {
     await freeQuiz.click();
     await at('#page-quiz.active-page').getByRole('heading',{name:practiceQuestion.data.q,exact:true}).waitFor();
     assert.equal(await at('#tactical-combat').isVisible(),false);
+    assert.equal(await at('#page-quiz :is(#btn-quiz-home,[data-i18n="btn_back_home"])').count(),1);
     await at('#btn-quiz-home').click();
     await at('#page-home.active-page').waitFor();
 
@@ -178,17 +179,40 @@ async function run() {
       await toggle.click();
       await menu.getByRole('button',{name:label,exact:true}).click();
       await at(selector+'.active-page').waitFor();
+      assert.equal(await at(selector+' [data-sect-back-source]:visible').count(),0);
+      assert.equal(await at('#brand-home').isVisible(),false);
       if (label === '幻化') {
         await at('#page-launch-wardrobe h2').filter({hasText:'幻化'}).waitFor();
         assert.equal(await at('#page-launch-wardrobe').getByRole('button',{name:/坊市/}).count(),0);
+        await toggle.click();
+        await menu.getByRole('button',{name:'坊市',exact:true}).click();
+        await at('#page-store.active-page').waitFor();
+        assert.equal(await at('#page-store .launch-return-wardrobe').isVisible(),false);
+        await back.click();
+        await at('#page-launch-wardrobe.active-page').waitFor();
       }
       await back.click();
       await at('#page-home.active-page').waitFor();
     }
 
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await at('body').evaluate(body => {
+      const document = body.ownerDocument, win = document.defaultView;
+      win.addEventListener('qingyun:sect-route', () => win.requestAnimationFrame(() => {
+        win.navigationFirstFrame = {
+          moving:body.classList.contains('scene-page-sliding'),
+          brand:win.getComputedStyle(document.querySelector('.xianxia-brand')).display,
+          back:win.getComputedStyle(document.getElementById('sect-back')).display !== 'none'
+        };
+      }),{once:true});
+    });
     await entry.filter({ hasText:'學習' }).click();
     const learning = at('#page-learning.active-page');
     await learning.waitFor();
+    await page.waitForFunction(() => document.getElementById('game-frame')?.contentWindow?.navigationFirstFrame);
+    const firstFrame = await at('body').evaluate(body => body.ownerDocument.defaultView.navigationFirstFrame);
+    assert.deepEqual(firstFrame,{moving:true,brand:'none',back:true});
+    await page.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await learning.locator('.learning-features button').count(),2);
     for (const name of [/每日英文單字/,/自由問道/]) {
       const button = learning.getByRole('button',{name});
@@ -203,6 +227,11 @@ async function run() {
     await capture('learning',390,844);
     await at('#daily-english-vocabulary').click();
     await at('#page-daily-vocabulary.active-page').waitFor();
+    assert.equal(await at('[data-dv-back]').isVisible(),false);
+    await at('[data-dv-action="cards"]').click();
+    await at('[data-dv-action="reveal"]').waitFor();
+    await back.click();
+    await at('#page-daily-vocabulary.active-page [data-dv-action="cards"]').waitFor();
     await capture('vocabulary',390,844);
     await back.click();
     await at('#page-learning.active-page').waitFor();
@@ -289,7 +318,9 @@ async function run() {
     const details = adminTraining.locator('[data-manual-training-screen]:not([hidden])');
     await details.getByRole('heading',{name:/武器修煉/}).first().waitFor();
     assert.equal(await details.locator('[data-manual-school]').count(), 0);
+    assert.equal(await adminFrame.locator('#sect-back').isVisible(),false);
     await details.getByRole('button',{name:'返回武器收藏'}).click();
+    await details.waitFor({state:'hidden'});
     await adminTraining.locator('[data-manual-pick-slot="0"]').click();
     const weaponPicker = adminTraining.getByRole('dialog',{name:'選擇裝備武器'});
     await weaponPicker.getByRole('heading',{name:'選擇已持有的武器'}).waitFor();

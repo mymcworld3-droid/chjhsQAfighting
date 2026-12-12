@@ -886,7 +886,7 @@ function wardrobeHeader(){
   return `<header class="qy-wardrobe-heading qy-page-heading">
     <h2 id="qy-wardrobe-title">幻化</h2>
     <div class="qy-wardrobe-actions">
-    <button type="button" data-launch="wardrobe-home" class="qy-wardrobe-back" aria-label="返回宗門"><i class="fa-solid fa-angle-left" aria-hidden="true"></i><span>返回</span></button>
+    <button type="button" data-launch="wardrobe-home" class="qy-wardrobe-back" data-sect-back-source="route" aria-label="返回宗門"><i class="fa-solid fa-angle-left" aria-hidden="true"></i><span>返回</span></button>
     </div>
     </header>`;
 }
