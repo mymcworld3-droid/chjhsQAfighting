@@ -502,8 +502,9 @@ async function main(){
         })));
         throw error;
       }
-      await page.locator('#nav-gameplay').waitFor();
-      await page.locator('#nav-gameplay').click();
+      const explore = page.locator('[data-sect-destination="explore"]:visible, #nav-gameplay:visible');
+      await explore.waitFor();
+      await explore.click();
       const order=await page.locator('#nav-grid button').evaluateAll(nodes=>
         nodes.map(node=>node.id||node.dataset.target));
       assert.equal(order.indexOf('nav-gameplay'),order.indexOf('nav-training')+1);

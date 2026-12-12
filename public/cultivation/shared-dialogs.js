@@ -63,10 +63,69 @@
     }
     return Object.freeze({confirmAction,notify,cancelPending:()=>active?.finish(false)});
   }
+  function bindLegacyKeyboard(doc){
+    // Explicit contracts for overlays whose original renderer uses the hidden
+    // class. Their buttons still own close, submit and pending-state checks.
+    const definitions=[
+      ['card-selector-modal','[aria-label="關閉單元選擇"]',true],
+      ['custom-alert-modal','button',false],
+      ['custom-confirm-modal','button',true],
+      ['report-modal','#report-input-view button:first-of-type',true]
+    ];
+    const active=[];
+    const visible=node=>node?.getClientRects().length>0;
+    const controls=modal=>[...modal.querySelectorAll(
+      'button:not(:disabled),a[href],input:not(:disabled):not([type=hidden]),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]'
+    )].filter(node=>visible(node)&&!node.closest('[hidden],.hidden,[inert]'));
+    for(const [id,initial,escape] of definitions){
+      const modal=doc.getElementById(id);
+      if(!modal)continue;
+      const entry={modal,initial,escape,trigger:null};
+      const sync=()=>{
+        const owns=active.includes(entry);
+        if(!modal.classList.contains('hidden')&&!owns){
+          entry.trigger=doc.activeElement;
+          active.push(entry);
+          const first=modal.querySelector(initial);
+          if(visible(first))first.focus({preventScroll:true});
+        }else if(modal.classList.contains('hidden')&&owns){
+          active.splice(active.indexOf(entry),1);
+          if((modal.contains(doc.activeElement)||doc.activeElement===doc.body)&&visible(entry.trigger))
+            entry.trigger.focus({preventScroll:true});
+          entry.trigger=null;
+        }
+      };
+      new root.MutationObserver(sync).observe(modal,{attributes:true,attributeFilter:['class']});
+      sync();
+    }
+    doc.addEventListener('keydown',event=>{
+      if(event.defaultPrevented||doc.querySelector('dialog[open]'))return;
+      const entry=active.at(-1);
+      if(!entry||!visible(entry.modal))return;
+      if(event.key==='Escape'&&entry.escape){
+        const cancel=entry.modal.querySelector(entry.initial);
+        if(visible(cancel)&&!cancel.disabled){event.preventDefault();cancel.click();}
+        return;
+      }
+      if(event.key!=='Tab')return;
+      const nodes=controls(entry.modal);
+      const index=nodes.indexOf(doc.activeElement);
+      if(!nodes.length){event.preventDefault();return;}
+      if(index<0||(!event.shiftKey&&index===nodes.length-1)||(event.shiftKey&&index===0)){
+        event.preventDefault();
+        nodes[event.shiftKey?nodes.length-1:0].focus();
+      }
+    });
+  }
   const api=createPresentation(root);
   if(typeof module==='object'&&module.exports)module.exports={createPresentation};
   if(root.document){
     root.QADialogs=api;
+    if (typeof root.MutationObserver === 'function') {
+      if (root.document.readyState === 'loading')
+        root.document.addEventListener('DOMContentLoaded',()=>bindLegacyKeyboard(root.document),{once:true});
+      else bindLegacyKeyboard(root.document);
+    }
     root.addEventListener?.('xiuxian:user-data-ready',()=>api.cancelPending());
     // Retain the current toast owner when present; only supply the missing convenience entry point.
     if(typeof root.showToast!=='function')root.showToast=(message)=>api.notify(message);

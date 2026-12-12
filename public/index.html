@@ -31,7 +31,8 @@
       // All five compact portal scenes are small enough to warm once; the
       // currently selected high-resolution scene is decoded separately.
       const width=window.innerWidth, high=window.devicePixelRatio>=2;
-      const backdrop=width<700?(high?'sect-portrait.webp':'sect-portrait-540.webp'):width<=960?'sect-landscape-960.webp':'sect-landscape.webp';
+      const portrait=matchMedia('(orientation: portrait)').matches;
+      const backdrop=portrait?(high||width>699?'sect-portrait.webp':'sect-portrait-540.webp'):width<=960?'sect-landscape-960.webp':'sect-landscape.webp';
       const sceneArt=['portal-bamboo-320.webp','portal-water-320.webp','portal-desert-320.webp','portal-snow-320.webp','portal-ruins-320.webp','portal-ring.svg',backdrop].map(file=>'/assets/home-v2/'+file);
       const urls=[...home,...sceneArt,...overview], records=new Map(), pinned=new Map();
       const queue=urls.slice();
@@ -692,7 +693,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="styles/learning-page.css?v=20261210-page-hierarchy">
     <link rel="stylesheet" href="styles/scene-art-shell.css?v=20261126-warm-ink-gold-v2">
     <link rel="stylesheet" href="styles/shared-controls.css?v=20261212-v3-control-pilot">
-    <link rel="stylesheet" href="styles/shared-dialogs.css?v=20261212-v3-dialog-pilot">
+    <link rel="stylesheet" href="styles/shared-dialogs.css?v=20261212-v3-dialog-owners">
     <link rel="stylesheet" href="styles/shared-feedback.css?v=20261125-u10-feedback-v1">
     <link rel="stylesheet" href="styles/question-presentation.css?v=20261125-q06-q09-v1">
     <style id="debug-top-layer-style">
@@ -711,10 +712,13 @@ body.xianxia-theme main:has(#page-training.active-page),
       }
     </style>
     <link rel="stylesheet" href="styles/shared-gameplay.css?v=20261125-v2-final-v1">
+    <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261212-v3">
+    <link rel="stylesheet" href="styles/sect-pages-v3.css?v=20261212-v3">
 </head>
 <body class="xianxia-theme ui-cleanup font-sans h-[100dvh] flex flex-col overflow-hidden text-slate-100 selection:bg-cyan-500 selection:text-white bg-slate-950">
 
     <header class="app-corner-header fixed top-0 left-0 w-full z-40">
+        <button id="sect-back" type="button" class="sect-back-control" aria-label="返回上一頁" hidden><span aria-hidden="true">‹</span><span>返回</span></button>
         <h1 class="xianxia-brand">
             <button id="brand-home" type="button" class="xianxia-brand-home" onclick="returnToImmortalHome()" aria-label="青雲問道，返回宗門" title="返回宗門">
                 <span class="app-brand-wordmark" lang="zh-Hant">青雲問道</span>
@@ -724,6 +728,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         <div class="flex items-center gap-3">
             <span id="launch-header-title" data-launch-own-title hidden></span>
             <div id="user-info" class="glass-capsule px-3 py-1 text-xs font-bold text-cyan-300 flex items-center gap-2" data-i18n="not_logged_in">未登入</div>
+            <button id="sect-menu-open" type="button" class="sect-menu-open" aria-haspopup="dialog" aria-controls="sect-menu" aria-expanded="false" hidden><img src="/assets/launch-celebration/seal-mark.webp" width="42" height="42" alt=""><span>宗門令</span></button>
         </div>
     </header>
 
@@ -750,11 +755,17 @@ body.xianxia-theme main:has(#page-training.active-page),
         <div id="page-home" class="page-section hidden px-4 relative"><script>/* Home only: read the existing stage scale before loading art. */
 (function(){var h=document.getElementById('page-home');if(!h)return;try{var s=window.parent.QAGameStage.getState(),w=window.parent.innerWidth;if(s&&s.scale>0){h.style.setProperty('--home-v2-hit',Math.ceil(44/s.scale)+'px');h.dataset.homeV2Compact=String(s.mode==='landscape'&&(w<=899||s.scale<.58));h.dataset.homeV2Narrow=String(w<=899);}}catch(_){}})();</script>
             <div class="home-v2-background" aria-hidden="true"><picture class="home-v2-backdrop-art">
-                <source media="(max-width:699px) and (min-resolution:2dppx)" srcset="/assets/home-v2/sect-portrait.webp">
-                <source media="(max-width:699px)" srcset="/assets/home-v2/sect-portrait-540.webp">
+                <source media="(orientation: portrait) and (min-resolution:2dppx)" srcset="/assets/home-v2/sect-portrait.webp">
+                <source media="(orientation: portrait) and (max-width:699px)" srcset="/assets/home-v2/sect-portrait-540.webp">
+                <source media="(orientation: portrait)" srcset="/assets/home-v2/sect-portrait.webp">
                 <source media="(max-width:960px)" srcset="/assets/home-v2/sect-landscape-960.webp">
                 <img src="/assets/home-v2/sect-landscape.webp" alt="" decoding="async" loading="eager">
-              </picture><span class="home-v2-mist"></span></div>
+              </picture><span class="home-v2-mist"></span><span class="sect-scene-palace"></span></div>
+            <nav class="sect-scene-destinations" aria-label="宗門場景入口">
+                <button type="button" data-sect-destination="learning"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>問道</span></button>
+                <button type="button" data-sect-destination="training"><i class="fa-solid fa-fan" aria-hidden="true"></i><span>修煉</span></button>
+                <button type="button" data-sect-destination="explore"><i class="fa-solid fa-mountain" aria-hidden="true"></i><span>歷練</span></button>
+            </nav>
             <div class="xianxia-page-heading">
                 <div><div class="xianxia-eyebrow">青雲問道</div><h2>宗門</h2><p>今日修行，由此開始。</p></div>
 
@@ -966,6 +977,18 @@ body.xianxia-theme main:has(#page-training.active-page),
                             <strong>每日英文單字</strong>
                             <small>每天 15 個單字 · 字卡、測驗與複習</small>
                         </span>
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </li>
+                <li>
+                    <button class="learning-feature" type="button" onclick="startFreeQuizFlow()">
+                        <span class="learning-feature-copy"><strong>自由問道</strong></span>
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </li>
+                <li>
+                    <button class="learning-feature" type="button" onclick="switchToPage('page-settings')">
+                        <span class="learning-feature-copy"><strong>出題範圍與學習設定</strong></span>
                         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
                     </button>
                 </li>
@@ -1479,6 +1502,19 @@ body.xianxia-theme main:has(#page-training.active-page),
 
     </main>
 
+    <dialog id="sect-menu" aria-labelledby="sect-menu-title">
+        <section class="sect-menu-panel">
+            <header class="sect-menu-heading">
+                <button type="button" data-sect-menu-back aria-label="返回分類" hidden><span aria-hidden="true">‹</span></button>
+                <h2 id="sect-menu-title">宗門令</h2>
+                <button type="button" data-sect-menu-close aria-label="關閉宗門選單"><span aria-hidden="true">×</span></button>
+            </header>
+            <nav class="sect-menu-categories" aria-label="宗門分類"></nav>
+            <h3 class="sect-menu-group-title"></h3>
+            <div class="sect-menu-entries" id="sect-menu-entries"></div>
+        </section>
+    </dialog>
+
     <nav id="bottom-nav" class="fixed bottom-0 z-50 hidden scene-art-dock" aria-label="主要導覽">
         <div class="glass-capsule h-18 px-2 flex items-center justify-between shadow-[0_10px_30px_rgba(0,0,0,0.5)] border border-white/10 backdrop-blur-xl bg-slate-900/90 mx-auto">
             
@@ -1531,7 +1567,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         </div>
     </div>
 
-    <div id="report-modal" class="hidden fixed inset-0 z-[17000] bg-black/90 backdrop-blur-sm flex items-center justify-center p-6 opacity-0 transition-opacity duration-300">
+    <div id="report-modal" role="dialog" aria-modal="true" aria-label="回報題目錯誤" class="hidden fixed inset-0 z-[17000] bg-black/90 backdrop-blur-sm flex items-center justify-center p-6 opacity-0 transition-opacity duration-300">
         <div class="glass-panel border-2 border-yellow-500/50 rounded-2xl p-6 max-w-sm w-full shadow-[0_0_30px_rgba(234,179,8,0.3)] transform scale-95 transition-transform duration-300 relative overflow-hidden" id="report-box" data-qy-report-form>
             <div id="report-input-view">
                 <h3 class="text-xl font-bold text-white mb-2 flex items-center gap-2 font-sci">
@@ -1563,11 +1599,11 @@ body.xianxia-theme main:has(#page-training.active-page),
         </div>
     </div>
 
-    <div id="card-selector-modal" class="hidden fixed inset-0 bg-black/90 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
+    <div id="card-selector-modal" role="dialog" aria-modal="true" aria-labelledby="card-selector-title" class="hidden fixed inset-0 bg-black/90 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
         <div class="glass-panel rounded-2xl w-full max-w-md max-h-[80vh] flex flex-col border border-white/10">
             <div class="p-4 border-b border-white/10 flex justify-between items-center">
-                <h3 class="text-white font-bold font-sci">選擇單元</h3>
-                <button onclick="document.getElementById('card-selector-modal').classList.add('hidden')" class="text-gray-400 hover:text-white transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <h3 id="card-selector-title" class="text-white font-bold font-sci">選擇單元</h3>
+                <button type="button" aria-label="關閉單元選擇" onclick="document.getElementById('card-selector-modal').classList.add('hidden')" class="text-gray-400 hover:text-white transition"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <div id="modal-card-list" class="p-4 overflow-y-auto grid grid-cols-3 gap-2"></div>
         </div>
@@ -1640,7 +1676,8 @@ body.xianxia-theme main:has(#page-training.active-page),
         window.QAGameAudio?.setMusicPhase?.('title');
       }
     </script>
-    <script type="module" src="main.js?v=20261212-existing-art-arrival-v2"></script>
+    <script type="module" src="main.js?v=20261212-sect-navigation-v3"></script>
+    <script type="module" src="cultivation/sect-navigation-v3.js?v=20261212-v3"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
 </html>

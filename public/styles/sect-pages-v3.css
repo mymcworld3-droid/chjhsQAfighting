@@ -1,0 +1,146 @@
+/* Scene owners opt in here. The combat grid and question surfaces each keep
+   their own interaction layout and meaning of success, failure and rarity. */
+body.sect-v3-ready:has(#page-gameplay.active-page > .gameplay-shell[data-sparring-active="true"]) > main,
+body.sect-v3-ready:has(#manual-training-root.manual-detail-active) #manual-training-root .manual-training-screen:not([hidden]) {
+  padding-bottom:env(safe-area-inset-bottom)!important;
+}
+
+html body.ui-cleanup #page-learning {
+  max-width:1120px;
+  padding:clamp(12px,2vw,26px);
+}
+body.sect-v3-ready:has(#sect-back:not([hidden])) :is(#page-learning .learning-back,#leaderboard-back-home) {display:none!important}
+#page-learning .learning-features {
+  position:relative;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.64fr);
+  align-content:end;align-items:stretch;gap:12px;
+  min-height:clamp(320px,55dvh,560px);
+  padding:clamp(14px,4vw,42px);
+  border:1px solid #c9ab7199;border-radius:14px;
+  background:#25382e;
+  background-image:linear-gradient(0deg,#10221bf5,transparent 66%),url('/assets/home-v2/action-learning.webp');
+  background-size:cover;background-position:center 45%;
+}
+#page-learning .learning-features > li:first-child {grid-row:span 2}
+#page-learning .learning-feature {
+  height:100%;min-height:54px;
+  background:var(--sect-jade-button);color:var(--sect-paper);
+  border:1px solid #c9ab7199;box-shadow:0 5px 18px #06140e55;
+}
+#page-learning .learning-feature-copy > :is(strong,small) {color:inherit}
+#page-learning .learning-features > li:first-child strong {font-size:clamp(18px,2vw,24px)}
+#page-daily-vocabulary .dv-header {padding-block:12px;border-bottom:1px solid #c9ab7169}
+#page-daily-vocabulary .dv-panel {background:linear-gradient(140deg,#263f32ef,#122720f5) !important;border-color:#c9ab7188}
+#page-daily-vocabulary .dv-actions > button {min-height:44px}
+#page-daily-vocabulary .dv-primary {background:linear-gradient(125deg,#f0d59d,#c9a66c);color:#271e12}
+
+#page-path .quest-heading {border-bottom:1px solid #c9ab7169}
+#page-path .path-stage-node {border-color:#c9ab7177}
+#page-path .path-stage-node[aria-pressed="true"] {box-shadow:inset 0 -2px #e4c98e,0 5px 12px #081b15aa}
+#page-training.training-page-v3 .training-scene-detail-bar,
+#page-training .training-subtabs-v3 {
+  border-color:#c9ab7170;
+  background:linear-gradient(145deg,#243c30f5,#142820f5);
+}
+#page-training .training-subtab-v3 {min-height:44px}
+#page-training .training-subtab-v3[aria-selected="true"] {box-shadow:inset 0 -2px #e4c98e}
+#manual-training-root .manual-training-screen-header {
+  border-bottom:1px solid #c9ab7177!important;
+  background:linear-gradient(100deg,#193126,#254b3d 62%,#162b24);
+}
+#manual-training-root .manual-training-screen:not([hidden]) {
+  background:radial-gradient(ellipse at 45% 6%,#2d4c40,#1b322b 54%,#111f1c);
+}
+#manual-training-root .manual-hero-art-stage {
+  background:radial-gradient(ellipse at 50% 70%,#90c6ae50,transparent 66%);
+}
+#page-training .cultivation-refinery .refinery-panel {border-color:#c9ab7169}
+#page-training .uib-inventory .uib-category {min-height:44px}
+#page-training .uib-inventory .uib-category[aria-pressed="true"] {box-shadow:inset 0 -2px #e4c98e}
+
+#page-gameplay .gameplay-atlas {
+  border-color:#c9ab71a0;
+  background-color:#172f28;
+  box-shadow:0 12px 34px #06150faa;
+}
+#page-gameplay .gameplay-atlas-heading {
+  padding:8px 12px 10px;
+  border-bottom:1px solid #c9ab7160;
+}
+#page-gameplay .gameplay-atlas-node .gameplay-atlas-name {color:#fff0c9}
+#page-gameplay .gameplay-dungeon-entry:not([hidden]) {
+  min-height:56px;color:var(--sect-paper);
+  border-color:#c9ab718b;
+  background:linear-gradient(137deg,#2b4b3eea,#162d25f2);
+}
+#page-gameplay .gameplay-dungeon-entry small {color:#d1ceba}
+#sparring-lobby .sp-room-heading {border-color:#c9ab7169}
+#sparring-lobby .sp-room-info {background:#182f28e8;border-color:#c9ab7169}
+#sparring-lobby .sp-room-primary:not([data-waiting="true"]) > button:not(.sp-primary):not(:disabled) {
+  background:var(--sect-jade-button);border-color:#c9ab718a;color:var(--sect-paper);
+}
+#tactical-combat .tc-dialog:not(.tc-quiz):not(.tc-encounter) {border-color:#c9ab7199}
+#tactical-combat .tc-dungeon-result {background-image:linear-gradient(150deg,#243829,#122621)}
+#page-battle :is(.bv2-lobby,.bv2-intro,.bv2-result),
+#page-raid :is(.raid-hub,.raid-lobby,.raid-result) {border-color:#c9ab7188}
+
+#page-launch-celebration .launch-activity-nav button,
+#page-launch-shop .launch-featured button,
+#page-launch-wardrobe .launch-wardrobe-item,
+#page-launch-trial .launch-trial-info button {min-height:44px}
+#page-launch-celebration .launch-activity-nav button[aria-current],
+#page-launch-wardrobe .launch-wardrobe-item[aria-pressed="true"] {box-shadow:inset 0 -2px #e4c98e}
+#page-launch-shop .launch-featured {
+  background-color:#152a21;
+  border-color:#c9ab718c;
+}
+#page-launch-trial .launch-board {border-color:#c9ab71a0}
+#page-launch-wardrobe .launch-wardrobe-detail {border-color:#c9ab7166}
+
+html body.ui-cleanup #page-store > div.sticky {background:#182d26f5!important;border-color:#c9ab7177!important;gap:8px}
+#page-store .ui-store-categories .store-tab {min-height:44px;color:var(--sect-paper)}
+#page-store .ui-store-categories .store-tab:is(.active,.active-tab) {box-shadow:inset 0 -2px #e4c98e}
+#page-store #player-market .pm-header {border-color:#c9ab7177}
+#page-store #pm-market-load-state {padding:10px 12px;border:1px solid #c9ab7180;border-radius:8px}
+#page-rank > h2 {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px}
+#leaderboard-refresh {min-height:44px}
+html body.ui-cleanup #page-rank > .glass-panel {overflow-x:auto;border-color:#c9ab716e!important;background:#183128!important}
+#page-rank tr th,#page-rank tr td {text-wrap:pretty}
+#page-rank tr :is(th,td):first-child {font-variant-numeric:tabular-nums}
+
+#page-social .ui-social-tabs {overflow:visible;flex-wrap:wrap}
+#page-social .ui-social-tabs > button {flex:1 1 104px;min-height:44px}
+#page-social .ui-social-tabs > button[aria-selected="true"] {box-shadow:inset 0 -2px #e4c98e}
+#page-social #section-chat {padding-bottom:max(12px,env(safe-area-inset-bottom));min-width:0}
+#page-teacher-dongtian :is(.teacher-dongtian-head,.td-heading) {border-color:#c9ab716e}
+#page-teacher-dongtian :is(button,[role="button"]):focus-visible {outline:2px solid #e4c98e;outline-offset:2px}
+html body.ui-cleanup #page-settings .form-group > label {
+  font-size:13px;line-height:1.4;color:#ebd8a8!important;
+}
+html body.ui-cleanup #page-settings > .glass-panel:has(#set-display-name) {
+  background:linear-gradient(140deg,#1e352a,#132820)!important;
+  border-color:#c9ab7188!important;
+}
+#page-settings #personal-profile-save-status {min-height:1.4em}
+#page-settings #settings-email {white-space:normal;overflow-wrap:anywhere}
+#page-history .ui-history-panel {margin-bottom:16px;background:#182d26!important;border-color:#c9ab7177!important}
+#page-history .ui-history-panel > h3 {font-size:14px;color:#ead9b0}
+#page-history #history-list {min-height:140px}
+#page-history #btn-load-more-history {min-height:44px}
+#page-admin > h2 {color:#f2d8a2}
+#page-admin > :is(section,.glass-panel) {border-color:#c9ab7169!important}
+#page-admin [data-admin-section-title] :is(input,select,textarea) {min-width:0;max-width:100%}
+#page-admin :is(.aam-head,.amm-head) {flex-wrap:wrap;gap:10px}
+#page-admin :is(.aam-add,.amm-add) {min-height:44px}
+
+@media(max-width:680px) {
+  #page-learning .learning-features {grid-template-columns:1fr;min-height:350px;background-position:30% center}
+  #page-learning .learning-features > li:first-child {grid-row:auto}
+  #page-rank > h2 {grid-template-columns:auto minmax(0,1fr)}
+  #leaderboard-refresh {grid-column:1/-1;margin-left:0;justify-self:start}
+  #page-store .ui-store-categories {flex-wrap:wrap}
+  #page-store .ui-store-categories .store-tab {flex:1 1 68px}
+}
+@media(orientation:landscape) and (max-height:460px) {
+  #page-learning .learning-features {min-height:210px;padding:12px}
+}

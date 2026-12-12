@@ -45,9 +45,10 @@ test('service worker installs early but only preloads explicit page-intent CSS',
   assert.ok(entryBuild);
   assert.ok(main.includes("./main-legacy.js?v="+entryBuild));
   const legacy=read('main-legacy.js');
-  assert.ok(legacy.includes("./cultivation/title-screen/title-screen.js?v="+entryBuild));
-  assert.ok(index.includes("styles/title-screen.css?v="+entryBuild));
-  assert.ok(index.includes("cultivation/title-screen/title-screen.js?v="+entryBuild));
+  const titleBuild=legacy.match(/title-screen\/title-screen\.js\?v=([^'"]+)/)?.[1];
+  assert.ok(titleBuild);
+  assert.ok(index.includes("styles/title-screen.css?v="+titleBuild));
+  assert.ok(index.includes("cultivation/title-screen/title-screen.js?v="+titleBuild));
   assert.match(worker, /PREFETCH_CONTEXTS/);
   assert.match(worker, /precacheContext\(event\.data\?\.context\)/);
   assert.doesNotMatch(worker, /Object\.keys\(manifest\.files\)\.filter/);

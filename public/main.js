@@ -1,12 +1,12 @@
 // 核心登入模組必須優先且獨立載入。
 // Google 登入本身不被附加模組阻斷；登入後的遊戲則必須等所有修仙模組載入成功才開始。
-import './main-legacy.js?v=20261212-existing-art-arrival-v2';
+import './main-legacy.js?v=20261212-sect-navigation-v3';
 import './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import './cultivation/dongtian-entry.js';
 // Presentation only: the existing route handlers retain ownership.
 void import('./cultivation/shared-navigation.js').catch(error=>console.warn('[Shared navigation]',error));
 void import('./cultivation/shared-controls.js?v=20261125-u08-controls-v1').catch(error=>console.warn('[Shared controls]',error));
-void import('./cultivation/shared-dialogs.js?v=20261125-u09-dialogs-v1').catch(error=>console.warn('[Shared dialogs]',error));
+void import('./cultivation/shared-dialogs.js?v=20261212-v3-dialog-owners').catch(error=>console.warn('[Shared dialogs]',error));
 void import('./cultivation/shared-feedback.js?v=20261125-u10-feedback-v1').catch(error=>console.warn('[Shared feedback]',error));
 // Auth-only: administrators can observe/resume migration even during maintenance.
 void import('./cultivation/admin-d1-migration.js').catch(error => console.warn('[Admin D1 migration]', error));

@@ -2278,6 +2278,7 @@ window.promptXiuxianEducationLevel = () => {
 
 // 修改原本的 switchToPage
 window.switchToPage = (pageId, {preserveTrialTower = false} = {}) => {
+    if (pageId === 'page-admin' && currentUserData?.isAdmin !== true) return false;
     if(!preserveTrialTower && document.getElementById('martial-trial-modal'))window.closeTrialTower?.();
     if (pageId === 'page-social' && window.promptXiuxianEducationLevel()) return false;
     if (isBattleActive && pageId !== 'page-battle') {
@@ -2289,7 +2290,9 @@ window.switchToPage = (pageId, {preserveTrialTower = false} = {}) => {
     if (!nextPage) return;
     if (pageId !== 'page-quiz') window.QAAdaptiveGameMode?.close();
     if (pageId !== 'page-quiz' && trialQuestionSession) trialQuestionSession.leave();
-    const finishTransition = beginSceneTransition(document.querySelector('.page-section.active-page'), nextPage, sceneTheme(pageId));
+    const previousPage = document.querySelector('.page-section.active-page');
+    const previousScroll = document.querySelector('body > main')?.scrollTop || 0;
+    const finishTransition = beginSceneTransition(previousPage, nextPage, sceneTheme(pageId));
 
     // 問道答題時使用專注模式：隱藏全站底部導覽，離開答題頁後自動恢復。
     document.body.classList.toggle('quiz-session-active', pageId === 'page-quiz');
@@ -2336,6 +2339,9 @@ window.switchToPage = (pageId, {preserveTrialTower = false} = {}) => {
     }
     
     updateTexts();
+    window.dispatchEvent(new CustomEvent('qingyun:sect-route', {
+        detail: {from: previousPage?.id, to: pageId, top: previousScroll}
+    }));
     finishTransition();
     if(pageId==='page-training'&&currentUserData?.uid)
         window.dispatchEvent(new CustomEvent('qingyun:tactical-tutorial',{
@@ -2355,12 +2361,12 @@ function brandHomeFlowBlocked() {
     ].join(',')) || Array.from(document.querySelectorAll('[aria-modal="true"], [role="dialog"]'))
         .some(el => el.getClientRects().length > 0));
 }
-window.returnToImmortalHome = async () => {
+window.returnToImmortalPage = async (target = 'page-home') => {
     if (brandHomeNavigationPending || !auth.currentUser || !currentUserData ||
         !hasCompletedPlayerProfile() || brandHomeFlowBlocked()) return false;
 
     const page = document.querySelector('.page-section.active-page');
-    if (!page || page.id === 'page-home') return false;
+    if (!page || page.id === target) return false;
     const account = auth.currentUser.uid;
     brandHomeNavigationPending = true;
     try {
@@ -2393,8 +2399,8 @@ window.returnToImmortalHome = async () => {
             if (auth.currentUser?.uid !== account || document.querySelector('.page-section.active-page') !== page ||
                 brandHomeFlowBlocked()) return false;
         }
-        window.switchToPage('page-home');
-        return true;
+        await window.switchToPage(target);
+        return document.querySelector('.page-section.active-page')?.id === target;
     } catch (error) {
         console.warn('[Home navigation]', error);
         window.showToast?.('暫時無法返回宗門，請稍後再試。');
@@ -2403,6 +2409,8 @@ window.returnToImmortalHome = async () => {
         brandHomeNavigationPending = false;
     }
 };
+
+window.returnToImmortalHome = () => window.returnToImmortalPage('page-home');
 
 window.updateUIStats = updateUIStats; // 🔥 新增：將函式暴露給全域，讓修仙規則可以呼叫它來刷新畫面
 function updateUIStats() {

@@ -153,7 +153,7 @@ test('portrait keeps full-width realm and existing supporting content after tria
   assert.match(css, /home-daily-progress:not\(:has\(/);
   assert.doesNotMatch(css,/position:\s*fixed/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261210-clean-home/);
+  assert.match(html,/home-wireframe\.css\?v=20261212-v3-home-pilot/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -218,7 +218,7 @@ test('landscape has four utility diamonds and two compact full-width meditation 
   assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"/);
   assert.match(css,/\.home-shortcut--wide\{[^}]*width:100%;[^}]*max-width:none;[^}]*flex-direction:row/s);
   assert.match(css,/\.home-wireframe-rail\{display:contents\}/);
-  assert.match(html,/home-wireframe\.css\?v=20261210-clean-home/);
+  assert.match(html,/home-wireframe\.css\?v=20261212-v3-home-pilot/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 

@@ -9,6 +9,7 @@ const {createHandler}=require('../launch-celebration-api.cjs').__test;
 const engine=process.argv[2]||'chromium';
 const publicDir=path.resolve(__dirname,'../public');
 const hero='/assets/launch-celebration/hero-landscape.webp';
+const tailwind=process.env.SECT_TAILWIND_JS?fs.readFileSync(process.env.SECT_TAILWIND_JS):null;
 const out=process.env.LAUNCH_SCREENSHOT_DIR||'artifacts/launch-celebration';
 const sizes=[[1180,820],[390,844],[820,1180],[1280,720],[320,568],[780,430]];
 async function main(){
@@ -40,15 +41,16 @@ async function main(){
       const res=await fetch(base+url);assert.equal(res.status,200);
       assert.deepEqual(Buffer.from(await res.arrayBuffer()),fs.readFileSync(path.join(publicDir,file)),file+' must be byte-identical');
     }
-    browser=await require('playwright')[engine].launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox']}:{})});
+    browser=await require('playwright')[engine].launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.TACTICAL_CHROMIUM?{executablePath:process.env.TACTICAL_CHROMIUM}:{})}:{})});
     fs.mkdirSync(out,{recursive:true});
     for(const uid of ['u1','u2']){
-      context=await browser.newContext({viewport:{width:1180,height:820},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+      context=await browser.newContext({viewport:{width:1180,height:820},deviceScaleFactor:1,hasTouch:true,isMobile:true,ignoreHTTPSErrors:true});
       // Only identity SDK is replaced. Allow the actual production CDN assets;
       // no external database, auth, AI or other production network requests.
       await context.route('**/*',async route=>{
         const url=new URL(route.request().url());
         if(url.origin===base)return route.continue();
+        if(url.hostname==='cdn.tailwindcss.com'&&tailwind)return route.fulfill({status:200,contentType:'application/javascript',body:tailwind});
         const sdk=/^\/firebasejs\/10\.7\.1\/firebase-(app|auth|firestore)\.js$/.exec(url.pathname);
         if(url.hostname==='www.gstatic.com'&&sdk){
           const response=await context.request.get(base+'/test-sdk/'+sdk[1]+'.js');
@@ -108,7 +110,13 @@ async function main(){
           const style=getComputedStyle(img),r=img.getBoundingClientRect(),p=img.parentElement.getBoundingClientRect();
           return {src:img.currentSrc,ready:img.complete&&img.naturalWidth>0,visible:style.display!=='none'&&style.visibility==='visible'&&Number(style.opacity)>0,position:style.position,w:r.width,h:r.height,pw:p.width,ph:p.height};
         }));
-        assert.ok(paint.every(p=>p.ready&&p.visible&&p.position==='absolute'&&p.w>0&&p.h>0&&Math.abs(p.w-p.pw)<=4&&Math.abs(p.h-p.ph)<=4),JSON.stringify(paint));
+        assert.ok(paint.every(p=>p.ready),JSON.stringify(paint));
+        const scene=frame.locator('.sect-scene-palace');
+        await scene.waitFor();
+        assert.ok(await scene.evaluate(el=>getComputedStyle(el).backgroundImage.includes('/assets/title-screen/palace.webp')));
+        const links=frame.locator('.sect-scene-destinations button');
+        assert.equal(await links.count(),3);
+        for(const link of await links.all())assert.ok(await link.isVisible());
         await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-home-'+width+'x'+height+'.png'),animations:'disabled'});
       }
       await page.setViewportSize({width:1180,height:820});
@@ -213,7 +221,8 @@ async function main(){
       await trial.getByRole('button',{name:'返回慶典',exact:true}).click();
       await center.getByRole('button',{name:'返回宗門',exact:true}).click();
       await frame.locator('#page-home.active-page').waitFor();
-      assert.equal(await frame.locator('#bottom-nav').isVisible(),true);
+      assert.equal(await frame.locator('#bottom-nav').isVisible(),false);
+      assert.equal(await frame.locator('#sect-menu-open').isVisible(),true);
       assert.equal(await frame.locator('.app-corner-header').isVisible(),headerWasVisible);
       assert.deepEqual(loads,[],'production asset responses');
       assert.deepEqual(errors,[],'uncaught production browser errors');
