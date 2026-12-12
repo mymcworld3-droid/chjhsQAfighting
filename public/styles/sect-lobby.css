@@ -38,8 +38,9 @@ body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) > .
   padding:clamp(8px,2vw,22px) var(--lobby-gutter) max(10px,env(safe-area-inset-bottom))!important;
 }
 
-body.sect-v3-ready #page-home.active-page:not([data-home-novice]) .sect-lobby-art {
+body.sect-v3-ready #page-home.active-page:not([data-home-novice]) > .home-v2-background > .sect-lobby-art {
   position:absolute;display:block;inset:0;pointer-events:none;overflow:hidden;
+  width:min(100%,1760px);margin-inline:auto;
 }
 .sect-lobby-art img:not([hidden]) {
   position:absolute;display:block;
@@ -191,31 +192,28 @@ body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .sect-lobby-sho
 }
 @media (orientation:portrait) and (max-width:700px) {
   body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) > .sect-lobby-layout {
-    grid-template-rows:auto minmax(120px,1fr) auto auto!important;
-    grid-template-areas:"profile wallet" "art art" "trial trial" "shortcuts shortcuts"!important;
+    grid-template-rows:auto minmax(0,1fr) auto!important;
+    grid-template-areas:"profile wallet" "trial trial" "shortcuts shortcuts"!important;
     gap:5px!important;
+  }
+  .sect-lobby-art img:not([hidden]) {
+    width:min(107%,490px);height:min(730px,calc(100% - clamp(86px,13%,124px)));
+    top:auto;bottom:clamp(12px,4%,36px);left:50%;object-position:center bottom;
   }
 }
 @media (orientation:landscape) and (max-height:520px) {
   body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) > .sect-lobby-layout {
-    grid-template-columns:minmax(120px,.72fr) minmax(105px,1fr) minmax(200px,1.05fr)!important;
-    grid-template-rows:auto minmax(110px,1fr) auto!important;
-    grid-template-areas:"profile art wallet" ". art trial" "shortcuts shortcuts shortcuts"!important;
+    grid-template-columns:minmax(120px,1fr) minmax(200px,1fr)!important;
+    grid-template-areas:"profile wallet" "profile trial" "shortcuts shortcuts"!important;
     padding:5px max(8px,env(safe-area-inset-left),env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom))!important;
     gap:5px!important;
   }
+  .sect-lobby-art img:not([hidden]) {width:min(54%,520px);height:94%;left:44%;bottom:0}
   body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-profile-column {max-width:185px}
   body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-trial-column {max-width:320px}
   body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) #btn-home-start .home-trial-label {font-size:25px!important}
 }
 @media (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px) {
-  body.sect-v3-ready #page-home.active-page:not([data-home-novice]) .sect-lobby-art {
-    position:relative;inset:auto;grid-area:art;align-self:stretch;min-height:0;
-  }
-  .sect-lobby-art img:not([hidden]) {
-    width:100%;height:100%;top:0;bottom:0;left:50%;object-position:center bottom;
-    mask-image:linear-gradient(to top,transparent,#000 5%);
-  }
   body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice])
     :is(.home-records,.home-daily-progress,#home-learning-slot,.home-realm-disc,#launch-home-title) {display:none!important}
   body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) #xiuxian-panel {

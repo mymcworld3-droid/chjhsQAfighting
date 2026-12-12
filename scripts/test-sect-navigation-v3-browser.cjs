@@ -99,6 +99,7 @@ async function run() {
         assert.ok(mainAction.y+mainAction.height <= hit.y+1, 'shortcut ribbon sits below the trial button');
         assert.ok(mainAction.width * mainAction.height > 1.6 * hit.width * hit.height, 'trial is the largest action');
       }
+      await checkPortrait(at('#sect-lobby-portrait'),width,height);
       await at('.home-v2-backdrop-art img').evaluate(img => img.decode().catch(() => {}));
       await capture('home',width,height);
       await toggle.click();
@@ -132,12 +133,6 @@ async function run() {
     assert.equal(await at('#page-home .home-records').isVisible(),false);
     assert.equal(await at('#page-home .home-daily-progress').isVisible(),false);
     assert.equal(await at('#page-home [data-launch-entry]').isVisible(),false);
-    const portraitBox = await at('#sect-lobby-portrait').boundingBox();
-    const profileBox = await at('#xiuxian-panel').boundingBox();
-    const trialBox = await at('.home-trial-column').boundingBox();
-    assert.ok(profileBox.y + profileBox.height <= portraitBox.y + 1);
-    assert.ok(portraitBox.y + portraitBox.height <= trialBox.y + 1);
-    assert.ok(portraitBox.height >= 320, JSON.stringify(portraitBox));
 
     await trial.click();
     const battle = at('#tactical-combat:not([hidden])');
@@ -234,7 +229,17 @@ async function run() {
     await adminFrame.getByRole('dialog',{name:'青雲問道'}).getByRole('button',{name:'踏入青雲',exact:true}).click({timeout:45000});
     await adminFrame.locator('#page-home.active-page').waitFor({timeout:60000});
     await adminFrame.locator('#game-startup-gate').waitFor({state:'detached',timeout:60000});
-    await adminFrame.locator('#sect-lobby-portrait[src$="/player-male.webp"]:not([hidden])').waitFor();
+    const adminPortrait = adminFrame.locator('#sect-lobby-portrait[src$="/player-male.webp"]:not([hidden])');
+    await adminPortrait.waitFor();
+    for (const [width,height] of [[320,568],[568,320]]) {
+      await adminPage.setViewportSize({width,height});
+      await adminPage.waitForFunction(({width,height}) => {
+        const stage = document.getElementById('game-frame')?.getBoundingClientRect();
+        return stage && Math.abs(stage.width-width) <= 1 && Math.abs(stage.height-height) <= 1;
+      },{width,height});
+      await checkPortrait(adminPortrait,width,height);
+    }
+    await adminPage.setViewportSize({width:1440,height:900});
     await adminFrame.locator('.sect-lobby-shortcuts button').filter({hasText:'修煉'}).click();
     const adminTraining = adminFrame.locator('#manual-training-root');
     const typeFilters = adminTraining.getByRole('group',{name:'依武器類型篩選收藏'});
@@ -256,7 +261,7 @@ async function run() {
     await adminFrame.locator('#page-admin.active-page').waitFor();
     await adminPage.close();
 
-    console.log(engine + ': real battlefield, unique lobby and drawer routes, twelve viewports, armory flows, role checks and three dialogs passed.');
+    console.log(engine + ': unobscured portrait backgrounds, twelve viewports, real battlefield, drawer, armory, role checks and dialogs passed.');
 
     async function capture(name,width,height) {
       if (!process.env.SECT_SCREENSHOT_DIR) return;
@@ -269,4 +274,36 @@ async function run() {
     await fixture.close();
   }
 }
+async function checkPortrait(locator,width,height) {
+  const result = await locator.evaluate(async img => {
+    await img.decode();
+    const home = img.closest('#page-home');
+    const scene = img.closest('.home-v2-background');
+    const layout = home.querySelector('.sect-lobby-layout');
+    const bounds = img.getBoundingClientRect();
+    const scale = Math.min(bounds.width/img.naturalWidth,bounds.height/img.naturalHeight);
+    const paintedWidth = img.naturalWidth*scale, paintedHeight = img.naturalHeight*scale;
+    const [xAnchor,yAnchor] = getComputedStyle(img).objectPosition.split(' ').map(parseFloat);
+    const x = bounds.left+(bounds.width-paintedWidth)*xAnchor/100;
+    const y = bounds.top+(bounds.height-paintedHeight)*yAnchor/100;
+    // Cover both portraits' hair and faces, including the idle drift.
+    const face = {left:x+paintedWidth*.45,right:x+paintedWidth*.74,top:y-3,bottom:y+paintedHeight*.20};
+    const controls = home.querySelectorAll('#xiuxian-panel,.home-records,.home-daily-progress,#home-learning-slot,.home-spirit-stones,.home-trial-column,.sect-lobby-shortcuts');
+    const collisions = [...controls].filter(control => {
+      const box = control.getBoundingClientRect();
+      return box.width>0 && box.height>0 && face.left<box.right && face.right>box.left && face.top<box.bottom && face.bottom>box.top;
+    }).map(control => control.id || control.className);
+    return {face,collisions,paintedHeight,scene:scene?.className,position:getComputedStyle(img.parentElement).position,
+      sceneDepth:scene ? Number(getComputedStyle(scene).zIndex) : null,layoutDepth:Number(getComputedStyle(layout).zIndex),
+      viewport:{width:img.ownerDocument.documentElement.clientWidth,height:img.ownerDocument.documentElement.clientHeight}};
+  });
+  const {face,viewport} = result;
+  const details = JSON.stringify({width,height,...result});
+  assert.equal(result.scene,'home-v2-background',details);
+  assert.equal(result.position,'absolute',details);
+  assert.ok(result.sceneDepth < result.layoutDepth,details);
+  assert.ok(result.paintedHeight >= 180 && face.left >= 0 && face.right <= viewport.width && face.top >= 0 && face.bottom <= viewport.height,details);
+  assert.deepEqual(result.collisions,[],details);
+}
+
 run().catch(error => { console.error(error); process.exitCode=1; });

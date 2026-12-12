@@ -713,7 +713,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     </style>
     <link rel="stylesheet" href="styles/shared-gameplay.css?v=20261125-v2-final-v1">
     <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261212-drawer">
-    <link rel="stylesheet" href="styles/sect-lobby.css?v=20261212-drawer">
+    <link rel="stylesheet" href="styles/sect-lobby.css?v=20261212-background">
     <link rel="stylesheet" href="styles/sect-pages-v3.css?v=20261212-v3">
 </head>
 <body class="xianxia-theme ui-cleanup font-sans h-[100dvh] flex flex-col overflow-hidden text-slate-100 selection:bg-cyan-500 selection:text-white bg-slate-950">
@@ -761,16 +761,17 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <source media="(orientation: portrait)" srcset="/assets/home-v2/sect-portrait.webp">
                 <source media="(max-width:960px)" srcset="/assets/home-v2/sect-landscape-960.webp">
                 <img src="/assets/home-v2/sect-landscape.webp" alt="" decoding="async" loading="eager">
-              </picture><span class="home-v2-mist"></span></div>
+              </picture><span class="home-v2-mist"></span>
+              <div class="sect-lobby-art">
+                <img id="sect-lobby-portrait" alt="" width="602" height="940" decoding="async" hidden>
+              </div>
+            </div>
             <div class="xianxia-page-heading">
                 <div><div class="xianxia-eyebrow">青雲問道</div><h2>宗門</h2><p>今日修行，由此開始。</p></div>
 
             </div>
     
             <div class="home-layout sect-lobby-layout">
-            <div class="sect-lobby-art" aria-hidden="true">
-                <img id="sect-lobby-portrait" alt="" width="602" height="940" decoding="async" hidden>
-            </div>
                 <div hidden class="glass-panel mt-4 rounded-3xl p-6 relative overflow-hidden group border-t border-cyan-500/30">
                     <div class="absolute -top-10 -right-10 w-40 h-40 bg-cyan-500/20 rounded-full blur-[60px] pointer-events-none"></div>
             
