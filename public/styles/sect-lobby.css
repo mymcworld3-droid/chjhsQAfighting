@@ -197,7 +197,7 @@ body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .sect-lobby-sho
     gap:5px!important;
   }
   .sect-lobby-art img:not([hidden]) {
-    width:min(107%,490px);height:min(730px,calc(100% - clamp(86px,13%,124px)));
+    width:min(107%,490px);height:min(730px,calc(100% - clamp(114px,13%,124px)));
     top:auto;bottom:clamp(12px,4%,36px);left:50%;object-position:center bottom;
   }
 }
