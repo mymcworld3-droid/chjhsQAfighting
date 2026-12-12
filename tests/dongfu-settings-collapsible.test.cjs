@@ -46,7 +46,9 @@ test('scope settings has its own save control using existing profile persistence
   assert.match(legacySource,/btn\.id === 'dongfu-scope-save' \? '儲存出題範圍'/);
   assert.match(legacySource,/"gameSettings": newSettings/);
   assert.match(identitySource,/await baseSaveProfile\.apply\(this, args\)/);
-  assert.match(indexSource,/onclick="saveProfile\(\)"/,'original profile save stays available');
+  assert.doesNotMatch(indexSource,/onclick="saveProfile\(\)"/,'personal profile no longer requires a manual save');
+  assert.match(indexSource,/id="personal-profile-save-status" role="status" aria-live="polite"/);
+  assert.match(legacySource,/if\(scopeOnly\)await window\.flushPersonalProfileAutosave/);
 
   const vm = require('node:vm');
   assert.doesNotThrow(()=>new vm.Script(moduleSource));
@@ -72,4 +74,45 @@ test('grade shortcut expands the profile, highlights and scrolls the grade group
   timer();assert.equal(classes.size,0);
   assert.match(moduleSource,/prefers-reduced-motion/);
   assert.match(moduleSource,/event\.target\?\.id === 'set-level'\) clearGradeHighlight/);
+});
+
+function personalHarness(){
+ const vm=require('node:vm'),legacy=readFileSync(join(root,'public/main-legacy.js'),'utf8');
+ const start=legacy.indexOf('const personalFields='),end=legacy.indexOf('window.saveProfile = async',start);
+ const fields=Object.fromEntries(['set-display-name','set-level','set-strong','set-weak','set-difficulty','personal-profile-save-status'].map(id=>[id,{id,value:'',dataset:{}}]));
+ const writes=[],names=[],events={},winEvents={};
+ const player={displayName:'青雲修士',profile:{educationLevel:'',strongSubjects:'',weakSubjects:''},gameSettings:{sourceMode:'focused',focusedUnits:[]}};
+ const context={currentUserData:player,currentBankData:null,pendingQuizScopeExclusions:null,auth:{currentUser:{uid:'u1'}},db:{},
+  document:{getElementById:id=>fields[id],addEventListener:(n,fn)=>events[n]=fn},
+  window:{addEventListener:(n,fn)=>winEvents[n]=fn,dispatchEvent(){},updatePlayerDisplayName:async n=>{names.push(n);player.displayName=n;return n;}},
+  doc:(_,col,uid)=>uid,updateDoc:async(uid,patch)=>writes.push({uid,patch}),getCleanSubjects:async s=>s,
+  setTimeout:()=>1,clearTimeout(){},localStorage:{removeItem(){}},syncSoloQuestionCache(){},fillBuffer(){},CustomEvent:class{}};
+ vm.createContext(context);vm.runInContext(legacy.slice(start,end),context);context.window.resetPersonalProfileAutosave();
+ const input=(id,value,type='input',extra={})=>{fields[id].value=value;events[type]({target:fields[id],...extra});};
+ return {context,player,fields,writes,names,events,input,flush:()=>context.window.flushPersonalProfileAutosave()};
+}
+test('personal autosave writes only edited fields without requiring a valid scope draft',async()=>{
+ const h=personalHarness();
+ h.input('set-strong','數學');h.input('set-strong','數學、物理');
+ h.input('set-level','高中職');h.input('set-display-name','流雲修士');
+ assert.equal(await h.flush(),true);
+ assert.deepEqual(h.names,['流雲修士']);assert.equal(h.writes.length,2);
+ assert.equal(h.writes[0].patch['profile.strongSubjects'],'數學、物理');
+ assert.equal(h.writes[1].patch['profile.educationLevel'],'高中職');
+ assert.equal(h.writes[1].patch.questionScopeExclusions,null);
+ assert.equal(h.player.gameSettings.sourceMode,'focused');
+ assert.equal(h.fields['personal-profile-save-status'].textContent,'已自動儲存');
+});
+test('personal autosave defers IME composition, retains failures and retries on the next flush',async()=>{
+ const h=personalHarness(),field=h.fields['set-weak'];
+ h.events.compositionstart({target:field});h.input('set-weak','英','input',{isComposing:true});
+ assert.equal(await h.flush(),true);assert.equal(h.writes.length,0);
+ field.value='英文';h.events.compositionend({target:field});
+ h.context.updateDoc=async()=>{throw Error('offline');};
+ assert.equal(await h.flush(),false);assert.equal(h.fields['personal-profile-save-status'].dataset.state,'error');
+ assert.equal(field.value,'英文');
+ h.context.updateDoc=async(uid,patch)=>h.writes.push({uid,patch});
+ assert.equal(await h.flush(),true);assert.equal(h.writes[0].patch['profile.weakSubjects'],'英文');
+ h.input('set-weak','歷史');h.context.auth.currentUser={uid:'u2'};h.context.currentUserData={profile:{}};
+ h.context.window.resetPersonalProfileAutosave();await h.flush();assert.equal(h.writes.length,1);
 });

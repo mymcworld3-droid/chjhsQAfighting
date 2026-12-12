@@ -371,3 +371,12 @@ test('a failed discussion releases controls and permits retry without submitting
     assert.equal(client.state.messages.at(-1).text, '已核對');
     assert.equal(client.state.answered, false);
 });
+
+test('ordinary helper requests do not send signed evidence or auth; opted-in isolated quiz does',async()=>{
+ const c=createClient();await c.send('請說明第一步');assert.equal(c.requests[0].learningEvidence,undefined);
+ const opt=createClient(async(url,init)=>{assert.equal(init.headers.Authorization,'Bearer fixture-token');return {ok:true,json:async()=>({answer:'隔離測試'})};});
+ opt.quiz.helperEvidenceEnabled=true;opt.quiz.soloProof='isolated-signed-proof';opt.context.auth.currentUser.getIdToken=async()=> 'fixture-token';
+ await opt.send('請說明第一步');assert.equal(opt.requests[0].learningEvidence.proof,'isolated-signed-proof');
+ assert.equal(opt.requests[0].learningEvidence.question,problem.question);
+ assert.deepEqual(opt.requests[0].learningEvidence.options,problem.options);
+});

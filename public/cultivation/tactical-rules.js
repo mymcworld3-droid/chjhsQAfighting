@@ -991,7 +991,7 @@
         else if(o.type==='elimination')o.completed=!s.actors.some(a=>a.bot&&alive(a));
         if(o.completed&&(s.weaponDungeon||hero.answered>0||hero.adminCharges>0||o.type==='escape'&&o.stage5Rescue)){
           s.status='finished';s.winner=hero.team;s.finishReason='objective';
-          if(s.weaponDungeon)log(s,(s.weaponDungeon.id==='vine-forest'?'妖藤菁英':s.weaponDungeon.id==='beast-wilds'?'萬獸險域領主':'石域領主')+'已被擊敗，武器副本通關','objective');
+          if(s.weaponDungeon)log(s,(s.weaponDungeon.id==='ancestral-hall'?'祖庭領主':s.weaponDungeon.id==='vine-forest'?'妖藤菁英':s.weaponDungeon.id==='beast-wilds'?'萬獸險域領主':'石域領主')+'已被擊敗，武器副本通關','objective');
         }
         else if(o.completed&&!o.awaitingAnswer){o.awaitingAnswer=true;log(s,'目標已完成，請先完成一題作答','objective');}
       }
@@ -1859,6 +1859,14 @@
       if(sk.slow&&alive(t)){t.slow=1;t.slowUntil=t.turns+1;}if(sk.push&&alive(t))push(s,a,t,sk.push,pushForward);
     }
     if(sk.pushToEdge)for(const t of hit)if(alive(t))push(s,a,t,boardSpan(s));
+    if(sk.retreat&&alive(a)){
+      const direction=attackDirection(origin,p);
+      const landing={x:origin.x-direction.x*sk.retreat,y:origin.y-direction.y*sk.retreat};
+      if(canOccupy(s,a,landing)){
+        Object.assign(a,landing);
+        motion(s,a,[origin,landing],'dash',a.name+'向後退開');
+      }
+    }
     if(copy)copy(point(a),{direction:aim||attackDirection(a,p),power:sk.power,layer:1});
   }
   function interruptMonster(m){m.intent={version:2,kind:'stagger',cells:[],text:'位移打斷：下回合重新蓄勢'};}

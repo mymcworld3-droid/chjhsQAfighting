@@ -1,6 +1,6 @@
 // Without the injected room and battle services this remains an offline preview.
 import './manual-rules.js?v=20261129-skill-balance-v2';
-import {bookArt} from './manual-art.js';
+import './weapon-presentation.js';
 const Manuals=globalThis.QAManuals;
 const portrait=gender=>'/assets/story/characters/player-'+(gender==='female'?'female':'male')+'-determined.png';
 const mounted=new WeakMap();
@@ -32,7 +32,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   if(!target)return null;
   const win=doc.defaultView;
   const link=doc.createElement('link');link.rel='stylesheet';link.id='sparring-preview-style';
-  link.href='/styles/sparring-lobby.css?v=20261208-duel-ready-art';doc.head.append(link);
+  link.href='/styles/sparring-lobby.css?v=20261210-room-weapon-art';doc.head.append(link);
   const entry=doc.createElement('button');entry.type='button';entry.id='gameplay-sparring-entry';
   entry.className='gameplay-dungeon-entry';entry.setAttribute('aria-expanded','false');
   entry.setAttribute('aria-controls','sparring-lobby');
@@ -82,10 +82,6 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
           <div class="sp-room-identity"><small>房間代碼</small><strong data-sp-room-code></strong><small data-sp-room-expiry></small></div>
           <p data-sp-room-settings></p>
         </section>
-        <section class="sp-room-arena" aria-label="參戰成員">
-          <div data-sp-members></div>
-          <p data-sp-room-phase>目前僅集結隊伍，尚未開放戰鬥。</p>
-        </section>
         <div class="sp-actions sp-room-primary">
           <button type="button" data-sp="ready" hidden>準備</button>
           <button type="button" class="sp-primary" data-sp="start" hidden>開始切磋</button>
@@ -96,6 +92,10 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
           <button type="button" data-sp="rematch-decline" hidden>拒絕</button>
           <button type="button" data-sp="rematch-cancel" hidden>取消邀請</button>
         </div>
+        <section class="sp-room-arena" aria-label="參戰成員">
+          <div data-sp-members></div>
+          <p data-sp-room-phase>目前僅集結隊伍，尚未開放戰鬥。</p>
+        </section>
         <div class="sp-actions sp-room-secondary">
           <button type="button" data-sp="edit-settings" hidden><i class="fa-solid fa-sliders" aria-hidden="true"></i> 修改設定</button>
           <button type="button" data-sp="refresh-room"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> 重新整理</button>
@@ -261,8 +261,12 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       for(const id of ids){
         if(typeof id!=='string'||!Object.hasOwn(Manuals.BY_BOOK,id))continue;
         const item=doc.createElement('span');item.className='sp-duelist-weapon';
-        const art=bookArt(id);
-        if(art){const icon=doc.createElement('img');icon.src=art;icon.alt='';icon.decoding='async';item.append(icon);}
+        const art=globalThis.QAWeaponPresentation.art(id);
+        if(art){
+          const icon=doc.createElement('img');icon.src=art;icon.alt='';icon.decoding='async';
+          icon.addEventListener('error',()=>icon.remove(),{once:true});
+          item.append(icon);
+        }
         const title=doc.createElement('span');title.textContent=Manuals.BY_BOOK[id].name;item.append(title);gear.append(item);
       }
       if(!gear.children.length)gear.textContent=member.appearance?'未裝備武器':'武器資料尚未同步';

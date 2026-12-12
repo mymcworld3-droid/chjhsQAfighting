@@ -167,7 +167,7 @@ export function renderManualLoadout(state,selectedIndex,pickerSlot,{esc,bookArt,
   const selected=Number.isInteger(selectedIndex)&&selectedIndex>=0&&selectedIndex<2?selectedIndex:0;
   // The two slots are peers; there is no active/main weapon.
   const art=book=>book?
-    globalThis.QAWeaponPresentation.artMarkup(book):
+    globalThis.QAWeaponPresentation.artMarkup(book,{appearance:true}):
     '<i class="fa-solid fa-plus" aria-hidden="true"></i>';
   const cards=Array.from({length:2},(_,i)=>{
     const book=books.get(slots[i]),chosen=i===selected;

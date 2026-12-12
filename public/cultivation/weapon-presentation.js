@@ -5,7 +5,12 @@
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ids=new Set(['sword-wind','sword-flight','sword-sky','body-rock','body-dragon','body-tiger','sword-prism','sword-weave','sword-time','body-bell','body-mirror','body-gravity']);
   const bows=new Set(['bow-cloud','bow-mountain','bow-volley','bow-star','bow-trap','bow-moon']);
-  const art=id=>(bows.has(id)||ids.has(id))?'/assets/weapons/'+id+'-hd.webp':'';
+  function art(id,{appearance=false}={}){
+    const skin=appearance&&globalThis.QALaunchCelebration?.skinArt(id);
+    if(skin)return skin;
+    if(id==='sword-qingyun-founder')return '/assets/launch-celebration/founder-sword.webp';
+    return bows.has(id)||ids.has(id)?'/assets/weapons/'+id+'-hd.webp':'';
+  }
   const count=v=>Number.isFinite(Number(v))?Math.max(0,Math.trunc(Number(v))):0;
   const fmt=v=>count(v).toLocaleString('zh-TW');
   const levelText=book=>'Lv. '+Math.max(1,Math.min(20,count(book?.level)||1));
@@ -20,9 +25,9 @@
     const type=['weapon','character','difficulty'].includes(kind)?kind:'weapon';
     return '<span class="qy-realm-badge" data-qy-realm-kind="'+type+'">'+esc(name||'未定階')+'</span>';
   }
-  function artMarkup(book,{className=''}={}){
-    const url=art(book?.id);
-    return url?'<span class="manual-weapon-art manual-weapon-art--'+esc(book.id)+' qy-weapon-art '+esc(className)+'" data-qy-weapon-art="'+esc(book.id)+'" role="img" aria-label="'+esc(book.name||'武器')+'" style="background-image:url(\''+url+'\')"></span>':'';
+  function artMarkup(book,{className='',appearance=false}={}){
+    const url=art(book?.id,{appearance});
+    return url?'<span class="manual-weapon-art manual-weapon-art--'+esc(book.id)+' qy-weapon-art '+esc(className)+'" data-qy-weapon-art="'+esc(book.id)+'" role="img" aria-label="'+esc(book.name||'武器')+'" style="background-image:url(\''+esc(url)+'\')"></span>':'';
   }
   function identityMarkup(book,{size='small',slot}={}){
     if(!book)return '';

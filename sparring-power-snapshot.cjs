@@ -14,7 +14,7 @@ function build({uid,team,user,manual,powerMode}){
   // Use precisely the existing tactical authority and catalog; the old
   // golden core, artifacts, soul bonuses and independent skill levels remain retired.
   const trusted=trustedRaidPlayerSnapshot(user,uid);
-  const state=Manuals.weaponize(manual);
+  const state=Manuals.weaponize(Manuals.enforceLaunchRealm(manual,user.stats));
   const totals=Manuals.weaponCombatStats({attack:trusted.atk,maxHp:trusted.maxHp},state);
   if(!finiteBound(totals.attack,MAX_ATTACK)||!finiteBound(totals.maxHp,MAX_HP))fail('玩家戰力資料超出安全範圍');
   const fair=powerMode==='fair',attack=fair?FAIR.attack:totals.attack,maxHp=fair?FAIR.maxHp:totals.maxHp;

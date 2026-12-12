@@ -57,6 +57,10 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
     // The same authoritative pointer records cleared trial stages and weapon dungeons.
     const weaponLevelFive=Object.values(Manuals.normalize(manualSnap.exists?manualSnap.data():null).books).filter(book=>Manuals.levelForExp(book.exp)>=5).length;
     const dungeonPointer = dungeonSnap.exists ? dungeonSnap.data() : {};
+    const creditCelebration = request?.kind === 'path' || request?.kind === 'promote'
+      ? await require('./launch-celebration-store.cjs').prepareMilestones(tx, db, uid, now.getTime(), {
+        user, manual: manualSnap.data(), pointer: dungeonPointer, quests: state
+      }) : null;
     const group=educationCohort(user.profile?.educationLevel);
     const seats=group&&Number(user.stats?.totalScore)>=1920?await Promise.all([...ROLE_IDS].map(role=>tx.get(db.collection('worldImmortals').doc(group+'__'+role)))):[];
     const immortal=seats.some(s=>s.exists&&s.data()?.uid===uid&&s.data()?.cohort===group);
@@ -135,6 +139,7 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
         awarded = true;
       }
     }
+    if (stateChanged) creditCelebration?.({ user, quests: state });
     const immortalReady=user.stats?.realmPathImmortalReady===true;
     if(stateChanged){const seen=ReminderState.normalize(state.realmReminderSeen);if(seen.length)state.realmReminderSeen=seen;else delete state.realmReminderSeen;tx.set(stateRef,state);}
     const quests={...rules.view(user,state,date,verifiedTrial,dungeonPointer,immortal,weaponLevelFive),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal,promotionContext)};

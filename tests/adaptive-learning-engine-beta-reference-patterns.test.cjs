@@ -743,6 +743,7 @@ test('stage21 cross-device next and submit are atomic, terminal replay and priva
  a.deepEqual(results[0].answer,d.entry.question.answer);a.ok(results[0].solution);
  a.equal((await d.api.studyHistory(scopeId,1)).attempts.length,1);
  a.equal((await d.db.collection('adaptiveEngineBetaV1_studyEvent').where('ownerId','==','u1').get()).size,2);
+ const evidence=await d.db.collection('playerAnalyticsEvents').where('uid','==','u1').get();a.equal(evidence.size,1);a.equal(evidence.docs[0].data().correct,true);a.equal(evidence.docs[0].data().mode,'adaptive');
  await a.rejects(other.finishStudy(scopeId,1,id,'skip'),e=>e.code==='study-idempotency-conflict');
  const foreign=await d.service.forRequest({uid:'u2'});await a.rejects(foreign.finishStudy(scopeId,1,id,'answer',input),e=>e.code==='study-presentation-unavailable');
  a.equal((await foreign.studyHistory(scopeId,1)).attempts.length,0);
@@ -759,6 +760,7 @@ test('stage21 skip terminal receipt does not reveal answer, count twice or write
  a.equal(r.result,'skipped');a.ok(!('answer' in r)&&!('solution' in r));
  a.deepEqual(await d.api.finishStudy(id,1,p.presentationId,'skip'),r);
  a.deepEqual((await d.db.doc('users/u1').get()).data(),before);
+ a.equal((await d.db.collection('playerAnalyticsEvents').where('uid','==','u1').get()).size,0);
  const history=await d.api.studyHistory(id,1);a.equal(history.attempts.length,1);a.equal(history.attempts[0].result,'skipped');
  await BetaStore.purgeOwnerBatch(d.db,'u1');
  for(const k of ['studyHead','studyEvent','attempt','delivery'])a.equal((await d.db.collection('adaptiveEngineBetaV1_'+k).where('ownerId','==','u1').get()).size,0);
@@ -802,6 +804,7 @@ test('stage22 durable mastery follows the atomic answer and server hint receipt 
  const {value,unit}=d.entry.question.answer;
  await Promise.all([d.api.finishStudy(id,1,p.presentationId,'answer',{value,unit}),other.finishStudy(id,1,p.presentationId,'answer',{value,unit})]);
  const history=await other.studyHistory(id,1),c=history.progress.concepts[0];
+ const evidence=(await d.db.collection('playerAnalyticsEvents').where('uid','==','u1').get()).docs;a.equal(evidence.length,1);a.equal(evidence[0].data().evidence.assistance,'observed-hint');
  a.equal(history.attempts[0].hintCount,1);a.equal(history.progress.validAnswers,1);a.equal(history.progress.coverage,1);
  a.equal(c.samples,1);a.equal(c.effectiveSamples,.5);a.equal(c.independentSamples,0);a.equal(c.mastery,2.5/4.5);
  a.equal(c.recommendedDifficulty,2);a.equal(c.dueAt,1000+86400000);
@@ -809,7 +812,7 @@ test('stage22 durable mastery follows the atomic answer and server hint receipt 
  await d.sc.append('scope',{...f.scope,revision:2});
  a.equal((await other.studyHistory(id,2)).progress.concepts[0].samples,0);
  await a.rejects(other.studyHint(id,1,p.presentationId),e=>e.code==='queue-stale-scope');
- await BetaStore.purgeOwnerBatch(d.db,'u1');a.equal((await d.db.collection('adaptiveEngineBetaV1_studyScheduler').where('ownerId','==','u1').get()).size,0);
+ await BetaStore.purgeOwnerBatch(d.db,'u1');a.equal((await d.db.collection('adaptiveEngineBetaV1_studyScheduler').where('ownerId','==','u1').get()).size,0);a.equal((await d.db.collection('playerAnalyticsEvents').where('uid','==','u1').get()).size,0);
 });
 
 test('stage22 supply excludes unresolved wrong structures beyond the recent dispatch window',async()=>{

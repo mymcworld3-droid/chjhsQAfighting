@@ -432,7 +432,7 @@
     for(const p of cells)ctx.rect(v.ox+p.x*v.cell,v.oy+p.y*v.cell,v.cell,v.cell);
     ctx.clip();
   }
-  const TIME_SCAR_MS=Object.freeze({'time-slash':1800,'time-double':2200,'time-union':2600});
+  const TIME_SCAR_MS=Object.freeze({'time-slash':1800,'time-double':2200,'time-union':2600,'qingyun-cut-cloud':700,'qingyun-return-wind':1000,'qingyun-open-sky':4000});
   // Temporal rays are exact center-to-center straight blades, not the
   // staircase formed by the discrete hit cells. Clip to authoritative tiles.
   function timeRay(ctx,ray,v,q,alpha,echo,scar=false,reduced=false){
@@ -487,6 +487,10 @@
     ctx.restore();
   }
   function timeImpactMs(scene){
+    if(scene?.kind==='cast'&&String(scene.skill).startsWith('qingyun-')&&scene.origin&&scene.cells?.length)
+      {const at=scene.impactStart??({'qingyun-cut-cloud':.40,'qingyun-return-wind':.42,'qingyun-open-sky':.48}[scene.skill]||.4),knots=scene.pace?.knots;
+       if(knots)for(let i=1;i<knots.length;i++){const a=knots[i-1],b=knots[i];if(b.p>=at&&b.p>a.p)return a.ms+(b.ms-a.ms)*(at-a.p)/(b.p-a.p);}
+       return scene.duration*at;}
     const t=scene?.weaponTimeline,s=t?.segments?.find(s=>s.time&&s.rays.length);if(!s)return null;
     const at=s.impact/t.durationMs,knots=scene.pace?.knots;
     if(knots)for(let i=1;i<knots.length;i++){const a=knots[i-1],b=knots[i];if(b.p>=at&&b.p>a.p)return a.ms+(b.ms-a.ms)*(at-a.p)/(b.p-a.p);}
@@ -496,12 +500,34 @@
     const impact=timeImpactMs(scene);if(impact===null)return null;
     const lifetime=TIME_SCAR_MS[scene.skill]||1800,age=elapsed-impact;
     if(age<0||age>=lifetime)return null;
+    if(String(scene.skill).startsWith('qingyun-'))return {founder:true,skill:scene.skill,origin:scene.origin,cells:scene.cells,age,lifetime};
     const rays=scene.weaponTimeline.segments.filter(s=>s.time).flatMap(s=>s.rays.map(ray=>({ray,echo:s.timeEcho}))).slice(0,4);
     return rays.length?{rays,age,lifetime}:null;
   }
   function drawTimeScars(ctx,residue,v){
     if(!residue||residue.age<0||residue.age>=residue.lifetime)return false;
     const fade=(1-clamp((residue.age-residue.lifetime*.35)/(residue.lifetime*.65)))**1.35;
+    if(residue.founder){
+      const points=[residue.origin,...residue.cells].map(p=>center(v,p));
+      const first=points[0],last=points.reduce((best,p)=>Math.hypot(p.x-first.x,p.y-first.y)>Math.hypot(best.x-first.x,best.y-first.y)?p:best,first);
+      const length=Math.hypot(last.x-first.x,last.y-first.y);if(length<1)return true;
+      const nx=-(last.y-first.y)/length,ny=(last.x-first.x)/length,ultimate=residue.skill==='qingyun-open-sky';
+      const age=residue.age/residue.lifetime,scale=ultimate?1.35:.85;
+      ctx.save();try{
+        // The glowing fringe may spill outside the original damage lane.
+        // Other weapon scars retain their original tile clipping.
+        ctx.beginPath();ctx.rect(v.ox,v.oy,v.width*v.cell,v.height*v.cell);ctx.clip();ctx.lineCap='round';
+        ctx.strokeStyle='#57c6b6';ctx.globalAlpha=.14*fade;ctx.lineWidth=v.cell*(ultimate?1.75:1.10);line(ctx,[first,last]);
+        for(const [ink,width,alpha] of [['#194e51',.48,.5],['#50b5a2',.29,.65],['#e8ca82',.12,.9],['#fffae1',.037,.98]]){
+          ctx.strokeStyle=ink;ctx.globalAlpha=alpha*fade;ctx.lineWidth=Math.max(1,v.cell*width*scale);line(ctx,[first,last]);
+        }
+        for(let j=0;j<3;j++){
+          const pts=[];for(let i=0;i<=24;i++){const t=i/24,base=lerp(first,last,t),offset=Math.sin(t*Math.PI*4-age*7+j*2.1)*Math.sin(t*Math.PI)*v.cell*.28*scale;
+            pts.push({x:base.x+nx*offset,y:base.y+ny*offset});}
+          ctx.strokeStyle=j===0?'#fff3be':'#8ce3cc';ctx.globalAlpha=fade*(.70-j*.12);ctx.lineWidth=Math.max(1,v.cell*.018);line(ctx,pts);
+        }
+      }finally{ctx.restore();}return true;
+    }
     for(const {ray,echo} of residue.rays)timeRay(ctx,ray,v,1,.87*fade,echo,true);
     return true;
   }
@@ -760,7 +786,7 @@
     }
     ctx.restore();
   }
-  function drawObjects(ctx,state,actors,v,now=0,{reduced=false,blocked=()=>false,summoningOwners=[],timeBirths=[],coreEffects=[]}={}){
+  function drawObjects(ctx,state,actors,v,now=0,{reduced=false,blocked=()=>false,summoningOwners=[],timeBirths=[],coreEffects=[],drawCore=()=>false}={}){
     if(state?.version!==1||!Array.isArray(state.objects))return false;
     const clock=reduced?0:now/1000;
     ctx.save();ctx.lineWidth=Math.max(1,v.cell*.035);
@@ -789,7 +815,7 @@
       }
       else if(o.type==='core'){
         if(coreEffects.some(p=>p.x===pos.x&&p.y===pos.y))continue;
-        drawCoreBody(ctx,a,v.cell,clock*2.2,{strength:.8,alpha:o.remainingTriggers===0?.65:1,reduced});
+        if(!drawCore(o,a))drawCoreBody(ctx,a,v.cell,clock*2.2,{strength:.8,alpha:o.remainingTriggers===0?.65:1,reduced});
       }
     }
     ctx.restore();return state.objects.length>0;

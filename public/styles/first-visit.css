@@ -50,7 +50,7 @@ body.first-visit-active #bottom-nav,body.first-visit-active #btn-extended-practi
 /* Canvas stages pulse the precise target tile instead of the entire battlefield. */
 #first-answer-guide[data-guide-map] .fag-highlight{animation:none;border-color:#e6c67d88;box-shadow:none}
 @media(prefers-reduced-motion:reduce){#first-answer-guide .fag-highlight{animation:none!important;border-color:#f3dc9c;box-shadow:0 0 12px #e6c67d77}}
-#first-answer-guide .fag-card{position:absolute;left:50%;transform:translateX(-50%);width:min(360px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;padding:20px;border:1px solid #ac9563;border-radius:18px;background:linear-gradient(145deg,#172a27,#091311);box-shadow:0 16px 45px #0008;pointer-events:none}
+#first-answer-guide .fag-card{box-sizing:border-box;position:absolute;left:50%;transform:translateX(-50%);width:min(360px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;padding:20px;border:1px solid #ac9563;border-radius:18px;background:linear-gradient(145deg,#172a27,#091311);box-shadow:0 16px 45px #0008;pointer-events:none}
 #first-answer-guide small{font-size:12px;color:#c9b582}
 #first-answer-guide h2{margin:8px 0;font-size:22px;color:#fff0c8}
 #first-answer-guide p{margin:10px 0 18px;font-size:16px;line-height:1.7}

@@ -1,0 +1,48 @@
+name: Launch celebration browser acceptance
+on:
+  push:
+    branches: [Online, main]
+    paths:
+      - 'public/**'
+      - 'tests/helpers/sparring-flow-fixture.cjs'
+      - 'scripts/test-launch-production-browser.cjs'
+      - 'public/index.html'
+      - 'public/styles/home-wireframe.css'
+      - 'public/styles/launch-celebration.css'
+      - 'public/cultivation/launch-celebration.js'
+      - 'public/assets/launch-celebration/**'
+      - 'public/module-versions.json'
+      - 'launch-celebration-*.cjs'
+      - 'scripts/test-launch-celebration-browser.cjs'
+      - '.github/workflows/launch-celebration-browser.yml'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/test-launch-celebration-browser.cjs ${{ matrix.engine }}
+        env:
+          LAUNCH_SCREENSHOT_DIR: artifacts/launch-celebration
+      - name: Production-identical full game startup and celebration acceptance
+        if: always()
+        run: node scripts/test-launch-production-browser.cjs ${{ matrix.engine }}
+        env:
+          LAUNCH_SCREENSHOT_DIR: artifacts/launch-celebration
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-celebration-${{ matrix.engine }}-screenshots
+          path: artifacts/launch-celebration
+          if-no-files-found: ignore

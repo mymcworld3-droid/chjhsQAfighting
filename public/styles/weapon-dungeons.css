@@ -13,13 +13,13 @@
 #weapon-dungeons-panel .wd-cost{font-size:11px}
 @media(max-width:450px){#weapon-dungeons-panel .wd-body{padding:8px 0 0}#weapon-dungeons-panel>header{padding:0 0 8px}}
 
-:is(#gameplay-weapon-dungeon-entry,#gameplay-sandbox-entry){width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid #c6ae7859;border-radius:12px;background:linear-gradient(120deg,#243629,#1b2620);color:#eee0bc;text-align:left;cursor:pointer;font:inherit;min-height:68px}
-:is(#gameplay-weapon-dungeon-entry,#gameplay-sandbox-entry)>i:first-child{font-size:21px;color:#cdb987}
-:is(#gameplay-weapon-dungeon-entry,#gameplay-sandbox-entry)>i:last-child{font-size:12px;color:#a7baa0}
-:is(#gameplay-weapon-dungeon-entry,#gameplay-sandbox-entry) span{display:grid;gap:3px;flex:1;min-width:0}
-:is(#gameplay-weapon-dungeon-entry,#gameplay-sandbox-entry) strong{font-size:16px;font-weight:700}
-:is(#gameplay-weapon-dungeon-entry,#gameplay-sandbox-entry) small{font-size:11px;color:#b6c5af}
-:is(#gameplay-weapon-dungeon-entry,#gameplay-sandbox-entry):focus-visible{outline:2px solid #ead5a6;outline-offset:3px}
+#gameplay-weapon-dungeon-entry{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid #c6ae7859;border-radius:12px;background:linear-gradient(120deg,#243629,#1b2620);color:#eee0bc;text-align:left;cursor:pointer;font:inherit;min-height:68px}
+#gameplay-weapon-dungeon-entry>i:first-child{font-size:21px;color:#cdb987}
+#gameplay-weapon-dungeon-entry>i:last-child{font-size:12px;color:#a7baa0}
+#gameplay-weapon-dungeon-entry span{display:grid;gap:3px;flex:1;min-width:0}
+#gameplay-weapon-dungeon-entry strong{font-size:16px;font-weight:700}
+#gameplay-weapon-dungeon-entry small{font-size:11px;color:#b6c5af}
+#gameplay-weapon-dungeon-entry:focus-visible{outline:2px solid #ead5a6;outline-offset:3px}
 
 /* Responsive realm atlas and illustrated dungeon detail. */
 #weapon-dungeons-panel *{box-sizing:border-box}
@@ -381,4 +381,84 @@
 @media (orientation:landscape) and (max-height:500px){
   #weapon-dungeons-panel .wd-forest+.wd-preparation .wd-reward-item small{font-size:11px}
   #weapon-dungeons-panel .wd-forest+.wd-preparation .wd-reward-item img{height:40px}
+}
+
+/* Living expedition atlas. Animate the art, never the island's hit box or
+   route anchors. All availability and loot come from the existing snapshot. */
+#page-gameplay #gameplay-dungeon-atlas .gameplay-atlas-sites:has(>[data-atlas-dungeon])::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.65;
+  background:radial-gradient(ellipse at 20% 46%,#d1e6e220,transparent 42%),
+             radial-gradient(ellipse at 70% 67%,#bdd9dd28,transparent 40%);
+  background-size:145% 115%;
+}
+#page-gameplay.active-page:not(.hidden) #gameplay-dungeon-atlas .gameplay-atlas-sites:has(>[data-atlas-dungeon])::before{
+  animation:wd-atlas-mist 22s ease-in-out infinite alternate;
+}
+#page-gameplay #gameplay-dungeon-atlas [data-atlas-dungeon]{--wd-aura:#ffdb8c;--wd-aura-soft:#eab74a66;--wd-float-delay:0s}
+#page-gameplay #gameplay-dungeon-atlas [data-atlas-theme="desert"]{--wd-aura:#ffbc86;--wd-aura-soft:#dc875866;--wd-float-delay:-2.1s}
+#page-gameplay #gameplay-dungeon-atlas [data-atlas-theme="forest"]{--wd-aura:#b4ffd5;--wd-aura-soft:#62daa366;--wd-float-delay:-4.2s}
+#page-gameplay #gameplay-dungeon-atlas [data-atlas-availability="ready"]>img,
+#page-gameplay #gameplay-dungeon-atlas [data-atlas-availability="resume"]>img{
+  filter:drop-shadow(0 8px 12px #08171caa) drop-shadow(0 0 13px var(--wd-aura-soft));
+}
+#page-gameplay.active-page:not(.hidden) #gameplay-dungeon-atlas [data-atlas-availability="ready"]:not(:hover,:focus-visible,:active)>img,
+#page-gameplay.active-page:not(.hidden) #gameplay-dungeon-atlas [data-atlas-availability="resume"]:not(:hover,:focus-visible,:active)>img{
+  animation:wd-atlas-island-float 5.8s ease-in-out infinite;
+  animation-delay:var(--wd-float-delay);
+}
+#page-gameplay #gameplay-dungeon-atlas [data-atlas-availability="ready"]>.gameplay-atlas-name,
+#page-gameplay #gameplay-dungeon-atlas [data-atlas-availability="resume"]>.gameplay-atlas-name{
+  color:#fff0bf;filter:drop-shadow(0 0 6px var(--wd-aura-soft));
+}
+#page-gameplay.active-page:not(.hidden) #gameplay-dungeon-atlas [data-atlas-availability="ready"]>.gameplay-atlas-name,
+#page-gameplay.active-page:not(.hidden) #gameplay-dungeon-atlas [data-atlas-availability="resume"]>.gameplay-atlas-name{
+  animation:wd-atlas-plaque-glow 3.4s ease-in-out infinite alternate;
+}
+#page-gameplay #gameplay-dungeon-atlas [data-atlas-availability="ready"]:is(:hover,:focus-visible)>img,
+#page-gameplay #gameplay-dungeon-atlas [data-atlas-availability="resume"]:is(:hover,:focus-visible)>img{
+  transform:translateY(-5px) scale(1.035);
+  filter:drop-shadow(0 9px 12px #08171caa) drop-shadow(0 0 18px var(--wd-aura));
+}
+#page-gameplay #gameplay-dungeon-atlas [data-atlas-availability="locked"]>.gameplay-atlas-name{
+  filter:saturate(.72) brightness(.86);
+}
+#page-gameplay #gameplay-dungeon-atlas .wd-atlas-summary{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  max-width:100%;min-width:0;min-height:18px;line-height:1.1;white-space:nowrap;
+}
+#page-gameplay #gameplay-dungeon-atlas .wd-atlas-action-label{
+  font-weight:750;white-space:nowrap;color:#d6d2ba;text-shadow:0 1px 4px #101a20;
+}
+#page-gameplay #gameplay-dungeon-atlas :is([data-atlas-availability="ready"],[data-atlas-availability="resume"]) .wd-atlas-action-label{
+  color:var(--wd-aura);text-shadow:0 1px 3px #101a20,0 0 8px var(--wd-aura-soft);
+}
+#page-gameplay #gameplay-dungeon-atlas .wd-atlas-loot{display:inline-flex;align-items:center;gap:3px;color:#e5dfc9;font-size:.88em}
+#page-gameplay #gameplay-dungeon-atlas .wd-atlas-loot-icon{
+  display:inline-block;width:20px;height:20px;flex:none;
+  border:1px solid #b7a77b;border-radius:4px;background-color:#132329;
+  background-size:contain;background-repeat:no-repeat;background-position:center;
+  box-shadow:0 0 5px #dbc58238;
+}
+#page-gameplay.active-page:not(.hidden) #gameplay-dungeon-atlas .wd-expedition-route path[data-unlocked="true"],
+#page-gameplay.active-page:not(.hidden) #gameplay-dungeon-atlas .wd-atlas-route[data-unlocked="true"] path{
+  animation:wd-atlas-route-flow 2.8s linear infinite;
+}
+@keyframes wd-atlas-mist{from{background-position:0% 48%}to{background-position:100% 52%}}
+@keyframes wd-atlas-island-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes wd-atlas-plaque-glow{from{filter:drop-shadow(0 0 3px var(--wd-aura-soft))}to{filter:drop-shadow(0 0 8px var(--wd-aura))}}
+@keyframes wd-atlas-route-flow{from{stroke-dashoffset:12}to{stroke-dashoffset:0}}
+@media(orientation:landscape) and (max-height:450px){
+  #page-gameplay #gameplay-dungeon-atlas .wd-atlas-summary{min-height:14px;gap:4px}
+  #page-gameplay #gameplay-dungeon-atlas .wd-atlas-loot-icon{width:14px;height:14px}
+}
+@media(max-width:360px){
+  #page-gameplay #gameplay-dungeon-atlas .wd-atlas-summary{gap:3px}
+  #page-gameplay #gameplay-dungeon-atlas .wd-atlas-loot-icon{width:16px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  #page-gameplay #gameplay-dungeon-atlas .gameplay-atlas-sites::before,
+  #page-gameplay #gameplay-dungeon-atlas [data-atlas-dungeon]>img,
+  #page-gameplay #gameplay-dungeon-atlas [data-atlas-dungeon]>.gameplay-atlas-name,
+  #page-gameplay #gameplay-dungeon-atlas .wd-atlas-route path{animation:none!important;transition:none!important}
+  #page-gameplay #gameplay-dungeon-atlas [data-atlas-dungeon]:is(:hover,:focus-visible,:active)>img{transform:none!important}
 }

@@ -6,7 +6,8 @@ const {listed:publicDongtian}=require('./dongtian-access.cjs');
 const RealmGate=require('./realm-dungeon-gate.cjs');
 const {isBetaPath,requireCleanupComplete}=require('./adaptive-learning-engine-beta-store.cjs');
 const {requireAnalyticsCleanupComplete}=require('./analytics-privacy.cjs');
-const isAnalyticsPath=path=>typeof path==='string'&&/^playerAnalytics(?:Visitors|Players|Daily|Events|DeletionFences)(?:\/|$)/.test(path);
+const isAnalyticsPath=path=>typeof path==='string'&&/^(?:playerAnalytics[A-Z][^/]*|learningEvidence|learningDaily|learningConceptState|learningFollowup|research[A-Z][^/]*|analyticsOperationsDaily)(?:\/|$)/.test(path);
+const isCelebrationPath=path=>typeof path==='string'&&/^launchCelebration[A-Z][^/]*(?:\/|$)/.test(path);
 const isSparringPath=path=>typeof path==='string'&&/^sparring[A-Z][^/]*(?:\/|$)/.test(path);
 const fail=(message='無權存取這筆資料',status=403,code='permission-denied')=>Object.assign(Error(message),{status,code});
 const same=(a,b)=>JSON.stringify(Codec.encode(a??null))===JSON.stringify(Codec.encode(b??null));
@@ -24,7 +25,7 @@ function publicPlayer(data) {
   return result;
 }
 function mayRead({role,path,data,uid,admin}) {
-  if(isBetaPath(path)||isSparringPath(path)||isAnalyticsPath(path))return false;
+  if(isBetaPath(path)||isSparringPath(path)||isAnalyticsPath(path)||isCelebrationPath(path))return false;
   if(admin)return true;
   const [col,id,...nested]=path.split('/');
   if(nested.length)return false; // Private chat is served by its authenticated domain API.
@@ -39,7 +40,7 @@ function mayRead({role,path,data,uid,admin}) {
 function buildTarget(db,target) {
   if(target?.role!==db.role)throw fail('資料區不符',400,'invalid-argument');
   // Beta answers, reviews and private records never use the generic browser API, even for admins.
-  if(isBetaPath(target.path)||isSparringPath(target.path)||isAnalyticsPath(target.path))throw fail();
+  if(isBetaPath(target.path)||isSparringPath(target.path)||isAnalyticsPath(target.path)||isCelebrationPath(target.path))throw fail();
   if(target.kind==='doc')return db.doc(validPath(target.path));
   let query=db.collection(validPath(target.path,false));
   if(!Array.isArray(target.constraints)||target.constraints.length>12)throw fail('查詢條件過多',400,'invalid-argument');
@@ -62,7 +63,7 @@ function requireScopedQuery(query,context) {
   if(!PUBLIC.has(col)&&!['dongtians','dongtianReports','exam_logs','dongtianPlays'].includes(col))throw fail();
 }
 function authorizeWrite({role,path,before,after,operation,context,tx,preview}) {
-  if(isBetaPath(path)||isSparringPath(path)||isAnalyticsPath(path))throw fail();
+  if(isBetaPath(path)||isSparringPath(path)||isAnalyticsPath(path)||isCelebrationPath(path))throw fail();
   const {uid,admin,decoded}=context;
   const [col,id,...nested]=path.split('/');
   if(nested.length)throw fail();
@@ -308,8 +309,8 @@ function registerD1BrowserApi(app,{env=process.env,resolve=role=>adminProject(ro
       const context={uid:decoded.uid,admin:own?.data()?.isAdmin===true,decoded,betaStorageRequired:env.GAME_DATA_BACKEND==='d1'||env.ADAPTIVE_LEARNING_ENGINE_STORAGE_REQUIRED==='1'};
       if(input.action==='commit'){
         for(let attempt=0;;attempt++){
-          try{await executeCommit(db,input,context);break;}
-          catch(e){if(e.code!=='aborted'||input.reads?.length||attempt>=4)throw e;}
+          try{require('./d1-usage.cjs').transactionAttempt();await executeCommit(db,input,context);break;}
+          catch(e){if(e.code!=='aborted'||input.reads?.length||attempt>=4)throw e;require('./d1-usage.cjs').transactionRetry();}
         }
         return res.json({ok:true});
       }

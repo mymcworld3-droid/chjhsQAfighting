@@ -1,11 +1,19 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
 const R=require('../public/cultivation/tactical-rules.js');
 const A=require('../public/cultivation/tactical-animation.js');
 const Manuals=require('../public/cultivation/manual-rules.js');
 const Effects=require('../public/cultivation/tactical-skill-effects.js');
 const now=2000000000000;
+const rendererSource=fs.readFileSync(require.resolve('../public/cultivation/tactical-renderer.js'),'utf8')
+  .replace(/^import .*;$/gm,'').replace(/^export /gm,'');
+const TacticalRenderer=new Function('globalThis',rendererSource+'\nreturn TacticalRenderer;')({
+  ...require('./helpers/presentations.cjs'),
+  QATactical:R,QATacticalAnimation:A,QATacticalCamera:{},QATacticalSkillEffects:Effects,QAManuals:Manuals,
+  QALaunchWeaponSkins:require('../public/cultivation/launch-weapon-skins.js')
+});
 
 function fixture(skill){
   const s=R.create({id:'arena-effects',mode:'pve',players:[{
@@ -24,6 +32,10 @@ function context(){
     get(o,key){
       if(key in o)return o[key];
       if(key==='measureText')return text=>({width:String(text).length*8});
+      if(key==='createLinearGradient'||key==='createRadialGradient')return (...args)=>{
+        assert(args.every(Number.isFinite),key);calls.push([key,...args]);
+        return {addColorStop(offset,color){assert(offset>=0&&offset<=1);calls.push(['colorStop',offset,color]);}};
+      };
       return (...args)=>{
         assert(args.every(value=>typeof value!=='number'||Number.isFinite(value)),String(key));
         if(key==='save')stack.push(1);
@@ -123,15 +135,9 @@ test('throw damage resolves with the committed landing in one animation',()=>{
 });
 
 test('the battlefield renderer uses manual effects for new and saved cast events',()=>{
-  const fs=require('node:fs'),path=require('node:path');
-  const source=fs.readFileSync(path.join(__dirname,'../public/cultivation/tactical-renderer.js'),'utf8')
-    .replace(/^import .*;$/gm,'').replace('export class TacticalRenderer','class TacticalRenderer');
-  const rendererClass=new Function('globalThis',source+'\nreturn TacticalRenderer;')({
-    ...require('./helpers/presentations.cjs'),QATactical:R,QATacticalAnimation:A,QATacticalCamera:{},QATacticalSkillEffects:Effects
-  });
   const before=fixture('wind-slash'),after=R.apply(before,'hero',{type:'manual',skillId:'wind-slash',x:5,y:4},now);
   const cast=A.plan(before,after,'hero').find(scene=>scene.kind==='cast');
-  const c=context(),renderer=Object.create(rendererClass.prototype);
+  const c=context(),renderer=Object.create(TacticalRenderer.prototype);
   Object.assign(renderer,{ctx:c,cell:48,ox:0,oy:0,state:after});
   for(const above of [false,true])renderer.drawEffect(cast,.5,above);
   assert(c.calls.some(call=>call[0]==='arc'));
@@ -279,15 +285,9 @@ test('body techniques and selected sword techniques land with weight while light
 });
 
 test('renderer carries elapsed time across chain strikes without waiting a frame',()=>{
-  const fs=require('node:fs'),path=require('node:path');
-  const source=fs.readFileSync(path.join(__dirname,'../public/cultivation/tactical-renderer.js'),'utf8')
-    .replace(/^import .*;$/gm,'').replace('export class TacticalRenderer','class TacticalRenderer');
-  const Renderer=new Function('globalThis',source+'\nreturn TacticalRenderer;')({
-    ...require('./helpers/presentations.cjs'),QATactical:R,QATacticalAnimation:A,QATacticalCamera:{},QATacticalSkillEffects:Effects
-  });
   const before=fixture('dragon-guard');before.actors[1].x=5;
   const after=R.apply(before,'hero',{type:'manual',skillId:'dragon-guard',x:5,y:4},now);
-  const renderer=Object.create(Renderer.prototype);
+  const renderer=Object.create(TacticalRenderer.prototype);
   Object.assign(renderer,{queue:A.plan(before,after,'hero'),scene:null,activity(){}});
   assert.equal(renderer.advance(1000),0);
   assert(Math.abs(renderer.advance(1500)-40/460)<1e-9);assert.equal(renderer.scene.step,2);
@@ -474,17 +474,11 @@ test('eight sword points light up before converging together',()=>{
 });
 
 test('damage numbers appear at impact on top of the manual animation',()=>{
-  const fs=require('node:fs'),path=require('node:path');
-  const source=fs.readFileSync(path.join(__dirname,'../public/cultivation/tactical-renderer.js'),'utf8')
-    .replace(/^import .*;$/gm,'').replace('export class TacticalRenderer','class TacticalRenderer');
-  const Renderer=new Function('globalThis',source+'\nreturn TacticalRenderer;')({
-    ...require('./helpers/presentations.cjs'),QATactical:R,QATacticalAnimation:A,QATacticalCamera:{},QATacticalSkillEffects:Effects
-  });
   for(const skill of ['rock-break','tiger-throw']){
     const before=fixture(skill);before.actors[1].x=5;
     const after=R.apply(before,'hero',{type:'manual',skillId:skill,x:5,y:4},now);
     const cast=A.plan(before,after,'hero').find(s=>s.kind==='cast');
-    const early=context(),later=context(),renderer=Object.create(Renderer.prototype);
+    const early=context(),later=context(),renderer=Object.create(TacticalRenderer.prototype);
     Object.assign(renderer,{ctx:early,cell:48,ox:0,oy:0,state:after});renderer.drawEffect(cast,cast.impactStart-.05,true);
     const contact=cast.impactStart+.1;
     renderer.ctx=later;renderer.drawEffect(cast,contact,false);renderer.drawEffect(cast,contact,true);
@@ -535,4 +529,148 @@ test('original golden fist polygon is retained on V1 and V2 mirror body',()=>{
 });
 test('original weapon dispatch recognizes all slots without replacing new weapons',()=>{
   for(const b of Manuals.BOOKS)for(const sk of b.skills)assert.equal(Effects.isLegacySkill(sk.id),!b.release&&b.school!=='bow',sk.id);
+});
+
+test('exclusive preview draws the actual cast without aborting the battlefield frame',()=>{
+  const before=fixture('wind-slash');
+  const after=R.apply(before,'hero',{type:'manual',skillId:'wind-slash',x:5,y:4},now);
+  const cast=A.plan(before,after,'hero').find(scene=>scene.kind==='cast');
+  assert.ok(cast.cells.length);
+  const paint=slot=>{
+    const c=context(),renderer=Object.create(TacticalRenderer.prototype);
+    Object.assign(renderer,{ctx:c,cell:48,ox:0,oy:0,state:after,uid:'hero',practiceSkin:slot,reducedMotion:{matches:false}});
+    for(const above of [false,true])renderer.drawEffect(cast,.5,above);
+    return c.calls;
+  };
+  const original=paint(null);
+  assert.deepEqual(paint('totem'),original,'unrelated skin cannot change this weapon');
+  assert.deepEqual(paint('bow'),original,'unrelated skin cannot change this weapon');
+  const themed=paint('sword');assert.notDeepEqual(themed,original,'exclusive skin replaces the original painter');
+  assert(themed.some(a=>a[0]==='createLinearGradient'),'replacement painter actually ran');
+});
+
+test('all nine Qingyun painters replace the attack, preserve geometry and balance canvas state',()=>{
+  const base={kind:'cast',actor:'hero',origin:{x:2,y:3},target:{x:6,y:3},before:[],cells:[{x:4,y:3},{x:5,y:3},{x:6,y:3}],
+    weaponTimeline:{durationMs:600,segments:[{start:0,impact:320,end:600,origin:{x:2,y:3},target:{x:6,y:3},cells:[{x:4,y:3},{x:5,y:3},{x:6,y:3}],rays:[{cells:[{x:2,y:3},{x:4,y:3},{x:6,y:3}]}],moves:[],hits:[{cell:{x:6,y:3}}]}]}};
+  const groups={sword:['wind-slash','wind-step','wind-thousand'],totem:['rock-fist','rock-quake','rock-break'],bow:['bow-star-pull','bow-star-side','bow-star-core']};
+  const results=[];
+  for(const [kind,ids] of Object.entries(groups))for(const skill of ids){
+    const scene={...base,skill},before=JSON.stringify(scene),c=context(),renderer=Object.create(TacticalRenderer.prototype);
+    Object.assign(renderer,{ctx:c,reducedMotion:{matches:false}});
+    const view={cell:48,ox:0,oy:0,width:12,height:9};
+    for(const p of [0,.1,.3,.53,.55,.7,.95,1])for(const above of [false,true])assert.equal(renderer.drawQingyunTheme(scene,p,above,kind,view),true);
+    assert(c.calls.some(a=>a[0]==='fill'||a[0]==='stroke'),skill);
+    assert.equal(c.calls.filter(a=>a[0]==='save').length,c.calls.filter(a=>a[0]==='restore').length,skill);
+    assert(c.calls.length<10000,skill);
+    assert.equal(c.calls.filter(a=>a[0]==='fillRect').length,0,'no per-tile decorations');
+    results.push(JSON.stringify(c.calls));
+    const low=context();renderer.ctx=low;renderer.reducedMotion.matches=true;
+    for(const p of [.1,.3,.55,.7,.95])for(const above of [false,true])renderer.drawQingyunTheme(scene,p,above,kind,view);
+    const high=context();renderer.ctx=high;renderer.reducedMotion.matches=false;
+    for(const p of [.1,.3,.55,.7,.95])for(const above of [false,true])renderer.drawQingyunTheme(scene,p,above,kind,view);
+    assert(low.calls.length<=high.calls.length,skill+' reduced motion');
+    assert.equal(JSON.stringify(scene),before,'visuals never mutate combat data');
+    assert.equal(renderer.drawQingyunTheme({...scene,skill:'flight-slash'},.5,true,kind,view),false,'unrelated weapon stays original');
+  }
+  assert.equal(new Set(results).size,9,'nine distinct painters');
+});
+
+test('Qingyun comet nucleus has its own idle appearance and only applies to its source weapon',()=>{
+  const renderer=Object.create(TacticalRenderer.prototype);
+  Object.assign(renderer,{uid:'hero',practiceSkin:'bow'});
+  const bow={type:'core',ownerUid:'hero',sourceSkillId:'bow-star-side'};
+  assert.equal(renderer.isQingyunCore(bow),true);
+  assert.equal(renderer.isQingyunCore({...bow,ownerUid:'enemy'}),false);
+  assert.equal(renderer.isQingyunCore({type:'core',ownerUid:'hero'}),false,'gravity totem retains its own core');
+  renderer.practiceSkin=null;assert.equal(renderer.isQingyunCore(bow),false);
+  renderer.practiceSkin='sword';assert.equal(renderer.isQingyunCore(bow),false);
+  renderer.practiceSkin='bow';
+  const first=context(),later=context(),low=context();
+  renderer.drawQingyunCore(first,{x:100,y:100},48,0);
+  renderer.drawQingyunCore(later,{x:100,y:100},48,2);
+  renderer.drawQingyunCore(low,{x:100,y:100},48,2,{reduced:true});
+  assert.notDeepEqual(first.calls,later.calls);
+  assert(low.calls.length<later.calls.length);
+  for(const c of [first,later,low])assert.equal(c.calls.filter(a=>a[0]==='save').length,c.calls.filter(a=>a[0]==='restore').length);
+  const W=require('../public/cultivation/weapon-effects.js');
+  const state={version:1,objects:[{...bow,active:true,position:{x:2,y:3},remainingTriggers:5}]};
+  const view={cell:48,ox:0,oy:0,width:12,height:9},original=context(),exclusive=context();
+  W.drawObjects(original,state,[],view,1000);
+  W.drawObjects(exclusive,state,[],view,1000,{drawCore:(o,a)=>{
+    if(!renderer.isQingyunCore(o))return false;
+    renderer.drawQingyunCore(exclusive,a,48,2);return true;
+  }});
+  assert(exclusive.calls.some(a=>a[0]==='createRadialGradient'));
+  assert.notDeepEqual(original.calls,exclusive.calls);
+});
+
+test('founder sword uses three distinct continuous animations and impact-timed persistent scars',()=>{
+  const W=require('../public/cultivation/weapon-effects.js'),view={cell:48,ox:0,oy:0,width:12,height:9};
+  const results=[];
+  for(const [skill,impactStart,duration,len,scar] of [['qingyun-cut-cloud',.40,620,3,700],['qingyun-return-wind',.42,760,3,1000],['qingyun-open-sky',.48,1250,5,4000]]){
+    const scene={kind:'cast',actor:'hero',skill,origin:{x:2,y:4},cells:Array.from({length:len},(_,i)=>({x:i+3,y:4})),before:[{uid:'enemy',x:4,y:4}],numbers:[{uid:'enemy',damage:100}],moves:[{uid:'hero',path:[{x:2,y:4},{x:1,y:4}]}],impactStart,duration};
+    const snapshot=JSON.stringify(scene),calls=[];
+    for(const reducedMotion of [false,true]){
+      const c=context();
+      for(const p of [0,.1,.2,.35,impactStart,.55,.7,.95,1])for(const above of [false,true])assert.equal(Effects.draw(c,{...scene,reducedMotion},p,view,above),true);
+      assert.equal(c.calls.filter(x=>x[0]==='save').length,c.calls.filter(x=>x[0]==='restore').length);
+      assert(c.calls.some(x=>x[0]==='createLinearGradient'));
+      assert(!c.calls.some(x=>x[0]==='fillRect'),'no per-cell decorations');
+      calls.push(c.calls);
+    }
+    assert(calls[1].length<calls[0].length);results.push(JSON.stringify(calls[0]));
+    assert.equal(JSON.stringify(scene),snapshot);
+    const ms=W.timeImpactMs(scene);assert.equal(ms,duration*impactStart);
+    assert.equal(W.TIME_SCAR_MS[skill],scar);
+    assert.equal(W.timeResidue(scene,ms-1),null);
+    const c=context();assert.equal(W.drawTimeScars(c,W.timeResidue(scene,ms+100),view),true);
+    assert.equal(c.calls.filter(x=>x[0]==='save').length,c.calls.filter(x=>x[0]==='restore').length);
+    assert.equal(W.timeResidue(scene,ms+scar),null);
+  }
+  assert.equal(new Set(results).size,3);
+});
+
+test('founder retreat plays simultaneously with its attack for all four directions, with or without a hit',()=>{
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])for(const hit of [true,false])for(const blocked of [true,false]){
+    const origin={x:5,y:4},target={x:5+dx,y:4+dy},landing={x:5-dx,y:4-dy};
+    const actors=[{uid:'hero',...origin,hp:1000,shield:0},{uid:'enemy',...target,hp:1000,shield:0}];
+    const before={id:'founder',revision:1,width:12,height:9,status:'active',actors,events:[]};
+    const events=[{id:'1:0',type:'cast',actor:'hero',skill:'qingyun-return-wind',animation:{kind:'cast',style:'line',origin,target,cells:[target]}}];
+    if(hit)events.push({id:'1:1',type:'damage',actor:'hero',skill:'qingyun-return-wind',animation:{kind:'damage',numbers:[{uid:'enemy',damage:100}],changes:[{uid:'enemy',hp:900,shield:0}]}});
+    if(!blocked)events.push({id:'1:2',type:'displace',actor:'hero',path:[origin,landing],animation:{kind:'move',style:'dash'}});
+    const after={...before,revision:2,events,actors:[{...actors[0],...(blocked?origin:landing)},{...actors[1],hp:hit?900:1000}]};
+    const snapshot=JSON.stringify([before,after]),scenes=A.plan(before,after,'hero');
+    assert.equal(scenes.length,1,'no standalone retreat after cast');
+    const cast=scenes[0];assert.equal(cast.skill,'qingyun-return-wind');
+    assert.equal(cast.moves.some(m=>m.timing==='founder-retreat'),!blocked);
+    const actorAt=p=>A.sample(cast,p).find(a=>a.uid==='hero');
+    const distance=p=>0+(actorAt(p).x-origin.x)*-dx+(actorAt(p).y-origin.y)*-dy;
+    assert.equal(distance(0),0);
+    if(!blocked){assert(distance(.30)>0);assert(distance(.42)>distance(.30));assert(distance(.42)<1);assert.equal(distance(.7),1);}
+    else assert.equal(distance(.42),0);
+    assert.equal(actorAt(1).x,(blocked?origin:landing).x);assert.equal(actorAt(1).y,(blocked?origin:landing).y);
+    if(hit){assert.equal(A.sample(cast,.30).find(a=>a.uid==='enemy').hp,1000);assert.equal(A.sample(cast,1).find(a=>a.uid==='enemy').hp,900);}
+    const c=context(),view={cell:48,ox:0,oy:0,width:12,height:9};
+    for(const p of [.1,.3,.42,.6,.9])for(const above of [false,true])assert(Effects.draw(c,cast,p,view,above));
+    assert.equal(c.calls.filter(a=>a[0]==='save').length,c.calls.filter(a=>a[0]==='restore').length);
+    assert.equal(JSON.stringify([before,after]),snapshot);
+  }
+});
+
+test('founder sword pressure and afterglow extend beyond the damage lane without changing the cast',()=>{
+  const W=require('../public/cultivation/weapon-effects.js'),view={cell:48,ox:0,oy:0,width:12,height:9};
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])for(const skill of ['qingyun-cut-cloud','qingyun-return-wind','qingyun-open-sky']){
+    const origin={x:5,y:4},cells=Array.from({length:3},(_,i)=>({x:origin.x+dx*(i+1),y:origin.y+dy*(i+1)}));
+    const scene={kind:'cast',skill,actor:'hero',origin,cells,before:[],numbers:[],moves:[],impactStart:.42,duration:760};
+    const snapshot=JSON.stringify(scene),c=context();
+    for(const above of [false,true])assert(Effects.draw(c,scene,.55,view,above));
+    const bounds=c.calls.filter(a=>a[0]==='rect');
+    assert(bounds.length>0);assert(bounds.every(a=>a[1]===0&&a[2]===0&&a[3]===576&&a[4]===432),'board clipping only');
+    const side=([x,y])=>Math.abs((x-(origin.x+.5)*48)*dy-(y-(origin.y+.5)*48)*dx);
+    assert(c.calls.some(a=>a[0]==='quadraticCurveTo'&&side(a.slice(1,3))>48),'broad pressure crosses damage lane');
+    const scar=context();assert(W.drawTimeScars(scar,W.timeResidue(scene,400),view));
+    assert(scar.calls.filter(a=>a[0]==='rect').every(a=>a[3]===576&&a[4]===432));
+    assert.equal(JSON.stringify(scene),snapshot);
+    assert.equal(c.calls.filter(a=>a[0]==='save').length,c.calls.filter(a=>a[0]==='restore').length);
+  }
 });

@@ -60,6 +60,7 @@ function register(app,options={}){
  const analyticsCleanup=options.analyticsCleanup|| (async(owner,betaDb)=>{
   const active=adminProject('A',{env}).db,clean=require('./analytics-privacy.cjs').purgeOwnerBatch;
   const first=await clean(active,owner);
+  if(first.complete)await require('./launch-celebration-store.cjs').erase(active,owner);
   const second=betaDb&&betaDb!==active&&!active.isD1?await clean(betaDb,owner):{complete:true};
   return {complete:first.complete&&second.complete};
  });

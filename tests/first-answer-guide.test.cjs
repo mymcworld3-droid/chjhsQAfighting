@@ -58,13 +58,16 @@ function harness(initial = {}) {
     body: { append(node) { layer = node; } },
     addEventListener(name, callback) { listeners.set('doc:' + name, callback); }
   };
+  const progress = [];
   const window = {
+    dispatchEvent(event) { if(event.type==='qingyun:first-guide-progress')progress.push(event.detail.uid); },
     getCurrentUserData: () => ({ uid: owner }),
+    getComputedStyle: node => node.computedStyle,
     addEventListener(name, callback) { listeners.set(name, callback); },
     showToast() { launched++; }
   };
   const ctx = vm.createContext({
-    document, window, localStorage: {
+    document, window, CustomEvent: class {constructor(type, {detail}) { this.type = type; this.detail = detail; }}, localStorage: {
       getItem: key => store.get(key) || null,
       setItem: (key, val) => store.set(key, val)
     },
@@ -73,7 +76,7 @@ function harness(initial = {}) {
   });
   vm.runInContext(read('cultivation/first-answer-guide.js'), ctx);
   return {
-    window, store, timers, scrolls, layer: () => layer, notices: () => launched,
+    window, store, timers, scrolls, progress, layer: () => layer, notices: () => launched,
     target:selector=>nodes.get(selector),
     setTarget(selector,shown=true){if(shown)nodes.set(selector,element(selector));else nodes.delete(selector);},
     page(value) { current = value; },
@@ -95,6 +98,16 @@ test('new accounts begin at the real trial entry, without submitting a demo ques
   assert.match(h.layer().querySelector('h2').textContent, /進入問道試煉/);
   h.block(true); h.tick(); assert.equal(h.layer(), null);
   h.block(false); h.tick(); assert.ok(h.layer());
+});
+test('skipping from the home page clears the active guide and notifies the same account', () => {
+  const h = harness();
+  h.window.scheduleFirstAnswerGuide('new-account', true);
+  h.window.skipFirstAnswerGuide('another-account');
+  assert.equal(h.window.firstAnswerGuideStep('new-account'), 0);
+  h.window.skipFirstAnswerGuide('new-account');
+  assert.equal(h.window.firstAnswerGuideStep('new-account'), -1);
+  assert.equal(JSON.parse(h.store.get(key('new-account'))).status, 'done');
+  assert.deepEqual(h.progress, ['new-account', 'new-account']);
 });
 test('battle onboarding proceeds through the first real victory, closing and verified skill equipment', () => {
   const h = harness(); h.window.scheduleFirstAnswerGuide('new-account', true);
@@ -361,6 +374,62 @@ test('return-to-battle guide waits for feedback then scrolls exactly once per vi
  h.tick();assert.equal(h.scrolls.length,1);assert.equal(h.scrolls[0].options.block,'center');assert.equal(h.scrolls[0].options.behavior,'smooth');assert.equal(h.layer(),null);
  target.getBoundingClientRect=()=>({left:20,top:410,right:190,bottom:455,height:45});
  h.tick();h.tick();assert.equal(h.scrolls.length,1);assert.match(h.layer().querySelector('h2').textContent,/返回戰場/);
- h.setTarget(selector);h.tick();assert.equal(h.scrolls.length,2,'re-rendered feedback may scroll once');
+ h.setTarget(selector);
+ h.tick();assert.equal(h.scrolls.length,1,'an already reachable replacement does not jump');
+ h.target(selector).getBoundingClientRect=()=>({left:20,top:1200,right:190,bottom:1245,height:45});
+ h.tick();assert.equal(h.scrolls.length,2,'an offscreen replacement gets its own scroll');
  h.event('battle-returned');h.page('battle');h.tick();assert.equal(h.scrolls.length,2);
+});
+
+test('scope selection scrolls when its button is clipped by a nested panel',()=>{
+ const h=harness();
+ const button=h.target('#btn-giveup');
+ const panel={clientLeft:0,clientTop:0,clientWidth:350,clientHeight:180,
+   computedStyle:{overflowX:'hidden',overflowY:'auto'},
+   getBoundingClientRect:()=>({left:0,top:50})};
+ button.parentElement=panel;
+ button.getBoundingClientRect=()=>({left:20,right:170,top:210,bottom:254});
+ h.window.scheduleFirstAnswerGuide('new-account',true);
+ h.event('entered');h.page('battle');h.event('question');h.page('page-quiz');
+ h.tick();h.tick();
+ assert.equal(h.layer(),null);
+ assert.equal(h.scrolls.length,1);
+ assert.equal(h.scrolls[0].id,'btn-giveup');
+ button.getBoundingClientRect=()=>({left:20,right:170,top:95,bottom:139});
+ h.tick();
+ assert.match(h.layer().querySelector('h2').textContent,/選擇學習範圍/);
+});
+
+test('the first and eleventh hints point to the actual compact home action',()=>{
+ const home='#page-home.active-page[data-home-novice]';
+ const training='#btn-home-start[data-home-train="true"]';
+ const h=harness();
+ h.setTarget(home);
+ h.window.scheduleFirstAnswerGuide('new-account',true);
+ assert.match(h.layer().querySelector('small').textContent,/· 1 \/ 14/);
+ assert.match(h.layer().querySelector('p').textContent,/開始問道/);
+ h.window.cancelFirstAnswerGuide();
+ h.store.set(key('new-account'),JSON.stringify({status:'pending',step:10,roomId:'arena-newbie'}));
+ h.window.scheduleFirstAnswerGuide('new-account');
+ assert.equal(h.layer(),null,'wait for the home action to switch to training');
+ h.setTarget(training);
+ h.target(training).getBoundingClientRect=()=>({left:30,right:245,top:200,bottom:245});
+ h.tick();
+ assert.match(h.layer().querySelector('small').textContent,/· 11 \/ 14/);
+ assert.match(h.layer().querySelector('p').textContent,/前往修煉・裝備武器/);
+ assert.equal(h.layer().querySelector('.fag-highlight').style.top,'195px');
+});
+test('step four frames A alone and waits if A is unavailable',()=>{
+ const h=harness();
+ const a=h.target('#option-btn-0');
+ h.target('#options-container').getBoundingClientRect=()=>({left:12,right:325,top:130,bottom:430});
+ a.getBoundingClientRect=()=>({left:20,right:300,top:180,bottom:224});
+ h.window.scheduleFirstAnswerGuide('new-account',true);
+ h.event('entered');h.page('battle');h.event('question');h.page('page-quiz');h.event('scope-saved','page-quiz');
+ assert.match(h.layer().querySelector('h2').textContent,/完成第一題/);
+ assert.equal(h.layer().querySelector('.fag-highlight').style.top,'180px');
+ assert.equal(h.layer().querySelector('.fag-highlight').style.height,'44px');
+ a.disabled=true;
+ h.tick();
+ assert.equal(h.layer(),null);
 });

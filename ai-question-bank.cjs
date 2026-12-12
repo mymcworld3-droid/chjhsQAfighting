@@ -126,6 +126,7 @@ const normalize = s => trim(s, 240).toLocaleLowerCase('zh-TW').replace(/\s+/g, '
 const digest = s => crypto.createHash('sha256').update(s).digest('hex');
 const scopeCode = input => digest(JSON.stringify([
   normalize(input.subject), normalize(input.level), normalize(input.topic),
+  ...(input.bankMode ? ['bank-mode',input.bankMode] : []),
   ...(input.referenceVersion ? [input.referenceVersion] : []),
   ...(input.curriculumRevision ? [input.curriculumRevision] : []),
   ...(input.curriculum ? [input.curriculum] : [])
@@ -150,14 +151,14 @@ function questionFolderSegments(target) {
   // Topics can be full syllabus paths. The final portion is the readable concept.
   const concept = topic.split(/[－—–]/).map(s=>s.trim()).filter(Boolean).at(-1) || '未分類觀念';
   const clean = s => trim(s.replaceAll('/', ' ').replaceAll('\\', ' ').replace(/\s+/g,' ').trim(),80) || '未分類';
-  return [stage,subject || '未分類科目',grade,concept].map(clean);
+  return [...(target?.bankMode==='knowledge-king-v1'?['知識王']:[]),stage,subject || '未分類科目',grade,concept].map(clean);
 }
 
 const compatible = (entry, target) => {
   if (!entry || entry.status !== 'approved' || entry.reviewCount !== 1 ||
       !entry.question || !entry.catalog) return false;
   const c = entry.catalog;
-  if (normalize(c.subject) !== normalize(target.subject) ||
+  if ((c.bankMode||'')!==(target.bankMode||'') || normalize(c.subject) !== normalize(target.subject) ||
       normalize(c.level) !== normalize(target.level) ||
       normalize(c.topic) !== normalize(target.topic) ||
       c.difficulty !== target.difficulty || (c.referenceVersion || '') !== (target.referenceVersion || '') ||
@@ -435,6 +436,7 @@ function createAIQuestionBank({env = process.env, fetcher = fetch, now = Date.no
       reviewedAt:new Date(now()).toISOString(),
       catalog:{
         subject:trim(target.subject),level:trim(target.level),topic:trim(target.topic),
+        ...(target.bankMode ? {bankMode:target.bankMode} : {}),
         difficulty:target.difficulty,
         ...(target.referenceVersion ? {referenceVersion:target.referenceVersion} : {}),
         ...(target.curriculumRevision ? {curriculumRevision:target.curriculumRevision} : {}),

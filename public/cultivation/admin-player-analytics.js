@@ -340,7 +340,8 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     root.replaceChildren();const l=d.learning;
     root.append(note((d.truncated?'資料達查詢上限，統計不完整。 ':'')+'僅採可信作答；聚合分類至少5位不同玩家，不足不公開。首次為所選期間首次觀測，不是終身首次；時間含預載等待。'));
     const grid=node('div','apa-grid');root.append(grid);
-    card(grid,'可信作答總數',fmt(l.verified),'所選期間（小樣本隱藏）');
+    card(grid,'可信作答總數',fmt(l.verified),'伺服器結算；所選期間（小樣本隱藏）');
+    card(grid,'一般問道已驗證提交',fmt(l.signedSubmissions),'非權威獎勵結算；正確率 '+ratio(l.signedSubmissionAccuracy)+'；不與可信作答相加');
     card(grid,'有分類資料的作答',fmt(l.covered?.n),'符合篩選條件');
     card(grid,'首次觀測正確率',ratio(l.covered?.firstAccuracy),fmt(l.covered?.firstN)+' 次');
     card(grid,'重複作答正確率',ratio(l.covered?.repeatAccuracy),fmt(l.covered?.repeatN)+' 次');
@@ -408,8 +409,9 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
     card(grid,'程序記憶體',fmt(Math.round(p.memory.rss/1048576))+' MB','RSS；非玩家裝置記憶體');
     balanceTable(root,'API 服務效能',['功能','請求','5xx／失敗','4xx','中斷','平均ms','P95上界ms'],p.api.map(r=>[r.label,r.calls,r.failures,r.clientErrors,r.aborted,fmt(r.meanMs),fmt(r.p95Ms)]));
     balanceTable(root,'管理查詢資料庫樣本',['後端','查詢','失敗','平均ms','P95上界ms'],p.database.map(r=>[r.label,r.calls,r.failures,fmt(r.meanMs),fmt(r.p95Ms)]));
-    balanceTable(root,'D1 Gateway 實際用量',['分類','呼叫','讀取列','寫入列','SQL敘述','錯誤','耗時ms'],Object.entries(p.d1.counters).filter(([k])=>k.startsWith('gateway')).map(([k,r])=>[k,r.calls,r.rowsRead,r.rowsWritten,r.statements,r.errors,r.ms]));
-    root.append(note('D1 Gateway 另有實際呼叫延遲及錯誤統計；Firebase 目前僅計管理查詢樣本，非全站計費。'));
+    balanceTable(root,'D1 Gateway 實際用量',['分類','呼叫','讀取列','寫入列','SQL敘述','錯誤','耗時ms'],Object.entries(p.d1.counters).filter(([k])=>k==='gateway:all').map(([k,r])=>[k,r.calls,r.rowsRead,r.rowsWritten,r.statements,r.errors,r.ms]));
+    balanceTable(root,'D1 功能用量（本程序）',['功能','批次觸及','已知讀取列','已知寫入列','SQL敘述','失敗敘述','缺少列數 metadata','交易重試'],Object.entries(p.d1.counters).filter(([k])=>k.startsWith('gateway-feature:')).map(([k,r])=>[k.slice(16),r.calls,r.rowsRead,r.rowsWritten,r.statements,r.errors,r.metadataMissing??'—',p.d1.counters['transaction-retry:'+k.slice(16)]?.retries??0]));
+    root.append(note('列數為 Worker 已回傳之 metadata，缺失或失敗不代表零費用。shared-read 為跨功能共用查詢，只計一次；批次觸及數不可加總。D1 Watch 背景輪詢另列。Firebase 僅計管理查詢樣本；未接入 Cloudflare 帳單。'));
     balanceTable(root,'AI 模型用量',['模型','嘗試','失敗','平均ms','Token樣本','輸入','輸出','思考','快取','總Token','設定費率估算USD','實際成本'],p.ai.map(r=>[r.label,r.calls,r.failures,fmt(r.meanMs),r.tokenSamples,r.tokenSamples?r.input:'—',r.tokenSamples?r.output:'—',r.tokenSamples?r.thought:'—',r.tokenSamples?r.cached:'—',r.tokenSamples?r.totalTokens:'—',r.estimatedCostUsd==null?'—':r.estimatedCostUsd.toFixed(6),'未接入帳單']));
     root.append(note('僅在伺服器設定費率且該模型每次嘗試皆有Token資料時估算；不含帳單折扣、搜尋、儲存或稅金。'));
     const o=d.operations.find(x=>x.kind==='generation');if(o)card(grid,'已辨識來源快取命中',ratio(o.cacheHitRate),'分母 '+value(o.cacheDenominator)+' 次');

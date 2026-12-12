@@ -32,8 +32,8 @@ const requestId=value=>/^[A-Za-z0-9_-]{8,100}$/.test(String(value))?String(value
 const copy=v=>JSON.parse(JSON.stringify(v));
 const exists=s=>s?.exists?s.data():null;
 // Keep the legacy pointer for older clients, but resume each mode independently.
-const currentRoomId=(pointer,mode)=>pointer?.roomIds?.[mode]||(mode==='weapon-dungeon'?null:pointer?.roomId);
-const roomChannel=s=>s?.weaponDungeon?'weapon-dungeon':s?.mode;
+const currentRoomId=(pointer,mode)=>pointer?.roomIds?.[mode]||(['weapon-dungeon','launch-dungeon'].includes(mode)?null:pointer?.roomId);
+const roomChannel=s=>s?.launchDungeon?'launch-dungeon':s?.weaponDungeon?'weapon-dungeon':s?.mode;
 // Legacy in-progress battles had snapshot weapon multipliers; remove them once.
 function disarm(s){
   if(!s)return s;
@@ -132,12 +132,13 @@ function upgradeLegacyRoomWeapons(room,uid,user,manualRecord){
   const actor=room.actors?.find(a=>a.uid===uid&&!a.bot);
   if(!needsWeaponSlotUpgrade(actor))
     return false;
+  manualRecord=Manuals.enforceLaunchRealm(manualRecord,user.stats);
   const loadout=manualLoadout(manualRecord,TrainingAccess.score(user));
   // Old active rooms could have an authorized skill preset that is no longer
   // the user's current equipment. Keep those already-authorized casts until
   // the room ends, instead of silently revoking skills mid-fight.
   const oldSkills=Array.isArray(actor.manualSkills)?actor.manualSkills.filter(
-    id=>Manuals.BY_SKILL[id]):[];
+    id=>Manuals.BY_SKILL[id]&&Manuals.allowedWeapon(id,user.stats)):[];
   const legacyBooks=[...new Set(oldSkills.map(id=>Manuals.BY_SKILL[id].manualId))];
   const preserveLegacy=oldSkills.some(id=>!loadout.manualSkills.includes(id))&&
     legacyBooks.length>0&&legacyBooks.length<=2;
@@ -226,6 +227,7 @@ async function syncRoomWeaponGrowth(tx,db,room,uid){
   return changed;
 }
 function playerActor(user,uid,selection,catalog,manualRecord){
+  manualRecord=Manuals.enforceLaunchRealm(manualRecord,user.stats);
   const trusted=trustedRaidPlayerSnapshot({...user,artifactSystem:{...(user.artifactSystem||{}),equipped:{}}},uid,catalog),type=trusted.goldenCore?.type||'none';
   const branch=Rules.savedBranch(user,type).id;
   const totals=Manuals.weaponCombatStats({attack:trusted.atk,maxHp:trusted.maxHp},manualRecord);
@@ -281,10 +283,13 @@ function applyManualKills(s,uid,raw){
   return {state:next,changed};
 }
 async function saveManualKills(tx,db,s,uid){
-  if(!s.manualKills?.[uid]&&!s.manualExp?.[uid])return;
+  if(s.launchDungeon||!s.manualKills?.[uid]&&!s.manualExp?.[uid])return;
   const ref=db.collection(MANUALS).doc(uid);
   const applied=applyManualKills(s,uid,exists(await tx.get(ref)));
-  if(applied.changed){tx.set(ref,applied.state);refreshWeaponGrowth(s,uid,applied.state);}
+  if(applied.changed){
+    const credit=await require('./launch-celebration-store.cjs').prepareMilestones(tx,db,uid,s.updatedAtMs,{manual:applied.state});
+    credit({});
+    tx.set(ref,applied.state);refreshWeaponGrowth(s,uid,applied.state);}
 }
 const rollManualDrop=require('./manual-reward-rules.cjs').roll;
 function manualResponse(record,user,gold=Rules.num(user.stats?.gold)){
@@ -292,12 +297,12 @@ function manualResponse(record,user,gold=Rules.num(user.stats?.gold)){
   // tactical trial. Browser projections may omit timed attack modifiers.
   const combatUser={...user,artifactSystem:{...(user.artifactSystem||{}),equipped:{}}};
   const trusted=trustedRaidPlayerSnapshot(combatUser,String(user.uid||''),{});
-  const totals=Manuals.weaponCombatStats({attack:trusted.atk,maxHp:trusted.maxHp},record);
+  const totals=Manuals.weaponCombatStats({attack:trusted.atk,maxHp:trusted.maxHp},Manuals.enforceLaunchRealm(record,user.stats));
   const battleAttack=totals.attack;
   // The existing PvE progression automatically determines the NEXT stage.
   // Reveal only this numeric stage, not room seeds or selectable difficulties.
   const trialStage=Math.max(1,Math.min(1000000,Rules.num(user.tacticalTrialV1?.stage)||1));
-  const state=Manuals.publicState(record,TrainingAccess.score(user));
+  const state=Manuals.publicState(record,TrainingAccess.score(user),user.stats);
   return {...state,library:Manuals.sortedOwnedWeapons(state.library,state.weaponIds),gold,battleAttack,battleMaxHp:totals.maxHp,baseAttack:totals.baseAttack,baseMaxHp:totals.baseMaxHp,trialStage};
 }
 // Admin collection: grant one of every released weapon, including future
@@ -358,7 +363,7 @@ async function equipManualSkills(db,uid,input){
     if(Array.isArray(exists(record)?.weaponIds))
       throw error('新版武器裝備請從兩個武器欄選擇，技能依武器等級自動解鎖',400);
     const next=Manuals.normalize(exists(record));
-    if(ids.some(id=>!Manuals.unlocked(next,id)))throw error('不能裝備功法等級尚未解鎖的技能',403);
+    if(ids.some(id=>!Manuals.unlocked(next,id)||!Manuals.allowedWeapon(id,exists(user).stats)))throw error('不能裝備功法等級尚未解鎖的技能',403);
     if(new Set(ids.map(id=>Manuals.BY_SKILL[id].moveId)).size!==ids.length)
       throw error('相同招式只能裝備一次，請選擇其所屬功法',400);
     await assertLoadoutUnlocked(tx,db,uid);
@@ -431,6 +436,7 @@ async function updateLoadout(db,uid,input){
       if(weaponId!==null&&(typeof weaponId!=='string'||!Manuals.BY_BOOK[weaponId]))
         throw error('選取的武器不存在',400);
       const modern=Manuals.weaponize(exists(record));
+      if(weaponId&&!Manuals.allowedWeapon(weaponId,user.stats))throw error('正式晉升化神後可裝備青雲開山劍',403);
       if(weaponId&&!modern.books[weaponId])throw error('尚未獲得這件武器',403);
       if(weaponId&&modern.weaponIds.some((id,i)=>i!==index&&id===weaponId))
         throw error('同一種武器不能重複裝備',400);
@@ -438,7 +444,7 @@ async function updateLoadout(db,uid,input){
       const editableRooms=await weaponEditableRooms(tx,db,uid);
       const weaponIds=[...modern.weaponIds];
       weaponIds[index]=weaponId;
-      const saved=Manuals.normalize({...modern,weaponIds});
+      const saved=Manuals.normalize(Manuals.enforceLaunchRealm({...modern,weaponIds},user.stats));
       const projection=manualLoadout(saved,TrainingAccess.score(user));
       for(const room of editableRooms){
         const actor=room.actors.find(a=>a.uid===uid);
@@ -470,7 +476,7 @@ async function updateLoadout(db,uid,input){
       throw error('新版武器配置由武器等級決定技能，請改用 weaponId',400);
     const next=Manuals.normalize(exists(record));
     const chosen=ids===undefined?next.loadouts[index].skillIds:ids;
-    if(chosen.some(id=>!Manuals.unlocked(next,id)))throw error('不能裝備功法等級尚未解鎖的技能',403);
+    if(chosen.some(id=>!Manuals.unlocked(next,id)||!Manuals.allowedWeapon(id,user.stats)))throw error('不能裝備功法等級尚未解鎖的技能',403);
     if(new Set(chosen.map(id=>Manuals.BY_SKILL[id].moveId)).size!==chosen.length)throw error('相同招式只能裝備一次，請選擇其所屬功法',400);
     if(input?.apply===true||(ids!==undefined&&index===next.activeLoadout))await assertLoadoutUnlocked(tx,db,uid);
     if(name!==undefined)next.loadouts[index].name=name.trim();
@@ -493,13 +499,16 @@ async function upgradeManual(db,uid,input){
     const user=exists(userSnap);if(!user)throw error('玩家資料不存在',404);
     const state=Manuals.normalize(exists(record)),book=state.books[bookId];
     if(!book)throw error('尚未取得此功法',403);
+    if(!Manuals.allowedWeapon(bookId,user.stats))throw error('正式晉升化神後可修煉青雲開山劍',403);
     if(Manuals.levelForExp(book.exp)>=targetLevel)return manualResponse(state,user);
     const quote=Manuals.upgradeQuote(book.exp),gold=Rules.num(user.stats?.gold);
     if(!quote)throw error('功法 Lv. 10 之後只能透過 PvE 功法擊殺累積 EXP 升級',403);
     if(quote.targetLevel!==targetLevel)throw error('請先提升至下一級');
     if(expectedGold!==quote.gold)throw error('升級費用已更新，請先同步功法',409);
     if(gold<quote.gold)throw error('靈石不足');
+    const creditCelebration=await require('./launch-celebration-store.cjs').prepareMilestones(tx,db,uid,Date.now(),{user});
     book.exp=quote.targetExp;
+    creditCelebration({manual:state});
     // Only successful paid level upgrades count. Retried receipts, failed
     // purchases and passive combat EXP must never advance this path task.
     const questProgress=recordEvent(user.questProgress,'weaponUpgrade');
@@ -512,8 +521,15 @@ async function upgradeSkill(){
   throw error('技能隨武器等級自動成長，已取消獨立升級',410);
 }
 
-async function settle(tx,db,s,userOverrides={}){
+async function settle(tx,db,s,userOverrides={},celebration=true){
   const updates={};if(s.status!=='finished'||s.moyuanQuizOnly)return updates;
+  if(s.launchDungeon){
+    const a=s.actors.find(a=>!a.bot);if(!a||s.rewarded.includes(a.uid))return updates;
+    const pointer=exists(await tx.get(db.collection(PLAYERS).doc(a.uid)));
+    if(currentRoomId(pointer,'launch-dungeon')!==s.id)throw error('祖庭場次已更新',409);
+    s.launchDungeonResult=await require('./launch-celebration-store.cjs').settleNativeTrial(tx,db,a.uid,s,s.updatedAtMs);
+    s.rewarded.push(a.uid);return updates;
+  }
   const people=s.actors.filter(a=>!a.bot&&!s.rewarded.includes(a.uid));
   const [users,pointers,manualRecords,questRecords,analyticsAllowed]=await Promise.all([
     Promise.all(people.map(a=>tx.get(db.collection('users').doc(a.uid)))),
@@ -522,6 +538,10 @@ async function settle(tx,db,s,userOverrides={}){
     Promise.all(people.map(a=>tx.get(db.collection('questStates').doc(a.uid)))),
     Promise.all(people.map(a=>require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,a.uid)))
   ]);
+  const celebrationCredits=celebration&&s.mode==='pve'?await Promise.all(people.map((a,i)=>
+    require('./launch-celebration-store.cjs').prepareMilestones(tx,db,a.uid,s.updatedAtMs,{
+      user:userOverrides[a.uid]||exists(users[i]),pointer:exists(pointers[i]),manual:exists(manualRecords[i]),quests:exists(questRecords[i])
+    }))):[];
   people.forEach((a,i)=>{
     const u=userOverrides[a.uid]||exists(users[i]);if(!u)return;let reward=rewardFor(s,a,u);
     s.rewarded.push(a.uid);s.rewards||={};
@@ -563,7 +583,8 @@ async function settle(tx,db,s,userOverrides={}){
       // Reservation occurs at the stage-four trigger; settlement marks it completed.
       const moyuanStoryV1=s.moyuanCompletedAtMs?{...oldStory,version:1,sourceRoomId:s.id,stage:s.trial.stage,completedAtMs:s.moyuanCompletedAtMs}:oldStory;
       
-      tx.set(db.collection(PLAYERS).doc(a.uid),{...pointer,trial:next,...(moyuanStoryV1?{moyuanStoryV1}:{})});
+      gatePointer={...pointer,trial:next,...(moyuanStoryV1?{moyuanStoryV1}:{})};
+      tx.set(db.collection(PLAYERS).doc(a.uid),gatePointer);
       if(reward){const dropped=rollManualDrop(s,a.uid,manuals);manuals=dropped.state;manualChanged=manualChanged||dropped.changed;}
     }
     if(soloCleared){
@@ -594,6 +615,7 @@ async function settle(tx,db,s,userOverrides={}){
       const progress=WeaponDungeons.progressFor(dungeon,s.weaponDungeon.id||WeaponDungeons.ID);
       s.weaponDungeonResult={cleared:false,difficulty:s.weaponDungeon.difficulty,unlocked:progress.unlocked,newlyUnlocked:null,tickets:dungeon.tickets,drop:null};
     }
+    celebrationCredits[i]?.({manual:manuals,pointer:gatePointer});
     if(manualChanged)tx.set(manualRef,manuals);
     if(reward)patch['stats.gold']=Rules.num(u.stats?.gold)+reward.gold;
     if(reward||weaponCleared)Object.assign(patch,RealmGate.patch(u.stats,Rules.num(u.stats?.totalScore)+(reward?.cultivation||0),gatePointer,exists(questRecords[i])||{}));
@@ -615,7 +637,11 @@ async function settle(tx,db,s,userOverrides={}){
 async function readRoom(tx,db,id,uid){
   if(!roomId(id))throw error('戰場代碼無效',400);
   const s=disarm(exists(await tx.get(db.collection(ROOMS).doc(id))));if(!s)throw error('戰場不存在',404);member(s,uid);
-  if(s.weaponDungeon&&!TrainingAccess.activityAllows(exists(await tx.get(db.collection('users').doc(uid))),'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
+  if(s.launchDungeon){
+    const pointer=exists(await tx.get(db.collection(PLAYERS).doc(uid)));
+    if(currentRoomId(pointer,'launch-dungeon')!==s.id)throw error('祖庭場次已更新',409);
+    if(s.status==='active')await require('./launch-celebration-store.cjs').nativeTrialAccess(tx,db,uid,s.launchDungeon.stage,s.launchDungeon.permanent,Date.now());
+  }else if(s.weaponDungeon&&!TrainingAccess.activityAllows(exists(await tx.get(db.collection('users').doc(uid))),'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
   await syncRoomWeaponGrowth(tx,db,s,uid);return s;
 }
 async function weaponDungeonState(db,uid,now=Date.now(),{allowHidden=false}={}){
@@ -640,7 +666,42 @@ async function weaponDungeonState(db,uid,now=Date.now(),{allowHidden=false}={}){
       active:room?.status==='active'&&room.weaponDungeon&&visibleIds.has(room.weaponDungeon.id||WeaponDungeons.ID)?{roomId:room.id,dungeonId:room.weaponDungeon.id||WeaponDungeons.ID,difficulty:room.weaponDungeon.difficulty}:null};
   });
 }
+function createLaunchBattle(uid,user,manual,stage,permanent,now,id,seed,catalog={}){
+  const actor=playerActor(user,uid,{},catalog,manual);
+  if(!actor.manualSkills.length)throw error('請先在武器修煉裝備至少一把武器',403);
+  const difficulty=require('./launch-celebration-rules.cjs').TRIALS[permanent?2:stage]?.difficulty;
+  if(difficulty==null)throw error('試煉階段無效',400);
+  const room=attachScopes(Rules.create({id,now,mode:'pve',players:[actor],trial:{seed,stage:WeaponDungeons.DIFFICULTIES[difficulty].stage,layoutVersion:4,weaponDungeon:{id:'ancestral-hall',difficulty}}}),[actor]);
+  Object.assign(room.actors[0],{baseAtk:actor.baseAtk,baseMaxHp:actor.baseMaxHp,trainingAccessScore:actor.trainingAccessScore});
+  room.launchDungeon={stage,permanent};return room;
+}
+async function startLaunchDungeon(db,uid,selection,now){
+  const {stage,permanent}=selection;
+  if(selection.mode==='pvp'||selection.code||!requestId(selection.requestId))throw error('祖庭挑戰識別碼無效',400);
+  const Store=require('./launch-celebration-store.cjs');
+  return db.runTransaction(async tx=>{
+    const {context}=await Store.nativeTrialAccess(tx,db,uid,stage,permanent,now);
+    const pointer=context.pointer||{},priorId=currentRoomId(pointer,'launch-dungeon');
+    const prior=priorId?exists(await tx.get(db.collection(ROOMS).doc(priorId))):null;
+    if(prior?.launchDungeon?.requestId===selection.requestId){
+      if(prior.launchDungeon.stage!==stage||prior.launchDungeon.permanent!==permanent)throw error('挑戰識別碼已使用',409);
+      return snapshot(prior,uid);
+    }
+    if(prior?.status==='active'&&prior.launchDungeon?.permanent===permanent){
+      if(prior.launchDungeon.stage!==stage)throw error('請先完成或離開進行中的祖庭挑戰',409);
+      return snapshot(prior,uid);
+    }
+    const catalog=exists(await tx.get(db.collection('gameConfig').doc('artifactCatalogV1')))||{};
+    const room=createLaunchBattle(uid,context.user,context.manual,stage,permanent,now,'arena-'+crypto.randomBytes(8).toString('hex'),crypto.randomBytes(16).toString('hex'),catalog);
+    room.launchDungeon.requestId=selection.requestId;
+    ensureIntroductions(room,uid,pointer);
+    tx.set(db.collection(ROOMS).doc(room.id),room);
+    tx.set(db.collection(PLAYERS).doc(uid),{...pointer,roomIds:{...pointer.roomIds,'launch-dungeon':room.id}});
+    return snapshot(room,uid);
+  });
+}
 async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
+  if(selection.activity==='launch-dungeon')return startLaunchDungeon(db,uid,selection,now);
   const weapon=selection.activity==='weapon-dungeon';
   if(weapon&&(selection.mode==='pvp'||selection.code))throw error('武器副本僅限單人挑戰',400);
   const dungeonChoice=weapon?WeaponDungeons.selection(selection,{allowHidden}):null;
@@ -756,11 +817,17 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
   });
 }
 async function state(db,uid,now=Date.now(),mode=''){
-  if(mode&&!['pve','pvp','weapon-dungeon'].includes(mode))throw error('戰場模式無效',400);
+  if(mode&&!['pve','pvp','weapon-dungeon','launch-dungeon'].includes(mode))throw error('戰場模式無效',400);
   const pointer=exists(await db.collection(PLAYERS).doc(uid).get()),id=mode?currentRoomId(pointer,mode):pointer?.roomId;if(!id)return null;
   // No write for ordinary reads. Only an expired PvP turn requires a transaction.
   const stored=disarm(exists(await db.collection(ROOMS).doc(id).get()));if(!stored||mode&&roomChannel(stored)!==mode)return null;
   member(stored,uid);
+  if(stored.launchDungeon){
+    const user=exists(await db.collection('users').doc(uid).get());
+    if(user?.isAdmin===true)throw error('管理員僅可唯讀試玩',403);
+    if(stored.status==='active')return db.runTransaction(async tx=>snapshot(await readRoom(tx,db,stored.id,uid),uid));
+    return snapshot(stored,uid);
+  }
   if(stored.weaponDungeon&&!TrainingAccess.activityAllows(exists(await db.collection('users').doc(uid).get()),'weapon-dungeon'))throw error(TrainingAccess.activityMessage('weapon-dungeon'),403);
   // Persist the two-weapon projection before returning a resumed old room.
   // A display-only conversion would fail as soon as the player casts a skill.
@@ -842,7 +909,7 @@ async function switchBattleLoadout(db,uid,input,now=Date.now()){
       throw error('新版武器沒有主武器，請直接選擇想施放的武器技能',409);
     const manuals=Manuals.normalize(exists(manualSnap)),preset=manuals.loadouts[index];
     const ids=preset.skillIds;
-    if(ids.some(skillId=>!Manuals.unlocked(manuals,skillId)))throw error('此配置包含尚未解鎖的功法技能',403);
+    if(ids.some(skillId=>!Manuals.unlocked(manuals,skillId)||!Manuals.allowedWeapon(skillId,user.stats)))throw error('此配置包含尚未解鎖的功法技能',403);
     if(new Set(ids.map(skillId=>Manuals.BY_SKILL[skillId].moveId)).size!==ids.length)
       throw error('同一招式不可重複裝備',400);
     const actor=member(s,uid);
@@ -873,6 +940,13 @@ async function prepareQuestion(db,uid,id,now=Date.now(),requestedSlot=0){
   ]);
   let s=disarm(exists(roomSnap)),a=member(s,uid);
   const user=exists(userSnap);if(!user)throw error('玩家資料不存在',404);
+  if(s.launchDungeon){
+    await db.runTransaction(async tx=>{
+      const pointer=exists(await tx.get(db.collection(PLAYERS).doc(uid)));
+      if(currentRoomId(pointer,'launch-dungeon')!==s.id)throw error('祖庭場次已更新',409);
+      await require('./launch-celebration-store.cjs').nativeTrialAccess(tx,db,uid,s.launchDungeon.stage,s.launchDungeon.permanent,now);
+    });
+  }
   const study=StudyScope.snapshot(user),scopeKey=StudyScope.key(study);
   if(!study.level)throw error('請先設定修習年級');
   // Old questions from a previous selection must not be handed out. Clear
@@ -1033,6 +1107,10 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
       throw error('修習範圍已變更，請重新取得題目');
     }
     const analyticsAllowed=await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid);
+    const Evidence=require('./learning-evidence.cjs');
+    const evidenceMode=raw.weaponDungeon?'weaponDungeon':raw.mode==='pve'?'trial':'duel';
+    const signedEvidence=shared&&Evidence.issued(q,now)?await Evidence.prepareSigned(tx,db,uid,q,user,input.choice,now,{authority:true,mode:evidenceMode,analyticsAllowed}):null;
+    const creditCelebration=await require('./launch-celebration-store.cjs').prepareActivity(tx,db,uid,{now,question:q.q,receipt:shared?q.id:logId,user});
     if(q.beta)q=await betaGame.finish(db,tx,uid,q,input.choice,BetaGame.binding(uid,'tactical',raw.id,raw.turn,raw.quizRound||0,member(raw,uid).answered));
     const correct=input.choice===q.answerIndex,s=Rules.answer(raw,uid,correct,now),before=member(raw,uid),after=member(s,uid);
     s.reviews||={};s.reviews[uid]={questionId:q.id,q:q.q,opts:q.opts,subject:q.subject,topic:q.topic,correct,choice:input.choice,answerIndex:q.answerIndex,explanation:q.explanation,gain:after.stamina-before.stamina,...(q.beta?{adaptiveMode:true,beta:q.beta}:{})};
@@ -1085,7 +1163,7 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
         :previousScore>=80?-1:0;
       if(correct){
         const manual=exists(await tx.get(db.collection(MANUALS).doc(uid)));
-        answerBonus=AnswerBonus.award(stats.answerCultivationV1,cultivation,true,AnswerBonus.maxedWeapons(manual,Manuals));
+        answerBonus=AnswerBonus.award(stats.answerCultivationV1,cultivation,true,AnswerBonus.maxedWeapons(manual,Manuals,user.stats));
         cultivation=answerBonus.gain;patch['stats.answerCultivationV1']=answerBonus.state;
       }
       const desired=Math.max(0,previousScore+cultivation);
@@ -1111,7 +1189,7 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
     };
     s.reviewHistory[q.id].reward=s.reviews[uid].reward;
     const answerScore=patch['stats.totalScore'];
-    const updates=s.status==='finished'?await settle(tx,db,s,{[uid]:patchedUser(user,patch)}):{};
+    const updates=s.status==='finished'?await settle(tx,db,s,{[uid]:patchedUser(user,patch)},false):{};
     if(Number.isSafeInteger(answerScore))require('./economy-analytics.cjs').write(tx,db,uid,logId,'answer',{cultivation:answerScore-previousScore},now);
     if(updates[uid]?.stats?.totalScore!==undefined)patch['stats.totalScore']=updates[uid].stats.totalScore;
     if(updates[uid]?.stats?.realmDungeonGateV1)patch['stats.realmDungeonGateV1']=updates[uid].stats.realmDungeonGateV1;
@@ -1133,7 +1211,9 @@ async function answer(db,uid,input,now=Date.now(),readReceipt=readSoloReceipt,be
       timestamp:FieldValue.serverTimestamp(),
       timeTaken:Math.max(0,Math.min(86400,Number(input.timeTaken)||0))
     });
-    if(analyticsAllowed)require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,logId,s.weaponDungeon?'weaponDungeon':s.mode==='pve'?'trial':'duel','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
+    creditCelebration();
+    if(signedEvidence)signedEvidence();
+    else if(analyticsAllowed&&Evidence.allowed(user))require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,uid,logId,evidenceMode,'verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
     tx.set(db.collection(ROOMS).doc(s.id),s);return withProgress(s,uid,patchedUser(updates[uid]||user,patch));
   });
 }
@@ -1349,4 +1429,6 @@ function register(app,{resolve=()=>playerRepository.resolve(),verify=verifyMainI
   app.post('/api/tactical/review-math-issue',route((db,uid,req)=>reviewMathIssue(db,uid,req.body)));
 }
 module.exports=register;
-module.exports.__test={moyuanBegin,moyuanStep,weaponDungeonState,settle,ROOMS,PLAYERS,MANUALS,reviewMathIssue,manualsState,chooseSchool,equipManualSkills,updateLoadout,switchBattleLoadout,upgradeManual,upgradeSkill,refreshWeaponGrowth,applyManualKills,rollManualDrop,roomId,member,snapshot,playerActor,trialProgress,rewardFor,start,state,command,acknowledgeEnemy,prepareQuestion,commitQuestion,commitAdaptiveQuestion,answer,reportQuestion};
+module.exports.playerActor=playerActor;
+module.exports.createLaunchBattle=createLaunchBattle;
+module.exports.__test={moyuanBegin,moyuanStep,weaponDungeonState,settle,ROOMS,PLAYERS,MANUALS,reviewMathIssue,manualsState,chooseSchool,equipManualSkills,updateLoadout,switchBattleLoadout,upgradeManual,upgradeSkill,refreshWeaponGrowth,applyManualKills,rollManualDrop,roomId,member,snapshot,playerActor,trialProgress,rewardFor,start,state,command,acknowledgeEnemy,prepareQuestion,commitQuestion,commitAdaptiveQuestion,sharedSoloQuestion,answer,reportQuestion};

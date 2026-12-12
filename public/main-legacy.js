@@ -13,12 +13,13 @@ import './cultivation/adaptive-learning.js?v=20261112-stamina-main-solo-learning
 import './cultivation/ability-insights-core.js';
 import './cultivation/answer-gold-rules.js';
 import './cultivation/quest-rules.js';
-import './cultivation/first-visit.js?v=20261120-google-binding-button-v1';
+import './cultivation/first-visit.js?v=20261212-unified-title-v1';
 import { resolvePlayerAvatar } from './cultivation/profile-avatar.js';
 import './cultivation/curriculum-range-rules.js';
 import './cultivation/reading-scope.js';
 import { subscribeSocialFeed } from './cultivation/social-feed.js';
 import { beginSceneTransition, sceneTheme } from './cultivation/scene-transitions.js';
+import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261212-existing-art-arrival-v2';
 import './cultivation/true-immortal.js';
 import { createSoloQuestionCache } from './solo-question-cache.js';
 import { ensureSecondaryFirebaseAuth } from './cultivation/firebase-projects.js';
@@ -34,6 +35,7 @@ import {
 
 import { applyCultivationReward, showCultivationFeedback } from './cultivation-rules.js';
 import './cultivation/answer-cultivation-bonus.js';
+import './cultivation/quiz-insight.js?v=20261210-spirit-flame';
 import { soulCultivationBonusForPlayer } from './cultivation/nascent-soul-rules.js';
 import { beginSoloCultivationFeedback } from './cultivation/solo-cultivation-feedback.js';
 
@@ -68,6 +70,7 @@ let firstLoginUid = '';
 window.isXiuxianFirstLogin = () => Boolean(firstLoginUid && auth.currentUser?.uid === firstLoginUid);
 // 🔥 新增這行：將玩家資料開放給修仙模組讀取
 window.getCurrentUserData = () => currentUserData;
+window.QAQuizInsight?.install({getUid:()=>auth.currentUser?.uid||'',getPlayer:()=>currentUserData});
 
 function hasCompletedPlayerProfile(profile = currentUserData?.profile) {
     // 年級與強弱項皆為設定內的選填設定，不再是遊戲門檻。
@@ -158,6 +161,7 @@ function soloQuestionScope() {
         : [];
     return JSON.stringify({
         mode,
+        ...(mode==='random'?{knowledgeKingVersion:1}:{}),
         source: mode === 'bank' ? String(settings.source || 'ai') : '',
         units,
         level: String(profile.educationLevel || ''),
@@ -691,7 +695,7 @@ window.startFirstVisitGuest = async () => {
     await finishAuthenticatedEntry(result.user);
     return result;
 };
-window.googleLogin = async () => {
+window.googleLogin = async (options = {}) => {
     const guest = auth.currentUser;
     if (guest?.isAnonymous && linkedGoogleIdentity?.uid !== guest.uid && currentUserData?.uid === guest.uid) {
         pendingGuestProgress = { uid: guest.uid, data: window.QingyunFirstVisitRules.guestProgress(currentUserData) };
@@ -745,6 +749,7 @@ window.googleLogin = async () => {
         await finishAuthenticatedEntry(result.user);
         return result;
     } catch (error) {
+        if (options?.fromTitle) throw error;
         if (!window.isFirstVisitActive?.() && !document.getElementById('first-visit-layer')) {
             alert('登入未完成，請再試一次。');
             return null;
@@ -768,7 +773,7 @@ window.completeFirstVisitSetup = async (gender = '', name = '') => {
     window.dispatchEvent(new CustomEvent('xiuxian:quest-progress-updated'));
 };
 window.anonymousLogin = () => {
-    const button = document.getElementById('btn-anonymous-login');
+    const button = document.getElementById('btn-anonymous-login-fallback');
     if (button) button.disabled = true;
     signInAnonymously(auth).catch((error) => {
         if (button) button.disabled = false;
@@ -777,14 +782,14 @@ window.anonymousLogin = () => {
     });
 };
 if (new URLSearchParams(location.search).get('qa') === '1') {
-    document.getElementById('btn-anonymous-login')?.classList.remove('hidden');
+    document.getElementById('btn-anonymous-login-fallback')?.classList.remove('hidden');
 }
-window.logout = () => { 
+window.logout = (options = {}) => { 
     localStorage.removeItem('currentQuiz');
     if (inviteUnsub) inviteUnsub(); // 登出時取消監聽
     if (systemUnsub) systemUnsub(); 
     if (chatUnsub) chatUnsub();
-    signOut(auth).then(() => location.reload()); 
+    return signOut(auth).then(() => { if (!options?.stayOnTitle) location.reload(); }); 
 };
 
 // ==========================================
@@ -798,6 +803,85 @@ const GAME_STARTUP_TIPS = [
     '遇見其他修士的洞天時，進入前可先查看主人、科目與題數。',
     '煉器任務開始後，即使離開煉器頁面，等待進度仍會保留。'
 ];
+const GAME_TITLE_VERSION = new URL(import.meta.url).searchParams.get('v');
+
+let gameTitleEntry = null;
+let welcomeTitleScreen = window.QAInitialTitle || null;
+delete window.QAInitialTitle;
+window.getGameEntryMusicPhase = () => gameTitleEntry?.musicPhase ?? (welcomeTitleScreen ? 'title' : 'idle');
+
+function isCurrentGameEntry(entry) {
+    return gameTitleEntry === entry && auth.currentUser?.uid === entry.uid;
+}
+
+function removeGameTitle(entry) {
+    entry?.screen?.destroy();
+    if (entry) entry.screen = null;
+}
+
+function setGameEntryMusicPhase(entry, phase) {
+    if (!entry) return;
+    entry.musicPhase = phase;
+    window.QAGameAudio?.setMusicPhase?.(phase);
+}
+
+function ensureWelcomeTitleScreen() {
+    if (!welcomeTitleScreen) welcomeTitleScreen = mountUnifiedTitleScreen(GAME_TITLE_VERSION);
+    window.QAGameAudio?.setMusicPhase?.('title');
+    return welcomeTitleScreen;
+}
+
+window.QATitleEntryActions = {
+    login: () => window.googleLogin({ fromTitle: true }),
+    guest: () => window.startFirstVisitGuest(),
+    signOut: () => window.logout({ stayOnTitle: true }),
+    announcement: async () => {
+        if (!auth.currentUser || !window.__xiuxianMigrationApproved || !window.QALaunchCelebration) throw new Error('公告服務尚未就緒');
+        return window.QALaunchCelebration.getAnnouncement();
+    },
+    entering: () => {
+        const entry = gameTitleEntry;
+        if (entry && isCurrentGameEntry(entry)) setGameEntryMusicPhase(entry, 'loading');
+    },
+    enter: () => {
+        const entry = gameTitleEntry;
+        if (!entry || !isCurrentGameEntry(entry)) return;
+        entry.requested = true;
+        if (!entry.ready) {
+            removeGameTitle(entry);
+            const gate = document.getElementById('game-startup-gate');
+            if (gate) gate.style.display = 'block';
+        }
+        entry.resolve(true);
+    }
+};
+
+function beginGameTitleEntry(user) {
+    const previous = gameTitleEntry;
+    const screen = previous?.screen || ensureWelcomeTitleScreen();
+    if (previous) previous.screen = null;
+    previous?.resolve(false);
+    welcomeTitleScreen = null;
+    hideGameStartupGate();
+    const entry = { uid: user.uid, ready: false, screen };
+    entry.permission = new Promise(resolve => { entry.resolve = resolve; });
+    gameTitleEntry = entry;
+    setGameEntryMusicPhase(entry, 'title');
+    screen.setAuthState(user);
+    return entry;
+}
+
+function showSignedOutTitle() {
+    const previous = gameTitleEntry;
+    if (previous?.screen) {
+        welcomeTitleScreen = previous.screen;
+        previous.screen = null;
+    }
+    previous?.resolve(false);
+    gameTitleEntry = null;
+    ensureWelcomeTitleScreen().setAuthState(null);
+    document.getElementById('login-screen')?.classList.add('hidden');
+}
 
 function ensureGameStartupGateStyle() {
     if (document.getElementById('game-startup-gate-style')) return;
@@ -900,6 +984,7 @@ function ensureGameStartupGateStyle() {
             overflow:hidden;pointer-events:none;opacity:1;visibility:visible;
             contain:layout paint
         }
+        #startup-cloud-curtain.is-covering-arrival{z-index:43000}
         #startup-cloud-curtain .startup-cloud-half{
             position:absolute;inset:0;width:100vw;height:100dvh;
             display:block;overflow:hidden;z-index:2;
@@ -1049,7 +1134,7 @@ function ensureGameStartupGate() {
 
 function showGameStartupGate(message = '正在載入全部功能腳本…') {
     const gate = ensureGameStartupGate();
-    gate.style.display = 'block';
+    gate.style.display = gameTitleEntry?.screen ? 'none' : 'block';
     gate.classList.remove('is-error');
     const text = gate.querySelector('#game-startup-gate-text');
     if (text) text.textContent = message;
@@ -1062,6 +1147,7 @@ function showGameStartupGate(message = '正在載入全部功能腳本…') {
 function showGameStartupFailure(message) {
     window.reportXiuxianBug?.('Startup gate', message || '功能腳本載入失敗');
     const gate = ensureGameStartupGate();
+    gameTitleEntry?.screen?.setStatus('資料準備未完成，點擊踏入青雲查看重試指引。');
     gate.classList.add('is-error');
     const text = gate.querySelector('#game-startup-gate-text');
     // 一般玩家僅得到安全的重試指引，不顯示失敗模組與例外細節。
@@ -1193,21 +1279,23 @@ function ensureStartupCloudCurtain() {
 
 let startupCloudTransitionPromise = Promise.resolve();
 
-function playStartupCloudCurtain(onClosed, { isCurrent = () => true, blockInput = false, holdMs = 180 } = {}) {
+function playStartupCloudCurtain(onClosed, { isCurrent = () => true, blockInput = false, holdMs = 180, coverArrival = false, titleAudio = false } = {}) {
     // Startup and subsequent navigation share one curtain and one motion.
     // Queue requests so an opening curtain cannot be reset by another caller.
     const transition = startupCloudTransitionPromise.then(async () => {
         await preloadStartupCloudImages();
         if (!isCurrent()) return false;
         const curtain = ensureStartupCloudCurtain();
-        globalThis.QAGameAudio?.transition();
+        const audio = globalThis.QAGameAudio;
+        if(titleAudio && audio?.playTitleCloud)audio.playTitleCloud();
+        else audio?.transition();
         const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
         try {
             if (blockInput) {
                 curtain.style.pointerEvents = 'auto';
                 document.body.classList.add('training-cloud-navigating');
             }
-            curtain.className = '';
+            curtain.className = coverArrival ? 'is-covering-arrival' : '';
             await nextStartupFrame();
             curtain.classList.add('is-closing');
             if (reducedMotion) await waitStartupTransition(20);
@@ -1231,6 +1319,7 @@ function playStartupCloudCurtain(onClosed, { isCurrent = () => true, blockInput 
             else await waitForStartupCloudTransform(curtain, 1800);
             return true;
         } finally {
+            if(titleAudio)audio?.stopTitleCloud?.(.18);
             curtain.remove();
             if (blockInput) document.body.classList.remove('training-cloud-navigating');
         }
@@ -1242,12 +1331,27 @@ function playStartupCloudCurtain(onClosed, { isCurrent = () => true, blockInput 
 window.playStartupCloudCurtain = playStartupCloudCurtain;
 
 async function enterHomeWithStartupCloudCurtain() {
-    await playStartupCloudCurtain(() => {
+    const entry = gameTitleEntry;
+    // The early head preloader has a bounded deadline. The normal startup
+    // curtain covers first-screen decoding without blocking login indefinitely.
+    await window.QAHomeEntryArt?.ready;
+    // Prepare the account's known scene while the home is still hidden.
+    // The compact preloaded CSS fallback remains visible if decode is slow.
+    if(window.QAPrepareHomeScene){
+        let sceneTimer;
+        try{await Promise.race([window.QAPrepareHomeScene(),new Promise(resolve=>{sceneTimer=setTimeout(resolve,1600);})]);}
+        catch(_){/* Scene art cannot prevent login. */}
+        finally{clearTimeout(sceneTimer);}
+    }
+    const entered = await playStartupCloudCurtain(() => {
+        removeGameTitle(entry);
         document.getElementById('bottom-nav')?.classList.remove('hidden');
         switchToPage('page-home');
         hideGameStartupGate();
-    });
-    window.dispatchEvent(new CustomEvent('xiuxian:startup-cloud-transition-completed'));
+    }, { isCurrent: () => isCurrentGameEntry(entry), titleAudio:true });
+    if (entered && isCurrentGameEntry(entry)) {
+        window.dispatchEvent(new CustomEvent('xiuxian:startup-cloud-transition-completed'));
+    }
 }
 
 async function waitForVerifiedPlayerMigration(user) {
@@ -1320,12 +1424,22 @@ async function waitForAllGameScripts() {
         if (Date.now() > deadline) throw new Error('啟動器尚未就緒');
         await new Promise((resolve) => setTimeout(resolve, 25));
     }
-    return window.waitForXiuxianFeatures();
+    let timer;
+    try {
+        return await Promise.race([
+            window.waitForXiuxianFeatures(),
+            new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error('功能腳本載入逾時')), 90000);
+            })
+        ]);
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 window.addEventListener('xiuxian:feature-load-progress', (event) => {
     const detail = event.detail || {};
-    if (!detail.total) return;
+    if (!detail.total || !document.getElementById('game-startup-gate')) return;
     const loaded = Math.min(Number(detail.loaded) || 0, Number(detail.total) || 0);
     const text = document.getElementById('game-startup-gate-text');
     if (text) text.textContent = loaded >= detail.total
@@ -1392,6 +1506,7 @@ window.addEventListener('xiuxian:quest-progress-updated', () => {
 window.addEventListener('xiuxian:immortals-updated', () => {
     if (currentUserData) updateUIStats();
 });
+ensureWelcomeTitleScreen();
 onAuthStateChanged(auth, async (user) => {
     if (window.QA_SPARRING_PUBLIC_ENABLED === true) window.dispatchEvent(new Event('xiuxian:sparring-auth-changed'));
     firstLoginUid = '';
@@ -1411,6 +1526,8 @@ onAuthStateChanged(auth, async (user) => {
             userInfoEl.innerHTML = `<i class="fa-solid fa-user-astronaut"></i> ${escapeHtml(user.displayName || '玩家')}`;
         }
 
+        window.__xiuxianMigrationApproved = false;
+        const entry = beginGameTitleEntry(user);
         showGameStartupGate('正在載入玩家資料…');
         window.handleFirstVisitAuthPending?.(user);
         syncAccountBindingUI(user);
@@ -1430,9 +1547,9 @@ onAuthStateChanged(auth, async (user) => {
             } catch (error) {
                 console.warn('[Retired market returns]', error.name);
             }
-            if (auth.currentUser?.uid !== user.uid) return;
+            if (!isCurrentGameEntry(entry)) return;
             const docSnap = await getDoc(userRef);
-            if (auth.currentUser?.uid !== user.uid) return;
+            if (!isCurrentGameEntry(entry)) return;
             
             if (docSnap.exists()) {
                 currentUserData = docSnap.data();
@@ -1464,10 +1581,11 @@ onAuthStateChanged(auth, async (user) => {
                     tx.set(userRef, data);
                     return { created:true, data };
                 });
-                if (auth.currentUser?.uid !== user.uid) return;
+                if (!isCurrentGameEntry(entry)) return;
                 currentUserData = initialized.data;
                 if (initialized.created) firstLoginUid = user.uid;
             }
+            if (!isCurrentGameEntry(entry)) return;
             if (!user.isAnonymous) pendingGuestProgress = null;
 
             // Reuse the trusted per-player BD/C completion marker after the first successful setup.
@@ -1477,11 +1595,12 @@ onAuthStateChanged(auth, async (user) => {
             try {
                 await waitForVerifiedPlayerMigration(user);
             } catch (error) {
+                if (!isCurrentGameEntry(entry)) return;
                 console.error('[Startup migration]', error);
                 showGameStartupFailure(error.message || '資料準備未完成，請重新整理後再試。');
                 return;
             }
-            if (auth.currentUser?.uid !== user.uid) return;
+            if (!isCurrentGameEntry(entry)) return;
             window.__xiuxianMigrationApproved = true;
             // 玩家一完成身分／資料驗證就開始常駐接收鬥法與團本邀請；
             // 若功能模組尚未載入，邀請先暫存在 pendingIncomingInvites。
@@ -1496,10 +1615,12 @@ onAuthStateChanged(auth, async (user) => {
             try {
                 featureGateResult = await waitForAllGameScripts();
             } catch (error) {
+                if (!isCurrentGameEntry(entry)) return;
                 console.error('[Startup gate]', error);
-                showGameStartupFailure('功能腳本啟動器沒有就緒，請重新整理後再試。');
+                showGameStartupFailure('功能腳本尚未載入完成，請重新整理後再試。');
                 return;
             }
+            if (!isCurrentGameEntry(entry)) return;
             if (!featureGateResult?.ok) {
                 const count = featureGateResult?.failures?.length || 0;
                 const modules = (featureGateResult?.failures || []).map(path => path.split('/').pop()).join('、');
@@ -1507,8 +1628,10 @@ onAuthStateChanged(auth, async (user) => {
                 return;
             }
 
-            // 所有腳本都已成功載入，現在才正式啟動其餘監聽與遊戲介面。
-            if (auth.currentUser?.uid !== user.uid) return;
+            // 預載完成不會自動跳過標題頁。玩家確認進入後才接棒遊戲介面。
+            entry.screen?.setIdentity(currentUserData.displayName || user.displayName);
+            entry.ready = true;
+            if (!await entry.permission || !isCurrentGameEntry(entry)) return;
             checkSoloQuestionStock();
             startPresenceSystem();
             refreshInvitationListener();
@@ -1531,29 +1654,46 @@ onAuthStateChanged(auth, async (user) => {
             if ((user.isAnonymous && !arrival?.completed && new URLSearchParams(location.search).get('qa') !== '1') ||
                 arrival?.joining || firstLoginUid === user.uid && !user.isAnonymous ||
                 arrival?.stage === 'gender') {
-                hideGameStartupGate();
-                const handled = await window.handleFirstVisitReady?.(user, currentUserData, firstLoginUid === user.uid);
-                if (!handled) await enterHomeWithStartupCloudCurtain();
+                let handled;
+                const revealArrival = async () => {
+                    removeGameTitle(entry);
+                    hideGameStartupGate();
+                    handled = await window.handleFirstVisitReady?.(user, currentUserData, firstLoginUid === user.uid);
+                };
+                if (entry.screen) {
+                    await playStartupCloudCurtain(revealArrival, { isCurrent: () => isCurrentGameEntry(entry), coverArrival: true, titleAudio:true });
+                } else {
+                    await revealArrival();
+                }
+                if (!handled && isCurrentGameEntry(entry)) await enterHomeWithStartupCloudCurtain();
             } else {
                 // 個人資料完成後：雲海由左右合攏，宗門在遮幕後就位，再向兩側打開。
                 await enterHomeWithStartupCloudCurtain();
+                if (!isCurrentGameEntry(entry)) return;
                 await window.handleFirstVisitReady?.(user, currentUserData, firstLoginUid === user.uid);
                 syncSoloQuestionCache();
                 fillBuffer();
             }
+            if (isCurrentGameEntry(entry)) setGameEntryMusicPhase(entry, 'game');
 
-        } catch (error) { 
-            console.error("Login Data Error:", error); 
-            alert("資料載入失敗，請檢查網路"); 
+        } catch (error) {
+            if (!isCurrentGameEntry(entry)) return;
+            console.error('Login Data Error:', error);
+            entry.ready = false;
+            if (entry.requested) removeGameTitle(entry);
+            showGameStartupGate('資料載入失敗');
+            showGameStartupFailure('資料載入失敗，請確認網路連線後再試。');
         }
     } else {
         // 👋 登出狀態
+        showSignedOutTitle();
         linkedGoogleIdentity = null;
         syncAccountBindingUI(null);
         window.__xiuxianMigrationApproved = false;
         checkAdminRole(false);
         window.QAAdaptiveGameMode?.close();
         currentUserData = null;
+        window.resetPersonalProfileAutosave?.();
         window.QAFriendRequests?.reset();
         soloCacheIdentity = '';
         soloCacheRevision += 1;
@@ -1569,9 +1709,9 @@ onAuthStateChanged(auth, async (user) => {
         }
 
         hideGameStartupGate();
-        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('bottom-nav').classList.add('hidden');
-        window.handleFirstVisitSignedOut?.();
+        window.handleFirstVisitSignedOut?.({ integratedTitle: true });
         
         // 登出時取消常駐監聽與待顯示邀請，節省資源並避免跨帳號殘留。
         if (inviteUnsub) inviteUnsub();
@@ -1657,8 +1797,13 @@ function injectSocialUI() {
 
         <div id="section-classes" role="tabpanel" aria-labelledby="tab-btn-classes" class="hidden flex-1 overflow-y-auto p-4 pb-20" aria-label="教師與班級"><p role="status">正在準備班級功能…</p></div>
         <div id="section-shares" role="tabpanel" aria-labelledby="tab-btn-shares" class="hidden flex-1 flex flex-col overflow-hidden">
-            <div class="ui-scope-share-heading"><p>查看道友分享的修習範圍，加入自己的清單。</p><button type="button" class="btn-cyber-ghost" onclick="window.openCurriculumStudio?.()">分享我的範圍</button></div>
-            <div id="scope-share-messages" class="flex-1 overflow-y-auto p-4" aria-label="範圍分享清單"><p role="status">正在讀取範圍分享…</p></div>
+            <header class="ui-scope-share-heading">
+                <h3 id="scope-share-title">道友的修習清單</h3>
+                <button type="button" class="ui-scope-share-action" onclick="window.openCurriculumStudio ? window.openCurriculumStudio({ mode: 'share' }) : window.showToast?.('修習清單功能載入中，請稍後再試。')">
+                    <i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span>分享我的範圍</span>
+                </button>
+            </header>
+            <div id="scope-share-messages" aria-labelledby="scope-share-title" role="region" tabindex="0"><p class="ui-social-status" role="status">正在讀取範圍分享…</p></div>
         </div>
         <div id="section-chat" role="tabpanel" aria-labelledby="tab-btn-chat" class="hidden flex-1 flex flex-col overflow-hidden relative pb-16">
             <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 scroll-smooth">
@@ -1699,7 +1844,7 @@ window.switchSocialTab = (tab) => {
     else if (tab === 'classes') void window.QAClassrooms?.open();
     else {
         listenToGlobalChat(tab);
-        if (tab === 'shares') window.QAFriendChat?.ackScopeShares();
+        if (tab === 'shares') window.QAFriendChat?.ackScopeShares?.();
         else window.QAFriendChat?.ackGlobalChat();
     }
     window.QAFriendChat?.updateBadges();
@@ -1714,20 +1859,82 @@ function listenToGlobalChat(kind = 'chat') {
     chatUnsub = subscribeSocialFeed(db, kind, 25, docs => {
         if (auth.currentUser?.uid !== uid) return;
         container.replaceChildren();
-        if (!docs.length) {
+        const ordered = kind === 'shares' ? docs : docs.slice().reverse();
+        for (const doc of ordered) {
+            const message = {id: doc.id, ...doc.data()};
+            if (kind === 'shares') {
+                const card = createScopeShareCard(message);
+                if (card) container.appendChild(card);
+            } else renderChatMessage(message, container);
+        }
+        if (!container.childElementCount) {
             const empty = document.createElement('p');
             empty.className = 'ui-social-status';
+            empty.setAttribute('role', 'status');
             empty.textContent = kind === 'shares' ? '還沒有範圍分享，先分享你的修習清單吧。' : '歡迎來到全服聊天室，請保持友善發言。';
             container.appendChild(empty);
         }
-        const ordered = kind === 'shares' ? docs : docs.slice().reverse();
-        ordered.forEach(doc => renderChatMessage({id: doc.id, ...doc.data()}, container));
         if (kind === 'chat') container.scrollTop = container.scrollHeight;
     }, error => {
         if (auth.currentUser?.uid !== uid) return;
-        container.textContent = '讀取失敗，請重新開啟此分頁。';
+        const status = document.createElement('p');
+        status.className = 'ui-social-status';
+        status.setAttribute('role', 'status');
+        status.textContent = '讀取失敗，請重新開啟此分頁。';
+        container.replaceChildren(status);
         console.warn('[Social feed]', error);
     });
+}
+
+function createScopeShareCard(message, { showAuthor = true } = {}) {
+    const shared = window.CurriculumRangeRules.readChatShare(message);
+    if (!shared.ok) return null;
+
+    const card = document.createElement('article');
+    card.className = 'ui-scope-share-card';
+    const title = document.createElement(showAuthor ? 'h4' : 'strong');
+    title.textContent = shared.title;
+    const summary = document.createElement('p');
+    const examples = shared.units.slice(0, 3).map(unit => unit.detail || unit.path);
+    summary.textContent = shared.units.length + ' 個範圍 · ' + examples.join('、') + (shared.units.length > 3 ? '…' : '');
+    const details = document.createElement('div');
+    details.className = 'ui-scope-share-details';
+    details.append(title, summary);
+    card.append(details);
+
+    const footer = document.createElement('footer');
+    if (showAuthor) {
+        const author = document.createElement('button');
+        author.type = 'button';
+        author.className = 'ui-scope-share-author xpp-profile-trigger';
+        const name = message.displayName || '修士';
+        author.innerHTML = getAvatarHtml({frame: message.frame || '', avatar: message.avatar || ''}, 'w-6 h-6');
+        author.append(document.createElement('span'));
+        author.lastElementChild.textContent = name;
+        author.setAttribute('aria-label', '查看 ' + name + ' 的資料');
+        if (message.uid) author.dataset.xiuxianProfile = message.uid;
+        else author.disabled = true;
+        footer.append(author);
+
+        const date = readTimestampDate(message.timestamp);
+        if (date && Number.isFinite(date.getTime())) {
+            const stamp = document.createElement('time');
+            stamp.dateTime = date.toISOString();
+            stamp.textContent = globalThis.QACommunityPresentation.messageTime(date.getTime());
+            footer.append(stamp);
+        }
+    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'ui-scope-share-open';
+    button.textContent = '查看清單';
+    button.onclick = () => {
+        if (window.openSharedCurriculum) window.openSharedCurriculum(message);
+        else window.showToast?.('修習清單功能載入中，請稍後再試。');
+    };
+    footer.append(button);
+    card.append(footer);
+    return card;
 }
 
 function renderChatMessage(msg, container) {
@@ -1749,11 +1956,11 @@ function renderChatMessage(msg, container) {
         <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[75%]">
             <div class="flex items-baseline gap-2 mb-1">
                 <span class="text-[10px] text-yellow-500 font-mono border border-yellow-500/30 px-1 rounded bg-black/20">${rankName}</span>
-                <button type="button" class="xpp-profile-trigger text-xs text-gray-400 font-bold" ${chatProfile} ${msg.uid ? '' : 'disabled'}>${escapeHtml(msg.displayName || '修士')}</button>
+                <button type="button" class="xpp-profile-trigger text-xs text-gray-400 font-bold" ${chatProfile} ${msg.uid ? '' : 'disabled'}><span class="launch-named-player">${msg.uid?'<span data-launch-player-title="'+escapeHtml(msg.uid)+'" hidden></span>':''}<span>${escapeHtml(msg.displayName || '修士')}</span></span></button>
             </div>
             <div class="px-4 py-2 rounded-2xl text-sm break-words relative shadow-md ${isMe ? 'bg-cyan-600 text-white rounded-tr-none' : 'bg-slate-700 text-gray-200 rounded-tl-none'}">
                 ${escapeHtml(msg.text)}
-                <time class="text-[9px] opacity-50 absolute bottom-0.5 ${isMe ? 'left-[-30px]' : 'right-[-30px]'} w-8 text-center">${time}</time>
+                <time class="ui-chat-timestamp">${time}</time>
             </div>
         </div>
     `;
@@ -1769,28 +1976,8 @@ function renderChatMessage(msg, container) {
         div.querySelector('.break-words').appendChild(button);
     }
     if (msg.type === 'curriculum-share') {
-        const shared = window.CurriculumRangeRules.readChatShare(msg);
-        if (shared.ok) {
-            const card = document.createElement('div');
-            card.className = 'mt-2 p-3 rounded-lg border border-white/20 bg-black/20';
-            card.style.overflowWrap = 'anywhere';
-            const title = document.createElement('strong');
-            title.className = 'block';
-            title.textContent = shared.title;
-            const summary = document.createElement('p');
-            summary.className = 'text-xs mt-1';
-            summary.textContent = shared.units.length + ' 個範圍 · ' + shared.units.slice(0, 3).map(u => u.detail || u.path).join('、') + (shared.units.length > 3 ? '…' : '');
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'block mt-2 px-3 py-2 rounded-lg bg-cyan-700 text-white text-xs';
-            button.textContent = '查看並加入清單';
-            button.onclick = () => {
-                if (window.openSharedCurriculum) window.openSharedCurriculum(msg);
-                else alert('修習清單功能載入中，請稍後再試。');
-            };
-            card.append(title, summary, button);
-            div.querySelector('.break-words').appendChild(card);
-        }
+        const card = createScopeShareCard(msg, { showAuthor: false });
+        if (card) div.querySelector('.break-words').appendChild(card);
     }
     globalThis.QACommunityPresentation.decorateMessage(div,{mine:isMe,time:readTimestampDate(msg.timestamp)?.getTime()});
     container.appendChild(div);
@@ -2033,7 +2220,7 @@ window.loadFriendList = async () => {
                 <button type="button" class="xpp-profile-trigger" data-xiuxian-profile="${escapeHtml(d.id)}" aria-label="查看 ${escapeHtml(fData.displayName || '修士')} 的資料">${getAvatarHtml(fData.equipped, "w-12 h-12", fData.photoURL)}</button>
                 <div class="flex-1 min-w-0">
                     <div class="flex justify-between items-center">
-                        <button type="button" class="xpp-profile-trigger font-bold text-white" data-xiuxian-profile="${escapeHtml(d.id)}">${globalThis.QACommunityPresentation.identityMarkup({name:fData.displayName||'修士'})}</button>
+                        <button type="button" class="xpp-profile-trigger font-bold text-white" data-xiuxian-profile="${escapeHtml(d.id)}"><span class="launch-named-player"><span data-launch-player-title="${escapeHtml(d.id)}" hidden></span>${globalThis.QACommunityPresentation.identityMarkup({name:fData.displayName||'修士'})}</span></button>
                         <span class="text-xs text-yellow-500 font-mono">${getRankMarkup(calculateRankFromScore(fData.stats?.totalScore || 0, d.id), d.id, fData.stats?.totalScore)}</span>
                     </div>
                     <div class="flex justify-between items-center mt-1">
@@ -2444,6 +2631,9 @@ async function updateSettingsInputs() {
         document.getElementById('set-level').value = currentUserData.profile.educationLevel || '';
         document.getElementById('set-strong').value = currentUserData.profile.strongSubjects || "";
         document.getElementById('set-weak').value = currentUserData.profile.weakSubjects || "";
+        const difficultyInput=document.getElementById("set-difficulty");
+        if(difficultyInput)difficultyInput.value=currentUserData.gameSettings?.difficulty||"auto";
+        window.resetPersonalProfileAutosave?.();
         
         // The scope picker starts in focused mode until the player saves a
         // preference. A previously saved random or bank choice still wins.
@@ -2504,15 +2694,121 @@ async function getCleanSubjects(rawText) {
     } catch (e) { return rawText; }
 }
 
+// Personal fields save independently of the unsaved curriculum selector.
+const personalFields={
+    'set-display-name':'displayName','set-level':'profile.educationLevel',
+    'set-strong':'profile.strongSubjects','set-weak':'profile.weakSubjects',
+    'set-difficulty':'gameSettings.difficulty'
+};
+let personalOwner='',personalTimer=null,personalFlight=null;
+const personalPending=new Map();
+const personalComposing=new Set();
+function personalSavedValue(id,player=currentUserData){
+    return String(id==='set-display-name'?player?.displayName||'':
+        id==='set-difficulty'?player?.gameSettings?.difficulty||'auto':
+        player?.profile?.[personalFields[id]?.split('.')[1]]||'');
+}
+function personalStatus(message,error=false){
+    const node=document.getElementById('personal-profile-save-status');
+    if(node){node.textContent=message;node.dataset.state=error?'error':'normal';}
+}
+window.resetPersonalProfileAutosave=()=>{
+    const uid=auth.currentUser?.uid||'';
+    if(uid===personalOwner&&currentUserData)return;
+    clearTimeout(personalTimer);personalTimer=null;
+    personalOwner=currentUserData?uid:'';personalPending.clear();personalComposing.clear();
+    personalStatus('變更將自動儲存');
+};
+async function persistPersonalField(id,raw,uid){
+    const player=currentUserData;
+    const current=()=>auth.currentUser?.uid===uid&&currentUserData===player&&personalOwner===uid;
+    if(!current())return;
+    const value=String(raw).trim();
+    if(value===personalSavedValue(id,player))return;
+    let saved=value;
+    if(id==='set-display-name'){
+        if(!value)throw Error('玩家名稱不能為空');
+        if(typeof window.updatePlayerDisplayName!=='function')throw Error('名稱功能尚未就緒');
+        saved=await window.updatePlayerDisplayName(value);
+    }else{
+        if(id==='set-strong'||id==='set-weak'){
+            const normalized=await getCleanSubjects(value);
+            saved=typeof normalized==='string'?normalized:value;
+        }
+        if(!current())return;
+        const key=personalFields[id],gradeChanged=id==='set-level'&&saved!==personalSavedValue(id,player);
+        await updateDoc(doc(db,'users',uid),{[key]:saved,...(gradeChanged?{questionScopeExclusions:null}:{})});
+        if(!current())return;
+        if(id==='set-difficulty'){player.gameSettings??={};player.gameSettings.difficulty=saved;}
+        else {player.profile??={};player.profile[key.split('.')[1]]=saved;}
+        if(gradeChanged){player.questionScopeExclusions=null;pendingQuizScopeExclusions=null;}
+        if(gradeChanged||id==='set-weak'){
+            currentBankData=null;localStorage.removeItem('currentQuiz');syncSoloQuestionCache();fillBuffer();
+        }
+        window.dispatchEvent(new CustomEvent('xiuxian:quest-progress-updated'));
+    }
+    if(!current())return;
+    const field=document.getElementById(id);
+    // Never overwrite a newer edit that arrived during normalization or review.
+    if(field&&field.value===raw&&!personalPending.has(id))field.value=saved;
+}
+window.flushPersonalProfileAutosave=async()=>{
+    clearTimeout(personalTimer);personalTimer=null;
+    if(personalFlight){await personalFlight;return !personalPending.size;}
+    if(!personalOwner||personalOwner!==auth.currentUser?.uid||!personalPending.size)return true;
+    const uid=personalOwner;
+    const work=async()=>{
+        let errorMessage='';
+        while(personalOwner===uid&&auth.currentUser?.uid===uid&&personalPending.size){
+            const batch=[...personalPending];personalPending.clear();
+            const failed=[];
+            for(const [id,value] of batch){
+                if(personalOwner!==uid||auth.currentUser?.uid!==uid)break;
+                if(personalComposing.has(id)){failed.push([id,value]);continue;}
+                personalStatus('正在自動儲存…');
+                try{await persistPersonalField(id,value,uid);}
+                catch(error){failed.push([id,value]);errorMessage=String(error?.message||'請檢查網路後再試');}
+            }
+            if(personalOwner!==uid||auth.currentUser?.uid!==uid)return false;
+            if(failed.length){
+                for(const [id,value] of failed)if(!personalPending.has(id))personalPending.set(id,value);
+                personalStatus('尚未儲存：'+(errorMessage||'請完成輸入'),true);return false;
+            }
+        }
+        if(personalOwner===uid)personalStatus('已自動儲存');
+        return true;
+    };
+    personalFlight=work();
+    try{return await personalFlight;}finally{personalFlight=null;}
+};
+function queuePersonalProfile(field,immediate=false){
+    if(!field||!Object.hasOwn(personalFields,field.id)||personalComposing.has(field.id)||!currentUserData||!auth.currentUser?.uid)return;
+    if(personalOwner!==auth.currentUser.uid)window.resetPersonalProfileAutosave();
+    if(!personalOwner)return;
+    personalPending.set(field.id,field.value);personalStatus('變更將自動儲存');
+    clearTimeout(personalTimer);
+    if(immediate)void window.flushPersonalProfileAutosave();
+    else personalTimer=setTimeout(()=>void window.flushPersonalProfileAutosave(),900);
+}
+document.addEventListener('compositionstart',e=>{if(Object.hasOwn(personalFields,e.target?.id))personalComposing.add(e.target.id);});
+document.addEventListener('compositionend',e=>{if(!Object.hasOwn(personalFields,e.target?.id))return;personalComposing.delete(e.target.id);queuePersonalProfile(e.target);});
+document.addEventListener('input',e=>{if(!e.isComposing)queuePersonalProfile(e.target);});
+document.addEventListener('change',e=>queuePersonalProfile(e.target,true));
+document.addEventListener('focusout',e=>{if(Object.hasOwn(personalFields,e.target?.id)&&personalPending.size&&!personalComposing.has(e.target.id))void window.flushPersonalProfileAutosave();});
+window.addEventListener('online',()=>void window.flushPersonalProfileAutosave());
+window.addEventListener('beforeunload',e=>{if(personalPending.size||personalFlight){e.preventDefault();e.returnValue='';}});
+
 window.saveProfile = async (triggerButton = null) => {
-    const displayName = document.getElementById('set-display-name').value.trim();
-    const level = document.getElementById('set-level').value;
+    const scopeOnly=!!triggerButton?.matches?.('button');
+    if(scopeOnly)await window.flushPersonalProfileAutosave?.();
+    const displayName = scopeOnly?currentUserData.displayName:document.getElementById('set-display-name').value.trim();
+    const level = scopeOnly?currentUserData.profile.educationLevel||'':document.getElementById('set-level').value;
     const rawStrong = document.getElementById('set-strong').value;
     const rawWeak = document.getElementById('set-weak').value;
     const sourceMode = document.getElementById('set-source-mode').value;
     const source = document.getElementById('set-source-final-value').value; 
 
-    if (!displayName) { alert("名稱不能為空！"); return false; }
+    if (!scopeOnly&&!displayName) { alert("名稱不能為空！"); return false; }
     if (sourceMode === 'adaptive' && (!currentUserData?.gameSettings?.adaptiveScopeId || currentUserData.gameSettings.sourceMode!=='adaptive')) { alert('請先於自適應範圍設定中啟用已儲存的範圍。'); return false; }
     if (sourceMode === 'bank' && (!source || source === 'ai')) { alert("請選擇題庫檔案！"); return false; }
     if (sourceMode === 'focused' && (!window.soloSelectedUnits || window.soloSelectedUnits.length === 0)) { alert("請至少加入一個單元！"); return false; }
@@ -2523,10 +2819,9 @@ window.saveProfile = async (triggerButton = null) => {
         ? triggerButton : document.querySelector('button[onclick="saveProfile()"]');
     if (btn) { btn.innerText = "儲存中…"; btn.disabled = true; }
     
-    const cleanStrong = await getCleanSubjects(rawStrong);
-    const cleanWeak = await getCleanSubjects(rawWeak);
-    document.getElementById('set-strong').value = cleanStrong;
-    document.getElementById('set-weak').value = cleanWeak;
+    const cleanStrong = scopeOnly?currentUserData.profile.strongSubjects:await getCleanSubjects(rawStrong);
+    const cleanWeak = scopeOnly?currentUserData.profile.weakSubjects:await getCleanSubjects(rawWeak);
+    if(!scopeOnly){document.getElementById('set-strong').value = cleanStrong;document.getElementById('set-weak').value = cleanWeak;}
     
     const scopeSignature = (settings, grade) => JSON.stringify([
         settings?.sourceMode || 'random', String(grade || ''),
@@ -2536,6 +2831,7 @@ window.saveProfile = async (triggerButton = null) => {
     const oldScopeSignature = scopeSignature(currentUserData.gameSettings, currentUserData.profile.educationLevel);
     const newSettings = { 
         sourceMode: sourceMode,
+        ...(currentUserData.gameSettings?.difficulty?{difficulty:currentUserData.gameSettings.difficulty}:{}),
         ...(sourceMode==='adaptive'?{adaptiveScopeId:currentUserData.gameSettings.adaptiveScopeId}:{}),
         source: source, 
         focusedUnits: window.QAReadingScope.normalizeUnits([...(window.soloSelectedUnits || [])].filter(u => String(u?.path || '').split('/')[0] !== '資訊科技'),level)
@@ -2544,17 +2840,14 @@ window.saveProfile = async (triggerButton = null) => {
     const selectionChanged = oldScopeSignature !== scopeSignature(newSettings,level);
     await updateDoc(doc(db, "users", auth.currentUser.uid), {
         ...(selectionChanged ? {"questionScopeExclusions": null} : {}),
-        "displayName": displayName,
-        "profile.educationLevel": level, 
-        "profile.strongSubjects": cleanStrong, 
-        "profile.weakSubjects": cleanWeak, 
+        ...(!scopeOnly?{"displayName":displayName,"profile.educationLevel":level,"profile.strongSubjects":cleanStrong,"profile.weakSubjects":cleanWeak}:{}),
         "gameSettings": newSettings 
     });
     
-    currentUserData.displayName = displayName;
-    currentUserData.profile.educationLevel = level; 
-    currentUserData.profile.strongSubjects = cleanStrong; 
-    currentUserData.profile.weakSubjects = cleanWeak; 
+    if(!scopeOnly){currentUserData.displayName = displayName;
+    currentUserData.profile.educationLevel = level;
+    currentUserData.profile.strongSubjects = cleanStrong;
+    currentUserData.profile.weakSubjects = cleanWeak;} 
     currentUserData.gameSettings = newSettings;
     if (selectionChanged) {
         currentUserData.questionScopeExclusions = null;
@@ -3100,7 +3393,7 @@ function readingFollowups(data,rankName,sourceMode,difficulty){
         try{
             const raw=JSON.parse(item.text);if(!raw.reading||!item.soloProof)return [];
             const opts=shuffleArray([raw.correct,...raw.wrong]);
-            return [{data:{q:raw.q,opts,ans:opts.indexOf(raw.correct),exp:raw.exp},soloProof:item.soloProof,meta:quizMetaFromRaw(raw),rank:rankName,sourceMode,badge:'🎯 '+raw.subject+' | 閱讀理解 '+raw.reading.index+'/3',learningSubject:raw.subject,learningTopic:'閱讀理解',learningDifficulty:difficulty}];
+            return [{data:{q:raw.q,opts,ans:opts.indexOf(raw.correct),exp:raw.exp},soloProof:item.soloProof,...(data.helperEvidenceEnabled===true?{helperEvidenceEnabled:true}:{}),meta:quizMetaFromRaw(raw),rank:rankName,sourceMode,badge:'🎯 '+raw.subject+' | 閱讀理解 '+raw.reading.index+'/3',learningSubject:raw.subject,learningTopic:'閱讀理解',learningDifficulty:difficulty}];
         }catch(_){return [];}
     });
 }
@@ -3172,6 +3465,7 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
             return {
                 data: { q: rawData.q, opts: allOptions, ans: allOptions.indexOf(rawData.correct), exp: rawData.exp },
                 soloProof: data.soloProof,
+                ...(data.helperEvidenceEnabled===true?{helperEvidenceEnabled:true}:{}),
                 meta: quizMetaFromRaw(rawData),
                 adaptive: rawData.adaptive,
                 rank: rankName,
@@ -3231,9 +3525,9 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
             learningSubject:displaySubject, learningTopic:rawData.sub_topic || '題庫', learningDifficulty:rawData.difficulty || finalDifficulty
         };
     } 
-    // 3. 綜合題目 (AI Random)
+    // 3. 知識王 (general knowledge)
     else {
-        const allSubjects = ["國文", "英文", "數學", "公民", "歷史", "地理", "物理", "化學", "生物"];
+        const allSubjects = ["國文", "英文", "數學", "公民", "歷史", "地理", "物理", "化學", "生物", "地科"];
         let targetSubject = allSubjects[Math.floor(Math.random() * allSubjects.length)];
         finalDifficulty = getSmartDifficulty(targetSubject);
         // One cold-start basic question, then resume the comprehensive difficulty policy unchanged.
@@ -3244,7 +3538,8 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
                 method: "POST", 
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    subject: targetSubject, 
+                    subject: targetSubject,
+                    knowledgeKing:true,
                     level: currentUserData.profile.educationLevel || "General", 
                     rank: rankName, 
                     difficulty: finalDifficulty,
@@ -3266,6 +3561,7 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
             return {
                 data: { q: rawData.q, opts: allOptions, ans: allOptions.indexOf(rawData.correct), exp: rawData.exp },
                 soloProof: data.soloProof,
+                ...(data.helperEvidenceEnabled===true?{helperEvidenceEnabled:true}:{}),
                 meta: quizMetaFromRaw(rawData),
                 rank: rankName,
                 readingFollowups:readingFollowups(data,rankName,'random',finalDifficulty),
@@ -3350,6 +3646,7 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
 
     const timeTaken = (Date.now() - (window.quizStartTime || Date.now())) / 1000;
     const isCorrect = userIdx === correctIdx;
+    const festivalSubmissionQueued=!settlement&&quiz?.mode!=='trial-tower'&&userIdx>=0&&window.QALaunchCelebration?.creditSolo(quiz,userIdx)===true;
     const adaptiveRows = settlement ? [] : window.QAAdaptiveLearning?.answer(quiz, isCorrect, userIdx < 0) || [];
     if (quiz?.mode!=='trial-tower' && !extendedPracticeState.active && !quiz?.adaptive) void fillBuffer();
     globalThis.QAGameAudio?.answer(isCorrect, 'solo:' + (window.quizStartTime || '') + ':' + (quiz?.id || questionText));
@@ -3473,7 +3770,7 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
     if(isCorrect&&!masteryState&&window.refreshCurrentTacticalManualState)
       masteryState=await window.refreshCurrentTacticalManualState();
     if(auth.currentUser?.uid!==bonusUid||currentUserData?.stats!==stats)return;
-    const masteryCount=globalThis.QAAnswerCultivationBonus?.maxedWeapons(masteryState,globalThis.QAManuals)||0;
+    const masteryCount=globalThis.QAAnswerCultivationBonus?.maxedWeapons(masteryState,globalThis.QAManuals,currentUserData.stats)||0;
     let scoreGain = 0;
     if (quiz) quiz.answerSelectedIndex = userIdx;
     const learningRules = window.QASoloLearningRules || globalThis.QASoloLearningRules;
@@ -3690,6 +3987,7 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
     }
 
     if (answerSaved && userIdx >= 0) {
+        if(!festivalSubmissionQueued&&quiz?.mode!=='trial-tower'&&auth.currentUser?.uid===answerUser.uid)window.QALaunchCelebration?.creditSolo(quiz,userIdx,{evidenceOnly:true});
         const eventId = quiz ? (quiz.analyticsAnswerEventId ||= window.newPlayerAnalyticsEventId?.()) : window.newPlayerAnalyticsEventId?.();
         void window.trackPlayerAnalytics?.('answer_completed', { mode: 'solo', eventId });
         if(quiz?.sourceMode==='focused'&&quiz.mode!=='trial-tower')recordQualityAnswer('focused',eventId||(quiz.surveyAnswerId ||= crypto.randomUUID()),answerUser.uid);
@@ -3948,10 +4246,17 @@ async function sendQuizHelperMessage(rawMessage, { intent = 'discussion' } = {})
     try {
         const interfaceState=window.getQuizInterfaceState?.();
         const helperText=value=>window.QAQuestionVisualEngine?.mapText(value,v=>window.QAMathGuard?.normalizeMathText?.(v)??v)??(window.QAMathGuard?.normalizeMathText?.(value)??value);
+        // This flag is returned only by the opted-in isolated server.
+        // Regular gameplay does not send proof or additional identity metadata.
+        let learningEvidence,helperToken;
+        if(requestQuiz?.helperEvidenceEnabled===true&&requestQuiz.soloProof&&requestQuiz.data?.q&&Array.isArray(requestQuiz.data.opts)){
+            try{helperToken=await auth.currentUser?.getIdToken();if(helperToken&&auth.currentUser?.uid===requestUid&&window.currentActiveQuiz===requestQuiz)learningEvidence={proof:requestQuiz.soloProof,question:requestQuiz.data.q,options:requestQuiz.data.opts};}catch(_){}
+        }
         const response = await fetch('/api/question-helper', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json',...(learningEvidence?{Authorization:'Bearer '+helperToken}:{}) },
             body: JSON.stringify({
+                ...(learningEvidence?{learningEvidence}:{}),
                 question: helperText(quizHelperState.question),
                 options: quizHelperState.options.map(helperText),
                 subject: quizHelperState.subject,
@@ -4063,6 +4368,7 @@ async function fetchExtendedPracticeQuestion(practice = extendedPracticeState) {
             exp: rawData.exp
         },
         soloProof: payload.soloProof,
+        ...(payload.helperEvidenceEnabled===true?{helperEvidenceEnabled:true}:{}),
         meta: quizMetaFromRaw(rawData),
         adaptive: rawData.adaptive,
         rank: rankName,
@@ -5116,6 +5422,7 @@ async function invitationServerRequest(path, body = {}, signal = undefined) {
 }
 
 function inviteHandlerReady(invite) {
+    if (gameTitleEntry?.screen) return false;
     if (Number(invite?.dungeonVersion) > 0) return true;
     if (Number(invite?.raidVersion) > 0) return typeof window.joinRaidRoomInvite === 'function';
     if (Number(invite?.modeVersion) > 0) return typeof window.joinBattleRoomV2 === 'function';
@@ -6940,7 +7247,7 @@ window.loadLeaderboard = async ({ force = false } = {}) => {
                     <td class="px-4 py-4 font-bold ${i===1?'text-yellow-400':(i===2?'text-gray-300':(i===3?'text-orange-400':'text-gray-500'))}">${i}</td>
                     <td class="px-4 py-4 flex items-center gap-3" data-qy-player>
                         <button type="button" class="xpp-profile-trigger" data-xiuxian-profile="${escapeHtml(record.id)}" aria-label="查看 ${escapeHtml(d.displayName || '修士')} 的資料">${avatarHtml}</button>
-                        <button type="button" class="xpp-profile-trigger ${isMe ? 'text-blue-300 font-bold' : ''}" data-xiuxian-profile="${escapeHtml(record.id)}">${globalThis.QACommunityPresentation.identityMarkup({name:d.displayName||'修士'})}</button>
+                        <button type="button" class="xpp-profile-trigger ${isMe ? 'text-blue-300 font-bold' : ''}" data-xiuxian-profile="${escapeHtml(record.id)}"><span class="launch-named-player"><span data-launch-player-title="${escapeHtml(record.id)}" hidden></span>${globalThis.QACommunityPresentation.identityMarkup({name:d.displayName||'修士'})}</span></button>
                     </td>
                     <td class="px-4 py-4 text-right font-mono text-blue-300">
                         ${getRankMarkup(calculateRankFromScore(score, record.id), record.id, score)} <span class="text-xs text-gray-500 block">${score} 修為</span>
@@ -7662,12 +7969,42 @@ window.buyItem = async (pid, price) => {
     } catch(e) { console.error(e); alert("購買失敗：" + e.message); }
 };
 
+// Wardrobe reads the same owned product IDs as the existing marketplace.
+window.loadOwnedWardrobeItems = async () => {
+    const user = auth.currentUser, player = currentUserData;
+    if (!user || !player) throw Error('尚未登入');
+    const ids = new Set(Array.isArray(player.inventory) ? player.inventory : []);
+    if (!ids.size) return [];
+    const snap = await getDocs(collection(db, "products"));
+    if (auth.currentUser?.uid !== user.uid || currentUserData !== player) throw Error('帳號已切換');
+    const items = [];
+    snap.forEach(row => {
+        const item = row.data();
+        if (ids.has(row.id) && player.inventory?.includes(row.id) && ['avatar','frame'].includes(item.type) && typeof item.value === 'string' && item.value)
+            items.push({id:row.id,type:item.type,name:String(item.name||'未命名外觀'),value:item.value});
+    });
+    return items;
+};
+window.equipOwnedWardrobeItem = async (type, pid) => {
+    const user=auth.currentUser, player=currentUserData;
+    if (!user || !player || !['avatar','frame'].includes(type)) return false;
+    if (!pid) return window.equipItem(type,'','');
+    if (!player.inventory?.includes(pid)) return false;
+    try {
+        const row=await getDoc(doc(db,"products",pid)), item=row.data();
+        if (auth.currentUser?.uid!==user.uid || currentUserData!==player || !player.inventory?.includes(pid) ||
+            !row.exists() || item?.type!==type || typeof item.value!=='string' || !item.value) return false;
+        if (player.equipped?.[type]===item.value) return true;
+        return window.equipItem(type,pid,item.value);
+    } catch (e) { console.error(e); return false; }
+};
+
 let cosmeticEquipBusy = false;
 window.unequipAvatar = () => window.equipItem('avatar', '', '');
 window.equipItem = async (type, pid, value) => {
     const user = auth.currentUser;
     const player = currentUserData;
-    if (!user || !player || !['avatar', 'frame'].includes(type) || cosmeticEquipBusy) return;
+    if (!user || !player || !['avatar', 'frame'].includes(type) || cosmeticEquipBusy) return false;
     const nextValue = type === 'avatar' && player.equipped?.avatar === value ? '' : value;
     cosmeticEquipBusy = true;
     const resetAvatar = document.getElementById('store-avatar-reset');
@@ -7677,17 +8014,18 @@ window.equipItem = async (type, pid, value) => {
         const patch = { [`equipped.${type}`]: nextValue };
         if (user.photoURL) patch.photoURL = user.photoURL;
         await updateDoc(userRef, patch);
-        if (auth.currentUser?.uid !== user.uid || currentUserData !== player) return;
+        if (auth.currentUser?.uid !== user.uid || currentUserData !== player) return false;
         player.equipped ||= { frame: '', avatar: '' };
         player.equipped[type] = nextValue;
         if (user.photoURL) player.photoURL = user.photoURL;
         updateUserAvatarDisplay();
         invalidateLeaderboardCache();
         refreshVisibleLeaderboard();
-        void loadStoreItems();
+        if(document.getElementById('page-store')?.classList.contains('active-page')) void loadStoreItems();
         window.dispatchEvent(new CustomEvent('xiuxian:appearance-updated'));
         if(document.getElementById('page-settings')?.classList.contains('active-page')) void renderInventory();
-    } catch (e) { console.error(e); alert("裝備失敗"); }
+        return true;
+    } catch (e) { console.error(e); alert("裝備失敗"); return false; }
     finally {
         cosmeticEquipBusy = false;
         if (resetAvatar) resetAvatar.disabled = false;

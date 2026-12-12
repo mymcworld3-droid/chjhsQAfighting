@@ -40,7 +40,14 @@ test('service worker installs early but only preloads explicit page-intent CSS',
   assert.doesNotMatch(index, /XIUXIAN_PREFETCH_MODULES/);
   const featureBuild=main.match(/XIUXIAN_FEATURE_BUILD = '([^']+)'/)?.[1];
   assert.ok(featureBuild);
-  assert.ok(index.includes(`src="main.js?v=${featureBuild}"`));
+  // Entry-shell versioning is separate from the optional gameplay module build.
+  const entryBuild=index.match(/src="main\.js\?v=([^"]+)"/)?.[1];
+  assert.ok(entryBuild);
+  assert.ok(main.includes("./main-legacy.js?v="+entryBuild));
+  const legacy=read('main-legacy.js');
+  assert.ok(legacy.includes("./cultivation/title-screen/title-screen.js?v="+entryBuild));
+  assert.ok(index.includes("styles/title-screen.css?v="+entryBuild));
+  assert.ok(index.includes("cultivation/title-screen/title-screen.js?v="+entryBuild));
   assert.match(worker, /PREFETCH_CONTEXTS/);
   assert.match(worker, /precacheContext\(event\.data\?\.context\)/);
   assert.doesNotMatch(worker, /Object\.keys\(manifest\.files\)\.filter/);
@@ -258,4 +265,11 @@ test('stage two simulator navigation refreshes changed movement modules even wit
   sw.setOffline(true);
   assert.equal(await sw.resource(page,'navigate'),'file:'+page);
   assert.equal(await sw.resource(modules[0]),'file:'+modules[0]);
+});
+
+test('title background audio byte ranges bypass full-response service worker caching',()=>{
+  const sw=mockWorker();
+  sw.versions.files['assets/audio/title-bgm.mp3']='f'.repeat(40);
+  const event={request:{url:new URL('assets/audio/title-bgm.mp3',sw.scope).href,method:'GET',headers:new Headers({Range:'bytes=0-1'})},respondWith(){throw Error('Range request was intercepted');}};
+  assert.doesNotThrow(()=>sw.events.get('fetch')(event));
 });

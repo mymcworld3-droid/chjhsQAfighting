@@ -132,6 +132,7 @@ test('guest handoff is applied only to a transactionally missing player and is c
   const snippet=legacy.slice(start,end).replace(/^            }\n/m,'');
   // Execute the actual initialization branch with a destination created by another login.
   ctx.user=account;ctx.userRef={uid:account.uid};ctx.code='NEW123';ctx.firstLoginUid='';
+  ctx.entry={uid:account.uid};ctx.isCurrentGameEntry=entry=>ctx.auth.currentUser?.uid===entry.uid;
   let writes=0;
   ctx.runTransaction=async(_,worker)=>worker({get:async()=>({exists:()=>true,data:()=>({uid:account.uid,stats:{totalScore:68},gameSettings:{sourceMode:'random'}})}),set(){writes++;}});
   await vm.runInContext('(async()=>{'+snippet+'})()',ctx);

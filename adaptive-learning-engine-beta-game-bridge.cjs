@@ -43,7 +43,7 @@ function createBridge({env=process.env,serviceFactory=createProductionService,ve
   if(!['correct','incorrect'].includes(result.result)||!Array.isArray(result.answer?.indices)||result.answer.indices.length!==1||result.reward)fail('自適應題目已失效，請重新取得題目');
   const answerIndex=result.answer.indices[0];
   if(!Number.isInteger(answerIndex)||answerIndex<0||answerIndex>=q.opts.length||(choice===answerIndex)!==(result.result==='correct'))fail('自適應批改資料不一致');
-  return {...q,answerIndex,explanation:result.solution};
+  return {...q,answerIndex,explanation:result.solution,serverLearningEvidence:result.learningEvidence};
  }
  async function report(db,uid,q,issueType,description){
   const {service:svc}=service(db,uid),api=await svc.queue.forRequest({uid});

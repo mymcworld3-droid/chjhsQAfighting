@@ -42,6 +42,8 @@ function compileQuery(query) {
     [ ['worldImmortals'], "collection_path='worldImmortals'" ],
     [ ['marketListings'], "collection_path='marketListings'" ],
     [ ['playerAnalyticsDaily'], "collection_path='playerAnalyticsDaily'" ],
+    [ ['learningDaily'], "collection_path='learningDaily'" ],
+    [ ['learningEvidence'], "collection_path='learningEvidence'" ],
     [ ['playerAnalyticsEvents'], "collection_path='playerAnalyticsEvents'" ],
     [ ['questionQualityQuestions'], "collection_path='questionQualityQuestions'" ],
     [ ['playerAnalyticsVisitors','playerAnalyticsPlayers'], "collection_path IN ('playerAnalyticsVisitors','playerAnalyticsPlayers')" ],
@@ -134,8 +136,18 @@ class Reference {
   onSnapshot(next,error){return this.db._watch(this,next,error);}
   isEqual(other){return other?.path===this.path&&other?.db.role===this.db.role;}
 }
+// Internal owner/day snapshot. No generic browser query accepts this SQL.
+// Bounded identity/version/quality tuples, not question content. Including
+// missing and newly inserted rows prevents phantom changes during aggregation.
+const LEARNING_SCOPE_SQL=`SELECT json_group_array(json_array(id,version,flagged)) AS signature, count(*) AS n FROM (
+ SELECT e.id,e.version,CASE WHEN json_extract(q.data,'$.confirmed')=1 THEN 1 ELSE 0 END AS flagged
+ FROM documents e INDEXED BY analytics_events_uid_day
+ LEFT JOIN documents q ON q.namespace='A' AND q.path='questionQualityQuestions/'||json_extract(e.data,'$.learning.qualityHash')
+ WHERE e.namespace='A' AND e.collection_path='playerAnalyticsEvents'
+ AND json_extract(e.data,'$.uid')=? AND json_extract(e.data,'$.day')=?
+ ORDER BY e.id LIMIT 2001)`;
 class Transaction {
-  constructor(db){this.db=db;this.reads=new Map();this.collections=new Map();this.writes=[];}
+  constructor(db){this.db=db;this.reads=new Map();this.collections=new Map();this.learningScope=null;this.writes=[];}
   async get(ref){
     if(ref instanceof Query){
       if(ref.db!==this.db)throw Error('Cross-namespace transaction is unsupported');
@@ -156,12 +168,33 @@ class Transaction {
     if(this.reads.has(ref.path))return this.reads.get(ref.path);
     const snap=await ref.get();this._read(snap);return snap;
   }
+  async getLearningDayScope(uid,day){
+    if(this.db.role!=='A'||this.learningScope||typeof uid!=='string'||uid.length>128||!/^\d{4}-\d{2}-\d{2}$/.test(day))throw Error('Invalid internal learning scope');
+    const params=[uid,day],rows=await this.db.gateway([{sql:LEARNING_SCOPE_SQL,params}]);
+    const r=rows[0]?.results?.[0];
+    if(!r||!Number.isSafeInteger(r.n)||typeof r.signature!=='string')throw Error('Learning scope unavailable');
+    if(r.n>2000)throw Object.assign(Error('Learning day exceeds bounded snapshot; manual partition required'),{code:'resource-exhausted'});
+    this.learningScope={params,signature:r.signature};
+    return JSON.parse(r.signature);
+  }
+  async getLearningDayPage(ids){
+    if(!this.learningScope||!Array.isArray(ids)||ids.length>100||ids.some(id=>typeof id!=='string'||!id||id.includes('/')))throw Error('Invalid learning page');
+    if(!ids.length)return [];
+    // Each IN query is bounded to the adapter's existing 30-value contract.
+    // Scoped commit guard detects missing/new rows; individual versions also
+    // guard the exact rows consumed, without unrelated collection revisions.
+    const queries=[];
+    for(let i=0;i<ids.length;i+=30)queries.push(compileQuery(this.db.collection('playerAnalyticsEvents').where('__name__','in',ids.slice(i,i+30))));
+    const rows=await this.db.gateway(queries),byId=new Map();
+    for(const result of rows)for(const row of result.results){const snap=new Snapshot(this.db.doc(row.path),row);this._read(snap);byId.set(snap.id,snap);}
+    return ids.map(id=>byId.get(id));
+  }
   _read(snap){const prev=this.reads.get(snap.ref.path);if(prev&&prev.version!==snap.version)throw conflict();this.reads.set(snap.ref.path,snap);}
   // A callback can encounter mixed-version reads before its write CAS is
   // reached. Validate rejected and read-only decisions against one SQL
   // snapshot; retry only an actual version change, never business conflicts.
   async assertReadVersions(){
-    if(!this.reads.size&&!this.collections.size)return;
+    if(!this.reads.size&&!this.collections.size&&!this.learningScope)return;
     const role=this.db.role,statements=[];
     if(this.reads.size)statements.push({sql:`SELECT CASE WHEN EXISTS (
       SELECT 1 FROM json_each(?) r LEFT JOIN document_versions v ON v.namespace=? AND v.path=json_extract(r.value,'$.path')
@@ -171,6 +204,7 @@ class Transaction {
       SELECT 1 FROM json_each(?) r LEFT JOIN collection_versions v ON v.namespace=? AND v.path=json_extract(r.value,'$.path')
       WHERE COALESCE(v.version,0)<>json_extract(r.value,'$.version')) THEN 0 ELSE 1 END AS valid`,
       params:[JSON.stringify([...this.collections].map(([path,version])=>({path,version}))),role]});
+    if(this.learningScope)statements.push({sql:'SELECT CASE WHEN signature=? THEN 1 ELSE 0 END AS valid FROM ('+LEARNING_SCOPE_SQL+')',params:[this.learningScope.signature,...this.learningScope.params]});
     const rows=await this.db.gateway(statements);
     if(!Array.isArray(rows)||rows.length!==statements.length||rows.some(r=>r.results?.length!==1||![0,1].includes(r.results[0].valid)))throw Error('D1 read validation unavailable');
     if(rows.some(r=>r.results[0].valid===0))throw conflict();
@@ -237,6 +271,10 @@ class Transaction {
       {sql:'DELETE FROM d1_version_guard WHERE id IN (?,?)',params:[guard,guard+':q']}
     ];
     if(!this.collections.size)statements.splice(1,1);
+    if(this.learningScope){
+      statements.unshift({sql:'INSERT INTO d1_version_guard(id,valid) SELECT ?,CASE WHEN signature=? THEN 1 ELSE 0 END FROM ('+LEARNING_SCOPE_SQL+')',params:[guard+':learning',this.learningScope.signature,...this.learningScope.params]});
+      statements.push({sql:'DELETE FROM d1_version_guard WHERE id=?',params:[guard+':learning']});
+    }
     for(const path of prepared.keys())Usage.logical('document-write-attempt',role,path);
     await this.db.gateway([...before,...statements,...after]);
     this.db._notify([...prepared.keys()]);
@@ -244,7 +282,7 @@ class Transaction {
   preview(){const data=new Map();for(const w of this.writes){const old=data.has(w.ref.path)?data.get(w.ref.path):this.reads.get(w.ref.path).data()??null;data.set(w.ref.path,Codec.apply(old,w));}return data;}
 }
 class D1Store {
-  constructor(role,{gateway=createGateway(),pollMs=5000,readBatcher,singleWriter=false}={}){if(!['A','BD','C'].includes(role))throw Error('Invalid namespace');this.role=role;this.gateway=gateway;this.pollMs=pollMs;this.singleWriter=singleWriter;this.publicCache=new PublicReadCache();this.isD1=true;this.watchers=new Map();this.readBatcher=readBatcher||new ReadBatcher(statements=>this.gateway(statements));}
+  constructor(role,{gateway=createGateway(),pollMs=5000,readBatcher,singleWriter=false}={}){if(!['A','BD','C'].includes(role))throw Error('Invalid namespace');this.role=role;this.gateway=gateway;this.pollMs=pollMs;this.singleWriter=singleWriter;this.publicCache=new PublicReadCache();this.isD1=true;this.watchers=new Map();this.readBatcher=readBatcher||new ReadBatcher((statements,options)=>this.gateway(statements,options));}
   collection(path){return new Query(this,path);}
   doc(path){return new Reference(this,path);}
   async _get(ref,options){Usage.logical('document-read',this.role,ref.path);const r=await this.readBatcher.read({sql:'SELECT d.data,v.version FROM document_versions v LEFT JOIN documents d ON d.namespace=v.namespace AND d.path=v.path WHERE v.namespace=? AND v.path=?',params:[this.role,ref.path]},options);if(!r)return;const row=r.results[0];return new Snapshot(ref,row?.data?row:null,row?.version||0);}
@@ -258,14 +296,14 @@ class D1Store {
     return this.publicCache.read(key,group,()=>ref.get());
   }
   async getAll(...refs){if(refs.some(ref=>ref.db!==this||!(ref instanceof Reference)))throw Error('Cross-namespace or invalid reference');return Promise.all(refs.map(ref=>ref.get()));}
-  async runTransaction(work,{maxAttempts=5}={}){for(let attempt=0;attempt<maxAttempts;attempt++){const tx=new Transaction(this);try{const result=await work(tx);await tx.commit();return result;}catch(e){if(e.code!=='aborted'||attempt===maxAttempts-1)throw e;await new Promise(r=>setTimeout(r,20+Math.random()*60*(attempt+1)));}}}
+  async runTransaction(work,{maxAttempts=5}={}){for(let attempt=0;attempt<maxAttempts;attempt++){Usage.transactionAttempt();const tx=new Transaction(this);try{const result=await work(tx);await tx.commit();return result;}catch(e){if(e.code!=='aborted'||attempt===maxAttempts-1)throw e;Usage.transactionRetry();await new Promise(r=>setTimeout(r,20+Math.random()*60*(attempt+1)));}}}
   batch(){const tx=new Transaction(this);return {set:(...args)=>{tx.set(...args);return tx;},update:(...args)=>{tx.update(...args);return tx;},delete:(...args)=>{tx.delete(...args);return tx;},create:(...args)=>{tx.create(...args);return tx;},commit:()=>tx.commit()};}
   _watch(ref,next,error){
     const key=ref instanceof Query?JSON.stringify(compileQuery(ref)):ref.path;
     let watcher=this.watchers.get(key);
     if(!watcher){
       watcher={ref,listeners:new Set(),timer:null,running:false,dirty:false,last:null,snapshot:null,revision:null,failures:0,stopped:false};
-      const tick=async()=>{
+      const tick=()=>Usage.withUsage('d1-watch',async()=>{
         if(watcher.stopped)return;
         if(watcher.running){watcher.dirty=true;return;}
         clearTimeout(watcher.timer);watcher.running=true;watcher.dirty=false;
@@ -298,7 +336,7 @@ class D1Store {
             watcher.timer=setTimeout(tick,delay);watcher.timer.unref?.();
           }
         }
-      };watcher.tick=tick;this.watchers.set(key,watcher);
+      });watcher.tick=tick;this.watchers.set(key,watcher);
     }
     const listener={next,error};watcher.listeners.add(listener);
     if(watcher.snapshot)queueMicrotask(()=>{if(watcher.listeners.has(listener))try{next(watcher.snapshot);}catch(e){console.error('[D1 listener callback]',e.message);}});else if(!watcher.running)void watcher.tick();
@@ -307,6 +345,7 @@ class D1Store {
   _notify(paths){
     const documents=paths&&new Set(paths),collections=paths&&new Set(paths.map(path=>path.split('/').slice(0,-1).join('/')));
     this.publicCache.invalidate(collections);
+    if(this.role==='A'&&(!collections||collections.has('launchCelebrationPlayers')||collections.has('launchCelebrationTotals')))require('./launch-celebration-store.cjs').invalidateDisplay(this,collections);
     for(const w of this.watchers.values()){
       if(paths&&!(w.ref instanceof Query?collections.has(w.ref.path):documents.has(w.ref.path)))continue;
       clearTimeout(w.timer);void w.tick();

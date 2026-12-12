@@ -22,7 +22,10 @@ test('homepage retains original player realm card, six shortcuts and main PvE ac
     assert.equal(html.split('id="'+id+'"').length-1,1,id);
   }
   assert.match(html,/id="btn-home-start"[^>]+onclick="startQuizFlow\(\)"/);
-  assert.match(js,/window\.switchToPage\?\.\('page-store'\)/);
+  assert.match(js,/window\.openQingyunWardrobe\(\)/);
+  assert.match(html,/data-home-action="store" aria-label="幻化"/);
+  assert.match(html,/id="page-launch-wardrobe"/);
+  assert.doesNotMatch(html,/class="launch-wardrobe-entry"/);
   assert.doesNotMatch(html,/data-target="page-store"/);
   assert.doesNotMatch(html,/id="btn-home-pvp"|>鬥法論道<|我的訂正進度|home-correction-panel|home-correction-meter|home-correction-open/);
   assert.doesNotMatch(css,/btn-home-pvp|home-correction-card/);
@@ -146,10 +149,11 @@ test('portrait keeps full-width realm and existing supporting content after tria
   assert.match(portrait,/\.home-shortcut--diamond::before\{display:none!important\}/);
   assert.match(portrait,/\.home-practice\{width:min\(76%,350px\)/);
   assert.match(portrait,/:has\(#home-learning-slot:empty\)/);
-  assert.match(portrait,/:has\(\.home-daily-progress>#quest-spotlight-slot\[hidden\]\):has\(#home-learning-slot:empty\)/);
+  assert.match(portrait, /:not\(:has\(\.home-daily-progress>#quest-spotlight-slot:not\(\[hidden\]\) \.quest-spotlight-ready\)\):has\(#home-learning-slot:empty\)/);
+  assert.match(css, /home-daily-progress:not\(:has\(/);
   assert.doesNotMatch(css,/position:\s*fixed/);
   assert.doesNotMatch(js,/document\.body\.appendChild\(homeLeftRail\)|home-rails-portal|syncPortraitRails/);
-  assert.match(html,/home-wireframe\.css\?v=20261204-responsive-home1/);
+  assert.match(html,/home-wireframe\.css\?v=20261210-clean-home/);
 });
 
 test('daily progress, records and correction host preserve single instances and landscape profile order',()=>{
@@ -161,20 +165,21 @@ test('daily progress, records and correction host preserve single instances and 
   assert.match(growth,/getElementById\('home-learning-slot'\)/);
   assert.match(growth,/host\.appendChild\(slot\)/);
   assert.match(css,/#home-learning-slot:empty\{display:none\}/);
+  assert.match(css,/#home-learning-slot\{grid-area:learning\}/);
 });
 
 
-test('landscape follows approved unequal column proportions and the same seven shortcuts',()=>{
+test('landscape follows approved unequal column proportions and the same six shortcuts',()=>{
   assert.match(css,/grid-template-columns:minmax\(0,26fr\) minmax\(0,44fr\) minmax\(0,30fr\)/);
   assert.match(css,/\.home-practice\{[\s\S]*?width:min\(100%,360px\)/);
   assert.match(css,/\.home-shortcut-column\{\s*grid-area:shortcuts;display:grid/);
-  const rail=html.match(/<div class="home-shortcut-column">([\s\S]*?)<\/div>/)?.[1];
+  const rail=html.match(/<div class="home-shortcut-column" id="home-shortcuts">([\s\S]*?)<\/div>/)?.[1];
   assert.ok(rail);
-  assert.equal((rail.match(/data-home-action="/g)||[]).length,7);
+  assert.equal((rail.match(/data-home-action="/g)||[]).length,6);
 });
 
-test('the four secondary homepage actions are diamonds and meditation/learning/demon domain are wide rectangles',()=>{
-  const diamonds=['path','rank','store','quest'],wide=['meditation','learning','demon-domain'];
+test('the four secondary homepage actions are diamonds and meditation and learning are wide rectangles',()=>{
+  const diamonds=['path','rank','store','quest'],wide=['meditation','learning'];
   for(const action of diamonds){
     const markup=html.match(new RegExp('<button class="home-wireframe-shortcut ([^"]+)"[^>]*data-home-action="'+action+'"'));
     assert.ok(markup,'shortcut '+action+' exists');
@@ -187,7 +192,7 @@ test('the four secondary homepage actions are diamonds and meditation/learning/d
     assert.equal(markup[1],'home-shortcut--wide',action+' is a wide rectangle');
   }
   assert.equal((html.match(/home-shortcut--diamond"/g)||[]).length,4);
-  assert.equal((html.match(/home-shortcut--wide"/g)||[]).length,3);
+  assert.equal((html.match(/home-shortcut--wide"/g)||[]).length,2);
   assert.match(css,/\.home-shortcut--diamond::before\s*\{[^}]*rotate\(45deg\)/s);
   assert.match(css,/\.home-shortcut--wide\s*\{[^}]*width:100%/s);
   assert.match(css,/\.home-shortcut--wide\s*\{[^}]*max-width:none/s);
@@ -200,7 +205,7 @@ test('the four secondary homepage actions are diamonds and meditation/learning/d
 
 
 
-test('landscape has four utility diamonds and three full-width stacked meditation, learning and demon domain buttons',()=>{
+test('landscape has four utility diamonds and two compact full-width meditation and learning shortcuts',()=>{
   assert.match(html,/<output id="home-spirit-stones"[^>]*aria-live="polite"/);
   assert.match(html,/<strong id="home-spirit-stones-count">—<\/strong>/);
   assert.doesNotMatch(html,/class="home-wide-actions"/);
@@ -208,12 +213,12 @@ test('landscape has four utility diamonds and three full-width stacked meditatio
   const right=html.match(/<aside class="home-wireframe-rail is-right"[^>]*>([\s\S]*?)<\/aside>/)?.[1];
   assert.ok(left&&right);
   assert.deepEqual([...left.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['path','rank','store']);
-  assert.deepEqual([...right.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['quest','meditation','learning','demon-domain']);
-  assert.match(css,/"stones stones"\s*"path quest"\s*"rank store"\s*"meditation meditation"\s*"learning learning"\s*"demon demon"/);
-  assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
+  assert.deepEqual([...right.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['quest','meditation','learning']);
+  assert.match(css,/"stones stones"\s*"path quest"\s*"rank store"\s*"meditation meditation"\s*"learning learning"/);
+  assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"/);
   assert.match(css,/\.home-shortcut--wide\{[^}]*width:100%;[^}]*max-width:none;[^}]*flex-direction:row/s);
   assert.match(css,/\.home-wireframe-rail\{display:contents\}/);
-  assert.match(html,/home-wireframe\.css\?v=20261204-responsive-home1/);
+  assert.match(html,/home-wireframe\.css\?v=20261210-clean-home/);
   assert.match(read('public/main.js'),/modulePath === '\.\/cultivation\/home-wireframe\.js'/);
 });
 
@@ -239,39 +244,25 @@ test('spirit-stone readout formats actual signed-in stats, tracks changes, and c
 
 
 
-test('two approved orientations keep trial/free quiz and the three activity rows',()=>{
+test('two orientations keep trial/free quiz and available activity rows',()=>{
   assert.match(css,/--home-cta-height:64px/);
   assert.match(css,/--home-cta-height:54px/);
   assert.match(css,/#btn-home-free-quiz\{[^}]*min-height:44px/s);
-  assert.match(css,/"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"\s*"demon demon demon demon"/);
+  assert.match(css,/"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"/);
   assert.match(css,/"realm realm realm"\s*"left emblem right"\s*"practice practice practice"\s*"daily daily daily"\s*"records records records"\s*"learning learning learning"/);
   assert.match(html,/id="btn-home-start"[^>]*onclick="startQuizFlow\(\)"/);
   assert.ok(html.indexOf('id="home-trial-ecology-image"')<html.indexOf('id="btn-home-start"'));
-  for(const action of ['meditation','learning','demon-domain'])assert.equal((html.match(new RegExp('data-home-action="'+action+'"','g'))||[]).length,1);
+  assert.doesNotMatch(html,/data-home-action="demon-domain"/);
+  for(const action of ['meditation','learning'])assert.equal((html.match(new RegExp('data-home-action="'+action+'"','g'))||[]).length,1);
 });
 
-test('home bonus shows real available mastery only, no syncing label or cross-account value',()=>{
-  const node={hidden:true,textContent:'',classList:{toggle(name,value){this[name]=value;}}};
-  let uid='u1',player={uid:'u1',stats:{answerCultivationV1:{progress:3,remaining:0}}},manual;
-  const document={readyState:'loading',addEventListener(){},getElementById:id=>id==='home-answer-bonus'?node:null};
-  const bonusRules={normalize:state=>state,maxedWeapons:value=>{assert.ok(value);return value.count;},PER_WEAPON:15};
-  const context=vm.createContext({document,getMainUser:()=>uid?{uid}:null,
-    window:{getCurrentUserData:()=>player,getCurrentTacticalManualState:()=>manual},
-    globalThis:{QAAnswerCultivationBonus:bonusRules}});
-  vm.runInContext(js.replace(/^import .*$/gm,''),context);
-  const render=()=>vm.runInContext('renderAnswerBonus()',context);
-  render();assert.equal(node.hidden,false);assert.equal(node.textContent,'悟道值 3 / 10');
-  assert.equal(node.classList['is-awake'],false);
-  manual={count:2};render();assert.equal(node.textContent,'武器精通 +30% · 悟道值 3 / 10');
-  manual={count:0};render();assert.equal(node.textContent,'武器精通 +0% · 悟道值 3 / 10');
-  player.stats.answerCultivationV1.remaining=4;render();
-  assert.equal(node.textContent,'武器精通 +0% · 頓悟 +100% · 剩餘 4 題');
-  assert.equal(node.classList['is-awake'],true);
-  uid='u2';render();assert.equal(node.hidden,true);
-  uid='';render();assert.equal(node.hidden,true);
-  assert.doesNotMatch(js,/武器精通同步中/);
+test('home no longer displays answer mastery or insight HUD',()=>{
+  assert.doesNotMatch(html,/id="home-answer-bonus"/);
+  assert.doesNotMatch(js,/renderAnswerBonus|武器精通|悟道值/);
+  assert.doesNotMatch(css,/\.home-answer-bonus/);
+  const home=html.slice(html.indexOf('id="page-home"'),html.indexOf('id="page-quiz"'));
+  assert.doesNotMatch(home,/id="quiz-insight"/);
 });
-
 
 test('stage 2 approved art and explicit boss markers do not change terrain or invent stage',()=>{
   assert.match(html,/class="home-v2-background" aria-hidden="true"/);
@@ -293,7 +284,7 @@ test('stage 2 approved art and explicit boss markers do not change terrain or in
 });
 test('decoded portal art uses fallback and discards stale account decodes, without replacing labels',async()=>{
   let uid='a',pending=[];
-  const disc={dataset:{}},image={src:'',srcset:'',sizes:'',alt:''},name={},stage={};
+  const disc={dataset:{}},image={src:'',srcset:'',sizes:'',alt:''},name={},stage={toggleAttribute(_name,known){this.known=known;}};
   const nodes={'page-home':{classList:{contains:()=>true}},'home-trial-ecology-image':image,'home-trial-ecology-name':name,'home-trial-ecology-stage':stage};
   class FakeImage{decode(){return new Promise((resolve,reject)=>pending.push({resolve,reject,src:this.src}))}}
   const document={readyState:'loading',addEventListener(){},querySelector:()=>disc,getElementById:id=>nodes[id]};
@@ -303,16 +294,22 @@ test('decoded portal art uses fallback and discards stale account decodes, witho
   const tick=()=>new Promise(resolve=>setImmediate(resolve));
   run("display(Ecology.resolveFromTerrain(13,'沙地',3))");
   assert.equal(disc.dataset.imageState,'loading');assert.equal(name.textContent,'沙地');
-  const stale=pending.shift();uid='b';run("clearPreviewImage();display(Ecology.resolveFromTerrain(14,'雪地',8))");
+  await tick();const stale=pending.shift();uid='b';run("clearPreviewImage();display(Ecology.resolveFromTerrain(14,'雪地',8))");
   stale.resolve();await tick();assert.equal(image.src,'');
   pending.shift().reject(Error('404'));await tick();
   assert.match(pending[0].src,/portal-bamboo-320\.webp$/);pending.shift().resolve();await tick();
   assert.equal(disc.dataset.imageState,'ready');assert.match(image.src,/portal-bamboo-320\.webp$/);
-  assert.equal(name.textContent,'雪地');assert.equal(stage.textContent,'問道試煉 · 第 8 關');
-  run("display(Ecology.resolveFromTerrain(2,'水庭',9,'boss'))");
+  assert.equal(name.textContent,'雪地');assert.equal(stage.textContent,'問道試煉 · 第 8 關');assert.equal(stage.known,true);
+  run("display(Ecology.resolveFromTerrain(2,'水庭',9,'boss'))");await tick();
   pending.shift().reject(Error('404'));await tick();pending.shift().reject(Error('404'));await tick();
   assert.equal(disc.dataset.imageState,'failed');assert.equal(disc.dataset.trialKind,'boss');
   assert.equal(stage.textContent,'問道試煉 · 第 9 關 · 首領');
+  // The same scene can retry on reconnect instead of remaining blank forever.
+  run("display(Ecology.resolveFromTerrain(2,'水庭',9,'boss'))");await tick();
+  pending.shift().resolve();await tick();
+  assert.equal(disc.dataset.imageState,'ready');assert.match(image.src,/portal-water-320\.webp$/);
+  pending.shift().reject(Error('high resolution failed'));await tick();
+  assert.match(image.src,/portal-water-320\.webp$/);
 });
 
 test('eleven approved realm rings use the existing rank gate; unknown and account mismatch clear decoration',()=>{
@@ -338,7 +335,7 @@ test('eleven approved realm rings use the existing rank gate; unknown and accoun
   uid='';refresh();assert.equal(slot.dataset.homeV2Badge,undefined);
 });
 test('approved activity art and accessible interaction states preserve controls',()=>{
-  for(const n of ['meditation','learning','demon'])assert.match(css,new RegExp('action-'+n+'\\.webp'));
+  for(const n of ['meditation','learning'])assert.match(css,new RegExp('action-'+n+'\\.webp'));
   assert.match(css,/clip-path:polygon\(10px 0/);
   assert.match(css,/outline:2px solid #E5CEA0!important;outline-offset:3px/);
   assert.match(css,/brightness\(1\.06\)/);
@@ -383,7 +380,7 @@ test('confirmed same-account realm increase animates once; first load, stale, hi
 test('home reconnect uses confirmed server snapshot; ignores old account and older stage without writes',async()=>{
   let uid='a',time=100000,player={uid:'a',stats:{gold:100},tacticalTrialV1:{seed:'seed-a',stage:4,layoutVersion:4}};
   const pending=[],requests=[];
-  const disc={dataset:{}},image={src:'',srcset:'',sizes:'',alt:''},name={},stage={};
+  const disc={dataset:{}},image={src:'',srcset:'',sizes:'',alt:''},name={},stage={toggleAttribute(_name,known){this.known=known;}};
   const nodes={'page-home':{dataset:{},classList:{contains:()=>true}},'home-trial-ecology-image':image,'home-trial-ecology-name':name,'home-trial-ecology-stage':stage};
   const doc={readyState:'loading',addEventListener(){},querySelector:()=>disc,getElementById:id=>nodes[id]};
   class FakeImage{decode(){return Promise.resolve()}}
@@ -411,7 +408,7 @@ test('home reconnect uses confirmed server snapshot; ignores old account and old
 });
 test('all approved biome and badge variants fit the declared single-current-scene first-screen budget',()=>{
   const size=name=>fs.statSync(path.join(base,'public/assets/home-v2',name)).size;
-  const fixed=['action-demon.webp','action-learning.webp','action-meditation.webp','portal-ring.svg'].reduce((s,n)=>s+size(n),0)+Math.max(...Array.from({length:11},(_,i)=>size('badge-'+String(i).padStart(2,'0')+'.svg')));
+  const fixed=['action-learning.webp','action-meditation.webp','portal-ring.svg'].reduce((s,n)=>s+size(n),0)+Math.max(...Array.from({length:11},(_,i)=>size('badge-'+String(i).padStart(2,'0')+'.svg')));
   for(const id of ['bamboo','desert','snow','water','ruins']){
     assert.ok(fixed+size('sect-landscape.webp')+size('portal-'+id+'.webp')<=450000);
     assert.ok(fixed+size('sect-portrait-540.webp')+size('portal-'+id+'.webp')<=300000);

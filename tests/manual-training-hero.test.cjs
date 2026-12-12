@@ -253,3 +253,13 @@ test('native weapon upgrade is shown once directly under the carousel, independe
  const page=fs.readFileSync(path.join(__dirname,'../public/cultivation/manual-training-page.js'),'utf8');
  assert.doesNotMatch(page,/quickUpgradeMarkup|data-manual-quick-upgrade/);
 });
+
+test('weapon appearances are integrated beside the native weapon rather than a separate full-width panel',()=>{
+ const page=fs.readFileSync(path.join(__dirname,'../public/cultivation/manual-training-page.js'),'utf8');
+ const launch=fs.readFileSync(path.join(__dirname,'../public/cultivation/launch-celebration.js'),'utf8');
+ assert.match(page,/skinMarkup:book=>trainingDialogOpen/);
+ assert.match(source,/skinMarkup\(book\)/);
+ assert.doesNotMatch(launch,/skill-simulator\.html|預覽特效/);
+ assert.match(launch,/launch-skin-options/);
+ assert.match(launch,/launch-wardrobe-grid/);
+});

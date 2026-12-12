@@ -60,6 +60,10 @@ test('login bootstrap dependencies exist before Google login can be clicked', ()
   assert.match(index, /onclick="googleLogin\(\)"/);
   assert.match(index, /<script type="module" src="main\.js(?:\?[^\"]+)?"><\/script>/);
   assert.match(main, /^import '\.\/main-legacy\.js(?:\?v=[^']+)?';/m);
-  assert.match(legacy, /window\.googleLogin\s*=\s*(?:async\s*)?\(\)\s*=>/);
+  assert.match(legacy, /window\.googleLogin\s*=\s*(?:async\s*)?\(options = \{\}\)\s*=>/);
+  const title = readFileSync(join(publicDir, 'cultivation/title-screen/title-screen.js'), 'utf8');
+  assert.match(title, /data-title-login hidden/);
+  assert.match(title, /if \(!introReady \|\| authVisualBusy \|\| authPending \|\| authUser \|\| authenticating/);
+  assert.match(legacy, /login: \(\) => window\.googleLogin\(\{ fromTitle: true \}\)/);
   assert.ok(existsSync(join(publicDir, 'cultivation-rules.js')), 'legacy cultivation rules compatibility module exists');
 });

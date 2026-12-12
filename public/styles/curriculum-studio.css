@@ -40,7 +40,15 @@ html body.xianxia-theme #scope-studio :is(input:not([type]),input[type=text],inp
 #scope-studio .ss-transfer-panel::backdrop{background:rgba(3,8,10,.76);backdrop-filter:blur(3px)}
 #scope-studio .ss-transfer-panel:not([open]),#scope-studio .ss-transfer-panel[hidden],#scope-studio .ss-transfer-actions button[hidden]{display:none!important}
 #scope-studio .ss-transfer-head{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:12px}
-#scope-studio .ss-transfer-head strong{font-size:16px;color:#d8ede1}
+#scope-studio .ss-transfer-head strong{font-size:var(--qy-title-item);color:var(--qy-paper);overflow-wrap:anywhere;min-width:0}
+#scope-studio :is(#ss-transfer-units,#ss-transfer-code)[hidden]{display:none!important}
+#scope-studio #ss-transfer-units{display:grid;gap:0;margin:0;padding:0;list-style:none}
+#scope-studio #ss-transfer-units li{display:grid;gap:3px;padding:8px 0;border-bottom:1px solid var(--qy-line);color:var(--qy-paper);font-size:var(--qy-text);overflow-wrap:anywhere}
+#scope-studio #ss-transfer-units li:last-child{border-bottom:0}
+#scope-studio #ss-transfer-units small{font-size:var(--qy-small);color:var(--qy-muted)}
+#scope-studio .ss-transfer-actions button{min-height:44px}
+#scope-studio .ss-transfer-actions :is(#ss-transfer-chat,#ss-transfer-apply){background:var(--qy-gold);color:var(--qy-ink);border-color:var(--qy-gold);font-weight:650}
+#scope-studio .ss-transfer-actions :is(#ss-transfer-chat,#ss-transfer-apply):hover:not(:disabled){background:var(--qy-jade);color:var(--qy-ink);border-color:var(--qy-gold)}
 #scope-studio .ss-transfer-body{display:grid;gap:10px;min-height:0;overflow:auto;overscroll-behavior:contain}
 #scope-studio .ss-transfer-panel p{margin:0;font-size:11px;line-height:1.7;color:#b6c8bf}
 #scope-studio #ss-transfer-feedback{flex:0 0 auto;overflow-wrap:anywhere;color:#a8d6c8}

@@ -4,7 +4,7 @@ const R=require('../public/cultivation/tactical-rules.js'),Manuals=require('../p
 const source=fs.readFileSync(require('node:path').join(__dirname,'../public/cultivation/skill-simulator.js'),'utf8');
 const artSource=fs.readFileSync(require('node:path').join(__dirname,'../public/cultivation/manual-art.js'),'utf8');
 const {skillArt,bookArt}=new Function(artSource.replace(/^export const /gm,'const ')+String.fromCharCode(10)+'return {skillArt,bookArt};')();
-function boot(){
+function boot(search=''){
   class Element{
     constructor(){this.listeners={};this.dataset={};this.value='';this.children=[];this.hidden=false;this.disabled=false;this.checked=false;this.textContent='';this.style={};this.classList={toggle(){}};}
     addEventListener(name,fn){this.listeners[name]=fn;}
@@ -28,8 +28,9 @@ function boot(){
     querySelectorAll:selector=>selector==='[data-tool]'?tools:[],
     getElementById:id=>els[id],createElement:()=>new Element()
   };
-  const context={document,TacticalRenderer,structuredClone,console,skillArt,bookArt};
+  const context={document,TacticalRenderer,structuredClone,console,skillArt,bookArt,URLSearchParams,location:{search}};
   context.globalThis=context;context.QATactical=R;context.QAManuals=Manuals;
+  context.QALaunchWeaponSkins=require('../public/cultivation/launch-weapon-skins.js');
   context.QAWeaponObjects=require('../public/cultivation/weapon-special-objects.js');
   context.QAWeaveRules=require('../public/cultivation/weave-weapon-rules.js');
   context.QABowCatalog=require('../public/cultivation/bow-weapon-catalog.js');
@@ -37,6 +38,28 @@ function boot(){
   vm.runInNewContext(source.replace(/^import .*;$/gm,''),context);
   return {els,tools,get renderer(){return render;}};
 }
+test('festival skin previews open the corresponding weapon in the simulator',()=>{
+  for(const [slot,name] of [['sword','流風靈劍'],['totem','玄嶽圖騰'],['bow','牽星靈弓']]){
+    const app=boot('?skin='+slot),{els}=app;
+    const skins=require('../public/cultivation/launch-weapon-skins.js');
+    const skin=skins.SKINS[slot],bookId=skins.SKIN_WEAPONS[skin].id;
+    assert.equal(els['weapon-name'].textContent,skins.SKIN_NAMES[skin]+' · '+name);
+    assert.equal(els.school.value,'skin:'+slot);
+    assert.equal(app.renderer.practiceSkin,slot);
+    assert.equal(els.skill.children.length,3);
+    for(const option of els.skill.children){
+      const skill=Manuals.BY_SKILL[option.value]||require('../public/cultivation/bow-weapon-catalog.js').BY_SKILL[option.value];
+      assert.equal(skill.manualId,bookId);
+      els.skill.value=option.value;els.skill.fire('change');els.demo.fire();
+      assert.match(els.message.textContent,/已演示/);
+    }
+    els.school.value=slot==='totem'?'body':slot;els.school.fire('change');
+    assert.equal(app.renderer.practiceSkin,null);
+    assert.ok(els.skill.children.length>3);
+    assert.ok(els.skill.children.some(option=>option.textContent.includes(name)));
+    assert.equal(els['weapon-name'].textContent.includes('青雲・'),false);
+  }
+});
 test('simulator offers all weapon-specific techniques, casts against the real rules and places pieces',()=>{
   const app=boot(),{els,tools}=app;
   assert.equal(els.skill.children.length,Manuals.RELEASE_NEW_WEAPONS?18:9);

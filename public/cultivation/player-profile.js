@@ -5,6 +5,9 @@ import { getFirestore, doc, getDoc } from '../data-store.js';
 import { realmForScore } from './artifact-catalog.js';
 import './training-access-rules.js';
 import { resolvePlayerAvatar } from './profile-avatar.js';
+import { authenticatedMainFetch } from './data/project-repository.js';
+import './weapon-presentation.js';
+import './launch-weapon-skins.js';
 
 // Shared public-facing player card for ranking, friends and global chat.
 // Fetch only the selected users/{uid} document; never render email, friend code,
@@ -29,6 +32,49 @@ import { resolvePlayerAvatar } from './profile-avatar.js';
     return '';
   }
 
+  function safeFrame(raw) {
+    if(typeof raw!=='string')return '';
+    const value=raw.trim();
+    if(/^frame-[a-z0-9_-]{1,60}$/i.test(value))return value;
+    if(/^\/assets\/[a-z0-9/_\-.%]+$/i.test(value))return value;
+    return safeImage(value);
+  }
+  const SKIN_ART={
+    'qingyun-liuguang':'/assets/launch-celebration/skin-liuguang.webp',
+    'qingyun-zhenyue':'/assets/launch-celebration/skin-zhenyue.webp',
+    'qingyun-zhuxing':'/assets/launch-celebration/skin-zhuxing.webp'
+  };
+  function weaponMarkup(weapons) {
+    return [0,1].map(index=>{
+      const w=weapons?.[index];
+      if(!w)return '<div class="xpp-equip xpp-weapon-empty"><span>武器 '+(index+1)+'</span><strong class="xpp-empty">尚未裝備</strong></div>';
+      const original=globalThis.QAWeaponPresentation?.art(w.id)||'';
+      const image=globalThis.QALaunchWeaponSkins.allowsWeapon(w.skin,w.id)?SKIN_ART[w.skin]:original;
+      const stars=Math.max(0,Math.min(10,Math.floor(number(w.refinement))));
+      return '<div class="xpp-equip xpp-weapon"><div class="xpp-weapon-art">'+
+        (image?'<img src="'+esc(image)+'" data-xpp-original="'+esc(original)+'" alt="" decoding="async">':'')+
+        '</div><div class="xpp-weapon-info"><span>武器 '+(index+1)+'</span><strong>'+esc(w.name)+'</strong>'+
+        '<div class="xpp-weapon-meta"><span class="qy-realm-badge" data-qy-realm-kind="weapon">'+esc(w.tierRealm)+'</span><b>Lv. '+fmt(w.level)+'</b></div>'+
+        (stars?'<small class="xpp-weapon-stars" aria-label="精煉 '+stars+' 星">★ '+stars+' 星</small>':'')+
+        '</div></div>';
+    }).join('');
+  }
+  function paintFrame(body,frame,limited){
+    const avatar=body.querySelector('.xpp-avatar');
+    if(!avatar)return;
+    const old=avatar.dataset.xppFrameClass;
+    if(old)avatar.classList.remove(old);
+    delete avatar.dataset.xppFrameClass;
+    avatar.querySelector('.xpp-standard-frame')?.remove();
+    if(limited||!frame)return;
+    if(/^frame-[a-z0-9_-]{1,60}$/i.test(frame)){
+      avatar.classList.add(frame);avatar.dataset.xppFrameClass=frame;return;
+    }
+    const layer=document.createElement('span');layer.className='xpp-standard-frame';
+    const img=document.createElement('img');img.alt='';img.src=frame;
+    img.addEventListener('error',()=>layer.remove(),{once:true});
+    layer.append(img);avatar.append(layer);
+  }
   // Public player cards expose only current character and learning data.
   // Old core/soul/artifact inventories are deliberately not projected.
   function projectProfile(uid, data, self = false) {
@@ -44,7 +90,7 @@ import { resolvePlayerAvatar } from './profile-avatar.js';
     )));
     return {
       uid, name: String(data?.displayName || '無名修士'),
-      avatar: safeImage(resolvePlayerAvatar(data)),
+      avatar: safeImage(resolvePlayerAvatar(data)), frame:safeFrame(data?.equipped?.frame),
       realm: realm === '真仙' ? '半仙' : realm,
       score, combat: { attack, maxHp },
       answered, correct,
@@ -63,7 +109,8 @@ import { resolvePlayerAvatar } from './profile-avatar.js';
       '<section class="xpp-section"><h3>角色戰鬥數值</h3><div class="xpp-stats">' +
       '<div><span>攻擊力</span><b>' + fmt(profile.combat.attack) + '</b></div>' +
       '<div><span>生命上限</span><b>' + fmt(profile.combat.maxHp) + '</b></div>' +
-      '</div></section>';
+      '</div></section>'+
+      '<section class="xpp-section xpp-weapon-section"><h3>目前裝備武器</h3><div class="xpp-equipment" data-xpp-weapons aria-live="polite"><p class="xpp-loading xpp-equipment-loading">正在讀取武器…</p></div></section>';
   }
 
   function close() {
@@ -104,6 +151,42 @@ import { resolvePlayerAvatar } from './profile-avatar.js';
       if (!snap.exists()) { body.innerHTML = '<p class="xpp-loading">查無此修士或帳號已刪除。</p>'; return; }
       const profile = projectProfile(uid, snap.data(), self);
       body.innerHTML = profileMarkup(profile);
+      paintFrame(body,profile.frame,false);
+      // Read only the two equipped weapon slots and public cosmetic choices.
+      // Failure of optional equipment must not hide the base player profile.
+      void (async()=>{
+        const target=body.querySelector('[data-xpp-weapons]');
+        try{
+          const response=await authenticatedMainFetch('/api/launch-celebration/profile',{method:'POST',body:JSON.stringify({uid,includeEquipment:true})});
+          const data=await response.json();
+          if(token!==requestToken||getAuth(getApp()).currentUser?.uid!==user.uid)return;
+          if(!response.ok||!data.ok||!Array.isArray(data.weapons))throw Error('裝備讀取失敗');
+          target.innerHTML=weaponMarkup(data.weapons);
+          target.querySelectorAll('img[data-xpp-original]').forEach(img=>img.addEventListener('error',()=>{
+            const original=img.dataset.xppOriginal;
+            if(original&&img.getAttribute('src')!==original)img.src=original;else img.hidden=true;
+          }));
+          // Use a single frame layer: celebration selection takes precedence.
+          if(data.selected?.frame==='qingyun-first-light'){
+            paintFrame(body,'',true);
+            const avatar=body.querySelector('.xpp-avatar');
+            avatar.classList.add('launch-frame-holder');
+            const layer=document.createElement('span');layer.className='launch-profile-frame';layer.setAttribute('aria-hidden','true');
+            const image=document.createElement('img');image.alt='';image.src='/assets/launch-celebration/frame-first-light.png';
+            image.addEventListener('error',()=>{
+              if(token!==requestToken)return;
+              layer.remove();avatar.classList.remove('launch-frame-holder');paintFrame(body,profile.frame,false);
+            },{once:true});
+            layer.append(image);avatar.append(layer);
+          }
+          await window.QALaunchCelebration?.decorateProfile(body,uid,self,()=>token===requestToken&&getAuth(getApp()).currentUser?.uid===user.uid,data,{skipFrame:true});
+        }catch(_){
+          if(token===requestToken&&getAuth(getApp()).currentUser?.uid===user.uid){
+            target.innerHTML='<p class="xpp-loading xpp-equipment-loading">暫時無法讀取武器裝備</p>';
+            void window.QALaunchCelebration?.decorateProfile(body,uid,self,()=>token===requestToken);
+          }
+        }
+      })();
       if (!self) {
         const add = document.createElement('button');
         add.type = 'button'; add.className = 'friend-request-action';
@@ -144,7 +227,7 @@ import { resolvePlayerAvatar } from './profile-avatar.js';
       const link = document.createElement('link');
       link.id = 'xiuxian-player-profile-style';
       link.rel = 'stylesheet';
-      link.href = 'styles/player-profile.css?v=20260921-profile1';
+      link.href = 'styles/player-profile.css?v=20261210-equipped-profile';
       document.head.appendChild(link);
     }
     document.addEventListener('click', (event) => {

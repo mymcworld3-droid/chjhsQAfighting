@@ -4,9 +4,10 @@
 
   const STORAGE_KEY = 'adminPanelCollapseV1';
   const wrapped = new WeakSet();
-  const AREAS=[['overview','營運總覽'],['players','玩家管理'],['engagement','參與度'],['modes','玩法分析'],['learning','學習分析'],['battle','戰鬥平衡'],['economy','遊戲經濟'],['system','系統監控'],['tools','管理工具']];
+  const AREAS=[['overview','營運總覽'],['players','玩家管理'],['engagement','參與度'],['modes','玩法分析'],['learning','學習分析'],['battle','戰鬥平衡'],['economy','遊戲經濟'],['launch','慶典營運'],['system','系統監控'],['tools','管理工具']];
   function areaFor(card){
     const key=card.dataset.adminCollapseKey||'',title=card.querySelector('.admin-collapse-title')?.textContent||'';
+    if(card.querySelector('#admin-launch-celebration'))return 'launch';
     if(key==='statistics')return 'learning';
     if(key==='system')return 'system';
     if(/帳號|玩家管理|班級/.test(title))return 'players';

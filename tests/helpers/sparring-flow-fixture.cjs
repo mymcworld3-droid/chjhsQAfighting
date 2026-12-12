@@ -12,7 +12,7 @@ function soloBufferEntry(uid){
   const parsed={q:uid==='u1'?'緩衝甲題：1 + 2 = ?':'緩衝乙題：2 + 1 = ?',correct:'3',wrong:['1','2','4'],exp:'相加等於 3。',subject:'數學',sub_topic:'整數',difficulty:'easy'};
   return {data:{q:parsed.q,opts:[parsed.correct,...parsed.wrong],ans:0,exp:parsed.exp},rank:'練氣',badge:'數學',soloProof:Receipt.issue(uid,parsed,{difficulty:'easy'},bufferKey)};
 }
-async function createFixture(){
+async function createFixture({productionHtml=false,registerApi,assetDelay}={}){
   const {db,sql,gateway}=setup(),app=express(),stores={A:db,BD:new D1Store('BD',{gateway,pollMs:50}),C:new D1Store('C',{gateway,pollMs:50})};
   for(const [key,value] of database().records){
     value.friends=['u1','u2'].filter(uid=>uid!==value.uid);value.friendCode='TEST'+value.uid;
@@ -37,6 +37,7 @@ async function createFixture(){
   }
   app.post('/api/generate-quiz',async(req,res)=>{try{if(req.body.quizMode!=='sparring')return res.status(503).json({error:'local fixture: no AI'});res.json(await generate(await verify(req),{matchId:req.body.matchId,seatId:req.body.seatId,...(req.body.prefetchRound!==undefined?{prefetchRound:req.body.prefetchRound}:{})}));}catch(e){res.status(e.status||503).json({error:e.message});}});
   app.post('/api/inventory/retired-market-returns',(_req,res)=>res.json({ok:true}));
+  if(registerApi) registerApi(app,{db,verifyToken});
   // Optional remote features cannot contact real services in this fixture.
   app.use('/api',(req,res)=>res.status(503).json({error:'local fixture: optional endpoint disabled'}));
   const sdkBase='https://www.gstatic.com/firebasejs/10.7.1/';
@@ -46,11 +47,13 @@ async function createFixture(){
   app.get('/test-sdk/firestore.js',(_req,res)=>res.type('js').send('export {};'));
   app.get(['/','/index.html','/stage.html'],(_req,res)=>res.sendFile(path.join(publicDir,'stage.html')));
   app.get('/app.html',(_req,res)=>{
+    if(productionHtml)return res.sendFile(path.join(publicDir,'index.html'));
     let html=fs.readFileSync(path.join(publicDir,'index.html'),'utf8');
     html=html.replace(/<script\b[^>]*\bsrc=["']https?:[^>]*><\/script>/g,'');
     html=html.replace('<head>','<head><style>.hidden{display:none!important}.fixed{position:fixed}.bottom-0{bottom:0}.relative{position:relative}.absolute{position:absolute}.flex{display:flex}.grid{display:grid}.flex-col{flex-direction:column}.w-full{width:100%}.h-full{height:100%}.items-center{align-items:center}.justify-center{justify-content:center}.z-50{z-index:50}</style><script type="importmap">'+JSON.stringify(imports)+'</script>');
     res.type('html').send(html);
   });
+  if(assetDelay)app.use(async(req,res,next)=>{try{await assetDelay(req.path);next();}catch(error){next(error);}});
   app.use(express.static(publicDir));
   const server=require('node:http').createServer(app);
   const transport=require('../../sparring-invite-websocket.cjs').attach(server,{enabled:true,generalEnabled:true,singleWriter:true,resolveA:()=>({db}),verify:async token=>(await verifyToken(token)).uid,guard:()=>{},maintenance:()=>false,generateQuestion:(body,token)=>generate(token,body)});

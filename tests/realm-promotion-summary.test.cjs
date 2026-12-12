@@ -5,7 +5,7 @@ const player=(score,highest,reserve)=>({stats:{totalScore:score,realmDungeonGate
 test('promotion reports confirmed effective/reserve transfer and only actual live unlocks',()=>{
  const before=player(79,20,41),next=Gate.promote(before.stats,claimed,'path-golden');
  const after={stats:{totalScore:next.score,realmDungeonGateV1:next.state}};
- assert.deepEqual(J.promotionSummary(before,after,A),{scoreBefore:79,scoreAfter:119,reserveBefore:41,reserveAfter:1,hpBonusDelta:100,unlocked:['魔域']});
+ assert.deepEqual(J.promotionSummary(before,after,A),{scoreBefore:79,scoreAfter:119,reserveBefore:41,reserveAfter:1,hpBonusDelta:100,unlocked:[]});
  assert.equal(Gate.promote(after.stats,claimed,'path-golden'),null);
 });
 test('foundation unlocks weapon dungeon, not sandbox or duplicate reward',()=>{

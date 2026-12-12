@@ -31,6 +31,8 @@
     .dongfu-scope-card .dongfu-collapse-body{display:none!important}
     .dongfu-scope-content{padding-top:0!important;margin-top:0!important;border-top:0!important}
     .dongfu-analysis-card .dongfu-collapse-body{padding-top:2px}
+    #personal-profile-save-status{min-height:1.2em;color:#b7b19d;font-size:11px}
+    #personal-profile-save-status[data-state="error"]{color:#f3b2a0}
     .dongfu-collapse-card.is-collapsed{margin-bottom:8px!important}
     .dongfu-collapse-card:not(.is-collapsed){margin-bottom:16px!important}
     @media(max-width:560px){.dongfu-collapse-head{grid-template-columns:31px minmax(0,1fr) 24px;gap:8px;padding:9px 11px;min-height:52px}.dongfu-collapse-icon{width:29px;height:29px;border-radius:10px}.dongfu-collapse-copy{gap:7px}.dongfu-collapse-title{font-size:11px}.dongfu-collapse-summary{font-size:8px}.dongfu-collapse-body{padding:3px 12px 15px}}
@@ -55,7 +57,7 @@
       if (!collapsed) window.openCurriculumStudio?.();
       return true;
     }
-    if (key === 'profile' && collapsed) clearGradeHighlight();
+    if (key === 'profile' && collapsed) {clearGradeHighlight();void window.flushPersonalProfileAutosave?.();}
     entry.body.hidden = !!collapsed;
     entry.card.classList.toggle('is-collapsed', !!collapsed);
     entry.button.setAttribute('aria-expanded', String(!collapsed));
@@ -157,7 +159,7 @@
     scopeCard.appendChild(scopeBody);
     analysisPanel.before(scopeCard);
     registerCard('scope', scopeCard, scopeBody, {
-      icon: 'fa-bullseye', title: '範圍設定', summary: '綜合練習、指定題庫與專注練習', className: 'dongfu-scope-card'
+      icon: 'fa-bullseye', title: '範圍設定', summary: '知識王、指定題庫與專注練習', className: 'dongfu-scope-card'
     });
 
     const oldAnalysisTitle = analysisPanel.querySelector('h3');

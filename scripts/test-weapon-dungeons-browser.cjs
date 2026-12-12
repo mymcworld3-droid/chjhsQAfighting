@@ -376,6 +376,20 @@ async function main(){
      assert.deepEqual(placement,{separated:true,ordered:true,contained:true,nameplates:true,dashed:true,axis:true,connected:true,reachable:true},'Scrollable staggered weapon atlas '+viewport.width+'x'+viewport.height);
      await wildPage.screenshot({path:path.join(output,'wild-atlas-'+viewport.width+'.png')});
    }
+   const motion=await wildPage.evaluate(()=>{
+     const route=document.querySelector('.wd-route-landscape [data-route-to="beast-wilds"]');
+     const locked=document.querySelector('.wd-route-landscape [data-route-to="vine-forest"]');
+     const atlas=document.getElementById('gameplay-dungeon-atlas');
+     const mist=getComputedStyle(atlas.querySelector('.gameplay-atlas-sites'),'::before');
+     return {flow:getComputedStyle(route).animationName,locked:getComputedStyle(locked).animationName,mist:mist.animationName,
+       previews:[...atlas.querySelectorAll('[data-atlas-dungeon]')].map(el=>({id:el.dataset.atlasDungeon,state:el.dataset.atlasAvailability,icons:el.querySelectorAll('.wd-atlas-loot-icon').length}))};
+   });
+   assert.equal(motion.flow,'wd-atlas-route-flow');assert.equal(motion.locked,'none');assert.equal(motion.mist,'wd-atlas-mist');
+   assert.ok(motion.previews.some(p=>p.id==='vine-forest'&&p.state==='locked'&&p.icons===0));
+   assert.ok(motion.previews.some(p=>p.id==='peak-stone'&&p.icons>0));
+   await wildPage.emulateMedia({reducedMotion:'reduce'});
+   assert.equal(await wildPage.locator('.wd-route-landscape [data-route-to="beast-wilds"]').evaluate(el=>getComputedStyle(el).animationName),'none');
+   await wildPage.emulateMedia({reducedMotion:'no-preference'});
    await wildPage.locator('[data-atlas-dungeon="beast-wilds"]').click();
    await wildPage.locator('[data-wd-difficulty="0"]').waitFor();
    assert.equal(await wildPage.locator('[data-wd-difficulty]').count(),6);

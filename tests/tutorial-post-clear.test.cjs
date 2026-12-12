@@ -77,7 +77,7 @@ test('tutorial progress after first attack survives reload and is account-bound'
   assert.match(guide,/previous\.step>=8&&previous\.step<stages\.length/);
   assert.match(guide,/roomId=resume\?String\(previous\.roomId\|\|''\):''/);
   assert.match(guide,/if\(!battleVisible&&previous\?\.status==='pending'&&nextStage>=2&&step<10\)step=10/);
-  assert.match(guide,/target\.scrollIntoView\?\.\(\{ block: 'center', behavior: 'smooth' \}\)/);
+  assert.match(guide,/reveal\(target, viewportBounds\(target\)\)/);
   assert.match(guide,/uid && uid === account \? step : -1/);
   assert.match(guide,/if \(step===12 && detail\.verified!==true\)return/);
 });

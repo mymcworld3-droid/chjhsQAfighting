@@ -43,3 +43,30 @@
 .xpp-profile-trigger:focus-visible{outline:2px solid #dfbf74;outline-offset:3px;border-radius:6px}
 @media(max-width:500px){.xpp-backdrop{padding:9px}.xpp-dialog{max-height:94dvh;border-radius:18px}.xpp-body{padding:12px}.xpp-avatar{width:70px;height:70px}.xpp-equipment{grid-template-columns:1fr}.xpp-core>div{display:grid}}
 @media(prefers-reduced-motion:reduce){.xpp-backdrop{backdrop-filter:none}}
+
+/* Public equipped items: reserve frame breathing room and keep names readable. */
+#xiuxian-player-profile .xpp-hero{gap:clamp(15px,3vw,24px);padding:12px 8px 16px;align-items:center}
+#xiuxian-player-profile .xpp-identity h2{font-size:clamp(17px,2.8vw,23px);line-height:1.35}
+#xiuxian-player-profile .xpp-identity h2 .qy-player-identity,
+#xiuxian-player-profile .xpp-identity h2 .qy-player-identity strong{font-size:inherit;letter-spacing:.02em;color:#f0dfb6;font-weight:700}
+#xiuxian-player-profile .xpp-avatar:has(.xpp-standard-frame){overflow:visible;border-color:transparent}
+#xiuxian-player-profile .xpp-avatar>img[data-xpp-avatar]{border-radius:50%}
+#xiuxian-player-profile .xpp-standard-frame{position:absolute;inset:-17%;display:block;pointer-events:none;z-index:2}
+#xiuxian-player-profile .xpp-standard-frame img{width:100%;height:100%;object-fit:contain}
+#xiuxian-player-profile .xpp-avatar.launch-frame-holder .xpp-standard-frame{display:none}
+#xiuxian-player-profile .xpp-avatar.launch-frame-holder{overflow:visible;border-color:transparent}
+#xiuxian-player-profile .launch-profile-frame{z-index:2;position:absolute;inset:-13%;border:0;pointer-events:none}
+#xiuxian-player-profile .launch-profile-frame img{width:100%;height:100%;object-fit:contain}
+#xiuxian-player-profile .xpp-weapon-section .xpp-equipment{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#xiuxian-player-profile .xpp-weapon-section .xpp-weapon{display:grid;grid-template-columns:minmax(48px,68px) minmax(0,1fr);align-items:center;gap:9px;padding:9px;min-height:88px}
+#xiuxian-player-profile .xpp-weapon-art{position:relative;height:66px;min-width:0;background:radial-gradient(ellipse,#b49b6330,transparent 72%)}
+#xiuxian-player-profile .xpp-weapon-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#xiuxian-player-profile .xpp-weapon-info{display:grid;gap:5px;min-width:0}
+#xiuxian-player-profile .xpp-weapon-info>span{font-size:10px;color:#ad9a74}
+#xiuxian-player-profile .xpp-weapon-info>strong{font-size:clamp(13px,1.8vw,16px);color:#f3dfb4;line-height:1.3;overflow-wrap:anywhere}
+#xiuxian-player-profile .xpp-weapon-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+#xiuxian-player-profile .xpp-weapon-meta b{font-size:11px;color:#d8bf89}
+#xiuxian-player-profile .xpp-weapon-stars{font-size:11px;color:#e5c16c}
+#xiuxian-player-profile .xpp-weapon-empty{justify-content:center;text-align:center;min-height:88px}
+#xiuxian-player-profile .xpp-equipment-loading{grid-column:1/-1;padding:12px;margin:0}
+@media(max-width:420px){#xiuxian-player-profile .xpp-weapon-section .xpp-equipment{grid-template-columns:1fr}#xiuxian-player-profile .xpp-hero{padding-inline:5px}}

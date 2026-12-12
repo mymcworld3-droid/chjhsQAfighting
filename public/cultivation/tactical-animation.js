@@ -12,7 +12,8 @@
   const moveFor=id=>manuals()?.BY_SKILL?.[id]?.moveId||id;
   const heavyMoves=new Set(['rock-fist','rock-quake','rock-break','dragon-guard','tiger-step','tiger-throw','wind-thousand','sky-sever']);
   const hitTime={'wind-slash':.40,'wind-step':.32,'wind-thousand':.45,'flight-summon':.45,
-    'sky-cloud':.25,'sky-sever':.46,'rock-fist':.46,'rock-quake':.32,'rock-break':.40,'tiger-step':.32,'vine-command':.48,'vine-root':.42,'vine-flank':.32};
+    'qingyun-cut-cloud':.40,'qingyun-return-wind':.42,'qingyun-open-sky':.48,'sky-cloud':.25,'sky-sever':.46,'rock-fist':.46,'rock-quake':.32,'rock-break':.40,'tiger-step':.32,'vine-command':.48,'vine-root':.42,'vine-flank':.32};
+  const founderDuration={'qingyun-cut-cloud':620,'qingyun-return-wind':760,'qingyun-open-sky':1250};
   const vineDuration={'vine-command':560,'vine-root':460,'vine-flank':360};
   const quickSwordCast=move=>move==='sky-cloud'||move==='sky-sever';
   const throwProgress=(scene,p)=>clamp((p-.25)/(scene.impactStart-.25));
@@ -57,6 +58,7 @@
       if(['dash','rush','push'].includes(scene.style))return 300;
       return Math.min(800,180+Math.max(...scene.moves.map(m=>m.path.length-1))*105);
     }
+    if(scene.kind==='cast'&&founderDuration[scene.skill])return founderDuration[scene.skill];
     if(scene.kind==='cast'&&vineDuration[scene.skill])return vineDuration[scene.skill];
     if(scene.kind==='cast'&&scene.style==='wild-charge')return 260;
     if(scene.kind==='cast'&&scene.style==='wild-charge-wall')return 300;
@@ -176,10 +178,34 @@
       if(!hits.size)continue;
       const separateHits=strikeImpacts.some(beat=>beat.length),move=moveFor(cast.skill);
       Object.assign(cast,{parallelImpact:true,impactStart:cast.impactStart??hitTime[move]??(cast.skill==='peak-sword-rain'?.65:.4),
-        numbers,reflections,after:scenes[j-1].after,duration:cast.throwImpact?cast.duration:flyingSwordPose(cast,0)?swordFlightDuration(cast):quickSwordCast(move)?500:cast.skill==='wild-echo'?340:cast.skill==='wild-shock'?460:cast.skill==='wild-charge-wall'?360:vineDuration[cast.skill]|| (separateHits?740:600),
+        numbers,reflections,after:scenes[j-1].after,duration:cast.throwImpact?cast.duration:flyingSwordPose(cast,0)?swordFlightDuration(cast):quickSwordCast(move)?500:cast.skill==='wild-echo'?340:cast.skill==='wild-shock'?460:cast.skill==='wild-charge-wall'?360:founderDuration[cast.skill]||vineDuration[cast.skill]|| (separateHits?740:600),
         ...(separateHits?{strikeImpacts}:{})});
       scenes.splice(i+1,j-i-1);
     }
+  }
+  // Keep the retreat event's authoritative path, but play it during its cast.
+  // An obstructed or lethal retreat has no committed dash and must not move.
+  function combineFounderRetreat(scenes){
+    for(let i=0;i<scenes.length-1;i++){
+      const cast=scenes[i],step=scenes[i+1];
+      if(cast.kind!=='cast'||cast.skill!=='qingyun-return-wind'||cast.weaponTimeline||
+        step.kind!=='move'||step.style!=='dash'||step.actor!==cast.actor||
+        step.eventRevision!==cast.eventRevision||step.moves.length!==1||
+        (step.visualSkill&&step.visualSkill!==cast.skill))continue;
+      const move=step.moves[0],actor=cast.before.find(a=>a.uid===cast.actor),path=move.path;
+      if(move.uid!==cast.actor||!actor||path?.length!==2||
+        path[0].x!==actor.x||path[0].y!==actor.y||
+        Math.abs(path[1].x-path[0].x)+Math.abs(path[1].y-path[0].y)!==1)continue;
+      const target=cast.target||cast.cells?.[0];
+      if(target&&(path[1].x-path[0].x)*(target.x-actor.x)+(path[1].y-path[0].y)*(target.y-actor.y)>=0)continue;
+      cast.moves=[...cast.moves,{...move,path:path.map(p=>({...p})),timing:'founder-retreat'}];
+      cast.after=step.after;
+      scenes.splice(i+1,1);
+    }
+  }
+  function founderRetreatProgress(scene,p){
+    const impact=scene.impactStart??.42,start=impact*.40,end=Math.min(.90,impact+.22);
+    return smooth(clamp((p-start)/Math.max(.001,end-start)));
   }
   function combineManualThrow(scenes){
     for(let i=0;i<scenes.length-1;i++){
@@ -279,6 +305,7 @@
     combineChainAdvance(scenes);
     combineManualThrow(scenes);
     combineManualImpact(scenes);
+    combineFounderRetreat(scenes);
     if(previous.status!=='finished'&&next.status==='finished'&&!(next.objective?.stage5Rescue&&next.objective.type==='escape'&&next.objective.completed&&next.winner==='player')){
       const me=next.actors.find(a=>a.uid===uid),won=next.winner!=null&&(me?.team===next.winner||uid===next.winner),draw=next.winner==='draw';
       const scene={kind:'finish',style:won?'victory':draw?'draw':'defeat',actor:uid,label:draw?'平分秋色':won?next.mode==='pve'?'此關已破':'克敵制勝':'整裝再戰',before:copy(next.actors),after:copy(next.actors),moves:[],numbers:[]};
@@ -560,12 +587,12 @@
       a.opacity=1;a.lift=0;a.scaleX=1;a.scaleY=1;a.flash=0;
       const move=(scene.moves||[]).find(m=>m.uid===a.uid);
       if(move){
-        const advance=move.timing==='chain-advance',throwing=move.timing==='manual-throw';
+        const advance=move.timing==='chain-advance',throwing=move.timing==='manual-throw',retreat=move.timing==='founder-retreat';
         const route=move.path,style=advance?'dash':throwing?'throw':scene.parallelImpact?'push':scene.style;
-        const moveProgress=advance?p:throwing?throwProgress(scene,p):scene.parallelImpact?impact:p;
+        const moveProgress=retreat?founderRetreatProgress(scene,p):advance?p:throwing?throwProgress(scene,p):scene.parallelImpact?impact:p;
         const teleport=style==='teleport',fast=['dash','rush','push'].includes(style);
         const flowingPush=!advance&&scene.style==='fist-chain'&&scene.parallelImpact;
-        const t=(advance||flowingPush?moveProgress:fast?1-(1-moveProgress)**3:smooth(moveProgress))*(route.length-1),i=Math.min(route.length-2,Math.floor(t)),f=t-i;
+        const t=(retreat||advance||flowingPush?moveProgress:fast?1-(1-moveProgress)**3:smooth(moveProgress))*(route.length-1),i=Math.min(route.length-2,Math.floor(t)),f=t-i;
         const from=route[i],to=route[i+1];
         if(teleport){Object.assign(a,p<.5?route[0]:route.at(-1));a.opacity=Math.abs(2*p-1);if(a.bot)a.scaleX=.55+.45*a.opacity;}
         else{a.x=from.x+(to.x-from.x)*f;a.y=from.y+(to.y-from.y)*f;}
@@ -627,5 +654,5 @@
     }
     return actors;
   }
-  return Object.freeze({plan,sample,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,preserveSwordFrame,preserveRealtimeFrames,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,visualUids,actorTrackPose,visibleActor,pendingHealth,realtimeHitFlash,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
+  return Object.freeze({plan,sample,founderRetreatProgress,impactPulse,crossCutImpact,strikeTime,throwProgress,flyingSwordPose,CHAIN_BEAT_MS,chainPace,chainBeatProgress,paceScene,paceScenes,preserveSwordFrame,preserveRealtimeFrames,playbackProgress,pacedContact,motionUids,sceneMotionPose,motionTrackPose,visualUids,actorTrackPose,visibleActor,pendingHealth,realtimeHitFlash,scheduleRealtimeScenes,chainMotionTracks,chainMotionPose});
 });

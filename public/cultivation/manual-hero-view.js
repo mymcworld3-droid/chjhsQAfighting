@@ -7,7 +7,7 @@ import {manualVisualState,manualSkillVisualState,renderManualVisualMilestones} f
 import {manualAnticipation} from './manual-anticipation.js';
 import {renderManualSkillDetail} from './manual-skill-detail-view.js?v=20261125-stone-price-art-v1';
 
-export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt, label, totalExpForLevel, selectedSkillId=null, descriptionWithDamage=()=>'', moveIdOf=()=>null, equipped=[], attack=200 }) {
+export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt, label, totalExpForLevel, selectedSkillId=null, descriptionWithDamage=()=>'', moveIdOf=()=>null, equipped=[], attack=200, skinMarkup=()=>'' }) {
   const weaponMode=Array.isArray(state?.weaponIds);
   const owned=weaponMode&&typeof globalThis.QAManuals?.sortedOwnedWeapons==='function'
     ?globalThis.QAManuals.sortedOwnedWeapons(state.library,state.weaponIds)
@@ -54,10 +54,10 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
     `${fmt(book.expInLevel)} / ${fmt(book.expToNext)} EXP`;
   const damageBonus=globalThis.QAManuals.skillDamageBonus(book.level)*100;
   const bonusText=Number(damageBonus.toFixed(2)).toLocaleString('zh-TW');
-  const cover=bookArt(book.id);
+  const cover=bookArt(book.id),skin=globalThis.QALaunchCelebration?.skinArt(book.id);
   const coverMarkup=weaponMode?
-    globalThis.QAWeaponPresentation.artMarkup(book,{className:'manual-hero-cover'}):
-    cover?`<img class="manual-hero-cover" src="${esc(cover)}" alt="${esc(book.name)}封面" decoding="async" fetchpriority="high">`:
+    globalThis.QAWeaponPresentation.artMarkup(book,{className:'manual-hero-cover',detail:true,appearance:true}):
+    cover?`<img class="manual-hero-cover" src="${esc(skin||cover)}" ${skin?`data-launch-fallback="${esc(cover)}"`:''} alt="${esc(book.name)}封面" decoding="async" fetchpriority="high">`:
     '<span class="manual-hero-cover-fallback" aria-hidden="true">卷</span>';
   const steps=book.skills.map((skill,index)=>{
     const unlocked=!!skill.unlocked;
@@ -127,7 +127,7 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
   const masteryMarkup=`<div class="manual-hero-details">
           <div class="manual-hero-title-row">
             <div><span class="manual-hero-eyebrow">${weaponMode?'正在查看的武器':'正在查看的功法'}</span>
-              <h3>${esc(book.name)}</h3></div>
+              <h3>${esc(book.name)}</h3>${book.firstForge?'<small>開服首鑄</small>':''}${book.realmReady===false?'<small>正式晉升化神後可裝備與修煉</small>':''}</div>
           </div>
           <div class="manual-hero-mastery" data-manual-mastery-stage="${visual.stage}">
             <div class="manual-hero-mastery-heading">
@@ -170,6 +170,7 @@ ${weaponMode?'':`<div class="manual-hero-actions">${action}
           <span class="manual-hero-art-caption manual-hero-tier-badge is-tier-${tierClass}">${esc(book.tierRealm||'煉氣')}${weaponMode?'武器':'功法'}</span>
         </div>
         ${carousel}
+        ${weaponMode?skinMarkup(book):''}
         ${weaponMode?`<div class="manual-hero-actions manual-hero-upgrade-primary" aria-label="目前武器升級">
           <span class="manual-hero-upgrade-level">Lv. ${fmt(book.level)}${upgrade?' → Lv. '+fmt(upgrade.targetLevel):maxed?' · 已達滿級':''}</span>
           ${action}

@@ -162,6 +162,18 @@
   function layout(seed,index,dungeonId=ID){
     // Internal room construction must support hidden saved rooms. Public entry
     // is checked separately by the authenticated server start endpoint.
+    // Festival layout is available only to the dedicated authenticated entry;
+    // it is deliberately absent from the ordinary catalog/drop ladder.
+    if(dungeonId==='ancestral-hall'){
+      if(![0,1,3].includes(index))throw Error('青雲祖庭難度無效');
+      const base=layout(seed,index,ID),width=9,height=9,definition=DIFFICULTIES[index];
+      const boss={...base.enemies.find(e=>e.weaponDungeonLord),x:4,y:1,name:'祖庭領主・守山'};
+      const spirit={...base.enemies.find(e=>e.name==='尖峰石靈'),x:3,y:4,name:'祖庭劍靈'};
+      return {...base,id:dungeonId,map:dungeonId,title:'青雲祖庭 · '+definition.name,width,height,
+        variant:'ancestral-hall',structure:'ancestral-court',layoutHash:'ancestral-hall:v2:'+index+':'+seed,
+        ground:Array(width*height).fill(STONE_TERRAIN),blocks:[[1,3],[7,3],[1,6],[7,6]].map(([x,y])=>({x,y,kind:'rock'})),
+        spawn:{x:4,y:7},enemies:[boss,spirit],weaponDungeon:{id:dungeonId,name:'青雲祖庭',difficulty:index,realm:definition.name,stage:definition.stage,totemDamageMultiplier:1}};
+    }
     const definition=selection({dungeonId,difficulty:index},{allowHidden:true});
     if(dungeonId===WILD_ID)return wildLayout(seed,index,definition);
     if(dungeonId===VINE_ID)return vineLayout(seed,index,definition);

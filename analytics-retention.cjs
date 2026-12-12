@@ -12,7 +12,7 @@ function queueAnalyticsCleanup(db, { now = Date.now(), logger = console } = {}) 
   gates.set(db, gate);
   gate.retryAt = now + HOUR; // Reserve before loading SQL, so simultaneous logins coalesce.
   const task = import('./cloudflare/d1/src/analytics-retention.mjs')
-    .then(({ cleanupStatements }) => db.gateway(cleanupStatements(now)))
+    .then(({ cleanupStatements }) => require('./d1-usage.cjs').withUsage('analytics-retention',()=>db.gateway(cleanupStatements(now))))
     .then(result => {
       // D1 reports actual affected rows. An empty indexed sweep needs no further
       // check for 12 hours; missing metadata conservatively keeps the hourly gate.

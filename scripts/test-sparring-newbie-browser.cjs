@@ -11,12 +11,12 @@ module.exports=async function({make,db,rooms,assert,path,output}){
   const x=await make('u1',{width:393,height:852}),y=await make('u2',{width:667,height:375});
   const roomStatus=uid=>rooms.perform(db,uid,{action:'status'});
   async function tile(v,x,y){
-    const point=await v.evaluate(({x,y})=>{const c=document.querySelector('#tactical-combat canvas'),r=c.getBoundingClientRect(),size=Math.min((r.width-20)/7,(r.height-24)/7);return {x:r.left+Math.round((r.width-size*7)/2)+(x+.5)*size,y:r.top+Math.round((r.height-size*7)/2)+(y+.5)*size};},{x,y});
-    // Map design-space coordinates through the actual scaled outer iframe,
-    // as the shared tactical browser cell helper does.
+    // Use measured iframe dimensions instead of the stage's nominal scale.
+    // Landscape/mobile can have different visual and layout viewport widths.
+    const point=await v.evaluate(({x,y})=>{const c=document.querySelector('#tactical-combat canvas'),r=c.getBoundingClientRect(),size=Math.min((r.width-20)/7,(r.height-24)/7);return {x:r.left+Math.round((r.width-size*7)/2)+(x+.5)*size,y:r.top+Math.round((r.height-size*7)/2)+(y+.5)*size,width:innerWidth,height:innerHeight};},{x,y});
     const frame=await v.page.locator('#game-frame').boundingBox();
-    const stage=await v.page.evaluate(()=>window.QAGameStage.getState());
-    await v.page.mouse.click(frame.x+point.x*stage.scale,frame.y+point.y*stage.scale);
+    assert.ok(frame&&point.width>0&&point.height>0);
+    await v.page.mouse.click(frame.x+point.x*frame.width/point.width,frame.y+point.y*frame.height/point.height);
   }
   try{
     for(const v of [x,y]){

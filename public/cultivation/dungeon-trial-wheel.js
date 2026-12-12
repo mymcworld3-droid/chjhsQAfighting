@@ -156,7 +156,7 @@ function renderDungeonModernWheel(wheel,{weaponIds,selectedWeaponSlot=-1,options
 
       const label=document.createElement('span');label.className='tc-rw-sector-label';
       placeActionStation(button,label,i,count,'outer');
-      renderWeaponStationLabel(button,label,entry,weaponIds[entry.slot],id=>globalThis.QAWeaponPresentation?.art(id)||bookArt(id));
+      renderWeaponStationLabel(button,label,entry,weaponIds[entry.slot],id=>globalThis.QAWeaponPresentation?.art(id,{appearance:true})||bookArt(id));
       button.append(label);
       button.title=i===0?'選擇移動對象':entry.name+(entry.value==='attack'?'：普通攻擊':'：選擇技能');
       button.setAttribute('aria-label',button.title);

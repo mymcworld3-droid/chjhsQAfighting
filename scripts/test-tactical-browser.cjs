@@ -758,8 +758,23 @@ async function main(){
     await view.locator('[data-sync]').click();
     await view.locator('[data-manual-xp-toast]').waitFor();
     await view.screenshot({path:path.join(output,'live-manual-exp-mobile.png')});
-    assert.match(await view.locator('[data-manual-xp-toast]').textContent(),/\+35 EXP/);
-    assert.equal(await view.locator('.tc-manual-xp-entry--sword').count(),1);
+    assert.match(await view.locator('[data-manual-xp-toast]').textContent(),/\+35 經驗值/);
+    assert.equal(await view.locator('[data-manual-xp-weapon="sword-wind"]').count(),1);
+    assert.equal(await view.locator('.tc-manual-xp-entry,.tc-manual-xp-progress').count(),0);
+    const xpAnchor=await view.locator('[data-manual-xp-weapon="sword-wind"]').evaluate(row=>{
+      const host=row.closest('[data-manual-xp-host]'),frame=host.getBoundingClientRect();
+      const station=document.querySelector('#tactical-combat [data-weapon-art-station="sword-wind"]');
+      if(!station)return {fallback:row.classList.contains('is-unanchored')};
+      const art=station.querySelector('.qa-wheel-weapon-art:not([hidden])');
+      const rect=art?.getBoundingClientRect(),anchor=rect?.width&&rect?.height?rect:station.getBoundingClientRect();
+      return {above:parseFloat(row.style.top)+frame.top<=anchor.top,center:parseFloat(row.style.left)+frame.left,expected:anchor.left+anchor.width/2,width:row.offsetWidth,frameLeft:frame.left,frameRight:frame.right};
+    });
+    if('fallback'in xpAnchor)assert.equal(xpAnchor.fallback,true);
+    else{
+      assert.equal(xpAnchor.above,true);
+      const expected=Math.max(xpAnchor.frameLeft+xpAnchor.width/2+4,Math.min(xpAnchor.frameRight-xpAnchor.width/2-4,xpAnchor.expected));
+      assert.ok(Math.abs(xpAnchor.center-expected)<2,'XP follows the earning weapon station');
+    }
     assert.equal(await view.locator('[data-manual-xp-host]').evaluate(node=>getComputedStyle(node).pointerEvents),'none');
     await view.evaluate(()=>{window.__firstManualXpToast=document.querySelector('[data-manual-xp-toast]');});
     await view.locator('[data-sync]').click();

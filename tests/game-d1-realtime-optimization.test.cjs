@@ -20,13 +20,13 @@ test('shared display cache coalesces, expires, invalidates and never caches fail
 test('D1 aggregate metrics separate physical gateway and logical feature counters, no private SQL or UID',async()=>{
   const before=Usage.snapshot().counters['gateway:all']?.calls||0;
   const gateway=Usage.wrapGateway(async()=>[{meta:{rows_read:4,rows_written:2}}]);
-  await Usage.withUsage('chat-test',async()=>{
+  await Usage.withUsage('alliance-chat',async()=>{
     Usage.logical('document-read','A','users/private-user-id');
     await gateway([{sql:'PRIVATE SQL',params:['private-user-id']}]);
   });
   const result=Usage.snapshot(),row=result.counters['gateway:all'];
   assert.equal(row.calls,before+1);assert.ok(row.rowsRead>=4&&row.rowsWritten>=2);
-  assert.ok(result.counters['feature:chat-test'].calls>=1);
+  assert.ok(result.counters['feature:alliance-chat'].calls>=1);assert.ok(result.counters['gateway-feature:alliance-chat'].rowsRead>=4);
   assert.doesNotMatch(JSON.stringify(result),/private-user-id|PRIVATE SQL/);
 });
 test('private event delivery is scoped to exact account and unsubscribe stops delivery',()=>{

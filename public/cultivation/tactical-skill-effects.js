@@ -12,7 +12,7 @@
   const rules=()=>typeof module==='object'&&module.exports
     ?require('./tactical-rules.js'):globalThis.QATactical;
   const moves=new Set([
-    'wind-slash','wind-step','wind-thousand','flight-summon','sky-cloud','sky-sever',
+    'wind-slash','wind-step','wind-thousand','flight-summon','sky-cloud','sky-sever','qingyun-return-wind',
     'rock-fist','rock-quake','rock-break','dragon-guard','dragon-roar','tiger-step','tiger-throw',
     'peak-sword-line','peak-sword-sweep','peak-sword-thrust','peak-sword-rain','wild-charge','wild-charge-wall','wild-shock','wild-echo','vine-command','vine-root','vine-flank'
   ]);
@@ -112,7 +112,158 @@
     }
     c.restore();return true;
   }
+  const founderSkills=new Set(['qingyun-cut-cloud','qingyun-return-wind','qingyun-open-sky']);
+  // A founder sword is a continuous ribbon of sword energy, not a collection
+  // of tile decorations. All attack endpoints come from the committed cast.
+  function drawFounder(c,scene,p,v,above){
+    if(scene.kind!=='cast'||!founderSkills.has(scene.skill))return false;
+    const size=v.cell,compact=scene.reducedMotion||scene.compactEffects;
+    const origin=scene.origin||scene.before?.find(a=>a.uid===scene.actor);
+    const cells=(scene.cells||[]).filter(z=>Number.isFinite(z.x)&&Number.isFinite(z.y));
+    if(!origin||!cells.length||!Number.isFinite(size)||size<=0)return true;
+    const at=z=>({x:v.ox+(z.x+.5)*size,y:v.oy+(z.y+.5)*size});
+    const a=at(origin),end=at(cells.reduce((best,z)=>Math.hypot(z.x-origin.x,z.y-origin.y)>Math.hypot(best.x-origin.x,best.y-origin.y)?z:best,cells[0]));
+    const len=Math.hypot(end.x-a.x,end.y-a.y);if(len<1)return true;
+    const u={x:(end.x-a.x)/len,y:(end.y-a.y)/len},n={x:-u.y,y:u.x},range=len/size+.42;
+    const pt=(x,y)=>({x:a.x+size*(u.x*x+n.x*y),y:a.y+size*(u.y*x+n.y*y)});
+    const ultimate=scene.skill==='qingyun-open-sky',retreat=scene.skill==='qingyun-return-wind';
+    const contact=Math.max(.1,Math.min(.85,scene.impactStart??.4)),travel=clamp((p-contact*.40)/(contact*.60)),charge=clamp(p/(contact*.55));
+    const b=clamp((p-contact)/(1-contact)),hit=p>=contact,fade=hit?(1-b)**1.4:1;
+    const peak=hit?fade:Math.sin(travel*Math.PI/2),tip=range*(1-(1-travel)**2);
+    const green='#58c6ac',jade='#c3ffdf',gold='#f7d68b',white='#ffffec',deep='#226b70';
+    const line=(pts,color,width,alpha)=>{if(pts.length<2||alpha<=0)return;c.globalAlpha=clamp(alpha);c.strokeStyle=color;c.lineWidth=Math.max(.8,size*width);c.beginPath();pts.forEach((z,i)=>i?c.lineTo(z.x,z.y):c.moveTo(z.x,z.y));c.stroke();};
+    const light=(z,r,alpha)=>{if(alpha<=0)return;const g=c.createRadialGradient(z.x,z.y,0,z.x,z.y,Math.max(1,size*r));g.addColorStop(0,white);g.addColorStop(.23,gold);g.addColorStop(.55,'#7ee8bd88');g.addColorStop(1,'#377d7500');c.globalAlpha=clamp(alpha);c.fillStyle=g;c.beginPath();c.arc(z.x,z.y,Math.max(1,size*r),0,Math.PI*2);c.fill();};
+    const arc=(z,r,aspect,angle,alpha,ink=gold,width=.025)=>{if(alpha<=0)return;c.globalAlpha=clamp(alpha);c.strokeStyle=ink;c.lineWidth=Math.max(.8,size*width);c.beginPath();c.ellipse(z.x,z.y,size*r,size*r*aspect,angle,0,Math.PI*2);c.stroke();};
+    const blade=(start,finish,width,alpha,curve=0)=>{
+      if(finish-start<.015||alpha<=0)return;const A=pt(start,0),B=pt(finish,0),mid=(start+finish)/2;
+      const g=c.createLinearGradient(A.x,A.y,B.x,B.y);
+      g.addColorStop(0,'#226b7000');g.addColorStop(.20,deep);g.addColorStop(.58,green);g.addColorStop(.86,gold);g.addColorStop(1,white);
+      const C=pt(mid,width+curve),D=pt(mid,-width+curve);
+      c.globalAlpha=clamp(alpha);c.fillStyle=g;c.beginPath();c.moveTo(A.x,A.y);c.quadraticCurveTo(C.x,C.y,B.x,B.y);c.quadraticCurveTo(D.x,D.y,A.x,A.y);c.closePath();c.fill();
+      c.globalAlpha=clamp(alpha*.95);c.strokeStyle=white;c.lineWidth=Math.max(1,size*.033);c.beginPath();c.moveTo(A.x,A.y);c.quadraticCurveTo(C.x,C.y,B.x,B.y);c.stroke();
+    };
+    const weave=(length,alpha,width,twists)=>{
+      const count=compact?12:28;
+      for(let j=0;j<(compact?2:5);j++){
+        const pts=[];for(let i=0;i<=count;i++){const k=i/count,env=Math.sin(Math.PI*k);pts.push(pt(length*k,Math.sin(k*Math.PI*twists-p*10+j*1.25)*width*env));}
+        line(pts,j%3===0?gold:j%3===1?white:jade,j===0?.033:.019,alpha*(j===0?.92:.50));
+      }
+    };
+    // Ceremonial sword formation is anchored to the caster. This is a
+    // cosmetic aura outside the damage lane, never an additional strike.
+    const angle=Math.atan2(u.y,u.x),anticipation=hit?0:Math.sin(Math.PI*clamp(p/contact));
+    const sigil=hit?fade*.45:Math.min(1,charge)*(.7+.3*anticipation);
+    const retreatMove=retreat&&scene.moves?.find(m=>m.uid===scene.actor&&m.timing==='founder-retreat');
+    const retreatQ=retreatMove?animation().founderRetreatProgress(scene,p):0;
+    const landing=retreatMove?at(retreatMove.path.at(-1)):a;
+    const caster={x:a.x+(landing.x-a.x)*retreatQ,y:a.y+(landing.y-a.y)*retreatQ};
+    c.save();try{
+      c.lineCap='round';
+      if(ultimate||!above){
+        const radius=ultimate?1.05:.61;
+        if(!above){
+          light(caster,radius*1.45,sigil*.48);
+          for(let j=0;j<(ultimate?3:2);j++)arc(caster,radius*(.55+j*.24),.58,angle*.1,sigil*(.85-j*.14),j===1?jade:gold,j===0?.065:.028);
+          const count=compact?8:16;
+          for(let i=0;i<count;i++){
+            const th=i*Math.PI*2/count+p*.65,r=radius*size;
+            const a1={x:caster.x+Math.cos(th)*r*.76,y:caster.y+Math.sin(th)*r*.44};
+            const a2={x:caster.x+Math.cos(th)*r*.92,y:caster.y+Math.sin(th)*r*.53};
+            line([a1,a2],i%2?jade:gold,.035,sigil*.84);
+          }
+        }else if(!hit){
+          // Five suspended sword phantoms fold into one great blade.
+          for(let j=-(compact?1:2);j<=(compact?1:2);j++){
+            const th=angle+j*.32*(1-travel),d={x:Math.cos(th),y:Math.sin(th)},side={x:-d.y,y:d.x};
+            const reach=size*(1.0+anticipation*.8),spread=size*j*.37*(1-travel);
+            const base={x:caster.x-d.x*size*.55+side.x*spread,y:caster.y-d.y*size*.55+side.y*spread-size*.25};
+            const tip={x:base.x+d.x*reach,y:base.y+d.y*reach},mid={x:base.x+d.x*reach*.78,y:base.y+d.y*reach*.78};
+            c.globalAlpha=sigil*(j===0?.78:.40);c.fillStyle=j%2?jade:gold;c.strokeStyle=white;c.lineWidth=Math.max(1,size*.018);
+            c.beginPath();c.moveTo(base.x-side.x*size*.065,base.y-side.y*size*.065);
+            c.lineTo(mid.x-side.x*size*.11,mid.y-side.y*size*.11);c.lineTo(tip.x,tip.y);
+            c.lineTo(mid.x+side.x*size*.11,mid.y+side.y*size*.11);c.lineTo(base.x+side.x*size*.065,base.y+side.y*size*.065);c.closePath();c.fill();c.stroke();
+          }
+        }
+      }
+      if(above&&retreatMove&&retreatQ>0&&p<1){
+        const tailAlpha=(1-clamp((p-.65)/.35))*.92;
+        // A wake grows behind the moving caster at the same sampler position.
+        for(let j=0;j<(compact?3:7);j++){
+          const sign=j%2?-1:1,pts=[];
+          for(let i=0;i<=16;i++){
+            const k=i/16,xx=a.x+(caster.x-a.x)*k,yy=a.y+(caster.y-a.y)*k;
+            const wave=Math.sin(k*Math.PI)*Math.sin(k*7-p*10+j)*size*.19;
+            pts.push({x:xx+n.x*(wave+sign*size*.07),y:yy+n.y*(wave+sign*size*.07)-size*.10*(1-k)});
+          }
+          line(pts,j===0?white:j%2?gold:jade,j===0?.065:.026,tailAlpha*(j===0?1:.65));
+        }
+        arc(caster,.24+retreatQ*.19,.55,angle,tailAlpha*.75,jade,.045);
+        light(caster,.42,tailAlpha*.43);
+      }
+    }finally{c.restore();}
+    c.save();
+    try{
+      c.lineCap='round';c.lineJoin='round';
+      // Only the board clips the artwork. The committed cells determine
+      // direction and reach, not the width of cosmetic sword pressure.
+      c.beginPath();c.rect(v.ox,v.oy,v.width*size,v.height*size);c.clip();
+      if(!above){
+        if(!hit){light(a,ultimate?1.05:.65,charge*.65);for(let i=0;i<(compact?2:4);i++)arc(a,.20+(1-charge)*(.65+i*.12),.60,Math.atan2(u.y,u.x)+p*3,charge*.7,i%2?jade:gold);}
+        if(tip>.01){
+          blade(0,tip,ultimate?3.10:retreat?1.95:1.65,peak*.26);
+          blade(0,tip,ultimate?2.05:retreat?1.30:1.15,peak*.55);
+          blade(0,tip,ultimate?.95:retreat?.65:.53,peak*.78);
+          weave(tip,peak*.58,ultimate?1.20:.68,ultimate?4:2.5);
+        }
+        if(hit){blade(0,range,ultimate?2.50:1.45,fade*.28);blade(0,range,ultimate?.72:.40,fade*.48);
+          arc(end,.20+b*(ultimate?1.65:1.05),.7,Math.atan2(u.y,u.x),fade*.65,gold,.055);}
+      }else{
+        if(!hit&&charge>0){const gather=1-charge;for(let j=0;j<(compact?3:8);j++){
+          const angle=j*2.39996+p*8,r=(.18+gather*.8)*size;
+          const z={x:a.x+Math.cos(angle)*r,y:a.y+Math.sin(angle)*r};line([z,{x:a.x+(z.x-a.x)*.36,y:a.y+(z.y-a.y)*.36}],j%2?jade:gold,.025,charge*.78);
+        }}
+        if(tip>.01){
+          if(ultimate){
+            // A radiant straight greatsword emerges from the entire lane,
+            // then dissolves into streaming gold-jade light.
+            blade(0,tip,1.22,peak);blade(0,tip,.64,peak*.94);blade(0,tip,.23,peak);
+            const tipPt=pt(tip,0),back=Math.max(0,tip-3.45),shoulder=Math.max(back,tip-.68);
+            const shape=[pt(back,-.18),pt(shoulder,-.38),tipPt,pt(shoulder,.38),pt(back,.18)];
+            c.globalAlpha=peak*.92;c.fillStyle=jade;c.strokeStyle=gold;c.lineWidth=Math.max(1,size*.035);c.beginPath();shape.forEach((z,i)=>i?c.lineTo(z.x,z.y):c.moveTo(z.x,z.y));c.closePath();c.fill();c.stroke();
+            line([pt(back,0),tipPt],white,.056,peak);
+            line([pt(back,-.34),pt(back,.34)],gold,.06,peak);
+            weave(tip,peak,.64,5);
+            // Faint, broad cloud blades flank the bright straight damage axis.
+            blade(0,tip,1.45,peak*.32,1.02);blade(0,tip,1.45,peak*.32,-1.02);
+            for(let j=0;j<(compact?3:9);j++){const k=(j+.5)/(compact?3:9),x=tip*k,side=j%2?1:-1;line([pt(Math.max(0,x-.75),side*.36),pt(x,side*.12)],j%3?jade:gold,.036,peak*.85);}
+          }else{
+            const head=pt(tip,0),w=(retreat?.60:.54)*(.65+.35*travel),forward=pt(tip+.12,0),left=pt(Math.max(0,tip-.40),-w),right=pt(Math.max(0,tip-.40),w),inside=pt(Math.max(0,tip-.32),0);
+            c.globalAlpha=peak;c.fillStyle=retreat?jade:gold;c.strokeStyle=white;c.lineWidth=Math.max(1,size*.035);
+            c.beginPath();c.moveTo(left.x,left.y);c.quadraticCurveTo(forward.x,forward.y,right.x,right.y);c.quadraticCurveTo(inside.x,inside.y,left.x,left.y);c.fill();c.stroke();
+            blade(Math.max(0,tip-(retreat?2.4:1.8)),tip,.78,peak);
+            if(retreat){blade(Math.max(0,tip-2.1),tip,.85,peak*.44,.86);blade(Math.max(0,tip-2.1),tip,.85,peak*.44,-.86);}
+            weave(tip,peak*.92,retreat?.40:.28,retreat?4:3);
+            if(retreat){for(let j=0;j<3;j++){const z=pt(Math.max(0,tip-j*.48),0);arc(z,.26+j*.09,.48,Math.atan2(u.y,u.x)+Math.PI/2,peak*(.55-j*.10),jade,.024);}}
+            light(head,.31,peak*.46);
+          }
+        }
+        if(hit){
+          // Burst at the actual end and confirmed damaged targets; bounded.
+          const contacts=(scene.numbers||[]).map(h=>scene.before?.find(x=>x.uid===h.uid)).filter(Boolean);
+          const impactPoints=[end,...contacts.map(at)].slice(0,6),seen=new Set();
+          for(const z of impactPoints){const key=Math.round(z.x)+','+Math.round(z.y);if(seen.has(key))continue;seen.add(key);
+            light(z,(ultimate?1.55:1.05)+b*.68,fade*.82);
+            arc(z,.16+b*(ultimate?1.35:.82),.70,0,fade*.86,gold,.045);
+            for(let j=0;j<(compact?5:18);j++){const angle=j*2.39996,rr=size*(.12+b*((ultimate?.88:.60)+(j%4)*.19));const tail={x:z.x+Math.cos(angle)*rr*.48,y:z.y+Math.sin(angle)*rr*.48},head={x:z.x+Math.cos(angle)*rr,y:z.y+Math.sin(angle)*rr};line([tail,head],j%3?jade:gold,.023,fade*.9);}
+          }
+        }
+      }
+    }finally{c.restore();}
+    // The synchronized retreat wake is already rendered at the sampled caster position.
+    return true;
+  }
   function draw(ctx,scene,progress,view,above){
+    if(drawFounder(ctx,scene,progress,view,above))return true;
     if(drawVine(ctx,scene,progress,view,above))return true;
     const bows=typeof module==='object'&&module.exports?require('./bow-weapon-effects.js'):globalThis.QABowEffects;
     if(bows?.draw(ctx,scene,progress,view,above))return true;
@@ -127,7 +278,7 @@
   }
   function drawLegacy(ctx,scene,progress,view,above){
     const move=moveFor(scene.skill);
-    if(!move||scene.kind!=='cast')return false;
+    if(!move||move==='qingyun-return-wind'||scene.kind!=='cast')return false;
     const p=clamp(progress),beat=pulse(p),{cell:size,ox,oy,width,height}=view;
     const c=ctx,center=pos=>({x:ox+(pos.x+.5)*size,y:oy+(pos.y+.5)*size});
     const origin=scene.origin||scene.before?.find(a=>a.uid===scene.actor)||{x:0,y:0};
@@ -538,7 +689,7 @@
     if(!move||!['dash','throw'].includes(scene.style))return false;
     const p=clamp(progress),beat=pulse(p),{cell:size,ox,oy,width,height}=view,c=ctx;
     const center=pos=>({x:ox+(pos.x+.5)*size,y:oy+(pos.y+.5)*size});
-    const sword=move==='wind-step'||move==='peak-sword-thrust',color=sword?'#a5f6da':'#ffc77b';
+    const sword=move==='wind-step'||move==='peak-sword-thrust'||move==='qingyun-return-wind',color=sword?'#a5f6da':'#ffc77b';
     c.save();c.beginPath();c.rect(ox,Math.max(0,oy-size*.35),size*width,size*(height+.35));c.clip();
     c.strokeStyle=color;c.lineCap='round';c.lineJoin='round';c.shadowColor=color;c.shadowBlur=size*.16;
     for(const motion of scene.moves||[]){

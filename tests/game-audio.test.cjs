@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createAudioManager, SOUNDS } = require('../public/game-audio.js');
 
-function runtime({ saved, remote = {}, supported = true, failed = false, holdDecode = false } = {}) {
+function runtime({ saved, remote = {}, supported = true, failed = false, holdDecode = false, initialPhase } = {}) {
   let time = 1000, serial = 0;
   const timers = new Map(), contexts = [], sources = [], requests = [], decodes = [], waiting = [];
   const events = target => ({
@@ -18,6 +18,7 @@ function runtime({ saved, remote = {}, supported = true, failed = false, holdDec
     document: { ...events('document'), hidden: false, readyState: 'complete', getElementById: () => null },
     localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) },
     getCurrentUserData: () => ({ gameSettings: remote }),
+    getGameEntryMusicPhase: () => initialPhase,
     setTimeout(fn, ms) { const id = ++serial; timers.set(id, { fn, at: time + ms }); return id; },
     clearTimeout(id) { timers.delete(id); },
     async fetch(url) { requests.push(url); if (failed) throw new Error('offline'); return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }; }
@@ -35,9 +36,11 @@ function runtime({ saved, remote = {}, supported = true, failed = false, holdDec
       return holdDecode ? new Promise(resolve => waiting.push(() => resolve({ duration: 2 }))) : Promise.resolve({ duration: 2 });
     }
     createBufferSource() {
-      const source = { playbackRate: { value: 1 }, connect() {}, disconnect() {}, endTimer: null,
-        start(at, _offset, length) {
-          this.startAt = at; this.naturalEnd = at + length / this.playbackRate.value;
+      const source = { playbackRate: { value: 1 }, connect(output) { this.output = output; }, disconnect() {}, endTimer: null,
+        start(at = time / 1000, _offset, length) {
+          this.startAt = at;
+          if (this.loop) return;
+          this.naturalEnd = at + length / this.playbackRate.value;
           this.endTimer = env.setTimeout(() => { this.ended = true; this.onended?.(); }, (this.naturalEnd - time / 1000) * 1000);
         },
         stop(at = time / 1000) {
@@ -68,18 +71,18 @@ function runtime({ saved, remote = {}, supported = true, failed = false, holdDec
   };
 }
 
-test('login downloads no MP3; player-ready prefetches only four common cues', async () => {
+test('page startup downloads only music; player-ready prefetches four common cues', async () => {
   const r = runtime(); r.manager.install(); await r.settle();
   r.emitEvent('document','pointerdown',{isTrusted:true,button:0});
   r.emitEvent('document','keydown',{isTrusted:true,key:'Enter',repeat:false});
   await r.settle();
   assert.equal(r.contexts.length,0,'login gestures cannot start the audio context');
-  assert.equal(r.requests.length,0,'login gestures do not preload sounds');
+  assert.deepEqual(r.requests, ['assets/audio/title-bgm.mp3']);
   r.emit('window','xiuxian:user-data-ready');await r.settle();
   await r.manager.preload();
-  assert.equal(r.contexts.length,0);assert.equal(r.requests.length,4);
+  assert.equal(r.contexts.length,0);
   assert.deepEqual(r.requests.slice().sort(),['ui-click','cloud-whoosh',
-    'answer-correct','answer-wrong'].map(id=>'assets/audio/'+id+'.mp3').sort());
+    'answer-correct','answer-wrong','title-bgm'].map(id=>'assets/audio/'+id+'.mp3').sort());
   assert.equal(r.manager.play('grand-reveal'), false);
   await r.advance(5000); assert.equal(r.sources.length, 0);
   await r.ready(); assert.equal(r.sources.length, 0, 'unlock cannot replay earlier requests');
@@ -192,4 +195,87 @@ test('programmatic clicks do not produce sounds and disposal releases the sole c
   r.manager.play('reward-chime'); await r.advance(30); r.manager.dispose(); await r.settle();
   assert.equal(r.manager.diagnostics().voices, 0); assert.equal(r.contexts[0].state, 'closed');
   assert.equal(r.manager.play('grand-reveal'), false);
+});
+
+test('the same music loop ducks during startup and returns to normal in game', async () => {
+  const r = runtime();
+  r.manager.install();
+  r.manager.setMusicPhase('title');
+  await r.settle();
+  assert.equal(r.sources.length, 0, 'no playback before a trusted gesture');
+  r.emitEvent('document', 'pointerdown', { isTrusted: true, button: 0 });
+  await r.settle();
+  const [music] = r.sources.filter(source => source.loop);
+  assert.ok(music, 'music starts before player data completes');
+  const normalGain = music.output.gain.value;
+  r.emit('window', 'xiuxian:user-data-ready');
+  await r.settle();
+  assert.equal(r.manager.diagnostics().titleReveal, true);
+
+  r.manager.setMusicPhase('loading');
+  assert.equal(music.output.gain.value, normalGain * .25);
+  r.manager.playTitleCloud();
+  await r.settle();
+  assert.equal(r.manager.diagnostics().titleCloud, true);
+  r.manager.stopTitleCloud(.18);
+  await r.advance(250);
+  assert.equal(r.manager.diagnostics().titleCloud, false);
+  assert.equal(music.output.gain.value, normalGain * .25);
+
+  r.manager.setMusicPhase('game');
+  r.manager.transition();
+  assert.equal(music.output.gain.value, normalGain);
+  assert.deepEqual(r.sources.filter(source => source.loop), [music]);
+  assert.equal(music.stopAt, undefined);
+  assert.equal(r.requests.filter(url => url.endsWith('/title-bgm.mp3')).length, 1);
+  assert.equal(r.manager.play('answer-correct'), true);
+  await r.advance(30);
+  assert.equal(r.manager.diagnostics().active, 'answer-correct');
+  r.manager.setMusicPhase('idle');
+  assert.equal(r.manager.diagnostics().musicPlaying, false);
+  assert.ok(music.stopAt);
+});
+test('hidden or muted title can resume music without replaying its reveal or downloading again', async () => {
+  const r = runtime();
+  r.manager.install();
+  r.manager.setMusicPhase('title');
+  r.emit('window', 'xiuxian:user-data-ready');
+  await r.ready();
+  assert.equal(r.manager.diagnostics().musicPlaying, true);
+  assert.equal(r.manager.diagnostics().titleReveal, true);
+  r.env.document.hidden = true;
+  r.emit('document', 'visibilitychange');
+  await r.settle();
+  assert.equal(r.manager.diagnostics().musicPlaying, false);
+  assert.equal(r.manager.diagnostics().titleReveal, false);
+  r.env.document.hidden = false;
+  await r.manager.unlock();
+  await r.settle();
+  assert.equal(r.manager.diagnostics().musicPlaying, true);
+  assert.equal(r.manager.diagnostics().titleReveal, false);
+  r.manager.setPreferences({ enabled: false });
+  assert.equal(r.manager.diagnostics().musicPlaying, false);
+  r.manager.setMusicPhase('idle');
+  r.manager.setPreferences({ enabled: true });
+  await r.ready();
+  assert.equal(r.manager.diagnostics().musicPlaying, false);
+  assert.equal(r.requests.filter(url => url.endsWith('/title-bgm.mp3')).length, 1);
+});
+test('late audio startup uses the current loading gain and logout cancels a pending loop', async () => {
+  const r = runtime({ initialPhase: 'loading', holdDecode: true });
+  r.manager.install();
+  assert.equal(r.manager.diagnostics().musicPhase, 'loading');
+  r.emitEvent('document', 'click', { isTrusted: true, target: {} });
+  await r.settle();
+  r.manager.setMusicPhase('idle');
+  await r.decode();
+  assert.equal(r.manager.diagnostics().musicPlaying, false);
+  assert.equal(r.sources.length, 0);
+  r.manager.setMusicPhase('loading');
+  await r.settle();
+  assert.equal(r.sources[0].output.gain.value, .62 * .25);
+});
+test('a slow cloud decode cannot start a sound after the curtain has already been removed',async()=>{
+ const r=runtime({holdDecode:true});await r.manager.unlock();r.manager.playTitleCloud();r.manager.stopTitleCloud();await r.decode();
+ assert.equal(r.manager.diagnostics().titleCloud,false);
 });

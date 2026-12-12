@@ -4,7 +4,7 @@ const W=require('./public/cultivation/weapon-dungeon-rules.js');
 const M=require('./public/cultivation/manual-rules.js');
 const DAY=86400000,day=ms=>new Date(ms+28800000).toISOString().slice(0,10);
 const RES=['gold','cultivation','materials','tickets','fragments','artifacts','weapons'];
-const SOURCES=['trial','weaponDungeon','duel','dungeon','raid','quest','meditation','meditationCoop','dismantle','answer','enlightenment','weaponEntry','weaponRefill','vocabulary','questionCompensation','legacyDuel'];
+const SOURCES=['trial','weaponDungeon','duel','dungeon','raid','quest','meditation','meditationCoop','dismantle','answer','enlightenment','weaponEntry','weaponRefill','vocabulary','questionCompensation','legacyDuel','launchCelebration'];
 const n=v=>Number.isSafeInteger(v)&&v>=0?v:0;
 // Legacy duels can settle half-point cultivation; other resources remain integers.
 const validAmount=(resource,v)=>resource==='cultivation'?Number.isFinite(v)&&Number.isSafeInteger(v*2):Number.isSafeInteger(v);

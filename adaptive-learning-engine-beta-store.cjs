@@ -194,6 +194,14 @@ async function purgeOwnerBatch(db,owner,{pageSize=50}={}){
     removed+=count;
     if(count===pageSize)complete=false;
   }
+  // The new operational projection belongs to the same private Beta lifecycle.
+  // The indexed owner predicate and explicit marker avoid touching unrelated answers.
+  const evidenceCount=await db.runTransaction(async tx=>{
+    const snap=await tx.get(db.collection('playerAnalyticsEvents').where('uid','==',owner).where('learning.betaEvidence','==',true).limit(pageSize));
+    for(const row of snap.docs){if(row.data()?.uid!==owner||row.data()?.learning?.betaEvidence!==true)fail(403,'Cleanup owner mismatch');tx.delete(row.ref);}
+    return snap.docs.length;
+  });
+  removed+=evidenceCount;if(evidenceCount===pageSize)complete=false;
   if(complete)await db.runTransaction(async tx=>{
     const mark=await tx.get(fence);
     if(!mark.exists||mark.data()?.blocked!==true)fail(409,'Missing deletion fence');

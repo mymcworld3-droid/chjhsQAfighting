@@ -31,6 +31,9 @@
     'ui-click','cloud-whoosh','answer-correct','answer-wrong'
   ]);
   const SETTINGS_KEY = 'qa-game-sfx-v1';
+  const MUSIC_ID = 'title-bgm';
+  const MUSIC_GAIN = .62;
+  const LOADING_MUSIC_GAIN = MUSIC_GAIN * .25;
   const FRESH_MS = 200;
   const FADE_SECONDS = .018;
   const clamp = (value, min, max, fallback) => Number.isFinite(Number(value))
@@ -47,6 +50,134 @@
     let context = null, master = null, compressor = null, unlocked = false;
     let current = null, fading = null, pending = null, flushTimer = null, epoch = 0;
     let installed = false, disposed = false, localPreference = false;
+    // Scene cues and music have their own gains on the shared master.
+    let musicPhase = 'idle', musicVoice = null, musicPending = false;
+    let titleReady = false, titleRevealed = false, titleEpoch = 0, cloudEpoch = 0;
+    let titleReveal = null, titleCloud = null, revealPending = false;
+    const sceneIds = ['title-reveal', 'title-cloud'];
+
+    function stopSceneVoice(voice, fade = 0) {
+      if (!voice) return;
+      try {
+        const t = context.currentTime;
+        if (fade > 0) {
+          voice.gain.gain.cancelScheduledValues(t);
+          voice.gain.gain.setValueAtTime(voice.gain.gain.value, t);
+          voice.gain.gain.linearRampToValueAtTime(0, t + fade);
+          voice.source.stop(t + fade);
+        } else {
+          voice.source.stop();
+          voice.source.disconnect();
+          voice.gain.disconnect();
+        }
+      } catch (_) {}
+    }
+    function stopTitleReveal(fade = 0) {
+      titleEpoch++;
+      revealPending = false;
+      stopSceneVoice(titleReveal, fade);
+      titleReveal = null;
+    }
+    function stopTitleCloud(fade=0){
+      cloudEpoch++;stopSceneVoice(titleCloud,fade);titleCloud=null;
+    }
+    function stopMusic() {
+      stopSceneVoice(musicVoice);
+      musicVoice = null;
+    }
+    function preloadMusic() {
+      if (!disposed && preferences().enabled && settings.volume > 0 && !buffers.has(MUSIC_ID)) {
+        void loadRaw(MUSIC_ID);
+      }
+    }
+    function musicGain() {
+      return musicPhase === 'loading' ? LOADING_MUSIC_GAIN : MUSIC_GAIN;
+    }
+    function setMusicPhase(phase) {
+      if (phase === musicPhase) return;
+      const previous = musicPhase;
+      musicPhase = phase;
+      if (phase === 'title') {
+        titleReady = false;
+        titleRevealed = false;
+      } else if (previous === 'title') {
+        stopTitleReveal(phase === 'loading' ? .20 : 0);
+        raw.delete('title-reveal');
+        buffers.delete('title-reveal');
+      }
+      if (phase === 'idle') {
+        stopMusic();
+        stopTitleCloud();
+        return;
+      }
+      if (musicVoice) {
+        musicVoice.gain.gain.setTargetAtTime(musicGain(), context.currentTime, phase === 'loading' ? .05 : .16);
+      }
+      preloadMusic();
+      maybeStartMusic();
+    }
+    function startSceneBuffer(buffer,gainValue,limit){
+      if(!buffer||!context)return null;
+      try{
+        const source=context.createBufferSource(),gain=context.createGain(),t=context.currentTime;
+        const length=Math.min(buffer.duration,limit);
+        if(!(length>0))return null;
+        source.buffer=buffer;
+        gain.gain.setValueAtTime(0,t);
+        gain.gain.linearRampToValueAtTime(gainValue,t+Math.min(.10,length/3));
+        gain.gain.setValueAtTime(gainValue,Math.max(t+.10,t+length-.25));
+        gain.gain.linearRampToValueAtTime(0,t+length);
+        source.connect(gain);gain.connect(master);
+        const voice={source,gain};
+        source.onended=()=>{try{source.disconnect();gain.disconnect();}catch(_){}if(titleReveal===voice)titleReveal=null;if(titleCloud===voice)titleCloud=null;};
+        source.start(t,0,length);return voice;
+      }catch(_){return null;}
+    }
+    function canPlayMusic() {
+      return musicPhase !== 'idle' && allowed() && unlocked && context?.state === 'running';
+    }
+    function maybeStartMusic() {
+      if (musicVoice || musicPending || !canPlayMusic()) return;
+      musicPending = true;
+      void loadBuffer(MUSIC_ID).then(buffer => {
+        musicPending = false;
+        if (!buffer) return;
+        raw.delete(MUSIC_ID);
+        if (!canPlayMusic()) return;
+        try {
+          const source = context.createBufferSource();
+          const gain = context.createGain();
+          source.buffer = buffer;
+          source.loop = true;
+          gain.gain.value = musicGain();
+          source.connect(gain);
+          gain.connect(master);
+          source.start();
+          musicVoice = { source, gain };
+        } catch (_) {}
+      });
+    }
+    function maybeStartTitleReveal(){
+      if(musicPhase!=='title'||!titleReady||!allowed()||!unlocked||context?.state!=='running')return;
+      if(titleRevealed||revealPending)return;
+      revealPending=true;const token=titleEpoch;
+      void loadBuffer('title-reveal').then(buffer=>{
+        if(token!==titleEpoch){if(musicPhase!=='title'){raw.delete('title-reveal');buffers.delete('title-reveal');}return;}
+        revealPending=false;
+        if(musicPhase!=='title'||!allowed()||!unlocked||context?.state!=='running')return;
+        if(buffer){titleReveal=startSceneBuffer(buffer,.78,13.04);titleRevealed=!!titleReveal;}
+      });
+    }
+    function playTitleCloud(){
+      stop();
+      if(!allowed()||!unlocked||context?.state!=='running')return;
+      const token=++cloudEpoch,requested=now();
+      void loadBuffer('title-cloud').then(buffer=>{
+        if(token!==cloudEpoch||!allowed()||!unlocked||context?.state!=='running'||now()-requested>900)return;
+        titleCloud=startSceneBuffer(buffer,.85,4.8);
+        if(!titleCloud)play('cloud-whoosh');
+      });
+    }
     let settings = { enabled: true, volume: .35 };
     const counts = { played: 0, dropped: 0, peakVoices: 0 };
     try {
@@ -78,6 +209,7 @@
     function stop() {
       epoch++; pending = null; cancel(flushTimer); flushTimer = null;
       [...voices].forEach(halt); current = fading = null;
+      stopTitleReveal();stopTitleCloud();
     }
     function ensureContext() {
       if (context) return context;
@@ -141,7 +273,11 @@
       try {
         if (context.state !== 'running') await context.resume();
         unlocked = context.state === 'running';
-        if (unlocked) void preload();
+        if (unlocked) {
+          void preload();
+          maybeStartMusic();
+          maybeStartTitleReveal();
+        }
         return unlocked;
       } catch (_) { unlocked = false; return false; }
     }
@@ -222,7 +358,14 @@
         volume: clamp(next.volume ?? settings.volume, 0, 1, settings.volume) };
       localPreference = true;
       try { env.localStorage?.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
-      if (!settings.enabled || settings.volume === 0) stop();
+      if (!settings.enabled || settings.volume === 0) {
+        stop();
+        stopMusic();
+      } else {
+        preloadMusic();
+        maybeStartMusic();
+        maybeStartTitleReveal();
+      }
       if (master) master.gain.setTargetAtTime(settings.volume, context.currentTime, .01);
       syncControls(); return preferences();
     }
@@ -250,45 +393,57 @@
     function install() {
       if (installed || !doc) return; installed = true;
       const playerReady=()=>!!env.getCurrentUserData?.()?.stats;
+      const canUnlock = () => musicPhase !== 'idle' || playerReady();
       listen(doc, 'pointerdown', event => {
-        if (playerReady() && event.isTrusted && event.button === 0) void unlock();
+        if (canUnlock() && event.isTrusted && event.button === 0) void unlock();
       }, { capture: true, passive: true });
       listen(doc, 'keydown', event => {
-        if (playerReady() && event.isTrusted && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey)
+        if (canUnlock() && event.isTrusted && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey)
           void unlock();
       }, true);
       listen(doc, 'click', event => {
         if (!event.isTrusted || event.defaultPrevented) return;
+        if (musicPhase !== 'idle' && !unlocked) void unlock();
         const button = event.target.closest?.('button,a[href],[role="button"]');
         if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true' || button.closest('#game-audio-settings')) return;
         play('ui-click');
       }, true);
       listen(doc, 'visibilitychange', () => {
         if (!doc.hidden) return;
-        stop(); unlocked = false;
+        stop(); stopMusic(); unlocked = false;
         try { void context?.suspend?.()?.catch(() => {}); } catch (_) {}
       });
-      listen(env, 'pagehide', () => { stop(); unlocked = false; });
+      listen(env, 'pagehide', () => { stop(); stopMusic(); unlocked = false; });
       listen(env, 'xiuxian:user-data-ready', () => {
         stop();seen.clear();lastPlayed.clear();groups.clear();syncControls();
+        if (!allowed()) stopMusic();
+        if(musicPhase!=='idle'&&preferences().enabled){void Promise.allSettled((musicPhase==='title'?sceneIds:['title-cloud']).map(id=>context?loadBuffer(id):loadRaw(id)));}
+        if(musicPhase==='title'){titleReady=true;maybeStartTitleReveal();}
         // Only a signed-in player's actual audio preferences justify requests.
         if(preferences().enabled)void preload();
       });
       listen(env, 'xiuxian:friend-request', () => play('reward-chime', { priority: 30, volume: .6 }));
       listen(env, 'xiuxian:features-ready', mount);
       if (doc.readyState === 'loading') listen(doc, 'DOMContentLoaded', mount, { once: true }); else mount();
-      // No MP3 download on the Google login screen.
+      // Download the music on page startup, even before a gesture can unlock audio.
+      preloadMusic();
+      setMusicPhase(env.getGameEntryMusicPhase?.() ?? 'idle');
+      if (musicPhase === 'title' && playerReady()) {
+        titleReady = true;
+        if (preferences().enabled) void Promise.allSettled(sceneIds.map(loadRaw));
+      }
     }
     function diagnostics() {
       return { ...counts, contextState: context?.state || 'locked', active: current?.id || null,
         voices: voices.size, pending: pending?.id || null, decoded: buffers.size, failed: [...failedAt.keys()],
-        settings: preferences(), unlocked };
+        settings: preferences(), unlocked, musicPhase, musicPlaying: !!musicVoice,
+        titleReady, titleReveal: !!titleReveal, titleCloud: !!titleCloud };
     }
     function dispose() {
-      stop(); disposed = true; listeners.splice(0).forEach(remove => remove());
+      stop(); stopMusic(); disposed = true; listeners.splice(0).forEach(remove => remove());
       try { void context?.close?.()?.catch(() => {}); } catch (_) {}
     }
-    return Object.freeze({ play, answer, transition, stop, unlock, preload, preferences, setPreferences, diagnostics, install, dispose });
+    return Object.freeze({ play, answer, transition, stop, unlock, preload, preferences, setPreferences, diagnostics, install, dispose, setMusicPhase, playTitleCloud, stopTitleCloud });
   }
   return Object.freeze({ SOUNDS, createAudioManager });
 });

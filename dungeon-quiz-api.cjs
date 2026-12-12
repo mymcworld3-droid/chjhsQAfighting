@@ -209,6 +209,7 @@ async function answer(dbA,dbC,uid,input,now=Date.now(),betaGame=BetaGame){
     const logSnap=await tx.get(logRef);
     if(logSnap.exists)throw fail('此題已結算，請同步最新答題狀態',409);
     const analyticsAllowed=await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,dbA,uid);
+    const creditCelebration=await require('./launch-celebration-store.cjs').prepareActivity(tx,dbA,uid,{now,question:q.q,receipt:'dungeon:'+q.id,user});
     if(q.beta)q=await betaGame.finish(dbA,tx,uid,q,choice,BetaGame.binding(uid,'dungeon',roomId,sessionKey,index));
     const correct=choice===q.answerIndex,amount=correct?4:1;
     const stats=user.stats||{},learningQuiz={
@@ -243,7 +244,7 @@ async function answer(dbA,dbC,uid,input,now=Date.now(),betaGame=BetaGame){
     let answerBonus=null;
     if(correct){
       const manualSnap=await tx.get(dbA.collection('tacticalManuals').doc(uid));
-      answerBonus=AnswerBonus.award(stats.answerCultivationV1,cultivation,true,AnswerBonus.maxedWeapons(manualSnap.exists?manualSnap.data():null,Manuals));
+      answerBonus=AnswerBonus.award(stats.answerCultivationV1,cultivation,true,AnswerBonus.maxedWeapons(manualSnap.exists?manualSnap.data():null,Manuals,user.stats));
       cultivation=answerBonus.gain;patch['stats.answerCultivationV1']=answerBonus.state;
     }
     patch['stats.totalScore']=Math.max(0,beforeScore+cultivation);
@@ -302,6 +303,7 @@ async function answer(dbA,dbC,uid,input,now=Date.now(),betaGame=BetaGame){
       timestamp:FieldValue.serverTimestamp(),
       timeTaken:Math.max(0,Math.min(86400,Number(input.timeTaken)||0))
     });
+    creditCelebration();
     if(analyticsAllowed)require('./player-analytics-api.cjs').writeVerifiedSample(tx,dbA,uid,q.id,'dungeon','verified_answer',correct,now,null,require('./learning-analytics.cjs').metadata(q,user,now));
     require('./economy-analytics.cjs').write(tx,dbA,uid,q.id,'answer',{cultivation:patch['stats.totalScore']-beforeScore},now);
     tx.update(userRef,patch);tx.set(recordRef,s);

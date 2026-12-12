@@ -4,16 +4,20 @@
   width:min(720px,100%);margin:0 auto;padding:clamp(16px,4vw,32px) 0;
   display:grid;gap:20px;align-content:start;
 }
-#page-gameplay .gameplay-heading{border-bottom:1px solid #a89b7047;padding-bottom:15px}
-#page-gameplay .gameplay-heading small{
-  display:block;color:#acbfaa;letter-spacing:.2em;font-size:11px;margin-bottom:5px;
+#page-gameplay .gameplay-heading{margin-bottom:0}
+#page-gameplay .gameplay-entries{display:grid;gap:var(--qy-space-2);min-width:0}
+#page-gameplay .gameplay-entries>button{
+  box-sizing:border-box;width:100%;min-height:56px;padding:var(--qy-space-2) var(--qy-space-3);
+  display:flex;align-items:center;gap:var(--qy-space-3);text-align:left;
+  border:1px solid var(--qy-line);border-radius:var(--qy-radius-control);
+  background:var(--qy-surface);color:var(--qy-paper);box-shadow:none;cursor:pointer;
 }
-#page-gameplay .gameplay-heading h2{
-  font:700 clamp(23px,5vw,31px)/1.4 "Noto Serif TC",serif;
-  color:#e9d7aa;letter-spacing:.12em;margin:0;
-}
-#page-gameplay .gameplay-entries{display:grid;gap:12px;min-width:0}
-#page-gameplay .gameplay-entries>button{max-width:100%;box-sizing:border-box}
+#page-gameplay .gameplay-entries>button[hidden]{display:none!important}
+#page-gameplay .gameplay-entries>button>span{display:grid;gap:2px;flex:1;min-width:0}
+#page-gameplay .gameplay-entries>button strong{font-size:var(--qy-title-item)}
+#page-gameplay .gameplay-entries>button small{font-size:var(--qy-small);color:var(--qy-muted)}
+#page-gameplay .gameplay-entries>button>i{color:var(--qy-gold)}
+#page-gameplay .gameplay-entries>button:focus-visible{outline:2px solid var(--qy-gold);outline-offset:2px}
 #nav-gameplay{min-width:0;padding-inline:2px}
 #nav-gameplay i{color:#a9b29e}
 #nav-gameplay>span{color:#9ca69b;white-space:nowrap}
@@ -50,11 +54,9 @@
     border:0;border-radius:0;
   }
   #page-gameplay .gameplay-shell[data-atlas-ready="true"] .gameplay-heading{
-    grid-area:heading;border:0;padding:0;align-self:start;
+    grid-area:heading;min-height:0;border:0;padding:0;align-self:start;
     text-shadow:0 2px 8px #0d120e;
   }
-  #page-gameplay .gameplay-heading small{color:#e2d2ac;font-size:clamp(10px,1.5vh,13px);margin-bottom:3px}
-  #page-gameplay .gameplay-heading h2{font-size:clamp(24px,4.5vh,38px);color:#f3e3bf}
   #page-gameplay .gameplay-entries{grid-area:categories;align-content:start;gap:clamp(7px,1.5vh,12px)}
   #page-gameplay .gameplay-entries>button{
     width:100%;min-height:clamp(40px,9vh,64px);padding:8px clamp(7px,1.4vw,16px);
@@ -236,12 +238,6 @@
   }
 }
 
-/* Stable sparring launcher: visible before optional server capability resolves. */
-#page-gameplay #gameplay-sparring-entry[data-sp-launcher]{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 16px;border:1px solid #c6ae7859;border-radius:10px;background:linear-gradient(120deg,#302b21,#1d1b16);color:#eee0bc;text-align:left;font:inherit;cursor:pointer}
-#page-gameplay #gameplay-sparring-entry[data-sp-launcher]>span{flex:1;min-width:0;display:grid;gap:3px}
-#page-gameplay #gameplay-sparring-entry[data-sp-launcher]>i{color:#cdb27a}
-#page-gameplay #gameplay-sparring-entry[data-sp-launcher] small{font-size:11px;color:#c6bba5}
-@media(orientation:landscape){#page-gameplay #gameplay-sparring-entry[data-sp-launcher]{min-height:clamp(40px,9vh,64px);padding:8px clamp(7px,1.4vh,16px)}#page-gameplay #gameplay-sparring-entry[data-sp-launcher] small{display:none}}
 
 /* Sparring is a sibling of the weapon atlas, never a dialog/top-layer element. */
 #page-gameplay .gameplay-shell[data-sparring-active="true"]>.gameplay-atlas{display:none!important}

@@ -1,7 +1,5 @@
 import './tactical-rules.js';
 import './home-trial-ecology.js';
-import './training-access-rules.js';
-import './answer-cultivation-bonus.js';
 import './manual-rules.js';
 import { authenticatedMainFetch, getMainUser } from './data/project-repository.js';
 
@@ -9,7 +7,7 @@ const $=id=>document.getElementById(id);
 const Ecology=globalThis.QAHomeTrialEcology;
 const Tactical=globalThis.QATactical;
 let initialized=false,selectedUid='',loadedPreview=null,query=null,lastQueryAt=0;
-let previewImageKey='',previewImageRequest=0,previewImageFallback=false,previewAccountEpoch=0;
+let previewImageKey='',previewImageRequest=0,previewImageFallback=false,previewAccountEpoch=0,previewImagePending=null;
 
 function currentUid(){return getMainUser?.()?.uid||'';}
 function visible(){return $('page-home')?.classList.contains('active-page')===true;}
@@ -82,49 +80,73 @@ function onConfirmedRealmBreakthrough(event){
   const panel=$('xiuxian-panel');if(panel?.dataset)panel.dataset.homeV2Upgrade='true';
 }
 function clearPreviewImage(){
-  previewImageRequest++;previewAccountEpoch++;previewImageKey='';previewImageFallback=false;
+  previewImageRequest++;previewAccountEpoch++;previewImageKey='';previewImageFallback=false;previewImagePending=null;
   const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
-  if(disc)disc.dataset.imageState='loading';
+  if(disc){disc.dataset.imageState='loading';disc.dataset.ecology='preview';}
+}
+function decodeScene(url){
+  const absolute='/'+url.replace(/^\//,'');
+  if(window.QAHomeEntryArt?.has(absolute))return Promise.resolve();
+  // Some Safari versions can reject or stall decode() even after load.
+  // An actual loaded image is usable; a bounded timeout permits fallback.
+  return new Promise((resolve,reject)=>{
+    const loader=new Image();let done=false,timer;
+    const finish=ok=>{if(done)return;done=true;window.clearTimeout?.(timer);loader.onload=loader.onerror=null;ok?resolve():reject(Error('scene art unavailable'));};
+    loader.decoding='async';loader.fetchPriority='high';
+    loader.onload=()=>finish(loader.naturalWidth>0);
+    loader.onerror=()=>finish(false);
+    timer=window.setTimeout?.(()=>finish(loader.complete&&loader.naturalWidth>0),2200);
+    loader.src=url;
+    if(loader.complete&&loader.naturalWidth>0){finish(true);return;}
+    if(typeof loader.decode==='function')Promise.resolve().then(()=>loader.decode()).then(()=>finish(true),()=>{
+      if(loader.complete)finish(loader.naturalWidth>0);
+      else if(!window.setTimeout)finish(false);
+    });
+  });
 }
 function renderPreviewImage(preview,fallbackOnly=false){
   const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
   const image=$('home-trial-ecology-image');
-  if(!disc||!image||!visible())return;
-  const key=preview.image;
-  if(previewImageKey===key&&!fallbackOnly)return;
+  if(!disc||!image)return Promise.resolve();
+  const key=preview.image+'|'+compactArt();
+  if(previewImageKey===key&&!fallbackOnly)return previewImagePending||Promise.resolve();
   previewImageKey=key;previewImageFallback=fallbackOnly;
   const request=++previewImageRequest,uid=currentUid();
   disc.dataset.imageState='loading';
   const isCurrent=()=>request===previewImageRequest&&uid===currentUid();
-  const load=async scene=>{
-    const loader=new Image();
-    loader.decoding='async';
-    loader.fetchPriority='high';
-    loader.sizes=previewSizes;
-    loader.srcset=compactArt()?'':scene.smallImage+' 320w, '+scene.image+' 640w';
-    loader.src=scene.smallImage;
-    await loader.decode();
+  const commit=url=>{
     if(!isCurrent())return;
-    // The chosen responsive image is already decoded. No change in geometry.
-    image.sizes=previewSizes;
-    image.srcset=loader.srcset;
-    image.src=scene.smallImage;
+    // No responsive candidate reselection after decoding: the real element
+    // receives the exact URL that succeeded, not an independent srcset.
+    image.srcset='';image.sizes='';image.src=url;
     disc.dataset.imageState='ready';
   };
-  void (async()=>{
-    try{await load(fallbackOnly?Ecology.DEFAULT:preview);}
-    catch(_){
-      if(!isCurrent())return;
+  const task=(async()=>{
+    const scene=fallbackOnly?Ecology.DEFAULT:preview;
+    const candidates=[scene.smallImage,...(scene.smallImage!==Ecology.DEFAULT.smallImage?[Ecology.DEFAULT.smallImage]:[])];
+    for(const url of candidates){
       try{
-        if(fallbackOnly||preview.image===Ecology.DEFAULT.image)throw Error('preview art unavailable');
-        previewImageFallback=true;
-        await load(Ecology.DEFAULT);
-      }catch(_){
-        if(isCurrent())disc.dataset.imageState='failed';
-      }
+        await decodeScene(url);
+        if(!isCurrent())return;
+        previewImageFallback=url!==preview.smallImage;
+        commit(url);
+        // Upgrade only after showing a working compact image. A failed
+        // upgrade never clears the scene or blocks first paint.
+        if(!compactArt()&&!previewImageFallback&&scene.image!==url){
+          void decodeScene(scene.image).then(()=>commit(scene.image),()=>{});
+        }
+        return;
+      }catch(_){if(!isCurrent())return;}
     }
+    if(isCurrent()){disc.dataset.imageState='failed';previewImageKey='';}
   })();
+  previewImagePending=task;
+  return task;
 }
+window.QAPrepareHomeScene=async()=>{
+  refreshFromProgress();
+  await previewImagePending;
+};
 function display(preview){
   if(!preview)return;
   loadedPreview=preview;
@@ -140,9 +162,12 @@ function display(preview){
     : '問道試煉場地生態預覽圖片';
   if(name)name.textContent=preview.name;
   const kind=Ecology.KINDS[preview.kind];
-  if(stage)stage.textContent=preview.stage
-    ? '問道試煉 · 第 '+preview.stage+' 關'+(kind?' · '+kind:'')
-    : '進入試煉後顯示目前關卡';
+  if(stage){
+    stage.toggleAttribute('data-home-stage-known',Boolean(preview.stage));
+    stage.textContent=preview.stage
+      ? '問道試煉 · 第 '+preview.stage+' 關'+(kind?' · '+kind:'')
+      : '進入試煉後顯示目前關卡';
+  }
   renderPreviewImage(preview);
 }
 function refreshFromProgress(){
@@ -179,22 +204,6 @@ async function syncTrialState(){
   query=task;
   try{await task;}finally{if(query===task)query=null;}
 }
-function renderAnswerBonus(){
-  const node=$('home-answer-bonus'),rules=globalThis.QAAnswerCultivationBonus;
-  if(!node||!rules)return;
-  const uid=currentUid(),player=window.getCurrentUserData?.();
-  node.hidden=!uid||!player||(player.uid&&player.uid!==uid);
-  if(node.hidden)return;
-  const state=rules.normalize(player.stats?.answerCultivationV1),manual=window.getCurrentTacticalManualState?.();
-  const parts=[];
-  // Show only known mastery data; fetching it must not become a visible status.
-  if(manual)parts.push('武器精通 +'+(rules.maxedWeapons(manual,globalThis.QAManuals)*rules.PER_WEAPON)+'%');
-  parts.push(state.remaining?'頓悟 +100% · 剩餘 '+state.remaining+' 題':'悟道值 '+state.progress+' / 10');
-  const label=parts.join(' · ');
-  if(node.textContent!==label)node.textContent=label;
-  node.classList.toggle('is-awake',!!state.remaining);
-}
-
 const homeRealmBadges=Object.freeze({凡人:'00',煉氣:'01',築基:'02',金丹:'03',元嬰:'04',化神:'05',煉虛:'06',合體:'07',渡劫:'08',半仙:'09',真仙:'10'});
 function refreshRealmDecoration(){
   const slot=$('xiuxian-avatar-slot'),panel=$('xiuxian-panel'),bar=$('xiuxian-progress');
@@ -218,16 +227,30 @@ function refreshRealmDecoration(){
   panel.dataset.homeV2Near=String(!!(current&&index<realms.length-1&&displayed===current.name&&sub===current.sub&&typeof pct==='string'&&/^\d+(?:\.\d+)?%$/.test(pct)&&parseFloat(pct)>=90));
 }
 
-function demonDomainUnlocked(){return globalThis.QATrainingAccessRules.activityAllowsAccount(window.getCurrentUserData?.(),currentUid(),'demon-domain');}
-function updateDemonDomainEntry(){
-  const button=document.querySelector('[data-home-action="demon-domain"]');if(!button)return;
-  const locked=!demonDomainUnlocked();button.dataset.realmLocked=String(locked);button.setAttribute('aria-disabled',String(locked));
-  const hint=button.querySelector('small');if(hint)hint.textContent=locked?'金丹期解鎖':'踏入凶險之境';
-  const icon=button.querySelector('i');if(icon)icon.className='fa-solid '+(locked?'fa-lock':'fa-fire');
+function refreshNoviceHome(){
+  const root=$('page-home'),button=$('btn-home-start'),label=$('home-novice-action-label');
+  const more=$('home-novice-more'),tools=more?.parentElement;
+  if(!root||!button||!label||!tools)return;
+  const step=window.firstAnswerGuideStep?.(currentUid())??-1;
+  const novice=step>=0;
+  const training=step>=10;
+  if(novice)root.dataset.homeNovice=training?'training':'trial';
+  else {
+    delete root.dataset.homeNovice;
+    more.setAttribute('aria-expanded','false');
+  }
+  label.hidden=!novice;
+  tools.hidden=!novice;
+  if(training)button.dataset.homeTrain='true';
+  else delete button.dataset.homeTrain;
+  if(novice){
+    const text=training?(step>=13?'繼續武器修煉':'前往修煉・裝備武器'):(step===0?'開始問道':'繼續試煉');
+    if(label.textContent!==text)label.textContent=text;
+  }
 }
 function update(){
-  refreshRealmDecoration();updateDemonDomainEntry();
-  renderAnswerBonus();
+  refreshNoviceHome();
+  refreshRealmDecoration();
   refreshSpiritStones();
   refreshFromProgress();
   if(visible())void syncTrialState();
@@ -243,13 +266,10 @@ function activate(action){
     case 'quest':return forward('quest-open');
     case 'meditation':return forward('xiuxian-meditate');
     case 'learning':return window.switchToPage?.('page-learning');
-    case 'demon-domain':
-      if(!demonDomainUnlocked())return window.showToast?.(globalThis.QATrainingAccessRules.activityMessage('demon-domain'));
-      return typeof window.openTacticalCombat==='function'?window.openTacticalCombat('demon-domain'):window.showToast?.('戰場正在載入，請稍後再試。');
     case 'rank':
       window.switchToPage?.('page-rank');window.loadLeaderboard?.();return;
     case 'store':
-      window.loadStoreItems?.();window.switchToPage?.('page-store');return;
+      return window.openQingyunWardrobe ? window.openQingyunWardrobe() : window.showToast?.('幻化尚未就緒，請稍後再試。');
   }
 }
 function mirrorAlert(sourceId,action){
@@ -275,6 +295,22 @@ function init(){
   $('xiuxian-panel')?.addEventListener('animationend',event=>{
     if(event.animationName==='home-v2-upgrade')delete $('xiuxian-panel').dataset.homeV2Upgrade;
   });
+  window.addEventListener('qingyun:first-guide-progress',refreshNoviceHome);
+  $('btn-home-start')?.addEventListener('click',event=>{
+    if(event.currentTarget.dataset.homeTrain!=='true')return;
+    event.stopImmediatePropagation();
+    const training=$('nav-training');
+    if(training&&!training.hidden&&!training.disabled&&!training.classList.contains('hidden'))training.click();
+    else window.showToast?.('修煉正在準備，請稍後再試。');
+  },true);
+  $('home-novice-more')?.addEventListener('click',event=>{
+    const button=event.currentTarget;
+    button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
+  });
+  $('home-novice-skip')?.addEventListener('click',()=>{
+    window.skipFirstAnswerGuide?.(currentUid());
+    $('btn-home-start')?.focus({preventScroll:true});
+  });
   root.addEventListener('click',event=>{
     const button=event.target.closest?.('[data-home-action]');
     if(button&&root.contains(button)&&!button.disabled&&button.getAttribute('aria-disabled')!=='true')activate(button.dataset.homeAction);
@@ -297,9 +333,13 @@ function init(){
     const disc=document.querySelector('#home-realm-emblem .home-realm-disc');
     const image=$('home-trial-ecology-image');
     if(disc&&disc.dataset.imageState==='ready'&&image?.complete&&!image.naturalWidth){
-      if(loadedPreview&&!previewImageFallback&&loadedPreview.image!==Ecology.DEFAULT.image){
+      // A late high-resolution image failure restores the already warmed
+      // compact artwork of the SAME scene before attempting a default.
+      if(loadedPreview&&!previewImageFallback&&!image.src.endsWith(loadedPreview.smallImage)){
+        image.srcset='';image.src=loadedPreview.smallImage;
+      }else if(loadedPreview&&!previewImageFallback&&loadedPreview.image!==Ecology.DEFAULT.image){
         renderPreviewImage(loadedPreview,true);
-      }else disc.dataset.imageState='failed';
+      }else{disc.dataset.imageState='failed';previewImageKey='';}
     }
   });
   const realmObserver=new MutationObserver(refreshRealmDecoration);

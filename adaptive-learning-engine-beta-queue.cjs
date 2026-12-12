@@ -472,7 +472,7 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
      const q=v.question;
      const g=action==='answer'?grade(q,submission):null,operationHash=hash([action,g?.normalized??null]);
      const result=action==='skip'?'skipped':g.correct?'correct':'incorrect';
-     const output=a=>({presentationId,result:a.result,durationMs:a.durationMs,...(a.result==='skipped'?{}:{answer:q.answer,solution:q.solution}),...(a.reward?{reward:a.reward}:{})});
+     const output=a=>({presentationId,result:a.result,durationMs:a.durationMs,...(a.result==='skipped'?{}:{answer:q.answer,solution:q.solution}),...(a.reward?{reward:a.reward}:{}),...(game?{learningEvidence:require('./learning-evidence.cjs').betaMetadata(q,s,null,at,receipt.hintCount??0)}:{})});
      if(receipt.terminal){
       if(receipt.terminal.operationHash!==operationHash)fail('study-idempotency-conflict');
       tx.set(receiptRef,receipt);return output(receipt.terminal);
@@ -486,6 +486,9 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
      if(await read(tx,eventRef))fail('study-event-conflict');
      const historyRef=ref('dispatchState',owner,'recent'),history=await read(tx,historyRef);
      const fp=G.fingerprints(q,v.e.qualityAssessment),hintCount=receipt.hintCount??0;
+     // Game-bound attempts are projected by their authoritative battle transaction, not twice.
+     const evidenceUser=action==='answer'&&!game?await read(tx,db.collection('users').doc(owner)):null;
+     const evidenceAllowed=!!evidenceUser&&require('./learning-evidence.cjs').allowed(evidenceUser)&&await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,owner);
      await Ledger.terminal(tx,db,owner,s,head.active.sequence,action==='skip'?'skipped':'answered',at,action==='skip'?[]:q.conceptIds.map(conceptId=>({conceptId,correct:g.correct})),{difficulty:q.difficulty,hintCount,questionId:q.questionId,structure:fp.structure,reasoning:fp.reasoning});
      // The selected mode and private scope head were verified in this same
      // transaction. Only the first terminal answer can grant base cultivation.
@@ -494,6 +497,9 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
      if(action==='answer'&&!game){
       const userRef=db.collection('users').doc(owner),user=await read(tx,userRef);
       if(user?.gameSettings?.sourceMode==='adaptive'&&user.gameSettings.adaptiveScopeId===scopeId){
+       const creditCelebration=await require('./launch-celebration-store.cjs').prepareActivity(tx,db,owner,{
+        now:at,question:q.stem,receipt:'adaptive:'+presentationId,user
+       });
        const stats=user.stats||{},number=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0,score=number(stats.totalScore);
        let cultivation=0;
        const gold=g.correct?Gold.perCorrect(score):0,patch={};
@@ -503,7 +509,7 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
        if(g.correct){
         const manual=await read(tx,db.collection('tacticalManuals').doc(owner));
         const base=(score>=80?2:1)+Growth.cultivation(user,'solo');
-        const bonus=AnswerBonus.award(stats.answerCultivationV1,base,true,AnswerBonus.maxedWeapons(manual,Manuals));
+        const bonus=AnswerBonus.award(stats.answerCultivationV1,base,true,AnswerBonus.maxedWeapons(manual,Manuals,stats));
         cultivation=bonus.gain;
         patch['stats.answerCultivationV1']=bonus.state;
         patch.questProgress=Quest.recordEvent(user.questProgress,'solo',Quest.dateKey(new Date(at)));
@@ -519,11 +525,13 @@ function createQueue({db,verify,authorize=()=>false,editor,editorForTransaction,
        reward={cultivation,gold};
        // Incorrect adaptive answers still do not deduct resources. Mastery
        // lives in the adaptive ledger, not a duplicate legacy learning ledger.
+       creditCelebration();
        tx.update(userRef,{...patch,'stats.gold':number(stats.gold)+gold,
         'stats.totalAnswered':number(stats.totalAnswered)+1,'stats.totalCorrect':number(stats.totalCorrect)+(g.correct?1:0)});
       }
      }
      const terminal={operationHash,result,durationMs,at,...(reward?{reward}:{})};
+     if(evidenceAllowed)require('./player-analytics-api.cjs').writeVerifiedSample(tx,db,owner,presentationId,'adaptive','verified_answer',g.correct,at,null,require('./learning-evidence.cjs').betaMetadata(q,s,evidenceUser,at,hintCount));
      tx.set(attemptRef,attempt);
      tx.set(eventRef,{version:1,ownerId:owner,id:eventId,kind:action==='skip'?'skipped':'answered',scopeId,scopeRevision:revision,sessionId,presentationId,questionId:q.questionId,questionRevision:q.revision,conceptIds:q.conceptIds,assessmentMode:q.assessmentMode,difficulty:q.difficulty,questionType:q.type,at,result,durationMs,sequence:head.active.sequence??null,role:w.schedulerSelection?.role??'coverage',hintCount,structureFingerprint:fp.structure,reasoningFingerprint:fp.reasoning,results:action==='skip'?[]:q.conceptIds.map(conceptId=>({conceptId,correct:g.correct}))});
      tx.set(receiptRef,{...receipt,terminal});

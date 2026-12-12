@@ -17,7 +17,9 @@ function harness({wide=false,sparringFirst=false,imageRequests=null,failForestAr
    insertBefore(child,before){elements.set(child.id,child);child.parentElement=this;const index=before?this.children.indexOf(before):this.children.length;this.children.splice(index,0,child);}
    focus(){}
    querySelector(selector){if(selector==='[data-wd-preview]'&&this.id==='weapon-dungeons-panel')return this.previewSlot||=({innerHTML:''});if(selector==='[data-atlas-tickets]'&&this.id==='gameplay-dungeon-atlas')return this.ticketSlot||=( {innerHTML:'',dataset:{}} );if(selector==='[data-atlas-resume-slot]'&&this.id==='gameplay-dungeon-atlas')return this.resumeSlot||=({innerHTML:''});return null;}
-   querySelectorAll(selector){if(selector==='[data-atlas-progress]'&&this.id==='gameplay-dungeon-atlas')return [this.progressSlot||=({dataset:{atlasProgress:W.ID},innerHTML:''})];return [];}
+   querySelectorAll(selector){if(selector==='[data-atlas-dungeon]'&&this.id==='gameplay-dungeon-atlas'){
+     return this.previewNodes||=(W.CATALOG.filter(d=>!d.hidden).map(d=>({dataset:{atlasDungeon:d.id},loot:{innerHTML:''},querySelector(selector){return selector==='[data-atlas-loot]'?this.loot:null;}})));
+   }if(selector==='[data-atlas-progress]'&&this.id==='gameplay-dungeon-atlas')return [this.progressSlot||=({dataset:{atlasProgress:W.ID},innerHTML:''})];return [];}
    getBoundingClientRect(){return {left:0,right:500,top:0,bottom:500};}
  }
  const entries=new Element('div'),trigger=new Element('button'),shell=new Element('div');shell.dataset={};
@@ -32,7 +34,7 @@ function harness({wide=false,sparringFirst=false,imageRequests=null,failForestAr
    authenticatedMainFetch:()=>new Promise(resolve=>requests.push(resolve)),
    loadBattle:async()=>({openTacticalCombat:async(...args)=>entered.push(args)})});
  vm.runInContext(source.replace(/^import .*;\n/gm,'').replaceAll('export ','')
-   .replaceAll("import('./tactical-combat.js?v=20261125-weapon-lord-cleared-v1')",'loadBattle()'),context);
+   .replace(/import\('\.\/tactical-combat\.js\?v=[^']+'\)/g,'loadBattle()'),context);
  const dialog=()=>elements.get('weapon-dungeons-panel');
  const state=extra=>{const p={tickets:3,unlocked:0,clears:[0,0,0,0,0,0],active:null,...extra};return {...p,dungeonId:W.ID,dungeons:W.catalog(p).map(d=>({...d,rewardPools:Rewards.previewPools(W.WEAPON_REALMS,d.id)})),rewardPools:Rewards.previewPools(W.WEAPON_REALMS)};};
  const respond=(data=state(),index=0)=>requests[index]({ok:true,json:async()=>({ok:true,state:data})});
@@ -286,26 +288,16 @@ test('closing portrait atlas prevents late navigation but safely retains same-ac
  await h.open();assert.equal(h.requests.length,1);assert.equal(h.shell.attributes['data-wd-atlas'],'true');
 });
 
-test('sandbox category is between weapon and sparring, reuses island atlas and stays isolated',async()=>{
+test('sandbox is absent in both layouts and weapon dungeons still precede sparring',async()=>{
  for(const wide of [false,true]){
   for(const sparringFirst of [false,true]){
    const h=harness({wide,sparringFirst}),atlas=h.elements.get('gameplay-dungeon-atlas');
-   if(!sparringFirst){const late={id:'gameplay-sparring-entry'};h.entries.append(late);}
-   assert.deepEqual(h.entries.children.map(el=>el.id),['gameplay-weapon-dungeon-entry','gameplay-sandbox-entry','gameplay-sparring-entry']);
-   h.elements.get('gameplay-sandbox-entry').handlers.click();
-   assert.match(atlas.innerHTML,/class="gameplay-atlas-node" data-atlas-sandbox/);
-   assert.match(atlas.innerHTML,/src="\/assets\/dungeons\/demon-sandbox\.png"/);
-   assert.match(atlas.innerHTML,/gameplay-atlas-name"><span>沙盒探索/);
-   assert.match(atlas.innerHTML,/尚未開放/);
-   assert.doesNotMatch(atlas.innerHTML,/data-atlas-dungeon=|武器副本券/);
-   assert.equal(h.requests.length,1,'one background weapon preload; sandbox makes no additional request');assert.equal(h.entered.length,0);
-   if(!wide)assert.equal(h.shell.attributes['data-wd-atlas'],'true');
-   else assert.equal(h.elements.get('gameplay-sandbox-entry').attributes['aria-pressed'],'true');
-   atlas.handlers.click({target:{closest:s=>s==='[data-atlas-sandbox]'?{}:null}});
-   assert.deepEqual(h.toasts,['沙盒探索尚未開放']);assert.equal(h.requests.length,1);
-   if(!wide){atlas.handlers.click({target:{closest:s=>s==='[data-atlas-back]'?{}:null}});assert.equal(h.shell.attributes['data-wd-atlas'],undefined);}
+   if(!sparringFirst)h.entries.append({id:'gameplay-sparring-entry'});
+   assert.deepEqual(h.entries.children.map(el=>el.id),['gameplay-weapon-dungeon-entry','gameplay-sparring-entry']);
+   assert.doesNotMatch(atlas.innerHTML,/data-atlas-sandbox|沙盒探索/);
+   assert.equal(h.requests.length,1);
    h.elements.get('gameplay-weapon-dungeon-entry').handlers.click();
-   assert.equal(h.requests.length,1);h.respond();await new Promise(resolve=>setImmediate(resolve));
+   h.respond();await new Promise(resolve=>setImmediate(resolve));
    assert.match(atlas.innerHTML,/data-atlas-dungeon="peak-stone"/);
   }
  }
@@ -377,5 +369,29 @@ test('returning from battle accepts one visible island click during refresh and 
   await returning;await new Promise(resolve=>setImmediate(resolve));
   assert.equal(h.dialog().hidden,false);assert.match(h.dialog().innerHTML,/data-wd-difficulty="1" data-qy-difficulty="ready"/);
   assert.match(h.dialog().innerHTML,/副本券 .*?>1<\/b>/);assert.equal(h.requests.length,2);
+ }
+});
+
+test('living atlas uses real drop pools and distinct ready, locked, empty-ticket and resume states',async()=>{
+ for(const [extra,expected] of [
+   [{tickets:3},'ready'],
+   [{tickets:0},'no-tickets'],
+   [{tickets:0,active:{roomId:'arena-active',difficulty:0}},'resume']
+ ]){
+   const h=harness({wide:true}),atlas=h.elements.get('gameplay-dungeon-atlas');
+   const opening=h.open();h.respond(h.state(extra));await opening;
+   const nodes=atlas.previewNodes,peak=nodes.find(n=>n.dataset.atlasDungeon===W.ID),wild=nodes.find(n=>n.dataset.atlasDungeon===W.WILD_ID);
+   assert.equal(peak.dataset.atlasAvailability,expected);
+   assert.equal(wild.dataset.atlasAvailability,'locked');
+   assert.doesNotMatch(wild.loot.innerHTML,/wd-atlas-loot-icon|可挑戰/);
+   assert.match(peak.loot.innerHTML,/可能掉落/);
+   const pool=h.state(extra).dungeons[0].rewardPools;
+   const valid=new Set([...pool['築基'],...pool['煉氣']].map(b=>b.id));
+   const shown=[...peak.loot.innerHTML.matchAll(/\/assets\/weapons\/([a-z0-9-]+)-hd\.webp/g)].map(m=>m[1]);
+   assert.ok(shown.length>0&&shown.length<=2);
+   assert.ok(shown.every(id=>valid.has(id)));
+   h.setUid('u2');h.events.get('xiuxian:user-data-ready')();
+   assert.equal(peak.dataset.atlasAvailability,'unknown');
+   assert.doesNotMatch(peak.loot.innerHTML,/wd-atlas-loot-icon/);
  }
 });

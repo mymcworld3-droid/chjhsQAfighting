@@ -130,13 +130,14 @@ export function onSnapshot(ref,...args){
   r.notifyError=e=>{try{error?.(e);}catch(cause){console.error('[Data listener error callback]',cause);}};
   let stopped=false;
   function stop(){if(stopped)return;stopped=true;watchRecords.delete(r.id);subscriptions.delete(stop);scheduleWatches();}
-  stop.pause=()=>{r.paused=true;scheduleWatches();};
-  stop.resume=()=>{r.paused=false;scheduleWatches();};
+  stop.pause=()=>{if(stopped||r.paused)return;r.paused=true;scheduleWatches();};
+  stop.resume=()=>{if(stopped||!r.paused)return;r.paused=false;scheduleWatches();};
   if(watchRecords.size>=64){queueMicrotask(()=>r.notifyError(Object.assign(Error('資料監聽數量已達上限'),{code:'resource-exhausted'})));return stop;}
   watchRecords.set(r.id,r);subscriptions.add(stop);scheduleWatches();return stop;
 }
 // One SSE connection for all namespaces leaves browser connection slots free
 // for login, capabilities, invitations, quiz generation and mutations.
-document.addEventListener('visibilitychange',()=>scheduleWatches());
+let lastWatchHidden=document.hidden;
+document.addEventListener('visibilitychange',()=>{if(lastWatchHidden===document.hidden)return;lastWatchHidden=document.hidden;scheduleWatches();});
 window.addEventListener('pagehide',event=>{for(const stop of subscriptions)event.persisted?stop.pause():stop();});
 window.addEventListener('pageshow',event=>{if(event.persisted)for(const stop of subscriptions)stop.resume();});

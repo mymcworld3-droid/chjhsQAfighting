@@ -99,3 +99,19 @@ test('ordinary elimination still requires all enemies and the regular answer gat
   assert.equal(after.status,'active');
   assert.equal(after.objective.completed,false);
 });
+
+test('both far-line breaks cost six stamina and cannot be cast twice from a full bar',()=>{
+  const M=require('../public/cultivation/manual-rules.js');
+  for(const skillId of ['wind-thousand','flight-break']){
+    assert.equal(M.BY_SKILL[skillId].cost,6);
+    const s=make([skillId]);s.blocks=[];
+    Object.assign(s.actors[0],{x:3,y:1,stamina:10,questions:2});
+    const command={type:'manual',skillId,x:5,y:1};
+    const short=structuredClone(s);short.actors[0].stamina=5;
+    assert.throws(()=>R.apply(short,'u1',command,NOW),/體力不足/);
+    const next=R.apply(s,'u1',command,NOW);
+    assert.equal(next.actors[0].stamina,4);
+    assert.equal(next.status,'active');
+    assert.throws(()=>R.apply(next,'u1',command,NOW),/體力不足/);
+  }
+});

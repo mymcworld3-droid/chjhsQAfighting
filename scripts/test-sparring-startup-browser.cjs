@@ -23,6 +23,7 @@ async function main(){
       },{uid,scope,entry:soloBufferEntry(uid)});
       await page.goto(base+'/?qa=1&testUser='+uid);
       const frame=page.frameLocator('#game-frame');
+      await frame.getByRole('dialog',{name:'青雲問道'}).getByRole('button',{name:'踏入青雲',exact:true}).click({timeout:30000});
       await frame.locator('#page-home.active-page').waitFor({timeout:60000});
       await frame.locator('#game-startup-gate').waitFor({state:'detached',timeout:60000});
       await frame.locator('#sp-invite-popup').waitFor({state:'attached',timeout:15000});
@@ -42,7 +43,7 @@ async function main(){
       await self.locator('.sp-duelist-portrait').waitFor();
       assert.ok((await self.locator('.sp-duelist-portrait').getAttribute('src')).endsWith('player-'+gender+'-determined.png'));
       assert.equal(await self.locator('.sp-duelist-weapon').count(),gearCount);
-      assert.match(await self.locator('.sp-duelist-weapon img').first().getAttribute('src'),new RegExp(firstArt));
+      assert.equal(await self.locator('.sp-duelist-weapon img').first().getAttribute('src'),'/assets/weapons/'+firstArt+'-hd.webp');
       await other.locator('.sp-duelist-portrait').waitFor();
       assert.equal(await other.locator('.sp-duelist-weapon').count(),3-gearCount);
       await p.at('#sparring-lobby').evaluate(root=>Promise.all([...root.querySelectorAll('.sp-duelist img')].map(img=>img.decode())));

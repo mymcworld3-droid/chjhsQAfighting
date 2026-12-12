@@ -186,6 +186,8 @@ async function answer(db,uid,request={},now=Date.now()) {
       success:success||false,rewarded:!!newMastery,reward:done?reward:null,
       finishedAtMs:done?now:0,masteryCount,title};
     const analyticsAllowed=await require('./analytics-privacy.cjs').mayWriteOwnerAnalytics(tx,db,uid);
+    const creditCelebration=await require('./launch-celebration-store.cjs').prepareActivity(tx,db,uid,{now,question:pending.q,receipt:'enlightenment:'+pending.id,user});
+    creditCelebration();
     if(newMastery)require('./economy-analytics.cjs').write(tx,db,uid,state.runId,'enlightenment',{gold:PRIZE.gold,cultivation:PRIZE.cultivation},now);
     tx.update(userRef,patch);
     tx.set(ref,newState);

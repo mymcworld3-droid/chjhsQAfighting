@@ -665,8 +665,7 @@ async function main(){
       return;
     }
     // The server alone publishes a verified per-book kill ledger. A's
-    // overlay must use the trial's book painting, XP animation, level bar
-    // and one 'spirit-pulse' per actual change, without alerting teammate B.
+    // floating text follows the earning weapon, with one sound per real change.
     await a.page.evaluate(()=>{
       window.__dungeonXpSounds=[];
       window.QAGameAudio={play:(name)=>{
@@ -683,22 +682,20 @@ async function main(){
       const toast=document.querySelector('#dungeon-map-view [data-manual-xp-toast]');
       return {
         text:toast?.textContent,
-        artwork:toast?.querySelector('[data-qy-weapon-art="sword-wind"]')?.style.backgroundImage,
-        artworkRole:toast?.querySelector('[data-qy-weapon-art="sword-wind"]')?.getAttribute('role'),
-        animation:getComputedStyle(toast).animationName,
-        progress:toast?.querySelector('[data-manual-xp-progress]')?.getAttribute('data-manual-xp-progress'),
+        weapon:toast?.querySelector('[data-manual-xp-weapon]')?.dataset.manualXpWeapon,
+        animation:getComputedStyle(toast.querySelector('[data-manual-xp-weapon]')).animationName,
+        panels:toast.querySelectorAll('.tc-manual-xp-entry,.tc-manual-xp-progress').length,
+        anchored:!toast.querySelector('[data-manual-xp-weapon]').classList.contains('is-unanchored'),
         soundEvents:window.__dungeonXpSounds||[],
         pointerEvents:getComputedStyle(toast.closest('[data-manual-xp-host]')).pointerEvents
       };
     });
-    assert.match(xpVisual.text,/流風靈劍/);
-    assert.match(xpVisual.text,/\+35 EXP/);
-    assert.match(xpVisual.text,/Lv\./);
-    assert.match(xpVisual.artwork,/\/assets\/weapons\/sword-wind-hd\.webp/);
-    assert.equal(xpVisual.artworkRole,'img');
-    assert.equal(xpVisual.progress,'sword-wind');
+    assert.match(xpVisual.text,/\+35 經驗值/);
+    assert.equal(xpVisual.weapon,'sword-wind');
+    assert.equal(xpVisual.panels,0);
+    assert.equal(xpVisual.anchored,true);
     assert.equal(xpVisual.pointerEvents,'none');
-    assert.match(xpVisual.animation,/tc-manual-xp-enter|none/);
+    assert.match(xpVisual.animation,/tc-manual-xp-float-up|none/);
     assert.deepEqual(xpVisual.soundEvents,['spirit-pulse']);
     assert.equal(await b.page.locator('#dungeon-map-view [data-manual-xp-toast]').count(),0,
       'a teammate must not see another player manuscript credit');

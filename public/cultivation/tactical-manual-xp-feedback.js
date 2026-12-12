@@ -40,7 +40,13 @@ export function manualXpDelta(previous,next,uid,catalog){
   return {books,total:books.reduce((sum,row)=>sum+row.earned,0),roomId:next.id};
 }
 
-export function renderManualXpToast(delta,{esc,bookArt}={}){
+// Live combat uses a text-only cue anchored to the exact equipped weapon.
+export function renderManualXpToast(delta,{esc,bookArt,floating=false}={}){
+  if(floating){
+    if(!delta?.books?.length)return '';
+    const escape=typeof esc==='function'?esc:v=>String(v);
+    return `<div class="tc-manual-xp-floats" data-manual-xp-toast aria-label="武器經驗增加">${delta.books.slice(0,3).map(book=>`<div class="tc-manual-xp-float" data-manual-xp-weapon="${escape(book.id)}" aria-label="${escape(book.name)}"><small class="tc-manual-xp-fallback-name">${escape(book.name)}</small><b>+${finiteCount(book.earned).toLocaleString('zh-TW')} 經驗值</b></div>`).join('')}</div>`;
+  }
   if(!delta?.books?.length)return '';
   const escape=typeof esc==='function'?esc:v=>String(v);
   const image=typeof bookArt==='function'?bookArt:()=>null;
@@ -65,6 +71,55 @@ export function renderManualXpToast(delta,{esc,bookArt}={}){
     <div class="tc-manual-xp-entries">${lines}</div>
     ${extra}
   </div>`;
+}
+
+
+// Keep the cue attached even when the wheel changes size, orientation or
+// selection. The overlay lives outside the interactive/clipped wheel sectors.
+const trackedFloatHosts=new WeakSet();
+export function trackManualXpFloats(host){
+  if(!host||trackedFloatHosts.has(host))return;
+  trackedFloatHosts.add(host);
+  const tick=()=>{
+    const rows=[...host.querySelectorAll('[data-manual-xp-weapon]')];
+    if(!host.isConnected||!rows.length){trackedFloatHosts.delete(host);return;}
+    const frame=host.getBoundingClientRect();
+    const root=host.closest('#tactical-combat,#dungeon-map-view');
+    const stations=[...(root?.querySelectorAll('[data-weapon-art-station]')||[])];
+    const offsets=new Map();
+    for(const row of rows){
+      const id=row.dataset.manualXpWeapon;
+      const station=stations.find(node=>node.dataset.weaponArtStation===id&&node.getBoundingClientRect().width>0);
+      const art=station?.querySelector('.qa-wheel-weapon-art:not([hidden])');
+      const artRect=art?.getBoundingClientRect();
+      const rect=artRect?.width&&artRect?.height?artRect:station?.getBoundingClientRect();
+      row.classList.toggle('is-unanchored',!rect);
+      const size={width:row.offsetWidth,height:row.offsetHeight};
+      const key=rect?id:'fallback';
+      const offset=offsets.get(key)||0;
+      const x=rect?rect.left+rect.width/2-frame.left:frame.width-85;
+      const y=rect?rect.top-frame.top-8:frame.height-110;
+      // Reserve the text width and height so small portrait screens never clip it.
+      const labelX=Math.max(size.width/2+4,Math.min(frame.width-size.width/2-4,x));
+      const labelY=Math.max(size.height+10,y-offset);
+      row.style.left=labelX+'px';
+      row.style.top=labelY+'px';
+      offsets.set(key,offset+size.height+6);
+    }
+    for(const burst of host.querySelectorAll('[data-manual-xp-burst]')){
+      const station=stations.find(node=>node.dataset.weaponArtStation===burst.dataset.manualXpBurst&&node.getBoundingClientRect().width>0);
+      const art=station?.querySelector('.qa-wheel-weapon-art:not([hidden])');
+      const artRect=art?.getBoundingClientRect();
+      const rect=artRect?.width&&artRect?.height?artRect:station?.getBoundingClientRect();
+      burst.hidden=!rect;
+      if(!rect)continue;
+      burst.style.left=(rect.left+rect.width/2-frame.left)+'px';
+      burst.style.top=(rect.top+rect.height/2-frame.top)+'px';
+      burst.style.setProperty('--burst-size',Math.max(32,Math.min(72,Math.max(rect.width,rect.height)+12))+'px');
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
 }
 
 // The dungeon and trial use this same book artwork/EXP toast; only the
@@ -133,7 +188,7 @@ export function battleGrowthAlreadyShown(uid,reward){
   return reward.kind==='unlock'?!!prior?.skills.has(reward.skillId):
     reward.kind==='manual-upgrade'&&Number(reward.level)<=Number(prior?.level||0);
 }
-export function renderManualGrowth(before,after,earnings,uid,{esc}={}){
+export function renderManualGrowth(before,after,earnings,uid,{esc,floating=false}={}){
   if(!uid||!Array.isArray(before?.library)||!Array.isArray(after?.library)||!earnings?.books?.length)return '';
   const escape=typeof esc==='function'?esc:v=>String(v??'');
   const old=new Map(before.library.filter(b=>b?.owned).map(b=>[b.id,b]));
@@ -151,8 +206,14 @@ export function renderManualGrowth(before,after,earnings,uid,{esc}={}){
     seen.level=Math.max(seen.level,book.level);
     for(const s of unlocks)seen.skills.add(s.id);
     shownGrowth.set(key,seen);
+    if(floating){
+      if(levelUp)rows.push(`<span class="tc-level-up-burst" data-manual-xp-burst="${escape(book.id)}" aria-hidden="true"><span class="tc-level-up-halo"></span><span class="tc-level-up-core"></span><svg class="tc-level-up-sparks" viewBox="0 0 100 100" fill="none" focusable="false"><path d="M50 6v13M50 81v13M6 50h13M81 50h13M19 19l9 9M72 72l9 9M19 81l9-9M72 28l9-9" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M35 12l1 5m29 66 1 5M12 65l5-1m66-29 5-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>`);
+      rows.push(`<div class="tc-manual-xp-float tc-manual-xp-float--growth" data-manual-xp-weapon="${escape(book.id)}" aria-label="${escape(book.name)}"><small class="tc-manual-xp-fallback-name">${escape(book.name)}</small>${levelUp?`<b class="tc-level-up-label">等級提升 <svg class="tc-level-up-mark" viewBox="0 0 16 18" width="16" height="18" fill="none" aria-hidden="true" focusable="false"><path d="M3 8L8 3L13 8M3 14L8 9L13 14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> Lv. ${book.level}</b>`:''}${unlocks.map(skill=>`<small>領悟 · ${escape(skill.name)}</small>`).join('')}</div>`);
+      continue;
+    }
     rows.push(`<div class="tc-manual-growth-row"><strong>${escape(book.name)}</strong>${levelUp?`<span>Lv. ${previous.level} → ${book.level}</span>`:''}${unlocks.map(s=>`<small>第${s.levelRequired===5?'二':'三'}招領悟 · ${escape(s.name)}</small>`).join('')}</div>`);
   }
   if(shownGrowth.size>256)shownGrowth.delete(shownGrowth.keys().next().value);
+  if(floating)return rows.join('');
   return rows.length?`<div class="tc-manual-growth" data-manual-growth role="status" aria-live="polite"><b>✦ 武器突破</b>${rows.join('')}</div>`:'';
 }

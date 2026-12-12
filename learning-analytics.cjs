@@ -15,9 +15,11 @@ const validMs=x=>Number.isSafeInteger(x)&&x>=0&&x<=3600000?x:null;
 // Only canonical curriculum labels, never custom scope text, options or answers.
 function metadata(q,user,now){
   try{
+    // Only the server-side Beta game bridge sets this on a verified question.
+    if(q.beta&&q.serverLearningEvidence?.betaEvidence===true)return q.serverLearningEvidence;
     const subject=K.subject(q.subject),grade=grades.has(q.level)?q.level:grades.has(user?.profile?.educationLevel)?user.profile.educationLevel:null;
     const meta=q.meta||q,topic=String(q.learningTopic||q.topic||'');
-    let publisher=null,chapter=null,concept=null;
+    let publisher=null,chapter=null,concept=null,conceptId=null;
     if(subject&&grade){
       const candidates=[];
       for(const scope of (Array.isArray(user?.gameSettings?.focusedUnits)?user.gameSettings.focusedUnits:[]).slice(0,24)){
@@ -28,13 +30,16 @@ function metadata(q,user,now){
       }
       const unique=[...new Map(candidates.map(x=>[JSON.stringify(x),x])).values()];
       if(unique.length===1){publisher=unique[0].publisher;chapter=unique[0].chapter;}
-      const standard=C.concept(q.adaptive?.standardConceptId||meta.standard_concept_id||meta.concept_id);
-      if(standard&&standard.subject===subject&&standard.grades.includes(grade))concept=standard.name;
+      const explicit=q.adaptive?.standardConceptId||meta.standard_concept_id||meta.concept_id;
+      const standard=explicit?C.concept(explicit):candidates.length===1?C.resolveConcept({subject,level:grade,name:topic}):null;
+      if(standard&&standard.subject===subject&&standard.grades.includes(grade)){concept=standard.name;conceptId=standard.conceptId;}
     }
     const normalized=typeof q.q==='string'?q.q.normalize('NFKC').replace(/\s+/g,'').toLowerCase().slice(0,4000):'';
     let qualityHash=null;try{qualityHash=require('./question-quality-analytics.cjs').questionKey(q.q);}catch(_){}
-    return {version:1,qualityHash,subject:subject||null,grade,publisher,chapter,concept,points:K.labels(q,subject).slice(0,8).map(x=>x.name),
-      form:forms.includes(meta.question_form)?meta.question_form:null,difficulty:difficulty(q.difficulty||q.adaptive?.difficulty),
+    const policy=q.adaptive?.policyVersion,role=q.adaptive?.role;
+    const strategy=Number.isSafeInteger(policy)&&policy>=1&&policy<=10000&&['diagnostic','reinforce','review','challenge','practice'].includes(role)&&difficulty(q.adaptive?.difficulty)?{policyVersion:policy,role,targetDifficulty:q.adaptive.difficulty}:null;
+    return {version:1,...(strategy?{strategy}:{}),qualityHash,subject:subject||null,grade,publisher,chapter,concept,conceptId,conceptRegistryRevision:conceptId?require('./concept-registry/index.json').revision:null,points:K.labels(q,subject).slice(0,8).map(x=>x.name),
+      form:forms.includes(meta.question_form)?meta.question_form:null,difficulty:difficulty(q.difficulty||q.adaptive?.difficulty),...(q.beta?{betaEvidence:true,qualityStatus:'beta-correction-unreconciled'}:{}),
       questionHash:normalized?digest(normalized):null,elapsedMs:Number.isSafeInteger(q.createdAtMs)&&q.createdAtMs>0?validMs(now-q.createdAtMs):null};
   }catch(_){return null;}
 }
@@ -92,7 +97,8 @@ function coverage(){
 }
 function summarize(events,{individual=false,filters={},invalidHashes=new Set()}={}){
   const verified=events.filter(e=>e.type==='verified_answer'&&typeof e.correct==='boolean');
-  const rows=verified.filter(e=>e.learning?.version===1&&e.uid&&!invalidHashes.has(e.learning.qualityHash)).sort((a,b)=>stamp(a.at)-stamp(b.at));
+  const submissions=events.filter(e=>e.type==='verified_submission'&&typeof e.correct==='boolean'&&e.uid&&!invalidHashes.has(e.learning?.qualityHash));
+  const rows=verified.filter(e=>e.learning?.version===1&&e.uid&&e.learning.qualityStatus!=='beta-correction-unreconciled'&&!invalidHashes.has(e.learning.qualityHash)).sort((a,b)=>stamp(a.at)-stamp(b.at));
   const seen=new Set(),annotated=rows.map(e=>{const q=e.learning.questionHash,key=q?e.uid+':'+q:null,repeat=key?seen.has(key):null;if(key)seen.add(key);return {...e,repeat};});
   const dims=['grade','subject','publisher','chapter','concept','form','difficulty'];
   const f=Object.fromEntries(dims.filter(k=>typeof filters?.[k]==='string'&&filters[k].length<=120&&filters[k]).map(k=>[k,filters[k]]));
@@ -106,7 +112,7 @@ function summarize(events,{individual=false,filters={},invalidHashes=new Set()}=
   const grouped=(fn)=>{const map=new Map();for(const e of selected)for(const label of fn(e)){if(!label)continue;if(!map.has(label))map.set(label,[]);map.get(label).push(e);}return [...map].flatMap(([label,xs])=>{const c=count(xs);return c?[{label,...c}]:[];}).sort((a,b)=>b.n-a.n).slice(0,100);};
   const byDimension=Object.fromEntries(dims.map(k=>[k,grouped(e=>[e.learning[k]])]));
   const points=grouped(e=>e.learning.points||[]),trend=grouped(e=>[e.day+'／'+(e.learning.difficulty||'未知')]).sort((a,b)=>a.label.localeCompare(b.label));
-  return {verified:individual||new Set(verified.map(e=>e.uid)).size>=MIN_GROUP?verified.length:null,covered:count(selected),options,filters:f,byDimension,points,trend,weakness:points.filter(p=>p.firstN>=10&&p.firstAccuracy<60).sort((a,b)=>a.firstAccuracy-b.firstAccuracy),minimumPlayers:individual?1:MIN_GROUP};
+  return {signedSubmissions:individual||new Set(submissions.map(e=>e.uid)).size>=MIN_GROUP?submissions.length:null,signedSubmissionAccuracy:individual||new Set(submissions.map(e=>e.uid)).size>=MIN_GROUP?pct(submissions.filter(e=>e.correct).length,submissions.length):null,verified:individual||new Set(verified.map(e=>e.uid)).size>=MIN_GROUP?verified.length:null,covered:count(selected),options,filters:f,byDimension,points,trend,weakness:points.filter(p=>p.firstN>=10&&p.firstAccuracy<60).sort((a,b)=>a.firstAccuracy-b.firstAccuracy),minimumPlayers:individual?1:MIN_GROUP};
 }
 function operations(events){
   const rows=events.filter(e=>e.type==='learning_operation'&&opKinds.includes(e.kind));

@@ -27,7 +27,7 @@ test('stage unlock labels match active gates and permanent access without invent
  assert.equal(J.unlocks('path-foundation',{score:19,accessScore:20})[0].unlocked,true);
  assert.equal(J.unlocks('path-mahayana',{score:1319,accessScore:1920})[0].unlocked,false);
  assert.equal(J.unlocks('path-mahayana',{score:1320})[0].unlocked,true);
- assert.equal(J.unlocks('path-golden',{score:1000}).length,2);
+ assert.equal(J.unlocks('path-golden',{score:1000}).length,0);
 });
 
 test('every journey emblem uses the canonical atlas realm glyph',()=>{
@@ -45,9 +45,7 @@ test('Foundation dungeon unlock remains without a redundant introduction',()=>{
  assert.ok(dungeon.unlocked);assert.equal(dungeon.description,undefined);
  assert.ok(!J.unlocks('path-qi-five').some(x=>x.name==='武器副本'));
  const golden=J.unlocks('path-golden',{score:80});
- assert.equal(golden.find(x=>x.name==='魔域').unlocked,true);
- assert.equal(golden.find(x=>x.name==='沙盒探索').planned,true);
- assert.equal(golden.find(x=>x.name==='沙盒探索').unlocked,false);
+ assert.deepEqual(golden,[]);
 });
 
 test('actual realm remains the active stage when earlier rewards are unclaimed',()=>{
@@ -59,4 +57,15 @@ test('actual realm remains the active stage when earlier rewards are unclaimed',
  assert.equal(j.groups[0].claimed,0);
  assert.equal(j.groups[0].done,true);
  assert.ok(j.groups[0].rows.every(q=>q.claimable));
+});
+
+test('each realm counts only unlocked unclaimed claimable tasks, including earlier realms',()=>{
+ const row=(id,stage,extra={})=>({id,realmStage:stage,realmScore:0,complete:true,claimable:true,claimed:false,locked:false,realmLocked:false,...extra});
+ const pathRows=[row('a','path-qi-five'),row('b','path-qi-five'),row('c','path-foundation'),row('d','path-golden',{realmLocked:true}),row('e','path-nascent',{locked:true}),row('f','path-spirit',{claimed:true}),row('g','path-void',{claimable:false})];
+ const view=()=>J.journey({pathRows,realmGate:{currentId:'path-foundation'}},R.PATH);
+ assert.deepEqual(view().groups.map(g=>g.claimable),[2,1,0,0,0,0]);
+ pathRows[0].claimed=true;assert.equal(view().groups[0].claimable,1);
+ pathRows[1].claimed=true;assert.equal(view().groups[0].claimable,0);
+ assert.equal(view().groups[1].claimable,1);
+ pathRows[1].claimed=false;assert.equal(view().groups[0].claimable,1,'failed claim restores dot');
 });

@@ -84,7 +84,7 @@
   // Each book keeps its own unlock and EXP source even for a shared move.
   const shared=(move,id,power)=>({...move,id,moveId:move.id,power});
   const straight=technique('wind-slash','流風斬',2,3,'line',1.2,'選擇一個方向，斬擊前方直線三格。');
-  const breakLine=technique('wind-thousand','遠線破擊',4,null,'line',2.6,
+  const breakLine=technique('wind-thousand','遠線破擊',6,null,'line',2.6,
     '劍氣沿直線延伸至石障或邊界。命中後將存活敵人推至最遠的可落腳格。',{unlimited:true,pushToEdge:true});
   const straightFist=technique('rock-fist','直拳',2,2,'line',1.3,'攻擊前方直線兩格。');
   const ORIGINAL_BOOKS=Object.freeze([
@@ -179,13 +179,20 @@
   const bowBooks=()=>bowCatalog()?.BOOKS||[];
   const RELEASE_BOW_WEAPONS=bowCatalog()?.RELEASED===true;
   const BOOKS=Object.freeze([...(RELEASE_NEW_WEAPONS?[...ORIGINAL_BOOKS,...DEVELOPMENT_BOOKS]:ORIGINAL_BOOKS),...(RELEASE_BOW_WEAPONS?bowBooks():[])]);
-  const BY_BOOK=Object.freeze(Object.fromEntries(BOOKS.map(book=>[book.id,book])));
-  const BY_SKILL=Object.freeze(Object.fromEntries(BOOKS.flatMap(book=>book.skills.map(skill=>[skill.id,skill]))));
+  const LAUNCH_WEAPON=book('sword-qingyun-founder','青雲開山劍','sword','一劍開山，萬道歸宗。正式晉升化神後可裝備與修煉。',[
+    technique('qingyun-cut-cloud','開雲斬',2,3,'line',.75,'斬出穿透多名敵人的直線劍氣，遇石障停止。',{color:'#c2e3cc'}),
+    technique('qingyun-return-wind','迴風離塵',3,3,'line',1.15,'斬出直線劍氣，身後有空地時後退一格。',{retreat:1,color:'#a5c7af'}),
+    technique('qingyun-open-sky','一劍開青雲',5,5,'line',1.8,'斬出五格直線劍氣，留下金青色劍痕。',{color:'#e9d495'})
+  ],'化神');
+  const KNOWN_BOOKS=[...BOOKS,LAUNCH_WEAPON];
+  const BY_BOOK=Object.freeze(Object.fromEntries(KNOWN_BOOKS.map(book=>[book.id,book])));
+  const BY_SKILL=Object.freeze(Object.fromEntries(KNOWN_BOOKS.flatMap(book=>book.skills.map(skill=>[skill.id,skill]))));
   // Equipment is a fixed, per-realm contribution, independent of mastery.
   const WEAPON_STATS=Object.freeze({
     '煉氣':Object.freeze({attack:100,maxHp:25}),
     '築基':Object.freeze({attack:125,maxHp:40}),
-    '金丹':Object.freeze({attack:160,maxHp:60})
+    '金丹':Object.freeze({attack:160,maxHp:60}),
+    '化神':Object.freeze({attack:220,maxHp:100})
   });
   const WEAPON_STAT_REFERENCE_ATTACK=200;
   function weaponStats(id,stars=0){
@@ -220,7 +227,7 @@
   }
   function combatSkillAtLevel(skill,level,stars=0){
     const legacy=skillAtLevel(skill,level,stars);
-    if(skill.kind==='fist-focus'||skill.school==='bow'&&skill.kind!=='gravity-core')return {...legacy,combatVersion:4};
+    if(skill.manualId===LAUNCH_WEAPON.id||skill.kind==='fist-focus'||skill.school==='bow'&&skill.kind!=='gravity-core')return {...legacy,combatVersion:4};
     // Keep the legacy catalog for old room snapshots; tune the current v4
     // prism output without changing reflection geometry, costs or ray count.
     const prismFactor=skill.id==='prism-reflect'?.85:skill.id==='prism-scatter'?.8:1;
@@ -420,7 +427,8 @@
       const stars=refinementFor(record);
       books[id]={exp:mastery(exp).exp,
         ...(record?.tierRealm||record?.copies?{tierRealm,copies:{[tierRealm]:copies}}:{}),
-        ...(stars?{refinement:stars}:{})};
+        ...(stars?{refinement:stars}:{}),
+        ...(id===LAUNCH_WEAPON.id&&Number.isSafeInteger(record?.launchFirstForgeAt)?{launchFirstForgeAt:record.launchFirstForgeAt}:{})};
     }
     const school=['sword','body'].includes(raw?.school)?raw.school:null;
     const equipped=[],moves=new Set();
@@ -517,19 +525,45 @@
         ||realmRank(b.book)-realmRank(a.book)||a.index-b.index)
       .map(row=>row.book);
   }
-  function publicState(raw,realmScore=0){
-    const s=weaponize(raw),weaponIds=s.weaponIds,score=normalizedScore(realmScore);
+  function launchRealmScore(stats={}){
+    const gate=stats?.realmDungeonGateV1;
+    if(gate?.manualPromotion===true)return realmForScore(gate.highestScore).score;
+    if(gate?.version===1){
+      const legacy=[0,28,68,188,428,788,1268,1868], current=[0,80,120,240,480,840,1320,1920];
+      return current[legacy.findLastIndex(value=>normalizedScore(gate.highestScore)>=value)]||0;
+    }
+    return 0;
+  }
+  const launchReady=stats=>launchRealmScore(stats)>=240;
+  const needsLaunchRealm=id=>id===LAUNCH_WEAPON.id||BY_SKILL[id]?.manualId===LAUNCH_WEAPON.id;
+  function allowedWeapon(id, stats){return !needsLaunchRealm(id)||launchReady(stats);}
+  function enforceLaunchRealm(raw, stats){
+    if(!raw||launchReady(stats))return raw;
+    const valid=id=>!needsLaunchRealm(id);
+    return {...raw,
+      ...(Array.isArray(raw.weaponIds)?{weaponIds:raw.weaponIds.map(id=>valid(id)?id:null)}:{}),
+      ...(Array.isArray(raw.equipped)?{equipped:raw.equipped.filter(valid)}:{}),
+      ...(Array.isArray(raw.loadouts)?{loadouts:raw.loadouts.map(slot=>({...slot,skillIds:(slot?.skillIds||[]).filter(valid)}))}:{})
+    };
+  }
+  function publicState(raw,realmScore=0,stats={}){
+    const s=weaponize(enforceLaunchRealm(raw,stats)),weaponIds=s.weaponIds,score=normalizedScore(realmScore);
     // Do not expose undiscovered scriptures to the cultivation UI.
-    const library=BOOKS.filter(book=>!!s.books[book.id]).map(book=>{
-      const levelInfo=mastery(s.books[book.id].exp);
+    const library=KNOWN_BOOKS.filter(book=>!!s.books[book.id]).map(book=>{
+      const levelInfo=mastery(s.books[book.id].exp),realmReady=allowedWeapon(book.id,stats);
       return {id:book.id,name:book.name,school:book.school,weaponType:book.weaponType,tierRealm:book.tierRealm,weaponCopies:s.books[book.id].copies||{[book.tierRealm]:1},refinement:refinementFor(s.books[book.id]),description:book.description,
-        owned:true,equipmentStats:weaponStats(book.id,refinementFor(s.books[book.id])),...levelInfo,upgrade:upgradeQuote(levelInfo.exp),skills:book.skills.map(skill=>publicSkill(skill,levelInfo.level,score,refinementFor(s.books[book.id])))};
+        owned:true,equipmentStats:weaponStats(book.id,refinementFor(s.books[book.id])),...levelInfo,upgrade:realmReady?upgradeQuote(levelInfo.exp):null,
+        ...(book.id===LAUNCH_WEAPON.id?{realmReady,requiredRealm:'化神',firstForge:!!s.books[book.id].launchFirstForgeAt}:{}),
+        skills:book.skills.map(skill=>{
+          const row=publicSkill(skill,levelInfo.level,score,refinementFor(s.books[book.id]));
+          return realmReady?row:{...row,realmReady:false,unlocked:false};
+        })};
     });
     return {...s,weaponIds,realmScore:score,realmName:realmForScore(score).name,
-      attackBonus:manualAttackBonus(s),equipmentStats:equippedWeaponStats(s),cultivationBonusPercent:library.filter(book=>book.level>=MAX_LEVEL).length*100,maxManualLevel:MAX_LEVEL,library};
+      attackBonus:manualAttackBonus(s),equipmentStats:equippedWeaponStats(s),cultivationBonusPercent:library.filter(book=>book.realmReady!==false&&book.level>=MAX_LEVEL).length*100,maxManualLevel:MAX_LEVEL,library};
   }
   // Compatibility field for older clients. Ownership and collection grant no attack.
   function manualAttackBonus(){return 0;}
   const starterFor=school=>school==='sword'?'sword-wind':school==='body'?'body-rock':null;
-  return Object.freeze({BOOKS,BY_BOOK,BY_SKILL,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,RELEASE_BOW_WEAPONS,bowBooks,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,WEAPON_STATS,WEAPON_STAT_REFERENCE_ATTACK,weaponStats,equippedWeaponStats,weaponCombatStats,skillAttackCalibration,combatSkillAtLevel,skillAttackPercentText,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillDamageBonus,skillForWeapon,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
+  return Object.freeze({BOOKS,LAUNCH_WEAPON,BY_BOOK,BY_SKILL,launchRealmScore,launchReady,allowedWeapon,enforceLaunchRealm,DEVELOPMENT_BOOKS,RELEASE_NEW_WEAPONS,RELEASE_BOW_WEAPONS,bowBooks,EXP_PER_KILL,MAX_LEVEL,MAX_GOLD_LEVEL,MAX_EXP,REALMS,realmForScore,realmForStage,expForBeast,killExpAwards,meetsRealm,xpForNextLevel,totalExpForLevel,levelForExp,mastery,upgradeQuote,WEAPON_STATS,WEAPON_STAT_REFERENCE_ATTACK,weaponStats,equippedWeaponStats,weaponCombatStats,skillAttackCalibration,combatSkillAtLevel,skillAttackPercentText,MAX_SKILL_LEVEL,MAX_REFINEMENT,REFINEMENT_PERCENT,refinementPercent,refinement,refinementFor,copyCount,skillLevel,skillDamageBonus,skillForWeapon,skillAtLevel,singleHitDamage,descriptionWithDamage,skillUpgradeQuote,legacyKillsToExp,normalize,weaponize,unlocked,manualAttackBonus,sortedOwnedWeapons,publicState,starterFor});
 });

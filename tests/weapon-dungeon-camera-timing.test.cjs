@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const Camera=require('../public/cultivation/tactical-camera.js');
 const source=fs.readFileSync(require.resolve('../public/cultivation/tactical-renderer.js'),'utf8')
- .replace(/^import .*;$/gm,'').replace('export class TacticalRenderer','class TacticalRenderer');
+ .replace(/^import .*;$/gm,'').replace(/^export /gm,'');
 function fixture(){
  const frames=new Map(),timers=new Map(),listeners=new Map(),phases=[];
  let seq=0,rect={width:390,height:600};

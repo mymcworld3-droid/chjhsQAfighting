@@ -2,7 +2,8 @@ import './bow-weapon-catalog.js';
 import './manual-rules.js?v=20261129-skill-balance-v2';
 import {skillArt,bookArt} from './manual-art.js';
 import './tactical-rules.js?v=20261206-stage5-near-death-v1';
-import {TacticalRenderer} from './tactical-renderer.js?v=20261206-stage5-near-death-v1';
+import {TacticalRenderer} from './tactical-renderer.js?v=20261211-founder-v3';
+import './launch-weapon-skins.js';
 
 const R=globalThis.QATactical,Manuals=globalThis.QAManuals;
 const uid='practice-player',canvas=document.getElementById('battle');
@@ -22,8 +23,17 @@ const hints={
   block:'點擊空格放置障礙，再點障礙可移除。'
 };
 // Keep every weapon-specific skill ID, including shared moves with different power.
+const search=globalThis.location?.search?new URLSearchParams(globalThis.location.search):null;
+const previewSkin=search?.get('skin');
+const {SKINS,SKIN_NAMES,SKIN_WEAPONS}=globalThis.QALaunchWeaponSkins;
+const skinSlot=value=>typeof value==='string'&&value.startsWith('skin:')&&Object.hasOwn(SKINS,value.slice(5))?value.slice(5):null;
+const previewBook=slot=>slot?SKIN_WEAPONS[SKINS[slot]]:null;
+const skillMatchesOption=(skill,value)=>{
+  const slot=skinSlot(value);
+  return slot?skill.manualId===previewBook(slot).id:skill.school===value;
+};
 const bowBooks=globalThis.QABowCatalog?.BOOKS||[];
-const books=[...new Map([...Manuals.BOOKS,...bowBooks].map(b=>[b.id,b])).values()],techniques=books.flatMap(book=>book.skills);
+const books=[...new Map([...Manuals.BOOKS,...bowBooks,...(search?.has('launch')?[Manuals.LAUNCH_WEAPON]:[])].map(b=>[b.id,b])).values()],techniques=books.flatMap(book=>book.skills);
 const bookFor=sk=>books.find(b=>b.id===sk.manualId);
 const isBow=sk=>sk.school==='bow';
 const skillFor=(player,sk)=>isBow(sk)?R.bowPracticeSkill(sk.id):R.manualSkillFor(player,sk.id);
@@ -70,7 +80,8 @@ function refreshControls(){
   $('#tool-hint').textContent=tool==='cast'&&chosen.kind==='mirror-summon'?'選擇一至三格內的對稱中心，蜃影將出現在對側':tool==='cast'&&chosen.kind==='weave-thread'?'點選第一端點，再點第二端點施放':hints[tool];
   $('#cast-self').hidden=chosen.range!==0||tool!=='cast';
   $('#cast-self').textContent='施放'+chosen.name;
-  $('#weapon-name').textContent=bookFor(chosen).name;
+  const slot=skinSlot($('#school').value);
+  $('#weapon-name').textContent=slot?SKIN_NAMES[SKINS[slot]]+' · '+bookFor(chosen).name:bookFor(chosen).name;
   $('#cast-self').disabled=busy||state.status!=='active';
   $('#next-turn').disabled=busy||state.status!=='active';
   const glyph=$('#glyph'),art=skillArt(chosen)||bookArt(chosen.manualId);
@@ -90,7 +101,7 @@ function render(selected=selection){
 }
 function setSkill(id){
   const next=techniques.find(skill=>skill.id===id);
-  if(!next)return;
+  if(!next||!skillMatchesOption(next,$('#school').value))return;
   const changedSchool=isBow(chosen)!==isBow(next);chosen=next;selection=null;
   const copy=changedSchool?newBattle():structuredClone(state);
   copy.actors.find(actor=>actor.uid===uid).manualSkills=isBow(chosen)?[]:[chosen.id];
@@ -101,9 +112,11 @@ function setSkill(id){
 }
 function updateSkillOptions(){
   const school=$('#school').value,select=$('#skill');
-  const available=techniques.filter(item=>item.school===school);
+  const slot=skinSlot(school);
+  renderer.practiceSkin=slot;
+  const available=techniques.filter(item=>skillMatchesOption(item,school));
   select.replaceChildren(...available.map(skill=>{
-    const option=document.createElement('option');option.value=skill.id;option.textContent=bookFor(skill).name+' · '+skill.name;return option;
+    const option=document.createElement('option');option.value=skill.id;option.textContent=(slot?SKIN_NAMES[SKINS[slot]]:bookFor(skill).name)+' · '+skill.name;return option;
   }));
   $('#skill-count').textContent=available.length+' 招';
   if(available.length)setSkill(available[0].id);
@@ -134,7 +147,7 @@ function demoBattle(){
   const board={width:battle.width,height:battle.height,blocked:p=>R.blocked(battle,p)};
   const add=(type,position)=>{
     battle.weaponObjects=globalThis.QAWeaponObjects.add(battle.weaponObjects,{
-      type,position,board,ownerUid:uid,generatedAt:0,occupied:p=>!!R.at(battle,p)});
+      type,position,board,ownerUid:uid,generatedAt:0,...(type==='core'&&chosen.kind==='crosswave'?{sourceSkillId:'bow-star-side'}:{}),occupied:p=>!!R.at(battle,p)});
   };
   if(['weave-thread','weave-domain'].includes(chosen.kind)){
     add('mark',{x:4,y:2});add('mark',{x:7,y:5});add('mark',{x:5,y:6});
@@ -236,6 +249,7 @@ function onTile(point){
 function start(){
   state=newBattle();
   renderer=new TacticalRenderer(canvas,onTile,refreshControls,undefined,undefined,'.');
+  renderer.practiceSkin=null;
   $('#school').addEventListener('change',updateSkillOptions);
   $('#skill').addEventListener('change',event=>setSkill(event.target.value));
   document.querySelectorAll('[data-tool]').forEach(button=>button.addEventListener('click',()=>setTool(button.dataset.tool)));
@@ -253,9 +267,15 @@ function start(){
   });
   updateSkillOptions();
   // Shareable preset URLs use the real demo rather than a second VFX renderer.
-  if(globalThis.location?.search){
-    const params=new URLSearchParams(globalThis.location.search),preset=techniques.find(sk=>sk.id===params.get('skill'));
-    if(preset){$('#school').value=preset.school;updateSkillOptions();$('#skill').value=preset.id;setSkill(preset.id);if(params.get('demo')==='1')demonstrate();}
+  if(search){
+    const slot=Object.hasOwn(SKINS,previewSkin)?previewSkin:null;
+    const requested=techniques.find(sk=>sk.id===search.get('skill'));
+    const preset=requested||books.find(book=>book.id===previewBook(slot)?.id)?.skills[0];
+    if(preset){
+      const value=slot&&skillMatchesOption(preset,'skin:'+slot)?'skin:'+slot:preset.school;
+      $('#school').value=value;updateSkillOptions();$('#skill').value=preset.id;setSkill(preset.id);
+      if(search.get('demo')==='1')demonstrate();
+    }
   }
 }
 start();
