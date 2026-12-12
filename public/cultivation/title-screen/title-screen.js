@@ -7,6 +7,11 @@ const artwork = ([layer, landscape, portrait]) => `<picture class="qy-title-${la
 const { sword, wordmark } = titleArt;
 const reducedMotion = '(prefers-reduced-motion: reduce)';
 const saveKey = 'qingyun-title-reduced-motion';
+// Keep the CSS reveal timeline and the interaction gate in agreement.
+export const TITLE_INTRO_DURATION = 3600;
+const INTRO_ASSET_DEADLINE = 800;
+const AUTH_EXIT_MS = 150;
+const AUTH_REVEAL_MS = 420;
 const titleIcons = {
   settings: '<circle cx="12" cy="12" r="9"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5M5.6 5.6l3 3m6.8 6.8 3 3m0-12.8-3 3m-6.8 6.8-3 3"/><circle cx="12" cy="12" r="3"/>',
   notices: '<path d="M5 4h13a2 2 0 0 1 0 4h-1v12H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m0 16h13a2 2 0 0 0 0-4h-2M8 9h5m-5 3h5"/>',
@@ -22,6 +27,9 @@ function readReducedMotion() {
 export function mountTitleScreen({ user = null, pending = false, onLogin, onGuest, onEntering, onEnter, onSignOut, getAnnouncement, version }) {
   const screen = document.createElement('section');
   screen.id = 'qy-title-screen';
+  screen.tabIndex = -1;
+  screen.classList.add('qy-title-intro');
+  screen.dataset.titleIntro = 'preparing';
   screen.setAttribute('role', 'dialog');
   screen.setAttribute('aria-modal', 'true');
   screen.setAttribute('aria-labelledby', 'qy-title-name');
@@ -33,6 +41,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
       <div class="qy-title-sword" style="--qy-sword: url('${sword}')"><img src="${sword}" alt="" decoding="async"></div>
       ${artwork(titleArt.frontMist)}
       <div class="qy-title-grain"></div>
+      <div class="qy-title-intro-veil" aria-hidden="true"></div>
       <div class="qy-title-particles"></div>
     </div>
     <div class="qy-title-brand">
@@ -80,6 +89,80 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
   let gotoTimer, parallaxFrame, sourceButton;
   let entering = false, authenticating = false, authGeneration = 0, authUser = user;
   let authPending = pending, pendingTimer, identityName = '';
+  let reduced = readReducedMotion();
+  let introReady = false, introStarted = false, introTimer, introAssetTimer, introFrame, introStartFrame;
+  let authVisualBusy = false, authSwapTimer, authRevealTimer, commitAuthVisual, visualMode;
+  function syncControlLocks() {
+    action.inert = menu.inert = !introReady || authVisualBusy || !panel.hidden || entering;
+  }
+  function focusTitleAction() {
+    if (!introReady || authVisualBusy || !panel.hidden || entering || document.hidden) return;
+    const target = authPending ? menu.querySelector('button') : authUser ? enter : login;
+    if (target && !target.disabled && !target.hidden) target.focus({ preventScroll: true });
+  }
+  function clearAuthVisualTimers() {
+    clearTimeout(authSwapTimer);
+    clearTimeout(authRevealTimer);
+    action.classList.remove('qy-title-auth-leaving', 'qy-title-auth-arriving');
+  }
+  function finishAuthVisual() {
+    clearAuthVisualTimers();
+    const commit = commitAuthVisual;
+    commitAuthVisual = undefined;
+    commit?.();
+    authVisualBusy = false;
+    syncControlLocks();
+    focusTitleAction();
+  }
+  function finishIntro() {
+    if (introReady || signal.aborted) return;
+    introReady = true;
+    clearTimeout(introAssetTimer);
+    clearTimeout(introTimer);
+    cancelAnimationFrame(introFrame);
+    cancelAnimationFrame(introStartFrame);
+    screen.classList.remove('qy-title-intro', 'qy-title-intro-playing');
+    screen.dataset.titleIntro = 'ready';
+    syncControlLocks();
+    focusTitleAction();
+  }
+  function startIntro() {
+    if (introReady || introStarted || signal.aborted) return;
+    if (reduced || media.matches || document.hidden) { finishIntro(); return; }
+    const images = [...screen.querySelectorAll('.qy-title-art img, #qy-title-name img')];
+    const waiting = images.filter(img => !img.complete);
+    let remaining = waiting.length;
+    const begin = () => {
+      if (introReady || introStarted || signal.aborted) return;
+      introStarted = true;
+      clearTimeout(introAssetTimer);
+      // A committed initial frame prevents the first paint from flashing the
+      // completed scene. Never wait indefinitely for an image or decoder.
+      introFrame = requestAnimationFrame(() => {
+        introStartFrame = requestAnimationFrame(() => {
+          if (introReady || signal.aborted) return;
+          screen.classList.add('qy-title-intro-playing');
+          screen.dataset.titleIntro = 'playing';
+          introTimer = setTimeout(finishIntro, TITLE_INTRO_DURATION);
+        });
+      });
+    };
+    for (const img of waiting) {
+      if (img !== wordmarkImage) img.classList.add('qy-title-image-waiting');
+      let settled = false;
+      const settle = () => {
+        if (settled) return;
+        settled = true;
+        img.classList.remove('qy-title-image-waiting');
+        if (--remaining === 0) begin();
+      };
+      img.addEventListener('load', settle, { once: true, signal });
+      img.addEventListener('error', settle, { once: true, signal });
+      if (img.complete) settle();
+    }
+    if (!remaining) begin();
+    else if (!introStarted) introAssetTimer = setTimeout(begin, INTRO_ASSET_DEADLINE);
+  }
   function setStatus(message = '') { authStatus.textContent = message; }
   function setIdentity(name) {
     if (!authUser) return;
@@ -95,26 +178,48 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
     authPending = checking;
     authenticating = entering = false;
     screen.classList.remove('qy-title-entering');
-    screen.classList.toggle('qy-title-signed-out', !authUser);
     screen.removeAttribute('aria-busy');
     panel.hidden = true;
-    action.inert = menu.inert = false;
-    enter.hidden = !authUser || checking;
-    login.hidden = guest.hidden = !!authUser || checking;
-    enter.disabled = login.disabled = guest.disabled = false;
-    if (checking) {
-      setStatus('正在確認帳號身分…');
-      pendingTimer = setTimeout(() => { if (authPending) setStatus('帳號驗證尚未完成，請確認網路連線或重新整理。'); }, 15000);
-    } else if (authUser) {
-      setIdentity();
-      enter.focus({ preventScroll: true });
-    } else {
-      setStatus('');
-      login.focus({ preventScroll: true });
+    clearAuthVisualTimers();
+    commitAuthVisual = undefined;
+    const generation = authGeneration;
+    const nextMode = checking ? 'checking' : authUser ? 'signed-in' : 'signed-out';
+    const animate = introReady && !reduced && !media.matches && !document.hidden && visualMode && visualMode !== nextMode;
+    const render = () => {
+      if (generation !== authGeneration || signal.aborted) return;
+      visualMode = nextMode;
+      screen.classList.toggle('qy-title-signed-out', !authUser);
+      enter.hidden = !authUser || checking;
+      login.hidden = guest.hidden = !!authUser || checking;
+      enter.disabled = login.disabled = guest.disabled = false;
+      if (checking) {
+        setStatus('正在確認帳號身分…');
+        pendingTimer = setTimeout(() => { if (authPending) setStatus('帳號驗證尚未完成，請確認網路連線或重新整理。'); }, 15000);
+      } else if (authUser) setIdentity(identityName);
+      else setStatus('');
+    };
+    if (!animate) {
+      render();
+      authVisualBusy = false;
+      syncControlLocks();
+      focusTitleAction();
+      return;
     }
+    authVisualBusy = true;
+    syncControlLocks();
+    commitAuthVisual = render;
+    action.classList.add('qy-title-auth-leaving');
+    authSwapTimer = setTimeout(() => {
+      if (generation !== authGeneration || signal.aborted) return;
+      action.classList.remove('qy-title-auth-leaving');
+      commitAuthVisual = undefined;
+      render();
+      action.classList.add('qy-title-auth-arriving');
+      authRevealTimer = setTimeout(finishAuthVisual, AUTH_REVEAL_MS);
+    }, AUTH_EXIT_MS);
   }
   async function authenticate(task) {
-    if (authPending || authUser || authenticating || typeof task !== 'function') return;
+    if (!introReady || authVisualBusy || authPending || authUser || authenticating || typeof task !== 'function') return;
     const generation = authGeneration;
     authenticating = true;
     login.disabled = guest.disabled = true;
@@ -145,7 +250,6 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
       }
     }
   }
-  let reduced = readReducedMotion();
   screen.querySelector('.qy-title-version').textContent = version || '';
 
   function showWordmark() {
@@ -168,7 +272,11 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
   function syncMotion() {
     screen.classList.toggle('qy-title-still', reduced || media.matches);
     screen.classList.toggle('qy-title-paused', document.hidden);
-    if (document.hidden || reduced || media.matches) resetParallax();
+    if (document.hidden || reduced || media.matches) {
+      resetParallax();
+      finishIntro();
+      if (authVisualBusy) finishAuthVisual();
+    }
   }
 
   function resetParallax() {
@@ -180,7 +288,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
 
   function closePanel() {
     panel.hidden = true;
-    action.inert = menu.inert = false;
+    syncControlLocks();
     sourceButton?.focus({ preventScroll: true });
   }
 
@@ -274,6 +382,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
   login.addEventListener('click', () => void authenticate(onLogin), { signal });
   guest.addEventListener('click', () => void authenticate(onGuest), { signal });
   enter.addEventListener('click', () => {
+    if (!introReady || authVisualBusy) return;
     if (entering || !authUser || authPending) return;
     entering = true;
     screen.classList.add('qy-title-entering');
@@ -286,11 +395,16 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
   }, { signal });
   menu.addEventListener('click', event => {
     const button = event.target.closest('[data-title-menu]');
-    if (button && !entering) showPanel(button);
+    if (button && introReady && !authVisualBusy && !entering) showPanel(button);
   }, { signal });
   close.addEventListener('click', closePanel, { signal });
   panel.addEventListener('click', event => { if (event.target === panel) closePanel(); }, { signal });
   screen.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !introReady) {
+      event.preventDefault();
+      finishIntro();
+      return;
+    }
     if (event.key === 'Escape' && !panel.hidden) {
       event.preventDefault();
       closePanel();
@@ -306,7 +420,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
     }
   }, { signal });
   screen.addEventListener('pointermove', event => {
-    if (entering || reduced || media.matches || document.hidden || !finePointer.matches || parallaxFrame != null) return;
+    if (!introReady || entering || reduced || media.matches || document.hidden || !finePointer.matches || parallaxFrame != null) return;
     const x = event.clientX / window.innerWidth - .5;
     const y = event.clientY / window.innerHeight - .5;
     parallaxFrame = requestAnimationFrame(() => {
@@ -318,8 +432,10 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
   screen.addEventListener('pointerleave', resetParallax, { signal });
   media.addEventListener('change', syncMotion, { signal });
   document.addEventListener('visibilitychange', syncMotion, { signal });
-  syncMotion();
   setAuthState(user, { pending });
+  syncMotion();
+  if (!introReady) screen.focus({ preventScroll: true });
+  startIntro();
 
   return {
     setAuthState, setIdentity, setStatus,
@@ -327,6 +443,12 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
       authGeneration += 1;
       clearTimeout(pendingTimer);
       clearTimeout(gotoTimer);
+      clearTimeout(introTimer);
+      clearTimeout(introAssetTimer);
+      clearAuthVisualTimers();
+      commitAuthVisual = undefined;
+      cancelAnimationFrame(introFrame);
+      cancelAnimationFrame(introStartFrame);
       resetParallax();
       controller.abort();
       screen.remove();

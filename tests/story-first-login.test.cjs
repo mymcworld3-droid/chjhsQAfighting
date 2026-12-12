@@ -17,7 +17,7 @@ function loginContext({ failSave = false, featureGate, arrival = {} } = {}) {
     calculateRankFromScore:()=>0,
     window: {
       setTrueImmortalBoard() {}, dispatchEvent() {}, getFirstVisitState: () => arrival,
-      QAGameAudio: { setMusicPhase: phase => musicPhases.push(phase) },
+      QAGameAudio: { setMusicPhase: phase => { if (musicPhases.at(-1) !== phase) musicPhases.push(phase); } },
       handleFirstVisitReady: async () => { calls.push('arrival'); return true; }
     },
     document: { getElementById: id => id === 'game-startup-gate' ? gate : node },
@@ -25,9 +25,14 @@ function loginContext({ failSave = false, featureGate, arrival = {} } = {}) {
     // This isolated slice does not evaluate the production identity UI helper.
     syncAccountBindingUI() {},
     GAME_TITLE_VERSION: 'test',
-    mountTitleScreen: ({ onEntering, onEnter }) => {
+    mountUnifiedTitleScreen: () => {
       calls.push('title');
-      title = { enter: () => { onEntering(); onEnter(); }, destroy: () => { calls.push('remove-title'); } };
+      title = {
+        setAuthState(user) { this.user = user; },
+        setIdentity() {}, setStatus() {},
+        enter: () => { ctx.window.QATitleEntryActions.entering(); ctx.window.QATitleEntryActions.enter(); },
+        destroy: () => { calls.push('remove-title'); }
+      };
       return title;
     },
     showGameStartupGate() {

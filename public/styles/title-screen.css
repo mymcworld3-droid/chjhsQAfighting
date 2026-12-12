@@ -272,3 +272,61 @@
   #qy-title-screen .qy-title-action [data-title-guest] { min-height: 44px; padding-block: 3px; }
   #qy-title-screen .qy-title-auth-status { font-size: 11px; }
 }
+
+/* 登臨仙門 — finite reveal, separate from the existing idle transforms.
+   Individual translate/scale avoid overriding parallax, centering and mist drift. */
+#qy-title-screen .qy-title-intro-veil {
+  inset: 0; pointer-events: none; opacity: 0; visibility: hidden;
+  background: radial-gradient(ellipse at 53% 35%, #b7c9bd55, transparent 66%),
+    linear-gradient(180deg, #10272bdd 0%, #55757180 44%, #0b252aaf 100%);
+}
+#qy-title-screen.qy-title-intro .qy-title-intro-veil { visibility: visible; }
+#qy-title-screen.qy-title-intro {
+  --intro-ease: cubic-bezier(.22,.61,.36,1);
+  background: #10282c;
+}
+#qy-title-screen.qy-title-intro :is(.qy-title-sky,.qy-title-far,.qy-title-middle,.qy-title-sea,.qy-title-palace,.qy-title-mist-back,.qy-title-cliff-left,.qy-title-cliff-right,.qy-title-altar,.qy-title-formation,.qy-title-sword,.qy-title-mist-front,.qy-title-grain,.qy-title-particles,h1,.qy-title-brand p,.qy-title-footer,.qy-title-action,.qy-title-version) {
+  transition: opacity var(--reveal-duration,900ms) var(--intro-ease) var(--reveal-delay,0ms),
+    translate var(--reveal-duration,900ms) var(--intro-ease) var(--reveal-delay,0ms),
+    scale var(--reveal-duration,900ms) var(--intro-ease) var(--reveal-delay,0ms);
+}
+#qy-title-screen.qy-title-intro:not(.qy-title-intro-playing) :is(.qy-title-sky,.qy-title-far,.qy-title-middle,.qy-title-sea,.qy-title-palace,.qy-title-mist-back,.qy-title-cliff-left,.qy-title-cliff-right,.qy-title-altar,.qy-title-formation,.qy-title-sword,.qy-title-mist-front,.qy-title-grain,.qy-title-particles,h1,.qy-title-brand p,.qy-title-footer,.qy-title-action,.qy-title-version) {
+  opacity: 0; translate: var(--reveal-x,0px) var(--reveal-y,0px); scale: var(--reveal-scale,1);
+}
+#qy-title-screen.qy-title-intro:not(.qy-title-intro-playing) .qy-title-intro-veil { opacity: 1; }
+#qy-title-screen.qy-title-intro-playing .qy-title-intro-veil { opacity: 0; transition: opacity 1700ms ease 120ms; }
+#qy-title-screen.qy-title-intro .qy-title-sky { --reveal-duration: 780ms; }
+#qy-title-screen.qy-title-intro .qy-title-far { --reveal-delay: 160ms; --reveal-duration: 1220ms; --reveal-y: 13px; --reveal-scale: 1.025; }
+#qy-title-screen.qy-title-intro .qy-title-middle { --reveal-delay: 350ms; --reveal-duration: 1220ms; --reveal-y: 20px; --reveal-scale: 1.025; }
+#qy-title-screen.qy-title-intro .qy-title-sea { --reveal-delay: 400ms; --reveal-duration: 1350ms; --reveal-x: -2vw; --reveal-y: 16px; }
+#qy-title-screen.qy-title-intro .qy-title-palace { --reveal-delay: 740ms; --reveal-duration: 1150ms; --reveal-y: 27px; --reveal-scale: .98; }
+#qy-title-screen.qy-title-intro .qy-title-mist-back { --reveal-delay: 780ms; --reveal-duration: 1150ms; --reveal-x: 3vw; }
+#qy-title-screen.qy-title-intro .qy-title-cliff-left { --reveal-delay: 950ms; --reveal-duration: 1180ms; --reveal-x: -3vw; --reveal-y: 15px; }
+#qy-title-screen.qy-title-intro .qy-title-cliff-right { --reveal-delay: 1050ms; --reveal-duration: 1180ms; --reveal-x: 3vw; --reveal-y: 15px; }
+#qy-title-screen.qy-title-intro .qy-title-altar { --reveal-delay: 1220ms; --reveal-duration: 880ms; --reveal-y: 20px; }
+#qy-title-screen.qy-title-intro .qy-title-formation { --reveal-delay: 1380ms; --reveal-duration: 940ms; --reveal-scale: .94; }
+#qy-title-screen.qy-title-intro .qy-title-sword { --reveal-delay: 1500ms; --reveal-duration: 1080ms; --reveal-y: -55px; --reveal-scale: .94; }
+#qy-title-screen.qy-title-intro .qy-title-mist-front { --reveal-delay: 1320ms; --reveal-duration: 1300ms; --reveal-x: -3vw; --reveal-y: 13px; }
+#qy-title-screen.qy-title-intro .qy-title-grain { --reveal-duration: 1100ms; }
+#qy-title-screen.qy-title-intro .qy-title-particles { --reveal-delay: 1770ms; --reveal-duration: 960ms; }
+#qy-title-screen.qy-title-intro h1 {
+  --reveal-delay: 1870ms; --reveal-duration: 1000ms; --reveal-y: 12px; --reveal-scale: .985;
+  transition-property: opacity, translate, scale, filter;
+}
+#qy-title-screen.qy-title-intro:not(.qy-title-intro-playing) h1 { filter: blur(5px); }
+#qy-title-screen.qy-title-intro-playing h1 { filter: blur(0); }
+#qy-title-screen.qy-title-intro .qy-title-brand p { --reveal-delay: 2340ms; --reveal-duration: 690ms; --reveal-y: 8px; }
+#qy-title-screen.qy-title-intro .qy-title-footer { --reveal-delay: 2650ms; --reveal-duration: 600ms; --reveal-y: 12px; }
+#qy-title-screen.qy-title-intro .qy-title-version { --reveal-delay: 2750ms; --reveal-duration: 500ms; }
+#qy-title-screen.qy-title-intro .qy-title-action { --reveal-delay: 2900ms; --reveal-duration: 650ms; --reveal-y: 21px; --reveal-scale: .97; }
+#qy-title-screen .qy-title-art img { transition: opacity 550ms ease; }
+#qy-title-screen .qy-title-art img.qy-title-image-waiting { opacity: 0; }
+#qy-title-screen .qy-title-action.qy-title-auth-leaving { animation: qy-title-auth-away 150ms ease-in both; }
+#qy-title-screen .qy-title-action.qy-title-auth-arriving { animation: qy-title-auth-in 420ms cubic-bezier(.22,.61,.36,1) both; }
+@keyframes qy-title-auth-away { to { opacity: 0; translate: 0 7px; } }
+@keyframes qy-title-auth-in { from { opacity: 0; translate: 0 13px; } to { opacity: 1; translate: 0 0; } }
+#qy-title-screen.qy-title-still .qy-title-art img,
+#qy-title-screen.qy-title-still .qy-title-action { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  #qy-title-screen .qy-title-action, #qy-title-screen .qy-title-art img { animation: none; transition: none; }
+}

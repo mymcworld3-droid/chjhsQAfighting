@@ -40,7 +40,14 @@ test('service worker installs early but only preloads explicit page-intent CSS',
   assert.doesNotMatch(index, /XIUXIAN_PREFETCH_MODULES/);
   const featureBuild=main.match(/XIUXIAN_FEATURE_BUILD = '([^']+)'/)?.[1];
   assert.ok(featureBuild);
-  assert.ok(index.includes(`src="main.js?v=${featureBuild}"`));
+  // Entry-shell versioning is separate from the optional gameplay module build.
+  const entryBuild=index.match(/src="main\.js\?v=([^"]+)"/)?.[1];
+  assert.ok(entryBuild);
+  assert.ok(main.includes("./main-legacy.js?v="+entryBuild));
+  const legacy=read('main-legacy.js');
+  assert.ok(legacy.includes("./cultivation/title-screen/title-screen.js?v="+entryBuild));
+  assert.ok(index.includes("styles/title-screen.css?v="+entryBuild));
+  assert.ok(index.includes("cultivation/title-screen/title-screen.js?v="+entryBuild));
   assert.match(worker, /PREFETCH_CONTEXTS/);
   assert.match(worker, /precacheContext\(event\.data\?\.context\)/);
   assert.doesNotMatch(worker, /Object\.keys\(manifest\.files\)\.filter/);

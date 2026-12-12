@@ -19,7 +19,7 @@ import './cultivation/curriculum-range-rules.js';
 import './cultivation/reading-scope.js';
 import { subscribeSocialFeed } from './cultivation/social-feed.js';
 import { beginSceneTransition, sceneTheme } from './cultivation/scene-transitions.js';
-import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261212-unified-title-v2';
+import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261212-celestial-arrival-v1';
 import './cultivation/true-immortal.js';
 import { createSoloQuestionCache } from './solo-question-cache.js';
 import { ensureSecondaryFirebaseAuth } from './cultivation/firebase-projects.js';
