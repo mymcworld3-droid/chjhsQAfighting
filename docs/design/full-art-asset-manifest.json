@@ -1,0 +1,3247 @@
+{
+  "schema": 1,
+  "baseline": "05e52b03d4fe0fcd4021ebc8ba17420262a864a1",
+  "coverage": "Repository image file listing only, usage and prompts not validated. User supplied 173 planned assets separately; no new artwork generated.",
+  "assets": [
+    {
+      "path": "public/assets/IMG_0229.jpeg",
+      "sha": "cf7bddac9d7624425799dc9a0d1c279c0b0acf57",
+      "bytes": 602612,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0387.gif",
+      "sha": "7af5ebdb792a1f199a4e4ab6c74fa5f08ec62ce7",
+      "bytes": 1169628,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0388.png",
+      "sha": "50118d0b59ff29834ab7926bc53f29b3a2d45cfe",
+      "bytes": 40531,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0391.png",
+      "sha": "4ef73a0c92c70995461fb49a47201a60821cfd3d",
+      "bytes": 62153,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0393.gif",
+      "sha": "1fd34507e6d7fdeb0f0b3d1c4115fcc774c474a7",
+      "bytes": 21054,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0416.gif",
+      "sha": "272e59797ca84d476be36b5934d73c06be857948",
+      "bytes": 399111,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0417.gif",
+      "sha": "d3f5a12faa99758192ecc4ed3fc22c9249232e86",
+      "bytes": 2,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0418.gif",
+      "sha": "d3f5a12faa99758192ecc4ed3fc22c9249232e86",
+      "bytes": 2,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0419.gif",
+      "sha": "e4ec9e1b2cc1667b3bf63aa1f4b2a28bb684af0f",
+      "bytes": 1081892,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0422.gif",
+      "sha": "d3f5a12faa99758192ecc4ed3fc22c9249232e86",
+      "bytes": 2,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0423.gif",
+      "sha": "0d5d5f12cff87d0e83533cc166a2ed35a04e008d",
+      "bytes": 289688,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0424.gif",
+      "sha": "3d007e31337ebaaf9fa75228e35319c417fc0e23",
+      "bytes": 418315,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0425.gif",
+      "sha": "d3f5a12faa99758192ecc4ed3fc22c9249232e86",
+      "bytes": 2,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0426.gif",
+      "sha": "5d8a461a04fbcfd0af1d21c8e3fa03565bb49a16",
+      "bytes": 1368228,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/IMG_0427.gif",
+      "sha": "2e25dc2dbc413a59aeff7fc2ec71f53de10a260d",
+      "bytes": 1841388,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/bluehappy.png",
+      "sha": "270e0be0adb51455b9cd50ac0a7241b4f213f2e5",
+      "bytes": 600811,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/books/body-dragon.png",
+      "sha": "88db6a40aaade6408e32cfaf2a6c2aa444db40c7",
+      "bytes": 1821760,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/books/body-rock.png",
+      "sha": "6b7cd3eecb94d6661bd8cd562098909aeca69af2",
+      "bytes": 2040660,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/books/body-tiger.png",
+      "sha": "84046a60fb67f2e2f7c97f9abffd8128fd5d679a",
+      "bytes": 1861821,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/books/sword-flight.png",
+      "sha": "d3862c11c6bdf9d1ac17f13f976598d52a72a0bd",
+      "bytes": 1553204,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/books/sword-sky.png",
+      "sha": "bf1cbc12eed587b890fd66e6373b79983014617a",
+      "bytes": 1742440,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/books/sword-wind.png",
+      "sha": "2d1a8d217f8a53693fcb0c17c27a1a834ffb5319",
+      "bytes": 1359758,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/cloud-left.png",
+      "sha": "f55f18c369d7f6193c93201acce119f7a2fe5dcc",
+      "bytes": 2127481,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/cloud-right.png",
+      "sha": "1e94c5687cd876a8e0257d5ef9b0a5f9c3c60210",
+      "bytes": 2155185,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/cloud.webp",
+      "sha": "18d751e5e43ed4a405fc4aa195795495baabbbde",
+      "bytes": 15168,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/doom.jpeg",
+      "sha": "e1e411745626d13f7fa71a260cb10d370330012c",
+      "bytes": 248868,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/dungeons/beast-wilds.png",
+      "sha": "127e3712190a0674638cdd66e7bdf4cba64fd175",
+      "bytes": 1952364,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/dungeons/demon-sandbox.png",
+      "sha": "40f029c6bc967e2844a6e0ec40e59a6a17342c5c",
+      "bytes": 1973484,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/dungeons/dungeon-button.png",
+      "sha": "14ffb896d5aa285bc3a69a7fd82fad8af61c09de",
+      "bytes": 378295,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/dungeons/peak-stone.png",
+      "sha": "cd80059f0aae42823e51f698d19993b1ca0117b0",
+      "bytes": 1626474,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/dungeons/vine-forest.png",
+      "sha": "41809f84879eade553d1d8555fa004e385cd9856",
+      "bytes": 2434584,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/ningxin-high.webp",
+      "sha": "6a254e9776b54d64d6cac7682d14f8751f052215",
+      "bytes": 32276,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/ningxin-low.webp",
+      "sha": "06109c3c58fd129ceddfe8d79fa4781258b880d7",
+      "bytes": 18242,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/ningxin-mid.webp",
+      "sha": "edc138507947b216fff0603148872ca6aa6d93fb",
+      "bytes": 30066,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/ocean-high.webp",
+      "sha": "ca4e36fcc85332afc1ebbdfbc9c302ea6fd6740d",
+      "bytes": 44494,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/ocean-low.webp",
+      "sha": "3213299cd5c647b2f0d60aad58bd0953c5e55ff6",
+      "bytes": 30932,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/ocean-mid.webp",
+      "sha": "c7123c9cc8911f8665c0b8e636a228d26a231bd9",
+      "bytes": 35162,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/pojing-high.webp",
+      "sha": "33d94686ec405d5ab45318d117846ed4029fe423",
+      "bytes": 39250,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/pojing-low.webp",
+      "sha": "53f04585bc66d58be091a13cc4b97d997fc8806b",
+      "bytes": 21490,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/pojing-mid.webp",
+      "sha": "ee64bff2b35edb1789f8a211feafa08c3f153cc9",
+      "bytes": 33260,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/reverse-high.webp",
+      "sha": "e8107564b74ec3340dff3a138549fbb41de071df",
+      "bytes": 42386,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/reverse-low.webp",
+      "sha": "647f24fcbc627d72e756666580b38c66b9a7b629",
+      "bytes": 23224,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/reverse-mid.webp",
+      "sha": "0aca417a0306006c4af8d5891c471482e9a86116",
+      "bytes": 35544,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/sword-high.webp",
+      "sha": "377da6f043ae6c4a0b7abb7b669fe6a1515a65af",
+      "bytes": 35846,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/sword-low.webp",
+      "sha": "680e80ff96c07dcd73517370b2feca49adb3e499",
+      "bytes": 23080,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/sword-mid.webp",
+      "sha": "d93515709d086a6861886902386eeb4e3fa39f22",
+      "bytes": 34094,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/taichu-high.webp",
+      "sha": "b5057ba9e5cd488770cf21b353db0c478956fd47",
+      "bytes": 33920,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/taichu-low.webp",
+      "sha": "bb28d0fd43f3408ad03ba5a3a6be9f386dad494c",
+      "bytes": 20220,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/taichu-mid.webp",
+      "sha": "2e2fc1e91373c60ff486af3cd22b96bdeae58bd5",
+      "bytes": 30466,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/thunder-high.webp",
+      "sha": "bf61eae06f9c136af01087093d3797ae06d1aa26",
+      "bytes": 49658,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/thunder-low.webp",
+      "sha": "1123f420c7507391d384901b4bc03a20f212c83d",
+      "bytes": 23678,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/thunder-mid.webp",
+      "sha": "7412c1fd508a64876a099a5822a3c78affad7861",
+      "bytes": 45072,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/wugou-high.webp",
+      "sha": "856f45c7588fdd5a8b24377a3a25b97b6b341fc5",
+      "bytes": 33176,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/wugou-low.webp",
+      "sha": "43d47e55d1207c0a1ceb47bc00481a7ff678e93d",
+      "bytes": 20946,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/wugou-mid.webp",
+      "sha": "7e5af361bde0e722e6d686091bc5e4b9a794cfef",
+      "bytes": 30914,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/xingchen-high.webp",
+      "sha": "33e4188b8a3f2ab64944cbd04c189605600b9f34",
+      "bytes": 43346,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/xingchen-low.webp",
+      "sha": "7ceed9baf63f6fbc9889cbc0d39bbfefb0cdb702",
+      "bytes": 32322,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/golden-cores/xingchen-mid.webp",
+      "sha": "fd5f34a84654642febb9bdb1e3b36cd90224a139",
+      "bytes": 36050,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/goldframe.png",
+      "sha": "579d6f8e6ef4861826ac5b5e65b51dbcf997e2c4",
+      "bytes": 47101,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/goldhair.jpeg",
+      "sha": "ce68ed88a49862b24415cb8522c5a9207de0f509",
+      "bytes": 67946,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/grayhappy.jpeg",
+      "sha": "5f5eae12c3df974b2fbc076e168657026b98c5c8",
+      "bytes": 232985,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/hacker.jpeg",
+      "sha": "f7326654093f88812207e0ee22c7540c91ebf6cd",
+      "bytes": 256438,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/action-demon.webp",
+      "sha": "4bc5482ecef7190a3f4b6d19b1934600099e316b",
+      "bytes": 31784,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/action-learning.webp",
+      "sha": "6cd0630f07da70f68c1e32e38e473131a9768f9e",
+      "bytes": 43254,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/action-meditation.webp",
+      "sha": "bc792a2570330809f09dcfdebbdc7fa265032f25",
+      "bytes": 42488,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/badge-00.svg",
+      "sha": "01e4ce31467ec46fbea877d51bca8185f328fa7f",
+      "bytes": 146,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/badge-01.svg",
+      "sha": "897c2fae8347a7cb92240e95e8d2ee1c9c21034c",
+      "bytes": 555,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/badge-02.svg",
+      "sha": "99a934f6c4f306046ebd31a8c98e06a557665d40",
+      "bytes": 886,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/badge-03.svg",
+      "sha": "b9997a0a8ff9eb4b48fb352ed1e42ae59e38edf0",
+      "bytes": 838,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/badge-04.svg",
+      "sha": "081c3331c74c84ec110d36afc96f592fb268e278",
+      "bytes": 303,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/badge-05.svg",
+      "sha": "236509bae314b77491a1dee5aa3caa7eea8e5452",
+      "bytes": 226,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/badge-06.svg",
+      "sha": "e56d53f2250c90517d56ee05f31b292f21b7a92b",
+      "bytes": 279,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/badge-07.svg",
+      "sha": "552cbb02de7e369075f59bba6d50330f3bc8bd79",
+      "bytes": 431,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/badge-08.svg",
+      "sha": "9144e8cf8ec8812ab53319e2a4499321064c11e3",
+      "bytes": 283,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/badge-09.svg",
+      "sha": "c0a96ff56966a812f6d3075ebbb42b2276e7b04e",
+      "bytes": 303,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/badge-10.svg",
+      "sha": "dd87fa42cfc310eb91372b248ab9b9ccf041dbda",
+      "bytes": 886,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/portal-bamboo-320.webp",
+      "sha": "10c5ba99fdc7938f77943a8a2295e8ecb6fc83d3",
+      "bytes": 44178,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/portal-bamboo.webp",
+      "sha": "1016997524b025176b5875f830d1f8840b686819",
+      "bytes": 93158,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/portal-desert-320.webp",
+      "sha": "8250ac966273088a36c3b2359d24fddf350ec207",
+      "bytes": 38062,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/portal-desert.webp",
+      "sha": "3f1f87bbf31076f2afb8a8db4c6e7961d48594dc",
+      "bytes": 91400,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/portal-ring.svg",
+      "sha": "2e8eeb6c9641be1cddbed0b36eb30f0210371ebf",
+      "bytes": 1569,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/portal-ruins-320.webp",
+      "sha": "e2b0bf3a3132f0c5b6d7f1157737f4ee6fc53e0c",
+      "bytes": 39160,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/portal-ruins.webp",
+      "sha": "09ad69c694fd28559506ef0578f51764f0fe69b2",
+      "bytes": 93562,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/portal-snow-320.webp",
+      "sha": "054f04f2a28961ae4d626473dc4159dad17195e8",
+      "bytes": 42890,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/portal-snow.webp",
+      "sha": "8e98579a889aae992f0393825164d78b219ef0ec",
+      "bytes": 93910,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/portal-water-320.webp",
+      "sha": "b76864b768a21a90807c4a347ddcb91970b3b299",
+      "bytes": 42858,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/portal-water.webp",
+      "sha": "ecb9abd1ec528576aae79b3084e8e858897fe7db",
+      "bytes": 91432,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/sect-landscape-960.webp",
+      "sha": "c66d0b579e27331540fc772b360fc97d72ecf20d",
+      "bytes": 90276,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/sect-landscape.webp",
+      "sha": "74be9c225fcccaca9a7453305b629157a165e78f",
+      "bytes": 196566,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/sect-portrait-540.webp",
+      "sha": "6be770b9a21331b3ec9d55ce9e02b22c619804d5",
+      "bytes": 83884,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/home-v2/sect-portrait.webp",
+      "sha": "d9ac9ba4000e73e2f88e57b727b349d392ba19bf",
+      "bytes": 174496,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/images/daily-vocabulary-starry-background.webp",
+      "sha": "f9122fa7bf0780351a6b421d88016897bada2afd",
+      "bytes": 47448,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/interface/battle-action-jade.svg",
+      "sha": "ebda1a7cf408ab117aeb8365183ad241fb206b3d",
+      "bytes": 1861,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/interface/battle-resource-jade.svg",
+      "sha": "167248f0e1e4b438b0b36bf193178db1b174a8c6",
+      "bytes": 1813,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/interface/brand-landscape.webp",
+      "sha": "f895958a956e0c749b43da25381c4e12a0ee49a9",
+      "bytes": 13650,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/interface/brand-portrait.webp",
+      "sha": "5db0f071a863914de2b9d583f94e5ffbeff959c4",
+      "bytes": 10534,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/interface/dock-landscape.webp",
+      "sha": "64d4ce044da2626b917e2283c3a8982a8f61c4f4",
+      "bytes": 42586,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/interface/dock-portrait.webp",
+      "sha": "34ea140d0c26e0a70f0cd58a807864f90d5c4b95",
+      "bytes": 34648,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/items/cultivation.webp",
+      "sha": "3825f1dbf2942b94bf79cf6828745a6c38b3b8ce",
+      "bytes": 14664,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/items/draw-ticket.webp",
+      "sha": "8b2d28d65de1e734fd64e3105341fdb34f21abdb",
+      "bytes": 23058,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/items/gold.webp",
+      "sha": "974a378c99229a04e9714d356cadb724e1dfb648",
+      "bytes": 15464,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/items/nascent-soul-essence.webp",
+      "sha": "cd2f914c459890bad8c898e3d6d6f1fd85c03e57",
+      "bytes": 16288,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/items/raid-ticket.webp",
+      "sha": "f4c2fb01d7e26ee1530a6d79cf07b54c62339517",
+      "bytes": 15054,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/items/weapon-dungeon-ticket.webp",
+      "sha": "f4c2fb01d7e26ee1530a6d79cf07b54c62339517",
+      "bytes": 15054,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/activity-community.webp",
+      "sha": "197963e6dc38819a34a26d57e6d492e44bf68ac8",
+      "bytes": 24330,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/activity-daily.webp",
+      "sha": "e2306bae9a95031afeedea7c5070b81672d32747",
+      "bytes": 32650,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/activity-login.webp",
+      "sha": "64015e3c04d7b44f484dece577c94f8e9da67992",
+      "bytes": 30882,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/activity-realm.webp",
+      "sha": "66cf2793c980bf031bfc68f2b7e05ccea8f4e830",
+      "bytes": 25550,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/activity-starter.webp",
+      "sha": "0256ad0469cd89c4a0bddcd8810860b61bedc0f9",
+      "bytes": 15548,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/activity-trial.webp",
+      "sha": "42042f7147c5051e993bcb3630d44f0e9d3ac21c",
+      "bytes": 26560,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/ancestral-hall-board.webp",
+      "sha": "dcbf420163a3c53c767ac8194f2c1ce74748c200",
+      "bytes": 238544,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/ancestral-hall-entry.webp",
+      "sha": "9e6e5fd8e3b2852edd7f5bbec1223b15d8da2ca7",
+      "bytes": 123974,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/community-stage-1.webp",
+      "sha": "6b936da9a05b695a4038102ad247b1f0b73558cd",
+      "bytes": 44234,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/community-stage-2.webp",
+      "sha": "45d47be33b106678bee52d085b8ae7c3a45a6078",
+      "bytes": 56094,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/community-stage-3.webp",
+      "sha": "7a69d2cbfb5357d47d37e06496d55b063b1c9093",
+      "bytes": 98534,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/community-stage-4.webp",
+      "sha": "1c866a0923fb3079de4d30114c9ccebedacad554",
+      "bytes": 109122,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/community-stage-5.webp",
+      "sha": "6a15906921c4fe84bb2f93fddb08cb271aac5aea",
+      "bytes": 122214,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/founder-sword-icon.webp",
+      "sha": "29bca730c87053f8a6dd93f634d97ee60f032fbd",
+      "bytes": 26050,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/founder-sword.webp",
+      "sha": "5d0b256d54f4129c9a0d8641ad6eafda64fe8fbd",
+      "bytes": 213220,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/founder-token.webp",
+      "sha": "16d443967f74c8f6b47e672718af59108cbad65b",
+      "bytes": 28398,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/frame-first-light.png",
+      "sha": "d3cc575bb73be2acf58b730e68ab02568debbb43",
+      "bytes": 197494,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/guardian-attack.webp",
+      "sha": "6e9ba45822155acba28a397089cc43a5e910f622",
+      "bytes": 128532,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/guardian-idle.webp",
+      "sha": "0be6725e7e276b65c7e6d5b9adb52bd8f7ae51ab",
+      "bytes": 127234,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/guardian-portrait.webp",
+      "sha": "fece540aae8abe912ed7b2c00cb7f12bb55b3cb7",
+      "bytes": 323150,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/guardian-windup.webp",
+      "sha": "244bdcd2cfc125e8cebea3a3c3e8d9231491e795",
+      "bytes": 144828,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/hero-landscape.webp",
+      "sha": "5e18b990b1c5455eeb266a45c798302f96fb8a97",
+      "bytes": 225284,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/promo-collection.webp",
+      "sha": "91275f9e55f94c63cee99cd1fc87d30ba4b4bee6",
+      "bytes": 250882,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/promo-seals.webp",
+      "sha": "36c47eebd89a351acc780dbfc2ee6d04638e48a5",
+      "bytes": 178996,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/qingyun-cut-cloud.webp",
+      "sha": "aeb66a543857b6bd48a92c17806c7eee512e6b57",
+      "bytes": 31390,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/qingyun-open-sky.webp",
+      "sha": "8a01f6b3cb85e785622c6cd228a670e66b79341e",
+      "bytes": 45708,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/qingyun-return-wind.webp",
+      "sha": "78c113abd36c0e1a942098b54892af46b670a477",
+      "bytes": 39988,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/seal-mark.webp",
+      "sha": "9bb7fdc4dc0d77892cc5736ee228fe3210b29806",
+      "bytes": 16424,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/shop-landscape.webp",
+      "sha": "35ac763a0b997027aa1d06eda3dee625386db8a8",
+      "bytes": 121006,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/shop-portrait.webp",
+      "sha": "7e470b410d9e772a7dc1480064ea362da061e300",
+      "bytes": 111774,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/skin-liuguang.webp",
+      "sha": "03f6d88fc4b1acb9ddc7f13f70422211592d840a",
+      "bytes": 343042,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/skin-zhenyue.webp",
+      "sha": "27f3c00b46402002290163d19501f87b188193f8",
+      "bytes": 257332,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/skin-zhuxing.webp",
+      "sha": "c500065e02bb9d146c345a40fdfadccd1dc2b18a",
+      "bytes": 267182,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/title-builder.webp",
+      "sha": "49c91d4bd7b02a582c483a497c4313aa90fd2a8a",
+      "bytes": 37592,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/title-first-disciple.webp",
+      "sha": "78255c75e0c15077c53ad87b2462c18a63fd0cab",
+      "bytes": 30324,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/title-path-begins.webp",
+      "sha": "a3e3363cb760599c6ecfeb5e5ebb0c825496ff79",
+      "bytes": 33924,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/launch-celebration/title-pioneer.webp",
+      "sha": "19b0bf6a2b8686a960f2d8ba9132f97eb8dd621d",
+      "bytes": 21484,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/lookinmyeye.jpeg",
+      "sha": "06d7c291743dfc4ae252c72cbc269470b36ed054",
+      "bytes": 154710,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/magicgirl.jpeg",
+      "sha": "17aff1da6c3252752eb0b6d77da44318d5b9b8af",
+      "bytes": 236283,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/qingyun-wendao-icon.png",
+      "sha": "fcc32bb4fd1744795f70375f75f08618e2dde446",
+      "bytes": 2917021,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/scenes/loading-landscape-ai.webp",
+      "sha": "c37e5fef634a1e7c88de315567fadde17bbfbb36",
+      "bytes": 275032,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/scenes/loading-portrait-ai.webp",
+      "sha": "27ff36d4afbfd1bf6766dc90025eaa29fd9f5161",
+      "bytes": 249590,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/scenes/mountains-landscape-ai.webp",
+      "sha": "27a44d8c38fcd0418c0636d62bc1535856f4a269",
+      "bytes": 273080,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/scenes/mountains-portrait-ai.webp",
+      "sha": "22dc23d8c5c119f2c5791904c081dac2f6766160",
+      "bytes": 294794,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/seals/seal-atlas.webp",
+      "sha": "bf3446c799fbc6c8f73aaac19265d610b73e0e7a",
+      "bytes": 73744,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/shrines/guardian-atlas.webp",
+      "sha": "f806c420b4ea2758ca810e34a17117114efb4267",
+      "bytes": 34992,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bell-echo.svg",
+      "sha": "8163b6bf09dfe08a5cf0113019bc15243a4bad4d",
+      "bytes": 571,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bell-echo.webp",
+      "sha": "5c98f13f5a06f0c14af5bafcf280872c0fbe8524",
+      "bytes": 75678,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bell-shock.svg",
+      "sha": "a92f9712d87cced2790b5683c482468e5d9e17e1",
+      "bytes": 512,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bell-shock.webp",
+      "sha": "96e276dcf17186623aa7ddc29d1a948402e99017",
+      "bytes": 83406,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bell-strike.svg",
+      "sha": "7cedeeb13335fcb0e48c057f62632e50be5b2515",
+      "bytes": 511,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bell-strike.webp",
+      "sha": "ae7652f8b61d1bf05416d65ce2e88ffb1249dc54",
+      "bytes": 70162,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-cloud-pierce.webp",
+      "sha": "69a7689591b0eaa5a0a00fd57809f360df004c27",
+      "bytes": 92262,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-cloud-rain.webp",
+      "sha": "623ea2f40433ce7cf9499c6de57e1beabb3950cc",
+      "bytes": 122454,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-cloud-retreat.webp",
+      "sha": "aa9ca3bcaff27ec3af28dd532543d8d9455ff1c0",
+      "bytes": 86836,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-moon-distance.webp",
+      "sha": "f7c28e4ea9fea25ac9ba5d7e5f2ddc66b1d9c7bf",
+      "bytes": 65664,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-moon-guard.webp",
+      "sha": "20012df345239b389a79ec06dbd058157aa73866",
+      "bytes": 134104,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-moon-mark.webp",
+      "sha": "2481beab0e093c1ba4e7ea11e79df44c94f508fe",
+      "bytes": 90246,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-mountain-push.webp",
+      "sha": "673feca9e8ee7abcb9b61a8b91d671ab81ba9a69",
+      "bytes": 113160,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-mountain-screen.webp",
+      "sha": "990043f248d32121badc356a20a0b0f2a3a2ca52",
+      "bytes": 101566,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-mountain-storm.webp",
+      "sha": "4c9ff240675b02457cd04e4a6fdb39bf828bafa2",
+      "bytes": 105906,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-star-core.webp",
+      "sha": "343fad9e4967d4e6eb3511cf73dd33bd1c911b4c",
+      "bytes": 106140,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-star-pull.webp",
+      "sha": "d899086320feadae76ac44e7a162d12a5086e4ac",
+      "bytes": 108168,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-trap-field.webp",
+      "sha": "4b6ed980792f230a62dcdbb5fed5d366764cf9a5",
+      "bytes": 114218,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-trap-line.webp",
+      "sha": "3d9321cf07231c975b7e0d092e0b6154762a9a18",
+      "bytes": 94222,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-trap-single.webp",
+      "sha": "f07ff4d9e47ada280b855fc5eb93314543fd36e3",
+      "bytes": 135700,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-volley-first.webp",
+      "sha": "349cb1a7c48461cbd3fe2a31097482808c9303df",
+      "bytes": 115708,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-volley-second.webp",
+      "sha": "cb2c0af8b9e1bed3795340ccd647eff90ab9252f",
+      "bytes": 112228,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/bow-volley-ten.webp",
+      "sha": "c0b09dd92ecd10811291f39ef454d956c3e00cdf",
+      "bytes": 111400,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/dragon-guard.png",
+      "sha": "16d0af419bcdb54b9f86459818480d66b7ee1a54",
+      "bytes": 1971575,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/dragon-roar.png",
+      "sha": "8ab5c544e6e78096626f9b528e8c6c6704698187",
+      "bytes": 2281460,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/flight-summon.png",
+      "sha": "3e54d6789c3d79c151054376ca87b76a04e0f449",
+      "bytes": 1946883,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/gravity-core.svg",
+      "sha": "f8694f32a229482352ab0759477b42f8cf194cb9",
+      "bytes": 644,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/gravity-core.webp",
+      "sha": "5bcd21d4e76fd6e0cfcb94be929978579536169a",
+      "bytes": 145320,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/gravity-crash.svg",
+      "sha": "873e3d141eb6384784add776cb7f4c49219a0c30",
+      "bytes": 615,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/gravity-crash.webp",
+      "sha": "c83297213b793f718ba6eacf8ab1393b1e64814c",
+      "bytes": 64280,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/gravity-strike.svg",
+      "sha": "8819f3dff1b9d1eccd14ec5179ab052d3bf5c530",
+      "bytes": 590,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/gravity-strike.webp",
+      "sha": "2568819c80539343823e97034256eb9ba1aef52a",
+      "bytes": 71716,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/mirror-strike.svg",
+      "sha": "4ef4590457575b178fc27b38cc6995dc1e7741bc",
+      "bytes": 592,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/mirror-strike.webp",
+      "sha": "ddc52c000ad5cd6ed6418951f643b543c2961f02",
+      "bytes": 54318,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/mirror-summon.svg",
+      "sha": "4b104c66bebd2369a728d2ebd459aae99f4934ed",
+      "bytes": 612,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/mirror-summon.webp",
+      "sha": "04e1348fa60f8728a58038fca1ebba521d733d3a",
+      "bytes": 80784,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/mirror-swap.svg",
+      "sha": "7720f2be1f007c1b98f2f50e4e21265b219fc2f4",
+      "bytes": 524,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/mirror-swap.webp",
+      "sha": "8147b04604f130a6c4d09093ec4486221bd916c6",
+      "bytes": 66312,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/prism-reflect.svg",
+      "sha": "756da1c8c43ac85298db827be8236051e72179b5",
+      "bytes": 485,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/prism-reflect.webp",
+      "sha": "d623f39906ddfeff363986baf3f20b9b9d57a998",
+      "bytes": 131612,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/prism-scatter.svg",
+      "sha": "8cdb459767023ae457e2ba3512c21eb4ab946faa",
+      "bytes": 483,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/prism-scatter.webp",
+      "sha": "1da8b67e69c0eb3d3147c9d1bd15bbee3e683267",
+      "bytes": 179722,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/prism-slash.svg",
+      "sha": "ba774a2fb9e533227684bf0d0abe232f4f9d0d21",
+      "bytes": 410,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/rock-break.png",
+      "sha": "1dff821f72980abda3690bb63c42a73ae355f2f7",
+      "bytes": 2118775,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/rock-fist.png",
+      "sha": "e0fdae89e7dd930bf1c74c2da902976caaba6c0c",
+      "bytes": 2114575,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/rock-quake.png",
+      "sha": "d5efa6406cb5add5370cccdd37cb50299deff46b",
+      "bytes": 1789968,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/sky-cloud.png",
+      "sha": "0157ee5d3f3ac68f64e3f4b6b94065dabc0a3090",
+      "bytes": 2172236,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/sky-sever.png",
+      "sha": "9cf56c2837b183e7e731b139ec100b2df12d99f6",
+      "bytes": 2567932,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/tiger-step.png",
+      "sha": "040998a6bcac79ba4ec10cb8f5284f2357526475",
+      "bytes": 2091161,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/tiger-throw.png",
+      "sha": "3e199c89508517c30dd647d3de6df7917fd6087a",
+      "bytes": 2340732,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/time-double.svg",
+      "sha": "def77c4a61feb74fc448730b79e08331537a882a",
+      "bytes": 605,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/time-double.webp",
+      "sha": "998abb29b330b9a3c5fe1506b09261475fff6209",
+      "bytes": 181400,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/time-slash.svg",
+      "sha": "aa07765d05afb53035258da8f4b8dd41c5ba7349",
+      "bytes": 548,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/time-slash.webp",
+      "sha": "f49c9136066997663ff439a9ae0b8d7cd8ab3911",
+      "bytes": 127034,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/time-union.svg",
+      "sha": "5c9ecee44a88aec3be3fc5653acf1c364a25681d",
+      "bytes": 616,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/time-union.webp",
+      "sha": "2b586b52f5894a687fd2282a2e83613e89ea46ff",
+      "bytes": 187036,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/weave-domain.svg",
+      "sha": "a01bd06298fcc1610be4dd9363fd7b05765a86b0",
+      "bytes": 631,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/weave-domain.webp",
+      "sha": "e0d426d594e31ce31a490fe75a9b37e864cb5214",
+      "bytes": 162018,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/weave-mark.svg",
+      "sha": "d796daf086b6ea0ca1deeaebdd0e92dc4424d81d",
+      "bytes": 482,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/weave-mark.webp",
+      "sha": "253af2c944369fcd0c82a969198ad255e478249b",
+      "bytes": 134150,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/weave-thread.svg",
+      "sha": "ff2add0d3133622bccd9bce6b077b1e56e073653",
+      "bytes": 483,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/weave-thread.webp",
+      "sha": "dea2142d80e8b612087ac29f61b26fd77c29a6c2",
+      "bytes": 101190,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/wind-slash.png",
+      "sha": "60a203ace7e60af4823e1bd70ab6dea62e912a7e",
+      "bytes": 1465395,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/wind-step.png",
+      "sha": "9c4989bbf3acea496a5f611c422b7b62ee9b7f7d",
+      "bytes": 1382834,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/skills/wind-thousand.png",
+      "sha": "fc8d9dbe86976ee71eb071027292607626e1d9e5",
+      "bytes": 1719521,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/axe-ai.webp",
+      "sha": "efd0be2ce0ae7687ca50a0e797bbb723bee6d13f",
+      "bytes": 195388,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/axe.svg",
+      "sha": "268949b4efedfce588ce5321e379dff6ffa2fa2c",
+      "bytes": 1307,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/banner-ai.webp",
+      "sha": "008b2ade8d7af0687bdde28171a51753c07deb9c",
+      "bytes": 262992,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/banner.svg",
+      "sha": "7452cd5a7149086ae729877e6b0fc16c819b491c",
+      "bytes": 1267,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/bell-ai.webp",
+      "sha": "0f45a1a2b7a700eee1c3400ba1777c90dbd5cc0c",
+      "bytes": 279310,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/bell.svg",
+      "sha": "5561b58ac116bd352dc265e913d8338592de2561",
+      "bytes": 1341,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/mirror-ai.webp",
+      "sha": "3638a4574c874f7c895e03056dbc775dbf36dc94",
+      "bytes": 248082,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/mirror.svg",
+      "sha": "b8488ab0c78e810bf2cb657fa5cffabc56517283",
+      "bytes": 1249,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/pearl-ai.webp",
+      "sha": "8983ab33d445c50aeb18d538dde9c5bdcdc304a0",
+      "bytes": 248812,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/pearl.svg",
+      "sha": "3cd5ed5d16527c601dfc1e7a9c199e76252123cd",
+      "bytes": 1241,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/seal-ai.webp",
+      "sha": "63c1f02177ed3d9e50811c773f2f57c1251f018a",
+      "bytes": 314002,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/seal.svg",
+      "sha": "3a415782aad8a108ebd10a66f178be5f5ccb0c63",
+      "bytes": 1234,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/star-ai.webp",
+      "sha": "7173983d921e6e762ea21f7e3f4de1967c46b06a",
+      "bytes": 277892,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/star.svg",
+      "sha": "213ff71f99493e4eec9844d76cf21295a68b8612",
+      "bytes": 1387,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/sword-ai.webp",
+      "sha": "276df1b8d52dc3d96af1632c56784779c5b06e0a",
+      "bytes": 173232,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/soulbound/sword.svg",
+      "sha": "bcb198660a4044ae65f22072840322da4af67596",
+      "bytes": 1272,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/backgrounds/story-bg-01-sect-courtyard.png",
+      "sha": "f83d36e4aaa9704e633805709863297f47804a17",
+      "bytes": 2777219,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/backgrounds/story-bg-02-spirit-root-hall.png",
+      "sha": "821e89217f5ce3ec9823c00d181620142e1ba9e7",
+      "bytes": 2845264,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/backgrounds/story-bg-03-mountain-corridor.png",
+      "sha": "a0b245899ecb774d6b8eac4718c29bdaa3cda635",
+      "bytes": 2872499,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/backgrounds/story-bg-04-study-day.png",
+      "sha": "0b084fe76a2d4b72ac43544287878149b70d597e",
+      "bytes": 2663021,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/backgrounds/story-bg-05-study-night.png",
+      "sha": "04f48878244250daf4d49a9b84e8886409db3587",
+      "bytes": 2489388,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/backgrounds/story-bg-06-bamboo-dream.png",
+      "sha": "42a50ccb52a7856b4a5d4dabb3ec6047f71a3478",
+      "bytes": 2418049,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/backgrounds/story-bg-07-corridor-night.png",
+      "sha": "556e425a0d40596e18ebd051f4f8c4cbab71ec6c",
+      "bytes": 2434944,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/cg/shen-entrance.png",
+      "sha": "45b0692e6ad01d5f69de83a474e05ac6363f908e",
+      "bytes": 2221883,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/cg/shen-help-female.webp",
+      "sha": "fcb772b09f74ee5beaf09473a073d752720564f1",
+      "bytes": 53538,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/cg/shen-help-male.webp",
+      "sha": "f24bd7b724d21061c8a23d213a6b7131a8c1b0ba",
+      "bytes": 128976,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/alliance-envoy.png",
+      "sha": "975c886481f0b8efcfc26a8822ffe78481918c23",
+      "bytes": 2307727,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/bamboo-tianzun.png",
+      "sha": "49c7c8e420b08fa430aa461b11173fd294d764d6",
+      "bytes": 3142279,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/battle-rival.png",
+      "sha": "21aa9a3b08dc42427bf34484844fd069e4d36718",
+      "bytes": 2490209,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/moyuan-jade-closeup.webp",
+      "sha": "531f91281bad645250dcdd035900d0b13ef0cb07",
+      "bytes": 66190,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/moyuan-recognition-closeup.webp",
+      "sha": "d8300ea09ce77652d5e23bc36473e7b12808d885",
+      "bytes": 84166,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/moyuan-wall-female.webp",
+      "sha": "6083622e6ecbb932f1b94a5ee8130353dbec5bd4",
+      "bytes": 216434,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/moyuan-wall.webp",
+      "sha": "d44a8b88a1b1b5e59e071c18289e70bd54adbc67",
+      "bytes": 212590,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/moyuan.webp",
+      "sha": "e9792ec48f52c498fe94f1ed14c89f369a5c240f",
+      "bytes": 164274,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/mysterious-antagonist.png",
+      "sha": "916128a6b03d34aff31153fea8807a1f7ab99b92",
+      "bytes": 2928411,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/player-female-confused.png",
+      "sha": "5fd31978dc0ca97ba0281744ea02457bb93669a3",
+      "bytes": 1926591,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/player-female-determined.png",
+      "sha": "c02d22df420f4114fed71badbd80223b2f77ff75",
+      "bytes": 1222373,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/player-female-happy.png",
+      "sha": "ecffeff731364c8b2df2d5f18ec0b4031adb2233",
+      "bytes": 1241018,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/player-female-neutral.png",
+      "sha": "89ffd25f2facd71cd5b77c26ec057ce6b96c13fa",
+      "bytes": 1265858,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/player-male-confused.png",
+      "sha": "2e6e4a20ddfd860f2f60ad8f60b3e1d51969d9f9",
+      "bytes": 2160850,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/player-male-determined.png",
+      "sha": "3be519ffd9bdf3ba664b12aa80eb0520085681e0",
+      "bytes": 2053012,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/player-male-happy.png",
+      "sha": "b4fc52ff28beb97948b2047a3437d9019188f86a",
+      "bytes": 2065996,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/player-male-neutral.png",
+      "sha": "63f9bb58e67afafe386dc4c22de25e8db6cefab2",
+      "bytes": 2146062,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/refinery-master.png",
+      "sha": "bf17f14472255823f42aeea2e0f2751aaec2eba1",
+      "bytes": 2790835,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/sect-elder.png",
+      "sha": "2738763209e0656d20752ff3c9dc2cc57351a200",
+      "bytes": 2739486,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/shen-battle.webp",
+      "sha": "cf48318fb4a44b5bbcfd5a3f2e00c3e2f827a101",
+      "bytes": 3646,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/characters/shen-qingshuang.png",
+      "sha": "16d1010c123756e35ddf212f81af732c99a078b5",
+      "bytes": 2080755,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/opening/opening-1.png",
+      "sha": "505c0b21e83ddf0ded984453a833007c0bdd9766",
+      "bytes": 3143392,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/opening/opening-2.png",
+      "sha": "e71c4452793eac5bf3f85c7c63555d12d720ca59",
+      "bytes": 3005197,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/opening/opening-3.png",
+      "sha": "9b32ded39a16239139286cb02773b27c89e3497b",
+      "bytes": 3126062,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/opening/opening-4.png",
+      "sha": "35acb683f4620d61b59e2e3dd764725255afbc7a",
+      "bytes": 3042369,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/opening/opening-5.png",
+      "sha": "30d982120e8ebab78152a2e67515d23577a213cf",
+      "bytes": 2949128,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/opening/opening-6.png",
+      "sha": "de214a7cc92d916c7b73063244159a973f84aed4",
+      "bytes": 3006979,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/opening/opening-7.png",
+      "sha": "872bd02a09fabfd1af4560a6065eb241dfa539c9",
+      "bytes": 2919957,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/opening/opening-8.png",
+      "sha": "8c5355c850f82b3f20ad0b67222c509649a77a83",
+      "bytes": 3285655,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/story/opening/opening-9.png",
+      "sha": "fcebd9ed7dd38a6430d9c944447b5eafca04a050",
+      "bytes": 3260575,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/title-screen/altar.webp",
+      "sha": "b82124838b571ed0f75a7a147742ebc29f9e0d64",
+      "bytes": 64920,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/title-screen/cliff-left.webp",
+      "sha": "b7d9e420a8af644ba9cd688861a159f8b65212a9",
+      "bytes": 117956,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/title-screen/cliff-right.webp",
+      "sha": "940eb2565d55dbe0ac4dc499e571b18e5e0554f0",
+      "bytes": 104124,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/title-screen/palace.webp",
+      "sha": "1c0d106976fcd2066a1ce185ae095c7c77ec5a42",
+      "bytes": 135742,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/title-screen/sword.webp",
+      "sha": "14f65dd5cecfdff3fe30046bf091d0270c2cfd4c",
+      "bytes": 20792,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/title-screen/wordmark.svg",
+      "sha": "d98b3fddd2e27ba89fd7a8526fd5c37cffdc5127",
+      "bytes": 10202,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/brand.webp",
+      "sha": "f895958a956e0c749b43da25381c4e12a0ee49a9",
+      "bytes": 13650,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/collection-landscape-center.webp",
+      "sha": "d967519c4b5834462cadd5e4bd10a136a5965802",
+      "bytes": 33598,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/collection-landscape.webp",
+      "sha": "7f5fe560b45056fcb7d5bec3c7af976b1f7d4548",
+      "bytes": 163852,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/collection-portrait-center.webp",
+      "sha": "a2e0371576043c9e9b78640175bef66bf91d5e92",
+      "bytes": 48540,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/collection-portrait.webp",
+      "sha": "376be8215a86ebde3fa11295bd0af3d8d5ea6462",
+      "bytes": 115316,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/equipment-landscape-center.webp",
+      "sha": "53df89f41299b3da00761f7c36e1ce2ce7882ebb",
+      "bytes": 31256,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/equipment-landscape.webp",
+      "sha": "8761ae04555d4452a1de82186da635956ae87060",
+      "bytes": 128166,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/equipment-portrait-center.webp",
+      "sha": "020c45a6517048795d97df5b4eeabf7678affcc0",
+      "bytes": 33204,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/equipment-portrait.webp",
+      "sha": "15009e184f77b60d880a2da34c38778b4764951b",
+      "bytes": 139180,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/equipment-row-landscape.webp",
+      "sha": "8c5e9f2e3e8b284211dde697b117ce0e1e6ab1ac",
+      "bytes": 98222,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/equipment-row-portrait.webp",
+      "sha": "dc0086becda865338703fae66b7ae5151f68d08c",
+      "bytes": 142228,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/landscape.webp",
+      "sha": "5208f0410e9ad6c11a60461fe67c3f15a4f016fe",
+      "bytes": 336802,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/level-badge-portrait.webp",
+      "sha": "2d7c749eff9879167992a05b10b77a2b6ceca2f1",
+      "bytes": 3138,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/navigation-landscape.webp",
+      "sha": "64d4ce044da2626b917e2283c3a8982a8f61c4f4",
+      "bytes": 42586,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/navigation-portrait.webp",
+      "sha": "34ea140d0c26e0a70f0cd58a807864f90d5c4b95",
+      "bytes": 34648,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/portrait.webp",
+      "sha": "bc9e9835742fbbebdf11c720dc7cb6302a164d8a",
+      "bytes": 258378,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/school-badge-portrait.webp",
+      "sha": "1869bb7de4504e344608a3c675c68d31c47beb11",
+      "bytes": 1870,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/skill-socket-portrait.webp",
+      "sha": "9d4b53583112ae391761991fb165ffba6a617b6d",
+      "bytes": 6582,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/art-ui/weapon-card.webp",
+      "sha": "ffbff952561f3b8141c6cb05732cb2aeae30b8eb",
+      "bytes": 68192,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cultivation-landscape-clean.png",
+      "sha": "ecf72f0215b1ee7c9f545becea710cee149367c9",
+      "bytes": 3049081,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cultivation-landscape-clean.webp",
+      "sha": "7d62244024d69ecc72744d6f7a65fb4747dafe31",
+      "bytes": 497874,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cultivation-landscape.png",
+      "sha": "6f991acccfd504e8e6788007cd8ecb2a6e7fd583",
+      "bytes": 3241432,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cultivation-landscape.webp",
+      "sha": "1ba7760c18941f38fc0eb4459012f03b5a5b2cd0",
+      "bytes": 557794,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cultivation-portrait-clean.png",
+      "sha": "79fe89479c449f4c357d60c297f28801664e25a7",
+      "bytes": 3400137,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cultivation-portrait-clean.webp",
+      "sha": "8e0698d879e9ff0e4325d44610ed03a79659cfcb",
+      "bytes": 604416,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cultivation-portrait.png",
+      "sha": "0ecbb51a3a0f92cc9258bdb4f934f1fbe25fa1f5",
+      "bytes": 3586094,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cultivation-portrait.webp",
+      "sha": "359f94579ac62b515948daa4c9d496c8656dc05e",
+      "bytes": 677994,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cutouts/contract-ai.webp",
+      "sha": "87e5528df4648e78f1e7ce8ee26d13fa89433a6b",
+      "bytes": 141506,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cutouts/forge-ai.png",
+      "sha": "125b1d3f4b4bf8334611f61aff2e21df6f1c95cc",
+      "bytes": 2271183,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cutouts/forge-ai.webp",
+      "sha": "41c3c60a683a7e4b5dba6582adbb7228a079d0ab",
+      "bytes": 539488,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cutouts/meditation-ai.png",
+      "sha": "28d098820294e6e29d0074d26e1bf8a5325a02b9",
+      "bytes": 1478965,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cutouts/meditation-ai.webp",
+      "sha": "67ba458d41ed7a80dbafe742f85dd12b6c0a0555",
+      "bytes": 342838,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cutouts/rank-ship.webp",
+      "sha": "40cd15b420db0789908730ed8a8dd5f215237804",
+      "bytes": 403014,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cutouts/secret-ai.png",
+      "sha": "909fe6e5fb2e2f21fdd8cf2abb16f83943928d43",
+      "bytes": 2657997,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cutouts/secret-ai.webp",
+      "sha": "eb5ad927d479158d29e31e4794b6bc629320fd79",
+      "bytes": 664226,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cutouts/status-ai.png",
+      "sha": "276df59af4334d4f338c6638f491ed32a16b8653",
+      "bytes": 2553018,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cutouts/status-ai.webp",
+      "sha": "8260dae1d6db5c9484ab0edb3a45755118108a5b",
+      "bytes": 477742,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cutouts/vault-ai.png",
+      "sha": "8785810f2f52678f6ad28a504073271d032a5b3a",
+      "bytes": 2567671,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/cutouts/vault-ai.webp",
+      "sha": "3842ee412231e19523f2b7ad58174c88844bbe02",
+      "bytes": 460756,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-cloud-far.png",
+      "sha": "94fed6cc4d74e036b8eb322e8aa2d10813a92dfa",
+      "bytes": 508934,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-cloud-far.webp",
+      "sha": "aeafed524446d4f75b768571a736a21e0c0c7858",
+      "bytes": 121910,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-cloud-middle.png",
+      "sha": "ef0e0e2072dfbf0a4583604294cb96f16e5763ca",
+      "bytes": 1788506,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-cloud-middle.webp",
+      "sha": "8cf6713997a7362aed1ae93d5e5850faf9233b6f",
+      "bytes": 356086,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-cloud-near.png",
+      "sha": "99619cc37ba52ea5681ac1eb41d6cae2231b3911",
+      "bytes": 1009757,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-cloud-near.webp",
+      "sha": "a8b21c43666278648cfbd4b37a0316f65047bb27",
+      "bytes": 152674,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-far.png",
+      "sha": "f65d1c6ec4dac3d52b5943cf3d0dec96bd42e859",
+      "bytes": 1839278,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-far.webp",
+      "sha": "3426df194e6db41a16a052b89e958fe8310793de",
+      "bytes": 43862,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-island-forge.png",
+      "sha": "57cf8e5e01106361b5292af7e1b6f2b308625f03",
+      "bytes": 1275513,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-island-forge.webp",
+      "sha": "f7b84e1b10242a58828fa812d93d2ae823b6ff89",
+      "bytes": 179378,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-island-meditation.png",
+      "sha": "91c35271f1efca6a37e79fb5acae53da58107f0e",
+      "bytes": 2062885,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-island-meditation.webp",
+      "sha": "f7d409f143254929a7aba42fa40437bff63ffd38",
+      "bytes": 340210,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-island-secret.png",
+      "sha": "e1dc2a68605c3f49e20172ae4cc2687b3d13dfca",
+      "bytes": 817695,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-island-secret.webp",
+      "sha": "ee5e2ee14a68508e759f167505cc522fd713d7b9",
+      "bytes": 121998,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-island-status.png",
+      "sha": "034859a4271f3d36568458d197bb7ded33450c10",
+      "bytes": 586249,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-island-status.webp",
+      "sha": "c46ae45433352c2f24894b5034db2cb2dd398450",
+      "bytes": 82922,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-island-vault.png",
+      "sha": "ff64e3e4c61b7b95c68002f265891f5315dcdf71",
+      "bytes": 945142,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-island-vault.webp",
+      "sha": "a3c5e795e9dc8d00a3865dced46a611d3ad6234e",
+      "bytes": 159624,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-mountains-middle.png",
+      "sha": "13d608cebc699393ea21085ad60dd8dd67d99621",
+      "bytes": 1179313,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/landscape-mountains-middle.webp",
+      "sha": "c29c40e2eecda49b4e0ee0f0960ce7b5e28e2d9c",
+      "bytes": 209790,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-cloud-far.png",
+      "sha": "22bd48fa523ea9d7e7d9ff6cd911256db551e642",
+      "bytes": 456187,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-cloud-far.webp",
+      "sha": "067fc3c19dbd1f54317a4e18a008a56e158d9f25",
+      "bytes": 100970,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-cloud-middle.png",
+      "sha": "c5cbd509fa9e88a20df9452f95d0109f8f263a68",
+      "bytes": 1766613,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-cloud-middle.webp",
+      "sha": "be7d897e5d569d7ce509dd9863435243e297ec12",
+      "bytes": 380438,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-cloud-near.png",
+      "sha": "1378bbdc394918c9e83580e1a2fb87ceb7d16a64",
+      "bytes": 754534,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-cloud-near.webp",
+      "sha": "786f897f94bb56f5765caef36f6cd2f48d10e189",
+      "bytes": 87898,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-far.png",
+      "sha": "598b1b19620d7cded077c6c0b477d28a66d7198f",
+      "bytes": 1596897,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-far.webp",
+      "sha": "36142c7c12986d6b7e6c9abdc4e8f4fde02e2e7c",
+      "bytes": 28072,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-island-forge.png",
+      "sha": "5da90f25b40b0b4087a7b298db6d6270ba85bb6c",
+      "bytes": 1069948,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-island-forge.webp",
+      "sha": "0a74c9fde9a8d4e444cee8358650136ceba5bb33",
+      "bytes": 168748,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-island-meditation.png",
+      "sha": "8431e64c846a13653e31cfcac787204c1605fd8f",
+      "bytes": 1752136,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-island-meditation.webp",
+      "sha": "40747baea54632eb3e7c2578989781c42b0f22bf",
+      "bytes": 307800,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-island-secret.png",
+      "sha": "52369d67c24a2312ea0252975f9a8bdc99ba8ddc",
+      "bytes": 947449,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-island-secret.webp",
+      "sha": "0da13528692ee3adaf1f2f9268d0faf939178e4a",
+      "bytes": 147958,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-island-status.png",
+      "sha": "504b824cb32287ceda76fc504aa9da509fb7956a",
+      "bytes": 1038488,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-island-status.webp",
+      "sha": "998aa3d278cc72028820a50e89f796d858215ffa",
+      "bytes": 174244,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-island-vault.png",
+      "sha": "8bdeed9ea77e7b999c3a086bdb60878b782787a7",
+      "bytes": 906283,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-island-vault.webp",
+      "sha": "2e32eab8ac0751e77a3531b3286b7e06a0cd415d",
+      "bytes": 137736,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-mountains-middle.png",
+      "sha": "bd0a9187a771b2fed7f1ee09f0c0ba6ebc01dddf",
+      "bytes": 1305273,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/training/layers/portrait-mountains-middle.webp",
+      "sha": "12684bbee4b5ad55c808369b684cb23df510a10c",
+      "bytes": 242956,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/treegirl.jpeg",
+      "sha": "03e1cabcedd241c3542766575564139ebcb4700a",
+      "bytes": 103580,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/ui/qingyun_gold_frame.png",
+      "sha": "2cd58f3e730adfcca6a2d22ee71e8749cb483ec3",
+      "bytes": 1181250,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/ui/qingyun_misty_brown_disc.png",
+      "sha": "5007e323a889cbdb4482d7d2bac7cf4fd55de171",
+      "bytes": 613388,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/body-bell-hd.svg",
+      "sha": "fe3690611ade11e5c5671763359fbc3a919a4e2f",
+      "bytes": 1025,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/body-bell-hd.webp",
+      "sha": "0c5b99e1579e65927e3672b022a2c555a60b35a3",
+      "bytes": 457066,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/body-dragon-hd.webp",
+      "sha": "2cc29e0b30b158293a502c051cadbe96609a1199",
+      "bytes": 501132,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/body-dragon.svg",
+      "sha": "6f8dc05aba0b45feb46b2279ce1aba08e952e56a",
+      "bytes": 6006,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/body-gravity-hd.svg",
+      "sha": "adf6f0c5f73d49f038a121ba4ba0618d281abf00",
+      "bytes": 1173,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/body-gravity-hd.webp",
+      "sha": "a26f616b0e8c7cbd381059a233305eeb937a1938",
+      "bytes": 305068,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/body-mirror-hd.svg",
+      "sha": "bb2285b6d064728e59531d4f25e873ee76eba5db",
+      "bytes": 1071,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/body-mirror-hd.webp",
+      "sha": "0ceb5edab08d74da79022dbc358d11b59a0261f6",
+      "bytes": 347002,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/body-rock-hd.webp",
+      "sha": "e3c2d03a3bcebda8a7251916a5db45e0a1f71c36",
+      "bytes": 315656,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/body-rock.svg",
+      "sha": "8e739c4cc7a5aa6ab460a2e43a163326b46cf5b3",
+      "bytes": 5495,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/body-tiger-hd.webp",
+      "sha": "8f250ebf4d34c3a0ae3fd0b54ea62ec95a8d60b0",
+      "bytes": 549544,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/body-tiger.svg",
+      "sha": "5156367f181ad85833c3ad656326dab596c07caf",
+      "bytes": 6081,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/bow-cloud-hd.webp",
+      "sha": "851436772a0572d26372592cbd20f91b1ec7fcdc",
+      "bytes": 127984,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/bow-cloud.svg",
+      "sha": "d7c01bcac482e84f4c0d98d75985486bcba6dc81",
+      "bytes": 1955,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/bow-moon-hd.webp",
+      "sha": "8af80e325610c05eb9e991447669907805e176cf",
+      "bytes": 162164,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/bow-moon.svg",
+      "sha": "3a1d32f9ce4a127c86fcdc5793093742a21b9ba3",
+      "bytes": 1929,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/bow-mountain-hd.webp",
+      "sha": "64f3b4c4272e225ced17865ee8591549edb61f38",
+      "bytes": 71520,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/bow-mountain.svg",
+      "sha": "f2354015515239775a8293b9e5d8f42f2bffccfd",
+      "bytes": 1978,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/bow-star-hd.webp",
+      "sha": "f07cdcbc58db3dd1a6c9cf18b3442e34b3babbb0",
+      "bytes": 186120,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/bow-star.svg",
+      "sha": "73fa1a98f1bea9a49ad80f9bcda30e48356241a5",
+      "bytes": 2067,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/bow-trap-hd.webp",
+      "sha": "e410278171e281a4d8eb7e9a7c1f200d7320903e",
+      "bytes": 114146,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/bow-trap.svg",
+      "sha": "01ef0bf00ad6409def36f295fedcbcb8fde94972",
+      "bytes": 2132,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/bow-volley-hd.webp",
+      "sha": "546a4a7fdc3851095de67e196772efde38c4f45a",
+      "bytes": 170808,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/bow-volley.svg",
+      "sha": "25623df86a9a808c11569d70e649c49a3606b9ec",
+      "bytes": 2053,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/sword-flight-hd.webp",
+      "sha": "c4b5065739750de7d5b42839de08597a4fc9756f",
+      "bytes": 539506,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/sword-flight.svg",
+      "sha": "95812c21520952ecea975f5897d8cf86ca665394",
+      "bytes": 5859,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/sword-prism-hd.svg",
+      "sha": "7a77b34c36ac45cdfe164ee41d4c6b0be92d6c4e",
+      "bytes": 1036,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/sword-prism-hd.webp",
+      "sha": "6a4447db33286260a33dad88adba6cbaa129db15",
+      "bytes": 147446,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/sword-sky-hd.webp",
+      "sha": "78d22261753341c80903bdeaba1638185af5c0ac",
+      "bytes": 415770,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/sword-sky.svg",
+      "sha": "b0c4a05aeb9257419f60fafaac7694b64bdf0422",
+      "bytes": 6786,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/sword-time-hd.svg",
+      "sha": "045b3272b3605f609adc0dcbb61998656676486a",
+      "bytes": 1132,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/sword-time-hd.webp",
+      "sha": "d098039e1adf7c49323f441f1eb01466bc2a1bd3",
+      "bytes": 238920,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/sword-weave-hd.svg",
+      "sha": "9f832d7958da60dad00d83adf84ca65a69119622",
+      "bytes": 1071,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/sword-weave-hd.webp",
+      "sha": "82b59d440cf033460821114a83fe96601464d699",
+      "bytes": 311342,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/sword-wind-hd.webp",
+      "sha": "361420ed19164b650cf6578e88b804a4450afb7d",
+      "bytes": 400788,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/sword-wind.svg",
+      "sha": "48444bdb5d3bfce2cff5e8279ab221d7f91c0791",
+      "bytes": 5907,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/weapons/weapon-art-atlas.webp",
+      "sha": "e809d0fba2e8c6fe93c612c370475eaf3f07ebf8",
+      "bytes": 4684,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/world-map/ai/creatures-atlas.webp",
+      "sha": "cd08cb552cbbceb706770b83638c4542250afc65",
+      "bytes": 178866,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/world-map/ai/ground-atlas.webp",
+      "sha": "b0d79787bf4dd59dc324f59da10850dfbb8dd3a9",
+      "bytes": 2772,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/world-map/ai/props-atlas.webp",
+      "sha": "75f1279f8a82e1d1710caffb0146b7a07c2bce17",
+      "bytes": 159834,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/world-map/players/moyuan.webp",
+      "sha": "93c8f81a3c5b4c8129a3bca67a90362f8a9f4a3a",
+      "bytes": 20056,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/world-map/players/player-female.webp",
+      "sha": "c08f68580e3939b2a1abc83311ef45ecebbd77b1",
+      "bytes": 164156,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/world-map/players/player-male.webp",
+      "sha": "70d58e30de8e600a1e2268908196e28584a1ab24",
+      "bytes": 148150,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/仙界遊夢.png",
+      "sha": "3d0874dbadcbe1654979d87339438b6a1e6c740f",
+      "bytes": 1081991,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/修仙白色.png",
+      "sha": "0e4d4560cb35d88ee62e5236df5ba594a72493e7",
+      "bytes": 1615036,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    },
+    {
+      "path": "public/assets/冰蓮.png",
+      "sha": "e8cf1df5c1c317dfe0f8878b7db84f8bbfe5ddb4",
+      "bytes": 1394221,
+      "usage": "UNVERIFIED",
+      "prompt": "UNKNOWN",
+      "status": "TODO"
+    }
+  ]
+}

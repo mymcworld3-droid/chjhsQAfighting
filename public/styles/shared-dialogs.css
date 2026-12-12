@@ -59,3 +59,69 @@ html body.xianxia-theme #scope-studio{
 @media(prefers-reduced-motion:reduce){
   #custom-alert-modal,#custom-alert-box,#custom-confirm-modal,#custom-confirm-box{transition:none!important}
 }
+
+/* V3 pilot: jade and restrained antique gold, only audited dialog owners.
+   Preserve native top layer, display/hidden, transforms, focus and callbacks.
+   No images are required for this fallback surface; final painted frames pending. */
+html body.xianxia-theme :is(#custom-alert-box,#custom-confirm-box,#report-box,#game-issue-dialog,.qy-confirm-dialog,#card-selector-modal>.glass-panel) {
+  --v3-dialog-paper:#f1e7d0;
+  color:var(--v3-dialog-paper)!important;
+  background:linear-gradient(155deg,#263c32 0%,#1d302a 38%,#14231f 100%)!important;
+  border:1px solid #c7a35e!important;
+  border-radius:10px!important;
+  box-shadow:inset 0 0 0 3px #101c1a,inset 0 0 0 4px #c7a35e40,0 12px 40px #0008!important;
+  box-sizing:border-box;
+  overflow-wrap:anywhere;
+}
+html body.xianxia-theme :is(#custom-alert-box,#custom-confirm-box,#report-box,#game-issue-dialog,.qy-confirm-dialog) {
+  max-height:calc(100vh - 28px);
+  max-height:calc(100dvh - 28px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scroll-padding-block:12px;
+}
+html body.xianxia-theme :is(#custom-alert-box,#custom-confirm-box,#report-box,#game-issue-dialog,.qy-confirm-dialog,#card-selector-modal>.glass-panel) :is(h2,h3) {
+  font-family:var(--qy-font-title,serif)!important;
+  line-height:1.45;
+}
+html body.xianxia-theme :is(#custom-alert-box,#custom-confirm-box,#report-box) button,
+html body.xianxia-theme #game-issue-dialog .game-issue-actions button {
+  min-height:44px;
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+html body.xianxia-theme :is(#custom-alert-box,#custom-confirm-box,#report-box) .flex.gap-3 {
+  flex-wrap:wrap;
+}
+html body.xianxia-theme :is(#custom-alert-box,#custom-confirm-box,#report-box) .flex.gap-3>button {
+  flex:1 1 100px;
+}
+html body.xianxia-theme #card-selector-modal>.glass-panel {min-height:0}
+html body.xianxia-theme #modal-card-list {min-height:0;overscroll-behavior:contain}
+html body.xianxia-theme #card-selector-modal>.glass-panel>div:first-child>button {min-width:44px;min-height:44px}
+html body.xianxia-theme .qy-confirm-dialog:not([data-kind="danger"]) [data-qy-accept],
+html body.xianxia-theme :is(#custom-alert-box,#custom-confirm-box,#report-box) .btn-cyber-primary,
+html body.xianxia-theme #game-issue-dialog .game-issue-actions button[type="submit"] {
+  background:linear-gradient(150deg,#507c64,#365b4b 38%,#233e32)!important;
+  border:1px solid #c7a35e!important;
+  color:#fff3d9!important;
+  border-radius:9px!important;
+  box-shadow:inset 0 0 0 2px #10241a50!important;
+}
+html body.xianxia-theme :is(#custom-confirm-box,#report-box) .btn-cyber-ghost,
+html body.xianxia-theme .qy-confirm-dialog [data-qy-cancel] {
+  background:#162820!important;
+  border:1px solid #a88f61!important;
+  color:#f1e7d0!important;
+}
+html body.xianxia-theme .qy-confirm-dialog[data-kind="danger"] [data-qy-accept] {
+  background:#773b38!important;color:#fff1ed!important;border-color:#e9a19a!important;
+}
+html body.xianxia-theme :is(#custom-alert-box,#custom-confirm-box,#report-box,#game-issue-dialog,.qy-confirm-dialog,#card-selector-modal) button:focus-visible {
+  outline:2px solid #e4c98e!important;outline-offset:2px;
+}
+@media (max-height:540px) and (orientation:landscape) {
+  html body.xianxia-theme :is(#custom-alert-modal,#custom-confirm-modal,#report-modal,#card-selector-modal) {padding:8px}
+  html body.xianxia-theme :is(#custom-alert-box,#custom-confirm-box,#report-box) {padding:12px!important}
+}

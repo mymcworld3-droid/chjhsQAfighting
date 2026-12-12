@@ -1,0 +1,616 @@
+{
+  "schema": 1,
+  "baseline": "05e52b03d4fe0fcd4021ebc8ba17420262a864a1",
+  "coverage": "Static index candidates only; not validated visible or reachable. Dynamic controls pending; source line is baseline.",
+  "controls": [
+    {
+      "tag": "button",
+      "line": 719,
+      "markup": "<button id=\"brand-home\" type=\"button\" class=\"xianxia-brand-home\" onclick=\"returnToImmortalHome()\" aria-label=\"青雲問道，返回宗門\" title=\"返回宗門\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 739,
+      "markup": "<button onclick=\"googleLogin()\" class=\"btn-cyber-primary w-full max-w-xs py-4 rounded-xl font-bold flex items-center justify-center gap-3 group bg-slate-800 hover:bg-slate-700 transition border border-white/10\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 744,
+      "markup": "<button id=\"btn-anonymous-login-fallback\" type=\"button\" onclick=\"anonymousLogin()\" class=\"hidden btn-cyber-ghost w-full max-w-xs py-3 mt-3 rounded-xl text-sm\" aria-label=\"匿名登入以測試遊戲\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 818,
+      "markup": "<button id=\"quest-spotlight\" class=\"quest-spotlight\" type=\"button\" aria-label=\"查看當前任務\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 875,
+      "markup": "<button id=\"btn-home-start\" type=\"button\" onclick=\"startQuizFlow()\" class=\"xiuxian-quick-btn group\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 885,
+      "markup": "<button id=\"btn-home-free-quiz\" type=\"button\" class=\"home-free-quiz\" onclick=\"startFreeQuizFlow()\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 889,
+      "markup": "<button id=\"home-novice-more\" type=\"button\" aria-expanded=\"false\" aria-controls=\"home-shortcuts\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 890,
+      "markup": "<button id=\"home-novice-skip\" type=\"button\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 899,
+      "markup": "<button class=\"home-wireframe-shortcut home-shortcut--diamond\" type=\"button\" data-home-action=\"path\" aria-label=\"仙道\" aria-controls=\"page-path\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 900,
+      "markup": "<button class=\"home-wireframe-shortcut home-shortcut--diamond\" type=\"button\" data-home-action=\"rank\" aria-label=\"排行\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 901,
+      "markup": "<button class=\"home-wireframe-shortcut home-shortcut--diamond\" type=\"button\" data-home-action=\"store\" aria-label=\"幻化\" aria-controls=\"page-launch-wardrobe\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 904,
+      "markup": "<button class=\"home-wireframe-shortcut home-shortcut--diamond\" type=\"button\" data-home-action=\"quest\" aria-label=\"任務\" aria-haspopup=\"dialog\" aria-controls=\"quest-dialog\" aria-expanded=\"false\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 905,
+      "markup": "<button class=\"home-wireframe-shortcut home-shortcut--wide\" type=\"button\" data-home-action=\"meditation\" aria-label=\"閉關\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 906,
+      "markup": "<button class=\"home-wireframe-shortcut home-shortcut--wide\" type=\"button\" data-home-action=\"learning\" aria-label=\"學習\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 907,
+      "markup": "<button class=\"home-wireframe-shortcut home-shortcut--wide celebration-entry\" type=\"button\" data-launch-entry data-launch-phase=\"unknown\" aria-label=\"開服慶典\" aria-controls=\"page-launch-celebration\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 919,
+      "markup": "<button id=\"quest-open\" class=\"sect-action\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"quest-dialog\" aria-expanded=\"false\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 924,
+      "markup": "<button id=\"story-archive-launcher\" class=\"sect-action\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"xiuxian-story-archive\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 929,
+      "markup": "<button id=\"xiuxian-meditate\" class=\"sect-action\" type=\"button\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 934,
+      "markup": "<button id=\"xiuxian-path\" class=\"sect-action\" type=\"button\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 938,
+      "markup": "<button id=\"sect-learning-entry\" class=\"sect-action\" type=\"button\" onclick=\"switchToPage('page-learning')\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 958,
+      "markup": "<button type=\"button\" class=\"learning-back\" data-qy-nav-action=\"back\" onclick=\"switchToPage('page-home')\" aria-label=\"返回宗門\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 964,
+      "markup": "<button class=\"learning-feature\" id=\"daily-english-vocabulary\" type=\"button\" onclick=\"switchToPage('page-daily-vocabulary')\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 982,
+      "markup": "<button type=\"button\" class=\"learning-back\" data-qy-nav-action=\"back\" data-dv-back aria-label=\"回到學習\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 996,
+      "markup": "<button type=\"button\" id=\"gameplay-sparring-entry\" class=\"gameplay-dungeon-entry\" data-sp-launcher aria-expanded=\"false\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 996,
+      "markup": "<button type=\"button\" class=\"gameplay-dungeon-entry\" data-launch-permanent hidden>",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1042,
+      "markup": "<button id=\"btn-extended-practice-stop\" type=\"button\" onclick=\"endQuizExtendedPractice()\" class=\"quiz-extended-practice-stop hidden\" title=\"結束延伸練習\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1047,
+      "markup": "<button id=\"btn-quiz-whiteboard\" data-qy-tool=\"whiteboard\" type=\"button\" onclick=\"toggleQuizWhiteboard()\" class=\"quiz-whiteboard-toggle\" aria-expanded=\"false\" aria-controls=\"quiz-whiteboard-panel\" title=\"開啟計算白板\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1056,
+      "markup": "<button type=\"button\" class=\"quiz-whiteboard-backdrop\" onclick=\"toggleQuizWhiteboard(false)\" aria-label=\"關閉計算白板\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1064,
+      "markup": "<button type=\"button\" onclick=\"clearQuizWhiteboard()\" class=\"quiz-whiteboard-action\" title=\"清空白板\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1068,
+      "markup": "<button type=\"button\" onclick=\"toggleQuizWhiteboard(false)\" class=\"quiz-whiteboard-action\" title=\"關閉白板\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1101,
+      "markup": "<button onclick=\"switchToPage('page-home')\" class=\"btn-cyber-ghost flex-1 py-3 rounded-lg text-xs\" data-i18n=\"btn_back_home\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1102,
+      "markup": "<button id=\"btn-next-step\" onclick=\"nextQuestion()\" class=\"btn-cyber-primary flex-1 py-3 rounded-lg text-xs\" data-i18n=\"btn_next_q\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1107,
+      "markup": "<button id=\"btn-giveup\" type=\"button\" onclick=\"openQuizScopeSettings()\" class=\"flex-1 py-3 text-gray-600 text-xs text-center hover:text-cyan-400 transition border border-transparent hover:border-cyan-500/20 rounded-lg group\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1110,
+      "markup": "<button id=\"btn-report\" data-qy-tool=\"report\" onclick=\"openReportModal()\" class=\"flex-1 py-3 text-gray-600 text-xs text-center hover:text-yellow-400 transition border border-transparent hover:border-yellow-500/20 rounded-lg group\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1113,
+      "markup": "<button id=\"btn-quiz-scope-exclusion\" data-qy-tool=\"scope\" type=\"button\" onclick=\"openQuizScopeExclusion()\" hidden class=\"flex-1 min-w-[42%] sm:min-w-0 py-3 text-amber-300 text-xs text-center hover:text-amber-200 transition border border-transparent hover:border-amber-500/20 rounded-lg group\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1114,
+      "markup": "<button id=\"btn-quiz-home\" type=\"button\" onclick=\"leaveQuizPage()\" class=\"flex-1 py-3 text-gray-600 text-xs text-center hover:text-cyan-400 transition border border-transparent hover:border-cyan-500/20 rounded-lg group\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1120,
+      "markup": "<button id=\"quiz-helper-launcher\" data-qy-tool=\"helper\" type=\"button\" class=\"quiz-helper-launcher\" onclick=\"toggleQuizHelper(true)\" aria-label=\"開啟問道助手\" title=\"問道助手\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1133,
+      "markup": "<button type=\"button\" class=\"quiz-helper-collapse\" onclick=\"toggleQuizHelper(false)\" aria-label=\"縮小問道助手\" title=\"縮小\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1139,
+      "markup": "<button type=\"button\" onclick=\"askQuizHelperPreset('給我一個提示，但不要直接告訴我答案。')\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1140,
+      "markup": "<button type=\"button\" onclick=\"askQuizHelperPreset('這題應該先從哪個觀念開始？')\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1141,
+      "markup": "<button type=\"button\" onclick=\"askQuizHelperPreset('可以把這題拆成幾個步驟嗎？')\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1142,
+      "markup": "<button type=\"button\" onclick=\"askQuizHelperPreset('請重新檢查題目條件、選項和原題解析是否一致；作答前只回報檢查結果，不要透露答案、選項或完整解法。', 'check-question')\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "textarea",
+      "line": 1145,
+      "markup": "<textarea id=\"quiz-helper-input\" rows=\"1\" maxlength=\"600\" placeholder=\"輸入你對這題的疑問…\" aria-label=\"輸入對題目的疑問\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1146,
+      "markup": "<button id=\"quiz-helper-send\" type=\"submit\" aria-label=\"送出問題\" title=\"送出\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1158,
+      "markup": "<button type=\"button\" class=\"launch-return-wardrobe\" data-launch=\"wardrobe\" aria-label=\"返回幻化\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1171,
+      "markup": "<button type=\"button\" id=\"pm-view-shop\" class=\"active flex-1 rounded-lg border border-yellow-900/40 px-3 py-3 text-xs font-bold\" style=\"background:#4c3618;color:#fff0c6\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1172,
+      "markup": "<button type=\"button\" id=\"pm-view-market\" onclick=\"window.openPlayerMarketplace?.('all')\" class=\"flex-1 rounded-lg border border-yellow-900/40 px-3 py-3 text-xs font-bold\" style=\"background:#15120c;color:#ead29b\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1176,
+      "markup": "<button onclick=\"filterStore('all', this)\" class=\"store-tab active flex-1 py-2 text-xs font-bold rounded-lg transition-all\" data-i18n=\"tab_all\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1177,
+      "markup": "<button onclick=\"filterStore('frame', this)\" class=\"store-tab flex-1 py-2 text-xs font-bold rounded-lg transition-all\" data-i18n=\"tab_frame\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1178,
+      "markup": "<button onclick=\"filterStore('avatar', this)\" class=\"store-tab flex-1 py-2 text-xs font-bold rounded-lg transition-all\" data-i18n=\"tab_avatar\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1182,
+      "markup": "<button type=\"button\" id=\"store-avatar-reset\" class=\"btn-cyber-ghost mb-4 px-3 py-2\" onclick=\"unequipAvatar()\" data-i18n=\"btn_unequip_avatar\" hidden>",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1199,
+      "markup": "<button type=\"button\" id=\"leaderboard-back-home\" onclick=\"switchToPage('page-home')\" class=\"btn-cyber-ghost mt-4 px-3 py-2 rounded-lg text-sm\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1202,
+      "markup": "<button type=\"button\" id=\"leaderboard-refresh\" onclick=\"loadLeaderboard({force: true})\" class=\"ml-auto rounded-lg border border-yellow-500/30 px-3 py-2 text-sm text-yellow-200\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1227,
+      "markup": "<button id=\"btn-bind-guest\" type=\"button\" onclick=\"openFirstVisitAccountBinding()\" class=\"hidden btn-cyber-primary w-full py-3 rounded-xl\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "input",
+      "line": 1235,
+      "markup": "<input type=\"text\" id=\"set-display-name\" class=\"input-cyber w-full text-sm\" placeholder=\"輸入新的名稱\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "select",
+      "line": 1240,
+      "markup": "<select id=\"set-level\" class=\"input-cyber w-full\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "input",
+      "line": 1255,
+      "markup": "<input type=\"text\" id=\"set-strong\" class=\"input-cyber w-full text-xs\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "input",
+      "line": 1259,
+      "markup": "<input type=\"text\" id=\"set-weak\" class=\"input-cyber w-full text-xs\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "select",
+      "line": 1265,
+      "markup": "<select id=\"set-source-mode\" class=\"input-cyber w-full mb-3\" onchange=\"toggleSourceMode()\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "input",
+      "line": 1278,
+      "markup": "<input type=\"hidden\" id=\"set-source-final-value\" value=\"ai\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1288,
+      "markup": "<button onclick=\"addCurrentUnitToSelection()\" id=\"btn-add-unit\" type=\"button\" class=\"hidden bg-cyan-600 hover:bg-cyan-500 text-white text-[10px] font-bold px-3 py-1 rounded shadow transition-all active:scale-95\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "select",
+      "line": 1303,
+      "markup": "<select id=\"set-difficulty\" class=\"input-cyber w-full\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1338,
+      "markup": "<button onclick=\"switchToPage('page-history')\" class=\"btn-cyber-ghost w-full py-3 rounded-xl border border-cyan-500/30 text-cyan-400 hover:bg-cyan-900/20 transition text-xs font-bold tracking-widest mb-4\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1342,
+      "markup": "<button id=\"btn-game-issue-report\" type=\"button\" class=\"btn-cyber-ghost w-full py-3 rounded-xl mb-4\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1345,
+      "markup": "<button onclick=\"logout()\" class=\"w-full py-3 rounded-xl border border-red-800/50 text-red-400 hover:bg-red-900/20 transition text-xs font-bold tracking-widest\" data-i18n=\"btn_logout\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1355,
+      "markup": "<button onclick=\"switchToPage('page-settings')\" class=\"text-gray-400 hover:text-white transition text-sm flex items-center gap-1 bg-slate-800 px-3 py-1.5 rounded-lg border border-white/10\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1371,
+      "markup": "<button id=\"btn-load-more-history\" onclick=\"loadUserHistory(true)\" class=\"hidden w-full py-3 mt-4 text-xs font-bold text-gray-400 bg-slate-800/50 hover:bg-slate-700 rounded-xl border border-white/10 transition active:scale-95\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1385,
+      "markup": "<button type=\"button\" class=\"aam-add\" id=\"admin-artifact-add\" disabled>",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1393,
+      "markup": "<button type=\"button\" class=\"amm-add\" id=\"admin-material-add\" disabled>",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1431,
+      "markup": "<button onclick=\"loadAdminStatistics()\" class=\"text-xs bg-cyan-700 hover:bg-cyan-600 text-white px-4 py-2 rounded-lg transition shadow-lg flex items-center gap-2 ml-auto\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1438,
+      "markup": "<button onclick=\"recalculateAllUserRanks()\" class=\"btn-cyber-ghost w-full py-2 text-xs mb-2 text-yellow-400 border-yellow-500/30\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1439,
+      "markup": "<button onclick=\"triggerGlobalReload()\" class=\"btn-cyber-ghost w-full py-2 text-xs text-red-400 border-red-500/30\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1444,
+      "markup": "<button type=\"button\" class=\"admin-product-launch\" onclick=\"resetAdminForm(); openAdminForm()\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1448,
+      "markup": "<button type=\"button\" id=\"admin-product-close\" class=\"admin-product-close hidden\" onclick=\"closeAdminForm()\" aria-label=\"關閉商品編輯\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "input",
+      "line": 1450,
+      "markup": "<input type=\"hidden\" id=\"admin-edit-id\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "input",
+      "line": 1453,
+      "markup": "<input type=\"text\" id=\"admin-p-name\" placeholder=\"輸入商品名稱\" class=\"input-cyber w-full\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "input",
+      "line": 1454,
+      "markup": "<input type=\"number\" id=\"admin-p-price\" min=\"0\" step=\"1\" placeholder=\"輸入售價\" class=\"input-cyber w-full\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "select",
+      "line": 1455,
+      "markup": "<select id=\"admin-p-type\" class=\"input-cyber w-full\" onchange=\"toggleAdminInputPlaceholder()\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "input",
+      "line": 1459,
+      "markup": "<input type=\"text\" id=\"admin-p-value\" placeholder=\"圖片路徑或 CSS 樣式\" class=\"input-cyber w-full\" oninput=\"updateAdminProductPreview()\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "select",
+      "line": 1463,
+      "markup": "<select id=\"admin-asset-select\" onchange=\"selectAdminImage(this.value)\" class=\"input-cyber w-full mt-3\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1471,
+      "markup": "<button type=\"button\" onclick=\"closeAdminForm()\" class=\"btn-cyber-ghost admin-product-cancel\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1472,
+      "markup": "<button type=\"button\" onclick=\"deleteProduct()\" id=\"admin-btn-del\" class=\"hidden btn-cyber-ghost admin-product-delete\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1473,
+      "markup": "<button type=\"button\" onclick=\"saveProduct()\" id=\"admin-btn-save\" class=\"btn-cyber-primary admin-product-save\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1487,
+      "markup": "<button onclick=\"switchToPage('page-home')\" class=\"nav-btn group flex-1 flex flex-col items-center justify-center h-full transition-all active-nav-btn\" data-target=\"page-home\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1495,
+      "markup": "<button onclick=\"switchToPage('page-settings')\" class=\"nav-btn group flex-1 flex flex-col items-center justify-center h-full transition-all\" data-target=\"page-settings\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1516,
+      "markup": "<button onclick=\"closeCustomAlert()\" class=\"btn-cyber-primary w-full py-3 rounded-lg font-bold\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1528,
+      "markup": "<button onclick=\"resolveCustomConfirm(false)\" class=\"flex-1 btn-cyber-ghost py-2 rounded-lg text-xs hover:bg-white/10\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1529,
+      "markup": "<button onclick=\"resolveCustomConfirm(true)\" class=\"flex-1 btn-cyber-primary py-2 rounded-lg text-xs\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "textarea",
+      "line": 1542,
+      "markup": "<textarea id=\"report-reason\" data-qy-report-reason aria-label=\"問題描述\" maxlength=\"1200\" class=\"w-full bg-slate-900/80 border border-slate-600 rounded-lg p-3 text-sm text-white focus:border-yellow-500 outline-none resize-none h-24 mb-4\" placeholder=\"請輸入問題描述...\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1545,
+      "markup": "<button onclick=\"closeReportModal()\" class=\"flex-1 btn-cyber-ghost py-2 rounded-lg text-xs hover:bg-white/10\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1546,
+      "markup": "<button onclick=\"submitReport()\" class=\"flex-1 btn-cyber-primary py-2 rounded-lg text-xs bg-yellow-600 hover:bg-yellow-500 border-none text-black font-bold\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1560,
+      "markup": "<button id=\"report-result-action\" type=\"button\" onclick=\"closeReportModal()\" class=\"btn-cyber-primary w-full py-2 text-xs\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1561,
+      "markup": "<button id=\"report-result-close\" type=\"button\" onclick=\"closeReportModal()\" class=\"hidden btn-cyber-ghost w-full py-2 mt-2 text-xs\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1570,
+      "markup": "<button onclick=\"document.getElementById('card-selector-modal').classList.add('hidden')\" class=\"text-gray-400 hover:text-white transition\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1583,
+      "markup": "<button onclick=\"document.getElementById('debug-logs').innerHTML=''; document.getElementById('debug-count').innerText='0'\" class=\"px-3 py-1 bg-gray-700 hover:bg-gray-600 text-white rounded text-[10px] transition\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1586,
+      "markup": "<button onclick=\"document.getElementById('admin-debug-console').classList.add('translate-y-full')\" class=\"px-3 py-1 bg-red-900 hover:bg-red-800 text-white rounded text-[10px] transition\">",
+      "status": "TODO"
+    },
+    {
+      "tag": "button",
+      "line": 1596,
+      "markup": "<button id=\"btn-show-debug\" class=\"hidden fixed bottom-24 right-4 bg-red-600 text-white w-8 h-8 rounded-full shadow-lg flex items-center justify-center opacity-50 hover:opacity-100 transition\" onclick=\"document.getElementById('admin-debug-console').classList.remove('translate-y-full')\">",
+      "status": "TODO"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "custom-alert-modal",
+      "line": 1509,
+      "status": "TODO"
+    },
+    {
+      "id": "custom-confirm-modal",
+      "line": 1520,
+      "status": "TODO"
+    },
+    {
+      "id": "report-modal",
+      "line": 1534,
+      "status": "TODO"
+    },
+    {
+      "id": "card-selector-modal",
+      "line": 1566,
+      "status": "TODO"
+    },
+    {
+      "id": "modal-card-list",
+      "line": 1572,
+      "status": "TODO"
+    }
+  ]
+}
