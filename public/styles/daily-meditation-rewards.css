@@ -78,6 +78,12 @@ body.meditation-reward-open{overflow:hidden!important}
 .mr-realm-guidance strong{display:block;font-size:15px;color:#f0ce89}
 .mr-realm-guidance p{margin:4px 0 8px!important;font-size:12px!important;color:#d2c6ad!important}
 .mr-realm-guidance button{display:block;width:100%;min-height:44px;border:1px solid #c6a66b;border-radius:6px;background:#e1c28a;color:#34291a!important;font-family:inherit;font-size:13px;font-weight:700;line-height:1.4;cursor:pointer;padding:8px}
+html body .mr-realm-guidance[data-realm-reminder="capped"]>button,
+html body:is(.xianxia-theme,.ui-cleanup) :is(#tactical-combat,#dungeon-map-view) .tc-dialog .mr-realm-guidance[data-realm-reminder="capped"]>button{
+  background:#ecc878!important;color:#2d2012!important;border-color:#ffe0a0!important;
+  font-weight:800!important;text-shadow:none!important;
+}
+.mr-realm-guidance[data-realm-reminder="capped"]>button:focus-visible{outline:2px solid #fff1c9;outline-offset:2px}
 html:has(#xiuxian-story-layer,#story-modal:not([hidden]),#page-quiz.active-page,#realm-breakthrough-feedback) .mr-realm-guidance{display:none!important}
 
 .mr-realm-guidance[hidden]{display:none!important}

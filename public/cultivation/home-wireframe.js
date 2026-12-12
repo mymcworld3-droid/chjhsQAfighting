@@ -216,7 +216,7 @@ function refreshLobbyPortrait() {
     return;
   }
   if (!visible()) return;
-  const source = '/assets/home-v2/lobby/player-' + gender + '.webp';
+  const source = '/assets/home-v2/lobby/player-' + gender + '.webp?v=neutral';
   if (portrait.getAttribute('src') === source) return;
   portrait.hidden = true;
   portrait.src = source;

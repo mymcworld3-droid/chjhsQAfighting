@@ -79,7 +79,7 @@ async function run() {
     await toggle.waitFor();
     assert.equal(await at('#bottom-nav').isVisible(), false);
     assert.equal(await back.isVisible(), false);
-    await at('#sect-lobby-portrait:not([hidden])').waitFor();
+    await at('#sect-lobby-portrait[src$="/player-female.webp?v=neutral"]:not([hidden])').waitFor();
     assert.deepEqual(await entry.allTextContents(), ['修煉','學習','歷練','任務']);
     const hamburger = await toggle.evaluate(button => {
       const styles = getComputedStyle(button);
@@ -187,7 +187,19 @@ async function run() {
     }
 
     await entry.filter({ hasText:'學習' }).click();
-    await at('#page-learning.active-page').waitFor();
+    const learning = at('#page-learning.active-page');
+    await learning.waitFor();
+    assert.equal(await learning.locator('.learning-features button').count(),2);
+    for (const name of [/每日英文單字/,/自由問道/]) {
+      const button = learning.getByRole('button',{name});
+      await button.hover();
+      const style = await button.evaluate(el => {
+        const css = getComputedStyle(el);
+        return {filter:css.getPropertyValue('backdrop-filter') || css.getPropertyValue('-webkit-backdrop-filter'), image:css.backgroundImage};
+      });
+      assert.match(style.filter,/blur\(9px\)/);
+      assert.equal(style.image,'none');
+    }
     await capture('learning',390,844);
     await at('#daily-english-vocabulary').click();
     await at('#page-daily-vocabulary.active-page').waitFor();
@@ -257,7 +269,7 @@ async function run() {
     await adminFrame.getByRole('dialog',{name:'青雲問道'}).getByRole('button',{name:'踏入青雲',exact:true}).click({timeout:45000});
     await adminFrame.locator('#page-home.active-page').waitFor({timeout:60000});
     await adminFrame.locator('#game-startup-gate').waitFor({state:'detached',timeout:60000});
-    const adminPortrait = adminFrame.locator('#sect-lobby-portrait[src$="/player-male.webp"]:not([hidden])');
+    const adminPortrait = adminFrame.locator('#sect-lobby-portrait[src$="/player-male.webp?v=neutral"]:not([hidden])');
     await adminPortrait.waitFor();
     for (const [width,height] of [[320,568],[568,320]]) {
       await adminPage.setViewportSize({width,height});

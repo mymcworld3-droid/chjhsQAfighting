@@ -21,12 +21,19 @@ body.sect-v3-ready:has(#sect-back:not([hidden])) :is(#page-learning .learning-ba
   background-image:linear-gradient(0deg,#10221bf5,transparent 66%),url('/assets/home-v2/action-learning.webp');
   background-size:cover;background-position:center 45%;
 }
-#page-learning .learning-features > li:first-child {grid-row:span 2}
-#page-learning .learning-feature {
+#page-learning :is(.learning-feature,#daily-english-vocabulary) {
   height:100%;min-height:54px;
-  background:var(--sect-jade-button);color:var(--sect-paper);
+  background:#263931;color:var(--sect-paper);
   border:1px solid #c9ab7199;box-shadow:0 5px 18px #06140e55;
 }
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))) {
+  #page-learning :is(.learning-feature,#daily-english-vocabulary) {
+    background:#172920ad;
+    -webkit-backdrop-filter:blur(9px) saturate(.85);
+    backdrop-filter:blur(9px) saturate(.85);
+  }
+}
+#page-learning .learning-feature:is(:hover,:focus-visible) {border-color:#e4c98e}
 #page-learning .learning-feature-copy > :is(strong,small) {color:inherit}
 #page-learning .learning-features > li:first-child strong {font-size:clamp(18px,2vw,24px)}
 #page-daily-vocabulary .dv-header {padding-block:12px;border-bottom:1px solid #c9ab7169}
@@ -135,7 +142,6 @@ html body.ui-cleanup #page-settings > .glass-panel:has(#set-display-name) {
 
 @media(max-width:680px) {
   #page-learning .learning-features {grid-template-columns:1fr;min-height:350px;background-position:30% center}
-  #page-learning .learning-features > li:first-child {grid-row:auto}
   #page-rank > h2 {grid-template-columns:auto minmax(0,1fr)}
   #leaderboard-refresh {grid-column:1/-1;margin-left:0;justify-self:start}
   #page-store .ui-store-categories {flex-wrap:wrap}

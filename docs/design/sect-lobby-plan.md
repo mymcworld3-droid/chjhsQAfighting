@@ -21,7 +21,7 @@
 
 ## 使用素材
 
-沿用 `public/assets/home-v2/sect-*.webp` 的橫式、直式底圖和五種試煉生態。角色圖片由 `public/assets/story/characters/player-*-determined.png` 轉為 `public/assets/home-v2/lobby/player-*.webp`，保留原圖透明區。每次只依當前修士資料載入一張角色立繪，約 97–106 KiB。
+沿用 `public/assets/home-v2/sect-*.webp` 的橫式、直式底圖和五種試煉生態。大廳使用自然表情的 `public/assets/story/characters/player-*-neutral.png`，轉為 `public/assets/home-v2/lobby/player-*.webp` 並保留透明區。每次依當前修士資料載入一張角色立繪。
 
 ## 驗收
 

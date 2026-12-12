@@ -1,7 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webkit}=require('playwright');
 (async()=>{
- const engine=process.env.REALM_BROWSER==='webkit'?webkit:chromium,browser=await engine.launch({headless:true});
+ const engine=process.env.REALM_BROWSER==='webkit'?webkit:chromium;
+ const executablePath=engine===chromium?process.env.TACTICAL_CHROMIUM:undefined;
+ const browser=await engine.launch({headless:true,executablePath});
  try{
   const page=await browser.newPage();
   const css=fs.readFileSync('public/styles/daily-meditation-rewards.css','utf8');
@@ -37,9 +39,25 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webki
   for(const viewport of [{width:320,height:568},{width:390,height:844},{width:667,height:375},{width:1440,height:900}]){
    await page.setViewportSize(viewport);assert.ok(await page.locator('#result').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   }
-  await page.locator('.mr-realm-guidance button').click();assert.equal(await page.evaluate(()=>window.navigations),1);
+  await page.evaluate(()=>{
+    const host=document.getElementById('result');host.setAttribute('data-realm-confirmed-settlement','');host.classList.add('tc-dialog');
+    document.body.classList.add('xianxia-theme','ui-cleanup');
+    const battle=document.createElement('div');battle.id='tactical-combat';document.body.append(battle);battle.append(host);
+    const competing=document.createElement('style');competing.textContent='#tactical-combat .tc-dialog button{background:#1b1812!important;color:#34291a!important}';document.head.append(competing);
+  });
+  const cappedButton=page.getByRole('button',{name:'查看仙道任務'});
+  const cappedStyle=await cappedButton.evaluate(button=>{
+    const css=getComputedStyle(button);return {bg:css.backgroundColor,fg:css.color};
+  });
+  assert.deepEqual(cappedStyle,{bg:'rgb(236, 200, 120)',fg:'rgb(45, 32, 18)'});
+  await cappedButton.click();assert.equal(await page.evaluate(()=>window.navigations),1);
   await page.waitForFunction(()=>telemetry.some(e=>e.action==='click'));
   assert.deepEqual(await page.evaluate(()=>telemetry.map(e=>[e.uid,e.event.target,e.action])),[['a','foundation','exposure'],['a','foundation','click']]);
+  await page.evaluate(()=>{
+    const host=document.getElementById('result');document.body.append(host);
+    host.removeAttribute('data-realm-confirmed-settlement');host.classList.remove('tc-dialog');
+    document.getElementById('tactical-combat').remove();
+  });
   await page.evaluate(()=>{QARewardPresentation.detachGuidance();mountReceipt();});
   await page.waitForTimeout(100);assert.equal(await page.locator('.mr-realm-guidance').count(),0,'same gate does not repeat');
   await page.evaluate(()=>{const old=state;state={...state,kind:'ready',missingTasks:[],ready:true};L.update(owner,old,state);window.dispatchEvent(new Event('xiuxian:realm-guidance-updated'));});
@@ -51,7 +69,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webki
     const host=document.getElementById('result');host.setAttribute('data-realm-confirmed-settlement','');host.classList.add('tc-dialog');
     document.body.classList.add('xianxia-theme','ui-cleanup');
     const next=document.createElement('button');next.setAttribute('data-next-stage','');next.textContent='前往第 5 關';host.append(next);
-    const competing=document.createElement('style');competing.textContent='#tactical-combat button{background:#1b1812!important;color:#34291a!important}';document.head.append(competing);
   });
   // A confirmed settlement must signal the state/receipt transition; a live battle must never consume a reminder.
   await page.evaluate(()=>window.dispatchEvent(new Event('xiuxian:realm-guidance-updated')));

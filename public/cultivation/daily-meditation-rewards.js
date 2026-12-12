@@ -122,7 +122,7 @@
   function ensureStyle() {
     if (document.getElementById('meditation-reward-style')) return;
     const style = document.createElement('link'); style.id = 'meditation-reward-style'; style.rel = 'stylesheet';
-    style.href = '/styles/daily-meditation-rewards.css?v=20261211-promotion-primary'; document.head.appendChild(style);
+    style.href = '/styles/daily-meditation-rewards.css?v=20261212-realm-task-action'; document.head.appendChild(style);
   }
   function finishNumbers(receipt) {
     receipt.elements.forEach((element, i) => { element.textContent = amountText(receipt.items[i]); });
