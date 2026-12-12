@@ -6,15 +6,16 @@ const lobbyEntries = {
   sect: ['任務', 'scroll', '#quest-open']
 };
 
+const duringTutorial = () => document.getElementById('page-home')?.hasAttribute('data-home-novice') === true;
 const menuEntries = [
-  ['自由問道', 'feather-pointed', '#btn-home-free-quiz'],
+  ['自由問道', 'feather-pointed', '#btn-home-free-quiz', null, null, duringTutorial],
   ['幻化', 'wand-magic-sparkles', null, 'page-launch-wardrobe', () => window.openQingyunWardrobe?.()],
   ['坊市', 'store', null, 'page-store', openStore],
   ['仙道', 'compass', '[data-home-action="path"]', 'page-path'],
   ['閉關', 'yin-yang', '#xiuxian-meditate'],
   ['境界圖錄', 'layer-group', '#xiuxian-path'],
   ['劇情', 'book', '#story-archive-launcher'],
-  ['開服慶典', 'gift', '[data-launch-entry]', 'page-launch-celebration', null, () => document.getElementById('page-home').hasAttribute('data-home-novice')],
+  ['開服慶典', 'gift', '[data-launch-entry]', 'page-launch-celebration', null, duringTutorial],
   ['青雲祖庭', 'torii-gate', '[data-launch-permanent]', 'page-launch-trial'],
   ['仙友', 'user-group', '#nav-grid [data-target="page-social"]', 'page-social'],
   ['九州仙榜', 'ranking-star', '[data-home-action="rank"]', 'page-rank'],

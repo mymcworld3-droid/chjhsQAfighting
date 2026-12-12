@@ -5,7 +5,7 @@ body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) > .sect-lobby-l
 body.ui-cleanup.sect-v3-ready:has(#page-home.active-page:not([data-home-novice])) > header.app-corner-header #brand-home {
   padding-inline-start:clamp(10px,2.5vw,32px);
 }
-body.ui-cleanup.sect-v3-ready #page-home :is(.home-wireframe-rail.is-left,.home-wireframe-rail.is-right > :not([data-launch-entry]),#btn-home-free-quiz,#home-novice-more) {
+body.ui-cleanup.sect-v3-ready #page-home :is(.home-wireframe-rail.is-left,.home-wireframe-rail.is-right > :not([data-launch-entry]),#home-novice-more) {
   display:none!important;
 }
 body.ui-cleanup.sect-v3-ready #page-home[data-home-novice] .home-novice-tools:has(#home-novice-more) #home-novice-skip {display:block!important}
@@ -238,6 +238,17 @@ body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .sect-lobby-sho
   body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) #btn-home-start {--home-cta-height:54px;padding-inline:9px;gap:7px}
   body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) #btn-home-start .font-mono {display:none}
   .sect-lobby-shortcuts > button {min-height:var(--lobby-target)}
+}
+
+@media (orientation:landscape) and (max-height:360px) {
+  body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) > .sect-lobby-layout {row-gap:2px!important}
+  body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-shortcut-column {gap:3px}
+  body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-trial-column {padding-block:3px;gap:2px}
+  body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) #btn-home-start {--home-cta-height:48px;padding-block:4px}
+  body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) #btn-home-start .home-trial-label {
+    font-size:21px!important;letter-spacing:.06em;white-space:nowrap;
+  }
+  body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .sect-lobby-shortcuts {padding-block:2px}
 }
 
 @media (orientation:landscape) and (min-width:1000px) and (min-height:650px) {

@@ -2,7 +2,8 @@
 const assert = require('node:assert/strict');
 const { mkdir, readFile } = require('node:fs/promises');
 const { join } = require('node:path');
-const { createFixture } = require('../tests/helpers/sparring-flow-fixture.cjs');
+const { VERSION:readingVersion } = require('../public/cultivation/reading-scope.js');
+const { createFixture, soloBufferEntry } = require('../tests/helpers/sparring-flow-fixture.cjs');
 
 async function run() {
   const fixture = await createFixture({productionHtml:true,registerApi(app,{db,verifyToken}) {
@@ -56,12 +57,18 @@ async function run() {
         return route.continue();
       return route.abort();
     });
+    const scope = JSON.stringify({mode:'focused',source:'',units:[{path:'數學/國中一年級/整數',detail:'',topics:[]}],level:'國中一年級',weakSubjects:'',exclusionRevision:'',language:'zh-TW',readingVersion});
+    const practiceQuestion = soloBufferEntry('u1');
+    await page.addInitScript(({scope,entry}) => {
+      if (location.pathname === '/app.html') localStorage.setItem('xiuxian:solo-unanswered:v1',JSON.stringify({version:2,uid:'u1',scope,active:null,queue:[entry],history:[]}));
+    },{scope,entry:practiceQuestion});
     await page.goto(base + '/?qa=1&testUser=u1', { waitUntil:'domcontentloaded', timeout:45000 });
     const frame = page.frameLocator('#game-frame');
     const at = selector => frame.locator(selector);
     const entry = at('.sect-lobby-shortcuts button');
     const festival = at('#page-home [data-launch-entry]');
     const trial = at('#btn-home-start');
+    const freeQuiz = at('#btn-home-free-quiz');
     const toggle = at('#sect-menu-open');
     const back = at('#sect-back');
     const menu = at('#sect-menu');
@@ -92,12 +99,17 @@ async function run() {
       }, {width,height});
       const mainAction = await trial.boundingBox();
       assert.ok(mainAction.height >= 43 && mainAction.y >= 0 && mainAction.y + mainAction.height <= height+1,JSON.stringify({width,height,mainAction}));
+      const practice = await freeQuiz.boundingBox();
+      assert.ok(practice?.height >= 43 && practice.y >= mainAction.y+mainAction.height-1 &&
+        practice.y+practice.height <= height+1 && practice.x >= mainAction.x-1 &&
+        practice.x+practice.width <= mainAction.x+mainAction.width+1,
+        JSON.stringify({width,height,mainAction,practice}));
       for (const link of await entry.all()) {
         await link.waitFor();
         const hit = await link.boundingBox();
         assert.ok(hit.width >= 43 && hit.height >= 43, JSON.stringify(hit));
         assert.ok(hit.x >= -1 && hit.y >= -1 && hit.x + hit.width <= width+1 && hit.y + hit.height <= height+1, JSON.stringify({width,height,hit}));
-        assert.ok(mainAction.y+mainAction.height <= hit.y+1, 'shortcut ribbon sits below the trial button');
+        assert.ok(practice.y+practice.height <= hit.y+1, 'shortcut ribbon sits below free practice');
         assert.ok(mainAction.width * mainAction.height > 1.6 * hit.width * hit.height, 'trial is the largest action');
       }
       const event = await festival.boundingBox();
@@ -117,7 +129,7 @@ async function run() {
         return {x, y, label:control.textContent};
       }));
       assert.ok(rows.every((row,index) => row.x === rows[0].x && (!index || row.y > rows[index-1].y)), JSON.stringify(rows));
-      assert.equal(rows.some(row=>['任務','修煉','學習','歷練','行囊','武器裝備','問道試煉','開服慶典'].includes(row.label)),false);
+      assert.equal(rows.some(row=>['任務','修煉','學習','歷練','行囊','武器裝備','問道試煉','自由問道','開服慶典'].includes(row.label)),false);
       for (const label of ['坊市','幻化']) assert.equal(rows.filter(row=>row.label===label).length,1,label);
       assert.equal(await menu.getByRole('button',{name:'管理後台',exact:true}).count(),0);
       assert.ok((await menu.evaluate(el=>getComputedStyle(el).backgroundImage)).includes('linear-gradient'));
@@ -139,6 +151,12 @@ async function run() {
     assert.equal(await at('#page-home .home-records').isVisible(),false);
     assert.equal(await at('#page-home .home-daily-progress').isVisible(),false);
     assert.equal(await festival.isVisible(),true);
+
+    await freeQuiz.click();
+    await at('#page-quiz.active-page').getByRole('heading',{name:practiceQuestion.data.q,exact:true}).waitFor();
+    assert.equal(await at('#tactical-combat').isVisible(),false);
+    await at('#btn-quiz-home').click();
+    await at('#page-home.active-page').waitFor();
 
     await trial.click();
     const battle = at('#tactical-combat:not([hidden])');
@@ -224,10 +242,12 @@ async function run() {
     assert.equal(await at('#home-novice-more').isVisible(),false);
     assert.equal(await entry.first().isVisible(),false);
     assert.equal(await festival.isVisible(),false);
+    assert.equal(await freeQuiz.isVisible(),false);
     await toggle.click();
     await menu.getByRole('button',{name:'修煉',exact:true}).waitFor();
     assert.equal(await menu.getByRole('button',{name:'幻化',exact:true}).count(),1);
     assert.equal(await menu.getByRole('button',{name:'開服慶典',exact:true}).count(),1);
+    assert.equal(await menu.getByRole('button',{name:'自由問道',exact:true}).count(),1);
     await page.keyboard.press('Escape');
     await menu.waitFor({state:'hidden'});
 
