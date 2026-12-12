@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "baseline": "05e52b03d4fe0fcd4021ebc8ba17420262a864a1",
-  "coverage": "Repository image file listing only, usage and prompts not validated. User supplied 173 planned assets separately; no new artwork generated.",
+  "baseline": "1f4becfa67a775e09ddbc33a6662d9e978fb35ed",
+  "coverage": "既有圖片清冊與 173 項設計需求。已核對實際使用的本次圖層以 reused 標記，其他既有圖片仍須核對用途與授權。",
   "assets": [
     {
       "path": "public/assets/IMG_0229.jpeg",
@@ -511,9 +511,9 @@
       "path": "public/assets/home-v2/action-learning.webp",
       "sha": "6cd0630f07da70f68c1e32e38e473131a9768f9e",
       "bytes": 43254,
-      "usage": "UNVERIFIED",
-      "prompt": "UNKNOWN",
-      "status": "TODO"
+      "usage": "藏經樓直式採原畫重新構圖",
+      "prompt": "現有圖檔，原始提示詞待核對",
+      "status": "reused"
     },
     {
       "path": "public/assets/home-v2/action-meditation.webp",
@@ -703,33 +703,33 @@
       "path": "public/assets/home-v2/sect-landscape-960.webp",
       "sha": "c66d0b579e27331540fc772b360fc97d72ecf20d",
       "bytes": 90276,
-      "usage": "UNVERIFIED",
-      "prompt": "UNKNOWN",
-      "status": "TODO"
+      "usage": "宗門橫式輕量底圖",
+      "prompt": "現有圖檔，原始提示詞待核對",
+      "status": "reused"
     },
     {
       "path": "public/assets/home-v2/sect-landscape.webp",
       "sha": "74be9c225fcccaca9a7453305b629157a165e78f",
       "bytes": 196566,
-      "usage": "UNVERIFIED",
-      "prompt": "UNKNOWN",
-      "status": "TODO"
+      "usage": "宗門橫式底圖",
+      "prompt": "現有圖檔，原始提示詞待核對",
+      "status": "reused"
     },
     {
       "path": "public/assets/home-v2/sect-portrait-540.webp",
       "sha": "6be770b9a21331b3ec9d55ce9e02b22c619804d5",
       "bytes": 83884,
-      "usage": "UNVERIFIED",
-      "prompt": "UNKNOWN",
-      "status": "TODO"
+      "usage": "宗門直式輕量底圖",
+      "prompt": "現有圖檔，原始提示詞待核對",
+      "status": "reused"
     },
     {
       "path": "public/assets/home-v2/sect-portrait.webp",
       "sha": "d9ac9ba4000e73e2f88e57b727b349d392ba19bf",
       "bytes": 174496,
-      "usage": "UNVERIFIED",
-      "prompt": "UNKNOWN",
-      "status": "TODO"
+      "usage": "宗門直式底圖",
+      "prompt": "現有圖檔，原始提示詞待核對",
+      "status": "reused"
     },
     {
       "path": "public/assets/images/daily-vocabulary-starry-background.webp",
@@ -1055,9 +1055,9 @@
       "path": "public/assets/launch-celebration/seal-mark.webp",
       "sha": "9bb7fdc4dc0d77892cc5736ee228fe3210b29806",
       "bytes": 16424,
-      "usage": "UNVERIFIED",
-      "prompt": "UNKNOWN",
-      "status": "TODO"
+      "usage": "宗門令圖示",
+      "prompt": "現有圖檔，原始提示詞待核對",
+      "status": "reused"
     },
     {
       "path": "public/assets/launch-celebration/shop-landscape.webp",
@@ -1159,17 +1159,17 @@
       "path": "public/assets/scenes/loading-landscape-ai.webp",
       "sha": "c37e5fef634a1e7c88de315567fadde17bbfbb36",
       "bytes": 275032,
-      "usage": "UNVERIFIED",
-      "prompt": "UNKNOWN",
-      "status": "TODO"
+      "usage": "維護橫式",
+      "prompt": "public/assets/scenes/README.md",
+      "status": "reused"
     },
     {
       "path": "public/assets/scenes/loading-portrait-ai.webp",
       "sha": "27ff36d4afbfd1bf6766dc90025eaa29fd9f5161",
       "bytes": 249590,
-      "usage": "UNVERIFIED",
-      "prompt": "UNKNOWN",
-      "status": "TODO"
+      "usage": "維護直式",
+      "prompt": "public/assets/scenes/README.md",
+      "status": "reused"
     },
     {
       "path": "public/assets/scenes/mountains-landscape-ai.webp",
@@ -2199,9 +2199,9 @@
       "path": "public/assets/title-screen/palace.webp",
       "sha": "1c0d106976fcd2066a1ce185ae095c7c77ec5a42",
       "bytes": 135742,
-      "usage": "UNVERIFIED",
-      "prompt": "UNKNOWN",
-      "status": "TODO"
+      "usage": "宗門透明大殿",
+      "prompt": "現有圖檔，原始提示詞待核對",
+      "status": "reused"
     },
     {
       "path": "public/assets/title-screen/sword.webp",
@@ -3242,6 +3242,1412 @@
       "usage": "UNVERIFIED",
       "prompt": "UNKNOWN",
       "status": "TODO"
+    }
+  ],
+  "planned": [
+    {
+      "id": "S001",
+      "name": "標題／登入 · 橫式",
+      "filename": "title-entry-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s001",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S002",
+      "name": "標題／登入 · 直式",
+      "filename": "title-entry-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s002",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S003",
+      "name": "載入／山門 · 橫式",
+      "filename": "loading-gate-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s003",
+      "status": "reused",
+      "path": "public/assets/scenes/loading-landscape-ai.webp",
+      "application": "維護頁及既有啟動背景"
+    },
+    {
+      "id": "S004",
+      "name": "載入／山門 · 直式",
+      "filename": "loading-gate-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s004",
+      "status": "reused",
+      "path": "public/assets/scenes/loading-portrait-ai.webp",
+      "application": "維護頁及既有啟動背景"
+    },
+    {
+      "id": "S005",
+      "name": "宗門首頁 · 橫式",
+      "filename": "home-sect-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s005",
+      "status": "reused",
+      "path": "public/assets/home-v2/sect-landscape.webp",
+      "application": "宗門橫式底圖"
+    },
+    {
+      "id": "S006",
+      "name": "宗門首頁 · 直式",
+      "filename": "home-sect-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s006",
+      "status": "reused",
+      "path": "public/assets/home-v2/sect-portrait.webp",
+      "application": "宗門直式底圖"
+    },
+    {
+      "id": "S007",
+      "name": "問道入口／學習 · 橫式",
+      "filename": "learning-hall-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s007",
+      "status": "reused",
+      "path": "public/assets/home-v2/action-learning.webp",
+      "application": "藏經樓橫式"
+    },
+    {
+      "id": "S008",
+      "name": "問道入口／學習 · 直式",
+      "filename": "learning-hall-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s008",
+      "status": "reused",
+      "path": "public/assets/home-v2/action-learning.webp",
+      "application": "藏經樓直式採原畫重新構圖"
+    },
+    {
+      "id": "S009",
+      "name": "每日單字 · 橫式",
+      "filename": "daily-vocabulary-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s009",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S010",
+      "name": "每日單字 · 直式",
+      "filename": "daily-vocabulary-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s010",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S011",
+      "name": "問道答題 · 橫式",
+      "filename": "quiz-study-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s011",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S012",
+      "name": "問道答題 · 直式",
+      "filename": "quiz-study-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s012",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S013",
+      "name": "問道助手 · 橫式",
+      "filename": "assistant-library-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s013",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S014",
+      "name": "問道助手 · 直式",
+      "filename": "assistant-library-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s014",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S015",
+      "name": "答題紀錄／學習分析 · 橫式",
+      "filename": "learning-record-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s015",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S016",
+      "name": "答題紀錄／學習分析 · 直式",
+      "filename": "learning-record-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s016",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S017",
+      "name": "修煉總頁 · 橫式",
+      "filename": "training-hall-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s017",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S018",
+      "name": "修煉總頁 · 直式",
+      "filename": "training-hall-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s018",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S019",
+      "name": "武器修煉 · 橫式",
+      "filename": "weapon-training-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s019",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S020",
+      "name": "武器修煉 · 直式",
+      "filename": "weapon-training-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s020",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S021",
+      "name": "仙道之路 · 橫式",
+      "filename": "immortal-path-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s021",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S022",
+      "name": "仙道之路 · 直式",
+      "filename": "immortal-path-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s022",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S023",
+      "name": "金丹 · 橫式",
+      "filename": "golden-core-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s023",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S024",
+      "name": "金丹 · 直式",
+      "filename": "golden-core-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s024",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S025",
+      "name": "元嬰／化神節點 · 橫式",
+      "filename": "higher-realm-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s025",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S026",
+      "name": "元嬰／化神節點 · 直式",
+      "filename": "higher-realm-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s026",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S027",
+      "name": "閉關 · 橫式",
+      "filename": "meditation-cave-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s027",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S028",
+      "name": "閉關 · 直式",
+      "filename": "meditation-cave-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s028",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S029",
+      "name": "煉器 · 橫式",
+      "filename": "refinery-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s029",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S030",
+      "name": "煉器 · 直式",
+      "filename": "refinery-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s030",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S031",
+      "name": "契器台 · 橫式",
+      "filename": "contract-altar-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s031",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S032",
+      "name": "契器台 · 直式",
+      "filename": "contract-altar-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s032",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S033",
+      "name": "角色／裝備 · 橫式",
+      "filename": "equipment-hall-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s033",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S034",
+      "name": "角色／裝備 · 直式",
+      "filename": "equipment-hall-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s034",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S035",
+      "name": "背包 · 橫式",
+      "filename": "inventory-vault-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s035",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S036",
+      "name": "背包 · 直式",
+      "filename": "inventory-vault-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s036",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S037",
+      "name": "幻化 · 橫式",
+      "filename": "wardrobe-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s037",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S038",
+      "name": "幻化 · 直式",
+      "filename": "wardrobe-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s038",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S039",
+      "name": "歷練地圖 · 橫式",
+      "filename": "expedition-atlas-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s039",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S040",
+      "name": "歷練地圖 · 直式",
+      "filename": "expedition-atlas-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s040",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S041",
+      "name": "玩法總頁 · 橫式",
+      "filename": "gameplay-atlas-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s041",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S042",
+      "name": "玩法總頁 · 直式",
+      "filename": "gameplay-atlas-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s042",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S043",
+      "name": "武器副本總覽 · 橫式",
+      "filename": "dungeon-gate-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s043",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S044",
+      "name": "武器副本總覽 · 直式",
+      "filename": "dungeon-gate-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s044",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S045",
+      "name": "尖峰石域 · 橫式",
+      "filename": "dungeon-stone-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s045",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S046",
+      "name": "尖峰石域 · 直式",
+      "filename": "dungeon-stone-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s046",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S047",
+      "name": "萬獸險域 · 橫式",
+      "filename": "dungeon-beast-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s047",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S048",
+      "name": "萬獸險域 · 直式",
+      "filename": "dungeon-beast-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s048",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S049",
+      "name": "妖藤密林 · 橫式",
+      "filename": "dungeon-vine-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s049",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S050",
+      "name": "妖藤密林 · 直式",
+      "filename": "dungeon-vine-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s050",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S051",
+      "name": "問道試煉 · 橫式",
+      "filename": "trial-gate-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s051",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S052",
+      "name": "問道試煉 · 直式",
+      "filename": "trial-gate-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s052",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S053",
+      "name": "墨淵試煉 · 橫式",
+      "filename": "trial-moyuan-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s053",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S054",
+      "name": "墨淵試煉 · 直式",
+      "filename": "trial-moyuan-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s054",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S055",
+      "name": "青雲祖庭 · 橫式",
+      "filename": "ancestral-court-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s055",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S056",
+      "name": "青雲祖庭 · 直式",
+      "filename": "ancestral-court-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s056",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S057",
+      "name": "玩家切磋準備 · 橫式",
+      "filename": "sparring-ready-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s057",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S058",
+      "name": "玩家切磋準備 · 直式",
+      "filename": "sparring-ready-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s058",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S059",
+      "name": "戰鬥背景共用 · 橫式",
+      "filename": "battle-environment-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s059",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S060",
+      "name": "戰鬥背景共用 · 直式",
+      "filename": "battle-environment-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s060",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S061",
+      "name": "任務 · 橫式",
+      "filename": "quest-hall-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s061",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S062",
+      "name": "任務 · 直式",
+      "filename": "quest-hall-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s062",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S063",
+      "name": "開山慶典 · 橫式",
+      "filename": "celebration-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s063",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S064",
+      "name": "開山慶典 · 直式",
+      "filename": "celebration-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s064",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S065",
+      "name": "青雲共築 · 橫式",
+      "filename": "community-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s065",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S066",
+      "name": "青雲共築 · 直式",
+      "filename": "community-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s066",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S067",
+      "name": "限定收藏 · 橫式",
+      "filename": "limited-collection-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s067",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S068",
+      "name": "限定收藏 · 直式",
+      "filename": "limited-collection-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s068",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S069",
+      "name": "開山寶閣 · 橫式",
+      "filename": "celebration-shop-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s069",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S070",
+      "name": "開山寶閣 · 直式",
+      "filename": "celebration-shop-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s070",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S071",
+      "name": "坊市 · 橫式",
+      "filename": "market-store-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s071",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S072",
+      "name": "坊市 · 直式",
+      "filename": "market-store-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s072",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S073",
+      "name": "玩家交易 · 橫式",
+      "filename": "player-market-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s073",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S074",
+      "name": "玩家交易 · 直式",
+      "filename": "player-market-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s074",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S075",
+      "name": "九州仙榜 · 橫式",
+      "filename": "ranking-hall-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s075",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S076",
+      "name": "九州仙榜 · 直式",
+      "filename": "ranking-hall-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s076",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S077",
+      "name": "好友／仙盟 · 橫式",
+      "filename": "social-courtyard-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s077",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S078",
+      "name": "好友／仙盟 · 直式",
+      "filename": "social-courtyard-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s078",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S079",
+      "name": "全服聊天／私聊 · 橫式",
+      "filename": "chat-room-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s079",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S080",
+      "name": "全服聊天／私聊 · 直式",
+      "filename": "chat-room-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s080",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S081",
+      "name": "設定 · 橫式",
+      "filename": "settings-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s081",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S082",
+      "name": "設定 · 直式",
+      "filename": "settings-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s082",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S083",
+      "name": "管理後台 · 橫式",
+      "filename": "admin-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s083",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S084",
+      "name": "管理後台 · 直式",
+      "filename": "admin-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s084",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S085",
+      "name": "維護／離線 · 橫式",
+      "filename": "maintenance-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s085",
+      "status": "reused",
+      "path": "public/assets/scenes/loading-landscape-ai.webp",
+      "application": "維護橫式"
+    },
+    {
+      "id": "S086",
+      "name": "維護／離線 · 直式",
+      "filename": "maintenance-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s086",
+      "status": "reused",
+      "path": "public/assets/scenes/loading-portrait-ai.webp",
+      "application": "維護直式"
+    },
+    {
+      "id": "S087",
+      "name": "武器技能模擬器 · 橫式",
+      "filename": "skill-simulator-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s087",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S088",
+      "name": "武器技能模擬器 · 直式",
+      "filename": "skill-simulator-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s088",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S089",
+      "name": "魔域（保持隱藏） · 橫式",
+      "filename": "hidden-demon-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s089",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S090",
+      "name": "魔域（保持隱藏） · 直式",
+      "filename": "hidden-demon-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s090",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S091",
+      "name": "沙盒（保持隱藏） · 橫式",
+      "filename": "hidden-sandbox-landscape.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#s091",
+      "status": "not_allocated"
+    },
+    {
+      "id": "S092",
+      "name": "沙盒（保持隱藏） · 直式",
+      "filename": "hidden-sandbox-portrait.webp",
+      "size": "1080×1920",
+      "prompt_ref": "full-art-generation-prompts.md#s092",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A001",
+      "name": "晨曦天空",
+      "filename": "sky-dawn.webp",
+      "size": "1920×1080",
+      "prompt_ref": "full-art-generation-prompts.md#a001",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A002",
+      "name": "遠山",
+      "filename": "far-mountains.webp",
+      "size": "1536×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a002",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A003",
+      "name": "中景山脈",
+      "filename": "mid-mountains.webp",
+      "size": "1536×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a003",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A004",
+      "name": "後方雲海",
+      "filename": "cloud-back.webp",
+      "size": "1536×768",
+      "prompt_ref": "full-art-generation-prompts.md#a004",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A005",
+      "name": "前景左霧",
+      "filename": "mist-left.webp",
+      "size": "1536×768",
+      "prompt_ref": "full-art-generation-prompts.md#a005",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A006",
+      "name": "前景右霧",
+      "filename": "mist-right.webp",
+      "size": "1536×768",
+      "prompt_ref": "full-art-generation-prompts.md#a006",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A007",
+      "name": "前景底霧",
+      "filename": "mist-bottom.webp",
+      "size": "1536×512",
+      "prompt_ref": "full-art-generation-prompts.md#a007",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A008",
+      "name": "宗門大殿",
+      "filename": "sect-palace.webp",
+      "size": "1536×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a008",
+      "status": "reused",
+      "path": "public/assets/title-screen/palace.webp",
+      "application": "宗門透明大殿"
+    },
+    {
+      "id": "A009",
+      "name": "宗門山門",
+      "filename": "sect-gate.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a009",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A010",
+      "name": "藏經樓",
+      "filename": "scripture-pavilion.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a010",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A011",
+      "name": "聚靈殿",
+      "filename": "cultivation-pavilion.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a011",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A012",
+      "name": "觀景台",
+      "filename": "viewing-terrace.webp",
+      "size": "1536×768",
+      "prompt_ref": "full-art-generation-prompts.md#a012",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A013",
+      "name": "前景松枝",
+      "filename": "pine-branch.webp",
+      "size": "768×768",
+      "prompt_ref": "full-art-generation-prompts.md#a013",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A014",
+      "name": "左山崖",
+      "filename": "cliff-left.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a014",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A015",
+      "name": "右山崖",
+      "filename": "cliff-right.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a015",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A016",
+      "name": "石欄",
+      "filename": "stone-railing.webp",
+      "size": "1024×512",
+      "prompt_ref": "full-art-generation-prompts.md#a016",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A017",
+      "name": "靈氣粒子",
+      "filename": "spirit-particle.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a017",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A018",
+      "name": "光暈",
+      "filename": "soft-halo.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a018",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A019",
+      "name": "靈氣流帶",
+      "filename": "spirit-ribbon.webp",
+      "size": "1024×512",
+      "prompt_ref": "full-art-generation-prompts.md#a019",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A020",
+      "name": "聚靈陣",
+      "filename": "cultivation-array.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a020",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A021",
+      "name": "武器展台",
+      "filename": "weapon-pedestal.webp",
+      "size": "1024×768",
+      "prompt_ref": "full-art-generation-prompts.md#a021",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A022",
+      "name": "蒲團",
+      "filename": "meditation-mat.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a022",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A023",
+      "name": "煉器爐",
+      "filename": "forge-furnace.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a023",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A024",
+      "name": "煉器火焰",
+      "filename": "forge-flame.webp",
+      "size": "512×768",
+      "prompt_ref": "full-art-generation-prompts.md#a024",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A025",
+      "name": "火星",
+      "filename": "forge-sparks.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a025",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A026",
+      "name": "契器祭台",
+      "filename": "contract-pedestal.webp",
+      "size": "1024×768",
+      "prompt_ref": "full-art-generation-prompts.md#a026",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A027",
+      "name": "契器陣",
+      "filename": "contract-array.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a027",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A028",
+      "name": "寶匣",
+      "filename": "treasure-box.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a028",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A029",
+      "name": "仙門",
+      "filename": "realm-gate.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a029",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A030",
+      "name": "境界平台",
+      "filename": "realm-platform.webp",
+      "size": "768×512",
+      "prompt_ref": "full-art-generation-prompts.md#a030",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A031",
+      "name": "封印",
+      "filename": "realm-seal.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a031",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A032",
+      "name": "突破光柱",
+      "filename": "breakthrough-beam.webp",
+      "size": "512×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a032",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A033",
+      "name": "竹林浮島",
+      "filename": "island-bamboo.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a033",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A034",
+      "name": "水域浮島",
+      "filename": "island-water.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a034",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A035",
+      "name": "荒漠浮島",
+      "filename": "island-desert.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a035",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A036",
+      "name": "雪山浮島",
+      "filename": "island-snow.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a036",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A037",
+      "name": "遺跡浮島",
+      "filename": "island-ruins.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a037",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A038",
+      "name": "地圖定位光環",
+      "filename": "map-location.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a038",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A039",
+      "name": "尖峰石域前景",
+      "filename": "stone-foreground.webp",
+      "size": "1536×768",
+      "prompt_ref": "full-art-generation-prompts.md#a039",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A040",
+      "name": "萬獸險域前景",
+      "filename": "beast-foreground.webp",
+      "size": "1536×768",
+      "prompt_ref": "full-art-generation-prompts.md#a040",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A041",
+      "name": "妖藤密林前景",
+      "filename": "vine-foreground.webp",
+      "size": "1536×768",
+      "prompt_ref": "full-art-generation-prompts.md#a041",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A042",
+      "name": "慶典燈籠",
+      "filename": "festival-lantern.webp",
+      "size": "512×768",
+      "prompt_ref": "full-art-generation-prompts.md#a042",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A043",
+      "name": "慶典飄帶",
+      "filename": "festival-ribbon.webp",
+      "size": "1024×512",
+      "prompt_ref": "full-art-generation-prompts.md#a043",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A044",
+      "name": "花瓣",
+      "filename": "festival-petal.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a044",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A045",
+      "name": "靈脈主體",
+      "filename": "community-vein.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a045",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A046",
+      "name": "靈脈微光",
+      "filename": "community-vein-glow.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a046",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A047",
+      "name": "古書",
+      "filename": "ancient-book.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a047",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A048",
+      "name": "傳信玉簡",
+      "filename": "message-jade.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a048",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A049",
+      "name": "宣紙材質",
+      "filename": "paper-texture.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a049",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A050",
+      "name": "暗墨材質",
+      "filename": "ink-texture.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a050",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A051",
+      "name": "古金細角飾",
+      "filename": "corner-trim.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a051",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A052",
+      "name": "頁面標題紋飾",
+      "filename": "heading-ornament.webp",
+      "size": "768×128",
+      "prompt_ref": "full-art-generation-prompts.md#a052",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A053",
+      "name": "宗門令",
+      "filename": "menu-jade-token.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a053",
+      "status": "reused",
+      "path": "public/assets/launch-celebration/seal-mark.webp",
+      "application": "宗門令圖示"
+    },
+    {
+      "id": "A054",
+      "name": "宗門返回",
+      "filename": "nav-home.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a054",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A055",
+      "name": "問道圖示",
+      "filename": "nav-learning.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a055",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A056",
+      "name": "修煉圖示",
+      "filename": "nav-cultivation.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a056",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A057",
+      "name": "歷練圖示",
+      "filename": "nav-expedition.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a057",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A058",
+      "name": "行囊圖示",
+      "filename": "nav-inventory.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a058",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A059",
+      "name": "宗門事務圖示",
+      "filename": "nav-quests.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a059",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A060",
+      "name": "坊市圖示",
+      "filename": "nav-market.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a060",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A061",
+      "name": "仙友圖示",
+      "filename": "nav-friends.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a061",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A062",
+      "name": "設定圖示",
+      "filename": "nav-settings.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a062",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A063",
+      "name": "主按鈕底板",
+      "filename": "btn-primary.webp",
+      "size": "768×192",
+      "prompt_ref": "full-art-generation-prompts.md#a063",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A064",
+      "name": "次按鈕底板",
+      "filename": "btn-secondary.webp",
+      "size": "768×192",
+      "prompt_ref": "full-art-generation-prompts.md#a064",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A065",
+      "name": "重要領獎按鈕底板",
+      "filename": "btn-reward.webp",
+      "size": "768×192",
+      "prompt_ref": "full-art-generation-prompts.md#a065",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A066",
+      "name": "危險操作按鈕底板",
+      "filename": "btn-danger.webp",
+      "size": "768×192",
+      "prompt_ref": "full-art-generation-prompts.md#a066",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A067",
+      "name": "禁用按鈕底板",
+      "filename": "btn-disabled.webp",
+      "size": "768×192",
+      "prompt_ref": "full-art-generation-prompts.md#a067",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A068",
+      "name": "返回及關閉小底板",
+      "filename": "btn-icon-base.webp",
+      "size": "256×256",
+      "prompt_ref": "full-art-generation-prompts.md#a068",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A069",
+      "name": "分頁選中底板",
+      "filename": "tab-selected.webp",
+      "size": "512×128",
+      "prompt_ref": "full-art-generation-prompts.md#a069",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A070",
+      "name": "道具品質框",
+      "filename": "item-frame.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a070",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A071",
+      "name": "道具底座",
+      "filename": "item-pedestal.webp",
+      "size": "512×256",
+      "prompt_ref": "full-art-generation-prompts.md#a071",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A072",
+      "name": "品質光暈",
+      "filename": "item-rarity-halo.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a072",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A073",
+      "name": "獎勵揭曉光暈",
+      "filename": "reward-halo.webp",
+      "size": "1024×1024",
+      "prompt_ref": "full-art-generation-prompts.md#a073",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A074",
+      "name": "空狀態卷冊",
+      "filename": "empty-record.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a074",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A075",
+      "name": "空狀態行囊",
+      "filename": "empty-inventory.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a075",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A076",
+      "name": "空狀態仙友",
+      "filename": "empty-friends.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a076",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A077",
+      "name": "封印限制狀態",
+      "filename": "state-locked.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a077",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A078",
+      "name": "連線錯誤狀態",
+      "filename": "state-network.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a078",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A079",
+      "name": "資源不足狀態",
+      "filename": "state-insufficient.webp",
+      "size": "512×512",
+      "prompt_ref": "full-art-generation-prompts.md#a079",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A080",
+      "name": "勝利光效",
+      "filename": "victory-glow.webp",
+      "size": "1024×768",
+      "prompt_ref": "full-art-generation-prompts.md#a080",
+      "status": "not_allocated"
+    },
+    {
+      "id": "A081",
+      "name": "失敗光效",
+      "filename": "defeat-glow.webp",
+      "size": "1024×768",
+      "prompt_ref": "full-art-generation-prompts.md#a081",
+      "status": "not_allocated"
     }
   ]
 }

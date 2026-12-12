@@ -1,16 +1,18 @@
-# V3 progress — 2026-12-12
+# 青雲問道 V3 改版進度
 
-Baseline `05e52b03d4fe0fcd4021ebc8ba17420262a864a1` (Online). Branch reported unprotected; tests workflow runs on Online push. External hosting auto-deployment status unverified; no explicit deployment requested or initiated.
+基準為 `Online` 的 `1f4becfa67a775e09ddbc33a6662d9e978fb35ed`。候選版介面提交為 `c227267e9bb15b29f24b33650d259ec417dc8983`，與本機驗證提交 `09f51fde32e03293e82effba99154626ee524b95` 的 Git tree 相同。
 
-| Phase | Status | Evidence |
+| 階段 | 狀態 | 驗證 |
 |---|---|---|
-| P0 | IN_PROGRESS | Static index candidates, standalone HTML and JS discovery queue, asset file inventory; dynamic route audit and browser baseline pending |
-| P1 | TODO | Old navigation kept until parity |
-| P2 | IN_PROGRESS | Jade/gold fallback skin pilot on home profile/task, settings and vocabulary semantic controls; no generated artwork |
-| P3 | TODO | Growth/exploration redesign pending |
-| P4 | TODO | Learning/battle page layout pending |
-| P5 | TODO | Remaining pages pending |
-| P6 | IN_PROGRESS | Custom alert/confirm/report, native confirmation/issue, card picker, sparring invite pilot; dynamic dialogs, reward/breakthrough and all states pending |
-| P7 | TODO | Full screenshot/CI/performance verification pending |
+| P0 盤點 | IN_PROGRESS | 靜態頁面與功能 owner、882 筆控制候選、405 個既有圖檔；動態操作仍待逐一驗證 |
+| P1 導覽 | IMPLEMENTED_UNVERIFIED | 三入口、八分類、情境返回已通過 Chromium 與 WebKit 的十二種視窗檢查；尚缺新手全步驟、所有深層返回和原生 Safari 證據 |
+| P2 美術基礎 | IMPLEMENTED_UNVERIFIED | 橫直場景、獨立大殿、玉金控制與羊皮色選單已驗視；尚缺全套專屬素材與實機圖庫 |
+| P3 成長與探索 | IMPLEMENTED_UNVERIFIED | 武器修煉、仙道、歷練與保留的專用面板已接入候選版；各難度與稀有獎勵待逐一驗視 |
+| P4 學習與戰鬥 | IMPLEMENTED_UNVERIFIED | 藏經樓、單字、切磋兩人入戰與結算已有證據；長公式、方向切換與新手戰鬥各狀態待補 |
+| P5 其他頁面 | IMPLEMENTED_UNVERIFIED | 慶典、寶閣、祖庭、設定及管理入口已驗證；特殊活動、完整管理操作、獨立工具需補測 |
+| P6 彈窗 | IMPLEMENTED_UNVERIFIED | 任務、長系統訊息及回報問題已驗證；稀有獎勵、突破、特殊鎖定狀態需補測 |
+| P7 驗收 | IN_PROGRESS | 測試結果與初步資源量測已記錄；缺全頁圖庫、真機 Safari、效能與正式資料層證據 |
 
-No local clone: sandbox cannot resolve github.com. GitHub connector used to read source and construct commit. Module-version manifest derived from the Git tree using the same extension filter and blob SHA scheme as scripts/build-module-versions.cjs; CI must verify. No browser or real-device results are claimed. All pilot styles IMPLEMENTED_UNVERIFIED until browser testing. No gameplay rules/JS handlers/authorization changed. Rollback via git revert of this commit; no force push. Next: baseline screenshots and CI, route audit, P1 pilot and per-dialog ownership sweep. Do not treat this file as a release approval.
+沿用既有山水、角色及武器畫面。9 個重用的現有圖檔對應 10 個設計資產項目，其餘 163 個項目留在素材追蹤表內。此次保留原進場預載規則，尚未調校全部資源的優先序。
+
+確認指定 Render 服務追蹤 `main`，自動部署關閉。候選版從 `Online` 分出，當前驗收狀態以候選分支為準。回退可 revert 介面提交；追蹤文件為獨立提交。參見 [驗收紀錄](v3-release-review.md)。
