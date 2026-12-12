@@ -1,47 +1,26 @@
-// The original controls retain their listeners, authorization and loading logic.
-const groups = [
-  ['learning', '學習', 'book-open', [
-    ['藏經樓', '#sect-learning-entry', 'page-learning'],
-    ['每日英文單字', '#daily-english-vocabulary', 'page-daily-vocabulary'],
-    ['自由問道', '#btn-home-free-quiz'],
-    ['答題紀錄', '#page-settings button[onclick*="page-history"]', 'page-history']
-  ]],
-  ['training', '修煉', 'fan', [
-    ['修煉總覽', '#nav-training', 'page-training'],
-    ['仙道', '[data-home-action="path"]', 'page-path'],
-    ['閉關', '#xiuxian-meditate'],
-    ['境界圖錄', '#xiuxian-path']
-  ]],
-  ['explore', '歷練', 'mountain', [
-    ['歷練地圖', '#nav-gameplay', 'page-gameplay'],
-    ['問道試煉', '#btn-home-start', '', source => source.dataset.homeTrain !== 'true'],
-    ['武器副本', '#gameplay-weapon-dungeon-entry'],
-    ['玩家切磋', '#gameplay-sparring-entry']
-  ]],
-  ['inventory', '行囊', 'box-open', [
-    ['武器裝備', '#nav-training', 'page-training', null, '在修煉總覽調整'],
-    ['幻化', '[data-home-action="store"]', 'page-launch-wardrobe']
-  ]],
-  ['sect', '宗門事務', 'scroll', [
-    ['任務', '#quest-open'],
-    ['劇情', '#story-archive-launcher'],
-    ['青雲慶典', '[data-launch-entry]', 'page-launch-celebration'],
-    ['青雲祖庭', '[data-launch-permanent]', 'page-launch-trial'],
-    ['教師洞天', '#nav-teacher-dongtian', 'page-teacher-dongtian']
-  ]],
-  ['market', '坊市', 'store', [
-    ['坊市', '#page-launch-wardrobe [data-launch="wardrobe-store"]', 'page-store', null, null, openStore],
-    ['玩家交易', '#pm-view-market', 'page-store', () => window.QA_PLAYER_MARKET_ENABLED === true]
-  ]],
-  ['friends', '仙友', 'user-group', [
-    ['好友與聊天', '#nav-grid [data-target="page-social"]', 'page-social'],
-    ['九州仙榜', '[data-home-action="rank"]', 'page-rank']
-  ]],
-  ['settings', '設定', 'gear', [
-    ['帳號與學習設定', '#nav-grid [data-target="page-settings"]', 'page-settings'],
-    ['回報問題', '#btn-game-issue-report'],
-    ['管理後台', '#btn-admin-nav', 'page-admin', () => window.getCurrentUserData?.()?.isAdmin === true]
-  ]]
+// Forward to the features' own controls so permissions and loading stay with their owners.
+const lobbyEntries = {
+  training: ['修煉', 'fire-flame-curved', '#nav-training', 'page-training'],
+  learning: ['學習', 'book-open', '#sect-learning-entry', 'page-learning'],
+  explore: ['歷練', 'mountain', '#nav-gameplay', 'page-gameplay'],
+  sect: ['任務', 'scroll', '#quest-open']
+};
+
+const menuEntries = [
+  ['自由問道', 'feather-pointed', '#btn-home-free-quiz'],
+  ['幻化', 'wand-magic-sparkles', null, 'page-launch-wardrobe', () => window.openQingyunWardrobe?.()],
+  ['坊市', 'store', null, 'page-store', openStore],
+  ['仙道', 'compass', '[data-home-action="path"]', 'page-path'],
+  ['閉關', 'yin-yang', '#xiuxian-meditate'],
+  ['境界圖錄', 'layer-group', '#xiuxian-path'],
+  ['劇情', 'book', '#story-archive-launcher'],
+  ['開服慶典', 'gift', '[data-launch-entry]', 'page-launch-celebration'],
+  ['青雲祖庭', 'torii-gate', '[data-launch-permanent]', 'page-launch-trial'],
+  ['仙友', 'user-group', '#nav-grid [data-target="page-social"]', 'page-social'],
+  ['九州仙榜', 'ranking-star', '[data-home-action="rank"]', 'page-rank'],
+  ['教師洞天', 'chalkboard-user', '#nav-teacher-dongtian', 'page-teacher-dongtian'],
+  ['設定', 'gear', '#nav-grid [data-target="page-settings"]', 'page-settings'],
+  ['管理後台', 'user-shield', '#btn-admin-nav', 'page-admin', null, () => window.getCurrentUserData?.()?.isAdmin === true]
 ];
 
 const parent = {
@@ -57,26 +36,24 @@ const overlay = [
 ].join(',');
 const hiddenSelector = '[hidden],.hidden,[aria-hidden="true"]';
 const isDisabled = source => source?.disabled === true || source?.getAttribute?.('aria-disabled') === 'true';
-const lobbyEntry = control => groups.find(group => group[0] === control.dataset.sectDestination)?.[3][0];
+const lobbyEntry = control => lobbyEntries[control.dataset.sectDestination];
 
 function activateEntry(entry, source) {
-  if (entry[5]) entry[5](source === true ? null : source);
+  if (entry[4]) entry[4]();
   else source.click();
 }
 
-function openStore(source) {
-  if (source) { source.click(); return; }
-  // The wardrobe renders its store shortcut lazily. Use the same two calls.
+function openStore() {
   window.switchToPage?.('page-store');
   if (document.getElementById('page-store')?.classList.contains('active-page')) void window.loadStoreItems?.();
 }
 
 function sourceFor(entry) {
-  const [, selector, pageId, allowed, , fallback] = entry;
-  const source = document.querySelector(selector);
-  if (pageId && !document.getElementById(pageId)) return null;
-  if (source?.matches(hiddenSelector) || (allowed && !allowed(source))) return null;
-  return source || (fallback && typeof window.loadStoreItems === 'function' ? true : null);
+  const [, , selector, pageId, action, allowed] = entry;
+  const source = selector ? document.querySelector(selector) : null;
+  if ((pageId && !document.getElementById(pageId)) || (allowed && !allowed())) return null;
+  if (source?.matches(hiddenSelector)) return null;
+  return source || (action ? true : null);
 }
 
 function availableTeacherNav() {
@@ -109,15 +86,10 @@ function init() {
   const back = document.getElementById('sect-back');
   const home = document.getElementById('page-home');
   const lobbyLayout = home.querySelector('.sect-lobby-layout');
-  const panels = menu.querySelector('.sect-menu-entries');
-  const categories = menu.querySelector('.sect-menu-categories');
-  const title = menu.querySelector('.sect-menu-group-title');
-  const detailBack = menu.querySelector('[data-sect-menu-back]');
+  const entries = menu.querySelector('.sect-menu-entries');
   const close = menu.querySelector('[data-sect-menu-close]');
   const stack = [];
-  let group = '';
   let returning = false;
-  let menuTrigger = toggle;
 
   const activePage = () => main.querySelector('.page-section.active-page:not(.hidden)');
   const shown = element => element && !element.matches(hiddenSelector) && element.getClientRects().length > 0;
@@ -142,79 +114,46 @@ function init() {
       control.disabled = !source || isDisabled(source);
     });
   }
-  function showGroup(key, focus = true) {
-    group = key;
-    const selected = groups.find(item => item[0] === key);
-    categories.querySelectorAll('button').forEach(control => control.setAttribute('aria-pressed', String(control.dataset.group === group)));
-    menu.classList.toggle('sect-menu-detail', Boolean(selected));
-    detailBack.hidden = !selected;
-    title.textContent = selected?.[1] || '';
-    panels.replaceChildren();
-    if (!selected) {
-      if (focus) categories.querySelector('button')?.focus();
-      return;
-    }
-    for (const entry of selected[3]) {
+  function renderMenu() {
+    entries.replaceChildren();
+    const destinations = home.hasAttribute('data-home-novice')
+      ? [...menuEntries, ...Object.values(lobbyEntries)] : menuEntries;
+    for (const entry of destinations) {
       const source = sourceFor(entry);
       if (!source) continue;
-      const control = button(entry[0], 'angle-right');
-      const disabled = isDisabled(source);
-      const reason = disabled ? source.title || '目前無法使用' : entry[4];
-      if (reason) {
-        const note = document.createElement('small');
-        note.textContent = reason;
-        control.append(note);
+      const [label, icon, , pageId] = entry;
+      const control = button(label, icon);
+      control.disabled = isDisabled(source);
+      if (control.disabled && source.title) control.title = source.title;
+      if (pageId && activePage()?.id === pageId) control.setAttribute('aria-current', 'page');
+      if (source !== true && source.hasAttribute('aria-haspopup')) {
+        control.setAttribute('aria-haspopup', source.getAttribute('aria-haspopup'));
       }
-      control.disabled = disabled;
-      if (entry[2] && activePage()?.id === entry[2] && entry[0] !== '玩家交易')
-        control.setAttribute('aria-current', 'page');
       control.addEventListener('click', () => {
         const live = sourceFor(entry);
-        if (!live || isDisabled(live)) { showGroup(key); return; }
+        if (!live || isDisabled(live)) { renderMenu(); close.focus(); return; }
         menu.close();
+        if (!toggle.hidden) toggle.focus({preventScroll:true});
         activateEntry(entry, live);
-        // Home-owned buttons may restore their focus after a dialog closes.
-        if (live !== true && activePage()?.contains(live) && shown(live)) return;
-        if (!document.activeElement || document.activeElement === document.body) toggle.focus({ preventScroll: true });
       });
-      panels.append(control);
+      entries.append(control);
     }
-    if (focus) (panels.querySelector('button:enabled') || detailBack).focus();
   }
 
-  for (const [key, label, icon] of groups) {
-    const tab = button(label, icon);
-    tab.dataset.group = key;
-    tab.setAttribute('aria-controls', 'sect-menu-entries');
-    tab.addEventListener('click', () => showGroup(key));
-    categories.append(tab);
-  }
-  function openMenu(trigger, key = '') {
+  toggle.addEventListener('click', () => {
     if (!controlsAllowed() || menu.open || document.querySelector('dialog[open]')) return;
-    menuTrigger = trigger;
-    showGroup(key, false);
+    renderMenu();
+    menu.scrollTop = 0;
     menu.showModal();
     toggle.setAttribute('aria-expanded', 'true');
-    (key ? panels.querySelector('button:enabled') || detailBack : categories.firstElementChild)?.focus();
-  }
-  toggle.addEventListener('click', () => openMenu(toggle));
-  home.querySelectorAll('[data-sect-menu-group]').forEach(control => {
-    control.addEventListener('click', () => openMenu(control, control.dataset.sectMenuGroup));
+    close.focus({preventScroll:true});
   });
   menu.addEventListener('close', () => {
     toggle.setAttribute('aria-expanded', 'false');
-    if (document.activeElement === document.body) {
-      if (shown(menuTrigger)) menuTrigger.focus({ preventScroll: true });
-      else if (!toggle.hidden) toggle.focus({ preventScroll: true });
-    }
+    if (document.activeElement === document.body && !toggle.hidden) toggle.focus({preventScroll:true});
   });
   menu.addEventListener('click', event => { if (event.target === menu) menu.close(); });
   close.addEventListener('click', () => menu.close());
-  detailBack.addEventListener('click', () => {
-    const previous = categories.querySelector('[aria-pressed="true"]');
-    showGroup('', false);
-    previous?.focus();
-  });
   home.querySelectorAll('[data-sect-destination]').forEach(control => {
     control.addEventListener('click', () => {
       if (!controlsAllowed()) return;

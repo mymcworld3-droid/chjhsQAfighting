@@ -712,8 +712,8 @@ body.xianxia-theme main:has(#page-training.active-page),
       }
     </style>
     <link rel="stylesheet" href="styles/shared-gameplay.css?v=20261125-v2-final-v1">
-    <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261212-inkboard">
-    <link rel="stylesheet" href="styles/sect-lobby.css?v=20261212-inkboard">
+    <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261212-drawer">
+    <link rel="stylesheet" href="styles/sect-lobby.css?v=20261212-drawer">
     <link rel="stylesheet" href="styles/sect-pages-v3.css?v=20261212-v3">
 </head>
 <body class="xianxia-theme ui-cleanup font-sans h-[100dvh] flex flex-col overflow-hidden text-slate-100 selection:bg-cyan-500 selection:text-white bg-slate-950">
@@ -729,7 +729,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         <div class="flex items-center gap-3">
             <span id="launch-header-title" data-launch-own-title hidden></span>
             <div id="user-info" class="glass-capsule px-3 py-1 text-xs font-bold text-cyan-300 flex items-center gap-2" data-i18n="not_logged_in">未登入</div>
-            <button id="sect-menu-open" type="button" class="sect-menu-open" aria-haspopup="dialog" aria-controls="sect-menu" aria-expanded="false" hidden><img src="/assets/launch-celebration/seal-mark.webp" width="42" height="42" alt=""><span>全部功能</span></button>
+            <button id="sect-menu-open" type="button" class="sect-menu-open" aria-label="全部功能" aria-haspopup="dialog" aria-controls="sect-menu" aria-expanded="false" hidden><span class="sect-menu-lines" aria-hidden="true"></span></button>
         </div>
     </header>
 
@@ -762,15 +762,16 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <source media="(max-width:960px)" srcset="/assets/home-v2/sect-landscape-960.webp">
                 <img src="/assets/home-v2/sect-landscape.webp" alt="" decoding="async" loading="eager">
               </picture><span class="home-v2-mist"></span></div>
-            <div class="sect-lobby-art" aria-hidden="true">
-                <img id="sect-lobby-portrait" alt="" width="602" height="940" decoding="async" hidden>
-            </div>
             <div class="xianxia-page-heading">
                 <div><div class="xianxia-eyebrow">青雲問道</div><h2>宗門</h2><p>今日修行，由此開始。</p></div>
 
             </div>
     
-            <div class="home-layout sect-lobby-layout"> <div hidden class="glass-panel mt-4 rounded-3xl p-6 relative overflow-hidden group border-t border-cyan-500/30">
+            <div class="home-layout sect-lobby-layout">
+            <div class="sect-lobby-art" aria-hidden="true">
+                <img id="sect-lobby-portrait" alt="" width="602" height="940" decoding="async" hidden>
+            </div>
+                <div hidden class="glass-panel mt-4 rounded-3xl p-6 relative overflow-hidden group border-t border-cyan-500/30">
                     <div class="absolute -top-10 -right-10 w-40 h-40 bg-cyan-500/20 rounded-full blur-[60px] pointer-events-none"></div>
             
                     <div class="relative z-10 flex flex-col items-center text-center">
@@ -825,12 +826,12 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <section class="home-daily-progress" aria-label="修行任務">
                     <h3 class="home-mini-label">待領獎勵</h3>
                 <div id="quest-spotlight-slot" hidden>
-                    <button id="quest-spotlight" class="quest-spotlight" type="button" aria-label="查看當前任務">
+                    <div id="quest-spotlight" class="quest-spotlight" role="group" aria-label="當前任務進度">
                         <span class="quest-spotlight-heading"><span id="quest-spotlight-kind">當前任務</span><span id="quest-spotlight-progress"></span></span>
                         <span id="quest-spotlight-title" class="quest-spotlight-title">查看今日任務</span>
                         <progress class="home-v2-quest-meter" max="1" value="0" hidden aria-hidden="true"></progress>
-                        <span class="quest-spotlight-footer"><span id="quest-spotlight-reward"></span><span id="quest-spotlight-action">查看任務 →</span></span>
-                    </button>
+                        <span class="quest-spotlight-footer"><span id="quest-spotlight-reward"></span></span>
+                    </div>
                     <p id="quest-spotlight-status" role="status" aria-live="polite"></p>
                 </div>
 
@@ -866,7 +867,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                 </div>
 
 
-                <!-- 首頁主要試煉入口獨立；右上方菱形為功能快捷鍵，閉關／學習為獨立長方形入口。 -->
+                <!-- 問道試煉的主入口和目前關卡。 -->
                 <div class="home-trial-column">
                 <section id="home-realm-emblem" class="home-realm-emblem" aria-label="目前問道試煉場地生態">
                     <div class="home-realm-disc" data-ecology="preview" data-image-state="ready">
@@ -909,7 +910,6 @@ body.xianxia-theme main:has(#page-training.active-page),
                     <aside class="home-wireframe-rail is-left" aria-label="左側快捷操作">
                         <button class="home-wireframe-shortcut home-shortcut--diamond" type="button" data-home-action="path" aria-label="仙道" aria-controls="page-path"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>仙道</span><b id="home-path-ready-dot" class="home-wireframe-alert" data-home-alert="path" hidden aria-hidden="true"></b></button>
                         <button class="home-wireframe-shortcut home-shortcut--diamond" type="button" data-home-action="rank" aria-label="排行"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span>排行</span></button>
-                        <button class="home-wireframe-shortcut home-shortcut--diamond" type="button" data-home-action="store" aria-label="幻化" aria-controls="page-launch-wardrobe"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>幻化</span></button>
                     </aside>
                     <aside class="home-wireframe-rail is-right" aria-label="右側每日活動">
                         <button class="home-wireframe-shortcut home-shortcut--diamond" type="button" data-home-action="quest" aria-label="任務" aria-haspopup="dialog" aria-controls="quest-dialog" aria-expanded="false"><i class="fa-solid fa-scroll" aria-hidden="true"></i><span>任務</span><b class="home-wireframe-alert" data-home-alert="quest" hidden aria-hidden="true"></b></button>
@@ -930,11 +930,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                     <button type="button" data-sect-destination="training"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i><span>修煉</span></button>
                     <button type="button" data-sect-destination="learning"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>學習</span></button>
                     <button type="button" data-sect-destination="explore"><i class="fa-solid fa-mountain" aria-hidden="true"></i><span>歷練</span></button>
-                    <button type="button" data-sect-menu-group="inventory" aria-haspopup="dialog" aria-controls="sect-menu"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>行囊</span></button>
                     <button type="button" data-sect-destination="sect" aria-haspopup="dialog" aria-controls="quest-dialog"><i class="fa-solid fa-scroll" aria-hidden="true"></i><span>任務</span><b class="sect-lobby-task-dot" aria-hidden="true"></b></button>
-                    <button type="button" data-sect-destination="market"><i class="fa-solid fa-store" aria-hidden="true"></i><span>坊市</span></button>
-                    <button type="button" data-sect-destination="friends"><i class="fa-solid fa-user-group" aria-hidden="true"></i><span>仙友</span></button>
-                    <button type="button" data-sect-destination="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>設定</span></button>
                 </nav>
 
                 <aside class="sect-actions" aria-label="宗門事務">
@@ -1516,13 +1512,10 @@ body.xianxia-theme main:has(#page-training.active-page),
     <dialog id="sect-menu" aria-labelledby="sect-menu-title">
         <section class="sect-menu-panel">
             <header class="sect-menu-heading">
-                <button type="button" data-sect-menu-back aria-label="返回分類" hidden><span aria-hidden="true">‹</span></button>
-                <h2 id="sect-menu-title">宗門令</h2>
+                <h2 id="sect-menu-title">全部功能</h2>
                 <button type="button" data-sect-menu-close aria-label="關閉宗門選單"><span aria-hidden="true">×</span></button>
             </header>
-            <nav class="sect-menu-categories" aria-label="宗門分類"></nav>
-            <h3 class="sect-menu-group-title"></h3>
-            <div class="sect-menu-entries" id="sect-menu-entries"></div>
+            <nav class="sect-menu-entries" aria-labelledby="sect-menu-title"></nav>
         </section>
     </dialog>
 

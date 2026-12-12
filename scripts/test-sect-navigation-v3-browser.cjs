@@ -72,7 +72,13 @@ async function run() {
     assert.equal(await at('#bottom-nav').isVisible(), false);
     assert.equal(await back.isVisible(), false);
     await at('#sect-lobby-portrait:not([hidden])').waitFor();
-    assert.equal(await entry.count(), 8);
+    assert.deepEqual(await entry.allTextContents(), ['修煉','學習','歷練','任務']);
+    const hamburger = await toggle.evaluate(button => {
+      const styles = getComputedStyle(button);
+      return {children:button.childElementCount, hasImage:!!button.querySelector('img'), border:styles.borderTopWidth,
+        background:styles.backgroundColor, stroke:button.firstElementChild.className};
+    });
+    assert.deepEqual(hamburger,{children:1,hasImage:false,border:'0px',background:'rgba(0, 0, 0, 0)',stroke:'sect-menu-lines'});
     for (const [width,height] of [[1440,900],[1920,1080],[1280,720],[1024,768],[768,1024],[390,844],[360,800],[430,932],[932,430],[844,390],[568,320],[320,568]]) {
       await page.setViewportSize({ width,height });
       // The outer window and the embedded game's layout settle independently.
@@ -99,10 +105,16 @@ async function run() {
       await menu.waitFor();
       const panel = await menu.boundingBox();
       assert.ok(panel.x >= 0 && panel.x + panel.width <= width+1, JSON.stringify(panel));
-      assert.equal(await menu.locator('nav button').count(), 8);
-      await capture('menu',width,height);
-      await menu.getByRole('button',{name:'設定',exact:true}).click();
+      const rows = await menu.locator('nav button').evaluateAll(controls => controls.map(control => {
+        const {x, y} = control.getBoundingClientRect();
+        return {x, y, label:control.textContent};
+      }));
+      assert.ok(rows.every((row,index) => row.x === rows[0].x && (!index || row.y > rows[index-1].y)), JSON.stringify(rows));
+      assert.equal(rows.some(row=>['任務','修煉','學習','歷練','行囊','武器裝備','問道試煉'].includes(row.label)),false);
+      for (const label of ['坊市','幻化']) assert.equal(rows.filter(row=>row.label===label).length,1,label);
       assert.equal(await menu.getByRole('button',{name:'管理後台',exact:true}).count(),0);
+      assert.ok((await menu.evaluate(el=>getComputedStyle(el).backgroundImage)).includes('linear-gradient'));
+      await capture('menu',width,height);
       await page.keyboard.press('Escape');
       await menu.waitFor({ state:'hidden' });
       assert.equal(await toggle.evaluate(el => el === el.ownerDocument.activeElement), true);
@@ -116,13 +128,16 @@ async function run() {
     await at('#page-home[data-home-v2-motion="off"]').waitFor();
     assert.equal(await at('#sect-lobby-portrait').evaluate(el=>getComputedStyle(el).animationName),'none');
 
-    const bag = entry.filter({hasText:'行囊'});
-    await bag.click();
-    await menu.getByRole('button',{name:/武器裝備/}).waitFor();
-    await menu.getByRole('button',{name:'幻化',exact:true}).waitFor();
-    await page.keyboard.press('Escape');
-    await menu.waitFor({state:'hidden'});
-    assert.equal(await bag.evaluate(el=>el===el.ownerDocument.activeElement),true);
+    assert.equal(await at('#home-realm-emblem .home-realm-disc').isVisible(),false);
+    assert.equal(await at('#page-home .home-records').isVisible(),false);
+    assert.equal(await at('#page-home .home-daily-progress').isVisible(),false);
+    assert.equal(await at('#page-home [data-launch-entry]').isVisible(),false);
+    const portraitBox = await at('#sect-lobby-portrait').boundingBox();
+    const profileBox = await at('#xiuxian-panel').boundingBox();
+    const trialBox = await at('.home-trial-column').boundingBox();
+    assert.ok(profileBox.y + profileBox.height <= portraitBox.y + 1);
+    assert.ok(portraitBox.y + portraitBox.height <= trialBox.y + 1);
+    assert.ok(portraitBox.height >= 320, JSON.stringify(portraitBox));
 
     await trial.click();
     const battle = at('#tactical-combat:not([hidden])');
@@ -140,9 +155,14 @@ async function run() {
     await at('#quest-dialog[open] .quest-card').first().waitFor();
     await page.keyboard.press('Escape');
     await at('#quest-dialog[open]').waitFor({state:'hidden'});
-    for (const [label,selector] of [['坊市','#page-store'],['仙友','#page-social'],['設定','#page-settings']]) {
-      await entry.filter({hasText:label}).click();
+    for (const [label,selector] of [['坊市','#page-store'],['幻化','#page-launch-wardrobe'],['仙友','#page-social']]) {
+      await toggle.click();
+      await menu.getByRole('button',{name:label,exact:true}).click();
       await at(selector+'.active-page').waitFor();
+      if (label === '幻化') {
+        await at('#page-launch-wardrobe h2').filter({hasText:'幻化'}).waitFor();
+        assert.equal(await at('#page-launch-wardrobe').getByRole('button',{name:/坊市/}).count(),0);
+      }
       await back.click();
       await at('#page-home.active-page').waitFor();
     }
@@ -170,18 +190,15 @@ async function run() {
     await entry.filter({ hasText:'歷練' }).click();
     await at('#page-gameplay.active-page').waitFor();
     await capture('exploration',390,844);
-    await toggle.click();
-    await menu.getByRole('button',{name:'宗門事務',exact:true}).click();
-    await menu.getByRole('button',{name:'任務',exact:true}).click();
-    await at('#quest-dialog[open]').waitFor();
-    await at('#quest-dialog .quest-card').first().waitFor();
+    await back.click();
+    await at('#page-home.active-page').waitFor();
+    await entry.filter({hasText:'任務'}).click();
+    await at('#quest-dialog[open] .quest-card').first().waitFor();
     await capture('quests',390,844);
     await page.keyboard.press('Escape');
     await at('#quest-dialog[open]').waitFor({state:'hidden'});
-    await at('#page-gameplay.active-page').waitFor();
     await toggle.click();
     await menu.getByRole('button',{name:'設定',exact:true}).click();
-    await menu.getByRole('button',{name:'帳號與學習設定',exact:true}).click();
     await at('#page-settings.active-page').waitFor();
     await capture('settings',390,844);
 
@@ -198,6 +215,18 @@ async function run() {
     await at('#game-issue-dialog[open]').waitFor({state:'hidden'});
     const denied = await at('body').evaluate(body => body.ownerDocument.defaultView.switchToPage('page-admin'));
     assert.equal(denied,false);
+    await back.click();
+    await at('#page-home.active-page').waitFor();
+    await at('body').evaluate(body => body.ownerDocument.defaultView.scheduleFirstAnswerGuide('u1',true));
+    await at('#page-home[data-home-novice]').waitFor();
+    await at('#home-novice-skip').waitFor();
+    assert.equal(await at('#home-novice-more').isVisible(),false);
+    assert.equal(await entry.first().isVisible(),false);
+    await toggle.click();
+    await menu.getByRole('button',{name:'修煉',exact:true}).waitFor();
+    assert.equal(await menu.getByRole('button',{name:'幻化',exact:true}).count(),1);
+    await page.keyboard.press('Escape');
+    await menu.waitFor({state:'hidden'});
 
     const adminPage = await context.newPage();
     await adminPage.goto(base+'/?qa=1&testUser=u2',{waitUntil:'domcontentloaded',timeout:45000});
@@ -223,12 +252,11 @@ async function run() {
     await adminFrame.locator('#sect-back').click();
     await adminFrame.locator('#page-home.active-page').waitFor();
     await adminFrame.locator('#sect-menu-open').click();
-    await adminFrame.locator('#sect-menu').getByRole('button',{name:'設定',exact:true}).click();
     await adminFrame.locator('#sect-menu').getByRole('button',{name:'管理後台',exact:true}).click();
     await adminFrame.locator('#page-admin.active-page').waitFor();
     await adminPage.close();
 
-    console.log(engine + ': real battlefield, eight shortcuts, twelve viewports, empty and owned armory flows, both permission roles and three dialogs passed.');
+    console.log(engine + ': real battlefield, unique lobby and drawer routes, twelve viewports, armory flows, role checks and three dialogs passed.');
 
     async function capture(name,width,height) {
       if (!process.env.SECT_SCREENSHOT_DIR) return;

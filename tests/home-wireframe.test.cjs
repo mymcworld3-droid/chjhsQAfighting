@@ -10,11 +10,11 @@ const battle=read('public/cultivation/tactical-combat.js');
 const Ecology=require('../public/cultivation/home-trial-ecology.js');
 const Rules=require('../public/cultivation/tactical-rules.js');
 
-test('homepage retains original player realm card, six shortcuts and main PvE action',()=>{
+test('homepage retains original player realm card, supporting controls and main PvE action',()=>{
   assert.match(html,/id="xiuxian-panel"/);
   assert.match(html,/class="home-wireframe-rail is-left"/);
   assert.match(html,/class="home-wireframe-rail is-right"/);
-  for(const action of ['path','rank','store','quest','meditation','learning']){
+  for(const action of ['path','rank','quest','meditation','learning']){
     assert.equal(html.split('data-home-action="'+action+'"').length-1,1,action);
     assert.match(js,new RegExp("case '"+action+"'"));
   }
@@ -22,8 +22,7 @@ test('homepage retains original player realm card, six shortcuts and main PvE ac
     assert.equal(html.split('id="'+id+'"').length-1,1,id);
   }
   assert.match(html,/id="btn-home-start"[^>]+onclick="startQuizFlow\(\)"/);
-  assert.match(js,/window\.openQingyunWardrobe\(\)/);
-  assert.match(html,/data-home-action="store" aria-label="幻化"/);
+  assert.doesNotMatch(html,/data-home-action="store"/);
   assert.match(html,/id="page-launch-wardrobe"/);
   assert.doesNotMatch(html,/class="launch-wardrobe-entry"/);
   assert.doesNotMatch(html,/data-target="page-store"/);
@@ -169,17 +168,17 @@ test('daily progress, records and correction host preserve single instances and 
 });
 
 
-test('landscape follows approved unequal column proportions and the same six shortcuts',()=>{
+test('the fallback home layout retains the unequal landscape columns and action sources',()=>{
   assert.match(css,/grid-template-columns:minmax\(0,26fr\) minmax\(0,44fr\) minmax\(0,30fr\)/);
   assert.match(css,/\.home-practice\{[\s\S]*?width:min\(100%,360px\)/);
   assert.match(css,/\.home-shortcut-column\{\s*grid-area:shortcuts;display:grid/);
   const rail=html.match(/<div class="home-shortcut-column" id="home-shortcuts">([\s\S]*?)<\/div>/)?.[1];
   assert.ok(rail);
-  assert.equal((rail.match(/data-home-action="/g)||[]).length,6);
+  assert.equal((rail.match(/data-home-action="/g)||[]).length,5);
 });
 
-test('the four secondary homepage actions are diamonds and meditation and learning are wide rectangles',()=>{
-  const diamonds=['path','rank','store','quest'],wide=['meditation','learning'];
+test('the remaining supporting sources keep their legacy diamond and rectangular styles',()=>{
+  const diamonds=['path','rank','quest'],wide=['meditation','learning'];
   for(const action of diamonds){
     const markup=html.match(new RegExp('<button class="home-wireframe-shortcut ([^"]+)"[^>]*data-home-action="'+action+'"'));
     assert.ok(markup,'shortcut '+action+' exists');
@@ -191,7 +190,7 @@ test('the four secondary homepage actions are diamonds and meditation and learni
     assert.ok(markup,'shortcut '+action+' exists');
     assert.equal(markup[1],'home-shortcut--wide',action+' is a wide rectangle');
   }
-  assert.equal((html.match(/home-shortcut--diamond"/g)||[]).length,4);
+  assert.equal((html.match(/home-shortcut--diamond"/g)||[]).length,3);
   assert.equal((html.match(/home-shortcut--wide"/g)||[]).length,2);
   assert.match(css,/\.home-shortcut--diamond::before\s*\{[^}]*rotate\(45deg\)/s);
   assert.match(css,/\.home-shortcut--wide\s*\{[^}]*width:100%/s);
@@ -205,14 +204,14 @@ test('the four secondary homepage actions are diamonds and meditation and learni
 
 
 
-test('landscape has four utility diamonds and two compact full-width meditation and learning shortcuts',()=>{
+test('the legacy utility rail keeps its original navigation sources and wallet',()=>{
   assert.match(html,/<output id="home-spirit-stones"[^>]*aria-live="polite"/);
   assert.match(html,/<strong id="home-spirit-stones-count">—<\/strong>/);
   assert.doesNotMatch(html,/class="home-wide-actions"/);
   const left=html.match(/<aside class="home-wireframe-rail is-left"[^>]*>([\s\S]*?)<\/aside>/)?.[1];
   const right=html.match(/<aside class="home-wireframe-rail is-right"[^>]*>([\s\S]*?)<\/aside>/)?.[1];
   assert.ok(left&&right);
-  assert.deepEqual([...left.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['path','rank','store']);
+  assert.deepEqual([...left.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['path','rank']);
   assert.deepEqual([...right.matchAll(/data-home-action="([^"]+)"/g)].map(m=>m[1]),['quest','meditation','learning']);
   assert.match(css,/"stones stones"\s*"path quest"\s*"rank store"\s*"meditation meditation"\s*"learning learning"/);
   assert.match(css,/"stones stones stones stones"\s*"path rank quest store"\s*"meditation meditation meditation meditation"\s*"learning learning learning learning"/);

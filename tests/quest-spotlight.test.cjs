@@ -72,21 +72,20 @@ test('rollover and account changes cannot expose expired rewards or another play
   assert.equal(elements.get('quest-spotlight-slot').hidden, true);
 });
 
-test('home rendering reuses data, shows tickets first and keeps claims enabled while existing requests run', () => {
+test('home rendering reuses data, shows tickets and reward status in a read-only preview', () => {
   const { ctx, data, elements } = fixture();
   data.daily = [quest('<任務>', 8)];
   ctx.renderSpotlight();
   assert.equal(elements.get('quest-spotlight-title').textContent, '<任務>');
   assert.equal(elements.get('quest-spotlight-progress').textContent, '答對 8／10');
   assert.equal(elements.get('quest-spotlight-reward').textContent, '副本券 ×1 · 120 靈石');
-  assert.equal(elements.get('quest-spotlight-action').textContent, '繼續問道 →');
+  assert.equal(elements.get('quest-spotlight').attributes['aria-label'], '<任務>，進度 8／10，副本券 ×1 · 120 靈石');
   data.daily[0].claimable = true; data.daily[0].current = 10;
   ctx.renderSpotlight();
-  assert.equal(elements.get('quest-spotlight-action').textContent, '領取獎勵 →');
+  assert.equal(elements.get('quest-spotlight-kind').textContent, '獎勵可領');
   assert.ok(elements.get('quest-spotlight').classes.has('quest-spotlight-ready'));
   ctx.setBusy(true); ctx.renderSpotlight();
-  assert.equal(elements.get('quest-spotlight').disabled, false);
-  assert.equal(elements.get('quest-spotlight-action').textContent, '領取獎勵 →');
+  assert.equal(elements.get('quest-spotlight-kind').textContent, '獎勵可領');
   ctx.status('獎勵已領取');
   assert.equal(elements.get('quest-spotlight-status').textContent, '獎勵已領取');
 });
@@ -143,14 +142,13 @@ test('optimistic path receipts do not unlock future realms or block other indepe
   assert.equal(data.path.id,'first');assert.equal(data.pathRows[1].claimed,undefined);
 });
 
-test('home progress meter reads numeric quest data, clears missing and cross-account values without disabling claims',()=>{
-  const {ctx,data,elements,meter,user}=fixture();
+test('home progress meter reads numeric quest data, clears missing and cross-account values',()=>{
+  const {ctx,data,meter,user}=fixture();
   data.daily=[quest('numeric',3,5)];ctx.renderSpotlight();
   assert.equal(meter.hidden,false);assert.equal(meter.max,5);assert.equal(meter.value,3);
   data.daily=[quest('invalid',3,0)];ctx.renderSpotlight();assert.equal(meter.hidden,true);assert.equal(meter.value,0);
   data.daily=[quest('unknown','3',5)];ctx.renderSpotlight();assert.equal(meter.hidden,true);
   data.daily=[quest('ready',10,5,{claimable:true})];ctx.renderSpotlight();assert.equal(meter.value,5);
-  ctx.setBusy(true);ctx.renderSpotlight();assert.equal(elements.get('quest-spotlight').disabled,false);
   user({uid:'u2'});ctx.renderSpotlight();assert.equal(meter.hidden,true);assert.equal(meter.value,0);
 });
 

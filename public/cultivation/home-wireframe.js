@@ -285,8 +285,6 @@ function activate(action){
     case 'learning':return window.switchToPage?.('page-learning');
     case 'rank':
       window.switchToPage?.('page-rank');window.loadLeaderboard?.();return;
-    case 'store':
-      return window.openQingyunWardrobe ? window.openQingyunWardrobe() : window.showToast?.('幻化尚未就緒，請稍後再試。');
   }
 }
 function mirrorAlert(sourceId,action){
