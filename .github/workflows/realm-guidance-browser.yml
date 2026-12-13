@@ -34,3 +34,6 @@ jobs:
       - run: node scripts/test-realm-guidance-browser.cjs
         env:
           REALM_BROWSER: ${{ matrix.engine }}
+      - run: node scripts/test-focused-ability-browser.cjs
+        env:
+          REALM_BROWSER: ${{ matrix.engine }}

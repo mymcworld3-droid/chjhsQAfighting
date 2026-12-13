@@ -198,3 +198,5 @@ body.xianxia-theme .dongfu-analysis-card{
 .focus-empty{padding:20px 14px;border:1px dashed var(--focus-border);border-radius:9px;color:var(--focus-muted);font-size:13px;line-height:1.8;text-align:center}
 @media(min-width:860px){.focus-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.focus-distribution{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:390px){.focus-section{padding:10px}.focus-stat strong{font-size:19px}.focus-distribution{grid-template-columns:1fr}.focus-intro h3{font-size:19px}}
+
+.focus-practice-note{display:block;margin-top:9px;line-height:1.6;color:#c4b59a;font-size:11px}
