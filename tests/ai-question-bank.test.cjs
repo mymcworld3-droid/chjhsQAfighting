@@ -333,7 +333,7 @@ test('simultaneous focused bank reads share cold Drive IO but filter each caller
    if(url.includes('/drive/v3/files?')){
      const q=new URL(url).searchParams.get('q')||'';
      if(q.includes('application/vnd.google-apps.folder'))return {ok:true,json:async()=>({files:[]})};
-     lists++;await gate;return {ok:true,json:async()=>({files:[{id:'item',name:'aiq_'+scopeCode(t)+'_one.json'}]})};
+     lists++;await gate;return {ok:true,json:async()=>({files:[{id:'item',name:'aiq_'+scopeCode(t)+'_one.json',mimeType:'application/json'}]})};
    }
    throw Error('unexpected mock request');
  }});

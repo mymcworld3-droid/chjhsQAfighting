@@ -211,3 +211,20 @@ test('focused parallel prefetch keeps one easy recovery slot after consecutive m
     assert.equal(c.target(0).difficulty,slot===0?'easy':'medium');
   }
 });
+
+
+test('focused evidence scheduling uses saved scope and leaves explicit shared practice overrides unchanged',async()=>{
+ const f=fixture();
+ const first=await f.api.prepare(f.req);
+ assert.equal(first.decision.learningSummary.version,'focused-learning-priority-v1');
+ assert.equal(first.decision.learningSummary.independentlyPracticedFacets,0);
+ assert.equal(first.target(0).learningEvidence.status,'未練習');
+ assert.equal(new Set([0,1,2].map(i=>first.target(i).conceptId)).size,3);
+ const legacy=await f.api.prepare({...f.req,body:{...f.req.body,quizMode:'tactical'}},{adaptiveScope:unit});
+ assert.equal(legacy.decision.learningSummary,undefined);
+ assert.equal(legacy.plan.version,first.plan.version);
+ const correction=await f.api.prepare({...f.req,body:{...f.req.body,adaptiveConceptId:first.target(0).conceptId}});
+ assert.equal(correction.decision.learningSummary,undefined);
+ assert(correction.decision.targets.every(t=>t.conceptId===first.target(0).conceptId));
+ assert.equal(f.calls.length,1,'no extra AI calls for learning priorities');
+});
