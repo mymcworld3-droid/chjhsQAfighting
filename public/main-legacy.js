@@ -162,6 +162,7 @@ function soloQuestionScope() {
     return JSON.stringify({
         mode,
         ...(mode==='random'?{knowledgeKingVersion:1}:{}),
+        ...(mode==='focused'?{focusedGenerationVersion:'focused-generation-v2-phase1'}:{}),
         source: mode === 'bank' ? String(settings.source || 'ai') : '',
         units,
         level: String(profile.educationLevel || ''),

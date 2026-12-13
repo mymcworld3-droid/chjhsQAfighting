@@ -15,7 +15,7 @@ const QUESTION_FORMS = Object.freeze(Object.keys(GOALS));
 const SIMPLE_FORMS = new Set(['direct-application', 'comparison', 'error-analysis']);
 const ANGLES = ['概念成立的條件', '關鍵資訊的取捨', '規則的適用情形', '結果與依據的對應'];
 
-function createQuizTaskPlan({targetForm, forms = QUESTION_FORMS, previousMeta = [], difficulty, mode, batchId = randomUUID(), assignmentForTask} = {}) {
+function createQuizTaskPlan({targetForm, forms = QUESTION_FORMS, previousMeta = [], difficulty, mode, batchId = randomUUID(), assignmentForTask, openForm=false} = {}) {
   const available = [...new Set(forms)].filter(form => Object.hasOwn(GOALS, form));
   if (!available.length) throw Error('沒有符合出題限制的任務題型');
   const recent = new Set(previousMeta.slice(-5).map(item => item.question_form));
@@ -43,6 +43,7 @@ function createQuizTaskPlan({targetForm, forms = QUESTION_FORMS, previousMeta = 
   }
   function prompt(base, index) {
     const task = get(index);
+    if(openForm)return base+'\n[自由生成任務]\n'+JSON.stringify({generation_task_id:task.id,suggestedAngle:task.goal,angle:task.angle})+'\n角度只是靈感，不規定題型、解題方式或推理步數。輸出一道完整單選題，遵守已選範圍與主要學習目的，generation_task_id 必須原樣回傳。question_form 由 AI 以小寫英文字母、數字及連字號自行描述，最長 40 字元。';
     return base + '\n[並行出題任務]\n任務規格 JSON：' + JSON.stringify({
       generation_task_id: task.id, question_form: task.form, goal: task.goal, angle: task.angle
     }) + '\n本 API 只完成這一個任務，輸出一道完整且可獨立作答的單選題。不同任務必須使用不同的作答目標及解題骨架，不能只更換數字、人名或地點。' +
@@ -52,6 +53,7 @@ function createQuizTaskPlan({targetForm, forms = QUESTION_FORMS, previousMeta = 
   }
   function validate(data, index) {
     const task = get(index);
+    if(openForm){if(data?.generation_task_id!==task.id||!require('./focused-generation-policy.cjs').validForm(data.question_form))throw Error('AI 回應未對應自由出題任務');return true;}
     if (data?.generation_task_id !== task.id || data?.question_form !== task.form)
       throw Error('AI 回應與分派的出題任務或題型不符');
     if (task.simple && Number(data.reasoning_steps) > 1) throw Error('入門出題任務不得超過一步推理');
