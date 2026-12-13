@@ -913,6 +913,7 @@ async function generateQuiz(req, res) {
     const focusedLanguage=focusedV2&&FocusedGeneration.language(focusedSubject)&&process.env.FOCUSED_LANGUAGE_POLICY!=='0' ? FocusedGeneration.languagePolicy.describe({...adaptiveContext.scope,subject:focusedSubject},CurriculumCatalog):null;
     const languageTrack=focusedLanguage?FocusedGeneration.languagePolicy.selectTrack({scope:{...focusedLanguage,scopeId:adaptiveContext.scope.scopeId},presented:req.body?.focusedLanguagePresented,pending:req.body?.focusedLanguagePending,slot:req.body?.focusedPrefetchSlot}):'';
     const languageInstruction=focusedLanguage?FocusedGeneration.languagePolicy.instruction(focusedLanguage,languageTrack):'';
+    const languageSupplyKey=focusedLanguage?FocusedGeneration.languagePolicy.VERSION+':'+(languageTrack||'scope-only'):'';
     // PvE/PvP question answers remain server-only and are shuffled per battle.
     let aiBankAllowed = aiQuestionBank.enabled && (tacticalMode || dungeonMode || tacticalBankFill);
     // The server has already intersected competitive scopes; a player's
@@ -1104,7 +1105,7 @@ async function generateQuiz(req, res) {
         // before that rule was saved, including in the parallel question race.
         knowledge: adaptiveContext
           ? adaptiveContext.scope.scopeId+':'+adaptiveContext.plan.version+
-            ':exclude:'+(adaptiveContext.user?.questionScopeExclusions?.revision||'')+(focusedV2?':role:'+adaptiveContext.decision.role:'')+(languageTrack?':language:'+FocusedGeneration.languagePolicy.VERSION+':'+languageTrack:'')
+            ':exclude:'+(adaptiveContext.user?.questionScopeExclusions?.revision||'')+(focusedV2?':role:'+adaptiveContext.decision.role:'')+(languageSupplyKey?':language:'+languageSupplyKey:'')
           : diagnosticInfo
     });
     const focusedRisk = (raw,taskDifficulty,minimum=1) => {
@@ -1113,7 +1114,7 @@ async function generateQuiz(req, res) {
         // Stable audit across spare retries; never use model confidence or client hints to waive review.
         const auditSample=crypto.createHash('sha256').update(JSON.stringify([raw.q,raw.correct,raw.wrong])).digest().readUInt32BE(0)%10===0;
         const discovered=adaptiveContext.plan.facets.some(f=>f.discovered===true&&f.id===(raw.adaptive_facet_id||raw.adaptive?.facetId));
-        return FocusedGeneration.reviewPlan({subject:focusedSubject,difficulty:taskDifficulty,raw,scope:adaptiveContext.scope,hasVisual:VisualEngine.hasQuestion(raw),hasExclusions:scopeExclusions.length>0,exactArithmetic,auditSample,minimum:discovered?Math.max(2,minimum):languageTrack==='lesson-outline'?Math.max(2,minimum):minimum,strict:process.env.FOCUSED_REVIEW_STRICT==='1'});
+        return FocusedGeneration.reviewPlan({subject:focusedSubject,difficulty:taskDifficulty,raw,scope:adaptiveContext.scope,hasVisual:VisualEngine.hasQuestion(raw),hasExclusions:scopeExclusions.length>0,exactArithmetic,auditSample,minimum:(discovered||languageTrack==='lesson-outline')?Math.max(2,minimum):minimum,strict:process.env.FOCUSED_REVIEW_STRICT==='1'});
     };
     const validateCandidate = (parsed, extraQuestions = [], extraTemplates = []) => {
         Knowledge.assertLabel(parsed, subject, targetKnowledgePointId);
@@ -1186,7 +1187,7 @@ async function generateQuiz(req, res) {
             const bankFacet = adaptiveContext?.target(0);
             const bankTargetFor = (facet, taskDifficulty) => aiBankAllowed ? {
                 subject, level, topic:targetTopic, difficulty:taskDifficulty || facet?.difficulty || difficulty,
-                ...(knowledgeKing?{bankMode:'knowledge-king-v1'}:focusedV2?{bankMode:FocusedGeneration.VERSION+(languageTrack?':'+FocusedGeneration.languagePolicy.VERSION+':'+languageTrack:'')}:{}),
+                ...(knowledgeKing?{bankMode:'knowledge-king-v1'}:focusedV2?{bankMode:FocusedGeneration.VERSION+(languageSupplyKey?':'+languageSupplyKey:'')}:{}),
                 facetId:facet?.id || '',role:adaptiveContext?.decision.role || '',
                 planVersion:adaptiveContext?.plan.version || '',
                 forms:focusedV2?null:facet?.forms || null,

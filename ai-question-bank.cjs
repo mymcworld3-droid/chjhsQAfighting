@@ -346,7 +346,7 @@ function createAIQuestionBank({env = process.env, fetcher = fetch, now = Date.no
     const id = scopeCode(target);
     const cached = buckets.get(id);
     if (cached && cached.until > now()) return cached.items;
-    if(!/^focused-generation-v2-phase1(?::focused-language-outline-v1:(?:lesson-outline|application))?$/.test(target.bankMode||''))return loadBucket(target,id);
+    if(!/^focused-generation-v2-phase1(?::focused-language-outline-v1:(?:lesson-outline|application|scope-only))?$/.test(target.bankMode||''))return loadBucket(target,id);
     // Share cold Drive IO, never a caller's selected question or exclusion list.
     if(focusedBucketFlights.has(id))return focusedBucketFlights.get(id);
     if(focusedBucketFlights.size>=64)return loadBucket(target,id);

@@ -424,3 +424,34 @@ test('focused refill reduces concurrency above six ready questions without shrin
  await sandbox.flow.fillBuffer();
  assert.equal(cache.pendingCount(),10);assert.equal(serial,3);assert.equal(max,2);
 });
+
+
+test('focused English presentation is counted only once, survives reload and is scoped to the actual solo cache',()=>{
+ const {createSoloQuestionCache}=cacheAPI(),storage=createMemoryStorage();
+ const cache=createSoloQuestionCache(storage),range=scope(),scopeId='a'.repeat(24);
+ cache.activate('u1',range);
+ const make=(q,id,track,extra={})=>({...makeQuiz(q),sourceMode:'focused',soloProof:'test',adaptive:{scopeId,subject:'英文',questionId:id,languageTrack:track,languagePolicyVersion:'focused-language-outline-v1'},...extra});
+ const first=make('Choose the correct word for this sentence.','question_1','lesson-outline');
+ const second=make('What will you do next weekend?','question_2','application');
+ assert(cache.append(first));assert(cache.append(second));
+ assert.equal(cache.languageContext().focusedLanguagePresented.length,0);
+ assert.equal(cache.languageContext().focusedLanguagePending.length,2);
+ assert.equal(cache.markLanguagePresented(second),false);
+ assert.equal(cache.takeNext(),first);
+ assert.equal(cache.markLanguagePresented(first),true);
+ assert.equal(cache.markLanguagePresented(first),false);
+ const restored=createSoloQuestionCache(storage);restored.activate('u1',range);
+ assert.equal(restored.markLanguagePresented(restored.getActive()),false);
+ assert.equal(restored.languageContext().focusedLanguagePresented.length,1);
+ restored.consumeActive({remember:true});
+ assert.equal(restored.takeNext().adaptive.questionId,'question_2');
+ assert.equal(restored.markLanguagePresented(restored.getActive()),true);
+ assert.equal(restored.languageContext().focusedLanguagePresented.length,2);
+ restored.consumeActive({remember:true});
+ const correction=make('A new correction in a different context.','question_3','lesson-outline',{recoveryOrigin:'source'});
+ assert(restored.append(correction));restored.takeNext();
+ assert.equal(restored.markLanguagePresented(restored.getActive()),false);
+ restored.activate('u2',range);
+ assert.equal(restored.languageContext().focusedLanguagePresented.length,0);
+ assert.equal(restored.languageContext().focusedLanguagePending.length,0);
+});

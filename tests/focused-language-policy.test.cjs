@@ -1,0 +1,53 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const L=require('../focused-language-policy.cjs');
+const scopeId='a'.repeat(24),other='b'.repeat(24),scope={scopeId,balanced:true};
+const obs=(i,track,id=scopeId)=>({id:'question_'+i,scopeId:id,track});
+test('lesson and application targets balance recent presentations and pending reservations',()=>{
+ assert.equal(L.selectTrack({scope}),'lesson-outline');
+ assert.equal(L.selectTrack({scope,slot:1}),'application');
+ assert.equal(L.selectTrack({scope,slot:2}),'lesson-outline');
+ const presented=Array.from({length:7},(_,i)=>obs(i,'lesson-outline'));
+ const pending=Array.from({length:3},(_,i)=>obs(i+10,'application'));
+ assert.equal(L.selectTrack({scope,presented,pending}),'application');
+ assert.equal(L.selectTrack({scope:{...scope,balanced:false},presented,pending}),'');
+ assert.equal(L.selectTrack({scope,enabled:false}),'');
+ const allApplication=Array.from({length:4},(_,i)=>obs(i+20,'application'));
+ assert.equal(L.selectTrack({scope,presented:allApplication}),'lesson-outline');
+});
+test('presented and pending are deduplicated and scope isolated, invalid labels ignored',()=>{
+ const a=obs(1,'lesson-outline'),b=obs(2,'application');
+ assert.deepEqual(L.normalize([a,a,b,obs(3,'application',other),obs(4,'fake')],scopeId,20),[{id:a.id,track:a.track},{id:b.id,track:b.track}]);
+ assert.equal(L.selectTrack({scope,presented:[a,b],pending:[a]}),'lesson-outline');
+ assert.equal(L.selectTrack({scope,presented:[obs(1,'lesson-outline',other)]}),'lesson-outline');
+ const many=Array.from({length:40},(_,i)=>obs(i,'application'));
+ assert.equal(L.normalize(many,scopeId,20).length,20);
+});
+test('catalogue evidence respects exact selected unit and never claims full text or official word list',()=>{
+ const units=[{unit:'Lesson 1 Sleep',details:['L1 主題字彙與搭配','L1 文法與句型應用'],concepts:[{name:'L1 主題字彙與搭配',allowedContent:['睡眠與健康'],excludedContent:['未核實的單字表']}]},{unit:'Lesson 2 Travel',details:['L2 主題字彙與搭配'],concepts:[]}];
+ const book={bookId:'book',edition:'翰林版',units};
+ const catalog={validateScope:()=>book};
+ const s={subject:'英文',level:'高中二年級',curriculum:{bookId:'book'},topic:units[0].unit,sub_topics:[units[0].details[0]]};
+ const desc=L.describe(s,catalog);
+ assert.equal(desc.lesson,units[0].unit);assert.equal(desc.balanced,true);
+ assert.deepEqual(desc.selected[0].allowed,['睡眠與健康']);
+ assert.match(L.instruction(desc,'lesson-outline'),/不是完整課文、正式單字表/);
+ assert.match(L.reviewInstruction(desc,'lesson-outline'),/只貼課名或題意不自足，approved=false/);
+ assert.doesNotMatch(L.instruction(desc),/L2 主題字彙與搭配/);
+ assert.equal(L.describe({...s,sub_topics:[units[0].details[1]]},catalog).balanced,false);
+ assert.equal(L.describe({...s,curriculum:undefined},catalog).basis,'scope-only');
+ assert.equal(L.describe({...s,subject:'數學'},catalog),null);
+ const chinese=L.describe({...s,subject:'國文'},catalog);
+ assert.match(L.instruction(chinese),/實質連結已列的課名/);
+});
+test('metadata and supply keys separate tracks without trusting generator labels',()=>{
+ const m={scopeId,questionId:'question_1'};
+ assert.deepEqual(L.attach(m,'lesson-outline'),{...m,languageTrack:'lesson-outline',languagePolicyVersion:L.VERSION});
+ assert.equal(L.attach(m,'fake'),m);assert.equal(m.languageTrack,undefined);
+ const s=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ assert.match(s,/languageSupplyKey=focusedLanguage\?/);
+ assert.match(s,/minimum:\(discovered\|\|languageTrack==='lesson-outline'\)\?Math\.max\(2,minimum\):minimum/);
+ assert.match(s,/languagePolicy\.reviewInstruction\(focusedLanguage,languageTrack\)/);
+ assert.match(s,/bankQuestion\.adaptive=FocusedGeneration\.languagePolicy\.attach/);
+ assert.match(s,/parsed\.adaptive=FocusedGeneration\.languagePolicy\.attach/);
+});
