@@ -50,4 +50,41 @@ function assertBlind(data,correctIndex){
   if(data?.solvable!==true||!Array.isArray(data.validIndices)||data.validIndices.length!==1||
     data.validIndices[0]!==correctIndex||typeof data.reason!=='string'||!data.reason.trim())throw Object.assign(Error('盲解未能獨立確認唯一正解'),{code:'quiz-review-rejected'});
 }
-module.exports={VERSION,SUBJECTS,enabled,depth,validForm,guidance,reviewGuidance,language,highRisk,blindCase,assertBlind};
+// These are review-routing heuristics, never proof of correctness. Mandatory
+// checks run first; self-reported reasoning depth alone cannot lower a tier.
+const REVIEW_VERSION='focused-risk-review-v1';
+function reviewPlan({subject,difficulty,raw={},scope={},hasVisual=false,hasExclusions=false,auditSample=false,exactArithmetic=false,minimum=1,strict=false}={}){
+  const q=String(raw.q||''),exp=String(raw.exp||''),steps=Number(raw.reasoning_steps),level=Number(raw.cognitive_level);
+  const metricsKnown=Number.isInteger(steps)&&steps>=1&&Number.isInteger(level)&&level>=1&&level<=5;
+  const context=String(scope.path||'')+' '+String(scope.detail||'')+' '+String(scope.topic||'');
+  const sourceSensitive=/(原文|課文|作者|出處|引文|教材|第.{0,8}課|史料|現行法|法條|最新|法規|according to the (?:textbook|lesson)|in lesson \d)/i.test(q+' '+context);
+  const custom=/\/自訂(?:\/|$)/.test(String(scope.path||''));
+  const complex=steps>=4||level>=4||q.length>360||exp.length>650||
+    /(臨界|分段|反例|極值|最大值|最小值|多種情況|恰好|不可能|何者錯誤|不成立|何者不正確|least possible|cannot be|except\b)/i.test(q);
+  const quantitative=(q.match(/\d+(?:\.\d+)?/g)||[]).length>=4||/\\(?:frac|sqrt|sum|int|begin)\b/.test(q);
+  const reasons=[];
+  if(hasExclusions)reasons.push('exclusions');
+  if(hasVisual)reasons.push('visual');
+  if(sourceSensitive)reasons.push('source-sensitive');
+  if(custom)reasons.push('custom-scope');
+  if(complex)reasons.push('complex');
+  if(!metricsKnown)reasons.push('missing-depth');
+  if(auditSample)reasons.push('audit');
+  if(strict)return {tier:highRisk(subject)?3:2,reasons:[...reasons,'strict']};
+  let tier=1;
+  // Mathematics and physics default to independent review. Only a proven
+  // direct arithmetic answer may use the easy personal-practice exception.
+  if(highRisk(subject)){
+    const arithmeticException=subject==='數學'&&difficulty==='easy'&&exactArithmetic&&metricsKnown&&steps===1&&level<=2&&!complex;
+    if(!arithmeticException){tier=2;reasons.push('math-physics');}
+    if(difficulty==='hard'||complex||(hasVisual&&quantitative)){tier=3;reasons.push('high-risk-complexity');}
+  }else if(!language(subject)&&difficulty==='hard'){tier=2;reasons.push('challenge');}
+  // Unknown metadata and objective signals only increase risk.
+  if(hasExclusions||hasVisual||sourceSensitive||custom||complex||!metricsKnown||steps>2||level>2||quantitative||auditSample)tier=Math.max(tier,2);
+  return {tier:Math.max(tier,minimum),reasons};
+}
+function expandedAnswerRules(rules){
+  return rules.replace('解析應含必要依據，以 2–4 個短句呈現，通常 60–120 個中文字，必要時最多 180 字（不含公式）。','解析長度由必要推理決定，不限固定字數。')
+    .replace('計算題只留「公式或關鍵關係 → 代入計算 → 結論」；觀念題只留判斷依據與結論。','計算與觀念題須完整說明必要推理、條件與依據，不省略關鍵步驟。');
+}
+module.exports={VERSION,REVIEW_VERSION,SUBJECTS,enabled,depth,validForm,guidance,reviewGuidance,language,highRisk,blindCase,assertBlind,reviewPlan,expandedAnswerRules};

@@ -32,6 +32,42 @@ test('blind review uses a shuffled option view without answer field and fails cl
 });
 test('server isolates bank/spare versions and requires review for focused v2',()=>{
  const s=fs.readFileSync(require.resolve('../server.js'),'utf8');
- assert.match(s,/openForm:focusedV2/);assert.match(s,/fastUnreviewed = !focusedV2/);
+ assert.match(s,/openForm:focusedV2/);assert.match(s,/fastUnreviewed = focusedV2\?candidateRisk.tier===1:/);
  assert.match(s,/bankMode:FocusedGeneration.VERSION/);assert.match(s,/FocusedGeneration.assertBlind/);
+});
+
+test('risk tiers retain math/physics review and escalate real risk without mandatory double review',()=>{
+ const simple={q:'選出適合這個情境的詞語。',correct:'甲',wrong:['乙','丙','丁'],exp:'由語境判斷。答案為甲。',reasoning_steps:1,cognitive_level:2};
+ const plan=(subject,difficulty='medium',extra={})=>P.reviewPlan({subject,difficulty,raw:simple,...extra}).tier;
+ assert.equal(plan('生物'),1);
+ assert.equal(plan('英文'),1);
+ assert.equal(plan('英文','medium',{scope:{topic:'第三課 課文'}}),2);
+ assert.equal(plan('生物','medium',{hasExclusions:true}),2);
+ assert.equal(plan('化學','medium',{hasVisual:true}),2);
+ assert.equal(plan('數學'),2);
+ assert.equal(plan('物理'),2);
+ assert.equal(plan('數學','hard'),3);
+ assert.equal(plan('物理','medium',{raw:{...simple,reasoning_steps:4}}),3);
+ assert.equal(plan('數學','easy',{exactArithmetic:true}),1);
+ assert.equal(plan('數學','easy',{exactArithmetic:false}),2);
+ assert.equal(plan('生物','medium',{auditSample:true}),2);
+ assert.equal(plan('生物','medium',{raw:{...simple,reasoning_steps:undefined}}),2);
+ assert.equal(plan('生物','medium',{scope:{path:'生物/自訂/細胞'}}),2);
+ assert.equal(plan('生物','medium',{minimum:2}),2);
+ assert.equal(plan('物理','medium',{strict:true}),3);
+});
+test('open compact prompt does not restore fixed forms, fixed steps or short explanation caps',()=>{
+ const {quickQuizPrompt}=require('../fast-quiz-prompt.cjs');
+ const p=quickQuizPrompt({mode:'focused-fast',subject:'數學',difficulty:'medium',quality:P.depth('數學','medium'),openFocused:true});
+ assert.match(p,/自由設計題型/);assert.match(p,/不限固定字數/);
+ assert.doesNotMatch(p,/只考一步基本觀念|最多 180 字/);
+ assert.match(p,/唯一正解/);
+ assert.match(quickQuizPrompt({mode:'focused-fast',subject:'數學'}),/只考一步基本觀念/);
+ assert.throws(()=>quickQuizPrompt({mode:'battle-fast',openFocused:true}));
+});
+test('risk route keeps L1 out of durable approved bank and waits for both L3 checks',()=>{
+ const s=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ assert.match(s,/if \(!fastUnreviewed\) aiQuestionBank.schedule/);
+ assert.match(s,/Promise\.all\(\[completeCheck\(\),blindCheck\(\)\]\)/);
+ assert.match(s,/hasExclusions:scopeExclusions.length>0/);
 });
