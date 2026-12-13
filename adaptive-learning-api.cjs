@@ -9,6 +9,7 @@ const Rules=require('./public/cultivation/adaptive-learning-rules.js');
 const FocusedLearning=require('./focused-learning-priority.cjs');
 const FocusedAngles=require('./focused-angle-expansion.cjs');
 const FocusedCorrection=require('./focused-correction-policy.cjs');
+const FocusedAbility=require('./focused-ability-report.cjs');
 const FocusedGeneration=require('./focused-generation-policy.cjs');
 const Knowledge=require('./public/cultivation/knowledge-points.js');
 const {QUESTION_FORMS}=require('./quiz-generation-tasks.cjs');
@@ -171,6 +172,34 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
   function metadata(c,data){const f=c.plan.facets.find(x=>x.id===data.adaptive_facet_id);if(!f||data.adaptive_scope_id!==c.scope.scopeId)throw fail('範圍考法已失效');const standard=Catalog.resolveConcept({subject:c.scope.subject,level:c.scope.level,name:f.concept});return {questionId:crypto.randomUUID(),scopeId:c.scope.scopeId,planVersion:c.plan.version,scope:selection(c.scope),subject:c.scope.subject,topic:c.scope.topic,conceptId:f.conceptId,...(standard?.status==='scope-reviewed'?{standardConceptId:standard.conceptId}:{}),facetId:f.id,concept:f.concept,method:f.name,difficulty:data.adaptive_difficulty,role:c.decision.role,policyVersion:Rules.POLICY.version,provisional:c.plan.provisional,
     ...(c.correctionEvidence?{focusedFollowup:{kind:'correction',anchorId:c.correctionEvidence.anchorId}}:c.decision.targets.find(t=>t.id===f.id)?.focusedFollowup?{focusedFollowup:c.decision.targets.find(t=>t.id===f.id).focusedFollowup}:{}),
     outline:c.plan.concepts.map(x=>({id:x.id,name:x.name,methods:x.methods.map(m=>({id:m.id,name:m.name}))}))};}
+  async function report(req){
+    const uid=await verify(req),{db}=resolve();
+    const snap=await db.collection('users').doc(uid).get();if(!snap.exists)throw fail('玩家資料不存在',404);
+    const user=snap.data()||{},unit=selection(req.body?.adaptiveScope),settings=user.gameSettings||{};
+    if(!Array.isArray(settings.focusedUnits)||!settings.focusedUnits.some(x=>JSON.stringify(selection(x))===JSON.stringify(unit)))throw fail('此學習範圍已變更，請重新選擇',409);
+    const scope=scopeFor(unit,user.profile),raw=user.stats?.adaptiveLearningV1;
+    // Read only: never call planFor/current (which can create plans or discover angles).
+    let plan=null,overlayStatus='not-loaded';
+    const registry=registryOutline(scope);
+    if(registry)plan={...normalizePlan(registry,scope,'registry'),provisional:false};
+    else {
+      const known=cache.get(scope.scopeId);
+      if(known&&known.until>now())plan=known.plan;
+      else {
+        const stored=await db.collection('adaptiveScopePlans').doc(scope.scopeId).get();
+        if(stored.exists&&stored.data()?.schema===1)plan=normalizePlan(stored.data().outline,scope);
+        else {const custom=customOutline(scope);if(custom)plan=normalizePlan(custom,scope,'rules');}
+      }
+    }
+    if(plan&&process.env.FOCUSED_ANGLE_EXPANSION!=='0'){
+      const ext=await db.collection('adaptiveScopePlans').doc(FocusedAngles.keyFor(plan,Catalog.revision)).get();
+      const d=ext.exists?ext.data():null;
+      if(d?.schema===2&&d.policy===FocusedAngles.VERSION&&d.scopeId===plan.scopeId&&d.baseVersion===plan.version&&d.curriculumRevision===Catalog.revision){
+        plan=FocusedAngles.merge(plan,d.methods);overlayStatus='loaded';
+      }else overlayStatus='none';
+    }else if(plan)overlayStatus='disabled';
+    return FocusedAbility.build(scope,plan,raw,{now:now(),overlayStatus,followupsEnabled:process.env.FOCUSED_CORRECTION_V2!=='0'});
+  }
   async function lesson(req){
     const c=await context(req),concept=c.plan.concepts.find(x=>x.id===req.body?.conceptId),state=Rules.scopeState(c.user.stats?.adaptiveLearningV1,c.scope.scopeId);
     if(!concept||!Rules.needsLesson(state,concept.id))throw fail('目前沒有需要補強的連續錯題',409);
@@ -183,11 +212,11 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
     }
     return {...await lessons.get(key),conceptId:concept.id,concept:concept.name,scopeId:c.scope.scopeId,through:Rules.row(state.concepts[concept.id]).n};
   }
-  return {prepare,validate,prompt,metadata,lesson,context};
+  return {prepare,validate,prompt,metadata,lesson,context,report};
 }
 function register(app,options){
   const api=createAdaptiveLearning(options);
-  for(const [path,work]of [['plan',async req=>{const c=await api.context(req);return {plan:c.plan};}],['lesson',req=>api.lesson(req)]])app.post('/api/adaptive-learning/'+path,async(req,res)=>{
+  for(const [path,work]of [['plan',async req=>{const c=await api.context(req);return {plan:c.plan};}],['lesson',req=>api.lesson(req)],['report',async req=>({report:await api.report(req)})]])app.post('/api/adaptive-learning/'+path,async(req,res)=>{
     res.set('Cache-Control','no-store');try{return res.json({ok:true,...await work(req)});}catch(error){return res.status(error.status||503).json({ok:false,error:error.status?error.message:'學習分析暫未完成，稍後會再嘗試'});}
   });
   return api;

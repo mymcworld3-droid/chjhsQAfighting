@@ -273,3 +273,19 @@ test('persisted focused angle overlay is offered through real prepare/validate/m
  assert.equal(legacy.decision.learningSummary,undefined);
  assert.equal(db.docs.size,2);
 });
+
+
+test('ability report only reads selected scope and never generates or saves a learning plan',async()=>{
+ const f=fixture();let writes=0;
+ const original=f.db.collection;f.db.collection=name=>{const collection=original(name);return {doc:id=>{const ref=collection.doc(id);return {...ref,set:async()=>{writes++;throw Error('report must not write');}};}};};
+ const empty=await f.api.report(f.req);
+ assert.equal(empty.available,false);assert.equal(empty.summary.answered,0);assert.equal(f.calls.length,0);
+ assert.equal(writes,0);
+ await assert.rejects(f.api.report({...f.req,body:{adaptiveScope:{...unit,detail:'未選範圍'}}}),e=>e.status===409);
+ const prepared=await fixture().api.prepare(f.req);
+ const stored={schema:1,outline:{concepts:prepared.plan.concepts.map(c=>({name:c.name,methods:c.methods.map(m=>({name:m.name,forms:m.forms}))}))}};
+ f.db.docs.set('adaptiveScopePlans/'+prepared.scope.scopeId,stored);
+ const full=await f.api.report(f.req);assert.equal(full.available,true);
+ assert.equal(full.summary.coverage,0);assert.equal(full.summary.accuracy,null);
+ assert.equal(full.summary.knownMethods,prepared.plan.facets.length);assert.equal(writes,0);assert.equal(f.calls.length,0);
+});
