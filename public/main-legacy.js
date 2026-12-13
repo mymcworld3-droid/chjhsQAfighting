@@ -4334,6 +4334,8 @@ async function fetchExtendedPracticeQuestion(practice = extendedPracticeState) {
         : getSmartDifficulty(subject);
 
     const adaptive = recoveryOrigin ? practice.quiz?.adaptive : null;
+    const choice=practice.selectedChoice;
+    const sourceEvidence=adaptive&&practice.quiz?.soloProof&&Number.isInteger(choice)&&choice>=0&&choice<4&&practice.quiz.data?.opts?.length===4 ? {proof:practice.quiz.soloProof,question:practice.quiz.data.q,options:practice.quiz.data.opts,choice}:null;
     const request = adaptive ? (window.QAAdaptiveLearning?.fetchQuiz || authenticatedMainFetch)
         : authenticatedMainFetch;
     const response = await request('/api/generate-quiz', {
@@ -4350,7 +4352,7 @@ async function fetchExtendedPracticeQuestion(practice = extendedPracticeState) {
             quizSessionId: (globalThis.__xiuxianQuizBatchSession || (globalThis.__xiuxianQuizBatchSession = (globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2) + Date.now().toString(36)))) + '-' + (currentUserData?.uid || 'guest'),
             ...recentSoloQuestionContext(),
             ...(!recoveryOrigin ? {soloExtension: true} : {}),
-            ...(recoveryOrigin ? {correctionPractice: {sourceQuestion: practice.originQuestion || recoveryOrigin}} : {}),
+            ...(recoveryOrigin ? {correctionPractice: {sourceQuestion: practice.originQuestion || recoveryOrigin,...(sourceEvidence?{sourceEvidence}:{})}} : {}),
             ...(adaptive ? {...adaptiveQuestionContext(adaptive.scope), adaptiveConceptId:adaptive.conceptId} : {})
         })
     });
@@ -4453,6 +4455,7 @@ window.startQuizExtendedPractice = async (knowledgePoint, options = {}) => {
         subject: String(currentQuiz.learningSubject || quizHelperState.subject || currentQuiz.extendedPracticeSubject || '綜合').slice(0, 40),
         knowledgePoint: point,
         originQuestion: questionOriginText(currentQuiz.data.q || quizHelperState.question || ''),
+        selectedChoice:answeredSoloQuizzes.has(currentQuiz)&&quizHelperState.selectedIndex!==quizHelperState.correctIndex ? quizHelperState.selectedIndex : null,
         recoveryOrigin:options.correction || (answeredSoloQuizzes.has(currentQuiz) && quizHelperState.selectedIndex >= 0 &&
             quizHelperState.selectedIndex !== quizHelperState.correctIndex) ? currentQuiz.data.q : (currentQuiz.recoveryOrigin || '')
     };

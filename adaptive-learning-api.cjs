@@ -8,6 +8,7 @@ const {verifyMainIdentity}=require('./raid-question-ticket.cjs');
 const Rules=require('./public/cultivation/adaptive-learning-rules.js');
 const FocusedLearning=require('./focused-learning-priority.cjs');
 const FocusedAngles=require('./focused-angle-expansion.cjs');
+const FocusedCorrection=require('./focused-correction-policy.cjs');
 const FocusedGeneration=require('./focused-generation-policy.cjs');
 const Knowledge=require('./public/cultivation/knowledge-points.js');
 const {QUESTION_FORMS}=require('./quiz-generation-tasks.cjs');
@@ -135,7 +136,9 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
   }
   async function prepare(req,body=req.body||{}){
     const c=await context(req,body);
-    const conceptId=clean(body.adaptiveConceptId,40);
+    const correctionEvidence=body===req.body&&body.correctionPractice?.sourceEvidence&&(!body.quizMode||body.quizMode==='solo')&&!body.soloExtension&&process.env.FOCUSED_CORRECTION_V2!=='0'&&process.env.FOCUSED_GENERATION_V2!=='0' ? FocusedCorrection.source(c,body.correctionPractice.sourceEvidence,{now:now()}):null;
+    if(correctionEvidence)c.plan=correctionEvidence.plan;
+    const conceptId=correctionEvidence?.facet.conceptId||clean(body.adaptiveConceptId,40);
     if(conceptId&&!c.plan.concepts.some(x=>x.id===conceptId))throw fail('訂正觀念不在目前範圍內');
     const pending=Array.isArray(body.adaptivePending)?body.adaptivePending.slice(0,10):[];
     const options={now:now(),pending,conceptId};
@@ -143,7 +146,7 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
     const focusedSubject=Knowledge.subject(c.scope.subject)||c.scope.subject;
     const useV2=body===req.body&&!conceptId&&process.env.FOCUSED_LEARNING_PRIORITY!=='0'&&FocusedGeneration.enabled({regularSolo:!body.quizMode||body.quizMode==='solo',adaptiveContext:c,correction:body.correctionPractice,extension:body.soloExtension,subject:focusedSubject});
     if(useV2&&process.env.FOCUSED_ANGLE_EXPANSION!=='0')c.plan=focusedAngles.current(c,{allowDiscovery:pending.filter(x=>x&&/^[a-f0-9]{24}$/.test(String(x.scopeId||''))&&/^f_[a-f0-9]{16}$/.test(String(x.facetId||''))).length>=3});
-    const decision=useV2?FocusedLearning.decide(c.plan,c.user.stats?.adaptiveLearningV1,{...options,subject:focusedSubject}):Rules.decide(c.plan,c.user.stats?.adaptiveLearningV1,options);
+    const decision=correctionEvidence?FocusedCorrection.decision(correctionEvidence):useV2?FocusedLearning.decide(c.plan,c.user.stats?.adaptiveLearningV1,{...options,subject:focusedSubject}):Rules.decide(c.plan,c.user.stats?.adaptiveLearningV1,options);
     // A client slot is only an ordering hint for already eligible server targets.
     // It cannot specify its own facet, curriculum or arbitrary difficulty.
     const focused=c.user.gameSettings?.sourceMode==='focused' && (!body.quizMode||body.quizMode==='solo') && !conceptId && !body.correctionPractice;
@@ -156,7 +159,7 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
         ? {...f,difficulty:'medium',forms:c.plan.facets.find(x=>x.id===f.id)?.forms||f.forms}
         : f);
     }
-    return {...c,decision,target:index=>decision.targets[(index+slot)%decision.targets.length]};
+    return {...c,decision,...(correctionEvidence?{correctionEvidence}:{}),target:index=>decision.targets[(index+slot)%decision.targets.length]};
   }
   function validate(c,data,index){const f=c.target(index);if(data.adaptive_scope_id!==c.scope.scopeId||data.adaptive_facet_id!==f.id||data.adaptive_difficulty!==f.difficulty)throw fail('題目不符合分派的範圍細觀念、考法或難度');return true;}
   function prompt(c,index){const f=c.target(index),state=Rules.scopeState(c.user.stats?.adaptiveLearningV1,c.scope.scopeId);return '\n[範圍細觀念與考法]\n'+JSON.stringify({scope:c.scope,concept:f.concept,method:f.name,role:c.decision.role,adaptive_scope_id:c.scope.scopeId,adaptive_facet_id:f.id,adaptive_difficulty:f.difficulty})+
@@ -166,6 +169,7 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
     (Rules.row(state.concepts[f.conceptId]).w>=2?'這是概念補給後的新情境練習。保持指定細觀念與考法，使用新的情境或表示方式，不能只替換舊題數字。':'')+
     (vertical(c.scope)?'最高點、水平位置、最低點與各點速率、張力各自分開。明示繩／桿／軌道及忽略阻力等適用條件。':'');}
   function metadata(c,data){const f=c.plan.facets.find(x=>x.id===data.adaptive_facet_id);if(!f||data.adaptive_scope_id!==c.scope.scopeId)throw fail('範圍考法已失效');const standard=Catalog.resolveConcept({subject:c.scope.subject,level:c.scope.level,name:f.concept});return {questionId:crypto.randomUUID(),scopeId:c.scope.scopeId,planVersion:c.plan.version,scope:selection(c.scope),subject:c.scope.subject,topic:c.scope.topic,conceptId:f.conceptId,...(standard?.status==='scope-reviewed'?{standardConceptId:standard.conceptId}:{}),facetId:f.id,concept:f.concept,method:f.name,difficulty:data.adaptive_difficulty,role:c.decision.role,policyVersion:Rules.POLICY.version,provisional:c.plan.provisional,
+    ...(c.correctionEvidence?{focusedFollowup:{kind:'correction',anchorId:c.correctionEvidence.anchorId}}:c.decision.targets.find(t=>t.id===f.id)?.focusedFollowup?{focusedFollowup:c.decision.targets.find(t=>t.id===f.id).focusedFollowup}:{}),
     outline:c.plan.concepts.map(x=>({id:x.id,name:x.name,methods:x.methods.map(m=>({id:m.id,name:m.name}))}))};}
   async function lesson(req){
     const c=await context(req),concept=c.plan.concepts.find(x=>x.id===req.body?.conceptId),state=Rules.scopeState(c.user.stats?.adaptiveLearningV1,c.scope.scopeId);
