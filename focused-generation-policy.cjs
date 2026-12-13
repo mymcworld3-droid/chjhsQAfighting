@@ -33,6 +33,7 @@ function guidance(subject,facet,role,scope,scopeId){
     JSON.stringify({scope,primaryConcept:facet.concept,learningAngle:facet.name,role,adaptive_scope_id:scopeId,adaptive_facet_id:facet.id,adaptive_difficulty:facet.difficulty})+
     '\n必須實際考查主要觀念；考法是學習方向，允許 AI 自行設計新題型和解題方式。相關觀念僅在已選範圍內且確有必要時整合。不得改考其他觀念、超綱或忽略個人排除規則。原有 adaptive 三欄須原樣回傳。'+
     (subject==='物理'?'保持指定位置、物理量及核心物理條件；創意不能換掉真正要考的物理量。':'')+
+    (facet.focusedFollowup?'這是訂正後的'+(facet.focusedFollowup.kind==='delayed'?'延後檢驗':'獨立理解檢驗')+'。生成未在近期題目出現的自足新題，實質考查相同核心學習角度，保持必要認知深度，不提供前題答案或提示，不僅換數字。':'')+
     (facet.discovered===true?'這是新探索且經範圍審查的學習角度。題目必須實質測得這個角度的理解或應用，不能只考一般主觀念；情境、題型及解法仍由 AI 自由創造。':'')+
     (role==='challenge'?'目前為挑戰需求，優先使用未見過的實質推理及遷移。':role==='reinforce'?'補強既有觀念，同時探索可能的迷思，不直接推定學生錯因。':'')+
     (facet.learningEvidence?'\n[學習證據，非診斷結論]\n'+JSON.stringify(facet.learningEvidence)+'\n若此考法尚無獨立作答證據，優先探測學生未練習的應用角度，不假定不會；若主要觀念已穩定，探索此前未見的新關聯或推理，而非換數字。考法標籤只是學習目的，可自由發現其他範圍內合理考法。避免把既有清單當成完整知識邊界。若證據不足，設計可釐清理解的題目；若近期表現不穩定，聚焦可能盲點，不虛構錯因。':'')+
@@ -42,6 +43,7 @@ function reviewGuidance(subject,facet,difficulty){
   return '[專注練習新版審查] '+SUBJECTS[subject]+'\n'+
     JSON.stringify({primaryConcept:facet?.concept,learningAngle:facet?.name,difficulty})+
     '\n考法是創作方向，不因題型或解法與示例不同而拒絕。必須真正考查主要觀念、範圍內、答案唯一及解析完整；數理中難題不得只靠直接代入或無意義計算。語文不按固定難度分級。教材來源無法確認時不得認定原文、教材內容或指定版本已核實。'+
+    (facet?.focusedFollowup?' 訂正後檢驗須實質測得相同學習角度，不能提示答案、僅換數字或降低核心推理要求。':'')+
     (facet?.discovered===true?' 新探索的學習角度須被本題實質考查，若只考一般主觀念、未測到此角度或越界，approved=false。不得因不同解題方式而拒絕。':'');
 }
 function blindCase(raw,randomInt){

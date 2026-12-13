@@ -46,7 +46,7 @@ test('metadata and supply keys separate tracks without trusting generator labels
  assert.equal(L.attach(m,'fake'),m);assert.equal(m.languageTrack,undefined);
  const s=fs.readFileSync(require.resolve('../server.js'),'utf8');
  assert.match(s,/languageSupplyKey=focusedLanguage\?/);
- assert.match(s,/minimum:\(discovered\|\|languageTrack==='lesson-outline'\)\?Math\.max\(2,minimum\):minimum/);
+ assert.match(s,/minimum:\(discovered\|\|languageTrack==='lesson-outline'\|\|focusedFollowup\)\?Math\.max\(2,minimum\):minimum/);
  assert.match(s,/languagePolicy\.reviewInstruction\(focusedLanguage,languageTrack\)/);
  assert.match(s,/bankQuestion\.adaptive=FocusedGeneration\.languagePolicy\.attach/);
  assert.match(s,/parsed\.adaptive=FocusedGeneration\.languagePolicy\.attach/);

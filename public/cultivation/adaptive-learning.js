@@ -25,7 +25,8 @@ function enqueue(uid, meta, event) {
   if (!rows.some(x => x.event.id === event.id)) rows.push({ meta: {
     scopeId: meta.scopeId, conceptId: meta.conceptId, facetId: meta.facetId,
     ...(meta.standardConceptId?{standardConceptId:meta.standardConceptId}:{}),
-    questionId: meta.questionId, role: meta.role, difficulty: meta.difficulty
+    questionId: meta.questionId, role: meta.role, difficulty: meta.difficulty,
+    ...(meta.focusedFollowup?{focusedFollowup:{kind:meta.focusedFollowup.kind,anchorId:meta.focusedFollowup.anchorId}}:{})
   }, event });
   write(uid, rows.slice(-64));
 }
@@ -56,7 +57,7 @@ async function flush(uid = getMainUser()?.uid) {
 }
 function request(scope, questions = []) {
   return { adaptiveScope: scope, adaptivePending: questions.filter(Boolean).map(q => q.adaptive).filter(Boolean)
-    .slice(0, 10).map(x => ({ scopeId: x.scopeId, conceptId: x.conceptId, facetId: x.facetId, role: x.role })) };
+    .slice(0, 10).map(x => ({ scopeId: x.scopeId, conceptId: x.conceptId, facetId: x.facetId, role: x.role,...(x.focusedFollowup?{focusedFollowup:x.focusedFollowup}:{}) })) };
 }
 async function fetchQuiz(input, init) {
   const uid = getMainUser()?.uid;

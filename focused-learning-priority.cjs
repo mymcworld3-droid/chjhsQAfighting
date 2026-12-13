@@ -43,7 +43,16 @@ function decide(plan,raw,{now=Date.now(),pending=[],conceptId='',subject=''}={})
   const early=Rules.earlyChallenge(state);
   const recovery=plan.concepts.some(c=>{const r=Rules.row(state.concepts[c.id]);return r.w>=Rules.POLICY.lessonWrongStreak&&(Rules.needsLesson(state,c.id)||r.n===r.taughtThrough)&&!active.some(x=>x.conceptId===c.id);});
   // Keep established lesson, explicit correction and early challenge contracts.
-  if(conceptId||recovery||(baseline.role==='challenge'&&early.length&&!active.some(x=>x.role==='challenge'&&early.includes(x.conceptId))))return attach(baseline);
+  if(conceptId||recovery)return attach(baseline);
+  // Prioritize a missing independent correction result or an overdue delayed
+  // check, but avoid duplicating an already queued follow-up for the same anchor.
+  const followups=plan.facets.flatMap(f=>{
+    const v=Rules.row(state.facets[f.id]).focusedFollowup;
+    if(!v||v.stage==='complete'||v.dueAt>now||active.some(x=>x.facetId===f.id&&x.focusedFollowup?.anchorId===v.anchorId&&x.focusedFollowup?.kind===v.stage))return [];
+    return [{...f,difficulty:v.difficulty,focusedFollowup:{kind:v.stage,anchorId:v.anchorId},followupDueAt:v.dueAt}];
+  }).sort((a,b)=>a.followupDueAt-b.followupDueAt||a.id.localeCompare(b.id));
+  if(followups.length){const kind=followups[0].focusedFollowup.kind,role=kind==='delayed'?'review':'reinforce';return attach({...baseline,role,requestedRole:role},followups.filter(f=>f.focusedFollowup.kind===kind));}
+  if(baseline.role==='challenge'&&early.length&&!active.some(x=>x.role==='challenge'&&early.includes(x.conceptId)))return attach(baseline);
   if(baseline.role==='diagnostic')return attach(baseline,distinctFirst(baseline.targets));
   const queued=id=>active.filter(x=>x.facetId===id).length;
   const recentIds=new Set(state.recent.slice(-2).map(x=>x.facetId));

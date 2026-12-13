@@ -912,7 +912,8 @@ async function generateQuiz(req, res) {
     const focusedV2=regularSolo&&!!adaptiveContext&&FocusedGeneration.enabled({regularSolo,adaptiveContext,correction,extension:req.body?.soloExtension,subject:focusedSubject});
     const focusedCorrection=regularSolo&&!!adaptiveContext?.correctionEvidence;
     const openFocusedGeneration=focusedV2||focusedCorrection;
-    if(focusedCorrection)correction={knowledgePoint:adaptiveContext.correctionEvidence.facet.concept,sourceQuestion:adaptiveContext.correctionEvidence.question};
+    if(focusedCorrection)correction={...correction,sourceQuestion:VisualEngine.transportText(adaptiveContext.correctionEvidence.question,1000)};
+    const focusedFollowup=focusedV2&&adaptiveContext.decision.targets.some(f=>f.focusedFollowup);
     const focusedLanguage=focusedV2&&FocusedGeneration.language(focusedSubject)&&process.env.FOCUSED_LANGUAGE_POLICY!=='0' ? FocusedGeneration.languagePolicy.describe({...adaptiveContext.scope,subject:focusedSubject},CurriculumCatalog):null;
     const languageTrack=focusedLanguage?FocusedGeneration.languagePolicy.selectTrack({scope:{...focusedLanguage,scopeId:adaptiveContext.scope.scopeId},presented:req.body?.focusedLanguagePresented,pending:req.body?.focusedLanguagePending,slot:req.body?.focusedPrefetchSlot}):'';
     const languageInstruction=focusedLanguage?FocusedGeneration.languagePolicy.instruction(focusedLanguage,languageTrack):'';
@@ -936,6 +937,7 @@ async function generateQuiz(req, res) {
             } catch (_) { /* unauthenticated legacy calls still use the original generator */ }
         }
     }
+    if(focusedFollowup)aiBankAllowed=false; // Personalized checks never enter reusable stock.
     difficulty = raidQuickSimple ? 'easy' : raidTicketMode ? raidTrustedDifficulty
         : (['easy', 'medium', 'hard'].includes(difficulty) ? difficulty : 'easy');
     const previousQuestions = (Array.isArray(avoidQuestions) ? avoidQuestions : [])
@@ -1108,7 +1110,7 @@ async function generateQuiz(req, res) {
         // before that rule was saved, including in the parallel question race.
         knowledge: adaptiveContext
           ? adaptiveContext.scope.scopeId+':'+adaptiveContext.plan.version+
-            ':exclude:'+(adaptiveContext.user?.questionScopeExclusions?.revision||'')+(focusedV2?':role:'+adaptiveContext.decision.role:'')+(languageSupplyKey?':language:'+languageSupplyKey:'')
+            ':exclude:'+(adaptiveContext.user?.questionScopeExclusions?.revision||'')+(focusedV2?':role:'+adaptiveContext.decision.role:'')+(languageSupplyKey?':language:'+languageSupplyKey:'')+(focusedFollowup?':followup:'+JSON.stringify(adaptiveContext.decision.targets.map(f=>f.focusedFollowup)):'')
           : diagnosticInfo
     });
     const focusedRisk = (raw,taskDifficulty,minimum=1) => {
@@ -1117,7 +1119,7 @@ async function generateQuiz(req, res) {
         // Stable audit across spare retries; never use model confidence or client hints to waive review.
         const auditSample=crypto.createHash('sha256').update(JSON.stringify([raw.q,raw.correct,raw.wrong])).digest().readUInt32BE(0)%10===0;
         const discovered=adaptiveContext.plan.facets.some(f=>f.discovered===true&&f.id===(raw.adaptive_facet_id||raw.adaptive?.facetId));
-        return FocusedGeneration.reviewPlan({subject:focusedSubject,difficulty:taskDifficulty,raw,scope:adaptiveContext.scope,hasVisual:VisualEngine.hasQuestion(raw),hasExclusions:scopeExclusions.length>0,exactArithmetic,auditSample,minimum:(discovered||languageTrack==='lesson-outline')?Math.max(2,minimum):minimum,strict:process.env.FOCUSED_REVIEW_STRICT==='1'});
+        return FocusedGeneration.reviewPlan({subject:focusedSubject,difficulty:taskDifficulty,raw,scope:adaptiveContext.scope,hasVisual:VisualEngine.hasQuestion(raw),hasExclusions:scopeExclusions.length>0,exactArithmetic,auditSample,minimum:(discovered||languageTrack==='lesson-outline'||focusedFollowup)?Math.max(2,minimum):minimum,strict:process.env.FOCUSED_REVIEW_STRICT==='1'});
     };
     const validateCandidate = (parsed, extraQuestions = [], extraTemplates = []) => {
         Knowledge.assertLabel(parsed, subject, targetKnowledgePointId);

@@ -32,7 +32,7 @@ test('blind review uses a shuffled option view without answer field and fails cl
 });
 test('server isolates bank/spare versions and requires review for focused v2',()=>{
  const s=fs.readFileSync(require.resolve('../server.js'),'utf8');
- assert.match(s,/openForm:focusedV2/);assert.match(s,/fastUnreviewed = focusedV2\?candidateRisk.tier===1:/);
+ assert.match(s,/openForm:openFocusedGeneration/);assert.match(s,/fastUnreviewed = focusedV2\?candidateRisk.tier===1:/);
  assert.match(s,/bankMode:FocusedGeneration.VERSION/);assert.match(s,/FocusedGeneration.assertBlind/);
 });
 
@@ -114,5 +114,5 @@ test('new learning angles are tested substantively without fixing their creative
  assert.match(P.guidance('生物',facet,'reinforce',{topic:'範圍'},'scope'),/不能只考一般主觀念/);
  assert.match(P.reviewGuidance('生物',facet,'medium'),/未測到此角度或越界，approved=false/);
  const s=fs.readFileSync(require.resolve('../server.js'),'utf8');
- assert.match(s,/minimum:\(discovered\|\|languageTrack==='lesson-outline'\)\?Math\.max\(2,minimum\):minimum/);
+ assert.match(s,/minimum:\(discovered\|\|languageTrack==='lesson-outline'\|\|focusedFollowup\)\?Math\.max\(2,minimum\):minimum/);
 });

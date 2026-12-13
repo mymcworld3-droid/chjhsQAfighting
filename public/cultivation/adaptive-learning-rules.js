@@ -9,7 +9,33 @@
   const validScope=id=>/^[a-f0-9]{24}$/.test(String(id||''));
   const validId=(id,prefix)=>new RegExp('^'+prefix+'_[a-f0-9]{16}$').test(String(id||''));
   const empty=()=>({n:0,c:0,u:0,uc:0,h:0,w:0,recent:[],lastAt:0,dueAt:0,stage:0,level:0,taughtThrough:0});
-  function row(input={}){input=input&&typeof input==='object'?input:{};const r=empty();for(const key of ['n','c','u','uc','h','w','stage','level','taughtThrough'])r[key]=count(input[key]);for(const key of ['lastAt','dueAt'])r[key]=Math.max(0,Number(input[key])||0);r.c=Math.min(r.n,r.c);r.u=Math.min(r.n,r.u);r.uc=Math.min(r.u,r.uc);r.level=Math.min(2,r.level);r.stage=Math.min(2,r.stage);r.recent=Array.isArray(input.recent)?input.recent.filter(x=>x===0||x===1).slice(-10):[];return r;}
+
+  // Operational scheduling hint only. Existing client observation authority
+  // remains unchanged; this is not a server-verified educational outcome.
+  const followId=x=>/^[A-Za-z0-9_-]{8,80}$/.test(String(x||''));
+  function followup(value){
+    if(!value||!followId(value.anchorId)||!followId(value.lastId)||
+      !['independent','delayed','complete'].includes(value.stage)||
+      !Number.isSafeInteger(value.at)||value.at<0||
+      !Number.isSafeInteger(value.dueAt)||value.dueAt<value.at)return null;
+    return {anchorId:value.anchorId,lastId:value.lastId,stage:value.stage,at:value.at,dueAt:value.dueAt,difficulty:value.difficulty==='hard'?'hard':'medium'};
+  }
+  function advanceFollowup(previous,meta,event,id,now,help){
+    const old=followup(previous),tag=meta.focusedFollowup;
+    if(!tag||!followId(tag.anchorId)||!followId(id)||id===tag.anchorId||!Number.isSafeInteger(now)||now<0)return old;
+    if(old&&(id===old.lastId||now<old.at))return old;
+    const make=(stage,dueAt)=>({anchorId:tag.anchorId,lastId:id,stage,at:now,dueAt,difficulty:meta.difficulty==='hard'?'hard':'medium'});
+    const independent=event.correct===true&&help===0;
+    if(tag.kind==='correction'){
+      if(old&&old.anchorId===tag.anchorId&&old.stage==='complete')return old;
+      return independent?make('delayed',now+3*DAY):make('independent',now);
+    }
+    if(!old||old.anchorId!==tag.anchorId)return old;
+    if(tag.kind==='independent'&&old.stage==='independent')return independent?make('delayed',now+3*DAY):make('independent',now);
+    if(tag.kind==='delayed'&&old.stage==='delayed'&&now>=old.dueAt)return independent?make('complete',now):make('independent',now);
+    return old;
+  }
+  function row(input={}){input=input&&typeof input==='object'?input:{};const r=empty();for(const key of ['n','c','u','uc','h','w','stage','level','taughtThrough'])r[key]=count(input[key]);for(const key of ['lastAt','dueAt'])r[key]=Math.max(0,Number(input[key])||0);r.c=Math.min(r.n,r.c);r.u=Math.min(r.n,r.u);r.uc=Math.min(r.u,r.uc);r.level=Math.min(2,r.level);r.stage=Math.min(2,r.stage);r.recent=Array.isArray(input.recent)?input.recent.filter(x=>x===0||x===1).slice(-10):[];const follow=followup(input.focusedFollowup);if(follow)r.focusedFollowup=follow;return r;}
   function scopeState(raw,id){const s=raw?.scopes?.[id]||{};return {answered:count(s.answered),skipped:count(s.skipped),facets:s.facets||{},concepts:s.concepts||{},seen:Array.isArray(s.seen)?s.seen.slice(-128):[],recent:Array.isArray(s.recent)?s.recent.slice(-8):[],updatedAt:Number(s.updatedAt)||0};}
   function update(input,correct,help,now,difficulty){
     const r=row(input);r.n++;r.c+=Number(correct);r.h+=Number(help>0);r.w=correct?0:r.w+1;r.lastAt=now;
@@ -39,6 +65,8 @@
     else if(typeof event.correct==='boolean'){
       const help=Math.min(3,count(event.help));s.answered++;
       s.facets[meta.facetId]=update(s.facets[meta.facetId],event.correct,help,now,meta.difficulty);
+      const nextFollowup=advanceFollowup(s.facets[meta.facetId].focusedFollowup,meta,event,id,now,help);
+      if(nextFollowup)s.facets[meta.facetId].focusedFollowup=nextFollowup;
       s.concepts[meta.conceptId]=update(s.concepts[meta.conceptId],event.correct,help,now,meta.difficulty);
       s.recent=[...s.recent,{id,facetId:meta.facetId,conceptId:meta.conceptId,role:meta.role,difficulty:meta.difficulty||'',correct:event.correct,help,at:now}].slice(-8);
     }else return raw||{version:1,scopes:{}};
