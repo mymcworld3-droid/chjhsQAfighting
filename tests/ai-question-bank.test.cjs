@@ -317,3 +317,28 @@ test('knowledge king uses a separate directory and cannot reuse old curriculum q
  assert.equal(compatible(approved(king),target),false);
  assert.equal(compatible(approved(king),king),true);
 });
+
+
+test('simultaneous focused bank reads share cold Drive IO but filter each caller independently',async()=>{
+ const t={...target,bankMode:'focused-generation-v2-phase1',forms:null};
+ let lists=0,media=0,release;
+ const gate=new Promise(r=>release=r);
+ const bank=createAIQuestionBank({env:{
+  AI_QUESTION_BANK_ENABLED:'1',AI_QUESTION_BANK_DRIVE_FOLDER_ID:'folder-test',
+  AI_QUESTION_BANK_GOOGLE_CLIENT_ID:'123456-abcdef.apps.googleusercontent.com',
+  AI_QUESTION_BANK_GOOGLE_CLIENT_SECRET:'secret-test',AI_QUESTION_BANK_GOOGLE_REFRESH_TOKEN:'refresh-test'
+ },logger:{warn(){},info(){}},fetcher:async url=>{
+   if(url.includes('oauth2.googleapis.com/token'))return {ok:true,json:async()=>({access_token:'test',expires_in:3600})};
+   if(url.includes('alt=media')){media++;return {ok:true,json:async()=>approved(t)};}
+   if(url.includes('/drive/v3/files?')){
+     const q=new URL(url).searchParams.get('q')||'';
+     if(q.includes('application/vnd.google-apps.folder'))return {ok:true,json:async()=>({files:[]})};
+     lists++;await gate;return {ok:true,json:async()=>({files:[{id:'item',name:'aiq_'+scopeCode(t)+'_one.json'}]})};
+   }
+   throw Error('unexpected mock request');
+ }});
+ const a=bank.find(t),b=bank.find(t,[question.q],(q,old)=>q===old);
+ release();const [one,two]=await Promise.all([a,b]);
+ assert.equal(one.question?.q,question.q);assert.equal(two.question,null);
+ assert.equal(lists,1);assert.equal(media,1);
+});

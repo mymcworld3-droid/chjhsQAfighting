@@ -202,6 +202,7 @@ function createAIQuestionBank({env = process.env, fetcher = fetch, now = Date.no
     else logger.warn('[AI bank] disabled: no usable Google OAuth or service-account credentials');
   }
   const buckets = new Map();
+  const focusedBucketFlights = new Map();
   const formatUpdates = new Set();
   const folders = new Map();
   const folderFlights = new Map();
@@ -345,6 +346,16 @@ function createAIQuestionBank({env = process.env, fetcher = fetch, now = Date.no
     const id = scopeCode(target);
     const cached = buckets.get(id);
     if (cached && cached.until > now()) return cached.items;
+    if(target.bankMode!=='focused-generation-v2-phase1')return loadBucket(target,id);
+    // Share cold Drive IO, never a caller's selected question or exclusion list.
+    if(focusedBucketFlights.has(id))return focusedBucketFlights.get(id);
+    if(focusedBucketFlights.size>=64)return loadBucket(target,id);
+    const flight=Promise.resolve().then(()=>loadBucket(target,id)).finally(()=>focusedBucketFlights.delete(id));
+    focusedBucketFlights.set(id,flight);
+    return flight;
+  }
+
+  async function loadBucket(target,id) {
     const prefix = 'aiq_' + id + '_';
     // Read both the organized directory and the old root so migrations do not
     // temporarily hide questions or cause duplicate uploads.
