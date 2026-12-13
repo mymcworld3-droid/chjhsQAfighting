@@ -1109,7 +1109,8 @@ async function generateQuiz(req, res) {
         const exactArithmetic=exact!==null&&FocusedIntegrity.numericAnswer(raw.correct)===exact&&[raw.correct,...raw.wrong].every(x=>FocusedIntegrity.numericAnswer(x)!==null);
         // Stable audit across spare retries; never use model confidence or client hints to waive review.
         const auditSample=crypto.createHash('sha256').update(JSON.stringify([raw.q,raw.correct,raw.wrong])).digest().readUInt32BE(0)%10===0;
-        return FocusedGeneration.reviewPlan({subject:focusedSubject,difficulty:taskDifficulty,raw,scope:adaptiveContext.scope,hasVisual:VisualEngine.hasQuestion(raw),hasExclusions:scopeExclusions.length>0,exactArithmetic,auditSample,minimum,strict:process.env.FOCUSED_REVIEW_STRICT==='1'});
+        const discovered=adaptiveContext.plan.facets.some(f=>f.discovered===true&&f.id===(raw.adaptive_facet_id||raw.adaptive?.facetId));
+        return FocusedGeneration.reviewPlan({subject:focusedSubject,difficulty:taskDifficulty,raw,scope:adaptiveContext.scope,hasVisual:VisualEngine.hasQuestion(raw),hasExclusions:scopeExclusions.length>0,exactArithmetic,auditSample,minimum:discovered?Math.max(2,minimum):minimum,strict:process.env.FOCUSED_REVIEW_STRICT==='1'});
     };
     const validateCandidate = (parsed, extraQuestions = [], extraTemplates = []) => {
         Knowledge.assertLabel(parsed, subject, targetKnowledgePointId);

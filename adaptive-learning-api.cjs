@@ -7,6 +7,7 @@ const {playerRepository}=require('./server-repositories.cjs');
 const {verifyMainIdentity}=require('./raid-question-ticket.cjs');
 const Rules=require('./public/cultivation/adaptive-learning-rules.js');
 const FocusedLearning=require('./focused-learning-priority.cjs');
+const FocusedAngles=require('./focused-angle-expansion.cjs');
 const FocusedGeneration=require('./focused-generation-policy.cjs');
 const Knowledge=require('./public/cultivation/knowledge-points.js');
 const {QUESTION_FORMS}=require('./quiz-generation-tasks.cjs');
@@ -94,6 +95,8 @@ function analysisPrompt(scope){return '你是台灣課綱習作編輯。分析�
   '\n回傳純 JSON {"concepts":[{"name":"精確細觀念名稱","methods":[{"name":"具體考法（指出已知與所求或判斷目標）","forms":["direct-application"]}]}]}。2～16 個觀念，每個 1～3 個考法，考法總數至少三個。forms 只能使用：'+JSON.stringify(QUESTION_FORMS);}
 function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=verifyMainIdentity,generate=aiRouter.generateJSON,now=Date.now,logger=console}={}){
   const cache=new Map(),pending=new Map(),lessons=new Map();
+  const focusedAngles=FocusedAngles.createExpansion({generate,now,logger,catalogRevision:Catalog.revision,
+    scopeInstruction:scope=>Catalog.scopePrompt({scope,subject:scope.subject,level:scope.level,topic:scope.topic})});
   async function planFor(db,scope){
     const registry=registryOutline(scope);
     if(registry)return {...normalizePlan(registry,scope,'registry'),provisional:false};
@@ -139,6 +142,7 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
     // Explicit body overrides belong to trusted combat/tower routes.
     const focusedSubject=Knowledge.subject(c.scope.subject)||c.scope.subject;
     const useV2=body===req.body&&!conceptId&&process.env.FOCUSED_LEARNING_PRIORITY!=='0'&&FocusedGeneration.enabled({regularSolo:!body.quizMode||body.quizMode==='solo',adaptiveContext:c,correction:body.correctionPractice,extension:body.soloExtension,subject:focusedSubject});
+    if(useV2&&process.env.FOCUSED_ANGLE_EXPANSION!=='0')c.plan=focusedAngles.current(c);
     const decision=useV2?FocusedLearning.decide(c.plan,c.user.stats?.adaptiveLearningV1,{...options,subject:focusedSubject}):Rules.decide(c.plan,c.user.stats?.adaptiveLearningV1,options);
     // A client slot is only an ordering hint for already eligible server targets.
     // It cannot specify its own facet, curriculum or arbitrary difficulty.
