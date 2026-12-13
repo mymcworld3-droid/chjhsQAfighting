@@ -38,7 +38,7 @@ function decode(uid,user,items,{verifyProof=Receipt.read,bank=catalog}={}){
         const signed=verifyProof(uid,{proof:item.proof,question:item.question,options:item.options});
         // Newly introduced fast personal-practice questions have no independent review.
         // Keep legacy receipts and reviewed questions eligible; don't import L1 into shared combat.
-        if(signed&&signed.focusedReviewLevel!==1&&!signed.recoveryOrigin&&signed.adaptive?.role!=='challenge'){
+        if(signed&&signed.focusedReviewLevel!==1&&!signed.recoveryOrigin&&!signed.adaptive?.focusedFollowup&&signed.adaptive?.role!=='challenge'){
           parsed={q:signed.q,exp:signed.explanation,correct:signed.opts[signed.answerIndex],wrong:signed.opts.filter((_,i)=>i!==signed.answerIndex),subject:signed.subject,topic:signed.topic,difficulty:signed.difficulty};
         }
       }catch(_){}

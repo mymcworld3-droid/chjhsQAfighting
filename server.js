@@ -948,6 +948,7 @@ async function generateQuiz(req, res) {
         if (item.q && !previousQuestions.includes(item.q)) previousQuestions.push(item.q);
     }
     if (correction) previousQuestions.push(cleanQuestionText(correction.sourceQuestion));
+    if(focusedCorrection)previousQuestions.push(cleanQuestionText(adaptiveContext.correctionEvidence.question));
     const scopeExclusions = [...new Set([...(adaptiveContext ? QuizScopeExclusions.activeRules(adaptiveContext.user, adaptiveContext.scope) : []),...(sparringMode?tacticalContext?.sharedExclusions||[]:[])])];
     const fingerprint = value => String(value).replace(/\s+/g, '').toLowerCase();
     let targetTopic = String(specificTopic || topic || '').trim().slice(0, 240);
@@ -1437,7 +1438,7 @@ async function generateQuiz(req, res) {
             // Fail closed: a freshly generated Gemini question must be reviewed
             // before it is sent to any game mode or signed as a raid question.
             // Legacy OpenAI-only deployments retain their existing semantics.
-            const deliveredFacet = adaptiveContext?.plan.facets.find(f=>f.id===parsed.adaptive?.facetId);
+            const deliveredFacet = focusedFollowup?adaptiveContext.decision.targets.find(f=>f.id===parsed.adaptive?.facetId):adaptiveContext?.plan.facets.find(f=>f.id===parsed.adaptive?.facetId);
             const tacticalArchiveTarget = useReferences ? bankTargetFor(deliveredFacet, deliveredDifficulty) : bankTarget;
             // Only ordinary learning-mode one-step questions may use fast, unreviewed delivery.
             // Exclusions, visual evidence, corrections and extensions retain independent review.

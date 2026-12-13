@@ -3053,7 +3053,7 @@ window.QASoloQuestionQueue = Object.freeze({
     sparringBuffer() {
         syncSoloQuestionCache();
         if(currentUserData?.gameSettings?.sourceMode==='adaptive')return [];
-        return soloQuestionCache.getQueue().filter(q=>!q.recoveryOrigin&&!q.extendedPractice&&q.adaptive?.role!=='challenge')
+        return soloQuestionCache.getQueue().filter(q=>!q.recoveryOrigin&&!q.extendedPractice&&!q.adaptive?.focusedFollowup&&q.adaptive?.role!=='challenge')
           .map(q=>q.bankQuestionId?{bankQuestionId:q.bankQuestionId}:q.soloProof?{proof:q.soloProof,question:q.data.q,options:q.data.opts}:null)
           .filter(Boolean).slice(0,10);
     },

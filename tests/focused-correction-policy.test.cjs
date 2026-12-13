@@ -1,0 +1,55 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const R=require('../public/cultivation/adaptive-learning-rules.js'),P=require('../focused-learning-priority.cjs'),C=require('../focused-correction-policy.cjs'),Receipt=require('../solo-question-receipt.cjs');
+const scopeId='a'.repeat(24),conceptId='c_'+'1'.repeat(16),facetId='f_'+'1'.repeat(16),anchorId='original_123';
+const facet={id:facetId,conceptId,concept:'觀念',name:'適用條件與推理',forms:['comparison']};
+const plan={scopeId,version:'v1',concepts:[{id:conceptId,name:'觀念',methods:[facet]}],facets:[facet]};
+const base={scopeId,conceptId,facetId,questionId:anchorId,difficulty:'hard',planVersion:'v1',method:facet.name,role:'diagnostic'};
+const key=Buffer.from('fixture-only-correction-key'),now=Date.now();
+const original={q:'原題：何者符合條件？',correct:'甲',wrong:['乙','丙','丁'],exp:'依條件，甲正確。',subject:'數學',adaptive:base};
+const input={proof:Receipt.issue('u1',original,{},key),question:original.q,options:['丙','甲','乙','丁'],choice:2};
+const ctx={uid:'u1',scope:{scopeId},plan};
+const verified=(c,x)=>C.source(c,x,{read:(uid,data)=>Receipt.read(uid,data,key),now:Date.now()+1000});
+test('signed original binds exact facet and uses selected wrong option only as a hypothesis',()=>{
+ const e=verified(ctx,input);
+ assert.equal(e.anchorId,anchorId);assert.equal(e.selected,'乙');assert.equal(e.correct,'甲');
+ assert.equal(C.decision(e).targets[0].id,facetId);assert.equal(C.decision(e).targets[0].difficulty,'hard');
+ assert.match(C.prompt(e),/單次選擇不能證明學生真正錯因/);assert.match(C.prompt(e),/簽章只證明來源/);
+ assert.throws(()=>verified({...ctx,uid:'u2'},input));
+ assert.throws(()=>verified(ctx,{...input,question:'modified'}));
+ assert.throws(()=>verified(ctx,{...input,choice:1}));
+ assert.throws(()=>verified({...ctx,scope:{scopeId:'b'.repeat(24)}},input));
+ assert.throws(()=>verified({...ctx,plan:{...plan,version:'v2'}},input));
+});
+const day=86400000,record=(raw,kind,id,at,correct=true,help=0,anchor=anchorId)=>R.record(raw,{...base,questionId:id,focusedFollowup:{kind,anchorId:anchor}},{correct,help,at});
+const state=raw=>R.row(R.scopeState(raw,scopeId).facets[facetId]).focusedFollowup;
+test('assisted correction is not independent success; an independent new item starts delayed check',()=>{
+ let raw=record(null,'correction','correction_1',100,true,1);
+ assert.equal(state(raw).stage,'independent');
+ assert.equal(P.decide(plan,raw,{now:101}).targets[0].focusedFollowup.kind,'independent');
+ raw=record(raw,'independent','independent_1',200);
+ assert.equal(state(raw).stage,'delayed');assert.equal(state(raw).dueAt,200+3*day);
+ assert.equal(P.decide(plan,raw,{now:201}).targets[0].focusedFollowup,undefined);
+ assert.equal(P.decide(plan,raw,{now:200+3*day}).targets[0].focusedFollowup.kind,'delayed');
+ assert.equal(P.decide(plan,raw,{now:200+3*day,followupsEnabled:false}).targets[0].focusedFollowup,undefined);
+});
+test('early, duplicate, unrelated, assisted and wrong followups do not mark delayed retention complete',()=>{
+ let raw=record(null,'correction','correction_1',100);
+ const due=state(raw).dueAt;
+ raw=record(raw,'delayed','early_123',due-1);assert.equal(state(raw).stage,'delayed');
+ raw=record(raw,'delayed','unrelated_123',due,true,0,'different_anchor');assert.equal(state(raw).stage,'delayed');
+ raw=record(raw,'delayed','early_123',due);assert.equal(state(raw).stage,'delayed');
+ raw=record(raw,'delayed','helped_123',due+1,true,1);assert.equal(state(raw).stage,'independent');
+ raw=record(raw,'independent','wrong_123',due+2,false);assert.equal(state(raw).stage,'independent');
+ raw=record(raw,'independent','new_correct_123',due+3);assert.equal(state(raw).stage,'delayed');
+ raw=record(raw,'delayed','late_correct_123',state(raw).dueAt);assert.equal(state(raw).stage,'complete');
+ assert.equal(P.decide(plan,raw,{now:state(raw).dueAt}).targets[0].focusedFollowup,undefined);
+});
+test('pending matching followup prevents duplicate scheduling; ordinary observations preserve state',()=>{
+ let raw=record(null,'correction','correction_1',100);const before=state(raw);
+ raw=R.record(raw,{...base,questionId:'ordinary_123'},{correct:true,at:101});
+ assert.deepEqual(state(raw),before);
+ const pending=[{scopeId,conceptId,facetId,role:'review',focusedFollowup:{kind:'delayed',anchorId}}];
+ assert.equal(P.decide(plan,raw,{now:before.dueAt,pending}).targets[0].focusedFollowup,undefined);
+ assert.equal(P.decide(plan,raw,{now:before.dueAt}).role,'review');
+});

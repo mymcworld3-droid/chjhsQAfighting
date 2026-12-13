@@ -27,7 +27,7 @@ function distinctFirst(ordered){
   for(const f of ordered){if(seen.has(f.conceptId))rest.push(f);else{first.push(f);seen.add(f.conceptId);}}
   return [...first,...rest];
 }
-function decide(plan,raw,{now=Date.now(),pending=[],conceptId='',subject=''}={}){
+function decide(plan,raw,{now=Date.now(),pending=[],conceptId='',subject='',followupsEnabled=true}={}){
   const state=Rules.scopeState(raw,plan.scopeId);
   // Pending is a scheduling hint only; never evidence of a correct answer.
   const active=pending.filter(x=>x&&x.scopeId===plan.scopeId&&plan.facets.some(f=>f.id===x.facetId&&f.conceptId===x.conceptId)).slice(0,10);
@@ -46,7 +46,7 @@ function decide(plan,raw,{now=Date.now(),pending=[],conceptId='',subject=''}={})
   if(conceptId||recovery)return attach(baseline);
   // Prioritize a missing independent correction result or an overdue delayed
   // check, but avoid duplicating an already queued follow-up for the same anchor.
-  const followups=plan.facets.flatMap(f=>{
+  const followups=(followupsEnabled?plan.facets:[]).flatMap(f=>{
     const v=Rules.row(state.facets[f.id]).focusedFollowup;
     if(!v||v.stage==='complete'||v.dueAt>now||active.some(x=>x.facetId===f.id&&x.focusedFollowup?.anchorId===v.anchorId&&x.focusedFollowup?.kind===v.stage))return [];
     return [{...f,difficulty:v.difficulty,focusedFollowup:{kind:v.stage,anchorId:v.anchorId},followupDueAt:v.dueAt}];
