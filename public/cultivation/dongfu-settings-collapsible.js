@@ -61,6 +61,7 @@
     entry.body.hidden = !!collapsed;
     entry.card.classList.toggle('is-collapsed', !!collapsed);
     entry.button.setAttribute('aria-expanded', String(!collapsed));
+    if(key==='analysis'&&!collapsed)window.dispatchEvent(new CustomEvent('dongfu:analysis-open'));
     return true;
   }
 
@@ -169,7 +170,7 @@
     [...analysisPanel.children].forEach((child) => analysisBody.appendChild(child));
     analysisPanel.appendChild(analysisBody);
     registerCard('analysis', analysisPanel, analysisBody, {
-      icon: 'fa-chart-simple', title: '能力分析圖譜', summary: '近期答題正確率與科目能力', className: 'dongfu-analysis-card'
+      icon: 'fa-chart-simple', title: '學習能力分析', summary: '觀念涵蓋、補強方向與訂正追蹤', className: 'dongfu-analysis-card'
     });
 
     resetSections();

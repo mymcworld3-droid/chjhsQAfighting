@@ -6977,6 +6977,7 @@ window.renderKnowledgeGraph = (targetSubject = null) => {
         return window.QAAbilityGraph.render({
             targetSubject,
             map: currentUserData?.stats?.knowledgePointMapV1 || {},
+            settings: currentUserData?.gameSettings || {},
             onPercentile: window.updatePercentileDisplay
         });
     }

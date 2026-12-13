@@ -10,7 +10,7 @@ const mainSource = readFileSync(join(root, 'public/main.js'), 'utf8');
 test('Dongfu settings are split into three collapsible one-line sections without changing field ids', () => {
   assert.match(moduleSource, /title: '個人資料'/);
   assert.match(moduleSource, /title: '範圍設定'/);
-  assert.match(moduleSource, /title: '能力分析圖譜'/);
+  assert.match(moduleSource, /title: '學習能力分析'/);
   assert.match(moduleSource, /getElementById\('set-source-mode'\)/);
   assert.match(moduleSource, /querySelector\?\.\('#set-display-name'\)/);
   assert.match(moduleSource, /querySelector\?\.\('#knowledgeChart'\)/);

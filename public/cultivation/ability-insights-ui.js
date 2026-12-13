@@ -25,13 +25,131 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
     return !!$('knowledgeChart') && $('page-settings')?.classList.contains('active-page') &&
       !document.querySelector('.dongfu-analysis-card.is-collapsed');
   }
+
+  // The existing analysis card is now a scope-first learning report.
+  let analysisMode='focused', selectedUnitKey='', reportUid='', focusedCache=null, focusedFlight=null, focusEpoch=0, latestSettings={};
+  const statuses={unpracticed:'未練習','assisted-only':'尚無獨立證據',insufficient:'證據仍不足',unstable:'表現不穩定',stable:'目前表現穩定'};
+  const stageText={independent:'待獨立檢驗',delayed:'待延後檢驗',complete:'本次檢驗完成'};
+  const roleText={diagnostic:'建立學習證據',reinforce:'觀念探索與補強',review:'複習檢驗',challenge:'進階挑戰'};
+  const dateText=n=>Number.isFinite(n)&&n>0?new Date(n).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'—';
+  const meter=(value,label)=>value==null?'<div class="focus-meter is-unknown" aria-label="尚無獨立證據"></div>':
+    '<div class="focus-meter" role="meter" aria-label="'+escape(label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.max(0,Math.min(100,value))+'"><span style="width:'+Math.max(0,Math.min(100,value))+'%"></span></div>';
+  const metric=(label,value,detail)=>'<div class="focus-stat"><small>'+escape(label)+'</small><strong>'+escape(value)+'</strong><span>'+escape(detail)+'</span></div>';
+  const countText=x=>x.independent?x.correct+'/'+x.independent+' 題無提示答對':x.attempts?'尚無無提示紀錄':'尚未練習';
+  function settingsUnits(){
+    const rows=Array.isArray(latestSettings.focusedUnits)?latestSettings.focusedUnits:[];
+    const unique=new Map();
+    for(const unit of rows){if(!unit||typeof unit.path!=='string'||!unit.path)continue;const key=JSON.stringify(unit);if(!unique.has(key))unique.set(key,unit);}
+    return [...unique].map(([key,unit])=>({key,unit,label:(unit.path.split('/')[0]||'')+' · '+(unit.detail||unit.path.split('/').at(-1))+(unit.sub_topics?.length?'（'+unit.sub_topics.length+' 個細項）':'')}));
+  }
+  function initNewLayout(canvas){
+    if($('focus-analysis-root'))return;
+    const controls=$('chart-controls'),root=$('ability-insights-panel'),frame=canvas.parentElement;
+    if(!controls||!root||!frame)return;
+    const historical=document.createElement('section');historical.id='focus-analysis-history';historical.hidden=true;
+    const node=document.createElement('section');node.id='focus-analysis-root';node.className='focus-analysis';
+    node.innerHTML='<div class="focus-intro"><span>LEARNING INSIGHTS</span><h3>學習能力分析</h3><p>知道自己練了什麼、還需要補強什麼，再決定下一步。</p></div>'+
+      '<nav class="focus-tabs" aria-label="學習分析面向"><button type="button" data-focus-mode="focused" aria-pressed="true">專注研修</button><button type="button" data-focus-mode="history" aria-pressed="false">歷史總覽</button></nav>'+
+      '<section id="focus-analysis-current"><div id="focus-scope-tools" class="focus-scope-tools"><label for="focus-scope-select">學習範圍</label><div><select id="focus-scope-select" aria-label="選擇學習範圍"></select><button id="focus-analysis-refresh" type="button" aria-label="更新學習分析">更新</button></div></div><div id="focus-analysis-content" aria-live="polite"></div></section>';
+    controls.before(node);
+    node.after(historical);
+    const desc=controls.parentElement?.querySelector('[data-i18n="analysis_desc"]');
+    for(const old of [desc,$('percentile-display'),controls,$('ability-chart-views'),frame,root])if(old)historical.append(old);
+    node.querySelectorAll('[data-focus-mode]').forEach(btn=>btn.addEventListener('click',()=>{
+      analysisMode=btn.dataset.focusMode;
+      updateMode();
+      window.renderKnowledgeGraph?.(currentSubject);
+    }));
+    $('focus-scope-select').addEventListener('change',()=>{
+      const selected=settingsUnits()[Number($('focus-scope-select').value)];
+      selectedUnitKey=selected?.key||'';focusedCache=null;cancelFocused();void loadFocused();
+    });
+    $('focus-analysis-refresh').addEventListener('click',()=>{focusedCache=null;cancelFocused();void loadFocused();});
+    updateMode();
+  }
+  function updateMode(){
+    const focused=analysisMode==='focused';
+    $('focus-analysis-root')?.querySelectorAll('[data-focus-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.focusMode===analysisMode)));
+    if($('focus-analysis-current'))$('focus-analysis-current').hidden=!focused;
+    if($('focus-analysis-history'))$('focus-analysis-history').hidden=focused;
+    if(focused&&chart){chart.destroy();chart=null;}
+  }
+  function cancelFocused(){
+    focusEpoch++;focusedFlight?.controller.abort();focusedFlight=null;
+  }
+  function clearFocused(uid=''){
+    cancelFocused();focusedCache=null;reportUid=uid;selectedUnitKey='';analysisMode='focused';latestSettings={};
+    const select=$('focus-scope-select');if(select)select.replaceChildren();
+    const box=$('focus-analysis-content');if(box)box.replaceChildren();
+    updateMode();
+  }
+  function setFocusMessage(message,action=''){
+    const content=$('focus-analysis-content');if(!content)return;
+    content.replaceChildren();
+    const p=document.createElement('p');p.className='focus-empty';p.textContent=message;content.append(p);
+    if(action){const button=document.createElement('button');button.type='button';button.className='focus-primary';button.textContent=action==='scope'?'設定學習範圍':'重新載入';button.onclick=()=>action==='scope'?window.openCurriculumStudio?.():(focusedCache=null,void loadFocused());content.append(button);}
+  }
+  function showFocusedReport(report){
+    const content=$('focus-analysis-content');if(!content)return;
+    if(!report.available){setFocusMessage(report.summary?.answered?'這個範圍已有作答紀錄，但目前沒有可核對的觀念計畫，暫時無法計算涵蓋率。回到專注練習後再查看。':'尚未建立這個範圍的觀念計畫。先開始專注練習，分析會隨作答累積。');return;}
+    const s=report.summary,c=report.counters,rec=report.recommendation,follow=report.followups;
+    const groups=[['stable','表現穩定'],['unstable','需要補強'],['insufficient','證據不足'],['assisted-only','只有提示紀錄'],['unpracticed','尚未練習']];
+    const stats=metric('觀念穩定',s.stableConcepts+' / '+s.knownConcepts,'依目前練習證據')+
+      metric('考法涵蓋',s.observedMethods+' / '+s.knownMethods,(s.coverage??'—')+'% 已知考法有無提示作答')+
+      metric('無提示正確率',percent(s.accuracy),s.independent?s.correct+' / '+s.independent+' 題':'尚無無提示紀錄')+
+      metric('範圍答題',s.answered,'跳過 '+s.skipped+' 題');
+    const due=follow.filter(f=>f.due&&f.stage!=='complete').length,waiting=follow.filter(f=>f.stage!=='complete'&&!f.due).length,done=follow.filter(f=>f.stage==='complete').length;
+    const methodMarkup=m=>'<div class="focus-method"><div><b>'+escape(m.name)+'</b>'+(m.discovered?'<span class="focus-tag">新探索</span>':'')+'</div><small>'+escape(statuses[m.status]||'證據仍不足')+' · '+escape(countText(m))+(m.reviewDue?' · 到期複習':'')+'</small>'+meter(m.accuracy,m.name)+'</div>';
+    const conceptMarkup=x=>'<details class="focus-concept"><summary><div><b>'+escape(x.name)+'</b><small>'+escape(statuses[x.status]||'證據仍不足')+' · 考法 '+x.observedMethods+'/'+x.knownMethods+'</small></div><span>'+percent(x.accuracy)+'</span></summary>'+meter(x.accuracy,x.name)+'<small class="focus-concept-note">'+escape(countText(x))+'</small><div>'+x.methods.map(methodMarkup).join('')+'</div></details>';
+    const ordered=report.concepts.slice().sort((a,b)=>Number(b.status==='unstable')-Number(a.status==='unstable')||a.observedMethods/a.knownMethods-b.observedMethods/b.knownMethods);
+    content.innerHTML='<div class="focus-scope-caption">'+escape(report.scope.level+' · '+report.scope.topic)+'</div><div class="focus-stats">'+stats+'</div>'+
+      '<section class="focus-section focus-next"><div class="focus-section-heading"><h4>下一步研修</h4><span>'+escape(rec?(roleText[rec.role]||'持續練習'):'尚無建議')+'</span></div>'+
+      (rec?'<h5>'+escape(rec.concept)+'</h5><p>'+escape(rec.name)+'</p><small>依目前紀錄估計；實際投放仍會考量待答題與最新作答。</small>':'<p>完成幾題後再查看學習方向。</p>')+
+      '<div class="focus-actions"><button class="focus-primary" type="button" data-focus-practice>繼續專注練習</button><button type="button" data-focus-settings>調整範圍</button></div></section>'+
+      '<section class="focus-section"><div class="focus-section-heading"><h4>學習證據分布</h4><span>'+s.knownMethods+' 個已知考法</span></div><div class="focus-distribution" aria-label="學習證據分布">'+groups.map(([key,label])=>'<div><span class="focus-dot state-'+key+'"></span><span>'+label+'</span><b>'+c[key]+'</b></div>').join('')+'</div><div class="focus-stacked">'+groups.map(([key,label])=>'<span class="state-'+key+'" title="'+label+' '+c[key]+'" style="width:'+(s.knownMethods?100*c[key]/s.knownMethods:0)+'%"></span>').join('')+'</div><small>未練習不是弱點；涵蓋率只代表目前已辨識的考法。</small></section>'+
+      '<section class="focus-section"><div class="focus-section-heading"><h4>訂正與後續檢驗</h4><span>'+follow.length+' 項目前追蹤</span></div><div class="focus-follow-counts">'+metric('待進行',due,'已到期')+metric('等待中',waiting,'尚未到期')+metric('本次完成',done,'非永久掌握')+'</div>'+
+      (follow.length?'<div class="focus-follow-list">'+follow.map(x=>'<div><b>'+escape(x.concept+' · '+x.name)+'</b><small>'+escape(stageText[x.stage]||'待檢驗')+(x.stage==='complete'?'':x.due?' · 已到期':' · '+dateText(x.dueAt))+'</small></div>').join('')+'</div>':'<p class="focus-muted">尚無新版訂正追蹤。完成訂正題後才會開始檢驗。</p>')+
+      '<small>使用提示不算獨立通過；延後檢驗須再次進入同一範圍。'+(report.followupsEnabled?'':' 目前檢驗排程已停用。')+'</small></section>'+
+      '<section class="focus-section"><div class="focus-section-heading"><h4>觀念與考法</h4><span>點開查看詳細證據</span></div><div class="focus-concepts">'+ordered.map(conceptMarkup).join('')+'</div></section>'+
+      '<details class="focus-method-note"><summary>資料依據與限制</summary><p>依現有學習觀察紀錄計算；無提示是系統未觀察到提示，不保證完全獨立。不是正式考試成績，也不代表已驗證學習成效。穩定判斷需至少三次無提示作答、正確率達 75%、近期無連錯及近期無提示紀錄為正確。</p><p>新增考法 '+s.discovered+' 項；未能對應目前計畫的歷史考法 '+s.unmatched+' 項，未納入已知涵蓋率。'+(report.provisional?' 現有計畫為初步範圍分析。':'')+' 最後作答：'+dateText(s.lastAt)+'。</p></details>';
+    const practice=content.querySelector('[data-focus-practice]');
+    practice.disabled=latestSettings.sourceMode!=='focused'||typeof window.startQuizFlow!=='function';
+    practice.addEventListener('click',()=>void window.startQuizFlow?.());
+    content.querySelector('[data-focus-settings]')?.addEventListener('click',()=>window.openCurriculumStudio?.());
+    if(practice.disabled)practice.textContent='請先啟用專注練習';
+  }
+  async function loadFocused(){
+    const uid=getMainUser()?.uid||'',select=$('focus-scope-select'),tools=$('focus-scope-tools');
+    if(!canShow()||analysisMode!=='focused'||!select||!tools)return;
+    const units=settingsUnits();
+    tools.hidden=!units.length;
+    if(!uid||!units.length){setFocusMessage(uid?'尚未選擇專注練習範圍。先設定要研修的課程，再查看精細學習分析。':'請登入後查看學習紀錄。',uid?'scope':'');return;}
+    let i=units.findIndex(x=>x.key===selectedUnitKey);if(i<0)i=0;
+    const selected=units[i];selectedUnitKey=selected.key;
+    select.replaceChildren(...units.map((x,j)=>{const opt=document.createElement('option');opt.value=String(j);opt.textContent=x.label;return opt;}));select.value=String(i);
+    const key=uid+'\n'+selected.key;
+    if(focusedCache?.key===key&&Date.now()-focusedCache.at<60000){showFocusedReport(focusedCache.report);return;}
+    if(focusedFlight?.key===key)return;
+    cancelFocused();const epoch=focusEpoch,controller=new AbortController();focusedFlight={key,controller};
+    $('focus-analysis-refresh').disabled=true;setFocusMessage('正在讀取既有學習紀錄…');
+    try{
+      const res=await authenticatedMainFetch('/api/adaptive-learning/report',{method:'POST',body:JSON.stringify({adaptiveScope:selected.unit}),signal:controller.signal});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok||!data.ok||data.report?.version!=='focused-ability-report-v1')throw Error('學習分析暫時無法讀取');
+      if(epoch!==focusEpoch||uid!==getMainUser()?.uid||selectedUnitKey!==selected.key)return;
+      focusedCache={key,at:Date.now(),report:data.report};
+      if(canShow()&&analysisMode==='focused')showFocusedReport(data.report);
+    }catch(e){if(epoch===focusEpoch&&uid===getMainUser()?.uid&&canShow()&&analysisMode==='focused')setFocusMessage('暫時無法讀取此範圍，原有學習紀錄不受影響。','retry');}
+    finally{if(epoch===focusEpoch){focusedFlight=null;const btn=$('focus-analysis-refresh');if(btn)btn.disabled=false;}}
+  }
+
   function mount() {
     const canvas = $('knowledgeChart');
     if (!canvas) return null;
     if (!$('ability-insights-style')) {
       const link = document.createElement('link');
       link.id = 'ability-insights-style'; link.rel = 'stylesheet';
-      link.href = '/styles/ability-insights.css'; document.head.appendChild(link);
+      link.href = '/styles/ability-insights.css?v=focused-report-v1'; document.head.appendChild(link);
     }
     const frame = canvas.parentElement;
     frame?.classList.add('ai-ability-chart-frame');
@@ -83,6 +201,7 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
       canvas.closest('.relative')?.after(root);
       $('ai-ability-request')?.addEventListener('click', () => void askCoach());
     }
+    initNewLayout(canvas);
     return canvas;
   }
   function showSummary(report, trend) {
@@ -365,14 +484,20 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
           'AI 建議僅供學習參考，不會修改能力分數或獎勵。';
       replyBox.append(footer);
     } catch (error) {
+      if(uid!==getMainUser()?.uid||subject!==currentSubject)return;
       replyBox.textContent = (error?.message || 'AI 暫時不可用') +
         '。仍可依上方「下一步修煉目標」進行練習。';
     } finally { aiBusy = false; if (btn) { btn.disabled = false; btn.textContent = '重新生成補強計畫'; } }
   }
-  function render({ map = {}, targetSubject = null, onPercentile } = {}) {
+  function render({ map = {}, targetSubject = null, onPercentile, settings = {} } = {}) {
     const ctx = mount(); if (!ctx) return;
     currentSubject = globalThis.QAKnowledgePoints.subject(targetSubject) || null;
     const uid = getMainUser()?.uid || '';
+    if(uid!==reportUid)clearFocused(uid);
+    latestSettings=settings;
+    updateMode();
+    if(analysisMode==='focused'){void loadFocused();return;}
+    if(!canShow())return;
     if (uid !== historyUid) {
       history = []; historyUid = uid; historyFetchedAt = 0; historyError = '';
       if ($('ai-ability-response')) $('ai-ability-response').replaceChildren();
@@ -397,9 +522,9 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
     const button = $('ai-ability-request');
     if (button) button.disabled = aiBusy || !report.topics.some(x => x.total > 0 && (!currentSubject || x.subject === currentSubject));
     const serial = ++renderEpoch;
-    if (canShow() && uid && !historyFetchedAt) {
+    if (canShow() && uid && (!historyFetchedAt||Date.now()-historyFetchedAt>=ms)) {
       void loadRecent(uid).then(() => {
-        if (serial === renderEpoch && uid === getMainUser()?.uid && canShow()) {
+        if (serial === renderEpoch && uid === getMainUser()?.uid && canShow() && analysisMode==='history') {
           const updated = Core.recentTrend(history, currentSubject); latestTrend = updated;
           showSummary(latestReport, updated); showSkills(history);
           if (currentView !== 'knowledge') drawChart(latestReport);
@@ -409,10 +534,6 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
   }
   // Existing main-legacy entry point will delegate to the richer module after loading.
   window.QAAbilityGraph = { render };
-  document.addEventListener('click', event => {
-    if (event.target.closest?.('.dongfu-analysis-card .dongfu-collapse-head')) {
-      requestAnimationFrame(() => { if (canShow()) window.renderKnowledgeGraph?.(currentSubject); });
-    }
-  });
-  window.addEventListener('xiuxian:user-ready', () => { historyUid = ''; historyFetchedAt = 0; history = []; });
+  window.addEventListener('dongfu:analysis-open',()=>requestAnimationFrame(()=>{if(canShow())window.renderKnowledgeGraph?.(currentSubject);}));
+  window.addEventListener('xiuxian:user-ready', () => { clearFocused();historyUid = ''; historyFetchedAt = 0; history = [];latestReport=null; $('ai-ability-response')?.replaceChildren(); });
 })();
