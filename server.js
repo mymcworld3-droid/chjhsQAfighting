@@ -1273,8 +1273,20 @@ async function generateQuiz(req, res) {
                 };
                 // Independent requests do not depend on each other's outputs.
                 // Both must pass; any rejection remains a hard rejection.
-                if(risk?.tier===3){const [verdict]=await Promise.all([completeCheck(),blindCheck()]);return verdict;}
-                return completeCheck();
+                const execute=async()=>{
+                    if(risk?.tier===3){const [verdict]=await Promise.all([completeCheck(),blindCheck()]);return verdict;}
+                    return completeCheck();
+                };
+                if(!focusedV2||process.env.FOCUSED_REVIEW_CACHE==='0')return execute();
+                // Never reuse approval after changing question, scope, policy or review strength.
+                const reviewKey=crypto.createHash('sha256').update(JSON.stringify([
+                    FocusedGeneration.VERSION,FocusedGeneration.REVIEW_VERSION,adaptiveContext.uid,
+                    adaptiveContext.scope.scopeId,adaptiveContext.plan.version,CurriculumCatalog.revision,
+                    scopeExclusions,risk.tier,sourceModel,reviewOptions.thinkingLevel,reviewPrompt
+                ])).digest('hex');
+                const reused=await FocusedGeneration.reviewCache.run(reviewKey,execute);
+                console.log('[Focused review cache]',JSON.stringify({subject:focusedSubject,tier:risk.tier,status:reused.status}));
+                return reused.verdict;
             };
             const verifyAndArchive = async (raw, target) => {
                 if (!target) return;

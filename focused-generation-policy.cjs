@@ -87,4 +87,32 @@ function expandedAnswerRules(rules){
   return rules.replace('解析應含必要依據，以 2–4 個短句呈現，通常 60–120 個中文字，必要時最多 180 字（不含公式）。','解析長度由必要推理決定，不限固定字數。')
     .replace('計算題只留「公式或關鍵關係 → 代入計算 → 結論」；觀念題只留判斷依據與結論。','計算與觀念題須完整說明必要推理、條件與依據，不省略關鍵步驟。');
 }
-module.exports={VERSION,REVIEW_VERSION,SUBJECTS,enabled,depth,validForm,guidance,reviewGuidance,language,highRisk,blindCase,assertBlind,reviewPlan,expandedAnswerRules};
+// Process-local, bounded, positive-only review cache. Key binds all review inputs.
+function createReviewCache({ttlMs=600000,maxEntries=512,maxPending=64,now=Date.now}={}){
+  const approved=new Map(),pending=new Map();
+  const copy=v=>({...v,validIndices:[0]});
+  async function run(key,check){
+    if(!/^[a-f0-9]{64}$/.test(key))throw Error('Invalid focused review cache key');
+    const hit=approved.get(key);
+    if(hit&&hit.until>now()){approved.delete(key);approved.set(key,hit);return {verdict:copy(hit.verdict),status:'hit'};}
+    approved.delete(key);
+    if(pending.has(key))return {verdict:copy(await pending.get(key)),status:'joined'};
+    const work=async()=>{
+      const v=await check();
+      if(v?.approved!==true||!Array.isArray(v.validIndices)||v.validIndices.length!==1||v.validIndices[0]!==0||v.excluded===true)
+        throw Object.assign(Error('審查結果未確認唯一正解'),{code:'quiz-review-rejected'});
+      return {approved:true,validIndices:[0],excluded:v.excluded===false?false:undefined,reason:String(v.reason||'').slice(0,1000)};
+    };
+    if(pending.size>=maxPending)return {verdict:await work(),status:'bypass'};
+    const flight=Promise.resolve().then(work).then(verdict=>{
+      approved.set(key,{verdict,until:now()+ttlMs});
+      while(approved.size>maxEntries)approved.delete(approved.keys().next().value);
+      return verdict;
+    }).finally(()=>pending.delete(key));
+    pending.set(key,flight);
+    return {verdict:copy(await flight),status:'miss'};
+  }
+  return {run,size:()=>approved.size,pending:()=>pending.size};
+}
+const reviewCache=createReviewCache();
+module.exports={VERSION,REVIEW_VERSION,SUBJECTS,enabled,depth,validForm,guidance,reviewGuidance,language,highRisk,blindCase,assertBlind,reviewPlan,expandedAnswerRules,createReviewCache,reviewCache};

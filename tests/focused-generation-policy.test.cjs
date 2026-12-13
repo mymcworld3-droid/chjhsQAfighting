@@ -71,3 +71,39 @@ test('risk route keeps L1 out of durable approved bank and waits for both L3 che
  assert.match(s,/Promise\.all\(\[completeCheck\(\),blindCheck\(\)\]\)/);
  assert.match(s,/hasExclusions:scopeExclusions.length>0/);
 });
+
+
+test('review cache coalesces exact requests, expires positive results and never remembers rejection',async()=>{
+ let now=0,calls=0,resolve;const key='a'.repeat(64),other='b'.repeat(64);
+ const cache=P.createReviewCache({ttlMs:100,maxEntries:1,maxPending:2,now:()=>now});
+ const verdict={approved:true,validIndices:[0],excluded:false,reason:'獨立確認'};
+ const first=cache.run(key,()=>{calls++;return new Promise(r=>resolve=r);});
+ const joined=cache.run(key,()=>{calls++;throw Error('duplicate execution');});
+ await Promise.resolve();assert.equal(calls,1);resolve(verdict);
+ assert.equal((await first).status,'miss');assert.equal((await joined).status,'joined');
+ const hit=await cache.run(key,()=>{throw Error('must reuse');});assert.equal(hit.status,'hit');
+ hit.verdict.validIndices.push(1);assert.deepEqual((await cache.run(key,()=>{})).verdict.validIndices,[0]);
+ now=100;assert.equal((await cache.run(key,async()=>{calls++;return verdict;})).status,'miss');
+ assert.equal(calls,2);
+ await assert.rejects(cache.run(other,async()=>({approved:false,validIndices:[0]})));
+ assert.equal(cache.pending(),0);assert.equal(cache.size(),1);
+ await assert.rejects(cache.run(other,async()=>{throw Error('timeout');}));
+ assert.equal((await cache.run(other,async()=>verdict)).status,'miss');
+ assert.equal(cache.size(),1);
+ assert.equal((await cache.run(key,async()=>verdict)).status,'miss');
+});
+test('review cache is bounded even when independent checks are in flight',async()=>{
+ const cache=P.createReviewCache({maxPending:1,maxEntries:1});
+ const verdict={approved:true,validIndices:[0],reason:'ok'};
+ let finish;const first=cache.run('a'.repeat(64),()=>new Promise(r=>finish=r));
+ const second=await cache.run('b'.repeat(64),async()=>verdict);
+ assert.equal(second.status,'bypass');assert.equal(cache.pending(),1);
+ finish(verdict);await first;assert.equal(cache.pending(),0);assert.equal(cache.size(),1);
+});
+test('cache includes exact review input, scope, policy and tier',()=>{
+ const s=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ assert.match(s,/adaptiveContext\.scope\.scopeId,adaptiveContext\.plan\.version,CurriculumCatalog\.revision/);
+ assert.match(s,/scopeExclusions,risk\.tier,sourceModel,reviewOptions\.thinkingLevel,reviewPrompt/);
+ assert.match(s,/FocusedGeneration\.reviewCache\.run\(reviewKey,execute\)/);
+ assert.match(s,/FOCUSED_REVIEW_CACHE==='0'/);
+});
