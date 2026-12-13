@@ -58,6 +58,7 @@ function verdict(raw,items){
 }
 function createExpansion({generate,now=Date.now,logger=console,catalogRevision='',scopeInstruction=()=>'',readTtl=READ_TTL,cooldown=DAY}={}){
   const cache=new Map(),flights=new Map(),activity=[];
+  const retryAt=new Map();
   const remember=(key,rows,lastAttemptAt)=>{cache.delete(key);cache.set(key,{rows,lastAttemptAt,until:now()+readTtl});while(cache.size>128)cache.delete(cache.keys().next().value);};
   function unpack(snap,plan){
     const data=snap.exists?snap.data():null;
@@ -65,15 +66,17 @@ function createExpansion({generate,now=Date.now,logger=console,catalogRevision='
       return {rows:[],lastAttemptAt:0,lease:''};
     return {rows:sanitize(plan,data.methods),lastAttemptAt:Math.max(0,Number(data.lastAttemptAt)||0),lease:String(data.lease||'')};
   }
-  async function refresh(c,key){
+  async function refresh(c,key,allowDiscovery){
     const {db,scope,plan}=c,raw=c.user.stats?.adaptiveLearningV1;
     const ref=db.collection('adaptiveScopePlans').doc(key);
     const loaded=unpack(await ref.get(),plan);
     remember(key,loaded.rows,loaded.lastAttemptAt);
-    if(!readyForMore(plan,loaded.rows,raw)||(loaded.lastAttemptAt&&now()-loaded.lastAttemptAt<cooldown))return;
+    if(!allowDiscovery||!readyForMore(plan,loaded.rows,raw)||(loaded.lastAttemptAt&&now()-loaded.lastAttemptAt<cooldown))return;
     const recent=activity.filter(t=>now()-t<3600000);
     activity.splice(0,activity.length,...recent);
     if(activity.length>=6)return;
+    // Reserve this process's budget before yielding to a database transaction.
+    activity.push(now());
     // Cross-instance lease, acquired before any model calls. A failed attempt
     // remains throttled; don't create a retry storm. No user identity/evidence is persisted.
     const lease=crypto.randomUUID(),at=now();
@@ -85,7 +88,7 @@ function createExpansion({generate,now=Date.now,logger=console,catalogRevision='
       tx.set(ref,payload(latest.rows,at,lease));return latest.rows;
     });
     if(!reserved)return;
-    activity.push(at);remember(key,reserved,at);
+    remember(key,reserved,at);
     const current=merge(plan,reserved),boundary=scopeInstruction(scope);
     const context=JSON.stringify({scope,existing:outline(current)});
     const drafted=await generate([
@@ -111,14 +114,19 @@ function createExpansion({generate,now=Date.now,logger=console,catalogRevision='
     });
     if(saved)remember(key,saved,at);
   }
-  function current(c){
+  function current(c,{allowDiscovery=false}={}){
     const {db,plan}=c,raw=c.user.stats?.adaptiveLearningV1;
     if(!db?.runTransaction||!eligible(plan,raw))return plan;
     const key=keyFor(plan,catalogRevision),hit=cache.get(key);
     // Never await Drive/DB/model work in the first-question path. Read once
     // per TTL and only after actual practice; the original plan stays usable.
-    if((!hit||hit.until<=now())&&!flights.has(key)&&flights.size<2){
-      const work=Promise.resolve().then(()=>refresh(c,key)).catch(error=>{
+    const needsRead=!hit||hit.until<=now();
+    const mayDiscover=allowDiscovery&&(!hit||readyForMore(plan,hit.rows,raw)&&(!hit.lastAttemptAt||now()-hit.lastAttemptAt>=cooldown));
+    if((needsRead||mayDiscover)&&!flights.has(key)&&flights.size<2&&now()>=(retryAt.get(key)||0)){
+      // A low-stock read can be upgraded later as soon as stock is ready,
+      // without waiting for the entire read TTL. Failed reservations are bounded.
+      retryAt.set(key,now()+60000);while(retryAt.size>128)retryAt.delete(retryAt.keys().next().value);
+      const work=Promise.resolve().then(()=>refresh(c,key,allowDiscovery)).catch(error=>{
         if(!cache.has(key))remember(key,[],now());
         else {const last=cache.get(key);remember(key,last.rows,last.lastAttemptAt);}
         logger.warn('[Focused angle expansion] unavailable',String(error?.code||'error').slice(0,80));

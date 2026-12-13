@@ -142,7 +142,7 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
     // Explicit body overrides belong to trusted combat/tower routes.
     const focusedSubject=Knowledge.subject(c.scope.subject)||c.scope.subject;
     const useV2=body===req.body&&!conceptId&&process.env.FOCUSED_LEARNING_PRIORITY!=='0'&&FocusedGeneration.enabled({regularSolo:!body.quizMode||body.quizMode==='solo',adaptiveContext:c,correction:body.correctionPractice,extension:body.soloExtension,subject:focusedSubject});
-    if(useV2&&process.env.FOCUSED_ANGLE_EXPANSION!=='0')c.plan=focusedAngles.current(c);
+    if(useV2&&process.env.FOCUSED_ANGLE_EXPANSION!=='0')c.plan=focusedAngles.current(c,{allowDiscovery:pending.filter(x=>x&&/^[a-f0-9]{24}$/.test(String(x.scopeId||''))&&/^f_[a-f0-9]{16}$/.test(String(x.facetId||''))).length>=3});
     const decision=useV2?FocusedLearning.decide(c.plan,c.user.stats?.adaptiveLearningV1,{...options,subject:focusedSubject}):Rules.decide(c.plan,c.user.stats?.adaptiveLearningV1,options);
     // A client slot is only an ordering hint for already eligible server targets.
     // It cannot specify its own facet, curriculum or arbitrary difficulty.
