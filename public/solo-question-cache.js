@@ -59,12 +59,29 @@ function compactMeta(item) {
   };
 }
 
+
+// Local presentation accounting is a scheduling hint, never a mastery record.
+// A resumed active question is counted once, not once per render.
+const languageTracks=['lesson-outline','application'];
+function languageObservation(item){
+  const m=item?.adaptive;
+  if(!item?.soloProof||item?.recoveryOrigin||item?.extendedPractice||
+    item?.sourceMode!=='focused'||m?.subject!=='英文'||m.languagePolicyVersion!=='focused-language-outline-v1'||
+    !languageTracks.includes(m.languageTrack)||!/^[a-f0-9]{24}$/.test(String(m.scopeId||''))||
+    !/^[A-Za-z0-9_-]{8,80}$/.test(String(m.questionId||'')))return null;
+  return {id:m.questionId,scopeId:m.scopeId,track:m.languageTrack};
+}
+function validLanguageObservation(x){
+  return x&&/^[A-Za-z0-9_-]{8,80}$/.test(String(x.id||''))&&/^[a-f0-9]{24}$/.test(String(x.scopeId||''))&&languageTracks.includes(x.track);
+}
+
 export function createSoloQuestionCache(storage) {
   let uid = '';
   let scope = '';
   let active = null;
   let queue = [];
   let history = [];
+  let languagePresented = [];
   let persistent = true;
 
   function validQuestion(item) {
@@ -100,7 +117,7 @@ export function createSoloQuestionCache(storage) {
     if (!uid || !scope) return;
     try {
       storage?.setItem(SOLO_QUESTION_CACHE_KEY, JSON.stringify({
-        version: 2, uid, scope, active, queue, history: history.slice(-HISTORY_LIMIT)
+        version: 2, uid, scope, active, queue, history: history.slice(-HISTORY_LIMIT), languagePresented:languagePresented.slice(-HISTORY_LIMIT)
       }));
       persistent = !!storage;
     } catch (_) {
@@ -117,6 +134,7 @@ export function createSoloQuestionCache(storage) {
       active = null;
       queue = [];
       history = [];
+      languagePresented = [];
       return false;
     }
     if (uid === identity && scope === range) return true;
@@ -130,16 +148,27 @@ export function createSoloQuestionCache(storage) {
       history = stored.version === 2 && Array.isArray(stored.history)
         ? stored.history.filter(validHistory).slice(-HISTORY_LIMIT)
         : [];
+      languagePresented=Array.isArray(stored.languagePresented)?stored.languagePresented.filter(validLanguageObservation).slice(-HISTORY_LIMIT):[];
     } else {
       // 只保存目前作用中的帳號／範圍，切換範圍時不沿用舊範圍歷史。
       active = null;
       queue = [];
       history = [];
+      languagePresented = [];
     }
     save();
     return true;
   }
 
+  function markLanguagePresented(item){
+    if(!uid||!scope||active!==item)return false;
+    const observation=languageObservation(item);
+    if(!observation||languagePresented.some(x=>x.scopeId===observation.scopeId&&x.id===observation.id))return false;
+    languagePresented=[...languagePresented,observation].slice(-HISTORY_LIMIT);save();return true;
+  }
+  function languageContext(){
+    return {focusedLanguagePresented:languagePresented.map(x=>({...x})),focusedLanguagePending:[active,...queue].map(languageObservation).filter(Boolean).slice(0,10)};
+  }
   function getActive() { return active; }
   function getQueue() { return queue.slice(); }
   function getHistory() { return history.slice(); }
@@ -243,7 +272,7 @@ export function createSoloQuestionCache(storage) {
   }
 
   return {
-    activate, getActive, getQueue, getHistory, pendingCount, isPersistent,
+    activate, getActive, getQueue, getHistory, markLanguagePresented, languageContext, pendingCount, isPersistent,
     isCurrent, isDuplicate, append, takeNext, setActive, persistActive, remember, consumeActive, discardUnverified, discardLegacyDiagnostics
   };
 }
