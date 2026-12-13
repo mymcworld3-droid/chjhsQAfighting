@@ -228,3 +228,46 @@ test('focused evidence scheduling uses saved scope and leaves explicit shared pr
  assert(correction.decision.targets.every(t=>t.conceptId===first.target(0).conceptId));
  assert.equal(f.calls.length,1,'no extra AI calls for learning priorities');
 });
+
+
+test('persisted focused angle overlay is offered through real prepare/validate/metadata without changing shared combat plans',async()=>{
+ const A=require('../focused-angle-expansion.cjs'),Catalog=require('../curriculum-catalog.cjs');
+ const custom={path:'生物/高中二年級/自訂/生物',detail:'細胞分裂',sub_topics:['染色體數量','DNA含量']};
+ const profile={educationLevel:'高中二年級'},selected=Api.scopeFor(custom,profile);
+ const basePlan=Api.normalizePlan(Api.customOutline(selected),selected,'rules');
+ const parent=basePlan.concepts[0],name='以不同時期比較染色體與DNA變化',id=A.facetId(parent.id,name);
+ let raw=null;
+ // Independent, unassisted observations on existing methods.
+ for(let i=0;i<12;i++){
+   const facet=basePlan.facets[i%basePlan.facets.length];
+   raw=Rules.record(raw,{scopeId:basePlan.scopeId,conceptId:facet.conceptId,facetId:facet.id,questionId:'angle_fixture_'+i,difficulty:'medium',role:'reinforce'},{correct:true,help:0,at:1000+i});
+ }
+ const db=database({profile,gameSettings:{sourceMode:'focused',focusedUnits:[custom]},stats:{adaptiveLearningV1:raw}});
+ db.runTransaction=async()=>{throw Error('a cached overlay read must not write');};
+ db.docs.set('adaptiveScopePlans/'+A.keyFor(basePlan,Catalog.revision),{
+   schema:2,policy:A.VERSION,scopeId:basePlan.scopeId,baseVersion:basePlan.version,curriculumRevision:Catalog.revision,
+   methods:[{id,conceptId:parent.id,name}],lastAttemptAt:2000,lease:'fixture'
+ });
+ const api=Api.createAdaptiveLearning({resolve:()=>({db}),verify:async()=> 'u1',generate:async()=>{throw Error('must not wait for model');},now:()=>2000,logger:{warn(){}}});
+ const req={uid:'u1',body:{adaptiveScope:custom}};
+ const initial=await api.prepare(req);
+ assert.equal(initial.plan.facets.length,basePlan.facets.length);
+ await new Promise(resolve=>setImmediate(resolve));
+ const expanded=await api.prepare(req);
+ assert.equal(expanded.plan.version,basePlan.version);
+ assert.equal(expanded.plan.facets.length,basePlan.facets.length+1);
+ assert.equal(expanded.plan.facets.at(-1).id,id);
+ const index=expanded.decision.targets.findIndex(f=>f.id===id);
+ assert(index>=0,'new learning angle participates in the scheduler');
+ const target=expanded.target(index);
+ const data={adaptive_scope_id:expanded.scope.scopeId,adaptive_facet_id:target.id,adaptive_difficulty:target.difficulty};
+ assert.equal(api.validate(expanded,data,index),true);
+ const metadata=api.metadata(expanded,data);
+ assert.equal(metadata.facetId,id);assert.equal(metadata.conceptId,parent.id);
+ assert(metadata.outline.some(c=>c.methods.some(m=>m.id===id)));
+ const legacy=await api.prepare({...req,body:{...req.body,quizMode:'tactical'}},{adaptiveScope:custom});
+ assert.equal(legacy.plan.facets.length,basePlan.facets.length);
+ assert.equal(legacy.plan.version,basePlan.version);
+ assert.equal(legacy.decision.learningSummary,undefined);
+ assert.equal(db.docs.size,2);
+});

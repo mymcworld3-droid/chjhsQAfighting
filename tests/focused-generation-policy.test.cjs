@@ -107,3 +107,12 @@ test('cache includes exact review input, scope, policy and tier',()=>{
  assert.match(s,/FocusedGeneration\.reviewCache\.run\(reviewKey,execute\)/);
  assert.match(s,/FOCUSED_REVIEW_CACHE==='0'/);
 });
+
+
+test('new learning angles are tested substantively without fixing their creative form',()=>{
+ const facet={id:'f_test',concept:'主要觀念',name:'新應用角度',difficulty:'medium',discovered:true};
+ assert.match(P.guidance('生物',facet,'reinforce',{topic:'範圍'},'scope'),/不能只考一般主觀念/);
+ assert.match(P.reviewGuidance('生物',facet,'medium'),/未測到此角度或越界，approved=false/);
+ const s=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ assert.match(s,/minimum:discovered\?Math\.max\(2,minimum\):minimum/);
+});
