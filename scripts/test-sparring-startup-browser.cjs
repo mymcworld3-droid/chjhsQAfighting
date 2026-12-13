@@ -17,7 +17,7 @@ async function main(){
       const context=await browser.newContext({viewport});contexts.push(context);
       const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
       page.on('websocket',ws=>ws.on('framesent',packet=>{try{const p=JSON.parse(packet.payload);if(p.type==='request')messages.push(p.method);}catch(_){}}));
-      const scope=JSON.stringify({mode:'focused',source:'',units:[{path:'數學/國中一年級/整數',detail:'',topics:[]}],level:'國中一年級',weakSubjects:'',exclusionRevision:'',language:'zh-TW',readingVersion});
+      const scope=JSON.stringify({mode:'focused',focusedGenerationVersion:'focused-generation-v2-phase1',source:'',units:[{path:'數學/國中一年級/整數',detail:'',topics:[]}],level:'國中一年級',weakSubjects:'',exclusionRevision:'',language:'zh-TW',readingVersion});
       await page.addInitScript(({uid,scope,entry})=>{
         if(location.pathname==='/app.html')localStorage.setItem('xiuxian:solo-unanswered:v1',JSON.stringify({version:2,uid,scope,active:null,queue:[entry],history:[]}));
       },{uid,scope,entry:soloBufferEntry(uid)});

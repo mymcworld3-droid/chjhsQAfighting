@@ -409,3 +409,18 @@ test('comprehensive cold stock releases one easy warmup, then refills in waves o
   assert.equal(cache.pendingCount(),10);assert.equal(calls.length,10);assert.equal(maxInFlight,3);
   assert(calls.slice(1).every(x=>!x.warmup));
 });
+
+
+test('focused refill reduces concurrency above six ready questions without shrinking the queue',async()=>{
+ const {createSoloQuestionCache}=cacheAPI(),cache=createSoloQuestionCache(createMemoryStorage());
+ cache.activate('player','range');
+ for(let i=0;i<7;i++)assert(cache.append(makeQuiz('已備題'+String.fromCharCode(65+i))));
+ let inFlight=0,max=0,serial=0;
+ const sandbox={auth:{currentUser:{uid:'player'}},currentUserData:{stats:{},gameSettings:{sourceMode:'focused',focusedUnits:[]}},
+   window:{},soloQuestionCache:cache,adaptiveSoloUnits:new Map(),syncSoloQuestionCache:()=> 'range',soloQuestionScope:()=> 'range',soloDraws:new WeakMap(),console,
+   fetchOneQuestion:async()=>{const id=serial++;inFlight++;max=Math.max(max,inFlight);await new Promise(r=>setImmediate(r));inFlight--;return makeQuiz('新增題'+String.fromCharCode(65+id));}};
+ vm.createContext(sandbox);
+ vm.runInContext('let isFetchingBuffer=false, bufferNextQuestionPromise=null, bufferFillPromise=null;let quizBuffer=[], soloCacheRevision=1;const BUFFER_SIZE=5;'+legacy.slice(legacy.indexOf('function pendingSoloChallenge('),legacy.indexOf('window.QASoloQuestionQueue ='))+';globalThis.flow={fillBuffer};',sandbox);
+ await sandbox.flow.fillBuffer();
+ assert.equal(cache.pendingCount(),10);assert.equal(serial,3);assert.equal(max,2);
+});

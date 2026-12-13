@@ -2958,7 +2958,10 @@ async function fillBuffer({ firstReady = false } = {}) {
                 const target = needsChallenge() ? challenge : null;
                 const cold = aiStudy && !target && soloQuestionCache.pendingCount() === 0;
                 // Prioritize the first question; subsequent independent slots can run concurrently.
-                const width = aiStudy && !cold && !target ? Math.min(3,bufferSize-soloQuestionCache.pendingCount()) : 1;
+                const stock=soloQuestionCache.pendingCount();
+                // Preserve first-ready and low-stock speed, limit bursts when stock is ample.
+                const focusedWidth=currentUserData?.gameSettings?.sourceMode==='focused'&&stock>=6?2:3;
+                const width = aiStudy && !cold && !target ? Math.min(focusedWidth,bufferSize-stock) : 1;
                 let added = 0, challengeMiss = false;
                 await Promise.all(Array.from({length:width},(_,slot)=>(async()=>{
                     try {
