@@ -118,4 +118,4 @@ function createReviewCache({ttlMs=600000,maxEntries=512,maxPending=64,now=Date.n
   return {run,size:()=>approved.size,pending:()=>pending.size};
 }
 const reviewCache=createReviewCache();
-module.exports={VERSION,REVIEW_VERSION,SUBJECTS,enabled,depth,validForm,guidance,reviewGuidance,language,highRisk,blindCase,assertBlind,reviewPlan,expandedAnswerRules,createReviewCache,reviewCache};
+module.exports={languagePolicy:require('./focused-language-policy.cjs'),VERSION,REVIEW_VERSION,SUBJECTS,enabled,depth,validForm,guidance,reviewGuidance,language,highRisk,blindCase,assertBlind,reviewPlan,expandedAnswerRules,createReviewCache,reviewCache};

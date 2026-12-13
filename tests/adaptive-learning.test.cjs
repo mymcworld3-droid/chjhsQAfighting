@@ -240,7 +240,7 @@ test('persisted focused angle overlay is offered through real prepare/validate/m
  // Independent, unassisted observations on existing methods.
  for(let i=0;i<12;i++){
    const facet=basePlan.facets[i%basePlan.facets.length];
-   raw=Rules.record(raw,{scopeId:basePlan.scopeId,conceptId:facet.conceptId,facetId:facet.id,questionId:'angle_fixture_'+i,difficulty:'medium',role:'reinforce'},{correct:true,help:0,at:1000+i});
+   raw=Rules.record(raw,{scopeId:basePlan.scopeId,conceptId:facet.conceptId,facetId:facet.id,questionId:'angle_fixture_'+i,difficulty:'medium',role:i===11?'challenge':'reinforce'},{correct:true,help:0,at:1000+i});
  }
  const db=database({profile,gameSettings:{sourceMode:'focused',focusedUnits:[custom]},stats:{adaptiveLearningV1:raw}});
  db.runTransaction=async()=>{throw Error('a cached overlay read must not write');};
@@ -257,6 +257,8 @@ test('persisted focused angle overlay is offered through real prepare/validate/m
  assert.equal(expanded.plan.version,basePlan.version);
  assert.equal(expanded.plan.facets.length,basePlan.facets.length+1);
  assert.equal(expanded.plan.facets.at(-1).id,id);
+ // The final recorded answer was a challenge, so the early-challenge
+ // override has been satisfied; verify the new angle in the normal schedule.
  const index=expanded.decision.targets.findIndex(f=>f.id===id);
  assert(index>=0,'new learning angle participates in the scheduler');
  const target=expanded.target(index);

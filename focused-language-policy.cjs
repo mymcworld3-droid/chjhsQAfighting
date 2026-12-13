@@ -1,0 +1,68 @@
+'use strict';
+// Existing catalogue entries are scope guidance, NOT verified full textbook text.
+const VERSION='focused-language-outline-v1';
+const TRACKS=['lesson-outline','application'];
+const scopeId=s=>/^[a-f0-9]{24}$/.test(String(s||''));
+const validId=s=>/^[a-zA-Z0-9_-]{8,80}$/.test(String(s||''));
+function describe(scope,Catalog){
+  if(!['國文','國語','英文'].includes(scope?.subject))return null;
+  const subject=scope.subject==='國語'?'國文':scope.subject;
+  if(!scope.curriculum)return {subject,basis:'scope-only',lesson:'',selected:[],balanced:false};
+  const book=Catalog.validateScope(scope,scope.subject,scope.level);
+  if(!book)return {subject,basis:'scope-only',lesson:'',selected:[],balanced:false};
+  const selected=scope.sub_topics||[];
+  const matches=book.units.filter(u=>selected.every(s=>u.details.includes(s)));
+  const exact=matches.filter(u=>u.unit===scope.topic||u.unit===scope.detail);
+  const unit=exact.length===1?exact[0]:matches.length===1?matches[0]:null;
+  if(!unit)return {subject,basis:'scope-only',lesson:'',selected:[],balanced:false};
+  // Do not impose a lesson quota on grammar-only or generic review selections.
+  const lessonLike=/^(?:L\s*\d+|Lesson\s+\d+|Unit\s+\d+|第[一二三四五六七八九十\d]+課|課文[:：])/i.test(unit.unit)||
+    selected.some(s=>/^(?:課文[:：]|L\d+\s|Lesson\s+\d+)/i.test(s));
+  const hasLessonPoint=selected.some(s=>/(課文|主題|字彙|單字|片語|搭配|語境)/.test(s));
+  return {subject,basis:'catalog-outline',bookId:book.bookId,edition:book.edition,lesson:unit.unit,
+    selected:selected.map(name=>{const c=unit.concepts?.find(x=>x.name===name);return {name,allowed:(c?.allowedContent||[]).slice(0,8),excluded:(c?.excludedContent||[]).slice(0,8)};}),
+    balanced:subject==='英文'&&lessonLike&&hasLessonPoint};
+}
+function normalize(items,id,limit){
+  if(!scopeId(id))return [];
+  const out=[],seen=new Set();
+  for(const x of (Array.isArray(items)?items:[]).slice(-80).reverse()){
+    if(x?.scopeId!==id||!validId(x.id)||!TRACKS.includes(x.track)||seen.has(x.id))continue;
+    seen.add(x.id);out.unshift({id:x.id,track:x.track});if(out.length>=limit)break;
+  }
+  return out;
+}
+function selectTrack({scope,presented,pending,slot=0,enabled=true}={}){
+  if(!enabled||!scope?.balanced)return '';
+  const past=normalize(presented,scope.scopeId,20),seen=new Set(past.map(x=>x.id));
+  const waiting=normalize(pending,scope.scopeId,10).filter(x=>!seen.has(x.id));
+  let lesson=0,application=0;
+  for(const x of [...past,...waiting]){if(x.track==='lesson-outline')lesson++;else application++;}
+  // Slots are bounded scheduling hints; concurrent requests with the same
+  // snapshot reserve alternating intentions, without claiming an exact quota.
+  const offset=Number.isInteger(slot)&&slot>=0&&slot<3?slot:0;
+  let choice='';
+  for(let i=0;i<=offset;i++){
+    choice=lesson<=application?'lesson-outline':'application';
+    if(choice==='lesson-outline')lesson++;else application++;
+  }
+  return choice;
+}
+function instruction(context,track=''){
+  if(!context)return '';
+  const base=['[指定語文教材依據]',JSON.stringify(context),
+    '以上僅為已選範圍與既有教材索引資料，不是完整課文、正式單字表、片語表、指定文法表或原始注釋。只使用已明示的資料，不可假造教材原句、情節、字詞出處或版本事實。使用自編材料時須清楚標示，不得冒充課文。不可因缺資料擴張學生所選細項。'];
+  if(context.subject==='國文')base.push('若有指定課文，題目須實質連結已列的課名、文體、主題、字詞或觀念，不得僅用無關自編閱讀取代。若索引沒有可確認原文，不能問須靠未提供原文才能作答的問題；使用自足原創例句或相關主題，清楚說明依據。');
+  if(track==='lesson-outline')base.push('本題為課程索引相關練習：正解須實質考查上述已明示的課程主題、字彙搭配、片語或句型考點；不能只在題幹貼課名、加入不相關主題背景或宣稱未核實的教材詞表。仍保留指定主要觀念與選定範圍。');
+  if(track==='application')base.push('本題為範圍內語言遷移練習：以新的自然語境、詞義辨析、文法或應用測驗指定學習目的，不依賴未提供課文原文或指定詞表；不是超出選定細項的自由出題。');
+  return '\n'+base.join('\n');
+}
+function reviewInstruction(context,track){
+  if(!context)return '';
+  return instruction(context,track)+'\n獨立審核：核對實際考查內容，而非只看課名或模型聲稱的相關性；未提供的教材原文、原始單字表、作者觀點、指定句型不得被視為已確認。如果依賴這類未提供資料、偏離已選細項、只貼課名或題意不自足，approved=false。';
+}
+function attach(meta,track){
+  if(!meta||!TRACKS.includes(track))return meta;
+  return {...meta,languageTrack:track,languagePolicyVersion:VERSION};
+}
+module.exports={VERSION,TRACKS,describe,normalize,selectTrack,instruction,reviewInstruction,attach};

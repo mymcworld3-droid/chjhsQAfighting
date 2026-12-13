@@ -910,6 +910,9 @@ async function generateQuiz(req, res) {
     // Tactics consume the same independently approved, durable AI bank as solo.
     const focusedSubject=regularSolo&&adaptiveContext?(Knowledge.subject(subject)||subject):subject;
     const focusedV2=regularSolo&&!!adaptiveContext&&FocusedGeneration.enabled({regularSolo,adaptiveContext,correction,extension:req.body?.soloExtension,subject:focusedSubject});
+    const focusedLanguage=focusedV2&&FocusedGeneration.language(focusedSubject)&&process.env.FOCUSED_LANGUAGE_POLICY!=='0' ? FocusedGeneration.languagePolicy.describe({...adaptiveContext.scope,subject:focusedSubject},CurriculumCatalog):null;
+    const languageTrack=focusedLanguage?FocusedGeneration.languagePolicy.selectTrack({scope:{...focusedLanguage,scopeId:adaptiveContext.scope.scopeId},presented:req.body?.focusedLanguagePresented,pending:req.body?.focusedLanguagePending,slot:req.body?.focusedPrefetchSlot}):'';
+    const languageInstruction=focusedLanguage?FocusedGeneration.languagePolicy.instruction(focusedLanguage,languageTrack):'';
     // PvE/PvP question answers remain server-only and are shuffled per battle.
     let aiBankAllowed = aiQuestionBank.enabled && (tacticalMode || dungeonMode || tacticalBankFill);
     // The server has already intersected competitive scopes; a player's
@@ -1101,7 +1104,7 @@ async function generateQuiz(req, res) {
         // before that rule was saved, including in the parallel question race.
         knowledge: adaptiveContext
           ? adaptiveContext.scope.scopeId+':'+adaptiveContext.plan.version+
-            ':exclude:'+(adaptiveContext.user?.questionScopeExclusions?.revision||'')+(focusedV2?':role:'+adaptiveContext.decision.role:'')
+            ':exclude:'+(adaptiveContext.user?.questionScopeExclusions?.revision||'')+(focusedV2?':role:'+adaptiveContext.decision.role:'')+(languageTrack?':language:'+FocusedGeneration.languagePolicy.VERSION+':'+languageTrack:'')
           : diagnosticInfo
     });
     const focusedRisk = (raw,taskDifficulty,minimum=1) => {
@@ -1110,7 +1113,7 @@ async function generateQuiz(req, res) {
         // Stable audit across spare retries; never use model confidence or client hints to waive review.
         const auditSample=crypto.createHash('sha256').update(JSON.stringify([raw.q,raw.correct,raw.wrong])).digest().readUInt32BE(0)%10===0;
         const discovered=adaptiveContext.plan.facets.some(f=>f.discovered===true&&f.id===(raw.adaptive_facet_id||raw.adaptive?.facetId));
-        return FocusedGeneration.reviewPlan({subject:focusedSubject,difficulty:taskDifficulty,raw,scope:adaptiveContext.scope,hasVisual:VisualEngine.hasQuestion(raw),hasExclusions:scopeExclusions.length>0,exactArithmetic,auditSample,minimum:discovered?Math.max(2,minimum):minimum,strict:process.env.FOCUSED_REVIEW_STRICT==='1'});
+        return FocusedGeneration.reviewPlan({subject:focusedSubject,difficulty:taskDifficulty,raw,scope:adaptiveContext.scope,hasVisual:VisualEngine.hasQuestion(raw),hasExclusions:scopeExclusions.length>0,exactArithmetic,auditSample,minimum:discovered?Math.max(2,minimum):languageTrack==='lesson-outline'?Math.max(2,minimum):minimum,strict:process.env.FOCUSED_REVIEW_STRICT==='1'});
     };
     const validateCandidate = (parsed, extraQuestions = [], extraTemplates = []) => {
         Knowledge.assertLabel(parsed, subject, targetKnowledgePointId);
@@ -1172,7 +1175,7 @@ async function generateQuiz(req, res) {
                     knowledgePointId: targetKnowledgePointId, generationTaskId:task.id,
                     retryIssue: lastGenerationIssue, randomSeed
                 }) : generationPrompt(task.form, task.id,{difficulty:taskDifficulty,quality:taskQuality,adaptiveFields}) + retryCorrection;
-                return taskPlan.prompt(base, index)+(studyFast ? '\n'+topicDescription+'\n'+diagnosticInfo : '')+(useReferences?referencePrompt(referencesFor(facet)):'')+curriculumInstruction+(adaptiveContext?(focusedV2?FocusedGeneration.guidance(focusedSubject,facet,adaptiveContext.decision.role,adaptiveContext.scope,adaptiveContext.scope.scopeId):adaptiveLearning.prompt(adaptiveContext,index)):'')+exclusionInstruction+
+                return taskPlan.prompt(base, index)+(studyFast ? '\n'+topicDescription+'\n'+diagnosticInfo : '')+(useReferences?referencePrompt(referencesFor(facet)):'')+curriculumInstruction+(adaptiveContext?(focusedV2?FocusedGeneration.guidance(focusedSubject,facet,adaptiveContext.decision.role,adaptiveContext.scope,adaptiveContext.scope.scopeId):adaptiveLearning.prompt(adaptiveContext,index)):'') +languageInstruction+exclusionInstruction+
                     (meditationMode?'\n'+MeditationLiteracy.prompt(meditationContext):'')+
                     (correctionScope?'\n'+correctionScope:'');
             };
@@ -1183,7 +1186,7 @@ async function generateQuiz(req, res) {
             const bankFacet = adaptiveContext?.target(0);
             const bankTargetFor = (facet, taskDifficulty) => aiBankAllowed ? {
                 subject, level, topic:targetTopic, difficulty:taskDifficulty || facet?.difficulty || difficulty,
-                ...(knowledgeKing?{bankMode:'knowledge-king-v1'}:focusedV2?{bankMode:FocusedGeneration.VERSION}:{}),
+                ...(knowledgeKing?{bankMode:'knowledge-king-v1'}:focusedV2?{bankMode:FocusedGeneration.VERSION+(languageTrack?':'+FocusedGeneration.languagePolicy.VERSION+':'+languageTrack:'')}:{}),
                 facetId:facet?.id || '',role:adaptiveContext?.decision.role || '',
                 planVersion:adaptiveContext?.plan.version || '',
                 forms:focusedV2?null:facet?.forms || null,
@@ -1219,6 +1222,7 @@ async function generateQuiz(req, res) {
                     '即使很接近也不能放行未確認的題目。不可把模型自評信心當作事實證據。',
                     curriculumInstruction,
                     ...(focusedV2?[FocusedGeneration.reviewGuidance(focusedSubject,facet,raw.adaptive?.difficulty||target?.difficulty||difficulty),'已確認學習範圍（僅供比對）：'+JSON.stringify(adaptiveContext.scope)]:[]),
+                    ...(focusedLanguage?[FocusedGeneration.languagePolicy.reviewInstruction(focusedLanguage,languageTrack)]:[]),
                     ...(knowledgeKing?[kingInstruction,'若不是百科知識競答、需繁瑣計算、事實不確定或答案不唯一，approved=false。']:[]),
                     ...(references.length ? [
                         focusedV2?'以下為觀念及參考資料。若超出指定範圍、未真正考查主要觀念、條件不足或僅照抄／換數字，回傳 approved=false。':'以下細觀念、考法與範例僅供比對。若超出指定考法、條件不足或僅照抄／換數字，回傳 approved=false。',
@@ -1313,6 +1317,7 @@ async function generateQuiz(req, res) {
                             adaptive_scope_id:adaptiveContext.scope.scopeId,
                             adaptive_facet_id:f.id,adaptive_difficulty:f.difficulty
                         });
+                        if(languageTrack)bankQuestion.adaptive=FocusedGeneration.languagePolicy.attach(bankQuestion.adaptive,languageTrack);
                     }
                     // Expand on low stock. This runs after the cached question is returned
                     // and must not delay a player or replace the unanswered question.
@@ -1407,6 +1412,7 @@ async function generateQuiz(req, res) {
             Knowledge.assertLabel(parsed, subject, targetKnowledgePointId);
             Object.assign(parsed, Knowledge.metadata(parsed, subject));
             if(adaptiveContext)parsed.adaptive=adaptiveLearning.metadata(adaptiveContext,parsed);
+            if(languageTrack)parsed.adaptive=FocusedGeneration.languagePolicy.attach(parsed.adaptive,languageTrack);
             const deliveredDifficulty=parsed.adaptive?.difficulty||difficulty;
             delete parsed.generation_task_id;
             delete parsed.adaptive_scope_id;delete parsed.adaptive_facet_id;delete parsed.adaptive_difficulty;
