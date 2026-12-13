@@ -543,3 +543,19 @@ test('buffer bank IDs resolve only from the saved bank; stale scopes cannot ente
   assert.ok(q.leaseId&&!q.pending,'outdated buffer scope cannot be used');
   await V.release(db,'u2',q,h.opts);
 });
+
+
+test('new personal L1 proof cannot enter shared sparring buffer; reviewed and legacy proofs still work',()=>{
+  const Buffers=require('../sparring-question-buffer.cjs'),Receipt=require('../solo-question-receipt.cjs');
+  const key=Buffer.from('fixture-only-focused-risk-key');
+  const user={gameSettings:{sourceMode:'random'},profile:{educationLevel:'高中二年級'}};
+  function item(label,focusedReviewLevel){
+    const q={q:'請選出適當答案 '+label,correct:'甲',wrong:['乙','丙','丁'],exp:'依題意，答案為甲。',subject:'數學',sub_topic:'向量',difficulty:'medium'};
+    return {proof:Receipt.issue('u1',q,{difficulty:'medium',focusedReviewLevel},key),question:q.q,options:['乙','甲','丁','丙']};
+  }
+  const items=[item('快速題',1),item('審查題',2),item('深度題',3),item('舊題',undefined)];
+  assert.equal(Receipt.read('u1',items[0],key).focusedReviewLevel,1);
+  const result=Buffers.decode('u1',user,items,{verifyProof:(uid,body)=>Receipt.read(uid,body,key)});
+  assert.equal(result.length,3);assert.ok(!result.some(q=>q.q.includes('快速題')));
+  assert.ok(result.some(q=>q.q.includes('舊題')));
+});

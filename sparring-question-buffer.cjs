@@ -36,7 +36,9 @@ function decode(uid,user,items,{verifyProof=Receipt.read,bank=catalog}={}){
     }else if(typeof item.proof==='string'&&item.proof.length<=180000&&typeof item.question==='string'&&item.question.length<=12000&&Array.isArray(item.options)&&item.options.length===4&&item.options.every(v=>typeof v==='string'&&v.length<=12000)){
       try{
         const signed=verifyProof(uid,{proof:item.proof,question:item.question,options:item.options});
-        if(signed&&!signed.recoveryOrigin&&signed.adaptive?.role!=='challenge'){
+        // Newly introduced fast personal-practice questions have no independent review.
+        // Keep legacy receipts and reviewed questions eligible; don't import L1 into shared combat.
+        if(signed&&signed.focusedReviewLevel!==1&&!signed.recoveryOrigin&&signed.adaptive?.role!=='challenge'){
           parsed={q:signed.q,exp:signed.explanation,correct:signed.opts[signed.answerIndex],wrong:signed.opts.filter((_,i)=>i!==signed.answerIndex),subject:signed.subject,topic:signed.topic,difficulty:signed.difficulty};
         }
       }catch(_){}

@@ -14,7 +14,7 @@ function signature(key, uid, receipt, question, options) {
     .digest('base64url');
 }
 
-function issue(uid, parsed, { difficulty, recoveryOrigin, practiceTopic } = {}, key = deriveKey()) {
+function issue(uid, parsed, { difficulty, recoveryOrigin, practiceTopic, focusedReviewLevel } = {}, key = deriveKey()) {
   const metadata = {
     nonce: crypto.randomUUID(),
     issuedAtMs: Date.now(),
@@ -31,6 +31,7 @@ function issue(uid, parsed, { difficulty, recoveryOrigin, practiceTopic } = {}, 
       cognitive_level: parsed.cognitive_level || 1,
       reasoning_steps: parsed.reasoning_steps || 1
     },
+    ...([1,2,3].includes(focusedReviewLevel)?{focusedReviewLevel}:{}),
     ...(parsed.adaptive ? { adaptive: parsed.adaptive } : {}),
     ...(recoveryOrigin ? { recoveryOrigin } : {})
   };

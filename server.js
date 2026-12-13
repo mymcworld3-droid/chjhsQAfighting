@@ -567,6 +567,7 @@ async function generateQuiz(req, res) {
                 soloProof = soloQuestionReceipt.issue(uid, parsed, {
                     difficulty: parsed.adaptive?.difficulty || difficulty,
                     recoveryOrigin: correction?.sourceQuestion,
+                    focusedReviewLevel:payload.focusedReviewLevel,
                     practiceTopic: correction?.knowledgePoint || (req.body?.soloExtension ? String(specificTopic || '').slice(0, 60) : '')
                 });
             } catch (error) {
@@ -1104,7 +1105,7 @@ async function generateQuiz(req, res) {
           : diagnosticInfo
     });
     const focusedRisk = (raw,taskDifficulty,minimum=1) => {
-        const exact=FocusedIntegrity.arithmeticExpected(VisualEngine.plainText(raw.q));
+        const exact=focusedSubject==='數學'&&taskDifficulty==='easy'?FocusedIntegrity.arithmeticExpected(VisualEngine.plainText(raw.q)):null;
         const exactArithmetic=exact!==null&&FocusedIntegrity.numericAnswer(raw.correct)===exact&&[raw.correct,...raw.wrong].every(x=>FocusedIntegrity.numericAnswer(x)!==null);
         // Stable audit across spare retries; never use model confidence or client hints to waive review.
         const auditSample=crypto.createHash('sha256').update(JSON.stringify([raw.q,raw.correct,raw.wrong])).digest().readUInt32BE(0)%10===0;
@@ -1550,7 +1551,7 @@ async function generateQuiz(req, res) {
                     : verifyAndArchive(archive,archiveTarget));
             }
             if(focusedV2){parsed.focusedGenerationVersion=FocusedGeneration.VERSION;parsed.focusedReviewLevel=candidateRisk.tier;parsed.focusedReviewVersion=FocusedGeneration.REVIEW_VERSION;}
-            return soloResponse(parsed, { provider: routed.provider, model: routed.model, ...(fastUnreviewed ? {reviewStatus:'not-reviewed'} : {}) });
+            return soloResponse(parsed, { provider: routed.provider, model: routed.model, ...(focusedV2?{focusedReviewLevel:candidateRisk.tier}:{}), ...(fastUnreviewed ? {reviewStatus:'not-reviewed'} : {}) });
 
         } catch (error) {
             // Parallel slot-1 generation can legitimately become stale when
