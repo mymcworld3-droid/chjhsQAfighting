@@ -1101,7 +1101,7 @@ async function generateQuiz(req, res) {
         // before that rule was saved, including in the parallel question race.
         knowledge: adaptiveContext
           ? adaptiveContext.scope.scopeId+':'+adaptiveContext.plan.version+
-            ':exclude:'+(adaptiveContext.user?.questionScopeExclusions?.revision||'')
+            ':exclude:'+(adaptiveContext.user?.questionScopeExclusions?.revision||'')+(focusedV2?':role:'+adaptiveContext.decision.role:'')
           : diagnosticInfo
     });
     const focusedRisk = (raw,taskDifficulty,minimum=1) => {

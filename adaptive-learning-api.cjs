@@ -6,6 +6,9 @@ const aiRouter=require('./ai-router');
 const {playerRepository}=require('./server-repositories.cjs');
 const {verifyMainIdentity}=require('./raid-question-ticket.cjs');
 const Rules=require('./public/cultivation/adaptive-learning-rules.js');
+const FocusedLearning=require('./focused-learning-priority.cjs');
+const FocusedGeneration=require('./focused-generation-policy.cjs');
+const Knowledge=require('./public/cultivation/knowledge-points.js');
 const {QUESTION_FORMS}=require('./quiz-generation-tasks.cjs');
 const Catalog=require('./curriculum-catalog.cjs');
 const {curriculumMetadata}=require('./public/cultivation/curriculum-range-rules.js');
@@ -132,7 +135,11 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
     const conceptId=clean(body.adaptiveConceptId,40);
     if(conceptId&&!c.plan.concepts.some(x=>x.id===conceptId))throw fail('訂正觀念不在目前範圍內');
     const pending=Array.isArray(body.adaptivePending)?body.adaptivePending.slice(0,10):[];
-    const decision=Rules.decide(c.plan,c.user.stats?.adaptiveLearningV1,{now:now(),pending,conceptId});
+    const options={now:now(),pending,conceptId};
+    // Explicit body overrides belong to trusted combat/tower routes.
+    const focusedSubject=Knowledge.subject(c.scope.subject)||c.scope.subject;
+    const useV2=body===req.body&&!conceptId&&process.env.FOCUSED_LEARNING_PRIORITY!=='0'&&FocusedGeneration.enabled({regularSolo:!body.quizMode||body.quizMode==='solo',adaptiveContext:c,correction:body.correctionPractice,extension:body.soloExtension,subject:focusedSubject});
+    const decision=useV2?FocusedLearning.decide(c.plan,c.user.stats?.adaptiveLearningV1,{...options,subject:focusedSubject}):Rules.decide(c.plan,c.user.stats?.adaptiveLearningV1,options);
     // A client slot is only an ordering hint for already eligible server targets.
     // It cannot specify its own facet, curriculum or arbitrary difficulty.
     const focused=c.user.gameSettings?.sourceMode==='focused' && (!body.quizMode||body.quizMode==='solo') && !conceptId && !body.correctionPractice;
