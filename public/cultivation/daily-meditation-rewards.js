@@ -185,7 +185,14 @@
   let guidanceSession=null;
   function guidanceCopy(event,state){
     if(event?.type==='ready')return {title:'突破契機已至',body:'已達成所有晉升條件，可晉升'+state.targetRealm+'境。',action:'前往晉升'};
-    if(event?.type==='capped')return {title:'修為已滿溢',body:state.needsSeat?'尚須取得仙榜仙位。':'完成剩餘仙道任務，即可晉升下一境界。',action:state.needsSeat?'查看仙位條件':'查看仙道任務'};
+    if(event?.type==='capped'){
+      const tasks=(state.missingTasks||[]).filter(task=>task.metric!=='score'&&task.title);
+      const conditions=tasks.slice(0,2).map(task=>task.title);
+      if(state.needsSeat)conditions.unshift('取得仙榜仙位');
+      const more=tasks.length>2?'等 '+tasks.length+' 項任務':'';
+      const body=conditions.length?'尚缺 '+conditions.join('、')+more+'。':'完成剩餘仙道任務，即可晉升下一境界。';
+      return {title:'修為已滿溢',body,action:state.needsSeat?'查看仙位條件':'查看仙道任務'};
+    }
     if(event?.type==='task')return {title:'仙道任務完成',body:'仙道進度已更新，繼續完成晉升條件。',action:'查看仙道任務'};
     return null;
   }
@@ -271,12 +278,12 @@
         root.openCultivationPathQuests();
       });
       card.append(title,body,button);
-      const footer=host.querySelector?.(':scope > .mr-reward-footer');
-      // On confirmed battle results, put the ready action before continuing
-      // to the next stage. Keep capped/task guidance in its existing position.
+      const summary=host.querySelector(':scope > [data-trial-realm-guidance]');
+      const footer=host.querySelector(':scope > .mr-reward-footer');
       const nextAction=pending.type==='ready'&&host.hasAttribute('data-realm-confirmed-settlement')
         ?host.querySelector(':scope > [data-next-stage], :scope > [data-manual-training], :scope > [data-exit]'):null;
-      if(nextAction)host.insertBefore(card,nextAction);
+      if(summary)summary.append(card);
+      else if(nextAction)host.insertBefore(card,nextAction);
       else if(footer)host.insertBefore(card,footer);else host.append(card);
       // Acknowledge only when the card has actually entered the visible settlement.
       if(typeof root.IntersectionObserver==='function'){

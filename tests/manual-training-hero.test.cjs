@@ -42,7 +42,8 @@ test('empty view points to the first trial reward without offering a school choi
   assert.doesNotMatch(view.html,/data-manual-school|選擇修行流派/);
   assert.match(view.html,/通過問道試煉首關即可取得入門武器/);
   const returning=draw([],undefined,{trialStage:3});
-  assert.match(returning.html,/通過問道試煉有機會取得武器/);
+  assert.match(returning.html,/繼續問道試煉，有機會取得武器/);
+  assert.match(returning.html,/data-manual-start-trial>前往問道試煉<\/button>/);
 });
 
 test('show owned manuals in collection order without preferring the old school',()=>{

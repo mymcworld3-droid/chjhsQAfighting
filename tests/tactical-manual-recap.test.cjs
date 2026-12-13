@@ -83,7 +83,7 @@ test('stale level-5 unlock state requests confirmation without a realm condition
     library:[book(5,{totalExp:310,expInLevel:30,expToNext:120,progress:25})]
   },options);
   assert.match(html,/Lv. 5/);
-  assert.match(html,/招式尚未解鎖，請在功法閣確認/);
+  assert.match(html,/招式尚未解鎖，可在修煉頁確認/);
   assert.doesNotMatch(html,/築基境|修士境界/);
   assert.doesNotMatch(html,/三招皆已領悟/);
 });
@@ -164,5 +164,5 @@ test('settlement default shows one level, gain and progress per weapon; optional
   assert.doesNotMatch(visible,/持有：|擊殺|通關|尚需|下一招|兵器閣|本場累積/);
   assert.match(html,/<details class="tc-manual-recap-details"><summary>經驗明細<\/summary>/);
   assert.match(html,/擊殺 \+87 EXP · 通關 \+70 EXP/);
-  assert.match(html,/兵器閣 · 2 靈石可升至 Lv\. 5/);
+  assert.match(html,/修煉 · 2 靈石可升至 Lv\. 5/);
 });

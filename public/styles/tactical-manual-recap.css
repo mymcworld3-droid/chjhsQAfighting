@@ -202,6 +202,18 @@
 #tactical-combat .tc-manual-recap-details>summary::-webkit-details-marker{display:none}
 #tactical-combat .tc-manual-recap-details>summary:after{content:"+";font-size:15px}
 #tactical-combat .tc-manual-recap-details[open]>summary:after{content:"−"}
+#tactical-combat [data-trial-realm-guidance]:empty{display:none}
+#tactical-combat [data-trial-realm-guidance] .mr-realm-guidance{margin:0}
+#tactical-combat .tc-manual-recap-fold>summary{
+  cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 12px;min-height:44px;
+}
+#tactical-combat .tc-manual-recap-fold>summary::-webkit-details-marker{display:none}
+#tactical-combat .tc-manual-recap-fold>summary:focus-visible{outline:2px solid #f0d6a1;outline-offset:2px}
+#tactical-combat .tc-manual-recap-chevron{
+  width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);justify-self:center;
+}
+#tactical-combat .tc-manual-recap-fold[open] .tc-manual-recap-chevron{transform:rotate(225deg)}
+#tactical-combat .tc-manual-recap-fold[open]>:not(summary){margin-top:10px}
 #tactical-combat .tc-manual-recap-detail-row{display:grid;gap:3px;padding:7px 0;border-top:1px solid #8eb3a31f}
 @media(max-width:490px){
   #tactical-combat .tc-manual-recap--compact{padding:9px;gap:5px}

@@ -104,6 +104,16 @@ async function run() {
         practice.y+practice.height <= height+1 && practice.x >= mainAction.x-1 &&
         practice.x+practice.width <= mainAction.x+mainAction.width+1,
         JSON.stringify({width,height,mainAction,practice}));
+      const badge = await freeQuiz.evaluate(element => {
+        const icon = element.querySelector('.home-free-quiz-task');
+        const range = element.ownerDocument.createRange();
+        range.selectNodeContents(element.firstChild);
+        const label = range.getBoundingClientRect();
+        const mark = icon.getBoundingClientRect();
+        return {visible:mark.width > 0, overlap:mark.left < label.right && mark.right > label.left &&
+          mark.top < label.bottom && mark.bottom > label.top};
+      });
+      assert.deepEqual(badge,{visible:true,overlap:false},`${width}×${height}`);
       for (const link of await entry.all()) {
         await link.waitFor();
         const hit = await link.boundingBox();
@@ -133,6 +143,13 @@ async function run() {
       for (const label of ['坊市','幻化']) assert.equal(rows.filter(row=>row.label===label).length,1,label);
       assert.equal(await menu.getByRole('button',{name:'管理後台',exact:true}).count(),0);
       assert.ok((await menu.evaluate(el=>getComputedStyle(el).backgroundImage)).includes('linear-gradient'));
+      const textInset = await menu.evaluate(element => {
+        const panel = element.querySelector('.sect-menu-panel');
+        const padding = Number.parseFloat(getComputedStyle(panel).paddingLeft);
+        const fade = Math.min(64,Math.max(34,element.clientWidth*.13));
+        return padding >= fade;
+      });
+      assert.equal(textInset,true,'the list starts after the translucent strip');
       await capture('menu',width,height);
       await page.keyboard.press('Escape');
       await menu.waitFor({ state:'hidden' });
@@ -243,7 +260,14 @@ async function run() {
     const trainingRoot = at('#manual-training-root');
     await trainingRoot.getByText('通過問道試煉首關即可取得入門武器。', {exact:false}).waitFor();
     assert.equal(await trainingRoot.locator('[data-manual-school]').count(), 0);
+    assert.equal(await trainingRoot.locator('.manual-library,.manual-loadout').count(),0);
     await capture('training',390,844);
+    await trainingRoot.getByRole('button',{name:'前往問道試煉'}).click();
+    await battle.locator('canvas[aria-keyshortcuts]').waitFor({timeout:45000});
+    await at('#startup-cloud-curtain').waitFor({state:'detached',timeout:45000});
+    if(await acknowledge.isVisible())await acknowledge.click();
+    await battle.locator('[data-close]:enabled').click();
+    await battle.waitFor({state:'hidden',timeout:30000});
     await back.click();
     await at('#page-home.active-page').waitFor();
 

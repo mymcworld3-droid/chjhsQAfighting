@@ -20,11 +20,15 @@ const presentation=require('../public/cultivation/question-presentation.js');
 const sheet=new Function('rich','esc','pairChoices','state','globalThis',
   cut('function questionSheet(','function setQuizContext(')+'return questionSheet;'
 )(display,display,[-1,-1],{mode:'pve'},{QAQuestionPresentation:presentation});
-const layout=new Function('quizTools','questionSheet','pairQuestions','state','pairDisplayIndex','pairReviews','globalThis',
+const makeLayout=new Function('quizTools','questionSheet','pairQuestions','state','pairDisplayIndex','pairReviews','globalThis',
   cut('function pairWhiteboardMarkup(){','async function submitPair(){')+'return pairLayout;'
-)(()=>'<section class="tc-question-tools"></section>',sheet,[sample('1'),sample('2')],{quizRound:0},0,[],{QAQuestionPresentation:presentation});
+);
+const layout=(index=0,reviews=[])=>makeLayout(
+  ()=>'<section class="tc-question-tools"></section>',sheet,[sample('1'),sample('2')],
+  {quizRound:0},index,reviews,{QAQuestionPresentation:presentation}
+)();
 
-test('each stamina question repeats the actual free-question card, four answer rows and three footer controls',()=>{
+test('each stamina question keeps the free-question card, four answer rows and two tools in the footer',()=>{
   const stem=sheet(sample('1'),null,0);
   const common=['glass-panel p-6 rounded-2xl mb-4 border-l-4','quiz-card-tools absolute top-3 right-3',
     'text-6xl text-cyan-500/10 absolute -top-2 -left-2',
@@ -36,12 +40,15 @@ test('each stamina question repeats the actual free-question card, four answer r
     assert.ok(stem.includes(fragment),'stamina quiz has drifted from main quiz: '+fragment);
   }
   assert.equal((stem.match(/data-choice-for="0"/g)||[]).length,4);
-  assert.equal((stem.match(/class="flex-1 py-3 text-gray-600 text-xs text-center/g)||[]).length,3);
+  assert.equal((stem.match(/class="flex-1 py-3 text-gray-600 text-xs text-center/g)||[]).length,2);
+  assert.doesNotMatch(stem,/data-dismiss/);
+  assert.match(stem,/data-question-report-for="0"/);
+  assert.match(stem,/data-question-helper-for="0"/);
   assert.match(stem,/quiz-whiteboard-toggle/);
 });
 
 test('stamina questions are reviewed one at a time, with explanation before advancing',()=>{
-  const rendered=layout(null,[sample('1'),sample('2')]);
+  const rendered=layout();
   assert.equal((rendered.match(/class="tc-pair-entry"/g)||[]).length,1);
   assert.equal((rendered.match(/data-submit-pair/g)||[]).length,1);
   assert.match(rendered,/點選答案後直接批改/);
@@ -50,6 +57,16 @@ test('stamina questions are reviewed one at a time, with explanation before adva
   assert.match(rendered,/quiz-question-helper-layout helper-collapsed/);
   assert.match(styles,/\.tc-pair-list\{display:flex;flex-direction:column/);
   assert.doesNotMatch(styles,/grid-template-columns:repeat\(2/);
+});
+
+test('there is only one way back to the battlefield before and after the final review',()=>{
+  const review={opts:sample('2').opts,answerIndex:0,choice:0,correct:true,gain:4,explanation:'甲正確'};
+  const inProgress=layout(1);
+  const lastReview=layout(1,[review,review]);
+  for(const rendered of [inProgress,lastReview])assert.equal((rendered.match(/data-dismiss/g)||[]).length,1);
+  assert.match(inProgress,/data-dismiss aria-label="返回戰場"/);
+  assert.match(lastReview,/tc-pair-next" data-dismiss/);
+  assert.match(mainCss,/body\.trial-question-active #quiz-container:has\(#feedback-section:not\(\.hidden\)\) #btn-quiz-home\s*\{\s*display:none!important/);
 });
 
 test('stamina sheet uses full available width without the main page 820px cap, retaining whiteboard and option sizing',()=>{
@@ -63,7 +80,7 @@ test('stamina sheet uses full available width without the main page 820px cap, r
   assert.match(styles,/padding:16px 20px/);
   assert.match(styles,/padding:60px 32px 30px/);
   assert.match(source,/function redrawPairWhiteboard\(\)/);
-  assert.match(layout(null,[sample('1'),sample('2')]),/data-pair-whiteboard-canvas/);
+  assert.match(layout(),/data-pair-whiteboard-canvas/);
 });
 
 test('review reproduces the main feedback structure without changing either question',()=>{

@@ -179,6 +179,10 @@
 #manual-training-root .manual-hero-empty-state p{
   margin:0;color:#c3d0c1;font-size:13px;line-height:1.6
 }
+#manual-training-root .manual-empty-trial{
+  min-height:44px;padding:8px 20px;margin-block-start:8px;
+  border:1px solid #f0d498;border-radius:5px;background:#e4ba74;color:#2e2112;font-weight:800
+}
 #manual-training-root .manual-hero button:focus-visible{
   outline:2px solid #ffeca4;outline-offset:2px
 }

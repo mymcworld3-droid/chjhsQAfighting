@@ -92,6 +92,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
   const madeInert = covered.filter(element => !element.inert);
   let gotoTimer, parallaxFrame, sourceButton;
   let entering = false, authenticating = false, authGeneration = 0, authUser = user;
+  let guestEntryRequested = false;
   let authPending = pending, pendingTimer, identityName = '';
   let reduced = readReducedMotion();
   let introReady = false, introStarted = false, introTimer, introAssetTimer, introFrame, introStartFrame;
@@ -174,7 +175,21 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
     identityName = name || authUser.displayName || '道友';
     if (!entering) setStatus(authUser.isAnonymous ? '訪客修行' : `歡迎歸來，${identityName}`);
   }
+  function requestEnter() {
+    if (!introReady || authVisualBusy) return;
+    if (entering || !authUser || authPending) return;
+    entering = true;
+    screen.classList.add('qy-title-entering');
+    enter.disabled = true;
+    syncControlLocks();
+    screen.setAttribute('aria-busy', 'true');
+    onEntering?.();
+    void window.QAGameAudio?.unlock();
+    gotoTimer = setTimeout(onEnter, reduced || media.matches ? 0 : 220);
+  }
   function setAuthState(person, { pending: checking = false } = {}) {
+    const enterAsGuest = guestEntryRequested && !checking && person?.isAnonymous === true && !!person.uid;
+    guestEntryRequested = false;
     authGeneration += 1;
     clearTimeout(pendingTimer);
     clearTimeout(gotoTimer);
@@ -189,25 +204,27 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
     commitAuthVisual = undefined;
     const generation = authGeneration;
     const nextMode = checking ? 'checking' : authUser ? 'signed-in' : 'signed-out';
-    const animate = introReady && !reduced && !media.matches && !document.hidden && visualMode && visualMode !== nextMode;
+    const animate = !enterAsGuest && introReady && !reduced && !media.matches && !document.hidden && visualMode && visualMode !== nextMode;
     const render = () => {
       if (generation !== authGeneration || signal.aborted) return;
       visualMode = nextMode;
       screen.classList.toggle('qy-title-signed-out', !authUser);
-      enter.hidden = !authUser || checking;
+      enter.hidden = !authUser || checking || enterAsGuest;
       login.hidden = guest.hidden = !!authUser || checking;
       enter.disabled = login.disabled = guest.disabled = false;
       if (checking) {
         setStatus('正在確認帳號身分…');
         pendingTimer = setTimeout(() => { if (authPending) setStatus('帳號驗證尚未完成，請確認網路連線或重新整理。'); }, 15000);
-      } else if (authUser) setIdentity(identityName);
+      } else if (enterAsGuest) setStatus('訪客身分已確認，正在進入宗門…');
+      else if (authUser) setIdentity(identityName);
       else setStatus('');
     };
     if (!animate) {
       render();
       authVisualBusy = false;
       syncControlLocks();
-      focusTitleAction();
+      if (enterAsGuest) requestEnter();
+      else focusTitleAction();
       return;
     }
     authVisualBusy = true;
@@ -223,10 +240,11 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
       authRevealTimer = setTimeout(finishAuthVisual, AUTH_REVEAL_MS);
     }, AUTH_EXIT_MS);
   }
-  async function authenticate(task) {
+  async function authenticate(task, { enterAsGuest = false } = {}) {
     if (!introReady || authVisualBusy || authPending || authUser || authenticating || typeof task !== 'function') return;
     const generation = authGeneration;
     authenticating = true;
+    guestEntryRequested = enterAsGuest;
     login.disabled = guest.disabled = true;
     setStatus('正在確認帳號身分…');
     void window.QAGameAudio?.unlock();
@@ -242,6 +260,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
         pendingTimer = setTimeout(() => {
           if (generation !== authGeneration) return;
           authenticating = false;
+          guestEntryRequested = false;
           login.disabled = guest.disabled = false;
           setStatus('帳號驗證尚未完成，請確認網路或重新登入。');
         }, 15000);
@@ -251,6 +270,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
     } finally {
       if (generation === authGeneration && !awaitingObserver) {
         authenticating = false;
+        guestEntryRequested = false;
         login.disabled = guest.disabled = false;
       }
     }
@@ -385,19 +405,8 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
     if (event.target.tagName === 'IMG') event.target.hidden = true;
   }, { capture: true, signal });
   login.addEventListener('click', () => void authenticate(onLogin), { signal });
-  guest.addEventListener('click', () => void authenticate(onGuest), { signal });
-  enter.addEventListener('click', () => {
-    if (!introReady || authVisualBusy) return;
-    if (entering || !authUser || authPending) return;
-    entering = true;
-    screen.classList.add('qy-title-entering');
-    enter.disabled = true;
-    menu.inert = true;
-    screen.setAttribute('aria-busy', 'true');
-    onEntering?.();
-    void window.QAGameAudio?.unlock();
-    gotoTimer = setTimeout(onEnter, reduced || media.matches ? 0 : 220);
-  }, { signal });
+  guest.addEventListener('click', () => void authenticate(onGuest, { enterAsGuest:true }), { signal });
+  enter.addEventListener('click', requestEnter, { signal });
   menu.addEventListener('click', event => {
     const button = event.target.closest('[data-title-menu]');
     if (button && introReady && !authVisualBusy && !entering) showPanel(button);

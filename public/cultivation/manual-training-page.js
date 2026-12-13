@@ -35,7 +35,7 @@ function ensure(){
   if(root?.parentElement!==page){
     root=document.createElement('div');
     root.id='manual-training-root';root.className='manual-training';
-    root.innerHTML='<div class="manual-loading">正在開啟兵器閣…</div>';
+    root.innerHTML='<div class="manual-loading">正在開啟修煉…</div>';
     page.append(root);
   }
   if(!document.getElementById('manual-training-style')){
@@ -185,12 +185,24 @@ async function explainWeaponUpgrade(bookId){
   const confirmed=window.QADialogs?.confirmAction?await window.QADialogs.confirmAction(message,{title:'武器升級方式',confirmLabel:'了解',isCurrent:()=>getMainUser()?.uid===uid&&visible()&&trainingDialogOpen&&featuredBookId===bookId}):typeof window.openConfirm==='function'?await window.openConfirm(message):window.confirm(message);
   if(confirmed&&getMainUser()?.uid===uid&&trainingDialogOpen&&featuredBookId===bookId) tutorialManualEvent('upgrade-explained',{acknowledged:true,weaponId:bookId});
 }
+async function openTrialFromTraining(){
+  const start=window.openTacticalCombat||window.startQuizFlow;
+  if(typeof start!=='function'){
+    paint('戰場尚未準備完成，請從宗門的「問道試煉」入口進入。');
+    return;
+  }
+  try{await start('pve');}
+  catch(error){if(visible())paint(error?.message||'無法進入問道試煉，請稍後重試。');}
+}
 function markup(){
   if(!current)return '<div class="manual-loading">正在讀取武器…</div><div class="manual-toast" data-manual-status role="status" aria-live="polite"></div>';
   const hero=featuredHeroMarkup();
-  const expedition=renderManualExpedition(nextManualExpedition(current,featuredBookId,Catalog),{esc,bookArt});
   const owned=current.library?.some(book=>book.owned);
-  const training=owned?`<section id="manual-training-screen" class="manual-training-screen" data-manual-training-screen aria-labelledby="manual-training-screen-title" ${trainingDialogOpen?'':'hidden'}>
+  const title='<h2 class="manual-armory-title">修煉</h2>';
+  const status='<div class="manual-toast" data-manual-status role="status" aria-live="polite"></div>';
+  if(!owned)return title+hero+status;
+  const expedition=renderManualExpedition(nextManualExpedition(current,featuredBookId,Catalog),{esc,bookArt});
+  const training=`<section id="manual-training-screen" class="manual-training-screen" data-manual-training-screen aria-labelledby="manual-training-screen-title" ${trainingDialogOpen?'':'hidden'}>
     <header class="manual-training-screen-header">
       <button type="button" data-manual-close-training data-qy-nav-action="back" aria-label="返回武器收藏"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> 返回</button>
       <h2 id="manual-training-screen-title">${esc(current.library.find(book=>book.id===featuredBookId)?.name||'武器')} · 武器修煉</h2>
@@ -198,7 +210,7 @@ function markup(){
     </header>
     <div class="manual-training-screen-body">${hero}
        ${expedition}
-      </div><div class="manual-toast" data-manual-dialog-status role="status" aria-live="polite"></div></section>`:hero;
+      </div><div class="manual-toast" data-manual-dialog-status role="status" aria-live="polite"></div></section>`;
   const cards=filterOwnedManuals(current,libraryFilter).map(book=>
     `<article class="manual-book ${book.school==='sword'?'is-sword':'is-body'} ${book.id===featuredBookId?'is-featured':''}"
        data-manual-book="${esc(book.id)}">
@@ -208,13 +220,13 @@ function markup(){
     </article>`
   ).join('');
   return `
-    <h2 class="manual-armory-title">修煉</h2>
+    ${title}
     <section class="manual-library" aria-label="武器收藏">
       ${renderManualCollectionHeader(current,libraryFilter)}
-      <div class="manual-book-grid" role="region" aria-label="武器收藏，可左右滑動" tabindex="0">${cards||(owned?'<p class="manual-empty">尚未收藏這類武器。</p>':'')}</div>
+      <div class="manual-book-grid" role="region" aria-label="武器收藏，可左右滑動" tabindex="0">${cards||'<p class="manual-empty">尚未收藏這類武器。</p>'}</div>
     </section>
     ${training}
-    <div class="manual-toast" data-manual-status role="status" aria-live="polite"></div>
+    ${status}
     ${renderManualLoadout(current,selectedLoadout,pickerSlot,{
       esc,bookArt,skillArt,moveIdOf:id=>Catalog.BY_SKILL[id]?.moveId
     })}
@@ -565,7 +577,7 @@ function ensureNav(){
   delete nav.dataset.foundationTraining;
   nav.hidden=false;nav.disabled=false;
   nav.classList.remove('hidden','is-locked');
-  nav.setAttribute('aria-label','武器修煉');
+  nav.setAttribute('aria-label','修煉');
   document.body.classList.add('cultivation-training-unlocked');
 }
 function boot(){
@@ -605,21 +617,16 @@ function boot(){
       }).catch(error=>{if(getMainUser()?.uid===uid)paint(error.message);});
       return;
     }
+    if(button.hasAttribute('data-manual-start-trial')){
+      void openTrialFromTraining();
+      return;
+    }
     if(button.dataset.manualExpeditionAction){
       const guide=nextManualExpedition(current,featuredBookId,Catalog);
       if(!guide||guide.bookId!==button.dataset.manualExpeditionId)return;
       if(guide.action==='battle'){
         closeTrainingDialog({restoreFocus:false});
-        const start=window.openTacticalCombat||window.startQuizFlow;
-        if(typeof start!=='function'){
-          paint('戰場尚未準備完成，請從宗門的「問道試煉」入口進入。');
-          return;
-        }
-        try{
-          Promise.resolve(start('pve')).catch(error=>{
-            if(visible())paint(error?.message||'無法進入問道試煉，請稍後重試。');
-          });
-        }catch(error){paint(error?.message||'無法進入問道試煉，請稍後重試。');}
+        void openTrialFromTraining();
       }else if(guide.action==='loadout'){
         closeTrainingDialog({restoreFocus:false});
         selectedLoadout=guide.activeLoadout;

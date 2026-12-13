@@ -529,7 +529,7 @@ body.ui-cleanup #page-home[data-home-v2-compact="true"].active-page:not(.hidden)
 }
 /* Stable contrast masks: only text backdrops, not additional images. */
 body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{background:transparent!important}
-body.ui-cleanup #page-home .home-practice #btn-home-free-quiz::before{content:"";display:block!important;position:absolute;inset:calc(50% - 11px) 8px;width:auto;height:22px;border-radius:4px;transform:none;transition:none;background:rgba(23,21,17,.88);z-index:-1;pointer-events:none}
+body.ui-cleanup #page-home .home-practice #btn-home-free-quiz::before{content:"";display:block!important;position:absolute;inset:calc(50% - 14px) 2px;width:auto;height:28px;border-radius:4px;transform:none;transition:none;background:rgba(23,21,17,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:-1;pointer-events:none}
 body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{isolation:isolate}
 body.ui-cleanup #page-home .home-shortcut--diamond>span{background:rgba(23,21,17,.88);border-radius:3px;padding-inline:3px}
 body.ui-cleanup #page-home .home-daily-progress>.home-mini-label{width:max-content;max-width:100%;background:rgba(23,21,17,.88);border-radius:3px;padding:1px 4px}
@@ -555,7 +555,6 @@ body.ui-cleanup #page-home:not([data-home-v2-motion="on"]) :is(.home-realm-disc 
 
 body.ui-cleanup #page-home .home-practice #btn-home-start{min-height:max(var(--home-cta-height),var(--home-v2-hit))!important}
 body.ui-cleanup #page-home .home-practice #btn-home-free-quiz{min-height:max(44px,var(--home-v2-hit))!important;min-width:120px}
-body.ui-cleanup #page-home .home-practice #btn-home-free-quiz:active::before{width:auto;height:22px}
 body.ui-cleanup #page-home .home-spirit-stones>strong{overflow-wrap:anywhere}
 body.ui-cleanup #page-home .home-spirit-stones>span{flex:none}
 body.ui-cleanup #page-home .home-spirit-stones[data-home-v2-long="true"]{max-width:43%;flex-wrap:wrap;gap:2px 4px}

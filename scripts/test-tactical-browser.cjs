@@ -309,7 +309,10 @@ async function main(){
       await view.locator('[data-choice]:enabled [data-qy-option-content]').filter({hasText:/^3$/}).click();
       await view.locator('[data-qy-verdict="correct"]').waitFor();
       const next=view.locator(i===0?'[data-next-pair-question]':'.tc-pair-reviewed-actions [data-dismiss]');
-      await next.waitFor();await next.click();
+      await next.waitFor();
+      assert.equal(await view.locator('.tc-dialog-heading [data-dismiss]').count(),i===0?1:0);
+      assert.equal(await view.locator('[data-modal] [data-dismiss]').count(),1);
+      await next.click();
     }
     await view.locator('[data-modal]').waitFor({state:'hidden'});
   }
@@ -836,17 +839,18 @@ async function main(){
     // Server commits the exact amount before the client displays a recap.
     const awarded=await service.manualsState(db,'u1');
     assert.equal(awarded.library.find(book=>book.id==='sword-wind').totalExp,70);
-    await view.locator('[data-manual-recap-book="sword-wind"]').waitFor();
-    await view.locator('[data-manual-recap-book="sword-wind"] .tc-manual-recap-progress-meta').waitFor();
+    const disclosure=view.locator('.tc-manual-recap-fold');
+    const weaponRecap=disclosure.locator('[data-manual-recap-book="sword-wind"]');
+    await disclosure.locator('summary').waitFor();
     assert.match(await view.locator('.tc-manual-recap-total').textContent(),/\+70/);
-    assert.match(await view.locator('[data-manual-recap-book="sword-wind"] .tc-manual-recap-level').textContent(),/Lv\. 2/);
-    const disclosure=view.locator('.tc-manual-recap-details');
     assert.equal(await disclosure.evaluate(el=>el.open),false);
+    assert.equal(await weaponRecap.isVisible(),false);
     assert.equal(await disclosure.locator('.tc-manual-recap-goal').isVisible(),false);
-    assert.match(await view.locator('[data-manual-recap-book="sword-wind"]').textContent(),/Lv\. 2/);
-    const compactHeight=await view.locator('[data-manual-recap-book="sword-wind"]').evaluate(el=>el.getBoundingClientRect().height);
-    assert(compactHeight<125,'compact default weapon row height: '+compactHeight);
+    const compactHeight=await disclosure.evaluate(el=>el.getBoundingClientRect().height);
+    assert(compactHeight<84,'collapsed weapon recap height: '+compactHeight);
     await disclosure.locator('summary').click();
+    await weaponRecap.locator('.tc-manual-recap-progress-meta').waitFor();
+    assert.match(await weaponRecap.locator('.tc-manual-recap-level').textContent(),/Lv\. 2/);
     assert.equal(await disclosure.locator('.tc-manual-recap-goal').isVisible(),true);
     assert.match(await disclosure.locator('.tc-manual-recap-goal').textContent(),/下一招.*突進橫斬/);
     await disclosure.locator('summary').click();

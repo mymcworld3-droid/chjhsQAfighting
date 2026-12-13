@@ -14,16 +14,17 @@ export function renderManualHero(state, selectedBookId, { esc, bookArt, skillArt
     :(state?.library||[]).filter(book=>book.owned);
   const chosen=owned.find(book=>book.id===selectedBookId)||owned[0];
   const heading=`<div class="manual-hero-top">
-    <div class="manual-hero-brand"><span class="manual-hero-kicker">問道 · ${weaponMode?'兵器閣':'功法閣'}</span>
+    <div class="manual-hero-brand">
       <h2>${weaponMode?'武器修煉':'功法修煉'}</h2></div>
   </div>`;
   if(!chosen) return {
     bookId:'',
     html:`<section class="manual-hero manual-hero--empty" aria-label="武器修煉">
-      ${heading}<div class="manual-hero-empty-state">
+      <div class="manual-hero-empty-state">
         <i class="fa-solid fa-book-open" aria-hidden="true"></i>
         <strong>尚未取得武器</strong>
-        <p>${state?.trialStage>1?'通過問道試煉有機會取得武器。':'通過問道試煉首關即可取得入門武器。'}取得後可在這裡裝備與修煉。</p>
+        <p>${state?.trialStage>1?'繼續問道試煉，有機會取得武器。':'通過問道試煉首關即可取得入門武器。'}取得後就能在這裡裝備與修煉。</p>
+        <button type="button" class="manual-empty-trial" data-manual-start-trial>前往問道試煉</button>
       </div></section>`
   };
 

@@ -7,22 +7,25 @@ const lobbyEntries = {
 };
 
 const duringTutorial = () => document.getElementById('page-home')?.hasAttribute('data-home-novice') === true;
-const menuEntries = [
+const menuGroups = [[
   ['自由問道', 'feather-pointed', '#btn-home-free-quiz', null, null, duringTutorial],
   ['幻化', 'wand-magic-sparkles', null, 'page-launch-wardrobe', () => window.openQingyunWardrobe?.()],
-  ['坊市', 'store', null, 'page-store', openStore],
+  ['坊市', 'store', null, 'page-store', openStore]
+], [
   ['仙道', 'compass', '[data-home-action="path"]', 'page-path'],
   ['閉關', 'yin-yang', '#xiuxian-meditate'],
   ['境界圖錄', 'layer-group', '#xiuxian-path'],
   ['劇情', 'book', '#story-archive-launcher'],
   ['開服慶典', 'gift', '[data-launch-entry]', 'page-launch-celebration', null, duringTutorial],
-  ['青雲祖庭', 'torii-gate', '[data-launch-permanent]', 'page-launch-trial'],
+  ['青雲祖庭', 'torii-gate', '[data-launch-permanent]', 'page-launch-trial']
+], [
   ['仙友', 'user-group', '#nav-grid [data-target="page-social"]', 'page-social'],
-  ['九州仙榜', 'ranking-star', '[data-home-action="rank"]', 'page-rank'],
+  ['九州仙榜', 'ranking-star', '[data-home-action="rank"]', 'page-rank']
+], [
   ['教師洞天', 'chalkboard-user', '#nav-teacher-dongtian', 'page-teacher-dongtian'],
   ['設定', 'gear', '#nav-grid [data-target="page-settings"]', 'page-settings'],
   ['管理後台', 'user-shield', '#btn-admin-nav', 'page-admin', null, () => window.getCurrentUserData?.()?.isAdmin === true]
-];
+]];
 
 const parent = {
   'page-daily-vocabulary': 'page-learning',
@@ -119,27 +122,32 @@ function init() {
   }
   function renderMenu() {
     entries.replaceChildren();
-    const destinations = home.hasAttribute('data-home-novice')
-      ? [...menuEntries, ...Object.values(lobbyEntries)] : menuEntries;
-    for (const entry of destinations) {
-      const source = sourceFor(entry);
-      if (!source) continue;
-      const [label, icon, , pageId] = entry;
-      const control = button(label, icon);
-      control.disabled = isDisabled(source);
-      if (control.disabled && source.title) control.title = source.title;
-      if (pageId && activePage()?.id === pageId) control.setAttribute('aria-current', 'page');
-      if (source !== true && source.hasAttribute('aria-haspopup')) {
-        control.setAttribute('aria-haspopup', source.getAttribute('aria-haspopup'));
+    const groups = home.hasAttribute('data-home-novice')
+      ? [...menuGroups, Object.values(lobbyEntries)] : menuGroups;
+    for (const group of groups) {
+      const section = document.createElement('div');
+      section.className = 'sect-menu-group';
+      for (const entry of group) {
+        const source = sourceFor(entry);
+        if (!source) continue;
+        const [label, icon, , pageId] = entry;
+        const control = button(label, icon);
+        control.disabled = isDisabled(source);
+        if (control.disabled && source.title) control.title = source.title;
+        if (pageId && activePage()?.id === pageId) control.setAttribute('aria-current', 'page');
+        if (source !== true && source.hasAttribute('aria-haspopup')) {
+          control.setAttribute('aria-haspopup', source.getAttribute('aria-haspopup'));
+        }
+        control.addEventListener('click', () => {
+          const live = sourceFor(entry);
+          if (!live || isDisabled(live)) { renderMenu(); close.focus(); return; }
+          menu.close();
+          if (!toggle.hidden) toggle.focus({preventScroll:true});
+          activateEntry(entry, live);
+        });
+        section.append(control);
       }
-      control.addEventListener('click', () => {
-        const live = sourceFor(entry);
-        if (!live || isDisabled(live)) { renderMenu(); close.focus(); return; }
-        menu.close();
-        if (!toggle.hidden) toggle.focus({preventScroll:true});
-        activateEntry(entry, live);
-      });
-      entries.append(control);
+      if (section.firstChild) entries.append(section);
     }
   }
 

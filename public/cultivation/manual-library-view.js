@@ -31,7 +31,6 @@ export function renderManualCollectionHeader(state, filter) {
   }).join('');
   return `<div class="manual-library-heading">
     <div class="manual-library-heading-copy">
-      <span class="manual-library-kicker">問道 · ${Array.isArray(state?.weaponIds)?'兵器閣':'藏經閣'}</span>
       <h3>${Array.isArray(state?.weaponIds)?'武器收藏':'功法收藏'} <span class="manual-library-owned-count">${owned.length} ${Array.isArray(state?.weaponIds)?'件':'本'}</span></h3>
       <p>${Array.isArray(state?.weaponIds)?'點選武器進入修煉頁面；裝備可在下方調整。':'點選功法進入修煉與強化頁面。'}</p>
     </div>

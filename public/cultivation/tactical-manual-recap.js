@@ -37,7 +37,7 @@ function masteryHint(book,manuals) {
       const needed=Math.max(0,count(manuals.totalExpForLevel(goalLevel))-exp);
       headline='距離第 '+goalLevel+' 級招式門檻尚需 '+format(needed)+' EXP';
     }
-    else headline='招式尚未解鎖，請在功法閣確認';
+    else headline='招式尚未解鎖，可在修煉頁確認';
   }else headline='三招皆已領悟';
   return {
     level,progress,expInLevel:count(book.expInLevel),expToNext:count(book.expToNext),
@@ -47,7 +47,7 @@ function masteryHint(book,manuals) {
   };
 }
 
-export function renderManualBattleRecap(battle,uid,manuals,manualState=null,{esc,bookArt,syncFailed=false}={}) {
+export function renderManualBattleRecap(battle,uid,manuals,manualState=null,{esc,bookArt,syncFailed=false,collapsed=false}={}) {
   const result=manualBattleEarnings(battle,uid,manuals);
   if(!result)return '';
   const escape=typeof esc==='function'?esc:(x=>String(x));
@@ -85,16 +85,18 @@ export function renderManualBattleRecap(battle,uid,manuals,manualState=null,{esc
     </article>`;
     const sources=row.clear!==undefined?'擊殺 +'+format(row.earned-row.clear)+' EXP · 通關 +'+format(row.clear)+' EXP':'舊紀錄 · 未區分經驗來源';
     const goal=mastery?`<div class="tc-manual-recap-goal"><small>${mastery.maxed?'功法已達最高等級':'尚需 '+format(mastery.remaining)+' EXP 升級'}</small>${mastery.skillName?`<strong>下一招 · ${escape(mastery.skillName)}</strong>`:''}<small>${escape(mastery.headline)}</small></div>`:'';
-    const upgrade=server?.upgrade&&Number.isSafeInteger(server.upgrade.gold)&&server.upgrade.gold>0&&server.upgrade.targetLevel===server.level+1&&server.upgrade.targetLevel<=10?`<small class="tc-manual-gold-hint">兵器閣 · ${format(server.upgrade.gold)} 靈石可升至 Lv. ${server.upgrade.targetLevel}</small>`:'';
+    const upgrade=server?.upgrade&&Number.isSafeInteger(server.upgrade.gold)&&server.upgrade.gold>0&&server.upgrade.targetLevel===server.level+1&&server.upgrade.targetLevel<=10?`<small class="tc-manual-gold-hint">修煉 · ${format(server.upgrade.gold)} 靈石可升至 Lv. ${server.upgrade.targetLevel}</small>`:'';
     return {summary,detail:`<div class="tc-manual-recap-detail-row"><strong>${escape(row.name)}</strong><small class="tc-manual-exp-sources">${sources}</small>${goal}${upgrade}</div>`};
   });
-  return `<section class="tc-manual-recap tc-manual-recap--compact" data-manual-recap aria-label="本場功法修煉紀錄">
-    <div class="tc-manual-recap-title">
-      <strong>${kind}熟練度</strong>
-      <span class="tc-manual-recap-total">+${format(result.total)} <small>EXP</small></span>
-    </div>
-    <div class="tc-manual-recap-list">${rows.map(row=>row.summary).join('')}</div>
-    <details class="tc-manual-recap-details"><summary>經驗明細</summary>${rows.map(row=>row.detail).join('')}</details>
+  const total=`<strong>${kind}熟練度</strong><span class="tc-manual-recap-total">+${format(result.total)} <small>EXP</small></span>`;
+  const cards=`<div class="tc-manual-recap-list">${rows.map(row=>row.summary).join('')}</div>`;
+  const details=rows.map(row=>row.detail).join('');
+  return `<section class="tc-manual-recap tc-manual-recap--compact" data-manual-recap aria-label="本場${kind}修煉紀錄">
+    ${collapsed?`<details class="tc-manual-recap-fold">
+      <summary class="tc-manual-recap-title">${total}<span class="tc-manual-recap-chevron" aria-hidden="true"></span></summary>
+      ${cards}<div class="tc-manual-recap-details">${details}</div>
+    </details>`:`<div class="tc-manual-recap-title">${total}</div>
+      ${cards}<details class="tc-manual-recap-details"><summary>經驗明細</summary>${details}</details>`}
   </section>`;
 }
 
