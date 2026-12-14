@@ -15,6 +15,11 @@ const FocusedGeneration=require('./focused-generation-policy.cjs');
 const Knowledge=require('./public/cultivation/knowledge-points.js');
 const {QUESTION_FORMS}=require('./quiz-generation-tasks.cjs');
 const Catalog=require('./curriculum-catalog.cjs');
+const ReadingScope=require('./public/cultivation/reading-scope.js');
+function languageScopeInstruction(scope){
+  if(!ReadingScope.isSeniorTextbookUnit(scope))return '';
+  return FocusedGeneration.languagePolicy.instruction(FocusedGeneration.languagePolicy.describe(scope,Catalog));
+}
 const {curriculumMetadata}=require('./public/cultivation/curriculum-range-rules.js');
 const fail=(message,status=400)=>Object.assign(Error(message),{status});
 const clean=(value,max=100)=>String(value||'').trim().slice(0,max);
@@ -95,11 +100,11 @@ function normalizePlan(raw,scope,source='ai'){
 function analysisPrompt(scope){return '你是台灣課綱習作編輯。分析以下學生已選範圍，不出測驗題，只拆解範圍內應練習的細觀念與習作考法。\n'+JSON.stringify(scope)+
   '\n不同位置、對象、物理量、條件必須分開；不要只列「基本應用、比較題」等空泛題型。每個細觀念提供 2～3 種不同的求解目標、已知條件或表示方式，不要以換數字假冒不同考法。只保留指定年級與範圍所需的內容。'+
   '\n例如鉛直圓周運動：最高點速率、最高點張力、水平位置速率、水平位置張力、最低點速率、最低點張力分成六個觀念，再考慮跨位置能量、臨界條件等適用考法。張力題須明示輕繩等物理條件，不混用桿或軌道的條件。'+
-  '\n回傳純 JSON {"concepts":[{"name":"精確細觀念名稱","methods":[{"name":"具體考法（指出已知與所求或判斷目標）","forms":["direct-application"]}]}]}。2～16 個觀念，每個 1～3 個考法，考法總數至少三個。forms 只能使用：'+JSON.stringify(QUESTION_FORMS);}
+  languageScopeInstruction(scope)+'\n回傳純 JSON {"concepts":[{"name":"精確細觀念名稱","methods":[{"name":"具體考法（指出已知與所求或判斷目標）","forms":["direct-application"]}]}]}。2～16 個觀念，每個 1～3 個考法，考法總數至少三個。forms 只能使用：'+JSON.stringify(QUESTION_FORMS);}
 function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=verifyMainIdentity,generate=aiRouter.generateJSON,now=Date.now,logger=console}={}){
   const cache=new Map(),pending=new Map(),lessons=new Map();
   const focusedAngles=FocusedAngles.createExpansion({generate,now,logger,catalogRevision:Catalog.revision,
-    scopeInstruction:scope=>Catalog.scopePrompt({scope,subject:scope.subject,level:scope.level,topic:scope.topic})});
+    scopeInstruction:scope=>Catalog.scopePrompt({scope,subject:scope.subject,level:scope.level,topic:scope.topic})+languageScopeInstruction(scope)});
   async function planFor(db,scope){
     const registry=registryOutline(scope);
     if(registry)return {...normalizePlan(registry,scope,'registry'),provisional:false};
@@ -206,7 +211,7 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
     if(!concept||!Rules.needsLesson(state,concept.id))throw fail('目前沒有需要補強的連續錯題',409);
     const key=c.scope.scopeId+':'+c.plan.version+':'+concept.id;
     if(!lessons.has(key)){
-      const work=generate('你是台灣課綱教師。只講解下列已選範圍中的一個細觀念。提供短講解與一個簡單、完整可核對的示範例題（含解題過程與答案），讓學生再練另一道新情境題。不出選擇題、不跨範圍、不猜測學生錯因。數學使用成對 TeX。\n'+VISUAL_PROMPT+'\n'+QUESTION_TEXT_RULES+'\n'+JSON.stringify({scope:c.scope,concept:concept.name,methods:concept.methods.map(m=>m.name)})+'\n只回傳 JSON {"explanation":"80～250字概念講解","example":"簡單示例、步驟與答案"}。',
+      const work=generate('你是台灣課綱教師。只講解下列已選範圍中的一個細觀念。提供短講解與一個簡單、完整可核對的示範例題（含解題過程與答案），讓學生再練另一道新情境題。不出選擇題、不跨範圍、不猜測學生錯因。數學使用成對 TeX。\n'+VISUAL_PROMPT+'\n'+QUESTION_TEXT_RULES+'\n'+JSON.stringify({scope:c.scope,concept:concept.name,methods:concept.methods.map(m=>m.name)})+languageScopeInstruction(c.scope)+'\n只回傳 JSON {"explanation":"80～250字概念講解","example":"簡單示例、步驟與答案"}。',
         {timeoutMs:15000,validate:value=>{if(typeof value.explanation!=='string'||value.explanation.trim().length<10||typeof value.example!=='string'||value.example.trim().length<10||!Visual.inspectInline(value.explanation).valid||!Visual.inspectInline(value.example).valid)throw fail('觀念講解未完成或圖表無效');}})
         .then(result=>({explanation:Visual.transportText(result.data.explanation,1800),example:Visual.transportText(result.data.example,2200)}));
       lessons.set(key,work);work.catch(()=>lessons.delete(key));while(lessons.size>160)lessons.delete(lessons.keys().next().value);

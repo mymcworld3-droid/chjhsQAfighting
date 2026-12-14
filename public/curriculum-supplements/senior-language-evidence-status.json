@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "revision": "senior-textbook-v2",
+  "originalChinese": [
+    "出師表",
+    "勞山道士",
+    "勸和論",
+    "大同與小康",
+    "始得西山宴遊記",
+    "子非魚安知魚之樂",
+    "孔乙己",
+    "岳陽樓記",
+    "左忠毅公軼事",
+    "左忠毅公逸事",
+    "師說",
+    "晚遊六橋待月記",
+    "桃花源記",
+    "漁父",
+    "燭之武退秦師",
+    "蒹葭",
+    "虬髯客傳",
+    "虯髯客傳",
+    "諫逐客書",
+    "赤壁賦",
+    "醉翁亭記",
+    "項脊軒志",
+    "馮諼客孟嘗君",
+    "鴻門宴",
+    "鹿港乘桴記"
+  ],
+  "originalEnglish": [
+    [
+      "longteng-108-english-2",
+      "L3 The Birthmark"
+    ],
+    [
+      "longteng-108-english-4",
+      "L1 The Bet"
+    ],
+    [
+      "hanlin-108-english-3",
+      "Lesson 4 The Nightingale and the Rose"
+    ],
+    [
+      "sanmin-108-english-1-edition-b",
+      "Unit 7 A Christmas Carol"
+    ]
+  ],
+  "english": [
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L1 Firsts in Life",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L2 Goodbye, John",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L3 Do Animals Sleep like You and Me?",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L4 Sniffing Out More Than Just Bones",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L5 The Life of a Plastic Bag",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L6 Built for Freedom: The Statue of Liberty",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L7 From Trash to Triumph",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L9 Fighting for or against Graffiti",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L1 The Heart of a Champion",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L2 My Mouth’s in Airplane Mode!",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L4 Malala: Stronger Than Violence",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L1 The Day I Broke the Rules",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L2 The Marshmallow Challenge: A Lesson in Keeping It Simple",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L4 Day of the Dead: A Joyous Celebration of Death",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L7 Bodies Speak Louder Than Words",
+      "lexical": true,
+      "grammar": true
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L2 Boat Schools: Making Waves in Education",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L3 Progress and Preservation: Striking a Balance",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L6 Dabbawalas: Door-to-Door Meal Delivery in Mumbai",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L3 The Birthmark",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L5 Walt Disney’s Inspirational Message: Dare to Dream",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L6 No Wonder He’s Special",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L7 TED Talks: Spreading Ideas for a Better World",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L5 Kyoto: The Heart of Japan",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L4 Living under Nature’s Wing",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L5 Irena Sendler: A Holocaust Hero",
+      "lexical": true,
+      "grammar": false
+    }
+  ]
+}

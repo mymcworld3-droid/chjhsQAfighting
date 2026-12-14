@@ -14,8 +14,12 @@ function describe(scope,Catalog){
   if(!book)return {subject,basis:'scope-only',lesson:'',selected:[],balanced:false};
   const selected=scope.sub_topics||[];
   const matches=book.units.filter(u=>selected.every(s=>u.details.includes(s)));
-  const exact=matches.filter(u=>u.unit===scope.topic||u.unit===scope.detail);
-  const unit=exact.length===1?exact[0]:matches.length===1?matches[0]:null;
+  const detail=String(scope.detail||scope.topic||'');
+  const named=matches.filter(u=>[u.unit,...(book.term?[book.term+' · '+u.unit]:[])].some(title=>detail===title||selected.some(s=>detail===(title+'－'+s).slice(0,100))));
+  // Older unlabelled scopes may use a unique facet; a named senior textbook
+  // scope must agree with the actual lesson, not just a repeated facet label.
+  const strict=['高中一年級','高中二年級'].includes(scope.level)&&!!book.term;
+  const unit=named.length===1?named[0]:!strict&&matches.length===1?matches[0]:null;
   if(!unit)return {subject,basis:'scope-only',lesson:'',selected:[],balanced:false};
   // Do not impose a lesson quota on grammar-only or generic review selections.
   const lessonLike=/^(?:L\s*\d+|Lesson\s+\d+|Unit\s+\d+|第[一二三四五六七八九十\d]+課|課文[:：])/i.test(unit.unit)||

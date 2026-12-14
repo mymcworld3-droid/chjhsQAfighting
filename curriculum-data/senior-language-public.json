@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v3",
+  "revision": "senior-language-public-v4",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -365,6 +365,46 @@
       ],
       "notes": [
         "莊子與惠子在濠梁討論人是否能知道魚的快樂；以問答辨析立場、論辯語意及知識的根據。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "漁父",
+      "author": "《楚辭》",
+      "url": "https://zh.wikisource.org/zh-hant/漁父",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "舉世皆濁我獨清，衆人皆醉我獨醒"
+      ],
+      "notes": [
+        "屈原與漁父的問答呈現不同的處世觀；屈原堅持潔身自守，漁父主張順應時勢。分析對比與譬喻。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "蒹葭",
+      "author": "《詩經》秦風",
+      "url": "https://zh.wikisource.org/zh-hant/詩經/蒹葭",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "蒹葭蒼蒼，白露為霜"
+      ],
+      "notes": [
+        "以秋水、蘆葦及追尋伊人的意象營造距離與追求不可即的感受；重章疊句使情境反覆變化。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "馮諼客孟嘗君",
+      "author": "《戰國策》",
+      "url": "https://zh.wikisource.org/zh-hant/馮諼客孟嘗君",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "長鋏歸來乎",
+        "能為文收責於薛者乎"
+      ],
+      "notes": [
+        "馮諼以彈鋏試探待遇，後替孟嘗君焚券市義，並安排政治退路。辨析人物動機、伏筆、反轉及策略。"
       ]
     }
   ],

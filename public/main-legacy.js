@@ -166,7 +166,7 @@ function soloQuestionScope() {
         mode,
         ...(mode==='random'?{knowledgeKingVersion:1}:{}),
         ...(mode==='focused'?{focusedGenerationVersion:'focused-generation-v2-phase1'}:{}),
-        ...(activeUnits.some(window.QAReadingScope.isSeniorTextbookUnit)?{seniorTextbookVersion:'senior-textbook-v1'}:{}),
+        ...(activeUnits.some(window.QAReadingScope.isSeniorTextbookUnit)?{seniorTextbookVersion:window.QAReadingScope.TEXTBOOK_VERSION}:{}),
         source: mode === 'bank' ? String(settings.source || 'ai') : '',
         units,
         level: String(profile.educationLevel || ''),

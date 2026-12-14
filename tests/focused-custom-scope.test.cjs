@@ -9,7 +9,7 @@ function customPicker() {
   const window = { QAReadingScope: require('../public/cultivation/reading-scope.js'), CurriculumRangeRules: require('../public/cultivation/curriculum-range-rules.js'),
     soloSelectedUnits: [], soloComprehensiveUnits: [{ path: '英文', detail: '保留綜合範圍' }] };
   const mode={value:'focused',dispatchEvent(){this.changes=(this.changes||0)+1;}};
-  const context = vm.createContext({ window, grade: '國中二年級', subject: '數學',
+  const context = vm.createContext({ window, grade: '國中二年級', subject: '數學',edition:'自動整合',AUTO_EDITION:'自動整合',
     grades: ['國中二年級', '高中二年級', '國小三年級'], subjectOptions: () => ['數學', '數學A', '藝術'],
     canonicalSubject: () => /^數學/.test(context.subject) ? '數學' : context.subject,
     selectedUnits: () => window.soloSelectedUnits, itemKey: u => JSON.stringify([u.path, u.detail, u.sub_topics]),
@@ -17,8 +17,9 @@ function customPicker() {
     notifySelectionList() { window.updated = true; } });
   const start = selector.indexOf('function addFocusedCustom('), end = selector.indexOf('function displayUnits(){', start);
   const reading = selector.match(/^const readingSubject=.*;$/m);
+  const senior = selector.match(/^const seniorLanguage=.*;$/m);
   assert.ok(reading);
-  vm.runInContext(reading[0] + '\n' + selector.slice(start, end) + '\nthis.addRange=addFocusedCustom; this.organize=organizeSelected; this.importList=importSelection; this.mode=el("set-source-mode");', context);
+  vm.runInContext(senior[0]+'\n'+reading[0] + '\n' + selector.slice(start, end) + '\nthis.addRange=addFocusedCustom; this.organize=organizeSelected; this.importList=importSelection; this.mode=el("set-source-mode");', context);
   return context;
 }
 

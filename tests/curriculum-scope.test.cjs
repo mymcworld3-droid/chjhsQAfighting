@@ -20,7 +20,7 @@ test('curriculum selector parses and loads before Dongfu', () => {
 test('selected chapters and points use the existing focusedUnits contract', () => {
   assert.match(script, /sub_topics/);
   assert.match(script, /path:currentPath\(\),detail/);
-  const rule = legacy.match(/^\s*focusedUnits: (window\.QAReadingScope\.normalizeUnits\(.*\))$/m);
+  const rule = legacy.match(/^\s*focusedUnits: (window\.QAReadingScope\.normalizeFocusedUnits\(.*\))$/m);
   assert.ok(rule, 'saved focusedUnits use the same normalization as the reading selector');
   const math = {path:'數學/高中二年級/向量',detail:'內積',sub_topics:['座標']};
   const english = {path:'英文/高中二年級/第三冊/第一課',detail:'課本範圍',sub_topics:['單字']};
@@ -28,6 +28,8 @@ test('selected chapters and points use the existing focusedUnits contract', () =
   const normalize = new Function('window','level','return '+rule[1]);
   assert.deepEqual(normalize({QAReadingScope,soloSelectedUnits:[math,english]},'高中一年級'),
     [math,{path:'英文/高中二年級/閱讀理解/英文',detail:'閱讀理解',sub_topics:[]}]);
+  const textbook={...english,curriculum:{bookId:'hanlin-108-english-3',edition:'翰林版',term:'第一學期',schoolYear:null,conceptIds:[]}};
+  assert.deepEqual(normalize({QAReadingScope,soloSelectedUnits:[math,textbook]},'高中一年級'),[math,textbook]);
   assert.match(legacy, /const randomUnit = preferredUnit \|\| practiceUnits/);
 });
 

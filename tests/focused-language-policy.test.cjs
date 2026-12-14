@@ -94,3 +94,32 @@ test('senior English partial lexical evidence matches exact book and title and s
  assert.equal(new Set(data.rows.map(x=>x.bookId+':'+x.unit)).size,data.rows.length);
  for(const row of data.rows){assert.ok(row.words.length<=6);assert.ok(row.phrases.length<=2);assert.match(row.source,/^https:\/\/www\.junyiacademy\.org\/topics\//);}
 });
+
+test('senior evidence status manifest agrees with server registry and exact lesson metadata',()=>{
+ const status=require('../public/curriculum-supplements/senior-language-evidence-status.json'),zh=require('../curriculum-data/senior-language-public.json'),en=require('../curriculum-data/senior-english-attested-samples.json');
+ assert.equal(status.revision,require('../public/cultivation/reading-scope.js').TEXTBOOK_VERSION);
+ assert.deepEqual(status.originalChinese,zh.works.filter(w=>w.subject==='國文').flatMap(w=>[w.title,...(w.aliases||[])]).sort());
+ assert.deepEqual(status.originalEnglish,zh.works.filter(w=>w.subject==='英文').map(w=>[w.bookId,w.unit]));
+ assert.deepEqual(status.english,en.rows.map(w=>({bookId:w.bookId,unit:w.unit,lexical:w.words.length>0,grammar:w.grammar.length>0})));
+ const Catalog=require('../curriculum-catalog.cjs');
+ for(const row of en.rows){
+   const book=Catalog.catalog(row.level,'英文').books.find(b=>b.bookId===row.bookId);
+   assert.ok(book?.units.some(u=>u.unit===row.unit),row.unit);
+ }
+ const book={bookId:'longteng-108-english-1',edition:'龍騰版',term:'第一學期',units:[{unit:'L1 Firsts in Life',details:['L1 主題字彙與搭配'],concepts:[]}]};
+ const scope={subject:'英文',level:'高中一年級',curriculum:{bookId:book.bookId},sub_topics:book.units[0].details,detail:'第一學期 · L1 Firsts in Life'};
+ const catalog={validateScope:()=>book};
+ assert.ok(L.describe(scope,catalog).englishEvidence);
+ assert.ok(L.describe({...scope,detail:scope.detail+'－'+scope.sub_topics[0]},catalog).englishEvidence);
+ assert.equal(L.describe({...scope,detail:'第一學期 · L1 Wrong Lesson'},catalog).basis,'scope-only');
+});
+test('new senior textbook analysis, blind-spot expansion and lesson prompts use the same scope evidence',()=>{
+ const A=require('../adaptive-learning-api.cjs').__test;
+ const scope=A.scopeFor({path:'國文/高中一年級/第一學期/龍騰版/國文',detail:'第一學期 · 第1課 桃花源記',sub_topics:['第1課 桃花源記｜字詞訓詁與句法'],curriculum:{bookId:'longteng-108-chinese-1',edition:'龍騰版',term:'第一學期',schoolYear:null,conceptIds:[]}});
+ assert.match(A.analysisPrompt(scope),/指定語文教材依據/);
+ assert.match(A.analysisPrompt(scope),/非出版社課本版本/);
+ const src=fs.readFileSync(require.resolve('../adaptive-learning-api.cjs'),'utf8');
+ assert.match(src,/scopeInstruction:scope=>.*\+languageScopeInstruction\(scope\)/);
+ assert.match(src,/methods:concept\.methods\.map\(m=>m\.name\)\}\)\+languageScopeInstruction\(c\.scope\)/);
+ assert.doesNotMatch(A.analysisPrompt(A.scopeFor({path:'數學/高中一年級/自訂/數學',detail:'數與式'})),/指定語文教材依據/);
+});

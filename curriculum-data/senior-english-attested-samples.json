@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-english-attested-samples-v1",
+  "revision": "senior-english-attested-samples-v2",
   "sourceType": "individually-attested-common-lexical-items",
   "limitations": "人工選取少量常用字詞事實；不重製完整詞表、釋義、例句、影片或講義。來源課程對應不代表出版社已核定最新版本。originalPractice 是自編教學方向；grammar 是教師公開課程參考，不是官方句型表。",
   "rows": [
@@ -403,6 +403,144 @@
       ],
       "originalPractice": [
         "commute to；accuracy 與 accurate；on time 與 in time"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L3 The Birthmark",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book2-3",
+      "sourceLesson": "The Birthmark",
+      "words": [
+        "reluctantly"
+      ],
+      "phrases": [],
+      "originalPractice": [
+        "reluctant 與 reluctantly 詞性辨析"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L5 Walt Disney’s Inspirational Message: Dare to Dream",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book2-5",
+      "sourceLesson": "Walt Disney's Inspirational Message: Dare to Dream",
+      "words": [
+        "fulfill"
+      ],
+      "phrases": [
+        "in addition to",
+        "in other words"
+      ],
+      "originalPractice": [
+        "fulfill a goal；介系詞 to 後接名詞或動名詞"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L6 No Wonder He’s Special",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book2-6",
+      "sourceLesson": "No Wonder He's Special",
+      "words": [
+        "approach",
+        "ceremony",
+        "defend",
+        "incident",
+        "tease"
+      ],
+      "phrases": [
+        "fit in",
+        "make peace"
+      ],
+      "originalPractice": [
+        "defend against；fit in with；approach 作名詞與動詞"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L7 TED Talks: Spreading Ideas for a Better World",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book2-7",
+      "sourceLesson": "TED Talks: Spreading Ideas for a Better World",
+      "words": [
+        "audience",
+        "fascination",
+        "philosophy"
+      ],
+      "phrases": [
+        "as well as",
+        "at present"
+      ],
+      "originalPractice": [
+        "audience 集合名詞用法；fascination with"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L5 Kyoto: The Heart of Japan",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book3-5",
+      "sourceLesson": "Kyoto: The Heart of Japan",
+      "words": [
+        "entrance",
+        "leisurely",
+        "literature"
+      ],
+      "phrases": [
+        "stand out",
+        "turn into"
+      ],
+      "originalPractice": [
+        "entrance to；leisurely 形容詞或副詞用法"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L4 Living under Nature’s Wing",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book4-4",
+      "sourceLesson": "Living under Nature's Wing",
+      "words": [
+        "appeal",
+        "guarantee",
+        "harmony",
+        "plentiful",
+        "species"
+      ],
+      "phrases": [
+        "in the same boat",
+        "under one's wing"
+      ],
+      "originalPractice": [
+        "appeal to；species 單複數同形；guarantee + 名詞"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L5 Irena Sendler: A Holocaust Hero",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book4-5",
+      "sourceLesson": "Irena Sendler: A Holocaust Hero",
+      "words": [
+        "colleague",
+        "convince",
+        "courageous",
+        "execution",
+        "seize"
+      ],
+      "phrases": [
+        "from top to bottom"
+      ],
+      "originalPractice": [
+        "convince 人 to V；courageous 與 courage 詞性辨析"
       ],
       "grammar": []
     }
