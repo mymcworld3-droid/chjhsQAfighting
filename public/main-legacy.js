@@ -1,6 +1,6 @@
 import './cultivation/community-presentation.js';
 import {recordQualityAnswer} from './cultivation/learning-quality-survey.mjs';
-import {openAdaptiveSolo,closeAdaptiveSolo} from './cultivation/adaptive-learning-game-mode.js';
+import {openAdaptiveSolo,closeAdaptiveSolo} from './cultivation/adaptive-learning-game-mode.js?v=20261214-free-recap';
 window.QAAdaptiveGameMode=Object.freeze({open:openAdaptiveSolo,close:closeAdaptiveSolo});
 import './cultivation/question-visual-engine.js';
 import './cultivation/question-presentation.js';
