@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v13",
+  "revision": "senior-language-public-v14",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -2651,6 +2651,147 @@
       "evidenceBasis": "original-collection-context",
       "notes": [
         "1916年英文版 Stray Birds 可供原作背景查考。未核對四首編號與中文譯本，不得聲稱已取得指定四首。自編短詩考查自然意象與凝練語言。"
+      ]
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "unit": "自學 無國界醫生行醫記（第一次叢林手術、大愛非洲行）",
+      "level": "高中一年級",
+      "title": "自學 無國界醫生行醫記（第一次叢林手術、大愛非洲行）",
+      "author": "宋睿祥",
+      "url": "https://www.taaze.tw/products/11100199106.html",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "原書記錄作者在賴比瑞亞參與醫療救援的經歷。指定兩篇的節選未確認。自編考點：紀實書寫、醫療資源困境及人物選擇。"
+      ]
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "unit": "第4課 青春並不消逝，只是遷徙",
+      "level": "高中一年級",
+      "title": "青春並不消逝，只是遷徙",
+      "author": "張曼娟",
+      "url": "https://www.hs.ntnu.edu.tw/static/webroot/G162269151451663/application/NN167403678281616.pdf",
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "notes": [
+        "本課出自散文集《青春》，以作者及其師長的遭遇交錯組織敘事，探討人生變動與希望。自編考點：雙線敘事、象徵、時間轉換。不得引用未提供的原句。"
+      ]
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "unit": "自學 馬祖藍眼淚",
+      "level": "高中一年級",
+      "title": "自學 馬祖藍眼淚",
+      "url": "https://theme.matsu-nsa.gov.tw/beautiful_matsu_ecology4.html",
+      "kind": "work-context-only",
+      "evidenceBasis": "partial-work-context",
+      "notes": [
+        "官方生態資料指出夜光蟲是馬祖藍眼淚的主要發光生物。本資料僅為主題背景，未核對教材兩篇內容。自編考點：科普說明、證據與推論、觀光與生態。"
+      ]
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "unit": "第10課 映照你我的鏡",
+      "level": "高中二年級",
+      "title": "映照你我的鏡",
+      "author": "朱天心",
+      "url": "https://www.hlgs.hlc.edu.tw/wp-content/uploads/sites/74/2023/09/112-1-%E9%AB%98%E4%BA%8C%E3%80%8C%E5%9C%8B%E8%AA%9E%E6%96%87%E3%80%8D%E8%AA%B2%E7%A8%8B%E5%AD%B8%E7%BF%92%E6%88%90%E6%9E%9C%E8%AA%AA%E6%98%8E%E5%8F%8A%E8%A9%95%E9%87%8F%E8%A1%A8202.208.%E5%90%B3%E6%80%9D%E5%AB%BB%E8%80%81%E5%B8%AB.pdf",
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "notes": [
+        "學校課程說明指出本課藉越南友人的角度關注外籍移工權益。自編考點：觀點轉換、比喻、社會議題分析。"
+      ]
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "unit": "自學 廢墟裡的少年",
+      "level": "高中二年級",
+      "title": "自學 廢墟裡的少年",
+      "url": "https://www.twreporter.org/topics/high-risk-youth-left-in-relic",
+      "kind": "work-context-only",
+      "evidenceBasis": "partial-work-context",
+      "notes": [
+        "報導者同名專題關注家庭困境中的少年及其教育、勞動與安置處境。指定教材節選與作者欄尚待確認。自編考點：紀實報導、個案與制度、資料及觀點。"
+      ]
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "unit": "第8課 七日讀",
+      "level": "高中二年級",
+      "title": "七日讀",
+      "author": "瓦歷斯・諾幹",
+      "url": "https://www.sanmin.com.tw/product/index/006102242",
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "notes": [
+        "確認同名書與作者，未確認教材收錄的篇章。自編考點：短篇閱讀、敘事視角與人物處境；不得推定特定情節。"
+      ]
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "unit": "第10課 愛與死與IG網紅",
+      "level": "高中二年級",
+      "title": "愛與死與IG網紅",
+      "author": "黃哲斌",
+      "url": "https://opinion.cw.com.tw/blog/profile/51/article/8363",
+      "kind": "work-context-only",
+      "evidenceBasis": "partial-work-context",
+      "notes": [
+        "作者的公開評論討論社群媒體形象塑造與心理影響。自編考點：媒體素養、對照、因果與論證證據。未比對教材刪修。"
+      ]
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "unit": "自學 在地的能源革命：德國能源村的故事",
+      "level": "高中二年級",
+      "title": "自學 在地的能源革命：德國能源村的故事",
+      "author": "林育立",
+      "url": "https://newtalk.tw/news/view/2015-04-09/58729",
+      "kind": "work-context-only",
+      "evidenceBasis": "partial-work-context",
+      "notes": [
+        "公開同名報導討論地方參與再生能源及合作社。自編考點：公共政策報導、利益關係及案例證據。未比對教材刪修。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "unit": "第7回 八通關種種",
+      "level": "高中一年級",
+      "title": "八通關種種",
+      "author": "陳列",
+      "url": "https://www.sanmin.com.tw/product/index/003925222",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "原書《永遠的山》的介紹指出此篇結合山林地景與歷史思考。自編考點：地景書寫、自然觀察與人文背景。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "unit": "第4回 空山靈雨選（暗途、生）",
+      "level": "高中二年級",
+      "title": "空山靈雨選（暗途、生）",
+      "author": "許地山（落華生）",
+      "url": "https://zh.wikisource.org/zh-hant/Author:許地山",
+      "kind": "classical-context-only",
+      "evidenceBasis": "original-collection-context",
+      "notes": [
+        "公版原作集及作者可查，兩篇名稱已見教材目錄；未逐字核對各篇文本。自編考點：哲理散文、譬喻與生命反思，題幹必須自足。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "unit": "第5回 荒野發聲",
+      "level": "高中二年級",
+      "title": "荒野發聲",
+      "author": "瓦歷斯・諾幹",
+      "url": "https://www.ksvs.khc.edu.tw/p/412-1004-1212.php?Lang=zh-tw",
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "notes": [
+        "學校公開同名選文目錄確認作者，但並非此版正文。自編考點：聲音與立場、自然及文化議題的閱讀，禁止推定原文。"
       ]
     }
   ]

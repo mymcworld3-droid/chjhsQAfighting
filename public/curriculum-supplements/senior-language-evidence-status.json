@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-textbook-v11",
+  "revision": "senior-textbook-v12",
   "originalChinese": [
     "一桿「稱仔」",
     "一桿稱仔",
@@ -595,6 +595,10 @@
     [
       "nani-108-chinese-3",
       "第8回 漂鳥集選四首"
+    ],
+    [
+      "nani-108-chinese-3",
+      "第4回 空山靈雨選（暗途、生）"
     ]
   ],
   "workChinese": [
@@ -957,6 +961,46 @@
     [
       "sanmin-108-chinese-4",
       "第11課 俊興街二二四巷"
+    ],
+    [
+      "hanlin-108-chinese-1",
+      "自學 無國界醫生行醫記（第一次叢林手術、大愛非洲行）"
+    ],
+    [
+      "hanlin-108-chinese-2",
+      "第4課 青春並不消逝，只是遷徙"
+    ],
+    [
+      "hanlin-108-chinese-2",
+      "自學 馬祖藍眼淚"
+    ],
+    [
+      "hanlin-108-chinese-3",
+      "第10課 映照你我的鏡"
+    ],
+    [
+      "hanlin-108-chinese-3",
+      "自學 廢墟裡的少年"
+    ],
+    [
+      "hanlin-108-chinese-4",
+      "第8課 七日讀"
+    ],
+    [
+      "hanlin-108-chinese-4",
+      "第10課 愛與死與IG網紅"
+    ],
+    [
+      "hanlin-108-chinese-4",
+      "自學 在地的能源革命：德國能源村的故事"
+    ],
+    [
+      "nani-108-chinese-2",
+      "第7回 八通關種種"
+    ],
+    [
+      "nani-108-chinese-3",
+      "第5回 荒野發聲"
     ]
   ]
 }

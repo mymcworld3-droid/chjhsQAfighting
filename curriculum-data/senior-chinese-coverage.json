@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v13",
+  "revision": "senior-language-public-v14",
   "totals": {
     "public-original-reference": 105,
-    "classical-context-only": 26,
-    "work-context-only": 90,
-    "outline-only": 23
+    "classical-context-only": 27,
+    "work-context-only": 100,
+    "outline-only": 12
   },
   "books": [
     {
@@ -772,8 +772,7 @@
         },
         {
           "unit": "自學 無國界醫生行醫記（第一次叢林手術、大愛非洲行）",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         }
       ]
     },
@@ -797,8 +796,7 @@
         },
         {
           "unit": "第4課 青春並不消逝，只是遷徙",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第5課 鹿港乘桴記",
@@ -840,8 +838,7 @@
         },
         {
           "unit": "自學 馬祖藍眼淚",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         }
       ]
     },
@@ -892,8 +889,7 @@
         },
         {
           "unit": "第10課 映照你我的鏡",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第11課 梵谷的向日葵",
@@ -905,8 +901,7 @@
         },
         {
           "unit": "自學 廢墟裡的少年",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         }
       ]
     },
@@ -948,8 +943,7 @@
         },
         {
           "unit": "第8課 七日讀",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第9課 諫逐客書",
@@ -958,8 +952,7 @@
         },
         {
           "unit": "第10課 愛與死與IG網紅",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第11課 威尼斯商人",
@@ -972,8 +965,7 @@
         },
         {
           "unit": "自學 在地的能源革命：德國能源村的故事",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         }
       ]
     },
@@ -1073,8 +1065,7 @@
         },
         {
           "unit": "第7回 八通關種種",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第8回 飛魚季",
@@ -1120,13 +1111,11 @@
         },
         {
           "unit": "第4回 空山靈雨選（暗途、生）",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "classical-context-only"
         },
         {
           "unit": "第5回 荒野發聲",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第6回 赤壁賦",
