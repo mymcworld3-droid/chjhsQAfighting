@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v2",
+  "revision": "senior-chinese-supplement-v3",
   "basis": "original-thematic-supplement-not-publisher-text",
-  "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。",
+  "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
   "articles": {
     "ideal": {
@@ -14,7 +14,8 @@
       "lexicon": [
         "籌劃",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "憧憬"
       ]
     },
     "farewell": {
@@ -26,7 +27,8 @@
       "lexicon": [
         "凝視",
         "悵惘",
-        "慰藉"
+        "慰藉",
+        "眷戀"
       ]
     },
     "ballad": {
@@ -62,7 +64,8 @@
         "歧見",
         "澄清",
         "砥礪",
-        "蹉跎"
+        "蹉跎",
+        "憧憬"
       ]
     },
     "science": {
@@ -107,7 +110,9 @@
       "lexicon": [
         "凝視",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "眷戀",
+        "蹣跚"
       ]
     },
     "home": {
@@ -118,7 +123,8 @@
       "connection": "空間記憶、今昔轉換、物象",
       "lexicon": [
         "斑駁",
-        "凝視"
+        "凝視",
+        "眷戀"
       ]
     },
     "memory": {
@@ -130,7 +136,9 @@
       "lexicon": [
         "輪廓",
         "斑駁",
-        "慰藉"
+        "慰藉",
+        "眷戀",
+        "斑斕"
       ]
     },
     "ethics": {
@@ -142,7 +150,8 @@
       "lexicon": [
         "斟酌",
         "由衷",
-        "斡旋"
+        "斡旋",
+        "踟躕"
       ]
     },
     "landscape": {
@@ -153,7 +162,8 @@
       "connection": "景物與情感、遊記、視角",
       "lexicon": [
         "休憩",
-        "輪廓"
+        "輪廓",
+        "斑斕"
       ]
     },
     "river": {
@@ -209,7 +219,8 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
       ]
     },
     "justice": {
@@ -220,7 +231,8 @@
       "connection": "勞動權益、人物抉擇、制度",
       "lexicon": [
         "澄清",
-        "訕笑"
+        "訕笑",
+        "踟躕"
       ]
     },
     "art": {
@@ -231,7 +243,8 @@
       "connection": "藝術志趣、形式與內容",
       "lexicon": [
         "輪廓",
-        "斟酌"
+        "斟酌",
+        "斑斕"
       ]
     },
     "self": {
@@ -244,7 +257,9 @@
         "脈絡",
         "抉擇",
         "砥礪",
-        "蹉跎"
+        "蹉跎",
+        "憧憬",
+        "踟躕"
       ]
     },
     "novel": {
@@ -268,7 +283,8 @@
       "lexicon": [
         "歧見",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "蹣跚"
       ]
     },
     "debate": {
@@ -280,7 +296,8 @@
       "lexicon": [
         "澄清",
         "斟酌",
-        "斡旋"
+        "斡旋",
+        "踟躕"
       ]
     },
     "culture": {
@@ -326,7 +343,8 @@
       "lexicon": [
         "訕笑",
         "抉擇",
-        "砥礪"
+        "砥礪",
+        "憧憬"
       ]
     },
     "opera": {
@@ -454,7 +472,8 @@
       "lexicon": [
         "斟酌",
         "抉擇",
-        "砥礪"
+        "砥礪",
+        "憧憬"
       ]
     },
     "travel": {
@@ -547,7 +566,8 @@
       "lexicon": [
         "訕笑",
         "隔閡",
-        "慰藉"
+        "慰藉",
+        "蹣跚"
       ]
     },
     "migration": {
@@ -559,7 +579,8 @@
       "lexicon": [
         "隔閡",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "眷戀"
       ]
     },
     "myth": {
@@ -582,7 +603,8 @@
       "lexicon": [
         "悵惘",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "眷戀"
       ]
     },
     "soldier": {
@@ -594,7 +616,8 @@
       "lexicon": [
         "斟酌",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "眷戀"
       ]
     },
     "portrait": {
@@ -605,7 +628,8 @@
       "connection": "人物側寫、友人視角、價值",
       "lexicon": [
         "脈絡",
-        "由衷"
+        "由衷",
+        "蹣跚"
       ]
     },
     "gender": {
@@ -663,7 +687,9 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "躊躇"
+        "躊躇",
+        "憧憬",
+        "踟躕"
       ]
     },
     "oppression": {
@@ -686,7 +712,8 @@
       "connection": "生態、觀察、資料判讀",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "斑斕"
       ]
     },
     "object": {
@@ -698,7 +725,8 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
       ]
     },
     "secret": {
@@ -733,7 +761,8 @@
       "lexicon": [
         "抉擇",
         "斟酌",
-        "躊躇"
+        "躊躇",
+        "踟躕"
       ]
     },
     "support": {
@@ -768,7 +797,8 @@
       "lexicon": [
         "斟酌",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "蹣跚"
       ]
     },
     "media": {
@@ -837,7 +867,8 @@
       "connection": "生態科普、觀察、推論",
       "lexicon": [
         "澄清",
-        "凝視"
+        "凝視",
+        "斑斕"
       ]
     },
     "time": {
@@ -946,6 +977,149 @@
       "kind": "public-domain-supplement",
       "sourceCheckedAt": "2026-12-14",
       "lexicon": []
+    },
+    "pd-spring-view": {
+      "id": "pd-spring-view",
+      "title": "春望",
+      "author": "杜甫",
+      "genre": "五言律詩",
+      "text": "國破山河在，城春草木深。感時花濺淚，恨別鳥驚心。烽火連三月，家書抵萬金。白頭搔更短，渾欲不勝簪。",
+      "source": "https://zh.wikisource.org/w/index.php?title=春望&oldid=2640428",
+      "connection": "戰亂、家國情懷、移情與反襯",
+      "variantNote": "依所列來源主文標點整理；不以異文或版本字形差異判分。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-ascending": {
+      "id": "pd-ascending",
+      "title": "登高",
+      "author": "杜甫",
+      "genre": "七言律詩",
+      "text": "風急天高猿嘯哀，渚清沙白鳥飛回。無邊落木蕭蕭下，不盡長江滾滾來。萬里悲秋常作客，百年多病獨登臺。艱難苦恨繁霜鬢，潦倒新停濁酒杯。",
+      "source": "https://zh.wikisource.org/w/index.php?title=登高&oldid=2608778",
+      "connection": "悲秋、對偶、羈旅與景情",
+      "variantNote": "依所列來源主文標點整理；不以異文或版本字形差異判分。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-autumn-mountain": {
+      "id": "pd-autumn-mountain",
+      "title": "山居秋暝",
+      "author": "王維",
+      "genre": "五言律詩",
+      "text": "空山新雨後，天氣晚來秋。明月松間照，清泉石上流。竹喧歸浣女，蓮動下漁舟。隨意春芳歇，王孫自可留。",
+      "source": "https://zh.wikisource.org/w/index.php?title=山居秋暝&oldid=2276100",
+      "connection": "山水、視聽描寫、動靜相映",
+      "variantNote": "依所列來源主文標點整理；不以異文或版本字形差異判分。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-send-yuan": {
+      "id": "pd-send-yuan",
+      "title": "送元二使安西",
+      "author": "王維",
+      "genre": "七言絕句",
+      "text": "渭城朝雨浥輕塵，客舍青青柳色新。勸君更盡一杯酒，西出陽關無故人。",
+      "source": "https://zh.wikisource.org/w/index.php?title=送元二使安西&oldid=2648349",
+      "connection": "送別、場景、以行動寄託情感",
+      "variantNote": "依所列來源主文標點整理；不以異文或版本字形差異判分。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-yellow-crane": {
+      "id": "pd-yellow-crane",
+      "title": "黃鶴樓送孟浩然之廣陵",
+      "author": "李白",
+      "genre": "七言絕句",
+      "text": "故人西辭黃鶴樓，煙花三月下揚州。孤帆遠影碧山盡，唯見長江天際流。",
+      "source": "https://zh.wikisource.org/w/index.php?title=黃鶴樓送孟浩然之廣陵&oldid=2648633",
+      "connection": "送別、視線推移、景中含情",
+      "variantNote": "依所列來源主文標點整理；不以異文或版本字形差異判分。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-drinking-five": {
+      "id": "pd-drinking-five",
+      "title": "飲酒（其五）",
+      "author": "陶淵明",
+      "genre": "五言古詩",
+      "text": "結廬在人境，而無車馬喧。問君何能爾？心遠地自偏。採菊東籬下，悠然見南山。山氣日夕佳，飛鳥相與還。此中有真意，欲辯已忘言。",
+      "source": "https://zh.wikisource.org/wiki/饮酒（其五）",
+      "connection": "田園、心境、自然意象與價值選擇",
+      "variantNote": "依所列來源主文標點整理；不以異文或版本字形差異判分。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "alt-farewell": {
+      "id": "alt-farewell",
+      "title": "未熄的月臺燈",
+      "genre": "敘事短文",
+      "text": "列車已遠，月臺上的燈仍然亮著。女孩將原本準備好的長信收回袋中，只傳了一句平安抵達再告訴我。回家的路上，她才發現自己記得的並不是告別的話，而是對方揮手時被風掀起的衣袖。",
+      "connection": "離別、細節、留白",
+      "lexicon": [
+        "眷戀"
+      ]
+    },
+    "alt-teacher": {
+      "id": "alt-teacher",
+      "title": "黑板上的第二個答案",
+      "genre": "議論短文",
+      "text": "一道題目被兩名學生用不同的方法解出。老師沒有立即宣布誰的方法更好，而是請大家找出兩種推理各自依賴的條件。有人發現原先看似多餘的步驟恰能說明特殊情況。教學若只留下最快的答案，可能也刪去了理解如何形成的過程。",
+      "connection": "學習方法、論證與條件",
+      "lexicon": [
+        "砥礪",
+        "憧憬"
+      ]
+    },
+    "alt-landscape": {
+      "id": "alt-landscape",
+      "title": "雨後的石階",
+      "genre": "寫景短文",
+      "text": "雨歇之後，石階映出碎裂的天光。遠處的鳥鳴偶爾穿過樹梢，近處卻只聽得水沿著青苔往下滴落。遊人接連走過，唯有一人停在石階旁，直到水聲漸弱才起身。他並未看見更壯闊的景色，卻比來時更清楚地察覺四周。",
+      "connection": "感官描寫、動靜對照、心境",
+      "lexicon": [
+        "斑斕",
+        "凝視"
+      ]
+    },
+    "alt-family": {
+      "id": "alt-family",
+      "title": "補過的布袋",
+      "genre": "敘事短文",
+      "text": "母親整理房間時，把磨破的布袋放在桌上。孩子原想替她買一個新的，卻看見每一處補丁都用不同顏色的線縫成。母親說，那是不同時期留下的記號。孩子於是不再急著替換它，而是問起第一塊補丁的來歷。",
+      "connection": "親情、物件、時間與敘事",
+      "lexicon": [
+        "眷戀",
+        "斑駁"
+      ]
+    },
+    "alt-ethics": {
+      "id": "alt-ethics",
+      "title": "沒有人排隊的窗口",
+      "genre": "議論短文",
+      "text": "服務窗口前貼著依序辦理的告示，卻有人認為只要熟識承辦人就能節省時間。另一人指出，規則的意義不只在於提升效率，也在於讓彼此不相識的人有同等的機會。當例外確有必要時，理由應能公開說明，而不只是私人關係。",
+      "connection": "公平、例外與公共規則",
+      "lexicon": [
+        "歧見",
+        "斡旋"
+      ]
+    },
+    "alt-war": {
+      "id": "alt-war",
+      "title": "沒有日期的明信片",
+      "genre": "敘事短文",
+      "text": "展覽裡有一張沒有日期的明信片，背面只寫著希望下一次能在家中吃飯。策展人沒有替寫信者推測戰事中的遭遇，而是將已查證的行程與尚未確定的時間分別標記。觀眾從簡短的文字感受到思念，也看見歷史敘事必須承認證據的界限。",
+      "connection": "戰爭記憶、史料與情感",
+      "lexicon": [
+        "眷戀",
+        "脈絡"
+      ]
     }
   },
   "dictionary": {
@@ -1213,6 +1387,64 @@
       ],
       "pronunciationEligible": true,
       "sourceCheckedAt": "2026-12-14"
+    },
+    "憧憬": {
+      "word": "憧憬",
+      "zhuyin": "ㄔㄨㄥ ㄐㄧㄥˇ",
+      "char": "憬",
+      "sound": "ㄐㄧㄥˇ",
+      "meaning": "對未來美好事物的期待與想像",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=33050&la=0&powerMode=0",
+      "shapeDistractors": [
+        "憧景",
+        "憧警",
+        "憧儆"
+      ],
+      "pronunciationEligible": true
+    },
+    "眷戀": {
+      "word": "眷戀",
+      "zhuyin": "ㄐㄩㄢˋ ㄌㄧㄢˋ",
+      "char": "眷",
+      "sound": "ㄐㄩㄢˋ",
+      "meaning": "對人或事物深切依戀",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=24233&la=0&powerMode=0",
+      "shapeDistractors": [
+        "卷戀",
+        "券戀",
+        "倦戀"
+      ],
+      "pronunciationEligible": true
+    },
+    "蹣跚": {
+      "word": "蹣跚",
+      "zhuyin": "ㄇㄢˊ ㄕㄢ",
+      "char": "跚",
+      "sound": "ㄕㄢ",
+      "meaning": "走路搖晃而不穩",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=4133&la=0&powerMode=0",
+      "shapeDistractors": [],
+      "pronunciationEligible": true
+    },
+    "斑斕": {
+      "word": "斑斕",
+      "zhuyin": "ㄅㄢ ㄌㄢˊ",
+      "char": "斕",
+      "sound": "ㄌㄢˊ",
+      "meaning": "色彩或花紋鮮明華麗",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=918&la=0&powerMode=0",
+      "shapeDistractors": [],
+      "pronunciationEligible": true
+    },
+    "踟躕": {
+      "word": "踟躕",
+      "zhuyin": "ㄔˊ ㄔㄨˊ",
+      "char": "踟",
+      "sound": "ㄔˊ",
+      "meaning": "因猶豫而徘徊不前",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31449&la=0&powerMode=0",
+      "shapeDistractors": [],
+      "pronunciationEligible": true
     }
   },
   "rows": [
@@ -1224,10 +1456,12 @@
       "lexicon": [
         "籌劃",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "憧憬"
       ],
       "additionalArticleIds": [
-        "pd-return"
+        "pd-return",
+        "pd-drinking-five"
       ]
     },
     {
@@ -1238,7 +1472,13 @@
       "lexicon": [
         "凝視",
         "悵惘",
-        "慰藉"
+        "慰藉",
+        "眷戀"
+      ],
+      "additionalArticleIds": [
+        "pd-send-yuan",
+        "pd-yellow-crane",
+        "alt-farewell"
       ]
     },
     {
@@ -1260,6 +1500,9 @@
         "歧見",
         "由衷",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-send-yuan"
       ]
     },
     {
@@ -1271,10 +1514,12 @@
         "歧見",
         "澄清",
         "砥礪",
-        "蹉跎"
+        "蹉跎",
+        "憧憬"
       ],
       "additionalArticleIds": [
-        "pd-study"
+        "pd-study",
+        "alt-teacher"
       ]
     },
     {
@@ -1315,7 +1560,12 @@
       "lexicon": [
         "凝視",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "眷戀",
+        "蹣跚"
+      ],
+      "additionalArticleIds": [
+        "alt-family"
       ]
     },
     {
@@ -1325,10 +1575,12 @@
       "articleId": "home",
       "lexicon": [
         "斑駁",
-        "凝視"
+        "凝視",
+        "眷戀"
       ],
       "additionalArticleIds": [
-        "pd-room"
+        "pd-room",
+        "alt-family"
       ]
     },
     {
@@ -1339,7 +1591,12 @@
       "lexicon": [
         "輪廓",
         "斑駁",
-        "慰藉"
+        "慰藉",
+        "眷戀",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "alt-family"
       ]
     },
     {
@@ -1350,7 +1607,11 @@
       "lexicon": [
         "斟酌",
         "由衷",
-        "斡旋"
+        "斡旋",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -1360,10 +1621,14 @@
       "articleId": "landscape",
       "lexicon": [
         "休憩",
-        "輪廓"
+        "輪廓",
+        "斑斕"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -1374,6 +1639,9 @@
       "lexicon": [
         "脈絡",
         "澄清"
+      ],
+      "additionalArticleIds": [
+        "pd-yellow-crane"
       ]
     },
     {
@@ -1386,7 +1654,9 @@
         "輪廓"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -1397,6 +1667,10 @@
       "lexicon": [
         "跋涉",
         "凝視"
+      ],
+      "additionalArticleIds": [
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -1417,7 +1691,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -1427,7 +1707,11 @@
       "articleId": "justice",
       "lexicon": [
         "澄清",
-        "訕笑"
+        "訕笑",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -1437,7 +1721,8 @@
       "articleId": "art",
       "lexicon": [
         "輪廓",
-        "斟酌"
+        "斟酌",
+        "斑斕"
       ],
       "additionalArticleIds": [
         "pd-lotus"
@@ -1452,10 +1737,13 @@
         "脈絡",
         "抉擇",
         "砥礪",
-        "蹉跎"
+        "蹉跎",
+        "憧憬",
+        "踟躕"
       ],
       "additionalArticleIds": [
-        "pd-mencius"
+        "pd-mencius",
+        "pd-drinking-five"
       ]
     },
     {
@@ -1477,7 +1765,8 @@
       "lexicon": [
         "歧見",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "蹣跚"
       ]
     },
     {
@@ -1488,10 +1777,12 @@
       "lexicon": [
         "澄清",
         "斟酌",
-        "斡旋"
+        "斡旋",
+        "踟躕"
       ],
       "additionalArticleIds": [
-        "pd-mencius"
+        "pd-mencius",
+        "alt-ethics"
       ]
     },
     {
@@ -1523,6 +1814,9 @@
       "lexicon": [
         "澄清",
         "脈絡"
+      ],
+      "additionalArticleIds": [
+        "alt-war"
       ]
     },
     {
@@ -1533,7 +1827,8 @@
       "lexicon": [
         "訕笑",
         "抉擇",
-        "砥礪"
+        "砥礪",
+        "憧憬"
       ]
     },
     {
@@ -1556,7 +1851,8 @@
         "斟酌"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-drinking-five"
       ]
     },
     {
@@ -1578,6 +1874,9 @@
         "悵惘",
         "凝視",
         "慰藉"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending"
       ]
     },
     {
@@ -1588,7 +1887,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -1621,7 +1926,11 @@
       "lexicon": [
         "澄清",
         "斟酌",
-        "斡旋"
+        "斡旋",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -1633,6 +1942,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -1675,7 +1987,11 @@
       "lexicon": [
         "斟酌",
         "抉擇",
-        "砥礪"
+        "砥礪",
+        "憧憬"
+      ],
+      "additionalArticleIds": [
+        "alt-teacher"
       ]
     },
     {
@@ -1721,6 +2037,10 @@
         "脈絡",
         "悵惘",
         "慰藉"
+      ],
+      "additionalArticleIds": [
+        "pd-spring-view",
+        "alt-war"
       ]
     },
     {
@@ -1744,7 +2064,9 @@
         "砥礪"
       ],
       "additionalArticleIds": [
-        "pd-return"
+        "pd-return",
+        "pd-autumn-mountain",
+        "pd-drinking-five"
       ]
     },
     {
@@ -1755,6 +2077,9 @@
       "lexicon": [
         "歧見",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-drinking-five"
       ]
     },
     {
@@ -1775,10 +2100,12 @@
       "articleId": "home",
       "lexicon": [
         "斑駁",
-        "凝視"
+        "凝視",
+        "眷戀"
       ],
       "additionalArticleIds": [
-        "pd-room"
+        "pd-room",
+        "alt-family"
       ]
     },
     {
@@ -1789,7 +2116,8 @@
       "lexicon": [
         "訕笑",
         "隔閡",
-        "慰藉"
+        "慰藉",
+        "蹣跚"
       ]
     },
     {
@@ -1801,6 +2129,9 @@
         "歧見",
         "由衷",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-send-yuan"
       ]
     },
     {
@@ -1812,10 +2143,12 @@
         "歧見",
         "澄清",
         "砥礪",
-        "蹉跎"
+        "蹉跎",
+        "憧憬"
       ],
       "additionalArticleIds": [
-        "pd-study"
+        "pd-study",
+        "alt-teacher"
       ]
     },
     {
@@ -1825,7 +2158,8 @@
       "articleId": "portrait",
       "lexicon": [
         "脈絡",
-        "由衷"
+        "由衷",
+        "蹣跚"
       ]
     },
     {
@@ -1847,7 +2181,11 @@
       "lexicon": [
         "隔閡",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "眷戀"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending"
       ]
     },
     {
@@ -1858,7 +2196,11 @@
       "lexicon": [
         "隔閡",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "眷戀"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending"
       ]
     },
     {
@@ -1879,7 +2221,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -1901,7 +2249,11 @@
       "lexicon": [
         "悵惘",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "眷戀"
+      ],
+      "additionalArticleIds": [
+        "pd-spring-view"
       ]
     },
     {
@@ -1912,7 +2264,13 @@
       "lexicon": [
         "斟酌",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "眷戀"
+      ],
+      "additionalArticleIds": [
+        "pd-spring-view",
+        "pd-send-yuan",
+        "alt-war"
       ]
     },
     {
@@ -1923,7 +2281,12 @@
       "lexicon": [
         "凝視",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "眷戀",
+        "蹣跚"
+      ],
+      "additionalArticleIds": [
+        "alt-family"
       ]
     },
     {
@@ -1934,7 +2297,13 @@
       "lexicon": [
         "凝視",
         "悵惘",
-        "慰藉"
+        "慰藉",
+        "眷戀"
+      ],
+      "additionalArticleIds": [
+        "pd-send-yuan",
+        "pd-yellow-crane",
+        "alt-farewell"
       ]
     },
     {
@@ -1944,7 +2313,8 @@
       "articleId": "portrait",
       "lexicon": [
         "脈絡",
-        "由衷"
+        "由衷",
+        "蹣跚"
       ]
     },
     {
@@ -1954,7 +2324,8 @@
       "articleId": "art",
       "lexicon": [
         "輪廓",
-        "斟酌"
+        "斟酌",
+        "斑斕"
       ],
       "additionalArticleIds": [
         "pd-lotus"
@@ -2009,7 +2380,8 @@
       "lexicon": [
         "斟酌",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "蹣跚"
       ]
     },
     {
@@ -2020,6 +2392,9 @@
       "lexicon": [
         "歧見",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-drinking-five"
       ]
     },
     {
@@ -2041,7 +2416,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -2051,7 +2432,8 @@
       "articleId": "art",
       "lexicon": [
         "輪廓",
-        "斟酌"
+        "斟酌",
+        "斑斕"
       ],
       "additionalArticleIds": [
         "pd-study"
@@ -2075,10 +2457,12 @@
       "lexicon": [
         "籌劃",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "憧憬"
       ],
       "additionalArticleIds": [
-        "pd-return"
+        "pd-return",
+        "pd-drinking-five"
       ]
     },
     {
@@ -2121,7 +2505,12 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -2133,6 +2522,9 @@
         "悵惘",
         "凝視",
         "慰藉"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending"
       ]
     },
     {
@@ -2143,7 +2535,11 @@
       "lexicon": [
         "澄清",
         "斟酌",
-        "斡旋"
+        "斡旋",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -2166,6 +2562,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -2199,7 +2598,8 @@
         "斟酌"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-drinking-five"
       ]
     },
     {
@@ -2213,7 +2613,8 @@
         "躊躇"
       ],
       "additionalArticleIds": [
-        "pd-mencius"
+        "pd-mencius",
+        "alt-war"
       ]
     },
     {
@@ -2225,6 +2626,9 @@
         "抉擇",
         "脈絡",
         "躊躇"
+      ],
+      "additionalArticleIds": [
+        "alt-war"
       ]
     },
     {
@@ -2248,7 +2652,9 @@
         "砥礪"
       ],
       "additionalArticleIds": [
-        "pd-return"
+        "pd-return",
+        "pd-autumn-mountain",
+        "pd-drinking-five"
       ]
     },
     {
@@ -2272,7 +2678,9 @@
         "輪廓"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -2293,7 +2701,9 @@
       "lexicon": [
         "斟酌",
         "歧見",
-        "躊躇"
+        "躊躇",
+        "憧憬",
+        "踟躕"
       ]
     },
     {
@@ -2304,10 +2714,12 @@
       "lexicon": [
         "籌劃",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "憧憬"
       ],
       "additionalArticleIds": [
-        "pd-return"
+        "pd-return",
+        "pd-drinking-five"
       ]
     },
     {
@@ -2318,7 +2730,13 @@
       "lexicon": [
         "凝視",
         "悵惘",
-        "慰藉"
+        "慰藉",
+        "眷戀"
+      ],
+      "additionalArticleIds": [
+        "pd-send-yuan",
+        "pd-yellow-crane",
+        "alt-farewell"
       ]
     },
     {
@@ -2330,10 +2748,12 @@
         "歧見",
         "澄清",
         "砥礪",
-        "蹉跎"
+        "蹉跎",
+        "憧憬"
       ],
       "additionalArticleIds": [
-        "pd-study"
+        "pd-study",
+        "alt-teacher"
       ]
     },
     {
@@ -2364,7 +2784,12 @@
       "lexicon": [
         "凝視",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "眷戀",
+        "蹣跚"
+      ],
+      "additionalArticleIds": [
+        "alt-family"
       ]
     },
     {
@@ -2374,10 +2799,14 @@
       "articleId": "landscape",
       "lexicon": [
         "休憩",
-        "輪廓"
+        "輪廓",
+        "斑斕"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -2397,10 +2826,12 @@
       "articleId": "home",
       "lexicon": [
         "斑駁",
-        "凝視"
+        "凝視",
+        "眷戀"
       ],
       "additionalArticleIds": [
-        "pd-room"
+        "pd-room",
+        "alt-family"
       ]
     },
     {
@@ -2420,7 +2851,8 @@
       "articleId": "art",
       "lexicon": [
         "輪廓",
-        "斟酌"
+        "斟酌",
+        "斑斕"
       ]
     },
     {
@@ -2431,7 +2863,11 @@
       "lexicon": [
         "斟酌",
         "由衷",
-        "斡旋"
+        "斡旋",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -2444,7 +2880,9 @@
         "輪廓"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -2455,10 +2893,12 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
       ],
       "additionalArticleIds": [
-        "pd-lotus"
+        "pd-lotus",
+        "pd-drinking-five"
       ]
     },
     {
@@ -2491,7 +2931,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -2523,6 +2969,10 @@
       "lexicon": [
         "跋涉",
         "凝視"
+      ],
+      "additionalArticleIds": [
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -2534,6 +2984,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -2544,7 +2997,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -2566,7 +3025,8 @@
       "lexicon": [
         "訕笑",
         "抉擇",
-        "砥礪"
+        "砥礪",
+        "憧憬"
       ]
     },
     {
@@ -2587,7 +3047,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -2598,6 +3064,9 @@
       "lexicon": [
         "脈絡",
         "澄清"
+      ],
+      "additionalArticleIds": [
+        "pd-yellow-crane"
       ]
     },
     {
@@ -2618,7 +3087,11 @@
       "articleId": "justice",
       "lexicon": [
         "澄清",
-        "訕笑"
+        "訕笑",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -2661,7 +3134,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -2682,7 +3161,11 @@
       "lexicon": [
         "澄清",
         "斟酌",
-        "斡旋"
+        "斡旋",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -2692,7 +3175,8 @@
       "articleId": "art",
       "lexicon": [
         "輪廓",
-        "斟酌"
+        "斟酌",
+        "斑斕"
       ],
       "additionalArticleIds": [
         "pd-lotus"
@@ -2707,10 +3191,13 @@
         "脈絡",
         "抉擇",
         "砥礪",
-        "蹉跎"
+        "蹉跎",
+        "憧憬",
+        "踟躕"
       ],
       "additionalArticleIds": [
-        "pd-mencius"
+        "pd-mencius",
+        "pd-drinking-five"
       ]
     },
     {
@@ -2723,7 +3210,8 @@
         "斟酌"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-drinking-five"
       ]
     },
     {
@@ -2733,7 +3221,8 @@
       "articleId": "ecology",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "斑斕"
       ]
     },
     {
@@ -2745,6 +3234,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -2755,7 +3247,8 @@
       "lexicon": [
         "抉擇",
         "斟酌",
-        "躊躇"
+        "躊躇",
+        "踟躕"
       ],
       "additionalArticleIds": [
         "pd-mencius"
@@ -2770,6 +3263,9 @@
         "悵惘",
         "凝視",
         "慰藉"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending"
       ]
     },
     {
@@ -2791,7 +3287,11 @@
       "lexicon": [
         "斟酌",
         "抉擇",
-        "砥礪"
+        "砥礪",
+        "憧憬"
+      ],
+      "additionalArticleIds": [
+        "alt-teacher"
       ]
     },
     {
@@ -2802,7 +3302,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -2823,6 +3329,9 @@
       "lexicon": [
         "歧見",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-drinking-five"
       ]
     },
     {
@@ -2833,7 +3342,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -2845,10 +3360,12 @@
         "歧見",
         "澄清",
         "砥礪",
-        "蹉跎"
+        "蹉跎",
+        "憧憬"
       ],
       "additionalArticleIds": [
-        "pd-study"
+        "pd-study",
+        "alt-teacher"
       ]
     },
     {
@@ -2868,10 +3385,12 @@
       "articleId": "home",
       "lexicon": [
         "斑駁",
-        "凝視"
+        "凝視",
+        "眷戀"
       ],
       "additionalArticleIds": [
-        "pd-room"
+        "pd-room",
+        "alt-family"
       ]
     },
     {
@@ -2913,10 +3432,12 @@
       "lexicon": [
         "籌劃",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "憧憬"
       ],
       "additionalArticleIds": [
-        "pd-return"
+        "pd-return",
+        "pd-drinking-five"
       ]
     },
     {
@@ -2927,7 +3448,12 @@
       "lexicon": [
         "凝視",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "眷戀",
+        "蹣跚"
+      ],
+      "additionalArticleIds": [
+        "alt-family"
       ]
     },
     {
@@ -2950,10 +3476,13 @@
         "脈絡",
         "抉擇",
         "砥礪",
-        "蹉跎"
+        "蹉跎",
+        "憧憬",
+        "踟躕"
       ],
       "additionalArticleIds": [
-        "pd-mencius"
+        "pd-mencius",
+        "pd-drinking-five"
       ]
     },
     {
@@ -2964,7 +3493,11 @@
       "lexicon": [
         "斟酌",
         "由衷",
-        "斡旋"
+        "斡旋",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -2975,7 +3508,8 @@
       "lexicon": [
         "斟酌",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "蹣跚"
       ]
     },
     {
@@ -2987,6 +3521,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -2997,7 +3534,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -3010,7 +3553,9 @@
         "輪廓"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -3042,6 +3587,10 @@
       "lexicon": [
         "跋涉",
         "凝視"
+      ],
+      "additionalArticleIds": [
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -3052,7 +3601,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -3062,7 +3617,11 @@
       "articleId": "justice",
       "lexicon": [
         "澄清",
-        "訕笑"
+        "訕笑",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -3085,6 +3644,10 @@
         "抉擇",
         "輪廓",
         "砥礪"
+      ],
+      "additionalArticleIds": [
+        "pd-autumn-mountain",
+        "pd-drinking-five"
       ]
     },
     {
@@ -3106,7 +3669,11 @@
       "lexicon": [
         "斟酌",
         "由衷",
-        "斡旋"
+        "斡旋",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -3116,7 +3683,8 @@
       "articleId": "light",
       "lexicon": [
         "澄清",
-        "凝視"
+        "凝視",
+        "斑斕"
       ]
     },
     {
@@ -3138,6 +3706,10 @@
       "lexicon": [
         "跋涉",
         "凝視"
+      ],
+      "additionalArticleIds": [
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -3148,7 +3720,8 @@
       "lexicon": [
         "訕笑",
         "抉擇",
-        "砥礪"
+        "砥礪",
+        "憧憬"
       ]
     },
     {
@@ -3159,7 +3732,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -3170,7 +3749,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -3183,7 +3768,8 @@
         "斟酌"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-drinking-five"
       ]
     },
     {
@@ -3204,7 +3790,8 @@
       "lexicon": [
         "歧見",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "蹣跚"
       ]
     },
     {
@@ -3235,7 +3822,8 @@
       "articleId": "art",
       "lexicon": [
         "輪廓",
-        "斟酌"
+        "斟酌",
+        "斑斕"
       ]
     },
     {
@@ -3246,10 +3834,12 @@
       "lexicon": [
         "澄清",
         "斟酌",
-        "斡旋"
+        "斡旋",
+        "踟躕"
       ],
       "additionalArticleIds": [
-        "pd-mencius"
+        "pd-mencius",
+        "alt-ethics"
       ]
     },
     {
@@ -3270,7 +3860,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -3281,7 +3877,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -3304,6 +3906,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -3315,6 +3920,9 @@
         "悵惘",
         "凝視",
         "慰藉"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending"
       ]
     },
     {
@@ -3324,7 +3932,8 @@
       "articleId": "art",
       "lexicon": [
         "輪廓",
-        "斟酌"
+        "斟酌",
+        "斑斕"
       ],
       "additionalArticleIds": [
         "pd-lotus"
@@ -3339,6 +3948,10 @@
         "脈絡",
         "悵惘",
         "慰藉"
+      ],
+      "additionalArticleIds": [
+        "pd-spring-view",
+        "alt-war"
       ]
     },
     {
@@ -3360,7 +3973,11 @@
       "lexicon": [
         "斟酌",
         "抉擇",
-        "砥礪"
+        "砥礪",
+        "憧憬"
+      ],
+      "additionalArticleIds": [
+        "alt-teacher"
       ]
     },
     {
@@ -3392,7 +4009,11 @@
       "lexicon": [
         "澄清",
         "斟酌",
-        "斡旋"
+        "斡旋",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -3413,10 +4034,12 @@
       "lexicon": [
         "籌劃",
         "歧見",
-        "斡旋"
+        "斡旋",
+        "憧憬"
       ],
       "additionalArticleIds": [
-        "pd-return"
+        "pd-return",
+        "pd-drinking-five"
       ]
     },
     {
@@ -3427,7 +4050,12 @@
       "lexicon": [
         "凝視",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "眷戀",
+        "蹣跚"
+      ],
+      "additionalArticleIds": [
+        "alt-family"
       ]
     },
     {
@@ -3439,10 +4067,12 @@
         "歧見",
         "澄清",
         "砥礪",
-        "蹉跎"
+        "蹉跎",
+        "憧憬"
       ],
       "additionalArticleIds": [
-        "pd-study"
+        "pd-study",
+        "alt-teacher"
       ]
     },
     {
@@ -3463,10 +4093,12 @@
       "articleId": "home",
       "lexicon": [
         "斑駁",
-        "凝視"
+        "凝視",
+        "眷戀"
       ],
       "additionalArticleIds": [
-        "pd-room"
+        "pd-room",
+        "alt-family"
       ]
     },
     {
@@ -3477,7 +4109,12 @@
       "lexicon": [
         "輪廓",
         "斑駁",
-        "慰藉"
+        "慰藉",
+        "眷戀",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "alt-family"
       ]
     },
     {
@@ -3490,7 +4127,9 @@
         "輪廓"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -3501,7 +4140,11 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-drinking-five"
       ]
     },
     {
@@ -3511,7 +4154,11 @@
       "articleId": "justice",
       "lexicon": [
         "澄清",
-        "訕笑"
+        "訕笑",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -3522,7 +4169,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -3533,7 +4186,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -3558,7 +4217,9 @@
         "砥礪"
       ],
       "additionalArticleIds": [
-        "pd-return"
+        "pd-return",
+        "pd-autumn-mountain",
+        "pd-drinking-five"
       ]
     },
     {
@@ -3580,7 +4241,12 @@
       "lexicon": [
         "凝視",
         "由衷",
-        "慰藉"
+        "慰藉",
+        "眷戀",
+        "蹣跚"
+      ],
+      "additionalArticleIds": [
+        "alt-family"
       ]
     },
     {
@@ -3612,7 +4278,8 @@
       "lexicon": [
         "訕笑",
         "抉擇",
-        "砥礪"
+        "砥礪",
+        "憧憬"
       ]
     },
     {
@@ -3623,6 +4290,10 @@
       "lexicon": [
         "跋涉",
         "凝視"
+      ],
+      "additionalArticleIds": [
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -3643,6 +4314,9 @@
       "lexicon": [
         "歧見",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-drinking-five"
       ]
     },
     {
@@ -3663,7 +4337,11 @@
       "lexicon": [
         "澄清",
         "斟酌",
-        "斡旋"
+        "斡旋",
+        "踟躕"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -3674,7 +4352,8 @@
       "lexicon": [
         "訕笑",
         "抉擇",
-        "砥礪"
+        "砥礪",
+        "憧憬"
       ]
     },
     {
@@ -3684,10 +4363,12 @@
       "articleId": "home",
       "lexicon": [
         "斑駁",
-        "凝視"
+        "凝視",
+        "眷戀"
       ],
       "additionalArticleIds": [
-        "pd-room"
+        "pd-room",
+        "alt-family"
       ]
     },
     {
@@ -3697,10 +4378,14 @@
       "articleId": "landscape",
       "lexicon": [
         "休憩",
-        "輪廓"
+        "輪廓",
+        "斑斕"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "alt-landscape"
       ]
     },
     {
@@ -3712,6 +4397,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-ethics"
       ]
     },
     {
@@ -3722,6 +4410,9 @@
       "lexicon": [
         "歧見",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-drinking-five"
       ]
     },
     {
@@ -3731,7 +4422,8 @@
       "articleId": "ecology",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "斑斕"
       ]
     },
     {
@@ -3744,7 +4436,8 @@
         "斟酌"
       ],
       "additionalArticleIds": [
-        "pd-moon"
+        "pd-moon",
+        "pd-drinking-five"
       ]
     },
     {
@@ -3766,7 +4459,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -3776,7 +4475,8 @@
       "articleId": "art",
       "lexicon": [
         "輪廓",
-        "斟酌"
+        "斟酌",
+        "斑斕"
       ],
       "additionalArticleIds": [
         "pd-lotus"
@@ -3790,7 +4490,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -3801,7 +4507,13 @@
       "lexicon": [
         "凝視",
         "輪廓",
-        "慰藉"
+        "慰藉",
+        "斑斕"
+      ],
+      "additionalArticleIds": [
+        "pd-ascending",
+        "pd-autumn-mountain",
+        "pd-yellow-crane"
       ]
     },
     {
@@ -3864,7 +4576,11 @@
       "lexicon": [
         "斟酌",
         "抉擇",
-        "砥礪"
+        "砥礪",
+        "憧憬"
+      ],
+      "additionalArticleIds": [
+        "alt-teacher"
       ]
     },
     {
@@ -3875,7 +4591,11 @@
       "lexicon": [
         "斟酌",
         "抉擇",
-        "砥礪"
+        "砥礪",
+        "憧憬"
+      ],
+      "additionalArticleIds": [
+        "alt-teacher"
       ]
     },
     {
@@ -3950,6 +4670,9 @@
         "抉擇",
         "脈絡",
         "躊躇"
+      ],
+      "additionalArticleIds": [
+        "alt-war"
       ]
     }
   ]
