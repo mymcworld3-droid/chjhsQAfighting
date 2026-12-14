@@ -713,7 +713,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     </style>
     <link rel="stylesheet" href="styles/shared-gameplay.css?v=20261125-v2-final-v1">
     <link rel="stylesheet" href="styles/sect-navigation-v3.css?v=20261212-single-back">
-    <link rel="stylesheet" href="styles/sect-lobby.css?v=20261212-free-practice">
+    <link rel="stylesheet" href="styles/sect-lobby.css?v=20261214-free-main">
     <link rel="stylesheet" href="styles/sect-pages-v3.css?v=20261214-expedition-unified">
 </head>
 <body class="xianxia-theme ui-cleanup font-sans h-[100dvh] flex flex-col overflow-hidden text-slate-100 selection:bg-cyan-500 selection:text-white bg-slate-950">
@@ -884,14 +884,14 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <section class="home-practice" aria-label="今日修行">
                     <h3 class="home-section-label">今日修行</h3>
         <div class="xiuxian-quick-actions" aria-label="修行快捷入口">
-<button id="btn-home-start" type="button" onclick="startQuizFlow()" class="xiuxian-quick-btn group"><span class="home-v2-cta-glow" aria-hidden="true"></span>
+<button id="btn-home-start" type="button" onclick="document.getElementById('page-home').hasAttribute('data-home-novice') ? startQuizFlow() : startFreeQuizFlow()" class="xiuxian-quick-btn group"><span class="home-v2-cta-glow" aria-hidden="true"></span>
                     <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center group-hover:bg-blue-500/40 transition border border-blue-500/30">
                         <i class="fa-solid fa-scroll text-blue-400 text-lg group-hover:scale-110 transition-transform"></i>
                     </div>
                     <div class="flex flex-col items-start">
-                        <span class="home-trial-label font-sci text-sm font-bold text-white tracking-widest" data-i18n="btn_solo">問道試煉</span>
+                        <span class="home-trial-label font-sci text-sm font-bold text-white tracking-widest" >自由問道</span>
                         <span id="home-novice-action-label" class="font-sci" hidden></span>
-                        <span class="text-[9px] text-blue-300 font-mono">答題蓄力 · 走位獵妖</span>
+                        <span class="text-[9px] text-blue-300 font-mono">靜心修行 · 感悟天地</span>
                     </div>
                     <span class="sect-lobby-enter" aria-hidden="true">›</span>
                 </button>
@@ -1018,7 +1018,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <header class="gameplay-heading qy-page-heading">
                     <h2 id="gameplay-page-title">歷練</h2>
                 </header>
-                <div class="gameplay-entries" aria-label="選擇歷練項目"><button type="button" id="gameplay-sparring-entry" class="gameplay-dungeon-entry" data-sp-launcher aria-expanded="false"><i class="fa-solid fa-chess-knight" aria-hidden="true"></i><span><strong>玩家切磋</strong><small>雙人對戰 · 武器與戰術練習</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="gameplay-dungeon-entry" data-launch-permanent hidden><i class="fa-solid fa-mountain" aria-hidden="true"></i><span><strong>青雲祖庭</strong><small>化神境 · 常駐試煉</small></span></button></div>
+                <div class="gameplay-entries" aria-label="選擇歷練項目"><button type="button" id="gameplay-trial-entry" class="gameplay-dungeon-entry" onclick="startQuizFlow()"><i class="fa-solid fa-scroll" aria-hidden="true"></i><span><strong>問道試煉</strong><small>答題蓄力 · 走位獵妖</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" id="gameplay-sparring-entry" class="gameplay-dungeon-entry" data-sp-launcher aria-expanded="false"><i class="fa-solid fa-chess-knight" aria-hidden="true"></i><span><strong>玩家切磋</strong><small>雙人對戰 · 武器與戰術練習</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="gameplay-dungeon-entry" data-launch-permanent hidden><i class="fa-solid fa-mountain" aria-hidden="true"></i><span><strong>青雲祖庭</strong><small>化神境 · 常駐試煉</small></span></button></div>
             </div>
         </section>
 
@@ -1136,7 +1136,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                         </button>
                         <button id="btn-quiz-scope-exclusion" data-qy-tool="scope" type="button" onclick="openQuizScopeExclusion()" hidden class="flex-1 min-w-[42%] sm:min-w-0 py-3 text-amber-300 text-xs text-center hover:text-amber-200 transition border border-transparent hover:border-amber-500/20 rounded-lg group"><i class="fa-solid fa-ban"></i> <span>此題超過學習範圍</span></button>
                         <button id="btn-quiz-home" type="button" onclick="leaveQuizPage()" class="flex-1 py-3 text-gray-600 text-xs text-center hover:text-cyan-400 transition border border-transparent hover:border-cyan-500/20 rounded-lg group">
-                        <i class="fa-solid fa-house group-hover:-translate-y-0.5 transition-transform"></i> <span>返回宗門</span>
+                        <i class="fa-solid fa-house group-hover:-translate-y-0.5 transition-transform"></i> <span>結束修行</span>
                         </button>
                         </div>
                     </div>
@@ -1674,7 +1674,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         window.QAGameAudio?.setMusicPhase?.('title');
       }
     </script>
-    <script type="module" src="main.js?v=20261212-lobby"></script>
+    <script type="module" src="main.js?v=20261214-free-main"></script>
     <script type="module" src="cultivation/sect-navigation-v3.js?v=20261214-expedition-unified"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
