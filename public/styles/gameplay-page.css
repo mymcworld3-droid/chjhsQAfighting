@@ -352,3 +352,15 @@ html body.ui-cleanup #page-gameplay.gameplay-page.active-page:not(.hidden) > .ga
   #page-gameplay .wd-atlas-scroll>.wd-three-islands .gameplay-atlas-node>small{font-size:11px;line-height:1.25;margin-top:2px}
   #page-gameplay .wd-atlas-scroll>.wd-three-islands .wd-atlas-progress{margin-top:2px}
 }
+
+/* The weapon atlas is a transparent layer over the existing mountain scene.
+   Keep the artwork, animated mist, nameplates and routes fully opaque;
+   do not apply opacity to their parent or alter the scroll geometry. */
+html body #page-gameplay #gameplay-dungeon-atlas,
+html body #page-gameplay #gameplay-dungeon-atlas > :is(.gameplay-atlas-heading,.wd-atlas-scroll,.gameplay-atlas-sites,.wd-atlas-footer),
+html body #page-gameplay #gameplay-dungeon-atlas .wd-atlas-scroll > .gameplay-atlas-sites{
+  background:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}

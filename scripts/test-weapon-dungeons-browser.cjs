@@ -130,6 +130,20 @@ async function main(){
   await page.waitForFunction(()=>{const img=document.querySelector('[data-atlas-dungeon="peak-stone"] img');return img?.complete&&img.naturalWidth>0;});
   await page.waitForFunction(()=>document.querySelector('[data-atlas-tickets] .game-resource-amount')?.textContent==='3');
   await page.waitForFunction(()=>document.querySelector('[data-atlas-progress]')?.textContent.includes('已征服 0 / 6'));
+  // Production theme may give nested sections an opaque surface. The atlas
+  // must remain transparent without fading its interactive content.
+  await page.addStyleTag({content:'body.xianxia-theme #page-gameplay section{background:#172f27!important;box-shadow:0 0 12px black}'}); 
+  for(const viewport of [{width:393,height:852},{width:1180,height:820}]){
+   await page.setViewportSize(viewport);
+   const appearance=await page.locator('#gameplay-dungeon-atlas').evaluate(el=>{
+    const layers=[el,...el.querySelectorAll('.gameplay-atlas-heading,.wd-atlas-scroll,.gameplay-atlas-sites,.wd-atlas-footer')];
+    return {transparent:layers.every(n=>{const s=getComputedStyle(n);return s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.backgroundImage==='none'&&s.boxShadow==='none';}),
+      scene:getComputedStyle(el.parentElement).backgroundImage.includes('mountains-landscape-ai.webp'),
+      opaque:[...el.querySelectorAll('[data-atlas-dungeon]')].every(n=>getComputedStyle(n).opacity==='1')};
+   });
+   assert(appearance.transparent&&appearance.scene&&appearance.opaque,'atlas must reveal its scene at '+viewport.width+'x'+viewport.height);
+  }
+  await page.setViewportSize({width:393,height:852});
   await page.screenshot({path:path.join(output,'dungeon-islands.png')});
   await page.locator('[data-atlas-back]').click();
   assert.equal(await page.locator('.gameplay-entries').isVisible(),true);
