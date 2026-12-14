@@ -51,3 +51,17 @@ test('metadata and supply keys separate tracks without trusting generator labels
  assert.match(s,/bankQuestion\.adaptive=FocusedGeneration\.languagePolicy\.attach/);
  assert.match(s,/parsed\.adaptive=FocusedGeneration\.languagePolicy\.attach/);
 });
+
+test('public original evidence is grade and exact lesson isolated and never official textbook',()=>{
+ const E=require('../focused-language-evidence.cjs');
+ const x=E.lookup({subject:'國文',level:'高中一年級',bookId:'longteng-108-chinese-1',unit:'第1課 桃花源記'});
+ assert.equal(x.author,'陶淵明');assert.equal(x.kind,'public-original-reference');
+ assert.equal(E.lookup({subject:'國文',level:'高中三年級',bookId:'x',unit:'第1課 桃花源記'}),null);
+ assert.equal(E.lookup({subject:'國文',level:'高中一年級',bookId:'x',unit:'第1課 桃花源記（改寫）'}),null);
+ const base={subject:'英文',level:'高中一年級',bookId:'longteng-108-english-2',unit:'L3 The Birthmark'};
+ assert.ok(E.lookup(base));assert.equal(E.lookup({...base,bookId:'sanmin-108-english-2'}),null);
+ const unit={unit:'第1課 桃花源記',details:['字詞訓詁'],concepts:[]};
+ const desc=L.describe({subject:'國文',level:'高中一年級',curriculum:{},topic:unit.unit,sub_topics:unit.details},{validateScope:()=>({bookId:'longteng-108-chinese-1',edition:'龍騰版',units:[unit]})});
+ assert.ok(desc.publicOriginal);assert.match(L.instruction(desc),/非出版社課本版本/);
+ assert.notEqual(L.supplyVersion(desc),L.supplyVersion({}));assert.match(L.reviewInstruction(desc),/approved=false/);
+});

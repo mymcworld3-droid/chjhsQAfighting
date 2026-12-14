@@ -917,7 +917,7 @@ async function generateQuiz(req, res) {
     const focusedLanguage=focusedV2&&FocusedGeneration.language(focusedSubject) ? FocusedGeneration.languagePolicy.describe({...adaptiveContext.scope,subject:focusedSubject},CurriculumCatalog):null;
     const languageTrack=focusedLanguage?FocusedGeneration.languagePolicy.selectTrack({scope:{...focusedLanguage,scopeId:adaptiveContext.scope.scopeId},presented:req.body?.focusedLanguagePresented,pending:req.body?.focusedLanguagePending,slot:req.body?.focusedPrefetchSlot}):'';
     const languageInstruction=focusedLanguage?FocusedGeneration.languagePolicy.instruction(focusedLanguage,languageTrack):'';
-    const languageSupplyKey=focusedLanguage?FocusedGeneration.languagePolicy.VERSION+':'+(languageTrack||'scope-only'):'';
+    const languageSupplyKey=focusedLanguage?FocusedGeneration.languagePolicy.supplyVersion(focusedLanguage)+':'+(languageTrack||'scope-only'):'';
     // PvE/PvP question answers remain server-only and are shuffled per battle.
     let aiBankAllowed = aiQuestionBank.enabled && (tacticalMode || dungeonMode || tacticalBankFill);
     // The server has already intersected competitive scopes; a player's
@@ -1113,6 +1113,7 @@ async function generateQuiz(req, res) {
           : diagnosticInfo
     });
     const focusedRisk = (raw,taskDifficulty,minimum=1) => {
+        if(focusedLanguage?.publicOriginal)minimum=Math.max(2,minimum);
         const exact=focusedSubject==='數學'&&taskDifficulty==='easy'?FocusedIntegrity.arithmeticExpected(VisualEngine.plainText(raw.q)):null;
         const exactArithmetic=exact!==null&&FocusedIntegrity.numericAnswer(raw.correct)===exact&&[raw.correct,...raw.wrong].every(x=>FocusedIntegrity.numericAnswer(x)!==null);
         // Stable audit across spare retries; never use model confidence or client hints to waive review.

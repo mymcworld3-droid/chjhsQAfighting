@@ -1,6 +1,7 @@
 'use strict';
 // Existing catalogue entries are scope guidance, NOT verified full textbook text.
 const VERSION='focused-language-outline-v1';
+const PublicEvidence=require('./focused-language-evidence.cjs');
 const TRACKS=['lesson-outline','application'];
 const scopeId=s=>/^[a-f0-9]{24}$/.test(String(s||''));
 const validId=s=>/^[a-zA-Z0-9_-]{8,80}$/.test(String(s||''));
@@ -19,7 +20,8 @@ function describe(scope,Catalog){
   const lessonLike=/^(?:L\s*\d+|Lesson\s+\d+|Unit\s+\d+|第[一二三四五六七八九十\d]+課|課文[:：])/i.test(unit.unit)||
     selected.some(s=>/^(?:課文[:：]|L\d+\s|Lesson\s+\d+)/i.test(s));
   const hasLessonPoint=selected.some(s=>/(課文|主題|字彙|單字|片語|搭配|語境)/.test(s));
-  return {subject,basis:'catalog-outline',bookId:book.bookId,edition:book.edition,lesson:unit.unit,
+  const evidence=PublicEvidence.lookup({subject,level:scope.level,bookId:book.bookId,unit:unit.unit});
+  return {subject,basis:'catalog-outline',bookId:book.bookId,edition:book.edition,lesson:unit.unit,...(evidence?{publicOriginal:evidence}:{}),
     selected:selected.map(name=>{const c=unit.concepts?.find(x=>x.name===name);return {name,allowed:(c?.allowedContent||[]).slice(0,8),excluded:(c?.excludedContent||[]).slice(0,8)};}),
     balanced:subject==='英文'&&lessonLike&&hasLessonPoint};
 }
@@ -52,7 +54,8 @@ function instruction(context,track=''){
   if(!context)return '';
   const base=['[指定語文教材依據]',JSON.stringify(context),
     '以上僅為已選範圍與既有教材索引資料，不是完整課文、正式單字表、片語表、指定文法表或原始注釋。只使用已明示的資料，不可假造教材原句、情節、字詞出處或版本事實。使用自編材料時須清楚標示，不得冒充課文。不可因缺資料擴張學生所選細項。'];
-  if(context.subject==='國文')base.push('若有指定課文，題目須實質連結已列的課名、文體、主題、字詞或觀念，不得僅用無關自編閱讀取代。若索引沒有可確認原文，不能問須靠未提供原文才能作答的問題；使用自足原創例句或相關主題，清楚說明依據。');
+  if(context.publicOriginal)base.push('另附公版原作參考（非出版社課本版本、注釋或單字表）。只可使用 publicOriginal 明列的摘句及事實；引用原作須逐字符合摘句，題幹提供作答所需摘句。其餘以自足自編素材呈現。不得聲稱已核對課本改寫或官方詞表。英文 vocabulary 是原作相關補充詞彙，不是正式課本單字表；僅在已選字彙或語用細項適用，不能擴大學習範圍。');
+  if(context.subject==='國文')base.push('若有指定課文，題目須實質連結已列的課名、文體、主題、字詞或觀念，不得僅用無關自編閱讀取代。若索引沒有可確認原文，不能問須靠未提供原文才能作答的問題；可使用上述公版原作已提供摘句（若有），或自足原創例句及相關主題，清楚說明依據。');
   if(track==='lesson-outline')base.push('本題為課程索引相關練習：正解須實質考查上述已明示的課程主題、字彙搭配、片語或句型考點；不能只在題幹貼課名、加入不相關主題背景或宣稱未核實的教材詞表。仍保留指定主要觀念與選定範圍。');
   if(track==='application')base.push('本題為範圍內語言遷移練習：以新的自然語境、詞義辨析、文法或應用測驗指定學習目的，不依賴未提供課文原文或指定詞表；不是超出選定細項的自由出題。');
   return '\n'+base.join('\n');
@@ -65,4 +68,5 @@ function attach(meta,track){
   if(!meta||!TRACKS.includes(track))return meta;
   return {...meta,languageTrack:track,languagePolicyVersion:VERSION};
 }
-module.exports={VERSION,TRACKS,describe,normalize,selectTrack,instruction,reviewInstruction,attach};
+function supplyVersion(context){return VERSION+(context?.publicOriginal?':'+context.publicOriginal.revision:'');}
+module.exports={VERSION,TRACKS,supplyVersion,describe,normalize,selectTrack,instruction,reviewInstruction,attach};

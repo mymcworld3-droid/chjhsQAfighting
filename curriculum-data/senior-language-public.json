@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "revision": "senior-language-public-v1",
+  "grades": [
+    "高中一年級",
+    "高中二年級"
+  ],
+  "checkedAt": "2026-12-14",
+  "works": [
+    {
+      "subject": "國文",
+      "title": "桃花源記",
+      "author": "陶淵明",
+      "url": "https://zh.wikisource.org/wiki/桃花源記",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "阡陌交通",
+        "不知有漢，無論魏晉",
+        "不足爲外人道也"
+      ],
+      "notes": [
+        "漁人偶入與外界隔絕的聚落，離開後再尋不得。村民先世避秦時亂；理想聚落與現實歷史形成對照。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "師說",
+      "author": "韓愈",
+      "url": "https://zh.wikisource.org/wiki/師說",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "道之所存，師之所存也",
+        "小學而大遺",
+        "聞道有先後，術業有專攻"
+      ],
+      "notes": [
+        "以求道而非年齡地位決定從師；古聖今眾、士大夫與百工對比批評恥師。末段交代李蟠不拘於時而從師。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "項脊軒志",
+      "author": "歸有光",
+      "url": "https://zh.wikisource.org/wiki/項脊軒志",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "三五之夜",
+        "能以足音辨人",
+        "庭有枇杷樹"
+      ],
+      "notes": [
+        "從書齋修葺與生活細節表情；補記妻子與枇杷樹寄託追憶。三五之夜指農曆十五夜。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "醉翁亭記",
+      "author": "歐陽脩",
+      "url": "https://zh.wikisource.org/wiki/醉翁亭記",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "醉翁之意不在酒",
+        "太守之樂其樂也",
+        "醉能同其樂，醒能述以文者"
+      ],
+      "notes": [
+        "由山水朝暮四時寫到滁人遊、太守宴、眾賓歡與太守醉；末段以禽鳥、人與太守之樂凸顯與民同樂。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "出師表",
+      "author": "諸葛亮",
+      "url": "https://zh.wikisource.org/wiki/出師表",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "此誠危急存亡之秋也",
+        "陟罰臧否，不宜異同",
+        "親賢臣，遠小人"
+      ],
+      "notes": [
+        "僅取前出師表：勸後主廣納忠諫、公平賞罰、親賢遠佞；回述三顧草廬、受任危難及先帝託付，不混入後出師表。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "赤壁賦",
+      "author": "蘇軾",
+      "url": "https://zh.wikisource.org/wiki/前赤壁賦",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "清風徐來，水波不興",
+        "哀吾生之須臾，羨長江之無窮",
+        "客喜而笑"
+      ],
+      "notes": [
+        "僅取前赤壁賦：夜遊赤壁，客感嘆生命有限，蘇子由變與不變開解；情感由樂轉悲再喜，不混入後赤壁賦。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "晚遊六橋待月記",
+      "author": "袁宏道",
+      "url": "https://zh.wikisource.org/wiki/晚遊六橋待月記",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "西湖最盛，為春，為月",
+        "花態柳情，山容水意"
+      ],
+      "notes": [
+        "比較杭人午未申遊湖與作者偏愛朝夕及月景；藉自然景物呈現個人審美。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "燭之武退秦師",
+      "author": "《左傳》",
+      "url": "https://zh.wikisource.org/wiki/燭之武退秦師",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "越國以鄙遠，君知其難也",
+        "鄰之厚，君之薄也",
+        "因人之力而敝之，不仁"
+      ],
+      "notes": [
+        "秦晉圍鄭，燭之武從秦國利益說明滅鄭助晉，並提出保存鄭國的利益；秦與鄭結盟而退，晉亦退。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "諫逐客書",
+      "author": "李斯",
+      "url": "https://zh.wikisource.org/wiki/諫逐客書",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "臣聞吏議逐客，竊以為過矣",
+        "此四君者，皆以客之功"
+      ],
+      "notes": [
+        "列舉秦穆公、孝公、惠王、昭王用客卿而強國，反證逐客不利；分析歷史舉證與國家利益。"
+      ]
+    },
+    {
+      "subject": "英文",
+      "bookId": "longteng-108-english-2",
+      "unit": "L3 The Birthmark",
+      "author": "Nathaniel Hawthorne",
+      "url": "https://www.gutenberg.org/ebooks/512",
+      "rights": "public-domain-original",
+      "notes": [
+        "A scientist named Aylmer becomes obsessed with removing a mark from his wife Georgiana's face. Themes include perfectionism and human limitations."
+      ],
+      "vocabulary": [
+        "birthmark",
+        "perfection",
+        "flaw",
+        "obsession"
+      ]
+    },
+    {
+      "subject": "英文",
+      "bookId": "longteng-108-english-4",
+      "unit": "L1 The Bet",
+      "author": "Anton Chekhov; English translation by Constance Garnett",
+      "url": "https://www.gutenberg.org/files/1732/1732-h/1732-h.htm",
+      "rights": "public-domain-original",
+      "notes": [
+        "A banker and a young lawyer debate capital punishment and imprisonment; a wager leads to years of isolation. Themes include material wealth, freedom and knowledge."
+      ],
+      "vocabulary": [
+        "wager",
+        "imprisonment",
+        "freedom",
+        "isolation"
+      ]
+    },
+    {
+      "subject": "英文",
+      "bookId": "hanlin-108-english-3",
+      "unit": "Lesson 4 The Nightingale and the Rose",
+      "author": "Oscar Wilde",
+      "url": "https://www.gutenberg.org/ebooks/30120",
+      "rights": "public-domain-original",
+      "notes": [
+        "A student wants a red rose to win a dance; a nightingale sacrifices herself to help. The girl values jewels over the rose."
+      ],
+      "vocabulary": [
+        "sacrifice",
+        "sincerity",
+        "precious",
+        "ungrateful"
+      ]
+    },
+    {
+      "subject": "英文",
+      "bookId": "sanmin-108-english-1-edition-b",
+      "unit": "Unit 7 A Christmas Carol",
+      "author": "Charles Dickens",
+      "url": "https://www.gutenberg.org/ebooks/46",
+      "rights": "public-domain-original",
+      "notes": [
+        "Ebenezer Scrooge encounters spirits associated with Christmas past, present and future. Themes include generosity and moral change."
+      ],
+      "vocabulary": [
+        "generosity",
+        "compassion",
+        "regret",
+        "redemption"
+      ]
+    }
+  ],
+  "referenceOnly": [
+    {
+      "name": "國語文學科中心",
+      "url": "https://cerclearning.tp.edu.tw/classical/index/1",
+      "purpose": "篇名與作者核對"
+    },
+    {
+      "name": "大考中心 高中英文參考詞彙表",
+      "url": "https://www.ceec.edu.tw/xmdoc?xsmsid=0K213553204833715309",
+      "purpose": "程度參考，非分課正式詞表"
+    },
+    {
+      "name": "龍騰教學資源",
+      "url": "https://www.ltedu.com.tw/web/resources.aspx?SUBJECT_ID=30",
+      "purpose": "出版社資料，未取得再利用授權"
+    },
+    {
+      "name": "翰林高中教材網",
+      "url": "https://sh.hle.com.tw/vhc/",
+      "purpose": "版本核對及授權洽詢"
+    },
+    {
+      "name": "均一高中英文龍騰第一冊",
+      "url": "https://www.junyiacademy.org/topics/l-book1",
+      "purpose": "分課參考，未匯入受權利限制內容"
+    }
+  ]
+}
