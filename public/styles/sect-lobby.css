@@ -106,7 +106,7 @@ body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-wireframe
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-entry]:not([hidden]) {
   display:flex;justify-content:flex-start;align-items:center;gap:6px;flex-direction:row;white-space:nowrap;
   width:max-content;max-width:100%;min-height:var(--lobby-target)!important;height:auto!important;padding:3px 8px;
-  color:var(--sect-paper);background:var(--lobby-surface);border-color:var(--lobby-line);border-radius:8px;font-size:clamp(12px,1.1vw,15px);
+  color:var(--sect-paper);background:var(--sect-panel);border-color:var(--sect-rule);border-radius:4px;font-size:clamp(12px,2vw,16px);
 }
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-entry] :is(.home-action-art,small),
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-entry]::after {display:none!important}
@@ -278,6 +278,19 @@ body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .sect-lobby-sho
     border-radius:var(--lobby-radius)!important;box-shadow:none!important;padding:11px 13px;
   }
   body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-v2-quest-meter {accent-color:var(--sect-gold)}
+  html body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-entry]:not([hidden]) {
+    display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:78px minmax(32px,auto);
+    width:218px;padding:0 9px 3px;overflow:hidden;gap:0 8px;
+  }
+  html body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-entry] > .home-action-art {
+    display:block!important;position:static!important;grid-column:1/-1;grid-row:1;
+    width:calc(100% + 18px)!important;height:78px!important;max-width:none;margin-inline:-9px;
+    object-position:center;mask-image:none;z-index:auto!important;
+    filter:saturate(.8);border-bottom:1px solid var(--sect-rule);
+  }
+  html body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-entry] > :is(.celebration-entry-icon,span) {
+    grid-row:2;align-self:center;line-height:1.25;
+  }
 }
 
 /* The existing gold entry now opens free practice; keep the old tutorial intact. */
