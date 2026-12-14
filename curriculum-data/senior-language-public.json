@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v12",
+  "revision": "senior-language-public-v13",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -1847,11 +1847,14 @@
       "unit": "第1課 紅樓夢（節錄）",
       "level": "高中二年級",
       "title": "紅樓夢",
-      "url": "https://cerclearning.tp.edu.tw/exam/datapage/320",
+      "url": "https://www.titsia.com.tw/products-book/84",
       "kind": "classical-context-only",
       "notes": [
-        "章回小說人物塑造、場景與視角；來源討論第四十回，但本課節選未核實，不得指定為本課。"
-      ]
+        "出版社明確指出選自第二十九回寶玉與黛玉的爭執。公版回目可作背景，教材節錄起訖仍未知。自編考點：對話、人物關係、情緒轉折。"
+      ],
+      "author": "曹雪芹",
+      "additionalSource": "https://zh.wikisource.org/zh-hant/紅樓夢（程甲本）/二十九",
+      "evidenceBasis": "publisher-description"
     },
     {
       "bookId": "sanmin-108-chinese-2",
@@ -2136,6 +2139,519 @@
         "身分認同、家族記憶與離散經驗為作品背景；不可推定教材選文細節。"
       ],
       "kind": "work-context-only"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "unit": "第3課 初經‧人事",
+      "level": "高中一年級",
+      "title": "初經‧人事",
+      "author": "湯舒雯",
+      "url": "https://www.titsia.com.tw/products-book/30",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "出版社導讀以身體經驗為切入點。自編考點：身體感受、敘事視角與同理心。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "unit": "第7課 JADA，我不要作山地人",
+      "level": "高中一年級",
+      "title": "JADA，我不要作山地人",
+      "author": "利格拉樂・阿𡠄",
+      "url": "https://www.titsia.com.tw/products-book/30",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-metadata",
+      "notes": [
+        "列於遷徙與定居單元。自編考點：族群稱謂、身分認同與語境；不推測人物原話。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "unit": "第8課 渡台悲歌（節錄）",
+      "level": "高中一年級",
+      "title": "渡台悲歌（節錄）",
+      "url": "https://ah.lib.nccu.edu.tw/item?item_id=106961",
+      "kind": "work-context-only",
+      "evidenceBasis": "academic-work-context",
+      "notes": [
+        "客語民間敘事歌謠有不同抄本，相關研究討論移民記憶、押韻與敘事結構。選段待確認。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "unit": "第9課 他鄉與故鄉",
+      "level": "高中一年級",
+      "title": "他鄉與故鄉",
+      "author": "張拓蕪",
+      "url": "https://www.titsia.com.tw/products-book/30",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-metadata",
+      "notes": [
+        "列於遷徙與定居單元。自編考點：異鄉與故鄉的對照、空間書寫與情感。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "unit": "第2課 寄遠戍東引的莫凡",
+      "level": "高中一年級",
+      "title": "寄遠戍東引的莫凡",
+      "author": "洛夫",
+      "url": "https://www.titsia.com.tw/products-book/75",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "父親以自身服役經歷理解兒子的處境。自編考點：勸勉口吻、詩中說話者與代際關係。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "unit": "第3課 種花",
+      "level": "高中一年級",
+      "title": "種花",
+      "author": "王盛弘",
+      "url": "https://www.titsia.com.tw/products-book/75",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "出版社指出親情、鄉土及性別議題。自編考點：日常事物與情感、人物互動。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "unit": "第5課 愛情‧鮮花‧夢想的莊園──殷海光（節錄）",
+      "level": "高中一年級",
+      "title": "愛情‧鮮花‧夢想的莊園──殷海光（節錄）",
+      "author": "聶華苓",
+      "url": "https://www.titsia.com.tw/products-book/75",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "以友人視角認識殷海光。自編考點：人物側寫、價值觀與記憶敘事。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "unit": "第7課 童女之舞（節錄）",
+      "level": "高中一年級",
+      "title": "童女之舞（節錄）",
+      "author": "曹麗娟",
+      "url": "https://www.titsia.com.tw/products-book/75",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "涉及七○年代的情感處境。自編考點：角色視角、社會規範與性別觀察。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "unit": "第8課 男人的撒嬌文化",
+      "level": "高中一年級",
+      "title": "男人的撒嬌文化",
+      "author": "王浩威",
+      "url": "https://www.titsia.com.tw/products-book/75",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "探討男性行為的文化解讀。自編考點：反思刻板印象、區分觀察與推論。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "unit": "中華文化基本教材第一單元：人文精神",
+      "level": "高中一年級",
+      "title": "中華文化基本教材第一單元：人文精神",
+      "url": "https://www.titsia.com.tw/products-book/75",
+      "kind": "classical-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "哲理主題：人文精神。自編案例辨析尊重個體與工具性看待他人的差別；不指定經典選句。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "unit": "中華文化基本教材第二單元：人性與安身立命",
+      "level": "高中一年級",
+      "title": "中華文化基本教材第二單元：人性與安身立命",
+      "url": "https://www.titsia.com.tw/products-book/75",
+      "kind": "classical-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "哲理主題：人性與生活價值。自編案例比較先天傾向、學習與道德抉擇；不指定經典選句。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "unit": "第2課 現代詩選（大安、車過東港不老橋）",
+      "level": "高中二年級",
+      "title": "現代詩選（大安、車過東港不老橋）",
+      "author": "楊佳嫻、鯨向海",
+      "url": "https://www.titsia.com.tw/products-book/84",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "兩首詩均涉及地景與情感。自編短詩考查地名、場景及情緒連結。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "unit": "第3課 一首詩的完成（節錄）",
+      "level": "高中二年級",
+      "title": "一首詩的完成（節錄）",
+      "author": "楊牧",
+      "url": "https://www.titsia.com.tw/products-book/84",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "探討詩歌創作。自編考點：形式與內容的關係、意象選擇及修改。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "unit": "第4課 世界鋼琴家訪問錄－齊瑪漫（節錄）",
+      "level": "高中二年級",
+      "title": "世界鋼琴家訪問錄－齊瑪漫（節錄）",
+      "author": "焦元溥",
+      "url": "https://www.titsia.com.tw/products-book/84",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "訪談體裁與音樂家的藝術觀。自編考點：追問、觀點歸屬與訪談結構。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "unit": "第6課 門（節錄）",
+      "level": "高中二年級",
+      "title": "門（節錄）",
+      "author": "鄭清文",
+      "url": "https://www.titsia.com.tw/products-book/84",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "小說涉及臺灣1960年代都市與就業變遷。自編考點：社會環境如何影響角色。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "unit": "第7課 福和橋",
+      "level": "高中二年級",
+      "title": "福和橋",
+      "author": "張惠菁",
+      "url": "https://www.titsia.com.tw/products-book/84",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "藉空間及移動觀察城市生活。自編考點：空間順序、視角變化與都市經驗。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "unit": "中華文化基本教材第三單元：人際的互動與衝突",
+      "level": "高中二年級",
+      "title": "中華文化基本教材第三單元：人際的互動與衝突",
+      "url": "https://www.titsia.com.tw/products-book/84",
+      "kind": "classical-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "哲理主題：群己關係。自編案例辨析合作、責任、利益衝突及協商。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "unit": "中華文化基本教材第四單元：公共領域的構成與治理",
+      "level": "高中二年級",
+      "title": "中華文化基本教材第四單元：公共領域的構成與治理",
+      "url": "https://www.titsia.com.tw/products-book/84",
+      "kind": "classical-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "哲理主題：政治與公共生活。自編案例討論公共利益、程序及規則正當性；不指定經典選句。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "unit": "第3課 自以為的客觀性",
+      "level": "高中二年級",
+      "title": "自以為的客觀性",
+      "author": "朱家安",
+      "url": "https://www.titsia.com.tw/products-book/91",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "提供思考公共議題的工具。自編考點：辨識偏見、證據及論證是否充分。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "unit": "第5課 無怨",
+      "level": "高中二年級",
+      "title": "無怨",
+      "author": "陳列",
+      "url": "https://www.titsia.com.tw/products-book/91",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "涉及戒嚴時期的監禁經驗與理想。自編考點：個人處境、精神選擇及歷史背景。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "unit": "第6課 服妖之鑑（節錄）",
+      "level": "高中二年級",
+      "title": "服妖之鑑（節錄）",
+      "author": "簡莉穎",
+      "url": "https://www.titsia.com.tw/products-book/91",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "戲劇涉及政治壓迫與性別認同。自編考點：角色衝突、對話及舞臺指示。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "unit": "第7課 黑潮の親子舟",
+      "level": "高中二年級",
+      "title": "黑潮の親子舟",
+      "author": "夏曼・藍波安",
+      "url": "https://www.titsia.com.tw/products-book/91",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "達悟族的海洋文化與環境關係。自編考點：文化觀點與資源利用的比較。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "unit": "第8課 火車與稻田",
+      "level": "高中二年級",
+      "title": "火車與稻田",
+      "author": "阿盛",
+      "url": "https://www.titsia.com.tw/products-book/91",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "關注農村社會在現代化過程中的改變。自編考點：今昔對照、空間意象及鄉土記憶。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "unit": "中華文化基本教材第五單元：語言、知識與經典",
+      "level": "高中二年級",
+      "title": "中華文化基本教材第五單元：語言、知識與經典",
+      "url": "https://www.titsia.com.tw/products-book/91",
+      "kind": "classical-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "哲理主題：知識論。自編案例區分信念、證據、語言表述與經典詮釋。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-4",
+      "unit": "中華文化基本教材第六單元：通往自由與幸福的道路",
+      "level": "高中二年級",
+      "title": "中華文化基本教材第六單元：通往自由與幸福的道路",
+      "url": "https://www.titsia.com.tw/products-book/91",
+      "kind": "classical-context-only",
+      "evidenceBasis": "publisher-description",
+      "notes": [
+        "哲理主題：自由與幸福。自編案例比較外在限制、自主選擇及價值衝突。"
+      ]
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "unit": "第4課 潛藏在認知裡的「錯誤知識」",
+      "level": "高中二年級",
+      "title": "潛藏在認知裡的「錯誤知識」",
+      "author": "冀劍制",
+      "url": "https://www.tcsb.com.tw/product/9786263668041",
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "notes": [
+        "知識論相關作品；自編考點：檢查信念、反例與證據，區分相信與知道。未取得教材全文。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "unit": "第4課 從「感覺」到「事實」的差距",
+      "level": "高中一年級",
+      "title": "從「感覺」到「事實」的差距",
+      "author": "冀劍制",
+      "url": "https://sites.google.com/view/chinese-powermore/%E8%AA%B2%E6%AC%A1/%E5%BE%9E%E6%84%9F%E8%A6%BA%E5%88%B0%E4%BA%8B%E5%AF%A6%E7%9A%84%E5%B7%AE%E8%B7%9D",
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "notes": [
+        "公開教學導讀指出錯誤認知及反思習慣；自編例子辨別直覺、統計證據與過度推論。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "unit": "第8課 怪獸臺灣",
+      "level": "高中一年級",
+      "title": "怪獸臺灣",
+      "author": "李清志",
+      "url": "https://www.sanmin.com.tw/product/index/015587466",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-metadata",
+      "notes": [
+        "已核對題名作者；自編考點：文化想像、物象與描述觀點。未確認選文內容，不得推測具體怪獸。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "unit": "第11課 文學門縫",
+      "level": "高中一年級",
+      "title": "文學門縫",
+      "author": "詹宏志",
+      "url": "https://www.sanmin.com.tw/product/index/015587466",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-metadata",
+      "notes": [
+        "已核對題名作者；自編考點：閱讀經驗及比喻、文學與生活的連結。不得推測原文所述作品。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "unit": "第2課 詠物篇",
+      "level": "高中一年級",
+      "title": "詠物篇",
+      "author": "張曉風",
+      "url": "https://www.sanmin.com.tw/product/index/011470635",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-metadata",
+      "notes": [
+        "已核對題名作者；自編考點：物象、描寫與象徵，題幹須提供完整自編例文。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "unit": "第4課 祕密頻道",
+      "level": "高中一年級",
+      "title": "祕密頻道",
+      "author": "吳曉樂",
+      "url": "https://www.sanmin.com.tw/product/index/011470635",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-metadata",
+      "notes": [
+        "已核對題名作者；自編考點：敘述觀點、訊息落差及人際溝通。不推定情節。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "unit": "第2課 發明為需求之母",
+      "level": "高中二年級",
+      "title": "發明為需求之母",
+      "author": "賈德・戴蒙",
+      "url": "https://www.sanmin.com.tw/product/index/011987798",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-metadata",
+      "notes": [
+        "已核對題名作者；自編考點：需求與發明的因果方向、反例及論證。不可推定課文實例。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "unit": "第10課 現代詩選（坤伶、愛的辯證）",
+      "level": "高中二年級",
+      "title": "現代詩選（坤伶、愛的辯證）",
+      "author": "瘂弦、洛夫",
+      "url": "https://www.sanmin.com.tw/product/index/011987798",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-metadata",
+      "notes": [
+        "已核對兩詩及作者；自編考點：現代詩意象、語言節奏與對比；不可重建詩句。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "unit": "第1課 張李德和詩文選",
+      "level": "高中二年級",
+      "title": "張李德和詩文選",
+      "author": "張李德和",
+      "url": "https://cerclearning.tp.edu.tw/classical/datapage/206/guide",
+      "kind": "classical-context-only",
+      "evidenceBasis": "partial-work-context",
+      "notes": [
+        "已核對同名選文作者。國語文學科中心另有畫菊自序導讀，可作作品背景；未確認此版所含各篇。自編考點：詠物、志趣、藝術追求。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "unit": "第4課 尋熊記",
+      "level": "高中二年級",
+      "title": "尋熊記",
+      "author": "黃美秀",
+      "url": "https://www.sanmin.com.tw/product/index/012920708",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-metadata",
+      "notes": [
+        "已核對題名作者；自編考點：野生動物觀察、紀錄與推論，未核對原文個案。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "unit": "第6課 死去活來",
+      "level": "高中二年級",
+      "title": "死去活來",
+      "author": "黃春明",
+      "url": "https://www.sanmin.com.tw/product/index/012920708",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-metadata",
+      "notes": [
+        "已核對題名作者；自編考點：語義反差、敘事轉折，不推定情節。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "unit": "第8課 豐富我的天使們",
+      "level": "高中二年級",
+      "title": "豐富我的天使們",
+      "author": "王浩威",
+      "url": "https://www.sanmin.com.tw/product/index/012920708",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-metadata",
+      "notes": [
+        "已核對題名作者；自編考點：比喻與人際觀察，不推定天使所指人物。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "unit": "第10課 現代詩選（小站、雁）",
+      "level": "高中二年級",
+      "title": "現代詩選（小站、雁）",
+      "author": "向陽、白萩",
+      "url": "https://www.sanmin.com.tw/product/index/012920708",
+      "kind": "work-context-only",
+      "evidenceBasis": "publisher-metadata",
+      "notes": [
+        "已核對兩詩及作者；自編考點：空間、動物意象與情感，不重建詩句。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "unit": "第11課 俊興街二二四巷",
+      "level": "高中二年級",
+      "title": "俊興街二二四巷",
+      "author": "顧玉玲",
+      "url": "https://sites.google.com/view/chinese-powermore/%E8%AA%B2%E6%AC%A1/%E4%BF%8A%E8%88%88%E8%A1%97%E4%BA%8C%E4%BA%8C%E5%9B%9B%E5%B7%B7",
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "notes": [
+        "公開導讀涉及菲律賓籍移工的勞動處境；自編考點：敘事立場、勞動權益與社會觀察。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "unit": "第8回 漂鳥集選四首",
+      "level": "高中二年級",
+      "title": "漂鳥集選四首",
+      "author": "Rabindranath Tagore（泰戈爾）",
+      "url": "https://www.gutenberg.org/ebooks/6524",
+      "kind": "classical-context-only",
+      "evidenceBasis": "original-collection-context",
+      "notes": [
+        "1916年英文版 Stray Birds 可供原作背景查考。未核對四首編號與中文譯本，不得聲稱已取得指定四首。自編短詩考查自然意象與凝練語言。"
+      ]
     }
   ]
 }

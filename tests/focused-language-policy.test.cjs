@@ -201,3 +201,10 @@ test('senior English coverage distinguishes attested from self-authored and incl
  for(const b of a.books){assert.ok(!books.has(b.bookId));books.add(b.bookId);const actual=C.catalog(b.level,'英文').books.find(x=>x.bookId===b.bookId);assert.deepEqual(b.units.map(x=>x.unit),actual.units.map(x=>x.unit));for(const u of b.units){total++;assert.equal(u.attested,ek.has(key({...u,bookId:b.bookId})));assert.equal(u.originalExtension,ok.has(key({...u,bookId:b.bookId})));assert.ok(u.attested||u.originalExtension);}}
  assert.equal(books.size,16);assert.equal(total,171);assert.equal(a.totals.attested,ek.size);assert.equal(a.totals.originalExtension,ok.size);assert.equal(a.totals.noLexicalSupport,0);
 });
+
+test('publisher metadata does not turn into original textbook content; Kiwi context is complete and chapter is corrected',()=>{
+ const E=require('../focused-language-evidence.cjs'),a=require('../curriculum-data/senior-chinese-coverage.json');
+ for(const b of a.books.filter(b=>b.bookId.startsWith('kiwi-'))){assert.ok(b.units.every(u=>u.status!=='outline-only'));}
+ const q={subject:'國文',level:'高中二年級',bookId:'kiwi-108-chinese-3',unit:'第1課 紅樓夢（節錄）'},r=E.lookupContext(q);assert.match(r.notes.join(' '),/第二十九回/);assert.doesNotMatch(r.notes.join(' '),/第四十回/);assert.equal(E.lookup(q),null);
+ const meta=E.lookupContext({subject:'國文',level:'高中一年級',bookId:'kiwi-108-chinese-1',unit:'第9課 他鄉與故鄉'});assert.equal(meta.evidenceBasis,'publisher-metadata');assert.match(L.instruction({subject:'國文',classicalContext:meta}),/自編考點不是原文事實/);
+});

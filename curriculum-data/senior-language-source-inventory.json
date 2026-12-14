@@ -97,6 +97,35 @@
       "unit": "L5 Kyoto: The Heart of Japan",
       "url": "https://www.junyiacademy.org/topics/l-book3",
       "status": "title-match-content-unverified"
+    },
+    {
+      "publisher": "龍騰",
+      "bookId": "longteng-108-english-2",
+      "unit": "L9 The Story behind Eponyms",
+      "url": "https://www.ltedu.com.tw/Web/Sharefile/LT/61002-F/L9-Words.html",
+      "status": "publisher-word-audio-index-no-lexical-text"
+    },
+    {
+      "publisher": "翰林",
+      "bookId": "hanlin-108-english-3",
+      "unit": "Lesson 10 Miles to Go before You Drink",
+      "url": "https://www.hopenglish.com/hanlin/11_1_10_reading",
+      "status": "title-match-rights-restricted-link-only"
+    },
+    {
+      "publisher": "翰林",
+      "bookId": "hanlin-108-english-4",
+      "unit": "Lesson 1 Are You Proactive or Reactive?",
+      "url": "https://www.hopenglish.com/hanlin/11_2_1_reading",
+      "status": "title-match-rights-restricted-link-only"
+    },
+    {
+      "publisher": "龍騰",
+      "bookId": "longteng-108-english-4",
+      "unit": "L1 The Bet",
+      "url": "https://www.junyiacademy.org/topics/l-book4",
+      "status": "edition-mismatch-do-not-import",
+      "notes": "該入口L1為The Lady or the Tiger?，不得當作The Bet的教材詞表。"
     }
   ]
 }
