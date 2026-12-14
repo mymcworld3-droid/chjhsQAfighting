@@ -265,6 +265,15 @@ test('helper replies expose knowledge-point extended practice', () => {
 });
 
 
+test('the question card holds readable context and both tools in its header', () => {
+  const header = index.slice(index.indexOf('<header class="quiz-card-tools">'), index.indexOf('id="question-text"'));
+  assert.match(header, /id="quiz-badge"[\s\S]*id="quiz-badge-context"/);
+  assert.match(header, /id="btn-quiz-whiteboard"[\s\S]*aria-controls="quiz-whiteboard-panel"/);
+  assert.match(header, /id="quiz-helper-launcher"[\s\S]*aria-controls="quiz-helper-panel" aria-expanded="false"/);
+  assert.match(legacy, /launcher\?\.setAttribute\('aria-expanded', String\(open\)\)/);
+  assert.match(legacy, /if \(open && remember\) requestAnimationFrame/);
+});
+
 test('core import and page query change together to refresh browser cached code', () => {
   const coreVersion = main.match(/main-legacy\.js\?v=([^']+)/)?.[1];
   assert.ok(coreVersion);

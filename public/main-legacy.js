@@ -3991,12 +3991,14 @@ function quizHelperElements() {
 }
 
 function setQuizHelperOpen(open, { remember = true } = {}) {
-    const { shell, input } = quizHelperElements();
+    const { shell, launcher, input } = quizHelperElements();
     if (!shell) return;
     const compact = window.matchMedia?.('(max-width: 1099px)')?.matches ?? false;
+    const restoreFocus = !open && remember && shell.contains(document.activeElement);
     shell.classList.toggle('collapsed', !open);
     shell.classList.toggle('open', open);
     shell.classList.toggle('fullscreen', open && compact);
+    launcher?.setAttribute('aria-expanded', String(open));
     shell.closest('.quiz-question-helper-layout')?.classList.toggle('helper-collapsed', !open);
     document.body.classList.toggle('quiz-helper-fullscreen-open', open && compact);
 
@@ -4007,7 +4009,8 @@ function setQuizHelperOpen(open, { remember = true } = {}) {
     }
 
     if (remember) quizHelperState.manualOpen = !!open;
-    if (open) requestAnimationFrame(() => input?.focus({ preventScroll: true }));
+    if (open && remember) requestAnimationFrame(() => input?.focus({ preventScroll: true }));
+    else if (restoreFocus) launcher?.focus({ preventScroll: true });
 }
 
 window.toggleQuizHelper = (forceOpen) => {
@@ -4853,7 +4856,11 @@ function renderQuiz(data, rank, topic, {study = false, onAnswer = null} = {}) {
     document.getElementById('quiz-loading').classList.add('hidden');
     document.getElementById('quiz-container').classList.remove('hidden');
     const points = window.QAKnowledgePoints.labels(window.currentActiveQuiz);
-    document.getElementById('quiz-badge').innerText = `${topic} | ${rank}${points.length ? ' · 知識點：' + points.map(point => point.name).join('、') : ''}`;
+    document.getElementById('quiz-badge').textContent = String(topic || '題目類型')
+        .replace(/^(?:🎯|📚|📝)\s*/u, '').replace(/\s*\|\s*/g, ' · ');
+    document.getElementById('quiz-badge-context').textContent = [
+        rank, points.length ? '知識點：' + points.map(point => point.name).join('、') : ''
+    ].filter(Boolean).join(' · ');
     const correctionNotice = document.getElementById('quiz-correction-notice');
     if (correctionNotice) correctionNotice.hidden = !window.currentActiveQuiz?.recoveryOrigin;
     

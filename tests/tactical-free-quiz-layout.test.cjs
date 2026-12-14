@@ -30,15 +30,16 @@ const layout=(index=0,reviews=[])=>makeLayout(
 
 test('each stamina question keeps the free-question card, four answer rows and two tools in the footer',()=>{
   const stem=sheet(sample('1'),null,0);
-  const common=['glass-panel p-6 rounded-2xl mb-4 border-l-4','quiz-card-tools absolute top-3 right-3',
-    'text-6xl text-cyan-500/10 absolute -top-2 -left-2',
-    'text-lg font-bold leading-relaxed relative z-10 text-white',
+  const common=['text-lg font-bold leading-relaxed relative z-10 text-white',
     'w-full text-left p-4 bg-slate-700 hover:bg-slate-600 rounded-lg transition border',
     'quiz-footer-actions'];
   for(const fragment of common){
     assert.ok(mainHtml.includes(fragment)||mainJs.includes(fragment),'main quiz lacks canonical fragment '+fragment);
     assert.ok(stem.includes(fragment),'stamina quiz has drifted from main quiz: '+fragment);
   }
+  assert.match(stem,/glass-panel p-6 rounded-2xl mb-4 border-l-4/);
+  assert.match(stem,/quiz-card-tools absolute top-3 right-3/);
+  assert.match(mainHtml,/class="glass-panel relative quiz-sheet"/);
   assert.equal((stem.match(/data-choice-for="0"/g)||[]).length,4);
   assert.equal((stem.match(/class="flex-1 py-3 text-gray-600 text-xs text-center/g)||[]).length,2);
   assert.doesNotMatch(stem,/data-dismiss/);

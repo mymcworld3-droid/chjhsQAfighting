@@ -1043,25 +1043,29 @@ body.xianxia-theme main:has(#page-training.active-page),
             </div>
 
             <div id="quiz-container" class="hidden mt-4">
-                <aside id="quiz-correction-notice" class="quiz-correction-notice" aria-label="訂正練習" hidden>
-                    <strong>訂正練習</strong><span>這是先前錯題的同觀念變式，請重新思考後作答。</span>
-                </aside>
                 <div class="quiz-question-helper-layout">
                     <div class="quiz-main-column">
-                        <div class="glass-panel p-6 rounded-2xl mb-4 border-l-4 border-cyan-500 relative">
-                        <div class="quiz-card-tools absolute top-3 right-3 z-20 flex items-center gap-2">
-                        <span class="text-[10px] bg-slate-900/50 px-2 py-1 rounded border border-white/10 text-cyan-300 backdrop-blur-md" id="quiz-badge">題目類型</span>
-                        <button id="btn-extended-practice-stop" type="button" onclick="endQuizExtendedPractice()" class="quiz-extended-practice-stop hidden" title="結束延伸練習">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                        <span>延伸中</span>
-                        <i class="fa-solid fa-xmark"></i>
-                        </button>
-                        <button id="btn-quiz-whiteboard" data-qy-tool="whiteboard" type="button" onclick="toggleQuizWhiteboard()" class="quiz-whiteboard-toggle" aria-expanded="false" aria-controls="quiz-whiteboard-panel" title="開啟計算白板">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                        <span>白板</span>
-                        </button>
-                        </div>
-                        <div class="text-6xl text-cyan-500/10 absolute -top-2 -left-2"><i class="fa-solid fa-quote-left"></i></div>
+                        <div class="glass-panel relative quiz-sheet">
+                        <header class="quiz-card-tools">
+                            <div class="quiz-card-context">
+                                <p id="quiz-badge">題目類型</p>
+                                <p id="quiz-badge-context"></p>
+                            </div>
+                            <div class="quiz-card-actions">
+                                <button id="btn-extended-practice-stop" type="button" onclick="endQuizExtendedPractice()" class="quiz-extended-practice-stop quiz-card-action hidden" title="結束延伸練習" aria-label="結束延伸練習">
+                                    <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>延伸中</span><i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                </button>
+                                <button id="btn-quiz-whiteboard" data-qy-tool="whiteboard" type="button" onclick="toggleQuizWhiteboard()" class="quiz-whiteboard-toggle quiz-card-action" aria-expanded="false" aria-controls="quiz-whiteboard-panel" aria-label="計算白板" title="計算白板">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span>白板</span>
+                                </button>
+                                <button id="quiz-helper-launcher" data-qy-tool="helper" type="button" class="quiz-card-action" onclick="toggleQuizHelper()" aria-controls="quiz-helper-panel" aria-expanded="false" aria-label="問道助手" title="問道助手">
+                                    <i class="fa-solid fa-comments" aria-hidden="true"></i><span>助手</span>
+                                </button>
+                            </div>
+                        </header>
+                        <aside id="quiz-correction-notice" class="quiz-correction-notice" aria-label="訂正練習" hidden>
+                            <strong>訂正練習</strong><span>這是先前錯題的同觀念變式，請重新思考後作答。</span>
+                        </aside>
                         <h3 class="text-lg font-bold leading-relaxed relative z-10 text-white" id="question-text" data-qy-stem>...</h3>
                         <section id="quiz-insight" class="qy-insight" aria-label="悟道" hidden>
                             <div class="qy-insight-label">
@@ -1116,12 +1120,12 @@ body.xianxia-theme main:has(#page-training.active-page),
                         <div id="options-container" class="space-y-3" data-qy-options></div>
                         
                         <div id="feedback-section" class="hidden mt-6 glass-panel p-5 rounded-xl border border-white/10 animate-fade-in-up">
-                        <div class="flex items-center gap-3 mb-3">
+                        <div class="quiz-review-heading flex items-center gap-3 mb-3">
                         <div id="feedback-icon" class="text-2xl"></div>
                         <h3 id="feedback-title" class="text-lg font-bold font-sci"></h3>
                         </div>
-                        <div class="bg-slate-950/50 p-4 rounded-lg text-sm text-gray-300 leading-relaxed border border-white/5 mb-4">
-                        <span class="text-cyan-400 font-bold block mb-1 text-xs uppercase tracking-wider"><i class="fa-solid fa-magnifying-glass"></i> 題解參悟</span>
+                        <div class="bg-slate-950/50 p-4 rounded-lg quiz-review-copy">
+                        <span class="quiz-review-label">題解參悟</span>
                         <span id="feedback-text" data-qy-explanation></span>
                         </div>
                         <div class="flex gap-3">
@@ -1143,17 +1147,12 @@ body.xianxia-theme main:has(#page-training.active-page),
                         </div>
                     </div>
                     <aside id="quiz-helper-shell" class="quiz-helper-shell collapsed" aria-label="問道助手">
-                        <button id="quiz-helper-launcher" data-qy-tool="helper" type="button" class="quiz-helper-launcher" onclick="toggleQuizHelper(true)" aria-label="開啟問道助手" title="問道助手">
-                            <i class="fa-solid fa-comments"></i>
-                            <span class="quiz-helper-launcher-label">問道</span>
-                        </button>
                         <section id="quiz-helper-panel" class="quiz-helper-panel" aria-label="題目問答聊天室">
                             <header class="quiz-helper-header">
                                 <div class="quiz-helper-heading">
                                     <span class="quiz-helper-avatar"><i class="fa-solid fa-user-graduate"></i></span>
                                     <div>
                                         <strong>問道助手</strong>
-                                        <small>一起核對、討論題目</small>
                                     </div>
                                 </div>
                                 <button type="button" class="quiz-helper-collapse" onclick="toggleQuizHelper(false)" aria-label="縮小問道助手" title="縮小">
@@ -1668,6 +1667,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <link rel="stylesheet" href="/styles/launch-celebration.css?v=20261211-festival-schedule-v1">
     <link rel="stylesheet" href="/styles/wardrobe-page.css?v=20261210-compact-wardrobe">
     <link rel="stylesheet" href="/styles/quiz-insight.css?v=20261214-question-card">
+    <link rel="stylesheet" href="/styles/quiz-page.css?v=20261214-quiet-study">
     <script type="module">
       import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261212-existing-art-arrival-v2';
       if (!document.getElementById('qy-title-screen')) {
@@ -1676,7 +1676,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         window.QAGameAudio?.setMusicPhase?.('title');
       }
     </script>
-    <script type="module" src="main.js?v=20261214-question-text-v1"></script>
+    <script type="module" src="main.js?v=20261214-quiet-study"></script>
     <script type="module" src="cultivation/sect-navigation-v3.js?v=20261214-expedition-unified"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>
