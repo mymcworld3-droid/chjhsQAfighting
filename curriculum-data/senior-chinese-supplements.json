@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v4",
+  "revision": "senior-chinese-supplement-v5",
   "basis": "original-thematic-supplement-not-publisher-text",
-  "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。",
+  "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
   "articles": {
     "ideal": {
@@ -1316,6 +1316,32 @@
         "脈絡",
         "斟酌"
       ]
+    },
+    "pd-wuliu": {
+      "id": "pd-wuliu",
+      "title": "五柳先生傳（節錄）",
+      "author": "陶淵明",
+      "genre": "傳記散文",
+      "text": "閑靜少言，不慕榮利。好讀書，不求甚解，每有會意，便欣然忘食。",
+      "source": "https://zh.wikisource.org/w/index.php?title=五柳先生傳&oldid=5978133",
+      "connection": "人物志趣、讀書態度、淡泊名利",
+      "variantNote": "摘取所列固定版本主文，不考異文；不能由摘段推定全文所有觀點。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-horse": {
+      "id": "pd-horse",
+      "title": "雜說四（馬說，節錄）",
+      "author": "韓愈",
+      "genre": "論說散文",
+      "text": "策之不以其道，食之不能盡其材，鳴之而不能通其意，執策而臨之，曰：「天下無馬！」嗚呼！其真無馬邪？其真不知馬也。",
+      "source": "https://zh.wikisource.org/w/index.php?title=雜說四&oldid=2016113",
+      "connection": "用人、託物寄意、反問與諷刺",
+      "variantNote": "摘取所列固定版本主文，不考異文；不能由摘段推定全文所有觀點。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
     }
   },
   "dictionary": {
@@ -1800,7 +1826,8 @@
       "additionalArticleIds": [
         "pd-return",
         "pd-drinking-five",
-        "pd-old-friend"
+        "pd-old-friend",
+        "pd-wuliu"
       ]
     },
     {
@@ -1862,7 +1889,9 @@
       "additionalArticleIds": [
         "pd-study",
         "alt-teacher",
-        "alt-work"
+        "alt-work",
+        "pd-wuliu",
+        "pd-horse"
       ]
     },
     {
@@ -1890,7 +1919,8 @@
         "抉擇"
       ],
       "additionalArticleIds": [
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "pd-horse"
       ]
     },
     {
@@ -2080,7 +2110,8 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-work"
+        "alt-work",
+        "pd-horse"
       ]
     },
     {
@@ -2118,7 +2149,8 @@
       "additionalArticleIds": [
         "pd-mencius",
         "pd-drinking-five",
-        "pd-river-snow"
+        "pd-river-snow",
+        "pd-wuliu"
       ]
     },
     {
@@ -2244,7 +2276,8 @@
       "additionalArticleIds": [
         "pd-moon",
         "pd-drinking-five",
-        "pd-bamboo"
+        "pd-bamboo",
+        "pd-wuliu"
       ]
     },
     {
@@ -2399,7 +2432,8 @@
       ],
       "additionalArticleIds": [
         "alt-teacher",
-        "alt-work"
+        "alt-work",
+        "pd-horse"
       ]
     },
     {
@@ -2506,7 +2540,8 @@
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
-        "pd-bamboo"
+        "pd-bamboo",
+        "pd-wuliu"
       ]
     },
     {
@@ -2581,7 +2616,9 @@
       "additionalArticleIds": [
         "pd-study",
         "alt-teacher",
-        "alt-work"
+        "alt-work",
+        "pd-wuliu",
+        "pd-horse"
       ]
     },
     {
@@ -2596,7 +2633,8 @@
         "踉蹌"
       ],
       "additionalArticleIds": [
-        "pd-river-snow"
+        "pd-river-snow",
+        "pd-wuliu"
       ]
     },
     {
@@ -2774,7 +2812,8 @@
         "踉蹌"
       ],
       "additionalArticleIds": [
-        "pd-river-snow"
+        "pd-river-snow",
+        "pd-wuliu"
       ]
     },
     {
@@ -2866,7 +2905,8 @@
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
-        "pd-bamboo"
+        "pd-bamboo",
+        "pd-wuliu"
       ]
     },
     {
@@ -2949,7 +2989,8 @@
       "additionalArticleIds": [
         "pd-return",
         "pd-drinking-five",
-        "pd-old-friend"
+        "pd-old-friend",
+        "pd-wuliu"
       ]
     },
     {
@@ -3056,7 +3097,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "pd-horse"
       ]
     },
     {
@@ -3112,7 +3154,8 @@
       "additionalArticleIds": [
         "pd-moon",
         "pd-drinking-five",
-        "pd-bamboo"
+        "pd-bamboo",
+        "pd-wuliu"
       ]
     },
     {
@@ -3230,7 +3273,8 @@
         "躑躅"
       ],
       "additionalArticleIds": [
-        "pd-baidi"
+        "pd-baidi",
+        "pd-wuliu"
       ]
     },
     {
@@ -3247,7 +3291,8 @@
       "additionalArticleIds": [
         "pd-return",
         "pd-drinking-five",
-        "pd-old-friend"
+        "pd-old-friend",
+        "pd-wuliu"
       ]
     },
     {
@@ -3284,7 +3329,9 @@
       "additionalArticleIds": [
         "pd-study",
         "alt-teacher",
-        "alt-work"
+        "alt-work",
+        "pd-wuliu",
+        "pd-horse"
       ]
     },
     {
@@ -3683,7 +3730,8 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-work"
+        "alt-work",
+        "pd-horse"
       ]
     },
     {
@@ -3809,7 +3857,8 @@
       "additionalArticleIds": [
         "pd-mencius",
         "pd-drinking-five",
-        "pd-river-snow"
+        "pd-river-snow",
+        "pd-wuliu"
       ]
     },
     {
@@ -3824,7 +3873,8 @@
       "additionalArticleIds": [
         "pd-moon",
         "pd-drinking-five",
-        "pd-bamboo"
+        "pd-bamboo",
+        "pd-wuliu"
       ]
     },
     {
@@ -3912,7 +3962,8 @@
       ],
       "additionalArticleIds": [
         "alt-teacher",
-        "alt-work"
+        "alt-work",
+        "pd-horse"
       ]
     },
     {
@@ -3957,7 +4008,8 @@
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
-        "pd-bamboo"
+        "pd-bamboo",
+        "pd-wuliu"
       ]
     },
     {
@@ -3996,7 +4048,9 @@
       "additionalArticleIds": [
         "pd-study",
         "alt-teacher",
-        "alt-work"
+        "alt-work",
+        "pd-wuliu",
+        "pd-horse"
       ]
     },
     {
@@ -4073,7 +4127,8 @@
       "additionalArticleIds": [
         "pd-return",
         "pd-drinking-five",
-        "pd-old-friend"
+        "pd-old-friend",
+        "pd-wuliu"
       ]
     },
     {
@@ -4124,7 +4179,8 @@
       "additionalArticleIds": [
         "pd-mencius",
         "pd-drinking-five",
-        "pd-river-snow"
+        "pd-river-snow",
+        "pd-wuliu"
       ]
     },
     {
@@ -4285,7 +4341,8 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-work"
+        "alt-work",
+        "pd-horse"
       ]
     },
     {
@@ -4460,7 +4517,8 @@
       "additionalArticleIds": [
         "pd-moon",
         "pd-drinking-five",
-        "pd-bamboo"
+        "pd-bamboo",
+        "pd-wuliu"
       ]
     },
     {
@@ -4698,7 +4756,8 @@
       ],
       "additionalArticleIds": [
         "alt-teacher",
-        "alt-work"
+        "alt-work",
+        "pd-horse"
       ]
     },
     {
@@ -4767,7 +4826,8 @@
       "additionalArticleIds": [
         "pd-return",
         "pd-drinking-five",
-        "pd-old-friend"
+        "pd-old-friend",
+        "pd-wuliu"
       ]
     },
     {
@@ -4802,7 +4862,9 @@
       "additionalArticleIds": [
         "pd-study",
         "alt-teacher",
-        "alt-work"
+        "alt-work",
+        "pd-wuliu",
+        "pd-horse"
       ]
     },
     {
@@ -4900,7 +4962,8 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-work"
+        "alt-work",
+        "pd-horse"
       ]
     },
     {
@@ -5081,7 +5144,8 @@
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
-        "pd-bamboo"
+        "pd-bamboo",
+        "pd-wuliu"
       ]
     },
     {
@@ -5181,7 +5245,8 @@
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
-        "pd-bamboo"
+        "pd-bamboo",
+        "pd-wuliu"
       ]
     },
     {
@@ -5211,7 +5276,8 @@
       "additionalArticleIds": [
         "pd-moon",
         "pd-drinking-five",
-        "pd-bamboo"
+        "pd-bamboo",
+        "pd-wuliu"
       ]
     },
     {
@@ -5377,7 +5443,8 @@
       ],
       "additionalArticleIds": [
         "alt-teacher",
-        "alt-work"
+        "alt-work",
+        "pd-horse"
       ]
     },
     {
@@ -5393,7 +5460,8 @@
       ],
       "additionalArticleIds": [
         "alt-teacher",
-        "alt-work"
+        "alt-work",
+        "pd-horse"
       ]
     },
     {
@@ -5483,5 +5551,133 @@
         "alt-history"
       ]
     }
-  ]
+  ],
+  "lexicalStudy": {
+    "idiomGroups": [
+      {
+        "id": "planning-method",
+        "themes": [
+          "science",
+          "invention",
+          "energy",
+          "rules",
+          "ethics",
+          "teacher",
+          "self",
+          "survival",
+          "truth"
+        ],
+        "items": [
+          {
+            "word": "未雨綢繆",
+            "meaning": "在問題發生前先做好防備",
+            "usage": "重點是事前預防",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=97",
+            "sourceCheckedAt": "2026-12-14"
+          },
+          {
+            "word": "亡羊補牢",
+            "meaning": "出了問題後修正原因，防止再次受損",
+            "usage": "重點是事後補救，而非追回已失去的事物",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=482",
+            "sourceCheckedAt": "2026-12-14"
+          },
+          {
+            "word": "緣木求魚",
+            "meaning": "採取不適當的方法，因而無法達成目的",
+            "usage": "重點在方法與目標不相容",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=86",
+            "sourceCheckedAt": "2026-12-14"
+          },
+          {
+            "word": "按圖索驥",
+            "meaning": "照著既定規則辦事；也可指依線索尋找",
+            "usage": "有不知變通與依線索尋找等用法，不得一律判為貶義",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-159",
+            "sourceCheckedAt": "2026-12-14"
+          }
+        ]
+      },
+      {
+        "id": "discussion-observation",
+        "themes": [
+          "debate",
+          "teacher",
+          "talent",
+          "truth",
+          "science",
+          "media",
+          "history",
+          "art",
+          "ecology",
+          "report",
+          "diplomacy"
+        ],
+        "items": [
+          {
+            "word": "拋磚引玉",
+            "meaning": "先提出自己的初步想法，引出他人更好的意見",
+            "usage": "常用於自謙，不是讚揚別人的意見粗陋",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=126",
+            "sourceCheckedAt": "2026-12-14"
+          },
+          {
+            "word": "集思廣益",
+            "meaning": "匯合多人想法，吸取各方有益的建議",
+            "usage": "重點是廣泛採納眾人意見",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-723",
+            "sourceCheckedAt": "2026-12-14"
+          },
+          {
+            "word": "見微知著",
+            "meaning": "由初期細小徵象推知較大的變化或發展",
+            "usage": "重點是從跡象推論趨勢",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-124462",
+            "sourceCheckedAt": "2026-12-14"
+          },
+          {
+            "word": "明察秋毫",
+            "meaning": "觀察敏銳，能辨識非常細小的事物",
+            "usage": "重點是觀察細節，不必然涉及預測",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=196",
+            "sourceCheckedAt": "2026-12-14"
+          }
+        ]
+      }
+    ],
+    "classicalSenses": [
+      {
+        "id": "zou",
+        "word": "走",
+        "lessonPattern": "寡人之於國也|孟子選",
+        "title": "孟子・梁惠王上",
+        "quote": "棄甲曳兵而走",
+        "meaning": "奔跑逃離",
+        "modern": "現代常指步行，但仍保留其他義項，不可一概而論。",
+        "wrong": [
+          "停留等待",
+          "手持兵器作戰",
+          "緩步前進"
+        ],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=9550",
+        "textSource": "https://zh.wikisource.org/zh-hant/孟子/梁惠王上"
+      },
+      {
+        "id": "qizi",
+        "word": "妻子",
+        "lessonPattern": "桃花源記",
+        "title": "桃花源記",
+        "quote": "率妻子邑人來此絶境",
+        "meaning": "妻與兒女",
+        "modern": "現代常指配偶，但辭典仍收錄妻與兒女義。",
+        "wrong": [
+          "只有配偶",
+          "只有兒女",
+          "同村居民"
+        ],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=98241",
+        "textSource": "https://zh.wikisource.org/zh-hant/桃花源記"
+      }
+    ]
+  }
 }

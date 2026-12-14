@@ -921,8 +921,9 @@ async function generateQuiz(req, res) {
     const languageTrack=focusedLanguage?FocusedGeneration.languagePolicy.selectTrack({scope:{...focusedLanguage,scopeId:adaptiveContext.scope.scopeId,availableChineseTracks},presented:req.body?.focusedLanguagePresented,pending:req.body?.focusedLanguagePending,slot:req.body?.focusedPrefetchSlot,enabled:!(focusedSubject==='國文'&&(focusedFollowup||adaptiveContext.decision.targets.some(f=>f.discovered===true)))}):'';
     // Narrow to already eligible adaptive facets, never relabel a phonetic item as an unrelated learning concept.
     if(availableChineseTracks&&languageTrack&&languageTrack!=='chinese-core')adaptiveContext.decision.targets=FocusedGeneration.languagePolicy.compatibleChineseTargets(adaptiveContext.decision.targets,languageTrack);
+    if(languageTrack==='chinese-core'&&focusedLanguage&&!focusedCorrection&&!focusedFollowup)focusedLanguage.chineseLexical=FocusedGeneration.languagePolicy.lexicalLookup(focusedLanguage,adaptiveContext.decision.targets);
     const languageInstruction=focusedLanguage?FocusedGeneration.languagePolicy.instruction(focusedLanguage,languageTrack):'';
-    const languageSupplyKey=focusedLanguage?FocusedGeneration.languagePolicy.supplyVersion(focusedLanguage)+':'+(languageTrack||'scope-only'):'';
+    const languageSupplyKey=focusedLanguage?FocusedGeneration.languagePolicy.supplyVersion(focusedLanguage)+':'+(languageTrack||'scope-only')+(focusedLanguage.chineseLexical?':lexical':''):'';
     // PvE/PvP question answers remain server-only and are shuffled per battle.
     let aiBankAllowed = aiQuestionBank.enabled && (tacticalMode || dungeonMode || tacticalBankFill);
     // The server has already intersected competitive scopes; a player's

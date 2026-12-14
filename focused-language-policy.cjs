@@ -5,6 +5,7 @@ const PublicEvidence=require('./focused-language-evidence.cjs');
 const EnglishEvidence=require('./focused-english-evidence.cjs');
 const OriginalTheme=require('./focused-english-original-theme.cjs');
 const ChineseSupplement=require('./focused-chinese-supplements.cjs');
+const ChineseLexical=require('./focused-chinese-lexical.cjs');
 const TRACKS=['lesson-outline','application',...ChineseSupplement.TRACKS];
 const scopeId=s=>/^[a-f0-9]{24}$/.test(String(s||''));
 const validId=s=>/^[a-zA-Z0-9_-]{8,80}$/.test(String(s||''));
@@ -70,7 +71,7 @@ function selectTrack({scope,presented,pending,slot=0,enabled=true}={}){
 }
 function instruction(context,track=''){
   if(!context)return '';
-  const projected={...context};delete projected.chineseSupplement;if(track==='lesson-outline')delete projected.originalTheme;
+  const projected={...context};delete projected.chineseSupplement;delete projected.chineseLexical;if(track==='lesson-outline')delete projected.originalTheme;
   const supplement=ChineseSupplement.project(context.chineseSupplement,track);if(supplement)projected.chineseSupplement=supplement;
   const base=['[指定語文教材依據]',JSON.stringify(projected),
     '以上僅為已選範圍與既有教材索引資料，不是完整課文、正式單字表、片語表、指定文法表或原始注釋。只使用已明示的資料，不可假造教材原句、情節、字詞出處或版本事實。使用自編材料時須清楚標示，不得冒充課文。不可因缺資料擴張學生所選細項。'];
@@ -82,6 +83,7 @@ function instruction(context,track=''){
   if(context.englishEvidence){base.push('englishEvidence 是同冊同課名公開學習資源核對的部分常用字詞與教師句型參考，不是完整或最新版出版社詞表；originalPractice 是自編練習方向。不可引用來源例句、課文或現代講義。僅在指定主要觀念及細項相符時使用。若本次為課程相關字彙練習且 words/phrases 可用，優先以其中至少一個實質考點設計新語境；文法練習僅以 grammar 欄已提供的教師參考句型作為分課參考（若 verificationMethod 為公開搜尋索引交叉佐證，不能宣稱已直接讀取教師講義或核實出版社指定文法；originalPractice 是自編例句與解析），不將詞彙延伸方向冒稱指定文法。未列字詞不得聲稱是已核對課本單字。');}
   if(context.originalTheme&&track!=='lesson-outline')base.push('originalTheme 是依課名自編的應用字詞與文法方向，只在已選細項相符時使用；不是指定詞表或句型，不能視為教材核實證據。');
   if(context.subject==='國文'&&ChineseSupplement.guide(track))base.push(ChineseSupplement.guide(track));
+  if(track==='chinese-core'&&context.chineseLexical)base.push(ChineseLexical.instruction(context.chineseLexical));
   if(track==='lesson-outline')base.push('本題為課程索引相關練習：正解須實質考查上述已明示的課程主題、字彙搭配、片語或句型考點；不能只在題幹貼課名、加入不相關主題背景或宣稱未核實的教材詞表。仍保留指定主要觀念與選定範圍。');
   if(track==='application')base.push('本題為範圍內語言遷移練習：以新的自然語境、詞義辨析、文法或應用測驗指定學習目的，不依賴未提供課文原文或指定詞表；不是超出選定細項的自由出題。');
   return '\n'+base.join('\n');
@@ -95,4 +97,4 @@ function attach(meta,track){
   return {...meta,languageTrack:track,languagePolicyVersion:VERSION};
 }
 function supplyVersion(context){return VERSION+(context?.publicOriginal?':'+context.publicOriginal.revision:'')+(context?.englishEvidence?':'+context.englishEvidence.revision:'')+(context?.classicalContext?':'+context.classicalContext.revision+':context':'')+(context?.originalTheme?':'+context.originalTheme.revision:'')+(context?.chineseSupplement?':'+context.chineseSupplement.revision:'');}
-module.exports={VERSION,TRACKS,candidateIssue:ChineseSupplement.candidateIssue,compatibleChineseTargets:ChineseSupplement.compatibleTargets,supplyVersion,describe,normalize,selectTrack,instruction,reviewInstruction,attach};
+module.exports={VERSION,TRACKS,candidateIssue:(raw,scope,track)=>ChineseSupplement.candidateIssue(raw,scope,track)||ChineseLexical.candidateIssue(raw,scope?.chineseLexical,track),lexicalLookup:ChineseLexical.lookup,compatibleChineseTargets:ChineseSupplement.compatibleTargets,supplyVersion,describe,normalize,selectTrack,instruction,reviewInstruction,attach};
