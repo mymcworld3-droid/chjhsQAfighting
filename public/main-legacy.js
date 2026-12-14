@@ -134,6 +134,8 @@ let soloCacheIdentity = '';
 let soloCacheRevision = 0;
 let soloQuizOpenSerial = 0;
 let trialQuestionSession = null;
+let freePracticeSession = null;
+let freePracticeRecap = null;
 window.isTrialQuestionSessionActive = () => !!trialQuestionSession;
 let pendingQuizScopeExclusions = null;
 const soloDraws = new WeakMap();
@@ -3640,6 +3642,7 @@ window.nextQuestion = async () => {
 async function handleAnswer(userIdx, correctIdx, questionText, explanation, settlement = null) {
     if (!currentUserData) return;
     const quiz = window.currentActiveQuiz;
+    const practice = !settlement && !trialQuestionSession && quiz?.mode !== 'trial-tower' && freePracticeSession?.uid === auth.currentUser?.uid ? freePracticeSession : null;
     if (quiz) {
         if (answeredSoloQuizzes.has(quiz)) return;
         answeredSoloQuizzes.add(quiz);
@@ -4000,6 +4003,10 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
     }
 
     if (answerSaved && userIdx >= 0) {
+        if (practice && practice === freePracticeSession && auth.currentUser?.uid === practice.uid) {
+            const receipt = shouldSaveAnswer ? stats.lastQuizAnswer : null;
+            recordFreePracticeAnswer(isCorrect, receipt ? Number(stats.totalScore) - Number(receipt.scoreBefore) : 0);
+        }
         if(!festivalSubmissionQueued&&quiz?.mode!=='trial-tower'&&auth.currentUser?.uid===answerUser.uid)window.QALaunchCelebration?.creditSolo(quiz,userIdx,{evidenceOnly:true});
         const eventId = quiz ? (quiz.analyticsAnswerEventId ||= window.newPlayerAnalyticsEventId?.()) : window.newPlayerAnalyticsEventId?.();
         void window.trackPlayerAnalytics?.('answer_completed', { mode: 'solo', eventId });
@@ -4812,14 +4819,81 @@ function displaySoloQuiz(quiz) {
 
 const openSoloQuestionPage = window.startQuizFlow;
 // Keep direct, unstructured question practice available alongside tactical trials.
-window.startFreeQuizFlow = () => openSoloQuestionPage();
+function recordFreePracticeAnswer(correct, cultivation, receiptId) {
+    const session = freePracticeSession;
+    if (!session || session.uid !== auth.currentUser?.uid) return;
+    if (receiptId) {
+        if (session.receipts.has(receiptId)) return;
+        session.receipts.add(receiptId);
+    }
+    session.answered++;
+    if (correct) session.correct++;
+    session.cultivation += Number.isFinite(cultivation) ? cultivation : 0;
+}
+window.recordFreePracticeAnswer = recordFreePracticeAnswer;
+window.startFreeQuizFlow = () => {
+    const uid = auth.currentUser?.uid;
+    if (uid && (freePracticeSession?.uid !== uid || !document.getElementById('page-quiz')?.classList.contains('active-page'))) {
+        freePracticeSession = {uid, startedAt: Date.now(), answered: 0, correct: 0, cultivation: 0, pending: 0, receipts: new Set()};
+    }
+    updateQuizBackLabel();
+    return openSoloQuestionPage();
+};
 window.leaveQuizPage = () => {
     if (trialQuestionSession) return trialQuestionSession.back();
-    return window.switchToPage('page-home');
+    const session = freePracticeSession;
+    if (!session || session.uid !== auth.currentUser?.uid) return window.switchToPage('page-home');
+    if (session.pending || window.isSoloCultivationFeedbackActive?.()) {
+        window.showToast?.('正在確認本題成果，請稍後再結束修行。');
+        return;
+    }
+    if (!session.answered) {
+        freePracticeSession = null;
+        return window.switchToPage('page-home');
+    }
+    if (freePracticeRecap?.open) return;
+    if (document.querySelector('dialog[open]')) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'free-practice-recap';
+    dialog.setAttribute('aria-labelledby', 'free-practice-recap-title');
+    const seconds = Math.max(0, Math.floor((Date.now() - session.startedAt) / 1000));
+    const duration = Math.floor(seconds / 60) + ' 分 ' + seconds % 60 + ' 秒';
+    const accuracy = (session.correct / session.answered * 100).toFixed(1).replace(/\.0$/, '') + '%';
+    const score = (session.cultivation > 0 ? '+' : '') + session.cultivation;
+    dialog.innerHTML = '<div class="recap-seal" aria-hidden="true"><i class="fa-solid fa-yin-yang"></i></div>'+
+        '<h2 id="free-practice-recap-title">修行圓滿</h2><p>一念一悟，皆為仙道之基。</p>'+
+        '<dl><div><dt>修行時長</dt><dd data-recap="duration"></dd></div>'+
+        '<div><dt>作答題數</dt><dd data-recap="answered"></dd></div>'+
+        '<div><dt>答對題數</dt><dd data-recap="correct"></dd></div>'+
+        '<div><dt>正確率</dt><dd data-recap="accuracy"></dd></div></dl>'+
+        '<p>本次修為變化</p><strong data-recap="score" class="recap-seal"></strong>'+
+        '<div class="recap-actions"><button type="button" data-recap-continue>繼續修行</button><button type="button" data-recap-home>返回宗門</button></div>';
+    for (const [key, value] of Object.entries({duration,answered:session.answered,correct:session.correct,accuracy,score})) {
+        dialog.querySelector('[data-recap="'+key+'"]').textContent = value;
+    }
+    dialog.querySelector('[data-recap-continue]').onclick = () => dialog.close();
+    dialog.querySelector('[data-recap-home]').onclick = () => {
+        if (freePracticeSession === session) freePracticeSession = null;
+        dialog.close();
+        window.switchToPage('page-home');
+    };
+    dialog.addEventListener('close', () => {
+        if (freePracticeRecap === dialog) freePracticeRecap = null;
+        dialog.remove();
+    }, {once:true});
+    freePracticeRecap = dialog;
+    document.body.append(dialog);
+    dialog.showModal();
 };
+window.addEventListener('xiuxian:user-data-ready', () => {
+    if (freePracticeSession && freePracticeSession.uid !== auth.currentUser?.uid) {
+        freePracticeSession = null;
+        freePracticeRecap?.close();
+    }
+});
 function updateQuizBackLabel() {
     const label = document.querySelector('#btn-quiz-home span');
-    if (label) label.textContent = trialQuestionSession ? '返回戰場' : '返回宗門';
+    if (label) label.textContent = trialQuestionSession ? '返回戰場' : freePracticeSession ? '結束修行' : '返回宗門';
 }
 window.QATrialQuestion = Object.freeze({
     async open(callbacks) {
@@ -4903,7 +4977,13 @@ function renderQuiz(data, rank, topic, {study = false, onAnswer = null} = {}) {
             btn.innerHTML = globalThis.QAQuestionPresentation.optionMarkup(optText, idx, {rich:window.quizMathRichText || formatQuizRichText});
             btn.onclick = () => {
                 if(globalThis.QAQuestionVisualUI?.allowAnswer(data.q,data.opts)===false)return;
-                return onAnswer ? onAnswer(idx) : handleAnswer(idx, data.ans, data.q, data.exp);
+                if (onAnswer) return onAnswer(idx);
+                const practice = freePracticeSession;
+                if (practice && practice.uid === auth.currentUser?.uid) {
+                    practice.pending++;
+                    return Promise.resolve(handleAnswer(idx, data.ans, data.q, data.exp)).finally(() => { practice.pending--; });
+                }
+                return handleAnswer(idx, data.ans, data.q, data.exp);
             };
             container.appendChild(btn);
         });
