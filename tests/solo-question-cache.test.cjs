@@ -464,3 +464,9 @@ test('focused English presentation is counted only once, survives reload and is 
  assert.equal(restored.languageContext().focusedLanguagePresented.length,0);
  assert.equal(restored.languageContext().focusedLanguagePending.length,0);
 });
+
+test('Chinese focused presentation is counted, restored and forwarded by the live client',()=>{
+ const {createSoloQuestionCache}=cacheAPI(),storage=createMemoryStorage(),cache=createSoloQuestionCache(storage),range=scope('國文/高中一年級','高中一年級'),scopeId='c'.repeat(24);cache.activate('u1',range);
+ const item={...makeQuiz('這是一個國文模擬字形問題。'),sourceMode:'focused',soloProof:'test',adaptive:{scopeId,subject:'國文',questionId:'question_chinese1',languageTrack:'chinese-character-form',languagePolicyVersion:'focused-language-outline-v1'}};
+ assert(cache.append(item));assert.equal(cache.languageContext().focusedLanguagePending[0].track,'chinese-character-form');assert.equal(cache.takeNext(),item);assert.equal(cache.markLanguagePresented(item),true);assert.equal(cache.markLanguagePresented(item),false);const restored=createSoloQuestionCache(storage);restored.activate('u1',range);assert.equal(restored.languageContext().focusedLanguagePresented.length,1);assert.equal(restored.markLanguagePresented(restored.getActive()),false);assert.ok(legacy.includes("['英文','國文'].includes(subject)?(soloQuestionCache.languageContext?.()||{}):{}"));
+});

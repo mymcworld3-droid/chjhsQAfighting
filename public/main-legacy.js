@@ -3379,7 +3379,7 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
                     quizSessionId: (globalThis.__xiuxianQuizBatchSession || (globalThis.__xiuxianQuizBatchSession = (globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2) + Date.now().toString(36)))) + '-' + (currentUserData?.uid || 'guest'),
                     ...recentSoloQuestionContext(),
                     ...adaptiveQuestionContext(randomUnit),
-                    ...(subject==='英文'?(soloQuestionCache.languageContext?.()||{}):{}),
+                    ...(['英文','國文'].includes(subject)?(soloQuestionCache.languageContext?.()||{}):{}),
                     ...(prefetch ? {focusedPrefetchSlot:prefetch.slot,focusedWarmup:prefetch.warmup===true} : {})
                 })
             });

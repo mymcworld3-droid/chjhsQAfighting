@@ -95,4 +95,4 @@ function attach(meta,track){
   return {...meta,languageTrack:track,languagePolicyVersion:VERSION};
 }
 function supplyVersion(context){return VERSION+(context?.publicOriginal?':'+context.publicOriginal.revision:'')+(context?.englishEvidence?':'+context.englishEvidence.revision:'')+(context?.classicalContext?':'+context.classicalContext.revision+':context':'')+(context?.originalTheme?':'+context.originalTheme.revision:'')+(context?.chineseSupplement?':'+context.chineseSupplement.revision:'');}
-module.exports={VERSION,TRACKS,candidateIssue:ChineseSupplement.candidateIssue,supplyVersion,describe,normalize,selectTrack,instruction,reviewInstruction,attach};
+module.exports={VERSION,TRACKS,candidateIssue:ChineseSupplement.candidateIssue,compatibleChineseTargets:ChineseSupplement.compatibleTargets,supplyVersion,describe,normalize,selectTrack,instruction,reviewInstruction,attach};

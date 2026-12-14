@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v1",
+  "revision": "senior-chinese-supplement-v2",
   "basis": "original-thematic-supplement-not-publisher-text",
-  "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。",
+  "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
   "articles": {
     "ideal": {
@@ -13,7 +13,8 @@
       "connection": "理想社會、公共規則與開放性",
       "lexicon": [
         "籌劃",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     "farewell": {
@@ -24,7 +25,8 @@
       "connection": "離別、意象、留白",
       "lexicon": [
         "凝視",
-        "悵惘"
+        "悵惘",
+        "慰藉"
       ]
     },
     "ballad": {
@@ -46,7 +48,8 @@
       "connection": "責任、關係建立、象徵",
       "lexicon": [
         "歧見",
-        "由衷"
+        "由衷",
+        "斡旋"
       ]
     },
     "teacher": {
@@ -57,7 +60,9 @@
       "connection": "學習態度、師生角色、論證",
       "lexicon": [
         "歧見",
-        "澄清"
+        "澄清",
+        "砥礪",
+        "蹉跎"
       ]
     },
     "science": {
@@ -101,7 +106,8 @@
       "connection": "親情、物件意象、回憶",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     "home": {
@@ -123,7 +129,8 @@
       "connection": "色彩對比、童年記憶、敘事視角",
       "lexicon": [
         "輪廓",
-        "斑駁"
+        "斑駁",
+        "慰藉"
       ]
     },
     "ethics": {
@@ -134,7 +141,8 @@
       "connection": "儒家處世、信義、情境判斷",
       "lexicon": [
         "斟酌",
-        "由衷"
+        "由衷",
+        "斡旋"
       ]
     },
     "landscape": {
@@ -200,7 +208,8 @@
       "connection": "詩歌意象、比喻、遠近對照",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     "justice": {
@@ -233,7 +242,9 @@
       "connection": "理想與現實、自我反省",
       "lexicon": [
         "脈絡",
-        "抉擇"
+        "抉擇",
+        "砥礪",
+        "蹉跎"
       ]
     },
     "novel": {
@@ -244,7 +255,8 @@
       "connection": "人物、敘事視角、表象",
       "lexicon": [
         "斟酌",
-        "隔閡"
+        "隔閡",
+        "躊躇"
       ]
     },
     "care": {
@@ -255,7 +267,8 @@
       "connection": "老年、照護、親情",
       "lexicon": [
         "歧見",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     "debate": {
@@ -266,7 +279,8 @@
       "connection": "義利、公平、論辯",
       "lexicon": [
         "澄清",
-        "斟酌"
+        "斟酌",
+        "斡旋"
       ]
     },
     "culture": {
@@ -288,7 +302,8 @@
       "connection": "責任、諫諍、論證",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     "history": {
@@ -310,7 +325,8 @@
       "connection": "幻想與現實、因果、人物性格",
       "lexicon": [
         "訕笑",
-        "抉擇"
+        "抉擇",
+        "砥礪"
       ]
     },
     "opera": {
@@ -354,7 +370,8 @@
       "connection": "詞體延伸、情景交融、虛實",
       "lexicon": [
         "悵惘",
-        "凝視"
+        "凝視",
+        "慰藉"
       ]
     },
     "diplomacy": {
@@ -365,7 +382,8 @@
       "connection": "說服、利害分析、論證",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     "ai": {
@@ -376,7 +394,8 @@
       "connection": "科技與人、自由選擇、敘事",
       "lexicon": [
         "抉擇",
-        "澄清"
+        "澄清",
+        "躊躇"
       ]
     },
     "rules": {
@@ -387,7 +406,8 @@
       "connection": "公共治理、制度、公平",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     "food": {
@@ -398,7 +418,8 @@
       "connection": "飲食、感官與情感",
       "lexicon": [
         "由衷",
-        "凝視"
+        "凝視",
+        "慰藉"
       ]
     },
     "hero": {
@@ -409,7 +430,8 @@
       "connection": "人物形象、行動、義勇",
       "lexicon": [
         "抉擇",
-        "由衷"
+        "由衷",
+        "砥礪"
       ]
     },
     "truth": {
@@ -431,7 +453,8 @@
       "connection": "用人、論證、能力與偏見",
       "lexicon": [
         "斟酌",
-        "抉擇"
+        "抉擇",
+        "砥礪"
       ]
     },
     "travel": {
@@ -442,7 +465,8 @@
       "connection": "旅行目的、地方觀察、成長",
       "lexicon": [
         "籌劃",
-        "脈絡"
+        "脈絡",
+        "躊躇"
       ]
     },
     "curve": {
@@ -475,7 +499,8 @@
       "connection": "戰爭記憶、歷史與個人",
       "lexicon": [
         "脈絡",
-        "悵惘"
+        "悵惘",
+        "慰藉"
       ]
     },
     "city": {
@@ -497,7 +522,8 @@
       "connection": "鄉土、農事、生活觀察",
       "lexicon": [
         "抉擇",
-        "輪廓"
+        "輪廓",
+        "砥礪"
       ]
     },
     "identity": {
@@ -508,7 +534,8 @@
       "connection": "族群身分、尊重、文化差異",
       "lexicon": [
         "隔閡",
-        "訕笑"
+        "訕笑",
+        "慰藉"
       ]
     },
     "body": {
@@ -519,7 +546,8 @@
       "connection": "身體經驗、性別與同理心",
       "lexicon": [
         "訕笑",
-        "隔閡"
+        "隔閡",
+        "慰藉"
       ]
     },
     "migration": {
@@ -530,7 +558,8 @@
       "connection": "遷徙、歸屬、空間與認同",
       "lexicon": [
         "隔閡",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     "myth": {
@@ -552,7 +581,8 @@
       "connection": "哀悼、親情、情感並置",
       "lexicon": [
         "悵惘",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     "soldier": {
@@ -563,7 +593,8 @@
       "connection": "家書、代際、勸勉",
       "lexicon": [
         "斟酌",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     "portrait": {
@@ -607,7 +638,8 @@
       "connection": "都市、勞動、人物處境",
       "lexicon": [
         "隔閡",
-        "脈絡"
+        "脈絡",
+        "砥礪"
       ]
     },
     "power": {
@@ -618,7 +650,8 @@
       "connection": "公共治理、權力、程序",
       "lexicon": [
         "籌劃",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     "freedom": {
@@ -629,7 +662,8 @@
       "connection": "自由、責任、幸福",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "躊躇"
       ]
     },
     "oppression": {
@@ -640,7 +674,8 @@
       "connection": "歷史記憶、壓迫、資料倫理",
       "lexicon": [
         "抉擇",
-        "脈絡"
+        "脈絡",
+        "躊躇"
       ]
     },
     "ecology": {
@@ -662,7 +697,8 @@
       "connection": "詠物、象徵、借物抒情",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     "secret": {
@@ -673,7 +709,8 @@
       "connection": "資訊落差、敘事視角、人際",
       "lexicon": [
         "隔閡",
-        "澄清"
+        "澄清",
+        "躊躇"
       ]
     },
     "invention": {
@@ -695,7 +732,8 @@
       "connection": "生命、抉擇、價值",
       "lexicon": [
         "抉擇",
-        "斟酌"
+        "斟酌",
+        "躊躇"
       ]
     },
     "support": {
@@ -706,7 +744,8 @@
       "connection": "人際關係、善意、人物互動",
       "lexicon": [
         "隔閡",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     "report": {
@@ -728,7 +767,8 @@
       "connection": "醫療、人文精神、責任",
       "lexicon": [
         "斟酌",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     "media": {
@@ -761,7 +801,8 @@
       "connection": "契約、法理與情理、戲劇對話",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     "court": {
@@ -772,7 +813,8 @@
       "connection": "戲劇、冤屈、公平程序",
       "lexicon": [
         "澄清",
-        "抉擇"
+        "抉擇",
+        "斡旋"
       ]
     },
     "surprise": {
@@ -783,7 +825,8 @@
       "connection": "敘事懸念、視角、情緒",
       "lexicon": [
         "悵惘",
-        "凝視"
+        "凝視",
+        "躊躇"
       ]
     },
     "light": {
@@ -805,7 +848,8 @@
       "connection": "時間、自我、生命反思",
       "lexicon": [
         "抉擇",
-        "脈絡"
+        "脈絡",
+        "蹉跎"
       ]
     },
     "fish": {
@@ -829,6 +873,79 @@
         "斟酌",
         "脈絡"
       ]
+    },
+    "pd-return": {
+      "id": "pd-return",
+      "title": "歸園田居（其一，節錄）",
+      "author": "陶淵明",
+      "genre": "古詩",
+      "text": "少無適俗韻，性本愛丘山。誤落塵網中，一去三十年。羈鳥戀舊林，池魚思故淵。開荒南野際，守拙歸園田。",
+      "source": "https://zh.wikisource.org/zh-hant/歸園田居五首",
+      "connection": "田園理想、仕隱抉擇、比喻與自況",
+      "variantNote": "原作頁有多處異文；本段取主文，不考版本字形差異。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-study": {
+      "id": "pd-study",
+      "title": "進學解（節錄）",
+      "author": "韓愈",
+      "genre": "古文",
+      "text": "業精於勤，荒於嬉；行成於思，毀於隨。",
+      "source": "https://zh.wikisource.org/zh-hant/進學解",
+      "connection": "學習態度、對偶與論證；不可由摘句推定全文主張",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-moon": {
+      "id": "pd-moon",
+      "title": "記承天寺夜遊",
+      "author": "蘇軾",
+      "genre": "古文",
+      "text": "元豐六年十月十二日夜，解衣欲睡，月色入戶，欣然起行。念無與樂者，遂至承天寺尋張懷民。懷民亦未寢，相與步於中庭。庭下如積水空明，水中藻荇交橫，蓋竹柏影也。何夜無月？何處無竹柏？但少閑人如吾兩人耳。",
+      "source": "https://zh.wikisource.org/w/index.php?title=記承天寺夜遊&oldid=7902164",
+      "connection": "月夜景物、比喻、心境與遊賞",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-lotus": {
+      "id": "pd-lotus",
+      "title": "愛蓮說（節錄）",
+      "author": "周敦頤",
+      "genre": "古文",
+      "text": "予獨愛蓮之出淤泥而不染，濯清漣而不妖，中通外直，不蔓不枝，香遠益清，亭亭淨植，可遠觀而不可褻玩焉。",
+      "source": "https://zh.wikisource.org/zh-hant/愛蓮說",
+      "connection": "詠物、象徵、人格志趣與描寫",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-room": {
+      "id": "pd-room",
+      "title": "陋室銘",
+      "author": "劉禹錫",
+      "genre": "銘文",
+      "text": "山不在高，有仙則名。水不在深，有龍則靈。斯是陋室，惟吾德馨。苔痕上階綠，草色入簾青。談笑有鴻儒，往來無白丁。可以調素琴，閱金經。無絲竹之亂耳，無案牘之勞形。南陽諸葛廬，西蜀子雲亭。孔子云：何陋之有？",
+      "source": "https://zh.wikisource.org/w/index.php?title=陋室銘&oldid=5881167",
+      "connection": "居室書寫、志趣、環境與人格",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-mencius": {
+      "id": "pd-mencius",
+      "title": "孟子・告子下（生於憂患，節錄）",
+      "author": "《孟子》",
+      "genre": "古文",
+      "text": "人恆過，然後能改。困於心，衡於慮，而後作。徵於色，發於聲，而後喻。入則無法家拂士、出則無敵國外患者，國恆亡。然後知生於憂患，而死於安樂也。",
+      "source": "https://zh.wikisource.org/w/index.php?title=孟子/告子下&oldid=2637005",
+      "connection": "逆境、自我反省、個人與國家層次的論證",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
     }
   },
   "dictionary": {
@@ -1021,6 +1138,81 @@
       "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32424&la=0&powerMode=0",
       "shapeDistractors": [],
       "pronunciationEligible": false
+    },
+    "躊躇": {
+      "word": "躊躇",
+      "zhuyin": "ㄔㄡˊ ㄔㄨˊ",
+      "char": "躊",
+      "sound": "ㄔㄡˊ",
+      "meaning": "猶豫難下決定",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31880&la=0&powerMode=0",
+      "shapeDistractors": [
+        "愁躇",
+        "籌躇",
+        "疇躇"
+      ],
+      "pronunciationEligible": true,
+      "sourceCheckedAt": "2026-12-14"
+    },
+    "蹉跎": {
+      "word": "蹉跎",
+      "zhuyin": "ㄘㄨㄛ ㄊㄨㄛˊ",
+      "char": "蹉",
+      "sound": "ㄘㄨㄛ",
+      "meaning": "白白耗費時間",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38309&la=0&powerMode=0",
+      "shapeDistractors": [
+        "搓跎",
+        "磋跎",
+        "蹉陀"
+      ],
+      "pronunciationEligible": true,
+      "sourceCheckedAt": "2026-12-14"
+    },
+    "砥礪": {
+      "word": "砥礪",
+      "zhuyin": "ㄉㄧˇ ㄌㄧˋ",
+      "char": "砥",
+      "sound": "ㄉㄧˇ",
+      "meaning": "磨練自己或互相勉勵",
+      "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=45152&la=0&powerMode=0",
+      "shapeDistractors": [
+        "抵礪",
+        "底礪",
+        "詆礪"
+      ],
+      "pronunciationEligible": true,
+      "sourceCheckedAt": "2026-12-14"
+    },
+    "斡旋": {
+      "word": "斡旋",
+      "zhuyin": "ㄨㄛˋ ㄒㄩㄢˊ",
+      "char": "斡",
+      "sound": "ㄨㄛˋ",
+      "meaning": "居中協調雙方",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=43175&la=0&powerMode=0",
+      "shapeDistractors": [
+        "斡璇",
+        "斡漩",
+        "斡鏇"
+      ],
+      "pronunciationEligible": true,
+      "sourceCheckedAt": "2026-12-14"
+    },
+    "慰藉": {
+      "word": "慰藉",
+      "zhuyin": "ㄨㄟˋ ㄐㄧㄝˋ",
+      "char": "藉",
+      "sound": "ㄐㄧㄝˋ",
+      "meaning": "讓心情得到安慰",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=43610&la=0&powerMode=0",
+      "shapeDistractors": [
+        "慰籍",
+        "慰輯",
+        "慰積"
+      ],
+      "pronunciationEligible": true,
+      "sourceCheckedAt": "2026-12-14"
     }
   },
   "rows": [
@@ -1031,7 +1223,11 @@
       "articleId": "ideal",
       "lexicon": [
         "籌劃",
-        "歧見"
+        "歧見",
+        "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-return"
       ]
     },
     {
@@ -1041,7 +1237,8 @@
       "articleId": "farewell",
       "lexicon": [
         "凝視",
-        "悵惘"
+        "悵惘",
+        "慰藉"
       ]
     },
     {
@@ -1061,7 +1258,8 @@
       "articleId": "friend",
       "lexicon": [
         "歧見",
-        "由衷"
+        "由衷",
+        "斡旋"
       ]
     },
     {
@@ -1071,7 +1269,12 @@
       "articleId": "teacher",
       "lexicon": [
         "歧見",
-        "澄清"
+        "澄清",
+        "砥礪",
+        "蹉跎"
+      ],
+      "additionalArticleIds": [
+        "pd-study"
       ]
     },
     {
@@ -1111,7 +1314,8 @@
       "articleId": "family",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -1122,6 +1326,9 @@
       "lexicon": [
         "斑駁",
         "凝視"
+      ],
+      "additionalArticleIds": [
+        "pd-room"
       ]
     },
     {
@@ -1131,7 +1338,8 @@
       "articleId": "memory",
       "lexicon": [
         "輪廓",
-        "斑駁"
+        "斑駁",
+        "慰藉"
       ]
     },
     {
@@ -1141,7 +1349,8 @@
       "articleId": "ethics",
       "lexicon": [
         "斟酌",
-        "由衷"
+        "由衷",
+        "斡旋"
       ]
     },
     {
@@ -1152,6 +1361,9 @@
       "lexicon": [
         "休憩",
         "輪廓"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -1172,6 +1384,9 @@
       "lexicon": [
         "休憩",
         "輪廓"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -1201,7 +1416,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -1222,6 +1438,9 @@
       "lexicon": [
         "輪廓",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-lotus"
       ]
     },
     {
@@ -1231,7 +1450,12 @@
       "articleId": "self",
       "lexicon": [
         "脈絡",
-        "抉擇"
+        "抉擇",
+        "砥礪",
+        "蹉跎"
+      ],
+      "additionalArticleIds": [
+        "pd-mencius"
       ]
     },
     {
@@ -1241,7 +1465,8 @@
       "articleId": "novel",
       "lexicon": [
         "斟酌",
-        "隔閡"
+        "隔閡",
+        "躊躇"
       ]
     },
     {
@@ -1251,7 +1476,8 @@
       "articleId": "care",
       "lexicon": [
         "歧見",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -1261,7 +1487,11 @@
       "articleId": "debate",
       "lexicon": [
         "澄清",
-        "斟酌"
+        "斟酌",
+        "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-mencius"
       ]
     },
     {
@@ -1281,7 +1511,8 @@
       "articleId": "loyal",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -1301,7 +1532,8 @@
       "articleId": "magic",
       "lexicon": [
         "訕笑",
-        "抉擇"
+        "抉擇",
+        "砥礪"
       ]
     },
     {
@@ -1322,6 +1554,9 @@
       "lexicon": [
         "歧見",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -1341,7 +1576,8 @@
       "articleId": "lyric",
       "lexicon": [
         "悵惘",
-        "凝視"
+        "凝視",
+        "慰藉"
       ]
     },
     {
@@ -1351,7 +1587,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -1361,7 +1598,8 @@
       "articleId": "diplomacy",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     {
@@ -1371,7 +1609,8 @@
       "articleId": "ai",
       "lexicon": [
         "抉擇",
-        "澄清"
+        "澄清",
+        "躊躇"
       ]
     },
     {
@@ -1381,7 +1620,8 @@
       "articleId": "debate",
       "lexicon": [
         "澄清",
-        "斟酌"
+        "斟酌",
+        "斡旋"
       ]
     },
     {
@@ -1391,7 +1631,8 @@
       "articleId": "rules",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -1401,7 +1642,8 @@
       "articleId": "food",
       "lexicon": [
         "由衷",
-        "凝視"
+        "凝視",
+        "慰藉"
       ]
     },
     {
@@ -1411,7 +1653,8 @@
       "articleId": "hero",
       "lexicon": [
         "抉擇",
-        "由衷"
+        "由衷",
+        "砥礪"
       ]
     },
     {
@@ -1431,7 +1674,8 @@
       "articleId": "talent",
       "lexicon": [
         "斟酌",
-        "抉擇"
+        "抉擇",
+        "砥礪"
       ]
     },
     {
@@ -1441,7 +1685,8 @@
       "articleId": "travel",
       "lexicon": [
         "籌劃",
-        "脈絡"
+        "脈絡",
+        "躊躇"
       ]
     },
     {
@@ -1462,6 +1707,9 @@
       "lexicon": [
         "斑駁",
         "休憩"
+      ],
+      "additionalArticleIds": [
+        "pd-room"
       ]
     },
     {
@@ -1471,7 +1719,8 @@
       "articleId": "war",
       "lexicon": [
         "脈絡",
-        "悵惘"
+        "悵惘",
+        "慰藉"
       ]
     },
     {
@@ -1491,7 +1740,11 @@
       "articleId": "rural",
       "lexicon": [
         "抉擇",
-        "輪廓"
+        "輪廓",
+        "砥礪"
+      ],
+      "additionalArticleIds": [
+        "pd-return"
       ]
     },
     {
@@ -1511,7 +1764,8 @@
       "articleId": "novel",
       "lexicon": [
         "斟酌",
-        "隔閡"
+        "隔閡",
+        "躊躇"
       ]
     },
     {
@@ -1522,6 +1776,9 @@
       "lexicon": [
         "斑駁",
         "凝視"
+      ],
+      "additionalArticleIds": [
+        "pd-room"
       ]
     },
     {
@@ -1531,7 +1788,8 @@
       "articleId": "body",
       "lexicon": [
         "訕笑",
-        "隔閡"
+        "隔閡",
+        "慰藉"
       ]
     },
     {
@@ -1541,7 +1799,8 @@
       "articleId": "friend",
       "lexicon": [
         "歧見",
-        "由衷"
+        "由衷",
+        "斡旋"
       ]
     },
     {
@@ -1551,7 +1810,12 @@
       "articleId": "teacher",
       "lexicon": [
         "歧見",
-        "澄清"
+        "澄清",
+        "砥礪",
+        "蹉跎"
+      ],
+      "additionalArticleIds": [
+        "pd-study"
       ]
     },
     {
@@ -1571,7 +1835,8 @@
       "articleId": "identity",
       "lexicon": [
         "隔閡",
-        "訕笑"
+        "訕笑",
+        "慰藉"
       ]
     },
     {
@@ -1581,7 +1846,8 @@
       "articleId": "migration",
       "lexicon": [
         "隔閡",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -1591,7 +1857,8 @@
       "articleId": "migration",
       "lexicon": [
         "隔閡",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -1611,7 +1878,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -1621,7 +1889,8 @@
       "articleId": "diplomacy",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     {
@@ -1631,7 +1900,8 @@
       "articleId": "loss",
       "lexicon": [
         "悵惘",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -1641,7 +1911,8 @@
       "articleId": "soldier",
       "lexicon": [
         "斟酌",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -1651,7 +1922,8 @@
       "articleId": "family",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -1661,7 +1933,8 @@
       "articleId": "farewell",
       "lexicon": [
         "凝視",
-        "悵惘"
+        "悵惘",
+        "慰藉"
       ]
     },
     {
@@ -1682,6 +1955,9 @@
       "lexicon": [
         "輪廓",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-lotus"
       ]
     },
     {
@@ -1711,7 +1987,8 @@
       "articleId": "diplomacy",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     {
@@ -1731,7 +2008,8 @@
       "articleId": "humanity",
       "lexicon": [
         "斟酌",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -1751,7 +2029,8 @@
       "articleId": "novel",
       "lexicon": [
         "斟酌",
-        "隔閡"
+        "隔閡",
+        "躊躇"
       ]
     },
     {
@@ -1761,7 +2040,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -1772,6 +2052,9 @@
       "lexicon": [
         "輪廓",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-study"
       ]
     },
     {
@@ -1791,7 +2074,11 @@
       "articleId": "ideal",
       "lexicon": [
         "籌劃",
-        "歧見"
+        "歧見",
+        "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-return"
       ]
     },
     {
@@ -1801,7 +2088,8 @@
       "articleId": "work",
       "lexicon": [
         "隔閡",
-        "脈絡"
+        "脈絡",
+        "砥礪"
       ]
     },
     {
@@ -1821,7 +2109,8 @@
       "articleId": "hero",
       "lexicon": [
         "抉擇",
-        "由衷"
+        "由衷",
+        "砥礪"
       ]
     },
     {
@@ -1831,7 +2120,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -1841,7 +2131,8 @@
       "articleId": "lyric",
       "lexicon": [
         "悵惘",
-        "凝視"
+        "凝視",
+        "慰藉"
       ]
     },
     {
@@ -1851,7 +2142,8 @@
       "articleId": "debate",
       "lexicon": [
         "澄清",
-        "斟酌"
+        "斟酌",
+        "斡旋"
       ]
     },
     {
@@ -1861,7 +2153,8 @@
       "articleId": "power",
       "lexicon": [
         "籌劃",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     {
@@ -1871,7 +2164,8 @@
       "articleId": "rules",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -1881,7 +2175,8 @@
       "articleId": "diplomacy",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     {
@@ -1902,6 +2197,9 @@
       "lexicon": [
         "歧見",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -1911,7 +2209,11 @@
       "articleId": "oppression",
       "lexicon": [
         "抉擇",
-        "脈絡"
+        "脈絡",
+        "躊躇"
+      ],
+      "additionalArticleIds": [
+        "pd-mencius"
       ]
     },
     {
@@ -1921,7 +2223,8 @@
       "articleId": "oppression",
       "lexicon": [
         "抉擇",
-        "脈絡"
+        "脈絡",
+        "躊躇"
       ]
     },
     {
@@ -1941,7 +2244,11 @@
       "articleId": "rural",
       "lexicon": [
         "抉擇",
-        "輪廓"
+        "輪廓",
+        "砥礪"
+      ],
+      "additionalArticleIds": [
+        "pd-return"
       ]
     },
     {
@@ -1951,7 +2258,8 @@
       "articleId": "court",
       "lexicon": [
         "澄清",
-        "抉擇"
+        "抉擇",
+        "斡旋"
       ]
     },
     {
@@ -1962,6 +2270,9 @@
       "lexicon": [
         "休憩",
         "輪廓"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -1981,7 +2292,8 @@
       "articleId": "freedom",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "躊躇"
       ]
     },
     {
@@ -1991,7 +2303,11 @@
       "articleId": "ideal",
       "lexicon": [
         "籌劃",
-        "歧見"
+        "歧見",
+        "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-return"
       ]
     },
     {
@@ -2001,7 +2317,8 @@
       "articleId": "farewell",
       "lexicon": [
         "凝視",
-        "悵惘"
+        "悵惘",
+        "慰藉"
       ]
     },
     {
@@ -2011,7 +2328,12 @@
       "articleId": "teacher",
       "lexicon": [
         "歧見",
-        "澄清"
+        "澄清",
+        "砥礪",
+        "蹉跎"
+      ],
+      "additionalArticleIds": [
+        "pd-study"
       ]
     },
     {
@@ -2041,7 +2363,8 @@
       "articleId": "family",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -2052,6 +2375,9 @@
       "lexicon": [
         "休憩",
         "輪廓"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -2072,6 +2398,9 @@
       "lexicon": [
         "斑駁",
         "凝視"
+      ],
+      "additionalArticleIds": [
+        "pd-room"
       ]
     },
     {
@@ -2101,7 +2430,8 @@
       "articleId": "ethics",
       "lexicon": [
         "斟酌",
-        "由衷"
+        "由衷",
+        "斡旋"
       ]
     },
     {
@@ -2112,6 +2442,9 @@
       "lexicon": [
         "休憩",
         "輪廓"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -2121,7 +2454,11 @@
       "articleId": "object",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
+      ],
+      "additionalArticleIds": [
+        "pd-lotus"
       ]
     },
     {
@@ -2131,7 +2468,8 @@
       "articleId": "novel",
       "lexicon": [
         "斟酌",
-        "隔閡"
+        "隔閡",
+        "躊躇"
       ]
     },
     {
@@ -2141,7 +2479,8 @@
       "articleId": "secret",
       "lexicon": [
         "隔閡",
-        "澄清"
+        "澄清",
+        "躊躇"
       ]
     },
     {
@@ -2151,7 +2490,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -2171,7 +2511,8 @@
       "articleId": "loyal",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -2191,7 +2532,8 @@
       "articleId": "rules",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -2201,7 +2543,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -2211,7 +2554,8 @@
       "articleId": "travel",
       "lexicon": [
         "籌劃",
-        "脈絡"
+        "脈絡",
+        "躊躇"
       ]
     },
     {
@@ -2221,7 +2565,8 @@
       "articleId": "magic",
       "lexicon": [
         "訕笑",
-        "抉擇"
+        "抉擇",
+        "砥礪"
       ]
     },
     {
@@ -2241,7 +2586,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -2261,7 +2607,8 @@
       "articleId": "diplomacy",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     {
@@ -2291,7 +2638,8 @@
       "articleId": "identity",
       "lexicon": [
         "隔閡",
-        "訕笑"
+        "訕笑",
+        "慰藉"
       ]
     },
     {
@@ -2301,7 +2649,8 @@
       "articleId": "hero",
       "lexicon": [
         "抉擇",
-        "由衷"
+        "由衷",
+        "砥礪"
       ]
     },
     {
@@ -2311,7 +2660,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -2331,7 +2681,8 @@
       "articleId": "debate",
       "lexicon": [
         "澄清",
-        "斟酌"
+        "斟酌",
+        "斡旋"
       ]
     },
     {
@@ -2342,6 +2693,9 @@
       "lexicon": [
         "輪廓",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-lotus"
       ]
     },
     {
@@ -2351,7 +2705,12 @@
       "articleId": "self",
       "lexicon": [
         "脈絡",
-        "抉擇"
+        "抉擇",
+        "砥礪",
+        "蹉跎"
+      ],
+      "additionalArticleIds": [
+        "pd-mencius"
       ]
     },
     {
@@ -2362,6 +2721,9 @@
       "lexicon": [
         "歧見",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -2381,7 +2743,8 @@
       "articleId": "rules",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -2391,7 +2754,11 @@
       "articleId": "survival",
       "lexicon": [
         "抉擇",
-        "斟酌"
+        "斟酌",
+        "躊躇"
+      ],
+      "additionalArticleIds": [
+        "pd-mencius"
       ]
     },
     {
@@ -2401,7 +2768,8 @@
       "articleId": "lyric",
       "lexicon": [
         "悵惘",
-        "凝視"
+        "凝視",
+        "慰藉"
       ]
     },
     {
@@ -2411,7 +2779,8 @@
       "articleId": "support",
       "lexicon": [
         "隔閡",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -2421,7 +2790,8 @@
       "articleId": "talent",
       "lexicon": [
         "斟酌",
-        "抉擇"
+        "抉擇",
+        "砥礪"
       ]
     },
     {
@@ -2431,7 +2801,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -2461,7 +2832,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -2471,7 +2843,12 @@
       "articleId": "teacher",
       "lexicon": [
         "歧見",
-        "澄清"
+        "澄清",
+        "砥礪",
+        "蹉跎"
+      ],
+      "additionalArticleIds": [
+        "pd-study"
       ]
     },
     {
@@ -2492,6 +2869,9 @@
       "lexicon": [
         "斑駁",
         "凝視"
+      ],
+      "additionalArticleIds": [
+        "pd-room"
       ]
     },
     {
@@ -2501,7 +2881,8 @@
       "articleId": "surprise",
       "lexicon": [
         "悵惘",
-        "凝視"
+        "凝視",
+        "躊躇"
       ]
     },
     {
@@ -2531,7 +2912,11 @@
       "articleId": "ideal",
       "lexicon": [
         "籌劃",
-        "歧見"
+        "歧見",
+        "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-return"
       ]
     },
     {
@@ -2541,7 +2926,8 @@
       "articleId": "family",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -2551,7 +2937,8 @@
       "articleId": "loyal",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -2561,7 +2948,12 @@
       "articleId": "self",
       "lexicon": [
         "脈絡",
-        "抉擇"
+        "抉擇",
+        "砥礪",
+        "蹉跎"
+      ],
+      "additionalArticleIds": [
+        "pd-mencius"
       ]
     },
     {
@@ -2571,7 +2963,8 @@
       "articleId": "ethics",
       "lexicon": [
         "斟酌",
-        "由衷"
+        "由衷",
+        "斡旋"
       ]
     },
     {
@@ -2581,7 +2974,8 @@
       "articleId": "humanity",
       "lexicon": [
         "斟酌",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -2591,7 +2985,8 @@
       "articleId": "rules",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -2601,7 +2996,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -2612,6 +3008,9 @@
       "lexicon": [
         "休憩",
         "輪廓"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -2621,7 +3020,8 @@
       "articleId": "time",
       "lexicon": [
         "抉擇",
-        "脈絡"
+        "脈絡",
+        "蹉跎"
       ]
     },
     {
@@ -2651,7 +3051,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -2671,7 +3072,8 @@
       "articleId": "loyal",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -2681,7 +3083,8 @@
       "articleId": "rural",
       "lexicon": [
         "抉擇",
-        "輪廓"
+        "輪廓",
+        "砥礪"
       ]
     },
     {
@@ -2691,7 +3094,8 @@
       "articleId": "travel",
       "lexicon": [
         "籌劃",
-        "脈絡"
+        "脈絡",
+        "躊躇"
       ]
     },
     {
@@ -2701,7 +3105,8 @@
       "articleId": "ethics",
       "lexicon": [
         "斟酌",
-        "由衷"
+        "由衷",
+        "斡旋"
       ]
     },
     {
@@ -2721,7 +3126,8 @@
       "articleId": "diplomacy",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     {
@@ -2741,7 +3147,8 @@
       "articleId": "magic",
       "lexicon": [
         "訕笑",
-        "抉擇"
+        "抉擇",
+        "砥礪"
       ]
     },
     {
@@ -2751,7 +3158,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -2761,7 +3169,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -2772,6 +3181,9 @@
       "lexicon": [
         "歧見",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -2791,7 +3203,8 @@
       "articleId": "care",
       "lexicon": [
         "歧見",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -2801,7 +3214,8 @@
       "articleId": "novel",
       "lexicon": [
         "斟酌",
-        "隔閡"
+        "隔閡",
+        "躊躇"
       ]
     },
     {
@@ -2831,7 +3245,11 @@
       "articleId": "debate",
       "lexicon": [
         "澄清",
-        "斟酌"
+        "斟酌",
+        "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-mencius"
       ]
     },
     {
@@ -2851,7 +3269,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -2861,7 +3280,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -2871,7 +3291,8 @@
       "articleId": "food",
       "lexicon": [
         "由衷",
-        "凝視"
+        "凝視",
+        "慰藉"
       ]
     },
     {
@@ -2881,7 +3302,8 @@
       "articleId": "rules",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -2891,7 +3313,8 @@
       "articleId": "lyric",
       "lexicon": [
         "悵惘",
-        "凝視"
+        "凝視",
+        "慰藉"
       ]
     },
     {
@@ -2902,6 +3325,9 @@
       "lexicon": [
         "輪廓",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-lotus"
       ]
     },
     {
@@ -2911,7 +3337,8 @@
       "articleId": "war",
       "lexicon": [
         "脈絡",
-        "悵惘"
+        "悵惘",
+        "慰藉"
       ]
     },
     {
@@ -2921,7 +3348,8 @@
       "articleId": "novel",
       "lexicon": [
         "斟酌",
-        "隔閡"
+        "隔閡",
+        "躊躇"
       ]
     },
     {
@@ -2931,7 +3359,8 @@
       "articleId": "talent",
       "lexicon": [
         "斟酌",
-        "抉擇"
+        "抉擇",
+        "砥礪"
       ]
     },
     {
@@ -2951,7 +3380,8 @@
       "articleId": "contracts",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     {
@@ -2961,7 +3391,8 @@
       "articleId": "debate",
       "lexicon": [
         "澄清",
-        "斟酌"
+        "斟酌",
+        "斡旋"
       ]
     },
     {
@@ -2981,7 +3412,11 @@
       "articleId": "ideal",
       "lexicon": [
         "籌劃",
-        "歧見"
+        "歧見",
+        "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-return"
       ]
     },
     {
@@ -2991,7 +3426,8 @@
       "articleId": "family",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -3001,7 +3437,12 @@
       "articleId": "teacher",
       "lexicon": [
         "歧見",
-        "澄清"
+        "澄清",
+        "砥礪",
+        "蹉跎"
+      ],
+      "additionalArticleIds": [
+        "pd-study"
       ]
     },
     {
@@ -3011,7 +3452,8 @@
       "articleId": "travel",
       "lexicon": [
         "籌劃",
-        "脈絡"
+        "脈絡",
+        "躊躇"
       ]
     },
     {
@@ -3022,6 +3464,9 @@
       "lexicon": [
         "斑駁",
         "凝視"
+      ],
+      "additionalArticleIds": [
+        "pd-room"
       ]
     },
     {
@@ -3031,7 +3476,8 @@
       "articleId": "memory",
       "lexicon": [
         "輪廓",
-        "斑駁"
+        "斑駁",
+        "慰藉"
       ]
     },
     {
@@ -3042,6 +3488,9 @@
       "lexicon": [
         "休憩",
         "輪廓"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -3051,7 +3500,8 @@
       "articleId": "object",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -3071,7 +3521,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -3081,7 +3532,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -3091,7 +3543,8 @@
       "articleId": "novel",
       "lexicon": [
         "斟酌",
-        "隔閡"
+        "隔閡",
+        "躊躇"
       ]
     },
     {
@@ -3101,7 +3554,11 @@
       "articleId": "rural",
       "lexicon": [
         "抉擇",
-        "輪廓"
+        "輪廓",
+        "砥礪"
+      ],
+      "additionalArticleIds": [
+        "pd-return"
       ]
     },
     {
@@ -3111,7 +3568,8 @@
       "articleId": "loyal",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -3121,7 +3579,8 @@
       "articleId": "family",
       "lexicon": [
         "凝視",
-        "由衷"
+        "由衷",
+        "慰藉"
       ]
     },
     {
@@ -3131,7 +3590,8 @@
       "articleId": "loyal",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -3151,7 +3611,8 @@
       "articleId": "magic",
       "lexicon": [
         "訕笑",
-        "抉擇"
+        "抉擇",
+        "砥礪"
       ]
     },
     {
@@ -3201,7 +3662,8 @@
       "articleId": "debate",
       "lexicon": [
         "澄清",
-        "斟酌"
+        "斟酌",
+        "斡旋"
       ]
     },
     {
@@ -3211,7 +3673,8 @@
       "articleId": "magic",
       "lexicon": [
         "訕笑",
-        "抉擇"
+        "抉擇",
+        "砥礪"
       ]
     },
     {
@@ -3222,6 +3685,9 @@
       "lexicon": [
         "斑駁",
         "凝視"
+      ],
+      "additionalArticleIds": [
+        "pd-room"
       ]
     },
     {
@@ -3232,6 +3698,9 @@
       "lexicon": [
         "休憩",
         "輪廓"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -3241,7 +3710,8 @@
       "articleId": "rules",
       "lexicon": [
         "斟酌",
-        "籌劃"
+        "籌劃",
+        "斡旋"
       ]
     },
     {
@@ -3272,6 +3742,9 @@
       "lexicon": [
         "歧見",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-moon"
       ]
     },
     {
@@ -3281,7 +3754,8 @@
       "articleId": "hero",
       "lexicon": [
         "抉擇",
-        "由衷"
+        "由衷",
+        "砥礪"
       ]
     },
     {
@@ -3291,7 +3765,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -3302,6 +3777,9 @@
       "lexicon": [
         "輪廓",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "pd-lotus"
       ]
     },
     {
@@ -3311,7 +3789,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -3321,7 +3800,8 @@
       "articleId": "poetry",
       "lexicon": [
         "凝視",
-        "輪廓"
+        "輪廓",
+        "慰藉"
       ]
     },
     {
@@ -3341,7 +3821,8 @@
       "articleId": "diplomacy",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     {
@@ -3361,7 +3842,8 @@
       "articleId": "diplomacy",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     {
@@ -3381,7 +3863,8 @@
       "articleId": "talent",
       "lexicon": [
         "斟酌",
-        "抉擇"
+        "抉擇",
+        "砥礪"
       ]
     },
     {
@@ -3391,7 +3874,8 @@
       "articleId": "talent",
       "lexicon": [
         "斟酌",
-        "抉擇"
+        "抉擇",
+        "砥礪"
       ]
     },
     {
@@ -3411,7 +3895,8 @@
       "articleId": "diplomacy",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     {
@@ -3431,7 +3916,8 @@
       "articleId": "travel",
       "lexicon": [
         "籌劃",
-        "脈絡"
+        "脈絡",
+        "躊躇"
       ]
     },
     {
@@ -3451,7 +3937,8 @@
       "articleId": "diplomacy",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "斡旋"
       ]
     },
     {
@@ -3461,7 +3948,8 @@
       "articleId": "oppression",
       "lexicon": [
         "抉擇",
-        "脈絡"
+        "脈絡",
+        "躊躇"
       ]
     }
   ]

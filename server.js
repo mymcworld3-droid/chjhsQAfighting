@@ -917,7 +917,10 @@ async function generateQuiz(req, res) {
     if(focusedCorrection)correction={...correction,sourceQuestion:VisualEngine.transportText(adaptiveContext.correctionEvidence.question,1000)};
     const focusedFollowup=focusedV2&&adaptiveContext.decision.targets.some(f=>f.focusedFollowup);
     const focusedLanguage=focusedV2&&FocusedGeneration.language(focusedSubject) ? FocusedGeneration.languagePolicy.describe({...adaptiveContext.scope,subject:focusedSubject},CurriculumCatalog):null;
-    const languageTrack=focusedLanguage?FocusedGeneration.languagePolicy.selectTrack({scope:{...focusedLanguage,scopeId:adaptiveContext.scope.scopeId},presented:req.body?.focusedLanguagePresented,pending:req.body?.focusedLanguagePending,slot:req.body?.focusedPrefetchSlot,enabled:!(focusedSubject==='國文'&&(focusedFollowup||adaptiveContext.decision.targets.some(f=>f.discovered===true)))}):'';
+    const availableChineseTracks=focusedSubject==='國文'&&focusedLanguage?.chineseSupplement?['chinese-core',...['chinese-extension','chinese-pronunciation','chinese-character-form'].filter(t=>FocusedGeneration.languagePolicy.compatibleChineseTargets(adaptiveContext.decision.targets,t).length>0)]:undefined;
+    const languageTrack=focusedLanguage?FocusedGeneration.languagePolicy.selectTrack({scope:{...focusedLanguage,scopeId:adaptiveContext.scope.scopeId,availableChineseTracks},presented:req.body?.focusedLanguagePresented,pending:req.body?.focusedLanguagePending,slot:req.body?.focusedPrefetchSlot,enabled:!(focusedSubject==='國文'&&(focusedFollowup||adaptiveContext.decision.targets.some(f=>f.discovered===true)))}):'';
+    // Narrow to already eligible adaptive facets, never relabel a phonetic item as an unrelated learning concept.
+    if(availableChineseTracks&&languageTrack&&languageTrack!=='chinese-core')adaptiveContext.decision.targets=FocusedGeneration.languagePolicy.compatibleChineseTargets(adaptiveContext.decision.targets,languageTrack);
     const languageInstruction=focusedLanguage?FocusedGeneration.languagePolicy.instruction(focusedLanguage,languageTrack):'';
     const languageSupplyKey=focusedLanguage?FocusedGeneration.languagePolicy.supplyVersion(focusedLanguage)+':'+(languageTrack||'scope-only'):'';
     // PvE/PvP question answers remain server-only and are shuffled per battle.
