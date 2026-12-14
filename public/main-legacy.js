@@ -20,7 +20,7 @@ import './cultivation/curriculum-range-rules.js';
 import './cultivation/reading-scope.js';
 import { subscribeSocialFeed } from './cultivation/social-feed.js';
 import { beginSceneTransition, sceneTheme } from './cultivation/scene-transitions.js';
-import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261212-existing-art-arrival-v2';
+import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261214-title-exit';
 import './cultivation/true-immortal.js';
 import { createSoloQuestionCache } from './solo-question-cache.js';
 import { ensureSecondaryFirebaseAuth } from './cultivation/firebase-projects.js';
@@ -835,6 +835,22 @@ function ensureWelcomeTitleScreen() {
     return welcomeTitleScreen;
 }
 
+function revealGameStartupGate(entry) {
+    if (entry.loaderHandoff) return entry.loaderHandoff;
+    const screen = entry.screen;
+    const gate = document.getElementById('game-startup-gate');
+    if (gate) gate.style.display = 'block';
+    if (!gate || !screen?.fadeToLoader) {
+        removeGameTitle(entry);
+        return;
+    }
+    // Paint the loader underneath the title, then dissolve the title into it.
+    entry.loaderHandoff = screen.fadeToLoader().then(() => {
+        if (isCurrentGameEntry(entry) && entry.screen === screen) removeGameTitle(entry);
+    });
+    return entry.loaderHandoff;
+}
+
 window.QATitleEntryActions = {
     login: () => window.googleLogin({ fromTitle: true }),
     guest: () => window.startFirstVisitGuest(),
@@ -847,16 +863,12 @@ window.QATitleEntryActions = {
         const entry = gameTitleEntry;
         if (entry && isCurrentGameEntry(entry)) setGameEntryMusicPhase(entry, 'loading');
     },
-    enter: () => {
+    enter: async () => {
         const entry = gameTitleEntry;
-        if (!entry || !isCurrentGameEntry(entry)) return;
+        if (!entry || !isCurrentGameEntry(entry) || entry.requested) return;
         entry.requested = true;
-        if (!entry.ready) {
-            removeGameTitle(entry);
-            const gate = document.getElementById('game-startup-gate');
-            if (gate) gate.style.display = 'block';
-        }
-        entry.resolve(true);
+        if (!entry.ready) await revealGameStartupGate(entry);
+        if (isCurrentGameEntry(entry)) entry.resolve(true);
     }
 };
 
@@ -1138,7 +1150,7 @@ function ensureGameStartupGate() {
 
 function showGameStartupGate(message = '正在載入全部功能腳本…') {
     const gate = ensureGameStartupGate();
-    gate.style.display = gameTitleEntry?.screen ? 'none' : 'block';
+    gate.style.display = gameTitleEntry?.screen && !gameTitleEntry.loaderHandoff ? 'none' : 'block';
     gate.classList.remove('is-error');
     const text = gate.querySelector('#game-startup-gate-text');
     if (text) text.textContent = message;
@@ -1684,9 +1696,9 @@ onAuthStateChanged(auth, async (user) => {
             if (!isCurrentGameEntry(entry)) return;
             console.error('Login Data Error:', error);
             entry.ready = false;
-            if (entry.requested) removeGameTitle(entry);
             showGameStartupGate('資料載入失敗');
             showGameStartupFailure('資料載入失敗，請確認網路連線後再試。');
+            if (entry.requested) await revealGameStartupGate(entry);
         }
     } else {
         // 👋 登出狀態

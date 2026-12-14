@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const legacy = readFileSync(require.resolve('../public/main-legacy.js'), 'utf8');
 const engine = readFileSync(require.resolve('../public/cultivation/story/story-engine.js'), 'utf8');
 
-function loginContext({ failSave = false, featureGate, arrival = {} } = {}) {
+function loginContext({ failSave = false, featureGate, loadingFade, arrival = {} } = {}) {
   const rows = new Map(), auth = { currentUser: null };
   const node = { classList: { add() {}, remove() {} }, removeAttribute() {}, setAttribute() {} };
   const gate = { style: {} };
@@ -30,7 +30,8 @@ function loginContext({ failSave = false, featureGate, arrival = {} } = {}) {
       title = {
         setAuthState(user) { this.user = user; },
         setIdentity() {}, setStatus() {},
-        enter: () => { ctx.window.QATitleEntryActions.entering(); ctx.window.QATitleEntryActions.enter(); },
+        ...(loadingFade ? {fadeToLoader() { calls.push('dissolve-title'); return loadingFade; }} : {}),
+        enter: () => { ctx.window.QATitleEntryActions.entering(); return ctx.window.QATitleEntryActions.enter(); },
         destroy: () => { calls.push('remove-title'); }
       };
       return title;
@@ -102,6 +103,27 @@ test('early entry exposes the existing loader and then hands off to guest onboar
   await login;
   assert.deepEqual(h.calls, ['title', 'preload', 'remove-title', 'arrival']);
   assert.equal(h.ctx.window.getGameEntryMusicPhase(), 'game');
+});
+
+test('the loader is painted under the title and background readiness waits for the handoff', async () => {
+  let ready, finishFade;
+  const h = loginContext({
+    featureGate: new Promise(resolve => { ready = resolve; }),
+    loadingFade: new Promise(resolve => { finishFade = resolve; })
+  });
+  const login = h.login('first-guest', true);
+  await new Promise(setImmediate);
+  const entry = h.enter();
+  void h.enter();
+  assert.equal(h.gate.style.display, 'block');
+  assert.deepEqual(h.calls, ['title', 'preload', 'dissolve-title']);
+  ready({ ok: true });
+  await new Promise(setImmediate);
+  assert.deepEqual(h.calls, ['title', 'preload', 'dissolve-title']);
+  finishFade();
+  await entry;
+  await login;
+  assert.deepEqual(h.calls, ['title', 'preload', 'dissolve-title', 'remove-title', 'arrival']);
 });
 
 test('a background preload failure waits for the player and then exposes the existing retry gate', async () => {

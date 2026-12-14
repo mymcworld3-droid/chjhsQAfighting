@@ -9,6 +9,8 @@ const reducedMotion = '(prefers-reduced-motion: reduce)';
 const saveKey = 'qingyun-title-reduced-motion';
 // Keep the CSS reveal timeline and the interaction gate in agreement.
 export const TITLE_INTRO_DURATION = 3600;
+export const TITLE_EXIT_DURATION = 620;
+const LOADING_DISSOLVE_MS = 340;
 const INTRO_ASSET_DEADLINE = 800;
 const AUTH_EXIT_MS = 150;
 const AUTH_REVEAL_MS = 420;
@@ -90,7 +92,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
   const previousFocus = document.activeElement;
   const covered = [...document.querySelectorAll('body > main, body > header, #bottom-nav')];
   const madeInert = covered.filter(element => !element.inert);
-  let gotoTimer, parallaxFrame, sourceButton;
+  let gotoTimer, loaderFadeFrame, loaderFadeTimer, finishLoadingFade, parallaxFrame, sourceButton;
   let entering = false, authenticating = false, authGeneration = 0, authUser = user;
   let guestEntryRequested = false;
   let authPending = pending, pendingTimer, identityName = '';
@@ -175,6 +177,37 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
     identityName = name || authUser.displayName || '道友';
     if (!entering) setStatus(authUser.isAnonymous ? '訪客修行' : `歡迎歸來，${identityName}`);
   }
+  function finishEntryMotion() {
+    clearTimeout(gotoTimer);
+    gotoTimer = undefined;
+    if (entering && !signal.aborted) onEnter?.();
+  }
+  function fadeToLoader() {
+    if (reduced || media.matches || document.hidden || signal.aborted) return Promise.resolve();
+    screen.classList.add('qy-title-loading-handoff');
+    return new Promise(resolve => {
+      let elapsed = 0, previousFrame;
+      finishLoadingFade = () => {
+        cancelAnimationFrame(loaderFadeFrame);
+        clearTimeout(loaderFadeTimer);
+        screen.style.opacity = '0';
+        finishLoadingFade = undefined;
+        resolve();
+      };
+      // Start at the first painted frame. A late image decode cannot consume
+      // the whole dissolve before the browser has drawn the loader.
+      const fadeFrame = now => {
+        if (previousFrame !== undefined) elapsed += Math.min(now - previousFrame, 64);
+        previousFrame = now;
+        const progress = Math.min(elapsed / LOADING_DISSOLVE_MS, 1);
+        screen.style.opacity = String(1 - progress * progress * (3 - 2 * progress));
+        if (progress === 1) finishLoadingFade();
+        else loaderFadeFrame = requestAnimationFrame(fadeFrame);
+      };
+      loaderFadeFrame = requestAnimationFrame(fadeFrame);
+      loaderFadeTimer = setTimeout(finishLoadingFade, 900);
+    });
+  }
   function requestEnter() {
     if (!introReady || authVisualBusy) return;
     if (entering || !authUser || authPending) return;
@@ -185,7 +218,7 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
     screen.setAttribute('aria-busy', 'true');
     onEntering?.();
     void window.QAGameAudio?.unlock();
-    gotoTimer = setTimeout(onEnter, reduced || media.matches ? 0 : 220);
+    gotoTimer = setTimeout(finishEntryMotion, reduced || media.matches || document.hidden ? 0 : TITLE_EXIT_DURATION);
   }
   function setAuthState(person, { pending: checking = false } = {}) {
     const enterAsGuest = guestEntryRequested && !checking && person?.isAnonymous === true && !!person.uid;
@@ -193,11 +226,14 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
     authGeneration += 1;
     clearTimeout(pendingTimer);
     clearTimeout(gotoTimer);
+    gotoTimer = undefined;
+    finishLoadingFade?.();
     authUser = person || null;
     identityName = '';
     authPending = checking;
     authenticating = entering = false;
-    screen.classList.remove('qy-title-entering');
+    screen.classList.remove('qy-title-entering', 'qy-title-loading-handoff');
+    screen.style.removeProperty('opacity');
     screen.removeAttribute('aria-busy');
     panel.hidden = true;
     clearAuthVisualTimers();
@@ -301,6 +337,8 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
       resetParallax();
       finishIntro();
       if (authVisualBusy) finishAuthVisual();
+      if (gotoTimer !== undefined) finishEntryMotion();
+      finishLoadingFade?.();
     }
   }
 
@@ -452,11 +490,13 @@ export function mountTitleScreen({ user = null, pending = false, onLogin, onGues
   startIntro();
 
   return {
-    setAuthState, setIdentity, setStatus,
+    setAuthState, setIdentity, setStatus, fadeToLoader,
     destroy() {
       authGeneration += 1;
       clearTimeout(pendingTimer);
       clearTimeout(gotoTimer);
+      gotoTimer = undefined;
+      finishLoadingFade?.();
       clearTimeout(introTimer);
       clearTimeout(introAssetTimer);
       clearAuthVisualTimers();

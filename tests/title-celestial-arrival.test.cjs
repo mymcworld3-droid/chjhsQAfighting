@@ -14,10 +14,11 @@ function harness({ reduce = false, slow = false, onGuest } = {}) {
   function node() {
     const classes = new Set(), handlers = new Map();
     return {
-      hidden: false, inert: false, disabled: false, dataset: {}, style: { setProperty(){}, removeProperty(){} },
+      hidden: false, inert: false, disabled: false, dataset: {}, style: { setProperty(){}, removeProperty(key){ delete this[key]; } },
       classList: { add(...names){names.forEach(n=>classes.add(n));}, remove(...names){names.forEach(n=>classes.delete(n));},
         contains(n){return classes.has(n);}, toggle(n,v){v?classes.add(n):classes.delete(n);} },
       addEventListener(type,fn){if(!handlers.has(type))handlers.set(type,[]);handlers.get(type).push(fn);},
+      removeEventListener(type,fn){handlers.set(type,(handlers.get(type)||[]).filter(handler=>handler!==fn));},
       emit(type,event={}){for(const fn of handlers.get(type)||[])fn(event);},
       setAttribute(){}, removeAttribute(){}, append(){}, focus(){active=this;},
       getClientRects(){return [];}, remove(){removed=true;}
@@ -51,14 +52,14 @@ function harness({ reduce = false, slow = false, onGuest } = {}) {
   const context={window:{matchMedia:q=>q.includes('prefers-reduced')?media:{matches:false},innerWidth:900,
     QAGameAudio:{unlock(){}}},document,location:{search:''},URLSearchParams,AbortController,
     localStorage:{getItem:()=>null},setTimeout:later,clearTimeout:clear,
-    requestAnimationFrame:fn=>later(fn,16),cancelAnimationFrame:clear,
+    requestAnimationFrame:fn=>later(()=>fn(now),16),cancelAnimationFrame:clear,
     titleArt:{sword:'sword.webp',wordmark:'wordmark.svg',layers:[],frontMist:['mist-front','mist.webp']}};
   vm.runInNewContext(source.replace(/^import .*;\n/m,'').replaceAll('export function ','function ').replaceAll('export const ','const ')+
-    '\nthis.mount=mountTitleScreen;this.duration=TITLE_INTRO_DURATION;',context);
+    '\nthis.mount=mountTitleScreen;this.duration=TITLE_INTRO_DURATION;this.exitDuration=TITLE_EXIT_DURATION;this.fadeDuration=LOADING_DISSOLVE_MS;',context);
   const api=context.mount({pending:true,onEnter:()=>enters++,onGuest,onLogin:async()=>{logins++;return null;}});
   return {api,screen,action,menu,enter,login,guest,status,art,document,media,advance,
     get enters(){return enters;},get logins(){return logins;},get removed(){return removed;},get active(){return active;},
-    get duration(){return context.duration;}};
+    get duration(){return context.duration;},get exitDuration(){return context.exitDuration;},get fadeDuration(){return context.fadeDuration;}};
 }
 test('an explicit guest click enters only after anonymous auth is observed',async()=>{
   const user={uid:'guest',isAnonymous:true};
@@ -101,7 +102,10 @@ test('first paint is locked, layers reveal in order, auth does not restart the s
   h.advance(h.duration-1);assert.equal(h.action.inert,true);
   h.advance(1);assert.equal(h.screen.dataset.titleIntro,'ready');
   assert.equal(h.action.inert,false);assert.equal(h.enter.hidden,false);assert.equal(h.active,h.enter);
-  h.enter.emit('click');h.advance(220);assert.equal(h.enters,1);
+  h.enter.emit('click');h.enter.emit('click');
+  assert.equal(h.screen.classList.contains('qy-title-entering'),true);
+  h.advance(h.exitDuration-1);assert.equal(h.enters,0);
+  h.advance(1);assert.equal(h.enters,1);
   for(const [layer,delay] of [['far',160],['palace',740],['sword',1500],['footer',2650],['action',2900]])
     assert.ok(css.includes('.qy-title-'+layer+' { --reveal-delay: '+delay+'ms'),layer);
   assert.ok(css.includes('--reveal-y: clamp(-150px, -16vh, -88px)'));
@@ -149,4 +153,26 @@ test('arrival uses the repository cloud images instead of drawing a new veil',()
   const h=harness({slow:true});h.art.classList.add('qy-title-intro-cloud');h.api.setAuthState(null);
   h.advance(832);h.art.emit('load');
   assert.equal(h.art.hidden,true,'late opening clouds must not obscure the revealed scene');
+});
+
+test('the loader dissolves through the title and a replacement account clears the old motion',async()=>{
+  const h=harness();h.api.setAuthState({uid:'one'});h.advance(32+h.duration);
+  h.enter.emit('click');h.advance(h.exitDuration);
+  let dissolved=false;
+  const fade=h.api.fadeToLoader().then(()=>{dissolved=true;});
+  assert.equal(h.screen.classList.contains('qy-title-loading-handoff'),true);
+  h.advance(32);await Promise.resolve();
+  assert.ok(Number(h.screen.style.opacity)<1 && Number(h.screen.style.opacity)>0);
+  assert.equal(dissolved,false);
+  h.api.setAuthState(null);await fade;
+  assert.equal(h.screen.classList.contains('qy-title-loading-handoff'),false);
+  assert.equal(h.screen.classList.contains('qy-title-entering'),false);
+  h.advance(6000);assert.equal(h.enters,1);
+  assert.equal(h.screen.style.opacity,undefined);
+  const next=harness();const nextFade=next.api.fadeToLoader();
+  next.advance(next.fadeDuration+32);await nextFade;
+  assert.equal(next.screen.style.opacity,'0');
+
+  const reduced=harness({reduce:true});await reduced.api.fadeToLoader();
+  assert.equal(reduced.screen.classList.contains('qy-title-loading-handoff'),false);
 });

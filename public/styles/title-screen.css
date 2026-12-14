@@ -15,8 +15,7 @@
 }
 
 .qy-title-art, .qy-title-art > *, .qy-title-brand, .qy-title-action, .qy-title-footer, .qy-title-version { position: absolute; }
-.qy-title-art { inset: 0; pointer-events: none; overflow: hidden; transition: transform 240ms ease-out; }
-.qy-title-entering .qy-title-art { transform: scale(1.045); }
+.qy-title-art { inset: 0; pointer-events: none; overflow: hidden; }
 .qy-title-art picture > img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .qy-title-art img[hidden], .qy-title-panel-backdrop[hidden] { display: none; }
 .qy-title-sky {
@@ -361,3 +360,31 @@
 #qy-title-screen.qy-title-intro .qy-title-art img.qy-title-intro-cloud { pointer-events: none; }
 #qy-title-screen.qy-title-still .qy-title-intro-veil,
 #qy-title-screen:not(.qy-title-intro) .qy-title-intro-veil { display: none; }
+
+/* The title art remains on screen as the player moves toward the palace. */
+#qy-title-screen.qy-title-entering:not(.qy-title-still) .qy-title-art {
+  transform-origin: 50% 55%;
+  transform: scale(1.085);
+  transition: transform 760ms cubic-bezier(.2,.65,.32,1);
+}
+#qy-title-screen.qy-title-entering:not(.qy-title-still) :is(.qy-title-brand, .qy-title-action, .qy-title-footer, .qy-title-version) {
+  opacity: 0;
+  translate: 0 -12px;
+  transition: opacity 430ms ease, translate 500ms ease;
+}
+#qy-title-screen.qy-title-entering:not(.qy-title-still) .qy-title-action {
+  translate: 0 10px;
+  transition-delay: 80ms;
+}
+#qy-title-screen.qy-title-entering:not(.qy-title-still) .qy-title-sword {
+  translate: 0 -22px;
+  transition: translate 680ms ease;
+}
+#qy-title-screen.qy-title-entering:not(.qy-title-still) .qy-title-mist-front {
+  opacity: .94;
+  translate: 0 -7vh;
+  transition: opacity 650ms ease, translate 760ms ease;
+}
+#qy-title-screen.qy-title-entering:not(.qy-title-still) { will-change: opacity; }
+#qy-title-screen.qy-title-loading-handoff .qy-title-art *,
+#qy-title-screen.qy-title-loading-handoff .qy-title-art *::after { animation-play-state: paused; }
