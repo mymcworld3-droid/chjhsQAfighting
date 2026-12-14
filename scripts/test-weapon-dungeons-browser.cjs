@@ -132,7 +132,7 @@ async function main(){
   await page.waitForFunction(()=>document.querySelector('[data-atlas-progress]')?.textContent.includes('已征服 0 / 6'));
   // Production theme may give nested sections an opaque surface. The atlas
   // must remain transparent without fading its interactive content.
-  await page.addStyleTag({content:'body.xianxia-theme #page-gameplay section{background:#172f27!important;box-shadow:0 0 12px black}'}); 
+  const simulatedTheme=await page.addStyleTag({content:'body.xianxia-theme #page-gameplay section{background:#172f27!important;box-shadow:0 0 12px black}'}); 
   for(const viewport of [{width:393,height:852},{width:1180,height:820}]){
    await page.setViewportSize(viewport);
    const appearance=await page.locator('#gameplay-dungeon-atlas').evaluate(el=>{
@@ -143,6 +143,7 @@ async function main(){
    });
    assert(appearance.transparent&&appearance.scene&&appearance.opaque,'atlas must reveal its scene at '+viewport.width+'x'+viewport.height);
   }
+  await simulatedTheme.evaluate(el=>el.remove());
   await page.setViewportSize({width:393,height:852});
   await page.screenshot({path:path.join(output,'dungeon-islands.png')});
   await page.locator('[data-atlas-back]').click();
