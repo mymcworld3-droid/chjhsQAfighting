@@ -110,6 +110,19 @@ body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-en
 }
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-entry] :is(.home-action-art,small),
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-entry]::after {display:none!important}
+@media (prefers-reduced-motion:no-preference) {
+  body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) [data-launch-entry]:not([hidden]) > .celebration-entry-icon {
+    animation:sect-celebration-seal 2.6s ease-in-out;
+    transition:scale .16s ease-out;
+  }
+  body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) [data-launch-entry]:active > .celebration-entry-icon {
+    scale:.93;
+  }
+}
+@keyframes sect-celebration-seal {
+  0%,100% {transform:none}
+  45% {transform:translateY(-2px) rotate(-4deg)}
+}
 
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-trial-column {
   grid-area:trial;display:flex;flex-direction:column;align-self:end;justify-self:end;
@@ -291,6 +304,19 @@ body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .sect-lobby-sho
   html body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-entry] > :is(.celebration-entry-icon,span) {
     grid-row:2;align-self:center;line-height:1.25;
   }
+  @media (prefers-reduced-motion:no-preference) {
+    html body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) [data-launch-entry]:not([hidden]) > .home-action-art {
+      animation:sect-celebration-pan 4.8s ease-in-out;
+      transition:object-position .45s ease-out;
+    }
+    html body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) [data-launch-entry]:is(:hover,:focus-visible) > .home-action-art {
+      object-position:50% 34%;
+    }
+  }
+}
+@keyframes sect-celebration-pan {
+  0%,100% {object-position:50% 50%}
+  50% {object-position:50% 34%}
 }
 
 /* The existing gold entry now opens free practice; keep the old tutorial intact. */
