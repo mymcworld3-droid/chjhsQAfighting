@@ -276,3 +276,24 @@ body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .sect-lobby-sho
     grid-row:2;align-self:center;line-height:1.25;
   }
 }
+
+/* The existing gold entry now opens free practice; keep the old tutorial intact. */
+#page-home:not([data-home-novice]) #btn-home-free-quiz,
+#page-home:not([data-home-novice]) #home-trial-ecology-stage,
+#page-home:not([data-home-novice]) #home-trial-ecology-name{display:none!important}
+html[data-realm-task-routes~="solo"] #page-home:not([data-home-novice]) #btn-home-start .home-trial-label::after{content:"◇ 仙道任務";display:inline-block;margin-inline-start:5px;font:700 10px/1.2 system-ui,sans-serif;color:#594019;background:#fff2ca88;border-radius:3px;padding:2px 3px;vertical-align:middle}
+html[data-realm-task-routes]:not([data-realm-task-routes~="solo"]) #page-home:not([data-home-novice]) #btn-home-start .home-trial-label::after{content:none!important}
+html[data-realm-task-routes~="trial"] #gameplay-trial-entry strong::after{content:"◇";margin-inline-start:5px;color:var(--qy-gold,#e6ce98)}
+.free-practice-recap{box-sizing:border-box;width:min(420px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:24px;color:#f1e5c8;background:linear-gradient(150deg,#263d34,#172923);border:1px solid #bba16a;border-radius:12px;text-align:center;box-shadow:0 12px 48px #0008;animation:free-practice-recap-in .32s ease-out}
+.free-practice-recap::backdrop{background:#101c19b8}
+.free-practice-recap .recap-seal{font-size:34px;color:#d7bd80;text-shadow:0 0 18px #d7bd8066}
+.free-practice-recap h2{font-size:25px;letter-spacing:.14em;color:#f1dba2;margin:6px 0}
+.free-practice-recap p{margin:8px 0;color:#c1d0bf}
+.free-practice-recap dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.free-practice-recap dt{font-size:12px;color:#b4c5b7}
+.free-practice-recap dd{font-size:21px;margin:3px 0;color:#efddb4;font-variant-numeric:tabular-nums}
+.free-practice-recap .recap-actions{display:flex;gap:10px;margin-top:18px}
+.free-practice-recap button{flex:1;min-height:44px;border:1px solid #bba16a;border-radius:5px;padding:8px;color:#efddb4;background:#293e34}
+.free-practice-recap button:last-child{color:#272719;background:#c6ab73;font-weight:700}
+@keyframes free-practice-recap-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.free-practice-recap{animation:none}}
