@@ -158,14 +158,14 @@ function display(preview){
     disc.dataset.trialKind=preview.kind||'';
   }
   if(image)image.alt=preview.stage
-    ? '問道試煉第 '+preview.stage+' 關，'+preview.name+'的生態場景圖片'
-    : '問道試煉場地生態預覽圖片';
+    ? '問道塔第 '+preview.stage+' 層，'+preview.name+'的生態場景圖片'
+    : '問道塔場地生態預覽圖片';
   if(name)name.textContent=preview.name;
   const kind=Ecology.KINDS[preview.kind];
   if(stage){
     stage.toggleAttribute('data-home-stage-known',Boolean(preview.stage));
     stage.textContent=preview.stage
-      ? '問道試煉 · 第 '+preview.stage+' 關'+(kind?' · '+kind:'')
+      ? '問道塔 · 第 '+preview.stage+' 層'+(kind?' · '+kind:'')
       : '試煉場景預覽';
   }
   renderPreviewImage(preview);

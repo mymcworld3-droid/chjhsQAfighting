@@ -38,11 +38,11 @@ test('lethal second phase attack stops at one HP instead of defeat; first phase 
  assert.equal(s.actors[0].hp,0);assert.equal(s.winner,'monster');
 });
 
-test('formal campaign plays both Shen cinematics on the existing battlefield, not an iframe',()=>{
+test('archived Shen renderer remains isolated from normal tower boss announcements',()=>{
  const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'../public',p),'utf8');
  const main=read('cultivation/tactical-combat.js'),story=read('cultivation/stage3-simulator.js');
  const launch=main.slice(main.indexOf('async function launchShenEncounter'),main.indexOf('// Native story session'));
- assert.ok(main.includes("launchShenEncounter('opening')"));
+ assert.ok(!main.includes("launchShenEncounter('opening')"));
  assert.match(launch,/kind,complete:finish,fail/);
  assert.doesNotMatch(launch,/createElement\('iframe'\)|trial-shen\.html|stage5-simulator\.html/);
  assert.match(launch,/renderer:battleRenderer/);

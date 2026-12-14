@@ -242,6 +242,22 @@ function trialProgress(raw,seed){
   return {version:1,seed:/^[a-f0-9]{32}$/.test(raw?.seed)?raw.seed:seed,
     stage:Math.max(1,Math.min(1000000,Rules.num(raw?.stage)||1)),best:Rules.num(raw?.best)};
 }
+// The campaign pointer is the highest unlocked floor, never the selected replay.
+function towerSeed(uid){return crypto.createHash('sha256').update('qingyun-tower-v1:'+uid).digest('hex').slice(0,32);}
+function selectTrialFloor(campaign,requested){
+  if(requested==null)return campaign.stage;
+  if(!Number.isSafeInteger(requested)||requested<1||requested>campaign.stage)throw error('此樓層尚未解鎖或樓層無效',403);
+  return requested;
+}
+function retiredStoryRoom(s){return !!(s?.mode==='pve'&&!s.weaponDungeon&&!s.launchDungeon&&(s.moyuanPending||s.moyuanFirstRound||s.objective?.stage5Rescue||s.objective?.type==='story'));}
+async function towerState(db,uid){
+  const [p,u]=await Promise.all([db.collection(PLAYERS).doc(uid).get(),db.collection('users').doc(uid).get()]);
+  const user=exists(u);if(!user)throw error('玩家資料不存在',404);
+  const pointer=exists(p)||{},progress=trialProgress(pointer.trial,towerSeed(uid)),id=currentRoomId(pointer,'pve');
+  const room=id?exists(await db.collection(ROOMS).doc(id).get()):null;
+  const active=roomChannel(room)==='pve'&&room.status==='active'&&!room.moyuanQuizOnly?{floor:room.trial?.stage||progress.stage,layoutVersion:room.trial?.layoutVersion??0,restart:retiredStoryRoom(room)}:null;
+  return {progress,active};
+}
 function attachScopes(s,actors){
   for(const a of s.actors){const trusted=actors.find(p=>p.uid===a.uid);if(trusted)a.knowledgeScope=trusted.knowledgeScope;}
   s.pending={};s.reviews={};return s;
@@ -550,7 +566,7 @@ async function settle(tx,db,s,userOverrides={},celebration=true){
     let gatePointer=pointer,weaponCleared=false,ticketDelta=0;
     const manualRef=db.collection(MANUALS).doc(a.uid);
     const cleared=s.mode==='pve'&&!s.weaponDungeon&&s.trial&&s.winner===a.team&&['hp','objective'].includes(s.finishReason)&&currentRoomId(pointer,'pve')===s.id&&
-       campaign?.seed===s.trial.seed&&campaign.stage===s.trial.stage;
+       campaign?.seed===s.trial.seed&&campaign.stage===s.trial.stage&&Rules.num(campaign.best)<s.trial.stage;
     // Award only the current campaign clear, in the same transaction as the
     // stage advance and existing EXP receipts. The old objective-only bonus
     // is replaced, not added. A completed answer counts even when incorrect.
@@ -559,6 +575,8 @@ async function settle(tx,db,s,userOverrides={},celebration=true){
        s.actors.some(enemy=>enemy.bot&&enemy.weaponDungeonLord&&!Rules.alive(enemy)));
     // Stale or non-victorious weapon rooms must not pay gold/cultivation.
     if(s.weaponDungeon&&!soloCleared)reward=null;
+    // Replays and stale rooms never grant a second first-clear settlement.
+    if(s.mode==='pve'&&!s.weaponDungeon&&s.trial&&!cleared)reward=null;
     s.rewards[a.uid]=reward||{gold:0,cultivation:0,win:!s.weaponDungeon?s.winner===a.team:soloCleared};
     // Solo weapon dungeons already allow a real lord kill without answering.
     if((cleared&&a.answered>0)||soloCleared){
@@ -637,6 +655,7 @@ async function settle(tx,db,s,userOverrides={},celebration=true){
 async function readRoom(tx,db,id,uid){
   if(!roomId(id))throw error('戰場代碼無效',400);
   const s=disarm(exists(await tx.get(db.collection(ROOMS).doc(id))));if(!s)throw error('戰場不存在',404);member(s,uid);
+  if(s.moyuanQuizOnly||retiredStoryRoom(s)&&s.status==='active')throw error('舊劇情功能已停用，請由問道塔重新進入',410);
   if(s.launchDungeon){
     const pointer=exists(await tx.get(db.collection(PLAYERS).doc(uid)));
     if(currentRoomId(pointer,'launch-dungeon')!==s.id)throw error('祖庭場次已更新',409);
@@ -746,28 +765,21 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
     const legacyId=pointer.roomId!==priorId&&!Object.values(pointer.roomIds||{}).includes(pointer.roomId)?pointer.roomId:null;
     const legacy=legacyId?exists(await tx.get(db.collection(ROOMS).doc(legacyId))):null;
     const prior=roomChannel(stored)===channel?disarm(stored):null;
-    if(mode==='pve'&&!weapon&&selection.moyuanStory===true&&[2,4].includes(pointer.moyuanStoryV1?.stage)&&pointer.moyuanStoryV1?.sourceRoomId&&!pointer.moyuanStoryV1.completedAtMs){
-      const source=pointer.moyuanStoryV1.sourceRoomId===prior?.id?prior:exists(await tx.get(db.collection(ROOMS).doc(pointer.moyuanStoryV1.sourceRoomId)));
-      if(source?.trial?.stage===pointer.moyuanStoryV1.stage&&((source.status==='active'&&source.moyuanPending&&source.moyuanFirstRound)||(source.status==='finished'&&source.winner==='player'&&source.rewarded?.includes(uid)))){source.moyuanPending=true;return withProgress(source,uid,user);}
-    }
     // Resume is never permission to spend a ticket on a replacement room.
     if(weapon&&selection.resumeRoomId!=null&&(prior?.status!=='active'||prior.id!==selection.resumeRoomId))throw error('原副本已結束或變更，請返回秘境重新選擇',409);
     // A settlement retry may only spend a ticket against the exact finished room.
     if(weapon&&selection.retryFromRoomId!=null&&(prior?.status!=='finished'||prior.id!==selection.retryFromRoomId||prior.weaponDungeon?.difficulty!==dungeonChoice.difficulty||(prior.weaponDungeon?.id||WeaponDungeons.ID)!==dungeonChoice.id))throw error('原結算已失效，請返回秘境重新選擇',409);
     // Preserve an unfinished legacy trial when first entering PvP (and vice versa).
     const roomIds={...pointer.roomIds,...(legacy?{[roomChannel(legacy)]:legacy.id}:{}),...(stored?{[roomChannel(stored)]:stored.id}:{})};
-    const campaign=trialProgress(pointer.trial,seed);
-    if(prior?.status==='active'){
+    const campaign=trialProgress(pointer.trial,towerSeed(uid));
+    const isTower=mode==='pve'&&!weapon;
+    const selectedFloor=isTower?selectTrialFloor(campaign,selection.trialFloor):campaign.stage;
+    const restartStory=isTower&&prior?.status==='active'&&retiredStoryRoom(prior);
+    if(isTower&&prior?.status==='active'&&selection.trialFloor!=null&&(prior.trial?.stage||campaign.stage)!==selectedFloor)throw error('已有進行中的樓層，請先完成或離場',409);
+    if(prior?.status==='active'&&!restartStory){
       if(weapon&&((prior.weaponDungeon.id||WeaponDungeons.ID)!==dungeonChoice.id||prior.weaponDungeon.difficulty!==dungeonChoice.difficulty))throw error('已有進行中的武器副本，請先完成或離場',409);
       // Resume old unfinished trials without moving actors or discarding a question.
       let changed=false;
-      if(mode==='pve'&&!weapon&&prior.trial?.stage===4&&!pointer.moyuanStoryV1?.completedAtMs){
-        if(!prior.moyuanFirstRound){prior.moyuanFirstRound=true;changed=true;}
-        if(!prior.moyuanPending&&Rules.alive(member(prior,uid))&&(prior.turn>2||!prior.actors.some(a=>a.bot&&Rules.alive(a)))){
-          prior.moyuanPending=true;prior.deadlineMs=0;prior.revision++;delete prior.pending?.[uid];delete prior.pendingFollowup?.[uid];changed=true;
-          tx.set(pointerRef,{...pointer,moyuanStoryV1:{version:1,sourceRoomId:prior.id,stage:4}});
-        }
-      }
       if(prior.mode==='pve'&&!prior.trial){
         prior.trial={version:1,seed:campaign.seed,stage:campaign.stage,layoutVersion:0,title:Rules.mapFor(prior.map).name};
         changed=true;tx.set(pointerRef,{...pointer,trial:campaign});
@@ -793,12 +805,12 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       }}
     }else if(prior?.status==='waiting')return snapshot(prior,uid);
     else{
-      const retry=mode==='pve'&&!weapon&&prior?.trial?.seed===campaign.seed&&prior.trial.stage===campaign.stage&&prior.winner!=='player';
+      const retry=isTower&&!restartStory&&prior?.trial?.seed===campaign.seed&&prior.trial.stage===selectedFloor&&prior.winner!=='player';
       if(weapon&&dungeonProgress.tickets<1)throw error('武器副本券不足，每日補發 3 張至 5 張',403);
       const trial=weapon?{seed,stage:dungeonChoice.stage,layoutVersion:4,weaponDungeon:dungeonChoice}:
-        {...campaign,layoutVersion:retry?(prior.trial.layoutVersion??1):4,stage5Rescue:campaign.stage===5};
+        {...campaign,stage:selectedFloor,layoutVersion:retry?(prior.trial.layoutVersion??1):4};
       s=attachScopes(Rules.create({id:newId,mode,map:retry&&trial.layoutVersion===0?prior.map:map,players:[a],trial:mode==='pve'?trial:null,now}),[a]);
-      if(mode==='pve'&&!weapon&&campaign.stage===4&&!pointer.moyuanStoryV1?.completedAtMs)s.moyuanFirstRound=true;
+
       // Actor construction deliberately limits public combat fields.
       s.actors[0].baseAtk=a.baseAtk;s.actors[0].baseMaxHp=a.baseMaxHp;s.actors[0].trainingAccessScore=a.trainingAccessScore;
     }
@@ -807,6 +819,9 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
     if(s.mode==='pvp'&&s.status==='active')s.analyticsCombat.startedAtMs=now;
     if(weapon)s.weaponDungeonTicketPolicy='settlement-v1';
     ensureIntroductions(s,uid,pointer);
+    // Old in-flight story fights cannot be resumed as ordinary combat. Retire
+    // only that room, keeping the authoritative campaign and prior receipts.
+    if(restartStory&&prior.id!==s.id)tx.set(db.collection(ROOMS).doc(prior.id),{...prior,status:'finished',winner:null,finishReason:'story-retired',deadlineMs:0,pending:{},pendingFollowup:{},rewarded:[...new Set([...(prior.rewarded||[]),uid])]});
     if(prior?.status==='waiting'&&prior.id!==s.id)tx.set(db.collection(ROOMS).doc(prior.id),Rules.forfeit(prior,uid,now));
     tx.set(db.collection(ROOMS).doc(s.id),s);tx.set(pointerRef,{...pointer,roomId:s.id,roomIds:{...roomIds,[channel]:s.id},...(mode==='pve'&&!weapon?{trial:campaign}:{}),
       ...(weapon?{weaponDungeonV1:dungeonProgress,
@@ -1409,6 +1424,7 @@ function register(app,{resolve=()=>playerRepository.resolve(),verify=verifyMainI
       return res.status(e.status||503).json({ok:false,error:e.status?e.message:'戰場同步失敗，請稍後重試'});
     }
   };
+  app.get('/api/tactical/tower',route((db,uid)=>towerState(db,uid)));
   app.get('/api/tactical/state',route((db,uid,req)=>state(db,uid,Date.now(),req.query?.mode||'')));
   app.get('/api/tactical/weapon-dungeons',route((db,uid)=>weaponDungeonState(db,uid,Date.now(),dungeonAccess)));
   app.get('/api/tactical/manuals',route((db,uid)=>manualsState(db,uid)));
@@ -1418,9 +1434,9 @@ function register(app,{resolve=()=>playerRepository.resolve(),verify=verifyMainI
   app.post('/api/tactical/manuals/upgrade',route((db,uid,req)=>upgradeManual(db,uid,req.body)));
   app.post('/api/tactical/manuals/skills/upgrade',route((db,uid,req)=>upgradeSkill(db,uid,req.body)));
   app.post('/api/tactical/start',route((db,uid,req)=>start(db,uid,req.body,Date.now(),dungeonAccess)));
-  app.post('/api/tactical/moyuan/begin',route((db,uid,req)=>moyuanBegin(db,uid,req.body)));
-  app.post('/api/tactical/moyuan/round',route((db,uid,req)=>moyuanStep(db,uid,req.body)));
-  app.post('/api/tactical/moyuan/complete',route((db,uid,req)=>moyuanStep(db,uid,req.body,true)));
+  app.post('/api/tactical/moyuan/begin',route(()=>{throw error('劇情功能已停用，請返回問道塔',410);}));
+  app.post('/api/tactical/moyuan/round',route(()=>{throw error('劇情功能已停用，請返回問道塔',410);}));
+  app.post('/api/tactical/moyuan/complete',route(()=>{throw error('劇情功能已停用，請返回問道塔',410);}));
   app.post('/api/tactical/action',route((db,uid,req)=>command(db,uid,req.body)));
   app.post('/api/tactical/loadout',route((db,uid,req)=>switchBattleLoadout(db,uid,req.body)));
   app.post('/api/tactical/answer',route((db,uid,req)=>answer(db,uid,req.body)));
@@ -1431,4 +1447,4 @@ function register(app,{resolve=()=>playerRepository.resolve(),verify=verifyMainI
 module.exports=register;
 module.exports.playerActor=playerActor;
 module.exports.createLaunchBattle=createLaunchBattle;
-module.exports.__test={moyuanBegin,moyuanStep,weaponDungeonState,settle,ROOMS,PLAYERS,MANUALS,reviewMathIssue,manualsState,chooseSchool,equipManualSkills,updateLoadout,switchBattleLoadout,upgradeManual,upgradeSkill,refreshWeaponGrowth,applyManualKills,rollManualDrop,roomId,member,snapshot,playerActor,trialProgress,rewardFor,start,state,command,acknowledgeEnemy,prepareQuestion,commitQuestion,commitAdaptiveQuestion,sharedSoloQuestion,answer,reportQuestion};
+module.exports.__test={selectTrialFloor,towerState,retiredStoryRoom,moyuanBegin,moyuanStep,weaponDungeonState,settle,ROOMS,PLAYERS,MANUALS,reviewMathIssue,manualsState,chooseSchool,equipManualSkills,updateLoadout,switchBattleLoadout,upgradeManual,upgradeSkill,refreshWeaponGrowth,applyManualKills,rollManualDrop,roomId,member,snapshot,playerActor,trialProgress,rewardFor,start,state,command,acknowledgeEnemy,prepareQuestion,commitQuestion,commitAdaptiveQuestion,sharedSoloQuestion,answer,reportQuestion};

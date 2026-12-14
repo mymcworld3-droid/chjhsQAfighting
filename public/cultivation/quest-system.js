@@ -290,7 +290,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const rail=pathStageRail(groups,activeId,selectedStage,badge,state);
     const rows=[...group.rows].sort((a,b)=>Number(a.complete||a.claimed)-Number(b.complete||b.claimed)||Number(a.locked)-Number(b.locked)).map(q=>{
       const locked=q.locked;
-      const routeLabels={solo:'前往自由問道',trial:'前往問道試煉',weaponTraining:'前往武器修煉',weaponDungeon:'前往武器副本'};
+      const routeLabels={solo:'前往自由問道',trial:'前往問道塔',weaponTraining:'前往武器修煉',weaponDungeon:'前往武器副本'};
       const label=q.claimed?'已領取':q.realmLocked?'境界未解鎖':locked?'尚未開啟':q.claimable?'領取獎勵':q.complete?'已達標':routeLabels[q.destination]||'前往修行';
       const progress=Math.min(100,Math.max(0,Math.round(Number(q.current)/Math.max(1,Number(q.target))*100)));
       return `<article data-path-task="${esc(q.id)}" class="path-task${q.claimed?' is-done':q.claimable?' is-ready':locked?' is-locked':''}">

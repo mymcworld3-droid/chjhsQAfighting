@@ -882,14 +882,14 @@ body.xianxia-theme main:has(#page-training.active-page),
                 </div>
 
 
-                <!-- 問道試煉的主入口和目前關卡。 -->
+                <!-- 問道塔的主入口和目前關卡。 -->
                 <div class="home-trial-column">
-                <section id="home-realm-emblem" class="home-realm-emblem" aria-label="目前問道試煉場地生態">
+                <section id="home-realm-emblem" class="home-realm-emblem" aria-label="目前問道塔場地生態">
                     <div class="home-realm-disc" data-ecology="preview" data-image-state="ready">
                         <div class="home-v2-scene-mask">
                         <img id="home-trial-ecology-image" data-home-v2-initial-art="bamboo" width="640" height="640"
-                             alt="問道試煉場地預覽" src="/assets/home-v2/portal-bamboo-320.webp" decoding="async" loading="eager" fetchpriority="high">
-                        <span id="home-trial-ecology-name" class="home-ecology-name">問道試煉</span>
+                             alt="問道塔場地預覽" src="/assets/home-v2/portal-bamboo-320.webp" decoding="async" loading="eager" fetchpriority="high">
+                        <span id="home-trial-ecology-name" class="home-ecology-name">問道塔</span>
                         </div>
                         <span class="home-v2-portal-ring" aria-hidden="true"></span>
                     </div>
@@ -953,11 +953,6 @@ body.xianxia-theme main:has(#page-training.active-page),
                         <span class="sect-action-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h14v22H9a3 3 0 0 1 0-6h17a3 3 0 0 1 0 6h-3M9 5a3 3 0 0 0-3 3v16M23 5h3a3 3 0 0 1 0 6h-3M12 12h7m-7 5h7"/></svg></span>
                         <span class="sect-action-label">任務</span>
                         <span id="quest-ready-dot" class="sect-action-dot" hidden aria-hidden="true"></span>
-                    </button>
-                    <button id="story-archive-launcher" class="sect-action" type="button" aria-haspopup="dialog" aria-controls="xiuxian-story-archive">
-                        <span class="sect-action-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h15v22H9a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zm0 0v16H5m4 0h15M14 10h6m-6 5h6M13 27v-6"/></svg></span>
-                        <span class="sect-action-label">劇情</span>
-                        <span id="story-unread-dot" class="sect-action-dot" hidden aria-hidden="true"></span>
                     </button>
                     <button id="xiuxian-meditate" class="sect-action" type="button">
                         <span class="sect-action-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5c-7 7-8 13 0 20 8-7 7-13 0-20zM16 25C7 26 3 20 4 13c6 0 10 4 12 12zm0 0c9 1 13-5 12-12-6 0-10 4-12 12zM7 28h18"/></svg></span>
@@ -1032,7 +1027,7 @@ body.xianxia-theme main:has(#page-training.active-page),
                 <header class="gameplay-heading qy-page-heading">
                     <h2 id="gameplay-page-title">歷練</h2>
                 </header>
-                <div class="gameplay-entries" aria-label="選擇歷練項目"><button type="button" id="gameplay-trial-entry" class="gameplay-dungeon-entry" onclick="startQuizFlow()"><i class="fa-solid fa-scroll" aria-hidden="true"></i><span><strong>問道試煉</strong><small>答題蓄力 · 走位獵妖</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" id="gameplay-sparring-entry" class="gameplay-dungeon-entry" data-sp-launcher aria-expanded="false"><i class="fa-solid fa-chess-knight" aria-hidden="true"></i><span><strong>玩家切磋</strong><small>雙人對戰 · 武器與戰術練習</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="gameplay-dungeon-entry" data-launch-permanent hidden><i class="fa-solid fa-mountain" aria-hidden="true"></i><span><strong>青雲祖庭</strong><small>化神境 · 常駐試煉</small></span></button></div>
+                <div class="gameplay-entries" aria-label="選擇歷練項目"><button type="button" id="gameplay-trial-entry" class="gameplay-dungeon-entry" onclick="window.openTowerMenu?.()"><i class="fa-solid fa-scroll" aria-hidden="true"></i><span><strong>問道塔</strong><small>逐層突破 · 挑戰靈獸</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" id="gameplay-sparring-entry" class="gameplay-dungeon-entry" data-sp-launcher aria-expanded="false"><i class="fa-solid fa-chess-knight" aria-hidden="true"></i><span><strong>玩家切磋</strong><small>雙人對戰 · 武器與戰術練習</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="gameplay-dungeon-entry" data-launch-permanent hidden><i class="fa-solid fa-mountain" aria-hidden="true"></i><span><strong>青雲祖庭</strong><small>化神境 · 常駐試煉</small></span></button></div>
             </div>
         </section>
 
@@ -1690,7 +1685,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         window.QAGameAudio?.setMusicPhase?.('title');
       }
     </script>
-    <script type="module" src="main.js?v=20261214-title-exit"></script>
+    <script type="module" src="main.js?v=20261214-tower-v1"></script>
     <script type="module" src="cultivation/sect-navigation-v3.js?v=20261214-expedition-unified"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>

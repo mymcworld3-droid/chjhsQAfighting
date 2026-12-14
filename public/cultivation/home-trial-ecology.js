@@ -13,7 +13,7 @@
     2:Object.freeze({id:'water',name:'碧水庭苑',image:'assets/home-v2/portal-water.webp',smallImage:'assets/home-v2/portal-water-320.webp',filter:'water'}),
     16:Object.freeze({id:'ruins',name:'古陣遺墟',image:'assets/home-v2/portal-ruins.webp',smallImage:'assets/home-v2/portal-ruins-320.webp',filter:'ruins'})
   });
-  const DEFAULT=Object.freeze({id:'preview',name:'問道試煉',image:'assets/home-v2/portal-bamboo.webp',smallImage:'assets/home-v2/portal-bamboo-320.webp',filter:'bamboo'});
+  const DEFAULT=Object.freeze({id:'preview',name:'問道塔',image:'assets/home-v2/portal-bamboo.webp',smallImage:'assets/home-v2/portal-bamboo-320.webp',filter:'bamboo'});
   const SAFE_MAPPINGS=Object.freeze({courtyard:2,bamboo:0,ruins:16});
   const KINDS=Object.freeze({elimination:'討伐',defense:'鎮守',sealing:'封印',boss:'首領'});
   function knownTerrain(terrain){

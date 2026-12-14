@@ -298,11 +298,11 @@ test('decoded portal art uses fallback and discards stale account decodes, witho
   pending.shift().reject(Error('404'));await tick();
   assert.match(pending[0].src,/portal-bamboo-320\.webp$/);pending.shift().resolve();await tick();
   assert.equal(disc.dataset.imageState,'ready');assert.match(image.src,/portal-bamboo-320\.webp$/);
-  assert.equal(name.textContent,'雪地');assert.equal(stage.textContent,'問道試煉 · 第 8 關');assert.equal(stage.known,true);
+  assert.equal(name.textContent,'雪地');assert.equal(stage.textContent,'問道塔 · 第 8 層');assert.equal(stage.known,true);
   run("display(Ecology.resolveFromTerrain(2,'水庭',9,'boss'))");await tick();
   pending.shift().reject(Error('404'));await tick();pending.shift().reject(Error('404'));await tick();
   assert.equal(disc.dataset.imageState,'failed');assert.equal(disc.dataset.trialKind,'boss');
-  assert.equal(stage.textContent,'問道試煉 · 第 9 關 · 首領');
+  assert.equal(stage.textContent,'問道塔 · 第 9 層 · 首領');
   // The same scene can retry on reconnect instead of remaining blank forever.
   run("display(Ecology.resolveFromTerrain(2,'水庭',9,'boss'))");await tick();
   pending.shift().resolve();await tick();
@@ -389,12 +389,12 @@ test('home reconnect uses confirmed server snapshot; ignores old account and old
   vm.runInContext(js.replace(/^import .*$/gm,''),ctx);
   const run=s=>vm.runInContext(s,ctx);
   const respond=(resolve,terrain,stage,title)=>resolve({ok:true,json:async()=>({state:{mode:'pve',trial:{terrain,stage,title,mode:'boss'}}})});
-  run('refreshFromProgress()');assert.match(stage.textContent,/第 4 關/);
+  run('refreshFromProgress()');assert.match(stage.textContent,/第 4 層/);
   const a=run('syncTrialState()');assert.equal(requests.length,1);
   uid='b';player={uid:'b',stats:{gold:300},tacticalTrialV1:{seed:'seed-b',stage:2,layoutVersion:4}};
   run('refreshFromProgress()');const b=run('syncTrialState()');assert.equal(requests.length,2);
   respond(pending.shift(),14,99,'不應顯示的舊帳號');await a;
-  assert.match(stage.textContent,/第 2 關/);
+  assert.match(stage.textContent,/第 2 層/);
   respond(pending.shift(),2,2,'水庭續戰');await b;
   assert.equal(name.textContent,'水庭續戰');assert.equal(disc.dataset.ecology,'water');assert.match(stage.textContent,/首領/);
   time+=31000;const c=run('syncTrialState()');respond(pending.shift(),13,1,'過期關卡');await c;

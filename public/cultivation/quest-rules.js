@@ -68,9 +68,9 @@
     return [p,...Object.values(p?.byDungeon||{})].reduce((sum,d)=>sum+(Array.isArray(d?.clears)?d.clears.reduce((n,v)=>n+number(v),0):0),0);
   }
   const PATH_AFTER = {
-    'path-foundation': [quest('path-trial-first','初戰靈獸','成功通過問道試煉第 1 關。','trialStage',1,120,0,'trial'),quest('path-weapon-level-five-one','初煉靈兵','持有至少 1 件 Lv.5 或以上的武器。','weaponLevelFive',1,150,0,'weaponTraining')],
-    'path-golden': [quest('path-trial-five','破境試煉','成功通過問道試煉第 5 關。','trialStage',5,220,1,'trial'),quest('path-weapon-level-five-two','雙兵精修','持有至少 2 件不同的 Lv.5 或以上武器。','weaponLevelFive',2,250,0,'weaponTraining')],
-    'path-nascent': [quest('path-trial-ten','十關問道','成功通過問道試煉第 10 關。','trialStage',10,360,2,'trial')]
+    'path-foundation': [quest('path-trial-first','初戰靈獸','成功通過問道塔第 1 層。','trialStage',1,120,0,'trial'),quest('path-weapon-level-five-one','初煉靈兵','持有至少 1 件 Lv.5 或以上的武器。','weaponLevelFive',1,150,0,'weaponTraining')],
+    'path-golden': [quest('path-trial-five','破境試煉','成功通過問道塔第 5 層。','trialStage',5,220,1,'trial'),quest('path-weapon-level-five-two','雙兵精修','持有至少 2 件不同的 Lv.5 或以上武器。','weaponLevelFive',2,250,0,'weaponTraining')],
+    'path-nascent': [quest('path-trial-ten','十關問道','成功通過問道塔第 10 層。','trialStage',10,360,2,'trial')]
   };
   const SCORE_TARGETS=Object.freeze({'path-qi-five':20,'path-foundation':80,'path-golden':120,'path-nascent':240,'path-spirit':480,'path-void':840,'path-union':1320,'path-mahayana':1920,'path-tribulation':1920,'path-immortal':2640});
   const PATH = LEGACY_PATH.filter(q=>!RETIRED_PATH.has(q.id)).flatMap(q => [...DUNGEON_GATES.filter(g=>g.before===q.id).map(dungeonGateQuest), q, ...(PATH_AFTER[q.id] || [])])

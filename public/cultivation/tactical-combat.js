@@ -1,3 +1,4 @@
+import {openTowerMenu} from './tower-floor-menu.js?v=20261214-tower-v1';
 import {recordQualityAnswer} from './learning-quality-survey.mjs';
 import './demon-domain-rules.js';
 import './training-access-rules.js';
@@ -38,12 +39,12 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const rich=v=>window.quizMathRichText?.(String(v||''))||esc(v);
 const id=()=>globalThis.crypto.randomUUID();
 const localUser=()=>window.getCurrentUserData?.()||{};
-let battleChannel='pve',weaponDungeonSelection=null;
+let battleChannel='pve',weaponDungeonSelection=null,selectedTowerFloor=null;
 const isDemonDomain=()=>battleChannel==='demon-domain';
 const isLaunchDungeon=()=>battleChannel==='launch-dungeon';
 const isLaunchPractice=()=>isLaunchDungeon()&&weaponDungeonSelection?.preview===true;
 const isDungeonChannel=()=>battleChannel==='weapon-dungeon'||isLaunchDungeon();
-const dungeonStartOptions=()=>isDungeonChannel()?{activity:battleChannel,...weaponDungeonSelection}:{moyuanStory:true};
+const dungeonStartOptions=()=>isDungeonChannel()?{activity:battleChannel,...weaponDungeonSelection}:(selectedTowerFloor==null?{}:{trialFloor:selectedTowerFloor});
 const isSparring=()=>battleChannel==='sparring-preview';
 let sparringRealtime=false;
 const isRealtimeSparring=()=>isSparring()&&sparringRealtime;
@@ -176,7 +177,7 @@ async function launchMoyuanEncounter(){
     const opts=review?.opts||q.opts||[];
     const buttons=opts.map((value,i)=>'<button type="button" data-moyuan-choice="'+i+'" data-qy-option class="w-full text-left p-4 bg-slate-700 hover:bg-slate-600 rounded-lg transition border border-slate-600 flex items-center gap-3 active:scale-95 mb-2'+(review&&i===review.answerIndex?' bg-green-600 border-green-400':review&&i===review.choice?' bg-red-600 border-red-400':'')+'" '+(review?'disabled':'')+'>'+globalThis.QAQuestionPresentation.optionMarkup(value,i,{rich,state:globalThis.QAQuestionPresentation.optionState(i,{answered:!!review,reveal:!!review,correctIndex:review?.answerIndex,selectedIndex:review?.choice})})+'</button>').join('');
     const feedback=review?'<div class="tc-feedback-section glass-panel p-5 rounded-xl"><h3 data-qy-verdict="'+(review.correct?'correct':'wrong')+'">'+(review.correct?'答對':'答錯')+' · 體力 +'+esc(review.gain??(review.correct?R.LIMITS.correct:R.LIMITS.wrong))+'</h3><div class="tc-feedback-text">'+globalThis.QAQuestionPresentation.explanationMarkup(review.explanation,rich)+'</div></div>':'';
-    showModal('<article class="tc-pair-entry"><div class="glass-panel p-6 rounded-2xl mb-4 border-l-4 border-cyan-500 relative tc-question-sheet"><small>問道試煉 · 答題充能</small><h3 class="text-lg font-bold leading-relaxed relative z-10 text-white tc-question" data-qy-stem data-question-text="0">'+globalThis.QAQuestionPresentation.stemMarkup(review?.q||q.q,rich)+'</h3></div><div class="tc-options space-y-3" data-qy-options>'+buttons+'</div>'+feedback+'<button type="button" class="tc-primary" data-moyuan-return>返回戰場</button></article>',{quiz:true});
+    showModal('<article class="tc-pair-entry"><div class="glass-panel p-6 rounded-2xl mb-4 border-l-4 border-cyan-500 relative tc-question-sheet"><small>問道塔 · 答題充能</small><h3 class="text-lg font-bold leading-relaxed relative z-10 text-white tc-question" data-qy-stem data-question-text="0">'+globalThis.QAQuestionPresentation.stemMarkup(review?.q||q.q,rich)+'</h3></div><div class="tc-options space-y-3" data-qy-options>'+buttons+'</div>'+feedback+'<button type="button" class="tc-primary" data-moyuan-return>返回戰場</button></article>',{quiz:true});
     const settle=(value,keep=false)=>{if(!current()||session.resolve!==resolve)return;session.resolve=null;if(!keep)hideModal();resolve(value);};
     root.querySelectorAll('[data-moyuan-choice]').forEach(b=>{if(!review)b.onclick=()=>{root.querySelectorAll('[data-moyuan-choice],[data-moyuan-return]').forEach(x=>x.disabled=true);settle(Number(b.dataset.moyuanChoice),true);};});
     $('[data-moyuan-return]').onclick=()=>settle(null);
@@ -626,7 +627,7 @@ function ensure(){
   installTacticalStyles();
   if(root){keyboardGuard||=installTacticalKeyboardGuard(root);return;}
   root=document.createElement('section');root.id='tactical-combat';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','戰棋修行');
-  root.innerHTML=`<header class="tc-top"><h1 data-title>問道試煉</h1><div class="tc-top-right"><span data-turn></span><button type="button" class="tc-loadout-toggle" data-loadout-toggle aria-expanded="false" hidden>配置</button><button type="button" data-close data-qy-nav-action="collapse" aria-label="收起戰場">收起</button></div><div class="tc-weapon-toast" data-weapon-toast role="status" aria-live="polite" aria-atomic="true" hidden></div></header>
+  root.innerHTML=`<header class="tc-top"><h1 data-title>問道塔</h1><div class="tc-top-right"><span data-turn></span><button type="button" class="tc-loadout-toggle" data-loadout-toggle aria-expanded="false" hidden>配置</button><button type="button" data-close data-qy-nav-action="collapse" aria-label="收起戰場">收起</button></div><div class="tc-weapon-toast" data-weapon-toast role="status" aria-live="polite" aria-atomic="true" hidden></div></header>
     <div class="tc-loadout-popover" data-loadout-menu role="group" aria-label="戰場功法配置" hidden></div>
     <div class="tc-notice" data-notice role="status" hidden></div><div class="tc-manual-xp-host" data-manual-xp-host role="status" aria-live="polite" aria-atomic="true"></div><div class="tc-main" data-main role="region" aria-label="戰場內容"></div><div class="tc-modal" data-modal hidden></div>`;
   document.body.append(root);
@@ -673,8 +674,8 @@ function ensure(){
     else if(b.hasAttribute('data-tutorial-collapse'))close();
     else if(b.hasAttribute('data-weapon-dungeon-menu')){const launch=isLaunchDungeon();close();if(!launch)void window.openWeaponDungeons?.();}
     else if(b.hasAttribute('data-weapon-dungeon-retry'))void retryWeaponDungeon();
-    else if(b.hasAttribute('data-retry-entry'))void open(battleChannel,{...weaponDungeonSelection,reuseStartRequest:true});
-    else if(b.hasAttribute('data-next-stage')){if(battleChannel==='pve'&&state?.status==='finished'&&state.winner==='player'&&newbieGuideActive()){close();window.refreshFirstAnswerGuide?.();}else void open(battleChannel,weaponDungeonSelection||{});}
+    else if(b.hasAttribute('data-retry-entry'))void open(battleChannel,{...weaponDungeonSelection,trialFloor:selectedTowerFloor,reuseStartRequest:true});
+    else if(b.hasAttribute('data-next-stage')){if(battleChannel==='pve'&&state?.status==='finished'&&state.winner==='player'&&newbieGuideActive()){close();window.refreshFirstAnswerGuide?.();}else if(battleChannel==='pve'){const floor=state?.trial?.stage||selectedTowerFloor||1;void open('pve',{trialFloor:state?.winner==='player'?Math.min(1000000,floor+1):floor});}else void open(battleChannel,weaponDungeonSelection||{});}
     else if(b.hasAttribute('data-manual-training')){
       const account=uid;
       close();window.switchToPage?.('page-training');
@@ -682,6 +683,7 @@ function ensure(){
     }
     else if(b.hasAttribute('data-manual-recap-retry')){manualRecapCache=null;void refreshManualRecap({force:true});}
     else if(b.hasAttribute('data-sparring-rematch')){if(isSparring()&&state?.status==='finished'){close();window.dispatchEvent(new CustomEvent('xiuxian:sparring-return-lobby',{detail:{keepRoom:true}}));}}
+    else if(b.hasAttribute('data-tower-menu')){close();void openTowerMenu();}
     else if(b.hasAttribute('data-exit')){if(isSparring()&&state?.status==='finished')void returnFromSparring();else close();}
     else if(b.hasAttribute('data-sync'))void sync();
     else if(b.hasAttribute('data-reset-view')){if(isDemonDomain())renderer?.focusCameraOn(myActor());else renderer?.resetView();}
@@ -1345,10 +1347,6 @@ function maybeAnnounceBoss(){
   if(modalOpen||state?.mode!=='pve'||state?.status!=='active'||state.newEnemies?.length)return;
   const boss=CombatImpact.bossStatus(state);
   if(!boss||!boss.alive)return;
-  if(state.objective?.stage5Rescue&&state.objective.type==='escape'&&!shenOpeningRooms.has(shenRoomKey(state))){
-    if(renderer?.isAnimating||renderer?.isSettling)return;
-    bossTransitionPending=null;bossIntroSeenRoom=state.id;launchShenEncounter('opening');return;
-  }
   if(bossTransitionPending?.roomId===state.id){
     if(renderer?.isAnimating||renderer?.isSettling)return;
     const pending=bossTransitionPending;bossTransitionPending=null;
@@ -1367,7 +1365,7 @@ function paint({preserveModal=false}={}){
   if(!state)return renderHub();syncEquippedAttack();if(!preserveModal)hideModal();
   renderBattleLoadouts();
   if(state.status==='active'&&!moyuanEncounter)void refreshBattleLoadouts();
-  $('[data-title]').textContent=isSparring()?'玩家切磋':isDemonDomain()?'魔域':state.weaponDungeon?state.trial.title:state.mode==='pve'?'問道試煉':'鬥法論道';
+  $('[data-title]').textContent=isSparring()?'玩家切磋':isDemonDomain()?'魔域':state.weaponDungeon?state.trial.title:state.mode==='pve'?'問道塔':'鬥法論道';
   if(state.status==='waiting'){
     destroyRenderer();root.classList.remove('tc-quarter-layout');unmountBattleShell(root);$('[data-main]').className='tc-main tc-waiting';
     $('[data-main]').innerHTML=`<div><h2>配對中…</h2><p>也可將代碼傳給道友加入。</p><code>${esc(state.id.replace('arena-',''))}</code><button type="button" data-copy>複製代碼</button><button type="button" data-leave>取消配對</button></div>`;return;
@@ -1734,11 +1732,7 @@ async function retryWeaponDungeon(){
   const info=state.weaponDungeon;
   await open('weapon-dungeon',{dungeonId:info.id||'peak-stone',difficulty:info.difficulty,retryFromRoomId:state.id});
 }
-function maybeLaunchMoyuan(){
-  if(battleChannel!=='pve'||state?.mode!=='pve'||state.weaponDungeon||![2,4].includes(state.trial?.stage)||!state.moyuanPending||newbieGuideActive())return false;
-  if(!renderer||renderer.isSettling||modalOpen)return false;
-  void launchMoyuanEncounter();return true;
-}
+function maybeLaunchMoyuan(){return false;}
 function attachRealmBattleSettlement(host,receiptId){
   if(!host||state?.status!=='finished'||renderer?.isSettling||renderer?.isAnimating||!state.rewarded?.includes(uid)||isSparring()||isDemonDomain()||moyuanEncounter||shenEncounter)return;
   const account=uid,room=state.id,stage=state.trial?.stage,session=epoch;
@@ -1749,8 +1743,6 @@ function attachRealmBattleSettlement(host,receiptId){
   });
 }
 function resultDialog(){
-  if(battleChannel==='pve'&&state?.trial?.stage===5&&state.objective?.stage5Rescue&&state.objective.type==='escape'&&state.objective.completed&&state.status==='finished'&&state.winner==='player'&&!shenWatchedRooms.has(shenRoomKey(state))){if(state.rewarded?.includes(uid))launchShenEncounter();return;}
-  if(maybeLaunchMoyuan())return;
   clearLiveManualXp();
   if(isDemonDomain()&&!R.alive(myActor())){
     if(renderer?.isSettling)return;
@@ -1805,15 +1797,15 @@ function resultDialog(){
     if(manualRecap)void refreshManualRecap();return;
   }
   if(state.mode==='pve'){
-    const stage=state.trial?.stage||1,next=state.nextStage||stage+1;
+    const stage=state.trial?.stage||1,next=Math.min(1000000,state.nextStage||stage+1);
     const presentation=globalThis.QARewardPresentation;
     const weaponDrop=drop&&Manuals.BY_BOOK[drop.id]?{...drop,quantity:1,tierRealm:Manuals.BY_BOOK[drop.id].tierRealm}:null;
     const settlementReward=reward==null?reward:{...reward,...(weaponDrop?{weapon:weaponDrop}:{})};
     const rewardSection=presentation.renderSettlement(settlementReward,{emptyText:'本次無額外獎勵；答題紀錄已保存。'});
     const guideCollapse=win&&newbieGuideActive()&&(stage===1||state.moyuanPending)
       ?'<button type="button" class="tc-primary" data-tutorial-collapse>收起戰場</button>':'';
-    showModal(`<small>問道試煉 · 第 ${stage} 關</small><h2>${win?'此關已破':'整裝再戰'}</h2>
-      <p>${win?'已完成本關目標，前方還有新的地勢與挑戰。':'調整走位與體力分配，再次挑戰本關。'}</p>
+    showModal(`<small>問道塔 · 第 ${stage} 層</small><h2>${win?'此關已破':'整裝再戰'}</h2>
+      <p>${win?'已完成本關目標，可繼續挑戰下一層。':'調整走位與體力分配，再次挑戰本關。'}</p>
       <div data-trial-realm-guidance></div>
       ${globalThis.QABattlePresentation.resultMetrics(me,globalThis.QAQuestionPresentation)}
       ${rewardSection}
@@ -1821,9 +1813,9 @@ function resultDialog(){
       ${drop?.duplicate&&Number.isInteger(drop.refinement)?`<div class="tc-refinement-result" role="status"><strong>${drop.refinement>drop.previousRefinement?'武器精煉成功':'武器已達滿星'}</strong>${globalThis.QAWeaponPresentation.refinementStars(drop,{previous:celebrateFresh?drop.previousRefinement:drop.refinement})}<small>${esc(drop.name)} · ${drop.refinement>drop.previousRefinement?'精煉 '+drop.previousRefinement+' → '+drop.refinement+' 星':'額外武器已保留'}</small></div>`:drop?.duplicate?'<p>重複武器已收入收藏。</p>':''}
       ${drop&&!drop.duplicate?'<p class="tc-manual-loot">'+(weaponDrop&&settlementReward?'已獲得上述武器，前往修煉查看。':'獲得功法：《'+esc(drop.name)+'》！前往修煉查看。')+'</p>':''}
       ${me.manualLoadoutName?'<p>本場配置：'+esc(me.manualLoadoutName)+'</p>':''}
-      ${guideCollapse||`<button type="button" class="tc-primary" data-next-stage>${win?'前往第 '+next+' 關 →':'重試第 '+stage+' 關'}</button>`}
+      ${guideCollapse||`<button type="button" class="tc-primary" data-next-stage>${win?'挑戰第 '+next+' 層 →':'重試第 '+stage+' 層'}</button>`}
       <button type="button" data-manual-training>前往修煉</button>
-      <button type="button" data-exit>返回宗門</button>`,{settlement:true});
+      <button type="button" data-tower-menu>返回問道塔</button>`,{settlement:true});
     const receiptRoom=state,receiptUid=uid,receiptEpoch=epoch;
     if(celebrateFresh&&$('[data-trial-reward-list]'))presentation.animateInline($('[data-trial-reward-list]'),{
       uid:receiptUid,receiptId:JSON.stringify(['trial',receiptRoom.id,stage,receiptRoom.createdAtMs??null]),reward:settlementReward,
@@ -2198,7 +2190,7 @@ function questionSheet(q,review=null,index=0){
   return `<article class="tc-pair-entry" data-pair-entry="${index}">
     <div class="glass-panel p-6 rounded-2xl mb-4 border-l-4 border-cyan-500 relative tc-question-sheet">
       <div class="quiz-card-tools absolute top-3 right-3 z-20 flex items-center gap-2">
-        <span class="text-[10px] bg-slate-900/50 px-2 py-1 rounded border border-white/10 text-cyan-300 backdrop-blur-md tc-question-badge">${esc([q.subject,q.topic].filter(Boolean).join(' · ')||'問道試煉')} · 第 ${index+1} 題</span>
+        <span class="text-[10px] bg-slate-900/50 px-2 py-1 rounded border border-white/10 text-cyan-300 backdrop-blur-md tc-question-badge">${esc([q.subject,q.topic].filter(Boolean).join(' · ')||'問道塔')} · 第 ${index+1} 題</span>
         <button type="button" class="quiz-whiteboard-toggle" data-pair-whiteboard-for="${index}" data-qy-tool="whiteboard" title="開啟計算白板" aria-label="第 ${index+1} 題計算白板"><i class="fa-solid fa-pen-to-square"></i><span>白板</span></button>
       </div>
       <div class="text-6xl text-cyan-500/10 absolute -top-2 -left-2"><i class="fa-solid fa-quote-left"></i></div>
@@ -2498,7 +2490,7 @@ function pairLayout(){
   // Grade and explain each question on its own screen. After the final
   // explanation, the player goes straight back to the battlefield.
   const sheet=pairQuestions[current]?questionSheet(pairQuestions[current],review,current):'';
-  return `<div class="tc-dialog-heading"><small>${state.quizRound?'<span data-quiz-clock></span>':'問道試煉 · 答題充能'} · 第 ${current+1} / ${count} 題</small>${reviewedLast?'':'<button type="button" data-dismiss aria-label="返回戰場">返回戰場</button>'}</div>
+  return `<div class="tc-dialog-heading"><small>${state.quizRound?'<span data-quiz-clock></span>':'問道塔 · 答題充能'} · 第 ${current+1} / ${count} 題</small>${reviewedLast?'':'<button type="button" data-dismiss aria-label="返回戰場">返回戰場</button>'}</div>
   <div class="quiz-question-helper-layout helper-collapsed">
     <div class="quiz-main-column tc-pair-column">
       ${globalThis.QAQuestionPresentation.progressMarkup(pairReviews.length,count)}<div class="tc-pair-list">${sheet}</div>
@@ -2689,7 +2681,7 @@ async function enterTrial(e,account){
     }
   }catch(error){
     if(!valid(e,account))return;
-    root.hidden=false;hideModal();destroyRenderer(); $('[data-title]').textContent=battleChannel==='weapon-dungeon'?'武器副本':'問道試煉';$('[data-turn]').textContent='';
+    root.hidden=false;hideModal();destroyRenderer(); $('[data-title]').textContent=battleChannel==='weapon-dungeon'?'武器副本':'問道塔';$('[data-turn]').textContent='';
     $('[data-main]').className='tc-main tc-waiting';
     $('[data-main]').innerHTML=`<div><h2>暫時未能進入試煉</h2><p>${esc(error.message)}</p><button type="button" class="tc-primary" data-retry-entry>重新進入</button><button type="button" ${battleChannel==='weapon-dungeon'?'data-weapon-dungeon-menu':'data-exit'}>${battleChannel==='weapon-dungeon'?'返回武器副本':'返回宗門'}</button></div>`;
   }finally{
@@ -2737,7 +2729,7 @@ async function open(nextMode='pve',options={}){
   if(opened&&battleChannel===requestedChannel&&mode==='pve'&&nextMode==='pve'&&trialEntry?.uid===getMainUser()?.uid)return trialEntry.promise;
   if(opened)close();
   if(battleChannel!==requestedChannel)state=null;
-  lastTrigger=document.activeElement;mode=nextMode;battleChannel=requestedChannel;
+  lastTrigger=document.activeElement;mode=nextMode;battleChannel=requestedChannel;selectedTowerFloor=requestedChannel==='pve'?(options.trialFloor??null):null;
   weaponDungeonSelection=isLaunchDungeon()?{dungeonId:'ancestral-hall',difficulty:[0,1,3][options.permanent?2:options.stage],stage:options.stage,permanent:options.permanent===true,preview:options.preview===true,requestId:options.reuseStartRequest&&options.requestId?options.requestId:id()}:battleChannel==='weapon-dungeon'?{dungeonId:options.dungeonId||'peak-stone',difficulty:options.difficulty,requestId:options.reuseStartRequest&&options.requestId?options.requestId:id(),...(options.resumeRoomId?{resumeRoomId:options.resumeRoomId}:{}),...(options.retryFromRoomId?{retryFromRoomId:options.retryFromRoomId}:{})}:null;root.dataset.mode=mode;
   action='move';attackChoice='attack';selectedManualSkill='';selection=null;
   sealPeekPosition=null;sealGuideForced=false;
@@ -2781,7 +2773,9 @@ function close(){
 }
 window.openTacticalCombat=open;
 window.preloadTacticalBattle=preloadTacticalBattle;
-window.startQuizFlow=()=>open('pve');
+window.openTowerMenu=openTowerMenu;
+// Tutorial must still enter its guided first battle directly.
+window.startQuizFlow=()=>newbieGuideActive(getMainUser()?.uid)?open('pve'):openTowerMenu();
 window.startBattleMatchmaking=()=>open('pvp');
 window.joinBattleRoomV2=code=>{void open('pvp').then(()=>{if(valid(epoch,uid))void start(String(code||''));});};
 window.addEventListener('xiuxian:user-data-ready',()=>{if(opened&&getMainUser()?.uid!==uid){state=null;close();}});

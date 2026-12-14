@@ -50,7 +50,7 @@ export function renderManualExpedition(guide,{esc}={}) {
   if(!guide)return '';
   const safe=typeof esc==='function'?esc:value=>String(value??'');
   const noun=guide.weaponType?'武器':'功法';
-  const actionText=guide.action==='battle'?'前往問道試煉':
+  const actionText=guide.action==='battle'?'前往問道塔':
     guide.action==='skills'?'查看招式解鎖條件':'前往裝備武器';
   const estimate=guide.estimatedKills?
     `<strong>約 ${formatAmount(guide.estimatedKills)} 次</strong>
@@ -63,7 +63,7 @@ export function renderManualExpedition(guide,{esc}={}) {
       '目前尚無符合條件的已領悟招式，請先提升武器熟練等級';
   return `<section class="manual-expedition manual-expedition--${guide.school==='body'?'body':'sword'}"
     data-manual-expedition data-manual-expedition-book="${safe(guide.bookId)}"
-    aria-label="下一場問道試煉">
+    aria-label="下一場問道塔">
     <div class="manual-expedition-strip">
       <div class="manual-expedition-summary">
         <span class="manual-expedition-eyebrow"><i class="fa-solid fa-compass" aria-hidden="true"></i> 下一場試煉</span>
