@@ -190,7 +190,14 @@ test('Sanmin edition B samples cover nine main lessons per book, never leak to o
 });
 
 test('original English thematic extensions are scope-isolated and not attested evidence',()=>{
- const E=require('../focused-english-original-theme.cjs'),data=require('../curriculum-data/senior-english-original-theme.json'),C=require('../curriculum-catalog.cjs');assert.equal(data.rows.length,78);assert.equal(new Set(data.rows.map(r=>r.bookId+':'+r.unit)).size,data.rows.length);
+ const E=require('../focused-english-original-theme.cjs'),data=require('../curriculum-data/senior-english-original-theme.json'),C=require('../curriculum-catalog.cjs');assert.equal(data.rows.length,102);assert.equal(new Set(data.rows.map(r=>r.bookId+':'+r.unit)).size,data.rows.length);
  for(const r of data.rows){assert.ok(C.catalog(r.level,'英文').books.find(b=>b.bookId===r.bookId)?.units.some(u=>u.unit===r.unit));const base={subject:'英文',level:r.level,bookId:r.bookId,unit:r.unit};assert.ok(E.lookup({...base,selected:['字彙']}).words.length);assert.equal(E.lookup({...base,selected:['文法']}).words,undefined);assert.equal(E.lookup({...base,selected:['閱讀理解']}),null);assert.equal(E.lookup({...base,bookId:'unrelated',selected:['字彙']}),null);}
  const r=data.rows[0],context={subject:'英文',originalTheme:E.lookup({subject:'英文',...r,selected:['字彙']})};assert.match(L.instruction(context,'application'),/originalTheme/);assert.doesNotMatch(L.instruction(context,'lesson-outline'),/originalTheme/);assert.notEqual(L.supplyVersion(context),L.supplyVersion({}));
+});
+
+test('senior English coverage distinguishes attested from self-authored and includes every indexed unit',()=>{
+ const C=require('../curriculum-catalog.cjs'),a=require('../curriculum-data/senior-english-coverage.json'),e=require('../curriculum-data/senior-english-attested-samples.json'),o=require('../curriculum-data/senior-english-original-theme.json');
+ const key=r=>r.bookId+'|'+r.unit,ek=new Set(e.rows.map(key)),ok=new Set(o.rows.map(key));let total=0;const books=new Set();
+ for(const b of a.books){assert.ok(!books.has(b.bookId));books.add(b.bookId);const actual=C.catalog(b.level,'英文').books.find(x=>x.bookId===b.bookId);assert.deepEqual(b.units.map(x=>x.unit),actual.units.map(x=>x.unit));for(const u of b.units){total++;assert.equal(u.attested,ek.has(key({...u,bookId:b.bookId})));assert.equal(u.originalExtension,ok.has(key({...u,bookId:b.bookId})));assert.ok(u.attested||u.originalExtension);}}
+ assert.equal(books.size,16);assert.equal(total,171);assert.equal(a.totals.attested,ek.size);assert.equal(a.totals.originalExtension,ok.size);assert.equal(a.totals.noLexicalSupport,0);
 });

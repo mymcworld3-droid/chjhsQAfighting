@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-english-original-theme-v1",
+  "revision": "senior-english-original-theme-v2",
   "limitations": "依既有課名獨立自編主題字詞與應用方向；不是課本字表、指定文法或來源內容。來源僅教材目次。不得作為教材核實證據。",
   "rows": [
     {
@@ -1407,6 +1407,438 @@
       ],
       "basis": "original-theme-extension",
       "source": "https://www.sanmin.com.tw/product/index/013675432"
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "level": "高中一年級",
+      "unit": "R1 When Shocked in Rome",
+      "words": [
+        "custom",
+        "etiquette",
+        "unfamiliar"
+      ],
+      "phrases": [
+        "adapt to"
+      ],
+      "practice": [
+        "情態動詞表建議"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=9796"
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "level": "高中一年級",
+      "unit": "R2 Having Fun with Change",
+      "words": [
+        "change",
+        "flexibility",
+        "adjustment"
+      ],
+      "phrases": [
+        "get used to"
+      ],
+      "practice": [
+        "動名詞與不定詞比較"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=9796"
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "level": "高中一年級",
+      "unit": "R3 An Island’s Beauty, an Islander’s Duty",
+      "words": [
+        "conservation",
+        "coast",
+        "responsibility"
+      ],
+      "phrases": [
+        "take responsibility for"
+      ],
+      "practice": [
+        "目的子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=9796"
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "level": "高中一年級",
+      "unit": "R1 How Do You Take Your Tea, High or Low?",
+      "words": [
+        "beverage",
+        "tradition",
+        "ceremony"
+      ],
+      "phrases": [
+        "serve with"
+      ],
+      "practice": [
+        "被動與文化比較"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=9823"
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "level": "高中一年級",
+      "unit": "R2 Note How to Really Learn",
+      "words": [
+        "retention",
+        "review",
+        "concentration"
+      ],
+      "phrases": [
+        "take notes"
+      ],
+      "practice": [
+        "條件句及學習策略"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=9823"
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "level": "高中一年級",
+      "unit": "L9 The Story behind Eponyms",
+      "words": [
+        "eponym",
+        "origin",
+        "name"
+      ],
+      "phrases": [
+        "be named after"
+      ],
+      "practice": [
+        "被動語態"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=9823"
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "level": "高中一年級",
+      "unit": "R3 Living above the Earth—and Beyond",
+      "words": [
+        "orbit",
+        "habitat",
+        "exploration"
+      ],
+      "phrases": [
+        "carry out"
+      ],
+      "practice": [
+        "未來式與可能性"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=9823"
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "level": "高中二年級",
+      "unit": "R1 3D Printing: Imagination Is the Only Limit",
+      "words": [
+        "prototype",
+        "layer",
+        "innovation"
+      ],
+      "phrases": [
+        "build up"
+      ],
+      "practice": [
+        "流程與被動語態"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=10012"
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "level": "高中二年級",
+      "unit": "L6 My Life in Your Hands",
+      "words": [
+        "assistance",
+        "trust",
+        "responsibility"
+      ],
+      "phrases": [
+        "depend on"
+      ],
+      "practice": [
+        "情境條件句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=10012"
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "level": "高中二年級",
+      "unit": "R2 The Mystery of the Disappearing Bees",
+      "words": [
+        "pollinator",
+        "decline",
+        "ecosystem"
+      ],
+      "phrases": [
+        "play a role in"
+      ],
+      "practice": [
+        "因果連接"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=10012"
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "level": "高中二年級",
+      "unit": "R3 Fast Fashion, But at What Cost?",
+      "words": [
+        "garment",
+        "consumption",
+        "waste"
+      ],
+      "phrases": [
+        "cut down on"
+      ],
+      "practice": [
+        "對比與因果"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=10012"
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "level": "高中二年級",
+      "unit": "L1 The Bet",
+      "words": [
+        "wager",
+        "confinement",
+        "freedom"
+      ],
+      "phrases": [
+        "make a bet"
+      ],
+      "practice": [
+        "過去式與人物動機"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=10107"
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "level": "高中二年級",
+      "unit": "R1 Grasse: The Perfume Capital of the World",
+      "words": [
+        "fragrance",
+        "scent",
+        "ingredient"
+      ],
+      "phrases": [
+        "be known for"
+      ],
+      "practice": [
+        "被動與關係子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=10107"
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "level": "高中二年級",
+      "unit": "R2 Watch Out! Danger Ahead on the Information Superhighway",
+      "words": [
+        "privacy",
+        "fraud",
+        "security"
+      ],
+      "phrases": [
+        "watch out for"
+      ],
+      "practice": [
+        "情態動詞表提醒"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=10107"
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "level": "高中二年級",
+      "unit": "R3 Marathons: Going the Extra Mile",
+      "words": [
+        "endurance",
+        "training",
+        "pace"
+      ],
+      "phrases": [
+        "go the extra mile"
+      ],
+      "practice": [
+        "比較級及目的"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=10107"
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "level": "高中一年級",
+      "unit": "Review 1 The Other Side of Social Media",
+      "words": [
+        "privacy",
+        "comparison",
+        "distraction"
+      ],
+      "phrases": [
+        "take a break from"
+      ],
+      "practice": [
+        "利弊比較"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.tcsb.com.tw/product/9786264381567?locale=zh_TW"
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "level": "高中一年級",
+      "unit": "Review 2 The Chinese Marie Curie",
+      "words": [
+        "scientist",
+        "research",
+        "perseverance"
+      ],
+      "phrases": [
+        "devote oneself to"
+      ],
+      "practice": [
+        "過去式及關係子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.tcsb.com.tw/product/9786264381567?locale=zh_TW"
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "level": "高中一年級",
+      "unit": "Review 3 Our Green Actions Help Keep the Earth Alive",
+      "words": [
+        "conservation",
+        "emission",
+        "reuse"
+      ],
+      "phrases": [
+        "make a difference"
+      ],
+      "practice": [
+        "條件句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.tcsb.com.tw/product/9786264381567?locale=zh_TW"
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "level": "高中二年級",
+      "unit": "Review 1 Our Aging World",
+      "words": [
+        "aging",
+        "care",
+        "accessibility"
+      ],
+      "phrases": [
+        "provide for"
+      ],
+      "practice": [
+        "數量詞與社會變化"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.tcsb.com.tw/product/4711289883739"
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "level": "高中二年級",
+      "unit": "Review 2 Live on Surprise!",
+      "words": [
+        "surprise",
+        "uncertainty",
+        "curiosity"
+      ],
+      "phrases": [
+        "take by surprise"
+      ],
+      "practice": [
+        "情態動詞與預期"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.tcsb.com.tw/product/4711289883739"
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "level": "高中二年級",
+      "unit": "Review 3 Discovering How Cultures Mix at Haneda Airport",
+      "words": [
+        "airport",
+        "diversity",
+        "encounter"
+      ],
+      "phrases": [
+        "come across"
+      ],
+      "practice": [
+        "文化對比"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.tcsb.com.tw/product/4711289883739"
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "level": "高中二年級",
+      "unit": "Review 1 Auggie’s World: Where Kindness Shines Bright",
+      "words": [
+        "kindness",
+        "inclusion",
+        "empathy"
+      ],
+      "phrases": [
+        "stand up for"
+      ],
+      "practice": [
+        "關係子句與情境"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013930686"
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "level": "高中二年級",
+      "unit": "Review 2 Tides of Courage",
+      "words": [
+        "courage",
+        "resilience",
+        "tide"
+      ],
+      "phrases": [
+        "face up to"
+      ],
+      "practice": [
+        "讓步子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013930686"
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "level": "高中二年級",
+      "unit": "Review 3 Three Steps to Make Your Communication More Effective",
+      "words": [
+        "clarity",
+        "feedback",
+        "communication"
+      ],
+      "phrases": [
+        "get one's message across"
+      ],
+      "practice": [
+        "順序及建議"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013930686"
     }
   ]
 }

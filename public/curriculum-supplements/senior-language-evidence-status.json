@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-textbook-v9",
+  "revision": "senior-textbook-v10",
   "originalChinese": [
     "一桿「稱仔」",
     "一桿稱仔",
@@ -705,6 +705,98 @@
     [
       "nani-108-chinese-4",
       "第6回 我的四個假想敵"
+    ],
+    [
+      "longteng-108-chinese-1",
+      "第4課 小王子與狐狸"
+    ],
+    [
+      "kiwi-108-chinese-1",
+      "第4課 小王子選（節錄）"
+    ],
+    [
+      "longteng-108-chinese-1",
+      "第6課 發現事理的樂趣"
+    ],
+    [
+      "longteng-108-chinese-1",
+      "第11課 煤炭堆上的黃蝴蝶"
+    ],
+    [
+      "longteng-108-chinese-2",
+      "第5課 丁挽"
+    ],
+    [
+      "longteng-108-chinese-2",
+      "第8課 臺灣女性古典詩文選"
+    ],
+    [
+      "longteng-108-chinese-2",
+      "第11課 我們都失智"
+    ],
+    [
+      "longteng-108-chinese-3",
+      "第3課 兩個孔明的文化玄機"
+    ],
+    [
+      "longteng-108-chinese-3",
+      "第7課 扼口"
+    ],
+    [
+      "longteng-108-chinese-3",
+      "第9課 新詩選"
+    ],
+    [
+      "longteng-108-chinese-3",
+      "第11課 真愛"
+    ],
+    [
+      "longteng-108-chinese-4",
+      "第8課 和好的藝術"
+    ],
+    [
+      "longteng-108-chinese-4",
+      "第9課 戰士，乾杯！"
+    ],
+    [
+      "hanlin-108-chinese-4",
+      "第7課 戰士，乾杯！"
+    ],
+    [
+      "longteng-108-chinese-4",
+      "第11課 池上日記"
+    ],
+    [
+      "sanmin-108-chinese-2",
+      "第10課 現代詩選（狼之獨步、山雨）"
+    ],
+    [
+      "hanlin-108-chinese-3",
+      "第4課 現代詩選（狼之獨步、雁）"
+    ],
+    [
+      "hanlin-108-chinese-1",
+      "第5課 驚情"
+    ],
+    [
+      "hanlin-108-chinese-2",
+      "第2課 現代詩選（錯誤、愛的辯證（一題二式））"
+    ],
+    [
+      "hanlin-108-chinese-2",
+      "第11課 出走與回家"
+    ],
+    [
+      "hanlin-108-chinese-3",
+      "第8課 長照食堂"
+    ],
+    [
+      "hanlin-108-chinese-3",
+      "第11課 梵谷的向日葵"
+    ],
+    [
+      "sanmin-108-chinese-3",
+      "第8課 祖靈遺忘的孩子"
     ]
   ]
 }

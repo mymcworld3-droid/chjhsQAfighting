@@ -1,0 +1,981 @@
+{
+  "schema": 1,
+  "revision": "senior-english-original-theme-v2",
+  "attestedRevision": "senior-english-attested-samples-v7",
+  "totals": {
+    "total": 171,
+    "attested": 69,
+    "originalExtension": 102,
+    "noLexicalSupport": 0
+  },
+  "books": [
+    {
+      "bookId": "longteng-108-english-1",
+      "level": "高中一年級",
+      "total": 12,
+      "units": [
+        {
+          "unit": "L1 Firsts in Life",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L2 Goodbye, John",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L3 Do Animals Sleep like You and Me?",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "R1 When Shocked in Rome",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "L4 Sniffing Out More Than Just Bones",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L5 The Life of a Plastic Bag",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L6 Built for Freedom: The Statue of Liberty",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "R2 Having Fun with Change",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "L7 From Trash to Triumph",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L8 Convenience Stores: Where Our Wallets Are Always Open",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L9 Fighting for or against Graffiti",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "R3 An Island’s Beauty, an Islander’s Duty",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "level": "高中一年級",
+      "total": 12,
+      "units": [
+        {
+          "unit": "L1 The Heart of a Champion",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L2 My Mouth’s in Airplane Mode!",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L3 The Birthmark",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "R1 How Do You Take Your Tea, High or Low?",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "L4 Malala: Stronger Than Violence",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L5 Walt Disney’s Inspirational Message: Dare to Dream",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L6 No Wonder He’s Special",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "R2 Note How to Really Learn",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "L7 TED Talks: Spreading Ideas for a Better World",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L8 Ban-Doh: The Most Authentic Taiwanese Eating Experience",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L9 The Story behind Eponyms",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "R3 Living above the Earth—and Beyond",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "level": "高中二年級",
+      "total": 12,
+      "units": [
+        {
+          "unit": "L1 The Day I Broke the Rules",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L2 The Marshmallow Challenge: A Lesson in Keeping It Simple",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L3 Prometheus: The Champion of Humankind",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "R1 3D Printing: Imagination Is the Only Limit",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "L4 Day of the Dead: A Joyous Celebration of Death",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L5 Kyoto: The Heart of Japan",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L6 My Life in Your Hands",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "R2 The Mystery of the Disappearing Bees",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "L7 Bodies Speak Louder Than Words",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L8 Elephant Abuse: The Thai Tourism Industry’s Dark Secret",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L9 Mazu Mania: A Great Pilgrimage That Unifies the People",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "R3 Fast Fashion, But at What Cost?",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "level": "高中二年級",
+      "total": 12,
+      "units": [
+        {
+          "unit": "L1 The Bet",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "L2 Boat Schools: Making Waves in Education",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L3 Progress and Preservation: Striking a Balance",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "R1 Grasse: The Perfume Capital of the World",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "L4 Living under Nature’s Wing",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L5 Irena Sendler: A Holocaust Hero",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L6 Dabbawalas: Door-to-Door Meal Delivery in Mumbai",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "R2 Watch Out! Danger Ahead on the Information Superhighway",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "L7 Iceland’s Road to Gender Equality",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L8 Too Much of a Good Thing—Overtourism in Barcelona",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "L9 To Kill a Mockingbird",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "R3 Marathons: Going the Extra Mile",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "sanmin-108-english-1",
+      "level": "高中一年級",
+      "total": 10,
+      "units": [
+        {
+          "unit": "UNIT 1 The First Day of School Around the World",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "UNIT 2 A Lesson in Forgiveness",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "UNIT 3 Making Society Work",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "UNIT 4 A Colorful Life",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "UNIT 5 Go to Bed!",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "UNIT 6 The Real ‘Price’ of Plastic",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "UNIT 7 A Little Science Works a Lot of Magic",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "UNIT 8 Customs and Superstitions Everywhere",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "UNIT 9 The World’s Love Affair with Chocolate",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "UNIT 10 A ‘Hero’ Called Frankenstein",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "sanmin-108-english-2",
+      "level": "高中一年級",
+      "total": 10,
+      "units": [
+        {
+          "unit": "Unit 1 Animal Imagery in Different Languages",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 2 Reading Can Be a Daring Act",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 3 One Box, Many Solutions",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 4 Let's Dig In!",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 5 Gaming for Good?",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 6 Mother's Hands",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 7 Celebrating Science That Is Anything But Useful",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 8 The Hidden Costs of Our Clothing",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 9 Why Do We Lie?",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 10 The Men Behind Sherlock Holmes",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "sanmin-108-english-3",
+      "level": "高中二年級",
+      "total": 10,
+      "units": [
+        {
+          "unit": "Unit 1 Wrestling with Cultural Differences",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 2 Social Media: Finding a Balance",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 3 Dying to Be Attractive",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 4 A Quest for Taiwan's Freedom",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 5 The Stolen Generations: An Australian Tragedy",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 6 They’re Back!",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 7 Gynaikratia: The DayWomen ‘Rule’",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 8 Choose Love",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 9 Celebrations that Come with a Price",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 10 A Human War for a Dispute Among Gods",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "sanmin-108-english-4",
+      "level": "高中二年級",
+      "total": 10,
+      "units": [
+        {
+          "unit": "Unit 1 A Love Coach’s Game Plan",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 2 The Truth About Fake News",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 3 The Woman That Never Dies",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 4 The Journey Ahead",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 5 A Future Without Forests",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 6 Would It Be Right to Let Our Loved Ones Go?",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 7 Living Together for the Greater Good",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 8 To Bribe or Not to Bribe, That Is the Question",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 9 A Slash Career: The Mainstream in the Future",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 10 Anne Frank’s Diary",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "level": "高中一年級",
+      "total": 12,
+      "units": [
+        {
+          "unit": "Unit 1 Mission Possible: Fight Study Monsters",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 2 I See You, Taiwan",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 3 Clicks, Crumbs, and Consequences",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Review 1 The Other Side of Social Media",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 4 The Sugar Feast and More: Welcome to Eid al-Fitr",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 5 Creative Traffic Signals Around the World",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 6 Reaching for Space",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Review 2 The Chinese Marie Curie",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 7 A Christmas Carol",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 8 Brew a Better Life for Coffee Farmers",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 9 I Owe You a Big Apology",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Review 3 Our Green Actions Help Keep the Earth Alive",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "sanmin-108-english-2-edition-b",
+      "level": "高中一年級",
+      "total": 9,
+      "units": [
+        {
+          "unit": "Unit 1 Reviving the Dream in Dust",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 2 Listen Before Talking Your Way Through Conflict",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 3 Beyond the Graves: Two Unexpected Cemeteries",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 4 Stand Tall and Grow Strong with Resilience",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 5 Truth Be Told",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 6 Decisions Are Never Black-and-White",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 7 The Career Path to Becoming a “Speech Doctor”",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 8 Freeing Morocco’s Tree-Climbing Goats",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 9 The Sky’s the Limit for Vertical Farming",
+          "attested": true,
+          "originalExtension": false
+        }
+      ]
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "level": "高中二年級",
+      "total": 12,
+      "units": [
+        {
+          "unit": "Unit 1 City Planning: Building a Better Future",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 2 Embracing the Power of AI",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 3 Standing Up for What Is Right",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Review 1 Our Aging World",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 4 A Journey of Redemption",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 5 Closing the STEM Gap",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 6 The True Face of a Favela: My Time in Rocinha",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Review 2 Live on Surprise!",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 7 History Repeats: Lessons from Pandemics",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 8 Sore No More",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 9 Calligraphy in Motion",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Review 3 Discovering How Cultures Mix at Haneda Airport",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "level": "高中二年級",
+      "total": 12,
+      "units": [
+        {
+          "unit": "Unit 1 Crafting Taiwan’s Future: A Journey Through Changing Industries",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 2 Human Stories at the Human Library",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 3 From Judgment to Reflection",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Review 1 Auggie’s World: Where Kindness Shines Bright",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 4 Step into the Virtual Wonderland",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 5 The Forgotten Fear: Oppenheimer and Nuclear War",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 6 Seeing Isn’t Always Believing",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Review 2 Tides of Courage",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Unit 7 For a World Where Nature Stands Tall",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 8 Woof! Meow! The Work of an Animal Communicator",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Unit 9 ‘Oh! Susanna’: A Song with Regrettable Echoes",
+          "attested": true,
+          "originalExtension": false
+        },
+        {
+          "unit": "Review 3 Three Steps to Make Your Communication More Effective",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "hanlin-108-english-1",
+      "level": "高中一年級",
+      "total": 9,
+      "units": [
+        {
+          "unit": "Lesson 1 Building a Better Relationship",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 2 Pandora’s Box",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 3 Fun Food Facts",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 4 Love Never Really Says Goodbye",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 5 There’s Nothing Ordinary about a Vending Machine!",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 6 Getting Rid of Trolls",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 7 How Light from a Bottle Can Change the World",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 8 A Life Without Limits",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 9 The Little Prince",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "hanlin-108-english-2",
+      "level": "高中一年級",
+      "total": 9,
+      "units": [
+        {
+          "unit": "Lesson 1 When in Rome, Eat Like a Roman",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 2 The Power of the Priming Effect",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 3 Pictures in Poetry",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 4 Skin Problems: Exposing the Myths",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 5 Listen Your Stress Away",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 6 A Voice for All Girls",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 7 Music from the Trash Mountain",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 8 The Ultimate Runner",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 9 Printing a New World",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "hanlin-108-english-3",
+      "level": "高中二年級",
+      "total": 10,
+      "units": [
+        {
+          "unit": "Lesson 1 Don't Skip Your Sleep",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 2 The Man at the Front of the Class",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 3 A Journey through Time",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 4 The Nightingale and the Rose",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 5 Write for Rights",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 6 A Cultural Highlight of Taiwan",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 7 The Price of Captivity",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 8 When Less Means More",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 9 Seven New Year’s Eves",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 10 Miles to Go before You Drink",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    },
+    {
+      "bookId": "hanlin-108-english-4",
+      "level": "高中二年級",
+      "total": 10,
+      "units": [
+        {
+          "unit": "Lesson 1 Are You Proactive or Reactive?",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 2 The Art and Science of Origami",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 3 The Defeat of Alikakay—the Wicked Giant",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 4 Food Philosopher André Chiang",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 5 Into the Woods",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 6 An Ocean of Plastic",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 7 Saving the Louvre",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 8 YouTube Your Way to Fame",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 9 The Land of Fire and Ice",
+          "attested": false,
+          "originalExtension": true
+        },
+        {
+          "unit": "Lesson 10 The Last Day",
+          "attested": false,
+          "originalExtension": true
+        }
+      ]
+    }
+  ],
+  "limitations": "attested 為既有部分字詞參考；originalExtension 為自編練習，不代表實際教材。兩者均非完整正式詞表或指定句型。"
+}

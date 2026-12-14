@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v11",
+  "revision": "senior-language-public-v12",
   "totals": {
     "public-original-reference": 105,
     "classical-context-only": 18,
-    "outline-only": 86,
-    "work-context-only": 35
+    "work-context-only": 58,
+    "outline-only": 63
   },
   "books": [
     {
@@ -28,8 +28,7 @@
         },
         {
           "unit": "第4課 小王子與狐狸",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第5課 師說",
@@ -38,8 +37,7 @@
         },
         {
           "unit": "第6課 發現事理的樂趣",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第7課 范進中舉",
@@ -62,8 +60,7 @@
         },
         {
           "unit": "第11課 煤炭堆上的黃蝴蝶",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "文教1 中華文化基本教材（一）論語選讀",
@@ -95,8 +92,7 @@
         },
         {
           "unit": "第5課 丁挽",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第6課 唐宋詩選",
@@ -109,8 +105,7 @@
         },
         {
           "unit": "第8課 臺灣女性古典詩文選",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第9課 天才夢",
@@ -123,8 +118,7 @@
         },
         {
           "unit": "第11課 我們都失智",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "文教2 中華文化基本教材（二）孟子選讀",
@@ -147,8 +141,7 @@
         },
         {
           "unit": "第3課 兩個孔明的文化玄機",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第4課 勞山道士",
@@ -166,8 +159,7 @@
         },
         {
           "unit": "第7課 扼口",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第8課 詞選",
@@ -175,8 +167,7 @@
         },
         {
           "unit": "第9課 新詩選",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第10課 燭之武退秦師",
@@ -185,8 +176,7 @@
         },
         {
           "unit": "第11課 真愛",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "文教3 中華文化基本教材（三）墨韓選讀",
@@ -232,13 +222,11 @@
         },
         {
           "unit": "第8課 和好的藝術",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第9課 戰士，乾杯！",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第10課 鹿港乘桴記",
@@ -247,8 +235,7 @@
         },
         {
           "unit": "第11課 池上日記",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "文教4 中華文化基本教材（四）老莊選讀",
@@ -277,8 +264,7 @@
         },
         {
           "unit": "第4課 小王子選（節錄）",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第5課 師說",
@@ -628,8 +614,7 @@
         },
         {
           "unit": "第10課 現代詩選（狼之獨步、山雨）",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第11課 壯遊",
@@ -677,8 +662,7 @@
         },
         {
           "unit": "第8課 祖靈遺忘的孩子",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第9課 虬髯客傳",
@@ -791,8 +775,7 @@
         },
         {
           "unit": "第5課 驚情",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第6課 樂府詩選──陌上桑",
@@ -844,8 +827,7 @@
         },
         {
           "unit": "第2課 現代詩選（錯誤、愛的辯證（一題二式））",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第3課 晚遊六橋待月記",
@@ -889,8 +871,7 @@
         },
         {
           "unit": "第11課 出走與回家",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "文教 論語選：群己與處世、領導與管理",
@@ -923,8 +904,7 @@
         },
         {
           "unit": "第4課 現代詩選（狼之獨步、雁）",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第5課 先秦韻文選（詩經・蒹葭、楚辭・漁父）",
@@ -942,8 +922,7 @@
         },
         {
           "unit": "第8課 長照食堂",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第9課 劉姥姥",
@@ -957,8 +936,7 @@
         },
         {
           "unit": "第11課 梵谷的向日葵",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "文教 孟子選",
@@ -1005,8 +983,7 @@
         },
         {
           "unit": "第7課 戰士，乾杯！",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第8課 七日讀",

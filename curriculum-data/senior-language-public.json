@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v11",
+  "revision": "senior-language-public-v12",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -1863,6 +1863,279 @@
       "notes": [
         "《古詩十九首》之〈生年不滿百〉涉及生命有限及時間意識；詠史同名篇目多，未核實不得指定作者或內容。"
       ]
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "unit": "第4課 小王子與狐狸",
+      "level": "高中一年級",
+      "title": "小王子與狐狸",
+      "author": "聖修伯里",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/240",
+      "notes": [
+        "以狐狸與小王子的交流討論關係形成。自編情境區分熟悉、信任與責任；不引用指定譯本。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "unit": "第4課 小王子選（節錄）",
+      "level": "高中一年級",
+      "title": "小王子選（節錄）",
+      "author": "聖修伯里",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/240",
+      "notes": [
+        "僅作品背景：寓言與人際連結；本版本選段未確認，不指定狐狸段落為必讀。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "unit": "第6課 發現事理的樂趣",
+      "level": "高中一年級",
+      "title": "發現事理的樂趣",
+      "author": "理查・費曼",
+      "url": "https://www.ltedu.com.tw/web/mobile2/prodlist2.aspx?ID=9745&SbjSubjectDesc=%E5%9C%8B%E6%96%87&SourceType=",
+      "additionalSource": "https://www.ltedu.com.tw/Web/Sharefile/EDM/curriculum-map/ghs/chinese/map.html",
+      "notes": [
+        "依官方課程地圖的科普寫作方向，自編材料考查觀察、假說、解釋與證據的區別。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "unit": "第11課 煤炭堆上的黃蝴蝶",
+      "level": "高中一年級",
+      "title": "煤炭堆上的黃蝴蝶",
+      "author": "詹宏志",
+      "url": "https://www.thenewslens.com/article/137563",
+      "additionalSource": "https://www.ltedu.com.tw/Web/Sharefile/EDM/curriculum-map/ghs/chinese/map.html",
+      "notes": [
+        "童年記憶與物象為練習背景；自編材料比較色彩反差、回憶視角與情感。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "unit": "第5課 丁挽",
+      "level": "高中一年級",
+      "title": "丁挽",
+      "author": "廖鴻基",
+      "url": "https://cerclearning.tp.edu.tw/subject/datapage/1219827232",
+      "notes": [
+        "海洋文學作為背景；以自編海上觀察描寫辨析人與自然的關係。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "unit": "第8課 臺灣女性古典詩文選",
+      "level": "高中一年級",
+      "title": "臺灣女性古典詩文選",
+      "url": "https://www.ltedu.com.tw/Web/Sharefile/EDM/curriculum-map/ghs/chinese/map.html",
+      "notes": [
+        "官方地圖列女學生及畫菊自序為參考；本書選段待核。自編比較詩歌抒志與序文說明，避免要求未提供篇章細節。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "unit": "第11課 我們都失智",
+      "level": "高中一年級",
+      "title": "我們都失智",
+      "author": "郭強生",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/242",
+      "notes": [
+        "照顧失智父親與家庭關係的背景；練習敘事角度、記憶及老年議題。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "unit": "第3課 兩個孔明的文化玄機",
+      "level": "高中二年級",
+      "title": "兩個孔明的文化玄機",
+      "author": "王溢嘉",
+      "url": "https://paper.udn.com/udnpaper/PIC0006/343789/web/",
+      "notes": [
+        "比較正史人物與文學塑造；用自足史料區別證據、詮釋與虛構，避免將小說當史實。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "unit": "第7課 扼口",
+      "level": "高中二年級",
+      "title": "扼口",
+      "author": "黃信恩",
+      "url": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=10008&SbjSubjectDesc=%E5%9C%8B%E6%96%87&SourceType=Subject",
+      "additionalSource": "https://www.ltedu.com.tw/Web/Sharefile/EDM/curriculum-map/ghs/chinese/map.html",
+      "notes": [
+        "文學與醫療跨域背景；自編醫療敘事考查專業描述與主觀感受之區別。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "unit": "第9課 新詩選",
+      "level": "高中二年級",
+      "title": "新詩選",
+      "url": "https://www.ltedu.com.tw/Web/Sharefile/EDM/curriculum-map/ghs/chinese/map.html",
+      "notes": [
+        "課程地圖含紅燭、錯誤等詩例；不認定本冊確切篇目。自編短詩練習物象、敘述者與語意轉折。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "unit": "第11課 真愛",
+      "level": "高中二年級",
+      "title": "真愛",
+      "author": "以撒・艾西莫夫",
+      "url": "https://www.ltedu.com.tw/Web/mobile2/prodlist2.aspx?ID=10008&SbjSubjectDesc=%E5%9C%8B%E6%96%87&SourceType=Subject",
+      "additionalSource": "https://www.ltedu.com.tw/Web/Sharefile/EDM/curriculum-map/ghs/chinese/map.html",
+      "notes": [
+        "科幻小說背景；以原創人機故事探索敘事伏筆、目的與價值選擇。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "unit": "第8課 和好的藝術",
+      "level": "高中二年級",
+      "title": "和好的藝術",
+      "author": "李清志",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/241",
+      "notes": [
+        "建築觀察與心靈感受交織；自編材料比較空間描寫與抽象價值。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "unit": "第9課 戰士，乾杯！",
+      "level": "高中二年級",
+      "title": "戰士，乾杯！",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/157",
+      "additionalSource": "https://www.ltedu.com.tw/Web/Sharefile/EDM/curriculum-map/ghs/chinese/map.html",
+      "notes": [
+        "族群文化與戰爭記憶的延伸閱讀；題幹須自足，不預設指定課文原句。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "unit": "第7課 戰士，乾杯！",
+      "level": "高中二年級",
+      "title": "戰士，乾杯！",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/157",
+      "notes": [
+        "作品教學背景與族群文化；以自編材料區分個人記憶與集體記憶。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "unit": "第11課 池上日記",
+      "level": "高中二年級",
+      "title": "池上日記",
+      "author": "蔣勳",
+      "url": "https://cerclearning.tp.edu.tw/exam/datapage/158",
+      "notes": [
+        "地方生活與美學觀察；自編季節場景練習感官描寫與時間轉換。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "unit": "第10課 現代詩選（狼之獨步、山雨）",
+      "level": "高中一年級",
+      "title": "現代詩選（狼之獨步、山雨）",
+      "url": "https://cerclearning.tp.edu.tw/exam/datapage/236",
+      "notes": [
+        "部分作品背景：紀弦狼之獨步以狼自況，適合探討獨立性與意象；山雨未核實，不推測內容。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "unit": "第4課 現代詩選（狼之獨步、雁）",
+      "level": "高中二年級",
+      "title": "現代詩選（狼之獨步、雁）",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/210",
+      "notes": [
+        "紀弦與白萩的動物意象可引導比較孤獨、自我與追求；不重製詩句，題幹使用自編材料。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "unit": "第5課 驚情",
+      "level": "高中一年級",
+      "title": "驚情",
+      "author": "鍾怡雯",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/203",
+      "notes": [
+        "青春情感與敘事懸念；自編情境辨析感官描寫、期待與轉折。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "unit": "第2課 現代詩選（錯誤、愛的辯證（一題二式））",
+      "level": "高中一年級",
+      "title": "現代詩選（錯誤、愛的辯證（一題二式））",
+      "url": "https://cerclearning.tp.edu.tw/exam/datapage/212",
+      "notes": [
+        "部分作品背景：鄭愁予錯誤可與古典等待題材比較；愛的辯證的指定版本未核對。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "unit": "第11課 出走與回家",
+      "level": "高中一年級",
+      "title": "出走與回家",
+      "author": "林懷民",
+      "url": "https://cerclearning.tp.edu.tw/exam/datapage/77",
+      "notes": [
+        "旅行經驗與自我定位；自編對讀練習比較作者對遠行與歸返的態度。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "unit": "第8課 長照食堂",
+      "level": "高中二年級",
+      "title": "長照食堂",
+      "author": "郭強生",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/208",
+      "notes": [
+        "照顧父親的飲食日常與家庭情感；自編場景辨析以物事表達情感。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "unit": "第11課 梵谷的向日葵",
+      "level": "高中二年級",
+      "title": "梵谷的向日葵",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/228",
+      "notes": [
+        "以藝術作品及生命感受為背景；練習區分畫面觀察、作者詮釋與個人聯想。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "unit": "第8課 祖靈遺忘的孩子",
+      "level": "高中二年級",
+      "title": "祖靈遺忘的孩子",
+      "author": "利格拉樂・阿烏",
+      "url": "https://epaper.ntu.edu.tw/view.php?id=24862&listid=134",
+      "notes": [
+        "身分認同、家族記憶與離散經驗為作品背景；不可推定教材選文細節。"
+      ],
+      "kind": "work-context-only"
     }
   ]
 }
