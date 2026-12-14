@@ -40,3 +40,23 @@ test('different publishers do not obstruct common language reading scope',()=>{
  const b={mode:'focused',level:'高中一年級',units:[{path:'國文/高中一年級/翰林',detail:'第二課',sub_topics:[]}]};
  assert.deepEqual(Shared.intersect(a,b).units[0],{...Scope.unit('國文','高中一年級'),sharedExclusions:[]});
 });
+
+test('senior focused textbook selection survives alongside grade reading and other subjects',()=>{
+ const a={path:'國文/高中一年級/第一學期/龍騰版/國文',detail:'第一學期 · 第1課 桃花源記',sub_topics:['第1課 桃花源記｜字詞訓詁與句法'],curriculum:{bookId:'longteng-108-chinese-1',edition:'龍騰版',term:'第一學期',schoolYear:null,conceptIds:[]}};
+ const b={...a,path:'英文/高中二年級/第一學期/翰林版/英文',detail:'第一學期 · Lesson 1 Don’t Skip Your Sleep',sub_topics:['L1 主題字彙與搭配'],curriculum:{bookId:'hanlin-108-english-3',edition:'翰林版',term:'第一學期',schoolYear:null,conceptIds:[]}};
+ const reading=Scope.unit('國文','高中一年級'),math={path:'數學/高中一年級/全學年/數學',detail:'數與式'};
+ assert.equal(Scope.isSeniorTextbookUnit(a),true);assert.equal(Scope.isSeniorTextbookUnit(b),true);
+ assert.deepEqual(Scope.normalizeFocusedUnits([a,b,reading,reading,math]),[a,b,reading,math]);
+ assert.deepEqual(Scope.normalizeFocusedUnits([{...a,path:a.path.replace('高中一年級','高中三年級')}]),[Scope.unit('國文','高中三年級')]);
+ assert.equal(Scope.isSeniorTextbookUnit({...a,curriculum:undefined}),false);
+ assert.equal(Scope.isSeniorTextbookUnit({...a,sub_topics:[]}),false);
+ assert.deepEqual(Scope.normalizeUnits([a,b]),[reading,Scope.unit('英文','高中二年級')],'combat retains grade reading');
+ const Catalog=require('../curriculum-catalog.cjs');
+ assert.equal(Catalog.validateScope(a,'國文','高中一年級').bookId,a.curriculum.bookId);
+ assert.throws(()=>Catalog.validateScope({...a,curriculum:{...a.curriculum,bookId:'fake'}},'國文','高中一年級'),/教材版本/);
+ const fs=require('node:fs'),server=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ assert.match(server,/seniorTextbookSolo=regularSolo&&ReadingScope\.isSeniorTextbookUnit\(req\.body\?\.adaptiveScope\)/);
+ assert.match(server,/readingSubject&&!seniorTextbookSolo/);
+ const ui=fs.readFileSync(require.resolve('../public/cultivation/curriculum-scope.js'),'utf8');
+ assert.match(ui,/normalizeFocusedUnits/);assert.match(ui,/閱讀理解（不限教材）/);
+});

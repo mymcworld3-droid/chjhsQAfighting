@@ -842,7 +842,9 @@ async function generateQuiz(req, res) {
     if(knowledgeKing){specificTopic='百科知識：'+kingTopics[subject];topic='';knowledgeMap=null;}
     const kingInstruction=knowledgeKing?'【知識王】這是百科知識競答，不是學校章節測驗。以生活現象、科普、文化、歷史、地理、科技或有趣且可靠的學科知識為主；題幹簡短、四個合理選項、唯一正解。難度由知識深度與辨析程度決定，不以長篇閱讀、繁瑣運算、解方程、背公式或冷僻數字提高難度。只用長期穩定、可核實的事實，避免即時排名、時事、爭議或缺少條件的問題。解析簡潔說明原因並補充一項相關知識。':'';
     const readingSubject=ReadingScope.subject(subject);
-    if(!knowledgeKing&&readingSubject&&!correction&&!req.body?.soloExtension&&(regularSolo||tacticalMode||dungeonMode||towerMode)){
+    // Exact senior textbook requests go through authenticated adaptive scope validation, never the generic reading picker.
+    const seniorTextbookSolo=regularSolo&&ReadingScope.isSeniorTextbookUnit(req.body?.adaptiveScope);
+    if(!knowledgeKing&&readingSubject&&!seniorTextbookSolo&&!correction&&!req.body?.soloExtension&&(regularSolo||tacticalMode||dungeonMode||towerMode)){
         try{
             let exclusions=[...(tacticalContext?.sharedExclusions||[])];
             const unit=(tacticalContext||dungeonContext||towerContext)?.adaptiveScope||req.body?.adaptiveScope;
@@ -851,7 +853,7 @@ async function generateQuiz(req, res) {
                 if(regularSolo)soloIdentity=identity;
                 const snap=await playerRepository.resolve().db.collection('users').doc(identity).get(),user=snap.data()||{};
                 const canonical=ReadingScope.unit(readingSubject,level);
-                const matches=(user.gameSettings?.focusedUnits||[]).filter(u=>ReadingScope.normalizeUnits([u],user.profile?.educationLevel)[0]?.path===canonical.path);
+                const matches=(user.gameSettings?.focusedUnits||[]).filter(u=>(regularSolo?ReadingScope.normalizeFocusedUnits([u],user.profile?.educationLevel):ReadingScope.normalizeUnits([u],user.profile?.educationLevel))[0]?.path===canonical.path);
                 if(regularSolo&&(user.gameSettings?.sourceMode!=='focused'||!matches.length))throw Object.assign(Error('閱讀年級不在已儲存的學習範圍內'),{status:409});
                 exclusions.push(...matches.flatMap(u=>QuizScopeExclusions.activeRules(user,u)));
             }

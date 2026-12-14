@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v2",
+  "revision": "senior-language-public-v3",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -336,6 +336,35 @@
       ],
       "notes": [
         "比較先前遊山與初登西山的感受；由被貶後的心境轉向物我關係與精神解放。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "左忠毅公逸事",
+      "aliases": [
+        "左忠毅公軼事"
+      ],
+      "author": "方苞",
+      "url": "https://zh.wikisource.org/wiki/左忠毅公軼事",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "吾諸兒碌碌，他日繼吾志事惟此生耳"
+      ],
+      "notes": [
+        "左光斗識拔史可法；透過師生相處與史可法後來的守禦行動表現責任傳承。以側面描寫及行動、言語刻畫人物。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "子非魚安知魚之樂",
+      "author": "《莊子》秋水",
+      "url": "https://zh.wikisource.org/zh-hant/濠梁之辯",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "子非我，安知我不知魚之樂？"
+      ],
+      "notes": [
+        "莊子與惠子在濠梁討論人是否能知道魚的快樂；以問答辨析立場、論辯語意及知識的根據。"
       ]
     }
   ],

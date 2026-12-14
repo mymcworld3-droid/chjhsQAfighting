@@ -153,7 +153,7 @@ function soloQuestionScope() {
     const settings = currentUserData?.gameSettings || {};
     const profile = currentUserData?.profile || {};
     const mode = settings.sourceMode || 'random';
-    const activeUnits = mode === 'focused' ? window.QAReadingScope.normalizeUnits(settings.focusedUnits,profile.educationLevel) : [];
+    const activeUnits = mode === 'focused' ? window.QAReadingScope.normalizeFocusedUnits(settings.focusedUnits,profile.educationLevel) : [];
     const units = Array.isArray(activeUnits)
         ? activeUnits.map((unit) => ({
             path: String(unit?.path || ''),
@@ -166,6 +166,7 @@ function soloQuestionScope() {
         mode,
         ...(mode==='random'?{knowledgeKingVersion:1}:{}),
         ...(mode==='focused'?{focusedGenerationVersion:'focused-generation-v2-phase1'}:{}),
+        ...(activeUnits.some(window.QAReadingScope.isSeniorTextbookUnit)?{seniorTextbookVersion:'senior-textbook-v1'}:{}),
         source: mode === 'bank' ? String(settings.source || 'ai') : '',
         units,
         level: String(profile.educationLevel || ''),
@@ -2594,7 +2595,7 @@ async function updateSettingsInputs() {
         }
 
         // 初始化專注練習清單
-        window.soloSelectedUnits = window.QAReadingScope.normalizeUnits((Array.isArray(settings.focusedUnits) ? settings.focusedUnits : []).filter(u => String(u?.path || '').split('/')[0] !== '資訊科技'),currentUserData.profile?.educationLevel);
+        window.soloSelectedUnits = window.QAReadingScope.normalizeFocusedUnits((Array.isArray(settings.focusedUnits) ? settings.focusedUnits : []).filter(u => String(u?.path || '').split('/')[0] !== '資訊科技'),currentUserData.profile?.educationLevel);
         window.renderSelectedUnitsList();
         try {
             const res = await fetch('/api/units');
@@ -2758,7 +2759,7 @@ window.saveProfile = async (triggerButton = null) => {
         ...(currentUserData.gameSettings?.difficulty?{difficulty:currentUserData.gameSettings.difficulty}:{}),
         ...(sourceMode==='adaptive'?{adaptiveScopeId:currentUserData.gameSettings.adaptiveScopeId}:{}),
         source: source, 
-        focusedUnits: window.QAReadingScope.normalizeUnits([...(window.soloSelectedUnits || [])].filter(u => String(u?.path || '').split('/')[0] !== '資訊科技'),level)
+        focusedUnits: window.QAReadingScope.normalizeFocusedUnits([...(window.soloSelectedUnits || [])].filter(u => String(u?.path || '').split('/')[0] !== '資訊科技'),level)
     };
 
     const selectionChanged = oldScopeSignature !== scopeSignature(newSettings,level);
@@ -3333,7 +3334,7 @@ async function fetchOneQuestion(preferredUnit, prefetch) {
     if(sourceMode==='adaptive')throw Error('自適應練習使用獨立的伺服器驗證出題流程。');
 
     // 1. 專注練習 (AI)
-    const practiceUnits = sourceMode === 'focused' ? window.QAReadingScope.normalizeUnits(settings.focusedUnits,currentUserData.profile?.educationLevel) : [];
+    const practiceUnits = sourceMode === 'focused' ? window.QAReadingScope.normalizeFocusedUnits(settings.focusedUnits,currentUserData.profile?.educationLevel) : [];
     if (Array.isArray(practiceUnits) && practiceUnits.length > 0) {
         const randomUnit = preferredUnit || practiceUnits[Math.floor(Math.random() * practiceUnits.length)];
         const parts = randomUnit.path.split('/');

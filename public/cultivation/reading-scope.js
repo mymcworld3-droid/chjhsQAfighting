@@ -20,6 +20,29 @@ function normalizeUnits(items,profileGrade){
    if(!seen.has(v.path)){seen.add(v.path);out.push(v);}
  }return out;
 }
+// Only solo focused practice opts into exact high-school textbook scopes.
+// Combat and legacy grade-based reading continue using normalizeUnits.
+const seniorLanguage=(s,g)=>!!subject(s)&&['高中一年級','高中二年級'].includes(g);
+function isSeniorTextbookUnit(u){
+ const parts=String(u?.path||'').split('/');
+ return seniorLanguage(parts[0],parts[1])&&typeof u.curriculum?.bookId==='string'&&
+  !!u.curriculum.bookId&&typeof u.curriculum.edition==='string'&&!!u.curriculum.edition&&
+  typeof u.curriculum.term==='string'&&!!u.curriculum.term&&Array.isArray(u.sub_topics)&&u.sub_topics.length>0;
+}
+function normalizeFocusedUnits(items,profileGrade){
+ const out=[],seenReading=new Set();
+ for(const u of Array.isArray(items)?items:[]){
+   if(isSeniorTextbookUnit(u)){out.push(u);continue;}
+   const v=normalizeUnits([u],profileGrade)[0];
+   if(!v)continue;
+   if(subject(String(v.path||'').split('/')[0])){
+     if(seenReading.has(v.path))continue;
+     seenReading.add(v.path);
+   }
+   out.push(v);
+ }
+ return out;
+}
 const readingId=v=>/^reading:[a-f0-9]{24}:[123]$/.test(String(v||''))?String(v):'';
-return Object.freeze({VERSION,TOPIC,subject,grade,name,unit,normalizeUnits,readingId});
+return Object.freeze({VERSION,TOPIC,subject,grade,name,unit,normalizeUnits,normalizeFocusedUnits,seniorLanguage,isSeniorTextbookUnit,readingId});
 });

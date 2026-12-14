@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-12-14",
+  "status": "reference-only-no-content-import",
+  "notes": "來源入口或課名一致不等於內容授權、詞表核實或最新版。不得將本檔注入出題 prompt；不得自動抓取受限教材。",
+  "sources": [
+    {
+      "publisher": "翰林",
+      "bookId": "hanlin-108-english-1",
+      "unit": "Lesson 1 Building a Better Relationship",
+      "url": "https://www.hopenglish.com/hanlin/10_1_1_reading",
+      "status": "title-match-content-unverified"
+    },
+    {
+      "publisher": "翰林",
+      "bookId": "hanlin-108-english-1",
+      "unit": "Lesson 2 Pandora’s Box",
+      "url": "https://www.hopenglish.com/hanlin/10_1_2_reading",
+      "status": "title-match-content-unverified"
+    },
+    {
+      "publisher": "翰林",
+      "bookId": "hanlin-108-english-1",
+      "unit": "Lesson 9 The Little Prince",
+      "url": "https://www.hopenglish.com/hanlin/10_1_9_reading",
+      "status": "title-match-content-unverified"
+    },
+    {
+      "publisher": "翰林",
+      "bookId": "hanlin-108-english-2",
+      "unit": "Lesson 1 When in Rome, Eat Like a Roman",
+      "url": "https://www.hopenglish.com/hanlin/10_2_1_reading",
+      "status": "title-match-content-unverified"
+    },
+    {
+      "publisher": "翰林",
+      "bookId": "hanlin-108-english-2",
+      "unit": "Lesson 7 Music from the Trash Mountain",
+      "url": "https://www.hopenglish.com/hanlin/10_2_7_reading",
+      "status": "title-match-content-unverified"
+    },
+    {
+      "publisher": "翰林",
+      "bookId": "hanlin-108-english-3",
+      "unit": "Lesson 1 Don't Skip Your Sleep",
+      "url": "https://www.hopenglish.com/hanlin/11_1_1_reading",
+      "status": "title-match-content-unverified"
+    },
+    {
+      "publisher": "翰林",
+      "bookId": "hanlin-108-english-4",
+      "unit": "Lesson 4 Food Philosopher André Chiang",
+      "url": "https://www.hopenglish.com/hanlin/11_2_4_reading",
+      "status": "title-match-content-unverified"
+    },
+    {
+      "publisher": "三民",
+      "bookId": "sanmin-108-english-1",
+      "url": "https://www.sanmin.com.tw/product/index/010611748",
+      "status": "publisher-companion-index-only"
+    },
+    {
+      "publisher": "三民",
+      "bookIds": [
+        "sanmin-108-english-1",
+        "sanmin-108-english-2",
+        "sanmin-108-english-3",
+        "sanmin-108-english-4"
+      ],
+      "url": "https://jefffong5464.blogspot.com/2026/03/blog-post.html",
+      "status": "teacher-resource-directory-only"
+    },
+    {
+      "publisher": "三民",
+      "grades": [
+        "高中一年級"
+      ],
+      "url": "https://sites.google.com/view/sanminenglish108/普高-三民英文-sanmin-english",
+      "status": "learning-platform-directory-only"
+    },
+    {
+      "publisher": "三民",
+      "grades": [
+        "高中二年級"
+      ],
+      "url": "https://sites.google.com/view/sanminenglish103b4/普高-三民英文-sanmin-english",
+      "status": "access-unconfirmed"
+    },
+    {
+      "publisher": "三民乙版",
+      "url": "https://www.sanmin.com.tw/promote/sanmin/?id=sa020102",
+      "status": "publisher-product-directory-only"
+    },
+    {
+      "publisher": "龍騰",
+      "bookId": "longteng-108-english-3",
+      "unit": "L5 Kyoto: The Heart of Japan",
+      "url": "https://www.junyiacademy.org/topics/l-book3",
+      "status": "title-match-content-unverified"
+    }
+  ]
+}
