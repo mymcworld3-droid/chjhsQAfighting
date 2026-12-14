@@ -56,15 +56,41 @@ body.sect-v3-ready #page-home.active-page:not([data-home-novice]) > .home-v2-bac
   mask-image:linear-gradient(0deg,transparent 0%,#000 14%);
 }
 .sect-lobby-art img[hidden] {display:none!important}
-body.sect-v3-ready #page-home:not([data-home-novice]) :is(.home-v2-mist,.home-v2-cta-glow,.home-v2-portal-ring) {
+body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) .home-v2-mist {
+  background:
+    radial-gradient(ellipse 46% 15% at 62% 64%,#f0dec3a0 0%,transparent 100%),
+    radial-gradient(ellipse 44% 17% at 24% 75%,#d5e3d17a 0%,transparent 100%);
+  opacity:.24;
+}
+body.sect-v3-ready #page-home:not([data-home-novice]) :is(.home-v2-cta-glow,.home-v2-portal-ring) {
   display:none;
 }
+
+/* Keep movement inside the clipped scene, behind the interactive lobby layout. */
 @media (prefers-reduced-motion:no-preference) {
-  #page-home.active-page:not([data-home-novice])[data-home-v2-motion="on"] #sect-lobby-portrait:not([hidden]) {
-    animation:sect-lobby-idle 7s ease-in-out infinite alternate;
+  body.ui-cleanup.sect-v3-ready #page-home.active-page:not(.hidden,[data-home-novice])[data-home-v2-motion="on"] .home-v2-backdrop-art {
+    animation:sect-lobby-landscape 19s ease-in-out infinite alternate;
+  }
+  body.ui-cleanup.sect-v3-ready #page-home.active-page:not(.hidden,[data-home-novice])[data-home-v2-motion="on"] .home-v2-mist {
+    animation:sect-lobby-mist 14s ease-in-out infinite alternate;
+  }
+  body.ui-cleanup.sect-v3-ready #page-home.active-page:not(.hidden,[data-home-novice])[data-home-v2-motion="on"] #sect-lobby-portrait:not([hidden]) {
+    transform-origin:center 85%;
+    animation:sect-lobby-idle 8s ease-in-out infinite alternate;
   }
 }
-@keyframes sect-lobby-idle {from {transform:translateY(0)} to {transform:translateY(-3px)}}
+@keyframes sect-lobby-landscape {
+  from {transform:translate(-.65%,.2%) scale(1.025)}
+  to {transform:translate(.65%,-.35%) scale(1.04)}
+}
+@keyframes sect-lobby-mist {
+  from {transform:translate(-5%,.8%);opacity:.22}
+  to {transform:translate(5%,-1.5%);opacity:.42}
+}
+@keyframes sect-lobby-idle {
+  from {transform:none}
+  to {transform:translate(2px,-5px) scale(1.009)}
+}
 
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-profile-column {
   display:flex;grid-area:profile;max-width:min(100%,310px);width:100%;gap:8px;
@@ -110,19 +136,6 @@ body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-en
 }
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-entry] :is(.home-action-art,small),
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-entry]::after {display:none!important}
-@media (prefers-reduced-motion:no-preference) {
-  body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) [data-launch-entry]:not([hidden]) > .celebration-entry-icon {
-    animation:sect-celebration-seal 2.6s ease-in-out;
-    transition:scale .16s ease-out;
-  }
-  body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) [data-launch-entry]:active > .celebration-entry-icon {
-    scale:.93;
-  }
-}
-@keyframes sect-celebration-seal {
-  0%,100% {transform:none}
-  45% {transform:translateY(-2px) rotate(-4deg)}
-}
 
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-trial-column {
   grid-area:trial;display:flex;flex-direction:column;align-self:end;justify-self:end;
@@ -304,19 +317,6 @@ body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .sect-lobby-sho
   html body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) [data-launch-entry] > :is(.celebration-entry-icon,span) {
     grid-row:2;align-self:center;line-height:1.25;
   }
-  @media (prefers-reduced-motion:no-preference) {
-    html body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) [data-launch-entry]:not([hidden]) > .home-action-art {
-      animation:sect-celebration-pan 4.8s ease-in-out;
-      transition:object-position .45s ease-out;
-    }
-    html body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) [data-launch-entry]:is(:hover,:focus-visible) > .home-action-art {
-      object-position:50% 34%;
-    }
-  }
-}
-@keyframes sect-celebration-pan {
-  0%,100% {object-position:50% 50%}
-  50% {object-position:50% 34%}
 }
 
 /* The existing gold entry now opens free practice; keep the old tutorial intact. */
