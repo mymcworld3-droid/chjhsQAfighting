@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-textbook-v4",
+  "revision": "senior-textbook-v5",
   "originalChinese": [
     "一桿「稱仔」",
     "一桿稱仔",
@@ -8,6 +8,8 @@
     "先秦韻文選（詩經・蒹葭、楚辭・漁父）",
     "再別康橋",
     "出師表",
+    "劉姥姥",
+    "劉姥姥進大觀園",
     "勞山道士",
     "勸和論",
     "吶喊自序",
@@ -24,15 +26,20 @@
     "師說",
     "晚遊六橋待月記",
     "桃花源記",
+    "樂府詩選──陌上桑",
+    "樂府詩選（陌上桑、長干行）",
     "漁父",
     "燭之武退秦師",
+    "竇娥冤",
     "自學 陽羨書生",
     "與元微之書",
+    "范進中舉",
     "蒹葭",
     "虬髯客傳",
     "虯髯客傳",
     "諫逐客書",
     "赤壁賦",
+    "近體詩選（旅夜書懷、夜雨寄北、寄黃幾復）",
     "醉翁亭記",
     "陽羨書生",
     "項脊軒志",
@@ -224,6 +231,30 @@
     {
       "bookId": "longteng-108-english-4",
       "unit": "L8 Too Much of a Good Thing—Overtourism in Barcelona",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L3 Prometheus: The Champion of Humankind",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L8 Elephant Abuse: The Thai Tourism Industry’s Dark Secret",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L9 Mazu Mania: A Great Pilgrimage That Unifies the People",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L7 Iceland’s Road to Gender Equality",
       "lexical": true,
       "grammar": false
     }

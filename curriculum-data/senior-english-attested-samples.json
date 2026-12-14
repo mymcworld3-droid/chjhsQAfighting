@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-english-attested-samples-v4",
+  "revision": "senior-english-attested-samples-v5",
   "sourceType": "individually-attested-common-lexical-items",
   "limitations": "人工選取少量常用字詞事實；不重製完整詞表、釋義、例句、影片或講義。來源課程對應不代表出版社已核定最新版本。originalPractice 是自編教學方向；grammar 是教師公開課程參考，不是官方句型表。",
   "rows": [
@@ -607,6 +607,99 @@
       ],
       "originalPractice": [
         "flock to 表方向；concentrate on + 名詞或動名詞；complaint 與 complain 詞性辨析"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L3 Prometheus: The Champion of Humankind",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/lt-11a-vocab-l3",
+      "sourceLesson": "Lesson 3 Prometheus - the Champion of Humankind -",
+      "words": [
+        "distribution",
+        "furious",
+        "generous"
+      ],
+      "phrases": [],
+      "originalPractice": [
+        "distribution of；furious about/with；generous to；依新語境辨別詞性與搭配。"
+      ],
+      "grammar": [],
+      "wordSources": [
+        "https://www.junyiacademy.org/video/Kc8pZiDwsrg?parent-topic-id=l-book3-3",
+        "https://www.junyiacademy.org/new-video/D9TwwfyTNTY?parent-topic-id=l-book3-3",
+        "https://www.junyiacademy.org/video/3tpVeH_otEg?parent-topic-id=lt-11a-vocab-l3"
+      ]
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L8 Elephant Abuse: The Thai Tourism Industry’s Dark Secret",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book3",
+      "sourceLesson": "Lesson 8 Elephant Abuse",
+      "words": [
+        "abuse",
+        "demand",
+        "economy",
+        "mercilessly"
+      ],
+      "phrases": [
+        "deal with",
+        "lead to"
+      ],
+      "originalPractice": [
+        "demand for；economy 與 economic；lead to 後接名詞或動名詞；自編旅遊及動物照護情境。"
+      ],
+      "grammar": [],
+      "wordSources": [
+        "https://www.junyiacademy.org/video/bJJIciu_O14?parent-topic-id=l-book3-8",
+        "https://www.junyiacademy.org/video/oMz2dkaXJ4E?parent-topic-id=l-book3-8",
+        "https://www.junyiacademy.org/video/uSCFNhc4HXY?parent-topic-id=lt-11a-vocab-l8",
+        "https://www.junyiacademy.org/video/eqOeSRW5odg?parent-topic-id=l-book3-8"
+      ]
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L9 Mazu Mania: A Great Pilgrimage That Unifies the People",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book3",
+      "sourceLesson": "Lesson 9 Mazu Mania",
+      "words": [
+        "pierce",
+        "pilgrimage"
+      ],
+      "phrases": [
+        "be looking to"
+      ],
+      "originalPractice": [
+        "pilgrimage to；pierce 的及物與不及物用法；be looking to + 原形動詞；使用自編文化活動情境。"
+      ],
+      "grammar": [],
+      "wordSources": [
+        "https://www.junyiacademy.org/video/T8LU9czkxxI?parent-topic-id=l-book3-9",
+        "https://www.junyiacademy.org/video/1RyfKOALInw?parent-topic-id=lt-11a-vocab-l9"
+      ]
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L7 Iceland’s Road to Gender Equality",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/lt-11-vocab-l7",
+      "sourceLesson": "Lesson 7 Iceland's Road to Gender1 Equality",
+      "words": [
+        "chore",
+        "discrimination",
+        "domestic",
+        "eliminate",
+        "majority"
+      ],
+      "phrases": [
+        "look after",
+        "take steps"
+      ],
+      "originalPractice": [
+        "discrimination against；majority of；take steps to + 原形動詞；自編性別平等及日常生活情境。"
       ],
       "grammar": []
     }

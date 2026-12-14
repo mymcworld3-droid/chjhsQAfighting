@@ -140,3 +140,14 @@ test('explicit senior grouped selections never expand to unidentified anthologie
   assert.ok(book.units.some(u=>E.lookup({subject:'國文',level,bookId,unit:u.unit})?.components?.length>=2),bookId);
  }
 });
+
+test('new classical narratives and named anthologies use exact scope matching',()=>{
+ const E=require('../focused-language-evidence.cjs');
+ const base={subject:'國文',level:'高中一年級',bookId:'longteng-108-chinese-1'};
+ assert.equal(E.lookup({...base,unit:'第7課 范進中舉'}).author,'吳敬梓《儒林外史》第三回');
+ assert.equal(E.lookup({...base,unit:'第7課 范進中舉（改寫）'}),null);
+ const poem=E.lookup({...base,bookId:'sanmin-108-chinese-1',unit:'第5課 樂府詩選（陌上桑、長干行）'});
+ assert.deepEqual(poem.components.map(x=>x.title),['陌上桑','長干行']);
+ assert.match(poem.components[0].author,/漢樂府/);
+ assert.equal(E.lookup({...base,unit:'第3課 樂府古詩選'}),null);
+});

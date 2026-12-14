@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v6",
+  "revision": "senior-language-public-v7",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -627,6 +627,124 @@
           "url": "https://zh.wikisource.org/zh-hant/漁父",
           "notes": [
             "屈原與漁父的問答呈現不同的處世觀；屈原堅持潔身自守，漁父主張順應時勢。分析對比與譬喻。"
+          ]
+        }
+      ],
+      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。"
+    },
+    {
+      "subject": "國文",
+      "title": "范進中舉",
+      "author": "吳敬梓《儒林外史》第三回",
+      "url": "https://zh.wikisource.org/zh-hant/儒林外史/第03回",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "范進中舉前後遭遇及胡屠戶的態度轉變呈現科舉社會的價值觀；由人物言語、動作與前後對照分析諷刺手法。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "劉姥姥進大觀園",
+      "author": "曹雪芹《紅樓夢》",
+      "url": "https://zh.wikisource.org/zh-hant/紅樓夢/第040回",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "以第四十回宴席場景為原作參考：劉姥姥的言行與賈府眾人的不同反應，呈現人物性格、生活差異及敘事中的幽默。不得假定各出版社節選起訖一致。"
+      ],
+      "aliases": [
+        "劉姥姥"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "竇娥冤",
+      "author": "關漢卿",
+      "url": "https://zh.wikisource.org/zh-hant/竇娥冤",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "元雜劇；竇娥遭受冤屈，臨刑時發願以異象證明清白。分析戲劇衝突、誓願與人物抗爭，區分角色唱詞及舞臺提示；不得假定教材節選涵蓋全劇。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "樂府詩選──陌上桑",
+      "author": "漢樂府古辭",
+      "url": "https://zh.wikisource.org/zh-hant/樂府詩集/028卷",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "羅敷採桑時受到使君邀約，以言語拒絕；比較側面描寫、鋪陳與對話如何表現人物及其應對。此為羅敷故事的古辭，非曹操同題作品。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "樂府詩選（陌上桑、長干行）",
+      "author": "漢樂府古辭；李白",
+      "url": "https://zh.wikisource.org/zh-hant/樂府詩集/028卷",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "陌上桑：由旁人反應、服飾鋪陳與對話刻畫羅敷。",
+        "長干行：以青梅竹馬至婚後別離的時間推移表現思念；此處僅參考以妾髮初覆額起首的作品，不認定出版社節選。"
+      ],
+      "components": [
+        {
+          "title": "陌上桑",
+          "author": "漢樂府古辭",
+          "url": "https://zh.wikisource.org/zh-hant/樂府詩集/028卷",
+          "notes": [
+            "由旁人反應、服飾鋪陳與對話刻畫羅敷。"
+          ]
+        },
+        {
+          "title": "長干行",
+          "author": "李白",
+          "url": "https://zh.wikisource.org/zh-hant/樂府詩集/072卷",
+          "notes": [
+            "以青梅竹馬至婚後別離的時間推移表現思念；此處僅參考以妾髮初覆額起首的作品，不認定出版社節選。"
+          ]
+        }
+      ],
+      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。"
+    },
+    {
+      "subject": "國文",
+      "title": "近體詩選（旅夜書懷、夜雨寄北、寄黃幾復）",
+      "author": "杜甫；李商隱；黃庭堅",
+      "url": "https://zh.wikisource.org/zh-hant/旅夜書懷",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "旅夜書懷：五言律詩；前半描寫孤舟與開闊江天，後半抒寫身世，沙鷗自比呈現漂泊。",
+        "夜雨寄北：七言絕句；以眼前秋雨與想像中日後團聚的情景交錯，分析時間轉換、重複語詞及思念。",
+        "寄黃幾復：以南北相隔、昔日相聚與長久別離對照表達友誼，辨析典故、意象與對仗。"
+      ],
+      "components": [
+        {
+          "title": "旅夜書懷",
+          "author": "杜甫",
+          "url": "https://zh.wikisource.org/zh-hant/旅夜書懷",
+          "notes": [
+            "五言律詩；前半描寫孤舟與開闊江天，後半抒寫身世，沙鷗自比呈現漂泊。"
+          ]
+        },
+        {
+          "title": "夜雨寄北",
+          "author": "李商隱",
+          "url": "https://zh.wikisource.org/zh-hant/夜雨寄北",
+          "notes": [
+            "七言絕句；以眼前秋雨與想像中日後團聚的情景交錯，分析時間轉換、重複語詞及思念。"
+          ]
+        },
+        {
+          "title": "寄黃幾復",
+          "author": "黃庭堅",
+          "url": "https://zh.wikisource.org/zh-hant/寄黃幾復",
+          "notes": [
+            "以南北相隔、昔日相聚與長久別離對照表達友誼，辨析典故、意象與對仗。"
           ]
         }
       ],
