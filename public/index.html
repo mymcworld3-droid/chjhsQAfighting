@@ -1043,19 +1043,6 @@ body.xianxia-theme main:has(#page-training.active-page),
             </div>
 
             <div id="quiz-container" class="hidden mt-4">
-                <section id="quiz-insight" class="qy-insight" aria-label="悟道" hidden>
-                    <div class="qy-insight-emblem" aria-hidden="true">
-                        <svg viewBox="0 0 48 48" focusable="false"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M24 3 45 24 24 45 3 24Z" fill="none" stroke="currentColor" stroke-opacity=".55"/><path class="qy-insight-symbol" d="M24 8C26 17 36 20 34 30 33 37 27 40 22 38 12 36 11 26 18 20 18 25 21 26 22 24 26 19 22 14 24 8Z" fill="currentColor"/><path d="M24 24Q31 31 24 35Q17 31 24 24Z" fill="#172b25"/></svg>
-                    </div>
-                    <div class="qy-insight-body">
-                        <div class="qy-insight-heading"><strong>悟道</strong><span data-insight-status role="status" aria-live="polite" aria-atomic="true"></span></div>
-                        <div class="qy-insight-track" role="progressbar" aria-label="悟道值" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
-                            <div class="qy-insight-seals" aria-hidden="true"></div>
-                            <div class="qy-insight-flames" aria-hidden="true"></div>
-                        </div>
-                    </div>
-                    <div class="qy-insight-value" aria-hidden="true"><b data-insight-value>0</b><small data-insight-unit>/ 10</small></div>
-                </section>
                 <aside id="quiz-correction-notice" class="quiz-correction-notice" aria-label="訂正練習" hidden>
                     <strong>訂正練習</strong><span>這是先前錯題的同觀念變式，請重新思考後作答。</span>
                 </aside>
@@ -1076,6 +1063,21 @@ body.xianxia-theme main:has(#page-training.active-page),
                         </div>
                         <div class="text-6xl text-cyan-500/10 absolute -top-2 -left-2"><i class="fa-solid fa-quote-left"></i></div>
                         <h3 class="text-lg font-bold leading-relaxed relative z-10 text-white" id="question-text" data-qy-stem>...</h3>
+                        <section id="quiz-insight" class="qy-insight" aria-label="悟道" hidden>
+                            <div class="qy-insight-label">
+                                <svg class="qy-insight-emblem" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                                    <path class="qy-insight-symbol" d="M24 8C26 17 36 20 34 30 33 37 27 40 22 38 12 36 11 26 18 20 18 25 21 26 22 24 26 19 22 14 24 8ZM24 24Q31 31 24 35Q17 31 24 24Z" fill="currentColor" fill-rule="evenodd"/>
+                                </svg>
+                                <span data-insight-status role="status" aria-live="polite" aria-atomic="true"></span>
+                            </div>
+                            <div class="qy-insight-meter">
+                                <div class="qy-insight-track" role="progressbar" aria-label="悟道值" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+                                    <div class="qy-insight-seals" aria-hidden="true"></div>
+                                    <div class="qy-insight-flames" aria-hidden="true"></div>
+                                </div>
+                                <div class="qy-insight-value" aria-hidden="true"><b data-insight-value>0</b><small data-insight-unit>/ 10</small></div>
+                            </div>
+                        </section>
                         </div>
                         <section id="quiz-whiteboard-panel" class="quiz-whiteboard-panel hidden" role="dialog" aria-modal="true" aria-label="計算白板">
                         <button type="button" class="quiz-whiteboard-backdrop" onclick="toggleQuizWhiteboard(false)" aria-label="關閉計算白板"></button>
@@ -1665,7 +1667,7 @@ body.xianxia-theme main:has(#page-training.active-page),
     <script src="cultivation/answer-conclusion.js"></script>
     <link rel="stylesheet" href="/styles/launch-celebration.css?v=20261211-festival-schedule-v1">
     <link rel="stylesheet" href="/styles/wardrobe-page.css?v=20261210-compact-wardrobe">
-    <link rel="stylesheet" href="/styles/quiz-insight.css?v=20261211-spirit-wisps-v2">
+    <link rel="stylesheet" href="/styles/quiz-insight.css?v=20261214-question-card">
     <script type="module">
       import { mountUnifiedTitleScreen } from './cultivation/title-screen/title-screen.js?v=20261212-existing-art-arrival-v2';
       if (!document.getElementById('qy-title-screen')) {

@@ -31,7 +31,9 @@ test('HUD only lives in shared quiz page, with lifecycle gates, no network calls
  assert.equal((html.match(/id="quiz-insight"/g)||[]).length,1);
  assert.ok(html.indexOf('id="page-quiz"')<html.indexOf('id="quiz-container"'));
  assert.ok(html.indexOf('id="quiz-container"')<html.indexOf('id="quiz-insight"'));
- assert.ok(html.indexOf('id="quiz-insight"')<html.indexOf('id="question-text"'));
+ const card=html.slice(html.indexOf('class="quiz-main-column"'),html.indexOf('id="quiz-whiteboard-panel"'));
+ assert.match(card,/id="question-text"[^>]*>[\s\S]*?<\/h3>\s*<section id="quiz-insight"/);
+ assert.match(card,/id="quiz-insight"[\s\S]*?class="qy-insight-meter"/);
  assert.doesNotMatch(html,/id="home-answer-bonus"/);
  assert.match(source,/xiuxian:stats-updated/);assert.match(source,/!container.classList.contains\('hidden'\)/);
  assert.match(source,/owner!==uid/);assert.doesNotMatch(source,/fetch\(|setInterval\(|updateDoc\(/);
