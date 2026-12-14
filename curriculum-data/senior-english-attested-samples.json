@@ -1,0 +1,430 @@
+{
+  "schema": 1,
+  "revision": "senior-english-attested-samples-v1",
+  "sourceType": "individually-attested-common-lexical-items",
+  "limitations": "人工選取少量常用字詞事實；不重製完整詞表、釋義、例句、影片或講義。來源課程對應不代表出版社已核定最新版本。originalPractice 是自編教學方向；grammar 是教師公開課程參考，不是官方句型表。",
+  "rows": [
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L1 Firsts in Life",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book1-1",
+      "sourceLesson": "Firsts in Life",
+      "words": [
+        "embarrassed",
+        "failure",
+        "recall",
+        "reflect",
+        "remind"
+      ],
+      "phrases": [
+        "in person",
+        "let down"
+      ],
+      "originalPractice": [
+        "remind + 人 + of/to；reflect on；embarrassed 與 embarrassing 的差異"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L2 Goodbye, John",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book1-2",
+      "sourceLesson": "Goodbye, John",
+      "words": [
+        "communicate",
+        "deny",
+        "ignore",
+        "relationship",
+        "respond"
+      ],
+      "phrases": [
+        "in case",
+        "turn to"
+      ],
+      "originalPractice": [
+        "respond to 與 respond that；deny + V-ing；communicate with"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L3 Do Animals Sleep like You and Me?",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book1-3",
+      "sourceLesson": "Do Animals Sleep like You and Me?",
+      "words": [
+        "avoid",
+        "awake",
+        "breathe",
+        "survive",
+        "variety"
+      ],
+      "phrases": [
+        "hold on to",
+        "up to"
+      ],
+      "originalPractice": [
+        "avoid + V-ing；breathe 與 breath；a variety of"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L4 Sniffing Out More Than Just Bones",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book1-4",
+      "sourceLesson": "Sniffing Out More Than Just Bones",
+      "words": [
+        "accomplish",
+        "detect",
+        "expose",
+        "predict",
+        "sensitive"
+      ],
+      "phrases": [
+        "carry out",
+        "come across"
+      ],
+      "originalPractice": [
+        "sensitive to；expose A to B；manage to 的延伸比較"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L5 The Life of a Plastic Bag",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book1-5",
+      "sourceLesson": "The Life of a Plastic Bag",
+      "words": [
+        "convenience",
+        "drift",
+        "recycling",
+        "substance",
+        "surround"
+      ],
+      "phrases": [
+        "end up",
+        "on one's own"
+      ],
+      "originalPractice": [
+        "end up + V-ing；surround A with B；convenience 與 convenient"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L6 Built for Freedom: The Statue of Liberty",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book1-6",
+      "sourceLesson": "Built for Freedom: The Statue of Liberty",
+      "words": [
+        "independence",
+        "landmark",
+        "monument",
+        "represent",
+        "slavery"
+      ],
+      "phrases": [
+        "even though",
+        "over time"
+      ],
+      "originalPractice": [
+        "represent 的及物用法；even though 引導讓步子句"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L7 From Trash to Triumph",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book1-7",
+      "sourceLesson": "From Trash to Triumph",
+      "words": [
+        "determination",
+        "instrument",
+        "invaluable",
+        "potential",
+        "pursue"
+      ],
+      "phrases": [
+        "look forward to",
+        "make a living"
+      ],
+      "originalPractice": [
+        "look forward to + 名詞或 V-ing；invaluable 與 valuable 的語意"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L9 Fighting for or against Graffiti",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book1-9",
+      "sourceLesson": "Fighting for or against Graffiti",
+      "words": [
+        "contrast",
+        "express",
+        "opinion",
+        "permission",
+        "pollution"
+      ],
+      "phrases": [],
+      "originalPractice": [
+        "contrast A with B；express an opinion；permission 為不可數名詞的常見用法"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L1 The Heart of a Champion",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book2-1",
+      "sourceLesson": "The Heart of Champion",
+      "words": [
+        "admiration",
+        "collapse",
+        "courage",
+        "dedication",
+        "injury"
+      ],
+      "phrases": [
+        "rise to one's feet",
+        "speed up"
+      ],
+      "originalPractice": [
+        "dedication to；admiration for；collapse 的不及物用法"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L2 My Mouth’s in Airplane Mode!",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book2-2",
+      "sourceLesson": "My Mouth's in Airplane Mode!",
+      "words": [
+        "accurately",
+        "affect",
+        "distinguish",
+        "distract",
+        "ingredient"
+      ],
+      "phrases": [
+        "be used to",
+        "regardless of"
+      ],
+      "originalPractice": [
+        "distinguish A from B；be used to + 名詞或 V-ing；affect 與 effect"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L4 Malala: Stronger Than Violence",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book2-4",
+      "sourceLesson": "Malala: Stronger Than Violence",
+      "words": [
+        "ensure",
+        "forbid",
+        "persuade",
+        "recover",
+        "threaten"
+      ],
+      "phrases": [
+        "call for",
+        "speak out"
+      ],
+      "originalPractice": [
+        "persuade 人 to V；forbid 人 to V；recover from"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L1 The Day I Broke the Rules",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book3-1",
+      "sourceLesson": "The Day I Broke the Rules",
+      "words": [
+        "confine",
+        "frail",
+        "hesitate",
+        "prompt",
+        "refuse"
+      ],
+      "phrases": [
+        "make a difference",
+        "turn down"
+      ],
+      "originalPractice": [
+        "hesitate to V；refuse to V；confine A to B"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L2 The Marshmallow Challenge: A Lesson in Keeping It Simple",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book3-2",
+      "sourceLesson": "The Marshmallow Challenge: A Lesson in Keeping It Simple",
+      "words": [
+        "capable",
+        "collaborate",
+        "feedback",
+        "innovative",
+        "stability"
+      ],
+      "phrases": [
+        "figure out",
+        "trial and error"
+      ],
+      "originalPractice": [
+        "capable of + V-ing；collaborate with；feedback 的不可數用法"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L4 Day of the Dead: A Joyous Celebration of Death",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book3-4",
+      "sourceLesson": "Day of The Dead - A Joyous Celebration of Death",
+      "words": [
+        "annual",
+        "anticipate",
+        "mourn",
+        "resemble",
+        "reunion"
+      ],
+      "phrases": [
+        "in advance",
+        "in honor of"
+      ],
+      "originalPractice": [
+        "resemble 直接接受詞；anticipate + V-ing；annual 與 annually"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L7 Bodies Speak Louder Than Words",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book3-7",
+      "sourceLesson": "Bodies Speak Louder Than Words",
+      "words": [
+        "circumstance",
+        "conscious",
+        "gesture",
+        "interact",
+        "interpret"
+      ],
+      "phrases": [
+        "account for",
+        "follow suit"
+      ],
+      "originalPractice": [
+        "conscious of；interact with；account for 的比例用法"
+      ],
+      "grammar": [
+        {
+          "topic": "名詞後的同位語 that 子句",
+          "sources": [
+            "https://staresto-create.github.io/JCEE-vocab-questions/sentence-patterns.html",
+            "https://sites.google.com/gish.tyc.edu.tw/daisys-english-world/%E9%AB%98%E4%BA%8C%E5%8F%A5%E5%9E%8B%E8%AC%9B%E7%BE%A9-%E6%99%AE%E9%AB%98%E9%BE%8D%E9%A8%B0%E7%89%88"
+          ],
+          "status": "teacher-reference-not-publisher-verified"
+        }
+      ]
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L2 Boat Schools: Making Waves in Education",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book4-2",
+      "sourceLesson": "Boat Schools: Making Waves in Education",
+      "words": [
+        "barrier",
+        "hygiene",
+        "install",
+        "promising",
+        "sufficient"
+      ],
+      "phrases": [
+        "at risk of",
+        "rise above"
+      ],
+      "originalPractice": [
+        "sufficient for；barrier to；at risk of + 名詞或 V-ing"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L3 Progress and Preservation: Striking a Balance",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book4-3",
+      "sourceLesson": "Progress and Preservation: Striking a Balance",
+      "words": [
+        "crucial",
+        "endanger",
+        "preservation",
+        "priceless",
+        "relieve"
+      ],
+      "phrases": [
+        "make way for",
+        "strike a balance"
+      ],
+      "originalPractice": [
+        "crucial to；relieve 壓力或疼痛；preserve 與 preservation"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L6 Dabbawalas: Door-to-Door Meal Delivery in Mumbai",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book4-6",
+      "sourceLesson": "Dabbawalas : Door-to-Door Meal Delivery in Mumbai",
+      "words": [
+        "accuracy",
+        "commute",
+        "efficiency",
+        "flawless",
+        "transaction"
+      ],
+      "phrases": [
+        "bring back",
+        "on time"
+      ],
+      "originalPractice": [
+        "commute to；accuracy 與 accurate；on time 與 in time"
+      ],
+      "grammar": []
+    }
+  ],
+  "excludedMatches": [
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L1 The Bet",
+      "source": "https://www.junyiacademy.org/topics/l-book4",
+      "reason": "來源為 The Lady or the Tiger?，不可混用"
+    },
+    {
+      "bookId": "longteng-108-english-3",
+      "unit": "L6 My Life in Your Hands",
+      "source": "https://www.junyiacademy.org/topics/l-book3",
+      "reason": "來源為 The Country of the Blind"
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L9 The Story behind Eponyms",
+      "source": "https://www.junyiacademy.org/topics/l-book2",
+      "reason": "來源為 Writing about an After-School Class or Activity"
+    }
+  ]
+}

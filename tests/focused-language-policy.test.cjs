@@ -77,3 +77,20 @@ test('expanded public original catalogue recognizes only explicit variants and e
  assert.equal(new Set(data.works.map(w=>w.subject+':'+(w.title||w.bookId+':'+w.unit))).size,data.works.length);
  for(const w of data.works){assert.match(w.url,/^https:\/\//);assert.equal(w.rights,'public-domain-original');assert.ok(w.notes.length);}
 });
+
+test('senior English partial lexical evidence matches exact book and title and selected facet',()=>{
+ const E=require('../focused-english-evidence.cjs'),data=require('../curriculum-data/senior-english-attested-samples.json');
+ const base={subject:'英文',level:'高中一年級',bookId:'longteng-108-english-1',unit:'L1 Firsts in Life',selected:['L1 主題字彙與搭配']};
+ const hit=E.lookup(base);assert.ok(hit.words.includes('recall'));assert.equal(hit.kind,'attested-partial-reference');
+ for(const change of [{level:'高中三年級'},{bookId:'hanlin-108-english-1'},{unit:'L1 Another Lesson'},{selected:['L1 文法與句型應用']},{subject:'國文'},{selected:[]}])assert.equal(E.lookup({...base,...change}),null);
+ const mismatch={...base,level:'高中二年級',bookId:'longteng-108-english-4',unit:'L1 The Bet'};assert.equal(E.lookup(mismatch),null);
+ const grammar={...base,level:'高中二年級',bookId:'longteng-108-english-3',unit:'L7 Bodies Speak Louder Than Words',selected:['L7 文法與句型應用']};
+ assert.ok(E.lookup(grammar).grammar.length);assert.equal(E.lookup(grammar).words,undefined);
+ const unit={unit:base.unit,details:base.selected,concepts:[]};
+ const desc=L.describe({...base,curriculum:{},topic:unit.unit,sub_topics:unit.details},{validateScope:()=>({bookId:base.bookId,edition:'龍騰版',units:[unit]})});
+ assert.ok(desc.englishEvidence);assert.match(L.instruction(desc,'lesson-outline'),/不是完整或最新版出版社詞表/);
+ assert.notEqual(L.supplyVersion(desc),L.supplyVersion({}));
+ assert.match(L.reviewInstruction(desc),/approved=false/);
+ assert.equal(new Set(data.rows.map(x=>x.bookId+':'+x.unit)).size,data.rows.length);
+ for(const row of data.rows){assert.ok(row.words.length<=6);assert.ok(row.phrases.length<=2);assert.match(row.source,/^https:\/\/www\.junyiacademy\.org\/topics\//);}
+});
