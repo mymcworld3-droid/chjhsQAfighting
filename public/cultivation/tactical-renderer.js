@@ -766,13 +766,72 @@ export class TacticalRenderer{
             if(hit)burst(at,b,sweep*.72,1.25);
           }
         }else if(scene.skill==='wind-thousand'){
-          const tip=mix(a,end,q);
-          if(!above){ribbon(a,tip,.46,energy*.55);if(hit)ribbon(a,end,.31,fade*.45);}
-          else{ribbon(a,tip,.27,energy);ribbon(a,tip,.09,energy*.88);
-            const tipU=attackAxis;poly([offset(tip,tipU,-1.48,-.12),offset(tip,tipU,-.28,-.24),tip,offset(tip,tipU,-.28,.24),offset(tip,tipU,-1.48,.12)],light,white,energy*.9);
-            stroke([offset(tip,tipU,-1.42,-.35),offset(tip,tipU,-1.42,.35)],gold,.055,energy);
-            flow(a,end,q,energy,.48,4);
-            if(hit){ellipse(end,.28+b*.65,.16+b*.36,white,fade*.72,.04);vortex(end,b,fade,1.3);burst(end,b,fade,1.2);}}
+          // Preserve the original far-line break's weight: a large blade,
+          // a bright straight wake held after contact, and real victim impacts.
+          const phase=(v,start,end)=>clamp((v-start)/(end-start));
+          const local=phase(t,seg.start,seg.end);
+          const contact=phase(seg.impact,seg.start,seg.end);
+          const travel=phase(local,Math.min(.08,contact*.5),Math.max(.001,contact));
+          const tip=mix(a,end,travel),u=attackAxis;
+          const beamAlpha=phase(local,.08,.25)*(1-phase(local,.72,.97));
+          const bladeAlpha=phase(local,.18,.33)*(1-phase(local,.86,1));
+          if(!above){
+            ribbon(a,tip,.56,beamAlpha*.60);
+            stroke([a,tip],light,.28,beamAlpha*.32);
+            stroke([a,tip],white,.055,beamAlpha*.72);
+            if(!hit)glow(a,.5,Math.sin(Math.PI*q)*.38);
+          }else{
+            if(beamAlpha>0){
+              stroke([a,tip],deep,.36,beamAlpha*.64);
+              stroke([a,tip],light,.19,beamAlpha*.92);
+              stroke([a,tip],white,.065,beamAlpha);
+              ribbon(a,tip,.23,beamAlpha*.65);
+              flow(a,end,travel,beamAlpha*.64,.35,3);
+            }
+            if(bladeAlpha>0){
+              c.shadowColor=light;c.shadowBlur=compact?0:s*.27;
+              const heel=offset(tip,u,-2.42,0);
+              poly([offset(heel,u,0,-.27),offset(tip,u,-.43,-.28),offset(tip,u,.25,0),
+                offset(tip,u,-.43,.28),offset(heel,u,0,.27)],deep,white,bladeAlpha*.96);
+              poly([offset(heel,u,.06,-.13),offset(tip,u,-.32,-.12),offset(tip,u,.22,0),
+                offset(tip,u,-.32,.12),offset(heel,u,.06,.13)],light,white,bladeAlpha*.90);
+              stroke([offset(heel,u,-.10,0),offset(tip,u,.20,0)],white,.055,bladeAlpha);
+              stroke([offset(heel,u,0,-.48),offset(heel,u,0,.48)],gold,.085,bladeAlpha*.92);
+              stroke([offset(heel,u,-.42,0),heel],light,.12,bladeAlpha*.82);
+              c.shadowBlur=0;
+            }
+            // A hit flash belongs to actual damage recipients, not the ray end.
+            // Sample their committed push path with the legacy cubic easing.
+            if(hit){
+              const impactAge=local-contact,flash=1-phase(impactAge,0,.26);
+              const seen=new Set();
+              for(const h of seg.hits||[]){
+                if(h.uid===scene.actor||!(h.damage>0)||seen.has(h.uid))continue;
+                seen.add(h.uid);
+                const route=(seg.moves||[]).find(m=>m.uid===h.uid)?.path;
+                const victim=point(h.cell)?h.cell:scene.before?.find(z=>z.uid===h.uid);
+                const startHit=route?.[0]||victim;
+                if(!point(startHit))continue;
+                let at=center(startHit);
+                if(route?.length>1&&route.every(point)){
+                  const distance=(1-(1-b)**3)*(route.length-1);
+                  const index=Math.min(route.length-2,Math.floor(distance));
+                  at=mix(center(route[index]),center(route[index+1]),distance-index);
+                  ribbon(center(startHit),at,.18,flash*.82);
+                }
+                const f=1-flash;
+                if(flash>0){
+                  glow(at,.67+f*.4,flash*.90);
+                  ellipse(at,.24+f*.68,.24+f*.68,white,flash,.065);
+                  ellipse(at,.14+f*.42,.14+f*.42,light,flash*.85,.04);
+                  burst(at,f,flash,1.10);
+                  if(!compact)shards(at,u,f,flash*.75,10);
+                }
+              }
+              const residual=(1-b)*.52;
+              ellipse(end,.22+b*.65,.16+b*.36,light,residual,.035);
+            }
+          }
         }else if(scene.skill==='rock-fist'){
           const head=mix(a,end,q);
           if(!above){ribbon(a,head,.28,energy*.42);}

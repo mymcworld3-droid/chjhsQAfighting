@@ -674,3 +674,28 @@ test('founder sword pressure and afterglow extend beyond the damage lane without
     assert.equal(c.calls.filter(a=>a[0]==='save').length,c.calls.filter(a=>a[0]==='restore').length);
   }
 });
+
+test('Qingyun far-line break holds the blade and follows the committed victim push',()=>{
+  const before=fixture('wind-thousand');
+  const after=R.apply(before,'hero',{type:'manual',skillId:'wind-thousand',x:5,y:4},now);
+  const cast=A.plan(before,after,'hero').find(s=>s.kind==='cast'&&s.skill==='wind-thousand');
+  assert(cast);assert.equal(A.strikeTime(cast,0),.45);
+  const hit=cast.numbers.find(n=>n.uid!=='hero'&&n.damage>0);
+  const route=cast.moves.find(m=>m.uid===hit.uid).path;
+  assert(route.length>1);
+  const view={cell:48,ox:0,oy:0,width:12,height:9},snapshot=JSON.stringify(cast);
+  const paint=p=>{
+    const c=context(),renderer=Object.create(TacticalRenderer.prototype);
+    Object.assign(renderer,{ctx:c,reducedMotion:{matches:false}});
+    assert(renderer.drawQingyunTheme(cast,p,true,'sword',view));
+    return c.calls;
+  };
+  const flashCenters=p=>paint(p).filter(a=>a[0]==='createRadialGradient').map(a=>a.slice(1,3));
+  assert.deepEqual(flashCenters(.40),[],'no victim flash before contact');
+  assert(flashCenters(.45).some(([x,y])=>x===(route[0].x+.5)*48&&y===(route[0].y+.5)*48));
+  assert(flashCenters(.56).some(([x])=>x>(route[0].x+.5)*48),'flash follows the pushed victim');
+  assert(paint(.90).some(a=>a[0]==='stroke'),'afterglow is held');
+  assert(paint(.98).some(a=>a[0]==='fill'),'greatsword fades near the end');
+  assert(!paint(1).some(a=>a[0]==='stroke'||a[0]==='fill'),'no residual after completion');
+  assert.equal(JSON.stringify(cast),snapshot);
+});
