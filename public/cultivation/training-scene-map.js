@@ -436,7 +436,7 @@ function ensure() {
   bar = document.createElement('div');
   bar.className = 'training-scene-detailbar';
   bar.hidden = true;
-  bar.innerHTML = '<button type="button" class="training-scene-back" aria-label="返回修煉場景"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>修煉</span></button><strong></strong>';
+  bar.innerHTML = '<button type="button" class="training-scene-back" data-sect-back-source="local" aria-label="返回修煉場景"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>修煉</span></button><strong></strong>';
   bar.querySelector('button').addEventListener('click', () => showMap({ focus: true }));
   page.prepend(map, bar);
   resizeObserver = new ResizeObserver(scheduleFit);

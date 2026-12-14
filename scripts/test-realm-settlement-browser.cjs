@@ -1,7 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webkit}=require('playwright');
 (async()=>{
- const engine=process.env.REALM_BROWSER==='webkit'?webkit:chromium,browser=await engine.launch({headless:true});
+ const engine=process.env.REALM_BROWSER==='webkit'?webkit:chromium;
+ const executablePath=engine===chromium?process.env.TACTICAL_CHROMIUM:undefined;
+ const browser=await engine.launch({headless:true,executablePath});
  try{
   const page=await browser.newPage();
   const css=fs.readFileSync('public/styles/daily-meditation-rewards.css','utf8');
@@ -10,12 +12,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webki
   const quest=fs.readFileSync('public/cultivation/quest-system.js','utf8');
   const safe=quest.slice(quest.indexOf('  function safeReminderContext('),quest.indexOf('  function peekGuidanceReminder('));
   assert.ok(safe.includes('data-realm-confirmed-settlement'));
-  await page.setContent('<style>'+css+'</style><main id="result" style="width:min(300px,100%);padding:4px;box-sizing:border-box"><h2>已確認結算</h2><p>獲得修為</p></main>');
+  await page.setContent('<style>'+css+'</style><main id="result" style="width:min(300px,100%);padding:4px;box-sizing:border-box"><h2>已確認結算</h2><div data-trial-realm-guidance></div><p>獲得修為</p></main>');
   await page.addScriptTag({content:ledger});await page.addScriptTag({content:presentation});
   await page.addScriptTag({content:safe+'\nwindow.isRealmGuidanceSettlementSafe=safeReminderContext;'});
   await page.evaluate(()=>{
    window.owner='a';window.getRealmUserUid=()=>owner;window.telemetry=[];window.trackRealmReminderAnalytics=async(uid,event,action)=>{window.telemetry.push({uid,event,action});return true;};window.L=QARealmGuidance.ledger();
-   window.state={kind:'capped',currentId:'qi',targetId:'foundation',targetRealm:'築基',full:true,missingTasks:[{id:'weapon',metric:'weaponUpgrade'}]};
+   window.state={kind:'capped',currentId:'qi',targetId:'foundation',targetRealm:'築基',full:true,missingTasks:[{id:'weapon',metric:'weaponUpgrade',title:'初煉靈兵'}]};
    window.getRealmPromotionGuidance=()=>state;
    window.peekRealmGuidanceReminder=(safe,host)=>L.peek(owner,state,safe&&isRealmGuidanceSettlementSafe(host));
    window.acknowledgeRealmGuidanceReminder=(id,safe,host)=>L.acknowledge(owner,state,id,safe&&isRealmGuidanceSettlementSafe(host));
@@ -34,12 +36,29 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webki
   await page.waitForFunction(()=>L.peek(owner,state,true)===null);
   await page.waitForFunction(()=>telemetry.some(e=>e.action==='exposure'));
   assert.match(await page.locator('.mr-realm-guidance').innerText(),/修為已滿溢/);
+  assert.match(await page.locator('[data-trial-realm-guidance] .mr-realm-guidance').innerText(),/尚缺 初煉靈兵/);
   for(const viewport of [{width:320,height:568},{width:390,height:844},{width:667,height:375},{width:1440,height:900}]){
    await page.setViewportSize(viewport);assert.ok(await page.locator('#result').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   }
-  await page.locator('.mr-realm-guidance button').click();assert.equal(await page.evaluate(()=>window.navigations),1);
+  await page.evaluate(()=>{
+    const host=document.getElementById('result');host.setAttribute('data-realm-confirmed-settlement','');host.classList.add('tc-dialog');
+    document.body.classList.add('xianxia-theme','ui-cleanup');
+    const battle=document.createElement('div');battle.id='tactical-combat';document.body.append(battle);battle.append(host);
+    const competing=document.createElement('style');competing.textContent='#tactical-combat .tc-dialog button{background:#1b1812!important;color:#34291a!important}';document.head.append(competing);
+  });
+  const cappedButton=page.getByRole('button',{name:'查看仙道任務'});
+  const cappedStyle=await cappedButton.evaluate(button=>{
+    const css=getComputedStyle(button);return {bg:css.backgroundColor,fg:css.color};
+  });
+  assert.deepEqual(cappedStyle,{bg:'rgb(236, 200, 120)',fg:'rgb(45, 32, 18)'});
+  await cappedButton.click();assert.equal(await page.evaluate(()=>window.navigations),1);
   await page.waitForFunction(()=>telemetry.some(e=>e.action==='click'));
   assert.deepEqual(await page.evaluate(()=>telemetry.map(e=>[e.uid,e.event.target,e.action])),[['a','foundation','exposure'],['a','foundation','click']]);
+  await page.evaluate(()=>{
+    const host=document.getElementById('result');document.body.append(host);
+    host.removeAttribute('data-realm-confirmed-settlement');host.classList.remove('tc-dialog');
+    document.getElementById('tactical-combat').remove();
+  });
   await page.evaluate(()=>{QARewardPresentation.detachGuidance();mountReceipt();});
   await page.waitForTimeout(100);assert.equal(await page.locator('.mr-realm-guidance').count(),0,'same gate does not repeat');
   await page.evaluate(()=>{const old=state;state={...state,kind:'ready',missingTasks:[],ready:true};L.update(owner,old,state);window.dispatchEvent(new Event('xiuxian:realm-guidance-updated'));});
@@ -51,7 +70,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium,webki
     const host=document.getElementById('result');host.setAttribute('data-realm-confirmed-settlement','');host.classList.add('tc-dialog');
     document.body.classList.add('xianxia-theme','ui-cleanup');
     const next=document.createElement('button');next.setAttribute('data-next-stage','');next.textContent='前往第 5 關';host.append(next);
-    const competing=document.createElement('style');competing.textContent='#tactical-combat button{background:#1b1812!important;color:#34291a!important}';document.head.append(competing);
   });
   // A confirmed settlement must signal the state/receipt transition; a live battle must never consume a reminder.
   await page.evaluate(()=>window.dispatchEvent(new Event('xiuxian:realm-guidance-updated')));

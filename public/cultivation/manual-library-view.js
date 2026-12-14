@@ -13,14 +13,15 @@ export function filterOwnedManuals(state, filter='all') {
     ?owned.filter(book=>book.school===filter):owned;
 }
 
-export function renderManualCollectionHeader(state, filter, {esc}) {
+export function renderManualCollectionHeader(state, filter) {
   const owned=filterOwnedManuals(state);
+  const weaponMode=Array.isArray(state?.weaponIds);
   const options=[
-    {id:'all',title:Array.isArray(state?.weaponIds)?'全部武器':'全部功法',count:owned.length},
-    {id:'sword',title:'劍修',count:owned.filter(book=>book.school==='sword').length},
-    {id:'body',title:'體修',count:owned.filter(book=>book.school==='body').length}
+    {id:'all',title:weaponMode?'全部武器':'全部功法',count:owned.length},
+    ...['sword','body','bow']
+      .filter(id=>id!=='bow'||owned.some(book=>book.school===id)||globalThis.QAManuals?.RELEASE_BOW_WEAPONS)
+      .map(id=>({id,title:globalThis.QAWeaponPresentation.typeLabel(id),count:owned.filter(book=>book.school===id).length}))
   ];
-  if(owned.some(book=>book.school==='bow')||globalThis.QAManuals?.RELEASE_BOW_WEAPONS)options.push({id:'bow',title:'弓修',count:owned.filter(book=>book.school==='bow').length});
   const tabs=options.map(item=>{
     const selected=item.id===filter;
     return `<button type="button" class="manual-library-filter ${selected?'is-selected':''}"
@@ -30,20 +31,19 @@ export function renderManualCollectionHeader(state, filter, {esc}) {
   }).join('');
   return `<div class="manual-library-heading">
     <div class="manual-library-heading-copy">
-      <span class="manual-library-kicker">問道 · ${Array.isArray(state?.weaponIds)?'兵器閣':'藏經閣'}</span>
       <h3>${Array.isArray(state?.weaponIds)?'武器收藏':'功法收藏'} <span class="manual-library-owned-count">${owned.length} ${Array.isArray(state?.weaponIds)?'件':'本'}</span></h3>
       <p>${Array.isArray(state?.weaponIds)?'點選武器進入修煉頁面；裝備可在下方調整。':'點選功法進入修煉與強化頁面。'}</p>
     </div>
     <button type="button" class="manual-refresh" data-manual-refresh title="同步武器資料"
       aria-label="更新武器資料"><i class="fa-solid fa-rotate" aria-hidden="true"></i> 更新</button>
-    <div class="manual-library-filters" role="group" aria-label="篩選已獲得武器">${tabs}</div>
+    ${owned.length?`<div class="manual-library-filters" role="group" aria-label="依武器類型篩選收藏">${tabs}</div>`:''}
   </div>`;
 }
 
 export function renderManualCollectionSummary(book,focusId,equipped,{esc,bookArt,label,totalExpForLevel}) {
   if(book.weaponType){
     const selected=book.id===focusId;
-    const school=({sword:'劍修',body:'體修',bow:'弓修'})[book.school]||label(book.school);
+    const typeLabel=globalThis.QAWeaponPresentation.typeLabel(book.weaponType||book.school);
     const worn=Array.isArray(equipped)&&equipped.includes(book.id);
     const tier=({'煉氣':'qi','築基':'foundation','金丹':'golden','元嬰':'nascent','化神':'ascended','合體':'union','渡劫':'tribulation'})[book.tierRealm]||'unknown';
     const mastery=globalThis.QAWeaponPresentation.mastery(book);
@@ -51,7 +51,7 @@ export function renderManualCollectionSummary(book,focusId,equipped,{esc,bookArt
     const progressMarkup=progress===null?'':`<span class="manual-armory-exp" aria-hidden="true" style="--armory-progress:${progress.toFixed(2)}%"></span>`;
     return `<button type="button" class="manual-book-top manual-library-choice manual-native-card" data-feature-book="${esc(book.id)}" data-ritual-weapon="${esc(book.id)}" data-armory-tier="${tier}" data-armory-equipped="${worn}" data-manual-focus-hero="true" aria-controls="manual-training-screen" aria-pressed="${selected}">
       <span class="manual-native-card-art">${globalThis.QAWeaponPresentation.artMarkup(book,{className:'manual-library-cover'})}<span class="manual-armory-sheen" aria-hidden="true"></span>${worn?'<span class="manual-armory-worn"><i class="fa-solid fa-check" aria-hidden="true"></i> 已裝備</span>':''}</span>
-      <strong>${globalThis.QAWeaponPresentation.refinementStars(book)}${esc(book.name)}</strong><span class="manual-native-school" data-weapon-realm="${esc(book.tierRealm||'')}">${esc(school)} · ${globalThis.QAWeaponPresentation.realmMarkup(book.tierRealm)}</span><span class="manual-native-level"${progress===null?'':` title="${Number(book.level)>=20?'熟練度已滿':esc(exp+' / '+target+' EXP')}"`}>${globalThis.QAWeaponPresentation.levelText(book)}/20${progressMarkup}</span>
+      <strong>${globalThis.QAWeaponPresentation.refinementStars(book)}${esc(book.name)}</strong><span class="manual-native-school" data-weapon-realm="${esc(book.tierRealm||'')}">${esc(typeLabel)} · ${globalThis.QAWeaponPresentation.realmMarkup(book.tierRealm)}</span><span class="manual-native-level"${progress===null?'':` title="${Number(book.level)>=20?'熟練度已滿':esc(exp+' / '+target+' EXP')}"`}>${globalThis.QAWeaponPresentation.levelText(book)}/20${progressMarkup}</span>
     </button>`;
   }
   const visual=manualVisualState(book);

@@ -13,7 +13,7 @@ test('the question-error button keeps its player-facing name', () => {
 });
 
 test('report modal shows status and stays accessible above story/tutorial overlays', () => {
-  assert.match(html, /id="report-modal" class="hidden fixed inset-0 z-\[17000\]/);
+  assert.match(html, /id="report-modal" role="dialog" aria-modal="true" aria-label="回報題目錯誤" class="hidden fixed inset-0 z-\[17000\]/);
   assert.match(html, /id="report-input-status" role="status" aria-live="polite"/);
   assert.match(html, /id="report-loading-status"[^>]*role="status" aria-live="polite"/);
   assert.match(legacy, /if \(reportCloseTimer\) \{ clearTimeout\(reportCloseTimer\); reportCloseTimer = null; \}/);

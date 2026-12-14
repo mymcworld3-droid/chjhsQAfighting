@@ -661,11 +661,6 @@ async function perform(action, value) {
     $(WARDROBE).querySelector('[data-launch="wardrobe-tab"][aria-pressed="true"]')?.focus({preventScroll:true});
     return;
   }
-  if(action==='wardrobe-store'){
-    show('page-store');
-    if(currentId()==='page-store')void window.loadStoreItems?.();
-    return;
-  }
   if(action==='wardrobe-home'){show('page-home');return;}
   if (action==='preview-phase') { if (preview?.view.phase!==value) await openPreview(value); return; }
   if (action==='preview-close'||(action==='home'&&preview)) { const exit=preview?.origin||'page-home';preview=null;clearTimeout(guardianTimer);guardianStrike=null;show(exit);return; }
@@ -891,8 +886,7 @@ function wardrobeHeader(){
   return `<header class="qy-wardrobe-heading qy-page-heading">
     <h2 id="qy-wardrobe-title">幻化</h2>
     <div class="qy-wardrobe-actions">
-    <button type="button" data-launch="wardrobe-home" class="qy-wardrobe-back" aria-label="返回宗門"><i class="fa-solid fa-angle-left" aria-hidden="true"></i><span>返回</span></button>
-    <button type="button" data-launch="wardrobe-store" class="qy-wardrobe-shop"><i class="fa-solid fa-store" aria-hidden="true"></i><span>雲間坊市</span></button>
+    <button type="button" data-launch="wardrobe-home" class="qy-wardrobe-back" data-sect-back-source="route" aria-label="返回宗門"><i class="fa-solid fa-angle-left" aria-hidden="true"></i><span>返回</span></button>
     </div>
     </header>`;
 }

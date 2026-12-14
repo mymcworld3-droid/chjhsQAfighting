@@ -8,7 +8,7 @@ const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const source = read('public/cultivation/title-screen/title-screen.js');
 const css = read('public/styles/title-screen.css');
 
-function harness({ reduce = false, slow = false } = {}) {
+function harness({ reduce = false, slow = false, onGuest } = {}) {
   let now = 0, serial = 0, active, enters = 0, logins = 0, removed = false;
   const timers = new Map(), media = { matches: reduce, addEventListener() {} };
   function node() {
@@ -55,11 +55,42 @@ function harness({ reduce = false, slow = false } = {}) {
     titleArt:{sword:'sword.webp',wordmark:'wordmark.svg',layers:[],frontMist:['mist-front','mist.webp']}};
   vm.runInNewContext(source.replace(/^import .*;\n/m,'').replaceAll('export function ','function ').replaceAll('export const ','const ')+
     '\nthis.mount=mountTitleScreen;this.duration=TITLE_INTRO_DURATION;',context);
-  const api=context.mount({pending:true,onEnter:()=>enters++,onLogin:async()=>{logins++;return null;}});
+  const api=context.mount({pending:true,onEnter:()=>enters++,onGuest,onLogin:async()=>{logins++;return null;}});
   return {api,screen,action,menu,enter,login,guest,status,art,document,media,advance,
     get enters(){return enters;},get logins(){return logins;},get removed(){return removed;},get active(){return active;},
     get duration(){return context.duration;}};
 }
+test('an explicit guest click enters only after anonymous auth is observed',async()=>{
+  const user={uid:'guest',isAnonymous:true};
+  const h=harness({reduce:true,onGuest:async()=>({user})});
+  h.api.setAuthState(null);
+  h.guest.emit('click');
+  await new Promise(setImmediate);
+  assert.equal(h.enters,0);
+  h.api.setAuthState(user);
+  assert.equal(h.enter.hidden,true);
+  assert.match(h.status.textContent,/正在進入宗門/);
+  h.advance(0);
+  assert.equal(h.enters,1);
+
+  const returning=harness({reduce:true});
+  returning.api.setAuthState(user);
+  returning.advance(0);
+  assert.equal(returning.enters,0);
+  assert.equal(returning.enter.hidden,false);
+});
+test('a failed guest request restores the controls without granting entry',async()=>{
+  const h=harness({reduce:true,onGuest:async()=>{throw Error('offline');}});
+  h.api.setAuthState(null);
+  h.guest.emit('click');
+  await new Promise(setImmediate);
+  assert.equal(h.guest.disabled,false);
+  assert.match(h.status.textContent,/請再試一次/);
+  h.api.setAuthState({uid:'guest',isAnonymous:true});
+  h.advance(0);
+  assert.equal(h.enters,0);
+  assert.equal(h.enter.hidden,false);
+});
 test('first paint is locked, layers reveal in order, auth does not restart the scene',()=>{
   const h=harness();
   assert.equal(h.screen.dataset.titleIntro,'preparing');

@@ -3,11 +3,11 @@ import './daily-meditation-rewards.js';
 import './bow-weapon-catalog.js';
 import './manual-rules.js?v=20261125-native-main-cultivation-v1';
 import {bookArt,skillArt} from './manual-art.js';
-import {renderManualHero} from './manual-hero-view.js?v=20261210-appearance-picker';
+import {renderManualHero} from './manual-hero-view.js?v=20261212-weapon-training';
 import {nextManualExpedition,renderManualExpedition} from './manual-expedition-guide.js';
-import {renderManualLoadout,selectSkillForSlot} from './manual-loadout-view.js?v=20261130-moonlit-armory-v2';
+import {renderManualLoadout,selectSkillForSlot} from './manual-loadout-view.js?v=20261212-weapon-training';
 import './contextual-asset-preloader.js';
-import {filterOwnedManuals,renderManualCollectionHeader,renderManualCollectionSummary} from './manual-library-view.js?v=20261126-realm-plaque';
+import {filterOwnedManuals,renderManualCollectionHeader,renderManualCollectionSummary} from './manual-library-view.js?v=20261212-weapon-training';
 import {detectManualCelebration,renderManualCelebration} from './manual-celebration.js';
 import {battleGrowthAlreadyShown} from './tactical-manual-xp-feedback.js';
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
@@ -35,18 +35,18 @@ function ensure(){
   if(root?.parentElement!==page){
     root=document.createElement('div');
     root.id='manual-training-root';root.className='manual-training';
-    root.innerHTML='<div class="manual-loading">正在開啟兵器閣…</div>';
+    root.innerHTML='<div class="manual-loading">正在開啟修煉…</div>';
     page.append(root);
   }
   if(!document.getElementById('manual-training-style')){
     const link=document.createElement('link');link.rel='stylesheet';
-    link.id='manual-training-style';link.href='/styles/manual-training.css?v=20261116-loadout-presets';
+    link.id='manual-training-style';link.href='/styles/manual-training.css?v=20261212-weapon-training';
     document.head.append(link);
   }
   if(!document.getElementById('manual-training-hero-style')){
     const link=document.createElement('link');link.rel='stylesheet';
     link.id='manual-training-hero-style';
-    link.href='/styles/manual-training-hero.css?v=20261118-merged-mastery-v1';
+    link.href='/styles/manual-training-hero.css?v=20261212-weapon-training';
     document.head.append(link);
   }
   if(!document.getElementById('manual-training-loadout-style')){
@@ -130,7 +130,7 @@ function featuredHeroMarkup(){
       Math.max(1,Number(window.getCurrentUserData?.()?.stats?.attack)||200);
   const equipped=current?.loadouts?.[selectedLoadout]?.skillIds||[];
   const view=renderManualHero(current,featuredBookId,{
-    esc,bookArt,skillArt,label,totalExpForLevel:Catalog.totalExpForLevel,
+    esc,bookArt,skillArt,totalExpForLevel:Catalog.totalExpForLevel,
     selectedSkillId,descriptionWithDamage:Catalog.descriptionWithDamage,
     moveIdOf:id=>Catalog.BY_SKILL[id]?.moveId,equipped,attack,
     skinMarkup:book=>trainingDialogOpen?(window.QALaunchCelebration?.skinControl(book)||''):''
@@ -185,12 +185,24 @@ async function explainWeaponUpgrade(bookId){
   const confirmed=window.QADialogs?.confirmAction?await window.QADialogs.confirmAction(message,{title:'武器升級方式',confirmLabel:'了解',isCurrent:()=>getMainUser()?.uid===uid&&visible()&&trainingDialogOpen&&featuredBookId===bookId}):typeof window.openConfirm==='function'?await window.openConfirm(message):window.confirm(message);
   if(confirmed&&getMainUser()?.uid===uid&&trainingDialogOpen&&featuredBookId===bookId) tutorialManualEvent('upgrade-explained',{acknowledged:true,weaponId:bookId});
 }
+async function openTrialFromTraining(){
+  const start=window.openTacticalCombat||window.startQuizFlow;
+  if(typeof start!=='function'){
+    paint('戰場尚未準備完成，請從宗門的「問道試煉」入口進入。');
+    return;
+  }
+  try{await start('pve');}
+  catch(error){if(visible())paint(error?.message||'無法進入問道試煉，請稍後重試。');}
+}
 function markup(){
   if(!current)return '<div class="manual-loading">正在讀取武器…</div><div class="manual-toast" data-manual-status role="status" aria-live="polite"></div>';
   const hero=featuredHeroMarkup();
-  const expedition=renderManualExpedition(nextManualExpedition(current,featuredBookId,Catalog),{esc,bookArt});
   const owned=current.library?.some(book=>book.owned);
-  const training=owned?`<section id="manual-training-screen" class="manual-training-screen" data-manual-training-screen aria-labelledby="manual-training-screen-title" ${trainingDialogOpen?'':'hidden'}>
+  const title='<h2 class="manual-armory-title">修煉</h2>';
+  const status='<div class="manual-toast" data-manual-status role="status" aria-live="polite"></div>';
+  if(!owned)return title+hero+status;
+  const expedition=renderManualExpedition(nextManualExpedition(current,featuredBookId,Catalog),{esc,bookArt});
+  const training=`<section id="manual-training-screen" class="manual-training-screen" data-manual-training-screen aria-labelledby="manual-training-screen-title" ${trainingDialogOpen?'':'hidden'}>
     <header class="manual-training-screen-header">
       <button type="button" data-manual-close-training data-qy-nav-action="back" aria-label="返回武器收藏"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> 返回</button>
       <h2 id="manual-training-screen-title">${esc(current.library.find(book=>book.id===featuredBookId)?.name||'武器')} · 武器修煉</h2>
@@ -198,7 +210,7 @@ function markup(){
     </header>
     <div class="manual-training-screen-body">${hero}
        ${expedition}
-      </div><div class="manual-toast" data-manual-dialog-status role="status" aria-live="polite"></div></section>`:hero;
+      </div><div class="manual-toast" data-manual-dialog-status role="status" aria-live="polite"></div></section>`;
   const cards=filterOwnedManuals(current,libraryFilter).map(book=>
     `<article class="manual-book ${book.school==='sword'?'is-sword':'is-body'} ${book.id===featuredBookId?'is-featured':''}"
        data-manual-book="${esc(book.id)}">
@@ -208,13 +220,13 @@ function markup(){
     </article>`
   ).join('');
   return `
-    <h2 class="manual-armory-title">修煉</h2>
+    ${title}
     <section class="manual-library" aria-label="武器收藏">
-      ${renderManualCollectionHeader(current,libraryFilter,{esc})}
-      <div class="manual-book-grid" role="region" aria-label="武器收藏，可左右滑動" tabindex="0">${cards||'<p class="manual-empty">尚無此流派已取得的武器，請切換篩選查看。</p>'}</div>
+      ${renderManualCollectionHeader(current,libraryFilter)}
+      <div class="manual-book-grid" role="region" aria-label="武器收藏，可左右滑動" tabindex="0">${cards||'<p class="manual-empty">尚未收藏這類武器。</p>'}</div>
     </section>
     ${training}
-    <div class="manual-toast" data-manual-status role="status" aria-live="polite"></div>
+    ${status}
     ${renderManualLoadout(current,selectedLoadout,pickerSlot,{
       esc,bookArt,skillArt,moveIdOf:id=>Catalog.BY_SKILL[id]?.moveId
     })}
@@ -481,13 +493,12 @@ async function mutate(url,body){
     const next=await request(url,body);
     if(getMainUser()?.uid!==uid)return;
     reward=detectManualCelebration(before,next,{
-      kind:url.endsWith('/school')?'school':upgrading?'upgrade':'loadout',
+      kind:upgrading?'upgrade':'loadout',
       bookId:body?.bookId,skillId:body?.skillId
     });
     weaponServerState=next;
     current=withPendingWeaponChoices(next);loadedFor=uid;lastFetch=Date.now();successful=true;
     if(Object.hasOwn(body||{},'weaponId'))blockedDungeonEquip=null;
-    if(url.endsWith('/school')){featuredBookId='';selectedSkillId=null;pickerSlot=null;}
     if(url.endsWith('/loadout')&&Array.isArray(body?.skillIds))pickerSlot=null;
     window.setCurrentTacticalManualState?.(next,uid);
     if(upgrading){
@@ -505,8 +516,7 @@ async function mutate(url,body){
         skill?`「${skill.name}」已升至 Lv. ${skill.level}。`:
         `已升級《${target?.name||'武器'}》。`;
     }else{
-      message=url.endsWith('/school')?'武器流派已切換。':
-        Object.hasOwn(body||{},'weaponId')?'武器裝備已儲存。':'武器配置已儲存。';
+      message=Object.hasOwn(body||{},'weaponId')?'武器裝備已儲存。':'武器配置已儲存。';
       window.dispatchEvent(new CustomEvent('xiuxian:manual-loadout-updated',{detail:{equipped:next.equipped}}));
       if(url.endsWith('/loadout')&&Array.isArray(body?.skillIds)&&body.skillIds.length&&
         selectedLoadout===next.activeLoadout&&body.skillIds.every(id=>next.equipped.includes(id)))
@@ -567,7 +577,7 @@ function ensureNav(){
   delete nav.dataset.foundationTraining;
   nav.hidden=false;nav.disabled=false;
   nav.classList.remove('hidden','is-locked');
-  nav.setAttribute('aria-label','武器修煉');
+  nav.setAttribute('aria-label','修煉');
   document.body.classList.add('cultivation-training-unlocked');
 }
 function boot(){
@@ -607,21 +617,16 @@ function boot(){
       }).catch(error=>{if(getMainUser()?.uid===uid)paint(error.message);});
       return;
     }
+    if(button.hasAttribute('data-manual-start-trial')){
+      void openTrialFromTraining();
+      return;
+    }
     if(button.dataset.manualExpeditionAction){
       const guide=nextManualExpedition(current,featuredBookId,Catalog);
       if(!guide||guide.bookId!==button.dataset.manualExpeditionId)return;
       if(guide.action==='battle'){
         closeTrainingDialog({restoreFocus:false});
-        const start=window.openTacticalCombat||window.startQuizFlow;
-        if(typeof start!=='function'){
-          paint('戰場尚未準備完成，請從宗門的「問道試煉」入口進入。');
-          return;
-        }
-        try{
-          Promise.resolve(start('pve')).catch(error=>{
-            if(visible())paint(error?.message||'無法進入問道試煉，請稍後重試。');
-          });
-        }catch(error){paint(error?.message||'無法進入問道試煉，請稍後重試。');}
+        void openTrialFromTraining();
       }else if(guide.action==='loadout'){
         closeTrainingDialog({restoreFocus:false});
         selectedLoadout=guide.activeLoadout;
@@ -769,7 +774,6 @@ function boot(){
       void mutate('/api/tactical/manuals/loadout',{index:slot,apply:true});return;
     }
     if(button.hasAttribute('data-manual-refresh')){void load({force:true});return;}
-    if(button.dataset.manualSchool){void mutate('/api/tactical/manuals/school',{school:button.dataset.manualSchool});return;}
     if(button.dataset.manualUpgradeHelp){void explainWeaponUpgrade(button.dataset.manualUpgradeHelp);return;}
     if(button.dataset.manualUpgrade){
       const book=current?.library.find(item=>item.id===button.dataset.manualUpgrade);

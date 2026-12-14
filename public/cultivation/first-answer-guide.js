@@ -5,7 +5,7 @@
   const KEY = 'qingyun:tactical-first-turn:v2:';
   const stages = [
     { target: '#btn-home-start', title: '進入問道試煉', text: '點選「問道試煉」，進入你的第一場戰鬥。' },
-    { target: '#tactical-combat [data-quiz]', title: '答題充能', text: '先按左側的「答題充能」，答題可以補充移動與攻擊需要的體力。' },
+    { target: '#tactical-combat [data-quiz]', title: '答題取得體力', text: '點亮起的「答題充能」，取得移動與攻擊需要的體力。' },
     { target: '#btn-giveup', title: '選擇學習範圍', text: '按「設定範圍」，選擇適合自己的年級、科目及章節，儲存後會返回這道試煉題目。' },
     { target: '#option-btn-0', title: '完成第一題', text: '點選 A，完成第一題。' },
     { target: '#btn-next-step, #tactical-combat .tc-pair-next[data-dismiss]', title: '返回戰場', text: '看完答題結果後，點選「返回戰場」，繼續戰鬥教學。' },
@@ -14,7 +14,7 @@
     { target: '#tactical-combat canvas', title: '選擇靈狼方向', text: '靈狼現在位於你正右方兩格。已選擇攻擊！請點選戰場上閃動的靈狼所在格子，發動攻擊。' },
     { target: '#tactical-combat canvas', title: '擊殺這隻靈獸', text: '已學會基本攻擊！繼續攻擊靈狼；體力不足時，可以再答題充能。' },
     { target: '#tactical-combat [data-tutorial-collapse]', title: '收起戰場', text: '第一關通關了！請按結算畫面的「收起戰場」，回到宗門。' },
-    { target: '#nav-training', title: '前往修煉', text: '點選下方的「修煉」，進入兵器閣，準備裝備並升級武器。' },
+    { target: '#nav-training', title: '前往修煉', text: '點選下方的「修煉」，裝備並升級剛獲得的武器。' },
     { target: '#manual-training-root [data-manual-pick-slot="0"]', title: '選擇武器槽', text: '點選「武器一」的裝備欄，開啟已持有武器的選擇清單。' },
     { target: '#manual-training-root [data-manual-pick-skill], #manual-training-root [data-manual-guide-finish]', title: '裝備武器', text: '選擇一把已持有的武器；已解鎖的招式將自動啟用。若已裝備，點選目前武器即可確認裝備。' },
     { target: '#manual-training-root [data-manual-training-screen]:not([hidden]) [data-manual-upgrade]:not(:disabled)', title: '升級武器', text: '點選武器名稱下方的金色升級按鈕，使用靈石提升武器等級；戰鬥擊殺也能增加經驗。Lv.5 解鎖第二招，Lv.10 解鎖第三招。若靈石不足，可先閱讀升級說明，再繼續修行。' }
@@ -194,12 +194,11 @@
       layer.innerHTML = '<div class="fag-mask"></div>'.repeat(4) +
         '<div class="fag-highlight"></div><div class="fag-card">' +
         '<small></small><h2></h2><p></p><div class="fag-actions">' +
-        '<button type="button" data-guide-skip>略過教學</button>' +
-        '<span class="fag-prompt">依提示完成操作</span></div></div>';
+        '<button type="button" data-guide-skip>略過教學</button></div></div>';
       layer.querySelector('[data-guide-skip]').onclick = finish;
       host.append(layer);
     }
-    layer.querySelector('small').textContent = '新手教學 · ' + (step + 1) + ' / ' + stages.length;
+    layer.querySelector('small').textContent = '新手教學';
     layer.querySelector('h2').textContent = guide.title;
     layer.querySelector('p').textContent = guide.text;
     layer.toggleAttribute('data-guide-map', !needsEndTurn() && ((step === 5 && moveSelected) || step === 7 || step === 8));
@@ -217,7 +216,7 @@
       target=document.querySelector(step===0?'#btn-home-start':'#btn-home-start[data-home-train="true"]');
       guide={...guide,text:step===0
         ? '點選「開始問道」，進入你的第一場試煉。'
-        : '點選「前往修煉・裝備武器」，到兵器閣裝備剛獲得的武器。'};
+        : '點選「前往修煉・裝備武器」，裝備剛獲得的武器。'};
     }else if(step===4){
       // The server answer event can precede the actual feedback render. Wait
       // for the visible return button rather than scrolling a hidden/stale one.

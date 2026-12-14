@@ -33,7 +33,7 @@ async function main(){
       return {page,frame,at:s=>frame.locator(s)};
     }
     const a=await player('u1',{width:393,height:852}),b=await player('u2',{width:1280,height:720});
-    await a.at('#nav-gameplay').click();await a.at('#gameplay-sparring-entry').click();
+    await a.at('[data-sect-destination="explore"]').click();await a.at('#gameplay-sparring-entry').click();
     await a.at('[data-sp="create"]:enabled').click();await a.at('[data-sp-settings] button[type="submit"]').click();
     await a.at('[data-sp="room-friends"]:visible').click();await a.at('[data-sp="invite-friend"]').click();
     await b.at('#sp-invite-popup[open] [data-invite="accept"]').click();

@@ -179,16 +179,12 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
                               Math.min(1,Number(a.q.current||0)/Math.max(1,Number(a.q.target||1))))[0] || null;
   }
   function renderSpotlight() {
-    const slot = $('quest-spotlight-slot'), button = $('quest-spotlight');
-    if (!slot || !button) return;
+    const slot = $('quest-spotlight-slot'), preview = $('quest-spotlight');
+    if (!slot || !preview) return;
     slot.hidden = !getMainUser()?.uid;
     const item = recommendedDailyQuest(), q = item?.q;
     const current = account === getMainUser()?.uid ? snapshot : null;
     const ready = !!q?.claimable;
-    const labels = { scope: '設定範圍', solo: '繼續問道', meditation: '開始閉關',
-      enlightenment: '悟道試煉', battle: '前往鬥法', dongtian: '前往洞天',
-      trial: '前往試煉', weaponDungeon: '前往武器副本', story: '觀看劇情' };
-    const action = ready ? (q.supplemental ? '補領副本券' : '領取獎勵') : labels[q?.destination] || '查看任務';
     const title = q?.title || (current?.date === window.XianxiaQuestRules.dateKey() ? '今日任務皆已完成' : '查看今日任務');
     const reward = q ? [q.reward.weaponDungeonTicket ? `副本券 ×${q.reward.weaponDungeonTicket}` : '',
       rewardText({ ...q.reward, weaponDungeonTicket: 0 })].filter(Boolean).join(' · ') : '查看完整任務與獎勵';
@@ -198,7 +194,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     $('quest-spotlight-title').textContent = title;
     $('quest-spotlight-progress').textContent = q ? (ready ? '✓ 已完成' : `${progressLabel} ${q.current}／${q.target}`) : '';
     // Visual only: same current-account structured record, never parse text.
-    const meter=button.querySelector?.('.home-v2-quest-meter');
+    const meter=preview.querySelector?.('.home-v2-quest-meter');
     if(meter){
       const known=!!q&&typeof q.current==='number'&&Number.isFinite(q.current)&&q.current>=0&&typeof q.target==='number'&&Number.isFinite(q.target)&&q.target>0;
       meter.hidden=!known;
@@ -207,10 +203,8 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     }
     $('quest-spotlight-reward').textContent = reward;
     $('quest-spotlight-reward').title = reward;
-    $('quest-spotlight-action').textContent = `${action} →`;
-    button.disabled = false;
-    button.classList.toggle('quest-spotlight-ready', ready);
-    button.setAttribute('aria-label', `${title}${q ? `，進度 ${q.current}／${q.target}` : ''}，${reward}，${action}`);
+    preview.classList.toggle('quest-spotlight-ready', ready);
+    preview.setAttribute('aria-label', `${title}${q ? `，進度 ${q.current}／${q.target}` : ''}，${reward}`);
   }
   function promotionReady(){
     return guidance().ready;
@@ -482,10 +476,10 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
         const options={uid,receiptId:JSON.stringify(['quest',kind,q.id,period,!!q.supplemental]),
           reward,important:false,isCurrent:()=>getMainUser()?.uid===uid&&accountEpoch===startedEpoch};
         try{
-          // All manual claims, including the home 今日進度 shortcut, share the queued receipt.
+          // Task claims share the queued receipt.
           const kicker=({path:'仙道任務',daily:'日常任務',weekly:'每週任務',commission:'宗門委託'})[kind]||'修行任務';
           if(!presentation.showQueued({...options,kicker,title:'任務獎勵入袋',subtitle:q.title,
-            focusTarget:()=>pathVisible()?$('quest-atlas-open'):$('quest-dialog')?.open?$('quest-tab-'+kind.replace('commission','daily')):$('quest-spotlight'),
+            focusTarget:()=>pathVisible()?$('quest-atlas-open'):$('quest-dialog')?.open?$('quest-tab-'+kind.replace('commission','daily')):document.querySelector('.sect-lobby-shortcuts [data-sect-destination="sect"]')||$('quest-open'),
             target:()=>$('quest-dialog')?.open||pathVisible()?$('quest-title'):$('quest-spotlight')}))presentation.celebrate(options);
         }catch(error){console.warn('[Quest] reward presentation unavailable:',error);}
       }else status('獎勵已領取，已同步最新資料。',null,'','claimed');
@@ -549,7 +543,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = '/styles/quest-system.css?v=20261210-compact-quest'; document.head.append(link);
     const dialog = document.createElement('dialog'); dialog.id = 'quest-dialog'; dialog.className = 'quest-dialog'; dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); dialog.setAttribute('aria-labelledby', 'quest-title');
     const panel = document.createElement('section'); panel.id = 'quest-panel'; panel.className = 'quest-panel'; panel.setAttribute('aria-label', '修行任務');
-    panel.innerHTML = `<header class="quest-heading"><div><h3 id="quest-title">修行任務</h3></div><div class="quest-heading-actions"><button type="button" id="quest-atlas-open" class="quest-atlas-open" hidden><i class="fa-solid fa-book-open" aria-hidden="true"></i> 境界圖錄</button><button type="button" id="quest-refresh" hidden aria-label="重試任務">重試</button><button type="button" id="quest-close" aria-label="關閉任務">✕</button></div></header>
+    panel.innerHTML = `<header class="quest-heading"><div><h3 id="quest-title">修行任務</h3></div><div class="quest-heading-actions"><button type="button" id="quest-atlas-open" class="quest-atlas-open" hidden><i class="fa-solid fa-book-open" aria-hidden="true"></i> 境界圖錄</button><button type="button" id="quest-refresh" hidden aria-label="重試任務">重試</button><button type="button" id="quest-close" data-sect-back-source="route" aria-label="關閉任務">✕</button></div></header>
       <div class="quest-tabs" role="tablist" aria-label="任務類別"><button id="quest-tab-path" type="button" role="tab" aria-controls="quest-content" aria-selected="false" tabindex="-1" hidden>仙道 <span id="quest-path-count"></span><span id="quest-path-dot" class="quest-tab-dot" hidden aria-hidden="true"></span></button><button id="quest-tab-daily" type="button" role="tab" aria-controls="quest-content" aria-selected="true">日常 <span id="quest-daily-count"></span><span id="quest-daily-dot" class="quest-tab-dot" hidden aria-hidden="true"></span></button><button id="quest-tab-weekly" type="button" role="tab" aria-controls="quest-content" aria-selected="false" tabindex="-1">每週 <span id="quest-weekly-count"></span><span id="quest-weekly-dot" class="quest-tab-dot" hidden aria-hidden="true"></span></button></div>
       <div class="quest-scroll" tabindex="0" role="region" aria-label="任務清單，可捲動"><p id="quest-note" class="quest-note"></p><div id="quest-content" role="tabpanel" aria-labelledby="quest-tab-daily"></div><p id="quest-status" role="status" aria-live="polite"></p><div id="quest-reward-receipt" hidden></div></div>`;
     dialog.append(panel); document.body.append(dialog);
@@ -593,14 +587,6 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     $('quest-atlas-open').addEventListener('click', () => {
       exitView();
       $('xiuxian-path')?.click();
-    });
-    $('quest-spotlight')?.addEventListener('click', () => {
-      if (!reconcileAccount()) return;
-      const item = recommendedDailyQuest();
-      if (!item) { entry.click(); return; }
-      status('');
-      if (item.q.claimable) void claim(item.q, item.kind);
-      else go(item.q.destination, item.q);
     });
     $('quest-close').addEventListener('click', exitView);
     dialog.addEventListener('close', updateExpanded);

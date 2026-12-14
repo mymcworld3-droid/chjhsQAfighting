@@ -125,3 +125,109 @@ html body.xianxia-theme :is(#custom-alert-box,#custom-confirm-box,#report-box,#g
   html body.xianxia-theme :is(#custom-alert-modal,#custom-confirm-modal,#report-modal,#card-selector-modal) {padding:8px}
   html body.xianxia-theme :is(#custom-alert-box,#custom-confirm-box,#report-box) {padding:12px!important}
 }
+
+/* Owner-specific surfaces for secondary flows. Positioning and the active
+   scroll pane stay with the owning layout. Full-screen story art stays visible. */
+html body.xianxia-theme :is(
+  #quest-dialog, #quest-dialog > .quest-panel, .dm-card, #meditation-reward-receipt .mr-reward-panel,
+  .xpp-dialog, .uib-modal, .ids-panel, .ids-confirmation, .training-v3-modal,
+  .core-equip-warning, .manual-weapon-dialog, .progression-modal,
+  .sb-preview-card, #soulbound-animation .sb-reveal-card, .launch-reveal,
+  .dt-modal-card, .op-confirm > div, .fi-modal, #quiz-scope-exclusion-dialog,
+  .tc-report-box, .quiz-helper-panel, .quiz-whiteboard-panel,
+  .alliance-chat-dialog, #friend-requests-dialog > section, .aam-card, .amm-card,
+  .app-select-menu, #ss-transfer-panel, .qy-visual-dialog
+) {
+  --sect-dialog-surface:linear-gradient(148deg,#273f34 0%,#1b3129 48%,#12251f 100%);
+  color:#f5ead0!important;
+  background:var(--sect-dialog-surface)!important;
+  border-color:#c9ab71bf!important;
+  box-shadow:inset 0 0 0 2px #10231c,inset 0 0 0 3px #c9ab7140,0 18px 55px #020b08a6!important;
+  box-sizing:border-box;
+  scrollbar-color:#a98d59 #152720;
+  overflow-wrap:anywhere;
+}
+
+html body.xianxia-theme :is(.core-equip-warning,.ids-confirmation) {
+  --sect-dialog-surface:linear-gradient(145deg,#422827,#322421 52%,#191c17);
+  border-color:#bd8e74!important;
+}
+html body.xianxia-theme :is(
+  .dm-card,.uib-modal,.training-v3-modal,.progression-modal,.launch-reveal,
+  .manual-weapon-dialog,.core-equip-warning,.aam-card,.amm-card,.dt-modal-card,
+  .op-confirm > div,.fi-modal,#quiz-scope-exclusion-dialog,#friend-requests-dialog > section,
+  #ss-transfer-panel,.qy-visual-dialog
+) {
+  max-height:min(90dvh,calc(100dvh - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  overscroll-behavior-y:contain;
+  scroll-padding-block:12px;
+}
+html body.xianxia-theme :is(.core-equip-warning,.progression-modal,.launch-reveal,.op-confirm > div,.fi-modal) {
+  overflow-y:auto;
+}
+html body.xianxia-theme :is(
+  .training-v3-modal-head,.xpp-header,.ids-header,.alliance-chat-dialog > header,
+  #friend-requests-dialog header,.uib-modal-head,.fi-head
+) {
+  border-bottom-color:#c9ab7180!important;
+}
+html body.xianxia-theme :is(
+  .training-v3-modal-head,.xpp-header,.ids-header,.alliance-chat-dialog > header
+) {
+  background:#1b322b;
+}
+html body.xianxia-theme :is(
+  .training-v3-modal-close,.xpp-close,.uib-modal-close,.fi-close,
+  #friend-requests-dialog header button,#sect-menu button
+) {min-inline-size:44px;min-block-size:44px}
+html body.xianxia-theme :is(
+  .launch-reveal,.dm-card,#meditation-reward-receipt,.progression-modal,
+  .alliance-chat-dialog,.training-v3-modal,#friend-requests-dialog,.op-confirm,.fi-modal
+) button:focus-visible {outline:2px solid #ffe2a0!important;outline-offset:2px}
+html body.xianxia-theme :is(
+  #quest-dialog,#meditation-reward-receipt,.launch-reveal,.manual-weapon-dialog,#quiz-scope-exclusion-dialog
+)::backdrop {background:#081b14d8!important}
+html body.xianxia-theme :is(#friend-requests-dialog,.xpp-backdrop,.uib-modal-backdrop,.amm-modal,.aam-modal) {
+  background-color:#081711d2;
+}
+
+html body.xianxia-theme :is(#meditation-reward-receipt,.launch-reveal) button:not(:disabled),
+html body.xianxia-theme #quest-dialog .quest-claim:not(:disabled) {
+  background:linear-gradient(135deg,#f3ddab,#cba465)!important;
+  color:#261e12!important;border-color:#f0ce91!important;
+  min-height:44px;
+}
+html body.xianxia-theme :is(.aam-card,.amm-card,#report-box) textarea {resize:vertical;max-width:100%}
+html body.xianxia-theme :is(.aam-card,.amm-card) :is(.aam-actions,.amm-actions) {
+  position:sticky;bottom:0;z-index:1;display:flex;flex-wrap:wrap;gap:8px;
+  background:#142820;padding-block:8px;
+}
+html body.xianxia-theme :is(.ids-panel,.alliance-chat-dialog,.xpp-dialog) {
+  min-height:0;max-height:calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+html body.xianxia-theme #xiuxian-story-archive .story-archive-card {
+  background:#152d25;border-color:#c9ab71a0;
+}
+html body.xianxia-theme #xiuxian-story-layer .story-dialogue {
+  border-color:#c9ab7199;color:#f5ead0;
+}
+html body.xianxia-theme #realm-breakthrough-feedback .realm-breakthrough-continue {
+  min-height:44px;outline-offset:3px;color:#faefcf;
+}
+@media (orientation:landscape) and (max-height:460px) {
+  html body.xianxia-theme :is(.xpp-backdrop,.uib-modal-backdrop,.amm-modal,.aam-modal,#friend-requests-dialog) {padding:6px}
+  html body.xianxia-theme :is(.xpp-header,.uib-modal-head,.training-v3-modal-head,.fi-head) {padding-block:5px}
+  html body.xianxia-theme #card-selector-modal>.glass-panel {max-height:calc(100dvh - 16px)}
+}
+
+html body.xianxia-theme .app-select-menu [aria-selected="true"] {
+  background:#345646;color:#fae7b9;
+  box-shadow:inset 3px 0 #e4c98e;
+}
+html body.xianxia-theme .qy-visual-dialog-body {
+  border-color:#c9ab7170;
+  scrollbar-color:#a98d59 #152720;
+}
+html body.xianxia-theme #ss-transfer-panel :is(textarea,input) {
+  border-color:#c9ab7180;
+}

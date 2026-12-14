@@ -9,6 +9,7 @@ const {createHandler}=require('../launch-celebration-api.cjs').__test;
 const engine=process.argv[2]||'chromium';
 const publicDir=path.resolve(__dirname,'../public');
 const hero='/assets/launch-celebration/hero-landscape.webp';
+const tailwind=process.env.SECT_TAILWIND_JS?fs.readFileSync(process.env.SECT_TAILWIND_JS):null;
 const out=process.env.LAUNCH_SCREENSHOT_DIR||'artifacts/launch-celebration';
 const sizes=[[1180,820],[390,844],[820,1180],[1280,720],[320,568],[780,430]];
 async function main(){
@@ -40,15 +41,16 @@ async function main(){
       const res=await fetch(base+url);assert.equal(res.status,200);
       assert.deepEqual(Buffer.from(await res.arrayBuffer()),fs.readFileSync(path.join(publicDir,file)),file+' must be byte-identical');
     }
-    browser=await require('playwright')[engine].launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox']}:{})});
+    browser=await require('playwright')[engine].launch({headless:true,...(engine==='chromium'?{args:['--no-sandbox'],...(process.env.TACTICAL_CHROMIUM?{executablePath:process.env.TACTICAL_CHROMIUM}:{})}:{})});
     fs.mkdirSync(out,{recursive:true});
     for(const uid of ['u1','u2']){
-      context=await browser.newContext({viewport:{width:1180,height:820},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+      context=await browser.newContext({viewport:{width:1180,height:820},deviceScaleFactor:1,hasTouch:true,isMobile:true,ignoreHTTPSErrors:true});
       // Only identity SDK is replaced. Allow the actual production CDN assets;
       // no external database, auth, AI or other production network requests.
       await context.route('**/*',async route=>{
         const url=new URL(route.request().url());
         if(url.origin===base)return route.continue();
+        if(url.hostname==='cdn.tailwindcss.com'&&tailwind)return route.fulfill({status:200,contentType:'application/javascript',body:tailwind});
         const sdk=/^\/firebasejs\/10\.7\.1\/firebase-(app|auth|firestore)\.js$/.exec(url.pathname);
         if(url.hostname==='www.gstatic.com'&&sdk){
           const response=await context.request.get(base+'/test-sdk/'+sdk[1]+'.js');
@@ -100,21 +102,27 @@ async function main(){
       assert.ok(audit.first.images.every(i=>i.complete&&i.width>0&&i.decoded),JSON.stringify(audit));
       for(const [width,height] of sizes){
         await page.setViewportSize({width,height});
-        const entry=frame.locator('[data-launch-entry]');
-        await entry.waitFor();
+        assert.equal(await frame.locator('#home-shortcuts [data-launch-entry]').isVisible(),true);
         const layers=frame.locator('#page-home .home-action-art');
         assert.equal(await layers.count(),3);
         const paint=await layers.evaluateAll(imgs=>imgs.map(img=>{
           const style=getComputedStyle(img),r=img.getBoundingClientRect(),p=img.parentElement.getBoundingClientRect();
           return {src:img.currentSrc,ready:img.complete&&img.naturalWidth>0,visible:style.display!=='none'&&style.visibility==='visible'&&Number(style.opacity)>0,position:style.position,w:r.width,h:r.height,pw:p.width,ph:p.height};
         }));
-        assert.ok(paint.every(p=>p.ready&&p.visible&&p.position==='absolute'&&p.w>0&&p.h>0&&Math.abs(p.w-p.pw)<=4&&Math.abs(p.h-p.ph)<=4),JSON.stringify(paint));
+        assert.ok(paint.every(p=>p.ready),JSON.stringify(paint));
+        const portrait=frame.locator('#sect-lobby-portrait:not([hidden])');
+        await portrait.waitFor();
+        assert.ok(await portrait.evaluate(el=>el.complete&&el.naturalWidth>0));
+        assert.ok(await frame.locator('#btn-home-start').isVisible());
+        const links=frame.locator('.sect-lobby-shortcuts button');
+        assert.equal(await links.count(),4);
+        for(const link of await links.all())assert.ok(await link.isVisible());
         await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-home-'+width+'x'+height+'.png'),animations:'disabled'});
       }
       await page.setViewportSize({width:1180,height:820});
       const headerWasVisible=await frame.locator('.app-corner-header').isVisible();
-      const entry=frame.locator('[data-launch-entry]');
-      await entry.click();
+      await frame.locator('#home-shortcuts [data-launch-entry] .home-action-art').waitFor();
+      await frame.getByRole('button',{name:'開服慶典',exact:true}).click();
       const center=frame.locator('#page-launch-celebration.active-page');
       await center.locator('.launch-overview').waitFor({timeout:30000});
       assert.ok(await center.evaluate((el,hero)=>getComputedStyle(el).backgroundImage.includes(hero),hero));
@@ -154,6 +162,7 @@ async function main(){
         assert.equal((await Store.playerRef(f.db,uid).get()).exists,false,'preview and rejected ordinary redemption do not write');
       }
       await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-shop.png'),animations:'disabled'});
+      assert.equal(await frame.locator('#sect-back').isVisible(),false);
       await shop.getByRole('button',{name:'返回慶典',exact:true}).click();
       await center.getByRole('button',{name:'開山試煉',exact:true}).click();
       await center.getByRole('button',{name:'進入青雲祖庭'}).click();
@@ -210,10 +219,12 @@ async function main(){
       }
       await page.screenshot({path:path.join(out,engine+'-production-'+uid+'-ancestral.png'),animations:'disabled'});
       await battle.locator('[data-close]').click();
+      assert.equal(await frame.locator('#sect-back').isVisible(),false);
       await trial.getByRole('button',{name:'返回慶典',exact:true}).click();
       await center.getByRole('button',{name:'返回宗門',exact:true}).click();
       await frame.locator('#page-home.active-page').waitFor();
-      assert.equal(await frame.locator('#bottom-nav').isVisible(),true);
+      assert.equal(await frame.locator('#bottom-nav').isVisible(),false);
+      assert.equal(await frame.locator('#sect-menu-open').isVisible(),true);
       assert.equal(await frame.locator('.app-corner-header').isVisible(),headerWasVisible);
       assert.deepEqual(loads,[],'production asset responses');
       assert.deepEqual(errors,[],'uncaught production browser errors');

@@ -113,7 +113,8 @@ test('battle onboarding proceeds through the first real victory, closing and ver
   const h = harness(); h.window.scheduleFirstAnswerGuide('new-account', true);
   h.event('attacked'); assert.equal(JSON.parse(h.store.get(key('new-account'))).step, 0);
   h.event('entered'); h.page('battle'); h.tick();
-  assert.match(h.layer().querySelector('h2').textContent, /答題充能/);
+  assert.equal(h.layer().querySelector('h2').textContent, '答題取得體力');
+  assert.match(h.layer().querySelector('p').textContent, /答題充能/);
   h.event('question'); h.page('page-quiz'); h.tick();
   assert.match(h.layer().querySelector('h2').textContent, /學習範圍/);
   h.event('scope-saved', 'page-settings');
@@ -406,7 +407,7 @@ test('the first and eleventh hints point to the actual compact home action',()=>
  const h=harness();
  h.setTarget(home);
  h.window.scheduleFirstAnswerGuide('new-account',true);
- assert.match(h.layer().querySelector('small').textContent,/· 1 \/ 14/);
+ assert.equal(h.layer().querySelector('small').textContent,'新手教學');
  assert.match(h.layer().querySelector('p').textContent,/開始問道/);
  h.window.cancelFirstAnswerGuide();
  h.store.set(key('new-account'),JSON.stringify({status:'pending',step:10,roomId:'arena-newbie'}));
@@ -415,7 +416,7 @@ test('the first and eleventh hints point to the actual compact home action',()=>
  h.setTarget(training);
  h.target(training).getBoundingClientRect=()=>({left:30,right:245,top:200,bottom:245});
  h.tick();
- assert.match(h.layer().querySelector('small').textContent,/· 11 \/ 14/);
+ assert.equal(h.layer().querySelector('small').textContent,'新手教學');
  assert.match(h.layer().querySelector('p').textContent,/前往修煉・裝備武器/);
  assert.equal(h.layer().querySelector('.fag-highlight').style.top,'195px');
 });

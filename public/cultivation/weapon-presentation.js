@@ -14,6 +14,7 @@
   const count=v=>Number.isFinite(Number(v))?Math.max(0,Math.trunc(Number(v))):0;
   const fmt=v=>count(v).toLocaleString('zh-TW');
   const levelText=book=>'Lv. '+Math.max(1,Math.min(20,count(book?.level)||1));
+  const typeLabel=type=>({sword:'靈劍',body:'圖騰',totem:'圖騰',bow:'靈弓'})[type]||'武器';
   const copiesText=book=>Object.entries(book?.weaponCopies||{}).map(([realm,quantity])=>realm+' × '+fmt(quantity)).join(' · ');
   function refinementStars(book,{previous=null,className=''}={}){
     const stars=Math.min(5,count(book?.refinement));
@@ -32,7 +33,7 @@
   function identityMarkup(book,{size='small',slot}={}){
     if(!book)return '';
     const variant=['full','small','drop'].includes(size)?size:'small';
-    return '<span class="qy-weapon-identity" data-qy-weapon-size="'+variant+'">'+artMarkup(book)+'<span><strong>'+esc(book.name||'武器')+'</strong><small>'+esc(book.school==='body'?'體修':book.school==='sword'?'劍修':book.school==='bow'?'弓修':book.weaponType||'武器')+' · '+realmMarkup(book.tierRealm)+'</small>'+(book.level!=null?'<small>'+levelText(book)+'</small>':'')+(book.equipmentStats?'<small>攻擊 +'+fmt(book.equipmentStats.attack)+' · 生命 +'+fmt(book.equipmentStats.maxHp)+'</small>':'')+(slot===0||slot===1?'<small data-qy-weapon-slot="'+slot+'">武器'+(slot===0?'一':'二')+'</small>':'')+'</span></span>';
+    return '<span class="qy-weapon-identity" data-qy-weapon-size="'+variant+'">'+artMarkup(book)+'<span><strong>'+esc(book.name||'武器')+'</strong><small>'+esc(typeLabel(book.weaponType||book.school))+' · '+realmMarkup(book.tierRealm)+'</small>'+(book.level!=null?'<small>'+levelText(book)+'</small>':'')+(book.equipmentStats?'<small>攻擊 +'+fmt(book.equipmentStats.attack)+' · 生命 +'+fmt(book.equipmentStats.maxHp)+'</small>':'')+(slot===0||slot===1?'<small data-qy-weapon-slot="'+slot+'">武器'+(slot===0?'一':'二')+'</small>':'')+'</span></span>';
   }
   function mastery(book){
     const level=Math.max(1,Math.min(20,count(book?.level)||1)),current=count(book?.expInLevel),max=count(book?.expToNext);
@@ -51,5 +52,5 @@
   function difficultyState({locked=false,clears=0,resume=false}={}){
     return resume?{key:'active',label:'進行中'}:locked?{key:'locked',label:'未解鎖'}:count(clears)?{key:'complete',label:'通關 '+fmt(clears)+' 次'}:{key:'ready',label:'可挑戰'};
   }
-  return Object.freeze({art,artMarkup,identityMarkup,realmMarkup,levelText,copiesText,refinementStars,mastery,masteryMarkup,skillMarkup,difficultyState});
+  return Object.freeze({art,artMarkup,identityMarkup,realmMarkup,typeLabel,levelText,copiesText,refinementStars,mastery,masteryMarkup,skillMarkup,difficultyState});
 });
