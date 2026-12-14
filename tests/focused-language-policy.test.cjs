@@ -92,7 +92,7 @@ test('senior English partial lexical evidence matches exact book and title and s
  assert.notEqual(L.supplyVersion(desc),L.supplyVersion({}));
  assert.match(L.reviewInstruction(desc),/approved=false/);
  assert.equal(new Set(data.rows.map(x=>x.bookId+':'+x.unit)).size,data.rows.length);
- for(const row of data.rows){assert.ok(row.words.length<=6);assert.ok(row.phrases.length<=2);assert.match(row.source,/^https:\/\/www\.junyiacademy\.org\/topics\//);}
+ for(const row of data.rows){assert.ok(row.words.length<=6);assert.ok(row.phrases.length<=2);if(row.bookId.startsWith('sanmin-108-english-')&&row.bookId.endsWith('-edition-b')){const n=Number(row.bookId.match(/english-(\d+)-edition-b/)[1]);assert.ok(n>=1&&n<=4);assert.equal(row.source,'https://shop.wordup.com.tw/product/'+(1302+n));assert.ok(row.words.length>0&&row.grammar.length===0);}else assert.match(row.source,/^https:\/\/www\.junyiacademy\.org\/topics\//);}
 });
 
 test('senior evidence status manifest agrees with server registry and exact lesson metadata',()=>{
@@ -173,4 +173,18 @@ test('senior Chinese coverage enumerates every indexed publisher unit without co
  const totals={};let count=0;
  for(const b of audit.books){const book=C.catalog(b.level,'國文').books.find(x=>x.bookId===b.bookId);assert.deepEqual(b.units.map(u=>u.unit),book.units.map(u=>u.unit));for(const u of b.units){const key={subject:'國文',level:b.level,bookId:b.bookId,unit:u.unit};const actual=E.lookup(key)?'public-original-reference':E.lookupContext(key)?.kind||'outline-only';assert.equal(u.status,actual);totals[actual]=(totals[actual]||0)+1;count++;}}
  assert.equal(count,244);assert.deepEqual(totals,audit.totals);
+});
+
+test('Sanmin edition B samples cover nine main lessons per book, never leak to other editions or grammar-only scope',()=>{
+ const E=require('../focused-english-evidence.cjs'),data=require('../curriculum-data/senior-english-attested-samples.json');
+ for(let n=1;n<=4;n++){
+  const bookId='sanmin-108-english-'+n+'-edition-b',rows=data.rows.filter(r=>r.bookId===bookId);
+  assert.equal(rows.length,9);
+  for(const r of rows){
+   const key={subject:'英文',level:r.level,bookId,unit:r.unit,selected:['單字與片語']};
+   assert.deepEqual(E.lookup(key).words,r.words);
+   assert.equal(E.lookup({...key,bookId:'sanmin-108-english-'+n}),null);
+   assert.equal(E.lookup({...key,selected:['文法與句型']}),null);
+  }
+ }
 });

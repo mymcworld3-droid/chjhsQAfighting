@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": "senior-english-attested-samples-v5",
+  "revision": "senior-english-attested-samples-v6",
   "sourceType": "individually-attested-common-lexical-items",
-  "limitations": "人工選取少量常用字詞事實；不重製完整詞表、釋義、例句、影片或講義。來源課程對應不代表出版社已核定最新版本。originalPractice 是自編教學方向；grammar 是教師公開課程參考，不是官方句型表。",
+  "limitations": "人工選取少量常用字詞事實；不重製完整詞表、釋義、例句、影片或講義。來源課程對應不代表出版社已核定最新版本。originalPractice 是自編教學方向；grammar 是教師公開課程參考，不是官方句型表。 三民乙版樣本來自 WORD UP 公開配套索引可見的少量個別詞項；不重製索引的完整選編、順序或內容，不認定為完整課本字表。",
   "rows": [
     {
       "bookId": "longteng-108-english-1",
@@ -702,6 +702,690 @@
         "discrimination against；majority of；take steps to + 原形動詞；自編性別平等及日常生活情境。"
       ],
       "grammar": []
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "unit": "Unit 1 Mission Possible: Fight Study Monsters",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1303",
+      "sourceLesson": "U1 Mission Possible: Fight Study Monsters",
+      "words": [
+        "mission",
+        "discovery"
+      ],
+      "phrases": [
+        "a lot on one's plate"
+      ],
+      "originalPractice": [
+        "mission 可表示任務；discovery 與 discover 的詞性區別"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "unit": "Unit 2 I See You, Taiwan",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1303",
+      "sourceLesson": "U2 I See You, Taiwan",
+      "words": [
+        "greet",
+        "impressive"
+      ],
+      "phrases": [
+        "in fact"
+      ],
+      "originalPractice": [
+        "greet + 人；impressive 與 impressed 的語意區別"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "unit": "Unit 3 Clicks, Crumbs, and Consequences",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1303",
+      "sourceLesson": "U3 Clicks, Crumbs, and Consequences",
+      "words": [
+        "click",
+        "identity"
+      ],
+      "phrases": [
+        "over time"
+      ],
+      "originalPractice": [
+        "identity 與 identify 詞性；over time 與 on time 比較"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "unit": "Unit 4 The Sugar Feast and More: Welcome to Eid al-Fitr",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1303",
+      "sourceLesson": "U4 The Sugar Feast and More: Welcome to Eid al-Fitr",
+      "words": [
+        "annual",
+        "grateful"
+      ],
+      "phrases": [
+        "take part in"
+      ],
+      "originalPractice": [
+        "annual 與 annually；be grateful for"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "unit": "Unit 5 Creative Traffic Signals Around the World",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1303",
+      "sourceLesson": "U5 Creative Traffic Signals Around the World",
+      "words": [
+        "creative",
+        "delivery"
+      ],
+      "phrases": [
+        "be rooted in"
+      ],
+      "originalPractice": [
+        "creative 與 creativity；delivery 與 deliver"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "unit": "Unit 6 Reaching for Space",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1303",
+      "sourceLesson": "U6 Reaching for Space",
+      "words": [
+        "talent",
+        "effort"
+      ],
+      "phrases": [
+        "go all out"
+      ],
+      "originalPractice": [
+        "talent for；make an effort"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "unit": "Unit 7 A Christmas Carol",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1303",
+      "sourceLesson": "U7 A Christmas Carol",
+      "words": [
+        "waste",
+        "willing"
+      ],
+      "phrases": [
+        "before one's eyes"
+      ],
+      "originalPractice": [
+        "waste time doing；be willing to"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "unit": "Unit 8 Brew a Better Life for Coffee Farmers",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1303",
+      "sourceLesson": "U8 Brew a Better Life for Coffee Farmers",
+      "words": [
+        "poverty",
+        "brand"
+      ],
+      "phrases": [
+        "in the long run"
+      ],
+      "originalPractice": [
+        "poverty 與 poor；長短期結果的語境"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-1-edition-b",
+      "unit": "Unit 9 I Owe You a Big Apology",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1303",
+      "sourceLesson": "U9 I Owe You a Big Apology",
+      "words": [
+        "owe",
+        "handle"
+      ],
+      "phrases": [
+        "in the meantime"
+      ],
+      "originalPractice": [
+        "owe A B；handle 作動詞的語境"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-2-edition-b",
+      "unit": "Unit 1 Reviving the Dream in Dust",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1304",
+      "sourceLesson": "U1 Reviving the Dream in Dust",
+      "words": [
+        "transportation",
+        "revive"
+      ],
+      "phrases": [
+        "come to an end"
+      ],
+      "originalPractice": [
+        "revive 的及物與不及物用法；transport 與 transportation"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-2-edition-b",
+      "unit": "Unit 2 Listen Before Talking Your Way Through Conflict",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1304",
+      "sourceLesson": "U2 Listen Before Talking Your Way Through Conflict",
+      "words": [
+        "conflict",
+        "uncertainty"
+      ],
+      "phrases": [
+        "agree to disagree"
+      ],
+      "originalPractice": [
+        "conflict with；uncertainty 與 uncertain"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-2-edition-b",
+      "unit": "Unit 3 Beyond the Graves: Two Unexpected Cemeteries",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1304",
+      "sourceLesson": "U3 Beyond the Graves: Two Unexpected Cemeteries",
+      "words": [
+        "design",
+        "grave"
+      ],
+      "phrases": [
+        "change one's mind"
+      ],
+      "originalPractice": [
+        "design 作名詞與動詞；grave 的名詞與形容詞義"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-2-edition-b",
+      "unit": "Unit 4 Stand Tall and Grow Strong with Resilience",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1304",
+      "sourceLesson": "U4 Stand Tall and Grow Strong with Resilience",
+      "words": [
+        "stressful",
+        "resilience"
+      ],
+      "phrases": [
+        "stand tall"
+      ],
+      "originalPractice": [
+        "stressful 與 stressed；resilience 與 resilient"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-2-edition-b",
+      "unit": "Unit 5 Truth Be Told",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1304",
+      "sourceLesson": "U5 Truth Be Told",
+      "words": [
+        "truth",
+        "mislead"
+      ],
+      "phrases": [
+        "instead of"
+      ],
+      "originalPractice": [
+        "mislead 與 misleading；instead of + 名詞或動名詞"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-2-edition-b",
+      "unit": "Unit 6 Decisions Are Never Black-and-White",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1304",
+      "sourceLesson": "U6 Decisions Are Never Black-and-White",
+      "words": [
+        "suffer",
+        "moral"
+      ],
+      "phrases": [
+        "in black and white"
+      ],
+      "originalPractice": [
+        "suffer from；moral 作形容詞或名詞"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-2-edition-b",
+      "unit": "Unit 7 The Career Path to Becoming a “Speech Doctor”",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1304",
+      "sourceLesson": "U7 The Career Path to Becoming a “Speech Doctor”",
+      "words": [
+        "speech",
+        "roadblock"
+      ],
+      "phrases": [
+        "put something into action"
+      ],
+      "originalPractice": [
+        "speech 與 speak；roadblock 的比喻義"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-2-edition-b",
+      "unit": "Unit 8 Freeing Morocco’s Tree-Climbing Goats",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1304",
+      "sourceLesson": "U8 Freeing Morocco’s Tree-Climbing Goats",
+      "words": [
+        "attraction",
+        "govern"
+      ],
+      "phrases": [
+        "step in"
+      ],
+      "originalPractice": [
+        "attraction 與 attractive；step in 表示介入"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-2-edition-b",
+      "unit": "Unit 9 The Sky’s the Limit for Vertical Farming",
+      "level": "高中一年級",
+      "source": "https://shop.wordup.com.tw/product/1304",
+      "sourceLesson": "U9 The Sky’s the Limit for Vertical Farming",
+      "words": [
+        "vertical",
+        "harvest"
+      ],
+      "phrases": [
+        "scale up"
+      ],
+      "originalPractice": [
+        "vertical 與 horizontal；harvest 作名詞與動詞"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "unit": "Unit 1 City Planning: Building a Better Future",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1305",
+      "sourceLesson": "U1 City Planning: Building a Better Future",
+      "words": [
+        "resident",
+        "strategic"
+      ],
+      "phrases": [
+        "in line with"
+      ],
+      "originalPractice": [
+        "resident 與 residence；strategic 與 strategy"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "unit": "Unit 2 Embracing the Power of AI",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1305",
+      "sourceLesson": "U2 Embracing the Power of AI",
+      "words": [
+        "progress",
+        "embrace"
+      ],
+      "phrases": [
+        "ever since"
+      ],
+      "originalPractice": [
+        "make progress；embrace 的具體與抽象義"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "unit": "Unit 3 Standing Up for What Is Right",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1305",
+      "sourceLesson": "U3 Standing Up for What Is Right",
+      "words": [
+        "involved",
+        "pursuit"
+      ],
+      "phrases": [
+        "stand up for"
+      ],
+      "originalPractice": [
+        "be involved in；in pursuit of"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "unit": "Unit 4 A Journey of Redemption",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1305",
+      "sourceLesson": "U4 A Journey of Redemption",
+      "words": [
+        "guidance",
+        "redemption"
+      ],
+      "phrases": [
+        "behind bars"
+      ],
+      "originalPractice": [
+        "guidance 的不可數用法；redemption 與 redeem"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "unit": "Unit 5 Closing the STEM Gap",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1305",
+      "sourceLesson": "U5 Closing the STEM Gap",
+      "words": [
+        "fundamental",
+        "inclusive"
+      ],
+      "phrases": [
+        "hold back"
+      ],
+      "originalPractice": [
+        "fundamental to；inclusive 與 include"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "unit": "Unit 6 The True Face of a Favela: My Time in Rocinha",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1305",
+      "sourceLesson": "U6 The True Face of a Favela: My Time in Rocinha",
+      "words": [
+        "volunteer",
+        "generosity"
+      ],
+      "phrases": [
+        "go beyond"
+      ],
+      "originalPractice": [
+        "volunteer 作名詞與動詞；generosity 與 generous"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "unit": "Unit 7 History Repeats: Lessons from Pandemics",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1305",
+      "sourceLesson": "U7 History Repeats: Lessons from Pandemics",
+      "words": [
+        "crisis",
+        "pandemic"
+      ],
+      "phrases": [
+        "fight off"
+      ],
+      "originalPractice": [
+        "crisis 的複數 crises；pandemic 作名詞與形容詞"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "unit": "Unit 8 Sore No More",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1305",
+      "sourceLesson": "U8 Sore No More",
+      "words": [
+        "athlete",
+        "shorten"
+      ],
+      "phrases": [
+        "speed up"
+      ],
+      "originalPractice": [
+        "athlete 與 athletic；shorten 與 short"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-3-edition-b",
+      "unit": "Unit 9 Calligraphy in Motion",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1305",
+      "sourceLesson": "U9 Calligraphy in Motion",
+      "words": [
+        "motion",
+        "calligraphy"
+      ],
+      "phrases": [
+        "set apart"
+      ],
+      "originalPractice": [
+        "motion 與 movement；set A apart 的語意"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "unit": "Unit 1 Crafting Taiwan’s Future: A Journey Through Changing Industries",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1306",
+      "sourceLesson": "U1 Crafting Taiwan’s Future: A Journey Through Changing Industries",
+      "words": [
+        "workforce",
+        "craft"
+      ],
+      "phrases": [
+        "in demand"
+      ],
+      "originalPractice": [
+        "workforce 的集合概念；craft 作名詞與動詞"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "unit": "Unit 2 Human Stories at the Human Library",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1306",
+      "sourceLesson": "U2 Human Stories at the Human Library",
+      "words": [
+        "journalist",
+        "norms"
+      ],
+      "phrases": [
+        "stand out"
+      ],
+      "originalPractice": [
+        "journalist 與 journalism；norm 與 normal"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "unit": "Unit 3 From Judgment to Reflection",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1306",
+      "sourceLesson": "U3 From Judgment to Reflection",
+      "words": [
+        "dare",
+        "troublemaker"
+      ],
+      "phrases": [
+        "end up"
+      ],
+      "originalPractice": [
+        "dare to；end up + V-ing"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "unit": "Unit 4 Step into the Virtual Wonderland",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1306",
+      "sourceLesson": "U4 Step into the Virtual Wonderland",
+      "words": [
+        "virtual",
+        "ecosystem"
+      ],
+      "phrases": [
+        "in person"
+      ],
+      "originalPractice": [
+        "virtual 與 actual；ecosystem 的組成語意"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "unit": "Unit 5 The Forgotten Fear: Oppenheimer and Nuclear War",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1306",
+      "sourceLesson": "U5 The Forgotten Fear: Oppenheimer and Nuclear War",
+      "words": [
+        "nuclear",
+        "implication"
+      ],
+      "phrases": [
+        "twists and turns"
+      ],
+      "originalPractice": [
+        "implication 與 imply；nuclear 作形容詞"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "unit": "Unit 6 Seeing Isn’t Always Believing",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1306",
+      "sourceLesson": "U6 Seeing Isn’t Always Believing",
+      "words": [
+        "spark",
+        "contemplate"
+      ],
+      "phrases": [
+        "take something into account"
+      ],
+      "originalPractice": [
+        "spark 作名詞與動詞；contemplate + V-ing"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "unit": "Unit 7 For a World Where Nature Stands Tall",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1306",
+      "sourceLesson": "U7 For a World Where Nature Stands Tall",
+      "words": [
+        "mankind",
+        "restore"
+      ],
+      "phrases": [
+        "pay the price"
+      ],
+      "originalPractice": [
+        "restore 與 restoration；pay the price for"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "unit": "Unit 8 Woof! Meow! The Work of an Animal Communicator",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1306",
+      "sourceLesson": "U8 Woof! Meow! The Work of an Animal Communicator",
+      "words": [
+        "creature",
+        "sincere"
+      ],
+      "phrases": [
+        "to begin with"
+      ],
+      "originalPractice": [
+        "sincere 與 sincerely；creature 與 create 的詞形辨析"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "sanmin-108-english-4-edition-b",
+      "unit": "Unit 9 ‘Oh! Susanna’: A Song with Regrettable Echoes",
+      "level": "高中二年級",
+      "source": "https://shop.wordup.com.tw/product/1306",
+      "sourceLesson": "U9 ‘Oh! Susanna’: A Song with Regrettable Echoes",
+      "words": [
+        "injustice",
+        "strive"
+      ],
+      "phrases": [
+        "to this day"
+      ],
+      "originalPractice": [
+        "injustice 與 justice；strive to do"
+      ],
+      "grammar": [],
+      "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
     }
   ],
   "excludedMatches": [

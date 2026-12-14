@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v9",
+  "revision": "senior-language-public-v10",
   "totals": {
     "public-original-reference": 104,
     "classical-context-only": 15,
-    "outline-only": 102,
-    "work-context-only": 23
+    "outline-only": 95,
+    "work-context-only": 30
   },
   "books": [
     {
@@ -138,8 +138,7 @@
       "units": [
         {
           "unit": "第1課 飛魚季——Arayo",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第2課 出師表",
@@ -225,8 +224,7 @@
         },
         {
           "unit": "第6課 壯遊",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第7課 曲選",
@@ -639,8 +637,7 @@
         },
         {
           "unit": "第11課 壯遊",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         }
       ]
     },
@@ -1032,8 +1029,7 @@
         },
         {
           "unit": "第11課 威尼斯商人",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "文教 墨韓選讀：公輸、猛狗社鼠",
@@ -1078,8 +1074,7 @@
         },
         {
           "unit": "第6課 夏之絕句",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第7課 晚遊六橋待月記",
@@ -1150,8 +1145,7 @@
         },
         {
           "unit": "第8回 飛魚季",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第9回 漁父",
@@ -1290,8 +1284,7 @@
         },
         {
           "unit": "第9回 翡冷翠在下雨",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第10回 詞曲選（破陣子、落梅風）",

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v9",
+  "revision": "senior-language-public-v10",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -1675,6 +1675,88 @@
       "url": "https://cerclearning.tp.edu.tw/classical/datapage/206/guide",
       "notes": [
         "以繪菊及文藝志趣為背景；可用自編句子練習駢文對偶、用典與借物表意，不匯入現代導讀、原文或課本注釋。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "unit": "第6課 壯遊",
+      "level": "高中二年級",
+      "title": "壯遊",
+      "author": "楊牧",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/191",
+      "notes": [
+        "旅行作為自我成長與理解社會的方式；自編辨析一般觀光與有目標的深度旅行。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "unit": "第11課 壯遊",
+      "level": "高中一年級",
+      "title": "壯遊",
+      "author": "楊牧",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/191",
+      "notes": [
+        "旅行的目的、觀察與自我成長；不得推定不同出版社的節選範圍相同。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "unit": "第6課 夏之絕句",
+      "level": "高中一年級",
+      "title": "夏之絕句",
+      "author": "簡媜",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/67",
+      "notes": [
+        "以季節聲響連結童年記憶，練習辨識聽覺描寫、今昔轉換及首尾呼應；不引用現代原文。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "unit": "第8回 飛魚季",
+      "level": "高中一年級",
+      "title": "飛魚季",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/64",
+      "notes": [
+        "臺灣海洋文學與人海關係；來源題名有飛魚祭異寫，僅作背景，不推定節選、作者或原句。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "unit": "第1課 飛魚季——Arayo",
+      "level": "高中二年級",
+      "title": "飛魚季",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/64",
+      "notes": [
+        "海洋文學中的自然觀察與文化脈絡；與來源題名非完全一致，僅作背景，不推定節選、作者或原句。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "unit": "第9回 翡冷翠在下雨",
+      "level": "高中二年級",
+      "title": "翡冷翠在下雨",
+      "author": "林文月",
+      "url": "https://market.cloud.edu.tw/resources/web/1374691",
+      "notes": [
+        "與徐志摩《翡冷翠山居閒話》可作比較閱讀方向；自編情境比較觀察角度，不引用受保護原文。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "unit": "第11課 威尼斯商人",
+      "level": "高中二年級",
+      "title": "威尼斯商人",
+      "author": "William Shakespeare",
+      "url": "https://www.gutenberg.org/ebooks/2243",
+      "notes": [
+        "原作為莎士比亞劇作；契約、仁慈與法律的衝突，以及戲劇對話與人物立場為自編學習方向。未核對教材中文譯本或節選。"
       ],
       "kind": "work-context-only"
     }
