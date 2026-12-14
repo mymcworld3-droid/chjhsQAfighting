@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "revision": "senior-english-original-theme-v2",
-  "attestedRevision": "senior-english-attested-samples-v8",
+  "attestedRevision": "senior-english-attested-samples-v9",
   "totals": {
     "total": 171,
     "attested": 69,
@@ -977,5 +977,10 @@
       ]
     }
   ],
-  "limitations": "attested 為既有部分字詞參考；originalExtension 為自編練習，不代表實際教材。兩者均非完整正式詞表或指定句型。"
+  "limitations": "attested 為既有部分字詞參考；originalExtension 為自編練習，不代表實際教材。兩者均非完整正式詞表或指定句型。",
+  "grammarReferenceSummary": {
+    "units": 5,
+    "patterns": 6,
+    "status": "teacher-reference-not-publisher-verified"
+  }
 }

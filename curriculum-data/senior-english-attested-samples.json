@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-english-attested-samples-v8",
+  "revision": "senior-english-attested-samples-v9",
   "sourceType": "individually-attested-common-lexical-items",
   "limitations": "人工選取少量常用字詞事實；不重製完整詞表、釋義、例句、影片或講義。來源課程對應不代表出版社已核定最新版本。originalPractice 是自編教學方向；grammar 是教師公開課程參考，不是官方句型表。 三民乙版樣本來自 WORD UP 公開配套索引可見的少量個別詞項；不重製索引的完整選編、順序或內容，不認定為完整課本字表。",
   "rows": [
@@ -156,7 +156,36 @@
       "originalPractice": [
         "look forward to + 名詞或 V-ing；invaluable 與 valuable 的語意"
       ],
-      "grammar": []
+      "grammar": [
+        {
+          "topic": "have + 受詞 + 過去分詞",
+          "sources": [
+            "https://sites.google.com/gish.tyc.edu.tw/daisys-english-world/%E9%AB%98%E4%B8%80%E5%8F%A5%E5%9E%8B%E8%AC%9B%E7%BE%A9%E6%99%AE%E9%AB%98%E9%BE%8D%E9%A8%B0%E7%89%88",
+            "https://staresto-create.github.io/JCEE-vocab-questions/sentence-patterns.html"
+          ],
+          "status": "teacher-reference-not-publisher-verified",
+          "verificationMethod": "corroborated-public-search-index-excerpts",
+          "sourceCheckedAt": "2026-12-14",
+          "originalPractice": {
+            "example": "I had my bicycle repaired yesterday.",
+            "explanation": "受詞接受動作，使用過去分詞；可表示安排他人處理某物。"
+          }
+        },
+        {
+          "topic": "疑問詞 + to 不定詞",
+          "sources": [
+            "https://sites.google.com/gish.tyc.edu.tw/daisys-english-world/%E9%AB%98%E4%B8%80%E5%8F%A5%E5%9E%8B%E8%AC%9B%E7%BE%A9%E6%99%AE%E9%AB%98%E9%BE%8D%E9%A8%B0%E7%89%88",
+            "https://www.clearnotebooks.com/zh-TW/notebooks/2707207"
+          ],
+          "status": "teacher-reference-not-publisher-verified",
+          "verificationMethod": "corroborated-public-search-index-excerpts",
+          "sourceCheckedAt": "2026-12-14",
+          "originalPractice": {
+            "example": "We discussed how to reuse the old boxes.",
+            "explanation": "疑問詞加不定詞可構成名詞性結構，例如 how to do something。"
+          }
+        }
+      ]
     },
     {
       "bookId": "longteng-108-english-1",
@@ -502,7 +531,22 @@
         "entrance to；leisurely 形容詞或副詞用法",
         "historic 與 historical 的語義辨析；distinctive 與 distinct 的搭配差異"
       ],
-      "grammar": [],
+      "grammar": [
+        {
+          "topic": "感官動詞被動式 + V-ing 或 to V",
+          "sources": [
+            "https://sites.google.com/gish.tyc.edu.tw/daisys-english-world/%E9%AB%98%E4%BA%8C%E5%8F%A5%E5%9E%8B%E8%AC%9B%E7%BE%A9-%E6%99%AE%E9%AB%98%E9%BE%8D%E9%A8%B0%E7%89%88",
+            "https://staresto-create.github.io/JCEE-vocab-questions/sentence-patterns.html"
+          ],
+          "status": "teacher-reference-not-publisher-verified",
+          "verificationMethod": "corroborated-public-search-index-excerpts",
+          "sourceCheckedAt": "2026-12-14",
+          "originalPractice": {
+            "example": "The birds were seen flying over the river.",
+            "explanation": "感官動詞的被動結構可接現在分詞描寫進行中的動作，或以 to 不定詞呈現所見動作。"
+          }
+        }
+      ],
       "sourceCheckedAt": "2026-12-14"
     },
     {
@@ -655,7 +699,22 @@
       "originalPractice": [
         "demand for；economy 與 economic；lead to 後接名詞或動名詞；自編旅遊及動物照護情境。"
       ],
-      "grammar": [],
+      "grammar": [
+        {
+          "topic": "數量詞 + of + whom / which",
+          "sources": [
+            "https://sites.google.com/gish.tyc.edu.tw/daisys-english-world/%E9%AB%98%E4%BA%8C%E5%8F%A5%E5%9E%8B%E8%AC%9B%E7%BE%A9-%E6%99%AE%E9%AB%98%E9%BE%8D%E9%A8%B0%E7%89%88",
+            "https://staresto-create.github.io/JCEE-vocab-questions/sentence-patterns.html"
+          ],
+          "status": "teacher-reference-not-publisher-verified",
+          "verificationMethod": "corroborated-public-search-index-excerpts",
+          "sourceCheckedAt": "2026-12-14",
+          "originalPractice": {
+            "example": "The shelter cares for twelve dogs, three of which need surgery.",
+            "explanation": "非限定關係子句中，人用 whom，物用 which；不可用 that 取代。"
+          }
+        }
+      ],
       "wordSources": [
         "https://www.junyiacademy.org/video/bJJIciu_O14?parent-topic-id=l-book3-8",
         "https://www.junyiacademy.org/video/oMz2dkaXJ4E?parent-topic-id=l-book3-8",
@@ -679,7 +738,22 @@
       "originalPractice": [
         "pilgrimage to；pierce 的及物與不及物用法；be looking to + 原形動詞；使用自編文化活動情境。"
       ],
-      "grammar": [],
+      "grammar": [
+        {
+          "topic": "否定副詞置首的主詞與助動詞倒裝",
+          "sources": [
+            "https://sites.google.com/gish.tyc.edu.tw/daisys-english-world/%E9%AB%98%E4%BA%8C%E5%8F%A5%E5%9E%8B%E8%AC%9B%E7%BE%A9-%E6%99%AE%E9%AB%98%E9%BE%8D%E9%A8%B0%E7%89%88",
+            "https://staresto-create.github.io/JCEE-vocab-questions/sentence-patterns.html"
+          ],
+          "status": "teacher-reference-not-publisher-verified",
+          "verificationMethod": "corroborated-public-search-index-excerpts",
+          "sourceCheckedAt": "2026-12-14",
+          "originalPractice": {
+            "example": "Rarely do we see such a quiet street.",
+            "explanation": "否定或近似否定副詞置於句首，主要子句使用助動詞或 be 與主詞倒裝。"
+          }
+        }
+      ],
       "wordSources": [
         "https://www.junyiacademy.org/video/T8LU9czkxxI?parent-topic-id=l-book3-9",
         "https://www.junyiacademy.org/video/1RyfKOALInw?parent-topic-id=lt-11a-vocab-l9"

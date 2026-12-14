@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-textbook-v14",
+  "revision": "senior-textbook-v15",
   "originalChinese": [
     "一桿「稱仔」",
     "一桿稱仔",
@@ -116,7 +116,7 @@
       "bookId": "longteng-108-english-1",
       "unit": "L7 From Trash to Triumph",
       "lexical": true,
-      "grammar": false
+      "grammar": true
     },
     {
       "bookId": "longteng-108-english-1",
@@ -212,7 +212,7 @@
       "bookId": "longteng-108-english-3",
       "unit": "L5 Kyoto: The Heart of Japan",
       "lexical": true,
-      "grammar": false
+      "grammar": true
     },
     {
       "bookId": "longteng-108-english-4",
@@ -254,13 +254,13 @@
       "bookId": "longteng-108-english-3",
       "unit": "L8 Elephant Abuse: The Thai Tourism Industry’s Dark Secret",
       "lexical": true,
-      "grammar": false
+      "grammar": true
     },
     {
       "bookId": "longteng-108-english-3",
       "unit": "L9 Mazu Mania: A Great Pilgrimage That Unifies the People",
       "lexical": true,
-      "grammar": false
+      "grammar": true
     },
     {
       "bookId": "longteng-108-english-4",

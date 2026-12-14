@@ -1,7 +1,7 @@
 /* Language practice is grade based; never a publisher/textbook reference. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.QAReadingScope=api;})(globalThis,()=>{
 'use strict';
-const VERSION='reading-v1',TEXTBOOK_VERSION='senior-textbook-v14',TOPIC='閱讀理解';
+const VERSION='reading-v1',TEXTBOOK_VERSION='senior-textbook-v15',TOPIC='閱讀理解';
 const subject=value=>['國文','國語','國語文'].includes(value)?'國文':['英文','英語'].includes(value)?'英文':'';
 function grade(value){
  const s=String(value||''),m=s.match(/(國小|國中|高中|高職)([一二三四五六1-6])年級/),n='一二三四五六'.indexOf(m?.[2])+1||Number(m?.[2]);

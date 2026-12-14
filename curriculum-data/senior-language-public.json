@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v16",
+  "revision": "senior-language-public-v17",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -185,11 +185,33 @@
       "rights": "public-domain-original",
       "excerpts": [
         "西湖最盛，為春，為月",
-        "花態柳情，山容水意"
+        "花態柳情，山容水意",
+        "安可為俗士道哉"
       ],
       "notes": [
         "比較杭人午未申遊湖與作者偏愛朝夕及月景；藉自然景物呈現個人審美。"
-      ]
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "西湖最盛，為春，為月",
+          "explanation": "盛：美景最盛之時；月指月夜。以判斷語氣突出春日與月夜的景色。",
+          "translation": "西湖景色最美的時候，是春天與月夜。",
+          "focus": "句意"
+        },
+        {
+          "excerpt": "花態柳情，山容水意",
+          "explanation": "以容態、情意描寫自然景物，帶有人格化色彩；並列兩組景物。",
+          "translation": "花柳的姿態情韻、山水的面貌意趣。",
+          "focus": "修辭"
+        },
+        {
+          "excerpt": "安可為俗士道哉",
+          "explanation": "安：怎麼；為：向、對；道：說。反問表達作者對賞景趣味的看法。",
+          "translation": "怎麼能向俗士說明這種樂趣呢？",
+          "focus": "反問"
+        }
+      ],
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "subject": "國文",
@@ -429,7 +451,28 @@
       ],
       "notes": [
         "以昔今對比記錄鹿港由繁榮轉衰；港道淤積、鐵路交通改變、關稅與鹽田等因素交織。後段乘桴所見寄託滄桑感。"
-      ]
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "人煙猶是，而蕭條矣",
+          "explanation": "猶：仍然；而：轉折。描寫人居尚存、繁華已失的對照。",
+          "translation": "人家仍在，卻已經冷清了。",
+          "focus": "虛詞"
+        },
+        {
+          "excerpt": "邑里猶是，而泬寥矣",
+          "explanation": "邑里：城鎮聚落；泬寥：空曠寂寥。與前句句式平行。",
+          "translation": "聚落依然存在，卻已一片空寂。",
+          "focus": "字義"
+        },
+        {
+          "excerpt": "不復由鹿港而出矣",
+          "explanation": "復：再；由：經由。由上下文可知與交通路線及商業轉變相關。",
+          "translation": "不再經由鹿港運出了。",
+          "focus": "句意"
+        }
+      ],
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "subject": "國文",
@@ -480,11 +523,34 @@
       "url": "https://zh.wikisource.org/zh-hant/始得西山宴遊記",
       "rights": "public-domain-original",
       "excerpts": [
-        "而未始知西山之怪特"
+        "而未始知西山之怪特",
+        "攀援而登，箕踞而遨",
+        "心凝形釋，與萬化冥合"
       ],
       "notes": [
         "比較先前遊山與初登西山的感受；由被貶後的心境轉向物我關係與精神解放。"
-      ]
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "而未始知西山之怪特",
+          "explanation": "未始：未曾；怪特：奇異獨特；而：轉折。",
+          "translation": "卻從未知道西山的奇異獨特。",
+          "focus": "字義"
+        },
+        {
+          "excerpt": "攀援而登，箕踞而遨",
+          "explanation": "箕踞：雙腿伸開如簸箕般坐著；箕作名詞狀語。",
+          "translation": "攀爬登上去，伸腿而坐，悠然遊賞。",
+          "focus": "詞類活用"
+        },
+        {
+          "excerpt": "心凝形釋，與萬化冥合",
+          "explanation": "凝：專注；釋：解脫、舒放；冥合：默默相合。",
+          "translation": "心神凝聚，形體的拘束消解，與自然萬物默默融為一體。",
+          "focus": "句意"
+        }
+      ],
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "subject": "國文",
@@ -496,11 +562,35 @@
       "url": "https://zh.wikisource.org/wiki/左忠毅公軼事",
       "rights": "public-domain-original",
       "excerpts": [
-        "吾諸兒碌碌，他日繼吾志事惟此生耳"
+        "吾諸兒碌碌，他日繼吾志事，惟此生耳",
+        "從數騎出，微行",
+        "使將士更休"
       ],
       "notes": [
         "左光斗識拔史可法；透過師生相處與史可法後來的守禦行動表現責任傳承。以側面描寫及行動、言語刻畫人物。"
-      ]
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "吾諸兒碌碌，他日繼吾志事，惟此生耳",
+          "explanation": "碌碌：平庸；惟：只有；耳：罷了。這是左公對史可法的期許。",
+          "translation": "我的幾個兒子都很平庸，日後能繼承我的志向與事業的，只有這位學生罷了。",
+          "focus": "句意"
+        },
+        {
+          "excerpt": "從數騎出，微行",
+          "explanation": "從：使隨從；騎：騎馬之人；微行：隱藏身分出行。",
+          "translation": "帶著幾名騎從出門，低調地出行。",
+          "focus": "詞類活用"
+        },
+        {
+          "excerpt": "使將士更休",
+          "explanation": "更：輪流、更替；使：讓。",
+          "translation": "讓將士輪流休息。",
+          "focus": "字義"
+        }
+      ],
+      "sourceCheckedAt": "2026-12-14",
+      "variantNote": "公版題名作軼事；摘句標點依原作頁，並非出版社標點。"
     },
     {
       "subject": "國文",
@@ -522,11 +612,34 @@
       "url": "https://zh.wikisource.org/zh-hant/漁父",
       "rights": "public-domain-original",
       "excerpts": [
-        "舉世皆濁我獨清，衆人皆醉我獨醒"
+        "舉世皆濁我獨清，衆人皆醉我獨醒",
+        "是以見放",
+        "漁父莞爾而笑"
       ],
       "notes": [
         "屈原與漁父的問答呈現不同的處世觀；屈原堅持潔身自守，漁父主張順應時勢。分析對比與譬喻。"
-      ]
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "舉世皆濁我獨清，衆人皆醉我獨醒",
+          "explanation": "舉：全；獨：唯獨。濁、清與醉、醒相對，以象徵表現不同的處世態度。",
+          "translation": "世間的人都混濁，只有我清白；眾人都醉了，只有我清醒。",
+          "focus": "修辭"
+        },
+        {
+          "excerpt": "是以見放",
+          "explanation": "是以：因此；見：表被動；放：放逐。",
+          "translation": "因此被放逐。",
+          "focus": "被動句"
+        },
+        {
+          "excerpt": "漁父莞爾而笑",
+          "explanation": "莞爾：微笑的樣子；而連接狀態與動作。",
+          "translation": "漁父微微一笑。",
+          "focus": "字義"
+        }
+      ],
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "subject": "國文",
@@ -535,11 +648,34 @@
       "url": "https://zh.wikisource.org/zh-hant/詩經/蒹葭",
       "rights": "public-domain-original",
       "excerpts": [
-        "蒹葭蒼蒼，白露為霜"
+        "蒹葭蒼蒼，白露為霜",
+        "溯洄從之，道阻且長",
+        "白露未晞"
       ],
       "notes": [
         "以秋水、蘆葦及追尋伊人的意象營造距離與追求不可即的感受；重章疊句使情境反覆變化。"
-      ]
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "蒹葭蒼蒼，白露為霜",
+          "explanation": "蒹葭：蘆荻、蘆葦一類水邊植物；蒼蒼：茂盛貌。以景物引入追尋情境。",
+          "translation": "水邊蘆葦茂盛，白露凝結成霜。",
+          "focus": "字義"
+        },
+        {
+          "excerpt": "溯洄從之，道阻且長",
+          "explanation": "溯洄：逆流而上；從：追尋；阻：艱險；且：並且。",
+          "translation": "逆流而上追尋那人，道路艱險而漫長。",
+          "focus": "字義"
+        },
+        {
+          "excerpt": "白露未晞",
+          "explanation": "晞：乾；與其他章的為霜、未已形成重章變化。",
+          "translation": "白露還沒有乾。",
+          "focus": "篇章結構"
+        }
+      ],
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "subject": "國文",
@@ -549,11 +685,48 @@
       "rights": "public-domain-original",
       "excerpts": [
         "長鋏歸來乎",
-        "能為文收責於薛者乎"
+        "能爲文收責於薛者乎",
+        "孟嘗君客我",
+        "以何市而反",
+        "孟嘗君不說"
       ],
       "notes": [
         "馮諼以彈鋏試探待遇，後替孟嘗君焚券市義，並安排政治退路。辨析人物動機、伏筆、反轉及策略。"
-      ]
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "長鋏歸來乎",
+          "explanation": "鋏：劍（亦可指劍柄）；以劍為呼告對象；乎表語氣。",
+          "translation": "長劍啊，我們回去吧！",
+          "focus": "字義"
+        },
+        {
+          "excerpt": "能爲文收責於薛者乎",
+          "explanation": "文：孟嘗君田文自稱；責：債務；於薛：在薛地。",
+          "translation": "有能替我到薛地收取債款的人嗎？",
+          "focus": "通假與句意"
+        },
+        {
+          "excerpt": "孟嘗君客我",
+          "explanation": "客：以客禮相待，名詞作動詞；我為受詞。",
+          "translation": "孟嘗君把我當作賓客來對待。",
+          "focus": "詞類活用"
+        },
+        {
+          "excerpt": "以何市而反",
+          "explanation": "何：疑問代詞作介詞賓語前置；市：買；反：返回。",
+          "translation": "要買什麼回來呢？",
+          "focus": "賓語前置"
+        },
+        {
+          "excerpt": "孟嘗君不說",
+          "explanation": "說：通悅，此處指高興。",
+          "translation": "孟嘗君不高興。",
+          "focus": "通假"
+        }
+      ],
+      "sourceCheckedAt": "2026-12-14",
+      "variantNote": "公版作爲、責、反、說；教材可能用為等字形，不能以字形差異單獨判錯。"
     },
     {
       "subject": "國文",
@@ -1584,10 +1757,12 @@
       "title": "樂府",
       "url": "https://zh.wikisource.org/zh-hant/樂府詩集",
       "notes": [
-        "樂府詩的敘事、對話與鋪陳等文體觀念；未明列篇目時不推測作品。"
+        "樂府詩總集；以題幹提供的自編詩句考查敘事、對話及鋪陳。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-1",
@@ -1596,10 +1771,12 @@
       "title": "論語",
       "url": "https://zh.wikisource.org/zh-hant/論語",
       "notes": [
-        "儒家經典；可從為學、仁、禮、君子與反省等已選主題設計自足例子，不推測課本章句。"
+        "儒家語錄體經典；依已選主題使用自足情境討論為學、處世或修養。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -1608,10 +1785,12 @@
       "title": "唐宋詩",
       "url": "https://zh.wikisource.org/zh-hant/全唐詩",
       "notes": [
-        "依已選文體考點設計詩歌格律、意象及表達的自足材料；未明列篇目時不推測作品。"
+        "唐詩總集；僅支持唐詩背景，未核實合選中的宋詩或特定篇目。以自編材料練習意象與詩歌形式。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -1620,10 +1799,12 @@
       "title": "孟子",
       "url": "https://zh.wikisource.org/zh-hant/孟子",
       "notes": [
-        "可由仁政、義利、人性與修養等已選主題設計自足情境，不宣稱某章是正式選文。"
+        "儒家論辯性經典；依已選主題以自足情境辨析仁政、人性或義利。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -1632,10 +1813,12 @@
       "title": "詞選",
       "url": "https://zh.wikisource.org/zh-hant/宋詞三百首",
       "notes": [
-        "詞牌與詞題、上下片及情景表達等文體觀念；不推測作者或選文。"
+        "宋詞選集；僅作詞體背景，不預設課本詞牌、作者或篇章。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -1644,10 +1827,12 @@
       "title": "墨韓",
       "url": "https://zh.wikisource.org/zh-hant/墨子",
       "notes": [
-        "比較兼愛、非攻與法家治理等相關思想時，以已選主題為限；未列明選文不得編造引文。"
+        "只核實墨家經典來源；未核實合選中的韓非子篇章。以自足材料比較思想觀念，不指定選句。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-4",
@@ -1668,10 +1853,12 @@
       "title": "老莊",
       "url": "https://zh.wikisource.org/zh-hant/道德經",
       "notes": [
-        "從自然、相對觀念、順應與生活智慧等已選範圍設計自足練習，不能推測選文。"
+        "只核實老子經典來源；未核實合選中的莊子篇章。依已選主題練習哲理與論證。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "sanmin-108-chinese-1",
@@ -1680,10 +1867,12 @@
       "title": "論語",
       "url": "https://zh.wikisource.org/zh-hant/論語",
       "notes": [
-        "儒家經典；可從為學、仁、禮、君子與反省等已選主題設計自足例子，不推測課本章句。"
+        "儒家語錄體經典；依已選主題使用自足情境討論為學、處世或修養。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "hanlin-108-chinese-1",
@@ -1692,10 +1881,12 @@
       "title": "論語",
       "url": "https://zh.wikisource.org/zh-hant/論語",
       "notes": [
-        "儒家經典；可從為學、仁、禮、君子與反省等已選主題設計自足例子，不推測課本章句。"
+        "儒家語錄體經典；依已選主題使用自足情境討論為學、處世或修養。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "hanlin-108-chinese-2",
@@ -1704,10 +1895,12 @@
       "title": "論語",
       "url": "https://zh.wikisource.org/zh-hant/論語",
       "notes": [
-        "儒家經典；可從為學、仁、禮、君子與反省等已選主題設計自足例子，不推測課本章句。"
+        "儒家語錄體經典；依已選主題使用自足情境討論為學、處世或修養。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "hanlin-108-chinese-3",
@@ -1716,10 +1909,12 @@
       "title": "孟子",
       "url": "https://zh.wikisource.org/zh-hant/孟子",
       "notes": [
-        "可由仁政、義利、人性與修養等已選主題設計自足情境，不宣稱某章是正式選文。"
+        "儒家論辯性經典；依已選主題以自足情境辨析仁政、人性或義利。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "nani-108-chinese-1",
@@ -1728,10 +1923,12 @@
       "title": "詩經",
       "url": "https://zh.wikisource.org/zh-hant/詩經",
       "notes": [
-        "風雅頌、賦比興、重章疊句等文學常識；未明列作品時只以自編例子考查。"
+        "先秦詩歌總集；使用自足材料練習風雅頌、賦比興或重章疊句，不指定課文篇目。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "nani-108-chinese-1",
@@ -1740,10 +1937,12 @@
       "title": "世說新語",
       "url": "https://zh.wikisource.org/zh-hant/世說新語",
       "notes": [
-        "志人小說，短篇人物言行及性格刻畫；未明列篇目時不推測故事。"
+        "志人小說集；使用自足故事練習人物言行、性格與短篇敘事。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "nani-108-chinese-2",
@@ -1752,10 +1951,12 @@
       "title": "樂府",
       "url": "https://zh.wikisource.org/zh-hant/樂府詩集",
       "notes": [
-        "樂府詩的敘事、對話與鋪陳等文體觀念；未明列篇目時不推測作品。"
+        "樂府詩總集；以題幹提供的自編詩句考查敘事、對話及鋪陳。",
+        "來源僅核對原作總集或經典存在；未核對出版社指定章節，不得考未提供的原句、作者歸屬或情節。"
       ],
       "kind": "classical-context-only",
-      "evidenceBasis": "legacy-unverified"
+      "evidenceBasis": "original-collection-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-1",

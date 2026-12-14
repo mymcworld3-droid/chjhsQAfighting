@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v16",
+  "revision": "senior-language-public-v17",
   "totals": {
     "public-original-reference": 105,
     "classical-context-only": 28,
@@ -24,7 +24,7 @@
         {
           "unit": "第3課 樂府古詩選",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         },
         {
           "unit": "第4課 小王子與狐狸",
@@ -69,7 +69,7 @@
         {
           "unit": "文教1 中華文化基本教材（一）論語選讀",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         }
       ]
     },
@@ -90,7 +90,7 @@
         {
           "unit": "第3課 晚遊六橋待月記",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 3
         },
         {
           "unit": "第4課 玉山去來",
@@ -105,7 +105,7 @@
         {
           "unit": "第6課 唐宋詩選",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         },
         {
           "unit": "第7課 一桿「稱仔」",
@@ -135,7 +135,7 @@
         {
           "unit": "文教2 中華文化基本教材（二）孟子選讀",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         }
       ]
     },
@@ -181,7 +181,7 @@
         {
           "unit": "第8課 詞選",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         },
         {
           "unit": "第9課 新詩選",
@@ -201,7 +201,7 @@
         {
           "unit": "文教3 中華文化基本教材（三）墨韓選讀",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         }
       ]
     },
@@ -257,7 +257,7 @@
         {
           "unit": "第10課 鹿港乘桴記",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 3
         },
         {
           "unit": "第11課 池上日記",
@@ -267,7 +267,7 @@
         {
           "unit": "文教4 中華文化基本教材（四）老莊選讀",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         }
       ]
     },
@@ -328,7 +328,7 @@
         {
           "unit": "第11課 蒹葭",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 3
         },
         {
           "unit": "第12課 燭之武退秦師",
@@ -521,7 +521,7 @@
         {
           "unit": "第10課 晚遊六橋待月記",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 3
         },
         {
           "unit": "中華文化基本教材第五單元：語言、知識與經典",
@@ -597,7 +597,7 @@
         {
           "unit": "文化教材 論語選讀（找到自己的志向、如何立身處世、為學的方法）",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         }
       ]
     },
@@ -608,7 +608,7 @@
         {
           "unit": "第1課 晚遊六橋待月記",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 3
         },
         {
           "unit": "第2課 詠物篇",
@@ -699,7 +699,7 @@
         {
           "unit": "第7課 鹿港乘桴記",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 3
         },
         {
           "unit": "第8課 祖靈遺忘的孩子",
@@ -846,7 +846,7 @@
         {
           "unit": "第10課 左忠毅公逸事",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 3
         },
         {
           "unit": "第11課 天才夢",
@@ -856,7 +856,7 @@
         {
           "unit": "文教 論語選（一）、（二）",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         },
         {
           "unit": "自學 無國界醫生行醫記（第一次叢林手術、大愛非洲行）",
@@ -882,7 +882,7 @@
         {
           "unit": "第3課 晚遊六橋待月記",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 3
         },
         {
           "unit": "第4課 青春並不消逝，只是遷徙",
@@ -892,7 +892,7 @@
         {
           "unit": "第5課 鹿港乘桴記",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 3
         },
         {
           "unit": "第6課 高尾山紀事",
@@ -927,7 +927,7 @@
         {
           "unit": "文教 論語選：群己與處世、領導與管理",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         },
         {
           "unit": "自學 馬祖藍眼淚",
@@ -998,7 +998,7 @@
         {
           "unit": "文教 孟子選",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         },
         {
           "unit": "自學 廢墟裡的少年",
@@ -1115,7 +1115,7 @@
         {
           "unit": "第7課 晚遊六橋待月記",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 3
         },
         {
           "unit": "第8課 梧桐樹",
@@ -1130,7 +1130,7 @@
         {
           "unit": "第10課 詩經選",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         },
         {
           "unit": "第11課 新詩選",
@@ -1140,7 +1140,7 @@
         {
           "unit": "自學 世說新語選",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         }
       ]
     },
@@ -1166,7 +1166,7 @@
         {
           "unit": "第4回 左忠毅公軼事",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 3
         },
         {
           "unit": "第5回 散戲",
@@ -1191,12 +1191,12 @@
         {
           "unit": "第9回 漁父",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 3
         },
         {
           "unit": "第10回 樂府古詩選",
           "status": "classical-context-only",
-          "evidenceBasis": "legacy-unverified"
+          "evidenceBasis": "original-collection-context"
         },
         {
           "unit": "第11回 容忍與自由",
@@ -1308,7 +1308,7 @@
         {
           "unit": "第5回 馮諼客孟嘗君",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 5
         },
         {
           "unit": "第6回 我的四個假想敵",
@@ -1349,14 +1349,14 @@
     }
   ],
   "contextEvidenceTiers": {
-    "legacy-unverified": 51,
+    "original-collection-context": 16,
+    "legacy-unverified": 37,
     "work-metadata": 16,
     "educational-work-context": 19,
     "partial-work-context": 8,
     "publisher-description": 25,
     "publisher-metadata": 12,
     "academic-work-context": 1,
-    "original-collection-context": 2,
     "indirect-index": 5
   },
   "limitations": "覆蓋指公版原作參考或背景/書目補充，不表示教材正文已核對。indirect-index 及 legacy-unverified 只作自足自編練習；舊資料未重新核實者不得作原文事實。"
