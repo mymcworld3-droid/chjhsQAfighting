@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v14",
+  "revision": "senior-language-public-v15",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -2792,6 +2792,157 @@
       "evidenceBasis": "work-metadata",
       "notes": [
         "學校公開同名選文目錄確認作者，但並非此版正文。自編考點：聲音與立場、自然及文化議題的閱讀，禁止推定原文。"
+      ]
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "unit": "第1課 現代詩選",
+      "level": "高中一年級",
+      "title": "現代詩選",
+      "author": "徐志摩、卞之琳",
+      "url": "https://www.cksh.tp.edu.tw/wp-content/uploads/doc/cg220/11301%E9%AB%98%E4%B8%80%E7%AC%AC%E4%B8%80%E6%AC%A1%E6%9C%9F%E4%B8%AD%E8%80%83%E8%80%83%E8%A9%A6%E7%AF%84%E5%9C%8D0930.pdf",
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "notes": [
+        "113學年度成功高中考試範圍文字層明列再別康橋、斷章。自編考點：詩的說話者、景物、視角與結構；不引用斷章原句。未核對教材節選。"
+      ]
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "unit": "第6課 高尾山紀事",
+      "level": "高中一年級",
+      "title": "高尾山紀事",
+      "author": "王盛弘",
+      "url": "https://www.cite.com.tw/publisher/authors/9757",
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "notes": [
+        "城邦作者介紹明列本篇入選高中課本。自編考點：旅行中的觀察、地方知識與個人感受之區別；無原文時不得指定作者的行程細節。舊課序依現有索引。"
+      ]
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "unit": "第10課 雨神眷顧的平原",
+      "level": "高中一年級",
+      "title": "雨神眷顧的平原",
+      "author": "簡媜",
+      "url": "https://thesis.lib.nccu.edu.tw/detail/8b21a42ae62ce29f458681a15c0c4ee7/",
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "notes": [
+        "政大論文書目確認篇名及1995年刊載資料。自編考點：地方景物與生命經驗、敘事視角；不將題名或地理常識當成作品具體情節。舊課序依現有索引。"
+      ]
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "unit": "第1課 現代詩選（水之湄、孤獨）",
+      "level": "高中二年級",
+      "title": "現代詩選（水之湄、孤獨）",
+      "author": "楊牧",
+      "url": "https://www.scribd.com/document/881777372/%E7%BF%B0%E6%9E%97%E9%AB%98%E4%B8%AD%E5%9C%8B%E6%96%87%E4%BA%94%E5%86%8A%E9%81%B8%E6%96%87%E4%B8%80%E8%A6%BD%E8%A1%A8-%E4%BF%AE%E8%A8%82%E7%89%88-112f280090",
+      "kind": "work-context-only",
+      "evidenceBasis": "indirect-index",
+      "notes": [
+        "公開索引文字列兩篇同屬楊牧；僅參考目次，未取得正式版本或全文。自編短詩比較自然意象、孤獨情感、擬人及視角。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "unit": "第4課 旅遊紀聞",
+      "level": "高中一年級",
+      "title": "旅遊紀聞",
+      "url": "https://www.efficient.com.tw/?product_id=11153&route=product%2Fproduct",
+      "kind": "work-context-only",
+      "evidenceBasis": "indirect-index",
+      "notes": [
+        "既有南一配套書目列此課，另一間接課程索引作旅遊記聞並指向莫泊桑，但原文篇名、作者及翻譯版本尚未可靠對應。只作自編敘事材料練習，區分觀察、敘事者與推論；不可考作者或課文情節。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "unit": "第8課 梧桐樹",
+      "level": "高中一年級",
+      "title": "梧桐樹",
+      "url": "https://www.efficient.com.tw/?product_id=11153&route=product%2Fproduct",
+      "kind": "work-context-only",
+      "evidenceBasis": "indirect-index",
+      "notes": [
+        "南一配套書目列此題名。豐子愷另有同名散文，但無足夠版本證據確認教材就是該作。只作自編景物觀察、季節、比喻與視角練習，禁止考作者、原句或具體情節。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "unit": "第11課 新詩選",
+      "level": "高中一年級",
+      "title": "新詩選",
+      "url": "https://www.efficient.com.tw/?product_id=11153&route=product%2Fproduct",
+      "kind": "work-context-only",
+      "evidenceBasis": "indirect-index",
+      "notes": [
+        "配套書目確認課名；第三方目錄索引提示再別康橋及斷章，但未取得南一正式選篇證明。只以自編短詩練習意象、節奏與觀點，禁止以兩篇為已核實選文。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "unit": "第1回 做田",
+      "level": "高中一年級",
+      "title": "做田",
+      "author": "鍾理和",
+      "url": "https://cloud.hakka.gov.tw/content/images/03/C/01/03-C-01-0003-01.html",
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "notes": [
+        "客委會作品導讀確認散文作於1954年，描寫美濃農村耕作。自編考點：山景與農事描寫、感官觀察、土地與勞動。教材節選待核；不複製導讀。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "unit": "第11回 新詩選（鹽、水手刀）",
+      "level": "高中二年級",
+      "title": "新詩選（鹽、水手刀）",
+      "url": "https://vod.nlpi.edu.tw/media/PweByKJ8o5zY",
+      "kind": "work-context-only",
+      "evidenceBasis": "partial-work-context",
+      "notes": [
+        "國立公共資訊圖書館確認瘂弦鹽的作品資料；另一間接索引將水手刀列為鄭愁予作，未核對正式版本。只在明列背景或自編材料內練習物象、詩中人物、節奏與情感，不考未確認作者或詩句。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "unit": "第1回 黃昏裡的祭典",
+      "level": "高中二年級",
+      "title": "黃昏裡的祭典",
+      "author": "孫大川",
+      "url": "https://ihc.cip.gov.tw/EJournal/EJournalCat/778",
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "notes": [
+        "原住民族文獻公開文章明列南一第四冊選入孫大川作品。自編考點：文化書寫、敘述立場、傳承與多元觀點；不推定原文對特定儀式的描述。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "unit": "第8回 魚",
+      "level": "高中二年級",
+      "title": "魚",
+      "author": "黃春明",
+      "url": "https://irlib.pccu.edu.tw/handle/987654321/31250",
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "notes": [
+        "文化大學機構典藏確認同名小說及導讀書目。自編考點：小說人物、物象與敘事轉折；不推定教材改編、情節或對白。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "unit": "第10回 詞曲選（破陣子、落梅風）",
+      "level": "高中二年級",
+      "title": "詞曲選（破陣子、落梅風）",
+      "url": "https://www.efficient.com.tw/?product_id=12073&route=product%2Fproduct",
+      "kind": "classical-context-only",
+      "evidenceBasis": "indirect-index",
+      "notes": [
+        "南一配套書目確認詞牌與曲牌；間接索引提示辛棄疾為陳同甫賦壯詞以寄之、馬致遠遠浦歸帆，未核對出版社正式篇名。公版同名作品可作延伸背景，不視為指定篇章；自編考點：詞曲形式、意象與情感。"
       ]
     }
   ]

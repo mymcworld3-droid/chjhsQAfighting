@@ -1,11 +1,10 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v14",
+  "revision": "senior-language-public-v15",
   "totals": {
     "public-original-reference": 105,
-    "classical-context-only": 27,
-    "work-context-only": 100,
-    "outline-only": 12
+    "classical-context-only": 28,
+    "work-context-only": 111
   },
   "books": [
     {
@@ -717,8 +716,8 @@
       "units": [
         {
           "unit": "第1課 現代詩選",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第2課 師說",
@@ -805,8 +804,8 @@
         },
         {
           "unit": "第6課 高尾山紀事",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第7課 古詩選（詠史其一、宣州謝朓樓餞別校書叔雲）",
@@ -825,8 +824,8 @@
         },
         {
           "unit": "第10課 雨神眷顧的平原",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第11課 出走與回家",
@@ -911,8 +910,8 @@
       "units": [
         {
           "unit": "第1課 現代詩選（水之湄、孤獨）",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only",
+          "evidenceBasis": "indirect-index"
         },
         {
           "unit": "第2課 唐宋詩選（石壕吏、寄黃幾復）",
@@ -989,8 +988,8 @@
         },
         {
           "unit": "第4課 旅遊紀聞",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only",
+          "evidenceBasis": "indirect-index"
         },
         {
           "unit": "第5課 項脊軒志",
@@ -1008,8 +1007,8 @@
         },
         {
           "unit": "第8課 梧桐樹",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only",
+          "evidenceBasis": "indirect-index"
         },
         {
           "unit": "第9課 一桿稱仔",
@@ -1022,8 +1021,8 @@
         },
         {
           "unit": "第11課 新詩選",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only",
+          "evidenceBasis": "indirect-index"
         },
         {
           "unit": "自學 世說新語選",
@@ -1037,8 +1036,8 @@
       "units": [
         {
           "unit": "第1回 做田",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第2回 出師表",
@@ -1142,8 +1141,8 @@
         },
         {
           "unit": "第11回 新詩選（鹽、水手刀）",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only",
+          "evidenceBasis": "partial-work-context"
         },
         {
           "unit": "第12回 孔乙己",
@@ -1163,8 +1162,8 @@
       "units": [
         {
           "unit": "第1回 黃昏裡的祭典",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第2回 燭之武退秦師",
@@ -1197,8 +1196,8 @@
         },
         {
           "unit": "第8回 魚",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第9回 翡冷翠在下雨",
@@ -1206,8 +1205,8 @@
         },
         {
           "unit": "第10回 詞曲選（破陣子、落梅風）",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "classical-context-only",
+          "evidenceBasis": "indirect-index"
         },
         {
           "unit": "第11回 勸和論",
@@ -1221,5 +1220,17 @@
         }
       ]
     }
-  ]
+  ],
+  "contextEvidenceTiers": {
+    "legacy-ungraded": 75,
+    "publisher-description": 25,
+    "publisher-metadata": 12,
+    "academic-work-context": 1,
+    "work-metadata": 6,
+    "educational-work-context": 7,
+    "partial-work-context": 6,
+    "original-collection-context": 2,
+    "indirect-index": 5
+  },
+  "limitations": "覆蓋指公版原作參考或背景/書目補充，不表示教材正文已核對。indirect-index 只作自編練習，legacy-ungraded 需逐筆複核來源，不得將覆蓋率當成正式教材正確率。"
 }

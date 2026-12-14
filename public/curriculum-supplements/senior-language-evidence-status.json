@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-textbook-v12",
+  "revision": "senior-textbook-v13",
   "originalChinese": [
     "一桿「稱仔」",
     "一桿稱仔",
@@ -599,6 +599,10 @@
     [
       "nani-108-chinese-3",
       "第4回 空山靈雨選（暗途、生）"
+    ],
+    [
+      "nani-108-chinese-4",
+      "第10回 詞曲選（破陣子、落梅風）"
     ]
   ],
   "workChinese": [
@@ -1001,6 +1005,50 @@
     [
       "nani-108-chinese-3",
       "第5回 荒野發聲"
+    ],
+    [
+      "hanlin-108-chinese-1",
+      "第1課 現代詩選"
+    ],
+    [
+      "hanlin-108-chinese-2",
+      "第6課 高尾山紀事"
+    ],
+    [
+      "hanlin-108-chinese-2",
+      "第10課 雨神眷顧的平原"
+    ],
+    [
+      "hanlin-108-chinese-4",
+      "第1課 現代詩選（水之湄、孤獨）"
+    ],
+    [
+      "nani-108-chinese-1",
+      "第4課 旅遊紀聞"
+    ],
+    [
+      "nani-108-chinese-1",
+      "第8課 梧桐樹"
+    ],
+    [
+      "nani-108-chinese-1",
+      "第11課 新詩選"
+    ],
+    [
+      "nani-108-chinese-2",
+      "第1回 做田"
+    ],
+    [
+      "nani-108-chinese-3",
+      "第11回 新詩選（鹽、水手刀）"
+    ],
+    [
+      "nani-108-chinese-4",
+      "第1回 黃昏裡的祭典"
+    ],
+    [
+      "nani-108-chinese-4",
+      "第8回 魚"
     ]
   ]
 }

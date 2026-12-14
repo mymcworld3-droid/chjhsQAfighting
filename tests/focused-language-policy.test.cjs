@@ -208,3 +208,8 @@ test('publisher metadata does not turn into original textbook content; Kiwi cont
  const q={subject:'國文',level:'高中二年級',bookId:'kiwi-108-chinese-3',unit:'第1課 紅樓夢（節錄）'},r=E.lookupContext(q);assert.match(r.notes.join(' '),/第二十九回/);assert.doesNotMatch(r.notes.join(' '),/第四十回/);assert.equal(E.lookup(q),null);
  const meta=E.lookupContext({subject:'國文',level:'高中一年級',bookId:'kiwi-108-chinese-1',unit:'第9課 他鄉與故鄉'});assert.equal(meta.evidenceBasis,'publisher-metadata');assert.match(L.instruction({subject:'國文',classicalContext:meta}),/自編考點不是原文事實/);
 });
+
+test('all indexed senior Chinese units have reference or explicitly provisional background; no unverified anthology expansion',()=>{
+ const a=require('../curriculum-data/senior-chinese-coverage.json'),E=require('../focused-language-evidence.cjs');assert.equal(a.totals['outline-only']||0,0);assert.equal(Object.values(a.totals).reduce((x,y)=>x+y,0),244);
+ const key={subject:'國文',level:'高中一年級',bookId:'nani-108-chinese-1',unit:'第8課 梧桐樹'};const hit=E.lookupContext(key);assert.equal(hit.evidenceBasis,'indirect-index');assert.equal(hit.author,undefined);assert.equal(E.lookup(key),null);assert.match(L.instruction({subject:'國文',classicalContext:hit}),/不得把候選作者、篇目、情節、譯本當作已核實教材/);assert.equal(E.lookupContext({...key,bookId:'hanlin-108-chinese-1'}),null);
+});
