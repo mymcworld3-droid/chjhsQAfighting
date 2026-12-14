@@ -223,7 +223,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const taskRoutes=window.QARealmGuidance.taskDestinations(actionablePathTasks());
     const root=document.documentElement;
     if(root?.getAttribute&&root.getAttribute('data-realm-task-routes')!==taskRoutes.join(' '))root.setAttribute('data-realm-task-routes',taskRoutes.join(' '));
-    for(const [destination,selector] of [['solo','#btn-home-free-quiz'],['trial','#btn-home-start'],['weaponTraining','#nav-training'],['weaponDungeon','#gameplay-weapon-dungeon-entry']]){
+    for(const [destination,selector] of [['solo','#page-home:not([data-home-novice]) #btn-home-start'],['solo','#btn-home-free-quiz'],['trial','#page-home[data-home-novice] #btn-home-start'],['trial','#gameplay-trial-entry'],['weaponTraining','#nav-training'],['weaponDungeon','#gameplay-weapon-dungeon-entry']]){
       const entry=document.querySelector?.(selector);
       if(!entry?.setAttribute)continue;
       const active=taskRoutes.includes(destination);
