@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v3",
+  "revision": "senior-chinese-supplement-v4",
   "basis": "original-thematic-supplement-not-publisher-text",
-  "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。",
+  "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
   "articles": {
     "ideal": {
@@ -28,7 +28,8 @@
         "凝視",
         "悵惘",
         "慰藉",
-        "眷戀"
+        "眷戀",
+        "躑躅"
       ]
     },
     "ballad": {
@@ -76,7 +77,9 @@
       "connection": "觀察、證據、控制條件",
       "lexicon": [
         "斟酌",
-        "澄清"
+        "澄清",
+        "重量",
+        "重複"
       ]
     },
     "satire": {
@@ -151,7 +154,9 @@
         "斟酌",
         "由衷",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "躑躅",
+        "蹧蹋"
       ]
     },
     "landscape": {
@@ -220,7 +225,9 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ]
     },
     "justice": {
@@ -232,7 +239,8 @@
       "lexicon": [
         "澄清",
         "訕笑",
-        "踟躕"
+        "踟躕",
+        "蹧蹋"
       ]
     },
     "art": {
@@ -244,7 +252,9 @@
       "lexicon": [
         "輪廓",
         "斟酌",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ]
     },
     "self": {
@@ -259,7 +269,8 @@
         "砥礪",
         "蹉跎",
         "憧憬",
-        "踟躕"
+        "踟躕",
+        "躑躅"
       ]
     },
     "novel": {
@@ -271,7 +282,8 @@
       "lexicon": [
         "斟酌",
         "隔閡",
-        "躊躇"
+        "躊躇",
+        "蹊蹺"
       ]
     },
     "care": {
@@ -284,7 +296,8 @@
         "歧見",
         "由衷",
         "慰藉",
-        "蹣跚"
+        "蹣跚",
+        "踉蹌"
       ]
     },
     "debate": {
@@ -308,7 +321,9 @@
       "connection": "族群文化、文化傳承、敘述立場",
       "lexicon": [
         "斟酌",
-        "隔閡"
+        "隔閡",
+        "音樂",
+        "快樂"
       ]
     },
     "loyal": {
@@ -331,7 +346,8 @@
       "connection": "史實與文學、資料來源",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "蹊蹺"
       ]
     },
     "magic": {
@@ -355,7 +371,9 @@
       "connection": "戲曲、文化傳承、社會變遷",
       "lexicon": [
         "籌劃",
-        "脈絡"
+        "脈絡",
+        "音樂",
+        "快樂"
       ]
     },
     "philosophy": {
@@ -460,7 +478,10 @@
       "connection": "認知偏誤、事實與證據",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "蹊蹺",
+        "重量",
+        "重複"
       ]
     },
     "talent": {
@@ -485,7 +506,10 @@
       "lexicon": [
         "籌劃",
         "脈絡",
-        "躊躇"
+        "躊躇",
+        "躑躅",
+        "行走",
+        "行業"
       ]
     },
     "curve": {
@@ -496,7 +520,9 @@
       "connection": "散曲、節奏、口語與表演",
       "lexicon": [
         "悵惘",
-        "脈絡"
+        "脈絡",
+        "音樂",
+        "快樂"
       ]
     },
     "architecture": {
@@ -530,7 +556,9 @@
       "connection": "地方變遷、交通、今昔對比",
       "lexicon": [
         "斑駁",
-        "脈絡"
+        "脈絡",
+        "行走",
+        "行業"
       ]
     },
     "rural": {
@@ -542,7 +570,9 @@
       "lexicon": [
         "抉擇",
         "輪廓",
-        "砥礪"
+        "砥礪",
+        "行走",
+        "行業"
       ]
     },
     "identity": {
@@ -567,7 +597,10 @@
         "訕笑",
         "隔閡",
         "慰藉",
-        "蹣跚"
+        "蹣跚",
+        "踉蹌",
+        "行走",
+        "行業"
       ]
     },
     "migration": {
@@ -580,7 +613,9 @@
         "隔閡",
         "輪廓",
         "慰藉",
-        "眷戀"
+        "眷戀",
+        "行走",
+        "行業"
       ]
     },
     "myth": {
@@ -629,7 +664,8 @@
       "lexicon": [
         "脈絡",
         "由衷",
-        "蹣跚"
+        "蹣跚",
+        "踉蹌"
       ]
     },
     "gender": {
@@ -651,7 +687,9 @@
       "connection": "訪談結構、藝術觀、追問",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "音樂",
+        "快樂"
       ]
     },
     "work": {
@@ -663,7 +701,9 @@
       "lexicon": [
         "隔閡",
         "脈絡",
-        "砥礪"
+        "砥礪",
+        "行走",
+        "行業"
       ]
     },
     "power": {
@@ -689,7 +729,8 @@
         "歧見",
         "躊躇",
         "憧憬",
-        "踟躕"
+        "踟躕",
+        "躑躅"
       ]
     },
     "oppression": {
@@ -701,7 +742,8 @@
       "lexicon": [
         "抉擇",
         "脈絡",
-        "躊躇"
+        "躊躇",
+        "蹧蹋"
       ]
     },
     "ecology": {
@@ -713,7 +755,8 @@
       "lexicon": [
         "澄清",
         "脈絡",
-        "斑斕"
+        "斑斕",
+        "蹧蹋"
       ]
     },
     "object": {
@@ -738,7 +781,8 @@
       "lexicon": [
         "隔閡",
         "澄清",
-        "躊躇"
+        "躊躇",
+        "蹊蹺"
       ]
     },
     "invention": {
@@ -749,7 +793,9 @@
       "connection": "因果方向、反例、創造",
       "lexicon": [
         "斟酌",
-        "澄清"
+        "澄清",
+        "重量",
+        "重複"
       ]
     },
     "survival": {
@@ -762,7 +808,8 @@
         "抉擇",
         "斟酌",
         "躊躇",
-        "踟躕"
+        "踟躕",
+        "踉蹌"
       ]
     },
     "support": {
@@ -798,7 +845,8 @@
         "斟酌",
         "由衷",
         "慰藉",
-        "蹣跚"
+        "蹣跚",
+        "踉蹌"
       ]
     },
     "media": {
@@ -820,7 +868,10 @@
       "connection": "能源、公共政策、利益衡量",
       "lexicon": [
         "籌劃",
-        "斟酌"
+        "斟酌",
+        "蹧蹋",
+        "重量",
+        "重複"
       ]
     },
     "contracts": {
@@ -856,7 +907,8 @@
       "lexicon": [
         "悵惘",
         "凝視",
-        "躊躇"
+        "躊躇",
+        "蹊蹺"
       ]
     },
     "light": {
@@ -1119,6 +1171,150 @@
       "lexicon": [
         "眷戀",
         "脈絡"
+      ]
+    },
+    "pd-river-snow": {
+      "id": "pd-river-snow",
+      "title": "江雪",
+      "author": "柳宗元",
+      "genre": "五言絕句",
+      "text": "千山鳥飛絕，萬徑人蹤滅。孤舟簑笠翁，獨釣寒江雪。",
+      "source": "https://zh.wikisource.org/w/index.php?title=江雪&oldid=2315191",
+      "connection": "冷寂意境、數量與空間對照、人物側寫",
+      "variantNote": "依固定版本主文；不以異文或標點差異判分。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-bamboo": {
+      "id": "pd-bamboo",
+      "title": "竹里館",
+      "author": "王維",
+      "genre": "五言絕句",
+      "text": "獨坐幽篁裏，彈琴復長嘯。深林人不知，明月來相照。",
+      "source": "https://zh.wikisource.org/w/index.php?title=輞川集_(王維)/竹里館&oldid=2328978",
+      "connection": "獨處、聲音、擬人、明月意象",
+      "variantNote": "依固定版本主文；不以異文或標點差異判分。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-old-friend": {
+      "id": "pd-old-friend",
+      "title": "過故人莊",
+      "author": "孟浩然",
+      "genre": "五言律詩",
+      "text": "故人具雞黍，邀我至田家。綠樹村邊合，青山郭外斜。開筵面場圃，把酒話桑麻。待到重陽日，還來就菊花。",
+      "source": "https://zh.wikisource.org/w/index.php?title=過故人莊&oldid=2691920",
+      "connection": "田園生活、友情、節令與景物鋪陳",
+      "variantNote": "依固定版本主文；不以異文或標點差異判分。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-qinhuai": {
+      "id": "pd-qinhuai",
+      "title": "泊秦淮",
+      "author": "杜牧",
+      "genre": "七言絕句",
+      "text": "煙籠寒水月籠沙，夜泊秦淮近酒家。商女不知亡國恨，隔江猶唱後庭花。",
+      "source": "https://zh.wikisource.org/w/index.php?title=泊秦淮&oldid=1982119",
+      "connection": "懷古、夜景、以景入情、家國關懷",
+      "variantNote": "依固定版本主文；不以異文或標點差異判分。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-moon-far": {
+      "id": "pd-moon-far",
+      "title": "望月懷遠",
+      "author": "張九齡",
+      "genre": "五言律詩",
+      "text": "海上生明月，天涯共此時。情人怨遙夜，竟夕起相思。滅燭憐光滿，披衣覺露滋。不堪盈手贈，還寢夢佳期。",
+      "source": "https://zh.wikisource.org/w/index.php?title=望月懷遠&oldid=2273256",
+      "connection": "思念、月亮意象、虛實、時間與距離",
+      "variantNote": "依固定版本主文；不以異文或標點差異判分。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "pd-baidi": {
+      "id": "pd-baidi",
+      "title": "早發白帝城",
+      "author": "李白",
+      "genre": "七言絕句",
+      "text": "朝辭白帝彩雲間，千里江陵一日還。兩岸猿聲啼不盡，輕舟已過萬重山。",
+      "source": "https://zh.wikisource.org/w/index.php?title=早發白帝城&oldid=2690621",
+      "connection": "移動視角、聽覺與誇飾、速度感",
+      "variantNote": "依固定版本主文「啼不盡」「已過」，另有「啼不住」「須臾過卻」異文；不考異文。",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-14",
+      "lexicon": []
+    },
+    "alt-ecology": {
+      "id": "alt-ecology",
+      "title": "溪邊的兩次觀察",
+      "genre": "說明短文",
+      "text": "學生在雨後到溪邊調查，發現原本清楚可見的石頭被混濁的水遮住。他們沒有立即認定魚群減少，而是記下水位、能見度與採樣時間，等水勢平穩後再到同一處觀察。兩次紀錄的差異提醒他們，觀察不到某種生物並不表示牠已經消失。",
+      "connection": "觀察條件、證據與推論",
+      "lexicon": [
+        "脈絡",
+        "澄清"
+      ]
+    },
+    "alt-identity": {
+      "id": "alt-identity",
+      "title": "便當盒上的名字",
+      "genre": "敘事短文",
+      "text": "班上舉辦分享午餐的活動，有人先替新來的同學介紹他的家鄉菜。那位同學聽了一會兒，才說自己其實更常在家吃另一道菜。大家這才發現，知道一個人的出生地並不等於理解他的生活。後來，每個人都自己寫下便當盒上的介紹。",
+      "connection": "身分、敘述權與刻板印象",
+      "lexicon": [
+        "歧見",
+        "隔閡"
+      ]
+    },
+    "alt-media": {
+      "id": "alt-media",
+      "title": "被裁掉的畫面",
+      "genre": "議論短文",
+      "text": "一張照片裡，兩名學生似乎在爭吵。若把畫面拉遠，便可看見他們正為舞臺劇排練。照片沒有造假，然而取景已改變觀者可以取得的資訊。判讀影像時，除了確認它是否真實，也要追問哪些條件被留在畫面之外。",
+      "connection": "媒體識讀、觀點、證據界限",
+      "lexicon": [
+        "蹊蹺",
+        "澄清"
+      ]
+    },
+    "alt-work": {
+      "id": "alt-work",
+      "title": "收工後的桌面",
+      "genre": "敘事短文",
+      "text": "修理店裡，師傅每天收工前都會把零件分類放回抽屜。新來的學徒以為這是為了整齊，直到一次緊急修理時，才發現大家能立即找到需要的工具。學徒開始理解，有些看似瑣碎的工作，實際上為下一個人的行動保留了時間。",
+      "connection": "勞動、細節、因果與人物刻畫",
+      "lexicon": [
+        "行業",
+        "砥礪"
+      ]
+    },
+    "alt-art": {
+      "id": "alt-art",
+      "title": "留白的一角",
+      "genre": "議論短文",
+      "text": "展場中有兩幅描繪山景的作品，一幅細寫每棵樹，另一幅只畫出遠處輪廓。觀者可能從前者辨認季節，也可能在後者想像未被畫出的路。留白不是簡單的省略；它能引導觀者參與作品，但也需要與其他構圖元素形成關係。",
+      "connection": "藝術表現、留白、比較",
+      "lexicon": [
+        "輪廓",
+        "斑斕"
+      ]
+    },
+    "alt-history": {
+      "id": "alt-history",
+      "title": "地圖上的舊地名",
+      "genre": "敘事短文",
+      "text": "地方展覽並列兩張不同年代的地圖。志工原先把相同位置的地名直接視為同一個聚落，查閱其他資料後才發現行政區界線曾經改變。他在展板上補上年代和來源，並標明無法確定的區域。讀者因此能區分已知事實與仍待查證的推測。",
+      "connection": "史料比較、時代背景與證據",
+      "lexicon": [
+        "脈絡",
+        "斟酌"
       ]
     }
   },
@@ -1445,6 +1641,148 @@
       "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31449&la=0&powerMode=0",
       "shapeDistractors": [],
       "pronunciationEligible": true
+    },
+    "蹊蹺": {
+      "word": "蹊蹺",
+      "zhuyin": "ㄒㄧ ㄑㄧㄠ",
+      "char": "蹊",
+      "sound": "ㄒㄧ",
+      "meaning": "事情反常而可疑",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=26293",
+      "shapeDistractors": [],
+      "pronunciationEligible": true
+    },
+    "踉蹌": {
+      "word": "踉蹌",
+      "zhuyin": "ㄌㄧㄤˋ ㄑㄧㄤˋ",
+      "char": "踉",
+      "sound": "ㄌㄧㄤˋ",
+      "meaning": "步履不穩",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=15062",
+      "shapeDistractors": [],
+      "pronunciationEligible": true
+    },
+    "躑躅": {
+      "word": "躑躅",
+      "zhuyin": "ㄓˊ ㄓㄨˊ",
+      "char": "躑",
+      "sound": "ㄓˊ",
+      "meaning": "停步徘徊，遲疑不前",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=29120",
+      "shapeDistractors": [],
+      "pronunciationEligible": true
+    },
+    "蹧蹋": {
+      "word": "蹧蹋",
+      "zhuyin": "ㄗㄠ ㄊㄚˋ",
+      "char": "蹧",
+      "sound": "ㄗㄠ",
+      "meaning": "不珍惜或侮辱",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=37122",
+      "shapeDistractors": [],
+      "pronunciationEligible": true
+    },
+    "重量": {
+      "word": "重量",
+      "zhuyin": "ㄓㄨㄥˋ ㄌㄧㄤˋ",
+      "char": "重",
+      "sound": "ㄓㄨㄥˋ",
+      "meaning": "物體的輕重程度",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31315",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "soundDistractors": [
+        "ㄔㄨㄥˊ",
+        "ㄓㄨㄥ",
+        "ㄔㄨㄥˋ"
+      ],
+      "contrastWord": "重複",
+      "pronunciationKind": "context-polyphone"
+    },
+    "重複": {
+      "word": "重複",
+      "zhuyin": "ㄔㄨㄥˊ ㄈㄨˋ",
+      "char": "重",
+      "sound": "ㄔㄨㄥˊ",
+      "meaning": "相同的事情再次出現或進行",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=33074",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "soundDistractors": [
+        "ㄓㄨㄥˋ",
+        "ㄔㄨㄥ",
+        "ㄓㄨㄥˊ"
+      ],
+      "contrastWord": "重量",
+      "pronunciationKind": "context-polyphone"
+    },
+    "行走": {
+      "word": "行走",
+      "zhuyin": "ㄒㄧㄥˊ ㄗㄡˇ",
+      "char": "行",
+      "sound": "ㄒㄧㄥˊ",
+      "meaning": "步行或移動",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=28265",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "soundDistractors": [
+        "ㄏㄤˊ",
+        "ㄒㄧㄥˋ",
+        "ㄏㄤˋ"
+      ],
+      "contrastWord": "行業",
+      "pronunciationKind": "context-polyphone"
+    },
+    "行業": {
+      "word": "行業",
+      "zhuyin": "ㄏㄤˊ ㄧㄝˋ",
+      "char": "行",
+      "sound": "ㄏㄤˊ",
+      "meaning": "職業或產業的類別",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=19774",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "soundDistractors": [
+        "ㄒㄧㄥˊ",
+        "ㄏㄤˋ",
+        "ㄒㄧㄥ"
+      ],
+      "contrastWord": "行走",
+      "pronunciationKind": "context-polyphone"
+    },
+    "音樂": {
+      "word": "音樂",
+      "zhuyin": "ㄧㄣ ㄩㄝˋ",
+      "char": "樂",
+      "sound": "ㄩㄝˋ",
+      "meaning": "運用聲音與節奏表達情感的藝術",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=41985",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "soundDistractors": [
+        "ㄌㄜˋ",
+        "ㄧㄠˋ",
+        "ㄩㄝˊ"
+      ],
+      "contrastWord": "快樂",
+      "pronunciationKind": "context-polyphone"
+    },
+    "快樂": {
+      "word": "快樂",
+      "zhuyin": "ㄎㄨㄞˋ ㄌㄜˋ",
+      "char": "樂",
+      "sound": "ㄌㄜˋ",
+      "meaning": "心情愉悅",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18682",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "soundDistractors": [
+        "ㄩㄝˋ",
+        "ㄧㄠˋ",
+        "ㄌㄜˊ"
+      ],
+      "contrastWord": "音樂",
+      "pronunciationKind": "context-polyphone"
     }
   },
   "rows": [
@@ -1461,7 +1799,8 @@
       ],
       "additionalArticleIds": [
         "pd-return",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-old-friend"
       ]
     },
     {
@@ -1473,12 +1812,14 @@
         "凝視",
         "悵惘",
         "慰藉",
-        "眷戀"
+        "眷戀",
+        "躑躅"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
         "pd-yellow-crane",
-        "alt-farewell"
+        "alt-farewell",
+        "pd-moon-far"
       ]
     },
     {
@@ -1502,7 +1843,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "pd-send-yuan"
+        "pd-send-yuan",
+        "pd-old-friend"
       ]
     },
     {
@@ -1519,7 +1861,8 @@
       ],
       "additionalArticleIds": [
         "pd-study",
-        "alt-teacher"
+        "alt-teacher",
+        "alt-work"
       ]
     },
     {
@@ -1529,7 +1872,12 @@
       "articleId": "science",
       "lexicon": [
         "斟酌",
-        "澄清"
+        "澄清",
+        "重量",
+        "重複"
+      ],
+      "additionalArticleIds": [
+        "alt-ecology"
       ]
     },
     {
@@ -1540,6 +1888,9 @@
       "lexicon": [
         "訕笑",
         "抉擇"
+      ],
+      "additionalArticleIds": [
+        "pd-qinhuai"
       ]
     },
     {
@@ -1565,7 +1916,8 @@
         "蹣跚"
       ],
       "additionalArticleIds": [
-        "alt-family"
+        "alt-family",
+        "pd-moon-far"
       ]
     },
     {
@@ -1608,7 +1960,9 @@
         "斟酌",
         "由衷",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "躑躅",
+        "蹧蹋"
       ],
       "additionalArticleIds": [
         "alt-ethics"
@@ -1628,7 +1982,10 @@
         "pd-moon",
         "pd-ascending",
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-river-snow",
+        "pd-bamboo",
+        "pd-baidi"
       ]
     },
     {
@@ -1641,7 +1998,9 @@
         "澄清"
       ],
       "additionalArticleIds": [
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-baidi",
+        "alt-history"
       ]
     },
     {
@@ -1656,7 +2015,10 @@
       "additionalArticleIds": [
         "pd-moon",
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-river-snow",
+        "pd-bamboo",
+        "pd-qinhuai"
       ]
     },
     {
@@ -1670,7 +2032,8 @@
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-baidi"
       ]
     },
     {
@@ -1692,12 +2055,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -1708,10 +2075,12 @@
       "lexicon": [
         "澄清",
         "訕笑",
-        "踟躕"
+        "踟躕",
+        "蹧蹋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-work"
       ]
     },
     {
@@ -1722,10 +2091,14 @@
       "lexicon": [
         "輪廓",
         "斟酌",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
-        "pd-lotus"
+        "pd-lotus",
+        "pd-bamboo",
+        "alt-art"
       ]
     },
     {
@@ -1739,11 +2112,13 @@
         "砥礪",
         "蹉跎",
         "憧憬",
-        "踟躕"
+        "踟躕",
+        "躑躅"
       ],
       "additionalArticleIds": [
         "pd-mencius",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-river-snow"
       ]
     },
     {
@@ -1754,7 +2129,8 @@
       "lexicon": [
         "斟酌",
         "隔閡",
-        "躊躇"
+        "躊躇",
+        "蹊蹺"
       ]
     },
     {
@@ -1766,7 +2142,8 @@
         "歧見",
         "由衷",
         "慰藉",
-        "蹣跚"
+        "蹣跚",
+        "踉蹌"
       ]
     },
     {
@@ -1792,7 +2169,13 @@
       "articleId": "culture",
       "lexicon": [
         "斟酌",
-        "隔閡"
+        "隔閡",
+        "音樂",
+        "快樂"
+      ],
+      "additionalArticleIds": [
+        "pd-old-friend",
+        "alt-identity"
       ]
     },
     {
@@ -1804,6 +2187,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-qinhuai"
       ]
     },
     {
@@ -1813,10 +2199,13 @@
       "articleId": "history",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "蹊蹺"
       ],
       "additionalArticleIds": [
-        "alt-war"
+        "alt-war",
+        "pd-qinhuai",
+        "alt-history"
       ]
     },
     {
@@ -1838,7 +2227,9 @@
       "articleId": "opera",
       "lexicon": [
         "籌劃",
-        "脈絡"
+        "脈絡",
+        "音樂",
+        "快樂"
       ]
     },
     {
@@ -1852,7 +2243,8 @@
       ],
       "additionalArticleIds": [
         "pd-moon",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-bamboo"
       ]
     },
     {
@@ -1876,7 +2268,9 @@
         "慰藉"
       ],
       "additionalArticleIds": [
-        "pd-ascending"
+        "pd-ascending",
+        "pd-bamboo",
+        "pd-moon-far"
       ]
     },
     {
@@ -1888,12 +2282,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -1956,6 +2354,9 @@
         "由衷",
         "凝視",
         "慰藉"
+      ],
+      "additionalArticleIds": [
+        "pd-old-friend"
       ]
     },
     {
@@ -1976,7 +2377,13 @@
       "articleId": "truth",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "蹊蹺",
+        "重量",
+        "重複"
+      ],
+      "additionalArticleIds": [
+        "alt-media"
       ]
     },
     {
@@ -1991,7 +2398,8 @@
         "憧憬"
       ],
       "additionalArticleIds": [
-        "alt-teacher"
+        "alt-teacher",
+        "alt-work"
       ]
     },
     {
@@ -2002,7 +2410,13 @@
       "lexicon": [
         "籌劃",
         "脈絡",
-        "躊躇"
+        "躊躇",
+        "躑躅",
+        "行走",
+        "行業"
+      ],
+      "additionalArticleIds": [
+        "pd-baidi"
       ]
     },
     {
@@ -2012,7 +2426,9 @@
       "articleId": "curve",
       "lexicon": [
         "悵惘",
-        "脈絡"
+        "脈絡",
+        "音樂",
+        "快樂"
       ]
     },
     {
@@ -2025,7 +2441,8 @@
         "休憩"
       ],
       "additionalArticleIds": [
-        "pd-room"
+        "pd-room",
+        "alt-art"
       ]
     },
     {
@@ -2040,7 +2457,8 @@
       ],
       "additionalArticleIds": [
         "pd-spring-view",
-        "alt-war"
+        "alt-war",
+        "pd-qinhuai"
       ]
     },
     {
@@ -2050,7 +2468,12 @@
       "articleId": "city",
       "lexicon": [
         "斑駁",
-        "脈絡"
+        "脈絡",
+        "行走",
+        "行業"
+      ],
+      "additionalArticleIds": [
+        "alt-history"
       ]
     },
     {
@@ -2061,12 +2484,15 @@
       "lexicon": [
         "抉擇",
         "輪廓",
-        "砥礪"
+        "砥礪",
+        "行走",
+        "行業"
       ],
       "additionalArticleIds": [
         "pd-return",
         "pd-autumn-mountain",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-old-friend"
       ]
     },
     {
@@ -2079,7 +2505,8 @@
         "斟酌"
       ],
       "additionalArticleIds": [
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-bamboo"
       ]
     },
     {
@@ -2090,7 +2517,8 @@
       "lexicon": [
         "斟酌",
         "隔閡",
-        "躊躇"
+        "躊躇",
+        "蹊蹺"
       ]
     },
     {
@@ -2117,7 +2545,10 @@
         "訕笑",
         "隔閡",
         "慰藉",
-        "蹣跚"
+        "蹣跚",
+        "踉蹌",
+        "行走",
+        "行業"
       ]
     },
     {
@@ -2131,7 +2562,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "pd-send-yuan"
+        "pd-send-yuan",
+        "pd-old-friend"
       ]
     },
     {
@@ -2148,7 +2580,8 @@
       ],
       "additionalArticleIds": [
         "pd-study",
-        "alt-teacher"
+        "alt-teacher",
+        "alt-work"
       ]
     },
     {
@@ -2159,7 +2592,11 @@
       "lexicon": [
         "脈絡",
         "由衷",
-        "蹣跚"
+        "蹣跚",
+        "踉蹌"
+      ],
+      "additionalArticleIds": [
+        "pd-river-snow"
       ]
     },
     {
@@ -2171,6 +2608,9 @@
         "隔閡",
         "訕笑",
         "慰藉"
+      ],
+      "additionalArticleIds": [
+        "alt-identity"
       ]
     },
     {
@@ -2182,10 +2622,14 @@
         "隔閡",
         "輪廓",
         "慰藉",
-        "眷戀"
+        "眷戀",
+        "行走",
+        "行業"
       ],
       "additionalArticleIds": [
-        "pd-ascending"
+        "pd-ascending",
+        "pd-moon-far",
+        "alt-identity"
       ]
     },
     {
@@ -2197,10 +2641,14 @@
         "隔閡",
         "輪廓",
         "慰藉",
-        "眷戀"
+        "眷戀",
+        "行走",
+        "行業"
       ],
       "additionalArticleIds": [
-        "pd-ascending"
+        "pd-ascending",
+        "pd-moon-far",
+        "alt-identity"
       ]
     },
     {
@@ -2222,12 +2670,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -2253,7 +2705,8 @@
         "眷戀"
       ],
       "additionalArticleIds": [
-        "pd-spring-view"
+        "pd-spring-view",
+        "pd-moon-far"
       ]
     },
     {
@@ -2286,7 +2739,8 @@
         "蹣跚"
       ],
       "additionalArticleIds": [
-        "alt-family"
+        "alt-family",
+        "pd-moon-far"
       ]
     },
     {
@@ -2298,12 +2752,14 @@
         "凝視",
         "悵惘",
         "慰藉",
-        "眷戀"
+        "眷戀",
+        "躑躅"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
         "pd-yellow-crane",
-        "alt-farewell"
+        "alt-farewell",
+        "pd-moon-far"
       ]
     },
     {
@@ -2314,7 +2770,11 @@
       "lexicon": [
         "脈絡",
         "由衷",
-        "蹣跚"
+        "蹣跚",
+        "踉蹌"
+      ],
+      "additionalArticleIds": [
+        "pd-river-snow"
       ]
     },
     {
@@ -2325,10 +2785,14 @@
       "lexicon": [
         "輪廓",
         "斟酌",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
-        "pd-lotus"
+        "pd-lotus",
+        "pd-bamboo",
+        "alt-art"
       ]
     },
     {
@@ -2339,6 +2803,9 @@
       "lexicon": [
         "訕笑",
         "澄清"
+      ],
+      "additionalArticleIds": [
+        "alt-identity"
       ]
     },
     {
@@ -2349,6 +2816,9 @@
       "lexicon": [
         "訕笑",
         "澄清"
+      ],
+      "additionalArticleIds": [
+        "alt-identity"
       ]
     },
     {
@@ -2381,7 +2851,8 @@
         "斟酌",
         "由衷",
         "慰藉",
-        "蹣跚"
+        "蹣跚",
+        "踉蹌"
       ]
     },
     {
@@ -2394,7 +2865,8 @@
         "斟酌"
       ],
       "additionalArticleIds": [
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-bamboo"
       ]
     },
     {
@@ -2405,7 +2877,8 @@
       "lexicon": [
         "斟酌",
         "隔閡",
-        "躊躇"
+        "躊躇",
+        "蹊蹺"
       ]
     },
     {
@@ -2417,12 +2890,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -2433,10 +2910,14 @@
       "lexicon": [
         "輪廓",
         "斟酌",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
-        "pd-study"
+        "pd-study",
+        "pd-bamboo",
+        "alt-art"
       ]
     },
     {
@@ -2446,7 +2927,12 @@
       "articleId": "music",
       "lexicon": [
         "斟酌",
-        "歧見"
+        "歧見",
+        "音樂",
+        "快樂"
+      ],
+      "additionalArticleIds": [
+        "pd-bamboo"
       ]
     },
     {
@@ -2462,7 +2948,8 @@
       ],
       "additionalArticleIds": [
         "pd-return",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-old-friend"
       ]
     },
     {
@@ -2473,7 +2960,12 @@
       "lexicon": [
         "隔閡",
         "脈絡",
-        "砥礪"
+        "砥礪",
+        "行走",
+        "行業"
+      ],
+      "additionalArticleIds": [
+        "alt-work"
       ]
     },
     {
@@ -2483,7 +2975,12 @@
       "articleId": "city",
       "lexicon": [
         "斑駁",
-        "脈絡"
+        "脈絡",
+        "行走",
+        "行業"
+      ],
+      "additionalArticleIds": [
+        "alt-history"
       ]
     },
     {
@@ -2506,11 +3003,15 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -2524,7 +3025,9 @@
         "慰藉"
       ],
       "additionalArticleIds": [
-        "pd-ascending"
+        "pd-ascending",
+        "pd-bamboo",
+        "pd-moon-far"
       ]
     },
     {
@@ -2551,6 +3054,9 @@
         "籌劃",
         "歧見",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-qinhuai"
       ]
     },
     {
@@ -2585,7 +3091,13 @@
       "articleId": "truth",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "蹊蹺",
+        "重量",
+        "重複"
+      ],
+      "additionalArticleIds": [
+        "alt-media"
       ]
     },
     {
@@ -2599,7 +3111,8 @@
       ],
       "additionalArticleIds": [
         "pd-moon",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-bamboo"
       ]
     },
     {
@@ -2610,11 +3123,13 @@
       "lexicon": [
         "抉擇",
         "脈絡",
-        "躊躇"
+        "躊躇",
+        "蹧蹋"
       ],
       "additionalArticleIds": [
         "pd-mencius",
-        "alt-war"
+        "alt-war",
+        "alt-history"
       ]
     },
     {
@@ -2625,10 +3140,12 @@
       "lexicon": [
         "抉擇",
         "脈絡",
-        "躊躇"
+        "躊躇",
+        "蹧蹋"
       ],
       "additionalArticleIds": [
-        "alt-war"
+        "alt-war",
+        "alt-history"
       ]
     },
     {
@@ -2649,12 +3166,15 @@
       "lexicon": [
         "抉擇",
         "輪廓",
-        "砥礪"
+        "砥礪",
+        "行走",
+        "行業"
       ],
       "additionalArticleIds": [
         "pd-return",
         "pd-autumn-mountain",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-old-friend"
       ]
     },
     {
@@ -2680,7 +3200,10 @@
       "additionalArticleIds": [
         "pd-moon",
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-river-snow",
+        "pd-bamboo",
+        "pd-qinhuai"
       ]
     },
     {
@@ -2703,7 +3226,11 @@
         "歧見",
         "躊躇",
         "憧憬",
-        "踟躕"
+        "踟躕",
+        "躑躅"
+      ],
+      "additionalArticleIds": [
+        "pd-baidi"
       ]
     },
     {
@@ -2719,7 +3246,8 @@
       ],
       "additionalArticleIds": [
         "pd-return",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-old-friend"
       ]
     },
     {
@@ -2731,12 +3259,14 @@
         "凝視",
         "悵惘",
         "慰藉",
-        "眷戀"
+        "眷戀",
+        "躑躅"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
         "pd-yellow-crane",
-        "alt-farewell"
+        "alt-farewell",
+        "pd-moon-far"
       ]
     },
     {
@@ -2753,7 +3283,8 @@
       ],
       "additionalArticleIds": [
         "pd-study",
-        "alt-teacher"
+        "alt-teacher",
+        "alt-work"
       ]
     },
     {
@@ -2763,7 +3294,13 @@
       "articleId": "truth",
       "lexicon": [
         "澄清",
-        "脈絡"
+        "脈絡",
+        "蹊蹺",
+        "重量",
+        "重複"
+      ],
+      "additionalArticleIds": [
+        "alt-media"
       ]
     },
     {
@@ -2789,7 +3326,8 @@
         "蹣跚"
       ],
       "additionalArticleIds": [
-        "alt-family"
+        "alt-family",
+        "pd-moon-far"
       ]
     },
     {
@@ -2806,7 +3344,10 @@
         "pd-moon",
         "pd-ascending",
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-river-snow",
+        "pd-bamboo",
+        "pd-baidi"
       ]
     },
     {
@@ -2816,7 +3357,13 @@
       "articleId": "culture",
       "lexicon": [
         "斟酌",
-        "隔閡"
+        "隔閡",
+        "音樂",
+        "快樂"
+      ],
+      "additionalArticleIds": [
+        "pd-old-friend",
+        "alt-identity"
       ]
     },
     {
@@ -2852,7 +3399,13 @@
       "lexicon": [
         "輪廓",
         "斟酌",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
+      ],
+      "additionalArticleIds": [
+        "pd-bamboo",
+        "alt-art"
       ]
     },
     {
@@ -2864,7 +3417,9 @@
         "斟酌",
         "由衷",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "躑躅",
+        "蹧蹋"
       ],
       "additionalArticleIds": [
         "alt-ethics"
@@ -2882,7 +3437,10 @@
       "additionalArticleIds": [
         "pd-moon",
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-river-snow",
+        "pd-bamboo",
+        "pd-qinhuai"
       ]
     },
     {
@@ -2898,7 +3456,8 @@
       ],
       "additionalArticleIds": [
         "pd-lotus",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "alt-art"
       ]
     },
     {
@@ -2909,7 +3468,8 @@
       "lexicon": [
         "斟酌",
         "隔閡",
-        "躊躇"
+        "躊躇",
+        "蹊蹺"
       ]
     },
     {
@@ -2920,7 +3480,11 @@
       "lexicon": [
         "隔閡",
         "澄清",
-        "躊躇"
+        "躊躇",
+        "蹊蹺"
+      ],
+      "additionalArticleIds": [
+        "alt-media"
       ]
     },
     {
@@ -2932,12 +3496,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -2959,6 +3527,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-qinhuai"
       ]
     },
     {
@@ -2972,7 +3543,8 @@
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-baidi"
       ]
     },
     {
@@ -2998,12 +3570,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -3014,7 +3590,13 @@
       "lexicon": [
         "籌劃",
         "脈絡",
-        "躊躇"
+        "躊躇",
+        "躑躅",
+        "行走",
+        "行業"
+      ],
+      "additionalArticleIds": [
+        "pd-baidi"
       ]
     },
     {
@@ -3036,7 +3618,9 @@
       "articleId": "invention",
       "lexicon": [
         "斟酌",
-        "澄清"
+        "澄清",
+        "重量",
+        "重複"
       ]
     },
     {
@@ -3048,12 +3632,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -3066,7 +3654,9 @@
         "澄清"
       ],
       "additionalArticleIds": [
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-baidi",
+        "alt-history"
       ]
     },
     {
@@ -3088,10 +3678,12 @@
       "lexicon": [
         "澄清",
         "訕笑",
-        "踟躕"
+        "踟躕",
+        "蹧蹋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-work"
       ]
     },
     {
@@ -3101,7 +3693,12 @@
       "articleId": "city",
       "lexicon": [
         "斑駁",
-        "脈絡"
+        "脈絡",
+        "行走",
+        "行業"
+      ],
+      "additionalArticleIds": [
+        "alt-history"
       ]
     },
     {
@@ -3113,6 +3710,9 @@
         "隔閡",
         "訕笑",
         "慰藉"
+      ],
+      "additionalArticleIds": [
+        "alt-identity"
       ]
     },
     {
@@ -3135,12 +3735,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -3150,7 +3754,9 @@
       "articleId": "opera",
       "lexicon": [
         "籌劃",
-        "脈絡"
+        "脈絡",
+        "音樂",
+        "快樂"
       ]
     },
     {
@@ -3176,10 +3782,14 @@
       "lexicon": [
         "輪廓",
         "斟酌",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
-        "pd-lotus"
+        "pd-lotus",
+        "pd-bamboo",
+        "alt-art"
       ]
     },
     {
@@ -3193,11 +3803,13 @@
         "砥礪",
         "蹉跎",
         "憧憬",
-        "踟躕"
+        "踟躕",
+        "躑躅"
       ],
       "additionalArticleIds": [
         "pd-mencius",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-river-snow"
       ]
     },
     {
@@ -3211,7 +3823,8 @@
       ],
       "additionalArticleIds": [
         "pd-moon",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-bamboo"
       ]
     },
     {
@@ -3222,7 +3835,11 @@
       "lexicon": [
         "澄清",
         "脈絡",
-        "斑斕"
+        "斑斕",
+        "蹧蹋"
+      ],
+      "additionalArticleIds": [
+        "alt-ecology"
       ]
     },
     {
@@ -3248,7 +3865,8 @@
         "抉擇",
         "斟酌",
         "躊躇",
-        "踟躕"
+        "踟躕",
+        "踉蹌"
       ],
       "additionalArticleIds": [
         "pd-mencius"
@@ -3265,7 +3883,9 @@
         "慰藉"
       ],
       "additionalArticleIds": [
-        "pd-ascending"
+        "pd-ascending",
+        "pd-bamboo",
+        "pd-moon-far"
       ]
     },
     {
@@ -3291,7 +3911,8 @@
         "憧憬"
       ],
       "additionalArticleIds": [
-        "alt-teacher"
+        "alt-teacher",
+        "alt-work"
       ]
     },
     {
@@ -3303,12 +3924,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -3331,7 +3956,8 @@
         "斟酌"
       ],
       "additionalArticleIds": [
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-bamboo"
       ]
     },
     {
@@ -3343,12 +3969,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -3365,7 +3995,8 @@
       ],
       "additionalArticleIds": [
         "pd-study",
-        "alt-teacher"
+        "alt-teacher",
+        "alt-work"
       ]
     },
     {
@@ -3401,7 +4032,11 @@
       "lexicon": [
         "悵惘",
         "凝視",
-        "躊躇"
+        "躊躇",
+        "蹊蹺"
+      ],
+      "additionalArticleIds": [
+        "alt-media"
       ]
     },
     {
@@ -3437,7 +4072,8 @@
       ],
       "additionalArticleIds": [
         "pd-return",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-old-friend"
       ]
     },
     {
@@ -3453,7 +4089,8 @@
         "蹣跚"
       ],
       "additionalArticleIds": [
-        "alt-family"
+        "alt-family",
+        "pd-moon-far"
       ]
     },
     {
@@ -3465,6 +4102,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-qinhuai"
       ]
     },
     {
@@ -3478,11 +4118,13 @@
         "砥礪",
         "蹉跎",
         "憧憬",
-        "踟躕"
+        "踟躕",
+        "躑躅"
       ],
       "additionalArticleIds": [
         "pd-mencius",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-river-snow"
       ]
     },
     {
@@ -3494,7 +4136,9 @@
         "斟酌",
         "由衷",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "躑躅",
+        "蹧蹋"
       ],
       "additionalArticleIds": [
         "alt-ethics"
@@ -3509,7 +4153,8 @@
         "斟酌",
         "由衷",
         "慰藉",
-        "蹣跚"
+        "蹣跚",
+        "踉蹌"
       ]
     },
     {
@@ -3535,12 +4180,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -3555,7 +4204,10 @@
       "additionalArticleIds": [
         "pd-moon",
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-river-snow",
+        "pd-bamboo",
+        "pd-qinhuai"
       ]
     },
     {
@@ -3576,7 +4228,12 @@
       "articleId": "city",
       "lexicon": [
         "斑駁",
-        "脈絡"
+        "脈絡",
+        "行走",
+        "行業"
+      ],
+      "additionalArticleIds": [
+        "alt-history"
       ]
     },
     {
@@ -3590,7 +4247,8 @@
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-baidi"
       ]
     },
     {
@@ -3602,12 +4260,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -3618,10 +4280,12 @@
       "lexicon": [
         "澄清",
         "訕笑",
-        "踟躕"
+        "踟躕",
+        "蹧蹋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-work"
       ]
     },
     {
@@ -3633,6 +4297,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-qinhuai"
       ]
     },
     {
@@ -3643,11 +4310,14 @@
       "lexicon": [
         "抉擇",
         "輪廓",
-        "砥礪"
+        "砥礪",
+        "行走",
+        "行業"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-old-friend"
       ]
     },
     {
@@ -3658,7 +4328,13 @@
       "lexicon": [
         "籌劃",
         "脈絡",
-        "躊躇"
+        "躊躇",
+        "躑躅",
+        "行走",
+        "行業"
+      ],
+      "additionalArticleIds": [
+        "pd-baidi"
       ]
     },
     {
@@ -3670,7 +4346,9 @@
         "斟酌",
         "由衷",
         "斡旋",
-        "踟躕"
+        "踟躕",
+        "躑躅",
+        "蹧蹋"
       ],
       "additionalArticleIds": [
         "alt-ethics"
@@ -3685,6 +4363,9 @@
         "澄清",
         "凝視",
         "斑斕"
+      ],
+      "additionalArticleIds": [
+        "alt-ecology"
       ]
     },
     {
@@ -3709,7 +4390,8 @@
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-baidi"
       ]
     },
     {
@@ -3733,12 +4415,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -3750,12 +4436,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -3769,7 +4459,8 @@
       ],
       "additionalArticleIds": [
         "pd-moon",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-bamboo"
       ]
     },
     {
@@ -3779,7 +4470,9 @@
       "articleId": "opera",
       "lexicon": [
         "籌劃",
-        "脈絡"
+        "脈絡",
+        "音樂",
+        "快樂"
       ]
     },
     {
@@ -3791,7 +4484,8 @@
         "歧見",
         "由衷",
         "慰藉",
-        "蹣跚"
+        "蹣跚",
+        "踉蹌"
       ]
     },
     {
@@ -3802,7 +4496,8 @@
       "lexicon": [
         "斟酌",
         "隔閡",
-        "躊躇"
+        "躊躇",
+        "蹊蹺"
       ]
     },
     {
@@ -3823,7 +4518,13 @@
       "lexicon": [
         "輪廓",
         "斟酌",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
+      ],
+      "additionalArticleIds": [
+        "pd-bamboo",
+        "alt-art"
       ]
     },
     {
@@ -3861,12 +4562,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -3878,12 +4583,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -3895,6 +4604,9 @@
         "由衷",
         "凝視",
         "慰藉"
+      ],
+      "additionalArticleIds": [
+        "pd-old-friend"
       ]
     },
     {
@@ -3922,7 +4634,9 @@
         "慰藉"
       ],
       "additionalArticleIds": [
-        "pd-ascending"
+        "pd-ascending",
+        "pd-bamboo",
+        "pd-moon-far"
       ]
     },
     {
@@ -3933,10 +4647,14 @@
       "lexicon": [
         "輪廓",
         "斟酌",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
-        "pd-lotus"
+        "pd-lotus",
+        "pd-bamboo",
+        "alt-art"
       ]
     },
     {
@@ -3951,7 +4669,8 @@
       ],
       "additionalArticleIds": [
         "pd-spring-view",
-        "alt-war"
+        "alt-war",
+        "pd-qinhuai"
       ]
     },
     {
@@ -3962,7 +4681,8 @@
       "lexicon": [
         "斟酌",
         "隔閡",
-        "躊躇"
+        "躊躇",
+        "蹊蹺"
       ]
     },
     {
@@ -3977,7 +4697,8 @@
         "憧憬"
       ],
       "additionalArticleIds": [
-        "alt-teacher"
+        "alt-teacher",
+        "alt-work"
       ]
     },
     {
@@ -3988,6 +4709,9 @@
       "lexicon": [
         "澄清",
         "脈絡"
+      ],
+      "additionalArticleIds": [
+        "alt-media"
       ]
     },
     {
@@ -4023,7 +4747,10 @@
       "articleId": "energy",
       "lexicon": [
         "籌劃",
-        "斟酌"
+        "斟酌",
+        "蹧蹋",
+        "重量",
+        "重複"
       ]
     },
     {
@@ -4039,7 +4766,8 @@
       ],
       "additionalArticleIds": [
         "pd-return",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-old-friend"
       ]
     },
     {
@@ -4055,7 +4783,8 @@
         "蹣跚"
       ],
       "additionalArticleIds": [
-        "alt-family"
+        "alt-family",
+        "pd-moon-far"
       ]
     },
     {
@@ -4072,7 +4801,8 @@
       ],
       "additionalArticleIds": [
         "pd-study",
-        "alt-teacher"
+        "alt-teacher",
+        "alt-work"
       ]
     },
     {
@@ -4083,7 +4813,13 @@
       "lexicon": [
         "籌劃",
         "脈絡",
-        "躊躇"
+        "躊躇",
+        "躑躅",
+        "行走",
+        "行業"
+      ],
+      "additionalArticleIds": [
+        "pd-baidi"
       ]
     },
     {
@@ -4129,7 +4865,10 @@
       "additionalArticleIds": [
         "pd-moon",
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-river-snow",
+        "pd-bamboo",
+        "pd-qinhuai"
       ]
     },
     {
@@ -4144,7 +4883,8 @@
         "斑斕"
       ],
       "additionalArticleIds": [
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "alt-art"
       ]
     },
     {
@@ -4155,10 +4895,12 @@
       "lexicon": [
         "澄清",
         "訕笑",
-        "踟躕"
+        "踟躕",
+        "蹧蹋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-work"
       ]
     },
     {
@@ -4170,12 +4912,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -4187,12 +4933,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -4203,7 +4953,8 @@
       "lexicon": [
         "斟酌",
         "隔閡",
-        "躊躇"
+        "躊躇",
+        "蹊蹺"
       ]
     },
     {
@@ -4214,12 +4965,15 @@
       "lexicon": [
         "抉擇",
         "輪廓",
-        "砥礪"
+        "砥礪",
+        "行走",
+        "行業"
       ],
       "additionalArticleIds": [
         "pd-return",
         "pd-autumn-mountain",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-old-friend"
       ]
     },
     {
@@ -4231,6 +4985,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-qinhuai"
       ]
     },
     {
@@ -4246,7 +5003,8 @@
         "蹣跚"
       ],
       "additionalArticleIds": [
-        "alt-family"
+        "alt-family",
+        "pd-moon-far"
       ]
     },
     {
@@ -4258,6 +5016,9 @@
         "斟酌",
         "籌劃",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "pd-qinhuai"
       ]
     },
     {
@@ -4267,7 +5028,9 @@
       "articleId": "opera",
       "lexicon": [
         "籌劃",
-        "脈絡"
+        "脈絡",
+        "音樂",
+        "快樂"
       ]
     },
     {
@@ -4293,7 +5056,8 @@
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-baidi"
       ]
     },
     {
@@ -4316,7 +5080,8 @@
         "斟酌"
       ],
       "additionalArticleIds": [
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-bamboo"
       ]
     },
     {
@@ -4385,7 +5150,10 @@
         "pd-moon",
         "pd-ascending",
         "pd-autumn-mountain",
-        "alt-landscape"
+        "alt-landscape",
+        "pd-river-snow",
+        "pd-bamboo",
+        "pd-baidi"
       ]
     },
     {
@@ -4412,7 +5180,8 @@
         "斟酌"
       ],
       "additionalArticleIds": [
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-bamboo"
       ]
     },
     {
@@ -4423,7 +5192,11 @@
       "lexicon": [
         "澄清",
         "脈絡",
-        "斑斕"
+        "斑斕",
+        "蹧蹋"
+      ],
+      "additionalArticleIds": [
+        "alt-ecology"
       ]
     },
     {
@@ -4437,7 +5210,8 @@
       ],
       "additionalArticleIds": [
         "pd-moon",
-        "pd-drinking-five"
+        "pd-drinking-five",
+        "pd-bamboo"
       ]
     },
     {
@@ -4460,12 +5234,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -4476,10 +5254,14 @@
       "lexicon": [
         "輪廓",
         "斟酌",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
-        "pd-lotus"
+        "pd-lotus",
+        "pd-bamboo",
+        "alt-art"
       ]
     },
     {
@@ -4491,12 +5273,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -4508,12 +5294,16 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "音樂",
+        "快樂"
       ],
       "additionalArticleIds": [
         "pd-ascending",
         "pd-autumn-mountain",
-        "pd-yellow-crane"
+        "pd-yellow-crane",
+        "pd-river-snow",
+        "alt-art"
       ]
     },
     {
@@ -4544,7 +5334,13 @@
       "articleId": "culture",
       "lexicon": [
         "斟酌",
-        "隔閡"
+        "隔閡",
+        "音樂",
+        "快樂"
+      ],
+      "additionalArticleIds": [
+        "pd-old-friend",
+        "alt-identity"
       ]
     },
     {
@@ -4580,7 +5376,8 @@
         "憧憬"
       ],
       "additionalArticleIds": [
-        "alt-teacher"
+        "alt-teacher",
+        "alt-work"
       ]
     },
     {
@@ -4595,7 +5392,8 @@
         "憧憬"
       ],
       "additionalArticleIds": [
-        "alt-teacher"
+        "alt-teacher",
+        "alt-work"
       ]
     },
     {
@@ -4637,7 +5435,13 @@
       "lexicon": [
         "籌劃",
         "脈絡",
-        "躊躇"
+        "躊躇",
+        "躑躅",
+        "行走",
+        "行業"
+      ],
+      "additionalArticleIds": [
+        "pd-baidi"
       ]
     },
     {
@@ -4647,7 +5451,9 @@
       "articleId": "curve",
       "lexicon": [
         "悵惘",
-        "脈絡"
+        "脈絡",
+        "音樂",
+        "快樂"
       ]
     },
     {
@@ -4669,10 +5475,12 @@
       "lexicon": [
         "抉擇",
         "脈絡",
-        "躊躇"
+        "躊躇",
+        "蹧蹋"
       ],
       "additionalArticleIds": [
-        "alt-war"
+        "alt-war",
+        "alt-history"
       ]
     }
   ]
