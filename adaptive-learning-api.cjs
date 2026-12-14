@@ -138,7 +138,7 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
   }
   async function prepare(req,body=req.body||{}){
     const c=await context(req,body);
-    const correctionEvidence=body===req.body&&body.correctionPractice?.sourceEvidence&&(!body.quizMode||body.quizMode==='solo')&&!body.soloExtension&&Object.hasOwn(FocusedGeneration.SUBJECTS,Knowledge.subject(c.scope.subject)||c.scope.subject)&&process.env.FOCUSED_CORRECTION_V2!=='0'&&process.env.FOCUSED_GENERATION_V2!=='0' ? FocusedCorrection.source(c,body.correctionPractice.sourceEvidence,{now:now()}):null;
+    const correctionEvidence=body===req.body&&body.correctionPractice?.sourceEvidence&&(!body.quizMode||body.quizMode==='solo')&&!body.soloExtension&&Object.hasOwn(FocusedGeneration.SUBJECTS,Knowledge.subject(c.scope.subject)||c.scope.subject) ? FocusedCorrection.source(c,body.correctionPractice.sourceEvidence,{now:now()}):null;
     if(correctionEvidence)c.plan=correctionEvidence.plan;
     const conceptId=correctionEvidence?.facet.conceptId||clean(body.adaptiveConceptId,40);
     if(conceptId&&!c.plan.concepts.some(x=>x.id===conceptId))throw fail('訂正觀念不在目前範圍內');
@@ -146,9 +146,9 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
     const options={now:now(),pending,conceptId};
     // Explicit body overrides belong to trusted combat/tower routes.
     const focusedSubject=Knowledge.subject(c.scope.subject)||c.scope.subject;
-    const useV2=body===req.body&&!conceptId&&process.env.FOCUSED_LEARNING_PRIORITY!=='0'&&FocusedGeneration.enabled({regularSolo:!body.quizMode||body.quizMode==='solo',adaptiveContext:c,correction:body.correctionPractice,extension:body.soloExtension,subject:focusedSubject});
-    if(useV2&&process.env.FOCUSED_ANGLE_EXPANSION!=='0')c.plan=focusedAngles.current(c,{allowDiscovery:pending.filter(x=>x&&/^[a-f0-9]{24}$/.test(String(x.scopeId||''))&&/^f_[a-f0-9]{16}$/.test(String(x.facetId||''))).length>=3});
-    const decision=correctionEvidence?FocusedCorrection.decision(correctionEvidence):useV2?FocusedLearning.decide(c.plan,c.user.stats?.adaptiveLearningV1,{...options,subject:focusedSubject,followupsEnabled:process.env.FOCUSED_CORRECTION_V2!=='0'}):Rules.decide(c.plan,c.user.stats?.adaptiveLearningV1,options);
+    const useV2=body===req.body&&!conceptId&&FocusedGeneration.enabled({regularSolo:!body.quizMode||body.quizMode==='solo',adaptiveContext:c,correction:body.correctionPractice,extension:body.soloExtension,subject:focusedSubject});
+    if(useV2)c.plan=focusedAngles.current(c,{allowDiscovery:pending.filter(x=>x&&/^[a-f0-9]{24}$/.test(String(x.scopeId||''))&&/^f_[a-f0-9]{16}$/.test(String(x.facetId||''))).length>=3});
+    const decision=correctionEvidence?FocusedCorrection.decision(correctionEvidence):useV2?FocusedLearning.decide(c.plan,c.user.stats?.adaptiveLearningV1,{...options,subject:focusedSubject}):Rules.decide(c.plan,c.user.stats?.adaptiveLearningV1,options);
     // A client slot is only an ordering hint for already eligible server targets.
     // It cannot specify its own facet, curriculum or arbitrary difficulty.
     const focused=c.user.gameSettings?.sourceMode==='focused' && (!body.quizMode||body.quizMode==='solo') && !conceptId && !body.correctionPractice;
@@ -192,14 +192,14 @@ function createAdaptiveLearning({resolve=()=>playerRepository.resolve(),verify=v
         else {const custom=customOutline(scope);if(custom)plan=normalizePlan(custom,scope,'rules');}
       }
     }
-    if(plan&&process.env.FOCUSED_ANGLE_EXPANSION!=='0'){
+    if(plan){
       const ext=await db.collection('adaptiveScopePlans').doc(FocusedAngles.keyFor(plan,Catalog.revision)).get();
       const d=ext.exists?ext.data():null;
       if(d?.schema===2&&d.policy===FocusedAngles.VERSION&&d.scopeId===plan.scopeId&&d.baseVersion===plan.version&&d.curriculumRevision===Catalog.revision){
         plan=FocusedAngles.merge(plan,d.methods);overlayStatus='loaded';
       }else overlayStatus='none';
     }else if(plan)overlayStatus='disabled';
-    return FocusedAbility.build(scope,plan,raw,{now:now(),overlayStatus,followupsEnabled:process.env.FOCUSED_CORRECTION_V2!=='0'});
+    return FocusedAbility.build(scope,plan,raw,{now:now(),overlayStatus});
   }
   async function lesson(req){
     const c=await context(req),concept=c.plan.concepts.find(x=>x.id===req.body?.conceptId),state=Rules.scopeState(c.user.stats?.adaptiveLearningV1,c.scope.scopeId);

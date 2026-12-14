@@ -17,8 +17,8 @@ const SUBJECTS=Object.freeze({
 });
 const language=s=>s==='國文'||s==='英文';
 const highRisk=s=>s==='數學'||s==='物理';
-function enabled({regularSolo,adaptiveContext,correction,extension,subject,env=process.env}={}){
-  return env.FOCUSED_GENERATION_V2!=='0'&&regularSolo===true&&!!adaptiveContext?.uid&&adaptiveContext.user?.gameSettings?.sourceMode==='focused'&&!correction&&!extension&&Object.hasOwn(SUBJECTS,subject);
+function enabled({regularSolo,adaptiveContext,correction,extension,subject}={}){
+  return regularSolo===true&&!!adaptiveContext?.uid&&adaptiveContext.user?.gameSettings?.sourceMode==='focused'&&!correction&&!extension&&Object.hasOwn(SUBJECTS,subject);
 }
 function depth(subject,difficulty){
   if(language(subject))return {cognitive:'依理解深度',steps:'依語文理解需要',instruction:'難度僅為既有排程的相容標記，不必遵循固定分級；從教材理解延伸至語境、推論與比較。'};

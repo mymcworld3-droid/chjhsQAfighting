@@ -914,7 +914,7 @@ async function generateQuiz(req, res) {
     const openFocusedGeneration=focusedV2||focusedCorrection;
     if(focusedCorrection)correction={...correction,sourceQuestion:VisualEngine.transportText(adaptiveContext.correctionEvidence.question,1000)};
     const focusedFollowup=focusedV2&&adaptiveContext.decision.targets.some(f=>f.focusedFollowup);
-    const focusedLanguage=focusedV2&&FocusedGeneration.language(focusedSubject)&&process.env.FOCUSED_LANGUAGE_POLICY!=='0' ? FocusedGeneration.languagePolicy.describe({...adaptiveContext.scope,subject:focusedSubject},CurriculumCatalog):null;
+    const focusedLanguage=focusedV2&&FocusedGeneration.language(focusedSubject) ? FocusedGeneration.languagePolicy.describe({...adaptiveContext.scope,subject:focusedSubject},CurriculumCatalog):null;
     const languageTrack=focusedLanguage?FocusedGeneration.languagePolicy.selectTrack({scope:{...focusedLanguage,scopeId:adaptiveContext.scope.scopeId},presented:req.body?.focusedLanguagePresented,pending:req.body?.focusedLanguagePending,slot:req.body?.focusedPrefetchSlot}):'';
     const languageInstruction=focusedLanguage?FocusedGeneration.languagePolicy.instruction(focusedLanguage,languageTrack):'';
     const languageSupplyKey=focusedLanguage?FocusedGeneration.languagePolicy.VERSION+':'+(languageTrack||'scope-only'):'';
@@ -1118,7 +1118,7 @@ async function generateQuiz(req, res) {
         // Stable audit across spare retries; never use model confidence or client hints to waive review.
         const auditSample=crypto.createHash('sha256').update(JSON.stringify([raw.q,raw.correct,raw.wrong])).digest().readUInt32BE(0)%10===0;
         const discovered=adaptiveContext.plan.facets.some(f=>f.discovered===true&&f.id===(raw.adaptive_facet_id||raw.adaptive?.facetId));
-        return FocusedGeneration.reviewPlan({subject:focusedSubject,difficulty:taskDifficulty,raw,scope:adaptiveContext.scope,hasVisual:VisualEngine.hasQuestion(raw),hasExclusions:scopeExclusions.length>0,exactArithmetic,auditSample,minimum:(discovered||languageTrack==='lesson-outline'||focusedFollowup)?Math.max(2,minimum):minimum,strict:process.env.FOCUSED_REVIEW_STRICT==='1'});
+        return FocusedGeneration.reviewPlan({subject:focusedSubject,difficulty:taskDifficulty,raw,scope:adaptiveContext.scope,hasVisual:VisualEngine.hasQuestion(raw),hasExclusions:scopeExclusions.length>0,exactArithmetic,auditSample,minimum:(discovered||languageTrack==='lesson-outline'||focusedFollowup)?Math.max(2,minimum):minimum});
     };
     const validateCandidate = (parsed, extraQuestions = [], extraTemplates = []) => {
         Knowledge.assertLabel(parsed, subject, targetKnowledgePointId);
@@ -1287,7 +1287,7 @@ async function generateQuiz(req, res) {
                     if(risk?.tier===3){const [verdict]=await Promise.all([completeCheck(),blindCheck()]);return verdict;}
                     return completeCheck();
                 };
-                if(!focusedV2||process.env.FOCUSED_REVIEW_CACHE==='0')return execute();
+                if(!focusedV2)return execute();
                 // Never reuse approval after changing question, scope, policy or review strength.
                 const reviewKey=crypto.createHash('sha256').update(JSON.stringify([
                     FocusedGeneration.VERSION,FocusedGeneration.REVIEW_VERSION,adaptiveContext.uid,

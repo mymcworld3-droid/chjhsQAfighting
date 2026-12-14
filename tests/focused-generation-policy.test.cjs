@@ -1,10 +1,10 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const P=require('../focused-generation-policy.cjs'),{createQuizTaskPlan}=require('../quiz-generation-tasks.cjs');
-const ctx={regularSolo:true,adaptiveContext:{uid:'test',user:{gameSettings:{sourceMode:'focused'}}},subject:'數學',env:{}};
+const ctx={regularSolo:true,adaptiveContext:{uid:'test',user:{gameSettings:{sourceMode:'focused'}}},subject:'數學'};
 test('new policy is scoped to authenticated ordinary focused practice',()=>{
  assert.equal(P.enabled(ctx),true);
- for(const x of [{regularSolo:false},{correction:{}},{extension:true},{env:{FOCUSED_GENERATION_V2:'0'}},{adaptiveContext:null},{adaptiveContext:{...ctx.adaptiveContext,uid:''}},{adaptiveContext:{...ctx.adaptiveContext,user:{gameSettings:{sourceMode:'random'}}}},{subject:'unknown'}])assert.equal(P.enabled({...ctx,...x}),false);
+ for(const x of [{regularSolo:false},{correction:{}},{extension:true},{adaptiveContext:null},{adaptiveContext:{...ctx.adaptiveContext,uid:''}},{adaptiveContext:{...ctx.adaptiveContext,user:{gameSettings:{sourceMode:'random'}}}},{subject:'unknown'}])assert.equal(P.enabled({...ctx,...x}),false);
 });
 test('subject strategies allow creativity without hard step caps',()=>{
  for(const subject of ['國文','英文','數學','物理','化學','生物','歷史','地理','公民','地科'])assert.ok(P.SUBJECTS[subject]);
@@ -105,7 +105,7 @@ test('cache includes exact review input, scope, policy and tier',()=>{
  assert.match(s,/adaptiveContext\.scope\.scopeId,adaptiveContext\.plan\.version,CurriculumCatalog\.revision/);
  assert.match(s,/scopeExclusions,risk\.tier,sourceModel,reviewOptions\.thinkingLevel,reviewPrompt/);
  assert.match(s,/FocusedGeneration\.reviewCache\.run\(reviewKey,execute\)/);
- assert.match(s,/FOCUSED_REVIEW_CACHE==='0'/);
+ assert.match(s,/if\(!focusedV2\)return execute\(\)/);
 });
 
 
@@ -115,4 +115,28 @@ test('new learning angles are tested substantively without fixing their creative
  assert.match(P.reviewGuidance('生物',facet,'medium'),/未測到此角度或越界，approved=false/);
  const s=fs.readFileSync(require.resolve('../server.js'),'utf8');
  assert.match(s,/minimum:\(discovered\|\|languageTrack==='lesson-outline'\|\|focusedFollowup\)\?Math\.max\(2,minimum\):minimum/);
+});
+
+test('legacy focused environment switches cannot disable or change the production policy',()=>{
+ const flags={FOCUSED_GENERATION_V2:'0',FOCUSED_LEARNING_PRIORITY:'0',FOCUSED_ANGLE_EXPANSION:'0',FOCUSED_LANGUAGE_POLICY:'0',FOCUSED_CORRECTION_V2:'0',FOCUSED_REVIEW_CACHE:'0',FOCUSED_REVIEW_STRICT:'1'};
+ const before=Object.fromEntries(Object.keys(flags).map(k=>[k,process.env[k]]));
+ try {
+  Object.assign(process.env,flags);
+  assert.equal(P.enabled(ctx),true);
+  assert.equal(P.enabled({...ctx,regularSolo:false}),false);
+  assert.equal(P.enabled({...ctx,correction:{}}),false);
+  assert.equal(P.enabled({...ctx,extension:true}),false);
+  assert.equal(P.enabled({...ctx,env:flags}),true);
+  const s=fs.readFileSync(require.resolve('../server.js'),'utf8');
+  const a=fs.readFileSync(require.resolve('../adaptive-learning-api.cjs'),'utf8');
+  const p=fs.readFileSync(require.resolve('../focused-generation-policy.cjs'),'utf8');
+  for(const key of Object.keys(flags))for(const source of [s,a,p])assert.ok(!source.includes(key),'legacy environment switch still referenced: '+key);
+  assert.match(a,/if\(useV2\)c\.plan=focusedAngles\.current/);
+  assert.match(a,/useV2\?FocusedLearning\.decide/);
+  assert.match(a,/if\(plan\)\{/);
+  assert.match(s,/focusedV2&&FocusedGeneration\.language\(focusedSubject\) \?/);
+  assert.match(s,/if\(!focusedV2\)return execute\(\)/);
+ } finally {
+  for(const [key,value] of Object.entries(before))if(value===undefined)delete process.env[key];else process.env[key]=value;
+ }
 });
