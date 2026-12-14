@@ -1,0 +1,1412 @@
+{
+  "schema": 1,
+  "revision": "senior-english-original-theme-v1",
+  "limitations": "依既有課名獨立自編主題字詞與應用方向；不是課本字表、指定文法或來源內容。來源僅教材目次。不得作為教材核實證據。",
+  "rows": [
+    {
+      "bookId": "hanlin-108-english-1",
+      "level": "高中一年級",
+      "unit": "Lesson 1 Building a Better Relationship",
+      "words": [
+        "relationship",
+        "trust",
+        "compromise"
+      ],
+      "phrases": [
+        "build trust"
+      ],
+      "practice": [
+        "情態動詞表達建議"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-1",
+      "level": "高中一年級",
+      "unit": "Lesson 2 Pandora’s Box",
+      "words": [
+        "curiosity",
+        "consequence",
+        "hope"
+      ],
+      "phrases": [
+        "give in to temptation"
+      ],
+      "practice": [
+        "過去式與因果連接"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-1",
+      "level": "高中一年級",
+      "unit": "Lesson 3 Fun Food Facts",
+      "words": [
+        "nutrition",
+        "ingredient",
+        "consume"
+      ],
+      "phrases": [
+        "be rich in"
+      ],
+      "practice": [
+        "可數及不可數名詞"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-1",
+      "level": "高中一年級",
+      "unit": "Lesson 4 Love Never Really Says Goodbye",
+      "words": [
+        "memory",
+        "farewell",
+        "grief"
+      ],
+      "phrases": [
+        "keep in touch"
+      ],
+      "practice": [
+        "過去事件與現在感受"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-1",
+      "level": "高中一年級",
+      "unit": "Lesson 5 There’s Nothing Ordinary about a Vending Machine!",
+      "words": [
+        "convenience",
+        "dispense",
+        "purchase"
+      ],
+      "phrases": [
+        "be available to"
+      ],
+      "practice": [
+        "不定詞表目的"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-1",
+      "level": "高中一年級",
+      "unit": "Lesson 6 Getting Rid of Trolls",
+      "words": [
+        "anonymous",
+        "insult",
+        "moderation"
+      ],
+      "phrases": [
+        "deal with"
+      ],
+      "practice": [
+        "情態動詞與建設性回饋"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-1",
+      "level": "高中一年級",
+      "unit": "Lesson 7 How Light from a Bottle Can Change the World",
+      "words": [
+        "innovation",
+        "affordable",
+        "illuminate"
+      ],
+      "phrases": [
+        "make use of"
+      ],
+      "practice": [
+        "被動語態描述過程"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-1",
+      "level": "高中一年級",
+      "unit": "Lesson 8 A Life Without Limits",
+      "words": [
+        "obstacle",
+        "determination",
+        "achievement"
+      ],
+      "phrases": [
+        "overcome difficulties"
+      ],
+      "practice": [
+        "despite 與 although"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-1",
+      "level": "高中一年級",
+      "unit": "Lesson 9 The Little Prince",
+      "words": [
+        "friendship",
+        "imagination",
+        "responsibility"
+      ],
+      "phrases": [
+        "care for"
+      ],
+      "practice": [
+        "原因與讓步子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Lesson 1 When in Rome, Eat Like a Roman",
+      "words": [
+        "custom",
+        "etiquette",
+        "hospitality"
+      ],
+      "phrases": [
+        "adapt to"
+      ],
+      "practice": [
+        "禮貌建議"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Lesson 2 The Power of the Priming Effect",
+      "words": [
+        "stimulus",
+        "influence",
+        "perception"
+      ],
+      "phrases": [
+        "be affected by"
+      ],
+      "practice": [
+        "被動與因果表達"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Lesson 3 Pictures in Poetry",
+      "words": [
+        "imagery",
+        "metaphor",
+        "rhythm"
+      ],
+      "phrases": [
+        "bring to mind"
+      ],
+      "practice": [
+        "as if 與 like 比較"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Lesson 4 Skin Problems: Exposing the Myths",
+      "words": [
+        "myth",
+        "evidence",
+        "irritation"
+      ],
+      "phrases": [
+        "be prone to"
+      ],
+      "practice": [
+        "轉折連接詞"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Lesson 5 Listen Your Stress Away",
+      "words": [
+        "relaxation",
+        "tension",
+        "concentration"
+      ],
+      "phrases": [
+        "cope with"
+      ],
+      "practice": [
+        "may 表可能性"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Lesson 6 A Voice for All Girls",
+      "words": [
+        "equality",
+        "education",
+        "advocate"
+      ],
+      "phrases": [
+        "speak up for"
+      ],
+      "practice": [
+        "so that 表目的"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Lesson 7 Music from the Trash Mountain",
+      "words": [
+        "recycle",
+        "orchestra",
+        "instrument"
+      ],
+      "phrases": [
+        "turn A into B"
+      ],
+      "practice": [
+        "被動語態描述轉化"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Lesson 8 The Ultimate Runner",
+      "words": [
+        "endurance",
+        "pace",
+        "stamina"
+      ],
+      "phrases": [
+        "keep up with"
+      ],
+      "practice": [
+        "比較級"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Lesson 9 Printing a New World",
+      "words": [
+        "prototype",
+        "layer",
+        "manufacture"
+      ],
+      "phrases": [
+        "be made of"
+      ],
+      "practice": [
+        "順序連接詞"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/10_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Lesson 1 Don't Skip Your Sleep",
+      "words": [
+        "sleep",
+        "deprivation",
+        "alertness"
+      ],
+      "phrases": [
+        "get enough rest"
+      ],
+      "practice": [
+        "條件句與習慣"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Lesson 2 The Man at the Front of the Class",
+      "words": [
+        "inclusion",
+        "empathy",
+        "classroom"
+      ],
+      "phrases": [
+        "make room for"
+      ],
+      "practice": [
+        "關係子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Lesson 3 A Journey through Time",
+      "words": [
+        "heritage",
+        "timeline",
+        "preserve"
+      ],
+      "phrases": [
+        "date back to"
+      ],
+      "practice": [
+        "時間標記"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Lesson 4 The Nightingale and the Rose",
+      "words": [
+        "sacrifice",
+        "devotion",
+        "disappointment"
+      ],
+      "phrases": [
+        "in exchange for"
+      ],
+      "practice": [
+        "whereas 對比"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Lesson 5 Write for Rights",
+      "words": [
+        "petition",
+        "justice",
+        "solidarity"
+      ],
+      "phrases": [
+        "take action"
+      ],
+      "practice": [
+        "情態動詞與論證"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Lesson 6 A Cultural Highlight of Taiwan",
+      "words": [
+        "festival",
+        "ritual",
+        "identity"
+      ],
+      "phrases": [
+        "be associated with"
+      ],
+      "practice": [
+        "描述與詮釋"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Lesson 7 The Price of Captivity",
+      "words": [
+        "captivity",
+        "habitat",
+        "welfare"
+      ],
+      "phrases": [
+        "in the wild"
+      ],
+      "practice": [
+        "讓步子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Lesson 8 When Less Means More",
+      "words": [
+        "minimalism",
+        "clutter",
+        "possession"
+      ],
+      "phrases": [
+        "cut down on"
+      ],
+      "practice": [
+        "less 與 fewer"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Lesson 9 Seven New Year’s Eves",
+      "words": [
+        "celebration",
+        "countdown",
+        "tradition"
+      ],
+      "phrases": [
+        "ring in the new year"
+      ],
+      "practice": [
+        "文化比較句型"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Lesson 10 Miles to Go before You Drink",
+      "words": [
+        "scarcity",
+        "sanitation",
+        "access"
+      ],
+      "phrases": [
+        "gain access to"
+      ],
+      "practice": [
+        "數量詞"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_1_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Lesson 1 Are You Proactive or Reactive?",
+      "words": [
+        "initiative",
+        "reaction",
+        "responsibility"
+      ],
+      "phrases": [
+        "take the initiative"
+      ],
+      "practice": [
+        "條件句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Lesson 2 The Art and Science of Origami",
+      "words": [
+        "fold",
+        "geometry",
+        "structure"
+      ],
+      "phrases": [
+        "fold into"
+      ],
+      "practice": [
+        "流程與目的"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Lesson 3 The Defeat of Alikakay—the Wicked Giant",
+      "words": [
+        "courage",
+        "legend",
+        "strategy"
+      ],
+      "phrases": [
+        "stand up to"
+      ],
+      "practice": [
+        "過去式與因果"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Lesson 4 Food Philosopher André Chiang",
+      "words": [
+        "cuisine",
+        "philosophy",
+        "ingredient"
+      ],
+      "phrases": [
+        "pay attention to"
+      ],
+      "practice": [
+        "關係子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Lesson 5 Into the Woods",
+      "words": [
+        "forest",
+        "exploration",
+        "uncertainty"
+      ],
+      "phrases": [
+        "venture into"
+      ],
+      "practice": [
+        "場景描寫"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Lesson 6 An Ocean of Plastic",
+      "words": [
+        "pollution",
+        "marine",
+        "debris"
+      ],
+      "phrases": [
+        "break down"
+      ],
+      "practice": [
+        "被動及因果"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Lesson 7 Saving the Louvre",
+      "words": [
+        "museum",
+        "preservation",
+        "evacuation"
+      ],
+      "phrases": [
+        "protect A from B"
+      ],
+      "practice": [
+        "目的子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Lesson 8 YouTube Your Way to Fame",
+      "words": [
+        "audience",
+        "platform",
+        "reputation"
+      ],
+      "phrases": [
+        "rise to fame"
+      ],
+      "practice": [
+        "優缺點比較"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Lesson 9 The Land of Fire and Ice",
+      "words": [
+        "volcano",
+        "glacier",
+        "geothermal"
+      ],
+      "phrases": [
+        "be shaped by"
+      ],
+      "practice": [
+        "地理對比"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_2_1_reading"
+    },
+    {
+      "bookId": "hanlin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Lesson 10 The Last Day",
+      "words": [
+        "deadline",
+        "reflection",
+        "farewell"
+      ],
+      "phrases": [
+        "look back on"
+      ],
+      "practice": [
+        "過去與未來意圖"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.hopenglish.com/hanlin/11_2_1_reading"
+    },
+    {
+      "bookId": "sanmin-108-english-1",
+      "level": "高中一年級",
+      "unit": "UNIT 1 The First Day of School Around the World",
+      "words": [
+        "orientation",
+        "routine",
+        "uniform"
+      ],
+      "phrases": [
+        "get used to"
+      ],
+      "practice": [
+        "while 比較校園習慣"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/009636573"
+    },
+    {
+      "bookId": "sanmin-108-english-1",
+      "level": "高中一年級",
+      "unit": "UNIT 2 A Lesson in Forgiveness",
+      "words": [
+        "forgiveness",
+        "apology",
+        "resentment"
+      ],
+      "phrases": [
+        "make amends"
+      ],
+      "practice": [
+        "原因子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/009636573"
+    },
+    {
+      "bookId": "sanmin-108-english-1",
+      "level": "高中一年級",
+      "unit": "UNIT 3 Making Society Work",
+      "words": [
+        "cooperation",
+        "rule",
+        "responsibility"
+      ],
+      "phrases": [
+        "contribute to"
+      ],
+      "practice": [
+        "條件句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/009636573"
+    },
+    {
+      "bookId": "sanmin-108-english-1",
+      "level": "高中一年級",
+      "unit": "UNIT 4 A Colorful Life",
+      "words": [
+        "color",
+        "perception",
+        "emotion"
+      ],
+      "phrases": [
+        "be associated with"
+      ],
+      "practice": [
+        "主觀聯想與事實"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/009636573"
+    },
+    {
+      "bookId": "sanmin-108-english-1",
+      "level": "高中一年級",
+      "unit": "UNIT 5 Go to Bed!",
+      "words": [
+        "sleep",
+        "fatigue",
+        "schedule"
+      ],
+      "phrases": [
+        "stay up"
+      ],
+      "practice": [
+        "情態動詞建議"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/009636573"
+    },
+    {
+      "bookId": "sanmin-108-english-1",
+      "level": "高中一年級",
+      "unit": "UNIT 6 The Real ‘Price’ of Plastic",
+      "words": [
+        "plastic",
+        "waste",
+        "consumption"
+      ],
+      "phrases": [
+        "cut back on"
+      ],
+      "practice": [
+        "短期與長期比較"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/009636573"
+    },
+    {
+      "bookId": "sanmin-108-english-1",
+      "level": "高中一年級",
+      "unit": "UNIT 7 A Little Science Works a Lot of Magic",
+      "words": [
+        "experiment",
+        "observation",
+        "reaction"
+      ],
+      "phrases": [
+        "carry out"
+      ],
+      "practice": [
+        "if 預測"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/009636573"
+    },
+    {
+      "bookId": "sanmin-108-english-1",
+      "level": "高中一年級",
+      "unit": "UNIT 8 Customs and Superstitions Everywhere",
+      "words": [
+        "superstition",
+        "belief",
+        "ritual"
+      ],
+      "phrases": [
+        "pass down"
+      ],
+      "practice": [
+        "被動與文化比較"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/009636573"
+    },
+    {
+      "bookId": "sanmin-108-english-1",
+      "level": "高中一年級",
+      "unit": "UNIT 9 The World’s Love Affair with Chocolate",
+      "words": [
+        "chocolate",
+        "demand",
+        "cultivation"
+      ],
+      "phrases": [
+        "be derived from"
+      ],
+      "practice": [
+        "順序連接詞"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/009636573"
+    },
+    {
+      "bookId": "sanmin-108-english-1",
+      "level": "高中一年級",
+      "unit": "UNIT 10 A ‘Hero’ Called Frankenstein",
+      "words": [
+        "creation",
+        "ambition",
+        "consequence"
+      ],
+      "phrases": [
+        "take responsibility for"
+      ],
+      "practice": [
+        "自編倫理情境"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/009636573"
+    },
+    {
+      "bookId": "sanmin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Unit 1 Animal Imagery in Different Languages",
+      "words": [
+        "animal",
+        "metaphor",
+        "association"
+      ],
+      "phrases": [
+        "refer to"
+      ],
+      "practice": [
+        "跨語言比喻比較"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/007588882"
+    },
+    {
+      "bookId": "sanmin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Unit 2 Reading Can Be a Daring Act",
+      "words": [
+        "reading",
+        "censorship",
+        "perspective"
+      ],
+      "phrases": [
+        "challenge assumptions"
+      ],
+      "practice": [
+        "讓步子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/007588882"
+    },
+    {
+      "bookId": "sanmin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Unit 3 One Box, Many Solutions",
+      "words": [
+        "container",
+        "design",
+        "solution"
+      ],
+      "phrases": [
+        "make the most of"
+      ],
+      "practice": [
+        "目的表達"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/007588882"
+    },
+    {
+      "bookId": "sanmin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Unit 4 Let's Dig In!",
+      "words": [
+        "cuisine",
+        "utensil",
+        "etiquette"
+      ],
+      "phrases": [
+        "dig in"
+      ],
+      "practice": [
+        "禮貌請求"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/007588882"
+    },
+    {
+      "bookId": "sanmin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Unit 5 Gaming for Good?",
+      "words": [
+        "gaming",
+        "collaboration",
+        "benefit"
+      ],
+      "phrases": [
+        "be beneficial to"
+      ],
+      "practice": [
+        "舉例論證"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/007588882"
+    },
+    {
+      "bookId": "sanmin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Unit 6 Mother's Hands",
+      "words": [
+        "care",
+        "gesture",
+        "appreciation"
+      ],
+      "phrases": [
+        "show appreciation for"
+      ],
+      "practice": [
+        "時態選擇"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/007588882"
+    },
+    {
+      "bookId": "sanmin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Unit 7 Celebrating Science That Is Anything But Useful",
+      "words": [
+        "research",
+        "curiosity",
+        "discovery"
+      ],
+      "phrases": [
+        "lead to"
+      ],
+      "practice": [
+        "目的與結果"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/007588882"
+    },
+    {
+      "bookId": "sanmin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Unit 8 The Hidden Costs of Our Clothing",
+      "words": [
+        "clothing",
+        "labor",
+        "sustainability"
+      ],
+      "phrases": [
+        "come at a cost"
+      ],
+      "practice": [
+        "成本比較"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/007588882"
+    },
+    {
+      "bookId": "sanmin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Unit 9 Why Do We Lie?",
+      "words": [
+        "deception",
+        "honesty",
+        "motive"
+      ],
+      "phrases": [
+        "tell the truth"
+      ],
+      "practice": [
+        "間接引語"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/007588882"
+    },
+    {
+      "bookId": "sanmin-108-english-2",
+      "level": "高中一年級",
+      "unit": "Unit 10 The Men Behind Sherlock Holmes",
+      "words": [
+        "detective",
+        "deduction",
+        "evidence"
+      ],
+      "phrases": [
+        "rule out"
+      ],
+      "practice": [
+        "推論與觀察"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/007588882"
+    },
+    {
+      "bookId": "sanmin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Unit 1 Wrestling with Cultural Differences",
+      "words": [
+        "culture",
+        "misunderstanding",
+        "adaptation"
+      ],
+      "phrases": [
+        "come to terms with"
+      ],
+      "practice": [
+        "讓步子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/010608379"
+    },
+    {
+      "bookId": "sanmin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Unit 2 Social Media: Finding a Balance",
+      "words": [
+        "social",
+        "media",
+        "balance",
+        "distraction"
+      ],
+      "phrases": [
+        "set limits on"
+      ],
+      "practice": [
+        "習慣與建議"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/010608379"
+    },
+    {
+      "bookId": "sanmin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Unit 3 Dying to Be Attractive",
+      "words": [
+        "appearance",
+        "pressure",
+        "risk"
+      ],
+      "phrases": [
+        "live up to"
+      ],
+      "practice": [
+        "理想與風險對比"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/010608379"
+    },
+    {
+      "bookId": "sanmin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Unit 4 A Quest for Taiwan's Freedom",
+      "words": [
+        "freedom",
+        "civic",
+        "participation"
+      ],
+      "phrases": [
+        "stand up for"
+      ],
+      "practice": [
+        "目的子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/010608379"
+    },
+    {
+      "bookId": "sanmin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Unit 5 The Stolen Generations: An Australian Tragedy",
+      "words": [
+        "displacement",
+        "identity",
+        "heritage"
+      ],
+      "phrases": [
+        "be separated from"
+      ],
+      "practice": [
+        "歷史觀點，不捏造史實"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/010608379"
+    },
+    {
+      "bookId": "sanmin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Unit 6 They’re Back!",
+      "words": [
+        "return",
+        "restoration",
+        "recovery"
+      ],
+      "phrases": [
+        "make a comeback"
+      ],
+      "practice": [
+        "今昔對比"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/010608379"
+    },
+    {
+      "bookId": "sanmin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Unit 7 Gynaikratia: The DayWomen ‘Rule’",
+      "words": [
+        "tradition",
+        "role",
+        "equality"
+      ],
+      "phrases": [
+        "take turns"
+      ],
+      "practice": [
+        "while 對比角色"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/010608379"
+    },
+    {
+      "bookId": "sanmin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Unit 8 Choose Love",
+      "words": [
+        "compassion",
+        "choice",
+        "conflict"
+      ],
+      "phrases": [
+        "reach out to"
+      ],
+      "practice": [
+        "條件句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/010608379"
+    },
+    {
+      "bookId": "sanmin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Unit 9 Celebrations that Come with a Price",
+      "words": [
+        "celebration",
+        "expense",
+        "impact"
+      ],
+      "phrases": [
+        "come at a price"
+      ],
+      "practice": [
+        "利弊權衡"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/010608379"
+    },
+    {
+      "bookId": "sanmin-108-english-3",
+      "level": "高中二年級",
+      "unit": "Unit 10 A Human War for a Dispute Among Gods",
+      "words": [
+        "myth",
+        "dispute",
+        "loyalty"
+      ],
+      "phrases": [
+        "be caught up in"
+      ],
+      "practice": [
+        "人物動機"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/010608379"
+    },
+    {
+      "bookId": "sanmin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Unit 1 A Love Coach’s Game Plan",
+      "words": [
+        "relationship",
+        "communication",
+        "boundary"
+      ],
+      "phrases": [
+        "work things out"
+      ],
+      "practice": [
+        "情態動詞建議"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013675432"
+    },
+    {
+      "bookId": "sanmin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Unit 2 The Truth About Fake News",
+      "words": [
+        "misinformation",
+        "source",
+        "verification"
+      ],
+      "phrases": [
+        "check the facts"
+      ],
+      "practice": [
+        "證據與意見"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013675432"
+    },
+    {
+      "bookId": "sanmin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Unit 3 The Woman That Never Dies",
+      "words": [
+        "legacy",
+        "remembrance",
+        "influence"
+      ],
+      "phrases": [
+        "live on"
+      ],
+      "practice": [
+        "現在完成式"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013675432"
+    },
+    {
+      "bookId": "sanmin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Unit 4 The Journey Ahead",
+      "words": [
+        "journey",
+        "goal",
+        "transition"
+      ],
+      "phrases": [
+        "move forward"
+      ],
+      "practice": [
+        "意圖與期待"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013675432"
+    },
+    {
+      "bookId": "sanmin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Unit 5 A Future Without Forests",
+      "words": [
+        "forest",
+        "biodiversity",
+        "conservation"
+      ],
+      "phrases": [
+        "be at risk"
+      ],
+      "practice": [
+        "因果與解方"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013675432"
+    },
+    {
+      "bookId": "sanmin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Unit 6 Would It Be Right to Let Our Loved Ones Go?",
+      "words": [
+        "ethics",
+        "dignity",
+        "autonomy"
+      ],
+      "phrases": [
+        "weigh up"
+      ],
+      "practice": [
+        "觀點比較"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013675432"
+    },
+    {
+      "bookId": "sanmin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Unit 7 Living Together for the Greater Good",
+      "words": [
+        "cooperation",
+        "common",
+        "good"
+      ],
+      "phrases": [
+        "work toward"
+      ],
+      "practice": [
+        "目的與結果"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013675432"
+    },
+    {
+      "bookId": "sanmin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Unit 8 To Bribe or Not to Bribe, That Is the Question",
+      "words": [
+        "bribery",
+        "integrity",
+        "fairness"
+      ],
+      "phrases": [
+        "turn down"
+      ],
+      "practice": [
+        "虛構倫理情境"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013675432"
+    },
+    {
+      "bookId": "sanmin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Unit 9 A Slash Career: The Mainstream in the Future",
+      "words": [
+        "career",
+        "flexibility",
+        "expertise"
+      ],
+      "phrases": [
+        "take on"
+      ],
+      "practice": [
+        "關係子句"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013675432"
+    },
+    {
+      "bookId": "sanmin-108-english-4",
+      "level": "高中二年級",
+      "unit": "Unit 10 Anne Frank’s Diary",
+      "words": [
+        "diary",
+        "testimony",
+        "memory"
+      ],
+      "phrases": [
+        "keep a diary"
+      ],
+      "practice": [
+        "觀點與史實"
+      ],
+      "basis": "original-theme-extension",
+      "source": "https://www.sanmin.com.tw/product/index/013675432"
+    }
+  ]
+}

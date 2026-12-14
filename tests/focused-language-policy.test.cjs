@@ -188,3 +188,9 @@ test('Sanmin edition B samples cover nine main lessons per book, never leak to o
   }
  }
 });
+
+test('original English thematic extensions are scope-isolated and not attested evidence',()=>{
+ const E=require('../focused-english-original-theme.cjs'),data=require('../curriculum-data/senior-english-original-theme.json'),C=require('../curriculum-catalog.cjs');assert.equal(data.rows.length,78);assert.equal(new Set(data.rows.map(r=>r.bookId+':'+r.unit)).size,data.rows.length);
+ for(const r of data.rows){assert.ok(C.catalog(r.level,'英文').books.find(b=>b.bookId===r.bookId)?.units.some(u=>u.unit===r.unit));const base={subject:'英文',level:r.level,bookId:r.bookId,unit:r.unit};assert.ok(E.lookup({...base,selected:['字彙']}).words.length);assert.equal(E.lookup({...base,selected:['文法']}).words,undefined);assert.equal(E.lookup({...base,selected:['閱讀理解']}),null);assert.equal(E.lookup({...base,bookId:'unrelated',selected:['字彙']}),null);}
+ const r=data.rows[0],context={subject:'英文',originalTheme:E.lookup({subject:'英文',...r,selected:['字彙']})};assert.match(L.instruction(context,'application'),/originalTheme/);assert.doesNotMatch(L.instruction(context,'lesson-outline'),/originalTheme/);assert.notEqual(L.supplyVersion(context),L.supplyVersion({}));
+});
