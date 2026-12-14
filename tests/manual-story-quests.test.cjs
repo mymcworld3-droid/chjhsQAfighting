@@ -103,22 +103,14 @@ test('replaying a completed chapter never writes progress or emits a new viewing
   assert.equal(ctx.active, false);
 });
 
-test('legacy story navigation opens its own chapter and gives feedback when busy without an active story quest', () => {
+test('retired story tasks no longer navigate even when an old task is present', () => {
   const client = fs.readFileSync(path.join(__dirname, '../public/cultivation/quest-system.js'), 'utf8');
   const source = client.slice(client.indexOf('  function go('), client.indexOf('  function mount()'));
   assert.ok(!require('../public/cultivation/quest-rules.js').PATH.some(q=>q.metric==='story'));
-  const q={destination:'story',chapterId:'qi-five-dongtian'};
-  let opened = true;
-  const calls = [], messages = [];
-  const ctx = vm.createContext({
-    window: { openXiuxianStoryChapter: id => { calls.push(id); return opened; } },
-    status: message => messages.push(message)
-  });
-  vm.runInContext(source, ctx);
-  ctx.go(q.destination, q);
-  assert.deepEqual(calls, ['qi-five-dongtian']);
-  assert.equal(messages.length, 0);
-  opened = false;
-  ctx.go(q.destination, q);
-  assert.match(messages[0], /先結束目前的戰鬥或其他彈窗/);
+  const calls=[];
+  const ctx=vm.createContext({window:{openXiuxianStoryChapter:id=>calls.push(id)}});
+  vm.runInContext(source,ctx);
+  ctx.go('story',{destination:'story',chapterId:'qi-five-dongtian'});
+  assert.deepEqual(calls,[]);
+  assert.doesNotMatch(client,/觀看劇情/);
 });

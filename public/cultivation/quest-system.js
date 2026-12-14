@@ -251,7 +251,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     $('quest-open')?.setAttribute('aria-label', available ? '任務，有獎勵可領取' : '任務');
   }
   function card(q, kind) {
-    const label = q.claimed ? '已領取' : q.locked ? '尚未解鎖' : q.supplemental ? '補領副本券' : q.claimable ? '領取獎勵' : q.metric === 'story' ? '觀看劇情' : '前往修行';
+    const label = q.claimed ? '已領取' : q.locked ? '尚未解鎖' : q.supplemental ? '補領副本券' : q.claimable ? '領取獎勵' : '前往修行';
     return `<article class="quest-card ${kind === 'path' ? 'quest-path-card' : ''} ${q.claimable ? 'quest-ready' : ''} ${q.claimed ? 'quest-claimed' : ''}">
       <div class="quest-card-heading"><h4>${esc(q.title)}</h4>${globalThis.QACommunityPresentation.statusMarkup(q.claimed?'complete':q.claimable?'pending':'active',q.claimed?'已完成':q.claimable?'待領獎':'進行中')}</div>
       <p>${esc(q.description)}</p>
@@ -528,11 +528,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       meditation: () => { void window.openDailyMeditation?.(); },
       enlightenment: () => { window.dispatchEvent(new CustomEvent('xiuxian:enlightenment-open')); },
       battle: () => { void window.startBattleMatchmaking?.(); },
-      dongtian: () => { window.openDongtianPanel?.(); },
-      story: () => {
-        const opened = window.openXiuxianStoryChapter?.(q.chapterId);
-        if (!opened) status('劇情暫時無法開啟，請先結束目前的戰鬥或其他彈窗，再按「觀看劇情」。');
-      }
+      dongtian: () => { window.openDongtianPanel?.(); }
     };
     actions[destination]?.();
   }

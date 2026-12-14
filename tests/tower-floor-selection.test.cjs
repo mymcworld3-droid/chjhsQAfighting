@@ -59,3 +59,11 @@ test('the former story HTTP endpoints reject even authenticated users',async()=>
    assert.equal(res.statusCode,410);
  }
 });
+
+test('old formal story URLs return to the game without booting a story player',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ for(const name of ['trial-moyuan.html','trial-shen.html']){
+  const html=fs.readFileSync(path.join(__dirname,'../public',name),'utf8');
+  assert.match(html,/http-equiv="refresh"/);assert.doesNotMatch(html,/<script/);
+ }
+});

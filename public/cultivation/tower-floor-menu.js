@@ -2,7 +2,7 @@ import './home-trial-ecology.js';
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
 
 const MAX=1000000;
-let dialog,epoch=0,model=null,selected=1,center=1,trigger=null,scrollTimer,opening=false,owner='';
+let dialog,epoch=0,model=null,selected=1,center=1,trigger=null,scrollTimer,opening=false,owner='',programmaticUntil=0;
 const $=s=>dialog?.querySelector(s);
 const num=n=>Math.max(1,Math.min(MAX,Math.trunc(Number(n)||1)));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -35,6 +35,10 @@ const css=`
 .qyt-controls input{width:100px;background:#0e1a20;color:#f1e2c6;border:1px solid #647c78;border-radius:8px;padding:9px;min-height:44px}
 .qyt-info{padding:12px;border:1px solid #688a7c44;border-radius:10px;background:#1b2c30;display:grid;gap:7px}
 .qyt-info p{margin:0;font-size:13px;line-height:1.6}
+.qyt-rewards{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.qyt-rewards span{display:flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid #9cae8a33;border-radius:8px;color:#dacda9;font-size:12px}
+.qyt-rewards img{width:28px;height:28px;object-fit:contain}
+.qyt-rewards[hidden]{display:none}
 #qy-tower-menu [data-enter]{background:linear-gradient(120deg,#c6a869,#e0c690);color:#192a29;border-color:#edd5a4;font-weight:bold;letter-spacing:.08em;min-height:48px;width:100%}
 #qy-tower-menu [data-status]{min-height:18px;font-size:12px;color:#e0c188;margin:0}
 @media(max-width:480px){#qy-tower-menu{width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:12px}.qyt-shell{gap:10px}.qyt-art{aspect-ratio:2;min-height:128px}.qyt-controls{gap:6px}.qyt-controls button{padding:8px 10px}.qyt-track{gap:8px}}
@@ -44,7 +48,7 @@ function ensure(){
   if(dialog)return;
   const style=document.createElement('style');style.textContent=css;document.head.append(style);
   dialog=document.createElement('dialog');dialog.id='qy-tower-menu';dialog.setAttribute('aria-labelledby','qyt-title');
-  dialog.innerHTML='<div class="qyt-shell"><header class="qyt-head"><div><h2 id="qyt-title">問道塔</h2><p data-best>同步進度中</p></div><button type="button" data-close aria-label="返回歷練">返回</button></header><div class="qyt-art"><img alt="" data-art><div class="qyt-caption"><div><small>TRIAL FLOOR</small><strong data-floor>第 1 層</strong><small data-scene></small></div><small data-lock></small></div></div><div class="qyt-track" data-track tabindex="0" aria-label="滑動選擇樓層"></div><div class="qyt-controls"><button data-prev aria-label="上一層">‹</button><button data-next aria-label="下一層">›</button><label>跳至 <input data-jump type="number" min="1" max="1000000" inputmode="numeric" aria-label="指定樓層"></label><button data-go>前往</button><button data-current>目前進度</button></div><div class="qyt-info"><p data-objective></p><p data-enemies></p><p data-reward class="qyt-muted"></p></div><p data-status role="status" aria-live="polite"></p><button data-enter disabled>同步進度中</button><button data-refresh hidden>重新同步</button></div>';
+  dialog.innerHTML='<div class="qyt-shell"><header class="qyt-head"><div><h2 id="qyt-title">問道塔</h2><p data-best>同步進度中</p></div><button type="button" data-close aria-label="返回歷練">返回</button></header><div class="qyt-art"><img alt="" data-art><div class="qyt-caption"><div><small>TRIAL FLOOR</small><strong data-floor>第 1 層</strong><small data-scene></small></div><small data-lock></small></div></div><div class="qyt-track" data-track tabindex="0" aria-label="滑動選擇樓層"></div><div class="qyt-controls"><button data-prev aria-label="上一層">‹</button><button data-next aria-label="下一層">›</button><label>跳至 <input data-jump type="number" min="1" max="1000000" inputmode="numeric" aria-label="指定樓層"></label><button data-go>前往</button><button data-current>目前進度</button></div><div class="qyt-info"><p data-objective></p><p data-enemies></p><div class="qyt-rewards" data-reward-icons><span><img src="/assets/items/gold.webp" alt="">靈石</span><span><img src="/assets/items/cultivation.webp" alt="">修為</span><span><img src="/assets/books/sword-flight.png" alt="">武器掉落機會</span></div><p data-reward class="qyt-muted"></p></div><p data-status role="status" aria-live="polite"></p><button data-enter disabled>同步進度中</button><button data-refresh hidden>重新同步</button></div>';
   document.body.append(dialog);
   dialog.addEventListener('close',()=>{++epoch;opening=false;model=null;clearTimeout(scrollTimer);trigger?.focus?.();});
   dialog.addEventListener('click',e=>{
@@ -66,7 +70,7 @@ function ensure(){
   const track=$('[data-track]');
   track.addEventListener('scroll',()=>{
     clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{
-      if(!model||!dialog.open)return;
+      if(!model||!dialog.open||performance.now()<programmaticUntil)return;
       const mid=track.getBoundingClientRect().left+track.clientWidth/2;
       const cards=[...track.querySelectorAll('button')];
       if(!cards.length)return;
@@ -93,7 +97,7 @@ function paintTrack(){
 function select(f,scroll){
   if(!model)return;
   selected=Math.min(limit(),num(f));
-  if(scroll||Math.abs(selected-center)>=4){paintTrack();const node=$('[data-floor="'+selected+'"]');if(node){const track=$('[data-track]');track.scrollLeft+=node.getBoundingClientRect().left-track.getBoundingClientRect().left-(track.clientWidth-node.offsetWidth)/2;}}
+  if(scroll||Math.abs(selected-center)>=4){programmaticUntil=performance.now()+280;paintTrack();const node=$('[data-floor="'+selected+'"]');if(node){const track=$('[data-track]');track.scrollLeft+=node.getBoundingClientRect().left-track.getBoundingClientRect().left-(track.clientWidth-node.offsetWidth)/2;}}
   else $('[data-track]').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(Number(b.dataset.floor)===selected)));
   paint();
 }
@@ -108,6 +112,7 @@ function paint(){
   const names={elimination:'擊敗所有靈獸',boss:'擊敗守塔首領',defense:'守護靈陣',sealing:'完成靈陣封印'};
   $('[data-objective]').textContent='挑戰目標：'+(names[layout?.objective?.type||layout?.mode]||'進入戰場後確認');
   $('[data-enemies]').textContent='敵人：'+(layout?.enemies?.map(e=>e.name).filter(Boolean).join('、')||'進入戰場後確認');
+  $('[data-reward-icons]').hidden=cleared;
   $('[data-reward]').textContent=cleared?'重戰不重複發放首次通關獎勵；保留正常答題與武器熟練度規則。':'首次通關可獲得靈石、修為與武器掉落機會（依既有結算規則）。';
   $('[data-jump]').value=selected;$('[data-jump]').max=limit();$('[data-prev]').disabled=selected===1;$('[data-next]').disabled=selected===limit();
   const other=active&&active.floor!==selected;
