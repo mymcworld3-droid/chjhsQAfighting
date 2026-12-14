@@ -274,8 +274,37 @@ async function run() {
     await entry.filter({ hasText:'歷練' }).click();
     await at('#page-gameplay.active-page').waitFor();
     await capture('exploration',390,844);
+    // A V3 duel uses the same global navigation as the weapon atlas.
+    await at('#gameplay-sparring-entry').click();
+    await at('#sparring-lobby').waitFor();
+    assert.equal(await back.isVisible(),true);
+    assert.equal(await toggle.isVisible(),true);
+    assert.equal(await at('#sparring-lobby [data-sp="close"]').isVisible(),false);
+    await back.click();
+    await at('#sparring-lobby').waitFor({state:'hidden'});
+    assert.equal(await at('#page-gameplay.active-page').isVisible(),true);
+    await capture('exploration-landscape',1180,820);
+    const map=at('#gameplay-dungeon-atlas');
+    await map.waitFor();
+    const geometry=()=>at('#page-gameplay').evaluate(el=>{
+      const main=el.parentElement,shell=el.querySelector('.gameplay-shell');
+      return {padding:getComputedStyle(main).paddingBottom,
+        gap:Math.abs(main.getBoundingClientRect().bottom-shell.getBoundingClientRect().bottom)};
+    });
+    let bounds=await geometry();
+    assert.equal(bounds.padding,'0px');assert(bounds.gap<=2,JSON.stringify(bounds));
+    await at('#gameplay-sparring-entry').click();
+    await at('#sparring-lobby').waitFor();
+    assert.equal(await back.isVisible(),true);assert.equal(await toggle.isVisible(),true);
+    assert.equal(await at('#sparring-lobby [data-sp="close"]').isVisible(),false);
+    assert.equal(await at('.gameplay-entries').isVisible(),true);
+    assert.equal(await at('#sparring-lobby').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+    bounds=await geometry();assert.equal(bounds.padding,'0px');assert(bounds.gap<=2,JSON.stringify(bounds));
+    await at('#sparring-lobby [data-sp="create"]').scrollIntoViewIfNeeded();
+    assert.equal(await at('#sparring-lobby [data-sp="create"]').isVisible(),true);
     await back.click();
     await at('#page-home.active-page').waitFor();
+    await page.setViewportSize({width:390,height:844});
     await entry.filter({hasText:'任務'}).click();
     await at('#quest-dialog[open] .quest-card').first().waitFor();
     await capture('quests',390,844);

@@ -104,7 +104,6 @@ function init() {
     return page && !controlledPages.has(page) && shown(header) && !dock.matches(hiddenSelector) &&
       !shown(document.getElementById('login-screen')) &&
       !Array.from(document.querySelectorAll(overlay)).some(shown) &&
-      !document.querySelector('#page-gameplay.active-page .gameplay-shell[data-sparring-active="true"]') &&
       !document.body.classList.contains('raid-session-active');
   };
 
@@ -194,7 +193,7 @@ function init() {
     // Local subviews keep their original close/return logic. The page-level
     // Back is the only visible control and falls back to the route history.
     const sources = matchMedia('(orientation: portrait)').matches
-      ? '[data-sect-back-source="local"], [data-wd-atlas="true"]:not([data-wd-open="true"]) [data-sect-back-source="portrait"]'
+      ? '[data-sect-back-source="local"], [data-wd-atlas="true"]:not([data-wd-open="true"]) [data-sect-back-source="portrait"], [data-sparring-active="true"] #sparring-lobby [data-sect-back-source="portrait"]'
       : '[data-sect-back-source="local"]';
     const local = [...page.querySelectorAll(sources)].find(control =>
       !control.closest(`${hiddenSelector},[inert]`) && control.parentElement.getClientRects().length > 0);

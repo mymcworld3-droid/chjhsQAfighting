@@ -42,7 +42,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   const shell=target.closest('.gameplay-shell')||target.parentElement;
   const root=doc.createElement('section');root.id='sparring-lobby';root.hidden=true;
   root.setAttribute('aria-labelledby','sparring-lobby-title');
-  root.innerHTML=`<header class="sp-header"><div class="sp-heading"><h2 id="sparring-lobby-title">玩家切磋</h2><p class="sp-preview">開發預覽 · 尚未開放連線對戰</p></div><button type="button" data-sp="close" aria-label="返回歷練"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>返回</button></header>
+  root.innerHTML=`<header class="sp-header"><div class="sp-heading"><h2 id="sparring-lobby-title">玩家切磋</h2><p class="sp-preview">開發預覽 · 尚未開放連線對戰</p></div><button type="button" data-sp="close" data-sect-back-source="portrait" aria-label="返回歷練"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>返回</button></header>
     <nav class="sp-tabs" aria-label="切磋分頁">${Object.entries(tabs).map(([id,label])=>'<button type="button" data-sp-tab="'+id+'" aria-pressed="'+(id==='lobby')+'">'+label+'</button>').join('')}</nav>
     <div class="sp-content">
       <section data-sp-view="lobby"><div class="sp-lobby-grid">
@@ -407,7 +407,8 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       for(const [b] of previousPressed)b.setAttribute('aria-pressed','false');
       shell.dataset.sparringActive='true';root.hidden=false;entry.setAttribute('aria-expanded','true');entry.setAttribute('aria-pressed','true');
       const page=doc.getElementById('page-gameplay');if(page)page.scrollTop=0;
-      $('[data-sp="close"]').focus();
+      // V3 exposes the global Back; keep keyboard focus on a visible tab.
+      (doc.body.classList.contains('sect-v3-ready')?$('[data-sp-tab="'+(['create','room'].includes(view)?'lobby':view)+'"]'):$('[data-sp="close"]'))?.focus({preventScroll:true});
       if(connected){if(room&&view==='lobby')renderRoom(room);if(liveSync){void restore();syncStream();}else if(view==='lobby')void send('status');if(view==='friends')void send('list-invites');if(view==='history')void loadHistory();updateBusy();}
     }
   }

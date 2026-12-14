@@ -1,6 +1,5 @@
 /* Scene owners opt in here. The combat grid and question surfaces each keep
    their own interaction layout and meaning of success, failure and rarity. */
-body.sect-v3-ready:has(#page-gameplay.active-page > .gameplay-shell[data-sparring-active="true"]) > main,
 body.sect-v3-ready:has(#manual-training-root.manual-detail-active) #manual-training-root .manual-training-screen:not([hidden]) {
   padding-bottom:env(safe-area-inset-bottom)!important;
 }
@@ -66,8 +65,8 @@ html body.ui-cleanup #page-learning {
 
 #page-gameplay .gameplay-atlas {
   border-color:#c9ab71a0;
-  background-color:#172f28;
-  box-shadow:0 12px 34px #06150faa;
+  background:transparent;
+  box-shadow:none;
 }
 #page-gameplay .gameplay-atlas-heading {
   padding:8px 12px 10px;
@@ -148,4 +147,91 @@ html body.ui-cleanup #page-settings > .glass-panel:has(#set-display-name) {
 }
 @media(orientation:landscape) and (max-height:460px) {
   #page-learning .learning-features {min-height:210px;padding:12px}
+}
+
+/* V3 expedition owns a single scene and a single global navigation header.
+   The old bottom dock is hidden, so its 60/64px reservation must not remain.
+   Keep the hardware safe area INSIDE the scene, never as a black footer. */
+html body.ui-cleanup.sect-v3-ready > main:has(> #page-gameplay.active-page:not(.hidden)){
+  padding-bottom:0!important;
+}
+html body.ui-cleanup.sect-v3-ready #page-gameplay.gameplay-page.active-page:not(.hidden) > .gameplay-shell:not([data-wd-open="true"]){
+  padding-bottom:max(8px,env(safe-area-inset-bottom,0px))!important;
+}
+@media(orientation:landscape){
+  html body.ui-cleanup.sect-v3-ready > main:has(> #page-gameplay.active-page:not(.hidden) > .gameplay-shell[data-atlas-ready="true"]:not([data-wd-open="true"])),
+  html body.ui-cleanup.sect-v3-ready #page-gameplay.gameplay-page.active-page:not(.hidden):has(> .gameplay-shell[data-atlas-ready="true"]:not([data-wd-open="true"])){
+    flex:1 1 0%;min-height:0;overflow:hidden;
+  }
+  html body.ui-cleanup.sect-v3-ready #page-gameplay.gameplay-page.active-page:not(.hidden) > .gameplay-shell[data-atlas-ready="true"]:not([data-wd-open="true"]){
+    flex:1 1 0%;min-height:0;grid-template-rows:auto minmax(0,1fr);overflow:hidden;
+  }
+}
+@media(orientation:portrait){
+  html body.ui-cleanup.sect-v3-ready > main:has(> #page-gameplay.active-page:not(.hidden) > .gameplay-shell:is([data-wd-atlas="true"],[data-sparring-active="true"]):not([data-wd-open="true"])),
+  html body.ui-cleanup.sect-v3-ready #page-gameplay.gameplay-page.active-page:not(.hidden):has(> .gameplay-shell:is([data-wd-atlas="true"],[data-sparring-active="true"]):not([data-wd-open="true"])){
+    flex:1 1 0%;min-height:0;overflow:hidden;
+  }
+  html body.ui-cleanup.sect-v3-ready #page-gameplay.gameplay-page.active-page:not(.hidden) > .gameplay-shell:is([data-wd-atlas="true"],[data-sparring-active="true"]):not([data-wd-open="true"]){
+    flex:1 1 0%;min-height:0;overflow:hidden;
+    background:linear-gradient(180deg,#202a30b0,transparent 36%,#263238df),url('/assets/scenes/mountains-portrait-ai.webp') center/cover no-repeat;
+  }
+}
+html body.sect-v3-ready #page-gameplay .gameplay-atlas:has(>.wd-atlas-scroll){
+  grid-template-rows:auto minmax(0,1fr) auto;min-height:0;
+}
+html body.sect-v3-ready #page-gameplay .wd-atlas-scroll{
+  height:auto;max-height:none;min-height:0;align-self:stretch;
+  scrollbar-color:#c8af76 transparent;
+}
+html body.sect-v3-ready #page-gameplay .gameplay-shell[data-sparring-active="true"] > #sparring-lobby{
+  align-self:stretch;min-height:0;max-height:none;width:100%;margin:0;
+  padding:0 clamp(4px,1vw,14px);border:0;box-shadow:none;
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body.sect-v3-ready #page-gameplay :is(#gameplay-dungeon-atlas .gameplay-atlas-heading,#sparring-lobby .sp-header){
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;min-height:44px;padding:8px 12px 10px;
+  border-bottom:1px solid #c9ab7160;background:transparent!important;
+  text-shadow:0 2px 8px #131914;box-shadow:none;
+}
+html body.sect-v3-ready #page-gameplay :is(#gameplay-dungeon-atlas .gameplay-atlas-heading h3,#sparring-lobby .sp-header h2){
+  margin:0;font:700 clamp(16px,3vh,24px)/1.4 var(--xq-serif,"Noto Serif TC",serif);
+  letter-spacing:.08em;color:#f4e3bb;white-space:nowrap;
+}
+html body.sect-v3-ready #page-gameplay #sparring-lobby .sp-heading{
+  display:flex;flex:1;min-width:0;align-items:center;justify-content:space-between;gap:8px;
+}
+html body.sect-v3-ready #page-gameplay #sparring-lobby .sp-preview{
+  margin:0;padding:0;color:#e7dcc2;text-align:right;font-size:clamp(10px,1.8vh,13px);
+}
+html body.sect-v3-ready #page-gameplay #sparring-lobby .sp-tabs{
+  background:transparent!important;padding:0 12px;gap:8px;
+}
+html body.sect-v3-ready #page-gameplay #sparring-lobby .sp-content{
+  flex:1 1 0%;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px;
+}
+html body.sect-v3-ready #page-gameplay #sparring-lobby .sp-duel-banner{
+  padding:clamp(8px,1.4cqw,14px);min-height:0;
+}
+html body.sect-v3-ready #page-gameplay #sparring-lobby .sp-banner-sigil{
+  width:clamp(44px,10cqw,82px);
+}
+html body.sect-v3-ready #page-gameplay #sparring-lobby .sp-duel-banner h3{
+  font-size:clamp(22px,4cqw,36px);
+}
+@media(orientation:portrait){
+  html body.sect-v3-ready #page-gameplay .gameplay-shell[data-sparring-active="true"] > #sparring-lobby{
+    flex:1 1 0%;padding-inline:clamp(8px,3vw,24px);
+  }
+  html body.sect-v3-ready #page-gameplay :is(#gameplay-dungeon-atlas .gameplay-atlas-heading h3,#sparring-lobby .sp-header h2){
+    font-size:clamp(15px,4.2vw,23px);
+  }
+}
+@media(orientation:landscape) and (max-height:450px){
+  html body.sect-v3-ready #page-gameplay :is(#gameplay-dungeon-atlas .gameplay-atlas-heading,#sparring-lobby .sp-header){
+    min-height:34px;padding-block:4px;
+  }
+  html body.sect-v3-ready #page-gameplay #sparring-lobby .sp-content{padding-block:6px}
 }
