@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-textbook-v6",
+  "revision": "senior-textbook-v7",
   "originalChinese": [
     "一桿「稱仔」",
     "一桿稱仔",
@@ -328,6 +328,100 @@
     [
       "nani-108-chinese-2",
       "第10回 樂府古詩選"
+    ]
+  ],
+  "workChinese": [
+    [
+      "longteng-108-chinese-1",
+      "第9課 髻"
+    ],
+    [
+      "longteng-108-chinese-2",
+      "第2課 水證據－給河流"
+    ],
+    [
+      "longteng-108-chinese-2",
+      "第4課 玉山去來"
+    ],
+    [
+      "longteng-108-chinese-2",
+      "第9課 天才夢"
+    ],
+    [
+      "longteng-108-chinese-3",
+      "第5課 散戲"
+    ],
+    [
+      "longteng-108-chinese-4",
+      "第2課 第九味"
+    ],
+    [
+      "kiwi-108-chinese-2",
+      "第6課 張李德和詩文選（畫菊自序、歸寧、裁縫、教子）"
+    ],
+    [
+      "sanmin-108-chinese-1",
+      "第6課 髻"
+    ],
+    [
+      "sanmin-108-chinese-2",
+      "第6課 鬼頭刀"
+    ],
+    [
+      "sanmin-108-chinese-2",
+      "第8課 玉山去來"
+    ],
+    [
+      "sanmin-108-chinese-3",
+      "第4課 水證據——給河流"
+    ],
+    [
+      "sanmin-108-chinese-3",
+      "第11課 散戲"
+    ],
+    [
+      "sanmin-108-chinese-4",
+      "第2課 天才夢"
+    ],
+    [
+      "hanlin-108-chinese-1",
+      "第3課 鬼頭刀"
+    ],
+    [
+      "hanlin-108-chinese-1",
+      "第9課 髻"
+    ],
+    [
+      "hanlin-108-chinese-1",
+      "第11課 天才夢"
+    ],
+    [
+      "hanlin-108-chinese-3",
+      "第2課 玉山去來"
+    ],
+    [
+      "hanlin-108-chinese-3",
+      "第7課 散戲"
+    ],
+    [
+      "hanlin-108-chinese-4",
+      "第3課 第九味"
+    ],
+    [
+      "hanlin-108-chinese-4",
+      "第6課 臺灣古典詩文選（離臺詩其一、畫菊自序）"
+    ],
+    [
+      "nani-108-chinese-2",
+      "第3回 髻"
+    ],
+    [
+      "nani-108-chinese-2",
+      "第5回 散戲"
+    ],
+    [
+      "nani-108-chinese-3",
+      "第9回 畫菊自序"
     ]
   ]
 }

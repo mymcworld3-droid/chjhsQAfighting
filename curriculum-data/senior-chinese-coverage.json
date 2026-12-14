@@ -1,10 +1,11 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v8",
+  "revision": "senior-language-public-v9",
   "totals": {
     "public-original-reference": 104,
     "classical-context-only": 15,
-    "outline-only": 125
+    "outline-only": 102,
+    "work-context-only": 23
   },
   "books": [
     {
@@ -52,8 +53,7 @@
         },
         {
           "unit": "第9課 髻",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第10課 項脊軒志",
@@ -82,8 +82,7 @@
         },
         {
           "unit": "第2課 水證據－給河流",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第3課 晚遊六橋待月記",
@@ -92,8 +91,7 @@
         },
         {
           "unit": "第4課 玉山去來",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第5課 丁挽",
@@ -116,8 +114,7 @@
         },
         {
           "unit": "第9課 天才夢",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第10課 劉姥姥進大觀園",
@@ -161,8 +158,7 @@
         },
         {
           "unit": "第5課 散戲",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第6課 赤壁賦",
@@ -210,8 +206,7 @@
         },
         {
           "unit": "第2課 第九味",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第3課 虬髯客傳",
@@ -360,8 +355,7 @@
         },
         {
           "unit": "第6課 張李德和詩文選（畫菊自序、歸寧、裁縫、教子）",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第7課 童女之舞（節錄）",
@@ -558,8 +552,7 @@
         },
         {
           "unit": "第6課 髻",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第7課 醉翁亭記",
@@ -623,8 +616,7 @@
         },
         {
           "unit": "第6課 鬼頭刀",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第7課 出師表",
@@ -633,8 +625,7 @@
         },
         {
           "unit": "第8課 玉山去來",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第9課 岳陽樓記",
@@ -674,8 +665,7 @@
         },
         {
           "unit": "第4課 水證據——給河流",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第5課 燭之武退秦師",
@@ -709,8 +699,7 @@
         },
         {
           "unit": "第11課 散戲",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "文化教材 墨韓選讀（兼愛、猛狗社鼠、鄭人買履）",
@@ -730,8 +719,7 @@
         },
         {
           "unit": "第2課 天才夢",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第3課 赤壁賦",
@@ -801,8 +789,7 @@
         },
         {
           "unit": "第3課 鬼頭刀",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第4課 項脊軒志",
@@ -831,8 +818,7 @@
         },
         {
           "unit": "第9課 髻",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第10課 左忠毅公逸事",
@@ -841,8 +827,7 @@
         },
         {
           "unit": "第11課 天才夢",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "文教 論語選（一）、（二）",
@@ -936,8 +921,7 @@
         },
         {
           "unit": "第2課 玉山去來",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第3課 勞山道士",
@@ -961,8 +945,7 @@
         },
         {
           "unit": "第7課 散戲",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第8課 長照食堂",
@@ -1011,8 +994,7 @@
         },
         {
           "unit": "第3課 第九味",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第4課 大同與小康",
@@ -1026,8 +1008,7 @@
         },
         {
           "unit": "第6課 臺灣古典詩文選（離臺詩其一、畫菊自序）",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第7課 戰士，乾杯！",
@@ -1146,8 +1127,7 @@
         },
         {
           "unit": "第3回 髻",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第4回 左忠毅公軼事",
@@ -1156,8 +1136,7 @@
         },
         {
           "unit": "第5回 散戲",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第6回 勞山道士",
@@ -1241,8 +1220,7 @@
         },
         {
           "unit": "第9回 畫菊自序",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第10回 唐宋詩選（旅夜書懷、泊船瓜洲）",

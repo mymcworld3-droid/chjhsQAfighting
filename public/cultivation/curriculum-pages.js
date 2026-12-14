@@ -108,7 +108,7 @@
     const context=document.createElement('p');context.id='cs-course-context';context.className='cs-course-context';last.append(context);
     const catalogFields=document.createElement('div');catalogFields.className='cs-fields cs-catalog-controls';
     for(const field of base.querySelectorAll('.cs-catalog-field'))catalogFields.append(field);
-    const evidenceHelp=document.createElement('details');evidenceHelp.id='cs-evidence-help';evidenceHelp.className='cs-evidence-help';evidenceHelp.hidden=true;const summary=document.createElement('summary');summary.textContent='教材依據說明';const explanation=document.createElement('p');explanation.textContent='原作、字詞及句型參考均為部分資料，並非完整出版社課本。僅目次的課程使用整理考點與自編練習。';evidenceHelp.append(summary,explanation);last.append(catalogFields,search,tools,chapter,message);last.append(evidenceHelp);
+    const evidenceHelp=document.createElement('details');evidenceHelp.id='cs-evidence-help';evidenceHelp.className='cs-evidence-help';evidenceHelp.hidden=true;const summary=document.createElement('summary');summary.textContent='教材依據說明';const explanation=document.createElement('p');explanation.textContent='原作、字詞及句型參考均為部分資料，並非完整出版社課本。經典或作品背景參考未核實課文選段；僅目次的課程使用整理考點與自編練習。';evidenceHelp.append(summary,explanation);last.append(catalogFields,search,tools,chapter,message);last.append(evidenceHelp);
     const smallNote=base.lastElementChild;
     if(smallNote?.classList.contains('cs-note')){smallNote.classList.add('cs-general-source-note');last.append(smallNote);}
     $('cs-prev').addEventListener('click',()=>{

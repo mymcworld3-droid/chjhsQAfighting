@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v8",
+  "revision": "senior-language-public-v9",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -1401,6 +1401,282 @@
         "樂府詩的敘事、對話與鋪陳等文體觀念；未明列篇目時不推測作品。"
       ],
       "kind": "classical-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "unit": "第9課 髻",
+      "level": "高中一年級",
+      "title": "髻",
+      "author": "琦君",
+      "url": "https://cerclearning.tp.edu.tw/online/datapage/10",
+      "notes": [
+        "現代散文；以親情與生活記憶為延伸練習方向，使用自編人物及物件意象分析敘事、抒情與情感寄託，不推測課文句段。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "unit": "第2課 水證據－給河流",
+      "level": "高中一年級",
+      "title": "水證據－給河流",
+      "author": "簡媜",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/225",
+      "notes": [
+        "公開導覽使用給河川題名；關聯主題為河流、宜蘭及地方記憶。僅供自編情境與主題練習，未核實給河流與給河川版本節選相同。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "unit": "第4課 玉山去來",
+      "level": "高中一年級",
+      "title": "玉山去來",
+      "author": "陳列",
+      "url": "https://cerclearning.tp.edu.tw/online/datapage/11",
+      "notes": [
+        "現代散文；自編山岳行旅情境可練習景物觀察、敘事與抒情、空間順序；不得推測課文行程或原句。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "unit": "第9課 天才夢",
+      "level": "高中一年級",
+      "title": "天才夢",
+      "author": "張愛玲",
+      "url": "https://cerclearning.tp.edu.tw/online/datapage/7",
+      "notes": [
+        "現代散文；自編學習方向為自我認識、理想與現實的對照、敘事者自省。不得據此捏造作者原話。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "unit": "第5課 散戲",
+      "level": "高中二年級",
+      "title": "散戲",
+      "author": "洪醒夫",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/187",
+      "notes": [
+        "小說描寫傳統戲班面對觀眾流失及產業變化；可設計自足的敘事視角、人物困境及文化傳承練習，不複製原作敘述、對白或講義。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "unit": "第2課 第九味",
+      "level": "高中二年級",
+      "title": "第九味",
+      "author": "徐國能",
+      "url": "https://cerclearning.tp.edu.tw/online/index/1",
+      "notes": [
+        "現代散文；可用自編飲食記憶情境練習感官描寫、生活經驗與情感寄託，不宣稱是作品中的食物或情節。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "unit": "第6課 張李德和詩文選（畫菊自序、歸寧、裁縫、教子）",
+      "level": "高中一年級",
+      "title": "張李德和詩文選（畫菊自序、歸寧、裁縫、教子）",
+      "author": "張李德和（僅畫菊自序部分）",
+      "url": "https://cerclearning.tp.edu.tw/classical/datapage/206/guide",
+      "notes": [
+        "只核對組合中明列的畫菊自序背景；其餘篇目不在此次已核實內容內。以自編對偶、文藝志趣或借物抒情材料出題，不將此參考視為整組選文。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "unit": "第6課 髻",
+      "level": "高中一年級",
+      "title": "髻",
+      "author": "琦君",
+      "url": "https://cerclearning.tp.edu.tw/online/datapage/10",
+      "notes": [
+        "現代散文；以親情與生活記憶為延伸練習方向，使用自編人物及物件意象分析敘事、抒情與情感寄託，不推測課文句段。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "unit": "第6課 鬼頭刀",
+      "level": "高中一年級",
+      "title": "鬼頭刀",
+      "author": "廖鴻基",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/222",
+      "notes": [
+        "海洋文學作品；可由海洋與人的關係延伸至環境關懷，使用自編海洋敘事考查觀察、語意與態度，不套用未取得的原文。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "unit": "第8課 玉山去來",
+      "level": "高中一年級",
+      "title": "玉山去來",
+      "author": "陳列",
+      "url": "https://cerclearning.tp.edu.tw/online/datapage/11",
+      "notes": [
+        "現代散文；自編山岳行旅情境可練習景物觀察、敘事與抒情、空間順序；不得推測課文行程或原句。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "unit": "第4課 水證據——給河流",
+      "level": "高中二年級",
+      "title": "水證據——給河流",
+      "author": "簡媜",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/225",
+      "notes": [
+        "公開導覽使用給河川題名；關聯主題為河流、宜蘭及地方記憶。僅供自編情境與主題練習，未核實給河流與給河川版本節選相同。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "sanmin-108-chinese-3",
+      "unit": "第11課 散戲",
+      "level": "高中二年級",
+      "title": "散戲",
+      "author": "洪醒夫",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/187",
+      "notes": [
+        "小說描寫傳統戲班面對觀眾流失及產業變化；可設計自足的敘事視角、人物困境及文化傳承練習，不複製原作敘述、對白或講義。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "sanmin-108-chinese-4",
+      "unit": "第2課 天才夢",
+      "level": "高中二年級",
+      "title": "天才夢",
+      "author": "張愛玲",
+      "url": "https://cerclearning.tp.edu.tw/online/datapage/7",
+      "notes": [
+        "現代散文；自編學習方向為自我認識、理想與現實的對照、敘事者自省。不得據此捏造作者原話。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "unit": "第3課 鬼頭刀",
+      "level": "高中一年級",
+      "title": "鬼頭刀",
+      "author": "廖鴻基",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/222",
+      "notes": [
+        "海洋文學作品；可由海洋與人的關係延伸至環境關懷，使用自編海洋敘事考查觀察、語意與態度，不套用未取得的原文。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "unit": "第9課 髻",
+      "level": "高中一年級",
+      "title": "髻",
+      "author": "琦君",
+      "url": "https://cerclearning.tp.edu.tw/online/datapage/10",
+      "notes": [
+        "現代散文；以親情與生活記憶為延伸練習方向，使用自編人物及物件意象分析敘事、抒情與情感寄託，不推測課文句段。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "unit": "第11課 天才夢",
+      "level": "高中一年級",
+      "title": "天才夢",
+      "author": "張愛玲",
+      "url": "https://cerclearning.tp.edu.tw/online/datapage/7",
+      "notes": [
+        "現代散文；自編學習方向為自我認識、理想與現實的對照、敘事者自省。不得據此捏造作者原話。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "unit": "第2課 玉山去來",
+      "level": "高中二年級",
+      "title": "玉山去來",
+      "author": "陳列",
+      "url": "https://cerclearning.tp.edu.tw/online/datapage/11",
+      "notes": [
+        "現代散文；自編山岳行旅情境可練習景物觀察、敘事與抒情、空間順序；不得推測課文行程或原句。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "unit": "第7課 散戲",
+      "level": "高中二年級",
+      "title": "散戲",
+      "author": "洪醒夫",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/187",
+      "notes": [
+        "小說描寫傳統戲班面對觀眾流失及產業變化；可設計自足的敘事視角、人物困境及文化傳承練習，不複製原作敘述、對白或講義。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "unit": "第3課 第九味",
+      "level": "高中二年級",
+      "title": "第九味",
+      "author": "徐國能",
+      "url": "https://cerclearning.tp.edu.tw/online/index/1",
+      "notes": [
+        "現代散文；可用自編飲食記憶情境練習感官描寫、生活經驗與情感寄託，不宣稱是作品中的食物或情節。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-4",
+      "unit": "第6課 臺灣古典詩文選（離臺詩其一、畫菊自序）",
+      "level": "高中二年級",
+      "title": "臺灣古典詩文選（離臺詩其一、畫菊自序）",
+      "author": "張李德和（僅畫菊自序部分）",
+      "url": "https://cerclearning.tp.edu.tw/classical/datapage/206/guide",
+      "notes": [
+        "只核對組合中明列的畫菊自序背景；其餘篇目不在此次已核實內容內。以自編對偶、文藝志趣或借物抒情材料出題，不將此參考視為整組選文。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "unit": "第3回 髻",
+      "level": "高中一年級",
+      "title": "髻",
+      "author": "琦君",
+      "url": "https://cerclearning.tp.edu.tw/online/datapage/10",
+      "notes": [
+        "現代散文；以親情與生活記憶為延伸練習方向，使用自編人物及物件意象分析敘事、抒情與情感寄託，不推測課文句段。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "unit": "第5回 散戲",
+      "level": "高中一年級",
+      "title": "散戲",
+      "author": "洪醒夫",
+      "url": "https://cerclearning.tp.edu.tw/column/datapage/187",
+      "notes": [
+        "小說描寫傳統戲班面對觀眾流失及產業變化；可設計自足的敘事視角、人物困境及文化傳承練習，不複製原作敘述、對白或講義。"
+      ],
+      "kind": "work-context-only"
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "unit": "第9回 畫菊自序",
+      "level": "高中二年級",
+      "title": "畫菊自序",
+      "author": "張李德和",
+      "url": "https://cerclearning.tp.edu.tw/classical/datapage/206/guide",
+      "notes": [
+        "以繪菊及文藝志趣為背景；可用自編句子練習駢文對偶、用典與借物表意，不匯入現代導讀、原文或課本注釋。"
+      ],
+      "kind": "work-context-only"
     }
   ]
 }

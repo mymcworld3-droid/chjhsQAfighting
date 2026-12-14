@@ -156,13 +156,21 @@ test('Chinese classical context stays separate from confirmed selection and lexi
  const E=require('../focused-language-evidence.cjs'),d=require('../curriculum-data/senior-language-public.json'),C=require('../curriculum-catalog.cjs');
  for(const r of d.contextualReferences){
   const b=C.catalog(r.level,'國文').books.find(b=>b.bookId===r.bookId);assert.ok(b?.units.some(u=>u.unit===r.unit),r.unit);
-  assert.equal(E.lookup({subject:'國文',...r}),null);assert.equal(E.lookupContext({subject:'國文',...r}).kind,'classical-context-only');
+  assert.equal(E.lookup({subject:'國文',...r}),null);assert.equal(E.lookupContext({subject:'國文',...r}).kind,r.kind);assert.ok(['classical-context-only','work-context-only'].includes(r.kind));
   assert.equal(E.lookupContext({subject:'國文',...r,level:'高中三年級'}),null);
  }
  const status=require('../public/curriculum-supplements/senior-language-evidence-status.json');
- assert.deepEqual(status.contextChinese,d.contextualReferences.map(r=>[r.bookId,r.unit]));
+ assert.deepEqual(status.contextChinese,d.contextualReferences.filter(r=>r.kind==='classical-context-only').map(r=>[r.bookId,r.unit]));
+ assert.deepEqual(status.workChinese,d.contextualReferences.filter(r=>r.kind==='work-context-only').map(r=>[r.bookId,r.unit]));
  for(const w of d.works)for(const l of w.lexicalNotes||[])assert.ok(w.excerpts.includes(l.excerpt)&&l.explanation);
  const x=E.lookup({subject:'國文',level:'高中一年級',bookId:'longteng-108-chinese-1',unit:'第1課 桃花源記'});
  assert.equal(x.lexicalNotes.length,3);assert.match(L.instruction({subject:'國文',publicOriginal:x}),/不是出版社注釋/);
  assert.match(L.reviewInstruction({subject:'國文',classicalContext:d.contextualReferences[0]}),/未核實教材選文/);
+});
+
+test('senior Chinese coverage enumerates every indexed publisher unit without conflating background and original',()=>{
+ const audit=require('../curriculum-data/senior-chinese-coverage.json'),E=require('../focused-language-evidence.cjs'),C=require('../curriculum-catalog.cjs');
+ const totals={};let count=0;
+ for(const b of audit.books){const book=C.catalog(b.level,'國文').books.find(x=>x.bookId===b.bookId);assert.deepEqual(b.units.map(u=>u.unit),book.units.map(u=>u.unit));for(const u of b.units){const key={subject:'國文',level:b.level,bookId:b.bookId,unit:u.unit};const actual=E.lookup(key)?'public-original-reference':E.lookupContext(key)?.kind||'outline-only';assert.equal(u.status,actual);totals[actual]=(totals[actual]||0)+1;count++;}}
+ assert.equal(count,244);assert.deepEqual(totals,audit.totals);
 });
