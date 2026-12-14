@@ -151,3 +151,18 @@ test('new classical narratives and named anthologies use exact scope matching',(
  assert.match(poem.components[0].author,/漢樂府/);
  assert.equal(E.lookup({...base,unit:'第3課 樂府古詩選'}),null);
 });
+
+test('Chinese classical context stays separate from confirmed selection and lexical notes are anchored',()=>{
+ const E=require('../focused-language-evidence.cjs'),d=require('../curriculum-data/senior-language-public.json'),C=require('../curriculum-catalog.cjs');
+ for(const r of d.contextualReferences){
+  const b=C.catalog(r.level,'國文').books.find(b=>b.bookId===r.bookId);assert.ok(b?.units.some(u=>u.unit===r.unit),r.unit);
+  assert.equal(E.lookup({subject:'國文',...r}),null);assert.equal(E.lookupContext({subject:'國文',...r}).kind,'classical-context-only');
+  assert.equal(E.lookupContext({subject:'國文',...r,level:'高中三年級'}),null);
+ }
+ const status=require('../public/curriculum-supplements/senior-language-evidence-status.json');
+ assert.deepEqual(status.contextChinese,d.contextualReferences.map(r=>[r.bookId,r.unit]));
+ for(const w of d.works)for(const l of w.lexicalNotes||[])assert.ok(w.excerpts.includes(l.excerpt)&&l.explanation);
+ const x=E.lookup({subject:'國文',level:'高中一年級',bookId:'longteng-108-chinese-1',unit:'第1課 桃花源記'});
+ assert.equal(x.lexicalNotes.length,3);assert.match(L.instruction({subject:'國文',publicOriginal:x}),/不是出版社注釋/);
+ assert.match(L.reviewInstruction({subject:'國文',classicalContext:d.contextualReferences[0]}),/未核實教材選文/);
+});

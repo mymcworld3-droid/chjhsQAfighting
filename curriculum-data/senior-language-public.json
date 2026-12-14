@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v7",
+  "revision": "senior-language-public-v8",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -20,6 +20,20 @@
       ],
       "notes": [
         "漁人偶入與外界隔絕的聚落，離開後再尋不得。村民先世避秦時亂；理想聚落與現實歷史形成對照。"
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "阡陌交通",
+          "explanation": "阡陌：田間道路；交通：交錯相通，非現代運輸義。"
+        },
+        {
+          "excerpt": "不知有漢，無論魏晉",
+          "explanation": "無論：更不必說，非現代條件連詞。"
+        },
+        {
+          "excerpt": "不足爲外人道也",
+          "explanation": "足：值得；爲：對、向；道：說。"
+        }
       ]
     },
     {
@@ -35,6 +49,20 @@
       ],
       "notes": [
         "以求道而非年齡地位決定從師；古聖今眾、士大夫與百工對比批評恥師。末段交代李蟠不拘於時而從師。"
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "小學而大遺",
+          "explanation": "小：細小事項；大：根本大事；非現代學校名稱。"
+        },
+        {
+          "excerpt": "聞道有先後，術業有專攻",
+          "explanation": "聞道：領會道理；攻：鑽研。"
+        },
+        {
+          "excerpt": "道之所存，師之所存也",
+          "explanation": "所字結構；也用於判斷或陳述。"
+        }
       ]
     },
     {
@@ -50,6 +78,20 @@
       ],
       "notes": [
         "從書齋修葺與生活細節表情；補記妻子與枇杷樹寄託追憶。三五之夜指農曆十五夜。"
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "三五之夜",
+          "explanation": "三五：十五，指農曆十五。"
+        },
+        {
+          "excerpt": "能以足音辨人",
+          "explanation": "以：憑藉；辨：辨別。"
+        },
+        {
+          "excerpt": "庭有枇杷樹",
+          "explanation": "庭：庭院；景物可承載追憶。"
+        }
       ]
     },
     {
@@ -65,6 +107,20 @@
       ],
       "notes": [
         "由山水朝暮四時寫到滁人遊、太守宴、眾賓歡與太守醉；末段以禽鳥、人與太守之樂凸顯與民同樂。"
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "醉翁之意不在酒",
+          "explanation": "意：意趣、心意。"
+        },
+        {
+          "excerpt": "太守之樂其樂也",
+          "explanation": "前一樂作動詞：以其樂為樂；後一樂指眾人之樂。"
+        },
+        {
+          "excerpt": "醉能同其樂，醒能述以文者",
+          "explanation": "以：用；述以文：用文章敘述。"
+        }
       ]
     },
     {
@@ -80,6 +136,20 @@
       ],
       "notes": [
         "僅取前出師表：勸後主廣納忠諫、公平賞罰、親賢遠佞；回述三顧草廬、受任危難及先帝託付，不混入後出師表。"
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "此誠危急存亡之秋也",
+          "explanation": "誠：確實；秋：時刻、關鍵時期。"
+        },
+        {
+          "excerpt": "陟罰臧否，不宜異同",
+          "explanation": "陟：升賞；臧否：善惡或褒貶；賞罰標準不應有別。"
+        },
+        {
+          "excerpt": "親賢臣，遠小人",
+          "explanation": "親、遠作動詞：親近、疏遠。"
+        }
       ]
     },
     {
@@ -95,6 +165,16 @@
       ],
       "notes": [
         "僅取前赤壁賦：夜遊赤壁，客感嘆生命有限，蘇子由變與不變開解；情感由樂轉悲再喜，不混入後赤壁賦。"
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "清風徐來，水波不興",
+          "explanation": "徐：緩慢；興：起。"
+        },
+        {
+          "excerpt": "哀吾生之須臾，羨長江之無窮",
+          "explanation": "須臾：短時間；以有限、無限對照；哀與羨表不同情感。"
+        }
       ]
     },
     {
@@ -124,6 +204,20 @@
       ],
       "notes": [
         "秦晉圍鄭，燭之武從秦國利益說明滅鄭助晉，並提出保存鄭國的利益；秦與鄭結盟而退，晉亦退。"
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "越國以鄙遠，君知其難也",
+          "explanation": "鄙：把遠方的鄭國當作邊邑；遠：遠方國家。"
+        },
+        {
+          "excerpt": "鄰之厚，君之薄也",
+          "explanation": "厚、薄：勢力增強、削弱；對照秦晉利益。"
+        },
+        {
+          "excerpt": "因人之力而敝之，不仁",
+          "explanation": "因：依靠；敝：損害。"
+        }
       ]
     },
     {
@@ -138,6 +232,16 @@
       ],
       "notes": [
         "列舉秦穆公、孝公、惠王、昭王用客卿而強國，反證逐客不利；分析歷史舉證與國家利益。"
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "臣聞吏議逐客，竊以為過矣",
+          "explanation": "竊：私下，謙辭；過：錯誤。"
+        },
+        {
+          "excerpt": "此四君者，皆以客之功",
+          "explanation": "以：憑藉；客：來自他國的客卿。"
+        }
       ]
     },
     {
@@ -221,6 +325,20 @@
       ],
       "notes": [
         "大同以天下為公、選賢及共同照顧為核心；小康以家族、私產和禮制維繫秩序。比較兩種社會理想。"
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "大道之行也，天下為公",
+          "explanation": "行：施行；公：共同、公有的理想。"
+        },
+        {
+          "excerpt": "今大道既隱，天下為家",
+          "explanation": "既：已經；隱：不再行於世。"
+        },
+        {
+          "excerpt": "禮義以為紀",
+          "explanation": "紀：綱紀；可理解為以禮義為紀。"
+        }
       ]
     },
     {
@@ -236,6 +354,16 @@
       ],
       "notes": [
         "劉邦赴宴化解項羽疑慮；范增與項伯的行為形成對比。由對話、行動與敘事視角辨析人物性格及局勢。"
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "范增數目項王",
+          "explanation": "數：屢次；目：以眼色示意，名詞作動詞。"
+        },
+        {
+          "excerpt": "常以身翼蔽沛公",
+          "explanation": "翼：像鳥翼般，名詞作狀語；蔽：遮護。"
+        }
       ]
     },
     {
@@ -266,6 +394,12 @@
       ],
       "notes": [
         "王生求仙術卻不願持續勞作；穿牆術失敗與前文鋪陳相呼應，具有諷刺寓意。"
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "手足重繭，不堪其苦，陰有歸志",
+          "explanation": "堪：忍受；陰：暗中；歸志：回家的念頭。"
+        }
       ]
     },
     {
@@ -310,6 +444,20 @@
       ],
       "notes": [
         "對比陰雨與晴明景象所引起的悲喜，進而提出古仁人超越個人得失、關懷天下的態度。"
+      ],
+      "lexicalNotes": [
+        {
+          "excerpt": "政通人和，百廢具興",
+          "explanation": "具：皆、全；興：復興。"
+        },
+        {
+          "excerpt": "朝暉夕陰，氣象萬千",
+          "explanation": "暉：日光；朝、夕指時間。"
+        },
+        {
+          "excerpt": "不以物喜，不以己悲",
+          "explanation": "以：因為；物、己分指外在事物及自身處境。"
+        }
       ]
     },
     {
@@ -749,6 +897,306 @@
         }
       ],
       "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。"
+    },
+    {
+      "subject": "國文",
+      "title": "古詩、樂府詩選（東門行、短歌行、擬詠懷之十一）",
+      "author": "漢樂府；曹操；庾信",
+      "url": "https://zh.wikisource.org/zh-hant/東門行",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "東門行：敘寫貧困家庭的生計壓力與人物對話，從衣食、行動及妻子的勸阻分析敘事情境。",
+        "短歌行：以對酒當歌篇為原作參考，分析人生短暫之感與求賢之志、比興及用典。",
+        "擬詠懷之十一：以秋景與怨情寄寓羈旅及故國之思，分析歷史典故與個人處境。"
+      ],
+      "components": [
+        {
+          "title": "東門行",
+          "author": "漢樂府",
+          "url": "https://zh.wikisource.org/zh-hant/東門行",
+          "notes": [
+            "敘寫貧困家庭的生計壓力與人物對話，從衣食、行動及妻子的勸阻分析敘事情境。"
+          ]
+        },
+        {
+          "title": "短歌行",
+          "author": "曹操",
+          "url": "https://zh.wikisource.org/zh-hant/短歌行_(曹操)",
+          "notes": [
+            "以對酒當歌篇為原作參考，分析人生短暫之感與求賢之志、比興及用典。"
+          ]
+        },
+        {
+          "title": "擬詠懷之十一",
+          "author": "庾信",
+          "url": "https://www.shidianguji.com/zh/book/SBCK123/chapter/1j73rp16on6ex_76",
+          "notes": [
+            "以秋景與怨情寄寓羈旅及故國之思，分析歷史典故與個人處境。"
+          ]
+        }
+      ],
+      "editionSource": "https://www.titsia.com.tw/products-book/75",
+      "scopeNote": "原作參考，並非出版社課文；同題作品及教材節選起訖未核實時，僅以列明的原作作自足練習，不能宣稱為指定課本原句。"
+    },
+    {
+      "subject": "國文",
+      "title": "古詩選（詠史其一、宣州謝朓樓餞別校書叔雲）",
+      "author": "左思；李白",
+      "url": "https://zh.wikisource.org/zh-hant/詠史詩_(弱冠弄柔翰)",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "詠史其一：從讀書才志、邊事及功成身退的想望分析借古抒志；僅指弱冠弄柔翰篇。",
+        "宣州謝朓樓餞別校書叔雲：以今日煩憂、登樓興致及末段愁緒的起伏分析誇飾、比喻與情感轉折。"
+      ],
+      "components": [
+        {
+          "title": "詠史其一",
+          "author": "左思",
+          "url": "https://zh.wikisource.org/zh-hant/詠史詩_(弱冠弄柔翰)",
+          "notes": [
+            "從讀書才志、邊事及功成身退的想望分析借古抒志；僅指弱冠弄柔翰篇。"
+          ]
+        },
+        {
+          "title": "宣州謝朓樓餞別校書叔雲",
+          "author": "李白",
+          "url": "https://zh.wikisource.org/zh-hant/宣州謝朓樓餞別校書叔雲",
+          "notes": [
+            "以今日煩憂、登樓興致及末段愁緒的起伏分析誇飾、比喻與情感轉折。"
+          ]
+        }
+      ],
+      "editionSource": "https://www.ehanlin.com.tw/app/keyword/高中/國文/詠史其一.html",
+      "scopeNote": "原作參考，並非出版社課文；同題作品及教材節選起訖未核實時，僅以列明的原作作自足練習，不能宣稱為指定課本原句。"
+    },
+    {
+      "subject": "國文",
+      "title": "五代宋詞選（浪淘沙、雨霖鈴、破陣子）",
+      "author": "李煜；柳永；辛棄疾",
+      "url": "https://zh.wikisource.org/zh-hant/浪淘沙令",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "浪淘沙（簾外雨潺潺）：由夢中與醒後、故國與眼前的對照，分析亡國後的失落及景物寄情。",
+        "雨霖鈴（寒蟬淒切）：由送別場面轉入想像中的旅途，分析虛實相生與離情。",
+        "破陣子（為陳同甫賦壯詞以寄之）：以醉中軍旅想像、戰場氣勢與白髮現實的轉折分析理想與失落。"
+      ],
+      "components": [
+        {
+          "title": "浪淘沙（簾外雨潺潺）",
+          "author": "李煜",
+          "url": "https://zh.wikisource.org/zh-hant/浪淘沙令",
+          "notes": [
+            "由夢中與醒後、故國與眼前的對照，分析亡國後的失落及景物寄情。"
+          ]
+        },
+        {
+          "title": "雨霖鈴（寒蟬淒切）",
+          "author": "柳永",
+          "url": "https://zh.wikisource.org/zh-hant/宋詞三百首",
+          "notes": [
+            "由送別場面轉入想像中的旅途，分析虛實相生與離情。"
+          ]
+        },
+        {
+          "title": "破陣子（為陳同甫賦壯詞以寄之）",
+          "author": "辛棄疾",
+          "url": "https://zh.wikisource.org/zh-hant/宋詞三百首",
+          "notes": [
+            "以醉中軍旅想像、戰場氣勢與白髮現實的轉折分析理想與失落。"
+          ]
+        }
+      ],
+      "editionSource": "https://www.titsia.com.tw/products-book/85",
+      "scopeNote": "原作參考，並非出版社課文；同題作品及教材節選起訖未核實時，僅以列明的原作作自足練習，不能宣稱為指定課本原句。"
+    },
+    {
+      "subject": "國文",
+      "title": "詞選（浪淘沙、一剪梅、破陣子）",
+      "author": "李煜；李清照；辛棄疾",
+      "url": "https://zh.wikisource.org/zh-hant/浪淘沙令",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "浪淘沙（簾外雨潺潺）：由夢中與醒後、故國與眼前的對照，分析亡國後的失落及景物寄情。",
+        "一剪梅（紅藕香殘玉簟秋）：透過獨處、書信期待與兩地相思辨析意象及情感的層次。",
+        "破陣子（為陳同甫賦壯詞以寄之）：以醉中軍旅想像、戰場氣勢與白髮現實的轉折分析理想與失落。"
+      ],
+      "components": [
+        {
+          "title": "浪淘沙（簾外雨潺潺）",
+          "author": "李煜",
+          "url": "https://zh.wikisource.org/zh-hant/浪淘沙令",
+          "notes": [
+            "由夢中與醒後、故國與眼前的對照，分析亡國後的失落及景物寄情。"
+          ]
+        },
+        {
+          "title": "一剪梅（紅藕香殘玉簟秋）",
+          "author": "李清照",
+          "url": "https://zh.wikisource.org/zh-hant/一剪梅_(李清照)",
+          "notes": [
+            "透過獨處、書信期待與兩地相思辨析意象及情感的層次。"
+          ]
+        },
+        {
+          "title": "破陣子（為陳同甫賦壯詞以寄之）",
+          "author": "辛棄疾",
+          "url": "https://zh.wikisource.org/zh-hant/宋詞三百首",
+          "notes": [
+            "以醉中軍旅想像、戰場氣勢與白髮現實的轉折分析理想與失落。"
+          ]
+        }
+      ],
+      "editionSource": "https://www.sanmin.com.tw/product/index/012920708",
+      "scopeNote": "原作參考，並非出版社課文；同題作品及教材節選起訖未核實時，僅以列明的原作作自足練習，不能宣稱為指定課本原句。"
+    },
+    {
+      "subject": "國文",
+      "title": "詞選（浪淘沙、破陣子・為陳同甫賦壯詞以寄之）",
+      "author": "李煜；辛棄疾",
+      "url": "https://zh.wikisource.org/zh-hant/浪淘沙令",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "浪淘沙（簾外雨潺潺）：由夢中與醒後、故國與眼前的對照，分析亡國後的失落及景物寄情。",
+        "破陣子（為陳同甫賦壯詞以寄之）：以醉中軍旅想像、戰場氣勢與白髮現實的轉折分析理想與失落。"
+      ],
+      "components": [
+        {
+          "title": "浪淘沙（簾外雨潺潺）",
+          "author": "李煜",
+          "url": "https://zh.wikisource.org/zh-hant/浪淘沙令",
+          "notes": [
+            "由夢中與醒後、故國與眼前的對照，分析亡國後的失落及景物寄情。"
+          ]
+        },
+        {
+          "title": "破陣子（為陳同甫賦壯詞以寄之）",
+          "author": "辛棄疾",
+          "url": "https://zh.wikisource.org/zh-hant/宋詞三百首",
+          "notes": [
+            "以醉中軍旅想像、戰場氣勢與白髮現實的轉折分析理想與失落。"
+          ]
+        }
+      ],
+      "editionSource": "https://www.clearnotebooks.com/zh-TW/notebooks/2746315",
+      "scopeNote": "原作參考，並非出版社課文；同題作品及教材節選起訖未核實時，僅以列明的原作作自足練習，不能宣稱為指定課本原句。"
+    },
+    {
+      "subject": "國文",
+      "title": "文化教材 墨韓選讀（兼愛、猛狗社鼠、鄭人買履）",
+      "author": "《墨子》；《韓非子》",
+      "url": "https://zh.wikisource.org/zh-hant/墨子/兼愛上",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "兼愛：從互相傷害的原因及兼相愛的主張辨析論證；不指定出版社採用上中下哪篇。",
+        "猛狗社鼠：以猛狗阻客及社鼠難除的寓言比喻權臣阻隔與近臣依附，分析寓言和政治論證的關係。",
+        "鄭人買履：以拘泥尺度而不信腳的故事分析寓意、反諷及規則與實際情境的關係。"
+      ],
+      "components": [
+        {
+          "title": "兼愛",
+          "author": "《墨子》",
+          "url": "https://zh.wikisource.org/zh-hant/墨子/兼愛上",
+          "notes": [
+            "從互相傷害的原因及兼相愛的主張辨析論證；不指定出版社採用上中下哪篇。"
+          ]
+        },
+        {
+          "title": "猛狗社鼠",
+          "author": "《韓非子》",
+          "url": "https://zh.wikisource.org/zh-hant/韓非子/外儲說右上",
+          "notes": [
+            "以猛狗阻客及社鼠難除的寓言比喻權臣阻隔與近臣依附，分析寓言和政治論證的關係。"
+          ]
+        },
+        {
+          "title": "鄭人買履",
+          "author": "《韓非子》",
+          "url": "https://zh.wikisource.org/zh-hant/韓非子/外儲說左上",
+          "notes": [
+            "以拘泥尺度而不信腳的故事分析寓意、反諷及規則與實際情境的關係。"
+          ]
+        }
+      ],
+      "scopeNote": "原作參考，並非出版社課文；同題作品及教材節選起訖未核實時，僅以列明的原作作自足練習，不能宣稱為指定課本原句。"
+    },
+    {
+      "subject": "國文",
+      "title": "文化教材 老莊選讀（天下皆知美之為美、庖丁解牛）",
+      "author": "《老子》第二章；《莊子》養生主",
+      "url": "https://zh.wikisource.org/zh-hant/道德經",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "天下皆知美之為美：以相對概念的相互依存分析對比與辯證思考。",
+        "庖丁解牛：由技藝進程、順應事物結構及謹慎行動辨析寓言的養生意涵。"
+      ],
+      "components": [
+        {
+          "title": "天下皆知美之為美",
+          "author": "《老子》第二章",
+          "url": "https://zh.wikisource.org/zh-hant/道德經",
+          "notes": [
+            "以相對概念的相互依存分析對比與辯證思考。"
+          ]
+        },
+        {
+          "title": "庖丁解牛",
+          "author": "《莊子》養生主",
+          "url": "https://zh.wikisource.org/zh-hant/莊子/養生主",
+          "notes": [
+            "由技藝進程、順應事物結構及謹慎行動辨析寓言的養生意涵。"
+          ]
+        }
+      ],
+      "scopeNote": "原作參考，並非出版社課文；同題作品及教材節選起訖未核實時，僅以列明的原作作自足練習，不能宣稱為指定課本原句。"
+    },
+    {
+      "subject": "國文",
+      "title": "文教 墨韓選讀：公輸、猛狗社鼠",
+      "author": "《墨子》；《韓非子》",
+      "url": "https://zh.wikisource.org/zh-hant/墨子/公輸",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "公輸：墨子以論辯阻止攻宋並展示守城準備，分析類比、反問與反對侵略的主張。",
+        "猛狗社鼠：以猛狗阻客及社鼠難除的寓言比喻權臣阻隔與近臣依附，分析寓言和政治論證的關係。"
+      ],
+      "components": [
+        {
+          "title": "公輸",
+          "author": "《墨子》",
+          "url": "https://zh.wikisource.org/zh-hant/墨子/公輸",
+          "notes": [
+            "墨子以論辯阻止攻宋並展示守城準備，分析類比、反問與反對侵略的主張。"
+          ]
+        },
+        {
+          "title": "猛狗社鼠",
+          "author": "《韓非子》",
+          "url": "https://zh.wikisource.org/zh-hant/韓非子/外儲說右上",
+          "notes": [
+            "以猛狗阻客及社鼠難除的寓言比喻權臣阻隔與近臣依附，分析寓言和政治論證的關係。"
+          ]
+        }
+      ],
+      "scopeNote": "原作參考，並非出版社課文；同題作品及教材節選起訖未核實時，僅以列明的原作作自足練習，不能宣稱為指定課本原句。"
+    },
+    {
+      "subject": "國文",
+      "title": "自學 林冲夜奔",
+      "author": "李開先《寶劍記》",
+      "url": "https://zh.wikisource.org/zh-hant/夜奔",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "以林沖被迫出走的情境表現人物處境與內心衝突；分析曲詞、戲曲抒情及場景變化。不得推測教材節選起訖。"
+      ]
     }
   ],
   "referenceOnly": [
@@ -786,6 +1234,173 @@
       "name": "龍騰高中英文第一冊教學資源",
       "url": "https://www.ltedu.com.tw/web/resources.aspx?ALLFILE=1&KIND=1&SOURCE_ID1=57&SUBJECT_ID=30",
       "purpose": "分課講義與單字學習單入口；課文、詞表、句型資料的再利用權未確認"
+    }
+  ],
+  "contextualReferences": [
+    {
+      "bookId": "longteng-108-chinese-1",
+      "unit": "第3課 樂府古詩選",
+      "level": "高中一年級",
+      "title": "樂府",
+      "url": "https://zh.wikisource.org/zh-hant/樂府詩集",
+      "notes": [
+        "樂府詩的敘事、對話與鋪陳等文體觀念；未明列篇目時不推測作品。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-1",
+      "unit": "文教1 中華文化基本教材（一）論語選讀",
+      "level": "高中一年級",
+      "title": "論語",
+      "url": "https://zh.wikisource.org/zh-hant/論語",
+      "notes": [
+        "儒家經典；可從為學、仁、禮、君子與反省等已選主題設計自足例子，不推測課本章句。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "unit": "第6課 唐宋詩選",
+      "level": "高中一年級",
+      "title": "唐宋詩",
+      "url": "https://zh.wikisource.org/zh-hant/全唐詩",
+      "notes": [
+        "依已選文體考點設計詩歌格律、意象及表達的自足材料；未明列篇目時不推測作品。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-2",
+      "unit": "文教2 中華文化基本教材（二）孟子選讀",
+      "level": "高中一年級",
+      "title": "孟子",
+      "url": "https://zh.wikisource.org/zh-hant/孟子",
+      "notes": [
+        "可由仁政、義利、人性與修養等已選主題設計自足情境，不宣稱某章是正式選文。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "unit": "第8課 詞選",
+      "level": "高中二年級",
+      "title": "詞選",
+      "url": "https://zh.wikisource.org/zh-hant/宋詞三百首",
+      "notes": [
+        "詞牌與詞題、上下片及情景表達等文體觀念；不推測作者或選文。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-3",
+      "unit": "文教3 中華文化基本教材（三）墨韓選讀",
+      "level": "高中二年級",
+      "title": "墨韓",
+      "url": "https://zh.wikisource.org/zh-hant/墨子",
+      "notes": [
+        "比較兼愛、非攻與法家治理等相關思想時，以已選主題為限；未列明選文不得編造引文。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "unit": "第7課 曲選",
+      "level": "高中二年級",
+      "title": "曲選",
+      "url": "https://zh.wikisource.org/zh-hant/元曲選",
+      "notes": [
+        "依已選考點練習曲牌、散曲與戲曲區別；不推測選文。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "longteng-108-chinese-4",
+      "unit": "文教4 中華文化基本教材（四）老莊選讀",
+      "level": "高中二年級",
+      "title": "老莊",
+      "url": "https://zh.wikisource.org/zh-hant/道德經",
+      "notes": [
+        "從自然、相對觀念、順應與生活智慧等已選範圍設計自足練習，不能推測選文。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "sanmin-108-chinese-1",
+      "unit": "文化教材 論語選讀（找到自己的志向、如何立身處世、為學的方法）",
+      "level": "高中一年級",
+      "title": "論語",
+      "url": "https://zh.wikisource.org/zh-hant/論語",
+      "notes": [
+        "儒家經典；可從為學、仁、禮、君子與反省等已選主題設計自足例子，不推測課本章句。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-1",
+      "unit": "文教 論語選（一）、（二）",
+      "level": "高中一年級",
+      "title": "論語",
+      "url": "https://zh.wikisource.org/zh-hant/論語",
+      "notes": [
+        "儒家經典；可從為學、仁、禮、君子與反省等已選主題設計自足例子，不推測課本章句。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-2",
+      "unit": "文教 論語選：群己與處世、領導與管理",
+      "level": "高中一年級",
+      "title": "論語",
+      "url": "https://zh.wikisource.org/zh-hant/論語",
+      "notes": [
+        "儒家經典；可從為學、仁、禮、君子與反省等已選主題設計自足例子，不推測課本章句。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "hanlin-108-chinese-3",
+      "unit": "文教 孟子選",
+      "level": "高中二年級",
+      "title": "孟子",
+      "url": "https://zh.wikisource.org/zh-hant/孟子",
+      "notes": [
+        "可由仁政、義利、人性與修養等已選主題設計自足情境，不宣稱某章是正式選文。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "unit": "第10課 詩經選",
+      "level": "高中一年級",
+      "title": "詩經",
+      "url": "https://zh.wikisource.org/zh-hant/詩經",
+      "notes": [
+        "風雅頌、賦比興、重章疊句等文學常識；未明列作品時只以自編例子考查。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "unit": "自學 世說新語選",
+      "level": "高中一年級",
+      "title": "世說新語",
+      "url": "https://zh.wikisource.org/zh-hant/世說新語",
+      "notes": [
+        "志人小說，短篇人物言行及性格刻畫；未明列篇目時不推測故事。"
+      ],
+      "kind": "classical-context-only"
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "unit": "第10回 樂府古詩選",
+      "level": "高中一年級",
+      "title": "樂府",
+      "url": "https://zh.wikisource.org/zh-hant/樂府詩集",
+      "notes": [
+        "樂府詩的敘事、對話與鋪陳等文體觀念；未明列篇目時不推測作品。"
+      ],
+      "kind": "classical-context-only"
     }
   ]
 }

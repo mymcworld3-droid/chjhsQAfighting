@@ -8,4 +8,5 @@ function lookup({subject,level,bookId,unit}){
   (subject==='國文'?(w.title===title||(w.aliases||[]).includes(title)):w.bookId===bookId&&w.unit===unit));
  return hit?{...hit,revision:data.revision,kind:'public-original-reference'}:null;
 }
-module.exports={lookup,REVISION:data.revision};
+function lookupContext({subject,level,bookId,unit}={}){if(subject!=='國文'||!data.grades.includes(level))return null;const row=(data.contextualReferences||[]).find(x=>x.level===level&&x.bookId===bookId&&x.unit===unit);return row?{...row,revision:data.revision}:null;}
+module.exports={lookup,lookupContext,REVISION:data.revision};

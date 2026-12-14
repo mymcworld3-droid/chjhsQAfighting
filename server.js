@@ -1115,7 +1115,7 @@ async function generateQuiz(req, res) {
           : diagnosticInfo
     });
     const focusedRisk = (raw,taskDifficulty,minimum=1) => {
-        if(focusedLanguage?.publicOriginal||focusedLanguage?.englishEvidence)minimum=Math.max(2,minimum);
+        if(focusedLanguage?.publicOriginal||focusedLanguage?.englishEvidence||focusedLanguage?.classicalContext)minimum=Math.max(2,minimum);
         const exact=focusedSubject==='數學'&&taskDifficulty==='easy'?FocusedIntegrity.arithmeticExpected(VisualEngine.plainText(raw.q)):null;
         const exactArithmetic=exact!==null&&FocusedIntegrity.numericAnswer(raw.correct)===exact&&[raw.correct,...raw.wrong].every(x=>FocusedIntegrity.numericAnswer(x)!==null);
         // Stable audit across spare retries; never use model confidence or client hints to waive review.
