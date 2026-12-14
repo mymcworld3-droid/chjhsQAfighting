@@ -27,7 +27,7 @@ function quickQuizPrompt({ mode, subject, level, topic, rank, difficulty, previo
   return [
     Knowledge.subject(subject)==='英文' ? '你是台灣國教專業教師。只出一道高品質英文科單選題；依本科核對規則選擇語言，解析使用繁體中文，回傳純 JSON。' : '你是台灣國教教師。出一道繁中單選題，只回傳 JSON。',
     openFocused?require('./focused-generation-policy.cjs').expandedAnswerRules(ANSWER_AND_EXPLANATION_RULES):ANSWER_AND_EXPLANATION_RULES,
-    openFocused?COMPACT_VISUAL_PROMPT:['focused-fast','comprehensive-fast'].includes(mode) ? '快速題必須使用完整純文字及 TeX，不依賴圖形、圖表或外部資料；只考一步基本觀念或計算。' : COMPACT_VISUAL_PROMPT,
+    openFocused?COMPACT_VISUAL_PROMPT:['focused-fast','comprehensive-fast'].includes(mode) ? '快速題須有完整文字條件，可簡單分段或加公式；不依賴圖形、圖表或外部資料，只考一步基本觀念或計算。' : COMPACT_VISUAL_PROMPT,
     subjectReliabilityPrompt(subject,openFocused?{examples:false}:undefined),
     '科目='+safe(subject,40)+'；程度='+safe(level,32)+'；指定範圍='+safe(topic,topicLimit)+'；難度='+
       (openFocused&&['國文','英文'].includes(Knowledge.subject(subject))?'理解與應用深度（排程標記 '+safe(difficulty,16)+'）':quick?'easy':safe(difficulty,16))+'；段位='+Number(rank||0)+'；隨機種子='+safe(randomSeed,24),
@@ -37,9 +37,9 @@ function quickQuizPrompt({ mode, subject, level, topic, rank, difficulty, previo
     openFocused?'自由設計題型、推理方式及步數；依實際深度回報認知層級與推理步數，不限固定數字。':'題型='+safe(targetForm,40)+'；認知層級='+(quick?1:quality.cognitive||2)+
       '；推理步數='+(quick?1:quality.steps||2),
     !quick && quality.instruction ? '深度要求：'+safe(quality.instruction,300) : '',
-    '獨立解題，唯一正解，三個錯誤選項互不等價。',
+    '唯一正解，三個錯誤選項互不等價。',
     Knowledge.promptFor(subject, knowledgePointId),
-    '錯題須重寫 q、correct、wrong、exp；數學式用 $...$。解析不留「本題有錯」「答案錯誤」「更正」等修訂註記。',
+    '錯題須重寫 q、correct、wrong、exp；公式遵守共用排版規範。解析不留「本題有錯」「答案錯誤」「更正」等修訂註記。',
     '最近題目：'+JSON.stringify(previous),
     '近期考點／骨架／形式：'+JSON.stringify(previousForms),
     retryIssue ? '前次錯誤：'+safe(retryIssue,280)+'。重新生成 JSON，不得僅改解析。' : '',

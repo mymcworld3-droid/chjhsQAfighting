@@ -136,10 +136,11 @@ test('escaped prose must not corrupt LaTeX control sequences or escaped backslas
 
 test('live question and legacy rich text both apply serialized special escapes safely', () => {
   const legacy = fs.readFileSync(path.join(__dirname, '../public/main-legacy.js'), 'utf8');
-  const begin = legacy.indexOf('function normalizeQuizSymbols(');
+  const begin = legacy.indexOf('function formatQuizRichText(');
   const finish = legacy.indexOf('window.formatQuizRichText = formatQuizRichText;', begin);
   assert.ok(begin >= 0 && finish > begin);
-  const context = { window: { QAMathGuard: Guard },
+  const QAQuestionText = require('../public/cultivation/question-text.js');
+  const context = { QAQuestionText, window: { QAMathGuard: Guard },
     escapeHtml: text => Guard.escape(text), console };
   vm.runInNewContext(legacy.slice(begin, finish + 'window.formatQuizRichText = formatQuizRichText;'.length), context);
   const rich = context.window.formatQuizRichText;
@@ -149,7 +150,7 @@ test('live question and legacy rich text both apply serialized special escapes s
   assert.ok(output.includes(String.raw`\(\frac{1}{2}\)`));
   assert.match(output, /<br>步驟二/);
   assert.doesNotMatch(output, /<script>/);
-  const context2 = { window: { QAMathGuard: Guard, formatQuizRichText: rich }, console };
+  const context2 = { window: { QAMathGuard: Guard, QAQuestionText, formatQuizRichText: rich }, console };
   vm.runInNewContext(math, context2);
   assert.equal(context2.window.quizMathRichText(source), output);
 });

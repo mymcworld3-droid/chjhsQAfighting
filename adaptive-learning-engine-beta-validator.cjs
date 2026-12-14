@@ -5,6 +5,8 @@ const C=require('./adaptive-learning-engine-beta-contract.cjs');
 const S=require('./adaptive-learning-engine-beta-reference-search.cjs');
 const K=require('./adaptive-learning-engine-beta-knowledge.cjs');
 const Supply=require('./adaptive-learning-engine-beta-supply.cjs');
+const Text=require('./public/cultivation/question-text.js');
+const MathGuard=require('./public/cultivation/math-guard.js');
 const T=require('./adaptive-learning-engine-beta-fetch.cjs');
 const {describeTask,thinkingForDifficulty}=require('./adaptive-learning-engine-beta-gemini-contract.cjs');
 const {quota}=require('./adaptive-learning-engine-beta-search.cjs');
@@ -20,25 +22,10 @@ const accepted=['verified_original_no_reference','reference_guided_original','pa
 const defaultBudget=quota({maxConcurrent:4,searchDaily:400,ownerSearchDaily:40,searchPerMinute:20});
 const sameSet=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&new Set(a).size===a.length&&a.every(x=>b.includes(x));
 function safeFormulaText(s){
- if(typeof s!=='string'||!s.trim()||s.length>12000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]|<[^>]*>|https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b09\d{8}\b|\b[A-Z][12]\d{8}\b|(?:身分證|身份證|學生姓名|學號|電話|住址)\s*[:：]/iu.test(s))return false;
- if(/\\(?:href|url|includegraphics|html\w*|def|gdef|xdef|edef|newcommand|renewcommand|input|include|write|catcode|require|class|style|unicode|bbox|cssId|csname|let|special|openout|verb)(?![a-z])/iu.test(s))return false;
- // A bounded math delimiter and brace check, not a TeX renderer.
- let mode=null,start=0,brace=0;
- const escaped=i=>{let n=0;for(let j=i-1;j>=0&&s[j]==='\\';j--)n++;return n%2===1;};
- for(let i=0;i<s.length;i++){
-  if(escaped(i))continue;
-  let token=null;
-  if(s[i]==='$')token=s[i+1]==='$'?'$$':'$';
-  else if(s[i]==='\\'&&'()[]'.includes(s[i+1]??'!'))token=s.slice(i,i+2);
-  if(token){
-   if(!mode){if(token==='\\)'||token==='\\]')return false;mode=token;start=i+token.length;brace=0;}
-   else{const end=mode==='\\('? '\\)':mode==='\\['?'\\]':mode;if(token!==end||brace!==0||!s.slice(start,i).trim())return false;mode=null;}
-   i+=token.length-1;continue;
-  }
-  if(mode&&s[i]==='{')brace++;
-  if(mode&&s[i]==='}'&&--brace<0)return false;
- }
- return mode===null;
+ if(typeof s!=='string'||!s.trim()||s.length>12000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]|https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b09\d{8}\b|\b[A-Z][12]\d{8}\b|(?:身分證|身份證|學生姓名|學號|電話|住址)\s*[:：]/iu.test(s))return false;
+ const prose=Text.mapCode(s,text=>text,()=> ' ');
+ if(/\\(?:href|url|includegraphics|html\w*|def|gdef|xdef|edef|newcommand|renewcommand|input|include|write|catcode|require|class|style|unicode|bbox|cssId|csname|let|special|openout|verb)(?![a-z])/iu.test(prose))return false;
+ return !/!\[|\[\[QYVISUAL/.test(prose) && Text.inspect(s,MathGuard).valid;
 }
 const unitText=x=>typeof x==='string'?x.normalize('NFKC').replace(/\s+/gu,'').replace(/[⋅∙×]/gu,'·').replace(/\^([+-]?\d+)/g,'$1'):null;
 const units=new Map();

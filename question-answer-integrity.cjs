@@ -1,5 +1,6 @@
 'use strict';
 const { numericExpression, numericCalculationIssue } = require('./numeric-calculation-guard.cjs');
+const Text = require('./public/cultivation/question-text.js');
 const Visual=require('./public/cultivation/question-visual-engine.js');
 const { explicitChoiceAnswers, textAnswerKey: normalized } = require('./public/cultivation/answer-conclusion.js');
 
@@ -30,7 +31,8 @@ function numericAnswer(value) {
   numerator /= a; denominator /= a;
   return denominator === 1n ? String(numerator) : `${numerator}/${denominator}`;
 }
-const answerKey = value => numericAnswer(value) ?? normalized(value);
+const visibleAnswerKey = value => numericAnswer(value) ?? normalized(value);
+const answerKey = value => visibleAnswerKey(Text.plainText(value));
 
 function solutionCorrectionNote(explanation) {
   const s = clean(explanation);
@@ -38,20 +40,20 @@ function solutionCorrectionNote(explanation) {
 }
 
 function explicitSolutionAnswer(explanation) {
-  const s = clean(explanation);
+  const s = clean(Text.plainText(Visual.plainText(explanation)));
   // Only a clearly delimited answer statement is strong enough for a hard
   // mismatch: do not infer a numeric answer from unrelated intermediate steps.
   const value = String.raw`(\${1,2}[^$\n]{1,180}\${1,2}|\\\([^\n]{1,180}?\\\)|[+-]?\s*\\(?:dfrac|tfrac|frac)\s*\{[+-]?\d{1,24}\}\s*\{[+-]?\d{1,24}\}|[^\s,，。；;\n「」『』"'（）()]{1,100})`;
   const finalValue = new RegExp(String.raw`(?:因此|所以|故|可得)[，,\s]*(?:所求|最短|垂直)?(?:距離|面積|體積|長度|周長|角度|機率|速度|加速度|電流|電壓|電阻|功率|結果|數值)?(?:為|是|等於)\s*` + value + String.raw`\s*[。.!！]?\s*$`, 'i').exec(s);
-  return [...explicitChoiceAnswers(s), finalValue?.[1]].map(answerKey).filter(Boolean).slice(0, 6);
+  return [...explicitChoiceAnswers(s), finalValue?.[1]].map(visibleAnswerKey).filter(Boolean).slice(0, 6);
 }
 
 function solutionAnswerMismatch({ correct, wrong, exp }) {
   if (!Array.isArray(wrong)) return false;
   const expected = answerKey(correct);
   const choices = new Set(wrong.map(answerKey));
-  const numericChoices = [correct, ...wrong].every(x => numericAnswer(x) !== null);
-  return explicitSolutionAnswer(Visual.plainText(exp)).some(answer =>
+  const numericChoices = [correct, ...wrong].every(value => numericAnswer(Text.plainText(value)) !== null);
+  return explicitSolutionAnswer(exp).some(answer =>
     answer !== expected && (choices.has(answer) || numericChoices && numericAnswer(answer) !== null));
 }
 
@@ -67,9 +69,9 @@ function arithmeticExpected(question) {
 
 function questionIntegrityIssue(input, { rejectRepairNotes = true } = {}) {
   const visualIssue=Visual.questionIssue(input);if(visualIssue)return visualIssue;
-  const q = clean(input?.q), correct = clean(input?.correct);
+  const q = clean(Text.plainText(input?.q)), correct = clean(input?.correct);
   const wrong = Array.isArray(input?.wrong) ? input.wrong.map(clean) : [];
-  const exp = clean(input?.exp);
+  const exp = clean(Text.plainText(input?.exp));
   if (!q || !correct || wrong.length !== 3 || !exp ||
     wrong.some(x => !x) ||
     new Set([correct, ...wrong].map(answerKey)).size !== 4)
@@ -77,15 +79,15 @@ function questionIntegrityIssue(input, { rejectRepairNotes = true } = {}) {
   if (rejectRepairNotes && solutionCorrectionNote(exp))
     return '解析包含題目出錯或修改答案的註記；必須直接產出全新且正確的完整解析';
   const choices = [correct, ...wrong];
-  if (solutionAnswerMismatch({ correct, wrong, exp }))
+  if (solutionAnswerMismatch(input))
     return '解析所標示的最終答案與 correct 不一致';
-  const expected = arithmeticExpected(Visual.plainText(input?.q));
-  if (expected !== null && choices.every(x => /^-?\d+$/.test(normalized(x))) &&
-      normalized(correct) !== expected)
+  const expected = arithmeticExpected(Text.plainText(Visual.plainText(input?.q)));
+  if (expected !== null && choices.every(x => /^-?\d+$/.test(normalized(Text.plainText(x)))) &&
+      normalized(Text.plainText(correct)) !== expected)
     return '題目明確算式的數值答案與 correct 不一致';
   // Preserve Unicode superscripts until the arithmetic lexer converts them;
   // NFKC alone would turn 3² into 32 rather than 3^2.
-  const calculationIssue = numericCalculationIssue(Visual.plainText(input?.exp));
+  const calculationIssue = numericCalculationIssue(Text.plainText(Visual.plainText(input?.exp)));
   if (calculationIssue) return calculationIssue;
   return '';
 }

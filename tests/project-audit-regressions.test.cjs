@@ -53,7 +53,7 @@ test('invalid read parameters cannot poison an unrelated coalesced batch',async(
 });
 test('avatar and cosmetic markup escapes stored HTML, attributes and non-string legacy values',()=>{
   const legacy=fs.readFileSync(require.resolve('../public/main-legacy.js'),'utf8');
-  const escape=legacy.slice(legacy.indexOf('function escapeHtml(text)'),legacy.indexOf('// 新增：將 Markdown'));
+  const escape=legacy.slice(legacy.indexOf('function escapeHtml(text)'),legacy.indexOf('function formatQuizRichText('));
   const render=legacy.slice(legacy.indexOf('function renderVisual('),legacy.indexOf('window.updateUserAvatarDisplay ='));
   const context=vm.createContext({});vm.runInContext(escape+render,context);
   const payload='x.png" onerror="globalThis.pwned=true"><svg onload="globalThis.pwned=true">';

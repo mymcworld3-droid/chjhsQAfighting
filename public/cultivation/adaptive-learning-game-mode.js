@@ -1,4 +1,4 @@
-import {mountPractice} from './adaptive-learning-beta-practice.js?v=20261214-free-recap';
+import {mountPractice} from './adaptive-learning-beta-practice.js?v=20261214-question-text-v1';
 import {getMainUser,authenticatedMainFetch} from './data/project-repository.js';
 const SCOPE='/api/adaptive-learning-engine-beta/scope-editor';
 let generation=0,dispose=null,panel=null,abort=null,panelOwner='';

@@ -19,6 +19,9 @@
   }
 
   function rich(value) {
+    if (window.QAQuestionText) return window.QAQuestionText.render(value, {
+      guard:window.QAMathGuard, visual:window.QAQuestionVisualEngine, normalize
+    });
     const visual=window.QAQuestionVisualEngine?.renderInline(value,rich);
     if(visual!==null&&visual!==undefined)return visual;
     // Normalize only prose escapes; TeX commands and math environments stay intact.
@@ -28,9 +31,6 @@
     const guard = window.QAMathGuard;
     if (guard && !guard.inspect(text).valid)
       return '<span data-invalid-tex>' + guard.fallback(text) + '</span>';
-    // main-legacy defines this formatter and already protects math delimiters from
-    // HTML escaping while rendering optional Markdown images.
-    if (typeof window.formatQuizRichText === 'function') return window.formatQuizRichText(text);
     return escape(text).replace(/\n/g, '<br>');
   }
 
@@ -55,7 +55,7 @@
       const walker = document.createTreeWalker(node, 4); // SHOW_TEXT
       while (walker.nextNode()) {
         const text = walker.currentNode;
-        if (text.parentElement?.closest('mjx-container,script,style,.tex2jax_ignore')) continue;
+        if (text.parentElement?.closest('mjx-container,script,style,pre,code,.tex2jax_ignore')) continue;
         if (/\\[a-zA-Z]+|\\[()[\]]|\$[^$]+\$/.test(text.nodeValue || '')) {
           text.nodeValue = window.QAMathGuard.readableMath(text.nodeValue);
         }

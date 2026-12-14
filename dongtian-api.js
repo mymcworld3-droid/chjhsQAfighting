@@ -1,5 +1,7 @@
 
+const { QUESTION_TEXT_RULES } = require('./question-text-prompt.cjs');
 const aiRouter = require('./ai-router');
+const { questionTextIssue } = require('./question-format.cjs');
 const { questionIntegrityIssue } = require('./question-answer-integrity.cjs');
 const Visual=require('./public/cultivation/question-visual-engine.js');
 const {VISUAL_PROMPT,VISUAL_REVIEW}=require('./question-visual-prompt.cjs');
@@ -254,6 +256,7 @@ ${JSON.stringify({
   })}
 
 ${VISUAL_PROMPT}
+${QUESTION_TEXT_RULES}
 
 [本批題目藍圖]
 ${JSON.stringify(blueprints)}
@@ -313,7 +316,7 @@ function normalizeQuestionBatch(raw, plan, existingQuestions, startIndex, expect
     if (!q || !correct || wrong.length !== 3 || !exp) continue;
     if(Visual.questionIssue({q,correct,wrong,exp}))throw Error('洞天圖表資料無效');
     if (requireDetailedExplanation) {
-      const issue = questionIntegrityIssue({ q, correct, wrong, exp });
+      const issue = questionIntegrityIssue({ q, correct, wrong, exp }) || questionTextIssue({ q, correct, wrong, exp });
       if (issue) throw new Error(`第 ${startIndex + 1} 題答案與解析一致性未通過：${issue}；請完整重寫題目與解析`);
     }
     if (requireDetailedExplanation && exp.replace(/\s/g, '').length < MIN_EXPLANATION_LENGTH) {
@@ -668,7 +671,7 @@ function normalizeStandaloneQuestion(raw, original) {
   const wrong = Array.isArray(data.wrong) ? [...new Set(data.wrong.map((x) => Visual.transportText(x,800)).filter(Boolean).filter((x) => x !== correct))].slice(0, 3) : [];
   const exp = Visual.transportText(data.exp,3500);
   if (!q || !correct || wrong.length !== 3 || !exp) throw new Error('AI 修改後的題目格式不完整');
-  const integrityIssue = questionIntegrityIssue({ q, correct, wrong, exp });
+  const integrityIssue = questionIntegrityIssue({ q, correct, wrong, exp }) || questionTextIssue({ q, correct, wrong, exp });
   if (integrityIssue) throw new Error('修復結果不合格：' + integrityIssue);
   return {
     id: base.id,
@@ -689,6 +692,7 @@ ${Knowledge.promptFor(original?.subject,Knowledge.labels(original,original?.subj
 你是洞天題目修復師。請依洞天主人的「修改提示詞」修正被確認有誤的題目，但必須保持題目本質不變。
 
 ${VISUAL_PROMPT}
+${QUESTION_TEXT_RULES}
 
 [不可改變]
 1. 核心知識點、學習目標、原本要考的概念／能力必須相同，禁止換成另一個章節、公式、人物、事件或新知識點。

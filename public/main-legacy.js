@@ -1,9 +1,10 @@
 import './cultivation/community-presentation.js';
 import {recordQualityAnswer} from './cultivation/learning-quality-survey.mjs';
-import {openAdaptiveSolo,closeAdaptiveSolo} from './cultivation/adaptive-learning-game-mode.js?v=20261214-free-recap';
+import {openAdaptiveSolo,closeAdaptiveSolo} from './cultivation/adaptive-learning-game-mode.js?v=20261214-question-text-v1';
 window.QAAdaptiveGameMode=Object.freeze({open:openAdaptiveSolo,close:closeAdaptiveSolo});
-import './cultivation/question-visual-engine.js';
-import './cultivation/question-presentation.js';
+import './cultivation/question-visual-engine.js?v=20261214-question-text-v1';
+import './cultivation/question-text.js?v=20261214-question-text-v1';
+import './cultivation/question-presentation.js?v=20261214-question-text-v1';
 import {stoneCostMarkup,cultivationMarkup,formatResourceAmount} from './cultivation/spirit-stone-ui.js?v=20261125-stone-reward-icon-v2';
 import { createStudyQuestionBridge } from './cultivation/study-question-bridge.js';
 import './cultivation/void-retraining-rules.js';
@@ -2014,111 +2015,11 @@ window.sendChatMessage = async () => {
 function escapeHtml(text) {
     return String(text ?? '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
-// 新增：將 Markdown 圖片語法 ![alt](url) 轉換為 HTML <img>，並處理換行
-function normalizeQuizSymbols(text) {
-    return String(text ?? '')
-        .replace(/\u00a0/g, ' ')
-        .replace(/\r\n?/g, '\n')
-        // 題庫偶爾直接回傳 HTML entity；先轉成真正符號，再由後續 escapeHtml 安全輸出。
-        .replace(/&(?:lt|#60);/gi, '<')
-        .replace(/&(?:gt|#62);/gi, '>')
-        .replace(/&(?:amp|#38);/gi, '&')
-        .replace(/&(?:le|leq);/gi, '≤')
-        .replace(/&(?:ge|geq);/gi, '≥')
-        .replace(/&(?:ne|neq);/gi, '≠')
-        .replace(/&times;/gi, '×')
-        .replace(/&divide;/gi, '÷')
-        .replace(/&plusmn;/gi, '±')
-        .replace(/&radic;/gi, '√')
-        .replace(/&infin;/gi, '∞')
-        // 常見全形／相似符號統一，避免題目、選項、解析顯示不一致。
-        .replace(/﹤|＜/g, '<')
-        .replace(/﹥|＞/g, '>')
-        .replace(/＆/g, '&')
-        .replace(/＝/g, '=')
-        .replace(/＋/g, '+')
-        .replace(/－/g, '−')
-        .replace(/＊/g, '×')
-        .replace(/／/g, '/');
-}
-
-function sanitizeQuizImageUrl(rawUrl) {
-    const url = String(rawUrl || '').trim();
-    if (!url) return '';
-    // 題庫圖片允許站內相對路徑、http(s) 與 data:image；其餘協定一律拒絕。
-    if (/^(?:https?:\/\/|\/|\.\/|\.\.\/|data:image\/)/i.test(url)) return url;
-    return '';
-}
-
 function formatQuizRichText(text) {
-    const visual=globalThis.QAQuestionVisualEngine?.renderInline(text,formatQuizRichText);
-    if(visual!==null&&visual!==undefined)return visual;
-    // The formatter also runs in isolated test/import contexts without window.
-    const guard = typeof window === 'undefined' ? null : window.QAMathGuard;
-    const decoded = guard?.normalizeMathText?.(text) ?? guard?.expandTextEscapes?.(text) ?? text;
-    const source = normalizeQuizSymbols(decoded);
-    if (!source) return '';
-
-    const protectedParts = [];
-    const protect = (html) => {
-        const token = `@@QUIZ_PART_${protectedParts.length}@@`;
-        protectedParts.push(html);
-        return token;
-    };
-
-    // Tables remain text, including cells with formulas or actual illustrations.
-    let working = source.replace(/^\|[^\n]+\|(?:\n\|[^\n]+\|)+/gm, (table) => {
-        const rows = table.split('\n').map(row => {
-            const formulas = [];
-            const safeRow = row.trim().slice(1, -1).replace(/(?<!\\)\$(?:\\.|[^$\\])*?\$/g, math => {
-                formulas.push(math);
-                return `@@TABLE_MATH_${formulas.length - 1}@@`;
-            });
-            return safeRow.split('|').map(cell => cell.replace(/@@TABLE_MATH_(\d+)@@/g, (_token, index) => formulas[Number(index)]));
-        });
-        const body = rows.filter(row => !row.every(cell => /^\s*:?-+:?\s*$/.test(cell)))
-            .map(row => '<tr>' + row.map(cell => '<td class="border border-white/20 px-3 py-2">' + formatQuizRichText(cell.trim()) + '</td>').join('') + '</tr>').join('');
-        return protect('<div class="my-3 overflow-x-auto"><table class="border-collapse text-left"><tbody>' + body + '</tbody></table></div>');
-    });
-    // Only these attribute-free typography tags are allowed. Other HTML is escaped.
-    working = working.replace(/<(u|sup|sub)>([^<>]*)<\/\1>/gi, (_match, tag, content) => {
-        const name = tag.toLowerCase();
-        return protect('<' + name + '>' + escapeHtml(content) + '</' + name + '>');
-    });
-
-    // 先抽出 Markdown 圖片，避免 alt/url 裡的特殊字元被一般文字 escape 破壞。
-    working = working.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_match, alt, rawUrl) => {
-        const safeUrl = sanitizeQuizImageUrl(rawUrl);
-        if (!safeUrl) return escapeHtml(_match);
-        const safeAlt = escapeHtml(String(alt || ''));
-        const safeSrc = escapeHtml(safeUrl);
-        const imageClass = safeUrl.startsWith('/assets/banks/')
-            ? 'max-w-full w-auto h-auto max-h-[60vh] object-contain block mx-auto'
-            : 'w-full h-auto block';
-        return protect(`<div class="my-3 rounded-lg overflow-hidden border border-white/10 shadow-lg bg-black/20"><img src="${safeSrc}" alt="${safeAlt}" class="${imageClass}" loading="lazy"></div>`);
-    });
-
-    // 抽出 MathJax 區段。支援 $$...$$、$...$、\\[...\\]、\\(...\\)。
-    // 一般文字之後全部 escape，因此 x < 3、A&B 不會再被當 HTML。
-    const mathPatterns = [
-        /\$\$[\s\S]*?\$\$/g,
-        /\\\[[\s\S]*?\\\]/g,
-        /\\\([\s\S]*?\\\)/g,
-        /(?<!\\)\$(?!\$)(?:\\.|[^$\\])*?\$/g
-    ];
-    mathPatterns.forEach((pattern) => {
-        // TeX still passes through innerHTML; keep inequalities and alignment
-        // markers as literal text for MathJax, rather than browser markup.
-        working = working.replace(pattern, (math) => protect(escapeHtml(math)));
-    });
-
-    working = escapeHtml(working).replace(/\n/g, '<br>');
-
-    protectedParts.forEach((html, index) => {
-        const token = `@@QUIZ_PART_${index}@@`;
-        working = working.split(token).join(html);
-    });
-    return working;
+    return window.quizMathRichText?.(text) ??
+        globalThis.QAQuestionText?.render(text, {
+            guard:window.QAMathGuard, visual:globalThis.QAQuestionVisualEngine
+        }) ?? escapeHtml(text).replace(/\n/g, '<br>');
 }
 
 // 保留舊名稱給其他既有程式使用，但實際改由安全的共用格式化器處理。

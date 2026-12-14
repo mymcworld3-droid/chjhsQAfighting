@@ -94,3 +94,32 @@ html body.xianxia-theme [data-qy-disclosure][open]>summary{margin-bottom:8px}
 .qy-visual-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(96vw,1000px);height:min(88dvh,800px);max-width:100%;max-height:95dvh;padding:12px;border:1px solid var(--qy-line,#8b9265);border-radius:10px;background:var(--qy-inset,#192820);color:var(--qy-text,#f0e5cd);overflow:hidden}
 .qy-visual-dialog::backdrop{background:#000b}.qy-visual-dialog[open]{display:flex;flex-direction:column;gap:8px}.qy-visual-dialog header{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.qy-visual-dialog header strong{flex:1;min-width:70px}.qy-visual-dialog header button{min-height:40px;padding:4px 9px;border:1px solid currentColor;border-radius:5px;background:transparent;color:inherit}.qy-visual-dialog-body{min-height:0;min-width:0;flex:1;overflow:auto;overscroll-behavior:contain}.qy-visual-dialog-copy{cursor:auto;overflow:visible!important;max-width:none!important}.qy-visual-dialog-copy .qy-visual-zoom-label{display:none}.qy-visual-dialog-copy table{min-width:100%;width:max-content}.qy-visual-block-notice{position:fixed;z-index:2147483647;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(90vw,460px);box-sizing:border-box;padding:12px;background:#3c2825;color:#ffe1d9;border:1px solid #da8e81;border-radius:8px;font-size:14px;line-height:1.5}
 @media(max-width:600px){.qy-visual-dialog{padding:8px;width:97vw;height:90dvh}.qy-visual-dialog header button{min-height:36px}.qy-visual-dialog-body{padding-bottom:env(safe-area-inset-bottom)}}
+
+.qy-question-paragraph,
+.qy-question-table,
+.qy-question-image {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.qy-question-paragraph + .qy-question-paragraph {
+  margin-block-start: .65em;
+}
+.qy-question-table,
+.qy-question-code {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+.qy-question-list {
+  margin-block: .55em;
+  padding-inline-start: 1.75em;
+}
+ul.qy-question-list { list-style: disc; }
+ol.qy-question-list { list-style: decimal; }
+.qy-question-code {
+  margin-block: .55em;
+  padding: .6em .75em;
+  white-space: pre;
+  text-align: start;
+  font: .9em/1.5 ui-monospace, monospace;
+}

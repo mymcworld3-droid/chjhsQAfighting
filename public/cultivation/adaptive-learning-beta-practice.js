@@ -2,6 +2,12 @@
 import {recordQualityAnswer} from './learning-quality-survey.mjs';
 const URL='/api/adaptive-learning-engine-beta/study';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
+const rich=(tag,text)=>{
+ const node=el(tag,text);
+ if(window.quizMathSet)void window.quizMathSet(node,text);
+ else node.style.whiteSpace='pre-wrap';
+ return node;
+};
 const button=(label,fn)=>{const b=el('button',label);b.type='button';b.addEventListener('click',fn);return b;};
 export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conceptNames={},onConfirmedReward,onReceiptEnd,onPracticeAnswer,closeLabel='返回範圍'}){
  let disposed=false,busy=false,current=null,last=null,submission=null,controls=[];
@@ -60,14 +66,14 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
   if(!alive()||busy||!current)return;busy=true;sync();try{const r=await call('hint',{presentationId:current.presentationId});if(alive())hintText.textContent=r.hint+'（使用提示後將降低本題掌握度更新權重）';}catch{if(alive())hintText.textContent='提示暫時無法提供。';}finally{busy=false;if(alive())sync();}
  }
  function show(q){
-  current=q;last=q;controls=[];hintText.textContent='';body.replaceChildren(el('p',q.stem));body.style.whiteSpace='pre-wrap';
+  current=q;last=q;controls=[];hintText.textContent='';body.replaceChildren(rich('div',q.stem));
   if(q.type==='numeric'){
    const n=el('input');n.type='number';n.step='any';n.placeholder='輸入數值';n.setAttribute('aria-label','數值答案');
    const unit=el('input');unit.placeholder='單位（若題目需要）';unit.maxLength=80;unit.setAttribute('aria-label','單位');
    body.append(n,unit);controls=[n,unit];submission=()=>n.value!==''&&Number.isFinite(n.valueAsNumber)?{value:n.valueAsNumber,unit:unit.value.trim()}:null;
   }else{
    const fs=el('fieldset');fs.append(el('legend',q.type==='single'?'單選題':'多選題'));
-   q.options.forEach((v,i)=>{const label=el('label');label.className='beta-scope-check';const input=el('input');input.type=q.type==='single'?'radio':'checkbox';input.name='beta-study-answer';input.value=String(i);label.append(input,el('span',String.fromCharCode(65+i)+'. '+v));fs.append(label);controls.push(input);});body.append(fs);
+   q.options.forEach((v,i)=>{const label=el('label');label.className='beta-scope-check';const input=el('input');input.type=q.type==='single'?'radio':'checkbox';input.name='beta-study-answer';input.value=String(i);label.append(input,rich('span',String.fromCharCode(65+i)+'. '+v));fs.append(label);controls.push(input);});body.append(fs);
    submission=()=>{const indices=controls.filter(x=>x.checked).map(x=>Number(x.value));return indices.length?{indices}:null;};
   }
   controls.forEach(x=>x.addEventListener('input',sync));status.textContent='作答中；答案由伺服器批改。';sync();
@@ -85,13 +91,13 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
   try{
    const q=current,r=await call(action,{presentationId:q.presentationId,...(action==='answer'?{submission:value}:{})});
    if(!alive())return;
-   current=null;controls=[];submission=null;hintText.textContent='';body.replaceChildren(el('p',q.stem));
+   current=null;controls=[];submission=null;hintText.textContent='';body.replaceChildren(rich('div',q.stem));
    const label=r.result==='correct'?'答對！':r.result==='incorrect'?'答錯':r.result==='invalid'?'此題已撤回，不計入有效作答':'已跳題';
    status.textContent=label+' · '+Math.round(r.durationMs/1000)+' 秒'+(r.reward?' · 修為 +'+r.reward.cultivation+' · 靈石 +'+r.reward.gold:'');
    if(r.reward)window.refreshAdaptiveRewardStats?.();
    if(r.answer){
     const answer=q.type==='numeric'?String(r.answer.value)+' '+r.answer.unit:r.answer.indices.map(i=>String.fromCharCode(65+i)+'. '+q.options[i]).join('、');
-    body.append(el('strong','正確答案：'+answer),el('p',r.solution));
+    body.append(rich('strong','正確答案：'+answer),rich('div',r.solution));
    }
    if(action==='answer'&&['correct','incorrect'].includes(r.result)&&r.presentationId===q.presentationId)onPracticeAnswer?.(r.result==='correct',Number(r.reward?.cultivation)||0,q.presentationId);
    if(action==='answer'&&r.result==='correct'&&r.reward&&r.presentationId===q.presentationId)onConfirmedReward?.(body,q.presentationId);

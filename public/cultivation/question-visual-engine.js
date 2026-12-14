@@ -169,16 +169,23 @@ function render(spec){
 function inspect(spec){try{render(spec);return {valid:true}}catch(e){return {valid:false,reason:String(e.message)}}}
 function inlineAPI(render,inspect){
  const MAX_FIELD=12000,MAX_QUESTION=36000;
- const OPEN='[[QYVISUAL:',END=':QYVISUAL]]',has=v=>typeof v==='string'&&(/\[\[QYVISUAL|QYVISUAL\]\]/.test(v));
+ const OPEN='[[QYVISUAL:',END=':QYVISUAL]]';
+ const hasMarker=value=>/\[\[QYVISUAL|QYVISUAL\]\]/.test(value);
+ const visibleMarkers=value=>{
+   if(!value.includes('`')||!hasMarker(value))return value;
+   const text=typeof module==='object'&&module.exports ? require('./question-text.js') : globalThis.QAQuestionText;
+   return text?.mapCode(value,prose=>prose,raw=>raw.replace(/[^\r\n]/g,' '))??value;
+ };
+ const has=value=>typeof value==='string'&&hasMarker(visibleMarkers(value));
  function parse(value){
-   const s=String(value??'');if(!has(s))return [{type:'text',text:s}];
+   const s=String(value??''), visible=visibleMarkers(s);if(!hasMarker(visible))return [{type:'text',text:s}];
    if(s.length>MAX_FIELD)throw Error('圖文欄位過長');
    let at=0,blocks=0;const out=[];
-   function plain(t){if(has(t))throw Error('圖表標記不完整');if(t)out.push({type:'text',text:t})}
+   function plain(end){if(hasMarker(visible.slice(at,end)))throw Error('圖表標記不完整');if(end>at)out.push({type:'text',text:s.slice(at,end)})}
    while(at<s.length){
-     const i=s.indexOf(OPEN,at);
-     if(i<0){plain(s.slice(at));break}
-     plain(s.slice(at,i));const j=s.indexOf(END,i+OPEN.length);
+     const i=visible.indexOf(OPEN,at);
+     if(i<0){plain(s.length);break}
+     plain(i);const j=visible.indexOf(END,i+OPEN.length);
      if(j<0||++blocks>4)throw Error('圖表區塊不完整或過多');
      const raw=s.slice(i+OPEN.length,j);
      if(raw.length>10000||has(raw)||/[\r\n]/.test(raw))throw Error('圖表 JSON 必須為單行且長度受限');

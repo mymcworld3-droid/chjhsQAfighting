@@ -117,6 +117,7 @@ function setup(totalScore = 0) {
 'const quizHelperState = { answered:false, selectedIndex:null, correctIndex:null, explanation:\"\", question:\"\", messages:[], busy:false, requestSerial:0 };' +
     'function renderQuizHelperConversation() {};' +
     'const extendedPracticeState = { active:false };' +
+    'let trialQuestionSession = null, freePracticeSession = null;' +
     read('nascent-soul-rules.js').replace(/^import \{\} from .*;\n/gm,'').replace(/^export /gm, '') +
     'window.getCurrentUserData = () => currentUserData;' +
     read('cultivation-rules.js').replace(/export /g, '') +

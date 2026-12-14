@@ -6,6 +6,7 @@
     const text=String(value??'');
     const render=typeof rich==='function'?rich:root.quizMathRichText||root.formatQuizRichText;
     const plain=typeof render==='function'?render:v=>escape(v).replace(/\n/g,'<br>');
+    if (plain === root.quizMathRichText || plain === root.formatQuizRichText) return plain(text);
     const visual=root.QAQuestionVisualEngine?.renderInline(text,plain);
     return visual??plain(text);
   }

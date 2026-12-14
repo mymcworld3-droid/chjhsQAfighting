@@ -2,6 +2,7 @@
 const Visual=require('./public/cultivation/question-visual-engine.js');
 
 
+const Text = require('./public/cultivation/question-text.js');
 const MathGuard = require('./public/cultivation/math-guard.js');
 const units = new Set([
   'm/s^2', 'm/s²', 'km/h', 'cm/s', 'm/s', 'kPa', 'kJ', 'kW', 'Pa', 'Hz',
@@ -16,7 +17,7 @@ function inspectQuestionFormat(question) {
   let repairable = true;
   const repair = value => {
     if (typeof value !== 'string') return value;
-    return Visual.mapText(value,text=>text.replace(damagedUnit, (original, braced, bare) => {
+    return Text.mapCode(value, prose => Visual.mapText(prose,text=>text.replace(damagedUnit, (original, braced, bare) => {
       damaged = true;
       const unit = (braced ?? bare).replace(/\s+/g, '');
       if (!units.has(unit)) {
@@ -24,7 +25,7 @@ function inspectQuestionFormat(question) {
         return original;
       }
       return '\\text{ ' + unit.replace('^2', '²') + '}';
-    }));
+    })), raw => raw);
   };
   const q = repair(question.q);
   const correct = repair(question.correct);
@@ -42,6 +43,19 @@ function inspectQuestionFormat(question) {
   return { damaged, question: { ...question, q, correct, wrong, exp } };
 }
 
+function questionTextIssue({ q, correct, wrong, exp }) {
+  const checks = [q, correct, ...(Array.isArray(wrong) ? wrong : []), exp]
+    .map(value => Text.inspect(Visual.plainText(value), MathGuard));
+  const issue = checks.find(result => !result.valid);
+  if (issue?.reason === 'math') return '數學公式定界符或結構不完整';
+  if (issue?.reason === 'html') return '題目含不支援或未閉合的 HTML 標記';
+  if (issue?.reason === 'unclosed-code') return '題目含未閉合的程式碼區塊';
+  const options = checks.slice(1, -1);
+  if (options[0]?.emphasis && options.slice(1).every(result => !result.emphasis))
+    return '選項只強調正解，可能洩漏答案';
+  return '';
+}
+
 function confirmedFormatReport(input) {
   const { damaged } = inspectQuestionFormat({
     q: input.question, correct: input.options[input.correctIndex],
@@ -54,4 +68,4 @@ function confirmedFormatReport(input) {
   };
 }
 
-module.exports = { inspectQuestionFormat, confirmedFormatReport };
+module.exports = { inspectQuestionFormat, questionTextIssue, confirmedFormatReport };

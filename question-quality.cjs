@@ -3,8 +3,8 @@
 // Generated questions may include validated inline visuals. Reject prompts that depend on an absent
 // figure and explanations that explicitly contradict or correct the answer.
 const { questionIntegrityIssue } = require('./question-answer-integrity.cjs');
-const MathGuard = require('./public/cultivation/math-guard.js');
-const { inspectQuestionFormat } = require('./question-format.cjs');
+const Text = require('./public/cultivation/question-text.js');
+const { inspectQuestionFormat, questionTextIssue } = require('./question-format.cjs');
 const Visual=require('./public/cultivation/question-visual-engine.js');
 
 function questionQualityIssue({ q, correct, wrong, exp, subject, sub_topic, adaptive } = {}) {
@@ -21,21 +21,18 @@ function questionQualityIssue({ q, correct, wrong, exp, subject, sub_topic, adap
     const concreteIssue = questionIntegrityIssue({ q, correct, wrong, exp });
     if (concreteIssue) return concreteIssue;
   }
-  // Validate TeX even when a human-readable explanation superficially looks correct.
-  for (const piece of [q, correct, ...(Array.isArray(wrong) ? wrong : []), exp]) {
-    const checked = MathGuard.inspectQuestionField(Visual.plainText(piece));
-    if (!checked.valid) return '數學公式定界符或結構不完整';
-  }
-  const stem = Visual.plainText(q);
-  const explanation = Visual.plainText(exp);
+  const formatIssue = questionTextIssue({ q, correct, wrong, exp });
+  if (formatIssue) return formatIssue;
+  const stem = Text.plainText(Visual.plainText(q));
+  const explanation = Text.plainText(Visual.plainText(exp));
   if (/(?:正確答案|本題正解)\s*(?:[:：]|(?:是|為)(?!何|什麼|哪|多少|幾|否))/.test(stem)) return '題幹直接洩漏正解';
   const errorIdentification = /(?:文法|語法|用字|用詞|語病).*(?:錯|誤)|(?:找出|何者|哪個).*(?:錯誤|不正確)|\b(?:error|incorrect|mistake)\b/i.test(stem);
   if (errorIdentification) {
     const labels = stem.match(/[（(][A-D][）)]/g) || [];
-    const marks = [...stem.matchAll(/<u\b[^>]*>([\s\S]*?)<\/u>|\\underline\{([^{}]*)\}|\*\*([^*]+)\*\*|__([^_]+)__/gi)]
+    const marks = [...Visual.plainText(q).matchAll(/<u\b[^>]*>([\s\S]*?)<\/u>|\\underline\{([^{}]*)\}|\*\*([^*]+)\*\*|__([^_]+)__/gi)]
       .map(match => match.slice(1).find(value => value !== undefined) || '');
     const clean = value => String(value || '').replace(/[（(][A-D][）)]/g, '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
-    const answer = clean(correct);
+    const answer = clean(Text.plainText(correct));
     const markedAnswers = marks.filter(value => answer && clean(value) === answer);
     if ((labels.length > 0 && labels.length < 4) || (markedAnswers.length > 0 && marks.length === markedAnswers.length)) {
       return '題幹只標示錯誤位置或正解，洩漏答案；請取消標記並讓玩家自行判斷';
@@ -53,7 +50,7 @@ function questionQualityIssue({ q, correct, wrong, exp, subject, sub_topic, adap
   }
   const alternatives = Array.isArray(wrong) ? wrong : [];
   for (const option of alternatives) {
-    const value = String(option || '').trim();
+    const value = Text.plainText(option).trim();
     if (value.length >= 2 && explanation.includes(value) &&
         new RegExp('(?:正確答案|正解|答案應為|因此選|故選)[^。；\n]{0,20}' + escapeRegExp(value)).test(explanation)) {
       return '解析將錯誤選項稱為正解';
@@ -65,11 +62,11 @@ function questionQualityIssue({ q, correct, wrong, exp, subject, sub_topic, adap
 // The browser shuffles the four answers. AI-authored A/B/C/D references in an
 // explanation describe an imagined order and can point at the wrong choice.
 function removeUnstableOptionLabels(explanation) {
-  return Visual.mapText(String(explanation || ''), text=>text
+  return Visual.mapText(String(explanation || ''), prose => Text.mapProse(prose, text=>text
     .replace(/(?:錯誤\s*)?(?:選項|答案)\s*第?\s*[一二三四1-4](?:項|個)?/g, '相關敘述')
     .replace(/第[一二三四1-4]項(?=\s*(?:的|是|為|正確|錯誤|與|雖|則|將|過度|強調))/g, '相關敘述')
     .replace(/(?:選項|答案)\s*[（(]?[A-D][）)]?/gi, '相關敘述')
-    .replace(/[（(][A-D][）)](?=\s*(?:的|是|為|正確|錯誤|與|雖|則|將|過度|強調))/gi, '相關敘述'));
+    .replace(/[（(][A-D][）)](?=\s*(?:的|是|為|正確|錯誤|與|雖|則|將|過度|強調))/gi, '相關敘述')));
 }
 
 function escapeRegExp(value) {

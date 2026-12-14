@@ -43,10 +43,12 @@ test('all shared generation prompts forbid answer-revealing emphasis and require
   const {ANSWER_AND_EXPLANATION_RULES,QUESTION_PRESENTATION_RULES}=require('../quiz-answer-prompt.cjs');
   const {quickQuizPrompt}=require('../fast-quiz-prompt.cjs');
   assert.ok(ANSWER_AND_EXPLANATION_RULES.includes(QUESTION_PRESENTATION_RULES));
-  for(const mode of ['battle-fast','immortal-fast','raid-standard','raid-quick-simple']) {
+  for(const mode of require('../fast-quiz-prompt.cjs').MODES) {
     const prompt=quickQuizPrompt({mode,subject:'英文'});
-    assert.match(prompt,/不得只對正解或錯誤所在處加底線/);
-    assert.match(prompt,/JSON 只跳脫一次/);
-    assert.match(prompt,/禁止裸露的反斜線指令/);
+    assert.ok(prompt.includes(QUESTION_PRESENTATION_RULES));
+    assert.match(prompt,/沒有固定關鍵字或必用格式/);
+    assert.match(prompt,/不得用外觀暗示正解/);
+    assert.match(prompt,/只序列化一次/);
+    assert.match(prompt,/TeX 的每個反斜線寫成兩個/);
   }
 });

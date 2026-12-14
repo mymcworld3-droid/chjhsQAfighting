@@ -1029,8 +1029,6 @@ async function generateQuiz(req, res) {
         錯誤選項應對應常見迷思、計算錯誤或推理錯誤，
         不能只是隨機湊數。
 
-        生成題目儘量整齊。
-
         必須提供四個不重複且僅有一個正解的選項，
         以及${openFocusedGeneration?'完整必要、可核對':'精簡、可核對'}的解析。
 
@@ -1051,7 +1049,7 @@ async function generateQuiz(req, res) {
         解析應以選項內容描述，不使用 A/B/C/D 或選項排序指稱。
 
         數學式使用 TeX，公式定界符、大括號與 left/right 必須成對。
-        不要輸出 HTML 或 Markdown 程式碼區塊。
+        JSON 物件外不得另加標記；欄位內依共用排版規範。
 
         ${diagnosticInfo}
 

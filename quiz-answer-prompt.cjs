@@ -1,14 +1,8 @@
 'use strict';
 const Knowledge = require('./public/cultivation/knowledge-points.js');
 
-// One contract for regular practice, trials, and compact combat generation.
-const QUESTION_PRESENTATION_RULES = [
-  '[題幹不得洩題與符號格式]',
-  '題幹不得洩題，不得只對正解或錯誤所在處加底線、粗體、括號或顏色。文法找錯題不標記字詞，四選項直接提供原句字詞。',
-  '選項打亂；q、correct、wrong 不附 A/B/C/D。解析引用選項內容，不用 (A) 或底線揭示錯誤。',
-  '一般文字用 Unicode 符號（×、÷、≤、≥、π），不用 HTML entity、Unicode 跳脫碼或 Markdown／HTML 底線。',
-  'LaTeX 放在 $...$，中文在外，禁止裸露的反斜線指令。JSON 只跳脫一次：每個 LaTeX 反斜線寫成兩個，避免變成控制字元。分數須有分子分母，根號須有內容。只用 MathJax 支援的指令，化學式可用 mhchem，不用自訂巨集。'
-].join('\n');
+const { QUESTION_TEXT_RULES: QUESTION_PRESENTATION_RULES } = require('./question-text-prompt.cjs');
+
 const QUESTION_RELIABILITY_RULES = [
   '[輸出前核對；只輸出題目 JSON，不輸出檢查過程]',
   '優先：事實答案正確、條件完整 > 年級範圍 > 難度 > 新穎變化；不得超綱或隱藏假設。',
