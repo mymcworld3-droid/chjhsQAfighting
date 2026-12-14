@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v15",
+  "revision": "senior-language-public-v16",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -653,7 +653,13 @@
       "author": "杜甫；李賀；梅堯臣",
       "url": "https://zh.wikisource.org/zh-hant/登高",
       "rights": "public-domain-original",
-      "excerpts": [],
+      "excerpts": [
+        "無邊落木蕭蕭下，不盡長江滾滾來。",
+        "萬里悲秋常作客，百年多病獨登臺。",
+        "適與野情愜，千山高複低。",
+        "好峰隨處改，幽徑獨行迷。",
+        "人家在何許？雲外一聲鷄。"
+      ],
       "notes": [
         "登高：七言律詩；前半寫秋江景象，後半寫羈旅、多病與身世之感；比較對仗及由景入情。",
         "金銅仙人辭漢歌：藉金銅仙人離開漢宮的想像表現興亡與離別，辨析擬人、歷史典故與情感寄託。",
@@ -663,10 +669,26 @@
         {
           "title": "登高",
           "author": "杜甫",
-          "url": "https://zh.wikisource.org/zh-hant/登高",
+          "url": "https://zh.wikisource.org/w/index.php?title=登高&oldid=2608778",
           "notes": [
             "七言律詩；前半寫秋江景象，後半寫羈旅、多病與身世之感；比較對仗及由景入情。"
-          ]
+          ],
+          "excerpts": [
+            "無邊落木蕭蕭下，不盡長江滾滾來。",
+            "萬里悲秋常作客，百年多病獨登臺。"
+          ],
+          "lexicalNotes": [
+            {
+              "excerpt": "無邊落木蕭蕭下，不盡長江滾滾來。",
+              "explanation": "落木：秋日飄落的樹葉；蕭蕭與滾滾疊字對舉，形成聲勢和動態對照。"
+            },
+            {
+              "excerpt": "萬里悲秋常作客，百年多病獨登臺。",
+              "explanation": "萬里寫羈旅遠，百年在此指人的一生或晚年，不必解作實際一百歲；常、獨加深身世之感。"
+            }
+          ],
+          "sourceCheckedAt": "2026-12-14",
+          "variantNote": "公版正文採滾滾、常作客；頁面另記袞袞等異文，不以異文單獨判錯。"
         },
         {
           "title": "金銅仙人辭漢歌",
@@ -682,10 +704,63 @@
           "url": "https://zh.wikisource.org/zh-hant/魯山山行",
           "notes": [
             "五言律詩；以山峰、熊鹿與雲外雞聲表現山行所見所聞，分析動靜、視聽與空間層次。"
-          ]
+          ],
+          "excerpts": [
+            "適與野情愜，千山高複低。",
+            "好峰隨處改，幽徑獨行迷。",
+            "人家在何許？雲外一聲鷄。"
+          ],
+          "lexicalNotes": [
+            {
+              "excerpt": "適與野情愜，千山高複低。",
+              "explanation": "愜：滿足、合意；野情是喜愛山野的情趣。"
+            },
+            {
+              "excerpt": "好峰隨處改，幽徑獨行迷。",
+              "explanation": "隨處改可從移動視角理解，幽徑是幽僻小路。"
+            },
+            {
+              "excerpt": "人家在何許？雲外一聲鷄。",
+              "explanation": "何許：何處；先問後以遠處雞鳴暗示人家所在。"
+            }
+          ],
+          "sourceCheckedAt": "2026-12-14",
+          "variantNote": "依所查公版保留複、鷄字形；來源頁標示尚未校對，不能作唯一異體字判分依據。"
         }
       ],
-      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。"
+      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。",
+      "lexicalNotes": [
+        {
+          "excerpt": "無邊落木蕭蕭下，不盡長江滾滾來。",
+          "explanation": "落木：秋日飄落的樹葉；蕭蕭與滾滾疊字對舉，形成聲勢和動態對照。",
+          "component": "登高",
+          "url": "https://zh.wikisource.org/w/index.php?title=登高&oldid=2608778"
+        },
+        {
+          "excerpt": "萬里悲秋常作客，百年多病獨登臺。",
+          "explanation": "萬里寫羈旅遠，百年在此指人的一生或晚年，不必解作實際一百歲；常、獨加深身世之感。",
+          "component": "登高",
+          "url": "https://zh.wikisource.org/w/index.php?title=登高&oldid=2608778"
+        },
+        {
+          "excerpt": "適與野情愜，千山高複低。",
+          "explanation": "愜：滿足、合意；野情是喜愛山野的情趣。",
+          "component": "魯山山行",
+          "url": "https://zh.wikisource.org/zh-hant/魯山山行"
+        },
+        {
+          "excerpt": "好峰隨處改，幽徑獨行迷。",
+          "explanation": "隨處改可從移動視角理解，幽徑是幽僻小路。",
+          "component": "魯山山行",
+          "url": "https://zh.wikisource.org/zh-hant/魯山山行"
+        },
+        {
+          "excerpt": "人家在何許？雲外一聲鷄。",
+          "explanation": "何許：何處；先問後以遠處雞鳴暗示人家所在。",
+          "component": "魯山山行",
+          "url": "https://zh.wikisource.org/zh-hant/魯山山行"
+        }
+      ]
     },
     {
       "subject": "國文",
@@ -693,7 +768,13 @@
       "author": "杜甫；王安石",
       "url": "https://zh.wikisource.org/zh-hant/旅夜書懷",
       "rights": "public-domain-original",
-      "excerpts": [],
+      "excerpts": [
+        "細草微風岸，危檣獨夜舟。",
+        "星垂平野闊，月湧大江流。",
+        "飄飄何所似？天地一沙鷗。",
+        "京口瓜洲一水間，鐘山只隔數重山。",
+        "明月何時照我還。"
+      ],
       "notes": [
         "旅夜書懷：五言律詩；前半描寫孤舟與開闊江天，後半抒寫身世，沙鷗自比呈現漂泊。",
         "泊船瓜洲：七言絕句；以地理距離、春景及明月表現思歸，辨析綠字的活用及結尾問句。"
@@ -702,21 +783,89 @@
         {
           "title": "旅夜書懷",
           "author": "杜甫",
-          "url": "https://zh.wikisource.org/zh-hant/旅夜書懷",
+          "url": "https://zh.wikisource.org/w/index.php?title=旅夜書懷&oldid=2488403",
           "notes": [
             "五言律詩；前半描寫孤舟與開闊江天，後半抒寫身世，沙鷗自比呈現漂泊。"
-          ]
+          ],
+          "excerpts": [
+            "細草微風岸，危檣獨夜舟。",
+            "星垂平野闊，月湧大江流。",
+            "飄飄何所似？天地一沙鷗。"
+          ],
+          "lexicalNotes": [
+            {
+              "excerpt": "細草微風岸，危檣獨夜舟。",
+              "explanation": "危：高；檣：桅杆。以細草、微風與夜舟形成近景。"
+            },
+            {
+              "excerpt": "星垂平野闊，月湧大江流。",
+              "explanation": "垂、湧是動態描寫；星空與江流展開開闊遠景。"
+            },
+            {
+              "excerpt": "飄飄何所似？天地一沙鷗。",
+              "explanation": "以天地間的沙鷗自況；設問後自答，呈現漂泊與孤獨。"
+            }
+          ],
+          "sourceCheckedAt": "2026-12-14"
         },
         {
           "title": "泊船瓜洲",
           "author": "王安石",
-          "url": "https://zh.wikisource.org/zh-hant/泊船瓜洲",
+          "url": "https://zh.wikisource.org/w/index.php?title=泊船瓜洲&oldid=2546238",
           "notes": [
             "七言絕句；以地理距離、春景及明月表現思歸，辨析綠字的活用及結尾問句。"
-          ]
+          ],
+          "excerpts": [
+            "京口瓜洲一水間，鐘山只隔數重山。",
+            "明月何時照我還。"
+          ],
+          "lexicalNotes": [
+            {
+              "excerpt": "京口瓜洲一水間，鐘山只隔數重山。",
+              "explanation": "間：間隔；一水、數重山構成空間距離。"
+            },
+            {
+              "excerpt": "明月何時照我還。",
+              "explanation": "還：返回；問句寫思歸，不能據此判定確切行程。"
+            }
+          ],
+          "sourceCheckedAt": "2026-12-14",
+          "variantNote": "所查王臨川集系統頁面寫「春風自綠江南岸」，通行教材可能用「又綠」。未確認教材版本前，不以自／又的差異作唯一正誤判準。"
         }
       ],
-      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。"
+      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。",
+      "lexicalNotes": [
+        {
+          "excerpt": "細草微風岸，危檣獨夜舟。",
+          "explanation": "危：高；檣：桅杆。以細草、微風與夜舟形成近景。",
+          "component": "旅夜書懷",
+          "url": "https://zh.wikisource.org/w/index.php?title=旅夜書懷&oldid=2488403"
+        },
+        {
+          "excerpt": "星垂平野闊，月湧大江流。",
+          "explanation": "垂、湧是動態描寫；星空與江流展開開闊遠景。",
+          "component": "旅夜書懷",
+          "url": "https://zh.wikisource.org/w/index.php?title=旅夜書懷&oldid=2488403"
+        },
+        {
+          "excerpt": "飄飄何所似？天地一沙鷗。",
+          "explanation": "以天地間的沙鷗自況；設問後自答，呈現漂泊與孤獨。",
+          "component": "旅夜書懷",
+          "url": "https://zh.wikisource.org/w/index.php?title=旅夜書懷&oldid=2488403"
+        },
+        {
+          "excerpt": "京口瓜洲一水間，鐘山只隔數重山。",
+          "explanation": "間：間隔；一水、數重山構成空間距離。",
+          "component": "泊船瓜洲",
+          "url": "https://zh.wikisource.org/w/index.php?title=泊船瓜洲&oldid=2546238"
+        },
+        {
+          "excerpt": "明月何時照我還。",
+          "explanation": "還：返回；問句寫思歸，不能據此判定確切行程。",
+          "component": "泊船瓜洲",
+          "url": "https://zh.wikisource.org/w/index.php?title=泊船瓜洲&oldid=2546238"
+        }
+      ]
     },
     {
       "subject": "國文",
@@ -724,7 +873,10 @@
       "author": "杜甫；黃庭堅",
       "url": "https://zh.wikisource.org/zh-hant/石壕吏",
       "rights": "public-domain-original",
-      "excerpts": [],
+      "excerpts": [
+        "桃李春風一杯酒，江湖夜雨十年燈。",
+        "持家但有四立壁，治病不蘄三折肱。"
+      ],
       "notes": [
         "石壕吏：以投宿、夜間抓人及老婦應對的敘事呈現戰亂下百姓困境；分析省略的對話、敘事視角與收束。",
         "寄黃幾復：以南北相隔、昔日相聚與長久別離對照表達友誼，辨析典故、意象與對仗。"
@@ -741,13 +893,42 @@
         {
           "title": "寄黃幾復",
           "author": "黃庭堅",
-          "url": "https://zh.wikisource.org/zh-hant/寄黃幾復",
+          "url": "https://zh.wikisource.org/w/index.php?title=寄黄幾復&oldid=2059143",
           "notes": [
             "以南北相隔、昔日相聚與長久別離對照表達友誼，辨析典故、意象與對仗。"
-          ]
+          ],
+          "excerpts": [
+            "桃李春風一杯酒，江湖夜雨十年燈。",
+            "持家但有四立壁，治病不蘄三折肱。"
+          ],
+          "lexicalNotes": [
+            {
+              "excerpt": "桃李春風一杯酒，江湖夜雨十年燈。",
+              "explanation": "將昔日相聚與多年離別並置；一杯、十年形成時間與情境反差。"
+            },
+            {
+              "excerpt": "持家但有四立壁，治病不蘄三折肱。",
+              "explanation": "但：只；蘄：求。四立壁形容家境清貧；三折肱涉及反覆經歷而取得醫術的典故，此處不可直解為實際受傷。"
+            }
+          ],
+          "sourceCheckedAt": "2026-12-14"
         }
       ],
-      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。"
+      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。",
+      "lexicalNotes": [
+        {
+          "excerpt": "桃李春風一杯酒，江湖夜雨十年燈。",
+          "explanation": "將昔日相聚與多年離別並置；一杯、十年形成時間與情境反差。",
+          "component": "寄黃幾復",
+          "url": "https://zh.wikisource.org/w/index.php?title=寄黄幾復&oldid=2059143"
+        },
+        {
+          "excerpt": "持家但有四立壁，治病不蘄三折肱。",
+          "explanation": "但：只；蘄：求。四立壁形容家境清貧；三折肱涉及反覆經歷而取得醫術的典故，此處不可直解為實際受傷。",
+          "component": "寄黃幾復",
+          "url": "https://zh.wikisource.org/w/index.php?title=寄黄幾復&oldid=2059143"
+        }
+      ]
     },
     {
       "subject": "國文",
@@ -864,7 +1045,16 @@
       "author": "杜甫；李商隱；黃庭堅",
       "url": "https://zh.wikisource.org/zh-hant/旅夜書懷",
       "rights": "public-domain-original",
-      "excerpts": [],
+      "excerpts": [
+        "細草微風岸，危檣獨夜舟。",
+        "星垂平野闊，月湧大江流。",
+        "飄飄何所似？天地一沙鷗。",
+        "君問歸期未有期",
+        "巴山夜雨漲秋池",
+        "卻話巴山夜雨時",
+        "桃李春風一杯酒，江湖夜雨十年燈。",
+        "持家但有四立壁，治病不蘄三折肱。"
+      ],
       "notes": [
         "旅夜書懷：五言律詩；前半描寫孤舟與開闊江天，後半抒寫身世，沙鷗自比呈現漂泊。",
         "夜雨寄北：七言絕句；以眼前秋雨與想像中日後團聚的情景交錯，分析時間轉換、重複語詞及思念。",
@@ -874,29 +1064,135 @@
         {
           "title": "旅夜書懷",
           "author": "杜甫",
-          "url": "https://zh.wikisource.org/zh-hant/旅夜書懷",
+          "url": "https://zh.wikisource.org/w/index.php?title=旅夜書懷&oldid=2488403",
           "notes": [
             "五言律詩；前半描寫孤舟與開闊江天，後半抒寫身世，沙鷗自比呈現漂泊。"
-          ]
+          ],
+          "excerpts": [
+            "細草微風岸，危檣獨夜舟。",
+            "星垂平野闊，月湧大江流。",
+            "飄飄何所似？天地一沙鷗。"
+          ],
+          "lexicalNotes": [
+            {
+              "excerpt": "細草微風岸，危檣獨夜舟。",
+              "explanation": "危：高；檣：桅杆。以細草、微風與夜舟形成近景。"
+            },
+            {
+              "excerpt": "星垂平野闊，月湧大江流。",
+              "explanation": "垂、湧是動態描寫；星空與江流展開開闊遠景。"
+            },
+            {
+              "excerpt": "飄飄何所似？天地一沙鷗。",
+              "explanation": "以天地間的沙鷗自況；設問後自答，呈現漂泊與孤獨。"
+            }
+          ],
+          "sourceCheckedAt": "2026-12-14"
         },
         {
           "title": "夜雨寄北",
           "author": "李商隱",
-          "url": "https://zh.wikisource.org/zh-hant/夜雨寄北",
+          "url": "https://zh.wikisource.org/w/index.php?title=夜雨寄北&oldid=1566402",
           "notes": [
             "七言絕句；以眼前秋雨與想像中日後團聚的情景交錯，分析時間轉換、重複語詞及思念。"
-          ]
+          ],
+          "excerpts": [
+            "君問歸期未有期",
+            "巴山夜雨漲秋池",
+            "卻話巴山夜雨時"
+          ],
+          "lexicalNotes": [
+            {
+              "excerpt": "君問歸期未有期",
+              "explanation": "前後兩個期均與日期相關，問句與無法確定歸期的回答相連。"
+            },
+            {
+              "excerpt": "巴山夜雨漲秋池",
+              "explanation": "漲寫水位上升；以當下的夜雨實景烘托情緒。"
+            },
+            {
+              "excerpt": "卻話巴山夜雨時",
+              "explanation": "卻話：再談；與想像中未來重聚相連，回望當下。"
+            }
+          ],
+          "sourceCheckedAt": "2026-12-14",
+          "variantNote": "公版列「何當」與「何時」異文；未核對指定版本前不以二者差異判錯。"
         },
         {
           "title": "寄黃幾復",
           "author": "黃庭堅",
-          "url": "https://zh.wikisource.org/zh-hant/寄黃幾復",
+          "url": "https://zh.wikisource.org/w/index.php?title=寄黄幾復&oldid=2059143",
           "notes": [
             "以南北相隔、昔日相聚與長久別離對照表達友誼，辨析典故、意象與對仗。"
-          ]
+          ],
+          "excerpts": [
+            "桃李春風一杯酒，江湖夜雨十年燈。",
+            "持家但有四立壁，治病不蘄三折肱。"
+          ],
+          "lexicalNotes": [
+            {
+              "excerpt": "桃李春風一杯酒，江湖夜雨十年燈。",
+              "explanation": "將昔日相聚與多年離別並置；一杯、十年形成時間與情境反差。"
+            },
+            {
+              "excerpt": "持家但有四立壁，治病不蘄三折肱。",
+              "explanation": "但：只；蘄：求。四立壁形容家境清貧；三折肱涉及反覆經歷而取得醫術的典故，此處不可直解為實際受傷。"
+            }
+          ],
+          "sourceCheckedAt": "2026-12-14"
         }
       ],
-      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。"
+      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。",
+      "lexicalNotes": [
+        {
+          "excerpt": "細草微風岸，危檣獨夜舟。",
+          "explanation": "危：高；檣：桅杆。以細草、微風與夜舟形成近景。",
+          "component": "旅夜書懷",
+          "url": "https://zh.wikisource.org/w/index.php?title=旅夜書懷&oldid=2488403"
+        },
+        {
+          "excerpt": "星垂平野闊，月湧大江流。",
+          "explanation": "垂、湧是動態描寫；星空與江流展開開闊遠景。",
+          "component": "旅夜書懷",
+          "url": "https://zh.wikisource.org/w/index.php?title=旅夜書懷&oldid=2488403"
+        },
+        {
+          "excerpt": "飄飄何所似？天地一沙鷗。",
+          "explanation": "以天地間的沙鷗自況；設問後自答，呈現漂泊與孤獨。",
+          "component": "旅夜書懷",
+          "url": "https://zh.wikisource.org/w/index.php?title=旅夜書懷&oldid=2488403"
+        },
+        {
+          "excerpt": "君問歸期未有期",
+          "explanation": "前後兩個期均與日期相關，問句與無法確定歸期的回答相連。",
+          "component": "夜雨寄北",
+          "url": "https://zh.wikisource.org/w/index.php?title=夜雨寄北&oldid=1566402"
+        },
+        {
+          "excerpt": "巴山夜雨漲秋池",
+          "explanation": "漲寫水位上升；以當下的夜雨實景烘托情緒。",
+          "component": "夜雨寄北",
+          "url": "https://zh.wikisource.org/w/index.php?title=夜雨寄北&oldid=1566402"
+        },
+        {
+          "excerpt": "卻話巴山夜雨時",
+          "explanation": "卻話：再談；與想像中未來重聚相連，回望當下。",
+          "component": "夜雨寄北",
+          "url": "https://zh.wikisource.org/w/index.php?title=夜雨寄北&oldid=1566402"
+        },
+        {
+          "excerpt": "桃李春風一杯酒，江湖夜雨十年燈。",
+          "explanation": "將昔日相聚與多年離別並置；一杯、十年形成時間與情境反差。",
+          "component": "寄黃幾復",
+          "url": "https://zh.wikisource.org/w/index.php?title=寄黄幾復&oldid=2059143"
+        },
+        {
+          "excerpt": "持家但有四立壁，治病不蘄三折肱。",
+          "explanation": "但：只；蘄：求。四立壁形容家境清貧；三折肱涉及反覆經歷而取得醫術的典故，此處不可直解為實際受傷。",
+          "component": "寄黃幾復",
+          "url": "https://zh.wikisource.org/w/index.php?title=寄黄幾復&oldid=2059143"
+        }
+      ]
     },
     {
       "subject": "國文",
@@ -945,7 +1241,10 @@
       "author": "左思；李白",
       "url": "https://zh.wikisource.org/zh-hant/詠史詩_(弱冠弄柔翰)",
       "rights": "public-domain-original",
-      "excerpts": [],
+      "excerpts": [
+        "長風萬里送秋雁，對此可以酣高樓。",
+        "抽刀斷水水更流，舉杯銷愁愁更愁。"
+      ],
       "notes": [
         "詠史其一：從讀書才志、邊事及功成身退的想望分析借古抒志；僅指弱冠弄柔翰篇。",
         "宣州謝朓樓餞別校書叔雲：以今日煩憂、登樓興致及末段愁緒的起伏分析誇飾、比喻與情感轉折。"
@@ -962,14 +1261,44 @@
         {
           "title": "宣州謝朓樓餞別校書叔雲",
           "author": "李白",
-          "url": "https://zh.wikisource.org/zh-hant/宣州謝朓樓餞別校書叔雲",
+          "url": "https://zh.wikisource.org/w/index.php?title=宣州謝朓樓餞別校書叔雲&oldid=2643898",
           "notes": [
             "以今日煩憂、登樓興致及末段愁緒的起伏分析誇飾、比喻與情感轉折。"
-          ]
+          ],
+          "excerpts": [
+            "長風萬里送秋雁，對此可以酣高樓。",
+            "抽刀斷水水更流，舉杯銷愁愁更愁。"
+          ],
+          "lexicalNotes": [
+            {
+              "excerpt": "長風萬里送秋雁，對此可以酣高樓。",
+              "explanation": "酣：暢飲；長風與秋雁擴展空間，暫時轉向豪興。"
+            },
+            {
+              "excerpt": "抽刀斷水水更流，舉杯銷愁愁更愁。",
+              "explanation": "以流水比擬難以排解的愁緒，兩句結構相似且反覆加深語意。"
+            }
+          ],
+          "sourceCheckedAt": "2026-12-14",
+          "variantNote": "公版採銷愁，另有更／復等異文；教材消／銷等字形須另核。"
         }
       ],
       "editionSource": "https://www.ehanlin.com.tw/app/keyword/高中/國文/詠史其一.html",
-      "scopeNote": "原作參考，並非出版社課文；同題作品及教材節選起訖未核實時，僅以列明的原作作自足練習，不能宣稱為指定課本原句。"
+      "scopeNote": "原作參考，並非出版社課文；同題作品及教材節選起訖未核實時，僅以列明的原作作自足練習，不能宣稱為指定課本原句。",
+      "lexicalNotes": [
+        {
+          "excerpt": "長風萬里送秋雁，對此可以酣高樓。",
+          "explanation": "酣：暢飲；長風與秋雁擴展空間，暫時轉向豪興。",
+          "component": "宣州謝朓樓餞別校書叔雲",
+          "url": "https://zh.wikisource.org/w/index.php?title=宣州謝朓樓餞別校書叔雲&oldid=2643898"
+        },
+        {
+          "excerpt": "抽刀斷水水更流，舉杯銷愁愁更愁。",
+          "explanation": "以流水比擬難以排解的愁緒，兩句結構相似且反覆加深語意。",
+          "component": "宣州謝朓樓餞別校書叔雲",
+          "url": "https://zh.wikisource.org/w/index.php?title=宣州謝朓樓餞別校書叔雲&oldid=2643898"
+        }
+      ]
     },
     {
       "subject": "國文",
@@ -1257,7 +1586,8 @@
       "notes": [
         "樂府詩的敘事、對話與鋪陳等文體觀念；未明列篇目時不推測作品。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-1",
@@ -1268,7 +1598,8 @@
       "notes": [
         "儒家經典；可從為學、仁、禮、君子與反省等已選主題設計自足例子，不推測課本章句。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -1279,7 +1610,8 @@
       "notes": [
         "依已選文體考點設計詩歌格律、意象及表達的自足材料；未明列篇目時不推測作品。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -1290,7 +1622,8 @@
       "notes": [
         "可由仁政、義利、人性與修養等已選主題設計自足情境，不宣稱某章是正式選文。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -1301,7 +1634,8 @@
       "notes": [
         "詞牌與詞題、上下片及情景表達等文體觀念；不推測作者或選文。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -1312,7 +1646,8 @@
       "notes": [
         "比較兼愛、非攻與法家治理等相關思想時，以已選主題為限；未列明選文不得編造引文。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-4",
@@ -1323,7 +1658,8 @@
       "notes": [
         "依已選考點練習曲牌、散曲與戲曲區別；不推測選文。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-4",
@@ -1334,7 +1670,8 @@
       "notes": [
         "從自然、相對觀念、順應與生活智慧等已選範圍設計自足練習，不能推測選文。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "sanmin-108-chinese-1",
@@ -1345,7 +1682,8 @@
       "notes": [
         "儒家經典；可從為學、仁、禮、君子與反省等已選主題設計自足例子，不推測課本章句。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "hanlin-108-chinese-1",
@@ -1356,7 +1694,8 @@
       "notes": [
         "儒家經典；可從為學、仁、禮、君子與反省等已選主題設計自足例子，不推測課本章句。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "hanlin-108-chinese-2",
@@ -1367,7 +1706,8 @@
       "notes": [
         "儒家經典；可從為學、仁、禮、君子與反省等已選主題設計自足例子，不推測課本章句。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "hanlin-108-chinese-3",
@@ -1378,7 +1718,8 @@
       "notes": [
         "可由仁政、義利、人性與修養等已選主題設計自足情境，不宣稱某章是正式選文。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "nani-108-chinese-1",
@@ -1389,7 +1730,8 @@
       "notes": [
         "風雅頌、賦比興、重章疊句等文學常識；未明列作品時只以自編例子考查。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "nani-108-chinese-1",
@@ -1400,7 +1742,8 @@
       "notes": [
         "志人小說，短篇人物言行及性格刻畫；未明列篇目時不推測故事。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "nani-108-chinese-2",
@@ -1411,7 +1754,8 @@
       "notes": [
         "樂府詩的敘事、對話與鋪陳等文體觀念；未明列篇目時不推測作品。"
       ],
-      "kind": "classical-context-only"
+      "kind": "classical-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-1",
@@ -1423,7 +1767,9 @@
       "notes": [
         "現代散文；以親情與生活記憶為延伸練習方向，使用自編人物及物件意象分析敘事、抒情與情感寄託，不推測課文句段。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -1435,7 +1781,8 @@
       "notes": [
         "公開導覽使用給河川題名；關聯主題為河流、宜蘭及地方記憶。僅供自編情境與主題練習，未核實給河流與給河川版本節選相同。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -1447,7 +1794,9 @@
       "notes": [
         "現代散文；自編山岳行旅情境可練習景物觀察、敘事與抒情、空間順序；不得推測課文行程或原句。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -1459,7 +1808,9 @@
       "notes": [
         "現代散文；自編學習方向為自我認識、理想與現實的對照、敘事者自省。不得據此捏造作者原話。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -1469,9 +1820,11 @@
       "author": "洪醒夫",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/187",
       "notes": [
-        "小說描寫傳統戲班面對觀眾流失及產業變化；可設計自足的敘事視角、人物困境及文化傳承練習，不複製原作敘述、對白或講義。"
+        "作品寫傳統戲班在電視普及、觀眾減少之後面臨存續問題；自編考點：人物處境、敘事觀點與產業變遷。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-4",
@@ -1483,7 +1836,8 @@
       "notes": [
         "現代散文；可用自編飲食記憶情境練習感官描寫、生活經驗與情感寄託，不宣稱是作品中的食物或情節。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "kiwi-108-chinese-2",
@@ -1495,7 +1849,8 @@
       "notes": [
         "只核對組合中明列的畫菊自序背景；其餘篇目不在此次已核實內容內。以自編對偶、文藝志趣或借物抒情材料出題，不將此參考視為整組選文。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "sanmin-108-chinese-1",
@@ -1507,7 +1862,9 @@
       "notes": [
         "現代散文；以親情與生活記憶為延伸練習方向，使用自編人物及物件意象分析敘事、抒情與情感寄託，不推測課文句段。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "sanmin-108-chinese-2",
@@ -1517,9 +1874,11 @@
       "author": "廖鴻基",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/222",
       "notes": [
-        "海洋文學作品；可由海洋與人的關係延伸至環境關懷，使用自編海洋敘事考查觀察、語意與態度，不套用未取得的原文。"
+        "作品背景是漁業經驗與海洋情感；自編考點：自然觀察與環境責任，不推定課文漁獲、對話或情節。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "sanmin-108-chinese-2",
@@ -1531,7 +1890,9 @@
       "notes": [
         "現代散文；自編山岳行旅情境可練習景物觀察、敘事與抒情、空間順序；不得推測課文行程或原句。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "sanmin-108-chinese-3",
@@ -1543,7 +1904,8 @@
       "notes": [
         "公開導覽使用給河川題名；關聯主題為河流、宜蘭及地方記憶。僅供自編情境與主題練習，未核實給河流與給河川版本節選相同。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "sanmin-108-chinese-3",
@@ -1553,9 +1915,11 @@
       "author": "洪醒夫",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/187",
       "notes": [
-        "小說描寫傳統戲班面對觀眾流失及產業變化；可設計自足的敘事視角、人物困境及文化傳承練習，不複製原作敘述、對白或講義。"
+        "作品寫傳統戲班在電視普及、觀眾減少之後面臨存續問題；自編考點：人物處境、敘事觀點與產業變遷。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "sanmin-108-chinese-4",
@@ -1567,7 +1931,9 @@
       "notes": [
         "現代散文；自編學習方向為自我認識、理想與現實的對照、敘事者自省。不得據此捏造作者原話。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "hanlin-108-chinese-1",
@@ -1577,9 +1943,11 @@
       "author": "廖鴻基",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/222",
       "notes": [
-        "海洋文學作品；可由海洋與人的關係延伸至環境關懷，使用自編海洋敘事考查觀察、語意與態度，不套用未取得的原文。"
+        "作品背景是漁業經驗與海洋情感；自編考點：自然觀察與環境責任，不推定課文漁獲、對話或情節。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "hanlin-108-chinese-1",
@@ -1591,7 +1959,9 @@
       "notes": [
         "現代散文；以親情與生活記憶為延伸練習方向，使用自編人物及物件意象分析敘事、抒情與情感寄託，不推測課文句段。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "hanlin-108-chinese-1",
@@ -1603,7 +1973,9 @@
       "notes": [
         "現代散文；自編學習方向為自我認識、理想與現實的對照、敘事者自省。不得據此捏造作者原話。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "hanlin-108-chinese-3",
@@ -1615,7 +1987,9 @@
       "notes": [
         "現代散文；自編山岳行旅情境可練習景物觀察、敘事與抒情、空間順序；不得推測課文行程或原句。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "hanlin-108-chinese-3",
@@ -1625,9 +1999,11 @@
       "author": "洪醒夫",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/187",
       "notes": [
-        "小說描寫傳統戲班面對觀眾流失及產業變化；可設計自足的敘事視角、人物困境及文化傳承練習，不複製原作敘述、對白或講義。"
+        "作品寫傳統戲班在電視普及、觀眾減少之後面臨存續問題；自編考點：人物處境、敘事觀點與產業變遷。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "hanlin-108-chinese-4",
@@ -1639,7 +2015,8 @@
       "notes": [
         "現代散文；可用自編飲食記憶情境練習感官描寫、生活經驗與情感寄託，不宣稱是作品中的食物或情節。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "hanlin-108-chinese-4",
@@ -1651,7 +2028,8 @@
       "notes": [
         "只核對組合中明列的畫菊自序背景；其餘篇目不在此次已核實內容內。以自編對偶、文藝志趣或借物抒情材料出題，不將此參考視為整組選文。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "nani-108-chinese-2",
@@ -1663,7 +2041,9 @@
       "notes": [
         "現代散文；以親情與生活記憶為延伸練習方向，使用自編人物及物件意象分析敘事、抒情與情感寄託，不推測課文句段。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "work-metadata",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "nani-108-chinese-2",
@@ -1673,9 +2053,11 @@
       "author": "洪醒夫",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/187",
       "notes": [
-        "小說描寫傳統戲班面對觀眾流失及產業變化；可設計自足的敘事視角、人物困境及文化傳承練習，不複製原作敘述、對白或講義。"
+        "作品寫傳統戲班在電視普及、觀眾減少之後面臨存續問題；自編考點：人物處境、敘事觀點與產業變遷。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "nani-108-chinese-3",
@@ -1687,7 +2069,8 @@
       "notes": [
         "以繪菊及文藝志趣為背景；可用自編句子練習駢文對偶、用典與借物表意，不匯入現代導讀、原文或課本注釋。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-4",
@@ -1697,9 +2080,11 @@
       "author": "楊牧",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/191",
       "notes": [
-        "旅行作為自我成長與理解社會的方式；自編辨析一般觀光與有目標的深度旅行。"
+        "作品主張有意識地規劃旅行，透過接觸人物與環境增進觀察與自我發展；自編考點：旅行目的與成長之間的關聯。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "sanmin-108-chinese-2",
@@ -1709,9 +2094,11 @@
       "author": "楊牧",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/191",
       "notes": [
-        "旅行的目的、觀察與自我成長；不得推定不同出版社的節選範圍相同。"
+        "作品主張有意識地規劃旅行，透過接觸人物與環境增進觀察與自我發展；自編考點：旅行目的與成長之間的關聯。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "nani-108-chinese-1",
@@ -1721,9 +2108,11 @@
       "author": "簡媜",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/67",
       "notes": [
-        "以季節聲響連結童年記憶，練習辨識聽覺描寫、今昔轉換及首尾呼應；不引用現代原文。"
+        "以文學形式比擬不同季節的感官特色，其中夏日蟬聲與絕句的凝練相連；自編考點：譬喻與視聽覺描寫。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "nani-108-chinese-2",
@@ -1732,9 +2121,11 @@
       "title": "飛魚季",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/64",
       "notes": [
-        "臺灣海洋文學與人海關係；來源題名有飛魚祭異寫，僅作背景，不推定節選、作者或原句。"
+        "學科中心文章標題用飛魚季、導覽內作飛魚祭，來源只足以支持臺灣海洋文學的相關練習；不得確認同篇、作者或指定節選。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "partial-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -1743,9 +2134,11 @@
       "title": "飛魚季",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/64",
       "notes": [
-        "海洋文學中的自然觀察與文化脈絡；與來源題名非完全一致，僅作背景，不推定節選、作者或原句。"
+        "學科中心文章標題用飛魚季、導覽內作飛魚祭，來源只足以支持臺灣海洋文學的相關練習；不得確認同篇、作者或指定節選。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "partial-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "nani-108-chinese-4",
@@ -1757,7 +2150,8 @@
       "notes": [
         "與徐志摩《翡冷翠山居閒話》可作比較閱讀方向；自編情境比較觀察角度，不引用受保護原文。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "hanlin-108-chinese-4",
@@ -1769,7 +2163,8 @@
       "notes": [
         "原作為莎士比亞劇作；契約、仁慈與法律的衝突，以及戲劇對話與人物立場為自編學習方向。未核對教材中文譯本或節選。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "kiwi-108-chinese-2",
@@ -1781,7 +2176,8 @@
       "kind": "work-context-only",
       "notes": [
         "父親喪葬與親情記憶的作品背景；以自編材料辨析幽默與哀傷並置。"
-      ]
+      ],
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "nani-108-chinese-1",
@@ -1793,7 +2189,8 @@
       "kind": "work-context-only",
       "notes": [
         "《城南舊事》的自傳體小說背景；成長敘事、童年視角及物象與情感。"
-      ]
+      ],
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "nani-108-chinese-3",
@@ -1805,7 +2202,8 @@
       "kind": "work-context-only",
       "notes": [
         "雅舍小品與梁實秋散文背景；以自編居住情境辨析幽默、自嘲及生活觀察，不推定節選。"
-      ]
+      ],
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "nani-108-chinese-2",
@@ -1817,7 +2215,8 @@
       "kind": "work-context-only",
       "notes": [
         "1959年公開演講背景；自編論證辨析尊重不同意見與同意他人意見的差別。"
-      ]
+      ],
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "nani-108-chinese-4",
@@ -1829,7 +2228,8 @@
       "kind": "work-context-only",
       "notes": [
         "題名比喻及幽默為自編閱讀方向；未提供原文時不可要求辨認四個對象或具體情節。"
-      ]
+      ],
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "kiwi-108-chinese-1",
@@ -1840,7 +2240,8 @@
       "kind": "classical-context-only",
       "notes": [
         "《山海經》有鯀與禹治水記載；比較神話敘事和歷史記述，不視同指定教材。"
-      ]
+      ],
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "kiwi-108-chinese-3",
@@ -1865,7 +2266,8 @@
       "kind": "classical-context-only",
       "notes": [
         "《古詩十九首》之〈生年不滿百〉涉及生命有限及時間意識；詠史同名篇目多，未核實不得指定作者或內容。"
-      ]
+      ],
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-1",
@@ -1877,7 +2279,8 @@
       "notes": [
         "以狐狸與小王子的交流討論關係形成。自編情境區分熟悉、信任與責任；不引用指定譯本。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "kiwi-108-chinese-1",
@@ -1889,7 +2292,8 @@
       "notes": [
         "僅作品背景：寓言與人際連結；本版本選段未確認，不指定狐狸段落為必讀。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-1",
@@ -1902,7 +2306,8 @@
       "notes": [
         "依官方課程地圖的科普寫作方向，自編材料考查觀察、假說、解釋與證據的區別。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-1",
@@ -1915,7 +2320,8 @@
       "notes": [
         "童年記憶與物象為練習背景；自編材料比較色彩反差、回憶視角與情感。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -1927,7 +2333,8 @@
       "notes": [
         "海洋文學作為背景；以自編海上觀察描寫辨析人與自然的關係。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -1938,7 +2345,8 @@
       "notes": [
         "官方地圖列女學生及畫菊自序為參考；本書選段待核。自編比較詩歌抒志與序文說明，避免要求未提供篇章細節。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-2",
@@ -1948,9 +2356,11 @@
       "author": "郭強生",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/242",
       "notes": [
-        "照顧失智父親與家庭關係的背景；練習敘事角度、記憶及老年議題。"
+        "以照護父親的生活經驗重新理解老去與家人關係；自編考點：敘事者視角、關係轉變與人生階段。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -1962,7 +2372,8 @@
       "notes": [
         "比較正史人物與文學塑造；用自足史料區別證據、詮釋與虛構，避免將小說當史實。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -1975,7 +2386,8 @@
       "notes": [
         "文學與醫療跨域背景；自編醫療敘事考查專業描述與主觀感受之區別。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -1986,7 +2398,8 @@
       "notes": [
         "課程地圖含紅燭、錯誤等詩例；不認定本冊確切篇目。自編短詩練習物象、敘述者與語意轉折。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-3",
@@ -1999,7 +2412,8 @@
       "notes": [
         "科幻小說背景；以原創人機故事探索敘事伏筆、目的與價值選擇。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-4",
@@ -2009,9 +2423,11 @@
       "author": "李清志",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/241",
       "notes": [
-        "建築觀察與心靈感受交織；自編材料比較空間描寫與抽象價值。"
+        "以建築觀點連結外部空間和內在感受；自編考點：環境觀察、跨領域詮釋。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-chinese-4",
@@ -2023,7 +2439,8 @@
       "notes": [
         "族群文化與戰爭記憶的延伸閱讀；題幹須自足，不預設指定課文原句。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "hanlin-108-chinese-4",
@@ -2034,7 +2451,8 @@
       "notes": [
         "作品教學背景與族群文化；以自編材料區分個人記憶與集體記憶。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "longteng-108-chinese-4",
@@ -2046,7 +2464,8 @@
       "notes": [
         "地方生活與美學觀察；自編季節場景練習感官描寫與時間轉換。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "sanmin-108-chinese-2",
@@ -2057,7 +2476,8 @@
       "notes": [
         "部分作品背景：紀弦狼之獨步以狼自況，適合探討獨立性與意象；山雨未核實，不推測內容。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "hanlin-108-chinese-3",
@@ -2068,7 +2488,8 @@
       "notes": [
         "紀弦與白萩的動物意象可引導比較孤獨、自我與追求；不重製詩句，題幹使用自編材料。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "hanlin-108-chinese-1",
@@ -2080,7 +2501,8 @@
       "notes": [
         "青春情感與敘事懸念；自編情境辨析感官描寫、期待與轉折。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "hanlin-108-chinese-2",
@@ -2091,7 +2513,8 @@
       "notes": [
         "部分作品背景：鄭愁予錯誤可與古典等待題材比較；愛的辯證的指定版本未核對。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "hanlin-108-chinese-2",
@@ -2103,7 +2526,8 @@
       "notes": [
         "旅行經驗與自我定位；自編對讀練習比較作者對遠行與歸返的態度。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "hanlin-108-chinese-3",
@@ -2113,9 +2537,11 @@
       "author": "郭強生",
       "url": "https://cerclearning.tp.edu.tw/column/datapage/208",
       "notes": [
-        "照顧父親的飲食日常與家庭情感；自編場景辨析以物事表達情感。"
+        "以替失智父親準備飲食的日常表現照顧與家庭情感；自編考點：具體行動與抽象情感、過去和現在的比較。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "educational-work-context",
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "hanlin-108-chinese-3",
@@ -2126,7 +2552,8 @@
       "notes": [
         "以藝術作品及生命感受為背景；練習區分畫面觀察、作者詮釋與個人聯想。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "sanmin-108-chinese-3",
@@ -2138,7 +2565,8 @@
       "notes": [
         "身分認同、家族記憶與離散經驗為作品背景；不可推定教材選文細節。"
       ],
-      "kind": "work-context-only"
+      "kind": "work-context-only",
+      "evidenceBasis": "legacy-unverified"
     },
     {
       "bookId": "kiwi-108-chinese-1",

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-english-attested-samples-v7",
+  "revision": "senior-english-attested-samples-v8",
   "sourceType": "individually-attested-common-lexical-items",
   "limitations": "人工選取少量常用字詞事實；不重製完整詞表、釋義、例句、影片或講義。來源課程對應不代表出版社已核定最新版本。originalPractice 是自編教學方向；grammar 是教師公開課程參考，不是官方句型表。 三民乙版樣本來自 WORD UP 公開配套索引可見的少量個別詞項；不重製索引的完整選編、順序或內容，不認定為完整課本字表。",
   "rows": [
@@ -485,21 +485,25 @@
       "bookId": "longteng-108-english-3",
       "unit": "L5 Kyoto: The Heart of Japan",
       "level": "高中二年級",
-      "source": "https://www.junyiacademy.org/topics/l-book3-5",
+      "source": "https://www.junyiacademy.org/topics/lt-11a-vocab-l5",
       "sourceLesson": "Kyoto: The Heart of Japan",
       "words": [
         "entrance",
         "leisurely",
-        "literature"
+        "literature",
+        "historic",
+        "distinctive"
       ],
       "phrases": [
         "stand out",
         "turn into"
       ],
       "originalPractice": [
-        "entrance to；leisurely 形容詞或副詞用法"
+        "entrance to；leisurely 形容詞或副詞用法",
+        "historic 與 historical 的語義辨析；distinctive 與 distinct 的搭配差異"
       ],
-      "grammar": []
+      "grammar": [],
+      "sourceCheckedAt": "2026-12-14"
     },
     {
       "bookId": "longteng-108-english-4",
@@ -1397,15 +1401,20 @@
         "appoint",
         "criticism",
         "jury",
-        "sensible"
+        "sensible",
+        "despair",
+        "sway"
       ],
       "phrases": [
-        "stand up for"
+        "stand up for",
+        "fly into a rage"
       ],
       "originalPractice": [
-        "appoint A as B；criticism 與 criticize；sensible 與 sensitive 辨析"
+        "appoint A as B；criticism 與 criticize；sensible 與 sensitive 辨析",
+        "in despair 與 despair of 的用法差異；sway an opinion 的自編語境"
       ],
-      "grammar": []
+      "grammar": [],
+      "sourceCheckedAt": "2026-12-14"
     }
   ],
   "excludedMatches": [

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v15",
+  "revision": "senior-language-public-v16",
   "totals": {
     "public-original-reference": 105,
     "classical-context-only": 28,
@@ -23,11 +23,13 @@
         },
         {
           "unit": "第3課 樂府古詩選",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第4課 小王子與狐狸",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第5課 師說",
@@ -36,7 +38,8 @@
         },
         {
           "unit": "第6課 發現事理的樂趣",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第7課 范進中舉",
@@ -50,7 +53,8 @@
         },
         {
           "unit": "第9課 髻",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第10課 項脊軒志",
@@ -59,11 +63,13 @@
         },
         {
           "unit": "第11課 煤炭堆上的黃蝴蝶",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "文教1 中華文化基本教材（一）論語選讀",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         }
       ]
     },
@@ -78,7 +84,8 @@
         },
         {
           "unit": "第2課 水證據－給河流",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第3課 晚遊六橋待月記",
@@ -87,15 +94,18 @@
         },
         {
           "unit": "第4課 玉山去來",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第5課 丁挽",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第6課 唐宋詩選",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第7課 一桿「稱仔」",
@@ -104,11 +114,13 @@
         },
         {
           "unit": "第8課 臺灣女性古典詩文選",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第9課 天才夢",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第10課 劉姥姥進大觀園",
@@ -117,11 +129,13 @@
         },
         {
           "unit": "第11課 我們都失智",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "文教2 中華文化基本教材（二）孟子選讀",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         }
       ]
     },
@@ -131,7 +145,8 @@
       "units": [
         {
           "unit": "第1課 飛魚季——Arayo",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "partial-work-context"
         },
         {
           "unit": "第2課 出師表",
@@ -140,7 +155,8 @@
         },
         {
           "unit": "第3課 兩個孔明的文化玄機",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第4課 勞山道士",
@@ -149,7 +165,8 @@
         },
         {
           "unit": "第5課 散戲",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第6課 赤壁賦",
@@ -158,15 +175,18 @@
         },
         {
           "unit": "第7課 扼口",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第8課 詞選",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第9課 新詩選",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第10課 燭之武退秦師",
@@ -175,11 +195,13 @@
         },
         {
           "unit": "第11課 真愛",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "文教3 中華文化基本教材（三）墨韓選讀",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         }
       ]
     },
@@ -194,7 +216,8 @@
         },
         {
           "unit": "第2課 第九味",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第3課 虬髯客傳",
@@ -203,7 +226,8 @@
         },
         {
           "unit": "第4課 潛藏在認知裡的「錯誤知識」",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第5課 諫逐客書",
@@ -212,19 +236,23 @@
         },
         {
           "unit": "第6課 壯遊",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第7課 曲選",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第8課 和好的藝術",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第9課 戰士，乾杯！",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第10課 鹿港乘桴記",
@@ -233,11 +261,13 @@
         },
         {
           "unit": "第11課 池上日記",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "文教4 中華文化基本教材（四）老莊選讀",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         }
       ]
     },
@@ -257,11 +287,13 @@
         },
         {
           "unit": "第3課 初經‧人事",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第4課 小王子選（節錄）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第5課 師說",
@@ -275,19 +307,23 @@
         },
         {
           "unit": "第7課 JADA，我不要作山地人",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-metadata"
         },
         {
           "unit": "第8課 渡台悲歌（節錄）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "academic-work-context"
         },
         {
           "unit": "第9課 他鄉與故鄉",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-metadata"
         },
         {
           "unit": "第10課 禹鯀治水",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第11課 蒹葭",
@@ -307,15 +343,18 @@
       "units": [
         {
           "unit": "第1課 父後七日",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第2課 寄遠戍東引的莫凡",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第3課 種花",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第4課 與元微之書",
@@ -324,19 +363,23 @@
         },
         {
           "unit": "第5課 愛情‧鮮花‧夢想的莊園──殷海光（節錄）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第6課 張李德和詩文選（畫菊自序、歸寧、裁縫、教子）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第7課 童女之舞（節錄）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第8課 男人的撒嬌文化",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第9課 鴻門宴",
@@ -350,11 +393,13 @@
         },
         {
           "unit": "中華文化基本教材第一單元：人文精神",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "中華文化基本教材第二單元：人性與安身立命",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "publisher-description"
         }
       ]
     },
@@ -364,19 +409,23 @@
       "units": [
         {
           "unit": "第1課 紅樓夢（節錄）",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第2課 現代詩選（大安、車過東港不老橋）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第3課 一首詩的完成（節錄）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第4課 世界鋼琴家訪問錄－齊瑪漫（節錄）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第5課 桃花源記",
@@ -385,11 +434,13 @@
         },
         {
           "unit": "第6課 門（節錄）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第7課 福和橋",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第8課 虯髯客傳",
@@ -399,7 +450,7 @@
         {
           "unit": "第9課 唐宋詩選（登高、金銅仙人辭漢歌、魯山山行）",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 5
         },
         {
           "unit": "第10課 五代宋詞選（浪淘沙、雨霖鈴、破陣子）",
@@ -408,11 +459,13 @@
         },
         {
           "unit": "中華文化基本教材第三單元：人際的互動與衝突",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "中華文化基本教材第四單元：公共領域的構成與治理",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "publisher-description"
         }
       ]
     },
@@ -432,7 +485,8 @@
         },
         {
           "unit": "第3課 自以為的客觀性",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第4課 赤壁賦",
@@ -441,19 +495,23 @@
         },
         {
           "unit": "第5課 無怨",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第6課 服妖之鑑（節錄）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第7課 黑潮の親子舟",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第8課 火車與稻田",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第9課 竇娥冤",
@@ -467,11 +525,13 @@
         },
         {
           "unit": "中華文化基本教材第五單元：語言、知識與經典",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "中華文化基本教材第六單元：通往自由與幸福的道路",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "publisher-description"
         }
       ]
     },
@@ -496,7 +556,8 @@
         },
         {
           "unit": "第4課 從「感覺」到「事實」的差距",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第5課 樂府詩選（陌上桑、長干行）",
@@ -505,7 +566,8 @@
         },
         {
           "unit": "第6課 髻",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第7課 醉翁亭記",
@@ -514,7 +576,8 @@
         },
         {
           "unit": "第8課 怪獸臺灣",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-metadata"
         },
         {
           "unit": "第9課 項脊軒志",
@@ -528,11 +591,13 @@
         },
         {
           "unit": "第11課 文學門縫",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-metadata"
         },
         {
           "unit": "文化教材 論語選讀（找到自己的志向、如何立身處世、為學的方法）",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         }
       ]
     },
@@ -547,7 +612,8 @@
         },
         {
           "unit": "第2課 詠物篇",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-metadata"
         },
         {
           "unit": "第3課 劉姥姥進大觀園",
@@ -556,15 +622,18 @@
         },
         {
           "unit": "第4課 祕密頻道",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-metadata"
         },
         {
           "unit": "第5課 古詩選（生年不滿百、詠史）",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第6課 鬼頭刀",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第7課 出師表",
@@ -573,7 +642,8 @@
         },
         {
           "unit": "第8課 玉山去來",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第9課 岳陽樓記",
@@ -582,11 +652,13 @@
         },
         {
           "unit": "第10課 現代詩選（狼之獨步、山雨）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第11課 壯遊",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         }
       ]
     },
@@ -601,16 +673,18 @@
         },
         {
           "unit": "第2課 發明為需求之母",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-metadata"
         },
         {
           "unit": "第3課 近體詩選（旅夜書懷、夜雨寄北、寄黃幾復）",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 8
         },
         {
           "unit": "第4課 水證據——給河流",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第5課 燭之武退秦師",
@@ -629,7 +703,8 @@
         },
         {
           "unit": "第8課 祖靈遺忘的孩子",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第9課 虬髯客傳",
@@ -638,11 +713,13 @@
         },
         {
           "unit": "第10課 現代詩選（坤伶、愛的辯證）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-metadata"
         },
         {
           "unit": "第11課 散戲",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "文化教材 墨韓選讀（兼愛、猛狗社鼠、鄭人買履）",
@@ -657,11 +734,13 @@
       "units": [
         {
           "unit": "第1課 張李德和詩文選",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "partial-work-context"
         },
         {
           "unit": "第2課 天才夢",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第3課 赤壁賦",
@@ -670,7 +749,8 @@
         },
         {
           "unit": "第4課 尋熊記",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-metadata"
         },
         {
           "unit": "第5課 大同與小康",
@@ -679,7 +759,8 @@
         },
         {
           "unit": "第6課 死去活來",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-metadata"
         },
         {
           "unit": "第7課 詞選（浪淘沙、一剪梅、破陣子）",
@@ -688,7 +769,8 @@
         },
         {
           "unit": "第8課 豐富我的天使們",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-metadata"
         },
         {
           "unit": "第9課 諫逐客書",
@@ -697,11 +779,13 @@
         },
         {
           "unit": "第10課 現代詩選（小站、雁）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-metadata"
         },
         {
           "unit": "第11課 俊興街二二四巷",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "文化教材 老莊選讀（天下皆知美之為美、庖丁解牛）",
@@ -726,7 +810,8 @@
         },
         {
           "unit": "第3課 鬼頭刀",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第4課 項脊軒志",
@@ -735,7 +820,8 @@
         },
         {
           "unit": "第5課 驚情",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第6課 樂府詩選──陌上桑",
@@ -754,7 +840,8 @@
         },
         {
           "unit": "第9課 髻",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第10課 左忠毅公逸事",
@@ -763,15 +850,18 @@
         },
         {
           "unit": "第11課 天才夢",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "文教 論語選（一）、（二）",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "自學 無國界醫生行醫記（第一次叢林手術、大愛非洲行）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         }
       ]
     },
@@ -786,7 +876,8 @@
         },
         {
           "unit": "第2課 現代詩選（錯誤、愛的辯證（一題二式））",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第3課 晚遊六橋待月記",
@@ -795,7 +886,8 @@
         },
         {
           "unit": "第4課 青春並不消逝，只是遷徙",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第5課 鹿港乘桴記",
@@ -810,7 +902,7 @@
         {
           "unit": "第7課 古詩選（詠史其一、宣州謝朓樓餞別校書叔雲）",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 2
         },
         {
           "unit": "第8課 一桿「稱仔」",
@@ -829,15 +921,18 @@
         },
         {
           "unit": "第11課 出走與回家",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "文教 論語選：群己與處世、領導與管理",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "自學 馬祖藍眼淚",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "partial-work-context"
         }
       ]
     },
@@ -852,7 +947,8 @@
         },
         {
           "unit": "第2課 玉山去來",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第3課 勞山道士",
@@ -861,7 +957,8 @@
         },
         {
           "unit": "第4課 現代詩選（狼之獨步、雁）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第5課 先秦韻文選（詩經・蒹葭、楚辭・漁父）",
@@ -875,11 +972,13 @@
         },
         {
           "unit": "第7課 散戲",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第8課 長照食堂",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第9課 劉姥姥",
@@ -888,19 +987,23 @@
         },
         {
           "unit": "第10課 映照你我的鏡",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第11課 梵谷的向日葵",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "文教 孟子選",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "自學 廢墟裡的少年",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "partial-work-context"
         }
       ]
     },
@@ -916,11 +1019,12 @@
         {
           "unit": "第2課 唐宋詩選（石壕吏、寄黃幾復）",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 2
         },
         {
           "unit": "第3課 第九味",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第4課 大同與小康",
@@ -934,15 +1038,18 @@
         },
         {
           "unit": "第6課 臺灣古典詩文選（離臺詩其一、畫菊自序）",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第7課 戰士，乾杯！",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第8課 七日讀",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第9課 諫逐客書",
@@ -951,11 +1058,13 @@
         },
         {
           "unit": "第10課 愛與死與IG網紅",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "partial-work-context"
         },
         {
           "unit": "第11課 威尼斯商人",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "文教 墨韓選讀：公輸、猛狗社鼠",
@@ -964,7 +1073,8 @@
         },
         {
           "unit": "自學 在地的能源革命：德國能源村的故事",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "partial-work-context"
         }
       ]
     },
@@ -979,7 +1089,8 @@
         },
         {
           "unit": "第2課 爸爸的花兒落了",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第3課 師說",
@@ -998,7 +1109,8 @@
         },
         {
           "unit": "第6課 夏之絕句",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第7課 晚遊六橋待月記",
@@ -1017,7 +1129,8 @@
         },
         {
           "unit": "第10課 詩經選",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第11課 新詩選",
@@ -1026,7 +1139,8 @@
         },
         {
           "unit": "自學 世說新語選",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         }
       ]
     },
@@ -1046,7 +1160,8 @@
         },
         {
           "unit": "第3回 髻",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第4回 左忠毅公軼事",
@@ -1055,7 +1170,8 @@
         },
         {
           "unit": "第5回 散戲",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "educational-work-context"
         },
         {
           "unit": "第6回 勞山道士",
@@ -1064,11 +1180,13 @@
         },
         {
           "unit": "第7回 八通關種種",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "publisher-description"
         },
         {
           "unit": "第8回 飛魚季",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "partial-work-context"
         },
         {
           "unit": "第9回 漁父",
@@ -1077,11 +1195,13 @@
         },
         {
           "unit": "第10回 樂府古詩選",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第11回 容忍與自由",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "自學 陽羨書生",
@@ -1096,7 +1216,8 @@
       "units": [
         {
           "unit": "第1回 雅舍",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第2回 醉翁亭記",
@@ -1110,11 +1231,13 @@
         },
         {
           "unit": "第4回 空山靈雨選（暗途、生）",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "original-collection-context"
         },
         {
           "unit": "第5回 荒野發聲",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "work-metadata"
         },
         {
           "unit": "第6回 赤壁賦",
@@ -1128,16 +1251,18 @@
         },
         {
           "unit": "第8回 漂鳥集選四首",
-          "status": "classical-context-only"
+          "status": "classical-context-only",
+          "evidenceBasis": "original-collection-context"
         },
         {
           "unit": "第9回 畫菊自序",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第10回 唐宋詩選（旅夜書懷、泊船瓜洲）",
           "status": "public-original-reference",
-          "lexicalNotes": 0
+          "lexicalNotes": 5
         },
         {
           "unit": "第11回 新詩選（鹽、水手刀）",
@@ -1187,7 +1312,8 @@
         },
         {
           "unit": "第6回 我的四個假想敵",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第7回 鴻門宴",
@@ -1201,7 +1327,8 @@
         },
         {
           "unit": "第9回 翡冷翠在下雨",
-          "status": "work-context-only"
+          "status": "work-context-only",
+          "evidenceBasis": "legacy-unverified"
         },
         {
           "unit": "第10回 詞曲選（破陣子、落梅風）",
@@ -1222,15 +1349,15 @@
     }
   ],
   "contextEvidenceTiers": {
-    "legacy-ungraded": 75,
+    "legacy-unverified": 51,
+    "work-metadata": 16,
+    "educational-work-context": 19,
+    "partial-work-context": 8,
     "publisher-description": 25,
     "publisher-metadata": 12,
     "academic-work-context": 1,
-    "work-metadata": 6,
-    "educational-work-context": 7,
-    "partial-work-context": 6,
     "original-collection-context": 2,
     "indirect-index": 5
   },
-  "limitations": "覆蓋指公版原作參考或背景/書目補充，不表示教材正文已核對。indirect-index 只作自編練習，legacy-ungraded 需逐筆複核來源，不得將覆蓋率當成正式教材正確率。"
+  "limitations": "覆蓋指公版原作參考或背景/書目補充，不表示教材正文已核對。indirect-index 及 legacy-unverified 只作自足自編練習；舊資料未重新核實者不得作原文事實。"
 }
