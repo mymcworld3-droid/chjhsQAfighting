@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v1",
+  "revision": "senior-language-public-v2",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -145,7 +145,7 @@
       "bookId": "longteng-108-english-2",
       "unit": "L3 The Birthmark",
       "author": "Nathaniel Hawthorne",
-      "url": "https://www.gutenberg.org/ebooks/512",
+      "url": "https://www.gutenberg.org/ebooks/39716",
       "rights": "public-domain-original",
       "notes": [
         "A scientist named Aylmer becomes obsessed with removing a mark from his wife Georgiana's face. Themes include perfectionism and human limitations."
@@ -207,6 +207,136 @@
         "regret",
         "redemption"
       ]
+    },
+    {
+      "subject": "國文",
+      "title": "大同與小康",
+      "author": "《禮記》禮運",
+      "url": "https://cerclearning.tp.edu.tw/classical/datapage/135",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "大道之行也，天下為公",
+        "今大道既隱，天下為家",
+        "禮義以為紀"
+      ],
+      "notes": [
+        "大同以天下為公、選賢及共同照顧為核心；小康以家族、私產和禮制維繫秩序。比較兩種社會理想。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "鴻門宴",
+      "author": "司馬遷",
+      "url": "https://cerclearning.tp.edu.tw/classical/datapage/140",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "范增數目項王",
+        "項王默然不應",
+        "常以身翼蔽沛公"
+      ],
+      "notes": [
+        "劉邦赴宴化解項羽疑慮；范增與項伯的行為形成對比。由對話、行動與敘事視角辨析人物性格及局勢。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "虯髯客傳",
+      "author": "杜光庭（傳）",
+      "url": "https://zh.wikisource.org/zh-hant/虯髯客傳",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "素斂容而起，謝之，與語大悅"
+      ],
+      "notes": [
+        "紅拂女辨識李靖才略，虯髯客見李世民後放棄中原爭雄。以人物相互識才與選擇為閱讀方向。"
+      ],
+      "aliases": [
+        "虬髯客傳"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "勞山道士",
+      "author": "蒲松齡",
+      "url": "https://cerclearning.tp.edu.tw/classical/datapage/160",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "恐嬌惰不能作苦",
+        "手足重繭，不堪其苦，陰有歸志"
+      ],
+      "notes": [
+        "王生求仙術卻不願持續勞作；穿牆術失敗與前文鋪陳相呼應，具有諷刺寓意。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "勸和論",
+      "author": "鄭用錫",
+      "url": "https://cerclearning.tp.edu.tw/classical/datapage/164",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "甚矣，人心之變也，自分類始",
+        "何今分類至於此極耶"
+      ],
+      "notes": [
+        "批評族群分類造成衝突，借同鄉共井與身體譬喻強調互助。考查論證方式與文章目的。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "鹿港乘桴記",
+      "author": "洪繻（洪棄生）",
+      "url": "https://zh.wikisource.org/zh-hant/鹿港乘桴記",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "人煙猶是，而蕭條矣",
+        "邑里猶是，而泬寥矣",
+        "不復由鹿港而出矣"
+      ],
+      "notes": [
+        "以昔今對比記錄鹿港由繁榮轉衰；港道淤積、鐵路交通改變、關稅與鹽田等因素交織。後段乘桴所見寄託滄桑感。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "岳陽樓記",
+      "author": "范仲淹",
+      "url": "https://zh.wikisource.org/zh-hant/岳陽樓記",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "政通人和，百廢具興",
+        "朝暉夕陰，氣象萬千",
+        "不以物喜，不以己悲"
+      ],
+      "notes": [
+        "對比陰雨與晴明景象所引起的悲喜，進而提出古仁人超越個人得失、關懷天下的態度。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "孔乙己",
+      "author": "魯迅",
+      "url": "https://zh.wikisource.org/zh-hant/孔乙己_(1948年本)",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "我到現在終於沒有見——大約孔乙己的確死了"
+      ],
+      "notes": [
+        "透過酒店小伙計的觀察敘事；旁人的笑聲與孔乙己的窘境形成反差，結尾呈現冷漠與不確定性。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "始得西山宴遊記",
+      "author": "柳宗元",
+      "url": "https://zh.wikisource.org/zh-hant/始得西山宴遊記",
+      "rights": "public-domain-original",
+      "excerpts": [
+        "而未始知西山之怪特"
+      ],
+      "notes": [
+        "比較先前遊山與初登西山的感受；由被貶後的心境轉向物我關係與精神解放。"
+      ]
     }
   ],
   "referenceOnly": [
@@ -234,6 +364,16 @@
       "name": "均一高中英文龍騰第一冊",
       "url": "https://www.junyiacademy.org/topics/l-book1",
       "purpose": "分課參考，未匯入受權利限制內容"
+    },
+    {
+      "name": "畫菊自序（國語文學科中心）",
+      "url": "https://cerclearning.tp.edu.tw/classical/datapage/206/guide",
+      "purpose": "作品背景核對；現代導讀與原作權利狀態未在本次確認，不匯入原文"
+    },
+    {
+      "name": "龍騰高中英文第一冊教學資源",
+      "url": "https://www.ltedu.com.tw/web/resources.aspx?ALLFILE=1&KIND=1&SOURCE_ID1=57&SUBJECT_ID=30",
+      "purpose": "分課講義與單字學習單入口；課文、詞表、句型資料的再利用權未確認"
     }
   ]
 }

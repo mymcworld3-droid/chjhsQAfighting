@@ -280,7 +280,7 @@ test('real quiz handler delivers the fastest assigned form, strips internal IDs 
   });
 });
 
-test('adaptive solo rollback path assigns different fine methods to simultaneous APIs, strips binding fields and preserves spare eligibility',async()=>{
+test('isolated legacy adaptive solo fixture assigns different fine methods to simultaneous APIs, strips binding fields and preserves spare eligibility',async()=>{
   await withMockProviders(async()=>{
     const Adaptive=require('../adaptive-learning-api.cjs').__test;
     const Rules=require('../public/cultivation/adaptive-learning-rules.js');
@@ -290,7 +290,7 @@ test('adaptive solo rollback path assigns different fine methods to simultaneous
       const data={concepts:Adaptive.seedConcepts(Adaptive.scopeFor(unit))};options.validate(data);return {data};
     }});
     let handler,calls=0;const pending=[],assignments=[],tracked=[];
-    const context={FocusedGeneration:{...require('../focused-generation-policy.cjs'),enabled:options=>require('../focused-generation-policy.cjs').enabled({...options,env:{FOCUSED_GENERATION_V2:'0'}})},FocusedIntegrity:require('../question-answer-integrity.cjs'),ReadingScope:require('../public/cultivation/reading-scope.js'),VisualEngine:require('../public/cultivation/question-visual-engine.js'),...require('../question-visual-prompt.cjs'),...require('../quiz-references.cjs'),CurriculumCatalog:require('../curriculum-catalog.cjs'),QuizScopeExclusions:require('../quiz-scope-exclusions.cjs'),aiQuestionBank:{enabled:false},questionQualityAnalytics:{recordGenerated:async(_db,q,difficulty)=>tracked.push({q,difficulty})},playerRepository:{resolve:()=>({db:{}})},QUESTION_FORMS,createQuizTaskPlan,adaptiveLearning,app:{post:(_path,fn)=>{handler=fn;}},aiRouter:{...router,generateJSON:(prompt,options)=>router.generateJSON(prompt,{...options,task:undefined})},crypto:require('node:crypto'),
+    const context={FocusedGeneration:{...require('../focused-generation-policy.cjs'),enabled:()=>false /* test-only legacy path; no production environment switch */},FocusedIntegrity:require('../question-answer-integrity.cjs'),ReadingScope:require('../public/cultivation/reading-scope.js'),VisualEngine:require('../public/cultivation/question-visual-engine.js'),...require('../question-visual-prompt.cjs'),...require('../quiz-references.cjs'),CurriculumCatalog:require('../curriculum-catalog.cjs'),QuizScopeExclusions:require('../quiz-scope-exclusions.cjs'),aiQuestionBank:{enabled:false},questionQualityAnalytics:{recordGenerated:async(_db,q,difficulty)=>tracked.push({q,difficulty})},playerRepository:{resolve:()=>({db:{}})},QUESTION_FORMS,createQuizTaskPlan,adaptiveLearning,app:{post:(_path,fn)=>{handler=fn;}},aiRouter:{...router,generateJSON:(prompt,options)=>router.generateJSON(prompt,{...options,task:undefined})},crypto:require('node:crypto'),
       FAST_QUIZ_MODES:new Set(),quickQuizPrompt:require('../fast-quiz-prompt.cjs').quickQuizPrompt,Knowledge:require('../public/cultivation/knowledge-points.js'),
       ANSWER_AND_EXPLANATION_RULES:'完整單選題',subjectReliabilityPrompt:()=>'',questionQualityIssue:()=>'',removeUnstableOptionLabels:text=>text,
       SUBJECT_SCHEMA:{物理:['圓周運動']},SUBJECT_DETAILS:{},getRandomItem:items=>items[0],console:{log(){},error(){}},quizSparePool:createSparePool({similar:(a,b)=>a===b})};

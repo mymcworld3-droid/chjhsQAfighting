@@ -5,7 +5,7 @@ function lookup({subject,level,bookId,unit}){
  if(!data.grades.includes(level)||!bookId||typeof unit!=='string')return null;
  const title=unit.replace(/^第[一二三四五六七八九十\d]+[課回]\s*/u,'').trim();
  const hit=data.works.find(w=>w.subject===subject&&w.rights==='public-domain-original'&&
-  (subject==='國文'?w.title===title:w.bookId===bookId&&w.unit===unit));
+  (subject==='國文'?(w.title===title||(w.aliases||[]).includes(title)):w.bookId===bookId&&w.unit===unit));
  return hit?{...hit,revision:data.revision,kind:'public-original-reference'}:null;
 }
 module.exports={lookup,REVISION:data.revision};

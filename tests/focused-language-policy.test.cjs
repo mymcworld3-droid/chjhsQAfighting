@@ -65,3 +65,15 @@ test('public original evidence is grade and exact lesson isolated and never offi
  assert.ok(desc.publicOriginal);assert.match(L.instruction(desc),/非出版社課本版本/);
  assert.notEqual(L.supplyVersion(desc),L.supplyVersion({}));assert.match(L.reviewInstruction(desc),/approved=false/);
 });
+
+test('expanded public original catalogue recognizes only explicit variants and excludes other grades',()=>{
+ const E=require('../focused-language-evidence.cjs');
+ const base={subject:'國文',level:'高中二年級',bookId:'longteng-108-chinese-4'};
+ assert.equal(E.lookup({...base,unit:'第3課 虬髯客傳'}).title,'虯髯客傳');
+ assert.equal(E.lookup({...base,unit:'第3課 虯髯客傳改寫'}),null);
+ assert.equal(E.lookup({...base,unit:'第1課 大同與小康'}).author,'《禮記》禮運');
+ assert.equal(E.lookup({...base,level:'高中三年級',unit:'第1課 大同與小康'}),null);
+ const data=require('../curriculum-data/senior-language-public.json');
+ assert.equal(new Set(data.works.map(w=>w.subject+':'+(w.title||w.bookId+':'+w.unit))).size,data.works.length);
+ for(const w of data.works){assert.match(w.url,/^https:\/\//);assert.equal(w.rights,'public-domain-original');assert.ok(w.notes.length);}
+});
