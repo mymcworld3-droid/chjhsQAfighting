@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v5",
+  "revision": "senior-language-public-v6",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -467,6 +467,170 @@
       "notes": [
         "以離別康橋為情境，藉金柳、水草、星輝等自然意象表現眷戀；分析首尾呼應、節奏及動靜轉換。"
       ]
+    },
+    {
+      "subject": "國文",
+      "title": "世說新語選（雪夜訪戴、坦腹東床）",
+      "author": "劉義慶《世說新語》任誕；劉義慶《世說新語》雅量",
+      "url": "https://zh.wikisource.org/zh-hant/世說新語/任誕",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "雪夜訪戴：王子猷雪夜乘舟訪戴安道，到門而返；辨析乘興而行、興盡而返的動機與名士風度。",
+        "坦腹東床：郗氏遣人到王家選婿，王羲之不刻意表現而獲選；由眾人的反應及行為比較人物性格。"
+      ],
+      "components": [
+        {
+          "title": "雪夜訪戴",
+          "author": "劉義慶《世說新語》任誕",
+          "url": "https://zh.wikisource.org/zh-hant/世說新語/任誕",
+          "notes": [
+            "王子猷雪夜乘舟訪戴安道，到門而返；辨析乘興而行、興盡而返的動機與名士風度。"
+          ]
+        },
+        {
+          "title": "坦腹東床",
+          "author": "劉義慶《世說新語》雅量",
+          "url": "https://zh.wikisource.org/zh-hant/世說新語/雅量",
+          "notes": [
+            "郗氏遣人到王家選婿，王羲之不刻意表現而獲選；由眾人的反應及行為比較人物性格。"
+          ]
+        }
+      ],
+      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。"
+    },
+    {
+      "subject": "國文",
+      "title": "唐宋詩選（登高、金銅仙人辭漢歌、魯山山行）",
+      "author": "杜甫；李賀；梅堯臣",
+      "url": "https://zh.wikisource.org/zh-hant/登高",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "登高：七言律詩；前半寫秋江景象，後半寫羈旅、多病與身世之感；比較對仗及由景入情。",
+        "金銅仙人辭漢歌：藉金銅仙人離開漢宮的想像表現興亡與離別，辨析擬人、歷史典故與情感寄託。",
+        "魯山山行：五言律詩；以山峰、熊鹿與雲外雞聲表現山行所見所聞，分析動靜、視聽與空間層次。"
+      ],
+      "components": [
+        {
+          "title": "登高",
+          "author": "杜甫",
+          "url": "https://zh.wikisource.org/zh-hant/登高",
+          "notes": [
+            "七言律詩；前半寫秋江景象，後半寫羈旅、多病與身世之感；比較對仗及由景入情。"
+          ]
+        },
+        {
+          "title": "金銅仙人辭漢歌",
+          "author": "李賀",
+          "url": "https://zh.wikisource.org/zh-hant/金銅仙人辭漢歌並序",
+          "notes": [
+            "藉金銅仙人離開漢宮的想像表現興亡與離別，辨析擬人、歷史典故與情感寄託。"
+          ]
+        },
+        {
+          "title": "魯山山行",
+          "author": "梅堯臣",
+          "url": "https://zh.wikisource.org/zh-hant/魯山山行",
+          "notes": [
+            "五言律詩；以山峰、熊鹿與雲外雞聲表現山行所見所聞，分析動靜、視聽與空間層次。"
+          ]
+        }
+      ],
+      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。"
+    },
+    {
+      "subject": "國文",
+      "title": "唐宋詩選（旅夜書懷、泊船瓜洲）",
+      "author": "杜甫；王安石",
+      "url": "https://zh.wikisource.org/zh-hant/旅夜書懷",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "旅夜書懷：五言律詩；前半描寫孤舟與開闊江天，後半抒寫身世，沙鷗自比呈現漂泊。",
+        "泊船瓜洲：七言絕句；以地理距離、春景及明月表現思歸，辨析綠字的活用及結尾問句。"
+      ],
+      "components": [
+        {
+          "title": "旅夜書懷",
+          "author": "杜甫",
+          "url": "https://zh.wikisource.org/zh-hant/旅夜書懷",
+          "notes": [
+            "五言律詩；前半描寫孤舟與開闊江天，後半抒寫身世，沙鷗自比呈現漂泊。"
+          ]
+        },
+        {
+          "title": "泊船瓜洲",
+          "author": "王安石",
+          "url": "https://zh.wikisource.org/zh-hant/泊船瓜洲",
+          "notes": [
+            "七言絕句；以地理距離、春景及明月表現思歸，辨析綠字的活用及結尾問句。"
+          ]
+        }
+      ],
+      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。"
+    },
+    {
+      "subject": "國文",
+      "title": "唐宋詩選（石壕吏、寄黃幾復）",
+      "author": "杜甫；黃庭堅",
+      "url": "https://zh.wikisource.org/zh-hant/石壕吏",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "石壕吏：以投宿、夜間抓人及老婦應對的敘事呈現戰亂下百姓困境；分析省略的對話、敘事視角與收束。",
+        "寄黃幾復：以南北相隔、昔日相聚與長久別離對照表達友誼，辨析典故、意象與對仗。"
+      ],
+      "components": [
+        {
+          "title": "石壕吏",
+          "author": "杜甫",
+          "url": "https://zh.wikisource.org/zh-hant/石壕吏",
+          "notes": [
+            "以投宿、夜間抓人及老婦應對的敘事呈現戰亂下百姓困境；分析省略的對話、敘事視角與收束。"
+          ]
+        },
+        {
+          "title": "寄黃幾復",
+          "author": "黃庭堅",
+          "url": "https://zh.wikisource.org/zh-hant/寄黃幾復",
+          "notes": [
+            "以南北相隔、昔日相聚與長久別離對照表達友誼，辨析典故、意象與對仗。"
+          ]
+        }
+      ],
+      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。"
+    },
+    {
+      "subject": "國文",
+      "title": "先秦韻文選（詩經・蒹葭、楚辭・漁父）",
+      "author": "《詩經》秦風；《楚辭》",
+      "url": "https://zh.wikisource.org/zh-hant/詩經/蒹葭",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "蒹葭：以秋水、蘆葦及追尋伊人的意象營造距離與追求不可即的感受；重章疊句使情境反覆變化。",
+        "漁父：屈原與漁父的問答呈現不同的處世觀；屈原堅持潔身自守，漁父主張順應時勢。分析對比與譬喻。"
+      ],
+      "components": [
+        {
+          "title": "蒹葭",
+          "author": "《詩經》秦風",
+          "url": "https://zh.wikisource.org/zh-hant/詩經/蒹葭",
+          "notes": [
+            "以秋水、蘆葦及追尋伊人的意象營造距離與追求不可即的感受；重章疊句使情境反覆變化。"
+          ]
+        },
+        {
+          "title": "漁父",
+          "author": "《楚辭》",
+          "url": "https://zh.wikisource.org/zh-hant/漁父",
+          "notes": [
+            "屈原與漁父的問答呈現不同的處世觀；屈原堅持潔身自守，漁父主張順應時勢。分析對比與譬喻。"
+          ]
+        }
+      ],
+      "scopeNote": "僅限目次明列的選文組合；公版作品參考，不等同出版社節選、翻譯或注釋。"
     }
   ],
   "referenceOnly": [

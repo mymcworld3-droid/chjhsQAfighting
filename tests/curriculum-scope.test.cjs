@@ -51,7 +51,8 @@ test('checking curriculum ranges updates the selected list immediately without a
   assert.match(script, /setTopicSelection\(i,j,box\.checked\)/);
   assert.match(script, /notifySelectionList\(\)/);
   assert.match(script, /取消勾選會同步移除|已從已選範圍移除/);
-  assert.match(script, /項已勾選/);
+  assert.match(script, /已選 <span id="cs-draft-count">0<\/span> 個章節/);
+  assert.match(script, /new Set\(\[\.\.\.draft\]\.map\(k=>k\.split\(':'\)\[1\]\)\)\.size/);
   assert.doesNotMatch(script, /id="cs-add"/);
   assert.doesNotMatch(script, /加入勾選的單元/);
   assert.doesNotMatch(script, /項待加入/);

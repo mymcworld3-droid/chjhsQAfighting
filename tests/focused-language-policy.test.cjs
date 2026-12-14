@@ -123,3 +123,20 @@ test('new senior textbook analysis, blind-spot expansion and lesson prompts use 
  assert.match(src,/methods:concept\.methods\.map\(m=>m\.name\)\}\)\+languageScopeInstruction\(c\.scope\)/);
  assert.doesNotMatch(A.analysisPrompt(A.scopeFor({path:'數學/高中一年級/自訂/數學',detail:'數與式'})),/指定語文教材依據/);
 });
+
+test('explicit senior grouped selections never expand to unidentified anthologies',()=>{
+ const E=require('../focused-language-evidence.cjs');
+ const base={subject:'國文',level:'高中二年級',bookId:'kiwi-108-chinese-3'};
+ const x=E.lookup({...base,unit:'第9課 唐宋詩選（登高、金銅仙人辭漢歌、魯山山行）'});
+ assert.deepEqual(x.components.map(c=>c.title),['登高','金銅仙人辭漢歌','魯山山行']);
+ assert.ok(x.components.every(c=>c.url.startsWith('https://')&&c.notes.length));
+ assert.equal(E.lookup({...base,unit:'第9課 唐宋詩選'}),null);
+ assert.equal(E.lookup({...base,unit:'第9課 唐宋詩選（登高、夜雨寄北）'}),null);
+ assert.equal(E.lookup({...base,level:'高中三年級',unit:'第9課 唐宋詩選（登高、金銅仙人辭漢歌、魯山山行）'}),null);
+ const C=require('../curriculum-catalog.cjs');
+ for(const bookId of ['kiwi-108-chinese-1','kiwi-108-chinese-3','hanlin-108-chinese-3','hanlin-108-chinese-4','nani-108-chinese-3']){
+  const level=bookId.endsWith('-1')?'高中一年級':'高中二年級';
+  const book=C.catalog(level,'國文').books.find(b=>b.bookId===bookId);
+  assert.ok(book.units.some(u=>E.lookup({subject:'國文',level,bookId,unit:u.unit})?.components?.length>=2),bookId);
+ }
+});

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-english-attested-samples-v3",
+  "revision": "senior-english-attested-samples-v4",
   "sourceType": "individually-attested-common-lexical-items",
   "limitations": "人工選取少量常用字詞事實；不重製完整詞表、釋義、例句、影片或講義。來源課程對應不代表出版社已核定最新版本。originalPractice 是自編教學方向；grammar 是教師公開課程參考，不是官方句型表。",
   "rows": [
@@ -585,6 +585,28 @@
       ],
       "originalPractice": [
         "cooperate with；originate in/from；take part in 與 take place 的主語及語意辨析"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L8 Too Much of a Good Thing—Overtourism in Barcelona",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book4-8",
+      "sourceLesson": "Too Much of a Good Thing — Overtourism in Barcelona",
+      "words": [
+        "complaint",
+        "concentrate",
+        "decline",
+        "flock",
+        "measure"
+      ],
+      "phrases": [
+        "be fed up",
+        "in question"
+      ],
+      "originalPractice": [
+        "flock to 表方向；concentrate on + 名詞或動名詞；complaint 與 complain 詞性辨析"
       ],
       "grammar": []
     }

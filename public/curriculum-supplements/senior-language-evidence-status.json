@@ -1,14 +1,19 @@
 {
   "schema": 1,
-  "revision": "senior-textbook-v3",
+  "revision": "senior-textbook-v4",
   "originalChinese": [
     "一桿「稱仔」",
     "一桿稱仔",
+    "世說新語選（雪夜訪戴、坦腹東床）",
+    "先秦韻文選（詩經・蒹葭、楚辭・漁父）",
     "再別康橋",
     "出師表",
     "勞山道士",
     "勸和論",
     "吶喊自序",
+    "唐宋詩選（旅夜書懷、泊船瓜洲）",
+    "唐宋詩選（登高、金銅仙人辭漢歌、魯山山行）",
+    "唐宋詩選（石壕吏、寄黃幾復）",
     "大同與小康",
     "始得西山宴遊記",
     "子非魚安知魚之樂",
@@ -213,6 +218,12 @@
     {
       "bookId": "longteng-108-english-2",
       "unit": "L8 Ban-Doh: The Most Authentic Taiwanese Eating Experience",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L8 Too Much of a Good Thing—Overtourism in Barcelona",
       "lexical": true,
       "grammar": false
     }
