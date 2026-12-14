@@ -56,40 +56,36 @@ body.sect-v3-ready #page-home.active-page:not([data-home-novice]) > .home-v2-bac
   mask-image:linear-gradient(0deg,transparent 0%,#000 14%);
 }
 .sect-lobby-art img[hidden] {display:none!important}
-body.ui-cleanup.sect-v3-ready #page-home.active-page:not([data-home-novice]) .home-v2-mist {
-  background:
-    radial-gradient(ellipse 46% 15% at 62% 64%,#f0dec3a0 0%,transparent 100%),
-    radial-gradient(ellipse 44% 17% at 24% 75%,#d5e3d17a 0%,transparent 100%);
-  opacity:.24;
-}
-body.sect-v3-ready #page-home:not([data-home-novice]) :is(.home-v2-cta-glow,.home-v2-portal-ring) {
+body.sect-v3-ready #page-home:not([data-home-novice]) :is(.home-v2-mist,.home-v2-cta-glow,.home-v2-portal-ring) {
   display:none;
 }
 
-/* Keep movement inside the clipped scene, behind the interactive lobby layout. */
+.sect-lobby-motes {
+  display:none;position:absolute;inset:0;z-index:1;pointer-events:none;
+}
+.sect-lobby-motes > span {
+  position:absolute;left:var(--mote-x);top:var(--mote-y);
+  width:var(--mote-size,3px);height:var(--mote-size,3px);border-radius:50%;
+  background:#ffe3a5;box-shadow:0 0 7px #f4c270b3;
+}
+.sect-lobby-motes > span:nth-child(3n) {
+  background:#dcf1d8;box-shadow:0 0 6px #b5d1ac9e;
+}
 @media (prefers-reduced-motion:no-preference) {
-  body.ui-cleanup.sect-v3-ready #page-home.active-page:not(.hidden,[data-home-novice])[data-home-v2-motion="on"] .home-v2-backdrop-art {
-    animation:sect-lobby-landscape 19s ease-in-out infinite alternate;
+  body.ui-cleanup.sect-v3-ready #page-home.active-page:not(.hidden,[data-home-novice])[data-home-v2-motion="on"] .sect-lobby-motes {
+    display:block;
   }
-  body.ui-cleanup.sect-v3-ready #page-home.active-page:not(.hidden,[data-home-novice])[data-home-v2-motion="on"] .home-v2-mist {
-    animation:sect-lobby-mist 14s ease-in-out infinite alternate;
-  }
-  body.ui-cleanup.sect-v3-ready #page-home.active-page:not(.hidden,[data-home-novice])[data-home-v2-motion="on"] #sect-lobby-portrait:not([hidden]) {
-    transform-origin:center 85%;
-    animation:sect-lobby-idle 8s ease-in-out infinite alternate;
+  .sect-lobby-motes > span {
+    animation:sect-lobby-mote var(--mote-duration) linear var(--mote-delay) infinite;
   }
 }
-@keyframes sect-lobby-landscape {
-  from {transform:translate(-.65%,.2%) scale(1.025)}
-  to {transform:translate(.65%,-.35%) scale(1.04)}
+@media (max-width:699px), (max-height:520px) {
+  .sect-lobby-motes > span:nth-child(n+9) {display:none}
 }
-@keyframes sect-lobby-mist {
-  from {transform:translate(-5%,.8%);opacity:.22}
-  to {transform:translate(5%,-1.5%);opacity:.42}
-}
-@keyframes sect-lobby-idle {
-  from {transform:none}
-  to {transform:translate(2px,-5px) scale(1.009)}
+@keyframes sect-lobby-mote {
+  0% {transform:translate(0,0);opacity:0}
+  26%,64% {opacity:.76}
+  100% {transform:translate(var(--mote-drift),max(-68px,-10dvh));opacity:0}
 }
 
 body.ui-cleanup.sect-v3-ready #page-home:not([data-home-novice]) .home-profile-column {
