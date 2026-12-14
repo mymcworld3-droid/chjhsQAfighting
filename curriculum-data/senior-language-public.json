@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v4",
+  "revision": "senior-language-public-v5",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -405,6 +405,67 @@
       ],
       "notes": [
         "馮諼以彈鋏試探待遇，後替孟嘗君焚券市義，並安排政治退路。辨析人物動機、伏筆、反轉及策略。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "一桿稱仔",
+      "aliases": [
+        "一桿「稱仔」"
+      ],
+      "author": "賴和",
+      "url": "https://zh.wikisource.org/zh-hant/一桿稱仔",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "秦得參家境貧困，以賣菜謀生時受到巡警刁難。由小人物遭遇分析殖民統治下權力不對等、社會不公與敘事反諷。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "陽羨書生",
+      "aliases": [
+        "自學 陽羨書生"
+      ],
+      "author": "吳均（《續齊諧記》）",
+      "url": "https://zh.wikisource.org/zh-hant/説郛_(四庫全書本)/卷115下",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "許彥遇書生入鵝籠，書生吐出器物及女子，人物又接連吐出其他人物；層層嵌套的奇幻敘事與留下銅盤的細節構成志怪小說的特色。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "吶喊自序",
+      "author": "魯迅",
+      "url": "https://zh.wikisource.org/wiki/吶喊",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "回顧求學、學醫與轉向文學的經過，藉鐵屋譬喻探討喚醒人的困難與希望；理解小說集命名的緣由。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "與元微之書",
+      "author": "白居易",
+      "url": "https://zh.wikisource.org/zh-hant/與元微之書",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "貶謫期間寫給友人元稹的書信，回憶彼此處境及情誼；辨析書信體、敘事與抒情的關係。"
+      ]
+    },
+    {
+      "subject": "國文",
+      "title": "再別康橋",
+      "author": "徐志摩",
+      "url": "https://zh.wikisource.org/zh-hant/再別康橋",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "以離別康橋為情境，藉金柳、水草、星輝等自然意象表現眷戀；分析首尾呼應、節奏及動靜轉換。"
       ]
     }
   ],

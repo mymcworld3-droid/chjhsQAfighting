@@ -267,3 +267,36 @@ body:not(:has(#newbie-tutorial-layer)) #scope-studio:not(.fv-scope) .cs-stage-ti
 .beta-textbook-warning{margin:4px 0;padding:9px 12px;border:1px solid rgba(235,180,73,.46);border-radius:8px;color:#f4d28c;background:rgba(235,180,73,.08);font-size:13px;line-height:1.6}
 .beta-textbook-warning[hidden]{display:none!important}
 #scope-studio .beta-scope-check small.beta-textbook-warning-label{color:#eac47b}
+
+/* Compact course selection: clear primary text, optional detail, no repeated metadata. */
+#scope-studio .cs-course-context{margin:0;color:#b4c9c1;font-size:13px;line-height:1.5}
+#scope-studio .cs-evidence-help{font-size:12px;color:#b8c6bd;line-height:1.6}
+#scope-studio .cs-evidence-help[hidden]{display:none!important}
+#scope-studio .cs-evidence-help summary,#scope-studio .cs-range-panel>summary{cursor:pointer;color:#c6dfd5;font-weight:700;min-height:36px;display:flex;align-items:center}
+#scope-studio .cs-range-panel:not([open])>*:not(summary){display:none!important}
+#scope-studio .cs-range-panel{padding:9px 12px}
+#scope-studio .cs-senior-lessons{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+#scope-studio .cs-senior-lessons .cs-unit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:8px 12px!important;border-radius:10px!important;background:#172422!important}
+#scope-studio .cs-senior-lessons .cs-chapter-pick{grid-column:1/-1;align-items:center!important;min-height:44px;margin:0!important;padding:4px 0!important;border:0!important;gap:10px!important}
+#scope-studio .cs-senior-lessons .cs-chapter-pick b{font-size:14px;line-height:1.5;min-width:0;overflow-wrap:anywhere;flex:1;color:#f0e6d2}
+#scope-studio .cs-senior-lessons .cs-card-term[hidden]{display:none!important}
+#scope-studio .cs-evidence-label{grid-column:1;color:#a9c0b5;font-size:11px;line-height:1.6;padding-left:27px;align-self:center}
+#scope-studio .cs-evidence-label[data-has-evidence=false]{color:#b1aca0}
+#scope-studio .cs-senior-lessons .cs-topic-picker{grid-column:2;min-width:0}
+#scope-studio .cs-senior-lessons .cs-topic-picker[open]{grid-column:1/-1}
+#scope-studio .cs-senior-lessons .cs-topic-picker>summary{grid-column:2;min-height:36px;padding:4px 0!important;font-size:12px;color:#c6dfd5;gap:5px!important;justify-content:flex-end;white-space:nowrap}
+#scope-studio .cs-senior-lessons .cs-topic-picker:not([open])>label{display:none!important}
+#scope-studio .cs-senior-lessons .cs-topic-picker[open]>label{grid-column:1/-1;min-height:44px;margin:0 0 0 25px!important;padding:8px 0!important;align-items:center!important}
+#scope-studio .cs-senior-lessons input[type=checkbox]{width:20px;height:20px;flex-basis:20px!important}
+#scope-studio .cs-selected-row{display:flex;align-items:flex-start;gap:10px;padding:12px!important}
+#scope-studio .cs-selected-copy{flex:1;min-width:0;display:grid;gap:5px;overflow-wrap:anywhere}
+#scope-studio .cs-selected-copy strong{font-size:14px;line-height:1.5;color:#eee4d0}
+#scope-studio .cs-selected-copy small{font-size:11px;line-height:1.6;color:#b7c4bb}
+#scope-studio .cs-selected-row>button{flex:none;min-height:38px;min-width:48px}
+#scope-studio .cs-selected-points summary{min-height:30px!important;padding:0!important;font-size:12px;color:#b8d7cc}
+#scope-studio .cs-selected-points ul{padding-left:20px;font-size:12px;line-height:1.6}
+#scope-studio .cs-selected-points:not([open]) ul{display:none}
+#scope-studio #ss-cart .cs-cart-count{display:none}
+@media(max-width:450px){#scope-studio .cs-catalog-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#scope-studio .cs-catalog-controls select{font-size:16px!important;min-width:0}#scope-studio .cs-senior-lessons .cs-unit{padding:7px 10px!important}}
+
+#scope-studio .cs-general-source-note[hidden]{display:none!important}

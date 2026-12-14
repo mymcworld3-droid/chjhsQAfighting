@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-english-attested-samples-v2",
+  "revision": "senior-english-attested-samples-v3",
   "sourceType": "individually-attested-common-lexical-items",
   "limitations": "人工選取少量常用字詞事實；不重製完整詞表、釋義、例句、影片或講義。來源課程對應不代表出版社已核定最新版本。originalPractice 是自編教學方向；grammar 是教師公開課程參考，不是官方句型表。",
   "rows": [
@@ -541,6 +541,50 @@
       ],
       "originalPractice": [
         "convince 人 to V；courageous 與 courage 詞性辨析"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L8 Convenience Stores: Where Our Wallets Are Always Open",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book1-8",
+      "sourceLesson": "Convenience Store: Where Our Wallents Are Always Open",
+      "words": [
+        "aware",
+        "display",
+        "impulse",
+        "purchase",
+        "strategy"
+      ],
+      "phrases": [
+        "be likely to",
+        "take advantage of"
+      ],
+      "originalPractice": [
+        "be aware of；be likely to + 原形動詞；purchase 作動詞或名詞的自編情境辨析"
+      ],
+      "grammar": []
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L8 Ban-Doh: The Most Authentic Taiwanese Eating Experience",
+      "level": "高中一年級",
+      "source": "https://www.junyiacademy.org/topics/l-book2-8",
+      "sourceLesson": "Ban-Doh: The Most Authentic Taiwanese Eating Experience",
+      "words": [
+        "arrange",
+        "cooperate",
+        "exchange",
+        "originate",
+        "temporary"
+      ],
+      "phrases": [
+        "take part in",
+        "take place"
+      ],
+      "originalPractice": [
+        "cooperate with；originate in/from；take part in 與 take place 的主語及語意辨析"
       ],
       "grammar": []
     }

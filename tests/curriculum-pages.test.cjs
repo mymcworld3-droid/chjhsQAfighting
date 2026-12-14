@@ -45,3 +45,14 @@ test('only one stage is visible while pages support scrolling, progress and mobi
   assert.match(css,/@media\(max-width:700px\)/);
   assert.match(css,/#scope-studio \.cs-scope \.cs-choice\.is-selected/);
 });
+
+test('compact senior range view keeps source details and custom range available without repeated visual noise',()=>{
+ assert.match(pages,/<details class="cs-range-panel"/);
+ assert.match(pages,/evidenceHelp\.id='cs-evidence-help'/);
+ assert.match(pages,/cs-course-context/);
+ assert.match(scope,/cs-evidence-label/);
+ assert.match(scope,/cs-selected-points/);
+ assert.match(scope,/cs-selected-copy/);
+ assert.match(css,/\.cs-topic-picker:not\(\[open\]\)>label\{display:none!important\}/);
+ assert.match(css,/\.cs-senior-lessons\{grid-template-columns:minmax\(0,1fr\)!important/);
+});

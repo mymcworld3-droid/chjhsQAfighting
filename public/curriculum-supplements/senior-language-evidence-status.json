@@ -1,10 +1,14 @@
 {
   "schema": 1,
-  "revision": "senior-textbook-v2",
+  "revision": "senior-textbook-v3",
   "originalChinese": [
+    "一桿「稱仔」",
+    "一桿稱仔",
+    "再別康橋",
     "出師表",
     "勞山道士",
     "勸和論",
+    "吶喊自序",
     "大同與小康",
     "始得西山宴遊記",
     "子非魚安知魚之樂",
@@ -17,12 +21,15 @@
     "桃花源記",
     "漁父",
     "燭之武退秦師",
+    "自學 陽羨書生",
+    "與元微之書",
     "蒹葭",
     "虬髯客傳",
     "虯髯客傳",
     "諫逐客書",
     "赤壁賦",
     "醉翁亭記",
+    "陽羨書生",
     "項脊軒志",
     "馮諼客孟嘗君",
     "鴻門宴",
@@ -194,6 +201,18 @@
     {
       "bookId": "longteng-108-english-4",
       "unit": "L5 Irena Sendler: A Holocaust Hero",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-1",
+      "unit": "L8 Convenience Stores: Where Our Wallets Are Always Open",
+      "lexical": true,
+      "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-2",
+      "unit": "L8 Ban-Doh: The Most Authentic Taiwanese Eating Experience",
       "lexical": true,
       "grammar": false
     }

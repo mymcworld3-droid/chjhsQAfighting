@@ -4,8 +4,8 @@
   const $ = id => document.getElementById(id);
   const fields = ['cs-grade','cs-subject'];
   const names = ['選年級','選科目','選章節'];
-  const customRangeMarkup = `<section class="cs-range-panel" aria-labelledby="cs-range-title">
-    <h5 id="cs-range-title">自訂範圍</h5>
+  const customRangeMarkup = `<details class="cs-range-panel" aria-labelledby="cs-range-title">
+    <summary id="cs-range-title">自訂範圍</summary>
     <p id="cs-range-help">可一次輸入多個章節或考點，用頓號、逗號、分號或換行分開；每項最多 90 字，會沿用下方的年級與科目。加入後記得儲存。</p>
     <div class="cs-range-fields">
       <label for="cs-range-grade">年級<select id="cs-range-grade"></select></label>
@@ -16,7 +16,7 @@
     </label>
     <button type="button" id="cs-range-add">加入自訂範圍</button>
     <p id="cs-range-message" role="status" aria-live="polite"></p>
-  </section>`;
+  </details>`;
   let root, active = 0, ready = false;
   function options(id) {
     return [...($(id)?.options || [])].filter(o => o.value).map(o => ({value:o.value,label:o.textContent}));
@@ -73,6 +73,8 @@
   function refresh() {
     if (!root) return;
     for(let i=0;i<2;i++)visibleOptions(i);
+    const context=$('cs-course-context');if(context)context.textContent=[current('cs-grade'),current('cs-subject')].filter(Boolean).join(' · ');
+    const help=$('cs-evidence-help');if(help)help.hidden=!(window.QAReadingScope?.seniorLanguage(current('cs-subject'),current('cs-grade'))&&current('cs-edition')!=='自動整合');const note=root.querySelector('.cs-general-source-note');if(note)note.hidden=!!help&&!help.hidden;
     for (const [id, source] of [['cs-range-grade','cs-grade'],['cs-range-subject','cs-subject']]) {
       const select=$(id);if(!select)continue;
       select.replaceChildren();
@@ -103,11 +105,12 @@
     // 保留原始 select 與事件處理器，僅從可見區域隱藏。
     native.classList.add('cs-native-fields');root.append(native);
     const last=$('cs-stage-2');
+    const context=document.createElement('p');context.id='cs-course-context';context.className='cs-course-context';last.append(context);
     const catalogFields=document.createElement('div');catalogFields.className='cs-fields cs-catalog-controls';
     for(const field of base.querySelectorAll('.cs-catalog-field'))catalogFields.append(field);
-    last.append(catalogFields,search,tools,chapter,message);
+    const evidenceHelp=document.createElement('details');evidenceHelp.id='cs-evidence-help';evidenceHelp.className='cs-evidence-help';evidenceHelp.hidden=true;const summary=document.createElement('summary');summary.textContent='教材依據說明';const explanation=document.createElement('p');explanation.textContent='原作、字詞及句型參考均為部分資料，並非完整出版社課本。僅目次的課程使用整理考點與自編練習。';evidenceHelp.append(summary,explanation);last.append(catalogFields,search,tools,chapter,message);last.append(evidenceHelp);
     const smallNote=base.lastElementChild;
-    if(smallNote?.classList.contains('cs-note'))last.append(smallNote);
+    if(smallNote?.classList.contains('cs-note')){smallNote.classList.add('cs-general-source-note');last.append(smallNote);}
     $('cs-prev').addEventListener('click',()=>{
       if(active===0) window.closeCurriculumStudio?.();
       else setPage(active-1);
@@ -117,7 +120,7 @@
       if(!current(fields[active]))return;
       setPage(active+1);
     });
-    fields.forEach(id=>$(id)?.addEventListener('change',()=>{refresh();}));
+    [...fields,'cs-edition','cs-term'].forEach(id=>$(id)?.addEventListener('change',()=>{refresh();}));
     for (const [id, source] of [['cs-range-grade','cs-grade'],['cs-range-subject','cs-subject']]) {
       $(id).addEventListener('change',()=>{
         $(source).value=$(id).value;$(source).dispatchEvent(new Event('change',{bubbles:true}));
