@@ -39,6 +39,7 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
  function renderReports(rows=[]){reportRows.replaceChildren();for(const r of rows){const row=el('p');row.append(el('span',r.issueType+' · '+r.status+' '),button('查看回報',()=>void reportAction(async()=>{showReport(await call('report-status',{reportId:r.id}));void list();})));reportRows.append(row);}}
 
  function sync(){
+  if(onPracticeAnswer)back.disabled=busy;
   reportButton.disabled=busy||!(current??last);next.disabled=busy||Boolean(current);submit.disabled=busy||!current||!submission?.();skip.disabled=busy||!current;hint.disabled=busy||!current;controls.forEach(c=>c.disabled=busy);
  }
  async function list(){
