@@ -1,4 +1,4 @@
-import {mountPractice} from './adaptive-learning-beta-practice.js';
+import {mountPractice} from './adaptive-learning-beta-practice.js?v=20261214-free-recap';
 import {getMainUser,authenticatedMainFetch} from './data/project-repository.js';
 const SCOPE='/api/adaptive-learning-engine-beta/scope-editor';
 let generation=0,dispose=null,panel=null,abort=null,panelOwner='';
@@ -21,14 +21,15 @@ export async function openAdaptiveSolo(){
   const data=await res.json();if(!active())throw Error('identity-or-page-changed');
   if(!res.ok||!data.ok)throw Error(data.error||'adaptive-unavailable');return data;
  };
- const leave=()=>window.switchToPage?.('page-home');
+ const leave=()=>window.leaveQuizPage?.();
  const configure=()=>{window.switchToPage?.('page-settings');window.openCurriculumStudio?.();};
  const error=message=>{if(!active())return;notice.textContent=message;for(const [name,fn] of [['編輯學習範圍',configure],['返回宗門',leave]]){const b=document.createElement('button');b.type='button';b.textContent=name;b.className='btn-cyber-primary px-4 py-3 rounded-lg';b.onclick=fn;root.append(b);}};
  try{
   const r=await api({action:'active'});
   if(r.mode!=='adaptive'||!r.scope){error('尚未啟用有效的自適應範圍，請重新設定。');return;}
   if(!['confirmed','partial'].includes(r.scope.resolutionStatus)){error('已儲存範圍仍待教材證據確認，暫不能出題。');return;}
-  const mount=scope=>{dispose?.();dispose=mountPractice(root,{api,scope,active,onClose:leave,onScopeChanged:mount,
+  const mount=scope=>{dispose?.();dispose=mountPractice(root,{api,scope,active,onClose:leave,onScopeChanged:mount,closeLabel:'結束修行',
+   onPracticeAnswer:(correct,gain,id)=>window.recordFreePracticeAnswer?.(correct,gain,'adaptive:'+id),
    onConfirmedReward:(host,id)=>{
     if(!active()||!id)return;
     host.setAttribute('data-realm-confirmed-settlement','');
