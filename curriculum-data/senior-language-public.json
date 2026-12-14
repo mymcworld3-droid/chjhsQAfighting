@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v10",
+  "revision": "senior-language-public-v11",
   "grades": [
     "高中一年級",
     "高中二年級"
@@ -1197,6 +1197,17 @@
       "notes": [
         "以林沖被迫出走的情境表現人物處境與內心衝突；分析曲詞、戲曲抒情及場景變化。不得推測教材節選起訖。"
       ]
+    },
+    {
+      "subject": "國文",
+      "title": "自學 用奇謀孔明借箭",
+      "author": "羅貫中《三國演義》第四十六回（通行本）",
+      "url": "https://zh.wikisource.org/zh-hant/三國演義/第046回",
+      "rights": "public-domain-original",
+      "excerpts": [],
+      "notes": [
+        "孔明藉江上大霧及曹軍戒備取得箭矢；人物對話、情報差異與計策安排推動情節。只作公版原作參考，未核對教材節選。"
+      ]
     }
   ],
   "referenceOnly": [
@@ -1759,6 +1770,99 @@
         "原作為莎士比亞劇作；契約、仁慈與法律的衝突，以及戲劇對話與人物立場為自編學習方向。未核對教材中文譯本或節選。"
       ],
       "kind": "work-context-only"
+    },
+    {
+      "bookId": "kiwi-108-chinese-2",
+      "unit": "第1課 父後七日",
+      "level": "高中一年級",
+      "title": "父後七日",
+      "author": "劉梓潔",
+      "url": "https://cerclearning.tp.edu.tw/archive_book/datapage/1225941426",
+      "kind": "work-context-only",
+      "notes": [
+        "父親喪葬與親情記憶的作品背景；以自編材料辨析幽默與哀傷並置。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-1",
+      "unit": "第2課 爸爸的花兒落了",
+      "level": "高中一年級",
+      "title": "爸爸的花兒落了",
+      "author": "林海音",
+      "url": "https://tcmb.culture.tw/zh-tw/detail?id=333171&indexCode=Culture_Object",
+      "kind": "work-context-only",
+      "notes": [
+        "《城南舊事》的自傳體小說背景；成長敘事、童年視角及物象與情感。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-3",
+      "unit": "第1回 雅舍",
+      "level": "高中二年級",
+      "title": "雅舍",
+      "author": "梁實秋",
+      "url": "https://www.sef.org.tw/article-1-129-11100",
+      "kind": "work-context-only",
+      "notes": [
+        "雅舍小品與梁實秋散文背景；以自編居住情境辨析幽默、自嘲及生活觀察，不推定節選。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-2",
+      "unit": "第11回 容忍與自由",
+      "level": "高中一年級",
+      "title": "容忍與自由",
+      "author": "胡適",
+      "url": "https://twstudy.iis.sinica.edu.tw/Twht/General/MPeopleTwht.php?People=%E8%83%A1%E9%81%A9",
+      "kind": "work-context-only",
+      "notes": [
+        "1959年公開演講背景；自編論證辨析尊重不同意見與同意他人意見的差別。"
+      ]
+    },
+    {
+      "bookId": "nani-108-chinese-4",
+      "unit": "第6回 我的四個假想敵",
+      "level": "高中二年級",
+      "title": "我的四個假想敵",
+      "author": "余光中",
+      "url": "https://career.course.ktp.nsysu.edu.tw/yu_research.php?content=nsysu_yu_lit_theys_0001668&i=90&t=self",
+      "kind": "work-context-only",
+      "notes": [
+        "題名比喻及幽默為自編閱讀方向；未提供原文時不可要求辨認四個對象或具體情節。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-1",
+      "unit": "第10課 禹鯀治水",
+      "level": "高中一年級",
+      "title": "禹鯀治水",
+      "url": "https://zh.wikisource.org/zh-hant/海內經",
+      "kind": "classical-context-only",
+      "notes": [
+        "《山海經》有鯀與禹治水記載；比較神話敘事和歷史記述，不視同指定教材。"
+      ]
+    },
+    {
+      "bookId": "kiwi-108-chinese-3",
+      "unit": "第1課 紅樓夢（節錄）",
+      "level": "高中二年級",
+      "title": "紅樓夢",
+      "url": "https://cerclearning.tp.edu.tw/exam/datapage/320",
+      "kind": "classical-context-only",
+      "notes": [
+        "章回小說人物塑造、場景與視角；來源討論第四十回，但本課節選未核實，不得指定為本課。"
+      ]
+    },
+    {
+      "bookId": "sanmin-108-chinese-2",
+      "unit": "第5課 古詩選（生年不滿百、詠史）",
+      "level": "高中一年級",
+      "title": "古詩選",
+      "url": "https://zh.wikisource.org/zh-hant/生年不滿百",
+      "kind": "classical-context-only",
+      "notes": [
+        "《古詩十九首》之〈生年不滿百〉涉及生命有限及時間意識；詠史同名篇目多，未核實不得指定作者或內容。"
+      ]
     }
   ]
 }

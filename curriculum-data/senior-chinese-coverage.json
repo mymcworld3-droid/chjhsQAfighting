@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "revision": "senior-language-public-v10",
+  "revision": "senior-language-public-v11",
   "totals": {
-    "public-original-reference": 104,
-    "classical-context-only": 15,
-    "outline-only": 95,
-    "work-context-only": 30
+    "public-original-reference": 105,
+    "classical-context-only": 18,
+    "outline-only": 86,
+    "work-context-only": 35
   },
   "books": [
     {
@@ -307,8 +307,7 @@
         },
         {
           "unit": "第10課 禹鯀治水",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "classical-context-only"
         },
         {
           "unit": "第11課 蒹葭",
@@ -328,8 +327,7 @@
       "units": [
         {
           "unit": "第1課 父後七日",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第2課 寄遠戍東引的莫凡",
@@ -393,8 +391,7 @@
       "units": [
         {
           "unit": "第1課 紅樓夢（節錄）",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "classical-context-only"
         },
         {
           "unit": "第2課 現代詩選（大安、車過東港不老橋）",
@@ -609,8 +606,7 @@
         },
         {
           "unit": "第5課 古詩選（生年不滿百、詠史）",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "classical-context-only"
         },
         {
           "unit": "第6課 鬼頭刀",
@@ -1054,8 +1050,7 @@
         },
         {
           "unit": "第2課 爸爸的花兒落了",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第3課 師說",
@@ -1158,8 +1153,7 @@
         },
         {
           "unit": "第11回 容忍與自由",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "自學 陽羨書生",
@@ -1174,8 +1168,7 @@
       "units": [
         {
           "unit": "第1回 雅舍",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第2回 醉翁亭記",
@@ -1233,8 +1226,8 @@
         },
         {
           "unit": "自學 用奇謀孔明借箭",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "public-original-reference",
+          "lexicalNotes": 0
         }
       ]
     },
@@ -1269,8 +1262,7 @@
         },
         {
           "unit": "第6回 我的四個假想敵",
-          "status": "outline-only",
-          "next": "核實選文及版本、取得可再利用教材或自行編寫自足補充練習"
+          "status": "work-context-only"
         },
         {
           "unit": "第7回 鴻門宴",

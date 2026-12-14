@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-textbook-v8",
+  "revision": "senior-textbook-v9",
   "originalChinese": [
     "一桿「稱仔」",
     "一桿稱仔",
@@ -38,6 +38,7 @@
     "燭之武退秦師",
     "竇娥冤",
     "自學 林冲夜奔",
+    "自學 用奇謀孔明借箭",
     "自學 陽羨書生",
     "與元微之書",
     "范進中舉",
@@ -482,6 +483,12 @@
       "unit": "Unit 9 ‘Oh! Susanna’: A Song with Regrettable Echoes",
       "lexical": true,
       "grammar": false
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L9 To Kill a Mockingbird",
+      "lexical": true,
+      "grammar": false
     }
   ],
   "contextChinese": [
@@ -544,6 +551,18 @@
     [
       "nani-108-chinese-2",
       "第10回 樂府古詩選"
+    ],
+    [
+      "kiwi-108-chinese-1",
+      "第10課 禹鯀治水"
+    ],
+    [
+      "kiwi-108-chinese-3",
+      "第1課 紅樓夢（節錄）"
+    ],
+    [
+      "sanmin-108-chinese-2",
+      "第5課 古詩選（生年不滿百、詠史）"
     ]
   ],
   "workChinese": [
@@ -666,6 +685,26 @@
     [
       "hanlin-108-chinese-4",
       "第11課 威尼斯商人"
+    ],
+    [
+      "kiwi-108-chinese-2",
+      "第1課 父後七日"
+    ],
+    [
+      "nani-108-chinese-1",
+      "第2課 爸爸的花兒落了"
+    ],
+    [
+      "nani-108-chinese-3",
+      "第1回 雅舍"
+    ],
+    [
+      "nani-108-chinese-2",
+      "第11回 容忍與自由"
+    ],
+    [
+      "nani-108-chinese-4",
+      "第6回 我的四個假想敵"
     ]
   ]
 }

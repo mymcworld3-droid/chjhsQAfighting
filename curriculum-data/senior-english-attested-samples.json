@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-english-attested-samples-v6",
+  "revision": "senior-english-attested-samples-v7",
   "sourceType": "individually-attested-common-lexical-items",
   "limitations": "人工選取少量常用字詞事實；不重製完整詞表、釋義、例句、影片或講義。來源課程對應不代表出版社已核定最新版本。originalPractice 是自編教學方向；grammar 是教師公開課程參考，不是官方句型表。 三民乙版樣本來自 WORD UP 公開配套索引可見的少量個別詞項；不重製索引的完整選編、順序或內容，不認定為完整課本字表。",
   "rows": [
@@ -1386,6 +1386,26 @@
       ],
       "grammar": [],
       "sourceBasis": "公開配套字詞索引可見的少量詞項；非完整課本字表，練習方向為自編。"
+    },
+    {
+      "bookId": "longteng-108-english-4",
+      "unit": "L9 To Kill a Mockingbird",
+      "level": "高中二年級",
+      "source": "https://www.junyiacademy.org/topics/l-book4-9",
+      "sourceLesson": "To Kill a Mockingbird",
+      "words": [
+        "appoint",
+        "criticism",
+        "jury",
+        "sensible"
+      ],
+      "phrases": [
+        "stand up for"
+      ],
+      "originalPractice": [
+        "appoint A as B；criticism 與 criticize；sensible 與 sensitive 辨析"
+      ],
+      "grammar": []
     }
   ],
   "excludedMatches": [
