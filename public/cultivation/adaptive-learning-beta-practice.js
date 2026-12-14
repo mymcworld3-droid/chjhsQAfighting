@@ -3,7 +3,7 @@ import {recordQualityAnswer} from './learning-quality-survey.mjs';
 const URL='/api/adaptive-learning-engine-beta/study';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 const button=(label,fn)=>{const b=el('button',label);b.type='button';b.addEventListener('click',fn);return b;};
-export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conceptNames={},onConfirmedReward,onReceiptEnd}){
+export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conceptNames={},onConfirmedReward,onReceiptEnd,onPracticeAnswer,closeLabel='返回範圍'}){
  let disposed=false,busy=false,current=null,last=null,submission=null,controls=[];
  const alive=()=>!disposed&&active();
  const call=(action,extra={})=>api({action,scopeId:scope.scopeId,scopeRevision:scope.revision,...extra},URL);
@@ -13,7 +13,7 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
  status.setAttribute('role','status');status.setAttribute('aria-live','polite');actions.className='beta-scope-controls';
  const title=el('strong','自適應練習 · 範圍 v'+scope.revision);
  const textbookWarning=el('p');textbookWarning.className='beta-textbook-warning';textbookWarning.setAttribute('role','status');textbookWarning.hidden=true;
- const next=button('領取題目',()=>void load()),submit=button('提交答案',()=>void finish('answer')),skip=button('跳題',()=>void finish('skip')),back=button('返回範圍',onClose);
+ const next=button('領取題目',()=>void load()),submit=button('提交答案',()=>void finish('answer')),skip=button('跳題',()=>void finish('skip')),back=button(closeLabel,onClose);
  const hint=button('提示',()=>void revealHint());
  const reportPanel=el('details'),issue=el('select'),description=el('textarea'),reportStatus=el('p'),reportRows=el('div'),exclusionPanel=el('div');
  reportPanel.append(el('summary','題目回報'));issue.setAttribute('aria-label','回報類型');description.setAttribute('aria-label','回報說明');description.maxLength=1200;description.placeholder='請具體描述問題';
@@ -92,6 +92,7 @@ export function mountPractice(root,{api,active,scope,onClose,onScopeChanged,conc
     const answer=q.type==='numeric'?String(r.answer.value)+' '+r.answer.unit:r.answer.indices.map(i=>String.fromCharCode(65+i)+'. '+q.options[i]).join('、');
     body.append(el('strong','正確答案：'+answer),el('p',r.solution));
    }
+   if(action==='answer'&&['correct','incorrect'].includes(r.result)&&r.presentationId===q.presentationId)onPracticeAnswer?.(r.result==='correct',Number(r.reward?.cultivation)||0,q.presentationId);
    if(action==='answer'&&r.result==='correct'&&r.reward&&r.presentationId===q.presentationId)onConfirmedReward?.(body,q.presentationId);
    next.textContent='下一題';void list();
    if(action==='answer'&&['correct','incorrect'].includes(r.result))recordQualityAnswer('adaptive',q.presentationId);
