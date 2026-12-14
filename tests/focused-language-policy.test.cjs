@@ -226,3 +226,29 @@ test('cross-index English grammar references are separate from lexical scope and
  const E=require('../focused-english-evidence.cjs'),d=require('../curriculum-data/senior-english-attested-samples.json'),a=require('../curriculum-data/senior-english-coverage.json');assert.equal(a.grammarReferenceSummary.units,d.rows.filter(r=>r.grammar.length).length);assert.equal(a.grammarReferenceSummary.patterns,d.rows.reduce((n,r)=>n+r.grammar.length,0));
  const rows=d.rows.filter(r=>r.grammar.some(g=>g.verificationMethod==='corroborated-public-search-index-excerpts'));assert.equal(rows.length,4);for(const r of rows){const key={subject:'英文',level:r.level,bookId:r.bookId,unit:r.unit};const hit=E.lookup({...key,selected:['文法與句型']});assert.ok(hit.grammar.length);assert.equal(hit.words,undefined);assert.equal(E.lookup({...key,selected:['單字']}).grammar,undefined);assert.equal(E.lookup({...key,bookId:'not-same-book',selected:['文法']}),null);for(const g of hit.grammar){assert.equal(g.status,'teacher-reference-not-publisher-verified');assert.ok(g.sources.length>=2&&g.originalPractice.example&&g.originalPractice.explanation);}}
 });
+
+test('senior Chinese supplements cover exact 244 catalogue units and reference only original articles and curated words',()=>{
+ const D=require('../curriculum-data/senior-chinese-supplements.json'),E=require('../focused-chinese-supplements.cjs'),C=require('../curriculum-catalog.cjs');assert.equal(D.rows.length,244);assert.equal(new Set(D.rows.map(r=>r.bookId+'|'+r.unit)).size,244);
+ for(const r of D.rows){const book=C.catalog(r.level,'國文').books.find(b=>b.bookId===r.bookId);assert.ok(book?.units.some(u=>u.unit===r.unit));const x=E.lookup({subject:'國文',...r,selected:['主題思想與情境應用','字詞訓詁與句法']});assert.ok(x.article.text.length>=60&&x.dictionary.length);assert.ok(x.dictionary.every(w=>w.source.startsWith('https://dict.')));assert.equal(E.lookup({subject:'英文',...r,selected:['字詞']}),null);assert.equal(E.lookup({subject:'國文',...r,level:'高中三年級',selected:['字詞']}),null);assert.equal(E.lookup({subject:'國文',...r,unit:'未選課文',selected:['字詞']}),null);assert.equal(E.lookup({subject:'國文',...r,selected:['作者作品與文化背景']}),null);}
+});
+test('Chinese small quota scheduling preserves English balancing, scope and pending dedupe',()=>{
+ const E=require('../focused-chinese-supplements.cjs'),D=require('../curriculum-data/senior-chinese-supplements.json');const r=D.rows.find(r=>r.articleId==='teacher'),base={subject:'國文',...r,selected:['主題思想與情境應用','字詞訓詁與句法']};
+ const scope={subject:'國文',scopeId,chineseSupplement:E.lookup(base)},history=[];const counts={};
+ for(let i=0;i<20;i++){const track=L.selectTrack({scope,presented:history});counts[track]=(counts[track]||0)+1;history.push(obs(i,track));}assert.deepEqual(counts,{'chinese-core':16,'chinese-extension':2,'chinese-pronunciation':1,'chinese-character-form':1});
+ const vocabOnly={...scope,chineseSupplement:E.lookup({...base,selected:['字詞訓詁與句法']})};const textOnly={...scope,chineseSupplement:E.lookup({...base,selected:['內容與觀點']})};
+ for(let i=0;i<20;i++){assert.notEqual(L.selectTrack({scope:vocabOnly,presented:history.slice(0,i)}),'chinese-extension');assert.ok(['chinese-core','chinese-extension'].includes(L.selectTrack({scope:textOnly,presented:history.slice(0,i)})));}
+ assert.equal(L.selectTrack({scope,enabled:false}),'');assert.equal(L.selectTrack({scope:{...scope,chineseSupplement:undefined}}),'');
+ const first=L.selectTrack({scope,presented:history.slice(0,4),slot:0}),next=L.selectTrack({scope,presented:history.slice(0,4),pending:[obs(40,first)],slot:0});assert.equal(next,L.selectTrack({scope,presented:history.slice(0,4),slot:1}));
+ assert.equal(L.selectTrack({scope:{scopeId,balanced:true,subject:'英文'},presented:history}),'lesson-outline');
+ assert.doesNotMatch(L.instruction(scope,'chinese-core'),/自編補充文章/);assert.match(L.instruction(scope,'chinese-extension'),/自編補充文章/);
+ assert.doesNotMatch(L.instruction(scope,'chinese-pronunciation'),/shapeDistractors/);assert.doesNotMatch(L.instruction(scope,'chinese-character-form'),/zhuyin/);
+});
+test('Chinese supplemental candidate checks anchor full text and dictionary answers before independent review',()=>{
+ const E=require('../focused-chinese-supplements.cjs'),D=require('../curriculum-data/senior-chinese-supplements.json'),r=D.rows.find(r=>r.articleId==='ideal'),scope={subject:'國文',chineseSupplement:E.lookup({subject:'國文',...r,selected:['主題思想與情境應用','字詞訓詁與句法']})};
+ const a=scope.chineseSupplement.article,w=scope.chineseSupplement.dictionary.find(w=>w.word==='籌劃');
+ assert.equal(L.candidateIssue({q:'自編補充文章：'+a.text+'何者正確？',question_form:'chinese-extension'},scope,'chinese-extension'),'');
+ assert.ok(L.candidateIssue({q:'自編補充文章：只保留標題',question_form:'chinese-extension'},scope,'chinese-extension'));
+ const sound={q:'「籌劃」的「籌」字如何讀？',correct:w.sound,wrong:['ㄔㄡ','ㄔㄡˇ','ㄔㄡˋ'],question_form:'chinese-pronunciation'};assert.equal(L.candidateIssue(sound,scope,'chinese-pronunciation'),'');assert.ok(L.candidateIssue({...sound,correct:'ㄔㄡˇ'},scope,'chinese-pronunciation'));
+ const form={q:'大家共同____活動，何者字形正確？',correct:w.word,wrong:w.shapeDistractors,question_form:'chinese-character-form'};assert.equal(L.candidateIssue(form,scope,'chinese-character-form'),'');assert.ok(L.candidateIssue({...form,wrong:['甲','乙','丙']},scope,'chinese-character-form'));
+ assert.ok(L.candidateIssue(form,scope,'chinese-core'));assert.equal(L.candidateIssue(form,scope,'application'),'');
+});

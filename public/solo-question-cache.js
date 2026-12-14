@@ -62,11 +62,12 @@ function compactMeta(item) {
 
 // Local presentation accounting is a scheduling hint, never a mastery record.
 // A resumed active question is counted once, not once per render.
-const languageTracks=['lesson-outline','application'];
+const englishTracks=['lesson-outline','application'],chineseTracks=['chinese-core','chinese-extension','chinese-pronunciation','chinese-character-form'];
+const languageTracks=[...englishTracks,...chineseTracks];
 function languageObservation(item){
   const m=item?.adaptive;
   if(!item?.soloProof||item?.recoveryOrigin||item?.extendedPractice||
-    item?.sourceMode!=='focused'||m?.subject!=='英文'||m.languagePolicyVersion!=='focused-language-outline-v1'||
+    item?.sourceMode!=='focused'||!(m?.subject==='英文'?englishTracks:m?.subject==='國文'?chineseTracks:[]).includes(m?.languageTrack)||m.languagePolicyVersion!=='focused-language-outline-v1'||
     !languageTracks.includes(m.languageTrack)||!/^[a-f0-9]{24}$/.test(String(m.scopeId||''))||
     !/^[A-Za-z0-9_-]{8,80}$/.test(String(m.questionId||'')))return null;
   return {id:m.questionId,scopeId:m.scopeId,track:m.languageTrack};

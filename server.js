@@ -917,7 +917,7 @@ async function generateQuiz(req, res) {
     if(focusedCorrection)correction={...correction,sourceQuestion:VisualEngine.transportText(adaptiveContext.correctionEvidence.question,1000)};
     const focusedFollowup=focusedV2&&adaptiveContext.decision.targets.some(f=>f.focusedFollowup);
     const focusedLanguage=focusedV2&&FocusedGeneration.language(focusedSubject) ? FocusedGeneration.languagePolicy.describe({...adaptiveContext.scope,subject:focusedSubject},CurriculumCatalog):null;
-    const languageTrack=focusedLanguage?FocusedGeneration.languagePolicy.selectTrack({scope:{...focusedLanguage,scopeId:adaptiveContext.scope.scopeId},presented:req.body?.focusedLanguagePresented,pending:req.body?.focusedLanguagePending,slot:req.body?.focusedPrefetchSlot}):'';
+    const languageTrack=focusedLanguage?FocusedGeneration.languagePolicy.selectTrack({scope:{...focusedLanguage,scopeId:adaptiveContext.scope.scopeId},presented:req.body?.focusedLanguagePresented,pending:req.body?.focusedLanguagePending,slot:req.body?.focusedPrefetchSlot,enabled:!(focusedSubject==='國文'&&(focusedFollowup||adaptiveContext.decision.targets.some(f=>f.discovered===true)))}):'';
     const languageInstruction=focusedLanguage?FocusedGeneration.languagePolicy.instruction(focusedLanguage,languageTrack):'';
     const languageSupplyKey=focusedLanguage?FocusedGeneration.languagePolicy.supplyVersion(focusedLanguage)+':'+(languageTrack||'scope-only'):'';
     // PvE/PvP question answers remain server-only and are shuffled per battle.
@@ -1115,7 +1115,7 @@ async function generateQuiz(req, res) {
           : diagnosticInfo
     });
     const focusedRisk = (raw,taskDifficulty,minimum=1) => {
-        if(focusedLanguage?.publicOriginal||focusedLanguage?.englishEvidence||focusedLanguage?.classicalContext)minimum=Math.max(2,minimum);
+        if(focusedLanguage?.publicOriginal||focusedLanguage?.englishEvidence||focusedLanguage?.classicalContext||focusedLanguage?.chineseSupplement)minimum=Math.max(2,minimum);
         const exact=focusedSubject==='數學'&&taskDifficulty==='easy'?FocusedIntegrity.arithmeticExpected(VisualEngine.plainText(raw.q)):null;
         const exactArithmetic=exact!==null&&FocusedIntegrity.numericAnswer(raw.correct)===exact&&[raw.correct,...raw.wrong].every(x=>FocusedIntegrity.numericAnswer(x)!==null);
         // Stable audit across spare retries; never use model confidence or client hints to waive review.
@@ -1124,6 +1124,7 @@ async function generateQuiz(req, res) {
         return FocusedGeneration.reviewPlan({subject:focusedSubject,difficulty:taskDifficulty,raw,scope:adaptiveContext.scope,hasVisual:VisualEngine.hasQuestion(raw),hasExclusions:scopeExclusions.length>0,exactArithmetic,auditSample,minimum:(discovered||languageTrack==='lesson-outline'||focusedFollowup)?Math.max(2,minimum):minimum});
     };
     const validateCandidate = (parsed, extraQuestions = [], extraTemplates = []) => {
+        const chineseSupplementIssue=FocusedGeneration.languagePolicy.candidateIssue(parsed,focusedLanguage,languageTrack);if(chineseSupplementIssue)throw new Error(chineseSupplementIssue);
         Knowledge.assertLabel(parsed, subject, targetKnowledgePointId);
         const wrong = Array.isArray(parsed?.wrong) ? parsed.wrong : [];
         const options = [parsed?.correct, ...wrong];
@@ -1307,6 +1308,7 @@ async function generateQuiz(req, res) {
                 await aiQuestionBank.publish(target, raw, review);
             };
             const eligibleBankCandidate = async (candidate, target) => {
+                if(FocusedGeneration.languagePolicy.candidateIssue(candidate,focusedLanguage,languageTrack))return false;
                 if(!knowledgeKing&&CurriculumCatalog.questionIssue(candidate,curriculumTarget))return false;
                 if (!scopeExclusions.length) return true;
                 if (QuizScopeExclusions.exclusionIssue(candidate, scopeExclusions)) return false;
