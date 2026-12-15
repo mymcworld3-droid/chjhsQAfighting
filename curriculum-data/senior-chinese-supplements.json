@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v11",
+  "revision": "senior-chinese-supplement-v12",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -6522,7 +6522,7 @@
     ]
   },
   "lessonLexicon": {
-    "revision": "lesson-lexicon-v6",
+    "revision": "lesson-lexicon-v7",
     "entries": [
       {
         "word": "阡陌",
@@ -7505,7 +7505,7 @@
         "title": "陽羨書生",
         "quote": "宛然與雙鵝並坐",
         "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=161651",
-        "textSource": "https://zh.wikisource.org/zh-hant/續齊諧記",
+        "textSource": "https://zh.wikisource.org/zh-hant/欽定古今圖書集成/博物彙編/禽蟲典/第037卷",
         "workTitles": [
           "陽羨書生"
         ],
@@ -7657,6 +7657,63 @@
           "自學 林冲夜奔"
         ],
         "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "糴",
+        "char": "糴",
+        "sound": "ㄉㄧˊ",
+        "zhuyin": "ㄉㄧˊ",
+        "meaning": "買入米糧",
+        "title": "一桿稱仔",
+        "quote": "他就先糴",
+        "textSource": "https://zh.wikisource.org/zh-hant/一桿稱仔",
+        "shapeDistractors": [],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=2126",
+        "workTitles": [
+          "一桿稱仔"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "悵惘",
+        "char": "惘",
+        "sound": "ㄨㄤˇ",
+        "zhuyin": "ㄔㄤˋ ㄨㄤˇ",
+        "meaning": "失意而若有所失",
+        "title": "一桿稱仔",
+        "quote": "人生頃刻」的悵惘",
+        "textSource": "https://zh.wikisource.org/zh-hant/一桿稱仔",
+        "shapeDistractors": [],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=124048",
+        "workTitles": [
+          "一桿稱仔"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "戕",
+        "char": "戕",
+        "sound": "ㄑㄧㄤˊ",
+        "zhuyin": "ㄑㄧㄤˊ",
+        "meaning": "傷害；此處用以比喻同鄉互相傷害",
+        "title": "勸和論",
+        "quote": "爾其自戕爾手",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/164",
+        "shapeDistractors": [],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=6571",
+        "workTitles": [
+          "勸和論"
+        ],
         "pronunciationEligible": true,
         "evidenceTier": "public-original-excerpt",
         "dictionaryCheckedAt": "2026-12-15",
@@ -7831,8 +7888,11 @@
         "bookId": "longteng-108-chinese-2",
         "level": "高中一年級",
         "unit": "第7課 一桿「稱仔」",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "糴",
+          "悵惘"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -8421,8 +8481,10 @@
         "bookId": "kiwi-108-chinese-4",
         "level": "高中二年級",
         "unit": "第2課 勸和論",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "戕"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -8773,8 +8835,11 @@
         "bookId": "sanmin-108-chinese-3",
         "level": "高中二年級",
         "unit": "第6課 一桿「稱仔」",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "糴",
+          "悵惘"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -9127,8 +9192,11 @@
         "bookId": "hanlin-108-chinese-2",
         "level": "高中一年級",
         "unit": "第8課 一桿「稱仔」",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "糴",
+          "悵惘"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -9483,8 +9551,11 @@
         "bookId": "nani-108-chinese-1",
         "level": "高中一年級",
         "unit": "第9課 一桿稱仔",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "糴",
+          "悵惘"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -9829,8 +9900,10 @@
         "bookId": "nani-108-chinese-4",
         "level": "高中二年級",
         "unit": "第11回 勸和論",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "戕"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
