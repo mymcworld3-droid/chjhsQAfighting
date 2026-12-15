@@ -1669,7 +1669,7 @@ body.xianxia-theme main:has(#page-training.active-page),
           // its tiny, allowlisted CSS subset.
           const sent = new Set();
           window.prefetchXiuxianContext = context => {
-            if (!['trial','manuals','dungeon'].includes(context) || sent.has(context)) return;
+            if (!['trial','manuals','dungeon','tower'].includes(context) || sent.has(context)) return;
             sent.add(context);
             void navigator.serviceWorker.ready.then(reg => {
               reg.active?.postMessage({ type: 'XIUXIAN_PREFETCH_CONTEXT', context });
@@ -1678,8 +1678,11 @@ body.xianxia-theme main:has(#page-training.active-page),
           // Desktop hover, keyboard focus and mobile touch reveal the
           // player's next destination; warming a whole game is never needed.
           const intent = event => {
-            const element = event.target?.closest?.('#btn-home-start');
-            if (element) window.prefetchXiuxianContext(element.dataset.homeTrain === 'true' ? 'manuals' : 'trial');
+            const element=event.target?.closest?.('#btn-home-start,#nav-training,#gameplay-trial-entry,#gameplay-weapon-dungeon-entry');
+            if(!element||element.disabled||element.getAttribute('aria-disabled')==='true')return;
+            const context=element.id==='nav-training'||element.dataset.homeTrain==='true'?'manuals':element.id==='gameplay-trial-entry'?'tower':element.id==='gameplay-weapon-dungeon-entry'?'dungeon':'trial';
+            window.prefetchXiuxianContext(context);
+            if(context==='trial'||context==='dungeon')void window.preloadTacticalBattle?.();
           };
           document.addEventListener('pointerover', intent, { passive: true });
           document.addEventListener('focusin', intent);
@@ -1704,7 +1707,7 @@ body.xianxia-theme main:has(#page-training.active-page),
         window.QAGameAudio?.setMusicPhase?.('title');
       }
     </script>
-    <script type="module" src="main.js?v=20261215-first-frame-v1"></script>
+    <script type="module" src="main.js?v=20261215-context-assets-v2"></script>
     <script type="module" src="cultivation/sect-navigation-v3.js?v=20261214-expedition-unified"></script>
     <script type="module" src="cultivation/daily-vocabulary-page.js?v=20261125-stone-reward-icon-v2"></script>
 </body>

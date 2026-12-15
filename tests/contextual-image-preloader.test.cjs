@@ -98,3 +98,16 @@ test('new weapons warm the same HD images as the presentation catalog',()=>{
     assert.deepEqual(policy.manualImages({library:[{id,owned:false}]}),[]);
   }
 });
+
+test('concurrent page intents share the global decode budget and release references',async()=>{
+ const prior=global.Image;let active=0,peak=0,requests=0;
+ class MockImage{set src(url){requests++;active++;peak=Math.max(peak,active);queueMicrotask(()=>{active--;this.complete=true;this.naturalWidth=1000;this.naturalHeight=1000;this.onload?.();});}decode(){return Promise.resolve();}}
+ global.Image=MockImage;policy.releaseDecoded();
+ try{
+  const urls=Array.from({length:20},(_,i)=>'/assets/intent-'+i+'.webp');
+  await Promise.all([policy.warmImages(urls.slice(0,10),{max:10}),policy.warmImages(urls.slice(5,15),{max:10}),policy.warmImages(urls.slice(10),{max:10})]);
+  assert(peak<=2);assert(policy.diagnostics().pixels<=12000000);assert(policy.diagnostics().decoded<=32);
+  assert.equal(policy.diagnostics().active,0);assert.equal(policy.diagnostics().pending,0);
+  policy.releaseDecoded();assert.equal(policy.diagnostics().decoded,0);
+ }finally{global.Image=prior;policy.releaseDecoded();}
+});

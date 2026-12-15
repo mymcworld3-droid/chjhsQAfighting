@@ -118,9 +118,9 @@ test('home entry art starts before external scripts and first home reveal waits 
   const index=read('public/index.html');
   const head=index.indexOf('id="home-entry-art-preload"');
   assert.ok(head>0&&head<index.indexOf('https://cdn.tailwindcss.com'));
-  assert.match(index,/Promise\.race\(\[work,new Promise\(resolve=>\{timer=setTimeout\(resolve,6500\)/);
+  assert.match(index,/Promise\.race\(\[Promise\.all\(critical\)[\s\S]*?timer=setTimeout\(resolve,4500\)/);
   assert.match(index,/im\.decode\?\.\(\)/);
-  assert.match(legacy,/async function enterHomeWithStartupCloudCurtain\(\) \{[\s\S]*?await window\.QAHomeEntryArt\?\.ready;[\s\S]*?QAPrepareHomeScene\(\)[\s\S]*?await playStartupCloudCurtain/);
+  assert.match(legacy,/async function enterHomeWithStartupCloudCurtain\(\) \{[\s\S]*?await window\.QAHomeEntryArt\?\.ready;[\s\S]*?QAPrepareHomeScene\?\.\(\)[\s\S]*?await playStartupCloudCurtain/);
   assert.equal((index.match(/class="home-action-art"/g)||[]).length,3);
   for(const file of ['launch-celebration/hero-landscape.webp','launch-celebration/seal-mark.webp','home-v2/action-meditation.webp','home-v2/action-learning.webp']){
     assert.ok(index.includes('rel="preload" as="image" href="/assets/'+file+'"'));

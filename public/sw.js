@@ -18,6 +18,7 @@ const trainingAssets = new Set(['cultivation/manual-training-page.js','cultivati
 let currentManifest = null;
 let manifestCheck = null;
 const pendingAssets = new Map();
+const stalePaths = new Set();
 
 function relativePath(url) {
   const resource = new URL(url);
@@ -60,6 +61,8 @@ async function loadManifest(checkNetwork = false) {
             await meta.put(MANIFEST_URL, new Response(JSON.stringify(candidate), {
               headers: { 'Content-Type': 'application/json' }
             }));
+            const previous=currentManifest||await readStoredManifest();
+            if(previous)for(const [path,sha] of Object.entries(previous.files))if(candidate.files[path]!==sha)stalePaths.add(path);
             currentManifest = candidate;
           }
         }
@@ -96,7 +99,17 @@ async function serveStatic(request, path, manifest) {
       const networkPath = path === 'index.html' && manifest?.files?.['stage.html'] ? 'app.html' : path;
       const network = await fetch(new URL(networkPath, SCOPE).href, { cache: 'no-store' });
       if (!network.ok || network.type === 'opaque') throw new Error('Static asset unavailable: ' + path);
-      await storage.put(key, network.clone());
+      try{
+        await storage.put(key, network.clone());
+        if(stalePaths.has(path)&&currentManifest?.files?.[path]===version){
+          const canonical=new URL(key);
+          for(const old of await storage.keys()){
+            const url=new URL(typeof old==='string'?old:old.url);
+            if(url.origin===canonical.origin&&url.pathname===canonical.pathname&&url.searchParams.has(KEY)&&url.href!==key)await storage.delete(old);
+          }
+          stalePaths.delete(path);
+        }
+      }catch(_){/* quota/cache failures must not trigger another download */}
       return network;
     })();
     pendingAssets.set(pendingKey, pending);
@@ -145,6 +158,7 @@ async function serveGeneratedItemImage(request) {
 // Explicit, bounded intent-only warmup. All actual JS/CSS requests are
 // cached on first use by serveStatic; never scan the full manifest for prefetch.
 const PREFETCH_CONTEXTS = Object.freeze({
+  tower: Object.freeze(['styles/tower-floor-menu.css']),
   trial: Object.freeze([
     'styles/tactical-combat.css',
     'styles/tactical-quarter-controls.css',

@@ -1,5 +1,5 @@
 import {readManualState,peekManualState,publishManualState,invalidateManualState} from './manual-read-cache.js?v=20261215-d1-six-v1';
-import {openTowerMenu} from './tower-floor-menu.js?v=20261215-tower-preload-v1';
+import {openTowerMenu} from './tower-floor-menu.js?v=20261215-context-assets-v2';
 import {acceptTowerBattle,invalidateTowerPreview} from './tower-preview.js?v=20261215-tower-preload-v1';
 import {recordQualityAnswer} from './learning-quality-survey.mjs';
 import './demon-domain-rules.js';
@@ -22,7 +22,7 @@ import {manualRoomExp,battleBreakthroughEstimate,renderBattleBreakthroughEstimat
 import './flying-sword-path.js?v=20261120-sword-movement-v1';
 import './tactical-rules.js?v=20261206-stage5-near-death-v1';
 import './tactical-seal-targeting.js?v=20261119-seal-target-v1';
-import {TacticalRenderer,preloadTacticalSprites} from './tactical-renderer.js?v=20261211-founder-v3';
+import {TacticalRenderer,preloadTacticalSprites} from './tactical-renderer.js?v=20261215-context-assets-v2';
 import './tactical-impact-presentation.js?v=20261206-stage5-near-death-v1';
 import {EnemyDemo} from './tactical-enemy-demo.js?v=20261116-pve-v4';
 import {BeastInspector} from './tactical-beast-inspector.js?v=20261118-phase4-focus-v1';
@@ -621,9 +621,14 @@ export function preloadTacticalBattle({ancestral=false,room=null}={}){
   if(!account)return Promise.resolve([]);
   const hero=room?.actors?.find(a=>a.uid===account&&!a.bot);
   const gender=hero?.gender||window.getCurrentUserData?.()?.storyProgressV1?.gender;
-  const images=preloadTacticalSprites({ancestral:ancestral||!!room?.launchDungeon,genders:room?.actors?.filter(a=>!a.bot).map(a=>a.gender)||[gender]});
-  const icons=hero?AssetWarmup.warmImages([...new Set([...(hero.manualWeaponIds||[]).filter(Boolean).map(id=>globalThis.QAWeaponPresentation?.art(id,{appearance:true})||bookArt(id)),...(hero.manualSkills||[]).map(id=>skillArt(Manuals.BY_SKILL[id]||id))])],{max:8}):Promise.resolve([]);
-  return Promise.all([preloadTacticalStyles(),images,icons]);
+  const cached=peekManualState();
+  const ids=hero?.manualWeaponIds||cached?.weaponIds||[],skills=hero?.manualSkills||cached?.equipped||[];
+  const images=preloadTacticalSprites({ancestral:ancestral||!!room?.launchDungeon,genders:room?.actors?.filter(a=>!a.bot).map(a=>a.gender)||[gender],objective:room?.objective?.type});
+  const icons=AssetWarmup.warmImages([...new Set([...ids.filter(Boolean).map(id=>globalThis.QAWeaponPresentation?.art(id,{appearance:true})||bookArt(id)),...skills.map(id=>skillArt(Manuals.BY_SKILL[id]||id))])],{max:8});
+  const effects=globalThis.QAWeaponEffects||{},sounds=['combat-impact','spirit-pulse','reward-chime'];
+  for(const [id,key] of [['sword-prism','PRISM_SOUNDS'],['body-bell','BELL_SOUNDS'],['sword-weave','WEAVE_SOUNDS'],['sword-time','TIME_SOUNDS']])if(ids.includes(id))sounds.push(...(effects[key]||[]));
+  const audio=window.QAGameAudio?.preload?.(sounds)||Promise.resolve([]);
+  return Promise.all([preloadTacticalStyles(),images,icons,audio]);
 }
 function ensure(){
   installTacticalStyles();
@@ -2670,6 +2675,7 @@ async function playDungeonPortal(reveal,{isCurrent,selection}){
 async function enterTrial(e,account){
   // Start preparation immediately while the existing full-screen clouds close.
   // Resolve failures into values so a slow curtain cannot cause an unhandled rejection.
+  void preloadTacticalBattle({ancestral:isLaunchDungeon()});
   const prepared=(isLaunchPractice()?api('/api/launch-celebration/admin',{action:'preview-battle',stage:weaponDungeonSelection.stage,permanent:weaponDungeonSelection.permanent}):api('/api/tactical/start',{mode:'pve',...dungeonStartOptions()})).then(value=>({value}),error=>({error}));
   const reveal=async()=>{
     const result=await prepared;if(!valid(e,account))return;
@@ -2677,6 +2683,7 @@ async function enterTrial(e,account){
     const next=result.value.state;
     // Keep the existing portal in front until the shared first-frame resources are ready (bounded).
     if(isDungeonChannel()){await Promise.race([preloadTacticalBattle({room:next}),new Promise(resolve=>setTimeout(resolve,4500))]);if(!valid(e,account))return;}
+    else {let timer;try{await Promise.race([preloadTacticalBattle({room:next}),new Promise(resolve=>{timer=setTimeout(resolve,1800);})]);}finally{clearTimeout(timer);}if(!valid(e,account))return;}
     dungeonCameraOpening=isDungeonChannel()&&newDungeonCamera(next,account);
     root.hidden=false;accept(next,++op);
     if(dungeonCameraOpening){

@@ -105,6 +105,7 @@ function selectDifficulty(index){
   const d=selected();
   if(loading||!d?.difficulties.some(t=>t.index===index))return;
   selectedTier=index;
+  void preloadDetailArt(data,d,index);
   const picker=panel.querySelector?.('.wd-difficulties');
   picker?.style.setProperty('--wd-selected-index',String(index));
   picker?.querySelectorAll('[data-wd-difficulty]').forEach(button=>{
@@ -130,7 +131,7 @@ async function enter(difficulty){
   if(!requireActivity('weapon-dungeon')||!d||!canEnter(d,tier))return;
   const account=getMainUser()?.uid,token=++serial;loading=true;panel.setAttribute('data-wd-entering','true');paint('正在進入秘境…');
   try{
-    const battle=await import('./tactical-combat.js?v=20261215-d1-social-v1');
+    const battle=await import('./tactical-combat.js?v=20261215-context-assets-v2');
     if(serial!==token||getMainUser()?.uid!==account)return;
     loading=false;hidePanel(false);
     await battle.openTacticalCombat('weapon-dungeon',{dungeonId:d.id,difficulty,...(isResume(d,difficulty)&&data.active.roomId?{resumeRoomId:data.active.roomId}:{})});
@@ -141,6 +142,7 @@ export async function openWeaponDungeons(dungeonId=null,origin=null){
   const account=getMainUser()?.uid;
   if(!account){window.showToast?.('請先登入後挑戰武器副本');return;}
   if(!requireActivity('weapon-dungeon')||!ensure())return;
+  window.prefetchXiuxianContext?.('dungeon');void window.preloadTacticalBattle?.();
   window.dispatchEvent(new CustomEvent('xiuxian:weapon-menu-opened'));
   navigatingToAtlas=true;
   try{window.switchToPage?.('page-gameplay');}finally{navigatingToAtlas=false;}
@@ -276,7 +278,7 @@ async function quickResume(){
   try{
     const fresh=await refreshAtlasTickets();
     if(!fresh||getMainUser()?.uid!==active.account||atlasActive?.roomId!==active.roomId){window.showToast?.('續戰狀態已更新，請重新選擇');return;}
-    const battle=await import('./tactical-combat.js?v=20261215-d1-social-v1');
+    const battle=await import('./tactical-combat.js?v=20261215-context-assets-v2');
     if(atlasActive?.roomId!==active.roomId||getMainUser()?.uid!==active.account)return;
     await battle.openTacticalCombat('weapon-dungeon',{dungeonId:active.dungeonId,difficulty:active.difficulty,resumeRoomId:active.roomId});
   }catch(error){window.showToast?.(error.message||'續戰暫時無法開啟');}
@@ -327,7 +329,7 @@ function refreshAtlasTickets(){
       if(!response.ok||!result.ok||!Array.isArray(result.state?.dungeons))throw Error('副本券同步失敗');
       atlasSnapshot=result.state;snapshotAccount=account;snapshotAt=Date.now();snapshotDay=taiwanDay();snapshotRoomId=result.state.active?.roomId||'';snapshotServerAt=Number(result.state.asOf)||0;
       setAtlasTickets(atlasSnapshot.tickets);setAtlasActive(atlasSnapshot);
-      for(const d of atlasSnapshot.dungeons)void preloadDetailArt(atlasSnapshot,d);
+      // Detail/drop art is prepared for the selected island, not every island.
       return atlasSnapshot;
     }catch(error){
       // Do not blank already rendered balances, unlocks or resume controls.
@@ -350,6 +352,7 @@ function refreshForestArt(){
 }
 function preloadArt(url){
   if(!url||typeof Image!=='function')return Promise.resolve();
+  if(globalThis.QAContextualAssets?.warmImage)return globalThis.QAContextualAssets.warmImage(url,{priority:true}).then(ok=>{if(url===atlasArt['vine-forest']){forestArtFailed=!ok;refreshForestArt();}return ok;});
   if(artRequests.has(url))return artRequests.get(url);
   const image=new Image();
   const task=new Promise(resolve=>{
@@ -371,12 +374,12 @@ function preloadAtlasArt(){
   // Only warm published destinations; development-only art must not delay existing entries.
   const entries=atlasEntries||globalThis.QAWeaponDungeons?.CATALOG?.filter(d=>!d.hidden)||[];
   const islands=entries.map(d=>atlasArt[d.id]).filter(Boolean);
-  return Promise.all([...new Set([...islands,'/assets/dungeons/dungeon-button.png','/assets/scenes/mountains-landscape-ai.webp'])].map(preloadArt));
+  return Promise.all([...new Set([...islands,'/assets/dungeons/dungeon-button.png',(window.matchMedia?.('(orientation: portrait)')?.matches?'/assets/scenes/mountains-portrait-ai.webp':'/assets/scenes/mountains-landscape-ai.webp')])].map(preloadArt));
 }
-function preloadDetailArt(state,d){
+function preloadDetailArt(state,d,index=null){
   const pools=d.rewardPools??state.rewardPools;
   const tiers=d.difficulties||[],active=state.active;
-  const tier=active?.dungeonId===d.id?tiers.find(t=>t.index===active.difficulty)||tiers[0]:tiers[0];
+  const tier=tiers.find(t=>t.index===(index??(active?.dungeonId===d.id?active.difficulty:defaultTier(d))))||tiers[0];
   const realms=tier?[tier.name,tier.lowerRealm??globalThis.QAWeaponDungeons.lowerRealm(tier.name)]:[];
   const art=globalThis.QAWeaponPresentation.art;
   const rewards=realms.flatMap(realm=>(pools?.[realm]||[]).map(book=>art(book.id)));
@@ -389,7 +392,7 @@ function preloadDetailArt(state,d){
 function preloadWeaponDungeons(){
   if(!getMainUser()?.uid||!unlocked('weapon-dungeon'))return Promise.resolve(null);
   void preloadAtlasArt();
-  void window.preloadTacticalBattle?.();
+  if(onGameplay())void window.preloadTacticalBattle?.();
   return refreshAtlasTickets();
 }
 function expeditionRouteMarkup(){

@@ -28,6 +28,7 @@ import './tactical-compass.js?v=20261118-phase7-v1';
 import './tactical-seal-ranges.js?v=20261119-seal-ranges-v1';
 import './tactical-seal-targeting.js?v=20261119-seal-target-v1';
 import './tactical-objective-visuals.js?v=20261119-objective-vfx-v1';
+import './contextual-asset-preloader.js';
 const R=globalThis.QATactical;
 const attackSkill=(actor,mode)=>mode.startsWith('manual:')?(R.manualSkillFor(actor,mode.slice(7))||(actor?.uid==='practice-player'?R.bowPracticeSkill?.(mode.slice(7)):null)||R.basicFor(actor)):R.basicFor(actor);
 const A=globalThis.QATacticalAnimation;
@@ -48,23 +49,13 @@ const GUARDIAN_FRAME_SIZE=160; // three columns: intact, damaged, collapsed
 const SOURCES={ground:'/assets/world-map/ai/ground-atlas.webp',props:'/assets/world-map/ai/props-atlas.webp',
   monsters:'/assets/world-map/ai/creatures-atlas.webp','ancestor-idle':'/assets/launch-celebration/guardian-idle.webp','ancestor-windup':'/assets/launch-celebration/guardian-windup.webp','ancestor-attack':'/assets/launch-celebration/guardian-attack.webp',male:'/assets/world-map/players/player-male.webp',female:'/assets/world-map/players/player-female.webp'};
 
-const spriteWarmCache=new Map(),spriteWarmPending=new Map();
+const spriteWarmCache={get:url=>globalThis.QAContextualAssets?.getImage(url)};
 function warmSprite(id){
-  const url=SOURCES[id];if(!url||typeof Image!=='function')return Promise.resolve(false);
-  if(spriteWarmCache.has(url))return Promise.resolve(true);
-  if(spriteWarmPending.has(url))return spriteWarmPending.get(url);
-  const job=new Promise(resolve=>{
-    const img=new Image();let done=false;
-    const finish=ok=>{if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;if(ok)spriteWarmCache.set(url,img);resolve(ok);};
-    const timer=setTimeout(()=>finish(false),4000);
-    const decode=()=>Promise.resolve().then(()=>img.decode?.()).then(()=>finish(img.naturalWidth>0),()=>finish(false));
-    img.decoding='async';img.fetchPriority='low';img.onload=decode;img.onerror=()=>finish(false);img.src=url;
-    if(img.complete&&img.naturalWidth)decode();
-  }).finally(()=>spriteWarmPending.delete(url));
-  spriteWarmPending.set(url,job);return job;
+  const url=id==='seals'?SEAL_ATLAS:id==='guardian'?GUARDIAN_ATLAS:SOURCES[id];
+  return url?globalThis.QAContextualAssets?.warmImage(url,{priority:true})||Promise.resolve(false):Promise.resolve(false);
 }
-export async function preloadTacticalSprites({ancestral=false,genders=[]}={}){
-  const ids=[...new Set(['ground','props','monsters',...genders.map(g=>g==='female'?'female':'male'),...(ancestral?['ancestor-idle','ancestor-windup','ancestor-attack']:[])])];
+export async function preloadTacticalSprites({ancestral=false,genders=[],objective}={}){
+  const ids=[...new Set(['ground','props','monsters',...genders.map(g=>g==='female'?'female':'male'),...(objective==='sealing'?['seals']:objective==='defense'?['guardian']:[]),...(ancestral?['ancestor-idle','ancestor-windup','ancestor-attack']:[])])];
   let cursor=0;const result=[];
   await Promise.all(Array.from({length:2},async()=>{while(cursor<ids.length){const id=ids[cursor++];result.push({id,ok:await warmSprite(id)});}}));
   return result;
@@ -545,7 +536,7 @@ export class TacticalRenderer{
   }
   cancelDungeonIntro(){this.cancelDungeonIntroRun?.();}
   resetView(){this.camera=this.state?.demonRealtime?{zoom:Camera.DEMON_ZOOM,fixedZoom:true}:Camera.create();this.focusBeastIndex=0;this.setHoverPreview(null);this.draw();}
-  destroy(){this.destroyed=true;this.cancelDungeonIntro();for(const aura of this.focusAuras.values())aura.remove();this.focusAuras.clear();this.canvas.removeEventListener('click',this.onCanvasClick);this.canvas.removeEventListener('keydown',this.onCanvasKeyDown);this.queue=[];this.scene=null;this.realtimeScenes=[];this.realtimeMotion?.clear();this.meteorCraterScenes=[];this.objectiveCues=[];this.touches.clear();this.ambienceLayer=null;this.ambience=null;this.stageKey=null;this.forestViewport=null;clearTimeout(this.ambientTimer);this.ambientTimer=null;this.clearLongPress();this.canvas.removeEventListener('pointerleave',this.onPointerLeave);this.canvas.removeEventListener('contextmenu',this.onContextMenu);this.resize?.disconnect();if(!this.resize)window.removeEventListener('resize',this.refresh);cancelAnimationFrame(this.frame);cancelAnimationFrame(this.gestureFrame);this.gestureFrame=0;document.removeEventListener('visibilitychange',this.refresh);if(this.reducedMotion.removeEventListener)this.reducedMotion.removeEventListener('change',this.refresh);else this.reducedMotion.removeListener?.(this.refresh);for(const img of Object.values(this.images)){img.onload=null;img.onerror=null;}for(const [name,fn]of [['pointerdown',this.onPointerDown],['pointermove',this.onPointerMove],['pointerup',this.onPointerEnd],['pointercancel',this.onPointerEnd],['lostpointercapture',this.onPointerEnd],['wheel',this.onWheel]])this.canvas.removeEventListener(name,fn);}
+  destroy(){this.destroyed=true;this.cancelDungeonIntro();for(const aura of this.focusAuras.values())aura.remove();this.focusAuras.clear();this.canvas.removeEventListener('click',this.onCanvasClick);this.canvas.removeEventListener('keydown',this.onCanvasKeyDown);this.queue=[];this.scene=null;this.realtimeScenes=[];this.realtimeMotion?.clear();this.meteorCraterScenes=[];this.objectiveCues=[];this.touches.clear();this.ambienceLayer=null;this.ambience=null;this.stageKey=null;this.forestViewport=null;clearTimeout(this.ambientTimer);this.ambientTimer=null;this.clearLongPress();this.canvas.removeEventListener('pointerleave',this.onPointerLeave);this.canvas.removeEventListener('contextmenu',this.onContextMenu);this.resize?.disconnect();if(!this.resize)window.removeEventListener('resize',this.refresh);cancelAnimationFrame(this.frame);cancelAnimationFrame(this.gestureFrame);this.gestureFrame=0;document.removeEventListener('visibilitychange',this.refresh);if(this.reducedMotion.removeEventListener)this.reducedMotion.removeEventListener('change',this.refresh);else this.reducedMotion.removeListener?.(this.refresh);for(const img of Object.values(this.images)){img.onload=null;img.onerror=null;}this.images={};this.state=null;for(const [name,fn]of [['pointerdown',this.onPointerDown],['pointermove',this.onPointerMove],['pointerup',this.onPointerEnd],['pointercancel',this.onPointerEnd],['lostpointercapture',this.onPointerEnd],['wheel',this.onWheel]])this.canvas.removeEventListener(name,fn);}
   sprite(id,sx,sy,sw,sh,x,y,w,h){
     const img=this.images[id];if(!img?.complete||!img.naturalWidth)return false;
     this.ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);return true;
@@ -554,6 +545,7 @@ export class TacticalRenderer{
     // Only sealing battles request this 73 KB atlas; other battle modes keep
     // their current image startup costs unchanged. Failed loads use vector art.
     if(this.images.seals||this.destroyed)return;
+    const cached=!this.assetRoot&&spriteWarmCache.get(SEAL_ATLAS);if(cached){this.images.seals=cached;return;}
     const img=new Image();this.images.seals=img;
     img.decoding='async';
     img.onload=()=>{if(!this.destroyed)this.requestDraw();};
@@ -562,6 +554,7 @@ export class TacticalRenderer{
   }
   ensureGuardianAtlas(){
     if(this.images.guardian||this.destroyed)return;
+    const cached=!this.assetRoot&&spriteWarmCache.get(GUARDIAN_ATLAS);if(cached){this.images.guardian=cached;return;}
     const img=new Image();this.images.guardian=img;img.decoding='async';
     img.onload=()=>{if(!this.destroyed)this.requestDraw();};
     img.onerror=()=>{if(!this.destroyed)this.requestDraw();};

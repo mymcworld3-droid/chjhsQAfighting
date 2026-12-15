@@ -19,13 +19,13 @@
   });
   const WEAPONS=new Set(['sword-wind','sword-flight','sword-sky',
     'body-rock','body-dragon','body-tiger']);
-  const DRAFTS=new Set(["sword-prism","body-bell","sword-weave","body-mirror","sword-time","body-gravity"]);
+  const DRAFTS=new Set(["sword-prism","body-bell","sword-weave","body-mirror","sword-time","body-gravity","bow-cloud","bow-mountain","bow-volley","bow-star","bow-trap","bow-moon","sword-qingyun-founder"]);
   const known=id=>WEAPONS.has(id)||DRAFTS.has(id);
   const unique=urls=>[...new Set(urls.filter(x=>typeof x==='string'&&
     /^\/(?:assets\/|styles\/)/.test(x)))];
   function weaponImages(ids){
     return unique((Array.isArray(ids)?ids:[]).slice(0,3)
-      .filter(known).map(id=>'/assets/weapons/'+id+'-hd.webp'));
+      .filter(known).map(id=>id==='sword-qingyun-founder'?'/assets/launch-celebration/founder-sword.webp':'/assets/weapons/'+id+'-hd.webp'));
   }
   function genders(people){
     const found=new Set();
@@ -63,38 +63,63 @@
     const skills=byBook?.[weaponId]?.skills||[];
     return unique(skills.map(skill=>skillArt(skill)).filter(Boolean));
   }
-  // Independent image requests are bounded; the browser cache and
-  // service worker handle reuse across actual <img>/CSS usage.
-  const seen=new Map(),failedAt=new Map();
-  async function warmImage(src){
-    if(seen.has(src)){if(!failedAt.has(src)||Date.now()-failedAt.get(src)<30000)return seen.get(src);seen.delete(src);failedAt.delete(src);}
-    if(typeof Image!=='function')return false;
-    const job=new Promise(resolve=>{
-      const image=new Image();let finished=false;
+  // Global, not per-call, concurrency. Only static same-origin asset paths.
+  const MAX_ACTIVE=2,MAX_ENTRIES=32,MAX_PIXELS=12000000,MAX_PENDING=48;
+  const ready=new Map(),pending=new Map(),failedAt=new Map(),queue=[];
+  let active=0,pixels=0;
+  function trim(){
+    while(ready.size>MAX_ENTRIES||pixels>MAX_PIXELS){
+      const key=ready.keys().next().value,entry=ready.get(key);
+      pixels-=entry.pixels;ready.delete(key);
+    }
+    while(failedAt.size>64)failedAt.delete(failedAt.keys().next().value);
+  }
+  function getImage(src){
+    const entry=ready.get(src);if(!entry)return null;
+    ready.delete(src);ready.set(src,entry);return entry.image;
+  }
+  function releaseDecoded(){ready.clear();pixels=0;}
+  function pump(){
+    while(active<MAX_ACTIVE&&queue.length){
+      const job=queue.shift();
+      if(![...job.consumers].some(s=>!s?.aborted)){pending.delete(job.src);job.resolve(false);continue;}
+      active++;const image=new Image();let finished=false,decoding=false;
       const done=ok=>{if(finished)return;finished=true;clearTimeout(timeout);
-        image.onload=null;image.onerror=null;if(!ok)failedAt.set(src,Date.now());else failedAt.delete(src);resolve(ok);};
-      const timeout=setTimeout(()=>done(false),4500);
-      image.decoding='async';
-      image.fetchPriority='low';
-      image.onload=()=>done(true);
-      image.onerror=()=>done(false);
-      image.src=src;
-      if(image.complete&&image.naturalWidth>0)done(true);
-    });
-    seen.set(src,job);return job;
+        image.onload=null;image.onerror=null;pending.delete(job.src);active--;
+        if(ok&&!(typeof document!=='undefined'&&document.hidden)){
+          const size=Math.max(1,image.naturalWidth||0)*Math.max(1,image.naturalHeight||image.naturalWidth||0);
+          ready.set(job.src,{image,pixels:size});pixels+=size;failedAt.delete(job.src);
+        }else if(!ok){failedAt.set(job.src,Date.now());if(!image.complete)image.removeAttribute?.('src');}
+        trim();job.resolve(ok);pump();
+      };
+      const timeout=setTimeout(()=>done(!!(image.complete&&image.naturalWidth)),4500);
+      image.decoding='async';image.fetchPriority=job.priority?'high':'low';
+      const decode=()=>{if(decoding||finished)return;decoding=true;Promise.resolve().then(()=>image.decode?.()).then(()=>done(!!image.naturalWidth),()=>done(!!image.naturalWidth));};
+      image.onload=decode;image.onerror=()=>done(false);image.src=job.src;
+      if(image.complete&&image.naturalWidth)decode();
+    }
   }
-  async function warmImages(urls,{signal,max=8}={}){
+  function warmImage(src,{signal,priority=false}={}){
+    if(!unique([src]).length||signal?.aborted||typeof Image!=='function')return Promise.resolve(false);
+    if(getImage(src))return Promise.resolve(true);
+    if(pending.has(src)){const job=pending.get(src);job.consumers.add(signal);if(priority){job.priority=true;const i=queue.indexOf(job);if(i>0)queue.unshift(...queue.splice(i,1));}return job.promise;}
+    if(failedAt.has(src)&&Date.now()-failedAt.get(src)<30000)return Promise.resolve(false);
+    if(pending.size>=MAX_PENDING)return Promise.resolve(false);
+    let resolve;const promise=new Promise(r=>resolve=r);
+    const job={src,promise,resolve,priority,consumers:new Set([signal])};pending.set(src,job);
+    if(priority)queue.unshift(job);else queue.push(job);pump();return promise;
+  }
+  async function warmImages(urls,{signal,max=8,priority=false}={}){
     const selected=unique(Array.isArray(urls)?urls:[]).slice(0,Math.max(0,Math.min(12,max)));
-    let cursor=0;
-    const workers=Array.from({length:Math.min(2,selected.length)},async()=>{
-      const results=[];
-      while(cursor<selected.length&&!signal?.aborted){
-        const src=selected[cursor++];
-        results.push({src,ok:await warmImage(src)});
-      }
-      return results;
-    });
-    return (await Promise.all(workers)).flat();
+    if(signal?.aborted)return [];
+    // Each caller submits at most two jobs at once, with a shared global cap.
+    let cursor=0;const results=[];
+    await Promise.all(Array.from({length:Math.min(2,selected.length)},async()=>{
+      while(cursor<selected.length&&!signal?.aborted){const index=cursor++,src=selected[index];results[index]={src,ok:await warmImage(src,{signal,priority})};}
+    }));
+    return results.filter(Boolean);
   }
-  return Object.freeze({WORLD,weaponImages,trialImages,dungeonImages,manualImages,chosenSkills,warmImages});
+  const diagnostics=()=>({active,pending:pending.size,decoded:ready.size,pixels});
+  if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseDecoded();});
+  return Object.freeze({WORLD,weaponImages,trialImages,dungeonImages,manualImages,chosenSkills,warmImage,warmImages,getImage,releaseDecoded,diagnostics});
 });

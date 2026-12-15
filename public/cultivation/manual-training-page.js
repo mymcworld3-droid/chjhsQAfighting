@@ -11,7 +11,7 @@ import {filterOwnedManuals,renderManualCollectionHeader,renderManualCollectionSu
 import {detectManualCelebration,renderManualCelebration} from './manual-celebration.js';
 import {battleGrowthAlreadyShown} from './tactical-manual-xp-feedback.js';
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
-import {readManualState,publishManualState,invalidateManualState} from './manual-read-cache.js?v=20261215-d1-six-v1';
+import {readManualState,peekManualState,publishManualState,invalidateManualState} from './manual-read-cache.js?v=20261215-d1-six-v1';
 import {reconnectDungeonRoom,leaveDungeonRoom} from './dungeon-room.js';
 
 const Catalog=globalThis.QAManuals;
@@ -373,12 +373,21 @@ function paint(message='',{kind=''}={}){
     if(busy&&!button.hasAttribute('data-manual-close-training'))button.disabled=true;
   });
 }
+let manualArtController=null,manualArtKey='';
+function warmManualArt(state,bookId='',intent=false){
+  if(!state||(!intent&&!visible()))return;
+  const owned=(state.library||[]).filter(x=>x.owned),book=owned.find(x=>x.id===bookId)||owned.find(x=>(state.weaponIds||[]).includes(x.id))||owned[0];
+  const ids=[...new Set([book?.id,...(state.weaponIds||[]),...owned.slice(0,3).map(x=>x.id)])].filter(id=>owned.some(x=>x.id===id));
+  const urls=[...ids.map(id=>globalThis.QAWeaponPresentation?.art(id,{appearance:true})||bookArt(id)),...(book?.skills||[]).map(skill=>skillArt(skill))].filter(Boolean);
+  const key=(getMainUser()?.uid||'')+'|'+urls.join('|');if(manualArtKey===key)return;manualArtKey=key;manualArtController?.abort();manualArtController=new AbortController();
+  void globalThis.QAContextualAssets?.warmImages(urls,{max:8,signal:manualArtController.signal,priority:true});
+}
 async function load({force=false}={}){
   if(busy)return;
   if(visible())window.prefetchXiuxianContext?.('manuals');
   ensure();const uid=getMainUser()?.uid;
   if(!uid){resetWeaponChanges();closeTrainingDialog({restoreFocus:false});clearManualCelebration();current=null;loadedFor='';paint('請先登入後查看武器。');return;}
-  if(!force&&loadedFor===uid&&Date.now()-lastFetch<300000){paint();return;}
+  if(!force&&loadedFor===uid&&Date.now()-lastFetch<300000){warmManualArt(current,featuredBookId);paint();return;}
   const token=++sequence;lastFetch=Date.now();
   try{
     const result=await readManualState({force});
@@ -389,11 +398,7 @@ async function load({force=false}={}){
     if(weaponRequest||weaponChangeQueue.length)return;
     weaponServerState=result;current=result;loadedFor=uid;
     window.setCurrentTacticalManualState?.(result,uid);
-    paint();
-    // Only artwork for owned, currently browsable weapons is warmed;
-    // unowned manuals and unrelated skill icons are never requested here.
-    if(visible())void globalThis.QAContextualAssets?.warmImages(
-      globalThis.QAContextualAssets.manualImages(result),{max:3});
+    warmManualArt(result,featuredBookId);paint();
     if(typeof battleGrowthAlreadyShown!=='function'||!battleGrowthAlreadyShown(uid,reward))showManualCelebration(reward);
   }catch(error){
     if(token!==sequence)return;
@@ -587,10 +592,13 @@ function boot(){
   const trainingPage=document.getElementById('page-training');
   if(trainingPage)new MutationObserver(()=>{
     if(!visible()){
+      manualArtController?.abort();manualArtKey='';
       if(trainingDialogOpen)closeTrainingDialog({restoreFocus:false});
       if(pickerSlot!==null){closeManualPicker({restoreFocus:false});paint();}
     }else fitArmoryHeight();
   }).observe(trainingPage,{attributes:true,attributeFilter:['class','hidden']});
+  const assetIntent=event=>{if(event.target.closest?.('#nav-training,[data-target="page-training"]')){const cached=peekManualState();if(cached)warmManualArt(cached,'',true);}else if(visible()){const id=event.target.closest?.('[data-feature-book]')?.dataset.featureBook;if(id)warmManualArt(current,id);}};
+  document.addEventListener('pointerover',assetIntent,{passive:true});document.addEventListener('focusin',assetIntent);document.addEventListener('touchstart',assetIntent,{passive:true});
   root?.addEventListener('click',event=>{
     if(event.target.closest('[data-manual-close-training]')){closeTrainingDialog();return;}
     const weaponDialog=root?.querySelector('[data-manual-weapon-dialog]');
@@ -647,6 +655,7 @@ function boot(){
     if(button.dataset.featureBook){
       if(current?.library.some(book=>book.owned&&book.id===button.dataset.featureBook)){
         featuredBookId=button.dataset.featureBook;
+        warmManualArt(current,featuredBookId);
         selectedSkillId=null;
         clearManualToast();
         if(!trainingDialogOpen)trainingDialogTrigger=button;
@@ -659,7 +668,7 @@ function boot(){
       const books=filterOwnedManuals(current),at=books.findIndex(b=>b.id===featuredBookId);
       if(at<0||books.length<2)return;
       const next=books[(at+(button.dataset.manualBrowseWeapon==='prev'?-1:1)+books.length)%books.length];
-      featuredBookId=next.id;selectedSkillId=null;
+      featuredBookId=next.id;selectedSkillId=null;warmManualArt(current,featuredBookId);
       paint();return;
     }
     if(button.dataset.manualCollectionFilter){

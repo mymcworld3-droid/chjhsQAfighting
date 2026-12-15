@@ -1,8 +1,11 @@
 import './home-trial-ecology.js';
+import './contextual-asset-preloader.js';
 import {getMainUser} from './data/project-repository.js';
 import {peekTowerPreview,readTowerPreview,preloadTowerPreview} from './tower-preview.js?v=20261215-tower-preload-v1';
 
 const MAX=1000000;
+let artEpoch=0,artController=null,artKey='',styleReady=null;
+const assets=()=>globalThis.QAContextualAssets;
 let panel,host,epoch=0,model=null,selected=1,center=1,trigger=null,scrollTimer,opening=false,owner='',programmaticUntil=0;
 const $=s=>panel?.querySelector(s);
 const isOpen=()=>!!panel&&!panel.hidden;
@@ -14,6 +17,7 @@ function ensure(){
   if(panel)return true;
   host=document.querySelector('#page-gameplay .gameplay-shell');if(!host)return false;
   const style=document.createElement('link');style.id='tower-floor-style';style.rel='stylesheet';style.href='/styles/tower-floor-menu.css?v=20261215-sky-path-v1';document.head.append(style);
+  styleReady=new Promise(resolve=>{let timer;const done=()=>{clearTimeout(timer);resolve();};style.addEventListener('load',done,{once:true});style.addEventListener('error',done,{once:true});timer=setTimeout(done,1200);if(style.sheet)done();});
   panel=document.createElement('section');panel.id='qy-tower-menu';panel.hidden=true;panel.setAttribute('aria-labelledby','qyt-title');
   panel.innerHTML="<div class=\"qyt-world\">\n  <div class=\"qyt-landscape\" aria-hidden=\"true\"><img data-art alt=\"\" src=\"/assets/home-v2/portal-bamboo.webp\" draggable=\"false\"></div>\n  <div class=\"qyt-shade\" aria-hidden=\"true\"></div>\n  <header class=\"qyt-mast\">\n    <div class=\"qyt-brand\"><span class=\"qyt-sect-mark\" aria-hidden=\"true\">道</span><div><p>青雲宗 · 歷練</p><h2 id=\"qyt-title\">問道塔</h2></div></div>\n    <div class=\"qyt-mast-actions\"><span data-best>同步進度中</span><button type=\"button\" class=\"qyt-return\" data-close data-sect-back-source=\"local\" aria-label=\"返回歷練\">‹ 返回</button></div>\n  </header>\n  <div class=\"qyt-stage\">\n    <div class=\"qyt-stage-name\"><span data-kind class=\"qyt-kind\">試煉</span><p class=\"qyt-stage-index\" data-floor>第 1 層</p><h3 data-scene>竹影溪谷</h3><span data-lock class=\"qyt-state\">同步中</span></div>\n    <div class=\"qyt-intel\">\n      <div class=\"qyt-intel-line\"><span class=\"qyt-insignia\" aria-hidden=\"true\"><i class=\"fa-solid fa-crosshairs\"></i></span><div><small>試煉目標</small><strong data-objective>—</strong></div></div>\n      <div class=\"qyt-intel-line\"><span class=\"qyt-insignia\" aria-hidden=\"true\"><i class=\"fa-solid fa-paw\"></i></span><div><small>鎮守靈獸</small><strong data-enemies>—</strong></div></div>\n      <div class=\"qyt-loot\"><small>首次通關獎勵</small><div data-reward-icons class=\"qyt-rewards\"><span><img src=\"/assets/items/gold.webp\" alt=\"\"><small>靈石</small></span><span><img src=\"/assets/items/cultivation.webp\" alt=\"\"><small>修為</small></span><span><img src=\"/assets/books/sword-flight.png\" alt=\"\"><small>武器機會</small></span></div><p data-reward></p></div>\n    </div>\n  </div>\n  <div class=\"qyt-path\">\n    <div class=\"qyt-path-top\"><span class=\"qyt-path-label\">登塔之路 <small>左右滑動選關</small></span><button type=\"button\" data-current class=\"qyt-text-button\"><i class=\"fa-solid fa-location-crosshairs\" aria-hidden=\"true\"></i> 目前進度</button></div>\n    <div class=\"qyt-rail\"><button type=\"button\" class=\"qyt-arrow\" data-prev aria-label=\"上一層\">‹</button><div class=\"qyt-track\" data-track tabindex=\"0\" aria-label=\"滑動選擇樓層\"></div><button type=\"button\" class=\"qyt-arrow\" data-next aria-label=\"下一層\">›</button></div>\n    <div class=\"qyt-foot\"><details class=\"qyt-jump\"><summary>跳至樓層 <span aria-hidden=\"true\">⌄</span></summary><div class=\"qyt-jump-fields\"><input data-jump type=\"number\" min=\"1\" max=\"1000000\" inputmode=\"numeric\" aria-label=\"指定樓層\"><button type=\"button\" data-go>前往</button></div></details><p data-status role=\"status\" aria-live=\"polite\"></p></div>\n    <button type=\"button\" class=\"qyt-enter\" data-enter disabled>同步進度中</button><button type=\"button\" data-refresh class=\"qyt-text-button qyt-refresh\" hidden>重新同步</button>\n  </div>\n</div>";
   host.append(panel);
@@ -77,6 +81,19 @@ function select(f,scroll){
   else $('[data-track]').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(Number(b.dataset.floor)===selected)));
   paint();
 }
+function sceneFor(f){const layout=layoutFor(f);return globalThis.QAHomeTrialEcology?.resolveFromTerrain(layout?.terrain,layout?.title,f,layout?.mode);}
+function warmTowerArt(scene){
+  const url='/'+(scene?.image||'assets/home-v2/portal-bamboo.webp'),small='/'+(scene?.smallImage||'assets/home-v2/portal-bamboo-320.webp');
+  const key=owner+'|'+selected+'|'+url;if(artKey===key)return;artKey=key;
+  artController?.abort();artController=new AbortController();const signal=artController.signal,token=++artEpoch,image=$('[data-art]');
+  const commit=src=>{if(token===artEpoch&&model&&!signal.aborted&&image.getAttribute('src')!==src)image.src=src;};
+  const loader=assets();if(!loader){commit(url);return;}
+  if(loader.getImage(url)||window.QAHomeEntryArt?.has?.(url))commit(url);
+  else if(loader.getImage(small)||window.QAHomeEntryArt?.has?.(small))commit(small);
+  const prepare=async()=>{if(image.getAttribute('src')!==url){if(await loader.warmImage(small,{priority:true,signal}))commit(small);if(await loader.warmImage(url,{priority:true,signal}))commit(url);}
+    if(!signal.aborted){const near=[selected-1,selected+1].filter(n=>n>=1&&n<=limit()).map(n=>sceneFor(n)?.image).filter(Boolean).map(url=>'/'+url);void loader.warmImages(near,{max:2,signal});}};
+  void prepare();
+}
 function paint(){
   const p=model.progress,layout=layoutFor(selected),locked=selected>p.stage,cleared=selected<=p.best,active=model.active;
   const scene=globalThis.QAHomeTrialEcology?.resolveFromTerrain(layout?.terrain,layout?.title,selected,layout?.mode);
@@ -84,8 +101,7 @@ function paint(){
   $('[data-floor]').textContent='第 '+selected+' 層';
   $('[data-scene]').textContent=scene?.name||'試煉場景';
   const kind=layout?.objective?.type||layout?.mode||'elimination';
-  const art='/'+(scene?.image||'assets/home-v2/portal-bamboo.webp');
-  const image=$('[data-art]');if(image.getAttribute('src')!==art)image.src=art;
+  warmTowerArt(scene);
   panel.dataset.kind=kind;panel.dataset.locked=String(locked);
   const kinds={elimination:'靈獸討伐',boss:'首領試煉',defense:'靈陣鎮守',sealing:'秘境封印'};
   $('[data-kind]').textContent=kinds[kind]||'試煉';
@@ -122,7 +138,7 @@ function enter(){
 }
 export function closeTowerMenu(restoreFocus=true){
   if(!isOpen())return;
-  ++epoch;opening=false;model=null;clearTimeout(scrollTimer);
+  ++epoch;opening=false;model=null;clearTimeout(scrollTimer);artController?.abort();artKey='';++artEpoch;
   panel.hidden=true;delete host.dataset.towerActive;entry()?.setAttribute('aria-expanded','false');entry()?.removeAttribute('aria-pressed');
   if(restoreFocus)(trigger?.isConnected?trigger:entry())?.focus?.({preventScroll:true});
 }
@@ -133,6 +149,7 @@ export async function openTowerMenu(){
   if(!page?.classList.contains('active-page'))window.switchToPage?.('page-gameplay');
   if(!page?.classList.contains('active-page'))return;
   if(isOpen())return;
+  await styleReady;if(account!==getMainUser()?.uid||!page.classList.contains('active-page')||isOpen())return;
   trigger=entry()||document.activeElement;owner=account;
   window.dispatchEvent(new CustomEvent('xiuxian:tower-menu-opened'));
   host.dataset.towerActive='true';panel.hidden=false;
@@ -143,3 +160,5 @@ export async function openTowerMenu(){
 }
 // Preload the small static shell and shared snapshot after login, not on every tap.
 window.addEventListener('xiuxian:user-ready',()=>{if(getMainUser()?.uid){ensure();void preloadTowerPreview();}});
+function warmTowerEntry(){const cached=peekTowerPreview();if(!cached?.progress)return;const n=cached.active?.floor||cached.progress.stage;let scene;try{const l=globalThis.QATactical.stageLayout(cached.progress.seed,n,cached.active?.layoutVersion||4);scene=globalThis.QAHomeTrialEcology.resolveFromTerrain(l.terrain,l.title,n,l.mode);}catch(_){}if(scene)void assets()?.warmImages(['/'+scene.smallImage,'/'+scene.image],{max:2,priority:true});}
+window.addEventListener('xiuxian:page-switched',e=>{if(e.detail?.pageId==='page-gameplay'){window.prefetchXiuxianContext?.('tower');warmTowerEntry();}});
