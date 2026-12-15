@@ -14,6 +14,9 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   // Only the server commits balances. Optimistic task receipts must never be
   // written into the legacy player document (which is also saved by gameplay).
   let serverSnapshot = null, confirmedRevision=-1, accountEpoch=0, previousGuidance=null;
+  let lastQuestReadAt=0,lastBattleReceipt='',lastQuestInput='';
+  const QUEST_READ_COOLDOWN=10000;
+  const questBattleOpen=()=>document.body?.classList.contains('tactical-open');
   let guidanceLedger=null;
   const reminderOutbox=new Map(),reminderSending=new Set(),presenting=new Map();
   function outboxKey(uid){return 'qingyun:realm-reminder-outbox:v1:'+uid;}
@@ -392,14 +395,14 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
   }
   function reconcileAccount() {
     const uid = getMainUser()?.uid || '';
-    if (uid !== account) { account = uid; focusPathTask=null; accountEpoch+=1; confirmedRevision=-1; previousGuidance=null; snapshot = null; serverSnapshot = null; pendingClaims.clear(); selectedStage=null; previousActiveStage=null; loadError = ''; dirty = true; status(''); render(); }
+    if (uid !== account) { account = uid; lastQuestReadAt=0;lastBattleReceipt='';lastQuestInput='';focusPathTask=null; accountEpoch+=1; confirmedRevision=-1; previousGuidance=null; snapshot = null; serverSnapshot = null; pendingClaims.clear(); selectedStage=null; previousActiveStage=null; loadError = ''; dirty = true; status(''); render(); }
     return uid;
   }
   async function refresh(force = false) {
     const uid = reconcileAccount();
     if (!uid || busy || (!force && !dirty)) return;
     const startedRevision = revision, startedEpoch=accountEpoch;
-    busy = true; dirty = false;
+    busy = true; dirty = false;lastQuestReadAt=Date.now();
     try {
       const result = await request('/api/quests');
       if (getMainUser()?.uid !== uid || accountEpoch!==startedEpoch || revision!==startedRevision) return;
@@ -420,11 +423,33 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       if (revision !== startedRevision || accountEpoch!==startedEpoch || getMainUser()?.uid !== uid) invalidate();
     }
   }
-  function invalidate() {
-    revision += 1; dirty = true;
-    reconcileAccount(); syncQuestIndicator();
+  function invalidate({urgent=false}={}) {
+    reconcileAccount();
+    if(!account)return;
+    // Keep at most one dirty revision while idle. During an in-flight read
+    // advance once to prevent a pre-mutation snapshot from becoming fresh.
+    if(!dirty)revision += 1;
+    dirty = true;syncQuestIndicator();
+    if(document.hidden||(!urgent&&questBattleOpen()))return;
+    if(timer&&!urgent)return;
     clearTimeout(timer);
-    timer = setTimeout(() => { void refresh(); }, 350);
+    const delay=urgent||!serverSnapshot?350:Math.max(350,QUEST_READ_COOLDOWN-(Date.now()-lastQuestReadAt));
+    timer=setTimeout(()=>{timer=null;if(!document.hidden&&(urgent||!questBattleOpen())&&(visible()||!serverSnapshot))void refresh();},delay);
+  }
+  function confirmedBattle(event){
+    const d=event.detail||{};if(d.uid!==getMainUser()?.uid||d.status!=='finished')return;
+    const key=String(d.roomId||'')+':'+String(d.revision??'');
+    if(key===lastBattleReceipt)return;
+    lastBattleReceipt=key;invalidate({urgent:true});
+  }
+  function confirmedPlayerChange(e){
+    if(applyingReward||e.detail?.source==='quest-reward')return;
+    const player=window.getCurrentUserData?.();
+    const next=JSON.stringify([getMainUser()?.uid,player?.questProgress,player?.stats?.totalScore,player?.stats?.realmDungeonGateV1,player?.tacticalTrialV1]);
+    if(next===lastQuestInput)return;
+    lastQuestInput=next;
+    if(e.detail?.source==='tactical'&&questBattleOpen()){if(!dirty)revision++;dirty=true;return;}
+    invalidate();
   }
   function claim(q, kind) {
     const uid = reconcileAccount();
@@ -572,7 +597,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       if (!pathMode && !dialog.open) dialog.showModal();
       updateExpanded();
       panel.querySelector('.quest-scroll').scrollTop = 0;
-      status(''); reconcileAccount(); render(); void refresh(true);
+      status(''); reconcileAccount(); render(); void refresh();
     }
     entry.addEventListener('click', () => openView('tasks'));
     window.openCultivationPathQuests = taskId => openView('path',taskId);
@@ -628,10 +653,13 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     render();
   }
   mount();
-  ['xiuxian:user-data-ready', 'xiuxian:user-ready', 'xiuxian:quest-progress-updated', 'xiuxian:enlightenment-updated', 'xiuxian:story-chapter-completed', 'xiuxian:tactical-trial-updated', 'xiuxian:manual-growth-updated', 'xiuxian:manual-battle-settled', 'xiuxian:manual-loot'].forEach(name => window.addEventListener(name, invalidate));
+  for(const name of ['xiuxian:user-data-ready','xiuxian:user-ready'])window.addEventListener(name,()=>{reconcileAccount();if(!serverSnapshot){if(!busy)invalidate({urgent:true});}else confirmedPlayerChange({});});
+  ['xiuxian:quest-progress-updated','xiuxian:enlightenment-updated','xiuxian:story-chapter-completed','xiuxian:manual-growth-updated','xiuxian:manual-battle-settled','xiuxian:manual-loot'].forEach(name=>window.addEventListener(name,()=>invalidate()));
+  window.addEventListener('xiuxian:tactical-trial-updated',confirmedBattle);
+  window.addEventListener('xiuxian:quest-battle-closed',()=>{if(dirty)invalidate({urgent:true});});
   window.addEventListener('material-system-updated', e => { if (!e.detail?.questReward) invalidate(); });
-  window.addEventListener('xiuxian:stats-updated', e => { if (!applyingReward && e.detail?.source !== 'quest-reward') invalidate(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) invalidate(); });
+  window.addEventListener('xiuxian:stats-updated',confirmedPlayerChange);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden&&(dirty||!serverSnapshot||Date.now()-lastQuestReadAt>=300000)) invalidate(); });
   // Only invalidate at a date change, without periodic API polling.
   setInterval(() => { if (snapshot && (snapshot.date !== window.XianxiaQuestRules.dateKey() ||
       snapshot.weeklyKey !== window.XianxiaQuestRules.weekKey())) invalidate(); }, 60000);

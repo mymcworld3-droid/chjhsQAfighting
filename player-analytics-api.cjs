@@ -334,15 +334,17 @@ function buildReport({ visitors, players, days, events, now, range, truncated, s
 }
 async function report(db, now, range) {
   const today = dayOf(now), first = plusDays(today, -range), recent = plusDays(today, -6);
-  const [v, p, d, e, s, u, allPlayers] = await Promise.all([
+  const [v, d, e, s, u, allPlayers] = await Promise.all([
     db.collection('playerAnalyticsVisitors').where('firstDay', '>=', first).limit(LIMIT).get(),
-    db.collection('playerAnalyticsPlayers').where('firstDay', '>=', plusDays(first, -30)).limit(LIMIT).get(),
     db.collection('playerAnalyticsDaily').where('day', '>=', plusDays(today,-29)).limit(LIMIT).get(),
     db.collection('playerAnalyticsEvents').orderBy('at', 'desc').limit(25).get(),
     db.collection('playerAnalyticsEvents').where('day','>=',plusDays(today,1-range)).limit(LIMIT).get(),
     db.collection('users').limit(LIMIT).get(),
     db.collection('playerAnalyticsPlayers').limit(LIMIT).get()
   ]);
+  // Reuse the complete capped player collection only when it is not truncated.
+  // If capped, retain the original date-filtered query to preserve cohort coverage.
+  const p=allPlayers.size>=LIMIT?await db.collection('playerAnalyticsPlayers').where('firstDay','>=',plusDays(first,-30)).limit(LIMIT).get():{docs:allPlayers.docs.filter(x=>String(x.data().firstDay||'')>=plusDays(first,-30)),size:allPlayers.docs.filter(x=>String(x.data().firstDay||'')>=plusDays(first,-30)).length};
   const result=buildReport({
     visitors: v.docs.map(s => s.data()),
     players: p.docs.map(s => s.data()),
@@ -405,7 +407,7 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     return uid;
   }
   // Same aggregate projection for all verified administrators; short cache limits repeated scans.
-  const insightsCache=new WeakMap();
+  const insightsCache=new WeakMap(),overviewCache=new WeakMap();
   app.post('/api/admin/player-analytics/insights',route(async(req,res,a)=>{
     await requireAdmin(req,a);const range=req.body?.range;if(![7,30].includes(range))throw httpError(400,'日期範圍無效');
     const now=Date.now(),today=dayOf(new Date(now)),from=plusDays(today,-range*2),db=a.db,cap=2000;
@@ -484,7 +486,13 @@ function registerPlayerAnalytics(app, { resolve = role => adminProject(role), lo
     if (admin.data()?.isAdmin !== true) throw httpError(403, '沒有管理員權限。');
     const range = Number(req.body?.range);
     if (![7, 30].includes(range)) throw httpError(400, '日期範圍只允許 7 或 30 日。');
-    res.json(await report(a.db, new Date(), range));
+    const now=new Date(),key=range+':'+dayOf(now);let cache=overviewCache.get(a.db);
+    if(!cache){cache=new Map();overviewCache.set(a.db,cache);}
+    for(const [k,v] of cache)if(now.getTime()-v.at>=30000)cache.delete(k);
+    let entry=cache.get(key);
+    if(!entry){const pending=report(a.db,now,range);entry={at:now.getTime(),pending};cache.set(key,entry);}
+    try{const result=await entry.pending;res.json({...result,asOf:new Date(entry.at).toISOString()});}
+    catch(err){if(cache.get(key)===entry)cache.delete(key);throw err;}
   }));
 }
 module.exports = registerPlayerAnalytics;

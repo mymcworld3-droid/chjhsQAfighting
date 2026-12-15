@@ -74,10 +74,12 @@ function createService({db,now=Date.now,random=Math.random,dailySets=getDailySet
       stars:c.stars,milestones,claimable:milestones.some(x=>x.claimable),
       rankings:c.result?Rules.rankMeditators(c.rows):[],session:c.result?null:publicSession(c.session)};
   }
-  async function status(uid) {
+  async function status(uid,body={}) {
     const date=dateNow();
     const result=await db.runTransaction(async tx=>{
-      const c=await context(tx,uid,date);sameDay(date);
+      const personal=body.personal===true;
+      const c=personal?await own(tx,uid,date):await context(tx,uid,date);sameDay(date);
+      if(personal){c.rows=[];c.stars=Math.min(15,Math.max(count(c.result?.bestStars),count(c.result?.stars)));return {...view(c,uid,date),personalOnly:true};}
       if(c.result && (!c.resultExists || count(c.result.bestStars)<c.stars))tx.set(c.refs.result,{...c.result,bestStars:c.stars});
       return view(c,uid,date);
     });

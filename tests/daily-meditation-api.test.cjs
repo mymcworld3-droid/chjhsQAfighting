@@ -186,3 +186,12 @@ test('meditation settlement banks cultivation at an unpromoted realm boundary',a
  assert.ok(result.economy.realmGate.reserve>=2);assert.equal(result.economy.realmGate.highestScore,20);
  assert.deepEqual(result.economy.realmGate,f.user().stats.realmDungeonGateV1);
 });
+
+test('personal status excludes friends and does not persist an unverified coop milestone',async()=>{
+ const f=fixture();friend(f,'u2',5);friend(f,'u3',5);await complete(f,2);
+ const before=structuredClone(f.db.docs.get(RESULTS+'/'+dayId('u1',date)));
+ const personal=await f.service.status('u1',{personal:true});
+ assert.equal(personal.personalOnly,true);assert.equal(personal.personalStars,2);assert.deepEqual(personal.rankings,[]);
+ assert.deepEqual(f.db.docs.get(RESULTS+'/'+dayId('u1',date)),before);
+ const shared=await f.service.status('u1');assert.equal(shared.rankings.length,3);assert.equal(shared.stars,12);
+});

@@ -79,6 +79,7 @@ function snapshot(s,uid){
   const out=disarm(copy(s));delete out.analyticsCombat;delete out.pending;delete out.reviews;delete out.receipts;delete out.answerStamina;delete out.questionRefunds;
   // Only the requesting player's manual progress and loot are public.
   delete out.manualApplied;delete out.manualAppliedExp;delete out.manualClearEligible;
+  if(out.manualProgress){out.manualProgress=out.manualProgress[uid]||{};}
   if(out.manualExp)out.manualExp=out.manualExp[uid]?{[uid]:out.manualExp[uid]}:{};
   if(out.manualClearExp)out.manualClearExp=out.manualClearExp[uid]?{[uid]:out.manualClearExp[uid]}:{};
   if(out.manualKills)out.manualKills=out.manualKills[uid]?{[uid]:out.manualKills[uid]}:{};
@@ -298,14 +299,19 @@ function applyManualKills(s,uid,raw){
   applyLedger('manualExp','manualAppliedExp',1);
   return {state:next,changed};
 }
+function captureManualProgress(s,uid,before,after){
+  const old=Manuals.normalize(before).books;
+  const changed=Object.fromEntries(Object.entries(after.books||{}).filter(([id,b])=>JSON.stringify(old[id])!==JSON.stringify(b)));
+  if(Object.keys(changed).length){s.manualProgress||={};s.manualProgress[uid]={...(s.manualProgress[uid]||{}),...changed};}
+}
 async function saveManualKills(tx,db,s,uid){
   if(s.launchDungeon||!s.manualKills?.[uid]&&!s.manualExp?.[uid])return;
   const ref=db.collection(MANUALS).doc(uid);
-  const applied=applyManualKills(s,uid,exists(await tx.get(ref)));
+  const before=exists(await tx.get(ref));const applied=applyManualKills(s,uid,before);
   if(applied.changed){
     const credit=await require('./launch-celebration-store.cjs').prepareMilestones(tx,db,uid,s.updatedAtMs,{manual:applied.state});
     credit({});
-    tx.set(ref,applied.state);refreshWeaponGrowth(s,uid,applied.state);}
+    captureManualProgress(s,uid,before,applied.state);tx.set(ref,applied.state);refreshWeaponGrowth(s,uid,applied.state);}
 }
 const rollManualDrop=require('./manual-reward-rules.cjs').roll;
 function manualResponse(record,user,gold=Rules.num(user.stats?.gold)){
@@ -634,7 +640,7 @@ async function settle(tx,db,s,userOverrides={},celebration=true){
       s.weaponDungeonResult={cleared:false,difficulty:s.weaponDungeon.difficulty,unlocked:progress.unlocked,newlyUnlocked:null,tickets:dungeon.tickets,drop:null};
     }
     celebrationCredits[i]?.({manual:manuals,pointer:gatePointer});
-    if(manualChanged)tx.set(manualRef,manuals);
+    if(manualChanged){captureManualProgress(s,a.uid,exists(manualRecords[i]),manuals);tx.set(manualRef,manuals);}
     if(reward)patch['stats.gold']=Rules.num(u.stats?.gold)+reward.gold;
     if(reward||weaponCleared)Object.assign(patch,RealmGate.patch(u.stats,Rules.num(u.stats?.totalScore)+(reward?.cultivation||0),gatePointer,exists(questRecords[i])||{}));
     if(reward&&s.mode==='pvp'){
@@ -788,7 +794,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       changed=refreshWeaponGrowth(prior,uid,exists(manualSnap))||changed;
       changed=ensureIntroductions(prior,uid,pointer)||changed;
       if(changed)tx.set(db.collection(ROOMS).doc(prior.id),prior);
-      const result=snapshot(prior,uid);if(isTower)result.towerProgress=campaign;return result;
+      const result=snapshot(prior,uid);if(isTower)result.towerProgress=campaign;if(mode==='pve'&&!needsAdminReleaseGift(user,exists(manualSnap)))result.manualState=manualResponse(exists(manualSnap),user);return result;
     }
     const candidate=wanted||candidates.find(s=>!s.actors.some(a=>a.uid===uid)&&(!prior||s.id<prior.id))?.id;
     const target=candidate?exists(await tx.get(db.collection(ROOMS).doc(candidate))):null;
@@ -828,7 +834,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
         weaponDungeonStarts:[...(pointer.weaponDungeonStarts||[]),{requestId:startRequest,roomId:s.id,dungeonId:dungeonChoice.id,difficulty:dungeonChoice.difficulty}].slice(-32)}:{})});
     const preferences={['tacticalPreferences.'+a.core]:a.branch,...(mode==='pve'&&!weapon?{tacticalTrialV1:campaign}:{})};
     if(weapon){const E=require('./economy-analytics.cjs');E.writeRefill(tx,db,uid,pointer.weaponDungeonV1,dungeonProgress,now);}
-    tx.update(userRef,preferences);const result=snapshot(s,uid);if(isTower)result.towerProgress=campaign;return result;
+    tx.update(userRef,preferences);const result=snapshot(s,uid);if(isTower)result.towerProgress=campaign;if(mode==='pve'&&!needsAdminReleaseGift(user,exists(manualSnap)))result.manualState=manualResponse(exists(manualSnap),user);return result;
   });
 }
 async function state(db,uid,now=Date.now(),mode=''){

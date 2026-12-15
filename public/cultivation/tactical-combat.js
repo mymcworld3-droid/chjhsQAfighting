@@ -1,3 +1,4 @@
+import {readManualState,peekManualState,publishManualState,invalidateManualState} from './manual-read-cache.js?v=20261215-d1-six-v1';
 import {openTowerMenu} from './tower-floor-menu.js?v=20261215-tower-preload-v1';
 import {acceptTowerBattle,invalidateTowerPreview} from './tower-preview.js?v=20261215-tower-preload-v1';
 import {recordQualityAnswer} from './learning-quality-survey.mjs';
@@ -387,11 +388,11 @@ function showLiveManualXp(delta){
   },2150);
 }
 // The confirmed account snapshot is presentation-only, not a combat loadout.
-async function confirmLiveManualXp(delta){
+async function confirmLiveManualXp(delta,confirmed=null){
   const room=state?.id,account=uid,e=epoch,request=++manualXpRequest;
   if(!room||state?.status!=='active'||!$('[data-manual-xp-toast]'))return;
   try{
-    const result=(await api('/api/tactical/manuals')).state;
+    const result=confirmed||await readManualState({force:true});
     if(request!==manualXpRequest||!valid(e,account)||state?.id!==room||state.status!=='active'||!Array.isArray(result?.library))return;
     const toast=$('[data-manual-xp-toast]');
     if(!toast)return;
@@ -459,7 +460,7 @@ async function refreshBattleLoadouts(){
     loadoutFetchingFor===account+':'+room)return;
   const key=account+':'+room;loadoutFetchingFor=key;
   try{
-    const result=(await api('/api/tactical/manuals')).state;
+    const result=state.manualState||await readManualState();
     if(!valid(e,account)||state?.id!==room)return;
     battleLoadouts=result;loadoutFetchedFor=account;
     if(!manualGrowthState)manualGrowthState=result;
@@ -678,9 +679,9 @@ function ensure(){
     else if(b.hasAttribute('data-retry-entry'))void open(battleChannel,{...weaponDungeonSelection,trialFloor:selectedTowerFloor,reuseStartRequest:true});
     else if(b.hasAttribute('data-next-stage')){if(battleChannel==='pve'&&state?.status==='finished'&&state.winner==='player'&&newbieGuideActive()){close();window.refreshFirstAnswerGuide?.();}else if(battleChannel==='pve'){const floor=state?.trial?.stage||selectedTowerFloor||1;void open('pve',{trialFloor:state?.winner==='player'?Math.min(1000000,floor+1):floor});}else void open(battleChannel,weaponDungeonSelection||{});}
     else if(b.hasAttribute('data-manual-training')){
-      const account=uid;
+      const account=uid,confirmed=!!(state?.manualProgress&&manualGrowthState);
       close();window.switchToPage?.('page-training');
-      window.dispatchEvent(new CustomEvent('xiuxian:manual-battle-settled',{detail:{uid:account}}));
+      window.dispatchEvent(new CustomEvent('xiuxian:manual-battle-settled',{detail:{uid:account,confirmed}}));
     }
     else if(b.hasAttribute('data-manual-recap-retry')){manualRecapCache=null;void refreshManualRecap({force:true});}
     else if(b.hasAttribute('data-sparring-rematch')){if(isSparring()&&state?.status==='finished'){close();window.dispatchEvent(new CustomEvent('xiuxian:sparring-return-lobby',{detail:{keepRoom:true}}));}}
@@ -1678,7 +1679,7 @@ async function refreshManualRecap({force=false}={}){
   const e=epoch,roomId=room.id;
   manualRecapLoadingKey=key;
   try{
-    const result=await api('/api/tactical/manuals');
+    const result={state:!force&&room.manualProgress&&manualGrowthState?projectManualProgress(room,manualGrowthState):await readManualState({force:true})};
     if(!valid(e,account)||state?.id!==roomId||state.status!=='finished')return;
     if(!Array.isArray(result.state?.library))throw Error('功法資料尚未就緒');
     manualRecapCache={key,state:result.state};
@@ -1840,6 +1841,16 @@ function markFreshReward(next){
     manualGrowthFreshKey=manualRecapKey(next,uid);
   }
 }
+function projectManualProgress(room,base){
+  if(!base?.books||!room?.manualProgress)return base;
+  const books={...base.books};
+  for(const [id,value] of Object.entries(room.manualProgress))if(Manuals.BY_BOOK[id]&&value&&Number.isFinite(value.exp)){
+    const previous=books[id];if(!previous||value.exp>=previous.exp)books[id]={...value};
+  }
+  const stats=localUser()?.stats||{};
+  const projected=Manuals.publicState({...base,books},stats.totalScore??base.realmScore,stats);
+  return {...base,...projected,library:Manuals.sortedOwnedWeapons(projected.library,projected.weaponIds)};
+}
 function accept(next,serial){
   if(serial<appliedOp)return;appliedOp=serial;
   if(next&&state?.id===next.id&&next.revision<state.revision)return;
@@ -1867,12 +1878,16 @@ function accept(next,serial){
   if(bossTransition)bossTransitionPending={roomId:next.id,...bossTransition};
   markFreshReward(next);
   state=next;if(!keepSelection)selection=null;
+  const base=next?.manualState||manualGrowthState||peekManualState();
+  const confirmed=next?.manualState||((next?.manualProgress&&base)?projectManualProgress(next,base):null);
+  if(next?.manualState){manualGrowthState=next.manualState;publishManualState(uid,next.manualState);}
+  if(confirmed&&next?.manualProgress&&!next?.manualState)publishManualState(uid,confirmed);
   // Only a server-settled first-stage victory can release the final tutorial.
   // Replaying a finished room also restores this step after a page refresh.
   if(next?.mode==='pve'&&next.trial?.stage===1&&next.status==='finished'&&next.winner==='player')
     tutorialEvent('stage-cleared',{won:true});
   // EXP sound and animated cue are emitted after paint, never from a guessed kill.
-  if(next?.manualDrops?.[uid])window.dispatchEvent(new CustomEvent('xiuxian:manual-loot'));
+  if(next?.manualDrops?.[uid])window.dispatchEvent(new CustomEvent('xiuxian:manual-loot',{detail:{uid,confirmed:!!confirmed}}));
   // Kick off real match-scoped question requests immediately on an eligible
   // battle state, even while the player is reading an encounter introduction.
   // This happens before they can press the charging wheel.
@@ -1880,12 +1895,13 @@ function accept(next,serial){
   if(next?.mode==='pve'&&!next.weaponDungeon&&next.trial){
     // Send only the authoritative habitat metadata, not actor/quiz state.
     window.dispatchEvent(new CustomEvent('xiuxian:tactical-trial-updated',{
-      detail:{uid,trial:next.trial,terrain:next.terrain,map:next.map}
+      detail:{uid,trial:next.trial,terrain:next.terrain,map:next.map,status:next.status,roomId:next.id,revision:next.revision}
     }));
   }
   if(next?.mode==='pvp'&&modalOpen&&$('[data-choice]')&&oldQuestion&&!next?.question){hideModal();pairQuestions=[];pairChoices=[];notice('本輪答題已結束，請查看戰場。');}
   paint({preserveModal:modalOpen});
-  if(expDelta){showLiveManualXp(expDelta);if(next?.status==='active')void confirmLiveManualXp(expDelta);}
+  if(expDelta){showLiveManualXp(expDelta);if(next?.status==='active')void confirmLiveManualXp(expDelta,confirmed);}
+  if(confirmed&&!expDelta&&next?.status==='active')manualGrowthState=confirmed;
 }
 function applyProgress(next){
   if(isLaunchPractice()||!next?.progress||getMainUser()?.uid!==uid)return;const local=localUser();local.stats||={};
@@ -2774,6 +2790,7 @@ function close(){
   if(isLaunchDungeon()){state=null;window.dispatchEvent(new CustomEvent('xiuxian:launch-dungeon-closed'));}
   else if(battleChannel==='weapon-dungeon')window.dispatchEvent(new CustomEvent('xiuxian:weapon-dungeon-closed'));
   else if(battleChannel==='pve')window.dispatchEvent(new CustomEvent('xiuxian:tower-battle-closed'));
+  window.dispatchEvent(new CustomEvent('xiuxian:quest-battle-closed'));
 }
 window.openTacticalCombat=open;
 window.preloadTacticalBattle=preloadTacticalBattle;

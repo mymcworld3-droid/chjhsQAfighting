@@ -217,3 +217,10 @@ bb8bf0e 的教育專項、全站回歸、武器副本、仙道引導通過；[�
 - learning-history 封存投影升至 projectionVersion=2，helpers 陣列與原 rows 共享每日1份候選文件；原始 sourceCount=rows+helpers+rejected；同 fingerprint 同 projection 版本重跑無寫入。舊快照讀取相容（無 helper 代表未知）；近期權威來源優先，過期快照仍須重新查品質、owner/deletion fence、registry 版本核對。刪除流程沿用 playerAnalyticsEvents 與 learningEvidence 已有 owner fence，無新集合、無新正式 migration、無改 TTL、deletionAuthorized=false。未完成正式長期保留授權、還原演練與跨庫完整性，禁止正式封存或清除。
 - H.profile followup:true 利用同一次讀取與品質核對，無重複資料庫查詢或分析寫入。隔離測試 scripts/baseline-learning-followup.cjs 使用120筆合成工程 fixture，對照同資料 mastery-only 與 mastery+followup。[48742592691](https://github.com/mymcworld3-droid/chjhsQAfighting/actions/runs/48742592691) 的所有成本 runner 成功：兩組均14 SQL/0 SQLite變更列，原 phase1–5 workload 亦成功。此數字非正式學生資料、非 Cloudflare 計費，實際助手標記有必要的交易寫入，不能說全站新增功能零成本。
 - 同一 CI 191/192 通過；助手交易測試缺 E.ref export，730338d 修正共用 canonical ref，並新增 normal/opt-in 前端測試及納入既有教育CI。新 CI 尚須核實；不得稱全站完成。正式助教收集及研究報表仍未開啟，現階段未刪除正式資料、未改獎勵/遊戲平衡、未合併 main、未部署 Render。下一階段須先確認最新全部 CI，再建研究授權、研究群組與正式測驗，避免將觀察性資料視為因果證據。
+
+### 2026-12-15 六項 D1 候選第一批
+- 任務登入讀取、10 秒一般事件合併、戰鬥中延遲非必要重讀；結算優先同步，領取/晉升仍權威交易。尚未全面將 quest API projection 附加到每一種操作。
+- 武器唯讀 cache 共用、5 分鐘 TTL、開始/續戰沿用原交易已讀取的武器資料；戰鬥交易保留本玩家已確認變動的武器紀錄，快取與經驗顯示優先利用回應，舊版本缺資料時回退查詢。
+- 閉關登入僅讀個人狀態，進入畫面才查好友共修，取消閉關頁外定時好友掃描；個人及共修領獎維持原交易。
+- 公開設定目錄監聽使用本程序 commit 即時通知及最長60秒健康回查，私有及即時戰鬥監聽維持原頻率。跨分頁 leader 尚未實作，須先驗證多寫者/瀏覽器相容。
+- 管理 overview 短期共用合併及消除未截斷時重複玩家集合讀取，保留管理員 fresh 權限驗證；永久按日聚合/刪除一致性需獨立驗收，不啟用正式新集合。正式 D1 成本尚無實測。

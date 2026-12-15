@@ -332,7 +332,9 @@ class D1Store {
         finally{
           watcher.running=false;
           if(!watcher.stopped){
-            const delay=pollDelay(this.singleWriter&&!watcher.failures?Math.max(60000,this.pollMs):this.pollMs,watcher.failures,watcher.dirty);
+            const slowDisplay=this.role==='A'&&!(ref instanceof Query)&&['gameConfig/artifactCatalogV1','gameConfig/materialCatalogV1'].includes(ref.path);
+            const interval=!watcher.failures&&(this.singleWriter||slowDisplay)?Math.max(60000,this.pollMs):this.pollMs;
+            const delay=pollDelay(interval,watcher.failures,watcher.dirty);
             watcher.timer=setTimeout(tick,delay);watcher.timer.unref?.();
           }
         }

@@ -13,7 +13,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
   const uid = () => getMainUser()?.uid || '';
   const userData = () => window.getCurrentUserData?.();
   const today = () => Rules.meditationDateKey();
-  const STATUS_CACHE_MS=60000;
+  const STATUS_CACHE_MS=300000;
   const QUESTION_TOTAL=Rules.MEDITATION_QUESTION_COUNT || 5;
   let questionLoading=false, questionWork=null, pendingAnswer=null;
   let account='', state=null, session=null, busy=false, generation=0, statusSequence=0, clock=null, lastStatusAt=0, statusRequest=null;
@@ -87,14 +87,16 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     el.disabled=false;el.style.opacity='1';
     const label=node('xiuxian-meditation-streak');if(label)label.textContent='連續閉關 '+current.streak+' 日 · 累計 '+current.totalDays+' 日';
   }
-  async function refresh({render=false,force=false}={}) {
+  async function refresh({render=false,force=false,personal=!node('daily-meditation-overlay')}={}) {
     const id=reconcile();if(!id)return;
-    if(!force&&state?.date===today()&&Date.now()-lastStatusAt<STATUS_CACHE_MS)return;
+    if(!force&&state?.date===today()&&(!state.personalOnly||personal)&&Date.now()-lastStatusAt<STATUS_CACHE_MS){if(render&&node('daily-meditation-overlay')){session=state.session;if(session&&!state.completed){renderQuestion();if(!session.question)await prepareCurrentQuestion();}else renderDashboard();}return;}
     // Startup and foreground events can arrive together. Reuse one request;
     // mutations advance statusSequence so older replies cannot undo a claim.
     let pending=statusRequest;
+    if(pending?.personal&&!personal){try{await pending.promise;}catch(_){}if(uid()!==id)return;pending=statusRequest;
+      if(pending?.personal)pending=null;}
     if(!pending||pending.uid!==id||pending.sequence!==statusSequence){
-      pending={uid:id,sequence:++statusSequence,promise:request('status')};
+      pending={uid:id,personal,sequence:++statusSequence,promise:request('status',{personal})};
       statusRequest=pending;
     }
     let result;
@@ -229,7 +231,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     ensureOverlay();
     if(busy){if(session)renderQuestion();else if(!node('dm-content')?.innerHTML)setContent('<p class="dm-note">正在同步閉關紀錄…</p>');return;}
     pauseClock();setContent('<p class="dm-note">正在同步今日共修與閉關紀錄…</p>');
-    await task(()=>refresh({render:true,force:true}));
+    await task(()=>refresh({render:true,personal:false}));
   }
   function typeset(callback) {
     const el=node('dm-content');
@@ -347,7 +349,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     if(busy||session?.date===today()&&!state?.completed)return;
     const opened=!!node('daily-meditation-overlay');
     if(opened||state?.date!==today())void refresh({render:opened&&state?.date!==today(),force:state?.date!==today()}).catch(()=>{});
-    else poll();
+    else if(state?.date!==today())poll();
   }
   document.addEventListener('visibilitychange',foreground);window.addEventListener('offline',pauseClock);window.addEventListener('online',foreground);window.addEventListener('pagehide',pauseClock);
   window.addEventListener('pageshow',foreground);
@@ -357,10 +359,10 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
     if(session?.date===today()&&!state?.completed)return;
     const opened=!!node('daily-meditation-overlay');
     if(state?.date!==today()){pauseClock();void refresh({render:opened,force:true}).catch(()=>{});return;}
-    const waiting=panelState().done&&userData()?.friends?.length>0&&(!state||state.date!==today()||state.stars<15);
+    const waiting=false; // No hidden friend-list scans; the full view refreshes on demand.
     // The badge is already on before personal completion. Stop background
     // friend reads once all fifteen stars have arrived.
-    if(opened||waiting&&Date.now()-lastStatusAt>=300000)void refresh().catch(()=>{});
+    if(opened)void refresh({personal:false}).catch(()=>{});
   }
   setInterval(poll,60000);
   reconcile();syncPanel();

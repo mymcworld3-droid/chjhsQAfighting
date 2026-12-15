@@ -11,6 +11,7 @@ import {filterOwnedManuals,renderManualCollectionHeader,renderManualCollectionSu
 import {detectManualCelebration,renderManualCelebration} from './manual-celebration.js';
 import {battleGrowthAlreadyShown} from './tactical-manual-xp-feedback.js';
 import {authenticatedMainFetch,getMainUser} from './data/project-repository.js';
+import {readManualState,publishManualState,invalidateManualState} from './manual-read-cache.js?v=20261215-d1-six-v1';
 import {reconnectDungeonRoom,leaveDungeonRoom} from './dungeon-room.js';
 
 const Catalog=globalThis.QAManuals;
@@ -377,11 +378,11 @@ async function load({force=false}={}){
   if(visible())window.prefetchXiuxianContext?.('manuals');
   ensure();const uid=getMainUser()?.uid;
   if(!uid){resetWeaponChanges();closeTrainingDialog({restoreFocus:false});clearManualCelebration();current=null;loadedFor='';paint('請先登入後查看武器。');return;}
-  if(!force&&loadedFor===uid&&Date.now()-lastFetch<15000){paint();return;}
+  if(!force&&loadedFor===uid&&Date.now()-lastFetch<300000){paint();return;}
   const token=++sequence;lastFetch=Date.now();
   try{
-    const result=await request('/api/tactical/manuals');
-    if(token!==sequence||getMainUser()?.uid!==uid)return;
+    const result=await readManualState({force});
+    if(token!==sequence||getMainUser()?.uid!==uid||!result)return;
     const before=loadedFor===uid?current:null;
     const reward=detectManualCelebration(before,result,{kind:'sync'});
     if(loadedFor!==uid){resetWeaponChanges();closeTrainingDialog({restoreFocus:false});selectedLoadout=result.activeLoadout||0;featuredBookId='';selectedSkillId=null;pickerSlot=null;libraryFilter='all';blockedDungeonEquip=null;}
@@ -449,7 +450,7 @@ async function sendQueuedWeaponChanges(){
     const state=await request('/api/tactical/manuals/loadout',{index:job.index,weaponId:job.weaponId});
     if(job!==weaponRequest||job.epoch!==weaponEpoch||getMainUser()?.uid!==job.uid)return;
     weaponServerState=state;loadedFor=job.uid;lastFetch=Date.now();blockedDungeonEquip=null;
-    window.setCurrentTacticalManualState?.(state,job.uid);
+    publishManualState(job.uid,state);window.setCurrentTacticalManualState?.(state,job.uid);
     window.dispatchEvent(new CustomEvent('xiuxian:manual-loadout-updated',{detail:{equipped:state.equipped}}));
     if(job.index===0&&job.weaponId&&state.weaponIds?.[0]===job.weaponId&&state.library?.some(book=>book.id===job.weaponId&&book.owned&&book.skills?.some(skill=>skill.unlocked&&state.equipped?.includes(skill.id))))
       tutorialManualEvent('skill-equipped',{verified:true,weaponId:job.weaponId,skillIds:[...state.equipped]});
@@ -500,7 +501,7 @@ async function mutate(url,body){
     current=withPendingWeaponChoices(next);loadedFor=uid;lastFetch=Date.now();successful=true;
     if(Object.hasOwn(body||{},'weaponId'))blockedDungeonEquip=null;
     if(url.endsWith('/loadout')&&Array.isArray(body?.skillIds))pickerSlot=null;
-    window.setCurrentTacticalManualState?.(next,uid);
+    publishManualState(uid,next);window.setCurrentTacticalManualState?.(next,uid);
     if(upgrading){
       const local=window.getCurrentUserData?.();
       if(local){local.stats||={};local.stats.gold=next.gold;window.updateUIStats?.();}
@@ -804,11 +805,11 @@ function boot(){
   document.addEventListener('click',event=>{
     if(event.target.closest('#nav-training,[data-target="page-training"]')){
       if(trainingDialogOpen)closeTrainingDialog({restoreFocus:false});
-      setTimeout(()=>void load({force:true}),0);
+      setTimeout(()=>void load(),0);
     }
   },true);
   window.addEventListener('xiuxian:celebration-appearance',()=>{if(visible()&&!busy)paint();});
-  window.addEventListener('xiuxian:user-data-ready',()=>{ensureNav();const uid=getMainUser()?.uid||'';if(uid!==loadedFor){pendingRealmUpgrade=null;resetWeaponChanges();closeTrainingDialog({restoreFocus:false});clearManualCelebration();current=null;loadedFor='';featuredBookId='';selectedSkillId=null;pickerSlot=null;libraryFilter='all';}if(visible())void load({force:true});});
+  window.addEventListener('xiuxian:user-data-ready',()=>{ensureNav();const uid=getMainUser()?.uid||'';if(uid!==loadedFor){pendingRealmUpgrade=null;resetWeaponChanges();closeTrainingDialog({restoreFocus:false});clearManualCelebration();current=null;loadedFor='';featuredBookId='';selectedSkillId=null;pickerSlot=null;libraryFilter='all';}if(visible())void load();});
   document.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!visible()||root?.querySelector('[data-manual-weapon-dialog]')?.open)return;
     if(trainingDialogOpen){
@@ -826,21 +827,28 @@ function boot(){
       button?.focus({preventScroll:true});
     }
   });
-  window.addEventListener('xiuxian:manual-loot',()=>{if(visible())void load({force:true});});
+  window.addEventListener('xiuxian:manual-cache-updated',event=>{
+    const {uid,state}=event.detail||{};if(uid!==getMainUser()?.uid||busy||weaponRequest||weaponChangeQueue.length||!Array.isArray(state?.library))return;
+    ++sequence;weaponServerState=state;current=state;loadedFor=uid;lastFetch=Date.now();
+    window.setCurrentTacticalManualState?.(state,uid);if(visible())paint();
+  });
+  window.addEventListener('xiuxian:manual-loot',event=>{if(!event.detail?.confirmed){invalidateManualState(getMainUser()?.uid);lastFetch=0;if(visible())void load();}});
   window.addEventListener('xiuxian:manual-battle-settled',event=>{
     if(event.detail?.uid!==getMainUser()?.uid)return;
+    if(!event.detail?.confirmed){invalidateManualState(event.detail.uid);lastFetch=0;}
     // The battle view may switch pages after closing its result overlay.
     // Refresh after navigation rather than rendering stale pre-battle mastery.
-    setTimeout(()=>{if(visible())void load({force:true});},0);
+    setTimeout(()=>{if(visible())void load();},0);
   });
   window.addEventListener('resize',fitArmoryHeight,{passive:true});
   window.visualViewport?.addEventListener?.('resize',fitArmoryHeight,{passive:true});
   if(typeof ResizeObserver!=='undefined'){
     const main=root?.closest?.('main');if(main)new ResizeObserver(fitArmoryHeight).observe(main);
   }
-  if(visible())void load({force:true});
+  if(visible())void load();
+  window.addEventListener('xiuxian:user-ready',()=>{if(visible())void load();});
 }
-window.openWeaponTraining=()=>{window.switchToPage?.('page-training');return load({force:true});};
+window.openWeaponTraining=()=>{window.switchToPage?.('page-training');return load();};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
 else boot();
 export const featureReady=Promise.resolve();

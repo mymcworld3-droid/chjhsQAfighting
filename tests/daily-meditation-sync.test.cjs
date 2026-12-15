@@ -29,7 +29,7 @@ function runtime() {
     opened:value=>{opened=value;},respond:fn=>{respond=fn;}};
 }
 
-test('concurrent startup events share one status read and passive events reuse the sixty-second cache',async()=>{
+test('concurrent startup events share one status read and passive events reuse the five-minute cache',async()=>{
   const f=runtime();let release;
   f.respond(()=>new Promise(resolve=>{release=resolve;}));
   f.events.get('xiuxian:user-data-ready')();f.events.get('xiuxian:user-ready')();f.foreground();
@@ -49,12 +49,13 @@ test('answering a current question performs no passive status reads even when th
   f.setSession(null);f.poll();await flush();assert.equal(f.calls.length,2,'dashboard polling resumes after answering ends');
 });
 
-test('closed-panel friend checks wait five minutes and do not read when the player has no friends',async()=>{
+test('closed-panel friend checks do not scan friends, even after five minutes',async()=>{
   const f=runtime();f.respond(async()=>({...f.status(),completed:true,stars:3,record:{lastDate:'2026-10-17'}}));
   await f.refresh();f.advance(60*60*1000);f.poll();f.foreground();await flush();assert.equal(f.calls.length,1);
-  f.player.friends=['b'];f.poll();await flush();assert.equal(f.calls.length,2);
-  f.advance(60000);f.foreground();await flush();assert.equal(f.calls.length,2);
-  f.advance(240000);f.poll();await flush();assert.equal(f.calls.length,3);
+  f.player.friends=['b'];f.poll();await flush();assert.equal(f.calls.length,1);
+  f.advance(60000);f.foreground();await flush();assert.equal(f.calls.length,1);
+  f.advance(240000);f.poll();await flush();assert.equal(f.calls.length,1);
+  f.opened(true);await f.refresh({personal:false,force:true});assert.equal(f.calls.length,2);
 });
 
 test('Taiwan midnight checks the new daily task from the home page even before personal completion and without friends',async()=>{
