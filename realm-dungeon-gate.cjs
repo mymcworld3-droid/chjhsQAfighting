@@ -1,37 +1,22 @@
 'use strict';
-// Manual major-realm promotions. The effective score cannot cross the next
-// gate without an explicit server transaction; earned cultivation is banked.
-const {PATH_REALMS,PATH,PATH_STAGE,pathUnmetPrerequisites,attainedPathScore,earnedPathScore,projectPathCultivation}=require('./public/cultivation/quest-rules.js');
-const n=v=>Number.isFinite(Number(v))?Math.max(0,Math.floor(Number(v))):0;
+// Automatic ordinary realm progression; old reserve is released exactly once.
+const {PATH_REALMS,projectPathCultivation}=require('./public/cultivation/quest-rules.js');
 const realms=PATH_REALMS.filter(g=>g.score<=1920);
-const nextFor=highest=>realms.find(g=>g.score>highest);
-function needsRead(stats,desired){
- return !stats?.realmDungeonGateV1?.manualPromotion||n(stats?.realmDungeonGateV1?.reserve)>0||n(desired)>= (nextFor(attainedPathScore(stats))?.score??Infinity);
-}
-function capped(total,highest){
- const next=nextFor(highest),score=next?Math.min(total,next.score-1):total;
- return {score,state:{version:2,manualPromotion:true,highestScore:highest,reserve:total-score}};
-}
-function apply(stats={},desired=stats.totalScore){
- return projectPathCultivation(stats,desired);
-}
-function patch(stats,desired,pointer,questState){
+const ranks=[0,1,5,9,13,17,20,40,60,80,120,240,480,840,1320,1920];
+function rankFor(score,immortal=false){return immortal&&score>=1920?16:ranks.findLastIndex(v=>score>=v);}
+function needsRead(){return false;}
+function apply(stats={},desired=stats.totalScore){return projectPathCultivation(stats,desired);}
+function patch(stats={},desired=stats.totalScore){
  const {score,state}=apply(stats,desired);
  return {'stats.totalScore':score,'stats.realmDungeonGateV1':state};
 }
-function status(stats={},pointer={},questState={},immortalSeat=false,context={}){
- const highest=attainedPathScore(stats),current=realms.find(g=>g.score===highest)||realms[0];
- const gate=nextFor(highest)||(!stats.realmPathImmortalReady?{id:'path-immortal',name:'真仙',score:1920}:null);
- const earned=earnedPathScore(stats);
- const missing=gate?pathUnmetPrerequisites(gate.id==='path-immortal'?2640:gate.score,questState,{...context.user,stats},pointer,context.weaponLevelFive,context.date):[];
- const needsSeat=gate?.id==='path-immortal'&&!immortalSeat;
- return {currentId:stats.realmPathImmortalReady&&immortalSeat?'path-immortal':current.id,reserve:n(stats.realmDungeonGateV1?.reserve),earned,next:gate?{id:gate.id,realm:gate.name,score:gate.score,missingTasks:missing.map(q=>({id:q.id,title:q.title})),needsSeat,ready:earned>=gate.score&&!missing.length&&!needsSeat,locked:earned>=gate.score}:null};
+function status(stats={},pointer={},questState={},immortalSeat=false){
+ const {score,state}=apply(stats);
+ const highest=state.highestScore,current=realms.find(g=>g.score===highest)||realms[0];
+ const immortal=immortalSeat&&score>=1920;
+ const gate=realms.find(g=>g.score>highest)||(!immortal?{id:'path-immortal',name:'真仙',score:1920}:null);
+ return {autoPromotion:true,currentId:immortal?'path-immortal':current.id,reserve:0,earned:score,
+  next:gate?{id:gate.id,realm:gate.name,score:gate.score,missingTasks:[],needsSeat:gate.id==='path-immortal'&&!immortalSeat,ready:false,locked:false}:null};
 }
-function promote(stats,questState,target,immortalSeat=false,context={}){
- const s=status(stats,context.pointer,questState,immortalSeat,context),gate=s.next;
- if(!gate||gate.id!==target||!gate.ready)return null;
- const result=capped(s.earned,gate.id==='path-immortal'?1920:gate.score);
- const satisfied=PATH.filter(q=>PATH_STAGE[q.id].score<(gate.id==='path-immortal'?2640:gate.score)).map(q=>q.id);
- return {...result,satisfied,immortal:gate.id==='path-immortal',from:s.currentId,to:gate.id};
-}
-module.exports={apply,patch,status,needsRead,promote};
+function promote(){return null;} // old clients cannot trigger a second promotion
+module.exports={apply,patch,status,needsRead,promote,rankFor};

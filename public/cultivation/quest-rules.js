@@ -125,9 +125,10 @@
   function earnedPathScore(stats={}){return number(stats?.totalScore)+number(stats?.realmDungeonGateV1?.reserve);}
   // Shared preview mirrors server score settlement without writing a client-owned receipt.
   function projectPathCultivation(stats={},desired=stats.totalScore){
-    const highestScore=attainedPathScore(stats),next=PATH_REALMS.find(g=>g.score>highestScore&&g.score<=1920);
-    const total=number(desired)+number(stats?.realmDungeonGateV1?.reserve),score=next?Math.min(total,next.score-1):total;
-    return {score,state:{version:2,manualPromotion:true,highestScore,reserve:total-score}};
+    // Ordinary realms advance automatically; release old reserve exactly once.
+    const score=number(desired)+number(stats?.realmDungeonGateV1?.reserve);
+    const highestScore=Math.max(attainedPathScore(stats),PATH_REALMS.findLast(g=>g.score<=1920&&g.score<=score)?.score||0);
+    return {score,state:{version:2,manualPromotion:false,highestScore,reserve:0}};
   }
   const HISTORICAL_PATH_IDS = [...new Set([...PATH.map(q=>q.id), ...LEGACY_PATH.map(q=>q.id), ...RETIRED_STORY_IDS])];
   const DAILY = [

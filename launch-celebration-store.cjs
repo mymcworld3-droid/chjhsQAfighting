@@ -94,7 +94,9 @@ function evidence(state, context) {
     answers: contributed(state), meditation: daysWith(state, 'meditation'),
     weapon: Number(Object.values(books).some(book => Manuals.levelForExp(book.exp) >= 5)),
     trial: Number(Number(context.pointer?.trial?.best) > 0 || Number(context.pointer?.trial?.stage) > 1),
-    path: new Set(Quests.normalizeState(context.quests).pathClaimed).size,
+    // Preserve historic event credits; newly attained realms also count.
+    path: Math.max(new Set(Quests.normalizeState(context.quests).pathClaimed).size,
+      R.REALMS.filter(([score])=>earnedRealm(context.user)>=score).length),
     dungeon: Number(Dungeons.CATALOG.some(entry => Dungeons.progressFor(dungeon, entry.id).clears.some(n => n > 0)))
   };
 }

@@ -157,7 +157,7 @@
 
     // One monotonic deadline controls the one-second lock, independent of FPS.
     const readyAt = performance.now() + CONTINUE_AFTER_MS;
-    let closing = false, disposed = false, closeTimer, readyTimer;
+    let closing = false, disposed = false, closeTimer, readyTimer, autoTimer;
     const previousFocus = document.activeElement;
     const documents = [document];
     // The fixed-ratio stage has black margins outside its iframe. They count too.
@@ -176,7 +176,7 @@
     const session = { dispose() {
       if (disposed) return;
       disposed = true;
-      clearTimeout(readyTimer); clearTimeout(closeTimer);
+      clearTimeout(readyTimer); clearTimeout(closeTimer); clearTimeout(autoTimer);
       document.removeEventListener('visibilitychange', revealContinue);
       window.removeEventListener('pageshow', revealContinue);
       for (const doc of documents) {
@@ -212,6 +212,11 @@
       doc.addEventListener('pointerdown', blockPointer, true);
       doc.addEventListener('keydown', onKeyDown, true);
     }
+    // The first-answer tutorial retains its own pacing; later breakthroughs auto-close.
+    if(major&&!firstQi)autoTimer=setTimeout(()=>{
+      if(disposed||closing)return;
+      closing=true;overlay.classList.add('leaving');closeTimer=setTimeout(session.dispose,EXIT_MS);
+    },3000);
     document.addEventListener('visibilitychange', revealContinue);
     window.addEventListener('pageshow', revealContinue);
 

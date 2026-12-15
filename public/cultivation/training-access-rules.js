@@ -37,7 +37,7 @@
   function score(player) {
     const gate=player?.stats?.realmDungeonGateV1;
     if(gate?.manualPromotion===true){const attained=realmScore(gate.highestScore),next=REALMS.find(v=>v>attained);return Math.max(attained,next===undefined?number(player.stats.totalScore):Math.min(number(player.stats.totalScore),next-1));}
-    return Math.max(number(player?.stats?.totalScore), savedScore(player), legacyScore(player));
+    return Math.max(number(player?.stats?.totalScore), gate?.version===2?realmScore(gate.highestScore):0, savedScore(player), legacyScore(player));
   }
   // Realm breakthroughs permanently add 100 max HP each after Foundation Establishment.
   // Use attained-realm access (including saved highest realm) so correcting an answer

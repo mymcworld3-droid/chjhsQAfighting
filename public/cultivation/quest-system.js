@@ -158,7 +158,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     const add = (quests, kind) => (quests || []).forEach(q => {
       if (q && !q.claimed && !q.locked) candidates.push({ q, kind });
     });
-    add(snapshot.pathRows||[snapshot.path], 'path');
+    // Legacy claim receipts are not progression goals.
     if (snapshot.date === window.XianxiaQuestRules.dateKey()) {
       add(snapshot.daily, 'daily'); add(snapshot.commissions, 'commission');
     }
@@ -210,7 +210,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     preview.setAttribute('aria-label', `${title}${q ? `，進度 ${q.current}／${q.target}` : ''}，${reward}`);
   }
   function promotionReady(){
-    return guidance().ready;
+    return false; // No manual breakthrough action.
   }
   function syncQuestIndicator() {
     // One authoritative flag also covers dynamically rebuilt navigation.
@@ -222,8 +222,8 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       if(typeof CustomEvent==='function')window.dispatchEvent?.(new CustomEvent('xiuxian:realm-guidance-updated',{detail:state}));
     }
     document.documentElement?.classList.toggle('qa-realm-promotion-ready',canPromote);
-    document.documentElement?.classList.toggle('qa-realm-promotion-capped',state.kind==='capped');
-    const taskRoutes=window.QARealmGuidance.taskDestinations(actionablePathTasks());
+    document.documentElement?.classList.toggle('qa-realm-promotion-capped',false);
+    const taskRoutes=[];
     const root=document.documentElement;
     if(root?.getAttribute&&root.getAttribute('data-realm-task-routes')!==taskRoutes.join(' '))root.setAttribute('data-realm-task-routes',taskRoutes.join(' '));
     for(const [destination,selector] of [['solo','#page-home:not([data-home-novice]) #btn-home-start'],['solo','#btn-home-free-quiz'],['trial','#page-home[data-home-novice] #btn-home-start'],['trial','#gameplay-trial-entry'],['weaponTraining','#nav-training'],['weaponDungeon','#gameplay-weapon-dungeon-entry']]){
@@ -235,15 +235,15 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     }
     const ready = q => q?.claimable && !q.claimed && !q.locked;
     const current = account === getMainUser()?.uid ? snapshot : null;
-    const pathReady = !!current && (!!(current.pathRows||[current.path]).some(ready));
+    const pathReady = false;
     const dailyReady = !!current && current.date === window.XianxiaQuestRules.dateKey() &&
       [...current.daily,...(current.commissions||[])].some(ready);
     const weeklyReady = !!current && current.weeklyKey === window.XianxiaQuestRules.weekKey()
       && (current.weekly||[]).some(ready);
-    const available = dailyReady || weeklyReady;
+    const available = dailyReady || weeklyReady || !!current?.pathRows?.some(ready);
     if ($('quest-ready-dot')) $('quest-ready-dot').hidden = !available;
     if ($('home-path-ready-dot')) $('home-path-ready-dot').hidden = !pathReady;
-    document.querySelector?.('[data-home-action="path"]')?.setAttribute('aria-label', canPromote ? '仙道，可晉升境界' : state.kind==='capped' ? (state.needsSeat?'仙道，修為滿溢，尚需仙位':'仙道，修為滿溢，尚有仙道任務') : pathReady ? '仙道，有獎勵可領取' : '仙道');
+    document.querySelector?.('[data-home-action="path"]')?.setAttribute('aria-label','仙道境界');
     document.querySelector?.('[data-home-action="quest"]')?.setAttribute('aria-label', available ? '任務，有獎勵可領取' : '任務');
     for (const [key, pending] of [['path', pathReady], ['daily', dailyReady], ['weekly', weeklyReady]]) {
       if ($('quest-' + key + '-dot')) $('quest-' + key + '-dot').hidden = !pending;
@@ -265,52 +265,28 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
     </article>`;
   }
   function pathStageRail(groups,activeId,selectedStage,badge,state) {
-    return groups.map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" ${g.id===activeId?'aria-current="step"':''} aria-label="${esc(g.name)}，${g.completed}/${g.rows.length} 項達標${g.claimable?`，${g.claimable} 項待領獎`:``}"><span class="path-rail-emblem">${badge(g)}${g.claimable?`<span class="path-realm-claim-dot" aria-hidden="true"></span>`:``}</span><span>${esc(g.name)}</span><small>${g.id===activeId?'當前境界':g.locked?'未解鎖':g.completed+'/'+g.rows.length+' 達標'}</small></button>`).join('');
+    return groups.map(g=>`<button type="button" class="path-stage-node is-${state(g)}" data-path-stage="${esc(g.id)}" aria-pressed="${g.id===selectedStage}" ${g.id===activeId?'aria-current="step"':''} aria-label="${esc(g.name)}"><span class="path-rail-emblem">${badge(g)}</span><span>${esc(g.name)}</span><small>${g.id===activeId?'當前境界':g.locked?'未解鎖':'已突破'}</small></button>`).join('');
   }
   function pathMarkup(s) {
     const {groups,activeId}=globalThis.QAPathJourney.journey(s,window.XianxiaQuestRules.PATH);
-    const focused=focusPathTask&&actionablePathTasks().find(q=>q.id===focusPathTask);
-    if(focused&&groups.some(g=>g.id===focused.stage))selectedStage=focused.stage;
-    else if(!groups.some(g=>g.id===selectedStage)||selectedStage===previousActiveStage) selectedStage=activeId;
+    if(!groups.some(g=>g.id===selectedStage)||selectedStage===previousActiveStage) selectedStage=activeId;
     previousActiveStage=activeId;
     const group=groups.find(g=>g.id===selectedStage);
+    if(!group)return '<p class="quest-empty">正在同步仙道境界。</p>';
     const badge=(g,large=false)=>`<span class="path-emblem${large?' path-emblem-large':''}" aria-hidden="true">${window.getRealmIconMarkup(g.realmIcon)}</span>`;
-    const reserveMarkup=s.realmGate?.reserve>0&&group?.id===activeId?`<p class="path-unlock-empty">暫存修為 ${s.realmGate.reserve}</p>`:'';
-    if(!group)return '<p class="quest-empty">仙道任務已全部完成。</p>';
-    const state=g=>g.locked?'future':g.id===activeId?'current':g.done?'done':'future';
-    const player=window.getCurrentUserData?.();
-    const score=Number(player?.stats?.totalScore)||0;
+    const state=g=>g.locked?'future':g.id===activeId?'current':'done';
+    const player=window.getCurrentUserData?.(),score=Number(s.realmGate?.earned??player?.stats?.totalScore)||0;
     const accessScore=window.getTrainingAccessScore?.()??score;
     const modes=globalThis.QAPathJourney.unlocks(group.id,{score,accessScore:group.locked?Math.min(accessScore,group.target-1):accessScore});
-    const unlockMarkup=modes.length?modes.map(m=>`<div class="path-unlock-item${m.unlocked?' is-unlocked':' is-locked'}"><i class="fa-solid fa-${m.icon}" aria-hidden="true"></i><span>${esc(m.name)}</span><small>${m.planned?'尚未推出':m.unlocked?'已開放':'未解鎖'}</small></div>`).join(''):'<p class="path-unlock-empty">此境界暫無新增玩法</p>';
-    const introMarkup=modes.filter(m=>m.description).map(m=>`<p class="path-mode-intro"><strong>${esc(m.name)}</strong>：${esc(m.description)}</p>`).join('');
+    const unlockMarkup=modes.length?modes.map(m=>`<div class="path-unlock-item${m.unlocked?' is-unlocked':' is-locked'}"><i class="fa-solid fa-${m.icon}" aria-hidden="true"></i><span>${esc(m.name)}</span><small>${m.unlocked?'已開放':'未解鎖'}</small></div>`).join(''):'<p class="path-unlock-empty">此境界暫無新增玩法</p>';
     const next=s.realmGate?.next;
-    const earlier=actionablePathTasks().filter(row=>row.stage!==group.id&&next?.missingTasks?.some(task=>task.id===row.id));
-    const earlierMarkup=group.id===activeId&&earlier.length?'<button type="button" class="path-task-jump" data-path-task-jump="'+esc(earlier[0].id)+'">查看前置未完成任務（'+earlier.length+'）</button>':'';
-    const gate=guidance(),missing=gate.missingTasks||[];
-    const missingMarkup=gate.kind==='unknown'?'<small>正在確認晉升條件</small>':missing.filter(row=>row.metric!=='score').map(row=>`<button type="button" class="path-task-jump" data-path-task-jump="${esc(row.id)}" ${actionablePathTasks().some(t=>t.id===row.id)?'':'disabled'}>○ ${esc(row.title)}</button>`).join('');
-    const promotionMarkup=next&&group.id===s.realmGate.currentId?`<div class="path-promotion"><small>修為 ${Math.min(s.realmGate.earned,next.score)} / ${next.score} · 本階段任務 ${group.completed} / ${group.rows.length}</small><button type="button" class="${promotionReady()&&next.ready?'path-promotion-ready':''}" data-path-promote="${esc(next.id)}" ${!promotionReady()||busy||pendingClaims.size?'disabled':''}>${promoting?'晉升中…':'晉升 '+esc(next.realm)}</button>${next.needsSeat?'<small>尚須取得仙榜仙位</small>':''}<div class="path-promotion-checks">${missingMarkup}</div>${earlierMarkup}</div>`:'';
-    const rail=pathStageRail(groups,activeId,selectedStage,badge,state);
-    const rows=[...group.rows].sort((a,b)=>Number(a.complete||a.claimed)-Number(b.complete||b.claimed)||Number(a.locked)-Number(b.locked)).map(q=>{
-      const locked=q.locked;
-      const routeLabels={solo:'前往自由問道',trial:'前往問道塔',weaponTraining:'前往武器修煉',weaponDungeon:'前往武器副本'};
-      const label=q.claimed?'已領取':q.realmLocked?'境界未解鎖':locked?'尚未開啟':q.claimable?'領取獎勵':q.complete?'已達標':routeLabels[q.destination]||'前往修行';
-      const progress=Math.min(100,Math.max(0,Math.round(Number(q.current)/Math.max(1,Number(q.target))*100)));
-      return `<article data-path-task="${esc(q.id)}" class="path-task${q.claimed?' is-done':q.claimable?' is-ready':locked?' is-locked':''}">
-        <div class="path-task-copy"><h4>${esc(q.title)} <small class="path-task-state">${q.claimed?'已領獎':q.complete?'已達標':q.locked?'未解鎖':'未完成'}</small></h4><p>${esc(q.description)}</p>
-        <div class="path-task-progress"><span class="path-task-track" role="progressbar" aria-label="${esc(q.title)}" aria-valuemin="0" aria-valuemax="${q.target}" aria-valuenow="${q.current}"><i style="width:${progress}%"></i></span><small>${q.current} / ${q.target}</small></div>
-        <div class="path-task-rewards">${rewardMarkup(q.reward)}</div></div>
-        <button class="path-task-action${q.claimable?' is-claim':''}" type="button" data-quest-kind="path" data-quest-id="${esc(q.id)}" ${q.claimed||locked||(q.complete&&!q.claimable)?'disabled':''}>${q.claimed?'<i class="fa-solid fa-check" aria-hidden="true"></i> ':locked?'<i class="fa-solid fa-lock" aria-hidden="true"></i> ':''}${label}</button></article>`;
-    }).join('');
-    return `<div class="path-journey"><nav class="path-stage-rail path-realm-rail" aria-label="仙道境界進程">${rail}</nav>
-      <div class="path-stage-detail">
-      <section class="path-stage-summary" aria-label="${esc(group.name)}階段">
-        <div class="path-stage-aura" aria-hidden="true"></div>${badge(group,true)}
-        <h2>${esc(group.name)}</h2><span class="path-stage-status is-${state(group)}">${group.locked?'尚未突破此境界':group.id===activeId?(promotionReady()?'突破條件已達成':guidance().kind==='unknown'?'同步晉升條件中':'當前仙道階段'):group.done?'此階段條件已達成':'後續仙道階段'}</span>
-        <div class="path-unlocks"><h3>此境界解鎖玩法</h3><div class="path-unlock-grid">${unlockMarkup}</div>${introMarkup}${reserveMarkup}</div>${promotionMarkup}
-      </section>
-      <section class="path-stage-tasks" aria-label="階段任務"><header><h3>${esc(group.name)} · 修行任務</h3><small>${group.completed} / ${group.rows.length} 達標 · ${group.claimed} 已領獎</small>${group.id!==activeId?'<button type="button" class="path-current-jump" data-path-current>返回當前境界</button>':''}</header>${rows}
-      </section></div></div>`;
+    const remaining=next?Math.max(0,next.score-score):0;
+    const progress=group.id===activeId?(next&&next.id!=='path-immortal'?`<p>當前修為 ${score} / ${next.score}</p><progress max="${next.score}" value="${Math.min(score,next.score)}" aria-label="下一境界修為"></progress><p>尚需 ${remaining} 修為 · 達標自動突破${esc(next.realm)}</p>`:`<p>當前修為 ${score}</p><p>${next?.needsSeat?'已達半仙境；真仙為仙榜專屬仙位。':'已達目前最高境界'}</p>`):`<p>境界修為門檻：${group.target}${group.id==='path-immortal'?' · 仙榜仙位':''}</p>`;
+    return `<div class="path-journey"><nav class="path-stage-rail path-realm-rail" aria-label="仙道境界進程">${pathStageRail(groups,activeId,selectedStage,badge,state)}</nav>
+      <div class="path-stage-detail"><section class="path-stage-summary" aria-label="${esc(group.name)}境界">
+      <div class="path-stage-aura" aria-hidden="true"></div>${badge(group,true)}<h2>${esc(group.name)}</h2><span class="path-stage-status is-${state(group)}">${group.id===activeId?'當前境界':group.locked?'尚未突破':'已突破'}</span>
+      <div class="path-promotion">${progress}</div><div class="path-unlocks"><h3>此境界解鎖玩法</h3><div class="path-unlock-grid">${unlockMarkup}</div></div>
+      ${group.id!==activeId?'<button type="button" class="path-current-jump" data-path-current>返回當前境界</button>':''}</section></div></div>`;
   }
   function render() {
     syncQuestIndicator();
@@ -331,7 +307,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       $('quest-content').innerHTML = loadError ? '<p class="quest-empty" data-qy-state="error">任務讀取失敗，請重試。</p>' : '';
       return;
     }
-    $('quest-path-count').textContent = `${snapshot.pathCompleted ?? snapshot.pathIndex} / ${snapshot.pathTotal}`;
+    $('quest-path-count').textContent = '';
     const available = [...snapshot.daily,...(snapshot.commissions||[])].filter(q => q.claimable).length;
     $('quest-daily-count').textContent = available ? `${available} 項待領獎` : `${[...snapshot.daily,...(snapshot.commissions||[])].filter(q => q.claimed).length} / ${snapshot.daily.length+(snapshot.commissions||[]).length}`;
     const weekly = snapshot.weekly || [];
@@ -356,7 +332,9 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       '<div class="quest-commission-heading"><i class="fa-solid fa-scroll"></i><b>今日宗門委託</b><small>每日隨機兩項 · 額外獎勵 · 不影響原日常</small></div>' +
       (snapshot.commissions||[]).map(q => card(q,'commission')).join('') +
       '<div class="quest-commission-heading"><i class="fa-solid fa-calendar-check"></i><b>原有日常任務</b></div>' +
-      snapshot.daily.map(q => card(q, 'daily')).join('')
+      snapshot.daily.map(q => card(q, 'daily')).join('') +
+      ((snapshot.pathRows||[]).some(q=>q.claimable&&!q.claimed&&!q.locked)?'<div class="quest-commission-heading"><b>舊版仙道獎勵</b><small>可選擇領取，完全不影響境界突破</small></div>':'')+
+      (snapshot.pathRows||[]).filter(q=>q.claimable&&!q.claimed&&!q.locked).map(q=>card(q,'path')).join('')
       : tab === 'weekly' ? (snapshot.weekly||[]).map(q => card(q,'weekly')).join('')
       : '';
     if(tab==='path'){
@@ -521,29 +499,6 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       else if(dirty&&!loadError)void refresh();
     }
   }
-  async function promoteRealm(target){
-    const uid=reconcileAccount();
-    const state=guidance();
-    if(!uid||busy||promoting||pendingClaims.size||!state.ready||state.targetId!==target)return;
-    const startedRevision=revision,startedEpoch=accountEpoch;
-    busy=true;promoting=true;render();
-    try{
-      const result=await request('/api/quests/claim',{kind:'promote',id:target});
-      if(getMainUser()?.uid!==uid||accountEpoch!==startedEpoch)return;
-      if(result.promotion?.from!==state.currentId||result.promotion?.to!==target||result.quests?.realmGate?.currentId!==target||!Number.isFinite(result.balances?.totalScore))throw new Error('晉升結果尚未確認');
-      const data=window.getCurrentUserData?.();
-      if(data?.stats){
-        Object.assign(data.stats,result.balances);
-        const rank=window.getXiuxianRealmIndex?.(data.stats.totalScore);
-        if(Number.isFinite(rank))data.stats.rankLevel=rank;
-        window.showPathRealmPromotion?.(result.promotion.from,result.promotion.to,{uid,summary:result.promotionSummary});
-        window.updateUIStats?.();window.refreshCultivationRealmUI?.();
-        window.dispatchEvent(new CustomEvent('xiuxian:stats-updated',{detail:{source:'quest-reward',...result.balances}}));
-      }
-      promoting=false;acceptSnapshot(result.quests,startedRevision);selectedStage=result.promotion.to;locatePathStage=true;status('');
-    }catch(e){if(getMainUser()?.uid===uid&&accountEpoch===startedEpoch){status(e.message||'晉升失敗，請重試。');dirty=true;confirmedRevision=-1;}}
-    finally{busy=false;promoting=false;reconcileAccount();render();if(pendingClaims.size)void drainClaims();else if(dirty)void refresh(true);}
-  }
   function go(destination, q = {}) {
     const actions = {
       scope: () => { window.switchToPage?.('page-settings'); window.openCurriculumStudio?.(); },
@@ -590,7 +545,7 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       }
       selectedStage=null;previousActiveStage=null;locatePathStage=pathMode;focusPathTask=pathMode&&typeof taskId==='string'?taskId:null;
       $('quest-title').textContent = pathMode ? '仙道' : '修行任務';
-      panel.setAttribute('aria-label', pathMode ? '仙道任務' : '修行任務');
+      panel.setAttribute('aria-label', pathMode ? '仙道境界' : '修行任務');
       $('quest-tab-path').hidden = !pathMode;
       $('quest-tab-daily').hidden = pathMode;
       $('quest-tab-weekly').hidden = pathMode;
@@ -632,8 +587,6 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
       if(jump&&tab==='path'&&actionablePathTasks().some(row=>row.id===jump.dataset.pathTaskJump)){focusPathTask=jump.dataset.pathTaskJump;render();return;}
       const stage=e.target.closest('[data-path-stage]');
       if(stage&&tab==='path'&&snapshot){focusPathTask=null;selectedStage=stage.dataset.pathStage;render();$('quest-content').querySelector('[data-path-stage][aria-pressed="true"]')?.focus({preventScroll:true});return;}
-      const promotion=e.target.closest('[data-path-promote]');
-      if(promotion){if(!promotion.disabled)void promoteRealm(promotion.dataset.pathPromote);return;}
       const b = e.target.closest('[data-quest-id]');
       if (!b || b.disabled || !snapshot) return;
       const kind = b.dataset.questKind;

@@ -3833,7 +3833,7 @@ async function handleAnswer(userIdx, correctIdx, questionText, explanation, sett
                 if (isCorrect && verifiedLearning.recovery)
                   patch.questProgress = window.XianxiaQuestRules.recordEvent(patch.questProgress, 'correction');
                 tx.update(ref, patch);
-                return projectedSaved&&savedStats.totalScore!==Number(remote.stats?.totalScore)?{...savedStats,totalScore:projectedSaved.score,rankLevel:calculateRankFromScore(projectedSaved.score),realmDungeonGateV1:projectedSaved.state}:savedStats;
+                return projectedSaved&&(savedStats.totalScore!==Number(remote.stats?.totalScore)||remote.stats?.realmDungeonGateV1?.manualPromotion===true||Number(remote.stats?.realmDungeonGateV1?.reserve)>0)?{...savedStats,totalScore:projectedSaved.score,rankLevel:calculateRankFromScore(projectedSaved.score),realmDungeonGateV1:projectedSaved.state}:savedStats;
             }).then(savedStats => {
                 if (auth.currentUser?.uid !== answerUser.uid || currentUserData?.stats !== stats) throw new Error('帳號已更換，請重新整理。');
                 Object.assign(stats, savedStats);

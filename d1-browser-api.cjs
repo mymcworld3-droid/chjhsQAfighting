@@ -217,11 +217,11 @@ async function executeCommit(db,input,context) {
   }
   if(db.role==='A'&&!context.admin){
     const path='users/'+context.uid,after=preview.get(path),before=tx.reads.get(path)?.data();
-    if(!before&&after?.stats&&RealmGate.needsRead({},after.stats.totalScore)){
-      const ref=db.doc(path),pointer=(await tx.get(db.doc('tacticalBattlePlayers/'+context.uid))).data();
-      const quests=(await tx.get(db.doc('questStates/'+context.uid))).data();
-      const result=RealmGate.apply({},after.stats.totalScore,pointer,quests||{});
-      tx.update(ref,{'stats.totalScore':result.score,'stats.rankLevel':Math.min(Number(after.stats.rankLevel)||0,[0,1,5,9,13,17,20,40,60,80,120,240,480,840,1320,1920].findLastIndex(x=>x<=result.score)),...(result.state?{'stats.realmDungeonGateV1':result.state}:{})});
+    // Browser gate receipts remain forbidden by authorizeWrite above.
+    if(after?.stats&&(!before||!same(before.stats?.totalScore,after.stats.totalScore)||before.stats?.realmDungeonGateV1?.manualPromotion===true||Number(before.stats?.realmDungeonGateV1?.reserve)>0)){
+      const ref=db.doc(path),result=RealmGate.apply(before?.stats||{},after.stats.totalScore);
+      const rank=RealmGate.rankFor(result.score,before?.stats?.realmPathImmortalReady===true&&Number(after.stats.rankLevel)===16);
+      tx.update(ref,{'stats.totalScore':result.score,'stats.rankLevel':rank,'stats.realmDungeonGateV1':result.state});
     }
   }
   await tx.commit();

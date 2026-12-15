@@ -18,6 +18,12 @@
   return modes.filter(m=>m.stage===stage).map(m=>({...m,unlocked:!m.planned&&Number(m.currentScoreOnly?score:accessScore)>=m.threshold}));
  }
  function journey(snapshot,catalog){
+  if(snapshot?.realmGate?.autoPromotion===true){
+   const thresholds=[0,20,80,120,240,480,840,1320,1920,1920];
+   const current=milestones.findIndex(m=>m[0]===snapshot.realmGate.currentId);
+   const groups=milestones.map((m,i)=>({id:m[0],name:i===9?'真仙':m[1],realmIcon:m[2],target:thresholds[i],rows:[],locked:i>current,done:i<current,claimable:0,claimed:0,completed:0}));
+   return {groups,activeId:groups[current]?.id||groups[0].id};
+  }
   const byId=new Map((snapshot?.pathRows||[snapshot?.path].filter(Boolean)).map(q=>[q.id,q]));
   const groups=[];
   for(const m of milestones){

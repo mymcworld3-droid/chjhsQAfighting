@@ -11,8 +11,11 @@
     if(!uid||uid!==owner||!fresh||!g||typeof g.currentId!=='string'||!g.currentId||
       !number(g.earned)||!number(g.reserve)||!Object.hasOwn(g,'next'))return unknown();
     const common={currentId:g.currentId,earned:g.earned,reserve:g.reserve,ready:false};
-    if(g.next===null)return {...common,kind:'max',targetId:null,missingTasks:[]};
+    if(g.next===null)return {...common,kind:'max',targetId:null,missingTasks:[],autoPromotion:g.autoPromotion===true};
     const n=g.next;
+    if(g.autoPromotion===true&&n&&typeof n.id==='string'&&number(n.score)){
+      return {...common,kind:'normal',targetId:n.id,targetRealm:n.realm,targetScore:n.score,full:false,needsSeat:n.needsSeat===true,tasksComplete:true,missingTasks:[],ready:false,autoPromotion:true};
+    }
     if(!n||typeof n.id!=='string'||!n.id||!number(n.score)||n.score===0||
       typeof n.ready!=='boolean'||!Array.isArray(n.missingTasks)||!Array.isArray(snapshot.pathRows))return unknown();
     const rows=new Map(snapshot.pathRows.map(q=>[q.id,q]));
@@ -34,7 +37,7 @@
   const priorities={ready:3,capped:2,task:1};
   function candidates(previous,current){
     const key=scope(current);
-    if(!key||current.kind==='unknown'||current.kind==='promoting')return [];
+    if(!key||current.autoPromotion||current.kind==='unknown'||current.kind==='promoting')return [];
     const out=[];
     const add=(type,taskId)=>out.push({scope:key,type,...(taskId?{taskId}:{}),id:JSON.stringify([key,type,taskId||''])});
     if(current.kind==='ready')add('ready');
@@ -64,6 +67,7 @@
     function update(uid,previous,current){
       if(!uid||current?.kind==='unknown'||current?.kind==='promoting')return;
       const v=load(uid),key=scope(current);
+      if(current.autoPromotion){v.pending.clear();v.previous=null;save(uid,v);return;}
       for(const [id,e] of v.pending)
         if(e.scope!==key||(e.type==='ready'&&current.kind!=='ready')||(e.type==='capped'&&!current.full)||
           (e.type==='task'&&current.missingTasks.some(q=>q.id===e.taskId)))v.pending.delete(id);
@@ -72,7 +76,7 @@
       save(uid,v);
     }
     function peek(uid,current,safe=false){
-      if(!uid||!safe||current?.kind==='unknown'||current?.kind==='promoting')return null;
+      if(!uid||!safe||current?.autoPromotion||current?.kind==='unknown'||current?.kind==='promoting')return null;
       const key=scope(current);
       const e=[...load(uid).pending.values()].filter(e=>e.scope===key&&
         (e.type!=='ready'||current.kind==='ready')&&(e.type!=='capped'||current.full)&&
@@ -102,7 +106,7 @@
   // tasks from unlocked UI, reward receipts, or a guessed next realm.
   const routes=Object.freeze({score:'solo',solo:'solo',trialStage:'trial',weaponUpgrade:'weaponTraining',weaponLevelFive:'weaponTraining',weaponDungeonClear:'weaponDungeon'});
   function activeTasks(snapshot,state){
-    if(!state||['unknown','promoting'].includes(state.kind)||!Array.isArray(snapshot?.pathRows))return [];
+    if(snapshot?.realmGate?.autoPromotion===true||!state||['unknown','promoting'].includes(state.kind)||!Array.isArray(snapshot?.pathRows))return [];
     return snapshot.pathRows.filter(q=>q&&q.locked===false&&q.realmLocked!==true&&q.complete===false&&q.claimed===false&&
       number(q.current)&&number(q.target)&&q.current<q.target&&routes[q.metric]&&routes[q.metric]===q.destination)
       .map(q=>({id:q.id,title:q.title,metric:q.metric,destination:q.destination,stage:q.realmStage,current:q.current,target:q.target}));

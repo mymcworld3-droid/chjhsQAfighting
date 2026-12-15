@@ -62,24 +62,29 @@ async function questTransaction(db, uid, request = null, now = new Date()) {
         user, manual: manualSnap.data(), pointer: dungeonPointer, quests: state
       }) : null;
     const group=educationCohort(user.profile?.educationLevel);
-    const seats=group&&Number(user.stats?.totalScore)>=1920?await Promise.all([...ROLE_IDS].map(role=>tx.get(db.collection('worldImmortals').doc(group+'__'+role)))):[];
+    const projected=RealmGate.apply(user.stats||{});
+    const seats=group&&projected.score>=1920?await Promise.all([...ROLE_IDS].map(role=>tx.get(db.collection('worldImmortals').doc(group+'__'+role)))):[];
     const immortal=seats.some(s=>s.exists&&s.data()?.uid===uid&&s.data()?.cohort===group);
     const promotionContext={user,pointer:dungeonPointer,weaponLevelFive,date};
+    // Idempotent migration for returning players; all reads precede this write.
+    const oldStats=user.stats||{},oldGate=oldStats.realmDungeonGateV1;
+    const ready=immortal&&projected.score>=1920;
+    if(oldStats.totalScore!==projected.score||oldGate?.manualPromotion!==false||Number(oldGate?.reserve)>0||oldGate?.highestScore!==projected.state.highestScore||oldGate?.version!==2||(ready&&!oldStats.realmPathImmortalReady)){
+      const before={...user,stats:{...oldStats}};
+      const rank=RealmGate.rankFor(projected.score,ready);
+      const patch={'stats.totalScore':projected.score,'stats.rankLevel':rank,'stats.realmDungeonGateV1':projected.state,...(ready?{'stats.realmPathImmortalReady':true}:{})};
+      tx.update(userRef,patch);
+      user.stats={...oldStats,totalScore:projected.score,rankLevel:rank,realmDungeonGateV1:projected.state,...(ready?{realmPathImmortalReady:true}:{})};
+      const from=rules.PATH_REALMS.find(g=>g.score===rules.attainedPathScore(oldStats))?.id||'path-qi-five';
+      const to=RealmGate.status(user.stats,dungeonPointer,state,immortal).currentId;
+      if(from!==to){promotion={from,to};promotionSummary=PathJourney.promotionSummary(before,user,TrainingAccess);}
+    }
     if(['guidance-ack','guidance-present'].includes(request?.kind)){
       const view={...rules.view(user,state,date,verifiedTrial,dungeonPointer,immortal,weaponLevelFive),realmGate:RealmGate.status(user.stats,dungeonPointer,state,immortal,promotionContext)};
       if(analytics){const result=request.kind==='guidance-present'?ReminderState.present(reminderSeen,request.id,view):ReminderState.acknowledge(reminderSeen,request.id,view);reminderAccepted=result.accepted;reminderGranted=result.granted;if(result.seen.length!==reminderSeen.length){state.realmReminderSeen=result.seen;stateChanged=true;}}
       else reminderAccepted=false;
     }else if(request?.kind==='promote'){
-      const next=RealmGate.promote(user.stats,state,request.id,immortal,promotionContext);
-      if(!next)throw error('晉升條件尚未完成，請重新同步仙道');
-      const rank=[0,1,5,9,13,17,20,40,60,80,120,240,480,840,1320,1920].findLastIndex(x=>x<=next.score);
-      const patch={'stats.totalScore':next.score,'stats.realmDungeonGateV1':next.state,'stats.rankLevel':next.immortal?16:rank,...(next.immortal?{'stats.realmPathImmortalReady':true}:{})};
-      const before={...user,stats:{...user.stats}};
-      tx.update(userRef,patch);user.stats={...user.stats,totalScore:next.score,rankLevel:patch['stats.rankLevel'],realmDungeonGateV1:next.state,...(next.immortal?{realmPathImmortalReady:true}:{})};
-      state.pathSatisfied=[...new Set([...state.pathSatisfied,...next.satisfied])];
-      stateChanged=true;
-      promotion={from:next.from,to:next.to};
-      promotionSummary=PathJourney.promotionSummary(before,user,TrainingAccess);
+      // Cached clients receive current state; no manual mutation.
     }else if (request) {
       if (!['path', 'daily', 'commission', 'weekly'].includes(request.kind)) throw error('任務類型無效', 400);
       if (['daily','commission'].includes(request.kind) && request.date !== date)

@@ -15,7 +15,7 @@ const TASKS = Object.freeze([
   ['meditation', '靜心悟道', 2, '活動期間完成每日閉關', 'meditation'],
   ['weapon', '百兵初識', 1, '任一正式武器達到 Lv.5', 'weapon'],
   ['trial', '初試鋒芒', 1, '通關問道試煉', 'trial'],
-  ['path', '仙道有成', 3, '完成不同仙道任務', 'path'],
+  ['path', '仙道有成', 3, '突破築基、金丹、元嬰（舊版任務紀錄仍有效）', 'path'],
   ['dungeon', '秘境尋寶', 1, '通關任一武器副本', 'dungeon']
 ].map(([id, name, target, description, action]) => Object.freeze({ id, name, target, description, action })));
 const REALMS = Object.freeze([[20, '築基'], [80, '金丹'], [120, '元嬰']]);
