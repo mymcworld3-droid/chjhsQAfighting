@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v8",
+  "revision": "senior-chinese-supplement-v9",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -6002,7 +6002,7 @@
     ]
   },
   "lessonLexicon": {
-    "revision": "lesson-lexicon-v3",
+    "revision": "lesson-lexicon-v4",
     "entries": [
       {
         "word": "阡陌",
@@ -6585,6 +6585,181 @@
         "pronunciationEligible": true,
         "evidenceTier": "public-original-excerpt",
         "dictionaryCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "蘸",
+        "char": "蘸",
+        "sound": "ㄓㄢˋ",
+        "zhuyin": "ㄓㄢˋ",
+        "meaning": "使物品沾上液體",
+        "title": "孔乙己",
+        "quote": "用指甲蘸了酒",
+        "textSource": "https://zh.wikisource.org/zh-hant/孔乙己_(1948年本)",
+        "shapeDistractors": [
+          "醮",
+          "蕉",
+          "瞧"
+        ],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=7832",
+        "workTitles": [
+          "孔乙己"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "桑梓",
+        "char": "梓",
+        "sound": "ㄗˇ",
+        "zhuyin": "ㄙㄤ ㄗˇ",
+        "meaning": "借指故鄉",
+        "title": "范進中舉",
+        "quote": "世先生同在桑梓",
+        "textSource": "https://zh.wikisource.org/zh-hant/儒林外史/第03回",
+        "shapeDistractors": [
+          "桑籽",
+          "桑紫",
+          "桑辛"
+        ],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=145054",
+        "workTitles": [
+          "范進中舉"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "癩蝦蟆",
+        "char": "癩",
+        "sound": "ㄌㄞˋ",
+        "zhuyin": "ㄌㄞˋ ㄏㄚˊ ˙ㄇㄚ",
+        "meaning": "蟾蜍，此處用作譏諷",
+        "title": "范進中舉",
+        "quote": "癩蝦蟆想喫起天鵝肉",
+        "textSource": "https://zh.wikisource.org/zh-hant/儒林外史/第03回",
+        "shapeDistractors": [],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=59616",
+        "workTitles": [
+          "范進中舉"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "倭墮髻",
+        "char": "髻",
+        "sound": "ㄐㄧˋ",
+        "zhuyin": "ㄨㄛ ㄉㄨㄛˋ ㄐㄧˋ",
+        "meaning": "漢代流行的一種髮髻樣式",
+        "title": "陌上桑",
+        "quote": "頭上倭墮髻，耳中明月珠",
+        "textSource": "https://zh.wikisource.org/zh-hant/樂府詩集/028卷",
+        "shapeDistractors": [],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=160184",
+        "workTitles": [
+          "樂府詩選──陌上桑",
+          "樂府詩選（陌上桑、長干行）"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "緗",
+        "char": "緗",
+        "sound": "ㄒㄧㄤ",
+        "zhuyin": "ㄒㄧㄤ",
+        "meaning": "淺黃色",
+        "title": "陌上桑",
+        "quote": "緗綺為下裙，紫綺為上襦",
+        "textSource": "https://zh.wikisource.org/zh-hant/樂府詩集/028卷",
+        "shapeDistractors": [
+          "湘",
+          "箱",
+          "廂"
+        ],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=7200",
+        "workTitles": [
+          "樂府詩選──陌上桑",
+          "樂府詩選（陌上桑、長干行）"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "杜康",
+        "char": "杜",
+        "sound": "ㄉㄨˋ",
+        "zhuyin": "ㄉㄨˋ ㄎㄤ",
+        "meaning": "相傳善於釀酒的人，此處借指酒",
+        "title": "短歌行",
+        "quote": "唯有杜康",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=短歌行_(曹操)&oldid=1744644",
+        "shapeDistractors": [],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=47584",
+        "workTitles": [
+          "古詩、樂府詩選（東門行、短歌行、擬詠懷之十一）"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "執手",
+        "char": "執",
+        "sound": "ㄓˊ",
+        "zhuyin": "ㄓˊ ㄕㄡˇ",
+        "meaning": "握著手",
+        "title": "雨霖鈴（寒蟬淒切）",
+        "quote": "執手相看淚眼，竟無語凝噎",
+        "textSource": "https://zh.wikisource.org/zh-hant/宋詞三百首",
+        "shapeDistractors": [],
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=113637",
+        "workTitles": [
+          "五代宋詞選（浪淘沙、雨霖鈴、破陣子）"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "的盧",
+        "char": "的",
+        "sound": "ㄉㄧˋ",
+        "zhuyin": "ㄉㄧˋ ㄌㄨˊ",
+        "meaning": "一種快馬，此處用來形容馬速",
+        "title": "破陣子（為陳同甫賦壯詞以寄之）",
+        "quote": "馬作的盧飛快，弓如霹靂弦驚",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=45510",
+        "shapeDistractors": [],
+        "soundDistractors": [
+          "ㄉㄧˊ",
+          "ㄉㄧ",
+          "ㄉㄧˇ"
+        ],
+        "pronunciationKind": "context-polyphone",
+        "variantNote": "教育部辭典亦收「的顱」；不啟用字形題。摘句直接來自辭典所引辛棄疾原作。",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=45510",
+        "workTitles": [
+          "五代宋詞選（浪淘沙、雨霖鈴、破陣子）",
+          "詞選（浪淘沙、一剪梅、破陣子）",
+          "詞選（浪淘沙、破陣子・為陳同甫賦壯詞以寄之）"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
       }
     ],
     "rows": [
@@ -6644,16 +6819,21 @@
         "bookId": "longteng-108-chinese-1",
         "level": "高中一年級",
         "unit": "第7課 范進中舉",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "桑梓",
+          "癩蝦蟆"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
         "bookId": "longteng-108-chinese-1",
         "level": "高中一年級",
         "unit": "第8課 孔乙己",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "蘸"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7186,8 +7366,10 @@
         "bookId": "kiwi-108-chinese-2",
         "level": "高中一年級",
         "unit": "第10課 古詩、樂府詩選（東門行、短歌行、擬詠懷之十一）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "杜康"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7289,7 +7471,9 @@
         "level": "高中二年級",
         "unit": "第10課 五代宋詞選（浪淘沙、雨霖鈴、破陣子）",
         "wordIds": [
-          "潺潺"
+          "潺潺",
+          "執手",
+          "的盧"
         ],
         "status": "public-original-excerpt",
         "publisherNotesVerified": false
@@ -7452,8 +7636,11 @@
         "bookId": "sanmin-108-chinese-1",
         "level": "高中一年級",
         "unit": "第5課 樂府詩選（陌上桑、長干行）",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "倭墮髻",
+          "緗"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7497,8 +7684,10 @@
         "bookId": "sanmin-108-chinese-1",
         "level": "高中一年級",
         "unit": "第10課 孔乙己",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "蘸"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7777,7 +7966,8 @@
         "unit": "第7課 詞選（浪淘沙、一剪梅、破陣子）",
         "wordIds": [
           "潺潺",
-          "簟"
+          "簟",
+          "的盧"
         ],
         "status": "public-original-excerpt",
         "publisherNotesVerified": false
@@ -7872,16 +8062,21 @@
         "bookId": "hanlin-108-chinese-1",
         "level": "高中一年級",
         "unit": "第6課 樂府詩選──陌上桑",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "倭墮髻",
+          "緗"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
         "bookId": "hanlin-108-chinese-1",
         "level": "高中一年級",
         "unit": "第7課 孔乙己",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "蘸"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -8207,7 +8402,8 @@
         "level": "高中二年級",
         "unit": "第5課 詞選（浪淘沙、破陣子・為陳同甫賦壯詞以寄之）",
         "wordIds": [
-          "潺潺"
+          "潺潺",
+          "的盧"
         ],
         "status": "public-original-excerpt",
         "publisherNotesVerified": false
@@ -8589,8 +8785,10 @@
         "bookId": "nani-108-chinese-3",
         "level": "高中二年級",
         "unit": "第12回 孔乙己",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "蘸"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -8706,6 +8904,6 @@
         "publisherNotesVerified": false
       }
     ],
-    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。 第24批新增原句詞及語境多音字；排除有異體疑慮的字形選項。 第25批新增已查證公版摘句，組合選文只在已明列相同作品時共用字詞。"
+    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。 第24批新增原句詞及語境多音字；排除有異體疑慮的字形選項。 第25批新增已查證公版摘句，組合選文只在已明列相同作品時共用字詞。 第26批新增逐項對照公版原作與教育部辭典的字詞；辛棄疾摘句使用辭典直接引文。字形選項為自編，並非出版社指定易錯字；不得用合法異體判錯。"
   }
 }
