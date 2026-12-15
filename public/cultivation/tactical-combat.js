@@ -1878,6 +1878,7 @@ function accept(next,serial){
   if(bossTransition)bossTransitionPending={roomId:next.id,...bossTransition};
   markFreshReward(next);
   state=next;if(!keepSelection)selection=null;
+  if(battleChannel==='weapon-dungeon'&&next?.weaponDungeonPreview)window.dispatchEvent(new CustomEvent('xiuxian:weapon-dungeon-preview',{detail:{uid,roomId:next.id,preview:next.weaponDungeonPreview}}));
   const base=next?.manualState||manualGrowthState||peekManualState();
   const confirmed=next?.manualState||((next?.manualProgress&&base)?projectManualProgress(next,base):null);
   if(next?.manualState){manualGrowthState=next.manualState;publishManualState(uid,next.manualState);}
@@ -2788,7 +2789,7 @@ function close(){
   if(completedFirstStage)tutorialEvent('battle-closed');
   if(isDemonDomain()){demonClock=null;state=null;}
   if(isLaunchDungeon()){state=null;window.dispatchEvent(new CustomEvent('xiuxian:launch-dungeon-closed'));}
-  else if(battleChannel==='weapon-dungeon')window.dispatchEvent(new CustomEvent('xiuxian:weapon-dungeon-closed'));
+  else if(battleChannel==='weapon-dungeon')window.dispatchEvent(new CustomEvent('xiuxian:weapon-dungeon-closed',{detail:{uid,roomId:state?.id,status:state?.status,preview:state?.weaponDungeonPreview||null}}));
   else if(battleChannel==='pve')window.dispatchEvent(new CustomEvent('xiuxian:tower-battle-closed'));
   window.dispatchEvent(new CustomEvent('xiuxian:quest-battle-closed'));
 }

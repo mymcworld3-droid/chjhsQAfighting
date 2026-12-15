@@ -99,10 +99,18 @@ function createHandlers({ projects = adminProject, now = Date.now, cooldowns = s
     const peerUid = String(req.body?.peerUid || '');
     const peers = await friendship(aDb, uid, peerUid);
     const ref = bdDb.collection(CHAT_COLLECTION).doc(threadId(uid, peerUid));
-    const recent = await ref.collection('messages').orderBy('sentAt', 'desc').limit(60).get();
-    return { peerUid, peerName: String(peers.other.displayName || '修士').slice(0, 35),
-      lastMessageId: recent.docs[0]?.id || '',
-      messages: recent.docs.map(x => safeMessage({ id: x.id, ...x.data() })).reverse() };
+    const messages=ref.collection('messages'),cursor=req.body?.cursor;
+    let recent,incremental=false,older=false;
+    if(cursor&&typeof cursor.id==='string'&&cursor.id.length<=128&&Number.isSafeInteger(cursor.sentAt)&&cursor.sentAt>=0){
+      const delta=await messages.where('sentAt','>=',cursor.sentAt).orderBy('sentAt','desc').limit(61).get();
+      if(delta.docs.length<=60&&delta.docs.some(d=>d.id===cursor.id)){recent=delta;incremental=true;}
+    }else if(Number.isSafeInteger(req.body?.before)&&req.body.before>0){
+      recent=await messages.where('sentAt','<=',req.body.before).orderBy('sentAt','desc').limit(61).get();older=true;
+    }
+    if(!recent)recent=await messages.orderBy('sentAt','desc').limit(60).get();
+    return {peerUid,peerName:String(peers.other.displayName||'修士').slice(0,35),
+      lastMessageId:older?'':recent.docs[0]?.id||'',incremental,older,hasMore:recent.docs.length>=(older?61:60),
+      messages:recent.docs.map(x=>safeMessage({id:x.id,...x.data()})).reverse()};
   });
   const send = withAuth(async ({ uid, aDb, bdDb, req }) => {
     const peerUid = String(req.body?.peerUid || '');

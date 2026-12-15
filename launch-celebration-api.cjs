@@ -36,7 +36,7 @@ async function freeAnswer(db, uid, input, now, env) {
       {questionId:bankId?'bank-'+drawId:'solo-'+String(proof||'').split('.')[1],soloQuestion:{question,options,proof,bankId,drawId}}):signed;
     const evidence=await Evidence.prepareSigned(tx,db,uid,q,user,choice,now);
     const apply=earning?await Store.prepareActivity(tx,db,uid,{now,question:q.q,receipt:q.id,user,env}):()=>false;
-    return {credited:apply()===true,evidenceRecorded:evidence()};
+    const credited=apply()===true;return {credited,evidenceRecorded:evidence(),...(credited&&apply.personal?{personal:apply.personal()}:{})};
   });
 }
 
@@ -128,7 +128,7 @@ function publicTitle(row){
   const title=row?.selected?.title;
   return PUBLIC_TITLES.has(title)&&row?.collection?.[title]?.category==='title'?title:null;
 }
-async function publicAppearance(db, uid, includeEquipment=false) {
+async function publicAppearance(db, uid, includeEquipment=false, includeProfile=false) {
   if (!validUid(uid)) throw R.fail('玩家資料無效', 400);
   const row=(await Store.playerRef(db, uid).get()).data();
   const { frame, memento } = row?.selected || {};
@@ -150,7 +150,9 @@ async function publicAppearance(db, uid, includeEquipment=false) {
     return {id:book.id,name:book.name,tierRealm:book.tierRealm,
       level:M.levelForExp(record.exp),refinement:M.refinementFor(record),skin:selectedSkin(book,row?.selected,row?.collection)||null};
   });
-  return {selected,weapons};
+  const data=player.data()||{},stats=data.stats||{};
+  const profile=includeProfile?{displayName:String(data.displayName||'無名修士').slice(0,80),photoURL:typeof data.photoURL==='string'?data.photoURL.slice(0,2048):'',equipped:{avatar:typeof data.equipped?.avatar==='string'?data.equipped.avatar.slice(0,2048):'',frame:typeof data.equipped?.frame==='string'?data.equipped.frame.slice(0,2048):''},stats:Object.fromEntries(['totalScore','totalAnswered','totalCorrect','attack','maxHp'].filter(k=>Number.isFinite(Number(stats[k]))).map(k=>[k,Number(stats[k])])),publicHpBonus:require('./public/cultivation/training-access-rules.js').hpBonus(data)}:null;
+  return {selected,weapons,...(profile?{profile}:{})};
 }
 async function publicTitles(db,uids,{cache=true}={}){
   if(!Array.isArray(uids)||uids.length<1||uids.length>50||!uids.every(validUid))throw R.fail('稱號查詢資料無效',400);
@@ -198,7 +200,7 @@ function createHandler(action, { resolve = () => playerRepository.resolve(), clo
       let result;
       try{result = action === 'admin' ? await administration(db, identity.uid, input, now, env)
         : action === 'solo' ? await freeAnswer(db, identity.uid, input, now, env)
-        : action === 'profile' ? (Object.hasOwn(input,'uids')?await publicTitles(db,input.uids,{cache:env.LAUNCH_DISPLAY_CACHE!=='0'}):await publicAppearance(db,input.uid,input.includeEquipment===true))
+        : action === 'profile' ? (Object.hasOwn(input,'uids')?await publicTitles(db,input.uids,{cache:env.LAUNCH_DISPLAY_CACHE!=='0'}):await publicAppearance(db,input.uid,input.includeEquipment===true,input.includeProfile===true))
         : await Store.transact(db, identity.uid, action, input, now, env);
       }finally{release();}
       return res.json({ ok: true, ...result });

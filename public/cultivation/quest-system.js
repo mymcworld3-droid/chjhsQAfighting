@@ -491,7 +491,8 @@ import { authenticatedMainFetch, getMainUser } from './data/project-repository.j
         applyingReward=true;
         try{window.updateUIStats?.();window.refreshCultivationRealmUI?.();}
         finally{applyingReward=false;}
-        window.dispatchEvent(new CustomEvent('xiuxian:stats-updated',{detail:{source:'quest-reward',...result.balances}}));
+        window.dispatchEvent(new CustomEvent('xiuxian:stats-updated',{detail:{source:'quest-reward',...result.balances,weaponDungeonTickets:result.weaponDungeonTickets}}));
+        if(Number.isSafeInteger(result.weaponDungeonTickets))window.dispatchEvent(new CustomEvent('xiuxian:weapon-dungeon-tickets',{detail:{uid,tickets:result.weaponDungeonTickets}}));
       }
       // Never celebrate an optimistic claim, a duplicate response, or a stale account.
       const reward=result.awarded?result.reward:null;

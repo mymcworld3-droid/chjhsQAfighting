@@ -130,7 +130,7 @@ async function enter(difficulty){
   if(!requireActivity('weapon-dungeon')||!d||!canEnter(d,tier))return;
   const account=getMainUser()?.uid,token=++serial;loading=true;panel.setAttribute('data-wd-entering','true');paint('正在進入秘境…');
   try{
-    const battle=await import('./tactical-combat.js?v=20261215-d1-six-v1');
+    const battle=await import('./tactical-combat.js?v=20261215-d1-social-v1');
     if(serial!==token||getMainUser()?.uid!==account)return;
     loading=false;hidePanel(false);
     await battle.openTacticalCombat('weapon-dungeon',{dungeonId:d.id,difficulty,...(isResume(d,difficulty)&&data.active.roomId?{resumeRoomId:data.active.roomId}:{})});
@@ -186,9 +186,10 @@ let atlas=null,atlasCategory='weapon',atlasShown=false,navigatingToAtlas=false;
 let atlasTickets=null,atlasTicketEpoch=0,atlasTicketRequest=null,atlasActive=null,quickResumeBusy=false;
 let atlasProgress=new Map(),atlasEntries=null,atlasRenderedKey='';
 let atlasSnapshot=null,snapshotAccount='',snapshotAt=0,preloadOwner='';
-const SNAPSHOT_TTL=60000;
+const SNAPSHOT_TTL=300000;
 const taiwanDay=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
-let snapshotDay='';
+let snapshotDay='',snapshotRoomId='',snapshotServerAt=0;
+function onGameplay(){return !!document.getElementById('page-gameplay')?.classList?.contains('active-page');}
 function atlasTicketMarkup(){
   return '武器副本券 '+weaponDungeonTicketMarkup(atlasTickets===null?'—':atlasTickets);
 }
@@ -275,7 +276,7 @@ async function quickResume(){
   try{
     const fresh=await refreshAtlasTickets();
     if(!fresh||getMainUser()?.uid!==active.account||atlasActive?.roomId!==active.roomId){window.showToast?.('續戰狀態已更新，請重新選擇');return;}
-    const battle=await import('./tactical-combat.js?v=20261215-d1-six-v1');
+    const battle=await import('./tactical-combat.js?v=20261215-d1-social-v1');
     if(atlasActive?.roomId!==active.roomId||getMainUser()?.uid!==active.account)return;
     await battle.openTacticalCombat('weapon-dungeon',{dungeonId:active.dungeonId,difficulty:active.difficulty,resumeRoomId:active.roomId});
   }catch(error){window.showToast?.(error.message||'續戰暫時無法開啟');}
@@ -283,8 +284,33 @@ async function quickResume(){
 }
 // All opens share one account-scoped snapshot and one in-flight request.
 function invalidateAtlasTickets({clear=false}={}){
-  atlasTicketEpoch++;atlasTicketRequest=null;snapshotAt=0;snapshotDay='';
+  atlasTicketEpoch++;atlasTicketRequest=null;snapshotAt=0;snapshotDay='';snapshotRoomId='';snapshotServerAt=0;
   if(clear){atlasSnapshot=null;snapshotAccount='';preloadOwner='';setAtlasTickets(null);setAtlasActive(null);}
+}
+function acceptAtlasPreview(uid,preview,roomId=''){
+  if(!uid||uid!==getMainUser()?.uid||!unlocked('weapon-dungeon')||!Array.isArray(preview?.dungeons)||!Number.isSafeInteger(preview.tickets))return false;
+  if(preview.grantDay!==undefined&&preview.grantDay!==Math.floor((Date.now()+8*3600000)/86400000))return false;
+  if(preview.asOf&&snapshotAccount===uid&&preview.asOf<snapshotServerAt)return false;
+  if(preview.asOf&&snapshotAccount===uid&&snapshotRoomId===roomId&&preview.asOf===snapshotServerAt)return true;
+  // Development-only islands retain server access checks; do not replace an
+  // existing expanded catalog with a public-only battle receipt.
+  if(atlasSnapshot?.dungeons?.some(d=>!preview.dungeons.some(x=>x.id===d.id)))return false;
+  atlasTicketEpoch++;atlasTicketRequest=null;
+  atlasSnapshot=preview;snapshotAccount=uid;preloadOwner=uid;snapshotAt=Date.now();snapshotDay=taiwanDay();snapshotRoomId=roomId;snapshotServerAt=Number(preview.asOf)||snapshotServerAt;
+  setAtlasTickets(preview.tickets);setAtlasActive(preview);
+  if(data&&selectedId){data=preview;if(panel&&!panel.hidden)paint();}
+  return true;
+}
+function acceptTicketBalance(event){
+  const {uid,tickets}=event.detail||{};
+  if(uid!==getMainUser()?.uid)return;
+  if(snapshotAccount!==uid||snapshotDay!==taiwanDay()||!Number.isSafeInteger(tickets)||!atlasSnapshot){invalidateAtlasTickets();return;}
+  // A reward receipt updates only the confirmed balance; do not extend the
+  // freshness of the unrelated unlock/resume projection.
+  atlasTicketEpoch++;atlasTicketRequest=null;atlasSnapshot={...atlasSnapshot,tickets};
+  snapshotServerAt=Math.max(snapshotServerAt,Number(event.detail.asOf)||0);
+  setAtlasTickets(tickets);setAtlasActive(atlasSnapshot);
+  if(data&&selectedId){data=atlasSnapshot;if(panel&&!panel.hidden)paint();}
 }
 function refreshAtlasTickets(){
   const account=getMainUser()?.uid;
@@ -299,7 +325,7 @@ function refreshAtlasTickets(){
       const response=await authenticatedMainFetch('/api/tactical/weapon-dungeons'),result=await response.json();
       if(epoch!==atlasTicketEpoch||getMainUser()?.uid!==account||!unlocked('weapon-dungeon'))return null;
       if(!response.ok||!result.ok||!Array.isArray(result.state?.dungeons))throw Error('副本券同步失敗');
-      atlasSnapshot=result.state;snapshotAccount=account;snapshotAt=Date.now();snapshotDay=taiwanDay();
+      atlasSnapshot=result.state;snapshotAccount=account;snapshotAt=Date.now();snapshotDay=taiwanDay();snapshotRoomId=result.state.active?.roomId||'';snapshotServerAt=Number(result.state.asOf)||0;
       setAtlasTickets(atlasSnapshot.tickets);setAtlasActive(atlasSnapshot);
       for(const d of atlasSnapshot.dungeons)void preloadDetailArt(atlasSnapshot,d);
       return atlasSnapshot;
@@ -459,9 +485,14 @@ function mountAtlas(target){
     void preloadWeaponDungeons();
   });
   window.addEventListener('xiuxian:tower-menu-opened',()=>{hidePanel(false);closeAtlas(false);});
-  window.addEventListener('xiuxian:weapon-dungeon-closed',()=>{
+  window.addEventListener('xiuxian:weapon-dungeon-preview',event=>{const d=event.detail||{};acceptAtlasPreview(d.uid,d.preview,d.roomId);});
+  window.addEventListener('xiuxian:weapon-dungeon-tickets',acceptTicketBalance);
+  window.addEventListener('xiuxian:weapon-dungeon-closed',event=>{
+    const d=event?.detail||{};
+    if(d.uid===getMainUser()?.uid&&d.roomId&&snapshotRoomId===d.roomId&&snapshotDay===taiwanDay()&&(d.status==='active'||d.preview&&snapshotServerAt>=Number(d.preview.asOf||0)))return;
+    if(d.preview&&acceptAtlasPreview(d.uid,d.preview,d.roomId))return;
     invalidateAtlasTickets();
-    void preloadWeaponDungeons();
+    if(onGameplay())void preloadWeaponDungeons();
   });
   if(page&&typeof MutationObserver==='function'){
     new MutationObserver(()=>{
@@ -474,9 +505,9 @@ function mountAtlas(target){
   for(const event of ['xiuxian:user-ready','xiuxian:user-data-ready','xiuxian:stats-updated','xiuxian:training-access-updated','realm-breakthrough']){
     window.addEventListener(event,e=>{
       updateActivityEntries();
-      if(event==='xiuxian:stats-updated'&&['daily-meditation','quest-reward'].includes(e?.detail?.source))invalidateAtlasTickets();
+      if(event==='xiuxian:stats-updated'&&['daily-meditation','quest-reward'].includes(e?.detail?.source)&&e.detail.weaponDungeonTickets===undefined&&e.detail.weaponDungeonTicketChanged===true)invalidateAtlasTickets();
       if(!unlocked('weapon-dungeon'))invalidateAtlasTickets({clear:true});
-      else if(event!=='xiuxian:stats-updated'||['daily-meditation','quest-reward'].includes(e.detail?.source))void preloadWeaponDungeons();
+      else if(onGameplay()||(!atlasSnapshot&&event==='xiuxian:user-ready'))void preloadWeaponDungeons();
       if(!panel||panel.hidden){
         const gate=atlasCategory==='weapon'?'weapon-dungeon':null;
         const locked=!!gate&&!unlocked(gate);
@@ -487,7 +518,7 @@ function mountAtlas(target){
   selectCategory('weapon');
   if(active)refreshVisible();
   void preloadWeaponDungeons();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void preloadWeaponDungeons();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&onGameplay())void preloadWeaponDungeons();});
 }
 function updateActivityEntries(){
   const entry=document.getElementById('gameplay-weapon-dungeon-entry');

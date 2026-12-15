@@ -29,8 +29,8 @@ function harness({wide=false,sparringFirst=false,imageRequests=null,failForestAr
    querySelector:selector=>selector==='#page-gameplay .gameplay-entries'?entries:selector==='#page-gameplay .gameplay-shell'?shell:null};
  const window={getCurrentUserData:()=>({uid,stats:{totalScore:200}}),matchMedia:()=>({matches:wide}),addEventListener:(type,handler)=>{
    const previous=events.get(type);events.set(type,previous?event=>{previous(event);handler(event);}:handler);
- },showToast:message=>toasts.push(message)};
- const context=vm.createContext({...(imageRequests?{Image:class{set src(url){imageRequests.push(url);if(failForestArt&&url.endsWith('/vine-forest.png'))this.onerror?.();else this.onload?.();}},setTimeout,clearTimeout}:{}),...require('./helpers/presentations.cjs'),QATrainingAccessRules:require('../public/cultivation/training-access-rules.js'),QAWeaponDungeons:W,document,window,weaponDungeonTicketMarkup,getMainUser:()=>uid?{uid}:null,
+ },dispatchEvent:event=>events.get(event.type)?.(event),showToast:message=>toasts.push(message)};
+ const context=vm.createContext({...(imageRequests?{Image:class{set src(url){imageRequests.push(url);if(failForestArt&&url.endsWith('/vine-forest.png'))this.onerror?.();else this.onload?.();}},setTimeout,clearTimeout}:{}),...require('./helpers/presentations.cjs'),QATrainingAccessRules:require('../public/cultivation/training-access-rules.js'),QAWeaponDungeons:W,document,window,CustomEvent:class{constructor(type,options={}){this.type=type;this.detail=options.detail;}},weaponDungeonTicketMarkup,getMainUser:()=>uid?{uid}:null,
    authenticatedMainFetch:()=>new Promise(resolve=>requests.push(resolve)),
    loadBattle:async()=>({openTacticalCombat:async(...args)=>entered.push(args)})});
  vm.runInContext(source.replace(/^import .*;\n/gm,'').replaceAll('export ','')
@@ -394,4 +394,15 @@ test('living atlas uses real drop pools and distinct ready, locked, empty-ticket
    assert.equal(peak.dataset.atlasAvailability,'unknown');
    assert.doesNotMatch(peak.loot.innerHTML,/wd-atlas-loot-icon/);
  }
+});
+
+test('confirmed dungeon settlement and ticket reward reuse the atlas without a read',async()=>{
+ const h=harness(),start=h.preload();h.respond(h.state({tickets:3}));await start;
+ const progress=h.state({tickets:2,unlocked:1,clears:[1,0,0,0,0,0],asOf:Date.now()});
+ h.events.get('xiuxian:weapon-dungeon-preview')({detail:{uid:'u1',roomId:'room1',preview:progress}});
+ h.events.get('xiuxian:weapon-dungeon-closed')({detail:{uid:'u1',roomId:'room1',status:'finished',preview:progress}});
+ await h.preload();assert.equal(h.requests.length,1);
+ h.events.get('xiuxian:weapon-dungeon-tickets')({detail:{uid:'u1',tickets:4}});
+ await h.preload();assert.equal(h.requests.length,1);
+ assert.match(h.elements.get('gameplay-dungeon-atlas').ticketSlot.innerHTML,/>4<\/b>/);
 });

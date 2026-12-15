@@ -335,6 +335,7 @@ import { getMainUser, authenticatedMainFetch } from './data/project-repository.j
   });}
   async function claim(stars) {await task(async()=>{
     const result=await request('claim',{stars,date:state.date});state=result;lastStatusAt=Date.now();applyEconomy(result.economy);renderDashboard();
+    if(Number.isSafeInteger(result.weaponDungeonTickets))window.dispatchEvent(new CustomEvent('xiuxian:weapon-dungeon-tickets',{detail:{uid:uid(),tickets:result.weaponDungeonTickets}}));
     if(result.claimedNow){
       rewardReceipt(result.reward,{receiptId:'coop:'+result.date+':'+stars,stars,title:stars===15?'共修圓滿 · 獎勵入袋':'共修獎勵入袋',subtitle:'同門聚星 · '+stars+' 星達成',note:result.reward?.weaponDungeonTicket?'武器副本券已入帳，築基後可使用。':''});
     }

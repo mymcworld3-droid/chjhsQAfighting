@@ -5,7 +5,7 @@ import { collection, query, orderBy, limit, onSnapshot } from '../data-store.js'
 import { getProjectServices, getMainUser, authenticatedMainFetch } from './data/project-repository.js';
 
 const state = {
-  uid: '', conversations: new Map(), peer: '', messages: [], lastMessageId: '',
+  uid: '', conversations: new Map(), peer: '', messages: [], lastMessageId: '', hasMore:false,
   timer: null, polling: false, loading: false, sending: false,
   liveStop:null,live:false,singleWriter:false,lastPollAt:0,queued:false,
   friendCount: null, friendSignature: '', failures: 0, retryAt: 0,
@@ -45,15 +45,16 @@ function ensureModal() {
   root.innerHTML = `<section class="alliance-chat-dialog" role="dialog" aria-modal="true" aria-labelledby="alliance-chat-title">
     <header class="alliance-chat-header"><div><small>仙盟 · 好友私訊</small><h3 id="alliance-chat-title">道友</h3></div>
       <button type="button" id="alliance-chat-close" aria-label="關閉私訊">×</button></header>
-    <div id="alliance-chat-messages" class="alliance-chat-messages" role="log" aria-live="polite"></div>
+    <button type="button" id="alliance-chat-older" hidden>載入較早訊息</button><div id="alliance-chat-messages" class="alliance-chat-messages" role="log" aria-live="polite"></div>
     <p id="alliance-chat-error" class="alliance-chat-error" hidden role="alert"></p>
     <form id="alliance-chat-form" class="alliance-chat-form" data-qy-chat-composer>
       <input id="alliance-chat-input" placeholder="傳送訊息給好友…" autocomplete="off" maxlength="400" required aria-label="私訊內容">
       <button id="alliance-chat-send" type="submit" aria-label="傳送">➤</button>
-    </form><small class="alliance-chat-footnote">僅雙方好友可閱讀 · 顯示最近 60 則</small>
+    </form><small class="alliance-chat-footnote">僅雙方好友可閱讀 · 預設最近 60 則，可載入較早訊息</small>
   </section>`;
   root.addEventListener('click', e => { if (e.target === root) close(); });
   root.querySelector('#alliance-chat-close').addEventListener('click', close);
+  root.querySelector('#alliance-chat-older').addEventListener('click',()=>void loadThread({older:true}));
   root.querySelector('#alliance-chat-form').addEventListener('submit', send);
   document.body.append(root);
 }
@@ -67,12 +68,14 @@ async function request(action, payload = {}) {
     method: 'POST', body: JSON.stringify(payload)
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.ok) throw Error(data.error || '私訊服務暫時無法使用');
+  if (!response.ok || !data.ok) throw Object.assign(Error(data.error || '私訊服務暫時無法使用'),{status:response.status});
   return data;
 }
-function render() {
+function render({preserve=false}={}) {
   const list = $('alliance-chat-messages');
   if (!list) return;
+  const previousHeight=list.scrollHeight,previousTop=list.scrollTop;
+  if($('alliance-chat-older'))$('alliance-chat-older').hidden=!state.hasMore;
   list.replaceChildren();
   if (!state.messages.length) {
     const empty = document.createElement('p');
@@ -89,25 +92,31 @@ function render() {
     time.textContent = globalThis.QACommunityPresentation.messageTime(item.sentAt);
     bubble.append(text, time); globalThis.QACommunityPresentation.decorateMessage(bubble,{mine:item.senderUid===state.uid,time:item.sentAt}); fragment.append(bubble);
   }
-  list.append(fragment); list.scrollTop = list.scrollHeight;
+  list.append(fragment); list.scrollTop=preserve?Math.max(0,list.scrollHeight-previousHeight+previousTop):list.scrollHeight;
 }
 function close() {
   if ($('alliance-chat-layer')) $('alliance-chat-layer').hidden = true;
-  state.peer = ''; state.messages = []; state.lastMessageId = '';
+  state.peer = ''; state.messages = []; state.lastMessageId = '';state.hasMore=false;
   reportError();
 }
-async function loadThread() {
+async function loadThread({older=false}={}) {
   const uid = state.uid, peerUid = state.peer;
   if (!uid || !peerUid || currentUid() !== uid || state.loading) return;
   state.loading = true;
   try {
-    const data = await request('thread', { peerUid });
+    const last=state.messages.find(item=>item.id===state.lastMessageId),first=state.messages[0];
+    if(older&&!first)return;
+    const data = await request('thread',{peerUid,...(older?{before:first.sentAt}:last?{cursor:{id:last.id,sentAt:last.sentAt}}:{})});
     if (state.uid !== uid || state.peer !== peerUid || currentUid() !== uid) return;
-    state.messages = data.messages || [];
-    state.lastMessageId = data.lastMessageId || '';
+    const incoming=data.messages||[];
+    if(data.incremental||data.older){const merged=new Map(state.messages.map(x=>[x.id,x]));incoming.forEach(x=>merged.set(x.id,x));state.messages=[...merged.values()].sort((a,b)=>a.sentAt-b.sentAt||a.id.localeCompare(b.id));if(state.messages.length>240)state.messages=data.older?state.messages.slice(0,240):state.messages.slice(-240);}
+    else state.messages=incoming;
+    if(data.older)state.hasMore=!!data.hasMore&&incoming.some(x=>x.sentAt<first.sentAt)&&state.messages.length<240;
+    else if(!data.incremental)state.hasMore=!!data.hasMore;
+    if(!data.older)state.lastMessageId=data.lastMessageId||'';
     $('alliance-chat-title').textContent = data.peerName || '道友';
-    render(); reportError();
-    if (state.lastMessageId) {
+    render({preserve:!!data.older}); reportError();
+    if (!data.older&&state.lastMessageId&&(!state.conversations.has(peerUid)||state.conversations.get(peerUid)?.unread>0)) {
       const seen = await request('read', { peerUid, lastMessageId: state.lastMessageId });
       if (seen.cleared && state.peer === peerUid && state.uid === uid) {
         const row = state.conversations.get(peerUid);
@@ -115,12 +124,12 @@ async function loadThread() {
         updateBadges();
       }
     }
-  } catch (error) { reportError(error.message); }
+  } catch (error) { if(state.uid===uid&&state.peer===peerUid){if(error.status===403){state.messages=[];state.lastMessageId='';state.hasMore=false;render();}reportError(error.message);} }
   finally { state.loading = false; }
 }
 function open(peerUid, name) {
   if (!validUid(peerUid) || !currentUid() || peerUid === currentUid()) return;
-  ensureModal(); state.peer = peerUid; state.messages = []; state.lastMessageId = '';
+  ensureModal(); state.peer = peerUid; state.messages = []; state.lastMessageId = '';state.hasMore=false;
   $('alliance-chat-title').textContent = String(name || state.conversations.get(peerUid)?.name || '道友').slice(0, 35);
   $('alliance-chat-layer').hidden = false;
   render(); reportError();
@@ -222,11 +231,11 @@ function updatePublicChannel(kind, latest, uid) {
 }
 async function listenGlobal() {
   const uid = state.uid;
-  if (!uid || state.globalUnsub || document.visibilityState === 'hidden') return;
+  if (!uid || state.globalUnsub || document.visibilityState === 'hidden'||!$('page-social')?.classList.contains('active-page')) return;
   const generation = ++state.globalListenGeneration;
   try {
     const { db } = await getProjectServices('A', { authenticateSecondary: false });
-    if (state.uid !== uid || generation !== state.globalListenGeneration || document.visibilityState === 'hidden') return;
+    if (state.uid !== uid || generation !== state.globalListenGeneration || document.visibilityState === 'hidden'||!$('page-social')?.classList.contains('active-page')) return;
     state.globalUnsub = onSnapshot(query(collection(db, 'global_chat'),
       orderBy('timestamp', 'desc'), limit(25)), snap => {
       if (uid !== state.uid || generation !== state.globalListenGeneration || document.visibilityState === 'hidden') return;
@@ -253,11 +262,14 @@ function start() {
   if (!state.timer) state.timer = setInterval(() => {
     // Same-process post-commit events are instant. Keep 12s fallback for
     // disconnected/multi-writer deployments; single-writer safety check 60s.
-    if(state.live&&state.singleWriter&&Date.now()-state.lastPollAt<60000)return;
+    const social=!!$('page-social')?.classList.contains('active-page')||!!state.peer;
+    const interval=state.live&&state.singleWriter?60000:social?12000:60000;
+    if(Date.now()-state.lastPollAt<interval)return;
     void poll();
   }, 12000);
-  void poll({ force: true }); void listenGlobal();
+  if(!state.lastPollAt||Date.now()-state.lastPollAt>=1000)void poll({force:true});void listenGlobal();
 }
+window.addEventListener('xiuxian:page-switched',event=>{if(event.detail?.pageId==='page-social'){void poll({force:true});void listenGlobal();}else stopGlobalListener();});
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     stopGlobalListener();

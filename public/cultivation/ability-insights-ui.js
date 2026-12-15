@@ -28,6 +28,8 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
 
   // The existing analysis card is now a scope-first learning report.
   let analysisMode='focused', selectedUnitKey='', reportUid='', focusedCache=null, focusedFlight=null, focusEpoch=0, latestSettings={};
+  const focusedReports=new Map();let historyRows=[],historyCursor=null,historyFullAt=0,historyEpoch=0;
+  function resetHistory(uid=''){historyEpoch++;historyUid=uid;historyRows=[];history=[];historyCursor=null;historyFullAt=0;historyFetchedAt=0;historyLoading=null;historyError='';}
   const statuses={unpracticed:'未練習','assisted-only':'尚無獨立證據',insufficient:'證據仍不足',unstable:'表現不穩定',stable:'目前表現穩定'};
   const stageText={independent:'待獨立檢驗',delayed:'待延後檢驗',complete:'本次檢驗完成'};
   const roleText={diagnostic:'建立學習證據',reinforce:'觀念探索與補強',review:'複習檢驗',challenge:'進階挑戰'};
@@ -64,7 +66,7 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
       const selected=settingsUnits()[Number($('focus-scope-select').value)];
       selectedUnitKey=selected?.key||'';focusedCache=null;cancelFocused();void loadFocused();
     });
-    $('focus-analysis-refresh').addEventListener('click',()=>{focusedCache=null;cancelFocused();void loadFocused();});
+    $('focus-analysis-refresh').addEventListener('click',()=>{focusedReports.delete((getMainUser()?.uid||'')+'\n'+selectedUnitKey);focusedCache=null;cancelFocused();void loadFocused();});
     updateMode();
   }
   function updateMode(){
@@ -78,7 +80,7 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
     focusEpoch++;focusedFlight?.controller.abort();focusedFlight=null;const refresh=$('focus-analysis-refresh');if(refresh)refresh.disabled=false;
   }
   function clearFocused(uid=''){
-    cancelFocused();focusedCache=null;reportUid=uid;selectedUnitKey='';analysisMode='focused';latestSettings={};
+    cancelFocused();focusedCache=null;focusedReports.clear();reportUid=uid;selectedUnitKey='';analysisMode='focused';latestSettings={};
     const select=$('focus-scope-select');if(select)select.replaceChildren();
     const box=$('focus-analysis-content');if(box)box.replaceChildren();
     updateMode();
@@ -87,7 +89,7 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
     const content=$('focus-analysis-content');if(!content)return;
     content.replaceChildren();
     const p=document.createElement('p');p.className='focus-empty';p.textContent=message;content.append(p);
-    if(action){const button=document.createElement('button');button.type='button';button.className='focus-primary';button.textContent=action==='scope'?'設定學習範圍':'重新載入';button.onclick=()=>action==='scope'?window.openCurriculumStudio?.():(focusedCache=null,void loadFocused());content.append(button);}
+    if(action){const button=document.createElement('button');button.type='button';button.className='focus-primary';button.textContent=action==='scope'?'設定學習範圍':'重新載入';button.onclick=()=>action==='scope'?window.openCurriculumStudio?.():(focusedReports.delete((getMainUser()?.uid||'')+'\n'+selectedUnitKey),focusedCache=null,void loadFocused());content.append(button);}
   }
   function showFocusedReport(report){
     const content=$('focus-analysis-content');if(!content)return;
@@ -130,7 +132,8 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
     const selected=units[i];selectedUnitKey=selected.key;
     select.replaceChildren(...units.map((x,j)=>{const opt=document.createElement('option');opt.value=String(j);opt.textContent=x.label;return opt;}));select.value=String(i);
     const key=uid+'\n'+selected.key;
-    if(focusedCache?.key===key&&Date.now()-focusedCache.at<60000){showFocusedReport(focusedCache.report);return;}
+    focusedCache=focusedReports.get(key)||null;
+    if(focusedCache&&Date.now()-focusedCache.at<ms){showFocusedReport(focusedCache.report);return;}
     if(focusedFlight?.key===key)return;
     cancelFocused();const epoch=focusEpoch,controller=new AbortController();focusedFlight={key,controller};
     $('focus-analysis-refresh').disabled=true;setFocusMessage('正在讀取既有學習紀錄…');
@@ -139,7 +142,8 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
       const data=await res.json().catch(()=>({}));
       if(!res.ok||!data.ok||data.report?.version!=='focused-ability-report-v1')throw Error('學習分析暫時無法讀取');
       if(epoch!==focusEpoch||uid!==getMainUser()?.uid||selectedUnitKey!==selected.key)return;
-      focusedCache={key,at:Date.now(),report:data.report};
+      focusedCache={key,at:Date.now(),report:data.report};focusedReports.set(key,focusedCache);
+      while(focusedReports.size>12)focusedReports.delete(focusedReports.keys().next().value);
       if(canShow()&&analysisMode==='focused')showFocusedReport(data.report);
     }catch(e){if(epoch===focusEpoch&&uid===getMainUser()?.uid&&canShow()&&analysisMode==='focused')setFocusMessage('暫時無法讀取此範圍，原有學習紀錄不受影響。','retry');}
     finally{if(epoch===focusEpoch){focusedFlight=null;const btn=$('focus-analysis-refresh');if(btn)btn.disabled=false;}}
@@ -420,29 +424,35 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
       }
     });
   }
+  function stamp(value){return typeof value?.toMillis==='function'?value.toMillis():typeof value?.toDate==='function'?value.toDate().getTime():typeof value==='number'?value:new Date(value).getTime();}
   async function loadRecent(uid) {
     if (!uid) return;
-    if (historyUid === uid && historyFetchedAt && Date.now() - historyFetchedAt < ms) return;
-    if (historyLoading && historyUid === uid) return historyLoading;
-    historyUid = uid; history = []; historyError = ''; historyFetchedAt = 0;
-    const pending = (async () => {
-      try {
-        const db = getFirestore(getApp());
-        const records = await getDocs(query(collection(db, 'exam_logs'),
-          where('uid', '==', uid), orderBy('timestamp', 'desc'), limit(160)));
-        if (getMainUser()?.uid !== uid) return;
-        history = records.docs.map(x => x.data()).filter(x => x.subject);
-        historyFetchedAt = Date.now();
-      } catch (error) {
-        if (getMainUser()?.uid === uid) {
-          historyError = '近期趨勢無法載入（圖譜累積統計仍可使用）';
-          historyFetchedAt = Date.now();
-        }
-        console.warn('[Ability analysis] recent logs unavailable:', error?.code || error?.message);
-      } finally { if (historyLoading === pending) historyLoading = null; }
+    if(historyUid!==uid)resetHistory(uid);
+    if (historyFetchedAt && Date.now()-historyFetchedAt<ms) return;
+    if (historyLoading) return historyLoading;
+    const epoch=historyEpoch;
+    const pending=(async()=>{
+      try{
+        const db=getFirestore(getApp()),ref=collection(db,'exam_logs');
+        const full=!historyCursor||!historyFullAt||Date.now()-historyFullAt>=1800000;
+        const records=await getDocs(query(ref,where('uid','==',uid),...(full?[]:[where('timestamp','>=',historyCursor)]),orderBy('timestamp','desc'),limit(160)));
+        if(getMainUser()?.uid!==uid||epoch!==historyEpoch)return;
+        const rows=records.docs.map(x=>({id:x.id,data:x.data()}));
+        // If at least a full window of new answers arrived, it supersedes the
+        // old window. Otherwise merge by immutable record ID, including ties.
+        const replace=full||rows.length>=160,merged=new Map((replace?[]:historyRows).map(x=>[x.id,x]));
+        rows.forEach(x=>merged.set(x.id,x));
+        historyRows=[...merged.values()].sort((a,b)=>stamp(b.data.timestamp)-stamp(a.data.timestamp)||a.id.localeCompare(b.id)).slice(0,160);
+        historyCursor=historyRows[0]?.data.timestamp||null;
+        if(replace)historyFullAt=Date.now();
+        history=historyRows.map(x=>x.data).filter(x=>x.subject);
+        historyFetchedAt=Date.now();historyError='';
+      }catch(error){
+        if(getMainUser()?.uid===uid&&epoch===historyEpoch){historyError='近期趨勢無法載入（保留上次統計）';historyFetchedAt=Date.now();}
+        console.warn('[Ability analysis] recent logs unavailable:',error?.code||error?.message);
+      }finally{if(historyLoading===pending)historyLoading=null;}
     })();
-    historyLoading = pending;
-    return pending;
+    historyLoading=pending;return pending;
   }
   async function askCoach() {
     if (aiBusy || !latestReport || latestReport.total === 0) return;
@@ -501,7 +511,7 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
     if(analysisMode==='focused'){void loadFocused();return;}
     if(!canShow())return;
     if (uid !== historyUid) {
-      history = []; historyUid = uid; historyFetchedAt = 0; historyError = '';
+      resetHistory(uid);
       if ($('ai-ability-response')) $('ai-ability-response').replaceChildren();
     }
     if (currentSubject !== lastRenderedSubject) {
@@ -537,5 +547,6 @@ import { getFirestore, collection, getDocs, query, where, orderBy, limit } from 
   // Existing main-legacy entry point will delegate to the richer module after loading.
   window.QAAbilityGraph = { render };
   window.addEventListener('dongfu:analysis-open',()=>requestAnimationFrame(()=>{if(canShow())window.renderKnowledgeGraph?.(currentSubject);}));
-  window.addEventListener('xiuxian:user-ready', () => { clearFocused();historyUid = ''; historyFetchedAt = 0; history = [];latestReport=null; $('ai-ability-response')?.replaceChildren(); });
+  window.addEventListener('xiuxian:user-ready',()=>{const uid=getMainUser()?.uid||'';if(reportUid!==uid){clearFocused(uid);resetHistory(uid);latestReport=null;$('ai-ability-response')?.replaceChildren();}});
+  window.addEventListener('xiuxian:learning-progress',event=>{if(event.detail?.uid===getMainUser()?.uid){focusedReports.clear();focusedCache=null;cancelFocused();historyFetchedAt=0;}});
 })();

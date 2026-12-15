@@ -30,6 +30,7 @@ function mockProjects() {
             const itemId = 'msg-' + (++messageCounter);
             return { id: itemId, parentId: id, message: true };
           },
+          where(field,op,value){assert.equal(field,'sentAt');return {orderBy:(_field,direction)=>({limit:n=>({get:async()=>({docs:(messages.get(id)||[]).filter(d=>op==='>='?d.data().sentAt>=value:d.data().sentAt<=value).sort((a,b)=>b.data().sentAt-a.data().sentAt).slice(0,n)})})})};},
           orderBy(field, direction) {
             assert.equal(field, 'sentAt'); assert.equal(direction, 'desc');
             return { limit(n) { return { async get() {
@@ -214,4 +215,15 @@ test('private chat hints follow committed message and actual unread changes only
   assert.deepEqual(seen.at(-1),['bob','friend-chat']);assert.equal(seen.length,3);
   await request(h.read,'bob',{peerUid:'alice',lastMessageId:id});
   assert.equal(seen.length,3);
+});
+
+test('thread cursor returns only boundary and newer messages; revoked friendship still rejects',async()=>{
+ const m=mockProjects(),id=threadId('alice','bob');let time=100000;
+ const handlers=createHandlers({projects:m.projects,now:()=>time,cooldowns:new Map()});
+ for(let i=0;i<4;i++){time+=2000;await request(handlers.send,'alice',{peerUid:'bob',text:'訊息'+i});}
+ const full=(await request(handlers.thread,'bob',{peerUid:'alice'})).data;
+ const anchor=full.messages[2];const delta=(await request(handlers.thread,'bob',{peerUid:'alice',cursor:{id:anchor.id,sentAt:anchor.sentAt}})).data;
+ assert.equal(delta.incremental,true);assert.equal(delta.messages.length,2);
+ const older=(await request(handlers.thread,'bob',{peerUid:'alice',before:anchor.sentAt})).data;assert.equal(older.older,true);assert.equal(older.messages.length,3);
+ m.players.get('alice').friends=[];assert.equal((await request(handlers.thread,'bob',{peerUid:'alice',cursor:anchor})).status,403);
 });

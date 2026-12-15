@@ -80,6 +80,7 @@ function snapshot(s,uid){
   // Only the requesting player's manual progress and loot are public.
   delete out.manualApplied;delete out.manualAppliedExp;delete out.manualClearEligible;
   if(out.manualProgress){out.manualProgress=out.manualProgress[uid]||{};}
+  if(out.weaponDungeonProgress){const p=out.weaponDungeonProgress;delete out.weaponDungeonProgress;if(s.weaponDungeon&&!s.launchDungeon)out.weaponDungeonPreview=weaponDungeonPreview(p.progress,s,p.asOf);}
   if(out.manualExp)out.manualExp=out.manualExp[uid]?{[uid]:out.manualExp[uid]}:{};
   if(out.manualClearExp)out.manualClearExp=out.manualClearExp[uid]?{[uid]:out.manualClearExp[uid]}:{};
   if(out.manualKills)out.manualKills=out.manualKills[uid]?{[uid]:out.manualKills[uid]}:{};
@@ -627,6 +628,7 @@ async function settle(tx,db,s,userOverrides={},celebration=true){
       tx.set(db.collection(PLAYERS).doc(a.uid),gatePointer);
       const drop=WeaponDungeonRewards.roll(s,a.uid,manuals);manualChanged=manualChanged||!!drop;
       s.weaponDungeonResult={cleared:true,difficulty:index,unlocked:clearedProgress.unlocked,newlyUnlocked:clearedProgress.unlocked>before?clearedProgress.unlocked:null,tickets:dungeon.tickets,drop};
+      s.weaponDungeonProgress={progress:dungeon,asOf:s.updatedAtMs};
     }else if(s.weaponDungeon&&currentRoomId(pointer,'weapon-dungeon')===s.id){
       const dungeon=WeaponDungeons.progress(pointer?.weaponDungeonV1,s.updatedAtMs);
       // A pre-update active room has already paid. Refund only this verified
@@ -638,6 +640,7 @@ async function settle(tx,db,s,userOverrides={},celebration=true){
       }
       const progress=WeaponDungeons.progressFor(dungeon,s.weaponDungeon.id||WeaponDungeons.ID);
       s.weaponDungeonResult={cleared:false,difficulty:s.weaponDungeon.difficulty,unlocked:progress.unlocked,newlyUnlocked:null,tickets:dungeon.tickets,drop:null};
+      s.weaponDungeonProgress={progress:dungeon,asOf:s.updatedAtMs};
     }
     celebrationCredits[i]?.({manual:manuals,pointer:gatePointer});
     if(manualChanged){captureManualProgress(s,a.uid,exists(manualRecords[i]),manuals);tx.set(manualRef,manuals);}
@@ -679,7 +682,11 @@ async function weaponDungeonState(db,uid,now=Date.now(),{allowHidden=false}={}){
     const id=currentRoomId(pointer,'weapon-dungeon');
     const room=id?exists(await tx.get(db.collection(ROOMS).doc(id))):null;
     require('./economy-analytics.cjs').writeRefill(tx,db,uid,pointer.weaponDungeonV1,progress,now);
-    tx.set(ref,{...pointer,weaponDungeonV1:progress});
+    if(JSON.stringify(pointer.weaponDungeonV1)!==JSON.stringify(progress))tx.set(ref,{...pointer,weaponDungeonV1:progress});
+    return weaponDungeonPreview(progress,room,now,{allowHidden});
+  });
+}
+function weaponDungeonPreview(progress,room,now,{allowHidden=false}={}){
     const {byDungeon,...publicProgress}=progress;
     const visibleDungeons=WeaponDungeons.catalog(progress,{allowHidden});
     const visibleIds=new Set(visibleDungeons.map(d=>d.id));
@@ -688,8 +695,7 @@ async function weaponDungeonState(db,uid,now=Date.now(),{allowHidden=false}={}){
       difficulties:WeaponDungeons.DIFFICULTIES.map(d=>({...d,locked:d.index>progress.unlocked,nextRealm:WeaponDungeons.lowerRealm(d.name),lowerRealm:WeaponDungeons.lowerRealm(d.name)})),
       dungeons:visibleDungeons.map(d=>({...d,rewardPools:WeaponDungeonRewards.previewPools(WeaponDungeons.WEAPON_REALMS,d.id)})),
       rewardPools:WeaponDungeonRewards.previewPools(WeaponDungeons.WEAPON_REALMS),
-      active:room?.status==='active'&&room.weaponDungeon&&visibleIds.has(room.weaponDungeon.id||WeaponDungeons.ID)?{roomId:room.id,dungeonId:room.weaponDungeon.id||WeaponDungeons.ID,difficulty:room.weaponDungeon.difficulty}:null};
-  });
+      asOf:now,active:room?.status==='active'&&room.weaponDungeon&&visibleIds.has(room.weaponDungeon.id||WeaponDungeons.ID)?{roomId:room.id,dungeonId:room.weaponDungeon.id||WeaponDungeons.ID,difficulty:room.weaponDungeon.difficulty}:null};
 }
 function createLaunchBattle(uid,user,manual,stage,permanent,now,id,seed,catalog={}){
   const actor=playerActor(user,uid,{},catalog,manual);
@@ -794,7 +800,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
       changed=refreshWeaponGrowth(prior,uid,exists(manualSnap))||changed;
       changed=ensureIntroductions(prior,uid,pointer)||changed;
       if(changed)tx.set(db.collection(ROOMS).doc(prior.id),prior);
-      const result=snapshot(prior,uid);if(isTower)result.towerProgress=campaign;if(mode==='pve'&&!needsAdminReleaseGift(user,exists(manualSnap)))result.manualState=manualResponse(exists(manualSnap),user);return result;
+      const result=snapshot(prior,uid);if(isTower)result.towerProgress=campaign;if(weapon)result.weaponDungeonPreview=weaponDungeonPreview(dungeonProgress,prior,now,{allowHidden:false});if(mode==='pve'&&!needsAdminReleaseGift(user,exists(manualSnap)))result.manualState=manualResponse(exists(manualSnap),user);return result;
     }
     const candidate=wanted||candidates.find(s=>!s.actors.some(a=>a.uid===uid)&&(!prior||s.id<prior.id))?.id;
     const target=candidate?exists(await tx.get(db.collection(ROOMS).doc(candidate))):null;
@@ -834,7 +840,7 @@ async function start(db,uid,selection={},now=Date.now(),{allowHidden=false}={}){
         weaponDungeonStarts:[...(pointer.weaponDungeonStarts||[]),{requestId:startRequest,roomId:s.id,dungeonId:dungeonChoice.id,difficulty:dungeonChoice.difficulty}].slice(-32)}:{})});
     const preferences={['tacticalPreferences.'+a.core]:a.branch,...(mode==='pve'&&!weapon?{tacticalTrialV1:campaign}:{})};
     if(weapon){const E=require('./economy-analytics.cjs');E.writeRefill(tx,db,uid,pointer.weaponDungeonV1,dungeonProgress,now);}
-    tx.update(userRef,preferences);const result=snapshot(s,uid);if(isTower)result.towerProgress=campaign;if(mode==='pve'&&!needsAdminReleaseGift(user,exists(manualSnap)))result.manualState=manualResponse(exists(manualSnap),user);return result;
+    tx.update(userRef,preferences);const result=snapshot(s,uid);if(isTower)result.towerProgress=campaign;if(weapon)result.weaponDungeonPreview=weaponDungeonPreview(dungeonProgress,s,now,{allowHidden:false});if(mode==='pve'&&!needsAdminReleaseGift(user,exists(manualSnap)))result.manualState=manualResponse(exists(manualSnap),user);return result;
   });
 }
 async function state(db,uid,now=Date.now(),mode=''){

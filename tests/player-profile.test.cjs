@@ -125,3 +125,5 @@ test('equipped weapon slots show only supplied public weapons and a clear empty 
  assert.match(source,/includeEquipment:true/);
  assert.match(source,/skipFrame:true/);
 });
+
+test('normal profile fetch combines public character and equipment in one request',()=>{assert.match(source,/includeEquipment:true,includeProfile:true/);assert.match(source,/projectProfile\(uid,combined\.profile,self\)/);});

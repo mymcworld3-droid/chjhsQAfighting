@@ -168,10 +168,12 @@ async function prepareActivity(tx, db, uid, { now, question, receipt, meditation
   }
   if (contributed(state) >= 10) grant(state, 'task/answers', config.rules.task, now);
   if (daysWith(state, 'meditation') >= 2) grant(state, 'task/meditation', config.rules.task, now);
-  return () => {
+  const commit=() => {
     if (changed) save(tx, db, uid, context, state, previous, now);
     return changed;
   };
+  commit.personal=()=>({earned:state.earned,spent:state.spent,balance:Math.max(0,state.earned-state.spent),day:key,answers:bucket.answers.length,contributed:contributed(state),asOf:now});
+  return commit;
 }
 
 async function prepareMilestones(tx, db, uid, now, known) {

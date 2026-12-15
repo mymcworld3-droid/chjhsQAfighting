@@ -51,7 +51,7 @@ const adminAccount = () => window.getCurrentUserData?.()?.isAdmin === true || st
 let state = null, owner = '', tab = 'overview', category = 'all', working = false, lastCheck = 0;
 let collection = {}, selected = {}, armedAction = 'move', centerScroll = 0, trialFocus = '';
 let requestSequence = 0, refreshPromise = null, soloQueue = Promise.resolve(), lastSeen = 0, receipt = null;
-let statusRetryAt=0,titleRetryAt=0;
+let statusRetryAt=0,titleRetryAt=0,personalReceipt=null;
 let countdown = null, festivalClock = null, festivalClockAnchor = 0, festivalClockServer = 0, festivalEnter = true;
 let guardianStrike = null, guardianTimer = null;
 let preview = null;
@@ -82,7 +82,7 @@ function syncTitles(){
     if(target===uid){paintTitle(node,own);return;}
     const entry=remoteTitles.get(target);
     paintTitle(node,entry?.id);
-    if(!entry||now-entry.at>60000)missing.add(target);
+    if(!entry||now-entry.at>300000)missing.add(target);
   });
   if(!uid||titlesPending||!missing.size)return;
   const ids=[...missing].slice(0,50),epoch=titleEpoch;
@@ -262,7 +262,11 @@ function banner() {
 }
 
 function applyData(data) {
+  if(personalReceipt&&data.phase==='earning'&&personalReceipt.asOf>=Number(data.now||0)&&personalReceipt.earned>=Number(data.earned||0)&&personalReceipt.spent>=Number(data.spent||0)){
+    data={...data,earned:personalReceipt.earned,spent:personalReceipt.spent,balance:personalReceipt.balance,today:Math.max(data.today||0,personalReceipt.answers||0),contribution:Math.max(data.contribution||0,personalReceipt.contributed||0)};
+  }
   state = data;
+  lastCheck=Date.now();
   festivalClockAnchor=Date.now();festivalClockServer=Number(data.now)||festivalClockAnchor;
   if(data.selected)acceptCollection(data,getMainUser()?.uid);
   banner();
@@ -279,7 +283,7 @@ async function refresh(force = false) {
     if ([CENTER,SHOP,TRIAL].includes(currentId())) show('page-home');
   }
   if (uid !== owner) {
-    owner = uid; state = null; collection = {}; selected = {}; lastSeen = 0; receipt = null;
+    owner = uid; state = null; personalReceipt=null;collection = {}; selected = {}; lastSeen = 0; receipt = null;
     collectionOwner='';collectionRead=null;collectionReadAt=0;appearanceRevision++;
     remoteTitles.clear();titleEpoch++;titlesPending=false;scheduleTitles();
     clearTimeout(guardianTimer); guardianStrike = null;
@@ -290,7 +294,8 @@ async function refresh(force = false) {
   if (preview || adminAccount()) { banner(); return state; }
   if (refreshPromise) return refreshPromise;
   if(Date.now()<statusRetryAt)return state;
-  if (!force && Date.now() - lastCheck < 30000) return state;
+  const statusTTL=live(state)?60000:300000;
+  if (!force && Date.now() - lastCheck < statusTTL) return state;
   const sequence = ++requestSequence,revision=appearanceRevision;
   refreshPromise = (async () => {
     const data = await api('status');
@@ -684,7 +689,7 @@ async function perform(action, value) {
     return;
   }
   if (action==='category') { category=value; render(); $(SHOP).querySelector('[data-launch="category"][aria-pressed="true"]')?.focus({preventScroll:true}); return; }
-  if (action==='shop') { centerScroll=document.querySelector('main')?.scrollTop||0; show(SHOP); queueArt('shop',true); render(); return; }
+  if (action==='shop') { centerScroll=document.querySelector('main')?.scrollTop||0; show(SHOP); queueArt('shop',true); render(); if(!preview)void refresh(false); return; }
   if (action==='trial-ui') { trialFocus=''; show(TRIAL); queueArt('trial',true); render(); return; }
   if (preview && ['solo','meditation','path','weapon','trial','dungeon'].includes(action)) {
     message('唯讀試玩不會進入正式玩法或累計活動進度；可前往開山試煉自由挑戰。'); return;
@@ -750,11 +755,22 @@ function creditSolo(quiz, choice, {evidenceOnly=false}={}) {
   const input={question:quiz.data.q,options:quiz.data.opts,proof:quiz.soloProof,bankId:quiz.bankQuestionId,drawId:quiz.soloDrawId|| (quiz.soloDrawId=crypto.randomUUID()),choice,...(evidenceOnly?{evidenceOnly:true}:{})};
   soloQueue=soloQueue.then(async()=>{
     if (getMainUser()?.uid!==uid) return;
-    try { await api('solo',input); }
+    const commit=async()=>{
+      const result=await api('solo',input);
+      if(getMainUser()?.uid!==uid||state?.phase!=='earning'||!result.personal)return;
+      const p=result.personal;
+      // The server's committed personal counters are monotone for earnings;
+      // do not overwrite a more recent purchase or status snapshot.
+      if(p.asOf<Number(state.now||0)||p.earned<Number(state.earned||0)||p.spent<Number(state.spent||0))return;
+      personalReceipt=p;Object.assign(state,{earned:p.earned,spent:p.spent,balance:p.balance,today:Math.max(state.today||0,p.answers||0),contribution:Math.max(state.contribution||0,p.contributed||0)});
+      showBalanceOnHome();
+      if([CENTER,SHOP].includes(currentId()))render();
+    };
+    try { await commit(); }
     catch(error) {
       if (!error.status || error.status>=500) {
         await new Promise(resolve=>setTimeout(resolve,500));
-        if (getMainUser()?.uid===uid) await api('solo',input);
+        if (getMainUser()?.uid===uid) await commit();
       }
     }
   }).catch(()=>{});
@@ -875,7 +891,7 @@ function paintProfileDecorations(root,data,{skipFrame=false}={}){
 }
 async function decorateProfile(root, uid, self, isCurrent, supplied=null, options={}) {
   try{
-    const data=supplied||(self?await api('collection'):await api('profile',{uid}));
+    const data=supplied||(self?await readCollection():await api('profile',{uid}));
     if(!isCurrent())return;
     paintProfileDecorations(root,data,options);
   }catch(_){/* Cosmetics cannot prevent viewing a profile. */}
@@ -920,7 +936,7 @@ async function openWardrobe(){
   root.innerHTML=wardrobeHeader()+'<p class="launch-wardrobe-loading" role="status">讀取幻化收藏…</p>';
   try{
     const [data,products]=await Promise.all([
-      api('collection'),
+      readCollection(),
       Promise.resolve().then(()=>window.loadOwnedWardrobeItems?.()||[]).then(items=>({items,failed:false}),()=>({items:[],failed:true}))
     ]);
     if(sequence!==wardrobeSequence||getMainUser()?.uid!==uid||currentId()!==WARDROBE)return;
@@ -960,17 +976,25 @@ document.addEventListener('click',async event=>{
   if(scroller)scroller.scrollTop=scrollTop;
 });
 
-function updateCollection(force=false) {
+function readCollection(force=false) {
   const uid=getMainUser()?.uid;
-  if(!uid||document.visibilityState==='hidden'||collectionRead||(!force&&collectionOwner===uid&&Date.now()-collectionReadAt<60000))return;
-  const revision=appearanceRevision;
-  const task=api('collection').then(data=>{
-    if(getMainUser()?.uid!==uid||revision!==appearanceRevision)return;
+  if(!uid)return Promise.reject(Error('請先登入'));
+  if(collectionRead&&collectionRead.uid===uid)return collectionRead.promise;
+  if(!force&&collectionOwner===uid&&Date.now()-collectionReadAt<300000)return Promise.resolve({collection,selected});
+  const revision=appearanceRevision,entry={uid,promise:null};
+  entry.promise=api('collection').then(data=>{
+    if(getMainUser()?.uid!==uid)throw Error('帳號已切換');
+    if(revision!==appearanceRevision)return {collection,selected};
     const changed=JSON.stringify(data.collection)!==JSON.stringify(collection)||JSON.stringify(data.selected)!==JSON.stringify(selected);
     acceptCollection(data,uid);
     if(changed)window.dispatchEvent(new Event('xiuxian:celebration-appearance'));
-  }).catch(()=>{}).finally(()=>{if(collectionRead===task)collectionRead=null;});
-  collectionRead=task;
+    return {collection,selected};
+  }).finally(()=>{if(collectionRead===entry)collectionRead=null;});
+  collectionRead=entry;return entry.promise;
+}
+function updateCollection(force=false) {
+  if(document.visibilityState==='hidden')return;
+  void readCollection(force).catch(()=>{});
 }
 
 const adminRoot=()=> $('admin-launch-celebration');
@@ -1057,6 +1081,7 @@ function equippedSkin(weaponId) {
 
 window.QALaunchCelebration=Object.freeze({
   creditSolo,decorateProfile,skinControl,
+  rememberPublicTitle(uid,title){if(!uid||uid===getMainUser()?.uid)return;remoteTitles.set(uid,{id:TITLE_IDS.has(title)?title:null,at:Date.now()});while(remoteTitles.size>1000)remoteTitles.delete(remoteTitles.keys().next().value);scheduleTitles();},
   async getAnnouncement() {
     const notice = await refresh();
     if (notice?.phase === 'ended' || !validSchedule(notice)) return '';
@@ -1091,7 +1116,7 @@ document.addEventListener('click',async event=>{
     if (target.hasAttribute('data-launch-entry')) {
       if (adminAccount()) { await openPreview('earning'); return; }
       tab='overview';centerScroll=0;visitCenter();
-      const data = await refresh(true);
+      const data = await refresh(false);
       if (currentId()===CENTER && adminAccount() && !preview) { await openPreview('earning'); return; }
       if (currentId()===CENTER && !preview && !data && !live(state))
         message('暫時無法確認活動狀態，請稍後再試。',true);

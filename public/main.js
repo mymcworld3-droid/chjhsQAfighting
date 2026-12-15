@@ -18,7 +18,7 @@ void import('./cultivation/training-render-guard.js').catch(error => {
 void import('./cultivation/player-analytics-client.js?v=20261016-events1').catch(error => {
   console.warn('[Player Analytics] optional tracking module unavailable', error);
 });
-void import('./cultivation/launch-celebration.js?v=20261211-title-audio-v1').catch(error => console.warn('[Launch celebration]', error));
+void import('./cultivation/launch-celebration.js?v=20261215-d1-social-v1').catch(error => console.warn('[Launch celebration]', error));
 void import('./cultivation/game-issue-report.js').catch(error => console.warn('[Game issue report]', error));
 void import('./cultivation/quiz-scope-exclusion.js?v=20261120-battle-scope-parity-v1').catch(error => console.warn('[Quiz scope exclusion]', error));
 void import('./cultivation/classroom.js').catch(error => {
@@ -111,7 +111,7 @@ let xiuxianFeatureLoadStarted = false;
 let xiuxianReadyTimer = null;
 let resolveXiuxianFeatureGate;
 const xiuxianFeatureGate = new Promise((resolve) => { resolveXiuxianFeatureGate = resolve; });
-const XIUXIAN_FEATURE_BUILD = '20261215-d1-six-v1';
+const XIUXIAN_FEATURE_BUILD = '20261215-d1-social-v1';
 const BATTLE_FEATURE_BUILD = '20261022-ocean-balance1';
 
 // Optional and fail-closed: never delay login or the other feature modules.
@@ -217,17 +217,17 @@ async function loadXiuxianFeaturesSafely() {
       ) {
         loadedModule = await import(`${modulePath}?v=${BATTLE_FEATURE_BUILD}`);
       } else if (modulePath === './cultivation/player-profile.js') {
-        loadedModule = await import(`${modulePath}?v=20261210-equipped-profile`);
+        loadedModule = await import(`${modulePath}?v=20261215-d1-social-v1`);
       } else if (modulePath === './cultivation/friend-requests.js') {
         loadedModule = await import(`${modulePath}?v=20261202-d1-realtime-v1`);
       } else if (modulePath === './cultivation/tactical-combat.js') {
-        loadedModule = await import(`${modulePath}?v=20261215-d1-six-v1`);
+        loadedModule = await import(`${modulePath}?v=20261215-d1-social-v1`);
       } else if (modulePath === './cultivation/daily-meditation.js') {
-        loadedModule = await import(`${modulePath}?v=20261215-d1-six-v1`);
+        loadedModule = await import(`${modulePath}?v=20261215-d1-social-v1`);
       } else if (modulePath === './cultivation/home-wireframe.js') {
         loadedModule = await import(`${modulePath}?v=20261215-tower-preload-v1`);
       } else if (modulePath === './cultivation/weapon-dungeons-page.js') {
-        loadedModule = await import(`${modulePath}?v=20261215-d1-six-v1`);
+        loadedModule = await import(`${modulePath}?v=20261215-d1-social-v1`);
       } else if (modulePath === './cultivation/scope-fullscreen.js' || modulePath === './cultivation/dongfu-settings-collapsible.js') {
         loadedModule = await import(`${modulePath}?v=20261211-profile-autosave-v1`);
       } else if (modulePath === './cultivation/manual-training-page.js') {
@@ -266,7 +266,7 @@ async function loadXiuxianFeaturesSafely() {
   window.dispatchEvent(new CustomEvent('xiuxian:user-ready'));
   // Friend chat is optional: a slow BD connection must never block login,
   // quizzes, battles or the existing global chat.
-  void import('./cultivation/alliance-friend-chat.js?v=20261210-scope-share-room')
+  void import('./cultivation/alliance-friend-chat.js?v=20261215-d1-social-v1')
     .catch(error => console.warn('[Alliance chat] optional module unavailable:', error));
   resolveXiuxianFeatureGate(result);
   // 遊戲已可開始，再載入市集。市集若故障不影響其餘功能。

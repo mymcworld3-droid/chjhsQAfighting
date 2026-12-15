@@ -17,6 +17,11 @@ import './launch-weapon-skins.js';
   const MODAL_ID = 'xiuxian-player-profile';
   let requestToken = 0;
   let previousFocus = null;
+  let profileOwner='';const profileCache=new Map();
+  function clearProfileCache(){profileCache.clear();profileOwner=getAuth(getApp()).currentUser?.uid||'';}
+  window.addEventListener('xiuxian:celebration-appearance',clearProfileCache);
+  window.addEventListener('xiuxian:manual-loadout-updated',clearProfileCache);
+  window.addEventListener('xiuxian:manual-growth-updated',clearProfileCache);
 
   function esc(value) {
     return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -86,7 +91,7 @@ import './launch-weapon-skins.js';
     const live = self ? window.getCombatStats?.() : null;
     const attack = number(live?.attack ?? stats.attack ?? 200);
     const maxHp = Math.max(1, number(live?.maxHp ?? (
-      (Number(stats.maxHp) || 1000) + (window.QATrainingAccessRules?.hpBonus(data) || 0)
+      (Number(stats.maxHp) || 1000) + (Number.isFinite(data?.publicHpBonus)?data.publicHpBonus:(window.QATrainingAccessRules?.hpBonus(data) || 0))
     )));
     return {
       uid, name: String(data?.displayName || '無名修士'),
@@ -146,10 +151,26 @@ import './launch-weapon-skins.js';
       const user = getAuth(getApp()).currentUser;
       if (!user) throw new Error('請先登入才能查看修士資料。');
       const self = user.uid === uid;
-      const snap = await getDoc(doc(getFirestore(getApp()), 'users', uid));
-      if (token !== requestToken) return;
-      if (!snap.exists()) { body.innerHTML = '<p class="xpp-loading">查無此修士或帳號已刪除。</p>'; return; }
-      const profile = projectProfile(uid, snap.data(), self);
+      if(profileOwner!==user.uid)clearProfileCache();
+      let entry=profileCache.get(uid);
+      if(!entry||!entry.pending&&(Date.now()-entry.at>=60000||self)){
+        const pending=authenticatedMainFetch('/api/launch-celebration/profile',{method:'POST',body:JSON.stringify({uid,includeEquipment:true,includeProfile:true})}).then(async response=>{
+          const data=await response.json();if(!response.ok||!data.ok||!data.profile)throw Error(data.error||'修士資料暫時無法讀取');return data;
+        });
+        entry={at:Date.now(),pending};profileCache.set(uid,entry);
+        const current=entry;
+        pending.then(data=>{if(profileCache.get(uid)===current){current.data=data;current.pending=null;}},()=>{if(profileCache.get(uid)===current)profileCache.delete(uid);});
+        while(profileCache.size>100)profileCache.delete(profileCache.keys().next().value);
+      }
+      let combined;
+      try{combined=entry.data||await entry.pending;}catch(error){
+        if(token!==requestToken||getAuth(getApp()).currentUser?.uid!==user.uid)return;
+        const snap=await getDoc(doc(getFirestore(getApp()), 'users', uid));
+        if(!snap.exists())throw error;
+        combined={ok:false,profile:snap.data()};
+      }
+      if(token!==requestToken||getAuth(getApp()).currentUser?.uid!==user.uid)return;
+      const profile=projectProfile(uid,combined.profile,self);
       body.innerHTML = profileMarkup(profile);
       paintFrame(body,profile.frame,false);
       // Read only the two equipped weapon slots and public cosmetic choices.
@@ -157,10 +178,10 @@ import './launch-weapon-skins.js';
       void (async()=>{
         const target=body.querySelector('[data-xpp-weapons]');
         try{
-          const response=await authenticatedMainFetch('/api/launch-celebration/profile',{method:'POST',body:JSON.stringify({uid,includeEquipment:true})});
-          const data=await response.json();
+          const data=combined;
           if(token!==requestToken||getAuth(getApp()).currentUser?.uid!==user.uid)return;
-          if(!response.ok||!data.ok||!Array.isArray(data.weapons))throw Error('裝備讀取失敗');
+          if(!data.ok||!Array.isArray(data.weapons))throw Error('裝備讀取失敗');
+          window.QALaunchCelebration?.rememberPublicTitle(uid,data.selected?.title);
           target.innerHTML=weaponMarkup(data.weapons);
           target.querySelectorAll('img[data-xpp-original]').forEach(img=>img.addEventListener('error',()=>{
             const original=img.dataset.xppOriginal;
