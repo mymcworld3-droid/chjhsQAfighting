@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v16",
+  "revision": "senior-chinese-supplement-v17",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -1846,6 +1846,1046 @@
       "text": "兩孩子看池塘，一人說魚都停在陰影，另一人說魚一直游。交換位置才知前者看到岸邊水面，後者看到深區。此後一起記錄不同時刻的位置，不從一次觀察推定全部。理解他人不只是同意結論，而是辨明對方看見什麼和尚未看見什麼。",
       "connection": "觀點、推論、生命",
       "lexicon": []
+    },
+    "pd-stork": {
+      "id": "pd-stork",
+      "title": "登鸛雀樓",
+      "author": "王之渙",
+      "genre": "五言絕句",
+      "text": "白日依山盡，黃河入海流。欲窮千里目，更上一層樓。",
+      "connection": "登高視野、由景入理",
+      "source": "https://zh.wikisource.org/zh-hant/登鸛雀樓_(王之渙)",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "一作朱斌詩，來源另記入字異文。",
+      "lexicon": []
+    },
+    "pd-red-beans": {
+      "id": "pd-red-beans",
+      "title": "相思",
+      "author": "王維",
+      "genre": "五言絕句",
+      "text": "紅豆生南國，春來發幾枝。願君多采擷，此物最相思。",
+      "connection": "借物寄情、問句與象徵",
+      "source": "https://zh.wikisource.org/zh-hant/相思",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "春、幾、願等字另有異文。",
+      "lexicon": []
+    },
+    "pd-deer": {
+      "id": "pd-deer",
+      "title": "鹿柴",
+      "author": "王維",
+      "genre": "五言絕句",
+      "text": "空山不見人，但聞人語響。返景入深林，復照青苔上。",
+      "connection": "以聲襯靜、光線與空間",
+      "source": "https://zh.wikisource.org/zh-hant/鹿柴_(王維)",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依所列公版底本，非出版社指定版本。",
+      "lexicon": []
+    },
+    "pd-wine": {
+      "id": "pd-wine",
+      "title": "問劉十九",
+      "author": "白居易",
+      "genre": "五言絕句",
+      "text": "綠螘新醅酒，紅泥小火爐。晚來天欲雪，能飲一杯無？",
+      "connection": "色彩與冷暖對照、邀請語氣",
+      "source": "https://zh.wikisource.org/zh-hant/問劉十九",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採來源綠螘字形。",
+      "lexicon": []
+    },
+    "pd-quiet-night": {
+      "id": "pd-quiet-night",
+      "title": "靜夜思",
+      "author": "李白",
+      "genre": "五言絕句",
+      "text": "牀前明月光，疑是地上霜。舉頭望明月，低頭思故鄉。",
+      "connection": "月光意象、動作與思鄉",
+      "source": "https://zh.wikisource.org/zh-hant/靜夜思",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採唐詩三百首本；另有看月光、望山月等異文。",
+      "lexicon": []
+    },
+    "pd-sunset": {
+      "id": "pd-sunset",
+      "title": "樂遊原",
+      "author": "李商隱",
+      "genre": "五言絕句",
+      "text": "向晚意不適，驅車登古原。夕陽無限好，只是近黃昏。",
+      "connection": "景物與心境、轉折",
+      "source": "https://zh.wikisource.org/zh-hant/樂遊原_(向晚意不適)",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依所列公版底本，非出版社指定版本。",
+      "lexicon": []
+    },
+    "pd-jiande": {
+      "id": "pd-jiande",
+      "title": "宿建德江",
+      "author": "孟浩然",
+      "genre": "五言絕句",
+      "text": "移舟泊煙渚，日暮客愁新。野曠天低樹，江清月近人。",
+      "connection": "旅愁、遠近視角與景情",
+      "source": "https://zh.wikisource.org/zh-hant/宿建德江",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "煙一作幽。",
+      "lexicon": []
+    },
+    "pd-spring-dawn": {
+      "id": "pd-spring-dawn",
+      "title": "春曉",
+      "author": "孟浩然",
+      "genre": "五言絕句",
+      "text": "春眠不覺曉，處處聞啼鳥。夜來風雨聲，花落知多少。",
+      "connection": "聽覺、回想與問句",
+      "source": "https://zh.wikisource.org/zh-hant/千家詩/卷一#春曉",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "夜來風雨聲另有異文。",
+      "lexicon": []
+    },
+    "pd-hermit": {
+      "id": "pd-hermit",
+      "title": "尋隱者不遇",
+      "author": "賈島",
+      "genre": "五言絕句",
+      "text": "松下問童子，言師採藥去。只在此山中，雲深不知處。",
+      "connection": "省略問句、對話與留白",
+      "source": "https://zh.wikisource.org/zh-hant/尋隱者不遇",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "一作孫革詩。",
+      "lexicon": []
+    },
+    "pd-ice-heart": {
+      "id": "pd-ice-heart",
+      "title": "芙蓉樓送辛漸（其一）",
+      "author": "王昌齡",
+      "genre": "七言絕句",
+      "text": "寒雨連江夜入吳，平明送客楚山孤。洛陽親友如相問，一片冰心在玉壺。",
+      "connection": "送別、比喻與人格自況",
+      "source": "https://zh.wikisource.org/zh-hant/芙蓉樓送辛漸_(寒雨連天夜入湖)",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依所列公版底本，非出版社指定版本。",
+      "lexicon": []
+    },
+    "pd-double-nine": {
+      "id": "pd-double-nine",
+      "title": "九月九日憶山東兄弟",
+      "author": "王維",
+      "genre": "七言絕句",
+      "text": "獨在異鄉為異客，每逢佳節倍思親。遙知兄弟登高處，遍插茱萸少一人。",
+      "connection": "節俗、虛實與對面落筆",
+      "source": "https://zh.wikisource.org/zh-hant/九月九日憶山東兄弟",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依所列公版底本，非出版社指定版本。",
+      "lexicon": []
+    },
+    "pd-messenger": {
+      "id": "pd-messenger",
+      "title": "逢入京使",
+      "author": "岑參",
+      "genre": "七言絕句",
+      "text": "故園東望路漫漫，雙袖龍鍾淚不乾。馬上相逢無紙筆，憑君傳語報平安。",
+      "connection": "動作細節、家書與思念",
+      "source": "https://zh.wikisource.org/zh-hant/逢入京使",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依所列公版底本，非出版社指定版本。",
+      "lexicon": []
+    },
+    "pd-frontier-flute": {
+      "id": "pd-frontier-flute",
+      "title": "夜上受降城聞笛",
+      "author": "李益",
+      "genre": "七言絕句",
+      "text": "回樂峰前沙似雪，受降城下月如霜。不知何處吹蘆管，一夜征人盡望鄉。",
+      "connection": "視聽意象、集體思鄉",
+      "source": "https://zh.wikisource.org/zh-hant/夜上受降城聞笛",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "峰一作烽，蘆管一作蘆笛。",
+      "lexicon": []
+    },
+    "pd-jiasheng": {
+      "id": "pd-jiasheng",
+      "title": "賈生",
+      "author": "李商隱",
+      "genre": "七言絕句",
+      "text": "宣室求賢訪逐臣，賈生才調更無倫。可憐夜半虛前席，不問蒼生問鬼神。",
+      "connection": "反諷、用人與問政",
+      "source": "https://zh.wikisource.org/zh-hant/賈生",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依所列公版底本，非出版社指定版本。",
+      "lexicon": []
+    },
+    "pd-night-letter": {
+      "id": "pd-night-letter",
+      "title": "夜雨寄北",
+      "author": "李商隱",
+      "genre": "七言絕句",
+      "text": "君問歸期未有期，巴山夜雨漲秋池。何當共剪西窗燭，卻話巴山夜雨時。",
+      "connection": "時間交錯、重複與思念",
+      "source": "https://zh.wikisource.org/zh-hant/夜雨寄北",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "何當一作何時；若為所選原課，不作課外對照。",
+      "lexicon": []
+    },
+    "pd-reunion": {
+      "id": "pd-reunion",
+      "title": "江南逢李龜年",
+      "author": "杜甫",
+      "genre": "七言絕句",
+      "text": "岐王宅裏尋常見，崔九堂前㡬度聞。正是江南好風景，落花時節又逢君。",
+      "connection": "今昔對比、景物與身世",
+      "source": "https://zh.wikisource.org/zh-hant/江南逢李龜年",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "正是一作正值，㡬為底本字形。",
+      "lexicon": []
+    },
+    "pd-autumn-night": {
+      "id": "pd-autumn-night",
+      "title": "秋夕",
+      "author": "杜牧",
+      "genre": "七言絕句",
+      "text": "銀燭秋光冷畫屏，輕羅小扇撲流螢。天階夜色涼如水，臥看牽牛織女星。",
+      "connection": "冷色調、人物動作與孤寂",
+      "source": "https://zh.wikisource.org/zh-hant/秋夕_(杜牧)",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "銀、天階、臥等另有異文。",
+      "lexicon": []
+    },
+    "pd-red-cliff": {
+      "id": "pd-red-cliff",
+      "title": "赤壁",
+      "author": "杜牧",
+      "genre": "七言絕句",
+      "text": "折戟沉沙鐵未銷，自將磨洗認前朝。東風不與周郎便，銅雀春深鎖二喬。",
+      "connection": "懷古、假設與因果反思",
+      "source": "https://zh.wikisource.org/zh-hant/赤壁",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "未一作半；喬字另有版本。",
+      "lexicon": []
+    },
+    "pd-west-stream": {
+      "id": "pd-west-stream",
+      "title": "滁州西澗",
+      "author": "韋應物",
+      "genre": "七言絕句",
+      "text": "獨憐幽草澗邊生，上有黃鸝深樹鳴。春潮帶雨晚來急，野渡無人舟自橫。",
+      "connection": "動靜對照、空間與觀察",
+      "source": "https://zh.wikisource.org/zh-hant/滁州西澗",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "幽、深樹等另有異文。",
+      "lexicon": []
+    },
+    "pd-spring-walk": {
+      "id": "pd-spring-walk",
+      "title": "春日偶成",
+      "author": "程顥",
+      "genre": "七言絕句",
+      "text": "雲淡風輕近午天，傍花隨柳過前川。時人不識予心樂，將謂偷閑學少年。",
+      "connection": "遊賞與他人觀點",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#春日偶成",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-spring-day": {
+      "id": "pd-spring-day",
+      "title": "春日",
+      "author": "朱熹",
+      "genre": "七言絕句",
+      "text": "勝日尋芳泗水濱，無邊光景一時新。等閒識得東風面，萬紫千紅總是春。",
+      "connection": "景物鋪陳、色彩與意象",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#春日",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-spring-evening": {
+      "id": "pd-spring-evening",
+      "title": "春宵",
+      "author": "蘇軾",
+      "genre": "七言絕句",
+      "text": "春宵一刻值千金，花有清香月有陰。歌管樓臺聲細細，鞦韆院落夜沉沉。",
+      "connection": "時間價值、嗅覺與聲音",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#春宵",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-early-spring-east": {
+      "id": "pd-early-spring-east",
+      "title": "城東早春",
+      "author": "楊巨源",
+      "genre": "七言絕句",
+      "text": "詩家清景在新春，綠柳才黃半未勻。若待上林花似錦，出門俱是看花人。",
+      "connection": "觀察角度、早春與盛春對比",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#城東早春",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-spring-insomnia": {
+      "id": "pd-spring-insomnia",
+      "title": "春夜",
+      "author": "王安石",
+      "genre": "七言絕句",
+      "text": "金爐香燼漏聲殘，剪剪輕風陣陣寒。春色惱人眠不得，月移花影上欄桿。",
+      "connection": "時間推移、感官與心情",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#春夜",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-spring-rain": {
+      "id": "pd-spring-rain",
+      "title": "初春小雨",
+      "author": "韓愈",
+      "genre": "七言絕句",
+      "text": "天街小雨潤如酥，草色遙看近卻無。最是一年春好處，絕勝煙柳滿皇都。",
+      "connection": "遠近視角、比喻與比較",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#初春小雨",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-new-year": {
+      "id": "pd-new-year",
+      "title": "元日",
+      "author": "王安石",
+      "genre": "七言絕句",
+      "text": "爆竹聲中一歲除，春風送暖入屠蘇。千門萬戶曈曈日，總把新桃換舊符。",
+      "connection": "節俗、今昔轉換與聲光",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#元日",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-spring-start": {
+      "id": "pd-spring-start",
+      "title": "立春偶成",
+      "author": "張栻",
+      "genre": "七言絕句",
+      "text": "律回歲晚冰霜少，春到人間草木知。便覺眼前生意滿，東風吹水綠參差。",
+      "connection": "時序變化、擬人與色彩",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#立春偶成",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-begonia": {
+      "id": "pd-begonia",
+      "title": "海棠",
+      "author": "蘇軾",
+      "genre": "七言絕句",
+      "text": "東風嫋嫋泛崇光，香霧空濛月轉廊。只恐夜深花睡去，故燒高燭照紅粧。",
+      "connection": "擬人、借景與惜花",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#海棠",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-qingming": {
+      "id": "pd-qingming",
+      "title": "清明（清明時節雨紛紛）",
+      "author": "杜牧（傳統題署）",
+      "genre": "七言絕句",
+      "text": "清明時節雨紛紛，路上行人欲斷魂。借問酒家何處有？牧童遙指杏花村。",
+      "connection": "節俗、問答與動作",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#清明",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-village-festival": {
+      "id": "pd-village-festival",
+      "title": "社日",
+      "author": "王駕（傳統題署）",
+      "genre": "七言絕句",
+      "text": "鵝湖山下稻粱肥，豚柵雞棲半掩扉。桑柘影斜春社散，家家扶得醉人歸。",
+      "connection": "鄉村生活、節日敘事",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#社日",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-cold-food": {
+      "id": "pd-cold-food",
+      "title": "寒食",
+      "author": "韓翃",
+      "genre": "七言絕句",
+      "text": "春城無處不飛花，寒食東風御柳斜。日暮漢宮傳蠟燭，輕煙散入五侯家。",
+      "connection": "節俗、階層與景物",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#寒食",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-jiangnan": {
+      "id": "pd-jiangnan",
+      "title": "江南春",
+      "author": "杜牧",
+      "genre": "七言絕句",
+      "text": "千里鶯啼綠映紅，水村山郭酒旗風。南朝四百八十寺，多少樓臺煙雨中。",
+      "connection": "空間鋪陳、今昔與數字",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#江南春",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-garden": {
+      "id": "pd-garden",
+      "title": "遊園不值",
+      "author": "葉紹翁",
+      "genre": "七言絕句",
+      "text": "應憐屐齒印蒼苔，小扣柴扉久不開。春色滿園關不住，一支紅杏出牆來。",
+      "connection": "局部與整體、轉折與想像",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#遊園不值",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-guest": {
+      "id": "pd-guest",
+      "title": "客中行",
+      "author": "李白",
+      "genre": "七言絕句",
+      "text": "蘭陵美酒鬱金香，玉碗盛來琥珀光。但使主人能醉客，不知何處是他鄉。",
+      "connection": "感官描寫、主客與歸屬",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#客中行",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-clear-after-rain": {
+      "id": "pd-clear-after-rain",
+      "title": "春晴",
+      "author": "王駕（傳統題署）",
+      "genre": "七言絕句",
+      "text": "雨來未見花間蕊，雨後全無葉底花。蜂蝶紛紛過牆去，卻疑春色在鄰家。",
+      "connection": "雨前雨後對照、觀察推測",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#春晴",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-late-spring": {
+      "id": "pd-late-spring",
+      "title": "晚春（草樹知春）",
+      "author": "韓愈",
+      "genre": "七言絕句",
+      "text": "草樹知春不久歸，百般紅紫斗芳菲。楊花榆莢無才思，惟解漫天作雪飛。",
+      "connection": "擬人、比較與不同表現",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#晚春",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-waiting": {
+      "id": "pd-waiting",
+      "title": "有約",
+      "author": "趙師秀",
+      "genre": "七言絕句",
+      "text": "黃梅時節家家雨，青草池塘處處蛙。有約不來過夜半，閒敲棋子落燈花。",
+      "connection": "等待、聲景與動作側寫",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#有約",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-sanqu": {
+      "id": "pd-sanqu",
+      "title": "三衢道中",
+      "author": "曾幾",
+      "genre": "七言絕句",
+      "text": "梅子黃時日日晴，小溪汛盡卻山行。綠陰不減來時路，添得黃鸝四五聲。",
+      "connection": "移動視角、來回對照",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#三衢道中",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-summer-pavilion": {
+      "id": "pd-summer-pavilion",
+      "title": "山亭夏日",
+      "author": "高駢",
+      "genre": "七言絕句",
+      "text": "綠樹陰濃夏日長，樓臺倒影入池塘。水晶簾動微風起，滿架薔薇一院香。",
+      "connection": "倒影、動靜與嗅覺",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#山亭夏日",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-farm-work": {
+      "id": "pd-farm-work",
+      "title": "田家（晝出耘田）",
+      "author": "范成大",
+      "genre": "七言絕句",
+      "text": "晝出耘田夜績麻，村莊兒女各當家。童孫未解供耕織，也傍桑陰學種瓜。",
+      "connection": "農事分工、兒童模仿與生活",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#田家",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-village-april": {
+      "id": "pd-village-april",
+      "title": "村居即事",
+      "author": "翁卷",
+      "genre": "七言絕句",
+      "text": "綠遍山原白滿川，子規聲裡雨如煙。鄉村四月閒人少，纔了蠶桑又插田。",
+      "connection": "時序、勞動與聲景",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#村居即事",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-village-dusk": {
+      "id": "pd-village-dusk",
+      "title": "村晚",
+      "author": "雷震",
+      "genre": "七言絕句",
+      "text": "草滿池塘水滿陂，山銜落日浸寒漪。牧童歸去橫牛背，短笛無腔信口吹。",
+      "connection": "景情、擬人與聲音",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#村晚",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-lake-wall": {
+      "id": "pd-lake-wall",
+      "title": "書湖陰先生壁",
+      "author": "王安石",
+      "genre": "七言絕句",
+      "text": "茅檐長掃淨無苔，花木成畦手自栽。一水護田將綠繞，兩山排闥送青來。",
+      "connection": "擬人、居所與自然",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#書湖陰先生壁",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-wuyi": {
+      "id": "pd-wuyi",
+      "title": "烏衣巷",
+      "author": "劉禹錫",
+      "genre": "七言絕句",
+      "text": "朱雀橋邊野草花，烏衣巷口夕陽斜。舊時王謝堂前燕，飛入尋常百姓家。",
+      "connection": "燕子意象、盛衰與今昔",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#烏衣巷",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-mid-autumn": {
+      "id": "pd-mid-autumn",
+      "title": "中秋月",
+      "author": "蘇軾",
+      "genre": "七言絕句",
+      "text": "暮雲收盡溢清寒，銀漢無聲轉玉盤。此生此夜不長好，明月明年何處看。",
+      "connection": "月亮比喻、聚散與時間",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#中秋月",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-linan": {
+      "id": "pd-linan",
+      "title": "題臨安邸",
+      "author": "林升",
+      "genre": "七言絕句",
+      "text": "山外青山樓外樓，西湖歌舞幾時休？暖風熏得遊人醉，直把杭州作汴州。",
+      "connection": "反問、反諷與家國",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#題臨安邸",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-lotus-lake": {
+      "id": "pd-lotus-lake",
+      "title": "曉出淨慈寺送林子方",
+      "author": "楊萬里",
+      "genre": "七言絕句",
+      "text": "畢竟西湖六月中，風光不與四時同。接天蓮葉無窮碧，映日荷花別樣紅。",
+      "connection": "色彩、視野與誇飾",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#曉出淨慈寺送林子方",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-west-lake": {
+      "id": "pd-west-lake",
+      "title": "飲湖上初晴後雨",
+      "author": "蘇軾",
+      "genre": "七言絕句",
+      "text": "水光瀲灧晴方好，山色空濛雨亦奇。若把西湖比西子，淡粧濃抹總相宜。",
+      "connection": "晴雨比較、比喻與審美",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#飲湖上初晴後雨",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-reading-pond": {
+      "id": "pd-reading-pond",
+      "title": "觀書有感（半畝方塘）",
+      "author": "朱熹",
+      "genre": "七言絕句",
+      "text": "半畝方塘一鑑開，天光雲影共徘佪。問渠那得清如許？為有源頭活水來。",
+      "connection": "比喻、設問與知識更新",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#觀書有感",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-maple-bridge": {
+      "id": "pd-maple-bridge",
+      "title": "楓橋夜泊",
+      "author": "張繼",
+      "genre": "七言絕句",
+      "text": "月落烏啼霜滿天，江楓漁火對愁眠。姑蘇城外寒山寺，夜半鐘聲到客船。",
+      "connection": "視聽交織、遠近與旅愁",
+      "source": "https://zh.wikisource.org/w/index.php?title=千家詩/卷三&oldid=2574062#楓橋夜泊",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採維基文庫千家詩卷三底本，標點整理；不以異文或不同題名作唯一判分依據。",
+      "lexicon": []
+    },
+    "pd-lunyu-learn": {
+      "id": "pd-lunyu-learn",
+      "title": "論語・學而一之一（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「學而時習之，不亦說乎？有朋自遠方來，不亦樂乎？人不知而不慍，不亦君子乎？」",
+      "connection": "反問、學習與待人",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-reflect": {
+      "id": "pd-lunyu-reflect",
+      "title": "論語・學而一之四（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "曾子曰：「吾日三省吾身：爲人謀而不忠乎？與朋友交而不信乎？傳不習乎？」",
+      "connection": "排比、自我省察",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-govern": {
+      "id": "pd-lunyu-govern",
+      "title": "論語・學而一之五（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「道千乘之國，敬事而信，節用而愛人，使民以時。」",
+      "connection": "治理、節用與責任",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-practice": {
+      "id": "pd-lunyu-practice",
+      "title": "論語・學而一之六（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「弟子入則孝，出則弟，謹而信，汎愛眾，而親仁。行有餘力，則以學文。」",
+      "connection": "行為與學習、並列",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-harmony": {
+      "id": "pd-lunyu-harmony",
+      "title": "論語・學而一之十二（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "有子曰：「禮之用，和爲貴；先王之道，斯爲美；小大由之。有所不行，知和而和，不以禮節之，亦不可行也。」",
+      "connection": "和與禮的條件、讓步",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-promise": {
+      "id": "pd-lunyu-promise",
+      "title": "論語・學而一之十三（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "有子曰：「信近於義，言可復也；恭近於禮，遠恥辱也。因不失其親，亦可宗也。」",
+      "connection": "信義、禮與承諾",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-study-life": {
+      "id": "pd-lunyu-study-life",
+      "title": "論語・學而一之十四（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「君子食無求飽，居無求安，敏於事而愼於言，就有道而正焉：可謂好學也已。」",
+      "connection": "學習態度、行動與言語",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-know-others": {
+      "id": "pd-lunyu-know-others",
+      "title": "論語・學而一之十六（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「不患人之不己知，患不知人也。」",
+      "connection": "對照、自省與認識他人",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-north-star": {
+      "id": "pd-lunyu-north-star",
+      "title": "論語・為政二之一（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「爲政以德，譬如北辰，居其所，而眾星共之。」",
+      "connection": "比喻、領導方式",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-law-morals": {
+      "id": "pd-lunyu-law-morals",
+      "title": "論語・為政二之三（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「道之以政，齊之以刑，民免而無恥；道之以德，齊之以禮，有恥且格。」",
+      "connection": "對比、治理與內在規範",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-ages": {
+      "id": "pd-lunyu-ages",
+      "title": "論語・為政二之四（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「吾十有五而志於學；三十而立；四十而不惑；五十而知天命；六十而耳順；七十而從心所欲，不踰矩。」",
+      "connection": "時間序列、生命階段",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-review": {
+      "id": "pd-lunyu-review",
+      "title": "論語・為政二之十一（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「溫故而知新，可以爲師矣。」",
+      "connection": "舊知與新知、推論",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-act-first": {
+      "id": "pd-lunyu-act-first",
+      "title": "論語・為政二之十三（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子貢問君子。子曰：「先行其言，而後從之。」",
+      "connection": "言行順序",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-study-think": {
+      "id": "pd-lunyu-study-think",
+      "title": "論語・為政二之十五（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「學而不思則罔，思而不學則殆。」",
+      "connection": "對偶、學思相輔",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-knowledge": {
+      "id": "pd-lunyu-knowledge",
+      "title": "論語・為政二之十七（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「由，誨女知之乎！知之爲知之，不知爲不知，是知也。」",
+      "connection": "認知界限、反覆",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-doubt": {
+      "id": "pd-lunyu-doubt",
+      "title": "論語・為政二之十八（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子張學干祿。子曰：「多聞闕疑，愼言其餘，則寡尤；多見闕殆，愼行其餘，則寡悔。言寡尤，行寡悔，祿在其中矣。」",
+      "connection": "證據不足、言行謹慎",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-trust": {
+      "id": "pd-lunyu-trust",
+      "title": "論語・為政二之二十二（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「人而無信，不知其可也。大車無輗，小車無軏，其何以行之哉？」",
+      "connection": "類比與信任",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-evidence": {
+      "id": "pd-lunyu-evidence",
+      "title": "論語・八佾三之九（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「夏禮，吾能言之，杞不足徵也；殷禮，吾能言之，宋不足徵也。文獻不足故也，足，則吾能徵之矣。」",
+      "connection": "史料不足、證據限制",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-ask": {
+      "id": "pd-lunyu-ask",
+      "title": "論語・八佾三之十五（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子入太廟，每事問。或曰：「孰謂鄹人之子知禮乎？入太廟，每事問。」子聞之曰：「是禮也！」",
+      "connection": "敘事、反問與人物態度",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-lunyu-learn-from-others": {
+      "id": "pd-lunyu-learn-from-others",
+      "title": "論語・里仁四之十七（選段）",
+      "author": "孔子弟子及再傳弟子輯錄（傳統歸屬）",
+      "genre": "語錄體",
+      "text": "子曰：「見賢思齊焉，見不賢而內自省也。」",
+      "connection": "對照、學習與自省",
+      "source": "https://zh.wikisource.org/zh-hant/論語/全覽",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "依全覽篇章號，保留底本文字，刪除校勘旁注；不認定為教材指定章節。",
+      "lexicon": []
+    },
+    "pd-dao-contrast": {
+      "id": "pd-dao-contrast",
+      "title": "道德經（二章，節錄）",
+      "author": "老子（傳統題署）",
+      "genre": "哲理散文",
+      "text": "天下皆知美之為美，斯惡已。皆知善之為善，斯不善已。故有無相生，難易相成，長短相較，高下相傾，音聲相和，前後相隨。",
+      "connection": "相對概念、排比與辯證",
+      "source": "https://zh.wikisource.org/zh-hant/道德經_(王弼本)#二章",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採王弼本經文，不收注文，保留底本異文。",
+      "lexicon": []
+    },
+    "pd-dao-selfless": {
+      "id": "pd-dao-selfless",
+      "title": "道德經（七章）",
+      "author": "老子（傳統題署）",
+      "genre": "哲理散文",
+      "text": "天長地久。天地所以能長且久者，以其不自生，故能長生。是以聖人後其身而身先；外其身而身存。非以其無私邪，故能成其私。",
+      "connection": "反常推論、無私與利他",
+      "source": "https://zh.wikisource.org/zh-hant/道德經_(王弼本)#七章",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採王弼本經文，不收注文，保留底本異文。",
+      "lexicon": []
+    },
+    "pd-dao-water": {
+      "id": "pd-dao-water",
+      "title": "道德經（八章，節錄）",
+      "author": "老子（傳統題署）",
+      "genre": "哲理散文",
+      "text": "上善若水。水善利萬物而不爭，處眾人之所惡，故幾於道。",
+      "connection": "譬喻、利物與不爭",
+      "source": "https://zh.wikisource.org/zh-hant/道德經_(王弼本)#八章",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採王弼本經文，不收注文，保留底本異文。",
+      "lexicon": []
+    },
+    "pd-dao-space": {
+      "id": "pd-dao-space",
+      "title": "道德經（十一章）",
+      "author": "老子（傳統題署）",
+      "genre": "哲理散文",
+      "text": "三十輻共一轂，當其無，有車之用。埏埴以為器，當其無，有器之用。鑿戶牖以為室，當其無，有室之用。故有之以為利，無之以為用。",
+      "connection": "類比、空間與功能",
+      "source": "https://zh.wikisource.org/zh-hant/道德經_(王弼本)#十一章",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採王弼本經文，不收注文，保留底本異文。",
+      "lexicon": []
+    },
+    "pd-dao-self-knowledge": {
+      "id": "pd-dao-self-knowledge",
+      "title": "道德經（三十三章）",
+      "author": "老子（傳統題署）",
+      "genre": "哲理散文",
+      "text": "知人者智，自知者明。勝人者有力，自勝者強。知足者富。強行者有志。不失其所者久。死而不亡者壽。",
+      "connection": "對偶、自知與自勝",
+      "source": "https://zh.wikisource.org/zh-hant/道德經_(王弼本)#三十三章",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採王弼本經文，不收注文，保留底本異文。",
+      "lexicon": []
+    },
+    "pd-dao-begin": {
+      "id": "pd-dao-begin",
+      "title": "道德經（六十四章，節錄）",
+      "author": "老子（傳統題署）",
+      "genre": "哲理散文",
+      "text": "合抱之木，生於毫末；九層之臺，起於累土；千里之行，始於足下。",
+      "connection": "排比、由小至大與累積",
+      "source": "https://zh.wikisource.org/zh-hant/道德經_(王弼本)#六十四章",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採王弼本經文，不收注文，保留底本異文。",
+      "lexicon": []
+    },
+    "pd-dao-limits": {
+      "id": "pd-dao-limits",
+      "title": "道德經（四十四章）",
+      "author": "老子（傳統題署）",
+      "genre": "哲理散文",
+      "text": "名與身孰親？身與貨孰多？得與亡孰病？是故甚愛必大費，多藏必厚亡，知足不辱，知止不殆，可以長久。",
+      "connection": "問句、取捨與知止",
+      "source": "https://zh.wikisource.org/zh-hant/道德經_(王弼本)#四十四章",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採王弼本經文，不收注文，保留底本異文。",
+      "lexicon": []
+    },
+    "pd-dao-words": {
+      "id": "pd-dao-words",
+      "title": "道德經（八十一章，節錄）",
+      "author": "老子（傳統題署）",
+      "genre": "哲理散文",
+      "text": "信言不美，美言不信。善者不辯，辯者不善。知者不博，博者不知。",
+      "connection": "對偶、語言與真實",
+      "source": "https://zh.wikisource.org/zh-hant/道德經_(王弼本)#八十一章",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "採王弼本經文，不收注文，保留底本異文。",
+      "lexicon": []
+    },
+    "pd-different-skills": {
+      "id": "pd-different-skills",
+      "title": "莊子・秋水（殊器殊技，節錄）",
+      "author": "莊子及其後學",
+      "genre": "寓言論說",
+      "text": "梁麗可以衝城，而不可以窒穴，言殊器也；騏驥驊騮，一日而馳千里，捕鼠不如狸狌，言殊技也；鴟鵂夜撮蚤，察毫末，晝出瞋目而不見丘山，言殊性也。",
+      "connection": "類比、能力差異、條件",
+      "source": "https://zh.wikisource.org/zh-hant/莊子/秋水",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "公版摘段，非出版社節選。",
+      "lexicon": []
+    },
+    "pd-seasonal-resources": {
+      "id": "pd-seasonal-resources",
+      "title": "孟子・梁惠王上（不違農時，節錄）",
+      "author": "孟子及其弟子",
+      "genre": "論說散文",
+      "text": "不違農時，穀不可勝食也；數罟不入洿池，魚鼈不可勝食也；斧斤以時入山林，材木不可勝用也。穀與魚鼈不可勝食，材木不可勝用；是使民養生喪死無憾也。養生喪死無憾，王道之始也。",
+      "connection": "排比、資源治理與民生",
+      "source": "https://zh.wikisource.org/zh-hant/孟子/梁惠王上#3",
+      "kind": "public-domain-supplement",
+      "sourceCheckedAt": "2026-12-15",
+      "variantNote": "公版摘段，非出版社節選。",
+      "lexicon": []
     }
   },
   "dictionary": {
@@ -2351,7 +3391,9 @@
         "pd-send-yuan",
         "pd-yellow-crane",
         "alt-farewell",
-        "pd-moon-far"
+        "pd-moon-far",
+        "pd-ice-heart",
+        "pd-night-letter"
       ]
     },
     {
@@ -2380,7 +3422,12 @@
       "additionalArticleIds": [
         "pd-send-yuan",
         "pd-old-friend",
-        "alt-friend"
+        "alt-friend",
+        "pd-red-beans",
+        "pd-wine",
+        "pd-waiting",
+        "pd-lunyu-learn",
+        "pd-lunyu-trust"
       ]
     },
     {
@@ -2400,7 +3447,15 @@
         "alt-teacher",
         "alt-work",
         "pd-wuliu",
-        "pd-horse"
+        "pd-horse",
+        "pd-stork",
+        "pd-reading-pond",
+        "pd-lunyu-learn",
+        "pd-lunyu-study-life",
+        "pd-lunyu-review",
+        "pd-lunyu-study-think",
+        "pd-lunyu-ask",
+        "pd-dao-begin"
       ]
     },
     {
@@ -2416,7 +3471,11 @@
       ],
       "additionalArticleIds": [
         "alt-ecology",
-        "alt-science"
+        "alt-science",
+        "pd-spring-rain",
+        "pd-clear-after-rain",
+        "pd-lunyu-study-think",
+        "pd-lunyu-knowledge"
       ]
     },
     {
@@ -2431,7 +3490,9 @@
       "additionalArticleIds": [
         "pd-qinhuai",
         "pd-horse",
-        "alt-satire"
+        "alt-satire",
+        "pd-jiasheng",
+        "pd-linan"
       ]
     },
     {
@@ -2461,7 +3522,9 @@
       ],
       "additionalArticleIds": [
         "alt-family",
-        "pd-moon-far"
+        "pd-moon-far",
+        "pd-double-nine",
+        "pd-lunyu-practice"
       ]
     },
     {
@@ -2477,7 +3540,8 @@
       "additionalArticleIds": [
         "pd-room",
         "alt-family",
-        "alt-home"
+        "alt-home",
+        "pd-lake-wall"
       ]
     },
     {
@@ -2494,7 +3558,8 @@
       ],
       "additionalArticleIds": [
         "alt-family",
-        "alt-memory"
+        "alt-memory",
+        "pd-spring-dawn"
       ]
     },
     {
@@ -2511,7 +3576,12 @@
         "蹧蹋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "pd-ice-heart",
+        "pd-lunyu-reflect",
+        "pd-lunyu-promise",
+        "pd-lunyu-act-first",
+        "pd-dao-water"
       ]
     },
     {
@@ -2531,7 +3601,13 @@
         "alt-landscape",
         "pd-river-snow",
         "pd-bamboo",
-        "pd-baidi"
+        "pd-baidi",
+        "pd-deer",
+        "pd-spring-dawn",
+        "pd-spring-day",
+        "pd-spring-rain",
+        "pd-summer-pavilion",
+        "pd-lotus-lake"
       ]
     },
     {
@@ -2547,7 +3623,9 @@
         "pd-yellow-crane",
         "pd-baidi",
         "alt-history",
-        "alt-river"
+        "alt-river",
+        "pd-jiande",
+        "pd-west-stream"
       ]
     },
     {
@@ -2566,7 +3644,13 @@
         "pd-river-snow",
         "pd-bamboo",
         "pd-qinhuai",
-        "alt-night"
+        "alt-night",
+        "pd-deer",
+        "pd-autumn-night",
+        "pd-spring-evening",
+        "pd-spring-insomnia",
+        "pd-waiting",
+        "pd-maple-bridge"
       ]
     },
     {
@@ -2582,7 +3666,9 @@
         "pd-autumn-mountain",
         "alt-landscape",
         "pd-baidi",
-        "alt-mountain"
+        "alt-mountain",
+        "pd-stork",
+        "pd-sanqu"
       ]
     },
     {
@@ -2595,7 +3681,8 @@
         "由衷"
       ],
       "additionalArticleIds": [
-        "alt-sea"
+        "alt-sea",
+        "pd-dao-water"
       ]
     },
     {
@@ -2653,7 +3740,13 @@
       "additionalArticleIds": [
         "pd-lotus",
         "pd-bamboo",
-        "alt-art"
+        "alt-art",
+        "pd-spring-day",
+        "pd-early-spring-east",
+        "pd-begonia",
+        "pd-late-spring",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -2675,7 +3768,14 @@
         "pd-drinking-five",
         "pd-river-snow",
         "pd-wuliu",
-        "alt-self"
+        "alt-self",
+        "pd-sunset",
+        "pd-lunyu-reflect",
+        "pd-lunyu-study-life",
+        "pd-lunyu-ages",
+        "pd-lunyu-learn-from-others",
+        "pd-dao-self-knowledge",
+        "pd-dao-limits"
       ]
     },
     {
@@ -2690,7 +3790,8 @@
         "蹊蹺"
       ],
       "additionalArticleIds": [
-        "alt-novel"
+        "alt-novel",
+        "pd-hermit"
       ]
     },
     {
@@ -2723,7 +3824,8 @@
       "additionalArticleIds": [
         "pd-mencius",
         "alt-ethics",
-        "alt-debate"
+        "alt-debate",
+        "pd-lunyu-harmony"
       ]
     },
     {
@@ -2740,7 +3842,11 @@
       "additionalArticleIds": [
         "pd-old-friend",
         "alt-identity",
-        "alt-culture"
+        "alt-culture",
+        "pd-new-year",
+        "pd-village-festival",
+        "pd-cold-food",
+        "pd-lunyu-ask"
       ]
     },
     {
@@ -2755,7 +3861,9 @@
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
-        "alt-loyal"
+        "alt-loyal",
+        "pd-lunyu-north-star",
+        "pd-lunyu-act-first"
       ]
     },
     {
@@ -2771,7 +3879,12 @@
       "additionalArticleIds": [
         "alt-war",
         "pd-qinhuai",
-        "alt-history"
+        "alt-history",
+        "pd-reunion",
+        "pd-red-cliff",
+        "pd-jiangnan",
+        "pd-wuyi",
+        "pd-lunyu-evidence"
       ]
     },
     {
@@ -2818,7 +3931,9 @@
         "pd-drinking-five",
         "pd-bamboo",
         "pd-wuliu",
-        "alt-philosophy"
+        "alt-philosophy",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -2848,7 +3963,9 @@
         "pd-ascending",
         "pd-bamboo",
         "pd-moon-far",
-        "alt-lyric"
+        "alt-lyric",
+        "pd-night-letter",
+        "pd-spring-insomnia"
       ]
     },
     {
@@ -2884,7 +4001,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-diplomacy"
+        "alt-diplomacy",
+        "pd-red-cliff"
       ]
     },
     {
@@ -2914,7 +4032,8 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-debate"
+        "alt-debate",
+        "pd-lunyu-harmony"
       ]
     },
     {
@@ -2929,7 +4048,10 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-rules"
+        "alt-rules",
+        "pd-lunyu-govern",
+        "pd-lunyu-harmony",
+        "pd-lunyu-law-morals"
       ]
     },
     {
@@ -2944,7 +4066,9 @@
       ],
       "additionalArticleIds": [
         "pd-old-friend",
-        "alt-food"
+        "alt-food",
+        "pd-wine",
+        "pd-guest"
       ]
     },
     {
@@ -2958,7 +4082,8 @@
         "砥礪"
       ],
       "additionalArticleIds": [
-        "alt-hero"
+        "alt-hero",
+        "pd-dao-selfless"
       ]
     },
     {
@@ -2975,7 +4100,9 @@
       ],
       "additionalArticleIds": [
         "alt-media",
-        "alt-truth"
+        "alt-truth",
+        "pd-early-spring-east",
+        "pd-lunyu-knowledge"
       ]
     },
     {
@@ -2993,7 +4120,11 @@
         "alt-teacher",
         "alt-work",
         "pd-horse",
-        "alt-talent"
+        "alt-talent",
+        "pd-jiasheng",
+        "pd-late-spring",
+        "pd-lunyu-learn-from-others",
+        "pd-different-skills"
       ]
     },
     {
@@ -3011,7 +4142,12 @@
       ],
       "additionalArticleIds": [
         "pd-baidi",
-        "alt-travel"
+        "alt-travel",
+        "pd-jiande",
+        "pd-spring-walk",
+        "pd-qingming",
+        "pd-sanqu",
+        "pd-maple-bridge"
       ]
     },
     {
@@ -3041,7 +4177,11 @@
       "additionalArticleIds": [
         "pd-room",
         "alt-art",
-        "alt-architecture"
+        "alt-architecture",
+        "pd-garden",
+        "pd-summer-pavilion",
+        "pd-lake-wall",
+        "pd-dao-space"
       ]
     },
     {
@@ -3057,7 +4197,8 @@
       "additionalArticleIds": [
         "pd-spring-view",
         "alt-war",
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "pd-frontier-flute"
       ]
     },
     {
@@ -3073,7 +4214,9 @@
       ],
       "additionalArticleIds": [
         "alt-history",
-        "alt-city"
+        "alt-city",
+        "pd-jiangnan",
+        "pd-wuyi"
       ]
     },
     {
@@ -3093,7 +4236,13 @@
         "pd-autumn-mountain",
         "pd-drinking-five",
         "pd-old-friend",
-        "alt-rural"
+        "alt-rural",
+        "pd-spring-start",
+        "pd-village-festival",
+        "pd-farm-work",
+        "pd-village-april",
+        "pd-village-dusk",
+        "pd-seasonal-resources"
       ]
     },
     {
@@ -3109,7 +4258,9 @@
         "pd-drinking-five",
         "pd-bamboo",
         "pd-wuliu",
-        "alt-philosophy"
+        "alt-philosophy",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -3124,7 +4275,8 @@
         "蹊蹺"
       ],
       "additionalArticleIds": [
-        "alt-novel"
+        "alt-novel",
+        "pd-hermit"
       ]
     },
     {
@@ -3140,7 +4292,8 @@
       "additionalArticleIds": [
         "pd-room",
         "alt-family",
-        "alt-home"
+        "alt-home",
+        "pd-lake-wall"
       ]
     },
     {
@@ -3158,7 +4311,9 @@
         "行業"
       ],
       "additionalArticleIds": [
-        "alt-body"
+        "alt-body",
+        "pd-autumn-night",
+        "pd-different-skills"
       ]
     },
     {
@@ -3174,7 +4329,12 @@
       "additionalArticleIds": [
         "pd-send-yuan",
         "pd-old-friend",
-        "alt-friend"
+        "alt-friend",
+        "pd-red-beans",
+        "pd-wine",
+        "pd-waiting",
+        "pd-lunyu-learn",
+        "pd-lunyu-trust"
       ]
     },
     {
@@ -3194,7 +4354,15 @@
         "alt-teacher",
         "alt-work",
         "pd-wuliu",
-        "pd-horse"
+        "pd-horse",
+        "pd-stork",
+        "pd-reading-pond",
+        "pd-lunyu-learn",
+        "pd-lunyu-study-life",
+        "pd-lunyu-review",
+        "pd-lunyu-study-think",
+        "pd-lunyu-ask",
+        "pd-dao-begin"
       ]
     },
     {
@@ -3211,7 +4379,9 @@
       "additionalArticleIds": [
         "pd-river-snow",
         "pd-wuliu",
-        "alt-portrait"
+        "alt-portrait",
+        "pd-hermit",
+        "pd-lunyu-know-others"
       ]
     },
     {
@@ -3225,7 +4395,8 @@
         "慰藉"
       ],
       "additionalArticleIds": [
-        "alt-identity"
+        "alt-identity",
+        "pd-lunyu-know-others"
       ]
     },
     {
@@ -3245,7 +4416,10 @@
         "pd-ascending",
         "pd-moon-far",
         "alt-identity",
-        "alt-migration"
+        "alt-migration",
+        "pd-quiet-night",
+        "pd-double-nine",
+        "pd-guest"
       ]
     },
     {
@@ -3265,7 +4439,10 @@
         "pd-ascending",
         "pd-moon-far",
         "alt-identity",
-        "alt-migration"
+        "alt-migration",
+        "pd-quiet-night",
+        "pd-double-nine",
+        "pd-guest"
       ]
     },
     {
@@ -3314,7 +4491,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-diplomacy"
+        "alt-diplomacy",
+        "pd-red-cliff"
       ]
     },
     {
@@ -3331,7 +4509,10 @@
       "additionalArticleIds": [
         "pd-spring-view",
         "pd-moon-far",
-        "alt-loss"
+        "alt-loss",
+        "pd-messenger",
+        "pd-qingming",
+        "pd-mid-autumn"
       ]
     },
     {
@@ -3349,7 +4530,10 @@
         "pd-spring-view",
         "pd-send-yuan",
         "alt-war",
-        "alt-soldier"
+        "alt-soldier",
+        "pd-quiet-night",
+        "pd-messenger",
+        "pd-frontier-flute"
       ]
     },
     {
@@ -3366,7 +4550,9 @@
       ],
       "additionalArticleIds": [
         "alt-family",
-        "pd-moon-far"
+        "pd-moon-far",
+        "pd-double-nine",
+        "pd-lunyu-practice"
       ]
     },
     {
@@ -3385,7 +4571,9 @@
         "pd-send-yuan",
         "pd-yellow-crane",
         "alt-farewell",
-        "pd-moon-far"
+        "pd-moon-far",
+        "pd-ice-heart",
+        "pd-night-letter"
       ]
     },
     {
@@ -3402,7 +4590,9 @@
       "additionalArticleIds": [
         "pd-river-snow",
         "pd-wuliu",
-        "alt-portrait"
+        "alt-portrait",
+        "pd-hermit",
+        "pd-lunyu-know-others"
       ]
     },
     {
@@ -3420,7 +4610,13 @@
       "additionalArticleIds": [
         "pd-lotus",
         "pd-bamboo",
-        "alt-art"
+        "alt-art",
+        "pd-spring-day",
+        "pd-early-spring-east",
+        "pd-begonia",
+        "pd-late-spring",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -3462,7 +4658,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-diplomacy"
+        "alt-diplomacy",
+        "pd-red-cliff"
       ]
     },
     {
@@ -3491,7 +4688,8 @@
         "踉蹌"
       ],
       "additionalArticleIds": [
-        "alt-humanity"
+        "alt-humanity",
+        "pd-lunyu-practice"
       ]
     },
     {
@@ -3507,7 +4705,9 @@
         "pd-drinking-five",
         "pd-bamboo",
         "pd-wuliu",
-        "alt-philosophy"
+        "alt-philosophy",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -3522,7 +4722,8 @@
         "蹊蹺"
       ],
       "additionalArticleIds": [
-        "alt-novel"
+        "alt-novel",
+        "pd-hermit"
       ]
     },
     {
@@ -3562,7 +4763,13 @@
       "additionalArticleIds": [
         "pd-study",
         "pd-bamboo",
-        "alt-art"
+        "alt-art",
+        "pd-spring-day",
+        "pd-early-spring-east",
+        "pd-begonia",
+        "pd-late-spring",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -3578,7 +4785,9 @@
       ],
       "additionalArticleIds": [
         "pd-bamboo",
-        "alt-music"
+        "alt-music",
+        "pd-reunion",
+        "pd-village-dusk"
       ]
     },
     {
@@ -3613,7 +4822,9 @@
         "行業"
       ],
       "additionalArticleIds": [
-        "alt-work"
+        "alt-work",
+        "pd-farm-work",
+        "pd-village-april"
       ]
     },
     {
@@ -3629,7 +4840,9 @@
       ],
       "additionalArticleIds": [
         "alt-history",
-        "alt-city"
+        "alt-city",
+        "pd-jiangnan",
+        "pd-wuyi"
       ]
     },
     {
@@ -3643,7 +4856,8 @@
         "砥礪"
       ],
       "additionalArticleIds": [
-        "alt-hero"
+        "alt-hero",
+        "pd-dao-selfless"
       ]
     },
     {
@@ -3681,7 +4895,9 @@
         "pd-ascending",
         "pd-bamboo",
         "pd-moon-far",
-        "alt-lyric"
+        "alt-lyric",
+        "pd-night-letter",
+        "pd-spring-insomnia"
       ]
     },
     {
@@ -3697,7 +4913,8 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-debate"
+        "alt-debate",
+        "pd-lunyu-harmony"
       ]
     },
     {
@@ -3713,7 +4930,11 @@
       "additionalArticleIds": [
         "pd-qinhuai",
         "pd-horse",
-        "alt-power"
+        "alt-power",
+        "pd-cold-food",
+        "pd-linan",
+        "pd-lunyu-govern",
+        "pd-lunyu-north-star"
       ]
     },
     {
@@ -3728,7 +4949,10 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-rules"
+        "alt-rules",
+        "pd-lunyu-govern",
+        "pd-lunyu-harmony",
+        "pd-lunyu-law-morals"
       ]
     },
     {
@@ -3742,7 +4966,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-diplomacy"
+        "alt-diplomacy",
+        "pd-red-cliff"
       ]
     },
     {
@@ -3759,7 +4984,9 @@
       ],
       "additionalArticleIds": [
         "alt-media",
-        "alt-truth"
+        "alt-truth",
+        "pd-early-spring-east",
+        "pd-lunyu-knowledge"
       ]
     },
     {
@@ -3776,7 +5003,9 @@
         "pd-drinking-five",
         "pd-bamboo",
         "pd-wuliu",
-        "alt-philosophy"
+        "alt-philosophy",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -3794,7 +5023,8 @@
         "pd-mencius",
         "alt-war",
         "alt-history",
-        "alt-oppression"
+        "alt-oppression",
+        "pd-lunyu-evidence"
       ]
     },
     {
@@ -3811,7 +5041,8 @@
       "additionalArticleIds": [
         "alt-war",
         "alt-history",
-        "alt-oppression"
+        "alt-oppression",
+        "pd-lunyu-evidence"
       ]
     },
     {
@@ -3824,7 +5055,8 @@
         "由衷"
       ],
       "additionalArticleIds": [
-        "alt-sea"
+        "alt-sea",
+        "pd-dao-water"
       ]
     },
     {
@@ -3844,7 +5076,13 @@
         "pd-autumn-mountain",
         "pd-drinking-five",
         "pd-old-friend",
-        "alt-rural"
+        "alt-rural",
+        "pd-spring-start",
+        "pd-village-festival",
+        "pd-farm-work",
+        "pd-village-april",
+        "pd-village-dusk",
+        "pd-seasonal-resources"
       ]
     },
     {
@@ -3858,7 +5096,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-court"
+        "alt-court",
+        "pd-lunyu-law-morals"
       ]
     },
     {
@@ -3877,7 +5116,13 @@
         "pd-river-snow",
         "pd-bamboo",
         "pd-qinhuai",
-        "alt-night"
+        "alt-night",
+        "pd-deer",
+        "pd-autumn-night",
+        "pd-spring-evening",
+        "pd-spring-insomnia",
+        "pd-waiting",
+        "pd-maple-bridge"
       ]
     },
     {
@@ -3890,7 +5135,8 @@
         "脈絡"
       ],
       "additionalArticleIds": [
-        "alt-rhetoric"
+        "alt-rhetoric",
+        "pd-dao-words"
       ]
     },
     {
@@ -3909,7 +5155,10 @@
       "additionalArticleIds": [
         "pd-baidi",
         "pd-wuliu",
-        "alt-freedom"
+        "alt-freedom",
+        "pd-spring-walk",
+        "pd-garden",
+        "pd-dao-self-knowledge"
       ]
     },
     {
@@ -3947,7 +5196,9 @@
         "pd-send-yuan",
         "pd-yellow-crane",
         "alt-farewell",
-        "pd-moon-far"
+        "pd-moon-far",
+        "pd-ice-heart",
+        "pd-night-letter"
       ]
     },
     {
@@ -3967,7 +5218,15 @@
         "alt-teacher",
         "alt-work",
         "pd-wuliu",
-        "pd-horse"
+        "pd-horse",
+        "pd-stork",
+        "pd-reading-pond",
+        "pd-lunyu-learn",
+        "pd-lunyu-study-life",
+        "pd-lunyu-review",
+        "pd-lunyu-study-think",
+        "pd-lunyu-ask",
+        "pd-dao-begin"
       ]
     },
     {
@@ -3984,7 +5243,9 @@
       ],
       "additionalArticleIds": [
         "alt-media",
-        "alt-truth"
+        "alt-truth",
+        "pd-early-spring-east",
+        "pd-lunyu-knowledge"
       ]
     },
     {
@@ -4014,7 +5275,9 @@
       ],
       "additionalArticleIds": [
         "alt-family",
-        "pd-moon-far"
+        "pd-moon-far",
+        "pd-double-nine",
+        "pd-lunyu-practice"
       ]
     },
     {
@@ -4034,7 +5297,13 @@
         "alt-landscape",
         "pd-river-snow",
         "pd-bamboo",
-        "pd-baidi"
+        "pd-baidi",
+        "pd-deer",
+        "pd-spring-dawn",
+        "pd-spring-day",
+        "pd-spring-rain",
+        "pd-summer-pavilion",
+        "pd-lotus-lake"
       ]
     },
     {
@@ -4051,7 +5320,11 @@
       "additionalArticleIds": [
         "pd-old-friend",
         "alt-identity",
-        "alt-culture"
+        "alt-culture",
+        "pd-new-year",
+        "pd-village-festival",
+        "pd-cold-food",
+        "pd-lunyu-ask"
       ]
     },
     {
@@ -4067,7 +5340,8 @@
       "additionalArticleIds": [
         "pd-room",
         "alt-family",
-        "alt-home"
+        "alt-home",
+        "pd-lake-wall"
       ]
     },
     {
@@ -4097,7 +5371,13 @@
       ],
       "additionalArticleIds": [
         "pd-bamboo",
-        "alt-art"
+        "alt-art",
+        "pd-spring-day",
+        "pd-early-spring-east",
+        "pd-begonia",
+        "pd-late-spring",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -4114,7 +5394,12 @@
         "蹧蹋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "pd-ice-heart",
+        "pd-lunyu-reflect",
+        "pd-lunyu-promise",
+        "pd-lunyu-act-first",
+        "pd-dao-water"
       ]
     },
     {
@@ -4133,7 +5418,13 @@
         "pd-river-snow",
         "pd-bamboo",
         "pd-qinhuai",
-        "alt-night"
+        "alt-night",
+        "pd-deer",
+        "pd-autumn-night",
+        "pd-spring-evening",
+        "pd-spring-insomnia",
+        "pd-waiting",
+        "pd-maple-bridge"
       ]
     },
     {
@@ -4151,7 +5442,11 @@
         "pd-lotus",
         "pd-drinking-five",
         "alt-art",
-        "alt-object"
+        "alt-object",
+        "pd-red-beans",
+        "pd-begonia",
+        "pd-lotus-lake",
+        "pd-dao-space"
       ]
     },
     {
@@ -4166,7 +5461,8 @@
         "蹊蹺"
       ],
       "additionalArticleIds": [
-        "alt-novel"
+        "alt-novel",
+        "pd-hermit"
       ]
     },
     {
@@ -4217,7 +5513,8 @@
         "由衷"
       ],
       "additionalArticleIds": [
-        "alt-sea"
+        "alt-sea",
+        "pd-dao-water"
       ]
     },
     {
@@ -4232,7 +5529,9 @@
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
-        "alt-loyal"
+        "alt-loyal",
+        "pd-lunyu-north-star",
+        "pd-lunyu-act-first"
       ]
     },
     {
@@ -4248,7 +5547,9 @@
         "pd-autumn-mountain",
         "alt-landscape",
         "pd-baidi",
-        "alt-mountain"
+        "alt-mountain",
+        "pd-stork",
+        "pd-sanqu"
       ]
     },
     {
@@ -4263,7 +5564,10 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-rules"
+        "alt-rules",
+        "pd-lunyu-govern",
+        "pd-lunyu-harmony",
+        "pd-lunyu-law-morals"
       ]
     },
     {
@@ -4303,7 +5607,12 @@
       ],
       "additionalArticleIds": [
         "pd-baidi",
-        "alt-travel"
+        "alt-travel",
+        "pd-jiande",
+        "pd-spring-walk",
+        "pd-qingming",
+        "pd-sanqu",
+        "pd-maple-bridge"
       ]
     },
     {
@@ -4333,7 +5642,10 @@
         "重複"
       ],
       "additionalArticleIds": [
-        "alt-invention"
+        "alt-invention",
+        "pd-reading-pond",
+        "pd-lunyu-review",
+        "pd-dao-begin"
       ]
     },
     {
@@ -4371,7 +5683,9 @@
         "pd-yellow-crane",
         "pd-baidi",
         "alt-history",
-        "alt-river"
+        "alt-river",
+        "pd-jiande",
+        "pd-west-stream"
       ]
     },
     {
@@ -4385,7 +5699,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-diplomacy"
+        "alt-diplomacy",
+        "pd-red-cliff"
       ]
     },
     {
@@ -4419,7 +5734,9 @@
       ],
       "additionalArticleIds": [
         "alt-history",
-        "alt-city"
+        "alt-city",
+        "pd-jiangnan",
+        "pd-wuyi"
       ]
     },
     {
@@ -4433,7 +5750,8 @@
         "慰藉"
       ],
       "additionalArticleIds": [
-        "alt-identity"
+        "alt-identity",
+        "pd-lunyu-know-others"
       ]
     },
     {
@@ -4447,7 +5765,8 @@
         "砥礪"
       ],
       "additionalArticleIds": [
-        "alt-hero"
+        "alt-hero",
+        "pd-dao-selfless"
       ]
     },
     {
@@ -4500,7 +5819,8 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-debate"
+        "alt-debate",
+        "pd-lunyu-harmony"
       ]
     },
     {
@@ -4518,7 +5838,13 @@
       "additionalArticleIds": [
         "pd-lotus",
         "pd-bamboo",
-        "alt-art"
+        "alt-art",
+        "pd-spring-day",
+        "pd-early-spring-east",
+        "pd-begonia",
+        "pd-late-spring",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -4540,7 +5866,14 @@
         "pd-drinking-five",
         "pd-river-snow",
         "pd-wuliu",
-        "alt-self"
+        "alt-self",
+        "pd-sunset",
+        "pd-lunyu-reflect",
+        "pd-lunyu-study-life",
+        "pd-lunyu-ages",
+        "pd-lunyu-learn-from-others",
+        "pd-dao-self-knowledge",
+        "pd-dao-limits"
       ]
     },
     {
@@ -4557,7 +5890,9 @@
         "pd-drinking-five",
         "pd-bamboo",
         "pd-wuliu",
-        "alt-philosophy"
+        "alt-philosophy",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -4572,7 +5907,10 @@
         "蹧蹋"
       ],
       "additionalArticleIds": [
-        "alt-ecology"
+        "alt-ecology",
+        "pd-west-stream",
+        "pd-spring-start",
+        "pd-seasonal-resources"
       ]
     },
     {
@@ -4587,7 +5925,10 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-rules"
+        "alt-rules",
+        "pd-lunyu-govern",
+        "pd-lunyu-harmony",
+        "pd-lunyu-law-morals"
       ]
     },
     {
@@ -4604,7 +5945,8 @@
       ],
       "additionalArticleIds": [
         "pd-mencius",
-        "alt-survival"
+        "alt-survival",
+        "pd-dao-limits"
       ]
     },
     {
@@ -4621,7 +5963,9 @@
         "pd-ascending",
         "pd-bamboo",
         "pd-moon-far",
-        "alt-lyric"
+        "alt-lyric",
+        "pd-night-letter",
+        "pd-spring-insomnia"
       ]
     },
     {
@@ -4635,7 +5979,8 @@
         "慰藉"
       ],
       "additionalArticleIds": [
-        "alt-support"
+        "alt-support",
+        "pd-dao-selfless"
       ]
     },
     {
@@ -4653,7 +5998,11 @@
         "alt-teacher",
         "alt-work",
         "pd-horse",
-        "alt-talent"
+        "alt-talent",
+        "pd-jiasheng",
+        "pd-late-spring",
+        "pd-lunyu-learn-from-others",
+        "pd-different-skills"
       ]
     },
     {
@@ -4688,7 +6037,8 @@
         "脈絡"
       ],
       "additionalArticleIds": [
-        "alt-report"
+        "alt-report",
+        "pd-lunyu-doubt"
       ]
     },
     {
@@ -4704,7 +6054,9 @@
         "pd-drinking-five",
         "pd-bamboo",
         "pd-wuliu",
-        "alt-philosophy"
+        "alt-philosophy",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -4746,7 +6098,15 @@
         "alt-teacher",
         "alt-work",
         "pd-wuliu",
-        "pd-horse"
+        "pd-horse",
+        "pd-stork",
+        "pd-reading-pond",
+        "pd-lunyu-learn",
+        "pd-lunyu-study-life",
+        "pd-lunyu-review",
+        "pd-lunyu-study-think",
+        "pd-lunyu-ask",
+        "pd-dao-begin"
       ]
     },
     {
@@ -4759,7 +6119,8 @@
         "由衷"
       ],
       "additionalArticleIds": [
-        "alt-sea"
+        "alt-sea",
+        "pd-dao-water"
       ]
     },
     {
@@ -4775,7 +6136,8 @@
       "additionalArticleIds": [
         "pd-room",
         "alt-family",
-        "alt-home"
+        "alt-home",
+        "pd-lake-wall"
       ]
     },
     {
@@ -4791,7 +6153,8 @@
       ],
       "additionalArticleIds": [
         "alt-media",
-        "alt-surprise"
+        "alt-surprise",
+        "pd-clear-after-rain"
       ]
     },
     {
@@ -4853,7 +6216,9 @@
       ],
       "additionalArticleIds": [
         "alt-family",
-        "pd-moon-far"
+        "pd-moon-far",
+        "pd-double-nine",
+        "pd-lunyu-practice"
       ]
     },
     {
@@ -4868,7 +6233,9 @@
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
-        "alt-loyal"
+        "alt-loyal",
+        "pd-lunyu-north-star",
+        "pd-lunyu-act-first"
       ]
     },
     {
@@ -4890,7 +6257,14 @@
         "pd-drinking-five",
         "pd-river-snow",
         "pd-wuliu",
-        "alt-self"
+        "alt-self",
+        "pd-sunset",
+        "pd-lunyu-reflect",
+        "pd-lunyu-study-life",
+        "pd-lunyu-ages",
+        "pd-lunyu-learn-from-others",
+        "pd-dao-self-knowledge",
+        "pd-dao-limits"
       ]
     },
     {
@@ -4907,7 +6281,12 @@
         "蹧蹋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "pd-ice-heart",
+        "pd-lunyu-reflect",
+        "pd-lunyu-promise",
+        "pd-lunyu-act-first",
+        "pd-dao-water"
       ]
     },
     {
@@ -4923,7 +6302,8 @@
         "踉蹌"
       ],
       "additionalArticleIds": [
-        "alt-humanity"
+        "alt-humanity",
+        "pd-lunyu-practice"
       ]
     },
     {
@@ -4938,7 +6318,10 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-rules"
+        "alt-rules",
+        "pd-lunyu-govern",
+        "pd-lunyu-harmony",
+        "pd-lunyu-law-morals"
       ]
     },
     {
@@ -4979,7 +6362,13 @@
         "pd-river-snow",
         "pd-bamboo",
         "pd-qinhuai",
-        "alt-night"
+        "alt-night",
+        "pd-deer",
+        "pd-autumn-night",
+        "pd-spring-evening",
+        "pd-spring-insomnia",
+        "pd-waiting",
+        "pd-maple-bridge"
       ]
     },
     {
@@ -4993,7 +6382,12 @@
         "蹉跎"
       ],
       "additionalArticleIds": [
-        "alt-time"
+        "alt-time",
+        "pd-sunset",
+        "pd-spring-evening",
+        "pd-new-year",
+        "pd-mid-autumn",
+        "pd-lunyu-ages"
       ]
     },
     {
@@ -5009,7 +6403,9 @@
       ],
       "additionalArticleIds": [
         "alt-history",
-        "alt-city"
+        "alt-city",
+        "pd-jiangnan",
+        "pd-wuyi"
       ]
     },
     {
@@ -5025,7 +6421,9 @@
         "pd-autumn-mountain",
         "alt-landscape",
         "pd-baidi",
-        "alt-mountain"
+        "alt-mountain",
+        "pd-stork",
+        "pd-sanqu"
       ]
     },
     {
@@ -5080,7 +6478,9 @@
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
-        "alt-loyal"
+        "alt-loyal",
+        "pd-lunyu-north-star",
+        "pd-lunyu-act-first"
       ]
     },
     {
@@ -5099,7 +6499,13 @@
         "pd-autumn-mountain",
         "pd-drinking-five",
         "pd-old-friend",
-        "alt-rural"
+        "alt-rural",
+        "pd-spring-start",
+        "pd-village-festival",
+        "pd-farm-work",
+        "pd-village-april",
+        "pd-village-dusk",
+        "pd-seasonal-resources"
       ]
     },
     {
@@ -5117,7 +6523,12 @@
       ],
       "additionalArticleIds": [
         "pd-baidi",
-        "alt-travel"
+        "alt-travel",
+        "pd-jiande",
+        "pd-spring-walk",
+        "pd-qingming",
+        "pd-sanqu",
+        "pd-maple-bridge"
       ]
     },
     {
@@ -5134,7 +6545,12 @@
         "蹧蹋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "pd-ice-heart",
+        "pd-lunyu-reflect",
+        "pd-lunyu-promise",
+        "pd-lunyu-act-first",
+        "pd-dao-water"
       ]
     },
     {
@@ -5163,7 +6579,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-diplomacy"
+        "alt-diplomacy",
+        "pd-red-cliff"
       ]
     },
     {
@@ -5179,7 +6596,9 @@
         "pd-autumn-mountain",
         "alt-landscape",
         "pd-baidi",
-        "alt-mountain"
+        "alt-mountain",
+        "pd-stork",
+        "pd-sanqu"
       ]
     },
     {
@@ -5255,7 +6674,9 @@
         "pd-drinking-five",
         "pd-bamboo",
         "pd-wuliu",
-        "alt-philosophy"
+        "alt-philosophy",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -5301,7 +6722,8 @@
         "蹊蹺"
       ],
       "additionalArticleIds": [
-        "alt-novel"
+        "alt-novel",
+        "pd-hermit"
       ]
     },
     {
@@ -5314,7 +6736,8 @@
         "脈絡"
       ],
       "additionalArticleIds": [
-        "alt-report"
+        "alt-report",
+        "pd-lunyu-doubt"
       ]
     },
     {
@@ -5331,7 +6754,13 @@
       ],
       "additionalArticleIds": [
         "pd-bamboo",
-        "alt-art"
+        "alt-art",
+        "pd-spring-day",
+        "pd-early-spring-east",
+        "pd-begonia",
+        "pd-late-spring",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -5348,7 +6777,8 @@
       "additionalArticleIds": [
         "pd-mencius",
         "alt-ethics",
-        "alt-debate"
+        "alt-debate",
+        "pd-lunyu-harmony"
       ]
     },
     {
@@ -5361,7 +6791,8 @@
         "脈絡"
       ],
       "additionalArticleIds": [
-        "alt-report"
+        "alt-report",
+        "pd-lunyu-doubt"
       ]
     },
     {
@@ -5420,7 +6851,9 @@
       ],
       "additionalArticleIds": [
         "pd-old-friend",
-        "alt-food"
+        "alt-food",
+        "pd-wine",
+        "pd-guest"
       ]
     },
     {
@@ -5435,7 +6868,10 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-rules"
+        "alt-rules",
+        "pd-lunyu-govern",
+        "pd-lunyu-harmony",
+        "pd-lunyu-law-morals"
       ]
     },
     {
@@ -5452,7 +6888,9 @@
         "pd-ascending",
         "pd-bamboo",
         "pd-moon-far",
-        "alt-lyric"
+        "alt-lyric",
+        "pd-night-letter",
+        "pd-spring-insomnia"
       ]
     },
     {
@@ -5470,7 +6908,13 @@
       "additionalArticleIds": [
         "pd-lotus",
         "pd-bamboo",
-        "alt-art"
+        "alt-art",
+        "pd-spring-day",
+        "pd-early-spring-east",
+        "pd-begonia",
+        "pd-late-spring",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -5486,7 +6930,8 @@
       "additionalArticleIds": [
         "pd-spring-view",
         "alt-war",
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "pd-frontier-flute"
       ]
     },
     {
@@ -5501,7 +6946,8 @@
         "蹊蹺"
       ],
       "additionalArticleIds": [
-        "alt-novel"
+        "alt-novel",
+        "pd-hermit"
       ]
     },
     {
@@ -5519,7 +6965,11 @@
         "alt-teacher",
         "alt-work",
         "pd-horse",
-        "alt-talent"
+        "alt-talent",
+        "pd-jiasheng",
+        "pd-late-spring",
+        "pd-lunyu-learn-from-others",
+        "pd-different-skills"
       ]
     },
     {
@@ -5532,7 +6982,9 @@
         "脈絡"
       ],
       "additionalArticleIds": [
-        "alt-media"
+        "alt-media",
+        "pd-lunyu-doubt",
+        "pd-dao-words"
       ]
     },
     {
@@ -5546,7 +6998,9 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-contracts"
+        "alt-contracts",
+        "pd-lunyu-promise",
+        "pd-lunyu-trust"
       ]
     },
     {
@@ -5562,7 +7016,8 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-debate"
+        "alt-debate",
+        "pd-lunyu-harmony"
       ]
     },
     {
@@ -5578,7 +7033,8 @@
         "重複"
       ],
       "additionalArticleIds": [
-        "alt-energy"
+        "alt-energy",
+        "pd-seasonal-resources"
       ]
     },
     {
@@ -5614,7 +7070,9 @@
       ],
       "additionalArticleIds": [
         "alt-family",
-        "pd-moon-far"
+        "pd-moon-far",
+        "pd-double-nine",
+        "pd-lunyu-practice"
       ]
     },
     {
@@ -5634,7 +7092,15 @@
         "alt-teacher",
         "alt-work",
         "pd-wuliu",
-        "pd-horse"
+        "pd-horse",
+        "pd-stork",
+        "pd-reading-pond",
+        "pd-lunyu-learn",
+        "pd-lunyu-study-life",
+        "pd-lunyu-review",
+        "pd-lunyu-study-think",
+        "pd-lunyu-ask",
+        "pd-dao-begin"
       ]
     },
     {
@@ -5652,7 +7118,12 @@
       ],
       "additionalArticleIds": [
         "pd-baidi",
-        "alt-travel"
+        "alt-travel",
+        "pd-jiande",
+        "pd-spring-walk",
+        "pd-qingming",
+        "pd-sanqu",
+        "pd-maple-bridge"
       ]
     },
     {
@@ -5668,7 +7139,8 @@
       "additionalArticleIds": [
         "pd-room",
         "alt-family",
-        "alt-home"
+        "alt-home",
+        "pd-lake-wall"
       ]
     },
     {
@@ -5685,7 +7157,8 @@
       ],
       "additionalArticleIds": [
         "alt-family",
-        "alt-memory"
+        "alt-memory",
+        "pd-spring-dawn"
       ]
     },
     {
@@ -5704,7 +7177,13 @@
         "pd-river-snow",
         "pd-bamboo",
         "pd-qinhuai",
-        "alt-night"
+        "alt-night",
+        "pd-deer",
+        "pd-autumn-night",
+        "pd-spring-evening",
+        "pd-spring-insomnia",
+        "pd-waiting",
+        "pd-maple-bridge"
       ]
     },
     {
@@ -5721,7 +7200,11 @@
       "additionalArticleIds": [
         "pd-drinking-five",
         "alt-art",
-        "alt-object"
+        "alt-object",
+        "pd-red-beans",
+        "pd-begonia",
+        "pd-lotus-lake",
+        "pd-dao-space"
       ]
     },
     {
@@ -5798,7 +7281,8 @@
         "蹊蹺"
       ],
       "additionalArticleIds": [
-        "alt-novel"
+        "alt-novel",
+        "pd-hermit"
       ]
     },
     {
@@ -5818,7 +7302,13 @@
         "pd-autumn-mountain",
         "pd-drinking-five",
         "pd-old-friend",
-        "alt-rural"
+        "alt-rural",
+        "pd-spring-start",
+        "pd-village-festival",
+        "pd-farm-work",
+        "pd-village-april",
+        "pd-village-dusk",
+        "pd-seasonal-resources"
       ]
     },
     {
@@ -5833,7 +7323,9 @@
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
-        "alt-loyal"
+        "alt-loyal",
+        "pd-lunyu-north-star",
+        "pd-lunyu-act-first"
       ]
     },
     {
@@ -5850,7 +7342,9 @@
       ],
       "additionalArticleIds": [
         "alt-family",
-        "pd-moon-far"
+        "pd-moon-far",
+        "pd-double-nine",
+        "pd-lunyu-practice"
       ]
     },
     {
@@ -5865,7 +7359,9 @@
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
-        "alt-loyal"
+        "alt-loyal",
+        "pd-lunyu-north-star",
+        "pd-lunyu-act-first"
       ]
     },
     {
@@ -5911,7 +7407,9 @@
         "pd-autumn-mountain",
         "alt-landscape",
         "pd-baidi",
-        "alt-mountain"
+        "alt-mountain",
+        "pd-stork",
+        "pd-sanqu"
       ]
     },
     {
@@ -5924,7 +7422,8 @@
         "由衷"
       ],
       "additionalArticleIds": [
-        "alt-sea"
+        "alt-sea",
+        "pd-dao-water"
       ]
     },
     {
@@ -5940,7 +7439,9 @@
         "pd-drinking-five",
         "pd-bamboo",
         "pd-wuliu",
-        "alt-philosophy"
+        "alt-philosophy",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -5969,7 +7470,8 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-debate"
+        "alt-debate",
+        "pd-lunyu-harmony"
       ]
     },
     {
@@ -6000,7 +7502,8 @@
       "additionalArticleIds": [
         "pd-room",
         "alt-family",
-        "alt-home"
+        "alt-home",
+        "pd-lake-wall"
       ]
     },
     {
@@ -6020,7 +7523,13 @@
         "alt-landscape",
         "pd-river-snow",
         "pd-bamboo",
-        "pd-baidi"
+        "pd-baidi",
+        "pd-deer",
+        "pd-spring-dawn",
+        "pd-spring-day",
+        "pd-spring-rain",
+        "pd-summer-pavilion",
+        "pd-lotus-lake"
       ]
     },
     {
@@ -6035,7 +7544,10 @@
       ],
       "additionalArticleIds": [
         "alt-ethics",
-        "alt-rules"
+        "alt-rules",
+        "pd-lunyu-govern",
+        "pd-lunyu-harmony",
+        "pd-lunyu-law-morals"
       ]
     },
     {
@@ -6051,7 +7563,9 @@
         "pd-drinking-five",
         "pd-bamboo",
         "pd-wuliu",
-        "alt-philosophy"
+        "alt-philosophy",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -6066,7 +7580,10 @@
         "蹧蹋"
       ],
       "additionalArticleIds": [
-        "alt-ecology"
+        "alt-ecology",
+        "pd-west-stream",
+        "pd-spring-start",
+        "pd-seasonal-resources"
       ]
     },
     {
@@ -6083,7 +7600,9 @@
         "pd-drinking-five",
         "pd-bamboo",
         "pd-wuliu",
-        "alt-philosophy"
+        "alt-philosophy",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -6097,7 +7616,8 @@
         "砥礪"
       ],
       "additionalArticleIds": [
-        "alt-hero"
+        "alt-hero",
+        "pd-dao-selfless"
       ]
     },
     {
@@ -6137,7 +7657,13 @@
       "additionalArticleIds": [
         "pd-lotus",
         "pd-bamboo",
-        "alt-art"
+        "alt-art",
+        "pd-spring-day",
+        "pd-early-spring-east",
+        "pd-begonia",
+        "pd-late-spring",
+        "pd-west-lake",
+        "pd-dao-contrast"
       ]
     },
     {
@@ -6208,7 +7734,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-diplomacy"
+        "alt-diplomacy",
+        "pd-red-cliff"
       ]
     },
     {
@@ -6225,7 +7752,11 @@
       "additionalArticleIds": [
         "pd-old-friend",
         "alt-identity",
-        "alt-culture"
+        "alt-culture",
+        "pd-new-year",
+        "pd-village-festival",
+        "pd-cold-food",
+        "pd-lunyu-ask"
       ]
     },
     {
@@ -6239,7 +7770,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-diplomacy"
+        "alt-diplomacy",
+        "pd-red-cliff"
       ]
     },
     {
@@ -6252,7 +7784,8 @@
         "斟酌"
       ],
       "additionalArticleIds": [
-        "alt-fish"
+        "alt-fish",
+        "pd-different-skills"
       ]
     },
     {
@@ -6270,7 +7803,11 @@
         "alt-teacher",
         "alt-work",
         "pd-horse",
-        "alt-talent"
+        "alt-talent",
+        "pd-jiasheng",
+        "pd-late-spring",
+        "pd-lunyu-learn-from-others",
+        "pd-different-skills"
       ]
     },
     {
@@ -6288,7 +7825,11 @@
         "alt-teacher",
         "alt-work",
         "pd-horse",
-        "alt-talent"
+        "alt-talent",
+        "pd-jiasheng",
+        "pd-late-spring",
+        "pd-lunyu-learn-from-others",
+        "pd-different-skills"
       ]
     },
     {
@@ -6301,7 +7842,8 @@
         "脈絡"
       ],
       "additionalArticleIds": [
-        "alt-rhetoric"
+        "alt-rhetoric",
+        "pd-dao-words"
       ]
     },
     {
@@ -6315,7 +7857,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-diplomacy"
+        "alt-diplomacy",
+        "pd-red-cliff"
       ]
     },
     {
@@ -6346,7 +7889,12 @@
       ],
       "additionalArticleIds": [
         "pd-baidi",
-        "alt-travel"
+        "alt-travel",
+        "pd-jiande",
+        "pd-spring-walk",
+        "pd-qingming",
+        "pd-sanqu",
+        "pd-maple-bridge"
       ]
     },
     {
@@ -6375,7 +7923,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-diplomacy"
+        "alt-diplomacy",
+        "pd-red-cliff"
       ]
     },
     {
@@ -6392,7 +7941,8 @@
       "additionalArticleIds": [
         "alt-war",
         "alt-history",
-        "alt-oppression"
+        "alt-oppression",
+        "pd-lunyu-evidence"
       ]
     }
   ],
