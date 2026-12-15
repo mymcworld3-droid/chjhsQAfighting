@@ -67,3 +67,13 @@ test('old formal story URLs return to the game without booting a story player',(
   assert.match(html,/http-equiv="refresh"/);assert.doesNotMatch(html,/<script/);
  }
 });
+
+test('tower selector is a gameplay subview and not a modal',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const src=fs.readFileSync(path.join(__dirname,'../public/cultivation/tower-floor-menu.js'),'utf8');
+ assert.match(src,/querySelector\('#page-gameplay \.gameplay-shell'\)/);
+ assert.match(src,/createElement\('section'\)/);
+ assert.match(src,/host\.append\(panel\)/);
+ assert.match(src,/data-sect-back-source="local"/);
+ assert.doesNotMatch(src,/showModal\(|::backdrop|createElement\('dialog'\)/);
+});

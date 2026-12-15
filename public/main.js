@@ -111,7 +111,7 @@ let xiuxianFeatureLoadStarted = false;
 let xiuxianReadyTimer = null;
 let resolveXiuxianFeatureGate;
 const xiuxianFeatureGate = new Promise((resolve) => { resolveXiuxianFeatureGate = resolve; });
-const XIUXIAN_FEATURE_BUILD = '20261214-tower-v1';
+const XIUXIAN_FEATURE_BUILD = '20261215-inline-v1';
 const BATTLE_FEATURE_BUILD = '20261022-ocean-balance1';
 
 // Optional and fail-closed: never delay login or the other feature modules.
@@ -221,13 +221,13 @@ async function loadXiuxianFeaturesSafely() {
       } else if (modulePath === './cultivation/friend-requests.js') {
         loadedModule = await import(`${modulePath}?v=20261202-d1-realtime-v1`);
       } else if (modulePath === './cultivation/tactical-combat.js') {
-        loadedModule = await import(`${modulePath}?v=20261214-tower-v1`);
+        loadedModule = await import(`${modulePath}?v=20261215-inline-v1`);
       } else if (modulePath === './cultivation/daily-meditation.js') {
         loadedModule = await import(`${modulePath}?v=20261125-stone-reward-icon-v2`);
       } else if (modulePath === './cultivation/home-wireframe.js') {
-        loadedModule = await import(`${modulePath}?v=20261214-tower-v1`);
+        loadedModule = await import(`${modulePath}?v=20261215-inline-v1`);
       } else if (modulePath === './cultivation/weapon-dungeons-page.js') {
-        loadedModule = await import(`${modulePath}?v=20261211-living-atlas-v1`);
+        loadedModule = await import(`${modulePath}?v=20261215-inline-v1`);
       } else if (modulePath === './cultivation/scope-fullscreen.js' || modulePath === './cultivation/dongfu-settings-collapsible.js') {
         loadedModule = await import(`${modulePath}?v=20261211-profile-autosave-v1`);
       } else if (modulePath === './cultivation/manual-training-page.js') {

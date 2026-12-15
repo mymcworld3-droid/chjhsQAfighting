@@ -398,6 +398,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   }
   function open(view='lobby',peerName='',targetUid=''){
     if(!isOpen()){
+      win.dispatchEvent(new win.CustomEvent('xiuxian:sparring-menu-opened'));
       if(liveSync&&!sameOwner())owner=currentUid();
       focusBefore=doc.activeElement;
       peerUid=targetUid;$('[data-sp="invite-peer"]').hidden=!connected||!peerUid;
@@ -486,6 +487,7 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
   function reset(){generation++;stopSync();retired.clear();restoreAgain=false;if(liveSync)owner=currentUid();room=null;editing=null;pending=null;busy=false;peerUid='';inviteDirty=false;entry.removeAttribute('data-sp-unread');$('[data-sp="invite-peer"]').hidden=true;for(const key of ['public','friends','invites'])$('[data-sp-'+key+']').replaceChildren();updateBusy();$('[data-sp-room-code]').textContent='';$('[data-sp-members]').replaceChildren();$('[data-sp-room-settings]').textContent='';$('[data-sp-room-expiry]').textContent='';$('[data-sp-count]').textContent='';close();form.reset();$('[data-sp-join]').reset();$('[data-sp-peer]').textContent='';for(const item of friendEntries)item.remove();friendEntries.clear();}
   const pageSwitch=event=>{if(event.detail?.pageId&&event.detail.pageId!=='page-gameplay')close();};
   win.addEventListener('xiuxian:page-switched',pageSwitch);
+  win.addEventListener('xiuxian:tower-menu-opened',close);
   win.addEventListener('xiuxian:user-data-ready',reset);
   const authChanged=()=>{if(liveSync&&currentUid()!==owner)reset();};
   win.addEventListener('xiuxian:sparring-auth-changed',authChanged);
@@ -514,6 +516,6 @@ export function mountSparringPreview(doc,{roomService=null,subscribeRoom=null,cu
       if(!isOpen()&&invites.some(i=>i.direction==='incoming'))entry.setAttribute('data-sp-unread','true');
     }});}catch(_){}
   }
-  const controller={entry,root,open,close,destroy(){stopPopup();reset();doc.removeEventListener('click',onCategoryClick,true);doc.removeEventListener('keydown',onEscape);win.removeEventListener('xiuxian:sparring-return-lobby',returnLobby);doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pageHide);win.removeEventListener('pageshow',pageShow);win.removeEventListener('xiuxian:sparring-friend-profile',friend);win.removeEventListener('xiuxian:sparring-invite',onInvite);win.removeEventListener('xiuxian:page-switched',pageSwitch);win.removeEventListener('xiuxian:user-data-ready',reset);win.removeEventListener('xiuxian:sparring-auth-changed',authChanged);root.remove();if(launcher&&entry.isConnected)entry.replaceWith(launcher);else entry.remove();link.remove();mounted.delete(doc);}};
+  const controller={entry,root,open,close,destroy(){stopPopup();reset();doc.removeEventListener('click',onCategoryClick,true);doc.removeEventListener('keydown',onEscape);win.removeEventListener('xiuxian:sparring-return-lobby',returnLobby);doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pageHide);win.removeEventListener('pageshow',pageShow);win.removeEventListener('xiuxian:sparring-friend-profile',friend);win.removeEventListener('xiuxian:sparring-invite',onInvite);win.removeEventListener('xiuxian:page-switched',pageSwitch);win.removeEventListener('xiuxian:tower-menu-opened',close);win.removeEventListener('xiuxian:user-data-ready',reset);win.removeEventListener('xiuxian:sparring-auth-changed',authChanged);root.remove();if(launcher&&entry.isConnected)entry.replaceWith(launcher);else entry.remove();link.remove();mounted.delete(doc);}};
   mounted.set(doc,controller);return controller;
 }

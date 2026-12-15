@@ -1,4 +1,4 @@
-import {openTowerMenu} from './tower-floor-menu.js?v=20261214-tower-v1';
+import {openTowerMenu} from './tower-floor-menu.js?v=20261215-inline-v1';
 import {recordQualityAnswer} from './learning-quality-survey.mjs';
 import './demon-domain-rules.js';
 import './training-access-rules.js';
@@ -2770,6 +2770,7 @@ function close(){
   if(isDemonDomain()){demonClock=null;state=null;}
   if(isLaunchDungeon()){state=null;window.dispatchEvent(new CustomEvent('xiuxian:launch-dungeon-closed'));}
   else if(battleChannel==='weapon-dungeon')window.dispatchEvent(new CustomEvent('xiuxian:weapon-dungeon-closed'));
+  else if(battleChannel==='pve')window.dispatchEvent(new CustomEvent('xiuxian:tower-battle-closed'));
 }
 window.openTacticalCombat=open;
 window.preloadTacticalBattle=preloadTacticalBattle;

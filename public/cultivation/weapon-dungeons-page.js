@@ -141,6 +141,7 @@ export async function openWeaponDungeons(dungeonId=null,origin=null){
   const account=getMainUser()?.uid;
   if(!account){window.showToast?.('請先登入後挑戰武器副本');return;}
   if(!requireActivity('weapon-dungeon')||!ensure())return;
+  window.dispatchEvent(new CustomEvent('xiuxian:weapon-menu-opened'));
   navigatingToAtlas=true;
   try{window.switchToPage?.('page-gameplay');}finally{navigatingToAtlas=false;}
   if(typeof dungeonId!=='string'||!dungeonId){
@@ -404,6 +405,7 @@ function selectCategory(category='weapon'){
 }
 function openAtlas(category='weapon'){
   if(!atlas)return;
+  window.dispatchEvent(new CustomEvent('xiuxian:weapon-menu-opened'));
   if(atlasCategory!==category)selectCategory(category);
   const alreadyShown=atlasShown;atlasShown=true;atlas.parentElement?.setAttribute('data-wd-atlas','true');
   const page=document.getElementById('page-gameplay');
@@ -456,6 +458,7 @@ function mountAtlas(target){
     if(preloadOwner!==(getMainUser()?.uid||'')){hidePanel(false);closeAtlas(false);serial++;data=null;loading=false;selectedId=null;selectedTier=0;invalidateAtlasTickets({clear:true});}
     void preloadWeaponDungeons();
   });
+  window.addEventListener('xiuxian:tower-menu-opened',()=>{hidePanel(false);closeAtlas(false);});
   window.addEventListener('xiuxian:weapon-dungeon-closed',()=>{
     invalidateAtlasTickets();
     void preloadWeaponDungeons();

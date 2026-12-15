@@ -1063,9 +1063,16 @@ async function main(){
       const view=await make('u1',{width:393,height:852});
       try{
         await view.page.emulateMedia({reducedMotion:'reduce'});
-        await view.evaluate(()=>{void window.openTowerMenu();});
+        await view.evaluate(()=>{
+          // The isolated combat harness lacks the real app shell; use the same
+          // in-page host contract as index.html, without a dialog or backdrop.
+          const page=document.createElement('section');page.id='page-gameplay';page.className='page-section active-page';
+          page.innerHTML='<div class="gameplay-shell"><div class="gameplay-entries"><button id="gameplay-trial-entry" type="button">問道塔</button></div></div>';
+          document.body.append(page);void window.openTowerMenu();
+        });
         const menu=view.locator('#qy-tower-menu');
         await menu.waitFor({state:'visible'});
+        assert.equal(await menu.evaluate(n=>n.tagName==='SECTION'&&n.parentElement.matches('#page-gameplay .gameplay-shell')&&!n.closest('dialog')),true);
         await view.waitForFunction(n=>document.querySelector('#qy-tower-menu [data-floor]')?.textContent==='第 '+n+' 層'&&!document.querySelector('#qy-tower-menu [data-enter]')?.disabled,floor);
         assert.match(await menu.locator('[data-best]').textContent(),new RegExp('第 '+(floor-1)+' 層'));
         await menu.locator('[data-next]').click();
