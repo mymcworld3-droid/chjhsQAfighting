@@ -431,3 +431,20 @@ test('batch 40 verified paired readings, same-sound exceptions, and achievement 
  const facet={concept:'詞義辨析',name:'成語運用'};
  for(const id of ['achievement-and-setbacks','perspective-and-ambition']){const g=D.lexicalStudy.idiomGroups.find(g=>g.id===id);assert.equal(new Set(g.items.map(i=>i.word)).size,4);for(const row of D.rows){const ctx={subject:'國文',bookId:row.bookId,lesson:row.unit,selected:[{name:'字詞訓詁與句法'}]},hit=X.lookup(ctx,[facet]),mapped=g.themes.includes(row.articleId);assert.equal(!!hit?.groups.some(x=>x.id===id),mapped);if(mapped){const opts=g.items.map(i=>i.word),v={q:id==='achievement-and-setbacks'?'平時默默無聞的他首次參賽便奪得冠軍，令人驚訝，堪稱____。':'他制定計畫時兼顧未來十年的資源與發展，不只看眼前利益，可謂____。',correct:opts[0],wrong:opts.slice(1),question_form:'chinese-idiom'};assert.equal(X.candidateIssue(v,hit,'chinese-core'),'');assert.ok(X.candidateIssue(v,hit,'chinese-pronunciation'));assert.equal(X.lookup(ctx,[{concept:'作者觀點',name:'主旨'}]),undefined);}}}
 });
+
+
+test('batch 41 source-evidence distinctions and scoped Chinese word and idiom supply',()=>{
+ const D=require('../curriculum-data/senior-chinese-supplements.json'),E=require('../focused-chinese-supplements.cjs'),X=require('../focused-chinese-lexical.cjs');
+ for(const word of ["星宿","繫鞋帶","稟告"])assert.match(D.dictionary[word].sourceBasis,/character entry explicitly lists/);
+ for(const word of ["房間","間接","參閱","人參","暈倒","日暈","宿舍","星宿","繫念","繫鞋帶","暈眩","纖維","嘔吐","脆弱","孱弱","羸弱","纖細","稟賦","驀然","倏忽","踴躍","蹤跡","閃爍","燦爛","凜冽","凜然","稟告","蕭條"]){
+  const w=D.dictionary[word],rows=D.rows.filter(r=>r.lexicon.includes(word));assert.ok(rows.length,word);assert.match(w.source,/^https:\/\/dict\.concised\.moe\.edu\.tw\/dictView\.jsp\?ID=\d+$/);
+  for(const row of rows){const s=E.lookup({subject:'國文',...row,selected:['字詞訓詁與句法'],preferLessonWords:true,includeAllWords:true}),wrong=w.soundDistractors||['','ˊ','ˇ','ˋ'].map(x=>w.sound.replace(/[ˊˇˋ]/g,'')+x).filter(x=>x!==w.sound),v={q:'「'+word+'」中的「'+w.char+'」怎麼讀？',correct:w.sound,wrong,question_form:'chinese-pronunciation'};
+   assert.equal(E.candidateIssue(v,{chineseSupplement:s},'chinese-pronunciation'),'',word);
+   if(w.contrastWord){assert.ok(E.candidateIssue({...v,q:v.q+w.contrastWord},{chineseSupplement:s},'chinese-pronunciation'));assert.ok(E.candidateIssue({...v,correct:wrong[0],wrong:[w.sound,...wrong.slice(1)]},{chineseSupplement:s},'chinese-pronunciation'));}
+   if(w.shapeDistractors.length===3){const p={q:'請選出表示下列詞義的正確字形：'+w.meaning+'，____。',correct:word,wrong:w.shapeDistractors,question_form:'chinese-character-form'};assert.equal(E.candidateIssue(p,{chineseSupplement:s},'chinese-character-form'),'');assert.ok(E.candidateIssue({...p,q:p.q+word},{chineseSupplement:s},'chinese-character-form'));}
+  }
+  const other=D.rows.find(r=>!r.lexicon.includes(word));if(other){const s=E.lookup({subject:'國文',...other,selected:['字詞訓詁與句法'],includeAllWords:true});assert.ok(!E.project(s,'chinese-pronunciation').dictionary.some(x=>x.word===word&&!x.evidenceTier&&!x.referenceKind));}
+ }
+ const facet={concept:'詞義辨析',name:'成語運用'};
+ for(const id of ['fear-and-composure','change-and-time']){const g=D.lexicalStudy.idiomGroups.find(g=>g.id===id);assert.equal(new Set(g.items.map(i=>i.word)).size,4);for(const row of D.rows){const ctx={subject:'國文',bookId:row.bookId,lesson:row.unit,selected:[{name:'字詞訓詁與句法'}]},hit=X.lookup(ctx,[facet]),mapped=g.themes.includes(row.articleId);assert.equal(!!hit?.groups.some(x=>x.id===id),mapped);if(mapped){const opts=g.items.map(i=>i.word),v={q:id==='fear-and-composure'?'警報突然響起，其他人慌張失措，他卻像平日一樣冷靜指揮大家離開，堪稱____。':'這項設備二十年來完全沒有改變，連外觀和功能都維持原狀，可說是____。',correct:opts[3],wrong:opts.slice(0,3),question_form:'chinese-idiom'};assert.equal(X.candidateIssue(v,hit,'chinese-core'),'');assert.ok(X.candidateIssue(v,hit,'chinese-pronunciation'));assert.equal(X.lookup(ctx,[{concept:'作者觀點',name:'主旨'}]),undefined);}}}
+});

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v26",
+  "revision": "senior-chinese-supplement-v27",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -8003,6 +8003,432 @@
       "pronunciationEligible": true,
       "sourceBasis": "2026-12-15 official search result: headword and URL checked; reading not independently confirmed from full entry page; independently authored definition; teacher review pending",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "房間": {
+      "word": "房間",
+      "char": "間",
+      "sound": "ㄐㄧㄢ",
+      "zhuyin": "ㄈㄤˊ ㄐㄧㄢ",
+      "meaning": "屋內以牆壁等分隔的空間",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=5974",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "間接",
+      "soundDistractors": [
+        "ㄐㄧㄢˊ",
+        "ㄐㄧㄢˇ",
+        "ㄐㄧㄢˋ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "間接": {
+      "word": "間接",
+      "char": "間",
+      "sound": "ㄐㄧㄢˋ",
+      "zhuyin": "ㄐㄧㄢˋ ㄐㄧㄝ",
+      "meaning": "經由中介而非直接發生關係",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23061",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "房間",
+      "soundDistractors": [
+        "ㄐㄧㄢ",
+        "ㄐㄧㄢˊ",
+        "ㄐㄧㄢˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "參閱": {
+      "word": "參閱",
+      "char": "參",
+      "sound": "ㄘㄢ",
+      "zhuyin": "ㄘㄢ ㄩㄝˋ",
+      "meaning": "閱讀其他資料作為參考",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38121",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "人參",
+      "soundDistractors": [
+        "ㄘㄣ",
+        "ㄕㄣ",
+        "ㄙㄢ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "人參": {
+      "word": "人參",
+      "char": "參",
+      "sound": "ㄕㄣ",
+      "zhuyin": "ㄖㄣˊ ㄕㄣ",
+      "meaning": "一種根部肥大的五加科植物",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=36158",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "參閱",
+      "soundDistractors": [
+        "ㄘㄢ",
+        "ㄘㄣ",
+        "ㄙㄢ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "暈倒": {
+      "word": "暈倒",
+      "char": "暈",
+      "sound": "ㄩㄣ",
+      "zhuyin": "ㄩㄣ ㄉㄠˇ",
+      "meaning": "因身體不適等原因突然失去意識而倒下",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=44920",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "日暈",
+      "soundDistractors": [
+        "ㄩㄣˊ",
+        "ㄩㄣˇ",
+        "ㄩㄣˋ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "日暈": {
+      "word": "日暈",
+      "char": "暈",
+      "sound": "ㄩㄣˋ",
+      "zhuyin": "ㄖˋ ㄩㄣˋ",
+      "meaning": "日光經雲中冰晶折射而在太陽周圍形成的光圈",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=35908",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "暈倒",
+      "soundDistractors": [
+        "ㄩㄣ",
+        "ㄩㄣˊ",
+        "ㄩㄣˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "宿舍": {
+      "word": "宿舍",
+      "char": "宿",
+      "sound": "ㄙㄨˋ",
+      "zhuyin": "ㄙㄨˋ ㄕㄜˋ",
+      "meaning": "供學生或機構人員等住宿的房舍",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=39046",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "星宿",
+      "soundDistractors": [
+        "ㄒㄧㄡˋ",
+        "ㄒㄧㄡˇ",
+        "ㄙㄨ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "星宿": {
+      "word": "星宿",
+      "char": "宿",
+      "sound": "ㄒㄧㄡˋ",
+      "zhuyin": "ㄒㄧㄥ ㄒㄧㄡˋ",
+      "meaning": "古人對星座的稱呼",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=27250",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "宿舍",
+      "soundDistractors": [
+        "ㄙㄨˋ",
+        "ㄒㄧㄡˇ",
+        "ㄙㄨ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary character entry explicitly lists this expression as an example and confirms target reading; remaining syllables independently transcribed; independent educational definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "繫念": {
+      "word": "繫念",
+      "char": "繫",
+      "sound": "ㄒㄧˋ",
+      "zhuyin": "ㄒㄧˋ ㄋㄧㄢˋ",
+      "meaning": "心中始終掛念某人或某事",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=26464",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "繫鞋帶",
+      "soundDistractors": [
+        "ㄐㄧˋ",
+        "ㄒㄧˇ",
+        "ㄐㄧˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "繫鞋帶": {
+      "word": "繫鞋帶",
+      "char": "繫",
+      "sound": "ㄐㄧˋ",
+      "zhuyin": "ㄐㄧˋ ㄒㄧㄝˊ ㄉㄞˋ",
+      "meaning": "將鞋帶打結固定",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21712",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "繫念",
+      "soundDistractors": [
+        "ㄒㄧˋ",
+        "ㄒㄧˇ",
+        "ㄐㄧˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary character entry explicitly lists this expression as an example and confirms target reading; remaining syllables independently transcribed; independent educational definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "暈眩": {
+      "word": "暈眩",
+      "char": "暈",
+      "sound": "ㄩㄣ",
+      "zhuyin": "ㄩㄣ ㄒㄩㄢˋ",
+      "meaning": "頭部昏沉且感到眼前景物不穩",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=44922",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "纖維": {
+      "word": "纖維",
+      "char": "纖",
+      "sound": "ㄒㄧㄢ",
+      "zhuyin": "ㄒㄧㄢ ㄨㄟˊ",
+      "meaning": "天然或人造的細絲狀材料，亦可指生物體中的細長支持組織",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=27344",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "嘔吐": {
+      "word": "嘔吐",
+      "char": "嘔",
+      "sound": "ㄡˇ",
+      "zhuyin": "ㄡˇ ㄊㄨˋ",
+      "meaning": "胃中內容物經口腔排出",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=39678",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "脆弱": {
+      "word": "脆弱",
+      "char": "脆",
+      "sound": "ㄘㄨㄟˋ",
+      "zhuyin": "ㄘㄨㄟˋ ㄖㄨㄛˋ",
+      "meaning": "不牢固，或難以承受外來打擊",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38369",
+      "shapeDistractors": [
+        "悴弱",
+        "萃弱",
+        "淬弱"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "孱弱": {
+      "word": "孱弱",
+      "char": "孱",
+      "sound": "ㄔㄢˊ",
+      "zhuyin": "ㄔㄢˊ ㄖㄨㄛˋ",
+      "meaning": "體質瘦弱而缺少力量",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31933",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "羸弱": {
+      "word": "羸弱",
+      "char": "羸",
+      "sound": "ㄌㄟˊ",
+      "zhuyin": "ㄌㄟˊ ㄖㄨㄛˋ",
+      "meaning": "身體瘦弱而缺乏體力",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=13359",
+      "shapeDistractors": [
+        "贏弱",
+        "嬴弱",
+        "蠃弱"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "纖細": {
+      "word": "纖細",
+      "char": "纖",
+      "sound": "ㄒㄧㄢ",
+      "zhuyin": "ㄒㄧㄢ ㄒㄧˋ",
+      "meaning": "形體或線條非常細小",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=27341",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "稟賦": {
+      "word": "稟賦",
+      "char": "稟",
+      "sound": "ㄅㄧㄥˇ",
+      "zhuyin": "ㄅㄧㄥˇ ㄈㄨˋ",
+      "meaning": "與生俱來的性格或能力特質",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1800",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "驀然": {
+      "word": "驀然",
+      "char": "驀",
+      "sound": "ㄇㄛˋ",
+      "zhuyin": "ㄇㄛˋ ㄖㄢˊ",
+      "meaning": "出乎意料地突然發生",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=3747",
+      "shapeDistractors": [
+        "暮然",
+        "慕然",
+        "墓然"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "倏忽": {
+      "word": "倏忽",
+      "char": "倏",
+      "sound": "ㄕㄨˋ",
+      "zhuyin": "ㄕㄨˋ ㄏㄨ",
+      "meaning": "很短的時間內突然發生或消失",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=35448",
+      "shapeDistractors": [
+        "候忽",
+        "條忽",
+        "攸忽"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "踴躍": {
+      "word": "踴躍",
+      "char": "踴",
+      "sound": "ㄩㄥˇ",
+      "zhuyin": "ㄩㄥˇ ㄩㄝˋ",
+      "meaning": "積極而熱情地參與活動",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=45083",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "蹤跡": {
+      "word": "蹤跡",
+      "char": "蹤",
+      "sound": "ㄗㄨㄥ",
+      "zhuyin": "ㄗㄨㄥ ㄐㄧ",
+      "meaning": "人或事物活動後留下的線索",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=37685",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "閃爍": {
+      "word": "閃爍",
+      "char": "爍",
+      "sound": "ㄕㄨㄛˋ",
+      "zhuyin": "ㄕㄢˇ ㄕㄨㄛˋ",
+      "meaning": "光線忽明忽暗；亦指說話含糊而不願明說",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=34499",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "燦爛": {
+      "word": "燦爛",
+      "char": "燦",
+      "sound": "ㄘㄢˋ",
+      "zhuyin": "ㄘㄢˋ ㄌㄢˋ",
+      "meaning": "呈現鮮明而耀眼的光彩",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38185",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "凜冽": {
+      "word": "凜冽",
+      "char": "冽",
+      "sound": "ㄌㄧㄝˋ",
+      "zhuyin": "ㄌㄧㄣˇ ㄌㄧㄝˋ",
+      "meaning": "天氣或風寒冷刺骨",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=14921",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "凜然": {
+      "word": "凜然",
+      "char": "凜",
+      "sound": "ㄌㄧㄣˇ",
+      "zhuyin": "ㄌㄧㄣˇ ㄖㄢˊ",
+      "meaning": "舉止端正嚴肅而令人敬重",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=14922",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "稟告": {
+      "word": "稟告",
+      "char": "稟",
+      "sound": "ㄅㄧㄥˇ",
+      "zhuyin": "ㄅㄧㄥˇ ㄍㄠˋ",
+      "meaning": "向長輩或上級陳述事情",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1798",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary character entry explicitly lists this expression as an example and confirms target reading; remaining syllables independently transcribed; independent educational definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "蕭條": {
+      "word": "蕭條",
+      "char": "蕭",
+      "sound": "ㄒㄧㄠ",
+      "zhuyin": "ㄒㄧㄠ ㄊㄧㄠˊ",
+      "meaning": "景象冷清，亦指經濟活動不興旺",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=26943",
+      "shapeDistractors": [
+        "簫條",
+        "瀟條",
+        "蕭迢"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary entry search result displays exact headword, full Zhuyin, and definition; independently authored educational explanation; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -8059,7 +8485,11 @@
         "相貌",
         "哽咽",
         "奔喪",
-        "喪失"
+        "喪失",
+        "繫念",
+        "繫鞋帶",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -8249,7 +8679,14 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "房間",
+        "間接",
+        "參閱",
+        "人參",
+        "宿舍",
+        "星宿",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -8368,7 +8805,25 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "房間",
+        "間接",
+        "參閱",
+        "人參",
+        "暈倒",
+        "日暈",
+        "宿舍",
+        "星宿",
+        "暈眩",
+        "纖維",
+        "嘔吐",
+        "脆弱",
+        "孱弱",
+        "羸弱",
+        "踴躍",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -8474,7 +8929,8 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -8563,7 +9019,11 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -8600,7 +9060,13 @@
         "漂浮",
         "漂白",
         "盛飯",
-        "盛大"
+        "盛大",
+        "房間",
+        "間接",
+        "宿舍",
+        "星宿",
+        "繫念",
+        "繫鞋帶"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -8661,7 +9127,11 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "繫念",
+        "繫鞋帶",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -8772,7 +9242,10 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "踴躍",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8832,7 +9305,14 @@
         "漂白",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "暈倒",
+        "日暈",
+        "蹤跡",
+        "閃爍",
+        "燦爛",
+        "凜冽",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -8881,7 +9361,10 @@
         "漂白",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -8916,7 +9399,14 @@
         "澎湃",
         "蜿蜒",
         "崎嶇",
-        "寒噤"
+        "寒噤",
+        "暈倒",
+        "日暈",
+        "宿舍",
+        "星宿",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -8958,7 +9448,10 @@
         "蜿蜒",
         "崎嶇",
         "扁舟",
-        "扁平"
+        "扁平",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -9066,7 +9559,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9159,7 +9659,9 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9250,7 +9752,12 @@
         "姿態",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "纖細",
+        "稟賦",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -9351,7 +9858,10 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "驀然",
+        "倏忽",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -9457,7 +9967,13 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -9521,7 +10037,13 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "暈眩",
+        "纖維",
+        "嘔吐",
+        "脆弱",
+        "孱弱",
+        "羸弱"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -9721,7 +10243,13 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "參閱",
+        "人參",
+        "宿舍",
+        "星宿",
+        "纖細",
+        "稟賦"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -9830,7 +10358,13 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "參閱",
+        "人參",
+        "蹤跡",
+        "凜然",
+        "稟告",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -9996,7 +10530,19 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "房間",
+        "間接",
+        "參閱",
+        "人參",
+        "暈倒",
+        "日暈",
+        "暈眩",
+        "纖維",
+        "嘔吐",
+        "脆弱",
+        "孱弱",
+        "羸弱"
       ],
       "additionalArticleIds": [
         "alt-medicine",
@@ -10039,7 +10585,16 @@
         "相貌",
         "咽喉",
         "嗚咽",
-        "哽咽"
+        "哽咽",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10111,7 +10666,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -10394,7 +10956,15 @@
         "薄弱",
         "薄荷",
         "盛飯",
-        "盛大"
+        "盛大",
+        "參閱",
+        "人參",
+        "暈眩",
+        "纖維",
+        "嘔吐",
+        "脆弱",
+        "孱弱",
+        "羸弱"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -10435,7 +11005,9 @@
         "冠軍",
         "衣冠塚",
         "降落",
-        "投降"
+        "投降",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -10499,7 +11071,9 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "房間",
+        "間接"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -10543,7 +11117,8 @@
         "悔恨",
         "後悔",
         "冠軍",
-        "衣冠塚"
+        "衣冠塚",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -10625,7 +11200,12 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "宿舍",
+        "星宿",
+        "繫念",
+        "繫鞋帶",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -10685,7 +11265,9 @@
         "模樣",
         "模型",
         "角落",
-        "姿態"
+        "姿態",
+        "房間",
+        "間接"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -10744,7 +11326,8 @@
         "勁敵",
         "勁頭",
         "降落",
-        "投降"
+        "投降",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -10794,7 +11377,10 @@
         "漂流",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "房間",
+        "間接",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -10851,7 +11437,8 @@
         "勘測",
         "勘驗",
         "盛飯",
-        "盛大"
+        "盛大",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -11021,7 +11608,13 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -11056,7 +11649,13 @@
         "漂浮",
         "漂白",
         "盛飯",
-        "盛大"
+        "盛大",
+        "房間",
+        "間接",
+        "宿舍",
+        "星宿",
+        "繫念",
+        "繫鞋帶"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -11096,7 +11695,19 @@
         "解剖",
         "剖開",
         "咽喉",
-        "嗚咽"
+        "嗚咽",
+        "暈倒",
+        "日暈",
+        "繫念",
+        "繫鞋帶",
+        "暈眩",
+        "纖維",
+        "嘔吐",
+        "脆弱",
+        "孱弱",
+        "羸弱",
+        "纖細",
+        "稟賦"
       ],
       "additionalArticleIds": [
         "alt-body",
@@ -11268,7 +11879,14 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "房間",
+        "間接",
+        "參閱",
+        "人參",
+        "宿舍",
+        "星宿",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -11339,7 +11957,9 @@
         "模樣",
         "模型",
         "角落",
-        "姿態"
+        "姿態",
+        "纖細",
+        "稟賦"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -11412,7 +12032,8 @@
         "充裕",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11458,7 +12079,8 @@
         "充裕",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11546,7 +12168,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11642,7 +12271,10 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "繫念",
+        "繫鞋帶",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -11691,7 +12323,9 @@
         "降落",
         "投降",
         "行列",
-        "行為"
+        "行為",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -11784,7 +12418,11 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -11825,7 +12463,11 @@
         "相貌",
         "哽咽",
         "奔喪",
-        "喪失"
+        "喪失",
+        "繫念",
+        "繫鞋帶",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -11889,7 +12531,9 @@
         "模樣",
         "模型",
         "角落",
-        "姿態"
+        "姿態",
+        "纖細",
+        "稟賦"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -11981,7 +12625,12 @@
         "姿態",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "纖細",
+        "稟賦",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -12259,7 +12908,13 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -12327,7 +12982,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12420,7 +13082,12 @@
         "姿態",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "纖細",
+        "稟賦",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -12616,7 +13283,9 @@
         "行動",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "踴躍",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -12665,7 +13334,10 @@
         "漂流",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "房間",
+        "間接",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -12706,7 +13378,9 @@
         "冠軍",
         "衣冠塚",
         "降落",
-        "投降"
+        "投降",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -12774,7 +13448,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -12819,7 +13500,16 @@
         "相貌",
         "咽喉",
         "嗚咽",
-        "哽咽"
+        "哽咽",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12986,7 +13676,9 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -13169,7 +13861,9 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "房間",
+        "間接"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -13447,7 +14141,8 @@
         "勘測",
         "勘驗",
         "盛飯",
-        "盛大"
+        "盛大",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -13533,7 +14228,9 @@
         "漠視",
         "恪守",
         "差遣",
-        "差錯"
+        "差錯",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -13564,7 +14261,14 @@
         "澎湃",
         "蜿蜒",
         "崎嶇",
-        "寒噤"
+        "寒噤",
+        "暈倒",
+        "日暈",
+        "宿舍",
+        "星宿",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -13700,7 +14404,11 @@
         "相貌",
         "哽咽",
         "奔喪",
-        "喪失"
+        "喪失",
+        "繫念",
+        "繫鞋帶",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -13827,7 +14535,14 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "房間",
+        "間接",
+        "參閱",
+        "人參",
+        "宿舍",
+        "星宿",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -13902,7 +14617,9 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "房間",
+        "間接"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -14007,7 +14724,11 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -14065,7 +14786,14 @@
         "漂白",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "暈倒",
+        "日暈",
+        "蹤跡",
+        "閃爍",
+        "燦爛",
+        "凜冽",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -14173,7 +14901,13 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "參閱",
+        "人參",
+        "宿舍",
+        "星宿",
+        "纖細",
+        "稟賦"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -14213,7 +14947,13 @@
         "漂浮",
         "漂白",
         "盛飯",
-        "盛大"
+        "盛大",
+        "房間",
+        "間接",
+        "宿舍",
+        "星宿",
+        "繫念",
+        "繫鞋帶"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -14259,7 +14999,8 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -14349,7 +15090,12 @@
         "姿態",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "纖細",
+        "稟賦",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -14465,7 +15211,10 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "踴躍",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -14500,7 +15249,14 @@
         "澎湃",
         "蜿蜒",
         "崎嶇",
-        "寒噤"
+        "寒噤",
+        "暈倒",
+        "日暈",
+        "宿舍",
+        "星宿",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -14639,7 +15395,13 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -14681,7 +15443,8 @@
         "判別",
         "分辨",
         "區別",
-        "識別"
+        "識別",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -14751,7 +15514,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -14842,7 +15612,10 @@
         "蜿蜒",
         "崎嶇",
         "扁舟",
-        "扁平"
+        "扁平",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -14986,7 +15759,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -15066,7 +15846,12 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "宿舍",
+        "星宿",
+        "繫念",
+        "繫鞋帶",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -15199,7 +15984,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -15241,7 +16033,10 @@
         "漂白",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -15376,7 +16171,9 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -15426,7 +16223,10 @@
         "漂流",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "房間",
+        "間接",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -15496,7 +16296,9 @@
         "冠軍",
         "衣冠塚",
         "降落",
-        "投降"
+        "投降",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -15564,7 +16366,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -15784,7 +16593,12 @@
         "姿態",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "纖細",
+        "稟賦",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -15885,7 +16699,10 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "驀然",
+        "倏忽",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -16015,7 +16832,18 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "參閱",
+        "人參",
+        "暈倒",
+        "日暈",
+        "暈眩",
+        "纖維",
+        "嘔吐",
+        "脆弱",
+        "孱弱",
+        "羸弱",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -16150,7 +16978,16 @@
         "勁敵",
         "勁頭",
         "降落",
-        "投降"
+        "投降",
+        "暈倒",
+        "日暈",
+        "暈眩",
+        "纖維",
+        "嘔吐",
+        "脆弱",
+        "孱弱",
+        "羸弱",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -16193,7 +17030,16 @@
         "相貌",
         "咽喉",
         "嗚咽",
-        "哽咽"
+        "哽咽",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -16250,7 +17096,8 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "alt-support",
@@ -16292,7 +17139,8 @@
         "悔恨",
         "後悔",
         "冠軍",
-        "衣冠塚"
+        "衣冠塚",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -16366,7 +17214,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -16481,7 +17336,12 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "房間",
+        "間接",
+        "參閱",
+        "人參",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -16614,7 +17474,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -16741,7 +17608,14 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "房間",
+        "間接",
+        "參閱",
+        "人參",
+        "宿舍",
+        "星宿",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -16823,7 +17697,13 @@
         "漂浮",
         "漂白",
         "盛飯",
-        "盛大"
+        "盛大",
+        "房間",
+        "間接",
+        "宿舍",
+        "星宿",
+        "繫念",
+        "繫鞋帶"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -16841,7 +17721,9 @@
         "悵惘",
         "凝視",
         "躊躇",
-        "蹊蹺"
+        "蹊蹺",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -16901,7 +17783,8 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -17011,7 +17894,11 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -17127,7 +18014,10 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "驀然",
+        "倏忽",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -17247,7 +18137,10 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "踴躍",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17408,7 +18301,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -17443,7 +18343,14 @@
         "澎湃",
         "蜿蜒",
         "崎嶇",
-        "寒噤"
+        "寒噤",
+        "暈倒",
+        "日暈",
+        "宿舍",
+        "星宿",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -17480,7 +18387,9 @@
         "抱怨",
         "埋沒",
         "結巴",
-        "結束"
+        "結束",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "alt-time",
@@ -17532,7 +18441,10 @@
         "漂流",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "房間",
+        "間接",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "alt-history",
@@ -17565,7 +18477,10 @@
         "蜿蜒",
         "崎嶇",
         "扁舟",
-        "扁平"
+        "扁平",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -17637,7 +18552,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -17730,7 +18652,9 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17807,7 +18731,8 @@
         "勘測",
         "勘驗",
         "盛飯",
-        "盛大"
+        "盛大",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -17891,7 +18816,12 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "宿舍",
+        "星宿",
+        "繫念",
+        "繫鞋帶",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -18006,7 +18936,10 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "踴躍",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -18046,7 +18979,14 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "暈倒",
+        "日暈",
+        "宿舍",
+        "星宿",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -18121,7 +19061,10 @@
         "蜿蜒",
         "崎嶇",
         "扁舟",
-        "扁平"
+        "扁平",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -18211,7 +19154,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -18283,7 +19233,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -18443,7 +19400,13 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "暈眩",
+        "纖維",
+        "嘔吐",
+        "脆弱",
+        "孱弱",
+        "羸弱"
       ],
       "additionalArticleIds": [
         "alt-care",
@@ -18540,7 +19503,13 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -18651,7 +19620,12 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "房間",
+        "間接",
+        "參閱",
+        "人參",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -18740,7 +19714,12 @@
         "姿態",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "纖細",
+        "稟賦",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -18959,7 +19938,12 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "房間",
+        "間接",
+        "參閱",
+        "人參",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -19027,7 +20011,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -19099,7 +20090,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -19134,7 +20132,15 @@
         "薄弱",
         "薄荷",
         "盛飯",
-        "盛大"
+        "盛大",
+        "參閱",
+        "人參",
+        "暈眩",
+        "纖維",
+        "嘔吐",
+        "脆弱",
+        "孱弱",
+        "羸弱"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -19250,7 +20256,16 @@
         "相貌",
         "咽喉",
         "嗚咽",
-        "哽咽"
+        "哽咽",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -19343,7 +20358,12 @@
         "姿態",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "纖細",
+        "稟賦",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -19404,7 +20424,8 @@
         "勁敵",
         "勁頭",
         "降落",
-        "投降"
+        "投降",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "pd-spring-view",
@@ -19502,7 +20523,13 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -19544,7 +20571,8 @@
         "悔恨",
         "後悔",
         "冠軍",
-        "衣冠塚"
+        "衣冠塚",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -19871,7 +20899,11 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -19996,7 +21028,14 @@
         "舛錯",
         "失誤",
         "閃失",
-        "排列"
+        "排列",
+        "房間",
+        "間接",
+        "參閱",
+        "人參",
+        "宿舍",
+        "星宿",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -20083,7 +21122,12 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "宿舍",
+        "星宿",
+        "繫念",
+        "繫鞋帶",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -20123,7 +21167,13 @@
         "漂浮",
         "漂白",
         "盛飯",
-        "盛大"
+        "盛大",
+        "房間",
+        "間接",
+        "宿舍",
+        "星宿",
+        "繫念",
+        "繫鞋帶"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -20184,7 +21234,11 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "繫念",
+        "繫鞋帶",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -20216,7 +21270,14 @@
         "澎湃",
         "蜿蜒",
         "崎嶇",
-        "寒噤"
+        "寒噤",
+        "暈倒",
+        "日暈",
+        "宿舍",
+        "星宿",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -20347,7 +21408,9 @@
         "輕蔑",
         "睥睨",
         "漠視",
-        "恪守"
+        "恪守",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -20417,7 +21480,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -20489,7 +21559,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -20589,7 +21666,13 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦",
+        "驀然",
+        "倏忽"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -20644,7 +21727,8 @@
         "勘測",
         "勘驗",
         "盛飯",
-        "盛大"
+        "盛大",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -20761,7 +21845,11 @@
         "淪喪",
         "樂意",
         "舉動",
-        "行動"
+        "行動",
+        "繫念",
+        "繫鞋帶",
+        "纖細",
+        "稟賦"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -20858,7 +21946,10 @@
         "蜿蜒",
         "崎嶇",
         "扁舟",
-        "扁平"
+        "扁平",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -21132,7 +22223,13 @@
         "漂浮",
         "漂白",
         "盛飯",
-        "盛大"
+        "盛大",
+        "房間",
+        "間接",
+        "宿舍",
+        "星宿",
+        "繫念",
+        "繫鞋帶"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -21190,7 +22287,14 @@
         "漂白",
         "泊車",
         "湖泊",
-        "漂流"
+        "漂流",
+        "暈倒",
+        "日暈",
+        "蹤跡",
+        "閃爍",
+        "燦爛",
+        "凜冽",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -21392,7 +22496,18 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "參閱",
+        "人參",
+        "暈倒",
+        "日暈",
+        "暈眩",
+        "纖維",
+        "嘔吐",
+        "脆弱",
+        "孱弱",
+        "羸弱",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -21499,7 +22614,9 @@
         "冠軍",
         "衣冠塚",
         "降落",
-        "投降"
+        "投降",
+        "凜然",
+        "稟告"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -21567,7 +22684,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -21660,7 +22784,12 @@
         "姿態",
         "隆重",
         "盛況",
-        "樂器"
+        "樂器",
+        "纖細",
+        "稟賦",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -21735,7 +22864,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -21807,7 +22943,14 @@
         "校訂",
         "勘誤",
         "鑑賞",
-        "補白"
+        "補白",
+        "宿舍",
+        "星宿",
+        "驀然",
+        "倏忽",
+        "閃爍",
+        "燦爛",
+        "凜冽"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -21855,7 +22998,8 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -21995,7 +23139,13 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "參閱",
+        "人參",
+        "宿舍",
+        "星宿",
+        "纖細",
+        "稟賦"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -22107,7 +23257,8 @@
         "悔恨",
         "後悔",
         "冠軍",
-        "衣冠塚"
+        "衣冠塚",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -22155,7 +23306,8 @@
         "悔恨",
         "後悔",
         "冠軍",
-        "衣冠塚"
+        "衣冠塚",
+        "踴躍"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -22290,7 +23442,8 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "蕭條"
       ],
       "additionalArticleIds": [
         "alt-marginal",
@@ -22367,7 +23520,12 @@
         "傳染",
         "自傳",
         "著陸",
-        "屏障"
+        "屏障",
+        "宿舍",
+        "星宿",
+        "繫念",
+        "繫鞋帶",
+        "蹤跡"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -23229,6 +24387,108 @@
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=1486",
             "sourceCheckedAt": "2026-12-15",
             "sourceBasis": "official indexed headword and explanation matched; independent educational explanation; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "fear-and-composure",
+        "themes": [
+          "war",
+          "soldier",
+          "survival",
+          "novel",
+          "secret",
+          "surprise",
+          "self",
+          "ethics",
+          "philosophy",
+          "medicine",
+          "history"
+        ],
+        "items": [
+          {
+            "word": "杯弓蛇影",
+            "meaning": "因錯認不存在的危險而產生恐懼",
+            "usage": "應描寫將特定虛幻影像或無害現象誤認成危害，避免泛指憂慮",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-49",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official Dictionary of Chinese Idioms retrieved page excerpt shows matching headword and meaning; independently authored explanation; teacher review pending"
+          },
+          {
+            "word": "草木皆兵",
+            "meaning": "因形勢緊張而把周遭尋常動靜都看成威脅",
+            "usage": "應凸顯外在緊張情勢及對周圍動靜的全面恐慌，避免只有單一錯覺",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=20",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official Dictionary of Chinese Idioms retrieved page excerpt shows matching headword and meaning; independently authored explanation; teacher review pending"
+          },
+          {
+            "word": "杞人憂天",
+            "meaning": "對缺少現實根據的可能事件過度擔憂",
+            "usage": "著重尚未發生的無根據憂慮，不以當下的錯覺為核心",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-37",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official Dictionary of Chinese Idioms retrieved page excerpt shows matching headword and meaning; independently authored explanation; teacher review pending"
+          },
+          {
+            "word": "泰然自若",
+            "meaning": "面對緊急狀況仍保持平常的冷靜態度",
+            "usage": "必須有危急或突發情境並表現沉著",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=11785",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official Dictionary of Chinese Idioms retrieved page excerpt shows matching headword and meaning; independently authored explanation; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "change-and-time",
+        "themes": [
+          "history",
+          "time",
+          "memory",
+          "migration",
+          "landscape",
+          "city",
+          "rural",
+          "culture",
+          "science",
+          "invention",
+          "energy",
+          "ai",
+          "ecology"
+        ],
+        "items": [
+          {
+            "word": "滄海桑田",
+            "meaning": "環境或世事發生極大的轉變",
+            "usage": "須突出前後景象巨大差異，不只表示時光經過",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-25",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official Dictionary of Chinese Idioms retrieved page excerpt shows matching headword and meaning; independently authored explanation; teacher review pending"
+          },
+          {
+            "word": "物換星移",
+            "meaning": "時序推移之下景物與世事逐漸改變",
+            "usage": "須有時光流逝、季節更替等線索；不以巨大變動或技術快速發展為唯一重點",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=6218",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official Dictionary of Chinese Idioms retrieved page excerpt shows matching headword and meaning; independently authored explanation; teacher review pending"
+          },
+          {
+            "word": "日新月異",
+            "meaning": "事物快速發展而持續出現新的變化",
+            "usage": "突出連續且快速的發展",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-869",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official Dictionary of Chinese Idioms retrieved page excerpt shows matching headword and meaning; independently authored explanation; teacher review pending"
+          },
+          {
+            "word": "一成不變",
+            "meaning": "事情定型後始終維持原狀",
+            "usage": "突出長期沒有任何改變",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=625",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official Dictionary of Chinese Idioms retrieved page excerpt shows matching headword and meaning; independently authored explanation; teacher review pending"
           }
         ]
       }
