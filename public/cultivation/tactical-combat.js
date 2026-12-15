@@ -1,4 +1,4 @@
-import {openTowerMenu} from './tower-floor-menu.js?v=20261215-inline-v1';
+import {openTowerMenu} from './tower-floor-menu.js?v=20261215-sky-path-v1';
 import {recordQualityAnswer} from './learning-quality-survey.mjs';
 import './demon-domain-rules.js';
 import './training-access-rules.js';

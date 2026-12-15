@@ -77,3 +77,14 @@ test('tower selector is a gameplay subview and not a modal',()=>{
  assert.match(src,/data-sect-back-source="local"/);
  assert.doesNotMatch(src,/showModal\(|::backdrop|createElement\('dialog'\)/);
 });
+
+test('tower uses a unified expedition scene and accessible floor path',()=>{
+ const fs=require('node:fs'),path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'../public',p),'utf8');
+ const src=read('cultivation/tower-floor-menu.js'),css=read('styles/tower-floor-menu.css');
+ for(const token of ['qyt-world','qyt-landscape','qyt-stage','qyt-path','qyt-node','data-current','data-jump'])assert.ok(src.includes(token),token);
+ assert.match(css,/dungeon-button\.png/);
+ assert.match(css,/scroll-snap-type:x mandatory/);
+ assert.match(css,/orientation:portrait/);
+ assert.match(css,/orientation:landscape/);
+ assert.doesNotMatch(src,/qyt-shell|qyt-controls|qyt-art/);
+});

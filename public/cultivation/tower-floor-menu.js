@@ -8,64 +8,13 @@ const isOpen=()=>!!panel&&!panel.hidden;
 const entry=()=>document.getElementById('gameplay-trial-entry');
 const num=n=>Math.max(1,Math.min(MAX,Math.trunc(Number(n)||1)));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const css=`
-#page-gameplay .gameplay-shell[data-tower-active="true"]>.gameplay-atlas{display:none!important}
-#page-gameplay #qy-tower-menu[hidden]{display:none!important}
-#page-gameplay #qy-tower-menu{box-sizing:border-box;position:relative;width:100%;min-width:0;max-width:none;padding:0;margin:0;border:0;border-radius:0;background:none;color:#e7dfc9;box-shadow:none;font:inherit;align-self:start}
-#page-gameplay .gameplay-shell[data-tower-active="true"] #gameplay-trial-entry{background:linear-gradient(115deg,#f0d9a0,#c6a46a);border-color:#f6dfaa;color:#3c2b18}
-#page-gameplay .gameplay-shell[data-tower-active="true"] #gameplay-trial-entry>i{color:#654b25}
-@media(orientation:landscape){
- #page-gameplay .gameplay-shell[data-tower-active="true"][data-atlas-ready="true"]{grid-template-rows:auto minmax(0,1fr);align-content:start}
- #page-gameplay .gameplay-shell[data-tower-active="true"][data-atlas-ready="true"]>#qy-tower-menu{grid-area:atlas}
- #qy-tower-menu .qyt-art{max-height:clamp(125px,38dvh,280px)}
-}
-@media(orientation:portrait){
- #page-gameplay .gameplay-shell[data-tower-active="true"]>:is(.gameplay-heading,.gameplay-entries){display:none!important}
- #page-gameplay.gameplay-page:has(.gameplay-shell[data-tower-active="true"]){padding-inline:0!important}
- #page-gameplay .gameplay-shell[data-tower-active="true"]{width:100%;max-width:none;padding:0;gap:0;grid-template-rows:auto}
-}
-#qy-tower-menu .qyt-head [data-close]{border:0;background:transparent;color:#e4c995;box-shadow:none}
-#qy-tower-menu *{box-sizing:border-box}
-#qy-tower-menu button,#qy-tower-menu input{font:inherit}
-#qy-tower-menu button{cursor:pointer;color:#e7dfc9;border:1px solid #8f9f8954;border-radius:9px;background:#263a3a;padding:9px 14px;min-height:44px}
-#qy-tower-menu button:disabled{opacity:.45;cursor:not-allowed}
-#qy-tower-menu button:focus-visible,#qy-tower-menu input:focus-visible{outline:2px solid #e3c482;outline-offset:3px}
-.qyt-shell{padding:clamp(8px,2vw,18px);display:grid;gap:12px;min-width:0}
-.qyt-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.qyt-head h2{font-size:clamp(22px,3vw,30px);letter-spacing:.15em;margin:0;color:#e5c88f}
-.qyt-head p,.qyt-muted{margin:2px 0;color:#a8b9b6;font-size:12px}
-.qyt-art{position:relative;min-height:155px;aspect-ratio:2.7;overflow:hidden;border:1px solid #6d8a7d66;border-radius:14px;background:#1d3437}
-.qyt-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.qyt-art:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#091214ef,transparent 95%);pointer-events:none}
-.qyt-caption{position:absolute;z-index:1;bottom:13px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:end;gap:8px}
-.qyt-caption strong{display:block;font-size:clamp(24px,4vw,36px);color:#f1dbab}
-.qyt-caption small{font-size:13px}
-.qyt-track{display:flex;align-items:stretch;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:5px max(2px,calc((100% - clamp(76px,16vw,108px))/2)) 10px;touch-action:pan-x;overscroll-behavior-x:contain}
-.qyt-track button{flex:0 0 clamp(76px,16vw,108px);scroll-snap-align:center;display:grid;place-items:center;gap:5px;padding:10px 6px;min-height:76px}
-.qyt-track button[aria-current=true]{border-color:#e1c17a;background:#41534b;box-shadow:inset 0 0 15px #c9aa5b22}
-.qyt-track button[data-boss=true] strong{color:#e0b96f}
-.qyt-track button strong{font-size:21px}
-.qyt-track button small{font-size:11px;color:#afc4be}
-.qyt-track button[data-locked=true]{background:#1b292d;color:#92a3a5}
-.qyt-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.qyt-controls input{width:100px;background:#0e1a20;color:#f1e2c6;border:1px solid #647c78;border-radius:8px;padding:9px;min-height:44px}
-.qyt-info{padding:12px;border:1px solid #688a7c44;border-radius:10px;background:#1b2c30;display:grid;gap:7px}
-.qyt-info p{margin:0;font-size:13px;line-height:1.6}
-.qyt-rewards{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-.qyt-rewards span{display:flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid #9cae8a33;border-radius:8px;color:#dacda9;font-size:12px}
-.qyt-rewards img{width:28px;height:28px;object-fit:contain}
-.qyt-rewards[hidden]{display:none}
-#qy-tower-menu [data-enter]{background:linear-gradient(120deg,#c6a869,#e0c690);color:#192a29;border-color:#edd5a4;font-weight:bold;letter-spacing:.08em;min-height:48px;width:100%}
-#qy-tower-menu [data-status]{min-height:18px;font-size:12px;color:#e0c188;margin:0}
-@media(max-width:480px){.qyt-shell{gap:10px}.qyt-art{aspect-ratio:2;min-height:128px}.qyt-controls{gap:6px}.qyt-controls button{padding:8px 10px}.qyt-track{gap:8px}}
-@media(prefers-reduced-motion:reduce){#qy-tower-menu *{scroll-behavior:auto!important}}
-`;
+
 function ensure(){
   if(panel)return true;
   host=document.querySelector('#page-gameplay .gameplay-shell');if(!host)return false;
-  const style=document.createElement('style');style.textContent=css;document.head.append(style);
+  const style=document.createElement('link');style.id='tower-floor-style';style.rel='stylesheet';style.href='/styles/tower-floor-menu.css?v=20261215-sky-path-v1';document.head.append(style);
   panel=document.createElement('section');panel.id='qy-tower-menu';panel.hidden=true;panel.setAttribute('aria-labelledby','qyt-title');
-  panel.innerHTML='<div class="qyt-shell"><header class="qyt-head"><div><h2 id="qyt-title">問道塔</h2><p data-best>同步進度中</p></div><button type="button" data-close data-sect-back-source="local" aria-label="返回歷練">返回</button></header><div class="qyt-art"><img alt="" data-art><div class="qyt-caption"><div><small>TRIAL FLOOR</small><strong data-floor>第 1 層</strong><small data-scene></small></div><small data-lock></small></div></div><div class="qyt-track" data-track tabindex="0" aria-label="滑動選擇樓層"></div><div class="qyt-controls"><button data-prev aria-label="上一層">‹</button><button data-next aria-label="下一層">›</button><label>跳至 <input data-jump type="number" min="1" max="1000000" inputmode="numeric" aria-label="指定樓層"></label><button data-go>前往</button><button data-current>目前進度</button></div><div class="qyt-info"><p data-objective></p><p data-enemies></p><div class="qyt-rewards" data-reward-icons><span><img src="/assets/items/gold.webp" alt="">靈石</span><span><img src="/assets/items/cultivation.webp" alt="">修為</span><span><img src="/assets/books/sword-flight.png" alt="">武器掉落機會</span></div><p data-reward class="qyt-muted"></p></div><p data-status role="status" aria-live="polite"></p><button data-enter disabled>同步進度中</button><button data-refresh hidden>重新同步</button></div>';
+  panel.innerHTML="<div class=\"qyt-world\">\n  <div class=\"qyt-landscape\" aria-hidden=\"true\"><img data-art alt=\"\" src=\"/assets/home-v2/portal-bamboo.webp\" draggable=\"false\"></div>\n  <div class=\"qyt-shade\" aria-hidden=\"true\"></div>\n  <header class=\"qyt-mast\">\n    <div class=\"qyt-brand\"><span class=\"qyt-sect-mark\" aria-hidden=\"true\">道</span><div><p>青雲宗 · 歷練</p><h2 id=\"qyt-title\">問道塔</h2></div></div>\n    <div class=\"qyt-mast-actions\"><span data-best>同步進度中</span><button type=\"button\" class=\"qyt-return\" data-close data-sect-back-source=\"local\" aria-label=\"返回歷練\">‹ 返回</button></div>\n  </header>\n  <div class=\"qyt-stage\">\n    <div class=\"qyt-stage-name\"><span data-kind class=\"qyt-kind\">試煉</span><p class=\"qyt-stage-index\" data-floor>第 1 層</p><h3 data-scene>竹影溪谷</h3><span data-lock class=\"qyt-state\">同步中</span></div>\n    <div class=\"qyt-intel\">\n      <div class=\"qyt-intel-line\"><span class=\"qyt-insignia\" aria-hidden=\"true\"><i class=\"fa-solid fa-crosshairs\"></i></span><div><small>試煉目標</small><strong data-objective>—</strong></div></div>\n      <div class=\"qyt-intel-line\"><span class=\"qyt-insignia\" aria-hidden=\"true\"><i class=\"fa-solid fa-paw\"></i></span><div><small>鎮守靈獸</small><strong data-enemies>—</strong></div></div>\n      <div class=\"qyt-loot\"><small>首次通關獎勵</small><div data-reward-icons class=\"qyt-rewards\"><span><img src=\"/assets/items/gold.webp\" alt=\"\"><small>靈石</small></span><span><img src=\"/assets/items/cultivation.webp\" alt=\"\"><small>修為</small></span><span><img src=\"/assets/books/sword-flight.png\" alt=\"\"><small>武器機會</small></span></div><p data-reward></p></div>\n    </div>\n  </div>\n  <div class=\"qyt-path\">\n    <div class=\"qyt-path-top\"><span class=\"qyt-path-label\">登塔之路 <small>左右滑動選關</small></span><button type=\"button\" data-current class=\"qyt-text-button\"><i class=\"fa-solid fa-location-crosshairs\" aria-hidden=\"true\"></i> 目前進度</button></div>\n    <div class=\"qyt-rail\"><button type=\"button\" class=\"qyt-arrow\" data-prev aria-label=\"上一層\">‹</button><div class=\"qyt-track\" data-track tabindex=\"0\" aria-label=\"滑動選擇樓層\"></div><button type=\"button\" class=\"qyt-arrow\" data-next aria-label=\"下一層\">›</button></div>\n    <div class=\"qyt-foot\"><details class=\"qyt-jump\"><summary>跳至樓層 <span aria-hidden=\"true\">⌄</span></summary><div class=\"qyt-jump-fields\"><input data-jump type=\"number\" min=\"1\" max=\"1000000\" inputmode=\"numeric\" aria-label=\"指定樓層\"><button type=\"button\" data-go>前往</button></div></details><p data-status role=\"status\" aria-live=\"polite\"></p></div>\n    <button type=\"button\" class=\"qyt-enter\" data-enter disabled>同步進度中</button><button type=\"button\" data-refresh class=\"qyt-text-button qyt-refresh\" hidden>重新同步</button>\n  </div>\n</div>";
   host.append(panel);
   panel.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
@@ -75,12 +24,12 @@ function ensure(){
     else if(b.dataset.floor)select(Number(b.dataset.floor),true);
     else if(b.hasAttribute('data-prev'))select(selected-1,true);
     else if(b.hasAttribute('data-next'))select(selected+1,true);
-    else if(b.hasAttribute('data-go'))select($('[data-jump]').value,true);
+    else if(b.hasAttribute('data-go')){select($('[data-jump]').value,true);b.closest('details').open=false;}
     else if(b.hasAttribute('data-current'))select(model.active?.floor||model.progress.stage,true);
     else if(b.hasAttribute('data-enter'))enter();
   });
   panel.addEventListener('keydown',e=>{
-    if(e.target.matches('input')){if(e.key==='Enter'){e.preventDefault();select(e.target.value,true);}return;}
+    if(e.target.matches('input')){if(e.key==='Enter'){e.preventDefault();select(e.target.value,true);e.target.closest('details').open=false;}return;}
     if(model&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();select(selected+(e.key==='ArrowLeft'?-1:1),true);}
   });
   const track=$('[data-track]');
@@ -94,10 +43,11 @@ function ensure(){
       select(Number(nearest.dataset.floor),false);
     },140);
   },{passive:true});
-  let drag=null;
+  let drag=null,suppressClick=false;
+  track.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;}},true);
   track.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;drag={x:e.clientX,left:track.scrollLeft,moved:false};});
   track.addEventListener('pointermove',e=>{if(!drag)return;if(!(e.buttons&1)){drag=null;return;}if(Math.abs(e.clientX-drag.x)>5){drag.moved=true;track.setPointerCapture(e.pointerId);track.scrollLeft=drag.left+drag.x-e.clientX;}});
-  track.addEventListener('pointerup',()=>{drag=null;});track.addEventListener('pointercancel',()=>{drag=null;});
+  track.addEventListener('pointerup',()=>{if(drag?.moved){suppressClick=true;setTimeout(()=>{suppressClick=false;},0);}drag=null;});track.addEventListener('pointercancel',()=>{drag=null;suppressClick=false;});
   window.addEventListener('xiuxian:user-data-ready',()=>{if(isOpen()&&owner!==getMainUser()?.uid)closeTowerMenu(false);});
   window.addEventListener('xiuxian:page-switched',e=>{if(e.detail?.pageId&&e.detail.pageId!=='page-gameplay')closeTowerMenu(false);});
   // Category changes and programmatic opens are mutually exclusive.
@@ -114,7 +64,9 @@ function paintTrack(){
   center=selected;
   track.innerHTML=Array.from({length:Math.min(11,end-start+1)},(_,i)=>{
     const n=start+i,locked=n>model.progress.stage,cleared=n<=model.progress.best;
-    return '<button type="button" data-floor="'+n+'" data-boss="'+(n%5===0)+'" data-locked="'+locked+'" aria-current="'+(n===selected)+'"><strong>'+n+'</strong><small>'+(model.active?.floor===n?'續戰':cleared?'已通關':locked?'未解鎖':n%5===0?'首領':'可挑戰')+'</small></button>';
+    const active=model.active?.floor===n,boss=n%5===0,status=active?'續戰':cleared?'已通關':locked?'未解鎖':boss?'首領':'可挑戰';
+    const icon=active?'fa-play':cleared?'fa-check':locked?'fa-lock':boss?'fa-crown':'fa-khanda';
+    return '<button type="button" data-floor="'+n+'" data-boss="'+boss+'" data-locked="'+locked+'" data-cleared="'+cleared+'" data-active="'+active+'" aria-current="'+(n===selected)+'" aria-label="第 '+n+' 層，'+status+'"><span class="qyt-node"><i class="fa-solid '+icon+'" aria-hidden="true"></i><strong>'+n+'</strong></span><small>'+status+'</small></button>';
   }).join('');
 }
 function select(f,scroll){
@@ -127,16 +79,21 @@ function select(f,scroll){
 function paint(){
   const p=model.progress,layout=layoutFor(selected),locked=selected>p.stage,cleared=selected<=p.best,active=model.active;
   const scene=globalThis.QAHomeTrialEcology?.resolveFromTerrain(layout?.terrain,layout?.title,selected,layout?.mode);
-  $('[data-best]').textContent='最高通關：第 '+p.best+' 層'+(active?' · 第 '+active.floor+' 層有進行中戰鬥':'');
+  $('[data-best]').textContent='最高通關：第 '+p.best+' 層';
   $('[data-floor]').textContent='第 '+selected+' 層';
   $('[data-scene]').textContent=scene?.name||'試煉場景';
-  $('[data-art]').src='/'+(scene?.image||'assets/home-v2/portal-bamboo.webp');
+  const kind=layout?.objective?.type||layout?.mode||'elimination';
+  const art='/'+(scene?.image||'assets/home-v2/portal-bamboo.webp');
+  const image=$('[data-art]');if(image.getAttribute('src')!==art)image.src=art;
+  panel.dataset.kind=kind;panel.dataset.locked=String(locked);
+  const kinds={elimination:'靈獸討伐',boss:'首領試煉',defense:'靈陣鎮守',sealing:'秘境封印'};
+  $('[data-kind]').textContent=kinds[kind]||'試煉';
   $('[data-lock]').textContent=locked?'未解鎖':active?.floor===selected?'進行中':cleared?'已通關':'可挑戰';
   const names={elimination:'擊敗所有靈獸',boss:'擊敗守塔首領',defense:'守護靈陣',sealing:'完成靈陣封印'};
-  $('[data-objective]').textContent='挑戰目標：'+(names[layout?.objective?.type||layout?.mode]||'進入戰場後確認');
-  $('[data-enemies]').textContent='敵人：'+(layout?.enemies?.map(e=>e.name).filter(Boolean).join('、')||'進入戰場後確認');
+  $('[data-objective]').textContent=names[kind]||'進入戰場後確認';
+  $('[data-enemies]').textContent=layout?.enemies?.map(e=>e.name).filter(Boolean).join('、')||'進入戰場後確認';
   $('[data-reward-icons]').hidden=cleared;
-  $('[data-reward]').textContent=cleared?'重戰不重複發放首次通關獎勵；保留正常答題與武器熟練度規則。':'首次通關可獲得靈石、修為與武器掉落機會（依既有結算規則）。';
+  $('[data-reward]').textContent=cleared?'已領取首次通關獎勵':'依實際戰鬥結算';
   $('[data-jump]').value=selected;$('[data-jump]').max=limit();$('[data-prev]').disabled=selected===1;$('[data-next]').disabled=selected===limit();
   const other=active&&active.floor!==selected;
   $('[data-status]').textContent=other?'請先完成或離開第 '+active.floor+' 層戰鬥。':active?.restart?'舊劇情戰鬥將轉為普通試煉，已完成樓層不受影響。':'';
@@ -144,13 +101,14 @@ function paint(){
 }
 async function load(){
   const uid=getMainUser()?.uid,token=++epoch;model=null;opening=false;
+  panel.dataset.loading='true';
   $('[data-enter]').disabled=true;$('[data-enter]').textContent='同步進度中';$('[data-refresh]').hidden=true;$('[data-status]').textContent='正在取得樓層資料…';$('[data-track]').replaceChildren();
   try{
     const res=await authenticatedMainFetch('/api/tactical/tower'),data=await res.json();
     if(!res.ok||!data.state?.progress)throw Error(data.error||'無法取得樓層資料');
     if(token!==epoch||!isOpen()||uid!==getMainUser()?.uid)return;
-    model={...data.state,uid};select(model.active?.floor||model.progress.stage,true);
-  }catch(e){if(token===epoch&&isOpen()){$('[data-status]').textContent=e.message;$('[data-refresh]').hidden=false;$('[data-enter]').textContent='無法進入';}}
+    model={...data.state,uid};delete panel.dataset.loading;select(model.active?.floor||model.progress.stage,true);
+  }catch(e){if(token===epoch&&isOpen()){delete panel.dataset.loading;$('[data-status]').textContent=e.message;$('[data-refresh]').hidden=false;$('[data-enter]').textContent='無法進入';}}
 }
 function enter(){
   if(!model||opening||selected>model.progress.stage||(model.active&&model.active.floor!==selected))return;
@@ -177,6 +135,6 @@ export async function openTowerMenu(){
   host.dataset.towerActive='true';panel.hidden=false;
   entry()?.setAttribute('aria-expanded','true');entry()?.setAttribute('aria-pressed','true');
   page.scrollTop=0;document.querySelector('body > main')?.scrollTo?.({top:0,behavior:'instant'});
-  $('[data-close]')?.focus?.({preventScroll:true});
+  $('[data-track]')?.focus?.({preventScroll:true});
   await load();
 }

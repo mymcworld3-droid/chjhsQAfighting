@@ -1073,6 +1073,8 @@ async function main(){
         const menu=view.locator('#qy-tower-menu');
         await menu.waitFor({state:'visible'});
         assert.equal(await menu.evaluate(n=>n.tagName==='SECTION'&&n.parentElement.matches('#page-gameplay .gameplay-shell')&&!n.closest('dialog')),true);
+        assert.equal(await menu.locator('.qyt-world').count(),1);
+        assert.equal(await menu.locator('.qyt-jump').getAttribute('open'),null);
         await view.waitForFunction(n=>document.querySelector('#qy-tower-menu [data-floor]')?.textContent==='第 '+n+' 層'&&!document.querySelector('#qy-tower-menu [data-enter]')?.disabled,floor);
         assert.match(await menu.locator('[data-best]').textContent(),new RegExp('第 '+(floor-1)+' 層'));
         await menu.locator('[data-next]').click();
