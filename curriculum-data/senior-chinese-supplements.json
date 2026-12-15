@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v10",
+  "revision": "senior-chinese-supplement-v11",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -5998,11 +5998,531 @@
         "textSource": "https://zh.wikisource.org/wiki/前赤壁賦",
         "evidenceTier": "public-original-excerpt",
         "usage": "依既有公版原句自編解析，非出版社注釋"
+      },
+      {
+        "id": "xiang-sanwu",
+        "word": "三五",
+        "title": "項脊軒志",
+        "quote": "三五之夜",
+        "meaning": "農曆十五",
+        "wrong": [
+          "農曆初五",
+          "三月初五",
+          "三至五天"
+        ],
+        "workTitles": [
+          "項脊軒志"
+        ],
+        "lessonPattern": "^項脊軒志$",
+        "source": "https://zh.wikisource.org/wiki/項脊軒志",
+        "textSource": "https://zh.wikisource.org/wiki/項脊軒志",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "xiang-yi",
+        "word": "以",
+        "title": "項脊軒志",
+        "quote": "能以足音辨人",
+        "meaning": "憑藉",
+        "wrong": [
+          "因為",
+          "用來",
+          "直到"
+        ],
+        "workTitles": [
+          "項脊軒志"
+        ],
+        "lessonPattern": "^項脊軒志$",
+        "source": "https://zh.wikisource.org/wiki/項脊軒志",
+        "textSource": "https://zh.wikisource.org/wiki/項脊軒志",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "drunk-yiwen",
+        "word": "以",
+        "title": "醉翁亭記",
+        "quote": "醉能同其樂，醒能述以文者",
+        "meaning": "用",
+        "wrong": [
+          "因為",
+          "已經",
+          "從此"
+        ],
+        "workTitles": [
+          "醉翁亭記"
+        ],
+        "lessonPattern": "^醉翁亭記$",
+        "source": "https://zh.wikisource.org/wiki/醉翁亭記",
+        "textSource": "https://zh.wikisource.org/wiki/醉翁亭記",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "chushi-cheng",
+        "word": "誠",
+        "title": "出師表",
+        "quote": "此誠危急存亡之秋也",
+        "meaning": "確實",
+        "wrong": [
+          "誠信",
+          "祈求",
+          "完成"
+        ],
+        "workTitles": [
+          "出師表"
+        ],
+        "lessonPattern": "^出師表$",
+        "source": "https://zh.wikisource.org/wiki/出師表",
+        "textSource": "https://zh.wikisource.org/wiki/出師表",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "chushi-qin",
+        "word": "親",
+        "title": "出師表",
+        "quote": "親賢臣，遠小人",
+        "meaning": "親近",
+        "wrong": [
+          "親屬",
+          "親自",
+          "新近"
+        ],
+        "workTitles": [
+          "出師表"
+        ],
+        "lessonPattern": "^出師表$",
+        "source": "https://zh.wikisource.org/wiki/出師表",
+        "textSource": "https://zh.wikisource.org/wiki/出師表",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "chushi-yuan",
+        "word": "遠",
+        "title": "出師表",
+        "quote": "親賢臣，遠小人",
+        "meaning": "疏遠",
+        "wrong": [
+          "距離遙遠",
+          "遠方的人",
+          "久遠"
+        ],
+        "workTitles": [
+          "出師表"
+        ],
+        "lessonPattern": "^出師表$",
+        "source": "https://zh.wikisource.org/wiki/出師表",
+        "textSource": "https://zh.wikisource.org/wiki/出師表",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "red-xing",
+        "word": "興",
+        "title": "赤壁賦",
+        "quote": "清風徐來，水波不興",
+        "meaning": "起",
+        "wrong": [
+          "興趣",
+          "興盛",
+          "高興"
+        ],
+        "workTitles": [
+          "赤壁賦"
+        ],
+        "lessonPattern": "^赤壁賦$",
+        "source": "https://zh.wikisource.org/wiki/前赤壁賦",
+        "textSource": "https://zh.wikisource.org/wiki/前赤壁賦",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "lake-dao",
+        "word": "道",
+        "title": "晚遊六橋待月記",
+        "quote": "安可為俗士道哉",
+        "meaning": "說",
+        "wrong": [
+          "道路",
+          "道德",
+          "引導"
+        ],
+        "workTitles": [
+          "晚遊六橋待月記"
+        ],
+        "lessonPattern": "^晚遊六橋待月記$",
+        "source": "https://zh.wikisource.org/wiki/晚遊六橋待月記",
+        "textSource": "https://zh.wikisource.org/wiki/晚遊六橋待月記",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "candle-yin",
+        "word": "因",
+        "title": "燭之武退秦師",
+        "quote": "因人之力而敝之，不仁",
+        "meaning": "依靠",
+        "wrong": [
+          "原因",
+          "沿途",
+          "於是"
+        ],
+        "workTitles": [
+          "燭之武退秦師"
+        ],
+        "lessonPattern": "^燭之武退秦師$",
+        "source": "https://zh.wikisource.org/wiki/燭之武退秦師",
+        "textSource": "https://zh.wikisource.org/wiki/燭之武退秦師",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "guest-ke",
+        "word": "客",
+        "title": "諫逐客書",
+        "quote": "此四君者，皆以客之功",
+        "meaning": "來自他國的客卿",
+        "wrong": [
+          "旅店的住客",
+          "主人",
+          "本國世襲君主"
+        ],
+        "workTitles": [
+          "諫逐客書"
+        ],
+        "lessonPattern": "^諫逐客書$",
+        "source": "https://zh.wikisource.org/wiki/諫逐客書",
+        "textSource": "https://zh.wikisource.org/wiki/諫逐客書",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "unity-ji2",
+        "word": "既",
+        "title": "大同與小康",
+        "quote": "今大道既隱，天下為家",
+        "meaning": "已經",
+        "wrong": [
+          "既然",
+          "將要",
+          "尚未"
+        ],
+        "workTitles": [
+          "大同與小康"
+        ],
+        "lessonPattern": "^大同與小康$",
+        "source": "https://cerclearning.tp.edu.tw/classical/datapage/135",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/135",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "hong-yi",
+        "word": "翼",
+        "title": "鴻門宴",
+        "quote": "常以身翼蔽沛公",
+        "meaning": "像鳥翼一樣",
+        "wrong": [
+          "鳥的翅膀",
+          "第二天",
+          "飛往他處"
+        ],
+        "workTitles": [
+          "鴻門宴"
+        ],
+        "lessonPattern": "^鴻門宴$",
+        "source": "https://cerclearning.tp.edu.tw/classical/datapage/140",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/140",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "laoshan-kan",
+        "word": "堪",
+        "title": "勞山道士",
+        "quote": "手足重繭，不堪其苦，陰有歸志",
+        "meaning": "忍受",
+        "wrong": [
+          "稱讚",
+          "觀察",
+          "享受"
+        ],
+        "workTitles": [
+          "勞山道士"
+        ],
+        "lessonPattern": "^勞山道士$",
+        "source": "https://cerclearning.tp.edu.tw/classical/datapage/160",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/160",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "laoshan-yin",
+        "word": "陰",
+        "title": "勞山道士",
+        "quote": "手足重繭，不堪其苦，陰有歸志",
+        "meaning": "暗中",
+        "wrong": [
+          "陰天",
+          "山北水南",
+          "月亮"
+        ],
+        "workTitles": [
+          "勞山道士"
+        ],
+        "lessonPattern": "^勞山道士$",
+        "source": "https://cerclearning.tp.edu.tw/classical/datapage/160",
+        "textSource": "https://cerclearning.tp.edu.tw/classical/datapage/160",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "lugang-you",
+        "word": "猶",
+        "title": "鹿港乘桴記",
+        "quote": "人煙猶是，而蕭條矣",
+        "meaning": "仍然",
+        "wrong": [
+          "猶豫",
+          "如同",
+          "尤其"
+        ],
+        "workTitles": [
+          "鹿港乘桴記"
+        ],
+        "lessonPattern": "^鹿港乘桴記$",
+        "source": "https://zh.wikisource.org/zh-hant/鹿港乘桴記",
+        "textSource": "https://zh.wikisource.org/zh-hant/鹿港乘桴記",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "lugang-fu",
+        "word": "復",
+        "title": "鹿港乘桴記",
+        "quote": "不復由鹿港而出矣",
+        "meaning": "再",
+        "wrong": [
+          "恢復原狀",
+          "回覆書信",
+          "反覆察看"
+        ],
+        "workTitles": [
+          "鹿港乘桴記"
+        ],
+        "lessonPattern": "^鹿港乘桴記$",
+        "source": "https://zh.wikisource.org/zh-hant/鹿港乘桴記",
+        "textSource": "https://zh.wikisource.org/zh-hant/鹿港乘桴記",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "yueyang-ju",
+        "word": "具",
+        "title": "岳陽樓記",
+        "quote": "政通人和，百廢具興",
+        "meaning": "皆、全",
+        "wrong": [
+          "工具",
+          "準備",
+          "具有"
+        ],
+        "workTitles": [
+          "岳陽樓記"
+        ],
+        "lessonPattern": "^岳陽樓記$",
+        "source": "https://zh.wikisource.org/zh-hant/岳陽樓記",
+        "textSource": "https://zh.wikisource.org/zh-hant/岳陽樓記",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "left-er",
+        "word": "耳",
+        "title": "左忠毅公逸事",
+        "quote": "吾諸兒碌碌，他日繼吾志事，惟此生耳",
+        "meaning": "罷了",
+        "wrong": [
+          "耳朵",
+          "聽聞",
+          "耳語"
+        ],
+        "workTitles": [
+          "左忠毅公逸事"
+        ],
+        "lessonPattern": "^左忠毅公逸事$",
+        "source": "https://zh.wikisource.org/wiki/左忠毅公軼事",
+        "textSource": "https://zh.wikisource.org/wiki/左忠毅公軼事",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "left-geng",
+        "word": "更",
+        "title": "左忠毅公逸事",
+        "quote": "使將士更休",
+        "meaning": "輪流",
+        "wrong": [
+          "更加",
+          "夜間時段",
+          "延長"
+        ],
+        "workTitles": [
+          "左忠毅公逸事"
+        ],
+        "lessonPattern": "^左忠毅公逸事$",
+        "source": "https://zh.wikisource.org/wiki/左忠毅公軼事",
+        "textSource": "https://zh.wikisource.org/wiki/左忠毅公軼事",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "fisher-ju",
+        "word": "舉",
+        "title": "漁父",
+        "quote": "舉世皆濁我獨清，衆人皆醉我獨醒",
+        "meaning": "全",
+        "wrong": [
+          "舉起",
+          "推薦",
+          "舉辦"
+        ],
+        "workTitles": [
+          "漁父"
+        ],
+        "lessonPattern": "^漁父$",
+        "source": "https://zh.wikisource.org/zh-hant/漁父",
+        "textSource": "https://zh.wikisource.org/zh-hant/漁父",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "reed-zu",
+        "word": "阻",
+        "title": "蒹葭",
+        "quote": "溯洄從之，道阻且長",
+        "meaning": "艱險",
+        "wrong": [
+          "終止",
+          "拒絕",
+          "平坦"
+        ],
+        "workTitles": [
+          "蒹葭"
+        ],
+        "lessonPattern": "^蒹葭$",
+        "source": "https://zh.wikisource.org/zh-hant/詩經/蒹葭",
+        "textSource": "https://zh.wikisource.org/zh-hant/詩經/蒹葭",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "feng-ze",
+        "word": "責",
+        "title": "馮諼客孟嘗君",
+        "quote": "能爲文收責於薛者乎",
+        "meaning": "債務",
+        "wrong": [
+          "責備",
+          "責任",
+          "要求"
+        ],
+        "workTitles": [
+          "馮諼客孟嘗君"
+        ],
+        "lessonPattern": "^馮諼客孟嘗君$",
+        "source": "https://zh.wikisource.org/zh-hant/馮諼客孟嘗君",
+        "textSource": "https://zh.wikisource.org/zh-hant/馮諼客孟嘗君",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "feng-shi",
+        "word": "市",
+        "title": "馮諼客孟嘗君",
+        "quote": "以何市而反",
+        "meaning": "購買",
+        "wrong": [
+          "市場",
+          "城市",
+          "出售"
+        ],
+        "workTitles": [
+          "馮諼客孟嘗君"
+        ],
+        "lessonPattern": "^馮諼客孟嘗君$",
+        "source": "https://zh.wikisource.org/zh-hant/馮諼客孟嘗君",
+        "textSource": "https://zh.wikisource.org/zh-hant/馮諼客孟嘗君",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "feng-shuo",
+        "word": "說",
+        "title": "馮諼客孟嘗君",
+        "quote": "孟嘗君不說",
+        "meaning": "高興",
+        "wrong": [
+          "說話",
+          "勸說",
+          "解釋"
+        ],
+        "workTitles": [
+          "馮諼客孟嘗君"
+        ],
+        "lessonPattern": "^馮諼客孟嘗君$",
+        "source": "https://zh.wikisource.org/zh-hant/馮諼客孟嘗君",
+        "textSource": "https://zh.wikisource.org/zh-hant/馮諼客孟嘗君",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "boat-huan",
+        "word": "還",
+        "title": "泊船瓜洲",
+        "quote": "明月何時照我還。",
+        "meaning": "返回",
+        "wrong": [
+          "仍然",
+          "償還財物",
+          "交付"
+        ],
+        "workTitles": [
+          "唐宋詩選（旅夜書懷、泊船瓜洲）"
+        ],
+        "lessonPattern": "^泊船瓜洲$",
+        "source": "https://zh.wikisource.org/w/index.php?title=泊船瓜洲&oldid=2546238",
+        "textSource": "https://zh.wikisource.org/w/index.php?title=泊船瓜洲&oldid=2546238",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
+      },
+      {
+        "id": "mountain-he",
+        "word": "何許",
+        "title": "魯山山行",
+        "quote": "人家在何許？雲外一聲鷄。",
+        "meaning": "何處",
+        "wrong": [
+          "何時",
+          "何人",
+          "多少"
+        ],
+        "workTitles": [
+          "唐宋詩選（登高、金銅仙人辭漢歌、魯山山行）"
+        ],
+        "lessonPattern": "^魯山山行$",
+        "source": "https://zh.wikisource.org/zh-hant/魯山山行",
+        "textSource": "https://zh.wikisource.org/zh-hant/魯山山行",
+        "evidenceTier": "public-original-excerpt",
+        "usage": "沿用現有公版摘句及注解，自編辨析選項；非出版社注釋"
       }
     ]
   },
   "lessonLexicon": {
-    "revision": "lesson-lexicon-v5",
+    "revision": "lesson-lexicon-v6",
     "entries": [
       {
         "word": "阡陌",
@@ -6937,6 +7457,210 @@
         "evidenceTier": "public-original-excerpt",
         "dictionaryCheckedAt": "2026-12-15",
         "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "陟",
+        "char": "陟",
+        "sound": "ㄓˋ",
+        "zhuyin": "ㄓˋ",
+        "meaning": "升遷、升賞",
+        "title": "出師表",
+        "quote": "陟罰臧否，不宜異同",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=7596",
+        "textSource": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=7596",
+        "workTitles": [
+          "出師表"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "奩",
+        "char": "奩",
+        "sound": "ㄌㄧㄢˊ",
+        "zhuyin": "ㄌㄧㄢˊ",
+        "meaning": "盛放物品的盒子",
+        "title": "陽羨書生",
+        "quote": "乃口中吐出一銅奩子",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=3613",
+        "textSource": "https://zh.wikisource.org/zh-hant/説郛_(四庫全書本)/卷115下",
+        "workTitles": [
+          "陽羨書生"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "宛然",
+        "char": "宛",
+        "sound": "ㄨㄢˇ",
+        "zhuyin": "ㄨㄢˇ ㄖㄢˊ",
+        "meaning": "彷彿、如同",
+        "title": "陽羨書生",
+        "quote": "宛然與雙鵝並坐",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=161651",
+        "textSource": "https://zh.wikisource.org/zh-hant/續齊諧記",
+        "workTitles": [
+          "陽羨書生"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "悒悒",
+        "char": "悒",
+        "sound": "ㄧˋ",
+        "zhuyin": "ㄧˋ ㄧˋ",
+        "meaning": "憂鬱不樂的樣子",
+        "title": "陽羨書生",
+        "quote": "君獨坐當悒悒邪",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=151089",
+        "textSource": "https://zh.wikisource.org/zh-hant/説郛_(四庫全書本)/卷115下",
+        "workTitles": [
+          "陽羨書生"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "麈尾",
+        "char": "麈",
+        "sound": "ㄓㄨˇ",
+        "zhuyin": "ㄓㄨˇ ㄨㄟˇ",
+        "meaning": "以麈尾毛製成的拂塵",
+        "title": "劉姥姥進大觀園",
+        "quote": "鴛鴦偏接過麈尾來拂著",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=118459",
+        "textSource": "https://zh.wikisource.org/zh-hant/紅樓夢/第040回",
+        "workTitles": [
+          "劉姥姥進大觀園"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "筵席",
+        "char": "筵",
+        "sound": "ㄧㄢˊ",
+        "zhuyin": "ㄧㄢˊ ㄒㄧˊ",
+        "meaning": "宴飲的席面",
+        "title": "劉姥姥進大觀園",
+        "quote": "又不請客擺大筵席",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=155316",
+        "textSource": "https://zh.wikisource.org/zh/紅樓夢/第040回",
+        "workTitles": [
+          "劉姥姥進大觀園"
+        ],
+        "shapeDistractors": [
+          "延席",
+          "涎席",
+          "沿席"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "不暇",
+        "char": "暇",
+        "sound": "ㄒㄧㄚˊ",
+        "zhuyin": "ㄅㄨˋ ㄒㄧㄚˊ",
+        "meaning": "沒有空閒",
+        "title": "吶喊自序",
+        "quote": "那倒是不暇顧及的",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=21084",
+        "textSource": "https://zh.wikisource.org/wiki/吶喊",
+        "workTitles": [
+          "吶喊自序"
+        ],
+        "shapeDistractors": [
+          "不瑕",
+          "不遐",
+          "不霞"
+        ],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "曲筆",
+        "char": "曲",
+        "sound": "ㄑㄩ",
+        "zhuyin": "ㄑㄩ ㄅㄧˇ",
+        "meaning": "不完全按事實直書的寫法",
+        "title": "吶喊自序",
+        "quote": "所以我往往不恤用了曲筆",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=102858",
+        "textSource": "https://zh.wikisource.org/wiki/吶喊",
+        "workTitles": [
+          "吶喊自序"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15",
+        "soundDistractors": [
+          "ㄑㄩˇ",
+          "ㄑㄩˊ",
+          "ㄑㄩˋ"
+        ],
+        "pronunciationKind": "context-polyphone"
+      },
+      {
+        "word": "更籌",
+        "char": "更",
+        "sound": "ㄍㄥ",
+        "zhuyin": "ㄍㄥ ㄔㄡˊ",
+        "meaning": "古代夜間計時用的竹籤",
+        "title": "自學 林冲夜奔",
+        "quote": "數盡更籌",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=70557",
+        "textSource": "https://zh.wikisource.org/zh-hant/夜奔",
+        "workTitles": [
+          "自學 林冲夜奔"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
+      },
+      {
+        "word": "玉漏",
+        "char": "漏",
+        "sound": "ㄌㄡˋ",
+        "zhuyin": "ㄩˋ ㄌㄡˋ",
+        "meaning": "古代計時的漏壺",
+        "title": "自學 林冲夜奔",
+        "quote": "聽殘玉漏",
+        "source": "https://dict.revised.moe.edu.tw/dictView.jsp?ID=163919",
+        "textSource": "https://zh.wikisource.org/zh-hant/夜奔",
+        "workTitles": [
+          "自學 林冲夜奔"
+        ],
+        "shapeDistractors": [],
+        "pronunciationEligible": true,
+        "evidenceTier": "public-original-excerpt",
+        "dictionaryCheckedAt": "2026-12-15",
+        "textCheckedAt": "2026-12-15"
       }
     ],
     "rows": [
@@ -7131,8 +7855,11 @@
         "bookId": "longteng-108-chinese-2",
         "level": "高中一年級",
         "unit": "第10課 劉姥姥進大觀園",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "麈尾",
+          "筵席"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7164,7 +7891,8 @@
         "level": "高中二年級",
         "unit": "第2課 出師表",
         "wordIds": [
-          "臧否"
+          "臧否",
+          "陟"
         ],
         "status": "public-original-excerpt",
         "publisherNotesVerified": false
@@ -7410,8 +8138,11 @@
         "bookId": "kiwi-108-chinese-1",
         "level": "高中一年級",
         "unit": "第6課 吶喊自序",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "不暇",
+          "曲筆"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7915,8 +8646,11 @@
         "bookId": "sanmin-108-chinese-2",
         "level": "高中一年級",
         "unit": "第3課 劉姥姥進大觀園",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "麈尾",
+          "筵席"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -7948,7 +8682,8 @@
         "level": "高中一年級",
         "unit": "第7課 出師表",
         "wordIds": [
-          "臧否"
+          "臧否",
+          "陟"
         ],
         "status": "public-original-excerpt",
         "publisherNotesVerified": false
@@ -8401,7 +9136,8 @@
         "level": "高中一年級",
         "unit": "第9課 出師表",
         "wordIds": [
-          "臧否"
+          "臧否",
+          "陟"
         ],
         "status": "public-original-excerpt",
         "publisherNotesVerified": false
@@ -8517,8 +9253,11 @@
         "bookId": "hanlin-108-chinese-3",
         "level": "高中二年級",
         "unit": "第9課 劉姥姥",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "麈尾",
+          "筵席"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -8785,7 +9524,8 @@
         "level": "高中一年級",
         "unit": "第2回 出師表",
         "wordIds": [
-          "臧否"
+          "臧否",
+          "陟"
         ],
         "status": "public-original-excerpt",
         "publisherNotesVerified": false
@@ -8872,8 +9612,12 @@
         "bookId": "nani-108-chinese-2",
         "level": "高中一年級",
         "unit": "自學 陽羨書生",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "奩",
+          "宛然",
+          "悒悒"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       },
       {
@@ -9093,11 +9837,14 @@
         "bookId": "nani-108-chinese-4",
         "level": "高中二年級",
         "unit": "自學 林冲夜奔",
-        "wordIds": [],
-        "status": "not-yet-verified",
+        "wordIds": [
+          "更籌",
+          "玉漏"
+        ],
+        "status": "public-original-excerpt",
         "publisherNotesVerified": false
       }
     ],
-    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。 第24批新增原句詞及語境多音字；排除有異體疑慮的字形選項。 第25批新增已查證公版摘句，組合選文只在已明列相同作品時共用字詞。 第26批新增逐項對照公版原作與教育部辭典的字詞；辛棄疾摘句使用辭典直接引文。字形選項為自編，並非出版社指定易錯字；不得用合法異體判錯。 第27批以公開原作及教育部辭典核對新增詞，僅對應明列作品的選文；保留原作異文，不以未核實出版社版本或合法異體判分。"
+    "limitations": "原句沿用本庫公版原作摘句；辭典核音，自編字形干擾項。非出版社課本注釋或版本核實。未核實單元明確標記。 第24批新增原句詞及語境多音字；排除有異體疑慮的字形選項。 第25批新增已查證公版摘句，組合選文只在已明列相同作品時共用字詞。 第26批新增逐項對照公版原作與教育部辭典的字詞；辛棄疾摘句使用辭典直接引文。字形選項為自編，並非出版社指定易錯字；不得用合法異體判錯。 第27批以公開原作及教育部辭典核對新增詞，僅對應明列作品的選文；保留原作異文，不以未核實出版社版本或合法異體判分。 第28批新增原作及辭典核對詞條；詞義題沿用現有公版摘句注解，不是出版社注釋。"
   }
 }
