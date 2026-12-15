@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v15",
+  "revision": "senior-chinese-supplement-v16",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -1342,6 +1342,510 @@
       "kind": "public-domain-supplement",
       "sourceCheckedAt": "2026-12-14",
       "lexicon": []
+    },
+    "alt-ideal": {
+      "id": "alt-ideal",
+      "title": "沒有圍牆的閱覽室",
+      "genre": "議論散文",
+      "text": "社區把倉庫改為閱覽室，原先只讓會員借書，以免書籍遺失。有人指出最需要這裡的孩子反而進不來。居民改採登記借閱與共同維護制度。門依然開著，責任卻沒有消失。公共理想的困難，在於讓規則真正容納不同處境。",
+      "connection": "理想社會、公共規則與開放性",
+      "lexicon": []
+    },
+    "alt-ballad": {
+      "id": "alt-ballad",
+      "title": "渡口的問答",
+      "genre": "敘事散文",
+      "text": "船夫問少年過河做什麼，少年說尋找工作。船夫再問回來會帶什麼，他說也許帶雙新鞋。多年後，他領孩子經過渡口，鞋底已磨薄，手中卻多了寄給家人的信。孩子問為何不搭橋上的車，他指著河水說：「有些路，我想再走一遍。」",
+      "connection": "敘事、對話、人物刻畫",
+      "lexicon": []
+    },
+    "alt-friend": {
+      "id": "alt-friend",
+      "title": "多出來的一把鑰匙",
+      "genre": "敘事散文",
+      "text": "同學搬家前把鑰匙交給阿岑，請他照料窗邊的花。葉片發黃，他才打電話詢問。朋友沒有責怪，反而教他觀察泥土濕度。花恢復生機後，阿岑每週寄照片。鑰匙打開的不只是房門，也讓遠方的人知道共同在意的事仍有人照顧。",
+      "connection": "責任、關係建立、象徵",
+      "lexicon": []
+    },
+    "alt-science": {
+      "id": "alt-science",
+      "title": "會變長的影子",
+      "genre": "說明短文",
+      "text": "學生測量不同時刻的旗桿影長，有人說旗桿變高了。第三人要求使用同一支尺，記錄時間，再測量旁邊固定高度的竿子。兩者影長同步改變，竿身高度並未改變。觀察未必能證明全部原因，卻足以排除旗桿自行伸長的解釋。",
+      "connection": "觀察、證據、控制條件",
+      "lexicon": []
+    },
+    "alt-satire": {
+      "id": "alt-satire",
+      "title": "最佳服務獎",
+      "genre": "諷刺小說",
+      "text": "商店每收到一張稱讚便貼一顆星，抱怨單則被經理放進抽屜。月底巡查，牆面星光燦爛，經理因此獲獎。員工望著排隊退貨的客人，悄悄將獎狀掛在意見箱上方。經理稱讚布置有創意，卻始終沒有打開抽屜。",
+      "connection": "諷刺、社會評價、人物反應",
+      "lexicon": []
+    },
+    "alt-marginal": {
+      "id": "alt-marginal",
+      "title": "最後一張候車椅",
+      "genre": "小說",
+      "text": "車站換了新椅子，只有角落那張仍是舊木板。一位老人每日坐在那裡。候車人嫌他佔位，卻常向他打聽末班車時間。有天老人不在，大家才發現班表早已更改。有人說應該早點問他。椅子一直在那裡，被忽略的其實不是椅子。",
+      "connection": "人物地位、社會冷漠、側寫",
+      "lexicon": []
+    },
+    "alt-home": {
+      "id": "alt-home",
+      "title": "牆上的刻度",
+      "genre": "抒情散文",
+      "text": "整修老屋時，工人準備磨平門框。母親指著鉛筆痕，那是我們小時候量身高留下的記號。如今最高的一道也只到我肩膀。粉刷後，唯獨那小截木條被嵌回原處。新房多了一處不平整的地方，卻也留下舊日生活的入口。",
+      "connection": "空間記憶、今昔轉換、物象",
+      "lexicon": []
+    },
+    "alt-memory": {
+      "id": "alt-memory",
+      "title": "雨衣上的黃色",
+      "genre": "記敘散文",
+      "text": "童年照片總有一件黃色雨衣。巷道灰暗，工廠汽笛常蓋過談話，雨衣在雨幕中醒目。我曾嫌它太亮，不肯穿去學校。如今照片褪色，我反而最先尋找那抹黃。它沒有改變巷道的生活條件，卻保留母親在路口等我的姿態。",
+      "connection": "色彩對比、童年記憶、敘事視角",
+      "lexicon": []
+    },
+    "alt-river": {
+      "id": "alt-river",
+      "title": "水位尺旁的故事",
+      "genre": "報導式自編短文",
+      "text": "河岸改建前，有居民說從未淹水，有人卻保存著淹水照片。記錄員將日期、降雨資料與口述並列，發現兩人談的是不同河段。展板沒有刪去任何說法，而是標清地點與時間。地方記憶未必互斥，關鍵在能否找回敘述的條件。",
+      "connection": "地方記憶、資料與觀點",
+      "lexicon": []
+    },
+    "alt-night": {
+      "id": "alt-night",
+      "title": "停電的巷子",
+      "genre": "寫景散文",
+      "text": "停電後招牌一盞盞熄滅，巷口天空反而亮了些。被冷氣聲掩住的蟲鳴從牆縫傳來。鄰居搬出椅子談起往事。我原本等待電力恢復，後來竟忘記時間。路燈重新亮起，星點退回夜色，才察覺習以為常的明亮也遮住許多東西。",
+      "connection": "夜景、感官、審美態度",
+      "lexicon": []
+    },
+    "alt-mountain": {
+      "id": "alt-mountain",
+      "title": "折返的人",
+      "genre": "遊記",
+      "text": "距離山頂不到一公里，霧氣聚集，領隊決定折返。隊員惋惜沒有登頂。回程中，他們辨認溪流轉向的位置，也遇見整理步道的志工。下山後翻看筆記，才發現最值得記錄的，恰是自己不再只以高度衡量旅程的時刻。",
+      "connection": "山岳遊記、觀察、轉折",
+      "lexicon": []
+    },
+    "alt-sea": {
+      "id": "alt-sea",
+      "title": "潮線以外",
+      "genre": "環境散文",
+      "text": "遊客喜歡翻石找小蟹，導覽員請大家觀察後把石頭放回。一個孩子問石頭又沒有生命，為何不能帶走？導覽員指著石底濕潤的空間，說那是生物躲避日曬的地方。孩子最後只帶走一張圖畫，讓發現留在原來的位置。",
+      "connection": "海洋倫理、自然觀察",
+      "lexicon": []
+    },
+    "alt-poetry": {
+      "id": "alt-poetry",
+      "title": "窗框之外",
+      "genre": "現代詩（自編）",
+      "text": "窗框把天空裁成一頁，／雲卻不肯停在行末。／我在書桌前寫下遠方，／樓下有人替花盆鬆土。／筆尖走得很快，／腳步仍留在房裡。／等暮色把窗框擦去，／我才知道，／遠方也可以從一粒種子開始。",
+      "connection": "詩歌意象、比喻、遠近對照",
+      "lexicon": []
+    },
+    "alt-justice": {
+      "id": "alt-justice",
+      "title": "少算的一刻鐘",
+      "genre": "小說式短文",
+      "text": "餐館打烊後員工仍要整理廚房。老闆說不到一刻鐘，不必記進工時表。新工讀生將一週時間逐項記下，請大家核對。老闆看見累積時數才同意修改登記方式。工讀生沒有要求特殊待遇，只希望微小的日常勞動也被制度看見。",
+      "connection": "勞動權益、人物抉擇、制度",
+      "lexicon": []
+    },
+    "alt-self": {
+      "id": "alt-self",
+      "title": "練習簿的背面",
+      "genre": "自省散文",
+      "text": "我把比賽名次寫在練習簿封面，卻從未記下出錯原因。落選後，老師翻到空白背面，要我描述最難的動作。我才發現總反覆練習擅長的部分。此後封面仍保留名次，背面逐漸寫滿改進記錄。兩面合起來才接近成長。",
+      "connection": "理想與現實、自我反省",
+      "lexicon": []
+    },
+    "alt-novel": {
+      "id": "alt-novel",
+      "title": "客廳裡的來客",
+      "genre": "小說",
+      "text": "來客稱讚擺設清雅，主人將磨損的杯子收進櫃裡，改用新瓷器。孩子卻拿出舊杯，說那是祖母常用的。來客笑著談起自己家也有相似杯子。主人原怕舊物有失體面，才發現真正讓兩家交談的，竟是被他藏起來的東西。",
+      "connection": "人物、敘事視角、表象",
+      "lexicon": []
+    },
+    "alt-care": {
+      "id": "alt-care",
+      "title": "留一點時間",
+      "genre": "生活散文",
+      "text": "父親走路變慢，我總替他拿每件東西。有次他攔下我，說想自己挑水果。等候比平日長，但他仔細分辨成熟程度，最後選了我愛吃的品種。回家途中我明白，照護並非替對方做完所有事，有時保留選擇比快速抵達重要。",
+      "connection": "老年、照護、親情",
+      "lexicon": []
+    },
+    "alt-debate": {
+      "id": "alt-debate",
+      "title": "誰先使用場地",
+      "genre": "議論文",
+      "text": "兩社團同時申請禮堂，一方人數多，另一方只有這天能演出。學生會若只計人數會忽略時間限制，若只聽急迫的申請又可能使規則失去穩定。最後訂出公開評分條件並提供可交換時段。公平需要能接受共同檢驗的理由。",
+      "connection": "義利、公平、論辯",
+      "lexicon": []
+    },
+    "alt-culture": {
+      "id": "alt-culture",
+      "title": "不只是紀念品",
+      "genre": "文化散文",
+      "text": "市集販售仿製編織圖樣，攤主稱是地方特色。青年提醒某些紋樣原有特定使用場合，不宜任意轉用。兩人共同設計另一款圖樣，附上創作者與技法說明。傳承不只是保存外形，也是在改變中尊重來源與意義。",
+      "connection": "族群文化、文化傳承、敘述立場",
+      "lexicon": []
+    },
+    "alt-loyal": {
+      "id": "alt-loyal",
+      "title": "不同意的副手",
+      "genre": "議論敘事",
+      "text": "社長宣布縮減安全檢查以趕上時程。副手列出未完成項目、影響與替代方案。社長起初以為他不願配合，後來發現修改計畫能避免更大延誤。兩人共同向社員說明。忠於共同工作，不必等同無條件贊成負責人的決定。",
+      "connection": "責任、諫諍、論證",
+      "lexicon": []
+    },
+    "alt-magic": {
+      "id": "alt-magic",
+      "title": "只會在空紙上出現的字",
+      "genre": "寓言式小說",
+      "text": "少年得到神筆，攤開紙便浮現答案，從此不再讀題。有天朋友借來寫滿推算的草稿，神筆卻毫無反應。少年發現筆只能顯示別人早已寫好的結果，不能判斷新問題。當他再次提筆，字跡歪斜，卻第一次屬於自己的思考。",
+      "connection": "幻想與現實、因果、人物性格",
+      "lexicon": []
+    },
+    "alt-opera": {
+      "id": "alt-opera",
+      "title": "沒有字幕的那一場",
+      "genre": "記敘散文",
+      "text": "青年初看地方戲，聽不清唱詞，打算離開。老藝師請他留意腳步、鑼鼓與轉身時機。青年看出角色不敢上前的猶豫，不必先聽懂每一句。演後提議製作字幕，藝師請他不要遮住動作。新方法與舊技藝可以互助。",
+      "connection": "戲曲、文化傳承、社會變遷",
+      "lexicon": []
+    },
+    "alt-philosophy": {
+      "id": "alt-philosophy",
+      "title": "兩面窗戶",
+      "genre": "哲理散文",
+      "text": "兩間教室面向不同方向，學生一人說午後陽光刺眼，另一人說陽光不足。交換座位後明白描述能同時成立。然而並非任何判斷都同樣可靠：比較亮度仍須記錄時間與位置。不同觀點使我們看見更多，說明條件讓彼此能對話。",
+      "connection": "自然、相對觀念、觀點",
+      "lexicon": []
+    },
+    "alt-medicine": {
+      "id": "alt-medicine",
+      "title": "病歷上的一個問題",
+      "genre": "說明散文",
+      "text": "診間詢問患者是否按時服藥，他點頭，症狀卻未改善。醫師改問工作時間與用餐安排，才知他常在夜班後忘記。護理師協助討論提醒方式。這並非否定檢驗資料，而是讓治療資訊與實際生活連結。準確回答往往來自適當提問。",
+      "connection": "醫療人文、語言與觀點",
+      "lexicon": []
+    },
+    "alt-lyric": {
+      "id": "alt-lyric",
+      "title": "燈下未寄",
+      "genre": "現代詞風短詩（自編）",
+      "text": "簷聲細，夜窗深。／一盞孤燈照未封之信。／想來時，橋頭草色正新，／如今風起，葉落無人問。／欲寄何處？／但把舊日姓名，／輕輕留在紙背。／待清晨窗開，／讓一線天光替我回信。",
+      "connection": "詞體延伸、情景交融、虛實",
+      "lexicon": []
+    },
+    "alt-diplomacy": {
+      "id": "alt-diplomacy",
+      "title": "共同的排水溝",
+      "genre": "議論敘事",
+      "text": "兩戶爭論屋前積水，都要求對方拆花圃。里長請兩家查看雨水流向，原來排水口在巷底，任何一戶單獨改善皆無法解決。他們先同意清理公共排水口，再討論各自負擔的工作。爭論由誰輸誰贏轉為哪些利益能同時保全。",
+      "connection": "說服、利害分析、論證",
+      "lexicon": []
+    },
+    "alt-ai": {
+      "id": "alt-ai",
+      "title": "每天相同的歌",
+      "genre": "科幻式短文",
+      "text": "音樂程式學會小安喜好，每天播放相似歌曲。他很滿意，直到朋友分享陌生曲子。那首歌後來成為收藏。他調整推薦設定，保留未知選項。了解偏好能節省時間，但若推薦永遠複製昨天的選擇，今天的興趣如何改變？",
+      "connection": "科技與人、自由選擇、敘事",
+      "lexicon": []
+    },
+    "alt-rules": {
+      "id": "alt-rules",
+      "title": "可以說明理由的門禁",
+      "genre": "議論短文",
+      "text": "圖書室規定閉館前十分鐘不再入內。有學生回來取忘記的藥，值班員不知是否破例。管理人訂新規則，允許必要物品取回，但須登記並由值班員陪同。既保留閉館程序，也有處理特殊情況的途徑。規則須能說明服務目的。",
+      "connection": "公共治理、制度、公平",
+      "lexicon": []
+    },
+    "alt-food": {
+      "id": "alt-food",
+      "title": "只做半碗的粥",
+      "genre": "抒情散文",
+      "text": "外婆總把粥煮得很稠，冬天加鹹菜便是早餐。如今獨居，我只煮半碗，卻總覺味道不對。後來把粥端到陽臺，聽見鄰居掃地，才想起外婆也在廚房與家人說話。缺少的或許不是調味，而是一段讓食物和生活連結的時間。",
+      "connection": "飲食、感官與情感",
+      "lexicon": []
+    },
+    "alt-hero": {
+      "id": "alt-hero",
+      "title": "先把人帶出去",
+      "genre": "小說",
+      "text": "倉庫警報響起，值班員先依疏散指示帶工友離開，確認人員到集合點，再將資訊交給救援人員。事後有人說他沒有冒險救貨，算不上勇敢。他摺好名冊，回答貨物可以重新清點，人卻不能少一個。勇氣有時在於不逞強。",
+      "connection": "人物形象、行動、義勇",
+      "lexicon": []
+    },
+    "alt-truth": {
+      "id": "alt-truth",
+      "title": "兩張看似矛盾的圖",
+      "genre": "說明短文",
+      "text": "一張圖說全校借書量上升，另一張說平均每人借書量下降。學生以為必有一張造假，後來發現新生人數大增，總借閱量增加幅度較小。兩種統計可以同時成立。若不確認分母、方法與期間，結論容易被誤解。",
+      "connection": "認知偏誤、事實與證據",
+      "lexicon": []
+    },
+    "alt-talent": {
+      "id": "alt-talent",
+      "title": "試做的桌子",
+      "genre": "議論敘事",
+      "text": "木工坊招募學徒，有人提出證書，有人帶來修補的桌子。師傅請每人解釋施工選擇，再完成一次新修補，最後聘用能說明失敗原因的人。證書與成品都有參考價值，但若用人只依賴單一表徵，就容易錯過適合工作的人。",
+      "connection": "用人、論證、能力與偏見",
+      "lexicon": []
+    },
+    "alt-travel": {
+      "id": "alt-travel",
+      "title": "錯過的景點",
+      "genre": "遊記",
+      "text": "列車停駛，旅行少了一處著名景點。我們改在小鎮步行，跟居民找河邊舊市場，午後才知道那裡曾因洪水搬遷。回到旅館，我摺起原行程表，寫下偶然見聞。計畫仍有價值，只是不必把每個意外當成旅程失敗。",
+      "connection": "旅行目的、地方觀察、成長",
+      "lexicon": []
+    },
+    "alt-curve": {
+      "id": "alt-curve",
+      "title": "市集小唱",
+      "genre": "曲藝風自編短文",
+      "text": "說來忙，走來忙，／清晨兩手抬竹筐。／一頭青菜一頭霜，／換得午後半碗湯。／鄰人問我何事喜，／我指門前一寸陽。／唱罷停聲，笑聲卻從攤販間接下去。歌句寫勞碌，節奏與聲響又使它充滿活力。",
+      "connection": "散曲、節奏、口語與表演",
+      "lexicon": []
+    },
+    "alt-architecture": {
+      "id": "alt-architecture",
+      "title": "門廊的陰影",
+      "genre": "生活美學散文",
+      "text": "新圖書館保留寬大門廊。有人認為不能存書是浪費，但午後突雨時學生聚在廊下閱讀、等待與交談。建築價值不能只由室內面積衡量。沒有桌椅標示用途的地方，反而給使用者自由，讓活動在遮蔽與開放之間發生。",
+      "connection": "空間、建築、內在感受",
+      "lexicon": []
+    },
+    "alt-city": {
+      "id": "alt-city",
+      "title": "橋下的舊路牌",
+      "genre": "地方散文",
+      "text": "快速道路通車後，舊路牌移到橋下。長者仍用牌上地名約見，青年依手機定位。地方館把舊路牌與歷年地圖共同展示，讓人看出河岸與市街如何改變。兩套名稱是不同時代留下的線索。城市前進時，也能留下理解來路的方法。",
+      "connection": "地方變遷、交通、今昔對比",
+      "lexicon": []
+    },
+    "alt-rural": {
+      "id": "alt-rural",
+      "title": "等到土壤鬆開",
+      "genre": "記敘散文",
+      "text": "春耕前祖父不立刻播種，只捏泥土看是否黏成團。我問天暖了為何再等。他說播種日期不是日曆的命令，還得看土壤狀況。後來鄰田因降雨積水，我們才耕作。經驗不在永遠照同一天行動，而在知道何時重新判斷。",
+      "connection": "鄉土、農事、生活觀察",
+      "lexicon": []
+    },
+    "alt-body": {
+      "id": "alt-body",
+      "title": "不同速度的隊伍",
+      "genre": "生活散文",
+      "text": "健走時大家以完成時間衡量進步。新隊員走得慢，常被催促。她解釋正在復健，提出縮短路線。團員開始分組記錄每人目標，不比較所有人的速度。身體狀況不同，努力未必有相同外觀。目標能因人調整，同行者更容易理解。",
+      "connection": "身體經驗、性別與同理心",
+      "lexicon": []
+    },
+    "alt-portrait": {
+      "id": "alt-portrait",
+      "title": "借工具的人",
+      "genre": "人物側寫",
+      "text": "鄰居修器物從不先問價格，只問哪裡壞了。工作桌掛著磨亮的工具，櫃子卻留不少無法修復的零件。有人問為何不丟，他說提醒自己曾誤判哪些問題。觀察一個人不必只從完成的事開始，願意保留的失敗更能說明態度。",
+      "connection": "人物側寫、友人視角、價值",
+      "lexicon": []
+    },
+    "alt-migration": {
+      "id": "alt-migration",
+      "title": "兩種早餐",
+      "genre": "記敘散文",
+      "text": "搬到新城市，我習慣早晨買不同口味的餅。返鄉時家人準備原先早餐，問我是否忘記故鄉。我介紹新地方做法，又請母親教我以前的食譜。兩種味道沒有互相取代。遷徙使生活多了另一處根基，而非割捨原有記憶。",
+      "connection": "遷徙、歸屬、空間與認同",
+      "lexicon": []
+    },
+    "alt-myth": {
+      "id": "alt-myth",
+      "title": "山谷裡的兩個版本",
+      "genre": "寓言式敘事",
+      "text": "村民傳說巨石是神人擋洪水留下的。孩子查地質資料，發現石頭形成已久。長者沒有要求放棄查證，只說故事提醒居民共同維護堤防。孩子將兩種說明寫在展板，一邊標示傳說，一邊標示自然成因。象徵故事不必冒稱實證。",
+      "connection": "神話與歷史、群體協作",
+      "lexicon": []
+    },
+    "alt-loss": {
+      "id": "alt-loss",
+      "title": "再也不用的號碼",
+      "genre": "抒情散文",
+      "text": "整理手機，我停在不會再接通的號碼前。朋友建議刪除，免得難過。我想起那人曾提醒把重要事寫下，於是整理幾段記憶，再刪掉不必要的聯絡方式。失去的人並未回來，但共同生活的細節仍能在往後的行動中留下位置。",
+      "connection": "哀悼、親情、情感並置",
+      "lexicon": []
+    },
+    "alt-soldier": {
+      "id": "alt-soldier",
+      "title": "從遠方寄來的明信片",
+      "genre": "書信式散文",
+      "text": "弟弟：我在外地工作，最想念的是你回家關門的聲音。聽說考試不順，我不急著替你選路，只想請你先記下不明白的題目。等我回去再一起討論。離家後才學會，勸勉若只剩命令，往往不能縮短兩人之間的距離。",
+      "connection": "家書、代際、勸勉",
+      "lexicon": []
+    },
+    "alt-gender": {
+      "id": "alt-gender",
+      "title": "誰來搬桌子",
+      "genre": "議論散文",
+      "text": "教室重排時有人依性別分派搬桌與整理。另一同學提議先確認意願、體力與熟悉程度，再分工。有人搬運，有人規劃動線，也有人檢查桌腳。分工本為有效合作，若用刻板印象代替實際條件，反而忽略適合的人選。",
+      "connection": "性別規範、刻板印象、觀點",
+      "lexicon": []
+    },
+    "alt-humanity": {
+      "id": "alt-humanity",
+      "title": "多問一句",
+      "genre": "議論敘事",
+      "text": "志工送餐發現住戶總留著飯盒。他原想回報對方拒絕服務，先詢問才知住戶牙齒不適，難以咀嚼。志工與負責人討論調整餐食。服務數字只說明送達幾份，無法直接說明需求是否滿足。關懷使制度看見個別處境。",
+      "connection": "醫療、人文精神、責任",
+      "lexicon": []
+    },
+    "alt-music": {
+      "id": "alt-music",
+      "title": "節拍之後",
+      "genre": "訪談短文",
+      "text": "記者問樂手準確是否就能打動人。樂手說準確讓大家知道何時開始，但還得理解彼此如何呼吸。記者追問能否隨意放慢，樂手示範同段旋律在合奏中的變化，指出須互相傾聽。訪談未給單一速度，而讓讀者看見技術與表達的配合。",
+      "connection": "訪談結構、藝術觀、追問",
+      "lexicon": []
+    },
+    "alt-power": {
+      "id": "alt-power",
+      "title": "公開之前",
+      "genre": "議論文",
+      "text": "委員會準備發布新規定，有人主張直接表決。另一人請大家先公開影響範圍、反對理由與可修正之處。即使表決結果相同，過程仍有意義：居民能知道意見是否被考慮，也能日後檢查承諾。權力的正當使用不只取決於結果。",
+      "connection": "公共治理、權力、程序",
+      "lexicon": []
+    },
+    "alt-oppression": {
+      "id": "alt-oppression",
+      "title": "被塗去的一行",
+      "genre": "歷史記憶短文",
+      "text": "學生整理舊校刊，發現一行被墨水覆蓋。他們以為印刷錯誤，查閱不同館藏才知其他副本亦有痕跡。資料不足以斷定刪去內容，展覽標示未知並邀知情者提供線索。記憶修復不是用猜測填滿空格，而是讓證據有機會出現。",
+      "connection": "歷史記憶、壓迫、資料倫理",
+      "lexicon": []
+    },
+    "alt-court": {
+      "id": "alt-court",
+      "title": "沒有簽名的證詞",
+      "genre": "戲劇式敘事",
+      "text": "主持人問證人是否親眼看見。證人說只聽別人轉述。當事人問為何轉述已寫成結論。主持人要求另行查證，讓雙方補充。旁觀者原急著聽裁決，此時看出查明證據也是程序。沒有根據的迅速判斷，可能使爭議更難解決。",
+      "connection": "戲劇、冤屈、公平程序",
+      "lexicon": []
+    },
+    "alt-rhetoric": {
+      "id": "alt-rhetoric",
+      "title": "亮的不是燈",
+      "genre": "語文短文",
+      "text": "同學說報告結尾「很亮」，另一人以為投影片亮度太高。老師請比較房間很亮與文字讓人眼前一亮。前者描述光線，後者比喻新鮮引人注意。詞義並非只由字面決定，須依搭配與交談目的判斷。不同語境形成相關但不完全相同的意思。",
+      "connection": "語境、詞義、表達",
+      "lexicon": []
+    },
+    "alt-freedom": {
+      "id": "alt-freedom",
+      "title": "週末的空格",
+      "genre": "哲理散文",
+      "text": "學生決定週末不排活動，以為這就是自由。但原先答應同伴的工作因此無人完成。他重新檢視承諾，把共同工作安排妥當，再留下可支配時間。選擇不只看眼前有多少空格，也包括理解行動對他人的影響。責任與自由並非必然對立。",
+      "connection": "自由、責任、幸福",
+      "lexicon": []
+    },
+    "alt-object": {
+      "id": "alt-object",
+      "title": "裂口的水壺",
+      "genre": "詠物散文",
+      "text": "水壺底部裂縫不能盛水。我原想扔掉，卻記得祖父帶它到田裡休息。於是洗淨內壁，改用來栽香草。新葉從壺口伸出，舊裂痕仍在。器物失去原來用途，不一定只能成為廢物；也能保留往事，接受新意義。",
+      "connection": "詠物、象徵、借物抒情",
+      "lexicon": []
+    },
+    "alt-secret": {
+      "id": "alt-secret",
+      "title": "未送出的訊息",
+      "genre": "小說",
+      "text": "小予看到同伴在群組打字又撤回，以為對方批評自己，整個下午不交談。放學對方拿出寫錯日期的活動通知，解釋撤回是為更正時間。小予才知自己把空白想成最害怕的內容。沒有看到的資訊，未必支持心中最先出現的解釋。",
+      "connection": "資訊落差、敘事視角、人際",
+      "lexicon": []
+    },
+    "alt-invention": {
+      "id": "alt-invention",
+      "title": "先試一次的提案",
+      "genre": "議論短文",
+      "text": "學生設計雨傘收納器，以為使用者最在意美觀，試用卻發現滴水與取用速度重要。他們修改底盤與傘柄位置。設計不是一開始就由明確需求導出。試作讓假設接受使用情境檢查；創造與需求在反覆修正中彼此改變。",
+      "connection": "因果方向、反例、創造",
+      "lexicon": []
+    },
+    "alt-survival": {
+      "id": "alt-survival",
+      "title": "還有一條路",
+      "genre": "小說式短文",
+      "text": "長途活動中隊員不適，行程無法繼續。同伴擔心失去完賽資格，仍依安全規則停止前進並聯繫主辦方。回家後保留路線圖，在中止地點畫記號。記號不表示忘記原來目標，而提醒追求目標時還有更重要的判斷。",
+      "connection": "生命、抉擇、價值",
+      "lexicon": []
+    },
+    "alt-support": {
+      "id": "alt-support",
+      "title": "沒有代寫的功課",
+      "genre": "生活散文",
+      "text": "同學請小玟幫忙完成報告，她先問卡在哪一步。原來他不知如何整理訪談，並非完全沒準備。小玟一起找出三項重點，請他自己寫段落。隔週他帶修改稿，也開始協助另一同學。支持不是代替對方，而是給人繼續前進的方法。",
+      "connection": "人際關係、善意、人物互動",
+      "lexicon": []
+    },
+    "alt-report": {
+      "id": "alt-report",
+      "title": "工地外的語言課",
+      "genre": "報導式自編短文",
+      "text": "社區開夜間語言課，訪談中有人下班時間不固定，另一人缺交通工具。記錄者不從兩人經驗推定所有外籍勞工都面臨相同問題，而標示訪談人數與需求，詢問承辦單位安排。報導須分清個案、共同問題與待查證之處。",
+      "connection": "移工、社會報導、個案與證據",
+      "lexicon": []
+    },
+    "alt-surprise": {
+      "id": "alt-surprise",
+      "title": "消失的座位卡",
+      "genre": "小說",
+      "text": "聚餐前小安找不到座位卡，看朋友把紙塞口袋，以為大家故意漏掉他。整晚他坐得很遠。最後服務員推來蛋糕，朋友拿出口袋的紙，原來是改印的卡片，背面寫生日祝福。小安才明白早先動作並非沒有意義，只是被放進錯誤故事。",
+      "connection": "敘事懸念、視角、情緒",
+      "lexicon": []
+    },
+    "alt-time": {
+      "id": "alt-time",
+      "title": "沒有擦掉的日期",
+      "genre": "自省散文",
+      "text": "翻到去年計畫表，許多事項未打勾，我想丟掉整張紙。逐項查看才知有些目標已不適合，有些因方法不當拖延。我重新列可行步驟，保留舊日期提醒自己。時間不只用來累計成果，也讓人分辨哪些事值得繼續，哪些應改變。",
+      "connection": "時間、自我、生命反思",
+      "lexicon": []
+    },
+    "alt-light": {
+      "id": "alt-light",
+      "title": "發光的觀察瓶",
+      "genre": "科普散文",
+      "text": "夜間觀察海邊水樣，學生發現擾動後偶爾出現光點。他們比較不同水樣與相同條件，記錄是否發光。僅憑亮點不能確定生物種類或機制，須進一步辨識。成果不是猜中名稱，而是把觀察到的現象與尚未證實的解釋分開。",
+      "connection": "生態科普、觀察、推論",
+      "lexicon": []
+    },
+    "alt-contracts": {
+      "id": "alt-contracts",
+      "title": "遲交的那一件",
+      "genre": "戲劇式敘事",
+      "text": "甲問乙為何承諾交貨卻遲到。乙說道路封閉，已通知但未取得同意。甲因此無法按時工作。兩人翻看約定，發現沒寫明延誤通知與補救方式，遂討論損失和新期限。約定能建立信任，也須有清楚條件讓情況改變時仍能討論。",
+      "connection": "契約、法理與情理、戲劇對話",
+      "lexicon": []
+    },
+    "alt-energy": {
+      "id": "alt-energy",
+      "title": "屋頂的第二種方案",
+      "genre": "科普議論",
+      "text": "社區擬在屋頂裝設備，部分居民關心節能，另一些擔心維修。工程人員提出兩種配置，說明估算依據、收益與檢查項目。居民不只依最樂觀數字決定，而先確認維護責任及可接受成本。公共技術選擇須比較效益與風險負擔。",
+      "connection": "能源、公共政策、利益衡量",
+      "lexicon": []
+    },
+    "alt-fish": {
+      "id": "alt-fish",
+      "title": "水面與水底",
+      "genre": "哲理敘事",
+      "text": "兩孩子看池塘，一人說魚都停在陰影，另一人說魚一直游。交換位置才知前者看到岸邊水面，後者看到深區。此後一起記錄不同時刻的位置，不從一次觀察推定全部。理解他人不只是同意結論，而是辨明對方看見什麼和尚未看見什麼。",
+      "connection": "觀點、推論、生命",
+      "lexicon": []
     }
   },
   "dictionary": {
@@ -1827,7 +2331,8 @@
         "pd-return",
         "pd-drinking-five",
         "pd-old-friend",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-ideal"
       ]
     },
     {
@@ -1857,6 +2362,9 @@
       "lexicon": [
         "由衷",
         "籌劃"
+      ],
+      "additionalArticleIds": [
+        "alt-ballad"
       ]
     },
     {
@@ -1871,7 +2379,8 @@
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
-        "pd-old-friend"
+        "pd-old-friend",
+        "alt-friend"
       ]
     },
     {
@@ -1906,7 +2415,8 @@
         "重複"
       ],
       "additionalArticleIds": [
-        "alt-ecology"
+        "alt-ecology",
+        "alt-science"
       ]
     },
     {
@@ -1920,7 +2430,8 @@
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
-        "pd-horse"
+        "pd-horse",
+        "alt-satire"
       ]
     },
     {
@@ -1931,6 +2442,9 @@
       "lexicon": [
         "訕笑",
         "隔閡"
+      ],
+      "additionalArticleIds": [
+        "alt-marginal"
       ]
     },
     {
@@ -1962,7 +2476,8 @@
       ],
       "additionalArticleIds": [
         "pd-room",
-        "alt-family"
+        "alt-family",
+        "alt-home"
       ]
     },
     {
@@ -1978,7 +2493,8 @@
         "斑斕"
       ],
       "additionalArticleIds": [
-        "alt-family"
+        "alt-family",
+        "alt-memory"
       ]
     },
     {
@@ -2030,7 +2546,8 @@
       "additionalArticleIds": [
         "pd-yellow-crane",
         "pd-baidi",
-        "alt-history"
+        "alt-history",
+        "alt-river"
       ]
     },
     {
@@ -2048,7 +2565,8 @@
         "alt-landscape",
         "pd-river-snow",
         "pd-bamboo",
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "alt-night"
       ]
     },
     {
@@ -2063,7 +2581,8 @@
       "additionalArticleIds": [
         "pd-autumn-mountain",
         "alt-landscape",
-        "pd-baidi"
+        "pd-baidi",
+        "alt-mountain"
       ]
     },
     {
@@ -2074,6 +2593,9 @@
       "lexicon": [
         "凝視",
         "由衷"
+      ],
+      "additionalArticleIds": [
+        "alt-sea"
       ]
     },
     {
@@ -2094,7 +2616,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -2111,7 +2634,8 @@
       "additionalArticleIds": [
         "alt-ethics",
         "alt-work",
-        "pd-horse"
+        "pd-horse",
+        "alt-justice"
       ]
     },
     {
@@ -2150,7 +2674,8 @@
         "pd-mencius",
         "pd-drinking-five",
         "pd-river-snow",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-self"
       ]
     },
     {
@@ -2163,6 +2688,9 @@
         "隔閡",
         "躊躇",
         "蹊蹺"
+      ],
+      "additionalArticleIds": [
+        "alt-novel"
       ]
     },
     {
@@ -2176,6 +2704,9 @@
         "慰藉",
         "蹣跚",
         "踉蹌"
+      ],
+      "additionalArticleIds": [
+        "alt-care"
       ]
     },
     {
@@ -2191,7 +2722,8 @@
       ],
       "additionalArticleIds": [
         "pd-mencius",
-        "alt-ethics"
+        "alt-ethics",
+        "alt-debate"
       ]
     },
     {
@@ -2207,7 +2739,8 @@
       ],
       "additionalArticleIds": [
         "pd-old-friend",
-        "alt-identity"
+        "alt-identity",
+        "alt-culture"
       ]
     },
     {
@@ -2221,7 +2754,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "alt-loyal"
       ]
     },
     {
@@ -2250,6 +2784,9 @@
         "抉擇",
         "砥礪",
         "憧憬"
+      ],
+      "additionalArticleIds": [
+        "alt-magic"
       ]
     },
     {
@@ -2262,6 +2799,9 @@
         "脈絡",
         "音樂",
         "快樂"
+      ],
+      "additionalArticleIds": [
+        "alt-opera"
       ]
     },
     {
@@ -2277,7 +2817,8 @@
         "pd-moon",
         "pd-drinking-five",
         "pd-bamboo",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-philosophy"
       ]
     },
     {
@@ -2288,6 +2829,9 @@
       "lexicon": [
         "隔閡",
         "澄清"
+      ],
+      "additionalArticleIds": [
+        "alt-medicine"
       ]
     },
     {
@@ -2303,7 +2847,8 @@
       "additionalArticleIds": [
         "pd-ascending",
         "pd-bamboo",
-        "pd-moon-far"
+        "pd-moon-far",
+        "alt-lyric"
       ]
     },
     {
@@ -2324,7 +2869,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -2336,6 +2882,9 @@
         "斟酌",
         "歧見",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-diplomacy"
       ]
     },
     {
@@ -2347,6 +2896,9 @@
         "抉擇",
         "澄清",
         "躊躇"
+      ],
+      "additionalArticleIds": [
+        "alt-ai"
       ]
     },
     {
@@ -2361,7 +2913,8 @@
         "踟躕"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-debate"
       ]
     },
     {
@@ -2375,7 +2928,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-rules"
       ]
     },
     {
@@ -2389,7 +2943,8 @@
         "慰藉"
       ],
       "additionalArticleIds": [
-        "pd-old-friend"
+        "pd-old-friend",
+        "alt-food"
       ]
     },
     {
@@ -2401,6 +2956,9 @@
         "抉擇",
         "由衷",
         "砥礪"
+      ],
+      "additionalArticleIds": [
+        "alt-hero"
       ]
     },
     {
@@ -2416,7 +2974,8 @@
         "重複"
       ],
       "additionalArticleIds": [
-        "alt-media"
+        "alt-media",
+        "alt-truth"
       ]
     },
     {
@@ -2433,7 +2992,8 @@
       "additionalArticleIds": [
         "alt-teacher",
         "alt-work",
-        "pd-horse"
+        "pd-horse",
+        "alt-talent"
       ]
     },
     {
@@ -2450,7 +3010,8 @@
         "行業"
       ],
       "additionalArticleIds": [
-        "pd-baidi"
+        "pd-baidi",
+        "alt-travel"
       ]
     },
     {
@@ -2463,6 +3024,9 @@
         "脈絡",
         "音樂",
         "快樂"
+      ],
+      "additionalArticleIds": [
+        "alt-curve"
       ]
     },
     {
@@ -2476,7 +3040,8 @@
       ],
       "additionalArticleIds": [
         "pd-room",
-        "alt-art"
+        "alt-art",
+        "alt-architecture"
       ]
     },
     {
@@ -2507,7 +3072,8 @@
         "行業"
       ],
       "additionalArticleIds": [
-        "alt-history"
+        "alt-history",
+        "alt-city"
       ]
     },
     {
@@ -2526,7 +3092,8 @@
         "pd-return",
         "pd-autumn-mountain",
         "pd-drinking-five",
-        "pd-old-friend"
+        "pd-old-friend",
+        "alt-rural"
       ]
     },
     {
@@ -2541,7 +3108,8 @@
       "additionalArticleIds": [
         "pd-drinking-five",
         "pd-bamboo",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-philosophy"
       ]
     },
     {
@@ -2554,6 +3122,9 @@
         "隔閡",
         "躊躇",
         "蹊蹺"
+      ],
+      "additionalArticleIds": [
+        "alt-novel"
       ]
     },
     {
@@ -2568,7 +3139,8 @@
       ],
       "additionalArticleIds": [
         "pd-room",
-        "alt-family"
+        "alt-family",
+        "alt-home"
       ]
     },
     {
@@ -2584,6 +3156,9 @@
         "踉蹌",
         "行走",
         "行業"
+      ],
+      "additionalArticleIds": [
+        "alt-body"
       ]
     },
     {
@@ -2598,7 +3173,8 @@
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
-        "pd-old-friend"
+        "pd-old-friend",
+        "alt-friend"
       ]
     },
     {
@@ -2634,7 +3210,8 @@
       ],
       "additionalArticleIds": [
         "pd-river-snow",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-portrait"
       ]
     },
     {
@@ -2667,7 +3244,8 @@
       "additionalArticleIds": [
         "pd-ascending",
         "pd-moon-far",
-        "alt-identity"
+        "alt-identity",
+        "alt-migration"
       ]
     },
     {
@@ -2686,7 +3264,8 @@
       "additionalArticleIds": [
         "pd-ascending",
         "pd-moon-far",
-        "alt-identity"
+        "alt-identity",
+        "alt-migration"
       ]
     },
     {
@@ -2697,6 +3276,9 @@
       "lexicon": [
         "籌劃",
         "抉擇"
+      ],
+      "additionalArticleIds": [
+        "alt-myth"
       ]
     },
     {
@@ -2717,7 +3299,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -2729,6 +3312,9 @@
         "斟酌",
         "歧見",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-diplomacy"
       ]
     },
     {
@@ -2744,7 +3330,8 @@
       ],
       "additionalArticleIds": [
         "pd-spring-view",
-        "pd-moon-far"
+        "pd-moon-far",
+        "alt-loss"
       ]
     },
     {
@@ -2761,7 +3348,8 @@
       "additionalArticleIds": [
         "pd-spring-view",
         "pd-send-yuan",
-        "alt-war"
+        "alt-war",
+        "alt-soldier"
       ]
     },
     {
@@ -2813,7 +3401,8 @@
       ],
       "additionalArticleIds": [
         "pd-river-snow",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-portrait"
       ]
     },
     {
@@ -2844,7 +3433,8 @@
         "澄清"
       ],
       "additionalArticleIds": [
-        "alt-identity"
+        "alt-identity",
+        "alt-gender"
       ]
     },
     {
@@ -2857,7 +3447,8 @@
         "澄清"
       ],
       "additionalArticleIds": [
-        "alt-identity"
+        "alt-identity",
+        "alt-gender"
       ]
     },
     {
@@ -2869,6 +3460,9 @@
         "斟酌",
         "歧見",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-diplomacy"
       ]
     },
     {
@@ -2879,6 +3473,9 @@
       "lexicon": [
         "由衷",
         "籌劃"
+      ],
+      "additionalArticleIds": [
+        "alt-ballad"
       ]
     },
     {
@@ -2892,6 +3489,9 @@
         "慰藉",
         "蹣跚",
         "踉蹌"
+      ],
+      "additionalArticleIds": [
+        "alt-humanity"
       ]
     },
     {
@@ -2906,7 +3506,8 @@
       "additionalArticleIds": [
         "pd-drinking-five",
         "pd-bamboo",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-philosophy"
       ]
     },
     {
@@ -2919,6 +3520,9 @@
         "隔閡",
         "躊躇",
         "蹊蹺"
+      ],
+      "additionalArticleIds": [
+        "alt-novel"
       ]
     },
     {
@@ -2939,7 +3543,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -2972,7 +3577,8 @@
         "快樂"
       ],
       "additionalArticleIds": [
-        "pd-bamboo"
+        "pd-bamboo",
+        "alt-music"
       ]
     },
     {
@@ -2990,7 +3596,8 @@
         "pd-return",
         "pd-drinking-five",
         "pd-old-friend",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-ideal"
       ]
     },
     {
@@ -3021,7 +3628,8 @@
         "行業"
       ],
       "additionalArticleIds": [
-        "alt-history"
+        "alt-history",
+        "alt-city"
       ]
     },
     {
@@ -3033,6 +3641,9 @@
         "抉擇",
         "由衷",
         "砥礪"
+      ],
+      "additionalArticleIds": [
+        "alt-hero"
       ]
     },
     {
@@ -3052,7 +3663,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -3068,7 +3680,8 @@
       "additionalArticleIds": [
         "pd-ascending",
         "pd-bamboo",
-        "pd-moon-far"
+        "pd-moon-far",
+        "alt-lyric"
       ]
     },
     {
@@ -3083,7 +3696,8 @@
         "踟躕"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-debate"
       ]
     },
     {
@@ -3098,7 +3712,8 @@
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
-        "pd-horse"
+        "pd-horse",
+        "alt-power"
       ]
     },
     {
@@ -3112,7 +3727,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-rules"
       ]
     },
     {
@@ -3124,6 +3740,9 @@
         "斟酌",
         "歧見",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-diplomacy"
       ]
     },
     {
@@ -3139,7 +3758,8 @@
         "重複"
       ],
       "additionalArticleIds": [
-        "alt-media"
+        "alt-media",
+        "alt-truth"
       ]
     },
     {
@@ -3155,7 +3775,8 @@
         "pd-moon",
         "pd-drinking-five",
         "pd-bamboo",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-philosophy"
       ]
     },
     {
@@ -3172,7 +3793,8 @@
       "additionalArticleIds": [
         "pd-mencius",
         "alt-war",
-        "alt-history"
+        "alt-history",
+        "alt-oppression"
       ]
     },
     {
@@ -3188,7 +3810,8 @@
       ],
       "additionalArticleIds": [
         "alt-war",
-        "alt-history"
+        "alt-history",
+        "alt-oppression"
       ]
     },
     {
@@ -3199,6 +3822,9 @@
       "lexicon": [
         "凝視",
         "由衷"
+      ],
+      "additionalArticleIds": [
+        "alt-sea"
       ]
     },
     {
@@ -3217,7 +3843,8 @@
         "pd-return",
         "pd-autumn-mountain",
         "pd-drinking-five",
-        "pd-old-friend"
+        "pd-old-friend",
+        "alt-rural"
       ]
     },
     {
@@ -3229,6 +3856,9 @@
         "澄清",
         "抉擇",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-court"
       ]
     },
     {
@@ -3246,7 +3876,8 @@
         "alt-landscape",
         "pd-river-snow",
         "pd-bamboo",
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "alt-night"
       ]
     },
     {
@@ -3257,6 +3888,9 @@
       "lexicon": [
         "斟酌",
         "脈絡"
+      ],
+      "additionalArticleIds": [
+        "alt-rhetoric"
       ]
     },
     {
@@ -3274,7 +3908,8 @@
       ],
       "additionalArticleIds": [
         "pd-baidi",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-freedom"
       ]
     },
     {
@@ -3292,7 +3927,8 @@
         "pd-return",
         "pd-drinking-five",
         "pd-old-friend",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-ideal"
       ]
     },
     {
@@ -3347,7 +3983,8 @@
         "重複"
       ],
       "additionalArticleIds": [
-        "alt-media"
+        "alt-media",
+        "alt-truth"
       ]
     },
     {
@@ -3358,6 +3995,9 @@
       "lexicon": [
         "由衷",
         "籌劃"
+      ],
+      "additionalArticleIds": [
+        "alt-ballad"
       ]
     },
     {
@@ -3410,7 +4050,8 @@
       ],
       "additionalArticleIds": [
         "pd-old-friend",
-        "alt-identity"
+        "alt-identity",
+        "alt-culture"
       ]
     },
     {
@@ -3425,7 +4066,8 @@
       ],
       "additionalArticleIds": [
         "pd-room",
-        "alt-family"
+        "alt-family",
+        "alt-home"
       ]
     },
     {
@@ -3436,6 +4078,9 @@
       "lexicon": [
         "訕笑",
         "隔閡"
+      ],
+      "additionalArticleIds": [
+        "alt-marginal"
       ]
     },
     {
@@ -3487,7 +4132,8 @@
         "alt-landscape",
         "pd-river-snow",
         "pd-bamboo",
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "alt-night"
       ]
     },
     {
@@ -3504,7 +4150,8 @@
       "additionalArticleIds": [
         "pd-lotus",
         "pd-drinking-five",
-        "alt-art"
+        "alt-art",
+        "alt-object"
       ]
     },
     {
@@ -3517,6 +4164,9 @@
         "隔閡",
         "躊躇",
         "蹊蹺"
+      ],
+      "additionalArticleIds": [
+        "alt-novel"
       ]
     },
     {
@@ -3531,7 +4181,8 @@
         "蹊蹺"
       ],
       "additionalArticleIds": [
-        "alt-media"
+        "alt-media",
+        "alt-secret"
       ]
     },
     {
@@ -3552,7 +4203,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -3563,6 +4215,9 @@
       "lexicon": [
         "凝視",
         "由衷"
+      ],
+      "additionalArticleIds": [
+        "alt-sea"
       ]
     },
     {
@@ -3576,7 +4231,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "alt-loyal"
       ]
     },
     {
@@ -3591,7 +4247,8 @@
       "additionalArticleIds": [
         "pd-autumn-mountain",
         "alt-landscape",
-        "pd-baidi"
+        "pd-baidi",
+        "alt-mountain"
       ]
     },
     {
@@ -3605,7 +4262,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-rules"
       ]
     },
     {
@@ -3626,7 +4284,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -3643,7 +4302,8 @@
         "行業"
       ],
       "additionalArticleIds": [
-        "pd-baidi"
+        "pd-baidi",
+        "alt-travel"
       ]
     },
     {
@@ -3656,6 +4316,9 @@
         "抉擇",
         "砥礪",
         "憧憬"
+      ],
+      "additionalArticleIds": [
+        "alt-magic"
       ]
     },
     {
@@ -3668,6 +4331,9 @@
         "澄清",
         "重量",
         "重複"
+      ],
+      "additionalArticleIds": [
+        "alt-invention"
       ]
     },
     {
@@ -3688,7 +4354,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -3703,7 +4370,8 @@
       "additionalArticleIds": [
         "pd-yellow-crane",
         "pd-baidi",
-        "alt-history"
+        "alt-history",
+        "alt-river"
       ]
     },
     {
@@ -3715,6 +4383,9 @@
         "斟酌",
         "歧見",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-diplomacy"
       ]
     },
     {
@@ -3731,7 +4402,8 @@
       "additionalArticleIds": [
         "alt-ethics",
         "alt-work",
-        "pd-horse"
+        "pd-horse",
+        "alt-justice"
       ]
     },
     {
@@ -3746,7 +4418,8 @@
         "行業"
       ],
       "additionalArticleIds": [
-        "alt-history"
+        "alt-history",
+        "alt-city"
       ]
     },
     {
@@ -3772,6 +4445,9 @@
         "抉擇",
         "由衷",
         "砥礪"
+      ],
+      "additionalArticleIds": [
+        "alt-hero"
       ]
     },
     {
@@ -3792,7 +4468,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -3805,6 +4482,9 @@
         "脈絡",
         "音樂",
         "快樂"
+      ],
+      "additionalArticleIds": [
+        "alt-opera"
       ]
     },
     {
@@ -3819,7 +4499,8 @@
         "踟躕"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-debate"
       ]
     },
     {
@@ -3858,7 +4539,8 @@
         "pd-mencius",
         "pd-drinking-five",
         "pd-river-snow",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-self"
       ]
     },
     {
@@ -3874,7 +4556,8 @@
         "pd-moon",
         "pd-drinking-five",
         "pd-bamboo",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-philosophy"
       ]
     },
     {
@@ -3903,7 +4586,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-rules"
       ]
     },
     {
@@ -3919,7 +4603,8 @@
         "踉蹌"
       ],
       "additionalArticleIds": [
-        "pd-mencius"
+        "pd-mencius",
+        "alt-survival"
       ]
     },
     {
@@ -3935,7 +4620,8 @@
       "additionalArticleIds": [
         "pd-ascending",
         "pd-bamboo",
-        "pd-moon-far"
+        "pd-moon-far",
+        "alt-lyric"
       ]
     },
     {
@@ -3947,6 +4633,9 @@
         "隔閡",
         "由衷",
         "慰藉"
+      ],
+      "additionalArticleIds": [
+        "alt-support"
       ]
     },
     {
@@ -3963,7 +4652,8 @@
       "additionalArticleIds": [
         "alt-teacher",
         "alt-work",
-        "pd-horse"
+        "pd-horse",
+        "alt-talent"
       ]
     },
     {
@@ -3984,7 +4674,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -3995,6 +4686,9 @@
       "lexicon": [
         "澄清",
         "脈絡"
+      ],
+      "additionalArticleIds": [
+        "alt-report"
       ]
     },
     {
@@ -4009,7 +4703,8 @@
       "additionalArticleIds": [
         "pd-drinking-five",
         "pd-bamboo",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-philosophy"
       ]
     },
     {
@@ -4030,7 +4725,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -4061,6 +4757,9 @@
       "lexicon": [
         "凝視",
         "由衷"
+      ],
+      "additionalArticleIds": [
+        "alt-sea"
       ]
     },
     {
@@ -4075,7 +4774,8 @@
       ],
       "additionalArticleIds": [
         "pd-room",
-        "alt-family"
+        "alt-family",
+        "alt-home"
       ]
     },
     {
@@ -4090,7 +4790,8 @@
         "蹊蹺"
       ],
       "additionalArticleIds": [
-        "alt-media"
+        "alt-media",
+        "alt-surprise"
       ]
     },
     {
@@ -4101,6 +4802,9 @@
       "lexicon": [
         "由衷",
         "籌劃"
+      ],
+      "additionalArticleIds": [
+        "alt-ballad"
       ]
     },
     {
@@ -4111,6 +4815,9 @@
       "lexicon": [
         "訕笑",
         "隔閡"
+      ],
+      "additionalArticleIds": [
+        "alt-marginal"
       ]
     },
     {
@@ -4128,7 +4835,8 @@
         "pd-return",
         "pd-drinking-five",
         "pd-old-friend",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-ideal"
       ]
     },
     {
@@ -4159,7 +4867,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "alt-loyal"
       ]
     },
     {
@@ -4180,7 +4889,8 @@
         "pd-mencius",
         "pd-drinking-five",
         "pd-river-snow",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-self"
       ]
     },
     {
@@ -4211,6 +4921,9 @@
         "慰藉",
         "蹣跚",
         "踉蹌"
+      ],
+      "additionalArticleIds": [
+        "alt-humanity"
       ]
     },
     {
@@ -4224,7 +4937,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-rules"
       ]
     },
     {
@@ -4245,7 +4959,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -4263,7 +4978,8 @@
         "alt-landscape",
         "pd-river-snow",
         "pd-bamboo",
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "alt-night"
       ]
     },
     {
@@ -4275,6 +4991,9 @@
         "抉擇",
         "脈絡",
         "蹉跎"
+      ],
+      "additionalArticleIds": [
+        "alt-time"
       ]
     },
     {
@@ -4289,7 +5008,8 @@
         "行業"
       ],
       "additionalArticleIds": [
-        "alt-history"
+        "alt-history",
+        "alt-city"
       ]
     },
     {
@@ -4304,7 +5024,8 @@
       "additionalArticleIds": [
         "pd-autumn-mountain",
         "alt-landscape",
-        "pd-baidi"
+        "pd-baidi",
+        "alt-mountain"
       ]
     },
     {
@@ -4325,7 +5046,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -4342,7 +5064,8 @@
       "additionalArticleIds": [
         "alt-ethics",
         "alt-work",
-        "pd-horse"
+        "pd-horse",
+        "alt-justice"
       ]
     },
     {
@@ -4356,7 +5079,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "alt-loyal"
       ]
     },
     {
@@ -4374,7 +5098,8 @@
       "additionalArticleIds": [
         "pd-autumn-mountain",
         "pd-drinking-five",
-        "pd-old-friend"
+        "pd-old-friend",
+        "alt-rural"
       ]
     },
     {
@@ -4391,7 +5116,8 @@
         "行業"
       ],
       "additionalArticleIds": [
-        "pd-baidi"
+        "pd-baidi",
+        "alt-travel"
       ]
     },
     {
@@ -4422,7 +5148,8 @@
         "斑斕"
       ],
       "additionalArticleIds": [
-        "alt-ecology"
+        "alt-ecology",
+        "alt-light"
       ]
     },
     {
@@ -4434,6 +5161,9 @@
         "斟酌",
         "歧見",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-diplomacy"
       ]
     },
     {
@@ -4448,7 +5178,8 @@
       "additionalArticleIds": [
         "pd-autumn-mountain",
         "alt-landscape",
-        "pd-baidi"
+        "pd-baidi",
+        "alt-mountain"
       ]
     },
     {
@@ -4461,6 +5192,9 @@
         "抉擇",
         "砥礪",
         "憧憬"
+      ],
+      "additionalArticleIds": [
+        "alt-magic"
       ]
     },
     {
@@ -4481,7 +5215,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -4502,7 +5237,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -4518,7 +5254,8 @@
         "pd-moon",
         "pd-drinking-five",
         "pd-bamboo",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-philosophy"
       ]
     },
     {
@@ -4531,6 +5268,9 @@
         "脈絡",
         "音樂",
         "快樂"
+      ],
+      "additionalArticleIds": [
+        "alt-opera"
       ]
     },
     {
@@ -4544,6 +5284,9 @@
         "慰藉",
         "蹣跚",
         "踉蹌"
+      ],
+      "additionalArticleIds": [
+        "alt-care"
       ]
     },
     {
@@ -4556,6 +5299,9 @@
         "隔閡",
         "躊躇",
         "蹊蹺"
+      ],
+      "additionalArticleIds": [
+        "alt-novel"
       ]
     },
     {
@@ -4566,6 +5312,9 @@
       "lexicon": [
         "澄清",
         "脈絡"
+      ],
+      "additionalArticleIds": [
+        "alt-report"
       ]
     },
     {
@@ -4598,7 +5347,8 @@
       ],
       "additionalArticleIds": [
         "pd-mencius",
-        "alt-ethics"
+        "alt-ethics",
+        "alt-debate"
       ]
     },
     {
@@ -4609,6 +5359,9 @@
       "lexicon": [
         "澄清",
         "脈絡"
+      ],
+      "additionalArticleIds": [
+        "alt-report"
       ]
     },
     {
@@ -4629,7 +5382,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -4650,7 +5404,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -4664,7 +5419,8 @@
         "慰藉"
       ],
       "additionalArticleIds": [
-        "pd-old-friend"
+        "pd-old-friend",
+        "alt-food"
       ]
     },
     {
@@ -4678,7 +5434,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-rules"
       ]
     },
     {
@@ -4694,7 +5451,8 @@
       "additionalArticleIds": [
         "pd-ascending",
         "pd-bamboo",
-        "pd-moon-far"
+        "pd-moon-far",
+        "alt-lyric"
       ]
     },
     {
@@ -4741,6 +5499,9 @@
         "隔閡",
         "躊躇",
         "蹊蹺"
+      ],
+      "additionalArticleIds": [
+        "alt-novel"
       ]
     },
     {
@@ -4757,7 +5518,8 @@
       "additionalArticleIds": [
         "alt-teacher",
         "alt-work",
-        "pd-horse"
+        "pd-horse",
+        "alt-talent"
       ]
     },
     {
@@ -4782,6 +5544,9 @@
         "斟酌",
         "歧見",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-contracts"
       ]
     },
     {
@@ -4796,7 +5561,8 @@
         "踟躕"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-debate"
       ]
     },
     {
@@ -4810,6 +5576,9 @@
         "蹧蹋",
         "重量",
         "重複"
+      ],
+      "additionalArticleIds": [
+        "alt-energy"
       ]
     },
     {
@@ -4827,7 +5596,8 @@
         "pd-return",
         "pd-drinking-five",
         "pd-old-friend",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-ideal"
       ]
     },
     {
@@ -4881,7 +5651,8 @@
         "行業"
       ],
       "additionalArticleIds": [
-        "pd-baidi"
+        "pd-baidi",
+        "alt-travel"
       ]
     },
     {
@@ -4896,7 +5667,8 @@
       ],
       "additionalArticleIds": [
         "pd-room",
-        "alt-family"
+        "alt-family",
+        "alt-home"
       ]
     },
     {
@@ -4912,7 +5684,8 @@
         "斑斕"
       ],
       "additionalArticleIds": [
-        "alt-family"
+        "alt-family",
+        "alt-memory"
       ]
     },
     {
@@ -4930,7 +5703,8 @@
         "alt-landscape",
         "pd-river-snow",
         "pd-bamboo",
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "alt-night"
       ]
     },
     {
@@ -4946,7 +5720,8 @@
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
-        "alt-art"
+        "alt-art",
+        "alt-object"
       ]
     },
     {
@@ -4963,7 +5738,8 @@
       "additionalArticleIds": [
         "alt-ethics",
         "alt-work",
-        "pd-horse"
+        "pd-horse",
+        "alt-justice"
       ]
     },
     {
@@ -4984,7 +5760,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -5005,7 +5782,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -5018,6 +5796,9 @@
         "隔閡",
         "躊躇",
         "蹊蹺"
+      ],
+      "additionalArticleIds": [
+        "alt-novel"
       ]
     },
     {
@@ -5036,7 +5817,8 @@
         "pd-return",
         "pd-autumn-mountain",
         "pd-drinking-five",
-        "pd-old-friend"
+        "pd-old-friend",
+        "alt-rural"
       ]
     },
     {
@@ -5050,7 +5832,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "alt-loyal"
       ]
     },
     {
@@ -5081,7 +5864,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "pd-qinhuai"
+        "pd-qinhuai",
+        "alt-loyal"
       ]
     },
     {
@@ -5094,6 +5878,9 @@
         "脈絡",
         "音樂",
         "快樂"
+      ],
+      "additionalArticleIds": [
+        "alt-opera"
       ]
     },
     {
@@ -5106,6 +5893,9 @@
         "抉擇",
         "砥礪",
         "憧憬"
+      ],
+      "additionalArticleIds": [
+        "alt-magic"
       ]
     },
     {
@@ -5120,7 +5910,8 @@
       "additionalArticleIds": [
         "pd-autumn-mountain",
         "alt-landscape",
-        "pd-baidi"
+        "pd-baidi",
+        "alt-mountain"
       ]
     },
     {
@@ -5131,6 +5922,9 @@
       "lexicon": [
         "凝視",
         "由衷"
+      ],
+      "additionalArticleIds": [
+        "alt-sea"
       ]
     },
     {
@@ -5145,7 +5939,8 @@
       "additionalArticleIds": [
         "pd-drinking-five",
         "pd-bamboo",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-philosophy"
       ]
     },
     {
@@ -5156,6 +5951,9 @@
       "lexicon": [
         "由衷",
         "籌劃"
+      ],
+      "additionalArticleIds": [
+        "alt-ballad"
       ]
     },
     {
@@ -5170,7 +5968,8 @@
         "踟躕"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-debate"
       ]
     },
     {
@@ -5183,6 +5982,9 @@
         "抉擇",
         "砥礪",
         "憧憬"
+      ],
+      "additionalArticleIds": [
+        "alt-magic"
       ]
     },
     {
@@ -5197,7 +5999,8 @@
       ],
       "additionalArticleIds": [
         "pd-room",
-        "alt-family"
+        "alt-family",
+        "alt-home"
       ]
     },
     {
@@ -5231,7 +6034,8 @@
         "斡旋"
       ],
       "additionalArticleIds": [
-        "alt-ethics"
+        "alt-ethics",
+        "alt-rules"
       ]
     },
     {
@@ -5246,7 +6050,8 @@
       "additionalArticleIds": [
         "pd-drinking-five",
         "pd-bamboo",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-philosophy"
       ]
     },
     {
@@ -5277,7 +6082,8 @@
         "pd-moon",
         "pd-drinking-five",
         "pd-bamboo",
-        "pd-wuliu"
+        "pd-wuliu",
+        "alt-philosophy"
       ]
     },
     {
@@ -5289,6 +6095,9 @@
         "抉擇",
         "由衷",
         "砥礪"
+      ],
+      "additionalArticleIds": [
+        "alt-hero"
       ]
     },
     {
@@ -5309,7 +6118,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -5348,7 +6158,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -5369,7 +6180,8 @@
         "pd-autumn-mountain",
         "pd-yellow-crane",
         "pd-river-snow",
-        "alt-art"
+        "alt-art",
+        "alt-poetry"
       ]
     },
     {
@@ -5380,6 +6192,9 @@
       "lexicon": [
         "訕笑",
         "隔閡"
+      ],
+      "additionalArticleIds": [
+        "alt-marginal"
       ]
     },
     {
@@ -5391,6 +6206,9 @@
         "斟酌",
         "歧見",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-diplomacy"
       ]
     },
     {
@@ -5406,7 +6224,8 @@
       ],
       "additionalArticleIds": [
         "pd-old-friend",
-        "alt-identity"
+        "alt-identity",
+        "alt-culture"
       ]
     },
     {
@@ -5418,6 +6237,9 @@
         "斟酌",
         "歧見",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-diplomacy"
       ]
     },
     {
@@ -5428,6 +6250,9 @@
       "lexicon": [
         "凝視",
         "斟酌"
+      ],
+      "additionalArticleIds": [
+        "alt-fish"
       ]
     },
     {
@@ -5444,7 +6269,8 @@
       "additionalArticleIds": [
         "alt-teacher",
         "alt-work",
-        "pd-horse"
+        "pd-horse",
+        "alt-talent"
       ]
     },
     {
@@ -5461,7 +6287,8 @@
       "additionalArticleIds": [
         "alt-teacher",
         "alt-work",
-        "pd-horse"
+        "pd-horse",
+        "alt-talent"
       ]
     },
     {
@@ -5472,6 +6299,9 @@
       "lexicon": [
         "斟酌",
         "脈絡"
+      ],
+      "additionalArticleIds": [
+        "alt-rhetoric"
       ]
     },
     {
@@ -5483,6 +6313,9 @@
         "斟酌",
         "歧見",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-diplomacy"
       ]
     },
     {
@@ -5493,6 +6326,9 @@
       "lexicon": [
         "訕笑",
         "隔閡"
+      ],
+      "additionalArticleIds": [
+        "alt-marginal"
       ]
     },
     {
@@ -5509,7 +6345,8 @@
         "行業"
       ],
       "additionalArticleIds": [
-        "pd-baidi"
+        "pd-baidi",
+        "alt-travel"
       ]
     },
     {
@@ -5522,6 +6359,9 @@
         "脈絡",
         "音樂",
         "快樂"
+      ],
+      "additionalArticleIds": [
+        "alt-curve"
       ]
     },
     {
@@ -5533,6 +6373,9 @@
         "斟酌",
         "歧見",
         "斡旋"
+      ],
+      "additionalArticleIds": [
+        "alt-diplomacy"
       ]
     },
     {
@@ -5548,7 +6391,8 @@
       ],
       "additionalArticleIds": [
         "alt-war",
-        "alt-history"
+        "alt-history",
+        "alt-oppression"
       ]
     }
   ],
