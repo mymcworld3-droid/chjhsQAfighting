@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v35",
+  "revision": "senior-chinese-supplement-v36",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -10957,6 +10957,174 @@
       "pronunciationEligible": true,
       "sourceBasis": "2026-12-15 official Concised Dictionary search-returned entry includes exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "挑選": {
+      "word": "挑選",
+      "char": "挑",
+      "sound": "ㄊㄧㄠ",
+      "zhuyin": "ㄊㄧㄠ ㄒㄩㄢˇ",
+      "meaning": "從多個對象中選出適合者",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=10959",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "挑戰",
+      "soundDistractors": [
+        "ㄊㄧㄠˇ",
+        "ㄊㄧㄠˊ",
+        "ㄊㄧㄠˋ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "挑戰": {
+      "word": "挑戰",
+      "char": "挑",
+      "sound": "ㄊㄧㄠˇ",
+      "zhuyin": "ㄊㄧㄠˇ ㄓㄢˋ",
+      "meaning": "向他人發起競爭，或面對艱難考驗",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=11032",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "挑選",
+      "soundDistractors": [
+        "ㄊㄧㄠ",
+        "ㄊㄧㄠˊ",
+        "ㄊㄧㄠˋ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "背包": {
+      "word": "背包",
+      "char": "背",
+      "sound": "ㄅㄟ",
+      "zhuyin": "ㄅㄟ ㄅㄠ",
+      "meaning": "可背在背部或肩上的收納袋",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=489",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "背影",
+      "soundDistractors": [
+        "ㄅㄟˋ",
+        "ㄅㄟˊ",
+        "ㄅㄟˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "背影": {
+      "word": "背影",
+      "char": "背",
+      "sound": "ㄅㄟˋ",
+      "zhuyin": "ㄅㄟˋ ㄧㄥˇ",
+      "meaning": "從後方看到的人物身形",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=569",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "背包",
+      "soundDistractors": [
+        "ㄅㄟ",
+        "ㄅㄟˊ",
+        "ㄅㄟˇ"
+      ],
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "懸崖": {
+      "word": "懸崖",
+      "char": "崖",
+      "sound": "ㄧㄞˊ",
+      "zhuyin": "ㄒㄩㄢˊ ㄧㄞˊ",
+      "meaning": "高而陡峭的山壁邊緣",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=28634",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "窺測": {
+      "word": "窺測",
+      "char": "窺",
+      "sound": "ㄎㄨㄟ",
+      "zhuyin": "ㄎㄨㄟ ㄘㄜˋ",
+      "meaning": "透過觀察與推想來了解尚不明確的事物",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18722",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "揀選": {
+      "word": "揀選",
+      "char": "揀",
+      "sound": "ㄐㄧㄢˇ",
+      "zhuyin": "ㄐㄧㄢˇ ㄒㄩㄢˇ",
+      "meaning": "從多項事物中選取合適者",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22869",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "磋商": {
+      "word": "磋商",
+      "char": "磋",
+      "sound": "ㄘㄨㄛ",
+      "zhuyin": "ㄘㄨㄛ ㄕㄤ",
+      "meaning": "各方就某件事情交換意見以尋求共識",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=38307",
+      "shapeDistractors": [
+        "蹉商",
+        "搓商",
+        "瑳商"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "諮詢": {
+      "word": "諮詢",
+      "char": "諮",
+      "sound": "ㄗ",
+      "zhuyin": "ㄗ ㄒㄩㄣˊ",
+      "meaning": "向他人詢問並徵求看法",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=36664",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "韶光": {
+      "word": "韶光",
+      "char": "韶",
+      "sound": "ㄕㄠˊ",
+      "zhuyin": "ㄕㄠˊ ㄍㄨㄤ",
+      "meaning": "令人珍惜的美好年華",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=34053",
+      "shapeDistractors": [
+        "紹光",
+        "詔光",
+        "招光"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "寡人": {
+      "word": "寡人",
+      "char": "寡",
+      "sound": "ㄍㄨㄚˇ",
+      "zhuyin": "ㄍㄨㄚˇ ㄖㄣˊ",
+      "meaning": "古代君主自謙的稱呼，也可指無伴之人",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=16893",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "2026-12-15 official Concised Dictionary opened entry confirms exact headword, full Zhuyin and definition; educational explanation independently authored; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -11031,7 +11199,10 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "背包",
+        "背影",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -11127,7 +11298,10 @@
         "切磋",
         "切身",
         "分量",
-        "分寸"
+        "分寸",
+        "挑選",
+        "挑戰",
+        "揀選"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -11300,7 +11474,12 @@
         "蓬勃",
         "提倡",
         "角逐",
-        "水準"
+        "水準",
+        "挑選",
+        "挑戰",
+        "揀選",
+        "諮詢",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -11490,7 +11669,11 @@
         "堤防",
         "蓬勃",
         "便捷",
-        "水準"
+        "水準",
+        "挑選",
+        "挑戰",
+        "窺測",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -11738,7 +11921,9 @@
         "長度",
         "長輩",
         "少年",
-        "少許"
+        "少許",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -11794,7 +11979,9 @@
         "省略",
         "省親",
         "長度",
-        "長輩"
+        "長輩",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -11888,7 +12075,10 @@
         "蒼茫",
         "旖旎",
         "少年",
-        "少許"
+        "少許",
+        "背包",
+        "背影",
+        "韶光"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -12130,7 +12320,8 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "夾雜"
+        "夾雜",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -12307,7 +12498,10 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "背包",
+        "背影",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -12468,7 +12662,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12707,7 +12903,8 @@
         "蒼茫",
         "旖旎",
         "恣意",
-        "水準"
+        "水準",
+        "揀選"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -12837,7 +13034,10 @@
         "踱步",
         "恣意",
         "少年",
-        "少許"
+        "少許",
+        "挑選",
+        "挑戰",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -13003,7 +13203,9 @@
         "少許",
         "夾雜",
         "夾克",
-        "關口"
+        "關口",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -13216,7 +13418,10 @@
         "猜度",
         "分量",
         "分寸",
-        "提倡"
+        "提倡",
+        "窺測",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -13350,7 +13555,9 @@
         "塞責",
         "塞內",
         "蓬勃",
-        "夾克"
+        "夾克",
+        "揀選",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -13512,7 +13719,9 @@
         "塞責",
         "塞內",
         "角逐",
-        "關口"
+        "關口",
+        "磋商",
+        "寡人"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -13638,7 +13847,8 @@
         "睿智",
         "人間",
         "程度",
-        "猜度"
+        "猜度",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -13714,7 +13924,8 @@
         "恐懼",
         "減弱",
         "少年",
-        "少許"
+        "少許",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-medicine",
@@ -13792,7 +14003,8 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13907,7 +14119,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13960,7 +14174,9 @@
         "民間",
         "間諜",
         "分量",
-        "分寸"
+        "分寸",
+        "磋商",
+        "寡人"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -14113,7 +14329,10 @@
         "猜度",
         "分量",
         "分寸",
-        "提倡"
+        "提倡",
+        "窺測",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -14201,7 +14420,9 @@
         "恣意",
         "塞責",
         "塞內",
-        "提倡"
+        "提倡",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -14317,7 +14538,9 @@
         "惶惑",
         "欣然",
         "恐懼",
-        "角逐"
+        "角逐",
+        "挑選",
+        "挑戰"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -14393,7 +14616,8 @@
         "口供",
         "惶惑",
         "程度",
-        "猜度"
+        "猜度",
+        "窺測"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -14451,7 +14675,10 @@
         "棋譜",
         "睿智",
         "角逐",
-        "水準"
+        "水準",
+        "挑選",
+        "挑戰",
+        "揀選"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -14565,7 +14792,10 @@
         "旖旎",
         "便捷",
         "夾克",
-        "關口"
+        "關口",
+        "背包",
+        "背影",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -14952,7 +15182,8 @@
         "睿智",
         "人間",
         "程度",
-        "猜度"
+        "猜度",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -15112,7 +15343,9 @@
         "少許",
         "夾雜",
         "夾克",
-        "關口"
+        "關口",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -15166,7 +15399,9 @@
         "省略",
         "省親",
         "長度",
-        "長輩"
+        "長輩",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -15296,7 +15531,10 @@
         "切磋",
         "切身",
         "分量",
-        "分寸"
+        "分寸",
+        "挑選",
+        "挑戰",
+        "揀選"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -15469,7 +15707,12 @@
         "蓬勃",
         "提倡",
         "角逐",
-        "水準"
+        "水準",
+        "挑選",
+        "挑戰",
+        "揀選",
+        "諮詢",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -15569,7 +15812,9 @@
         "詼諧",
         "幽默",
         "踱步",
-        "夾克"
+        "夾克",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -15838,7 +16083,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -15891,7 +16138,9 @@
         "民間",
         "間諜",
         "分量",
-        "分寸"
+        "分寸",
+        "磋商",
+        "寡人"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -16142,7 +16391,9 @@
         "長度",
         "長輩",
         "少年",
-        "少許"
+        "少許",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -16200,7 +16451,10 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "背包",
+        "背影",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -16293,7 +16547,9 @@
         "詼諧",
         "幽默",
         "踱步",
-        "夾克"
+        "夾克",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "pd-river-snow",
@@ -16429,7 +16685,8 @@
         "蒼茫",
         "旖旎",
         "恣意",
-        "水準"
+        "水準",
+        "揀選"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -16523,7 +16780,9 @@
         "民間",
         "間諜",
         "分量",
-        "分寸"
+        "分寸",
+        "磋商",
+        "寡人"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -16637,7 +16896,8 @@
         "睿智",
         "人間",
         "程度",
-        "猜度"
+        "猜度",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -16797,7 +17057,9 @@
         "少許",
         "夾雜",
         "夾克",
-        "關口"
+        "關口",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -16908,7 +17170,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -17045,7 +17309,8 @@
         "蒼茫",
         "旖旎",
         "恣意",
-        "水準"
+        "水準",
+        "揀選"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -17304,7 +17569,12 @@
         "便捷",
         "角逐",
         "關口",
-        "水準"
+        "水準",
+        "挑選",
+        "挑戰",
+        "揀選",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -17436,7 +17706,9 @@
         "惶惑",
         "欣然",
         "恐懼",
-        "角逐"
+        "角逐",
+        "挑選",
+        "挑戰"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -17547,7 +17819,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -17627,7 +17901,8 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -17750,7 +18025,10 @@
         "猜度",
         "分量",
         "分寸",
-        "提倡"
+        "提倡",
+        "窺測",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17831,7 +18109,8 @@
         "間諜",
         "削弱",
         "恣意",
-        "角逐"
+        "角逐",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -17923,7 +18202,9 @@
         "恣意",
         "塞責",
         "塞內",
-        "提倡"
+        "提倡",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -17975,7 +18256,9 @@
         "民間",
         "間諜",
         "分量",
-        "分寸"
+        "分寸",
+        "磋商",
+        "寡人"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -18051,7 +18334,8 @@
         "口供",
         "惶惑",
         "程度",
-        "猜度"
+        "猜度",
+        "窺測"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -18121,7 +18405,8 @@
         "睿智",
         "人間",
         "程度",
-        "猜度"
+        "猜度",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -18471,7 +18756,8 @@
         "民間",
         "間諜",
         "塞責",
-        "塞內"
+        "塞內",
+        "寡人"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -18692,7 +18978,10 @@
         "惶恐",
         "惶惑",
         "欣然",
-        "恐懼"
+        "恐懼",
+        "背包",
+        "背影",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-send-yuan",
@@ -18863,7 +19152,12 @@
         "蓬勃",
         "提倡",
         "角逐",
-        "水準"
+        "水準",
+        "挑選",
+        "挑戰",
+        "揀選",
+        "諮詢",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -18950,7 +19244,8 @@
         "口供",
         "惶惑",
         "程度",
-        "猜度"
+        "猜度",
+        "窺測"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -19099,7 +19394,9 @@
         "長度",
         "長輩",
         "少年",
-        "少許"
+        "少許",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -19195,7 +19492,8 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "夾雜"
+        "夾雜",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -19338,7 +19636,9 @@
         "塞責",
         "塞內",
         "蓬勃",
-        "夾克"
+        "夾克",
+        "揀選",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -19397,7 +19697,9 @@
         "省略",
         "省親",
         "長度",
-        "長輩"
+        "長輩",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -19578,7 +19880,8 @@
         "蒼茫",
         "旖旎",
         "恣意",
-        "水準"
+        "水準",
+        "揀選"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -19984,7 +20287,9 @@
         "少許",
         "夾雜",
         "夾克",
-        "關口"
+        "關口",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -20039,7 +20344,8 @@
         "民間",
         "間諜",
         "程度",
-        "猜度"
+        "猜度",
+        "窺測"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -20152,7 +20458,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -20271,7 +20579,10 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "背包",
+        "背影",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -20362,7 +20673,9 @@
         "恣意",
         "塞責",
         "塞內",
-        "提倡"
+        "提倡",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -20476,7 +20789,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -20588,7 +20903,10 @@
         "旖旎",
         "便捷",
         "夾克",
-        "關口"
+        "關口",
+        "背包",
+        "背影",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -20674,7 +20992,9 @@
         "折疊",
         "切割",
         "切斷",
-        "便捷"
+        "便捷",
+        "挑選",
+        "挑戰"
       ],
       "additionalArticleIds": [
         "alt-invention",
@@ -20787,7 +21107,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -20902,7 +21224,9 @@
         "民間",
         "間諜",
         "分量",
-        "分寸"
+        "分寸",
+        "磋商",
+        "寡人"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -21164,7 +21488,9 @@
         "惶惑",
         "欣然",
         "恐懼",
-        "角逐"
+        "角逐",
+        "挑選",
+        "挑戰"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -21275,7 +21601,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -21430,7 +21758,10 @@
         "猜度",
         "分量",
         "分寸",
-        "提倡"
+        "提倡",
+        "窺測",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -21564,7 +21895,8 @@
         "蒼茫",
         "旖旎",
         "恣意",
-        "水準"
+        "水準",
+        "揀選"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -21694,7 +22026,10 @@
         "踱步",
         "恣意",
         "少年",
-        "少許"
+        "少許",
+        "挑選",
+        "挑戰",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -21772,7 +22107,8 @@
         "睿智",
         "人間",
         "程度",
-        "猜度"
+        "猜度",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -21948,7 +22284,9 @@
         "恣意",
         "塞責",
         "塞內",
-        "提倡"
+        "提倡",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -22033,7 +22371,8 @@
         "種植",
         "畜牧",
         "畜生",
-        "恐懼"
+        "恐懼",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -22111,7 +22450,8 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -22231,7 +22571,10 @@
         "棋譜",
         "睿智",
         "角逐",
-        "水準"
+        "水準",
+        "挑選",
+        "挑戰",
+        "揀選"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -22348,7 +22691,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -22481,7 +22826,8 @@
         "間隔",
         "切實",
         "程度",
-        "猜度"
+        "猜度",
+        "窺測"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -22549,7 +22895,8 @@
         "睿智",
         "人間",
         "程度",
-        "猜度"
+        "猜度",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -22664,7 +23011,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -22835,7 +23184,12 @@
         "蓬勃",
         "提倡",
         "角逐",
-        "水準"
+        "水準",
+        "挑選",
+        "挑戰",
+        "揀選",
+        "諮詢",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -22946,7 +23300,9 @@
         "省略",
         "省親",
         "長度",
-        "長輩"
+        "長輩",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -23185,7 +23541,9 @@
         "長度",
         "長輩",
         "少年",
-        "少許"
+        "少許",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -23336,7 +23694,10 @@
         "踱步",
         "恣意",
         "少年",
-        "少許"
+        "少許",
+        "挑選",
+        "挑戰",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -23607,7 +23968,9 @@
         "恣意",
         "塞責",
         "塞內",
-        "提倡"
+        "提倡",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -23721,7 +24084,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -23815,7 +24180,8 @@
         "結束",
         "驀然",
         "倏忽",
-        "間隔"
+        "間隔",
+        "韶光"
       ],
       "additionalArticleIds": [
         "alt-time",
@@ -23933,7 +24299,10 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "背包",
+        "背影",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -24048,7 +24417,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -24360,7 +24731,10 @@
         "旖旎",
         "便捷",
         "夾克",
-        "關口"
+        "關口",
+        "背包",
+        "背影",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -24612,7 +24986,9 @@
         "民間",
         "間諜",
         "分量",
-        "分寸"
+        "分寸",
+        "磋商",
+        "寡人"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -24655,7 +25031,10 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "背包",
+        "背影",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -24790,7 +25169,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -24905,7 +25286,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -24977,7 +25360,8 @@
         "睿智",
         "人間",
         "程度",
-        "猜度"
+        "猜度",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -25264,7 +25648,9 @@
         "少許",
         "夾雜",
         "夾克",
-        "關口"
+        "關口",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -25393,7 +25779,8 @@
         "間隔",
         "切實",
         "程度",
-        "猜度"
+        "猜度",
+        "窺測"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -25526,7 +25913,8 @@
         "蒼茫",
         "旖旎",
         "恣意",
-        "水準"
+        "水準",
+        "揀選"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -25651,7 +26039,10 @@
         "猜度",
         "分量",
         "分寸",
-        "提倡"
+        "提倡",
+        "窺測",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -25782,7 +26173,8 @@
         "間隔",
         "切實",
         "程度",
-        "猜度"
+        "猜度",
+        "窺測"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -25893,7 +26285,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -26008,7 +26402,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -26152,7 +26548,9 @@
         "恣意",
         "塞責",
         "塞內",
-        "提倡"
+        "提倡",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -26232,7 +26630,8 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -26369,7 +26768,8 @@
         "蒼茫",
         "旖旎",
         "恣意",
-        "水準"
+        "水準",
+        "揀選"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -26614,7 +27014,9 @@
         "少許",
         "夾雜",
         "夾克",
-        "關口"
+        "關口",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -26670,7 +27072,10 @@
         "棋譜",
         "睿智",
         "角逐",
-        "水準"
+        "水準",
+        "挑選",
+        "挑戰",
+        "揀選"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -26744,7 +27149,8 @@
         "渲染",
         "惶惑",
         "程度",
-        "猜度"
+        "猜度",
+        "窺測"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -26769,7 +27175,8 @@
         "上當",
         "酬勞",
         "航行",
-        "銀行"
+        "銀行",
+        "磋商"
       ],
       "additionalArticleIds": [
         "alt-contracts",
@@ -26889,7 +27296,10 @@
         "猜度",
         "分量",
         "分寸",
-        "提倡"
+        "提倡",
+        "窺測",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -27079,7 +27489,9 @@
         "長度",
         "長輩",
         "少年",
-        "少許"
+        "少許",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -27248,7 +27660,12 @@
         "蓬勃",
         "提倡",
         "角逐",
-        "水準"
+        "水準",
+        "挑選",
+        "挑戰",
+        "揀選",
+        "諮詢",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -27367,7 +27784,10 @@
         "旖旎",
         "便捷",
         "夾克",
-        "關口"
+        "關口",
+        "背包",
+        "背影",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -27426,7 +27846,9 @@
         "省略",
         "省親",
         "長度",
-        "長輩"
+        "長輩",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -27520,7 +27942,10 @@
         "蒼茫",
         "旖旎",
         "少年",
-        "少許"
+        "少許",
+        "背包",
+        "背影",
+        "韶光"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -27830,7 +28255,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -27945,7 +28372,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -28105,7 +28534,9 @@
         "少許",
         "夾雜",
         "夾克",
-        "關口"
+        "關口",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -28332,7 +28763,9 @@
         "長度",
         "長輩",
         "少年",
-        "少許"
+        "少許",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -28455,7 +28888,10 @@
         "蒼翠",
         "澄澈",
         "蒼茫",
-        "旖旎"
+        "旖旎",
+        "背包",
+        "背影",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -28573,7 +29009,8 @@
         "睿智",
         "人間",
         "程度",
-        "猜度"
+        "猜度",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -28715,7 +29152,10 @@
         "猜度",
         "分量",
         "分寸",
-        "提倡"
+        "提倡",
+        "窺測",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -28790,7 +29230,9 @@
         "省略",
         "省親",
         "長度",
-        "長輩"
+        "長輩",
+        "背包",
+        "背影"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -28886,7 +29328,8 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "夾雜"
+        "夾雜",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -28984,7 +29427,9 @@
         "恣意",
         "塞責",
         "塞內",
-        "提倡"
+        "提倡",
+        "磋商",
+        "諮詢"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -29055,7 +29500,8 @@
         "睿智",
         "人間",
         "程度",
-        "猜度"
+        "猜度",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -29211,7 +29657,8 @@
         "睿智",
         "人間",
         "程度",
-        "猜度"
+        "猜度",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -29276,7 +29723,9 @@
         "惶惑",
         "欣然",
         "恐懼",
-        "角逐"
+        "角逐",
+        "挑選",
+        "挑戰"
       ],
       "additionalArticleIds": [
         "alt-hero",
@@ -29387,7 +29836,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -29524,7 +29975,8 @@
         "蒼茫",
         "旖旎",
         "恣意",
-        "水準"
+        "水準",
+        "揀選"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -29642,7 +30094,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -29757,7 +30211,9 @@
         "澄澈",
         "蒼茫",
         "旖旎",
-        "人間"
+        "人間",
+        "懸崖",
+        "韶光"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -29856,7 +30312,9 @@
         "民間",
         "間諜",
         "分量",
-        "分寸"
+        "分寸",
+        "磋商",
+        "寡人"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -29988,7 +30446,9 @@
         "塞責",
         "塞內",
         "蓬勃",
-        "夾克"
+        "夾克",
+        "揀選",
+        "寡人"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -30042,7 +30502,9 @@
         "民間",
         "間諜",
         "分量",
-        "分寸"
+        "分寸",
+        "磋商",
+        "寡人"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -30121,7 +30583,10 @@
         "棋譜",
         "睿智",
         "角逐",
-        "水準"
+        "水準",
+        "挑選",
+        "挑戰",
+        "揀選"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -30183,7 +30648,10 @@
         "棋譜",
         "睿智",
         "角逐",
-        "水準"
+        "水準",
+        "挑選",
+        "挑戰",
+        "揀選"
       ],
       "additionalArticleIds": [
         "alt-teacher",
@@ -30298,7 +30766,9 @@
         "民間",
         "間諜",
         "分量",
-        "分寸"
+        "分寸",
+        "磋商",
+        "寡人"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -30452,7 +30922,10 @@
         "旖旎",
         "便捷",
         "夾克",
-        "關口"
+        "關口",
+        "背包",
+        "背影",
+        "懸崖"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -30527,7 +31000,9 @@
         "民間",
         "間諜",
         "分量",
-        "分寸"
+        "分寸",
+        "磋商",
+        "寡人"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -32140,6 +32615,105 @@
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=5539&la=0&webMd=1",
             "sourceCheckedAt": "2026-12-15",
             "sourceBasis": "official idiom search-returned entry text confirms headword and sense; educational meaning and usage independently authored; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "preparation-and-execution",
+        "themes": [
+          "teacher",
+          "work",
+          "science",
+          "invention",
+          "self",
+          "rules",
+          "travel",
+          "report",
+          "rhetoric",
+          "talent"
+        ],
+        "items": [
+          {
+            "word": "胸有成竹",
+            "meaning": "做事之前已有完整構想或充分把握",
+            "usage": "明示尚未開始行動但已有完整構想；不能僅以按程序執行為線索",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-9&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom search excerpts confirm headword and usage; individual page could not be opened; educational explanation independently authored; teacher review pending"
+          },
+          {
+            "word": "臨渴掘井",
+            "meaning": "事到臨頭才開始準備，已錯過適當時機",
+            "usage": "強調事前未準備及時間已晚，而非單純慌張",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=240&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms meaning and usage; educational explanation independently authored; teacher review pending"
+          },
+          {
+            "word": "按部就班",
+            "meaning": "按照安排好的層次與步驟行事",
+            "usage": "明示依照既定程序逐步執行；不將循序漸進一概判錯",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-279&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms meaning and usage; educational explanation independently authored; teacher review pending"
+          },
+          {
+            "word": "手忙腳亂",
+            "meaning": "做事慌張失序，難以有條理地處理",
+            "usage": "此組限慌亂義，強調行動失序，不只是忙碌或準備太晚",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-1314&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms meaning and usage; educational explanation independently authored; teacher review pending"
+          }
+        ]
+      },
+      {
+        "id": "reasoning-and-problem-solving",
+        "themes": [
+          "teacher",
+          "science",
+          "talent",
+          "work",
+          "debate",
+          "philosophy",
+          "invention",
+          "truth",
+          "diplomacy",
+          "report",
+          "self"
+        ],
+        "items": [
+          {
+            "word": "迎刃而解",
+            "meaning": "問題或相連的困難很容易得到解決",
+            "usage": "以找到關鍵後原先棘手的問題順利解除為線索",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=246&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms meaning and usage; educational explanation independently authored; teacher review pending"
+          },
+          {
+            "word": "一籌莫展",
+            "meaning": "面臨難題而想不出可行的辦法",
+            "usage": "明示毫無計策；避免與束手無策直接互設干擾",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=153&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms meaning and usage; educational explanation independently authored; teacher review pending"
+          },
+          {
+            "word": "左右逢源",
+            "meaning": "處事順手或能圓融地應對各方",
+            "usage": "本組優先考多方協調而使各方滿意，不單寫問題容易解決",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=508&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms meaning and usage; educational explanation independently authored; teacher review pending"
+          },
+          {
+            "word": "舉一反三",
+            "meaning": "從已理解的例子推知其他同類事物",
+            "usage": "明示由一個已知例子自行推論其他類似情形；不與觸類旁通互作干擾",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=-13&la=0&webMd=1",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official idiom opened entry page confirms meaning and usage; educational explanation independently authored; teacher review pending"
           }
         ]
       }
