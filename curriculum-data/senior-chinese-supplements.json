@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "senior-chinese-supplement-v23",
+  "revision": "senior-chinese-supplement-v24",
   "basis": "original-thematic-supplement-not-publisher-text",
   "limitations": "所有短文獨立自編，按確切教材單元映射至相近主題或文體；不同版本及相似課文可能共用短文，非出版社指定補充文章。僅使用原文正文提供的自足資訊，不能據短文推測課文作者、情節或原句。字音字形參考教育部辭典，非課本注釋。 新增公版延伸原作，逐篇保留作者及來源，與自編短文區別。公版補充不是出版社指定補充。詞條可為課程相關主題詞，不一定出現在短文或課本。 第20批新增自編替代篇與公版詩歌，按既有單元主題選配；不將教材與補充來源混同。 第21批新增固定版本公版詩歌及自編替代篇；多音字採詞語語境及人工選定干擾音，不將其他語境合法讀音概括為錯音。 第22批新增成語與古義參考，限已選詞義類考法；皆為延伸語文資料，不是出版社指定詞表。",
   "examSource": "https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&sq=&xsmsid=0J066588036013658199",
@@ -6333,6 +6333,668 @@
       "pronunciationEligible": true,
       "sourceBasis": "official entry page or indexed result located; independently authored explanation; teacher review pending",
       "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "校對": {
+      "word": "校對",
+      "char": "校",
+      "sound": "ㄐㄧㄠˋ",
+      "zhuyin": "ㄐㄧㄠˋ ㄉㄨㄟˋ",
+      "meaning": "對照底稿找出文字錯誤",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22516",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "校園",
+      "soundDistractors": [
+        "ㄒㄧㄠˋ",
+        "ㄐㄧㄠˇ",
+        "ㄒㄧㄠˇ"
+      ],
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "校園": {
+      "word": "校園",
+      "char": "校",
+      "sound": "ㄒㄧㄠˋ",
+      "zhuyin": "ㄒㄧㄠˋ ㄩㄢˊ",
+      "meaning": "學校所使用的場地",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=27128",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "校對",
+      "soundDistractors": [
+        "ㄐㄧㄠˋ",
+        "ㄐㄧㄠˇ",
+        "ㄒㄧㄠˇ"
+      ],
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "縫紉": {
+      "word": "縫紉",
+      "char": "縫",
+      "sound": "ㄈㄥˊ",
+      "zhuyin": "ㄈㄥˊ ㄖㄣˋ",
+      "meaning": "以針線製作或修補衣物",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=6243",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "縫隙",
+      "soundDistractors": [
+        "ㄈㄥ",
+        "ㄈㄥˇ",
+        "ㄈㄥˋ"
+      ],
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "縫隙": {
+      "word": "縫隙",
+      "char": "縫",
+      "sound": "ㄈㄥˋ",
+      "zhuyin": "ㄈㄥˋ ㄒㄧˋ",
+      "meaning": "物體之間狹窄的空處",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=6284",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "縫紉",
+      "soundDistractors": [
+        "ㄈㄥ",
+        "ㄈㄥˊ",
+        "ㄈㄥˇ"
+      ],
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "扁舟": {
+      "word": "扁舟",
+      "char": "扁",
+      "sound": "ㄆㄧㄢ",
+      "zhuyin": "ㄆㄧㄢ ㄓㄡ",
+      "meaning": "體積較小的船",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=45478",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "扁平",
+      "soundDistractors": [
+        "ㄅㄧㄢˇ",
+        "ㄆㄧㄢˇ",
+        "ㄅㄧㄢ"
+      ],
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "扁平": {
+      "word": "扁平",
+      "char": "扁",
+      "sound": "ㄅㄧㄢˇ",
+      "zhuyin": "ㄅㄧㄢˇ ㄆㄧㄥˊ",
+      "meaning": "形狀平而薄",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1594",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "pronunciationKind": "context-polyphone",
+      "contrastWord": "扁舟",
+      "soundDistractors": [
+        "ㄆㄧㄢ",
+        "ㄆㄧㄢˇ",
+        "ㄅㄧㄢ"
+      ],
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "詮釋": {
+      "word": "詮釋",
+      "char": "詮",
+      "sound": "ㄑㄩㄢˊ",
+      "zhuyin": "ㄑㄩㄢˊ ㄕˋ",
+      "meaning": "深入說明文本或思想的意涵",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=26086",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "闡述": {
+      "word": "闡述",
+      "char": "闡",
+      "sound": "ㄔㄢˇ",
+      "zhuyin": "ㄔㄢˇ ㄕㄨˋ",
+      "meaning": "有條理地說明主張或道理",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31982",
+      "shapeDistractors": [
+        "憚述",
+        "殫述",
+        "禪述"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "闡釋": {
+      "word": "闡釋",
+      "char": "闡",
+      "sound": "ㄔㄢˇ",
+      "zhuyin": "ㄔㄢˇ ㄕˋ",
+      "meaning": "將較難理解的意義加以說明",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=31981",
+      "shapeDistractors": [
+        "憚釋",
+        "殫釋",
+        "鄲釋"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "剖析": {
+      "word": "剖析",
+      "char": "剖",
+      "sound": "ㄆㄡˇ",
+      "zhuyin": "ㄆㄡˇ ㄒㄧ",
+      "meaning": "分解內容以了解其結構或成因",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=2739",
+      "shapeDistractors": [
+        "培析",
+        "焙析",
+        "涪析"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "辨析": {
+      "word": "辨析",
+      "char": "辨",
+      "sound": "ㄅㄧㄢˋ",
+      "zhuyin": "ㄅㄧㄢˋ ㄒㄧ",
+      "meaning": "區分並分析不同觀念",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1643",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "校訂": {
+      "word": "校訂",
+      "char": "校",
+      "sound": "ㄐㄧㄠˋ",
+      "zhuyin": "ㄐㄧㄠˋ ㄉㄧㄥˋ",
+      "meaning": "比對資料以訂正文本",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22515",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "勘誤": {
+      "word": "勘誤",
+      "char": "勘",
+      "sound": "ㄎㄢ",
+      "zhuyin": "ㄎㄢ ㄨˋ",
+      "meaning": "檢核並訂正文字中的錯誤",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18412",
+      "shapeDistractors": [
+        "堪誤",
+        "湛誤",
+        "戡誤"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "鑑賞": {
+      "word": "鑑賞",
+      "char": "鑑",
+      "sound": "ㄐㄧㄢˋ",
+      "zhuyin": "ㄐㄧㄢˋ ㄕㄤˇ",
+      "meaning": "觀察並評價藝術作品的特色",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23089",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "補白": {
+      "word": "補白",
+      "char": "補",
+      "sound": "ㄅㄨˇ",
+      "zhuyin": "ㄅㄨˇ ㄅㄞˊ",
+      "meaning": "用來填補書刊空處的文字",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1881",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "揣測": {
+      "word": "揣測",
+      "char": "揣",
+      "sound": "ㄔㄨㄞˇ",
+      "zhuyin": "ㄔㄨㄞˇ ㄘㄜˋ",
+      "meaning": "根據不完整的資訊推想情況",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32726",
+      "shapeDistractors": [
+        "踹測",
+        "喘測",
+        "端測"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "揣摩": {
+      "word": "揣摩",
+      "char": "揣",
+      "sound": "ㄔㄨㄞˇ",
+      "zhuyin": "ㄔㄨㄞˇ ㄇㄛˊ",
+      "meaning": "反覆思考以了解深層意義",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=32725",
+      "shapeDistractors": [
+        "踹摩",
+        "喘摩",
+        "端摩"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "揣度": {
+      "word": "揣度",
+      "char": "度",
+      "sound": "ㄉㄨㄛˋ",
+      "zhuyin": "ㄔㄨㄞˇ ㄉㄨㄛˋ",
+      "meaning": "推想他人的意圖或事情的情況",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=45665",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "臆度": {
+      "word": "臆度",
+      "char": "度",
+      "sound": "ㄉㄨㄛˋ",
+      "zhuyin": "ㄧˋ ㄉㄨㄛˋ",
+      "meaning": "從自身想法出發進行猜測",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=40711",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "臆測": {
+      "word": "臆測",
+      "char": "臆",
+      "sound": "ㄧˋ",
+      "zhuyin": "ㄧˋ ㄘㄜˋ",
+      "meaning": "未有充分證據時作主觀推測",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=40712",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "猜測": {
+      "word": "猜測",
+      "char": "猜",
+      "sound": "ㄘㄞ",
+      "zhuyin": "ㄘㄞ ㄘㄜˋ",
+      "meaning": "對尚未確定的事情作推想",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=37927",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "推想": {
+      "word": "推想",
+      "char": "推",
+      "sound": "ㄊㄨㄟ",
+      "zhuyin": "ㄊㄨㄟ ㄒㄧㄤˇ",
+      "meaning": "由已知情況想像可能的結果",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=11723",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "辨別": {
+      "word": "辨別",
+      "char": "辨",
+      "sound": "ㄅㄧㄢˋ",
+      "zhuyin": "ㄅㄧㄢˋ ㄅㄧㄝˊ",
+      "meaning": "察覺事物的不同之處",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1641",
+      "shapeDistractors": [
+        "辮別",
+        "瓣別",
+        "辦別"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "辨明": {
+      "word": "辨明",
+      "char": "辨",
+      "sound": "ㄅㄧㄢˋ",
+      "zhuyin": "ㄅㄧㄢˋ ㄇㄧㄥˊ",
+      "meaning": "釐清事情的真偽或差異",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1642",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "辨識": {
+      "word": "辨識",
+      "char": "辨",
+      "sound": "ㄅㄧㄢˋ",
+      "zhuyin": "ㄅㄧㄢˋ ㄕˋ",
+      "meaning": "辨認事物的身分或特徵",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1644",
+      "shapeDistractors": [
+        "辮識",
+        "瓣識",
+        "辦識"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "鑑別": {
+      "word": "鑑別",
+      "char": "鑑",
+      "sound": "ㄐㄧㄢˋ",
+      "zhuyin": "ㄐㄧㄢˋ ㄅㄧㄝˊ",
+      "meaning": "檢視以判定真偽或品質",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23085",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "判別": {
+      "word": "判別",
+      "char": "判",
+      "sound": "ㄆㄢˋ",
+      "zhuyin": "ㄆㄢˋ ㄅㄧㄝˊ",
+      "meaning": "根據條件判斷差異",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=2789",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "分辨": {
+      "word": "分辨",
+      "char": "辨",
+      "sound": "ㄅㄧㄢˋ",
+      "zhuyin": "ㄈㄣ ㄅㄧㄢˋ",
+      "meaning": "辨認相近事物的不同",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=5707",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "區別": {
+      "word": "區別",
+      "char": "區",
+      "sound": "ㄑㄩ",
+      "zhuyin": "ㄑㄩ ㄅㄧㄝˊ",
+      "meaning": "將不同事物加以分開或區分",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=25872",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "識別": {
+      "word": "識別",
+      "char": "識",
+      "sound": "ㄕˋ",
+      "zhuyin": "ㄕˋ ㄅㄧㄝˊ",
+      "meaning": "確認所見事物的類別或身分",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=33761",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "辯解": {
+      "word": "辯解",
+      "char": "辯",
+      "sound": "ㄅㄧㄢˋ",
+      "zhuyin": "ㄅㄧㄢˋ ㄐㄧㄝˇ",
+      "meaning": "針對質疑說明自己的理由",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1654",
+      "shapeDistractors": [
+        "辮解",
+        "瓣解",
+        "辦解"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "辯論": {
+      "word": "辯論",
+      "char": "辯",
+      "sound": "ㄅㄧㄢˋ",
+      "zhuyin": "ㄅㄧㄢˋ ㄌㄨㄣˋ",
+      "meaning": "以理由相互討論不同立場",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1651",
+      "shapeDistractors": [
+        "辮論",
+        "瓣論",
+        "辦論"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "辯證": {
+      "word": "辯證",
+      "char": "辯",
+      "sound": "ㄅㄧㄢˋ",
+      "zhuyin": "ㄅㄧㄢˋ ㄓㄥˋ",
+      "meaning": "以論據分析和論證主張",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=1655",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "申辯": {
+      "word": "申辯",
+      "char": "辯",
+      "sound": "ㄅㄧㄢˋ",
+      "zhuyin": "ㄕㄣ ㄅㄧㄢˋ",
+      "meaning": "提出理由以說明自己的立場",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=34566",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "徵求": {
+      "word": "徵求",
+      "char": "徵",
+      "sound": "ㄓㄥ",
+      "zhuyin": "ㄓㄥ ㄑㄧㄡˊ",
+      "meaning": "向他人尋求意見或所需事物",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30297",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "酌情": {
+      "word": "酌情",
+      "char": "酌",
+      "sound": "ㄓㄨㄛˊ",
+      "zhuyin": "ㄓㄨㄛˊ ㄑㄧㄥˊ",
+      "meaning": "依實際情況作適當處理",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30796",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "徵兆": {
+      "word": "徵兆",
+      "char": "徵",
+      "sound": "ㄓㄥ",
+      "zhuyin": "ㄓㄥ ㄓㄠˋ",
+      "meaning": "事件發生前出現的跡象",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30302",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "徵候": {
+      "word": "徵候",
+      "char": "徵",
+      "sound": "ㄓㄥ",
+      "zhuyin": "ㄓㄥ ㄏㄡˋ",
+      "meaning": "可提示某種情況的現象",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=30294",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "警兆": {
+      "word": "警兆",
+      "char": "警",
+      "sound": "ㄐㄧㄥˇ",
+      "zhuyin": "ㄐㄧㄥˇ ㄓㄠˋ",
+      "meaning": "提示可能出現危險的跡象",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=23736",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "前兆": {
+      "word": "前兆",
+      "char": "兆",
+      "sound": "ㄓㄠˋ",
+      "zhuyin": "ㄑㄧㄢˊ ㄓㄠˋ",
+      "meaning": "在事情發生前出現的跡象",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=25196",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "勘察": {
+      "word": "勘察",
+      "char": "勘",
+      "sound": "ㄎㄢ",
+      "zhuyin": "ㄎㄢ ㄔㄚˊ",
+      "meaning": "到現地觀察與調查",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18409",
+      "shapeDistractors": [
+        "堪察",
+        "湛察",
+        "戡察"
+      ],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "勘查": {
+      "word": "勘查",
+      "char": "勘",
+      "sound": "ㄎㄢ",
+      "zhuyin": "ㄎㄢ ㄔㄚˊ",
+      "meaning": "查訪並了解實地情形",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18408",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "勘測": {
+      "word": "勘測",
+      "char": "勘",
+      "sound": "ㄎㄢ",
+      "zhuyin": "ㄎㄢ ㄘㄜˋ",
+      "meaning": "實地調查並量測",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18410",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "勘驗": {
+      "word": "勘驗",
+      "char": "勘",
+      "sound": "ㄎㄢ",
+      "zhuyin": "ㄎㄢ ㄧㄢˋ",
+      "meaning": "仔細查驗現場或物件",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=18411",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "縫合": {
+      "word": "縫合",
+      "char": "縫",
+      "sound": "ㄈㄥˊ",
+      "zhuyin": "ㄈㄥˊ ㄏㄜˊ",
+      "meaning": "用針線使分開的部分連在一起",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=6241",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "接縫": {
+      "word": "接縫",
+      "char": "縫",
+      "sound": "ㄈㄥˋ",
+      "zhuyin": "ㄐㄧㄝ ㄈㄥˋ",
+      "meaning": "兩個部分連接的位置",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21987",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "解剖": {
+      "word": "解剖",
+      "char": "剖",
+      "sound": "ㄆㄡˇ",
+      "zhuyin": "ㄐㄧㄝˇ ㄆㄡˇ",
+      "meaning": "分開生物組織以了解其構造",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=22187",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
+    },
+    "剖開": {
+      "word": "剖開",
+      "char": "剖",
+      "sound": "ㄆㄡˇ",
+      "zhuyin": "ㄆㄡˇ ㄎㄞ",
+      "meaning": "將物體切分開來",
+      "source": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=2738",
+      "shapeDistractors": [],
+      "pronunciationEligible": true,
+      "sourceBasis": "official entry URL located in public search on 2026-12-15; full page accessible for some entries only; independently authored definition; teacher review pending",
+      "bindingBasis": "thematic-extension-not-textbook"
     }
   },
   "rows": [
@@ -6506,7 +7168,33 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -6575,7 +7263,32 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -6618,7 +7331,13 @@
         "禁令",
         "匡正",
         "釀成",
-        "寒噤"
+        "寒噤",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -6727,7 +7446,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "縫紉",
+        "縫隙"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -6754,7 +7475,13 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "縫紉",
+        "縫隙",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -6801,7 +7528,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "校對",
+        "校園"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -6864,7 +7593,13 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -6909,7 +7644,17 @@
         "澎湃",
         "蜿蜒",
         "崎嶇",
-        "寒噤"
+        "寒噤",
+        "扁舟",
+        "扁平",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -6949,7 +7694,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -7024,7 +7771,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -7057,7 +7806,9 @@
         "蜿蜒",
         "崎嶇",
         "記載",
-        "載重"
+        "載重",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -7114,7 +7865,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7176,7 +7938,28 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -7239,7 +8022,26 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "縫紉",
+        "縫隙",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -7312,7 +8114,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "校對",
+        "校園"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -7385,7 +8189,16 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -7486,7 +8299,37 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -7542,7 +8385,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -7608,7 +8462,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "alt-war",
@@ -7694,7 +8559,16 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -7722,7 +8596,21 @@
         "應該",
         "應急",
         "薄弱",
-        "薄荷"
+        "薄荷",
+        "縫紉",
+        "縫隙",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "alt-medicine",
@@ -7823,7 +8711,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -7863,7 +8762,13 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -7880,7 +8785,22 @@
         "澄清",
         "躊躇",
         "調整",
-        "調查"
+        "調查",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別"
       ],
       "additionalArticleIds": [
         "alt-ai",
@@ -7937,7 +8857,37 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -7987,7 +8937,13 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -8101,7 +9057,22 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -8202,7 +9173,9 @@
         "折騰",
         "折扣",
         "記載",
-        "載重"
+        "載重",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -8244,7 +9217,21 @@
         "處事",
         "處所",
         "記載",
-        "載重"
+        "載重",
+        "縫紉",
+        "縫隙",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -8384,7 +9371,15 @@
         "窮困",
         "充裕",
         "薄弱",
-        "薄荷"
+        "薄荷",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -8429,7 +9424,16 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -8496,7 +9500,16 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -8521,7 +9534,13 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "縫紉",
+        "縫隙",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -8553,7 +9572,13 @@
         "跌倒",
         "寒噤",
         "薄弱",
-        "薄荷"
+        "薄荷",
+        "縫紉",
+        "縫隙",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "alt-body",
@@ -8655,7 +9680,33 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -8886,7 +9937,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -8926,7 +9988,13 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -9068,7 +10136,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "縫紉",
+        "縫隙"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -9204,7 +10274,26 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "縫紉",
+        "縫隙",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -9283,7 +10372,13 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -9351,7 +10446,16 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -9418,7 +10522,16 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -9475,7 +10588,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -9540,7 +10664,26 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "縫紉",
+        "縫隙",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -9690,7 +10833,15 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "縫紉",
+        "縫隙",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "alt-work",
@@ -9827,7 +10978,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -9929,7 +11091,37 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -9976,7 +11168,13 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "pd-qinhuai",
@@ -10030,7 +11228,13 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -10069,7 +11273,13 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -10114,7 +11324,22 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -10152,7 +11377,16 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -10285,7 +11519,9 @@
         "蜿蜒",
         "崎嶇",
         "記載",
-        "載重"
+        "載重",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -10330,7 +11566,15 @@
         "窮困",
         "充裕",
         "薄弱",
-        "薄荷"
+        "薄荷",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -10383,7 +11627,28 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-court",
@@ -10459,7 +11724,16 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -10615,7 +11889,33 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -10671,7 +11971,22 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -10749,7 +12064,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "縫紉",
+        "縫隙"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -10792,7 +12109,17 @@
         "澎湃",
         "蜿蜒",
         "崎嶇",
-        "寒噤"
+        "寒噤",
+        "扁舟",
+        "扁平",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -10857,7 +12184,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -10887,7 +12225,13 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "縫紉",
+        "縫隙",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -10995,7 +12339,26 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "縫紉",
+        "縫隙",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -11063,7 +12426,13 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11125,7 +12494,13 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "縫紉",
+        "縫隙",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -11194,7 +12569,16 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -11221,7 +12605,22 @@
         "敷衍",
         "隱瞞",
         "隱諱",
-        "蒙蔽"
+        "蒙蔽",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -11280,7 +12679,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11313,7 +12723,9 @@
         "蜿蜒",
         "崎嶇",
         "記載",
-        "載重"
+        "載重",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -11362,7 +12774,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -11415,7 +12829,13 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11475,7 +12895,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11532,7 +12963,9 @@
         "折騰",
         "折扣",
         "記載",
-        "載重"
+        "載重",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -11648,7 +13081,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -11681,7 +13125,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "pd-yellow-crane",
@@ -11721,7 +13167,13 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -11779,7 +13231,28 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -11946,7 +13419,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12032,7 +13516,37 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12094,7 +13608,26 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "縫紉",
+        "縫隙",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -12167,7 +13700,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "校對",
+        "校園"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -12213,7 +13748,16 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -12248,7 +13792,15 @@
         "蜿蜒",
         "崎嶇",
         "薄弱",
-        "薄荷"
+        "薄荷",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -12299,7 +13851,13 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -12347,7 +13905,15 @@
         "應該",
         "應急",
         "薄弱",
-        "薄荷"
+        "薄荷",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -12527,7 +14093,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12589,7 +14166,47 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -12625,7 +14242,16 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -12686,7 +14312,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -12763,7 +14400,33 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -12803,7 +14466,9 @@
         "蜿蜒",
         "崎嶇",
         "記載",
-        "載重"
+        "載重",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -12828,7 +14493,13 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "縫紉",
+        "縫隙",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -12989,7 +14660,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "縫紉",
+        "縫隙"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -13077,7 +14750,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "校對",
+        "校園"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -13149,7 +14824,13 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13219,7 +14900,13 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13279,7 +14966,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13428,7 +15126,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -13489,7 +15189,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13551,7 +15262,28 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13618,7 +15350,15 @@
         "窮困",
         "充裕",
         "薄弱",
-        "薄荷"
+        "薄荷",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -13679,7 +15419,9 @@
         "折騰",
         "折扣",
         "記載",
-        "載重"
+        "載重",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -13746,7 +15488,13 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -13824,7 +15572,13 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -13853,7 +15607,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -13932,7 +15688,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -13993,7 +15760,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -14033,7 +15811,16 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -14172,7 +15959,16 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -14230,7 +16026,47 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -14291,7 +16127,26 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "縫紉",
+        "縫隙",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-bamboo",
@@ -14353,7 +16208,37 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "pd-mencius",
@@ -14413,7 +16298,47 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "alt-report",
@@ -14470,7 +16395,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -14531,7 +16467,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -14615,7 +16562,13 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -14722,7 +16675,26 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "縫紉",
+        "縫隙",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -14838,7 +16810,16 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -14927,7 +16908,22 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別"
       ],
       "additionalArticleIds": [
         "alt-media",
@@ -15004,7 +17000,37 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -15029,7 +17055,15 @@
         "反省",
         "節省",
         "調整",
-        "調查"
+        "調查",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "alt-energy",
@@ -15111,7 +17145,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "縫紉",
+        "縫隙"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -15186,7 +17222,33 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別"
       ],
       "additionalArticleIds": [
         "pd-study",
@@ -15250,7 +17312,9 @@
         "折騰",
         "折扣",
         "記載",
-        "載重"
+        "載重",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -15280,7 +17344,13 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "縫紉",
+        "縫隙",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -15327,7 +17397,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "校對",
+        "校園"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -15386,7 +17458,13 @@
         "凝視",
         "輪廓",
         "慰藉",
-        "斑斕"
+        "斑斕",
+        "縫紉",
+        "縫隙",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -15449,7 +17527,28 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -15508,7 +17607,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -15569,7 +17679,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -15636,7 +17757,16 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "alt-novel",
@@ -15681,7 +17811,15 @@
         "窮困",
         "充裕",
         "薄弱",
-        "薄荷"
+        "薄荷",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "pd-return",
@@ -15771,7 +17909,9 @@
         "氣餒",
         "懊悔",
         "悔恨",
-        "後悔"
+        "後悔",
+        "縫紉",
+        "縫隙"
       ],
       "additionalArticleIds": [
         "alt-family",
@@ -15866,7 +18006,9 @@
         "寧謐",
         "澎湃",
         "蜿蜒",
-        "崎嶇"
+        "崎嶇",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "pd-autumn-mountain",
@@ -15899,7 +18041,9 @@
         "蜿蜒",
         "崎嶇",
         "記載",
-        "載重"
+        "載重",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "alt-sea",
@@ -15935,7 +18079,16 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -16010,7 +18163,37 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "揣測",
+        "揣摩",
+        "揣度",
+        "臆度",
+        "臆測",
+        "猜測",
+        "推想",
+        "辨別",
+        "辨明",
+        "辨識",
+        "鑑別",
+        "判別",
+        "分辨",
+        "區別",
+        "識別",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -16054,7 +18237,13 @@
         "頃刻",
         "瞬息",
         "抱怨",
-        "埋沒"
+        "埋沒",
+        "縫紉",
+        "縫隙",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-room",
@@ -16097,7 +18286,17 @@
         "澎湃",
         "蜿蜒",
         "崎嶇",
-        "寒噤"
+        "寒噤",
+        "扁舟",
+        "扁平",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -16157,7 +18356,13 @@
         "遏止",
         "遏制",
         "竄改",
-        "削減"
+        "削減",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-ethics",
@@ -16196,7 +18401,16 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-drinking-five",
@@ -16230,7 +18444,15 @@
         "蜿蜒",
         "崎嶇",
         "薄弱",
-        "薄荷"
+        "薄荷",
+        "徵兆",
+        "徵候",
+        "警兆",
+        "前兆",
+        "勘察",
+        "勘查",
+        "勘測",
+        "勘驗"
       ],
       "additionalArticleIds": [
         "alt-ecology",
@@ -16268,7 +18490,16 @@
         "論著",
         "專著",
         "著述",
-        "閒暇"
+        "閒暇",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-moon",
@@ -16365,7 +18596,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -16430,7 +18672,26 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "縫紉",
+        "縫隙",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白",
+        "縫合",
+        "接縫",
+        "解剖",
+        "剖開"
       ],
       "additionalArticleIds": [
         "pd-lotus",
@@ -16494,7 +18755,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -16555,7 +18827,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "扁舟",
+        "扁平",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-ascending",
@@ -16640,7 +18923,13 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -16694,7 +18983,18 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "校對",
+        "校園",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "pd-old-friend",
@@ -16735,7 +19035,13 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -16756,7 +19062,9 @@
         "眺望",
         "凝望",
         "迂迴",
-        "迴響"
+        "迴響",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "alt-fish",
@@ -16882,7 +19190,16 @@
         "記述",
         "甄選",
         "遴選",
-        "草擬"
+        "草擬",
+        "詮釋",
+        "闡述",
+        "闡釋",
+        "剖析",
+        "辨析",
+        "校訂",
+        "勘誤",
+        "鑑賞",
+        "補白"
       ],
       "additionalArticleIds": [
         "alt-rhetoric",
@@ -16918,7 +19235,13 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -17016,7 +19339,9 @@
         "折騰",
         "折扣",
         "記載",
-        "載重"
+        "載重",
+        "扁舟",
+        "扁平"
       ],
       "additionalArticleIds": [
         "pd-baidi",
@@ -17074,7 +19399,13 @@
         "和睦",
         "附和",
         "匡正",
-        "釀成"
+        "釀成",
+        "辯解",
+        "辯論",
+        "辯證",
+        "申辯",
+        "徵求",
+        "酌情"
       ],
       "additionalArticleIds": [
         "alt-diplomacy",
@@ -17567,6 +19898,104 @@
             "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=427",
             "sourceCheckedAt": "2026-12-15",
             "sourceBasis": "official entry or indexed excerpt; independently authored explanation"
+          }
+        ]
+      },
+      {
+        "id": "imitation-and-originality",
+        "themes": [
+          "teacher",
+          "art",
+          "poetry",
+          "rhetoric",
+          "culture",
+          "science",
+          "invention",
+          "work",
+          "self",
+          "philosophy",
+          "novel"
+        ],
+        "items": [
+          {
+            "word": "東施效顰",
+            "meaning": "不顧自身條件模仿他人，結果反而不好",
+            "usage": "重點是模仿不當、效果反向；不要用忘掉本領的語境",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=176",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed entry; independent educational explanation"
+          },
+          {
+            "word": "邯鄲學步",
+            "meaning": "模仿別人未成功，反而失去本有的能力",
+            "usage": "須凸顯原有本領也喪失",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=712",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed entry; independent educational explanation"
+          },
+          {
+            "word": "亦步亦趨",
+            "meaning": "隨著他人的行動或方式逐一跟從",
+            "usage": "重點是步步追隨；不必然已失去原有技能",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=485",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed entry; independent educational explanation"
+          },
+          {
+            "word": "獨樹一幟",
+            "meaning": "建立自己的特色或風格",
+            "usage": "重點是創出獨特風格",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=7337",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed entry; independent educational explanation"
+          }
+        ]
+      },
+      {
+        "id": "attention-and-decision",
+        "themes": [
+          "teacher",
+          "self",
+          "talent",
+          "work",
+          "science",
+          "art",
+          "philosophy",
+          "ethics",
+          "novel"
+        ],
+        "items": [
+          {
+            "word": "見異思遷",
+            "meaning": "見到新的事物便改變原來的志向",
+            "usage": "須有新事物吸引及志向改變",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=195",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed entry; independent educational explanation"
+          },
+          {
+            "word": "專心致志",
+            "meaning": "集中注意力於正在進行的事",
+            "usage": "重點是精神集中",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=526",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed entry; independent educational explanation"
+          },
+          {
+            "word": "心猿意馬",
+            "meaning": "心思浮動而難以集中",
+            "usage": "重點是注意力游移，不一定改變志向",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=133",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed entry; independent educational explanation"
+          },
+          {
+            "word": "猶豫不決",
+            "meaning": "面對某件事情遲遲無法作決定",
+            "usage": "重點是具體選擇未定",
+            "source": "https://dict.idioms.moe.edu.tw/idiomView.jsp?ID=754",
+            "sourceCheckedAt": "2026-12-15",
+            "sourceBasis": "official indexed entry; independent educational explanation"
           }
         ]
       }
